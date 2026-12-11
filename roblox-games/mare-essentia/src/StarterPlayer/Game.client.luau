@@ -20186,6 +20186,12 @@ function RENDERERS.encyclopedia()
 	local collectedOriginals = 0
 	-- [해전 원화 화첩] 기존 소장 목록과 등록된 동일 ID의 승인 원화만 가져온다.
 	-- 백과 발견 수, 전투 카드 수, 강화, 보상, 저장 구조에는 영향을 주지 않는다.
+	local combatFields = {
+		["선박"] = "Shipbuilding", ["유물"] = "Relic", ["동물"] = "Zoology", ["지형·원더"] = "Geography",
+		["사건"] = "Culture", ["기술"] = "Physics", ["인물"] = "Culture", ["병종"] = "Culture",
+		["미스터리"] = "Mystery", ["전설 생물"] = "Myth", ["전술"] = "Navigation", ["전설"] = "Myth",
+		["문학"] = "Art", ["서사"] = "Art",
+	}
 	local owned = (view.cardbook and view.cardbook.owned) or {}
 	local boarding = require(Shared:WaitForChild("BoardingCards"))
 	local registeredArt = require(Shared:WaitForChild("CardArt")).Art
@@ -20221,13 +20227,18 @@ function RENDERERS.encyclopedia()
 				local sheetId = if motionCards[cardId] then AssetIds["CardArt/" .. cardId .. "_24f"] else nil
 				local item = {
 					id = cardId, name = unit.name, description = unit.lore or "해전 카드에서 수집한 원화야.",
-					field = "ArtGallery", found = true, combatArt = true, motionCandidate = motionCards[cardId] == true,
+					field = combatFields[unit.category] or "ArtGallery", found = true, combatArt = true, motionCandidate = motionCards[cardId] == true,
 					motionSheet = if type(sheetId) == "number" and sheetId > 0 then sheetId else nil,
 					topic = unit.category or "전투 카드", kindName = unit.category or "해전 카드",
 					worldGroup = "해전 수집 원화", entityType = "보유 전투 카드",
 					discipline = "해양 문화·전투 카드", source = "내 카드 수집책 · 현재 보유 중",
 					image = art.image, credit = art.credit, tags = { unit.category or "해전 카드" },
 				}
+				if not known[item.field] and item.field ~= "ArtGallery" then
+					known[item.field] = true
+					local group = findField(item.field)
+					table.insert(groups, { id = item.field, name = if group then group.name else item.field })
+				end
 				table.insert(all, item)
 				byId[cardId] = item
 				collectedOriginals += 1
@@ -20285,7 +20296,7 @@ function RENDERERS.encyclopedia()
 				{ "society", "사회와 사상", 11, { "Culture", "Language", "Philosophy", "Law", "Politics", "Religion" } },
 				{ "art", "예술과 이야기", 10, { "Art", "Myth", "Mystery", "Lost" } },
 				{ "trade", "교역품", 13, { "Goods" } },
-				{ "gallery", "전투 원화", 4, { "ArtGallery" } },
+
 			}
 			local cells = { Zoology = 0, Botany = 1, Mineral = 2, Site = 3, Architecture = 3,
 				Relic = 4, Geography = 5, Navigation = 6, Weather = 7, Medicine = 8, Chemistry = 8,
@@ -20313,7 +20324,7 @@ function RENDERERS.encyclopedia()
 			end
 			local extra = {}
 			for _, group in groups do
-				if group.id ~= "all" and not assigned[group.id] then table.insert(extra, group) end
+				if group.id ~= "all" and group.id ~= "ArtGallery" and not assigned[group.id] then table.insert(extra, group) end
 			end
 			if activeShelf == "extra" then
 				activeName = "새 분야"
@@ -20399,7 +20410,7 @@ function RENDERERS.encyclopedia()
 					icon.Parent = tab
 				end
 			end
-			local allFields = mkButton(paper, if activeShelf then "대분류로 돌아가기" else "모든 분야 보기", COLORS.paper, UDim2.new(1, -16, 0, 46),
+			local allFields = mkButton(paper, if activeShelf then "대분류로 돌아가기" else "모든 분야·전투 원화 보기", COLORS.paper, UDim2.new(1, -16, 0, 46),
 				function()
 					if activeShelf then H.encyCoverShelf = nil; render() else turn("all", "", nil, true) end
 				end, true)
@@ -20427,7 +20438,7 @@ function RENDERERS.encyclopedia()
 	end
 	local found = {}
 	for _, card in all do
-		if fieldId == "all" or card.field == fieldId then
+		if fieldId == "all" or card.field == fieldId or (fieldId == "ArtGallery" and card.combatArt) then
 			local article = articles[card.id]
 			local words = { card.name or "", card.description or "", card.discipline or "",
 				card.era or "", card.region or "", card.topic or "", card.kindName or "",
