@@ -787,6 +787,20 @@ with tempfile.TemporaryDirectory() as d:
   assert at["TEXCOORD_0"]==attrs["TEXCOORD_0"] and q.bin.startswith(b.bin)
   assert r["shapeRefinement"][0]["minFaceDirectionCosine"]>.65 and r["nativeVisualQa"]=="UNVERIFIED"
   assert src.read_bytes()==raw
+  dense=out.with_name("dense.glb")
+  report=g.refine(src,dense,root,{},subdivide=2)
+  dg=g.Glb.load(dense); dp=dg.j["meshes"][0]["primitives"][0]; da=dp["attributes"]
+  dv=dg.accessor(da["POSITION"]); du=dg.accessor(da["TEXCOORD_0"]); df=dg.accessor(dp["indices"]).astype(int).reshape(-1,3)
+  assert len(df)==16*len(tri) and len(dv)==289 and len(report["subdivision"])==2
+  assert n.array_equal(dv[:len(p)],p) and n.allclose(du,dv[:,:2])
+  assert n.allclose(dv[:,2],0) and report["maxWorldDisplacement"]<1e-6
+  faults=g.mesh_faults(dv,df); assert faults["pieces"]==1 and not faults["nonManifold"] and not faults["flippedEdges"]
+  detailed=out.with_name("detailed.glb")
+  dr=g.refine(src,detailed,root,{},sculpt=controls,subdivide=1)
+  assert dr["triangles"]==4*len(tri) and dr["shapeRefinement"][0]["movedVertices"]>r["shapeRefinement"][0]["movedVertices"]
+  try: g.refine(src,out.with_name("bad-level.glb"),root,{},subdivide=3); assert False
+  except ValueError: pass
+  assert not out.with_name("bad-level.glb").exists()
   try: g.refine(src,out.with_name("bad.glb"),root,{},sculpt=[{"center":[.5,.5,.5],"delta":[0,0,.2],"radius":.3}]); assert False
   except ValueError: pass
   assert not out.with_name("bad.glb").exists()
