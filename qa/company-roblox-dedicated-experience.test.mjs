@@ -4739,3 +4739,29 @@ test('Mare Blender preparation and preview are bounded without blocking image ap
   assert.ok(script.includes('MARE_ANIMAL_PREVIEW_BUDGET_DEFERRED'));
   assert.ok(script.includes('SOURCE_PREVIEW_TIMEOUT'));
 });
+
+
+test('Mare registered same-culture town donors are reused without new asset registration', () => {
+  const loader=fs.readFileSync('roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau','utf8');
+  assert.match(loader,/local culture = cultures\.REGION\[prefix\][\s\S]*?local slot = string\.sub\(item\.name, #prefix \+ 2\)[\s\S]*?cultures\.TOWN_REUSE_PORTS\[culture\] == prefix and cultures\.TOWN_REUSE_SLOTS\[slot\][\s\S]*?item\.culture = culture/);
+  assert.match(loader,/elseif item\.portId and activePorts\[item\.portId\] then 1\s+elseif item\.culture and activeCultures\[item\.culture\] then 1/);
+  execFileSync('python3', ['-c', [
+    'import sys,tempfile,pathlib',
+    'sys.path.insert(0,"tools/devloop")',
+    'from auto_placement_status import town_reuse_targets',
+    'with tempfile.TemporaryDirectory() as root:',
+    ' shared=pathlib.Path(root)/"src/ReplicatedStorage/Shared"; shared.mkdir(parents=True)',
+    ' (shared/"PortCultures.luau").write_text(\'local REGION = {\\n london = "britain", plymouth = "britain", busan = "stone", havana = "tropic", kingston = "tropic"\\n}\\nfor key, list in {\\n korea = { "busan" }, creole = { "havana", "kingston" }\\n} do\\nend\\nlocal TOWN_REUSE_PORTS = { britain = "london", creole = "havana" }\\nlocal TOWN_REUSE_SLOTS = { house_1 = true, bld_warehouse = true, bld_lighthouse = true }\\n\')',
+    ' (shared/"AssetIds.luau").write_text(\'return {\\n ["Town/london_house_1"] = 123,\\n ["Town/london_bld_warehouse"] = 456,\\n ["Town/havana_house_1"] = 789,\\n ["Town/london_bld_lighthouse"] = 111,\\n}\\n\')',
+    ' def model(id,rights=True): return dict(assetType="Model",assetId=str(id),license="CC0-1.0",usePermissionGranted=rights)',
+    ' reg={"Town/london_house_1":model(123),"Town/london_bld_warehouse":model(456),"Town/havana_house_1":model(789),"Town/london_bld_lighthouse":model(111,False)}',
+    ' got=town_reuse_targets(root,reg)',
+    ' assert got["Town/plymouth_house_1"]=="Town/london_house_1"',
+    ' assert got["Town/plymouth_bld_warehouse"]=="Town/london_bld_warehouse"',
+    ' assert got["Town/kingston_house_1"]=="Town/havana_house_1"',
+    ' assert "Town/plymouth_bld_lighthouse" not in got',
+    ' assert not any(k.startswith("Town/busan_") or "landmark" in k for k in got)',
+    ' reg["Town/london_house_1"]["assetId"]="999"',
+    ' assert "Town/plymouth_house_1" not in town_reuse_targets(root,reg)',
+  ].join('\n')], {stdio:'pipe'});
+});

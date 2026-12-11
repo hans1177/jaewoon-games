@@ -288,7 +288,17 @@ if core and #queue > 0 then
 					prefix = string.match(prefix, "^(.+)[_-][^_-]+$")
 				end
 				item.portId = prefix
-				if not prefix then item.culture = string.match(item.name, "^([a-z]+)_") end
+				if not prefix then
+					item.culture = string.match(item.name, "^([a-z]+)_")
+				else
+					-- [문화권 공유 건축] 대표 항구의 동일 역할만 현재 문화권의 기존 우선 큐로 보낸다.
+					-- 대표 경관·궁전·특산품은 다른 항구를 이유로 앞당기지 않는다.
+					local culture = cultures.REGION[prefix]
+					local slot = string.sub(item.name, #prefix + 2)
+					if culture and cultures.TOWN_REUSE_PORTS[culture] == prefix and cultures.TOWN_REUSE_SLOTS[slot] then
+						item.culture = culture
+					end
+				end
 			elseif item.kind == "People" then
 				item.culture = string.match(item.name, "^outfit_([a-z]+)_")
 					or string.match(item.name, "^hair_([a-z]+)_") or string.match(item.name, "^acc_([a-z]+)_")
