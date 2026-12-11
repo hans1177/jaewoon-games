@@ -273,6 +273,7 @@ if core and #queue > 0 then
 		-- 실제 항해 장면에서 사용하는 등록 소품만 공용 해상 우선 대상으로 삼는다.
 		local seaModels = {
 			["Naval/ship-medium"] = true, ["Naval/ship-large"] = true, ["Naval/boat-sail-a"] = true,
+			["Naval/cannon-ball"] = true,
 			["Naval/buoy"] = true, ["Naval/boat-row-small"] = true, ["Naval/palm-detailed-straight"] = true,
 			["Naval/ship-ghost"] = true, ["Naval/flag-high"] = true, ["Town/rock-wide"] = true,
 			["Naval/barrel"] = true, ["Naval/ship-wreck"] = true,
