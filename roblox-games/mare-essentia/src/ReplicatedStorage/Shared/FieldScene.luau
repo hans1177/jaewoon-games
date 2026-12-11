@@ -5047,15 +5047,25 @@ function FieldScene.start(opts)
 									local pivot = resident:GetPivot()
 									local delta = (leader.Position - pivot.Position) * Vector3.new(1, 0, 1)
 									if delta.Magnitude > 5 and delta.Magnitude < 30 then
-										local nextPosition = pivot.Position + delta.Unit * math.min(11 * step, delta.Magnitude - 5)
-										local floor = workspace:Raycast(nextPosition + Vector3.new(0, 12, 0), Vector3.new(0, -24, 0), surface)
+										-- [조사원 호위] 직선이 막히면 기존 이동 거리 안에서 좌우 안전 경로를 찾는다.
+										local distance = math.min(11 * step, delta.Magnitude - 5)
 										obstacle.FilterDescendantsInstances = { resident, character }
-										local blocked = workspace:Raycast(pivot.Position, nextPosition - pivot.Position, obstacle)
-										if floor and floor.Material ~= Enum.Material.Water and floor.Normal.Y >= 0.8 and not blocked
-											and math.abs(floor.Position.Y + pivotHeight - pivot.Position.Y) <= 2 then
+										for _, angle in { 0, 30, -30, 60, -60, 85, -85 } do
+											local direction = CFrame.Angles(0, math.rad(angle), 0):VectorToWorldSpace(delta.Unit)
+											local nextPosition = pivot.Position + direction * distance
+											if math.abs(nextPosition.X - ORIGIN.X) > half - 4 or math.abs(nextPosition.Z - ORIGIN.Z) > half - 4 then continue end
+											local floor = workspace:Raycast(nextPosition + Vector3.new(0, 12, 0), Vector3.new(0, -24, 0), surface)
+											if not floor or floor.Material == Enum.Material.Water or floor.Normal.Y < 0.8
+												or math.abs(floor.Position.Y + pivotHeight - pivot.Position.Y) > 2 then continue end
 											local position = Vector3.new(nextPosition.X, floor.Position.Y + pivotHeight, nextPosition.Z)
-											resident:PivotTo(CFrame.lookAt(position, position + delta.Unit))
+											local blocked = workspace:Raycast(pivot.Position, position - pivot.Position, obstacle)
+											if blocked then continue end
+											local side = Vector3.new(-direction.Z, 0, direction.X) * 0.65
+											if workspace:Raycast(pivot.Position + side, position - pivot.Position, obstacle)
+												or workspace:Raycast(pivot.Position - side, position - pivot.Position, obstacle) then continue end
+											resident:PivotTo(CFrame.lookAt(position, position + direction))
 											moving = true
+											break
 										end
 									end
 								end
