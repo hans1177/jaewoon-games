@@ -926,3 +926,48 @@ with tempfile.TemporaryDirectory() as d:
   const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('공용 분기 자동 리깅: 실제 연결 거리대와 가지 부모 구조', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+# 합성 QA용 T형 표면 격자. 실제 게임 자산 등록과 무관하다.
+cells=[(x,y) for y in range(16) for x in range(-2,2)]+[(x,y) for y in range(16,20) for x in range(-12,12)]
+lookup={}; vertices=[]; tris=[]
+for x,y in cells:
+ ids=[]
+ for k in ((x,y),(x+1,y),(x+1,y+1),(x,y+1)):
+  if k not in lookup:
+   lookup[k]=len(vertices); vertices.append([k[0]*.25,k[1]*.25,0])
+  ids.append(lookup[k])
+ tris.extend([[ids[0],ids[1],ids[2]],[ids[0],ids[2],ids[3]]])
+pos=n.array(vertices,float)
+b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":b.add_accessor(pos,5126,"VEC3",34962,True)},"indices":b.add_accessor(n.array(tris).reshape(-1),5123,"SCALAR",34963)}]
+spec={"autoBranches":{"rootRelativePosition":[.5,0,0],"levels":6}}
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/branch.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  r=g.rig(src,out,root,spec)
+  a=r["rigAuthoring"]; branch=a["automaticBranches"]; parents=a["parents"]
+  assert branch["branchJoints"]>=1 and len(parents)<=50
+  assert parents[0]==-1 and all(0<=p<i for i,p in enumerate(parents) if i)
+  assert any(parents.count(i)>1 for i in range(len(parents)))
+  q=g.Glb.load(out); at=q.j["meshes"][0]["primitives"][0]["attributes"]
+  assert len(q.j["skins"][0]["joints"])==len(parents)
+  assert n.allclose(q.accessor(at["WEIGHTS_0"]).sum(1),1)
+  assert src.read_bytes()==raw and q.bin.startswith(b.bin) and r["productionVerified"] is False
+  spec["autoBranches"]["rootRelativePosition"]=[2,0,0]
+  try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad.glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
