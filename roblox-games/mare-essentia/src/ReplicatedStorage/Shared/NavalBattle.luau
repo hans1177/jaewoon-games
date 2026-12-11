@@ -8137,8 +8137,6 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if art and art:IsA("ImageLabel") then
 				local transparency = if ready then 0 else ratio * 0.28
 				if art.ImageTransparency ~= transparency then art.ImageTransparency = transparency end
-				local imageColor = Color3.new(1, 1, 1):Lerp(Color3.fromRGB(120, 120, 120), ratio)
-				if art.ImageColor3 ~= imageColor then art.ImageColor3 = imageColor end
 				local caption = b:FindFirstChild("NavalButtonCaption")
 				if caption and caption:IsA("TextLabel") then
 					if caption.Text ~= sk.text then caption.Text = sk.text end
