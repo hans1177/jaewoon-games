@@ -19773,6 +19773,16 @@ do
 					.. (if first.quest then "\n관련 의뢰: " .. tostring(first.quest) else "")
 					.. (if first.event then "\n관련 사건: " .. tostring(first.event) else ""))
 			end
+			-- Exact source matches are baked at build time. No client-side request or image import.
+			if not current.combatArt and current.evidenceId ~= "fiction" then
+				local wikiModule = Shared:FindFirstChild("EncyclopediaWikipediaGenerated")
+				local entry = wikiModule and require(wikiModule)[current.id]
+				if entry then
+					section("위키백과 발췌 (영어)", entry.excerpt)
+					para("영어 위키백과 「" .. entry.title .. "」 기여자 · CC BY-SA 4.0", 13, SOFTT, false)
+					para("https://en.wikipedia.org/wiki/Special:PermanentLink/" .. tostring(entry.revision), 13, SOFTT, false)
+				end
+			end
 			if article and type(article.sources) == "table" and #article.sources > 0 then
 				para("참고: " .. table.concat(article.sources, " · "), 13, SOFTT, false)
 			elseif article and article.topic and article.topic ~= "" then
