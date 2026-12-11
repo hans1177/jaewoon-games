@@ -96,6 +96,39 @@ class Builder:
   faces.extend(tuple((sections,sections+k,sections+k+1) for k in range(1,sections-1)))
   self.add(verts,faces,mat)
  def path(self,pts,r,mat,sections=6):
+  # 강화 후보의 완만한 연속 곡선만 공통 정점 링으로 제작한다.
+  # 기존 분절 실린더의 내부 캡/겹침 및 각 마디의 법선 단절을 제거.
+  # 승인 원본 및 급격한 모서리/닫힌 장식의 기존 생성은 그대로 유지.
+  if self.refit and len(pts)>=3:
+   points=np.asarray(pts,dtype=float)
+   delta=np.diff(points,axis=0);lengths=np.linalg.norm(delta,axis=1)
+   if np.all(lengths>1e-5) and np.linalg.norm(points[0]-points[-1])>1e-5:
+    dirs=delta/lengths[:,None]
+    turns=np.sum(dirs[:-1]*dirs[1:],axis=1)
+    if np.all(turns>.65):
+     tangent=np.vstack((dirs[0],dirs[:-1]+dirs[1:],dirs[-1]))
+     tangent/=np.linalg.norm(tangent,axis=1)[:,None]
+     count=min(sections,5) if self.mobile else sections
+     normal=np.cross(tangent[0],[0,0,1] if abs(tangent[0,2])<.9 else [0,1,0])
+     normal/=np.linalg.norm(normal)
+     verts=[];faces=[]
+     angles=np.arange(count)*math.tau/count
+     for i,(point,w) in enumerate(zip(points,tangent)):
+      normal=normal-w*float(normal@w)
+      normal/=np.linalg.norm(normal)
+      binormal=np.cross(w,normal)
+      # 단면 반지름과 기존 경로 중심을 그대로 유지한다.
+      ring=point+r*(np.cos(angles)[:,None]*normal+np.sin(angles)[:,None]*binormal)
+      verts.extend(ring.tolist())
+      if i:
+       a=(i-1)*count;b=i*count
+       for k in range(count):
+        q=(k+1)%count;faces.extend(((a+k,a+q,b+k),(a+q,b+q,b+k)))
+     last=(len(points)-1)*count
+     faces.extend((0,k+1,k) for k in range(1,count-1))
+     faces.extend((last,last+k,last+k+1) for k in range(1,count-1))
+     self.add(verts,faces,mat)
+     return
   for a,b in zip(pts[:-1],pts[1:]):self.beam(a,b,r,mat,sections)
  def sphere(self,p,scale,mat,subdiv=1):
   m=trimesh.creation.icosphere(subdivisions=0 if self.mobile else subdiv,radius=1);m.apply_scale(scale);m.apply_translation(p);self.shape(m,mat)
@@ -1212,16 +1245,21 @@ class Builder:
    for kind,maps in (('wood',wood_maps),('iron',external_maps.get('Metal054B',{})),('cloth',external_maps.get('Fabric001',{}))):
     if 'n' not in maps:continue
     # 12각도 검사에서 전 후보의 거친 경계가 검출됨: 미세 노멀을 저역화하고 강도를 낮춘다.
-    normal=maps['n'].filter(ImageFilter.GaussianBlur(radius=1.0 if self.mobile else 1.6))
-    strength=self.surface_strength*{'wood':.34,'iron':.28,'cloth':.22}[kind]*self.relief_strength
+    normal=maps['n'].filter(ImageFilter.GaussianBlur(radius=1.4 if self.mobile else 1.9))
+    strength=self.surface_strength*{'wood':.25,'iron':.20,'cloth':.17}[kind]*self.relief_strength
     if self.id=='geobukseon' and kind in ('wood','iron'):strength*=.65
     if 'HARSH_EDGE_INCREASED' in self.repair_causes:strength*=self.relief_strength
     if self.repair_causes=={'LOW_MEAN_GAIN'}:strength=min(.40,strength*(1.+.08*self.repair_round))
-    maps['n']=Image.blend(Image.new('RGB',normal.size,(128,128,255)),normal,strength)
+    # 실제 단위 법선으로 다시 인코딩하여 RGB 블렌딩의 비정규 법선을 피한다.
+    vector=np.asarray(normal,dtype=float)/127.5-1.
+    vector[:,:,:2]*=strength
+    vector[:,:,2]=np.maximum(.2,1.+(vector[:,:,2]-1.)*strength)
+    vector/=np.maximum(np.linalg.norm(vector,axis=2,keepdims=True),1e-8)
+    maps['n']=Image.fromarray(np.clip(np.rint((vector+1.)*127.5),0,255).astype(np.uint8),'RGB')
     # 출처 색상으로 함종 팔레트를 덮지 않고 원본 색에 중립 명암만 곱한다.
     luminance=np.asarray(maps['bc'].convert('L').filter(ImageFilter.GaussianBlur(radius=.7)),dtype=float)
-    contrast=(.12+.12*self.surface_strength)*self.relief_strength
-    if self.id=='geobukseon' and kind in ('wood','iron'):contrast*=.85
+    contrast=(.09+.08*self.surface_strength)*self.relief_strength
+    if self.id=='geobukseon' and kind in ('wood','iron'):contrast*=.75
     if 'HARSH_EDGE_INCREASED' in self.repair_causes:contrast*=self.relief_strength
     if self.repair_causes=={'LOW_MEAN_GAIN'}:contrast=min(.30,contrast+.02*self.repair_round)
     neutral=np.clip(248.+(luminance-luminance.mean())*contrast,232.,255.)
@@ -1307,6 +1345,10 @@ class Builder:
     color=PALETTE[mat]
     if self.refit:
      rgb=np.asarray(color[:3],dtype=float)
+     if self.form=='reed' and mat in ('reed','reed2','rope') and role in ('hull','ornament','deck'):
+      # 같은 갈대 다발/결속부의 고유 색 계열은 유지하되 과도한 명도 차를 줄인다.
+      reed_center=(np.asarray(PALETTE['reed'][:3],dtype=float)+np.asarray(PALETTE['reed2'][:3],dtype=float))*.5
+      rgb+=(reed_center-rgb)*(.30 if mat!='rope' else .22)
      if mat in ('sail','sail2','sailbright','ivory','cream','white','lightgold'):rgb*=.90+.05*self.surface_strength
      elif mat in ('seam','rig','rope','darkwood'):rgb+=(np.asarray(PALETTE['wood'][:3],dtype=float)-rgb)*(.10+.10*(1.-self.surface_strength))
      elif mat=='black' and role in ('armor','cannons'):rgb+=(np.asarray(PALETTE['iron'][:3],dtype=float)-rgb)*.28
@@ -1408,7 +1450,7 @@ if __name__=='__main__':
     raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
    for p,s,info,parent,expected,variant in results:
     roles=sorted({r['role'] for r in info})
-    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'surfaceStrength':args.surface_strength,'repairRound':args.repair_round,'repairCauses':sorted(set(args.repair_cause)),'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, fleet-wide approved wood and role-specific candidate cloth/metal maps, tension-shaped square, triangular, gaff and batten-panel sails, longitudinal deck seams, rope lashings, lantern cages, reed bindings and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings, candidate-only material-specific normal relief, map contrast and roughness, muted untextured metal reflection and sail/seam contrast, reduced refit protrusions preserving upgrade distinction','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'surfaceStrength':args.surface_strength,'repairRound':args.repair_round,'repairCauses':sorted(set(args.repair_cause)),'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, fleet-wide approved wood and role-specific candidate cloth/metal maps, tension-shaped square, triangular, gaff and batten-panel sails, longitudinal deck seams, rope lashings, lantern cages, reed bindings and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings, candidate-only continuous swept curve rings without interior caps, normalized material-specific normal relief, map contrast and roughness, reed fiber palette coherence, muted untextured metal reflection and sail/seam contrast, reduced refit protrusions preserving upgrade distinction','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)
