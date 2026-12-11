@@ -5,13 +5,17 @@
   "registrationApproved": false,
   "visualQualityApproved": false,
   "productionVerified": false,
-  "status": "STATIC_SOURCE_CANDIDATE",
+  "status": "RIGGED_SOURCE_CANDIDATE",
   "triangles": 6376,
-  "meshObjects": 36,
+  "rigBones": 42,
   "independentTailMeshes": 9,
-  "rigBones": 0,
-  "animationCount": 0,
-  "bytes": 196044,
-  "sourceSha256": "55b6caa5bef8324aa2ab517c5222abbd39d8563145c4eee75a1e0b9ab2dd2a16",
-  "notes": "Original procedural G47 nine-tailed fox mesh. Blender GLB round trip verified. No skin, animations, Roblox registration or live binding yet."
+  "animationCount": 3,
+  "animations": [
+    "Idle",
+    "Run",
+    "Lunge"
+  ],
+  "bytes": 459328,
+  "sourceSha256": "ec0f02ed08cb0411b80cf7b2751d09d1ddbc11d871c42cf6e9f87f7d76eac599",
+  "notes": "G47 original; GLB header, skin joints and all animation channels inspected. No Roblox registration or runtime binding."
 }
