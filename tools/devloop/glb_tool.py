@@ -2042,6 +2042,13 @@ def rig(src, out, game, skeleton):
                 or clip.get("contacts") or clip.get("autoGroundContact") or clip.get("collisionPairs")
                 or clip.get("secondaryMotion") or clip.get("strandPhysics")):
             raise ValueError("자동 전투 자세는 비반복 독립 모션 또는 단발 이동 자세와만 결합")
+        if combat is not None:
+            required_gait={"airStrike":"jump","knockdownGetup":"knockdownGetup"}.get(combat.get("mode"))
+            if required_gait is not None:
+                if gait is None:
+                    gait={"mode":required_gait,"forward":combat.get("forward",[0,0,1])}
+                elif not isinstance(gait,dict) or gait.get("mode")!=required_gait:
+                    raise ValueError("전투 자세와 하체 동작 단계 불일치")
         if gait is not None and (not isinstance(gait,dict) or retarget is not None or sequence is not None
                 or clip.get("tracks") or clip.get("generators") or clip.get("contacts")
                 or clip.get("autoGroundContact") or clip.get("collisionPairs")
@@ -2914,10 +2921,10 @@ def rig(src, out, game, skeleton):
             mode=gait.get("mode","walk")
             profiles={"walk":(.15,.10,.65),"run":(.23,.14,.43),"sprint":(.30,.18,.34),
                       "turn":(.12,.09,.68),"jump":(.12,.16,.65),"land":(.10,.14,.65),
-                      "dodge":(.25,.12,.65),"brake":(.20,.08,.65)}
+                      "dodge":(.25,.12,.65),"brake":(.20,.08,.65),"knockdownGetup":(.16,.17,.65)}
             if not isinstance(mode,str) or mode not in profiles:
                 raise ValueError("이동 자세 모드 오류")
-            action=mode in ("jump","land","dodge","brake")
+            action=mode in ("jump","land","dodge","brake","knockdownGetup")
             if (action and clip.get("loop",False) is not False) or (not action and clip.get("loop") is not True):
                 raise ValueError("점프·착지·회피·급정지는 비반복, 보행은 반복 모션 필요")
             dodge_side=gait.get("dodgeSide",1)
@@ -2964,7 +2971,7 @@ def rig(src, out, game, skeleton):
             if action:
                 if pattern!="auto":
                     raise ValueError("단발 이동 자세는 자동 사지 위상 사용")
-                pattern="synchronous" if mode in ("jump","land") else "staggered"
+                pattern="synchronous" if mode in ("jump","land","knockdownGetup") else "staggered"
             elif pattern=="auto":
                 pattern=("bound" if mode=="sprint" else "trot") if len(legs)==4 else "alternating"
             if pattern in ("trot","bound") and len(legs)!=4:
@@ -2976,7 +2983,8 @@ def rig(src, out, game, skeleton):
                 "jump":((0,0,0),(.18,0,.40),(.34,0,0),(.62,.20,1),(.84,0,.12),(1,0,0)),
                 "land":((0,0,.70),(.22,0,0),(.44,-.12,.45),(.72,0,.12),(1,0,0)),
                 "dodge":((0,0,0),(.18,-.20,.15),(.48,1.,1.),(.72,.50,0),(1,0,0)),
-                "brake":((0,1.,0),(.24,.35,.48),(.48,-.45,0),(.76,-.12,.20),(1,0,0))}
+                "brake":((0,1.,0),(.24,.35,.48),(.48,-.45,0),(.76,-.12,.20),(1,0,0)),
+                "knockdownGetup":((0,0,0),(.18,-.2,.45),(.36,.12,.9),(.55,.12,.9),(.78,-.15,.45),(1,0,0))}
             def action_sample(curve,phase):
                 for (a,x0,y0),(b,x1,y1) in zip(curve,curve[1:]):
                     if phase<=b:
@@ -2991,7 +2999,7 @@ def rig(src, out, game, skeleton):
                     elif pattern=="bound":
                         phase_offset=rank*.5
                     elif action:
-                        phase_offset=0. if mode in ("jump","land") else (
+                        phase_offset=0. if mode in ("jump","land","knockdownGetup") else (
                             .12*int(side_id!=int(dodge_side>0)) if mode=="dodge" else .10*((rank+side_id)%2))
                     lengths=[float(np.linalg.norm(points[lower]-points[upper])),
                              float(np.linalg.norm(points[tip]-points[lower]))]
@@ -3115,14 +3123,15 @@ def rig(src, out, game, skeleton):
         combat_evidence=None
         if combat is not None:
             style=combat.get("mode","strike")
-            count=combat.get("hits",3 if style=="combo" else 1)
+            chain_attack=style in ("combo","wuxia")
+            count=combat.get("hits",3 if chain_attack else 1)
             profile=combat.get("profile","unarmed")
             if profile not in ("unarmed","sword","heavy","claw"):
                 raise ValueError("게임 전투 모션 외형 종류 오류")
             forward=np.asarray(combat.get("forward",[0,0,1]),float)
             strength=float(combat.get("reachRatio",.85))
-            if (style not in ("strike","combo","parry","counter","hitReact","stagger") or type(count) is not int
-                    or not 1<=count<=4 or (style!="combo" and count!=1)
+            if (style not in ("strike","combo","parry","counter","hitReact","stagger","wuxia","airStrike","spinStrike","knockdownGetup") or type(count) is not int
+                    or not 1<=count<=4 or (not chain_attack and count!=1)
                     or duration/count<.25 or forward.shape!=(3,) or not np.isfinite(forward).all()
                     or abs(forward[1])>1e-8 or np.linalg.norm(forward)<1e-8 or not .55<=strength<=.95):
                 raise ValueError("전투 자세 종류·횟수·방향·도달 범위 오류")
@@ -3150,9 +3159,9 @@ def rig(src, out, game, skeleton):
             if len({n for chain in selected for n in chain})!=3*len(selected):
                 raise ValueError("전투 자세 사슬 겹침")
             events=[];details=[]
-            body=combat.get("bodyMotion",False)
+            body=combat.get("bodyMotion",style in ("wuxia","airStrike","spinStrike","knockdownGetup"))
             body_evidence=None
-            if type(body) is not bool:
+            if type(body) is not bool or (style in ("spinStrike","knockdownGetup") and not body):
                 raise ValueError("전신 연동 설정 형식 오류")
             if body:
                 # 양쪽 상지 공통 조상 중 골반/다리에는 영향을 주지 않는 축성 관절만 선택.
@@ -3178,6 +3187,8 @@ def rig(src, out, game, skeleton):
                 body_joints=shared[:3][::-1]
                 body_angles={"unarmed":(22.,10.),"sword":(30.,12.),"heavy":(24.,18.),"claw":(26.,14.)}
                 yaw_amp,pitch_amp=body_angles[profile]
+                if style=="spinStrike":yaw_amp,pitch_amp=80.,14.
+                elif style=="knockdownGetup":yaw_amp,pitch_amp=12.,78.
                 vals_by_joint={i:[] for i in body_joints}
                 for t in times:
                     phase=float(t/duration)*count
@@ -3187,6 +3198,14 @@ def rig(src, out, game, skeleton):
                     sign=1. if hand_delta@lateral>=0 else -1.
                     if style in ("hitReact","stagger"):
                         knots=[(0,0,0),(.14,0,-1),(.36,0,-.7),(.75,0,.12),(1,0,0)]
+                    elif style=="wuxia":
+                        knots=[(0,0,0),(.18,-.7,-.25),(.47,1,.55),(.76,.45,.1),(1,0,0)]
+                    elif style=="airStrike":
+                        knots=[(0,0,0),(.32,-.55,-.2),(.62,1,.65),(.83,.3,.2),(1,0,0)]
+                    elif style=="spinStrike":
+                        knots=[(0,0,0),(.22,-.7,-.2),(.58,1,.3),(.8,.55,.1),(1,0,0)]
+                    elif style=="knockdownGetup":
+                        knots=[(0,0,0),(.15,.2,-.2),(.36,.35,1),(.55,.35,1),(.78,-.1,.45),(1,0,0)]
                     elif style=="parry":
                         knots=[(0,0,0),(.23,-.3,.1),(.44,.65,.3),(.72,.2,.1),(1,0,0)]
                     elif style=="counter":
@@ -3257,6 +3276,22 @@ def rig(src, out, game, skeleton):
                 elif style=="counter":
                     curve=[(0,rest),(.19,guard),(.36,parry),(.48,windup),(.64,strike),(.78,follow),(1,rest)]
                     peak=.64
+                elif style=="wuxia":
+                    # 연타 사이에 대기 자세를 유지해 각 동작의 기본 자세 왕복을 줄인다.
+                    curve=[(0,guard),(.18,windup),(.47,strike),(.76,follow),(1,guard)]
+                    peak=.47
+                elif style=="airStrike":
+                    high=reach*(forward*.70+lateral*sign*.12+np.array([0.,.36,0.]))
+                    curve=[(0,rest),(.32,windup),(.62,high),(.83,follow),(1,rest)]
+                    peak=.62
+                elif style=="spinStrike":
+                    wide=reach*(forward*.28+lateral*sign*.78+np.array([0.,.10,0.]))
+                    curve=[(0,rest),(.22,windup),(.58,wide),(.8,follow),(1,rest)]
+                    peak=.58
+                elif style=="knockdownGetup":
+                    brace=reach*(forward*.48+lateral*sign*.36+np.array([0.,-.28,0.]))
+                    curve=[(0,rest),(.15,guard),(.36,brace),(.55,brace),(.78,guard),(1,rest)]
+                    peak=.36
                 elif style in ("hitReact","stagger"):
                     recoil=reach*(lateral*sign*.48-forward*.15+np.array([0.,.12,0.]))
                     recover=reach*(lateral*sign*.50+forward*.15+np.array([0.,-.12,0.]))
@@ -3271,12 +3306,18 @@ def rig(src, out, game, skeleton):
                     phase=float(t/duration)*count
                     hit=min(count-1,int(phase));u=min(1.,phase-hit)
                     v=rest.copy()
-                    if style!="combo" or hit%len(selected)==index:
+                    if style=="wuxia":
+                        v=guard.copy()
+                    if not chain_attack or hit%len(selected)==index:
                         for (a,v0),(b,v1) in zip(curve,curve[1:]):
                             if u<=b:
                                 f=float(np.clip((u-a)/(b-a),0,1));f=f*f*(3-2*f)
                                 v=v0+(v1-v0)*f
                                 break
+                    if style=="wuxia":
+                        edge=float(np.clip(min(float(t/duration),1-float(t/duration))*count/.18,0,1))
+                        edge=edge*edge*(3-2*edge)
+                        v=rest+(v-rest)*edge
                     d=float(np.linalg.norm(v))
                     if d<1e-8:
                         raise ValueError("전투 자세 목표 방향 모호")
@@ -3287,10 +3328,12 @@ def rig(src, out, game, skeleton):
                                  "_combatGoals":goals,"_relativeCombatGoals":body})
                 details.append({"chain":chain,"reach":reach,"maxGoalDistance":max(float(np.linalg.norm(v-origin)) for v in goals)})
                 for hit in range(count):
-                    if style=="combo" and hit%len(selected)!=index:
+                    if chain_attack and hit%len(selected)!=index:
                         continue
                     events.append({"chain":chain,"phase":(hit+peak)/count,
-                                   "kind":"GUARD_POSE" if style=="parry" else "RECOIL_POSE" if style in ("hitReact","stagger") else "REACH_POSE"})
+                                   "kind":"GUARD_POSE" if style=="parry" else "RECOIL_POSE" if style in ("hitReact","stagger") else "BRACE_POSE" if style=="knockdownGetup" else "REACH_POSE"})
+                    if style=="knockdownGetup":
+                        events.append({"chain":chain,"phase":.78,"kind":"RECOVERY_POSE"})
             marker=combat.get("visualMarker")
             if marker is not None:
                 if not isinstance(marker,dict) or marker.get("joint") not in {chain[-1] for chain in selected}:
@@ -3301,7 +3344,9 @@ def rig(src, out, game, skeleton):
             combat_evidence={"method":"PHASED_APPENDAGE_REACH_IK","mode":style,"profile":profile,
                              "hits":count,"chains":details,"bodyMotion":body_evidence,
                              "poseEvents":sorted(events,key=lambda row:row["phase"]),
-                             "weaponGeometryVerified":False,"damageAuthority":False,"runtimeVerified":False}
+                             "weaponGeometryVerified":False,"damageAuthority":False,"runtimeVerified":False,
+                             "rootMotionGenerated":False,"physicalFallVerified":False,
+                             "fullBodySpinGenerated":False}
         contact_evidence = []
         touched = set()
         for contact in contacts:
