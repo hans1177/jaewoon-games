@@ -7589,14 +7589,13 @@ function FieldScene.start(opts)
 			end)
 		end
 	end
-	local function popDamage(model: Model, dmg: number, crit: boolean)
+	local function popDamage(model: Model, dmg: number, crit: boolean, healing: boolean?)
 		local root = model:FindFirstChild("HumanoidRootPart")
-		if not root then
-			return
-		end
+		if not root or dmg <= 0 then return end
 		local bb = Instance.new("BillboardGui")
-		bb.Size = UDim2.fromOffset(90, 40)
+		bb.Size = UDim2.fromOffset(if visualMobile then 62 else 76, if visualMobile then 26 else 32)
 		bb.StudsOffset = Vector3.new(0, 5, 0)
+		bb.MaxDistance = if visualMobile then 60 else 85
 		bb.AlwaysOnTop = true
 		bb.Adornee = root
 		local l = Instance.new("TextLabel")
@@ -7604,20 +7603,20 @@ function FieldScene.start(opts)
 		l.Size = UDim2.fromScale(1, 1)
 		l.Font = Enum.Font.GothamBlack
 		l.TextScaled = true
-		l.Text = tostring(dmg)
-		l.TextColor3 = if crit then Color3.fromRGB(255, 200, 70) else Color3.fromRGB(255, 255, 255)
-		l.TextStrokeTransparency = 0.2
+		l.Text = if healing then "+" .. tostring(dmg) else tostring(dmg)
+		l.TextColor3 = if healing then Color3.fromRGB(132, 222, 163)
+			elseif crit then Color3.fromRGB(255, 200, 70) else Color3.fromRGB(255, 255, 255)
+		l.TextStrokeTransparency = 0.3
 		l.Parent = bb
 		bb.Parent = gui
-		task.spawn(function()
-			for i = 1, 16 do
-				bb.StudsOffset = Vector3.new(0, 5 + i * 0.18, 0)
-				l.TextTransparency = i / 16
-				l.TextStrokeTransparency = 0.2 + 0.8 * i / 16
-				task.wait(0.03)
+		-- 프레임별 대기 루프 대신 엔진 보간을 사용하고 짧게 회수한다.
+		TweenService:Create(bb, TweenInfo.new(0.42), {StudsOffset = Vector3.new(0, 6.4, 0)}):Play()
+		task.delay(0.16, function()
+			if bb.Parent then
+				TweenService:Create(l, TweenInfo.new(0.26), {TextTransparency = 1, TextStrokeTransparency = 1}):Play()
 			end
-			bb:Destroy()
 		end)
+		task.delay(0.43, function() if bb.Parent then bb:Destroy() end end)
 	end
 	-- [녹화 08:00~12:30] 타격 때 적의 실제 재질/복장이 빨간 단색으로 덮이지 않게 한다.
 	local function flashHit(model: Model)
@@ -7667,8 +7666,9 @@ function FieldScene.start(opts)
 		local target = if low then 0.86 + 0.06 * math.sin(os.clock() * 4) else 1
 		hurtStroke.Transparency += (target - hurtStroke.Transparency) * math.min(1, dt * 4)
 		local cam = workspace.CurrentCamera
-		if cam and os.clock() < shakeUntil then
-			local k = (shakeUntil - os.clock()) / 0.25 * shakeAmp
+		if cam and os.clock() < shakeUntil and not game:GetService("GuiService").ReducedMotionEnabled then
+			local k = math.clamp((shakeUntil - os.clock()) / 0.25, 0, 1)
+				* math.min(shakeAmp, if visualMobile then 0.55 else 1.1)
 			cam.CFrame = cam.CFrame * CFrame.new(math.sin(os.clock() * 70) * 0.25 * k, math.sin(os.clock() * 83) * 0.25 * k, 0)
 		end
 		local fill = lightSave.ActorNightFill
@@ -7924,13 +7924,20 @@ function FieldScene.start(opts)
 	flashFrame.Active = false
 	flashFrame.ZIndex = 0
 	flashFrame.Parent = gui
+	do
+		local edge = Instance.new("UIStroke")
+		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		edge.Thickness = 3
+		edge.Transparency = 1
+		edge.Parent = flashFrame
+	end
 	local function screenFlash(color: Color3, alpha: number)
-		-- 모바일은 무기 궤적·타격음만 표시해 안전 영역 경계의 직사각형 섬광을 없앤다.
+		-- 화면 전체 단색 섬광 대신 PC 화면 경계만 짧게 표시한다.
 		if visualMobile or game:GetService("GuiService").ReducedMotionEnabled then return end
-		flashFrame.BackgroundColor3 = color
-		-- 데스크톱에서도 강한 전면 단색 번쩍임으로 전투 장면을 가리지 않는다.
-		flashFrame.BackgroundTransparency = math.max(alpha, 0.86)
-		TweenService:Create(flashFrame, TweenInfo.new(0.18), { BackgroundTransparency = 1 }):Play()
+		local edge = flashFrame:FindFirstChildOfClass("UIStroke")
+		edge.Color = color
+		edge.Transparency = math.max(alpha, 0.65)
+		TweenService:Create(edge, TweenInfo.new(0.18), { Transparency = 1 }):Play()
 	end
 
 	-- ===== 마력숲식 스킬 연출: 팔다리·칼 궤적(AttachShortTrail), 몸에 오라(Highlight), 공용 파동(CommonVFX.Create) =====
@@ -8058,8 +8065,8 @@ function FieldScene.start(opts)
 	local comboLabel = label(gui, "", 54, Color3.fromRGB(255, 226, 120))
 	comboLabel.Name = "FieldHitStreak"
 	comboLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboLabel.Position = UDim2.fromScale(0.5, 0.27)
-	comboLabel.Size = UDim2.new(0.94, 0, 0, 112)
+	comboLabel.Position = UDim2.new(0.5, 0, 1, if compactTouch then -158 else -90)
+	comboLabel.Size = if visualMobile then UDim2.fromOffset(math.min(180, workspace.CurrentCamera.ViewportSize.X * 0.34), 42) else UDim2.new(0.48, 0, 0, 42)
 	comboLabel.TextTransparency = 1
 	-- [연타 전용 글꼴] 검증된 Roblox 기본 Bangers 폰트 + 먹색 외곽선. 외부 유료 폰트·이미지 없음.
 	comboLabel.Font = Enum.Font.Bangers
@@ -8073,8 +8080,9 @@ function FieldScene.start(opts)
 	local comboInfo = label(gui, "", if visualMobile then 12 else 15, Color3.fromRGB(202, 235, 255))
 	comboInfo.Name = "FieldStreakRecord"
 	comboInfo.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboInfo.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -54) else UDim2.fromScale(0.5, 0.44)
-	comboInfo.Size = if visualMobile and not compactTouch then UDim2.fromOffset(math.min(220, workspace.CurrentCamera.ViewportSize.X - 320), 24) else UDim2.new(0.92, 0, 0, 30)
+	comboInfo.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -54) else UDim2.new(0.5, 0, 1, if compactTouch then -122 else -54)
+	comboInfo.Size = if visualMobile and not compactTouch then UDim2.fromOffset(math.min(220, workspace.CurrentCamera.ViewportSize.X - 320), 24) elseif compactTouch then UDim2.new(0.34, 0, 0, 24) else UDim2.new(0.48, 0, 0, 24)
+	comboInfo.TextTruncate = Enum.TextTruncate.AtEnd
 	comboInfo.TextStrokeColor3 = Color3.fromRGB(15, 22, 30)
 	comboInfo.TextStrokeTransparency = 0.06
 	comboInfo.Font = Enum.Font.GothamBlack
@@ -8083,8 +8091,8 @@ function FieldScene.start(opts)
 	local comboGauge = Instance.new("Frame")
 	comboGauge.Name = "FieldStreakTimer"
 	comboGauge.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboGauge.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -38) else UDim2.fromScale(0.5, 0.492)
-	comboGauge.Size = if visualMobile and not compactTouch then UDim2.fromOffset(110, 6) else UDim2.new(0.46, 0, 0, 9)
+	comboGauge.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -38) else UDim2.new(0.5, 0, 1, if compactTouch then -106 else -38)
+	comboGauge.Size = UDim2.fromOffset(110, 6)
 	comboGauge.BackgroundColor3 = Color3.fromRGB(23, 32, 45)
 	comboGauge.BackgroundTransparency = 0.2
 	comboGauge.BorderSizePixel = 0
@@ -8109,17 +8117,17 @@ function FieldScene.start(opts)
 		if comboTween then comboTween:Cancel() end
 		if comboPopTween then comboPopTween:Cancel() end
 		-- [타격 연출] 숫자/획수가 클 때 스크린을 가리지 않도록 긴 문장만 축소한다.
-		local targetSize = if #text > 48 then (if visualMobile then 22 else 30)
-			elseif milestone then (if visualMobile then 40 else 52)
-			else (if visualMobile then 32 else 44)
+		local targetSize = if #text > 48 then (if visualMobile then 13 else 18)
+			elseif milestone then (if visualMobile then 25 else 32)
+			else (if visualMobile then 22 else 28)
 		comboLabel.Text = text
 		comboLabel.TextSize = targetSize
 		comboLabel.TextColor3 = accent or (if milestone then Color3.fromRGB(255, 226, 112) else Color3.fromRGB(232, 249, 255))
 		comboLabel.TextTransparency = 0
 		comboLabel.TextStrokeTransparency = 0.15
 		comboLabel.Rotation = 0
-		comboLabel.Position = UDim2.fromScale(0.5, if milestone then 0.245 else 0.27)
-		comboPopScale.Scale = if milestone then 1.20 else 1.13
+		comboLabel.Position = UDim2.new(comboInfo.Position.X.Scale, comboInfo.Position.X.Offset, 1, comboInfo.Position.Y.Offset - (if milestone then 38 else 34))
+		comboPopScale.Scale = if milestone then 1.12 else 1.06
 		comboPopTween = TweenService:Create(comboPopScale, TweenInfo.new(0.13, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
 			Scale = 1,
 		})
@@ -8127,7 +8135,7 @@ function FieldScene.start(opts)
 		task.delay(if milestone then 0.75 else 0.43, function()
 			if finished or comboToken ~= token or not comboLabel.Parent then return end
 			comboTween = TweenService:Create(comboLabel, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				TextTransparency = 1, TextStrokeTransparency = 1, Position = UDim2.fromScale(0.5, 0.20),
+				TextTransparency = 1, TextStrokeTransparency = 1, Position = UDim2.new(comboInfo.Position.X.Scale, comboInfo.Position.X.Offset, 1, comboInfo.Position.Y.Offset - 48),
 			})
 			comboTween:Play()
 		end)
@@ -9081,7 +9089,7 @@ function FieldScene.start(opts)
 				local heal = if e.boss then 30 else 12
 				local previousHp = pl.hp
 				pl.hp = math.min(pl.maxHp, pl.hp + heal)
-				popDamage(e.model, pl.hp - previousHp, false)
+				if player.Character then popDamage(player.Character, pl.hp - previousHp, false, true) end
 				burst(e.root.Position + Vector3.new(0, 2, 0), 10, false)
 				refresh()
 			end
@@ -11672,6 +11680,21 @@ function FieldScene.start(opts)
 						local distance = (enemy.root.Position - hrp.Position).Magnitude
 						if active and distance < nearest then target, nearest = enemy, distance end
 					end
+				end
+				-- 기본 시야에서만 대형 두목에 접근할 때 최소 줌을 확보한다. 근접/원거리 수동 설정은 유지한다.
+				if cameraIndex == 2 then
+					if target and hud.cameraTarget ~= target then
+						hud.cameraTarget = target
+						hud.cameraHeight = target.model:GetExtentsSize().Y
+					elseif not target then
+						hud.cameraTarget, hud.cameraHeight = nil, nil
+					end
+					local closeBoss = target and (hud.cameraHeight or 0) > 12 and nearest < (if hud.cameraAssist then 40 else 30)
+					hud.cameraAssist = closeBoss == true
+					local minimum = if closeBoss then math.clamp((hud.cameraHeight or 0) * 0.85, cameraModes[2].min, 22) else cameraModes[2].min
+					if player.CameraMinZoomDistance ~= minimum then player.CameraMinZoomDistance = minimum end
+				else
+					hud.cameraAssist = false
 				end
 				if target then
 					local hp = math.clamp(target.ac.hp, 0, target.maxHp)
