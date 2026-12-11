@@ -1054,3 +1054,42 @@ with tempfile.TemporaryDirectory() as d:
   const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('공용 관절 사슬 물리: 외력·고정점·길이 보존 및 실제 회전 키 제작', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+p=n.array([[x,y,0.] for x in range(5) for y in (-.15,.15)],float)
+tri=n.array([[2*i,2*i+2,2*i+1,2*i+1,2*i+2,2*i+3] for i in range(4)]).reshape(-1)
+b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":b.add_accessor(p,5126,"VEC3",34962,True)},"indices":b.add_accessor(tri,5123,"SCALAR",34963)}]
+names=["Root","Driver","A","B","C"]
+spec={"joints":[{"name":name,"parent":names[i-1] if i else None,"position":[i,0,0]} for i,name in enumerate(names)],"motions":[{"name":"Strand","duration":1,"tracks":{"Driver":{"axis":[0,0,1],"keys":[[0,0],[.5,25],[1,0]]}},"strandPhysics":[{"chain":["A","B","C"],"gravity":[0,-1,0],"wind":[0,0,.7],"limitDegrees":60}]}]}
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/strand.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  r=g.rig(src,out,root,spec)
+  e=r["rigAuthoring"]["motions"][0]["strandPhysics"][0]
+  assert e["maxLengthError"]<1e-6 and 0<e["maxRotationDegrees"]<=60.00001 and e["runtimeVerified"] is False
+  q=g.Glb.load(out); anim=q.j["animations"][0]; ids=q.j["skins"][0]["joints"]; sc=g.Scene(q)
+  assert set(c["target"]["node"] for c in anim["channels"])==set(ids[1:4])
+  for t in n.linspace(0,1,31):
+   w=sc.world(sc.sample(anim,float(t)))
+   assert all(abs(n.linalg.norm(w[a][:3,3]-w[b][:3,3])-1)<1e-5 for a,b in zip(ids[2:],ids[3:]))
+  w=sc.world(sc.sample(anim,.75))
+  assert abs(w[ids[-1]][2,3])>1e-4
+  assert src.read_bytes()==raw and r["productionVerified"] is False
+  spec["motions"][0]["strandPhysics"][0]["chain"]=["A","C","B"]
+  try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad.glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
