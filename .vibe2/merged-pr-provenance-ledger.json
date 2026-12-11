@@ -498644,11 +498644,167 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_f91d67f32582f55792f5d363",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18273",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "701f2f7a6f70ff1818b5baf098f818d3d7f883e7",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18273,
+        "baseBranch": "main",
+        "headBranch": "vibe/mare-field-forth-boathouse",
+        "baseSha": "701f2f7a6f70ff1818b5baf098f818d3d7f883e7",
+        "headSha": "9468435941c63054f592242763cd7ef6370eee8b",
+        "mergeCommitSha": "900f95cd1489158abefea615ab7223ca361665eb",
+        "mergedAt": "2026-12-11T05:50:09Z",
+        "authorLogin": "hans1177",
+        "titleHash": "a12ba7145547e24f7be432a5cf7b7e2eec1dc434468fca759640b7c1694dd361",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/mare-field-forth-boathouse",
+        "candidateSha": "9468435941c63054f592242763cd7ef6370eee8b"
+      },
+      "changeStats": {
+        "changedFileCount": 27,
+        "codingRelevantFileCount": 15,
+        "addedLineCount": 277,
+        "deletedLineCount": 15,
+        "changedFiles": [
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_mystery_mys_bermuda_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_mystery_mys_bermuda_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_mystery_mys_sargasso_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_mystery_mys_sargasso_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_myth_bergen_high_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_myth_bergen_high_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_edinburgh_coast_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_edinburgh_coast_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_mystery_mys_bermuda.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_mystery_mys_bermuda.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_mystery_mys_sargasso.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_mystery_mys_sargasso.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_myth_bergen_high.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_myth_bergen_high.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_caribbean_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_caribbean_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_japan_sea_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_japan_sea_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_malabar_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_malabar_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_north_atlantic_america_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_north_atlantic_america_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_pacific_south_america_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_pacific_south_america_near.glb.license.json",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_mystery_mys_bermuda_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_mystery_mys_sargasso_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_myth_bergen_high_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_edinburgh_coast_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_mystery_mys_bermuda.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_mystery_mys_sargasso.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_myth_bergen_high.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_caribbean_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_japan_sea_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_malabar_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_north_atlantic_america_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_pacific_south_america_near.glb.license.json",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18273",
+        "merge-commit:900f95cd1489158abefea615ab7223ca361665eb",
+        "base-main:701f2f7a6f70ff1818b5baf098f818d3d7f883e7"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3774
+    "total": 3775
   }
 }
