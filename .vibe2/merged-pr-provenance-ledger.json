@@ -502446,11 +502446,158 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_2e34d55970db36aa108465f0",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18359",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "fdab81de1c67abe9280d6eae738ef457ae52775f",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18359,
+        "baseBranch": "main",
+        "headBranch": "vibe/archive-studio-game-video-for-review",
+        "baseSha": "fdab81de1c67abe9280d6eae738ef457ae52775f",
+        "headSha": "61f2d01b038400042b3e2d1f69cf06babaaee076",
+        "mergeCommitSha": "ea74607e7c9d249cb04984d745a46736a7bb2c31",
+        "mergedAt": "2026-12-11T11:31:12Z",
+        "authorLogin": "hans1177",
+        "titleHash": "c3ed6573f221f4f79bbfeb60ea2eacb31b9f883096b8431ea895f67b1f3dc43d",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/archive-studio-game-video-for-review",
+        "candidateSha": "61f2d01b038400042b3e2d1f69cf06babaaee076"
+      },
+      "changeStats": {
+        "changedFileCount": 21,
+        "codingRelevantFileCount": 12,
+        "addedLineCount": 778,
+        "deletedLineCount": 52,
+        "changedFiles": [
+          ".github/workflows/devloop-studio.yml",
+          ".github/workflows/mare-existing-video-review.yml",
+          "AGENTS.md",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/boss_g27.glb",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/boss_g27.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/boss_g32.glb",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/boss_g32.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/giant_chief.glb",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/giant_chief.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/jungle_beast.glb",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/jungle_beast.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/ruin_guardian.glb",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/ruin_guardian.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/siren.glb",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/siren.glb.license.json",
+          "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md",
+          "roblox-games/mare-essentia/docs/RULES.md",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/devloop/dropbox_inbox.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-studio.yml",
+          ".github/workflows/mare-existing-video-review.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/boss_g27.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/boss_g32.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/giant_chief.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/jungle_beast.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/ruin_guardian.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/siren.glb.license.json",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/devloop/dropbox_inbox.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18359",
+        "merge-commit:ea74607e7c9d249cb04984d745a46736a7bb2c31",
+        "base-main:fdab81de1c67abe9280d6eae738ef457ae52775f"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3804
+    "total": 3805
   }
 }
