@@ -504419,11 +504419,157 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_bb508a7b2bf76d31e5e0e8bc",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18396",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "e384d1d8e9e5fb683890308fa4ca58dd55e56b1a",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18396,
+        "baseBranch": "main",
+        "headBranch": "mare-voyage-beacon-20261211",
+        "baseSha": "e384d1d8e9e5fb683890308fa4ca58dd55e56b1a",
+        "headSha": "6785d39652ff847d034a045dac6c8de9fb9f6e7f",
+        "mergeCommitSha": "4d5ae0eb17957d52603b6884db08aaee0e95d471",
+        "mergedAt": "2026-12-11T13:18:56Z",
+        "authorLogin": "hans1177",
+        "titleHash": "384ca577e5e7cd58457ebace31c8af274e45de4ebb1701cde87020255e10de68",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-voyage-beacon-20261211",
+        "candidateSha": "6785d39652ff847d034a045dac6c8de9fb9f6e7f"
+      },
+      "changeStats": {
+        "changedFileCount": 20,
+        "codingRelevantFileCount": 12,
+        "addedLineCount": 199,
+        "deletedLineCount": 20,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/clothing_wool_cloak.jpg",
+          "roblox-games/mare-essentia/assets/cardart/clothing_wool_cloak.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/finance_marine_insurance.jpg",
+          "roblox-games/mare-essentia/assets/cardart/finance_marine_insurance.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/industry_print_workshop.jpg",
+          "roblox-games/mare-essentia/assets/cardart/industry_print_workshop.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/industry_watermill.jpg",
+          "roblox-games/mare-essentia/assets/cardart/industry_watermill.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nation_venice.jpg",
+          "roblox-games/mare-essentia/assets/cardart/nation_venice.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_chronometer.jpg",
+          "roblox-games/mare-essentia/assets/cardart/nav_chronometer.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_mercator.jpg",
+          "roblox-games/mare-essentia/assets/cardart/nav_mercator.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/org_hanseatic_league.jpg",
+          "roblox-games/mare-essentia/assets/cardart/org_hanseatic_league.jpg.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/clothing_wool_cloak.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/finance_marine_insurance.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/industry_print_workshop.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/industry_watermill.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nation_venice.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_chronometer.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_mercator.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/org_hanseatic_league.jpg.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18396",
+        "merge-commit:4d5ae0eb17957d52603b6884db08aaee0e95d471",
+        "base-main:e384d1d8e9e5fb683890308fa4ca58dd55e56b1a"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3818
+    "total": 3819
   }
 }
