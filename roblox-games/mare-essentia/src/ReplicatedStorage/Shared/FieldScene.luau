@@ -350,6 +350,16 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					held:PivotTo(CFrame.new(handGrip.Position) * turn * CFrame.new(-gripPart.Position) * held:GetPivot())
 					preciseGrip = true
 				end
+			elseif registeredId == 94183321788602 or registeredId == 72682351156120 then
+				-- The two known published GLBs are single meshes with their long axis at +Y.
+				-- Preserve the source orientation; choose the palm location along the visual mesh.
+				local along = if registeredId == 94183321788602 then -0.39 else -0.42
+				local gripPosition = bb:PointToWorldSpace(Vector3.new(0, ext.Y * along, 0))
+				if ext.Y >= math.max(ext.X, ext.Z) then
+					local turn = CFrame.fromRotationBetweenVectors(bb.UpVector, hand.CFrame.LookVector)
+					held:PivotTo(CFrame.new(handGrip.Position) * turn * CFrame.new(-gripPosition) * held:GetPivot())
+					preciseGrip = true
+				end
 			end
 		end
 		held:SetAttribute("WeaponGripVisual", if preciseGrip then "mesh_grip" else "existing_alignment")
