@@ -2425,7 +2425,9 @@ function VoyageScene.play(info)
 		-- 수동 항해의 좌우 중심축·고리 판정·기존 흔들림을 유지한다.
 		do
 			local heading = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
-			local back = heading * CFrame.new(-cameraFit.back, cameraFit.height, 0)
+			-- 세로 화면은 좁은 가로 화각을 보상한다. 화면 회전에도 별도 경계 재계산 없이 대응.
+			local aspect = math.max(0.25, camera.ViewportSize.X / math.max(1, camera.ViewportSize.Y))
+			local back = heading * CFrame.new(-cameraFit.back / math.min(1, aspect), cameraFit.height, 0)
 			shakeAmp *= math.max(0, 1 - dt * 4)
 			local shakeOff = Vector3.new(math.sin(t * 53) * shakeAmp, math.sin(t * 67) * shakeAmp, 0)
 			-- 수평 진행축을 유지하면서 선체 중심을 바라봐 하단 잘림을 줄인다.
