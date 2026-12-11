@@ -1164,7 +1164,12 @@ local function villager(parent, pos, facing, coat, rng, role, keepCoat, extra)
 	end
 	local figure = Pose.createR15(parent, pos, facing, coat, rng, role,
 		if extra and type(extra.height) == "number" then extra.height else 5.8, outfit)
-	if figure then figure.Name = "Villager" end
+	if figure then
+		figure.Name = "Villager"
+		-- 실제 부착 여부가 아니라 캐릭터가 요청한 외형만 표시한다.
+		figure:SetAttribute("MareResidentRequestedCulture", outfit.culture)
+		figure:SetAttribute("MareResidentRequestedHair", outfit.hair or "none")
+	end
 	return figure
 end
 
@@ -1847,9 +1852,15 @@ local function buildShip(parent, shipId, at, refit, visualQuality, exactVariant)
 	end
 	-- 실시간 전환에서는 기존 선체를 유지하고 목표 원본이 없으면 교체하지 않는다.
 	if exactVariant and not upgraded then return nil end
-	if not upgraded and hasMobile and AssetIds["Naval/" .. fullName] then
-		preferredName = fullName
-		upgraded = importedModel(parent, "Naval", fullName, bottom, V5_SHIP_LENGTH[shipId] or modelLength, false)
+	if not upgraded then
+		-- 원형 간이 선체로 내려가기 전에 같은 함종의 등록된 반대 해상도 원본도 시도한다.
+		local alternateName = if baseName == mobileName then fullName else mobileName
+		if alternateName ~= preferredName and AssetIds["Naval/" .. alternateName] then
+			local alternate = importedModel(parent, "Naval", alternateName, bottom, V5_SHIP_LENGTH[shipId] or modelLength, false)
+			if alternate then
+				preferredName, upgraded = alternateName, alternate
+			end
+		end
 	end
 	-- 선박 ID별 기존 완제품·전용 GLB·공용 선체를 순서대로 유지한다.
 	local dedicated = if upgraded then nil else importedModel(parent, "Ships", shipId, bottom, modelLength, false, look.metal and look.hull or nil)
@@ -12417,11 +12428,11 @@ function PortScene.build(info, onFacility)
 		local now = os.clock()
 		if now < updateAt then return end
 		updateAt = now + 0.10
-		-- 촬영 중(ShotCF)에도 고정 시각은 먼저 적용한다(주민 일정이 Lighting.ClockTime 을 읽음)
+		-- [녹화 05:29~05:45] 항구 고정시각과 조명을 같은 틱에서 적용한다.
+		-- 항해/지상전의 조명 소유권은 먼저 보호하고, 순수 자산 전시 촬영에는 항구 조명을 강제하지 않는다.
 		local pinnedHour = workspace:GetAttribute("PortClockHour")
-		if type(pinnedHour) == "number" and not workspace:GetAttribute("VoyageActive") then Lighting.ClockTime = pinnedHour % 24 end
-		-- [날씨 소유권] 항해 장면은 같은 구름을 사용하므로 항구 구름 갱신보다 먼저 중단한다.
-		if workspace:GetAttribute("VoyageActive") or workspace:GetAttribute("ShotCF") or workspace:FindFirstChild("FieldScene") then
+		if workspace:GetAttribute("VoyageActive") or workspace:FindFirstChild("FieldScene")
+			or (workspace:GetAttribute("ShotCF") and type(pinnedHour) ~= "number") then
 			if snow and snow.Rate ~= 0 then snow.Rate = 0 end
 			return
 		end
@@ -12431,8 +12442,7 @@ function PortScene.build(info, onFacility)
 			cloudUpdateAt = now + 2.5
 			portClouds.Cover = (0.10 + 0.16 * visualScale) + math.sin(now / 48) * 0.025
 		end
-		local fixedHour = workspace:GetAttribute("PortClockHour")
-		local clock = if type(fixedHour) == "number" then fixedHour % 24 else (8.2 + (now - PORT_CLOCK_EPOCH) * 24 / 600) % 24
+		local clock = if type(pinnedHour) == "number" then pinnedHour % 24 else (8.2 + (now - PORT_CLOCK_EPOCH) * 24 / 600) % 24
 		local daylight = if temperate then season.day else 12
 		local sunrise, sunset = 12 - daylight / 2, 12 + daylight / 2
 		local day = math.clamp(math.min(clock - sunrise, sunset - clock) + 0.55, 0, 1)
@@ -12441,9 +12451,9 @@ function PortScene.build(info, onFacility)
 		local dusk = math.max(0, 1 - math.abs(clock - sunset) / 2)
 		local noon = math.max(0, 1 - math.abs(clock - 12) / 4)
 		Lighting.ClockTime = clock
-		Lighting.Brightness = 0.46 + 1.52 * day + season.sun * noon + 0.30 * night
-		Lighting.Ambient = C(57, 65, 91):Lerp(C(37, 44, 72):Lerp(look.amb, 0.62), day)
-		Lighting.OutdoorAmbient = C(67, 77, 107):Lerp(look.amb, day)
+		Lighting.Brightness = 0.46 + 1.52 * day + season.sun * noon + 0.51 * night
+		Lighting.Ambient = C(75, 80, 102):Lerp(C(37, 44, 72):Lerp(look.amb, 0.62), day)
+		Lighting.OutdoorAmbient = C(83, 91, 117):Lerp(look.amb, day)
 		Lighting.ColorShift_Top = C(244, 248, 255):Lerp(C(255, 190, 136), dusk * 0.72)
 		atmos.Color = C(79, 92, 127):Lerp(look.haze, day):Lerp(C(241, 177, 137), dusk * 0.43)
 		atmos.Density = look.dens + dawn * 0.12 + (if cold and seasonIndex == 1 then 0.07 else 0)
@@ -12467,7 +12477,7 @@ function PortScene.build(info, onFacility)
 				table.remove(lights, index)
 			else
 				entry.light.Brightness = entry.brightness * (0.16 + 2.15 * night)
-				entry.light.Range = entry.range * (0.82 + 0.6 * night) * (0.65 + 0.35 * visualScale)
+				entry.light.Range = entry.range * (0.82 + 0.78 * night) * (0.65 + 0.35 * visualScale)
 				-- [밤에만 창문 발광] 기존 0.1초 주야 갱신에 편승하며 일반 등불에는 영향을 주지 않는다.
 				local window = entry.light.Parent
 				if window and window:IsA("BasePart") and window.Name == "CityNightWindow" then

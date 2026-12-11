@@ -13611,9 +13611,34 @@ function H.rewardCardImage(card)
 	if approved then return approved.image end
 	-- 승인 대기 유럽 카드는 서버 이미지나 다른 화면의 원화로 우회하지 않는다.
 	if string.match(cardId, "^eu_%d%d$") then return "" end
-	if type(card.image) == "string" and card.image ~= "" then return card.image end
-	if type(card.stageArt) == "string" and AssetIds[card.stageArt] then return "rbxassetid://" .. tostring(AssetIds[card.stageArt]) end
+	local exactId = AssetIds["CardArt/" .. cardId]
+	if type(exactId) == "number" and exactId > 0 then return "rbxassetid://" .. tostring(exactId) end
+	if card.gainType ~= "combat" and type(card.image) == "string" and card.image ~= "" then return card.image end
 	return ""
+end
+
+function H.applyRewardCardFrame(parent, card, zIndex)
+	local region = require(Shared:WaitForChild("BoardingCards")).cardRegionPrefix(tostring(card.id or ""))
+	local frames = require(Shared:WaitForChild("CardTheme")).regionFrames
+	local frameId = (region and frames[region] and AssetIds[frames[region]]) or AssetIds["CardArt/ui_frame_card"]
+	if type(frameId) ~= "number" or frameId <= 0 then return end
+	local border = Instance.new("ImageLabel")
+	border.Name = "RewardCardFrameArt"
+	border.Size = UDim2.fromScale(1, 1)
+	border.BackgroundTransparency = 1
+	border.Image = "rbxassetid://" .. tostring(frameId)
+	border.ScaleType = Enum.ScaleType.Stretch
+	border.Active = false
+	border.ZIndex = zIndex
+	border.Parent = parent
+end
+
+function H.startRewardsWaitingForHarbor(pg)
+	if not H.startRewardsAwaitHarbor then return false end
+	if not sceneSpawn or newGameMode or sceneHold or H.openingPending or H.titleMenuOpen
+		or pg:FindFirstChild("IntroDialog") or pg:FindFirstChild("PortraitReveal") then return true end
+	H.startRewardsAwaitHarbor = false
+	return false
 end
 
 function H.showCardGain(card, moreCount)
@@ -13780,6 +13805,7 @@ function H.showCardGain(card, moreCount)
 	art.ScaleType = Enum.ScaleType.Fit
 	art.ZIndex = 9
 	art.Parent = frame
+	H.applyRewardCardFrame(frame, card, 9)
 	if artImage == "" then
 		local missing = Instance.new("TextLabel")
 		missing.Name = "ArtworkPending"
@@ -14748,9 +14774,21 @@ do
 		img.Position = UDim2.fromOffset(5, 5)
 		img.Size = UDim2.new(1, -10, 1, -30)
 		img.Image = cardImage(card)
-		img.ScaleType = Enum.ScaleType.Crop
+		img.ScaleType = Enum.ScaleType.Fit
 		img.ZIndex = 13
 		img.Parent = f
+		H.applyRewardCardFrame(f, card, 13)
+		if img.Image == "" then
+			local missing = Instance.new("TextLabel")
+			missing.Name = "MiniCardArtworkPending"
+			missing.BackgroundTransparency = 1
+			missing.Position, missing.Size = img.Position, img.Size
+			missing.Text = "원화 준비 중"
+			missing.TextSize = 11
+			missing.TextColor3 = Color3.fromRGB(98, 75, 49)
+			missing.ZIndex = 13
+			missing.Parent = f
+		end
 		local nm = Instance.new("TextLabel")
 		nm.BackgroundTransparency = 1
 		nm.Position = UDim2.new(0, 4, 1, -24)
@@ -14800,6 +14838,10 @@ do
 		g:SetAttribute("NonBlockingCardNotice", true)
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
 		local w = math.floor(math.clamp(vp.X / (#batch + 2.2), 70, 130))
+		-- 짧은 가로 화면에서도 제목 아래에 카드 전체를 배치한다.
+		if not inField then
+			w = math.max(24, math.floor(math.min(w, vp.Y * 0.37, (vp.X - 24) / (1.45 + (#batch - 1) * 0.82))))
+		end
 		-- 실제 필드 촬영 47054033417: 카드 부채꼴의 회전 모서리가 전투 중앙까지 내려왔다.
 		-- 전투 중에만 화면 상단 여백으로 제한하고 기존 7:10 비율·획득 순서·수납을 유지한다.
 		if inField then w = math.floor(math.min(w, vp.Y * 0.125, (vp.X - 16) / (1.25 + (#batch - 1) * 0.82))) end
@@ -14828,7 +14870,7 @@ do
 			f.Position = UDim2.fromScale(0.5, if inField then -0.2 else 1.2)
 			f.Rotation = 0
 			TS:Create(f, TweenInfo.new(0.42 + i * 0.06, if inField then Enum.EasingStyle.Quad else Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-				Position = UDim2.new(0.5, t * w * 0.82, if inField then 0.22 else 0.52, if inField then 0 else math.abs(t) * w * 0.12),
+				Position = UDim2.new(0.5, t * w * 0.82, if inField then 0.22 else 0.60, if inField then 0 else math.abs(t) * w * 0.10),
 				Rotation = t * (if inField then 5 else 9),
 			}):Play()
 			task.delay(0.7 + i * 0.22, function()
@@ -16513,6 +16555,7 @@ do
 			local pg = player:WaitForChild("PlayerGui")
 			while #H.questResultQueue > 0 and player.Parent do
 				local d = table.remove(H.questResultQueue, 1)
+				while player.Parent and H.startRewardsWaitingForHarbor(pg) do task.wait(0.2) end
 				while player.Parent and (inField or newGameMode or sceneHold or H.sceneBusy or H.questScenesPlaying
 					or pg:FindFirstChild("StoryScene", true) or pg:FindFirstChild("WonderScene", true) or pg:FindFirstChild("CardGain")
 					or pg:FindFirstChild("CardFan") or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("WorldEventScene") or pg:FindFirstChild("QuestTalk") or pg:FindFirstChild("IntroDialog")) do
@@ -18106,8 +18149,10 @@ function H.checkNewCards()
 	task.spawn(function()
 		while #H.cardGainQueue > 0 and player.Parent do
 			local pg = player:WaitForChild("PlayerGui")
+			while player.Parent and H.startRewardsWaitingForHarbor(pg) do task.wait(0.2) end
 			-- [연결 수정 · 2026-11-28] 지상 탐험 중 발견한 카드도 바로 보여 준다(예전엔 탐험이 끝날 때까지 밀렸다).
 			while player.Parent and (newGameMode or sceneHold or H.sceneBusy
+				or pg:FindFirstChild("IntroDialog") or pg:FindFirstChild("PortraitReveal")
 				or H.questScenesPlaying or pg:FindFirstChild("StoryScene", true)
 				or pg:FindFirstChild("WonderScene", true) or pg:FindFirstChild("HistoryEvent", true)
 				or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("QuestTalk") or pg:FindFirstChild("WorldEventScene")) do
@@ -24554,12 +24599,14 @@ end
 function H.startNewGame()
 	local restart = view ~= nil
 	newGameMode = false
+	H.startRewardsAwaitHarbor = true
 	H.openingPending = true -- 시작 응답을 기다리는 사이 카드 창이 겹치지 않도록 선점한다.
 	sceneHold = true -- 오프닝이 끝날 때까지 마을 장면을 먼저 짓지 않는다
 	local result = call("NewGame", { nationId = chosenNation, startYear = chosenYear, origin = H.chosenOrigin, restart = restart, room = H.roomMode == true })
 	if not (result and result.ok) then
 		sceneHold = false
 		H.openingPending = false
+		H.startRewardsAwaitHarbor = false
 	end
 	if not (result and result.ok) and restart then
 		newGameMode = true
