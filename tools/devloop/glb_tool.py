@@ -13,6 +13,7 @@
                                                크기 맞추기·큰 텍스처 줄이기
   mobile <glb> -o <out> [--ratio 0.5]          휴대폰판: 뼈 없는 메쉬의 폴리곤을 점 묶기(격자)로 줄인다
   rename-bones <glb> -o <out> [--to r15|animal]  무료 원본(KayKit·Mixamo·Kenney) 뼈 이름 → 표준 이름(이름만)
+  rig <glb> -o <후보.glb> --game <게임폴더> --skeleton <json>  승인 정적 메시의 범용 관절·스킨 가중치 제작
   refine <glb> -o <후보.glb> --game <게임폴더> --materials 0:steel,1:leather [--size 256] [--passes 3] [--smooth 0.15]
                                                승인 원본의 미완성 재질만 UV·색·노멀·거칠기·금속성 보완, 원본/등록 보호
   budget <폴더|glb ...>                        종류별 폴리곤·텍스처 메모리 합계 vs 예산
@@ -1236,6 +1237,148 @@ def approved_original(src, game):
     raise ValueError("등록된 원본 경로 없음")
 
 
+def rig(src, out, game, skeleton):
+    """승인 정적 원본에 명시 관절 배치를 적용한다. 종별 도형 제작 없이 기존 메시를 스킨으로 변환한다."""
+    raw, original, proof = approved_original(src, game)
+    src, out = Path(src).resolve(), Path(out).resolve()
+    hold = (Path(game).resolve() / "assets/inbox-hold").resolve()
+    sidecar = Path(str(out) + ".license.json")
+    if hold not in out.parents or out == src or out.suffix != ".glb" or out.exists() or sidecar.exists():
+        raise ValueError("새 검증 보관 경로만 허용")
+    g = Glb(raw)
+    j = g.j
+    if (len(raw) < 20 or struct.unpack_from("<II", raw, 4) != (2, len(raw))
+            or len(j.get("buffers", [])) != 1 or j["buffers"][0].get("uri")
+            or j.get("skins") or j.get("animations") or j.get("extensionsUsed")
+            or j.get("extensionsRequired") or j.get("extensions")
+            or any("bufferView" not in im for im in j.get("images", []))):
+        raise ValueError("내장 정적 원본만 지원, 기존 리그·확장 보호")
+    rows = skeleton.get("joints") if isinstance(skeleton, dict) else None
+    if not isinstance(rows, list) or not 2 <= len(rows) <= 50:
+        raise ValueError("관절 2~50개 필요")
+    names, points, parents = [], [], []
+    for i, row in enumerate(rows):
+        name, parent = row.get("name"), row.get("parent")
+        point = np.asarray(row.get("position"), dtype=np.float64)
+        if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name)
+                or name in names or point.shape != (3,) or not np.isfinite(point).all()
+                or (i == 0 and (name != "Root" or parent is not None))
+                or (i > 0 and parent not in names)):
+            raise ValueError("관절 이름·부모·메시 로컬 위치 오류")
+        names.append(name)
+        points.append(point)
+        parents.append(-1 if i == 0 else names.index(parent))
+    points = np.asarray(points)
+    sc = Scene(g)
+    world = sc.world()
+    nodes = j.get("nodes", [])
+    mesh_nodes = [i for i, n in enumerate(nodes) if "mesh" in n]
+    if (len(mesh_nodes) != 1 or len(j.get("meshes", [])) != 1
+            or any("skin" in n or n.get("extensions") for n in nodes)):
+        raise ValueError("단일 메시 노드만 자동 바인딩 지원")
+    ni = mesh_nodes[0]
+    if ni not in world or not np.allclose(world[ni], np.eye(4), rtol=0, atol=1e-7):
+        raise ValueError("원본 메시 좌표 정규화 필요")
+    prims = j["meshes"][nodes[ni]["mesh"]]["primitives"]
+    if not prims:
+        raise ValueError("빈 메시")
+    positions = []
+    for p in prims:
+        attrs = p.get("attributes", {})
+        if (p.get("mode", 4) != 4 or p.get("targets") or p.get("extensions")
+                or "POSITION" not in attrs or any(k.startswith(("JOINTS_", "WEIGHTS_")) for k in attrs)
+                or any(j["accessors"][k].get("sparse") for k in attrs.values())):
+            raise ValueError("복합 메시·모프·기존 가중치 보호")
+        pos = g.accessor(attrs["POSITION"])
+        if pos.ndim != 2 or pos.shape[1] != 3 or not len(pos) or not np.isfinite(pos).all():
+            raise ValueError("정점 좌표 오류")
+        positions.append(pos)
+    all_pos = np.concatenate(positions)
+    lo, hi = all_pos.min(0), all_pos.max(0)
+    extent = float(np.linalg.norm(hi - lo))
+    if extent <= 1e-9 or np.any(points < lo - extent * .1) or np.any(points > hi + extent * .1):
+        raise ValueError("관절 위치가 원본 외형 범위를 벗어남")
+    for i, parent in enumerate(parents):
+        if parent >= 0 and np.linalg.norm(points[i] - points[parent]) < extent * 1e-6:
+            raise ValueError("길이 없는 관절 연결")
+    before, faces, _ = mesh_world_geometry(g, sc)
+    if not len(faces):
+        raise ValueError("삼각형 없음")
+    before_bin = g.bin
+    joint_start = len(nodes)
+    for i, name in enumerate(names):
+        parent = parents[i]
+        translation = points[i] if parent < 0 else points[i] - points[parent]
+        node = {"name": name, "translation": translation.tolist()}
+        children = [joint_start + k for k, p in enumerate(parents) if p == i]
+        if children:
+            node["children"] = children
+        nodes.append(node)
+    nodes[ni].setdefault("children", []).append(joint_start)
+    nodes[ni]["skin"] = 0
+    inverse = np.tile(np.eye(4), (len(names), 1, 1))
+    inverse[:, :3, 3] = -points
+    ib = g.add_accessor(inverse.transpose(0, 2, 1).reshape(-1, 16), 5126, "MAT4")
+    j["skins"] = [{"name": "VibeArticulatedRig", "joints": list(range(joint_start, joint_start + len(names))),
+                   "skeleton": joint_start, "inverseBindMatrices": ib}]
+    influences = np.zeros(len(names), dtype=np.int64)
+    multi = 0
+    for p, pos in zip(prims, positions):
+        # 연속 거리장 기반 상위 4개 관절 가중치. 메시/UV/재질의 원본 접근자는 그대로 유지.
+        # 종별 의미와 접지는 명시 관절 위치 및 후속 실제 동작 검사에서 확인한다.
+        ids = np.zeros((len(pos), 4), dtype=np.uint16)
+        weights = np.zeros((len(pos), 4), dtype=np.float64)
+        k = min(4, len(names))
+        for start in range(0, len(pos), 8192):
+            stop = min(start + 8192, len(pos))
+            dist = np.linalg.norm(pos[start:stop, None, :] - points[None, :, :], axis=2)
+            order = np.argsort(dist, axis=1, kind="stable")[:, :k]
+            near = np.take_along_axis(dist, order, axis=1)
+            w = 1.0 / np.maximum(near, extent * .015) ** 4
+            w /= w.sum(axis=1, keepdims=True)
+            w[w < .005] = 0
+            w /= w.sum(axis=1, keepdims=True)
+            ids[start:stop, :k], weights[start:stop, :k] = order, w
+        if not np.isfinite(weights).all() or not np.allclose(weights.sum(axis=1), 1.0, atol=1e-6):
+            raise ValueError("가중치 정규화 실패")
+        active = weights > .005
+        multi += int((active.sum(axis=1) > 1).sum())
+        np.add.at(influences, ids[active], 1)
+        p["attributes"]["JOINTS_0"] = g.add_accessor(ids, 5123, "VEC4", 34962)
+        p["attributes"]["WEIGHTS_0"] = g.add_accessor(weights, 5126, "VEC4", 34962)
+    if np.count_nonzero(influences) < 2 or not multi:
+        raise ValueError("다관절 변형에 필요한 가중치 부족")
+    data = g.to_bytes()
+    check = Glb(data)
+    after, af, _ = mesh_world_geometry(check, Scene(check))
+    if (not np.array_equal(before, after) or not np.array_equal(faces, af)
+            or not g.bin.startswith(before_bin) or len(data) > 20_000_000):
+        raise ValueError("원본 형상·버퍼 보존 또는 용량 검사 실패")
+    rest = Scene(check).world()
+    matrices = check.accessor(ib).reshape(-1, 4, 4).transpose(0, 2, 1)
+    if any(not np.allclose(rest[joint_start + i] @ matrices[i], np.eye(4), atol=extent * 1e-6 + 1e-7)
+           for i in range(len(names))):
+        raise ValueError("기본 자세 역바인딩 오류")
+    meta = {"license": "CC0-1.0", "author": proof["author"], "source": proof["source"],
+            "derived": True, "originalFiles": [original], "sourceSha256": hashlib.sha256(data).hexdigest(),
+            "sourceSizeBytes": len(data), "triangles": len(af), "modification": "Original mesh retained; explicit skeleton and automatic normalized multi-joint skin weights",
+            "rigAuthoring": {"joints": names, "parents": parents, "meshLocalPositions": points.tolist(),
+                             "influencedVertices": influences.tolist(), "multiWeightedVertices": multi,
+                             "animationCount": 0, "method": "DISTANCE_WEIGHTED_EXPLICIT_LANDMARKS"},
+            "registrationStatus": "HOLD_VISUAL_FIT_QA", "nativeVisualQa": "UNVERIFIED",
+            "motionQa": "UNVERIFIED", "productionVerified": False}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("xb") as f:
+        f.write(data)
+    try:
+        with sidecar.open("x", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=2)
+    except Exception:
+        out.unlink()
+        raise
+    return meta
+
+
 def surface_maps(role, size, strength, seed):
     """표면별 실제 RGB 지도. 작은 요철은 메시가 아닌 노멀로 표현한다."""
     from PIL import Image
@@ -2086,6 +2229,15 @@ def main(argv):
         print(f"바꿈 {len(done)}: {', '.join(done[:20])}")
         print(f"그대로 {len(left)}: {', '.join(left[:20])}")
         return 0
+    if cmd == "rig":
+        try:
+            skeleton = json.loads(Path(opt("--skeleton")).read_text(encoding="utf-8"))
+            report = rig(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), skeleton)
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return 0
+        except (ValueError, OSError, KeyError, TypeError, IndexError, AttributeError) as e:
+            print("리깅 가공 보류:", e, file=sys.stderr)
+            return 1
     if cmd == "refine":
         try:
             if "--resident-trim" in argv or "--resident-budget" in argv:
