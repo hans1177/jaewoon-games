@@ -275,6 +275,7 @@ if core and #queue > 0 then
 			["Naval/ship-medium"] = true, ["Naval/ship-large"] = true, ["Naval/boat-sail-a"] = true,
 			["Naval/buoy"] = true, ["Naval/boat-row-small"] = true, ["Naval/palm-detailed-straight"] = true,
 			["Naval/ship-ghost"] = true, ["Naval/flag-high"] = true, ["Town/rock-wide"] = true,
+			["Naval/barrel"] = true, ["Naval/ship-wreck"] = true,
 			["Terrain/cliff-rock"] = true, ["Terrain/campfire-stones"] = true,
 			["Terrain/log-stack"] = true, ["Terrain/canoe"] = true,
 			["People/Worker_Male"] = true, ["Cargo/fish-large"] = true,
