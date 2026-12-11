@@ -2,15 +2,15 @@
   "version": 3,
   "provider": "MULTI_FREE_VISUAL",
   "gameId": "mare-essentia",
-  "sourceRevision": "75effbef8238ed494feeb0c84201d3f856864cca",
+  "sourceRevision": "1fbb81be3a8215c8be9263598b8a9267320d0c0a",
   "status": "REVIEWED_NO_VERIFIED_EDIT",
-  "selectedRole": "NPC",
+  "selectedRole": "WORLD",
   "usageWindow": {
     "day": "2026-12-11",
     "calls": {
-      "NVIDIA": 1,
-      "GEMINI": 1,
-      "OPENROUTER": 1
+      "NVIDIA": 2,
+      "GEMINI": 2,
+      "OPENROUTER": 2
     },
     "windowIds": {
       "NVIDIA": "2026-12-11",
@@ -19,26 +19,26 @@
     },
     "firstCallAtByProvider": {
       "NVIDIA": "2026-12-11T08:29:09.386Z",
-      "OPENROUTER": "2026-12-11T08:29:09.986Z",
-      "GEMINI": "2026-12-11T08:29:10.660Z"
+      "GEMINI": "2026-12-11T08:29:10.660Z",
+      "OPENROUTER": "2026-12-11T08:29:09.986Z"
     }
   },
   "cooldowns": {
-    "NVIDIA_VL": "2026-12-11T08:29:39.986Z",
-    "OPENROUTER_NEMOTRON": "2026-12-11T08:29:40.660Z",
-    "GEMINI_FLASH": "2026-12-11T08:59:39.425Z"
+    "GEMINI_FLASH": "2026-12-11T12:03:40.081Z",
+    "OPENROUTER_GEMMA26": "2026-12-11T12:04:11.444Z",
+    "NVIDIA_VL": "2026-12-11T12:03:41.863Z"
   },
   "quotaForecast": {
     "NVIDIA": {
       "scope": "STUDIO_VISUAL_ONLY",
       "localDailyLimit": 12,
-      "localUsed": 1,
-      "remainingLocal": 11,
-      "effectiveRemaining": 11,
-      "regularWorkRemaining": 8,
+      "localUsed": 2,
+      "remainingLocal": 10,
+      "effectiveRemaining": 10,
+      "regularWorkRemaining": 7,
       "emergencyReserveRemaining": 3,
-      "estimatedCallsPerHour": null,
-      "estimatedHoursToLocalCap": null,
+      "estimatedCallsPerHour": 0.28,
+      "estimatedHoursToLocalCap": 35.7,
       "nextLocalWindowAt": "2026-12-12T00:00:00.000Z",
       "resetBasis": "INTERNAL_UTC_DAY_NOT_PROVIDER_CONFIRMED",
       "accountWideBalanceVerified": false,
@@ -49,13 +49,13 @@
     "GEMINI": {
       "scope": "STUDIO_VISUAL_ONLY",
       "localDailyLimit": 12,
-      "localUsed": 1,
-      "remainingLocal": 11,
-      "effectiveRemaining": 11,
-      "regularWorkRemaining": 8,
+      "localUsed": 2,
+      "remainingLocal": 10,
+      "effectiveRemaining": 10,
+      "regularWorkRemaining": 7,
       "emergencyReserveRemaining": 3,
-      "estimatedCallsPerHour": null,
-      "estimatedHoursToLocalCap": null,
+      "estimatedCallsPerHour": 0.28,
+      "estimatedHoursToLocalCap": 35.7,
       "nextLocalWindowAt": "2026-12-12T08:00:00.000Z",
       "resetBasis": "PACIFIC_DAILY",
       "accountWideBalanceVerified": false,
@@ -66,13 +66,13 @@
     "OPENROUTER": {
       "scope": "STUDIO_VISUAL_ONLY",
       "localDailyLimit": 30,
-      "localUsed": 1,
-      "remainingLocal": 29,
-      "effectiveRemaining": 29,
-      "regularWorkRemaining": 23,
+      "localUsed": 2,
+      "remainingLocal": 28,
+      "effectiveRemaining": 28,
+      "regularWorkRemaining": 22,
       "emergencyReserveRemaining": 6,
-      "estimatedCallsPerHour": null,
-      "estimatedHoursToLocalCap": null,
+      "estimatedCallsPerHour": 0.28,
+      "estimatedHoursToLocalCap": 100,
       "nextLocalWindowAt": "2026-12-12T00:00:00.000Z",
       "resetBasis": "INTERNAL_UTC_DAY_NOT_PROVIDER_CONFIRMED",
       "accountWideBalanceVerified": false,
@@ -84,45 +84,40 @@
   "accountQuota": null,
   "attempts": [
     {
-      "id": "NVIDIA_VL",
-      "status": "HTTP_503",
-      "provider": "NVIDIA",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
-    },
-    {
-      "id": "OPENROUTER_NEMOTRON",
-      "status": "HTTP_503",
-      "provider": "OPENROUTER",
-      "model": "nvidia/nemotron-3.5-super-vl:free"
-    },
-    {
       "id": "GEMINI_FLASH",
-      "status": "OK",
+      "status": "HTTP_503",
       "provider": "GEMINI",
       "model": "gemini-3.8-flash"
     },
     {
-      "id": "GEMINI_FLASH",
-      "status": "REVIEW_INVALID",
-      "failureSignature": "Unexpected_token__________the_pla_..._is_not_valid_JSON"
+      "id": "OPENROUTER_GEMMA26",
+      "status": "HTTP_429",
+      "provider": "OPENROUTER",
+      "model": "google/gemma-4-26b-a4b-it:free"
+    },
+    {
+      "id": "NVIDIA_VL",
+      "status": "HTTP_503",
+      "provider": "NVIDIA",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
     }
   ],
   "frames": [
     {
-      "name": "field_npc_ally_mob-0.jpg",
-      "sha256": "789b66a72cfc7aae6c3ad7139cacdfcbc53e1751e5263b5e89d39018198826c8"
+      "name": "field_camera_normal-0.jpg",
+      "sha256": "65305b8f4d6cb43a1e17ee253c5c4ac36f4071103531fe3fdb9b4e46d9344bd5"
     },
     {
-      "name": "harbor_npc_face_front-0.jpg",
-      "sha256": "34ac71f277a36412c11aeb53b815356af1c7df13c569ad6a4134b7cc4f6ef1a7"
+      "name": "field_entry-0.jpg",
+      "sha256": "a05d20bc598547091a8a2a589c3abdc9f7f67fc0ad3ae65009c431af898e52a7"
     },
     {
-      "name": "harbor_npc_sparring_01-0.jpg",
-      "sha256": "41782d16d00cb43d425fd711e4c8a44289d8841af09aa67ea1343900f4caf52c"
+      "name": "field_ground_visible_extra-0.jpg",
+      "sha256": "6848cb47792f35e3906af0d22f0b6af501ce9f69588f3aa8f087b96b7d23a8fc"
     },
     {
-      "name": "harbor_npc_sparring_02-0.jpg",
-      "sha256": "941fe3f7f249ec2cfdc870c7159f60e8646815dc727187b496968fcee67f1c6c"
+      "name": "field_notice_overlap-0.jpg",
+      "sha256": "14eed6bab892204d72b501513afbeb7df16a5bf9e8fa940b1721dfa3f6fcd402"
     }
   ],
   "independentQaPassed": false,
