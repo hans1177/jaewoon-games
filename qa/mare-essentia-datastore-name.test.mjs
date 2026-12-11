@@ -5177,7 +5177,7 @@ test('Mare voyage camera stays outside the scaled ship envelope without changing
   // [2026-11-28 돛줄 안 카메라 수정] 늦게 도착한 배 부품까지 다시 재고, 경계는 줄지 않는다.
   assert.match(fit,/local centerOffset = boundsCF\.Position - ship:GetPivot\(\)\.Position/);
   assert.match(fit,/local radius = centerOffset\.Magnitude \+ boundsSize\.Magnitude \* 0\.5/);
-  assert.match(fit,/back = math\.max\(36, radius \* 2\.15 \+ 6\)/);
+  assert.match(fit,/back = math\.max\(36, radius \* 2\.0 \+ 6\)/);
   assert.match(fit,/height = math\.max\(13, baseY \+ boundsSize\.Y \* 0\.75 \+ 8, baseY \+ radius \* 0\.6 \+ 10\)/);
   assert.match(fit,/nextFit\.back = math\.max\(nextFit\.back, cameraFit\.back\)/);
   assert.match(fit,/ship\.DescendantAdded:Connect/);
@@ -5196,7 +5196,7 @@ test('Mare voyage camera stays outside the scaled ship envelope without changing
   for(const [length,width,height,offset] of [[20,8,15,0],[80,24,65,4],[180,60,110,15],[400,120,260,35]]){
     const radius=Math.hypot(length,width,height)*0.5+offset;
     for(const aspect of [0.45,0.6,1,1.88,2.35]){
-      const back=Math.max(36,radius*2.15+6)/Math.min(1,aspect);
+      const back=Math.max(36,radius*2.0+6)/Math.min(1,aspect);
       assert.ok(back-2.2>radius+8,'선박 회전 및 최대 흔들림 후에도 선체 경계 밖');
       const halfFov=33.5*Math.PI/180;
       const horizontal=Math.atan(Math.tan(halfFov)*aspect);
