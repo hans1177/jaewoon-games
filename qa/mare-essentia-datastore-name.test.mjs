@@ -6619,8 +6619,14 @@ test('항구 건축은 정식 지역 키만 연결하고 로드 실패 시 기�
  assert.match(scene, /old\.attemptedTemplate == readyTemplate/);
  assert.match(scene, /old\.attemptedTemplate = readyTemplate[\s\S]*?facilityParent:Destroy\(\)\s+continue/);
  assert.match(scene, /local yardAsset = info\.portId \.\. "_yard_" \.\. yardTier/);
- assert.match(scene, /local dockShedAsset = info\.portId \.\. "_bld_dock_shed"/);
- assert.match(scene, /local lighthouseAsset = info\.portId \.\. "_bld_lighthouse"/);
+ const freight = scene.split('local dockShedAsset = ')[1].split('local shown = 0')[0];
+ assert.match(freight, /^PortScene\.cultureSlot\(info\.portId \.\. "_bld_dock_shed"\)/);
+ assert.match(freight, /local warehouseAsset = PortScene\.cultureSlot\(info\.portId \.\. "_bld_warehouse"\)/);
+ assert.match(freight, /lvl >= 2 and culture == REGION\[info\.portId\][\s\S]*?AssetIds\["Town\/" \.\. dockShedAsset\]/);
+ assert.match(freight, /if not shed and lvl >= 3 and warehouseAsset and AssetIds\["Town\/" \.\. warehouseAsset\]/);
+ assert.match(freight, /one\("Town", warehouseAsset, 15, -23, 0, lay\.freightZ - 13, true\)/);
+ assert.match(freight, /local lighthouseAsset = PortScene\.cultureSlot\(info\.portId \.\. "_bld_lighthouse"\)/);
+ assert.match(freight, /lvl >= 3 and culture == REGION\[info\.portId\] and AssetIds\["Town\/" \.\. lighthouseAsset\]/);
  assert.match(scene, /folder\.Destroying:Once\(function\(\) facilityAssetsConn:Disconnect\(\) end\)/);
 });
 
