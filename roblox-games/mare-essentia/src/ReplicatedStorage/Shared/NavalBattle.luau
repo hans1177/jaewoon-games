@@ -6010,6 +6010,36 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	end
 	-- [포탄 비행] 원본 4종 포탄의 속도·사거리·탄도를 유지하며 지역·단계별 궤적만 바꾼다.
 	function FX.projectile(ball, nc, profile)
+		-- 기존 탄도 파츠는 투명 효과 앵커로만 사용한다. 실제 승인 철제 포탄을 연결한다.
+		ball.Transparency = 1
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		local group = library and library:FindFirstChild("Naval")
+		local template = group and group:FindFirstChild("cannon-ball")
+		if AssetIds["Naval/cannon-ball"] and template and template:IsA("Model") then
+			local model = template:Clone()
+			local ok = pcall(function()
+				local _, size = model:GetBoundingBox()
+				local extent = math.max(size.X, size.Y, size.Z)
+				assert(extent > 0.01 and model:FindFirstChildWhichIsA("BasePart", true))
+				model:ScaleTo(model:GetScale() * nc.ball / extent)
+				local box = model:GetBoundingBox()
+				model:PivotTo(CFrame.new(ball.Position - box.Position) * model:GetPivot())
+				for _, piece in model:GetDescendants() do
+					if piece:IsA("BasePart") then
+						piece.CanCollide, piece.CanQuery, piece.CanTouch = false, false, false
+						piece.Massless, piece.CastShadow = true, false
+						local weld = Instance.new("WeldConstraint")
+						weld.Part0, weld.Part1 = ball, piece
+						weld.Parent = piece
+						piece.Anchored = false
+					end
+				end
+				model.Name = "NavalProjectileModel"
+				model.Parent = ball
+			end)
+			if not ok then model:Destroy() end
+		end
+		-- 원본이 아직 로드되지 않아도 기존 탄도·연기·명중 연출은 유지한다.
 		local style = profile or DEFAULT_FX
 		local theme = style.theme or FX_THEMES.europe
 		local stage = math.clamp(style.stage or 2, 1, 6)
