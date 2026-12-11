@@ -334067,6 +334067,46 @@
       "learningCandidate": true,
       "createdAt": "2026-12-11T08:16:31.238Z",
       "updatedAt": "2026-12-11T08:16:31.238Z"
+    },
+    {
+      "id": "sys-qa-source-sync-d3da3a2334a1c7d980803635",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/tools/build_gumiho_candidate.py",
+        "roblox-games/mare-essentia/tools/check_gumiho_candidate.py",
+        "roblox-games/mare-essentia/tools/rig_gumiho_candidate.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:f5afc3af665688fca40a42531e6b160d966ae4b2",
+        "qa-auto-source-head:73856e575a7584e7942e1763100c7a9f7fad94fa",
+        "qa-auto-source-blob:d208d4c79a5081521937c056d8adb96e6ee338ac:roblox-games/mare-essentia/tools/build_gumiho_candidate.py",
+        "qa-auto-source-blob:b7d4cd6d664e526252966ad2d4273a7b1630d721:roblox-games/mare-essentia/tools/check_gumiho_candidate.py",
+        "qa-auto-source-blob:0029acbdb16534b93aec0b8c8579242a61c610dc:roblox-games/mare-essentia/tools/rig_gumiho_candidate.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -335234,6 +335274,16 @@
       "runId": "48728846630",
       "head": "2978d49022ecdd1bc49fa522802e37fee2f6224c",
       "createdAt": "2026-12-11T06:30:31.000Z"
+    },
+    {
+      "runId": "48752413036",
+      "head": "f5afc3af665688fca40a42531e6b160d966ae4b2",
+      "createdAt": "2026-12-11T09:15:45.000Z"
+    },
+    {
+      "runId": "48753965155",
+      "head": "73856e575a7584e7942e1763100c7a9f7fad94fa",
+      "createdAt": "2026-12-11T09:25:37.000Z"
     }
   ]
 }
