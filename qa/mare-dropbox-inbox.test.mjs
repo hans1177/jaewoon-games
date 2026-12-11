@@ -299,12 +299,12 @@ test('주민 드롭박스 원본 해시와 실제 내장 재질을 검증한 뒤
     const {f,bytes,proof}=load(file.slice(0,-4));
     try {
       const report=await check(proof,bytes,f,blocked,crypto,path);
-      assert.equal(report.entered,true,f);
       const verified=report.logs.find(row=>row[0]==='MARE_RESIDENT_EMBEDDED_PBR_VERIFIED');
+      assert.equal(report.entered,!verified,f);
       if(verified){
         assert.equal(report.planFailures.length,0,f);
         const evidence=JSON.parse(verified[2]);
-        assert.equal(evidence.registrationStatus,'HOLD_VISUAL_FIT_QA');
+        assert.equal(evidence.registrationStatus,'ELIGIBLE_WEAR_FIT_UNVERIFIED');
         assert.equal(evidence.sourceSha256,crypto.createHash('sha256').update(bytes).digest('hex'));
         for(const key of ['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap'])
           assert.ok(evidence[key].length&&evidence[key].every(h=>/^[a-f0-9]{64}$/.test(h)),f);
