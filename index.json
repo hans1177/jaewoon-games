@@ -58,6 +58,33 @@
       "path": "runs/48741289001"
     },
     {
+      "runId": "48753990867",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-11T09:50:08.989Z",
+      "sourceRevision": "73856e575a7584e7942e1763100c7a9f7fad94fa",
+      "captureArtifact": {
+        "name": "studio-frames-48753990867",
+        "retentionDays": 1,
+        "runId": "48753990867"
+      },
+      "result": "FAIL",
+      "frames": 184,
+      "changedFrames": 169,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 1302,
+        "plannedClicks": 15,
+        "successfulClicks": 15,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 184,
+        "abortedEarly": false
+      },
+      "path": "runs/48753990867"
+    },
+    {
       "runId": "48747670085",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -110,33 +137,6 @@
         "abortedEarly": false
       },
       "path": "runs/48729267121"
-    },
-    {
-      "runId": "48732424133",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-11T07:32:07.956Z",
-      "sourceRevision": "4c7d5656d515c1e759e939c5b7f7be53c871087e",
-      "captureArtifact": {
-        "name": "studio-frames-48732424133",
-        "retentionDays": 1,
-        "runId": "48732424133"
-      },
-      "result": "FAIL",
-      "frames": 186,
-      "changedFrames": 172,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 1302,
-        "plannedClicks": 15,
-        "successfulClicks": 15,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 184,
-        "abortedEarly": false
-      },
-      "path": "runs/48732424133"
     },
     {
       "runId": "48713517203",
