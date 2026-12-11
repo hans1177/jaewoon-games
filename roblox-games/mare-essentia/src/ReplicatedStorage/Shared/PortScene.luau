@@ -739,6 +739,10 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 					-- 명시적 단일 부품 이름만 자산명으로 복원하고, 복합 주택/시설은 원본을 유지한다.
 					if kind == "Town" and name ~= role then
 						local component = asset:lower():gsub("^kenney_", ""):gsub("^quaternius_", "")
+						-- 승인된 동아시아 단일 기와·계단·주춧돌은 부위명이 유실되어도 정확한 자산 역할을 안다.
+						-- 복합 eastasia-base 및 다른 역할 불명 건물은 기존 원본 보호를 유지한다.
+						if component == "eastasia-roof" then component = "roof"
+						elseif component == "eastasia-stairs" or component == "eastasia-column-base" then component = "stone" end
 						local prefix = component:match("^([%a]+)[_-]") or component
 						if not ({ roof = true, wall = true, window = true, door = true, floor = true,
 							beam = true, column = true, fence = true, bench = true, crate = true,
@@ -1145,7 +1149,11 @@ local function villager(parent, pos, facing, coat, rng, role, keepCoat, extra)
 				else { C(43, 33, 29), C(82, 56, 40), C(122, 82, 53), C(58, 51, 44), C(173, 132, 83) }
 			outfit.hairColor = hairColors[(math.floor(hash / 13) % #hairColors) + 1]
 		end
-		if outfit.gender == "male" then
+		-- [동아시아 생활 복식] 성인 머리의 일반 올림 형태를 기존 등록 머리에서 우선한다.
+		-- 정확한 상투·촌마게·시대별 머리는 지역 원본 등록 후 기존 Pose 경로에서 교체한다.
+		if (currentKey == "korea" or currentKey == "japan" or currentKey == "china") and outfit.age ~= "child" then
+			outfit.hair = "bun"
+		elseif outfit.gender == "male" then
 			local sailor = outfit.profession == "sailor" or outfit.profession == "boatswain" or outfit.profession == "fisher"
 			outfit.hair = if sailor and hash % 4 == 0 then "long" else "short"
 		elseif outfit.age ~= "child" then

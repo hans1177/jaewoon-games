@@ -5173,26 +5173,51 @@ test('Mare voyage camera stays outside the scaled ship envelope without changing
   const fit=voyage.slice(voyage.indexOf('local cameraFit'),voyage.indexOf('local heel = 0'));
   assert.match(fit,/local boundsCF, boundsSize = ship:GetBoundingBox\(\)/);
   // [2026-11-28 돛줄 안 카메라 수정] 늦게 도착한 배 부품까지 다시 재고, 경계는 줄지 않는다.
-  assert.match(fit,/local radius = \(boundsCF\.Position - ship:GetPivot\(\)\.Position\)\.Magnitude \+ boundsSize\.Magnitude \* 0\.5/);
-  assert.match(fit,/back = math\.max\(36, radius \+ 14\)/);
+  assert.match(fit,/local centerOffset = boundsCF\.Position - ship:GetPivot\(\)\.Position/);
+  assert.match(fit,/local radius = centerOffset\.Magnitude \+ boundsSize\.Magnitude \* 0\.5/);
+  assert.match(fit,/back = math\.max\(36, radius \* 2\.15 \+ 6\)/);
   assert.match(fit,/height = math\.max\(13, baseY \+ boundsSize\.Y \* 0\.75 \+ 8, baseY \+ radius \* 0\.6 \+ 10\)/);
   assert.match(fit,/nextFit\.back = math\.max\(nextFit\.back, cameraFit\.back\)/);
   assert.match(fit,/ship\.DescendantAdded:Connect/);
-  assert.match(fit,/ahead = math\.max\(46, radius \* 2\.5\)/);
+  assert.match(fit,/ahead = math\.max\(4, radius \* 0\.18\)/);
+  assert.match(fit,/focusY = baseY \+ centerOffset\.Y/);
   assert.ok(voyage.indexOf('ship:ScaleTo(1.7)') < voyage.indexOf('local cameraFit'));
   assert.ok(voyage.indexOf('local cameraFit') < voyage.indexOf('while not skipped and dist < total'));
   const camera=voyage.slice(voyage.indexOf('-- [항해 카메라] 실제 선박 경계 밖'),voyage.indexOf('ui(k, t)',voyage.indexOf('-- [항해 카메라] 실제 선박 경계 밖')));
-  assert.match(camera,/CFrame\.new\(-cameraFit\.back, cameraFit\.height, 0\)/);
-  assert.match(camera,/CFrame\.new\(cameraFit\.ahead, 6 \+/);
+  assert.match(camera,/local aspect = math\.max\(0\.25, camera\.ViewportSize\.X \/ math\.max\(1, camera\.ViewportSize\.Y\)\)/);
+  assert.match(camera,/CFrame\.new\(-cameraFit\.back \/ math\.min\(1, aspect\), cameraFit\.height, 0\)/);
+  assert.match(camera,/CFrame\.new\(cameraFit\.ahead, cameraFit\.focusY \+/);
   assert.match(camera,/CFrame\.lookAt\(back\.Position \+ shakeOff/);
   assert.match(camera,/bankRoll \* 0\.55/);
   assert.match(voyage,/Rings\.hit\(r, lat\)/);
   // 실제 메시가 아닌 보수적인 가상 경계로 수학적 안전 여유를 검사한다.
   for(const [length,width,height,offset] of [[20,8,15,0],[80,24,65,4],[180,60,110,15],[400,120,260,35]]){
     const radius=Math.hypot(length,width,height)*0.5+offset;
-    const back=Math.max(36,radius+14);
-    assert.ok(back-2.2>radius+8,'선박 회전 및 최대 흔들림 후에도 선체 경계 밖');
+    for(const aspect of [0.45,0.6,1,1.88,2.35]){
+      const back=Math.max(36,radius*2.15+6)/Math.min(1,aspect);
+      assert.ok(back-2.2>radius+8,'선박 회전 및 최대 흔들림 후에도 선체 경계 밖');
+      const halfFov=33.5*Math.PI/180;
+      const horizontal=Math.atan(Math.tan(halfFov)*aspect);
+      assert.ok(Math.asin(radius/(back-2.2))<Math.min(halfFov,horizontal),'선체 경계의 각반경은 가로·세로 화각보다 작다');
+    }
   }
+});
+
+test('Mare voyage isolates port lighting and restores the exact prior scene',()=>{
+  const voyage=read('ReplicatedStorage/Shared/VoyageScene.luau');
+  const setup=voyage.slice(voyage.indexOf('-- 조명 저장 후 바다 분위기로 바꾼다'),voyage.indexOf('-- 바다: 배를 따라다니는 큰 판'));
+  assert.match(setup,/outdoorAmbient = Lighting\.OutdoorAmbient/);
+  assert.match(setup,/brightness = Lighting\.Brightness, exposure = Lighting\.ExposureCompensation/);
+  assert.match(setup,/workspace:SetAttribute\("VoyageActive", true\)/);
+  assert.match(setup,/{"MareGrade", "MareBloom", "MareRays", "TownMood"}/);
+  assert.match(setup,/saved\.portEffects\[effect\] = effect\.Enabled\s+effect\.Enabled = false/);
+  assert.ok(setup.indexOf('effect.Enabled = false') < setup.indexOf('local grade = Instance.new'));
+  assert.match(voyage,/local sun = math\.clamp\(math\.sin\(\(Lighting\.ClockTime - 6\)/);
+  const cleanup=voyage.slice(voyage.indexOf('-- 정리\n\tcamera.CameraType'));
+  assert.match(cleanup,/Lighting\.Ambient, Lighting\.OutdoorAmbient = saved\.ambient, saved\.outdoorAmbient/);
+  assert.match(cleanup,/Lighting\.Brightness, Lighting\.ExposureCompensation = saved\.brightness, saved\.exposure/);
+  assert.match(cleanup,/for effect, enabled in saved\.portEffects do\s+if effect\.Parent == Lighting then effect\.Enabled = enabled end/);
+  assert.ok(cleanup.indexOf('rays:Destroy()') < cleanup.indexOf('workspace:SetAttribute("VoyageActive", nil)'));
 });
 
 test('Mare voyage avoids repeated emitter and parent writes and destroys detached gulls',()=>{
