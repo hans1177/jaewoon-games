@@ -1268,27 +1268,37 @@ def rig(src, out, game, skeleton):
     world = sc.world()
     nodes = j.get("nodes", [])
     mesh_nodes = [i for i, n in enumerate(nodes) if "mesh" in n]
-    # 공통 좌표계에 정규화된 여러 메시를 하나의 골격과 스킨으로 묶는다.
-    # 인스턴스 공유 메시/다른 좌표계는 가중치 덮어쓰기 방지를 위해 제외한다.
+    # 메시별 원본 변환을 유지하고 월드 좌표에서 하나의 골격을 계산한다.
+    # 인스턴스 공유 메시만 가중치 덮어쓰기 방지를 위해 제외한다.
     mesh_ids=[nodes[i]["mesh"] for i in mesh_nodes]
     if (not 1<=len(mesh_nodes)<=12 or len(set(mesh_ids))!=len(mesh_ids)
             or set(mesh_ids)!=set(range(len(j.get("meshes",[]))))
             or any("skin" in n or n.get("extensions") for n in nodes)):
         raise ValueError("다중 메시 노드 범위·인스턴스·기존 스킨 보호")
     ni=mesh_nodes[0]
-    if any(i not in world or not np.allclose(world[i],np.eye(4),rtol=0,atol=1e-7) for i in mesh_nodes):
-        raise ValueError("모든 원본 메시 공통 좌표 정규화 필요")
+    mesh_world={}
+    for i in mesh_nodes:
+        m=world.get(i)
+        if m is None or m.shape!=(4,4) or not np.isfinite(m).all() or not np.allclose(m[3],[0,0,0,1],atol=1e-9,rtol=0):
+            raise ValueError("원본 메시 변환 오류")
+        scales=np.linalg.svd(m[:3,:3],compute_uv=False)
+        if scales[-1]<1e-8 or scales[0]/scales[-1]>1e6 or np.linalg.det(m[:3,:3])<=0:
+            raise ValueError("원본 메시 반전·특이·과도한 스케일 보호")
+        mesh_world[i]=m.copy()
+    normalized=all(np.array_equal(m,np.eye(4)) for m in mesh_world.values())
     # 다른 장면의 노드를 건드리지 않고 현재 장면에 있는 고유 메시만 처리.
-    if len(mesh_nodes)>1 and len(j.get("scenes",[]))>1:
+    if (len(mesh_nodes)>1 or not normalized) and len(j.get("scenes",[]))>1:
         raise ValueError("다중 장면의 통합 스킨은 명시 제작 필요")
     prims=[]
+    prim_nodes=[]
     for i in mesh_nodes:
         part=j["meshes"][nodes[i]["mesh"]].get("primitives",[])
         if not part:
             raise ValueError("빈 메시")
         prims.extend(part)
+        prim_nodes.extend([i]*len(part))
     positions = []
-    for p in prims:
+    for p,i in zip(prims,prim_nodes):
         attrs = p.get("attributes", {})
         if (p.get("mode", 4) != 4 or p.get("targets") or p.get("extensions")
                 or "POSITION" not in attrs or any(k.startswith(("JOINTS_", "WEIGHTS_")) for k in attrs)
@@ -1297,7 +1307,10 @@ def rig(src, out, game, skeleton):
         pos = g.accessor(attrs["POSITION"])
         if pos.ndim != 2 or pos.shape[1] != 3 or not len(pos) or not np.isfinite(pos).all():
             raise ValueError("정점 좌표 오류")
-        positions.append(pos)
+        wp=(np.c_[pos,np.ones(len(pos))]@mesh_world[i].T)[:,:3]
+        if not np.isfinite(wp).all():
+            raise ValueError("월드 정점 좌표 오류")
+        positions.append(wp)
     all_pos = np.concatenate(positions)
     lo, hi = all_pos.min(0), all_pos.max(0)
     extent = float(np.linalg.norm(hi - lo))
@@ -1887,7 +1900,7 @@ def rig(src, out, game, skeleton):
         if children:
             node["children"] = children
         nodes.append(node)
-    if len(mesh_nodes)==1:
+    if len(mesh_nodes)==1 and normalized:
         nodes[ni].setdefault("children", []).append(joint_start)
     else:
         # 공용 뼈대를 장면 루트로 배치해 각 메시 노드와 분리한다.
@@ -1895,13 +1908,22 @@ def rig(src, out, game, skeleton):
         if j.get("scenes"):
             j["scenes"][j.get("scene",0)].setdefault("nodes",[]).append(joint_start)
         # 장면이 없는 입력에서는 Scene이 부모 없는 골격 루트를 자동 포함한다.
-    for i in mesh_nodes:
-        nodes[i]["skin"]=0
     inverse = np.tile(np.eye(4), (len(names), 1, 1))
     inverse[:, :3, 3] = -points
-    ib = g.add_accessor(inverse.transpose(0, 2, 1).reshape(-1, 16), 5126, "MAT4")
-    j["skins"] = [{"name": "VibeArticulatedRig", "joints": list(range(joint_start, joint_start + len(names))),
-                   "skeleton": joint_start, "inverseBindMatrices": ib}]
+    # 각 메시의 로컬 정점을 공용 골격의 기본 자세에 연결한다.
+    # IBM = inverse(JointWorldRest) @ MeshWorldRest. 동일 변환은 스킨을 공유.
+    j["skins"]=[]
+    skin_by_transform={}
+    for i in mesh_nodes:
+        m=mesh_world[i]
+        key=tuple(m.reshape(-1))
+        if key not in skin_by_transform:
+            matrices=inverse@m
+            ib=g.add_accessor(matrices.transpose(0,2,1).reshape(-1,16),5126,"MAT4")
+            skin_by_transform[key]=len(j["skins"])
+            j["skins"].append({"name":"VibeArticulatedRig","joints":list(range(joint_start,joint_start+len(names))),
+                               "skeleton":joint_start,"inverseBindMatrices":ib})
+        nodes[i]["skin"]=skin_by_transform[key]
     # 선택형 표면 거리 리깅: 실제 삼각형 연결을 따라 관절 영향이 전달된다.
     # 떨어진 부품이 공간상 가까워도 연결되지 않은 면으로 영향이 새지 않는다.
     weight_mode = skeleton.get("weightMode", "surface" if auto_branches is not None else "distance")
@@ -2076,10 +2098,12 @@ def rig(src, out, game, skeleton):
             if (len(donor_raw)<20 or struct.unpack_from("<II",donor_raw,4)!=(2,len(donor_raw))
                     or len(dj.get("buffers",[]))!=1 or dj["buffers"][0].get("uri")
                     or dj.get("extensionsUsed") or dj.get("extensionsRequired") or dj.get("extensions")
-                    or len(dj.get("skins",[]))!=1 or len(dj.get("nodes",[]))>512):
-                raise ValueError("내장 단일 스킨 원본만 모션 재사용 지원")
+                    or not 1<=len(dj.get("skins",[]))<=12 or len(dj.get("nodes",[]))>512):
+                raise ValueError("내장 공용 골격 원본만 모션 재사용 지원")
             donor_nodes=dj.get("nodes",[])
             joint_ids=dj["skins"][0]["joints"]
+            if any(s.get("joints")!=joint_ids or s.get("skeleton")!=dj["skins"][0].get("skeleton") for s in dj["skins"]):
+                raise ValueError("서로 다른 원본 골격의 혼합 모션 재사용 보류")
             by_name={}
             for ji in joint_ids:
                 label=donor_nodes[ji].get("name")
@@ -3060,17 +3084,23 @@ def rig(src, out, game, skeleton):
             or not g.bin.startswith(before_bin) or len(data) > 20_000_000):
         raise ValueError("원본 형상·버퍼 보존 또는 용량 검사 실패")
     rest = Scene(check).world()
-    matrices = check.accessor(ib).reshape(-1, 4, 4).transpose(0, 2, 1)
-    if any(not np.allclose(rest[joint_start + i] @ matrices[i], np.eye(4), atol=extent * 1e-6 + 1e-7)
-           for i in range(len(names))):
-        raise ValueError("기본 자세 역바인딩 오류")
+    for node_id in mesh_nodes:
+        skin=check.j["skins"][check.j["nodes"][node_id]["skin"]]
+        matrices=check.accessor(skin["inverseBindMatrices"]).reshape(-1,4,4).transpose(0,2,1)
+        if (not np.array_equal(rest[node_id],mesh_world[node_id])
+                or any(not np.allclose(rest[joint_start+i]@matrices[i],mesh_world[node_id],
+                                       atol=extent*1e-6+1e-7,rtol=1e-6) for i in range(len(names)))):
+            raise ValueError("기본 자세 메시별 역바인딩 오류")
     meta = {"license": "CC0-1.0", "author": proof["author"], "source": proof["source"],
             "derived": True, "originalFiles": [original]+[v for k,v in motion_originals.items() if k!=original["sha256"]], "sourceSha256": hashlib.sha256(data).hexdigest(),
             "sourceSizeBytes": len(data), "triangles": len(af), "modification": "Original mesh retained; bounded skeletal landmarks, normalized multi-joint skin weights and optional authored motion",
             "rigAuthoring": {"joints": names, "parents": parents, "meshLocalPositions": points.tolist(),
                              "influencedVertices": influences.tolist(), "multiWeightedVertices": multi,
                              "meshBinding":{"meshNodes":mesh_nodes,"meshCount":len(mesh_nodes),
-                                            "sharedSkin":0,"coordinateSystem":"COMMON_NORMALIZED",
+                                            "sharedSkin":0 if len(j["skins"])==1 else None,
+                                            "skinCount":len(j["skins"]),
+                                            "nodeSkins":[{"node":i,"skin":nodes[i]["skin"]} for i in mesh_nodes],
+                                            "coordinateSystem":"COMMON_NORMALIZED" if normalized else "WORLD_REST_BIND",
                                             "originalMeshHierarchyRetained":True},
                              "animationCount": len(motion_evidence), "motions": motion_evidence, "fittedLandmarks": fitted,
                              "method": "SURFACE_GEODESIC_LANDMARKS" if weight_mode=="surface" else "DISTANCE_WEIGHTED_EXPLICIT_OR_RELATIVE_LANDMARKS",
