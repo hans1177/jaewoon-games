@@ -1539,21 +1539,32 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local cultureHair = nil
 	local sharedCultureHairStyle = nil
 	if npcOutfit and type(culture) == "string" and culture ~= "" and type(year) == "number" and year >= 1500 and year < 1800 then
-		local gender = string.match(tostring(npcProfile), "_(%a+)$")
+		local gender = model:GetAttribute("AppearanceGender")
+		if gender ~= "male" and gender ~= "female" then
+			gender = string.match(tostring(npcProfile), "_(%a+)$")
+		end
+		local function loadedGarment(slot)
+			local name = "outfit_" .. culture .. "_" .. slot
+			if (slot == "vest" or slot == "coat") and (gender == "male" or gender == "female") then
+				local variant = name .. "_" .. gender
+				if AssetIds["People/" .. variant] and residentWearableReady(peopleNow and peopleNow:FindFirstChild(variant)) then
+					return variant
+				end
+			end
+			if AssetIds["People/" .. name] and residentWearableReady(peopleNow and peopleNow:FindFirstChild(name)) then
+				return name
+			end
+			return nil
+		end
 		local swapped = nil
 		for index, item in specs do
 			local name = item[1]
 			local slot = string.match(name, "^outfit_(%a+)$")
 			local alt = nil
 			if slot then
-				alt = "outfit_" .. culture .. "_" .. slot
-				-- 남녀 재단이 다른 상의·겉옷은 실제 등록/로드된 전용 모델을 먼저 쓴다.
-				-- 공용 문화권 모델과 기존 복장은 전용 모델이 준비되기 전까지 보존한다.
-				if (slot == "vest" or slot == "coat") and (gender == "male" or gender == "female") then
-					local variant = alt .. "_" .. gender
-					local loaded = peopleNow and peopleNow:FindFirstChild(variant)
-					if AssetIds["People/" .. variant] and residentWearableReady(loaded) then alt = variant end
-				end
+				alt = loadedGarment(slot)
+				-- Cold/rain must not force a Western coat over an available regional basic top.
+				if not alt and slot == "coat" then alt = loadedGarment("vest") end
 			elseif string.sub(name, 1, 5) == "hair_" and name ~= "hair_beard" and not NPC_BEARD_FIT[name] and (gender == "male" or gender == "female") then
 				alt = "hair_" .. culture .. "_" .. gender
 				local age = model:GetAttribute("Age")
@@ -1588,16 +1599,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		-- [동아시아 노동·선원] 기존 직업 프로필에는 지역 상의를 받을 슬롯 자체가 없었다.
 		-- 승인·로드된 해당 문화권 남녀 상의만 기존 겉옷 착용 루프에 추가한다.
 		local hasRegionalTorso = false
-		if eastResident then
+		if string.find(tostring(npcProfile), "citizen_", 1, true) == 1 then
 			for _, item in (swapped or specs) do
 				if item[2] == "UpperTorso" and cultureSlots[item[1]] then hasRegionalTorso = true; break end
 			end
 		end
-		if eastResident and not hasRegionalTorso and (gender == "male" or gender == "female") then
-			local common = "outfit_" .. culture .. "_vest"
-			local alt = common .. "_" .. gender
-			if not (AssetIds["People/" .. alt] and residentWearableReady(peopleNow and peopleNow:FindFirstChild(alt))) then alt = common end
-			if AssetIds["People/" .. alt] and residentWearableReady(peopleNow and peopleNow:FindFirstChild(alt)) then
+		if string.find(tostring(npcProfile), "citizen_", 1, true) == 1 and not hasRegionalTorso then
+			local alt = loadedGarment("vest")
+			if alt then
 				swapped = swapped or table.clone(specs)
 				table.insert(swapped, 2, { alt, "UpperTorso", 1.18, 1.49, 1.22, -0.04 })
 				cultureSlots[alt] = "outfit_vest"
