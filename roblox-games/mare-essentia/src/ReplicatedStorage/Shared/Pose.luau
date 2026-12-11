@@ -778,7 +778,7 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			end
 		else
 			-- [항구 성직자] 직업 수치는 그대로 두고 기존 동료 성직 복식 메시만 공유한다.
-			if outfit.profession == "clergy" then
+			if outfit.profession == "clergy" and not eastCitizen then
 				look = "companion_clergy"
 			else
 				-- 공사 연출 역할은 기존 35개 경제 직업 및 장비 표에 추가하지 않는다.
