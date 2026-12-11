@@ -367,6 +367,43 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
                     or proof.get("registrationStatus") != "APPROVED_SOURCE_VISUAL_FIT"):
                 raise ValueError("MODEL_RESIDENT_REVIEW_REQUIRED")
             return proof, None
+        # Import legacy far-sea derivative receipts without treating submission as approval.
+        # Convert only exact parents that the existing path will re-hash and recheck below.
+        if (kind == "Naval" and re.fullmatch(r"sea_[a-z0-9_]+_far\.glb", fn)
+                and proof.get("source") == "https://kenney.nl/assets/pirate-kit"
+                and proof.get("author") == "Kenney" and proof.get("license") == "CC0-1.0"
+                and not ({"derived", "originalFiles", "modification"} & proof.keys())
+                and "originalSources" in proof):
+            legacy = proof["originalSources"]
+            if not isinstance(legacy, list) or not 1 <= len(legacy) <= 2:
+                raise ValueError("MODEL_DERIVATION_REQUIRED")
+            with open(os.path.join(GAME, "assets-registered.json"), encoding="utf-8") as handle:
+                registered_parents = json.load(handle)["assets"]
+            legacy_parents = {
+                105861031263564: ("Naval/rocks-sand-a", "rocks-sand-a.glb"),
+                91866569068251: ("Terrain/coast-grass-patch", "grass-plant.glb"),
+            }
+            parents = []
+            for original in legacy:
+                if not isinstance(original, dict) or type(original.get("robloxAssetId")) is not int:
+                    raise ValueError("MODEL_PARENT_RIGHTS")
+                parent_spec = legacy_parents.get(original["robloxAssetId"])
+                if not parent_spec:
+                    raise ValueError("MODEL_PARENT_RIGHTS")
+                key, basename = parent_spec
+                registered = registered_parents.get(key, {})
+                expected_url = "https://github.com/Hidencod/tge-assets/blob/main/packs/pirate-kit/" + basename
+                if (original.get("source") != expected_url or str(registered.get("assetId")) != str(original["robloxAssetId"])
+                        or registered.get("usePermissionGranted") is not True
+                        or not re.fullmatch(r"[a-f0-9]{64}", original.get("sourceSha256", ""))
+                        or not re.fullmatch(r"[a-f0-9]{40}", original.get("sourceGitBlobSha1", ""))):
+                    raise ValueError("MODEL_PARENT_RIGHTS")
+                parents.append({"repositoryPath": registered["source"], "originalUrl": expected_url,
+                                "sha256": original["sourceSha256"], "gitBlobSha1": original["sourceGitBlobSha1"]})
+            if len({parent["repositoryPath"] for parent in parents}) != len(parents):
+                raise ValueError("MODEL_DERIVATION_REQUIRED")
+            proof = dict(proof, derived=True, originalFiles=parents,
+                         modification="Legacy far-sea derivative; original receipt retained.")
         if proof.get("license") != "CC0-1.0" or not str(proof["source"]).startswith("https://"):
             raise ValueError("MODEL_CC0_REQUIRED")
         if proof.get("derived") is True:
