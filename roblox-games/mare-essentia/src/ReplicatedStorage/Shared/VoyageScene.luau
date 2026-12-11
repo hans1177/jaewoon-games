@@ -1033,9 +1033,24 @@ function VoyageScene.play(info)
 	-- 조명 저장 후 바다 분위기로 바꾼다
 	local saved = {
 		clock = Lighting.ClockTime, fogEnd = Lighting.FogEnd, fogStart = Lighting.FogStart, fogColor = Lighting.FogColor,
-		ambient = Lighting.Ambient, shadowSoftness = Lighting.ShadowSoftness,
+		ambient = Lighting.Ambient, outdoorAmbient = Lighting.OutdoorAmbient,
+		brightness = Lighting.Brightness, exposure = Lighting.ExposureCompensation, shadowSoftness = Lighting.ShadowSoftness,
 		camType = camera.CameraType, camFov = camera.FieldOfView,
+		portEffects = {},
 	}
+	-- [항해 조명 소유권] 항구의 밤 색보정·블룸·경제 분위기가 항해 위에 중첩되지 않게 한다.
+	workspace:SetAttribute("VoyageActive", true)
+	for _, name in {"MareGrade", "MareBloom", "MareRays", "TownMood"} do
+		local effect = Lighting:FindFirstChild(name)
+		if effect and effect:IsA("PostEffect") then
+			saved.portEffects[effect] = effect.Enabled
+			effect.Enabled = false
+		end
+	end
+	Lighting.Ambient = Color3.fromRGB(116, 124, 140)
+	Lighting.OutdoorAmbient = Color3.fromRGB(150, 163, 180)
+	Lighting.Brightness = 1.8
+	Lighting.ExposureCompensation = 0
 	-- [수평선 대기원근] 항구의 기존 Atmosphere가 남아 있으면 이를 재사용해 다중 대기 충돌을 막는다.
 	-- 항해 후 기존 밀도·색·해무·그림자 계조를 정확히 돌려준다.
 	local originalAtmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
@@ -1661,8 +1676,7 @@ function VoyageScene.play(info)
 		end
 	end
 
-	-- 카메라
-	workspace:SetAttribute("VoyageActive", true)
+	-- 카메라 (항해 조명 소유권은 장면 구성 시작 때 확보)
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.FieldOfView = 66
 
@@ -2271,6 +2285,12 @@ function VoyageScene.play(info)
 			skyClouds.Cover = math.clamp(0.24 + weatherLevel * (if weather.thunder then 0.53 else 0.35), 0.15, 0.79)
 			skyClouds.Density = 0.34 + weatherLevel * 0.34
 			skyClouds.Color = Color3.fromRGB(227, 237, 247):Lerp(weather.fog, weatherLevel * 0.78)
+			-- 실제 항해 시각을 유지하면서 황혼에도 선체·돛·목재 재질을 구분할 수 있게 한다.
+			local sun = math.clamp(math.sin((Lighting.ClockTime - 6) * math.pi / 12), 0, 1)
+			Lighting.Ambient = Color3.fromRGB(109, 119, 143):Lerp(Color3.fromRGB(126, 132, 143), sun)
+			Lighting.OutdoorAmbient = Color3.fromRGB(132, 147, 174):Lerp(Color3.fromRGB(165, 173, 183), sun)
+			Lighting.Brightness = 1.05 + 0.95 * sun - 0.30 * weatherLevel
+			Lighting.ExposureCompensation = 0.38 * (1 - sun) + 0.12 * weatherLevel
 		end
 		sea.Color = season.sea:Lerp(weather.sea, weatherLevel)
 		rays.Intensity = season.rays * (1 - weatherLevel * 0.82)
@@ -2488,15 +2508,18 @@ function VoyageScene.play(info)
 		end
 	end
 	-- 정리
-	workspace:SetAttribute("VoyageActive", nil)
 	camera.CameraType = saved.camType
 	camera.FieldOfView = saved.camFov
 	Lighting.ClockTime = saved.clock
 	Lighting.FogEnd = saved.fogEnd
 	Lighting.FogStart = saved.fogStart
 	Lighting.FogColor = saved.fogColor
-	Lighting.Ambient = saved.ambient
+	Lighting.Ambient, Lighting.OutdoorAmbient = saved.ambient, saved.outdoorAmbient
+	Lighting.Brightness, Lighting.ExposureCompensation = saved.brightness, saved.exposure
 	Lighting.ShadowSoftness = saved.shadowSoftness
+	for effect, enabled in saved.portEffects do
+		if effect.Parent == Lighting then effect.Enabled = enabled end
+	end
 	if savedAtmosphere and atmosphere.Parent then
 		atmosphere.Color, atmosphere.Decay = savedAtmosphere.color, savedAtmosphere.decay
 		atmosphere.Density, atmosphere.Offset = savedAtmosphere.density, savedAtmosphere.offset
@@ -2508,6 +2531,7 @@ function VoyageScene.play(info)
 	grade:Destroy()
 	bloom:Destroy()
 	rays:Destroy()
+	workspace:SetAttribute("VoyageActive", nil)
 	-- 깔았던 물을 걷어 낸다
 	for _, cf in filledChunks do
 		pcall(function()

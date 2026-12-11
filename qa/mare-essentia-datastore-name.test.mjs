@@ -5203,6 +5203,23 @@ test('Mare voyage camera stays outside the scaled ship envelope without changing
   }
 });
 
+test('Mare voyage isolates port lighting and restores the exact prior scene',()=>{
+  const voyage=read('ReplicatedStorage/Shared/VoyageScene.luau');
+  const setup=voyage.slice(voyage.indexOf('-- 조명 저장 후 바다 분위기로 바꾼다'),voyage.indexOf('-- 바다: 배를 따라다니는 큰 판'));
+  assert.match(setup,/outdoorAmbient = Lighting\.OutdoorAmbient/);
+  assert.match(setup,/brightness = Lighting\.Brightness, exposure = Lighting\.ExposureCompensation/);
+  assert.match(setup,/workspace:SetAttribute\("VoyageActive", true\)/);
+  assert.match(setup,/{"MareGrade", "MareBloom", "MareRays", "TownMood"}/);
+  assert.match(setup,/saved\.portEffects\[effect\] = effect\.Enabled\s+effect\.Enabled = false/);
+  assert.ok(setup.indexOf('effect.Enabled = false') < setup.indexOf('local grade = Instance.new'));
+  assert.match(voyage,/local sun = math\.clamp\(math\.sin\(\(Lighting\.ClockTime - 6\)/);
+  const cleanup=voyage.slice(voyage.indexOf('-- 정리\n\tcamera.CameraType'));
+  assert.match(cleanup,/Lighting\.Ambient, Lighting\.OutdoorAmbient = saved\.ambient, saved\.outdoorAmbient/);
+  assert.match(cleanup,/Lighting\.Brightness, Lighting\.ExposureCompensation = saved\.brightness, saved\.exposure/);
+  assert.match(cleanup,/for effect, enabled in saved\.portEffects do\s+if effect\.Parent == Lighting then effect\.Enabled = enabled end/);
+  assert.ok(cleanup.indexOf('rays:Destroy()') < cleanup.indexOf('workspace:SetAttribute("VoyageActive", nil)'));
+});
+
 test('Mare voyage avoids repeated emitter and parent writes and destroys detached gulls',()=>{
   const voyage=read('ReplicatedStorage/Shared/VoyageScene.luau');
   for(const [property,value] of [['jet.emitter.Rate','jetRate'],['sternEm.Rate','sternRate'],['wake.trail.Enabled','trailEnabled'],['g.model.Parent','gullParent'],['precip.Rate','precipRate'],['hailBurst.Rate','hailRate']]){
