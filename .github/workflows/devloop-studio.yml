@@ -693,9 +693,16 @@ jobs:
               [IO.File]::Copy($place,$staged,$true)
               $hash = (Get-FileHash -LiteralPath $place -Algorithm SHA256).Hash.ToLowerInvariant()
               if ((Get-FileHash -LiteralPath $staged -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash) { throw 'STUDIO_RECORDING_BUILD_HASH_MISMATCH' }
-              if (Test-Path -LiteralPath $dst) { [IO.File]::Replace($staged,$dst,$null) } else { [IO.File]::Move($staged,$dst) }
+              if (Test-Path -LiteralPath $dst) {
+                $prior = Get-Item -LiteralPath $dst -Force
+                if ($prior.PSIsContainer -or ($prior.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'STUDIO_RECORDING_BUILD_SLOT_UNSAFE' }
+                $previous = $dst + '.' + [Guid]::NewGuid().ToString('N') + '.previous'
+                [IO.File]::Replace($staged,$dst,$previous)
+                [IO.File]::Delete($previous)
+              } else { [IO.File]::Move($staged,$dst) }
+              if ((Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash) { throw 'STUDIO_RECORDING_BUILD_PERSISTED_HASH_MISMATCH' }
               @{sourceRevision=$rev;sha256=$hash} | ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $cache 'build.json') -Encoding UTF8
-            } catch { Write-Warning ('STUDIO_RECORDING_BUILD_CACHE_WRITE_FAILED:' + $_.Exception.GetType().Name) }
+            } catch { Write-Warning ('STUDIO_RECORDING_BUILD_CACHE_WRITE_FAILED:' + $_.Exception.GetBaseException().GetType().Name + ':' + $_.Exception.GetBaseException().HResult) }
           }
       - name: Open pinned cached build for video only
         if: ${{ inputs.video_only }}
