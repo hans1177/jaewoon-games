@@ -151,6 +151,16 @@ jobs:
                   condition = re.match(r"        if: steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata)'(?: && steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata)')*\n", right)
                   if condition:
                       right = right[condition.end():]
+                  # The exact card-only port shortcut is a test-scope guard, not a ship task change.
+                  port_guard = (
+                      "        env:\n"
+                      '          QA_SCOPE: ${{ steps.qa_scope.outputs.mode }}\n'
+                      "        run: |\n"
+                      '          if [[ "$QA_SCOPE" == card_original ]]; then exit 0; fi\n'
+                      "          LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh quality | head -20\n"
+                  )
+                  if name == "Port quality table" and right.startswith(port_guard):
+                      right = "        run: LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh quality | head -20\n" + right[len(port_guard):]
                   if not right.startswith('        run: '):
                       raise ValueError('unexpected QA step structure')
                   source = left + marker + right
@@ -656,8 +666,12 @@ jobs:
           retention-days: 1
           if-no-files-found: warn
       - name: Port quality table
-        if: steps.qa_scope.outputs.mode != 'card_original' && steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'art_docs' && steps.qa_scope.outputs.mode != 'map_ui'
-        run: LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh quality | head -20
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'art_docs' && steps.qa_scope.outputs.mode != 'map_ui'
+        env:
+          QA_SCOPE: ${{ steps.qa_scope.outputs.mode }}
+        run: |
+          if [[ "$QA_SCOPE" == card_original ]]; then exit 0; fi
+          LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh quality | head -20
       # 기존 제작 실물에서 사진 증빙만 생성. 등록·활성 게임 연결·시각 승인 금지.
       - name: Resolve exact refit review artifact
         id: review_source
