@@ -500323,11 +500323,138 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_6a3278eda4d0e1a5595f92b1",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18323",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "f5afc3af665688fca40a42531e6b160d966ae4b2",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18323,
+        "baseBranch": "main",
+        "headBranch": "vibe/mare-video-safe-review-summary",
+        "baseSha": "f5afc3af665688fca40a42531e6b160d966ae4b2",
+        "headSha": "8584d1eed7d542c7c20877c288d69279f318b83a",
+        "mergeCommitSha": "d060a8addd760a831cf8a425566fcac69af5fe1c",
+        "mergedAt": "2026-12-11T09:33:15Z",
+        "authorLogin": "hans1177",
+        "titleHash": "9401c6ec73b2a775de4e5c9cab2e7a2bf46774b17494836336058c82594443d3",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/mare-video-safe-review-summary",
+        "candidateSha": "8584d1eed7d542c7c20877c288d69279f318b83a"
+      },
+      "changeStats": {
+        "changedFileCount": 7,
+        "codingRelevantFileCount": 6,
+        "addedLineCount": 4695,
+        "deletedLineCount": 480,
+        "changedFiles": [
+          ".github/workflows/devloop-studio.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Monsters/boss_g47.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Monsters/boss_g47.glb.license.json",
+          "roblox-games/mare-essentia/tools/build_gumiho_candidate.py",
+          "roblox-games/mare-essentia/tools/check_gumiho_candidate.py",
+          "roblox-games/mare-essentia/tools/rig_gumiho_candidate.py"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-studio.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Monsters/boss_g47.glb.license.json",
+          "roblox-games/mare-essentia/tools/build_gumiho_candidate.py",
+          "roblox-games/mare-essentia/tools/check_gumiho_candidate.py",
+          "roblox-games/mare-essentia/tools/rig_gumiho_candidate.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18323",
+        "merge-commit:d060a8addd760a831cf8a425566fcac69af5fe1c",
+        "base-main:f5afc3af665688fca40a42531e6b160d966ae4b2"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3787
+    "total": 3788
   }
 }
