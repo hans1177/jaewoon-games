@@ -372,5 +372,109 @@
     "type": "luau",
     "ctx": "Client",
     "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).all() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+  },
+  {
+    "type": "luau",
+    "ctx": "Server",
+    "code": "-- [주민 시험 등록] 실제 Studio에서만 기존 등록 번호 로드. 활성 등록표 변경 금지.\nassert(game:GetService(\"RunService\"):IsStudio(),\"RESIDENT_TRIAL_STUDIO_ONLY\")\nlocal rs=game:GetService(\"ReplicatedStorage\")\nlocal insert=game:GetService(\"InsertService\")\nlocal rows={{name=\"outfit_italy_vest_female\",id=133815632691346,gender=\"female\",hash=\"f33b3fd2bc004d0fd4d0c69eb4417c7ef91ffb78c6ca60b5551ee6e15ff2bc9a\"},\n{name=\"outfit_italy_vest_male\",id=125314457246450,gender=\"male\",hash=\"9de1a281e35371f345cf3d0aac18a8008621dfe2d34730772935c2b96e03ee85\"}}\nassert(not rs:FindFirstChild(\"MareResidentTrialEvidence\"),\"RESIDENT_TRIAL_SCOPE_EXISTS\")\nlocal folder=Instance.new(\"Folder\")\nfolder.Name=\"MareResidentTrialEvidence\"\nlocal success,reason=pcall(function()\n for _,row in rows do\n  local container=insert:LoadAsset(row.id)\n  local source=container:FindFirstChildWhichIsA(\"Model\") or container\n  assert(source:IsA(\"Model\") and source:FindFirstChildWhichIsA(\"BasePart\",true),\"RESIDENT_TRIAL_EMPTY:\"..row.name)\n  for _,d in source:GetDescendants() do\n   if d:IsA(\"LuaSourceContainer\") or d:IsA(\"Humanoid\") or d:IsA(\"Animator\") then d:Destroy() end\n  end\n  source.Name=row.name\n  source:SetAttribute(\"TrialAssetId\",tostring(row.id))\n  source:SetAttribute(\"TrialSourceSha256\",row.hash)\n  source.Parent=folder\n  if source~=container then container:Destroy() end\n end\nend)\nif not success then folder:Destroy(); error(\"RESIDENT_TRIAL_LOAD_FAILED:\"..tostring(reason)) end\nfolder.Parent=rs\nreturn \"RESIDENT_TRIAL_LOAD_OBSERVED:2;production_binding=false\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "-- [주민 시험 등록] 기존 Pose 모듈을 Studio 검수 세션에서만 격리하여 실착용 검사.\nassert(game:GetService(\"RunService\"):IsStudio(),\"RESIDENT_TRIAL_STUDIO_ONLY\")\nlocal rs=game:GetService(\"ReplicatedStorage\")\nlocal trial=assert(rs:WaitForChild(\"MareResidentTrialEvidence\",20),\"RESIDENT_TRIAL_LOAD_MISSING\")\nlocal shared=rs:WaitForChild(\"Shared\")\nlocal liveIds=require(shared.AssetIds)\nlocal people=rs:WaitForChild(\"MareAssets\"):WaitForChild(\"People\")\nlocal rows={{name=\"outfit_italy_vest_female\",id=133815632691346,gender=\"female\",hash=\"f33b3fd2bc004d0fd4d0c69eb4417c7ef91ffb78c6ca60b5551ee6e15ff2bc9a\"},\n{name=\"outfit_italy_vest_male\",id=125314457246450,gender=\"male\",hash=\"9de1a281e35371f345cf3d0aac18a8008621dfe2d34730772935c2b96e03ee85\"}}\nassert(not workspace:FindFirstChild(\"MareResidentTrialRigs\"),\"RESIDENT_TRIAL_RIG_SCOPE_EXISTS\")\nlocal stage=Instance.new(\"Folder\")\nstage.Name=\"MareResidentTrialRigs\"\nstage.Parent=workspace\nlocal modules=Instance.new(\"Folder\")\nmodules.Name=\"IsolatedModules\"\nmodules.Parent=stage\nshared.AssetIds:Clone().Parent=modules\nshared.Pose:Clone().Parent=modules\nlocal ladder=shared:FindFirstChild(\"VisualLadderState\")\nif ladder then ladder:Clone().Parent=modules end\nlocal isolatedIds=require(modules.AssetIds)\nassert(isolatedIds~=liveIds,\"RESIDENT_TRIAL_ISOLATION_FAILED\")\nlocal pose=require(modules.Pose)\nlocal inserted={}\nlocal success,reason=pcall(function()\n for _,row in rows do\n  local key=\"People/\"..row.name\n  assert(liveIds[key]==nil and not people:FindFirstChild(row.name),\"RESIDENT_TRIAL_ACTIVE_COLLISION:\"..row.name)\n  local source=assert(trial:WaitForChild(row.name,10),\"RESIDENT_TRIAL_SOURCE_MISSING:\"..row.name)\n  assert(source:GetAttribute(\"TrialAssetId\")==tostring(row.id) and source:GetAttribute(\"TrialSourceSha256\")==row.hash,\"RESIDENT_TRIAL_SOURCE_MISMATCH\")\n  local clone=source:Clone()\n  table.insert(inserted,clone)\n  clone.Parent=people\n  isolatedIds[key]=row.id\n end\n for i,row in rows do\n  local rig=assert(pose.createR15(stage,Vector3.new((i-1)*8,1200,0),0,Color3.fromRGB(90,72,62),Random.new(311+i),\"Rogue\",5.8,{gender=row.gender,culture=\"italy\",year=1650,profession=\"citizen\",age=\"adult\",hair=if row.gender==\"female\" then \"bun\" else \"short\",suppressHeadwear=true}),\"RESIDENT_TRIAL_RIG_FAILED:\"..row.name)\n  rig.Name=row.name\n  local worn=assert(rig:FindFirstChild(\"R15Asset_\"..row.name..\"_UpperTorso\"),\"RESIDENT_TRIAL_NOT_WORN:\"..row.name)\n  local torso=assert(rig:FindFirstChild(\"UpperTorso\"),\"RESIDENT_TRIAL_TORSO_MISSING\")\n  local visible,welded=0,0\n  for _,d in worn:GetDescendants() do\n   if d:IsA(\"BasePart\") and d.Transparency<0.95 and d.LocalTransparencyModifier<0.95 then visible+=1 end\n   if d:IsA(\"WeldConstraint\") and d.Part0==torso and d.Part1 and d.Part1:IsDescendantOf(worn) then welded+=1 end\n  end\n  assert(visible>0 and welded>=visible,\"RESIDENT_TRIAL_NOT_VISIBLE_OR_WELDED:\"..row.name)\n  assert(rig:GetAttribute(\"NpcJointReady\")==true,\"RESIDENT_TRIAL_R15_JOINTS:\"..row.name)\n  rig:SetAttribute(\"TrialVisibleParts\",visible)\n  rig:SetAttribute(\"TrialWelds\",welded)\n  rig:SetAttribute(\"TrialAssetId\",tostring(row.id))\n  rig:SetAttribute(\"TrialSourceSha256\",row.hash)\n end\nend)\nfor _,clone in inserted do clone:Destroy() end\nfor _,row in rows do\n isolatedIds[\"People/\"..row.name]=nil\n assert(liveIds[\"People/\"..row.name]==nil,\"RESIDENT_TRIAL_ACTIVE_BINDING_CHANGED\")\nend\nif not success then stage:Destroy(); error(\"RESIDENT_TRIAL_MOUNT_FAILED:\"..tostring(reason)) end\nreturn \"RESIDENT_TRIAL_MOUNT_OBSERVED:2;visual_review=REQUIRED;mobile_qa=UNVERIFIED;production_binding=false\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local stage=assert(workspace:FindFirstChild(\"MareResidentTrialRigs\"),\"RESIDENT_TRIAL_RIG_SCOPE_MISSING\") local rig=assert(stage:FindFirstChild(\"outfit_italy_vest_female\"),\"RESIDENT_TRIAL_TARGET_MISSING\") local torso=rig:FindFirstChild(\"UpperTorso\") local target=torso.Position+Vector3.new(0,-0.7,0) workspace:SetAttribute(\"ShotFov\",40) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(target+Vector3.new(0,0,-10),target)) return \"RESIDENT_TRIAL_VIEW:outfit_italy_vest_female:front;asset=\"..tostring(rig:GetAttribute(\"TrialAssetId\"))..\";sha256=\"..tostring(rig:GetAttribute(\"TrialSourceSha256\"))..\";visible=\"..tostring(rig:GetAttribute(\"TrialVisibleParts\"))..\";welded=\"..tostring(rig:GetAttribute(\"TrialWelds\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "capture",
+    "name": "resident_trial_outfit_italy_vest_female_front",
+    "expect": "비공개 시험 등록 의상의 실제 착용 증거. 정식 승인 및 모바일 검수는 별도."
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local stage=assert(workspace:FindFirstChild(\"MareResidentTrialRigs\"),\"RESIDENT_TRIAL_RIG_SCOPE_MISSING\") local rig=assert(stage:FindFirstChild(\"outfit_italy_vest_female\"),\"RESIDENT_TRIAL_TARGET_MISSING\") local torso=rig:FindFirstChild(\"UpperTorso\") local target=torso.Position+Vector3.new(0,-0.7,0) workspace:SetAttribute(\"ShotFov\",40) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(target+Vector3.new(10,0,0),target)) return \"RESIDENT_TRIAL_VIEW:outfit_italy_vest_female:side;asset=\"..tostring(rig:GetAttribute(\"TrialAssetId\"))..\";sha256=\"..tostring(rig:GetAttribute(\"TrialSourceSha256\"))..\";visible=\"..tostring(rig:GetAttribute(\"TrialVisibleParts\"))..\";welded=\"..tostring(rig:GetAttribute(\"TrialWelds\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "capture",
+    "name": "resident_trial_outfit_italy_vest_female_side",
+    "expect": "비공개 시험 등록 의상의 실제 착용 증거. 정식 승인 및 모바일 검수는 별도."
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local stage=assert(workspace:FindFirstChild(\"MareResidentTrialRigs\"),\"RESIDENT_TRIAL_RIG_SCOPE_MISSING\") local rig=assert(stage:FindFirstChild(\"outfit_italy_vest_female\"),\"RESIDENT_TRIAL_TARGET_MISSING\") local torso=rig:FindFirstChild(\"UpperTorso\") local target=torso.Position+Vector3.new(0,-0.7,0) workspace:SetAttribute(\"ShotFov\",40) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(target+Vector3.new(0,0,10),target)) return \"RESIDENT_TRIAL_VIEW:outfit_italy_vest_female:back;asset=\"..tostring(rig:GetAttribute(\"TrialAssetId\"))..\";sha256=\"..tostring(rig:GetAttribute(\"TrialSourceSha256\"))..\";visible=\"..tostring(rig:GetAttribute(\"TrialVisibleParts\"))..\";welded=\"..tostring(rig:GetAttribute(\"TrialWelds\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "capture",
+    "name": "resident_trial_outfit_italy_vest_female_back",
+    "expect": "비공개 시험 등록 의상의 실제 착용 증거. 정식 승인 및 모바일 검수는 별도."
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local stage=assert(workspace:FindFirstChild(\"MareResidentTrialRigs\"),\"RESIDENT_TRIAL_RIG_SCOPE_MISSING\") local rig=assert(stage:FindFirstChild(\"outfit_italy_vest_male\"),\"RESIDENT_TRIAL_TARGET_MISSING\") local torso=rig:FindFirstChild(\"UpperTorso\") local target=torso.Position+Vector3.new(0,-0.7,0) workspace:SetAttribute(\"ShotFov\",40) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(target+Vector3.new(0,0,-10),target)) return \"RESIDENT_TRIAL_VIEW:outfit_italy_vest_male:front;asset=\"..tostring(rig:GetAttribute(\"TrialAssetId\"))..\";sha256=\"..tostring(rig:GetAttribute(\"TrialSourceSha256\"))..\";visible=\"..tostring(rig:GetAttribute(\"TrialVisibleParts\"))..\";welded=\"..tostring(rig:GetAttribute(\"TrialWelds\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "capture",
+    "name": "resident_trial_outfit_italy_vest_male_front",
+    "expect": "비공개 시험 등록 의상의 실제 착용 증거. 정식 승인 및 모바일 검수는 별도."
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local stage=assert(workspace:FindFirstChild(\"MareResidentTrialRigs\"),\"RESIDENT_TRIAL_RIG_SCOPE_MISSING\") local rig=assert(stage:FindFirstChild(\"outfit_italy_vest_male\"),\"RESIDENT_TRIAL_TARGET_MISSING\") local torso=rig:FindFirstChild(\"UpperTorso\") local target=torso.Position+Vector3.new(0,-0.7,0) workspace:SetAttribute(\"ShotFov\",40) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(target+Vector3.new(10,0,0),target)) return \"RESIDENT_TRIAL_VIEW:outfit_italy_vest_male:side;asset=\"..tostring(rig:GetAttribute(\"TrialAssetId\"))..\";sha256=\"..tostring(rig:GetAttribute(\"TrialSourceSha256\"))..\";visible=\"..tostring(rig:GetAttribute(\"TrialVisibleParts\"))..\";welded=\"..tostring(rig:GetAttribute(\"TrialWelds\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "capture",
+    "name": "resident_trial_outfit_italy_vest_male_side",
+    "expect": "비공개 시험 등록 의상의 실제 착용 증거. 정식 승인 및 모바일 검수는 별도."
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local stage=assert(workspace:FindFirstChild(\"MareResidentTrialRigs\"),\"RESIDENT_TRIAL_RIG_SCOPE_MISSING\") local rig=assert(stage:FindFirstChild(\"outfit_italy_vest_male\"),\"RESIDENT_TRIAL_TARGET_MISSING\") local torso=rig:FindFirstChild(\"UpperTorso\") local target=torso.Position+Vector3.new(0,-0.7,0) workspace:SetAttribute(\"ShotFov\",40) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(target+Vector3.new(0,0,10),target)) return \"RESIDENT_TRIAL_VIEW:outfit_italy_vest_male:back;asset=\"..tostring(rig:GetAttribute(\"TrialAssetId\"))..\";sha256=\"..tostring(rig:GetAttribute(\"TrialSourceSha256\"))..\";visible=\"..tostring(rig:GetAttribute(\"TrialVisibleParts\"))..\";welded=\"..tostring(rig:GetAttribute(\"TrialWelds\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "capture",
+    "name": "resident_trial_outfit_italy_vest_male_back",
+    "expect": "비공개 시험 등록 의상의 실제 착용 증거. 정식 승인 및 모바일 검수는 별도."
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local stage=workspace:FindFirstChild(\"MareResidentTrialRigs\") if stage then stage:Destroy() end return \"RESIDENT_TRIAL_CLIENT_CLEANUP\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Server",
+    "code": "assert(game:GetService(\"RunService\"):IsStudio(),\"RESIDENT_TRIAL_STUDIO_ONLY\") local f=game:GetService(\"ReplicatedStorage\"):FindFirstChild(\"MareResidentTrialEvidence\") if f then f:Destroy() end return \"RESIDENT_TRIAL_SERVER_CLEANUP\""
   }
 ]
