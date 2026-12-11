@@ -2532,11 +2532,23 @@ function VoyageScene.play(info)
 			local heading = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
 			-- 세로 화면은 좁은 가로 화각을 보상한다. 화면 회전에도 별도 경계 재계산 없이 대응.
 			local aspect = math.max(0.25, camera.ViewportSize.X / math.max(1, camera.ViewportSize.Y))
-			local back = heading * CFrame.new(-cameraFit.back / math.min(1, aspect), cameraFit.height, 0)
+			local distance = cameraFit.back / math.min(1, aspect)
+			-- 직접 조타와 고리 미션은 기존 정후방 시점을 유지한다.
+			-- 자동 항해는 선측과 돛의 실루엣이 함께 보이는 선미 사선 구도.
+			local cinematic = not manual and not helm
+			local back = heading * CFrame.new(
+				-distance * (if cinematic then 0.86 else 1),
+				cameraFit.height,
+				if cinematic then distance * 0.51 else 0
+			)
 			shakeAmp *= math.max(0, 1 - dt * 4)
 			local shakeOff = Vector3.new(math.sin(t * 53) * shakeAmp, math.sin(t * 67) * shakeAmp, 0)
-			-- 수평 진행축을 유지하면서 선체 중심을 바라봐 하단 잘림을 줄인다.
-			local target = heading * CFrame.new(cameraFit.ahead, cameraFit.focusY + math.sin(t * 1.3 + 0.6) * 0.3, 0)
+			-- 자동 항해에서는 선체 쪽으로 시선을 당겨 돛대만 남는 구도를 피한다.
+			local target = heading * CFrame.new(
+				cameraFit.ahead * (if cinematic then 0.45 else 1),
+				cameraFit.focusY + math.sin(t * 1.3 + 0.6) * 0.3,
+				0
+			)
 			camera.CFrame = CFrame.lookAt(back.Position + shakeOff + Vector3.new(0, math.sin(t * 1.3) * 0.5, 0), target.Position)
 			camera.CFrame = camera.CFrame * CFrame.Angles(0, 0, bankRoll * 0.55)
 		end
