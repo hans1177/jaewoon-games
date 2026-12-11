@@ -1396,6 +1396,7 @@
      "CardArt/chem_mercury",
      "CardArt/chem_oxygen",
      "CardArt/chem_soap",
+     "CardArt/clothing_wool_cloak",
      "CardArt/ea_01",
      "CardArt/ea_03",
      "CardArt/ea_03_24f",
@@ -1560,12 +1561,15 @@
      "CardArt/figure_roman_legionary",
      "CardArt/figure_tokugawa",
      "CardArt/figure_zulu_shield",
+     "CardArt/finance_marine_insurance",
      "CardArt/fx_button_ring",
      "CardArt/fx_button_spark",
      "CardArt/geo_north_notes",
      "CardArt/geo_trade_winds",
      "CardArt/history_map",
      "CardArt/history_open",
+     "CardArt/industry_print_workshop",
+     "CardArt/industry_watermill",
      "CardArt/leader_akbar",
      "CardArt/leader_charlemagne",
      "CardArt/leader_hannibal",
@@ -1644,14 +1648,18 @@
      "CardArt/min_marble",
      "CardArt/min_slate",
      "CardArt/myth_leviathan",
+     "CardArt/nation_venice",
      "CardArt/nav_backstaff",
      "CardArt/nav_buoy",
+     "CardArt/nav_chronometer",
      "CardArt/nav_cross_staff",
      "CardArt/nav_lead_line",
      "CardArt/nav_log_line",
+     "CardArt/nav_mercator",
      "CardArt/nav_octant",
      "CardArt/nav_portolan",
      "CardArt/nw_03",
+     "CardArt/org_hanseatic_league",
      "CardArt/phi_ethics",
      "CardArt/phi_natural_law",
      "CardArt/phi_skepticism",
@@ -2953,13 +2961,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 28,
-    "RESOLVE_DYNAMIC_SLOT": 1613,
+    "RESOLVE_DYNAMIC_SLOT": 1621,
     "STATIC_REFERENCE_FOUND": 622
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1613,
+   "dynamicPrefixCandidateCount": 1621,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -2991,7 +2999,7 @@
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
-     "dynamicPrefixCandidateCount": 452,
+     "dynamicPrefixCandidateCount": 460,
      "literalOrPlacementReferenceCount": 104,
      "unresolvedReferenceCount": 0
     },
@@ -3098,8 +3106,8 @@
  },
  "registry": {
   "used": 380,
-  "registered": 2263,
-  "unused": 1883
+  "registered": 2271,
+  "unused": 1891
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
