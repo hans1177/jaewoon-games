@@ -538,8 +538,8 @@ test('Mare world survey binds exact site and sea identities and preserves manual
   assert.equal(ids.length,593);
   assert.equal(new Set(ids.map(m=>m[1])).size,593);
   const seaDocs=fs.readdirSync(base+'docs/battle_backdrops/naval').filter(n=>n.endsWith('.md')&&n!=='WORK_MID_FAR_BRIEF.md').map(n=>n.slice(0,-3)).sort();
-  const navalSource=fs.readFileSync(base+'src/ReplicatedStorage/Shared/NavalBattle.luau','utf8');
-  const briefPorts=navalSource.match(/local briefPorts = \{([\s\S]*?)\n\s*\}/)?.[1] || '';
+  const navalSource=fs.readFileSync(base+'src/ReplicatedStorage/Shared/SeaAreas.luau','utf8');
+  const briefPorts=navalSource.match(/SeaAreas\.PORTS\s*=\s*\{([\s\S]*?)\n\s*\}/)?.[1] || '';
   const seaIds=[...briefPorts.matchAll(/^\s*([a-z_]+) = "([a-z0-9_]+(?: [a-z0-9_]+)*)",/gm)].map(m=>m[1]).sort();
   assert.equal(seaIds.length,27);
   assert.equal(new Set(seaIds).size,27);
