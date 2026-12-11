@@ -20162,8 +20162,8 @@ function H.encyclopediaRecord(card, article)
 	if article or card.combatArt then return article end
 	-- Existing descriptions stay visible without inventing history or guessing a Wikipedia page.
 	local summary = card.description
-	if type(summary) ~= "string" or not string.find(summary, "%S") then
-		local title = if type(card.name) == "string" and string.find(card.name, "%S") then card.name else tostring(card.id)
+	if type(summary) ~= "string" or not string.match(summary, "%S") then
+		local title = if type(card.name) == "string" and string.match(card.name, "%S") then card.name else tostring(card.id)
 		summary = title .. " · 게임 내 지식 기록"
 	end
 	local facts = {}
