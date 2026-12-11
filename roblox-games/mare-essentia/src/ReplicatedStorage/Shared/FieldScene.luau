@@ -186,6 +186,8 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 			continue
 		end
 		local held = tpl:Clone()
+		held:SetAttribute("RegisteredWeaponAssetId", registeredId)
+		held:SetAttribute("RegisteredWeaponKey", modelName)
 		held.Name = if item.shield then "FieldShield" elseif weapon.id == "sword" then "FieldSword" else "FieldWeapon"
 		local count = 0
 		for _, bp in held:GetDescendants() do
@@ -320,7 +322,40 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 		-- 몸통의 수평 전방을 기준으로 활의 긴 축을 수직, 석궁의 총몸을 전방으로 맞춘다.
 		local bowHold = weapon.family == "bow" and not item.shield and not item.throwable
 		local crossbowHold = weapon.motion == "CROSSBOW" and not item.shield and not item.throwable
-		if bowHold or crossbowHold then
+		-- Existing meshes can expose the grip directly. For the two legacy blades without
+		-- that socket, use only an unambiguous named grip and the actual blade mesh.
+		local gripMarker = held:FindFirstChild("WeaponGrip", true) or held:FindFirstChild("GripAttachment", true)
+		local legacyBlade = modelName == "weapon-sword" or modelName == "weapon-cutlass"
+		local gripPart, bladePart
+		if legacyBlade then
+			for _, part in held:GetDescendants() do
+				if part:IsA("MeshPart") then
+					local partName = string.lower(part.Name)
+					if not gripPart and (partName == "grip" or partName == "handle") then gripPart = part end
+					if not bladePart and (partName == "blade" or partName == "sword_blade" or partName == "cutlass_blade") then bladePart = part end
+				end
+			end
+		end
+		local preciseGrip = false
+		if legacyBlade and not item.shield and not item.throwable then
+			local socket = hand:FindFirstChild("RightGripAttachment")
+			local handGrip = if socket and socket:IsA("Attachment") then socket.WorldCFrame else hand.CFrame
+			if gripMarker and gripMarker:IsA("Attachment") then
+				held:PivotTo(handGrip * gripMarker.WorldCFrame:ToObjectSpace(held:GetPivot()))
+				preciseGrip = true
+			elseif gripPart and bladePart then
+				local direction = bladePart.Position - gripPart.Position
+				if direction.Magnitude > 0.05 then
+					local turn = CFrame.fromRotationBetweenVectors(direction.Unit, hand.CFrame.LookVector)
+					held:PivotTo(CFrame.new(handGrip.Position) * turn * CFrame.new(-gripPart.Position) * held:GetPivot())
+					preciseGrip = true
+				end
+			end
+		end
+		held:SetAttribute("WeaponGripVisual", if preciseGrip then "mesh_grip" else "existing_alignment")
+		if preciseGrip then
+			-- The published mesh is already aligned at the palm.
+		elseif bowHold or crossbowHold then
 			local forward = character:GetPivot().LookVector
 			forward = Vector3.new(forward.X, 0, forward.Z)
 			forward = if forward.Magnitude > 0.1 then forward.Unit else Vector3.new(0, 0, -1)
