@@ -333,6 +333,7 @@ return {
 	["CardArt/lo_60"] = 84254813222314,
 	["CardArt/me_12"] = 92430930978168,
 	["CardArt/me_15"] = 113543046632712,
+	["CardArt/me_41"] = 84154687331711,
 	["CardArt/med_cell_observation"] = 100804790816353,
 	["CardArt/med_cinchona"] = 131163295550921,
 	["CardArt/med_inoculation"] = 104255556430148,
