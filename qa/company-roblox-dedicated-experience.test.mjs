@@ -2100,7 +2100,7 @@ with tempfile.TemporaryDirectory() as root:
     common=status['cultureCommon']
     assert common['cultureCount']==2 and common['planned']==16 and common['registeredModelRights']==1
     assert common['missingOriginal']==15 and common['heldUnverified']==0
-    assert 'korea_house_1' not in outstanding and outstanding['desert_house_1']=='Town'
+    assert 'korea_house_1' not in outstanding and 'desert_house_1' not in outstanding  # existing Model ID; fix rights, do not buy or remake
     assert outstanding['korea_bld_mill']=='Town' and outstanding['desert_plaza_center']=='Town'
     assert common['nativeRuntimeVerified'] is False and common['visualQualityApproved'] is False
     # 이미 확보한 미검수 원본은 보류 집계에 남되 중복 수급 대상에서는 제외한다.
