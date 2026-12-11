@@ -1360,3 +1360,50 @@ with tempfile.TemporaryDirectory() as d:
   const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('공용 다족 보행 제작: 실제 다리 궤적·위상·반복 자세 및 루트 보존', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d)
+ for count in (2,4,6,8):
+  j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+  raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+  b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+  joints=[{"name":"Root","parent":None,"position":[0,1.65,0]}]
+  for side in (-1,1):
+   for rank in range(count//2):
+    z=(rank-(count//2-1)/2)*.65
+    tag=("L" if side<0 else "R")+str(rank)
+    for name,parent,y,dz in (("Hip","Root",1.4,0),("Knee","Hip"+tag,.7,.28),("Foot","Knee"+tag,0,0)):
+     joints.append({"name":name+tag,"parent":parent,"position":[side*.55,y,z+dz]})
+  pos=[];tri=[]
+  for row in joints:
+   x,y,z=row["position"]; k=len(pos)
+   pos.extend([[x-.06,y,z],[x+.06,y,z],[x,y+.07,z+.04]])
+   tri.extend([k,k+1,k+2])
+  b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":b.add_accessor(n.array(pos),5126,"VEC3",34962,True)},"indices":b.add_accessor(n.array(tri),5123,"SCALAR",34963)}]
+  source=b.to_bytes(); src=root/("gait"+str(count)+".glb"); src.write_bytes(source)
+  out=root/"assets/inbox-hold"/("walk"+str(count)+".glb")
+  spec={"joints":joints,"motions":[{"name":"Walk","duration":.8,"loop":True,"gait":{"strideRatio":.12,"liftRatio":.08}}]}
+  with patch.object(g,"approved_original",return_value=(source,{"sha256":hashlib.sha256(source).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+   result=g.rig(src,out,root,spec)
+  e=result["rigAuthoring"]["motions"][0]
+  gait=e["proceduralGait"]
+  assert gait["legCount"]==count and gait["inPlace"] and not gait["groundCollisionVerified"]
+  assert len(e["contactCorrection"])==count
+  assert set(row["phase"] for row in gait["legs"])=={0,.5}
+  assert all(row["meanErrorAfter"]<row["meanErrorBefore"]*.45+1e-8 for row in e["contactCorrection"])
+  q=g.Glb.load(out); scene=g.Scene(q); anim=q.j["animations"][0]; ids=q.j["skins"][0]["joints"]
+  assert len(anim["channels"])==count*2 and all(ch["target"]["node"]!=ids[0] and ch["target"]["path"]=="rotation" for ch in anim["channels"])
+  start=scene.sample(anim,0); finish=scene.sample(anim,.8)
+  assert all(abs(n.dot(start[node]["rotation"],finish[node]["rotation"]))>.99999 for node in start)
+  assert e["maxVertexDisplacement"]>0 and not result["productionVerified"] and src.read_bytes()==source
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
