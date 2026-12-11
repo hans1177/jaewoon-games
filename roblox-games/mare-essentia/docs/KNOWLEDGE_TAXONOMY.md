@@ -51,3 +51,9 @@
 | 수학·정보학 | 자리값 표기법, 유클리드 호제법 | 수학 개념·알고리즘 |
 
 새 카드 24장은 기존 KnowledgeCards.Rows·KnowledgeTree.autofill·항구 첫 방문·학자 보고 경로를 그대로 사용한다. 등장 시대 전 카드 발견은 fromYear로 막으며, 실제 연구의 선행 지식은 research.found와 research.reported로 판정한다. 기존 데이터의 일괄 개체명·근거 변경이나 임의 재분류는 하지 않는다.
+
+## 위키 글 등록과 누락 목록
+
+- 새 카드: 기존 ID·제목·분야·근거 분류는 그대로 사용하고, 실제 대상이 일치하는 영어 위키 문서 제목만 `meta.wikiTitle`에 넣는다. 배포기가 공식 언어 연결에서 한국어 문서를 우선 사용한다.
+- 예전 카드: 같은 ID가 이미 직접 연결돼 있으면 중복하지 않는다. 엮이지 않은 예전 카드만 `tools/encyclopedia-wiki-sources.json`에 등록한다.
+- `python3 tools/encyclopedia-wiki-bake.py --catalog-report`는 등록된 수와 출처 없는 카드의 ID·이름·분야를 자동으로 나눈다. 제목이 애매하거나 게임 창작이면 검색으로 임의 매칭하지 않는다. 전승은 전승 분류를 유지하고 백과 원화도 게임 자체 원화만 사용한다.

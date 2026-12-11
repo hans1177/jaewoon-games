@@ -26,6 +26,7 @@ export type Card = {
 		evidence: string?, -- documented / hypothesis / legend / fiction / unreviewed.
 		tags: { string }?, -- 여러 관점에서 찾는 태그(단일 분류와 독립).
 		aliases: { string }?, -- 중복 카드 대신 다른 표기 이름으로 검색.
+		wikiTitle: string?, -- Exact English Wikipedia page title for automatic text; no separate article required.
 		wikidata: string?, -- 검증된 외부 개체 식별자만 기록(CC0 사실 데이터).
 		relations: { { type: string, target: string } }?, -- cardId, good:id, port:id, site:id (유형 있는 연결).
 	}?,
