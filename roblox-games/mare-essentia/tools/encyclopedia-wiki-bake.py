@@ -204,7 +204,7 @@ def main():
             art = art_coverage(catalog)
             print("Encyclopedia art: " + ", ".join(f"{key}={len(value)}" for key, value in art.items()))
             if args.art_report:
-                args.art_report.write_text(json.dumps(art, ensure_ascii=False, indent=2) + "\\n",
+                args.art_report.write_text(json.dumps(art, ensure_ascii=False, indent=2) + "\n",
                                            encoding="utf-8")
                 return
         except (OSError, ValueError, KeyError):
