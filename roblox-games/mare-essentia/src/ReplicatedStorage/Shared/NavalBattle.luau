@@ -6428,41 +6428,67 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	local function dismast(sh)
 		sh.dismasted = true
 		local base = ORIGIN + sh.pos + Vector3.new(0, 6, 0)
-		local pole = part(folder, Vector3.new(22, 1.4, 1.4), CFrame.new(base + Vector3.new(0, 11, 0)), Color3.fromRGB(110, 76, 44), Enum.Material.Wood, Enum.PartType.Cylinder)
-		local sail = part(folder, Vector3.new(14, 10, 0.3), CFrame.new(base + Vector3.new(0, 16, 0)), Color3.fromRGB(235, 228, 205), Enum.Material.Fabric)
 		local dirSide = if math.random() < 0.5 then 1 else -1
-		local t0 = os.clock()
 		Sfx.play("sfx_creak", 0.7, 0.7)
 		FX.splinters(base + Vector3.new(0, 4, 0), 14)
 		FX.smoke(base + Vector3.new(0, 3, 0), 3, 3.2, true)
 		shake = math.max(shake, 2)
 		kick = math.max(kick, 8)
+		-- 기존 원통·평판 대신 승인된 돛대/삭구/돛/깃발 원본 전체를 사용한다.
+		local lib = ReplicatedStorage:FindFirstChild("MareAssets")
+		local naval = lib and lib:FindFirstChild("Naval")
+		local template = naval and AssetIds["Naval/mast-ropes"] and naval:FindFirstChild("mast-ropes")
+		if not (template and template:IsA("Model")) then
+			template = naval and AssetIds["Naval/mast"] and naval:FindFirstChild("mast")
+		end
+		local rig = if template and template:IsA("Model") then template:Clone() else nil
+		local offset, height
+		if rig then
+			local ok = pcall(function()
+				local _, size = rig:GetBoundingBox()
+				assert(size.Y > 0.01 and rig:FindFirstChildWhichIsA("MeshPart", true))
+				rig:ScaleTo(rig:GetScale() * math.clamp(sh.length * 0.48, 12, 24) / size.Y)
+				local box, scaled = rig:GetBoundingBox()
+				height = scaled.Y
+				local bottom = box.Position - Vector3.new(0, height * 0.5, 0)
+				offset = CFrame.new(bottom):ToObjectSpace(rig:GetPivot())
+				for _, piece in rig:GetDescendants() do
+					if piece:IsA("BasePart") then
+						piece.Anchored, piece.CanCollide, piece.CanTouch, piece.CanQuery = true, false, false, false
+					end
+				end
+				rig.Name = "NavalDismastedRig"
+				rig:PivotTo(CFrame.new(base) * CFrame.Angles(0, -sh.theta, 0) * offset)
+				rig.Parent = folder
+			end)
+			if not ok then rig:Destroy(); rig = nil end
+		end
+		local t0 = os.clock()
+		local heading = CFrame.Angles(0, -sh.theta, 0)
 		local conn
 		conn = RunService.Heartbeat:Connect(function()
-			local k = math.clamp((os.clock() - t0) / 1.6, 0, 1)
-			if finished or not folder.Parent or not pole.Parent or not sail.Parent then
+			if finished or not folder.Parent or (rig and not rig.Parent) then
 				conn:Disconnect()
 				conns[conn] = nil
-				if pole.Parent then pole:Destroy() end
-				if sail.Parent then sail:Destroy() end
+				if rig and rig.Parent then rig:Destroy() end
 				return
 			end
-			local ang = k * k * 1.45
-			local cf = CFrame.new(base) * CFrame.Angles(0, 0, ang * dirSide) * CFrame.new(0, 11 - k * 4, 0)
-			pole.CFrame = cf * CFrame.Angles(0, 0, math.pi / 2)
-			sail.CFrame = CFrame.new(base) * CFrame.Angles(0, 0, ang * dirSide) * CFrame.new(0, 16 - k * 6, 0)
+			local k = math.clamp((os.clock() - t0) / 1.6, 0, 1)
+			local cf = CFrame.new(base - Vector3.new(0, k * 4, 0)) * heading * CFrame.Angles(0, 0, k * k * 1.45 * dirSide)
+			if rig then rig:PivotTo(cf * offset) end
 			if k >= 1 then
 				conn:Disconnect()
 				conns[conn] = nil
-				local at = Vector3.new(pole.Position.X, 0, pole.Position.Z)
-				FX.splash(at)
+				local tip = cf:PointToWorldSpace(Vector3.new(0, (height or 18) * 0.8, 0))
+				FX.splash(Vector3.new(tip.X, 0, tip.Z))
 				Sfx.play("sfx_naval_splash", 0.7, 0.75)
 				shake = math.max(shake, 1.2)
-				FX.effectTimers[pole] = task.delay(2.5, function()
-					FX.effectTimers[pole] = nil
-					if pole.Parent then pole:Destroy() end
-					if sail.Parent then sail:Destroy() end
-				end)
+				if rig then
+					FX.effectTimers[rig] = task.delay(2.5, function()
+						FX.effectTimers[rig] = nil
+						if rig.Parent then rig:Destroy() end
+					end)
+				end
 			end
 		end)
 		conns[conn] = conn
