@@ -50,6 +50,30 @@ def query(titles, language):
             result[title] = page
     return result
 
+def entity_links(ids):
+    result = {}
+    for start in range(0, len(ids), 20):
+        batch = ids[start:start + 20]
+        params = urlencode({"action": "wbgetentities", "format": "json", "ids": "|".join(batch),
+                            "props": "sitelinks", "sitefilter": "kowiki|enwiki"})
+        request = Request("https://www.wikidata.org/w/api.php?" + params,
+                          headers={"User-Agent": "MareEssentiaEncyclopedia/1.0 (https://github.com/hans1177/jaewoon-games)"})
+        try:
+            with urlopen(request, timeout=2) as response:
+                raw = response.read(262145)
+            if len(raw) > 262144:
+                continue
+            entities = json.loads(raw).get("entities", {})
+            for qid in batch:
+                item = entities.get(qid, {})
+                links = item.get("sitelinks", {})
+                if item.get("id") == qid and item.get("type") == "item":
+                    result[qid] = {lang: title for lang in ("ko", "en")
+                                   if valid_title(title := links.get(lang + "wiki", {}).get("title"))}
+        except (OSError, ValueError, AttributeError):
+            break
+    return result
+
 def excerpt_of(page, language):
     if not page or not isinstance(page.get("extract"), str):
         return None
@@ -71,6 +95,7 @@ def main():
     accepted = set()
     catalog = {}
     excluded = set()
+    entities = {}
     mapping = {}
     for row in rows.splitlines():
         match = re.match(r'^\s*\{\s*"([a-z][a-z0-9_]*)",\s*"([^"]+)",\s*"([A-Za-z]+)"', row)
@@ -81,6 +106,9 @@ def main():
                 excluded.add(key)
                 continue
             accepted.add(key)
+            entity = re.search(r'\bwikidata\s*=\s*"(Q[1-9][0-9]{0,11})"', row)
+            if entity:
+                entities[key] = entity[1]
             title = re.search(r'\bwikiTitle\s*=\s*"([^"]+)"', row)
             if title:
                 mapping[match[1]] = unquote(title[1]).replace("_", " ")
@@ -98,7 +126,8 @@ def main():
     if args.catalog_report:
         print(json.dumps({
             "total": len(catalog), "mapped": len(mapping),
-            "needs_source": [item for key, item in sorted(catalog.items()) if key not in mapping and key not in excluded],
+            "wikidata_candidates": [catalog[key] for key in sorted(entities.keys() - mapping.keys())],
+            "needs_source": [item for key, item in sorted(catalog.items()) if key not in mapping and key not in excluded and key not in entities],
             "game_fiction": [catalog[key] for key in sorted(excluded)],
         }, ensure_ascii=False, indent=2))
         return
@@ -118,14 +147,23 @@ def main():
         entry = excerpt_of(korean, "ko") or excerpt_of(english, "en")
         if entry:
             cache[title] = entry
-    if not cache:
+    entries = {card: cache[title] for card, title in mapping.items() if title in cache}
+    automatic = {card: qid for card, qid in entities.items() if card not in mapping}
+    links = entity_links(sorted(set(automatic.values())))
+    for lang in ("ko", "en"):
+        pages = query(sorted({names[lang] for names in links.values() if lang in names}), lang)
+        for card, qid in automatic.items():
+            page = pages.get(links.get(qid, {}).get(lang))
+            if card not in entries and page and (page.get("pageprops") or {}).get("wikibase_item") == qid:
+                entry = excerpt_of(page, lang)
+                if entry:
+                    entries[card] = entry
+    if not entries:
         print("Wikipedia unavailable or no exact matches; retain the bundled encyclopedia.")
         return
     out = ["--!strict", "-- Generated from linked Wikipedia articles (CC BY-SA 4.0).", "return {"]
-    for card, title in sorted(mapping.items()):
-        if title in cache:
-            page_title, language, rev, excerpt = cache[title]
-            out.append(f"\t{card} = {{ title = {literal(page_title)}, language = {literal(language)}, revision = {rev}, excerpt = {literal(excerpt)} }},")
+    for card, (page_title, language, rev, excerpt) in sorted(entries.items()):
+        out.append(f"\t{card} = {{ title = {literal(page_title)}, language = {literal(language)}, revision = {rev}, excerpt = {literal(excerpt)} }},")
     out.append("}")
     tmp = OUTPUT.with_suffix(".tmp")
     tmp.write_text("\n".join(out) + "\n", encoding="utf-8")
