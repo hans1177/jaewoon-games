@@ -3150,6 +3150,77 @@ def rig(src, out, game, skeleton):
             if len({n for chain in selected for n in chain})!=3*len(selected):
                 raise ValueError("전투 자세 사슬 겹침")
             events=[];details=[]
+            body=combat.get("bodyMotion",False)
+            body_evidence=None
+            if type(body) is not bool:
+                raise ValueError("전신 연동 설정 형식 오류")
+            if body:
+                # 양쪽 상지 공통 조상 중 골반/다리에는 영향을 주지 않는 축성 관절만 선택.
+                # 실제 질량 이동 대신 골격 회전 및 표면 중심의 이동을 기록한다.
+                forbidden=set(used_legs)
+                for tip0 in range(1,len(names)):
+                    if tip0 not in parents and points[tip0,1]<=lo[1]+.20*(hi[1]-lo[1]):
+                        cursor=tip0
+                        while cursor>0:
+                            forbidden.add(names[cursor]);cursor=parents[cursor]
+                ancestors=[]
+                for chain in selected:
+                    cursor=parents[names.index(chain[0])]
+                    row=[]
+                    while cursor>0:
+                        row.append(cursor);cursor=parents[cursor]
+                    ancestors.append(row)
+                shared=[i for i in ancestors[0] if all(i in row for row in ancestors)
+                        and names[i] not in forbidden
+                        and points[i,1]>=lo[1]+.32*(hi[1]-lo[1])]
+                if not shared:
+                    raise ValueError("전신 연동의 독립 상체 관절 후보 없음")
+                body_joints=shared[:3][::-1]
+                body_angles={"unarmed":(22.,10.),"sword":(30.,12.),"heavy":(24.,18.),"claw":(26.,14.)}
+                yaw_amp,pitch_amp=body_angles[profile]
+                vals_by_joint={i:[] for i in body_joints}
+                for t in times:
+                    phase=float(t/duration)*count
+                    hit=min(count-1,int(phase));u=min(1.,phase-hit)
+                    active=selected[hit%len(selected)]
+                    hand_delta=points[names.index(active[-1])]-points[names.index(active[0])]
+                    sign=1. if hand_delta@lateral>=0 else -1.
+                    if style in ("hitReact","stagger"):
+                        knots=[(0,0,0),(.14,0,-1),(.36,0,-.7),(.75,0,.12),(1,0,0)]
+                    elif style=="parry":
+                        knots=[(0,0,0),(.23,-.3,.1),(.44,.65,.3),(.72,.2,.1),(1,0,0)]
+                    elif style=="counter":
+                        knots=[(0,0,0),(.36,-.4,-.1),(.48,-.8,-.2),(.64,1,.65),(.82,.4,.2),(1,0,0)]
+                    else:
+                        prep,pk,rec={"unarmed":(.24,.53,.71),"sword":(.28,.49,.76),
+                                     "heavy":(.42,.58,.85),"claw":(.18,.43,.65)}[profile]
+                        knots=[(0,0,0),(prep,-.75,-.3),(pk,1,.65),(rec,.35,.28),(1,0,0)]
+                    yaw=pitch=0.
+                    for (a,y0,p0),(b,y1,p1) in zip(knots,knots[1:]):
+                        if u<=b:
+                            f=float(np.clip((u-a)/(b-a),0,1));f=f*f*(3-2*f)
+                            yaw=y0+(y1-y0)*f;pitch=p0+(p1-p0)*f
+                            break
+                    for j0,joint in enumerate(body_joints):
+                        weight=(j0+1)/sum(range(1,len(body_joints)+1))
+                        # 기본 자세의 축을 그대로 유지하며 계층별 회전량만 분산.
+                        ya=math.radians(yaw*yaw_amp*sign*weight)*.5
+                        pa=math.radians(pitch*pitch_amp*weight)*.5
+                        qy=np.array([0.,math.sin(ya),0.,math.cos(ya)])
+                        qp=np.r_[lateral*math.sin(pa),math.cos(pa)]
+                        q=np.r_[qy[3]*qp[:3]+qp[3]*qy[:3]+np.cross(qy[:3],qp[:3]),qy[3]*qp[3]-qy[:3]@qp[:3]]
+                        vals_by_joint[joint].append(q/np.linalg.norm(q))
+                for joint,vals in vals_by_joint.items():
+                    vals=np.asarray(vals)
+                    oi=g.add_accessor(vals,5126,"VEC4")
+                    si=len(anim["samplers"])
+                    anim["samplers"].append({"input":time_id,"output":oi,"interpolation":"LINEAR"})
+                    anim["channels"].append({"sampler":si,"target":{"node":joint_start+joint,"path":"rotation"}})
+                    if np.min(np.abs(vals@vals[0]))<.999999 and influences[joint]:
+                        moving+=1
+                body_evidence={"method":"AXIAL_PHASED_ROTATION","joints":[names[i] for i in body_joints],
+                               "yawLimitDegrees":yaw_amp,"pitchLimitDegrees":pitch_amp,
+                               "lowerBodyAncestorsExcluded":True,"physicalMassVerified":False}
             # 시각 동작용 준비/발동/회수 시간 배분. 게임 판정 시간은 생성하지 않는다.
             timing={"unarmed":(.24,.53,.71),"sword":(.28,.49,.76),
                     "heavy":(.42,.58,.85),"claw":(.18,.43,.65)}[profile]
@@ -3213,7 +3284,7 @@ def rig(src, out, game, skeleton):
                     goals.append(origin+v)
                 goals[0]=base.copy();goals[-1]=base.copy()
                 contacts.append({"chain":chain,"target":base.tolist(),"window":[0,1],"limitDegrees":120,
-                                 "_combatGoals":goals})
+                                 "_combatGoals":goals,"_relativeCombatGoals":body})
                 details.append({"chain":chain,"reach":reach,"maxGoalDistance":max(float(np.linalg.norm(v-origin)) for v in goals)})
                 for hit in range(count):
                     if style=="combo" and hit%len(selected)!=index:
@@ -3228,7 +3299,7 @@ def rig(src, out, game, skeleton):
                 if offset.shape!=(3,) or not np.isfinite(offset).all() or not extent*.005<=np.linalg.norm(offset)<=extent*.6:
                     raise ValueError("시각 궤적 표식 위치 범위 오류")
             combat_evidence={"method":"PHASED_APPENDAGE_REACH_IK","mode":style,"profile":profile,
-                             "hits":count,"chains":details,
+                             "hits":count,"chains":details,"bodyMotion":body_evidence,
                              "poseEvents":sorted(events,key=lambda row:row["phase"]),
                              "weaponGeometryVerified":False,"damageAuthority":False,"runtimeVerified":False}
         contact_evidence = []
@@ -3279,6 +3350,11 @@ def rig(src, out, game, skeleton):
                 W = scene.world(pose)
                 start_tip = W[joint_start+tip][:3,3]
                 goal = np.asarray(goals[frame]) if goals is not None else start_tip + (target-start_tip)*fade
+                if combat is not None and contact.get("_relativeCombatGoals"):
+                    # 회전한 상체 기준으로 공격 목표를 같이 옮긴다. 부모 변환 적용 후
+                    # 기본 사슬의 도달 거리가 그대로 보존되어 팔 길이 증가를 막는다.
+                    parent_world=W[joint_start+parents[upper]]
+                    goal=(parent_world@np.r_[goal-points[parents[upper]],1.])[:3]
                 old = float(np.linalg.norm(start_tip-goal))
                 if goals is not None:
                     # 독립 2단 사슬은 길이 제약을 해석적으로 풀고 기본 무릎 굽힘면을 보존한다.
