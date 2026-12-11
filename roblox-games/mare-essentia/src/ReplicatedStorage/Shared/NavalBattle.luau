@@ -489,26 +489,23 @@ function NavalBattle.play(opts)
 		or string.find(weather, "폭우", 1, true) ~= nil
 		or string.find(weather, "storm", 1, true) ~= nil
 		or string.find(weather, "squall", 1, true) ~= nil
-	Sfx.ambient(if roughSeas then { "sfx_ambience_storm", "sfx_waves" } else { "sfx_waves", "sfx_wind" }, 0.55)
+	if not opts.cardOnly then
+		Sfx.ambient(if roughSeas then { "sfx_ambience_storm", "sfx_waves" } else { "sfx_waves", "sfx_wind" }, 0.55)
+	end
 
 	-- [해상전투 배경] 유리판처럼 비치는 가짜 수면을 제거하고 기존 항해 장면의 수면 재질로 통일한다.
-	local sea = part(folder, Vector3.new(2600, 2, 2600), CFrame.new(ORIGIN + Vector3.new(0, -1, 0)), Color3.fromRGB(34, 112, 156), Enum.Material.SmoothPlastic)
-	sea.Name = "NavalSeaSurface"
-	sea.Transparency = 0
-	sea.Reflectance = 0.06
-	sea.CastShadow = false
-	if opts.cardOnly then
-		-- 주점 카드 대결: 바다가 아니라 나무 탁자 위에서 한다 (배는 숨기고 그 자리에 탁자 판을 깐다)
-		sea.Material = Enum.Material.Wood
-		sea.Color = Color3.fromRGB(58, 40, 26)
+	local sea = if opts.cardOnly then nil else part(folder, Vector3.new(2600, 2, 2600), CFrame.new(ORIGIN + Vector3.new(0, -1, 0)), Color3.fromRGB(34, 112, 156), Enum.Material.SmoothPlastic)
+	if sea then
+		sea.Name = "NavalSeaSurface"
 		sea.Transparency = 0
-		sea.Reflectance = 0
+		sea.Reflectance = 0.06
+		sea.CastShadow = false
 	end
 
 
 	-- [16해역 통합 연출] 위치·기상·교전 정보에 따라 배경을 고른다. 실제 전투·저장·포격 수치는 건드리지 않는다.
 	-- [모바일] 등록된 지형 메시를 우선 재사용하고, 원경·입자·수면 갱신만 경량화한다.
-	if not opts.cardOnly then
+	if sea then
 		-- [실제 입체 수면] 기존 항해와 같은 Roblox Terrain 물 재질을 해전 좌표에 생성한다.
 		-- 물결은 엔진이 움직이므로 프레임마다 파츠를 복제하지 않는다. 기존 평면은 깊은 해저 백업으로만 남긴다.
 		local oceanTerrain = workspace.Terrain
@@ -1224,7 +1221,15 @@ function NavalBattle.play(opts)
 		if shipId and refit and not assetGroup then
 			asset = ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds) or asset
 		end
-		local m = placeShip(folder, asset, ORIGIN + pos, length, 0, tint, assetGroup)
+		-- 카드 전용 모드는 기존 상태 구조의 좌표만 유지한다. 함선 메시나 프록시 파츠를 만들지 않는다.
+		local m
+		if opts.cardOnly then
+			m = Instance.new("Model")
+			m.WorldPivot = CFrame.new(ORIGIN + pos)
+			m.Parent = folder
+		else
+			m = placeShip(folder, asset, ORIGIN + pos, length, 0, tint, assetGroup)
+		end
 		local base = m:GetPivot()
 		local rot = base - base.Position
 		local wakeAnchor, wakeFoam
@@ -1380,73 +1385,11 @@ function NavalBattle.play(opts)
 		end
 	end
 
-	-- 주점 카드 대결 무대: 등록된 실내 소품(책장·램프·통·의자)으로 술집 안을 꾸민다
-	if opts.cardOnly then
-		local lib = ReplicatedStorage:FindFirstChild("MareAssets")
-		local function prop(group, name, pos, height, yaw)
-			local g = lib and lib:FindFirstChild(group)
-			local tpl = g and g:FindFirstChild(name)
-			if not (tpl and tpl:IsA("Model")) then
-				return nil
-			end
-			local m = tpl:Clone()
-			for _, d in m:GetDescendants() do
-				if d:IsA("BasePart") then
-					d.Anchored = true
-					d.CanCollide = false
-					d.CanQuery = false
-				end
-			end
-			m.Parent = folder
-			pcall(function()
-				local _, ext = m:GetBoundingBox()
-				m:ScaleTo(height / math.max(ext.Y, 0.01))
-				m:PivotTo(CFrame.Angles(0, yaw, 0) * m:GetPivot())
-				local c, sz = m:GetBoundingBox()
-				m:PivotTo(CFrame.new(ORIGIN + pos - Vector3.new(c.Position.X - ORIGIN.X, c.Position.Y - sz.Y / 2 - ORIGIN.Y, c.Position.Z - ORIGIN.Z)) * m:GetPivot())
-			end)
-			return m
-		end
-		local mid = (me.pos + foe.pos) / 2
-		local dir = (foe.pos - me.pos).Unit
-		local back = Vector3.new(dir.Z, 0, -dir.X) -- 카메라 반대쪽(벽 쪽)
-		local yawWall = math.atan2(-back.X, -back.Z)
-		-- 뒷벽 쪽에 책장·통·램프를 늘어놓는다
-		for i = -4, 4 do
-			local at = mid + back * 82 + dir * (i * 26)
-			if i % 3 == 0 then
-				prop("Cargo", "barrel", at + Vector3.new(0, 0, 0), 12, yawWall)
-			else
-				prop("Interior", "bookcaseclosedwide", at, 26, yawWall)
-			end
-		end
-		for i = -3, 3, 2 do
-			local at = mid + back * 76 + dir * (i * 26) + Vector3.new(0, 20, 0)
-			prop("Interior", "lampwall", at, 7, yawWall)
-		end
-		-- 탁자 둘레: 러그, 의자, 통, 술잔
-		for _, sh in { me, foe } do
-			prop("Interior", "rugrectangle", sh.pos + Vector3.new(0, 0.05, 0), 0.4, yawWall)
-			prop("Interior", "stoolbar", sh.pos + back * 14 + dir * 14, 6, 0)
-			prop("Interior", "stoolbar", sh.pos + back * 14 - dir * 14, 6, 0)
-			prop("Cargo", "mug", sh.pos + dir * 6 + Vector3.new(0, 4.6, 0), 1.6, 0)
-		end
-		prop("Cargo", "chest", mid + back * 38, 6, yawWall)
-		-- 따뜻한 촛불·램프 빛
-		for i, pos in { mid + Vector3.new(0, 28, 0), me.pos + Vector3.new(0, 18, 0), foe.pos + Vector3.new(0, 18, 0) } do
-			local lp = part(folder, Vector3.new(0.5, 0.5, 0.5), CFrame.new(ORIGIN + pos), Color3.fromRGB(255, 190, 110), Enum.Material.Neon, Enum.PartType.Ball)
-			lp.Transparency = 1
-			local light = Instance.new("PointLight")
-			light.Color = Color3.fromRGB(255, 190, 110)
-			light.Brightness = if i == 1 then 2.4 else 1.6
-			light.Range = if i == 1 then 120 else 70
-			light.Parent = lp
-		end
-	end
-
 	local cam = workspace.CurrentCamera
-	cam.CameraType = Enum.CameraType.Scriptable
-	cam.FieldOfView = 62
+	if not opts.cardOnly then
+		cam.CameraType = Enum.CameraType.Scriptable
+		cam.FieldOfView = 62
+	end
 
 	local battleViewport = cam.ViewportSize -- [상단 HUD] 폰 가로/세로에서 체력·바람·전술을 분리한다.
 	local thumbLandscape = MOBILE_VFX and battleViewport.X >= 520 and battleViewport.X > battleViewport.Y
@@ -1454,8 +1397,23 @@ function NavalBattle.play(opts)
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "BattleGui"
 	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 30
+	gui.DisplayOrder = if opts.cardOnly then 56 else 30
+	if opts.cardOnly then gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets end
 	gui.Parent = player:WaitForChild("PlayerGui")
+	if opts.cardOnly then
+		local backdrop = Instance.new("ScreenGui")
+		backdrop.Name = "CardBattleBackdrop"
+		backdrop.ResetOnSpawn = false
+		backdrop.ScreenInsets = Enum.ScreenInsets.None
+		backdrop.DisplayOrder = 55
+		local fill = Instance.new("Frame")
+		fill.Size = UDim2.fromScale(1, 1)
+		fill.BackgroundColor3 = Color3.fromRGB(12, 32, 49)
+		fill.BorderSizePixel = 0
+		fill.Parent = backdrop
+		backdrop.Parent = gui.Parent
+		gui.Destroying:Connect(function() backdrop:Destroy() end)
+	end
 
 	local function bar(side, name)
 		local back = Instance.new("Frame")
@@ -2874,7 +2832,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local cardTimers = {}
 		local cardAiThread
 		g.ResetOnSpawn = false
-		g.DisplayOrder = 40
+		g.DisplayOrder = if opts.cardOnly then 57 else 40
+		if opts.cardOnly then g.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets end
 		g.Parent = player:WaitForChild("PlayerGui")
 		-- [카드배틀 모바일] 전투 계산은 그대로 두고 표시 구역만 화면 폭에 맞춘다.
 		local portraitCardRatio = 7 / 10 -- [카드배틀 카드] 세로 7:10 표준
@@ -2953,7 +2912,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		bg.Parent = g
 		TweenService:Create(bg, TweenInfo.new(0.6), { BackgroundColor3 = if opts.cardOnly then CardTheme.inset else Color3.fromRGB(38, 28, 22) }):Play()
 		if cfg then
-			bg.BackgroundTransparency = if opts.cardOnly then 0 else 0.42 -- 뒤로 3D 무대(두 배 또는 술집 탁자와 선원)가 비쳐 보인다
+			bg.BackgroundTransparency = if opts.cardOnly then 0 else 0.42 -- 일반 접현만 뒤의 해전 무대를 유지한다.
 		end
 		-- 카드 대전판: 짙은 목재 탁자 위에 항해도 문양, 가운데 전선, 네 모서리 황동 장식
 		local wood = Instance.new("UIGradient")
@@ -6829,7 +6788,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 		end
 	end
-	if opts.card then
+	if opts.card and not opts.cardOnly then
 		task.spawn(function()
 			spawnCrew(me, "me", Color3.fromRGB(60, 87, 107), "Sailor")
 			spawnCrew(foe, "foe", Color3.fromRGB(117, 48, 39), "Rogue")
@@ -7433,11 +7392,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						end
 						for _, segment in rangeRing.segments do segment.Transparency = 1 end
 					end
-					subtitle.Text = "사정거리 안! 카드 대결 시작!"
-					shake = 1.6
-					Sfx.play("sfx_horn")
-					Sfx.play("sfx_naval_ram", 0.5, 1.05, "sfx_creak")
-					local boardingTimer = task.delay(1.0, function()
+					if not opts.cardOnly then
+						subtitle.Text = "사정거리 안! 카드 대결 시작!"
+						shake = 1.6
+						Sfx.play("sfx_horn")
+						Sfx.play("sfx_naval_ram", 0.5, 1.05, "sfx_creak")
+					end
+					local boardingTimer = task.delay(if opts.cardOnly then 0 else 1.0, function()
 						conns[coroutine.running()] = nil
 						if finished or not gui.Parent or not folder.Parent then return end
 						startBoarding(opts.card, function(m, acts)
@@ -7558,7 +7519,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							phase = "board"
 							subtitle.Text = if w == "a" then "적선이 항복하고 가라앉는다!" elseif w == "b" then "우리 배가 무너진다..." else "서로 물러났다."
 						end, function(side, card)
-							crewAct(side, card)
+							if not opts.cardOnly then crewAct(side, card) end
 						end)
 					end)
 					conns[boardingTimer] = boardingTimer
@@ -8159,7 +8120,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 		end
 
-		do -- 카메라 임시 지역 변수는 이 블록에서만 유지한다.
+		if not opts.cardOnly then -- 카드 전용 화면은 월드 카메라를 변경하지 않는다.
 			-- [접현 시네마] 포격 중에는 2척을 넓게, 백병전 중에는 갑판 높이로 부드럽게 줌인한다.
 			-- 카드판과 침몰 연출은 종전 카메라 흐름을 유지한다. 화면 효과로만 쓰인다.
 			shake = math.max(0, shake - 3.6 * dt)

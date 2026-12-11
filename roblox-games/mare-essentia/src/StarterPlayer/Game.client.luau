@@ -3875,20 +3875,21 @@ do
 		layer.Destroying:Connect(function()
 			main.Visible, hudTopGui.Enabled = mainWasVisible, hudWasEnabled
 		end)
-		-- 축소된 창 바깥의 터치는 뒤쪽 메뉴로 전달하지 않는다.
-		local dim = Instance.new("Frame")
-		dim.Size = UDim2.fromScale(1, 1)
-		dim.BackgroundColor3 = Color3.new(0, 0, 0)
-		dim.BackgroundTransparency = 0.5
-		dim.BorderSizePixel = 0
-		dim.Active = true
-		dim.Parent = layer
+		-- 안전 영역 밖은 불투명한 배경으로 덮고 조작은 기존 안전 영역에 둔다.
+		local backdrop = overlayGui("DeckWindowBackdrop", 55)
+		backdrop.ScreenInsets = Enum.ScreenInsets.None
+		local fill = Instance.new("Frame")
+		fill.Size = UDim2.fromScale(1, 1)
+		fill.BackgroundColor3 = NAVY
+		fill.BorderSizePixel = 0
+		fill.Parent = backdrop
+		layer.Destroying:Connect(function() backdrop:Destroy() end)
 		local win = Instance.new("Frame")
 		win.Active = true
 		win.ZIndex = 2
 		win.AnchorPoint = Vector2.new(0.5, 0.5)
 		win.Position = UDim2.fromScale(0.5, 0.5)
-		win.Size = UDim2.fromScale(0.94, 0.92)
+		win.Size = UDim2.fromScale(1, 1)
 		win.BackgroundColor3 = NAVY
 		win.BorderSizePixel = 0
 		win.Parent = layer
@@ -3922,7 +3923,8 @@ do
 				open:Destroy()
 				open = nil
 			end
-			main.Visible = false
+			local cardHudWasEnabled = hudTopGui.Enabled
+			main.Visible, hudTopGui.Enabled = false, false
 			NavalBattle.play({
 				shipId = view and view.ship and view.ship.id,
 				enemyName = title,
@@ -3945,7 +3947,7 @@ do
 				end,
 				onDone = function(_, replay)
 					inField = false
-					main.Visible = true
+					main.Visible, hudTopGui.Enabled = true, cardHudWasEnabled
 					render()
 					H.openDeck(true, if replay then "battle" else nil)
 				end,
