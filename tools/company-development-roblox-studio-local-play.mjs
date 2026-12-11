@@ -2853,6 +2853,15 @@ function studioQaVideoResult(value){
   visit(value);
   return {rows,files:[...files]};
 }
+// A long-lived Windows runner often predates a per-user WinGet installation.
+function studioMediaExecutable(name,{env=process.env,platform=process.platform,exists=fs.existsSync}={}){
+  if(platform!=='win32'||!['ffmpeg','ffprobe'].includes(name))return name;
+  const exe=name+'.exe';
+  const roots=[];
+  if(path.win32.isAbsolute(env.LOCALAPPDATA||''))roots.push(path.win32.join(env.LOCALAPPDATA,'Microsoft','WinGet','Links'));
+  if(path.win32.isAbsolute(env.ProgramFiles||''))roots.push(path.win32.join(env.ProgramFiles,'WinGet','Links'));
+  return roots.map(root=>path.win32.join(root,exe)).find(exists)||name;
+}
 function startStudioWindowRecording(outDir){
   const pid=process.env.MARE_QA_STUDIO_PID||'', exe=process.env.MARE_QA_STUDIO_EXE||'';
   if(process.platform!=='win32'||!/^\d{1,9}$/.test(pid)||path.basename(exe).toLowerCase()!=='robloxstudiobeta.exe')
@@ -2864,7 +2873,7 @@ function startStudioWindowRecording(outDir){
   if(q.status!==0||!/^\d{1,18}$/.test(hwnd)||hwnd==='0')throw Error('STUDIO_FALLBACK_WINDOW_UNVERIFIED');
   const input=path.join(outDir,'studio-window-'+crypto.randomUUID()+'.mp4');
   const startMs=Date.now();
-  const recorder=spawn('ffmpeg',['-hide_banner','-loglevel','error','-f','gdigrab','-framerate','20','-draw_mouse','0',
+  const recorder=spawn(studioMediaExecutable('ffmpeg'),['-hide_banner','-loglevel','error','-f','gdigrab','-framerate','20','-draw_mouse','0',
     '-i','hwnd='+hwnd,'-an','-vf','scale=1280:-2:force_original_aspect_ratio=decrease:force_divisible_by=2',
     '-c:v','libx264','-preset','ultrafast','-crf','26','-pix_fmt','yuv420p','-movflags','+faststart','-n',input],
     {stdio:['pipe','ignore','pipe'],windowsHide:true});
@@ -2937,10 +2946,10 @@ async function stopStudioQaVideo(client,studioId,session,outDir,sourceRevision){
     ||stat.size<1024||stat.size>2*1024*1024*1024
     ||stat.mtimeMs<session.startMs-5000||!/^[a-f0-9]{40}$/.test(sourceRevision))
     throw Error('STUDIO_VIDEO_FILE_OR_SOURCE_UNVERIFIED');
-  const probe=spawnSync('ffprobe',['-v','error','-show_entries',
+  const probe=spawnSync(studioMediaExecutable('ffprobe'),['-v','error','-show_entries',
     'format=duration:stream=codec_type,width,height,codec_name,avg_frame_rate','-of','json',file],
     {encoding:'utf8',timeout:30000,maxBuffer:1024*1024});
-  if(probe.status!==0)throw Error('STUDIO_VIDEO_PROBE_FAILED');
+  if(probe.status!==0)throw Error('STUDIO_VIDEO_PROBE_FAILED'+(probe.error?.code==='ENOENT'?':NOT_ON_PATH':''));
   const meta=JSON.parse(probe.stdout),stream=(meta.streams||[]).find(row=>row.codec_type==='video');
   const duration=Number(meta.format?.duration);
   if(!stream||stream.width<320||stream.height<180||!Number.isFinite(duration)
