@@ -1519,6 +1519,28 @@ function VoyageScene.play(info)
 			local _, size = whale.m:GetBoundingBox()
 			whale.y += waterline - size.Y * 0.65
 			whale.swimDepth = size.Y * 1.25
+			-- 등록된 고래 원본의 실제 스킨 관절을 한 번만 찾아 수영에 사용한다.
+			whale.swimJoints = {}
+			for _, joint in whale.m:GetDescendants() do
+				if joint:IsA("Bone") then
+					local name = string.lower(joint.Name)
+					local tail = tonumber(string.match(name, "^tail_(%d+)$"))
+					local fin, side = string.match(name, "^front_fin_(%d+)_([lr])$")
+					local segment = tonumber(fin)
+					local amplitude, phase, axis
+					if tail and tail >= 1 and tail <= 8 then
+						amplitude, phase, axis = 0.035 + tail * 0.009, tail * 0.34, Vector3.xAxis
+					elseif name == "neck" then
+						amplitude, phase, axis = 0.025, -0.6, Vector3.xAxis
+					elseif segment and segment <= 2 then
+						amplitude, phase, axis = 0.055 * (if side == "l" then 1 else -1), segment * 0.25, Vector3.zAxis
+					end
+					if axis then
+						table.insert(whale.swimJoints, { bone = joint, rest = joint.Transform, amplitude = amplitude, phase = phase, axis = axis })
+					end
+				end
+			end
+			whale.m:SetAttribute("VoyageWhaleSwimJointCount", #whale.swimJoints)
 		end
 		local plume = addSpray(40, 0.5, 34, 60, 7)
 		local mist = addSpray(43, 0.5, 26, 30, 5)
@@ -2389,6 +2411,12 @@ function VoyageScene.play(info)
 					if pr.swimDepth then
 						y -= pr.swimDepth * (1 - surface)
 						pitch = if active then math.cos(ek * math.pi) * 0.12 else 0
+						-- 고래는 수평 좌우 흔들림 대신 꼬리의 상하 진행파로 추진한다.
+						-- 부상/잠수 양끝에서 기준 자세로 이어지고 원본 메시·텍스처는 그대로 둔다.
+						for _, joint in pr.swimJoints or {} do
+							local angle = math.sin(t * 2.6 - joint.phase) * joint.amplitude * surface
+							joint.bone.Transform = joint.rest * CFrame.fromAxisAngle(joint.axis, angle)
+						end
 					end
 					pr.m:PivotTo(CFrame.new(p.X, y, p.Z) * CFrame.Angles(0, yaw + pr.yaw, 0) * CFrame.Angles(pitch, 0, 0))
 				else
