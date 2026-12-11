@@ -884,3 +884,45 @@ with tempfile.TemporaryDirectory() as d:
   const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('공용 자동 사슬: 원본 단면 분석·관절 추론·실제 모션 생성', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+pos=n.array([[x,y,z] for x in range(5) for y,z in [(-.2,-.2),(.2,-.2),(.2,.2),(-.2,.2)]],float)
+tri=[]
+for i in range(4):
+ for k in range(4):
+  a=i*4+k; c=i*4+(k+1)%4
+  tri.extend([[a,c,c+4],[a,c+4,a+4]])
+tri.extend([[0,2,1],[0,3,2],[16,17,18],[16,18,19]])
+attrs={"POSITION":b.add_accessor(pos,5126,"VEC3",34962,True)}
+b.j["meshes"][0]["primitives"]=[{"attributes":attrs,"indices":b.add_accessor(n.array(tri).reshape(-1),5123,"SCALAR",34963)}]
+spec={"autoChain":{"count":4,"direction":[-1,0,0]},"motions":[{"name":"Wave","duration":1,"loop":True,"generators":[{"joints":["Joint01","Joint02","Joint03"],"axis":[0,0,1],"amplitudeDegrees":25}]}]}
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/auto.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  r=g.rig(src,out,root,spec)
+  author=r["rigAuthoring"]; points=n.array(author["meshLocalPositions"]); ai=author["automaticChain"]
+  assert ai["axisVarianceRatio"]>2.5 and len(ai["sections"])==4
+  assert n.all(n.diff(points[:,0])<0) and n.allclose(points[:,1:],0,atol=1e-6)
+  assert author["joints"]==["Root","Joint01","Joint02","Joint03"] and author["parents"]==[-1,0,1,2]
+  assert author["motions"][0]["maxVertexDisplacement"]>.05
+  q=g.Glb.load(out)
+  assert len(q.j["skins"][0]["joints"])==4 and len(q.j["animations"][0]["channels"])==3
+  assert q.bin.startswith(b.bin) and src.read_bytes()==raw and r["productionVerified"] is False
+  spec["autoChain"]["direction"]=[0,1,0]
+  try: g.rig(src,out.with_name("bad-axis.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad-axis.glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
