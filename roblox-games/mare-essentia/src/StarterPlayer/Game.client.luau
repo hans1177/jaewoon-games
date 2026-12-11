@@ -788,7 +788,7 @@ H.reserveIconCells = {
 	nextstep = { 3, 5 }, reward = { 3, 6 }, recommend = { 3, 7 }, chapter = { 3, 8 },
 	problem = { 3, 9 }, cause = { 3, 10 }, todo = { 3, 11 }, result = { 3, 12 },
 	recap = { 3, 13 }, coach = { 3, 14 }, defeat = { 3, 15 },
-	diplomacy = { 2, 5 }, quest = { 1, 8 }, recruit = { 2, 0 }, crew = { 2, 0 }, explore = { 2, 4 },
+	diplomacy = { 2, 5 }, board = { 1, 8 }, quest = { 1, 8 }, recruit = { 2, 0 }, crew = { 2, 0 }, explore = { 2, 4 },
 	harbor = { 1, 0 }, war = { 2, 8 }, scholar = { 2, 14 }, tech = { 2, 6 }, chart = { 1, 2 },
 }
 -- 추가 메뉴 시트는 등록된 경우에만 기존 칸을 교체한다. 미등록 시 원래 예비 시트를 유지.
@@ -824,162 +824,16 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		icon.Parent = parent
 		return icon
 	end
-	-- [투명 황동 메뉴 아이콘] 미등록·배경이 있는 그림 대신 같은 팔레트의 작은 도형을
-	-- 기존 메뉴 렌더러 안에서 그린다. 클릭·저장·에셋 등록 흐름은 그대로 둔다.
-	if kind == "Glyph" then
-		local icon = Instance.new("Frame")
-		icon.Name = "MenuGlyph_" .. tostring(asset)
-		icon:SetAttribute("MenuGlyph", tostring(asset)) -- UI 자동검사가 실제 메뉴 의미를 추적한다.
+	-- 원화가 없는 경우 임의 문양을 만들지 않고 기능명을 유지한다.
+	if kind == "FacilityArt" then
+		local icon = Instance.new("TextLabel")
 		icon.Size = UDim2.fromOffset(px, px)
 		icon.BackgroundTransparency = 1
-		icon.BorderSizePixel = 0
-		-- [아이콘 광학 규격] 26px 탭 문양은 원화의 2px 안쪽 여백에 맞춰 축소한다.
-		-- 탭은 같은 황동 잉크, HUD는 밝은 무광 황동으로 유지한다.
-		local ink = if px <= 28 then Color3.fromRGB(139, 113, 102) else Color3.fromRGB(226, 174, 84)
-		local fit = if px <= 28 then 0.86 else 0.94
-		local function rect(x, y, w, h)
-			return 0.5 + (x - 0.5) * fit, 0.5 + (y - 0.5) * fit, w * fit, h * fit
-		end
-		local function shape(x, y, w, h, rotation, radius)
-			x, y, w, h = rect(x, y, w, h)
-			-- [모바일 선 굵기] 깃펜·책등처럼 1px 미만으로 사라지는 획만 보강한다.
-			local minLine = (if px <= 28 then 1.6 else 2.2) / px
-			if w < minLine then x -= (minLine - w) * 0.5; w = minLine end
-			if h < minLine then y -= (minLine - h) * 0.5; h = minLine end
-			local piece = Instance.new("Frame")
-			piece.Name = "GlyphShape"
-			-- UIGradient가 곱해지므로 밝은 메뉴는 흰 바탕에 황동 그라데이션 1회만 적용.
-			piece.BackgroundColor3 = if px > 28 then Color3.new(1, 1, 1) else ink
-			piece.BorderSizePixel = 0
-			piece.Size = UDim2.fromScale(w, h)
-			piece.Position = UDim2.fromScale(x, y)
-			piece.Rotation = rotation or 0
-			if radius then
-				local curve = Instance.new("UICorner")
-				curve.CornerRadius = UDim.new(radius, 0)
-				curve.Parent = piece
-			end
-			if px > 28 then
-				local shade = Instance.new("UIGradient")
-				shade.Color = ColorSequence.new(Color3.fromRGB(249, 211, 139), Color3.fromRGB(193, 137, 57))
-				shade.Rotation = 90
-				shade.Parent = piece
-			end
-			piece.Parent = icon
-			return piece
-		end
-		local function outline(x, y, w, h, radius)
-			x, y, w, h = rect(x, y, w, h)
-			local frame = Instance.new("Frame")
-			frame.Name = "GlyphOutline"
-			frame.Size = UDim2.fromScale(w, h)
-			frame.Position = UDim2.fromScale(x, y)
-			frame.BackgroundTransparency = 1
-			frame.BorderSizePixel = 0
-			local curve = Instance.new("UICorner")
-			curve.CornerRadius = UDim.new(radius or 0.12, 0)
-			curve.Parent = frame
-			local edge = Instance.new("UIStroke")
-			edge.Color = ink
-			edge.Thickness = if px <= 28 then 1.6 else 2.2
-			edge.Parent = frame
-			frame.Parent = icon
-		end
-		if asset == "tavern" then
-			-- 주점: 잔과 손잡이·증기. 기록책·항해 지도와 혼동하지 않게 한다.
-			shape(0.18, 0.29, 0.46, 0.52, 0, 0.18)
-			shape(0.14, 0.27, 0.53, 0.09, 0, 0.15)
-			shape(0.62, 0.36, 0.20, 0.09, 0, 0.15)
-			shape(0.74, 0.40, 0.09, 0.30, 0, 0.25)
-			shape(0.62, 0.61, 0.20, 0.09, 0, 0.15)
-			shape(0.25, 0.13, 0.07, 0.11, -15, 0.30)
-			shape(0.46, 0.11, 0.07, 0.12, 14, 0.30)
-		elseif asset == "board" then
-			-- 의뢰판: 공고판+두 줄의 종이. 퀘스트 두루마리와 별개다.
-			outline(0.11, 0.18, 0.78, 0.64, 0.08)
-			shape(0.17, 0.21, 0.10, 0.58, 0, 0.08)
-			shape(0.23, 0.29, 0.54, 0.09, 0, 0.08)
-			shape(0.23, 0.46, 0.43, 0.08, 0, 0.08)
-			shape(0.23, 0.62, 0.48, 0.08, 0, 0.08)
-		elseif asset == "crew" then
-			-- 동료·고용: 두 사람의 머리와 어깨.
-			shape(0.14, 0.12, 0.29, 0.29, 0, 1)
-			shape(0.57, 0.12, 0.29, 0.29, 0, 1)
-			shape(0.05, 0.50, 0.44, 0.31, 0, 0.35)
-			shape(0.51, 0.50, 0.44, 0.31, 0, 0.35)
-		elseif asset == "recruit" then
-			-- [동료 영입] 후보 한 사람과 추가 표식: 선장실의 동료 관리(두 사람)와 시각적으로 구분한다.
-			shape(0.15, 0.12, 0.32, 0.32, 0, 1)
-			shape(0.10, 0.53, 0.48, 0.29, 0, 0.32)
-			shape(0.64, 0.40, 0.28, 0.09, 0, 0.12)
-			shape(0.73, 0.30, 0.09, 0.29, 0, 0.12)
-		elseif asset == "war" then
-			-- 함대전: 포신과 포차 두 바퀴. 조선소의 범선과 구별한다.
-			shape(0.24, 0.25, 0.61, 0.14, -23, 0.2)
-			shape(0.14, 0.50, 0.66, 0.13, 0, 0.12)
-			shape(0.19, 0.58, 0.25, 0.25, 0, 1)
-			shape(0.60, 0.58, 0.25, 0.25, 0, 1)
-		elseif asset == "gwent" then
-			-- 카드 배틀·내 카드: 투명 카드 외곽과 한 가지 트럼프 문양.
-			outline(0.20, 0.08, 0.60, 0.85, 0.10)
-			local suit = Instance.new("TextLabel")
-			suit.Name = "CardSuit"
-			suit.Size = UDim2.fromScale(0.6, 0.61)
-			suit.Position = UDim2.fromScale(0.20, 0.20)
-			suit.BackgroundTransparency = 1
-			suit.Text = "♠"
-			suit.Font = Enum.Font.GothamBlack
-			suit.TextScaled = true
-			suit.TextColor3 = ink
-			suit.Parent = icon
-		elseif asset == "scholar" then
-			-- 지식 보고: 깃펜과 잉크병. 백과사전 책 모양과 분리한다.
-			shape(0.23, 0.57, 0.34, 0.30, 0, 0.18)
-			shape(0.28, 0.48, 0.23, 0.12, 0, 0.1)
-			shape(0.53, 0.14, 0.12, 0.57, 36, 0.35)
-			shape(0.64, 0.06, 0.20, 0.28, 36, 1)
-		elseif asset == "captain" then
-			-- 선장실·상태: 선장 모자·얼굴·어깨. 해적 해골 깃발을 인물 상태에 쓰지 않는다.
-			shape(0.29, 0.21, 0.42, 0.29, 0, 0.35)
-			shape(0.12, 0.38, 0.76, 0.16, 0, 0.18)
-			shape(0.36, 0.51, 0.28, 0.24, 0, 1)
-			shape(0.19, 0.75, 0.62, 0.15, 0, 0.32)
-		elseif asset == "research" then
-			-- 학문 연구: 초기 근대의 약액병·기구. 후대형 현미경을 시대 구분 없이 쓰지 않는다.
-			shape(0.42, 0.13, 0.16, 0.34, 0, 0.14)
-			shape(0.34, 0.42, 0.32, 0.13, 0, 0.18)
-			shape(0.21, 0.51, 0.58, 0.32, 0, 0.35)
-			shape(0.27, 0.72, 0.45, 0.07, 0, 0.12)
-		elseif asset == "journal" then
-			-- 저널: 펼친 기록장. 항만청의 바다 지도와 구분한다.
-			outline(0.10, 0.16, 0.36, 0.69, 0.10)
-			outline(0.54, 0.16, 0.36, 0.69, 0.10)
-			shape(0.48, 0.16, 0.04, 0.68, 0, 0.12)
-			shape(0.18, 0.37, 0.18, 0.065, 0, 0.05)
-			shape(0.18, 0.55, 0.18, 0.065, 0, 0.05)
-			shape(0.64, 0.37, 0.18, 0.065, 0, 0.05)
-			shape(0.64, 0.55, 0.18, 0.065, 0, 0.05)
-		elseif asset == "gear" then
-			-- 설정: 단색 톱니바퀴. 기기별 색상이 다른 이모지 글리프를 쓰지 않는다.
-			outline(0.19, 0.19, 0.62, 0.62, 1)
-			outline(0.37, 0.37, 0.26, 0.26, 1)
-			for i = 0, 7 do
-				local angle = i * math.pi / 4
-				shape(0.45 + math.cos(angle) * 0.39, 0.45 + math.sin(angle) * 0.39, 0.13, 0.13, math.deg(angle), 0.15)
-			end
-		elseif asset == "help" then
-			-- 도움말: 다른 시설·시스템과 같은 황동 계열 물음표.
-			local question = Instance.new("TextLabel")
-			question.Name = "HelpMark"
-			question.Size = UDim2.fromScale(0.82, 0.86)
-			question.Position = UDim2.fromScale(0.09, 0.05)
-			question.BackgroundTransparency = 1
-			question.Font = Enum.Font.GothamBlack
-			question.Text = "?"
-			question.TextScaled = true
-			question.TextColor3 = ink
-			question.Parent = icon
-		end
+		icon.Text = labelText or ""
+		icon.TextColor3 = Color3.fromRGB(225, 185, 115)
+		icon.TextScaled = true
+		icon.TextWrapped = true
+		icon.Font = Enum.Font.GothamBold
 		icon.Parent = parent
 		return icon
 	end
@@ -2770,10 +2624,7 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 	badgeStroke.Parent = disc
 	button:SetAttribute("ActionLabel", label)
 	button.Parent = parent
-	local specialGlyph = if key == "tavern" then "tavern" elseif key == "deck" then "gwent"
-		elseif key == "journal" then "journal" elseif key == "gear" then "gear"
-		elseif key == "help" then "help" elseif key == "status" then "captain" else nil
-	local artId = if specialGlyph then nil else AssetIds["Menu/" .. (HUD_MENU_ART[key] or key)]
+	local artId = AssetIds["Menu/" .. (HUD_MENU_ART[key] or key)]
 	-- [메뉴 규격] 투명 원화 그대로 사용. 3D 외교 깃발과 기존 시설 아이콘은 같은 크기·기준선.
 	local facility = parent.Name == "Dock" and name:sub(1, 5) == "Menu_"
 	local artSize = if facility then 46 elseif dockItem then 43 else 31
@@ -2784,13 +2635,6 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 		icon.AnchorPoint = Vector2.new(0.5, 0)
 		icon.Position = UDim2.new(0.5, 0, 0, artTop)
 		icon.ZIndex = 2
-	elseif specialGlyph then
-		-- [시설·시스템 통일] 투명 황동 아이콘: 주점 잔/카드/기록장/설정/도움말.
-		local symbol = modelIcon(button, "Glyph", specialGlyph, nil, artSize, label)
-		symbol.Name = "MenuArt"
-		symbol.AnchorPoint = Vector2.new(0.5, 0)
-		symbol.Position = UDim2.new(0.5, 0, 0, artTop)
-		symbol.ZIndex = 2
 	elseif artId then
 		-- [잔상 제거] 아이콘 뒤에 1~2칸 비켜 깔던 그림자 복제(MenuArtShadow)는 잔상처럼 보여 만들지 않는다.
 		for i = 2, 2 do
@@ -2836,25 +2680,6 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 		if art and art:IsA("ImageLabel") then
 			-- [밝은 투명 원화] 배경 사각형 없이 원본 색을 최대한 유지한다.
 			art.ImageColor3 = if selected then Color3.fromRGB(255, 253, 237) elseif art:GetAttribute("FacilityArtKey") then Color3.new(1, 1, 1) else (HUD_MENU_TINT[key] or HUD_BRONZE)
-		elseif art and art:IsA("Frame") and art:GetAttribute("MenuGlyph") then
-			-- [선택 색 동기화] 원화뿐 아니라 황동 도형도 같은 선택 강조를 받는다.
-			local highlight = if selected then Color3.fromRGB(255, 243, 190) else Color3.fromRGB(255, 222, 155)
-			for _, part in art:GetDescendants() do
-				if part.Name == "GlyphShape" and part:IsA("Frame") then
-					local shine = part:FindFirstChildOfClass("UIGradient")
-					if shine then
-						shine.Color = if selected then ColorSequence.new(Color3.fromRGB(255, 253, 228), Color3.fromRGB(247, 204, 125))
-								else ColorSequence.new(Color3.fromRGB(255, 240, 190), Color3.fromRGB(232, 183, 109))
-					else
-						part.BackgroundColor3 = highlight
-					end
-				elseif part.Name == "GlyphOutline" and part:IsA("Frame") then
-					local edge = part:FindFirstChildOfClass("UIStroke")
-					if edge then edge.Color = highlight end
-				elseif (part.Name == "CardSuit" or part.Name == "HelpMark") and part:IsA("TextLabel") then
-					part.TextColor3 = highlight
-				end
-			end
 		end
 		-- [원형 표시 제거 · 2026-11-29 오너: "아이콘에 원형 잔상·원형 표시 제거"] 동그란 테두리·바탕은 그리지 않는다.
 		-- 선택 상태는 아이콘 색(위)과 글자색(아래)으로만 보여 준다.
@@ -23534,11 +23359,11 @@ RENDERERS.yard = renderYard
 H.TAB_ICON = {
 	-- [의미 통일] 등록된 투명 황동 원화 우선. 별도 원화가 없는 메뉴만 기존 렌더러의 황동 도형을 쓴다.
 	-- 주점: 의뢰판/퀘스트/동료, 전투: 전투/탐험/함대전/카드, 서재: 보고/백과/연구.
-	board = { "Glyph", "board" }, quest = { "Menu", "quest" }, recruit = { "Glyph", "recruit" }, explore = { "Menu", "explore" },
+	board = { "FacilityArt", "board" }, quest = { "Menu", "quest" }, recruit = { "FacilityArt", "recruit" }, explore = { "Menu", "explore" },
 	route = { "Menu", "route" }, map = { "Menu", "map" }, trade = { "Menu", "trade" }, market = { "Menu", "trade" }, harbor = { "Menu", "harbor" },
-	yard = { "Menu", "yard" }, battle = { "Menu", "battle" }, war = { "Glyph", "war" }, gwent = { "Glyph", "gwent" },
-	scholar = { "Glyph", "scholar" }, codex = { "Menu", "codex" }, encyclopedia = { "Menu", "codex" }, tech = { "Glyph", "research" },
-	status = { "Glyph", "captain" }, crew = { "Glyph", "crew" },
+	yard = { "Menu", "yard" }, battle = { "Menu", "battle" }, war = { "FacilityArt", "war" }, gwent = { "FacilityArt", "gwent" },
+	scholar = { "FacilityArt", "scholar" }, codex = { "Menu", "codex" }, encyclopedia = { "Menu", "codex" }, tech = { "FacilityArt", "tech" },
+	status = { "FacilityArt", "status" }, crew = { "FacilityArt", "crew" },
 	diplomacy = { "Castle", "flag-banner-short" }, -- 승인된 외교 서신 원화가 없을 때만 기존 모델 사용
 }
 H.TAB_CAPTION = { route = "항해", map = "해도", diplomacy = "외교", trade = "교역", market = "거래소", harbor = "항구 정보",
@@ -23601,7 +23426,7 @@ function H.renderTabs()
 				local rim = icon and icon:FindFirstChild("TabIconRim")
 				if rim then
 					rim.Color = if selected then UI_BRASS_DARK else UI_BRASS
-					rim.Transparency = if selected then 0.12 else 0.55
+					rim.Transparency = 1
 				end
 				local iconScale = icon and icon:FindFirstChild("TabIconScale")
 				if selected and iconScale and not motionSettings.ReducedMotionEnabled then
@@ -23655,15 +23480,13 @@ function H.renderTabs()
 			icon.ZIndex = b.ZIndex + 2
 			icon.Parent = b
 			-- [청동 원형 테두리] HUD와 탭 모두 같은 원화·둥근 금속 테두리로 통일한다.
-			local round = Instance.new("UICorner")
-			round.CornerRadius = UDim.new(1, 0)
-			round.Parent = icon
+			-- 승인 투명 원화의 외곽을 원형으로 자르지 않는다.
 			local rim = Instance.new("UIStroke")
 			rim.Name = "TabIconRim"
 			rim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 			rim.Thickness = 1.5
 			rim.Color = if selected then UI_BRASS_DARK else UI_BRASS
-			rim.Transparency = if selected then 0.12 else 0.55
+			rim.Transparency = 1
 			rim.Parent = icon
 			-- [아이콘 일관성] 원화 아틀라스와 기존 황동 도형 모두 같은 15% 선택 확대를 쓴다.
 			-- UIScale은 버튼의 클릭 영역·스크롤 탭 크기·원본 이미지 자산을 바꾸지 않는다.
@@ -23799,7 +23622,7 @@ do
 		cells.FillDirection, cells.HorizontalAlignment = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center
 		cells.SortOrder, cells.Padding, cells.Parent = Enum.SortOrder.LayoutOrder, UDim.new(0, 4), bar
 		for _, spec in {
-			{ "trade", "교역소", "Menu", "trade" }, { "board", "주점", "Glyph", "board" }, { "route", "항만청", "Menu", "route" },
+			{ "trade", "교역소", "Menu", "trade" }, { "board", "주점", "FacilityArt", "tavern" }, { "route", "항만청", "Menu", "route" },
 		} do
 			local tab, label = spec[1], spec[2]
 			local function addIfReady()
