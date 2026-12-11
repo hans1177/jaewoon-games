@@ -2844,7 +2844,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local handCardWidth = math.clamp(math.round(battleViewport.X * 0.095), 68, 132)
 		local boardPowerTextSize = math.max(11, math.round(battleViewport.Y * 0.033))
 		local handPowerTextSize = math.max(12, math.round(battleViewport.Y * 0.040))
-		local compactCards = opts.cardOnly and (battleViewport.X < 720 or battleViewport.X < battleViewport.Y or battleViewport.Y < 480)
+		local screenSize = g.AbsoluteSize
+		local cardViewport = if screenSize.X > 0 and screenSize.Y > 0 then screenSize else battleViewport
+		local compactCards = opts.cardOnly and (cardViewport.X < 720 or cardViewport.X < cardViewport.Y or cardViewport.Y < 480)
+		local landscapeCards = opts.cardOnly and cardViewport.X >= cardViewport.Y
 		-- [카드 대전 실조작] 기존 종료 버튼을 카드판 최상위에 표시한다. 전투 판정과 종료 콜백은 그대로 사용한다.
 		if opts.cardOnly then
 			skip.Parent = g
@@ -3066,7 +3069,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 
 		local boardFrame = Instance.new("Frame")
 		boardFrame.Position = if opts.cardOnly then UDim2.fromScale(0.14, 0.085) else UDim2.fromScale(0.2, 0.14)
-		boardFrame.Size = if opts.cardOnly then UDim2.fromScale(0.64, if compactCards then 0.605 else 0.665) else UDim2.fromScale(0.78, 0.56)
+		boardFrame.Size = if opts.cardOnly then UDim2.fromScale(if landscapeCards then 0.70 else 0.64, if compactCards then 0.605 else 0.645) else UDim2.fromScale(0.78, 0.56)
 		boardFrame.BackgroundTransparency = 1
 		boardFrame.Parent = g
 		-- 왼쪽 정보판: 양쪽 합계 원, 목숨 보석, 멈춤 표시, 날씨
@@ -3183,7 +3186,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						else math.min(0.60, (actionTop - 4) / h - pileHeight / 2)
 				end
 				pile.Position = UDim2.fromScale(0.973, centerY)
-				pile.Size = UDim2.new(0.082, 0, pileHeight, 0)
+				pile.Size = UDim2.new(if landscapeCards then 0.070 else 0.082, 0, pileHeight, 0)
 			end
 			-- [궨트식 정보 칸] 좁은 화면은 왼쪽 세로 칸: 이름 → 지도자·총점 → 목숨 → 덱·손패 순서로 쌓는다.
 			local score, passMark
@@ -3315,7 +3318,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		handFrame.ScrollingDirection = Enum.ScrollingDirection.X
 		handFrame.AutomaticCanvasSize = Enum.AutomaticSize.X
 		handFrame.CanvasSize = UDim2.fromOffset(0, 0)
-		handFrame.ScrollBarThickness = if opts.cardOnly then 6 else 4
+		handFrame.ScrollBarThickness = if opts.cardOnly then 5 else 4
+		handFrame.ElasticBehavior = if opts.cardOnly then Enum.ElasticBehavior.Never else Enum.ElasticBehavior.WhenScrollable
 		handFrame.ScrollBarImageColor3 = Color3.fromRGB(186, 141, 73)
 		local handPadding = Instance.new("UIPadding")
 		handPadding.PaddingTop = UDim.new(0, if compactCards then 3 else 10)
@@ -5093,7 +5097,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 			for i, c in m.hand.me do
 				local b = Instance.new("TextButton")
-				b.Size = UDim2.new(0, if opts.cardOnly then handCardWidth else 140, 1, if opts.cardOnly then -(handPadding.PaddingTop.Offset + handPadding.PaddingBottom.Offset + handFrame.ScrollBarThickness) elseif compactCards then -3 else -10)
+				local handInset = handPadding.PaddingTop.Offset + handPadding.PaddingBottom.Offset + handFrame.ScrollBarThickness
+				local trayHeight = if handFrame.AbsoluteSize.Y > 0 then handFrame.AbsoluteSize.Y else cardViewport.Y * handFrame.Size.Y.Scale
+				local fittedWidth = math.max(36, math.min(handCardWidth, math.floor((trayHeight - handInset) * portraitCardRatio)))
+				b.Size = UDim2.new(0, if opts.cardOnly then fittedWidth else 140, 1, if opts.cardOnly then -handInset elseif compactCards then -3 else -10)
 				local cardRatio = Instance.new("UIAspectRatioConstraint")
 				cardRatio.AspectRatio = if opts.cardOnly then portraitCardRatio else 0.69
 				cardRatio.DominantAxis = Enum.DominantAxis.Height

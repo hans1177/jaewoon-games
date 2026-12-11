@@ -314,8 +314,9 @@ function DeckBuilder.build(parent, ctx)
 		if rounded then rounded:Destroy() end
 		return art
 	end
-	buttonArt(practiceGo, "ui_button_ink")
-	buttonArt(practiceCancel, "ui_button_ink")
+	-- 안내 하단은 장식보다 문구가 먼저 보이게 한다.
+	practiceGo.TextColor3 = Color3.fromRGB(255, 246, 227)
+	practiceCancel.TextColor3 = Color3.fromRGB(255, 246, 227)
 
 	-- ── 가운데: 왼쪽 컬렉션 / 오른쪽 덱 ──
 	local body = Instance.new("Frame")
@@ -330,8 +331,9 @@ function DeckBuilder.build(parent, ctx)
 		top.Position = UDim2.fromOffset(8, 6 + safeTop)
 		local contentTop = 12 + safeTop + top.AbsoluteSize.Y
 		body.Position = UDim2.fromOffset(8, contentTop)
-		body.Size = UDim2.new(1, -16, 1, -contentTop - 56)
+		body.Size = UDim2.new(1, -16, 1, -contentTop - (if bottom.Visible then 56 else 8))
 	end
+	bottom:GetPropertyChangedSignal("Visible"):Connect(layoutBodyBounds)
 	top:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBodyBounds)
 	root:GetPropertyChangedSignal("AbsolutePosition"):Connect(layoutBodyBounds)
 	local insetConnection = GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(layoutBodyBounds)
@@ -391,6 +393,7 @@ function DeckBuilder.build(parent, ctx)
 	deckCover.Size = UDim2.fromScale(0.90, 0.78)
 	deckCover.BackgroundTransparency = 1
 	deckCover.ScaleType = Enum.ScaleType.Fit
+	deckCover.ZIndex = 3
 	deckCover.Parent = coverCard
 	local leaderFrameId = ctx.AssetIds["CardArt/ui_ops_leader_frame"]
 	if leaderFrameId then
@@ -410,7 +413,7 @@ function DeckBuilder.build(parent, ctx)
 	coverName.Size = UDim2.fromScale(0.88, 0.16)
 	coverName.Font = Enum.Font.Antique
 	coverName.TextScaled = true
-	coverName.ZIndex = 3
+	coverName.ZIndex = 4
 	local coverNameLimit = Instance.new("UITextSizeConstraint")
 	coverNameLimit.MaxTextSize = 18
 	coverNameLimit.Parent = coverName
@@ -462,11 +465,22 @@ function DeckBuilder.build(parent, ctx)
 	start.Position = UDim2.fromScale(0.68, 1)
 	start.Size = UDim2.new(0.27, 0, 0, 44)
 	local startArt = buttonArt(start, "ui_button_ink")
+	local startCaption
+	if startArt then
+		start.TextTransparency = 1
+		startCaption = text(start, "", 18, Color3.fromRGB(255, 246, 227), true)
+		startCaption.Name = "DepartureStartCaption"
+		startCaption.Size = UDim2.fromScale(1, 1)
+		startCaption.ZIndex = start.ZIndex + 2
+	else
+		start.TextColor3 = Color3.fromRGB(255, 246, 227)
+	end
 
 	local function updateDeparture()
 		local book = ctx.getBook()
 		local blocked = mode == "duel" and (not cur.okDeck or cur.dirty)
 		start.Text = if mode == "practice" then "연습전 시작" else "대결 시작"
+		if startCaption then startCaption.Text = start.Text end
 		for key, card in modeCards do
 			local selected = key == mode
 			card.stroke.Color = if selected then GOLD else BINDING
