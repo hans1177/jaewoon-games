@@ -2866,11 +2866,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		g.Parent = player:WaitForChild("PlayerGui")
 		-- [카드배틀 모바일] 전투 계산은 그대로 두고 표시 구역만 화면 폭에 맞춘다.
 		local portraitCardRatio = 7 / 10 -- [카드배틀 카드] 세로 7:10 표준
-		local boardCardWidth = math.round(battleViewport.X * 0.065)
+		local boardCardWidth = math.clamp(math.round(battleViewport.X * 0.065), 44, 104)
 		local handCardWidth = math.clamp(math.round(battleViewport.X * 0.095), 68, 132)
 		local boardPowerTextSize = math.max(11, math.round(battleViewport.Y * 0.033))
 		local handPowerTextSize = math.max(12, math.round(battleViewport.Y * 0.040))
 		local compactCards = opts.cardOnly and (battleViewport.X < 720 or battleViewport.X < battleViewport.Y or battleViewport.Y < 480)
+		-- 상단 44px 메뉴 + 30px 안내창을 전장과 분리하고 좁은 화면의 정보 열 최소 폭을 확보한다.
+		local cardLayout = { top = 82, left = math.clamp(math.floor(battleViewport.X * 0.12), 76, 108), right = math.clamp(math.floor(battleViewport.X * 0.20), 76, 152) }
 		-- [카드 대전 실조작] 기존 종료 버튼을 카드판 최상위에 표시한다. 전투 판정과 종료 콜백은 그대로 사용한다.
 		if opts.cardOnly then
 			skip.Parent = g
@@ -3020,7 +3022,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 
 		local titleBar = Instance.new("Frame")
 		titleBar.Position = UDim2.fromScale(0.02, 0.012)
-		titleBar.Size = UDim2.fromScale(0.96, 0.063)
+		titleBar.Size = if opts.cardOnly then UDim2.new(0.96, 0, 0, 44) else UDim2.fromScale(0.96, 0.063)
 		titleBar.BackgroundColor3 = paper
 		titleBar.BorderSizePixel = 0
 		titleBar.Parent = g
@@ -3062,10 +3064,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 		end
 		-- [카드 안내] 메뉴 버튼 너비와 여백을 확보해 작은 화면에서도 안내 영역을 침범하지 않는다.
-		local guidanceSize = UDim2.new(0.96, if opts.cardOnly then (if compactCards then -100 else -116) else 0, 0.05, 0)
+		local guidanceSize = if opts.cardOnly then UDim2.new(0.96, 0, 0, 30) else UDim2.new(0.96, 0, 0.05, 0)
 		local info = label(g, "", 15, Color3.fromRGB(250, 236, 200))
 		info.Name = "CardBattleGuidance"
-		info.Position = UDim2.fromScale(0.02, 0.08)
+		info.Position = if opts.cardOnly then UDim2.new(0.02, 0, 0.012, 46) else UDim2.fromScale(0.02, 0.08)
 		info.Size = guidanceSize
 		info.TextXAlignment = Enum.TextXAlignment.Left
 		info.TextTruncate = Enum.TextTruncate.AtEnd
@@ -3091,14 +3093,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local roundResultTick = 0
 
 		local boardFrame = Instance.new("Frame")
-		boardFrame.Position = if opts.cardOnly then UDim2.fromScale(0.14, 0.085) else UDim2.fromScale(0.2, 0.14)
-		boardFrame.Size = if opts.cardOnly then UDim2.fromScale(0.64, if compactCards then 0.605 else 0.665) else UDim2.fromScale(0.78, 0.56)
+		boardFrame.Position = if compactCards then UDim2.fromOffset(cardLayout.left + 12, cardLayout.top) elseif opts.cardOnly then UDim2.new(0.14, 0, 0, cardLayout.top) else UDim2.fromScale(0.2, 0.14)
+		boardFrame.Size = if compactCards then UDim2.new(1, -(cardLayout.left + cardLayout.right + 24), 0.695, -cardLayout.top) elseif opts.cardOnly then UDim2.new(0.64, 0, 0.725, -cardLayout.top) else UDim2.fromScale(0.78, 0.56)
 		boardFrame.BackgroundTransparency = 1
 		boardFrame.Parent = g
 		-- 왼쪽 정보판: 양쪽 합계 원, 목숨 보석, 멈춤 표시, 날씨
 		local panel = Instance.new("Frame")
-		panel.Position = if opts.cardOnly then UDim2.fromScale(0.012, 0.085) else UDim2.fromScale(0.02, 0.14)
-		panel.Size = if opts.cardOnly then UDim2.fromScale(0.12, if compactCards then 0.605 else 0.665) else UDim2.fromScale(0.17, 0.56)
+		panel.Position = if compactCards then UDim2.fromOffset(6, cardLayout.top) elseif opts.cardOnly then UDim2.new(0.012, 0, 0, cardLayout.top) else UDim2.fromScale(0.02, 0.14)
+		panel.Size = if compactCards then UDim2.new(0, cardLayout.left, 0.695, -cardLayout.top) elseif opts.cardOnly then UDim2.new(0.12, 0, 0.725, -cardLayout.top) else UDim2.fromScale(0.17, 0.56)
 		panel.BackgroundColor3 = if opts.cardOnly then CardTheme.leather else Color3.fromRGB(30, 23, 19)
 		panel.BorderSizePixel = 0
 		panel.Parent = g
@@ -3318,7 +3320,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local handTray = Instance.new("Frame")
 		handTray.Name = "NavalCardHandTray"
 		handTray.Position = if compactCards then UDim2.fromScale(0.012, 0.705) else UDim2.fromScale(if opts.cardOnly then 0.02 else 0.015, if opts.cardOnly then 0.735 else 0.715)
-		handTray.Size = if compactCards then UDim2.fromScale(0.776, 0.285) else UDim2.fromScale(if opts.cardOnly then 0.76 else 0.75, if opts.cardOnly then 0.255 else 0.275)
+		handTray.Size = if compactCards then UDim2.new(0.988, -(cardLayout.right + 10), 0.285, 0) else UDim2.fromScale(if opts.cardOnly then 0.76 else 0.75, if opts.cardOnly then 0.255 else 0.275)
 		handTray.BackgroundColor3 = if opts.cardOnly then CardTheme.leather else Color3.fromRGB(18, 39, 58)
 		handTray.BackgroundTransparency = if opts.cardOnly then 0.6 else 0.27
 		handTray.BorderSizePixel = 0
@@ -3335,7 +3337,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		trayGradient.Parent = handTray
 		local handFrame = Instance.new("ScrollingFrame")
 		handFrame.Position = if compactCards then UDim2.fromScale(0.018, 0.709) else UDim2.fromScale(if opts.cardOnly then 0.025 else 0.02, if opts.cardOnly then 0.739 else 0.72)
-		handFrame.Size = if compactCards then UDim2.fromScale(0.764, 0.279) else UDim2.fromScale(if opts.cardOnly then 0.75 else 0.74, if opts.cardOnly then 0.249 else 0.26)
+		handFrame.Size = if compactCards then UDim2.new(0.982, -(cardLayout.right + 16), 0.279, 0) else UDim2.fromScale(if opts.cardOnly then 0.75 else 0.74, if opts.cardOnly then 0.249 else 0.26)
 		handFrame.BackgroundTransparency = 1
 		handFrame.BorderSizePixel = 0
 		handFrame.ScrollingDirection = Enum.ScrollingDirection.X
@@ -3365,8 +3367,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local lower = y == 0.70 or y == 0.895
 				local touchHeight = math.max(44, math.floor((if g.AbsoluteSize.Y > 0 then g.AbsoluteSize.Y else battleViewport.Y) * 0.128))
 				-- [실제 촬영 복구] 카메라 높이가 아닌 ScreenGui 하단 기준: 상단 시스템 영역만큼 밀려 잘리지 않는다.
-				b.Position = UDim2.new(0.8, 0, 0.99, -(if lower then touchHeight else 2 * touchHeight + 4))
-				b.Size = UDim2.new(0.188, 0, 0, touchHeight)
+				b.Position = UDim2.new(1, -(cardLayout.right + 6), 0.99, -(if lower then touchHeight else 2 * touchHeight + 4))
+				b.Size = UDim2.fromOffset(cardLayout.right, touchHeight)
 			else
 				b.Position = UDim2.fromScale(0.78, y)
 				b.Size = UDim2.fromScale(0.2, 0.058)
@@ -4254,7 +4256,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		-- 카드 대전은 전투판 위에 원화와 설명을 중앙으로 띄운다.
 		if opts.cardOnly then
 			focusBounds.MinSize = Vector2.zero
-			focusFrame.Position = UDim2.fromScale(boardFrame.Position.X.Scale + boardFrame.Size.X.Scale / 2, 0.5)
+			focusFrame.Position = UDim2.fromScale(0.5, 0.5)
 			-- 넓은 전투판에서는 조작 열에서 최근 전황을 펼쳐 본다.
 			local logBox = Instance.new("TextLabel")
 			logBox.Name = "BattleLog"
@@ -4276,7 +4278,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local menu = Instance.new("Frame")
 			menu.Name = "BattleActions"
 			menu.AnchorPoint = Vector2.new(1, 0)
-			menu.Position = UDim2.fromScale(0.98, 0.08)
+			menu.Position = UDim2.new(0.98, 0, 0.012, 48)
 			menu.Size = UDim2.fromOffset(if compactCards then 166 else 180, 216)
 			menu.BackgroundColor3 = CardTheme.leather
 			menu.ZIndex = 40
@@ -4318,7 +4320,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				control.Parent = menu
 				control.AnchorPoint = Vector2.zero
 				control.Position = UDim2.fromOffset(5, y)
-				control.Size = UDim2.new(1, -10, 0, 42)
+				control.Size = UDim2.new(1, -10, 0, 44)
 				control.ZIndex = 41
 				for _, child in control:GetDescendants() do
 					if child:IsA("GuiObject") then child.ZIndex = 42 end
@@ -4584,25 +4586,38 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			focusUse.Text = if leaderProfile then t("지도자 능력 사용", "Use Leader Ability") else t("카드 사용", "Play Card")
 			-- [크기] 카드 대전 확대창은 새 세로 7:10 틀을 그대로 사용한다.
 			local screenSize = bg.AbsoluteSize
-			local ratio = if opts.cardOnly then 1.52 else 0.69
+			local ratio = if opts.cardOnly then (if screenSize.X < screenSize.Y then 0.68 else 1.68) else 0.69
 			local height = math.floor(math.max(210, math.min(screenSize.Y * 0.86, screenSize.X * 0.9 / ratio, 620)))
 			if opts.cardOnly then
-				height = math.floor(math.max(1, math.min(screenSize.Y * 0.88, screenSize.X * 0.94 / ratio, 620, 870 / ratio)))
+				height = math.floor(math.max(1, math.min(screenSize.Y * 0.94, screenSize.X * 0.94 / ratio, 620, 870 / ratio)))
 				local width = math.floor(height * ratio)
-				local panelHeight = math.max(1, height - 58)
-				local panelWidth = math.max(1, math.floor(math.min((width - 24) / 2, panelHeight * portraitCardRatio)))
-				local left = math.floor((width - panelWidth * 2 - 8) / 2)
-				local right = left + panelWidth + 8
-				focusArtwork.Position = UDim2.fromOffset(left, 8)
-				focusArtwork.Size = UDim2.fromOffset(panelWidth, panelHeight)
-				focusName.Position = UDim2.fromOffset(right + 6, 7)
-				focusName.Size = UDim2.fromOffset(math.max(1, panelWidth - 39), 28)
-				focusClose.Position = UDim2.fromOffset(right + panelWidth - 30, 8)
-				focusClose.Size = UDim2.fromOffset(30, 28)
-				ruleScroll.Position = UDim2.fromOffset(right, 39)
-				ruleScroll.Size = UDim2.fromOffset(panelWidth, math.max(1, panelHeight - 31))
-				focusUse.Position = UDim2.fromOffset(right, height - 45)
-				focusUse.Size = UDim2.fromOffset(panelWidth, 38)
+				local actionHeight = if focusUse.Visible then 52 else 0
+				focusRatio.AspectRatio = ratio
+				focusName.Position = UDim2.fromOffset(10, 4)
+				focusName.Size = UDim2.fromOffset(math.max(1, width - 66), 44)
+				focusName.TextWrapped = true
+				focusClose.Position = UDim2.fromOffset(width - 49, 4)
+				focusClose.Size = UDim2.fromOffset(44, 44)
+				if screenSize.X < screenSize.Y then
+					local artHeight = math.max(1, math.min(math.floor(height * 0.44), math.floor((width - 20) / portraitCardRatio)))
+					local artWidth = math.floor(artHeight * portraitCardRatio)
+					focusArtwork.Position = UDim2.fromOffset(math.floor((width - artWidth) / 2), 52)
+					focusArtwork.Size = UDim2.fromOffset(artWidth, artHeight)
+					ruleScroll.Position = UDim2.fromOffset(8, 60 + artHeight)
+					ruleScroll.Size = UDim2.fromOffset(width - 16, math.max(1, height - 68 - artHeight - actionHeight))
+					focusUse.Position = UDim2.fromOffset(8, height - 48)
+					focusUse.Size = UDim2.fromOffset(width - 16, 44)
+				else
+					local artHeight = math.max(1, math.min(height - 60, math.floor((width * 0.44) / portraitCardRatio)))
+					local artWidth = math.floor(artHeight * portraitCardRatio)
+					local right = artWidth + 18
+					focusArtwork.Position = UDim2.fromOffset(8, 52)
+					focusArtwork.Size = UDim2.fromOffset(artWidth, artHeight)
+					ruleScroll.Position = UDim2.fromOffset(right, 52)
+					ruleScroll.Size = UDim2.fromOffset(math.max(1, width - right - 8), math.max(1, height - 60 - actionHeight))
+					focusUse.Position = UDim2.fromOffset(right, height - 48)
+					focusUse.Size = UDim2.fromOffset(math.max(1, width - right - 8), 44)
+				end
 			end
 			focusFrame.Size = UDim2.fromOffset(math.floor(height * ratio), height)
 			focusScale.Scale = 0.78
@@ -4770,7 +4785,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			selectedPlay = nil
 			showCardCodex(nil)
 		end
-		focusClose.Activated:Connect(closeCardCodex)
+		focusClose.Activated:Connect(function()
+			-- 닫기 버튼은 선택을 남겨 손패 교체를 할 수 있게 한다. 배경 터치는 기존 선택 취소.
+			if opts.cardOnly and selected and selected.Parent and selectedPlay then
+				showCardCodex(nil)
+			else
+				closeCardCodex()
+			end
+		end)
 		-- [다시 눌러 사용] 확대창 배경이 화면 전체를 덮어 선택한 손패를 다시 눌러도 창만 닫히고 선택이 풀렸다
 		-- (Studio 카드배틀 44979385067: 두 번째 클릭 뒤 손패 10→10). 배경 클릭이 선택 카드 위면 기존 사용 흐름으로 낸다.
 		focusShade.Activated:Connect(function(input)
@@ -5077,6 +5099,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					lay.VerticalAlignment = Enum.VerticalAlignment.Center
 				end
 				lay.Parent = cards
+				if opts.cardOnly then
+					-- 넘치는 줄은 왼쪽부터 스크롤해야 첫 카드까지 접근할 수 있다.
+					lay:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+						lay.HorizontalAlignment = if lay.AbsoluteContentSize.X > cards.AbsoluteWindowSize.X then Enum.HorizontalAlignment.Left else Enum.HorizontalAlignment.Center
+					end)
+				end
 				for idx, c in m.rows[side][row] do
 					local power = BC.cardPower(m, side, row, idx)
 					local playedCard = chip(cards, c, 62, power, c == lastPlayed.me or c == lastPlayed.foe)
