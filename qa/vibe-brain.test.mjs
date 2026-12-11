@@ -703,6 +703,51 @@ test('병합기 경량 QA: 정확한 단독 변경만 허용하고 보호 검사
   assert.match(workflow,/grep -Fxq .*tools\/devloop\/merge_train\.py/);
 });
 
+test('리깅 단독 변경의 정확한 범위만 주민 및 게임 반복 검사에서 제외', () => {
+  const workflow=fs.readFileSync('.github/workflows/devloop-gates.yml','utf8');
+  const block=workflow.split('      - name: Resolve exact development QA scope\n')[1].split('\n      - name:')[0];
+  const script=block.split('        run: |\n')[1].split('\n').map(line=>line.replace(/^          /,'')).join('\n');
+  const tool='tools/devloop/glb_tool.py', qa='qa/vibe-engine-v8.test.mjs', runner='roblox-games/mare-essentia/tests/run.sh';
+  const original='def rig(src):\n    return src\n\ndef refine(src):\n    return src\n';
+  const changed=original.replace('    return src','    return [src]');
+  const root=mkRoot({[tool]:original,[qa]:'// old\n',[runner]:fs.readFileSync(runner,'utf8'),'other.txt':'old\n'});
+  const git=(...args)=>execFileSync('git',args,{cwd:root,stdio:['ignore','pipe','pipe']}).toString().trim();
+  try {
+    git('init','-q');git('config','user.email','qa@example.invalid');git('config','user.name','QA');
+    git('add','.');git('commit','-qm','base');
+    const base=git('rev-parse','HEAD'),temp=path.join(root,'.git','qa-tmp');fs.mkdirSync(temp);
+    const output=path.join(temp,'output');
+    function verify(files,expected,invalid=false){
+      git('checkout','--detach',base);
+      for(const [name,value] of Object.entries(files)){
+        const file=path.join(root,name);
+        if(value===null)fs.unlinkSync(file);
+        else {fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,value);}
+      }
+      git('add','.');git('commit','-qm','candidate');
+      const head=git('rev-parse','HEAD');
+      git('checkout','--detach',base);git('merge','--no-ff','-m','synthetic',head);
+      fs.writeFileSync(output,'');
+      execFileSync('bash',['-c',script],{cwd:root,env:{...process.env,GITHUB_EVENT_NAME:'pull_request',PR_HEAD:head,PR_BASE:invalid?'0'.repeat(40):base,PUSH_BEFORE:'',PUSH_AFTER:'',RUNNER_TEMP:temp,GITHUB_OUTPUT:output},stdio:'pipe'});
+      assert.equal(fs.readFileSync(output,'utf8').trim(),'mode='+expected);
+    }
+    verify({[tool]:changed},'rig_only');
+    verify({[tool]:changed,[qa]:'// updated\n'},'rig_only');
+    verify({[tool]:changed,'other.txt':'changed\n'},'full');
+    verify({[tool]:changed.replace('def refine(src):','def refine(src, option=False):')},'full');
+    verify({[tool]:changed.replace('def rig(src):','def rig(src, option=False):')},'full');
+    verify({[tool]:null},'full');
+    verify({[tool]:changed},'full',true);
+    verify({[qa]:'// changed alone\n'},'full');
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+  const engine=workflow.split('      - name: Run affected GLB engine regression\n')[1].split('\n      - name:')[0];
+  assert.match(engine,/import numpy, PIL, trimesh, scipy/);
+  assert.match(engine,/node --test qa\/vibe-engine-v8\.test\.mjs/);
+  for(const name of ['Build resident material repair candidates','Type check and logic tests','Port quality table']){
+    assert.match(workflow.split('      - name: '+name+'\n')[1].split('\n      - name:')[0],/rig_only/);
+  }
+});
+
 test('병합 대기 신호는 하나로 합치고 기존 열린 후보 검색을 유지한다', () => {
   const flow=fs.readFileSync('.github/workflows/vibe-brain.yml','utf8');
   const job=flow.split('  maintenance:\n')[1].split('  sync:\n')[0];
@@ -966,6 +1011,9 @@ simulate(mare,[sync,vibe,gates],["merge","studio-autoqa.yml",native])
 simulate(["assets/shared/characters/new.glb"],[sync,vibe],["merge",native])
 simulate(["tools/devloop/new_game_validator.py","qa/vibe-new-game.test.mjs"],[sync,security,vibe,reg],["merge",native])
 simulate(["tools/devloop/merge_train.py","qa/vibe-brain.test.mjs"],[sync,security,vibe,reg,guard],["merge",native])
+simulate(["tools/devloop/glb_tool.py","qa/vibe-engine-v8.test.mjs"],[sync,security,vibe,reg,gates],["merge","studio-autoqa.yml",native])
+simulate([".github/workflows/devloop-gates.yml","qa/vibe-brain.test.mjs"],[sync,security,vibe,reg,gates,guard],["merge","studio-autoqa.yml",native])
+simulate([".github/workflows/devloop-gates.yml","qa/vibe-brain.test.mjs"],[sync,security,vibe,reg,gates],[])
 simulate(rb,[sync,vibe],["refresh"],"behind")
 for mode in ("missing","failed","pending"):simulate(rb,[sync,vibe],[],mode)
 simulate(rb,[sync,security,vibe],[],"failed")
