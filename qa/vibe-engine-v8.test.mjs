@@ -423,12 +423,63 @@ test('선박 후보: 전 함종 좌우 외판과 선수·선미의 법선 방향
   '     for side in (0,1):',
   '      strip=v.reshape(-1,stride,3)[:,side*(slices+1):(side+1)*(slices+1),:]',
   '      for step in range(slices+1): assert np.allclose(strip[:,step,:],strip[:,0,:]*(1-step/slices)+strip[:,-1,:]*(step/slices),rtol=0,atol=1e-10)',
+  '  # 동일한 실물 제작기 UV/법선 계산 블록을 실제 생성된 외판 5띠에 적용한다.',
+  '  import textwrap,types',
+  '  source=Path("tools/mare-essentia-ship-v5.py").read_text(encoding="utf-8")',
+  '  start=source.index("     skin_faces=0"); end=source.index("     axes=np.argmax",start)',
+  '  skin_code=compile(textwrap.dedent(source[start:end]),"hull-skin","exec")',
+  '  b.material=lambda m:m',
+  '  bands={}; mats=("darkwood","hull","hull2","hull","hull2")',
+  '  for mat in set(mats):',
+  '   rows=[i for i,m in enumerate(mats) if m==mat]; shapes=[candidate[i] for i in rows]',
+  '   normal=np.concatenate([np.tile((0.,0.,1.),(len(v),1)) for v,f in shapes])',
+  '   env={"self":b,"surface":"wood","role":"hull","mat":mat,"shapes":shapes,"np":np,"maps":{"bc":types.SimpleNamespace(height=512,width=512)},"original_normals":normal,"offset":0,"verts":[],"uv":[],"normals":[],"faces_uv":[]}',
+  '   exec(skin_code,env)',
+  '   assert env["skin_faces"]==sum(len(f) for v,f in shapes)',
+  '   for row,v,uv,normals,f in zip(rows,env["verts"],env["uv"],env["normals"],env["faces_uv"]):',
+  '    assert np.array_equal(v,candidate[row][0]) and len(f)==len(candidate[row][1])',
+  '    assert np.isfinite(uv).all() and np.allclose(np.linalg.norm(normals,axis=1),1.)',
+  '    if b.form not in ("flat","turtle","war","reed"): assert np.all(normals[:,2]*np.sign(v[:,2])>0)',
+  '    bands[row]=(uv.reshape(-1,2,slices+1,2),normals.reshape(-1,2,slices+1,3))',
+  '  for row in range(4):',
+  '   assert np.allclose(bands[row][0][:,:,-1],bands[row+1][0][:,:,0],rtol=0,atol=1e-10)',
+  '   if b.form not in ("flat","turtle","war","reed"): assert np.allclose(bands[row][1][:,:,-1],bands[row+1][1][:,:,0],rtol=0,atol=1e-10)',
   '  count+=1',
   'assert count==72; print("HULL_NORMAL_FIXTURES=72")'
  ].join('\n');
  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:30000});
  assert.equal(r.status,0,r.stderr+r.stdout);
  assert.match(r.stdout,/HULL_NORMAL_FIXTURES=72/);
+});
+
+test('선박 후보: 연속 밧줄 및 판재선은 내부 마개 없이 연결하고 승인 원본 경로는 유지', {skip: !hasNumpy}, () => {
+ const script=[
+  'import ast,math; from collections import Counter; from pathlib import Path; import numpy as np',
+  'tree=ast.parse(Path("tools/mare-essentia-ship-v5.py").read_text(encoding="utf-8"))',
+  'cls=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=="Builder")',
+  'cls.body=[n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name=="path"]',
+  'ns={"np":np,"math":math}; exec(compile(ast.Module(body=[cls],type_ignores=[]),"path","exec"),ns)',
+  'for mobile in (False,True):',
+  ' for closed in (False,True):',
+  '  pts=np.array([[0.,0.,0.],[1.,0.,0.],[1.4,.7,.2],[.5,1.,.4],[0.,.5,0.]])',
+  '  if closed: pts=np.vstack((pts,pts[0]))',
+  '  b=ns["Builder"](); b.mobile=mobile; b.refit=None; old=[]; b.beam=lambda *args:old.append(args)',
+  '  b.path(pts,.05,"rope",8); assert len(old)==len(pts)-1',
+  '  b.refit=("basic",0); new=[]; b.add=lambda v,f,m:new.append((np.array(v),np.array(f),m))',
+  '  b.path(pts,.05,"rope",8); assert len(new)==1 and len(old)==len(pts)-1',
+  '  v,f,m=new[0]; n=len(pts)-int(closed); k=5 if mobile else 8',
+  '  assert m=="rope" and len(v)==n*k and len(f)==2*k*(n if closed else n-1)+(0 if closed else 2*(k-2))',
+  '  rings=v.reshape(n,k,3); center=pts[:n]',
+  '  assert np.allclose(rings.mean(axis=1),center) and np.allclose(np.linalg.norm(rings-center[:,None,:],axis=2),.05)',
+  '  tri=v[f]; assert np.all(np.linalg.norm(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]),axis=1)>1e-8)',
+  '  directed=Counter((int(a),int(c)) for face in f for a,c in zip(face,np.roll(face,-1)))',
+  '  assert all(count==1 and directed[(c,a)]==1 for (a,c),count in directed.items())',
+  '  b.path(np.vstack((pts[:2],pts[1:])),.05,"rope",8); assert np.array_equal(new[1][0],v) and np.array_equal(new[1][1],f)',
+  'print("CONTINUOUS_PATH_FIXTURES=4")'
+ ].join('\n');
+ const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:10000});
+ assert.equal(r.status,0,r.stderr+r.stdout);
+ assert.match(r.stdout,/CONTINUOUS_PATH_FIXTURES=4/);
 });
 
 test('자체 헤어 6개 모발 색상·비금속 재질과 장식 7곳 보완 및 원본 보존', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status !== 0}, () => {
