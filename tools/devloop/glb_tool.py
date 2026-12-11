@@ -1389,13 +1389,37 @@ def rig(src, out, game, skeleton):
     if specs and len(all_pos) * len(specs) > 750_000:
         raise ValueError("모션 변형 검사 작업량 초과: 원본 경량화 필요")
     motion_evidence, clip_names = [], set()
+    authored = {}
     for clip in specs:
         name = clip.get("name")
+        sequence = clip.get("sequence")
+        segments = []
         duration = float(clip.get("duration", 0))
-        tracks = clip.get("tracks")
+        tracks = clip.get("tracks", {})
+        if sequence is not None:
+            if (not isinstance(sequence, list) or not 2 <= len(sequence) <= 8
+                    or tracks or clip.get("contacts") or "duration" in clip):
+                raise ValueError("연결 모션은 기존 클립 2~8개와 속도·전환만 지정")
+            duration = 0.
+            for part in sequence:
+                if not isinstance(part, dict) or part.get("clip") not in authored:
+                    raise ValueError("앞에서 제작한 동작만 연결 가능")
+                source = authored[part["clip"]]
+                speed = float(part.get("speed", 1.0))
+                overlap = float(part.get("blendSeconds", 0.))
+                if not math.isfinite(speed) or not .5 <= speed <= 2 or not math.isfinite(overlap):
+                    raise ValueError("연결 속도·전환 시간 오류")
+                length = source["duration"] / speed
+                if (not segments and overlap != 0) or (segments and not .05 <= overlap <= .4 * min(length, segments[-1]["length"])):
+                    raise ValueError("연결 전환은 양쪽 동작 길이의 40% 이내")
+                start = duration - overlap
+                duration = start + length
+                segments.append({"clip": part["clip"], "start": start, "end": duration,
+                                 "length": length, "speed": speed, "overlap": overlap,
+                                 "sourceDuration": source["duration"]})
         if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name)
                 or name in clip_names or not math.isfinite(duration) or not .25 <= duration <= 15
-                or not isinstance(tracks, dict) or not tracks or "Root" in tracks or set(tracks) - set(names)):
+                or not isinstance(tracks, dict) or (not tracks and not segments) or "Root" in tracks or set(tracks) - set(names)):
             raise ValueError("모션 이름·시간·관절 범위 오류")
         clip_names.add(name)
         times = np.linspace(0, duration, math.ceil(duration * 30) + 1)
@@ -1428,6 +1452,49 @@ def rig(src, out, game, skeleton):
             si = len(anim["samplers"])
             anim["samplers"].append({"input": time_id, "output": oi, "interpolation": "LINEAR"})
             anim["channels"].append({"sampler": si, "target": {"node": joint_start + names.index(joint), "path": "rotation"}})
+        if segments:
+            # 기존 실제 키프레임을 다시 샘플링한다. 전환에서는 관절별 최단 회전
+            # 보간을 사용하며, 명시된 재생 속도 외 임의 게임 속도/권한은 바꾸지 않는다.
+            scene = Scene(g)
+            channels = sorted({ch["target"]["node"] for part in segments
+                               for ch in authored[part["clip"]]["animation"]["channels"]
+                               if ch["target"]["path"] == "rotation"})
+            if not channels or joint_start in channels:
+                raise ValueError("연결 가능한 비루트 회전 관절 없음")
+            frames = {node: [] for node in channels}
+            identity = [0., 0., 0., 1.]
+            for tt in times:
+                active = [part for part in segments if part["start"]-1e-8 <= tt <= part["end"]+1e-8]
+                if not 1 <= len(active) <= 2:
+                    raise ValueError("연결 모션 시간 범위 오류")
+                poses = []
+                for part in active:
+                    local = float(np.clip((tt-part["start"])*part["speed"], 0, part["sourceDuration"]))
+                    poses.append(scene.sample(authored[part["clip"]]["animation"], local))
+                fraction = 0.
+                if len(active) == 2:
+                    fraction = float(np.clip((tt-active[1]["start"])/active[1]["overlap"],0,1))
+                    fraction = fraction*fraction*(3-2*fraction)
+                for node in channels:
+                    q = np.asarray(poses[0].get(node,{}).get("rotation",identity),float)
+                    if len(poses)==2:
+                        q = slerp(q,np.asarray(poses[1].get(node,{}).get("rotation",identity),float),fraction)
+                    q /= np.linalg.norm(q)
+                    if frames[node] and np.dot(frames[node][-1],q)<0:
+                        q=-q
+                    frames[node].append(q)
+            for node in channels:
+                vals=np.asarray(frames[node])
+                if not np.isfinite(vals).all():
+                    raise ValueError("연결 모션 회전 오류")
+                if clip.get("loop") is True and abs(float(vals[0]@vals[-1]))<.99999:
+                    raise ValueError("연결 반복 모션 시작·끝 자세 불일치")
+                if np.min(np.abs(vals@vals[0]))<.999999 and influences[node-joint_start]:
+                    moving+=1
+                oi=g.add_accessor(vals,5126,"VEC4")
+                si=len(anim["samplers"])
+                anim["samplers"].append({"input":time_id,"output":oi,"interpolation":"LINEAR"})
+                anim["channels"].append({"sampler":si,"target":{"node":node,"path":"rotation"}})
         if not moving:
             raise ValueError("실제 스킨 관절 움직임 없는 모션")
         # 선택형 접촉 역운동학: 사용자 지정 2관절 사슬의 목표 위치에 대한
@@ -1560,7 +1627,9 @@ def rig(src, out, game, skeleton):
                         max_stretch = max(max_stretch, float((new_len[valid] / base_len[valid]).max()))
         if max_move <= extent * 1e-6:
             raise ValueError("모션에 실제 메시 변형 없음")
+        authored[name] = {"duration": duration, "animation": anim}
         motion_evidence.append({"name": name, "duration": duration, "movingWeightedJoints": moving,
+                                "sequence": segments,
                                 "maxVertexDisplacement": max_move, "maxEdgeStretchRatio": max_stretch,
                                 "groundPenetration": max(0., float(lo[1]) - min_y), "contactCorrection": contact_evidence,
                                 "visualQa": "UNVERIFIED", "runtimeVerified": False})
