@@ -319,6 +319,27 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
         blocked_ids = {str(v) for row in safety["blockedAssets"] for v in row.get("assetIds", [])}
         if digest in blocked:
             raise ValueError("MODEL_PROOF_BLOCKED")
+        # 오너 직접 등록 승인 몬스터: 승인된 실제 원본 6종만 기존 입고를 허용한다.
+        if proof.get("source") == "owner-directed-original-monster":
+            allowed = {
+                "boss_g27.glb": "639cda4c335e14d6fc73e6b666f3678edd626fc1227c26ec21cb0c4ae591801a",
+                "boss_g32.glb": "1c5f852ba6126b6bec99e417a1175c0f38740a4c5bf8cd7c2cca1efb2e540cf6",
+                "giant_chief.glb": "ccd0d126a2d320ea45533893adb6e3018195a4bb94021f0215c07db5d0fdbafd",
+                "jungle_beast.glb": "1d579d309e916ed75ea502d6ec823057618a00c3bf723fd02efa7fa0fd53524a",
+                "ruin_guardian.glb": "2179078b4e3e22da78872ab58e1ffc192ec3a1ba1a93c80a156bfb001b17daf2",
+                "siren.glb": "817dd8b709c6fafb51ca64c2e28af3b9c443170788d67513bf38730975f04b04"
+            }
+            if (kind != "Monsters" or allowed.get(fn) != digest
+                    or proof.get("license") != "PROJECT_ORIGINAL_ART"
+                    or proof.get("ownerDirective") != "2026-12-11-monster-registration"
+                    or proof.get("registrationStatus") != "OWNER_APPROVED_REGISTRATION"
+                    or proof.get("registrationApproved") is not True
+                    or proof.get("commercialUseAllowed") is not True
+                    or proof.get("projectOriginal") is not True or proof.get("derived") is not False
+                    or proof.get("sourceSha256") != digest or proof.get("sourceGitBlobSha1") != blob_sha(data)
+                    or proof.get("bytes") != len(data)):
+                raise ValueError("MODEL_OWNER_MONSTER_PROOF_INVALID")
+            return proof, None
         if proof.get("license") == "PROJECT_ORIGINAL_ART":
             if (kind != "People" or not re.fullmatch(r"(?:outfit_|hair_|acc_)[a-z0-9_]+\.glb", fn)
                     or proof.get("source") != "owner-directed-original-resident-appearance"

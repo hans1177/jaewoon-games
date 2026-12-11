@@ -2606,7 +2606,16 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     const ext = compressedGlb ? '.glb' : path.extname(f).toLowerCase();
     const name = compressedGlb ? path.basename(f, '.glb.gz') : path.basename(f, ext);
     const sourceFileName = compressedGlb ? f.slice(0, -3) : f;
-    const ownerOriginalBoss = kind === 'Monsters' && ['boss_g47.glb','boss_g48.glb','umibozu_apparition.glb'].includes(f);
+    const ownerApprovedMonsterHashes = {
+      "boss_g27.glb": "639cda4c335e14d6fc73e6b666f3678edd626fc1227c26ec21cb0c4ae591801a",
+      "boss_g32.glb": "1c5f852ba6126b6bec99e417a1175c0f38740a4c5bf8cd7c2cca1efb2e540cf6",
+      "giant_chief.glb": "ccd0d126a2d320ea45533893adb6e3018195a4bb94021f0215c07db5d0fdbafd",
+      "jungle_beast.glb": "1d579d309e916ed75ea502d6ec823057618a00c3bf723fd02efa7fa0fd53524a",
+      "ruin_guardian.glb": "2179078b4e3e22da78872ab58e1ffc192ec3a1ba1a93c80a156bfb001b17daf2",
+      "siren.glb": "817dd8b709c6fafb51ca64c2e28af3b9c443170788d67513bf38730975f04b04"
+    };
+    const ownerApprovedMonster = kind === 'Monsters' && Object.hasOwn(ownerApprovedMonsterHashes, f);
+    const ownerOriginalBoss = kind === 'Monsters' && (ownerApprovedMonster || ['boss_g47.glb','boss_g48.glb','umibozu_apparition.glb'].includes(f));
     const image = kind === 'Menu' || kind === 'Goods' || kind === 'Portraits' || kind === 'CardArt' || kind === 'Materials';
     if (image && modelsOnly) continue;
     if (image ? !['.png', '.jpg', '.jpeg'].includes(ext) : ext !== '.glb' && ext !== '.fbx') continue;
@@ -2620,6 +2629,35 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         || proof.commercialUseAllowed !== true || proof.bytes !== bytes.length
         || proof.sourceSha256 !== crypto.createHash('sha256').update(bytes).digest('hex')) {
         throw new Error('MARE_OWNER_BOSS_ORIGINAL_PROOF_INVALID:' + f);
+      }
+      if (ownerApprovedMonster) {
+        const digest = crypto.createHash('sha256').update(bytes).digest('hex');
+        const blob = crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+        if (digest !== ownerApprovedMonsterHashes[f] || blockedHashes.has(digest)
+          || proof.source !== 'owner-directed-original-monster'
+          || proof.ownerDirective !== '2026-12-11-monster-registration'
+          || proof.registrationStatus !== 'OWNER_APPROVED_REGISTRATION'
+          || proof.projectOriginal !== true || proof.derived !== false || proof.sourceGitBlobSha1 !== blob
+          || bytes.length < 28 || bytes.length > 20_000_000 || bytes.toString('ascii',0,4) !== 'glTF'
+          || bytes.readUInt32LE(4) !== 2 || bytes.readUInt32LE(8) !== bytes.length
+          || bytes.readUInt32LE(16) !== 0x4e4f534a || 20 + bytes.readUInt32LE(12) >= bytes.length)
+          throw Error('MARE_OWNER_MONSTER_BINARY_INVALID:'+f);
+        const model = JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString('utf8'));
+        let triangles=0;
+        for (const mesh of model.meshes || []) for (const primitive of mesh.primitives || []) {
+          const count=model.accessors?.[primitive.indices]?.count;
+          if ((primitive.mode ?? 4)!==4 || !Number.isSafeInteger(count) || count<=0 || count%3
+            || primitive.attributes?.JOINTS_0===undefined || primitive.attributes?.WEIGHTS_0===undefined
+            || !model.materials?.[primitive.material]?.pbrMetallicRoughness)
+            throw Error('MARE_OWNER_MONSTER_MESH_INVALID:'+f);
+          triangles+=count/3;
+        }
+        const joints=model.skins?.[0]?.joints?.length || 0;
+        const clips=new Set((model.animations || []).map(a=>a.name));
+        if (!triangles || triangles>3000 || triangles!==proof.triangles || !joints || joints>50
+          || joints!==proof.rigBones || !['Idle','Walk','Attack','Hit','Death'].every(n=>clips.has(n))
+          || model.buffers?.some(x=>x.uri) || model.images?.some(x=>x.uri))
+          throw Error('MARE_OWNER_MONSTER_GEOMETRY_INVALID:'+f);
       }
       sourceLicense = proof;
     }
