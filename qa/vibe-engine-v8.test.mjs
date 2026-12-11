@@ -669,6 +669,20 @@ with tempfile.TemporaryDirectory() as d:
  original={"sha256":hashlib.sha256(raw).hexdigest()}
  with patch.object(g,"approved_original",return_value=(raw,original,proof)):
   result=g.rig(src,out,root,spec)
+  relative={"joints":[{"name":"Root","parent":None,"relativePosition":[0,0,0]},{"name":"Mid","parent":"Root","relativePosition":[.5,0,0]},{"name":"End","parent":"Mid","relativePosition":[1,0,0]}],"motions":[{"name":"Idle","duration":1,"loop":True,"tracks":{"Mid":{"axis":[0,0,1],"keys":[[0,0],[.5,60],[1,0]],"limitDegrees":70}}}]}
+  animated=out.with_name("animated.glb")
+  report=g.rig(src,animated,root,relative)
+  qa=report["rigAuthoring"]["motions"][0]
+  assert qa["maxVertexDisplacement"]>.05 and qa["maxEdgeStretchRatio"]>=1 and qa["runtimeVerified"] is False,qa
+  ag=g.Glb.load(animated); anim=ag.j["animations"][0]
+  assert anim["name"]=="Idle" and anim["channels"][0]["target"]["path"]=="rotation"
+  vals=ag.accessor(anim["samplers"][0]["output"]); assert n.allclose(n.linalg.norm(vals,axis=1),1)
+  assert n.allclose(vals[0],vals[-1]) and not n.allclose(vals[0],vals[len(vals)//2])
+  assert ag.j["accessors"][ag.j["meshes"][0]["primitives"][0]["attributes"]["JOINTS_0"]]["componentType"]==5121
+  relative["motions"][0]["tracks"]["Mid"]["limitDegrees"]=20
+  try: g.rig(src,out.with_name("invalid-motion.glb"),root,relative); assert False
+  except ValueError: pass
+  assert not out.with_name("invalid-motion.glb").exists()
   try: g.rig(src,src,root,spec); assert False
   except ValueError: pass
   try: g.rig(src,out.with_name("bad.glb"),root,{"joints":[spec["joints"][0],{"name":"Bad","parent":"Unknown","position":[.2,0,0]}]}); assert False
