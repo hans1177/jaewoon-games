@@ -7136,7 +7136,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					end
 				else
 					fleeProgress = math.max(0, fleeProgress - dt * 2)
-					if fleeProgress == 0 and hint.Text:sub(1, 3) == "도주" then
+					if fleeProgress == 0 and hint.Text:sub(1, #"도주 중...") == "도주 중..." then
 						hint.Text = ""
 					end
 				end
@@ -7229,12 +7229,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							conns[volleyTimer] = volleyTimer
 						end
 					end
-					if now - rt.start > 9 and hint.Text:sub(1, 3) == "배의 " then
+					if now - rt.start > 9 and hint.Text:sub(1, #"배의 ") == "배의 " then
 						hint.Text = "" -- 처음 안내는 잠깐만 보여 준다
 					end
-					if inRange and side <= 0.5 and (hint.Text == "" or hint.Text:sub(1, 1) == "⚓") then
+					if inRange and side <= 0.5 and (hint.Text == "" or hint.Text == "⚓ 배의 옆면을 적선 쪽으로 돌리세요!") then
 						hint.Text = "⚓ 배의 옆면을 적선 쪽으로 돌리세요!"
-					elseif hint.Text:sub(1, 1) == "⚓" then
+					elseif hint.Text == "⚓ 배의 옆면을 적선 쪽으로 돌리세요!" then
 						hint.Text = ""
 					end
 					-- 적의 포격: 낙하 지점에 붉은 원이 뜨고, 그 안에 있으면 맞는다
