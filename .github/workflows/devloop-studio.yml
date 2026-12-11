@@ -1899,6 +1899,93 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           overwrite: true
+      # [영상] 검증된 실물 녹화의 최신 1개만 기존 QA 저장 경로에 보존한다.
+      - name: Verify full-session Studio video evidence
+        id: studio_video
+        if: ${{ !cancelled() && env.STUDIO_CAPTURE_ATTEMPTED == 'YES' && env.STUDIO_MOTION_ATOM == '' && env.STUDIO_CANDIDATE_REF == '' }}
+        shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'mare-frames'
+          $reportPath = Join-Path $out 'report.json'
+          if (-not (Test-Path -LiteralPath $reportPath -PathType Leaf)) { return }
+          $video = (Get-Content -LiteralPath $reportPath -Raw -Encoding UTF8 | ConvertFrom-Json).video
+          if ($null -eq $video -or $video.status -cne 'CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED') { return }
+          $sha = (& git -C main rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cnotmatch '^[a-f0-9]{40}$' -or $video.sourceRevision -cne $sha -or
+              $video.file -cne 'studio-review.mp4' -or $video.sha256 -cnotmatch '^[a-f0-9]{64}$') {
+            throw 'STUDIO_VIDEO_EXACT_IDENTITY_UNVERIFIED'
+          }
+          $file = Join-Path $out 'studio-review.mp4'
+          $info = Get-Item -LiteralPath $file -ErrorAction Stop
+          if ($info.PSIsContainer -or ($info.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+              $info.Length -ne [long]$video.bytes -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -cne $video.sha256) {
+            throw 'STUDIO_VIDEO_HASH_MISMATCH'
+          }
+          $video | Add-Member -NotePropertyName runId -NotePropertyValue $env:GITHUB_RUN_ID -Force
+          $video | Add-Member -NotePropertyName gameId -NotePropertyValue $env:CAP_GAME -Force
+          $video | Add-Member -NotePropertyName script -NotePropertyValue $env:CAP_SCRIPT -Force
+          $video | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $out 'video.json') -Encoding UTF8
+          'ready=YES' | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+      - name: Upload latest Studio QA video
+        id: studio_video_artifact
+        if: ${{ !cancelled() && steps.studio_video.outputs.ready == 'YES' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-qa-video
+          path: |
+            ${{ runner.temp }}/mare-frames/studio-review.mp4
+            ${{ runner.temp }}/mare-frames/video.json
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+      - name: Rotate verified Studio QA video
+        if: ${{ !cancelled() && steps.studio_video_artifact.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STUDIO_NEW_VIDEO_ARTIFACT: ${{ steps.studio_video_artifact.outputs.artifact-id }}
+        shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'mare-frames'
+          $video = Get-Content -LiteralPath (Join-Path $out 'video.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+          $file = Join-Path $out 'studio-review.mp4'
+          $newId = $env:STUDIO_NEW_VIDEO_ARTIFACT
+          if ($newId -cnotmatch '^[1-9]\d*$') { throw 'STUDIO_VIDEO_UPLOAD_ID_UNVERIFIED' }
+          $raw = & gh api "repos/$env:GITHUB_REPOSITORY/actions/artifacts/$newId"
+          if ($LASTEXITCODE -ne 0) { throw 'STUDIO_VIDEO_UPLOAD_LOOKUP_FAILED' }
+          $current = $raw | ConvertFrom-Json
+          if ($current.name -cne 'studio-qa-video' -or $current.expired -or [string]$current.workflow_run.id -cne $env:GITHUB_RUN_ID) {
+            throw 'STUDIO_VIDEO_UPLOAD_IDENTITY_MISMATCH'
+          }
+          $root = Join-Path (Join-Path (Join-Path 'N:\' (-join ([char]0xAC1C, [char]0xC778))) 'Jaewoon3D') 'mare-essentia-qa'
+          if (-not (Test-Path -LiteralPath $root -PathType Container)) { throw 'STUDIO_VIDEO_EXISTING_QA_STORE_UNAVAILABLE' }
+          if ((Get-Item -LiteralPath $root).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'STUDIO_VIDEO_QA_STORE_UNSAFE' }
+          $latest = Join-Path $root 'studio-review.mp4'
+          $pending = Join-Path $root ('studio-review.'+$env:GITHUB_RUN_ID+'.pending')
+          try {
+            [IO.File]::Copy($file,$pending,$false)
+            if ((Get-FileHash -LiteralPath $pending -Algorithm SHA256).Hash.ToLowerInvariant() -cne $video.sha256) { throw 'STUDIO_VIDEO_ARCHIVE_HASH_MISMATCH' }
+            if (Test-Path -LiteralPath $latest) {
+              $old = Get-Item -LiteralPath $latest
+              if ($old.PSIsContainer -or ($old.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'STUDIO_VIDEO_ARCHIVE_UNSAFE' }
+              [IO.File]::Replace($pending,$latest,$null)
+            } else { [IO.File]::Move($pending,$latest) }
+          } finally { if (Test-Path -LiteralPath $pending -PathType Leaf) { Remove-Item -LiteralPath $pending -Force } }
+          # 이 이름의 이전 임시 영상만 정리한다. 출시·보안·학습·모션 증거는 보존한다.
+          $older = & gh api --paginate "repos/$env:GITHUB_REPOSITORY/actions/artifacts?name=studio-qa-video&per_page=100" --jq '.artifacts[] | select(.name == "studio-qa-video") | [.id,.workflow_run.id,.workflow_run.head_branch] | @tsv'
+          if ($LASTEXITCODE -ne 0) { throw 'STUDIO_VIDEO_ROTATION_LIST_FAILED' }
+          foreach ($row in @($older)) {
+            $fields = ([string]$row).Split([char]9)
+            if ($fields.Count -ne 3 -or $fields[0] -cnotmatch '^[1-9]\d*$' -or $fields[1] -cnotmatch '^[1-9]\d*$') { continue }
+            if ($fields[0] -ceq $newId -or $fields[2] -cne 'main' -or [long]$fields[1] -ge [long]$env:GITHUB_RUN_ID) { continue }
+            & gh api --method DELETE "repos/$env:GITHUB_REPOSITORY/actions/artifacts/$($fields[0])"
+            if ($LASTEXITCODE -ne 0) { throw 'STUDIO_VIDEO_ROTATION_DELETE_FAILED' }
+          }
+          Remove-Item -LiteralPath $file -Force
+          Write-Host 'STUDIO_LATEST_VIDEO=REPLACED_VERIFIED_CAPTURE_NOT_SEMANTIC_PASS'
+
       - name: Clean local Studio screenshots after upload
         if: ${{ !cancelled() && (steps.studio_photo_artifact.outcome == 'success' || steps.studio_motion_artifact.outcome == 'success') }}
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
