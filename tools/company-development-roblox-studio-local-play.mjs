@@ -2898,15 +2898,18 @@ function startStudioWindowRecording(outDir){
   return {input,recorder,closed,failureReason,recordingId:'studio-window-'+pid,startedAt:new Date(startMs).toISOString(),startMs,markers:[]};
 }
 async function startStudioQaVideo(client,studioId,outDir){
+  const startWindow=async()=>{
+    const session=startStudioWindowRecording(outDir);
+    await Promise.race([session.closed.then(()=>{throw Error('STUDIO_FALLBACK_ENCODER_START_FAILED:'+session.failureReason());}),wait(700)]);
+    console.warn('STUDIO_VIDEO_CAPTURE_BACKEND=STUDIO_WINDOW_ONLY');
+    return session;
+  };
+  // Recording-only already pins the newly launched Roblox Studio process. Never start two recording backends.
+  if(/^[a-f0-9]{40}$/.test(clean(process.env.STUDIO_VIDEO_ONLY_SOURCE)))return startWindow();
   let result;
   try{result=await client.call('video_capture',studioQaVideoArgs(client,studioId,true));}
   catch(error){
-    if(clean(error?.message||error).includes('NoSpaceOnDevice')){
-      const session=startStudioWindowRecording(outDir);
-      await Promise.race([session.closed.then(()=>{throw Error('STUDIO_FALLBACK_ENCODER_START_FAILED:'+session.failureReason());}),wait(700)]);
-      console.warn('STUDIO_VIDEO_CAPTURE_BACKEND=STUDIO_WINDOW_ONLY');
-      return session;
-    }
+    if(clean(error?.message||error).includes('NoSpaceOnDevice'))return startWindow();
     throw error;
   }
   const {rows}=studioQaVideoResult(result);
@@ -5633,7 +5636,11 @@ async function main(){
     // [증거 고정] 공식 스튜디오 보고서는 캡처에 실제 사용된 main 커밋과 실행 커밋이 같을 때만 발급한다.
     const headGuard=assertCurrentStudioWorkflowHead({workflowSha:clean(process.env.GITHUB_SHA)});
     const steps=JSON.parse(fs.readFileSync(clean(a['script']),'utf8'));
-    const rep=await runStudioScript({mcpCommand:clean(a['mcp-command']),expectedStudioName:clean(a['studio-name']),outDir:clean(a['out-dir']),steps,sourceRevision:headGuard.checkoutSha});
+    const recordedBuildSha=clean(a['record-build-sha']);
+    if(recordedBuildSha&&(!studioQaVideoPolicy()||recordedBuildSha!==clean(process.env.STUDIO_VIDEO_ONLY_SOURCE)
+      ||!/^[a-f0-9]{40}$/.test(recordedBuildSha)||!Array.isArray(steps)||steps.length!==1||steps[0]?.type!=='wait'||!Number.isSafeInteger(steps[0]?.ms)||steps[0].ms<60000||steps[0].ms>600000||String(steps[0].ms)!==clean(process.env.STUDIO_VIDEO_ONLY_MS)))
+      throw Error('STUDIO_VIDEO_ONLY_INPUT_INVALID');
+    const rep=await runStudioScript({mcpCommand:clean(a['mcp-command']),expectedStudioName:clean(a['studio-name']),outDir:clean(a['out-dir']),steps,sourceRevision:recordedBuildSha||headGuard.checkoutSha});
     console.log('STUDIO_SCRIPT_ERRORS='+rep.errors.length+' LOG='+rep.log.length);
     if(steps.some(st=>st.type==='motion_export')&&rep.errors.length)process.exitCode=1;
     return;

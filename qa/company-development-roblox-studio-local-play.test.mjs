@@ -2691,7 +2691,12 @@ test('studio-script requires pinned main head and writes same source revision in
   assert.ok(begin>=0&&end>begin);
   assert.ok(mode.includes('assertCurrentStudioWorkflowHead({workflowSha:clean(process.env.GITHUB_SHA)})'));
   assert.ok(mode.indexOf('assertCurrentStudioWorkflowHead')<mode.indexOf('await runStudioScript('));
-  assert.ok(mode.includes('sourceRevision:headGuard.checkoutSha'));
+  assert.ok(mode.includes('sourceRevision:recordedBuildSha||headGuard.checkoutSha'));
+  assert.ok(mode.includes("const recordedBuildSha=clean(a['record-build-sha'])"));
+  const cachedGuard=mode.indexOf('recordedBuildSha!==clean(process.env.STUDIO_VIDEO_ONLY_SOURCE)');
+  assert.ok(cachedGuard>=0&&cachedGuard<mode.indexOf('await runStudioScript('));
+  assert.ok(mode.includes("steps[0]?.type!=='wait'"));
+  assert.ok(mode.includes("throw Error('STUDIO_VIDEO_ONLY_INPUT_INVALID')"));
   assert.ok(script.includes('sourceRevision:clean(sourceRevision)'));
   assert.ok(script.includes("fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1))"));
 });
