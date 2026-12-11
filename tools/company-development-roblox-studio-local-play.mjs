@@ -2898,15 +2898,18 @@ function startStudioWindowRecording(outDir){
   return {input,recorder,closed,failureReason,recordingId:'studio-window-'+pid,startedAt:new Date(startMs).toISOString(),startMs,markers:[]};
 }
 async function startStudioQaVideo(client,studioId,outDir){
+  const startWindow=async()=>{
+    const session=startStudioWindowRecording(outDir);
+    await Promise.race([session.closed.then(()=>{throw Error('STUDIO_FALLBACK_ENCODER_START_FAILED:'+session.failureReason());}),wait(700)]);
+    console.warn('STUDIO_VIDEO_CAPTURE_BACKEND=STUDIO_WINDOW_ONLY');
+    return session;
+  };
+  // Recording-only already pins the newly launched Roblox Studio process. Never start two recording backends.
+  if(/^[a-f0-9]{40}$/.test(clean(process.env.STUDIO_VIDEO_ONLY_SOURCE)))return startWindow();
   let result;
   try{result=await client.call('video_capture',studioQaVideoArgs(client,studioId,true));}
   catch(error){
-    if(clean(error?.message||error).includes('NoSpaceOnDevice')){
-      const session=startStudioWindowRecording(outDir);
-      await Promise.race([session.closed.then(()=>{throw Error('STUDIO_FALLBACK_ENCODER_START_FAILED:'+session.failureReason());}),wait(700)]);
-      console.warn('STUDIO_VIDEO_CAPTURE_BACKEND=STUDIO_WINDOW_ONLY');
-      return session;
-    }
+    if(clean(error?.message||error).includes('NoSpaceOnDevice'))return startWindow();
     throw error;
   }
   const {rows}=studioQaVideoResult(result);
