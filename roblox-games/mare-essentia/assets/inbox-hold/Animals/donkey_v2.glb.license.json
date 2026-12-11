@@ -1,0 +1,36 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "https://quaternius.com/packs/ultimateanimatedanimals.html",
+  "derived": true,
+  "originalFiles": [
+    {
+      "path": "roblox-games/mare-essentia/assets/animals/donkey-rig.glb",
+      "gitBlobSha1": "6b1b3367e6786eddfd00de63f4c261f294d6692c",
+      "sha256": "efdb4fe44c1be4aec162e35427b50d0b5b67aac4a2a34f5e7f34273a72acbd84"
+    }
+  ],
+  "sourceGitBlobSha1": "6b1b3367e6786eddfd00de63f4c261f294d6692c",
+  "sourceDerivedSha256": "efdb4fe44c1be4aec162e35427b50d0b5b67aac4a2a34f5e7f34273a72acbd84",
+  "sourceSha256": "0af9bd7c6aecca7363e43d4ef22ea28233e306ff30c6230ee4a1d2f8f8041b82",
+  "bytes": 1302216,
+  "triangles": 2000,
+  "skinCount": 1,
+  "boneCount": 12,
+  "animations": [
+    "idle",
+    "walk",
+    "trot",
+    "graze",
+    "drink",
+    "shake"
+  ],
+  "modification": "Direct derivative: angle-limited smooth normals on coincident vertices, generated RGB 1024x1024 fiber albedo and projected UV coordinates on coat/mane, material-specific roughness. Original positions, indices, skin weights, skeleton and animation data preserved.",
+  "texture": "1024x1024 RGB PNG, procedural fine-fiber albedo; not palette-indexed",
+  "originalGeometryPreserved": true,
+  "visualQualityApproved": false,
+  "registrationApproved": false,
+  "runtimeVerified": false,
+  "registration": "PENDING_VISUAL_AND_NATIVE_RUNTIME_REVIEW",
+  "derivedGitBlobSha1": "3b62aee38cce345a75ff1f52598801b9ff87e638"
+}
