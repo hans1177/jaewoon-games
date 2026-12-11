@@ -497192,11 +497192,143 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_1cd12891e8535bbab0799c9f",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18260",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "2c27a2b4a6709812a72a4771b0871b7d2e6a1db8",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18260,
+        "baseBranch": "main",
+        "headBranch": "vibe/mare-field-murano-art",
+        "baseSha": "2c27a2b4a6709812a72a4771b0871b7d2e6a1db8",
+        "headSha": "39a84a33cf2cf79d5f97cb42e3146ff231c06a6c",
+        "mergeCommitSha": "395898a0a0a4b82ad5977bcb85d8eaa69ad619b7",
+        "mergedAt": "2026-12-11T05:28:49Z",
+        "authorLogin": "hans1177",
+        "titleHash": "206e0555b61bb0910e2e23ef812f6018f100b177e21007481317736f382ab60b",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/mare-field-murano-art",
+        "candidateSha": "39a84a33cf2cf79d5f97cb42e3146ff231c06a6c"
+      },
+      "changeStats": {
+        "changedFileCount": 12,
+        "codingRelevantFileCount": 6,
+        "addedLineCount": 132,
+        "deletedLineCount": 0,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_calicut_pepper_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_calicut_pepper_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_nagasaki_dejima_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_nagasaki_dejima_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_venice_murano_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_venice_murano_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_nagasaki_dejima.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_nagasaki_dejima.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb.license.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_calicut_pepper_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_nagasaki_dejima_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_venice_murano_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_nagasaki_dejima.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18260",
+        "merge-commit:395898a0a0a4b82ad5977bcb85d8eaa69ad619b7",
+        "base-main:2c27a2b4a6709812a72a4771b0871b7d2e6a1db8"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3765
+    "total": 3766
   }
 }
