@@ -820,7 +820,7 @@ if (refinedRegisterArg) {
   if (target.gameId!=='mare-essentia' || String(target.universeId)!==UNIVERSE_ID ||
       !/^[1-9][0-9]*$/.test(String(target.placeId))) throw Error('REFINED_REGISTER_TARGET_INVALID');
   const file=path.resolve(refinedRegisterPath);
-  const residentMatch=/^(hair_china_female|hair_china_male|hair_korea_female|hair_colonial_female|hair_nordic_female|hair_nordic_male|outfit_italy_vest_male|outfit_italy_vest_female)\.glb$/.exec(path.basename(file));
+  const residentMatch=/^((?:outfit|hair|acc)_[a-z0-9_]+)\.glb$/.exec(path.basename(file));
   const relicMatch=/^((?:weapon-sword|weapon-spear|weapon-cutlass|weapon-doubleaxe|weapon-dagger|weapon-axe|weapon-bow|weapon-hammer|weapon-mace|weapon-crossbow|shield-round|shield-rectangle)-refined)\.glb$/.exec(path.basename(file));
   const match=residentMatch || relicMatch || /^([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb$/.exec(path.basename(file));
   const kind=residentMatch?'People':relicMatch?'Relics':'Naval';
