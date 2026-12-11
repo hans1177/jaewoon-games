@@ -3447,8 +3447,8 @@ if (studioRegrantPath) {
   }
   console.log('MARE_STUDIO_REGRANT_VALIDATED_TARGET_COUNT=' + pendingPermissions.length);
 }
-for (const item of plan) {
-  if (studioReregister && failures.length) break;
+async function registerPlannedItem(item) {
+  if (accountBlocked || (studioReregister && failures.length)) return;
   const id = item.kind + '/' + item.name;
   const storedBytes = await fs.readFile(item.file);
   const originalBytes = item.compressed ? gunzipSync(storedBytes) : storedBytes;
@@ -3456,7 +3456,7 @@ for (const item of plan) {
   if (item.sourceLicense && ((item.stagedLondon || (item.kind === 'Terrain' && item.name.startsWith('veg_'))) ? item.sourceLicense.sha256 : item.sourceLicense.sourceSha256) !== sourceSha256) {
     failures.push(id + ': ORIGINAL_MODEL_SHA256_MISMATCH');
     console.error('ORIGINAL_MODEL_SHA256_MISMATCH', id);
-    continue;
+    return;
   }
   if (blockedHashes.has(sourceSha256)
       || (item.file === reviewedCardReplacementPath && blockedPaths.has(item.file)
@@ -3464,13 +3464,13 @@ for (const item of plan) {
     delete registry.assets[id];
     previousTypeAssets.delete(id); // 차단 원본은 이전 등록 ID로 되돌리지 않는다.
     console.log('REMOVED_IMAGE_SOURCE_EXCLUDED', id);
-    continue;
+    return;
   }
   // [동물 원본] 등록된 이름의 다른 해시를 자동 교체하거나 중복 발급하지 않는다.
   if (approvedAnimalOriginals.has(item.name) && item.kind==='Animals' && registry.assets[id]?.assetId
     && registry.assets[id].sourceSha256!==sourceSha256) {
     failures.push(id+': ANIMAL_EXISTING_ID_SOURCE_CONFLICT');
-    continue;
+    return;
   }
   // [교역품 자동 연습→수정] 승인 SHA가 달라졌을 때만 기존 Image 업로드를 갱신한다.
   // 미승인 변경은 현재 ID를 유지하되 업로드·게임 갱신을 차단한다.
@@ -3478,7 +3478,7 @@ for (const item of plan) {
     if (approvedImages[id] !== sourceSha256) {
       console.log('GOODS_IMAGE_CHANGE_NOT_APPROVED', id);
       if (registry.assets[id]?.assetId) failures.push(id + ': GOODS_APPROVAL_HASH_MISMATCH');
-      continue;
+      return;
     }
     const old = registry.assets[id];
     if (old?.assetId && old.sourceSha256 && old.sourceSha256 !== sourceSha256) {
@@ -3497,12 +3497,12 @@ for (const item of plan) {
       && modelOriginals[id]?.sourceSha256 !== sourceSha256) {
       failures.push(id + ': MODEL_ORIGINAL_REVIEW_REQUIRED');
       console.log('MODEL_ORIGINAL_REVIEW_REQUIRED', id);
-      continue;
+      return;
     }
     if (approvedImages[id] !== sourceSha256) {
       console.log('REGIONAL_CARD_ART_NOT_APPROVED', id);
       if (registry.assets[id]?.assetId) failures.push(id + ': REGIONAL_CARD_ART_APPROVAL_HASH_MISMATCH');
-      continue;
+      return;
     }
     const old = registry.assets[id];
     if (old?.assetId && old.sourceSha256 && old.sourceSha256 !== sourceSha256) {
@@ -3521,16 +3521,16 @@ for (const item of plan) {
         || originalBytes.toString('ascii', 12, 16) !== 'IHDR'
         || originalBytes[24] !== 8 || ![2, 6].includes(originalBytes[25]))) {
       failures.push(id + ': CARD_BATTLE_UI_FULL_COLOR_PNG_REQUIRED');
-      continue;
+      return;
     }
     if (old?.assetId && old.sourceSha256 !== sourceSha256 && (approvedImages[id] || old.sourceSha256 || battleUiArt)) {
       if (approvedImages[id] !== sourceSha256) {
         failures.push(id + (battleUiArt ? ': CARD_BATTLE_UI_APPROVAL_HASH_MISMATCH' : ': NEUTRAL_CARD_ART_APPROVAL_HASH_MISMATCH'));
-        continue;
+        return;
       }
       if (battleUiArt && failures.length) {
         console.log('CARD_BATTLE_UI_REPLACEMENT_DEFERRED_PRIOR_FAILURE', id);
-        continue;
+        return;
       }
       previousTypeAssets.set(id, {...old});
       delete registry.assets[id];
@@ -3543,7 +3543,7 @@ for (const item of plan) {
     // 발급된 번호는 다른 원본의 해시로 재사용하지 않는다.
     failures.push(id + ': MARE_LONDON_EXISTING_ID_SOURCE_MISMATCH');
     console.error('MARE_LONDON_EXISTING_ID_SOURCE_MISMATCH', id);
-    continue;
+    return;
   }
   if (item.assetType === 'Model' && item.sourceLicense) {
     const old = registry.assets[id];
@@ -3564,7 +3564,7 @@ for (const item of plan) {
     if(old?.assetId&&old.sourceSha256&&old.sourceSha256!==sourceSha256){
       if(approvedImages[id]!==sourceSha256){
         console.log('IMAGE_CHANGE_NOT_APPROVED',id);
-        continue;
+        return;
       }
       previousTypeAssets.set(id,{...old});
       delete registry.assets[id];
@@ -3576,7 +3576,7 @@ for (const item of plan) {
     const old = registry.assets[id];
     if (!old?.assetId || old.sourceSha256 !== sourceSha256 || approvedImages[id] !== sourceSha256) {
       failures.push(id + ': MARE_STUDIO_REREGISTER_SOURCE_CHANGED');
-      continue;
+      return;
     }
     previousTypeAssets.set(id, {...old});
     delete registry.assets[id];
@@ -3588,7 +3588,7 @@ for (const item of plan) {
     if (approvedImages[id] !== hash) {
       if (previousTypeAssets.has(id)) failures.push(id + ': IMAGE_REPLACEMENT_APPROVAL_MISSING');
       console.log('SKIP_IMAGE_NOT_HUMAN_APPROVED', id);
-      continue;
+      return;
     }
   }
   let sharedVfxOwnedUpload = false;
@@ -3618,7 +3618,7 @@ for (const item of plan) {
           assetType: 'Image', sourceSha256, usePermissionGranted: false};
         pendingPermissions.push({id, assetId: String(receipt.assetId)});
         console.log('MARE_SHARED_VFX_PERMISSION_PENDING', id, receipt.assetId);
-        continue;
+        return;
       }
       if (String(oldVfx.assetId) === String(receipt.assetId)) {
         if (UNIVERSE_ID !== '10775310508' || oldVfx.source !== item.file
@@ -3633,7 +3633,7 @@ for (const item of plan) {
         if ((grant.successAssetIds || []).map(String).includes(String(receipt.assetId))) {
           oldVfx.usePermissionGranted = true;
           console.log('GRANTED_ASSET', id);
-          continue;
+          return;
         }
         const rejected = (grant.errors || []).find(row => String(row.assetId) === String(receipt.assetId));
         if (rejected?.code !== 'CannotManageAsset')
@@ -3656,7 +3656,7 @@ for (const item of plan) {
         registry.assets[id].sourceSha256 = sourceSha256;
       if (registry.assets[id].usePermissionGranted !== true) pendingPermissions.push({id, assetId: registry.assets[id].assetId});
       console.log('SKIP_ALREADY_REGISTERED', id);
-      continue;
+      return;
     }
     let binary = originalBytes;
     if (binary.length > 20 * 1024 * 1024) throw new Error('FILE_TOO_LARGE');
@@ -3685,14 +3685,14 @@ for (const item of plan) {
         const visit = [...sceneRoots];
         while (visit.length) {
           const index = visit.pop();
-          if (visible.has(index)) continue;
+          if (visible.has(index)) return;
           if (!Number.isInteger(index) || !gltf.nodes?.[index]) throw new Error('INVALID_SCENE_NODE');
           visible.add(index);
           for (const child of gltf.nodes[index].children || []) visit.push(child);
         }
         for (let index = 0; index < (gltf.nodes || []).length; index++) {
           const parent = gltf.nodes[index];
-          if (!(parent.children || []).some(child => sceneRoots.has(child))) continue;
+          if (!(parent.children || []).some(child => sceneRoots.has(child))) return;
           if (visible.has(index)) throw new Error('SCENE_ROOT_HAS_VISIBLE_PARENT');
           parent.children = parent.children.filter(child => !sceneRoots.has(child));
           if (!parent.children.length) delete parent.children;
@@ -3711,14 +3711,14 @@ for (const item of plan) {
         }
         for (const index of indices) {
           const accessor = gltf.accessors[index];
-          if (!accessor || accessor.componentType !== 5125 || accessor.type !== 'SCALAR') continue;
+          if (!accessor || accessor.componentType !== 5125 || accessor.type !== 'SCALAR') return;
           const view = gltf.bufferViews[accessor.bufferView];
           if (!view || view.buffer !== 0 || view.byteStride) throw new Error('UNSUPPORTED_INDEX_LAYOUT');
           const from = (view.byteOffset || 0) + (accessor.byteOffset || 0);
           if (from + accessor.count * 4 > data.length) throw new Error('INVALID_INDEX_RANGE');
           let max = 0;
           for (let i = 0; i < accessor.count; i++) max = Math.max(max, data.readUInt32LE(from + i * 4));
-          if (max > 65535) continue;
+          if (max > 65535) return;
           const shortIndices = Buffer.alloc(accessor.count * 2);
           for (let i = 0; i < accessor.count; i++) shortIndices.writeUInt16LE(data.readUInt32LE(from + i * 4), i * 2);
           const alignedSize = Math.ceil(data.length / 4) * 4;
@@ -3848,9 +3848,37 @@ for (const item of plan) {
     if (/User is moderated/i.test(String(e.message))) {
       accountBlocked = true;
       console.error('REGISTRATION_BLOCKED_ACCOUNT_MODERATED: remaining uploads and permission writes stopped');
-      break;
     }
   }
+}
+// 발급 대기 중 다음 주민을 시작한다. 별도 등록/교체/재개 흐름과 기존 권한 배치는 유지한다.
+const plannedKeys = new Map();
+for (const item of plan) {
+  const id = item.kind + '/' + item.name;
+  plannedKeys.set(id, (plannedKeys.get(id) || 0) + 1);
+}
+const residentUploadLane = !studioReregister && !studioRegrantPath && !refinedPlan ? plan.filter(item => {
+  const id = item.kind + '/' + item.name;
+  return item.kind === 'People' && item.assetType === 'Model' && item.ext === '.glb'
+    && item.sourceLicense?.source === 'owner-directed-original-resident-appearance'
+    && !registry.assets[id] && !previousTypeAssets.has(id) && plannedKeys.get(id) === 1;
+}) : [];
+const alreadyScheduled = new Set(residentUploadLane);
+let nextResident = 0;
+const residentStart = Date.now();
+if (residentUploadLane.length) {
+  async function runResidentUploads() {
+    while (!accountBlocked && nextResident < residentUploadLane.length) {
+      const item = residentUploadLane[nextResident++];
+      await registerPlannedItem(item);
+    }
+  }
+  await Promise.all(Array.from({length: Math.min(6, residentUploadLane.length)}, runResidentUploads));
+  console.log('MARE_RESIDENT_UPLOAD_LANE', residentUploadLane.length, 'ELAPSED_MS', Date.now() - residentStart);
+}
+for (const item of plan) {
+  if (accountBlocked || (studioReregister && failures.length)) break;
+  if (!alreadyScheduled.has(item)) await registerPlannedItem(item);
 }
 // 사용 권한: 공식 BatchGrantPermissionsRequest/Response로 25개씩 부여하고 실제 성공 목록만 기록한다.
 // HTTP 200이라도 일부 assetId가 오류면 그 항목은 승인되지 않은 것으로 유지한다.
