@@ -499669,11 +499669,177 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_2b91ac2be23ca31bf7374a25",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18306",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "73de0973fb4438f8e7cc13da509810fe346651c5",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18306,
+        "baseBranch": "main",
+        "headBranch": "vibe/mare-studio-video-only-pinned-build",
+        "baseSha": "73de0973fb4438f8e7cc13da509810fe346651c5",
+        "headSha": "5e0b5e2e98437001b02d3ea0c0690dad49d06028",
+        "mergeCommitSha": "de826e74de65a125f46385fee17ea8728b46fdef",
+        "mergedAt": "2026-12-11T07:44:24Z",
+        "authorLogin": "hans1177",
+        "titleHash": "909e5d9cc56cd7ebb5e785cc798ff2670684527495cf491d97f97bc1c2b53ee4",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/mare-studio-video-only-pinned-build",
+        "candidateSha": "5e0b5e2e98437001b02d3ea0c0690dad49d06028"
+      },
+      "changeStats": {
+        "changedFileCount": 33,
+        "codingRelevantFileCount": 19,
+        "addedLineCount": 453,
+        "deletedLineCount": 62,
+        "changedFiles": [
+          ".github/workflows/devloop-studio.yml",
+          "qa/company-development-roblox-studio-local-play.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_brazil_far.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_brazil_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_brazil_mid.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_brazil_mid.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_cape_far.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_cape_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_cape_mid.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_cape_mid.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_caribbean_far.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_caribbean_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_channel_far.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_channel_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_gulf_mexico_far.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_gulf_mexico_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_far.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_mid.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_mid.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_west_far.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_west_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_north_pacific_far.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_north_pacific_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_pacific_south_america_far.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_pacific_south_america_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_china_far.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_china_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_pacific_far.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_pacific_far.glb.license.json",
+          "tools/company-development-roblox-studio-local-play.mjs",
+          "tools/vibe2-asset-production-plan.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-studio.yml",
+          "qa/company-development-roblox-studio-local-play.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_brazil_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_brazil_mid.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_cape_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_cape_mid.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_caribbean_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_channel_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_gulf_mexico_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_mid.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_west_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_north_pacific_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_pacific_south_america_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_china_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_pacific_far.glb.license.json",
+          "tools/company-development-roblox-studio-local-play.mjs",
+          "tools/vibe2-asset-production-plan.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18306",
+        "merge-commit:de826e74de65a125f46385fee17ea8728b46fdef",
+        "base-main:73de0973fb4438f8e7cc13da509810fe346651c5"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3782
+    "total": 3783
   }
 }
