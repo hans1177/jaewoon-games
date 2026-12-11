@@ -766,7 +766,7 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             continue
         entry = registry.get(kind + "/" + asset, {})
         if (exact_model_file(asset, kind) or model_intake(asset, kind)
-                or re.fullmatch(r"[1-9][0-9]*", str(entry.get("assetId", "")))):
+                or (entry.get("assetType") == "Model" and re.fullmatch(r"[1-9][0-9]*", str(entry.get("assetId", ""))))):
             outstanding.pop(asset)
     def model_connection(asset, kind):
         key = kind + "/" + asset
@@ -775,7 +775,7 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
         entry = model_intake(asset, kind)
         if registered(asset, kind):
             state = "ID_MAPPED_RUNTIME_UNVERIFIED" if exact_ids.get(key) == rid else "REGISTERED_MAPPING_MISSING_OR_MISMATCH"
-        elif re.fullmatch(r"[1-9][0-9]*", rid):
+        elif receipt.get("assetType") == "Model" and re.fullmatch(r"[1-9][0-9]*", rid):
             state = "REGISTRATION_OR_RIGHTS_PENDING"
         elif entry or exact_model_file(asset, kind):
             state = "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING"
