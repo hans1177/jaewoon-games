@@ -1024,10 +1024,7 @@ function VoyageScene.play(info)
 			autoBtn.Text = if autoOn then "🎮 직접 조종" else "⚓ 자동 항해"
 			if modeBadge then modeBadge.Text = if autoOn then "자동 항해" else "직접 조종" end
 		end)
-		-- 목적지 깃발(멀리서도 보이는 빛기둥)
-		local beacon = part(folder, Vector3.new(5, 160, 5), CFrame.new(helmDest + Vector3.new(0, 80, 0)), Color3.fromRGB(255, 205, 90), Enum.Material.Neon)
-		beacon.Name = "DestBeacon"
-		beacon.Transparency = 0.35
+		-- 목적지 안내는 아래 공통 빌보드와 해도를 사용한다. 별도 네온 파츠는 만들지 않는다.
 	end
 
 	-- 조명 저장 후 바다 분위기로 바꾼다
@@ -1716,7 +1713,7 @@ function VoyageScene.play(info)
 		beacon = Instance.new("Attachment")
 		beacon.Name = "VoyageDestinationBeacon"
 		beacon.Parent = workspace.Terrain
-		beacon.WorldPosition = endPos + Vector3.new(0, 4, 0)
+		beacon.WorldPosition = (if helm then helmDest else endPos) + Vector3.new(0, 4, 0)
 		folder.Destroying:Connect(function() if beacon then beacon:Destroy() end end)
 		local bb = Instance.new("BillboardGui")
 		bb.Name = "BeaconBillboard"
@@ -1732,11 +1729,13 @@ function VoyageScene.play(info)
 		pillar.Position = UDim2.new(0.5, 0, 0, 40)
 		pillar.Size = UDim2.new(0, 16, 1, -40)
 		pillar.BackgroundColor3 = Color3.fromRGB(255, 214, 110)
-		pillar.BackgroundTransparency = 0.62
+		pillar.BackgroundTransparency = 1
 		pillar.BorderSizePixel = 0
 		local okIdsB, IdsB = pcall(function() return require(script.Parent:WaitForChild("AssetIds", 3)) end)
 		local beam = okIdsB and IdsB["CardArt/ui_quest_beacon"]
-		if beam then pillar.Image = "rbxassetid://" .. tostring(beam); pillar.BackgroundTransparency = 1 end
+		-- 승인 원화가 없으면 불투명 사각형 대신 목적지 이름과 가장자리 안내만 남긴다.
+		pillar.Visible = beam ~= nil
+		if beam then pillar.Image = "rbxassetid://" .. tostring(beam) end
 		pillar.Parent = bb
 		local pg = Instance.new("UIGradient")
 		pg.Rotation = 90
@@ -1810,7 +1809,7 @@ function VoyageScene.play(info)
 					local cx, cy = vp.X / 2, vp.Y / 2
 					local dx, dy = sp.X - cx, sp.Y - cy
 					if sp.Z < 0 then dx, dy = -dx, -dy end
-					local k = math.min((cx - 90) / math.max(1, math.abs(dx)), (cy - 40) / math.max(1, math.abs(dy)))
+					local k = math.min(math.max(0, cx - 90) / math.max(1, math.abs(dx)), math.max(0, cy - 40) / math.max(1, math.abs(dy)))
 					edgeArrow.Position = UDim2.fromOffset(cx + dx * k, cy + dy * k)
 					local arrow = if math.abs(dx) > math.abs(dy) then (if dx > 0 then "▶" else "◀") else (if dy > 0 then "▼" else "▲")
 					edgeArrow.Text = arrow .. " " .. tostring(info.toName or "목적지") .. string.format(" · %d일", leftDays)
