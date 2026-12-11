@@ -1358,8 +1358,64 @@ def rig(src, out, game, skeleton):
     ib = g.add_accessor(inverse.transpose(0, 2, 1).reshape(-1, 16), 5126, "MAT4")
     j["skins"] = [{"name": "VibeArticulatedRig", "joints": list(range(joint_start, joint_start + len(names))),
                    "skeleton": joint_start, "inverseBindMatrices": ib}]
+    # 선택형 표면 거리 리깅: 실제 삼각형 연결을 따라 관절 영향이 전달된다.
+    # 떨어진 부품이 공간상 가까워도 연결되지 않은 면으로 영향이 새지 않는다.
+    weight_mode = skeleton.get("weightMode", "distance")
+    if weight_mode not in ("distance", "surface"):
+        raise ValueError("지원하지 않는 스킨 가중치 방식")
+    surface_distances = None
+    surface_info = None
+    if weight_mode == "surface":
+        import heapq
+        if len(all_pos) > 40000 or len(faces) > 40000:
+            raise ValueError("표면 거리 리깅 작업량 초과")
+        vertices, weld = np.unique(all_pos, axis=0, return_inverse=True)
+        weld = weld.reshape(-1)
+        triangles, offset = [], 0
+        for p, pos in zip(prims, positions):
+            ix = g.accessor(p["indices"]).astype(np.int64) if "indices" in p else np.arange(len(pos))
+            if not len(ix) or len(ix)%3 or ix.min()<0 or ix.max()>=len(pos):
+                raise ValueError("표면 거리 삼각형 인덱스 오류")
+            triangles.append(weld[offset+ix.reshape(-1,3)])
+            offset += len(pos)
+        tri = np.concatenate(triangles)
+        edges = np.unique(np.sort(np.concatenate((tri[:,[0,1]],tri[:,[1,2]],tri[:,[2,0]])),axis=1),axis=0)
+        graph = [[] for _ in vertices]
+        for u,v in edges:
+            if u==v:
+                continue
+            cost=float(np.linalg.norm(vertices[u]-vertices[v]))
+            graph[u].append((int(v),cost))
+            graph[v].append((int(u),cost))
+        # 관절마다 가장 가까운 표면 정점을 시작점으로 지정하고 최단 표면 거리를 계산.
+        # UV/재질 이음의 동일 좌표는 같은 정점으로 취급해 가중치 불연속을 방지한다.
+        distances=np.full((len(vertices),len(names)),np.inf)
+        seeds=[]
+        for i,point in enumerate(points):
+            direct=np.linalg.norm(vertices-point,axis=1)
+            seed=int(np.argmin(direct))
+            seeds.append(seed)
+            dist=distances[:,i]
+            dist[seed]=direct[seed]
+            queue=[(float(dist[seed]),seed)]
+            while queue:
+                d,u=heapq.heappop(queue)
+                if d>dist[u]:
+                    continue
+                for v,cost in graph[u]:
+                    nd=d+cost
+                    if nd<dist[v]:
+                        dist[v]=nd
+                        heapq.heappush(queue,(nd,v))
+        if not np.isfinite(distances).any(axis=1).all():
+            raise ValueError("관절 시작점이 없는 분리 메시: 관절 배치 필요")
+        surface_distances=distances[weld]
+        surface_info={"surfaceVertices":len(vertices),"surfaceEdges":len(edges),
+                      "jointSeedVertices":seeds,"unreachableJointVertexPairs":int(np.isinf(distances).sum()),
+                      "exactPositionWeld":True}
     influences = np.zeros(len(names), dtype=np.int64)
     multi = 0
+    vertex_offset=0
     for p, pos in zip(prims, positions):
         # 연속 거리장 기반 상위 4개 관절 가중치. 메시/UV/재질의 원본 접근자는 그대로 유지.
         # 종별 의미와 접지는 명시 관절 위치 및 후속 실제 동작 검사에서 확인한다.
@@ -1369,7 +1425,10 @@ def rig(src, out, game, skeleton):
         k = min(4, len(names))
         for start in range(0, len(pos), 8192):
             stop = min(start + 8192, len(pos))
-            dist = np.linalg.norm(pos[start:stop, None, :] - points[None, :, :], axis=2)
+            if surface_distances is None:
+                dist = np.linalg.norm(pos[start:stop, None, :] - points[None, :, :], axis=2)
+            else:
+                dist = surface_distances[vertex_offset+start:vertex_offset+stop]
             order = np.argsort(dist, axis=1, kind="stable")[:, :k]
             near = np.take_along_axis(dist, order, axis=1)
             w = 1.0 / np.maximum(near, extent * .015) ** 4
@@ -1379,6 +1438,7 @@ def rig(src, out, game, skeleton):
             ids[start:stop, :k], weights[start:stop, :k] = order, w
         if not np.isfinite(weights).all() or not np.allclose(weights.sum(axis=1), 1.0, atol=1e-6):
             raise ValueError("가중치 정규화 실패")
+        vertex_offset += len(pos)
         active = weights > .005
         multi += int((active.sum(axis=1) > 1).sum())
         np.add.at(influences, ids[active], 1)
@@ -1707,7 +1767,8 @@ def rig(src, out, game, skeleton):
             "rigAuthoring": {"joints": names, "parents": parents, "meshLocalPositions": points.tolist(),
                              "influencedVertices": influences.tolist(), "multiWeightedVertices": multi,
                              "animationCount": len(motion_evidence), "motions": motion_evidence, "fittedLandmarks": fitted,
-                             "method": "DISTANCE_WEIGHTED_EXPLICIT_OR_RELATIVE_LANDMARKS"},
+                             "method": "SURFACE_GEODESIC_LANDMARKS" if weight_mode=="surface" else "DISTANCE_WEIGHTED_EXPLICIT_OR_RELATIVE_LANDMARKS",
+                             "surfaceBinding":surface_info},
             "registrationStatus": "HOLD_VISUAL_FIT_QA", "nativeVisualQa": "UNVERIFIED",
             "motionQa": "UNVERIFIED", "productionVerified": False}
     out.parent.mkdir(parents=True, exist_ok=True)
