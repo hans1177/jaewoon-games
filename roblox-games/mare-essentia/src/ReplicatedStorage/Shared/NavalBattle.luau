@@ -4266,20 +4266,26 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			focusBounds.MinSize = Vector2.zero
 			focusFrame.Position = UDim2.fromScale(0.5, 0.5)
 			-- 넓은 전투판에서는 조작 열에서 최근 전황을 펼쳐 본다.
-			local logBox = Instance.new("TextLabel")
+			local logBox = Instance.new("ScrollingFrame")
 			logBox.Name = "BattleLog"
-			logBox.Position = if compactCards then UDim2.fromScale(0.39, 0.16) else UDim2.fromScale(0.78, 0.19)
-			logBox.Size = if compactCards then UDim2.fromScale(0.59, 0.52) else UDim2.fromScale(0.20, 0.50)
+			logBox.Position = if shortCardLandscape then UDim2.new(0.42, 0, 0, cardLayout.top) elseif compactCards then UDim2.fromScale(0.39, 0.16) else UDim2.fromScale(0.78, 0.19)
+			logBox.Size = if shortCardLandscape then UDim2.new(0.56, 0, 1, -cardLayout.top - 8) elseif compactCards then UDim2.fromScale(0.59, 0.52) else UDim2.fromScale(0.20, 0.50)
 			logBox.BackgroundColor3 = CardTheme.leather
 			logBox.BackgroundTransparency = 0
 			logBox.BorderSizePixel = 0
-			logBox.Font = Enum.Font.Gotham
-			logBox.TextColor3 = Color3.fromRGB(226, 208, 170)
-			logBox.TextSize = 14
-			logBox.TextWrapped = true
-			logBox.TextXAlignment = Enum.TextXAlignment.Left
-			logBox.TextYAlignment = Enum.TextYAlignment.Bottom
-			logBox.Text = t("아직 전황 기록이 없어요", "No battle events yet")
+			logBox.ScrollingDirection = Enum.ScrollingDirection.Y
+			logBox.AutomaticCanvasSize = Enum.AutomaticSize.Y
+			logBox.CanvasSize = UDim2.new()
+			logBox.ScrollBarThickness = 6
+			logBox.Active = true
+			local logText = label(logBox, t("아직 전황 기록이 없어요", "No battle events yet"), 14, Color3.fromRGB(226, 208, 170))
+			logText.Size = UDim2.new(1, -12, 0, 0)
+			logText.AutomaticSize = Enum.AutomaticSize.Y
+			logText.TextWrapped = true
+			logText.TextScaled = false
+			logText.TextXAlignment = Enum.TextXAlignment.Left
+			logText.TextYAlignment = Enum.TextYAlignment.Top
+			logText.ZIndex = 33
 			logBox.Parent = g
 			logBox.Visible = false
 			logBox.ZIndex = 32
@@ -4303,9 +4309,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				menu.Visible = false
 				if logBox.Visible and logMode == modeName then logBox.Visible = false; return end
 				logMode = modeName
-				logBox.Text = if modeName == "rules" then RULES_TEXT
+				logText.Text = if modeName == "rules" then RULES_TEXT
 					elseif #lines > 0 then table.concat(lines, "\n\n") else t("아직 전황 기록이 없어요", "No battle events yet")
-				logBox.TextYAlignment = if modeName == "rules" then Enum.TextYAlignment.Top else Enum.TextYAlignment.Bottom
+				logBox.CanvasPosition = Vector2.zero
 				logBox.Visible = true
 			end
 			local logBtn = mkSide(t("전황 기록", "Battle Log"), 0.83, CardTheme.leather, "Menu/codex", function() showLog("log") end)
@@ -4349,6 +4355,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			autoBtn.Activated:Connect(function() menu.Visible = false end)
 			local logPad = Instance.new("UIPadding")
 			logPad.PaddingLeft, logPad.PaddingRight, logPad.PaddingBottom = UDim.new(0, 8), UDim.new(0, 6), UDim.new(0, 6)
+			logPad.PaddingTop = UDim.new(0, 8)
 			logPad.Parent = logBox
 			frameEdge(logBox, brass, 6)
 			info:GetPropertyChangedSignal("Text"):Connect(function()
@@ -4356,7 +4363,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				if txt == "" or txt == lines[#lines] or string.find(txt, "카드를 눌러", 1, true) or string.find(txt, "Your turn", 1, true) then return end
 				table.insert(lines, txt)
 				while #lines > 5 do table.remove(lines, 1) end
-				if logMode == "log" then logBox.Text = table.concat(lines, "\n\n") end
+				if logMode == "log" then logText.Text = table.concat(lines, "\n\n") end
 			end)
 		end
 		-- [확대 카드] 어두운 배경을 터치하면 선택을 취소하고 기존 카드 대전으로 돌아간다.
@@ -5403,6 +5410,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					table.clear(dragConns)
 					local wasDragging = ghost ~= nil
 					if ghost then ghost:Destroy() ghost = nil end
+					if wasDragging and handFrame.Parent then handFrame.ScrollingEnabled = true end
 					dragInput, dragStart = nil, nil
 					-- 카드가 제거되는 경우 연결과 복제본만 정리한다.
 					if not pos or not wasDragging or not b.Parent or finished or not g.Parent then return end
@@ -5440,6 +5448,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							closeCardCodex()
 							dropHint(c)
 							ghost = b:Clone()
+							handFrame.ScrollingEnabled = false
 							ghost.Name = "DragGhost"
 							ghost.Active, ghost.Interactable = false, false
 							ghost.SelectedCardScale.Scale = 1
