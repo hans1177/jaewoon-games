@@ -1460,3 +1460,50 @@ with tempfile.TemporaryDirectory() as d:
   const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('공용 전투 자세 제작: 연타·패링·반격 및 사지 분리', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode();raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+joints=[{"name":"Root","parent":None,"position":[0,1.65,0]}]
+for side,tag in ((-1,"L"),(1,"R")):
+ for name,parent,x,y,z in (("Hip","Root",.55,1.4,0),("Knee","Hip"+tag,.55,.7,.28),("Foot","Knee"+tag,.55,0,0),("Shoulder","Root",.45,1.85,0),("Elbow","Shoulder"+tag,.78,1.85,.25),("Hand","Elbow"+tag,1.11,1.85,0)):
+  joints.append({"name":name+tag,"parent":parent,"position":[side*x,y,z]})
+pos=[];tri=[]
+for row in joints:
+ x,y,z=row["position"];k=len(pos)
+ pos.extend([[x-.045,y,z],[x+.045,y,z],[x,y+.055,z+.03]])
+ tri.extend([k,k+1,k+2])
+b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":b.add_accessor(n.array(pos),5126,"VEC3",34962,True)},"indices":b.add_accessor(n.array(tri),5123,"SCALAR",34963)}]
+source=b.to_bytes()
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d);src=root/"source.glb";src.write_bytes(source)
+ for mode in ("strike","combo","parry","counter","moving"):
+  combat={"mode":"counter" if mode=="moving" else mode}
+  clip={"name":"Action","duration":1.5,"loop":False,"combat":combat}
+  if mode=="moving":clip["gait"]={"mode":"dodge"}
+  spec={"joints":joints,"motions":[clip]}
+  out=root/"assets/inbox-hold"/(mode+".glb")
+  with patch.object(g,"approved_original",return_value=(source,{"sha256":hashlib.sha256(source).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+   result=g.rig(src,out,root,spec)
+  e=result["rigAuthoring"]["motions"][0]; evidence=e["proceduralCombat"]
+  assert len(evidence["chains"])==2 and evidence["hits"]==(3 if mode=="combo" else 1)
+  assert not evidence["weaponGeometryVerified"] and not evidence["damageAuthority"]
+  assert len(evidence["poseEvents"])==(3 if mode=="combo" else 2)
+  assert all(row["meanErrorAfter"]<row["meanErrorBefore"]*.45+1e-8 for row in e["contactCorrection"])
+  q=g.Glb.load(out);sc=g.Scene(q);anim=q.j["animations"][0];ids=q.j["skins"][0]["joints"]
+  assert len(anim["channels"])==(8 if mode=="moving" else 4)
+  assert all(ch["target"]["node"]!=ids[0] and ch["target"]["path"]=="rotation" for ch in anim["channels"])
+  finish=sc.sample(anim,1.5)
+  assert all(abs(finish[node]["rotation"][3])>.99999 for node in finish)
+  assert src.read_bytes()==source and not result["productionVerified"]
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
