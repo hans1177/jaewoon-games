@@ -922,6 +922,56 @@ jobs:
             try {
               if ($videoOnly -and @(Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue).Count) { throw 'STUDIO_VIDEO_ONLY_EXISTING_STUDIO_OPEN' }
               $studioProcess = Start-Process -FilePath $studio -ArgumentList @($env:MARE_PLACE) -PassThru
+              # Confirm only Roblox's informational compatibility-to-voxel notice on the process we launched.
+              if ($videoOnly) {
+                try {
+                  Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+                  $ui = [System.Windows.Automation.AutomationElement]::RootElement
+                  $scope = [System.Windows.Automation.TreeScope]
+                  $owner = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ProcessIdProperty),([int]$studioProcess.Id)
+                  $noticeTitles = @('조명 기술 마이그레이션','Lighting Technology Migration')
+                  $noticeHeadings = @('호환성에서 복셀 조명으로의 마이그레이션','Migration from Compatibility to Voxel Lighting','Compatibility to Voxel Lighting Migration')
+                  for ($poll = 0; $poll -lt 16 -and -not $studioProcess.HasExited; $poll++) {
+                    $matches = @()
+                    foreach ($window in $ui.FindAll($scope::Children,$owner)) {
+                      $isNotice = $window.Current.Name -cin $noticeTitles
+                      $headingFound = $false
+                      $buttons = @()
+                      foreach ($child in $window.FindAll($scope::Descendants,$owner)) {
+                        if ($child.Current.Name -cin $noticeTitles -and $child.Current.ControlType -eq [System.Windows.Automation.ControlType]::Window) {
+                          $matches += $child
+                        }
+                        if ($isNotice -and $child.Current.Name -cin $noticeHeadings) { $headingFound = $true }
+                        if ($isNotice -and $child.Current.Name -cin @('계속','Continue') -and
+                            $child.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button -and
+                            $child.Current.IsEnabled -and -not $child.Current.IsOffscreen) { $buttons += $child }
+                      }
+                      if ($isNotice -and $headingFound -and $buttons.Count -eq 1) { $matches += $window }
+                    }
+                    if ($matches.Count -eq 1) {
+                      $heading = $false
+                      $actions = @()
+                      foreach ($control in $matches[0].FindAll($scope::Descendants,$owner)) {
+                        if ($control.Current.Name -cin $noticeHeadings) { $heading = $true }
+                        if ($control.Current.Name -cin @('계속','Continue') -and
+                            $control.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button -and
+                            $control.Current.IsEnabled -and -not $control.Current.IsOffscreen) { $actions += $control }
+                      }
+                      $invoke = $null
+                      if ($heading -and $actions.Count -eq 1 -and
+                          $actions[0].TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$invoke)) {
+                        $invoke.Invoke()
+                        Write-Host 'STUDIO_LIGHTING_MIGRATION_NOTICE_DISMISSED'
+                        break
+                      }
+                    }
+                    $studioProcess.Refresh()
+                    Start-Sleep -Milliseconds 500
+                  }
+                } catch {
+                  Write-Warning ('STUDIO_LIGHTING_NOTICE_UI_UNAVAILABLE:' + $_.Exception.GetType().Name)
+                }
+              }
               if (($checkMainFreshness -or $videoOnly) -and $env:CAP_GAME -ceq 'mare-essentia' -and $env:STUDIO_PORT_BATCH -eq '0') {
                 $env:MARE_QA_STUDIO_PID = [string]$studioProcess.Id
                 $env:MARE_QA_STUDIO_EXE = $studio
