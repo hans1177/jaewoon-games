@@ -148,6 +148,16 @@ for key, list in {
 end
 
 
+-- [공용 항구 건축] 등록된 대표 항구 원본의 동일 문화권·동일 역할 재사용.
+-- 다른 문화권 및 고유 원더·궁전·특산품은 대체하지 않는다.
+local TOWN_REUSE_PORTS = { britain = "london", colonial = "veracruz", creole = "havana", brick = "amsterdam" }
+local TOWN_REUSE_SLOTS = {
+	house_1 = true, house_2 = true, house_3 = true,
+	bld_market_stalls = true, bld_granary = true, bld_warehouse = true,
+	bld_dock_shed = true, bld_lighthouse = true, street_lamp = true,
+	bld_well = true, bld_mill = true,
+}
+
 -- 15세기 말 문화권별 기본 머리쓰개. 후대 삼각모는 현재 시대에서만 유지한다.
 -- 이 표는 역사적 배경에 맞는 기본 분류다. 정밀 R15 메시가 승인되면 같은 문화권 항목에 연결한다.
 local HEADWEAR_15C = {
@@ -273,4 +283,4 @@ for culture, architecture in HOUSE_ARCH do
 end
 
 
-return { MED = MED, STYLE = STYLE, REGION = REGION, PROFILE = PROFILE, OUTFIT = OUTFIT, HEADWEAR_15C = HEADWEAR_15C }
+return { MED = MED, STYLE = STYLE, REGION = REGION, PROFILE = PROFILE, OUTFIT = OUTFIT, HEADWEAR_15C = HEADWEAR_15C, TOWN_REUSE_PORTS = TOWN_REUSE_PORTS, TOWN_REUSE_SLOTS = TOWN_REUSE_SLOTS }
