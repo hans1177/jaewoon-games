@@ -138,7 +138,8 @@ test('필살기 단일 버튼과 직업별 자동 지원·합동 필살기', () 
 
 test('start artwork is a single registered full scene with a heading scrim', () => {
   const start = game.slice(game.indexOf('local titleGui = overlayGui("TitleBackdrop", 1)'), game.indexOf('local titlePanel = Instance.new("Frame")'));
-  assert.match(start, /AssetIds\["CardArt\/event_title_ship"\]/);
+  assert.match(start, /AssetIds\["CardArt\/event_title_sea"\]/);
+  assert.doesNotMatch(start, /event_title_ship|ship\.Name = "TitleShip"/);
   assert.match(start, /TitleHeadingScrim/);
   assert.doesNotMatch(start, /TitlePaintedShip|TitleForegroundWater/);
 });
@@ -155,4 +156,14 @@ test('opening action controls sit above content overflow without weakening save 
   assert.match(intro, /face\.BackgroundTransparency = 1/);
   assert.match(intro, /face\.Visible = loaded/);
   assert.match(intro, /face ~= nil and face\.IsLoaded/);
+});
+
+test('starter card fan uses the registered back and coin stays with the captain panel', () => {
+  const fan = game.slice(game.indexOf('local function miniCard('), game.indexOf('function H.showCardFan('));
+  assert.match(fan, /AssetIds\["CardArt\/battle_card_back"\]/);
+  assert.match(fan, /art\.Parent = back/);
+  assert.match(fan, /art\.IsLoaded/);
+  assert.match(game, /H\.hudCoin = hudText\(card, UDim2\.fromOffset\(70, 77\)/);
+  assert.match(game, /H\.hudCoin\.Text = H\.commas\(p\.coins\)/);
+  assert.doesNotMatch(game, /captainFundsBadge|captainFundsText/);
 });
