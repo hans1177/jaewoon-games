@@ -587,17 +587,19 @@ test('reviewed resident artifact intake uses existing candidate and registrar wi
   const r=JSON.parse(rd('roblox-games/mare-essentia/assets/inbox-hold/People/resident-trial-review.json'));
   assert.equal(r.scope,'LOCAL_SOURCE_RENDER_ONLY');
   assert.equal(r.nativeRuntimeVerified,false);
-  const names=['hair_china_female','hair_china_male','hair_korea_female','hair_colonial_female','hair_nordic_female','hair_nordic_male','outfit_italy_vest_male','outfit_italy_vest_female'];
   const rule=JSON.parse(rd('company-learning/platform-release-roadmap.json')).assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial;
-  assert.ok(r.candidates.length>0&&r.candidates.length<=names.length);
-  assert.equal(new Set(r.candidates.map(x=>x.name)).size,r.candidates.length);
-  assert.ok(r.candidates.every(x=>names.includes(x.name)&&rule.allowedAssetKeys.includes('People/'+x.name)));
-  for(const name of names){
-    assert.ok(flow.includes(name));
-    assert.ok(rd('tools/devloop/register_asset.py').includes('People/'+name));
-    assert.ok(rd('tools/devloop/glb_preview.py').includes(name));
-    assert.ok(rd('tools/mare-essentia-upload-assets.mjs').includes(name));
-  }
+  const validName=/^(?:outfit|hair|acc)_[a-z0-9_]+$/;
+  const candidateNames=r.candidates.map(x=>x.name);
+  assert.ok(candidateNames.length>0);
+  assert.equal(new Set(candidateNames).size,candidateNames.length);
+  assert.ok(candidateNames.every(name=>validName.test(name)&&rule.allowedAssetKeys.includes('People/'+name)));
+  assert.match(flow,/for k in resident_rule\.get\('allowedAssetKeys'/);
+  assert.match(flow,/issubset\(set\(rule\['allowedAssetKeys'\]\)\)/);
+  assert.match(rd('tools/devloop/register_asset.py'),/not in resident_rule\.get\("allowedAssetKeys", \[\]\)/);
+  assert.match(rd('tools/mare-essentia-upload-assets.mjs'),/MODEL_REFINEMENT_UNIFIED_PREFLIGHT/);
+  assert.match(rd('tools/devloop/glb_preview.py'),/PROJECT_ORIGINAL_ART/);
+  for (const name of ['hair_future_female','outfit_future_vest','acc_future_cap']) assert.ok(validName.test(name));
+  for (const name of ['../acc_a','weapon_sword','People/hair_a']) assert.ok(!validName.test(name));
   assert.match(rd('tools/devloop/register_asset.py'),/geometry=p\.stem\.startswith\("outfit_"\)/);
   assert.match(rd('tools/devloop/glb_preview.py'),/originalGeometryAndTextureBytesPreserved/);
   for(const row of r.candidates){
