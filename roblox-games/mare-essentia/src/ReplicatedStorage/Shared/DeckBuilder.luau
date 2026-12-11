@@ -239,18 +239,13 @@ function DeckBuilder.build(parent, ctx)
 	-- [연습게임 창] 실제 카드 규칙을 바꾸지 않는 터치 안내·시작 확인 UI.
 	practicePanel = Instance.new("Frame")
 	practicePanel.Name = "CardPracticeWindow"
-	practicePanel.AnchorPoint = Vector2.new(0.5, 0.5)
-	practicePanel.Position = UDim2.fromScale(0.5, 0.49)
-	practicePanel.Size = UDim2.fromScale(0.91, 0.70)
+	practicePanel.Size = UDim2.fromScale(1, 1)
+	practicePanel.Active = true
 	practicePanel.BackgroundColor3 = PAPER
 	practicePanel.BorderSizePixel = 0
 	practicePanel.Visible = false
 	practicePanel.ZIndex = 35
 	practicePanel.Parent = root
-	local practiceLimit = Instance.new("UISizeConstraint")
-	practiceLimit.MaxSize = Vector2.new(520, 310)
-	practiceLimit.Parent = practicePanel
-	corner(practicePanel, 12)
 	local practiceArtId = ctx.AssetIds["CardArt/ui_parchment"]
 	if practiceArtId then
 		local practiceArt = Instance.new("ImageLabel")
@@ -272,7 +267,12 @@ function DeckBuilder.build(parent, ctx)
 	practiceHelp.Position = UDim2.fromScale(0.07, 0.25)
 	practiceHelp.Size = UDim2.fromScale(0.86, 0.48)
 	practiceHelp.TextXAlignment = Enum.TextXAlignment.Left
-	practiceHelp.TextYAlignment = Enum.TextYAlignment.Top
+	practiceHelp.TextYAlignment = Enum.TextYAlignment.Center
+	practiceHelp.TextWrapped = true
+	practiceHelp.TextScaled = true
+	local helpLimit = Instance.new("UITextSizeConstraint")
+	helpLimit.MaxTextSize = 25
+	helpLimit.Parent = practiceHelp
 	practiceHelp.ZIndex = 37
 	local practiceCancel = button(practicePanel, "돌아가기", REMOVE, 16, function() practicePanel.Visible = false end)
 	practiceCancel.Position = UDim2.fromScale(0.07, 0.79)
@@ -314,8 +314,9 @@ function DeckBuilder.build(parent, ctx)
 		if rounded then rounded:Destroy() end
 		return art
 	end
-	buttonArt(practiceGo, "ui_button_ink")
-	buttonArt(practiceCancel, "ui_button_ink")
+	-- 안내 하단은 장식보다 문구가 먼저 보이게 한다.
+	practiceGo.TextColor3 = Color3.fromRGB(255, 246, 227)
+	practiceCancel.TextColor3 = Color3.fromRGB(255, 246, 227)
 
 	-- ── 가운데: 왼쪽 컬렉션 / 오른쪽 덱 ──
 	local body = Instance.new("Frame")
@@ -330,8 +331,9 @@ function DeckBuilder.build(parent, ctx)
 		top.Position = UDim2.fromOffset(8, 6 + safeTop)
 		local contentTop = 12 + safeTop + top.AbsoluteSize.Y
 		body.Position = UDim2.fromOffset(8, contentTop)
-		body.Size = UDim2.new(1, -16, 1, -contentTop - 56)
+		body.Size = UDim2.new(1, -16, 1, -contentTop - (if bottom.Visible then 56 else 8))
 	end
+	bottom:GetPropertyChangedSignal("Visible"):Connect(layoutBodyBounds)
 	top:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBodyBounds)
 	root:GetPropertyChangedSignal("AbsolutePosition"):Connect(layoutBodyBounds)
 	local insetConnection = GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(layoutBodyBounds)
@@ -391,6 +393,7 @@ function DeckBuilder.build(parent, ctx)
 	deckCover.Size = UDim2.fromScale(0.90, 0.78)
 	deckCover.BackgroundTransparency = 1
 	deckCover.ScaleType = Enum.ScaleType.Fit
+	deckCover.ZIndex = 3
 	deckCover.Parent = coverCard
 	local leaderFrameId = ctx.AssetIds["CardArt/ui_ops_leader_frame"]
 	if leaderFrameId then
@@ -410,7 +413,7 @@ function DeckBuilder.build(parent, ctx)
 	coverName.Size = UDim2.fromScale(0.88, 0.16)
 	coverName.Font = Enum.Font.Antique
 	coverName.TextScaled = true
-	coverName.ZIndex = 3
+	coverName.ZIndex = 4
 	local coverNameLimit = Instance.new("UITextSizeConstraint")
 	coverNameLimit.MaxTextSize = 18
 	coverNameLimit.Parent = coverName
@@ -462,10 +465,22 @@ function DeckBuilder.build(parent, ctx)
 	start.Position = UDim2.fromScale(0.68, 1)
 	start.Size = UDim2.new(0.27, 0, 0, 44)
 	local startArt = buttonArt(start, "ui_button_ink")
+	local startCaption
+	if startArt then
+		start.TextTransparency = 1
+		startCaption = text(start, "", 18, Color3.fromRGB(255, 246, 227), true)
+		startCaption.Name = "DepartureStartCaption"
+		startCaption.Size = UDim2.fromScale(1, 1)
+		startCaption.ZIndex = start.ZIndex + 2
+	else
+		start.TextColor3 = Color3.fromRGB(255, 246, 227)
+	end
 
 	local function updateDeparture()
 		local book = ctx.getBook()
 		local blocked = mode == "duel" and (not cur.okDeck or cur.dirty)
+		start.Text = if mode == "practice" then "연습전 시작" else "대결 시작"
+		if startCaption then startCaption.Text = start.Text end
 		for key, card in modeCards do
 			local selected = key == mode
 			card.stroke.Color = if selected then GOLD else BINDING
@@ -480,6 +495,7 @@ function DeckBuilder.build(parent, ctx)
 		departureSummary.Text = if mode == "practice" then string.format("연습용 덱 · %d장", #(book.practiceIds or {}))
 			else "사용할 덱  |  " .. deckLabel
 		start.Active = not blocked
+		start.Interactable = not blocked
 		start.AutoButtonColor = not blocked
 		if startArt then startArt.ImageTransparency = if blocked then 0.55 else 0 end
 	end
@@ -491,7 +507,7 @@ function DeckBuilder.build(parent, ctx)
 		end)
 		control.AnchorPoint = Vector2.new(0.5, 0)
 		control.Size = UDim2.fromScale(0.36, 0.70)
-		control.Rotation = if index == 1 then -4 else 4
+		control.Rotation = 0
 		local aspect = Instance.new("UIAspectRatioConstraint")
 		aspect.AspectRatio = 7 / 10 -- [카드 모드] 세로 카드
 		aspect.AspectType = Enum.AspectType.FitWithinMaxSize
@@ -1674,14 +1690,11 @@ function DeckBuilder.build(parent, ctx)
 			leaderFullName.Text = leaderName.Text
 			leaderFullText.Text = leaderText.Text
 			-- 등록된 지도자 전신 원화를 절단하지 않고 일반 카드의 70% 그림 영역에 표시한다.
-			local artKey = "CardArt/leader_" .. curLeader
-			local artId = ctx.AssetIds[artKey]
-			if not artId and curLeader == "napoleon" then artId = ctx.AssetIds["Portraits/person_napoleon"] end
-			if not artId and curLeader == "elizabeth" then artId = ctx.AssetIds["Portraits/person_elizabeth1"] end
+			local artId = ctx.leaderArtKey and ctx.AssetIds[ctx.leaderArtKey(curLeader)] or ctx.AssetIds["CardArt/leader_" .. curLeader]
 			local leaderImageId = if artId then "rbxassetid://" .. tostring(artId) else ""
 			leaderImage.Image = leaderImageId
 			leaderFullImage.Image = leaderImageId
-			local coverId = artId or ctx.AssetIds["CardArt/battle_card_back"]
+			local coverId = artId or ctx.AssetIds["CardArt/ui_card_back_decks"] or ctx.AssetIds["CardArt/battle_card_back"]
 			deckCover.Image = if coverId then "rbxassetid://" .. tostring(coverId) else ""
 			local label = string.format("%s · %d장 · 기초 %d점", cd and cd.name or "지도자", #saved, cur.savedPower.melee + cur.savedPower.ranged)
 			coverCard.Active = #fac.leaders > 1
