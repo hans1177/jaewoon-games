@@ -1905,16 +1905,114 @@ def rig(src, out, game, skeleton):
             contact_evidence.append({"chain":chain,"target":target.tolist(),"samples":active_count,
                                      "meanErrorBefore":float(np.mean(before_err)),
                                      "meanErrorAfter":float(np.mean(after_err)),"runtimeVerified":False})
+        # 명시된 비인접 관절 충돌 구체 사이의 침투를 제작 단계에서 보정.
+        # 구체 반경은 원본 외형 대각선 대비 비율이다. 전체 메시 충돌이나 게임 물리는 아니다.
+        collisions=clip.get("collisionPairs",[])
+        collision_info=None
+        if not isinstance(collisions,list) or len(collisions)>16:
+            raise ValueError("충돌 구체 쌍 최대 16개")
+        if collisions:
+            if contacts:
+                raise ValueError("접촉 IK와 충돌 보정 동시 사용은 아직 지원하지 않음")
+            pairs=[]
+            for pair in collisions:
+                js=pair.get("joints")
+                radii=np.asarray(pair.get("radii"),float)
+                if (not isinstance(js,list) or len(js)!=2 or js[0]==js[1]
+                        or any(n not in names for n in js) or radii.shape!=(2,)
+                        or not np.isfinite(radii).all() or np.any(radii<.005) or np.any(radii>.2)):
+                    raise ValueError("충돌 구체 관절·반경 오류")
+                u,v=[names.index(n) for n in js]
+                if parents[u]==v or parents[v]==u:
+                    raise ValueError("직접 인접 관절 충돌 구체 금지")
+                pairs.append((joint_start+u,joint_start+v,float(radii.sum()*extent)))
+            scene=Scene(g)
+            def penetration(pose):
+                w=scene.world(pose)
+                return max(0.,max(radius-float(np.linalg.norm(w[u][:3,3]-w[v][:3,3])) for u,v,radius in pairs))
+            tolerance=extent*1e-6
+            if penetration({})>tolerance:
+                raise ValueError("기본 자세 충돌 구체 겹침: 반경·관절 위치 수정 필요")
+            original_poses=[scene.sample(anim,float(t)) for t in times]
+            def scaled_pose(pose,factor):
+                return {node:{"rotation":slerp([0.,0.,0.,1.],props["rotation"],factor)}
+                        for node,props in pose.items()}
+            factors=[]
+            before_depths=[]
+            for pose in original_poses:
+                depth=penetration(pose)
+                before_depths.append(depth)
+                factor=1.
+                if depth>tolerance:
+                    # 비단조 충돌에도 대응하도록 큰 진폭부터 직접 안전한 후보 탐색.
+                    for candidate in np.linspace(.95,0,20):
+                        if penetration(scaled_pose(pose,float(candidate)))<=tolerance:
+                            factor=float(candidate)
+                            break
+                    else:
+                        raise ValueError("충돌 없는 후보 자세 없음")
+                factors.append(factor)
+            # 충돌 구간 앞뒤에서 급격한 진폭 변화 완화. 보간된 후보도 실제로 재평가.
+            raw_factors=np.asarray(factors)
+            smooth_factors=raw_factors.copy()
+            for i in range(len(times)):
+                for j0 in range(max(0,i-4),min(len(times),i+5)):
+                    smooth_factors[i]=min(smooth_factors[i],raw_factors[j0]+abs(j0-i)*.15)
+            corrected=[]
+            for pose,factor in zip(original_poses,smooth_factors):
+                trial=scaled_pose(pose,float(factor))
+                if penetration(trial)>tolerance:
+                    for candidate in np.linspace(factor,0,21):
+                        trial=scaled_pose(pose,float(candidate))
+                        if penetration(trial)<=tolerance:
+                            break
+                corrected.append(trial)
+            if clip.get("loop") is True:
+                corrected[-1]=corrected[0]
+            for channel in anim["channels"]:
+                node=channel["target"]["node"]
+                vals=np.asarray([pose[node]["rotation"] for pose in corrected])
+                for i in range(1,len(vals)):
+                    if vals[i-1]@vals[i]<0:
+                        vals[i]*=-1
+                anim["samplers"][channel["sampler"]]["output"]=g.add_accessor(vals,5126,"VEC4")
+            # 프레임 사이의 중간 자세도 측정한다. 구체 침투가 남으면 결과를 내보내지 않는다.
+            after_depths=[penetration(scene.sample(anim,float(t))) for t in np.sort(np.r_[times,(times[:-1]+times[1:])/2])]
+            if max(after_depths)>tolerance:
+                raise ValueError("충돌 보정 후 프레임 사이 침투 잔존")
+            collision_info={"method":"JOINT_SPHERE_AMPLITUDE_PROJECTION","pairs":collisions,
+                            "correctedFrames":int(np.count_nonzero(np.asarray(before_depths)>tolerance)),
+                            "maxDepthBefore":max(before_depths),"maxDepthAfter":max(after_depths),
+                            "runtimeVerified":False}
         g.j.setdefault("animations", []).append(anim)
         # 스킨 정점의 실제 변형을 표본 검사. 바닥은 입력한 원본 로컬 높이 기준으로만 측정.
         # 수치 측정은 충돌/접지/시각 승인이나 실제 게임 물리 결과가 아니다.
         scene = Scene(g)
         bind = inverse
         max_move, max_stretch, min_y = 0., 1., float("inf")
+        # 면적 가중 표면 중심과 지면 접촉 후보 범위. 질량/밀도 정보가 없는
+        # 원본이므로 실제 무게중심이나 안정성 판정으로 부르지 않는다.
+        mass_parts=[]
+        for p,pos in zip(prims,positions):
+            ix=g.accessor(p["indices"]).astype(np.int64) if "indices" in p else np.arange(len(pos))
+            tri=ix[:len(ix)//3*3].reshape(-1,3)
+            areas=np.linalg.norm(np.cross(pos[tri[:,1]]-pos[tri[:,0]],pos[tri[:,2]]-pos[tri[:,0]]),axis=1)/2
+            mass=np.zeros(len(pos))
+            np.add.at(mass,tri.reshape(-1),np.repeat(areas/3,3))
+            mass_parts.append(mass)
+        total_mass=sum(float(m.sum()) for m in mass_parts)
+        if total_mass<=extent**2*1e-12:
+            raise ValueError("표면 중심 계산 면적 부족")
+        rest_center=sum(np.sum(pos*m[:,None],axis=0) for pos,m in zip(positions,mass_parts))/total_mass
+        max_center_shift=0.
+        max_support_offset=0.
+        supported_samples=0
         for tt in np.linspace(0, duration, min(31, len(times))):
             worlds = scene.world(scene.sample(anim, float(tt)))
             transforms = np.asarray([worlds[joint_start + i] @ bind[i] for i in range(len(names))])
-            for p, pos in zip(prims, positions):
+            pose_center=np.zeros(3)
+            support=[]
+            for p, pos, mass in zip(prims, positions, mass_parts):
                 attrs = p["attributes"]
                 ids = g.accessor(attrs["JOINTS_0"]).astype(np.int64)
                 weights = g.accessor(attrs["WEIGHTS_0"])
@@ -1924,6 +2022,10 @@ def rig(src, out, game, skeleton):
                     moved += np.einsum("nij,nj->ni", transforms[ids[:, k]], h)[:, :3] * weights[:, k, None]
                 if not np.isfinite(moved).all():
                     raise ValueError("비정상 스킨 변형")
+                pose_center+=np.sum(moved*mass[:,None],axis=0)
+                near_ground=moved[np.abs(moved[:,1]-lo[1])<=extent*.02]
+                if len(near_ground):
+                    support.append(near_ground[:,[0,2]])
                 min_y = min(min_y, float(moved[:, 1].min()))
                 max_move = max(max_move, float(np.linalg.norm(moved - pos, axis=1).max()))
                 idx = g.accessor(p["indices"]).astype(np.int64) if "indices" in p else np.arange(len(pos))
@@ -1934,6 +2036,14 @@ def rig(src, out, game, skeleton):
                     valid = base_len > extent * 1e-6
                     if valid.any():
                         max_stretch = max(max_stretch, float((new_len[valid] / base_len[valid]).max()))
+            pose_center/=total_mass
+            max_center_shift=max(max_center_shift,float(np.linalg.norm(pose_center-rest_center)))
+            if support:
+                footprint=np.concatenate(support)
+                center2=pose_center[[0,2]]
+                outside=np.maximum(0,np.maximum(footprint.min(0)-center2,center2-footprint.max(0)))
+                max_support_offset=max(max_support_offset,float(np.linalg.norm(outside)))
+                supported_samples+=1
         if max_move <= extent * 1e-6:
             raise ValueError("모션에 실제 메시 변형 없음")
         authored[name] = {"duration": duration, "animation": anim}
@@ -1941,6 +2051,9 @@ def rig(src, out, game, skeleton):
                                 "sequence": segments, "generatedTracks": generated,
                                 "maxVertexDisplacement": max_move, "maxEdgeStretchRatio": max_stretch,
                                 "groundPenetration": max(0., float(lo[1]) - min_y), "contactCorrection": contact_evidence,
+                                "collisionCorrection":collision_info,"surfaceCenter":{"rest":rest_center.tolist(),
+                                    "maxDisplacement":max_center_shift,"maxSupportBoundsOffset":max_support_offset,
+                                    "groundContactSamples":supported_samples,"physicalMassVerified":False},
                                 "visualQa": "UNVERIFIED", "runtimeVerified": False})
     data = g.to_bytes()
     check = Glb(data)
