@@ -334143,6 +334143,82 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "shared-qa:qa/asset-library-sync.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-0b91e22fb1357af5d899cfa9",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/tools/build_g48_imugi.py",
+        "roblox-games/mare-essentia/tools/check_g48_imugi.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:bd1187b4aeeb1d46029a5b8c547e2bd232c550a4",
+        "qa-auto-source-head:0f4a9be943bd0866b4a90eea1e4eed9e59ad1c42",
+        "qa-auto-source-blob:119e4ae142618fc73771845cf0862c791a45a313:roblox-games/mare-essentia/tools/build_g48_imugi.py",
+        "qa-auto-source-blob:7634deb01bf724dae81507473a3c8a3c48c06eaf:roblox-games/mare-essentia/tools/check_g48_imugi.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-c4885cd26b0d0f54d71572b5",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/tools/build_h45_umibozu.py",
+        "roblox-games/mare-essentia/tools/check_h45_umibozu.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:5f0ef86564951278795270b63ad52aa48f8700ea",
+        "qa-auto-source-head:f409d13af7b844f2deada2f48fdf0fd248997498",
+        "qa-auto-source-blob:161c84272f2324f688d26316d9a9b3165a200712:roblox-games/mare-essentia/tools/build_h45_umibozu.py",
+        "qa-auto-source-blob:dd99d6e60d35d264e0476454c51eb180aacc14ca:roblox-games/mare-essentia/tools/check_h45_umibozu.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -335340,6 +335416,16 @@
       "runId": "48753965155",
       "head": "73856e575a7584e7942e1763100c7a9f7fad94fa",
       "createdAt": "2026-12-11T09:25:37.000Z"
+    },
+    {
+      "runId": "48764508175",
+      "head": "0f4a9be943bd0866b4a90eea1e4eed9e59ad1c42",
+      "createdAt": "2026-12-11T10:31:49.000Z"
+    },
+    {
+      "runId": "48766605968",
+      "head": "f409d13af7b844f2deada2f48fdf0fd248997498",
+      "createdAt": "2026-12-11T10:45:02.000Z"
     }
   ]
 }
