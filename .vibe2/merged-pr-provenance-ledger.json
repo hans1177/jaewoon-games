@@ -497052,11 +497052,151 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_4e4d709c669ecdcd4bd4eccb",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18264",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "ea0a5bc8b3b32da161c46c7e1bdf48ddcb773e36",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18264,
+        "baseBranch": "main",
+        "headBranch": "vibe/mare-field-dejima-records",
+        "baseSha": "ea0a5bc8b3b32da161c46c7e1bdf48ddcb773e36",
+        "headSha": "6fcbb48f1dd612385fc197264a91ea280043e993",
+        "mergeCommitSha": "c4d7c599596b906036c372ffc0c7846a7c67d59a",
+        "mergedAt": "2026-12-11T05:22:46Z",
+        "authorLogin": "hans1177",
+        "titleHash": "d238df848cb186f972bf08d63e242f6f4f084e92ef33072d2189789c2cbfd90c",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/mare-field-dejima-records",
+        "candidateSha": "6fcbb48f1dd612385fc197264a91ea280043e993"
+      },
+      "changeStats": {
+        "changedFileCount": 17,
+        "codingRelevantFileCount": 9,
+        "addedLineCount": 180,
+        "deletedLineCount": 16,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_calicut_pepper_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_calicut_pepper_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_nagasaki_dejima_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_nagasaki_dejima_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_gulf_mexico_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_gulf_mexico_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_red_sea_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_red_sea_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_china_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_china_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_nagasaki_dejima.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_nagasaki_dejima.glb.license.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_calicut_pepper_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_nagasaki_dejima_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_gulf_mexico_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_red_sea_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_china_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_nagasaki_dejima.glb.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18264",
+        "merge-commit:c4d7c599596b906036c372ffc0c7846a7c67d59a",
+        "base-main:ea0a5bc8b3b32da161c46c7e1bdf48ddcb773e36"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3764
+    "total": 3765
   }
 }
