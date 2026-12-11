@@ -6,7 +6,6 @@ on:
     paths:
       - 'roblox-games/mare-essentia/**'
       - 'qa/mare-essentia-datastore-name.test.mjs'
-      - '.github/workflows/devloop-gates.yml'
   pull_request:
     branches: [main]
     paths:
