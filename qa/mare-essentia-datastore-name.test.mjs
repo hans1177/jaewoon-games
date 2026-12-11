@@ -5655,7 +5655,10 @@ test('중세 백과 분야 도판은 등록 시트만 사용하며 책장 연출
  const source=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
  const dex=source.slice(source.indexOf('function H.renderDex('),source.indexOf('function RENDERERS.encyclopedia()'));
  const related=source.slice(source.indexOf('function H.encyRelated('),source.indexOf('function H.encyCollection('));
- assert.ok(dex.includes('상세 해설 원고 준비 중'));
+ assert.ok(dex.includes('자료: 게임 내 지식 기록'));
+ assert.ok(dex.includes('summary = title .. " · 게임 내 지식 기록"'));
+ assert.ok(source.includes('table.insert(words, wiki.excerpt or "")'));
+ assert.ok(source.includes('not card.combatArt and card.evidenceId ~= "fiction" and wiki'));
  for(const key of ['fiction','legend','hypothesis','unreviewed']) assert.ok(dex.includes('"' + key + '"'));
  for(const key of ['person','site','quest','event']) assert.ok(dex.includes('first.'+key));
  assert.ok(dex.includes('관련 장소·상품·사료'));
