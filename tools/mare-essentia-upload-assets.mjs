@@ -2830,7 +2830,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       }
       // Owner-approved project originals: exact near-sea keys only. No Studio precondition.
       if (kind === 'Naval' && sourceLicense?.source === 'owner-directed-original-naval-scenery') {
-        const allowed = new Set(['sea_baltic_near.glb', 'sea_biscay_near.glb', 'sea_arabian_near.glb', 'sea_malacca_near.glb']);
+        const allowed = new Set(['sea_baltic_near.glb', 'sea_biscay_near.glb', 'sea_arabian_near.glb', 'sea_malacca_near.glb', 'sea_caribbean_near.glb', 'sea_japan_sea_near.glb', 'sea_malabar_near.glb', 'sea_north_atlantic_america_near.glb', 'sea_pacific_south_america_near.glb']);
         const file = path.join(ROOT, 'assets', dir, sourceFileName);
         const bytes = await fs.readFile(file);
         const digest = crypto.createHash('sha256').update(bytes).digest('hex');

@@ -682,3 +682,11 @@ test('오너 승인 해전 근경은 정확한 프로젝트 원본 증빙으로 
  assert.match(b,/sourceGitBlobSha1 !== blob/);
  assert.match(b,/blockedHashes\.has\(digest\)/);
 });
+
+
+test('Mare small original naval batch uses the existing registration validation and budget',()=>{
+  const body=fs.readFileSync(new URL('../tools/mare-essentia-upload-assets.mjs',import.meta.url),'utf8');
+  const guard=body.slice(body.indexOf('Owner-approved project originals:'),body.indexOf('CC0_MATERIAL_SOURCE_METADATA_REQUIRED:'));
+  for (const name of ["sea_caribbean_near.glb","sea_japan_sea_near.glb","sea_malabar_near.glb","sea_north_atlantic_america_near.glb","sea_pacific_south_america_near.glb"]) assert.ok(guard.includes("'"+name+"'"));
+  for (const rule of ['triangles > 2500','sourceLicense.sourceSha256 !== digest','sourceLicense.sourceGitBlobSha1 !== blob','blockedHashes.has(digest)']) assert.ok(guard.includes(rule));
+});
