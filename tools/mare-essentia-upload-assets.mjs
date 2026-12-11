@@ -2606,11 +2606,24 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     const ext = compressedGlb ? '.glb' : path.extname(f).toLowerCase();
     const name = compressedGlb ? path.basename(f, '.glb.gz') : path.basename(f, ext);
     const sourceFileName = compressedGlb ? f.slice(0, -3) : f;
+    const ownerOriginalBoss = kind === 'Monsters' && ['boss_g47.glb','boss_g48.glb','umibozu_apparition.glb'].includes(f);
     const image = kind === 'Menu' || kind === 'Goods' || kind === 'Portraits' || kind === 'CardArt' || kind === 'Materials';
     if (image && modelsOnly) continue;
     if (image ? !['.png', '.jpg', '.jpeg'].includes(ext) : ext !== '.glb' && ext !== '.fbx') continue;
     // [원본 증빙] Cargo와 Naval 모델은 파일별 라이선스·해시 증빙을 등록 파이프라인에서 확인한다.
     let sourceLicense = null;
+    if (ownerOriginalBoss) {
+      const source = path.join(ROOT, 'assets', dir, f);
+      const proof = JSON.parse(await fs.readFile(source + '.license.json', 'utf8'));
+      const bytes = await fs.readFile(source);
+      if (proof.license !== 'PROJECT_ORIGINAL_ART' || proof.registrationApproved !== true
+        || proof.commercialUseAllowed !== true || proof.bytes !== bytes.length
+        || proof.sourceSha256 !== crypto.createHash('sha256').update(bytes).digest('hex')) {
+        throw new Error('MARE_OWNER_BOSS_ORIGINAL_PROOF_INVALID:' + f);
+      }
+      sourceLicense = proof;
+    }
+
     // 자동 시각 승인된 드롭박스 이미지는 등록 직전에도 정확한 원본·출처·승인 증거를 검증한다.
     const dropboxReview=cardApprovalDocument.dropboxVisualReviews?.[kind+'/'+name];
     const reviewedDropboxImage=image && ['Menu','Portraits'].includes(kind) && !!dropboxReview;
@@ -3200,7 +3213,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       // [실제 Studio 검증] Goods/Menu/Portraits 모두 ImageLabel에서 사용한다. Decal 번호는 Client에서 로딩되지 않았다.
       // 실패 원본을 재업로드하지 않고 승인된 기존 PNG/JPG로 Image 자산을 발급한다.
       assetType: image ? 'Image' : 'Model',
-      license: reviewedDropboxImage ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_')))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
+      license: (reviewedDropboxImage || ownerOriginalBoss) ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_')))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && ['parchment_grain.png', 'leather_grain.png', 'naval_skill.png', 'naval_fire.png', 'naval_speed.png', 'field_attack.png', 'field_dodge.png', 'field_weapon.png', 'ui_icon_card_battle_1.png', 'ui_icon_card_battle_2.png', 'ui_frame_leader.png'].includes(f) ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && f.startsWith('vfx_') ? 'CC0-1.0'
         : kind === 'Portraits' && f.startsWith('scholar_') ? 'PUBLIC-DOMAIN'
