@@ -1521,22 +1521,39 @@ function VoyageScene.play(info)
 			whale.swimDepth = size.Y * 1.25
 			-- 등록된 고래 원본의 실제 스킨 관절을 한 번만 찾아 수영에 사용한다.
 			whale.swimJoints = {}
+			local bones = {}
+			local headBone, tailBone
 			for _, joint in whale.m:GetDescendants() do
 				if joint:IsA("Bone") then
+					table.insert(bones, joint)
+					local name = string.lower(joint.Name)
+					if name == "head" then headBone = joint end
+					if name == "tail_8" then tailBone = joint end
+				end
+			end
+			-- 수입 모델마다 축이 다르므로 실제 머리-꼬리 방향에서 상하 굽힘 축을 구한다.
+			local forward = if headBone and tailBone then (headBone.WorldPosition - tailBone.WorldPosition) * Vector3.new(1, 0, 1) else Vector3.zero
+			local validRig = forward.Magnitude > 0.01
+			local right = if validRig then forward.Unit:Cross(Vector3.yAxis).Unit else Vector3.xAxis
+			if validRig then
+				whale.swimPitchAxis = whale.m:GetPivot():VectorToObjectSpace(right)
+			end
+			for _, joint in bones do
+				if validRig then
 					local name = string.lower(joint.Name)
 					local tail = tonumber(string.match(name, "^tail_(%d+)$"))
 					local fin, side = string.match(name, "^front_fin_(%d+)_([lr])$")
 					local segment = tonumber(fin)
 					local amplitude, phase, axis
 					if tail and tail >= 1 and tail <= 8 then
-						amplitude, phase, axis = 0.035 + tail * 0.009, tail * 0.34, Vector3.xAxis
+						amplitude, phase, axis = 0.020 + tail * 0.005, tail * 0.34, right
 					elseif name == "neck" then
-						amplitude, phase, axis = 0.025, -0.6, Vector3.xAxis
+						amplitude, phase, axis = 0.025, -0.6, right
 					elseif segment and segment <= 2 then
-						amplitude, phase, axis = 0.055 * (if side == "l" then 1 else -1), segment * 0.25, Vector3.zAxis
+						amplitude, phase, axis = 0.055 * (if side == "l" then 1 else -1), segment * 0.25, forward.Unit
 					end
 					if axis then
-						table.insert(whale.swimJoints, { bone = joint, rest = joint.Transform, amplitude = amplitude, phase = phase, axis = axis })
+						table.insert(whale.swimJoints, { bone = joint, rest = joint.Transform, amplitude = amplitude, phase = phase, axis = joint.TransformedWorldCFrame:VectorToObjectSpace(axis) })
 					end
 				end
 			end
@@ -2418,7 +2435,7 @@ function VoyageScene.play(info)
 							joint.bone.Transform = joint.rest * CFrame.fromAxisAngle(joint.axis, angle)
 						end
 					end
-					pr.m:PivotTo(CFrame.new(p.X, y, p.Z) * CFrame.Angles(0, yaw + pr.yaw, 0) * CFrame.Angles(pitch, 0, 0))
+					pr.m:PivotTo(CFrame.new(p.X, y, p.Z) * CFrame.Angles(0, yaw + pr.yaw, 0) * CFrame.fromAxisAngle(pr.swimPitchAxis or Vector3.xAxis, pitch))
 				else
 					pr.m:PivotTo(CFrame.new(p.X, -500, p.Z))
 				end
