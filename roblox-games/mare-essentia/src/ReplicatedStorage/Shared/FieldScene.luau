@@ -1842,9 +1842,10 @@ function FieldScene.start(opts)
 		-- [입체감] 대비·채도를 살짝 올려 지형 굴곡과 모델 윤곽이 읽히게 한다(끝나면 제거).
 		local grade = Instance.new("ColorCorrectionEffect")
 		grade.Name = "FieldDepthGrade"
-		grade.Contrast = 0.12
-		grade.Saturation = 0.10
-		grade.Brightness = -0.01
+		-- 밝은 눈 지면의 명부를 보존해 반실사 지형과 주민의 윤곽을 구분한다.
+		grade.Contrast = if biome.mat == Enum.Material.Snow then 0.07 else 0.12
+		grade.Saturation = if biome.mat == Enum.Material.Snow then 0.03 else 0.10
+		grade.Brightness = if biome.mat == Enum.Material.Snow then -0.045 else -0.01
 		grade.Parent = L
 		folder.Destroying:Connect(function()
 			grade:Destroy()
@@ -1852,9 +1853,9 @@ function FieldScene.start(opts)
 		pcall(function()
 			L.ShadowSoftness = if arid then 0.21 elseif tropical or northern then 0.39 else 0.30
 			L.FogColor, L.FogStart, L.FogEnd, L.ClockTime = biome.fog, math.min(120, biome.fogEnd * 0.35), biome.fogEnd, biome.clock
-			L.Brightness = 2.1
-			L.Ambient = biome.fog:Lerp(Color3.fromRGB(132, 139, 153), 0.65)
-			L.OutdoorAmbient = biome.fog:Lerp(Color3.fromRGB(153, 160, 168), 0.55)
+			L.Brightness = if biome.mat == Enum.Material.Snow then 1.80 else 2.1
+			L.Ambient = biome.fog:Lerp(Color3.fromRGB(132, 139, 153), if biome.mat == Enum.Material.Snow then 0.83 else 0.65)
+			L.OutdoorAmbient = biome.fog:Lerp(Color3.fromRGB(153, 160, 168), if biome.mat == Enum.Material.Snow then 0.80 else 0.55)
 			L.ColorShift_Top = Color3.fromRGB(255, 246, 229)
 		end)
 	end
@@ -5400,7 +5401,8 @@ function FieldScene.start(opts)
 			if lightSave.ActorNightFill then
 				lightSave.ActorNightFill.Brightness = nightFill * (if weather == "소나기" then 0.90 else 1.08)
 			end
-			lighting.Brightness = (0.52 + 1.58 * sun + 0.28 * nightFill) * (if weather == "소나기" then 0.78 else 1)
+			-- 초기 조명과 같은 설원 광량을 유지하고 야간 인물 보조광은 건드리지 않는다.
+			lighting.Brightness = (0.52 + (if biome.mat == Enum.Material.Snow then 1.28 else 1.58) * sun + 0.28 * nightFill) * (if weather == "소나기" then 0.78 else 1)
 			lighting.FogEnd = math.max(105, biome.fogEnd * damp)
 			lighting.FogStart = math.min(120, lighting.FogEnd * 0.35)
 			if lightSave.FieldClouds and lightSave.FieldClouds.Parent then
@@ -5426,9 +5428,9 @@ function FieldScene.start(opts)
 				depthAtmosphere.Haze = if weather == "옅은 안개" then 1.6 elseif weather == "소나기" then 1.2
 					else (0.3 + 0.35 * Pose.visualScale())
 			end
-			lighting.Ambient = biome.fog:Lerp(Color3.fromRGB(83, 103, 132), if sun < 0.5 then 0.77 else 0.54)
+			lighting.Ambient = biome.fog:Lerp(Color3.fromRGB(83, 103, 132), if sun < 0.5 then 0.77 elseif biome.mat == Enum.Material.Snow then 0.71 else 0.54)
 				:Lerp(Color3.fromRGB(145, 151, 166), nightFill * 0.55)
-			lighting.OutdoorAmbient = biome.fog:Lerp(Color3.fromRGB(112, 127, 151), if sun < 0.5 then 0.69 else 0.45)
+			lighting.OutdoorAmbient = biome.fog:Lerp(Color3.fromRGB(112, 127, 151), if sun < 0.5 then 0.69 elseif biome.mat == Enum.Material.Snow then 0.65 else 0.45)
 				:Lerp(Color3.fromRGB(162, 171, 190), nightFill * 0.48)
 			if weather == "소나기" and now >= flashNext then
 				flashUntil = now + 0.18
