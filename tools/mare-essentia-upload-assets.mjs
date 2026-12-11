@@ -775,16 +775,19 @@ if (process.argv.includes('--animal-source-preflight')) {
     const proof = resident && outer.license === 'PROJECT_ORIGINAL_ART'
       && outer.author === 'hans1177 (owner)' && outer.source === 'dropbox:'+source
       && !outer.sourceSha256 ? outer.dropboxOriginalProof : outer;
-    if (!proof || !proof.author || proof.reviewedSha256 !== digest
-        || proof.visualQualityApproved !== true || proof.historicalFitVerified !== true
-        || (proof.sourceSha256 || proof.sha256) !== digest || (proof.bytes ?? proof.sourceSizeBytes) !== stat.size
-        || /^PENDING_/.test(String(proof.registration||'')) || proof.registrationStatus === 'BLOCKED') continue;
+    if (!proof || !proof.author || (proof.sourceSha256 || proof.sha256) !== digest
+        || (proof.bytes ?? proof.sourceSizeBytes) !== stat.size
+        || /^PENDING_/.test(String(proof.registration||'')) || proof.registrationStatus === 'BLOCKED'
+        || (!resident && (proof.reviewedSha256 !== digest
+          || proof.visualQualityApproved !== true || proof.historicalFitVerified !== true))) continue;
     if (resident) {
-      // 제작 검증 통과만으로 등록하지 않는다. 이미 완료된 외형·착용 증빙만 정식 등록기에 전달한다.
+      // 착용 검수 대기는 등록을 막지 않는다. 차단 또는 실패 판정은 그대로 존중한다.
       if (proof.license !== 'PROJECT_ORIGINAL_ART' || proof.source !== 'owner-directed-original-resident-appearance'
           || proof.projectOriginal !== true || proof.ownerDirective !== '2026-11-30'
-          || !proof.tool || !proof.date || proof.r15FitQa !== 'PASS'
-          || proof.registrationStatus !== 'APPROVED_SOURCE_VISUAL_FIT'
+          || !proof.tool || !proof.date || proof.r15FitQa === 'FAILED' || proof.nativeVisualQa === 'FAILED'
+          || !(proof.registrationStatus === 'APPROVED_SOURCE_VISUAL_FIT'
+            || (proof.reviewStatus === 'HOLD_PENDING_VISUAL_AND_R15_QA'
+              && (!proof.registrationStatus || proof.registrationStatus === 'HOLD_VISUAL_FIT_QA')))
           || (proof !== outer && outer.sha256 !== digest)
           || ![3,4,5].includes(proof.pbrVersion)
           || !['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap'].every(k=>Array.isArray(proof[k]) && proof[k].length
@@ -2927,18 +2930,19 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       if (kind === 'Materials' && (!sourceLicense || sourceLicense.license !== 'CC0-1.0'
         || !sourceLicense.author || !sourceLicense.sourceSha256 || !sourceLicense.source))
         throw new Error('CC0_MATERIAL_SOURCE_METADATA_REQUIRED:' + f);
-      // [주민 원본 재질 증빙] 구형 드롭박스 외피와 직접 제작 정본의 검수 대기 증빙을
-      // 실제 GLB 내장 재질과 대조한다. 증빙 형식 오류를 실제 재질 누락과 구분한다.
-      // 이 경로는 등록 승인/착용 검수/활성 연결을 생성하지 않는다.
+      // 기존 자체 제작 주민 원본은 착용 검수 대기여도 원본·형상·내장 재질이 일치하면 등록 계획에 넣는다.
+      // 착용 결과와 원본 증빙 파일은 변경하지 않는다.
       const residentIntake = characterFinish && sourceLicense?.license === 'PROJECT_ORIGINAL_ART'
         && sourceLicense.author === 'hans1177 (owner)'
         && sourceLicense.source === 'dropbox:/Vibe2Transfer/inbox/People/' + sourceFileName
         && !sourceLicense.sourceSha256;
       const residentProof = residentIntake ? sourceLicense.dropboxOriginalProof : sourceLicense;
-      if (characterFinish && residentProof?.license === 'PROJECT_ORIGINAL_ART'
+      const residentFitPending = characterFinish && residentProof?.license === 'PROJECT_ORIGINAL_ART'
         && residentProof.source === 'owner-directed-original-resident-appearance'
         && residentProof.reviewStatus === 'HOLD_PENDING_VISUAL_AND_R15_QA'
-        && (!residentProof.registrationStatus || residentProof.registrationStatus === 'HOLD_VISUAL_FIT_QA')) {
+        && (!residentProof.registrationStatus || residentProof.registrationStatus === 'HOLD_VISUAL_FIT_QA')
+        && residentProof.r15FitQa !== 'FAILED' && residentProof.nativeVisualQa !== 'FAILED';
+      if (residentFitPending) {
         const bytes = await fs.readFile(path.join(ROOT,'assets',dir,sourceFileName));
         const digest = crypto.createHash('sha256').update(bytes).digest('hex');
         const blob = crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
@@ -3012,15 +3016,14 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
           console.warn('MARE_RESIDENT_ACTUAL_MATERIAL_REPAIR_REQUIRED', failure);
           continue;
         }
-        // 실제 내장 맵 바이트의 해시 증빙을 현재 등록 실행에서 재구성한다.
-        // 승인 전 원본을 덮어쓰거나 기존 승인 필드를 변경하지 않는다.
+        sourceLicense = {...residentProof, pbrColorMap:[...maps.color].sort(),
+          pbrNormalMap:[...maps.normal].sort(), pbrRoughnessMetallicMap:[...maps.roughnessMetallic].sort()};
         console.log('MARE_RESIDENT_EMBEDDED_PBR_VERIFIED', f, JSON.stringify({
           sourceSha256:digest, sourceGitBlobSha1:blob, triangles, primitives,
-          pbrColorMap:[...maps.color].sort(), pbrNormalMap:[...maps.normal].sort(),
-          pbrRoughnessMetallicMap:[...maps.roughnessMetallic].sort(),
-          registrationStatus:'HOLD_VISUAL_FIT_QA'
+          pbrColorMap:sourceLicense.pbrColorMap, pbrNormalMap:sourceLicense.pbrNormalMap,
+          pbrRoughnessMetallicMap:sourceLicense.pbrRoughnessMetallicMap,
+          registrationStatus:'ELIGIBLE_WEAR_FIT_UNVERIFIED'
         }));
-        continue;
       }
       // [증빙 동기화] 실제 승인된 내부 원본 증빙을 기존 정식 등록 검사에 전달한다.
       // 외피의 해시와 원본 증빙이 다르면 차단하며, 아래 실제 바이트/권리/착용 관문은 유지한다.
@@ -3037,19 +3040,10 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         || ![3,4,5].includes(sourceLicense.pbrVersion) || !sourceLicense.pbrColorMap || !sourceLicense.pbrNormalMap
         || !sourceLicense.pbrRoughnessMetallicMap || !sourceLicense.sourceGitBlobSha1 || !sourceLicense.sourceSha256))
         throw new Error('R15_CHARACTER_PBR_PROOF_REQUIRED:' + f);
-      if (projectResidentAppearance) {
+      if (projectResidentAppearance && !residentFitPending) {
         const bytes = await fs.readFile(path.join(ROOT,'assets',dir,sourceFileName));
         const digest = crypto.createHash('sha256').update(bytes).digest('hex');
         const blob = crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
-        // [원본 검수 대기] 복구된 실제 자체 제작 증빙을 보존하되 등록 승인은 위조하지 않는다.
-        if (sourceLicense.registrationStatus === 'HOLD_VISUAL_FIT_QA'
-          && sourceLicense.reviewStatus === 'HOLD_PENDING_VISUAL_AND_R15_QA'
-          && !compressedGlb && sourceLicense.projectOriginal === true
-          && sourceLicense.sourceSha256 === digest && sourceLicense.sourceGitBlobSha1 === blob
-          && sourceLicense.bytes === bytes.length && !blockedHashes.has(digest)) {
-          console.log('SKIP_PENDING_UNVERIFIED_RESIDENT_MODEL', f);
-          continue;
-        }
         if (compressedGlb || sourceLicense.projectOriginal !== true || sourceLicense.ownerDirective !== '2026-11-30'
           || !sourceLicense.tool || !sourceLicense.date || sourceLicense.sourceSha256 !== digest
           || sourceLicense.reviewedSha256 !== digest || sourceLicense.sourceGitBlobSha1 !== blob
@@ -3767,7 +3761,8 @@ for (const item of plan) {
         : item.assetType === 'Model' && item.license === 'PROJECT_ORIGINAL_ART'
         ? 'Original 3D model for Mare Essentia; source, license, and SHA-256 in assets/' + item.kind.toLowerCase() + '/' + item.name + item.ext + '.license.json'
         : 'CC0 model for Mare Essentia (' + item.kind + '); see assets/SOURCES.md',
-      creationContext: {creator: {userId: Number(creatorId)}, ...((item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload) ? {expectedPrice: 0} : {})},
+      creationContext: {creator: {userId: Number(creatorId)}, ...((item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload
+        || (item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance')) ? {expectedPrice: 0} : {})},
     }));
     form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : 'model/fbx'}), item.name + uploadExt);
     if (item.refined && !item.resume) {
@@ -3807,6 +3802,8 @@ for (const item of plan) {
       if (op.done) assetId = String(op.response?.assetId || op.response?.asset?.assetId || '');
     }
     if (!/^[1-9][0-9]*$/.test(assetId || '')) throw new Error('NO_ASSET_ID');
+    if (item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance'
+      && blockedIds.has(assetId)) throw new Error('R15_PROJECT_APPEARANCE_REGISTERED_ID_BLOCKED');
     if (sharedVfxOwnedUpload && (blockedIds.has(assetId)
         || Object.values(registry.assets).some(row => String(row.assetId) === assetId)))
       throw Error('MARE_SHARED_VFX_OWNER_ID_CONFLICT');
@@ -3838,6 +3835,8 @@ for (const item of plan) {
       await persistRefinedLedger();
       if (collision) throw Error('REFINED_REGISTER_ASSET_ID_CONFLICT');
     } else registry.assets[id] = {assetId, source: item.file, license: item.license, assetType: item.assetType, usePermissionGranted: false,
+      ...(item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance'
+        ? {nativeRuntimeVerified: item.sourceLicense.r15FitQa === 'PASS'} : {}),
       ...((item.kind === 'Goods' && item.assetType === 'Image') || regionalCardArt
         || (item.assetType === 'Image' && approvedImages[id] === sourceSha256) || item.sourceLicense ? {sourceSha256} : {})};
     pendingPermissions.push({id, assetId});
@@ -3925,7 +3924,7 @@ if (JSON.stringify(registry) !== registryBefore) {
   console.log('MARE_ASSET_REGISTRY_UNCHANGED');
 }
 const lines = Object.entries(registry.assets).filter(([k, v]) =>
-  !(k.startsWith('Terrain/veg_') || k.startsWith('Town/london_') || (k.startsWith('Town/') && portAssetNames.has(k.slice(5))) || /^Town\/busan_(?:landmark_base|landmark_full|palace)$/.test(k) || /^Menu\/vfx_(?:smoke|light)$/.test(k)) || v.usePermissionGranted === true
+  !(k.startsWith('Terrain/veg_') || k.startsWith('Town/london_') || (k.startsWith('Town/') && portAssetNames.has(k.slice(5))) || /^Town\/busan_(?:landmark_base|landmark_full|palace)$/.test(k) || /^Menu\/vfx_(?:smoke|light)$/.test(k) || (k.startsWith('People/') && v.nativeRuntimeVerified === false)) || v.usePermissionGranted === true
 ).sort().map(([k, v]) => `\t["${k}"] = ${v.assetId},`);
 await fs.writeFile(LUAU_OUT, '-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n' + lines.join('\n') + (lines.length ? '\n' : '') + '}\n');
 console.log('REGISTERED_COUNT=' + Object.keys(registry.assets).length + ' FAILED_COUNT=' + failures.length
