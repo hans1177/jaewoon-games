@@ -9876,18 +9876,71 @@ function PortScene.build(info, onFacility)
 		-- [새 광장 접근로] 기존 도로 시공 함수로 항구 중심 도로에서 새 광장까지 연결한다.
 		strip(folder, style, plazaAt.X, plazaAt.Z * 0.5, 9, math.abs(plazaAt.Z) + 15)
 		folder:SetAttribute("CityPortPlazaAccessConnected", true)
-		if asset and AssetIds["Town/" .. asset] then
-			local center = importedModel(folder, "Town", asset, plazaAt,
-				if plazaKind == "market" then 8 else 10, false)
-			if center then
-				center.Name = "CityPortPlazaCenter"
-				center:SetAttribute("BuildAuthority", "VISUAL_ONLY")
-				center:SetAttribute("PortPlazaType", plazaKind)
-				folder:SetAttribute("CityPortPlazaAsset", asset)
-				if originalPlaza and asset == originalPlaza then center:SetAttribute("PortOriginalPlaza", originalPlaza) end
+		local height = if plazaKind == "market" then 8 else 10
+		local center
+		local function attachCenter(model, key)
+			model.Name = "CityPortPlazaCenter"
+			model:SetAttribute("BuildAuthority", "VISUAL_ONLY")
+			model:SetAttribute("PortPlazaType", plazaKind)
+			if key == originalPlaza then model:SetAttribute("PortOriginalPlaza", key) end
+			folder:SetAttribute("CityPortPlazaAsset", key)
+			center = model
+		end
+		local fallback = if plazaKind == "market" and europeanMarket
+			then (if sceneLevel == 2 then "village-well-cc0" else "village-market-stand-1")
+			elseif plazaKind == "fountain" then (if sceneLevel >= 4 then "fountain-round" else "village-well-cc0")
+			else nil
+		folder:SetAttribute("CityPortPlazaAsset", "OPEN_SQUARE")
+		for _, key in { asset, if fallback ~= asset then fallback else nil } do
+			if key and AssetIds["Town/" .. key] then
+				local model = importedModel(folder, "Town", key, plazaAt, height, false)
+				if model then attachCenter(model, key); break end
 			end
-		else
-			folder:SetAttribute("CityPortPlazaAsset", "OPEN_SQUARE")
+		end
+		-- 등록되어 있지만 늦게 복제되는 전용 모델은 기존 광장 슬롯만 교체한다.
+		if sceneLevel >= 2 and originalPlaza and AssetIds["Town/" .. originalPlaza]
+			and folder:GetAttribute("CityPortPlazaAsset") ~= originalPlaza then
+			local connections = {}
+			local function disconnect()
+				for _, connection in connections do connection:Disconnect() end
+				table.clear(connections)
+			end
+			local queued = false
+			local function tryPlaza()
+				if queued then return end
+				queued = true
+				task.defer(function()
+					if not folder.Parent or folder:GetAttribute("PortSceneActive") ~= true or scenePortId ~= info.portId then
+						queued = false
+						return
+					end
+					local staged = Instance.new("Model")
+					staged.Name = "PortScene"
+					local ok, model = pcall(importedModel, staged, "Town", originalPlaza, plazaAt, height, false)
+					if ok and model and model:FindFirstChildWhichIsA("BasePart", true)
+						and folder.Parent and folder:GetAttribute("PortSceneActive") == true and scenePortId == info.portId then
+						local previous = center
+						model.Parent = folder
+						attachCenter(model, originalPlaza)
+						if previous and previous.Parent == folder then previous:Destroy() end
+						disconnect()
+					end
+					staged:Destroy()
+					queued = false
+				end)
+			end
+			local library = ReplicatedStorage:FindFirstChild("MareAssets")
+			local town = library and library:FindFirstChild("Town")
+			if town then
+				table.insert(connections, town.DescendantAdded:Connect(function(added)
+					local expected = town:FindFirstChild(originalPlaza)
+					if expected and (added == expected or (added:IsA("BasePart") and added:IsDescendantOf(expected))) then tryPlaza() end
+				end))
+			end
+			table.insert(connections, folder:GetAttributeChangedSignal("PortSceneActive"):Connect(tryPlaza))
+			table.insert(connections, ReplicatedStorage:GetAttributeChangedSignal("MareAssetsSettled"):Connect(tryPlaza))
+			table.insert(connections, folder.Destroying:Once(disconnect))
+			tryPlaza()
 		end
 	end
 
