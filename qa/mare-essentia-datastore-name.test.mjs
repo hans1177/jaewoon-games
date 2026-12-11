@@ -6619,8 +6619,8 @@ test('항구 건축은 정식 지역 키만 연결하고 로드 실패 시 기�
  assert.match(scene, /old\.attemptedTemplate == readyTemplate/);
  assert.match(scene, /old\.attemptedTemplate = readyTemplate[\s\S]*?facilityParent:Destroy\(\)\s+continue/);
  assert.match(scene, /local yardAsset = info\.portId \.\. "_yard_" \.\. yardTier/);
- assert.match(scene, /local dockShedAsset = info\.portId \.\. "_bld_dock_shed"/);
- assert.match(scene, /local lighthouseAsset = info\.portId \.\. "_bld_lighthouse"/);
+ assert.match(scene, /local dockShedAsset = PortScene\.cultureSlot\(info\.portId \.\. "_bld_dock_shed"\)/);
+ assert.match(scene, /local lighthouseAsset = PortScene\.cultureSlot\(info\.portId \.\. "_bld_lighthouse"\)/);
  assert.match(scene, /folder\.Destroying:Once\(function\(\) facilityAssetsConn:Disconnect\(\) end\)/);
 });
 
