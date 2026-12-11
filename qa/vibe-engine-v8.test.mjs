@@ -671,6 +671,7 @@ with tempfile.TemporaryDirectory() as d:
   result=g.rig(src,out,root,spec)
   relative={"joints":[{"name":"Root","parent":None,"relativePosition":[0,0,0]},{"name":"Mid","parent":"Root","relativePosition":[.5,0,0]},{"name":"End","parent":"Mid","relativePosition":[1,0,0]}],"motions":[{"name":"Idle","duration":1,"loop":True,"tracks":{"Mid":{"axis":[0,0,1],"keys":[[0,0],[.5,60],[1,0]],"limitDegrees":70}}}]}
   relative["motions"].append({"name":"Combo","loop":True,"sequence":[{"clip":"Idle"},{"clip":"Idle","speed":2,"blendSeconds":.2}]})
+  relative["motions"].extend([{"name":"Wave","duration":1,"loop":True,"generators":[{"joints":["Mid","End"],"axis":[0,0,1],"amplitudeDegrees":35,"phaseStepCycles":.25,"taper":.5}]},{"name":"Pulse","duration":1,"generators":[{"joints":["Mid"],"axis":[0,0,1],"mode":"pulse","amplitudeDegrees":45}]}])
   animated=out.with_name("animated.glb")
   report=g.rig(src,animated,root,relative)
   qa=report["rigAuthoring"]["motions"][0]
@@ -684,6 +685,16 @@ with tempfile.TemporaryDirectory() as d:
   assert n.allclose(cv[0],cv[-1]) and n.min(n.sum(cv[1:]*cv[:-1],axis=1))>.9
   assert all(ch["target"]["node"]!=ag.j["skins"][0]["joints"][0] for ch in combo["channels"])
   assert comboqa["maxVertexDisplacement"]>.05 and comboqa["runtimeVerified"] is False
+  wave=ag.j["animations"][2]; pulse=ag.j["animations"][3]
+  assert wave["name"]=="Wave" and len(wave["channels"])==2
+  w0,w1=[ag.accessor(s["output"]) for s in wave["samplers"]]
+  assert n.allclose(w0[0],w0[-1]) and n.allclose(w1[0],w1[-1])
+  assert abs(w0[0,2])<1e-6 and abs(w1[0,2])>.1
+  assert n.max(n.abs(w1[:,2]))<n.max(n.abs(w0[:,2]))
+  pv=ag.accessor(pulse["samplers"][0]["output"])
+  assert n.allclose(pv[0],[0,0,0,1]) and n.allclose(pv[-1],pv[0]) and n.max(n.abs(pv[:,2]))>.1
+  assert report["rigAuthoring"]["motions"][2]["maxVertexDisplacement"]>.05
+  assert report["rigAuthoring"]["motions"][2]["generatedTracks"]["End"]["phase"]==.25
   vals=ag.accessor(anim["samplers"][0]["output"]); assert n.allclose(n.linalg.norm(vals,axis=1),1)
   assert n.allclose(vals[0],vals[-1]) and not n.allclose(vals[0],vals[len(vals)//2])
   assert ag.j["accessors"][ag.j["meshes"][0]["primitives"][0]["attributes"]["JOINTS_0"]]["componentType"]==5121
