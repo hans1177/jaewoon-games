@@ -24675,8 +24675,8 @@ H.devCalls.ResetUI = function()
 	pcall(H.devCalls.HudOnly)
 	return "reset " .. closed
 end
-titleGui.ScreenInsets = Enum.ScreenInsets.None
-titleGui.ClipToDeviceSafeArea = false
+titleGui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+titleGui.ClipToDeviceSafeArea = true
 titleGui.Enabled = false
 ;(function()
 	local root = mkBox(titleGui, UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), Color3.fromRGB(54, 38, 27))
@@ -26826,19 +26826,6 @@ end
 		dim.BorderSizePixel = 0
 		dim.Active = true -- 대화 뒤의 탭·버튼이 눌리지 않게 입력을 막는다
 		dim.Parent = layer
-		-- [화가 연출] 전체 화면 검은 띠는 초상화를 그리는 장면에만 적용한다.
-		if spec.portraits then
-		for _, top in { true, false } do
-			local bar = Instance.new("Frame")
-			bar.AnchorPoint = Vector2.new(0, if top then 0 else 1)
-			bar.Position = UDim2.new(0, 0, if top then 0 else 1, 0)
-			bar.Size = UDim2.new(1, 0, 0, 0)
-			bar.BackgroundColor3 = Color3.new(0, 0, 0)
-			bar.BorderSizePixel = 0
-			bar.Parent = layer
-			TweenService:Create(bar, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.new(1, 0, 0.09, 0) }):Play()
-		end
-		end
 		if spec.music then
 			if dlgPrevMusic == nil then
 				dlgPrevMusic = Sfx.currentName() or false
@@ -26848,7 +26835,7 @@ end
 		if spec.sting then
 			Sfx.play(spec.sting, 0.55)
 		end
-		layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+		layer.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 		local win = Instance.new("Frame")
 		win.Name = "IntroWindow"
 		local narration = spec.speaker == "이야기"
@@ -27111,6 +27098,7 @@ end
 			gl.CellSize = UDim2.new(1 / 3, -6, 0, if viewport.Y < 450 then 94 else 134)
 			gl.CellPadding = UDim2.fromOffset(8, 8)
 			gl.FillDirectionMaxCells = 3
+			gl.HorizontalAlignment = Enum.HorizontalAlignment.Center
 			gl.SortOrder = Enum.SortOrder.LayoutOrder
 			gl.Parent = grid
 			local frames = {}
@@ -27123,8 +27111,16 @@ end
 				cell.BorderSizePixel = 0
 				local im = portraitImg(cell, v, 84, 84)
 				if im then
+					im.Name = "PainterPortraitPreview"
+					im.AnchorPoint = Vector2.new(0.5, 0.5)
+					im.Position = UDim2.fromScale(0.5, 0.5)
 					im.BackgroundTransparency = 1
 					im.Size = UDim2.fromScale(1, 1)
+					im.ScaleType = Enum.ScaleType.Fit
+					local aspect = Instance.new("UIAspectRatioConstraint")
+					aspect.AspectRatio = 3 / 4
+					aspect.AspectType = Enum.AspectType.FitWithinMaxSize
+					aspect.Parent = im
 				end
 				local st = im and im:FindFirstChildOfClass("UIStroke")
 				frames[v] = st

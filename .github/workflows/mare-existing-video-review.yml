@@ -24,8 +24,8 @@ jobs:
           $root = Join-Path (Join-Path (Join-Path 'N:\' (-join ([char]0xAC1C,[char]0xC778))) 'Jaewoon3D') 'mare-essentia-qa'
           $clip = Get-Item -LiteralPath (Join-Path $root 'studio-review.mp4') -Force
           if ($clip.PSIsContainer -or ($clip.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $clip.Length -lt 1024 -or $clip.Length -gt 2GB) { throw 'STUDIO_REVIEW_INVALID_FILE' }
-          $savedUtc = [datetimeoffset]::Parse('2026-12-11T09:15:22.044Z').UtcDateTime
-          $startedUtc = [datetimeoffset]::Parse('2026-12-11T08:57:53Z').UtcDateTime
+          $savedUtc = [datetimeoffset]::Parse('2026-12-11T11:13:43.678Z').UtcDateTime
+          $startedUtc = [datetimeoffset]::Parse('2026-12-11T10:56:51Z').UtcDateTime
           if ($clip.LastWriteTimeUtc -lt $startedUtc -or $clip.LastWriteTimeUtc -gt $savedUtc.AddSeconds(2)) { throw 'STUDIO_REVIEW_FILE_OUTSIDE_ORIGINAL_CAPTURE_WINDOW' }
           $hash = (Get-FileHash -LiteralPath $clip.FullName -Algorithm SHA256).Hash
           $stage = Join-Path $env:RUNNER_TEMP ('mare-existing-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
@@ -38,7 +38,7 @@ jobs:
       - name: Upload existing Studio window recording
         uses: actions/upload-artifact@v4
         with:
-          name: mare-studio-existing-n-drive
+          name: mare-studio-existing-48767529072
           path: ${{ steps.existing.outputs.path }}
           retention-days: 1
           if-no-files-found: error
