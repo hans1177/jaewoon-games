@@ -48,6 +48,13 @@ if (contentSafety?.enabled !== true) throw new Error('IMAGE_CONTENT_SAFETY_POLIC
 const blockedPaths = new Set(contentSafety.blockedAssets.flatMap(row => row.sourcePaths || []));
 const blockedHashes = new Set(contentSafety.blockedAssets.flatMap(row => row.sha256 || []));
 const blockedIds = new Set(contentSafety.blockedAssets.flatMap(row => row.assetIds || []).map(String));
+// Visually reviewed project-original illustration (not a copy of the historical blocked photo).
+// The exception is bound to these bytes on this path. Historical blocked hashes/IDs still win.
+const reviewedCardReplacementPath = ROOT + '/assets/cardart/nav_compass_rose.jpg';
+const reviewedCardReplacementHash = 'b8cb28c789e71cd64035d2c36b2a6a8744f633888a41eaff9fd308c38fb9b488';
+function isReviewedCardReplacement(file, digest) {
+  return file === reviewedCardReplacementPath && digest === reviewedCardReplacementHash && !blockedHashes.has(digest);
+}
 
 // [드롭박스 원화] 기존 승인 장부에 미등록 초상화·아이콘의 실제 로컬 시각 검수 결과만 기록한다.
 // 기존 번호, 기존 승인, 외부 전송, 원본 변경 및 즉시 업로드 금지.
@@ -2596,7 +2603,12 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     // [CC0 원본 보존] nau-source는 선체 개조 출처 검증용 바이너리로 Roblox 등록 대상이 아니다.
     if (kind === 'Naval' && f === 'nau-source.glb') continue;
     if (kind === 'Naval' && f === 'rowboat-source.glb') continue;
-    if (blockedPaths.has(path.join(ROOT, 'assets', dir, f))) continue;
+    const sourcePath = path.join(ROOT, 'assets', dir, f);
+    if (blockedPaths.has(sourcePath)) {
+      if (kind !== 'CardArt' || sourcePath !== reviewedCardReplacementPath
+          || cardApprovalDocument.approved?.['CardArt/nav_compass_rose'] !== reviewedCardReplacementHash
+          || !isReviewedCardReplacement(sourcePath, crypto.createHash('sha256').update(await fs.readFile(sourcePath)).digest('hex'))) continue;
+    }
     // 새 발견물 원화만 기존 이미지 승인 해시 검사를 거쳐 등록한다.
     // [5대륙 카드] 기존 CardArt 승인 경로에서만 150장 PNG를 등록한다. SVG 원본은 Roblox 이미지로 직접 올리지 않는다.
     if (kind === 'CardArt' && !approvedCardNames.has(f) && !/^(?:world_(?:0[1-9]|[1-9][0-9]{1,2})|event_[a-z_]+|battle_board)\.jpg$/.test(f)
@@ -3286,7 +3298,9 @@ for (const [id, failure] of residentRepairHolds) {
   }
 }
 for (const [name, row] of Object.entries(refinedPlan ? {} : registry.assets)) {
-  if (blockedPaths.has(row.source) || blockedIds.has(String(row.assetId))) delete registry.assets[name];
+  if (blockedIds.has(String(row.assetId)) || blockedHashes.has(row.sourceSha256)
+      || (blockedPaths.has(row.source) && !(name === 'CardArt/nav_compass_rose'
+           && isReviewedCardReplacement(row.source, row.sourceSha256)))) delete registry.assets[name];
 }
 let approvedImages = {...(cardApprovalDocument.approved || {})};
 if (!modelsOnly) try { for (const sid of Object.keys(JSON.parse(await fs.readFile(ROOT + '/assets/cardart/SEALED.json', 'utf8')).sealed || {})) delete approvedImages['CardArt/' + sid]; } catch {} // 봉인 카드: 승인돼 있어도 업로드 금지
@@ -3450,7 +3464,9 @@ for (const item of plan) {
     console.error('ORIGINAL_MODEL_SHA256_MISMATCH', id);
     continue;
   }
-  if (blockedHashes.has(sourceSha256)) {
+  if (blockedHashes.has(sourceSha256)
+      || (item.file === reviewedCardReplacementPath && blockedPaths.has(item.file)
+           && !isReviewedCardReplacement(item.file, sourceSha256))) {
     delete registry.assets[id];
     previousTypeAssets.delete(id); // 차단 원본은 이전 등록 ID로 되돌리지 않는다.
     console.log('REMOVED_IMAGE_SOURCE_EXCLUDED', id);
@@ -3925,7 +3941,13 @@ if (!modelsOnly) {
     const files = ['.jpg', '.png', '.jpeg'].map(e => path.join(ROOT, 'assets', 'cardart', base + e)).filter(file => existsSync(file));
     if (!files.length) continue;
     // 중앙 차단·봉인 원본은 등록 누락이 아니다. 승인 장부 및 실제 업로드 제한은 변경하지 않는다.
-    const heldReason = blockedHashes.has(cardApprovalDocument.approved[k]) || files.every(file => blockedPaths.has(file))
+    const hasReviewedReplacement = k === 'CardArt/nav_compass_rose'
+      && files.includes(reviewedCardReplacementPath)
+      && isReviewedCardReplacement(reviewedCardReplacementPath, cardApprovalDocument.approved[k])
+      && isReviewedCardReplacement(reviewedCardReplacementPath,
+        crypto.createHash('sha256').update(await fs.readFile(reviewedCardReplacementPath)).digest('hex'));
+    const heldReason = blockedHashes.has(cardApprovalDocument.approved[k])
+      || (!hasReviewedReplacement && files.every(file => blockedPaths.has(file)))
       ? 'CONTENT_SAFETY_BLOCKED' : !approvedImages[k] ? 'SEALED' : null;
     if (heldReason) {
       policyHeldCards.push(base + ' [' + heldReason + ']');
