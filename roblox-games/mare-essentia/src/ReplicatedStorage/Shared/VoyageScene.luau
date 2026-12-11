@@ -2421,7 +2421,7 @@ function VoyageScene.play(info)
 		-- 수동 항해의 좌우 중심축·고리 판정·기존 흔들림을 유지한다.
 		do
 			local heading = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
-			local back = heading * CFrame.new(-cameraFit.back, cameraFit.height + (shipLen or 0) * 0.08, math.clamp((shipLen or 0) * 0.28, 8, 32))
+			local back = heading * CFrame.new(-cameraFit.back, cameraFit.height, 0)
 			shakeAmp *= math.max(0, 1 - dt * 4)
 			local shakeOff = Vector3.new(math.sin(t * 53) * shakeAmp, math.sin(t * 67) * shakeAmp, 0)
 			local target = heading * CFrame.new(cameraFit.ahead, 6 + math.sin(t * 1.3 + 0.6) * 0.3, 0)
