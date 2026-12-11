@@ -585,6 +585,7 @@ local Sites: { Site } = {
 	{ id = "pac_survey_01", name = "호바트 일대 탐사 2", portId = "hobart", minLevel = 2, days = 2, pool = { "pac_emu", "pac_kiwi", "pac_moa_bones" } },
 	{ id = "pac_survey_02", name = "퍼스 일대 탐사 3", portId = "perth", minLevel = 3, days = 3, pool = { "pac_tasmanian_devil", "pac_great_barrier_fish", "pac_giant_tortoise" } },
 	{ id = "pac_survey_03", name = "다윈 일대 탐사 4", portId = "darwin", minLevel = 4, days = 1, pool = { "pac_marine_iguana", "pac_sea_otter", "pac_humpback" } },
+	{ id = "auckland_star_wayfinding", name = "오클랜드 항해 기록소", portId = "auckland", minLevel = 1, days = 1, pool = { "nav_star_compass" } },
 	{ id = "pac_survey_04", name = "오클랜드 일대 탐사 5", portId = "auckland", minLevel = 1, days = 2, pool = { "pac_birdwing", "pac_eucalyptus", "pac_kauri_tree" } },
 	{ id = "pac_survey_05", name = "포트모르즈비 일대 탐사 6", portId = "port_moresby", minLevel = 2, days = 3, pool = { "pac_breadfruit", "pac_taro", "pac_coconut_palm" } },
 	{ id = "pac_survey_06", name = "수바 일대 탐사 7", portId = "suva", minLevel = 3, days = 1, pool = { "pac_hibiscus", "pac_sandalwood_hawaii", "pac_redwood" } },

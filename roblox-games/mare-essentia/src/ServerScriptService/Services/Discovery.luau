@@ -143,7 +143,7 @@ return function(D, S)
 		S.Perk.gainSpec(state, card.field, RARITY_XP[card.rarity] or 15, msgs)
 		S.Perk.addAffinity(state, 1, msgs)
 		local DROP = { Common = 0.15, Uncommon = 0.25, Rare = 0.4, Epic = 0.6, Legendary = 1 }
-		if math.random() < (DROP[card.rarity] or 0.15) then
+		if not (type(origin) == "table" and origin.storyEvidence == true) and math.random() < (DROP[card.rarity] or 0.15) then
 			S.Cardbook.reward(state, "discover", msgs, math.random, card.field)
 		end
 		return true
@@ -271,6 +271,29 @@ return function(D, S)
 		return true, ""
 	end
 
+	-- These story discoveries are earned through a verified final field checkpoint,
+	-- not from an unrelated roll. The normal site odds remain unchanged otherwise.
+	local STORY_EVIDENCE = {
+		kilwa_ruins = { relic_swahili_door = true },
+		banda_nutmeg = { bot_nutmeg_tree = true },
+		stjohns_banks = { geo_newfoundland_banks = true },
+		ternate_volcano = { geo_spice_islands = true },
+		auckland_star_wayfinding = { nav_star_compass = true },
+		venice_arsenal = { relic_arsenal = true },
+	}
+	local function storyDiscoveryQuest(state, site, checkpoint)
+		local eligible = STORY_EVIDENCE[site.id]
+		if not (checkpoint and eligible and eligible[checkpoint.cardId] and state.quests and state.quests.active) then return nil end
+		local selected = nil
+		for id in state.quests.active do
+			local quest = D.Quests.ById[id]
+			if quest and not state.quests.done[id] and quest.kind == "discover_card"
+				and quest.portId == state.portId and quest.exploreSite == site.id and quest.cardId == checkpoint.cardId
+				and (not selected or id < selected) then selected = id end
+		end
+		return selected
+	end
+
 	function handlers.Explore(state: any, p, ctx)
 		local site = type(p.siteId) == "string" and findSite(p.siteId)
 		if not site then
@@ -305,6 +328,8 @@ return function(D, S)
 			end
 		end
 
+		local evidenceQuestId = if p.fieldCheckpoint == true then storyDiscoveryQuest(state, site, checkpoint) else nil
+
 		-- siteBlockReason에서 같은 보급 조건을 이미 검증했다. 기존 소비량은 유지한다.
 		local need = D.Voyage.suppliesPerDay(S.State.totalCrew(state)) * site.days
 		state.ship.supplies -= need
@@ -317,7 +342,8 @@ return function(D, S)
 		local beforeLevel, beforeXp = state.careers.adventure.level, state.careers.adventure.xp
 		local receipt: { [string]: any } = { career = "adventure" }
 		local msgs = { string.format("%s 탐험 (%d일)", site.name, site.days) }
-		if ctx.rng() < 0.45 then
+		local extraCardRoll = ctx.rng()
+		if not evidenceQuestId and extraCardRoll < 0.45 then
 			S.Cardbook.reward(state, "explore", msgs, ctx.rng)
 		end
 		-- [탐험 실측 연동] 후보는 기존 RNG 그대로 한 번 뽑는다(희귀도·학문별 드롭 비율 보존).
@@ -331,10 +357,12 @@ return function(D, S)
 				cardId = observedId
 			end
 		end
+		if evidenceQuestId then cardId = checkpoint.cardId end
 		local field = D.Cards.ById[cardId].field
 		local chance = math.min(0.95, 0.55 + D.Careers.discoverBonus(lv) + S.Perk.discoverBonus(state, field))
-		if ctx.rng() < chance then
-			if grantCard(state, cardId, msgs, { method = "explore", siteId = site.id }) then
+		local discoveryRoll = ctx.rng()
+		if evidenceQuestId or discoveryRoll < chance then
+			if grantCard(state, cardId, msgs, { method = "explore", siteId = site.id, questId = evidenceQuestId, storyEvidence = evidenceQuestId ~= nil }) then
 				receipt.discovery = { id = cardId, name = D.Cards.ById[cardId].name }
 			end
 		else
