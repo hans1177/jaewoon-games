@@ -1201,7 +1201,11 @@ local function uniformMaterial(m, style, surface)
 			local textured = sa ~= nil or p.MaterialVariant ~= ""
 				or (p:IsA("MeshPart") and p.TextureID ~= "")
 			for _, ch in p:GetChildren() do
-				if ch:IsA("SpecialMesh") and ch.TextureId ~= "" then textured = true end
+				if (ch:IsA("SpecialMesh") and ch.TextureId ~= "")
+					or ((ch:IsA("Decal") or ch:IsA("Texture")) and ch.Texture ~= "") then
+					textured = true
+					break
+				end
 			end
 			-- 복원된 석재·기와·목재 및 원본의 명시적 재질은 다시 덮지 않는다.
 			local low = math.min(p.Color.R, p.Color.G, p.Color.B)
