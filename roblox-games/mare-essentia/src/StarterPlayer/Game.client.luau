@@ -15051,6 +15051,25 @@ do
 		title.Text = tostring(a.title or "")
 		title.ZIndex = 5
 		title.Parent = root
+		-- 인물 ID가 명시된 사건만 해당 인물 초상을 보여 준다. 재난·풍작은 사건 원화만 유지한다.
+		if type(a.speaker) == "table" and type(a.speaker.key) == "string" and H.portraitFor then
+			local id, offset, size = H.portraitFor(a.speaker, true)
+			if id then
+				local speaker = Instance.new("ImageLabel")
+				speaker.Name = "WorldEventSpeakerPortrait"
+				speaker.AnchorPoint = Vector2.new(0.5, 0)
+				speaker.Position = UDim2.fromScale(0.5, 0.025)
+				local height = math.floor(math.min(107, vp.Y * (if short then 0.14 else 0.25)))
+				speaker.Size = UDim2.fromOffset(math.floor(height * 0.72), height)
+				speaker.BackgroundTransparency = 1
+				speaker.Image = "rbxassetid://" .. tostring(id)
+				speaker.ImageRectOffset = offset or Vector2.zero
+				speaker.ImageRectSize = size or Vector2.zero
+				speaker.ScaleType = if size then Enum.ScaleType.Crop else Enum.ScaleType.Fit
+				speaker.ZIndex = 5
+				speaker.Parent = root
+			end
+		end
 		local bodyScroll = Instance.new("ScrollingFrame")
 		bodyScroll.Name = "WorldEventTextScroll"
 		bodyScroll.AnchorPoint = Vector2.new(0.5, 0)
@@ -16220,7 +16239,7 @@ do
 		-- [대화 연출] 의뢰를 준 사람이 결말을 말한다(초상)
 		local talk = d.id and H.questTalkMemo and H.questTalkMemo[d.id]
 		if talk and H.portraitFor then
-			local img, off, size = H.portraitFor(talk, d.starterGiver ~= nil)
+			local img, off, size = H.portraitFor(talk, true)
 			if img then
 				local face = Instance.new("ImageLabel")
 				face.Name = "ResultSpeaker"
@@ -17942,13 +17961,28 @@ do
 			-- 초상: 해설일 땐 흐리게, 말할 땐 또렷하게 + 바뀌면 살짝 튀어나옴
 			local captainLine = ln.captain == true
 			local target = if captainLine then me else face
-			local img, off, size = H.portraitFor(ln.talk)
+			local img, off, size
+			if not narration then
+				if captainLine then
+					img, off, size = H.capPortraitAsset(view and view.captain and view.captain.portrait)
+				else
+					img, off, size = H.portraitFor(ln.talk, true)
+				end
+				if not img and not captainLine and ln.talk and (ln.talk.key == nil or ln.talk.key == "") and view and view.companions then
+					for _, member in view.companions.list or {} do
+						if member.name == ln.speaker then
+							img, off, size = H.portraitFor({ key = "comp:" .. tostring(member.id) }, true)
+							break
+						end
+					end
+				end
+			end
 			if img then
 				target.Image = "rbxassetid://" .. tostring(img)
 				target.ImageRectOffset = off or Vector2.zero
 				target.ImageRectSize = size or Vector2.zero
 				target.Visible = true
-			elseif not captainLine then
+			elseif not captainLine and not narration then
 				face.Visible = false
 			end
 			-- 말하는 쪽 강조: 듣는 쪽은 어둡게·작게(초상이 있을 때만)
@@ -18013,7 +18047,7 @@ do
 
 	-- 의뢰 하나를 대화로: 사연 → (인물 한마디) → 지금 할 일
 	function H.questTalkLines(q)
-		local talk = q.talk or { name = "주점 주인", role = "주점", key = "keeper:tavern" }
+		local talk = q.talk or { name = q.speaker or "이야기", role = q.speakerRole or "" }
 		local lines = {}
 		if q.chapter then
 			table.insert(lines, { narration = true, text = "📖 " .. tostring(q.chapter) .. " — " .. tostring(q.name or ""), talk = talk })
@@ -18023,7 +18057,7 @@ do
 		end
 		local extra = q.story2
 		if extra and extra.speaker and extra.line then
-			table.insert(lines, { speaker = extra.speaker, role = talk.role, talk = { name = extra.speaker, key = talk.key }, text = "\"" .. tostring(extra.line) .. "\"" })
+			table.insert(lines, { speaker = extra.speaker, role = extra.role, talk = { name = extra.speaker, role = extra.role, key = extra.portraitKey }, text = "\"" .. tostring(extra.line) .. "\"" })
 		end
 		-- [선장의 대답] 의뢰마다 선장이 한마디 받아친다(종류별 3가지 중 의뢰 id로 고정 선택 → 같은 의뢰는 늘 같은 대사).
 		local REPLY = {
