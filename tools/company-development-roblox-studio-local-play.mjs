@@ -5635,7 +5635,7 @@ async function main(){
     const steps=JSON.parse(fs.readFileSync(clean(a['script']),'utf8'));
     const recordedBuildSha=clean(a['record-build-sha']);
     if(recordedBuildSha&&(!studioQaVideoPolicy()||recordedBuildSha!==clean(process.env.STUDIO_VIDEO_ONLY_SOURCE)
-      ||!/^[a-f0-9]{40}$/.test(recordedBuildSha)||!Array.isArray(steps)||steps.length!==1||steps[0]?.type!=='wait'||steps[0]?.ms!==45000))
+      ||!/^[a-f0-9]{40}$/.test(recordedBuildSha)||!Array.isArray(steps)||steps.length!==1||steps[0]?.type!=='wait'||!Number.isSafeInteger(steps[0]?.ms)||steps[0].ms<60000||steps[0].ms>600000||String(steps[0].ms)!==clean(process.env.STUDIO_VIDEO_ONLY_MS)))
       throw Error('STUDIO_VIDEO_ONLY_INPUT_INVALID');
     const rep=await runStudioScript({mcpCommand:clean(a['mcp-command']),expectedStudioName:clean(a['studio-name']),outDir:clean(a['out-dir']),steps,sourceRevision:recordedBuildSha||headGuard.checkoutSha});
     console.log('STUDIO_SCRIPT_ERRORS='+rep.errors.length+' LOG='+rep.log.length);
