@@ -197,9 +197,35 @@ def main():
     discovered = exact_korean_candidates(catalog, entries, entities, mapping, excluded)
     entries.update(discovered)
     print(f"Exact Korean title/category matches added: {len(discovered)}")
+    # Keep previously validated excerpts when the source responds only partially.
+    # The generated module uses one JSON-compatible record per line.
+    cached = {}
+    if OUTPUT.exists():
+        for line in OUTPUT.read_text(encoding="utf-8").splitlines():
+            match = re.fullmatch(
+                r'\t([a-z][a-z0-9_]*) = \{ title = ("(?:[^"\\]|\\.)*"), language = "(ko|en)", revision = ([1-9][0-9]*), excerpt = ("(?:[^"\\]|\\.)*") \},',
+                line,
+            )
+            if not match:
+                continue
+            card, title, language, rev, excerpt = match.groups()
+            if card in accepted:
+                try:
+                    cached[card] = (json.loads(title), language, int(rev), json.loads(excerpt))
+                except ValueError:
+                    continue
+    for card, current in entries.items():
+        previous = cached.get(card)
+        if previous and (previous[1] == "ko" and current[1] != "ko"
+                         or previous[:2] == current[:2] and previous[2] > current[2]):
+            continue
+        cached[card] = current
+    retained = len(cached.keys() - entries.keys())
+    entries = cached
     if not entries:
         print("Wikipedia unavailable or no exact matches; retain the bundled encyclopedia.")
         return
+    print(f"Previously bundled excerpts retained during refresh: {retained}")
     out = ["--!strict", "-- Generated from linked Wikipedia articles (CC BY-SA 4.0).", "return {"]
     for card, (page_title, language, rev, excerpt) in sorted(entries.items()):
         out.append(f"\t{card} = {{ title = {literal(page_title)}, language = {literal(language)}, revision = {rev}, excerpt = {literal(excerpt)} }},")
