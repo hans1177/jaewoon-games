@@ -977,7 +977,15 @@ with tempfile.TemporaryDirectory() as d:
   assert anatomy["symmetryPlane"]["p90Error"]<1e-8
   assert anatomy["semanticVerified"] is False and anatomy["frontBackKnown"] is False
   assert all(e["side"] in ("POSITIVE","NEGATIVE","MIDLINE") for e in info["appendages"])
-  assert all(e["candidateRole"] in ("UNKNOWN","LOWER_LIMB_CANDIDATE","LATERAL_LIMB_CANDIDATE","PAIRED_APPENDAGE","HEAD_REGION_CANDIDATE","AXIAL_EXTENSION_CANDIDATE") for e in info["appendages"])
+  assert all(e["candidateRole"] in ("UNKNOWN","LOWER_LIMB_CANDIDATE","LATERAL_LIMB_CANDIDATE","PAIRED_APPENDAGE","HEAD_REGION_CANDIDATE","AXIAL_EXTENSION_CANDIDATE","WING_LIKE_CANDIDATE","TAIL_LIKE_CANDIDATE","TENTACLE_LIKE_CANDIDATE") for e in info["appendages"])
+  assert info["surfaceParts"]==1 and info["virtualSeams"]==[]
+  for e in info["appendages"]:
+   shape=e["shapeEvidence"]
+   assert shape["shape"] in ("UNKNOWN","FLAT_BROAD","SLENDER_TAPERED","SLENDER_CHAIN")
+   assert 0<=shape["straightness"]<=1.000001
+   if shape["shape"]!="UNKNOWN":
+    assert shape["sectionSamples"]>=2 and 0<=shape["sectionFlatness"]<=1.000001
+    assert shape["slenderness"]>0 and shape["tipToBaseWidth"]>0
   assert len({tip for pair in anatomy["pairs"] for tip in pair["tips"]})==2*len(anatomy["pairs"])
   # 명시 루트 경로 역시 기존 리그 이름을 유지하고 표면 대칭을 기록한다.
   assert branch["anatomyCandidates"]["symmetryPlane"]["normalAxis"]=="X"
@@ -991,6 +999,38 @@ with tempfile.TemporaryDirectory() as d:
   aa=ab.j["meshes"][0]["primitives"][0]["attributes"]
   assert n.allclose(ab.accessor(aa["WEIGHTS_0"]).sum(1),1)
   assert ab.bin.startswith(b.bin) and src.read_bytes()==raw and auto["productionVerified"] is False
+  # 실제 연결 삼각형을 두 표면으로 분리하고 좁은 틈만 남긴다.
+  # 합성 fixture로 원본의 면과 정점은 그대로 유지되는지 확인한다.
+  split=pos.tolist(); extra={}
+  faces_split=n.array(tris).copy()
+  for f in faces_split:
+   if n.min(pos[f,1])>=2:
+    for k in range(3):
+     v=int(f[k])
+     if pos[v,1]==2:
+      if v not in extra:
+       extra[v]=len(split); split.append((pos[v]+[0,.005,0]).tolist())
+      f[k]=extra[v]
+  split=n.asarray(split,float)
+  split_g=g.Glb(raw)
+  split_g.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":split_g.add_accessor(split,5126,"VEC3",34962,True)},"indices":split_g.add_accessor(faces_split.reshape(-1),5123,"SCALAR",34963)}]
+  split_raw=split_g.to_bytes()
+  split_src=root/"split.glb"; split_src.write_bytes(split_raw)
+  with patch.object(g,"approved_original",return_value=(split_raw,{"sha256":hashlib.sha256(split_raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+   # 연결 거부 경로는 유지하고, 허용한 좁은 접합은 표면 거리장에 반영한다.
+   try: g.rig(split_src,out.with_name("split-denied.glb"),root,{"autoBranches":{"levels":6,"joinNearbyParts":False}}); assert False
+   except ValueError: pass
+   assert not out.with_name("split-denied.glb").exists()
+   joined=g.rig(split_src,out.with_name("split-joined.glb"),root,{"autoBranches":{"levels":6,"joinNearbyParts":True}})
+   ja=joined["rigAuthoring"]; ji=ja["automaticBranches"]
+   assert ji["surfaceParts"]==2 and len(ji["virtualSeams"])==1
+   assert min(ji["virtualSeams"][0]["contactSamples"])>=2
+   assert ja["surfaceBinding"]["virtualSeamCount"]==1
+   jg=g.Glb.load(out.with_name("split-joined.glb")); jp=jg.j["meshes"][0]["primitives"][0]
+   assert n.array_equal(jg.accessor(jp["attributes"]["POSITION"]),split.astype(n.float32))
+   assert n.array_equal(jg.accessor(jp["indices"]).astype(int),faces_split.reshape(-1))
+   assert n.allclose(jg.accessor(jp["attributes"]["WEIGHTS_0"]).sum(1),1)
+   assert split_src.read_bytes()==split_raw and joined["productionVerified"] is False
   spec["autoBranches"]["rootRelativePosition"]=[2,0,0]
   try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
   except ValueError: pass
