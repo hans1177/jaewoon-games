@@ -14,7 +14,7 @@
   mobile <glb> -o <out> [--ratio 0.5]          휴대폰판: 뼈 없는 메쉬의 폴리곤을 점 묶기(격자)로 줄인다
   rename-bones <glb> -o <out> [--to r15|animal]  무료 원본(KayKit·Mixamo·Kenney) 뼈 이름 → 표준 이름(이름만)
   rig <glb> -o <후보.glb> --game <게임폴더> --skeleton <json>  승인 정적 메시의 범용 관절·스킨 가중치 제작
-  refine <glb> -o <후보.glb> --game <게임폴더> [--materials 0:steel,1:leather] [--size 256] [--passes 3] [--smooth 0.15] [--sculpt <json>]
+  refine <glb> -o <후보.glb> --game <게임폴더> [--materials 0:steel,1:leather] [--size 256] [--passes 3] [--smooth 0.15] [--sculpt <json>] [--subdivide 1|2]
                                                승인 원본의 미완성 재질만 UV·색·노멀·거칠기·금속성 보완, 원본/등록 보호
   budget <폴더|glb ...>                        종류별 폴리곤·텍스처 메모리 합계 vs 예산
   budget --resident <몸체.glb> <착용물.glb ...>  실제 선택한 주민 구성 전체 40000 삼각형 검사(반복 착용은 반복 입력)
@@ -1910,14 +1910,14 @@ def sculpt_surface(pos, normals, tri, controls):
                              "minJacobianDeterminant":float(determinants.min()),"minFaceDirectionCosine":float(orient.min())}
 
 
-def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_strength=0.7, sculpt=None):
+def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_strength=0.7, sculpt=None, subdivide=0):
     """실제 승인 모델에만 가공. 수치 검사는 화면 평가가 아니며 항상 검증 후보로 남긴다."""
     raw, original, proof = approved_original(src, game)
     src, out = Path(src).resolve(), Path(out).resolve()
     hold = (Path(game).resolve() / "assets/inbox-hold").resolve()
     if hold not in out.parents or out == src or out.suffix != ".glb" or out.exists() or Path(str(out) + ".license.json").exists():
         raise ValueError("새 검증 보관 경로만 허용, 원본/기존 후보 덮어쓰기 금지")
-    if size not in (128, 256, 512, 1024) or not 1 <= passes <= 5 or (not materials and not shape and sculpt is None) or any(role not in SURFACE_PROFILES for role in materials.values()):
+    if size not in (128, 256, 512, 1024) or not 1 <= passes <= 5 or (not materials and not shape and sculpt is None and not subdivide) or any(role not in SURFACE_PROFILES for role in materials.values()):
         raise ValueError("소재·해상도·반복 횟수 범위 오류")
     if not 0.5 <= surface_strength <= 1.3:
         raise ValueError("표면 강도는 0.5~1.3")
@@ -1936,7 +1936,10 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
     prims = [p for mesh in g.j.get("meshes", []) for p in mesh.get("primitives", [])]
     changes, trials, uv_added, shape_report = [], [], 0, []
     skin_uv_added = 0
-    geometry_edit = bool(shape or sculpt is not None)
+    if type(subdivide) is not int or not 0 <= subdivide <= 2:
+        raise ValueError("메시 세분화는 최대 2단계")
+    geometry_edit = bool(shape or sculpt is not None or subdivide)
+    subdivision_report = []
     if geometry_edit:
         # 부품 경계·리그·애니·모프·복잡한 정점 속성 보존이 우선이다.
         if len(prims) != 1 or len(g.j.get("meshes", [])) != 1 or g.j.get("skins") or g.j.get("animations") or any(n.get("skin") is not None for n in g.j.get("nodes", [])):
@@ -1949,14 +1952,50 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
             raise ValueError("양자화·희소 정점 형상 보정 보류")
         pos, normals = g.accessor(attrs["POSITION"]), g.accessor(attrs["NORMAL"])
         tri = g.accessor(p["indices"]).astype(np.int64).reshape(-1, 3)
+        if subdivide:
+            # 공유 변의 중점을 한 번만 생성한다. UV 이음은 원본 인덱스별로 유지한다.
+            # 원본 삼각형 표면을 그대로 분할한 뒤 조형하므로 더 세밀한 변형이 가능하다.
+            if (len(tri) * 4**subdivide > 40000 or len(pos) > 100000
+                    or not len(tri) or tri.min() < 0 or tri.max() >= len(pos)
+                    or not np.isfinite(pos).all() or not np.isfinite(normals).all()
+                    or any(g.j["accessors"][ai].get("sparse") or g.j["accessors"][ai].get("extensions")
+                           or g.j["accessors"][ai]["componentType"] != 5126 for ai in attrs.values())):
+                raise ValueError("세분화 예산 또는 지원 원본 범위 초과")
+            uv = g.accessor(attrs["TEXCOORD_0"]) if "TEXCOORD_0" in attrs else None
+            if uv is not None and (uv.shape != (len(pos),2) or not np.isfinite(uv).all()):
+                raise ValueError("원본 UV 오류")
+            for level in range(subdivide):
+                old_count, old_vertices = len(tri), len(pos)
+                edges = np.stack((tri[:,[0,1]],tri[:,[1,2]],tri[:,[2,0]]),axis=1)
+                unique, inv = np.unique(np.sort(edges.reshape(-1,2),axis=1),axis=0,return_inverse=True)
+                mid = inv.reshape(-1,3)+old_vertices
+                a,b,c=tri.T
+                ab,bc,ca=mid.T
+                tri=np.stack((np.stack((a,ab,ca),axis=1),np.stack((ab,b,bc),axis=1),
+                              np.stack((ca,bc,c),axis=1),np.stack((ab,bc,ca),axis=1)),axis=1).reshape(-1,3)
+                mid_norm=normals[unique].mean(1)
+                norm_len=np.linalg.norm(mid_norm,axis=1)
+                if np.any(norm_len<1e-8):
+                    raise ValueError("서로 반대인 원본 법선의 세분화 보류")
+                pos=np.concatenate((pos,pos[unique].mean(1)))
+                normals=np.concatenate((normals,mid_norm/norm_len[:,None]))
+                if uv is not None:
+                    uv=np.concatenate((uv,uv[unique].mean(1)))
+                subdivision_report.append({"level":level+1,"trianglesBefore":old_count,"trianglesAfter":len(tri),
+                                           "verticesBefore":old_vertices,"verticesAfter":len(pos)})
+            p["indices"]=g.add_accessor(tri.reshape(-1),5125 if len(pos)>65535 else 5123,"SCALAR",34963)
+            if uv is not None:
+                attrs["TEXCOORD_0"]=g.add_accessor(uv,5126,"VEC2",34962)
+        result=None
         if sculpt is not None:
-            pos2, norm2, result = sculpt_surface(pos, normals, tri, sculpt)
-        else:
-            pos2, norm2, result = smooth_surface(pos, normals, tri, shape, passes)
-        shape_report.append(result)
-        if result["movedVertices"]:
-            attrs["POSITION"] = g.add_accessor(pos2, 5126, "VEC3", 34962, True)
-            attrs["NORMAL"] = g.add_accessor(norm2, 5126, "VEC3", 34962)
+            pos, normals, result = sculpt_surface(pos, normals, tri, sculpt)
+        elif shape:
+            pos, normals, result = smooth_surface(pos, normals, tri, shape, passes)
+        if result is not None:
+            shape_report.append(result)
+        if subdivide or (result is not None and result["movedVertices"]):
+            attrs["POSITION"] = g.add_accessor(pos, 5126, "VEC3", 34962, True)
+            attrs["NORMAL"] = g.add_accessor(normals, 5126, "VEC3", 34962)
     for mi, role in sorted(materials.items()):
         if not 0 <= mi < len(g.j.get("materials", [])):
             raise ValueError("재질 번호 없음")
@@ -2082,24 +2121,31 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
     a, b = Glb(raw), Glb(data)
     va, fa, _ = mesh_world_geometry(a, Scene(a))
     vb, fb, _ = mesh_world_geometry(b, Scene(b))
-    if fa.shape != fb.shape:
-        raise ValueError("원본 삼각형 수 변경")
-    moved_world = float(np.linalg.norm(va[fa] - vb[fb], axis=2).max())
+    reference = va[fa]
+    for _ in range(subdivide):
+        a0,b0,c0 = reference.transpose(1,0,2)
+        ab,bc,ca=(a0+b0)/2,(b0+c0)/2,(c0+a0)/2
+        reference=np.stack((np.stack((a0,ab,ca),axis=1),np.stack((ab,b0,bc),axis=1),
+                            np.stack((ca,bc,c0),axis=1),np.stack((ab,bc,ca),axis=1)),axis=1).reshape(-1,3,3)
+    if reference.shape != vb[fb].shape:
+        raise ValueError("예상 삼각형 수 불일치")
+    moved_world = float(np.linalg.norm(reference - vb[fb], axis=2).max())
     world_scale = float(np.linalg.norm(np.ptp(va, axis=0)))
-    if not geometry_edit and not np.allclose(va[fa], vb[fb], rtol=0, atol=1e-7):
+    if not shape and sculpt is None and not np.allclose(reference, vb[fb], rtol=0, atol=world_scale*1e-7+1e-7):
         raise ValueError("원본 세계 좌표 형상 변경")
     if geometry_edit and moved_world > world_scale * (0.08001 if sculpt is not None else 0.00501) + 1e-8:
         raise ValueError("세계 좌표 형상 허용 이동 초과")
     if geometry_edit:
-        old_faults, new_faults = mesh_faults(va, fa), mesh_faults(vb, fb)
+        old_faults = mesh_faults(reference.reshape(-1,3),np.arange(reference.size//3).reshape(-1,3)) if subdivide else mesh_faults(va, fa)
+        new_faults = mesh_faults(vb, fb)
         if any(new_faults.get(k, 0) > old_faults.get(k, 0) for k in ("degenerate", "openEdges", "nonManifold", "flippedEdges", "floatingBits", "pieces")):
             raise ValueError("형상 보정 후 메시 결함 증가")
     out.parent.mkdir(parents=True, exist_ok=True)
     meta = {"license": "CC0-1.0", "author": proof["author"], "source": proof["source"], "derived": True, "refinementVersion": 1,
             "originalFiles": [original], "sourceSha256": hashlib.sha256(data).hexdigest(), "sourceSizeBytes": len(data),
             "originalGeometrySha256": hashlib.sha256(before_bin).hexdigest(), "triangles": len(fb), "textureSize": size,
-            "modification": ("Approved original localized sculpt; triangle topology, UV, transforms and original buffer preserved" if sculpt is not None else ("Approved original material-slot PBR and bounded static surface smoothing; triangles, boundaries, transforms and original buffer preserved" if shape_report and shape_report[0]["movedVertices"] else "Approved original material-slot PBR detail; existing geometry, transforms, rig and animations preserved")),
-            "shapeRefinement": shape_report, "maxWorldDisplacement": moved_world,
+            "modification": ("Approved original indexed surface subdivision; optional bounded sculpt and material refinement; original buffer retained" if subdivide else "") or ("Approved original localized sculpt; triangle topology, UV, transforms and original buffer preserved" if sculpt is not None else ("Approved original material-slot PBR and bounded static surface smoothing; triangles, boundaries, transforms and original buffer preserved" if shape_report and shape_report[0]["movedVertices"] else "Approved original material-slot PBR detail; existing geometry, transforms, rig and animations preserved")),
+            "shapeRefinement": shape_report, "subdivision": subdivision_report, "maxWorldDisplacement": moved_world,
             "materials": changes, "uvAddedPrimitives": uv_added, "skinUvPreservedPrimitives": skin_uv_added, "trials": trials, "surfaceStrength": surface_strength,
             "registrationStatus": "HOLD_VISUAL_FIT_QA", "nativeVisualQa": "UNVERIFIED", "r15FitQa": "UNVERIFIED"}
     with out.open("xb") as f:
@@ -2646,7 +2692,7 @@ def main(argv):
                 return 0
             materials = {int(k): v for k, v in (x.split(":", 1) for x in opt("--materials", "").split(",") if x)}
             sculpt = json.loads(Path(opt("--sculpt")).read_text(encoding="utf-8")) if opt("--sculpt") else None
-            rep = refine(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--passes", 3)), float(opt("--smooth", 0)), float(opt("--strength", 0.7)), sculpt)
+            rep = refine(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--passes", 3)), float(opt("--smooth", 0)), float(opt("--strength", 0.7)), sculpt, int(opt("--subdivide", 0)))
             print(json.dumps(rep, ensure_ascii=False, indent=2))
             return 0
         except (ValueError, OSError, KeyError, TypeError, IndexError) as e:
