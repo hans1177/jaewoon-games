@@ -971,6 +971,17 @@ with tempfile.TemporaryDirectory() as d:
   assert 2<=len(info["rootInference"]["landmarkVertices"])<=4
   assert 1<=info["rootInference"]["validCandidates"]<=16
   assert len(info["appendages"])>=2 and info["semanticRecognition"] is False
+  # T형 표면은 X 반사 대칭이며 두께 없는 Z축을 대칭 후보로 오인하지 않는다.
+  anatomy=info["anatomyCandidates"]
+  assert anatomy["symmetryPlane"]["normalAxis"]=="X"
+  assert anatomy["symmetryPlane"]["p90Error"]<1e-8
+  assert anatomy["semanticVerified"] is False and anatomy["frontBackKnown"] is False
+  assert all(e["side"] in ("POSITIVE","NEGATIVE","MIDLINE") for e in info["appendages"])
+  assert all(e["candidateRole"] in ("UNKNOWN","LOWER_LIMB_CANDIDATE","LATERAL_LIMB_CANDIDATE","PAIRED_APPENDAGE","HEAD_REGION_CANDIDATE","AXIAL_EXTENSION_CANDIDATE") for e in info["appendages"])
+  assert len({tip for pair in anatomy["pairs"] for tip in pair["tips"]})==2*len(anatomy["pairs"])
+  # 명시 루트 경로 역시 기존 리그 이름을 유지하고 표면 대칭을 기록한다.
+  assert branch["anatomyCandidates"]["symmetryPlane"]["normalAxis"]=="X"
+  assert branch["anatomyCandidates"]["semanticVerified"] is False
   assert all(e["tip"] in body["joints"] and e["attachment"] in body["joints"] and e["relativeLength"]>0 for e in info["appendages"])
   assert all(e["role"]=="UNCLASSIFIED" for e in info["appendages"])
   points=n.array(body["meshLocalPositions"])
