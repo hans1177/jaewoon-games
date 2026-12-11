@@ -2646,7 +2646,8 @@ export async function captureOpeningFrames({mcpCommand='',expectedStudioName='',
   const client=new McpStdioClient({...mcpCommandArgs(mcpCommand),timeoutMs:60000});
   fs.mkdirSync(outDir,{recursive:true});
   const report={frames:[],console:[],errors:[]};
-  let studioId='',started=false;
+  let studioId='',started=false,videoSession=null;
+  const videoEnabled=studioQaVideoPolicy();
   try{
     await client.connect();
     await client.waitForTools(['list_roblox_studios','get_studio_state','start_stop_play','screen_capture','get_console_output'],{attempts:20,delayMs:3000});
@@ -2665,6 +2666,7 @@ export async function captureOpeningFrames({mcpCommand='',expectedStudioName='',
     const playTool=client.tool('start_stop_play');
     await client.call('start_stop_play',startStopArgs(playTool.inputSchema||{},studioId,true));
     started=true;
+    if(videoEnabled)videoSession=await startStudioQaVideo(client,studioId);
     await wait(7000);
     let cx=495,cy=331;
     try{
@@ -2686,6 +2688,7 @@ export async function captureOpeningFrames({mcpCommand='',expectedStudioName='',
     for(const sec of times){
       const remain=sec*1000-(Date.now()-t0);
       if(remain>0)await wait(remain);
+      if(videoSession)videoSession.markers.push({name:'intro-t'+sec,seconds:(Date.now()-videoSession.startMs)/1000});
       try{
         const a=fillRequired((()=>{const x={};setStudioId(x,capTool.inputSchema||{},studioId);return x;})(),capTool.inputSchema||{});
         const r=await client.call('screen_capture',a);
@@ -2707,6 +2710,10 @@ export async function captureOpeningFrames({mcpCommand='',expectedStudioName='',
     }catch(e){report.errors.push('console:'+clean(e?.message||e).slice(0,200));}
   }catch(e){report.errors.push(clean(e?.message||e).slice(0,400));}
   finally{
+    if(videoSession){
+      try{report.video=await stopStudioQaVideo(client,studioId,videoSession,outDir,clean(process.env.GITHUB_SHA));}
+      catch(e){report.video={status:'FAILED',error:clean(e?.message||e).slice(0,200)};report.errors.push('STUDIO_VIDEO_CAPTURE_FAILED');}
+    }else if(videoEnabled){report.video={status:'NOT_RECORDED'};}
     if(started&&studioId){try{const t=client.tool('start_stop_play');await client.call('start_stop_play',startStopArgs(t.inputSchema||{},studioId,false));}catch{}}
     client.close();
   }
@@ -2801,6 +2808,97 @@ export async function publishStudioLiveProgress({env,sourceRevision,state,report
   return true;
 }
 
+// [영상 검수] 공식 Studio MCP의 플레이 클라이언트만 녹화한다.
+function studioQaVideoPolicy(){
+  const policy=readJson(new URL('../company-learning/platform-release-roadmap.json',import.meta.url));
+  const media=policy.recordsGovernance?.runtimeMedia;
+  return process.env.GITHUB_ACTIONS==='true'&&process.platform==='win32'
+    &&media?.robloxUnattendedStudioCaptureForbidden===false
+    &&media?.robloxStudioQaVideo?.enabled===true
+    &&media?.robloxStudioQaVideo?.unattendedApprovedStudioSessionCaptureAllowed===true;
+}
+function studioQaVideoArgs(client,studioId,isStart){
+  const schema=client.tool('video_capture').inputSchema||{};
+  const props=schemaProps(schema);
+  if(props.is_start?.type!=='boolean'||!props.datamodel_type||!props.studio_id)
+    throw Error('STUDIO_VIDEO_SCHEMA_UNVERIFIED');
+  const args={studio_id:studioId,datamodel_type:'Client',is_start:isStart};
+  if(schemaRequired(schema).some(key=>args[key]===undefined))
+    throw Error('STUDIO_VIDEO_REQUIRED_ARGUMENT_UNVERIFIED');
+  return args;
+}
+function studioQaVideoResult(value){
+  const rows=[],files=new Set();
+  function visit(x,depth=0){
+    if(depth>12||x==null)return;
+    if(typeof x==='string'){
+      const t=x.trim();
+      if(t.length<100000&&(t.startsWith('{')||t.startsWith('['))){
+        try{visit(JSON.parse(t),depth+1);return;}catch{}
+      }
+      if(path.isAbsolute(t)&&/\.mp4$/i.test(t))files.add(t);
+      return;
+    }
+    if(typeof x!=='object')return;
+    if(x.recording_id!=null||x.status==='completed'||x.status==='partial')rows.push(x);
+    for(const [key,v] of Object.entries(x))if(key!=='data')visit(v,depth+1);
+  }
+  visit(value);
+  return {rows,files:[...files]};
+}
+async function startStudioQaVideo(client,studioId){
+  const result=await client.call('video_capture',studioQaVideoArgs(client,studioId,true));
+  const {rows}=studioQaVideoResult(result);
+  const ids=[...new Set(rows.map(row=>clean(row.recording_id)).filter(Boolean))];
+  if(ids.length!==1||ids[0].length>200||rows.some(row=>/failed|error|partial/i.test(clean(row.status))))
+    throw Error('STUDIO_VIDEO_START_UNVERIFIED');
+  return {recordingId:ids[0],startedAt:new Date().toISOString(),startMs:Date.now(),markers:[]};
+}
+async function stopStudioQaVideo(client,studioId,session,outDir,sourceRevision){
+  const endedAt=new Date().toISOString(),elapsed=(Date.now()-session.startMs)/1000;
+  const result=await client.call('video_capture',studioQaVideoArgs(client,studioId,false));
+  const {rows,files}=studioQaVideoResult(result);
+  const complete=rows.filter(row=>row.status==='completed'&&clean(row.recording_id)===session.recordingId);
+  if(complete.length!==1||files.length!==1||complete[0].warnings?.length)
+    throw Error('STUDIO_VIDEO_INCOMPLETE_OR_AMBIGUOUS');
+  const file=fs.realpathSync(files[0]);
+  const roots=[process.env.RUNNER_TEMP,process.env.TEMP,
+    process.env.LOCALAPPDATA&&path.join(process.env.LOCALAPPDATA,'Roblox')].filter(Boolean)
+    .filter(dir=>fs.existsSync(dir)).map(dir=>fs.realpathSync(dir));
+  const contained=roots.some(dir=>{
+    const rel=path.relative(dir,file);
+    return rel&&!rel.startsWith('..')&&!path.isAbsolute(rel);
+  });
+  const stat=fs.lstatSync(file);
+  if(!contained||fs.lstatSync(files[0]).isSymbolicLink()||!stat.isFile()
+    ||stat.size<1024||stat.size>2*1024*1024*1024
+    ||stat.mtimeMs<session.startMs-5000||!/^[a-f0-9]{40}$/.test(sourceRevision))
+    throw Error('STUDIO_VIDEO_FILE_OR_SOURCE_UNVERIFIED');
+  const probe=spawnSync('ffprobe',['-v','error','-show_entries',
+    'format=duration:stream=codec_type,width,height,codec_name,avg_frame_rate','-of','json',file],
+    {encoding:'utf8',timeout:30000,maxBuffer:1024*1024});
+  if(probe.status!==0)throw Error('STUDIO_VIDEO_PROBE_FAILED');
+  const meta=JSON.parse(probe.stdout),stream=(meta.streams||[]).find(row=>row.codec_type==='video');
+  const duration=Number(meta.format?.duration);
+  if(!stream||stream.width<320||stream.height<180||!Number.isFinite(duration)
+    ||duration<=0||duration<Math.max(0,elapsed-5))throw Error('STUDIO_VIDEO_COVERAGE_INCOMPLETE');
+  const target=path.join(outDir,'studio-review.mp4'),temp=target+'.pending';
+  fs.copyFileSync(file,temp,fs.constants.COPYFILE_EXCL);
+  try{
+    const hash=crypto.createHash('sha256'),fd=fs.openSync(temp,'r'),buf=Buffer.alloc(1024*1024);
+    try{let n;while((n=fs.readSync(fd,buf,0,buf.length,null))>0)hash.update(buf.subarray(0,n));}
+    finally{fs.closeSync(fd);}
+    const sha256=hash.digest('hex');
+    if(fs.statSync(temp).size!==stat.size)throw Error('STUDIO_VIDEO_COPY_INCOMPLETE');
+    fs.renameSync(temp,target);
+    return {status:'CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED',recordingId:session.recordingId,
+      sourceRevision,startedAt:session.startedAt,endedAt,durationSeconds:duration,
+      width:stream.width,height:stream.height,codec:stream.codec_name,frameRate:stream.avg_frame_rate,
+      bytes:stat.size,sha256,file:path.basename(target),markers:session.markers,
+      semanticReviewPassed:false};
+  }finally{fs.rmSync(temp,{force:true});}
+}
+
 export async function runStudioScript({mcpCommand='',expectedStudioName='',outDir='',steps=[],sourceRevision=''}={}){
   // [메인] 대기 중인 공식 MCP 요청을 조기에 실패로 기록해 기존 Studio 세션 재시도를 허용한다.
   const client=new McpStdioClient({...mcpCommandArgs(mcpCommand),timeoutMs:45000});
@@ -2841,7 +2939,8 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
       if(assetDemandObservations.size<512&&(demand||landmark))assetDemandObservations.add((demand||landmark)[0]);
     }
   };
-  let studioId='',started=false;
+  let studioId='',started=false,videoSession=null;
+  const videoEnabled=!motionExport&&studioQaVideoPolicy();
   const liveEnabled=studioLiveProgressEnabled(process.env,report.sourceRevision);
   const liveMemo={id:0};
   const liveState={phase:'CONNECTING',step:0,type:'',lastProgress:Date.now()};
@@ -2881,10 +2980,12 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
       const playTool=client.tool('start_stop_play');
       await client.call('start_stop_play',startStopArgs(playTool.inputSchema||{},studioId,true));
       started=true;
+      if(videoEnabled)videoSession=await startStudioQaVideo(client,studioId);
     }
     for(let n=0;n<steps.length;n++){
       const st=steps[n];
       const stepStarted=Date.now();
+      if(videoSession)videoSession.markers.push({step:n,type:st.type,name:clean(st.name),seconds:(stepStarted-videoSession.startMs)/1000});
       liveState.phase='PLAYING';liveState.step=n+1;liveState.type=st.type;liveState.lastProgress=stepStarted;
       console.log('STUDIO_SCRIPT_PROGRESS='+n+'/'+steps.length+':'+st.type);
       try{
@@ -3723,6 +3824,10 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
   }
   finally{
+    if(videoSession){
+      try{report.video=await stopStudioQaVideo(client,studioId,videoSession,outDir,report.sourceRevision);}
+      catch(e){report.video={status:'FAILED',error:clean(e?.message||e).slice(0,200)};report.errors.push('STUDIO_VIDEO_CAPTURE_FAILED');}
+    }else if(videoEnabled){report.video={status:'NOT_RECORDED'};}
     // 실패 후 정리 RPC는 짧게 제한하되 기존 실패 판정과 Studio 종료는 유지한다.
     if(report.errors.length)client.timeoutMs=Math.min(client.timeoutMs,5000);
     if(started&&studioId&&!report.abortDiagnostics?.transportUnavailable){
