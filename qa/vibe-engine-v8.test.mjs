@@ -847,3 +847,40 @@ with tempfile.TemporaryDirectory() as d:
   const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('공용 표면 거리 리깅: 분리 표면 가중치 누출 방지와 UV 이음 동일 가중치', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+pos=n.array([[0,0,0],[1,0,0],[0,.2,0],[1,.2,0],[0,0,0],[0,0,.02],[1,0,.02],[0,.2,.02],[1,.2,.02]],float)
+tri=n.array([0,1,2,4,1,3,5,6,7,7,6,8])
+attrs={"POSITION":b.add_accessor(pos,5126,"VEC3",34962,True)}
+b.j["meshes"][0]["primitives"]=[{"attributes":attrs,"indices":b.add_accessor(tri,5123,"SCALAR",34963)}]
+spec={"weightMode":"surface","joints":[{"name":"Root","parent":None,"position":[0,0,0]},{"name":"A","parent":"Root","position":[1,0,0]},{"name":"B","parent":"Root","position":[0,0,.02]},{"name":"C","parent":"B","position":[1,0,.02]}]}
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/surface.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  r=g.rig(src,out,root,spec)
+  q=g.Glb.load(out); a=q.j["meshes"][0]["primitives"][0]["attributes"]
+  ids=q.accessor(a["JOINTS_0"]).astype(int); w=q.accessor(a["WEIGHTS_0"])
+  assert n.allclose(w.sum(1),1)
+  assert n.all(ids[:5][w[:5]>0]<2) and n.all(ids[5:][w[5:]>0]>=2)
+  assert n.array_equal(ids[0],ids[4]) and n.array_equal(w[0],w[4])
+  assert r["rigAuthoring"]["surfaceBinding"]["unreachableJointVertexPairs"]==16
+  assert r["rigAuthoring"]["method"]=="SURFACE_GEODESIC_LANDMARKS"
+  assert src.read_bytes()==raw and q.bin.startswith(b.bin)
+  spec["joints"]=spec["joints"][:2]
+  try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad.glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
