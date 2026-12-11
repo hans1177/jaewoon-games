@@ -1823,23 +1823,43 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				else Color3.fromRGB(65, 78, 96)
 			steel = if bossRole == "looter" then Color3.fromRGB(95, 83, 67) else Color3.fromRGB(116, 128, 141)
 		end
+		local head = model:FindFirstChild("Head")
 		for _, part in model:GetChildren() do
 			if not part:IsA("BasePart") or part.Name == "HumanoidRootPart" or part.Name == "Head" then continue end
 			local n = part.Name
+			-- [원본 재질 보존] 이미 텍스처가 있는 리그 표면은 덧칠하지 않는다.
+			local textured = surfaceHasMaps(part:FindFirstChildOfClass("SurfaceAppearance")) or part.MaterialVariant ~= ""
+				or (part:IsA("MeshPart") and part.TextureID ~= "")
+			if not textured then
+				for _, child in part:GetChildren() do
+					if (child:IsA("SpecialMesh") and child.TextureId ~= "")
+						or ((child:IsA("Decal") or child:IsA("Texture")) and child.Texture ~= "") then
+						textured = true
+						break
+					end
+				end
+			end
+			if textured then continue end
+			-- 기존 리그의 맨손·맨팔은 피부 그대로 두고 가죽 장갑과 구별한다.
+			if (n:find("Hand", 1, true) or n:find("Arm", 1, true))
+				and head and head:IsA("BasePart") and part.Color == head.Color
+				and part.Material == Enum.Material.SmoothPlastic then continue end
 			if n:find("Hand", 1, true) or n:find("Foot", 1, true) then
-				part.Material = Enum.Material.Leather
-				part.Color = part.Color:Lerp(Color3.fromRGB(53, 42, 36), 0.52)
-				part.Reflectance = 0
+				if part.Material ~= Enum.Material.Metal then
+					part.Material = Enum.Material.Leather
+					part.Color = part.Color:Lerp(Color3.fromRGB(53, 42, 36), 0.52)
+					part.Reflectance = 0
+				end
 			elseif armored and (n:find("Arm", 1, true) or n:find("Leg", 1, true) or n == "UpperTorso") then
 				part.Material = Enum.Material.Metal
 				part.Color = part.Color:Lerp(steel, 0.64)
 				part.Reflectance = 0.025
 			elseif n:find("Torso", 1, true) or n:find("Arm", 1, true) then
-				part.Material = if leather then Enum.Material.Leather elseif bossSpecs then Enum.Material.Fabric else Enum.Material.SmoothPlastic
+				part.Material = if leather then Enum.Material.Leather else Enum.Material.Fabric
 				part.Color = part.Color:Lerp(cloth, 0.56)
 				part.Reflectance = 0
 			elseif n:find("Leg", 1, true) then
-				part.Material = Enum.Material.SmoothPlastic
+				part.Material = Enum.Material.Fabric
 				part.Color = part.Color:Lerp(cloth:Lerp(Color3.new(0, 0, 0), 0.24), 0.45)
 				part.Reflectance = 0
 			end
