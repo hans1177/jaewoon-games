@@ -2092,16 +2092,21 @@ jobs:
           if ((Get-Item -LiteralPath $root).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'STUDIO_VIDEO_QA_STORE_UNSAFE' }
           $latest = Join-Path $root 'studio-review.mp4'
           $pending = Join-Path $root ('studio-review.'+$env:GITHUB_RUN_ID+'.pending')
+          $previous = $null
           try {
             [IO.File]::Copy($file,$pending,$false)
             if ((Get-FileHash -LiteralPath $pending -Algorithm SHA256).Hash.ToLowerInvariant() -cne $video.sha256) { throw 'STUDIO_VIDEO_ARCHIVE_HASH_MISMATCH' }
             if (Test-Path -LiteralPath $latest) {
               $old = Get-Item -LiteralPath $latest
               if ($old.PSIsContainer -or ($old.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'STUDIO_VIDEO_ARCHIVE_UNSAFE' }
-              [IO.File]::Replace($pending,$latest,$null)
+              # Windows PowerShell can bind a null backup argument as an empty path.
+              $previous = Join-Path $root ('studio-review.'+$env:GITHUB_RUN_ID+'.'+$env:GITHUB_RUN_ATTEMPT+'.previous')
+              if (Test-Path -LiteralPath $previous) { throw 'STUDIO_VIDEO_REPLACEMENT_ALREADY_STAGED' }
+              [IO.File]::Replace($pending,$latest,$previous)
             } else { [IO.File]::Move($pending,$latest) }
           } finally { if (Test-Path -LiteralPath $pending -PathType Leaf) { Remove-Item -LiteralPath $pending -Force } }
           if ((Get-FileHash -LiteralPath $latest -Algorithm SHA256).Hash.ToLowerInvariant() -cne $video.sha256) { throw 'STUDIO_VIDEO_N_DRIVE_READBACK_MISMATCH' }
+          if ($previous -and (Test-Path -LiteralPath $previous -PathType Leaf)) { Remove-Item -LiteralPath $previous -Force }
           Remove-Item -LiteralPath $file -Force
           Write-Host 'STUDIO_LATEST_VIDEO_N_DRIVE=SAVED_AND_VERIFIED'
 
