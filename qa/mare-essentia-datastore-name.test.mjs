@@ -477,9 +477,9 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   assert.match(field,/map\.Position = if compactTouch then UDim2\.new\(1, -MM - 10, 0, 74\)\s+elseif visualMobile then UDim2\.new\(1, -MM - \(if workspace\.CurrentCamera\.ViewportSize\.Y < 380 then 108 else 12\), 0, if workspace\.CurrentCamera\.ViewportSize\.Y < 380 then 12 else 64\)\s+else UDim2\.fromOffset\(226, 74\)/);
   assert.ok(field.includes('elseif visualMobile then -66 else -88'));
   assert.ok(field.includes('elseif visualMobile then -74 else -88'));
-  assert.ok(field.includes('attackBtn.Position.X.Offset - 108, 1, attackBtn.Position.Y.Offset - 8'));
-  assert.ok(field.includes('attackBtn.Position.X.Offset - 78, 1, attackBtn.Position.Y.Offset - 78'));
-  assert.ok(field.includes('attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - 108'));
+  assert.ok(field.includes('attackBtn.Position.X.Offset - 85, 1, attackBtn.Position.Y.Offset - 76'));
+  assert.ok(field.includes('attackBtn.Position.X.Offset - 150, 1, attackBtn.Position.Y.Offset - 25'));
+  assert.ok(field.includes('math.min(-38, attackBtn.Position.X.Offset + 20), 1, attackBtn.Position.Y.Offset - 98'));
   assert.match(field,/comboInfo\.Position = if visualMobile and not compactTouch then UDim2\.new\(0\.5, math\.min\(0, workspace\.CurrentCamera\.ViewportSize\.X \* 0\.5 - 330\), 1, -54\)/);
   assert.match(field,/comboGauge\.Position = if visualMobile and not compactTouch then UDim2\.new\(0\.5, math\.min\(0, workspace\.CurrentCamera\.ViewportSize\.X \* 0\.5 - 330\), 1, -38\)/);
   assert.ok(field.includes('UDim2.fromOffset(math.min(220, workspace.CurrentCamera.ViewportSize.X - 320), 24)'));
@@ -595,7 +595,7 @@ test('영입 동료는 상시 출전하지 않고 기존 초상·직업별 자�
   assert.doesNotMatch(field,/call\.Name = "FieldAllyCall" \.\. count/);
   assert.equal((field.match(/ultimate\.Name = "FieldUltimate"/g)||[]).length,1);
   assert.match(field,/ultimate\.Name = "FieldUltimate"/);
-  assert.match(field,/if compactTouch then UDim2\.new\(0, 12, 1, -226\)\s+elseif visualMobile then UDim2\.new\(1, attackBtn\.Position\.X\.Offset, 1, attackBtn\.Position\.Y\.Offset - 108\)\s+else UDim2\.new\(1, -12, 0, 62\)/);
+  assert.match(field,/if compactTouch then UDim2\.new\(0, 12, 1, -226\)\s+elseif visualMobile then UDim2\.new\(1, math\.min\(-38, attackBtn\.Position\.X\.Offset \+ 20\), 1, attackBtn\.Position\.Y\.Offset - 98\)\s+else UDim2\.new\(1, -12, 0, 62\)/);
   assert.match(field,/JobSkills\.Categories\[role\]\.skills/);
   assert.match(field,/member\.ready\[id\] = now \+ JobSkills\.Skills\[id\]\.cooldown/);
   assert.match(field,/support\.nextAt, support\.failed = math\.max\(support\.nextAt, now \+ \(if automatic then 12 else 4\)\), 0/);

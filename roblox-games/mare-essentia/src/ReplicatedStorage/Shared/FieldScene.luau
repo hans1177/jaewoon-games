@@ -3738,7 +3738,7 @@ function FieldScene.start(opts)
 		and (workspace.CurrentCamera.ViewportSize.X < 520
 			or workspace.CurrentCamera.ViewportSize.X <= workspace.CurrentCamera.ViewportSize.Y)
 	-- [모바일/PC] 카메라 거리 3단계. 각 모드 안에서는 핀치·마우스 휠로 자유롭게 확대한다.
-	local cameraBtn = btn(gui, "시야: 기본", Color3.fromRGB(56, 78, 96), UDim2.fromOffset(88, 44),
+	local cameraBtn = btn(gui, "시야: 기본", Color3.fromRGB(25, 43, 56), UDim2.fromOffset(88, 44),
 		UDim2.new(1, -12, 0, 12), Vector2.new(1, 0))
 	cameraBtn.Name = "FieldCameraMode"
 	cameraBtn.TextSize = 12
@@ -3766,7 +3766,7 @@ function FieldScene.start(opts)
 	titleCorner.CornerRadius = UDim.new(0, 6)
 	titleCorner.Parent = title
 	title.AnchorPoint = if visualMobile then Vector2.zero else Vector2.new(0.5, 0)
-	title.Position = if visualMobile then UDim2.fromOffset(109, 12) else UDim2.new(0.5, 0, 0, 18)
+	title.Position = if visualMobile then UDim2.fromOffset(109, if compactTouch then 12 else 7) else UDim2.new(0.5, 0, 0, 18)
 	title.Size = UDim2.fromOffset(if compactTouch then math.min(112, math.max(72, workspace.CurrentCamera.ViewportSize.X - 232)) else 320, if compactTouch then 40 else 24) -- [좁은 세로] 시야 버튼과 제목 분리
 	-- 가로 화면 상단: 철수와 시야·미니맵 사이만 제목에 사용한다.
 	if visualMobile and not compactTouch then
@@ -3808,7 +3808,7 @@ function FieldScene.start(opts)
 	local heroPanel = Instance.new("Frame")
 	heroPanel.Name = "FieldHeroStatus"
 	heroPanel.Size = UDim2.fromOffset(202, 82)
-	heroPanel.Position = UDim2.fromOffset(MobileUI.BattleEdge, 74)
+	heroPanel.Position = UDim2.fromOffset(MobileUI.BattleEdge, if visualMobile and not compactTouch then 61 else 74)
 	heroPanel.BackgroundColor3 = Color3.fromRGB(23, 32, 47)
 	heroPanel.BackgroundTransparency = 0.12
 	heroPanel.BorderSizePixel = 0
@@ -4140,34 +4140,85 @@ function FieldScene.start(opts)
 		limit.MaxSize = Vector2.new(480, 254)
 	end
 	completePopup.BackgroundColor3 = Color3.fromRGB(27, 39, 55)
-	completePopup.BackgroundTransparency = 0.05
+	completePopup.BackgroundTransparency = 0
+	completePopup.Active = true
 	completePopup.BorderSizePixel = 0
 	completePopup.ZIndex = 22
 	completePopup.Visible = false
 	completePopup.Parent = gui
 	do -- [Luau 지역변수 한도] 탐험 완료창 장식 지역화
 		local popupCorner = Instance.new("UICorner")
-		popupCorner.CornerRadius = UDim.new(0, 15)
+		popupCorner.CornerRadius = UDim.new(0, 8)
 		popupCorner.Parent = completePopup
 		local popupStroke = Instance.new("UIStroke")
 		popupStroke.Color = Color3.fromRGB(239, 202, 115)
 		popupStroke.Thickness = 2.2
 		popupStroke.Parent = completePopup
+		local rewardArt = AssetIds["CardArt/ui_frame_card"] -- original harbor reward art
+		if rewardArt then
+			local panelArt = Instance.new("ImageLabel")
+			panelArt.Name = "FieldExistingRewardFrame"
+			panelArt.BackgroundTransparency = 1
+			panelArt.Image = "rbxassetid://" .. tostring(rewardArt)
+			panelArt.ScaleType = Enum.ScaleType.Slice
+			panelArt.SliceCenter = Rect.new(62, 62, 194, 194)
+			panelArt.SliceScale = 0.52
+			panelArt.Size = UDim2.fromScale(1, 1)
+			panelArt.ZIndex = 23
+			panelArt.Parent = completePopup
+		end
+		local shield = Instance.new("TextButton")
+		shield.Name = "FieldCompletionBackdrop"
+		shield.Text = ""
+		shield.AutoButtonColor = false
+		shield.Modal = true
+		shield.BackgroundColor3 = Color3.fromRGB(8, 12, 20)
+		shield.BackgroundTransparency = 0.40
+		shield.BorderSizePixel = 0
+		shield.Size = UDim2.fromScale(1, 1)
+		shield.ZIndex = 21
+		shield.Visible = false
+		shield.Parent = gui
+		local previous: { [GuiObject]: boolean } = {}
+		completePopup:GetPropertyChangedSignal("Visible"):Connect(function()
+			shield.Visible = completePopup.Visible
+			if completePopup.Visible then
+				for _, child in gui:GetChildren() do
+					if child ~= shield and child ~= completePopup and child:IsA("GuiObject") and child.Visible then
+						previous[child] = true
+						child.Visible = false
+					end
+				end
+			else
+				for child in previous do if child.Parent == gui then child.Visible = true end end
+				table.clear(previous)
+			end
+		end)
 	end
 	local popupTitle = label(completePopup, "탐험 조사 완료!", 24, Color3.fromRGB(255, 231, 157))
 	popupTitle.Name = "FieldCompletionTitle"
 	popupTitle.Size = UDim2.new(1, -24, 0, 34)
 	popupTitle.Position = UDim2.fromOffset(12, 18)
 	popupTitle.ZIndex = 24
+	if AssetIds["CardArt/ui_frame_card"] then
+		popupTitle.TextColor3 = Color3.fromRGB(72, 43, 21)
+		popupTitle.TextStrokeTransparency = 1
+	end
 	local popupSummary = label(completePopup, "현장 기록 수집 완료 · 보상은 귀환 후 확정", 19, Color3.fromRGB(222, 235, 246))
 	popupSummary.Size = UDim2.new(1, -20, 0, 90)
 	popupSummary.Position = UDim2.fromOffset(10, 60)
 	popupSummary.TextWrapped = true
 	popupSummary.ZIndex = 24
+	if AssetIds["CardArt/ui_frame_card"] then
+		popupSummary.TextColor3 = Color3.fromRGB(67, 45, 31)
+		popupSummary.TextStrokeTransparency = 1
+	end
 	local completeBtn = btn(completePopup, "항구로 귀환", Color3.fromRGB(146, 115, 52), UDim2.fromOffset(172, 45),
 		UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1))
 	completeBtn.Name = "FieldComplete"
 	completeBtn.ZIndex = 25
+	completeBtn.TextYAlignment = Enum.TextYAlignment.Center
+	completeBtn.TextStrokeTransparency = 1
 	completeBtn.Visible = false
 	completeBtn.TextSize = 22
 	local completeReopen = btn(gui, "조사 완료", Color3.fromRGB(137, 111, 59), UDim2.fromOffset(if compactTouch then 90 else 98, 38), -- [좁은 세로] 영웅 상태창과 이격
@@ -4182,6 +4233,8 @@ function FieldScene.start(opts)
 		UDim2.new(0.5, 0, 0, 150), Vector2.new(0.5, 0))
 	continueBtn.Name = "FieldContinue"
 	continueBtn.ZIndex = 25
+	continueBtn.TextYAlignment = Enum.TextYAlignment.Center
+	continueBtn.TextStrokeTransparency = 1
 	continueBtn.TextSize = 18
 	continueBtn.Activated:Connect(function() completePopup.Visible = false end)
 	local function showCompletion()
@@ -4238,6 +4291,8 @@ function FieldScene.start(opts)
 				route.Name = "FieldLinkedMap_" .. link.id
 				route:SetAttribute("FieldLinkedSiteId", link.id)
 				route.ZIndex = 25
+				route.TextYAlignment = Enum.TextYAlignment.Center
+				route.TextStrokeTransparency = 1
 				route.TextSize = 17
 				route.TextWrapped = true
 				route.Activated:Connect(function()
@@ -6223,7 +6278,7 @@ function FieldScene.start(opts)
 	local retreat = btn(gui, "철수", Color3.fromRGB(54, 75, 86), UDim2.fromOffset(88, 42), UDim2.new(0, 12, 0, 12), Vector2.new(0, 0))
 	retreat.Name = "FieldRetreat"
 	retreat.TextSize = 14
-	addIcon(retreat, "Menu/chart_departure")
+	retreat.TextYAlignment = Enum.TextYAlignment.Center -- keep retreat available without the oversized arrow
 	retreat.Activated:Connect(function()
 		finish("retreat")
 	end)
@@ -10991,6 +11046,7 @@ function FieldScene.start(opts)
 	local function bindPress(b: GuiButton, fn: () -> ())
 		local lastAction = -100
 		local function go()
+			if completePopup.Visible then return end
 			local now = os.clock()
 			if now - lastAction < 0.08 then return end
 			lastAction = now
@@ -11061,7 +11117,7 @@ function FieldScene.start(opts)
 			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60,
 				if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60),
 			if compactTouch then UDim2.new(1, -68, 1, -315)
-				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 78, 1, attackBtn.Position.Y.Offset - 78)
+				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 150, 1, attackBtn.Position.Y.Offset - 25)
 				else UDim2.new(1, if workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y < 440
 					then -175 else attackBtn.Position.X.Offset - 12, 1, attackBtn.Position.Y.Offset - 182),
 			Vector2.new(0.5, 0.5))
@@ -11211,7 +11267,7 @@ function FieldScene.start(opts)
 			UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70,
 				if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70),
 			if compactTouch then UDim2.new(1, -62, 1, -202)
-				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 108, 1, attackBtn.Position.Y.Offset - 8)
+				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 85, 1, attackBtn.Position.Y.Offset - 76)
 				else UDim2.new(1, attackBtn.Position.X.Offset - 146, 1, attackBtn.Position.Y.Offset - 66),
 			Vector2.new(0.5, 0.5))
 		b.Name = "FieldDodge"
@@ -12741,7 +12797,7 @@ function FieldScene.start(opts)
 		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
 			UDim2.fromOffset(if visualMobile and not compactTouch then MobileUI.AuxNormal else 76, if visualMobile and not compactTouch then MobileUI.AuxNormal else 44),
 			if compactTouch then UDim2.new(0, 12, 1, -226)
-			elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - 108)
+			elseif visualMobile then UDim2.new(1, math.min(-38, attackBtn.Position.X.Offset + 20), 1, attackBtn.Position.Y.Offset - 98)
 			else UDim2.new(1, -12, 0, 62),
 			if compactTouch then Vector2.zero elseif visualMobile then Vector2.new(0.5, 0.5) else Vector2.new(1, 0))
 		ultimate.Name = "FieldUltimate"
@@ -12802,7 +12858,7 @@ function FieldScene.start(opts)
 					local row = count - 1
 					local function layout()
 						local top = heroPanel.Position.Y.Offset + heroPanel.AbsoluteSize.Y + MobileUI.Gap
-						local x = heroPanel.Position.X.Offset
+						local x = heroPanel.Position.X.Offset + (if visualMobile then 5 else 0)
 						status.Position = if visualMobile
 							then UDim2.fromOffset(x + row * (MobileUI.CompanionPortraitWidth + MobileUI.Gap), top)
 							else UDim2.fromOffset(x, top + row * MobileUI.CompanionRow)
