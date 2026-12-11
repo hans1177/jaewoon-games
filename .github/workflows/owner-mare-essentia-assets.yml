@@ -496,6 +496,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CARD_BRANCH: ${{ steps.dropbox_stage.outputs.branch }}
+          MARE_INBOX_APP_TOKEN: ${{ steps.dropbox_intake_app.outputs.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -503,7 +504,11 @@ jobs:
           card="$(printf '%s' "$CARD_BRANCH" | cut -d- -f4)"
           pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --head "$CARD_BRANCH" --json number --jq '.[0].number // empty')"
           if [[ -z "$pr" ]]; then
-            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$CARD_BRANCH" --title "Mare Essentia: verified Dropbox original $card" --body "Reviewed original and approval, existing registration retained until successful replacement."
+            if [[ -z "$MARE_INBOX_APP_TOKEN" ]]; then
+              echo "CARD_DROPBOX_PR_APP_UNAVAILABLE; next intake run will retry" >&2
+              exit 1
+            fi
+            GH_TOKEN="$MARE_INBOX_APP_TOKEN" gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$CARD_BRANCH" --title "Mare Essentia: verified Dropbox original $card" --body "Reviewed original and approval, existing registration retained until successful replacement."
             pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --head "$CARD_BRANCH" --json number --jq '.[0].number // empty')"
           fi
           [[ "$pr" =~ ^[0-9]+$ ]]
