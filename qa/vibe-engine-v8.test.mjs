@@ -1426,6 +1426,36 @@ with tempfile.TemporaryDirectory() as d:
     a0=sc0.sample(anim0,0); a1=sc0.sample(anim0,.8)
     assert all(abs(n.dot(a0[node]["rotation"],a1[node]["rotation"]))>.99999 for node in a0)
     assert src.read_bytes()==source and not mr["productionVerified"]
+  if count in (2,4):
+   for mode in ("jump","land","dodge","brake"):
+    options={"mode":mode}
+    if mode=="dodge":options["dodgeSide"]=-1
+    spec["motions"][0]["loop"]=False
+    spec["motions"][0]["gait"]=options
+    target=out.with_name(mode+str(count)+".glb")
+    with patch.object(g,"approved_original",return_value=(source,{"sha256":hashlib.sha256(source).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+     result=g.rig(src,target,root,spec)
+    e=result["rigAuthoring"]["motions"][0]
+    evidence=e["proceduralGait"]
+    assert evidence["mode"]==mode and not evidence["loop"] and evidence["poseOnly"]
+    assert evidence["legCount"]==count and evidence["inPlace"] and not evidence["groundCollisionVerified"]
+    if mode=="dodge":assert evidence["dodgeSide"]==-1
+    if mode in ("jump","land"):assert evidence["pattern"]=="synchronous" and evidence["aerialPhaseFraction"]>0
+    assert all(row["meanErrorAfter"]<row["meanErrorBefore"]*.45+1e-8 for row in e["contactCorrection"])
+    model=g.Glb.load(target); sc0=g.Scene(model); anim0=model.j["animations"][0]; ids0=model.j["skins"][0]["joints"]
+    assert len(anim0["channels"])==count*2 and all(ch["target"]["node"]!=ids0[0] for ch in anim0["channels"])
+    finish=sc0.sample(anim0,.8)
+    assert all(abs(finish[node]["rotation"][3])>.99999 for node in finish)
+    if mode=="land":
+     start=sc0.sample(anim0,0)
+     assert any(abs(start[node]["rotation"][3])<.999 for node in start)
+    assert src.read_bytes()==source and not result["productionVerified"]
+   spec["motions"][0]["loop"]=True
+   spec["motions"][0]["gait"]={"mode":"jump"}
+   with patch.object(g,"approved_original",return_value=(source,{"sha256":hashlib.sha256(source).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+    try:g.rig(src,out.with_name("bad-jump"+str(count)+".glb"),root,spec);assert False
+    except ValueError:pass
+   assert not out.with_name("bad-jump"+str(count)+".glb").exists()
 `;
   const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
   assert.equal(r.status,0,r.stderr+r.stdout);
