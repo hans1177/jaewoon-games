@@ -33,6 +33,11 @@ on:
         required: false
         default: ''
         type: string
+      video_only:
+        description: 저장된 마레 빌드로 45초 녹화만 수행 (전체 QA 없음)
+        required: false
+        default: false
+        type: boolean
       source_retry:
         description: 최신 소스 변경으로 인한 기존 검사 재요청 여부 (최대 1회)
         required: false
@@ -70,6 +75,7 @@ jobs:
       - name: Free runner E drive space
         id: studio_disk
         env:
+          VIDEO_ONLY_IN: ${{ inputs.video_only || false }}
           MOTION_CHECKOUT: ${{ github.event_name == 'push' || inputs.motion_atom != '' }}
         # [E: 실행기 보존] 등록정보·실행기·게임 원본·현재 작업은 건드리지 않는다.
         # [지난 작업 정리] 1시간이 지난 QA 캡처·임시 빌드만 정리하고 실제 삭제 성공 용량을 기록한다.
@@ -79,7 +85,9 @@ jobs:
           # [N: 고정 보관] 공용 모션은 원본·검증기·기존 실행기와 place 제작 소스만 받는다.
           # Git 객체, 러너 인증정보, 게임 저장은 로컬에 유지한다.
           $motionOnly = $env:MOTION_CHECKOUT -eq 'true'
-          if ($motionOnly) {
+          if ($env:VIDEO_ONLY_IN -eq 'true') {
+            $paths = @('/*','!/*/','/company-learning/','/tools/')
+          } elseif ($motionOnly) {
             $paths = @('/*','!/*/','/.github/','/company-learning/','/tools/','/assets/*.js','/assets/*.mjs','/assets/*.json','/assets/shared/','/assets/roblox/common-motion-v1/','/roblox-games/mare-essentia/default.project.json','/roblox-games/mare-essentia/src/')
             $n = [IO.DriveInfo]::new('N:\')
             $personal = Join-Path 'N:\' (-join ([char]0xAC1C, [char]0xC778))
@@ -254,7 +262,7 @@ jobs:
           } else { Write-Host 'STUDIO_GIT_PACK_MB_BEFORE_CHECKOUT=0' }
           Write-Host "RUNNER_DISK_FREE_MB_AFTER_RECOVERY=$([math]::Round($volume.AvailableFreeSpace/1MB,2))"
           # [실행기 장애] 공간 미확보 상태에서는 체크아웃을 반복하지 않고 복구 큐에 정확한 원인을 알린다.
-          if ($volume.AvailableFreeSpace -lt 2GB) {
+          if ($env:VIDEO_ONLY_IN -ne 'true' -and $volume.AvailableFreeSpace -lt 2GB) {
             Write-Host 'STUDIO_QA_FAILURE_STAGE=STUDIO_EXECUTION'
             Write-Host 'STUDIO_QA_FAILURE_SIGNATURE=STUDIO_RUNNER_DISK_EXHAUSTED'
             throw 'ROBLOX_STUDIO_E_DRIVE_FREE_SPACE_REQUIRED'
@@ -629,6 +637,7 @@ jobs:
           & python -c "from PIL import Image"
           if ($LASTEXITCODE -ne 0) { throw 'BRAIN_CAPTURE_METRICS_UNAVAILABLE' }
       - name: Build place with pinned Rojo
+        if: ${{ !inputs.video_only }}
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
           $ErrorActionPreference = 'Stop'
@@ -652,6 +661,44 @@ jobs:
           & $rojo build "main/roblox-games/$($env:CAP_GAME)/default.project.json" -o $place
           if ($LASTEXITCODE -ne 0) { throw 'rojo build failed' }
           "MARE_PLACE=$place" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          if ($env:CAP_GAME -ceq 'mare-essentia' -and -not $env:STUDIO_CANDIDATE_REF -and -not $env:STUDIO_MOTION_ATOM -and $env:GITHUB_REF -ceq 'refs/heads/main') {
+            # One build slot, outside runner scratch and screenshot cleanup.
+            $cache = 'E:\JaewoonRobloxStudioRunner\_work\mare-recording-build'
+            try {
+              $null = New-Item -ItemType Directory -Path $cache -Force
+              if ((Get-Item -LiteralPath $cache -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'STUDIO_RECORDING_BUILD_UNSAFE' }
+              $rev = ([string](& git -C main rev-parse HEAD)).Trim()
+              if ($LASTEXITCODE -ne 0 -or $rev -cnotmatch '^[a-f0-9]{40}$') { throw 'STUDIO_RECORDING_BUILD_SOURCE_UNKNOWN' }
+              $dst = Join-Path $cache 'marecheck.rbxl'
+              $staged = $dst + '.pending'
+              [IO.File]::Copy($place,$staged,$true)
+              $hash = (Get-FileHash -LiteralPath $place -Algorithm SHA256).Hash.ToLowerInvariant()
+              if ((Get-FileHash -LiteralPath $staged -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash) { throw 'STUDIO_RECORDING_BUILD_HASH_MISMATCH' }
+              if (Test-Path -LiteralPath $dst) { [IO.File]::Replace($staged,$dst,$null) } else { [IO.File]::Move($staged,$dst) }
+              @{sourceRevision=$rev;sha256=$hash} | ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $cache 'build.json') -Encoding UTF8
+            } catch { Write-Warning ('STUDIO_RECORDING_BUILD_CACHE_WRITE_FAILED:' + $_.Exception.GetType().Name) }
+          }
+      - name: Open pinned cached build for video only
+        if: ${{ inputs.video_only }}
+        shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
+        env:
+          INPUT_CANDIDATE: ${{ inputs.candidate_ref || '' }}
+          INPUT_MOTION: ${{ inputs.motion_atom || '' }}
+          INPUT_BATCH: ${{ inputs.port_batch || '0' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_REF -cne 'refs/heads/main' -or $env:CAP_GAME -cne 'mare-essentia' -or $env:INPUT_CANDIDATE -or $env:INPUT_MOTION -or $env:INPUT_BATCH -ne '0') { throw 'STUDIO_VIDEO_ONLY_SCOPE_INVALID' }
+          $cache = 'E:\JaewoonRobloxStudioRunner\_work\mare-recording-build'
+          if (-not (Test-Path -LiteralPath $cache -PathType Container) -or ((Get-Item -LiteralPath $cache -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'STUDIO_RECORDING_BUILD_CACHE_MISSING' }
+          $place = Join-Path $cache 'marecheck.rbxl'
+          $proof = Get-Content -LiteralPath (Join-Path $cache 'build.json') -Raw | ConvertFrom-Json
+          $file = Get-Item -LiteralPath $place -Force
+          if ($file.PSIsContainer -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+              $proof.sourceRevision -cnotmatch '^[a-f0-9]{40}$' -or $proof.sha256 -cnotmatch '^[a-f0-9]{64}$' -or
+              (Get-FileHash -LiteralPath $place -Algorithm SHA256).Hash.ToLowerInvariant() -cne $proof.sha256) { throw 'STUDIO_RECORDING_BUILD_HASH_MISMATCH' }
+          "MARE_PLACE=$place" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "STUDIO_VIDEO_ONLY_SOURCE=$($proof.sourceRevision)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "STUDIO_RECORDING_PINNED_BUILD=$($proof.sourceRevision)"
       - name: Launch Studio, run script, capture frames
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         env:
@@ -672,7 +719,9 @@ jobs:
           $sourceSha = ([string](& git -C 'main' rev-parse HEAD)).Trim()
           if ($LASTEXITCODE -ne 0 -or $sourceSha -cnotmatch '^[a-f0-9]{40}$') { throw 'STUDIO_CHECKOUT_SHA_UNVERIFIED' }
           # [최신 메인] 후보·공용 모션의 고정 소스는 기존 검증을 유지하고 일반 게임 촬영만 최신 main과 대조한다.
-          $checkMainFreshness = ([string]$env:STUDIO_CANDIDATE_REF) -eq '' -and -not $env:STUDIO_MOTION_ATOM
+          $videoOnly = [bool]$env:STUDIO_VIDEO_ONLY_SOURCE
+          if ($videoOnly) { $sourceSha = $env:STUDIO_VIDEO_ONLY_SOURCE }
+          $checkMainFreshness = -not $videoOnly -and ([string]$env:STUDIO_CANDIDATE_REF) -eq '' -and -not $env:STUDIO_MOTION_ATOM
           # [정본 비교] 등록 대기 목록·미등록 원본·웹 현황표 및 실제 촬영에 사용하지 않는 배포 호출/회귀 파일만 제외한다.
           # 일반 촬영의 결과와 체크아웃 SHA는 유지한다. 등록표·게임 소스·중앙정책·촬영 명령·실행기 변경은 계속 차단한다.
           function Get-StudioSourceFreshness([string]$expected, [string]$current) {
@@ -773,7 +822,7 @@ jobs:
                 $pr.headRefName -ne $env:STUDIO_CANDIDATE_REF -or $pr.headRefOid -ne $sourceSha -or
                 $pr.headRepositoryOwner.login -ne 'hans1177') { throw 'STUDIO_CANDIDATE_PR_IDENTITY_MISMATCH' }
           }
-          $env:GITHUB_SHA = $sourceSha
+          if (-not $videoOnly) { $env:GITHUB_SHA = $sourceSha }
           $env:STUDIO_SOURCE_SHA = $sourceSha
           if (([string]$env:STUDIO_CANDIDATE_REF) -ne '') { $env:STUDIO_BASE_SHA = [string]$pr.baseRefOid }
           Write-Host "STUDIO_EXACT_SOURCE_SHA=$sourceSha"
@@ -785,7 +834,10 @@ jobs:
           $env:TEMP = $jobTemp
           $env:TMP = $jobTemp
           Write-Host 'ROBLOX_STUDIO_PROCESS_TEMP_DRIVE=E'
-          if (@(Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue).Count) { Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Seconds 5 }
+          if (@(Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue).Count) {
+            if ($videoOnly) { throw 'STUDIO_VIDEO_ONLY_EXISTING_STUDIO_OPEN' }
+            Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Seconds 5
+          }
           # [로그] Studio 실행 전 시스템 드라이브 압박만 해소한다. 오래된 Roblox 로그 외에는 삭제하지 않는다.
           $studioVolume = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:LOCALAPPDATA))
           Write-Host "STUDIO_SYSTEM_DISK_FREE_MB_BEFORE=$([math]::Round($studioVolume.AvailableFreeSpace/1MB,1))"
@@ -837,6 +889,7 @@ jobs:
             Remove-Item -Recurse -Force $out -ErrorAction SilentlyContinue
             New-Item -ItemType Directory $out -Force | Out-Null
             'STUDIO_CAPTURE_ATTEMPTED=YES' | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            $studioProcess = $null
             Write-Host "STUDIO_MCP_CAPTURE_ATTEMPT=$studioAttempt"
             $attemptStart = [DateTime]::UtcNow
             $graphicsCrash = $false
@@ -845,12 +898,17 @@ jobs:
               $knownLogs = @(Get-ChildItem -LiteralPath $graphicsLogRoot -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
             }
             try {
+              if ($videoOnly -and @(Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue).Count) { throw 'STUDIO_VIDEO_ONLY_EXISTING_STUDIO_OPEN' }
               $studioProcess = Start-Process -FilePath $studio -ArgumentList @($env:MARE_PLACE) -PassThru
-              if ($checkMainFreshness -and $env:CAP_GAME -ceq 'mare-essentia' -and $env:STUDIO_PORT_BATCH -eq '0') {
+              if (($checkMainFreshness -or $videoOnly) -and $env:CAP_GAME -ceq 'mare-essentia' -and $env:STUDIO_PORT_BATCH -eq '0') {
                 $env:MARE_QA_STUDIO_PID = [string]$studioProcess.Id
                 $env:MARE_QA_STUDIO_EXE = $studio
               }
-              if ($env:CAP_SCRIPT -ne '') {
+              if ($videoOnly) {
+                $recordScript = Join-Path $out 'video-only.json'
+                '[{"type":"wait","ms":45000}]' | Set-Content -LiteralPath $recordScript -Encoding ASCII
+                & node 'main/tools/company-development-roblox-studio-local-play.mjs' --mode=studio-script "--record-build-sha=$sourceSha" "--script=$recordScript" "--mcp-command=$mcp" '--studio-name=marecheck' "--out-dir=$out"
+              } elseif ($env:CAP_SCRIPT -ne '') {
                 $activeScript = if ($env:CAP_SCRIPT_FILE) { $env:CAP_SCRIPT_FILE } else { "main/$($env:CAP_SCRIPT)" }
                 & node 'main/tools/company-development-roblox-studio-local-play.mjs' --mode=studio-script "--script=$activeScript" "--mcp-command=$mcp" '--studio-name=marecheck' "--out-dir=$out"
               } else {
@@ -861,7 +919,11 @@ jobs:
               $studioNodeExitCode = 1
               Write-Warning ("STUDIO_MCP_CAPTURE_PROCESS_ERROR=" + $_.Exception.GetType().Name)
             } finally {
-              Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+              if ($videoOnly) {
+                if ($studioProcess -and -not $studioProcess.HasExited) { Stop-Process -InputObject $studioProcess -ErrorAction SilentlyContinue }
+              } else {
+                Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+              }
               if ($null -ne $graphicsBackup) {
                 [IO.File]::WriteAllBytes($graphicsSettings, $graphicsBackup)
                 $graphicsBackup = $null
@@ -891,7 +953,7 @@ jobs:
             }
             Write-Host "NODE_EXIT=$studioNodeExitCode"
             Write-Host "STUDIO_SCRIPT_PROCESS_EXIT=$studioNodeExitCode"
-            if ($studioAttempt -ge 2) { break }
+            if ($videoOnly -or $studioAttempt -ge 2) { break }
             $attemptReport = $null
             if (Test-Path -LiteralPath $reportFile) {
               try { $attemptReport = Get-Content -LiteralPath $reportFile -Encoding UTF8 -Raw | ConvertFrom-Json } catch {}
@@ -942,6 +1004,12 @@ jobs:
                 Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $out ('first-attempt-' + $_.Name))
               }
             }
+          }
+          if ($videoOnly) {
+            if (-not (Test-Path -LiteralPath $reportFile -PathType Leaf)) { throw 'STUDIO_VIDEO_ONLY_REPORT_MISSING' }
+            $onlyReport = Get-Content -LiteralPath $reportFile -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($onlyReport.video.status -cne 'CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED') { throw "STUDIO_VIDEO_ONLY_NOT_CAPTURED:$($onlyReport.video.status)" }
+            return
           }
           # [실증 검증] 성공처럼 보이는 빈 캡처·스크립트 오류는 실패로 처리한다.
           $reportFile = Join-Path $out 'report.json'
@@ -1890,7 +1958,7 @@ jobs:
           if-no-files-found: error
       - name: Upload actual Studio screenshots for one day
         id: studio_photo_artifact
-        if: ${{ !cancelled() && env.STUDIO_CAPTURE_ATTEMPTED == 'YES' && env.STUDIO_MOTION_ATOM == '' }}
+        if: ${{ !inputs.video_only && !cancelled() && env.STUDIO_CAPTURE_ATTEMPTED == 'YES' && env.STUDIO_MOTION_ATOM == '' }}
         uses: actions/upload-artifact@v4
         with:
           name: studio-frames-${{ github.run_id }}
@@ -1916,6 +1984,7 @@ jobs:
           $video = (Get-Content -LiteralPath $reportPath -Raw -Encoding UTF8 | ConvertFrom-Json).video
           if ($null -eq $video -or $video.status -cne 'CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED') { return }
           $sha = (& git -C main rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -eq 0 -and $env:STUDIO_VIDEO_ONLY_SOURCE) { $sha = $env:STUDIO_VIDEO_ONLY_SOURCE }
           if ($LASTEXITCODE -ne 0 -or $sha -cnotmatch '^[a-f0-9]{40}$' -or $video.sourceRevision -cne $sha -or
               $video.file -cne 'studio-review.mp4' -or $video.sha256 -cnotmatch '^[a-f0-9]{64}$') {
             throw 'STUDIO_VIDEO_EXACT_IDENTITY_UNVERIFIED'
@@ -2192,7 +2261,7 @@ jobs:
         # [백업 전용] 무료 네이버 MYBOX N:이 연결된 경우에만 기존 등록 원본을 증분 복사한다.
         # [게임 보호] QA 스크린샷, .git, 게임 저장 파일, 미검증 바이너리, 러너 등록정보는 백업하지 않는다.
         # [승인 분리] 원본 해시/사용권한 확인은 백업 자격일 뿐 실제 게임 품질 승인 또는 출시 PASS가 아니다.
-        if: ${{ !cancelled() && env.STUDIO_MOTION_ATOM == '' }}
+        if: ${{ !inputs.video_only && !cancelled() && env.STUDIO_MOTION_ATOM == '' }}
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
           $ErrorActionPreference = 'Stop'

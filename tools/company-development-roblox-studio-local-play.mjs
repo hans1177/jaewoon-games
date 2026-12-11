@@ -5633,7 +5633,11 @@ async function main(){
     // [증거 고정] 공식 스튜디오 보고서는 캡처에 실제 사용된 main 커밋과 실행 커밋이 같을 때만 발급한다.
     const headGuard=assertCurrentStudioWorkflowHead({workflowSha:clean(process.env.GITHUB_SHA)});
     const steps=JSON.parse(fs.readFileSync(clean(a['script']),'utf8'));
-    const rep=await runStudioScript({mcpCommand:clean(a['mcp-command']),expectedStudioName:clean(a['studio-name']),outDir:clean(a['out-dir']),steps,sourceRevision:headGuard.checkoutSha});
+    const recordedBuildSha=clean(a['record-build-sha']);
+    if(recordedBuildSha&&(!studioQaVideoPolicy()||recordedBuildSha!==clean(process.env.STUDIO_VIDEO_ONLY_SOURCE)
+      ||!/^[a-f0-9]{40}$/.test(recordedBuildSha)||!Array.isArray(steps)||steps.length!==1||steps[0]?.type!=='wait'||steps[0]?.ms!==45000))
+      throw Error('STUDIO_VIDEO_ONLY_INPUT_INVALID');
+    const rep=await runStudioScript({mcpCommand:clean(a['mcp-command']),expectedStudioName:clean(a['studio-name']),outDir:clean(a['out-dir']),steps,sourceRevision:recordedBuildSha||headGuard.checkoutSha});
     console.log('STUDIO_SCRIPT_ERRORS='+rep.errors.length+' LOG='+rep.log.length);
     if(steps.some(st=>st.type==='motion_export')&&rep.errors.length)process.exitCode=1;
     return;
