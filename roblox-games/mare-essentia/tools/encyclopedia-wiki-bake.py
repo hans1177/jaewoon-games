@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Bake short Wikipedia introductions for explicitly mapped knowledge cards."""
+import argparse
+import json
+import re
+from pathlib import Path
+from urllib.parse import urlencode, unquote
+from urllib.request import Request, urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+SHARED = ROOT / "src/ReplicatedStorage/Shared"
+OUTPUT = SHARED / "EncyclopediaWikipediaGenerated.luau"
+
+
+def literal(value):
+    # Luau recognizes UTF-8 directly. Disallow control characters before encoding.
+    return json.dumps(value, ensure_ascii=False)
+
+def valid_title(title):
+    return isinstance(title, str) and 0 < len(title) <= 160 and not re.search(r"[\x00-\x1f|#<>]", title)
+
+def query(titles, language):
+    result = {}
+    for start in range(0, len(titles), 20):
+        batch = set(titles[start:start + 20])
+        params = {"action": "query", "format": "json", "formatversion": 2,
+                  "prop": "extracts|info|pageprops", "exintro": 1, "explaintext": 1,
+                  "exlimit": 20, "exchars": 220, "titles": "|".join(sorted(batch))}
+        if language == "en":
+            params.update(prop=params["prop"] + "|langlinks", lllang="ko", lllimit=20)
+        req = Request(f"https://{language}.wikipedia.org/w/api.php?" + urlencode(params),
+                      headers={"User-Agent": "MareEssentiaEncyclopedia/1.0 (https://github.com/hans1177/jaewoon-games)"})
+        try:
+            with urlopen(req, timeout=2) as response:
+                payload = response.read(256 * 1024 + 1)
+            if len(payload) > 256 * 1024:
+                continue
+            pages = json.loads(payload).get("query", {}).get("pages", [])
+        except (OSError, ValueError, AttributeError):
+            break
+        for page in pages:
+            if not isinstance(page, dict):
+                continue
+            title, rev = page.get("title"), page.get("lastrevid")
+            if (not valid_title(title) or title not in batch or page.get("ns") != 0
+                    or page.get("pagelanguage") != language or page.get("missing") or page.get("redirect")
+                    or "disambiguation" in (page.get("pageprops") or {})
+                    or type(rev) is not int or rev < 1):
+                continue
+            result[title] = page
+    return result
+
+def entity_links(ids):
+    result = {}
+    for start in range(0, len(ids), 20):
+        batch = ids[start:start + 20]
+        params = urlencode({"action": "wbgetentities", "format": "json", "ids": "|".join(batch),
+                            "props": "sitelinks", "sitefilter": "kowiki|enwiki"})
+        request = Request("https://www.wikidata.org/w/api.php?" + params,
+                          headers={"User-Agent": "MareEssentiaEncyclopedia/1.0 (https://github.com/hans1177/jaewoon-games)"})
+        try:
+            with urlopen(request, timeout=2) as response:
+                raw = response.read(262145)
+            if len(raw) > 262144:
+                continue
+            entities = json.loads(raw).get("entities", {})
+            for qid in batch:
+                item = entities.get(qid, {})
+                links = item.get("sitelinks", {})
+                if item.get("id") == qid and item.get("type") == "item":
+                    result[qid] = {lang: title for lang in ("ko", "en")
+                                   if valid_title(title := links.get(lang + "wiki", {}).get("title"))}
+        except (OSError, ValueError, AttributeError):
+            break
+    return result
+
+def excerpt_of(page, language):
+    if not page or not isinstance(page.get("extract"), str):
+        return None
+    words = re.findall(r"\S+", re.sub(r"[\x00-\x1f<>]", " ", page["extract"]))
+    if len(words) < 6:
+        return None
+    excerpt = " ".join(words[:22]).rstrip("…")
+    if len(words) > 22 or not excerpt.endswith((".", "!", "?")):
+        excerpt += "…"
+    return page["title"], language, page["lastrevid"], excerpt
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--catalog-report", action="store_true", help="list source coverage without network or writes")
+    args = parser.parse_args()
+    source = (SHARED / "KnowledgeCards.luau").read_text(encoding="utf-8")
+    rows, articles = source.split("\nlocal Articles:", 1)
+    rows = rows.split("\nlocal Rows:", 1)[1].split("\nfor _, r in Rows do", 1)[0]
+    accepted = set()
+    catalog = {}
+    excluded = set()
+    entities = {}
+    mapping = {}
+    for row in rows.splitlines():
+        match = re.match(r'^\s*\{\s*"([a-z][a-z0-9_]*)",\s*"([^"]+)",\s*"([A-Za-z]+)"', row)
+        if match:
+            key, name, field = match.groups()
+            catalog[key] = {"id": key, "name": name, "field": field}
+            if re.search(r'\bevidence\s*=\s*"fiction"', row):
+                excluded.add(key)
+                continue
+            accepted.add(key)
+            entity = re.search(r'\bwikidata\s*=\s*"(Q[1-9][0-9]{0,11})"', row)
+            if entity:
+                entities[key] = entity[1]
+            title = re.search(r'\bwikiTitle\s*=\s*"([^"]+)"', row)
+            if title:
+                mapping[match[1]] = unquote(title[1]).replace("_", " ")
+    for key, raw in re.findall(r'(?m)^\t([a-z][a-z0-9_]*)\s*=\s*\{\s*topic\s*=\s*"([^"]+)"', articles):
+        title = unquote(raw).replace("_", " ")
+        if key in accepted and not re.search(r'[\x00-\x1f|#<>]', title) and len(title) <= 160:
+            mapping.setdefault(key, title)
+    mapping = {key: title for key, title in mapping.items()
+               if 0 < len(title) <= 160 and not re.search(r"[\x00-\x1f|#<>]", title)}
+    # Reviewed links for older cards without their own source title. Keep game classifications unchanged.
+    for key, title in json.loads((ROOT / "tools/encyclopedia-wiki-sources.json").read_text(encoding="utf-8")).items():
+        if key in accepted:
+            mapping.setdefault(key, unquote(title).replace("_", " "))
+    mapping = {key: title for key, title in mapping.items() if valid_title(title)}
+    if args.catalog_report:
+        print(json.dumps({
+            "total": len(catalog), "mapped": len(mapping),
+            "wikidata_candidates": [catalog[key] for key in sorted(entities.keys() - mapping.keys())],
+            "needs_source": [item for key, item in sorted(catalog.items()) if key not in mapping and key not in excluded and key not in entities],
+            "game_fiction": [catalog[key] for key in sorted(excluded)],
+        }, ensure_ascii=False, indent=2))
+        return
+    titles = sorted(set(mapping.values()))
+    cache = {}
+    by_english = query(titles, "en")
+    korean_titles = {}
+    for title, page in by_english.items():
+        links = [link.get("title") for link in page.get("langlinks", [])
+                 if isinstance(link, dict) and link.get("lang") == "ko"
+                 and valid_title(link.get("title"))]
+        if len(links) == 1:
+            korean_titles[title] = links[0]
+    by_korean = query(sorted(set(korean_titles.values())), "ko")
+    for title, english in by_english.items():
+        korean = by_korean.get(korean_titles.get(title))
+        entry = excerpt_of(korean, "ko") or excerpt_of(english, "en")
+        if entry:
+            cache[title] = entry
+    entries = {card: cache[title] for card, title in mapping.items() if title in cache}
+    automatic = {card: qid for card, qid in entities.items() if card not in mapping}
+    links = entity_links(sorted(set(automatic.values())))
+    for lang in ("ko", "en"):
+        pages = query(sorted({names[lang] for names in links.values() if lang in names}), lang)
+        for card, qid in automatic.items():
+            page = pages.get(links.get(qid, {}).get(lang))
+            if card not in entries and page and (page.get("pageprops") or {}).get("wikibase_item") == qid:
+                entry = excerpt_of(page, lang)
+                if entry:
+                    entries[card] = entry
+    if not entries:
+        print("Wikipedia unavailable or no exact matches; retain the bundled encyclopedia.")
+        return
+    out = ["--!strict", "-- Generated from linked Wikipedia articles (CC BY-SA 4.0).", "return {"]
+    for card, (page_title, language, rev, excerpt) in sorted(entries.items()):
+        out.append(f"\t{card} = {{ title = {literal(page_title)}, language = {literal(language)}, revision = {rev}, excerpt = {literal(excerpt)} }},")
+    out.append("}")
+    tmp = OUTPUT.with_suffix(".tmp")
+    tmp.write_text("\n".join(out) + "\n", encoding="utf-8")
+    tmp.replace(OUTPUT)
+    print(f"Bundled Wikipedia excerpts for {len(out)-4} knowledge cards.")
+
+
+if __name__ == "__main__":
+    main()

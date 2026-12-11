@@ -103,6 +103,11 @@ jobs:
         with:
           node-version: '20'
 
+      # Text only. A network failure keeps the checked-in articles and cannot stop publishing.
+      - name: Refresh bundled encyclopedia text
+        if: ${{ !inputs.rollback_ref }}
+        run: timeout 35s python3 roblox-games/mare-essentia/tools/encyclopedia-wiki-bake.py || echo 'Wikipedia snapshot not refreshed; use bundled articles'
+
       - name: Build Mare Essentia place with pinned Rojo
         shell: bash
         run: |
