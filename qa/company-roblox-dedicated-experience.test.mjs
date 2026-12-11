@@ -731,6 +731,12 @@ test('Mare scheduled verified asset registration dispatches existing publisher o
   const pushPaths=publisher.split(/^  push:/m)[1].split(/^  workflow_dispatch:/m)[0];
   assert.match(pushPaths,/^      - 'tools\/company-roblox-dedicated-experience\.mjs'$/m);
   assert.equal(workflow.split('gh workflow run owner-mare-essentia-direct-publish.yml').length - 1, 1);
+  for (const intakeOnly of ['assets/**','assets-wanted.json','assets-wanted.seed.json','docs/**']) {
+    assert.ok(pushPaths.includes("'!roblox-games/mare-essentia/" + intakeOnly + "'"));
+  }
+  assert.ok(workflow.indexOf('id: asset_registration') < workflow.indexOf('id: trade_goods'));
+  assert.ok(workflow.indexOf('MARE_ASSET_PUBLISH_REQUESTED=YES') < workflow.indexOf('id: trade_goods'));
+  assert.match(workflow, /name: Practice and verify approved trade goods[^\n]*\n[^\n]*\n\s+continue-on-error: true/);
   assert.match(publisher,/cancel-in-progress: false/);
   assert.ok(workflow.includes("MARE_MODELS_ONLY: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true }}"));
   assert.ok(workflow.includes("inputs.scheduled_recovery == true || github.event_name == 'repository_dispatch' || github.event_name == 'workflow_run'"));
