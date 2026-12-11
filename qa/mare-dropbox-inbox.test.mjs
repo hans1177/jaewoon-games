@@ -646,3 +646,11 @@ assert ns["check"](False,False,proof) is None
   const result=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:15000});
   assert.equal(result.status,0,result.stderr);
 });
+
+test('등록기 타임아웃은 개별 재검사로 보내고 전체 입고 차단 사유를 집계한다', () => {
+  assert.ok(py.includes('timeout=180'));
+  assert.ok(py.includes('except (OSError, subprocess.TimeoutExpired)'));
+  assert.ok(py.includes('status="recheck", reason=registrar_error'));
+  assert.ok(py.includes('for rec in state["files"].values():'));
+  assert.ok(py.includes('sorted(groups.items())'));
+});
