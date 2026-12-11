@@ -2079,6 +2079,18 @@ jobs:
           $video | Add-Member -NotePropertyName script -NotePropertyValue $env:CAP_SCRIPT -Force
           $video | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $out 'video.json') -Encoding UTF8
           'ready=YES' | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+      - name: Upload the verified Studio game-window recording for review
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.studio_video.outputs.ready == 'YES' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-studio-video-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/mare-frames/studio-review.mp4
+            ${{ runner.temp }}/mare-frames/video.json
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
+
       - name: Save latest Studio QA video to N drive
         if: ${{ !cancelled() && steps.studio_video.outputs.ready == 'YES' }}
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
