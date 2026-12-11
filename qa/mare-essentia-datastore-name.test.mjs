@@ -4924,7 +4924,9 @@ test('Mare naval skill and mast timers and live projectile connections release s
   assert.ok(skill.includes('FX.burst('));
   assert.doesNotMatch(skill,/Instance\.new|task\.delay|FX\.effectTimers|PointLight/);
   assert.match(naval,/if now < \(sh\.skillWakeUntil or 0\) then\s+waveBoost = math\.min\(1\.8,/);
-  for(const token of ['FX.effectTimers[pole] = task.delay(2.5, function()','FX.effectTimers[pole] = nil','if pole.Parent then pole:Destroy() end','if sail.Parent then sail:Destroy() end']) assert.ok(mast.includes(token),token);
+  // 파손 외형은 등록된 돛대 모델 하나로 교체됐으므로 실제 모델의 양쪽 종료 경로를 검증한다.
+  for(const token of ['AssetIds["Naval/mast-ropes"]','AssetIds["Naval/mast"]','template:Clone()','rig:FindFirstChildWhichIsA("MeshPart", true)','rig:PivotTo(cf * offset)','FX.effectTimers[rig] = task.delay(2.5, function()','FX.effectTimers[rig] = nil','if rig and rig.Parent then rig:Destroy() end','if rig.Parent then rig:Destroy() end','if not ok then rig:Destroy(); rig = nil end']) assert.ok(mast.includes(token),token);
+  assert.doesNotMatch(mast,/\bpart\(|Instance\.new\("Part"\)|Enum\.PartType/);
   for(const block of [mast,shot]){
     assert.ok(block.includes('conns[conn] = conn'));
     assert.equal(block.split('conn:Disconnect()').length-1,2);
