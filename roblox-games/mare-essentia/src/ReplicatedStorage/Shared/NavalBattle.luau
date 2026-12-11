@@ -2867,7 +2867,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		-- [카드배틀 모바일] 전투 계산은 그대로 두고 표시 구역만 화면 폭에 맞춘다.
 		local portraitCardRatio = 7 / 10 -- [카드배틀 카드] 세로 7:10 표준
 		local boardCardWidth = math.clamp(math.round(battleViewport.X * 0.065), 44, 104)
-		local handCardWidth = math.clamp(math.round(battleViewport.X * 0.095), 68, 132)
+		local handCardWidth = math.clamp(math.round(battleViewport.X * 0.095), if opts.cardOnly and battleViewport.X < battleViewport.Y then 96 else 68, 132)
 		local boardPowerTextSize = math.max(11, math.round(battleViewport.Y * 0.033))
 		local handPowerTextSize = math.max(12, math.round(battleViewport.Y * 0.040))
 		local compactCards = opts.cardOnly and (battleViewport.X < 720 or battleViewport.X < battleViewport.Y or battleViewport.Y < 480)
@@ -3094,7 +3094,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 
 		local boardFrame = Instance.new("Frame")
 		boardFrame.Position = if compactCards then UDim2.fromOffset(cardLayout.left + 12, cardLayout.top) elseif opts.cardOnly then UDim2.new(0.14, 0, 0, cardLayout.top) else UDim2.fromScale(0.2, 0.14)
-		boardFrame.Size = if compactCards then UDim2.new(1, -(cardLayout.left + cardLayout.right + 24), 0.695, -cardLayout.top) elseif opts.cardOnly then UDim2.new(0.64, 0, 0.725, -cardLayout.top) else UDim2.fromScale(0.78, 0.56)
+		boardFrame.Size = if compactCards then UDim2.new(1, -(cardLayout.left + math.ceil(battleViewport.X * 0.082) + 28), 0.695, -cardLayout.top) elseif opts.cardOnly then UDim2.new(0.64, 0, 0.725, -cardLayout.top) else UDim2.fromScale(0.78, 0.56)
 		boardFrame.BackgroundTransparency = 1
 		boardFrame.Parent = g
 		-- 왼쪽 정보판: 양쪽 합계 원, 목숨 보석, 멈춤 표시, 날씨
@@ -3793,8 +3793,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local passBtn = mkSide(t(if opts.cardOnly then "패스" else "멈추기", "Pass"), 0.765, Color3.fromRGB(97, 55, 42), if opts.cardOnly and AssetIds["CardArt/ui_icon_hourglass"] then "CardArt/ui_icon_hourglass" else "Menu/cc0_shield", function()
 			if not playing and not auto and not finished and m.turn == "me" and not m.over then
 				-- [패스 오조작 방지] 카드전은 2.5초 안에 한 번 더 눌러야 이번 라운드를 넘긴다.
-				if opts.cardOnly and os.clock() - passArmedAt > 2.5 then
+				if opts.cardOnly and (passArmedAt == 0 or os.clock() - passArmedAt > 2.5) then
 					passArmedAt = os.clock()
+					adviceToken += 1
+					adviceTag.Visible = false
+					info.Visible = true
 					info.Text = t("한 번 더 누르면 이번 라운드를 패스합니다 · 패스하면 이 라운드에 카드를 더 낼 수 없습니다",
 						"Tap again to pass this round · you cannot play more cards this round")
 					return
@@ -4826,6 +4829,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if selectedPlay then selectedPlay() else closeCardCodex() end
 		end)
 		render = function()
+			passArmedAt = 0 -- 카드 사용·교체·상대 행동 뒤에는 이전 패스 확인을 무효화한다.
 			boardCards, previousBoard, previousOrder = {}, {}, {}
 			previousLeaders = { me = m.leaderUsed.me, foe = m.leaderUsed.foe }
 			clearDropHint()
@@ -5167,7 +5171,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				b.Text = ""
 				local art = Instance.new("Frame")
 				art.Name = "Artwork"
-				art.Archivable = false
+				-- 드래그와 이동 연출도 동일한 원화의 현재 표시 상태를 복제한다.
 				art.Position = UDim2.fromOffset(3, 3)
 				art.Size = UDim2.new(1, -6, 0.69, -3)
 				art.BackgroundColor3 = Color3.fromRGB(88, 67, 46)
@@ -5317,7 +5321,6 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					flight.Position = UDim2.fromOffset(start.X, start.Y)
 					flight.ZIndex = 20
 					flight.Parent = bg
-					art.Parent = flight
 					b.Visible = false
 					local flightTween = TweenService:Create(flight, TweenInfo.new(0.34, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
 						Position = UDim2.fromOffset(finishAt.X, finishAt.Y),
@@ -5331,7 +5334,6 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					flightTween:Destroy()
 					playing = false
 					if playbackState ~= Enum.PlaybackState.Completed or finished or not g.Parent then return end
-					art.Parent = b
 					flight:Destroy()
 					b.Visible = true
 					afterAction(mine(BC.play(m, "me", i)))
@@ -5345,6 +5347,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					return nil
 				end
 				local function selectCard()
+					passArmedAt = 0
+					if opts.cardOnly then
+						adviceToken += 1
+						adviceTag.Visible = false
+						info.Visible = true
+					end
 					if selected and selected.Parent then
 						selected.Rotation = 0
 						selected.SelectedCardScale.Scale = 1
@@ -5429,12 +5437,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							ghost = b:Clone()
 							ghost.Name = "DragGhost"
 							ghost.Active, ghost.Interactable = false, false
+							ghost.SelectedCardScale.Scale = 1
 							ghost.AnchorPoint = Vector2.new(0.5, 0.5)
 							ghost.Size = UDim2.fromOffset(b.AbsoluteSize.X, b.AbsoluteSize.Y)
 							ghost.Rotation = 0
 							ghost.ZIndex = 25
 							ghost.Parent = bg
-							b.Visible = false
+							-- 원본 손패 위치를 유지해 드래그 도중 스크롤 재배치를 방지한다.
 						end
 						local at = Vector2.new(move.Position.X, move.Position.Y) - bg.AbsolutePosition
 						local position = UDim2.fromOffset(at.X, at.Y)
