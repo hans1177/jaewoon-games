@@ -1259,7 +1259,11 @@ def rig(src, out, game, skeleton):
     names, points, parents = [], [], []
     for i, row in enumerate(rows):
         name, parent = row.get("name"), row.get("parent")
-        point = np.asarray(row.get("position"), dtype=np.float64)
+        if ("position" in row) == ("relativePosition" in row):
+            raise ValueError("관절 절대 위치 또는 외형 비율 위치 중 하나 필요")
+        point = np.asarray(row.get("position", row.get("relativePosition")), dtype=np.float64)
+        if "relativePosition" in row and (np.any(point < 0) or np.any(point > 1)):
+            raise ValueError("외형 비율 위치는 0~1")
         if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name)
                 or name in names or point.shape != (3,) or not np.isfinite(point).all()
                 or (i == 0 and (name != "Root" or parent is not None))
@@ -1296,6 +1300,9 @@ def rig(src, out, game, skeleton):
     all_pos = np.concatenate(positions)
     lo, hi = all_pos.min(0), all_pos.max(0)
     extent = float(np.linalg.norm(hi - lo))
+    for i, row in enumerate(rows):
+        if "relativePosition" in row:
+            points[i] = lo + points[i] * (hi - lo)
     if extent <= 1e-9 or np.any(points < lo - extent * .1) or np.any(points > hi + extent * .1):
         raise ValueError("관절 위치가 원본 외형 범위를 벗어남")
     for i, parent in enumerate(parents):
@@ -1348,6 +1355,88 @@ def rig(src, out, game, skeleton):
         p["attributes"]["WEIGHTS_0"] = g.add_accessor(weights, 5126, "VEC4", 34962)
     if np.count_nonzero(influences) < 2 or not multi:
         raise ValueError("다관절 변형에 필요한 가중치 부족")
+    # 범용 모션 제작: 명시된 관절 축·각도·타이밍에서 실제 회전 키프레임 생성.
+    # 게임 이동, 피해, 루트 이동 권한은 생성하지 않는다.
+    specs = skeleton.get("motions", [])
+    if not isinstance(specs, list) or len(specs) > 24:
+        raise ValueError("모션 24개 이하 필요")
+    motion_evidence, clip_names = [], set()
+    for clip in specs:
+        name = clip.get("name")
+        duration = float(clip.get("duration", 0))
+        tracks = clip.get("tracks")
+        if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name)
+                or name in clip_names or not math.isfinite(duration) or not .25 <= duration <= 15
+                or not isinstance(tracks, dict) or not tracks or "Root" in tracks or set(tracks) - set(names)):
+            raise ValueError("모션 이름·시간·관절 범위 오류")
+        clip_names.add(name)
+        times = np.linspace(0, duration, math.ceil(duration * 30) + 1)
+        time_id = g.add_accessor(times, 5126, "SCALAR", minmax=True)
+        anim = {"name": name, "samplers": [], "channels": []}
+        moving = 0
+        for joint, track in tracks.items():
+            axis = np.asarray(track.get("axis"), dtype=float)
+            keys = np.asarray(track.get("keys"), dtype=float)
+            limit = float(track.get("limitDegrees", 90))
+            if (axis.shape != (3,) or not np.isfinite(axis).all() or np.linalg.norm(axis) < 1e-8
+                    or keys.ndim != 2 or keys.shape[1] != 2 or not 2 <= len(keys) <= 64
+                    or not np.isfinite(keys).all() or keys[0, 0] != 0 or keys[-1, 0] != 1
+                    or np.any(np.diff(keys[:, 0]) <= 0) or not 0 < limit <= 170
+                    or np.max(np.abs(keys[:, 1])) > limit):
+                raise ValueError("모션 축·키프레임·관절 한계 오류")
+            if clip.get("loop") is True and keys[0, 1] != keys[-1, 1]:
+                raise ValueError("반복 모션의 시작·끝 자세 불일치")
+            axis /= np.linalg.norm(axis)
+            phase = times / duration
+            k = np.clip(np.searchsorted(keys[:, 0], phase, side="right") - 1, 0, len(keys) - 2)
+            blend = (phase - keys[k, 0]) / (keys[k + 1, 0] - keys[k, 0])
+            # 부드러운 가속·감속. 과도한 오버슈트 없이 관절 제한 내 유지.
+            blend = blend * blend * (3 - 2 * blend)
+            angle = np.deg2rad(keys[k, 1] + blend * (keys[k + 1, 1] - keys[k, 1])) / 2
+            vals = np.c_[np.sin(angle)[:, None] * axis, np.cos(angle)]
+            if np.ptp(keys[:, 1]) > .001 and influences[names.index(joint)]:
+                moving += 1
+            oi = g.add_accessor(vals, 5126, "VEC4")
+            si = len(anim["samplers"])
+            anim["samplers"].append({"input": time_id, "output": oi, "interpolation": "LINEAR"})
+            anim["channels"].append({"sampler": si, "target": {"node": joint_start + names.index(joint), "path": "rotation"}})
+        if not moving:
+            raise ValueError("실제 스킨 관절 움직임 없는 모션")
+        g.j.setdefault("animations", []).append(anim)
+        # 스킨 정점의 실제 변형을 표본 검사. 바닥은 입력한 원본 로컬 높이 기준으로만 측정.
+        # 수치 측정은 충돌/접지/시각 승인이나 실제 게임 물리 결과가 아니다.
+        scene = Scene(g)
+        bind = inverse
+        max_move, max_stretch, min_y = 0., 1., float("inf")
+        for tt in np.linspace(0, duration, min(31, len(times))):
+            worlds = scene.world(scene.sample(anim, float(tt)))
+            transforms = np.asarray([worlds[joint_start + i] @ bind[i] for i in range(len(names))])
+            for p, pos in zip(prims, positions):
+                attrs = p["attributes"]
+                ids = g.accessor(attrs["JOINTS_0"]).astype(np.int64)
+                weights = g.accessor(attrs["WEIGHTS_0"])
+                h = np.c_[pos, np.ones(len(pos))]
+                moved = np.zeros((len(pos), 3))
+                for k in range(4):
+                    moved += np.einsum("nij,nj->ni", transforms[ids[:, k]], h)[:, :3] * weights[:, k, None]
+                if not np.isfinite(moved).all():
+                    raise ValueError("비정상 스킨 변형")
+                min_y = min(min_y, float(moved[:, 1].min()))
+                max_move = max(max_move, float(np.linalg.norm(moved - pos, axis=1).max()))
+                idx = g.accessor(p["indices"]).astype(np.int64) if "indices" in p else np.arange(len(pos))
+                tri = idx[:len(idx)//3*3].reshape(-1, 3)
+                for l, r in ((0, 1), (1, 2), (2, 0)):
+                    base_len = np.linalg.norm(pos[tri[:, l]] - pos[tri[:, r]], axis=1)
+                    new_len = np.linalg.norm(moved[tri[:, l]] - moved[tri[:, r]], axis=1)
+                    valid = base_len > extent * 1e-6
+                    if valid.any():
+                        max_stretch = max(max_stretch, float((new_len[valid] / base_len[valid]).max()))
+        if max_move <= extent * 1e-6:
+            raise ValueError("모션에 실제 메시 변형 없음")
+        motion_evidence.append({"name": name, "duration": duration, "movingWeightedJoints": moving,
+                                "maxVertexDisplacement": max_move, "maxEdgeStretchRatio": max_stretch,
+                                "groundPenetration": max(0., float(lo[1]) - min_y),
+                                "visualQa": "UNVERIFIED", "runtimeVerified": False})
     data = g.to_bytes()
     check = Glb(data)
     after, af, _ = mesh_world_geometry(check, Scene(check))
@@ -1361,10 +1450,11 @@ def rig(src, out, game, skeleton):
         raise ValueError("기본 자세 역바인딩 오류")
     meta = {"license": "CC0-1.0", "author": proof["author"], "source": proof["source"],
             "derived": True, "originalFiles": [original], "sourceSha256": hashlib.sha256(data).hexdigest(),
-            "sourceSizeBytes": len(data), "triangles": len(af), "modification": "Original mesh retained; explicit skeleton and automatic normalized multi-joint skin weights",
+            "sourceSizeBytes": len(data), "triangles": len(af), "modification": "Original mesh retained; bounded skeletal landmarks, normalized multi-joint skin weights and optional authored motion",
             "rigAuthoring": {"joints": names, "parents": parents, "meshLocalPositions": points.tolist(),
                              "influencedVertices": influences.tolist(), "multiWeightedVertices": multi,
-                             "animationCount": 0, "method": "DISTANCE_WEIGHTED_EXPLICIT_LANDMARKS"},
+                             "animationCount": len(motion_evidence), "motions": motion_evidence,
+                             "method": "DISTANCE_WEIGHTED_EXPLICIT_OR_RELATIVE_LANDMARKS"},
             "registrationStatus": "HOLD_VISUAL_FIT_QA", "nativeVisualQa": "UNVERIFIED",
             "motionQa": "UNVERIFIED", "productionVerified": False}
     out.parent.mkdir(parents=True, exist_ok=True)
