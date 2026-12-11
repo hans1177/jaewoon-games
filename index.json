@@ -58,6 +58,33 @@
       "path": "runs/48821774971"
     },
     {
+      "runId": "48825185217",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-11T16:36:42.624Z",
+      "sourceRevision": "ba2067d0e7823ce2163b1cd1a83604ddf8d9d070",
+      "captureArtifact": {
+        "name": "studio-frames-48825185217",
+        "retentionDays": 1,
+        "runId": "48825185217"
+      },
+      "result": "FAIL",
+      "frames": 16,
+      "changedFrames": 12,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 70,
+        "plannedClicks": 15,
+        "successfulClicks": 8,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 16,
+        "abortedEarly": true
+      },
+      "path": "runs/48825185217"
+    },
+    {
       "runId": "48824955157",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
@@ -137,33 +164,6 @@
         "abortedEarly": true
       },
       "path": "runs/48820201157"
-    },
-    {
-      "runId": "48819253275",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-11T16:01:12.949Z",
-      "sourceRevision": "47622e91295cb6b45610ae9bc08f526d4ad18bf6",
-      "captureArtifact": {
-        "name": "studio-frames-48819253275",
-        "retentionDays": 1,
-        "runId": "48819253275"
-      },
-      "result": "FAIL",
-      "frames": 16,
-      "changedFrames": 15,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 70,
-        "plannedClicks": 15,
-        "successfulClicks": 8,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 16,
-        "abortedEarly": true
-      },
-      "path": "runs/48819253275"
     },
     {
       "runId": "48814241257",
