@@ -1387,6 +1387,7 @@ return {
 	["People/hair_italy_female"] = 71243344366815,
 	["People/hair_italy_male"] = 123295271814791,
 	["People/hair_japan_female"] = 131575345394530,
+	["People/hair_japan_male"] = 87738450151659,
 	["People/hair_korea_male"] = 105705816808513,
 	["People/hair_long"] = 88242166763641,
 	["People/hair_low_bun"] = 123182923790755,
