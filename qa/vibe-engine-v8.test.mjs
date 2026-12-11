@@ -1093,3 +1093,52 @@ with tempfile.TemporaryDirectory() as d:
   const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('공용 모션 재사용: 승인 원본의 기본 회전 제거·관절축 변환·출처 보존', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib,math
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+p=n.array([[x,y,0.] for x in range(4) for y in (-.15,.15)],float)
+tri=n.array([[2*i,2*i+2,2*i+1,2*i+1,2*i+2,2*i+3] for i in range(3)]).reshape(-1)
+b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":b.add_accessor(p,5126,"VEC3",34962,True)},"indices":b.add_accessor(tri,5123,"SCALAR",34963)}]
+original=b.to_bytes()
+donor=g.Glb(original)
+def quat(deg): return [0.,0.,math.sin(math.radians(deg)/2),math.cos(math.radians(deg)/2)]
+donor.j["nodes"].extend([{"name":"OldRoot","children":[2]},{"name":"OldJoint","translation":[1,0,0],"rotation":quat(30)}])
+donor.j["skins"]=[{"joints":[1,2]}]
+t=donor.add_accessor(n.array([0.,.5,1.]),5126,"SCALAR",minmax=True)
+q=donor.add_accessor(n.array([quat(30),quat(90),quat(30)]),5126,"VEC4")
+donor.j["animations"]=[{"name":"OldSwing","samplers":[{"input":t,"output":q,"interpolation":"LINEAR"}],"channels":[{"sampler":0,"target":{"node":2,"path":"rotation"}}]}]
+donor_bytes=donor.to_bytes()
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; ds=root/"donor.glb"; out=root/"assets/inbox-hold/reuse.glb"
+ src.write_bytes(original); ds.write_bytes(donor_bytes)
+ def approved(path,game):
+  data=pathlib.Path(path).read_bytes()
+  return data,{"sha256":hashlib.sha256(data).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"}
+ names=["Root","NewJoint","Tip"]
+ spec={"joints":[{"name":name,"parent":names[i-1] if i else None,"position":[i,0,0]} for i,name in enumerate(names)],"motions":[{"name":"Reuse","loop":True,"retarget":{"source":str(ds),"clip":"OldSwing","speed":2,"mapping":{"NewJoint":{"joint":"OldJoint","basis":[0.,math.sqrt(.5),0.,math.sqrt(.5)],"limitDegrees":40}}}}]}
+ with patch.object(g,"approved_original",side_effect=approved):
+  r=g.rig(src,out,root,spec)
+  qg=g.Glb.load(out); sc=g.Scene(qg); anim=qg.j["animations"][0]; ids=qg.j["skins"][0]["joints"]
+  assert len(anim["channels"])==1 and anim["channels"][0]["target"]["node"]==ids[1]
+  start=sc.sample(anim,0)[ids[1]]["rotation"]; peak=sc.sample(anim,.25)[ids[1]]["rotation"]
+  assert n.allclose(n.abs(start),[0,0,0,1],atol=1e-6)
+  assert n.allclose(n.abs(peak),[math.sin(math.radians(20)),0,0,math.cos(math.radians(20))],atol=1e-5)
+  assert abs(sc.duration(anim)-.5)<1e-6 and len(r["originalFiles"])==2
+  assert r["rigAuthoring"]["motions"][0]["retarget"]["translationCopied"] is False
+  assert src.read_bytes()==original and ds.read_bytes()==donor_bytes and r["productionVerified"] is False
+  spec["motions"][0]["retarget"]["mapping"]={"Root":"OldJoint"}
+  try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad.glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
