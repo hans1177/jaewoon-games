@@ -33,6 +33,46 @@
   "defaultMaxRetries": 2,
   "tasks": [
     {
+      "id": "owner-mare-live-asset-refinement-20261212",
+      "gameId": "mare-essentia",
+      "target": "roblox",
+      "department": "graphics",
+      "type": "implementation",
+      "goal": "마레의 완성 원본 제작은 오너 지시에 따라 이 작업의 범위에서 제외한다. 바이브는 제작된 게임용 무기 소품 및 국가별 완성형 의상 원본을 입력받은 후에만 직접 착용·장착해 기존 플레이 구도에서 어색한 손 위치, 표면 마감, 천 끼임, 애니메이션 전이를 미세 조정한다. 입력 원본이 없으면 대체품을 생성하지 않고 기다린다. 원본 키와 해시 기준으로 중복을 막고, 새 검사나 등록 경로를 만들지 않는다. 무료 기존 경로와 실제 확인 결과만 사용한다. 저장·전투 수치·등록 권한 변경 금지.",
+      "responsibleFiles": [
+        "roblox-games/mare-essentia/assets/inbox-hold/Relics/relic-refined-review.json",
+        "roblox-games/mare-essentia/docs/residents/HERO_WARDROBE_PRODUCTION.md"
+      ],
+      "dependencies": [],
+      "priority": "owner-immediate",
+      "releaseState": "development-confirmed",
+      "status": "queued",
+      "retries": 0,
+      "maxRetries": 2,
+      "ownerDirective": true,
+      "requiresOwnerDecision": false,
+      "protectedChange": false,
+      "paidResourceRequired": false,
+      "blocker": null,
+      "evidence": [
+        "owner-directive:20261212-mare-refine-existing-blocky-assets",
+        "reuse-registered-original-and-exact-source-hash",
+        "compare-in-play-at-landscape-camera"
+      ],
+      "lastOutcome": null,
+      "companyContext": {
+        "stageId": "owner-immediate",
+        "role": "director",
+        "assignmentAuthority": "owner-directive",
+        "sourceRef": "owner-directive:20261212-mare-refine-existing-blocky-assets",
+        "reviewRequired": true
+      },
+      "sourceRoot": "roblox-games/mare-essentia",
+      "speculativeEligible": false,
+      "estimatedRisk": "medium",
+      "shard": "support"
+    },
+    {
       "id": "owner-fantasy-survival-worldtree-interior-20261017",
       "gameId": "fantasy-survival",
       "target": "roblox",
