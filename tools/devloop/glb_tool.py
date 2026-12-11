@@ -1578,8 +1578,104 @@ def rig(src, out, game, skeleton):
                                "relativeLength":length/extent,
                                "direction":(delta/max(norm,1e-12)).tolist(),
                                "role":"UNCLASSIFIED"})
+        # glTF Y-up 기준에서 수평 대칭면을 실제 표면으로 검증한다.
+        # 대칭만으로 앞/뒤 또는 생물의 진짜 해부학을 단정하지 않는다.
+        # 정점 표본은 최대 512개, 최근접 계산은 16개씩 제한한다.
+        anatomy={"method":"SURFACE_REFLECTION_AND_BRANCH_ROLE_CANDIDATES",
+                 "upAxis":"Y","symmetryPlane":None,"pairs":[],"bodyPlan":"UNKNOWN",
+                 "semanticVerified":False,"frontBackKnown":False}
+        skeleton_points=np.asarray([part["position"] for part in components])
+        center0=(lo+hi)*.5
+        sample_ids=np.unique(np.linspace(0,len(vertices)-1,min(512,len(vertices)),dtype=int))
+        sample=vertices[sample_ids]
+        symmetry=[]
+        for axis in (0,2):
+            if hi[axis]-lo[axis]<extent*.12:
+                continue
+            reflected=sample.copy()
+            reflected[:,axis]=2*center0[axis]-reflected[:,axis]
+            errors=[]
+            for start in range(0,len(reflected),16):
+                delta=reflected[start:start+16,None,:]-vertices[None,:,:]
+                errors.extend(np.sqrt(np.min(np.einsum("nki,nki->nk",delta,delta),axis=1))/extent)
+            mean=float(np.mean(errors))
+            p90=float(np.quantile(errors,.9))
+            if mean<=.025 and p90<=.05:
+                symmetry.append((mean+p90,axis,mean,p90))
+        symmetry.sort()
+        if symmetry and (len(symmetry)==1 or symmetry[1][0]-symmetry[0][0]>.015):
+            _,axis,mean,p90=symmetry[0]
+            longitudinal=2 if axis==0 else 0
+            anatomy["symmetryPlane"]={"normalAxis":"XYZ"[axis],"offset":float(center0[axis]),
+                                      "meanError":mean,"p90Error":p90,"samples":len(sample)}
+            for row in appendages:
+                tip=skeleton_points[labels0.index(row["tip"])]
+                side=float((tip[axis]-center0[axis])/extent)
+                row["side"]="POSITIVE" if side>.06 else "NEGATIVE" if side<-.06 else "MIDLINE"
+                row["candidateRole"]="UNKNOWN"
+            candidate_pairs={}
+            for i,row in enumerate(appendages):
+                if row["side"]=="MIDLINE" or row["relativeLength"]<.08:
+                    continue
+                tip=skeleton_points[labels0.index(row["tip"])].copy()
+                base=skeleton_points[labels0.index(row["attachment"])].copy()
+                tip[axis]=2*center0[axis]-tip[axis]
+                base[axis]=2*center0[axis]-base[axis]
+                candidates=[]
+                for k,other in enumerate(appendages):
+                    if other["side"] in (row["side"],"MIDLINE") or other["relativeLength"]<.08:
+                        continue
+                    ratio=row["relativeLength"]/other["relativeLength"]
+                    tip_error=float(np.linalg.norm(tip-skeleton_points[labels0.index(other["tip"])])/extent)
+                    base_error=float(np.linalg.norm(base-skeleton_points[labels0.index(other["attachment"])])/extent)
+                    if .55<=ratio<=1.8 and tip_error<=.13 and base_error<=.13:
+                        score=tip_error+.5*base_error+.05*abs(math.log(ratio))
+                        candidates.append((score,k,tip_error,base_error))
+                candidates.sort()
+                if candidates and (len(candidates)==1 or candidates[1][0]-candidates[0][0]>.035):
+                    candidate_pairs[i]=candidates[0]
+            for i,(score,k,tip_error,base_error) in sorted(candidate_pairs.items()):
+                if k<=i or k not in candidate_pairs or candidate_pairs[k][1]!=i:
+                    continue
+                rows0=[appendages[i],appendages[k]]
+                tips=skeleton_points[[labels0.index(row["tip"]) for row in rows0]]
+                bases=skeleton_points[[labels0.index(row["attachment"]) for row in rows0]]
+                direction=(tips-bases)/extent
+                downward=bool(np.all(direction[:,1]<-.10) and
+                              np.all(tips[:,1]<lo[1]+.30*(hi[1]-lo[1])))
+                lateral=bool(np.all(np.abs(direction[:,axis])>.12) and
+                             np.all(np.abs(direction[:,axis])>np.abs(direction[:,1])))
+                role="LOWER_LIMB_CANDIDATE" if downward else "LATERAL_LIMB_CANDIDATE" if lateral else "PAIRED_APPENDAGE"
+                for row in rows0:
+                    row["candidateRole"]=role
+                anatomy["pairs"].append({"tips":[row["tip"] for row in rows0],"role":role,
+                                         "tipReflectionError":tip_error,"attachmentReflectionError":base_error,
+                                         "longitudinalAttachment":float(bases[:,longitudinal].mean())})
+            lower=[pair for pair in anatomy["pairs"] if pair["role"]=="LOWER_LIMB_CANDIDATE"]
+            lateral=[pair for pair in anatomy["pairs"] if pair["role"]=="LATERAL_LIMB_CANDIDATE"]
+            if len(lower)==1 and len(lateral)==1:
+                anatomy["bodyPlan"]="BIPED_LIKE_CANDIDATE"
+            elif len(lower)>=2:
+                span=max(pair["longitudinalAttachment"] for pair in lower)-min(pair["longitudinalAttachment"] for pair in lower)
+                if span>extent*.12:
+                    anatomy["bodyPlan"]="QUADRUPED_LIKE_CANDIDATE" if len(lower)==2 else "MULTILEGGED_LIKE_CANDIDATE"
+            for row in appendages:
+                if row["side"]!="MIDLINE" or row["relativeLength"]<.08:
+                    continue
+                tip=skeleton_points[labels0.index(row["tip"])]
+                base=skeleton_points[labels0.index(row["attachment"])]
+                delta=(tip-base)/extent
+                if (anatomy["bodyPlan"]=="BIPED_LIKE_CANDIDATE" and delta[1]>.10
+                        and tip[1]>lo[1]+.75*(hi[1]-lo[1])):
+                    row["candidateRole"]="HEAD_REGION_CANDIDATE"
+                elif abs(delta[longitudinal])>.12 and abs(delta[longitudinal])>abs(delta[1]):
+                    row["candidateRole"]="AXIAL_EXTENSION_CANDIDATE"
+        for row in appendages:
+            row.setdefault("side","UNKNOWN")
+            row.setdefault("candidateRole","UNKNOWN")
         auto_info={"method":"GEODESIC_BAND_COMPONENT_TREE","rootSeed":seed,
                    "rootInference":root_evidence,"appendages":appendages,"semanticRecognition":False,
+                   "anatomyCandidates":anatomy,
                    "bandWidth":width,"jointNames":labels0,"branchJoints":int((child_counts>1).sum()),
                    "sections":[{"band":c0["band"],"samples":len(c0["members"]),"parent":c0["parent"]}
                                for c0 in components]}
