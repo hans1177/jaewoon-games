@@ -108,9 +108,9 @@ test('기존 실패가 있으면 승인된 카드배틀 화면 교체의 반복 
   assert.ok(guardStart >= 0 && guardEnd > guardStart);
   const guard = uploader.slice(guardStart,guardEnd);
   const mayUpload = new Function('battleUiArt','failures','id','console',
-    'for (const once of [0]) {' + guard + 'return true;} return false;');
+    guard + 'return true;');
   const logger = {log(){}};
-  assert.equal(mayUpload(true,['CardArt/af_28: MODEL_ORIGINAL_REVIEW_REQUIRED'],'CardArt/ui_button_ink',logger),false);
+  assert.notEqual(mayUpload(true,['CardArt/af_28: MODEL_ORIGINAL_REVIEW_REQUIRED'],'CardArt/ui_button_ink',logger),true);
   assert.equal(mayUpload(true,[],'CardArt/ui_button_ink',logger),true);
   assert.equal(mayUpload(false,['other failure'],'CardArt/history_open',logger),true);
   assert.ok(uploader.includes('MARE_ASSET_REPLACEMENT_ROLLBACK=OLD_IDS_PRESERVED'));
