@@ -133,6 +133,90 @@ local function findCaptainWearable(key)
 	return wearable, handle, registered
 end
 
+-- Game-only alternative to layered clothing: put the original mesh sections on the live R15 body.
+-- The native Accessory path still takes precedence. These models are never represented as Roblox wearables.
+local function fitCaptainSource(character, key, name, bodyName)
+	local id = D.AssetIds["People/" .. key]
+	local library = ReplicatedStorage:FindFirstChild("MareAssets")
+	local shelf = library and library:FindFirstChild("People")
+	local source = id and shelf and shelf:FindFirstChild(key)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local head = character:FindFirstChild("Head")
+	if not (source and source:IsA("Model") and root and root:IsA("BasePart") and head and head:IsA("BasePart")) then return nil end
+	local copy = source:Clone()
+	copy.Name = name
+	copy:SetAttribute("RegisteredAssetId", id)
+	copy:SetAttribute("CaptainSourceKey", key)
+	local parts = {}
+	for _, child in copy:GetDescendants() do
+		if child:IsA("LuaSourceContainer") or child:IsA("JointInstance") or child:IsA("Constraint")
+			or child:IsA("Humanoid") or child:IsA("Animator") or child:IsA("Bone")
+			or child:IsA("WrapLayer") or child:IsA("WrapTarget") then child:Destroy()
+		elseif child:IsA("BasePart") and child.Transparency < 0.99 then table.insert(parts, child) end
+	end
+	if #parts == 0 then copy:Destroy(); return nil end
+	local bounds, size = copy:GetBoundingBox()
+	if size.X <= 0 or size.Y <= 0 or size.Z <= 0 then copy:Destroy(); return nil end
+	local anchor = bodyName and character:FindFirstChild(bodyName) or root
+	if not anchor or not anchor:IsA("BasePart") then copy:Destroy(); return nil end
+	local dest
+	local scale
+	if bodyName == "Head" then
+		scale = head.Size.X * 1.38 / size.X
+		dest = head.CFrame * CFrame.new(0, (head.Size.Y + size.Y * scale) * 0.5 - head.Size.Y * 0.16, 0)
+	elseif bodyName == "LeftFoot" or bodyName == "RightFoot" then
+		scale = math.min(anchor.Size.X * 1.15 / size.X, anchor.Size.Z * 1.20 / size.Z)
+		dest = anchor.CFrame * CFrame.new(0, (size.Y * scale - anchor.Size.Y) * 0.5, -anchor.Size.Z * 0.06)
+	elseif bodyName == "UpperTorso" then
+		scale = anchor.Size.X * 0.29 / size.X
+		dest = anchor.CFrame * CFrame.new(anchor.Size.X * 0.22, -anchor.Size.Y * 0.35, -anchor.Size.Z * 0.58)
+	else
+		local left = character:FindFirstChild("LeftFoot")
+		local right = character:FindFirstChild("RightFoot")
+		local bottom = root.Position.Y - root.Size.Y * 2
+		for _, foot in { left or root, right or root } do
+			if foot:IsA("BasePart") then bottom = math.min(bottom, foot.Position.Y - foot.Size.Y * 0.5) end
+		end
+		-- Place relative to the local body frame; the clone follows body joints, not world geometry.
+		local top = head.Position.Y - head.Size.Y * 0.36
+		if top <= bottom then copy:Destroy(); return nil end
+		scale = (top - bottom) / size.Y
+		dest = root.CFrame * CFrame.new(0, (top + bottom) * 0.5 - root.Position.Y, 0)
+	end
+	if scale ~= scale or scale <= 0 or scale == math.huge then copy:Destroy(); return nil end
+	copy:ScaleTo(copy:GetScale() * scale)
+	bounds, size = copy:GetBoundingBox()
+	local modelFrame = copy:GetPivot()
+	-- Imported GLBs preserve their relative rotations. Use world-aligned bounds centre to avoid a rotated primary-part offset.
+	copy:PivotTo(dest * CFrame.new(modelFrame.Position - bounds.Position) * modelFrame.Rotation)
+	for _, part in parts do
+		if not part.Parent then continue end
+		local target = anchor
+		if not bodyName then
+			local rel = root.CFrame:PointToObjectSpace(part.Position)
+			local side = if rel.X < 0 then "Left" else "Right"
+			local word = string.lower(part.Name)
+			local limb
+			-- Roblox local right is +X. Woven skirts and long robes follow the pelvis as one garment.
+			if string.find(word, "sleeve") or string.find(word, "cuff") then
+				limb = side .. (if string.find(word, "facing") or string.find(word, "cuff") then "LowerArm" else "UpperArm")
+			elseif string.find(word, "trouser") or string.find(word, "breeches") or string.find(word, "baji") or string.find(word, "hakama") then
+				limb = side .. "UpperLeg"
+			elseif string.find(word, "skirt") or string.find(word, "chima") or string.find(word, "hem") or string.find(word, "obi") then
+				limb = "LowerTorso"
+			else limb = "UpperTorso" end
+			target = character:FindFirstChild(limb) or anchor
+		end
+		if target:IsA("BasePart") then
+			part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery, part.Massless = false, false, false, false, true
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0, weld.Part1, weld.Parent = target, part, part
+		end
+	end
+	copy.Parent = character
+	return copy
+end
+
 local function applyCaptainSeparateSlots(character, human, nationId)
 	for _, slot in CAPTAIN_SEPARATE_SLOTS do
 		local old = character:FindFirstChild(slot.name)
@@ -142,11 +226,24 @@ local function applyCaptainSeparateSlots(character, human, nationId)
 		if CAPTAIN_WEARABLE_NATIONS[nationId] then
 			template, handle, registered = findCaptainWearable(key)
 		end
-		if old and (not template or old:GetAttribute("CaptainSlotKey") ~= key or old:GetAttribute("RegisteredAssetId") ~= registered) then
+		local visualKey = "captain_source_" .. key
+		local visualId = D.AssetIds["People/" .. visualKey]
+		local activeId = registered or visualId
+		if old and (old:GetAttribute("CaptainSlotKey") ~= key or old:GetAttribute("RegisteredAssetId") ~= activeId) then
 			old:Destroy()
 			old = nil
 		end
-		if old or not template then continue end
+		if old then continue end
+		if not template then
+			local target = if slot.suffix == "hat" then "Head" elseif slot.suffix == "shoe_left" then "LeftFoot"
+				elseif slot.suffix == "shoe_right" then "RightFoot" else "UpperTorso"
+			local model = fitCaptainSource(character, visualKey, slot.name, target)
+			if model then
+				model:SetAttribute("MareCaptainSlot", true)
+				model:SetAttribute("CaptainSlotKey", key)
+			end
+			continue
+		end
 		local valid = false
 		for _, child in handle:GetChildren() do
 			if child:IsA("Attachment") and slot.attachments[child.Name] then valid = true; break end
@@ -167,11 +264,20 @@ local function applyCaptainSeparateSlots(character, human, nationId)
 	end
 end
 
-local function fitCompleteCaptainGarment(character, human, nationId, portrait)
+local function fitCompleteCaptainGarment(character, human, nationId, portrait, appearanceGender)
 	if not CAPTAIN_WEARABLE_NATIONS[nationId] then return nil end
 	local key = "outfit_captain_" .. nationId
 	local wearable, handle, registered = findCaptainWearable(key)
-	if not wearable or not handle:FindFirstChildWhichIsA("WrapLayer") then return nil end
+	if not wearable or not handle:FindFirstChildWhichIsA("WrapLayer") then
+		local east = ({ korea = "joseon", china = "ming", japan = "edo" })[nationId]
+		local name = if east then east .. (if appearanceGender == "female" then "_f" else "_m") else nationId
+		local model = fitCaptainSource(character, "captain_source_" .. name, "CaptainOutfit")
+		if model then
+			model:SetAttribute("PortraitId", portrait)
+			model:SetAttribute("CaptainWholeGarment", key)
+		end
+		return model
+	end
 	local copy = wearable:Clone()
 	copy.Name = "CaptainOutfit"
 	copy:SetAttribute("PortraitId", portrait)
@@ -201,12 +307,12 @@ local function applyCaptainAppearance(player, character)
 	local chest, waist, head = character:FindFirstChild("UpperTorso"), character:FindFirstChild("LowerTorso"), character:FindFirstChild("Head")
 	if not human or human.RigType ~= Enum.HumanoidRigType.R15 or not chest or not waist or not head then return end
 	applyCaptainSeparateSlots(character, human, state.nationId)
-	if old and old:GetAttribute("PortraitId") == portrait and old:GetAttribute("CaptainWholeGarment") then return end
-	local completeGarment = fitCompleteCaptainGarment(character, human, state.nationId, portrait)
+	if old and old:GetAttribute("PortraitId") == portrait and old:GetAttribute("CaptainWholeGarment") and old:IsA("Accessory") then return end
+	local completeGarment = fitCompleteCaptainGarment(character, human, state.nationId, portrait, (state.captain and state.captain.gender) or character:GetAttribute("AppearanceGender"))
 	if completeGarment then
 		if old then old:Destroy() end
 		character:SetAttribute("CaptainPortraitLook", portrait)
-		character:SetAttribute("CaptainWearableStatus", "registered_whole_garment")
+		character:SetAttribute("CaptainWearableStatus", if completeGarment:IsA("Accessory") then "registered_whole_garment" else "registered_game_mesh")
 		return
 	end
 	character:SetAttribute("CaptainWearableStatus", "whole_garment_pending")
