@@ -19699,6 +19699,11 @@ do
 				rule.Parent = page
 				para(value, 18, INKD, false)
 			end
+			local wikiEntry
+			if not current.combatArt and current.evidenceId ~= "fiction" then
+				local wikiModule = Shared:FindFirstChild("EncyclopediaWikipediaGenerated")
+				wikiEntry = wikiModule and require(wikiModule)[current.id]
+			end
 			section("개요", if article and article.summary and article.summary ~= "" then article.summary else current.description)
 			if article then
 				section("생김새·구조", article.looks)
@@ -19720,8 +19725,8 @@ do
 					local notes = {}
 					for _, fact in article.facts do table.insert(notes, fact[1] .. " · " .. fact[2]) end
 					if #notes > 0 then section("기록 정보", table.concat(notes, "\n")) end
-					para("기존 발견 기록 · 상세 해설 준비 중", 14, SOFTT, false)
-				elseif not article then para("상세 해설 원고 준비 중", 14, SOFTT, false) end
+					if not wikiEntry then para("기존 발견 기록 · 상세 해설 준비 중", 14, SOFTT, false) end
+				elseif not article and not wikiEntry then para("상세 해설 원고 준비 중", 14, SOFTT, false) end
 				-- [부록] 긴 원고는 그대로 읽고 지도·연표·관련 도판은 필요할 때만 생성한다.
 				local appendix = Instance.new("TextButton")
 				appendix.Name = "EncyclopediaAppendix"
@@ -19773,15 +19778,10 @@ do
 					.. (if first.quest then "\n관련 의뢰: " .. tostring(first.quest) else "")
 					.. (if first.event then "\n관련 사건: " .. tostring(first.event) else ""))
 			end
-			-- Exact source matches are baked at build time. No client-side request or image import.
-			if not current.combatArt and current.evidenceId ~= "fiction" then
-				local wikiModule = Shared:FindFirstChild("EncyclopediaWikipediaGenerated")
-				local entry = wikiModule and require(wikiModule)[current.id]
-				if entry then
-					section("위키백과 발췌 (영어)", entry.excerpt)
-					para("영어 위키백과 「" .. entry.title .. "」 기여자 · CC BY-SA 4.0", 13, SOFTT, false)
-					para("https://en.wikipedia.org/wiki/Special:PermanentLink/" .. tostring(entry.revision), 13, SOFTT, false)
-				end
+			if wikiEntry then
+				section("위키백과 발췌 (영어)", wikiEntry.excerpt)
+				para("영어 위키백과 「" .. wikiEntry.title .. "」 기여자 · CC BY-SA 4.0", 13, SOFTT, false)
+				para("https://en.wikipedia.org/wiki/Special:PermanentLink/" .. tostring(wikiEntry.revision), 13, SOFTT, false)
 			end
 			if article and type(article.sources) == "table" and #article.sources > 0 then
 				para("참고: " .. table.concat(article.sources, " · "), 13, SOFTT, false)

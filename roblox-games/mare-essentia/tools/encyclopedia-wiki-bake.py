@@ -34,6 +34,10 @@ def main():
             mapping.setdefault(key, title)
     mapping = {key: title for key, title in mapping.items()
                if 0 < len(title) <= 160 and not re.search(r"[\x00-\x1f|#<>]", title)}
+    # Reviewed links for older cards without their own source title. Keep game classifications unchanged.
+    for key, title in json.loads((ROOT / "tools/encyclopedia-wiki-sources.json").read_text(encoding="utf-8")).items():
+        if key in accepted:
+            mapping.setdefault(key, unquote(title).replace("_", " "))
     titles = sorted(set(mapping.values()))
     cache = {}
     for start in range(0, len(titles), 20):
