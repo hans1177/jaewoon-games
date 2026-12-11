@@ -441,6 +441,8 @@ return {
 	["CardArt/ui_button_grey"] = 135664284508729,
 	["CardArt/ui_button_ink"] = 139085919252066,
 	["CardArt/ui_button_paper"] = 125240608269389,
+	["CardArt/ui_cabin_broadside"] = 83549240977605,
+	["CardArt/ui_cabin_frame"] = 115268793578418,
 	["CardArt/ui_card_back_decks"] = 130286751046081,
 	["CardArt/ui_card_symbols"] = 104316396917270,
 	["CardArt/ui_card_tactics"] = 77217391385898,
