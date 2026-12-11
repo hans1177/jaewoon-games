@@ -608,3 +608,966 @@ test('reviewed resident artifact intake uses existing candidate and registrar wi
     for(const k of ['sha256','qualitySha256','licenseSha256','sheetSha256'])assert.match(row[k],/^[a-f0-9]{64}$/);
   }
 });
+
+
+test('승인 원본 리그 UV 보완: 이음 정점 관절·정수 가중치·동작·삼각형 보존', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status!==0}, () => {
+  const script = `import sys, tempfile, pathlib, json, struct, hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0,1]}],"nodes":[{"mesh":0,"skin":0},{"name":"Root","children":[2]},{"name":"Body1","translation":[0,1,0]}],"meshes":[{"primitives":[]}],"skins":[{"joints":[1,2]}],"materials":[{"pbrMetallicRoughness":{"baseColorFactor":[.4,.5,.6,1]}}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+p=n.array([[0,0,0],[1,0,0],[0,1,0],[0,0,1]],float)
+a={"POSITION":b.add_accessor(p,5126,"VEC3",34962,True),"NORMAL":b.add_accessor(n.tile([0.,0.,1.],(4,1)),5126,"VEC3",34962),"JOINTS_0":b.add_accessor(n.tile([0,1,0,0],(4,1)),5121,"VEC4",34962),"WEIGHTS_0":b.add_accessor(n.array([[255,0,0,0],[128,127,0,0],[64,191,0,0],[0,255,0,0]]),5121,"VEC4",34962)}
+b.j["accessors"][a["WEIGHTS_0"]]["normalized"]=True
+idx=n.array([0,1,2,0,2,3])
+b.j["meshes"][0]["primitives"]=[{"attributes":a,"indices":b.add_accessor(idx,5123,"SCALAR",34963),"material":0}]
+times=b.add_accessor(n.array([0.,1.]),5126,"SCALAR",minmax=True)
+vals=b.add_accessor(n.array([[0.,1.,0.],[0.,1.2,0.]]),5126,"VEC3")
+b.j["animations"]=[{"name":"Idle","samplers":[{"input":times,"output":vals}],"channels":[{"sampler":0,"target":{"node":2,"path":"translation"}}]}]
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/Monsters/out.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ proof={"author":"synthetic test only","source":"https://example.invalid/test"}
+ original={"sha256":hashlib.sha256(raw).hexdigest()}
+ with patch.object(g,"approved_original",return_value=(raw,original,proof)):
+  result=g.refine(src,out,root,{0:"scale"},size=128)
+ assert src.read_bytes()==raw and result["skinUvPreservedPrimitives"]==1 and result["nativeVisualQa"]=="UNVERIFIED",result
+ q=g.Glb.load(out); pr=q.j["meshes"][0]["primitives"][0]; a2=pr["attributes"]; ix=q.accessor(pr["indices"]).astype(int)
+ assert "TEXCOORD_0" in a2 and len(q.accessor(a2["POSITION"]))>len(p)
+ for k in a:
+  assert n.array_equal(q.accessor(a2[k])[ix],b.accessor(a[k])[idx]),k
+ assert q.j["accessors"][a2["WEIGHTS_0"]]["normalized"] is True
+ for k in ("nodes","skins","animations","scenes"):
+  assert q.j[k]==b.j[k],k
+ assert q.bin.startswith(b.bin)
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('범용 리그 제작: 명시 관절·다중 가중치·역바인딩·원본 보존', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+p=n.array([[0,0,0],[1,0,0],[.5,.2,0],[.5,0,.2]],float)
+a={"POSITION":b.add_accessor(p,5126,"VEC3",34962,True)}
+b.j["meshes"][0]["primitives"]=[{"attributes":a,"indices":b.add_accessor(n.array([0,2,3,1,3,2]),5123,"SCALAR",34963)}]
+spec={"joints":[{"name":"Root","parent":None,"position":[0,0,0]},{"name":"Mid","parent":"Root","position":[.5,0,0]},{"name":"End","parent":"Mid","position":[1,0,0]}]}
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/Monsters/rig.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ proof={"author":"synthetic test only","source":"https://example.invalid/test"}
+ original={"sha256":hashlib.sha256(raw).hexdigest()}
+ with patch.object(g,"approved_original",return_value=(raw,original,proof)):
+  result=g.rig(src,out,root,spec)
+  relative={"joints":[{"name":"Root","parent":None,"relativePosition":[0,0,0]},{"name":"Mid","parent":"Root","relativePosition":[.5,0,0]},{"name":"End","parent":"Mid","relativePosition":[1,0,0]}],"motions":[{"name":"Idle","duration":1,"loop":True,"tracks":{"Mid":{"axis":[0,0,1],"keys":[[0,0],[.5,60],[1,0]],"limitDegrees":70}}}]}
+  relative["motions"].append({"name":"Combo","loop":True,"sequence":[{"clip":"Idle"},{"clip":"Idle","speed":2,"blendSeconds":.2}]})
+  relative["motions"].extend([{"name":"Wave","duration":1,"loop":True,"generators":[{"joints":["Mid","End"],"axis":[0,0,1],"amplitudeDegrees":35,"phaseStepCycles":.25,"taper":.5}]},{"name":"Pulse","duration":1,"generators":[{"joints":["Mid"],"axis":[0,0,1],"mode":"pulse","amplitudeDegrees":45}]}])
+  animated=out.with_name("animated.glb")
+  report=g.rig(src,animated,root,relative)
+  qa=report["rigAuthoring"]["motions"][0]
+  assert qa["maxVertexDisplacement"]>.05 and qa["maxEdgeStretchRatio"]>=1 and qa["runtimeVerified"] is False,qa
+  ag=g.Glb.load(animated); anim=ag.j["animations"][0]
+  assert anim["name"]=="Idle" and anim["channels"][0]["target"]["path"]=="rotation"
+  combo=ag.j["animations"][1]; comboqa=report["rigAuthoring"]["motions"][1]
+  assert combo["name"]=="Combo" and abs(comboqa["duration"]-1.3)<1e-6 and len(comboqa["sequence"])==2
+  sampler=combo["samplers"][0]; cv=ag.accessor(sampler["output"]); ct=ag.accessor(sampler["input"])
+  assert abs(ct[-1]-1.3)<1e-6 and n.allclose(n.linalg.norm(cv,axis=1),1)
+  assert n.allclose(cv[0],cv[-1]) and n.min(n.sum(cv[1:]*cv[:-1],axis=1))>.9
+  assert all(ch["target"]["node"]!=ag.j["skins"][0]["joints"][0] for ch in combo["channels"])
+  assert comboqa["maxVertexDisplacement"]>.05 and comboqa["runtimeVerified"] is False
+  wave=ag.j["animations"][2]; pulse=ag.j["animations"][3]
+  assert wave["name"]=="Wave" and len(wave["channels"])==2
+  w0,w1=[ag.accessor(s["output"]) for s in wave["samplers"]]
+  assert n.allclose(w0[0],w0[-1]) and n.allclose(w1[0],w1[-1])
+  assert abs(w0[0,2])<1e-6 and abs(w1[0,2])>.1
+  assert n.max(n.abs(w1[:,2]))<n.max(n.abs(w0[:,2]))
+  pv=ag.accessor(pulse["samplers"][0]["output"])
+  assert n.allclose(pv[0],[0,0,0,1]) and n.allclose(pv[-1],pv[0]) and n.max(n.abs(pv[:,2]))>.1
+  assert report["rigAuthoring"]["motions"][2]["maxVertexDisplacement"]>.05
+  assert report["rigAuthoring"]["motions"][2]["generatedTracks"]["End"]["phase"]==.25
+  vals=ag.accessor(anim["samplers"][0]["output"]); assert n.allclose(n.linalg.norm(vals,axis=1),1)
+  assert n.allclose(vals[0],vals[-1]) and not n.allclose(vals[0],vals[len(vals)//2])
+  assert ag.j["accessors"][ag.j["meshes"][0]["primitives"][0]["attributes"]["JOINTS_0"]]["componentType"]==5121
+  relative["motions"][0]["tracks"]["Mid"]["limitDegrees"]=20
+  try: g.rig(src,out.with_name("invalid-motion.glb"),root,relative); assert False
+  except ValueError: pass
+  assert not out.with_name("invalid-motion.glb").exists()
+  try: g.rig(src,src,root,spec); assert False
+  except ValueError: pass
+  try: g.rig(src,out.with_name("bad.glb"),root,{"joints":[spec["joints"][0],{"name":"Bad","parent":"Unknown","position":[.2,0,0]}]}); assert False
+  except ValueError: pass
+ assert src.read_bytes()==raw and result["productionVerified"] is False and result["rigAuthoring"]["multiWeightedVertices"]>0
+ q=g.Glb.load(out); at=q.j["meshes"][0]["primitives"][0]["attributes"]
+ assert at["POSITION"]==a["POSITION"] and q.bin.startswith(b.bin)
+ w=q.accessor(at["WEIGHTS_0"]); ids=q.accessor(at["JOINTS_0"]).astype(int)
+ assert n.allclose(w.sum(1),1) and n.all(ids<3) and (w[2]>.005).sum()>1
+ sc=g.Scene(q); world=sc.world(); skin=q.j["skins"][0]
+ ib=q.accessor(skin["inverseBindMatrices"]).reshape(-1,4,4).transpose(0,2,1)
+ assert all(n.allclose(world[node]@ib[i],n.eye(4)) for i,node in enumerate(skin["joints"]))
+ posed=sc.world({skin["joints"][1]:{"rotation":[0,0,.70710678,.70710678]}})
+ v=n.r_[p[2],1.]; moved=sum(w[2,i]*(posed[skin["joints"][ids[2,i]]]@ib[ids[2,i]]@v) for i in range(4))
+ assert n.linalg.norm(moved[:3]-p[2])>.05
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('공용 외형 단면 맞춤 및 접촉 IK: 실제 관절 위치·목표 오차 감소·루트 보호', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+p=n.array([[0,0,0],[1,0,0],[.5,.1,-.1],[.5,.1,.1],[.5,.3,.1],[.5,.3,-.1]],float)
+tri=n.array([[end,2+i,2+(i+1)%4] for end in (0,1) for i in range(4)])
+b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":b.add_accessor(p,5126,"VEC3",34962,True)},"indices":b.add_accessor(tri.reshape(-1),5123,"SCALAR",34963)}]
+spec={"joints":[{"name":"Root","parent":None,"position":[0,0,0]},{"name":"Upper","parent":"Root","position":[.2,.1,0]},{"name":"Lower","parent":"Upper","relativePosition":[.5,.3,.5],"fit":{"axis":"X","band":.08,"radius":.3}},{"name":"Tip","parent":"Lower","position":[.8,.1,0]}],"motions":[{"name":"Contact","duration":1,"tracks":{"Tip":{"axis":[0,0,1],"keys":[[0,0],[.5,30],[1,0]]}},"contacts":[{"chain":["Upper","Lower","Tip"],"target":[.55,.32,0],"window":[0,1],"limitDegrees":100}]}]}
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/rig.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  r=g.rig(src,out,root,spec)
+  fit=r["rigAuthoring"]["fittedLandmarks"][0]
+  assert fit["samples"]==4 and fit["offset"]>.05,fit
+  assert n.allclose(r["rigAuthoring"]["meshLocalPositions"][2],[.5,.2,0])
+  e=r["rigAuthoring"]["motions"][0]["contactCorrection"][0]
+  assert e["meanErrorAfter"]<e["meanErrorBefore"]*.75,e
+  q=g.Glb.load(out); sc=g.Scene(q); anim=q.j["animations"][0]; nodes=q.j["skins"][0]["joints"]
+  pose=sc.world(sc.sample(anim,.5)); assert n.linalg.norm(pose[nodes[-1]][:3,3]-[.55,.32,0])<.08
+  assert all(c["target"]["node"]!=nodes[0] and c["target"]["path"]=="rotation" for c in anim["channels"])
+  assert src.read_bytes()==raw and r["productionVerified"] is False
+  spec["motions"][0]["contacts"][0]["chain"]=["Root","Lower","Tip"]
+  try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad.glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('공용 국소 조형: 연속 변형·법선·UV·원본 보존 및 과도한 변형 거부', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+p=n.array([[x/4,y/4,0.] for y in range(5) for x in range(5)])
+normal=n.tile([0.,0.,1.],(len(p),1)); uv=p[:,:2]
+tri=n.array([[k,k+1,k+5] if z==0 else [k+1,k+6,k+5] for y in range(4) for x in range(4) for k in [y*5+x] for z in (0,1)])
+attrs={"POSITION":b.add_accessor(p,5126,"VEC3",34962,True),"NORMAL":b.add_accessor(normal,5126,"VEC3",34962),"TEXCOORD_0":b.add_accessor(uv,5126,"VEC2",34962)}
+b.j["meshes"][0]["primitives"]=[{"attributes":attrs,"indices":b.add_accessor(tri.reshape(-1),5123,"SCALAR",34963)}]
+controls=[{"center":[.5,.5,.5],"delta":[0,0,.035],"radius":.3}]
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/sculpt.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  r=g.refine(src,out,root,{},sculpt=controls)
+  q=g.Glb.load(out); at=q.j["meshes"][0]["primitives"][0]["attributes"]
+  v=q.accessor(at["POSITION"]); nm=q.accessor(at["NORMAL"])
+  assert v[12,2]>.04 and n.array_equal(v[[0,4,20,24]],p[[0,4,20,24]])
+  assert n.allclose(n.linalg.norm(nm,axis=1),1) and not n.allclose(nm,normal)
+  assert at["TEXCOORD_0"]==attrs["TEXCOORD_0"] and q.bin.startswith(b.bin)
+  assert r["shapeRefinement"][0]["minFaceDirectionCosine"]>.65 and r["nativeVisualQa"]=="UNVERIFIED"
+  assert src.read_bytes()==raw
+  dense=out.with_name("dense.glb")
+  report=g.refine(src,dense,root,{},subdivide=2)
+  dg=g.Glb.load(dense); dp=dg.j["meshes"][0]["primitives"][0]; da=dp["attributes"]
+  dv=dg.accessor(da["POSITION"]); du=dg.accessor(da["TEXCOORD_0"]); df=dg.accessor(dp["indices"]).astype(int).reshape(-1,3)
+  assert len(df)==16*len(tri) and len(dv)==289 and len(report["subdivision"])==2
+  assert n.array_equal(dv[:len(p)],p) and n.allclose(du,dv[:,:2])
+  assert n.allclose(dv[:,2],0) and report["maxWorldDisplacement"]<1e-6
+  faults=g.mesh_faults(dv,df); assert faults["pieces"]==1 and not faults["nonManifold"] and not faults["flippedEdges"]
+  detailed=out.with_name("detailed.glb")
+  dr=g.refine(src,detailed,root,{},sculpt=controls,subdivide=1)
+  assert dr["triangles"]==4*len(tri) and dr["shapeRefinement"][0]["movedVertices"]>r["shapeRefinement"][0]["movedVertices"]
+  try: g.refine(src,out.with_name("bad-level.glb"),root,{},subdivide=3); assert False
+  except ValueError: pass
+  assert not out.with_name("bad-level.glb").exists()
+  try: g.refine(src,out.with_name("bad.glb"),root,{},sculpt=[{"center":[.5,.5,.5],"delta":[0,0,.2],"radius":.3}]); assert False
+  except ValueError: pass
+  assert not out.with_name("bad.glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('공용 재질 확장: 기존 텍스처 불변, 비어 있는 노멀만 추가', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status!==0}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib,io
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from PIL import Image
+from unittest.mock import patch
+for role in ("ceramic","bone","bark","sand","ice"):
+ maps,m=g.surface_maps(role,256,.7,42)
+ assert len(maps)==3 and .001<=m["normalDetail"]<=.18 and .005<=m["baseContrast"]<=.14,(role,m)
+ assert all(Image.open(io.BytesIO(x)).size==(256,256) for x in maps)
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"materials":[{"pbrMetallicRoughness":{"baseColorFactor":[.7,.5,.3,1],"metallicFactor":.15,"roughnessFactor":.8,"baseColorTexture":{"index":0}}}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+pos=n.array([[0,0,0],[1,0,0],[0,1,0]],float)
+attrs={"POSITION":b.add_accessor(pos,5126,"VEC3",34962,True),"NORMAL":b.add_accessor(n.tile([0.,0.,1.],(3,1)),5126,"VEC3",34962),"TEXCOORD_0":b.add_accessor(pos[:,:2],5126,"VEC2",34962)}
+b.j["meshes"][0]["primitives"]=[{"attributes":attrs,"indices":b.add_accessor(n.array([0,1,2]),5123,"SCALAR",34963),"material":0}]
+png=io.BytesIO(); Image.new("RGB",(16,16),(120,80,30)).save(png,"PNG")
+b.j["images"]=[{"bufferView":b.add_view(png.getvalue()),"mimeType":"image/png"}]
+b.j["textures"]=[{"source":0}]
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/material.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  try: g.refine(src,out,root,{0:"bark"}); assert False
+  except ValueError: pass
+  r=g.refine(src,out,root,{0:"bark"},preserve_textures=True)
+ q=g.Glb.load(out)
+ assert q.j["materials"][0]["pbrMetallicRoughness"]==b.j["materials"][0]["pbrMetallicRoughness"]
+ assert len(q.j["images"])==2 and q.j["images"][0]==b.j["images"][0]
+ assert q.view_bytes(q.j["images"][0]["bufferView"])==png.getvalue()
+ assert q.j["materials"][0]["normalTexture"]["index"]==1 and r["materials"][0]["maps"]==1
+ assert q.bin.startswith(b.bin) and src.read_bytes()==raw and r["nativeVisualQa"]=="UNVERIFIED"
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('공용 표면 거리 리깅: 분리 표면 가중치 누출 방지와 UV 이음 동일 가중치', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+pos=n.array([[0,0,0],[1,0,0],[0,.2,0],[1,.2,0],[0,0,0],[0,0,.02],[1,0,.02],[0,.2,.02],[1,.2,.02]],float)
+tri=n.array([0,1,2,4,1,3,5,6,7,7,6,8])
+attrs={"POSITION":b.add_accessor(pos,5126,"VEC3",34962,True)}
+b.j["meshes"][0]["primitives"]=[{"attributes":attrs,"indices":b.add_accessor(tri,5123,"SCALAR",34963)}]
+spec={"weightMode":"surface","joints":[{"name":"Root","parent":None,"position":[0,0,0]},{"name":"A","parent":"Root","position":[1,0,0]},{"name":"B","parent":"Root","position":[0,0,.02]},{"name":"C","parent":"B","position":[1,0,.02]}]}
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/surface.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  r=g.rig(src,out,root,spec)
+  q=g.Glb.load(out); a=q.j["meshes"][0]["primitives"][0]["attributes"]
+  ids=q.accessor(a["JOINTS_0"]).astype(int); w=q.accessor(a["WEIGHTS_0"])
+  assert n.allclose(w.sum(1),1)
+  assert n.all(ids[:5][w[:5]>0]<2) and n.all(ids[5:][w[5:]>0]>=2)
+  assert n.array_equal(ids[0],ids[4]) and n.array_equal(w[0],w[4])
+  assert r["rigAuthoring"]["surfaceBinding"]["unreachableJointVertexPairs"]==16
+  assert r["rigAuthoring"]["method"]=="SURFACE_GEODESIC_LANDMARKS"
+  assert src.read_bytes()==raw and q.bin.startswith(b.bin)
+  spec["joints"]=spec["joints"][:2]
+  try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad.glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('공용 자동 사슬: 원본 단면 분석·관절 추론·실제 모션 생성', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+pos=n.array([[x,y,z] for x in range(5) for y,z in [(-.2,-.2),(.2,-.2),(.2,.2),(-.2,.2)]],float)
+tri=[]
+for i in range(4):
+ for k in range(4):
+  a=i*4+k; c=i*4+(k+1)%4
+  tri.extend([[a,c,c+4],[a,c+4,a+4]])
+tri.extend([[0,2,1],[0,3,2],[16,17,18],[16,18,19]])
+attrs={"POSITION":b.add_accessor(pos,5126,"VEC3",34962,True)}
+b.j["meshes"][0]["primitives"]=[{"attributes":attrs,"indices":b.add_accessor(n.array(tri).reshape(-1),5123,"SCALAR",34963)}]
+spec={"autoChain":{"count":4,"direction":[-1,0,0]},"motions":[{"name":"Wave","duration":1,"loop":True,"generators":[{"joints":["Joint01","Joint02","Joint03"],"axis":[0,0,1],"amplitudeDegrees":25}]}]}
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/auto.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  r=g.rig(src,out,root,spec)
+  author=r["rigAuthoring"]; points=n.array(author["meshLocalPositions"]); ai=author["automaticChain"]
+  assert ai["axisVarianceRatio"]>2.5 and len(ai["sections"])==4
+  assert n.all(n.diff(points[:,0])<0) and n.allclose(points[:,1:],0,atol=1e-6)
+  assert author["joints"]==["Root","Joint01","Joint02","Joint03"] and author["parents"]==[-1,0,1,2]
+  assert author["motions"][0]["maxVertexDisplacement"]>.05
+  q=g.Glb.load(out)
+  assert len(q.j["skins"][0]["joints"])==4 and len(q.j["animations"][0]["channels"])==3
+  assert q.bin.startswith(b.bin) and src.read_bytes()==raw and r["productionVerified"] is False
+  spec["autoChain"]["direction"]=[0,1,0]
+  try: g.rig(src,out.with_name("bad-axis.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad-axis.glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('공용 분기 자동 리깅: 실제 연결 거리대와 가지 부모 구조', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+# 합성 QA용 T형 표면 격자. 실제 게임 자산 등록과 무관하다.
+cells=[(x,y) for y in range(16) for x in range(-2,2)]+[(x,y) for y in range(16,20) for x in range(-12,12)]
+lookup={}; vertices=[]; tris=[]
+for x,y in cells:
+ ids=[]
+ for k in ((x,y),(x+1,y),(x+1,y+1),(x,y+1)):
+  if k not in lookup:
+   lookup[k]=len(vertices); vertices.append([k[0]*.25,k[1]*.25,0])
+  ids.append(lookup[k])
+ tris.extend([[ids[0],ids[1],ids[2]],[ids[0],ids[2],ids[3]]])
+pos=n.array(vertices,float)
+b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":b.add_accessor(pos,5126,"VEC3",34962,True)},"indices":b.add_accessor(n.array(tris).reshape(-1),5123,"SCALAR",34963)}]
+spec={"autoBranches":{"rootRelativePosition":[.5,0,0],"levels":6}}
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/branch.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  r=g.rig(src,out,root,spec)
+  a=r["rigAuthoring"]; branch=a["automaticBranches"]; parents=a["parents"]
+  assert branch["branchJoints"]>=1 and len(parents)<=50
+  assert parents[0]==-1 and all(0<=p<i for i,p in enumerate(parents) if i)
+  assert any(parents.count(i)>1 for i in range(len(parents)))
+  q=g.Glb.load(out); at=q.j["meshes"][0]["primitives"][0]["attributes"]
+  assert len(q.j["skins"][0]["joints"])==len(parents)
+  assert n.allclose(q.accessor(at["WEIGHTS_0"]).sum(1),1)
+  assert src.read_bytes()==raw and q.bin.startswith(b.bin) and r["productionVerified"] is False
+  # 같은 실제 연결 표면에서 루트 좌표를 주지 않고 전신 중심과 가지 추론.
+  automatic={"autoBranches":{"levels":6}}
+  auto=g.rig(src,out.with_name("auto-body.glb"),root,automatic)
+  body=auto["rigAuthoring"]; info=body["automaticBranches"]
+  assert info["rootInference"]["method"]=="AREA_CENTROID_GEODESIC_LANDMARK_CORE"
+  assert 2<=len(info["rootInference"]["landmarkVertices"])<=4
+  assert 1<=info["rootInference"]["validCandidates"]<=16
+  assert len(info["appendages"])>=2 and info["semanticRecognition"] is False
+  # T형 표면은 X 반사 대칭이며 두께 없는 Z축을 대칭 후보로 오인하지 않는다.
+  anatomy=info["anatomyCandidates"]
+  assert anatomy["symmetryPlane"]["normalAxis"]=="X"
+  assert anatomy["symmetryPlane"]["p90Error"]<1e-8
+  assert anatomy["semanticVerified"] is False and anatomy["frontBackKnown"] is False
+  assert all(e["side"] in ("POSITIVE","NEGATIVE","MIDLINE") for e in info["appendages"])
+  assert all(e["candidateRole"] in ("UNKNOWN","LOWER_LIMB_CANDIDATE","LATERAL_LIMB_CANDIDATE","PAIRED_APPENDAGE","HEAD_REGION_CANDIDATE","AXIAL_EXTENSION_CANDIDATE","WING_LIKE_CANDIDATE","TAIL_LIKE_CANDIDATE","TENTACLE_LIKE_CANDIDATE") for e in info["appendages"])
+  assert info["surfaceParts"]==1 and info["virtualSeams"]==[]
+  for e in info["appendages"]:
+   shape=e["shapeEvidence"]
+   assert shape["shape"] in ("UNKNOWN","FLAT_BROAD","SLENDER_TAPERED","SLENDER_CHAIN")
+   assert 0<=shape["straightness"]<=1.000001
+   if shape["shape"]!="UNKNOWN":
+    assert shape["sectionSamples"]>=2 and 0<=shape["sectionFlatness"]<=1.000001
+    assert shape["slenderness"]>0 and shape["tipToBaseWidth"]>0
+  assert len({tip for pair in anatomy["pairs"] for tip in pair["tips"]})==2*len(anatomy["pairs"])
+  # 명시 루트 경로 역시 기존 리그 이름을 유지하고 표면 대칭을 기록한다.
+  assert branch["anatomyCandidates"]["symmetryPlane"]["normalAxis"]=="X"
+  assert branch["anatomyCandidates"]["semanticVerified"] is False
+  assert all(e["tip"] in body["joints"] and e["attachment"] in body["joints"] and e["relativeLength"]>0 for e in info["appendages"])
+  assert all(e["role"]=="UNCLASSIFIED" for e in info["appendages"])
+  points=n.array(body["meshLocalPositions"])
+  assert n.all(points>=pos.min(0)-1e-8) and n.all(points<=pos.max(0)+1e-8)
+  assert body["parents"][0]==-1 and all(0<=p<i for i,p in enumerate(body["parents"]) if i)
+  ab=g.Glb.load(out.with_name("auto-body.glb"))
+  aa=ab.j["meshes"][0]["primitives"][0]["attributes"]
+  assert n.allclose(ab.accessor(aa["WEIGHTS_0"]).sum(1),1)
+  assert ab.bin.startswith(b.bin) and src.read_bytes()==raw and auto["productionVerified"] is False
+  # 실제 연결 삼각형을 두 표면으로 분리하고 좁은 틈만 남긴다.
+  # 합성 fixture로 원본의 면과 정점은 그대로 유지되는지 확인한다.
+  split=pos.tolist(); extra={}
+  faces_split=n.array(tris).copy()
+  for f in faces_split:
+   if n.min(pos[f,1])>=2:
+    for k in range(3):
+     v=int(f[k])
+     if pos[v,1]==2:
+      if v not in extra:
+       extra[v]=len(split); split.append((pos[v]+[0,.005,0]).tolist())
+      f[k]=extra[v]
+  split=n.asarray(split,float)
+  split_g=g.Glb(raw)
+  split_g.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":split_g.add_accessor(split,5126,"VEC3",34962,True)},"indices":split_g.add_accessor(faces_split.reshape(-1),5123,"SCALAR",34963)}]
+  split_raw=split_g.to_bytes()
+  split_src=root/"split.glb"; split_src.write_bytes(split_raw)
+  with patch.object(g,"approved_original",return_value=(split_raw,{"sha256":hashlib.sha256(split_raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+   # 연결 거부 경로는 유지하고, 허용한 좁은 접합은 표면 거리장에 반영한다.
+   try: g.rig(split_src,out.with_name("split-denied.glb"),root,{"autoBranches":{"levels":6,"joinNearbyParts":False}}); assert False
+   except ValueError: pass
+   assert not out.with_name("split-denied.glb").exists()
+   joined=g.rig(split_src,out.with_name("split-joined.glb"),root,{"autoBranches":{"levels":6,"joinNearbyParts":True}})
+   ja=joined["rigAuthoring"]; ji=ja["automaticBranches"]
+   assert ji["surfaceParts"]==2 and len(ji["virtualSeams"])==1
+   assert min(ji["virtualSeams"][0]["contactSamples"])>=2
+   assert ja["surfaceBinding"]["virtualSeamCount"]==1
+   jg=g.Glb.load(out.with_name("split-joined.glb")); jp=jg.j["meshes"][0]["primitives"][0]
+   assert n.array_equal(jg.accessor(jp["attributes"]["POSITION"]),split.astype(n.float32))
+   assert n.array_equal(jg.accessor(jp["indices"]).astype(int),faces_split.reshape(-1))
+   assert n.allclose(jg.accessor(jp["attributes"]["WEIGHTS_0"]).sum(1),1)
+   assert split_src.read_bytes()==split_raw and joined["productionVerified"] is False
+  # 두 고유 메시 노드의 같은 좌표계 표면을 하나의 스킨으로 연결.
+  multi=g.Glb(raw)
+  multi.j["nodes"]=[{"mesh":0},{"mesh":1}]
+  multi.j["scenes"][0]["nodes"]=[0,1]
+  multi.j["meshes"]=[]
+  tf=n.asarray(tris)
+  upper=n.min(pos[tf,1],axis=1)>=2
+  for mask in (~upper,upper):
+   indices=tf[mask].reshape(-1)
+   used,remap=n.unique(indices,return_inverse=True)
+   multi.j["meshes"].append({"primitives":[{"attributes":{"POSITION":multi.add_accessor(pos[used],5126,"VEC3",34962,True)},"indices":multi.add_accessor(remap,5123,"SCALAR",34963)}]})
+  multi_raw=multi.to_bytes()
+  multi_src=root/"multi.glb"; multi_src.write_bytes(multi_raw)
+  with patch.object(g,"approved_original",return_value=(multi_raw,{"sha256":hashlib.sha256(multi_raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+   m=g.rig(multi_src,out.with_name("multi.glb"),root,{"autoBranches":{"levels":6}})
+   mg=g.Glb.load(out.with_name("multi.glb"))
+   assert len(mg.j["meshes"])==2 and len(mg.j["skins"])==1
+   assert mg.j["nodes"][0]["skin"]==mg.j["nodes"][1]["skin"]==0
+   assert mg.j["skins"][0]["skeleton"] in mg.j["scenes"][0]["nodes"]
+   assert m["rigAuthoring"]["meshBinding"]["meshNodes"]==[0,1]
+   for old_mesh,new_mesh in zip(multi.j["meshes"],mg.j["meshes"]):
+    oa=old_mesh["primitives"][0]["attributes"]; na=new_mesh["primitives"][0]["attributes"]
+    assert oa["POSITION"]==na["POSITION"]
+    assert n.allclose(mg.accessor(na["WEIGHTS_0"]).sum(1),1)
+   assert mg.bin.startswith(multi.bin) and multi_src.read_bytes()==multi_raw and m["productionVerified"] is False
+  # 서로 다른 로컬 위치·회전·비균일 스케일을 유지하고 월드 기본 자세에서 공유 골격 연결.
+  transformed=g.Glb(multi_raw)
+  node=transformed.j["nodes"][1]
+  node.update({"translation":[1,2,0],"rotation":[0,0,1,0],"scale":[2,.5,1]})
+  matrix=g.node_local(node)
+  attrs=transformed.j["meshes"][1]["primitives"][0]["attributes"]
+  before_pos=transformed.accessor(attrs["POSITION"])
+  local=(n.c_[before_pos,n.ones(len(before_pos))]@n.linalg.inv(matrix).T)[:,:3]
+  attrs["POSITION"]=transformed.add_accessor(local,5126,"VEC3",34962,True)
+  traw=transformed.to_bytes(); tsrc=root/"transformed.glb"; tsrc.write_bytes(traw)
+  with patch.object(g,"approved_original",return_value=(traw,{"sha256":hashlib.sha256(traw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+   result=g.rig(tsrc,out.with_name("transformed.glb"),root,{"autoBranches":{"levels":6}})
+   tg=g.Glb.load(out.with_name("transformed.glb")); binding=result["rigAuthoring"]["meshBinding"]
+   assert binding["coordinateSystem"]=="WORLD_REST_BIND" and binding["skinCount"]==2
+   assert tg.j["skins"][0]["joints"]==tg.j["skins"][1]["joints"]
+   assert tg.j["nodes"][1]["translation"]==node["translation"] and tg.j["nodes"][1]["rotation"]==node["rotation"] and tg.j["nodes"][1]["scale"]==node["scale"]
+   tw=g.Scene(tg).world()
+   for nid in (0,1):
+    skin=tg.j["skins"][tg.j["nodes"][nid]["skin"]]
+    ibm=tg.accessor(skin["inverseBindMatrices"]).reshape(-1,4,4).transpose(0,2,1)
+    assert all(n.allclose(tw[jid]@ibm[k],tw[nid],atol=1e-6) for k,jid in enumerate(skin["joints"]))
+   va,fa,_=g.mesh_world_geometry(transformed,g.Scene(transformed)); vb,fb,_=g.mesh_world_geometry(tg,g.Scene(tg))
+   assert n.array_equal(va,vb) and n.array_equal(fa,fb)
+   assert tg.bin.startswith(transformed.bin) and tsrc.read_bytes()==traw and result["productionVerified"] is False
+  spec["autoBranches"]["rootRelativePosition"]=[2,0,0]
+  try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad.glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('공용 모션 충돌 보정: 지정 구체 간격 유지와 실제 메시 중심 변화', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+pos=n.array([[0,0,0],[1,0,0],[2,0,0],[1,.2,0],[2,.2,0],[0,.2,0]],float)
+tri=n.array([0,1,3,0,3,5,1,2,4,1,4,3])
+b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":b.add_accessor(pos,5126,"VEC3",34962,True)},"indices":b.add_accessor(tri,5123,"SCALAR",34963)}]
+spec={"joints":[{"name":"Root","parent":None,"position":[0,0,0]},{"name":"Mid","parent":"Root","position":[1,0,0]},{"name":"End","parent":"Mid","position":[2,0,0]}],"motions":[{"name":"Fold","duration":1,"loop":True,"tracks":{"Mid":{"axis":[0,0,1],"keys":[[0,0],[.5,165],[1,0]],"limitDegrees":170}},"collisionPairs":[{"joints":["Root","End"],"radii":[.16,.16]}]}]}
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/fold.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  r=g.rig(src,out,root,spec)
+  qa=r["rigAuthoring"]["motions"][0]; collision=qa["collisionCorrection"]
+  assert collision["correctedFrames"]>0 and collision["maxDepthBefore"]>.1
+  assert collision["maxDepthAfter"]<1e-5 and collision["runtimeVerified"] is False
+  assert qa["surfaceCenter"]["maxDisplacement"]>0 and qa["surfaceCenter"]["physicalMassVerified"] is False
+  q=g.Glb.load(out); sc=g.Scene(q); anim=q.j["animations"][0]; joints=q.j["skins"][0]["joints"]
+  for t in n.linspace(0,1,61):
+   pose=sc.world(sc.sample(anim,float(t)))
+   assert n.linalg.norm(pose[joints[0]][:3,3]-pose[joints[2]][:3,3])>=.32*n.linalg.norm(n.ptp(pos,axis=0))-1e-5
+  assert src.read_bytes()==raw and r["productionVerified"] is False
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('공용 보조 모션: 감쇠 스프링·관성 지연·반복 자세 연속성', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+p=n.array([[0,0,0],[1,0,0],[2,0,0],[1,.2,0],[2,.2,0],[0,.2,0]],float)
+b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":b.add_accessor(p,5126,"VEC3",34962,True)},"indices":b.add_accessor(n.array([0,1,3,0,3,5,1,2,4,1,4,3]),5123,"SCALAR",34963)}]
+spec={"joints":[{"name":"Root","parent":None,"position":[0,0,0]},{"name":"Mid","parent":"Root","position":[1,0,0]},{"name":"End","parent":"Mid","position":[2,0,0]}],"motions":[{"name":"Spring","duration":1,"loop":True,"tracks":{"Mid":{"axis":[0,0,1],"keys":[[0,0],[.5,60],[1,0]]}},"secondaryMotion":[{"driver":"Mid","joint":"End","axis":[0,0,1],"frequency":1.5,"damping":.7,"gain":.8,"limitDegrees":35}]}]}
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/spring.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  r=g.rig(src,out,root,spec)
+  qa=r["rigAuthoring"]["motions"][0]["secondaryMotion"][0]
+  assert 0<qa["peakDegrees"]<=35.00001 and qa["meanLagDegrees"]>1
+  q=g.Glb.load(out); anim=q.j["animations"][0]; joints=q.j["skins"][0]["joints"]
+  ch=next(c for c in anim["channels"] if c["target"]["node"]==joints[2])
+  vals=q.accessor(anim["samplers"][ch["sampler"]]["output"])
+  assert n.allclose(vals[0],vals[-1]) and n.allclose(n.linalg.norm(vals,axis=1),1)
+  assert n.ptp(vals[:,2])>.05 and src.read_bytes()==raw
+  assert all(c["target"]["node"]!=joints[0] for c in anim["channels"])
+  secondary=spec["motions"][0]["secondaryMotion"][0]
+  secondary.update({"gravityStrength":.45,"inertiaStrength":.2,"restDirection":[0,1,0]})
+  physics=out.with_name("physics.glb")
+  pr=g.rig(src,physics,root,spec)
+  ev=pr["rigAuthoring"]["motions"][0]["secondaryMotion"][0]
+  assert ev["peakGravityBiasDegrees"]>1 and ev["peakInertiaBiasDegrees"]>1
+  pg=g.Glb.load(physics); pa=pg.j["animations"][0]; pc=next(c for c in pa["channels"] if c["target"]["node"]==joints[2])
+  pv=pg.accessor(pa["samplers"][pc["sampler"]]["output"])
+  assert n.allclose(pv[0],pv[-1]) and n.allclose(n.linalg.norm(pv,axis=1),1) and not n.allclose(vals,pv)
+  assert ev["peakDegrees"]<=35.00001
+  secondary["gravityStrength"]=3
+  try: g.rig(src,out.with_name("bad-gravity.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad-gravity.glb").exists()
+  secondary["gravityStrength"]=.45
+  spec["motions"][0]["secondaryMotion"][0]["frequency"]=100
+  try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad.glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('공용 관절 사슬 물리: 외력·고정점·길이 보존 및 실제 회전 키 제작', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+p=n.array([[x,y,0.] for x in range(5) for y in (-.15,.15)],float)
+tri=n.array([[2*i,2*i+2,2*i+1,2*i+1,2*i+2,2*i+3] for i in range(4)]).reshape(-1)
+b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":b.add_accessor(p,5126,"VEC3",34962,True)},"indices":b.add_accessor(tri,5123,"SCALAR",34963)}]
+names=["Root","Driver","A","B","C"]
+spec={"joints":[{"name":name,"parent":names[i-1] if i else None,"position":[i,0,0]} for i,name in enumerate(names)],"motions":[{"name":"Strand","duration":1,"tracks":{"Driver":{"axis":[0,0,1],"keys":[[0,0],[.5,25],[1,0]]}},"strandPhysics":[{"chain":["A","B","C"],"gravity":[0,-1,0],"wind":[0,0,.7],"limitDegrees":60}]}]}
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/strand.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  r=g.rig(src,out,root,spec)
+  e=r["rigAuthoring"]["motions"][0]["strandPhysics"][0]
+  assert e["maxLengthError"]<1e-6 and 0<e["maxRotationDegrees"]<=60.00001 and e["runtimeVerified"] is False
+  q=g.Glb.load(out); anim=q.j["animations"][0]; ids=q.j["skins"][0]["joints"]; sc=g.Scene(q)
+  assert set(c["target"]["node"] for c in anim["channels"])==set(ids[1:4])
+  for t in n.linspace(0,1,31):
+   w=sc.world(sc.sample(anim,float(t)))
+   assert all(abs(n.linalg.norm(w[a][:3,3]-w[b][:3,3])-1)<1e-5 for a,b in zip(ids[2:],ids[3:]))
+  w=sc.world(sc.sample(anim,.75))
+  assert abs(w[ids[-1]][2,3])>1e-4
+  assert src.read_bytes()==raw and r["productionVerified"] is False
+  spec["motions"][0]["strandPhysics"][0]["chain"]=["A","C","B"]
+  try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad.glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('공용 모션 재사용: 승인 원본의 기본 회전 제거·관절축 변환·출처 보존', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib,math
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+p=n.array([[x,y,0.] for x in range(4) for y in (-.15,.15)],float)
+tri=n.array([[2*i,2*i+2,2*i+1,2*i+1,2*i+2,2*i+3] for i in range(3)]).reshape(-1)
+b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":b.add_accessor(p,5126,"VEC3",34962,True)},"indices":b.add_accessor(tri,5123,"SCALAR",34963)}]
+original=b.to_bytes()
+donor=g.Glb(original)
+def quat(deg): return [0.,0.,math.sin(math.radians(deg)/2),math.cos(math.radians(deg)/2)]
+donor.j["nodes"].extend([{"name":"OldRoot","children":[2]},{"name":"OldJoint","translation":[1,0,0],"rotation":quat(30)}])
+donor.j["skins"]=[{"joints":[1,2]}]
+t=donor.add_accessor(n.array([0.,.5,1.]),5126,"SCALAR",minmax=True)
+q=donor.add_accessor(n.array([quat(30),quat(90),quat(30)]),5126,"VEC4")
+donor.j["animations"]=[{"name":"OldSwing","samplers":[{"input":t,"output":q,"interpolation":"LINEAR"}],"channels":[{"sampler":0,"target":{"node":2,"path":"rotation"}}]}]
+donor_bytes=donor.to_bytes()
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; ds=root/"donor.glb"; out=root/"assets/inbox-hold/reuse.glb"
+ src.write_bytes(original); ds.write_bytes(donor_bytes)
+ def approved(path,game):
+  data=pathlib.Path(path).read_bytes()
+  return data,{"sha256":hashlib.sha256(data).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"}
+ names=["Root","NewJoint","Tip"]
+ spec={"joints":[{"name":name,"parent":names[i-1] if i else None,"position":[i,0,0]} for i,name in enumerate(names)],"motions":[{"name":"Reuse","loop":True,"retarget":{"source":str(ds),"clip":"OldSwing","speed":2,"mapping":{"NewJoint":{"joint":"OldJoint","basis":[0.,math.sqrt(.5),0.,math.sqrt(.5)],"limitDegrees":40}}}}]}
+ with patch.object(g,"approved_original",side_effect=approved):
+  r=g.rig(src,out,root,spec)
+  qg=g.Glb.load(out); sc=g.Scene(qg); anim=qg.j["animations"][0]; ids=qg.j["skins"][0]["joints"]
+  assert len(anim["channels"])==1 and anim["channels"][0]["target"]["node"]==ids[1]
+  start=sc.sample(anim,0)[ids[1]]["rotation"]; peak=sc.sample(anim,.25)[ids[1]]["rotation"]
+  assert n.allclose(n.abs(start),[0,0,0,1],atol=1e-6)
+  assert n.allclose(n.abs(peak),[math.sin(math.radians(20)),0,0,math.cos(math.radians(20))],atol=1e-5)
+  assert abs(sc.duration(anim)-.5)<1e-6 and len(r["originalFiles"])==2
+  assert r["rigAuthoring"]["motions"][0]["retarget"]["translationCopied"] is False
+  assert src.read_bytes()==original and ds.read_bytes()==donor_bytes and r["productionVerified"] is False
+  # 원본 이름이 달라도 같은 관절 트리에서 자동 대응.
+  donor.j["nodes"][2]["children"]=[3]
+  donor.j["nodes"].append({"name":"OldTip","translation":[math.cos(math.radians(30)),-math.sin(math.radians(30)),0.]})
+  donor.j["skins"][0]["joints"].append(3)
+  ds.write_bytes(donor.to_bytes())
+  del spec["motions"][0]["retarget"]["mapping"]
+  automatic=out.with_name("auto-reuse.glb")
+  ar=g.rig(src,automatic,root,spec)
+  auto=ar["rigAuthoring"]["motions"][0]["retarget"]
+  assert auto["automaticMapping"]["matchedJoints"]==3
+  assert auto["mapping"]["NewJoint"]["joint"]=="OldJoint"
+  ag=g.Glb.load(automatic); ac=g.Scene(ag)
+  peak=ac.sample(ag.j["animations"][0],.25)[ids[1]]["rotation"]
+  assert n.allclose(n.abs(peak),[0,0,.5,math.sqrt(.75)],atol=1e-5)
+  # 관절 개수가 다른 동일 가지를 자동 대응하고 각 회전을 길이 비례 분배.
+  dense={"joints":[{"name":"Root","parent":None,"position":[0,0,0]},
+                    {"name":"A","parent":"Root","position":[.5,0,0]},
+                    {"name":"B","parent":"A","position":[1,0,0]},
+                    {"name":"Tip","parent":"B","position":[2,0,0]}],
+         "motions":spec["motions"]}
+  expanded=out.with_name("expanded.glb")
+  er=g.rig(src,expanded,root,dense)
+  ea=er["rigAuthoring"]["motions"][0]["retarget"]
+  assert ea["automaticMapping"]["method"]=="BRANCH_CHAIN_ARCLENGTH_MATCH"
+  assert ea["automaticMapping"]["sourceJoints"]==3 and ea["automaticMapping"]["targetJoints"]==4
+  assert set(ea["mapping"])=={"A","B"}
+  assert all(abs(ea["mapping"][k]["components"][0]["weight"]-.5)<1e-6 for k in ("A","B"))
+  eg=g.Glb.load(expanded); es=g.Scene(eg); ei=eg.j["skins"][0]["joints"]
+  ev=es.sample(eg.j["animations"][0],.25)
+  for node in ei[1:3]:
+   assert n.allclose(n.abs(ev[node]["rotation"]),[0,0,math.sin(math.radians(15)),math.cos(math.radians(15))],atol=1e-5)
+  assert len(eg.j["animations"][0]["channels"])==2 and all(c["target"]["node"]!=ei[0] for c in eg.j["animations"][0]["channels"])
+  assert er["productionVerified"] is False and src.read_bytes()==original
+  # 기존 재사용 회전에 공격/접촉 목표를 합성하고 창 밖 자세와 루트는 유지.
+  contact_spec={"joints":dense["joints"],"motions":[dict(spec["motions"][0],contacts=[{"chain":["A","B","Tip"],"target":[1.6,.3,0],"window":[.2,.8],"limitDegrees":100,"preserveMotion":True}])]}
+  cr=g.rig(src,out.with_name("reuse-contact.glb"),root,contact_spec)
+  ce=cr["rigAuthoring"]["motions"][0]["contactCorrection"][0]
+  assert ce["preservedBaseMotion"] and ce["meanErrorAfter"]<ce["meanErrorBefore"],ce
+  cg=g.Glb.load(out.with_name("reuse-contact.glb")); cs=g.Scene(cg); ca=cg.j["animations"][0]; ci=cg.j["skins"][0]["joints"]
+  assert len(ca["channels"])==len({ch["target"]["node"] for ch in ca["channels"]})==2
+  for tt in (0,.05,.45,.5):
+   for k in (1,2):
+    assert abs(n.dot(cs.sample(ca,tt)[ci[k]]["rotation"],es.sample(eg.j["animations"][0],tt)[ei[k]]["rotation"]))>.99999
+  # 수직형 사슬의 저속·저고도 구간 자동 접지 후보 추론.
+  vertical=g.Glb(original)
+  va=vertical.j["meshes"][0]["primitives"][0]["attributes"]
+  va["POSITION"]=vertical.add_accessor(p[:,[1,0,2]],5126,"VEC3",34962,True)
+  vr=vertical.to_bytes(); vs=root/"vertical.glb"; vs.write_bytes(vr)
+  plateau=g.Glb(donor.to_bytes())
+  pt=plateau.add_accessor(n.array([0.,.35,.65,1.]),5126,"SCALAR",minmax=True)
+  pq=plateau.add_accessor(n.array([quat(30),quat(30),quat(90),quat(30)]),5126,"VEC4")
+  plateau.j["animations"][0]["samplers"][0].update({"input":pt,"output":pq})
+  ds.write_bytes(plateau.to_bytes())
+  vertical_spec={"joints":[{"name":"Root","parent":None,"position":[0,3,0]},{"name":"Hip","parent":"Root","position":[0,2.5,0]},{"name":"Knee","parent":"Hip","position":[0,1.25,0]},{"name":"Foot","parent":"Knee","position":[0,0,0]}],"motions":[{"name":"Plant","loop":True,"autoGroundContact":True,"retarget":{"source":str(ds),"clip":"OldSwing","mapping":{"Hip":"OldJoint"}}}]}
+  planted=g.rig(vs,out.with_name("planted.glb"),root,vertical_spec)
+  pe=planted["rigAuthoring"]["motions"][0]
+  assert pe["automaticGroundContact"]["selectedCount"]==1 and pe["automaticGroundContact"]["footSurfaceVerified"] is False
+  assert pe["contactCorrection"][0]["automaticGround"] and pe["contactCorrection"][0]["chain"]==["Hip","Knee","Foot"]
+  pg=g.Glb.load(out.with_name("planted.glb")); pi=pg.j["skins"][0]["joints"]
+  assert all(ch["target"]["node"]!=pi[0] for ch in pg.j["animations"][0]["channels"])
+  ds.write_bytes(donor.to_bytes())
+  # 기존 제작 엔진처럼 단위 변환 메시 노드 아래 골격이 있는 원본도 자동 재사용.
+  donor.j["nodes"][0]["children"]=[1]
+  ds.write_bytes(donor.to_bytes())
+  attached=g.rig(src,out.with_name("attached-donor.glb"),root,spec)
+  assert attached["rigAuthoring"]["motions"][0]["retarget"]["mapping"]["NewJoint"]["joint"]=="OldJoint"
+  del donor.j["nodes"][0]["children"]
+  # 다른 분기 구조: 원본 회전 전체를 보존하고 대상의 추가 가지는 기본 로컬 자세 유지.
+  spec["motions"][0]["retarget"]["adaptBranches"]=True
+  extra={"joints":spec["joints"]+[{"name":"Extra","parent":"Root","position":[0,.12,0]}],"motions":spec["motions"]}
+  ex=g.rig(src,out.with_name("extra-branch.glb"),root,extra)
+  exa=ex["rigAuthoring"]["motions"][0]["retarget"]["automaticMapping"]
+  assert exa["method"]=="ACTIVE_BRANCH_ADAPTATION"
+  assert exa["unmappedTargetJoints"]==["Extra"] and exa["sourceAnimatedRotationCoverage"]==1
+  exg=g.Glb.load(out.with_name("extra-branch.glb")); exids=exg.j["skins"][0]["joints"]
+  assert all(ch["target"]["node"]!=exids[3] for ch in exg.j["animations"][0]["channels"])
+  # 원본의 미동작 추가 가지는 생략 가능하지만 그 가지의 동작은 생략 금지.
+  donor.j["nodes"][1]["children"].append(4)
+  donor.j["nodes"].append({"name":"StaticSide","translation":[0,1,0]})
+  donor.j["skins"][0]["joints"].append(4)
+  ds.write_bytes(donor.to_bytes())
+  subset=g.rig(src,out.with_name("static-branch.glb"),root,spec)
+  sub=subset["rigAuthoring"]["motions"][0]["retarget"]["automaticMapping"]
+  assert sub["unmappedSourceJoints"]==["StaticSide"] and sub["sourceAnimatedRotationCoverage"]==1
+  donor.j["animations"][0]["channels"].append({"sampler":0,"target":{"node":4,"path":"rotation"}})
+  ds.write_bytes(donor.to_bytes())
+  try: g.rig(src,out.with_name("lost-active.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("lost-active.glb").exists()
+  donor.j["animations"][0]["channels"].pop()
+  donor.j["skins"][0]["joints"].pop()
+  donor.j["nodes"][1]["children"].pop()
+  donor.j["nodes"].pop()
+  del spec["motions"][0]["retarget"]["adaptBranches"]
+  # 같은 수의 관절이라도 계층이 다르면 임의 대응 금지.
+  donor.j["nodes"][1]["children"]=[2,3]
+  del donor.j["nodes"][2]["children"]
+  ds.write_bytes(donor.to_bytes())
+  try: g.rig(src,out.with_name("bad-tree.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad-tree.glb").exists()
+  spec["motions"][0]["retarget"]["mapping"]={"Root":"OldJoint"}
+  try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad.glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('공용 다족 보행 제작: 실제 다리 궤적·위상·반복 자세 및 루트 보존', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d)
+ for count in (2,4,6,8):
+  j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+  raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+  b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+  joints=[{"name":"Root","parent":None,"position":[0,1.65,0]}]
+  for side in (-1,1):
+   for rank in range(count//2):
+    z=(rank-(count//2-1)/2)*.65
+    tag=("L" if side<0 else "R")+str(rank)
+    for name,parent,y,dz in (("Hip","Root",1.4,0),("Knee","Hip"+tag,.7,.28),("Foot","Knee"+tag,0,0)):
+     joints.append({"name":name+tag,"parent":parent,"position":[side*.55,y,z+dz]})
+  pos=[];tri=[]
+  for row in joints:
+   x,y,z=row["position"]; k=len(pos)
+   pos.extend([[x-.06,y,z],[x+.06,y,z],[x,y+.07,z+.04]])
+   tri.extend([k,k+1,k+2])
+  b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":b.add_accessor(n.array(pos),5126,"VEC3",34962,True)},"indices":b.add_accessor(n.array(tri),5123,"SCALAR",34963)}]
+  source=b.to_bytes(); src=root/("gait"+str(count)+".glb"); src.write_bytes(source)
+  out=root/"assets/inbox-hold"/("walk"+str(count)+".glb")
+  spec={"joints":joints,"motions":[{"name":"Walk","duration":.8,"loop":True,"gait":{"strideRatio":.12,"liftRatio":.08}}]}
+  with patch.object(g,"approved_original",return_value=(source,{"sha256":hashlib.sha256(source).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+   result=g.rig(src,out,root,spec)
+  e=result["rigAuthoring"]["motions"][0]
+  gait=e["proceduralGait"]
+  assert gait["legCount"]==count and gait["inPlace"] and not gait["groundCollisionVerified"]
+  assert len(e["contactCorrection"])==count
+  assert set(row["phase"] for row in gait["legs"])=={0,.5}
+  assert all(row["meanErrorAfter"]<row["meanErrorBefore"]*.45+1e-8 for row in e["contactCorrection"])
+  q=g.Glb.load(out); scene=g.Scene(q); anim=q.j["animations"][0]; ids=q.j["skins"][0]["joints"]
+  assert len(anim["channels"])==count*2 and all(ch["target"]["node"]!=ids[0] and ch["target"]["path"]=="rotation" for ch in anim["channels"])
+  start=scene.sample(anim,0); finish=scene.sample(anim,.8)
+  assert all(abs(n.dot(start[node]["rotation"],finish[node]["rotation"]))>.99999 for node in start)
+  assert e["maxVertexDisplacement"]>0 and not result["productionVerified"] and src.read_bytes()==source
+  if count in (2,4):
+   for mode in ("run","sprint","turn"):
+    options={"mode":mode}
+    if mode=="turn":options["turnDegrees"]=25
+    spec["motions"][0]["gait"]=options
+    target=out.with_name(mode+str(count)+".glb")
+    with patch.object(g,"approved_original",return_value=(source,{"sha256":hashlib.sha256(source).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+     mr=g.rig(src,target,root,spec)
+    me=mr["rigAuthoring"]["motions"][0]
+    mg=me["proceduralGait"]
+    assert mg["mode"]==mode and mg["legCount"]==count and mg["inPlace"]
+    if mode=="turn":
+     assert mg["requestedTurnDegrees"]==25 and all(0<row["turnArcDegrees"]<=25.00001 for row in mg["legs"])
+     assert mg["minStanceLegs"]>0
+    else:
+     assert mg["aerialPhaseFraction"]>0 and mg["stanceRatio"]<.5
+     if mode=="sprint" and count==4:assert mg["pattern"]=="bound"
+    assert all(row["meanErrorAfter"]<row["meanErrorBefore"]*.45+1e-8 for row in me["contactCorrection"])
+    model=g.Glb.load(target); sc0=g.Scene(model); anim0=model.j["animations"][0]; ids0=model.j["skins"][0]["joints"]
+    assert len(anim0["channels"])==count*2 and all(ch["target"]["node"]!=ids0[0] for ch in anim0["channels"])
+    a0=sc0.sample(anim0,0); a1=sc0.sample(anim0,.8)
+    assert all(abs(n.dot(a0[node]["rotation"],a1[node]["rotation"]))>.99999 for node in a0)
+    assert src.read_bytes()==source and not mr["productionVerified"]
+  if count in (2,4):
+   for mode in ("jump","land","dodge","brake"):
+    options={"mode":mode}
+    if mode=="dodge":options["dodgeSide"]=-1
+    spec["motions"][0]["loop"]=False
+    spec["motions"][0]["gait"]=options
+    target=out.with_name(mode+str(count)+".glb")
+    with patch.object(g,"approved_original",return_value=(source,{"sha256":hashlib.sha256(source).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+     result=g.rig(src,target,root,spec)
+    e=result["rigAuthoring"]["motions"][0]
+    evidence=e["proceduralGait"]
+    assert evidence["mode"]==mode and not evidence["loop"] and evidence["poseOnly"]
+    assert evidence["legCount"]==count and evidence["inPlace"] and not evidence["groundCollisionVerified"]
+    if mode=="dodge":assert evidence["dodgeSide"]==-1
+    if mode in ("jump","land"):assert evidence["pattern"]=="synchronous" and evidence["aerialPhaseFraction"]>0
+    assert all(row["meanErrorAfter"]<row["meanErrorBefore"]*.45+1e-8 for row in e["contactCorrection"])
+    model=g.Glb.load(target); sc0=g.Scene(model); anim0=model.j["animations"][0]; ids0=model.j["skins"][0]["joints"]
+    assert len(anim0["channels"])==count*2 and all(ch["target"]["node"]!=ids0[0] for ch in anim0["channels"])
+    finish=sc0.sample(anim0,.8)
+    assert all(abs(finish[node]["rotation"][3])>.99999 for node in finish)
+    if mode=="land":
+     start=sc0.sample(anim0,0)
+     assert any(abs(start[node]["rotation"][3])<.999 for node in start)
+    assert src.read_bytes()==source and not result["productionVerified"]
+   spec["motions"][0]["loop"]=True
+   spec["motions"][0]["gait"]={"mode":"jump"}
+   with patch.object(g,"approved_original",return_value=(source,{"sha256":hashlib.sha256(source).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+    try:g.rig(src,out.with_name("bad-jump"+str(count)+".glb"),root,spec);assert False
+    except ValueError:pass
+   assert not out.with_name("bad-jump"+str(count)+".glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('공용 전투 자세 제작: 연타·패링·반격 및 사지 분리', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode();raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+joints=[{"name":"Root","parent":None,"position":[0,1.65,0]}]
+for side,tag in ((-1,"L"),(1,"R")):
+ for name,parent,x,y,z in (("Hip","Root",.55,1.4,0),("Knee","Hip"+tag,.55,.7,.28),("Foot","Knee"+tag,.55,0,0),("Shoulder","Root",.45,1.85,0),("Elbow","Shoulder"+tag,.78,1.85,.25),("Hand","Elbow"+tag,1.11,1.85,0)):
+  joints.append({"name":name+tag,"parent":parent,"position":[side*x,y,z]})
+pos=[];tri=[]
+for row in joints:
+ x,y,z=row["position"];k=len(pos)
+ pos.extend([[x-.045,y,z],[x+.045,y,z],[x,y+.055,z+.03]])
+ tri.extend([k,k+1,k+2])
+b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":b.add_accessor(n.array(pos),5126,"VEC3",34962,True)},"indices":b.add_accessor(n.array(tri),5123,"SCALAR",34963)}]
+source=b.to_bytes()
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d);src=root/"source.glb";src.write_bytes(source)
+ for mode in ("strike","combo","parry","counter","moving","sword","heavy","claw","hitReact","stagger"):
+  profile=mode if mode in ("sword","heavy","claw") else "unarmed"
+  combat={"mode":"counter" if mode=="moving" else "strike" if profile!="unarmed" else mode,"profile":profile}
+  if mode=="sword":combat["visualMarker"]={"joint":"HandR","offset":[0,0,.25]}
+  clip={"name":"Action","duration":1.5,"loop":False,"combat":combat}
+  if mode=="moving":clip["gait"]={"mode":"dodge"}
+  spec={"joints":joints,"motions":[clip]}
+  out=root/"assets/inbox-hold"/(mode+".glb")
+  with patch.object(g,"approved_original",return_value=(source,{"sha256":hashlib.sha256(source).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+   result=g.rig(src,out,root,spec)
+  e=result["rigAuthoring"]["motions"][0]; evidence=e["proceduralCombat"]
+  assert len(evidence["chains"])==2 and evidence["hits"]==(3 if mode=="combo" else 1)
+  assert not evidence["weaponGeometryVerified"] and not evidence["damageAuthority"]
+  assert len(evidence["poseEvents"])==(3 if mode=="combo" else 2)
+  assert evidence["profile"]==profile
+  assert all(row["terminalPathLength"]>0 and row["terminalPeakSpeed"]>0 for row in evidence["chains"])
+  if mode in ("hitReact","stagger"):assert all(row["kind"]=="RECOIL_POSE" for row in evidence["poseEvents"])
+  if mode=="heavy":assert all(abs(row["phase"]-.58)<1e-6 for row in evidence["poseEvents"])
+  if mode=="sword":
+   marker=evidence["visualMarker"]
+   assert marker["joint"]=="HandR" and marker["pathLength"]>0 and marker["peakSpeed"]>0 and not marker["collisionVerified"]
+  assert all(row["meanErrorAfter"]<row["meanErrorBefore"]*.45+1e-8 for row in e["contactCorrection"])
+  q=g.Glb.load(out);sc=g.Scene(q);anim=q.j["animations"][0];ids=q.j["skins"][0]["joints"]
+  assert len(anim["channels"])==(8 if mode=="moving" else 4)
+  assert all(ch["target"]["node"]!=ids[0] and ch["target"]["path"]=="rotation" for ch in anim["channels"])
+  finish=sc.sample(anim,1.5)
+  assert all(abs(finish[node]["rotation"][3])>.99999 for node in finish)
+  assert src.read_bytes()==source and not result["productionVerified"]
+  # 기존 몸통 없는 골격은 유지하고, 몸통 관절이 존재하는 체형에서만 연동을 제작.
+ torso=[{"name":"Root","parent":None,"position":[0,1.65,0]},{"name":"Waist","parent":"Root","position":[0,1.75,0]},{"name":"Chest","parent":"Waist","position":[0,1.85,0]}]
+ torso.extend(dict(row,parent="Chest") if row["name"].startswith("Shoulder") else dict(row) for row in joints[1:])
+ clip={"name":"BodyCounter","duration":1.5,"loop":False,"combat":{"mode":"counter","profile":"heavy","bodyMotion":True},"gait":{"mode":"dodge"}}
+ spec={"joints":torso,"motions":[clip]}
+ target=root/"assets/inbox-hold/body.glb"
+ with patch.object(g,"approved_original",return_value=(source,{"sha256":hashlib.sha256(source).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  result=g.rig(src,target,root,spec)
+ e=result["rigAuthoring"]["motions"][0];body=e["proceduralCombat"]["bodyMotion"]
+ assert body["joints"]==["Waist","Chest"] and body["lowerBodyAncestorsExcluded"] and not body["physicalMassVerified"]
+ assert all(row["meanErrorAfter"]<row["meanErrorBefore"]*.45+1e-8 for row in e["contactCorrection"])
+ q=g.Glb.load(target);sc=g.Scene(q);anim=q.j["animations"][0];ids=q.j["skins"][0]["joints"]
+ assert len(anim["channels"])==10 and all(ch["target"]["node"]!=ids[0] for ch in anim["channels"])
+ peak=sc.sample(anim,.96)
+ assert all(abs(peak[ids[i]]["rotation"][3])<.9999 for i in (1,2))
+ assert all(abs(v["rotation"][3])>.99999 for v in sc.sample(anim,1.5).values())
+ assert src.read_bytes()==source and not result["productionVerified"]
+ for mode in ("wuxia","airStrike","spinStrike","knockdownGetup"):
+  clip={"name":"AdvancedAction","duration":1.5,"loop":False,"combat":{"mode":mode,"profile":"sword"}}
+  spec={"joints":torso,"motions":[clip]}
+  out=root/"assets/inbox-hold"/(mode+".glb")
+  with patch.object(g,"approved_original",return_value=(source,{"sha256":hashlib.sha256(source).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+   result=g.rig(src,out,root,spec)
+  e=result["rigAuthoring"]["motions"][0];combat=e["proceduralCombat"]
+  assert combat["mode"]==mode and combat["bodyMotion"]["joints"]==["Waist","Chest"]
+  assert not combat["damageAuthority"] and not combat["runtimeVerified"] and not combat["rootMotionGenerated"]
+  assert not combat["physicalFallVerified"] and not combat["fullBodySpinGenerated"]
+  assert all(row["terminalPathLength"]>0 for row in combat["chains"])
+  assert all(row["meanErrorAfter"]<row["meanErrorBefore"]*.45+1e-8 for row in e["contactCorrection"])
+  q=g.Glb.load(out);sc=g.Scene(q);anim=q.j["animations"][0];ids=q.j["skins"][0]["joints"]
+  assert all(ch["target"]["node"]!=ids[0] and ch["target"]["path"]=="rotation" for ch in anim["channels"])
+  assert all(abs(v["rotation"][3])>.99999 for v in sc.sample(anim,1.5).values())
+  if mode=="wuxia":
+   assert combat["hits"]==3 and len(combat["poseEvents"])==3
+   assert combat["poseEvents"][0]["chain"]!=combat["poseEvents"][1]["chain"]
+   middle=sc.sample(anim,.5)
+   assert any(abs(middle[node]["rotation"][3])<.999 for node in middle)
+  elif mode=="airStrike":
+   assert e["proceduralGait"]["mode"]=="jump" and e["proceduralGait"]["aerialPhaseFraction"]>0
+   assert all(abs(row["phase"]-.62)<1e-6 for row in combat["poseEvents"])
+  elif mode=="spinStrike":
+   assert combat["bodyMotion"]["yawLimitDegrees"]==80
+   pose=sc.sample(anim,.87)
+   assert abs(pose[ids[2]]["rotation"][3])<.95
+  else:
+   assert e["proceduralGait"]["mode"]=="knockdownGetup"
+   assert {row["kind"] for row in combat["poseEvents"]}=={"BRACE_POSE","RECOVERY_POSE"}
+   assert combat["bodyMotion"]["pitchLimitDegrees"]==78
+  assert src.read_bytes()==source and not result["productionVerified"]
+ spec={"joints":joints,"motions":[{"name":"BodyCounter","duration":1.5,"loop":False,"combat":{"mode":"counter","profile":"heavy","bodyMotion":True},"gait":{"mode":"dodge"}}]}
+ spec["joints"]=joints
+ with patch.object(g,"approved_original",return_value=(source,{"sha256":hashlib.sha256(source).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  try:g.rig(src,target.with_name("bad-body.glb"),root,spec);assert False
+  except ValueError:pass
+ assert not target.with_name("bad-body.glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
