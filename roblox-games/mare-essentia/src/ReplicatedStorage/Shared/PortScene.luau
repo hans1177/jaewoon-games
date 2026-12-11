@@ -8133,16 +8133,22 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		-- 주류·담배·약물 시각 자산은 새로 사용하지 않는다.
 		if lay.freight then
 			-- [런던 실제 부두 창고·등대] 등록된 CC0 실물만 기존 원자재 필지·해안 경계에 설치한다.
-			local dockShedAsset = info.portId .. "_bld_dock_shed"
-			if lvl >= 2 and culture == REGION[info.portId] and AssetIds["Town/" .. dockShedAsset] then
-				local shed = one("Town", dockShedAsset, 15, -23, 0, lay.freightZ - 13, true)
+			local dockShedAsset = PortScene.cultureSlot(info.portId .. "_bld_dock_shed")
+			local warehouseAsset = PortScene.cultureSlot(info.portId .. "_bld_warehouse")
+			if lvl >= 2 and culture == REGION[info.portId] then
+				local shed = if dockShedAsset and AssetIds["Town/" .. dockShedAsset]
+					then one("Town", dockShedAsset, 15, -23, 0, lay.freightZ - 13, true) else nil
+				-- Existing warehouses reuse the same freight slot, never a second footprint.
+				if not shed and lvl >= 3 and warehouseAsset and AssetIds["Town/" .. warehouseAsset] then
+					shed = one("Town", warehouseAsset, 15, -23, 0, lay.freightZ - 13, true)
+				end
 				if shed then
 					shed.Name = if info.portId == "london" then "LondonDockShed" else "PortDockShed"
 					shed:SetAttribute("HarborPlot", "freight")
 					shed:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 				end
 			end
-			local lighthouseAsset = info.portId .. "_bld_lighthouse"
+			local lighthouseAsset = PortScene.cultureSlot(info.portId .. "_bld_lighthouse")
 			if lvl >= 3 and culture == REGION[info.portId] and AssetIds["Town/" .. lighthouseAsset] then
 				local tower = one("Town", lighthouseAsset, 20, 36, 0, lay.freightZ - 15, true)
 				if tower then
