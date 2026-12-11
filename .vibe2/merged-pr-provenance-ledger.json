@@ -499299,11 +499299,137 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_8e88e2c9867a3ccbf3000bd6",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18291",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "a67f3a3d65ff4c533a88cc3d12e015ba4d8f5853",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18291,
+        "baseBranch": "main",
+        "headBranch": "vibe/creature-motion-role-evidence",
+        "baseSha": "a67f3a3d65ff4c533a88cc3d12e015ba4d8f5853",
+        "headSha": "f9ab6f701f1f47409fffaa634645b8c12e306b9f",
+        "mergeCommitSha": "2978d49022ecdd1bc49fa522802e37fee2f6224c",
+        "mergedAt": "2026-12-11T06:30:27Z",
+        "authorLogin": "hans1177",
+        "titleHash": "383901f1f0a3aae538391ab49909d4efdc245dd27f59442f4a7437dd90441b57",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/creature-motion-role-evidence",
+        "candidateSha": "f9ab6f701f1f47409fffaa634645b8c12e306b9f"
+      },
+      "changeStats": {
+        "changedFileCount": 7,
+        "codingRelevantFileCount": 5,
+        "addedLineCount": 105,
+        "deletedLineCount": 5,
+        "changedFiles": [
+          "qa/vibe2-native-asset-production.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/grab3d-octopus-cc0.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/grab3d-octopus-cc0.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Monsters/kraken.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Monsters/kraken.glb.license.json",
+          "tools/vibe2-asset-production-plan.mjs"
+        ],
+        "codingRelevantFiles": [
+          "qa/vibe2-native-asset-production.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/grab3d-octopus-cc0.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Monsters/kraken.glb.license.json",
+          "tools/vibe2-asset-production-plan.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18291",
+        "merge-commit:2978d49022ecdd1bc49fa522802e37fee2f6224c",
+        "base-main:a67f3a3d65ff4c533a88cc3d12e015ba4d8f5853"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3779
+    "total": 3780
   }
 }
