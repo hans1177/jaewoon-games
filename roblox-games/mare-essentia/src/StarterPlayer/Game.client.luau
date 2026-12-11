@@ -1295,10 +1295,10 @@ local function mkButton(parent, text, color, size, onClick, enabled, selectedOpt
 		grad.Rotation = 90
 		grad.Parent = b
 		local grain = bookMaterial(b, if parent == H.tabStrip or back then "leather" else "parchment", 148)
-		-- 큰 실행 버튼에만 지시서의 승인된 원화 적용. 시설 탭은 자체 상태 원화를 쓴다.
-		-- [모바일 가독성] 비활성 버튼은 원화의 명암 대신 회색 바탕과 진한 실제 글씨로 표시한다.
-		local skinKey = if not active then nil elseif highlighted then "gold" elseif good then "green" else nil
-		local buttonArt = if skinKey and size.Y.Offset >= 44 and parent ~= H.tabStrip then AssetIds["CardArt/ui_button_" .. skinKey] else nil
+		-- 공통 조작 버튼도 등록된 양피지·먹색·청동 원화로 통일한다. 시설 탭은 자체 원화 유지.
+		-- 비활성·위험 상태의 명암과 경고색은 기존 가독성 규칙을 보존한다.
+		local skinKey = if not active or danger then nil elseif back then "ink" elseif highlighted then "gold" elseif good then "green" else "paper"
+		local buttonArt = if grain and skinKey and size.Y.Offset >= 44 and parent ~= H.tabStrip then AssetIds["CardArt/ui_button_" .. skinKey] else nil
 		local initialColor = b.BackgroundColor3
 		if grain then
 			grain.ImageColor3 = if danger then Color3.fromRGB(248, 185, 169)
@@ -1309,9 +1309,12 @@ local function mkButton(parent, text, color, size, onClick, enabled, selectedOpt
 			grain.ImageTransparency = if not active then 0.86 elseif back then 0.58 elseif danger or good or travel then 0.64 else 0.55
 			if buttonArt then
 				grain.Image = "rbxassetid://" .. tostring(buttonArt)
-				grain.ScaleType = Enum.ScaleType.Slice
-				grain.SliceCenter = Rect.new(24, 24, 232, 72)
-				grain.SliceScale = 0.5
+				-- 양피지/먹색 원본은 1360×186의 얇은 인쇄 테두리, 청동판은 256×96의 9분할 원본이다.
+				grain.ScaleType = if skinKey == "paper" or skinKey == "ink" then Enum.ScaleType.Stretch else Enum.ScaleType.Slice
+				if grain.ScaleType == Enum.ScaleType.Slice then
+					grain.SliceCenter = Rect.new(24, 24, 232, 72)
+					grain.SliceScale = 0.5
+				end
 				grain.ImageColor3 = Color3.new(1, 1, 1)
 				grain.ImageTransparency = 0
 			end
