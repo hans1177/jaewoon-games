@@ -58,6 +58,33 @@
       "path": "runs/48821774971"
     },
     {
+      "runId": "48824441041",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-11T16:27:45.490Z",
+      "sourceRevision": "cc04f0f2d932d049629d6e7e3e03237954d05082",
+      "captureArtifact": {
+        "name": "studio-frames-48824441041",
+        "retentionDays": 1,
+        "runId": "48824441041"
+      },
+      "result": "FAIL",
+      "frames": 16,
+      "changedFrames": 11,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 70,
+        "plannedClicks": 15,
+        "successfulClicks": 8,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 16,
+        "abortedEarly": true
+      },
+      "path": "runs/48824441041"
+    },
+    {
       "runId": "48820201157",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -110,33 +137,6 @@
         "abortedEarly": true
       },
       "path": "runs/48819253275"
-    },
-    {
-      "runId": "48818437181",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-11T15:56:35.685Z",
-      "sourceRevision": "b52ffc78a48ce4aa910bc06eb0a90fbb4c9b89a8",
-      "captureArtifact": {
-        "name": "studio-frames-48818437181",
-        "retentionDays": 1,
-        "runId": "48818437181"
-      },
-      "result": "FAIL",
-      "frames": 16,
-      "changedFrames": 15,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 70,
-        "plannedClicks": 15,
-        "successfulClicks": 8,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 16,
-        "abortedEarly": true
-      },
-      "path": "runs/48818437181"
     },
     {
       "runId": "48814241257",
