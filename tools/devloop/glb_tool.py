@@ -1804,6 +1804,93 @@ def rig(src, out, game, skeleton):
                 si=len(anim["samplers"])
                 anim["samplers"].append({"input":time_id,"output":oi,"interpolation":"LINEAR"})
                 anim["channels"].append({"sampler":si,"target":{"node":node,"path":"rotation"}})
+        # 보조 관절의 관성·탄성: 이미 제작된 구동 관절 회전으로부터
+        # 감쇠 진동 방정식을 시간 적분해 실제 GLB 회전 키를 만든다.
+        secondary=clip.get("secondaryMotion",[])
+        if not isinstance(secondary,list) or len(secondary)>12:
+            raise ValueError("보조 물리 동작 최대 12개")
+        secondary_info=[]
+        occupied={ch["target"]["node"] for ch in anim["channels"]}
+        for entry in secondary:
+            driver=entry.get("driver")
+            follower=entry.get("joint")
+            axis=np.asarray(entry.get("axis"),float)
+            frequency=float(entry.get("frequency",2.5))
+            damping=float(entry.get("damping",.65))
+            gain=float(entry.get("gain",.6))
+            limit=float(entry.get("limitDegrees",45))
+            if (driver not in names or follower not in names or follower=="Root" or follower==driver
+                    or axis.shape!=(3,) or not np.isfinite(axis).all() or np.linalg.norm(axis)<1e-8
+                    or not all(math.isfinite(v) for v in (frequency,damping,gain,limit))
+                    or not .5<=frequency<=8 or not .15<=damping<=1.5 or not -2<=gain<=2
+                    or abs(gain)<.01 or not 0<limit<=90):
+                raise ValueError("보조 관절·탄성·감쇠·각도 범위 오류")
+            di,fi=names.index(driver),names.index(follower)
+            dn,fn=joint_start+di,joint_start+fi
+            if dn not in occupied or fn in occupied:
+                raise ValueError("구동 관절 트랙 누락 또는 보조 관절 중복")
+            ancestor=parents[fi]
+            while ancestor>=0 and ancestor!=di:
+                ancestor=parents[ancestor]
+            if ancestor!=di:
+                raise ValueError("보조 관절은 구동 관절의 하위 계층이어야 함")
+            axis/=np.linalg.norm(axis)
+            scene=Scene(g)
+            drive=np.asarray([scene.sample(anim,float(t))[dn]["rotation"] for t in times])
+            # 동일 축의 회전 성분을 추출하고 연속 각으로 변환.
+            drive=drive/np.linalg.norm(drive,axis=1)[:,None]
+            angle=np.unwrap(2*np.arctan2(drive[:,:3]@axis,drive[:,3]))
+            target=angle*gain
+            cap=math.radians(limit)
+            target=np.clip(target,-cap,cap)
+            omega=2*np.pi*frequency
+            def advance(x,v,a,b,dt):
+                # 고정 최대 240Hz 내부 단계로 감쇠 스프링을 적분.
+                steps=max(1,math.ceil(dt*240))
+                h=dt/steps
+                for k0 in range(steps):
+                    goal=a+(b-a)*(k0+1)/steps
+                    v+=h*(omega**2*(goal-x)-2*damping*omega*v)
+                    x+=h*v
+                    if x>cap or x< -cap:
+                        x=float(np.clip(x,-cap,cap))
+                        v=0.
+                return x,v
+            x,v=float(target[0]),0.
+            looping=clip.get("loop") is True
+            # 반복 클립은 주기 정상상태에 접근시켜 끝/시작 급변을 줄인다.
+            if looping:
+                for _ in range(40):
+                    prev=(x,v)
+                    for i in range(1,len(times)):
+                        x,v=advance(x,v,target[i-1],target[i],float(times[i]-times[i-1]))
+                    if abs(x-prev[0])<1e-6 and abs(v-prev[1])<1e-5:
+                        break
+            values=[x]
+            for i in range(1,len(times)):
+                x,v=advance(x,v,target[i-1],target[i],float(times[i]-times[i-1]))
+                values.append(x)
+            values=np.asarray(values)
+            if looping:
+                residual=values[-1]-values[0]
+                if abs(residual)>math.radians(.25):
+                    raise ValueError("반복 보조 모션의 정상상태 수렴 부족")
+                values=np.clip(values-np.linspace(0,residual,len(values)),-cap,cap)
+                values[-1]=values[0]
+            if not np.isfinite(values).all():
+                raise ValueError("보조 모션 적분 실패")
+            half=values/2
+            vals=np.c_[np.sin(half)[:,None]*axis,np.cos(half)]
+            si=len(anim["samplers"])
+            anim["samplers"].append({"input":time_id,"output":g.add_accessor(vals,5126,"VEC4"),"interpolation":"LINEAR"})
+            anim["channels"].append({"sampler":si,"target":{"node":fn,"path":"rotation"}})
+            occupied.add(fn)
+            if np.ptp(values)>.0001 and influences[fi]:
+                moving+=1
+            secondary_info.append({"driver":driver,"joint":follower,"frequency":frequency,
+                                   "damping":damping,"gain":gain,"peakDegrees":float(np.rad2deg(np.max(np.abs(values)))),
+                                   "meanLagDegrees":float(np.rad2deg(np.mean(np.abs(values-target)))),
+                                   "method":"DAMPED_ANGULAR_SPRING","runtimeVerified":False})
         if not moving:
             raise ValueError("실제 스킨 관절 움직임 없는 모션")
         # 선택형 접촉 역운동학: 사용자 지정 2관절 사슬의 목표 위치에 대한
@@ -1828,7 +1915,7 @@ def rig(src, out, game, skeleton):
             if parents[lower] != upper or parents[tip] != lower:
                 raise ValueError("접촉 관절은 직접 연결된 2단 사슬만 지원")
             touched.update(chain)
-            if any(n in tracks or n in generated for n in chain[:2]):
+            if any(ch["target"]["node"] in (joint_start+upper,joint_start+lower) for ch in anim["channels"]):
                 raise ValueError("접촉 보정 관절과 직접 회전 트랙 충돌")
             scene = Scene(g)
             frames = [np.tile([0.,0.,0.,1.], (len(times),1)) for _ in range(2)]
@@ -2048,7 +2135,7 @@ def rig(src, out, game, skeleton):
             raise ValueError("모션에 실제 메시 변형 없음")
         authored[name] = {"duration": duration, "animation": anim}
         motion_evidence.append({"name": name, "duration": duration, "movingWeightedJoints": moving,
-                                "sequence": segments, "generatedTracks": generated,
+                                "sequence": segments, "generatedTracks": generated,"secondaryMotion":secondary_info,
                                 "maxVertexDisplacement": max_move, "maxEdgeStretchRatio": max_stretch,
                                 "groundPenetration": max(0., float(lo[1]) - min_y), "contactCorrection": contact_evidence,
                                 "collisionCorrection":collision_info,"surfaceCenter":{"rest":rest_center.tolist(),
