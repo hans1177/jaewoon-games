@@ -1292,6 +1292,7 @@ def rig(src, out, game, skeleton):
     lo, hi = all_pos.min(0), all_pos.max(0)
     extent = float(np.linalg.norm(hi - lo))
     auto_info=None
+    virtual_seams=[]
     if auto_chain is not None:
         if not isinstance(auto_chain,dict):
             raise ValueError("자동 사슬 설정 형식 오류")
@@ -1398,6 +1399,9 @@ def rig(src, out, game, skeleton):
         infer_root="rootRelativePosition" not in auto_branches
         root_hint=None if infer_root else np.asarray(auto_branches["rootRelativePosition"],float)
         levels=auto_branches.get("levels",8)
+        join_parts=auto_branches.get("joinNearbyParts",infer_root)
+        if type(join_parts) is not bool:
+            raise ValueError("분리 표면 연결 설정 오류")
         if ((not infer_root and (root_hint.shape!=(3,) or not np.isfinite(root_hint).all()
                 or np.any(root_hint<0) or np.any(root_hint>1)))
                 or type(levels) is not int or not 3<=levels<=16
@@ -1418,6 +1422,81 @@ def rig(src, out, game, skeleton):
             max_edge=max(max_edge,cost)
             graph[u].append((int(v),cost))
             graph[v].append((int(u),cost))
+        # 실제 정점/삼각형은 변경하지 않고 아주 가까운 분리 표면 사이의
+        # 충분한 접촉 표본만 가상 연결로 사용한다. 모호한 순환은 거부한다.
+        part_ids=np.full(len(vertices),-1,dtype=int)
+        part_sizes=[]
+        for i in range(len(vertices)):
+            if part_ids[i]>=0:
+                continue
+            pid=len(part_sizes)
+            part_ids[i]=pid
+            stack=[i]
+            size0=0
+            while stack:
+                u=stack.pop(); size0+=1
+                for v,_ in graph[u]:
+                    if part_ids[v]<0:
+                        part_ids[v]=pid
+                        stack.append(v)
+            part_sizes.append(size0)
+        if len(part_sizes)>1:
+            if not join_parts or len(part_sizes)>12:
+                raise ValueError("자동 분기 분리 표면 연결 범위 초과")
+            gap=min(extent*.012,max_edge*.35)
+            if gap<=extent*1e-8:
+                raise ValueError("자동 분기 접촉 거리 해상도 부족")
+            cells=np.floor((vertices-lo)/gap).astype(np.int64)
+            buckets={}
+            for i,cell in enumerate(cells):
+                buckets.setdefault(tuple(cell),[]).append(i)
+            contacts={}
+            comparisons=0
+            for i,cell in enumerate(cells):
+                for dx in (-1,0,1):
+                    for dy in (-1,0,1):
+                        for dz in (-1,0,1):
+                            key=(int(cell[0]+dx),int(cell[1]+dy),int(cell[2]+dz))
+                            for k in buckets.get(key,()):
+                                if k<=i or part_ids[k]==part_ids[i]:
+                                    continue
+                                comparisons+=1
+                                if comparisons>250000:
+                                    raise ValueError("자동 분리 표면 접촉 작업량 초과")
+                                d=float(np.linalg.norm(vertices[i]-vertices[k]))
+                                if d>gap:
+                                    continue
+                                a,b=int(part_ids[i]),int(part_ids[k])
+                                u,v=i,k
+                                if a>b:
+                                    a,b=b,a; u,v=v,u
+                                row=contacts.setdefault((a,b),{"left":set(),"right":set(),"best":None})
+                                row["left"].add(u); row["right"].add(v)
+                                if row["best"] is None or (d,u,v)<row["best"]:
+                                    row["best"]=(d,u,v)
+            links=[(a,b,row) for (a,b),row in sorted(contacts.items())
+                   if len(row["left"])>=2 and len(row["right"])>=2]
+            if len(links)!=len(part_sizes)-1:
+                raise ValueError("자동 분리 표면 접합 누락 또는 다중 연결 모호")
+            roots=list(range(len(part_sizes)))
+            def representative(i):
+                while roots[i]!=i:
+                    i=roots[i]
+                return i
+            for a,b,row in links:
+                pa,pb=representative(a),representative(b)
+                if pa==pb:
+                    raise ValueError("자동 분리 표면 연결 순환")
+                roots[pb]=pa
+                d,u,v=row["best"]
+                cost=max(d,extent*1e-8)
+                graph[u].append((v,cost))
+                graph[v].append((u,cost))
+                virtual_seams.append({"a":vertices[u].tolist(),"b":vertices[v].tolist(),
+                                      "gap":d,"partA":a,"partB":b,
+                                      "contactSamples":[len(row["left"]),len(row["right"])]})
+            if len({representative(i) for i in range(len(part_sizes))})!=1:
+                raise ValueError("자동 분리 표면 연결 불완전")
         def distances_from(seed):
             distance=np.full(len(vertices),np.inf)
             distance[seed]=0.
@@ -1578,6 +1657,45 @@ def rig(src, out, game, skeleton):
                                "relativeLength":length/extent,
                                "direction":(delta/max(norm,1e-12)).tolist(),
                                "role":"UNCLASSIFIED"})
+        # 각 가지의 실제 표면 단면 두께, 폭, 점감 및 사슬 굽힘을 추론한다.
+        # 외형만으로 날개/꼬리/촉수의 생물학적 의미를 확정하지 않는다.
+        for row in appendages:
+            chain_ids=[labels0.index(name) for name in row["joints"]]
+            origin=labels0.index(row["attachment"])
+            chain_points=np.asarray([components[i]["position"] for i in [origin]+chain_ids])
+            lengths=np.linalg.norm(np.diff(chain_points,axis=0),axis=1)
+            total=float(lengths.sum())
+            sections0=[]
+            for k,ci in enumerate(chain_ids):
+                direction=chain_points[k+1]-chain_points[k]
+                direction=direction/max(float(np.linalg.norm(direction)),1e-12)
+                members=vertices[components[ci]["members"]]
+                if len(members)<6:
+                    continue
+                local=members-members.mean(0)
+                cross=local-np.outer(local@direction,direction)
+                eigen=np.maximum(np.linalg.eigvalsh(cross.T@cross/len(cross)),0)
+                broad=float(np.sqrt(eigen[-1]))
+                thin=float(np.sqrt(eigen[-2]))
+                if broad<=extent*1e-6:
+                    continue
+                sections0.append((broad,thin))
+            shape0={"sectionSamples":len(sections0),"shape":"UNKNOWN",
+                    "straightness":float(np.linalg.norm(chain_points[-1]-chain_points[0])/max(total,1e-12))}
+            if len(sections0)>=2 and total>extent*.08:
+                widths=np.asarray([w for w,_ in sections0])
+                thickness=np.asarray([t for _,t in sections0])
+                flatness=float(np.median(thickness/widths))
+                slenderness=total/max(2*float(np.median(widths)),extent*1e-8)
+                taper=float(widths[-1]/widths[0])
+                shape0.update({"sectionFlatness":flatness,"slenderness":slenderness,"tipToBaseWidth":taper})
+                if flatness<=.28 and slenderness<=5:
+                    shape0["shape"]="FLAT_BROAD"
+                elif slenderness>=4 and taper<=.8:
+                    shape0["shape"]="SLENDER_TAPERED"
+                elif slenderness>=4:
+                    shape0["shape"]="SLENDER_CHAIN"
+            row["shapeEvidence"]=shape0
         # glTF Y-up 기준에서 수평 대칭면을 실제 표면으로 검증한다.
         # 대칭만으로 앞/뒤 또는 생물의 진짜 해부학을 단정하지 않는다.
         # 정점 표본은 최대 512개, 최근접 계산은 16개씩 제한한다.
@@ -1673,9 +1791,22 @@ def rig(src, out, game, skeleton):
         for row in appendages:
             row.setdefault("side","UNKNOWN")
             row.setdefault("candidateRole","UNKNOWN")
+            shape0=row["shapeEvidence"]["shape"]
+            role=row["candidateRole"]
+            if role=="LATERAL_LIMB_CANDIDATE" and shape0=="FLAT_BROAD":
+                row["candidateRole"]="WING_LIKE_CANDIDATE"
+            elif role=="AXIAL_EXTENSION_CANDIDATE" and shape0 in ("SLENDER_TAPERED","SLENDER_CHAIN"):
+                row["candidateRole"]="TAIL_LIKE_CANDIDATE"
+            elif role in ("UNKNOWN","PAIRED_APPENDAGE") and shape0=="SLENDER_TAPERED" and len(row["joints"])>=3:
+                row["candidateRole"]="TENTACLE_LIKE_CANDIDATE"
+        for pair in anatomy["pairs"]:
+            roles={row["candidateRole"] for row in appendages if row["tip"] in pair["tips"]}
+            if roles=={"WING_LIKE_CANDIDATE"}:
+                pair["role"]="WING_LIKE_CANDIDATE"
         auto_info={"method":"GEODESIC_BAND_COMPONENT_TREE","rootSeed":seed,
                    "rootInference":root_evidence,"appendages":appendages,"semanticRecognition":False,
                    "anatomyCandidates":anatomy,
+                   "surfaceParts":len(part_sizes),"virtualSeams":virtual_seams,
                    "bandWidth":width,"jointNames":labels0,"branchJoints":int((child_counts>1).sum()),
                    "sections":[{"band":c0["band"],"samples":len(c0["members"]),"parent":c0["parent"]}
                                for c0 in components]}
@@ -1782,6 +1913,15 @@ def rig(src, out, game, skeleton):
             cost=float(np.linalg.norm(vertices[u]-vertices[v]))
             graph[u].append((int(v),cost))
             graph[v].append((int(u),cost))
+        # 검증된 근접 접합만 같은 스킨 거리장에 전달한다. 원본 면/정점은 불변.
+        if virtual_seams:
+            vertex_lookup={tuple(v):i for i,v in enumerate(vertices)}
+            for seam in virtual_seams:
+                u=vertex_lookup.get(tuple(seam["a"])); v=vertex_lookup.get(tuple(seam["b"]))
+                if u is None or v is None:
+                    raise ValueError("자동 분리 표면 접합 좌표 불일치")
+                cost=max(float(seam["gap"]),extent*1e-8)
+                graph[u].append((v,cost)); graph[v].append((u,cost))
         # 관절마다 가장 가까운 표면 정점을 시작점으로 지정하고 최단 표면 거리를 계산.
         # UV/재질 이음의 동일 좌표는 같은 정점으로 취급해 가중치 불연속을 방지한다.
         distances=np.full((len(vertices),len(names)),np.inf)
@@ -1807,7 +1947,7 @@ def rig(src, out, game, skeleton):
         surface_distances=distances[weld]
         surface_info={"surfaceVertices":len(vertices),"surfaceEdges":len(edges),
                       "jointSeedVertices":seeds,"unreachableJointVertexPairs":int(np.isinf(distances).sum()),
-                      "exactPositionWeld":True}
+                      "exactPositionWeld":True,"virtualSeamCount":len(virtual_seams)}
     influences = np.zeros(len(names), dtype=np.int64)
     multi = 0
     vertex_offset=0
