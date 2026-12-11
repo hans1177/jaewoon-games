@@ -45,6 +45,48 @@ def priority(row):
     return 0
 
 
+# 공용 배치와 원본 수급은 실제 게임 문화권 표 및 등록번호를 함께 사용한다.
+def town_reuse_targets(game, registry):
+    shared = os.path.join(game, "src", "ReplicatedStorage", "Shared")
+    try:
+        with open(os.path.join(shared, "PortCultures.luau"), encoding="utf-8") as handle:
+            source = handle.read()
+        with open(os.path.join(shared, "AssetIds.luau"), encoding="utf-8") as handle:
+            ids = dict(re.findall(r'\["([^"]+)"\]\s*=\s*([1-9][0-9]*)\s*,', handle.read()))
+    except OSError:
+        return {}
+    region = re.search(r"local REGION = \{(.*?)\n\}", source, re.S)
+    overrides = re.search(r"for key, list in \{(.*?)\n\} do", source, re.S)
+    donors = re.search(r"local TOWN_REUSE_PORTS = \{([^}]+)\}", source)
+    slots = re.search(r"local TOWN_REUSE_SLOTS = \{([^}]+)\}", source)
+    if not all((region, overrides, donors, slots)):
+        return {}
+    regions = dict(re.findall(r'([a-z0-9_]+)\s*=\s*"([a-z0-9_]+)"', region[1]))
+    for culture, ports in re.findall(r"([a-z0-9_]+)\s*=\s*\{([^}]+)\}", overrides[1]):
+        for port in re.findall(r'"([a-z0-9_]+)"', ports):
+            regions[port] = culture
+    donor_ports = dict(re.findall(r'([a-z0-9_]+)\s*=\s*"([a-z0-9_]+)"', donors[1]))
+    roles = re.findall(r"([a-z0-9_]+)\s*=\s*true", slots[1])
+    result = {}
+    for port, culture in regions.items():
+        for slot in roles:
+            key = "Town/" + port + "_" + slot
+            common = "Town/" + culture + "_" + slot
+            donor = donor_ports.get(culture)
+            candidates = [common]
+            if donor and regions.get(donor) == culture:
+                candidates.append("Town/" + donor + "_" + slot)
+            for candidate in candidates:
+                record = registry.get(candidate, {})
+                if (candidate != key and record.get("assetType") == "Model"
+                        and record.get("license") == "CC0-1.0"
+                        and record.get("usePermissionGranted") is True
+                        and ids.get(candidate) == str(record.get("assetId") or "")):
+                    result[key] = candidate
+                    break
+    return result
+
+
 def main():
     reg = json.load(open(os.path.join(GAME, "assets-registered.json"), encoding="utf-8"))["assets"]
     rows = list(csv.DictReader(open(CSV, encoding="utf-8")))
@@ -86,13 +128,16 @@ def main():
         except (OSError, ValueError, AttributeError, TypeError):
             continue
 
+    shared_town = town_reuse_targets(GAME, reg)
     supply = {}
     for r in rows:
         key = f'{r["group"]}/{r["name"]}'
         targets = [key]
         if key not in reg:
             if r["scene"] == "항구" and r["group"] == "Town":
-                if r["name"].endswith("_bld_well"):
+                if key in shared_town:
+                    targets = [shared_town[key]]
+                elif r["name"].endswith("_bld_well"):
                     targets = ["Town/village-well"]
                 elif r["name"].endswith("_bld_mill"):
                     targets = ["Town/village-mill"]
