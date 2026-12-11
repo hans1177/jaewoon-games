@@ -2667,7 +2667,7 @@ export async function captureOpeningFrames({mcpCommand='',expectedStudioName='',
     await client.call('start_stop_play',startStopArgs(playTool.inputSchema||{},studioId,true));
     started=true;
     if(videoEnabled){
-      try{videoSession=await startStudioQaVideo(client,studioId);}
+      try{videoSession=await startStudioQaVideo(client,studioId,outDir);}
       catch(e){
         const error=clean(e?.message||e).slice(0,300);
         report.video={status:'START_FAILED',error};
@@ -2853,8 +2853,37 @@ function studioQaVideoResult(value){
   visit(value);
   return {rows,files:[...files]};
 }
-async function startStudioQaVideo(client,studioId){
-  const result=await client.call('video_capture',studioQaVideoArgs(client,studioId,true));
+function startStudioWindowRecording(outDir){
+  const pid=process.env.MARE_QA_STUDIO_PID||'', exe=process.env.MARE_QA_STUDIO_EXE||'';
+  if(process.platform!=='win32'||!/^\d{1,9}$/.test(pid)||path.basename(exe).toLowerCase()!=='robloxstudiobeta.exe')
+    throw Error('STUDIO_FALLBACK_PROCESS_UNVERIFIED');
+  const q=spawnSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',
+    '$p=Get-Process -Id ([int]$env:MARE_QA_STUDIO_PID) -ErrorAction Stop; if($p.Path -ine $env:MARE_QA_STUDIO_EXE -or $p.MainWindowHandle.ToInt64() -le 0){exit 1}; $p.MainWindowHandle.ToInt64()'],
+    {encoding:'utf8',timeout:5000,windowsHide:true});
+  const hwnd=clean(q.stdout);
+  if(q.status!==0||!/^\d{1,18}$/.test(hwnd)||hwnd==='0')throw Error('STUDIO_FALLBACK_WINDOW_UNVERIFIED');
+  const input=path.join(outDir,'studio-window-'+crypto.randomUUID()+'.mp4');
+  const startMs=Date.now();
+  const recorder=spawn('ffmpeg',['-hide_banner','-loglevel','error','-f','gdigrab','-framerate','20','-draw_mouse','0',
+    '-i','hwnd='+hwnd,'-an','-vf','scale=1280:-2:force_original_aspect_ratio=decrease:force_divisible_by=2',
+    '-c:v','libx264','-preset','ultrafast','-crf','26','-pix_fmt','yuv420p','-movflags','+faststart','-n',input],
+    {stdio:['pipe','ignore','ignore'],windowsHide:true});
+  const closed=new Promise(resolve=>{recorder.once('error',()=>resolve(-1));recorder.once('close',resolve);});
+  recorder.stdin.on('error',()=>{});
+  return {input,recorder,closed,recordingId:'studio-window-'+pid,startedAt:new Date(startMs).toISOString(),startMs,markers:[]};
+}
+async function startStudioQaVideo(client,studioId,outDir){
+  let result;
+  try{result=await client.call('video_capture',studioQaVideoArgs(client,studioId,true));}
+  catch(error){
+    if(clean(error?.message||error).includes('NoSpaceOnDevice')){
+      const session=startStudioWindowRecording(outDir);
+      await Promise.race([session.closed.then(()=>{throw Error('STUDIO_FALLBACK_ENCODER_START_FAILED');}),wait(700)]);
+      console.warn('STUDIO_VIDEO_CAPTURE_BACKEND=STUDIO_WINDOW_ONLY');
+      return session;
+    }
+    throw error;
+  }
   const {rows}=studioQaVideoResult(result);
   const ids=[...new Set(rows.map(row=>clean(row.recording_id)).filter(Boolean))];
   if(ids.length!==1||ids[0].length>200||rows.some(row=>/failed|error|partial/i.test(clean(row.status))))
@@ -2863,12 +2892,23 @@ async function startStudioQaVideo(client,studioId){
 }
 async function stopStudioQaVideo(client,studioId,session,outDir,sourceRevision){
   const endedAt=new Date().toISOString(),elapsed=(Date.now()-session.startMs)/1000;
-  const result=await client.call('video_capture',studioQaVideoArgs(client,studioId,false));
-  const {rows,files}=studioQaVideoResult(result);
-  const complete=rows.filter(row=>row.status==='completed'&&clean(row.recording_id)===session.recordingId);
-  if(complete.length!==1||files.length!==1||complete[0].warnings?.length)
-    throw Error('STUDIO_VIDEO_INCOMPLETE_OR_AMBIGUOUS');
-  const file=fs.realpathSync(files[0]);
+  let input;
+  if(session.recorder){
+    session.recorder.stdin.end('q\n');
+    let timer;
+    const exit=await Promise.race([session.closed,new Promise(resolve=>{timer=setTimeout(()=>resolve(-1),15000);})]);
+    clearTimeout(timer);
+    if(exit!==0){session.recorder.kill();throw Error('STUDIO_FALLBACK_ENCODER_STOP_FAILED');}
+    input=session.input;
+  }else{
+    const result=await client.call('video_capture',studioQaVideoArgs(client,studioId,false));
+    const {rows,files}=studioQaVideoResult(result);
+    const complete=rows.filter(row=>row.status==='completed'&&clean(row.recording_id)===session.recordingId);
+    if(complete.length!==1||files.length!==1||complete[0].warnings?.length)
+      throw Error('STUDIO_VIDEO_INCOMPLETE_OR_AMBIGUOUS');
+    input=files[0];
+  }
+  const file=fs.realpathSync(input);
   const roots=[process.env.RUNNER_TEMP,process.env.TEMP,
     process.env.LOCALAPPDATA&&path.join(process.env.LOCALAPPDATA,'Roblox')].filter(Boolean)
     .filter(dir=>fs.existsSync(dir)).map(dir=>fs.realpathSync(dir));
@@ -2877,7 +2917,7 @@ async function stopStudioQaVideo(client,studioId,session,outDir,sourceRevision){
     return rel&&!rel.startsWith('..')&&!path.isAbsolute(rel);
   });
   const stat=fs.lstatSync(file);
-  if(!contained||fs.lstatSync(files[0]).isSymbolicLink()||!stat.isFile()
+  if(!contained||fs.lstatSync(input).isSymbolicLink()||!stat.isFile()
     ||stat.size<1024||stat.size>2*1024*1024*1024
     ||stat.mtimeMs<session.startMs-5000||!/^[a-f0-9]{40}$/.test(sourceRevision))
     throw Error('STUDIO_VIDEO_FILE_OR_SOURCE_UNVERIFIED');
@@ -2902,8 +2942,8 @@ async function stopStudioQaVideo(client,studioId,session,outDir,sourceRevision){
       sourceRevision,startedAt:session.startedAt,endedAt,durationSeconds:duration,
       width:stream.width,height:stream.height,codec:stream.codec_name,frameRate:stream.avg_frame_rate,
       bytes:stat.size,sha256,file:path.basename(target),markers:session.markers,
-      semanticReviewPassed:false};
-  }finally{fs.rmSync(temp,{force:true});}
+      backend:session.recorder?'studio-window-only':'roblox-native',semanticReviewPassed:false};
+  }finally{fs.rmSync(temp,{force:true});if(session.recorder)fs.rmSync(session.input,{force:true});}
 }
 
 export async function runStudioScript({mcpCommand='',expectedStudioName='',outDir='',steps=[],sourceRevision=''}={}){
@@ -2988,7 +3028,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
       await client.call('start_stop_play',startStopArgs(playTool.inputSchema||{},studioId,true));
       started=true;
       if(videoEnabled){
-      try{videoSession=await startStudioQaVideo(client,studioId);}
+      try{videoSession=await startStudioQaVideo(client,studioId,outDir);}
       catch(e){
         const error=clean(e?.message||e).slice(0,300);
         report.video={status:'START_FAILED',error};

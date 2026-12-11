@@ -845,7 +845,11 @@ jobs:
               $knownLogs = @(Get-ChildItem -LiteralPath $graphicsLogRoot -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
             }
             try {
-              Start-Process -FilePath $studio -ArgumentList @($env:MARE_PLACE) -PassThru | Out-Null
+              $studioProcess = Start-Process -FilePath $studio -ArgumentList @($env:MARE_PLACE) -PassThru
+              if ($checkMainFreshness -and $env:CAP_GAME -ceq 'mare-essentia' -and $env:STUDIO_PORT_BATCH -eq '0') {
+                $env:MARE_QA_STUDIO_PID = [string]$studioProcess.Id
+                $env:MARE_QA_STUDIO_EXE = $studio
+              }
               if ($env:CAP_SCRIPT -ne '') {
                 $activeScript = if ($env:CAP_SCRIPT_FILE) { $env:CAP_SCRIPT_FILE } else { "main/$($env:CAP_SCRIPT)" }
                 & node 'main/tools/company-development-roblox-studio-local-play.mjs' --mode=studio-script "--script=$activeScript" "--mcp-command=$mcp" '--studio-name=marecheck' "--out-dir=$out"
