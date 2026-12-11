@@ -2872,7 +2872,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local handPowerTextSize = math.max(12, math.round(battleViewport.Y * 0.040))
 		local compactCards = opts.cardOnly and (battleViewport.X < 720 or battleViewport.X < battleViewport.Y or battleViewport.Y < 480)
 		-- 상단 44px 메뉴 + 30px 안내창을 전장과 분리하고 좁은 화면의 정보 열 최소 폭을 확보한다.
-		local cardLayout = { top = 82, left = math.clamp(math.floor(battleViewport.X * 0.12), 76, 108), right = math.clamp(math.floor(battleViewport.X * 0.20), 76, 152) }
+		local cardLayout = { top = 84, left = math.clamp(math.floor(battleViewport.X * 0.12), 76, 108), right = math.clamp(math.floor(battleViewport.X * 0.20), 76, 152) }
 		-- [카드 대전 실조작] 기존 종료 버튼을 카드판 최상위에 표시한다. 전투 판정과 종료 콜백은 그대로 사용한다.
 		if opts.cardOnly then
 			skip.Parent = g
@@ -3021,7 +3021,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		lineFade.Parent = battleLine
 
 		local titleBar = Instance.new("Frame")
-		titleBar.Position = UDim2.fromScale(0.02, 0.012)
+		titleBar.Position = if opts.cardOnly then UDim2.new(0.02, 0, 0, 4) else UDim2.fromScale(0.02, 0.012)
 		titleBar.Size = if opts.cardOnly then UDim2.new(0.96, 0, 0, 44) else UDim2.fromScale(0.96, 0.063)
 		titleBar.BackgroundColor3 = paper
 		titleBar.BorderSizePixel = 0
@@ -3067,7 +3067,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local guidanceSize = if opts.cardOnly then UDim2.new(0.96, 0, 0, 30) else UDim2.new(0.96, 0, 0.05, 0)
 		local info = label(g, "", 15, Color3.fromRGB(250, 236, 200))
 		info.Name = "CardBattleGuidance"
-		info.Position = if opts.cardOnly then UDim2.new(0.02, 0, 0.012, 46) else UDim2.fromScale(0.02, 0.08)
+		info.Position = if opts.cardOnly then UDim2.new(0.02, 0, 0, 50) else UDim2.fromScale(0.02, 0.08)
 		info.Size = guidanceSize
 		info.TextXAlignment = Enum.TextXAlignment.Left
 		info.TextTruncate = Enum.TextTruncate.AtEnd
@@ -4278,7 +4278,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local menu = Instance.new("Frame")
 			menu.Name = "BattleActions"
 			menu.AnchorPoint = Vector2.new(1, 0)
-			menu.Position = UDim2.new(0.98, 0, 0.012, 48)
+			menu.Position = UDim2.new(0.98, 0, 0, 52)
 			menu.Size = UDim2.fromOffset(if compactCards then 166 else 180, 216)
 			menu.BackgroundColor3 = CardTheme.leather
 			menu.ZIndex = 40
@@ -4332,7 +4332,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				if logBox.Visible then logBox.Visible = false; return end
 				menu.Visible = not menu.Visible
 			end)
-			menuBtn.Position = UDim2.new(0.98, if compactCards then -96 else -112, 0.012, 0)
+			menuBtn.Position = UDim2.new(0.98, if compactCards then -96 else -112, 0, 4)
 			menuBtn.Size = UDim2.fromOffset(if compactCards then 96 else 112, 44)
 			menuBtn.ZIndex = 39
 			for _, child in menuBtn:GetDescendants() do
@@ -5393,6 +5393,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					dragInput, dragStart = nil, nil
 					-- 카드가 제거되는 경우 연결과 복제본만 정리한다.
 					if not pos or not wasDragging or not b.Parent or finished or not g.Parent then return end
+					clearDropHint()
 					b.Visible = true
 					dragSuppressUntil = os.clock() + 0.25
 					local target = dropTarget()
@@ -5423,7 +5424,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						if not ghost then
 							-- 위로 18px 이상, 세로 이동이 우세할 때만 끌기로 본다.
 							if delta.Y > -18 or math.abs(delta.Y) < math.abs(delta.X) or blockedReason() then return end
-							if selected ~= b then selectCard() end
+							closeCardCodex()
+							dropHint(c)
 							ghost = b:Clone()
 							ghost.Name = "DragGhost"
 							ghost.Active, ghost.Interactable = false, false
