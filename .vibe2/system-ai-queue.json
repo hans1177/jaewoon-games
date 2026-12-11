@@ -334255,6 +334255,78 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-74bee639b8be078ae3245c9a",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-v8.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/devloop/glb_tool.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-v8.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:720af7798b4e032dce8a844d90633a4d8f82899d",
+        "qa-auto-source-head:776cf3f076ce1e9f065cf4926ad849424babc34a",
+        "qa-auto-source-blob:b34b3649f656f30878c5dc9d5c45ec40103affeb:tools/devloop/glb_tool.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-v8.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-273a2d0fb5464b124a83863a",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/card-art-register-log.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/mare-essentia-upload-assets.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/card-art-register-log.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:47a7b9ab35dcb41b92b2be672d2f968afb395146",
+        "qa-auto-source-head:5dae2425319e13bd207bf7308f579c546c812ca9",
+        "qa-auto-source-blob:be20ee19304596a8ff7cb185de64c3f0c646b95c:tools/mare-essentia-upload-assets.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/card-art-register-log.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -335464,6 +335536,11 @@
       "createdAt": "2026-12-11T09:25:37.000Z"
     },
     {
+      "runId": "48759614081",
+      "head": "776cf3f076ce1e9f065cf4926ad849424babc34a",
+      "createdAt": "2026-12-11T10:01:14.000Z"
+    },
+    {
       "runId": "48760813111",
       "head": "ec1c54ea8060cd76427d9dc4418398bb318bed97",
       "createdAt": "2026-12-11T10:08:38.000Z"
@@ -335482,6 +335559,11 @@
       "runId": "48768949633",
       "head": "d1275e194078c4bcc95d3a22acd8823b74f19cb3",
       "createdAt": "2026-12-11T11:00:27.000Z"
+    },
+    {
+      "runId": "48770376253",
+      "head": "5dae2425319e13bd207bf7308f579c546c812ca9",
+      "createdAt": "2026-12-11T11:09:10.000Z"
     }
   ]
 }
