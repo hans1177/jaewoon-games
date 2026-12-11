@@ -20,6 +20,7 @@ on:
       - 'qa/mare-essentia-datastore-name.test.mjs'
       - 'company-learning/external-ai-distillation-policy.json'
       - '.github/workflows/devloop-studio.yml'
+      - '.github/workflows/mare-existing-video-review.yml'
       - '.github/workflows/devloop-gates.yml'
   workflow_dispatch:
     inputs:
@@ -111,6 +112,14 @@ jobs:
                  END { exit !(manifest==1 && image==1 && !bad) }'; then
             git diff --check "$PR_BASE" HEAD --
             mode=card_original
+          fi
+          # Exact review-only PR: no game bytes, asset changes, or other workflow changes.
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$PR_HEAD" =~ ^[a-f0-9]{40}$ && "$PR_BASE" =~ ^[a-f0-9]{40}$ &&
+                "$(git rev-parse --verify HEAD^2 2>/dev/null || true)" == "$PR_HEAD" &&
+                "$(git rev-parse --verify HEAD^1 2>/dev/null || true)" == "$PR_BASE" ]] &&
+             [[ "$(git diff --no-ext-diff --no-renames --name-status "$PR_BASE" HEAD --)" =~ ^[AM]$'\t'\.github/workflows/mare-existing-video-review\.yml$ ]]; then
+            git diff --check "$PR_BASE" HEAD --
+            mode=review_workflow_only
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "MARE_QA_SCOPE=$mode"
@@ -628,7 +637,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
       - name: Install Luau
-        if: steps.qa_scope.outputs.mode != 'art_docs'
+        if: steps.qa_scope.outputs.mode != 'art_docs' && steps.qa_scope.outputs.mode != 'review_workflow_only'
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
           mkdir -p /tmp/luau && unzip -q /tmp/luau.zip -d /tmp/luau && chmod +x /tmp/luau/*
@@ -636,7 +645,7 @@ jobs:
         run: node --check tools/company-nemotron-design-review.mjs
       # 자산 등록과 저장 회귀는 정본 run.sh에서 이미 필수 실행한다. 동일 체크아웃에서 중복하지 않는다.
       - name: Type check and logic tests
-        if: steps.qa_scope.outputs.mode != 'card_original'
+        if: steps.qa_scope.outputs.mode != 'card_original' && steps.qa_scope.outputs.mode != 'review_workflow_only'
         id: logic_tests
         env:
           LUAU_DIR: /tmp/luau
@@ -666,7 +675,7 @@ jobs:
           retention-days: 1
           if-no-files-found: warn
       - name: Port quality table
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'art_docs' && steps.qa_scope.outputs.mode != 'map_ui'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'art_docs' && steps.qa_scope.outputs.mode != 'map_ui' && steps.qa_scope.outputs.mode != 'review_workflow_only'
         env:
           QA_SCOPE: ${{ steps.qa_scope.outputs.mode }}
         run: |
