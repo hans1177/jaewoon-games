@@ -963,6 +963,23 @@ with tempfile.TemporaryDirectory() as d:
   assert len(q.j["skins"][0]["joints"])==len(parents)
   assert n.allclose(q.accessor(at["WEIGHTS_0"]).sum(1),1)
   assert src.read_bytes()==raw and q.bin.startswith(b.bin) and r["productionVerified"] is False
+  # 같은 실제 연결 표면에서 루트 좌표를 주지 않고 전신 중심과 가지 추론.
+  automatic={"autoBranches":{"levels":6}}
+  auto=g.rig(src,out.with_name("auto-body.glb"),root,automatic)
+  body=auto["rigAuthoring"]; info=body["automaticBranches"]
+  assert info["rootInference"]["method"]=="AREA_CENTROID_GEODESIC_LANDMARK_CORE"
+  assert 2<=len(info["rootInference"]["landmarkVertices"])<=4
+  assert 1<=info["rootInference"]["validCandidates"]<=16
+  assert len(info["appendages"])>=2 and info["semanticRecognition"] is False
+  assert all(e["tip"] in body["joints"] and e["attachment"] in body["joints"] and e["relativeLength"]>0 for e in info["appendages"])
+  assert all(e["role"]=="UNCLASSIFIED" for e in info["appendages"])
+  points=n.array(body["meshLocalPositions"])
+  assert n.all(points>=pos.min(0)-1e-8) and n.all(points<=pos.max(0)+1e-8)
+  assert body["parents"][0]==-1 and all(0<=p<i for i,p in enumerate(body["parents"]) if i)
+  ab=g.Glb.load(out.with_name("auto-body.glb"))
+  aa=ab.j["meshes"][0]["primitives"][0]["attributes"]
+  assert n.allclose(ab.accessor(aa["WEIGHTS_0"]).sum(1),1)
+  assert ab.bin.startswith(b.bin) and src.read_bytes()==raw and auto["productionVerified"] is False
   spec["autoBranches"]["rootRelativePosition"]=[2,0,0]
   try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
   except ValueError: pass
