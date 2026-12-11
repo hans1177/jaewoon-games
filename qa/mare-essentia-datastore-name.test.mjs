@@ -1092,7 +1092,7 @@ test('근접·원거리 10단 전신 모션과 마무리 이펙트는 기존 피
   assert.match(field,/canon\[joint\] = old:Lerp\(canon\[joint\] or CFrame\.identity, weight\)/);
   assert.match(field,/weight = weight \* weight \* \(3 - 2 \* weight\)/);
   assert.match(field,/table\.clear\(swingBridge\.last\)/);
-  assert.match(field,/if swingKind and swingCombo and slashIdx >= 2 then/);
+  assert.match(field,/if swingKind and swingCombo and slashIdx >= 2 and not wpn\.ranged then/);
   assert.match(field,/local stageDelay = if stage == 2 then 0\.20/);
   assert.match(field,/elseif wpn\.family == "axe" or wpn\.family == "blunt" then 0\.53/);
   assert.match(field,/elseif wpn\.ranged then 0\.41 else 0\.49/);
@@ -1191,7 +1191,10 @@ test('탐험 0.4초 회피 6종 및 무기별 10타 공중 검무 유지',()=>{
   assert.match(field,/elseif trick == 5 then[\s\S]*?canon\.HandL/);
   assert.match(field,/local spin = spinPhase \* spinPhase \* \(3 - 2 \* spinPhase\) \* math\.pi \* 2/);
   assert.ok(field.includes('[활·권총 공중 연사]'),'원거리 연속사격 곡예 누락');
-  assert.ok(field.includes('[원거리 공중연사 발놀림]'),'원거리 공중 자세 누락');
+  assert.ok(!field.includes('[원거리 공중연사 발놀림]'),'공용 공중 동작이 원거리 전용 팔 자세를 덮으면 안 됨');
+  assert.match(field,/local draw = if firing and bow/);
+  assert.match(field,/local settle = if firing and crossbow/);
+  assert.match(field,/local shoulderKick = if firing and longGun/);
   assert.match(field,/local agile = not crossbow and not longGun/);
   for(const i of [4,5,6,7,8,9]) assert.ok(field.includes('slashIdx == '+i),'10연타 곡예 단계 누락: '+i);
   assert.match(field,/if basicAttack == true then[\s\S]*?pl\.autoNormalHits = \(pl\.autoNormalHits or 0\) \+ 1/);
