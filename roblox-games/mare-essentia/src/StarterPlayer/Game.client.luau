@@ -25761,6 +25761,61 @@ end)
 
 -- ───── 선장실(내 배) 확대 화면: 동료 초상화를 끌어다 자리에 앉힌다 ─────
 -- 끌어 놓기가 어려운 기기를 위해 초상을 한 번 누른 뒤 자리를 누르는 방법도 된다. "자동 배치"는 직책에 가장 잘 맞게 한 번에 앉힌다.
+-- 선장실의 대화는 승선 중인 인물만 등장하며 배치·친밀도·보상은 바꾸지 않는다.
+function H.openCabinTalk()
+	if not view or not view.companions then return end
+	local scene = require(Shared:WaitForChild("CabinDialogue")).scene(view.companions.list)
+	local g = overlayGui("CabinTalk", 43)
+	local room = mkBox(g, UDim2.fromScale(0.1, 0.58), UDim2.fromScale(0.80, 0.34), COLORS.cover)
+	corner(room, 8)
+	local name = mkLabel(room, "", 17, COLORS.gold, true)
+	name.Position = UDim2.fromOffset(14, 8)
+	name.Size = UDim2.new(1, -92, 0, 28)
+	name.AutomaticSize = Enum.AutomaticSize.None
+	local line = mkLabel(room, "", 16, COLORS.paper, false)
+	line.Position = UDim2.fromOffset(14, 38)
+	line.Size = UDim2.new(1, -28, 1, -90)
+	line.AutomaticSize = Enum.AutomaticSize.None
+	line.TextWrapped = true
+	local closeBtn = mkButton(room, "닫기", COLORS.leather, UDim2.fromOffset(70, 34), function() g:Destroy() end, true)
+	closeBtn.Position = UDim2.new(1, -78, 0, 5)
+	if not scene then
+		name.Text, line.Text = "창가의 의자", "지금 승선한 동료 중 이 이야기를 꺼낼 사람은 없어."
+		return
+	end
+	local step = 1
+	local buttons = {}
+	local function clear()
+		for _, b in buttons do b:Destroy() end
+		table.clear(buttons)
+	end
+	local function action(i, title, fn)
+		local button = mkButton(room, title, COLORS.leather, UDim2.new(0.5, -18, 0, 39), fn, true)
+		button.Position = UDim2.new((i - 1) * 0.5, 10, 1, -46)
+		table.insert(buttons, button)
+	end
+	local function show()
+		clear()
+		if step <= #scene.lines then
+			local row = scene.lines[step]
+			name.Text, line.Text = row.name, row.text
+			action(1, "계속 듣기", function() step += 1; show() end)
+		else
+			for i, answer in scene.answers do
+				action(i, answer.text, function()
+					clear()
+					name.Text, line.Text = "선장", answer.line
+					action(1, "동료 대답", function()
+						clear()
+						name.Text, line.Text = scene.respondent, answer.reply
+					end)
+				end)
+			end
+		end
+	end
+	show()
+end
+
 function H.openCabin()
 	if H.cabinGui then
 		H.cabinGui:Destroy()
@@ -25783,7 +25838,7 @@ function H.openCabin()
 	root.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 	root.AnchorPoint = Vector2.new(0.5, 0.5)
 	root.Position = UDim2.fromScale(0.5, 0.5)
-	root.Size = UDim2.fromScale(0.90, 0.88)
+	root.Size = UDim2.fromScale(0.95, 0.92)
 	root.BackgroundColor3 = COLORS.cover
 	root.BorderSizePixel = 0
 	root.ScrollingDirection = Enum.ScrollingDirection.Y
@@ -25794,6 +25849,7 @@ function H.openCabin()
 	local pendingStation = H.cabinInitialStation
 	local autoPreview = H.cabinInitialAuto == true
 	local recommendMode = "battle"
+	local navigationHint = false
 	H.cabinInitialMember, H.cabinInitialStation, H.cabinInitialAuto = nil, nil, nil
 	local drag = nil -- { id, ghost, startPos, moved }
 	local slotFrames = {}
@@ -25904,6 +25960,9 @@ function H.openCabin()
 		local sh = view.ship
 		local W = root.AbsoluteSize.X
 		local wide = W >= 760
+		local landscape = W > root.AbsoluteSize.Y
+		local compact = landscape and root.AbsoluteSize.Y < 510
+		local mapY = if compact then 71 else 126
 		root.ScrollingEnabled = true
 		local jobs = require(Shared:WaitForChild("JobSkills"))
 		local members, currentSeats, supportOrder = {}, {}, {}
@@ -25927,9 +25986,9 @@ function H.openCabin()
 		local preview = if autoPreview and recommendation then recommendation.changes else selectedMember and pendingStation and v.stationPreviews and v.stationPreviews[selected] and v.stationPreviews[selected][pendingStation]
 
 		-- 윗줄
-		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, 58), COLORS.paper)
+		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, if compact then 55 else 110), COLORS.paper)
 		corner(top, 6)
-		local title = mkLabel(top, "선장실 · " .. sh.name, 19, Color3.fromRGB(50, 36, 24), true)
+		local title = mkLabel(top, "선내 배치도 · " .. sh.name, 19, Color3.fromRGB(50, 36, 24), true)
 		title.Position = UDim2.fromOffset(12, 6)
 		title.Size = UDim2.new(1, -184, 0, 24)
 		title.AutomaticSize = Enum.AutomaticSize.None
@@ -25946,7 +26005,191 @@ function H.openCabin()
 			root.CanvasPosition = Vector2.new(0, 0)
 		end, recommendation ~= nil)
 		autoBtn.AnchorPoint = Vector2.new(1, 0.5)
-		autoBtn.Position = UDim2.new(1, -86, 0.5, 0)
+		autoBtn.Position = UDim2.new(1, -86, 0, 29)
+		closeBtn.Position = UDim2.new(1, -8, 0, 29)
+		local actions = {
+			{ "해도 탁자", function() close(); openTab("quest") end },
+			{ "내 이야기", function() close(); if H.openStoryBook then H.openStoryBook() end end },
+			{ "동료 대화", function() H.openCabinTalk() end },
+		}
+		if not compact then
+		for i, station in actions do
+			local button = mkButton(top, station[1], COLORS.leather, UDim2.new(1/3, -12, 0, 41), station[2], true)
+			button.Position = UDim2.new((i - 1) / 3, 6, 0, 62)
+		end
+
+		end
+
+		-- The art never bakes in portraits, labels or connector lines.
+		local mapH = math.clamp(math.floor((W - 16) * 9 / 16), 180, math.max(180, math.min(540, if compact then root.AbsoluteSize.Y - mapY - 8 else 540)))
+		local map = mkBox(root, UDim2.fromOffset(8, mapY), UDim2.new(1, -16, 0, mapH), Color3.fromRGB(13, 27, 39))
+		map.Name = "CabinSideBlueprint"
+		corner(map, 6)
+		local canvas = Instance.new("Frame")
+		canvas.BackgroundTransparency = 1
+		canvas.AnchorPoint = Vector2.new(0.5, 0.5)
+		canvas.Position = UDim2.fromScale(0.5, 0.5)
+		canvas.Size = UDim2.fromScale(1, 1)
+		canvas.ZIndex = map.ZIndex
+		canvas.Parent = map
+		local ratio = Instance.new("UIAspectRatioConstraint")
+		ratio.AspectRatio = 16 / 9
+		ratio.AspectType = Enum.AspectType.FitWithinMaxSize
+		ratio.Parent = canvas
+		local shipDef = ShipsData.Ships[sh.id] or {}
+		local asset = if not shipDef.steam and not shipDef.rowed and (sh.id == "caravel" or sh.id == "galleon" or sh.id == "fluyt" or sh.id == "frigate") then AssetIds["CardArt/ui_cabin_broadside"] else nil
+		if asset then
+			local image = Instance.new("ImageLabel")
+			image.Name = "BroadsideArt"
+			image.BackgroundTransparency = 1
+			image.Size = UDim2.fromScale(1, 1)
+			image.Image = "rbxassetid://" .. tostring(asset)
+			image.ZIndex = canvas.ZIndex
+			image.Parent = canvas
+		else
+			local scheme = mkLabel(canvas, "선내 보직도 · 개략 배치", 13, COLORS.gold, true)
+			scheme.AutomaticSize = Enum.AutomaticSize.None
+			scheme.Size = UDim2.fromScale(0.70, 0.11)
+			scheme.Position = UDim2.fromScale(0.03, 0.04)
+			for i = 1, 3 do
+				local deckBand = mkBox(canvas, UDim2.fromScale(0.08, 0.23 + (i - 1) * 0.20), UDim2.fromScale(0.84, 0.19), Color3.fromRGB(26, 48, 62))
+				deckBand.ZIndex = canvas.ZIndex
+				corner(deckBand, 5)
+			end
+		end
+
+		local data = require(Shared:WaitForChild("CabinStations"))
+		local specs = require(Shared:WaitForChild("Specialties"))
+		local points = data.posts(shipDef)
+		local tileW = math.clamp(math.floor(math.min(W - 16, mapH * 16 / 9) * 0.195), 78, 164)
+		local tileH = if W >= 760 then 50 else 44
+		local function lift(frame, layer)
+			frame.ZIndex = layer
+			for _, child in frame:GetDescendants() do
+				if child:IsA("GuiObject") then child.ZIndex = math.max(layer + 1, child.ZIndex) end
+			end
+		end
+		local frameAsset = AssetIds["CardArt/ui_cabin_frame"]
+		local function trim(parent)
+			if not frameAsset then
+				local border = Instance.new("UIStroke")
+				border.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+				border.Color = Color3.fromRGB(170, 125, 67)
+				border.Parent = parent
+				return
+			end
+			local edge = Instance.new("ImageLabel")
+			edge.Name = "CabinBrassFrame"
+			edge.BackgroundTransparency = 1
+			edge.Size = UDim2.fromScale(1, 1)
+			edge.Image = "rbxassetid://" .. tostring(frameAsset)
+			edge.ScaleType = Enum.ScaleType.Slice
+			edge.SliceCenter = Rect.new(40, 40, 216, 216)
+			edge.SliceScale = 0.6
+			edge.ZIndex = parent.ZIndex + 1
+			edge.Parent = parent
+		end
+		trim(map)
+		local function marker(x, y0, label, member, active, fn)
+			local b = mkButton(canvas, "", if active then COLORS.leather else Color3.fromRGB(26, 27, 31), UDim2.fromOffset(tileW, tileH), fn, true)
+			b.BackgroundColor3 = if active then Color3.fromRGB(84, 58, 36) else Color3.fromRGB(22, 32, 40)
+			b.AnchorPoint = Vector2.new(0.5, 0.5)
+			b.Position = UDim2.fromScale(x, y0)
+			local face = member and H.companionFace(b, member.id, tileH - 8)
+			if face then face.Position = UDim2.fromOffset(4, 4) end
+			local start = if face then tileH else 6
+			local name = mkLabel(b, label, 12, COLORS.gold, true)
+			name.AutomaticSize = Enum.AutomaticSize.None
+			name.Position = UDim2.fromOffset(start, 4)
+			name.Size = UDim2.new(1, -start - 3, 0, 17)
+			name.TextTruncate = Enum.TextTruncate.AtEnd
+			local sub = mkLabel(b, if member then member.name else "빈 자리", 11, COLORS.text, false)
+			sub.AutomaticSize = Enum.AutomaticSize.None
+			sub.Position = UDim2.fromOffset(start, 21)
+			sub.Size = UDim2.new(1, -start - 3, 0, 17)
+			sub.TextTruncate = Enum.TextTruncate.AtEnd
+			lift(b, canvas.ZIndex + 3)
+			trim(b)
+			return b
+		end
+		for _, st in v.stations do
+			local pt = points[st.id]
+			if not pt then continue end
+			local member = st.seatId and members[st.seatId]
+			local tile = marker(pt[1], pt[2], st.name, member, pendingStation == st.id or (member ~= nil and selected == member.id), function()
+				autoPreview = false
+				if selected and selected ~= st.seatId then
+					place(selected, st.id)
+					root.CanvasPosition = Vector2.new(0, mapY + mapH)
+				elseif member then
+					selected, pendingStation = member.id, nil
+					build()
+				else
+					pendingStation = st.id
+					build()
+				end
+			end)
+			tile.Name = "BlueprintStation_" .. st.id
+			tile:SetAttribute("Location", pt[3])
+		end
+
+		local location = nil
+		for _, st in v.stations do
+			if selectedMember and st.seatId == selectedMember.id and points[st.id] then location = points[st.id][3]; break end
+		end
+		local grouped = {}
+		for _, c in v.list do
+			if c.joined and not currentSeats[c.id] then
+				local key = data.zone(specs.CompanionById[c.id] or c)
+				if selected == c.id then location = data.Zones[key][1] end
+				grouped[key] = grouped[key] or {}
+				table.insert(grouped[key], c)
+			end
+		end
+		for key, membersInZone in grouped do
+			local zone = data.Zones[key]
+			local index = table.find(membersInZone, selectedMember) or 1
+			local shown = membersInZone[index]
+			local label = zone[1] .. (if #membersInZone > 1 then " · " .. #membersInZone else "")
+			local tile = marker(zone[2], zone[3], label, shown, selected == shown.id, function()
+				if pendingStation then
+					place(shown.id, pendingStation)
+					root.CanvasPosition = Vector2.new(0, mapY + mapH)
+				else
+					local pick = if selected == shown.id then membersInZone[index % #membersInZone + 1] else shown
+					selected = pick.id
+					autoPreview = false
+					build()
+				end
+			end)
+			tile.Name = "BlueprintZone_" .. key
+		end
+
+		local footer = if selectedMember then selectedMember.name .. " · " .. (selectedMember.role or "학자") .. "  |  배치할 보직을 누르세요" elseif pendingStation then "배치할 동료 초상화를 누르세요" else "동료 초상화 → 보직 선택 → 배치 확정"
+		if selectedMember and navigationHint and location then
+			local below = location == "치료칸" or location == "선실 치료 자리" or location == "공용 선실" or location == "화물·장부"
+			footer = (if below then "중앙 사다리 아래 → " else "목적지: ") .. location
+		end
+		local guide = mkLabel(map, footer, 13, COLORS.text, true)
+		guide.AutomaticSize = Enum.AutomaticSize.None
+		guide.Position = UDim2.new(0, 8, 1, -27)
+		guide.Size = UDim2.new(1, -128, 0, 24)
+		guide.TextTruncate = Enum.TextTruncate.AtEnd
+		guide.ZIndex = canvas.ZIndex + 5
+		local directions = mkButton(map, if navigationHint then "안내 닫기" else "길 안내", COLORS.leather, UDim2.fromOffset(100, 42), function()
+			navigationHint = not navigationHint
+			build()
+		end, location ~= nil)
+		directions.Position = UDim2.new(1, -105, 1, -46)
+		lift(directions, canvas.ZIndex + 6)
+		local summaryY = mapY + mapH + 8
+		if compact then
+			for i, action in actions do
+				local button = mkButton(root, action[1], COLORS.leather, UDim2.new(1 / #actions, -12, 0, 42), action[2], true)
+				button.Position = UDim2.new((i - 1) / #actions, 8, 0, summaryY)
+			end
+			summaryY += 49
+		end
 
 		-- 실제 서버 집계 및 직책 교환 전후. 별도 스킬 발동이나 저장 변경 없음.
 		local lines = {}
@@ -25973,7 +26216,7 @@ function H.openCabin()
 		end
 		local lineHeight = if W < 500 then 40 else 28
 		local summaryHeight = 124 + #lines * lineHeight + (if preview then 104 + #changes * lineHeight else 0)
-		local summary = mkBox(root, UDim2.fromOffset(8, 74), UDim2.new(1, -16, 0, summaryHeight), COLORS.leather)
+		local summary = mkBox(root, UDim2.fromOffset(8, summaryY), UDim2.new(1, -16, 0, summaryHeight), COLORS.leather)
 		summary.Name = "CabinFleetPassive"
 		corner(summary, 8)
 		local y = 6
@@ -26037,7 +26280,7 @@ function H.openCabin()
 			label.TextWrapped = true
 			y += lineHeight
 		end
-		local bodyY = 74 + summaryHeight + 8
+		local bodyY = summaryY + summaryHeight + 8
 
 		-- 왼쪽: 큰 배 그림과 능력
 		local shipW = if wide then 0.42 else 1
