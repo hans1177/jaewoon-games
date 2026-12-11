@@ -19,13 +19,15 @@ def literal(value):
 def valid_title(title):
     return isinstance(title, str) and 0 < len(title) <= 160 and not re.search(r"[\x00-\x1f|#<>]", title)
 
-def query(titles, language):
+def query(titles, language, *, categories=False):
     result = {}
     for start in range(0, len(titles), 20):
         batch = set(titles[start:start + 20])
         params = {"action": "query", "format": "json", "formatversion": 2,
                   "prop": "extracts|info|pageprops", "exintro": 1, "explaintext": 1,
                   "exlimit": 20, "exchars": 220, "titles": "|".join(sorted(batch))}
+        if categories:
+            params.update(prop=params["prop"] + "|categories", cllimit=500, clshow="!hidden")
         if language == "en":
             params.update(prop=params["prop"] + "|langlinks", lllang="ko", lllimit=20)
         req = Request(f"https://{language}.wikipedia.org/w/api.php?" + urlencode(params),
@@ -35,7 +37,10 @@ def query(titles, language):
                 payload = response.read(256 * 1024 + 1)
             if len(payload) > 256 * 1024:
                 continue
-            pages = json.loads(payload).get("query", {}).get("pages", [])
+            document = json.loads(payload)
+            pages = document.get("query", {}).get("pages", [])
+            if categories and "continue" in document:
+                continue
         except (OSError, ValueError, AttributeError):
             break
         for page in pages:
@@ -84,6 +89,37 @@ def excerpt_of(page, language):
     if len(words) > 22 or not excerpt.endswith((".", "!", "?")):
         excerpt += "…"
     return page["title"], language, page["lastrevid"], excerpt
+
+# Only fields with strong Wikipedia category signals may resolve a title without an ID.
+CATEGORY_TERMS = {
+    "Botany": ("식물", "나무", "속씨식물"), "Zoology": ("동물", "포유류", "조류", "어류", "곤충"),
+    "Mineral": ("광물", "암석", "보석"), "Astronomy": ("천문", "별자리", "행성", "혜성"),
+    "Weather": ("기상", "구름", "태풍", "바람"), "Geography": ("지리", "지형", "해협", "하구"),
+    "Site": ("유적", "세계유산", "고고학"), "Shipbuilding": ("선박", "범선", "조선"),
+}
+
+def exact_korean_candidates(catalog, entries, entities, mapping, excluded):
+    eligible = {}
+    for key, card in catalog.items():
+        if key not in entries and key not in entities and key not in mapping and key not in excluded:
+            if card["field"] in CATEGORY_TERMS and valid_title(card["name"]):
+                eligible.setdefault(card["name"], []).append(card)
+    # Bound build traffic; expand via reviewed mappings without swapping previously covered cards.
+    titles = sorted(name for name, cards in eligible.items() if len(cards) == 1)
+    if not titles:
+        return {}
+    selected = titles[:40]
+    found = {}
+    for title, page in query(selected, "ko", categories=True).items():
+        card = eligible[title][0]
+        if not re.fullmatch(r"Q[1-9][0-9]*", (page.get("pageprops") or {}).get("wikibase_item", "")):
+            continue
+        cats = [c.get("title", "") for c in page.get("categories", []) if isinstance(c, dict)]
+        if any(term in cat for cat in cats for term in CATEGORY_TERMS[card["field"]]):
+            entry = excerpt_of(page, "ko")
+            if entry:
+                found[card["id"]] = entry
+    return found
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -158,6 +194,9 @@ def main():
                 entry = excerpt_of(page, lang)
                 if entry:
                     entries[card] = entry
+    discovered = exact_korean_candidates(catalog, entries, entities, mapping, excluded)
+    entries.update(discovered)
+    print(f"Exact Korean title/category matches added: {len(discovered)}")
     if not entries:
         print("Wikipedia unavailable or no exact matches; retain the bundled encyclopedia.")
         return

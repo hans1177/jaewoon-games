@@ -663,3 +663,12 @@ test('마레 등록 장부와 실제 슬롯 참조를 별도로 분류한다', (
   assert.ok(audit.includes('elif game_ids.get(key) != str(row["assetId"])'));
   assert.ok(audit.includes('"state": "STATIC_ONLY"'));
 });
+
+test('approved card intake opens PR under the already scoped intake app', () => {
+  const workflow = fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml', 'utf8');
+  const block = workflow.split('      - name: Open reviewed Dropbox candidate PR')[1];
+  const create = block.slice(0, block.indexOf('          [[ "$pr" =~'));
+  assert.ok(create.includes('if [[ -z "$MARE_INBOX_APP_TOKEN" ]]'));
+  assert.ok(create.includes('GH_TOKEN="$MARE_INBOX_APP_TOKEN" gh pr create'));
+  assert.ok(block.includes('gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$head"'));
+});
