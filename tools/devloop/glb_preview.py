@@ -15,7 +15,6 @@ three.js 는 처음 한 번 npm 으로 캐시 폴더(~/.cache/mare-glb-render)�
 """
 import json
 import hashlib
-import re
 import shutil
 from pathlib import Path
 import os
@@ -156,7 +155,7 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
         # 등록 권한은 register_asset.py의 중앙정책 검사에서 별도로 결정한다.
         resident = (game == repo / "roblox-games/mare-essentia"
                     and a.parent == game / "assets/people"
-                    and re.fullmatch(r"(?:outfit|hair|acc)_[a-z0-9_]+", a.stem) is not None)
+                    and a.stem in ("hair_china_female", "hair_china_male", "hair_korea_female", "hair_colonial_female", "hair_nordic_female", "hair_nordic_male", "outfit_italy_vest_male", "outfit_italy_vest_female"))
         relic = (game == repo / "roblox-games/mare-essentia"
                  and a.parent == game / "assets/relics"
                  and a.stem in ["weapon-sword","weapon-spear","weapon-cutlass","weapon-doubleaxe","weapon-dagger","weapon-axe","weapon-bow","weapon-hammer","weapon-mace","weapon-crossbow","shield-round","shield-rectangle"])
