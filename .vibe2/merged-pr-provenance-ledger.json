@@ -494333,11 +494333,146 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_c2d33e406a9c45322b13c6e8",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18243",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "dbb69ab9fee10b2bb04a829e1f808584866d0b61",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18243,
+        "baseBranch": "main",
+        "headBranch": "vibe/mare-direct-original-near-registration",
+        "baseSha": "dbb69ab9fee10b2bb04a829e1f808584866d0b61",
+        "headSha": "635127689694dd70b4a73cd44367381190b1bc83",
+        "mergeCommitSha": "fcf0aa1b10c35f0bb58c759184e71be6282a0392",
+        "mergedAt": "2026-12-11T04:41:11Z",
+        "authorLogin": "hans1177",
+        "titleHash": "9406a2271a189a9daa9eb116f806afe4126b2dbe096031e12066c12dcf0d46ca",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/mare-direct-original-near-registration",
+        "candidateSha": "635127689694dd70b4a73cd44367381190b1bc83"
+      },
+      "changeStats": {
+        "changedFileCount": 13,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 182,
+        "deletedLineCount": 482,
+        "changedFiles": [
+          "qa/company-development-roblox-studio-local-play.test.mjs",
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_arabian_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_arabian_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_malacca_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_malacca_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_baltic_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_baltic_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_biscay_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_biscay_near.glb.license.json",
+          "roblox-games/mare-essentia/docs/RULES.md",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "qa/company-development-roblox-studio-local-play.test.mjs",
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_arabian_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_malacca_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_baltic_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_biscay_near.glb.license.json",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18243",
+        "merge-commit:fcf0aa1b10c35f0bb58c759184e71be6282a0392",
+        "base-main:dbb69ab9fee10b2bb04a829e1f808584866d0b61"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3748
+    "total": 3749
   }
 }
