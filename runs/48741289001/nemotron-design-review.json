@@ -1,0 +1,131 @@
+{
+  "version": 3,
+  "provider": "MULTI_FREE_VISUAL",
+  "gameId": "mare-essentia",
+  "sourceRevision": "75effbef8238ed494feeb0c84201d3f856864cca",
+  "status": "REVIEWED_NO_VERIFIED_EDIT",
+  "selectedRole": "NPC",
+  "usageWindow": {
+    "day": "2026-12-11",
+    "calls": {
+      "NVIDIA": 1,
+      "GEMINI": 1,
+      "OPENROUTER": 1
+    },
+    "windowIds": {
+      "NVIDIA": "2026-12-11",
+      "GEMINI": "2026-12-11",
+      "OPENROUTER": "2026-12-11"
+    },
+    "firstCallAtByProvider": {
+      "NVIDIA": "2026-12-11T08:29:09.386Z",
+      "OPENROUTER": "2026-12-11T08:29:09.986Z",
+      "GEMINI": "2026-12-11T08:29:10.660Z"
+    }
+  },
+  "cooldowns": {
+    "NVIDIA_VL": "2026-12-11T08:29:39.986Z",
+    "OPENROUTER_NEMOTRON": "2026-12-11T08:29:40.660Z",
+    "GEMINI_FLASH": "2026-12-11T08:59:39.425Z"
+  },
+  "quotaForecast": {
+    "NVIDIA": {
+      "scope": "STUDIO_VISUAL_ONLY",
+      "localDailyLimit": 12,
+      "localUsed": 1,
+      "remainingLocal": 11,
+      "effectiveRemaining": 11,
+      "regularWorkRemaining": 8,
+      "emergencyReserveRemaining": 3,
+      "estimatedCallsPerHour": null,
+      "estimatedHoursToLocalCap": null,
+      "nextLocalWindowAt": "2026-12-12T00:00:00.000Z",
+      "resetBasis": "INTERNAL_UTC_DAY_NOT_PROVIDER_CONFIRMED",
+      "accountWideBalanceVerified": false,
+      "accountWideFreeRemaining": null,
+      "accountFreeTierVerified": null,
+      "accountBalanceSource": "NOT_EXPOSED_BY_PROVIDER"
+    },
+    "GEMINI": {
+      "scope": "STUDIO_VISUAL_ONLY",
+      "localDailyLimit": 12,
+      "localUsed": 1,
+      "remainingLocal": 11,
+      "effectiveRemaining": 11,
+      "regularWorkRemaining": 8,
+      "emergencyReserveRemaining": 3,
+      "estimatedCallsPerHour": null,
+      "estimatedHoursToLocalCap": null,
+      "nextLocalWindowAt": "2026-12-12T08:00:00.000Z",
+      "resetBasis": "PACIFIC_DAILY",
+      "accountWideBalanceVerified": false,
+      "accountWideFreeRemaining": null,
+      "accountFreeTierVerified": null,
+      "accountBalanceSource": "NOT_EXPOSED_BY_PROVIDER"
+    },
+    "OPENROUTER": {
+      "scope": "STUDIO_VISUAL_ONLY",
+      "localDailyLimit": 30,
+      "localUsed": 1,
+      "remainingLocal": 29,
+      "effectiveRemaining": 29,
+      "regularWorkRemaining": 23,
+      "emergencyReserveRemaining": 6,
+      "estimatedCallsPerHour": null,
+      "estimatedHoursToLocalCap": null,
+      "nextLocalWindowAt": "2026-12-12T00:00:00.000Z",
+      "resetBasis": "INTERNAL_UTC_DAY_NOT_PROVIDER_CONFIRMED",
+      "accountWideBalanceVerified": false,
+      "accountWideFreeRemaining": null,
+      "accountFreeTierVerified": null,
+      "accountBalanceSource": "NOT_EXPOSED_BY_PROVIDER"
+    }
+  },
+  "accountQuota": null,
+  "attempts": [
+    {
+      "id": "NVIDIA_VL",
+      "status": "HTTP_503",
+      "provider": "NVIDIA",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    },
+    {
+      "id": "OPENROUTER_NEMOTRON",
+      "status": "HTTP_503",
+      "provider": "OPENROUTER",
+      "model": "nvidia/nemotron-3.5-super-vl:free"
+    },
+    {
+      "id": "GEMINI_FLASH",
+      "status": "OK",
+      "provider": "GEMINI",
+      "model": "gemini-3.8-flash"
+    },
+    {
+      "id": "GEMINI_FLASH",
+      "status": "REVIEW_INVALID",
+      "failureSignature": "Unexpected_token__________the_pla_..._is_not_valid_JSON"
+    }
+  ],
+  "frames": [
+    {
+      "name": "field_npc_ally_mob-0.jpg",
+      "sha256": "789b66a72cfc7aae6c3ad7139cacdfcbc53e1751e5263b5e89d39018198826c8"
+    },
+    {
+      "name": "harbor_npc_face_front-0.jpg",
+      "sha256": "34ac71f277a36412c11aeb53b815356af1c7df13c569ad6a4134b7cc4f6ef1a7"
+    },
+    {
+      "name": "harbor_npc_sparring_01-0.jpg",
+      "sha256": "41782d16d00cb43d425fd711e4c8a44289d8841af09aa67ea1343900f4caf52c"
+    },
+    {
+      "name": "harbor_npc_sparring_02-0.jpg",
+      "sha256": "941fe3f7f249ec2cfdc870c7159f60e8646815dc727187b496968fcee67f1c6c"
+    }
+  ],
+  "independentQaPassed": false,
+  "afterStudioPassed": false,
+  "releasePassed": false
+}
