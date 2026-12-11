@@ -670,12 +670,20 @@ with tempfile.TemporaryDirectory() as d:
  with patch.object(g,"approved_original",return_value=(raw,original,proof)):
   result=g.rig(src,out,root,spec)
   relative={"joints":[{"name":"Root","parent":None,"relativePosition":[0,0,0]},{"name":"Mid","parent":"Root","relativePosition":[.5,0,0]},{"name":"End","parent":"Mid","relativePosition":[1,0,0]}],"motions":[{"name":"Idle","duration":1,"loop":True,"tracks":{"Mid":{"axis":[0,0,1],"keys":[[0,0],[.5,60],[1,0]],"limitDegrees":70}}}]}
+  relative["motions"].append({"name":"Combo","loop":True,"sequence":[{"clip":"Idle"},{"clip":"Idle","speed":2,"blendSeconds":.2}]})
   animated=out.with_name("animated.glb")
   report=g.rig(src,animated,root,relative)
   qa=report["rigAuthoring"]["motions"][0]
   assert qa["maxVertexDisplacement"]>.05 and qa["maxEdgeStretchRatio"]>=1 and qa["runtimeVerified"] is False,qa
   ag=g.Glb.load(animated); anim=ag.j["animations"][0]
   assert anim["name"]=="Idle" and anim["channels"][0]["target"]["path"]=="rotation"
+  combo=ag.j["animations"][1]; comboqa=report["rigAuthoring"]["motions"][1]
+  assert combo["name"]=="Combo" and abs(comboqa["duration"]-1.3)<1e-6 and len(comboqa["sequence"])==2
+  sampler=combo["samplers"][0]; cv=ag.accessor(sampler["output"]); ct=ag.accessor(sampler["input"])
+  assert abs(ct[-1]-1.3)<1e-6 and n.allclose(n.linalg.norm(cv,axis=1),1)
+  assert n.allclose(cv[0],cv[-1]) and n.min(n.sum(cv[1:]*cv[:-1],axis=1))>.9
+  assert all(ch["target"]["node"]!=ag.j["skins"][0]["joints"][0] for ch in combo["channels"])
+  assert comboqa["maxVertexDisplacement"]>.05 and comboqa["runtimeVerified"] is False
   vals=ag.accessor(anim["samplers"][0]["output"]); assert n.allclose(n.linalg.norm(vals,axis=1),1)
   assert n.allclose(vals[0],vals[-1]) and not n.allclose(vals[0],vals[len(vals)//2])
   assert ag.j["accessors"][ag.j["meshes"][0]["primitives"][0]["attributes"]["JOINTS_0"]]["componentType"]==5121
