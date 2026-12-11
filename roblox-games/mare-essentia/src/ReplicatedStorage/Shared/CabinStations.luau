@@ -18,13 +18,14 @@ local zones = {
 	common = { "공용 선실", 0.53, 0.79 },
 }
 local roleZone: { [string]: string } = {}
-for zone, names in {
+local rolesByZone: { [string]: { string } } = {
 	watch = { "항해사", "포수", "조타수", "부선장", "갑판장", "포술장", "계절풍 선장", "항해학교 수석", "해군 포수", "석호 항해사", "동기 도선사", "다우선 선원", "낭인 무사", "정크선 선원", "갤리온 포수", "판옥선 수군", "광산 출신 선원", "explorer", "soldier", "privateer", "pirate" },
 	repair = { "선박 목수" },
 	cargo = { "회계사", "독립 상인", "향신료 상인", "후추 농부", "은광 감독", "장부원", "베테랑 대상 상인", "농부 대표", "merchant" },
 	study = { "필사자", "해류 학자", "지식 여행자", "관측 조수" },
 	common = { "의사", "성직자", "수녀", "승려", "비구니", "순례자", "몰락 귀족", "옛 영지 시종", "pilgrim" },
-} do
+}
+for zone, names in rolesByZone do
 	for _, role in names do roleZone[role] = zone end
 end
 
