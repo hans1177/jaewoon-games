@@ -1888,9 +1888,9 @@ jobs:
             ${{ runner.temp }}/mare-frames/*.rbxm
           retention-days: 1
           if-no-files-found: error
-      - name: Upload actual Studio screenshots for one day
+      - name: Upload screenshots only for explicitly scoped Studio reviews
         id: studio_photo_artifact
-        if: ${{ !cancelled() && env.STUDIO_CAPTURE_ATTEMPTED == 'YES' && env.STUDIO_MOTION_ATOM == '' }}
+        if: ${{ !cancelled() && env.STUDIO_CAPTURE_ATTEMPTED == 'YES' && env.STUDIO_MOTION_ATOM == '' && (env.STUDIO_CANDIDATE_REF != '' || (inputs.port_batch != '' && inputs.port_batch != '0')) }}
         uses: actions/upload-artifact@v4
         with:
           name: studio-frames-${{ github.run_id }}
@@ -1957,14 +1957,12 @@ jobs:
           Remove-Item -LiteralPath $file -Force
           Write-Host 'STUDIO_LATEST_VIDEO_N_DRIVE=SAVED_AND_VERIFIED'
 
-      - name: Clean local Studio screenshots after upload
-        if: ${{ !cancelled() && (steps.studio_photo_artifact.outcome == 'success' || steps.studio_motion_artifact.outcome == 'success') }}
+      - name: Clean local Studio evidence after video save step
+        if: ${{ !cancelled() && (env.STUDIO_CAPTURE_ATTEMPTED == 'YES' || steps.studio_motion_artifact.outcome == 'success') }}
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
-          # [검사 디스크 자동 정리] 스크린샷·임시 Git 아카이브는 1일 결과물 업로드 성공 뒤에만 로컬에서 지운다.
-          # [최신 사진 갤러리] 기존 MYBOX 개인 QA 폴더에 대상·상태별 최신 실물 사진만 보존한다.
-          # 공개 Git 브랜치에 사진을 추가하지 않는다. 기존 1일 Actions 검사 증거와 로컬 정리는 유지한다.
-          # 이전 날짜별 보관물은 기존 정책대로 만료 정리하며, 신규 날짜별 중복 복사는 중단한다.
+          # Routine captures retain the verified MP4 on N:. Do not write a second photo gallery.
+          # Clean only allowlisted runner-generated scratch folders after the video step.
           $cleanRoot = [IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd('\')
           $expectedCleanRoot = [IO.Path]::GetFullPath('E:\JaewoonRobloxStudioRunner\_work\_temp').TrimEnd('\')
           if (-not [string]::Equals($cleanRoot, $expectedCleanRoot, [StringComparison]::OrdinalIgnoreCase)) {
@@ -1993,163 +1991,6 @@ jobs:
             if ($env:STUDIO_MOTION_ATOM) { return }
             $localCleanCount = 0
             $localCleanBytes = [long]0
-            $qaParent = Join-Path (Join-Path (Join-Path 'N:\' (-join ([char]0xAC1C, [char]0xC778))) 'Jaewoon3D') 'mare-essentia-qa'
-            $galleryProgram = @'
-          // Existing QA archive destination; no network service, no new execution lane.
-          const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
-          const [out, root, runId, attemptText, budgetText] = process.argv.slice(2);
-          const read = p => JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
-          const hash = p => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
-          const digest = s => crypto.createHash('sha256').update(s).digest('hex').slice(0,24);
-          const attempt = Number(attemptText), budget=Number(budgetText);
-          if (!Number.isSafeInteger(budget) || budget<0) throw Error('GALLERY_STORAGE_BUDGET_UNVERIFIED');
-          const checks = read(path.join(out,'checks.json'));
-          if (!/^[1-9]\d{4,14}$/.test(runId) || !Number.isSafeInteger(attempt) || attempt < 1 ||
-              String(checks.runId) !== runId || !/^[a-f0-9]{40}$/.test(checks.sourceRevision || '') ||
-              checks.mainFreshness !== 'CURRENT' || checks.sourceRevision !== checks.mainShaAtArchive ||
-              !['PASS','FAIL'].includes(checks.result)) {
-            console.log('STUDIO_LATEST_GALLERY=SKIP_UNVERIFIED_SOURCE_OR_RESULT'); process.exit(0);
-          }
-          if (process.env.STUDIO_CANDIDATE_REF || process.env.CAP_GAME !== 'mare-essentia') {
-            console.log('STUDIO_LATEST_GALLERY=SKIP_NON_CANONICAL'); process.exit(0);
-          }
-          const script = String(checks.scriptIdentity || '').replace(/\\/g,'/');
-          const batch = Number(checks.portBatch || 0);
-          if (!Number.isInteger(batch) || batch < 0 || batch > 525 ||
-              (!batch && !/^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/[a-z0-9_-]+\.json$/.test(script))) {
-            console.log('STUDIO_LATEST_GALLERY=SKIP_UNKNOWN_SCRIPT'); process.exit(0);
-          }
-          const stem = batch ? 'survey' : path.basename(script,'.json');
-          const names = {
-            menu:'01-\uba54\ub274',trade:'02-\uad50\uc5ed',battle:'03-\uc804\ud22c',resident:'04-\uc8fc\ubbfc',
-            ship:'05-\uc120\ubc15',motion:'06-\ubaa8\uc158',port:'07-\ud56d\uad6c',building:'08-\uac74\ucd95',
-            field:'09-\ud0d0\ud5d8',nature:'10-\uc790\uc5f0',weather:'11-\uae30\ud6c4',time:'12-\uc2dc\uac04',
-            gear:'13-\uc7a5\ube44',crew:'14-\ub3d9\ub8cc',effect:'15-\uc5f0\ucd9c',story:'16-\uc774\uc57c\uae30',
-            mobile:'17-\ubaa8\ubc14\uc77c',error:'18-\uc624\ub958',other:'19-\ubbf8\ubd84\ub958'
-          };
-          const category = target => {
-            const t = target.toLowerCase(), x = stem.toLowerCase();
-            if (/mobile|touch_bounds|hitbox|notice_overlap|small_screen/.test(t)) return 'mobile';
-            if (/motion|^pose_|^walk_|^run_|footplant|gait/.test(t)) return 'motion';
-            if (/npc|resident|hair|beard|outfit|costume|citizen/.test(t)) return 'resident';
-            if (/weather_|rain|storm|fog|snow|climate/.test(t) || batch >= 328 && batch <= 502) return 'weather';
-            if (/dawn|dusk|night|clock|timelapse|sunrise|sunset|season_/.test(t)) return 'time';
-            if (/^story_|quest|dialog|intro|^c00_start/.test(t)) return 'story';
-            if (/^ship_|^sail_|shipyard|yard_inline|^tab_yard/.test(t)) return 'ship';
-            if (/^cb\d|^b\d|^sea_|battle|combat|sparring/.test(t)) return 'battle';
-            if (/trade|^t[023]_(main|hall|haggle)|market|price/.test(t)) return 'trade';
-            if (/crew|companion|ally|follower/.test(t)) return 'crew';
-            if (/weapon|armor|equipment|accessory/.test(t)) return 'gear';
-            if (/building|house|wall|architecture|facade/.test(t)) return 'building';
-            if (/^port_|harbor|dock|plaza|street|rural/.test(t) && !/^tab_|^ui_|^qa_click_/.test(t)) return 'port';
-            if (/^field_|explor|dungeon|ruin|site_/.test(t)) return 'field';
-            if (/terrain|forest|animal|wildlife|sky|ocean|ground/.test(t)) return 'nature';
-            if (/effect|particle|vfx|^v\d|cinematic|impact/.test(t)) return 'effect';
-            if (/^tab_|^ui_|^qa_click_|^t\d|menu|popup/.test(t)) return 'menu';
-            if (batch >= 503) return 'story';
-            if (batch >= 80 && batch <= 106) return 'battle';
-            if (batch >= 20 && batch <= 79) return 'field';
-            if (batch >= 1 && batch <= 19 || batch >= 147 && batch <= 327) return 'port';
-            if (/pose|motion/.test(x)) return 'motion';
-            if (/resident|npc|hair|outfit/.test(x)) return 'resident';
-            if (/ship|sail/.test(x)) return 'ship';
-            if (/trade/.test(x)) return 'trade';
-            if (/battle|combat|cards/.test(x)) return 'battle';
-            if (/weapon|armor/.test(x)) return 'gear';
-            if (/weather|climate/.test(x)) return 'weather';
-            if (/town|port|europe/.test(x)) return 'port';
-            if (/field|regions/.test(x)) return 'field';
-            if (/facilit|ui|qa-click/.test(x)) return 'menu';
-            if (/story|quest/.test(x)) return 'story';
-            return 'other';
-          };
-          const isDir = p => { const st=fs.lstatSync(p); if (!st.isDirectory() || st.isSymbolicLink()) throw Error('GALLERY_UNSAFE_DIRECTORY'); };
-          const makeDir = p => { if (!fs.existsSync(p)) fs.mkdirSync(p); isDir(p); return p; };
-          const existingRoot = path.dirname(root);
-          isDir(existingRoot); // Existing personal Jaewoon3D QA parent must already be reachable.
-          makeDir(root);
-          const rows = Array.isArray(checks.steps) ? checks.steps : [];
-          const integrity = new Map((checks.screenshotFrameAudit?.images || []).map(f=>[f.name,f]));
-          const hashes = new Map((checks.screenshotComparison || []).map(f=>[f.name,f.sha256]));
-          let saved=0, reused=0, older=0, removed=0, skipped=0, writtenBytes=0, capacitySkipped=0;
-          for (const [name, info] of integrity) {
-            if (info.status !== 'PASS' || !/^[a-zA-Z0-9_-]{1,180}\.(?:jpg|jpeg|png)$/i.test(name)) {skipped++;continue;}
-            const matched = rows.filter(row => [...(row.screenshots || []),...(row.failureScreenshots || [])].includes(name));
-            if (matched.length !== 1) {skipped++;continue;}
-            const row=matched[0], failure=(row.failureScreenshots || []).includes(name);
-            if (!failure && (row.type!=='capture' || row.status!=='PASS')) {skipped++;continue;}
-            if (failure && row.status!=='FAIL') {skipped++;continue;}
-            const expected=hashes.get(name), from=path.join(out,name), stat=fs.lstatSync(from);
-            if (!stat.isFile() || stat.isSymbolicLink() || stat.size!==Number(info.bytes) ||
-                !/^[a-f0-9]{64}$/.test(expected || '') || hash(from)!==expected) {skipped++;continue;}
-            const target=String(row.name || 'step_'+row.step);
-            // A failed run's earlier valid photos are kept under error-run, never promoted to success.
-            const state=checks.result==='PASS'&&!failure?'success':'error';
-            const cat=failure?'error':category(target);
-            const stateDir=state==='success'?'\uc131\uacf5':'\uc624\ub958';
-            const dir=makeDir(path.join(makeDir(path.join(root,names[cat])),stateDir));
-            const rawName=path.basename(name,path.extname(name));
-            // Preserve camera/frame index; generated survey names already include the scene/variant.
-            const frameKey=failure ? 'failure_'+(rawName.match(/-\d+$/)?.[0] || '0') : rawName;
-            const scope=failure&&batch ? stem+'_'+batch : stem;
-            const identity=[scope,target,frameKey].join('|');
-            const slug=(scope+'_'+(failure?target+'_'+frameKey:rawName)).replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,85);
-            const key=slug+'-'+digest(identity);
-            const ext=path.extname(name).toLowerCase();
-            const suffix='--run-'+runId+'-'+attempt+ext;
-            const final=path.join(dir,key+suffix);
-            const prior=fs.readdirSync(dir,{withFileTypes:true}).filter(e=>e.isFile()&&!e.isSymbolicLink()&&e.name.startsWith(key+'--run-')).map(e=>{
-              const m=/--run-([1-9]\d{4,14})-(\d+)\.(?:jpg|jpeg|png)$/.exec(e.name);
-              return m?{name:e.name,run:Number(m[1]),attempt:Number(m[2])}:null;
-            }).filter(Boolean);
-            if (prior.some(p=>p.run>Number(runId)||p.run===Number(runId)&&p.attempt>attempt)) {older++;continue;}
-            if (fs.existsSync(final)) {
-              const st=fs.lstatSync(final); if (!st.isFile()||st.isSymbolicLink()||hash(final)!==expected) throw Error('GALLERY_EXISTING_HASH_MISMATCH');
-              reused++;
-            } else {
-              if(writtenBytes+stat.size>budget) {capacitySkipped++;continue;}
-              const temp=path.join(dir,key+'--copy-'+runId+'-'+attempt+'.tmp');
-              if(fs.existsSync(temp)) throw Error('GALLERY_PENDING_COPY_EXISTS');
-              try {
-                fs.copyFileSync(from,temp,fs.constants.COPYFILE_EXCL);
-                if(hash(temp)!==expected) throw Error('GALLERY_COPY_HASH_MISMATCH');
-                fs.renameSync(temp,final);
-                if(hash(final)!==expected) throw Error('GALLERY_FINAL_HASH_MISMATCH');
-                saved++; writtenBytes+=stat.size;
-              } finally {if(fs.existsSync(temp)) fs.unlinkSync(temp);}
-            }
-            // Retire only an older verified slot after its replacement has been checked.
-            for(const p of prior) if(p.name!==path.basename(final) &&
-                (p.run<Number(runId)||p.run===Number(runId)&&p.attempt<attempt)) {
-              fs.unlinkSync(path.join(dir,p.name));removed++;
-            }
-          }
-          console.log('STUDIO_LATEST_GALLERY=LOCAL_HASH_VERIFIED_CLOUD_UNVERIFIED SAVED='+saved+' REUSED='+reused+' OLDER='+older+' REMOVED='+removed+' SKIPPED='+skipped+' CAPACITY_SKIPPED='+capacitySkipped);
-          if (capacitySkipped) console.log('STUDIO_LATEST_GALLERY=PARTIAL_FREE_SPACE_LIMIT');
-          '@
-            # Reuse the existing private MYBOX destination. Do not publish photos to Git.
-            try {
-              if (-not (Test-Path -LiteralPath 'N:\' -PathType Container) -or ([IO.DriveInfo]::new('N:\')).AvailableFreeSpace -le 2GB -or ([IO.DriveInfo]::new('C:\')).AvailableFreeSpace -le 1GB) {
-                throw 'STUDIO_LATEST_GALLERY_MYBOX_UNAVAILABLE'
-              }
-              $parent = Split-Path -Parent $qaParent
-              if (-not (Test-Path -LiteralPath $parent -PathType Container)) { throw 'STUDIO_LATEST_GALLERY_PARENT_MISSING' }
-              if (-not (Test-Path -LiteralPath $qaParent -PathType Container)) { New-Item -ItemType Directory -Path $qaParent -ErrorAction Stop | Out-Null }
-              $program = Join-Path $cleanRoot "studio-latest-$env:GITHUB_RUN_ID.cjs"
-              try {
-                [IO.File]::WriteAllText($program,$galleryProgram,[Text.UTF8Encoding]::new($false))
-                $budget = [long][Math]::Min(([IO.DriveInfo]::new('N:\')).AvailableFreeSpace - 2GB, ([IO.DriveInfo]::new('C:\')).AvailableFreeSpace - 1GB)
-                & node $program (Join-Path $cleanRoot 'mare-frames') (Join-Path $qaParent 'latest') $env:GITHUB_RUN_ID $env:GITHUB_RUN_ATTEMPT ([string]$budget)
-                if ($LASTEXITCODE -ne 0) { throw 'STUDIO_LATEST_GALLERY_WRITE_FAILED' }
-              } finally { Remove-Item -LiteralPath $program -Force -ErrorAction SilentlyContinue }
-              # Only retire legacy dated folders under the existing retention rule, never latest.
-              $old = (Get-Date).AddDays(-14).ToString('yyyyMMdd')
-              foreach ($day in @(Get-ChildItem -LiteralPath $qaParent -Directory -ErrorAction SilentlyContinue)) {
-                if ($day.Name -match '^\d{8}$' -and $day.Name -lt $old -and -not ($day.Attributes -band [IO.FileAttributes]::ReparsePoint)) { Remove-Item -LiteralPath $day.FullName -Recurse -Force -ErrorAction SilentlyContinue }
-              }
-            } catch {
-              Write-Warning "STUDIO_LATEST_GALLERY=UNVERIFIED:$($_.Exception.Message)"
-            }
             foreach ($name in @('mare-frames','mare-first-attempt','mare-publish','mare-autopilot-publish','mare-baseline-photos')) {
               $folder = Join-Path $cleanRoot $name
               if (-not (Test-Path -LiteralPath $folder -PathType Container)) { continue }
@@ -2168,7 +2009,7 @@ jobs:
                 Write-Warning "STUDIO_LOCAL_EVIDENCE_CLEAN_FAILED=$name"
               }
             }
-            Write-Host 'STUDIO_QA_MYBOX_ARCHIVE=LATEST_BY_TARGET_AND_STATUS'
+            Write-Host 'STUDIO_QA_MYBOX_PHOTO_ARCHIVE=DISABLED'
             Write-Host "STUDIO_LOCAL_EVIDENCE_CLEANED_FOLDERS=$localCleanCount"
             Write-Host "STUDIO_LOCAL_EVIDENCE_CLEANED_MB=$([math]::Round($localCleanBytes/1MB,2))"
             Write-Host "STUDIO_E_DRIVE_FREE_MB_AFTER_ARCHIVE=$([math]::Round(([IO.DriveInfo]::new('E:\')).AvailableFreeSpace/1MB,2))"
