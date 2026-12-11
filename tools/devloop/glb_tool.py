@@ -1819,6 +1819,16 @@ def rig(src, out, game, skeleton):
             damping=float(entry.get("damping",.65))
             gain=float(entry.get("gain",.6))
             limit=float(entry.get("limitDegrees",45))
+            gravity_strength=float(entry.get("gravityStrength",0.))
+            inertia_strength=float(entry.get("inertiaStrength",0.))
+            gravity_direction=np.asarray(entry.get("gravityDirection",[0.,-1.,0.]),float)
+            rest_direction=np.asarray(entry.get("restDirection",[0.,1.,0.]),float)
+            if (not math.isfinite(gravity_strength) or not 0<=gravity_strength<=2
+                    or not math.isfinite(inertia_strength) or not 0<=inertia_strength<=2
+                    or gravity_direction.shape!=(3,) or rest_direction.shape!=(3,)
+                    or not np.isfinite(gravity_direction).all() or not np.isfinite(rest_direction).all()
+                    or min(np.linalg.norm(gravity_direction),np.linalg.norm(rest_direction))<1e-8):
+                raise ValueError("중력·관성 방향 또는 강도 범위 오류")
             if (driver not in names or follower not in names or follower=="Root" or follower==driver
                     or axis.shape!=(3,) or not np.isfinite(axis).all() or np.linalg.norm(axis)<1e-8
                     or not all(math.isfinite(v) for v in (frequency,damping,gain,limit))
@@ -1842,6 +1852,34 @@ def rig(src, out, game, skeleton):
             angle=np.unwrap(2*np.arctan2(drive[:,:3]@axis,drive[:,3]))
             target=angle*gain
             cap=math.radians(limit)
+            gravity_bias=np.zeros(len(times))
+            inertia_bias=np.zeros(len(times))
+            if gravity_strength or inertia_strength:
+                # 부모 좌표계의 움직임을 월드 중력 및 피벗 가속도와 비교한다.
+                # 중력 강도는 정규화된 제작용 계수이며 로블록스 실시간 질량/중력값이 아니다.
+                gravity_direction/=np.linalg.norm(gravity_direction)
+                rest_direction-=axis*(axis@rest_direction)
+                if np.linalg.norm(rest_direction)<1e-8:
+                    raise ValueError("보조 물리 기준 방향과 회전축 평행")
+                rest_direction/=np.linalg.norm(rest_direction)
+                parent_node=joint_start+parents[fi]
+                worlds=[scene.world(scene.sample(anim,float(t))) for t in times]
+                rotations=np.asarray([w[parent_node][:3,:3] for w in worlds])
+                pivots=np.asarray([w[fn][:3,3] for w in worlds])
+                dt=float(times[1]-times[0])
+                if clip.get("loop") is True:
+                    core=pivots[:-1]
+                    acc=(np.roll(core,-1,axis=0)-2*core+np.roll(core,1,axis=0))/(dt*dt)
+                    acc=np.vstack((acc,acc[0]))
+                else:
+                    acc=np.gradient(np.gradient(pivots,dt,axis=0),dt,axis=0)
+                # 외형 크기로 정규화한 가속도 반대 방향의 관성 지연.
+                gravity_local=np.einsum("nji,j->ni",rotations,gravity_direction)
+                inertia_local=np.einsum("nji,nj->ni",rotations,-acc/max(extent,1e-8))
+                gravity_bias=gravity_strength*np.cross(rest_direction,gravity_local)@axis
+                inertia_bias=inertia_strength*np.cross(rest_direction,np.clip(inertia_local,-4,4))@axis
+                # 과도한 목표 회전을 제한하고 원래 스프링 적분 경로를 그대로 사용.
+                target+=np.clip(gravity_bias,-cap,cap)+np.clip(inertia_bias,-cap,cap)
             target=np.clip(target,-cap,cap)
             omega=2*np.pi*frequency
             def advance(x,v,a,b,dt):
@@ -1890,6 +1928,9 @@ def rig(src, out, game, skeleton):
             secondary_info.append({"driver":driver,"joint":follower,"frequency":frequency,
                                    "damping":damping,"gain":gain,"peakDegrees":float(np.rad2deg(np.max(np.abs(values)))),
                                    "meanLagDegrees":float(np.rad2deg(np.mean(np.abs(values-target)))),
+                                   "gravityStrength":gravity_strength,"inertiaStrength":inertia_strength,
+                                   "peakGravityBiasDegrees":float(np.rad2deg(np.max(np.abs(gravity_bias)))),
+                                   "peakInertiaBiasDegrees":float(np.rad2deg(np.max(np.abs(inertia_bias)))),
                                    "method":"DAMPED_ANGULAR_SPRING","runtimeVerified":False})
         if not moving:
             raise ValueError("실제 스킨 관절 움직임 없는 모션")
