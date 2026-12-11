@@ -495173,11 +495173,167 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_4b9c30627552490716fae99a",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18248",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "28113ea3cc1551ede669a5ed922701d079a0f547",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18248,
+        "baseBranch": "main",
+        "headBranch": "vibe/mare-wiki-multi-region-content",
+        "baseSha": "28113ea3cc1551ede669a5ed922701d079a0f547",
+        "headSha": "0df4b8bd0f39d4d9bce3adcd9f1305fb647cdfc1",
+        "mergeCommitSha": "2247458b4a08045959af1f5ec58a35345f4a40cb",
+        "mergedAt": "2026-12-11T04:46:32Z",
+        "authorLogin": "hans1177",
+        "titleHash": "6e78d2ecb0970b95126c71f4f96b0e352089b53721c30f5f885ca4f86b08cefe",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/mare-wiki-multi-region-content",
+        "candidateSha": "0df4b8bd0f39d4d9bce3adcd9f1305fb647cdfc1"
+      },
+      "changeStats": {
+        "changedFileCount": 26,
+        "codingRelevantFileCount": 16,
+        "addedLineCount": 861,
+        "deletedLineCount": 67,
+        "changedFiles": [
+          ".github/workflows/devloop-gates.yml",
+          "qa/company-development-roblox-studio-local-play.test.mjs",
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_arabian_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_arabian_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_channel_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_channel_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_iberian_atlantic_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_iberian_atlantic_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_malacca_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_malacca_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_west_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_west_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/lisbon_bld_dock_shed.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/lisbon_bld_dock_shed.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/lisbon_bld_house_row.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/lisbon_bld_house_row.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_baltic_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_baltic_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_biscay_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_biscay_near.glb.license.json",
+          "roblox-games/mare-essentia/docs/RULES.md",
+          "roblox-games/mare-essentia/tools/encyclopedia-wiki-bake.py",
+          "roblox-games/mare-essentia/tools/encyclopedia-wiki-sources.json",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-gates.yml",
+          "qa/company-development-roblox-studio-local-play.test.mjs",
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_arabian_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_channel_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_iberian_atlantic_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_malacca_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_west_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/lisbon_bld_dock_shed.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/lisbon_bld_house_row.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_baltic_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_biscay_near.glb.license.json",
+          "roblox-games/mare-essentia/tools/encyclopedia-wiki-bake.py",
+          "roblox-games/mare-essentia/tools/encyclopedia-wiki-sources.json",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18248",
+        "merge-commit:2247458b4a08045959af1f5ec58a35345f4a40cb",
+        "base-main:28113ea3cc1551ede669a5ed922701d079a0f547"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3753
+    "total": 3754
   }
 }
