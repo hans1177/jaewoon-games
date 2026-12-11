@@ -2115,7 +2115,12 @@
      "Naval/sea_arabian_near",
      "Naval/sea_baltic_near",
      "Naval/sea_biscay_near",
+     "Naval/sea_caribbean_near",
+     "Naval/sea_japan_sea_near",
+     "Naval/sea_malabar_near",
      "Naval/sea_malacca_near",
+     "Naval/sea_north_atlantic_america_near",
+     "Naval/sea_pacific_south_america_near",
      "Naval/sekibune-custom",
      "Naval/sekibune-v5",
      "Naval/sekibune-v5-mobile",
@@ -2934,13 +2939,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 28,
-    "RESOLVE_DYNAMIC_SLOT": 1594,
+    "RESOLVE_DYNAMIC_SLOT": 1599,
     "STATIC_REFERENCE_FOUND": 622
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1594,
+   "dynamicPrefixCandidateCount": 1599,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3012,7 +3017,7 @@
      "unresolvedReferenceCount": 0
     },
     "Naval": {
-     "dynamicPrefixCandidateCount": 146,
+     "dynamicPrefixCandidateCount": 151,
      "literalOrPlacementReferenceCount": 54,
      "unresolvedReferenceCount": 0
     },
@@ -3079,8 +3084,8 @@
  },
  "registry": {
   "used": 380,
-  "registered": 2244,
-  "unused": 1864
+  "registered": 2249,
+  "unused": 1869
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -3209,12 +3214,12 @@
    },
    "music_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:27501",
+    "staticReference": "src/StarterPlayer/Game.client.luau:27511",
     "explicitDemand": false
    },
    "music_story_palace": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:27307",
+    "staticReference": "src/StarterPlayer/Game.client.luau:27317",
     "explicitDemand": false
    },
    "music_story_ruins": {
@@ -3229,7 +3234,7 @@
    },
    "music_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:27177",
+    "staticReference": "src/StarterPlayer/Game.client.luau:27187",
     "explicitDemand": false
    },
    "music_wonder_nature": {
@@ -3404,7 +3409,7 @@
    },
    "sfx_deck_step_alt": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:24122",
+    "staticReference": "src/StarterPlayer/Game.client.luau:24132",
     "explicitDemand": false
    },
    "sfx_equipment_wear": {
@@ -3584,7 +3589,7 @@
    },
    "sfx_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:27483",
+    "staticReference": "src/StarterPlayer/Game.client.luau:27493",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
@@ -113919,9 +113924,9 @@
    "siteCount": 592,
    "questBriefCount": 37,
    "planned": 673,
-   "registeredModelRights": 6,
-   "heldUnverified": 105,
-   "missingOriginal": 562,
+   "registeredModelRights": 11,
+   "heldUnverified": 104,
+   "missingOriginal": 558,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
    "seas": [
@@ -114105,9 +114110,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_caribbean_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_caribbean_mid",
@@ -114230,9 +114235,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_japan_sea_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_japan_sea_mid",
@@ -114255,9 +114260,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_malabar_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_malabar_mid",
@@ -114355,9 +114360,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_north_atlantic_america_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_north_atlantic_america_mid",
@@ -114430,9 +114435,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_pacific_south_america_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_pacific_south_america_mid",
@@ -115578,9 +115583,9 @@
     {
      "siteId": "auto_mystery_mys_bermuda",
      "assetKey": "Terrain/field_auto_mystery_mys_bermuda",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "auto_mystery_mys_flannan",
@@ -115655,9 +115660,9 @@
     {
      "siteId": "auto_mystery_mys_sargasso",
      "assetKey": "Terrain/field_auto_mystery_mys_sargasso",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "auto_mystery_mys_stone_circle",
@@ -115676,9 +115681,9 @@
     {
      "siteId": "auto_myth_bergen_high",
      "assetKey": "Terrain/field_auto_myth_bergen_high",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "auto_myth_copenhagen_mid",
@@ -116551,9 +116556,9 @@
     {
      "siteId": "cape_good_hope",
      "assetKey": "Terrain/field_cape_good_hope",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "cape_table_mountain",
