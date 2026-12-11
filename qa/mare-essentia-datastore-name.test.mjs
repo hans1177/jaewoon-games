@@ -5187,8 +5187,12 @@ test('Mare voyage camera stays outside the scaled ship envelope without changing
   assert.ok(voyage.indexOf('local cameraFit') < voyage.indexOf('while not skipped and dist < total'));
   const camera=voyage.slice(voyage.indexOf('-- [항해 카메라] 실제 선박 경계 밖'),voyage.indexOf('ui(k, t)',voyage.indexOf('-- [항해 카메라] 실제 선박 경계 밖')));
   assert.match(camera,/local aspect = math\.max\(0\.25, camera\.ViewportSize\.X \/ math\.max\(1, camera\.ViewportSize\.Y\)\)/);
-  assert.match(camera,/CFrame\.new\(-cameraFit\.back \/ math\.min\(1, aspect\), cameraFit\.height, 0\)/);
-  assert.match(camera,/CFrame\.new\(cameraFit\.ahead, cameraFit\.focusY \+/);
+  assert.match(camera,/local distance = cameraFit\.back \/ math\.min\(1, aspect\)/);
+  assert.match(camera,/local cinematic = not manual and not helm/);
+  assert.match(camera,/-distance \* \(if cinematic then 0\.86 else 1\)/);
+  assert.match(camera,/if cinematic then distance \* 0\.51 else 0/);
+  assert.match(camera,/cameraFit\.ahead \* \(if cinematic then 0\.45 else 1\)/);
+  assert.match(camera,/cameraFit\.focusY \+/);
   assert.match(camera,/CFrame\.lookAt\(back\.Position \+ shakeOff/);
   assert.match(camera,/bankRoll \* 0\.55/);
   assert.match(voyage,/Rings\.hit\(r, lat\)/);
@@ -5197,10 +5201,19 @@ test('Mare voyage camera stays outside the scaled ship envelope without changing
     const radius=Math.hypot(length,width,height)*0.5+offset;
     for(const aspect of [0.45,0.6,1,1.88,2.35]){
       const back=Math.max(36,radius*2.0+6)/Math.min(1,aspect);
-      assert.ok(back-2.2>radius+8,'선박 회전 및 최대 흔들림 후에도 선체 경계 밖');
+      for(const cinematic of [false,true]){
+      const x=-back*(cinematic?.86:1),z=cinematic?back*.51:0;
+      const y=Math.max(13,height*.75+8,radius*.6+10);
+      const distance=Math.hypot(x,y,z);
+      assert.ok(distance-2.2>radius+8,'선박 회전 및 최대 흔들림 후에도 선체 경계 밖');
       const halfFov=33.5*Math.PI/180;
       const horizontal=Math.atan(Math.tan(halfFov)*aspect);
-      assert.ok(Math.asin(radius/(back-2.2))<Math.min(halfFov,horizontal),'선체 경계의 각반경은 가로·세로 화각보다 작다');
+      const ahead=Math.max(4,radius*.18)*(cinematic?.45:1);
+      const targetLength=Math.hypot(ahead-x,y,z);
+      const cos=((-x)*(ahead-x)+y*y+z*z)/(distance*targetLength);
+      const offsetAngle=Math.acos(Math.min(1,Math.max(-1,cos)));
+      assert.ok(Math.asin(radius/(distance-2.2))+offsetAngle<Math.min(halfFov,horizontal),'선체 각반경과 시선 오차가 화각 안');
+      }
     }
   }
 });
