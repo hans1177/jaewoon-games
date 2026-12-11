@@ -5548,7 +5548,12 @@ test('청동 원화와 프레임의 최초·재선택 상태를 같은 기준으
   const source=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
   const tabs=source.slice(source.indexOf('function H.renderTabs()'),source.indexOf('-- 모든 시설 창 오른쪽 위 모서리의 × 닫기 버튼'));
   const buttons=source.slice(source.indexOf('local function mkButton('),source.indexOf('local function mkRow('));
-  assert.equal((tabs.match(/rim\.Transparency = if selected then 0\.12 else 0\.55/g)||[]).length,2);
+  // 최초·재선택 모두 투명 원화의 원형 테두리를 숨기며 선택 상태는 별도 표식으로 유지한다.
+  assert.equal((tabs.match(/rim\.Transparency = 1/g)||[]).length,2);
+  assert.doesNotMatch(tabs,/round\.Parent = icon/);
+  assert.doesNotMatch(source,/kind == "Glyph"|GlyphShape|GlyphOutline/);
+  assert.match(tabs,/underline\.Visible = selected/);
+  assert.match(tabs,/marker\.Visible = selected/);
   assert.equal((tabs.match(/grain\.ImageTransparency = if selected then 0\.55 else 0\.58/g)||[]).length,2);
   assert.match(buttons,/if grain and parent ~= H\.tabStrip then/);
   assert.match(buttons,/bookMaterial\(b, if parent == H\.tabStrip or back then "leather" else "parchment", 148\)/);
