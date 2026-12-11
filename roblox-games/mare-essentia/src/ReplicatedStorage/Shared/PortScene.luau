@@ -12461,16 +12461,17 @@ function PortScene.build(info, onFacility)
 		local noon = math.max(0, 1 - math.abs(clock - 12) / 4)
 		Lighting.ClockTime = clock
 		Lighting.Brightness = 0.46 + 1.52 * day + season.sun * noon + 0.51 * night
-		Lighting.Ambient = C(75, 80, 102):Lerp(C(37, 44, 72):Lerp(look.amb, 0.62), day)
-		Lighting.OutdoorAmbient = C(83, 91, 117):Lerp(look.amb, day)
+		-- 야간 건물·주민의 원본 색을 남기면서 등불과 달빛의 명암을 유지한다.
+		Lighting.Ambient = C(88, 88, 103):Lerp(C(37, 44, 72):Lerp(look.amb, 0.62), day)
+		Lighting.OutdoorAmbient = C(94, 98, 118):Lerp(look.amb, day)
 		Lighting.ColorShift_Top = C(244, 248, 255):Lerp(C(255, 190, 136), dusk * 0.72)
 		atmos.Color = C(79, 92, 127):Lerp(look.haze, day):Lerp(C(241, 177, 137), dusk * 0.43)
 		atmos.Density = look.dens + dawn * 0.12 + (if cold and seasonIndex == 1 then 0.07 else 0)
 		atmos.Glare = season.sun * day * noon
-		atmos.Haze = season.haze + dawn * 1.5
+		atmos.Haze = season.haze * (1 - night * 0.22) + dawn * 1.5
 		if grade then
-			grade.TintColor = C(193, 214, 253):Lerp(season.tint, day):Lerp(C(255, 220, 192), dusk * 0.35)
-			grade.Saturation = 0.09 - night * 0.16
+			grade.TintColor = C(218, 226, 244):Lerp(season.tint, day):Lerp(C(255, 220, 192), dusk * 0.35)
+			grade.Saturation = 0.09 - night * 0.10
 			grade.Contrast = 0.04 - 0.03 * night
 		end
 		if bloom then
