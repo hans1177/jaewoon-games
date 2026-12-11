@@ -7183,6 +7183,11 @@ function FieldScene.start(opts)
 				local bow = wpn.family == "bow"
 				local longGun = wpn.motion == "RIFLE"
 				local pistol = wpn.motion == "PISTOL"
+				-- 게임용 포즈의 준비·해제 박자만 조정한다. 실제 타격 시계와 별개다.
+				local draw = if firing and bow then math.sin(math.clamp(progress / 0.34, 0, 1) * math.pi / 2) ^ 2
+					* (1 - math.sin(math.clamp((progress - 0.34) / 0.25, 0, 1) * math.pi / 2) ^ 2) else 0
+				local settle = if firing and crossbow then math.sin(math.clamp((progress - 0.54) / 0.46, 0, 1) * math.pi) ^ 2 else 0
+				local shoulderKick = if firing and longGun then math.sin(math.clamp((progress - 0.27) / 0.25, 0, 1) * math.pi) ^ 2 else 0
 				-- [기본 사격 팔 역전 보정] FM.sample이 이미 원거리 조준 팔을 만든 뒤 같은 어깨에
 				-- 음수 피치를 곱하던 중복 누적이 활/석궁의 팔을 등 뒤로 돌렸다.
 				-- 사격 중에는 공용 콤보 위에 더하지 않고 실제 R15 전방 견착 목표각으로 직접 수렴한다.
@@ -7192,11 +7197,11 @@ function FieldScene.start(opts)
 					canon.UpperArmR = (canon.UpperArmR or id):Lerp(
 						CFrame.Angles(-0.79 * poseWeight + 0.16 * recoil - 0.06 * recover, 0.04, 0.10), gripBlend)
 					canon.UpperArmL = (canon.UpperArmL or id):Lerp(
-						CFrame.Angles(-0.88 * poseWeight, -0.11, -0.14), gripBlend)
+						CFrame.Angles(-0.88 * poseWeight + 0.16 * settle, -0.11, -0.14), gripBlend)
 					canon.ForearmR = (canon.ForearmR or id):Lerp(
 						CFrame.Angles(-0.44 * poseWeight + 0.18 * recoil, 0, 0), gripBlend)
 					canon.ForearmL = (canon.ForearmL or id):Lerp(
-						CFrame.Angles(-0.54 * poseWeight + 0.07 * recover, 0, 0), gripBlend)
+						CFrame.Angles(-0.54 * poseWeight + 0.07 * recover + 0.14 * settle, 0, 0), gripBlend)
 					canon.HandL = (canon.HandL or id):Lerp(CFrame.Angles(-0.13 * poseWeight, 0, -0.04), gripBlend)
 					canon.HandR = (canon.HandR or id):Lerp(
 						CFrame.Angles(0.18 * recoil - 0.11 * recover, 0, 0), gripBlend)
@@ -7211,18 +7216,20 @@ function FieldScene.start(opts)
 						CFrame.Angles(-0.14 * poseWeight, 0, 0), gripBlend)
 					canon.HandL = (canon.HandL or id):Lerp(CFrame.Angles(-0.12 * poseWeight, 0, 0), gripBlend)
 					canon.UpperArmR = (canon.UpperArmR or id):Lerp(
-						CFrame.Angles(-0.70 * poseWeight - 0.19 * press + 0.22 * recoil, 0.27 * poseWeight, 0.24), gripBlend)
+						CFrame.Angles(-0.70 * poseWeight - 0.12 * press + 0.19 * recoil, 0.27 * poseWeight + 0.20 * draw, 0.24), gripBlend)
 					canon.ForearmR = (canon.ForearmR or id):Lerp(
-						CFrame.Angles(-0.66 * poseWeight - 0.14 * press + 0.33 * recoil + 0.08 * recover, 0.08, 0), gripBlend)
+						CFrame.Angles(-0.66 * poseWeight - 0.32 * draw + 0.33 * recoil + 0.08 * recover, 0.08, 0), gripBlend)
 					canon.HandR = (canon.HandR or id):Lerp(
 						CFrame.Angles(-0.12 * press + 0.26 * recoil + 0.11 * recover, 0.08, 0), gripBlend)
 					canon.Chest = (canon.Chest or id) * CFrame.Angles(0, 0.08 * poseWeight, 0)
 					canon.Head = (canon.Head or id) * CFrame.Angles(-0.04 * poseWeight, -0.07 * poseWeight, 0)
 				elseif longGun then
-					canon.UpperArmL = (canon.UpperArmL or id) * CFrame.Angles(-0.65 * poseWeight, 0, -0.18)
-					canon.UpperArmR = (canon.UpperArmR or id) * CFrame.Angles(-0.69 * poseWeight + 0.21 * recoil - 0.08 * recover, 0, 0.13)
-					canon.ForearmL = (canon.ForearmL or id) * CFrame.Angles(-0.42 * poseWeight + 0.10 * recover, 0, 0)
-					canon.ForearmR = (canon.ForearmR or id) * CFrame.Angles(-0.42 * poseWeight + 0.24 * recoil - 0.11 * recover, 0, 0)
+					local gripBlend = if firing then 1 else (if traveling then 0.32 else 0.66)
+					canon.UpperArmL = (canon.UpperArmL or id):Lerp(CFrame.Angles(-0.85 * poseWeight + 0.12 * recover, -0.08, -0.16), gripBlend)
+					canon.UpperArmR = (canon.UpperArmR or id):Lerp(CFrame.Angles(-0.80 * poseWeight + 0.25 * shoulderKick - 0.10 * recover, 0.04, 0.10), gripBlend)
+					canon.ForearmL = (canon.ForearmL or id):Lerp(CFrame.Angles(-0.36 * poseWeight + 0.12 * recover, 0, 0), gripBlend)
+					canon.ForearmR = (canon.ForearmR or id):Lerp(CFrame.Angles(-0.57 * poseWeight + 0.25 * shoulderKick - 0.10 * recover, 0, 0), gripBlend)
+					canon.Chest = (canon.Chest or id) * CFrame.Angles(0.12 * shoulderKick, 0, 0)
 				elseif pistol or wpn.family == "firearm" then
 					canon.UpperArmR = (canon.UpperArmR or id) * CFrame.Angles(-0.80 * poseWeight + 0.25 * recoil - 0.10 * recover, 0, 0.08)
 					canon.ForearmR = (canon.ForearmR or id) * CFrame.Angles(-0.48 * poseWeight + 0.30 * recoil - 0.13 * recover, 0, 0)
@@ -7233,7 +7240,7 @@ function FieldScene.start(opts)
 			end
 			-- [연타 관성] 무기 프로필별 두 번째/세 번째 시각 동작에 발 디딤과 팔꿈치 회수를 얹는다.
 			-- CommonMotion 원본 타격 동작에만 아주 짧은 보정으로 적용, 공격력·속도·사거리에는 영향 없음.
-			if swingKind and swingCombo and slashIdx >= 2 then
+			if swingKind and swingCombo and slashIdx >= 2 and not wpn.ranged then
 				local p = math.clamp((os.clock() - swingT0) / math.max(swingDur, 0.05), 0, 1)
 				local pulse = math.sin(p * math.pi)
 				local side = if slashIdx % 2 == 0 then -1 else 1
@@ -7373,83 +7380,7 @@ function FieldScene.start(opts)
 					canon.ForearmL = (canon.ForearmL or id) * CFrame.Angles(-0.39 * shoulder + 0.30 * finish, 0, -side * 0.15 * finish)
 					canon.ThighL = (canon.ThighL or id) * CFrame.Angles(-0.24 * step + 0.32 * finish, 0, -side * 0.14 * step)
 					canon.ShinL = (canon.ShinL or id) * CFrame.Angles(0.40 * step - 0.24 * finish, 0, 0)
-				elseif wpn.ranged then
-					-- [원거리 영화식 2·3연타] 팔·허리·무릎·발끝이 좌우로 번갈아 움직인다.
-					-- 실제 충돌체/서버 위치/명중 횟수는 바꾸지 않고 R15 관절만 넓게 흔든다.
-					local bow = family == "bow"
-					local crossbow = wpn.motion == "CROSSBOW"
-					local rifle = wpn.motion == "RIFLE"
-					local drop = if slashIdx == 3 then 1 elseif slashIdx >= 7 then 1.1 else 0.65
-					-- [모션의 시간차] 지지발/골반이 먼저 회전하고, 어깨가 따라오며, 손목은 마지막 격발에 튕긴다.
-					local plant = math.sin(math.clamp(p / 0.58, 0, 1) * math.pi)
-					local shoulder = math.sin(math.clamp((p - 0.08) / 0.72, 0, 1) * math.pi)
-					local trigger = math.sin(math.clamp((p - 0.26) / 0.55, 0, 1) * math.pi)
-					canon.Spine = (canon.Spine or id) * CFrame.Angles(-0.32 * drop * plant, side * 0.52 * plant, -side * 0.24 * plant)
-					canon.Chest = (canon.Chest or id) * CFrame.Angles(-0.21 * shoulder, -side * 0.56 * shoulder, side * 0.26 * shoulder)
-					-- 고개는 허리가 돌아가도 목표 방향을 더 늦게 따라가고, 사격 직후에 회수한다.
-					canon.Head = (canon.Head or id) * CFrame.Angles(0.12 * trigger, side * (0.39 * shoulder - 0.15 * trigger), 0)
-					canon.ThighL = (canon.ThighL or id) * CFrame.Angles(-0.61 * drop * plant, 0, -0.17 * plant)
-					canon.ThighR = (canon.ThighR or id) * CFrame.Angles(0.53 * drop * plant, 0, 0.18 * plant)
-					canon.ShinL = (canon.ShinL or id) * CFrame.Angles(0.59 * drop * plant, 0, 0)
-					canon.ShinR = (canon.ShinR or id) * CFrame.Angles(-0.31 * drop * plant, 0, 0)
-					canon.FootL = (canon.FootL or id) * CFrame.Angles(0.23 * plant, 0, -side * 0.12 * plant)
-					canon.FootR = (canon.FootR or id) * CFrame.Angles(-0.28 * plant, 0, side * 0.14 * plant)
-					-- [원거리 공중연사 발놀림] 낮은 슬라이드는 축다리를 뻗고, 공중 사격은 양무릎을 늦게 회수.
-					if slashIdx == 5 or slashIdx == 7 then
-						canon.ThighL = (canon.ThighL or id) * CFrame.Angles(0.42 * plant - 0.16 * trigger, 0, side * 0.15 * plant)
-						canon.ThighR = (canon.ThighR or id) * CFrame.Angles(-0.74 * plant + 0.27 * trigger, 0, 0)
-						canon.FootL = (canon.FootL or id) * CFrame.Angles(-0.39 * plant + 0.20 * trigger, 0, 0)
-					elseif (slashIdx == 6 or slashIdx == 8 or slashIdx == 9) and not crossbow and not rifle then
-						canon.ThighL = (canon.ThighL or id) * CFrame.Angles(-0.79 * plant + 0.27 * trigger, 0, -side * 0.18 * plant)
-						canon.ThighR = (canon.ThighR or id) * CFrame.Angles(-0.41 * plant + 0.28 * trigger, 0, side * 0.19 * plant)
-						canon.ShinL = (canon.ShinL or id) * CFrame.Angles(0.82 * plant - 0.34 * trigger, 0, 0)
-						canon.UpperArmL = (canon.UpperArmL or id) * CFrame.Angles(-0.30 * plant + 0.24 * trigger, 0, -side * 0.30 * plant)
-					end
-					if slashIdx >= 4 then
-						-- [4~10회 연사] 골반과 어깨를 반대로 열고 반대손을 목표선으로 빠르게 복귀.
-						local turn = if slashIdx % 2 == 0 then 1 else -1
-						local finalWeight = if slashIdx == 10 then 1.65 else 1
-						canon.Spine = (canon.Spine or id) * CFrame.Angles(-0.24 * plant, turn * 0.39 * plant, turn * 0.22 * plant)
-						canon.Chest = (canon.Chest or id) * CFrame.Angles(-0.19 * shoulder, -turn * 0.42 * shoulder, -turn * 0.15 * shoulder)
-						canon.ThighR = (canon.ThighR or id) * CFrame.Angles(-0.41 * finalWeight * plant, 0, turn * 0.20 * plant)
-						canon.ShinR = (canon.ShinR or id) * CFrame.Angles(0.46 * finalWeight * plant, 0, 0)
-						canon.HandL = (canon.HandL or id) * CFrame.Angles(-0.33 * shoulder, turn * 0.18 * shoulder, 0)
-						canon.HandR = (canon.HandR or id) * CFrame.Angles(0.33 * trigger, -turn * 0.20 * trigger, 0)
-						-- [10타 연속 사격 착지] 방아쇠 손목·고개는 앞발 접지 뒤 차례로 조준선에 복귀.
-						if slashIdx == 10 then
-							local land = math.sin(math.clamp((p - 0.58) / 0.42, 0, 1) * math.pi)
-							canon.Head = (canon.Head or id) * CFrame.Angles(-0.12 * shoulder + 0.19 * land, -turn * 0.16 * trigger, 0)
-							canon.ForearmL = (canon.ForearmL or id) * CFrame.Angles(-0.15 * shoulder + 0.24 * land, 0, 0)
-							canon.FootL = (canon.FootL or id) * CFrame.Angles(-0.28 * plant + 0.27 * land, 0, -turn * 0.12 * land)
-							canon.HandR = (canon.HandR or id) * CFrame.Angles(0.31 * trigger - 0.24 * land, 0, 0)
-						end
-					end
-					if bow then
-						-- 활: 몸을 크게 열고 시위 팔을 뒤로 빼며 좌우 교차 사격.
-						canon.UpperArmL = (canon.UpperArmL or id) * CFrame.Angles(-0.30 * shoulder, 0, -side * 0.24 * shoulder)
-						canon.ForearmL = (canon.ForearmL or id) * CFrame.Angles(-0.20 * shoulder, 0, 0)
-						canon.ForearmR = (canon.ForearmR or id) * CFrame.Angles(-0.41 * shoulder + 0.27 * trigger, side * 0.30 * shoulder, 0)
-						canon.HandR = (canon.HandR or id) * CFrame.Angles(0.45 * trigger, 0, side * 0.27 * trigger)
-					elseif crossbow then
-						-- 석궁: 양손 수평 견착 유지, 측면 빠른 격발과 반동.
-						canon.UpperArmL = (canon.UpperArmL or id) * CFrame.Angles(-0.28 * shoulder, -side * 0.14 * shoulder, 0)
-						canon.UpperArmR = (canon.UpperArmR or id) * CFrame.Angles(-0.38 * shoulder + 0.30 * trigger, side * 0.12 * shoulder, 0)
-						canon.ForearmL = (canon.ForearmL or id) * CFrame.Angles(-0.16 * shoulder, 0, -0.05 * shoulder)
-						canon.ForearmR = (canon.ForearmR or id) * CFrame.Angles(0.36 * trigger, 0, 0)
-						canon.HandR = (canon.HandR or id) * CFrame.Angles(0.21 * trigger, 0, 0)
-					elseif rifle then
-						-- 장총: 견착한 채 어깨와 허리가 다른 방향으로 역회전.
-						canon.UpperArmL = (canon.UpperArmL or id) * CFrame.Angles(-0.26 * shoulder, 0, -0.09 * shoulder)
-						canon.UpperArmR = (canon.UpperArmR or id) * CFrame.Angles(-0.12 * shoulder + 0.46 * trigger, side * 0.09 * shoulder, 0)
-						canon.ForearmL = (canon.ForearmL or id) * CFrame.Angles(-0.23 * shoulder, 0, 0)
-						canon.ForearmR = (canon.ForearmR or id) * CFrame.Angles(0.24 * trigger, 0, 0)
-					else
-						-- 권총: 한 손을 크게 뻗고 반대손으로 균형을 잡으며 빠른 연사.
-						canon.UpperArmR = (canon.UpperArmR or id) * CFrame.Angles(-0.55 * shoulder + 0.39 * trigger, 0, side * 0.20 * shoulder)
-						canon.ForearmR = (canon.ForearmR or id) * CFrame.Angles(0.51 * trigger, 0, 0)
-						canon.HandR = (canon.HandR or id) * CFrame.Angles(0.26 * trigger, 0, side * 0.14 * trigger)
-						canon.UpperArmL = (canon.UpperArmL or id) * CFrame.Angles(0.28 * plant, -side * 0.16 * plant, 0)
-					end
+
 				end
 			end
 			-- [모션 일관성] 관절 배율은 교량과 캐시 이전에 한 번만 적용한다.
