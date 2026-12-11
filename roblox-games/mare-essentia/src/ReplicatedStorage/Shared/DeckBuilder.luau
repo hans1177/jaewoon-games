@@ -239,18 +239,13 @@ function DeckBuilder.build(parent, ctx)
 	-- [연습게임 창] 실제 카드 규칙을 바꾸지 않는 터치 안내·시작 확인 UI.
 	practicePanel = Instance.new("Frame")
 	practicePanel.Name = "CardPracticeWindow"
-	practicePanel.AnchorPoint = Vector2.new(0.5, 0.5)
-	practicePanel.Position = UDim2.fromScale(0.5, 0.49)
-	practicePanel.Size = UDim2.fromScale(0.91, 0.70)
+	practicePanel.Size = UDim2.fromScale(1, 1)
+	practicePanel.Active = true
 	practicePanel.BackgroundColor3 = PAPER
 	practicePanel.BorderSizePixel = 0
 	practicePanel.Visible = false
 	practicePanel.ZIndex = 35
 	practicePanel.Parent = root
-	local practiceLimit = Instance.new("UISizeConstraint")
-	practiceLimit.MaxSize = Vector2.new(520, 310)
-	practiceLimit.Parent = practicePanel
-	corner(practicePanel, 12)
 	local practiceArtId = ctx.AssetIds["CardArt/ui_parchment"]
 	if practiceArtId then
 		local practiceArt = Instance.new("ImageLabel")
@@ -272,7 +267,12 @@ function DeckBuilder.build(parent, ctx)
 	practiceHelp.Position = UDim2.fromScale(0.07, 0.25)
 	practiceHelp.Size = UDim2.fromScale(0.86, 0.48)
 	practiceHelp.TextXAlignment = Enum.TextXAlignment.Left
-	practiceHelp.TextYAlignment = Enum.TextYAlignment.Top
+	practiceHelp.TextYAlignment = Enum.TextYAlignment.Center
+	practiceHelp.TextWrapped = true
+	practiceHelp.TextScaled = true
+	local helpLimit = Instance.new("UITextSizeConstraint")
+	helpLimit.MaxTextSize = 25
+	helpLimit.Parent = practiceHelp
 	practiceHelp.ZIndex = 37
 	local practiceCancel = button(practicePanel, "돌아가기", REMOVE, 16, function() practicePanel.Visible = false end)
 	practiceCancel.Position = UDim2.fromScale(0.07, 0.79)
@@ -466,6 +466,7 @@ function DeckBuilder.build(parent, ctx)
 	local function updateDeparture()
 		local book = ctx.getBook()
 		local blocked = mode == "duel" and (not cur.okDeck or cur.dirty)
+		start.Text = if mode == "practice" then "연습전 시작" else "대결 시작"
 		for key, card in modeCards do
 			local selected = key == mode
 			card.stroke.Color = if selected then GOLD else BINDING
@@ -480,6 +481,7 @@ function DeckBuilder.build(parent, ctx)
 		departureSummary.Text = if mode == "practice" then string.format("연습용 덱 · %d장", #(book.practiceIds or {}))
 			else "사용할 덱  |  " .. deckLabel
 		start.Active = not blocked
+		start.Interactable = not blocked
 		start.AutoButtonColor = not blocked
 		if startArt then startArt.ImageTransparency = if blocked then 0.55 else 0 end
 	end
@@ -491,7 +493,7 @@ function DeckBuilder.build(parent, ctx)
 		end)
 		control.AnchorPoint = Vector2.new(0.5, 0)
 		control.Size = UDim2.fromScale(0.36, 0.70)
-		control.Rotation = if index == 1 then -4 else 4
+		control.Rotation = 0
 		local aspect = Instance.new("UIAspectRatioConstraint")
 		aspect.AspectRatio = 7 / 10 -- [카드 모드] 세로 카드
 		aspect.AspectType = Enum.AspectType.FitWithinMaxSize
