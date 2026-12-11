@@ -20,6 +20,7 @@ on:
       - 'qa/mare-essentia-datastore-name.test.mjs'
       - 'company-learning/external-ai-distillation-policy.json'
       - '.github/workflows/devloop-studio.yml'
+      - '.github/workflows/mare-existing-video-review.yml'
       - '.github/workflows/devloop-gates.yml'
   workflow_dispatch:
     inputs:
