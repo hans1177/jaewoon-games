@@ -3209,12 +3209,12 @@
    },
    "music_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:27501",
+    "staticReference": "src/StarterPlayer/Game.client.luau:27511",
     "explicitDemand": false
    },
    "music_story_palace": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:27307",
+    "staticReference": "src/StarterPlayer/Game.client.luau:27317",
     "explicitDemand": false
    },
    "music_story_ruins": {
@@ -3229,7 +3229,7 @@
    },
    "music_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:27177",
+    "staticReference": "src/StarterPlayer/Game.client.luau:27187",
     "explicitDemand": false
    },
    "music_wonder_nature": {
@@ -3404,7 +3404,7 @@
    },
    "sfx_deck_step_alt": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:24122",
+    "staticReference": "src/StarterPlayer/Game.client.luau:24132",
     "explicitDemand": false
    },
    "sfx_equipment_wear": {
@@ -3584,7 +3584,7 @@
    },
    "sfx_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:27483",
+    "staticReference": "src/StarterPlayer/Game.client.luau:27493",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
@@ -113920,8 +113920,8 @@
    "questBriefCount": 37,
    "planned": 673,
    "registeredModelRights": 6,
-   "heldUnverified": 105,
-   "missingOriginal": 562,
+   "heldUnverified": 106,
+   "missingOriginal": 561,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
    "seas": [
@@ -116551,9 +116551,9 @@
     {
      "siteId": "cape_good_hope",
      "assetKey": "Terrain/field_cape_good_hope",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "cape_table_mountain",
