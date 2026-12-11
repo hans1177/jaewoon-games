@@ -1300,9 +1300,34 @@ def rig(src, out, game, skeleton):
     all_pos = np.concatenate(positions)
     lo, hi = all_pos.min(0), all_pos.max(0)
     extent = float(np.linalg.norm(hi - lo))
+    # 선택형 외형 맞춤: 의미/부모는 명시된 공용 리그 템플릿을 따르고,
+    # 실제 메시의 지정 단면에서 중심을 추론한다. 종족을 이름으로 추측하지 않는다.
+    fitted = []
+    unique_pos = np.unique(all_pos, axis=0)
     for i, row in enumerate(rows):
         if "relativePosition" in row:
             points[i] = lo + points[i] * (hi - lo)
+        fit = row.get("fit")
+        if fit is not None:
+            if "relativePosition" not in row or not isinstance(fit, dict):
+                raise ValueError("외형 맞춤은 상대 위치 관절에만 지원")
+            axis = fit.get("axis")
+            band = float(fit.get("band", .08))
+            radius = float(fit.get("radius", .20))
+            if axis not in ("X", "Y", "Z") or not .01 <= band <= .25 or not .03 <= radius <= .5:
+                raise ValueError("외형 단면 맞춤 범위 오류")
+            ax = "XYZ".index(axis)
+            other = [k for k in range(3) if k != ax]
+            base = points[i].copy()
+            delta = unique_pos - base
+            region = unique_pos[(np.abs(delta[:, ax]) <= band * max(hi[ax]-lo[ax], extent * .01))
+                                & (np.linalg.norm(delta[:, other], axis=1) <= radius * extent)]
+            if len(region) < 4:
+                raise ValueError("관절 주변 단면 표본 부족: 임의 위치 생성 안 함")
+            center = np.median(region[:, other], axis=0)
+            points[i, other] = center
+            fitted.append({"joint": names[i], "axis": axis, "samples": len(region),
+                           "offset": float(np.linalg.norm(points[i]-base))})
     if extent <= 1e-9 or np.any(points < lo - extent * .1) or np.any(points > hi + extent * .1):
         raise ValueError("관절 위치가 원본 외형 범위를 벗어남")
     for i, parent in enumerate(parents):
@@ -1405,6 +1430,105 @@ def rig(src, out, game, skeleton):
             anim["channels"].append({"sampler": si, "target": {"node": joint_start + names.index(joint), "path": "rotation"}})
         if not moving:
             raise ValueError("실제 스킨 관절 움직임 없는 모션")
+        # 선택형 접촉 역운동학: 사용자 지정 2관절 사슬의 목표 위치에 대한
+        # 반복 좌표 하강. 루트 이동/게임 물리 권한을 건드리지 않는다.
+        contacts = clip.get("contacts", [])
+        if not isinstance(contacts, list) or len(contacts) > 4:
+            raise ValueError("접촉 목표 최대 4개")
+        contact_evidence = []
+        touched = set()
+        for contact in contacts:
+            chain = contact.get("chain")
+            target = np.asarray(contact.get("target"), dtype=float)
+            window = np.asarray(contact.get("window", [0, 1]), dtype=float)
+            limit = float(contact.get("limitDegrees", 75))
+            if (not isinstance(chain, list) or len(chain) != 3 or len(set(chain)) != 3
+                    or any(n not in names for n in chain) or "Root" in chain
+                    or set(chain) & touched or target.shape != (3,) or not np.isfinite(target).all()
+                    or window.shape != (2,) or not np.isfinite(window).all()
+                    or not 0 <= window[0] < window[1] <= 1 or not 0 < limit <= 120):
+                raise ValueError("접촉 사슬·목표·관절 제한 오류")
+            upper, lower, tip = [names.index(n) for n in chain]
+            if parents[lower] != upper or parents[tip] != lower:
+                raise ValueError("접촉 관절은 직접 연결된 2단 사슬만 지원")
+            touched.update(chain)
+            if chain[0] in tracks or chain[1] in tracks:
+                raise ValueError("접촉 보정 관절과 직접 회전 트랙 충돌")
+            scene = Scene(g)
+            frames = [np.tile([0.,0.,0.,1.], (len(times),1)) for _ in range(2)]
+            before_err, after_err, active_count = [], [], 0
+            for frame, tt in enumerate(times):
+                phase = tt / duration
+                if phase < window[0] or phase > window[1]:
+                    continue
+                # 창 가장자리에서 0으로 부드럽게 혼합한다.
+                fade = min(1., (phase-window[0])/.08, (window[1]-phase)/.08)
+                fade = fade*fade*(3-2*fade)
+                if fade <= 0:
+                    continue
+                pose = scene.sample(anim, float(tt))
+                W = scene.world(pose)
+                start_tip = W[joint_start+tip][:3,3]
+                goal = start_tip + (target-start_tip)*fade
+                old = float(np.linalg.norm(start_tip-goal))
+                for _ in range(10):
+                    for joint in (lower, upper):
+                        node = joint_start+joint
+                        W = scene.world(pose)
+                        origin = W[node][:3,3]
+                        u, v = W[joint_start+tip][:3,3]-origin, goal-origin
+                        parent_world = W[joint_start+parents[joint]][:3,:3]
+                        u, v = parent_world.T@u, parent_world.T@v
+                        un, vn = np.linalg.norm(u), np.linalg.norm(v)
+                        if min(un,vn)<1e-9:
+                            continue
+                        u, v = u/un, v/vn
+                        angle = math.acos(float(np.clip(u@v,-1,1)))
+                        axis = np.cross(u,v)
+                        length = np.linalg.norm(axis)
+                        if length<1e-9:
+                            if angle<1e-6:
+                                continue
+                            axis=np.cross(u,np.eye(3)[np.argmin(np.abs(u))])
+                            length=np.linalg.norm(axis)
+                        axis/=length
+                        delta=np.r_[axis*math.sin(angle/2),math.cos(angle/2)]
+                        q=np.asarray(pose.get(node,{}).get("rotation",[0.,0.,0.,1.]))
+                        dq=np.r_[delta[3]*q[:3]+q[3]*delta[:3]+np.cross(delta[:3],q[:3]),
+                                 delta[3]*q[3]-delta[:3]@q[:3]]
+                        dq/=np.linalg.norm(dq)
+                        if dq[3]<0:
+                            dq=-dq
+                        total=2*math.acos(float(np.clip(dq[3],-1,1)))
+                        if total>math.radians(limit):
+                            dq=slerp(np.array([0.,0.,0.,1.]),dq,math.radians(limit)/total)
+                        pose.setdefault(node,{})["rotation"]=dq.tolist()
+                W=scene.world(pose)
+                error=float(np.linalg.norm(W[joint_start+tip][:3,3]-goal))
+                # 보정이 오히려 나빠지면 원래 자세 유지.
+                if error<=old+1e-9:
+                    for k,joint in enumerate((upper,lower)):
+                        frames[k][frame]=pose.get(joint_start+joint,{}).get("rotation",[0.,0.,0.,1.])
+                else:
+                    error=old
+                if fade>.99:
+                    active_count+=1
+                    before_err.append(old)
+                    after_err.append(error)
+            if not active_count or sum(after_err)>sum(before_err)+1e-8:
+                raise ValueError("접촉 보정 증빙 부족")
+            for k,joint in enumerate((upper,lower)):
+                vals=frames[k]
+                for f in range(1,len(vals)):
+                    if vals[f-1]@vals[f]<0:
+                        vals[f]*=-1
+                oi=g.add_accessor(vals,5126,"VEC4")
+                si=len(anim["samplers"])
+                anim["samplers"].append({"input":time_id,"output":oi,"interpolation":"LINEAR"})
+                anim["channels"].append({"sampler":si,"target":{"node":joint_start+joint,"path":"rotation"}})
+            contact_evidence.append({"chain":chain,"target":target.tolist(),"samples":active_count,
+                                     "meanErrorBefore":float(np.mean(before_err)),
+                                     "meanErrorAfter":float(np.mean(after_err)),"runtimeVerified":False})
         g.j.setdefault("animations", []).append(anim)
         # 스킨 정점의 실제 변형을 표본 검사. 바닥은 입력한 원본 로컬 높이 기준으로만 측정.
         # 수치 측정은 충돌/접지/시각 승인이나 실제 게임 물리 결과가 아니다.
@@ -1438,7 +1562,7 @@ def rig(src, out, game, skeleton):
             raise ValueError("모션에 실제 메시 변형 없음")
         motion_evidence.append({"name": name, "duration": duration, "movingWeightedJoints": moving,
                                 "maxVertexDisplacement": max_move, "maxEdgeStretchRatio": max_stretch,
-                                "groundPenetration": max(0., float(lo[1]) - min_y),
+                                "groundPenetration": max(0., float(lo[1]) - min_y), "contactCorrection": contact_evidence,
                                 "visualQa": "UNVERIFIED", "runtimeVerified": False})
     data = g.to_bytes()
     check = Glb(data)
@@ -1456,7 +1580,7 @@ def rig(src, out, game, skeleton):
             "sourceSizeBytes": len(data), "triangles": len(af), "modification": "Original mesh retained; bounded skeletal landmarks, normalized multi-joint skin weights and optional authored motion",
             "rigAuthoring": {"joints": names, "parents": parents, "meshLocalPositions": points.tolist(),
                              "influencedVertices": influences.tolist(), "multiWeightedVertices": multi,
-                             "animationCount": len(motion_evidence), "motions": motion_evidence,
+                             "animationCount": len(motion_evidence), "motions": motion_evidence, "fittedLandmarks": fitted,
                              "method": "DISTANCE_WEIGHTED_EXPLICIT_OR_RELATIVE_LANDMARKS"},
             "registrationStatus": "HOLD_VISUAL_FIT_QA", "nativeVisualQa": "UNVERIFIED",
             "motionQa": "UNVERIFIED", "productionVerified": False}
