@@ -1,0 +1,39 @@
+name: Review existing Mare MP4
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/mare-existing-video-review.yml'
+concurrency:
+  group: roblox-studio-shared-host
+  cancel-in-progress: false
+  queue: max
+jobs:
+  review_existing_video:
+    if: github.repository == 'hans1177/jaewoon-games' && github.ref == 'refs/heads/main' && github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-existing-reviewed-mp4]')
+    runs-on: [self-hosted, Windows, X64, roblox-studio-authenticated]
+    permissions:
+      contents: read
+    timeout-minutes: 8
+    steps:
+      - name: Verify N drive video against the exact recording receipt
+        id: existing
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $metaFile = Get-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'mare-frames\video.json') -Force
+          if ($metaFile.PSIsContainer -or $metaFile.Length -gt 131072 -or ($metaFile.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'STUDIO_REVIEW_RECEIPT_INVALID' }
+          $meta = Get-Content -LiteralPath $metaFile.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+          if ([string]$meta.runId -cne '48747670085' -or $meta.sourceRevision -cne '794d2bc85e8dbd18020a2ae147b8d60e30f2ad86' -or $meta.backend -cne 'studio-window-only' -or $meta.gameId -cne 'mare-essentia' -or $meta.sha256 -cnotmatch '^[a-f0-9]{64}$') { throw 'STUDIO_REVIEW_RECEIPT_NOT_EXACT' }
+          $root = Join-Path (Join-Path (Join-Path 'N:\' (-join ([char]0xAC1C,[char]0xC778))) 'Jaewoon3D') 'mare-essentia-qa'
+          $clip = Get-Item -LiteralPath (Join-Path $root 'studio-review.mp4') -Force
+          if ($clip.PSIsContainer -or ($clip.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $clip.Length -ne [long]$meta.bytes -or (Get-FileHash -LiteralPath $clip.FullName -Algorithm SHA256).Hash.ToLowerInvariant() -cne $meta.sha256) { throw 'STUDIO_REVIEW_N_VIDEO_MISMATCH' }
+          "path=$($clip.FullName)" | Out-File -LiteralPath $env:GITHUB_OUTPUT -Append -Encoding utf8
+      - name: Upload existing Studio window recording
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-studio-existing-48747670085
+          path: ${{ steps.existing.outputs.path }}
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
