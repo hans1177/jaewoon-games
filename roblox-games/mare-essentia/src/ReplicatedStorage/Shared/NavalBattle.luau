@@ -898,6 +898,25 @@ function NavalBattle.play(opts)
 		folder:SetAttribute("NavalDepthCoastCount", 0)
 		task.delay(1.0, function()
 			if not folder.Parent then return end
+			-- Approved regional meshes may arrive after the initial scene opens.
+			-- Wait only for the exact registered layers, then keep the existing fallback.
+			if briefSea then
+				local deadline = os.clock() + 4
+				while folder.Parent do
+					local assets = ReplicatedStorage:FindFirstChild("MareAssets")
+					local naval = assets and assets:FindFirstChild("Naval")
+					local waiting = false
+					for _, band in { "near", "mid", "far" } do
+						local key = "sea_" .. briefSea .. "_" .. band
+						local model = naval and naval:FindFirstChild(key)
+						if AssetIds["Naval/" .. key] and not (model and model:IsA("Model")
+							and model:FindFirstChildWhichIsA("BasePart", true)) then waiting = true; break end
+					end
+					if not waiting or os.clock() >= deadline then break end
+					task.wait(0.2)
+				end
+			end
+			if not folder.Parent then return end
 			local lib = ReplicatedStorage:FindFirstChild("MareAssets")
 			-- Terrain이 비어 있어도 승인 Naval 전용 배경은 독립적으로 로드한다.
 			if not lib then return end
