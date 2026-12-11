@@ -1,55 +1,42 @@
 {
-  "runId": "48503424317",
+  "runId": "48826048115",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json",
-  "scriptSha256": "91ea00fa6ac8757fc945a1a8f07becf223f92928d7df6ddb050c44070b3a1e16",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "8b7a708bee4edfc6f08d019f0b2fa4aae0e5fab2",
+  "sourceRevision": "ca11fbdb93c0909e47351c1cf7851bd90b39f2a1",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-48503424317",
+    "name": "studio-frames-48826048115",
     "retentionDays": 1,
-    "runId": "48503424317"
+    "runId": "48826048115"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "5d792e417fca2ee9fe9115ed31310a943e615c22",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "c2ac147569674ff3a2a0590d69685c34a7993ae3",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
-    "plannedSteps": 24,
-    "completedSteps": 6,
-    "plannedClicks": 0,
-    "successfulClicks": 0,
+    "plannedSteps": 17,
+    "completedSteps": 17,
+    "plannedClicks": 1,
+    "successfulClicks": 1,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 7,
-    "capturedFrames": 1,
-    "abortedEarly": true
+    "plannedFrames": 4,
+    "capturedFrames": 4,
+    "abortedEarly": false
   },
-  "errors": [
-    "step5:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] bxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:33: SHIP_V5_RENDER_FALLBACK:kobaya:kobaya-v5:kobaya-v5-mobile | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "SHIP_V5_RENDER_FALLBACK",
-        "count": 1,
-        "steps": [
-          5
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 18,
+    "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "8b7a708bee4edfc6f08d019f0b2fa4aae0e5fab2",
+    "sourceRevision": "ca11fbdb93c0909e47351c1cf7851bd90b39f2a1",
     "exactScript": false,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -430,176 +417,215 @@
     {
       "step": 4,
       "type": "capture",
-      "name": "ships_europe",
+      "name": "f0_environment",
       "status": "PASS",
       "screenshots": [
-        "ships_europe-0.jpg"
+        "f0_environment-0.jpg"
       ]
     },
     {
       "step": 5,
       "type": "luau",
       "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 6,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
       "type": "capture",
-      "name": "ships_east_asia",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "name": "f1_start",
+      "status": "PASS",
+      "screenshots": [
+        "f1_start-0.jpg"
+      ]
     },
     {
       "step": 8,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
       "type": "capture",
-      "name": "ships_new_world",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "name": "f2_later",
+      "status": "PASS",
+      "screenshots": [
+        "f2_later-0.jpg"
+      ]
     },
     {
       "step": 11,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "ships_middle_east",
-      "status": "NOT_RUN",
+      "type": "click_from_luau",
+      "name": "field_ultimate",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 14,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 16,
       "type": "capture",
-      "name": "ships_southeast_asia",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "capture",
-      "name": "ships_africa",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "capture",
-      "name": "ships_lost",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "name": "f3_single_support",
+      "status": "PASS",
+      "screenshots": [
+        "f3_single_support-0.jpg"
+      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "ships_europe-0.jpg",
-      "sha256": "c90245e8c58e47bd5cfeb8aaa39f43022aeda1068ff84f0fc049a4946c3e8360",
-      "comparison": "NO_BASELINE",
+      "name": "f0_environment-0.jpg",
+      "sha256": "e5db679ad812172a79e1bcc2fa41343bdb95e58843d68cb758cf35a1f7694368",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48824955157",
+        "name": "f0_environment-0.jpg",
+        "sha256": "e84b88c3468f08b6fe2d0bfeef5333b839455312a5647ba5540dd04647bb6d74",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48824955157"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48503424317"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48826048115"
+    },
+    {
+      "name": "f1_start-0.jpg",
+      "sha256": "e9519baba7a028299e6caad130d8e6aa6725ca0b271c03107b7df7d66fb1d337",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 490,
+      "baseline": {
+        "runId": "48824955157",
+        "name": "f1_start-0.jpg",
+        "sha256": "6acc7b4afaf31d7f8f098508889571a7667375a54e2bd9f6455283ee7f657384",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48824955157"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48826048115"
+    },
+    {
+      "name": "f2_later-0.jpg",
+      "sha256": "3c268a92145a8d680f6695f3eafc298efe9a27443be0c34baf86f97d480f8684",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 490,
+      "baseline": {
+        "runId": "48824955157",
+        "name": "f2_later-0.jpg",
+        "sha256": "d968c8ced4417335bbc80284c65fedf48617265e6acf85057a463109a8bb9758",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48824955157"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48826048115"
+    },
+    {
+      "name": "f3_single_support-0.jpg",
+      "sha256": "3491911f329da1d5c8e74970e9adaf598f05821ea49d4d7d9a88ab8a0bc0770e",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 490,
+      "baseline": {
+        "runId": "48824955157",
+        "name": "f3_single_support-0.jpg",
+        "sha256": "eda2c74caf6aa99db5b84ef2b83be76a33661f062f735a1020c4314bd9d384e8",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48824955157"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48826048115"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 1,
+    "checked": 4,
     "invalid": 0,
+    "uniqueImages": 4,
+    "duplicateSceneFrames": 0,
+    "duplicateGroups": [],
     "images": [
       {
-        "name": "ships_europe-0.jpg",
-        "bytes": 77665,
+        "name": "f0_environment-0.jpg",
+        "bytes": 196595,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "f1_start-0.jpg",
+        "bytes": 188285,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "f2_later-0.jpg",
+        "bytes": 185116,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "f3_single_support-0.jpg",
+        "bytes": 189670,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       }
     ],
-    "meaning": "Real JPEG/PNG headers, dimensions and byte lengths only; artistic quality requires visual review"
+    "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "48824955157"
 }
