@@ -1512,6 +1512,28 @@ with tempfile.TemporaryDirectory() as d:
   finish=sc.sample(anim,1.5)
   assert all(abs(finish[node]["rotation"][3])>.99999 for node in finish)
   assert src.read_bytes()==source and not result["productionVerified"]
+  # 기존 몸통 없는 골격은 유지하고, 몸통 관절이 존재하는 체형에서만 연동을 제작.
+ torso=[{"name":"Root","parent":None,"position":[0,1.65,0]},{"name":"Waist","parent":"Root","position":[0,1.75,0]},{"name":"Chest","parent":"Waist","position":[0,1.85,0]}]
+ torso.extend(dict(row,parent="Chest") if row["name"].startswith("Shoulder") else dict(row) for row in joints[1:])
+ clip={"name":"BodyCounter","duration":1.5,"loop":False,"combat":{"mode":"counter","profile":"heavy","bodyMotion":True},"gait":{"mode":"dodge"}}
+ spec={"joints":torso,"motions":[clip]}
+ target=root/"assets/inbox-hold/body.glb"
+ with patch.object(g,"approved_original",return_value=(source,{"sha256":hashlib.sha256(source).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  result=g.rig(src,target,root,spec)
+ e=result["rigAuthoring"]["motions"][0];body=e["proceduralCombat"]["bodyMotion"]
+ assert body["joints"]==["Waist","Chest"] and body["lowerBodyAncestorsExcluded"] and not body["physicalMassVerified"]
+ assert all(row["meanErrorAfter"]<row["meanErrorBefore"]*.45+1e-8 for row in e["contactCorrection"])
+ q=g.Glb.load(target);sc=g.Scene(q);anim=q.j["animations"][0];ids=q.j["skins"][0]["joints"]
+ assert len(anim["channels"])==10 and all(ch["target"]["node"]!=ids[0] for ch in anim["channels"])
+ peak=sc.sample(anim,.96)
+ assert all(abs(peak[ids[i]]["rotation"][3])<.9999 for i in (1,2))
+ assert all(abs(v["rotation"][3])>.99999 for v in sc.sample(anim,1.5).values())
+ assert src.read_bytes()==source and not result["productionVerified"]
+ spec["joints"]=joints
+ with patch.object(g,"approved_original",return_value=(source,{"sha256":hashlib.sha256(source).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  try:g.rig(src,target.with_name("bad-body.glb"),root,spec);assert False
+  except ValueError:pass
+ assert not target.with_name("bad-body.glb").exists()
 `;
   const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
   assert.equal(r.status,0,r.stderr+r.stdout);
