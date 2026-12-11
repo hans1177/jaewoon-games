@@ -2444,14 +2444,17 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local fallback = OUTFIT_PRIMARY_MATERIALS[assetName]
 					-- [재질 원본 존중] 일치도가 높은 원본 재단 색상만 정확하게 대응시킨다.
 					-- 애매한 수입 모델까지 대표색 하나로 덮지 않아 소매·안감·단추를 보존한다.
-					if bestError < 0.0064 then
-						part.Material = bestMaterial
-					elseif fallback and (defaultImportGray or (color.R > 0.80 and color.G > 0.80 and color.B > 0.80
-						and math.max(color.R, color.G, color.B) - math.min(color.R, color.G, color.B) < 0.09)) then
-						-- [수입기 무채색 복구] 미지의 회백색 기본 재질만 승인 GLB 주색으로 되돌린다.
-						-- 실제 색차가 큰 원본 소매·안감·단추 및 PBR 텍스처는 보호한다.
-						part.Material = fallback[2]
-						part.Color = fallback[1]
+					-- 이미 지정된 천·가죽·금속 등은 색상 유사도만으로 재분류하지 않는다.
+					if part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic then
+						if bestError < 0.0064 then
+							part.Material = bestMaterial
+						elseif fallback and (defaultImportGray or (color.R > 0.80 and color.G > 0.80 and color.B > 0.80
+							and math.max(color.R, color.G, color.B) - math.min(color.R, color.G, color.B) < 0.09)) then
+							-- [수입기 무채색 복구] 미지의 회백색 기본 재질만 승인 GLB 주색으로 되돌린다.
+							-- 실제 색차가 큰 원본 소매·안감·단추 및 PBR 텍스처는 보호한다.
+							part.Material = fallback[2]
+							part.Color = fallback[1]
+						end
 					end
 					-- [무텍스처 직물 복원] 원본 GLB의 천 계열만 Fabric으로, 금속·피혁은 구분해 남긴다.
 					-- 아머의 천 안감과 단추를 뒤섞지 않고 기존 모델을 그대로 사용한다.
@@ -2530,10 +2533,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local pearlWhite = pearl and part.Color.R > 0.72 and part.Color.G > 0.70
 					-- [머리·진주·장식] 머리는 직물 무늬가 아닌 매끈한 섬유광,
 					-- 진주 부분은 금속광이 아닌 무광 유백색. 금속 부위만 Metal로 표시.
-					part.Material = if armor or badge or (pearl and not pearlWhite) then Enum.Material.Metal
-						elseif hair or pearlWhite then Enum.Material.SmoothPlastic
-						elseif hood or tunic or ribbon or headwear then Enum.Material.Fabric
-						else Enum.Material.Leather
+					-- 기존 장신구·헤어 원본의 명시적 재질과 광택은 보존하고 수입 기본 플라스틱만 복원한다.
+					local recoverMaterial = part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic
+					if recoverMaterial then
+						part.Material = if armor or badge or (pearl and not pearlWhite) then Enum.Material.Metal
+							elseif hair or pearlWhite then Enum.Material.SmoothPlastic
+							elseif hood or tunic or ribbon or headwear then Enum.Material.Fabric
+							else Enum.Material.Leather
+					end
 					local tint = if armor then Color3.fromRGB(108, 117, 124)
 						elseif badge then Color3.fromRGB(188, 151, 80)
 						elseif pearlWhite then Color3.fromRGB(235, 226, 211)
@@ -2559,7 +2566,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 							if hair and faded then 0.90
 							elseif ribbon or headwear then 0.38 else 0.78)
 					end
-					part.Reflectance = if part.Material == Enum.Material.Metal then 0.025 else 0
+					if recoverMaterial then
+						part.Reflectance = if part.Material == Enum.Material.Metal then 0.025 else 0
+					end
 				end
 				local weld = Instance.new("WeldConstraint")
 				weld.Part0, weld.Part1, weld.Parent = target, part, part
