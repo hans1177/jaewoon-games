@@ -334471,14 +334471,51 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "shared-qa:qa/company-development-roblox-studio-local-play.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-86e60c7b85911d50f95ebf16",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+        "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:edab01cb75952c93930260e031dadf80ac80fc16",
+        "qa-auto-source-head:90d1bc510dbffff4b26ec10b0469a981334fcb81",
+        "qa-auto-source-blob:8102f0e4c1d43f52b0e33dad61e9c94ead114f97:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+        "qa-auto-source-blob:5504ded3efb9e27c0053c53991df57df204fa3b4:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+        "qa-auto-source-blob:dde682e81b2a85e1ceb790f27478abcb44cb7681:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+        "qa-auto-source-blob:aa90f6fceabbaeaa79ebf4ac6fd29f2f92906e92:roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "47334682799",
-      "head": "8bcc488fb1e7f007e3d90c48b847a37ac470ecba",
-      "createdAt": "2026-12-04T12:29:17.000Z"
-    },
     {
       "runId": "47345248707",
       "head": "ef2a2ea45b4e45ff68272f252e22484c6491bb45",
@@ -335738,6 +335775,16 @@
       "runId": "48773436032",
       "head": "480bcefdcc45372ecd2e93f7621354dfb2ae9af8",
       "createdAt": "2026-12-11T11:28:49.000Z"
+    },
+    {
+      "runId": "48782565295",
+      "head": "aeb2df3ec9973312e1d6db396c77f1a4d1bc98f8",
+      "createdAt": "2026-12-11T12:27:40.000Z"
+    },
+    {
+      "runId": "48783393740",
+      "head": "90d1bc510dbffff4b26ec10b0469a981334fcb81",
+      "createdAt": "2026-12-11T12:32:58.000Z"
     }
   ]
 }
