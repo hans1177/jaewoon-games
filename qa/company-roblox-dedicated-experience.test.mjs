@@ -731,6 +731,12 @@ test('Mare scheduled verified asset registration dispatches existing publisher o
   const pushPaths=publisher.split(/^  push:/m)[1].split(/^  workflow_dispatch:/m)[0];
   assert.match(pushPaths,/^      - 'tools\/company-roblox-dedicated-experience\.mjs'$/m);
   assert.equal(workflow.split('gh workflow run owner-mare-essentia-direct-publish.yml').length - 1, 1);
+  for (const intakeOnly of ['assets/**','assets-wanted.json','assets-wanted.seed.json','docs/**']) {
+    assert.ok(pushPaths.includes("'!roblox-games/mare-essentia/" + intakeOnly + "'"));
+  }
+  assert.ok(workflow.indexOf('id: asset_registration') < workflow.indexOf('id: trade_goods'));
+  assert.ok(workflow.indexOf('MARE_ASSET_PUBLISH_REQUESTED=YES') < workflow.indexOf('id: trade_goods'));
+  assert.match(workflow, /name: Practice and verify approved trade goods[^\n]*\n[^\n]*\n\s+continue-on-error: true/);
   assert.match(publisher,/cancel-in-progress: false/);
   assert.ok(workflow.includes("MARE_MODELS_ONLY: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true }}"));
   assert.ok(workflow.includes("inputs.scheduled_recovery == true || github.event_name == 'repository_dispatch' || github.event_name == 'workflow_run'"));
@@ -2094,7 +2100,7 @@ with tempfile.TemporaryDirectory() as root:
     common=status['cultureCommon']
     assert common['cultureCount']==2 and common['planned']==16 and common['registeredModelRights']==1
     assert common['missingOriginal']==15 and common['heldUnverified']==0
-    assert 'korea_house_1' not in outstanding and outstanding['desert_house_1']=='Town'
+    assert 'korea_house_1' not in outstanding and 'desert_house_1' not in outstanding  # existing Model ID; fix rights, do not buy or remake
     assert outstanding['korea_bld_mill']=='Town' and outstanding['desert_plaza_center']=='Town'
     assert common['nativeRuntimeVerified'] is False and common['visualQualityApproved'] is False
     # 이미 확보한 미검수 원본은 보류 집계에 남되 중복 수급 대상에서는 제외한다.

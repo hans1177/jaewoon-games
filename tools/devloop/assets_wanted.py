@@ -739,8 +739,11 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                 and row.get("usePermissionGranted") is True)
     outstanding = {asset: kind for asset, kind in targets.items() if not registered(asset, kind)}
     # 등록 영수증, 정적 ID 매핑, 입고 원본을 분리한다. 정적 매핑은 게임 실측 증거가 아니다.
-    with open(os.path.join(shared, "AssetIds.luau"), encoding="utf-8") as handle:
-        exact_ids = dict(re.findall(r'\["([^"]+)"\]\s*=\s*([1-9][0-9]*)\s*,', handle.read()))
+    exact_ids = {}
+    ids_file = os.path.join(shared, "AssetIds.luau")
+    if os.path.isfile(ids_file):
+        with open(ids_file, encoding="utf-8") as handle:
+            exact_ids = dict(re.findall(r'\["([^"]+)"\]\s*=\s*([1-9][0-9]*)\s*,', handle.read()))
     ledger_path = os.path.join(root, "assets", "dropbox-imported.json")
     inbox_doc = read_json(ledger_path) if os.path.isfile(ledger_path) else {}
     inbox_rows = inbox_doc.get("files", {}) if isinstance(inbox_doc, dict) else {}
@@ -763,7 +766,7 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             continue
         entry = registry.get(kind + "/" + asset, {})
         if (exact_model_file(asset, kind) or model_intake(asset, kind)
-                or re.fullmatch(r"[1-9][0-9]*", str(entry.get("assetId", "")))):
+                or (entry.get("assetType") == "Model" and re.fullmatch(r"[1-9][0-9]*", str(entry.get("assetId", ""))))):
             outstanding.pop(asset)
     def model_connection(asset, kind):
         key = kind + "/" + asset
@@ -772,7 +775,7 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
         entry = model_intake(asset, kind)
         if registered(asset, kind):
             state = "ID_MAPPED_RUNTIME_UNVERIFIED" if exact_ids.get(key) == rid else "REGISTERED_MAPPING_MISSING_OR_MISMATCH"
-        elif re.fullmatch(r"[1-9][0-9]*", rid):
+        elif receipt.get("assetType") == "Model" and re.fullmatch(r"[1-9][0-9]*", rid):
             state = "REGISTRATION_OR_RIGHTS_PENDING"
         elif entry or exact_model_file(asset, kind):
             state = "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING"
