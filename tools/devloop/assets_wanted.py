@@ -768,6 +768,12 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
         if (exact_model_file(asset, kind) or model_intake(asset, kind)
                 or (entry.get("assetType") == "Model" and re.fullmatch(r"[1-9][0-9]*", str(entry.get("assetId", ""))))):
             outstanding.pop(asset)
+    from auto_placement_status import town_reuse_targets
+    shared_town = town_reuse_targets(root, registry)
+    for key in shared_town:
+        asset = key.split("/", 1)[1]
+        if outstanding.get(asset) == "Town":
+            outstanding.pop(asset)
     def model_connection(asset, kind):
         key = kind + "/" + asset
         receipt = registry.get(key, {})
@@ -779,9 +785,13 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             state = "REGISTRATION_OR_RIGHTS_PENDING"
         elif entry or exact_model_file(asset, kind):
             state = "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING"
+        elif key in shared_town:
+            state = "SHARED_MODEL_ID_MAPPED_RUNTIME_UNVERIFIED"
         else:
             state = "EXACT_SOURCE_NOT_FOUND"
         result = {"assetKey": key, "connectionState": state, "nativeRuntimeVerified": False}
+        if key in shared_town and not registered(asset, kind):
+            result["sharedSourceAssetKey"] = shared_town[key]
         if entry.get("reason"):
             result["intakeReason"] = entry["reason"]
         return result
@@ -1138,6 +1148,7 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             stages = {str(i): {"planned": 0, "registeredModelRights": 0} for i in range(1, 6)}
             stages["unspecified"] = {"planned": 0, "registeredModelRights": 0}
             held = 0
+            reused = 0
             missing_assets = []
             asset_connections = []
             for asset, tier in sorted(port_assets[port].items(), key=lambda pair: (pair[1] or 6, pair[0])):
@@ -1156,18 +1167,21 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                                   for folder in ("town", "inbox/Town", "inbox-hold/Town")))):
                     held += 1
                     outstanding.pop(asset, None)
+                elif "Town/" + asset in shared_town:
+                    reused += 1
                 else:
                     missing_assets.append({"assetKey": "Town/" + asset, "tier": tier})
             planned = len(port_assets[port])
             rights = sum(v["registeredModelRights"] for v in stages.values())
             rows.append({"portId": port, "planned": planned, "registeredModelRights": rights,
-                         "heldUnverified": held, "missingOriginal": len(missing_assets),
+                         "heldUnverified": held, "sharedReuseAvailable": reused, "missingOriginal": len(missing_assets),
                          "stages": stages, "nextMissing": missing_assets[:3], "assetConnections": asset_connections})
         progress.update({"state": "BRIEF_SOURCE_COVERAGE_ONLY",
                          "portCount": len(rows),
                          "planned": sum(row["planned"] for row in rows),
                          "registeredModelRights": sum(row["registeredModelRights"] for row in rows),
                          "heldUnverified": sum(row["heldUnverified"] for row in rows),
+                         "sharedReuseAvailable": sum(row["sharedReuseAvailable"] for row in rows),
                          "missingOriginal": sum(row["missingOriginal"] for row in rows),
                          "nativeRuntimeVerified": False, "visualQualityApproved": False,
                          "ports": rows})
