@@ -278,6 +278,7 @@ if core and #queue > 0 then
 			["Terrain/cliff-rock"] = true, ["Terrain/campfire-stones"] = true,
 			["Terrain/log-stack"] = true, ["Terrain/canoe"] = true,
 			["People/Worker_Male"] = true, ["Cargo/fish-large"] = true,
+			["Animals/discovery_seagull"] = true, ["Animals/discovery_whale"] = true,
 		}
 		for index, item in queue do
 			item.originalOrder = index
