@@ -3016,7 +3016,9 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
           console.warn('MARE_RESIDENT_ACTUAL_MATERIAL_REPAIR_REQUIRED', failure);
           continue;
         }
-        sourceLicense = {...residentProof, pbrColorMap:[...maps.color].sort(),
+        sourceLicense = {...residentProof,
+          ...(residentProof.pbrVersion == null ? {pbrVersion: 5, pbrEvidenceBasis: 'verified-embedded-textures'} : {}),
+          pbrColorMap:[...maps.color].sort(),
           pbrNormalMap:[...maps.normal].sort(), pbrRoughnessMetallicMap:[...maps.roughnessMetallic].sort()};
         console.log('MARE_RESIDENT_EMBEDDED_PBR_VERIFIED', f, JSON.stringify({
           sourceSha256:digest, sourceGitBlobSha1:blob, triangles, primitives,
