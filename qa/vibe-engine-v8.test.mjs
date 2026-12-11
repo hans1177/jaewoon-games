@@ -647,3 +647,44 @@ with tempfile.TemporaryDirectory() as d:
   const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('범용 리그 제작: 명시 관절·다중 가중치·역바인딩·원본 보존', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+p=n.array([[0,0,0],[1,0,0],[.5,.2,0],[.5,0,.2]],float)
+a={"POSITION":b.add_accessor(p,5126,"VEC3",34962,True)}
+b.j["meshes"][0]["primitives"]=[{"attributes":a,"indices":b.add_accessor(n.array([0,2,3,1,3,2]),5123,"SCALAR",34963)}]
+spec={"joints":[{"name":"Root","parent":None,"position":[0,0,0]},{"name":"Mid","parent":"Root","position":[.5,0,0]},{"name":"End","parent":"Mid","position":[1,0,0]}]}
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/Monsters/rig.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ proof={"author":"synthetic test only","source":"https://example.invalid/test"}
+ original={"sha256":hashlib.sha256(raw).hexdigest()}
+ with patch.object(g,"approved_original",return_value=(raw,original,proof)):
+  result=g.rig(src,out,root,spec)
+  try: g.rig(src,src,root,spec); assert False
+  except ValueError: pass
+  try: g.rig(src,out.with_name("bad.glb"),root,{"joints":[spec["joints"][0],{"name":"Bad","parent":"Unknown","position":[.2,0,0]}]}); assert False
+  except ValueError: pass
+ assert src.read_bytes()==raw and result["productionVerified"] is False and result["rigAuthoring"]["multiWeightedVertices"]>0
+ q=g.Glb.load(out); at=q.j["meshes"][0]["primitives"][0]["attributes"]
+ assert at["POSITION"]==a["POSITION"] and q.bin.startswith(b.bin)
+ w=q.accessor(at["WEIGHTS_0"]); ids=q.accessor(at["JOINTS_0"]).astype(int)
+ assert n.allclose(w.sum(1),1) and n.all(ids<3) and (w[2]>.005).sum()>1
+ sc=g.Scene(q); world=sc.world(); skin=q.j["skins"][0]
+ ib=q.accessor(skin["inverseBindMatrices"]).reshape(-1,4,4).transpose(0,2,1)
+ assert all(n.allclose(world[node]@ib[i],n.eye(4)) for i,node in enumerate(skin["joints"]))
+ posed=sc.world({skin["joints"][1]:{"rotation":[0,0,.70710678,.70710678]}})
+ v=n.r_[p[2],1.]; moved=sum(w[2,i]*(posed[skin["joints"][ids[2,i]]]@ib[ids[2,i]]@v) for i in range(4))
+ assert n.linalg.norm(moved[:3]-p[2])>.05
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
