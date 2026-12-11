@@ -1362,8 +1362,12 @@ def rig(src, out, game, skeleton):
             ix=ix.reshape(-1,2)
             links={}
             for u,v in ix:
+                if u==v:
+                    continue
                 links.setdefault(int(u),set()).add(int(v))
                 links.setdefault(int(v),set()).add(int(u))
+            if len(links)<3:
+                raise ValueError("자동 단면 연결 표본 부족")
             seen=set(); queue=[next(iter(links))]
             while queue:
                 u=queue.pop()
@@ -1544,7 +1548,7 @@ def rig(src, out, game, skeleton):
         np.add.at(influences, ids[active], 1)
         p["attributes"]["JOINTS_0"] = g.add_accessor(ids, 5121, "VEC4", 34962)
         p["attributes"]["WEIGHTS_0"] = g.add_accessor(weights, 5126, "VEC4", 34962)
-    if np.count_nonzero(influences) < 2 or not multi:
+    if np.count_nonzero(influences) < 2 or (not multi and weight_mode != "surface"):
         raise ValueError("다관절 변형에 필요한 가중치 부족")
     # 범용 모션 제작: 명시된 관절 축·각도·타이밍에서 실제 회전 키프레임 생성.
     # 게임 이동, 피해, 루트 이동 권한은 생성하지 않는다.
