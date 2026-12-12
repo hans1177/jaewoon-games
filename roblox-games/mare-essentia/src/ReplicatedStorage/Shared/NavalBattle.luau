@@ -950,8 +950,8 @@ function NavalBattle.play(opts)
 			-- 전투 수치와 충돌을 바꾸지 않고, 실제 복제에 성공한 층만 별도 기록한다.
 			if briefSea then
 				for _, layer in {
-					{ "near", 14, 105, -40 },
-					{ "mid", 64, -310, -95 },
+					{ "near", 18, 105, -40 },
+					{ "mid", if MOBILE_VFX then 90 else 120, -310, -95 },
 					{ "far", if MOBILE_VFX then 350 else 500, 0, if MOBILE_VFX then -475 else -620 },
 				} do
 					local asset = "sea_" .. briefSea .. "_" .. layer[1]
@@ -987,9 +987,13 @@ function NavalBattle.play(opts)
 									if (child:IsA("Decal") or child:IsA("Texture")) and child.Texture ~= "" then specialMap = true; break end
 								end
 								if not specialMap and node.Transparency < 0.95 then
+									-- 전용 지역 원본은 수입기 기본 회색만 복구하고 실제 원색은 유지한다.
 									local low = math.min(node.Color.R, node.Color.G, node.Color.B)
 									local high = math.max(node.Color.R, node.Color.G, node.Color.B)
-									if low >= 0.35 and high - low <= 0.10 and (node.Material == Enum.Material.Plastic or node.Material == Enum.Material.SmoothPlastic) then
+									local defaultGray = math.abs(node.Color.R - 163 / 255) <= 1 / 255
+										and math.abs(node.Color.G - 162 / 255) <= 1 / 255 and math.abs(node.Color.B - 165 / 255) <= 1 / 255
+									if (if briefBand then defaultGray else low >= 0.35 and high - low <= 0.10)
+										and (node.Material == Enum.Material.Plastic or node.Material == Enum.Material.SmoothPlastic) then
 										local role = node.Name:lower()
 										if role:find("trunk", 1, true) or role:find("bark", 1, true) or role:find("branch", 1, true) then
 											node.Material, node.Color = Enum.Material.Wood, Color3.fromRGB(116, 83, 53)
@@ -1003,7 +1007,7 @@ function NavalBattle.play(opts)
 											node.Material, node.Color = Enum.Material.Rock, Color3.fromRGB(137, 126, 105)
 										end
 									end
-									if farShore then node.Color = node.Color:Lerp(skyColor, if mode == "fog" then 0.34 else 0.22) end
+									if farShore and not briefBand then node.Color = node.Color:Lerp(skyColor, if mode == "fog" then 0.34 else 0.22) end
 								end
 							end
 						end
@@ -1017,7 +1021,10 @@ function NavalBattle.play(opts)
 						model:ScaleTo(model:GetScale() * spec[2] * (if farShore and not briefBand then 0.82 else 1) / math.max(dims.X, dims.Z, 0.01))
 						local box, ext = model:GetBoundingBox()
 						local bottom = box.Position - Vector3.new(0, ext.Y * 0.5, 0)
-						local target = ORIGIN + Vector3.new(spec[3] * depthDistance, 0, spec[4] * depthDistance)
+						-- 먼 해안 원본은 수면 경계 안에서 배경 깊이를 유지한다.
+						local maxCenter = math.max(0, oceanSpan * 0.5 - ext.Z * 0.5 - 4)
+						local z = if briefBand == "FAR" then math.clamp(spec[4] * depthDistance, -maxCenter, maxCenter) else spec[4] * depthDistance
+						local target = ORIGIN + Vector3.new(spec[3] * depthDistance, 0, z)
 						model:PivotTo(CFrame.new(target - bottom) * model:GetPivot())
 					end)
 					if not ok then model:Destroy()
