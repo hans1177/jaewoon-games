@@ -1994,6 +1994,7 @@ return {
 	["Terrain/field_dublin_cranberry"] = 136733668779033,
 	["Terrain/field_dublin_potatoes"] = 89533418545709,
 	["Terrain/field_dublin_stones"] = 134416900188148,
+	["Terrain/field_falun_mine"] = 124957052666134,
 	["Terrain/field_giants_causeway"] = 110792103382855,
 	["Terrain/field_gibraltar_rock"] = 112147496095399,
 	["Terrain/field_london_chalk"] = 132930361049251,

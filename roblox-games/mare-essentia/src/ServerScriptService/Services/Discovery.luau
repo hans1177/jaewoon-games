@@ -198,11 +198,10 @@ return function(D, S)
 	local function exactStorySite(state,quest,site)
 		local acquisition=D.Quests.CardAcquisition
 		local intro=acquisition.isDiscoveryIntro(quest)
-		return quest and quest.kind=="discover_card" and (intro or (acquisition.isPortRequest(quest) and state.quests.active[quest.id]~=nil))
+		return quest and quest.kind=="discover_card" and (intro or acquisition.isLinkedQuest(quest))
 			and not state.quests.done[quest.id] and S.Quest.visible(state,quest)
 			and quest.portId==state.portId and quest.exploreSite==site.id and quest.cardId
 			and table.find(site.pool,quest.cardId)~=nil
-			and (not state.discovered[quest.cardId] or acquisition.CompanionJoinByQuest[quest.id]~=nil)
 			and not cardBlockReason(state,D.Cards.ById[quest.cardId])
 	end
 
@@ -225,8 +224,8 @@ return function(D, S)
 		if route and not table.find(site.pool,observation) then return false,"이 현장에 이야기 기록이 없어요" end
 		local storyId,clueId=p.storyQuestId,p.storyClueId
 		local candidate=type(storyId)=="string" and D.Quests.ById[storyId]
-		local companionArchive=candidate and D.Quests.CardAcquisition.CompanionJoinByQuest[storyId]
-			and state.discovered[candidate.cardId]==true and exactStorySite(state,candidate,site)
+		local companionArchive=candidate and candidate.cardId and state.discovered[candidate.cardId]==true
+			and exactStorySite(state,candidate,site)
 		local blocked = if acquisition or companionArchive then siteBaseBlockReason(state, site) else siteBlockReason(state, site)
 		if blocked then return false, blocked end
 		local story,clue
@@ -383,10 +382,16 @@ return function(D, S)
 			local blocked=siteBaseBlockReason(state,site)
 			if blocked then return false,blocked end
 			if p.fieldCheckpoint~=true or routeRun.id~=p.runId or routeRun.siteId~=site.id
-				or routeRun.stage~=math.clamp(site.days,1,3)
-				or not S.Quest.recordCompanionField(state,routeRun.storyQuestId,site.id,routeRun.cardId) then
-				return false,"동료 현장의 마지막 구역을 확인하고 귀환해 주세요"
+				or routeRun.stage~=math.clamp(site.days,1,3) then
+				return false,"마지막 현장을 정확히 확인한 뒤 귀환해 주세요"
 			end
+			local quest=D.Quests.ById[routeRun.storyQuestId]
+			if not exactStorySite(state,quest,site) or quest.cardId~=routeRun.cardId or not state.discovered[routeRun.cardId] then
+				return false,"현재 이야기의 실물 기록과 다른 조사예요"
+			end
+			local record=S.Quest.beginAction(state,quest,"field")
+			if not record then return false,"현재 열린 이야기의 현장을 확인해 주세요" end
+			record.delivered=1
 			fieldRuns[state]=nil
 			state.ship.supplies-=D.Voyage.suppliesPerDay(S.State.totalCrew(state))*site.days
 			S.State.advanceDays(state,site.days)
@@ -469,6 +474,11 @@ return function(D, S)
 		local discoveryRoll = ctx.rng()
 		if evidenceQuestId or discoveryRoll < chance then
 			if grantCard(state, cardId, msgs, { method = "explore", siteId = site.id, questId = evidenceQuestId, storyEvidence = evidenceQuestId ~= nil }) then
+				local linked=evidenceQuestId and D.Quests.ById[evidenceQuestId]
+				if linked and run and run.storyQuestId==linked.id then
+					local record=S.Quest.beginAction(state,linked,"field")
+					if record then record.delivered=1 end
+				end
 				receipt.discovery = { id = cardId, name = D.Cards.ById[cardId].name }
 				if evidenceQuestId and D.Quests.CardAcquisition.CompanionJoinByQuest[evidenceQuestId] then
 					S.Quest.recordCompanionField(state,evidenceQuestId,site.id,cardId)
@@ -523,16 +533,28 @@ return function(D, S)
 		local blocked=cardBlockReason(state,selected)
 		if blocked then return false,blocked end
 		local ownArc=D.Quests.CardAcquisition.ScholarByTarget[selected.id]
+		local beginArc=false
 		if ownArc then
 			local started=state.stats.scholarStories and state.stats.scholarStories[ownArc.id]
-			if p.arcId~=ownArc.id or not started or started.proof~=ownArc.entry or not state.reported[ownArc.entry]
+			if p.arcId~=ownArc.id or ownArc.port~=state.portId
+				or not state.discovered[ownArc.entry] or not state.reported[ownArc.entry]
 				or not D.Facilities.has("scholar",state.portId,S.Harbor.level(state)) then
 				return false,"서재에서 해당 이야기의 보고와 연구를 이어 주세요"
+			end
+			-- Reporting opens the research. The actual primary-source comparison
+			-- commits it. Old finished intermediate findings remain valid evidence.
+			beginArc=not started or started.proof~=ownArc.entry
+			if selected.id==ownArc.final and (not state.discovered[ownArc.middle] or not state.reported[ownArc.middle]) then
+				return false,"앞서 연구한 문헌을 먼저 보고해 주세요"
 			end
 		end
 		local msgs={selected.name.." 연구를 완료했다."}
 		if not grantCard(state,selected.id,msgs,{method="research",storyEvidence=ownArc~=nil,scholarStory=ownArc and ownArc.id}) then
 			return false, "이미 등록된 지식이에요"
+		end
+		if beginArc and ownArc then
+			state.stats.scholarStories=state.stats.scholarStories or {}
+			state.stats.scholarStories[ownArc.id]={proof=ownArc.entry,source="study"}
 		end
 		if ownArc and S.ScholarResearch then S.ScholarResearch.settle(state,ownArc.id,selected.id,msgs) end
 		return true, table.concat(msgs, "\n")

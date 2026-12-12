@@ -32,7 +32,7 @@ return function(D)
 			auto = { supplies = false, crew = false },
 			morale = 80,
 			maps = {},
-			bounty = { taken = {}, done = {} },
+			bounty = { taken = {}, done = {}, fieldWins = {} },
 			escorts = 0,
 			fleet = {},
 			rep = {},
@@ -68,6 +68,7 @@ return function(D)
 			portTech = {}, -- 공동 발표로 쌓인 항구별 학문 기술 점수 (항구 id → 학문 id → 점수)
 			academy = { presented = 0, expos = 0, medals = 0, joint = 0, launched = 0, era = 1, last = {}, shown = {} }, -- 학회 발표·박람회 기록 (shown: 전시한 카드)
 			reported = {}, -- 학자에게 보고해 이해한 지식(카드 id → true)
+			scholarMail = {}, -- 학자의 단계별 제안과 자동 개시·서신 확인 기록
 			scholarsMet = {},
 			captain = {}, -- 선장 { name, portrait }
 			wardrobe = { owned = {} }, -- cosmetic-only server entitlements; no starter grant
@@ -446,7 +447,7 @@ return function(D)
 							delivered = math.max(delivered, existing.delivered)
 							baseWins = math.max(baseWins, existing.baseWins)
 						end
-						local record: any = { delivered = delivered, baseWins = baseWins }
+						local record: any = { delivered = delivered, baseWins = baseWins, directMode = q.directMode==true }
 						if def.cardAcquisitionRegion then
 							local rules = D.Quests.CardAcquisition
 							local route=rules.ByQuest[currentId] or (def.cardAcquisitionPaused and rules.PausedTargets[def.battleCardRewardId])
@@ -573,6 +574,11 @@ return function(D)
 					if type(id) == "string" and #id < 40 and type(v) == "number" then
 						s.bounty.taken[id] = math.floor(num(v, 0, 0, 1e9))
 					end
+				end
+			end
+			if type(saved.bounty.fieldWins)=="table" then
+				for id,wins in saved.bounty.fieldWins do
+					if type(id)=="string" and s.bounty.taken[id]~=nil then s.bounty.fieldWins[id]=math.floor(num(wins,0,0,20)) end
 				end
 			end
 			if type(saved.bounty.done) == "table" then
@@ -1074,6 +1080,23 @@ return function(D)
 				end
 			end
 		end
+		if type(saved.scholarMail) == "table" and D.Scholars then
+			for _, scholar in D.Scholars.Scholars do
+				for _, tier in { "", ":study", ":master" } do
+					local id = scholar.id .. tier
+					local letter = saved.scholarMail[id]
+					if type(letter) == "table" then
+						s.scholarMail[id] = {
+							day = math.floor(num(letter.day, 0, 0, s.day)),
+							cards = math.floor(num(letter.cards, 4, 4, #D.Cards.Cards)),
+							read = letter.read == true, first = letter.first == true,
+							started = letter.started == true or (letter.read == true and letter.accepted == true),
+							sceneSeen = letter.sceneSeen == true,
+						}
+					end
+				end
+			end
+		end
 		if type(saved.reported) == "table" then
 			for id, v in saved.reported do
 				if type(id) == "string" and #id <= 60 and v == true then
@@ -1102,7 +1125,7 @@ return function(D)
 			for id,r in saved.stats.scholarStories do
 				local arc=type(id)=="string" and D.Quests.CardAcquisition.ScholarById[id]
 				if arc and type(r)=="table" and r.proof==arc.entry and s.reported[arc.entry] then
-					controlled.scholarStories[id]={proof=arc.entry,source=if r.source=="accepted" then "accepted" elseif r.source=="report" then "report" else "earlier-report",
+					controlled.scholarStories[id]={proof=arc.entry,source=if r.source=="study" then "study" elseif r.source=="accepted" then "accepted" elseif r.source=="report" then "report" else "earlier-report",
 						applied=r.applied==true and s.discovered[arc.final]==true and s.reported[arc.middle]==true}
 				end
 			end
@@ -1171,6 +1194,7 @@ return function(D)
 			quests = state.quests,
 			stats = state.stats,
 			reported = state.reported,
+			scholarMail = state.scholarMail,
 			academy = state.academy,
 			portTech = state.portTech,
 			landmarks = state.landmarks,

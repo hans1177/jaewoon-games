@@ -374,14 +374,15 @@ return function(D, S)
 		view.supplyMax = S.State.maxSupplies()
 		view.board = {}
 		for _, b in S.Harbor.boardHere(state) do
-			local prog = state.bounty.taken[b.id]
+			local prog=state.bounty.taken[b.id]
+			local fieldWins=state.bounty.fieldWins and state.bounty.fieldWins[b.id]
 			table.insert(view.board, {
 				id = b.id, title = b.title, coins = b.coins, fame = b.fame, kind = b.kind,
 				story = b.story, ending = if state.bounty.done[b.id] then b.ending else nil,
 				loreCardId = if D.Cards.ById[b.loreCardId] then b.loreCardId else nil,
 				loreName = D.Cards.ById[b.loreCardId] and D.Cards.ById[b.loreCardId].name or nil,
 				state = if state.bounty.done[b.id] then "done" elseif prog ~= nil then "taken" else "open",
-				progress = if b.kind == "hunt" and prog ~= nil then math.min(b.count, state.stats.battlesWon - prog) else nil,
+				progress = if b.kind == "hunt" and prog ~= nil then math.min(b.count, (if fieldWins~=nil then fieldWins else state.stats.battlesWon-prog)) else nil,
 				count = b.count,
 			})
 		end
@@ -737,7 +738,14 @@ return function(D, S)
 					unlocked = blocked == nil,
 				})
 				-- 일반 발견을 완료한 기존 선장도 현장 의뢰일 때만 기존 지상맵을 다시 방문한다.
-				for id in state.quests.active do
+				local eligibleGround=table.clone(state.quests.active)
+				local acquisition=D.Quests.CardAcquisition
+				for _,route in acquisition.Challenges do
+					if route.authoredLocal and route.site==site.id and acquisition.step(route,"Ground")==0 then
+						eligibleGround[route.id]=eligibleGround[route.id] or true
+					end
+				end
+				for id in eligibleGround do
 					local route=S.Quest.cardGroundRoute(state,id,site.id)
 					if route then
 						local display=view.sites[#view.sites]
@@ -790,6 +798,7 @@ return function(D, S)
 	view.order = S.Order.viewOf(state)
 	view.room = S.Room.viewOf(state)
 		view.people = S.People.viewOf(state)
+		view.mailDocuments = S.MailDocuments and S.MailDocuments(state) or {}
 
 		-- 학자
 		view.scholars = {}
@@ -1031,7 +1040,8 @@ return function(D, S)
 				if q.kind == "deliver" then
 					shownDeliver += 1
 				end
-				table.insert(view.quests.available, { id = q.id, name = q.name, starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage, speaker = q.speaker, summary = q.summary .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, warId = q.warId, regionId = q.regionId, portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil, progress = S.Quest.progressAny(state, q), amount = q.amount })
+				table.insert(view.quests.available, { id = q.id, name = q.name, starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage, speaker = q.speaker, summary = q.summary .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, goodId=q.goodId, exploreSite=q.exploreSite, cardId=q.cardId, leaderId=q.leaderId,
+					choices=q.choices, warId = q.warId, regionId = q.regionId, portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil, progress = S.Quest.progressAny(state, q), amount = q.amount })
 			end
 		end
 
@@ -1201,6 +1211,7 @@ return function(D, S)
 			local reveal = if origin and (origin.method == "explore" or origin.method == "visit") then FIELD_REVEALS[c.field] else nil
 			local scholarArc=origin and origin.scholarStory and D.Quests.CardAcquisition.ScholarById[origin.scholarStory]
 			local originNames = { explore = "현장 탐험", learn = "인물 전수", quest = "퀘스트 완료", visit = "항구 발견", research = "문헌 연구", event = "이야기 사건", discover = "발견", card = "카드 보상" }
+			local personResearch = S.ScholarMail and S.ScholarMail.personResearchPath(c.id)
 			table.insert(view.codex.cards, {
 				id = c.id,
 				field = c.field,
@@ -1263,7 +1274,7 @@ return function(D, S)
 				name = if found then c.name else "???",
 				description = if found then c.description else "발견 방법: " .. c.source,
 				source = c.source,
-				path = S.Discovery.pathOf(c),
+				path = if personResearch then string.format("%s · %s의 연구 우편이 열리면 「%s」 완료 후 보고", personResearch.port, personResearch.scholar, D.Cards.ById[personResearch.resultId].name) else S.Discovery.pathOf(c),
 				fromYear = c.fromYear,
 				studyLocked = if not found and (c.research or c.fromYear) then S.Discovery.cardBlockReason(state, c) else nil,
 				studyPortId = if not found and c.research and c.research.reported then c.visitPort else nil,
@@ -1796,9 +1807,8 @@ return function(D, S)
 				knowledgeCount = select(2, D.CardBook.knowledgeBonus(state.discovered, D.Cards.ById)),
 				owned = cardbook.owned, tier = spec.tier, deck = cardbook.deck, ids = spec.ids, slots = cardbook.slots,
 				pick = cardbook.pick and cardbook.pick.ids, practiceIds = S.Cardbook.practiceBook(state).ids,
-				starterLoanReview = state.quests.active.intro_card_1 ~= nil and not state.quests.done.intro_card_1,
-				introLoanDuel = state.quests.active.intro_card_3 ~= nil and state.quests.done.intro_card_2 == true
-					and not state.quests.done.intro_card_3,
+				starterLoanReview = S.Quest.readyForAction(state,D.Quests.ById.intro_card_1,"starter"),
+				introLoanDuel = S.Quest.readyForAction(state,D.Quests.ById.intro_card_3,"starter"),
 				practiceDone = cardbook.practiceDone == true, day = math.floor(os.time() / 86400),
 				duelId = duel and duel.id, duelSeed = duel and duel.seed, duelFoe = duel and duel.foe,
 				duelBook = duel and duel.book, duelExtra = duel and duel.extra, duelResult = duelResult,
@@ -1833,7 +1843,7 @@ return function(D, S)
 			local admissionCan=S.Quest.visible(state,admission)
 			local admissionCount=if admissionDone then admission.amount elseif prior then S.Quest.progress(state,admission) else 0
 			local joinSite
-			if prior and admission.exploreSite and state.portId==admission.portId and admissionCount<admission.amount then
+			if (prior or admissionCan) and admission.exploreSite and state.portId==admission.portId and admissionCount<admission.amount then
 				for _, site in D.Sites.Sites do if site.id==admission.exploreSite and site.portId==state.portId then
 					local denied=S.Discovery.siteBaseBlockReason(state,site)
 					joinSite={id=site.id,ready=denied==nil,blocked=denied,archive=state.discovered[admission.cardId]==true}
@@ -1847,11 +1857,11 @@ return function(D, S)
 				atHome=state.portId==home,home=home,sceneReady=sceneReady and blocked==nil,sceneBlocked=blocked,
 				canRecruit=not joined and (admissionDone or legacy) and state.portId==arc.home and recruit==nil,recruitBlock=recruit,
 				pre={id=admission.id,done=admissionDone,legacy=legacy,active=prior~=nil,available=admissionCan,progress=admissionCount,amount=admission.amount,
-					canDeliver=prior~=nil and admission.kind=="deliver" and state.portId==admission.portId and admissionCount<admission.amount
+					canDeliver=(prior~=nil or admissionCan) and admission.kind=="deliver" and state.portId==admission.portId and admissionCount<admission.amount
 						and (state.cargo[admission.goodId] or 0)>0,site=joinSite},
-				affinity=state.affinity[arc.id] or 0,needAffinity=q.minAffinity or 0,canAccept=joined and allowed and not active and not done,
+				affinity=state.affinity[arc.id] or 0,needAffinity=q.minAffinity or 0,available=joined and allowed and not done,
 				progress=progress,amount=q.amount,goal=q.summary,goalPort=q.portId,kind=q.kind,
-				canDeliver=active~=nil and q.kind=="deliver" and state.portId==q.portId and (state.cargo[q.goodId] or 0)>0 and progress<q.amount,
+				canDeliver=(active~=nil or joined and allowed) and q.kind=="deliver" and state.portId==q.portId and (state.cargo[q.goodId] or 0)>0 and progress<q.amount,
 				ending=q.loreText or q.result or q.summary,fee=companion.fee}
 		end
 		view.scholarStories={}

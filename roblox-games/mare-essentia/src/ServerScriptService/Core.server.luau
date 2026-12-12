@@ -639,6 +639,7 @@ local function saveSession(player, final)
 			local settled, reason = S.Battle.resolve(session.state, ctx, false)
 			if not settled then error(reason or "해전 정산 실패") end
 		end
+		session.state._scholarMailDirty = nil
 		local data = S.State.serialize(session.state)
 		fame = math.max(0, math.floor(session.state.fame))
 		-- 종료 저장 실패만 같은 스냅샷으로 한 번 재시도한다. 전투 정산을 반복하지 않는다.
@@ -674,6 +675,9 @@ local function reply(state, ok, message)
 		S.Stock.tick(state)
 		S.Econ.advance(state)
 		local news = S.World.tick(state)
+		local scholarMail = S.ScholarMail.tick(state)
+		if scholarMail then table.insert(news, scholarMail) end
+		S.ScholarMail.queueScenes(state)
 		for _, m in S.Diplomacy.tick(state) do
 			table.insert(news, m)
 		end
@@ -880,6 +884,7 @@ local function onInvoke(player, action, payload)
 	end
 
 	local previousCheckpoint = if action == "FieldCheckpoint" then state.stats.fieldCheckpoint else nil
+	local questEvidence=S.Quest.actionEvidence(state,action)
 	local ok, success, message, fieldRunId, fieldEncounter = pcall(handler, state, payload, ctx)
 	if not ok then
 		warn("[Core] handler error:", action, success)
@@ -919,8 +924,9 @@ local function onInvoke(player, action, payload)
 		if QUEST_WATCH[action] then
 			S.Quest.autoDeliver(state, extra)
 		end
-		-- 도감 발견·항구 방문·연구는 퀘스트를 수락하지 않아도 자동으로 보고하고 보상을 준다
-		S.Quest.autoReport(state, extra)
+		-- A genuine successful action may complete eligible progress; requests
+		-- that only display content do not create quest state or rewards.
+		S.Quest.autoReport(state,extra,action,questEvidence)
 		if #extra > 0 then
 			message = (message and message ~= "" and (message .. "\n") or "") .. table.concat(extra, "\n")
 		end
@@ -1056,6 +1062,7 @@ task.spawn(function()
 	while true do
 		task.wait(AUTOSAVE_INTERVAL)
 		for player, session in sessions do
+			if session.state and session.state._scholarMailDirty then session.dirty = true end
 			if session.dirty and not session.saving and not session.closing then
 				task.spawn(saveSession, player)
 			end
