@@ -730,7 +730,7 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 					if architecture then
 						for _, key in { "glass", "windowpane", "glazing", "window", "hinge", "iron", "metal", "latch",
 							"awning", "canvas", "cloth", "fabric", "rug", "flag", "banner", "roof", "tile", "gable", "shingle", "wood", "timber",
-							"beam", "door", "frame", "fence", "bench", "cart", "table", "bookcase", "crate", "floor", "stone", "column", "wall", "brick", "plaster",
+							"beam", "door", "frame", "fence", "bench", "cart", "table", "bookcase", "crate", "floor", "stone", "column", "wall", "brick", "plaster", "stucco", "masonry", "beige", "terracotta",
 							"trunk", "bark", "branch", "stump", "log", "leaf", "leaves", "foliage", "grass", "moss", "rock", "cliff", "sand", "snow" } do
 							if role:find(key, 1, true) then name = role; break end
 						end
@@ -783,7 +783,7 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 						or name:find("cloth", 1, true) or name:find("fabric", 1, true) then
 						material, paint = Enum.Material.Fabric, if tint then tint else C(171, 125, 88)
 					elseif name:find("roof", 1, true) or name:find("tile", 1, true)
-						or name:find("gable", 1, true) or name:find("shingle", 1, true) then
+						or name:find("gable", 1, true) or name:find("shingle", 1, true) or name:find("terracotta", 1, true) then
 						material, paint = Enum.Material.Slate, roofColor
 						if sandy then material = Enum.Material.Plaster
 						elseif east or mediterranean then material = Enum.Material.ClayRoofTiles
@@ -808,9 +808,9 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 						material = if sandy then Enum.Material.Sandstone elseif mediterranean then Enum.Material.Limestone else Enum.Material.Cobblestone
 						paint = wallColor:Lerp(C(122, 119, 113), if sandy then 0.18 else 0.48)
 						if tint then paint = paint:Lerp(tint, 0.42) end
-					elseif name:find("plaster", 1, true) then
+					elseif name:find("plaster", 1, true) or name:find("stucco", 1, true) or name:find("beige", 1, true) then
 						material, paint = Enum.Material.Plaster, wallColor
-					elseif name:find("brick", 1, true) then
+					elseif name:find("brick", 1, true) or name:find("masonry", 1, true) then
 						material, paint = Enum.Material.Brick, wallColor
 					elseif kind == "Terrain" then
 						material, paint = Enum.Material.Ground, tint or C(137, 113, 78)
@@ -849,8 +849,8 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 					local surfaceLow = math.min(surfaceColor.R, surfaceColor.G, surfaceColor.B)
 					local surfaceHigh = math.max(surfaceColor.R, surfaceColor.G, surfaceColor.B)
 					local role = p.Name:lower():gsub("[%.%s_-]+%d+$", "")
-					local wall = role == "wall" or role == "plaster" or role == "brick"
-					local roof = role == "roof" or role == "roof_tile" or role == "shingle"
+					local wall = role == "wall" or role == "plaster" or role == "brick" or role == "stucco" or role == "masonry" or role == "beige"
+					local roof = role == "roof" or role == "roof_tile" or role == "shingle" or role == "rooftiles" or role == "rooftiles_red" or role == "terracotta"
 					if readable and reliefOnly and not coloredLayer and surfaceLow >= 0.35
 						and surfaceHigh - surfaceLow <= 0.10 and (wall or roof) then
 						local paint = if roof then roofColor else wallColor
@@ -1028,7 +1028,11 @@ do
 			local portSlot = scenePortId and string.sub(name, 1, #scenePortId + 1) == scenePortId .. "_"
 			local cultureSlot = not portSlot and string.sub(name, 1, #tostring(currentKey) + 1) == tostring(currentKey) .. "_"
 			if m and kind == "Town" and (portSlot or cultureSlot) then
-				Overrides.avoidOverlap(m)
+				-- 건축 본체는 필지 예약·출입구·주민 동선 확정 뒤 개별 이동하지 않는다.
+				-- 자동 소품 보정은 독립적인 비충돌 장식에만 한정한다.
+				local decorativeSlot = name:match("_lamp[_%d]*$") or name:match("_lantern[_%d]*$")
+					or name:match("_bench[_%d]*$") or name:match("_barrel[_%d]*$") or name:match("_crate[_%d]*$")
+				if solid == false and decorativeSlot then Overrides.avoidOverlap(m) end
 				if cultureSlot and scenePortId then Overrides.regionTint(m, scenePortId) end
 			end
 			return m
@@ -1852,9 +1856,10 @@ local function buildShip(parent, shipId, at, refit, visualQuality, exactVariant)
 	-- [5차 선박 원본] 기존 자산 업로더가 승인·등록한 실제 GLB만 사용한다.
 	-- 실측 품질에 맞춰 경량판을 선택한다. 미등록·로딩 지연 시 기존 수입본을 보존한다.
 	local fullName, mobileName = shipId .. "-v5", shipId .. "-v5-mobile"
-	local hasMobile = (visualQuality or Pose.visualTier()) <= 2 and AssetIds["Naval/" .. mobileName] ~= nil
+	local preferMobile = (visualQuality or Pose.visualTier()) <= 2
+	local hasMobile = preferMobile and AssetIds["Naval/" .. mobileName] ~= nil
 	local preferredName = if hasMobile then mobileName elseif AssetIds["Naval/" .. fullName] then fullName else nil
-	local refitName = if refit then ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds) else nil
+	local refitName = if refit then ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds, preferMobile) else nil
 	local baseName = preferredName
 	preferredName = refitName or preferredName
 	local upgraded = if preferredName then importedModel(parent, "Naval", preferredName, bottom, V5_SHIP_LENGTH[shipId] or modelLength, false) else nil
@@ -5315,6 +5320,93 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		end
 		return false
 	end
+	-- [후속 산업·학술 시설] 주택을 짓기 전에 기존 필지 예약에서 독립 구획을 확보한다.
+	-- 뒤에서 고정 좌표로 겹쳐 짓던 시설도 동일한 도로·광장·왕궁·랜드마크·주거 규칙을 사용한다.
+	do
+		local plots = { tech = {}, industry = {} }
+		info.lateBuildingPlots = plots
+		local techModels = { crop_rotation = true, guild_accounting = true, navigation_charts = true,
+			public_schools = true, glassmaking = true, quarantine = true, merchant_banking = true,
+			steam_pumping = true, scientific_farming = true, civic_hospitals = true,
+			industrial_metallurgy = true, international_banking = true }
+		local techCount, seenTech, industryCount = 0, 0, 0
+		local rows = info.sim and info.sim.technology and info.sim.technology.rows or {}
+		for index = #rows, 1, -1 do
+			local row = rows[index]
+			if row.status == "adopted" and (techModels[row.id] or row.id == "dry_dock") then
+				if seenTech >= 8 then break end
+				seenTech += 1
+				if row.id ~= "dry_dock" then techCount += 1 end
+			end
+		end
+		for _, industry in ipairs(info.sim and info.sim.industries or {}) do
+			if (tonumber(industry.stage) or 0) >= 2 then industryCount += 1 end
+		end
+		industryCount = math.min(industryCount, if game:GetService("UserInputService").TouchEnabled then 3 else 6)
+		local expansionRows = {}
+		local expansionRoads = {}
+		local extensionStart = math.max(448, laneCenters[pairsN] + laneWidth + 18)
+		for _, group in { { "tech", techCount, 29 }, { "industry", industryCount, 25 } } do
+			for index = 1, group[2] do
+				local half = group[3]
+				local found
+				-- 외곽의 기존 지면 안에서만 선택한다. 같은 시드·단계는 같은 후보 순서를 유지한다.
+				for _, z in { -192, 192, -260, 260, -330, 330, -398, 398 } do
+					if found then break end
+					for _, x in { -92, -158, -224, -290, -356, -422 } do
+						if x - half < -475 or math.abs(z) + half > 440 or onStreet(x, half) then continue end
+						local road = false
+						for _, lane in laneCenters do
+							if math.abs(math.abs(z) - lane) < half + laneWidth * 0.5 + 2 then road = true; break end
+						end
+						if not road and not reserved(x, z, half, half) then
+							found = Vector3.new(x, 0, z)
+							table.insert(placedLots, { X = x, Z = z, H = half, HX = half, HZ = half, kind = group[1] })
+							break
+						end
+					end
+				end
+				-- 기존 구역에 빈 필지가 없으면 북·남쪽 확장 블록을 순서대로 연다.
+				-- 최대 14개 기존 표시 예산은 2개 행 × 2개 방향 × 4필지 안에 들어간다.
+				if not found then
+					for ring = 1, 2 do
+						if found then break end
+						for _, side in { -1, 1 } do
+							if found then break end
+							local roadZ = extensionStart + (ring - 1) * 80
+							local z = side * (roadZ + 38)
+							for _, x in { -58, -132, -292, -366 } do
+								if reserved(x, z, half, half) then continue end
+								found = Vector3.new(x, 0, z)
+								table.insert(placedLots, { X = x, Z = z, H = half, HX = half, HZ = half, kind = group[1] })
+								local rowKey = tostring(side) .. ":" .. tostring(ring)
+								if not expansionRows[rowKey] then
+									expansionRows[rowKey] = true
+									-- 기존 도로 생성 함수로 확장 블록 전면과 해안 쪽 연결축을 함께 연다.
+									strip(folder, style, -202, side * roadZ, 380, 10)
+									table.insert(placedLots, { X = -202, Z = side * roadZ, H = 5, HX = 190, HZ = 5, kind = "district_access" })
+								end
+								expansionRoads[side] = math.max(expansionRoads[side] or 0, roadZ)
+								plots.expandedHalfZ = math.max(plots.expandedHalfZ or 0, math.abs(z) + half + 12)
+								break
+							end
+						end
+					end
+				end
+				plots[group[1]][index] = found or false
+			end
+		end
+		for _, side in { -1, 1 } do
+			local edge = expansionRoads[side]
+			if edge then
+				local start = laneCenters[pairsN]
+				-- 기존 가장 바깥 골목에서 확장 가로까지 한 축으로 연결한다.
+				strip(folder, style, -12, side * (start + edge) * 0.5, 10, edge - start + 10)
+				table.insert(placedLots, { X = -12, Z = side * (start + edge) * 0.5,
+					H = 5, HX = 5, HZ = (edge - start) * 0.5 + 5, kind = "district_access" })
+			end
+		end
+	end
 	-- [실물경제 마을] 기존 생산·시설 저장값으로 실제 공개형 작업장/실내를 만든다.
 	-- 신규 도형이나 독립 경제를 만들지 않고 승인된 Kenney 건축 메시와 가구만 배치한다.
 	do
@@ -5587,8 +5679,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							end
 							prompt(siteParent, at + Vector3.new(0, 3, face * 7), c[2], "시설 이용", c[8], onFacility)
 							local bounds, ext = siteParent:GetBoundingBox()
-							local hx = math.max(18, math.abs(bounds.Position.X - x) + ext.X * 0.5 + 2)
-							local hz = math.max(18, math.abs(bounds.Position.Z - z) + ext.Z * 0.5 + 2)
+							local hx = math.max(18, math.abs(bounds.Position.X - x) + (math.abs(bounds.RightVector.X) * ext.X
+								+ math.abs(bounds.UpVector.X) * ext.Y + math.abs(bounds.LookVector.X) * ext.Z) * 0.5 + 3)
+							local hz = math.max(18, math.abs(bounds.Position.Z - z) + (math.abs(bounds.RightVector.Z) * ext.X
+								+ math.abs(bounds.UpVector.Z) * ext.Y + math.abs(bounds.LookVector.Z) * ext.Z) * 0.5 + 3)
 							local safe = (if old then not reserved(x, z, hx, hz, old.lot) else not reserved(x, z, hx, hz))
 								and not onStreet(x, hx) and (not live or (math.abs(root.Position.X - x) >= hx + 8 or math.abs(root.Position.Z - z) >= hz + 8))
 							if old and ((not portWorkshop and not portBuilding and visualLevel >= 3 and not roof)
@@ -5597,7 +5691,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								local params = OverlapParams.new()
 								params.FilterType = Enum.RaycastFilterType.Include
 								params.FilterDescendantsInstances = { folder }
-								for _, hit in workspace:GetPartBoundsInBox(CFrame.new(x, 5, z), Vector3.new(hx * 2, 9, hz * 2), params) do
+								for _, hit in workspace:GetPartBoundsInBox(CFrame.new(x, bounds.Position.Y, z), Vector3.new(hx * 2, math.max(9, ext.Y + 6), hz * 2), params) do
 									local own = false
 									if old then
 										for _, node in old.nodes do
@@ -6012,8 +6106,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								local params = OverlapParams.new()
 								params.FilterType = Enum.RaycastFilterType.Include
 								params.FilterDescendantsInstances = { folder }
-								for _, hit in workspace:GetPartBoundsInBox(CFrame.new(at.X, 5, at.Z),
-									Vector3.new(actualHalfX * 2, 9, actualHalfZ * 2), params) do
+								for _, hit in workspace:GetPartBoundsInBox(CFrame.new(at.X, bounds.Position.Y, at.Z),
+									Vector3.new(actualHalfX * 2, math.max(9, dimensions.Y + 4), actualHalfZ * 2), params) do
 									if hit.CanCollide and hit.Transparency < 0.9 and hit.Size.Y > 1
 										and hit.Name ~= "Ground" and hit.Name ~= "TownFloor" and not hit:GetAttribute("RoadStrip") then
 										chosenShift = nil; break
@@ -6647,6 +6741,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		local townLeft = if isRoyalCity then -635 else math.min(-475, X_END - 32)
 		local townRight = 35 -- 기존 항구 해안선과 접한 동쪽 가장자리를 유지한다.
 		local townHalfZ = math.min(360 + lvl * 80 + 14, math.max(442, outerEdgeZ + 52))
+		-- 새로 확보한 외곽 시설과 연결 도로가 실제 지면 밖으로 잘리지 않게 한다.
+		townHalfZ = math.max(townHalfZ, info.lateBuildingPlots and info.lateBuildingPlots.expandedHalfZ or 0)
 		local fullLeft, fullHalfZ = townLeft, townHalfZ
 		local clippedRoads = {}
 		-- [빈 땅 줄이기 · 2026-11-28 오너: "이스탄불 등 넓은 맨땅에 집이 띄엄띄엄"]
@@ -7482,8 +7578,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				end
 				if body then
 					local bounds, ext = staged:GetBoundingBox()
-					local hx = math.max(27, math.abs(bounds.Position.X - chosen.X) + ext.X * 0.5 + 2)
-					local hz = math.max(27, math.abs(bounds.Position.Z - chosen.Z) + ext.Z * 0.5 + 2)
+					local hx = math.max(27, math.abs(bounds.Position.X - chosen.X) + (math.abs(bounds.RightVector.X) * ext.X
+						+ math.abs(bounds.UpVector.X) * ext.Y + math.abs(bounds.LookVector.X) * ext.Z) * 0.5 + 3)
+					local hz = math.max(27, math.abs(bounds.Position.Z - chosen.Z) + (math.abs(bounds.RightVector.Z) * ext.X
+						+ math.abs(bounds.UpVector.Z) * ext.Y + math.abs(bounds.LookVector.Z) * ext.Z) * 0.5 + 3)
 					-- [실측 재탐색] 처음 선택한 위치에 지붕·별채가 걸려도 나머지 항구 후보를 모두 재검사한다.
 					-- 건물은 한 번만 생성하고 임시 모델만 이동해 비용 증가 없이 안전한 곳을 찾는다.
 					local safeSite
@@ -8786,7 +8884,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	-- 7) 외곽: 도시의 실제 발전 구획 바깥으로 성벽과 숲을 이동한다.
 	-- 예전 -204, ±150 고정 성벽이 확장 도로·주택을 가로막던 문제를 직접 수정한다.
 	local wallStep = if lvl >= 4 then 20 else 16
-	local WZ = math.ceil((LANE_BASE + math.abs(laneOffset) + pairsN * laneL + 55) / wallStep) * wallStep
+	local WZ = math.ceil(math.max(LANE_BASE + math.abs(laneOffset) + pairsN * laneL + 55,
+		(info.lateBuildingPlots and info.lateBuildingPlots.expandedHalfZ or 0)) / wallStep) * wallStep
 	local WX = math.floor(math.min(X_END - 58, if isRoyalCity then -615 else -470) / wallStep) * wallStep
 	local walled = lvl >= 3
 	local wallSize = wallStep + 0.4
@@ -9470,6 +9569,21 @@ function PortScene.build(info, onFacility)
 	end
 	-- [이동·농촌 안전 범위] 바다의 충돌벽과 농촌 안전망은 기존 좌표를 유지하고, 실제 보이는 마을 땅만 따로 축소한다.
 	local CITY_LIMIT_Z = 360 + sceneLevel * 80
+	-- 발전 시설의 최대 기존 표시 수를 수용할 수 있는 안전 경계를 먼저 확보한다.
+	-- 실제 마을 지면은 배치가 필요한 만큼만 densify에서 확장한다.
+	do
+		local sim = info.sim
+		local needsDistrict = false
+		for _, node in ipairs(sim and sim.technology and sim.technology.rows or {}) do
+			if node.status == "adopted" and node.id ~= "dry_dock" then needsDistrict = true; break end
+		end
+		if not needsDistrict then
+			for _, industry in ipairs(sim and sim.industries or {}) do
+				if (tonumber(industry.stage) or 0) >= 2 then needsDistrict = true; break end
+			end
+		end
+		if needsDistrict then CITY_LIMIT_Z = math.max(CITY_LIMIT_Z, 650) end
+	end
 	currentKey = styleKeyOf(style)
 	currentYear = year
 	local fac = {}
@@ -12871,16 +12985,20 @@ function PortScene.build(info, onFacility)
 			industrial_metallurgy = { "Town", "watermill", 28 },
 			international_banking = { "Town", "house", 24 },
 		}
-		local shown = 0
+		local shown, reservedTech = 0, 0
 		for idx = #techRows, 1, -1 do
 			local node = techRows[idx]
 			if node.status == "adopted" and models[node.id] and shown < 8 then
 				local model = models[node.id]
-				local col = shown % 4
-				local row = math.floor(shown / 4)
-				local at = Vector3.new(-232 - row * 31, 0, -111 + col * 74)
-				-- 건선거는 기존 부둣가 바깥에 놓고, 다른 기술은 서쪽 산업지구에서 발전시킨다.
-				if node.id == "dry_dock" then at = Vector3.new(72, 0, -137) end
+				local at
+				if node.id == "dry_dock" then
+					-- 건선거는 기존 부두 전용 자리 유지.
+					at = Vector3.new(72, 0, -137)
+				else
+					reservedTech += 1
+					at = info.lateBuildingPlots and info.lateBuildingPlots.tech[reservedTech]
+					if not at then shown += 1; continue end
+				end
 				local body
 				if node.id == "civic_hospitals" and culture == REGION[info.portId] and sceneLevel >= 3 then
 					-- 기존 의료 기술 필지에서 4단계 대병원을 우선하고, 없으면 3단계 의원을 유지한다.
@@ -12931,8 +13049,8 @@ function PortScene.build(info, onFacility)
 	for _, industry in ipairs((info.sim and info.sim.industries) or {}) do
 		if (tonumber(industry.stage) or 0) >= 2 and industryLot < industryBudget then
 			industryLot += 1
-			local row, col = math.floor((industryLot - 1) / 4), (industryLot - 1) % 4
-			local at = Vector3.new(-175 + col * 35, 0, -280 - row * 40)
+			local at = info.lateBuildingPlots and info.lateBuildingPlots.industry[industryLot]
+			if not at then continue end
 			local materialClass = Chains.ClassOf[industry.source]
 			local brand = Chains.BrandById[industry.id]
 			local recipe = brand and Chains.ById[brand.recipe]
@@ -13542,6 +13660,7 @@ function PortScene.build(info, onFacility)
 		local link = info.sim and info.sim.nationLink
 		local port = PortData.Ports[info.portId] or {}
 		local owner = (link and link.owner) or port.country
+		if owner == "cuba" and not link then owner = "spain" end
 		if type(owner) ~= "string" then return end
 		local okFlags, Flags = pcall(function() return require(script.Parent:WaitForChild("Flags", 3)) end)
 		local function mainColor(id: string?)
@@ -13563,19 +13682,59 @@ function PortScene.build(info, onFacility)
 		folder:SetAttribute("PortNationWar", link and link.war or false)
 		if not color then return end
 		local recolored = 0
-		for _, child in folder:GetChildren() do
-			local key = child:IsA("Model") and child:GetAttribute("ImportedAsset")
-			if type(key) == "string" and string.find(key, "Castle/flag", 1, true) then
-				for _, p in child:GetDescendants() do
-					if p:IsA("BasePart") then
-						local n = string.lower(p.Name)
-						if not (string.find(n, "pole", 1, true) or string.find(n, "stick", 1, true) or string.find(n, "base", 1, true)) then
-							p.Color = color
-							recolored += 1
-						end
-					end
+		-- Replace the atlas graphic with a two-sided cloth at the same anchor.
+		-- Explicit colony/war markers keep their own identity.
+		local function dressBanner(model)
+			if not model:IsA("Model") or not model:IsDescendantOf(folder)
+				or model.Name == "WarBanner" or model:GetAttribute("PortBannerNation") then return end
+			local key = model:GetAttribute("ImportedAsset")
+			if key ~= "Castle/flag-banner-long" and key ~= "Castle/flag-banner-short" then return end
+			local id = if owner == "spain" and (port.country == "cuba" or port.country == "new_spain") then "new_spain" else owner
+			if model.Name:sub(1, 11) == "NativeFlag_" then id = model.Name:sub(12) end
+			if not Flags.Ids[id] then return end
+			local cf, size = model:GetBoundingBox()
+			if size.X < .01 or size.Y < .01 or size.Z < .01 then return end
+			local thinX = size.X < size.Z
+			local width = math.min(if thinX then size.Z else size.X, 4.2)
+			local height = width * 2 / 3
+			local top = math.min(size.Y * .5, -size.Y * .5 + 8)
+			local cloth = Instance.new("Part")
+			cloth.Name = "PortFlagCloth"
+			cloth.Size = Vector3.new(width, height, 0.055)
+			cloth.CFrame = cf * CFrame.new(0, top - height / 2, 0)
+				* CFrame.Angles(0, if thinX then math.pi / 2 else 0, 0)
+			cloth.Anchored, cloth.CanCollide, cloth.CanQuery, cloth.CanTouch = true, false, false, false
+			cloth.CastShadow = false
+			cloth.Material, cloth.Color = Enum.Material.Fabric, color
+			local staff = Instance.new("Part")
+			staff.Name = "PortFlagStaff"
+			staff.Size = Vector3.new(0.12, math.max(height, top + size.Y * .5), 0.12)
+			staff.CFrame = cloth.CFrame * CFrame.new(-width / 2, height / 2 - staff.Size.Y / 2, 0)
+			staff.Anchored, staff.CanCollide, staff.CanQuery, staff.CanTouch = true, false, false, false
+			staff.Material, staff.Color = Enum.Material.Wood, C(84, 58, 39)
+			for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
+				local surface = Instance.new("SurfaceGui")
+				surface.Name = "PortNationHeraldry"
+				surface.Face, surface.CanvasSize = face, Vector2.new(192, 128)
+				surface.LightInfluence, surface.MaxDistance = 1, 150
+				surface.Parent = cloth
+				local design = Flags.build(surface, id, 192, 128)
+				local edge = design:FindFirstChildOfClass("UIStroke")
+				if edge then edge:Destroy() end
+				local corner = design:FindFirstChildOfClass("UICorner")
+				if corner then corner:Destroy() end
+			end
+			-- The registered blue template is a single textured cloth, so tint alone cannot remove its mark.
+			for _, part in model:GetDescendants() do
+				if part:IsA("BasePart") then
+					part.LocalTransparencyModifier = 1
+					part.CastShadow = false
 				end
 			end
+			cloth.Parent, staff.Parent = model, model
+			model:SetAttribute("PortBannerNation", id)
+			recolored += 1
+			folder:SetAttribute("PortNationFlagsRecolored", recolored)
 		end
 		local harbor = folder:GetAttribute("CityFacilityPosition_route")
 		local placed = 0
@@ -13612,6 +13771,15 @@ function PortScene.build(info, onFacility)
 			Flags.build(flagUi, owner, 72, 48)
 			placed += 1
 		end
+		for _, child in folder:GetDescendants() do
+			if child:IsA("Model") then dressBanner(child) end
+		end
+		local later = folder.DescendantAdded:Connect(function(child)
+			if child:IsA("Model") and child:GetAttribute("ImportedAsset") then
+				task.defer(dressBanner, child)
+			end
+		end)
+		folder.Destroying:Once(function() later:Disconnect() end)
 		folder:SetAttribute("PortNationFlagsRecolored", recolored)
 		folder:SetAttribute("PortNationFlagsPlaced", placed)
 	end)
@@ -14485,15 +14653,16 @@ function PortScene.build(info, onFacility)
 			local camera = workspace.CurrentCamera
 			local current = ship:GetAttribute("MareShipV5Model")
 			local full, light = info.shipId .. "-v5", info.shipId .. "-v5-mobile"
-			local refitName = if info.shipRefit then ShipDefs.refitModelName(info.shipId, info.shipRefit.cannonId, info.shipRefit.plating, AssetIds) else nil
+			local distance = if camera then (camera.CFrame.Position - shipBase.Position).Magnitude else 0
+			local tier = Pose.visualTier()
+			local preferLight = tier <= 2 or distance > 180
+				or (current ~= nil and current:match("%-mobile$") ~= nil and distance >= 140)
+			local refitName = if info.shipRefit then ShipDefs.refitModelName(info.shipId, info.shipRefit.cannonId, info.shipRefit.plating, AssetIds, preferLight) else nil
 			local currentRefit = ship:GetAttribute("MareShipRefitModel")
 			if camera and (AssetIds["Naval/" .. full] or AssetIds["Naval/" .. light] or refitName)
 				and not (camera.CameraSubject and camera.CameraSubject:IsDescendantOf(ship)) then
-				local distance = (camera.CFrame.Position - shipBase.Position).Magnitude
-				local tier = Pose.visualTier()
 				local library = ReplicatedStorage:FindFirstChild("MareAssets")
 				local naval = library and library:FindFirstChild("Naval")
-				local preferLight = tier <= 2 or distance > 180
 				local target = if refitName then refitName
 					elseif preferLight then light elseif distance < 140 or currentRefit or not current then full else current
 				local source = target and naval and AssetIds["Naval/" .. target] and naval:FindFirstChild(target)
@@ -14514,7 +14683,7 @@ function PortScene.build(info, onFacility)
 					-- 새 선체는 월드 밖에서 완성한다. 제작 실패·입출항 시 기존 선체만 남긴다.
 					local staging = Instance.new("Folder")
 					local refit = info.shipRefit
-					local ok, replacement = pcall(buildShip, staging, info.shipId, Vector3.new(50, 1.2, 16), if target == refitName then refit else nil, if target == light then 2 else 4, true)
+					local ok, replacement = pcall(buildShip, staging, info.shipId, Vector3.new(50, 1.2, 16), if target == refitName then refit else nil, if target:match("%-mobile$") then 2 else 4, true)
 					if ok and replacement and refit and target ~= refitName then
 						ok = pcall(function()
 							ShipDefs.applyRefitAppearance(replacement, info.shipId, refit.cannonId, refit.plating, Color3.fromRGB)
@@ -14523,7 +14692,7 @@ function PortScene.build(info, onFacility)
 					end
 					if ok and replacement and info.shipRefit and info.shipRefit ~= refit then
 						local latest = info.shipRefit
-						local latestName = ShipDefs.refitModelName(info.shipId, latest.cannonId, latest.plating, AssetIds)
+						local latestName = ShipDefs.refitModelName(info.shipId, latest.cannonId, latest.plating, AssetIds, preferLight)
 						ok = latestName == refitName and pcall(function()
 							ShipDefs.applyRefitAppearance(replacement, info.shipId, latest.cannonId, latest.plating, Color3.fromRGB)
 							require(script.Parent.Flags).applySailDesign(replacement, info.shipId, latest.sailDesign, ShipDefs, AssetIds)

@@ -138,6 +138,17 @@ local function addIcon(button: TextButton, key: string)
 end
 
 local FieldScene = {}
+-- [낮은 가로 화면] 모든 긴 글은 가장 왼쪽 전투 버튼보다 8px 앞에서 끝난다.
+function FieldScene.shortNoticeLayout(viewport, width)
+	if viewport.Y >= 330 then return 0, width end
+	local radius = 60 + 12
+	local dodgeLeft = viewport.X - 60 - 2 * math.round(radius * math.sqrt(3) / 2) - 52 / 2
+	local right = dodgeLeft - 8
+	local left = 12 + math.round(202 * 0.78) + 12
+	width = math.min(width, math.max(1, right - left))
+	return math.clamp(viewport.X / 2, left + width / 2, math.max(left + width / 2, right - width / 2)) - viewport.X / 2, width
+end
+
 
 -- [무기 외형] 등록된 실제 3D 메시만 사용한다. 늦게 도착한 모델도 기존 장착 함수로 갱신한다.
 -- 기존 무기·동료 데이터와 무관한 클라이언트 연출만 교체한다. 전투 수치·저장키는 수정하지 않는다.
@@ -205,14 +216,23 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 				-- 지도 없는 메시의 손잡이·총열·검날·시위·방패 테두리만 재질과 빛 반사량으로 구별한다.
 				-- 부품을 새로 추가하거나 게임 속성·무기 밸런스를 변경하지 않는다.
 				local preservedPbr = bp:FindFirstChildOfClass("SurfaceAppearance") ~= nil
-				if tpl == concept then preservedPbr = true end
 				local preservedTexture = bp:IsA("MeshPart") and bp.TextureID ~= ""
+				preservedTexture = preservedTexture or bp.MaterialVariant ~= ""
+				for _, layer in bp:GetChildren() do
+					if (layer:IsA("SpecialMesh") and layer.TextureId ~= "")
+						or ((layer:IsA("Decal") or layer:IsA("Texture")) and layer.Texture ~= "") then
+						preservedTexture = true
+						break
+					end
+				end
 				if not preservedPbr and not preservedTexture then
 					local name = string.lower(bp.Name)
 					local handle = name:find("handle", 1, true) or name:find("grip", 1, true)
-						or name:find("hilt", 1, true) or name:find("shaft", 1, true)
+						or name:find("hilt", 1, true)
+					local shaft = name:find("shaft", 1, true) or name:find("haft", 1, true) or name:find("pole", 1, true)
 					local stock = name:find("stock", 1, true) or name:find("wood", 1, true)
-						or name:find("bowstave", 1, true)
+						or name:find("bowstave", 1, true) or name:find("stave", 1, true)
+						or name:find("forestock", 1, true)
 					-- 이름이 통합된 원본 메시도 수입된 색상으로 목재와 금속을 구별한다.
 					local color = bp.Color
 					local woodTone = color.R > color.G * 1.2 and color.G > color.B * 1.15 and color.R < 0.65
@@ -222,12 +242,17 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					local iron = name:find("barrel", 1, true) or name:find("lock", 1, true)
 						or name:find("hammer", 1, true) or name:find("muzzle", 1, true)
 						or name:find("axehead", 1, true) or name:find("bolt", 1, true)
+						or name:find("macehead", 1, true) or name:find("spearhead", 1, true)
+						or name:find("trigger", 1, true) or name:find("knuckle", 1, true)
 					local guard = name:find("guard", 1, true) or name:find("pommel", 1, true)
 						or name:find("rivet", 1, true) or name:find("rim", 1, true)
 						or name:find("band", 1, true) or name:find("fitting", 1, true)
 					local stringPart = name:find("string", 1, true) or name:find("fuse", 1, true)
 						or name:find("cord", 1, true)
 					local family = weapon.family
+					-- 역할 불명 개량 통합 메시는 원본을 유지한다. 확인된 분리 부위만 복원한다.
+					local knownRole = handle or shaft or stock or edge or iron or guard or stringPart
+					if tpl == concept and not knownRole then continue end
 					local material, tint, reflectance
 					if item.throwable and thrownAsset == "stone" then
 						material, tint, reflectance = Enum.Material.Slate, Color3.fromRGB(111, 106, 100), 0
@@ -251,7 +276,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 						end
 					elseif stringPart then
 						material, tint, reflectance = Enum.Material.Fabric, Color3.fromRGB(186, 167, 131), 0
-					elseif stock or (woodTone and not guard and not iron) then
+					elseif shaft or stock or (woodTone and not guard and not iron) then
 						material, tint, reflectance = Enum.Material.Wood, Color3.fromRGB(116, 84, 52), 0
 					elseif handle then
 						material, tint, reflectance = Enum.Material.Leather, Color3.fromRGB(77, 55, 38), 0
@@ -272,7 +297,8 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					-- 원본에 색이 있으면 최대한 남기고, 색 없는 회백색 메시만 소재에 맞춰 보정한다.
 					local light = math.max(bp.Color.R, bp.Color.G, bp.Color.B)
 					local chroma = light - math.min(bp.Color.R, bp.Color.G, bp.Color.B)
-					local influence = if light > 0.74 and chroma < 0.12 then 0.58 else 0.08
+					local influence = if light >= 0.35 and chroma <= 0.10 and knownRole then 1
+						elseif light > 0.74 and chroma < 0.12 then 0.58 else 0.08
 					bp.Color = bp.Color:Lerp(tint, influence)
 				end
 				-- [숙련 외형] 원본 PBR/텍스처가 없는 분리 금속 장식에만 청동/황동 색조를 반영한다.
@@ -3754,11 +3780,11 @@ function FieldScene.start(opts)
 		and (workspace.CurrentCamera.ViewportSize.X < 520
 			or workspace.CurrentCamera.ViewportSize.X <= workspace.CurrentCamera.ViewportSize.Y)
 	-- [모바일/PC] 카메라 거리 3단계. 각 모드 안에서는 핀치·마우스 휠로 자유롭게 확대한다.
-	local cameraBtn = btn(gui, "시야: 기본", Color3.fromRGB(25, 43, 56), UDim2.fromOffset(88, 44),
-		UDim2.new(1, -12, 0, 12), Vector2.new(1, 0))
+	local cameraBtn = btn(gui, "기본 시야", Color3.fromRGB(25, 43, 56), UDim2.fromOffset(58, 54),
+		UDim2.new(1, if compactTouch then -12 elseif visualMobile then -math.max(60, math.floor((if workspace.CurrentCamera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) * 0.75)) - 20 else -12, 0, 12), Vector2.new(1, 0))
 	cameraBtn.Name = "FieldCameraMode"
 	cameraBtn.TextSize = 12
-	-- [시야 버튼] 전투 아이콘용 장식을 걷어 텍스트 대비를 확보한다.
+	-- [시야 버튼] 기존 등록 원화와 현재 시야 모드를 함께 표시한다.
 	cameraBtn.TextYAlignment = Enum.TextYAlignment.Center
 	cameraBtn.TextStrokeTransparency = 1
 	cameraBtn:FindFirstChildOfClass("UIStroke").ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -3766,11 +3792,24 @@ function FieldScene.start(opts)
 	if cameraGradient then cameraGradient:Destroy() end
 	local cameraGrain = cameraBtn:FindFirstChild("FieldLeatherTexture")
 	if cameraGrain then cameraGrain:Destroy() end
+	do
+		local icon = addIcon(cameraBtn, "Menu/view")
+		if icon then
+			cameraBtn.BackgroundTransparency = 1
+			cameraBtn:FindFirstChildOfClass("UIStroke").Enabled = false
+			local medal = cameraBtn:FindFirstChild("FieldIconMedallion")
+			if medal then medal.BackgroundTransparency = 1; medal:FindFirstChildOfClass("UIStroke").Enabled = false end
+			icon.Position = UDim2.fromScale(0.5, 0.33)
+			icon.Size = UDim2.fromScale(0.72, 0.65)
+			icon.ImageColor3 = Color3.new(1, 1, 1)
+			cameraBtn.TextYAlignment = Enum.TextYAlignment.Bottom
+		end
+	end
 	cameraBtn.Activated:Connect(function()
 		if finished then return end
 		local nextIndex = cameraIndex % #cameraModes + 1
 		applyFieldCamera(nextIndex)
-		cameraBtn.Text = "시야: " .. cameraModes[nextIndex].name
+		cameraBtn.Text = cameraModes[nextIndex].name .. " 시야"
 	end)
 
 	local title = label(gui, "", 16, Color3.fromRGB(255, 231, 179))
@@ -3781,16 +3820,12 @@ function FieldScene.start(opts)
 	local titleCorner = Instance.new("UICorner")
 	titleCorner.CornerRadius = UDim.new(0, 6)
 	titleCorner.Parent = title
-	title.AnchorPoint = if visualMobile then Vector2.zero else Vector2.new(0.5, 0)
-	title.Position = if visualMobile then UDim2.fromOffset(109, if compactTouch then 12 else 7) else UDim2.new(0.5, 0, 0, 18)
-	title.Size = UDim2.fromOffset(if compactTouch then math.min(112, math.max(72, workspace.CurrentCamera.ViewportSize.X - 232)) else 320, if compactTouch then 40 else 24) -- [좁은 세로] 시야 버튼과 제목 분리
-	-- 가로 화면 상단: 철수와 시야·미니맵 사이만 제목에 사용한다.
-	if visualMobile and not compactTouch then
-		local viewport = workspace.CurrentCamera.ViewportSize
-		local mapReserve = if viewport.Y < 380 then 108 + (if viewport.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) else 108
-		title.Size = UDim2.fromOffset(math.min(380, math.max(100, viewport.X - 109 - mapReserve - 8)), 32)
-	end
-	title.TextWrapped = visualMobile
+	-- [발견 목표] 중앙 상단 한 영역에 지역·발견 수·조사 대상을 배치한다.
+	title.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
+	title.Position = if compactTouch then UDim2.fromOffset(12, 12) else UDim2.new(0.5, 0, 0, 8)
+	title.Size = UDim2.fromOffset(if compactTouch then math.max(112, workspace.CurrentCamera.ViewportSize.X - 90) elseif visualMobile then math.min(380, math.max(140, workspace.CurrentCamera.ViewportSize.X - 360)) else 380, 56)
+	title.TextWrapped = true
+	title.TextYAlignment = Enum.TextYAlignment.Top
 	if compactTouch then title.TextSize = 11 elseif visualMobile then title.TextSize = 13 end
 
 	local hpBack = Instance.new("Frame")
@@ -3960,8 +3995,8 @@ function FieldScene.start(opts)
 	-- [상호작용 안내] 평소 전투 HUD 배치는 유지하고 긴 유적 조사 기록만 별도 영역에 펼친다.
 	local note = label(gui, "", 14, Color3.fromRGB(255, 220, 160))
 	note.Name = "FieldInteractionNote"
-	note.AnchorPoint = if visualMobile then Vector2.zero else Vector2.new(0.5, 0)
-	note.Position = if compactTouch then UDim2.fromOffset(12, 260) elseif visualMobile then UDim2.fromOffset(109, 46) else UDim2.new(0.5, 0, 0, 46)
+	note.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
+	note.Position = if compactTouch then UDim2.fromOffset(12, 202) else UDim2.new(0.5, 0, 0, 68)
 	note.Size = UDim2.fromOffset(if compactTouch then 206 elseif visualMobile then title.Size.X.Offset else 320, 22)
 	note.BackgroundColor3 = Color3.fromRGB(19, 29, 40)
 	note.TextStrokeTransparency = 0.16
@@ -3990,21 +4025,13 @@ function FieldScene.start(opts)
 		local expanded = duration ~= nil and duration > 2.2
 		local screen = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(832, 384)
 		local narrowLandscape = visualMobile and not compactTouch and screen.X < 740 and screen.X > screen.Y
-		-- 폭 740 미만 가로형에서는 긴 안내가 퀘스트·날씨와 같은 영역을 사용하므로 잠깐 숨긴다.
-		-- 새 전투 알림이 덮어쓰더라도 마지막 메시지의 종료 시점에 원래 정보열을 복원한다.
-		local questHud = if visualMobile and not compactTouch then gui:FindFirstChild("FieldQuestHint") else nil
-		local weatherHud = if visualMobile and not compactTouch then gui:FindFirstChild("FieldWeatherClock") else nil
-		if questHud then questHud.Visible = not expanded end
-		if weatherHud then weatherHud.Visible = not expanded end
-		note.AnchorPoint = if visualMobile then Vector2.zero else Vector2.new(0.5, 0)
-		note.Position = if expanded then
-			(if compactTouch then UDim2.fromOffset(12, 398)
-				elseif narrowLandscape then UDim2.fromOffset(226, screen.Y - 108)
-				elseif visualMobile then UDim2.fromOffset(226, 210)
-				else UDim2.new(0.5, 0, 0, 190))
-			elseif compactTouch then UDim2.fromOffset(12, 260) elseif visualMobile then UDim2.fromOffset(109, 46) else UDim2.new(0.5, 0, 0, 46)
-		note.Size = if expanded then UDim2.fromOffset(if compactTouch then 206 elseif narrowLandscape then math.min(244, screen.X - 404) elseif visualMobile then 244 else 256, 64)
-			else UDim2.fromOffset(if compactTouch then 206 elseif visualMobile then title.Size.X.Offset else 320, 22)
+		-- 중앙 발견 목표는 유지하고 긴 안내는 회피 버튼 앞에서 끝낸다.
+		note.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
+		local width = if compactTouch then math.min(180, title.Size.X.Offset) elseif narrowLandscape then math.min(title.Size.X.Offset, screen.X - 396) else title.Size.X.Offset
+		local offset = 0
+		if visualMobile and not compactTouch then offset, width = FieldScene.shortNoticeLayout(screen, width) end
+		note.Position = if compactTouch then UDim2.fromOffset(12, 202) else UDim2.new(0.5, offset, 0, 68)
+		note.Size = UDim2.fromOffset(width, if expanded then 64 else 22)
 		note.TextWrapped = expanded or visualMobile
 		note.TextYAlignment = Enum.TextYAlignment.Center
 		note.TextSize = if expanded and narrowLandscape then 12 else 14
@@ -4014,8 +4041,6 @@ function FieldScene.start(opts)
 			if noteToken == mine then
 				note.Text = ""
 				note.BackgroundTransparency = 1
-				if questHud and questHud.Parent then questHud.Visible = true end
-				if weatherHud and weatherHud.Parent then weatherHud.Visible = true end
 			end
 		end)
 	end
@@ -4342,17 +4367,14 @@ function FieldScene.start(opts)
 	folder:SetAttribute("FieldRareTraceTotal", if rareTrace then 2 else 0)
 	folder:SetAttribute("FieldRareTraceFound", 0)
 
-	local questHint = label(gui, "", 13, Color3.fromRGB(254, 229, 162))
+	local questHint = label(title, "", 13, Color3.fromRGB(254, 229, 162))
 	questHint.Name = "FieldQuestHint"
-	-- [퀘스트 HUD] 주인공과 동료의 왼쪽 상태열을 비워 둔다.
-	questHint.Position = if compactTouch then UDim2.fromOffset(12, 286) else UDim2.fromOffset(226, 210)
-	questHint.Size = UDim2.fromOffset(if compactTouch then 206 elseif visualMobile then 212 else 230, 42)
-	if visualMobile and not compactTouch and workspace.CurrentCamera.ViewportSize.Y >= 380 then
-		questHint.Position = UDim2.fromOffset(12, 190)
-		questHint.Size = UDim2.fromOffset(160, 38)
-	end
+	-- [발견 목표] 발견 수 바로 아래에 조사 대상과 현재 진행 안내를 표시한다.
+	questHint.Position = UDim2.fromOffset(4, 20)
+	questHint.Size = UDim2.new(1, -8, 1, -22)
 	questHint.TextWrapped = true
-	questHint.TextXAlignment = Enum.TextXAlignment.Left
+	questHint.TextXAlignment = Enum.TextXAlignment.Center
+	questHint.ZIndex = title.ZIndex + 1
 	if targetCard then
 		questHint.Text = if folder:GetAttribute("FieldMythRoute") then (if rareTrace then "전설의 증거 0/2 · " else "전설 기록 조사 · ") .. targetCard.name
 			elseif rareTrace then "희귀 조사: 흔적 0/2 → " .. targetCard.name
@@ -5371,18 +5393,6 @@ function FieldScene.start(opts)
 		local clockStart = os.clock()
 		local weatherNext = clockStart + climateRng:NextNumber(55, 90)
 		local flashUntil, flashNext = 0, clockStart + 16
-		local timeLabel = label(gui, "", 13, Color3.fromRGB(231, 239, 244))
-		timeLabel.Name = "FieldWeatherClock"
-		-- [기후 HUD] 퀘스트 바로 아래에 배치한다.
-		timeLabel.Position = if compactTouch then UDim2.fromOffset(12, 332) else UDim2.fromOffset(226, 256)
-		timeLabel.Size = UDim2.fromOffset(if compactTouch then 206 elseif visualMobile then 252 else 300, 26)
-		if visualMobile and not compactTouch and workspace.CurrentCamera.ViewportSize.Y >= 380 then
-			timeLabel.Position = UDim2.fromOffset(12, 230)
-			timeLabel.Size = UDim2.fromOffset(160, 28)
-			timeLabel.TextWrapped = true
-		end
-		timeLabel.TextSize = 12
-		timeLabel.TextXAlignment = Enum.TextXAlignment.Left
 		-- 투명 발사대는 눈·빗방울의 발원점일 뿐, 동물·장식용 기본 파츠를 생성하지 않는다.
 		local precipAnchor = part(folder, Vector3.new(55, 0.2, 55),
 			CFrame.new(ORIGIN + Vector3.new(0, 25, 0)), Color3.new(1, 1, 1))
@@ -5474,7 +5484,6 @@ function FieldScene.start(opts)
 				folder:SetAttribute("FieldWeather", weather)
 				weatherNext = now + climateRng:NextNumber(65, 115)
 				folder:SetAttribute("FieldWeather", weather)
-				if weather ~= old then say("탐험 날씨 변화: " .. weather) end
 			end
 			-- 12분마다 한 바퀴의 새벽→낮→황혼→밤. 조명은 탐험 종료 시 기존 값으로 복구한다.
 			local clock = (biome.clock + (now - clockStart) * (24 / 720)) % 24
@@ -5583,7 +5592,6 @@ function FieldScene.start(opts)
 			drift.Rate = (8 * Pose.visualScale()) * (if weather == "소나기" then 0.45 else 1)
 				* (if driftType == "화산재" or driftType == "모래바람" then 1.5
 					elseif driftType == "수면 안개" and phase == "밤" then 1.35 else 1)
-			timeLabel.Text = string.format("%s %s %02d:%02d · %s", seasonName, phase, math.floor(clock), math.floor((clock % 1) * 60), weather)
 			folder:SetAttribute("FieldTimePhase", phase)
 			folder:SetAttribute("FieldClockTime", clock)
 		end))
@@ -5934,13 +5942,13 @@ function FieldScene.start(opts)
 
 	-- 미니맵: 주변 약 130스터드를 보여 준다(북쪽이 위). 흰 점=나, 금색=발견물(멀면 가장자리에 표시), 빨강=적, 큰 주황=두목
 	do
-		local MM, RADIUS = if visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) else 120, 130
+		local MM, RADIUS = if visualMobile then math.max(60, math.floor((if workspace.CurrentCamera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) * 0.75)) else 92, 130
 		local map = Instance.new("Frame")
 		map.AnchorPoint = Vector2.new(0, 0)
 		map.Name = "FieldMiniMap"
-		map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 74)
-			elseif visualMobile then UDim2.new(1, -MM - (if workspace.CurrentCamera.ViewportSize.Y < 380 then 108 else 12), 0, if workspace.CurrentCamera.ViewportSize.Y < 380 then 12 else 64)
-			else UDim2.fromOffset(226, 74)
+		map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 72)
+			elseif visualMobile then UDim2.new(1, -MM - 12, 0, 12)
+			else UDim2.new(1, -MM - 84, 0, 12)
 		map.Size = UDim2.fromOffset(MM, MM)
 		map.BackgroundColor3 = Color3.fromRGB(16, 24, 30)
 		map.BackgroundTransparency = 0.35
@@ -5984,7 +5992,7 @@ function FieldScene.start(opts)
 		me.Parent = map
 		-- [탐험 동료 대화] 영입된 실제 동료의 기존 개인사와 현장 좌표/전투를 엮어 중앙에 한마디씩 보여 준다.
 		-- 게임 보상·호감도·드랍 판정은 건드리지 않는다. 한 번에 한 대사만 비차단으로 표시한다.
-		local companionRows: { any } = {} -- 지상전은 실제 지원 스킬의 대사를 표시한다.
+		local companionRows: { any } = if type(opts.allies) == "table" then opts.allies else {} -- 실제 편성 동료만 발견물 힌트를 제공한다.
 		local talkHistory = require(script.Parent:WaitForChild("CompanionTalk")).Talk
 		local talkRng = Random.new(math.floor(os.clock() * 1000) % 2147483647)
 		local dialogueFrame, speakerLabel, speechLabel = nil, nil, nil
@@ -5992,9 +6000,13 @@ function FieldScene.start(opts)
 		if type(opts.allies) == "table" and #opts.allies > 0 then
 			dialogueFrame = Instance.new("Frame")
 			dialogueFrame.Name = "FieldCompanionDialogue"
-			dialogueFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-			dialogueFrame.Position = UDim2.fromScale(0.5, 0.66)
-			dialogueFrame.Size = UDim2.new(if compactTouch then 0.62 else 0.45, 0, 0, if compactTouch then 76 else 70)
+			dialogueFrame.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
+			local screen = workspace.CurrentCamera.ViewportSize
+			local width = if compactTouch then math.min(180, title.Size.X.Offset) elseif visualMobile and screen.X < 740 then math.min(title.Size.X.Offset, screen.X - 396) else title.Size.X.Offset
+			local offset = 0
+			if visualMobile and not compactTouch then offset, width = FieldScene.shortNoticeLayout(screen, width) end
+			dialogueFrame.Position = if compactTouch then UDim2.fromOffset(12, 202) else UDim2.new(0.5, offset, 0, 68)
+			dialogueFrame.Size = UDim2.fromOffset(width, if visualMobile then 76 else 70)
 			dialogueFrame.BackgroundColor3 = Color3.fromRGB(29, 35, 47)
 			dialogueFrame.BackgroundTransparency = 0.13
 			dialogueFrame.BorderSizePixel = 0
@@ -6016,7 +6028,7 @@ function FieldScene.start(opts)
 			speakerLabel.TextXAlignment = Enum.TextXAlignment.Left
 			speakerLabel.TextTruncate = Enum.TextTruncate.AtEnd
 			speakerLabel.ZIndex = 11
-			speechLabel = label(dialogueFrame, "", if compactTouch then 13 else 15, Color3.fromRGB(252, 245, 223))
+			speechLabel = label(dialogueFrame, "", if visualMobile then 12 else 15, Color3.fromRGB(252, 245, 223))
 			speechLabel.Name = "FieldCompanionLine"
 			speechLabel.Position = UDim2.fromOffset(12, 27)
 			speechLabel.Size = UDim2.new(1, -24, 1, -31)
@@ -6034,6 +6046,7 @@ function FieldScene.start(opts)
 			face.Parent = dialogueFrame
 			pl.companionDialogue = function(id, name, kind, text, isSupport)
 				if dialogueFrame.Visible and dialogueFrame:GetAttribute("FieldSupportLine") and not isSupport then return end
+				if note.Text ~= "" and not isSupport then return end
 				dialogueFrame:SetAttribute("FieldSupportLine", isSupport)
 				local portrait = opts.allyPortraits and opts.allyPortraits[id]
 				face.Visible = portrait ~= nil and portrait.id ~= nil
@@ -6051,12 +6064,17 @@ function FieldScene.start(opts)
 				speechLabel.Text = text
 				dialogueFrame:SetAttribute("FieldDialogueKind", kind)
 				dialogueFrame.Visible = true
+				note.Visible = false -- 같은 중앙 안내 영역에서 두 문장을 겹쳐 표시하지 않는다.
 				dialogueSerial += 1
 				local serial = dialogueSerial
 				if isSupport then nextTalkAt = math.max(nextTalkAt, os.clock() + 3.2) end
 				task.delay(if isSupport then 2.8 else 5.8, function()
-					if dialogueFrame.Parent and dialogueSerial == serial then dialogueFrame.Visible = false end
+					if dialogueFrame.Parent and dialogueSerial == serial then
+						dialogueFrame.Visible = false
+						if note.Parent then note.Visible = true end
+					end
 				end)
+				return true
 			end
 		end
 		local acc = 0
@@ -6084,8 +6102,10 @@ function FieldScene.start(opts)
 					end
 				end
 				local nearbyDiscovery, nearestDistance = nil, math.huge
+				local tracePending = found == 0 and (folder:GetAttribute("FieldRareTraceFound") or 0) < (folder:GetAttribute("FieldRareTraceTotal") or 0)
 				for _, point in folder:GetChildren() do
-					if point:IsA("BasePart") and string.sub(point.Name, 1, 9) == "Discovery" and point:GetAttribute("FieldRouteStep") == found + 1 then
+					if point:IsA("BasePart") and (if tracePending then string.match(point.Name, "^FieldEvidence%d+$") ~= nil
+						else string.sub(point.Name, 1, 9) == "Discovery" and point:GetAttribute("FieldRouteStep") == found + 1) then
 						local distance = (point.Position - p0).Magnitude
 						if distance < nearestDistance then
 							nearbyDiscovery, nearestDistance = point, distance
@@ -6094,7 +6114,7 @@ function FieldScene.start(opts)
 				end
 				local kind = talkRng:NextInteger(1, 6)
 				local speech, category
-				if nearEnemy and kind <= 3 then
+				if nearEnemy and (not nearbyDiscovery or (lastSpeech ~= "" and nearestDistance > 35)) and kind <= 3 then
 					local battleLines = {
 						"정면에서 무리하지 마세요. 적의 공격 뒤가 빈틈이에요!",
 						"적이 가까워요. 회피하고 빈틈을 노려요.",
@@ -6102,13 +6122,20 @@ function FieldScene.start(opts)
 						"주변을 살펴요. 다른 적이 끼어들 수 있어요.",
 					}
 					speech, category = battleLines[talkRng:NextInteger(1, #battleLines)], "전투 조언"
-				elseif nearbyDiscovery and kind <= 4 then
+				elseif nearbyDiscovery and (lastSpeech == "" or not nearEnemy or kind <= 4) then
 					local offset = nearbyDiscovery.Position - p0
 					local direction = if math.abs(offset.X) >= math.abs(offset.Z)
 						then (if offset.X >= 0 then "동쪽" else "서쪽")
 						else (if offset.Z >= 0 then "남쪽" else "북쪽")
 					local rangeText = if nearestDistance < 25 then "바로 근처" elseif nearestDistance < 70 then "조금 앞" else "멀리"
-					speech = string.format("%s %s에 발견물의 흔적이 있어요. 지도를 확인해요.", direction, rangeText)
+					local objectiveName = if targetCard and found == 0 then targetCard.name else tostring(nearbyDiscovery:GetAttribute("FieldZoneName") or "다음 조사 지점")
+					if tracePending then
+						speech = string.format("%s %s에 %s 단서가 있어요. 청록색 지점부터 조사해요.", direction, rangeText, objectiveName)
+					elseif nearbyDiscovery:GetAttribute("FieldObjectiveKind") == "escape" then
+						speech = string.format("%s %s에 귀환 입구가 있어요. 금빛 지점으로 이동해요.", direction, rangeText)
+					else
+						speech = string.format("%s %s에 %s 조사 지점이 있어요. 금빛 지점을 확인해요.", direction, rangeText, objectiveName)
+					end
 					category = "발견물 힌트"
 				else
 					local lines = talkHistory[speakerId] and talkHistory[speakerId][1]
@@ -6125,13 +6152,16 @@ function FieldScene.start(opts)
 							speech, category = feelings[talkRng:NextInteger(1, #feelings)], "동료의 마음"
 					end
 				end
-				if speech == lastSpeech then
-					speech = if nearbyDiscovery then "발견물이 남아 있어요. 금빛 지점을 따라가 봐요."
-						else "함께 탐험하니 새로운 이야기가 쌓이네요."
+				if speech ~= lastSpeech then
+					if not pl.companionDialogue(speakerId, speakerName, category, speech, false) then
+						nextTalkAt = os.clock() + 2
+					else
+						lastSpeech = speech
+						nextTalkAt = os.clock() + (if category == "발견물 힌트" then talkRng:NextNumber(9, 13) else talkRng:NextNumber(12, 18))
+					end
+				else
+					nextTalkAt = os.clock() + 4
 				end
-				lastSpeech = speech
-				pl.companionDialogue(speakerId, speakerName, category, speech, false)
-				nextTalkAt = os.clock() + talkRng:NextNumber(12, 18)
 			end
 			local used = 0
 			local function place(worldPos: Vector3, color: Color3, size: number, clampEdge: boolean): boolean
@@ -6150,8 +6180,10 @@ function FieldScene.start(opts)
 			end
 			for _, ch in folder:GetChildren() do
 				if ch:IsA("BasePart") and string.sub(ch.Name, 1, 9) == "Discovery" and ch:GetAttribute("FieldRouteStep") == found + 1 then
-					place(ch.Position, Color3.fromRGB(255, 214, 120), 8, true)
-				elseif ch:IsA("BasePart") and string.sub(ch.Name, 1, 13) == "FieldEvidence" then
+					if found ~= 0 or (folder:GetAttribute("FieldRareTraceFound") or 0) >= (folder:GetAttribute("FieldRareTraceTotal") or 0) then
+						place(ch.Position, Color3.fromRGB(255, 214, 120), 8, true)
+					end
+				elseif ch:IsA("BasePart") and string.match(ch.Name, "^FieldEvidence%d+$") then
 					-- [희귀 동물/지식 퀘스트] 추적해야 할 흔적은 미니맵에 청록색으로 표시한다.
 					place(ch.Position, Color3.fromRGB(98, 232, 203), 7, true)
 				end
@@ -6291,13 +6323,7 @@ function FieldScene.start(opts)
 	refreshAutoHitPips()
 	-- [무기별 스킬] 강타·휩쓸기 두 가지만 계산한다. 막기·회피·카드는 별개 행동.
 	attackBtn:SetAttribute("WeaponSkillCount", 1)
-	local retreat = btn(gui, "철수", Color3.fromRGB(54, 75, 86), UDim2.fromOffset(88, 42), UDim2.new(0, 12, 0, 12), Vector2.new(0, 0))
-	retreat.Name = "FieldRetreat"
-	retreat.TextSize = 14
-	retreat.TextYAlignment = Enum.TextYAlignment.Center -- keep retreat available without the oversized arrow
-	retreat.Activated:Connect(function()
-		finish("retreat")
-	end)
+	-- [탐험 HUD] 철수 버튼 제거. 기존 정산·장면 종료 함수는 유지한다.
 
 	local swingKind, swingT0, swingDur = nil, 0, 0
 	-- [지상 연속 타격] 모션 시간은 멈추지 않는다. 강타 손맛은 기존 넉백·카메라·효과음으로 남긴다.
@@ -7762,14 +7788,14 @@ function FieldScene.start(opts)
 			h.DepthMode = Enum.HighlightDepthMode.Occluded
 			h.FillColor = Color3.fromRGB(242, 125, 91)
 			h.OutlineColor = Color3.fromRGB(255, 180, 126)
-			h.FillTransparency = 0.88
-			h.OutlineTransparency = 0.38
+			h.FillTransparency = if visualMobile then 1 else 0.94
+			h.OutlineTransparency = if visualMobile then 0.60 else 0.48
 			h.Parent = model
 		end
 		-- 연타 중 같은 모델에 하이라이트가 겹쳐 색이 불투명해지는 현상을 방지한다.
-		local untilAt = os.clock() + 0.12
+		local untilAt = os.clock() + 0.09
 		h:SetAttribute("FieldHitFlashUntil", untilAt)
-		task.delay(0.12, function()
+		task.delay(0.09, function()
 			if h.Parent and h:GetAttribute("FieldHitFlashUntil") == untilAt then h:Destroy() end
 		end)
 	end
@@ -7785,15 +7811,15 @@ function FieldScene.start(opts)
 	hurtFlash.Parent = gui
 	local hurtStroke = Instance.new("UIStroke")
 	hurtStroke.Color = Color3.fromRGB(220, 40, 40)
-	hurtStroke.Thickness = 10
+	hurtStroke.Thickness = 5
 	hurtStroke.Transparency = 1
 	hurtStroke.Parent = hurtFlash
 	local shakeUntil, shakeAmp = 0, 0
 	local function hurtReact(power: number)
-		hurtStroke.Transparency = 0.62
+		hurtStroke.Transparency = 0.76
 		-- [피격음] 낮은 울림을 줄이고 짧고 또렷한 피격음으로 조정한다.
 		sfx("sfx_hit", 0.48, 1.25 + math.random() * 0.12)
-		shakeUntil, shakeAmp = os.clock() + 0.25, power
+		shakeUntil, shakeAmp = os.clock() + 0.18, power
 	end
 	table.insert(conns, RunService.RenderStepped:Connect(function(dt)
 		-- 붉은 테두리는 서서히 사라지고, 체력이 낮으면 계속 은은하게 깜빡인다
@@ -7802,8 +7828,8 @@ function FieldScene.start(opts)
 		hurtStroke.Transparency += (target - hurtStroke.Transparency) * math.min(1, dt * 4)
 		local cam = workspace.CurrentCamera
 		if cam and os.clock() < shakeUntil and not game:GetService("GuiService").ReducedMotionEnabled then
-			local k = math.clamp((shakeUntil - os.clock()) / 0.25, 0, 1)
-				* math.min(shakeAmp, if visualMobile then 0.55 else 1.1)
+			local k = math.clamp((shakeUntil - os.clock()) / 0.18, 0, 1)
+				* math.min(shakeAmp, if visualMobile then 0.30 else 0.80)
 			cam.CFrame = cam.CFrame * CFrame.new(math.sin(os.clock() * 70) * 0.25 * k, math.sin(os.clock() * 83) * 0.25 * k, 0)
 		end
 		local fill = lightSave.ActorNightFill
@@ -8071,7 +8097,7 @@ function FieldScene.start(opts)
 		if visualMobile or game:GetService("GuiService").ReducedMotionEnabled then return end
 		local edge = flashFrame:FindFirstChildOfClass("UIStroke")
 		edge.Color = color
-		edge.Transparency = math.max(alpha, 0.65)
+		edge.Transparency = math.max(alpha, 0.78)
 		TweenService:Create(edge, TweenInfo.new(0.18), { Transparency = 1 }):Play()
 	end
 
@@ -8113,7 +8139,12 @@ function FieldScene.start(opts)
 				end
 			end
 		end
-		for _, nm in names do attach(ch:FindFirstChild(nm)) end
+		-- 무기 전투는 실제 날의 잔광을 주역으로, 격투는 손발 궤적을 주역으로 사용한다.
+		for _, nm in names do
+			if family == "fist" or wpn.ranged or not visualMobile or nm == "RightHand" then
+				attach(ch:FindFirstChild(nm))
+			end
+		end
 		local sword = ch:FindFirstChild("FieldWeapon", true) or ch:FindFirstChild("FieldSword", true)
 		if sword and family ~= "fist" and not wpn.ranged then
 			-- [실물 무기날 선택] 손잡이나 장식보다 가장 긴 메시를 선택해 날 전체에 잔흔을 남긴다.
@@ -8138,7 +8169,7 @@ function FieldScene.start(opts)
 		h.Adornee = ch
 		h.DepthMode = Enum.HighlightDepthMode.Occluded
 		h.FillColor, h.OutlineColor = fill, outline
-		h.FillTransparency, h.OutlineTransparency = 0.72, 0.08
+		h.FillTransparency, h.OutlineTransparency = if visualMobile then 0.96 else 0.88, 0.18
 		h.Parent = ch
 		task.delay(dur * 0.55, function()
 			if h.Parent then
@@ -8943,9 +8974,9 @@ function FieldScene.start(opts)
 					elseif impactWeapon.ranged then Color3.fromRGB(255, 183, 133)
 					elseif impactWeapon.motion == "KATANA" then Color3.fromRGB(209, 222, 255)
 					else Color3.fromRGB(230, 242, 255)
-				local size = if family == "dagger" then 1.55 elseif thrust then 2.05
-					elseif heavy then 3.6 elseif fist then 2.5 elseif bow or crossbow then 1.55
-					elseif impactWeapon.ranged then 2.35 else 2.9
+				local size = if family == "dagger" then 1.85 elseif thrust then 2.65
+					elseif heavy then 4.4 elseif fist then 3.0 elseif bow or crossbow then 1.8
+					elseif impactWeapon.ranged then 2.75 else 3.5
 				local angle = if thrust then side * 8 elseif family == "dagger" then side * 58
 					elseif impactWeapon.motion == "KATANA" then side * 42 else side * 32
 				local atom = if heavy then "CRITICAL_BURST" elseif impactWeapon.ranged or thrust or family == "dagger"
@@ -8965,7 +8996,7 @@ function FieldScene.start(opts)
 					style = style, rotation = angle,
 					duration = if family == "dagger" then 0.13 elseif heavy then 0.27 else 0.19,
 					startSize = if sharp then 0.40 else 0.55,
-					endSize = size + (if epic then 1.0 else 0),
+					endSize = size + (if epic then 1.6 elseif beat == 5 then 0.65 else 0),
 					startDiameter = if heavy then 1.1 else 0.55,
 					endDiameter = if heavy then (if epic then 7 else 5.2) else 2.2,
 					hideRing = not heavy, count = if visualMobile then 2 elseif heavy then 6 else 3,
@@ -8973,13 +9004,13 @@ function FieldScene.start(opts)
 					mist = not visualMobile and heavy and beat >= 7,
 				})
 				-- [4·7·10타 실명중 단면] 무기별 교차 섬광·미세 파편. 기존 VFX 풀만 재사용하며 모바일은 단일 효과 유지.
-				if not visualMobile and (beat == 4 or beat == 7 or beat == 10) then
+				if (not visualMobile and (beat == 4 or beat == 7)) or epic then
 					local glint = center + e.root.CFrame.RightVector * side * (if thrust then 0.12 else 0.28)
 					pcall(CommonVFX.Create, "SHAPE_BURST", {
 						parent = workspace, cframe = if direction.Magnitude > 0.1 then CFrame.lookAt(glint, glint + direction.Unit) else CFrame.new(glint),
 						color = tint:Lerp(Color3.new(1, 1, 1), 0.72), accent = tint,
 						style = style, rotation = angle - side * 58,
-						hideRing = true, count = if heavy then 3 else 1,
+						hideRing = true, count = if visualMobile then 0 elseif heavy then 3 else 1,
 						startSize = 0.18, endSize = if thrust then 1.35 elseif heavy then 2.35 else size * 0.65,
 						duration = if heavy then 0.14 else 0.11, distance = if heavy then 1.9 else 0.9,
 					})
@@ -12813,10 +12844,19 @@ function FieldScene.start(opts)
 			else UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - (attackBtn.Size.X.Offset + 12)),
 			Vector2.new(0.5, 0.5))
 		ultimate.Name = "FieldUltimate"
+		do
+			local icon = addIcon(ultimate, "Menu/naval_skill") -- 기존 등록 필살기 계열 원화 재사용
+			if icon then
+				ultimate.AutoButtonColor = false
+				icon.Position = UDim2.fromScale(0.5, 0.34)
+				icon.Size = UDim2.fromScale(0.70, 0.63)
+				icon.ImageColor3 = Color3.new(1, 1, 1)
+			end
+		end
 		ultimate:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
 		ultimate.TextWrapped = true
 		ultimate.TextSize = if visualMobile then 11 else 13
-		ultimate.TextYAlignment = Enum.TextYAlignment.Center
+		ultimate.TextYAlignment = Enum.TextYAlignment.Bottom
 		ultimate:SetAttribute("SkillFullName", "무기 필살기")
 		bindPress(ultimate, function()
 			if finished or pl.hp <= 0 or support.ultimate < 100 or os.clock() < support.nextUltimate then return end
@@ -12998,6 +13038,10 @@ function FieldScene.start(opts)
 			ultimate:SetAttribute("UltimateRank", pl.masteryRank or 1)
 			ultimate:SetAttribute("UltimateGauge", support.ultimate)
 			ultimate:SetAttribute("UltimateReady", support.ultimate >= 100 and now >= support.nextUltimate)
+			local icon = ultimate:FindFirstChild("FieldButtonIcon")
+			if icon and icon:IsA("ImageLabel") then
+				icon.ImageColor3 = if support.ultimate >= 100 and now >= support.nextUltimate then Color3.new(1, 1, 1) else Color3.fromRGB(150, 145, 150)
+			end
 		end))
 	end)()
 

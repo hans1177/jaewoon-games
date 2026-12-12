@@ -2897,13 +2897,15 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       // Owner-approved project originals: exact near-sea keys only. No Studio precondition.
       if (kind === 'Naval' && sourceLicense?.source === 'owner-directed-original-naval-scenery') {
         const allowed = new Set(['sea_baltic_near.glb', 'sea_biscay_near.glb', 'sea_arabian_near.glb', 'sea_malacca_near.glb', 'sea_caribbean_near.glb', 'sea_japan_sea_near.glb', 'sea_malabar_near.glb', 'sea_north_atlantic_america_near.glb', 'sea_pacific_south_america_near.glb']);
+        const ownerApprovedBackdropBatch = new Set(["sea_brazil_far.glb","sea_brazil_mid.glb","sea_cape_far.glb","sea_cape_mid.glb","sea_caribbean_far.glb","sea_channel_far.glb","sea_gulf_mexico_far.glb","sea_med_east_far.glb","sea_med_east_mid.glb","sea_med_west_far.glb","sea_north_pacific_far.glb","sea_pacific_south_america_far.glb","sea_south_china_far.glb","sea_south_pacific_far.glb"]);
+        const ownerScope = allowed.has(sourceFileName) && sourceLicense.ownerDirective === '2026-12-11-near-sea-registration'
+          || ownerApprovedBackdropBatch.has(sourceFileName) && sourceLicense.ownerDirective === '2026-12-12-battle-backdrop-registration';
         const file = path.join(ROOT, 'assets', dir, sourceFileName);
         const bytes = await fs.readFile(file);
         const digest = crypto.createHash('sha256').update(bytes).digest('hex');
         const blob = crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
-        if (compressedGlb || !allowed.has(sourceFileName) || sourceLicense.license !== 'PROJECT_ORIGINAL_ART'
+        if (compressedGlb || !ownerScope || sourceLicense.license !== 'PROJECT_ORIGINAL_ART'
             || sourceLicense.projectOriginal !== true || sourceLicense.derived !== false
-            || sourceLicense.ownerDirective !== '2026-12-11-near-sea-registration'
             || sourceLicense.registrationStatus !== 'OWNER_APPROVED_REGISTRATION'
             || sourceLicense.sourceSha256 !== digest || sourceLicense.sourceGitBlobSha1 !== blob
             || sourceLicense.bytes !== bytes.length || blockedHashes.has(digest) || blockedPaths.has(file)
@@ -3691,7 +3693,30 @@ async function registerPlannedItem(item) {
       const binHeaderOffset = 20 + jsonSize;
       if (binary.readUInt32LE(16) !== 0x4e4f534a || binHeaderOffset + 8 > binary.length) throw new Error('INVALID_GLB_JSON_CHUNK');
       const gltf = JSON.parse(binary.subarray(20, binHeaderOffset).toString('utf8'));
-      if (String(gltf.asset?.generator || '').startsWith('UniGLTF-')) {
+      // 승인된 세이렌 원본의 시간 accessor 경계값만 glTF 2.0 배열 형식으로 정규화한다.
+      // 원본 해시 승인 검사는 위에서 그대로 수행하고 메시·재질·스킨·모션 BIN은 변경하지 않는다.
+      if (id === 'Monsters/siren' && sourceSha256 === '817dd8b709c6fafb51ca64c2e28af3b9c443170788d67513bf38730975f04b04') {
+        const timeInputs = new Set((gltf.animations || []).flatMap(animation => animation.samplers.map(sampler => sampler.input)));
+        let corrected = 0;
+        for (const index of timeInputs) {
+          const accessor = gltf.accessors[index];
+          if (accessor?.type !== 'SCALAR' || accessor.componentType !== 5126) throw Error('INVALID_SIREN_ANIMATION_INPUT');
+          for (const key of ['min', 'max']) {
+            if (typeof accessor[key] === 'number' && Number.isFinite(accessor[key])) {
+              accessor[key] = [accessor[key]];
+              corrected++;
+            }
+          }
+        }
+        if (corrected !== 16) throw Error('SIREN_ANIMATION_BOUNDARY_MISMATCH');
+        const json = Buffer.from(JSON.stringify(gltf), 'utf8');
+        const padded = Buffer.concat([json, Buffer.alloc((4 - json.length % 4) % 4, 0x20)]);
+        const header = Buffer.from(binary.subarray(0, 20));
+        header.writeUInt32LE(20 + padded.length + binary.length - binHeaderOffset, 8);
+        header.writeUInt32LE(padded.length, 12);
+        binary = Buffer.concat([header, padded, binary.subarray(binHeaderOffset)]);
+        console.log('NORMALIZED_SIREN_ANIMATION_BOUNDS', id, corrected, crypto.createHash('sha256').update(binary).digest('hex'));
+      } else if (String(gltf.asset?.generator || '').startsWith('UniGLTF-')) {
         const binLength = binary.readUInt32LE(binHeaderOffset);
         if (binary.readUInt32LE(binHeaderOffset + 4) !== 0x004e4942 || binHeaderOffset + 8 + binLength > binary.length)
           throw new Error('INVALID_GLB_BINARY_CHUNK');

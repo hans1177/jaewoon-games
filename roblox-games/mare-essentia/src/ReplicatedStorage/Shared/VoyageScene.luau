@@ -1373,10 +1373,16 @@ function VoyageScene.play(info)
 		return anchor, emitter
 	end
 
+	-- Read the server-backed refit once. The existing foam budget, speed and physics stay intact.
+	local coating = if info.shipRefit then info.shipRefit.plating else 0
+	local bowFx = if coating == 1 then { size = .93, angle = 1.07, speed = .95 }
+		elseif coating == 2 then { size = .83, angle = 1.15, speed = 1.16 }
+		elseif coating == 3 then { size = 1.23, angle = .85, speed = 1.02 }
+		else { size = 1, angle = 1, speed = 1 }
 	local bowJets = {}
 	for _, side in { -1, 1 } do
 		local anchor, emitter = spray(NumberRange.new(0.38, 0.68),
-			NumberSequence.new(0.55, 1.65),
+			NumberSequence.new(0.55 * bowFx.size, 1.65 * bowFx.size),
 			NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.14), NumberSequenceKeypoint.new(0.32, 0.35), NumberSequenceKeypoint.new(1, 1) }),
 			Vector3.new(0, -45, 0))
 		table.insert(bowJets, { side = side, anchor = anchor, emitter = emitter })
@@ -2109,7 +2115,7 @@ function VoyageScene.play(info)
 						end
 						burstAt(it.pos + Vector3.new(0, 2, 0), col, 28)
 						ringPopup(label, col)
-						Sfx.play(if it.kind == "chest" or it.kind == "gem" then "sfx_horn" else "sfx_coin", 0.5, if it.kind == "coin" then 1.2 else 1)
+						Sfx.play(if it.kind == "chest" then "sfx_treasure_chest" elseif it.kind == "gem" then "sfx_card_ring" else "sfx_coin", 0.5, if it.kind == "coin" then 1.2 else 1)
 						if m and m:IsA("Model") then
 							m:Destroy()
 							itemParts[nextItem] = false
@@ -2302,11 +2308,11 @@ function VoyageScene.play(info)
 			end
 			for _, jet in bowJets do
 				local point = surface + fwd * shipLen * 0.40 + rgt * jet.side * shipLen * 0.115
-				local sprayDirection = fwd * 0.26 + rgt * jet.side * 0.78 + Vector3.new(0, 0.58, 0)
+				local sprayDirection = fwd * 0.26 + rgt * jet.side * (0.78 * bowFx.angle) + Vector3.new(0, 0.58, 0)
 				jet.anchor.CFrame = CFrame.lookAt(point, point + sprayDirection)
 				local jetRate = math.floor(flow * (15 + 10 * roughness) * visualScale)
 				if jet.emitter.Rate ~= jetRate then jet.emitter.Rate = jetRate end
-				local force = 8 + 11 * flow + 7 * roughness
+				local force = (8 + 11 * flow + 7 * roughness) * bowFx.speed
 				jet.emitter.Speed = NumberRange.new(force * 0.57, force)
 				if breakWave then
 					jet.emitter:Emit(math.ceil((3 + 5 * flow + 4 * roughness) * visualScale))
@@ -2446,7 +2452,7 @@ function VoyageScene.play(info)
 					local fromEnemy = rng:NextNumber() < 0.5
 					local at = if fromEnemy then epos - right * 6 + Vector3.new(0, 4, rng:NextNumber(-8, 8)) else pos + right * 6 + Vector3.new(0, 4, rng:NextNumber(-8, 8))
 					cannonFlash(at)
-					Sfx.play("sfx_cannon", 0.5 + rng:NextNumber() * 0.3)
+					Sfx.play("sfx_naval_cannon", 0.5 + rng:NextNumber() * 0.3, 1, "sfx_cannon")
 				end
 				if ev.won == false and ek > 0.8 then
 					-- 패배: 적이 가까이에 남는다
