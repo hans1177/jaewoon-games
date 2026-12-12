@@ -366,7 +366,7 @@ return function(D, S)
 		if state.quests.done[quest.id] then phase = "done"
 		elseif state.story[letter.legacyId] == 1 then phase = "legacy"
 		elseif state.quests.active[quest.id] then phase = if state.quests.active[quest.id].delivered >= quest.amount then "report" else "survey"
-		elseif state.fame >= letter.fame and courtMerit(state, port.country) >= letter.investment then phase = "letter"
+		elseif state.storySeen["court_invite:" .. quest.id] or (state.fame >= letter.fame and courtMerit(state, port.country) >= letter.investment) then phase = "letter"
 		else return nil end
 		return {
 			id = quest.id, name = quest.name, phase = phase, port = port.name, portId = port.id, siteId = quest.exploreSite,
@@ -393,12 +393,12 @@ return function(D, S)
 
 	local function courtInviteNew(state, msgs)
 		local notice = "court_invite:" .. COURT_ID
-		if state.storySeen[notice] then return end
+		if state.storySeen[notice] then return false end
 		local offer = courtCurrent(state, false)
-		if offer and offer.phase == "letter" then
-			state.storySeen[notice] = true
-			table.insert(msgs, string.format("[%s 왕궁 서신] 현지 실적이 확인됐습니다. 왕궁에서 봉인 서신을 확인해 주세요.", offer.port))
-		end
+		if not offer or offer.phase ~= "letter" then return false end
+		state.storySeen[notice] = true -- 자격 확인 후 받은 서신은 재접속이나 명성 하락으로 사라지지 않는다.
+		table.insert(msgs, string.format("[%s 왕궁 서신] 현지 실적이 확인됐습니다. 왕궁에서 봉인 서신을 확인해 주세요.", offer.port))
+		return true
 	end
 
 	local function titleBonus(state)

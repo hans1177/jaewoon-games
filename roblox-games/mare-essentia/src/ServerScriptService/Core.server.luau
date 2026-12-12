@@ -594,6 +594,8 @@ local function loadSession(player)
 	end
 	if sessions[player] ~= session or session.closing or player.Parent ~= Players then return end
 	session.ready = true
+	-- 기존 자격을 가진 선장도 재접속 첫 우편함에서 서버 발신 서신을 볼 수 있게 한다.
+	if session.state and session.canSave and S.Facility.courtInviteNew(session.state, {}) then session.dirty = true end
 	-- [자산 우선순위] 검증된 저장 항구만 서버 전용 속성으로 전달한다.
 	script:SetAttribute("MareAssetPort_" .. player.UserId, session.state and session.state.portId or nil)
 	ReplicatedStorage:SetAttribute("MareCoreStartStage", "session-ready")
