@@ -2786,6 +2786,8 @@
      "Terrain/egypt-temple-wall",
      "Terrain/field_angkor_jungle",
      "Terrain/field_athens_parthenon",
+     "Terrain/field_brittany_stones",
+     "Terrain/field_london_chalk",
      "Terrain/field_london_fields",
      "Terrain/ground-pathbend",
      "Terrain/haunted-gravestone-broken",
@@ -3203,13 +3205,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 29,
-    "RESOLVE_DYNAMIC_SLOT": 1862,
+    "RESOLVE_DYNAMIC_SLOT": 1864,
     "STATIC_REFERENCE_FOUND": 644
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1862,
+   "dynamicPrefixCandidateCount": 1864,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3302,7 +3304,7 @@
      "unresolvedReferenceCount": 0
     },
     "Terrain": {
-     "dynamicPrefixCandidateCount": 96,
+     "dynamicPrefixCandidateCount": 98,
      "literalOrPlacementReferenceCount": 149,
      "unresolvedReferenceCount": 0
     },
@@ -3350,8 +3352,8 @@
  },
  "registry": {
   "used": 386,
-  "registered": 2535,
-  "unused": 2149
+  "registered": 2537,
+  "unused": 2151
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -114885,9 +114887,9 @@
    "siteCount": 592,
    "questBriefCount": 37,
    "planned": 673,
-   "registeredModelRights": 29,
+   "registeredModelRights": 31,
    "heldUnverified": 89,
-   "missingOriginal": 555,
+   "missingOriginal": 553,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
    "seas": [
@@ -117405,9 +117407,9 @@
     {
      "siteId": "brittany_stones",
      "assetKey": "Terrain/field_brittany_stones",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "brunei_water",
@@ -118246,9 +118248,9 @@
     {
      "siteId": "london_chalk",
      "assetKey": "Terrain/field_london_chalk",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "london_fields",
