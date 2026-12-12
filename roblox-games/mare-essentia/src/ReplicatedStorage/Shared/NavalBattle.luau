@@ -4644,8 +4644,25 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		focusImage.ImageColor3 = Color3.fromRGB(239, 214, 174)
 		focusImage.ZIndex = 52
 		focusImage.Parent = focusArtwork
-		local focusMark
+		local focusMark, inspectLabels
 		if opts.cardOnly then
+			inspectLabels = {}
+			for _, name in { "InspectTrigger", "InspectFirstCondition", "InspectSecondCondition", "InspectQuote" } do
+				local line = label(focusFrame, "", 16, CardTheme.cream, false)
+				line.Name, line.Visible, line.ZIndex = name, false, 56
+				line.TextXAlignment, line.TextYAlignment = Enum.TextXAlignment.Left, Enum.TextYAlignment.Center
+				line.TextScaled, line.TextTruncate = true, Enum.TextTruncate.AtEnd
+				local cap = Instance.new("UITextSizeConstraint")
+				cap.MaxTextSize, cap.Parent = 19, line
+				inspectLabels[#inspectLabels + 1] = line
+			end
+			local stat = label(focusArtwork, "", 23, CardTheme.cream, true)
+			stat.Name, stat.Visible, stat.ZIndex = "InspectPower", false, 56
+			stat.Position, stat.Size = UDim2.fromScale(0.04, 0.035), UDim2.fromScale(0.16, 0.13)
+			stat.BackgroundColor3, stat.BackgroundTransparency = Color3.fromRGB(21, 35, 37), 0.08
+			stat.Font, stat.TextScaled = Enum.Font.GothamBlack, true
+			frameEdge(stat, brass, 99)
+			inspectLabels.power = stat
 			focusMark = label(focusArtwork, "", 12, Color3.fromRGB(255, 243, 221), true)
 			focusMark.Name = "FocusedCardAbilitySymbols"
 			focusMark.AnchorPoint = Vector2.new(0.5, 1)
@@ -4715,6 +4732,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		focusUse.Parent = if opts.cardOnly then g else focusFrame
 		focusUse.Visible = not opts.cardOnly
 		frameEdge(focusUse, brass, 4)
+		local openSelectedInspect
 		if opts.cardOnly then
 			local more = Instance.new("TextButton")
 			more.Name, more.Text = "CardRulesToggle", t("자세히", "Details")
@@ -4726,6 +4744,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			more.Parent = focusFrame
 			frameEdge(more, brass, 4)
 			more.Activated:Connect(function()
+				if openSelectedInspect then openSelectedInspect(); return end
 				local show = focusRule:GetAttribute("FullRulesOpen") ~= true
 				focusRule:SetAttribute("FullRulesOpen", show)
 				focusRule.RichText = show
@@ -4812,8 +4831,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 		local function showCardCodex(card, readOnly)
 			clearDropHint()
+			openSelectedInspect = nil
 			if focusMark then
 				for _, glyph in focusMark:GetChildren() do glyph:Destroy() end
+				for _, decorative in inspectLabels do
+					decorative.Visible = false
+					for _, overlay in decorative:GetChildren() do if overlay:IsA("GuiObject") then overlay:Destroy() end end
+				end
 				focusMark.Visible = false
 			end
 			if ruleScroll then ruleScroll.CanvasPosition = Vector2.zero end
@@ -4835,6 +4859,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 			-- [지도자 카드] 원화와 능력을 카드 형태로 보여 주고, 사용은 기존 BC.useLeader 흐름을 따른다.
 			local leaderProfile = card.leaderId and BC.Leaders[card.leaderId]
+			local inspectOpening = opts.cardOnly and readOnly == true
+			if opts.cardOnly and not readOnly then
+				openSelectedInspect = function() showCardCodex(card, true) end
+			end
 			leaderPreviewId = if leaderProfile and card.leaderSide == "me" then card.leaderId else nil
 			focusUse.Visible = if leaderProfile then (leaderPreviewId ~= nil and m.turn == "me" and not m.over and not m.leaderUsed.me and not playing and not auto)
 				else not readOnly
@@ -4843,20 +4871,77 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local screenSize = bg.AbsoluteSize
 			local ratio = if opts.cardOnly then 1.52 else 0.69
 			local height = math.floor(math.max(210, math.min(screenSize.Y * 0.86, screenSize.X * 0.9 / ratio, 620)))
-			if opts.cardOnly then
+			if inspectOpening then
+				-- 눌러서 고르는 플레이 상태와 분리된 읽기. 현재 판은 뒤에 그대로 두고 아이콘·원화·효과만 펼친다.
+				height = math.max(160, math.min(screenSize.Y - 24, 486))
+				local width = math.max(259, math.min(screenSize.X - 18, math.floor(height * 1.58), 760))
+				local portraitH = math.max(126, height - 24)
+				local portraitW = math.max(94, math.min(math.floor(portraitH * portraitCardRatio), math.floor(width * 0.40)))
+				local right = 17 + portraitW
+				local paneW = width - right - 8
+				focusFrame.AnchorPoint, focusFrame.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+				focusFrame.Size = UDim2.fromOffset(width, height)
+				focusFrame.BackgroundTransparency = 1
+				focusFrame:FindFirstChildOfClass("UIStroke").Transparency = 1
+				focusArtwork.Visible = true
+				focusArtwork.Position, focusArtwork.Size = UDim2.fromOffset(8, 12), UDim2.fromOffset(portraitW, portraitH)
+				inspectLabels.power.Text = tostring(card.power or "")
+				inspectLabels.power.Visible = type(card.power) == "number"
+				local headingTop = math.floor(height * 0.17)
+				local headlineH = math.clamp(math.floor(height * 0.13), 26, 53)
+				local triggerTop = headingTop + headlineH + 3
+				local triggerH = math.clamp(math.floor(height * 0.09), 19, 34)
+				local ruleTop = triggerTop + triggerH + 4
+				local ruleH = math.clamp(math.floor(height * 0.19), 35, 92)
+				focusName.Position, focusName.Size = UDim2.fromOffset(right, headingTop), UDim2.fromOffset(paneW, headlineH)
+				focusName.Font, focusName.TextColor3, focusName.TextSize = Enum.Font.GothamBlack, CardTheme.cream, math.min(47, math.floor(headlineH * 0.88))
+				focusName.TextWrapped, focusName.TextTruncate, focusName.TextXAlignment = false, Enum.TextTruncate.AtEnd, Enum.TextXAlignment.Left
+				focusClose.Position, focusClose.Size = UDim2.fromOffset(width - 48, 2), UDim2.fromOffset(44, 44)
+				focusClose:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
+				focusMark.Parent = focusFrame
+				focusMark.AnchorPoint, focusMark.Position = Vector2.zero, UDim2.fromOffset(right, triggerTop)
+				focusMark.Size = UDim2.fromOffset(triggerH + 5, triggerH)
+				ruleScroll.Position, ruleScroll.Size = UDim2.fromOffset(right, ruleTop), UDim2.fromOffset(paneW, if leaderProfile then height - ruleTop - 42 else ruleH)
+				ruleScroll.BackgroundTransparency = 1
+				focusRule.TextColor3, focusRule.TextSize = CardTheme.cream, math.clamp(math.floor(height * 0.058), 13, 28)
+				focusUse.Parent = focusFrame
+				focusUse.Position, focusUse.Size = UDim2.fromOffset(right, height - 43), UDim2.fromOffset(paneW, 39)
+				local trigger = inspectLabels[1]
+				trigger.Position, trigger.Size = UDim2.fromOffset(right + triggerH + 9, triggerTop), UDim2.fromOffset(paneW - triggerH - 12, triggerH)
+				trigger.TextColor3 = Color3.fromRGB(234, 184, 111)
+				local rowH = math.clamp(math.floor(height * 0.086), 18, 34)
+				for index = 2, 3 do
+					local line = inspectLabels[index]
+					line.Position = UDim2.fromOffset(right, ruleTop + ruleH + 3 + (index - 2) * rowH)
+					line.Size = UDim2.fromOffset(paneW, rowH)
+				end
+				local quote = inspectLabels[4]
+				quote.Position = UDim2.fromOffset(right, math.min(height - 21, ruleTop + ruleH + 2 * rowH + 8))
+				quote.Size = UDim2.fromOffset(paneW, math.clamp(rowH, 16, 28))
+				quote.TextColor3, quote.Font = Color3.fromRGB(182, 160, 130), Enum.Font.Antique
+				local toggle = focusFrame:FindFirstChild("CardRulesToggle")
+				if toggle then toggle.Visible = false end
+			elseif opts.cardOnly then
 				local width = duelLayout.detailW - 5
 				height = math.max(71, math.floor(cardViewport.Y) - duelLayout.handTop - 23)
+				focusFrame.AnchorPoint, focusFrame.Position = Vector2.zero, UDim2.fromOffset(5, duelLayout.handTop + 19)
+				focusFrame.BackgroundTransparency = 0.25
+				focusFrame:FindFirstChildOfClass("UIStroke").Transparency = 0
 				focusArtwork.Visible = false
+				focusUse.Parent = g
 				focusName.Position, focusName.Size = UDim2.fromOffset(5, 1), UDim2.fromOffset(width - 40, 23)
+				focusName.Font, focusName.TextColor3, focusName.TextSize = Enum.Font.Antique, Color3.fromRGB(247, 211, 151), 17
 				focusName.TextWrapped, focusName.TextTruncate = false, Enum.TextTruncate.AtEnd
 				focusClose.Position, focusClose.Size = UDim2.fromOffset(width - 36, 1), UDim2.fromOffset(34, 23)
+				focusClose:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 4)
 				focusMark.Parent = focusFrame
 				focusMark.AnchorPoint, focusMark.Position = Vector2.zero, UDim2.fromOffset(4, 24)
 				focusMark.Size = UDim2.fromOffset(math.min(width - 8, 105), 14)
 				local tight = duelLayout.boardH < 172
 				local footer = if tight then 33 else 25
 				ruleScroll.Position, ruleScroll.Size = UDim2.fromOffset(1, 39), UDim2.fromOffset(width - 2, math.max(9, height - 39 - footer))
-				ruleScroll.BackgroundTransparency, focusRule.TextSize = 0.43, if compactCards then 11 else 13
+				ruleScroll.BackgroundColor3, ruleScroll.BackgroundTransparency = Color3.fromRGB(20, 36, 45), 0.43
+				focusRule.TextColor3, focusRule.TextSize = CardTheme.cream, if compactCards then 11 else 13
 				focusUse.Position = if tight then UDim2.fromOffset(8, duelLayout.handTop + 19 + height - 31)
 					else UDim2.new(1, -duelLayout.right + 4, 0, math.max(duelLayout.handTop + 4, duelLayout.playerY + math.floor(duelLayout.scoreSize / 2) + 17))
 				focusUse.Size = if tight then UDim2.fromOffset(46, 30) else UDim2.fromOffset(duelLayout.right - 8, 44)
@@ -4872,10 +4957,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 			focusScale.Scale = if opts.cardOnly then 0.96 else 0.78
 			focusShade.BackgroundTransparency = 1
-			focusShade.Visible = not opts.cardOnly
+			focusShade.Visible = not opts.cardOnly or inspectOpening
 			focusArtwork:SetAttribute("ArtFocused", true)
 			focusFrame.Visible = true
-			if not opts.cardOnly then TweenService:Create(focusShade, TweenInfo.new(0.2), { BackgroundTransparency = 0.3 }):Play() end
+			if focusShade.Visible then TweenService:Create(focusShade, TweenInfo.new(0.2), { BackgroundTransparency = if inspectOpening then 0.38 else 0.3 }):Play() end
 			focusTween = TweenService:Create(focusScale, TweenInfo.new(0.26, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = 1 })
 			focusTween:Play()
 			local artKey = if leaderProfile then NavalBattle.leaderArtworkKey(card.leaderId) else cardArtworkKey(card)
@@ -4889,11 +4974,21 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local regionFrameId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
 			local focusFrameArtId = (leaderProfile and leaderFrameId) or regionFrameId
 			focusBorder.Image = if focusFrameArtId then "rbxassetid://" .. tostring(focusFrameArtId) else ""
-			focusBorder.Visible = focusFrameArtId ~= nil and not opts.cardOnly
+			focusBorder.Visible = focusFrameArtId ~= nil and (not opts.cardOnly or (inspectOpening and regionId ~= "lo"))
+			if opts.cardOnly then
+				for _, child in focusArtwork:GetChildren() do
+					if child.Name == "InspectNeutralFrameEdge" then child:Destroy() end
+				end
+				if inspectOpening and regionId == "lo" then
+					cardRegionBorder(focusArtwork, "InspectNeutralFrameEdge", focusFrameArtId, true, 54)
+				end
+			end
 			focusEdge.Color = if regionDeck then regionDeck.color else brass
 			if leaderProfile then
 				focusName.Text = t("지도자 · ", "Leader · ") .. leaderProfile.name
 				local leaderLine = detailLines[card.leaderId] or BC.CardLines[card.leaderId]
+				local leaderAccent = "#d6bdeb"
+				local conditionAccent = "#a7d3ce"
 				local faction = BC.Factions[leaderProfile.faction]
 				local region = if faction then (if english then faction.nameEn or faction.name else faction.name) else ""
 				local symbol = BC.cardAbilitySymbol(leaderProfile)
@@ -4910,19 +5005,17 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				focusRule.RichText = opts.cardOnly == true
 				if opts.cardOnly then
 					focusRule.Text = escapeDetail(region)
-						.. '\n\n<font color="#d6bdeb"><b>' .. escapeDetail(t("지도자 능력", "Leader ability"))
+						.. '\n\n<font color="' .. leaderAccent .. '"><b>' .. escapeDetail(t("지도자 능력", "Leader ability"))
 						.. "</b></font>\n" .. escapeDetail(effect)
-						.. '\n\n<font color="#a7d3ce"><b>' .. t("발동 조건", "Activation")
+						.. '\n\n<font color="' .. conditionAccent .. '"><b>' .. t("발동 조건", "Activation")
 						.. "</b></font>\n" .. escapeDetail(condition) .. "\n" .. escapeDetail(status)
-						.. '\n\n<font color="#e6c987"><b>' .. t("보급", "Provision")
-						.. "</b></font>\n" .. escapeDetail(provision)
 						.. (if leaderLine then "\n\n「" .. escapeDetail(leaderLine[if english then 2 else 1]) .. "」" else "")
 				else
 					focusRule.Text = (symbol or "◆") .. " " .. effect .. "\n" .. provision .. "\n" .. status
 						.. (if leaderLine then "\n「" .. leaderLine[if english then 2 else 1] .. "」" else "")
 				end
 			else
-				focusName.Text = if regionDeck then (if english then regionDeck.en else regionDeck.ko) .. " · " .. cardName(card) else cardName(card)
+				focusName.Text = if opts.cardOnly then cardName(card) elseif regionDeck then (if english then regionDeck.en else regionDeck.ko) .. " · " .. cardName(card) else cardName(card)
 				local row = cardPlacement(card)
 				local timing = cardTiming(card)
 				local category = if card.category then (if english then englishCategories[card.category] or card.category else card.category) .. " · " else ""
@@ -4975,12 +5068,58 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					end
 					local line = detailLines[card.id] or BC.CardLines[card.id]
 					local abilityName = witchName or kind
+					if inspectOpening then
+						local raw = cardAbilityCaption(card)
+						local primary = raw and raw:match("^%S+")
+						if primary then focusMark.Visible = CardSymbols.apply(focusMark, primary, true) end
+						local triggerText = inspectLabels[1]
+						triggerText.Text = if rule ~= description then t("배치", "Deploy") else trigger or ""
+						triggerText.Visible = triggerText.Text ~= ""
+						local effect = rule
+						local conditions = {}
+						if card.ability == "quixote" then
+							effect = t("적 전열 최강 일반 유닛 −2", "Strongest non-hero in the enemy front −2")
+							table.insert(conditions, { "🌦️", t("적 풍차가 있으면 풍차 우선", "Enemy windmill takes priority") })
+							table.insert(conditions, { "🔗", t("아군 로시난테가 있으면 −3", "With allied Rocinante: −3") })
+						elseif witchName then
+							table.insert(conditions, { "🔗", t("서로 다른 마녀 3장이 모이면 다음 턴에 소환", "Three different witches summon next turn") })
+						elseif card.cause then
+							local origin = BC.Units[card.cause] or BC.Specials[card.cause]
+							if origin then table.insert(conditions, { "🔗", t("아군 전장에 " .. cardName(origin) .. "이 있으면 연쇄", "Chain while " .. cardName(origin) .. " is allied") }) end
+						elseif combo then
+							table.insert(conditions, { "🔗", combo })
+						end
+						for index, condition in conditions do
+							if index > 2 then break end
+							local line = inspectLabels[index + 1]
+							line.Visible = true
+							local mark = label(line, "", 13, CardTheme.cream, true)
+							mark.Size, mark.ZIndex = UDim2.new(0, line.Size.Y.Offset, 1, 0), 57
+							CardSymbols.apply(mark, condition[1], true)
+							local copy = label(line, condition[2], 14, CardTheme.cream)
+							copy.Position, copy.Size = UDim2.fromOffset(line.Size.Y.Offset + 4, 0), UDim2.new(1, -line.Size.Y.Offset - 4, 1, 0)
+							copy.TextScaled, copy.TextXAlignment, copy.TextTruncate, copy.ZIndex = true, Enum.TextXAlignment.Left, Enum.TextTruncate.AtEnd, 57
+							local cap = Instance.new("UITextSizeConstraint")
+							cap.MaxTextSize, cap.Parent = 18, copy
+						end
+						local quote = detailLines[card.id] or BC.CardLines[card.id]
+						if quote then
+							inspectLabels[4].Text = "“" .. quote[if english then 2 else 1] .. "”"
+							inspectLabels[4].Visible = true
+						end
+						focusRule.RichText = true
+						focusRule.Text = "<b>" .. escapeDetail(effect) .. "</b>"
+						return
+					end
+					local effectInk = if inspectOpening then "#60335f" else "#d6bdeb"
+					local laneInk = if inspectOpening then "#214c4d" else "#a7d3ce"
+					local comboInk = if inspectOpening then "#6e4e1b" else "#e6c987"
 					focusRule.RichText = true
-					focusRule.Text = '<font color="#a7d3ce"><b>' .. escapeDetail(placement .. strength) .. '</b></font>'
+					focusRule.Text = '<font color="' .. laneInk .. '"><b>' .. escapeDetail(placement .. strength) .. '</b></font>'
 						.. (if placementText ~= "" then "\n" .. placementText else "")
-						.. '\n\n<font color="#d6bdeb"><b>' .. escapeDetail(abilityName) .. '</b></font>'
+						.. '\n\n<font color="' .. effectInk .. '"><b>' .. escapeDetail(abilityName) .. '</b></font>'
 						.. (if trigger then "\n" .. escapeDetail(trigger) else "") .. "\n" .. escapeDetail(rule)
-						.. (if combo then '\n\n<font color="#e6c987"><b>'
+						.. (if combo then '\n\n<font color="' .. comboInk .. '"><b>'
 							.. (if witchName then t("세 마녀의 회합", "The Witches’ Meeting") else t("연계", "Combo"))
 							.. '</b></font>\n' .. escapeDetail(combo)
 							elseif series then "\n\n" .. t("이야기 · ", "Story · ") .. escapeDetail(series[if english then 2 else 1]) else "")
@@ -4993,8 +5132,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					focusRule:SetAttribute("FullRulesText", focusRule.Text)
 					focusRule:SetAttribute("ShortRulesText", summary)
 					focusRule:SetAttribute("FullRulesOpen", false)
-					focusRule.RichText = false
-					focusRule.Text = summary
+					if not inspectOpening then
+						focusRule.RichText = false
+						focusRule.Text = summary
+					end
 				else
 					focusRule.Text = category .. row .. strength .. (if timing then " · " .. timing else "") .. "\n" .. kind .. " · " .. description
 						.. (if series then "\n" .. t("이야기 · ", "Story · ") .. series[if english then 2 else 1] elseif lore then "\n" .. t("이야기 · ", "Story · ") .. lore else "")
@@ -5629,8 +5770,16 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end
 				-- [드래그 클릭 억제] 예약 스레드 없이 기존 0.25초 유효시간을 유지한다.
 				local dragSuppressUntil = 0
+				local inspectPressAt
 				b.Activated:Connect(function()
+					local since = inspectPressAt
+					inspectPressAt = nil
 					if os.clock() < dragSuppressUntil then dragSuppressUntil = 0 return end
+					if opts.cardOnly and since and os.clock() - since >= 0.50 and not playing and not finished and b.Parent then
+						closeCardCodex()
+						showCardCodex(c, true)
+						return
+					end
 					local reason = blockedReason()
 					if reason then info.Text = reason return end
 					if selected ~= b then
@@ -5673,6 +5822,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end
 				b.InputBegan:Connect(function(input)
 					if input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
+					inspectPressAt = os.clock()
 					if dragInput or blockedReason() then return end
 					dragInput, dragStart = input, input.Position
 					table.insert(dragConns, UIS.InputChanged:Connect(function(move)
