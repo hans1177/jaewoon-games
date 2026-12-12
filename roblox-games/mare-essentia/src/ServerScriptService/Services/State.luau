@@ -103,6 +103,34 @@ return function(D)
 		return state.startYear + math.floor(state.day / 365)
 	end
 
+	-- 왕실 후원 영수증은 플레이어 지갑과 같은 레코드에 보관한다.
+	function State.campaignKey(saved)
+		local id = type(saved) == "table" and saved.campaignId
+		return if type(id) == "string" and #id == 36 and string.match(id, "^[%x%-]+$") then id else nil
+	end
+
+	function State.royalClaimRecord(saved)
+		local rec = type(saved) == "table" and saved.royalGrant
+		if type(rec) ~= "table" or type(rec.receipt) ~= "string" or #rec.receipt ~= 36 or not string.match(rec.receipt, "^[%x%-]+$")
+			or type(rec.year) ~= "number" or rec.year ~= math.floor(rec.year) or rec.year < 1500 or rec.year > 1000000
+			or type(rec.amount) ~= "number" or rec.amount ~= math.floor(rec.amount) or rec.amount < 1 or rec.amount > 100000
+		then return nil end
+		local merit = math.floor(num(rec.meritAmount, 0, 0, rec.amount))
+		return { receipt = rec.receipt, year = rec.year, amount = rec.amount, titleAmount = rec.amount - merit,
+			meritAmount = merit, investedThrough = math.floor(num(rec.investedThrough, 0, 0, 1e12)) }
+	end
+
+	function State.royalWriteDecision(saved, savedCampaign, data, claim)
+		local activeCampaign = State.campaignKey(saved)
+		if activeCampaign ~= savedCampaign and activeCampaign ~= data.campaignId then return "stale" end
+		local latest = if activeCampaign == data.campaignId then State.royalClaimRecord(saved) else nil
+		if claim and latest and latest.receipt == claim.receipt then return "replay" end
+		-- 연도가 앞선 다른 세션도 확인하지 못한 지급과 그 동전을 덮어쓰지 못한다.
+		local obligation = if claim then claim.previousReceipt else (data.royalGrant and data.royalGrant.receipt)
+		if (latest and latest.receipt or nil) ~= obligation then return "stale" end
+		return "write"
+	end
+
 	function State.advanceDays(state, n)
 		if state.room then
 			return -- 방 시계: 행동으로 시대를 건너뛰지 않는다 (시간은 현실 시간으로 흐른다)
@@ -261,6 +289,8 @@ return function(D)
 		s.coins = math.floor(num(saved.coins, s.coins, 0, 1e9))
 		s.fame = math.floor(num(saved.fame, 0, 0, 1e9))
 		s.day = math.floor(num(saved.day, 0, 0, 1e6))
+		s.campaignId = State.campaignKey(saved)
+		s.royalGrant = State.royalClaimRecord(saved)
 		if type(saved.portId) == "string" and D.Ports.Ports[saved.portId] then
 			s.portId = saved.portId
 		end
@@ -1063,6 +1093,8 @@ return function(D)
 		return {
 			nationId = state.nationId,
 			coins = state.coins,
+			campaignId = state.campaignId,
+			royalGrant = state.royalGrant,
 			fame = state.fame,
 			day = state.day,
 			startYear = state.startYear,

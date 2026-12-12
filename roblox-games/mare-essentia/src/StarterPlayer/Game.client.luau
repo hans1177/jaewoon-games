@@ -7974,6 +7974,172 @@ function H.statStrip(items)
 	end)
 end
 
+function H.openRoyalGrant()
+	local palace = view and view.palace
+	local offer = palace and palace.grant
+	if not offer or H.royalGrantLayer and H.royalGrantLayer.Parent then return end
+	local layer = mkBox(gui, UDim2.new(), UDim2.fromScale(1, 1), Color3.fromRGB(20, 14, 12), 0.23)
+	layer.Name = "RoyalGrantLedger"
+	layer.ZIndex = 130
+	layer.Active = true
+	H.royalGrantLayer = layer
+	local panel = mkBox(layer, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.93, 0.92), Color3.fromRGB(235, 219, 184))
+	panel.AnchorPoint = Vector2.new(0.5, 0.5)
+	panel.ZIndex = 131
+	panel.Active = true
+	corner(panel, 9)
+	bookMaterial(panel, "parchment", 156)
+	local bounds = Instance.new("UISizeConstraint")
+	bounds.MaxSize = Vector2.new(820, 406)
+	bounds.Parent = panel
+	local trim = Instance.new("UIStroke")
+	trim.Color = UI_BRASS_DARK
+	trim.Thickness = 2
+	trim.Parent = panel
+
+	local portrait = Instance.new("ImageLabel")
+	portrait.Name = "ApprovedRoyalArt"
+	portrait.BackgroundColor3 = Color3.fromRGB(81, 56, 39)
+	portrait.BorderSizePixel = 0
+	portrait.Position = UDim2.fromOffset(10, 10)
+	portrait.ZIndex = 132
+	portrait.ScaleType = Enum.ScaleType.Fit
+	local key = if offer.europeanCourt then "event_royal_charter" else "ui_haggle_coin_stamp"
+	local art = AssetIds["CardArt/" .. key]
+	if art then portrait.Image = "rbxassetid://" .. tostring(art) end
+	portrait.Parent = panel
+	corner(portrait, 5)
+
+	local header = mkLabel(panel, "", 20, INK, true)
+	header.AutomaticSize = Enum.AutomaticSize.None
+	header.ZIndex = 133
+	local close
+	local sending = false
+	close = mkButton(panel, "닫기", COLORS.leather, UDim2.fromOffset(66, 47), function()
+		if not sending then layer:Destroy() end
+	end, true)
+	close.AnchorPoint = Vector2.new(1, 0)
+	close.Position = UDim2.new(1, -10, 0, 9)
+
+	local details = Instance.new("ScrollingFrame")
+	details.Name = "RoyalGrantReasons"
+	details.BackgroundTransparency = 1
+	details.BorderSizePixel = 0
+	details.CanvasSize = UDim2.new()
+	details.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	details.ScrollingDirection = Enum.ScrollingDirection.Y
+	details.ScrollBarThickness = 4
+	details.ZIndex = 133
+	details.Parent = panel
+	local listing = Instance.new("UIListLayout")
+	listing.Padding = UDim.new(0, 5)
+	listing.SortOrder = Enum.SortOrder.LayoutOrder
+	listing.Parent = details
+
+	local footer = mkBox(panel, UDim2.new(), UDim2.new(), COLORS.paper, 1)
+	footer.ZIndex = 133
+	local claimButton
+	local function fit()
+		local decorated = art ~= nil and panel.AbsoluteSize.X >= 530
+		local inset = if decorated then math.floor(panel.AbsoluteSize.X * 0.33) else 10
+		portrait.Visible = decorated
+		portrait.Size = UDim2.new(0, math.max(0, inset - 20), 1, -20)
+		header.Position = UDim2.fromOffset(inset, 9)
+		header.Size = UDim2.new(1, -inset - 85, 0, 46)
+		details.Position = UDim2.fromOffset(inset, 59)
+		details.Size = UDim2.new(1, -inset - 14, 1, -122)
+		footer.Position = UDim2.new(0, inset, 1, -56)
+		footer.Size = UDim2.new(1, -inset - 10, 0, 48)
+	end
+	panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
+
+	local function show(entry, errorMessage, stamped)
+		if claimButton then claimButton:Destroy(); claimButton = nil end
+		for _, child in details:GetChildren() do
+			if child ~= listing then child:Destroy() end
+		end
+		details.CanvasPosition = Vector2.zero
+		header.Text = string.format("%d년 왕실 후원 장부", entry.receivedYear or entry.year)
+		local n = 0
+		local function line(label, size, tint, bold)
+			n += 1
+			local labelGui = mkLabel(details, label, size, tint, bold, n)
+			labelGui.ZIndex = 134
+			labelGui.Size = UDim2.new(1, -8, 0, 0)
+		end
+		local receipt = entry.status == "received"
+		local ready = entry.status == "available"
+		local credited = entry.meritAmount > 0
+		line(palace.name .. "  ·  " .. entry.nation .. " 소속", 13, UI_BRASS_DARK, true)
+		if receipt then
+			line("수령 완료  ·  +" .. H.commas(entry.amount) .. "코인", 21, H.TONE.good, true)
+		elseif entry.status == "wallet" then
+			line("지갑 한도 초과  ·  " .. H.commas(entry.amount) .. "코인", 19, H.TONE.bad, true)
+		elseif ready then
+			line((if credited then "개인 기여 인정" else "작위 후원 승인") .. "  ·  " .. H.commas(entry.amount) .. "코인", 21, H.TONE.key, true)
+		else
+			line("아직 지급 대상이 아닙니다", 19, INK, true)
+		end
+		if not receipt then
+			line("현재 작위: " .. (entry.title or "없음") .. "  ·  미정산 소속국 항구 투자: " .. H.commas(entry.contribution) .. "코인", 14, INK, false)
+		end
+		if ready or receipt or entry.status == "wallet" then
+			line("작위 기본액 " .. H.commas(entry.titleAmount) .. "  +  소속국 투자 가산금 " .. H.commas(entry.meritAmount) .. "코인", 15, INK, true)
+		else
+			line("기사 이상 또는 미정산 소속국 항구 투자 " .. H.commas(entry.minInvestment) .. "코인부터 지급됩니다.", 14, INK, false)
+		end
+		if not receipt and entry.tiers then
+			local nextTier
+			for _, candidate in entry.tiers do
+				if entry.contribution < candidate.investment then nextTier = candidate; break end
+			end
+			if nextTier and (entry.titleAmount > 0 or entry.meritAmount > 0) then
+				line("투자 " .. H.commas(nextTier.investment) .. "코인에서 가산금 " .. H.commas(nextTier.bonus) .. "코인", 13, UI_BRASS_DARK, false)
+			end
+		end
+		line("게임 내 연도별 1회 지급. 이전 연도는 소급 지급하지 않습니다.", 13, UI_BRASS_DARK, false)
+		if errorMessage then line(errorMessage, 14, H.TONE.bad, true) end
+		if stamped then
+			trim.Color = Color3.fromRGB(189, 124, 47)
+			Sfx.play("sfx_contract_stamp")
+			task.delay(0.18, Sfx.play, "sfx_coin_pouch", 0.6)
+		end
+		claimButton = mkButton(footer,
+			if ready then "후원금 받기" elseif receipt then "입금 확인" else "닫기",
+			if ready then COLORS.gold else COLORS.leather, UDim2.fromOffset(155, 48), function()
+				if sending then return end
+				if not ready then layer:Destroy(); return end
+				sending = true
+				claimButton.Interactable = false
+				close.Interactable = false
+				claimButton.Text = "장부 확인 중"
+				local result = call("RoyalGrantClaim", { year = entry.year })
+				sending = false
+				if not layer.Parent then return end
+				close.Interactable = true
+				local fresh = view and view.palace and view.palace.grant or entry
+				local ok = result and result.ok and result.royalGrant
+				if ok then
+					-- 연말에 요청하는 동안 시계가 넘어가도 서버가 방금 확정한 영수증을 보여 준다.
+					fresh = table.clone(fresh)
+					fresh.status, fresh.receivedYear, fresh.amount = "received", ok.year, ok.amount
+					fresh.titleAmount, fresh.meritAmount = ok.titleAmount, ok.meritAmount
+				end
+				show(fresh, if ok then nil else (result and result.message or "입금 미확인. 후원금 받기를 다시 눌러 주세요."), ok ~= nil and ok ~= false)
+			end, true)
+		claimButton.AnchorPoint = Vector2.new(1, 0)
+		claimButton.Position = UDim2.fromScale(1, 0)
+	end
+	show(offer)
+	if not game:GetService("GuiService").ReducedMotionEnabled then
+		local scale = Instance.new("UIScale")
+		scale.Scale = 0.97
+		scale.Parent = panel
+		game:GetService("TweenService"):Create(scale, TweenInfo.new(0.19, Enum.EasingStyle.Quad), { Scale = 1 }):Play()
+	end
+end
+
 local intelName
 local addRumorPanel
 local RENDERERS: { [string]: any } = {}
@@ -8348,6 +8514,36 @@ function RENDERERS.harbor()
 
 	end
 	if page == "build" then
+	if fac.palace then
+		local pl = view.palace
+		section(pl.name)
+		if pl.grant then
+			add(function()
+				local g = pl.grant
+				local info = if g.status == "received" then H.commas(g.amount) .. "코인 수령 완료"
+					elseif g.status == "available" then (if g.meritAmount > 0 then "개인 기여 인정 · " else "작위 후원 · ") .. H.commas(g.amount) .. "코인"
+					elseif g.status == "wallet" then "지갑 한도를 확인하세요"
+					else "작위 또는 미정산 소속국 항구 투자 필요"
+				return mkRow(content, tostring(g.year) .. "년 왕실 후원", info, {
+					{ text = "장부 열기", color = if g.status == "available" then COLORS.gold else COLORS.paper, onClick = H.openRoyalGrant },
+				}, 68)
+			end)
+		end
+		add(function()
+			local t = if pl.nextTitle then string.format("다음 작위 '%s': 명성 %d 필요 (보상 %d코인)", pl.nextTitle, pl.nextFame, pl.nextCoins) else "최고 작위를 받았어요"
+			local royal = if pl.royalTier then string.format("\n왕궁 구역 %d단계 / 도시 %d단계 · 일반 항구보다 필지 %.2f배", pl.royalTier, pl.cityTier, pl.royalPlotScale) else ""
+			local population = if pl.worldPopulation then string.format("\n세계경제 실제 인구: %d명 · 왕궁 주변 시설은 발전도·번영에 따라 변함", pl.worldPopulation) else ""
+			return mkLabel(content, string.format("현재 작위: %s\n%s%s%s", pl.title or "없음", t, royal, population), 13, COLORS.text, false)
+		end)
+		if pl.nextTitle then
+			add(function()
+				return mkRow(content, "알현하기", "명성이 충분하면 작위를 받아요", {
+					{ text = "알현", color = COLORS.gold, onClick = function() call("Audience", {}) end },
+				}, 52)
+			end)
+		end
+	end
+
 	if view.portBuildings then
 		section("항구 건물 계통 (상인 조합소에서 은행까지, 항구도 단계마다 발전해요)")
 		for _, ch in view.portBuildings do
@@ -8407,23 +8603,6 @@ function RENDERERS.harbor()
 		end)
 	end
 
-	if fac.palace then
-		local pl = view.palace
-		section(pl.name)
-		add(function()
-			local t = if pl.nextTitle then string.format("다음 작위 '%s': 명성 %d 필요 (보상 %d코인)", pl.nextTitle, pl.nextFame, pl.nextCoins) else "최고 작위를 받았어요"
-			local royal = if pl.royalTier then string.format("\n왕궁 구역 %d단계 / 도시 %d단계 · 일반 항구보다 필지 %.2f배", pl.royalTier, pl.cityTier, pl.royalPlotScale) else ""
-			local population = if pl.worldPopulation then string.format("\n세계경제 실제 인구: %d명 · 왕궁 주변 시설은 발전도·번영에 따라 변함", pl.worldPopulation) else ""
-			return mkLabel(content, string.format("현재 작위: %s\n%s%s%s", pl.title or "없음", t, royal, population), 13, COLORS.text, false)
-		end)
-		if pl.nextTitle then
-			add(function()
-				return mkRow(content, "알현하기", "명성이 충분하면 작위를 받아요", {
-					{ text = "알현", color = COLORS.gold, onClick = function() call("Audience", {}) end },
-				}, 52)
-			end)
-		end
-	end
 
 	end
 	if page == "depart" then
@@ -25231,7 +25410,16 @@ syncScene = function()
 		end,
 	}, function(tab, facility)
 		-- [방문 단일화] 건물·HUD 이동은 동일한 탭 함수를 사용한다. 건물명만 UI에 전달한다.
-		if TAB_NAME[tab] then openTab(tab, nil, facility) end
+		local court = view and view.palace
+		if tab == "harbor" and court and court.grant and facility == court.name then
+			openTab(tab, nil, facility, "build", true)
+			if court.grant.status == "available" and H.royalGrantVisitYear ~= court.grant.year then
+				H.royalGrantVisitYear = court.grant.year
+				H.openRoyalGrant()
+			end
+		elseif TAB_NAME[tab] then
+			openTab(tab, nil, facility)
+		end
 	end)
 	H.portBuilding = false
 	timing.buildEnd = os.clock()

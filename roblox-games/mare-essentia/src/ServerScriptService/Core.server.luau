@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DataStoreService = game:GetService("DataStoreService")
+local HttpService = game:GetService("HttpService")
 
 -- [초기화 진단] 서버가 어느 기존 초기화 단계에서 대기하는지 확인한다.
 ReplicatedStorage:SetAttribute("MareCoreStartStage", "require-shared")
@@ -577,6 +578,7 @@ local function loadSession(player)
 				local okS, st = pcall(S.State.sanitize, saved)
 				if okS and st ~= nil then
 					session.state = st
+					session.savedCampaign = st.campaignId
 				else
 					session.canSave = false
 					warn("[Core] sanitize failed:", st)
@@ -598,11 +600,24 @@ local function loadSession(player)
 	if player.Character then task.defer(applyCaptainAppearance, player, player.Character) end
 end
 
+-- 수령 증서·코인과 다른 플레이 진행을 기존 한 레코드에 원자적으로 기록한다.
+local function writePlayerSnapshot(player, session, data, claim)
+	local decision
+	local stored = store:UpdateAsync(keyFor(player), function(previous)
+		decision = S.State.royalWriteDecision(previous, session.savedCampaign, data, claim)
+		if decision == "stale" then return nil end
+		if decision == "replay" then return previous end
+		return data
+	end)
+	if stored then session.savedCampaign = S.State.campaignKey(stored) end
+	return stored, decision
+end
+
 -- [자동저장·종료 저장] 같은 플레이어의 저장 요청은 한 번에 하나만 실행한다.
 -- 이전 스냅샷의 지연 완료가 더 최신 탐험 진행을 덮어쓰지 못하도록 기존 저장 함수에서 직렬화한다.
 local function saveSession(player, final)
 	local session = sessions[player]
-	if not session or not session.state or not session.canSave or not store then
+	if not session or not session.state or not session.canSave or not store or session.saveSuperseded then
 		return
 	end
 	if final then
@@ -610,8 +625,8 @@ local function saveSession(player, final)
 		while session.saving and sessions[player] == session do
 			task.wait()
 		end
-		if sessions[player] ~= session or (session.finalSaved and not session.dirty) then return end
-	elseif session.saving or session.closing or session.state.pendingBattle then
+		if sessions[player] ~= session or session.saveSuperseded or (session.finalSaved and not session.dirty) then return end
+	elseif session.saving or session.closing or session.pendingRoyalGrant or session.state.pendingBattle then
 		return -- 진행 중인 해전을 확정하지 않고 dirty를 유지한다. 기존 주기에 다시 저장한다.
 	end
 	session.saving = true
@@ -626,12 +641,16 @@ local function saveSession(player, final)
 		local data = S.State.serialize(session.state)
 		fame = math.max(0, math.floor(session.state.fame))
 		-- 종료 저장 실패만 같은 스냅샷으로 한 번 재시도한다. 전투 정산을 반복하지 않는다.
-		local written, writeError = pcall(function() store:SetAsync(keyFor(player), data) end)
+		local written, stored = pcall(writePlayerSnapshot, player, session, data)
 		if not written and final then
 			task.wait(1)
-			written, writeError = pcall(function() store:SetAsync(keyFor(player), data) end)
+			written, stored = pcall(writePlayerSnapshot, player, session, data)
 		end
-		if not written then error(writeError) end
+		if not written then error(stored) end
+		if not stored then
+			session.saveSuperseded = true
+			fame = nil -- 다른 세션의 최신 장부와 랭킹을 이 스냅샷으로 덮지 않는다.
+		end
 	end)
 	if ok and rankStore and fame ~= nil then
 		pcall(function()
@@ -672,6 +691,56 @@ local function reply(state, ok, message)
 	return result
 end
 
+local function claimRoyalGrant(player, session, state, expectedYear)
+	if not store or not session.canSave then return { ok = false, message = "저장 연결이 확인된 서버에서만 후원금을 받을 수 있어요." } end
+	if session.saving then return { ok = false, message = "장부 저장 중이에요. 잠시 뒤 다시 눌러 주세요." } end
+	local pending = session.pendingRoyalGrant
+	if not pending then
+		local offer, reason = S.Facility.prepareRoyalGrant(state, expectedYear)
+		if not offer then return { ok = false, message = reason, view = S.View.build(state, ctx) } end
+		local record = {
+			receipt = HttpService:GenerateGUID(false), year = offer.year,
+			amount = offer.amount, meritAmount = offer.meritAmount, investedThrough = offer.investedThrough,
+		}
+		local snapshot = S.State.serialize(state)
+		snapshot.coins += record.amount
+		snapshot.royalGrant = record
+		pending = {
+			snapshot = snapshot, receipt = record.receipt,
+			previousReceipt = state.royalGrant and state.royalGrant.receipt,
+		}
+		session.pendingRoyalGrant = pending
+	end
+	-- 네트워크 응답이 모호하면 같은 증서로만 재요청한다. 중간에 다른 지갑 변경은 받아들이지 않는다.
+	session.saving = true
+	local ok, stored, decision = pcall(writePlayerSnapshot, player, session, pending.snapshot, pending)
+	session.saving = false
+	if not ok then
+		warn("[Core] royal grant save failed:", stored)
+		return { ok = false, message = "아직 입금이 확인되지 않았어요. 같은 후원금 받기 버튼으로 다시 확인해 주세요." }
+	end
+	session.pendingRoyalGrant = nil
+	local record = S.State.royalClaimRecord(stored)
+	if not record or record.receipt ~= pending.receipt then
+		session.saveSuperseded = true
+		return { ok = false, message = "다른 접속에서 장부가 바뀌었어요. 재접속해 수령 내역을 확인해 주세요." }
+	end
+	if decision == "replay" then
+		-- 첫 저장은 성공했지만 응답을 못 받은 경우: 이후 저장된 진행이 있으면 보존한다.
+		local resumed = S.State.sanitize(stored)
+		if resumed then state = resumed; session.state = resumed end
+	else
+		state.coins = stored.coins
+		state.royalGrant = record
+	end
+	session.dirty = false
+	return {
+		ok = true, message = string.format("%d년 왕실 후원금 %d코인을 받았어요.", record.year, record.amount),
+		royalGrant = { year = record.year, amount = record.amount, titleAmount = record.titleAmount, meritAmount = record.meritAmount },
+		view = S.View.build(state, ctx),
+	}
+end
+
 local function onInvoke(player, action, payload)
 	local session = sessions[player]
 	if session and session.closing then
@@ -691,12 +760,20 @@ local function onInvoke(player, action, payload)
 		payload = {}
 	end
 
+	if session.saveSuperseded then
+		return { ok = false, message = "다른 접속에서 저장이 갱신됐어요. 다시 접속해 주세요." }
+	end
+	if session.pendingRoyalGrant and action ~= "RoyalGrantClaim" then
+		return { ok = false, message = "왕실 장부 정산 중이에요. 후원금 받기를 다시 누르면 확인할 수 있어요." }
+	end
+
 	local now = os.clock()
 	-- 화면 갱신용 읽기 요청(State)은 속도 제한에서 뺀다: 이것이 직전 클릭을 "너무 빨라요"로 막던 원인
 	-- 시작 안내(Intro*)는 한 번만 되는 검증된 동작이라 제한에서 뺀다: 다른 요청과 겹쳐도 막히지 않게
 	if action ~= "State" and string.sub(action, 1, 5) ~= "Intro" then
 		if now - session.lastAction < RATE_LIMIT then
 			if action == "HaggleRhythmInput" or action == "HaggleCaptureInput" or action == "HaggleStairInput" or action == "HaggleBoardInput" then return { ok = false, message = "너무 빨라요" } end
+			if action == "RoyalGrantClaim" then return { ok = false, message = "잠시 뒤 다시 눌러 주세요." } end
 			return reply(session.state, false, "너무 빨라요")
 		end
 		session.lastAction = now
@@ -715,6 +792,7 @@ local function onInvoke(player, action, payload)
 		end
 		local originId = if type(payload.origin) == "string" and D.Specialties.OriginById[payload.origin] then payload.origin else "merchant"
 		local newState = S.State.new(nationId, year, originId)
+		newState.campaignId = HttpService:GenerateGUID(false)
 		if D.Specialties.OriginById[originId].supplies then
 			newState.ship.supplies += D.Specialties.OriginById[originId].supplies
 		end
@@ -764,6 +842,9 @@ local function onInvoke(player, action, payload)
 	end
 	S.Room.sync(state)
 
+	if action == "RoyalGrantClaim" then
+		return claimRoyalGrant(player, session, state, payload.year)
+	end
 	if action == "State" then
 		return reply(state, true, "")
 	end
