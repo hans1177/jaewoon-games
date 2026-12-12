@@ -38,6 +38,7 @@ local D = {
 	CompanionTalk = require(Shared:WaitForChild("CompanionTalk")),
 	Narrative = require(Shared:WaitForChild("Narrative")),
 	Gear = require(Shared:WaitForChild("Gear")),
+	MareWardrobe = require(Shared:WaitForChild("MareWardrobe")),
 	Bounties = require(Shared:WaitForChild("Bounties")),
 	Fields = require(Shared:WaitForChild("Fields")),
 	Collection = require(Shared:WaitForChild("Collection")),
@@ -123,7 +124,7 @@ end
 
 -- Game-only alternative to layered clothing: put the original mesh sections on the live R15 body.
 -- The native Accessory path still takes precedence. These models are never represented as Roblox wearables.
-local function fitCaptainSource(character, key, name, bodyName)
+local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec)
 	local id = D.AssetIds["People/" .. key]
 	local library = ReplicatedStorage:FindFirstChild("MareAssets")
 	local shelf = library and library:FindFirstChild("People")
@@ -147,6 +148,21 @@ local function fitCaptainSource(character, key, name, bodyName)
 		if part:IsA("MeshPart") then hasMesh = true; break end
 	end
 	if not hasMesh then copy:Destroy(); return nil end
+	-- New item-box sources have exact named mesh pieces, not arbitrary CFrames from the client.
+	local wardrobePieces = {}
+	if wardrobeSpec then
+		if #parts < 8 or #parts > 45 then copy:Destroy(); return nil end
+		local chest, waist, hood
+		for _, part in parts do
+			local joint, rgb = D.MareWardrobe.resolvePiece(part.Name)
+			if not joint or not part:IsA("MeshPart") then copy:Destroy(); return nil end
+			wardrobePieces[part] = { joint = joint, rgb = rgb }
+			chest = chest or joint == "UpperTorso"
+			waist = waist or joint == "LowerTorso"
+			hood = hood or joint == "Head"
+		end
+		if not chest or not waist or (wardrobeSpec.hideHat and not hood) then copy:Destroy(); return nil end
+	end
 	local bounds, size = copy:GetBoundingBox()
 	if size.X <= 0 or size.Y <= 0 or size.Z <= 0 then copy:Destroy(); return nil end
 	local anchor = bodyName and character:FindFirstChild(bodyName) or root
@@ -162,6 +178,13 @@ local function fitCaptainSource(character, key, name, bodyName)
 			if joint:IsA("Motor6D") and joint.Part0 and joint.Part1
 				and joint.Part0.Parent == character and joint.Part1.Parent == character then
 				table.insert(motors, joint)
+			elseif wardrobeSpec and joint:IsA("AnimationConstraint") then
+				local a, b = joint.Attachment0, joint.Attachment1
+				local p0, p1 = a and a.Parent, b and b.Parent
+				if p0 and p1 and p0:IsA("BasePart") and p1:IsA("BasePart")
+					and p0.Parent == character and p1.Parent == character then
+					table.insert(motors, { Part0 = p0, Part1 = p1, C0 = a.CFrame, C1 = b.CFrame })
+				end
 			end
 		end
 		for _ = 1, #motors do
@@ -196,8 +219,22 @@ local function fitCaptainSource(character, key, name, bodyName)
 		local bottom = math.min(rest[left].Position.Y - left.Size.Y * 0.5, rest[right].Position.Y - right.Size.Y * 0.5)
 		local top = rest[head].Position.Y - head.Size.Y * 0.36
 		if top <= bottom then copy:Destroy(); return nil end
-		scale = (top - bottom) / size.Y
-		dest = root.CFrame * CFrame.new(0, (top + bottom) * 0.5, 0)
+		if wardrobeSpec then
+			-- A high hood/low coat hem is not the body height. Fit the documented
+			-- real collar-to-shin coordinates, then keep that extra drape/space.
+			local frame = wardrobeSpec.frame
+			local lo, hi = frame.lo, frame.hi
+			local sx, sy, sz = hi[1] - lo[1], hi[2] - lo[2], hi[3] - lo[3]
+			local body = frame.bodyTop - frame.bodyBottom
+			scale = (top - bottom) * sy / (size.Y * body)
+			local offX = (lo[1] + hi[1]) * 0.5 * size.X * scale / sx
+			local offY = bottom + ((lo[2] + hi[2]) * 0.5 - frame.bodyBottom) * (top - bottom) / body
+			local offZ = (lo[3] + hi[3]) * 0.5 * size.Z * scale / sz
+			dest = root.CFrame * CFrame.new(offX, offY, offZ)
+		else
+			scale = (top - bottom) / size.Y
+			dest = root.CFrame * CFrame.new(0, (top + bottom) * 0.5, 0)
+		end
 	end
 	if scale ~= scale or scale <= 0 or scale == math.huge then copy:Destroy(); return nil end
 	copy:ScaleTo(copy:GetScale() * scale)
@@ -209,7 +246,22 @@ local function fitCaptainSource(character, key, name, bodyName)
 		if not part.Parent then continue end
 		if not part:IsA("MeshPart") then part.Transparency = 1 end
 		local target = anchor
-		if not bodyName then
+		if wardrobeSpec then
+			local slot = wardrobePieces[part]
+			target = slot and character:FindFirstChild(slot.joint)
+			if not (target and target:IsA("BasePart") and rest[target]) then copy:Destroy(); return nil end
+			part.CFrame = target.CFrame * (root.CFrame * rest[target]):ToObjectSpace(part.CFrame)
+			local rgb = slot.rgb
+			local raw = part.Color
+			if rgb and (part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic)
+				and part.TextureID == "" and part.MaterialVariant == "" and not part:FindFirstChildOfClass("SurfaceAppearance") then
+				if math.abs(raw.R - 163/255) <= 1/255 and math.abs(raw.G - 162/255) <= 1/255 and math.abs(raw.B - 165/255) <= 1/255 then
+					part.Color = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
+				end
+				part.Material = if rgb[4] then Enum.Material.Metal else Enum.Material.Fabric
+				part.Reflectance = if rgb[4] then 0.025 else 0
+			end
+		elseif not bodyName then
 			local rel = root.CFrame:PointToObjectSpace(part.Position)
 			local word = part.Name:lower()
 			local limb
@@ -250,10 +302,14 @@ local function fitCaptainSource(character, key, name, bodyName)
 	return copy
 end
 
-local function applyCaptainSeparateSlots(character, human, nationId)
+local function applyCaptainSeparateSlots(character, human, nationId, suppressHat)
 	for _, slot in CAPTAIN_SEPARATE_SLOTS do
 		local old = character:FindFirstChild(slot.name)
 		if old and old:GetAttribute("MareCaptainSlot") ~= true then continue end
+		if suppressHat and slot.suffix == "hat" then
+			if old then old:Destroy() end
+			continue
+		end
 		local key = "captain_" .. (nationId or "none") .. "_" .. slot.suffix
 		local template, handle, registered
 		if CAPTAIN_WEARABLE_NATIONS[nationId] then
@@ -333,7 +389,37 @@ local function fitCompleteCaptainGarment(character, human, nationId, portrait, s
 	return model
 end
 
-local function applyCaptainAppearance(player, character)
+local function tryWardrobe(character, human, item, old)
+	local sourceId = D.AssetIds["People/" .. item.source]
+	local template, handle, nativeId = findCaptainWearable(item.native)
+	local nativeReady = template and handle and handle:FindFirstChildWhichIsA("WrapLayer")
+		and template.AccessoryType == Enum.AccessoryType.Jacket
+	if old and old:GetAttribute("MareWardrobeId") == item.id then
+		local appliedId = old:GetAttribute("RegisteredAssetId")
+		if (nativeReady and old:IsA("Accessory") and appliedId == nativeId)
+			or (not nativeReady and old:IsA("Model") and appliedId == sourceId) then return old end
+	end
+	local fitted
+	if nativeReady then
+		local copy = template:Clone()
+		copy.Name = "CaptainOutfit"
+		copy:SetAttribute("RegisteredAssetId", nativeId)
+		local ok = pcall(human.AddAccessory, human, copy)
+		if ok and copy.Parent == character then fitted = copy else copy:Destroy() end
+	end
+	if not fitted and old and old:GetAttribute("MareWardrobeId") == item.id
+		and old:IsA("Model") and old:GetAttribute("RegisteredAssetId") == sourceId then
+		return old
+	end
+	if not fitted then fitted = fitCaptainSource(character, item.source, "CaptainOutfit", nil, item) end
+	if fitted then
+		fitted:SetAttribute("MareWardrobeId", item.id)
+		if old and old ~= fitted then old:Destroy() end
+	end
+	return fitted
+end
+
+local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local session = sessions[player]
 	local state = session and session.state
 	local portrait = state and state.captain and state.captain.portrait
@@ -347,6 +433,7 @@ local function applyCaptainAppearance(player, character)
 		end
 		character:SetAttribute("CaptainPortraitLook", nil)
 		character:SetAttribute("CaptainWearableStatus", nil)
+		character:SetAttribute("MareWardrobeEquipped", nil)
 		return
 	end
 	local human = character:FindFirstChildOfClass("Humanoid")
@@ -364,7 +451,20 @@ local function applyCaptainAppearance(player, character)
 	local sourceName = if east then east .. (if gender == "female" then "_f" else "_m") else nationId
 	local sourceKey = "captain_source_" .. sourceName
 	local garmentKey = "outfit_captain_" .. nationId
+	local chosenWardrobe = D.MareWardrobe.selected(state.wardrobe)
+	if chosenWardrobe then
+		local fitted = tryWardrobe(character, human, chosenWardrobe, old)
+		if fitted then
+			applyCaptainSeparateSlots(character, human, nationId, chosenWardrobe.hideHat)
+			character:SetAttribute("CaptainPortraitLook", portrait)
+			character:SetAttribute("CaptainWearableStatus", if fitted:IsA("Accessory") then "registered_whole_garment" else "registered_game_mesh")
+			character:SetAttribute("MareWardrobeEquipped", chosenWardrobe.id)
+			return
+		end
+		if preserveOnFailure then return end
+	end
 	applyCaptainSeparateSlots(character, human, nationId)
+	character:SetAttribute("MareWardrobeEquipped", nil)
 	if old and old:GetAttribute("PortraitId") == portrait and old:GetAttribute("CaptainWholeGarment") == garmentKey then
 		local native, nativeHandle = findCaptainWearable(garmentKey)
 		local nativeReady = native and nativeHandle and nativeHandle:FindFirstChildWhichIsA("WrapLayer")
@@ -637,6 +737,31 @@ local function onInvoke(player, action, payload)
 	if not state then
 		return { ok = false, message = "먼저 나라를 선택하세요", needsNewGame = true, room = S.Room.publicInfo() }
 	end
+	if action == "EquipWardrobe" then
+		-- Own cosmetics only. Never call the normal action reward hook, the
+		-- market, gear, checkout or any entitlement grant from this route.
+		local function wardrobeReply(success, message)
+			-- The general reply() advances markets, diplomacy and pending scenes.
+			-- A wearable operation returns only the owner-safe cosmetic snapshot.
+			return { ok = success, message = message, wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe) }
+		end
+		local id = type(payload) == "table" and payload.id or nil
+		local ok, reason = D.MareWardrobe.requireOwned(state.wardrobe, id, D.AssetIds)
+		if not ok then return wardrobeReply(false, reason) end
+		local before = state.wardrobe and state.wardrobe.equipped or nil
+		local desired = if id == "default" then nil else id
+		if desired and not player.Character then return wardrobeReply(false, "선장이 나타난 뒤 다시 입어 주세요.") end
+		state.wardrobe = state.wardrobe or { owned = {} }
+		state.wardrobe.equipped = desired
+		local fitted = pcall(applyCaptainAppearance, player, player.Character, true)
+		if desired and (not fitted or not player.Character or player.Character:GetAttribute("MareWardrobeEquipped") ~= desired) then
+			state.wardrobe.equipped = before
+			if player.Character then task.defer(applyCaptainAppearance, player, player.Character) end
+			return wardrobeReply(false, "등록 의상이 아직 이 선장에게 준비되지 않았어요.")
+		end
+		if before ~= desired then session.dirty = true end
+		return wardrobeReply(true, if desired then "의상을 입었어요." else "기본 선장 의상으로 돌아갔어요.")
+	end
 	S.Room.sync(state)
 
 	if action == "State" then
@@ -797,7 +922,8 @@ do
 			local nation = state and state.nationId
 			if not nation or not player.Character then continue end
 			local family = ({ korea = "joseon", china = "ming", japan = "edo" })[nation]
-			if assetName == "outfit_captain_" .. nation or assetName == "captain_source_" .. nation
+			if D.MareWardrobe.matchesAsset(state.wardrobe and state.wardrobe.equipped, assetName)
+				or assetName == "outfit_captain_" .. nation or assetName == "captain_source_" .. nation
 				or (family and (assetName == "captain_source_" .. family .. "_m" or assetName == "captain_source_" .. family .. "_f"))
 				or assetName:find("captain_" .. nation .. "_", 1, true) == 1
 				or assetName:find("captain_source_captain_" .. nation .. "_", 1, true) == 1 then
