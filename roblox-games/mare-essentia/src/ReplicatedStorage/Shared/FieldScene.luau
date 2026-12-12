@@ -6182,9 +6182,9 @@ function FieldScene.start(opts)
 		end))
 	end
 
-	-- [탐험 전투 조작] 공격·회피 두 버튼만 표시한다. 강타는 주인공 기본 공격 5회 명중마다 자동 발동한다.
+	-- [탐험 전투 조작] 공격·회피·무기교체·필살기는 기존 기능을 유지하며 한 반원에 배치한다. 강타 자동 발동은 유지한다.
 	local UserInputService = game:GetService("UserInputService")
-	-- [모바일 3버튼] 승인 원형 원화를 유지하면서 공격·회피·무기교체 반원 간격을 확보한다.
+	-- [반원 조작] 공격을 오른쪽 끝점으로 두고 같은 반지름으로 60도 간격을 확보한다. 좁은 세로는 반원을 위로 돌린다.
 	-- 파티 HUD와 분리하고 짧은 가로화면은 버튼 크기를 줄여 화면 아래에 안전하게 넣는다.
 	local attackBtn = btn(gui, "", Color3.fromRGB(177, 57, 43),
 		UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82,
@@ -6316,7 +6316,7 @@ function FieldScene.start(opts)
 	local weaponRankLabel = label(gui, "숙련 1단", 13, Color3.fromRGB(255, 231, 158))
 	weaponRankLabel.Name = "FieldWeaponMastery"
 	weaponRankLabel.AnchorPoint = Vector2.new(0.5, 0)
-	weaponRankLabel.Position = UDim2.new(1, -78, 1, -28)
+	weaponRankLabel.Position = UDim2.new(1, attackBtn.Position.X.Offset, 1, -28)
 	weaponRankLabel.Size = UDim2.fromOffset(114, 22)
 	weaponRankLabel.Font = Enum.Font.GothamBlack
 	weaponRankLabel.TextStrokeTransparency = 0.16
@@ -11126,16 +11126,13 @@ function FieldScene.start(opts)
 		bindPress(hit, useAttack)
 		bindHold(hit)
 	end
-	-- [무기교체 반원 상단] 위쪽 파티 상태창·카메라 버튼을 침범하지 않도록 오른쪽 끝에 고정한다.
-	-- 동일 반원에서 공격·회피의 확장 터치 영역과 실제 원형이 떨어지도록 간격을 계산했다.
+	-- [무기교체] 반원 120도 지점. 공격 크기 + 14px 반지름으로 회피·필살기와 동일한 간격을 사용한다.
 	do
 		local wbtn = btn(gui, "교체", Color3.fromRGB(65, 83, 105),
 			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60,
 				if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60),
-			if compactTouch then UDim2.new(1, -68, 1, -315)
-				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 150, 1, attackBtn.Position.Y.Offset - 25)
-				else UDim2.new(1, if workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y < 440
-					then -175 else attackBtn.Position.X.Offset - 12, 1, attackBtn.Position.Y.Offset - 182),
+			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset - math.round((attackBtn.Size.X.Offset + 14) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 14) * 1.5))
+				else UDim2.new(1, attackBtn.Position.X.Offset - math.round((attackBtn.Size.X.Offset + 14) * 1.5), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 14) * math.sqrt(3) / 2)),
 			Vector2.new(0.5, 0.5))
 		wbtn.Name = "FieldWeapon"
 		wbtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
@@ -11277,14 +11274,13 @@ function FieldScene.start(opts)
 	staminaNumber.Size = UDim2.fromOffset(133, 11)
 	staminaNumber.ZIndex = 6
 	local combatBtns = {}
-	-- [회피 버튼] 화면 아래 공격 왼쪽에 두고 중앙 파티창·보조 버튼과 입력 면적을 분리한다.
+	-- [회피] 반원의 반대 끝점. 공격 확장 터치 영역과 분리한다.
 	do
 		local b = btn(gui, "", Color3.fromRGB(32, 141, 144),
 			UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70,
 				if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70),
-			if compactTouch then UDim2.new(1, -62, 1, -202)
-				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 85, 1, attackBtn.Position.Y.Offset - 76)
-				else UDim2.new(1, attackBtn.Position.X.Offset - 146, 1, attackBtn.Position.Y.Offset - 66),
+			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - 2 * (attackBtn.Size.X.Offset + 14))
+				else UDim2.new(1, attackBtn.Position.X.Offset - 2 * (attackBtn.Size.X.Offset + 14), 1, attackBtn.Position.Y.Offset),
 			Vector2.new(0.5, 0.5))
 		b.Name = "FieldDodge"
 		b.Text = ""
@@ -12811,17 +12807,15 @@ function FieldScene.start(opts)
 			return true
 		end
 		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
-			UDim2.fromOffset(if visualMobile and not compactTouch then MobileUI.AuxNormal else 76, if visualMobile and not compactTouch then MobileUI.AuxNormal else 44),
-			if compactTouch then UDim2.new(0, 12, 1, -226)
-			elseif visualMobile then UDim2.new(1, math.min(-38, attackBtn.Position.X.Offset + 20), 1, attackBtn.Position.Y.Offset - 98)
-			else UDim2.new(1, -12, 0, 62),
-			if compactTouch then Vector2.zero elseif visualMobile then Vector2.new(0.5, 0.5) else Vector2.new(1, 0))
+			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60,
+				if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60),
+			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset - math.round((attackBtn.Size.X.Offset + 14) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 14) * 0.5))
+			else UDim2.new(1, attackBtn.Position.X.Offset - math.round((attackBtn.Size.X.Offset + 14) * 0.5), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 14) * math.sqrt(3) / 2)),
+			Vector2.new(0.5, 0.5))
 		ultimate.Name = "FieldUltimate"
-		if visualMobile and not compactTouch then
-			ultimate:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
-			ultimate.TextWrapped = true
-		end
-		ultimate.TextSize = if visualMobile and not compactTouch then 11 else 13
+		ultimate:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
+		ultimate.TextWrapped = true
+		ultimate.TextSize = if visualMobile then 11 else 13
 		ultimate.TextYAlignment = Enum.TextYAlignment.Center
 		ultimate:SetAttribute("SkillFullName", "무기 필살기")
 		bindPress(ultimate, function()
