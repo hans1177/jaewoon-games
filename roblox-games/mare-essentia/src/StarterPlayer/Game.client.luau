@@ -4238,15 +4238,8 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			if keepJournal then H.openCardAcquisition(storyRegion,nil,nil,source,nil,nil,true,nil,nil,nil,nil,keepJournal)
 			elseif legend then H.openSeaLegend(legend)
 			else H.openCardAcquisition(storyRegion,nil,nil,source,nil,nil,true) end
-			if (view.cardbook.owned[id] or 0)>old then
-				local card=cb.def(id)
-				if card then
-					local boss=false
-					for _, reward in cb.BOSS_CARD do if reward==id then boss=true; break end end
-					H.showCardGain({id=id,name=card.name,rarity=if boss then "Legendary" else card.rarity or (if card.hero then "Epic" else "Common"),
-						gainType="combat",isHero=card.hero==true,isSpecial=cb.isSpecial(id),storyReveal="combat",stageArt=card.stage and card.stage.art})
-				end
-			else H.openStoryRewardCard(id,true) end
+			-- 신규 카드는 공용 정산 장부에서 표시한다.
+			if (view.cardbook.owned[id] or 0)<=old then H.openStoryRewardCard(id,true) end
 		end,
 		ownsKnowledge=function(id)
 			for _, card in (view.codex and view.codex.cards) or {} do if card.id==id and card.found then return true end end
@@ -5492,7 +5485,7 @@ end
 local tradeHallRefresh -- 교역소 별도 화면이 열려 있으면 서버 응답 뒤에 다시 그린다
 
 local lastCallAt = 0
-local function call(action, payload, harborFieldSite)
+local function call(action, payload, harborFieldSite, fieldPresentation)
 	-- [서버 요청 수 · 바이브 엔진 v6] 요청 이름별로 센다(개발 호출 CallStats 로 읽음). 판정·저장과 무관.
 	H.callCount = H.callCount or {}
 	H.callCount[action] = (H.callCount[action] or 0) + 1
@@ -5657,14 +5650,14 @@ local function call(action, payload, harborFieldSite)
 		if currentTab ~= "battle" then
 			equipped = nil
 		end
-			if H.checkNewCards then H.checkNewCards(if action == "Explore" and result.ok == true then harborFieldSite else nil,oldChestId) end
+			local gainedCards = if H.checkNewCards then H.checkNewCards() else nil
 		if H.checkWorldEvents then H.checkWorldEvents() end
 		-- 해전 정산은 성공한 서버 종료 응답에서만 기존 보상 장부로 전달한다.
 		if H.checkQuestResults then
 			local naval = if action == "ResolveBattle" and result.ok and view.lastBattle and view.lastBattle.pending == false then view.lastBattle else nil
 			local newPick = view.cardbook and view.cardbook.pick
 			local rewardPick = if result.ok and type(newPick) == "table" and #newPick > 0 and table.concat(newPick, ",") ~= pickBefore then table.clone(newPick) else nil
-			H.checkQuestResults(naval, result.message, rewardPick)
+			H.checkQuestResults(naval, result.message, rewardPick, gainedCards, if action == "Explore" and result.ok then fieldPresentation else nil)
 		end
 		if H.checkQuestTalks then H.checkQuestTalks() end
 		if view.scenes and #view.scenes > 0 and H.playQuestScenes then
@@ -13728,8 +13721,8 @@ function H.startField(s, acquisition, storyReturn, court)
 			end
 			if result == "clear" then
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
-				local settled = if court then call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
-					else call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId then nil else s.name)
+				local settled = if court then call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, s.name, { stats = streakRecord })
+					else call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, s.name, { stats = streakRecord, questId = s.fieldStory and s.fieldStory.questId or (returnToStory and returnToStory.id) })
 				if court then
 					openTab("harbor", nil, nil, "court", true)
 					return
@@ -18395,7 +18388,7 @@ do
 	end
 
 	-- 새로 끝난 퀘스트 감지(첫 화면은 기준선) → 결과 장면을 차례로
-	function H.checkQuestResults(naval, navalMessage, rewardPick)
+	function H.checkQuestResults(naval, navalMessage, rewardPick, gainedCards, fieldPresentation)
 		local done = view and view.quests and view.quests.done
 		if type(done) ~= "table" then return end
 		local first = H.seenDoneQuests == nil
@@ -18413,7 +18406,11 @@ do
 				ending = navalMessage or "",
 			})
 		end
-		if view.fieldReward then table.insert(fresh, view.fieldReward) end
+		if view.fieldReward then
+			local field = table.clone(view.fieldReward)
+			field.presentation = fieldPresentation
+			table.insert(fresh, field)
+		end
 		for _, d in done do
 			local key = tostring(d.id or d.name)
 			if not H.seenDoneQuests[key] then
@@ -18421,7 +18418,13 @@ do
 				if not first and d.id ~= "q_first_discovery" and (not d.receipt or d.receipt.showScene or d.result or d.chapter or d.strand == "main") then table.insert(fresh, d) end
 			end
 		end
+		if #fresh == 0 and ((gainedCards and #gainedCards > 0) or rewardPick) then
+			table.insert(fresh, { name = "보상 획득", cardOnlyReward = true })
+		end
 		if #fresh == 0 then return end
+		if gainedCards and #gainedCards > 0 then
+			fresh[1] = table.clone(fresh[1]); fresh[1].gainedCards = gainedCards
+		end
 		-- 새 후보는 이번 정산 장부 한 곳에만 연결한다. 기존 미수령 후보는 내 카드에서 유지한다.
 		if rewardPick then fresh[1] = table.clone(fresh[1]); fresh[1].rewardPick = rewardPick end
 		H.questResultQueue = H.questResultQueue or {}
@@ -18441,6 +18444,14 @@ do
 				if not player.Parent then break end
 				H.showQuestResult(d)
 				while player.Parent and pg:FindFirstChild("QuestResult") do task.wait(0.3) end
+				for _, entry in d.gainedCards or {} do
+					if H.checkSetComplete then H.checkSetComplete(entry.card) end
+					local WS = require(Shared:WaitForChild("WonderScenes"))
+					if not entry.card.isDuplicate and WS.Scenes and WS.Scenes[entry.card.id] and H.playWonderScene then
+						H.playWonderScene(entry.card.id)
+						while player.Parent and pg:FindFirstChild("WonderScene", true) do task.wait(0.3) end
+					end
+				end
 			end
 			H.questResultQueueRunning = false
 		end)
@@ -20160,7 +20171,7 @@ do
 	end
 end
 
-function H.checkNewCards(harborFieldSite,manuallyRevealedId)
+function H.checkNewCards()
 	local cards = view and view.codex and view.codex.cards
 	local owned = view and view.cardbook and view.cardbook.owned
 	if not cards and type(owned) ~= "table" then return end
@@ -20179,9 +20190,7 @@ function H.checkNewCards(harborFieldSite,manuallyRevealedId)
 					if firstClue then card.storyReveal="knowledge" end
 					local storyReveal=firstClue or (c.provenance and c.provenance.storyReveal)
 					-- A linked chapter displays its own book/result. Ordinary discovery and the onboarding clue keep their notice.
-					if firstClue or not storyReveal then
-						table.insert(acquired,{card=card,extra=0,harborFieldSite=if firstClue then nil else harborFieldSite})
-					end
+					table.insert(acquired,{card=card,extra=0})
 					gainedIds[c.id] = true
 				end
 			end
@@ -20196,7 +20205,7 @@ function H.checkNewCards(harborFieldSite,manuallyRevealedId)
 			local CB = require(Shared:WaitForChild("CardBook"))
 			for id, amount in owned do
 				if type(id) == "string" and type(amount) == "number" and amount > (oldOwned[id] or 0)
-					and not gainedIds[id] and id~=manuallyRevealedId then
+					and not gainedIds[id] then
 					local def = CB.def(id)
 					if def then
 						local oldCount = oldOwned[id] or 0
@@ -20222,78 +20231,7 @@ function H.checkNewCards(harborFieldSite,manuallyRevealedId)
 		end
 		H.seenCombatCards = table.clone(owned)
 	end
-	if #acquired == 0 then return end
-	-- [단일 연출 큐] 퀘스트/전투/카드선택 중 끼어들지 않고, 획득순으로 비차단 표시한다.
-	H.cardGainQueue = H.cardGainQueue or {}
-	for _, entry in acquired do
-		table.insert(H.cardGainQueue, entry)
-	end
-	if H.cardGainPlaying then return end
-	H.cardGainPlaying = true
-	task.spawn(function()
-		while #H.cardGainQueue > 0 and player.Parent do
-			local pg = player:WaitForChild("PlayerGui")
-			while player.Parent and H.startRewardsWaitingForHarbor(pg) do task.wait(0.2) end
-			-- [연결 수정 · 2026-11-28] 지상 탐험 중 발견한 카드도 바로 보여 준다(예전엔 탐험이 끝날 때까지 밀렸다).
-			while player.Parent and (newGameMode or sceneHold or H.sceneBusy
-				or pg:FindFirstChild("IntroDialog") or pg:FindFirstChild("PortraitReveal")
-				or H.questScenesPlaying or pg:FindFirstChild("StoryScene", true)
-				or pg:FindFirstChild("WonderScene", true) or pg:FindFirstChild("HistoryEvent", true)
-				or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("QuestTalk") or pg:FindFirstChild("WorldEventScene")
-				or pg:FindFirstChild("StoryKnowledgeDetail") or pg:FindFirstChild("StoryBattleCardDetail")) do
-				task.wait(0.2)
-			end
-			if not player.Parent then break end
-			-- [여러 장 한꺼번에] 새 카드 3장 이상이면 부채꼴로 한 번에 펼친 뒤, 영웅급 이상만 따로 크게 보여 준다.
-			local freshCount = 0
-			for _, entry in H.cardGainQueue do
-				if not entry.harborFieldSite and not entry.card.isDuplicate and not entry.card.fanShown then freshCount += 1 end
-			end
-			if freshCount >= 3 and H.showCardFan then
-				local batch = {}
-				for i = #H.cardGainQueue, 1, -1 do
-					local entry = H.cardGainQueue[i]
-					if not entry.harborFieldSite and not entry.card.isDuplicate and not entry.card.fanShown and #batch < 5 then
-						table.insert(batch, 1, entry)
-						table.remove(H.cardGainQueue, i)
-					end
-				end
-				H.showCardFan(batch)
-				task.wait(3.3)
-				for _, entry in batch do
-					local lv = ({ Epic = 3, Legendary = 4 })[entry.card.rarity] or (if entry.card.isHero then 4 else 0)
-					entry.card.fanShown = true
-					if lv >= 3 then table.insert(H.cardGainQueue, 1, entry) end
-					if H.checkSetComplete then H.checkSetComplete(entry.card) end
-				end
-				continue
-			end
-			local found = table.remove(H.cardGainQueue, 1)
-			if found.card.isDuplicate and H.showCardPlusOne then
-				-- [중복 카드] 흐름을 끊지 않는 작은 '+N' 알림만
-				H.showCardPlusOne(found.card, 1 + (found.extra or 0))
-				task.wait(1.3)
-			else
-				if found.harborFieldSite then
-					local receipt = H.showHarborDiscovery(found.card, found.harborFieldSite)
-					while player.Parent and receipt.Parent do task.wait(0.15) end
-				else
-					local reveal=H.showCardGain(found.card,found.extra)
-					if reveal and (found.card.storyReveal or (found.card.provenance and found.card.provenance.storyReveal)) then
-						while player.Parent and reveal.Parent do task.wait(0.12) end
-					else task.wait(3.40) end
-				end
-				if H.checkSetComplete then H.checkSetComplete(found.card) end
-				-- [원더 첫 습득] 불가사의 카드를 처음 얻으면 원더 연출씬을 한 번 자동 재생(이후엔 '다시 보기')
-				local okW, WS = pcall(function() return require(Shared:WaitForChild("WonderScenes")) end)
-				if okW and WS and WS.Scenes and WS.Scenes[found.card.id] and H.playWonderScene then
-					H.playWonderScene(found.card.id)
-					while player.Parent and pg:FindFirstChild("WonderScene", true) do task.wait(0.3) end
-				end
-			end
-		end
-		H.cardGainPlaying = false
-	end)
+	return acquired -- 실제 보유량 변화만 기존 공용 보상 장부에 전달한다.
 end
 local function tierRows(list: { any }, scope: string, labelFmt: string)
 	for _, t in list do
