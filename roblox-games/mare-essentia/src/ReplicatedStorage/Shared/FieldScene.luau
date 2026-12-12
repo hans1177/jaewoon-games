@@ -3872,54 +3872,64 @@ function FieldScene.start(opts)
 	local compactTouch = visualMobile and workspace.CurrentCamera
 		and (workspace.CurrentCamera.ViewportSize.X < 520
 			or workspace.CurrentCamera.ViewportSize.X <= workspace.CurrentCamera.ViewportSize.Y)
-	-- [모바일/PC] 카메라 거리 3단계. 각 모드 안에서는 핀치·마우스 휠로 자유롭게 확대한다.
-	local cameraBtn = btn(gui, "기본 시야", Color3.fromRGB(25, 43, 56), UDim2.fromOffset(58, 54),
-		UDim2.new(1, if compactTouch then -12 elseif visualMobile then -math.max(60, math.floor((if workspace.CurrentCamera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) * 0.75)) - 20 else -12, 0, 12), Vector2.new(1, 0))
-	cameraBtn.Name = "FieldCameraMode"
-	cameraBtn.TextSize = 12
-	-- [시야 버튼] 기존 등록 원화와 현재 시야 모드를 함께 표시한다.
-	cameraBtn.TextYAlignment = Enum.TextYAlignment.Center
-	cameraBtn.TextStrokeTransparency = 1
-	cameraBtn:FindFirstChildOfClass("UIStroke").ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	local cameraGradient = cameraBtn:FindFirstChildOfClass("UIGradient")
-	if cameraGradient then cameraGradient:Destroy() end
-	local cameraGrain = cameraBtn:FindFirstChild("FieldLeatherTexture")
-	if cameraGrain then cameraGrain:Destroy() end
+	-- 오른쪽 위: 미니맵 옆의 실제 카메라 아이콘과 현재 거리 모드.
 	do
-		local icon = addIcon(cameraBtn, "Menu/view")
-		if icon then
-			cameraBtn.BackgroundTransparency = 1
-			cameraBtn:FindFirstChildOfClass("UIStroke").Enabled = false
-			local medal = cameraBtn:FindFirstChild("FieldIconMedallion")
-			if medal then medal.BackgroundTransparency = 1; medal:FindFirstChildOfClass("UIStroke").Enabled = false end
-			icon.Position = UDim2.fromScale(0.5, 0.33)
-			icon.Size = UDim2.fromScale(0.72, 0.65)
-			icon.ImageColor3 = Color3.new(1, 1, 1)
-			cameraBtn.TextYAlignment = Enum.TextYAlignment.Bottom
+		local mapWidth = if visualMobile then math.max(60, math.floor(
+			(if workspace.CurrentCamera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) * 0.75)) else 92
+		local cameraBtn = btn(gui, "기본 시야", Color3.fromRGB(23, 43, 53), UDim2.fromOffset(54, 50),
+			UDim2.new(1, -mapWidth - 19, 0, 8), Vector2.new(1, 0))
+		cameraBtn.Name = "FieldCameraMode"
+		cameraBtn.TextSize = 12
+		cameraBtn.TextColor3 = Color3.fromRGB(255, 243, 209)
+		cameraBtn.TextStrokeTransparency = 0.55
+		local cameraRim = cameraBtn:FindFirstChildOfClass("UIStroke")
+		cameraRim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		cameraRim.Color = Color3.fromRGB(137, 255, 186)
+		local emblem = Instance.new("Frame")
+		emblem.Name = "FieldCameraGlyph"
+		emblem.BackgroundTransparency = 1
+		emblem.Size = UDim2.fromOffset(31, 27)
+		emblem.AnchorPoint = Vector2.new(0.5, 0)
+		emblem.Position = UDim2.new(0.5, 0, 0, 5)
+		emblem.ZIndex = cameraBtn.ZIndex + 3
+		emblem.Parent = cameraBtn
+		local function piece(name, x, y, w, h, tint, round)
+			local f = Instance.new("Frame")
+			f.Name, f.Position, f.Size = name, UDim2.fromOffset(x, y), UDim2.fromOffset(w, h)
+			f.BorderSizePixel, f.BackgroundColor3, f.ZIndex = 0, tint, emblem.ZIndex + 1
+			f.Parent = emblem
+			Instance.new("UICorner", f).CornerRadius = UDim.new(0, round)
+			return f
 		end
+		local brass = Color3.fromRGB(245, 213, 144)
+		piece("CameraTop", 4, 3, 9, 6, brass, 2)
+		piece("CameraBody", 1, 8, 29, 17, brass, 3)
+		local lens = piece("CameraLens", 10, 10, 13, 13, Color3.fromRGB(28, 49, 59), 7)
+		local glass = piece("LensGlass", 13, 13, 7, 7, Color3.fromRGB(137, 213, 216), 4)
+		glass.ZIndex = lens.ZIndex + 1
+		piece("Viewfinder", 24, 11, 3, 3, Color3.fromRGB(255, 250, 217), 1)
+		cameraBtn.Activated:Connect(function()
+			if finished then return end
+			local nextIndex = cameraIndex % #cameraModes + 1
+			applyFieldCamera(nextIndex)
+			cameraBtn.Text = cameraModes[nextIndex].name .. " 시야"
+			cameraBtn:SetAttribute("CameraDistance", cameraModes[nextIndex].name)
+			if ButtonFx then ButtonFx.burst(cameraBtn, Color3.fromRGB(164, 234, 241)) end
+		end)
 	end
-	cameraBtn.Activated:Connect(function()
-		if finished then return end
-		local nextIndex = cameraIndex % #cameraModes + 1
-		applyFieldCamera(nextIndex)
-		cameraBtn.Text = cameraModes[nextIndex].name .. " 시야"
-	end)
 
 	local title = label(gui, "", 16, Color3.fromRGB(255, 231, 179))
 	title.Name = "FieldObjectiveHud"
-	title.BackgroundColor3 = Color3.fromRGB(19, 28, 39)
-	title.BackgroundTransparency = MobileUI.BattlePanelAlpha
-	title.TextStrokeTransparency = 0.22
-	local titleCorner = Instance.new("UICorner")
-	titleCorner.CornerRadius = UDim.new(0, 6)
-	titleCorner.Parent = title
-	-- [발견 목표] 중앙 상단 한 영역에 지역·발견 수·조사 대상을 배치한다.
-	title.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
-	title.Position = if compactTouch then UDim2.fromOffset(12, 12) else UDim2.new(0.5, 0, 0, 8)
-	title.Size = UDim2.fromOffset(if compactTouch then math.max(112, workspace.CurrentCamera.ViewportSize.X - 90) elseif visualMobile then math.min(380, math.max(140, workspace.CurrentCamera.ViewportSize.X - 360)) else 380, 56)
-	title.TextWrapped = true
+	title.BackgroundTransparency = 1
+	title.TextStrokeTransparency = 0.18
+	-- 현재 목표만 두 줄로 남긴다. 좁은 세로에서는 양쪽 상단 HUD 아래에 분리한다.
+	title.AnchorPoint = Vector2.new(0.5, 0)
+	title.Position = UDim2.new(0.5, 0, 0, if compactTouch then 137 else 8)
+	title.Size = UDim2.fromOffset(if compactTouch then workspace.CurrentCamera.ViewportSize.X - 24
+		elseif visualMobile then math.min(380, math.max(135, workspace.CurrentCamera.ViewportSize.X - 360)) else 380, 42)
+	title.TextTruncate = Enum.TextTruncate.AtEnd
 	title.TextYAlignment = Enum.TextYAlignment.Top
-	if compactTouch then title.TextSize = 11 elseif visualMobile then title.TextSize = 13 end
+	if compactTouch then title.TextSize = 12 elseif visualMobile then title.TextSize = 13 end
 
 	local hpBack = Instance.new("Frame")
 	hpBack.AnchorPoint = Vector2.new(0.5, 0)
@@ -3952,7 +3962,7 @@ function FieldScene.start(opts)
 	local heroPanel = Instance.new("Frame")
 	heroPanel.Name = "FieldHeroStatus"
 	heroPanel.Size = UDim2.fromOffset(202, 82)
-	heroPanel.Position = UDim2.fromOffset(MobileUI.BattleEdge, if visualMobile and not compactTouch then 61 else 74)
+	heroPanel.Position = UDim2.fromOffset(MobileUI.BattleEdge, 8)
 	heroPanel.BackgroundColor3 = Color3.fromRGB(23, 32, 47)
 	heroPanel.BackgroundTransparency = 0.12
 	heroPanel.BorderSizePixel = 0
@@ -4089,15 +4099,18 @@ function FieldScene.start(opts)
 	local note = label(gui, "", 14, Color3.fromRGB(255, 220, 160))
 	note.Name = "FieldInteractionNote"
 	note.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
-	note.Position = if compactTouch then UDim2.fromOffset(12, 202) else UDim2.new(0.5, 0, 0, 68)
+	note.Position = UDim2.new(0.5, 0, 0, if compactTouch then 180 else 53)
 	note.Size = UDim2.fromOffset(if compactTouch then 206 elseif visualMobile then title.Size.X.Offset else 320, 22)
-	note.BackgroundColor3 = Color3.fromRGB(19, 29, 40)
+	note.BackgroundTransparency = 1
+	note.TextTruncate = Enum.TextTruncate.AtEnd
 	note.TextStrokeTransparency = 0.16
 	note.ZIndex = 9
 
 	local function refresh()
 		if workspace:GetAttribute("DevGod") then pl.hp = pl.maxHp end -- 개발 캡처 전용: 서 있기만 해도 죽지 않게
-		title.Text = string.format("%s · %d단  발견 %d/%d  적 %d", opts.name or "탐험", folder:GetAttribute("FieldDifficultyGrade") or 1, found, nodeCount, #enemies)
+		local remaining = 0
+		for _, e in enemies do if e.hp and e.hp > 0 then remaining += 1 end end
+		title.Text = string.format("발견 %d/%d · 적 %d", found, nodeCount, remaining)
 		hpFill.Size = UDim2.fromScale(math.clamp(pl.hp / pl.maxHp, 0, 1), 1)
 		hpFill.BackgroundColor3 = if pl.hp / pl.maxHp < 0.35 then Color3.fromRGB(214, 82, 76) else Color3.fromRGB(91, 181, 120)
 		healthNumber.Text = string.format("체력 %d / %d", math.ceil(pl.hp), pl.maxHp)
@@ -4119,16 +4132,16 @@ function FieldScene.start(opts)
 		local screen = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(832, 384)
 		local narrowLandscape = visualMobile and not compactTouch and screen.X < 740 and screen.X > screen.Y
 		-- 중앙 발견 목표는 유지하고 긴 안내는 회피 버튼 앞에서 끝낸다.
-		note.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
+		note.AnchorPoint = Vector2.new(0.5, 0)
 		local width = if compactTouch then math.min(180, title.Size.X.Offset) elseif narrowLandscape then math.min(title.Size.X.Offset, screen.X - 396) else title.Size.X.Offset
 		local offset = 0
 		if visualMobile and not compactTouch then offset, width = FieldScene.shortNoticeLayout(screen, width) end
-		note.Position = if compactTouch then UDim2.fromOffset(12, 202) else UDim2.new(0.5, offset, 0, 68)
-		note.Size = UDim2.fromOffset(width, if expanded then 64 else 22)
+		note.Position = UDim2.new(0.5, offset, 0, if compactTouch then 180 else 53)
+		note.Size = UDim2.fromOffset(math.max(1, width), if expanded then 36 else 22)
 		note.TextWrapped = expanded or visualMobile
 		note.TextYAlignment = Enum.TextYAlignment.Center
 		note.TextSize = if expanded and narrowLandscape then 12 else 14
-		note.BackgroundTransparency = if expanded then 0.2 else 1
+		note.BackgroundTransparency = 1
 		note.Text = text
 		task.delay(duration or 2.2, function()
 			if noteToken == mine then
@@ -4464,14 +4477,15 @@ function FieldScene.start(opts)
 	questHint.Name = "FieldQuestHint"
 	-- [발견 목표] 발견 수 바로 아래에 조사 대상과 현재 진행 안내를 표시한다.
 	questHint.Position = UDim2.fromOffset(4, 20)
-	questHint.Size = UDim2.new(1, -8, 1, -22)
-	questHint.TextWrapped = true
+	questHint.Size = UDim2.new(1, -8, 0, 20)
+	questHint.TextWrapped = false
+	questHint.TextTruncate = Enum.TextTruncate.AtEnd
 	questHint.TextXAlignment = Enum.TextXAlignment.Center
 	questHint.ZIndex = title.ZIndex + 1
 	if targetCard then
 		questHint.Text = if folder:GetAttribute("FieldMythRoute") then (if rareTrace then "전설의 증거 0/2 · " else "전설 기록 조사 · ") .. targetCard.name
 			elseif rareTrace then "희귀 조사: 흔적 0/2 → " .. targetCard.name
-			else (if isWildlife then "지역 동물 관찰: " else "지식 단서 조사: ") .. targetCard.name
+			else (if isWildlife then "관찰 · " else "조사 · ") .. targetCard.name
 	end
 
 	-- [구역 경로] 기존 조사 수·보상은 유지한다. 위험 유적/기록 탐험은 잠입·돌파 후 입구까지 탈출한다.
@@ -6043,9 +6057,7 @@ function FieldScene.start(opts)
 		local map = Instance.new("Frame")
 		map.AnchorPoint = Vector2.new(0, 0)
 		map.Name = "FieldMiniMap"
-		map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 72)
-			elseif visualMobile then UDim2.new(1, -MM - 12, 0, 12)
-			else UDim2.new(1, -MM - 84, 0, 12)
+		map.Position = UDim2.new(1, -MM - 10, 0, 8)
 		map.Size = UDim2.fromOffset(MM, MM)
 		map.BackgroundColor3 = Color3.fromRGB(16, 24, 30)
 		map.BackgroundTransparency = 0.35
@@ -6087,7 +6099,7 @@ function FieldScene.start(opts)
 		mec.CornerRadius = UDim.new(1, 0)
 		mec.Parent = me
 		me.Parent = map
-		-- [탐험 동료 대화] 영입된 실제 동료의 기존 개인사와 현장 좌표/전투를 엮어 중앙에 한마디씩 보여 준다.
+		-- 동료 조언은 파티 초상화에 붙는 대화로만 표시한다. 중앙 목표와 입력은 그대로 둔다.
 		-- 게임 보상·호감도·드랍 판정은 건드리지 않는다. 한 번에 한 대사만 비차단으로 표시한다.
 		local companionRows: { any } = if type(opts.allies) == "table" then opts.allies else {} -- 실제 편성 동료만 발견물 힌트를 제공한다.
 		local talkHistory = require(script.Parent:WaitForChild("CompanionTalk")).Talk
@@ -6097,13 +6109,8 @@ function FieldScene.start(opts)
 		if type(opts.allies) == "table" and #opts.allies > 0 then
 			dialogueFrame = Instance.new("Frame")
 			dialogueFrame.Name = "FieldCompanionDialogue"
-			dialogueFrame.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
-			local screen = workspace.CurrentCamera.ViewportSize
-			local width = if compactTouch then math.min(180, title.Size.X.Offset) elseif visualMobile and screen.X < 740 then math.min(title.Size.X.Offset, screen.X - 396) else title.Size.X.Offset
-			local offset = 0
-			if visualMobile and not compactTouch then offset, width = FieldScene.shortNoticeLayout(screen, width) end
-			dialogueFrame.Position = if compactTouch then UDim2.fromOffset(12, 202) else UDim2.new(0.5, offset, 0, 68)
-			dialogueFrame.Size = UDim2.fromOffset(width, if visualMobile then 76 else 70)
+			dialogueFrame.AnchorPoint = Vector2.zero
+			dialogueFrame.Size = UDim2.fromOffset(190, 64)
 			dialogueFrame.BackgroundColor3 = Color3.fromRGB(29, 35, 47)
 			dialogueFrame.BackgroundTransparency = 0.13
 			dialogueFrame.BorderSizePixel = 0
@@ -6132,6 +6139,7 @@ function FieldScene.start(opts)
 			speechLabel.TextXAlignment = Enum.TextXAlignment.Left
 			speechLabel.TextYAlignment = Enum.TextYAlignment.Top
 			speechLabel.TextWrapped = true
+			speechLabel.TextTruncate = Enum.TextTruncate.AtEnd
 			speechLabel.ZIndex = 11
 			local face = Instance.new("ImageLabel")
 			face.Name = "FieldCompanionSpeakerPortrait"
@@ -6143,7 +6151,24 @@ function FieldScene.start(opts)
 			face.Parent = dialogueFrame
 			pl.companionDialogue = function(id, name, kind, text, isSupport)
 				if dialogueFrame.Visible and dialogueFrame:GetAttribute("FieldSupportLine") and not isSupport then return end
-				if note.Text ~= "" and not isSupport then return end
+				local right, bottom = heroPanel.Position.X.Offset, heroPanel.Position.Y.Offset + heroPanel.AbsoluteSize.Y
+				local sourceX = heroPanel.Position.X.Offset
+				for _, card in gui:GetChildren() do
+					if card:IsA("GuiObject") and string.sub(card.Name, 1, 15) == "FieldAllyStatus" then
+						right = math.max(right, card.Position.X.Offset + card.AbsoluteSize.X)
+						bottom = math.max(bottom, card.Position.Y.Offset + card.AbsoluteSize.Y)
+						if card:GetAttribute("CompanionId") == id then sourceX = card.Position.X.Offset end
+					end
+				end
+				local screen = workspace.CurrentCamera.ViewportSize
+				-- In landscape place the card beside the speaking portraits, leaving the stick below them.
+				local side = screen.X > screen.Y
+				local x = if side then math.max(MobileUI.BattleEdge, right + 8) else MobileUI.BattleEdge
+				local width = if side then math.min(204, math.max(118, math.floor(screen.X * 0.49) - x)) else math.min(206, screen.X - 24)
+				local y = if side then math.max(91, bottom - 42) else bottom + 7
+				dialogueFrame.Position = UDim2.fromOffset(x, y)
+				dialogueFrame.Size = UDim2.fromOffset(width, if visualMobile then 64 else 70)
+				dialogueFrame:SetAttribute("PortraitAnchorX", sourceX)
 				dialogueFrame:SetAttribute("FieldSupportLine", isSupport)
 				local portrait = opts.allyPortraits and opts.allyPortraits[id]
 				face.Visible = portrait ~= nil and portrait.id ~= nil
@@ -6161,14 +6186,12 @@ function FieldScene.start(opts)
 				speechLabel.Text = text
 				dialogueFrame:SetAttribute("FieldDialogueKind", kind)
 				dialogueFrame.Visible = true
-				note.Visible = false -- 같은 중앙 안내 영역에서 두 문장을 겹쳐 표시하지 않는다.
 				dialogueSerial += 1
 				local serial = dialogueSerial
 				if isSupport then nextTalkAt = math.max(nextTalkAt, os.clock() + 3.2) end
 				task.delay(if isSupport then 2.8 else 5.8, function()
 					if dialogueFrame.Parent and dialogueSerial == serial then
 						dialogueFrame.Visible = false
-						if note.Parent then note.Visible = true end
 					end
 				end)
 				return true
@@ -8328,50 +8351,17 @@ function FieldScene.start(opts)
 	local comboLabel = label(gui, "", 54, Color3.fromRGB(255, 226, 120))
 	comboLabel.Name = "FieldHitStreak"
 	comboLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboLabel.Position = UDim2.new(0.5, 0, 1, if compactTouch then -158 else -90)
-	comboLabel.Size = if visualMobile then UDim2.fromOffset(math.min(180, workspace.CurrentCamera.ViewportSize.X * 0.34), 42) else UDim2.new(0.48, 0, 0, 42)
-	comboLabel.TextTransparency = 1
-	-- [연타 전용 글꼴] 검증된 Roblox 기본 Bangers 폰트 + 먹색 외곽선. 외부 유료 폰트·이미지 없음.
+	comboLabel.Position = UDim2.fromScale(0.5, 0.27)
+	comboLabel.Size = UDim2.new(0.82, 0, 0, math.min(112, math.floor(workspace.CurrentCamera.ViewportSize.Y * 0.18)))
 	comboLabel.Font = Enum.Font.Bangers
 	comboLabel.TextStrokeColor3 = Color3.fromRGB(22, 22, 37)
-	comboLabel.TextStrokeTransparency = 0.04
-	comboLabel.ZIndex = 22
-	-- [폰트 뭉개짐 방지] 라벨 글자 크기는 이벤트당 한 번만 고정하고 팝 애니메이션은 UIScale로 처리한다.
+	comboLabel.TextStrokeTransparency = 1
+	comboLabel.TextTransparency = 1
+	comboLabel.Active = false
+	comboLabel.ZIndex = 29
+	comboLabel.Visible = false
 	local comboPopScale = Instance.new("UIScale")
-	comboPopScale.Scale = 1
 	comboPopScale.Parent = comboLabel
-	local comboInfo = label(gui, "", if visualMobile then 12 else 15, Color3.fromRGB(202, 235, 255))
-	comboInfo.Name = "FieldStreakRecord"
-	comboInfo.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboInfo.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -54) else UDim2.new(0.5, 0, 1, if compactTouch then -122 else -54)
-	comboInfo.Size = if visualMobile and not compactTouch then UDim2.fromOffset(math.min(220, workspace.CurrentCamera.ViewportSize.X - 320), 24) elseif compactTouch then UDim2.new(0.34, 0, 0, 24) else UDim2.new(0.48, 0, 0, 24)
-	comboInfo.TextTruncate = Enum.TextTruncate.AtEnd
-	comboInfo.TextStrokeColor3 = Color3.fromRGB(15, 22, 30)
-	comboInfo.TextStrokeTransparency = 0.06
-	comboInfo.Font = Enum.Font.GothamBlack
-	comboInfo.ZIndex = 22
-	comboInfo.Visible = false
-	local comboGauge = Instance.new("Frame")
-	comboGauge.Name = "FieldStreakTimer"
-	comboGauge.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboGauge.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -38) else UDim2.new(0.5, 0, 1, if compactTouch then -106 else -38)
-	comboGauge.Size = UDim2.fromOffset(110, 6)
-	comboGauge.BackgroundColor3 = Color3.fromRGB(23, 32, 45)
-	comboGauge.BackgroundTransparency = 0.2
-	comboGauge.BorderSizePixel = 0
-	comboGauge.ClipsDescendants = true
-	comboGauge.Visible = false
-	comboGauge.ZIndex = 22
-	comboGauge.Parent = gui
-	Instance.new("UICorner", comboGauge).CornerRadius = UDim.new(1, 0)
-	local comboGaugeFill = Instance.new("Frame")
-	comboGaugeFill.Name = "TimeRemaining"
-	comboGaugeFill.Size = UDim2.fromScale(1, 1)
-	comboGaugeFill.BackgroundColor3 = Color3.fromRGB(95, 226, 203)
-	comboGaugeFill.BorderSizePixel = 0
-	comboGaugeFill.ZIndex = 23
-	comboGaugeFill.Parent = comboGauge
-	Instance.new("UICorner", comboGaugeFill).CornerRadius = UDim.new(1, 0)
 	local comboToken, comboTween, comboPopTween = 0, nil, nil
 	local function showCombo(text: string, milestone: boolean?, accent: Color3?)
 		if finished or not comboLabel.Parent then return end
@@ -8379,26 +8369,24 @@ function FieldScene.start(opts)
 		local token = comboToken
 		if comboTween then comboTween:Cancel() end
 		if comboPopTween then comboPopTween:Cancel() end
-		-- [타격 연출] 숫자/획수가 클 때 스크린을 가리지 않도록 긴 문장만 축소한다.
-		local targetSize = if #text > 48 then (if visualMobile then 13 else 18)
-			elseif milestone then (if visualMobile then 25 else 32)
-			else (if visualMobile then 22 else 28)
+		local viewport = workspace.CurrentCamera.ViewportSize
+		local size = if #text > 48 then (if visualMobile then 34 else 42)
+			elseif milestone then (if visualMobile then 63 else 76) else (if visualMobile then 51 else 60)
+		local centerY = if viewport.Y < 480 then 0.43 else (if milestone then 0.245 else 0.27)
 		comboLabel.Text = text
+		local targetSize = math.min(size, math.max(12, math.floor(viewport.X * 0.80 / math.max(1, utf8.len(text) or #text))))
 		comboLabel.TextSize = targetSize
-		comboLabel.TextColor3 = accent or (if milestone then Color3.fromRGB(255, 226, 112) else Color3.fromRGB(232, 249, 255))
-		comboLabel.TextTransparency = 0
-		comboLabel.TextStrokeTransparency = 0.15
-		comboLabel.Rotation = 0
-		comboLabel.Position = UDim2.new(comboInfo.Position.X.Scale, comboInfo.Position.X.Offset, 1, comboInfo.Position.Y.Offset - (if milestone then 38 else 34))
-		comboPopScale.Scale = if milestone then 1.12 else 1.06
-		comboPopTween = TweenService:Create(comboPopScale, TweenInfo.new(0.13, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-			Scale = 1,
-		})
+		comboLabel.TextColor3 = accent or Color3.fromRGB(255, 226, 112)
+		comboLabel.TextTransparency, comboLabel.TextStrokeTransparency = 0, 0.15
+		comboLabel.Visible = true
+		comboLabel.Position = UDim2.fromScale(0.5, centerY)
+		comboPopScale.Scale = if milestone then 1.20 else 1.13
+		comboPopTween = TweenService:Create(comboPopScale, TweenInfo.new(0.13, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
 		comboPopTween:Play()
 		task.delay(if milestone then 0.75 else 0.43, function()
 			if finished or comboToken ~= token or not comboLabel.Parent then return end
 			comboTween = TweenService:Create(comboLabel, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				TextTransparency = 1, TextStrokeTransparency = 1, Position = UDim2.new(comboInfo.Position.X.Scale, comboInfo.Position.X.Offset, 1, comboInfo.Position.Y.Offset - 48),
+				TextTransparency = 1, TextStrokeTransparency = 1, Position = UDim2.fromScale(0.5, centerY - 0.045),
 			})
 			comboTween:Play()
 		end)
@@ -8454,12 +8442,8 @@ function FieldScene.start(opts)
 		refreshAutoHitPips()
 		streakRecordShown = false
 		table.clear(streakRecent)
-		comboGauge.Visible = false
-		comboInfo.Visible = true
-		comboInfo.Text = string.format("역대 최고 %d연타 · 이번 최고 %d연타", streakBest, fieldStreakResult.hits)
-		if ended >= 5 and not finished then
-			showCombo(string.format("%d연타 종료 · %s", ended, reason), false, Color3.fromRGB(215, 229, 240))
-			if reason ~= "시간 만료" then sfx("sfx_card_swing", 0.26, 0.84) end
+		if ended >= 5 and not finished and reason ~= "시간 만료" then
+			sfx("sfx_card_swing", 0.26, 0.84)
 		end
 	end
 	table.insert(conns, RunService.Heartbeat:Connect(function()
@@ -8469,17 +8453,7 @@ function FieldScene.start(opts)
 		streakHudAt = now + 0.05
 		local left = streakLimit() - (now - streakT)
 		if left <= 0 then endStreak("시간 만료") return end
-		comboGauge.Visible = true
-		comboGaugeFill.Size = UDim2.fromScale(math.clamp(left / streakLimit(), 0, 1), 1)
-		comboGaugeFill.BackgroundColor3 = if left < 0.6 then Color3.fromRGB(255, 114, 91)
-			elseif left < 1.2 then Color3.fromRGB(255, 211, 111)
-			else Color3.fromRGB(95, 226, 203)
-		local gap = streakBest - streakN
-		if streakBest >= 25 and gap >= 1 and gap <= 5 then
-			comboInfo.Text = string.format("기록 돌파까지 %d타 · 초당 %.1f타", gap + 1, fieldStreakResult.speed)
-		elseif streakBest >= 25 and gap == 0 and not streakRecordShown then
-			comboInfo.Text = string.format("타이기록 %d연타! · 다음 명중이 신기록", streakBest)
-		end
+
 	end))
 	-- [연타 성공 시네마] 원본 5타 간격 축하를 유지하되, 자동 강타 성공 때는 중복 축하 대신 무기별 1회 필살 연출로 통합.
 	-- 기존 피격/쿨타임/무기 숙련의 판정에는 관여하지 않으며, 모바일에는 최소한의 기존 공용 VFX만 쓴다.
@@ -8489,8 +8463,6 @@ function FieldScene.start(opts)
 		local qualified = if n >= 200 then precision >= 0.95 elseif n >= 100 then precision >= 0.90
 			elseif n >= 50 then precision >= 0.85 elseif n >= 25 then precision >= 0.70 else true
 		local spectacular = qualified and (n == 25 or n == 50 or n == 100 or n == 200 or (n > 200 and n % 100 == 0))
-		local title = if not qualified then "정밀도 부족" elseif n >= 200 then "신화" elseif n >= 100 then "전설"
-			elseif n >= 50 then "폭주" elseif n >= 25 then "질주" elseif n >= 10 then "가속" else "연결"
 		local family = wpn.family
 		local color = if autoHeavy then
 			(if family == "fist" then Color3.fromRGB(255, 221, 155)
@@ -8507,8 +8479,6 @@ function FieldScene.start(opts)
 			elseif n >= 50 then Color3.fromRGB(255, 218, 107)
 			elseif n >= 25 then Color3.fromRGB(187, 150, 255)
 			else Color3.fromRGB(112, 214, 255)
-		showCombo(if autoHeavy then string.format("%d연타 · %s 필살!%s", n, wpn.name, if isRecord then " · 신기록" else "")
-			else string.format("%d연타 · %s%s!", n, title, if isRecord then " · 역대 신기록" else ""), true, color)
 		if n >= 10 or autoHeavy then
 			screenFlash(color, if visualMobile then (if autoHeavy then 0.88 else 0.90)
 				else (if autoHeavy then 0.77 elseif spectacular then 0.68 else 0.83))
@@ -8960,22 +8930,12 @@ function FieldScene.start(opts)
 				fieldStreakResult.hits = math.max(fieldStreakResult.hits, streakN)
 				fieldStreakResult.speed = streakSpeedBest
 				fieldStreakResult.accuracy = math.floor(streakLanded / math.max(streakAttempts, 1) * 100 + 0.5)
-				local grade = if pace >= 5 then "폭주" elseif pace >= 3 then "질주"
-					elseif pace >= 1.5 then "가속" else "연결"
-				local accent = if pace >= 5 then Color3.fromRGB(255, 194, 95)
-					elseif pace >= 3 then Color3.fromRGB(203, 166, 255)
-					elseif pace >= 1.5 then Color3.fromRGB(112, 229, 251)
-					else Color3.fromRGB(229, 244, 255)
+				local accent = if streakN >= 10 then Color3.fromRGB(255, 125, 105)
+					elseif streakN >= 5 then Color3.fromRGB(255, 187, 91)
+					else Color3.fromRGB(255, 235, 154)
 				local isRecord = streakN >= 25 and streakN > streakBest and not streakRecordShown
 				if isRecord then streakRecordShown = true end
 				streakBest = math.max(streakBest, streakN)
-				comboInfo.Visible = true
-				comboInfo.TextColor3 = accent
-				-- [속도 읽기] 한글 글자는 고딕 볼드, 숫자는 크고 대비 높은 메달로 표시한다.
-				comboInfo.Text = string.format("%s  ·  초당 %.1f타  ·  적중 %d%%  ·  최고 %d연타",
-					grade, pace, fieldStreakResult.accuracy, streakBest)
-				comboGauge.Visible = true
-				comboGaugeFill.Size = UDim2.fromScale(1, 1)
 				if miracle then
 					sfx("sfx_card_ring", 0.35, 1.4)
 					local _, root = char3()
@@ -8987,11 +8947,8 @@ function FieldScene.start(opts)
 					and (pl.cd.heavy or -100) <= hitAt and pl.hp > 0
 				if autoHeavyReady then
 					pl.autoHeavyRecord = isRecord -- 저장되지 않는 장면 임시 표시. 25타 등 최고 기록 축하를 자동 강타까지 전달.
-					showCombo(string.format("숙련 %d단 · %s 발동!", pl.masteryRank or 2, if pl.autoSkillKind == "sweep" then "회전 베기" else "강타"), false, Color3.fromRGB(255, 226, 156))
 				elseif streakN % 5 == 0 then
 					comboCinema(streakN, isRecord)
-				elseif miracle and not isRecord then
-					showCombo(string.format("%d연타 · 기적의 연결!", streakN), true, accent)
 				else
 					-- [1~4타 연출] 기존 무기별 R15 연속동작 위에만 짧은 빛을 얹는다.
 					local basicHit = basicAttack == true
@@ -9012,10 +8969,10 @@ function FieldScene.start(opts)
 							end)
 						end
 					end
-					showCombo(if false
-						then ""
-						else string.format("%d연타 · %s%s", streakN, grade, if isRecord then " · 역대 신기록!" else ""), isRecord, accent)
 					if isRecord then sfx("sfx_card_ring", 0.52, 1.24) end
+				end
+				if streakN >= 2 then
+					showCombo(string.format("%d연타!", streakN), streakN % 5 == 0, accent)
 				end
 			end
 		end
@@ -9652,7 +9609,7 @@ function FieldScene.start(opts)
 			if mv and pl.stamina < mv.stamina then
 				say("기력이 부족해요")
 			elseif mv and (pl.cd[moveId] or -100) > now then
-				say(string.format("%s 재사용까지 %.1f초", mv.label or "스킬", pl.cd[moveId] - now))
+				say((mv.label or "스킬") .. " · 재사용 대기")
 			end
 			return
 		end
@@ -9816,6 +9773,7 @@ function FieldScene.start(opts)
 			local trickName = ({ "옆구르기", "백덤블링", "높은 회전 점프", "슬라이딩", "한손 짚고 돌기", "측면 공중회전" })[
 				(ch0 and ch0:GetAttribute("FieldDodgeTrick")) or 1
 			] or "회피"
+			if ButtonFx then ButtonFx.burst(gui:FindFirstChild("FieldDodge"), Color3.fromRGB(123, 243, 229)) end
 			say((({
 				warrior = "무인", gunner = "포수",
 				navigator = "항해사", merchant = "상인",
@@ -10374,9 +10332,15 @@ function FieldScene.start(opts)
 					practice = { xp = 0, rank = 1 }
 					weaponPractice[wpn.id] = practice
 				end
-				-- [무기별 경험치] 명중한 공격당 1 경험치. 적 수로 중복 계상하지 않는다.
-				practice.xp = math.min(10000, practice.xp + 1)
-				earnedPractice[wpn.id] = (earnedPractice[wpn.id] or 0) + 1
+				-- 기존 보유 경험치·단계는 그대로. 무기별 유효 공격 2/3/4번마다 숙련 +1.
+				-- 한 번에 여러 적을 때려도 한 번, 무기 교체로 분자 초기화 없음.
+				practice.creditHits = (practice.creditHits or 0) + 1
+				local needed = if practice.rank >= 6 then 4 elseif practice.rank >= 3 then 3 else 2
+				if practice.creditHits >= needed then
+					practice.creditHits = 0
+					practice.xp = math.min(10000, practice.xp + 1)
+					earnedPractice[wpn.id] = (earnedPractice[wpn.id] or 0) + 1
+				end
 				local rank = practiceRank(practice.xp)
 				local promoted = rank > practice.rank
 				practice.rank = rank
@@ -11172,7 +11136,8 @@ function FieldScene.start(opts)
 		local now = os.clock()
 		if now - lastAttackTap < 0.08 then return end
 		lastAttackTap = now
-		useMove("rush")
+		if not useMove("rush") then return end
+		if ButtonFx then ButtonFx.burst(attackBtn, Color3.fromRGB(255, 205, 128)) end
 		-- [공격 눌림 반응] 실제 동작에는 영향을 주지 않는 0.16초 빛의 원형 파문.
 		local attackPulse = attackBtn:FindFirstChild("FieldAttackPulse")
 		local pulseRim = attackPulse and attackPulse:FindFirstChild("FieldAttackPulseRim")
@@ -11255,13 +11220,13 @@ function FieldScene.start(opts)
 		bindPress(hit, useAttack)
 		bindHold(hit)
 	end
-	-- [무기교체] 반원 120도 지점. 공격 크기 + 12px 반지름으로 회피·필살기와 동일한 간격을 사용한다.
+	-- [무기교체] 공격을 기준으로 회피 → 필살기 → 무기교체 순서의 마지막 자리.
 	do
 		local wbtn = btn(gui, "교체", Color3.fromRGB(65, 83, 105),
 			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60,
 				if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60),
-			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset + math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 1.5))
-				else UDim2.new(1, attackBtn.Position.X.Offset - math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 1.5)),
+			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - 2 * (attackBtn.Size.X.Offset + 12))
+				else UDim2.new(1, attackBtn.Position.X.Offset - 2 * math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - (attackBtn.Size.X.Offset + 12)),
 			Vector2.new(0.5, 0.5))
 		wbtn.Name = "FieldWeapon"
 		wbtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
@@ -11317,6 +11282,7 @@ function FieldScene.start(opts)
 		Instance.new("UICorner", swapFlash).CornerRadius = UDim.new(1, 0)
 		wbtn:SetAttribute("SkillFullName", wpn.name .. " ↔ " .. reserveWeapon.name)
 		wbtn:SetAttribute("WeaponChoiceCount", 2)
+		if ButtonFx then ButtonFx.state(wbtn, "ready", "교체 가능") end
 		wbtn:SetAttribute("WeaponPrimaryId", wpn.id)
 		wbtn:SetAttribute("WeaponSecondaryId", reserveWeapon.id)
 		bindPress(wbtn, function()
@@ -11331,6 +11297,7 @@ function FieldScene.start(opts)
 			swingKind, swingCombo, slashIdx = nil, nil, 0
 			swingBridge.rootFrom, swingBridge.rootLast = nil, nil
 			wpn, reserveWeapon = reserveWeapon, wpn
+			if ButtonFx then ButtonFx.burst(wbtn, Color3.fromRGB(191, 205, 255)) end
 			-- [교체 성공 피드백] 회전 광륜 1개 + 짧은 섬광 1개만 재사용한다. 모바일 신규 파티클 방출 0개.
 			-- [해상·지상 통일] 링은 아이콘 안쪽(0.80→0.94)에서만 돌고, 흰 원 섬광 대신 아이콘이 톡 커졌다 돌아온다.
 			swapHalo.Size = UDim2.fromScale(0.80, 0.80)
@@ -11403,13 +11370,13 @@ function FieldScene.start(opts)
 	staminaNumber.Size = UDim2.fromOffset(133, 11)
 	staminaNumber.ZIndex = 6
 	local combatBtns = {}
-	-- [회피] 반원의 반대 끝점. 공격 확장 터치 영역과 분리한다.
+	-- [회피] 공격 다음 첫 자리. 별도의 확장 터치 영역은 서로 침범하지 않는다.
 	do
 		local b = btn(gui, "", Color3.fromRGB(32, 141, 144),
 			UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 52 else MobileUI.DodgeNormal) else 70,
 				if compactTouch then MobileUI.DodgeCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 52 else MobileUI.DodgeNormal) else 70),
-			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - 2 * (attackBtn.Size.X.Offset + 12))
-				else UDim2.new(1, attackBtn.Position.X.Offset - 2 * math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - (attackBtn.Size.X.Offset + 12)),
+			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset + math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2) + 5, 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 0.5))
+			else UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - (attackBtn.Size.X.Offset + 12)),
 			Vector2.new(0.5, 0.5))
 		b.Name = "FieldDodge"
 		b.Text = ""
@@ -11713,6 +11680,17 @@ function FieldScene.start(opts)
 			local magicText = string.format("마력 %d", math.floor(magicValue + 0.5))
 			if magicAmount.Text ~= magicText then magicAmount.Text = magicText end
 		end
+		if ButtonFx then
+			local gap = math.max(0.26, 0.6 - (math.clamp(pl.masteryRank or 1, 1, 10) - 1) * 0.038)
+			local waitLeft = math.max((pl.lastRushAt or -100) + gap - now, (pl.cd.rush or 0) - now)
+			if pl.hp <= 0 then ButtonFx.state(attackBtn, "locked", "사용 불가")
+			elseif holdInput and not wpn.ranged then
+				local charge = math.clamp((now - holdFrom) / 0.5, 0, 1)
+				ButtonFx.state(attackBtn, if charge >= 1 then "ready" else "charging", if charge >= 1 then "돌진 준비" else string.format("차징 %d%%", math.floor(charge * 100)), charge)
+			elseif pl.stamina < AC.Moves.rush.stamina then ButtonFx.state(attackBtn, "locked", "기력 부족")
+			elseif waitLeft > 0 then ButtonFx.state(attackBtn, "cooldown", "재사용 대기", 1 - waitLeft / gap)
+			else ButtonFx.state(attackBtn, "ready", "공격 가능") end
+		end
 		local style = Weapons.actionDesign(wpn)
 		for key, sb in combatBtns do
 			if key == "heavy" or key == "sweep" then
@@ -11828,6 +11806,13 @@ function FieldScene.start(opts)
 				end
 			end
 			local remaining = math.max(0, left)
+			if ButtonFx then
+				local move = AC.Moves[key]
+				if pl.hp <= 0 then ButtonFx.state(sb.btn, "locked", "사용 불가")
+				elseif remaining > 0 then ButtonFx.state(sb.btn, "cooldown", "재사용 대기", 1 - remaining / math.max(duration, 0.1))
+				elseif move and pl.stamina < move.stamina then ButtonFx.state(sb.btn, "locked", "기력 부족")
+				else ButtonFx.state(sb.btn, "ready", "회피 가능") end
+			end
 			if sb.btn:GetAttribute("CooldownRemaining") ~= remaining then sb.btn:SetAttribute("CooldownRemaining", remaining) end
 		end
 	end))
@@ -12975,27 +12960,55 @@ function FieldScene.start(opts)
 			if not automatic then pulseAt("UPGRADE_BURST", ctx.root.CFrame, tint, Color3.fromRGB(255, 244, 215), 12, if visualMobile then 5 else 10) end
 			return true
 		end
-		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
+		local ultimate = btn(gui, "", Color3.fromRGB(89, 39, 24),
 			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60,
 				if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60),
-			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset + math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 0.5))
-			else UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - (attackBtn.Size.X.Offset + 12)),
+			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset + math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 1.5))
+				else UDim2.new(1, attackBtn.Position.X.Offset - math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 1.5)),
 			Vector2.new(0.5, 0.5))
 		ultimate.Name = "FieldUltimate"
-		do
-			local icon = addIcon(ultimate, "Menu/naval_skill") -- 기존 등록 필살기 계열 원화 재사용
-			if icon then
-				ultimate.AutoButtonColor = false
-				icon.Position = UDim2.fromScale(0.5, 0.34)
-				icon.Size = UDim2.fromScale(0.70, 0.63)
-				icon.ImageColor3 = Color3.new(1, 1, 1)
-			end
-		end
 		ultimate:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
-		ultimate.TextWrapped = true
+		ultimate:FindFirstChildOfClass("UIStroke").ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		ultimate.AutoButtonColor = false
+		ultimate.TextColor3 = Color3.fromRGB(255, 236, 188)
+		ultimate.TextStrokeTransparency = 0.48
+		ultimate.TextWrapped = false
 		ultimate.TextSize = if visualMobile then 11 else 13
 		ultimate.TextYAlignment = Enum.TextYAlignment.Bottom
 		ultimate:SetAttribute("SkillFullName", "무기 필살기")
+		do
+			-- 지상기 전용 금빛 섬광. 이전 해전 기술 이미지나 버튼은 겹쳐 만들지 않는다.
+			local dial = Instance.new("Frame")
+			dial.Name = "FieldUltimateSigil"
+			dial.AnchorPoint = Vector2.new(0.5, 0.5)
+			dial.Position = UDim2.fromScale(0.5, 0.40)
+			dial.Size = UDim2.fromScale(0.57, 0.57)
+			dial.BackgroundColor3 = Color3.fromRGB(64, 25, 21)
+			dial.BorderSizePixel = 0
+			dial.ZIndex = ultimate.ZIndex + 3
+			dial.Parent = ultimate
+			Instance.new("UICorner", dial).CornerRadius = UDim.new(1, 0)
+			local rim = Instance.new("UIStroke", dial)
+			rim.Color, rim.Thickness = Color3.fromRGB(231, 159, 86), 1.4
+			local function facet(name, x, y, w, h, angle, tint, level)
+				local f = Instance.new("Frame")
+				f.Name, f.AnchorPoint = name, Vector2.new(0.5, 0.5)
+				f.Position, f.Size = UDim2.fromScale(x, y), UDim2.fromScale(w, h)
+				f.Rotation, f.BorderSizePixel, f.BackgroundColor3 = angle, 0, tint
+				f.ZIndex, f.Parent = dial.ZIndex + level, dial
+				return f
+			end
+			local gold = Color3.fromRGB(244, 194, 104)
+			local light = Color3.fromRGB(255, 238, 192)
+			facet("GoldVerticalRay", 0.5, 0.5, 0.15, 0.74, 0, gold, 1)
+			facet("GoldHorizontalRay", 0.5, 0.5, 0.74, 0.15, 0, gold, 1)
+			facet("AmberGem", 0.5, 0.5, 0.30, 0.30, 45, gold, 2)
+			facet("GemCore", 0.5, 0.46, 0.17, 0.17, 45, light, 3)
+			for i = 0, 3 do
+				local a = math.rad(i * 90 + 45)
+				facet("SmallSpark", 0.5 + math.cos(a)*0.33, 0.5 + math.sin(a)*0.33, 0.11, 0.11, 45, light, 2)
+			end
+		end
 		bindPress(ultimate, function()
 			if finished or pl.hp <= 0 or support.ultimate < 100 or os.clock() < support.nextUltimate then return end
 			local ctx = context()
@@ -13004,6 +13017,7 @@ function FieldScene.start(opts)
 			local success = useMove(move, true)
 			if not success then return end
 			support.ultimate, support.nextUltimate = 0, os.clock() + 18
+			if ButtonFx then ButtonFx.burst(ultimate, Color3.fromRGB(255, 227, 143)) end
 			showCombo(wpn.name .. " · 필살기!", true, Color3.fromRGB(255, 219, 135))
 			ultimate:SetAttribute("UltimateActivated", (ultimate:GetAttribute("UltimateActivated") or 0) + 1)
 			if (pl.masteryRank or 1) >= 8 then pulseAt("CRITICAL_BURST", ctx.root.CFrame, Color3.fromRGB(255, 219, 135), Color3.fromRGB(255, 248, 220), 10, if visualMobile then 5 else 9) end
@@ -13172,13 +13186,24 @@ function FieldScene.start(opts)
 				end
 				member.status:SetAttribute("SupportNextSkill", id or "")
 			end
-			ultimate.Text = if support.ultimate >= 100 and now >= support.nextUltimate then "필살기!" else string.format("필살기 %d%%", math.floor(support.ultimate))
+			if ButtonFx then
+				if pl.hp <= 0 then ButtonFx.state(ultimate, "locked", "사용 불가")
+				elseif now < support.nextUltimate then
+					ButtonFx.state(ultimate, "cooldown", "재사용 대기", 1 - (support.nextUltimate - now) / 18)
+				elseif support.ultimate < 100 then
+					ButtonFx.state(ultimate, "charging", string.format("필살 %d%%", math.floor(support.ultimate)), support.ultimate / 100)
+				else ButtonFx.state(ultimate, "ready", "필살 가능") end
+			else
+				ultimate.Text = if support.ultimate >= 100 and now >= support.nextUltimate then "필살기!" else string.format("필살 %d%%", math.floor(support.ultimate))
+			end
 			ultimate:SetAttribute("UltimateRank", pl.masteryRank or 1)
 			ultimate:SetAttribute("UltimateGauge", support.ultimate)
 			ultimate:SetAttribute("UltimateReady", support.ultimate >= 100 and now >= support.nextUltimate)
-			local icon = ultimate:FindFirstChild("FieldButtonIcon")
-			if icon and icon:IsA("ImageLabel") then
-				icon.ImageColor3 = if support.ultimate >= 100 and now >= support.nextUltimate then Color3.new(1, 1, 1) else Color3.fromRGB(150, 145, 150)
+			local sigil = ultimate:FindFirstChild("FieldUltimateSigil")
+			if sigil then
+				sigil.BackgroundColor3 = if ultimate:GetAttribute("UltimateReady") then Color3.fromRGB(165, 68, 25) else Color3.fromRGB(64, 25, 21)
+				local rim = ultimate:FindFirstChildOfClass("UIStroke")
+				rim.Color = if ultimate:GetAttribute("UltimateReady") then Color3.fromRGB(255, 230, 142) else Color3.fromRGB(190, 121, 67)
 			end
 		end))
 	end)()
