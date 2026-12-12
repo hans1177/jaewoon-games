@@ -5192,7 +5192,7 @@ test('Mare voyage camera stays outside the scaled ship envelope without changing
   assert.match(camera,/local cinematic = not manual and not helm/);
   assert.match(camera,/-distance \* \(if cinematic then 0\.86 else 1\)/);
   assert.match(camera,/if cinematic then distance \* 0\.51 else 0/);
-  assert.match(camera,/cameraFit\.ahead \* \(if cinematic then 0\.45 else 1\)/);
+  assert.match(camera,/cameraFit\.ahead \* \(if cinematic then 0\.20 else 1\)/);
   assert.match(camera,/cameraFit\.focusY \+/);
   assert.match(camera,/CFrame\.lookAt\(back\.Position \+ shakeOff/);
   assert.match(camera,/bankRoll \* 0\.55/);
