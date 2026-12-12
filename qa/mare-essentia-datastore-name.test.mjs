@@ -4186,7 +4186,7 @@ test('주민 장신구의 원본 색과 금속 가죽 깃털을 보존하고 확
 test('주민 계절 외투와 개별 비옷은 현재 착용 목록을 기준으로 교체한다',()=>{
   const pose=read('ReplicatedStorage/Shared/Pose.luau');
   const from=pose.indexOf('-- [계절·날씨 상의 정리]');
-  const to=pose.indexOf('-- [한 주민 한 장신구]',from);
+  const to=pose.indexOf('-- 같은 장착 부위에서만',from);
   assert.ok(from>=0 && to>from,'기존 상의 교체 책임 구간');
   const cleanup=pose.slice(from,to);
   assert.ok(cleanup.includes('for _, spec in specs do'),'날씨·겨울 선택이 끝난 현재 specs만 사용');
@@ -4293,7 +4293,7 @@ test('R15 모발 장착은 길이 있는 헤어를 두상 높이에 억지로 �
   assert.ok(pose.includes('piece:GetAttribute("NpcHatCrown") == true'));
   assert.ok(pose.includes('local featherHat = model:FindFirstChild("R15Asset_acc_feather_hat_Head")'), '실제 깃털모자 슬롯으로 판정');
   const accessoryCleanup=pose.slice(pose.indexOf('local selectedSlot = "R15Asset_"'),pose.indexOf('if npcOutfit and UserInputService.TouchEnabled and detailLimit == 3 then',pose.indexOf('local selectedSlot = "R15Asset_"')));
-  assert.ok(accessoryCleanup.includes('mesh.Transparency < 0.95') && accessoryCleanup.includes('mesh.LocalTransparencyModifier < 0.95'));
+  assert.ok(accessoryCleanup.includes('residentWearableReady(model:FindFirstChild(selectedSlot))') && accessoryCleanup.includes('bone == candidate[2]'));
   assert.ok(accessoryCleanup.indexOf('if selectedVisible then') < accessoryCleanup.indexOf('worn:Destroy()'));
   assert.match(pose,/if npcOutfit then\s+local wanted = nil\s+for _, spec in specs do/);
   assert.match(pose,/if featherHat then\s+for _, mesh in featherHat:GetDescendants\(\) do\s+if mesh:IsA\("BasePart"\) and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then\s+featherVisible = true/, '실물 모자의 가시성 확인 후 중첩을 정리');

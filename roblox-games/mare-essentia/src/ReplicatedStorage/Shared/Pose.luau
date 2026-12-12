@@ -510,8 +510,9 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 					descendant.Material = if citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
 				end
 			elseif string.find(n, "Foot") then
-				descendant.Color = trousers:Lerp(Color3.new(0, 0, 0), 0.4)
-				descendant.Material = if role == "Knight" and not eastCitizen then Enum.Material.Metal else Enum.Material.Leather
+				descendant.Color = if citizenCloth then trousers:Lerp(Color3.fromRGB(49, 34, 27), 0.72)
+					else trousers:Lerp(Color3.new(0, 0, 0), 0.4)
+				descendant.Material = if role == "Knight" and not citizenCloth and not eastCitizen then Enum.Material.Metal else Enum.Material.Leather
 			elseif string.find(n, "Leg") then
 				descendant.Color = trousers
 				descendant.Material = if eastCitizen then Enum.Material.Fabric elseif role == "Knight" then Enum.Material.Metal elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
@@ -1735,6 +1736,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			accessory = portBelt
 		end
 	end
+	-- 머리 및 허리/가슴은 독립 착용 슬롯이다. 이미 선택한 실물 몸 장식은 지역 모자와 같이 유지한다.
+	local bodyAccessory = if citizenResident and accessory and accessory[2] ~= "Head" then accessory else nil
+	if citizenResident and not bodyAccessory and detailLimit > 3 and model:GetAttribute("Age") ~= "child" then
+		local belt = RESIDENT_PORT_BELT[profession]
+		if belt and AssetIds["People/" .. belt[1]] and residentWearableReady(peopleNow and peopleNow:FindFirstChild(belt[1])) then
+			bodyAccessory = belt
+		end
+	end
 	local regionalHeadwear = nil
 	local regionalHeadwearExpected = nil
 	if npcOutfit and not suppressHeadwear and type(year) == "number" and year >= 1500 and year < 1800
@@ -1786,6 +1795,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	if accessory and AssetIds["People/" .. accessory[1]] then
 		specs = table.clone(specs)
 		table.insert(specs, accessory)
+	end
+	if bodyAccessory and bodyAccessory ~= accessory and (not accessory or accessory[2] == "Head") then
+		specs = table.clone(specs)
+		table.insert(specs, bodyAccessory)
 	end
 	-- [실제 직업 소품] 35개 직업별 기존 Relics/Cargo 등록 모델을 동일한 R15 착용 루프에 넣는다.
 	-- 사람/몬스터/장비의 원본 메시를 복제해서 붙일 뿐 물리·관절·게임 규칙은 바꾸지 않는다.
@@ -1899,6 +1912,15 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- 숨긴 메시를 "표시됨"으로 세지 않고, 실패한 필수 복장은 이름과 원인을 남긴다.
 	local visibleCount, lodHidden, merged = 0, 0, 0
 	local garmentVisible, accessoryVisible = 0, 0
+	local residentBoots = if citizenResident then {} else nil
+	if citizenResident then
+		for _, spec in specs do
+			if (cultureSlots[spec[1]] or spec[1]) == "outfit_boot" and (detailAllowed or cultureSlots[spec[1]]) then
+				detailKinds = 1 -- 한 벌을 먼저 예약하고 기존 3/4/99종 예산 안에서 나머지를 선택.
+				break
+			end
+		end
+	end
 	local cultureVisible = false
 	local missing = {}
 	for _, spec in specs do
@@ -1906,6 +1928,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local beardFit = NPC_BEARD_FIT[assetName]
 		local residentHeadFit = citizenResident and boneName == "Head" and Pose.ResidentHeadwear.get(assetName)
 		local baseSlot = cultureSlots[assetName] or assetName
+		local residentBoot = residentBoots ~= nil and baseSlot == "outfit_boot"
 		local propGroup, propName = string.match(assetName, "^(Relics)/(.+)$")
 		if not propGroup then propGroup, propName = string.match(assetName, "^(Cargo)/(.+)$") end
 		local jobProp = propGroup ~= nil
@@ -1943,13 +1966,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		-- [입체 복식 거리 제어] 근접 시 추가 메시를 장착하고 멀어지면 보이는 부품만 숨긴다.
 		-- 이미 생성된 원본은 재복제하지 않으므로 LOD 왕복 시 메시/메모리가 중복되지 않는다.
 		if string.sub(assetName, 1, 7) == "outfit_" then
-			local allowed = ((detailAllowed or cultureSlots[assetName] ~= nil) and (not mobileEssentials or mobileEssentials[baseSlot] == true))
+			local allowed = ((detailAllowed or cultureSlots[assetName] ~= nil) and (residentBoot or not mobileEssentials or mobileEssentials[baseSlot] == true))
 				or (bossSpecs ~= nil and type(year) == "number" and year >= 1500 and year < 1800)
-			if allowed and not detailOrder[assetName] then
+			if allowed and not residentBoot and not detailOrder[assetName] then
 				detailKinds += 1
 				detailOrder[assetName] = detailKinds
 			end
-			if not allowed or detailOrder[assetName] > detailLimit then
+			-- A boot pair is part of the base resident silhouette, not optional trim.
+			if not allowed or (not residentBoot and detailOrder[assetName] > detailLimit) then
 				local inactive = model:FindFirstChild("R15Asset_" .. assetName .. "_" .. boneName)
 				if inactive then
 					for _, part in inactive:GetDescendants() do
@@ -2044,6 +2068,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				table.insert(missing, assetName .. ":invisible")
 				continue
 			end
+			if residentBoot then residentBoots[boneName] = true end
 			attached += 1
 			visibleCount += 1
 			if cultureSlots[assetName] or assetName == cultureHair then cultureVisible = true end
@@ -2627,6 +2652,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end)
 		if ok then
 			if previousBeard then previousBeard:Destroy(); merged += 1 end
+			if residentBoot then residentBoots[boneName] = true end
 			attached += 1
 			visibleCount += 1
 			if cultureSlots[assetName] or assetName == cultureHair then cultureVisible = true end
@@ -2753,34 +2779,24 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 		end
 	end
-	-- [한 주민 한 장신구] 실제 R15 새 외장 소품을 장착한 뒤에만 오래된 슬롯을 제거한다.
-	-- 미등록·모델 로딩 실패일 때는 기존 깃털모자·배지·머리핀을 보존한다.
-	if npcOutfit and accessory and AssetIds["People/" .. accessory[1]] then
-		local selectedSlot = "R15Asset_" .. accessory[1] .. "_" .. accessory[2]
-		local selected = model:FindFirstChild(selectedSlot)
-		local selectedVisible = false
-		if selected then
-			for _, mesh in selected:GetDescendants() do
-				if mesh:IsA("BasePart") and mesh.Transparency < 0.95
-					and mesh.LocalTransparencyModifier < 0.95 then
-					selectedVisible = true
-					break
-				end
+	-- 같은 장착 부위에서만 중복 교체한다. 머리쓰개가 허리낭·길드 배지를 지우지 않는다.
+	local function removeSupersededAccessory(candidate)
+		if not (candidate and AssetIds["People/" .. candidate[1]]) then return end
+		local selectedSlot = "R15Asset_" .. candidate[1] .. "_" .. candidate[2]
+		if not residentWearableReady(model:FindFirstChild(selectedSlot)) then return end
+		for _, worn in model:GetChildren() do
+			local bone = string.match(worn.Name, "^R15Asset_acc_.+_(%w+)$")
+				or string.match(worn.Name, "^R15Asset_cc0_.+_(%w+)$")
+			if worn:IsA("Model") and worn.Name ~= selectedSlot and bone == candidate[2]
+				and not (UserInputService.TouchEnabled and detailLimit == 3 and string.sub(worn.Name, 1, 13) == "R15Asset_cc0_") then
+				worn:Destroy()
+				merged += 1
 			end
 		end
-		if selectedVisible then
-			for _, worn in model:GetChildren() do
-				if worn:IsA("Model") and worn.Name ~= selectedSlot
-					and (string.sub(worn.Name, 1, 13) == "R15Asset_cc0_"
-						or string.sub(worn.Name, 1, 13) == "R15Asset_acc_") then
-					-- 원거리에서 선택 해제된 기존 무료 장신구는 아래 LOD 구간에서 숨기고 재사용한다.
-					if not (UserInputService.TouchEnabled and detailLimit == 3
-						and string.sub(worn.Name, 1, 13) == "R15Asset_cc0_") then
-						worn:Destroy()
-					end
-				end
-			end
-		end
+	end
+	if npcOutfit then
+		removeSupersededAccessory(accessory)
+		if bodyAccessory ~= accessory then removeSupersededAccessory(bodyAccessory) end
 	end
 	if npcOutfit and UserInputService.TouchEnabled and detailLimit == 3 then
 		for _, worn in model:GetChildren() do
@@ -2900,6 +2916,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	model:SetAttribute("OutfitVisibleCount", visibleCount)
 	-- [실제 장착 판단] R15 기본 리그나 숨겨진 옷을 실물 의상으로 오보고하지 않는다.
 	model:SetAttribute("NpcR15GarmentVisible", garmentVisible)
+	if residentBoots then model:SetAttribute("NpcVisibleBootPair", residentBoots.LeftLowerLeg == true and residentBoots.RightLowerLeg == true) end
 	model:SetAttribute("NpcR15AccessoryVisible", accessoryVisible)
 	model:SetAttribute("OutfitLodHiddenCount", lodHidden)
 	model:SetAttribute("OutfitMergedCount", merged)
