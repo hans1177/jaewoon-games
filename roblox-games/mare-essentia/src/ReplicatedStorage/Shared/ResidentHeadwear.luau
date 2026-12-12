@@ -4,7 +4,7 @@
 -- not the bottom of a trailing cloth, tie or feather.
 return function(Vector3, Color3, cloth)
 	local Headwear = {}
-	Headwear.fitVersion = 2
+	Headwear.fitVersion = 3
 
 	local ivory = Color3.fromRGB(201, 193, 174)
 	local charcoal = Color3.fromRGB(39, 36, 34)
@@ -41,7 +41,7 @@ return function(Vector3, Color3, cloth)
 		-- Max Y is the hairline, max Z the face-side edge. A moustache sits wholly
 		-- in front of the upper lip, while full beards are allowed to wrap the jaw.
 		hair_beard = beard(-.115, -.19),
-		hair_mustache = beard(-.10, -.49),
+		hair_mustache = beard(-.13, -.438),
 		hair_goatee = beard(-.285, -.405),
 		hair_beard_long = beard(-.19, -.295),
 		hair_beard_curly = beard(-.145, -.17),
@@ -69,6 +69,29 @@ return function(Vector3, Color3, cloth)
 		return Vector3.new(center.X * scaledSize.X / d.X,
 			headSize.Y * fit.seat + center.Y * scaledSize.Y / d.Y,
 			center.Z * scaledSize.Z / d.Z)
+	end
+
+	function Headwear.neckRestCorrection(torsoAttach, headAttach, flipYaw)
+		local rest = torsoAttach * headAttach:Inverse()
+		if rest.LookVector.Z <= 0.35 then return nil end
+		local jointBasis = torsoAttach.Rotation
+		return jointBasis:Inverse() * flipYaw * jointBasis
+	end
+
+	function Headwear.fringeClearance(headSize, center, half)
+		local x, y, z = headSize.X, headSize.Y, headSize.Z
+		-- Evaluate only a strand or a thin front plate. Bounds of full crowns include
+		-- deliberately empty face space, so must not move an entire hair shell.
+		local compact = half.X < x * .40 and half.Y < y * .32
+		local plate = half.Z < z * .17 and half.Y < y * .38
+		local low, front = center.Y - half.Y, center.Z - half.Z
+		if not (compact or plate) or math.abs(center.X) >= half.X + x * .27
+			or low >= y * .20 or center.Y + half.Y <= -y * .25
+			or front >= -z * .39 or center.Z + half.Z <= -z * .68 then
+			return 0, 0
+		end
+		return math.clamp(y * .20 - low, 0, y * (if plate then .23 else .12)),
+			math.clamp(-z * .39 - front, 0, z * .18)
 	end
 
 	function Headwear.restoreUnmapped(fit, part)

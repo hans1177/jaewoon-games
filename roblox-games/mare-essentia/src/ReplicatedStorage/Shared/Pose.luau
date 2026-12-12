@@ -144,6 +144,9 @@ local function drawFace(head, nativeFace)
 		head.Transparency = 0
 		head.LocalTransparencyModifier = 0
 	end
+	-- A FaceControls object on the blank resident template is a rig capability, not visible art.
+	-- Keep a single visible native Roblox face on residents/guards even when those controls exist.
+	nativeFace = nativeFace and not residentFace
 	if nativeFace and not (head:IsA("MeshPart") and head.MeshId ~= "") then
 		error("RESIDENT_NATIVE_FACE_MESH_INVALID")
 	end
@@ -184,9 +187,7 @@ local function drawFace(head, nativeFace)
 		for _, layer in head:GetChildren() do
 			if layer:IsA("Texture") and layer.Face == Enum.NormalId.Front then
 				layer.Transparency = 1
-			elseif layer:IsA("SurfaceAppearance") then
-				-- Only on the cloned resident head, never on a registered garment or the rig template.
-				layer:Destroy()
+				-- The front decal is an overlay; retain the underlying mesh and its PBR maps.
 			end
 		end
 	end
@@ -303,10 +304,10 @@ local function addHair(model, kind, color)
 	local scalp = piece(Enum.PartType.Ball, Vector3.new(h.X * 1.08, h.Y * 0.65, h.Z * 0.84),
 		Vector3.new(0, h.Y * 0.31, h.Z * 0.11))
 	scalp.Name = "HairScalp"
-	-- [숱 보강] 등록된 실물 헤어의 머리 옆 빈틈을 가볍게 메운다.
+	-- The backup scalp ends inside the temples instead of bulging under the brim.
 	for _, side in { -1, 1 } do
-		local temple = piece(Enum.PartType.Ball, Vector3.new(h.X * 0.20, h.Y * 0.39, h.Z * 0.68),
-			Vector3.new(side * h.X * 0.48, h.Y * 0.10, h.Z * 0.08))
+		local temple = piece(Enum.PartType.Ball, Vector3.new(h.X * 0.14, h.Y * 0.36, h.Z * 0.65),
+			Vector3.new(side * h.X * 0.43, h.Y * 0.10, h.Z * 0.09))
 		temple.Name = "HairScalpSide"
 	end
 	-- [머리 실루엣] 실제 미로드 때도 짧은 앞머리·긴 옆머리·쪽머리가 서로 다른 형태로 보인다.
@@ -696,8 +697,11 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	-- [R15 머리 전후 검사] 표준 Head/UpperTorso 실제 전방(-Z) 벡터로 뒤집힌 목 연결만 판별한다.
 	-- Motor6D.C1/AnimationConstraint.Attachment는 변경하지 않고 기존 목 Transform에 한 번 보정한다.
 	local faceHead, faceTorso = model:FindFirstChild("Head"), model:FindFirstChild("UpperTorso")
-	model:SetAttribute("NpcFaceReversed", faceHead ~= nil and faceTorso ~= nil
-		and faceHead.CFrame.LookVector:Dot(faceTorso.CFrame.LookVector) < -0.35)
+	local visibleResidentFace = faceHead and faceHead:GetAttribute("MareResidentFaceLayer") == true
+	if not visibleResidentFace then
+		model:SetAttribute("NpcFaceReversed", faceHead ~= nil and faceTorso ~= nil
+			and faceHead.CFrame.LookVector:Dot(faceTorso.CFrame.LookVector) < -0.35)
+	end
 	model:SetAttribute("RigType", "R15")
 	rigMotors[model] = {
 		leftArm = model:FindFirstChild("LeftShoulder", true),
@@ -730,6 +734,26 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			and (not channels[key] or joint:IsA("AnimationConstraint")) then
 			channels[key] = joint
 		end
+	end
+	-- A just-parented R15 rig has not necessarily settled. Use actual neutral Neck attachment
+	-- frames, not the current pose, and map a needed yaw into the native joint's own basis.
+	if visibleResidentFace then
+		local neck = channels.neck
+		local correction = nil
+		if neck and faceTorso and neck.Part0 == faceTorso and neck.Part1 == faceHead then
+			local a0, a1
+			if neck:IsA("Motor6D") then
+				a0, a1 = neck.C0, neck.C1
+			elseif neck.Attachment0 and neck.Attachment1 then
+				a0, a1 = neck.Attachment0.CFrame, neck.Attachment1.CFrame
+			end
+			if a0 and a1 then
+				correction = Pose.ResidentHeadwear.neckRestCorrection(a0, a1, CFrame.Angles(0, math.pi, 0))
+			end
+		end
+		model:SetAttribute("NpcFaceReversed", correction ~= nil)
+		model:SetAttribute("NpcFaceRestCorrection", correction)
+		if correction and neck then neck.Transform = correction end
 	end
 	local channelCount = 0
 	for _ in channels do channelCount += 1 end
@@ -1123,7 +1147,7 @@ local NPC_SHARED_CULTURE_HAIR = {
 -- 폭·높이·깊이 상한, 윗경계 Y, 전면 Z. 기존 공용 수염의 부착 방식은 보존한다.
 local NPC_BEARD_FIT = {
 	hair_beard = { 0.76, 0.58, 0.74, -0.29, -0.42 },
-	hair_mustache = { 0.64, 0.18, 0.19, -0.09, -0.49 },
+	hair_mustache = { 0.58, 0.18, 0.19, -0.13, -0.438 },
 	hair_goatee = { 0.34, 0.42, 0.24, -0.35, -0.46 },
 	hair_beard_long = { 0.76, 0.94, 0.35, -0.17, -0.41 },
 	hair_beard_curly = { 0.86, 0.72, 0.55, -0.12, -0.36 },
@@ -2182,8 +2206,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					target.Size.Z * (if beard then beardFit[5] else hairOffsetZ))
 					* CFrame.Angles(0, hairYaw, 0) * CFrame.Angles(math.rad(spec[9] or 0), 0, 0)) * bounds:ToObjectSpace(skin:GetPivot()))
 			end
-			-- [얼굴 보호] 회전 완료 후 개별 앞머리의 경계를 머리 좌표에서 확인한다.
-			-- 통짜 메시의 빈 공간은 관통으로 오판하지 않고 좁은 부위만 제한 보정한다.
+			-- [얼굴 보호] 분리된 얇은 앞머리판도 눈을 가릴 수 있다. 홈이 있는 통짜 두피나
+			-- 잘 맞는 머리 전체를 이동시키지 않고 실제 앞얼굴을 가로지르는 메시만 보정한다.
 			if npcOutfit and boneName == "Head" and not beardFit
 				and string.sub(assetName, 1, 5) == "hair_" then
 				local shiftZ = 0
@@ -2196,18 +2220,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 						math.abs(cf.XVector.Y)*half.X + math.abs(cf.YVector.Y)*half.Y + math.abs(cf.ZVector.Y)*half.Z,
 						math.abs(cf.XVector.Z)*half.X + math.abs(cf.YVector.Z)*half.Y + math.abs(cf.ZVector.Z)*half.Z)
 					local pos = cf.Position
-					if extent.X < target.Size.X * 0.40 and extent.Y < target.Size.Y * 0.32
-						and math.abs(pos.X) < extent.X + target.Size.X * 0.26
-						and pos.Y - extent.Y < target.Size.Y * 0.18
-						and pos.Y + extent.Y > -target.Size.Y * 0.25
-						and pos.Z - extent.Z < -target.Size.Z * 0.40
-						and pos.Z + extent.Z > -target.Size.Z * 0.66 then
-						shiftZ = math.max(shiftZ, -target.Size.Z * 0.40 - (pos.Z - extent.Z))
+					local rise, back = Pose.ResidentHeadwear.fringeClearance(target.Size, pos, extent)
+					if rise > 0 or back > 0 then
+						part.CFrame += target.CFrame:VectorToWorldSpace(Vector3.new(0, rise, back))
+						shiftZ = math.max(shiftZ, back)
 					end
-				end
-				shiftZ = math.clamp(shiftZ, 0, target.Size.Z * 0.12)
-				if shiftZ > 0 then
-					skin:PivotTo(skin:GetPivot() + target.CFrame:VectorToWorldSpace(Vector3.new(0, 0, shiftZ)))
 				end
 				skin:SetAttribute("NpcFaceClearanceShift", shiftZ)
 			end
@@ -2304,7 +2321,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				-- 원본에 색이 섞인 미분리 지역 헤어는 장식과 머릿결 보호를 위해 원본을 유지한다.
 				local hairAsset = string.sub(assetName, 1, 5) == "hair_"
 				local hairPartName = part.Name:lower()
-				local explicitHairFiber = hairAsset and hairPartName:find("hair_fiber_", 1, true) ~= nil
+				-- The registered beard family contains fiber only, even if import renames the MeshPart.
+				local explicitHairFiber = hairAsset and (beardFit ~= nil or hairPartName:find("hair_fiber_", 1, true) ~= nil)
 				local protectedHairPart = hairAsset and (
 					hairPartName:find("hair_trim_", 1, true) ~= nil
 					or hairPartName:find("hairpin", 1, true) ~= nil
@@ -2853,14 +2871,20 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 			if crownVisible then break end
 		end
+		local registeredCover = crownVisible or regionalVisible or featherVisible
+		local backupCover = false
 		for _, piece in model:GetChildren() do
 			if piece:IsA("BasePart") and piece.Name == "Hat" then
-				if crownVisible or regionalVisible then
+				piece.Transparency = if registeredCover or suppressHeadwear then 1 else 0
+				backupCover = backupCover or piece.Transparency < 0.95
+			end
+		end
+		if registeredCover or backupCover then
+			-- Cover the backup scalp/temples beneath a real hat without hiding registered hair
+			-- or a legitimate long nape. When the hat disappears the existing recovery restores them.
+			for _, piece in model:GetChildren() do
+				if piece:IsA("BasePart") and (piece.Name == "HairScalp" or piece.Name == "HairScalpSide" or piece.Name == "Hair") then
 					piece.Transparency = 1
-				elseif featherVisible then
-					piece.Transparency = if piece:GetAttribute("NpcHatCrown") == true then 0 else 1
-				else
-					piece.Transparency = 0
 				end
 			end
 		end
@@ -2999,7 +3023,7 @@ function Pose.work(model, kind, t, moving)
 			local pitch, yaw, roll = cf:ToEulerAnglesXYZ()
 			if pitch < 0 then cf = CFrame.Angles(-pitch, yaw, roll) end
 		elseif motor == m.neck and model:GetAttribute("NpcFaceReversed") then
-			cf = CFrame.Angles(0, math.pi, 0) * cf
+			cf = (model:GetAttribute("NpcFaceRestCorrection") or CFrame.Angles(0, math.pi, 0)) * cf
 		end
 		-- [관절 실축] 실제 리그의 앞/뒤 부호를 적용해 반대 방향으로 굽는 팔·다리를 방지한다.
 		if motor:GetAttribute("NpcPitchSign") == -1 then
@@ -3833,7 +3857,7 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead)
 				local pitch, yaw, roll = cf:ToEulerAnglesXYZ()
 				if pitch < 0 then cf = CFrame.Angles(-pitch, yaw, roll) end
 			elseif joint == m.neck and model:GetAttribute("NpcFaceReversed") then
-				cf = CFrame.Angles(0, math.pi, 0) * cf
+				cf = (model:GetAttribute("NpcFaceRestCorrection") or CFrame.Angles(0, math.pi, 0)) * cf
 			end
 			-- [실제 관절 부호] 주행·작업 시 같은 R15 전방을 바라보도록 정렬한다.
 			if joint:GetAttribute("NpcPitchSign") == -1 then
