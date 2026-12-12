@@ -1021,9 +1021,11 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 					local donor = group:FindFirstChild(name)
 					waiting = waiting or donor == nil
 					if donor and donor:IsA("Model") then
-						local swapped = visuals.swap(model, donor, shipRefit.id, shipRefit.partSlot)
+						local swapped = visuals.swap(model, donor, shipRefit.id, shipRefit.partSlot, Instance.new)
 						if swapped then
-							visuals.mark(model, model, shipRefit.id, shipRefit.partSlot, swapped, game:GetService("GuiService").ReducedMotionEnabled)
+							visuals.mark(model, model, shipRefit.id, shipRefit.partSlot, swapped, game:GetService("GuiService").ReducedMotionEnabled, {
+								create = Instance.new, vector = Vector3.new, color = Color3.fromRGB, delay = task.delay,
+							})
 							vf:SetAttribute("RefitPartStatus", "SWAPPED")
 							return true
 						end
