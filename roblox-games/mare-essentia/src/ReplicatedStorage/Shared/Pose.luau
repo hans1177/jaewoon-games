@@ -1789,6 +1789,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	end
 	local regionalHeadwear = nil
 	local regionalHeadwearExpected = nil
+	local regionalHeadwearSpec = nil
 	if npcOutfit and not suppressHeadwear and type(year) == "number" and year >= 1500 and year < 1800
 		and model:GetAttribute("Age") ~= "child" then
 		local gender = model:GetAttribute("AppearanceGender")
@@ -1828,7 +1829,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local loaded = regionalHeadwear and peopleNow and peopleNow:FindFirstChild(regionalHeadwear)
 		if regionalHeadwear and AssetIds["People/" .. regionalHeadwear] and residentWearableReady(loaded) then
 			-- 초기 착용 비율은 기존 실물 모자 슬롯을 따른다. 실제 화면 적합성은 기존 Studio 검사로 확인한다.
-			accessory = { regionalHeadwear, "Head", 1.65, 1.35, 1.65, 0.35 }
+			-- 지역 머리쓰개는 머리 슬롯만 교체한다. 직업 배지·허리 가방·반지는 유지한다.
+			regionalHeadwearSpec = { regionalHeadwear, "Head", 1.65, 1.35, 1.65, 0.35 }
+			if not accessory or accessory[2] == "Head" then accessory = regionalHeadwearSpec end
 		else
 			regionalHeadwear = nil
 		end
@@ -1838,6 +1841,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	if accessory and AssetIds["People/" .. accessory[1]] then
 		specs = table.clone(specs)
 		table.insert(specs, accessory)
+	end
+	if regionalHeadwearSpec and accessory ~= regionalHeadwearSpec then
+		specs = table.clone(specs)
+		table.insert(specs, regionalHeadwearSpec)
 	end
 	-- [실제 직업 소품] 35개 직업별 기존 Relics/Cargo 등록 모델을 동일한 R15 착용 루프에 넣는다.
 	-- 사람/몬스터/장비의 원본 메시를 복제해서 붙일 뿐 물리·관절·게임 규칙은 바꾸지 않는다.
@@ -1951,6 +1958,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local visibleCount, lodHidden, merged = 0, 0, 0
 	local garmentVisible, accessoryVisible = 0, 0
 	local cultureVisible = false
+	local wantedHairSlot = nil
 	local missing = {}
 	for _, spec in specs do
 		local assetName, boneName = spec[1], spec[2]
@@ -2052,6 +2060,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- [실제 헤어 슬롯] 교체 확정된 메시 이름으로 슬롯을 찾고 중복 머리 장착을 방지한다.
 			slotName = "R15Asset_" .. string.gsub(assetName, "/", "_") .. "_" .. boneName
 		end
+		if npcOutfit and boneName == "Head" and string.sub(assetName, 1, 5) == "hair_"
+			and not beardFit then wantedHairSlot = slotName end
 		local equipped = model:FindFirstChild(slotName)
 		local previousBeard = nil
 		-- [기등록 수염 재정렬] 이전 버전의 머리 중앙 부착 수염만, 원본이 준비됐을 때 다시 장착한다.
@@ -2804,8 +2814,19 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- 2차 호출에서 이미 장착된 머리도 동일하게 처리하며, 에셋 로드 실패 때는 예비 헤어를 되살린다.
 	-- 원본 머리 메시와 남녀/직업별 스타일·수염은 그대로 두고 새 Part는 만들지 않는다.
 	if npcOutfit and model:GetAttribute("NpcHairStyle") then
-		local wornHair = nil
+		local wornHair = wantedHairSlot and model:FindFirstChild(wantedHairSlot)
+		if not residentWearableReady(wornHair) then wornHair = nil end
+		if wornHair then
+			for _, previous in model:GetChildren() do
+				local key = string.match(previous.Name, "^R15Asset_(hair_[%w_]+)_Head$")
+				if previous:IsA("Model") and previous ~= wornHair and key and not NPC_BEARD_FIT[key] then
+					previous:Destroy()
+					merged += 1
+				end
+			end
+		end
 		for _, worn in model:GetChildren() do
+			if wornHair then break end
 			if worn:IsA("Model") and string.sub(worn.Name, 1, 14) == "R15Asset_hair_"
 				and not string.find(worn.Name, "hair_beard", 1, true)
 				and not NPC_BEARD_FIT[string.match(worn.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""] then
@@ -2839,9 +2860,13 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		if wornHair then
 			local head = model:FindFirstChild("Head")
 			if head and head:IsA("BasePart") then
-				local _, hairBounds = wornHair:GetBoundingBox()
-				fullCrown = hairBounds.X >= head.Size.X * 0.82
-					and hairBounds.Z >= head.Size.Z * 0.68
+				local bounds, hairBounds = wornHair:GetBoundingBox()
+				local localBounds = head.CFrame:ToObjectSpace(bounds)
+				local width = math.abs(localBounds.XVector.X) * hairBounds.X
+					+ math.abs(localBounds.YVector.X) * hairBounds.Y + math.abs(localBounds.ZVector.X) * hairBounds.Z
+				local depth = math.abs(localBounds.XVector.Z) * hairBounds.X
+					+ math.abs(localBounds.YVector.Z) * hairBounds.Y + math.abs(localBounds.ZVector.Z) * hairBounds.Z
+				fullCrown = width >= head.Size.X * 0.82 and depth >= head.Size.Z * 0.68
 			end
 		end
 		for _, piece in model:GetChildren() do
@@ -2906,31 +2931,23 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 		end
 	end
-	-- [한 주민 한 장신구] 실제 R15 새 외장 소품을 장착한 뒤에만 오래된 슬롯을 제거한다.
-	-- 미등록·모델 로딩 실패일 때는 기존 깃털모자·배지·머리핀을 보존한다.
-	if npcOutfit and accessory and AssetIds["People/" .. accessory[1]] then
-		local selectedSlot = "R15Asset_" .. accessory[1] .. "_" .. accessory[2]
-		local selected = model:FindFirstChild(selectedSlot)
-		local selectedVisible = false
-		if selected then
-			for _, mesh in selected:GetDescendants() do
-				if mesh:IsA("BasePart") and mesh.Transparency < 0.95
-					and mesh.LocalTransparencyModifier < 0.95 then
-					selectedVisible = true
-					break
-				end
+	-- 부위별 장신구를 유지한다. 새 머리쓰개가 정상 장착되어도 다른 부위의 직업 소품은 지우지 않는다.
+	if npcOutfit then
+		local selectedByLimb = {}
+		for _, spec in specs do
+			if (string.sub(spec[1], 1, 4) == "acc_" or string.sub(spec[1], 1, 4) == "cc0_")
+				and AssetIds["People/" .. spec[1]] then
+				selectedByLimb[spec[2]] = "R15Asset_" .. spec[1] .. "_" .. spec[2]
 			end
 		end
-		if selectedVisible then
-			for _, worn in model:GetChildren() do
-				if worn:IsA("Model") and worn.Name ~= selectedSlot
-					and (string.sub(worn.Name, 1, 13) == "R15Asset_cc0_"
-						or string.sub(worn.Name, 1, 13) == "R15Asset_acc_") then
-					-- 원거리에서 선택 해제된 기존 무료 장신구는 아래 LOD 구간에서 숨기고 재사용한다.
-					if not (UserInputService.TouchEnabled and detailLimit == 3
-						and string.sub(worn.Name, 1, 13) == "R15Asset_cc0_") then
-						worn:Destroy()
-					end
+		for _, worn in model:GetChildren() do
+			local key, limb = string.match(worn.Name, "^R15Asset_(.+)_([^_]+)$")
+			if worn:IsA("Model") and key and (key:sub(1, 4) == "acc_" or key:sub(1, 4) == "cc0_") then
+				local replacement = selectedByLimb[limb]
+				if replacement and worn.Name ~= replacement and residentWearableReady(model:FindFirstChild(replacement))
+					and not (UserInputService.TouchEnabled and detailLimit == 3 and key:sub(1, 4) == "cc0_") then
+					worn:Destroy()
+					merged += 1
 				end
 			end
 		end
