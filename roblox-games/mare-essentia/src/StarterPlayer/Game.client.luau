@@ -461,15 +461,16 @@ end
 
 -- 교역품: 일반 상품은 승인된 전용 원본을 쓴다. 표현 제한 상품만 기존 중립 화물 외형을 사용한다.
 local GOOD_ICON = {}
--- [표현 제한] 술 4종은 공용 나무통을 쓴다. 아래 색은 기존 화물통으로 돌아갈 때만 사용한다.
+-- [표현 제한] 닫힌 저장 용기의 원재료 문양만 사용한다. 별도의 규제 품목 그림은 사용하지 않는다.
 -- Roblox 연령/지역 제한 및 표현 검수는 외형 변경만으로 면제되지 않는다.
 local RESTRICTED_CARGO_ICON = {
-	beer = { "Cargo", "barrel", Color3.fromRGB(174, 115, 48) }, -- 맥주: 황토색
-	sake = { "Cargo", "barrel", Color3.fromRGB(196, 181, 150) }, -- 청주: 미색
-	wine = { "Cargo", "barrel", Color3.fromRGB(112, 45, 64) }, -- 와인: 자주색
-	rum = { "Cargo", "barrel", Color3.fromRGB(96, 56, 39) }, -- 럼주: 진갈색
+	beer = { "Cargo", "barrel", art = "oak_cask_barley", label = "맥주", tone = Color3.fromRGB(121, 75, 22) },
+	sake = { "Cargo", "barrel", art = "oak_cask_rice", label = "청주", tone = Color3.fromRGB(83, 68, 51) },
+	wine = { "Cargo", "barrel", art = "oak_cask_grape", label = "와인", tone = Color3.fromRGB(104, 41, 93) },
+	rum = { "Cargo", "barrel", art = "oak_cask_cane", label = "럼", tone = Color3.fromRGB(39, 86, 50) },
 }
 -- 브랜드와 가공품도 같은 표현 규칙을 상속한다. 별도의 상품 그림은 조회하지 않는다.
+H.restrictedCaskBrands = { p_vintage_wine = true, p_aged_beer = true }
 do
 	local chains = require(Shared:WaitForChild("ProductionChains"))
 	local bases = {
@@ -479,10 +480,18 @@ do
 	for id, base in bases do
 		RESTRICTED_CARGO_ICON[id] = RESTRICTED_CARGO_ICON[base]
 	end
+	-- 가공품의 실제 레시피 원료가 기본 통의 원료와 다르면 별도 도안을 사용한다.
+	RESTRICTED_CARGO_ICON.p_beer = table.clone(RESTRICTED_CARGO_ICON.beer)
+	RESTRICTED_CARGO_ICON.p_beer.art = "oak_cask_maize"
+	RESTRICTED_CARGO_ICON.p_wine = table.clone(RESTRICTED_CARGO_ICON.wine)
+	RESTRICTED_CARGO_ICON.p_wine.art = "oak_cask_dried_fruit"
 	for id, brand in chains.BrandById do
 		local recipe = chains.ById[brand.recipe]
 		local neutral = recipe and RESTRICTED_CARGO_ICON[chains.goodId(recipe)]
-		if neutral then RESTRICTED_CARGO_ICON[id] = neutral end
+		if neutral then
+			RESTRICTED_CARGO_ICON[id] = neutral
+			H.restrictedCaskBrands[id] = true
+		end
 	end
 end
 -- 승인된 그림이 없는 상품 중, 같은 물건의 3D 모델이 있는 것은 그것을 쓴다
@@ -508,10 +517,39 @@ for id, spec in {
 } do
 	GOOD_ICON[id] = spec
 end
+-- 승인된 닫힌 원재료 저장 용기만 선택한다. 특산 그림이 없으면 같은 재료의 일반 통을 쓴다.
+H.restrictedCaskArtByBrand = {
+	b_bordeaux_vintage_wine = "oak_cask_grape_reserve",
+	b_hamburg_aged_beer = "oak_cask_barley_reserve",
+	b_osaka_sake = "oak_cask_rice_reserve",
+	b_havana_sugar_rum = "oak_cask_cane_reserve",
+	b_bridgetown_sugar_rum = "oak_cask_cane_rope_reserve",
+	b_lisbon_sugar_rum = "oak_cask_cane_handles_reserve",
+}
+H.restrictedCaskRumArtByMarket = {
+	havana = "oak_cask_cane_reserve",
+	bridgetown = "oak_cask_cane_rope_reserve",
+	lisbon = "oak_cask_cane_handles_reserve",
+}
+function H.tradeCaskKey(neutral, special, id, localSpecial)
+	if special then
+		local reserve = H.restrictedCaskArtByBrand[id]
+		if not reserve and localSpecial and neutral.art == "oak_cask_cane" then
+			local portId = view and view.player and view.player.portId
+			reserve = portId and H.restrictedCaskRumArtByMarket[portId]
+		end
+		reserve = reserve or neutral.art .. "_reserve"
+		if AssetIds["Goods/" .. reserve] then return reserve end
+	end
+	return if AssetIds["Goods/" .. neutral.art] then neutral.art else nil
+end
+
 -- 거래 목록·상세·백과는 같은 그림 또는 같은 중립 메시를 선택한다.
-function H.tradeGoodVisual(id)
+function H.tradeGoodVisual(id, localSpecial)
 	local neutral = RESTRICTED_CARGO_ICON[id]
 	if neutral then
+		local key = H.tradeCaskKey(neutral, localSpecial or H.restrictedCaskBrands[id], id, localSpecial)
+		if key then return { "Goods", key } end
 		-- Registered stave-and-hoop barrel: use the original wood finish, not the old tinted prop.
 		if AssetIds["Town/london-wood-barrel-source"] then
 			return { "Town", "london-wood-barrel-source" }
@@ -524,12 +562,29 @@ function H.tradeGoodVisual(id)
 	return { "Menu", "trade" }
 end
 
--- 이미지 전용 흥정 UI에는 모델 대신 이미 등록된 중립 교역 문양을 쓴다.
-function H.tradeGoodArtId(id)
-	if not RESTRICTED_CARGO_ICON[id] then
-		return AssetIds["Goods/" .. id]
+-- 규제 품목은 상품 ID로 그림을 조회하지 않는다. 등록된 중립 견본만 사용한다.
+function H.tradeGoodArtId(id, localSpecial)
+	local neutral = RESTRICTED_CARGO_ICON[id]
+	if neutral then
+		local key = H.tradeCaskKey(neutral, localSpecial or H.restrictedCaskBrands[id], id, localSpecial)
+		return key and AssetIds["Goods/" .. key]
 	end
-	return nil
+	return AssetIds["Goods/" .. id]
+end
+
+-- 통 원화에는 글자를 넣지 않는다. 종류 이름은 장부에서 따로 보이게 한다.
+function H.tradeCaskCaption(parent, cask, x, y)
+	local label = mkLabel(parent, cask.label, 18, Color3.fromRGB(253, 237, 202), true)
+	label.Name = "TradeCaskType"
+	label.Position = UDim2.fromOffset(x, y)
+	label.Size = UDim2.fromOffset(64, 23)
+	label.BackgroundColor3 = cask.tone
+	label.BackgroundTransparency = 0
+	label.AutomaticSize = Enum.AutomaticSize.None
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	label.TextYAlignment = Enum.TextYAlignment.Center
+	label.TextWrapped = false
+	corner(label, 5)
 end
 
 -- 줄 제목·부제 글자로 알맞은 아이콘을 고른다 (항구·퀘스트·도감 창)
@@ -2917,8 +2972,25 @@ end
 H.updateScreenAtmosphere()
 end
 hud:GetPropertyChangedSignal("Visible"):Connect(function()
-	hudTopGui.Enabled = hud.Visible and player.PlayerGui:FindFirstChild("TradeHallGui") == nil
+	hudTopGui.Enabled = not H.fieldHudIsolated and hud.Visible and player.PlayerGui:FindFirstChild("TradeHallGui") == nil
 end)
+-- 탐험에는 별도의 FieldGui가 있다. 항구 창 하나만 숨기면 상단 아이콘과 선장 요약이 남는다.
+function H.setFieldHudIsolation(on)
+	if on then
+		if H.fieldHudIsolated then return end
+		H.fieldHudIsolated = true
+		H.fieldHudPreviousEnabled = gui.Enabled
+		gui.Enabled = false
+		hudTopGui.Enabled = false
+		local dockWalk = player.PlayerGui:FindFirstChild("DockWalkHud")
+		if dockWalk and dockWalk:IsA("ScreenGui") then dockWalk.Enabled = false end
+	elseif H.fieldHudIsolated then
+		H.fieldHudIsolated = false
+		gui.Enabled = H.fieldHudPreviousEnabled == true
+		H.fieldHudPreviousEnabled = nil
+		hudTopGui.Enabled = gui.Enabled and hud.Visible and player.PlayerGui:FindFirstChild("TradeHallGui") == nil
+	end
+end
 
 local dock = Instance.new("ScrollingFrame")
 dock.Name = "Dock"
@@ -9465,14 +9537,15 @@ local function openTradeHall()
 			row.TextWrapped = true
 			row.LayoutOrder = i
 			-- [물품 목록] 거래 정보·보유 손익·특산 도장이 서로 침범하지 않도록 아래 여백을 넓힌다.
-            row.Size = UDim2.new(1, -8, 0, 148)
-			if g.lock or (g.tag and g.tag ~= "") then row.Size = UDim2.new(1, -8, 0, 184) end
+			local cask = RESTRICTED_CARGO_ICON[g.id]
+			local caskExtra = if cask then 28 else 0
+			row.Size = UDim2.new(1, -8, 0, (if g.lock or (g.tag and g.tag ~= "") then 184 else 148) + caskExtra)
             row:SetAttribute("SelectedGood", g.id == hallGood)
 			row.BackgroundColor3 = if g.id == hallGood then Color3.fromRGB(236, 210, 156) else COLORS.paper
 			row.BorderSizePixel = 0
 			row.AutoButtonColor = true
 			row.Parent = list
-			table.insert(indexed, { name = string.lower(g.name .. " " .. (g.category or "") .. " " .. (g.purpose or "")), row = row, good = g })
+			table.insert(indexed, { name = string.lower(g.name .. " " .. (g.category or "") .. " " .. (g.purpose or "")), row = row, good = g, cask = cask, caskExtra = caskExtra })
             row.Activated:Connect(function()
 				hallGood = g.id
 				detailOpen = true
@@ -9486,6 +9559,7 @@ local function openTradeHall()
 		-- [목록 가상화] 행 높이와 선택 기능은 남기고 화면 근처에만 실제 카드 내용을 만든다.
 		local function populateRow(item)
 			local row, g = item.row, item.good
+			local cask, caskExtra = item.cask, item.caskExtra
 			row.Text = ""
 			corner(row, 10)
 			local rule = Instance.new("UIStroke")
@@ -9504,9 +9578,10 @@ local function openTradeHall()
                 mark.Parent = row
             end
 
-			local gi = H.tradeGoodVisual(g.id)
-			local listArtId = H.tradeGoodArtId(g.id)
-			local listPx = 44
+			local localSpecial = g.tag == "특산"
+			local gi = H.tradeGoodVisual(g.id, localSpecial)
+			local listArtId = H.tradeGoodArtId(g.id, localSpecial)
+			local listPx = if cask then math.clamp(math.floor(listWidth * 0.29), 60, 76) else 44
 			local icon
 			if listArtId then
 				-- [상품 사진] 원본 512px 승인 원화를 102px로 선명하게 표시한다.
@@ -9535,7 +9610,7 @@ local function openTradeHall()
 			if (tonumber(g.avgPrice) or tonumber(g.basePrice) or 0) > 0 then
 				local track = Instance.new("Frame")
 				track.Name = "TradeIndexPriceMeter"
-				track.Position = UDim2.fromOffset(8, 88)
+				track.Position = UDim2.fromOffset(8, 88 + caskExtra)
 				track.Size = UDim2.new(1, -16, 0, 8)
 				track.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
 				track.BorderSizePixel = 0
@@ -9559,7 +9634,7 @@ local function openTradeHall()
 			local comparisonText = if average <= 0 then "평균 자료 없음" elseif math.abs(pct) <= 0.5 then "세계 평균 수준" elseif pct < 0 then string.format("평균보다 %.1f%% 저렴", -pct) else string.format("평균보다 %.1f%% 비쌈", pct)
 			local comparison = mkLabel(row, comparisonText, 15, if pct > 0.5 then Color3.fromRGB(177, 47, 57) elseif pct < -0.5 then Color3.fromRGB(35, 107, 177) else INK_SOFT, true)
 			comparison.Name = "TradeIndexAverageCaption"
-			comparison.Position = UDim2.fromOffset(8, 65)
+			comparison.Position = UDim2.fromOffset(8, 65 + caskExtra)
 			comparison.Size = UDim2.new(1, -16, 0, 21)
 			comparison.AutomaticSize = Enum.AutomaticSize.None
 			comparison.TextWrapped = true
@@ -9583,9 +9658,10 @@ local function openTradeHall()
 			pr.Size = UDim2.new(1, -listPx - 22, 0, 32)
 			pr.TextSize = 15
 			pr.AutomaticSize = Enum.AutomaticSize.None
+			if cask then H.tradeCaskCaption(row, cask, listPx + 16, 65) end
 			local ownedLine = mkLabel(row,
 				string.format("보유 %d개 · %s\n%s", g.owned, if g.lock then "구매 잠김" else "구매 가능 " .. tostring(budgetQty) .. "개", profitText), 16, if profit and profit < 0 then COLORS.red elseif profit and profit > 0 then Color3.fromRGB(38, 111, 60) else INK_SOFT, true)
-			ownedLine.Position = UDim2.fromOffset(8, 100)
+			ownedLine.Position = UDim2.fromOffset(8, 100 + caskExtra)
             ownedLine.Size = UDim2.new(1, -16, 0, 44)
             ownedLine.TextWrapped = true
             ownedLine.TextSize = 15
@@ -9600,7 +9676,7 @@ local function openTradeHall()
 				badge.TextColor3 = if g.lock then Color3.fromRGB(255, 235, 217) else INK
 				badge.BackgroundColor3 = if g.lock then Color3.fromRGB(126, 54, 42) elseif g.tag == "특산" then Color3.fromRGB(216, 197, 143) else Color3.fromRGB(236, 201, 139)
 				badge.Size = UDim2.new(1, -16, 0, 30)
-				badge.Position = UDim2.fromOffset(8, 148)
+				badge.Position = UDim2.fromOffset(8, 148 + caskExtra)
 				badge.TextTruncate = Enum.TextTruncate.AtEnd
 				corner(badge, 6)
 				badge.Parent = row
@@ -9694,8 +9770,10 @@ local function openTradeHall()
 		detail.BorderSizePixel = 0
 		detail.ScrollBarThickness = 4
 		-- 실제 가로 촬영 47054033417: 상세 숫자가 하단 고정 거래판 아래로 잘렸다.
-		local specimenPx = if compactTrade then 48 elseif shortScreen then 64 else 110
-		local infoTop = specimenPx + (if compactTrade then 8 else 14)
+		local cask = sel and RESTRICTED_CARGO_ICON[sel.id]
+		local specimenPx = if cask then math.min(if compactTrade then 88 elseif shortScreen then 104 else 148, math.max(64, math.floor(detailWidth * 0.45)))
+			elseif compactTrade then 48 elseif shortScreen then 64 else 110
+		local infoTop = math.max(specimenPx + (if compactTrade then 8 else 14), if cask then 110 else 0)
 		local detailHeight = infoTop + 584
 		local toastReserve = if scrollToast then 44 else 0
 		local scrollDeskH = if scrollDesk then deskH + 8 else 0
@@ -9715,7 +9793,7 @@ local function openTradeHall()
 		local right = mkBox(detail, UDim2.fromOffset(0, toastReserve + scrollDeskH), UDim2.new(1, -6, 0, detailHeight), COLORS.paper)
 		bookMaterial(right, "parchment", 220)
 		if sel then
-			local gi = H.tradeGoodVisual(sel.id)
+			local gi = H.tradeGoodVisual(sel.id, sel.tag == "특산")
 			local detailIcon, diff = H.marketPriceSignal(sel)
 			local hn = mkLabel(right, sel.name, 22, INK, true)
 			hn.RichText = true
@@ -9725,13 +9803,16 @@ local function openTradeHall()
 			hn.TextSize = 20
 			hn.TextTruncate = Enum.TextTruncate.AtEnd
 			hn.AutomaticSize = Enum.AutomaticSize.None
-			local note = sel.category or "교역품"
-			local hnote = mkLabel(right, note, 16, INK_SOFT, false)
-			hnote.Position = UDim2.fromOffset(specimenPx + 18, 30)
-			hnote.Size = UDim2.new(1, -specimenPx - 28, 0, if compactTrade then 18 else 22)
-			hnote.TextSize = 15
-			hnote.TextTruncate = Enum.TextTruncate.AtEnd
-			hnote.AutomaticSize = Enum.AutomaticSize.None
+			if cask then
+				H.tradeCaskCaption(right, cask, specimenPx + 18, 33)
+			else
+				local hnote = mkLabel(right, sel.category or "교역품", 16, INK_SOFT, false)
+				hnote.Position = UDim2.fromOffset(specimenPx + 18, 30)
+				hnote.Size = UDim2.new(1, -specimenPx - (if shortScreen then 98 else 28), 0, if compactTrade then 18 else 22)
+				hnote.TextSize = 15
+				hnote.TextTruncate = Enum.TextTruncate.AtEnd
+				hnote.AutomaticSize = Enum.AutomaticSize.None
+			end
 			-- 식별용 견본을 누르면 기존 백과 상세를 연다. 거래 화면에 긴 백과를 반복하지 않는다.
 			local icon = modelIcon(right, gi[1], gi[2], gi[3], specimenPx, sel.name)
 			icon.Name = "TradeSelectedSpecimen"
@@ -9747,10 +9828,9 @@ local function openTradeHall()
 			artTap.Activated:Connect(openSelectedGoodEncyclopedia)
 			local bookButton = mkButton(right, "백과", COLORS.grey, UDim2.fromOffset(64, 44), openSelectedGoodEncyclopedia, true)
 			bookButton.AnchorPoint = Vector2.new(1, 0)
-			bookButton.Position = UDim2.new(1, -8, 0, if compactTrade then 4 elseif shortScreen then 15 else 56)
-			if shortScreen then
+			bookButton.Position = UDim2.new(1, -8, 0, if cask then 61 elseif compactTrade then 4 elseif shortScreen then 15 else 56)
+			if shortScreen and not cask then
 				hn.Size = UDim2.new(1, -specimenPx - 98, 0, 25)
-				hnote.Size = UDim2.new(1, -specimenPx - 98, 0, if compactTrade then 18 else 22)
 			end
 			bookButton.TextSize = 14
 			local qty = math.clamp(hallQty, 1, 20)
@@ -12059,6 +12139,7 @@ function H.startField(s)
 		end
 	end
 	workspace:SetAttribute("FieldEntryStage", "BUILDING")
+	H.setFieldHudIsolation(true)
 	local startOk, startResult = pcall(FieldScene.start, {
 		battleLevel = battleLevel,
 		battleStats = view and view.battleStats,
@@ -12096,6 +12177,7 @@ function H.startField(s)
 		seed = #s.id * 31 + s.days,
 		onFinish = function(result, observedCardId, gainedPractice, streakRecord, linkedSiteId)
 			inField = false
+			H.setFieldHudIsolation(false)
 			applyView()
 			main.Visible = true
 			-- [귀환 저장] 클리어·패배·철수 모두 기존 저장 흐름에 숙련 경험치만 기록한다.
@@ -12221,6 +12303,7 @@ function H.startField(s)
 			end
 		end
 		inField = false
+		H.setFieldHudIsolation(false)
 		applyView()
 		main.Visible = true
 		message = "탐험지 이동 실패 · 항구로 복귀했어요. 다시 시도해 주세요"
@@ -17030,6 +17113,10 @@ do
 
 	function H.openHaggle(goodId, goodName, orderQty)
 		local pg = player:FindFirstChildOfClass("PlayerGui")
+		local marketSpecial = {}
+		for _, item in ((view and view.goods) or {}) do
+			if item.tag == "특산" then marketSpecial[item.id] = true end
+		end
 		if pg and pg:FindFirstChild("HaggleGame") then return end
 		if H.haggleOpening then return end
 		H.haggleOpening = true
@@ -17253,7 +17340,7 @@ do
 				end
 			end
 			if pend.game == "capture" and captured > 0 then
-				local cargo = H.tradeGoodArtId(goodId) or AssetIds["Menu/trade"]
+				local cargo = H.tradeGoodArtId(goodId, marketSpecial[goodId]) or AssetIds["Menu/trade"]
 				if cargo then
 					for j = 1, math.min(7, captured) do
 						local piece = Instance.new("ImageLabel")
@@ -17309,9 +17396,15 @@ do
 			line.ZIndex = 9
 			local target = resultLabel(cabinet, "주문품 · " .. tostring(goodName), 16, UDim2.new(), UDim2.fromScale(1, 0.13), light)
 			target.TextTruncate = Enum.TextTruncate.AtEnd
-			local ids = {goodId}
+			local ids, seenArt = {goodId}, {}
+			local orderArt = H.tradeGoodArtId(goodId, marketSpecial[goodId])
+			if orderArt then seenArt[orderArt] = true end
 			for _, item in ((view and view.goods) or {}) do
-				if item.id ~= goodId and H.tradeGoodArtId(item.id) then table.insert(ids, item.id) end
+				local art = H.tradeGoodArtId(item.id, marketSpecial[item.id])
+				if item.id ~= goodId and art and not seenArt[art] then
+					seenArt[art] = true
+					table.insert(ids, item.id)
+				end
 				if #ids == 5 then break end
 			end
 			local tiles = {}
@@ -17331,7 +17424,7 @@ do
 					local index = base + i - 3
 					local id = if index == 24 then goodId elseif #ids > 1 then ids[2 + (index % (#ids - 1))] else nil
 					if index == 0 then id = goodId end
-					local artId = id and H.tradeGoodArtId(id)
+					local artId = id and H.tradeGoodArtId(id, marketSpecial[id])
 					local uri = if artId then "rbxassetid://" .. tostring(artId) else ""
 					row.tile.Position = UDim2.fromScale(0.5, 0.5 + (index - position) * 0.34)
 					if row.photo.Image ~= uri then row.photo.Image = uri end
@@ -17829,7 +17922,7 @@ do
 				local item = pend.items[round]
 				if displayedRound ~= round then
 					displayedRound = round
-					local imageId = H.tradeGoodArtId(item.id) or AssetIds["Menu/trade"]
+					local imageId = H.tradeGoodArtId(item.id, marketSpecial[item.id]) or AssetIds["Menu/trade"]
 					product.Image = if imageId then "rbxassetid://" .. tostring(imageId) else ""
 					fallback.Text = if imageId then "" else item.name
 					itemName.Text = string.format("%d/7 · %s", round, item.name)
@@ -17886,7 +17979,7 @@ do
 		result.Size = UDim2.new(1, 0, 0, 20)
 		result.AutomaticSize = Enum.AutomaticSize.None
 		result.TextXAlignment = Enum.TextXAlignment.Center
-		local productId = H.tradeGoodArtId(goodId) or AssetIds["Menu/trade"]
+		local productId = H.tradeGoodArtId(goodId, marketSpecial[goodId]) or AssetIds["Menu/trade"]
 		local function submit(lane, phase)
 			pendingRequests += 1
 			task.spawn(function()

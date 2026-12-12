@@ -2408,6 +2408,8 @@ if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries
 }
 
 // 2026-11-11 오너 승인으로 바이브가 직접 그린 평면 벡터 교역품(소스: assets/goods/src/)
+// Closed storage casks depict crops only. Exact approved-image digests still gate upload.
+const CLOSED_STORAGE_ICONS = new Set(["oak_cask_grape.png", "oak_cask_barley.png", "oak_cask_rice.png", "oak_cask_cane.png", "oak_cask_maize.png", "oak_cask_dried_fruit.png", "oak_cask_grape_reserve.png", "oak_cask_barley_reserve.png", "oak_cask_rice_reserve.png", "oak_cask_cane_reserve.png", "oak_cask_cane_rope_reserve.png", "oak_cask_cane_handles_reserve.png"]);
 const VIBE_DRAWN_GOODS = ['pepper','silk','porcelain','coffee','timber','feathers','cloves','nutmeg','cinnamon','lacquer','camphor','ginseng','vanilla','cochineal','sealskin','guano','nitrate','ambergris','gum_arabic','beer_grain','sake_rice','brazilwood','cocoa','copper','ebony','gems','gold','jade','kauri','logwood','mahogany','maize','palm_oil','pearl_shell','sandalwood','sandalwood_hi','silver'].map(n => n + '.png');
 // [ChatGPT 2.5D 교역품 원화] 승인 해시를 가진 게임 전용 투명 이미지에만 적용. 기존 Image 업로드·권한 등록기를 그대로 사용한다.
 const CHATGPT_ORIGINAL_GOODS = ['carpet','linen','tin','amber','cloth','coal','cocoa','coffee','coral','dates','fish','fur','glass','gold','iron','ivory','olive','olive_oil','pearls','pepper','porcelain','saffron','salt','silk','spice','sugar','tea','timber','wool','b_amsterdam_aged_cheese','b_batavia_tea_cure','b_busan_ginseng_medicine','b_calicut_cloth_cotton','b_goa_spice_blend','b_london_cloth_wool','b_nagasaki_smelt_copper','b_seville_leather','b_venice_fine_glass','brazilwood','cheese','copper','cotton','ebony','gems','ginseng','indigo','jade','kauri','leather','logwood','mahogany','maize','marble','p_aged_cheese','p_amber_craft','p_cloth_cotton','p_cloth_wool','p_dye','p_fertilizer','p_fine_glass','p_fine_wood','p_fish_cure','p_fur_goods','p_ginseng_medicine','p_glass','p_gunpowder','p_ivory_carving','p_jewelry','p_leather','p_marble_carving','p_olive','p_perfume','p_resin','p_silver_coin','p_smelt_copper','p_smelt_iron','p_spice_blend','p_tea_cure','p_timber_plank','p_whale_oil','palm_oil','pearl_shell','rice','sandalwood','sandalwood_hi','silver'].map(n => n + '.png');
@@ -2637,6 +2639,19 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     if (image && modelsOnly) continue;
     if (image ? !['.png', '.jpg', '.jpeg'].includes(ext) : ext !== '.glb' && ext !== '.fbx') continue;
     // [원본 증빙] Cargo와 Naval 모델은 파일별 라이선스·해시 증빙을 등록 파이프라인에서 확인한다.
+    const ownerFieldDerivatives = {
+      "field_brittany_stones.glb": {
+        "digest": "3f4fde7393de870f5e1cee8e6d3f38e49f08b7679d7801776a26b4df59da6370",
+        "original": "roblox-games/mare-essentia/assets/terrain/field_london_fields.glb",
+        "originalDigest": "f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"
+      },
+      "field_london_chalk.glb": {
+        "digest": "70eab22c79ce1d6ab45f110401d2c52151f3b449b1e5167e7199158285a8e296",
+        "original": "roblox-games/mare-essentia/assets/naval/sea_north_sea_far.glb",
+        "originalDigest": "d0f6450811adf493c1975a0c48ca6f471cf98dd1981889f5c832120800697edb"
+      }
+    };
+    const approvedFieldDerivative = kind === 'Terrain' && Object.hasOwn(ownerFieldDerivatives, f) ? ownerFieldDerivatives[f] : null;
     let sourceLicense = null;
     if (ownerOriginalBoss) {
       const source = path.join(ROOT, 'assets', dir, f);
@@ -2884,7 +2899,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         sourceLicense=candidate;
       }
     }
-    if (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || externalR15Item || portOriginalModel || townOriginal || discoveryBird || reviewedAnimal || harborAnimalOriginal || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || f === 'field_london_fields.glb'))) {
+    if (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || externalR15Item || portOriginalModel || townOriginal || discoveryBird || reviewedAnimal || harborAnimalOriginal || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative)))) {
       try { sourceLicense = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', dir, sourceFileName + '.license.json'), 'utf8')); }
       catch (error) { if (error.code !== 'ENOENT') throw error; }
       // [검증 대기 원본 보호] 3D 도시 파생 모델은 CC0 원본 기록만 있고 검수·등록이
@@ -2900,7 +2915,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       // Owner-approved project originals: exact near-sea keys only. No Studio precondition; two exact new gap assets use the same guard.
       const originalFieldBackdrop = kind === 'Terrain' && f === 'field_london_fields.glb';
       const originalNavalBackdrop = kind === 'Naval' && sourceLicense?.source === 'owner-directed-original-naval-scenery';
-      if (originalNavalBackdrop || originalFieldBackdrop || (kind === 'Naval' && f === 'sea_north_sea_far.glb')) {
+      if (originalNavalBackdrop || originalFieldBackdrop || approvedFieldDerivative || (kind === 'Naval' && f === 'sea_north_sea_far.glb')) {
         const allowed = new Set(['sea_baltic_near.glb', 'sea_biscay_near.glb', 'sea_arabian_near.glb', 'sea_malacca_near.glb', 'sea_caribbean_near.glb', 'sea_japan_sea_near.glb', 'sea_malabar_near.glb', 'sea_north_atlantic_america_near.glb', 'sea_pacific_south_america_near.glb']);
         const ownerApprovedBackdropBatch = new Set(["sea_malacca_far.glb","sea_red_sea_far.glb","sea_brazil_far.glb","sea_brazil_mid.glb","sea_cape_far.glb","sea_cape_mid.glb","sea_caribbean_far.glb","sea_channel_far.glb","sea_gulf_mexico_far.glb","sea_med_east_far.glb","sea_med_east_mid.glb","sea_med_west_far.glb","sea_north_pacific_far.glb","sea_pacific_south_america_far.glb","sea_south_china_far.glb","sea_south_pacific_far.glb"]);
         const ownerScope = allowed.has(sourceFileName) && sourceLicense?.ownerDirective === '2026-12-11-near-sea-registration'
@@ -2910,13 +2925,21 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
             && sourceLicense.sourceSha256 === 'd0f6450811adf493c1975a0c48ca6f471cf98dd1981889f5c832120800697edb'
           || originalFieldBackdrop && sourceLicense?.source === 'owner-directed-original-field-scenery'
             && sourceLicense.ownerDirective === '2026-12-12-backdrop-gaps'
-            && sourceLicense.sourceSha256 === 'f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8';
+            && sourceLicense.sourceSha256 === 'f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8'
+          || approvedFieldDerivative && sourceLicense?.source === 'owner-directed-original-field-scenery'
+            && sourceLicense.ownerDirective === '2026-12-12-field-backdrop-registration'
+            && sourceLicense.sourceSha256 === approvedFieldDerivative.digest
+            && sourceLicense.originalFiles?.length === 1
+            && sourceLicense.originalFiles[0].repositoryPath === approvedFieldDerivative.original
+            && sourceLicense.originalFiles[0].sha256 === approvedFieldDerivative.originalDigest
+            && !blockedPaths.has(approvedFieldDerivative.original) && !blockedHashes.has(approvedFieldDerivative.originalDigest)
+            && crypto.createHash('sha256').update(await fs.readFile(approvedFieldDerivative.original)).digest('hex') === approvedFieldDerivative.originalDigest;
         const file = path.join(ROOT, 'assets', dir, sourceFileName);
         const bytes = await fs.readFile(file);
         const digest = crypto.createHash('sha256').update(bytes).digest('hex');
         const blob = crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
         if (compressedGlb || !ownerScope || sourceLicense?.license !== 'PROJECT_ORIGINAL_ART'
-            || sourceLicense.projectOriginal !== true || sourceLicense.derived !== false
+            || sourceLicense.projectOriginal !== true || sourceLicense.derived !== Boolean(approvedFieldDerivative)
             || sourceLicense.registrationStatus !== 'OWNER_APPROVED_REGISTRATION'
             || sourceLicense.sourceSha256 !== digest || sourceLicense.sourceGitBlobSha1 !== blob
             || sourceLicense.bytes !== bytes.length || blockedHashes.has(digest) || blockedPaths.has(file)
@@ -3272,13 +3295,13 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       // [실제 Studio 검증] Goods/Menu/Portraits 모두 ImageLabel에서 사용한다. Decal 번호는 Client에서 로딩되지 않았다.
       // 실패 원본을 재업로드하지 않고 승인된 기존 PNG/JPG로 Image 자산을 발급한다.
       assetType: image ? 'Image' : 'Model',
-      license: (reviewedDropboxImage || ownerOriginalBoss) ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || f === 'field_london_fields.glb'))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
+      license: (reviewedDropboxImage || ownerOriginalBoss) ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative)))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && ['parchment_grain.png', 'leather_grain.png', 'naval_skill.png', 'naval_fire.png', 'naval_speed.png', 'field_attack.png', 'field_dodge.png', 'field_weapon.png', 'field_ultimate.png', 'ui_icon_card_battle_1.png', 'ui_icon_card_battle_2.png', 'ui_frame_leader.png'].includes(f) ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && f.startsWith('vfx_') ? 'CC0-1.0'
         : kind === 'Portraits' && f.startsWith('scholar_') ? 'PUBLIC-DOMAIN'
         : kind === 'Portraits' && f === 'heroes.jpg' ? 'PUBLIC_DOMAIN_AND_ORIGINAL'
         : kind === 'Portraits' || kind === 'Goods' && ['dates.png', 'raisins.png', ...VIBE_DRAWN_GOODS, ...CHATGPT_ORIGINAL_GOODS].includes(f) ? 'PROJECT_ORIGINAL_ART'
-        : kind === 'Goods' && ['saffron.png', 'rice.png', 'indigo.png'].includes(f) ? 'CC0-1.0' : image ? 'CC-BY-3.0' : 'CC0-1.0'});
+        : kind === 'Goods' && (['saffron.png', 'rice.png', 'indigo.png'].includes(f) || CLOSED_STORAGE_ICONS.has(f)) ? 'CC0-1.0' : image ? 'CC-BY-3.0' : 'CC0-1.0'});
   }
 }
 
@@ -3813,6 +3836,7 @@ async function registerPlannedItem(item) {
           : item.kind === 'Menu' && item.license === 'PROJECT_ORIGINAL_ART' ? 'Original aged parchment and embossed leather texture rendered for Mare Essentia book UI; approved hash in assets/APPROVED_IMAGES.json'
           : item.kind === 'Goods' && CHATGPT_ORIGINAL_GOODS.includes(item.name + '.png') ? 'Original ChatGPT 2.5D transparent commodity illustration for Mare Essentia; approved source hash in assets/APPROVED_IMAGES.json and provenance in assets/SOURCES.md'
           : item.license === 'PROJECT_ORIGINAL_ART' ? 'Original vector commodity art made for Mare Essentia at owner request; see assets/SOURCES.md'
+          : item.kind === 'Goods' && CLOSED_STORAGE_ICONS.has(item.name + item.ext) ? 'Closed wooden storage cask with a painted crop motif; CC0 mesh by Tim Steer / The Base Mesh; see asset license sidecar'
           : item.kind === 'Goods' && ['rice', 'indigo'].includes(item.name) ? 'OpenFarm Open Crop Icons CC0 source illustrations; see assets/SOURCES.md'
           : item.kind === 'Menu' && item.name.startsWith('vfx_') ? 'CC0 particle sprite (OpenGameArt Particle Pack, 80 sprites); same source as company common VFX; see assets/SOURCES.md'
           : item.license === 'CC0-1.0' ? 'Tiny Speck Glitch / CC0, vector conversion by Bart; see assets/SOURCES.md'
@@ -3822,6 +3846,7 @@ async function registerPlannedItem(item) {
         : 'CC0 model for Mare Essentia (' + item.kind + '); see assets/SOURCES.md',
       creationContext: {creator: {userId: Number(creatorId)}, ...((item.captainSource || item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload
         || (item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance')
+        || (item.kind === 'Goods' && CLOSED_STORAGE_ICONS.has(item.name + item.ext))
         || (item.kind === 'Naval' && ['galleon-silhouette-v1', 'manila_galleon-silhouette-v1'].includes(item.name))) ? {expectedPrice: 0} : {})},
     }));
     form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : 'model/fbx'}), item.name + uploadExt);
