@@ -14400,10 +14400,11 @@ do
 			playing = true
 			H.questScenesPlaying = true
 			task.spawn(function()
+				local confirmedQuestId
 				while #pending > 0 do
 					-- 출항 전 사건은 완료하고, 바다·전투 중 사건은 뒤로 미룬다.
 					while inField or (sceneHold and not departureEventPhase) or workspace:GetAttribute("VoyageActive")
-						or H.sceneBusy or player.PlayerGui:FindFirstChild("StoryScene", true)
+						or H.sceneBusy or H.questResultQueueRunning or player.PlayerGui:FindFirstChild("StoryScene", true)
 						or player.PlayerGui:FindFirstChild("WonderScene", true)
 						or player.PlayerGui:FindFirstChild("QuestResult") or player.PlayerGui:FindFirstChild("QuestTalk")
 						or player.PlayerGui:FindFirstChild("WorldEventScene") or player.PlayerGui:FindFirstChild("CardGain") or player.PlayerGui:FindFirstChild("CardFan") do
@@ -14421,7 +14422,8 @@ do
 						lines = if isChron then sc.lines else sentences(tostring(sc.text or "")),
 						choices = { { text = if isChron then "기록을 마친다" elseif isStart then "알겠다, 맡아 보자" else "마음에 새긴다", index = 1 } },
 						submit = function()
-							return { ok = true, message = if isChron then (tostring(sc.summary or "") .. "\n(서재에서 관찰 노트로 논문을 쓸 수 있어요)") elseif isStart then (tostring(sc.summary or "") .. "\n(저널에서 진행 상황을 볼 수 있어요)") else "이야기를 일지에 적었다. (저널에서 다시 읽을 수 있어요)" }
+							if isStart and sc.questId then confirmedQuestId = sc.questId end
+							return { ok = true, message = if isChron then (tostring(sc.summary or "") .. "\n(서재에서 관찰 노트로 논문을 쓸 수 있어요)") elseif isStart then (tostring(sc.summary or "") .. "\n(대화를 마치면 해당 의뢰의 수행 화면으로 이동해요)") else "이야기를 일지에 적었다. (저널에서 다시 읽을 수 있어요)" }
 						end,
 					})
 					if not ok then warn("[Game] 이야기 재생 오류:", err) end
@@ -14434,6 +14436,15 @@ do
 				end
 				playing = false
 				H.questScenesPlaying = false
+				-- 보상 장부를 먼저 확인하고, 방금 확인한 의뢰만 기존 목표 화면으로 연결한다.
+				if confirmedQuestId then
+					local returnTab = currentTab
+					while player.Parent and H.questResultQueueRunning and not inField and currentTab == returnTab do task.wait(0.2) end
+					if player.Parent and not inField and not busy and not sceneHold and not H.questScenesPlaying and currentTab == returnTab and main.Visible then
+						local step = H.nextStep(confirmedQuestId)
+						if step then H.goAdvice(step.tab, step) end
+					end
+				end
 			end)
 		end
 		if awaitFinished then
@@ -16576,7 +16587,7 @@ do
 			while #H.questResultQueue > 0 and player.Parent do
 				local d = table.remove(H.questResultQueue, 1)
 				while player.Parent and H.startRewardsWaitingForHarbor(pg) do task.wait(0.2) end
-				while player.Parent and (inField or newGameMode or sceneHold or H.sceneBusy or H.questScenesPlaying
+				while player.Parent and (inField or newGameMode or sceneHold or H.sceneBusy
 					or pg:FindFirstChild("StoryScene", true) or pg:FindFirstChild("WonderScene", true) or pg:FindFirstChild("CardGain")
 					or pg:FindFirstChild("CardFan") or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("WorldEventScene") or pg:FindFirstChild("QuestTalk") or pg:FindFirstChild("IntroDialog")) do
 					task.wait(0.3)
@@ -18103,6 +18114,10 @@ do
 				local done = false
 				H.storyTalk(H.questTalkLines(q), function() done = true end)
 				while player.Parent and not done do task.wait(0.2) end
+				if #fresh == 1 and player.Parent and not inField and not busy and not sceneHold and not H.questScenesPlaying and not H.questResultQueueRunning and main.Visible then
+					local step = H.nextStep(q.id)
+					if step then H.goAdvice(step.tab, step) end
+				end
 			end
 		end)
 	end
