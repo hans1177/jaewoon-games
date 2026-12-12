@@ -6184,15 +6184,15 @@ function FieldScene.start(opts)
 
 	-- [탐험 전투 조작] 공격·회피·무기교체·필살기는 기존 기능을 유지하며 한 반원에 배치한다. 강타 자동 발동은 유지한다.
 	local UserInputService = game:GetService("UserInputService")
-	-- [반원 조작] 공격을 오른쪽 끝점으로 두고 같은 반지름으로 60도 간격을 확보한다. 좁은 세로는 반원을 위로 돌린다.
+	-- [반원 조작] 가로는 30도 기울인 반원, 세로는 오른쪽으로 볼록한 반원으로 배치한다. 인접 버튼은 60도 간격이다.
 	-- 파티 HUD와 분리하고 짧은 가로화면은 버튼 크기를 줄여 화면 아래에 안전하게 넣는다.
 	local attackBtn = btn(gui, "", Color3.fromRGB(177, 57, 43),
-		UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82,
-			if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82),
-		UDim2.new(1, if compactTouch then -76
-			elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 and workspace.CurrentCamera.ViewportSize.X < 650 then -76
+		UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 60 else MobileUI.AttackNormal) else 82,
+			if compactTouch then MobileUI.AttackCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 60 else MobileUI.AttackNormal) else 82),
+		UDim2.new(1, if compactTouch then -112
+			elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then -60
 			elseif visualMobile then -66 else -88,
-			1, if compactTouch then -85 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then -70
+			1, if compactTouch then -64 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then -58
 				elseif visualMobile then -74 else -88), Vector2.new(0.5, 0.5))
 	attackBtn.Name = "FieldAttack"
 	attackBtn:SetAttribute("SkillFullName", "일반 공격")
@@ -11126,13 +11126,13 @@ function FieldScene.start(opts)
 		bindPress(hit, useAttack)
 		bindHold(hit)
 	end
-	-- [무기교체] 반원 120도 지점. 공격 크기 + 14px 반지름으로 회피·필살기와 동일한 간격을 사용한다.
+	-- [무기교체] 반원 120도 지점. 공격 크기 + 12px 반지름으로 회피·필살기와 동일한 간격을 사용한다.
 	do
 		local wbtn = btn(gui, "교체", Color3.fromRGB(65, 83, 105),
-			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60,
-				if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60),
-			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset - math.round((attackBtn.Size.X.Offset + 14) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 14) * 1.5))
-				else UDim2.new(1, attackBtn.Position.X.Offset - math.round((attackBtn.Size.X.Offset + 14) * 1.5), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 14) * math.sqrt(3) / 2)),
+			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60,
+				if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60),
+			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset + math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 1.5))
+				else UDim2.new(1, attackBtn.Position.X.Offset - math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 1.5)),
 			Vector2.new(0.5, 0.5))
 		wbtn.Name = "FieldWeapon"
 		wbtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
@@ -11277,10 +11277,10 @@ function FieldScene.start(opts)
 	-- [회피] 반원의 반대 끝점. 공격 확장 터치 영역과 분리한다.
 	do
 		local b = btn(gui, "", Color3.fromRGB(32, 141, 144),
-			UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70,
-				if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70),
-			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - 2 * (attackBtn.Size.X.Offset + 14))
-				else UDim2.new(1, attackBtn.Position.X.Offset - 2 * (attackBtn.Size.X.Offset + 14), 1, attackBtn.Position.Y.Offset),
+			UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 52 else MobileUI.DodgeNormal) else 70,
+				if compactTouch then MobileUI.DodgeCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 52 else MobileUI.DodgeNormal) else 70),
+			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - 2 * (attackBtn.Size.X.Offset + 12))
+				else UDim2.new(1, attackBtn.Position.X.Offset - 2 * math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - (attackBtn.Size.X.Offset + 12)),
 			Vector2.new(0.5, 0.5))
 		b.Name = "FieldDodge"
 		b.Text = ""
@@ -12807,10 +12807,10 @@ function FieldScene.start(opts)
 			return true
 		end
 		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
-			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60,
-				if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60),
-			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset - math.round((attackBtn.Size.X.Offset + 14) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 14) * 0.5))
-			else UDim2.new(1, attackBtn.Position.X.Offset - math.round((attackBtn.Size.X.Offset + 14) * 0.5), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 14) * math.sqrt(3) / 2)),
+			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60,
+				if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60),
+			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset + math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 0.5))
+			else UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - (attackBtn.Size.X.Offset + 12)),
 			Vector2.new(0.5, 0.5))
 		ultimate.Name = "FieldUltimate"
 		ultimate:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
@@ -13092,7 +13092,7 @@ function FieldScene.start(opts)
 				active = input
 				local half = pad.AbsoluteSize.X / 2
 				local vs = workspace.CurrentCamera.ViewportSize
-				local cx = math.clamp(input.Position.X, half + 8, vs.X * 0.5)
+				local cx = math.clamp(input.Position.X, half + 8, math.max(half + 8, vs.X * 0.5 - half - 8))
 				local cy = math.clamp(input.Position.Y, half + 8, vs.Y - half - 8)
 				-- [모바일 이동] 스크린의 원점·안전 영역을 추측하지 않고 실제 패드 중심과 손가락 좌표의 차이만큼 이동한다.
 				local center = pad.AbsolutePosition + pad.AbsoluteSize / 2
