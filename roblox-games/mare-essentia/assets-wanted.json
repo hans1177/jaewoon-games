@@ -1599,7 +1599,6 @@
      "CardArt/ui_cardhub_bg_new_world",
      "CardArt/ui_cardhub_bg_southeast_asia",
      "CardArt/ui_chest_epic",
-     "CardArt/ui_chest_legend",
      "CardArt/ui_chest_rare",
      "CardArt/ui_coin_toss",
      "CardArt/ui_departure_practice",
@@ -2697,6 +2696,7 @@
      "Terrain/field_seville_alhambra",
      "Terrain/field_seville_cathedral",
      "Terrain/field_seville_groves",
+     "Terrain/field_stockholm_mine",
      "Terrain/field_stockholm_skerries",
      "Terrain/field_stockholm_woods",
      "Terrain/field_uppsala_mounds",
@@ -3114,7 +3114,7 @@
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 29,
     "RESOLVE_DYNAMIC_SLOT": 1772,
-    "STATIC_REFERENCE_FOUND": 813
+    "STATIC_REFERENCE_FOUND": 814
    },
    "state": "STATIC_ONLY"
   },
@@ -3127,6 +3127,7 @@
     "CardArt/event_chart_",
     "CardArt/item_box_",
     "CardArt/ui_button_",
+    "CardArt/ui_chest_",
     "CardArt/ui_frame_",
     "CardArt/ui_frame_power_",
     "Cargo/",
@@ -3154,8 +3155,8 @@
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
-     "dynamicPrefixCandidateCount": 359,
-     "literalOrPlacementReferenceCount": 269,
+     "dynamicPrefixCandidateCount": 358,
+     "literalOrPlacementReferenceCount": 270,
      "unresolvedReferenceCount": 0
     },
     "Cargo": {
@@ -3214,7 +3215,7 @@
      "unresolvedReferenceCount": 0
     },
     "Terrain": {
-     "dynamicPrefixCandidateCount": 122,
+     "dynamicPrefixCandidateCount": 123,
      "literalOrPlacementReferenceCount": 149,
      "unresolvedReferenceCount": 0
     },
@@ -3224,7 +3225,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 813,
+   "literalOrPlacementReferenceCount": 814,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 29,
    "unresolvedReferenceKeys": [
@@ -3262,8 +3263,8 @@
  },
  "registry": {
   "used": 389,
-  "registered": 2614,
-  "unused": 2225
+  "registered": 2615,
+  "unused": 2226
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -3302,7 +3303,7 @@
   "rows": {
    "music_battle": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10708",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10716",
     "explicitDemand": false
    },
    "music_harbor": {
@@ -3337,7 +3338,7 @@
    },
    "music_history_war": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10708",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10716",
     "explicitDemand": false
    },
    "music_market": {
@@ -3412,7 +3413,7 @@
    },
    "music_pirate": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10707",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10715",
     "explicitDemand": false
    },
    "music_quest_defeat": {
@@ -3457,27 +3458,27 @@
    },
    "music_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:29669",
+    "staticReference": "src/StarterPlayer/Game.client.luau:30190",
     "explicitDemand": false
    },
    "music_story_palace": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:29464",
+    "staticReference": "src/StarterPlayer/Game.client.luau:29985",
     "explicitDemand": false
    },
    "music_story_ruins": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10707",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10715",
     "explicitDemand": false
    },
    "music_story_storm": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10708",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10716",
     "explicitDemand": false
    },
    "music_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:29334",
+    "staticReference": "src/StarterPlayer/Game.client.luau:29855",
     "explicitDemand": false
    },
    "music_wonder_nature": {
@@ -3492,7 +3493,7 @@
    },
    "sfx_ambience_storm": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5695",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5703",
     "explicitDemand": false
    },
    "sfx_anchor_lower": {
@@ -3502,12 +3503,12 @@
    },
    "sfx_bell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5722",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5730",
     "explicitDemand": false
    },
    "sfx_boarding_draw": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6640",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6648",
     "explicitDemand": false
    },
    "sfx_boarding_shout": {
@@ -3517,7 +3518,7 @@
    },
    "sfx_boarding_slash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6644",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6652",
     "explicitDemand": true
    },
    "sfx_book_turn": {
@@ -3527,12 +3528,12 @@
    },
    "sfx_buy": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:5380",
+    "staticReference": "src/StarterPlayer/Game.client.luau:5664",
     "explicitDemand": false
    },
    "sfx_cannon": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6616",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6624",
     "explicitDemand": false
    },
    "sfx_cannon_reload": {
@@ -3542,17 +3543,17 @@
    },
    "sfx_card_armor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9168",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9176",
     "explicitDemand": false
    },
    "sfx_card_blade": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6642",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6650",
     "explicitDemand": false
    },
    "sfx_card_chain": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6622",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6630",
     "explicitDemand": false
    },
    "sfx_card_coin": {
@@ -3567,12 +3568,12 @@
    },
    "sfx_card_fire": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6618",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6626",
     "explicitDemand": false
    },
    "sfx_card_magic": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9782",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9790",
     "explicitDemand": false
    },
    "sfx_card_page": {
@@ -3587,22 +3588,22 @@
    },
    "sfx_card_ring": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8562",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8570",
     "explicitDemand": false
    },
    "sfx_card_spell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9802",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9810",
     "explicitDemand": false
    },
    "sfx_card_swing": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6648",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6656",
     "explicitDemand": false
    },
    "sfx_card_volley": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6612",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6620",
     "explicitDemand": false
    },
    "sfx_cargo_drop": {
@@ -3642,7 +3643,7 @@
    },
    "sfx_creak": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5718",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5726",
     "explicitDemand": false
    },
    "sfx_deck_step": {
@@ -3652,12 +3653,12 @@
    },
    "sfx_deck_step_alt": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:25795",
+    "staticReference": "src/StarterPlayer/Game.client.luau:26316",
     "explicitDemand": false
    },
    "sfx_equipment_wear": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6633",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6641",
     "explicitDemand": false
    },
    "sfx_error": {
@@ -3667,7 +3668,7 @@
    },
    "sfx_event_danger": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8910",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8918",
     "explicitDemand": false
    },
    "sfx_event_discovery": {
@@ -3687,37 +3688,37 @@
    },
    "sfx_event_war": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8914",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8922",
     "explicitDemand": false
    },
    "sfx_fanfare": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8562",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8570",
     "explicitDemand": false
    },
    "sfx_gull": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5714",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5722",
     "explicitDemand": false
    },
    "sfx_hit": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8010",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8018",
     "explicitDemand": false
    },
    "sfx_horn": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8904",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8912",
     "explicitDemand": false
    },
    "sfx_metal_clash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8668",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8676",
     "explicitDemand": true
    },
    "sfx_naval_cannon": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8082",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8090",
     "explicitDemand": false
    },
    "sfx_naval_hull_hit": {
@@ -3762,12 +3763,12 @@
    },
    "sfx_rope_pull": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6624",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6632",
     "explicitDemand": false
    },
    "sfx_rope_release": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6614",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6622",
     "explicitDemand": false
    },
    "sfx_sail": {
@@ -3777,12 +3778,12 @@
    },
    "sfx_sail_fabric": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5718",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5726",
     "explicitDemand": false
    },
    "sfx_sell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:5387",
+    "staticReference": "src/StarterPlayer/Game.client.luau:5671",
     "explicitDemand": false
    },
    "sfx_ship_cabin_door": {
@@ -3792,7 +3793,7 @@
    },
    "sfx_skill_evade": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6631",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6639",
     "explicitDemand": false
    },
    "sfx_skill_rapid": {
@@ -3802,7 +3803,7 @@
    },
    "sfx_splash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5712",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5720",
     "explicitDemand": false
    },
    "sfx_story_harbor": {
@@ -3812,7 +3813,7 @@
    },
    "sfx_story_library": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:7288",
+    "staticReference": "src/StarterPlayer/Game.client.luau:7595",
     "explicitDemand": false
    },
    "sfx_story_observatory": {
@@ -3832,7 +3833,7 @@
    },
    "sfx_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:29651",
+    "staticReference": "src/StarterPlayer/Game.client.luau:30172",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
@@ -3852,7 +3853,7 @@
    },
    "sfx_waves": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5696",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5704",
     "explicitDemand": false
    },
    "sfx_wind": {
@@ -114826,8 +114827,8 @@
    "siteCount": 592,
    "questBriefCount": 37,
    "planned": 673,
-   "registeredModelRights": 73,
-   "heldUnverified": 69,
+   "registeredModelRights": 74,
+   "heldUnverified": 68,
    "missingOriginal": 531,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
@@ -119132,9 +119133,9 @@
     {
      "siteId": "stockholm_mine",
      "assetKey": "Terrain/field_stockholm_mine",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "stockholm_runes",
@@ -122199,134 +122200,6 @@
      "uncertain": false,
      "subjectMatch": true,
      "targetAssetKey": "Terrain/field_stjohns_banks",
-     "regionalAdaptationRequired": true,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY",
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
-   },
-   {
-    "name": "field_stockholm_mine",
-    "sceneKind": "Terrain",
-    "targets": [
-     "Terrain/field_stockholm_mine"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_stockholm_mine.glb",
-    "directModel": true,
-    "modelMembers": [
-     {
-      "member": "gobkit-free-field_stockholm_mine.glb",
-      "format": "GLB",
-      "bytes": 16264,
-      "sha256": "f406c24ecb5d227f03db42c70b2a5fb8ea8c95c9eba832b251085de8f0708ff4"
-     }
-    ],
-    "sourceSha256": "f406c24ecb5d227f03db42c70b2a5fb8ea8c95c9eba832b251085de8f0708ff4",
-    "bytes": 16264,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://gobkit.com/freebies/environment/TreeLow004.glb",
-    "licenseEvidenceUrl": "https://gobkit.com/api/free",
-    "geometry": {
-     "triangles": 34,
-     "jointCount": 0,
-     "animationCount": 0,
-     "mobileGeometryWithinBudget": false,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "regionalAdaptationRequired": true,
-    "sourceRole": "treelow_004",
-    "sourceProvenanceVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "f406c24ecb5d227f03db42c70b2a5fb8ea8c95c9eba832b251085de8f0708ff4",
-     "triangles": 34,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "306da21a2f2d29cced4a811d47513c2443260a1e2bce89b59cc8b48cbddd8a39",
-       "bytes": 214803
-      },
-      {
-       "name": "rear.png",
-       "sha256": "510979660141ee7e540e06e51325c7cdbdb8acd84c4c1303433e3f1c4e062ba9",
-       "bytes": 212590
-      },
-      {
-       "name": "side.png",
-       "sha256": "758fc01da6494eaf1216bfca64b7a958fc5566140a7c119790af24c40cc6aad4",
-       "bytes": 213453
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "nativeImageCheck": {
-      "state": "MEASURED_NOT_SEMANTIC",
-      "frames": [
-       {
-        "name": "front.png",
-        "sha256": "306da21a2f2d29cced4a811d47513c2443260a1e2bce89b59cc8b48cbddd8a39",
-        "mean": 108.152,
-        "contrast": 13.413,
-        "flat": 0.9028,
-        "flag": "",
-        "colorSignature": "00000201010101020201010101ef03000000000000000000000000000000000000000001010101020102010101ef03000000000000000000000000000000000000010301020101010101010101ee030000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f715a5c716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706a4d4c6b706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f72525a474e736f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71653152391e56726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d33314c32191760716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71611a3449321f3867706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c5456413e6372706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f72734a426f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70675b4460706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "rear.png",
-        "sha256": "510979660141ee7e540e06e51325c7cdbdb8acd84c4c1303433e3f1c4e062ba9",
-        "mean": 107.773,
-        "contrast": 15.403,
-        "flat": 0.9028,
-        "flag": "",
-        "colorSignature": "01010101010201010100010001ef03000000000000000000000000000000000000010101020101010100010101ef03000000000000000000000000000000000001030201010101010100000001ef030000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f725451726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f3d316a706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f725c3b2249736f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716432391d1b68706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7067273232150634726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7065434d2e161d2367706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7072723a336f6e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f72443a6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70654a365d716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "side.png",
-        "sha256": "758fc01da6494eaf1216bfca64b7a958fc5566140a7c119790af24c40cc6aad4",
-        "mean": 108.454,
-        "contrast": 12.768,
-        "flat": 0.9028,
-        "flag": "",
-        "colorSignature": "00010101010101010101010101ef04000000000000000000000000000000000000000001010101010101010101ef04000000000000000000000000000000000000010202010101010101010101ee040000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706965706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7157456f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706b4a3756726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f715654392b6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70684165351248736f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71453c6d37131665706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70672c435a3e4d4d67706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d67704e437472706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70715f52716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706b534064706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6d6d6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       }
-      ],
-      "semanticVerified": false,
-      "registrationApproved": false,
-      "referenceComparison": [],
-      "learningScope": "PIXEL_REFERENCE_ONLY"
-     },
-     "runId": "47156180976",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "e1d97a845ae770d840373c96e3da305d2a1d2279",
-     "sourceMemberSha256": "f406c24ecb5d227f03db42c70b2a5fb8ea8c95c9eba832b251085de8f0708ff4",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "model": "gemini-3.6-flash",
-     "provider": "gemini:gemini-3.6-flash",
-     "frameSha256": [
-      "306da21a2f2d29cced4a811d47513c2443260a1e2bce89b59cc8b48cbddd8a39",
-      "510979660141ee7e540e06e51325c7cdbdb8acd84c4c1303433e3f1c4e062ba9",
-      "758fc01da6494eaf1216bfca64b7a958fc5566140a7c119790af24c40cc6aad4"
-     ],
-     "responseSha256": "69fb11f852e9090ae5141b4b68ea9c2d8542f957c52b0f2c3ba54ac7cc9b2854",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "subjectMatch": true,
-     "targetAssetKey": "Terrain/field_stockholm_mine",
      "regionalAdaptationRequired": true,
      "reviewScope": "SOURCE_OBSERVATION_ONLY",
      "nativeRuntimeVerified": false
