@@ -110,7 +110,17 @@ function K.duelFoe(D: any, state: any, questId: any): any
 	if not leader or not faction or not B.Factions[faction] then
 		return nil
 	end
-	return { faction = faction, leader = quest.leaderId, questId = quest.id }
+	local route = quest.cardAcquisitionRegion and D.Quests.CardAcquisition.ByQuest[quest.id]
+	local theme = route and route.story and B.StorySeries[route.reward]
+	local storyDeck
+	if theme then
+		storyDeck = {}
+		for i = 3, #theme do
+			local id = theme[i]
+			if B.Units[id] or B.Specials[id] then table.insert(storyDeck, id) end
+		end
+	end
+	return { faction = faction, leader = quest.leaderId, questId = quest.id, storyDeck = storyDeck }
 end
 
 function K.recordDuelWin(state: any, leaderId: string)

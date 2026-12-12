@@ -831,7 +831,7 @@ local CardAcquisition = require(script.Parent.CardAcquisition)
 for _, route in CardAcquisition.Challenges do
 	local region = route.region
 	table.insert(Quests, {
-		id = CardAcquisition.questId(region), name = route.name, summary = "항해 · 교역 · 지상 탐험 · 해전 · 진영 대결",
+		id = route.id, name = route.name, summary = "항해 · 교역 · 지상 탐험 · 해전 · 진영 대결",
 		kind = "duel_leader", amount = CardAcquisition.Completed, portId = route.port, leaderId = route.leader, duelFaction = region,
 		cardAcquisitionRegion = region, battleCardRewardId = route.reward, afterPrologue = true, difficulty = 4,
 		rewardCoins = 0, rewardFame = 0, rewardXp = 0,

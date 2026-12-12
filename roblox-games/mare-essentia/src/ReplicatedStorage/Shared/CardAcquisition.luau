@@ -1,5 +1,5 @@
 --!nonstrict
--- Card acquisition reference. Quest definitions are built from the same six authored challenges.
+-- Card acquisition reference. Quest definitions are built from authored routes; native battle cards only.
 -- Neither the catalogue nor the window grants anything.
 local A = {}
 A.Challenges = {
@@ -15,9 +15,24 @@ A.Challenges = {
 		relay = "singapore", good = "cloves", site = "singapore_strait", hunt = "escort", enemy = "싱가포르 해협의 상선 호위", qty = 3 },
 	{ region = "africa", port = "alexandria", leader = "hannibal", reward = "af_24", name = "나일 하구의 석판",
 		relay = "tunis", good = "dates", site = "tunis_ruins2", hunt = "fort", enemy = "튀니스 해안 요새 포대", qty = 4 },
+	{ key = "europe_quixote", story = "Don Quixote", region = "europe", port = "barcelona", leader = "charlemagne", reward = "eu_55", name = "돈키호테",
+		relay = "seville", good = "wool", site = "seville_groves", hunt = "pirate", enemy = "세비야 항로 해적선", qty = 2 },
+	{ key = "europe_musketeers", story = "The Three Musketeers", region = "europe", port = "london", leader = "napoleon", reward = "eu_48", name = "달타냥과 삼총사",
+		relay = "la_rochelle", good = "wool", site = "la_rochelle_towers", hunt = "escort", enemy = "라로셸 쌍탑 부두 상선 호위", qty = 2 },
+	{ key = "europe_hamelin", story = "Hamelin", region = "europe", port = "copenhagen", leader = "charlemagne", reward = "eu_52", name = "하멜른",
+		relay = "hamburg", good = "fish", site = "hamburg_speicher", hunt = "supply", enemy = "함부르크 창고 앞 무장 보급선", qty = 2 },
+	{ key = "europe_caesar", story = "Caesar", region = "europe", port = "ajaccio", leader = "caesar", reward = "eu_59", name = "카이사르",
+		relay = "naples", good = "timber", site = "pompeii_ruins", hunt = "fort", enemy = "나폴리 해안 요새 포대", qty = 3 },
 }
-A.ByRegion = {}
-for _, r in A.Challenges do A.ByRegion[r.region] = r end
+A.ByRegion, A.ByQuest, A.ByStory = {}, {}, {}
+function A.questId(key)
+	return "q_card_continent_" .. key
+end
+for _, r in A.Challenges do
+	r.id = A.questId(r.key or r.region)
+	A.ByQuest[r.id] = r
+	if r.story then A.ByStory[r.story] = r else A.ByRegion[r.region] = r end
+end
 A.Voyage, A.Cargo, A.Ground, A.Naval, A.Duel = 0, 1, 2, 3, 4
 A.Completed = 5
 A.Bands = {
@@ -28,16 +43,15 @@ A.BandNames.basic = "일반"
 A.RegionNames = { europe = "유럽", east_asia = "동아시아", new_world = "신대륙", middle_east = "중동", southeast_asia = "남·동남아", africa = "아프리카", lost = "미지의 땅", shared = "공통" }
 A.Prefix = { europe = "eu", east_asia = "ea", new_world = "nw", middle_east = "me", southeast_asia = "sa", africa = "af", lost = "lo" }
 
-function A.questId(region)
-	return "q_card_continent_" .. region
-end
-
 function A.stories(bc, cb, region)
 	local out, used = {}, {}
 	for id, story in bc.StorySeries do
-		if cb.continentOf(id) == region and not used[story[2]] then
+		-- Story origin is independent of deck eligibility: neutral literature still lives in its authored story.
+		local prefix = string.match(id, "^(%a%a)_%d%d$")
+		local authored = (prefix and cb.CONTINENT_PREFIX[prefix]) or (bc.Leaders[id] and bc.Leaders[id].faction)
+		if authored == region and not used[story[2]] then
 			used[story[2]] = true
-			table.insert(out, { name = story[1], key = story[2], series = story })
+			table.insert(out, { name = story[1], key = story[2], series = story, route = A.ByStory[story[2]] })
 		end
 	end
 	table.sort(out, function(a, b) return a.key < b.key end)
@@ -91,8 +105,9 @@ function A.catalog(ctx, view)
 	local rows, indexes = {}, {}
 	for _, group in { bc.Units, bc.Specials } do
 		for id, d in group do
+			if d.knowledge then continue end
 			local fixed, boss = byReward[id], bossByCard[id]
-			local grade = A.grade(d, boss)
+			local grade = A.grade(d, boss) or (cb.isBasicReward(id) and "basic")
 			if not grade or indexes[id] then continue end
 			local count = tonumber(owned[id]) or 0
 			local status, questView
@@ -115,7 +130,8 @@ function A.catalog(ctx, view)
 				owned = count, source = origin, note = note, questId = origin == "quest" and fixed.id or nil,
 				questStatus = status, progress = questView and questView.progress,
 				amount = fixed and fixed.amount, portId = fixed and fixed.portId or (boss and boss.portIds[1]),
-				route = fixed and A.ByRegion[fixed.cardAcquisitionRegion],
+				route = fixed and A.ByQuest[fixed.id],
+				bossId = boss and boss.id,
 			})
 		end
 	end

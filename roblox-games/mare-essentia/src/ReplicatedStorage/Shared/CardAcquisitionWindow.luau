@@ -155,7 +155,7 @@ local function pathBlock(list, row, view, ctx, accent, compact)
 		local caption = ""
 		local function go(id)
 			caption = ctx.Ports.Ports[id].name .. " 방향"
-			actionFn = function() ctx.onNavigate(id, row.region, i) end
+			actionFn = function() ctx.onNavigate(id, row.region, i, row.questId) end
 		end
 		if current then
 			if progress == A.Completed then
@@ -185,7 +185,7 @@ local function pathBlock(list, row, view, ctx, accent, compact)
 				caption, actionFn = "해상맵 출격", function() ctx.onRouteAction("Hunt", row, i) end
 			end
 		end
-		if progress == A.Completed and not done then status.Text = "보상 수령 가능" end
+		if i == 5 and progress == A.Completed and not done then status.Text = "보상 수령 가능" end
 		actionButton.Text, actionButton.Visible = caption, actionFn ~= nil
 	end
 	for i, xy in MAP_POINTS do
@@ -223,7 +223,8 @@ function Window.mount(root, ctx)
 	local region = ctx.initialRegion or (view.cardbook or {}).faction or "europe"
 	if not table.find(regions, region) then region = "europe" end
 	local grade, page, tab = "all", 1, ctx.initialTab or "quests"
-	local storyKey
+	local initialRoute = ctx.initialQuest and A.ByQuest[ctx.initialQuest]
+	local storyKey = initialRoute and initialRoute.story
 	local shell = block(root, "CardAcquisitionCentre", UDim2.new(), UDim2.fromScale(1, 1), BACK)
 	local header = block(shell, "CardAcquisitionHeader", UDim2.new(), UDim2.new(1, 0, 0, 55), PANEL)
 	label(header, "카드 획득", UDim2.fromOffset(12, 0), UDim2.new(1, -104, 1, 0), 24, true)
@@ -289,6 +290,7 @@ function Window.mount(root, ctx)
 		end
 		local route = A.ByRegion[region]
 		if route then storyButton(route.name,"") end
+		if region == "lost" then storyButton("바다 전설 · 두목","bosses") end
 		for _, story in A.stories(ctx.BC,ctx.CB,region) do
 			storyButton(story.name,story.key)
 			if storyKey == story.key then series = story end
@@ -302,17 +304,52 @@ function Window.mount(root, ctx)
 		end
 		local rows = {}
 		for _, row in A.catalog(ctx, view) do
-			if row.region == region and (not series or table.find(series.series, row.id)) and (grade == "all" or row.grade == grade) then table.insert(rows, row) end
+			local inStory = if series then table.find(series.series, row.id) ~= nil
+				elseif storyKey == "bosses" then row.source == "boss" else row.region == region
+			if inStory and (grade == "all" or row.grade == grade) then table.insert(rows, row) end
 		end
 		local list = scroll(main, "CardAcquisitionList", UDim2.fromOffset(0, 162), UDim2.new(1, 0, 1, -210))
 		layout(list, 5)
 		-- The region path is a short connected sequence, separate from the reference cards below.
-		local regionQuest = A.questId(region)
-		if not series then
-			for _, row in A.catalog(ctx,view) do
-				if row.questId == regionQuest then pathBlock(list,row,view,ctx,accent,width < 690); break end
+		local routeQuest = if series then (series.route and series.route.id) else A.questId(region)
+		if storyKey == "bosses" then
+			local f = block(list,"IndependentBossActivities",UDim2.new(),UDim2.new(1,-5,0,173),PANEL)
+			f.LayoutOrder = -5
+			round(f,7)
+			label(f,"바다 전설 · 독립 두목 활동",UDim2.fromOffset(8,3),UDim2.new(1,-16,0,24),16,true)
+			local i = 0
+			for _, row in rows do
+				if row.source ~= "boss" then continue end
+				i += 1
+				local boss
+				for _, info in view.bosses or {} do if info.id == row.bossId then boss = info; break end end
+				local here = view.player and view.player.portId
+				local localBoss = boss and table.find(boss.ports,here)
+				local prefix = if row.owned > 0 then "획득 완료" elseif localBoss then (boss.blocked or "출격 가능") else "지정 항구"
+				local port = ctx.Ports.Ports[row.portId]
+				local y = 28 + (i-1)*46
+				local icon = block(f,"BossActivity_"..row.bossId,UDim2.fromOffset(7,y+3),UDim2.fromOffset(33,33),BACK)
+				round(icon,15)
+				if not (ctx.activityIcon and ctx.activityIcon(icon,"boss")) then
+					local lbl = label(icon,"♜",UDim2.new(),UDim2.fromScale(1,1),19,true)
+					lbl.TextXAlignment = Enum.TextXAlignment.Center
+				end
+				label(f,(boss and boss.name or row.name) .. " · " .. prefix,UDim2.fromOffset(47,y),UDim2.new(1,-137,0,37),13,true)
+				if row.owned == 0 and localBoss and not boss.blocked then
+					button(f,"ChallengeActualBoss","도전",UDim2.new(1,-83,0,y),UDim2.fromOffset(76,42),accent,function()
+						ctx.onBoss(row.bossId)
+					end)
+				elseif row.owned == 0 and not localBoss and port then
+					button(f,"NavigateBossPort",port.name,UDim2.new(1,-83,0,y),UDim2.fromOffset(76,42),accent,function()
+						ctx.onNavigate(row.portId,"lost")
+					end)
+				end
 			end
-		else
+		elseif routeQuest then
+			for _, row in A.catalog(ctx,view) do
+				if row.questId == routeQuest then pathBlock(list,row,view,ctx,accent,width < 690); break end
+			end
+		elseif series then
 			local pending = label(list, series.name .. " · 확정 이야기 항로 준비 중", UDim2.new(), UDim2.new(1,-6,0,29), 14, true)
 			pending.LayoutOrder = -5
 		end

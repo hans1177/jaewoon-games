@@ -333,7 +333,7 @@ return function(D, S)
 	local function cardStep(state, id, step, expectedPort)
 		local acq = D.Quests.CardAcquisition
 		local quest = type(id) == "string" and D.Quests.ById[id]
-		local route = quest and quest.cardAcquisitionRegion and acq.ByRegion[quest.cardAcquisitionRegion]
+		local route = quest and quest.cardAcquisitionRegion and acq.ByQuest[id]
 		if not route or not D.CardBook.def(quest.battleCardRewardId) or state.quests.done[id]
 			or not visible(state, quest) then return nil end
 		local a = state.quests.active[id]
