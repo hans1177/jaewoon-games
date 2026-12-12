@@ -2884,7 +2884,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         sourceLicense=candidate;
       }
     }
-    if (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || externalR15Item || portOriginalModel || townOriginal || discoveryBird || reviewedAnimal || harborAnimalOriginal || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_')))) {
+    if (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || externalR15Item || portOriginalModel || townOriginal || discoveryBird || reviewedAnimal || harborAnimalOriginal || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || f === 'field_london_fields.glb'))) {
       try { sourceLicense = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', dir, sourceFileName + '.license.json'), 'utf8')); }
       catch (error) { if (error.code !== 'ENOENT') throw error; }
       // [검증 대기 원본 보호] 3D 도시 파생 모델은 CC0 원본 기록만 있고 검수·등록이
@@ -2897,17 +2897,25 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         console.log('SKIP_PENDING_UNVERIFIED_PORT_MODEL', f);
         continue;
       }
-      // Owner-approved project originals: exact near-sea keys only. No Studio precondition.
-      if (kind === 'Naval' && sourceLicense?.source === 'owner-directed-original-naval-scenery') {
+      // Owner-approved project originals: exact near-sea keys only. No Studio precondition; two exact new gap assets use the same guard.
+      const originalFieldBackdrop = kind === 'Terrain' && f === 'field_london_fields.glb';
+      const originalNavalBackdrop = kind === 'Naval' && sourceLicense?.source === 'owner-directed-original-naval-scenery';
+      if (originalNavalBackdrop || originalFieldBackdrop || (kind === 'Naval' && f === 'sea_north_sea_far.glb')) {
         const allowed = new Set(['sea_baltic_near.glb', 'sea_biscay_near.glb', 'sea_arabian_near.glb', 'sea_malacca_near.glb', 'sea_caribbean_near.glb', 'sea_japan_sea_near.glb', 'sea_malabar_near.glb', 'sea_north_atlantic_america_near.glb', 'sea_pacific_south_america_near.glb']);
         const ownerApprovedBackdropBatch = new Set(["sea_malacca_far.glb","sea_red_sea_far.glb","sea_brazil_far.glb","sea_brazil_mid.glb","sea_cape_far.glb","sea_cape_mid.glb","sea_caribbean_far.glb","sea_channel_far.glb","sea_gulf_mexico_far.glb","sea_med_east_far.glb","sea_med_east_mid.glb","sea_med_west_far.glb","sea_north_pacific_far.glb","sea_pacific_south_america_far.glb","sea_south_china_far.glb","sea_south_pacific_far.glb"]);
-        const ownerScope = allowed.has(sourceFileName) && sourceLicense.ownerDirective === '2026-12-11-near-sea-registration'
-          || ownerApprovedBackdropBatch.has(sourceFileName) && sourceLicense.ownerDirective === '2026-12-12-battle-backdrop-registration';
+        const ownerScope = allowed.has(sourceFileName) && sourceLicense?.ownerDirective === '2026-12-11-near-sea-registration'
+          || ownerApprovedBackdropBatch.has(sourceFileName) && sourceLicense?.ownerDirective === '2026-12-12-battle-backdrop-registration'
+          || originalNavalBackdrop && sourceFileName === 'sea_north_sea_far.glb'
+            && sourceLicense?.ownerDirective === '2026-12-12-backdrop-gaps'
+            && sourceLicense.sourceSha256 === 'd0f6450811adf493c1975a0c48ca6f471cf98dd1981889f5c832120800697edb'
+          || originalFieldBackdrop && sourceLicense?.source === 'owner-directed-original-field-scenery'
+            && sourceLicense.ownerDirective === '2026-12-12-backdrop-gaps'
+            && sourceLicense.sourceSha256 === 'f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8';
         const file = path.join(ROOT, 'assets', dir, sourceFileName);
         const bytes = await fs.readFile(file);
         const digest = crypto.createHash('sha256').update(bytes).digest('hex');
         const blob = crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
-        if (compressedGlb || !ownerScope || sourceLicense.license !== 'PROJECT_ORIGINAL_ART'
+        if (compressedGlb || !ownerScope || sourceLicense?.license !== 'PROJECT_ORIGINAL_ART'
             || sourceLicense.projectOriginal !== true || sourceLicense.derived !== false
             || sourceLicense.registrationStatus !== 'OWNER_APPROVED_REGISTRATION'
             || sourceLicense.sourceSha256 !== digest || sourceLicense.sourceGitBlobSha1 !== blob
@@ -3264,7 +3272,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       // [실제 Studio 검증] Goods/Menu/Portraits 모두 ImageLabel에서 사용한다. Decal 번호는 Client에서 로딩되지 않았다.
       // 실패 원본을 재업로드하지 않고 승인된 기존 PNG/JPG로 Image 자산을 발급한다.
       assetType: image ? 'Image' : 'Model',
-      license: (reviewedDropboxImage || ownerOriginalBoss) ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_')))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
+      license: (reviewedDropboxImage || ownerOriginalBoss) ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || f === 'field_london_fields.glb'))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && ['parchment_grain.png', 'leather_grain.png', 'naval_skill.png', 'naval_fire.png', 'naval_speed.png', 'field_attack.png', 'field_dodge.png', 'field_weapon.png', 'ui_icon_card_battle_1.png', 'ui_icon_card_battle_2.png', 'ui_frame_leader.png'].includes(f) ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && f.startsWith('vfx_') ? 'CC0-1.0'
         : kind === 'Portraits' && f.startsWith('scholar_') ? 'PUBLIC-DOMAIN'
