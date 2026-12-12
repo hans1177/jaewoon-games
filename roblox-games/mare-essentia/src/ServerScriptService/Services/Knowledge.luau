@@ -103,6 +103,12 @@ return function(D, S)
 		end
 		local reporter = if general then "항구 서재" else scholar.name
 		local discs = if general then {} else scholarDisciplines(scholar)
+		state.reported=state.reported or {}
+		local exact = if type(p.cardId)=="string" then K.ById[p.cardId] else nil
+		if p.cardId~=nil and not exact then return false,"보고할 지식을 확인할 수 없어요" end
+		if exact and (K.status(state,exact)~="ready" or (not general and not table.find(discs,exact.disc))) then
+			return false,"이 지식은 아직 보고할 수 없어요"
+		end
 		if not general and #discs == 0 then
 			return false, "이 학자는 보고를 받지 않아요"
 		end
@@ -115,7 +121,7 @@ return function(D, S)
 		for _ = 1, #K.Nodes do
 			local progressed = false
 			for _, node in K.Nodes do
-				if not state.reported[node.id] and (general or table.find(discs, node.disc)) and K.status(state, node) == "ready" then
+				if (not exact or node.id==exact.id) and not state.reported[node.id] and (general or table.find(discs, node.disc)) and K.status(state, node) == "ready" then
 					state.reported[node.id] = true
 					progressed = true
 					if S.Econ and S.Econ.teach then

@@ -709,7 +709,7 @@ return function(D, S)
 							break
 						end
 					end
-					fieldStory = { cardId = q.cardId, name = q.name, lead = q.leadSource or "현장 기록",
+					fieldStory = { questId = q.id, cardId = q.cardId, name = q.name, lead = q.leadSource or "현장 기록",
 						problem = q.problem or q.story or q.summary, nextName = nextName }
 				end
 				for _, cardId in site.pool do
@@ -807,10 +807,26 @@ return function(D, S)
 		-- 퀘스트
 		view.quests = { active = {}, available = {}, doneCount = 0, otherPortDeliver = 0, done = {} }
 		local goals = {}
-		local clues, storyRewards = {}, {}
-		view.cardAcquisition = {goals=goals,clues=clues,rewards=storyRewards,prologue=state.quests.done["pr_" .. tostring(state.nationId) .. "_4"]==true}
+		local clues,storyRewards,portStories,storyGates={}, {}, {}, {}
+		view.cardAcquisition = {goals=goals,clues=clues,rewards=storyRewards,portStories=portStories,gates=storyGates,prologue=state.quests.done["pr_" .. tostring(state.nationId) .. "_4"]==true}
 		for _, quest in D.Quests.Quests do
 			if quest.discoveryClue then clues[quest.id]=S.Quest.discoveryClueMet(state,quest) end
+			if quest.portId==port.id and D.Quests.CardAcquisition.isPortRequest(quest) and not quest.cardAcquisitionGoal then
+				local allow,reason=S.Quest.visible(state,quest)
+				local status=if state.quests.done[quest.id] then "done" elseif state.quests.active[quest.id] then "active" elseif allow then "available" else "locked"
+				if status=="active" or status=="available" then
+					table.insert(portStories,{id=quest.id,name=quest.name,speaker=quest.speaker,status=status})
+				elseif status=="locked" and reason then storyGates[quest.id]=reason end
+			end
+		end
+		local finalCard="nav_star_compass"
+		local reportNode=D.KnowledgeTree.ById[finalCard]
+		if reportNode then
+			local status,missing=D.KnowledgeTree.status(state,reportNode)
+			local names={}
+			for _, id in missing do if D.Cards.ById[id] then table.insert(names,D.Cards.ById[id].name) end end
+			view.cardAcquisition.report={id=finalCard,status=status,need=table.concat(names," · "),
+				facility=D.Facilities.has("scholar",state.portId,S.Harbor.level(state))==true}
 		end
 		for id, active in state.quests.active do
 			local quest = D.Quests.ById[id]
@@ -906,7 +922,7 @@ return function(D, S)
 						end
 					end
 				end
-				local previousId = q.after
+				local previousId = q.storyAfter or q.after
 				if not previousId and q.afterAny then
 					for _, id in q.afterAny do if state.quests.done[id] then previousId = id break end end
 				end
@@ -1014,10 +1030,11 @@ return function(D, S)
 		for _, q in D.Quests.Quests do
 			if q.routeId then routeIds[q.routeId] = true end
 			if q.exploreSite and not state.quests.done[q.id] and (not q.after or state.quests.done[q.after])
+				and (not D.Quests.CardAcquisition.isPortRequest(q) or state.quests.active[q.id] or S.Quest.visible(state,q))
 				and (not q.chapter or S.Quest.visible(state, q)) then
 				local destination = D.Ports.Ports[q.portId]
 				table.insert(view.quests.fieldRoutes, {
-					name = q.name, grade = D.Quests.Grade(q),
+					id=q.id,name=q.name,grade=D.Quests.Grade(q),
 					port = destination and destination.name or q.portId,
 					summary = q.summary, here = q.portId == state.portId,
 					routeId = q.routeId, routeName = q.routeName, leadSource = q.leadSource,

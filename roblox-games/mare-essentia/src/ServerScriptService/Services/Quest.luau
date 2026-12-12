@@ -27,7 +27,7 @@ return function(D, S)
 	end
 
 	local function isAuto(quest)
-		if quest.starterGiver or quest.cardAcquisitionRegion then return false end -- 현지에서 수락한 뒤 판정한다.
+		if quest.starterGiver or D.Quests.CardAcquisition.isPortRequest(quest) then return false end -- 현지에서 명시적으로 수락한다.
 		-- 이야기 전투는 현재 장의 작전·대결을 시작해야 진행된다.
 		if quest.chapter and (quest.kind == "war_clear" or quest.kind == "duel_leader") then return false end
 		return AUTO_KINDS[quest.kind] == true
@@ -246,7 +246,22 @@ return function(D, S)
 
 	-- 동료 전용 퀘스트는 호감도가 모자라면 아직 보이지 않는다
 	local function visible(state, quest)
+		if D.Quests.CardAcquisition.isPortRequest(quest) and not state.quests.active[quest.id] and state.portId~=quest.portId then
+			return false,"지정 항구에서 의뢰를 직접 받아 주세요"
+		end
 		if quest.discoveryClue and not discoveryClueMet(state,quest) then return false,"먼저 현장에서 이야기의 단서를 발견해 주세요" end
+		if quest.storyAfter and not state.quests.active[quest.id] and not state.quests.done[quest.id] and not state.quests.done[quest.storyAfter] then
+			local previous=D.Quests.ById[quest.storyAfter]
+			return false,"먼저 완료: "..(previous and previous.name or "앞 이야기")
+		end
+		if quest.exploreSite and quest.cardId and D.Quests.CardAcquisition.isLinkedQuest(quest) and not state.quests.active[quest.id]
+			and not state.discovered[quest.cardId] then
+			local card=D.Cards.ById[quest.cardId]
+			if card and card.research then
+				local reason=S.Discovery.cardBlockReason(state,card)
+				if reason then return false,reason end
+			end
+		end
 		-- 기존 서막을 이미 마친 선장에게 새 입문 의뢰를 강제하지 않는다. 시작한 갈래는 계속 진행한다.
 		if quest.starterGiver and not quest.after and not state.quests.active[quest.id]
 			and state.quests.done["pr_" .. tostring(state.nationId) .. "_4"] then return false, "서막을 이미 마쳤어요" end
@@ -389,7 +404,17 @@ return function(D, S)
 	local function recordCardGround(state, questId, siteId)
 		local route, a = cardStep(state, questId, "Ground", "relay")
 		if not route or route.site ~= siteId then return false end
-		return D.Quests.CardAcquisition.recordStep(route,a,"Ground")
+		local acquisition=D.Quests.CardAcquisition
+		local recorded=acquisition.recordStep(route,a,"Ground")
+		if recorded and route.key=="europe_quixote" and route.goal~=true then
+			local q=D.Quests.ById[questId]
+			if q then
+				state._scenes=state._scenes or {}
+				table.insert(state._scenes,sceneMeta({kind="turning",name="풍차가 먼저 신호를 보냈다",
+					text=acquisition.FeaturedStory.DonQuixote.Ground,npc="산초",summary=q.summary},q))
+			end
+		end
+		return recorded
 	end
 
 	local function cardNavalRoute(state, questId, huntKind)
@@ -450,6 +475,7 @@ return function(D, S)
 				end
 			end
 		end
+		if quest.id=="q_card_continent_europe_quixote" then ending=D.Quests.CardAcquisition.FeaturedStory.DonQuixote.ending end
 		if #following > 0 then
 			ending ..= "\n연계 의뢰 안내\n" .. table.concat(following, "\n")
 		end
@@ -551,7 +577,7 @@ return function(D, S)
 				if not state.quests.done[quest.id] and visible(state, quest) then
 					local a = state.quests.active[quest.id]
 					-- 장 이야기는 이전 단계 완료 시 일지에 바로 올라간다. 기존 동시 진행 한도는 유지한다.
-					if quest.chapter and not a and countActive(state) < MAX_ACTIVE then
+					if quest.chapter and not D.Quests.CardAcquisition.isPortRequest(quest) and not a and countActive(state) < MAX_ACTIVE then
 						a = acceptRecord(state, quest)
 						local hook = storyOf(quest)
 						table.insert(msgs, "다음 이야기: 「" .. quest.name .. "」\n" .. hook)
@@ -586,7 +612,7 @@ return function(D, S)
 		end
 		local pick = nil
 		for _, quest in D.Quests.Quests do
-			if not state.quests.done[quest.id] and not state.quests.active[quest.id] and not quest.starterGiver and not quest.cardAcquisitionRegion and not isAuto(quest) and visible(state, quest)
+			if not state.quests.done[quest.id] and not state.quests.active[quest.id] and not quest.starterGiver and not D.Quests.CardAcquisition.isPortRequest(quest) and not isAuto(quest) and visible(state, quest)
 				and (quest.kind ~= "deliver" or quest.portId == state.portId) then
 				if quest.companionId then
 					if quest.companionId == personId then
