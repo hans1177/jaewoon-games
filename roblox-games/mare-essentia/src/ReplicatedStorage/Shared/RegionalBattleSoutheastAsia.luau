@@ -2,6 +2,10 @@
 -- Standalone regional stories. Person, dialogue and conflicts are original game fiction.
 -- Neither a scene opening nor reading the ledger buys, activates or grants a card.
 -- Both rewards are native battle definitions; the shared earned/locked reward path owns payout.
+-- These are gameplay stages, not two-part asset keys.
+local CARGO = "Cargo"
+local GROUND = "Ground"
+local VOYAGE = "Voyage"
 return {
 	{
 		key = "southeast_asia_vietnam_hoi_an_porcelain",
@@ -18,7 +22,7 @@ return {
 		observation = "relic_lacquer_box",
 		leader = "tranhungdao", -- Valid roster metadata; this route has no duel or leader scene.
 		reward = "sa_11",
-		steps = { "Cargo", "Ground" },
+		steps = { CARGO, GROUND },
 		difficulty = 2,
 		summary = "호이안에 도자기 2개를 인계하고 옛 거리에서 칠기 상자 기록을 확인한다.",
 		opening = "호이안의 등불 장인 란은 수리비 대신 그릇 두 점을 맡았다. 도매상은 자기 이름을 먼저 쓰라며 인수증을 밀었다. 뒷골목에서 그릇을 포장한 집들의 이름은 어디에도 없었다.",
@@ -41,7 +45,7 @@ return {
 		observation = "site_ayutthaya",
 		leader = "rajaraja", -- Valid roster metadata; this route has no duel or leader scene.
 		reward = "sa_08",
-		steps = { "Ground", "Voyage", "Cargo" },
+		steps = { GROUND, VOYAGE, CARGO },
 		difficulty = 2,
 		summary = "방콕 사원에서 아유타야 관련 기록을 확인한 뒤 말라카로 항해해 쌀 3개를 납품한다.",
 		opening = "시암의 사공 말리에게는 선창 하나와 운송 장부 한 권이 있었다. 큰 상단은 돈을 더 얹을 테니 쌀부터 자기 창고에 내리라고 했다. 말리가 먼저 약속한 곳은 장부 맨 아래에 적힌 작은 공동 창고였다.",
