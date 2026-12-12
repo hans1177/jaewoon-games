@@ -13006,38 +13006,11 @@ function FieldScene.start(opts)
 		ultimate.TextSize = if visualMobile then 11 else 13
 		ultimate.TextYAlignment = Enum.TextYAlignment.Bottom
 		ultimate:SetAttribute("SkillFullName", "무기 필살기")
-		do
-			-- 지상기 전용 금빛 섬광. 이전 해전 기술 이미지나 버튼은 겹쳐 만들지 않는다.
+		if ButtonFx then
 			local dial = Instance.new("Frame")
 			dial.Name = "FieldUltimateSigil"
-			dial.AnchorPoint = Vector2.new(0.5, 0.5)
-			dial.Position = UDim2.fromScale(0.5, 0.40)
-			dial.Size = UDim2.fromScale(0.57, 0.57)
-			dial.BackgroundColor3 = Color3.fromRGB(64, 25, 21)
-			dial.BorderSizePixel = 0
-			dial.ZIndex = ultimate.ZIndex + 3
-			dial.Parent = ultimate
-			Instance.new("UICorner", dial).CornerRadius = UDim.new(1, 0)
-			local rim = Instance.new("UIStroke", dial)
-			rim.Color, rim.Thickness = Color3.fromRGB(231, 159, 86), 1.4
-			local function facet(name, x, y, w, h, angle, tint, level)
-				local f = Instance.new("Frame")
-				f.Name, f.AnchorPoint = name, Vector2.new(0.5, 0.5)
-				f.Position, f.Size = UDim2.fromScale(x, y), UDim2.fromScale(w, h)
-				f.Rotation, f.BorderSizePixel, f.BackgroundColor3 = angle, 0, tint
-				f.ZIndex, f.Parent = dial.ZIndex + level, dial
-				return f
-			end
-			local gold = Color3.fromRGB(244, 194, 104)
-			local light = Color3.fromRGB(255, 238, 192)
-			facet("GoldVerticalRay", 0.5, 0.5, 0.15, 0.74, 0, gold, 1)
-			facet("GoldHorizontalRay", 0.5, 0.5, 0.74, 0.15, 0, gold, 1)
-			facet("AmberGem", 0.5, 0.5, 0.30, 0.30, 45, gold, 2)
-			facet("GemCore", 0.5, 0.46, 0.17, 0.17, 45, light, 3)
-			for i = 0, 3 do
-				local a = math.rad(i * 90 + 45)
-				facet("SmallSpark", 0.5 + math.cos(a)*0.33, 0.5 + math.sin(a)*0.33, 0.11, 0.11, 45, light, 2)
-			end
+			ButtonFx.ultimate(ultimate, dial, AssetIds["Menu/field_ultimate"])
+			ButtonFx.ultimateState(ultimate, "charging", 0)
 		end
 		bindPress(ultimate, function()
 			if finished or pl.hp <= 0 or support.ultimate < 100 or os.clock() < support.nextUltimate then return end
@@ -13217,24 +13190,19 @@ function FieldScene.start(opts)
 				member.status:SetAttribute("SupportNextSkill", id or "")
 			end
 			if ButtonFx then
-				if pl.hp <= 0 then ButtonFx.state(ultimate, "locked", "사용 불가")
+				if pl.hp <= 0 then ButtonFx.ultimateState(ultimate, "locked")
 				elseif now < support.nextUltimate then
-					ButtonFx.state(ultimate, "cooldown", "재사용 대기", 1 - (support.nextUltimate - now) / 18)
+					ButtonFx.ultimateState(ultimate, "cooldown", 1 - (support.nextUltimate - now) / 18)
 				elseif support.ultimate < 100 then
-					ButtonFx.state(ultimate, "charging", string.format("필살 %d%%", math.floor(support.ultimate)), support.ultimate / 100)
-				else ButtonFx.state(ultimate, "ready", "필살 가능") end
+					ButtonFx.ultimateState(ultimate, "charging", support.ultimate / 100)
+				else ButtonFx.ultimateState(ultimate, "ready") end
 			else
-				ultimate.Text = if support.ultimate >= 100 and now >= support.nextUltimate then "필살기!" else string.format("필살 %d%%", math.floor(support.ultimate))
+				ultimate.Text = if pl.hp <= 0 then "사용 불가" elseif now < support.nextUltimate then "재사용 대기"
+					elseif support.ultimate >= 100 then "필살 가능" else "필살 충전"
 			end
 			ultimate:SetAttribute("UltimateRank", pl.masteryRank or 1)
 			ultimate:SetAttribute("UltimateGauge", support.ultimate)
 			ultimate:SetAttribute("UltimateReady", support.ultimate >= 100 and now >= support.nextUltimate)
-			local sigil = ultimate:FindFirstChild("FieldUltimateSigil")
-			if sigil then
-				sigil.BackgroundColor3 = if ultimate:GetAttribute("UltimateReady") then Color3.fromRGB(165, 68, 25) else Color3.fromRGB(64, 25, 21)
-				local rim = ultimate:FindFirstChildOfClass("UIStroke")
-				rim.Color = if ultimate:GetAttribute("UltimateReady") then Color3.fromRGB(255, 230, 142) else Color3.fromRGB(190, 121, 67)
-			end
 		end))
 	end)()
 
