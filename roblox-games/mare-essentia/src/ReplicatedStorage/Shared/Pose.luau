@@ -465,8 +465,11 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	local citizenCloth = outfit and (outfit.gender == "female" or outfit.gender == "male")
 	-- [동아시아 주민 기본복] 직업용 기사/도적 리그의 금속 갑옷과 장갑이
 	-- 미등록 지역 복장을 대신하지 않도록 기본 천옷의 재질과 맨손을 유지한다.
-	local eastCitizen = citizenCloth and not outfit.companion
+	local resident = citizenCloth and not outfit.companion
+	local eastCitizen = resident
 		and (outfit.culture == "korea" or outfit.culture == "china" or outfit.culture == "japan")
+	-- 생활복과 전투용 리그의 직업을 분리한다.
+	local civilianCloth = resident and NPC_PROFESSION_LOOK[outfit.profession] ~= "guard"
 	-- [개인 복식 팔레트] 문화권에서 결정된 옷색·바지색을 이미 있는 실물 재단복에 전달한다.
 	-- NPC 표시 전용 속성이며 경제·저장·전투 능력치는 바꾸지 않는다.
 	if outfit and (outfit.gender == "female" or outfit.gender == "male") then
@@ -493,11 +496,11 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 				descendant.Material = Enum.Material.SmoothPlastic
 			elseif string.find(n, "Hand") then
 				-- 손: 기사·도적은 가죽 장갑, 나머지는 맨손
-				local gloved = not eastCitizen and (role == "Knight" or role == "Rogue" or role == "Rogue_Hooded")
+				local gloved = not eastCitizen and not civilianCloth and (role == "Knight" or role == "Rogue" or role == "Rogue_Hooded")
 				descendant.Color = if gloved then trousers:Lerp(Color3.new(0, 0, 0), 0.25) else skin
 				descendant.Material = if gloved then Enum.Material.Leather else Enum.Material.SmoothPlastic
 			elseif string.find(n, "Arm") then
-				if eastCitizen then
+				if eastCitizen or civilianCloth then
 					descendant.Color = jacket
 					descendant.Material = Enum.Material.Fabric
 				elseif role == "Knight" then
@@ -516,11 +519,11 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 				descendant.Material = if role == "Knight" and not citizenCloth and not eastCitizen then Enum.Material.Metal else Enum.Material.Leather
 			elseif string.find(n, "Leg") then
 				descendant.Color = trousers
-				descendant.Material = if eastCitizen then Enum.Material.Fabric elseif role == "Knight" then Enum.Material.Metal elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
+				descendant.Material = if eastCitizen or civilianCloth then Enum.Material.Fabric elseif role == "Knight" then Enum.Material.Metal elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
 			elseif string.find(n, "Torso") then
 				-- 윗몸은 겉옷 색, 아랫몸은 조금 어둡게 (허리띠 느낌)
 				descendant.Color = if n == "LowerTorso" then jacket:Lerp(Color3.new(0, 0, 0), 0.22) else jacket
-				descendant.Material = if eastCitizen then Enum.Material.Fabric elseif role == "Knight" then Enum.Material.Metal elseif role == "Barbarian" then Enum.Material.Leather elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
+				descendant.Material = if eastCitizen or civilianCloth then Enum.Material.Fabric elseif role == "Knight" then Enum.Material.Metal elseif role == "Barbarian" then Enum.Material.Leather elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
 			end
 		end
 	end
@@ -615,7 +618,8 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	if outfit and outfit.hair then
 		pcall(addHair, model, outfit.hair, outfit.hairColor or Color3.fromRGB(60, 42, 30))
 	end
-	if outfit and outfit.skirt then
+	-- 주민은 원통형 대용 치마 대신 기존 R15 하의와 등록 전신복을 보존한다.
+	if outfit and outfit.skirt and not resident then
 		pcall(addSkirt, model, outfit.skirt, outfit.skirtLong)
 	end
 	if outfit and outfit.hat then
@@ -1431,6 +1435,97 @@ local OUTFIT_PRIMARY_MATERIALS = {
 	outfit_cuff = { Color3.new(0.88, 0.79, 0.65), Enum.Material.SmoothPlastic },
 	outfit_boot = { Color3.new(0.32, 0.18, 0.11), Enum.Material.Leather },
 	outfit_stole = { Color3.new(0.78, 0.76, 0.70), Enum.Material.SmoothPlastic },
+}
+
+-- [원본 색상] assets/people의 등록 GLB 10종에서 실제 baseColorTexture 픽셀 평균을 추출했다.
+-- 텍스처 자체를 대체하지 않는다. 맵 없는 기본 회백색 수입본의 정확히 일치하는 메시 이름에만 사용.
+-- 원본 텍스처의 무늬/색 편차는 RGB 평균으로 복원할 수 없으므로 실제 맵이 있으면 변경 금지.
+local RESIDENT_SOURCE_COLORS = {
+	outfit_korea_vest_male = {
+		jeogori_tailored_cotton = Color3.fromRGB(39, 61, 97),
+		left_crossover_facing = Color3.fromRGB(74, 100, 135),
+		right_inner_facing = Color3.fromRGB(74, 100, 135),
+		goreum_folded_knot = Color3.fromRGB(74, 100, 135),
+		goreum_left_loop = Color3.fromRGB(74, 100, 135),
+		goreum_right_loop = Color3.fromRGB(74, 100, 135),
+		goreum_long_tail = Color3.fromRGB(74, 100, 135),
+		goreum_short_tail = Color3.fromRGB(74, 100, 135),
+		ivory_dongjeong_left = Color3.fromRGB(186, 183, 168),
+		ivory_dongjeong_right = Color3.fromRGB(186, 183, 168),
+		nape_collar = Color3.fromRGB(186, 183, 168),
+		turned_hem = Color3.fromRGB(28, 44, 73),
+	},
+	outfit_korea_vest_female = {
+		jeogori_tailored_cotton = Color3.fromRGB(55, 84, 72),
+		left_crossover_facing = Color3.fromRGB(115, 53, 57),
+		right_inner_facing = Color3.fromRGB(115, 53, 57),
+		goreum_folded_knot = Color3.fromRGB(115, 53, 57),
+		goreum_left_loop = Color3.fromRGB(115, 53, 57),
+		goreum_right_loop = Color3.fromRGB(115, 53, 57),
+		goreum_long_tail = Color3.fromRGB(115, 53, 57),
+		goreum_short_tail = Color3.fromRGB(115, 53, 57),
+		ivory_dongjeong_left = Color3.fromRGB(184, 181, 167),
+		ivory_dongjeong_right = Color3.fromRGB(184, 181, 167),
+		nape_collar = Color3.fromRGB(184, 181, 167),
+		turned_hem = Color3.fromRGB(46, 66, 56),
+	},
+	outfit_japan_vest_male = {
+		tailored_kosode_cotton_panels = Color3.fromRGB(54, 70, 120),
+		inner_crossed_collar = Color3.fromRGB(210, 190, 130),
+		outer_left_over_right_collar = Color3.fromRGB(41, 52, 89),
+		rear_neck_facing = Color3.fromRGB(41, 52, 89),
+		lower_overlap_seam = Color3.fromRGB(41, 52, 89),
+		narrow_kaku_obi = Color3.fromRGB(70, 100, 80),
+	},
+	outfit_japan_vest_female = {
+		tailored_kosode_cotton_panels = Color3.fromRGB(150, 52, 60),
+		inner_crossed_collar = Color3.fromRGB(210, 190, 130),
+		outer_left_over_right_collar = Color3.fromRGB(111, 39, 48),
+		rear_neck_facing = Color3.fromRGB(111, 39, 48),
+		lower_overlap_seam = Color3.fromRGB(111, 39, 48),
+		wide_obi = Color3.fromRGB(203, 178, 113),
+	},
+	outfit_china_vest_male = {
+		male_tailored_cotton_shell = Color3.fromRGB(53, 59, 89),
+		low_standing_neck_band = Color3.fromRGB(32, 34, 44),
+		asymmetric_side_fastening_facing = Color3.fromRGB(32, 34, 44),
+		bound_long_hem = Color3.fromRGB(32, 34, 44),
+		inner_placket_edge = Color3.fromRGB(180, 172, 144),
+		cloth_knot_0 = Color3.fromRGB(102, 46, 39),
+		cloth_knot_1 = Color3.fromRGB(102, 46, 39),
+		cloth_knot_2 = Color3.fromRGB(102, 46, 39),
+		cloth_knot_3 = Color3.fromRGB(102, 46, 39),
+	},
+	outfit_china_vest_female = {
+		female_tailored_cotton_shell = Color3.fromRGB(45, 95, 109),
+		crossed_red_facing = Color3.fromRGB(175, 47, 43),
+		short_jacket_woven_hem = Color3.fromRGB(175, 47, 43),
+		fine_woven_collar_border = Color3.fromRGB(177, 143, 73),
+		small_fabric_fastener_0 = Color3.fromRGB(177, 143, 73),
+		small_fabric_fastener_1 = Color3.fromRGB(177, 143, 73),
+		small_fabric_fastener_2 = Color3.fromRGB(177, 143, 73),
+		inner_left_collar = Color3.fromRGB(180, 172, 144),
+	},
+	hair_korea_female = {
+		hair_trim_0_wood_binyeo = Color3.fromRGB(82, 50, 30),
+		hair_fiber_1_nape_chignon = Color3.fromRGB(212, 212, 212),
+		hair_fiber_2_swept_scalp = Color3.fromRGB(212, 212, 212),
+	},
+	hair_korea_male = {
+		hair_fiber_0_sangtu = Color3.fromRGB(212, 212, 212),
+		hair_fiber_1_swept_scalp = Color3.fromRGB(212, 212, 212),
+	},
+	acc_korea_gat = {
+		gat_woven_crown = Color3.fromRGB(39, 36, 35),
+		gat_curved_brim = Color3.fromRGB(39, 36, 35),
+		gat_silk_rim = Color3.fromRGB(30, 27, 26),
+		gat_crown_binding = Color3.fromRGB(30, 27, 26),
+	},
+	acc_korea_sakkat = {
+		sakkat_bamboo_shell = Color3.fromRGB(160, 129, 75),
+		sakkat_bound_bamboo_rim = Color3.fromRGB(114, 84, 48),
+		sakkat_woven_cap_binding = Color3.fromRGB(114, 84, 48),
+	},
 }
 
 -- 등록 번호와 복제 셸만으로는 착용 준비가 끝난 것이 아니다.
@@ -2341,6 +2436,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					and math.abs(part.Color.R - 163 / 255) <= 1 / 255
 					and math.abs(part.Color.G - 162 / 255) <= 1 / 255
 					and math.abs(part.Color.B - 165 / 255) <= 1 / 255
+				-- 원본 맵과 착색이 없는 등록 부위만 일반 재질 보정 뒤에 복원한다.
+				local sourceColors = npcOutfit and not textured and RESIDENT_SOURCE_COLORS[assetName]
+				local sourceColor = sourceColors and (defaultImportGray or
+					((part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic)
+						and part.Color == Color3.new(1, 1, 1))) and sourceColors[part.Name:lower()]
 				-- [주민 헤어·수염 공통 색] 동일 인물의 색상값을 한 번 읽고 머리카락 재질에만 적용한다.
 				-- 새 문화권 GLB는 밝은 머릿결 컬러맵과 별도 hair_fiber_/hair_trim_ 메시로 제작한다.
 				-- 원본에 색이 섞인 미분리 지역 헤어는 장식과 머릿결 보호를 위해 원본을 유지한다.
@@ -2656,7 +2756,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 						part.Reflectance = if part.Material == Enum.Material.Metal then 0.025 else 0
 					end
 				end
-				if residentHeadFit and defaultImportGray then Pose.ResidentHeadwear.restoreUnmapped(residentHeadFit, part) end
+				if sourceColor then
+					part.Color = sourceColor
+				elseif residentHeadFit and defaultImportGray then
+					Pose.ResidentHeadwear.restoreUnmapped(residentHeadFit, part)
+				end
 				local weld = Instance.new("WeldConstraint")
 				weld.Part0, weld.Part1, weld.Parent = target, part, part
 			end
