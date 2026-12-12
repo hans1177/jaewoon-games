@@ -12,9 +12,9 @@
       "kind": "People",
       "name": "captain_source_itembox_admiral_dress",
       "path": "national-v2/garments/itembox-admiral-dress.glb",
-      "blob": "7e951fe370d5ce3a2ff552306c7732a1ae2fdf65",
+      "blob": "822116975484ea2c6adaa3c30adfe365b5a5ee7d",
       "meta": {
-        "triangles": 8373,
+        "triangles": 8360,
         "meshes": 17,
         "anchors": [
           "LowerTorso",
@@ -30,14 +30,14 @@
         ],
         "bounds": [
           [
-            -0.6340764164924622,
-            -0.4317132409073413,
-            -0.2571181216627532
+            -0.634076,
+            -0.431713,
+            -0.257118
           ],
           [
-            0.6306595802307129,
-            1.600000023841858,
-            0.23972178995609283
+            0.63066,
+            1.6,
+            0.239722
           ]
         ],
         "frame": {
@@ -60,7 +60,7 @@
       "kind": "People",
       "name": "captain_source_itembox_harbor_evening",
       "path": "national-v2/garments/itembox-harbor-evening.glb",
-      "blob": "67a77fe7d3dfc112caba054997a1eb07c1395267",
+      "blob": "9bb6f3dea8dce6d2b8aebfe63edccbe47a970f68",
       "meta": {
         "triangles": 6624,
         "meshes": 17,
@@ -78,14 +78,14 @@
         ],
         "bounds": [
           [
-            -0.6450384259223938,
-            -0.2800000011920929,
-            -0.2658544867400616
+            -0.645038,
+            -0.28,
+            -0.265854
           ],
           [
-            0.6413615942001343,
-            1.600000023841858,
-            0.26401233673095703
+            0.641362,
+            1.6,
+            0.264012
           ]
         ],
         "frame": {
@@ -110,7 +110,7 @@
       "kind": "People",
       "name": "captain_source_itembox_explorer_cloak",
       "path": "national-v2/garments/itembox-explorer-cloak.glb",
-      "blob": "71a8332a45cc44d86d81fe27e735c34cca0b6c89",
+      "blob": "c6dcfd92c713ecf6e0cccaff62c1014f87e3ab1b",
       "meta": {
         "triangles": 10668,
         "meshes": 19,
@@ -129,14 +129,14 @@
         ],
         "bounds": [
           [
-            -0.6842554211616516,
-            -0.2800000011920929,
-            -0.2625600098171905
+            -0.684255,
+            -0.28,
+            -0.26256
           ],
           [
-            0.6796485781669617,
-            2.0491579400302964,
-            0.5087314331158986
+            0.679649,
+            2.049158,
+            0.508731
           ]
         ],
         "frame": {
@@ -154,5 +154,28 @@
       },
       "donorSha256": "c35b3e0cd0f8df837a1b0a8993f9b5183a35a0361f4e3d9523ac005a7714678a"
     }
-  ]
+  ],
+  "geometryReadback": {
+    "admiral_dress": {
+      "bad": 0,
+      "degenerate": 0,
+      "tris": 8360,
+      "validNames": true,
+      "newPbr": 4
+    },
+    "harbor_evening": {
+      "bad": 0,
+      "degenerate": 0,
+      "tris": 6624,
+      "validNames": true,
+      "newPbr": 6
+    },
+    "explorer_cloak": {
+      "bad": 0,
+      "degenerate": 0,
+      "tris": 10668,
+      "validNames": true,
+      "newPbr": 6
+    }
+  }
 }

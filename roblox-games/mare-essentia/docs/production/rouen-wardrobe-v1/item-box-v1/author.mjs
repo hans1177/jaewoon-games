@@ -12,7 +12,7 @@ function glb(j,bin){const js=ascii(JSON.stringify(j)),len=Math.ceil(js.length/4)
 const V=(x,y,z)=>[x,y,z], sub=(a,b)=>a.map((x,i)=>x-b[i]), sum=(a,b)=>a.map((x,i)=>x+b[i]), mul=(a,k)=>a.map(x=>x*k);
 const dot=(a,b)=>a.reduce((r,x,i)=>r+x*b[i],0);
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-const norm=a=>mul(a,1/Math.max(.0000001,Math.hypot(...a)));
+const norm=a=>mul(a,1/Math.max(1e-30,Math.hypot(...a)));
 const materialTable=[
  ["ink_navy_wool", [0.025,.040,.075],0,.90],["pale_linen", [.72,.62,.42],0,.93],
  ["aged_gold_thread", [.63,.345,.074],.43,.44],["dark_lapis_facing", [.043,.070,.124],0,.82],
@@ -58,7 +58,9 @@ function recipe(kind,base){
   return parts.get(k).faces;
  }
  function tri(j,m,a,b,c){
-  const nv=cross(sub(b,a),sub(c,a)); if(Math.hypot(...nv)>1e-9)part(j,m).push([a,b,c]); 
+  const px = p => p.map(x => Math.round(x * 1e6) / 1e6);
+  const face = [px(a),px(b),px(c)], nv = cross(sub(face[1],face[0]),sub(face[2],face[0]));
+  if(Math.hypot(...nv)>1.2e-8)part(j,m).push(face);
  }
  function polygon(j,m,poly){
   for(let i=1;i+1<poly.length;i++)tri(j,m,poly[0],poly[i],poly[i+1]);
@@ -202,7 +204,7 @@ function writeGarment(parts,label){
  let tri=0, min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
  for(const p of parts){
   if(p.faces.length===0)continue;
-  const v=[],i=[],normals=[],lookup=new Map();
+  const v=[],i=[],normals=[],firstNormals=[],lookup=new Map();
   // UV-less detached molds with smooth vertex normals; trim and cloth stay
   // separate PBR materials even if the importer regroups meshes by part.
   for(const face of p.faces){
@@ -211,11 +213,11 @@ function writeGarment(parts,label){
     for(let c=0;c<3;c++){if(!Number.isFinite(x[c]))throw Error("non-finite");min[c]=Math.min(min[c],x[c]);max[c]=Math.max(max[c],x[c]);}
     const k=x.map(a=>Math.round(a*1000000)).join(",");
     let id=lookup.get(k);
-    if(id===undefined){id=v.length;lookup.set(k,id);v.push(x);normals.push([0,0,0]);}
+    if(id===undefined){id=v.length;lookup.set(k,id);v.push(x);normals.push([0,0,0]);firstNormals.push(nv);}
     normals[id]=sum(normals[id],nv);i.push(id);
    }
   }
-  const attribute={POSITION:typed(v,"float",34962,true),NORMAL:typed(normals.map(norm),"float",34962)};
+  const attribute={POSITION:typed(v,"float",34962,true),NORMAL:typed(normals.map((n,i)=>norm(Math.hypot(...n)>1e-8?n:firstNormals[i])),"float",34962)};
   const name="wardrobe_"+p.joint+"_"+materialTable[p.mat][0];
   const idx=j.meshes.length;j.scenes[0].nodes.push(j.nodes.length);j.nodes.push({name,mesh:idx});
   j.meshes.push({name,primitives:[{attributes:attribute,indices:typed(i,"index",34963),material:p.mat,mode:4}]});
