@@ -537002,11 +537002,151 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_2f85200ab26d8a9fd2348aee",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18772",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "d3bfbdc03dd2210f3be987fa398e70cf318dbf00",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18772,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-owned-companion-mono-atlas-20261212",
+        "baseSha": "d3bfbdc03dd2210f3be987fa398e70cf318dbf00",
+        "headSha": "bb8f3b4c3489856444ca6e411e4ca301d7b1d75e",
+        "mergeCommitSha": "d0758c93e98a063ddf9db7001562c8a40edf838d",
+        "mergedAt": "2026-12-12T12:14:36Z",
+        "authorLogin": "hans1177",
+        "titleHash": "7135efba16abd37ea0ad6e607b84b99178a38c014ede87c4378c2e5c00679f79",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-owned-companion-mono-atlas-20261212",
+        "candidateSha": "bb8f3b4c3489856444ca6e411e4ca301d7b1d75e"
+      },
+      "changeStats": {
+        "changedFileCount": 15,
+        "codingRelevantFileCount": 11,
+        "addedLineCount": 783,
+        "deletedLineCount": 93,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_companion_gray_01.png",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_companion_gray_01.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_companion_gray_02.png",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_companion_gray_02.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_companion_gray_03.png",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_companion_gray_03.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_companion_gray_04.png",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_companion_gray_04.png.license.json",
+          "roblox-games/mare-essentia/docs/assets/companion-gray-portraits.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CompanionPortraitAtlas.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ContextualEventScenes.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_companion_gray_01.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_companion_gray_02.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_companion_gray_03.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_companion_gray_04.png.license.json",
+          "roblox-games/mare-essentia/docs/assets/companion-gray-portraits.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CompanionPortraitAtlas.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ContextualEventScenes.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18772",
+        "merge-commit:d0758c93e98a063ddf9db7001562c8a40edf838d",
+        "base-main:d3bfbdc03dd2210f3be987fa398e70cf318dbf00"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3968
+    "total": 3969
   }
 }
