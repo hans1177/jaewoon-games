@@ -1596,7 +1596,6 @@
      "CardArt/ui_cardhub_bg_middle_east",
      "CardArt/ui_cardhub_bg_new_world",
      "CardArt/ui_cardhub_bg_southeast_asia",
-     "CardArt/ui_chest_common",
      "CardArt/ui_chest_epic",
      "CardArt/ui_chest_legend",
      "CardArt/ui_chest_rare",
@@ -3102,13 +3101,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 29,
-    "RESOLVE_DYNAMIC_SLOT": 1761,
-    "STATIC_REFERENCE_FOUND": 799
+    "RESOLVE_DYNAMIC_SLOT": 1760,
+    "STATIC_REFERENCE_FOUND": 800
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1761,
+   "dynamicPrefixCandidateCount": 1760,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3142,8 +3141,8 @@
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
-     "dynamicPrefixCandidateCount": 359,
-     "literalOrPlacementReferenceCount": 261,
+     "dynamicPrefixCandidateCount": 358,
+     "literalOrPlacementReferenceCount": 262,
      "unresolvedReferenceCount": 0
     },
     "Cargo": {
@@ -3212,7 +3211,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 799,
+   "literalOrPlacementReferenceCount": 800,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 29,
    "unresolvedReferenceKeys": [
@@ -3445,12 +3444,12 @@
    },
    "music_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:28463",
+    "staticReference": "src/StarterPlayer/Game.client.luau:28750",
     "explicitDemand": false
    },
    "music_story_palace": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:28258",
+    "staticReference": "src/StarterPlayer/Game.client.luau:28545",
     "explicitDemand": false
    },
    "music_story_ruins": {
@@ -3465,7 +3464,7 @@
    },
    "music_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:28128",
+    "staticReference": "src/StarterPlayer/Game.client.luau:28415",
     "explicitDemand": false
    },
    "music_wonder_nature": {
@@ -3515,7 +3514,7 @@
    },
    "sfx_buy": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:4706",
+    "staticReference": "src/StarterPlayer/Game.client.luau:4966",
     "explicitDemand": false
    },
    "sfx_cannon": {
@@ -3550,7 +3549,7 @@
    },
    "sfx_card_deal": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/DeckBuilder.luau:946",
+    "staticReference": "src/ReplicatedStorage/Shared/DeckBuilder.luau:948",
     "explicitDemand": false
    },
    "sfx_card_fire": {
@@ -3570,7 +3569,7 @@
    },
    "sfx_card_place": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/DeckBuilder.luau:1294",
+    "staticReference": "src/ReplicatedStorage/Shared/DeckBuilder.luau:1296",
     "explicitDemand": false
    },
    "sfx_card_ring": {
@@ -3640,7 +3639,7 @@
    },
    "sfx_deck_step_alt": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:24606",
+    "staticReference": "src/StarterPlayer/Game.client.luau:24885",
     "explicitDemand": false
    },
    "sfx_equipment_wear": {
@@ -3650,7 +3649,7 @@
    },
    "sfx_error": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/DeckBuilder.luau:782",
+    "staticReference": "src/ReplicatedStorage/Shared/DeckBuilder.luau:784",
     "explicitDemand": false
    },
    "sfx_event_danger": {
@@ -3770,7 +3769,7 @@
    },
    "sfx_sell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:4713",
+    "staticReference": "src/StarterPlayer/Game.client.luau:4973",
     "explicitDemand": false
    },
    "sfx_ship_cabin_door": {
@@ -3800,7 +3799,7 @@
    },
    "sfx_story_library": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:6443",
+    "staticReference": "src/StarterPlayer/Game.client.luau:6703",
     "explicitDemand": false
    },
    "sfx_story_observatory": {
@@ -3820,7 +3819,7 @@
    },
    "sfx_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:28445",
+    "staticReference": "src/StarterPlayer/Game.client.luau:28732",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
@@ -114824,8 +114823,8 @@
    "questBriefCount": 37,
    "planned": 673,
    "registeredModelRights": 59,
-   "heldUnverified": 76,
-   "missingOriginal": 538,
+   "heldUnverified": 77,
+   "missingOriginal": 537,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
    "seas": [
@@ -115607,9 +115606,9 @@
     {
      "siteId": "amsterdam_flats",
      "assetKey": "Terrain/field_amsterdam_flats",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "amsterdam_fog",
