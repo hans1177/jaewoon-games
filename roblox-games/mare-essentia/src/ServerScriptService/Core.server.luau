@@ -98,18 +98,6 @@ local Social = require(script.Parent:WaitForChild("Social"))(D, S)
 local sessions = {}
 
 -- [선장 초상화 연동 복식] 기존 캡틴 초상 ID로 R15에 시대·지역별 외투를 입힌다. 관절·물리·저장은 유지한다.
-local CAPTAIN_CLOTH = {
-	north_atlantic = { 47, 68, 94 }, atlantic = { 92, 63, 69 }, mediterranean = { 116, 71, 57 },
-	west_africa = { 119, 82, 52 }, africa = { 115, 80, 60 }, east_africa_red_sea = { 69, 104, 101 },
-	indian = { 101, 71, 125 }, pacific = { 58, 91, 104 }, oceania = { 69, 111, 90 }, americas = { 101, 75, 58 },
-	faith_buddhist = { 117, 83, 51 }, faith_christian = { 75, 73, 92 }, faith_indian_ocean = { 82, 96, 84 },
-}
-local CAPTAIN_REGION = {
-	england = "north_atlantic", netherlands = "north_atlantic", denmark = "north_atlantic", sweden = "north_atlantic",
-	france = "atlantic", spain = "mediterranean", portugal = "atlantic", venice = "mediterranean", ottoman = "mediterranean",
-	swahili = "east_africa_red_sea", malabar = "indian", china = "pacific", japan = "pacific", korea = "pacific",
-	new_spain = "americas",
-}
 -- Match only the nation-specific complete garment from the existing asset shelf.
 local CAPTAIN_WEARABLE_NATIONS = {
 	england = true, netherlands = true, france = true, denmark = true, sweden = true, venice = true,
@@ -154,7 +142,11 @@ local function fitCaptainSource(character, key, name, bodyName)
 			or child:IsA("WrapLayer") or child:IsA("WrapTarget") then child:Destroy()
 		elseif child:IsA("BasePart") and child.Transparency < 0.99 then table.insert(parts, child) end
 	end
-	if #parts == 0 then copy:Destroy(); return nil end
+	local hasMesh = false
+	for _, part in parts do
+		if part:IsA("MeshPart") then hasMesh = true; break end
+	end
+	if not hasMesh then copy:Destroy(); return nil end
 	local bounds, size = copy:GetBoundingBox()
 	if size.X <= 0 or size.Y <= 0 or size.Z <= 0 then copy:Destroy(); return nil end
 	local anchor = bodyName and character:FindFirstChild(bodyName) or root
@@ -264,28 +256,28 @@ local function applyCaptainSeparateSlots(character, human, nationId)
 	end
 end
 
-local function fitCompleteCaptainGarment(character, human, nationId, portrait, appearanceGender)
+-- [주인공 복장] 등록된 실물 의상만 착용한다. 원화 번호는 기존 저장값 그대로 사용한다.
+local function fitCompleteCaptainGarment(character, human, nationId, portrait, sourceName)
 	if not CAPTAIN_WEARABLE_NATIONS[nationId] then return nil end
 	local key = "outfit_captain_" .. nationId
 	local wearable, handle, registered = findCaptainWearable(key)
-	if not wearable or not handle:FindFirstChildWhichIsA("WrapLayer") then
-		local east = ({ korea = "joseon", china = "ming", japan = "edo" })[nationId]
-		local name = if east then east .. (if appearanceGender == "female" then "_f" else "_m") else nationId
-		local model = fitCaptainSource(character, "captain_source_" .. name, "CaptainOutfit")
-		if model then
-			model:SetAttribute("PortraitId", portrait)
-			model:SetAttribute("CaptainWholeGarment", key)
-		end
-		return model
+	if wearable and handle:FindFirstChildWhichIsA("WrapLayer") then
+		local copy = wearable:Clone()
+		copy.Name = "CaptainOutfit"
+		copy:SetAttribute("PortraitId", portrait)
+		copy:SetAttribute("CaptainWholeGarment", key)
+		copy:SetAttribute("RegisteredAssetId", registered)
+		local added = pcall(human.AddAccessory, human, copy)
+		if added and copy.Parent == character then return copy end
+		copy:Destroy()
 	end
-	local copy = wearable:Clone()
-	copy.Name = "CaptainOutfit"
-	copy:SetAttribute("PortraitId", portrait)
-	copy:SetAttribute("CaptainWholeGarment", key)
-	copy:SetAttribute("RegisteredAssetId", registered)
-	local added = pcall(human.AddAccessory, human, copy)
-	if not added or copy.Parent ~= character then copy:Destroy(); return nil end
-	return copy
+	-- 네이티브 착용 실패/미등록 시에도 같은 국가의 등록된 실물 원본만 사용한다.
+	local model = fitCaptainSource(character, "captain_source_" .. sourceName, "CaptainOutfit")
+	if model then
+		model:SetAttribute("PortraitId", portrait)
+		model:SetAttribute("CaptainWholeGarment", key)
+	end
+	return model
 end
 
 local function applyCaptainAppearance(player, character)
@@ -301,96 +293,45 @@ local function applyCaptainAppearance(player, character)
 			if piece and piece:GetAttribute("MareCaptainSlot") == true then piece:Destroy() end
 		end
 		character:SetAttribute("CaptainPortraitLook", nil)
+		character:SetAttribute("CaptainWearableStatus", nil)
 		return
 	end
 	local human = character:FindFirstChildOfClass("Humanoid")
 	local chest, waist, head = character:FindFirstChild("UpperTorso"), character:FindFirstChild("LowerTorso"), character:FindFirstChild("Head")
 	if not human or human.RigType ~= Enum.HumanoidRigType.R15 or not chest or not waist or not head then return end
-	applyCaptainSeparateSlots(character, human, state.nationId)
-	if old and old:GetAttribute("PortraitId") == portrait and old:GetAttribute("CaptainWholeGarment") and old:IsA("Accessory") then return end
-	local completeGarment = fitCompleteCaptainGarment(character, human, state.nationId, portrait, (state.captain and state.captain.gender) or character:GetAttribute("AppearanceGender"))
+	local nationId = state.nationId
+	if not CAPTAIN_WEARABLE_NATIONS[nationId] then return end
+	-- v2 제작 순서는 여성 01~03, 남성 04~06. 저장 스키마를 변경하지 않는다.
+	local v2Nation, v2Index = portrait:match("^hv2:([%w_]+):(0[1-6])$")
+	local gender = state.captain.gender or character:GetAttribute("AppearanceGender")
+	if v2Nation == nationId and v2Index then
+		gender = if tonumber(v2Index) <= 3 then "female" else "male"
+	end
+	local east = ({ korea = "joseon", china = "ming", japan = "edo" })[nationId]
+	local sourceName = if east then east .. (if gender == "female" then "_f" else "_m") else nationId
+	local sourceKey = "captain_source_" .. sourceName
+	local garmentKey = "outfit_captain_" .. nationId
+	applyCaptainSeparateSlots(character, human, nationId)
+	if old and old:GetAttribute("PortraitId") == portrait and old:GetAttribute("CaptainWholeGarment") == garmentKey then
+		local native = findCaptainWearable(garmentKey)
+		if old:IsA("Accessory") and old:GetAttribute("RegisteredAssetId") == D.AssetIds["People/" .. garmentKey] then return end
+		if not native and old:GetAttribute("CaptainSourceKey") == sourceKey
+			and old:GetAttribute("RegisteredAssetId") == D.AssetIds["People/" .. sourceKey] then return end
+	end
+	local completeGarment = fitCompleteCaptainGarment(character, human, nationId, portrait, sourceName)
 	if completeGarment then
 		if old then old:Destroy() end
 		character:SetAttribute("CaptainPortraitLook", portrait)
 		character:SetAttribute("CaptainWearableStatus", if completeGarment:IsA("Accessory") then "registered_whole_garment" else "registered_game_mesh")
 		return
 	end
+	-- 원본이 없을 때 임의 도형을 생성하지 않는다. 동일한 기존 실물만 유지하고 로딩 완료 이벤트에서 재시도한다.
+	if old and (old:GetAttribute("PortraitId") ~= portrait or old:GetAttribute("CaptainWholeGarment") ~= garmentKey
+		or (old:IsA("Model") and old:GetAttribute("CaptainSourceKey") ~= sourceKey)) then
+		old:Destroy()
+	end
+	character:SetAttribute("CaptainPortraitLook", nil)
 	character:SetAttribute("CaptainWearableStatus", "whole_garment_pending")
-	if old and old:GetAttribute("PortraitId") == portrait and not old:GetAttribute("CaptainWholeGarment") then return end
-	if old then old:Destroy() end
-	-- 개별 초상 hv2:국가:번호와 기존 저장 형식은 모두 읽는다.
-	local v2Nation, v2Index = portrait:match("^hv2:([%w_]+):(0[1-6])$")
-	local sheet, index = portrait:match("^cp:([%w_]+):(%d+)$")
-	if v2Nation then
-		sheet, index = CAPTAIN_REGION[v2Nation], v2Index
-	elseif not sheet then
-		local nation = portrait:match("^hero:([%w_]+)$")
-		if nation then
-			sheet = CAPTAIN_REGION[nation]
-		else
-			local port = portrait:match("^npc:([%w_]+):%d$")
-			local where = port and D.Ports.Ports[port]
-			sheet = where and CAPTAIN_REGION[where.country]
-		end
-	end
-	local rgb = CAPTAIN_CLOTH[sheet or ""] or CAPTAIN_CLOTH.atlantic
-	local coat = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
-	local nationId = state.nationId
-	local silhouette = if nationId == "korea" or nationId == "china" or nationId == "japan" then "wrapped"
-		elseif nationId == "swahili" or nationId == "malabar" or nationId == "ottoman" then "layered"
-		else "tailored"
-	local variant = (tonumber(index) or 0) % 4
-	if variant == 1 then coat = coat:Lerp(Color3.fromRGB(36, 45, 62), 0.28)
-	elseif variant == 2 then coat = coat:Lerp(Color3.fromRGB(165, 101, 71), 0.27)
-	elseif variant == 3 then coat = coat:Lerp(Color3.fromRGB(55, 97, 77), 0.26) end
-	local trim = Color3.fromRGB(217, 183, 113)
-	local ivory = Color3.fromRGB(231, 216, 182)
-	local costume = Instance.new("Model")
-	costume.Name = "CaptainOutfit"
-	costume:SetAttribute("PortraitId", portrait)
-	costume:SetAttribute("CultureSheet", sheet or "atlantic")
-	costume:SetAttribute("Silhouette", silhouette)
-	costume.Parent = character
-	local function piece(name, body, size, offset, color, material, shape)
-		local p = Instance.new("Part")
-		p.Name, p.Size, p.Shape = name, size, shape or Enum.PartType.Block
-		p.CFrame = body.CFrame * offset
-		p.Color, p.Material = color, material or Enum.Material.Fabric
-		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.Massless, p.CastShadow = false, false, false, false, true, false
-		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
-		p.Parent = costume
-		local weld = Instance.new("WeldConstraint")
-		weld.Part0, weld.Part1 = body, p
-		weld.Parent = p
-	end
-	local w, h, d = chest.Size.X, chest.Size.Y, chest.Size.Z
-	piece("CaptainCoat", chest, Vector3.new(w * 0.90, h * 0.92, 0.10), CFrame.new(0, -h * 0.03, -d * 0.5 - 0.07), coat)
-	if silhouette == "wrapped" then
-		for side = -1, 1, 2 do
-			piece("CaptainWrapCollar" .. side, chest, Vector3.new(w * 0.14, h * 0.59, 0.08),
-				CFrame.new(side * w * 0.12, h * 0.19, -d * 0.5 - 0.13) * CFrame.Angles(0, 0, side * 0.51), ivory)
-		end
-		piece("CaptainWaistTie", waist, Vector3.new(waist.Size.X * 0.80, 0.24, 0.08),
-			CFrame.new(0, waist.Size.Y * 0.22, -waist.Size.Z * 0.5 - 0.10), coat:Lerp(ivory, 0.25))
-	elseif silhouette == "layered" then
-		piece("CaptainShoulderDrape", chest, Vector3.new(w * 0.27, h * 1.08, 0.10),
-			CFrame.new(w * 0.13, 0, -d * 0.5 - 0.13) * CFrame.Angles(0, 0, -0.45), ivory)
-	else
-		piece("CaptainVest", chest, Vector3.new(w * 0.36, h * 0.77, 0.11), CFrame.new(0, -h * 0.05, -d * 0.5 - 0.14), ivory)
-	for side = -1, 1, 2 do
-		piece("CaptainLapel" .. side, chest, Vector3.new(w * 0.14, h * 0.75, 0.075),
-			CFrame.new(side * w * 0.27, h * 0.06, -d * 0.5 - 0.14) * CFrame.Angles(0, 0, side * -0.14), trim)
-		piece("CaptainTail" .. side, waist, Vector3.new(waist.Size.X * 0.45, waist.Size.Y * 0.84, 0.09),
-			CFrame.new(side * waist.Size.X * 0.24, -waist.Size.Y * 0.06, -waist.Size.Z * 0.5 - 0.05), coat)
-	end
-	piece("CaptainBelt", waist, Vector3.new(waist.Size.X * 0.93, 0.17, 0.12),
-		CFrame.new(0, waist.Size.Y * 0.21, -waist.Size.Z * 0.5 - 0.09), Color3.fromRGB(68, 47, 36), Enum.Material.Leather)
-	for i = 0, 2 do
-		piece("CaptainButton" .. i, chest, Vector3.new(0.10, 0.10, 0.10),
-			CFrame.new(0, h * (0.18 - i * 0.25), -d * 0.5 - 0.23), trim, Enum.Material.Metal, Enum.PartType.Ball)
-	end
-	end
-	character:SetAttribute("CaptainPortraitLook", portrait)
 end
 
 local store = nil
