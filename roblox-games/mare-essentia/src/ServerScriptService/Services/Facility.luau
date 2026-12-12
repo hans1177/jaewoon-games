@@ -280,6 +280,57 @@ return function(D, S)
 
 	-- 왕궁 --------------------------------------------------------------
 
+	-- 별도 국가 점수를 만들지 않는다. 실제 작위 또는 기존 직접 투자 장부만 평가한다.
+	local ROYAL_GRANTS = {
+		{ investment = 1800, bonus = 200, titleCoins = 350 }, { investment = 5000, bonus = 500, titleCoins = 850 },
+		{ investment = 12000, bonus = 1000, titleCoins = 1800 }, { investment = 24000, bonus = 1500, titleCoins = 3500 },
+	}
+
+	local function royalGrantOffer(state)
+		local year = S.State.year(state)
+		local used = state.royalGrant
+		local invested = 0
+		for portId, paid in (state.harborPaid or {}) do
+			local port = D.Ports.Ports[portId]
+			if port and port.country == state.nationId then invested += paid end
+		end
+		local unused = math.max(0, invested - (used and used.investedThrough or 0))
+		local investmentTier = 0
+		for i, tier in ipairs(ROYAL_GRANTS) do
+			if unused >= tier.investment then investmentTier = i else break end
+		end
+		local rank = math.clamp(state.title or 0, 0, #ROYAL_GRANTS)
+		local title = F.TITLES[rank]
+		local titleAmount = if rank > 0 then ROYAL_GRANTS[rank].titleCoins else 0
+		local meritAmount = if investmentTier > 0 then ROYAL_GRANTS[investmentTier].bonus else 0
+		local home = D.Ports.Nations[state.nationId]
+		local culture = D.CultureRegions and D.CultureRegions.RegionByCountry[state.nationId]
+		local europeanCourt = culture == "north_sea" or culture == "atlantic_europe" or (culture == "mediterranean" and state.nationId ~= "ottoman")
+		local received = used ~= nil and used.year >= year
+		local amount = titleAmount + meritAmount
+		return {
+			year = year, nation = home.name, title = title and title.name or nil, europeanCourt = europeanCourt,
+			contribution = unused, minInvestment = ROYAL_GRANTS[1].investment,
+			tiers = ROYAL_GRANTS, amount = if received then used.amount else amount,
+			titleAmount = if received then used.titleAmount else titleAmount,
+			meritAmount = if received then used.meritAmount else meritAmount,
+			receivedYear = if received then used.year else nil,
+			investedThrough = if investmentTier > 0 then invested else (used and used.investedThrough or 0),
+			status = if received then "received" elseif amount == 0 then "ineligible" elseif state.coins + amount > 1e9 then "wallet" else "available",
+		}
+	end
+
+	local function prepareRoyalGrant(state, expectedYear)
+		if not hasHere(state, "palace") then return nil, "왕궁이나 총독 관저에서만 받을 수 있어요." end
+		if state.pendingBattle or state.voyageBonusDays ~= nil then return nil, "항해와 전투를 마친 뒤 왕궁에서 받아 주세요." end
+		local offer = royalGrantOffer(state)
+		if expectedYear ~= offer.year then return nil, "연도가 바뀌었어요. 현재 연도의 후원 장부를 다시 열어 주세요." end
+		if offer.status == "received" then return nil, "이미 올해 후원금을 받았어요." end
+		if offer.status == "ineligible" then return nil, "작위 또는 미정산 소속국 항구 투자 실적이 필요해요." end
+		if offer.status == "wallet" then return nil, "지갑에 후원금을 받을 공간이 없어요." end
+		return offer
+	end
+
 	local function titleBonus(state)
 		return state.title * F.TITLE_SELL_BONUS
 	end
@@ -307,6 +358,8 @@ return function(D, S)
 		offers = offers,
 		contractExpired = contractExpired,
 		titleBonus = titleBonus,
+		royalGrantOffer = royalGrantOffer,
+		prepareRoyalGrant = prepareRoyalGrant,
 		insurancePrice = insurancePrice,
 	}
 end
