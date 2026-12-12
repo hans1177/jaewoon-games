@@ -9267,11 +9267,13 @@ function FieldScene.start(opts)
 	-- [실물 무기·방패 지연 로드] 실제 메시가 뒤늦게 도착하면 해당 장비가 필요한 배우만 갱신한다.
 	do -- [Luau 지역변수 한도] 지연 로드 자산 참조가 화면 전체 레지스터를 점유하지 않게 정리
 		local assetLibrary = ReplicatedStorage:FindFirstChild("MareAssets")
-		local relicGroup = assetLibrary and assetLibrary:FindFirstChild("Relics")
-		if relicGroup then
+		for _, groupName in { "Relics", "Town" } do
+			local relicGroup = assetLibrary and assetLibrary:FindFirstChild(groupName)
+			if not relicGroup then continue end
 			table.insert(conns, relicGroup.ChildAdded:Connect(function(asset)
-				if not asset:IsA("Model") or not (string.match(asset.Name, "^weapon%-") or string.match(asset.Name, "^shield%-") or asset.Name == "pot")
-					or not AssetIds["Relics/" .. asset.Name] then return end
+				local relevant = if groupName == "Town" then asset.Name == "rock-small"
+					else string.match(asset.Name, "^weapon%-") or string.match(asset.Name, "^shield%-") or asset.Name == "pot"
+				if not asset:IsA("Model") or not relevant or not AssetIds[groupName .. "/" .. asset.Name] then return end
 				task.defer(function()
 					local deadline = os.clock() + 5
 					while asset.Parent == relicGroup and not asset:FindFirstChildWhichIsA("BasePart", true)
@@ -9280,7 +9282,7 @@ function FieldScene.start(opts)
 					end
 					if finished or not folder.Parent or not asset:FindFirstChildWhichIsA("BasePart", true) then return end
 					local character = player.Character
-					if character and character:GetAttribute("WeaponVisualSource") == "asset_pending" then
+					if groupName == "Relics" and character and character:GetAttribute("WeaponVisualSource") == "asset_pending" then
 						local id = character:GetAttribute("EquippedWeaponId")
 						local shieldName = character:GetAttribute("EquippedShieldModel")
 						if type(id) == "string" then
@@ -9298,7 +9300,8 @@ function FieldScene.start(opts)
 							if type(id) == "string" then
 								local weapon = Weapons.get(id)
 								if weapon.model == asset.Name or (weapon.model and weapon.model .. "-concept" == asset.Name) or shieldName == asset.Name
-									or (asset.Name == "pot" and thrownName == "jar") or (asset.Name == "weapon-bomb" and thrownName == "bomb") then
+									or (asset.Name == "pot" and thrownName == "jar") or (asset.Name == "weapon-bomb" and thrownName == "bomb")
+									or (groupName == "Town" and asset.Name == "rock-small" and thrownName == "stone") then
 									FieldScene.equipFieldWeapon(characterModel, weapon, if shieldName ~= "" then shieldName else nil,
 										if thrownName ~= "" then thrownName else nil)
 								end
@@ -9315,10 +9318,19 @@ function FieldScene.start(opts)
 			table.insert(conns, peopleGroup.ChildAdded:Connect(function(asset)
 				if not asset:IsA("Model") or not AssetIds["People/" .. asset.Name] then return end
 				task.defer(function()
-					if finished or not folder.Parent then return end
+					-- 기존 무기 도착 처리와 같은 시간 한도 안에서 실제 메시가 준비될 때 장착한다.
+					local deadline = os.clock() + 5
+					while asset.Parent == peopleGroup and not asset:FindFirstChildWhichIsA("BasePart", true)
+						and os.clock() < deadline and not finished do
+						task.wait(0.1)
+					end
+					if finished or not folder.Parent or asset.Parent ~= peopleGroup
+						or not asset:FindFirstChildWhichIsA("BasePart", true) then return end
 					for _, enemy in enemies do
-						if enemy.model.Parent and enemy.model:GetAttribute("MobAppearanceState") ~= "ready"
-							and enemy.model:GetAttribute("MobAssetProfile") then
+						local missing = enemy.model:GetAttribute("OutfitMissing")
+						if enemy.model.Parent and not enemy.ac.dead and enemy.model:GetAttribute("MobAppearanceState") ~= "ready"
+							and enemy.model:GetAttribute("MobAssetProfile")
+							and type(missing) == "string" and string.find("," .. missing, "," .. asset.Name .. ":", 1, true) then
 							Pose.applyRegisteredMobOutfit(enemy.model)
 						end
 					end
