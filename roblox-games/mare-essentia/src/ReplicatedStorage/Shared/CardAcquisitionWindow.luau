@@ -188,7 +188,8 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 		local stage = steps[i]
 		local current = (not done and i == math.min(progress + 1, finish))
 		status.Text = if done and i == finish then "획득 완료" elseif progress >= i or (row.doneSteps and row.doneSteps[stage]) then "완료" elseif current then "지금 할 일" else "앞 단계 필요"
-		details.Text = descriptions[stage][2]
+		details.Text = if i==finish and done and not row.goal then (A.routeEnding(route) or descriptions[stage][2])
+			elseif i==1 and progress==0 then A.routeOpening(route) else descriptions[stage][2]
 		actionFn = nil
 		local caption = ""
 		local function go(id)
@@ -204,7 +205,7 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 					elseif here ~= route.port then go(route.port)
 					elseif row.questStatus == "available" then
 						caption, actionFn = "항로 시작", function() ctx.onRouteAction("Accept", row, i) end
-					else details.Text = "시작 국가의 서막 완료 후 진행" end
+					else status.Text = "시작 국가 서막 필요" end
 				elseif here == route.port then go(route.relay)
 				else go(route.port) end
 			elseif stage == "Duel" then

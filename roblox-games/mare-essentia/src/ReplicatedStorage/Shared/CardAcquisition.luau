@@ -155,6 +155,31 @@ A.RouteTeasers = {
 	africa = "알렉산드리아에서 튀니스행 대추야자 사이로 얇은 석판 하나가 떨어졌다. 한니발의 옛 지도에 그 문양과 같은 표식이 남아 있었다.",
 }
 
+local ROUTE_ENDINGS = {
+	europe="코펜하겐 영수증과 외레순 기록, 해전 보고까지 런던으로 돌아왔다. 엘리자베스의 교관은 마침내 전열함 기록의 마지막 줄을 채웠다.",
+	east_asia="오사카에 내린 구리와 성에서 확인한 기록이 함께 돌아왔다. 나가사키 교관이 고바야의 연안 전술을 장부에 넘겼다.",
+	new_world="과야킬의 답사 기록을 대조하자 면포의 돌가루가 묻은 지도에도 마지막 계단이 보였다. 카야오의 교관이 마추픽추 기록을 건넸다.",
+	middle_east="모카에 향료를 내리고 홍해의 밀수선을 나포한 기록을 아덴에 들고 왔다. 해협 교관은 바텔라의 항로를 장부에 묶었다.",
+	southeast_asia="싱가포르의 상선이 무사히 들어왔다. 말라카 교관은 무사 귀항한 배의 항적을 향신료 선단 기록에 덧붙였다.",
+	africa="튀니스의 유적과 요새 기록을 펼치자 석판의 표식이 서로 이어졌다. 알렉산드리아 교관이 기자 고원 기록을 내밀었다.",
+	["Don Quixote"]="산초는 발렌시아에서 본 것을 거인이라 적지 않았다. 하지만 풍차 앞에서도 물러서지 않은 기사의 이름은 지우지 않았다.",
+	["The Three Musketeers"]="라로셸 쌍탑 아래에서 호송 장부가 돌아왔다. 달타냥이 자기가 베어 낸 적보다 함께 돌아온 배를 먼저 셌다.",
+	Hamelin="함부르크에 닿은 배의 어물통은 모두 인계됐다. 창고 뒤편의 피리 소리가 멎자 선원이 짐 목록의 빈칸을 마저 채웠다.",
+	Caesar="나폴리의 유적에서 가져온 기록은 동전의 인장과 맞아떨어졌다. 교관은 강을 건너기 전과 뒤의 전술을 같은 판 위에 펼쳤다.",
+	Sekigahara="오사카 성에서 확인한 깃발이 판 위에서 뒤집혔다. 하역표 옆에는 끝까지 바뀌지 않은 비단 봉인 하나가 남았다.",
+	["Amazon Wildlife"]="벨렝의 관찰 장부에서 뱀의 흔적은 물가로 이어졌다. 무사히 돌아온 배가 본 것만 카야오 해안과는 다른 기록으로 남겼다.",
+	["Tales of Anansi"]="엘미나에서 천을 다 내린 뒤 금추의 기록을 꺼냈다. 이야기는 거미가 매달렸던 첫 매듭 자리로 돌아왔다.",
+	Gilgamesh="바스라의 습지에서 본 갈대는 사본 속 생명초와 같다고 단정할 수 없었다. 엔키두의 이야기는 찾아낸 흔적과 구별해 적었다.",
+	Mactan="마닐라로 돌아온 배는 깊은 물에서만 여유롭게 움직였다. 교관은 막탄의 여울이 승부를 바꾼 까닭을 판 위에서 짚었다.",
+	Macbeth="에든버러의 고지에서 확인한 뒤에도 유리에는 그림자가 남았다. 안트베르펜의 장부는 본 장면과 세 마녀의 예언을 따로 적었다.",
+}
+function A.routeOpening(route: any): string
+	return (route.story and STORY_TEASERS[route.story]) or A.RouteTeasers[route.region] or route.name
+end
+function A.routeEnding(route: any): string?
+	return (route.story and ROUTE_ENDINGS[route.story]) or ROUTE_ENDINGS[route.region]
+end
+
 function A.stories(bc, cb, region)
 	local out, used = {}, {}
 	for _, story in bc.StorySeries do

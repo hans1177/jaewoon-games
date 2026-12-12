@@ -834,6 +834,7 @@ for _, route in CardAcquisition.Challenges do
 	local region = route.region
 	table.insert(Quests, {
 		id = route.id, name = route.name, summary = "항해 · 교역 · 지상 탐험 · 해전 · 진영 대결",
+		story = CardAcquisition.routeOpening(route), result = CardAcquisition.routeEnding(route),
 		kind = "duel_leader", amount = CardAcquisition.Completed, portId = route.port, leaderId = route.leader, duelFaction = route.duelFaction or region,
 		cardAcquisitionRegion = region, battleCardRewardId = route.reward, afterPrologue = true, difficulty = 4,
 		rewardCoins = 0, rewardFame = 0, rewardXp = 0,
@@ -860,6 +861,7 @@ for _, rawRoute in targetRoutes do
 	local steps: {string} = CardAcquisition.steps(route)
 	local goal: Quest = {
 		id=id,name=name,summary="카드 획득 목표 항로",kind="duel_leader",amount=#steps,portId=port,
+		story=CardAcquisition.routeOpening(route),
 		leaderId=leader,duelFaction=duelFaction,cardAcquisitionRegion=region,cardAcquisitionGoal=true,battleCardRewardId=reward,
 		afterPrologue=true,rewardCoins=0,rewardFame=0,rewardXp=0,
 	}
