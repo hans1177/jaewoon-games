@@ -1827,7 +1827,7 @@ function VoyageScene.play(info)
 		folder.Destroying:Connect(function() if beacon then beacon:Destroy() end end)
 		local bb = Instance.new("BillboardGui")
 		bb.Name = "BeaconBillboard"
-		bb.Size = UDim2.fromOffset(160, 162)
+		bb.Size = if manual or helm then UDim2.fromOffset(132, 108) else UDim2.fromOffset(132, 68)
 		bb.StudsOffsetWorldSpace = Vector3.new(0, 60, 0)
 		bb.AlwaysOnTop = true
 		bb.LightInfluence = 0
@@ -1837,7 +1837,8 @@ function VoyageScene.play(info)
 		local pillar = Instance.new("ImageLabel")
 		pillar.AnchorPoint = Vector2.new(0.5, 0)
 		pillar.Position = UDim2.new(0.5, 0, 0, 40)
-		pillar.Size = UDim2.new(0, 16, 1, -40)
+		pillar.Size = UDim2.new(0, if manual or helm then 10 else 6, 1, -40)
+		pillar.ImageTransparency = if manual or helm then 0.35 else 0.72
 		pillar.BackgroundColor3 = Color3.fromRGB(255, 214, 110)
 		pillar.BackgroundTransparency = 1
 		pillar.BorderSizePixel = 0
@@ -1855,7 +1856,7 @@ function VoyageScene.play(info)
 		beaconLabel.Size = UDim2.new(1, 0, 0, 40)
 		beaconLabel.BackgroundTransparency = 1
 		beaconLabel.Font = Enum.Font.GothamBlack
-		beaconLabel.TextSize = 16
+		beaconLabel.TextSize = 14
 		beaconLabel.TextColor3 = Color3.fromRGB(255, 236, 190)
 		beaconLabel.TextStrokeTransparency = 0.3
 		beaconLabel.TextWrapped = true
@@ -2545,7 +2546,7 @@ function VoyageScene.play(info)
 			local shakeOff = Vector3.new(math.sin(t * 53) * shakeAmp, math.sin(t * 67) * shakeAmp, 0)
 			-- 자동 항해에서는 선체 쪽으로 시선을 당겨 돛대만 남는 구도를 피한다.
 			local target = heading * CFrame.new(
-				cameraFit.ahead * (if cinematic then 0.45 else 1),
+				cameraFit.ahead * (if cinematic then 0.20 else 1),
 				cameraFit.focusY + math.sin(t * 1.3 + 0.6) * 0.3,
 				0
 			)
