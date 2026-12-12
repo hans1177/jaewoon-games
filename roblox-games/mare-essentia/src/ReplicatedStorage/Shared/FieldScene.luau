@@ -6998,10 +6998,10 @@ function FieldScene.start(opts)
 					local bow = wpn.family == "bow"
 					local rifle = wpn.motion == "RIFLE"
 					local crossbow = wpn.motion == "CROSSBOW"
-					local shift = if slashIdx == 1 then 0 else side * (if rifle or crossbow then 0.12 else 0.22) * kick
-					local dip = if rifle then 0.18 elseif crossbow then 0.14 else 0.10
-					return CFrame.new(shift, -dip * kick, (if bow then 0.02 elseif rifle then 0.10 else 0.06) * recoil)
-						* CFrame.Angles((if bow then 0.025 elseif rifle then 0.08 else 0.05) * recoil, side * 0.06 * kick, 0)
+					local shift = if slashIdx == 1 then 0 else side * (if rifle or crossbow then 0.38 else 0.62) * kick
+					local dip = if rifle then 0.36 elseif crossbow then 0.28 else 0.24
+					return CFrame.new(shift, -dip * kick, (if bow then 0.04 elseif rifle then 0.24 else 0.16) * recoil)
+						* CFrame.Angles((if bow then 0.04 elseif rifle then 0.17 else 0.12) * recoil, side * 0.12 * kick, 0)
 				end
 				-- [근접 일반 연타] 실제 타격 방향을 유지하며 무기별 체중 이동을 구분한다.
 				-- 공중 회전은 기존 회피·특수 회전베기에서 담당하고 일반 베기에는 중복하지 않는다.
@@ -7012,11 +7012,13 @@ function FieldScene.start(opts)
 				local family = wpn.family
 				local thrust = family == "spear" or family == "dagger" or wpn.motion == "RAPIER"
 				local heavy = family == "axe" or family == "blunt"
-				local reach = if family == "spear" then 0.48 elseif thrust then 0.32 elseif heavy then 0.22 else 0.30
-				local turn = if thrust then 0.06 elseif heavy then 0.15 else 0.18
-				local emphasis = if slashIdx == 10 then 1.15 else 1
-				return CFrame.new(side * 0.10 * plant, -(if heavy then 0.17 else 0.10) * plant, -reach * strike)
-					* CFrame.Angles((if heavy then 0.09 else -0.06) * strike, side * turn * strike * emphasis, side * 0.04 * plant)
+				local reach = if family == "spear" then 1.02 elseif thrust then 0.82 elseif heavy then 0.62 else 0.76
+				local turn = if thrust then 0.14 elseif heavy then 0.32 else 0.52
+				local emphasis = if slashIdx == 10 then 1.30 elseif slashIdx >= 7 then 1.12 else 1
+				-- 예비 동작은 반대 방향, 명중은 앞쪽, 회수는 중립. 몸을 통째로 한 바퀴 돌리지 않는다.
+				local wind = math.sin(math.clamp(p / impact, 0, 1) * math.pi) ^ 2
+				return CFrame.new(side * 0.28 * plant, -(if heavy then 0.38 else 0.24) * plant, -reach * strike)
+					* CFrame.Angles((if heavy then 0.24 else -0.16) * strike, side * turn * (strike * emphasis - 0.55 * wind), side * 0.13 * plant)
 			elseif kind == "heavy" then
 				if wpn.ranged then return CFrame.new(0, -0.12 * bell(p), 0) * CFrame.Angles(0.10 * bell(p), 0, 0) end
 				-- [숙련 3타] 3타는 시각 보조 동작이므로 공중으로 뛰지 않고, 발을 디디며 무게만 싣는다.
@@ -7302,15 +7304,61 @@ function FieldScene.start(opts)
 				local family = wpn.family
 				local heavy = family == "axe" or family == "blunt"
 				local thrust = family == "spear" or family == "dagger" or wpn.motion == "RAPIER"
-				local stride = if heavy then 0.17 elseif thrust then 0.27 else 0.21
+				local stride = if heavy then 0.30 elseif thrust then 0.48 else 0.38
 				local front = if side > 0 then "L" else "R"
 				local back = if side > 0 then "R" else "L"
 				-- 격투의 원본 발차기 관절은 덮거나 다시 회전하지 않는다.
 				if family ~= "fist" then
 					canon["Thigh" .. front] = (canon["Thigh" .. front] or id) * CFrame.Angles(-stride * plant + 0.08 * settle, 0, 0)
-					canon["Shin" .. front] = (canon["Shin" .. front] or id) * CFrame.Angles(0.24 * plant - 0.09 * settle, 0, 0)
+					canon["Shin" .. front] = (canon["Shin" .. front] or id) * CFrame.Angles(0.46 * plant - 0.14 * settle, 0, 0)
 					canon["Foot" .. front] = (canon["Foot" .. front] or id) * CFrame.Angles(-0.10 * plant + 0.06 * settle, 0, 0)
-					canon["Foot" .. back] = (canon["Foot" .. back] or id) * CFrame.Angles(0.11 * plant, 0, side * 0.05 * plant)
+					canon["Foot" .. back] = (canon["Foot" .. back] or id) * CFrame.Angles(0.19 * plant, 0, side * 0.10 * plant)
+				end
+				-- 원본 동작의 방향을 유지하며 준비와 후속 궤적을 직접 작성한다.
+				-- 팔꿈치 원본의 굽힘 각도는 확대하지 않는다.
+				if swingKind == "slash" then
+					local impact = math.clamp(0.14 / math.max(swingDur, 0.05), 0.15, 0.65)
+					local wind = math.sin(math.clamp(p / impact, 0, 1) * math.pi) ^ 2
+					local follow = math.sin(math.clamp((p - impact) / math.max(0.10, 0.78 - impact), 0, 1) * math.pi) ^ 2
+					local action = swingCombo.steps[1].id
+					local right = canon.UpperArmR or id
+					local left = canon.UpperArmL or id
+					local chest = canon.Chest or id
+					local function angle(x, y, z)
+						return CFrame.Angles(math.rad(x), math.rad(y), math.rad(z))
+					end
+					local reverse = action == "W:BLADE_SLASH_L" or action == "W:AXE_SWEEP" or action == "W:SPEAR_SWEEP"
+					local dir = if reverse then -1 else 1
+					if thrust then
+						canon.UpperArmR = right:Lerp(angle(-38, 8, 24), 0.68 * wind)
+						canon.ForearmR = (canon.ForearmR or id):Lerp(angle(-82, 0, 0), 0.65 * wind)
+						canon.Chest = chest:Lerp(angle(-18, -15, 0), 0.55 * follow)
+					elseif heavy then
+						canon.UpperArmR = right:Lerp(angle(-134, 12, 22), 0.76 * wind)
+						canon.UpperArmR = canon.UpperArmR:Lerp(angle(-48, -12, -24), 0.66 * follow)
+						canon.Chest = chest:Lerp(angle(29, -18 * dir, 9 * dir), 0.65 * follow)
+						if swingCombo.profileId == "GREATSWORD" or swingCombo.profileId == "BATTLEAXE"
+							or swingCombo.profileId == "GREATAXE" or swingCombo.profileId == "WARHAMMER" then
+							canon.UpperArmL = left:Lerp(angle(-129, -12, -18), 0.72 * wind):Lerp(angle(-48, 12, 18), 0.66 * follow)
+						end
+					elseif family == "blade" then
+						local rising = action == "W:BLADE_RISING"
+						local overhead = action == "W:BLADE_OVERHEAD"
+						canon.UpperArmR = right:Lerp(angle(if overhead then -140 elseif rising then -30 else -70,
+							22 * dir, 52 * dir), 0.75 * wind)
+						canon.UpperArmR = canon.UpperArmR:Lerp(angle(if rising then -115 elseif overhead then -48 else -78,
+							-30 * dir, -32 * dir), 0.75 * follow)
+						canon.Chest = chest:Lerp(angle(-4, 35 * dir, 8 * dir), 0.60 * wind):Lerp(angle(8, -40 * dir, -8 * dir), 0.68 * follow)
+						if swingCombo.profileId == "KATANA" or swingCombo.profileId == "LONGSWORD"
+							or swingCombo.profileId == "GREATSWORD" then
+							canon.UpperArmL = left:Lerp(angle(if overhead then -130 elseif rising then -38 else -63,
+								17 * dir, 32 * dir - 15), 0.70 * wind):Lerp(angle(if rising then -110 elseif overhead then -45 else -73,
+								-22 * dir, -25 * dir - 8), 0.70 * follow)
+						end
+					elseif family == "fist" then
+						canon.Chest = chest:Lerp(angle(-12, 35 * side, 8 * side), 0.48 * wind)
+							:Lerp(angle(12, -36 * side, -8 * side), 0.50 * follow)
+					end
 				end
 			end
 			-- [원거리 조준의 단일 책임] 활·석궁·권총·장총의 팔은 직접 목표 자세로 설정한다.
@@ -7327,7 +7375,7 @@ function FieldScene.start(opts)
 				local recoil = if firing then math.sin(math.clamp((p - impact) / math.max(0.20, 1 - impact), 0, 1) * math.pi) ^ 2 else 0
 				local recover = if firing then math.clamp((p - 0.72) / 0.28, 0, 1) else 0
 				recover = recover * recover * (3 - 2 * recover)
-				local aim = if traveling then 0.50 else 0.82
+				local aim = if traveling then 0.56 else 0.82
 				local weight = if firing then aim + (1 - aim) * draw * (1 - recover) else aim
 				local id = CFrame.identity
 				local function pose(x, y, z)
@@ -7335,11 +7383,11 @@ function FieldScene.start(opts)
 				end
 				if wpn.family == "bow" then
 					local pull = draw * (1 - recover)
-					canon.UpperArmL = pose(-82, -8, -8)
+					canon.UpperArmL = pose(-88, -8, -8)
 					canon.ForearmL = pose(-8, 0, 0)
 					canon.HandL = pose(-5, 0, 0)
-					canon.UpperArmR = pose(-48 - 12 * pull, 18 + 10 * pull, 22 + 12 * pull)
-					canon.ForearmR = pose(-73 - 30 * pull + 17 * recoil, 0, 0)
+					canon.UpperArmR = pose(-48 - 20 * pull, 18 + 14 * pull, 22 + 15 * pull)
+					canon.ForearmR = pose(-73 - 38 * pull + 26 * recoil, 0, 0)
 					canon.HandR = pose(0, 5, 7 * recoil)
 					canon.Chest = pose(-2, -14, 0)
 					canon.Head = pose(0, 12, 0)
@@ -7353,12 +7401,12 @@ function FieldScene.start(opts)
 				elseif wpn.motion == "RIFLE" or wpn.motion == "SHOTGUN" then
 					canon.UpperArmL = pose(-71, -9, -9)
 					canon.ForearmL = pose(-46, 0, 0)
-					canon.UpperArmR = pose(-72 - 8 * recoil, 4, 12)
+					canon.UpperArmR = pose(-76 - 15 * recoil, 4, 12)
 					canon.ForearmR = pose(-43 - 7 * recoil, 0, 0)
 					canon.HandL, canon.HandR = pose(-4, 0, 0), pose(5 * recoil, 0, 0)
 					canon.Chest, canon.Head = pose(-3 - 5 * recoil, -8, 0), pose(3, 8, 0)
 				else
-					canon.UpperArmR = pose(-84 - 8 * recoil, 2, 6)
+					canon.UpperArmR = pose(-88 - 15 * recoil, 2, 6)
 					canon.ForearmR = pose(-10 - 10 * recoil, 0, 0)
 					canon.HandR = pose(7 * recoil, 0, 0)
 					canon.UpperArmL = pose(-21, -5, -12)
@@ -7938,7 +7986,7 @@ function FieldScene.start(opts)
 		local style = if thrust then "pierce" elseif dagger then "dagger"
 			elseif wpn.family == "axe" then "cleave" elseif wpn.family == "blunt" then "hammer"
 			elseif wpn.family == "fist" then "fist" else "blade"
-		local span = math.min(reach, if thrust then 9 elseif dagger then 6.5 else 12)
+		local span = math.min(reach * (if thrust then 1.10 elseif dagger then 1.16 else 1.28), if thrust then 11 elseif dagger then 8 else 15)
 		local orientation = tilt + arc * (if thrust then 0.12 elseif weighted then 0.19 else 0.25)
 		local base = hrp.CFrame
 		pcall(CommonVFX.Create, "SHAPE_BURST", {
@@ -7947,8 +7995,8 @@ function FieldScene.start(opts)
 			rotation = orientation, hideRing = not weighted, count = if visualMobile then 1 else (if weighted then 4 else 2),
 			distance = if thrust then 1.5 else 2.8,
 			startSize = math.max(0.85, span * (if thrust then 0.14 elseif dagger then 0.22 else 0.32)),
-			endSize = span * (if thrust then 0.82 elseif dagger then 0.96 else 1.30),
-			duration = if dagger then 0.14 elseif weighted then 0.25 else 0.19,
+			endSize = span * (if thrust then 0.95 elseif dagger then 1.10 else 1.48),
+			duration = if dagger then 0.18 elseif weighted then 0.31 else 0.25,
 		})
 		-- [검날 이중 잔흔] PC에서만 회전베기 끝에 얇은 후속 광선을 겹쳐 속도감과 소멸 차이를 준다.
 		if not visualMobile and not weighted and not wpn.ranged and math.abs(arc) > 70 then
@@ -8010,12 +8058,12 @@ function FieldScene.start(opts)
 				else
 					axis = if foot or family == "fist" then Vector3.new(1, 0, 0) else Vector3.new(0, 1, 0)
 				end
-				local width = if weaponPart then (if thrust then 0.25 elseif quick then 0.38 elseif heavy then 0.92 else 0.63)
+				local width = if weaponPart then (if thrust then 0.42 elseif quick then 0.55 elseif heavy then 1.0 else 0.88)
 					elseif foot then 0.28 elseif wpn.ranged then 0.30 elseif quick then 0.38 else 0.53
-				local length = if weaponPart then math.min(4, len or part.Size.Y * 1.5)
+				local length = if weaponPart then math.min(7, len or part.Size.Y * 1.5)
 					else math.max(0.55, (len or part.Size.Y * 1.4) * (if quick then 0.77 elseif heavy then 1.10 else 1))
 				local ok, trail, ctl = pcall(CommonVFX.AttachShortTrail, part, {
-					lifetime = math.min(life, if quick then 0.25 else 0.43),
+					lifetime = math.min(life * 1.3, if quick then 0.29 else 0.45),
 					width = width, axis = axis, length = length, color = color,
 				})
 				if ok and trail and ctl then
@@ -8818,11 +8866,11 @@ function FieldScene.start(opts)
 					style = style, rotation = angle,
 					duration = if family == "dagger" then 0.13 elseif heavy then 0.27 else 0.19,
 					startSize = if sharp then 0.40 else 0.55,
-					endSize = size + (if epic then 1.6 elseif beat == 5 then 0.65 else 0),
+					endSize = size * (if visualMobile then 1.24 else 1.40) + (if epic then 2.6 elseif beat == 5 then 0.95 else 0),
 					startDiameter = if heavy then 1.1 else 0.55,
-					endDiameter = if heavy then (if epic then 7 else 5.2) else 2.2,
+					endDiameter = if heavy then (if epic then 9 else 6.8) else 2.2,
 					hideRing = not heavy, count = if visualMobile then 2 elseif heavy then 6 else 3,
-					distance = if heavy then 3.8 elseif thrust then 1.2 else 2.1,
+					distance = if heavy then 5.0 elseif thrust then 1.7 else 2.9,
 					mist = not visualMobile and heavy and beat >= 7,
 				})
 				-- [4·7·10타 실명중 단면] 무기별 교차 섬광·미세 파편. 기존 VFX 풀만 재사용하며 모바일은 단일 효과 유지.
@@ -9627,7 +9675,7 @@ function FieldScene.start(opts)
 						task.delay(0.14, function()
 							if finished or not hrp.Parent or swingKind ~= "slash" or slashIdx ~= fxBeat
 								or swingBridge.basicAt ~= fxAt or wpn.id ~= fxWeapon then return end
-							if visualMobile and fxBeat < 10 and fxBeat % 2 == 0 then return end
+							-- 모든 격발에 한 번씩 표시하되 모바일 입자 수는 제한한다.
 							local bow = wpn.family == "bow"
 							local crossbow = wpn.motion == "CROSSBOW"
 							local rifle = wpn.motion == "RIFLE"
@@ -9718,7 +9766,7 @@ function FieldScene.start(opts)
 						elseif wpn.family == "fist" then { "RightHand", "LeftHand", "RightLowerLeg", "LeftLowerLeg" }
 						else { "RightHand", "RightLowerArm", "LeftHand", "RightLowerLeg" }
 					trailsOn(ch0, strikeTrail, trailColor, if basicBeat == 10 then 0.44
-						elseif wpn.family == "dagger" or wpn.family == "fist" then 0.19 else 0.27,
+						elseif wpn.family == "dagger" or wpn.family == "fist" then 0.23 else 0.34,
 						if basicBeat == 10 then 0.52 else 0.38)
 					-- [4·7박 검무 궤적] 기존 검광 에셋을 교차 각도로 사용. 피해·타격 횟수는 원본 그대로.
 					if basicBeat == 4 or basicBeat == 7 then
@@ -9735,7 +9783,7 @@ function FieldScene.start(opts)
 						task.delay(0.14, function()
 							if finished or not hrp.Parent or swingKind ~= "slash" or slashIdx ~= fxBeat
 								or swingBridge.basicAt ~= fxAt or wpn.id ~= fxWeapon then return end
-							if visualMobile and fxBeat % 2 == 0 then return end
+							-- 모바일에서도 각 타격의 방향성 이펙트는 빠뜨리지 않는다.
 							local side = if fxBeat % 2 == 0 then -1 else 1
 							local thrust = fxFamily == "spear" or fxMotion == "RAPIER"
 							local heavy = fxFamily == "axe" or fxFamily == "blunt"
@@ -9808,7 +9856,7 @@ function FieldScene.start(opts)
 						else Color3.fromRGB(205, 224, 255)
 					trailsOn(ch0, if wpn.family == "fist" then { "RightHand", "RightLowerArm", "RightLowerLeg" }
 						elseif wpn.family == "dagger" or wpn.family == "spear" then { "RightHand", "LeftHand", "RightLowerArm" }
-						else { "RightHand", "RightLowerArm" }, firstColor, 0.19, 0.33)
+						else { "RightHand", "RightLowerArm" }, firstColor, 0.27, 0.40)
 					local fxAt, fxWeapon = swingBridge.basicAt, wpn.id
 					task.delay(0.14, function()
 						if finished or not hrp.Parent or swingKind ~= "slash" or slashIdx ~= 1
