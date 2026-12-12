@@ -7003,76 +7003,20 @@ function FieldScene.start(opts)
 					return CFrame.new(shift, -dip * kick, (if bow then 0.02 elseif rifle then 0.10 else 0.06) * recoil)
 						* CFrame.Angles((if bow then 0.025 elseif rifle then 0.08 else 0.05) * recoil, side * 0.06 * kick, 0)
 				end
-				-- 일반 공격: 몸을 크게 비틀며 한 걸음 내딛고 벤다(좌우 번갈아)
-				-- [근접 10박자 무기별 전신] 연속 디딤발, 골반, 척추와 무기 회전으로 무용처럼 연결.
-				-- 공격 피해·실제 이동·서버 충돌 판정은 원본 전투 함수만 소유한다.
-				local beat = bell(p)
-				local thrust = bell((p - 0.08) / 0.78)
-				local side = if slashIdx % 2 == 0 then 1 else -1
-				local swift = wpn.family == "dagger" or wpn.family == "fist"
-				local longReach = wpn.family == "spear"
-				local heavy = wpn.family == "axe" or wpn.family == "blunt"
-				local finale = slashIdx == 10
-				local lateral = (0.16 + (slashIdx % 5) * 0.15) * (if swift then 1.24 else 1)
-				local dip = if swift then 0.52 elseif longReach then 0.29 elseif heavy then 0.42 else 0.34
-				local forward = if longReach then 1.20 elseif heavy then 0.65 else 0.96
-				local rotation = (if finale then 1.95 elseif slashIdx % 3 == 0 then 1.1 else 0.50 + slashIdx * 0.055)
-				local leap = if finale then (if swift then 0.62 elseif heavy then 0.20 else 0.40) else 0
-				-- [전투 무용 4~9박] 옆구르기·한손 짚기·백덤블링·슬라이딩·높은 선회·측면 공중회전.
-				-- 중량 무기는 무게 중심을 지키는 피벗 위주, 모든 동작은 기존 타격/이동과 분리된 시각 전용.
-				local spinPhase = math.clamp((p - 0.08) / 0.75, 0, 1)
-				local spin = spinPhase * spinPhase * (3 - 2 * spinPhase) * math.pi * 2
-				local settle = math.sin(math.clamp((p - 0.63) / 0.37, 0, 1) * math.pi)
-				-- [쓰시마 1·2·3단] 선발 체중 이동 → 반대발 사선 베기 → 낮은 선회 역베기.
-				-- 모든 루트 이동은 R15 시각 포즈만 다루며 실제 명중·사거리·좌표는 기존 전투가 담당한다.
-				local plant = math.sin(math.clamp(p / 0.48, 0, 1) * math.pi)
-				local release = math.sin(math.clamp((p - 0.12) / 0.65, 0, 1) * math.pi)
-				if slashIdx == 1 then
-					return CFrame.new(-side * lateral * 0.32 * plant, -0.22 * plant, -forward * 0.64 * release)
-						* CFrame.Angles(-0.16 * plant - 0.10 * release, -side * (if longReach then 0.20 else 0.32) * plant, -side * 0.10 * release)
-				elseif slashIdx == 2 then
-					return CFrame.new(side * lateral * 1.18 * beat, -0.38 * plant, -forward * 0.47 * release)
-						* CFrame.Angles(-0.20 * plant + 0.11 * settle, side * 0.65 * beat, side * 0.21 * plant)
-				elseif slashIdx == 3 then
-					return CFrame.new(-side * lateral * 1.25 * beat, -(if swift then 0.67 else 0.50) * beat, -forward * 0.35 * release)
-						* CFrame.Angles(0.38 * beat - 0.12 * settle, -side * 1.12 * beat, -side * 0.29 * beat)
-				elseif slashIdx == 4 then
-					return CFrame.new(side * lateral * 1.6 * beat, -(if heavy then 0.65 else 0.95) * beat + 0.12 * settle, -forward * 0.45 * thrust)
-						* CFrame.Angles(-0.23 * beat, side * 0.22 * beat, if heavy then -side * 1.45 * beat else -side * spin)
-				elseif slashIdx == 5 and swift then
-					return CFrame.new(side * 0.87 * beat, -0.34 * beat + 0.68 * bell((p - 0.12) / 0.70), -0.26 * thrust)
-						* CFrame.Angles(0.13 * beat, side * 0.22 * beat, side * spin)
-				elseif slashIdx == 5 then
-					-- [5단 축발 선회] 검·창은 반회전, 도끼·철퇴는 뒷발로 눌러 묵직하게 궤도 전환.
-					return CFrame.new(side * lateral * 0.86 * beat, -(if heavy then 0.40 else 0.28) * beat, -0.23 * thrust)
-						* CFrame.Angles(-0.22 * beat, side * (if heavy then 1.10 else 1.62) * beat, -side * 0.24 * beat)
-				elseif slashIdx == 6 and not heavy then
-					return CFrame.new(-side * 0.28 * beat, 2.15 * beat - 0.18 * settle, -0.37 * thrust)
-						* CFrame.Angles(spin, side * 0.16 * beat, 0)
-				elseif slashIdx == 6 then
-					-- [6단 중량 차별화] 백덤블링 대신 두 손 내려찍기 전신 감아올리기.
-					return CFrame.new(-side * 0.35 * beat, -0.60 * beat + 0.15 * settle, -0.31 * thrust)
-						* CFrame.Angles(-0.44 * beat, side * 0.95 * beat, side * 0.16 * beat)
-				elseif slashIdx == 7 then
-					return CFrame.new(side * 1.12 * beat, -0.97 * beat + 0.12 * settle, -forward * 0.64 * thrust)
-						* CFrame.Angles(0.34 * beat, -side * 0.82 * beat, side * 0.24 * beat)
-				elseif slashIdx == 8 then
-					return CFrame.new(side * 0.52 * beat, (if heavy then 1.55 else 2.82) * beat - 0.18 * settle, -0.25 * thrust)
-						* CFrame.Angles(-0.28 * beat, side * spin, side * 0.14 * beat)
-				elseif slashIdx == 9 and not heavy then
-					return CFrame.new(side * 1.18 * beat, 1.91 * beat - 0.23 * settle, -forward * 0.28 * thrust)
-						* CFrame.Angles(0.12 * beat, side * 0.24 * beat, -side * spin)
-				elseif slashIdx == 9 then
-					-- [9단 반대축] 중량 무기도 크게 역디딤해 10단 마무리로 관성을 넘긴다.
-					return CFrame.new(side * lateral * 1.36 * beat, -0.64 * beat + 0.13 * settle, -0.30 * thrust)
-						* CFrame.Angles(0.24 * beat, -side * 1.24 * beat, side * 0.27 * beat)
-				end
-				-- [검무 10박 마무리] 빠른 무기는 부드러운 전신 회전 후 전방 복귀, 중량 무기는 묵직한 반회전과 착지.
-				local eased = p * p * (3 - 2 * p)
-				local finishTurn = if finale and not heavy then side * eased * math.pi * 2 else side * rotation * beat
-				local heelLand = if finale then math.sin(math.clamp((p - 0.60) / 0.40, 0, 1) * math.pi) else 0
-				return CFrame.new(side * lateral * beat, (leap - dip) * beat - 0.16 * heelLand, -forward * thrust)
-					* CFrame.Angles((if finale then -0.56 else -0.30) * beat + 0.18 * heelLand, finishTurn, -side * 0.26 * beat + side * 0.10 * heelLand)
+				-- [근접 일반 연타] 실제 타격 방향을 유지하며 무기별 체중 이동을 구분한다.
+				-- 공중 회전은 기존 회피·특수 회전베기에서 담당하고 일반 베기에는 중복하지 않는다.
+				local plant = math.sin(math.clamp(p / 0.55, 0, 1) * math.pi) ^ 2
+				local impact = math.clamp(0.14 / math.max(swingDur, 0.05), 0.15, 0.65)
+				local strike = math.sin(math.clamp(p / math.min(1, impact * 2), 0, 1) * math.pi) ^ 2
+				local side = if slashIdx % 2 == 0 then -1 else 1
+				local family = wpn.family
+				local thrust = family == "spear" or family == "dagger" or wpn.motion == "RAPIER"
+				local heavy = family == "axe" or family == "blunt"
+				local reach = if family == "spear" then 0.48 elseif thrust then 0.32 elseif heavy then 0.22 else 0.30
+				local turn = if thrust then 0.06 elseif heavy then 0.15 else 0.18
+				local emphasis = if slashIdx == 10 then 1.15 else 1
+				return CFrame.new(side * 0.10 * plant, -(if heavy then 0.17 else 0.10) * plant, -reach * strike)
+					* CFrame.Angles((if heavy then 0.09 else -0.06) * strike, side * turn * strike * emphasis, side * 0.04 * plant)
 			elseif kind == "heavy" then
 				if wpn.ranged then return CFrame.new(0, -0.12 * bell(p), 0) * CFrame.Angles(0.10 * bell(p), 0, 0) end
 				-- [숙련 3타] 3타는 시각 보조 동작이므로 공중으로 뛰지 않고, 발을 디디며 무게만 싣는다.
@@ -7428,7 +7372,7 @@ function FieldScene.start(opts)
 				FM.heroFinish(canon, swingKind, wpn.family, (os.clock() - swingT0) / math.max(swingDur, 0.01), slashIdx)
 			end
 			-- [모션 일관성] 관절 배율은 교량과 캐시 이전에 한 번만 적용한다.
-			-- [거대한 회피] 성직자·학자 2.0배, 기타 직업 1.70배. 무기 공격 원래 자세는 1.45배 그대로.
+			-- 회피의 기존 배율은 유지하고, 무기 공격의 원본 관절은 확대하지 않는다.
 			if swingKind == "dash" then
 				FM.scale(canon, if ch:GetAttribute("FieldDodgeStyle") == "clergy" or ch:GetAttribute("FieldDodgeStyle") == "scholar" then 2.0 else 1.70)
 			elseif swingKind and not swingCombo and not wpn.ranged then
