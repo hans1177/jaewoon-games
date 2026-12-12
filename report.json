@@ -3,79 +3,35 @@
  "log": [
   {
    "step": 1,
-   "ctx": "Client",
-   "out": "QAAutoIntro on\ntext"
+   "capture": "c00_start",
+   "files": 1
   },
   {
    "step": 2,
    "ctx": "Client",
-   "out": "INTRO_CENTER_QA_MONITOR_READY\ntext"
+   "out": "QAAutoIntro on\ntext"
   },
   {
    "step": 3,
    "ctx": "Client",
-   "out": "CARD_QA_ACTUAL_ENTRY:다음 · 출항 확인\ntext"
+   "out": "INTRO_CENTER_QA_MONITOR_READY\ntext"
   },
   {
    "step": 4,
-   "click": "titleNationNext",
-   "at": "OPTIONAL_SKIPPED",
-   "out": "NONE\ntext"
-  },
-  {
-   "step": 6,
-   "click": "titleOriginNext",
-   "at": "524,295",
-   "out": "524,295 CLICK=다음 · 출항 확인\ntext",
-   "inputAction": {
-    "datamodel_type": "Client",
-    "actions": [
-     {
-      "action": "mouseButtonClick",
-      "mouse_button": "left",
-      "x": 524,
-      "y": 295
-     }
-    ]
-   },
-   "status": "DISPATCHED",
-   "mouseResponse": "Success text"
-  },
-  {
-   "step": 8,
-   "click": "title03",
-   "at": "524,295",
-   "out": "524,295 CLICK=출항하기\ntext",
-   "inputAction": {
-    "datamodel_type": "Client",
-    "actions": [
-     {
-      "action": "mouseButtonClick",
-      "mouse_button": "left",
-      "x": 524,
-      "y": 295
-     }
-    ]
-   },
-   "status": "DISPATCHED",
-   "mouseResponse": "Success text"
-  },
-  {
-   "step": 13,
    "ctx": "Client",
-   "out": "INTRO_OK\ntext"
+   "out": "MARE_TITLE_READY:TitleBackdrop:프랑스\ntext"
   }
  ],
  "errors": [
-  "step14:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] num.ScreenInsets.CoreUISafeInsets:0.0,0.0/1048.8,334.0|떠돌이 화가:SAFE_AREA_INVALID:Enum.ScreenInsets.CoreUISafeInsets:0.0,0.0/1048.8,334.0 |길드 서기|대상 상인 카심|떠돌이 화가 | text"
+  "step6:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:36: QA_TITLE_TARGET_MISSING:① 출발할 나라:프랑스 | text"
  ],
  "stepFailures": [
   {
-   "step": 14,
-   "type": "luau",
+   "step": 6,
+   "type": "click_from_luau",
    "context": "Client",
-   "signature": "INTRO_DIALOG_LAYOUT_MISMATCH",
-   "detail": "tin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:2: INTRO_DIALOG_LAYOUT_MISMATCH |길드 서기:SAFE_AREA_INVALID:Enum.ScreenInsets.CoreUISafeInsets:0.0,0.0/1048.8,334.0|대상 상인 카심:SAFE_AREA_INVALID:Enum.ScreenInsets.CoreUISafeInsets:0.0,0.0/1048.8,334.0|떠돌이 화가:SAFE_AREA_INVALID:Enum.ScreenInsets.CoreUISafeInsets:0.0,0.0/1048.8,334.0 |길드 서기|대상 상인 카심|떠돌이 화가 | text",
+   "signature": "QA_TITLE_TARGET_MISSING",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:36: QA_TITLE_TARGET_MISSING:① 출발할 나라:프랑스 | text",
    "nextScreenshot": null,
    "continuation": "ABORT_REQUIRED"
   }
@@ -84,77 +40,37 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 28009
+   "elapsedMs": 28011
   },
   {
    "step": 1,
-   "type": "luau",
-   "elapsedMs": 1555
+   "type": "capture",
+   "elapsedMs": 3437
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 859
+   "elapsedMs": 683
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 399
+   "elapsedMs": 383
   },
   {
    "step": 4,
-   "type": "click_from_luau",
-   "elapsedMs": 332
+   "type": "luau",
+   "elapsedMs": 383
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 402
+   "elapsedMs": 407
   },
   {
    "step": 6,
    "type": "click_from_luau",
-   "elapsedMs": 1631
-  },
-  {
-   "step": 7,
-   "type": "wait",
-   "elapsedMs": 403
-  },
-  {
-   "step": 8,
-   "type": "click_from_luau",
-   "elapsedMs": 1362
-  },
-  {
-   "step": 9,
-   "type": "wait",
-   "elapsedMs": 1704
-  },
-  {
-   "step": 10,
-   "type": "wait",
-   "elapsedMs": 1803
-  },
-  {
-   "step": 11,
-   "type": "wait",
-   "elapsedMs": 1803
-  },
-  {
-   "step": 12,
-   "type": "wait",
-   "elapsedMs": 3713
-  },
-  {
-   "step": 13,
-   "type": "luau",
-   "elapsedMs": 7397
-  },
-  {
-   "step": 14,
-   "type": "luau",
-   "elapsedMs": 5109
+   "elapsedMs": 8860
   }
  ],
  "consoleCapture": {
@@ -164,23 +80,47 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 37,
-  "completedSteps": 15,
-  "plannedClicks": 6,
-  "successfulClicks": 2,
-  "skippedOptionalClicks": 1,
-  "plannedFrames": 5,
-  "capturedFrames": 0,
+  "plannedSteps": 1302,
+  "completedSteps": 7,
+  "plannedClicks": 15,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 184,
+  "capturedFrames": 1,
   "abortedEarly": true
  },
- "visualSamples": [],
+ "visualSamples": [
+  {
+   "name": "c00_start",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 143777,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": false,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  }
+ ],
  "abortDiagnostics": {
-  "step": 14,
-  "type": "luau",
-  "elapsedMs": 1516,
+  "step": 6,
+  "type": "click_from_luau",
+  "elapsedMs": 7983,
   "context": "Client",
-  "lastScreenshot": null,
-  "lastClick": "title03",
+  "lastScreenshot": "c00_start",
+  "lastClick": null,
   "probes": {
    "Client": {
     "reachable": true,
@@ -195,108 +135,60 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-11892",
+  "recordingId": "studio-window-11076",
   "sourceRevision": "b4c7a4110f7502a359ced9d20dc4e5430aa6e7b3",
-  "startedAt": "2026-12-12T10:05:10.876Z",
-  "endedAt": "2026-12-12T10:06:08.075Z",
-  "durationSeconds": 57.1,
+  "startedAt": "2026-12-12T10:07:53.328Z",
+  "endedAt": "2026-12-12T10:08:36.213Z",
+  "durationSeconds": 42.95,
   "width": 1280,
   "height": 680,
   "codec": "h264",
   "frameRate": "20/1",
-  "bytes": 1892065,
-  "sha256": "875f1df3452a543546caab9ea40efbfcdb605a7bbe21e3cbfe210a8f5848ab8e",
+  "bytes": 1049210,
+  "sha256": "45e718af9be47b99d96554584351e5a0f467baf7d55075f780b97e5b83215624",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.715
+    "seconds": 0.719
    },
    {
     "step": 1,
-    "type": "luau",
-    "name": "",
-    "seconds": 28.724
+    "type": "capture",
+    "name": "c00_start",
+    "seconds": 28.731
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 30.279
+    "seconds": 32.168
    },
    {
     "step": 3,
     "type": "luau",
     "name": "",
-    "seconds": 31.138
+    "seconds": 32.851
    },
    {
     "step": 4,
-    "type": "click_from_luau",
+    "type": "luau",
     "name": "",
-    "seconds": 31.537
+    "seconds": 33.234
    },
    {
     "step": 5,
     "type": "wait",
     "name": "",
-    "seconds": 31.869
+    "seconds": 33.617
    },
    {
     "step": 6,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 32.271
-   },
-   {
-    "step": 7,
-    "type": "wait",
-    "name": "",
-    "seconds": 33.902
-   },
-   {
-    "step": 8,
-    "type": "click_from_luau",
-    "name": "",
-    "seconds": 34.307
-   },
-   {
-    "step": 9,
-    "type": "wait",
-    "name": "",
-    "seconds": 35.669
-   },
-   {
-    "step": 10,
-    "type": "wait",
-    "name": "",
-    "seconds": 37.373
-   },
-   {
-    "step": 11,
-    "type": "wait",
-    "name": "",
-    "seconds": 39.176
-   },
-   {
-    "step": 12,
-    "type": "wait",
-    "name": "",
-    "seconds": 40.979
-   },
-   {
-    "step": 13,
-    "type": "luau",
-    "name": "",
-    "seconds": 44.692
-   },
-   {
-    "step": 14,
-    "type": "luau",
-    "name": "",
-    "seconds": 52.089
+    "seconds": 34.024
    }
   ],
   "backend": "studio-window-only",
@@ -304,7 +196,7 @@
  },
  "assetDemandObservations": [],
  "visualEvidence": {
-  "framesChecked": 0,
+  "framesChecked": 1,
   "framesWithInvalidSize": 0,
   "voyageSceneObserved": false,
   "departureObserved": false,
@@ -314,10 +206,10 @@
  "compositeErrors": {
   "groups": [
    {
-    "signature": "INTRO_DIALOG_LAYOUT_MISMATCH",
+    "signature": "QA_TITLE_TARGET_MISSING",
     "count": 1,
     "steps": [
-     14
+     6
     ],
     "screenshots": [],
     "screenshotFiles": [],
@@ -326,7 +218,7 @@
   ],
   "failedSteps": 1,
   "continuedFailures": 0,
-  "remainingSteps": 22,
+  "remainingSteps": 1295,
   "consoleErrors": [],
   "otherErrors": []
  }

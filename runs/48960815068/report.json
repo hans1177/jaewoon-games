@@ -1,5 +1,5 @@
 {
- "sourceRevision": "f0d91525a7a92558e66a281c6465e4a89a4c6127",
+ "sourceRevision": "b4c7a4110f7502a359ced9d20dc4e5430aa6e7b3",
  "log": [
   {
    "step": 1,
@@ -40,37 +40,37 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 28009
+   "elapsedMs": 28011
   },
   {
    "step": 1,
    "type": "capture",
-   "elapsedMs": 3001
+   "elapsedMs": 3437
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 298
+   "elapsedMs": 683
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 316
+   "elapsedMs": 383
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 568
+   "elapsedMs": 383
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 410
+   "elapsedMs": 407
   },
   {
    "step": 6,
    "type": "click_from_luau",
-   "elapsedMs": 6858
+   "elapsedMs": 8860
   }
  ],
  "consoleCapture": {
@@ -117,7 +117,7 @@
  "abortDiagnostics": {
   "step": 6,
   "type": "click_from_luau",
-  "elapsedMs": 6256,
+  "elapsedMs": 7983,
   "context": "Client",
   "lastScreenshot": "c00_start",
   "lastClick": null,
@@ -135,60 +135,60 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-14524",
-  "sourceRevision": "f0d91525a7a92558e66a281c6465e4a89a4c6127",
-  "startedAt": "2026-12-12T09:57:41.978Z",
-  "endedAt": "2026-12-12T09:58:22.180Z",
-  "durationSeconds": 40.4,
+  "recordingId": "studio-window-11076",
+  "sourceRevision": "b4c7a4110f7502a359ced9d20dc4e5430aa6e7b3",
+  "startedAt": "2026-12-12T10:07:53.328Z",
+  "endedAt": "2026-12-12T10:08:36.213Z",
+  "durationSeconds": 42.95,
   "width": 1280,
   "height": 680,
   "codec": "h264",
   "frameRate": "20/1",
-  "bytes": 1032619,
-  "sha256": "b2f215f6e18da405575c8a02856697133339e13830f6d4fda4a0510d1f18aa94",
+  "bytes": 1049210,
+  "sha256": "45e718af9be47b99d96554584351e5a0f467baf7d55075f780b97e5b83215624",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.742
+    "seconds": 0.719
    },
    {
     "step": 1,
     "type": "capture",
     "name": "c00_start",
-    "seconds": 28.751
+    "seconds": 28.731
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 31.752
+    "seconds": 32.168
    },
    {
     "step": 3,
     "type": "luau",
     "name": "",
-    "seconds": 32.05
+    "seconds": 32.851
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 32.366
+    "seconds": 33.234
    },
    {
     "step": 5,
     "type": "wait",
     "name": "",
-    "seconds": 32.934
+    "seconds": 33.617
    },
    {
     "step": 6,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 33.344
+    "seconds": 34.024
    }
   ],
   "backend": "studio-window-only",
