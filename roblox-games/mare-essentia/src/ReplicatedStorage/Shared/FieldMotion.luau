@@ -123,6 +123,8 @@ function FM.actor(h, state: string, phase: number, dt: number, isBoss: boolean?,
 	table.clear(h.canon)
 	-- 역할은 매 샘플에서 최신 값을 읽되 동일 속성을 반복 조회하지 않는다.
 	local role = h.model:GetAttribute("MotionRole")
+	-- 방패 파괴 후에는 실제 장비가 없는 방패 자세 대신 기존 검병 모션을 사용한다.
+	if role == "shield" and h.model:GetAttribute("FieldShieldBroken") == true then role = "grunt" end
 	local actorClass = if isBoss then "BOSS" elseif role == "ally-ranged" or role == "ally-melee" then "NPC" else "ENEMY"
 	CM.SampleProceduralActorMotion(if state == "EVADE" then "RUN"
 		elseif state == "KNOCKDOWN" or state == "GETUP" then "HIT"
@@ -295,10 +297,16 @@ function FM.actor(h, state: string, phase: number, dt: number, isBoss: boolean?,
 		-- 체중이 실리는 발은 뒤꿈치부터 구르고, 떠 있는 발은 발끝을 들어 다음 착지를 준비한다.
 		bend("FootL", (-plant * 0.20 + liftL * 0.20 + heel * 0.045) * stride * effort, -side * 0.08, 0)
 		bend("FootR", (plant * 0.20 + liftR * 0.20 - heel * 0.045) * stride * effort, -side * 0.08, 0)
-		bend("UpperArmL", -plant * 0.38 * stride * effort, 0, -0.045 - side * 0.04)
-		bend("UpperArmR", plant * 0.38 * stride * effort, 0, 0.045 - side * 0.04)
-		bend("ForearmL", -0.17 - liftL * 0.25 * effort, 0, 0)
-		bend("ForearmR", -0.17 - liftR * 0.25 * effort, 0, 0)
+		-- 무장한 적은 달리면서 무기·갑옷이 몸통으로 파고들지 않도록 팔 스윙을 줄인다.
+		local enemy = role ~= "ally-melee" and role ~= "ally-ranged"
+		local twoHanded = weaponMotion == "SPEAR" or weaponMotion == "RIFLE" or weaponMotion == "CROSSBOW"
+			or weaponMotion == "BOW" or weaponMotion == "LONGBOW" or weaponMotion == "WAR_AXE"
+		local leftSwing = if enemy and (twoHanded or role == "shield") then 0.32 else 1
+		local rightSwing = if enemy and weaponMotion and weaponMotion ~= "FIST" then 0.46 else 1
+		bend("UpperArmL", -plant * 0.38 * stride * effort * leftSwing, 0, -0.045 - side * 0.04)
+		bend("UpperArmR", plant * 0.38 * stride * effort * rightSwing, 0, 0.045 - side * 0.04)
+		bend("ForearmL", -0.17 - liftL * 0.25 * effort * leftSwing, 0, 0)
+		bend("ForearmR", -0.17 - liftR * 0.25 * effort * rightSwing, 0, 0)
 		-- [적 보행 접지] 발이 땅을 디딜 때 무릎을 굽히고 뒤꿈치가 구르며, 골반이 어깨보다 반 박자 늦게 따라간다.
 		-- 이동 거리·속도는 FieldScene의 기존 AI를 사용하고 이 값은 관절에만 적용한다.
 		if role ~= "ally-melee" and role ~= "ally-ranged" then
@@ -423,13 +431,7 @@ function FM.actor(h, state: string, phase: number, dt: number, isBoss: boolean?,
 			bend("ThighR", 0.13, 0, 0.08)
 			bend("ShinL", -0.20, 0, 0)
 			bend("ShinR", -0.20, 0, 0)
-		elseif state == "ATTACK" then
-			-- 방패를 밀어 공간을 만들고 팔꿈치를 회수한다. 실제 충격·거리 수치는 그대로.
-			local shove = math.sin(math.clamp((phase - 0.25) / 0.35, 0, 1) * math.pi)
-			bend("UpperArmL", -0.54 * shove, 0, -0.18 * shove)
-			bend("ForearmL", 0.21 * shove, 0, 0)
-			bend("Chest", -0.30 * shove, 0.12 * shove, 0)
-			bend("FootL", -0.18 * shove, 0, 0)
+
 		elseif state == "HIT" then
 			bend("UpperArmL", -0.55 * pulse, 0, -0.23 * pulse)
 			bend("Chest", -0.19 * pulse, 0, 0)
@@ -820,9 +822,10 @@ function FM.actor(h, state: string, phase: number, dt: number, isBoss: boolean?,
 		-- [방패병] 무기 타격 전에도 왼팔 방패면을 유지하고 반격 후 충격을 무릎으로 흡수한다.
 		if role == "shield" then
 			local brace = math.clamp(hold + prepare + 0.6 * follow + returnGrip, 0, 1)
-			bend("UpperArmL", -0.25 * brace, 0, -0.18 * brace)
-			bend("ForearmL", -0.27 * brace, 0, 0)
-			bend("Chest", -0.09 * brace + 0.10 * strike, 0, 0)
+			-- 원본 무기 포즈를 샘플링한 뒤 방패 지지와 타격 순간 밀어내기를 적용한다.
+			bend("UpperArmL", -0.25 * brace - 0.32 * strike, 0, -0.18 * brace - 0.10 * strike)
+			bend("ForearmL", -0.27 * brace + 0.18 * strike, 0, 0)
+			bend("Chest", -0.09 * brace - 0.12 * strike, 0.08 * strike, 0)
 			bend("ThighL", 0.13 * brace, 0, -0.05 * brace)
 			bend("ShinL", -0.18 * brace, 0, 0)
 		end
