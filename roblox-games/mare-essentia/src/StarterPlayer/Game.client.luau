@@ -18418,8 +18418,12 @@ do
 						claiming = false
 						if not pickBox.Parent then return end
 						if response and response.ok then
-							for _, child in pickBox:GetChildren() do if child:IsA("TextButton") and child ~= choice then child:Destroy() end end
-							if choice.Parent then choice.Active, choice.AutoButtonColor = false, false end
+							for _, child in pickBox:GetChildren() do
+								if child:IsA("TextButton") then
+									if child.LayoutOrder == index then child.Active, child.Interactable, child.AutoButtonColor = false, false, false
+									else child:Destroy() end
+								end
+							end
 							status.Text = name .. " 획득 완료"
 						else status.Text = tostring(response and response.message or "수령 실패 · 다시 시도해 줘.") end
 					end, true)
