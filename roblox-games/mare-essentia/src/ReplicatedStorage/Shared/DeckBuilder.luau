@@ -1026,7 +1026,7 @@ function DeckBuilder.build(parent, ctx)
 		local own = CB.continentOf((fac and fac.roster[1]) or "")
 		local continent = CB.continentOf(id)
 		return battleCatalogCard(d) and not battleOnly[id] and owned > used and used < (d.maxCopies or CB.MAX_COPIES)
-			and (not continent or not own or continent == own or continent == "lost")
+			and (not continent or not own or continent == own or continent == "neutral")
 	end
 	local function candidate(id, seat, current)
 		if not canPick(id) then return nil end
@@ -1051,12 +1051,12 @@ function DeckBuilder.build(parent, ctx)
 				used[existing] = (used[existing] or 0) + 1
 				if used[existing] > math.min(book.owned[existing] or 0, def.maxCopies or CB.MAX_COPIES) then return nil end
 				local continent = CB.continentOf(existing)
-				if continent and continent ~= "lost" and own and continent ~= own then return nil end
-				if continent == "lost" then lost += 1 end
+				if continent and continent ~= "neutral" and own and continent ~= own then return nil end
+				if continent == "neutral" then lost += 1 end
 				if CB.isHero(existing) then hero += 1 end
 				if CB.isSpecial(existing) then special += 1 end
 			end
-			if hero > CB.MAX_HEROES or special > CB.MAX_SPECIALS or lost > CB.LOST_MAX
+			if hero > CB.MAX_HEROES or special > CB.MAX_SPECIALS or lost > CB.NEUTRAL_MAX
 				or CB.deckCost(ids) > CB.provisionLimit(book.faction, book.leader) then return nil end
 		end
 		return ids
