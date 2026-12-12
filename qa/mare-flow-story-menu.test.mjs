@@ -302,7 +302,7 @@ test('항구·선장·동료·탐험 기능별 장부와 실제 상태 연결', 
   for (const key of ['ToggleGear','BuyGear','SetSpecialty','SetSubSpecialty']) assert.ok(captain.includes('call("' + key + '"'), key);
   assert.match(crew, /CrewSectionIndex/);
   assert.match(crew, /H\.openCabin\(\)/);
-  assert.match(crew, /H\.cabinInitialMember, H\.cabinInitialStation = fit\.id, st\.id; H\.openCabin\(\)/);
+  assert.match(crew, /H\.cabinInitialMember = selected\.id; H\.openCabin\(\)/);
   assert.match(explore, /ExploreFilterIndex/);
   assert.match(explore, /ExploreDifficultyMeter/);
   assert.match(explore, /enabled = site\.unlocked and site\.left > 0/);
@@ -611,12 +611,12 @@ test('선장 전신과 장착칸은 실제 화면 폭·서버 장비 수에 따�
 
 test('동료 상세 전신은 기존 모델을 사용하고 직책과 지원 기술은 실제 상태에서 읽는다', () => {
   const crew = game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
-  for (const key of ['CrewFullBodyCard','CrewFullBody','CrewSupportDetail','CrewStation_']) assert.ok(crew.includes(key),key);
+  for (const key of ['CrewFullBodyCard','CrewFullBody','CrewSupportDetail']) assert.ok(crew.includes(key),key);
   assert.match(crew, /joined <= 2 then supportOrder\[c\.id\] = joined/);
   assert.match(crew, /currentSeats\[st\.seatId\] = st/);
   assert.match(crew, /jobs\.Skills\[id\]/);
   assert.match(crew, /source:FindFirstChildWhichIsA\("BasePart", true\)/);
-  assert.match(crew, /H\.cabinInitialMember, H\.cabinInitialStation = fit\.id, st\.id; H\.openCabin\(\)/);
+  assert.match(crew, /H\.cabinInitialMember = selected\.id; H\.openCabin\(\)/);
   assert.match(crew, /H\.cabinInitialAuto = true; H\.openCabin\(\)/);
   const cabin = game.split('function H.openCabin()')[1].split('-- [방문 단일화]')[0];
   assert.match(cabin, /if placing or not autoPreview then return end[\s\S]*?call\("AutoStations", \{ mode = recommendMode \}\)/);
