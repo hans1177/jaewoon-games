@@ -3821,7 +3821,8 @@ async function registerPlannedItem(item) {
         ? item.captainSource ? 'Original Mare Essentia game visual source, not an avatar wearable; exact source recorded in project manifest' : 'Original 3D model for Mare Essentia; source, license, and SHA-256 in assets/' + item.kind.toLowerCase() + '/' + item.name + item.ext + '.license.json'
         : 'CC0 model for Mare Essentia (' + item.kind + '); see assets/SOURCES.md',
       creationContext: {creator: {userId: Number(creatorId)}, ...((item.captainSource || item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload
-        || (item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance')) ? {expectedPrice: 0} : {})},
+        || (item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance')
+        || (item.kind === 'Naval' && ['galleon-silhouette-v1', 'manila_galleon-silhouette-v1'].includes(item.name))) ? {expectedPrice: 0} : {})},
     }));
     form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : 'model/fbx'}), item.name + uploadExt);
     if (item.refined && !item.resume) {
