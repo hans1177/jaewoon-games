@@ -8322,17 +8322,19 @@ function RENDERERS.status()
 			textBox.Parent = card
 			local layout = Instance.new("UIListLayout")
 			layout.Padding = UDim.new(0, 6)
+			layout.SortOrder = Enum.SortOrder.LayoutOrder
 			layout.Parent = textBox
-			mkLabel(textBox, captain.name or player.DisplayName, 22, INK, true)
-			mkLabel(textBox, p.nation .. " · " .. tostring(p.year) .. "년", 15, INK_SOFT, false)
-			if captain.origin then mkLabel(textBox, captain.origin.name, 15, INK, true) end
-			mkLabel(textBox, "명성 " .. H.commas(p.fame or 0), 16, INK, true)
-			mkLabel(textBox, "최고 연타 " .. tostring(view.fieldStreakBest or 0), 16, INK_SOFT, false)
+			mkLabel(textBox, captain.name or player.DisplayName, 22, INK, true, 1)
+			mkLabel(textBox, p.nation .. " · " .. tostring(p.year) .. "년", 15, INK_SOFT, false, 2)
+			if captain.origin then mkLabel(textBox, captain.origin.name, 15, INK, true, 3) end
+			mkLabel(textBox, "명성 " .. H.commas(p.fame or 0), 16, INK, true, 4)
+			mkLabel(textBox, "최고 연타 " .. tostring(view.fieldStreakBest or 0), 16, INK_SOFT, false, 5)
 			local equipped = 0
 			for _, item in view.gear.list do if item.equipped then equipped += 1 end end
-			mkLabel(textBox, string.format("장비 %d/%d", equipped, view.gear.slots), 16, INK, true)
+			mkLabel(textBox, string.format("장비 %d/%d", equipped, view.gear.slots), 16, INK, true, 6)
 			local track = mkBox(textBox, UDim2.new(), UDim2.new(1, -8, 0, 12), Color3.fromRGB(199, 181, 151))
 			track.Name = "CaptainGearCapacity"
+			track.LayoutOrder = 7
 			corner(track, 4)
 			local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(equipped / math.max(1, view.gear.slots), 0, 1), 1), UI_BRASS_DARK)
 			corner(fill, 4)
@@ -8340,10 +8342,14 @@ function RENDERERS.status()
 				local width = card.AbsoluteSize.X
 				if width <= 0 then return end
 				local narrow = width < 340
-				local artHeight = if narrow then 200 else 196
+				-- Keep the full silhouette in the first viewport on short landscape screens.
+				local index = content:FindFirstChild("CaptainSectionIndex")
+				local indexHeight = if index and index:IsA("GuiObject") then index.AbsoluteSize.Y else 0
+				local visibleBody = content.AbsoluteWindowSize.Y - indexHeight - 5 - 16
+				local artHeight = if narrow then 200 else math.clamp(math.floor(visibleBody), 88, 196)
 				local textHeight = math.max(120, layout.AbsoluteContentSize.Y)
 				local height = if narrow then artHeight + textHeight + 28 else math.max(artHeight + 16, textHeight + 20)
-				local artSize = if narrow then UDim2.new(1, -16, 0, artHeight) else UDim2.new(0.42, -12, 1, -16)
+				local artSize = if narrow then UDim2.new(1, -16, 0, artHeight) else UDim2.new(0.42, -12, 0, artHeight)
 				preview.Size = artSize
 				local portrait = card:FindFirstChild("CaptainApprovedPortrait")
 				if portrait then portrait.Size = artSize end
@@ -8353,6 +8359,8 @@ function RENDERERS.status()
 			end
 			card:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCharacter)
 			layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitCharacter)
+			local windowConnection = content:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(fitCharacter)
+			card.Destroying:Connect(function() windowConnection:Disconnect() end)
 			task.defer(fitCharacter)
 			return card
 		end)
