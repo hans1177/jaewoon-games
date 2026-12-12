@@ -531,6 +531,10 @@ return function(D, S)
 	-- 화면에 보여 줄 의뢰 목록과 진행 상황
 	local function warView(state)
 		local list = {}
+		local port=D.Ports.Ports[state.portId]
+		local here=port and D.Regions.of(port)
+		local names={}
+		for _, region in D.Regions.List do names[region.id]=region.name end
 		for _, w in WARS do
 			if w.questOnly and not state.quests.active[w.questOnly] then
 				continue -- 이야기 전용 함대전은 해당 이야기 진행 중에만 보인다
@@ -542,7 +546,9 @@ return function(D, S)
 			end
 			local last = warCooldown[state] and warCooldown[state][w.id]
 			local cooldownRemaining = if last then math.max(0, w.cooldown - (state.day - last)) else 0
-			table.insert(list, { id = w.id, name = w.name, summary = w.summary, waves = #w.waves, coins = w.coins, fame = w.fame, xp = w.xp, stages = stages, cooldownRemaining = cooldownRemaining, minLevel = w.minLevel, region = w.region, blocked = warBlock(state, w) })
+			table.insert(list, { id = w.id, name = w.name, summary = w.summary, waves = #w.waves, coins = w.coins, fame = w.fame, xp = w.xp, stages = stages, cooldownRemaining = cooldownRemaining, minLevel = w.minLevel, region = w.region, portId = w.portId, regionName = names[w.region],
+				atPort = (not w.portId or w.portId==state.portId) and (not w.region or (here and here.id==w.region))==true,
+				blocked = warBlock(state, w) })
 		end
 		local war = state.war
 		local def = war and WAR_BY_ID[war.id]
