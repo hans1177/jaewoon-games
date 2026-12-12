@@ -4225,7 +4225,7 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 		end,
 		rewardArtwork = function(id)
 			local image = H.rewardCardImage({id=id})
-			return tonumber(string.match(image or "","rbxassetid://(%d+)"))
+			return tonumber(string.match(image or "", "^rbxassetid://(%d+)$") or string.match(image or "", "^rbxthumb://type=Asset&id=(%d+)&"))
 		end,
 		onReward=H.openStoryRewardCard,
 		drawUnownedBattle=function(parent,id)
