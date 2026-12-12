@@ -810,6 +810,9 @@ return function(D, S)
 
 		-- 퀘스트
 		view.quests = { active = {}, available = {}, doneCount = 0, otherPortDeliver = 0, done = {} }
+		local adventureGrade,nextPromotion=D.Quests.CardAcquisition.adventureGrade(D.Quests,state)
+		view.quests.adventureGrade=adventureGrade
+		view.quests.nextAdventurePromotion=nextPromotion and nextPromotion.name
 		local goals = {}
 		local clues,storyRewards,portStories,storyGates={}, {}, {}, {}
 		local tracked=state.quests.cardTarget

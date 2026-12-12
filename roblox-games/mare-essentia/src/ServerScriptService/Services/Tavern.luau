@@ -251,13 +251,50 @@ return function(D, S)
 	end
 
 	-- 수상한 손님이 지금 이 주점에 있는가 (항구·날짜로 정해진다: 며칠 머물다 사라진다)
-	local function strangerHere(state)
+	local function cornerOccupied(state)
 		local h = 0
 		for i = 1, #state.portId do
 			h = (h * 31 + string.byte(state.portId, i)) % 100003
 		end
 		h = (h + math.floor(state.day / 4) * 7919) % 100
-		return h < 38 and #shadyPool(state) > 0
+		return h < 38
+	end
+	local function strangerHere(state)
+		return cornerOccupied(state) and #shadyPool(state)>0
+	end
+
+	-- Only the existing physical tavern entrance sends this. A lead changes neither quest nor card ownership.
+	function handlers.TavernCornerApproach(state)
+		if not cornerOccupied(state) or not D.Facilities.has("tavern",state.portId,S.Harbor.level(state)) then return false,"" end
+		local rules=D.Quests.CardAcquisition
+		local grade=rules.adventureGrade(D.Quests,state)
+		if grade>=5 then return false,"" end
+		local bucket=math.floor(state.day/4)
+		local windows=state.stats.cornerStoryWindows
+		if windows and windows[state.portId]==bucket then return false,"" end
+		local issued=state.stats.cornerStoryIssued or {}
+		local pool={}
+		for questId in rules.HiddenStoryQuests do
+			local q=D.Quests.ById[questId]
+			local r=rules.ByQuest[questId]
+			if q and r and not r.proofPending and not q.cardAcquisitionPaused and q.portId==state.portId
+				and not issued[questId] and not state.quests.active[questId] and not state.quests.done[questId]
+				and D.Quests.Grade(q)>grade and S.Quest.visible(state,q) then
+				table.insert(pool,questId)
+			end
+		end
+		if #pool==0 then return false,"" end
+		table.sort(pool)
+		local seed=bucket*7919
+		for i=1,#state.portId do seed=(seed*31+string.byte(state.portId,i))%104729 end
+		local id=pool[seed%#pool+1]
+		state.stats.cornerStoryWindows=windows or {}
+		state.stats.cornerStoryWindows[state.portId]=bucket
+		state.stats.cornerStoryIssued=issued
+		issued[id]=true
+		tq(state).cornerStoryCue=id
+		local lead=rules.routeOpening(rules.ByQuest[id])
+		return true,lead
 	end
 
 	-- 기한이 지난 의뢰 정리
@@ -316,6 +353,14 @@ return function(D, S)
 		local q = tq(state)
 		local out = { drinkCost = DRINK_COST, stranger = strangerHere(state), note = q.note, offer = {} }
 		q.note = nil
+		if q.cornerStoryCue then
+			local id=q.cornerStoryCue
+			local qdef=D.Quests.ById[id]
+			if qdef and qdef.portId==state.portId then
+				out.cornerStory={id=id,name=qdef.name,grade=D.Quests.Grade(qdef),speaker="구석자리의 손님"}
+			end
+			q.cornerStoryCue=nil
+		end
 		if q.active then
 			local j = JOB_BY_ID[q.active.id]
 			if j then

@@ -696,6 +696,7 @@ local function onInvoke(player, action, payload)
 		if success and state.stats.fieldCheckpoint ~= previousCheckpoint then session.dirty = true end
 		return { ok = success, message = message or "" } -- 기존 자동저장만 사용, 보상/세계 틱을 단계마다 실행하지 않음
 	end
+	if action=="TavernCornerApproach" and not success then return {ok=false,message=""} end
 	if success then
 		-- [자산 우선순위] 서버가 확정한 항구 이동만 반영한다. 저장·원격 요청 계약은 그대로다.
 		local portAttribute = "MareAssetPort_" .. player.UserId
@@ -713,7 +714,7 @@ local function onInvoke(player, action, payload)
 			S.Quest.autoDeliver(state, extra)
 		end
 		-- 도감 발견·항구 방문·연구는 퀘스트를 수락하지 않아도 자동으로 보고하고 보상을 준다
-		S.Quest.autoReport(state, extra)
+		if action~="TavernCornerApproach" then S.Quest.autoReport(state,extra) end
 		if #extra > 0 then
 			message = (message and message ~= "" and (message .. "\n") or "") .. table.concat(extra, "\n")
 		end

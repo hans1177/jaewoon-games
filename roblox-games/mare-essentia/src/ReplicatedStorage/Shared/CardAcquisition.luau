@@ -140,6 +140,43 @@ function A.buildTargets(bc: any, cb: any): { [string]: any }
 	return A.Targets
 end
 
+-- Promotion is only a story badge and corner-lead comparator. It cannot affect the underlying career.
+A.AdventurePromotions={
+	{tier=2,name="북해 첫 항로 결말",alternatives={"ch1_5a","ch1_5b"}},
+	{tier=3,name="말라바르 후추 항로 결말",alternatives={"ch3_5a","ch3_5b"}},
+	{tier=4,name="북방 어장 결말",alternatives={"ch5_5a","ch5_5b"}},
+	{tier=5,name="두 줄 파도 결말",alternatives={"ch8_5a","ch8_5b"}},
+}
+A.HiddenStoryQuests={
+	["q_card_continent_europe_quixote"]=true,
+	["q_card_continent_europe_caesar"]=true,
+	["q_card_continent_east_asia_sekigahara"]=true,
+	["q_card_continent_africa"]=true,
+	["q_card_continent_middle_east"]=true,
+	["q_card_continent_southeast_asia"]=true,
+	["q_card_continent_new_world_amazon"]=true,
+}
+function A.adventureGrade(quests,state)
+	local done=state.quests.done
+	local choices=state.quests.choices
+	local grade=1
+	for _, promotion in A.AdventurePromotions do
+		local valid=false
+		for _, id in promotion.alternatives do
+			local q=quests.ById[id]
+			if q and q.chapter and done[id] then
+				local key=q.needChoice and string.match(q.needChoice,"^([^=]+)=")
+				if not key or not (choices and choices[key]) or quests.Kit.choiceMet(state,q.needChoice) then
+					valid=true; break
+				end
+			end
+		end
+		if not valid then return grade,promotion end
+		grade=promotion.tier
+	end
+	return grade,nil
+end
+
 A.Bands = {
 	{ "all", "전체" }, { "basic", "일반" }, { "high", "고급" }, { "hero", "영웅" }, { "legend", "전설" }, { "leader", "지도자" },
 }

@@ -1048,6 +1048,22 @@ return function(D)
 				end
 			end
 		end
+		if type(saved.stats)=="table" then
+			local restored: any=s.stats
+			if type(saved.stats.cornerStoryIssued)=="table" then
+				restored.cornerStoryIssued={}
+				for id in D.Quests.CardAcquisition.HiddenStoryQuests do
+					if saved.stats.cornerStoryIssued[id]==true then restored.cornerStoryIssued[id]=true end
+				end
+			end
+			if type(saved.stats.cornerStoryWindows)=="table" then
+				restored.cornerStoryWindows={}
+				for id,bucket in saved.stats.cornerStoryWindows do
+					if type(id)=="string" and D.Ports.Ports[id] and type(bucket)=="number" and bucket==bucket
+						and bucket>=0 and bucket<=1e6 then restored.cornerStoryWindows[id]=math.floor(bucket) end
+				end
+			end
+		end
 		if type(saved.stats)=="table" and type(saved.stats.storyBattleRewards)=="table" then
 			local restore: any=s.stats
 			restore.storyBattleRewards={}
