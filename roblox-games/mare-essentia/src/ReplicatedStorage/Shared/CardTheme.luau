@@ -29,6 +29,8 @@ end
 return {
 	cardLine = cardLine,
 	collectionColumns = collectionColumns,
+	-- The registered original for this card is square. Crop lightly inside the book aperture, never stretch.
+	useApertureCrop = function(id: string): boolean return id == "ea_03" end,
 	cardRatio = 7 / 10,
 	artHeight = 0.74,
 	regionFrames = {

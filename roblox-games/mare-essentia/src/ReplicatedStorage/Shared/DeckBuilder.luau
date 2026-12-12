@@ -1375,7 +1375,7 @@ function DeckBuilder.build(parent, ctx)
 		img.Position = UDim2.fromOffset(4, 4)
 		img.Size = UDim2.new(1, -8, 0.81, -4)
 		img.BackgroundColor3 = Color3.fromRGB(88, 67, 46)
-		img.ScaleType = Enum.ScaleType.Fit
+		img.ScaleType = if CardTheme.useApertureCrop(id) then Enum.ScaleType.Crop else Enum.ScaleType.Fit
 		local key = ctx.artKey(d)
 		local original = ctx.AssetIds[key]
 		local fallback = ctx.AssetIds["CardArt/ui_card_back_decks"] or ctx.AssetIds["CardArt/battle_card_back"]
@@ -1525,11 +1525,15 @@ function DeckBuilder.build(parent, ctx)
 			if editorDrag.suppresses(tile) then return end
 			Sfx.play("sfx_ui_select", 0.5, 1, "sfx_click")
 			if addingToFormation and canPick(id) then
-				Gallery.showDetail(ctx.galleryCtx, id, false, { {
-					label = if replaceId then "이 카드로 교체" else "이 카드 추가", color = ADD,
-					enabled = candidate(id, replaceSeat) ~= nil,
-					run = function() pickCard(id, replaceSeat) end,
-				} })
+				local seat = replaceSeat
+				local route = { enabled = candidate(id, seat) ~= nil, run = function() pickCard(id, seat) end }
+				if seat then
+					Gallery.showDetail(ctx.galleryCtx, id, false, { add = { enabled = false }, extra = {
+						{ label = "이 카드로 교체", color = ADD, enabled = route.enabled, run = route.run },
+					} })
+				else
+					Gallery.showDetail(ctx.galleryCtx, id, false, { add = route })
+				end
 			else
 				Gallery.showDetail(ctx.galleryCtx, id)
 			end
@@ -1753,12 +1757,9 @@ function DeckBuilder.build(parent, ctx)
 			tile.Activated:Connect(function()
 				if editorDrag.suppresses(tile) then return end
 				Sfx.play("sfx_ui_select", 0.5, 1, "sfx_click")
-				Gallery.showDetail(ctx.galleryCtx, e.id, false, {
+				Gallery.showDetail(ctx.galleryCtx, e.id, false, { extra = {
 					{ label = "같은 열 카드로 교체", color = ADD, run = function() openPicker(lane, e.id, e.seat) end },
-					{ label = "덱에서 1장 빼기", color = REMOVE, run = function()
-						if (ctx.getWant()[e.id] or 0) > 0 then ctx.onWant(e.id, -1) end
-					end },
-				})
+				} })
 			end)
 			cards[index] = tile
 			local artId = ctx.AssetIds[ctx.artKey(e.card)]
@@ -1768,7 +1769,7 @@ function DeckBuilder.build(parent, ctx)
 			image.Size = UDim2.fromScale(0.92, 0.78)
 			local fallback = ctx.AssetIds["CardArt/ui_card_back_decks"] or ctx.AssetIds["CardArt/battle_card_back"]
 			image.Image = if artId or fallback then "rbxassetid://" .. tostring(artId or fallback) else ""
-			image.ScaleType = Enum.ScaleType.Fit
+			image.ScaleType = if CardTheme.useApertureCrop(e.id) then Enum.ScaleType.Crop else Enum.ScaleType.Fit
 			image.Parent = tile
 			if not artId then
 				local pending = text(image, "원화 준비 중", 12, INK, true)

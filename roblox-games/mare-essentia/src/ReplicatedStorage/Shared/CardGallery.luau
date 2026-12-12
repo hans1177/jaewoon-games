@@ -88,6 +88,8 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	local tier = book.tier[id] or 1
 	local albumId = ctx.AssetIds["CardArt/ui_card_vault_album"]
 	local hasActions = owned > 0 and not readOnly
+	local extraActions = hasActions and deckActions and deckActions.extra or nil
+	local extraFooter = if extraActions and #extraActions > 0 then 49 else 0
 
 	local shade = Instance.new("TextButton")
 	shade.Name = "CardDetail"
@@ -127,18 +129,6 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	album.Visible = false
 	album.ZIndex = 51
 	album.Parent = card
-	local detailFrameId = ctx.AssetIds["CardArt/ui_frame_card_detail"]
-	if detailFrameId then
-		local rim = Instance.new("ImageLabel")
-		rim.Name = "CardDetailChrome"
-		rim.Size = UDim2.fromScale(1, 1)
-		rim.BackgroundTransparency = 1
-		rim.ImageTransparency = 0.64
-		rim.Image = "rbxassetid://" .. tostring(detailFrameId)
-		rim.ScaleType = Enum.ScaleType.Stretch
-		rim.ZIndex = 51
-		rim.Parent = card
-	end
 	local sink = Instance.new("TextButton") -- 카드 안을 눌러도 닫히지 않게
 	sink.Text = ""
 	sink.BackgroundTransparency = 1
@@ -172,6 +162,17 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	art.ImageColor3 = if owned > 0 or readOnly then Color3.new(1, 1, 1) else Color3.fromRGB(70, 70, 80)
 	art.ZIndex = 52
 	art.Parent = frame
+	local nameplate = newLabel(frame, d.name, 17, Color3.fromRGB(49, 35, 24), true)
+	nameplate.Position = UDim2.fromScale(0.04, CardTheme.artHeight)
+	nameplate.Size = UDim2.fromScale(0.92, 0.96 - CardTheme.artHeight)
+	nameplate.BackgroundColor3 = CardTheme.parchment
+	nameplate.BackgroundTransparency = 0.12
+	nameplate.TextScaled = true
+	nameplate.ZIndex = 54
+	nameplate.Visible = false
+	local nameLimit = Instance.new("UITextSizeConstraint")
+	nameLimit.MaxTextSize = 19
+	nameLimit.Parent = nameplate
 	local regionPrefix = ctx.BC.cardRegionPrefix(id)
 	local collectionFrameKey = regionPrefix and CardTheme.collectionFrames[regionPrefix]
 	local frameId = (collectionFrameKey and ctx.AssetIds[collectionFrameKey])
@@ -203,20 +204,24 @@ local function showDetail(ctx, id, readOnly, deckActions)
 		lim.MaxSize = if landscape then Vector2.new(10000, 10000) else Vector2.new(740, 650)
 		album.Visible = landscape
 		stroke.Enabled = not landscape
-		art.Position = UDim2.fromScale(0.5, 0.5)
-		art.Size = UDim2.fromScale(0.93, 0.93)
+		nameplate.Visible = landscape
+		-- Keep the original book screen and its parchment name; the real painting stays above it.
+		local aperture = CardTheme.artHeight - 0.065
+		art.Position = UDim2.fromScale(0.5, if landscape then 0.05 + aperture / 2 else 0.5)
+		art.Size = UDim2.fromScale(0.90, if landscape then aperture else 0.93)
+		art.ScaleType = if landscape and CardTheme.useApertureCrop(id) then Enum.ScaleType.Crop else Enum.ScaleType.Fit
 		local size = if landscape then viewport else card.AbsoluteSize
 		if landscape then
-			local available = math.max(1, size.Y - 104)
+			local available = math.max(1, size.Y - 104 - extraFooter)
 			local width = math.min(size.X * 0.52, available * CardTheme.cardRatio)
 			frame.Size = UDim2.fromOffset(width, width / CardTheme.cardRatio)
 			frame.Position = UDim2.new(0.315, -width / 2, 0, 48)
 			right.Position = UDim2.new(0.65, 0, 0, 47)
-			right.Size = UDim2.new(0.32, 0, 1, -105)
+			right.Size = UDim2.new(0.32, 0, 1, -105 - extraFooter)
 			return
 		end
 		local stacked = size.X < 520 and size.Y > size.X
-		local footer = if hasActions then 58 else 12
+		local footer = if hasActions then 58 + extraFooter else 12
 		local areaWidth = math.max(1, if stacked then size.X - 24 else size.X * 0.47 - 18)
 		local areaHeight = math.max(1, if stacked then size.Y * 0.45 - 44 else size.Y - 44 - footer)
 		local cardWidth = math.min(areaWidth, areaHeight * CardTheme.cardRatio)
@@ -331,7 +336,7 @@ local function showDetail(ctx, id, readOnly, deckActions)
 		rl.Padding = UDim.new(0, 6)
 		rl.HorizontalFlex = Enum.UIFlexAlignment.Fill
 		rl.Parent = row
-		local function btn(text, color, enabled, fn)
+		local function btn(text, color, enabled, fn, container)
 			local b = Instance.new("TextButton")
 			b.Text = text
 			b.Size = UDim2.new(0, 0, 1, 0)
@@ -345,7 +350,7 @@ local function showDetail(ctx, id, readOnly, deckActions)
 			b.TextSize = 15
 			b.BorderSizePixel = 0
 			b.ZIndex = 53
-			b.Parent = row
+			b.Parent = container or row
 			corner(b, 6)
 			local edge = Instance.new("UIStroke")
 			edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -354,17 +359,43 @@ local function showDetail(ctx, id, readOnly, deckActions)
 			edge.Parent = b
 			if enabled then b.Activated:Connect(fn) end
 		end
-		if deckActions then
-			for _, action in deckActions do
+		local routedAdd = deckActions and deckActions.add
+		local canAdd = if routedAdd then routedAdd.enabled ~= false else not d.archiveOnly and (want[id] or 0) < owned
+		btn("+ 덱에 넣기", Color3.fromRGB(45, 86, 64), canAdd, function()
+			Sfx.play("sfx_ui_confirm", 0.5, 1, "sfx_click")
+			if routedAdd then showDetail(ctx, nil); routedAdd.run()
+			else ctx.onWant(id, 1); showDetail(ctx, id, readOnly, deckActions) end
+		end)
+		btn("− 덱에서 빼기", Color3.fromRGB(113, 54, 43), (want[id] or 0) > 0, function()
+			Sfx.play("sfx_click", 0.5, 0.9)
+			ctx.onWant(id, -1)
+			showDetail(ctx, id, readOnly, deckActions)
+		end)
+		btn("강화", Color3.fromRGB(150, 118, 40), up ~= nil and owned >= up.copies + 1, function()
+			Sfx.play("sfx_card_coin", 0.7, 1, "sfx_coin")
+			ctx.onUpgrade(id)
+			showDetail(ctx, nil)
+		end)
+		if extraFooter > 0 then
+			local more = Instance.new("Frame")
+			more.Name = "CardDetailFormationActions"
+			more.BackgroundTransparency = 1
+			more.AnchorPoint = Vector2.new(1, 1)
+			more.Position = UDim2.new(1, -12, 1, -57)
+			more.Size = UDim2.new(1, -24, 0, 44)
+			more.ZIndex = 52
+			more.Parent = card
+			local actions = Instance.new("UIListLayout")
+			actions.FillDirection = Enum.FillDirection.Horizontal
+			actions.HorizontalFlex = Enum.UIFlexAlignment.Fill
+			actions.Padding = UDim.new(0, 6)
+			actions.Parent = more
+			for _, action in extraActions do
 				btn(action.label, action.color, action.enabled ~= false, function()
 					showDetail(ctx, nil)
 					action.run()
-				end)
+				end, more)
 			end
-		else
-			btn("+ 덱에 넣기", Color3.fromRGB(45, 86, 64), not d.archiveOnly and (want[id] or 0) < owned, function() Sfx.play("sfx_ui_confirm", 0.5, 1, "sfx_click") ctx.onWant(id, 1) showDetail(ctx, id) end)
-			btn("− 덱에서 빼기", Color3.fromRGB(113, 54, 43), (want[id] or 0) > 0, function() Sfx.play("sfx_click", 0.5, 0.9) ctx.onWant(id, -1) showDetail(ctx, id) end)
-			btn("강화", Color3.fromRGB(150, 118, 40), up ~= nil and owned >= up.copies + 1, function() Sfx.play("sfx_card_coin", 0.7, 1, "sfx_coin") ctx.onUpgrade(id) showDetail(ctx, nil) end)
 		end
 	end
 	local close = Instance.new("TextButton")
