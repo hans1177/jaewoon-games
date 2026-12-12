@@ -253,6 +253,9 @@ return function(D, S)
 	-- 동료 전용 퀘스트는 호감도가 모자라면 아직 보이지 않는다
 	local function visible(state, quest)
 		if quest.cardAcquisitionPaused then return false,"정확한 현장과 이야기 연결을 준비하고 있어요" end
+		if quest.cardAcquisitionLegacy and not state.quests.active[quest.id] and not state.quests.done[quest.id] then
+			return false,"같은 카드의 새 이야기를 확인해 주세요"
+		end
 		if D.Quests.CardAcquisition.isPortRequest(quest) and not state.quests.active[quest.id] and state.portId~=quest.portId then
 			return false,"지정 항구에서 이 이야기를 이어갈 수 있어요"
 		end
@@ -322,7 +325,7 @@ return function(D, S)
 
 	function handlers.TrackCardStory(state,p)
 		local def=type(p)=="table" and type(p.questId)=="string" and D.Quests.ById[p.questId]
-		if not def or not def.cardAcquisitionGoal or def.cardAcquisitionPaused or state.quests.done[def.id] then return false,"지정할 수 없는 카드 목표예요" end
+		if not def or not def.cardAcquisitionGoal or def.cardAcquisitionPaused or def.cardAcquisitionLegacy or state.quests.done[def.id] then return false,"지정할 수 없는 카드 목표예요" end
 		local book=state.cardbook
 		if book and book.owned and (book.owned[def.battleCardRewardId] or 0)>0 then return false,"이미 보유한 카드예요" end
 		state.quests.cardTarget=def.id
@@ -406,7 +409,7 @@ return function(D, S)
 			or not visible(state, quest) then return nil end
 		local a = state.quests.active[id]
 		local required = acq.step(route, step)
-		local port=if expectedPort=="finish" then acq.finishPort(route) elseif expectedPort=="ground" then acq.groundPort(route) elseif expectedPort then route[expectedPort] else nil
+		local port=if expectedPort=="finish" then acq.finishPort(route,route.choiceEventId and state.story[route.choiceEventId]) elseif expectedPort=="ground" then acq.groundPort(route) elseif expectedPort then route[expectedPort] else nil
 		if not a or required==nil or acq.progress(route,a)~=required or (port and state.portId~=port) then return nil end
 		return route, a
 	end
@@ -486,6 +489,21 @@ return function(D, S)
 		return recorded
 	end
 
+	local function cardChoiceReady(state,eid)
+		local route=type(eid)=="string" and D.Quests.CardAcquisition.ChoiceByEvent[eid]
+		if not route then return false end
+		local verified=cardStep(state,route.id,"Choice","relay")
+		return verified==route
+	end
+
+	local function recordCardChoice(state,eid)
+		local route=D.Quests.CardAcquisition.ChoiceByEvent[eid]
+		local choice=state.story[eid]
+		if not route or not route.choicePorts or type(choice)~="number" or not route.choicePorts[choice]
+			or not cardChoiceReady(state,eid) then return false end
+		return D.Quests.CardAcquisition.recordStep(route,state.quests.active[route.id],"Choice")
+	end
+
 	local function cardNavalRoute(state, questId, huntKind)
 		local route = cardStep(state, questId, "Naval", "relay")
 		return route and route.hunt == huntKind and route or nil
@@ -551,6 +569,11 @@ return function(D, S)
 		state.fame += quest.rewardFame
 		table.insert(msgs, string.format("%s: %s (+%d코인, 명성 +%d)", label, quest.name, quest.rewardCoins, quest.rewardFame))
 		local _,ending=storyOf(quest)
+		local canonicalRoute=quest.cardAcquisitionRegion and D.Quests.CardAcquisition.ByQuest[quest.id]
+		local answer=canonicalRoute and canonicalRoute.choiceEventId and state.story[canonicalRoute.choiceEventId]
+		if answer and canonicalRoute.choiceAfter and canonicalRoute.choiceAfter[answer] then
+			ending=canonicalRoute.choiceAfter[answer]
+		end
 		-- 실제 후속 색인과 선행·국가·선택 조건을 사용한다. 완료한 갈래는 다시 안내하지 않는다.
 		local following = {}
 		local giverNames = { board = "주점", battle = "전투 본부", market = "상인 길드", harbor = "항만청", diplomacy = "왕궁·외교", scholar = "학자", gwent = "카드 대결", explore = "탐험", tech = "연구소", status = "선장실", war = "함대전" }
@@ -669,7 +692,11 @@ return function(D, S)
 		if quest.cardAcquisitionRegion then
 			local rules=D.Quests.CardAcquisition
 			local route=rules.ByQuest[quest.id]
-			local finish=rules.finishPort(route)
+			local choice=route and route.choiceEventId and state.story[route.choiceEventId]
+			if route and route.choiceEventId and not (route.choicePorts and choice and route.choicePorts[choice]) then
+				return false,"결말에서 실제로 고른 기록이 먼저 필요해요"
+			end
+			local finish=rules.finishPort(route,choice)
 			if not finish or state.portId~=finish then return false,"기록의 마지막 항구에서만 카드 보상을 받을 수 있어요" end
 		end
 		local msgs={}
@@ -887,5 +914,5 @@ return function(D, S)
 
 	return { handlers = handlers, readyForAction=readyForAction, beginAction=beginAction, actionEvidence=actionEvidence, prepareCardVoyage=prepareCardVoyage, recordCompanionField=recordCompanionField, queueStoryBattleReward=queuedStoryBattleReward, cardGoalOffer=cardGoalOffer, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
 		recordCardVoyage = recordCardVoyage, cardGroundRoute = cardGroundRoute, recordCardGround = recordCardGround,
-		cardNavalRoute = cardNavalRoute, recordCardNaval = recordCardNaval, storyOf = storyOf, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny, confirmFirstStation = confirmFirstStation }
+		cardChoiceReady=cardChoiceReady,recordCardChoice=recordCardChoice,cardNavalRoute = cardNavalRoute, recordCardNaval = recordCardNaval, storyOf = storyOf, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny, confirmFirstStation = confirmFirstStation }
 end

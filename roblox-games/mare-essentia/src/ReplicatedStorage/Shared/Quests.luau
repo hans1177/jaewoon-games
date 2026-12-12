@@ -28,6 +28,7 @@ export type Quest = {
 	battleCardRewardId: string?, -- 실제 전투 카드 정액 보상 (대륙 도전 전용)
 	cardAcquisitionRegion: string?,
 	cardAcquisitionGoal: boolean?,
+	cardAcquisitionLegacy: boolean?, -- 기존 목표를 저장만 하며 새 획득·수락·정산하지 않는다
 	cardAcquisitionPaused: boolean?, -- 기존 목표를 저장만 하며 새 획득·수락·정산하지 않는다
 	discoveryClue: {cardId: string, siteId: string}?,
 	storyEventAfter: string?, -- 실제 도시 장면 선택 기록에서 열리는 의뢰
@@ -855,10 +856,10 @@ end
 for _, route in CardAcquisition.Challenges do
 	local region = route.region
 	table.insert(Quests, {
-		id = route.id, name = route.name, summary = "항해 · 교역 · 지상 탐험 · 해전 · 진영 대결",
+		id = route.id, name = route.name, summary = route.summary or "항해 · 교역 · 지상 탐험 · 해전 · 진영 대결",
 		story = CardAcquisition.routeOpening(route), result = CardAcquisition.routeEnding(route),
-		kind = "duel_leader", amount = CardAcquisition.Completed, portId = route.port, leaderId = route.leader, duelFaction = route.duelFaction or region,
-		cardAcquisitionRegion = region, battleCardRewardId = route.reward, cardAcquisitionPaused = route.proofPending==true, afterPrologue = true, difficulty = 4,
+		kind = "duel_leader", amount = #CardAcquisition.steps(route), portId = route.port, leaderId = route.leader, duelFaction = route.duelFaction or region,
+		cardAcquisitionRegion = region, battleCardRewardId = route.reward, cardAcquisitionPaused = route.proofPending==true, afterPrologue = true, difficulty = route.difficulty or 4,
 		rewardCoins = 0, rewardFame = 0, rewardXp = 0,
 	} :: Quest)
 end
@@ -871,7 +872,7 @@ end
 local NativeBoard = require(script.Parent.BoardingCards) :: any
 local NativeBook = require(script.Parent.CardBook) :: any
 local targetRoutes: { [string]: any } = CardAcquisition.buildTargets(NativeBoard,NativeBook)
-local function registerCardTarget(raw: any, paused: boolean)
+local function registerCardTarget(raw: any,paused: boolean,legacy: boolean?)
 	local route: any = raw
 	local id: string = route.id
 	local name: string = route.name
@@ -884,13 +885,14 @@ local function registerCardTarget(raw: any, paused: boolean)
 	local goal: Quest = {
 		id=id,name=name,summary="카드 획득 목표 항로",kind="duel_leader",amount=#steps,portId=port,
 		story=CardAcquisition.routeOpening(route),
-		leaderId=leader,duelFaction=duelFaction,cardAcquisitionRegion=region,cardAcquisitionGoal=true,cardAcquisitionPaused=paused or nil,battleCardRewardId=reward,
+		leaderId=leader,duelFaction=duelFaction,cardAcquisitionRegion=region,cardAcquisitionGoal=true,cardAcquisitionPaused=paused or nil,cardAcquisitionLegacy=legacy or nil,battleCardRewardId=reward,
 		afterPrologue=true,rewardCoins=0,rewardFame=0,rewardXp=0,
 	}
 	ById[id]=goal
 end
 for _, route in targetRoutes do registerCardTarget(route,false) end
-for _, route in CardAcquisition.PausedTargets do registerCardTarget(route,true) end
+for _,route in CardAcquisition.PausedTargets do registerCardTarget(route,true) end
+for _,route in CardAcquisition.LegacyTargets do registerCardTarget(route,false,true) end
 
 -- [퀘스트 난이도 1~5단] 기존 완료 조건·보상·저장 키를 바꾸지 않고 실제 목표 규모를 기준으로 분류한다.
 -- 종류별 단위가 달라 납품량·방문 항구 수·전투 승수·발견 수를 각각 판정한다.

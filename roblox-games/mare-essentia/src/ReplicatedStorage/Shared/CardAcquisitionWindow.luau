@@ -100,7 +100,7 @@ end
 
 local LONG_POINTS = { {0.10,0.68},{0.29,0.40},{0.48,0.67},{0.68,0.29},{0.88,0.48} }
 local SHORT_POINTS = { {0.13,0.68},{0.48,0.43},{0.86,0.61} }
-local ICONS = { Voyage={"nav","⛵"}, Cargo={"tradeg","⚖"}, Ground={"explore","⛰"}, Naval={"war","⚔"}, Duel={"gwent","♜"} }
+local ICONS = { Voyage={"nav","⛵"}, Cargo={"tradeg","⚖"}, Ground={"explore","⛰"}, Naval={"war","⚔"}, Duel={"gwent","♜"}, Choice={"log","선택"} }
 local function connect(parent, a, b, tint, animate)
 	-- Render direction a→b. Only a server-confirmed new stage supplies animate.
 	local f=block(parent,"RouteConnector",UDim2.new(),UDim2.new(),tint)
@@ -158,20 +158,21 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 	end
 	local progress = if done then finish else if active then (row.progress or 0) else 0
 	local origin,relay=ctx.Ports.Ports[route.port].name,ctx.Ports.Ports[route.relay].name
-	local finishPort=A.finishPort(route)
+	local finishPort=A.finishPort(route,row.choice)
 	local finishName=ctx.Ports.Ports[finishPort].name
 	local opensGround=A.groundPort(route)
 	local observation=route.observation and ctx.knowledgeDef(route.observation)
 	local good = ctx.Ports.Goods[route.good].name
 	local site = ctx.site(route.site,row.questId)
 	local leader = ctx.BC.Leaders[route.leader]
-	local featured=if not row.goal and route.story=="Don Quixote" then A.FeaturedStory.DonQuixote else nil
+	local featured=if not row.goal and route.story=="Don Quixote" then A.FeaturedStory.DonQuixote elseif not row.goal and route.authoredLocal then route else nil
 	local descriptions = {
 		Voyage = { "항해", origin .. "에서 " .. relay .. "까지 항해" },
 		Cargo = { "교역", string.format("%s에 %s %d개 납품", relay, good, route.qty) },
 		Ground={"지상 탐험",(site and site.name or ctx.Ports.Ports[opensGround].name).." · "..(if observation then observation.name.." 기록 확인" else "탐험 후 귀환")},
 		Naval = { "해전", route.enemy .. (route.hunt == "smuggler" and " 나포" or "") },
 		Duel = { "진영 대결", finishName .. " · " .. (leader and leader.name or "") .. " 덱에 1승" },
+		Choice={"이야기 속 선택",route.Choice or "남은 기록을 누구에게 건넬지 결정한다."},
 	}
 	for i=1,finish-1 do
 		local new=ctx.motion and not ctx.motionUsed and ctx.motion.id==row.questId and ctx.motion.step==i and progress>=i
@@ -206,7 +207,8 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 		local stage = steps[i]
 		local current = (not done and i == math.min(progress + 1, finish))
 		status.Text = if done and i == finish then "획득 완료" elseif progress >= i or (row.doneSteps and row.doneSteps[stage]) then "완료" elseif current then "지금 할 일" else "앞 단계 필요"
-		details.Text=if i==finish and done and not row.goal then ((featured and featured.ending) or A.routeEnding(route) or descriptions[stage][2])
+		local afterChoice=route.choiceAfter and route.choiceAfter[row.choice or 0]
+		details.Text=if i==finish and (done or progress==finish) and not row.goal then (afterChoice or (featured and featured.ending) or A.routeEnding(route) or descriptions[stage][2])
 			elseif featured then (if i==1 then featured.opening else featured[stage] or descriptions[stage][2])
 			elseif i==1 and progress==0 then A.routeOpening(route) else descriptions[stage][2]
 		actionFn = nil
@@ -252,6 +254,8 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 				end
 			elseif stage=="Naval" then
 				caption,actionFn="해상맵 출격",function() ctx.onRouteAction("Hunt",row,i) end
+			elseif stage=="Choice" and route.choiceEventId and ctx.onRouteChoice then
+				caption,actionFn="이어지는 장면 보기",function() ctx.onRouteChoice(route,route.choiceEventId,row.region,i) end
 			end
 		end
 		if i==finish and progress==finish and not done then status.Text=if here==finishPort then "보상 수령 가능" else finishName.."의 장부에서 수령" end
