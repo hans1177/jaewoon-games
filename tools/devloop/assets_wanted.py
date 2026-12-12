@@ -3510,7 +3510,23 @@ def animal_source_practice():
                       and re.search(r"_(?:house_[123]|landmark_(?:base|full)|bld_(?:warehouse|tavern|trade|bank|guild|scholar|shipyard|harbor|well|market_stalls|mill|bakery|smithy|carpenter|pottery|textile)|workshop_[a-z0-9_]+)$", name)
                       and scene_catalog[name].get("matchMode") != "BRIEF_SCENE_COMPONENT_CANDIDATE_ONLY"]
     if building_picks or building_focus:
+        # 건축 우선은 유지하되 전투 배경 후보를 매 회차 통째로 폐기하지 않는다.
+        # 남은 예산 중 최대 한 자리만 배경에 배정하고 해전/지상전은 기존 5분 회차로 교대한다.
+        backdrop_picks = [(scene, name) for scene, name in primary + extra
+                          if scene and ((scene_targets.get(name) == "Naval" and
+                                         re.fullmatch(r"sea_[a-z0-9_]+_(?:near|mid|far)", name))
+                                        or (scene_targets.get(name) == "Terrain" and
+                                            re.fullmatch(r"field_[a-z0-9_]+", name)))]
+        preferred_kind = "Naval" if slot % 2 == 0 else "Terrain"
+        backdrop_picks.sort(key=lambda pair: (
+            0 if scene_targets[pair[1]] == preferred_kind else 1,
+            0 if pair[1].endswith("_far") else 1))
         primary = sorted(building_picks, key=lambda pair: 0 if pair[1] in common_missing else 1)
+        if backdrop_picks:
+            if remaining >= 2 and primary:
+                primary.insert(1, backdrop_picks[0])
+            elif not primary or (remaining == 1 and slot % 3 == 0):
+                primary.insert(0, backdrop_picks[0])
         extra = []
     # 같은 제작자 원본으로 다운로드 한도를 중복 소비하지 않는다.
     picks = []
