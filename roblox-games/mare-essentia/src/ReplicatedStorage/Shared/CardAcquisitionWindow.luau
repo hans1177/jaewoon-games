@@ -155,6 +155,7 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 	local good = ctx.Ports.Goods[route.good].name
 	local site = ctx.site(route.site,row.questId)
 	local leader = ctx.BC.Leaders[route.leader]
+	local featured=if not row.goal and route.story=="Don Quixote" then A.FeaturedStory.DonQuixote else nil
 	local descriptions = {
 		Voyage = { "항해", origin .. "에서 " .. relay .. "까지 항해" },
 		Cargo = { "교역", string.format("%s에 %s %d개 납품", relay, good, route.qty) },
@@ -167,7 +168,7 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 		if new then ctx.motionUsed=true end
 		connect(map,mapPoints[i],mapPoints[i+1],if progress>=i then GOOD else EDGE,new)
 	end
-	local visual=ctx.leaderArt(route.leader) or (chart and ctx.AssetIds["CardArt/event_chart_"..chart])
+	local visual=(featured and ctx.cardArt(featured.artCard)) or ctx.leaderArt(route.leader) or (chart and ctx.AssetIds["CardArt/event_chart_"..chart])
 	if visual then
 		art(rights,visual,UDim2.new(1,-47,0,4),UDim2.fromOffset(43,if compact then 38 else 52))
 	end
@@ -188,7 +189,8 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 		local stage = steps[i]
 		local current = (not done and i == math.min(progress + 1, finish))
 		status.Text = if done and i == finish then "획득 완료" elseif progress >= i or (row.doneSteps and row.doneSteps[stage]) then "완료" elseif current then "지금 할 일" else "앞 단계 필요"
-		details.Text = if i==finish and done and not row.goal then (A.routeEnding(route) or descriptions[stage][2])
+		details.Text = if i==finish and done and not row.goal then ((featured and featured.ending) or A.routeEnding(route) or descriptions[stage][2])
+			elseif featured then (if i==1 then featured.opening else featured[stage] or descriptions[stage][2])
 			elseif i==1 and progress==0 then A.routeOpening(route) else descriptions[stage][2]
 		actionFn = nil
 		local caption = ""
@@ -201,11 +203,16 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 				caption, actionFn = "보상 받기", function() ctx.onRouteAction("Claim", row, i) end
 			elseif stage == "Voyage" then
 				if not active then
-					if row.goal and row.owned > 0 then details.Text = "이미 보유한 카드예요"
-					elseif here ~= route.port then go(route.port)
-					elseif row.questStatus == "available" then
-						caption, actionFn = "항로 시작", function() ctx.onRouteAction("Accept", row, i) end
-					else status.Text = "시작 국가 서막 필요" end
+					local a=view.cardAcquisition
+					if row.goal and row.owned>0 then details.Text="이미 보유한 카드예요"
+					elseif row.goal and a and a.tracked~=row.questId then
+						caption,actionFn="목표로 지정",function() ctx.onTrackGoal(row.questId,row.region,i) end
+					elseif here~=route.port then go(route.port)
+					elseif row.questStatus=="available" then
+						caption,actionFn="항구 의뢰 보기",function() ctx.onPortRequest(row.questId,row.region,i) end
+					else
+						status.Text=(a and a.gates and a.gates[row.questId]) or "시작 국가 서막 필요"
+					end
 				elseif here == route.port then go(route.relay)
 				else go(route.port) end
 			elseif stage == "Duel" then
@@ -306,10 +313,15 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 	end
 	local stages=table.clone(story.steps)
 	if clue and initial then table.insert(stages,1,{q=initial,firstClue=true}) end
+	if story.report then table.insert(stages,{q={id=story.report.id,name=story.report.name},report=story.report}) end
+	local reportView=view.cardAcquisition and view.cardAcquisition.report
 	local states, ready = {}, nil
 	for i, mission in stages do
 		local q=mission.q
-		states[i]=if mission.firstClue then "done" else A.questStatus(view,q.id,q)
+		local report=mission.report
+		states[i]=if mission.firstClue then "done"
+			elseif report then (if A.questStatus(view,report.after)=="done" and reportView and reportView.id==report.cardId then reportView.status else "locked")
+			else A.questStatus(view,q.id,q)
 		if not ready and states[i]~="done" then ready=i end
 	end
 	local count=#stages
@@ -338,6 +350,23 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 	local function pick(i)
 		if displayedReward then displayedReward:Destroy(); displayedReward=nil end
 		local mission,q=stages[i],stages[i].q
+		if mission.report then
+			local report=mission.report
+			local def=ctx.knowledgeDef(report.cardId)
+			local caption=""
+			doAction=nil
+			details.Text=if states[i]=="done" then report.closing else report.teaser
+			reward.Text=(def and def.name or report.name)
+			if states[i]=="done" then
+				caption="백과 자세히"; doAction=function() ctx.onReward(report.cardId,false) end
+			elseif i==ready and states[i]=="ready" and reportView.facility then
+				caption="서재에 보고"; doAction=function() ctx.onReport(report.cardId,region,i,report.after) end
+			elseif i==ready and states[i]=="ready" then reward.Text="서재가 있는 항구에서 보고"
+			elseif i==ready and reportView and reportView.need~="" then reward.Text="선행 보고: "..reportView.need
+			elseif i~=ready then reward.Text="앞 이야기 완료 후 보고" end
+			buttonAction.Text,buttonAction.Visible=caption,doAction~=nil
+			return
+		end
 		local fieldId=if mission.firstClue then clue.siteId else q.exploreSite
 		local expected=fieldId and ctx.site(fieldId,q.id) or ctx.localDiscovery()
 		local port=q.portId and ctx.Ports.Ports[q.portId]
@@ -363,24 +392,29 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 			if port and here~=port.id then
 				caption=port.name.." 방향"
 				doAction=function() ctx.onNavigate(port.id,region,i,q.id) end
+			elseif states[i]=="available" and A.isPortRequest(q) then
+				caption="항구 의뢰 보기"
+				doAction=function() ctx.onPortRequest(q.id,region,i) end
 			elseif expected and expected.unlocked and (expected.left or 0)>0 and (states[i]=="active" or states[i]=="available" or story.first) then
 				caption="현장 조사"
-				doAction=function() ctx.onDiscover(q,expected,region,i,states[i]=="available" and not story.first) end
+				doAction=function() ctx.onDiscover(q,expected,region,i,states[i]=="available" and not story.first and not A.isPortRequest(q)) end
 			elseif expected and expected.locked then
 				reward.Text=expected.locked
 			elseif states[i]=="locked" and not story.first then
-				reward.Text="앞 이야기 또는 현장 조건 필요"
+				local gates=view.cardAcquisition and view.cardAcquisition.gates
+				reward.Text=(gates and gates[q.id]) or "앞 이야기 또는 현장 조건 필요"
 			end
 		end
 		buttonAction.Text,buttonAction.Visible=caption,doAction~=nil
 	end
 	for i, mission in stages do
 		local p=points[i]
-		local node=button(map,"ExistingFieldNode_"..(if mission.firstClue then "clue_" else "")..mission.q.id,"",UDim2.fromScale(p[1],p[2]),UDim2.fromOffset(43,43),
+		local diameter=if count>6 and compact then 33 else 43
+		local node=button(map,"ExistingFieldNode_"..(if mission.firstClue then "clue_" else "")..mission.q.id,"",UDim2.fromScale(p[1],p[2]),UDim2.fromOffset(diameter,diameter),
 			if states[i]=="done" then Color3.fromRGB(43,80,60) elseif i==ready then accent else EDGE,function() pick(i) end)
 		node.AnchorPoint=Vector2.new(0.5,0.5)
 		round(node,22)
-		ctx.activityIcon(node,"explore")
+		ctx.activityIcon(node,if mission.report then "log" else "explore")
 		local badge=label(node,if states[i]=="done" then "✓" elseif i==ready then "•" else "–",UDim2.new(1,-13,1,-13),UDim2.fromOffset(15,15),11,true)
 		badge.TextXAlignment,badge.BackgroundTransparency,badge.BackgroundColor3=Enum.TextXAlignment.Center,0,BACK
 		round(badge,7)
@@ -390,7 +424,58 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 	buttonAction=button(strip,"ExploreExistingQuest","",UDim2.new(1,-135,0,184),UDim2.fromOffset(126,44),accent,function()
 		if doAction then doAction() end
 	end)
-	pick(ready or math.clamp(tonumber(ctx.initialNode) or 1,1,count))
+	local exact=if ctx.exactLink and ctx.initialQuest then indexes[ctx.initialQuest] else nil
+	pick(exact or ready or math.clamp(tonumber(ctx.initialNode) or count,1,count))
+end
+
+local function historicalStories(list, view, ctx, accent)
+	local history=view.history or {}
+	local pending=history.pending
+	local selected
+	local function show(event, live, order)
+		local paper=block(list,"HistoricalStory_"..event.id,UDim2.new(),UDim2.new(1,-6,0,210),PANEL)
+		paper.LayoutOrder=order; round(paper,8)
+		local visual=ctx.historyArt(event)
+		if visual then art(paper,visual,UDim2.new(1,-120,0,4),UDim2.fromOffset(112,69)) end
+		label(paper,string.format("%d년 · %s",event.year,event.title),UDim2.fromOffset(8,6),UDim2.new(1,-124,0,35),19,true)
+		label(paper,event.text,UDim2.fromOffset(8,51),UDim2.new(1,-17,0,101),14,false)
+		if live then
+			button(paper,"EnterOriginalHistoricalEvent","기존 사건 장면",UDim2.new(1,-134,1,-52),UDim2.fromOffset(126,43),accent,function()
+				ctx.onHistory(event.id)
+			end)
+		else
+			local result=if event.choice then "기록된 선택 · "..event.choice else "역사서 기록 · 선택·보상 없음"
+			if event.id=="great_fire" and event.choiceIndex==1 then
+				result..="\n재건 장부에 바로크 건축 지식이 남았다."
+				if ctx.ownsKnowledge("arch_baroque") then
+					button(paper,"OpenRebuildingArchitecture","백과 자세히",UDim2.new(1,-134,1,-52),UDim2.fromOffset(126,43),accent,function()
+						ctx.onReward("arch_baroque",false)
+					end)
+				end
+			elseif event.id=="great_fire" and event.choiceIndex==2 then
+				result..="\n재건 장부에 목재 운반을 기록했다."
+			end
+			label(paper,result,UDim2.fromOffset(8,153),UDim2.new(1,-144,0,47),13,true,PALE)
+		end
+	end
+	if pending then show(pending,true,-2) end
+	for _, event in history.chronicle or {} do
+		if event.id and event.id==ctx.initialEvent and (not pending or pending.id~=event.id) then selected=event; break end
+	end
+	if selected then show(selected,false,-1) end
+	local order=0
+	for _, event in history.chronicle or {} do
+		if event.id and event.known and event~=selected and (not pending or pending.id~=event.id) then
+			order+=1
+			local row=button(list,"HistoricalRecord_"..event.id,string.format("%d년 · %s",event.year,event.title),UDim2.new(),UDim2.new(1,-6,0,46),PANEL,function()
+				ctx.onStoryLink("history",event.id)
+			end)
+			row.LayoutOrder=order
+		end
+	end
+	if not pending and not selected and order==0 then
+		label(list,"아직 확인한 역사 이야기가 없어요.",UDim2.new(),UDim2.new(1,-6,0,44),15,true)
+	end
 end
 
 function Window.mount(root: any, ctx: any)
@@ -398,6 +483,7 @@ function Window.mount(root: any, ctx: any)
 	local regions = table.clone(ctx.BC.FactionOrder)
 	table.insert(regions, "neutral")
 	table.insert(regions, "shared")
+	table.insert(regions, "history")
 	local region = ctx.initialRegion or (view.cardbook or {}).faction or "europe"
 	if not table.find(regions, region) then region = "europe" end
 	local grade, page, tab = "all", 1, ctx.initialTab or "quests"
@@ -462,6 +548,11 @@ function Window.mount(root: any, ctx: any)
 		local x = if badge then 54 else 10
 		label(hero, A.RegionNames[region], UDim2.fromOffset(x, 4), UDim2.new(1, -x - 5, 0, 24), 19, true)
 		label(hero, if faction then "대륙의 이야기와 현장 기록" else "기록 · 발견 · 전투", UDim2.fromOffset(x, 28), UDim2.new(1, -x - 5, 0, 20), 13, false)
+		if region=="history" then
+			local records=scroll(main,"HistoricalStoryRecords",UDim2.fromOffset(0,56),UDim2.new(1,0,1,-58))
+			layout(records,5); historicalStories(records,view,ctx,accent)
+			return
+		end
 		local route = A.ByRegion[region]
 		local choices, series = {}, nil
 		table.insert(choices,{key="journal",name="이어갈 이야기",teaser="선장의 장부에 끝내지 못한 이야기가 남아 있다."})
@@ -543,7 +634,9 @@ function Window.mount(root: any, ctx: any)
 				scene.LayoutOrder=index; round(scene,6)
 				label(scene,q.name,UDim2.fromOffset(8,5),UDim2.new(1,-112,0,22),15,true)
 				label(scene,body,UDim2.fromOffset(8,31),UDim2.new(1,-112,0,40),12,false,PALE)
-				button(scene,"ContinueExistingStory","이어가기",UDim2.new(1,-90,0,24),UDim2.fromOffset(82,37),accent,function() ctx.onJournal("active",q.id) end)
+				button(scene,"ContinueExistingStory","이어가기",UDim2.new(1,-90,0,24),UDim2.fromOffset(82,37),accent,function()
+					if not ctx.onStoryLink("quest",q.id) then ctx.onJournal("active",q.id) end
+				end)
 			end
 			return
 		elseif series and series.knowledge then

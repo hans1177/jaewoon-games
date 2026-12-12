@@ -118,7 +118,7 @@ A.Bands = {
 }
 A.BandNames = { high = "고급", hero = "영웅", legend = "전설", leader = "지도자" }
 A.BandNames.basic = "일반"
-A.RegionNames = { europe = "유럽", east_asia = "동아시아", new_world = "신대륙", middle_east = "중동", southeast_asia = "남·동남아", africa = "아프리카", lost = "미지의 땅", neutral = "중립 이야기", shared = "공통" }
+A.RegionNames = { europe = "유럽", east_asia = "동아시아", new_world = "신대륙", middle_east = "중동", southeast_asia = "남·동남아", africa = "아프리카", lost = "미지의 땅", neutral = "중립 이야기", shared = "공통", history = "역사 이야기" }
 A.Prefix = { europe = "eu", east_asia = "ea", new_world = "nw", middle_east = "me", southeast_asia = "sa", africa = "af", lost = "lo" }
 
 local STORY_TEASERS = {
@@ -129,7 +129,7 @@ local STORY_TEASERS = {
 	["Sekigahara"] = "에도 부두에서 이에야스가 오사카로 향하는 돛을 세었다. 봉인한 비단 상자 위에 미쓰나리의 깃발 그림이 놓여 있었다.",
 	["The Three Musketeers"] = "런던 부두에서 달타냥이 라로셸행 양모 자루에 칼자국을 발견했다. 아토스는 범인이 아직 배에 있을 거라고 했다.",
 	["Hamelin"] = "코펜하겐의 어물통 아래에서 가느다란 피리 소리가 났다. 함부르크 창고로 보내야 할 배에 피리꾼의 짐만 보이지 않았다.",
-	["Don Quixote"] = "바르셀로나 부두에서 산초가 밧줄을 풀었다. ‘발렌시아에 거인이 있다더군.’ 돈키호테는 떠나기도 전에 창을 고쳐 쥐었다.",
+	["Don Quixote"] = "산초가 바르셀로나 선창에서 편지를 내밀었다. 발렌시아로 간 배가 돌아오지 않았다. 돈키호테는 거인부터 떠올렸다.",
 	["Caesar"] = "아작시오에서 나폴리행 목재 사이로 낡은 로마 동전이 떨어졌다. 동전의 카이사르 얼굴에는 긁힌 자국이 나 있었다.",
 	["Relief of Orleans"] = "포위된 성 너머에서 종이 울린다. 잔의 깃발이 성문 바깥에 먼저 모습을 보인다.",
 	["Gilgamesh"] = "고아 부두에서 바스라행 쌀 자루 틈으로 말라붙은 갈대가 나왔다. 엔키두는 그 냄새가 훔바바의 숲에서 난다고 했다.",
@@ -201,11 +201,12 @@ local KNOWLEDGE_ROUTE_REGION = {
 	west_africa = "africa", east_africa = "africa", south_asia = "southeast_asia",
 	southeast_asia = "southeast_asia", east_asia = "east_asia", americas = "new_world", pacific = "lost",
 }
-local KNOWLEDGE_SINGLE: {[string]: {region:string,teaser:string?,clueScene:string?}} = {
+local KNOWLEDGE_SINGLE: {[string]: {region:string,teaser:string?,clueScene:string?,track:string?,stage:number?}} = {
 	q_story_arsenal = {region="europe",
 		teaser="두 배의 이름 아래 같은 인장이 찍혀 있었다. 한 줄을 지우려던 서기가 붓을 멈췄다.",
 		clueScene="부두에서 본 조선소 문양은 장부 속 인장과 닮아 있었다. 이제 서기에게 돌아가 두 이름을 보여 주자."},
-	q_story_banks = { region = "new_world" }, q_story_ternate = { region = "southeast_asia" }, q_story_stars = { region = "lost" },
+	q_story_banks = {region="new_world"}, q_story_ternate = {region="southeast_asia"},
+	q_story_stars = {region="lost",track="pacific",stage=6},
 }
 local EXACT_EVIDENCE = {
 	kilwa_ruins = "relic_swahili_door", banda_nutmeg = "bot_nutmeg_tree", stjohns_banks = "geo_newfoundland_banks",
@@ -229,16 +230,17 @@ function A.knowledgeStories(quests: any): ({any}, {[string]: any})
 		if q.kind ~= "discover_card" or not q.exploreSite or not q.cardId then continue end
 		local realm = (single and single.region) or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId])
 		if not realm then continue end
-		local key = "discovery:" .. (if single then q.id else q.routeId)
+		local track = (single and single.track) or q.routeId
+		local key = "discovery:" .. (track or q.id)
 		local story = storySets[key]
 		if not story then
-			story = { key=key, name=if single then q.name else q.routeName or q.name, region=realm, origin=realm,
+			story = {key=key,name=if track=="pacific" then "별이 가려진 항로" elseif single then q.name else q.routeName or q.name,region=realm,origin=realm,
 				knowledge=true,steps={},clue=q.discoveryClue,clueScene=single and single.clueScene,
 				teaser=(single and single.teaser) or firstLine(q.story) }
 			storySets[key] = story
 			table.insert(out, story)
 		end
-		table.insert(story.steps,{q=q,exact=EXACT_EVIDENCE[q.exploreSite]==q.cardId})
+		table.insert(story.steps,{q=q,stage=(single and single.stage) or q.difficulty or 1,exact=EXACT_EVIDENCE[q.exploreSite]==q.cardId})
 		byQuest[q.id] = story
 	end
 	for _, story in out do
@@ -248,15 +250,22 @@ function A.knowledgeStories(quests: any): ({any}, {[string]: any})
 		for _, step in story.steps do
 			-- Reference authoritative prerequisites by quest id. A chapter cannot redefine progression or its reward.
 			local q=step.q
-			if q.after and known[q.after] then table.insert(story.edges,{from=q.after,to=q.id}) end
+			local after=q.storyAfter or q.after
+			if after and known[after] then table.insert(story.edges,{from=after,to=q.id}) end
 			for _, prev in q.afterAny or {} do
 				if known[prev] then table.insert(story.edges,{from=prev,to=q.id,alternative=true}) end
 			end
 		end
 		table.sort(story.steps,function(x,y)
-			if (x.q.difficulty or 1) ~= (y.q.difficulty or 1) then return (x.q.difficulty or 1)<(y.q.difficulty or 1) end
+			if x.stage~=y.stage then return x.stage<y.stage end
 			return x.q.id<y.q.id
 		end)
+		if story.key=="discovery:pacific" and known.q_story_stars then
+			story.report={id="pacific-report:star-compass",cardId="nav_star_compass",after="q_story_stars",name="별이 없어도 길을 적는다",
+				teaser="피지와 오클랜드에서 들은 이야기가 서로 다른 표기로 남아 있었다. 별·바람·너울을 구별한 기록을 서재에 제출하자.",
+				closing="별을 보지 못한 밤의 항로도 지워지지 않았다. 서재 장부에는 바람과 너울을 읽은 사람이 먼저 이름을 남겼다."}
+			table.insert(story.edges,{from=story.report.after,to=story.report.id})
+		end
 	end
 	table.sort(out,function(x,y)
 		if x.first ~= y.first then return x.first == true end
@@ -264,6 +273,48 @@ function A.knowledgeStories(quests: any): ({any}, {[string]: any})
 		return x.key < y.key
 	end)
 	return out, byQuest
+end
+
+function A.isLinkedQuest(q: any): boolean
+	return q~=nil and (q.cardAcquisitionRegion~=nil or KNOWLEDGE_SINGLE[q.id]~=nil
+		or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId]~=nil) or q.id=="q_first_discovery") == true
+end
+
+function A.isPortRequest(q: any): boolean
+	return A.isLinkedQuest(q) and q.portId~=nil and (q.exploreSite~=nil or q.cardAcquisitionRegion~=nil)
+end
+
+-- Narrative beats do not alter action validation or establish additional objectives.
+A.FeaturedStory={
+	DonQuixote={
+		artCard="eu_55",
+		opening="바르셀로나, 출항을 앞둔 선창. 산초는 발렌시아에 보낸 마지막 배가 돌아오지 않았다는 편지를 내밀었다. 돈키호테는 거인을 말했다. 선장은 편지를 접고 먼저 배를 띄웠다.",
+		Cargo="발렌시아에 닿으니 양모를 받던 장사가 텅 비어 있었다. 약속한 꾸러미를 넘기자 상인이 말했다. ‘바람도 없던 밤에 풍차가 돌았소.’",
+		Ground="과수원 길에서 바람이 멎었다. 그런데 풍차 날개가 세 번 돌았고, 맞은편 배가 등불로 답했다. 산초가 발을 멈췄다. 선장은 풍차가 아니라 응답한 배를 장부에 표시했다.",
+		Naval="등불이 비치는 쪽에서 해적선이 나타났다. 선장은 기사보다 먼저 배를 돌렸다. 배가 지나갈 길을 열려면 이번엔 이야기가 아니라 해전에서 이겨야 한다.",
+		Duel="바르셀로나 선창에 돌아온 산초는 장부를 내밀었다. ‘이번 일은 종이에 남겨야지요.’ 선장이 진영 대결에서 이기면 기사의 이름이 선장의 카드 장부에 남는다.",
+		ending="그날부터 양모를 실은 배가 다시 항구에 들어왔다. 산초는 장부에 거인은 없었다고 썼다. 그래도 먼저 어둠 속으로 걸어간 기사의 이름은 지우지 않았다.",
+	},
+}
+
+function A.resolveLink(quests: any, view: any, kind: string, id: string)
+	if kind=="quest" then
+		local q=quests.ById[id]
+		if not A.isLinkedQuest(q) then return nil end
+		local route=A.ByQuest[id]
+		if route then return {kind=kind,id=id,region=route.displayRegion or route.region} end
+		local _, known=A.knowledgeStories(quests)
+		local story=known[id]
+		return story and {kind=kind,id=id,region=story.region} or nil
+	elseif kind=="history" then
+		local hist=view.history
+		if not hist then return nil end
+		if hist.pending and hist.pending.id==id then return {kind=kind,id=id,region="history",pending=hist.pending} end
+		for _, event in hist.chronicle or {} do
+			if event.id==id and event.known then return {kind=kind,id=id,region="history",event=event} end
+		end
+	end
+	return nil
 end
 
 function A.questStatus(view, id, quest)

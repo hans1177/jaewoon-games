@@ -29,6 +29,7 @@ export type Quest = {
 	cardAcquisitionRegion: string?,
 	cardAcquisitionGoal: boolean?,
 	discoveryClue: {cardId: string, siteId: string}?,
+	storyAfter: string?, -- 추가로 연결한 장; 이미 받은 기존 의뢰는 소급 잠그지 않음
 	strand: string?, -- 스토리 갈래: main(서막) | companion(동료) | history(역사) | person(인물)
 	story: string?, -- 왜 이 일을 하는가 (이야기)
 	routeId: string?, -- 10대 이야기 항로의 안정된 식별자
@@ -638,7 +639,7 @@ end
 -- 지역 이야기: 카드는 의뢰 보상으로 중복 지급하지 않고 지정 현장에서 직접 기록한다.
 table.insert(Quests, { id = "q_story_banks", name = "안개 속의 귀항", kind = "discover_card", portId = "st_johns", exploreSite = "stjohns_banks", cardId = "geo_newfoundland_banks", summary = "안개 속의 귀항 · 지정 현장 조사", story = "항구의 어부가 안개에 가려진 어장 기록을 내민다. “물고기가 어디에 있는지보다, 배가 어디로 돌아와야 하는지가 먼저요.” 그랜드뱅크에서 어장의 위치를 확인해 귀항 기록을 남기자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
 table.insert(Quests, { id = "q_story_ternate", name = "같은 자루, 다른 섬", kind = "discover_card", portId = "ternate", exploreSite = "ternate_volcano", cardId = "geo_spice_islands", summary = "같은 자루, 다른 섬 · 지정 현장 조사", story = "재배자는 항구 장부가 정향과 육두구를 한 산지로 묶은 것을 보고 고개를 젓는다. “섬 이름 하나가 틀리면 우리가 키운 나무도 사라지지.” 테르나테 현장에서 향신료 제도의 기록을 확인하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
-table.insert(Quests, { id = "q_story_stars", name = "별이 가려진 밤", kind = "discover_card", portId = "auckland", exploreSite = "auckland_star_wayfinding", cardId = "nav_star_compass", summary = "별이 가려진 밤 · 지정 현장 조사", story = "현지 항해사는 별이 가려져도 항로의 단서는 남는다고 한다. “별과 바람, 너울은 따로 읽고 끝에 함께 맞춰 보게.” 오클랜드의 항해 기록 현장에서 별 나침반을 조사하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
+table.insert(Quests, { id = "q_story_stars", name = "별이 가려진 밤", kind = "discover_card", storyAfter = "q_field_pacific_5", portId = "auckland", exploreSite = "auckland_star_wayfinding", cardId = "nav_star_compass", summary = "별이 가려진 밤 · 지정 현장 조사", story = "현지 항해사는 별이 가려져도 항로의 단서는 남는다고 한다. “별과 바람, 너울은 따로 읽고 끝에 함께 맞춰 보게.” 오클랜드의 항해 기록 현장에서 별 나침반을 조사하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
 table.insert(Quests, { id = "q_story_arsenal", name = "도장을 찍기 전에", kind = "discover_card", portId = "venice", exploreSite = "venice_arsenal", cardId = "relic_arsenal", discoveryClue = {cardId="arch_arsenal",siteId="auto_architecture_venice_low"}, summary = "도장을 찍기 전에 · 지정 현장 조사", story = "“배 이름은 둘인데 인장이 같소.” 서기는 줄을 지우려다 멈췄다. 조선소 자료실의 부품 장부를 대조하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
 
 -- 증권거래소: 주식을 거래하고 배당을 받는 연속 퀘스트
@@ -982,6 +983,7 @@ local NEXT_OF: { [string]: string } = {}
 local FOLLOWUPS: { [string]: { string } } = {}
 for _, qq in Quests do
 	local parents: { string } = if qq.after then { qq.after } else {}
+	if qq.storyAfter and not table.find(parents,qq.storyAfter) then table.insert(parents,qq.storyAfter) end
 	for _, parent in qq.afterAny or {} do
 		if not table.find(parents, parent) then table.insert(parents, parent) end
 	end
