@@ -61,7 +61,7 @@ function prepareVerifiedCC0(track){
         && /^[a-f0-9]{64}$/.test(String(locked.sourceSha256||''));
     }else if(track.sourceDownloadUrl&&!track.sourceFile){
       validOrigin=/^https:\/\/opengameart\.org\/content\/[a-z0-9-]+$/.test(String(track.sourceUrl||''))
-        && track.sourceLicenseCheckedOn==='2026-11-12'
+        && (['2026-11-12','2026-12-12'].includes(track.sourceLicenseCheckedOn))
         && locked.sourceSha256===track.sourceSha256
         && locked.sourceDownloadUrl===track.sourceDownloadUrl
         && /^[a-f0-9]{64}$/.test(String(track.sourceSha256||''));
@@ -122,7 +122,7 @@ function prepareVerifiedCC0(track){
     // 원본은 OpenGameArt 개별 곡 페이지의 CC0 확인 후 등록한 URL만 허용한다.
     if(!/^https:\/\/opengameart\.org\/content\/[a-z0-9-]+$/.test(String(track.sourceUrl||''))
       ||!/^https:\/\/opengameart\.org\/sites\/default\/files\/[A-Za-z0-9%_.()+-]+$/.test(String(track.sourceDownloadUrl||''))
-      ||!track.creator||track.sourceLicenseCheckedOn!=='2026-11-12')
+      ||!track.creator||(!['2026-11-12','2026-12-12'].includes(track.sourceLicenseCheckedOn) || (track.sourceLicenseCheckedOn==='2026-12-12'&&!/^[a-f0-9]{64}$/.test(String(track.sourceSha256||'')))))
       throw Error('CC0_AUDIO_EXTERNAL_SOURCE_NOT_APPROVED');
     original=execFileSync('curl',['--fail','--location','--silent','--show-error',
       '--retry','3','--connect-timeout','15','--max-time','120',
