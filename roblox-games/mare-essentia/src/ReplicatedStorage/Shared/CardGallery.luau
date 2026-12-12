@@ -76,6 +76,62 @@ local function inFilter(ctx, id, d, f, owned)
 	return ctx.BC.cardRegionPrefix(id) == f
 end
 
+-- The six standard battle abilities use the state transitions already in BoardingCards.
+local STANDARD_ABILITY = {
+	armor = { "장갑", "날씨가 적용될 때", "폭풍·안개 등 날씨 감점을 받지 않아요." },
+	bond = { "결속", "같은 열에 같은 카드가 있을 때", "같은 카드의 수만큼 전투력이 올라가요. 최대 3배." },
+	morale = { "사기", "배치된 동안", "같은 열의 다른 일반 카드에 +1점. 동아시아 진영은 +2점." },
+	spy = { "첩자", "상대 열에 낼 때", "카드 2장을 뽑아요. 신대륙 진영은 3장." },
+	medic = { "치료", "낼 때", "버린 일반 카드 중 가장 강한 카드 1장을 되살려요." },
+	snipe = { "저격", "낼 때", "조건을 만족한 상대 일반 카드 1장을 저격해요." },
+}
+
+local function combatRule(ctx, id, d)
+	local BC = ctx.BC
+	local summary = STANDARD_ABILITY[d.ability]
+	local role = d.starterRole and BC.StarterText[d.starterRole]
+	local symbol = BC.cardAbilitySymbol(d)
+	local lane = if d.special then nil else BC.lane(d)
+	local placement = if d.ability == "spy" or d.ability == "defect" or d.ability == "feigned" then "상대 진영 열에 배치"
+		elseif lane == "melee" then "내 전열에 배치" elseif lane == "ranged" then "내 후열에 배치" else ""
+	local label, trigger, body = "고유 능력 없음", "", ""
+	if summary then
+		label, trigger, body = summary[1], summary[2], summary[3]
+	elseif d.special or d.ability or d.cause or d.fuse or d.refuteKind then
+		label = if d.special then "전술" elseif d.cause then "연쇄" elseif d.fuse then "합치기" elseif d.refuteKind then "반증" else "고유 능력"
+		body = d.text or ""
+		local timing, description = body:match("^([^:]+):%s*(.*)$")
+		if timing and (timing == "낼 때" or timing == "라운드 시작" or timing == "라운드 종료") then
+			trigger, body = timing, description
+		end
+		if d.special and trigger == "" then trigger = "낼 때" end
+		local function cardName(key)
+			local linked = BC.Units[key] or BC.Specials[key]
+			return if linked then linked.name else key
+		end
+		if d.cause then
+			local chain = cardName(d.cause) .. "이(가) 내 필드에 있으면 +2점."
+			body = if body ~= "" then body .. "\n" .. chain else chain
+		elseif d.fuse then
+			local fuse = cardName(d.fuse[1]) .. " + " .. cardName(d.fuse[2]) .. "와 합쳐 +3점. 낸 수에 포함되지 않아요."
+			body = if body ~= "" then body .. "\n" .. fuse else fuse
+		end
+		if body == "" then body = CardTheme.cardLine(d, lane, d.power) end
+	elseif role then
+		label, body = "진영 특성", role[1]
+	elseif d.hero then
+		label, body = "영웅", "날씨와 소각의 영향을 받지 않아요."
+	else
+		body = "추가 효과 없이 정해진 열의 점수에 더해져요."
+	end
+	if role and (summary or d.ability or d.cause or d.fuse) then
+		body = role[1] .. "\n" .. body
+	end
+	-- For a real battle card, do not promise a rear placement for archived/rowless art.
+	if d.row == nil and not d.special then placement = "" end
+	return label, trigger, body, placement, symbol
+end
+
 -- 큰 카드 보기 (창 위에 띄운다)
 local function showDetail(ctx, id, readOnly, deckActions)
 	local old = ctx.overlay:FindFirstChild("CardDetail")
@@ -197,6 +253,75 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	ruleOutline.Thickness = 1.5
 	ruleOutline.Parent = right
 
+	local ability = Instance.new("ScrollingFrame")
+	ability.Name = "CardFocusVisibleAbility"
+	ability.Active = true
+	ability.BackgroundColor3 = CardTheme.leather
+	ability.BackgroundTransparency = 0.10
+	ability.BorderSizePixel = 0
+	ability.ScrollBarThickness = 4
+	ability.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	ability.ScrollingDirection = Enum.ScrollingDirection.Y
+	ability.CanvasSize = UDim2.new()
+	ability.ZIndex = 54
+	ability.Parent = card
+	corner(ability, 7)
+	local abilityPad = Instance.new("UIPadding")
+	abilityPad.PaddingLeft, abilityPad.PaddingRight = UDim.new(0, 9), UDim.new(0, 8)
+	abilityPad.PaddingTop, abilityPad.PaddingBottom = UDim.new(0, 5), UDim.new(0, 5)
+	abilityPad.Parent = ability
+	local abilityFlow = Instance.new("UIListLayout")
+	abilityFlow.SortOrder = Enum.SortOrder.LayoutOrder
+	abilityFlow.Padding = UDim.new(0, 2)
+	abilityFlow.Parent = ability
+	local abilityName, trigger, ruleText, placement, symbol = combatRule(ctx, id, d)
+	local lead = newLabel(ability, abilityName .. (if trigger ~= "" then " · " .. trigger else ""), 15, CardTheme.gold, true)
+	lead.Name = "CardFocusAbilityName"
+	lead.Size = UDim2.new(1, -6, 0, 22)
+	lead.TextXAlignment = Enum.TextXAlignment.Left
+	lead.ZIndex = 55
+	lead.LayoutOrder = 1
+	lead.TextScaled = true
+	local leadLimit = Instance.new("UITextSizeConstraint")
+	leadLimit.MinTextSize, leadLimit.MaxTextSize = 11, 15
+	leadLimit.Parent = lead
+	if symbol then
+		local icon = newLabel(lead, "", 15, CardTheme.gold, true)
+		icon.Size, icon.ZIndex = UDim2.fromOffset(24, 22), 56
+		if CardSymbols.apply(icon, symbol) then
+			local inset = Instance.new("UIPadding")
+			inset.PaddingLeft = UDim.new(0, 28)
+			inset.Parent = lead
+			icon.Position = UDim2.fromOffset(-28, 0)
+			local markFrame = ctx.AssetIds["CardArt/ui_frame_ability"]
+			if markFrame then
+				local badge = Instance.new("ImageLabel")
+				badge.BackgroundTransparency = 1
+				badge.Size = UDim2.fromOffset(28, 22)
+				badge.Position = UDim2.fromOffset(-30, 0)
+				badge.Image = "rbxassetid://" .. tostring(markFrame)
+				badge.ScaleType = Enum.ScaleType.Fit
+				badge.ZIndex = 55
+				badge.Parent = lead
+			end
+		else
+			icon:Destroy()
+		end
+	end
+	local primary = newLabel(ability, ruleText, 15, CardTheme.cream)
+	primary.Name = "CardFocusAbilityRule"
+	primary.Size = UDim2.new(1, -4, 0, 0)
+	primary.AutomaticSize = Enum.AutomaticSize.Y
+	primary.TextXAlignment = Enum.TextXAlignment.Left
+	primary.ZIndex = 55
+	primary.LayoutOrder = 2
+	if placement ~= "" then
+		local place = newLabel(ability, placement, 13, Color3.fromRGB(185, 210, 222))
+		place.Size = UDim2.new(1, -4, 0, 18)
+		place.TextXAlignment = Enum.TextXAlignment.Left
+		place.ZIndex, place.LayoutOrder = 55, 3
+	end
+
 	local row = Instance.new("Frame")
 	row.Name = "CardFocusControls"
 	row.BackgroundTransparency = 1
@@ -215,11 +340,22 @@ local function showDetail(ctx, id, readOnly, deckActions)
 		local viewport = shade.AbsoluteSize
 		if viewport.X <= 0 or viewport.Y <= 0 then return end
 		local footer = 57
-		local available = math.max(1, viewport.Y - footer - 16)
-		local height = math.min(available, (viewport.X - 24) / CardTheme.cardRatio, 730)
+		local rail = viewport.X >= 525 and viewport.X >= viewport.Y * 1.12
+		local railW = if rail then math.clamp(math.floor(viewport.X * 0.27), 195, 300)
+			else math.max(1, math.min(viewport.X - 16, 460))
+		local railH = if rail then math.min(160, viewport.Y - footer - 16)
+			else math.clamp(math.floor(viewport.Y * 0.19), 90, 142)
+		local available = math.max(1, viewport.Y - footer - 19 - (if rail then 0 else railH + 8))
+		local availableWidth = math.max(1, viewport.X - 24 - (if rail then railW + 14 else 0))
+		local height = math.min(available, availableWidth / CardTheme.cardRatio, 730)
 		local width = math.max(1, math.floor(height * CardTheme.cardRatio))
 		frame.Size = UDim2.fromOffset(width, math.max(1, math.floor(height)))
-		frame.Position = UDim2.new(0.5, -width / 2, 0, math.max(8, math.floor((available - height) / 2 + 8)))
+		local artLeft = math.floor((viewport.X - width - (if rail then railW + 14 else 0)) / 2)
+		local artTop = math.max(8, math.floor((available - height) / 2 + 8))
+		frame.Position = UDim2.fromOffset(artLeft, artTop)
+		ability.Size = UDim2.fromOffset(railW, math.max(1, railH))
+		ability.Position = if rail then UDim2.fromOffset(artLeft + width + 14, math.max(12, artTop + math.floor((height - railH) / 2)))
+			else UDim2.new(0.5, -railW / 2, 1, -footer - railH - 4)
 		local aperture = CardTheme.artHeight - 0.065
 		art.Position = UDim2.fromScale(0.5, 0.05 + aperture / 2)
 		art.Size = UDim2.fromScale(0.90, aperture)
@@ -261,48 +397,16 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	local src = newLabel(right, Gallery.sourceText(ctx, id), 13, Color3.fromRGB(180, 200, 220))
 	src.Size = UDim2.new(1, -6, 0, 0)
 	src.AutomaticSize = Enum.AutomaticSize.Y
-	local effect = d.text
-	local role = d.starterRole and ctx.BC.StarterText[d.starterRole]
-	if role then effect = role[1] .. (if effect then "\n" .. effect else "") end
-	if d.cause then
-		local linked = ctx.BC.Units[d.cause] or ctx.BC.Specials[d.cause]
-		if linked then effect = (effect and effect .. "\n" or "") .. "연쇄 · " .. linked.name end
-	elseif d.fuse then
-		local first, second = ctx.BC.Units[d.fuse[1]], ctx.BC.Units[d.fuse[2]]
-		if first and second then effect = (effect and effect .. "\n" or "") .. "합치기 · " .. first.name .. " + " .. second.name end
-	end
 	local story = ctx.BC.StorySeries[id]
-	if story then effect = (effect and effect .. "\n" or "") .. "이야기 · " .. story[1]
-	elseif d.lore then effect = (effect and effect .. "\n" or "") .. "이야기 · " .. d.lore end
-	local line = ctx.BC.CardLines[id]
-	if effect and effect ~= "" then
-		local symbol = ctx.BC.cardAbilitySymbol(d)
-		local effectHeading = newLabel(right, (if symbol then symbol .. " " else "") .. "카드 효과", 15, Color3.fromRGB(241, 221, 187), true)
-		effectHeading.Size = UDim2.new(1, -6, 0, 22)
-		effectHeading.TextXAlignment = Enum.TextXAlignment.Left
-		effectHeading.LayoutOrder = 3
-		effectHeading.ZIndex = 56
-		if symbol then
-			local mark = newLabel(effectHeading, "", 15, effectHeading.TextColor3)
-			mark.Size = UDim2.fromOffset(36, 22)
-			mark.ZIndex = 57
-			if CardSymbols.apply(mark, symbol) then
-				local padding = Instance.new("UIPadding")
-				padding.PaddingLeft = UDim.new(0, 39)
-				padding.Parent = effectHeading
-				mark.Position = UDim2.fromOffset(-39, 0)
-				effectHeading.Text = "카드 효과"
-			else
-				mark:Destroy()
-			end
-		end
-		local rule = newLabel(right, effect, 15, Color3.fromRGB(250, 236, 200))
-		rule.Size = UDim2.new(1, -6, 0, 0)
-		rule.AutomaticSize = Enum.AutomaticSize.Y
-		rule.TextXAlignment = Enum.TextXAlignment.Left
-		rule.ZIndex = 56
-		rule.LayoutOrder = 4
+	local lore = if story then story[1] else d.lore
+	if lore then
+		local history = newLabel(right, "기록 · " .. lore, 15, CardTheme.cream)
+		history.Size = UDim2.new(1, -8, 0, 0)
+		history.AutomaticSize = Enum.AutomaticSize.Y
+		history.TextXAlignment = Enum.TextXAlignment.Left
+		history.LayoutOrder, history.ZIndex = 4, 56
 	end
+	local line = ctx.BC.CardLines[id]
 	if line then
 		local quote = newLabel(right, "「" .. line[1] .. "」", 14, CardTheme.gold)
 		quote.Font = Enum.Font.Antique
@@ -325,7 +429,7 @@ local function showDetail(ctx, id, readOnly, deckActions)
 		u.LayoutOrder = 7
 	end
 	local actionIndex = 0
-	local function btn(label, color, enabled, fn)
+	local function btn(label, color, enabled, fn, finish)
 		local b = Instance.new("TextButton")
 		b.Text = label
 		b.Size = UDim2.new(0, 0, 1, 0)
@@ -350,17 +454,42 @@ local function showDetail(ctx, id, readOnly, deckActions)
 		edge.Color = CardTheme.brass
 		edge.Transparency = if enabled then 0.2 else 0.65
 		edge.Parent = b
+		local buttonKey = if enabled then (finish or "ui_button_ink") else "ui_button_grey"
+		local buttonImage = ctx.AssetIds["CardArt/" .. buttonKey]
+		local measured = b
+		if buttonImage then
+			b.BackgroundTransparency = 1
+			b.TextTransparency = 1
+			edge.Transparency = 0.75
+			local artwork = Instance.new("ImageLabel")
+			artwork.Name = "ExistingCardButtonArtwork"
+			artwork.BackgroundTransparency = 1
+			artwork.Size = UDim2.fromScale(1, 1)
+			artwork.Image = "rbxassetid://" .. tostring(buttonImage)
+			artwork.ImageTransparency = if enabled then 0 else 0.18
+			artwork.ScaleType = Enum.ScaleType.Stretch
+			artwork.ZIndex = 57
+			artwork.Parent = b
+			local pale = buttonKey == "ui_button_gold" or buttonKey == "ui_button_paper"
+			local caption = newLabel(b, b.Text, 15, if pale then CardTheme.ink else CardTheme.cream, true)
+			caption.Size = UDim2.new(1, -14, 1, -8)
+			caption.Position = UDim2.fromOffset(7, 4)
+			caption.TextScaled = true
+			caption.ZIndex = 58
+			b:GetPropertyChangedSignal("Text"):Connect(function() caption.Text = b.Text end)
+			measured = caption
+		end
 		local fitText = Instance.new("UITextSizeConstraint")
 		fitText.MinTextSize, fitText.MaxTextSize = 10, 15
-		fitText.Parent = b
+		fitText.Parent = measured
 		if enabled then b.Activated:Connect(fn) end
 		return b
 	end
 	local rulesToggle
-	rulesToggle = btn("효과·획득", CardTheme.panel, true, function()
+	rulesToggle = btn("획득·기록", CardTheme.panel, true, function()
 		right.Visible = not right.Visible
-		rulesToggle.Text = if right.Visible then "설명 닫기" else "효과·획득"
-	end)
+		rulesToggle.Text = if right.Visible then "기록 닫기" else "획득·기록"
+	end, "ui_button_paper")
 	rulesToggle.Name = "CardFocusRulesToggle"
 	if hasActions then
 		local routedAdd = deckActions and deckActions.add
@@ -369,7 +498,7 @@ local function showDetail(ctx, id, readOnly, deckActions)
 			Sfx.play("sfx_ui_confirm", 0.5, 1, "sfx_click")
 			if routedAdd then showDetail(ctx, nil); routedAdd.run()
 			else ctx.onWant(id, 1); showDetail(ctx, id, readOnly, deckActions) end
-		end)
+		end, "ui_button_green")
 		btn("− 덱에서 빼기", Color3.fromRGB(113, 54, 43), (want[id] or 0) > 0, function()
 			Sfx.play("sfx_click", 0.5, 0.9)
 			ctx.onWant(id, -1)
@@ -379,12 +508,12 @@ local function showDetail(ctx, id, readOnly, deckActions)
 			Sfx.play("sfx_card_coin", 0.7, 1, "sfx_coin")
 			ctx.onUpgrade(id)
 			showDetail(ctx, nil)
-		end)
+		end, "ui_button_gold")
 		for _, action in extraActions or {} do
 			btn(action.label, action.color, action.enabled ~= false, function()
 				showDetail(ctx, nil)
 				action.run()
-			end)
+			end, "ui_button_green")
 		end
 	end
 	local close = Instance.new("TextButton")
