@@ -5651,6 +5651,12 @@ local function call(action, payload, harborFieldSite, fieldPresentation)
 			equipped = nil
 		end
 			local gainedCards = if H.checkNewCards then H.checkNewCards() else nil
+			if action == "CardPick" and result.ok and H.activeQuestRewardPick and gainedCards then
+				local receipt = H.activeQuestRewardPick
+				receipt.gainedCards = receipt.gainedCards or {}
+				for _, entry in gainedCards do table.insert(receipt.gainedCards, entry) end
+				gainedCards = nil -- 같은 보상창에서 선택한 카드는 두 번째 팝업을 열지 않는다.
+			end
 		if H.checkWorldEvents then H.checkWorldEvents() end
 		-- 해전 정산은 성공한 서버 종료 응답에서만 기존 보상 장부로 전달한다.
 		if H.checkQuestResults then
@@ -17991,7 +17997,7 @@ do
 		local nextQuest
 		local sourceQuest = d.presentation and d.presentation.questId or d.id
 		local followups = require(Shared:WaitForChild("Quests")).Followups
-		local following = followups and followups[sourceQuest] or {}
+		local following = if sourceQuest and followups then followups[sourceQuest] or {} else {}
 		for _, pool in { (view.quests and view.quests.active) or {}, (view.quests and view.quests.available) or {} } do
 			for _, q in pool do
 				if (d.field and q.id == sourceQuest) or table.find(following, q.id) then
@@ -18051,7 +18057,7 @@ do
 			return img
 		end
 		local shellArt = rewardArt(shell, "CardArt/ui_reward_frame", UDim2.fromScale(1, 1), UDim2.new(), shell.ZIndex + 1,
-			Enum.ScaleType.Slice, Rect.new(150, 125, 1281, 250))
+			Enum.ScaleType.Slice, Rect.new(107, 89, 917, 179))
 		local box = Instance.new("ScrollingFrame")
 		box.Name = "QuestRewardLedger"
 		box.ScrollBarThickness = 5
@@ -18337,7 +18343,7 @@ do
 					end
 				end
 				local itemBox = mkBox(box, UDim2.new(), UDim2.new(1, 0, 0, if item.permit then 76 else 120), navy, 0.27)
-				itemBox.LayoutOrder = if item.knowledge then 3 else 10 + i / 100
+				itemBox.LayoutOrder = if item.knowledge then 3 else 10
 				itemBox.Name = "QuestUnlock_" .. i
 				corner(itemBox, 8)
 				local cardFrame = mkBox(itemBox, UDim2.fromOffset(6, 5), UDim2.fromOffset(77, if item.permit then 66 else 110), navy, 1)
@@ -18349,13 +18355,14 @@ do
 						local art = Instance.new("ImageLabel")
 						art.Name, art.BackgroundTransparency, art.ScaleType = "QuestRewardCardArt", 1, Enum.ScaleType.Fit
 						art.Position, art.Size, art.Image = UDim2.fromScale(0.06, 0.08), UDim2.fromScale(0.88, 0.84), image
-						art.Parent = cardFrame
+						art.ZIndex, art.Parent = cardFrame.ZIndex + 2, cardFrame
 					else
 						local missing = mkLabel(cardFrame, "이미지\n준비 중", 15, soft, true)
 						missing.AutomaticSize, missing.Size, missing.TextXAlignment, missing.TextYAlignment = Enum.AutomaticSize.None, UDim2.fromScale(1, 1), Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
+						missing.ZIndex = cardFrame.ZIndex + 2
 					end
-					if not rewardArt(cardFrame, "CardArt/ui_reward_card_frame", UDim2.fromScale(1, 1), UDim2.new(), cardFrame.ZIndex + 2) then
-						H.applyRewardCardFrame(cardFrame, card, cardFrame.ZIndex + 2)
+					if not rewardArt(cardFrame, "CardArt/ui_reward_card_frame", UDim2.fromScale(1, 1), UDim2.new(), cardFrame.ZIndex + 3) then
+						H.applyRewardCardFrame(cardFrame, card, cardFrame.ZIndex + 1)
 					end
 				end
 				local title = mkLabel(itemBox, tostring(card.name or item.caption), 22, gold, true)
@@ -18366,7 +18373,7 @@ do
 				detail.Name, detail.BackgroundTransparency, detail.BorderSizePixel = "QuestRewardCardDescription", 1, 0
 				detail.Position, detail.Size, detail.ScrollBarThickness = UDim2.fromOffset(91, 54), UDim2.new(1, -99, 1, -58), 3
 				detail.CanvasSize, detail.AutomaticCanvasSize, detail.ScrollingDirection = UDim2.new(), Enum.AutomaticSize.Y, Enum.ScrollingDirection.Y
-				local category = if item.knowledge and card.field then tostring(card.fieldName or card.field) .. " · " else ""
+				local category = if item.knowledge and card.fieldName then tostring(card.fieldName) .. " · " else ""
 				local description = mkLabel(detail, category .. tostring(card.description or ""), 16, white, false)
 				description.Size = UDim2.new(1, -5, 0, 0)
 				if item.knowledge and card.field == "Mineral" then
@@ -18405,11 +18412,14 @@ do
 						local pending = view and view.cardbook and view.cardbook.pick
 						if type(pending) ~= "table" or table.concat(pending, ",") ~= pickKey then status.Text = "현재 후보가 변경됐어. 내 카드에서 확인해 줘."; return end
 						claiming = true
+						H.activeQuestRewardPick = d
 						local response = H.call("CardPick", { index = index })
+						H.activeQuestRewardPick = nil
 						claiming = false
 						if not pickBox.Parent then return end
 						if response and response.ok then
-							for _, child in pickBox:GetChildren() do if child:IsA("TextButton") then child:Destroy() end end
+							for _, child in pickBox:GetChildren() do if child:IsA("TextButton") and child ~= choice then child:Destroy() end end
+							if choice.Parent then choice.Active, choice.AutoButtonColor = false, false end
 							status.Text = name .. " 획득 완료"
 						else status.Text = tostring(response and response.message or "수령 실패 · 다시 시도해 줘.") end
 					end, true)
