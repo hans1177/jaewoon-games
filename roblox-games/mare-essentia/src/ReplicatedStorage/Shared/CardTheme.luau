@@ -1,5 +1,6 @@
 --!strict
 -- CardTheme.luau
+local CardMonoAtlas = require(script.Parent:WaitForChild("CardMonoAtlas"))
 -- 카드 전투와 보관함에서 공유하는 재질 색. 카드 지역색과 희귀도는 각 화면에서 표시한다.
 local shortSpecial: {[string]: {string}} = {
 	clear = {"날씨 제거", "Clear weather"}, wind = {"날씨 제거 · 1장 뽑기", "Clear weather · draw 1"},
@@ -165,7 +166,76 @@ local function addDetailGlyph(parent: GuiObject, ids: any, key: string?, size: n
 	return icon
 end
 
+-- Only reference verified grayscale assets; missing sheet IDs intentionally never fall back to color.
+local function addMonoSlice(parent: GuiObject, ids: any, spec: CardMonoAtlas.Slice?, z: number): ImageLabel?
+	if not spec then return nil end
+	local k, x, y, w, h = spec[1], spec[2], spec[3], spec[4], spec[5]
+	if type(k) ~= "string" or type(x) ~= "number" or type(y) ~= "number" or type(w) ~= "number" or type(h) ~= "number" then return nil end
+	local id = ids[k]
+	if not id then return nil end
+	local image = Instance.new("ImageLabel")
+	image.BackgroundTransparency = 1
+	image.Image, image.ImageRectOffset, image.ImageRectSize = "rbxassetid://" .. tostring(id), Vector2.new(x, y), Vector2.new(w, h)
+	image.ScaleType, image.ZIndex = Enum.ScaleType.Stretch, z
+	image.Parent = parent
+	return image
+end
+
+local function addMonochromeFace(parent: GuiObject, ids: any, kind: string, cardId: string, currentKey: string?, prefix: string?, power: number?, z: number)
+	local sourceKey = CardMonoAtlas.cards[kind .. ":" .. cardId]
+	-- Match the live art selector, not the open ledger key alone. This honors later approvals and fallback changes.
+	local spec = if sourceKey and sourceKey == currentKey then CardMonoAtlas.art[sourceKey] else nil
+	local art = addMonoSlice(parent, ids, spec, z)
+	local hasArt = art ~= nil
+	if art then
+		art.Name = "RegisteredGrayscaleArtwork"
+		art.Size, art.Position = UDim2.fromScale(0.974, 0.976), UDim2.fromScale(0.013, 0.012)
+	else
+		local plate = Instance.new("Frame")
+		plate.Name = "NeutralUnownedSilhouette"
+		plate.Size, plate.Position = UDim2.fromScale(0.94, 0.95), UDim2.fromScale(0.03, 0.025)
+		plate.BackgroundColor3, plate.BorderSizePixel = Color3.fromRGB(40, 40, 40), 0
+		plate.ZIndex, plate.Parent = z, parent
+		local shade = Instance.new("UIGradient")
+		shade.Color = ColorSequence.new(Color3.fromRGB(184, 184, 184), Color3.fromRGB(82, 82, 82))
+		shade.Rotation, shade.Parent = 90, plate
+		local hollow = Instance.new("UIStroke")
+		hollow.Color, hollow.Transparency, hollow.Parent = Color3.fromRGB(120, 120, 120), 0.42, plate
+		local circle = Instance.new("UICorner")
+		circle.CornerRadius, circle.Parent = UDim.new(0, 7), plate
+	end
+	local cultureNames: {[string]: string} = {
+		eu = "europe", ea = "east_asia", me = "middle_east", af = "africa", nw = "new_world", sa = "southeast_asia",
+	}
+	local integrated = prefix == "eu" and power ~= nil
+	local name = prefix and cultureNames[prefix]
+	local frameKey = if integrated then "CardArt/ui_frame_power_europe" elseif prefix == "lo" then "CardArt/ui_frame_legend"
+		elseif name then "CardArt/ui_frame_collection_" .. name else "CardArt/ui_frame_card"
+	local border = addMonoSlice(parent, ids, CardMonoAtlas.frames[frameKey], z + 1)
+	if border then
+		border.Name, border.Size = "RegisteredGrayscaleFrame", UDim2.fromScale(1, 1)
+	end
+	if power ~= nil then
+		local powerBadge = Instance.new("TextLabel")
+		powerBadge.Name, powerBadge.AnchorPoint = "UnownedUnitBasePower", Vector2.new(0.5, 0.5)
+		powerBadge.Position, powerBadge.Size = UDim2.fromScale(0.106, 0.058), UDim2.fromScale(0.153, 0.104)
+		powerBadge.BackgroundTransparency = if integrated and border then 1 else 0
+		powerBadge.BackgroundColor3, powerBadge.BorderSizePixel = Color3.fromRGB(26, 26, 26), 0
+		powerBadge.TextColor3, powerBadge.TextStrokeTransparency = Color3.fromRGB(245, 245, 245), 0.36
+		powerBadge.Text, powerBadge.Font, powerBadge.TextScaled = tostring(power), Enum.Font.Antique, true
+		powerBadge.ZIndex, powerBadge.Parent = z + 2, parent
+		if powerBadge.BackgroundTransparency == 0 then
+			local round = Instance.new("UICorner")
+			round.CornerRadius, round.Parent = UDim.new(1, 0), powerBadge
+			local outline = Instance.new("UIStroke")
+			outline.Color, outline.Parent = Color3.fromRGB(166, 166, 166), powerBadge
+		end
+	end
+	return art, hasArt
+end
+
 return {
+	addMonochromeFace = addMonochromeFace,
 	addDetailGlyph = addDetailGlyph,
 	addOriginalFace = addOriginalFace,
 	displayedPower = displayedPower,
