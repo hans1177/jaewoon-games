@@ -3958,7 +3958,7 @@ test('대항해시대 교역 원화·백과·선박 전시장과 공통 버튼 �
   assert.match(tradeArt,/function H\.tradeGoodVisual\(id, localSpecial\)[\s\S]*?if neutral then[\s\S]*?then neutral else \{ "Menu", "trade" \}[\s\S]*?if AssetIds\["Goods\/" \.\. id\] then return \{ "Goods", id \} end/);
   assert.match(tradeArt,/function H\.tradeGoodArtId\(id, localSpecial\)\s+local neutral = RESTRICTED_CARGO_ICON\[id\]\s+if neutral then\s+local key = H\.tradeCaskKey\(neutral, localSpecial or H\.restrictedCaskBrands\[id\], id, localSpecial\)\s+return key and AssetIds\["Goods\/" \.\. key\]\s+end\s+return AssetIds\["Goods\/" \.\. id\]/,'규제 품목의 ID로 그림을 조회하지 않고 승인된 중립 저장 용기만 선택한다');
   assert.match(source,/local imageId = H\.tradeGoodArtId\(item\.id, marketSpecial\[item\.id\]\) or AssetIds\["Menu\/trade"\]/);
-  assert.match(source,/local productId = H\.tradeGoodArtId\(goodId, marketSpecial\[goodId\]\) or AssetIds\["Menu\/trade"\]/);
+  assert.match(source,/local exactProductId = H\.tradeGoodArtId\(pend\.goodId, marketSpecial\[pend\.goodId\]\)[\s\S]*?item\.Image = if exactProductId then "rbxassetid:\/\/" \.\. tostring\(exactProductId\) else ""/,'흥정 리듬은 서버가 승인한 정확 품목의 등록 원화만 표시한다');
   assert.match(source,/local artId = H\.tradeGoodArtId\(item\.id\)[\s\S]*?local visual = H\.tradeGoodVisual\(item\.id\)/);
   assert.match(trade,/card\.id == bookResource\.cardId and card\.found == true/);
   assert.match(trade,/H\.galleryBookOpenRequested = bookCard\.id/);

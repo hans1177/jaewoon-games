@@ -639,6 +639,7 @@ local function saveSession(player, final)
 			local settled, reason = S.Battle.resolve(session.state, ctx, false)
 			if not settled then error(reason or "해전 정산 실패") end
 		end
+		session.state._scholarMailDirty = nil
 		local data = S.State.serialize(session.state)
 		fame = math.max(0, math.floor(session.state.fame))
 		-- 종료 저장 실패만 같은 스냅샷으로 한 번 재시도한다. 전투 정산을 반복하지 않는다.
@@ -674,6 +675,9 @@ local function reply(state, ok, message)
 		S.Stock.tick(state)
 		S.Econ.advance(state)
 		local news = S.World.tick(state)
+		local scholarMail = S.ScholarMail.tick(state)
+		if scholarMail then table.insert(news, scholarMail) end
+		S.ScholarMail.queueScenes(state)
 		for _, m in S.Diplomacy.tick(state) do
 			table.insert(news, m)
 		end
@@ -1058,6 +1062,7 @@ task.spawn(function()
 	while true do
 		task.wait(AUTOSAVE_INTERVAL)
 		for player, session in sessions do
+			if session.state and session.state._scholarMailDirty then session.dirty = true end
 			if session.dirty and not session.saving and not session.closing then
 				task.spawn(saveSession, player)
 			end

@@ -68,6 +68,7 @@ return function(D)
 			portTech = {}, -- 공동 발표로 쌓인 항구별 학문 기술 점수 (항구 id → 학문 id → 점수)
 			academy = { presented = 0, expos = 0, medals = 0, joint = 0, launched = 0, era = 1, last = {}, shown = {} }, -- 학회 발표·박람회 기록 (shown: 전시한 카드)
 			reported = {}, -- 학자에게 보고해 이해한 지식(카드 id → true)
+			scholarMail = {}, -- 학자의 단계별 제안과 자동 개시·서신 확인 기록
 			scholarsMet = {},
 			captain = {}, -- 선장 { name, portrait }
 			wardrobe = { owned = {} }, -- cosmetic-only server entitlements; no starter grant
@@ -1079,6 +1080,23 @@ return function(D)
 				end
 			end
 		end
+		if type(saved.scholarMail) == "table" and D.Scholars then
+			for _, scholar in D.Scholars.Scholars do
+				for _, tier in { "", ":study", ":master" } do
+					local id = scholar.id .. tier
+					local letter = saved.scholarMail[id]
+					if type(letter) == "table" then
+						s.scholarMail[id] = {
+							day = math.floor(num(letter.day, 0, 0, s.day)),
+							cards = math.floor(num(letter.cards, 4, 4, #D.Cards.Cards)),
+							read = letter.read == true, first = letter.first == true,
+							started = letter.started == true or (letter.read == true and letter.accepted == true),
+							sceneSeen = letter.sceneSeen == true,
+						}
+					end
+				end
+			end
+		end
 		if type(saved.reported) == "table" then
 			for id, v in saved.reported do
 				if type(id) == "string" and #id <= 60 and v == true then
@@ -1176,6 +1194,7 @@ return function(D)
 			quests = state.quests,
 			stats = state.stats,
 			reported = state.reported,
+			scholarMail = state.scholarMail,
 			academy = state.academy,
 			portTech = state.portTech,
 			landmarks = state.landmarks,
