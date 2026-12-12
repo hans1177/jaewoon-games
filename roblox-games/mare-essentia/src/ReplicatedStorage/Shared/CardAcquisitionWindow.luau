@@ -242,19 +242,51 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 		contrast.BackgroundTransparency=0.49
 	end
 	picker(map)
+	local clue = story.clue
+	local initial = story.steps[1] and story.steps[1].q
+	local clues = view.cardAcquisition and view.cardAcquisition.clues
+	if clue and initial and not (clues and clues[initial.id]) then
+		local site=ctx.site(clue.siteId,initial.id)
+		local def=ctx.knowledgeDef(clue.cardId)
+		local hand=block(map,"UnsolvedStoryClue",UDim2.new(0.16,0,0.55,0),UDim2.fromOffset(45,45),accent)
+		round(hand,23)
+		ctx.activityIcon(hand,"explore")
+		label(map,"첫 발견",UDim2.new(0.16,-2,0.82,0),UDim2.fromOffset(75,20),13,true)
+		local mark=label(map,"이야기 잠김",UDim2.new(0.64,0,0.55,0),UDim2.fromOffset(110,38),14,true,PALE)
+		mark.TextXAlignment=Enum.TextXAlignment.Center
+		connect(map,{0.28,0.72},{0.66,0.72},EDGE)
+		local here=view.player and view.player.portId
+		local port=ctx.Ports.Ports[initial.portId]
+		label(strip,if site then site.name else port.name,UDim2.fromOffset(8,136),UDim2.new(1,-140,0,26),14,true)
+		label(strip,if site and site.locked then site.locked else (def and def.name or "첫 단서").." · 실제 발견 후 이야기가 열립니다",
+			UDim2.fromOffset(8,162),UDim2.new(1,-140,0,24),12,false,PALE)
+		if here~=initial.portId then
+			button(strip,"GoToDiscoveryCluePort",port.name.." 방향",UDim2.new(1,-135,0,141),UDim2.fromOffset(126,44),accent,function()
+				ctx.onNavigate(initial.portId,region,1,initial.id)
+			end)
+		elseif site and site.unlocked and (site.left or 0)>0 then
+			button(strip,"ExploreFirstDiscoveryClue","답사하기",UDim2.new(1,-135,0,141),UDim2.fromOffset(126,44),accent,function()
+				ctx.onClue(initial,site,region)
+			end)
+		end
+		return
+	end
+	local stages=table.clone(story.steps)
+	if clue and initial then table.insert(stages,1,{q=initial,firstClue=true}) end
 	local states, ready = {}, nil
-	for i, mission in story.steps do
+	for i, mission in stages do
 		local q=mission.q
-		states[i]=A.questStatus(view,q.id,q)
+		states[i]=if mission.firstClue then "done" else A.questStatus(view,q.id,q)
 		if not ready and states[i]~="done" then ready=i end
 	end
-	local count=#story.steps
+	local count=#stages
 	local dx=1/count
 	local points, indexes={},{}
 	for i=1,count do
 		points[i]={(i-0.5)*dx,0.66}
-		indexes[story.steps[i].q.id]=i
+		if not stages[i].firstClue then indexes[stages[i].q.id]=i end
 	end
+	if clue and count>1 then connect(map,points[1],points[2],GOOD) end
 	for _, edge in story.edges or {} do
 		local from,to=indexes[edge.from],indexes[edge.to]
 		if from and to then connect(map,points[from],points[to],if states[from]=="done" then GOOD else EDGE) end
@@ -263,14 +295,16 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 	local reward=label(strip,"",UDim2.fromOffset(8,163),UDim2.new(1,-142,0,23),12,false,PALE)
 	local buttonAction, doAction
 	local function pick(i)
-		local mission,q=story.steps[i],story.steps[i].q
-		local expected=q.exploreSite and ctx.site(q.exploreSite,q.id) or ctx.localDiscovery()
+		local mission,q=stages[i],stages[i].q
+		local fieldId=if mission.firstClue then clue.siteId else q.exploreSite
+		local expected=fieldId and ctx.site(fieldId,q.id) or ctx.localDiscovery()
 		local port=q.portId and ctx.Ports.Ports[q.portId]
 		local here=view.player and view.player.portId
-		local def=q.cardId and ctx.knowledgeDef(q.cardId)
+		local id=if mission.firstClue then clue.cardId else q.cardId
+		local def=id and ctx.knowledgeDef(id)
 		local caption=""
 		doAction=nil
-		details.Text=if states[i]=="done" then "기록 완료 · "..q.name elseif expected then expected.name elseif port then port.name else q.name
+		details.Text=if mission.firstClue then "단서 발견 완료" elseif states[i]=="done" then "기록 완료 · "..q.name elseif expected then expected.name elseif port then port.name else q.name
 		reward.Text=if def then "백과 기록 · "..def.name else "실제 발견한 기록이 들어갑니다"
 		if i==ready then
 			if port and here~=port.id then
@@ -278,7 +312,7 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 				doAction=function() ctx.onNavigate(port.id,region,i,q.id) end
 			elseif expected and expected.unlocked and (expected.left or 0)>0 and (states[i]=="active" or states[i]=="available" or story.first) then
 				caption="현장 조사"
-				doAction=function() ctx.onDiscover(q,expected,region,i,states[i]=="available") end
+				doAction=function() ctx.onDiscover(q,expected,region,i,states[i]=="available" and not story.first) end
 			elseif expected and expected.locked then
 				details.Text=expected.locked
 			elseif states[i]=="locked" and not story.first then
@@ -287,9 +321,9 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 		end
 		buttonAction.Text,buttonAction.Visible=caption,doAction~=nil
 	end
-	for i, mission in story.steps do
+	for i, mission in stages do
 		local p=points[i]
-		local node=button(map,"ExistingFieldNode_"..mission.q.id,"",UDim2.fromScale(p[1],p[2]),UDim2.fromOffset(43,43),
+		local node=button(map,"ExistingFieldNode_"..(if mission.firstClue then "clue_" else "")..mission.q.id,"",UDim2.fromScale(p[1],p[2]),UDim2.fromOffset(43,43),
 			if states[i]=="done" then Color3.fromRGB(43,80,60) elseif i==ready then accent else EDGE,function() pick(i) end)
 		node.AnchorPoint=Vector2.new(0.5,0.5)
 		round(node,22)
@@ -297,7 +331,7 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 		local badge=label(node,if states[i]=="done" then "✓" elseif i==ready then "•" else "–",UDim2.new(1,-13,1,-13),UDim2.fromOffset(15,15),11,true)
 		badge.TextXAlignment,badge.BackgroundTransparency,badge.BackgroundColor3=Enum.TextXAlignment.Center,0,BACK
 		round(badge,7)
-		local caption=label(map,mission.q.name,UDim2.new((i-1)*dx,2,0,108),UDim2.new(dx,-4,0,18),12,true)
+		local caption=label(map,if mission.firstClue then "첫 발견" else mission.q.name,UDim2.new((i-1)*dx,2,0,108),UDim2.new(dx,-4,0,18),12,true)
 		caption.TextXAlignment=Enum.TextXAlignment.Center
 	end
 	buttonAction=button(strip,"ExploreExistingQuest","",UDim2.new(1,-135,0,141),UDim2.fromOffset(126,44),accent,function()

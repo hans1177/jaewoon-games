@@ -231,8 +231,22 @@ return function(D, S)
 		return n
 	end
 
+	local function discoveryClueMet(state, quest)
+		local clue = quest.discoveryClue
+		if not clue or state.quests.active[quest.id] or state.quests.done[quest.id] then return true end
+		if not state.discovered[clue.cardId] or not D.Cards.ById[clue.cardId] then return false end
+		-- Existing legitimate collection entries remain usable; when a site was recorded, that evidence must match.
+		local origin = state.cardOrigins and state.cardOrigins[clue.cardId]
+		if origin and origin.siteId and origin.siteId~=clue.siteId then return false end
+		for _, site in D.Sites.Sites do
+			if site.id==clue.siteId then return site.portId==quest.portId and table.find(site.pool,clue.cardId)~=nil end
+		end
+		return false
+	end
+
 	-- 동료 전용 퀘스트는 호감도가 모자라면 아직 보이지 않는다
 	local function visible(state, quest)
+		if quest.discoveryClue and not discoveryClueMet(state,quest) then return false,"먼저 현장에서 이야기의 단서를 발견해 주세요" end
 		-- 기존 서막을 이미 마친 선장에게 새 입문 의뢰를 강제하지 않는다. 시작한 갈래는 계속 진행한다.
 		if quest.starterGiver and not quest.after and not state.quests.active[quest.id]
 			and state.quests.done["pr_" .. tostring(state.nationId) .. "_4"] then return false, "서막을 이미 마쳤어요" end
@@ -700,7 +714,7 @@ return function(D, S)
 		return D.Quests.CardAcquisition.recordStep(route,active,"Duel")
 	end
 
-	return { handlers = handlers, recordCardAcquisitionWin = recordCardAcquisitionWin,
+	return { handlers = handlers, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
 		recordCardVoyage = recordCardVoyage, cardGroundRoute = cardGroundRoute, recordCardGround = recordCardGround,
 		cardNavalRoute = cardNavalRoute, recordCardNaval = recordCardNaval, storyOf = storyOf, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny, confirmFirstStation = confirmFirstStation }
 end

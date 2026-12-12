@@ -206,7 +206,7 @@ function A.knowledgeStories(quests: any): ({any}, {[string]: any})
 		local story = storySets[key]
 		if not story then
 			story = { key=key, name=if single then q.name else q.routeName or q.name, region=realm, origin=realm,
-				knowledge=true, steps={}, teaser=(single and single.teaser) or firstLine(q.story) }
+				knowledge=true,steps={},clue=q.discoveryClue,teaser=(single and single.teaser) or firstLine(q.story) }
 			storySets[key] = story
 			table.insert(out, story)
 		end

@@ -807,7 +807,11 @@ return function(D, S)
 		-- 퀘스트
 		view.quests = { active = {}, available = {}, doneCount = 0, otherPortDeliver = 0, done = {} }
 		local goals = {}
-		view.cardAcquisition = { goals = goals, prologue = state.quests.done["pr_" .. tostring(state.nationId) .. "_4"] == true }
+		local clues, storyRewards = {}, {}
+		view.cardAcquisition = {goals=goals,clues=clues,rewards=storyRewards,prologue=state.quests.done["pr_" .. tostring(state.nationId) .. "_4"]==true}
+		for _, quest in D.Quests.Quests do
+			if quest.discoveryClue then clues[quest.id]=S.Quest.discoveryClueMet(state,quest) end
+		end
 		for id, active in state.quests.active do
 			local quest = D.Quests.ById[id]
 			if quest and quest.cardAcquisitionGoal then
@@ -831,6 +835,10 @@ return function(D, S)
 		for id in state.quests.done do
 			view.quests.doneCount += 1
 			local dq = D.Quests.ById[id]
+			local receipt = dq and dq.cardAcquisitionRegion and state._questRewards and state._questRewards[id]
+			if receipt and receipt.card and receipt.card.id==dq.battleCardRewardId then
+				storyRewards[receipt.card.id]=dq.name
+			end
 			if dq and dq.cardAcquisitionGoal then
 				goals[id] = { status = "done", progress = dq.amount }
 			elseif dq then
@@ -1199,6 +1207,7 @@ return function(D, S)
 					reason = reason or (profile and profile[2]) or "최초 획득 기록을 도감에 남겼다.",
 					person = origin.scholarId and scholarNames[origin.scholarId] or nil,
 					quest = originQuest and originQuest.name or nil,
+					storyReveal = if originQuest and originQuest.exploreSite==origin.siteId then "knowledge" else nil,
 					site = origin.siteId and linkedSites[origin.siteId] or nil,
 					event = originEvent and originEvent.title or nil,
 				} else nil,

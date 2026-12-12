@@ -28,6 +28,7 @@ export type Quest = {
 	battleCardRewardId: string?, -- 실제 전투 카드 정액 보상 (대륙 도전 전용)
 	cardAcquisitionRegion: string?,
 	cardAcquisitionGoal: boolean?,
+	discoveryClue: {cardId: string, siteId: string}?,
 	strand: string?, -- 스토리 갈래: main(서막) | companion(동료) | history(역사) | person(인물)
 	story: string?, -- 왜 이 일을 하는가 (이야기)
 	routeId: string?, -- 10대 이야기 항로의 안정된 식별자
@@ -638,7 +639,7 @@ end
 table.insert(Quests, { id = "q_story_banks", name = "안개 속의 귀항", kind = "discover_card", portId = "st_johns", exploreSite = "stjohns_banks", cardId = "geo_newfoundland_banks", summary = "안개 속의 귀항 · 지정 현장 조사", story = "항구의 어부가 안개에 가려진 어장 기록을 내민다. “물고기가 어디에 있는지보다, 배가 어디로 돌아와야 하는지가 먼저요.” 그랜드뱅크에서 어장의 위치를 확인해 귀항 기록을 남기자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
 table.insert(Quests, { id = "q_story_ternate", name = "같은 자루, 다른 섬", kind = "discover_card", portId = "ternate", exploreSite = "ternate_volcano", cardId = "geo_spice_islands", summary = "같은 자루, 다른 섬 · 지정 현장 조사", story = "재배자는 항구 장부가 정향과 육두구를 한 산지로 묶은 것을 보고 고개를 젓는다. “섬 이름 하나가 틀리면 우리가 키운 나무도 사라지지.” 테르나테 현장에서 향신료 제도의 기록을 확인하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
 table.insert(Quests, { id = "q_story_stars", name = "별이 가려진 밤", kind = "discover_card", portId = "auckland", exploreSite = "auckland_star_wayfinding", cardId = "nav_star_compass", summary = "별이 가려진 밤 · 지정 현장 조사", story = "현지 항해사는 별이 가려져도 항로의 단서는 남는다고 한다. “별과 바람, 너울은 따로 읽고 끝에 함께 맞춰 보게.” 오클랜드의 항해 기록 현장에서 별 나침반을 조사하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
-table.insert(Quests, { id = "q_story_arsenal", name = "도장을 찍기 전에", kind = "discover_card", portId = "venice", exploreSite = "venice_arsenal", cardId = "relic_arsenal", summary = "도장을 찍기 전에 · 지정 현장 조사", story = "서기는 같은 표식이 두 번 찍힌 장부 탓에 어느 배의 부품인지 확신하지 못한다. “도장을 찍기 전에 조선소 쪽 장부를 보시오.” 자료실에서 조선소 작업 기록을 확인하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
+table.insert(Quests, { id = "q_story_arsenal", name = "도장을 찍기 전에", kind = "discover_card", portId = "venice", exploreSite = "venice_arsenal", cardId = "relic_arsenal", discoveryClue = {cardId="arch_arsenal",siteId="auto_architecture_venice_low"}, summary = "도장을 찍기 전에 · 지정 현장 조사", story = "서기는 같은 표식이 두 번 찍힌 장부 탓에 어느 배의 부품인지 확신하지 못한다. “도장을 찍기 전에 조선소 쪽 장부를 보시오.” 자료실에서 조선소 작업 기록을 확인하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
 
 -- 증권거래소: 주식을 거래하고 배당을 받는 연속 퀘스트
 table.insert(Quests, { id = "q_stock_1", name = "첫 주주", summary = "증권거래소에서 주식 거래 3번 하기 (암스테르담·런던)", kind = "stock", amount = 3, rewardCoins = 600, rewardFame = 20, rewardCareer = "trade", rewardXp = 90 } :: Quest)

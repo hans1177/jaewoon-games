@@ -4083,6 +4083,12 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource)
 			H.cardAcquisitionQuest = id
 			openTab("quest", nil, nil, "acquisition", true)
 		end,
+		onClue = function(q,site,storyRegion)
+			if busy or not q.discoveryClue or site.id~=q.discoveryClue.siteId or not site.unlocked or (site.left or 0)<=0 then return end
+			close(); closeDeck()
+			H.startField(site,nil,{id=q.id,region=storyRegion,node=1,clueStage=true})
+			if not inField then H.openCardAcquisition(storyRegion,1,nil,q.id) end
+		end,
 		onJournal = function(section, id)
 			close(); closeDeck()
 			openTab("quest",nil,nil,section,true)
@@ -12746,7 +12752,7 @@ function H.startField(s, acquisition, storyReturn)
 			end
 			if result == "clear" then
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
-				local settled = call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId then nil else s.name)
+				local settled = call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId or returnToStory then nil else s.name)
 				if returnToStory then
 					task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id)
 					return
@@ -14317,7 +14323,8 @@ function H.showCardGain(card, moreCount)
 	g:SetAttribute("NonBlockingCardNotice", true)
 	local TS = game:GetService("TweenService")
 	local isCombat = card.gainType == "combat"
-	local revealStyle = card.provenance and card.provenance.style or "standard"
+	local storyReveal = card.storyReveal or (card.provenance and card.provenance.storyReveal)
+	local revealStyle = if storyReveal=="knowledge" then "page" else (card.provenance and card.provenance.style or "standard")
 	local tone = GAIN_COLOR[card.rarity] or GAIN_COLOR.Common
 	local rarityLevel = ({ Common = 0, Uncommon = 1, Rare = 2, Epic = 3, Legendary = 4 })[card.rarity] or 0
 	local gold = Color3.fromRGB(255, 217, 124):Lerp(tone, if rarityLevel >= 2 then 0.22 else 0.5)
@@ -14511,7 +14518,7 @@ function H.showCardGain(card, moreCount)
 	rarity.TextSize = 13
 	rarity.TextColor3 = Color3.fromRGB(75, 54, 34)
 	rarity.Text = if isCombat then
-		(if card.isHero then "영웅 카드" elseif card.isSpecial then "특수 카드" else "전투 카드") .. " · 덱에 보관"
+		(if card.isHero then "영웅 카드" elseif card.isSpecial then "특수 카드" else "전투 카드") .. " · 전투 카드 수집함"
 		else (GAIN_RARITY[card.rarity] or "지식") .. " · 서재에 보관"
 	rarity.ZIndex = 9
 	rarity.Parent = frame
@@ -14545,7 +14552,7 @@ function H.showCardGain(card, moreCount)
 	sealGradient.Rotation = 35
 	sealGradient.Parent = seal
 	-- 기존 승인 뒷면 원화를 실제 양면 회전에 재사용한다(없으면 기존 봉인 문장 유지).
-	local backId = AssetIds["CardArt/battle_card_back"]
+	local backId = if storyReveal=="knowledge" then nil else AssetIds["CardArt/battle_card_back"]
 	local backArt: ImageLabel? = nil
 	if backId then
 		backArt = Instance.new("ImageLabel")
@@ -14808,7 +14815,8 @@ function H.showCardGain(card, moreCount)
 	end)
 	-- [팽이 수납 · 메인] 원화 공개 후 가속 회전·곡선 축소·잔상을 거쳐 기존 서재/내 카드 버튼으로 흡수한다.
 	-- 별도 UI 시스템·음원·저장 경로를 만들지 않으며, 움직임 감소 설정과 모바일 도크 스크롤을 존중한다.
-	task.delay(1.65, function()
+	local archiveDelay = if storyReveal=="knowledge" then 1.46 elseif storyReveal=="combat" then 1.83 else 1.65
+	task.delay(archiveDelay, function()
 		if not g.Parent or not frame.Parent then return end
 		local icon = if isCombat then hudTop:FindFirstChild("DeckButton", true) else H.dockButtons and (H.dockButtons.scholar or H.dockButtons.codex)
 		local canTarget = icon and icon.Parent and icon.Visible and hudTopGui.Enabled and icon.AbsoluteSize.X > 0
@@ -15061,9 +15069,14 @@ function H.showCardGain(card, moreCount)
 		end)
 		flight:Play()
 	end)
+	if storyReveal then
+		local skip=mkButton(g,"건너뛰기",COLORS.leather,UDim2.fromOffset(111,40),function() if g.Parent then g:Destroy() end end,true)
+		skip.Name,skip.AnchorPoint,skip.Position,skip.ZIndex="SkipStoryCardReveal",Vector2.new(1,0),UDim2.new(1,-11,0,12),23
+	end
 	task.delay(3.30, function()
 		if g.Parent then g:Destroy() end
 	end)
+	return g
 end
 -- 개발 확인용: workspace 속성 DevSail 에 항구 id 를 넣으면 그 항구로 출항 연출을 보여 준다
 workspace:GetAttributeChangedSignal("DevSail"):Connect(function()
@@ -19073,6 +19086,7 @@ function H.checkNewCards(harborFieldSite)
 	if not cards and type(owned) ~= "table" then return end
 	-- [저장 보호] 최초 서버 스냅샷은 양쪽 컬렉션의 기준선으로만 삼아 재접속 중복 연출을 막는다.
 	local acquired, gainedIds = {}, {}
+	local story = view.cardAcquisition
 	if cards then
 		local firstKnowledgeSnapshot = H.seenCards == nil
 		H.seenCards = H.seenCards or {}
@@ -19080,7 +19094,10 @@ function H.checkNewCards(harborFieldSite)
 			if c.found and not H.seenCards[c.id] then
 				H.seenCards[c.id] = true
 				if not firstKnowledgeSnapshot then
-					table.insert(acquired, { card = c, extra = 0, harborFieldSite = harborFieldSite })
+					local firstClue = c.id=="arch_arsenal" and story and story.clues and story.clues.q_story_arsenal
+					local card = if firstClue then table.clone(c) else c
+					if firstClue then card.storyReveal="knowledge" end
+					table.insert(acquired,{card=card,extra=0,harborFieldSite=if firstClue then nil else harborFieldSite})
 					gainedIds[c.id] = true
 				end
 			end
@@ -19105,6 +19122,7 @@ function H.checkNewCards(harborFieldSite)
 								rarity = if def.hero then "Legendary" else "Common",
 								gainType = "combat", isHero = def.hero == true,
 								isSpecial = CB.isSpecial(id),
+								storyReveal = if oldCount==0 and story and story.rewards and story.rewards[id] then "combat" else nil,
 								isDuplicate = oldCount > 0,
 								stageArt = def.stage and def.stage.art,
 							},
@@ -19172,8 +19190,10 @@ function H.checkNewCards(harborFieldSite)
 					local receipt = H.showHarborDiscovery(found.card, found.harborFieldSite)
 					while player.Parent and receipt.Parent do task.wait(0.15) end
 				else
-					H.showCardGain(found.card, found.extra)
-					task.wait(3.40)
+					local reveal=H.showCardGain(found.card,found.extra)
+					if reveal and (found.card.storyReveal or (found.card.provenance and found.card.provenance.storyReveal)) then
+						while player.Parent and reveal.Parent do task.wait(0.12) end
+					else task.wait(3.40) end
 				end
 				if H.checkSetComplete then H.checkSetComplete(found.card) end
 				-- [원더 첫 습득] 불가사의 카드를 처음 얻으면 원더 연출씬을 한 번 자동 재생(이후엔 '다시 보기')
