@@ -111,7 +111,7 @@ return function(D, S)
 			return
 		end
 		for _, e in D.Story.Events do
-			if not blockReason(state, e) then
+			if not e.cardRouteChoice and not blockReason(state, e) then
 				state.autoStory = e.id
 				table.insert(msgs, string.format("[%s] %s이(가) 당신을 찾는다", e.title, e.npc))
 				return

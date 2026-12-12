@@ -2392,6 +2392,7 @@ for _, route in (require(script.Parent.RegionalBattleEastAsia) :: any) do
 	if route.decision then table.insert(Events, route.decision :: Event) end
 end
 ReferenceCard.story_busan_fan_promise = "relic_fan"
+ReferenceCard.story_amoy_ledger_correction = "geo_south_china_sea"
 
 for _, e in Events do
 	e.loreCardId = ReferenceCard[e.id]
