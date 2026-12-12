@@ -16,6 +16,7 @@ local MobileUI = require(script.Parent:WaitForChild("MobileUI"))
 local KnowledgeCards = require(script.Parent:WaitForChild("KnowledgeCards"))
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local JobSkills = require(script.Parent:WaitForChild("JobSkills"))
+local MonsterVisual = require(script.Parent:WaitForChild("FieldMonsterVisual"))
 local Weapons = require(script.Parent:WaitForChild("Weapons"))
 local Specialties = require(script.Parent:WaitForChild("Specialties"))
 local Ports = require(script.Parent:WaitForChild("Ports"))
@@ -4958,8 +4959,10 @@ function FieldScene.start(opts)
 			continue
 		end
 		model.Name = "FieldEnemy"
-		-- 역할을 먼저 전달해 기존 실물 복식 장착기가 두목별 상세 원본을 고른다.
+		-- 기존 R15 피격 프록시를 유지하고, 승인된 조우만 검증된 뼈대 원본으로 표시한다.
 		if isBoss then model:SetAttribute("FieldBossRole", bossRole) end
+		local creatureName = if isBoss and i == enemyCount + 1
+			then MonsterVisual.pick(bossRole, folder:GetAttribute("FieldQuestTerrainTheme"), opts.portId, targetCard, danger0, isWildlife) else nil
 		-- [모바일 최적화] 가까운 선발대·정예·두목 우선으로 메시 복식을 적용한다.
 		-- 멀리 있는 일반 적의 원본 R15·무기는 변경하지 않는다.
 		if isBoss or not visualMobile or i <= 28 or i % 6 == 0 then
@@ -4969,6 +4972,8 @@ function FieldScene.start(opts)
 		local root = model:FindFirstChild("HumanoidRootPart")
 		if not root then model:Destroy(); continue end
 		local mobGroundOffset = root.Position.Y - pos.Y
+		local creature = if creatureName and FM then MonsterVisual.mount(model, root, creatureName, mobGroundOffset) else nil
+		if creature then model:SetAttribute("MobAssetProfile", nil) end
 		local bb = Instance.new("BillboardGui")
 		bb.Adornee = root
 		bb.Size = UDim2.fromOffset(158, 34)
@@ -5019,12 +5024,12 @@ function FieldScene.start(opts)
 		local isElite = isBoss or ac.kind == "shield" or ac.kind == "charger"
 		tag.Text = string.format("[%d단] ", math.clamp(danger0, 1, 5))
 			.. (if isBoss then "두목 " elseif isElite then "정예 " else "")
-			.. (if throwAsset then "투척 " else "") .. style[1]
+			.. (if throwAsset then "투척 " else "") .. (if creature then creature.label else style[1])
 			.. (if AC.WEAK[ac.kind] then " · 약점: " .. AC.WEAK[ac.kind].label else "")
 		tag.TextSize = if isBoss then 14 else 12
 		tag.TextTruncate = Enum.TextTruncate.AtEnd
 		local fm = if FM then FM.new(model, false) else nil
-		table.insert(enemies, { fm = fm, ac = ac, model = model, root = root, mobProfile = mobProfile, groundOffset = mobGroundOffset, nextGroundAt = 0, hp = ac.hp, maxHp = ac.def.hp, dmg = ac.def.dmg, speed = ac.def.speed, bar = bar, tag = tag, elite = isElite, weapon = weapon, shieldModel = style[5], throwAsset = throwAsset, moveVel = Vector3.zero, lastDodge = -100, dodgeUntil = 0, nextHit = 0, home = pos, boss = isBoss, swingAt = -10, hurtAt = -10, spawnT = os.clock(), motionPhase = rng:NextNumber(), gait = rng:NextNumber(), lastFallAt = -100, knockUntil = 0, riseUntil = 0, guardUntil = 0, parryUntil = 0, nextParryAt = 0, hitVariant = 0, tacticAt = 0, tacticGoal = nil, tacticIntent = "approach", tacticSide = if rng:NextNumber() < 0.5 then -1 else 1,
+		table.insert(enemies, { fm = fm, originalCreature = creature, ac = ac, model = model, root = root, mobProfile = if creature then nil else mobProfile, groundOffset = mobGroundOffset, nextGroundAt = 0, hp = ac.hp, maxHp = ac.def.hp, dmg = ac.def.dmg, speed = ac.def.speed, bar = bar, tag = tag, elite = isElite, weapon = weapon, shieldModel = style[5], throwAsset = throwAsset, moveVel = Vector3.zero, lastDodge = -100, dodgeUntil = 0, nextHit = 0, home = pos, boss = isBoss, swingAt = -10, hurtAt = -10, spawnT = os.clock(), motionPhase = rng:NextNumber(), gait = rng:NextNumber(), lastFallAt = -100, knockUntil = 0, riseUntil = 0, guardUntil = 0, parryUntil = 0, nextParryAt = 0, hitVariant = 0, tacticAt = 0, tacticGoal = nil, tacticIntent = "approach", tacticSide = if rng:NextNumber() < 0.5 then -1 else 1,
 			counterReadyAt = 0, counterUntil = 0, nextGuardCounterAt = 0, lastReadBasicAt = -100,
 			playerChain = 0, bossReadUntil = 0, nextBossReadAt = 0 })
 		-- [추적 대상] 새 적이나 보상을 만들지 않고 기존 사수 한 명을 기록 탈취자로 지정한다.
@@ -9109,7 +9114,8 @@ function FieldScene.start(opts)
 				local duration = if e.boss then 2.5 elseif visualMobile then 1.35 else 1.70
 				while dying.Parent and os.clock() - t0 < duration do
 					local p = math.clamp((os.clock() - t0) / duration, 0, 1)
-					Pose.dieR15(dying, p, deathVariant)
+					if e.originalCreature then MonsterVisual.step(e.originalCreature, "DEATH", p, 1 / 30)
+					else Pose.dieR15(dying, p, deathVariant) end
 					local flight = math.min(p * duration / 0.70, 1)
 					local ease = 1 - (1 - flight) * (1 - flight)
 					pcall(function()
@@ -9318,7 +9324,7 @@ function FieldScene.start(opts)
 		-- [몬스터 무기·방패] 기존 적을 생성한 뒤 승인된 실물 메시를 손에 장착한다.
 	end
 	for _, enemy in enemies do
-		if enemy.model and enemy.model.Parent and enemy.weapon then
+		if enemy.model and enemy.model.Parent and enemy.weapon and not enemy.originalCreature then
 			FieldScene.equipFieldWeapon(enemy.model, enemy.weapon, enemy.shieldModel, enemy.throwAsset)
 		end
 	end
@@ -12721,6 +12727,7 @@ function FieldScene.start(opts)
 					math.clamp(traveled / math.max(dtc, 0.016) / math.max(e.ac.def.speed, 1), 0.18, 1.25),
 					math.clamp(e.root.CFrame.RightVector:Dot(e.moveVel) / math.max(e.ac.def.speed, 1), -1, 1),
 					e.attackStep)
+				MonsterVisual.step(e.originalCreature, st, ph, visualDt, e.fm.canon)
 				end
 			elseif hurtProgress >= 0 and hurtProgress < 1 then
 				Pose.makeR15Action(e.model, "hurt", hurtProgress, now - e.spawnT)
