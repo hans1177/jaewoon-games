@@ -531763,11 +531763,150 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_3d8151dff89ba466dfa8476a",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18679",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "8de8d1cf04b9f3b17f8b62b5422de001309f7da0",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18679,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-approved-battle-card-inspect-icons-20261212",
+        "baseSha": "8de8d1cf04b9f3b17f8b62b5422de001309f7da0",
+        "headSha": "f0b0552ce6035885390f01684ea0c9c11c5a9fc3",
+        "mergeCommitSha": "eb6078ce4b8922f52883f49667672bcef69d353f",
+        "mergedAt": "2026-12-12T08:20:43Z",
+        "authorLogin": "hans1177",
+        "titleHash": "ea6c19a5a5b787685bb0319beda09555872fe6998f3fccb961f942bc21747baf",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-approved-battle-card-inspect-icons-20261212",
+        "candidateSha": "f0b0552ce6035885390f01684ea0c9c11c5a9fc3"
+      },
+      "changeStats": {
+        "changedFileCount": 15,
+        "codingRelevantFileCount": 10,
+        "addedLineCount": 461,
+        "deletedLineCount": 66,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/terrain/field_dublin_cranberry.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_dublin_cranberry.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_dublin_stones.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_dublin_stones.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_seville_alhambra.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_seville_alhambra.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_seville_cathedral.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_seville_cathedral.glb.license.json",
+          "roblox-games/mare-essentia/docs/RULES.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardBattleInspect.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/terrain/field_dublin_cranberry.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_dublin_stones.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_seville_alhambra.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_seville_cathedral.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardBattleInspect.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18679",
+        "merge-commit:eb6078ce4b8922f52883f49667672bcef69d353f",
+        "base-main:8de8d1cf04b9f3b17f8b62b5422de001309f7da0"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3936
+    "total": 3937
   }
 }
