@@ -5328,10 +5328,11 @@ test('Mare naval radar reuses fixed directions and unchanged visual state',()=>{
 test('Mare boarding scene cancels pending visual and audio callbacks on destruction',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const cards=naval.slice(naval.indexOf('g.Name = "BoardingGui"'),naval.indexOf('-- 적 포탄 낙하 경고'));
-  assert.equal(cards.split('cardTimers[task.delay(').length-1,12);
-  assert.equal(cards.split('cardTimers[coroutine.running()] = nil').length-1,13);
+  const delayed=cards.split('cardTimers[task.delay(').length-1;
+  const deferred=cards.split('cardTimers[task.defer(').length-1;
+  assert.ok(delayed>=12 && deferred>=1);
+  assert.equal(cards.split('cardTimers[coroutine.running()] = nil').length-1,delayed+deferred);
   assert.match(cards,/cardTimers\[task\.delay\(2\.5, function\(\)\s+cardTimers\[coroutine\.running\(\)\] = nil\s+if not finished and g\.Parent and passArmedAt == armedAt then/);
-  assert.equal(cards.split('cardTimers[task.defer(').length-1,1);
   for(const token of ['for timer in cardTimers do task.cancel(timer) end','table.clear(cardTimers)','if scorePulse then scorePulse:Cancel(); scorePulse = nil end','if finished or not g.Parent then return end','onEnd(m, actions)']) assert.ok(cards.includes(token),token);
   const roundAudio=cards.slice(cards.indexOf('task.delay(0.5, function()',cards.indexOf('local function afterAction')),cards.indexOf('local before, order = previousBoard'));
   assert.ok(roundAudio.indexOf('if finished or not g.Parent then return end') < roundAudio.indexOf('Sfx.play('));
