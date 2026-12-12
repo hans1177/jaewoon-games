@@ -42,6 +42,7 @@ K.Disciplines = {
 -- [백과↔학문 보고 경로] 독립 뿌리 학문인 수학은 기존 실존 수학자 두 명이 직접 보고받는다.
 -- [백과→학문 보고] 독립 기존 상업학 및 미스터리·잃어버린 대륙학도 실존 학자 보고 경로에 연결한다.
 K.ScholarDisciplines = {
+	taqi_al_din = { "astronomy" }, ino_tadataka = { "cartography" },
 	huygens = { "astronomy", "physics" }, halley = { "astronomy", "geography", "navigation" }, romer = { "astronomy", "physics" },
 	newton = { "philosophy", "physics", "astronomy", "mathematics" }, boyle = { "chemistry", "physics", "medicine" }, leeuwenhoek = { "physics" },
 	papin = { "physics" }, savery = { "physics" }, newcomen = { "physics" }, celsius = { "physics" },
@@ -545,7 +546,7 @@ K.SpecialismCards = {
 	pharmacology = { "med_opium", "bot_rosemary", "bot_foxglove" },
 	public_health = { "med_diet", "site_roman_baths" },
 	agronomy = { "bot_rice_paddy", "bot_barley", "bot_rye" },
-	cartography = { "geo_sound_survey", "geo_north_notes" },
+	cartography = { "geo_sound_survey", "geo_north_notes", "nav_portolan", "nav_mercator", "nav_compass_rose", "nav_lead_line" },
 	military_science = { "relic_viking_helm", "relic_cutlass" },
 	historiography = { "relic_royal_charter", "relic_logbook" },
 	anthropology = { "relic_kente", "relic_mask", "relic_prayer_beads" },

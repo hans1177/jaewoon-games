@@ -23,6 +23,10 @@ return function(D, S)
 			body = "몸바사 부두에서 선원들이 쓰는 말을 들어 보십시오. 기록으로 남기면 어느 바다에서 온 표현인지 보입니다." },
 	}
 	local STUDIES = {
+		taqi_al_din = { disc = "astronomy", card = "ast_taqi_comet_1577", person = "person_taqi_al_din",
+			study = "1577년 혜성 문헌의 관측과 해석", body = "이스탄불 서재의 기록을 대조해, 관측 장부의 값과 해석을 서로 구별하세요." },
+		ino_tadataka = { disc = "cartography", card = "geo_ino_coastal_chart_review", person = "person_ino_tadataka", need = 6,
+			study = "에도 해안 지도 실측 검토", body = "에도 서재에 남겨 둔 실측 장부와 해안 지도를 펼쳐, 거리·방위와 지도 표기가 맞는지 대조하세요." },
 		dodoens = { disc = "medicine", card = "med_willow_bark", person = "person_dodoens", study = "약방의 버드나무 기록", body = "수도원 표본 기록과 약방의 사료를 나란히 놓아 봅시다. 전통 기록과 실제 관찰은 구별하세요." },
 		harvey = { disc = "medicine", card = "med_blood_circulation", person = "person_harvey", study = "혈액 순환 문헌 검증", body = "보고한 심장 자료를 원본과 비교해, 관찰한 사실을 직접 문헌으로 검증하십시오." },
 	}
@@ -51,7 +55,7 @@ return function(D, S)
 			if nodeOfStudy and D.KnowledgeTree.belongsToDiscipline(nodeOfStudy, study.disc) then
 				register({ tier = "study", scholar = scholar, port = port, disc = study.disc, target = card.id,
 					study = study.study, body = study.body, research = card.research,
-					person = study.person, quest = candidate and candidate.quest, studyAction = card.visitPort ~= nil })
+					person = study.person, need = study.need, fromYear = card.fromYear, quest = candidate and candidate.quest, studyAction = card.visitPort ~= nil })
 			end
 		end
 		for _, companion in D.Specialties.Companions do
@@ -72,7 +76,7 @@ return function(D, S)
 
 	local function availableInYear(route, year)
 		local sc = route.scholar
-		return year >= sc.fromYear and year <= sc.toYear and D.PortEras.isOpen(route.port.id, year)
+		return year >= math.max(sc.fromYear, route.fromYear or sc.fromYear) and year <= sc.toYear and D.PortEras.isOpen(route.port.id, year)
 	end
 
 	local function activeHere(state, route)
@@ -149,7 +153,7 @@ return function(D, S)
 				count = disciplineOwned(state, route.disc)
 				tally[route.disc] = count
 			end
-			if count >= NEED_CARDS[route.tier] then table.insert(eligible, { route = route, count = count }) end
+			if count >= (route.need or NEED_CARDS[route.tier]) then table.insert(eligible, { route = route, count = count }) end
 		end
 		table.sort(eligible, function(a, b)
 			if a.count ~= b.count then return a.count > b.count end
@@ -227,7 +231,7 @@ return function(D, S)
 				from = sc.name, text = route.body, system = true, coins = 0,
 				document = { kind = "scholar", id = id, portId = route.port.id, portName = route.port.name,
 					country = route.port.country, subject = "연구 의뢰 · " .. route.study, discipline = discipline.name,
-					tier = route.tier, mentorId = sc.id, cards = letter.cards, need = NEED_CARDS[route.tier], read = letter.read == true, started = accepted, completed = done,
+					tier = route.tier, mentorId = sc.id, cards = letter.cards, need = route.need or NEED_CARDS[route.tier], read = letter.read == true, started = accepted, completed = done,
 					here = here, current = current, studyAvailable = studyAvailable, visitFame = sc.minFame,
 					visitReady = here and not state.scholarsMet[sc.id] and state.fame >= sc.minFame,
 					fromYear = sc.fromYear, toYear = sc.toYear, questId = route.quest, targetCardId = route.target,
