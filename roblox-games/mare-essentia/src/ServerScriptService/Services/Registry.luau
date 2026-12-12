@@ -28,6 +28,7 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 	S.Codex = require(script.Parent.Codex)(D, S) :: any -- 타입 검사 복잡도 한계 회피(서비스 반환 표만 any, 내부는 그대로 검사)
 	S.Research = require(script.Parent.Research)(D, S)
 	S.Knowledge = require(script.Parent.Knowledge)(D, S)
+	S.ScholarResearch = require(script.Parent.ScholarResearch)(D, S)
 	S.History = require(script.Parent.History)(D, S)
 	S.Stock = require(script.Parent.Stock)(D, S)
 	S.People = require(script.Parent.People)(D, S)
