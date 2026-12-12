@@ -6220,12 +6220,8 @@ local function sail(portId)
 	menuToggle.Visible = false
 	-- 선택 이벤트·해전 처리가 끝날 때까지 다른 지역 장면은 대기한다.
 	-- 바다에서 크라켄·유령선을 만났다면 도착 뒤 해상전투로 싸운다
-	if view and view.seaBoss then
-		local id=view.seaBoss
-		H.seaLegendResume=id
-		local result=call("ChallengeBoss",{bossId=id,sea=true,story=true})
-		if not (result and result.ok and inField) then H.seaLegendResume=nil end
-	end
+	-- 실제 목격 토큰을 유지한다. 독립 자동 출격 대신 그 전설의 현 장을 연다.
+	local sightedLegend=view and view.seaBoss
 	if view and view.voyageChoice then
 		local vc = view.voyageChoice
 		vc.id = "voyage"
@@ -6244,6 +6240,10 @@ local function sail(portId)
 	task.delay(1.1, Sfx.play, "sfx_rope_release", 0.6)
 	Sfx.portAmbient(view and view.player and PortData.Ports[view.player.portId])
 	syncScene()
+	if sightedLegend and H.openSeaLegend then
+		local cue=if game:GetService("GuiService").ReducedMotionEnabled then nil else {id=sightedLegend,stage=2}
+		task.defer(H.openSeaLegend,sightedLegend,cue)
+	end
 end
 
 
