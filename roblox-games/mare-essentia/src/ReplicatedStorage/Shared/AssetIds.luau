@@ -454,6 +454,7 @@ return {
 	["CardArt/ui_card_tactics"] = 77217391385898,
 	["CardArt/ui_card_tactics_clear"] = 92678133654573,
 	["CardArt/ui_card_trigger_deploy"] = 96768829826093,
+	["CardArt/ui_card_trigger_family"] = 73354742913497,
 	["CardArt/ui_card_vault_album"] = 119083248906257,
 	["CardArt/ui_cardback_africa"] = 78208553424666,
 	["CardArt/ui_cardback_east_asia"] = 134091789997723,
