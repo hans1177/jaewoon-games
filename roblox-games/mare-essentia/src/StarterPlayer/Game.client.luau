@@ -25969,6 +25969,7 @@ function render()
 					elseif accepted then
 						local step = H.nextStep(q.id)
 						if step then H.goAdvice(step.tab, step) end
+					elseif q.id == "intro_tavern_2" then H.guideQuestAction("Accept", { questId = q.id })
 					else call("Accept", { questId = q.id }) end
 				end }}, 140)
 				row.Name = "StarterCommission"
@@ -26400,7 +26401,7 @@ function H.openCabin()
 			hint.AutomaticSize, hint.TextWrapped = Enum.AutomaticSize.None, true
 			if confirmedSeat then
 				local btn = mkButton(top, "이 배치로 완료", COLORS.green, UDim2.fromOffset(144, 44), function()
-					local response = call("ConfirmFirstStation", { companionId = confirmedSeat.seatId, station = confirmedSeat.id })
+					local response = H.guideQuestAction("ConfirmFirstStation", { companionId = confirmedSeat.seatId, station = confirmedSeat.id })
 					if response and response.ok then close() end
 				end, true)
 				btn.Name = "ConfirmFirstStation"
@@ -26914,7 +26915,7 @@ function H.guideActionLabel(step)
 end
 
 -- [방문 단일화] 조언 바로가기도 주점과 같은 시설 책을 연다.
-function H.goAdvice(tab, step)
+function H.openGuideDestination(tab, step)
 	H.hideBubble()
 	menuToggle.Visible = false
 	if tab == "scholar" and step and step.knowledgeCardId then
@@ -26968,6 +26969,56 @@ function H.goAdvice(tab, step)
 		end
 	end
 	openTab(tab, nil, nil, step and step.page, step ~= nil)
+end
+
+-- 길잡이 카드나 배치창의 같은 입력이 연달아 와도 한 번만 처리한다.
+function H.guideQuestAction(action, payload)
+	if H.guideQuestBusy then return nil end
+	H.guideQuestBusy = true
+	local ok, result = pcall(call, action, payload)
+	H.guideQuestBusy = false
+	if not ok then warn("[Mare] 길잡이 의뢰 요청 실패:", result); return nil end
+	return result
+end
+
+function H.guideLanding(tab, step)
+	local target
+	if tab == "crew" and step.page == "station" and H.cabinGui and H.cabinGui.Parent then
+		target = H.cabinGui:FindFirstChild("ConfirmFirstStation", true)
+			or H.cabinGui:FindFirstChild("FirstStationGuide", true)
+	end
+	if not target then target = H.tabStrip:FindFirstChild("FacilityTab_" .. currentTab) end
+	if not target or not target:IsA("GuiObject") or not target.Visible then return end
+	local old = target:FindFirstChild("GuideLanding")
+	if old then old:Destroy() end
+	local focus = Instance.new("Frame")
+	focus.Name, focus.Size, focus.BackgroundTransparency = "GuideLanding", UDim2.fromScale(1, 1), 1
+	focus.Active, focus.Selectable, focus.ZIndex = false, false, target.ZIndex + 2
+	focus.Parent = target
+	corner(focus, 6)
+	local border = Instance.new("UIStroke")
+	border.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	border.Color, border.Thickness, border.Transparency = UI_BRASS, 2, 0.16
+	border.Parent = focus
+	local reduced = game:GetService("GuiService").ReducedMotionEnabled
+	if not reduced then
+		game:GetService("TweenService"):Create(border, TweenInfo.new(0.55, Enum.EasingStyle.Quad), {Transparency = 1}):Play()
+	end
+	task.delay(0.60, function() if focus.Parent then focus:Destroy() end end)
+end
+
+function H.goAdvice(tab, step)
+	if not step then return H.openGuideDestination(tab, nil) end
+	local key = table.concat({tostring(tab), tostring(step.quest and step.quest.id or ""), tostring(step.page or ""),
+		tostring(step.siteId or step.portId or step.goodId or step.techId or step.cardId or step.knowledgeCardId or step.warId or ""),
+		if step.deck then "deck" elseif step.cardBattle then "battle" else ""}, ":")
+	if H.guideJumpBusy or (H.guideJumpKey == key and os.clock() - (H.guideJumpAt or 0) < 0.65) then return end
+	H.guideJumpBusy = true
+	local ok, err = pcall(H.openGuideDestination, tab, step)
+	H.guideJumpBusy = false
+	if not ok then warn("[Mare] 길잡이 화면 이동 실패:", err); return end
+	H.guideJumpKey, H.guideJumpAt = key, os.clock()
+	H.guideLanding(tab, step)
 end
 
 openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
