@@ -7,6 +7,7 @@ local CM = require(script.Parent:WaitForChild("CommonMotion"))
 local V = {}
 
 local profiles = {
+	boss_g16 = { label = "화산재 거상", form = "GIANT", height = 8.5 },
 	giant_chief = { label = "거인 두목", form = "GIANT", height = 7.8 },
 	ruin_guardian = { label = "유적 수호자", form = "GIANT", height = 7.2 },
 	boss_g27 = { label = "서리 늑대", form = "QUADRUPED", height = 4.9 },
@@ -30,6 +31,7 @@ local four = {
 
 function V.pick(role, terrain, port, card, danger, wildlife)
 	if wildlife then return nil end
+	if port == "naples" and card and card.id == "site_pompeii" then return "boss_g16" end
 	local cold = terrain == "glacier" or terrain == "highland"
 	local optional = not card or card.field == "Mystery"
 	-- 북방 유적 의뢰는 해당 전승의 원본만 도입하고 다른 의뢰 담당자를 바꾸지 않는다.
