@@ -510785,11 +510785,157 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_05f0535e3c87f050d867c409",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18499",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "b031b6f5b16b2c84dcbc649bab0829021de6512e",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18499,
+        "baseBranch": "main",
+        "headBranch": "mare-wardrobe-20261212",
+        "baseSha": "b031b6f5b16b2c84dcbc649bab0829021de6512e",
+        "headSha": "7bfa83b69f1a27d3e3d980e93594c7001e5307d8",
+        "mergeCommitSha": "60340d4836ec9fa8dcbf92154fe83bbda896db64",
+        "mergedAt": "2026-12-12T00:37:10Z",
+        "authorLogin": "hans1177",
+        "titleHash": "c1c73c4eba8b47ebafc11ea17453fbb76b08c4f1b52f3f1e742249fcd63f11a7",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-wardrobe-20261212",
+        "candidateSha": "7bfa83b69f1a27d3e3d980e93594c7001e5307d8"
+      },
+      "changeStats": {
+        "changedFileCount": 19,
+        "codingRelevantFileCount": 13,
+        "addedLineCount": 550,
+        "deletedLineCount": 807,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/people/hair_china_female.glb",
+          "roblox-games/mare-essentia/assets/people/hair_china_female.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_china_male.glb",
+          "roblox-games/mare-essentia/assets/people/hair_china_male.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_colonial_female.glb",
+          "roblox-games/mare-essentia/assets/people/hair_colonial_female.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_korea_female.glb",
+          "roblox-games/mare-essentia/assets/people/hair_korea_female.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_nordic_female.glb",
+          "roblox-games/mare-essentia/assets/people/hair_nordic_female.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_nordic_male.glb",
+          "roblox-games/mare-essentia/assets/people/hair_nordic_male.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "tools/devloop/glb_tool.py"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/people/hair_china_female.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_china_male.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_colonial_female.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_korea_female.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_nordic_female.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_nordic_male.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "tools/devloop/glb_tool.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18499",
+        "merge-commit:60340d4836ec9fa8dcbf92154fe83bbda896db64",
+        "base-main:b031b6f5b16b2c84dcbc649bab0829021de6512e"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3857
+    "total": 3858
   }
 }
