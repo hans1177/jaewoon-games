@@ -437,6 +437,7 @@ local Sites: { Site } = {
 	{ id = "mombasa_reef", name = "산호초 해안", portId = "mombasa", minLevel = 2, days = 1, pool = { "zoo_whale_shark", "zoo_sea_snake" } },
 	{ id = "zanzibar_stone", name = "스톤 타운", portId = "zanzibar", minLevel = 2, days = 1, pool = { "site_zanzibar_stone", "bot_clove_tree" } },
 	{ id = "zanzibar_spice", name = "정향 농장", portId = "zanzibar", minLevel = 3, days = 2, pool = { "bot_clove_tree", "relic_swahili_door", "zoo_dugong" } },
+	{ id = "zanzibar_mangrove", name = "잔지바르 맹그로브 물길", portId = "zanzibar", minLevel = 4, days = 2, pool = { "bot_mangrove", "geo_monsoon" } },
 	{ id = "mogadishu_coast", name = "소말리아 해안", portId = "mogadishu", minLevel = 2, days = 1, pool = { "zoo_oryx", "relic_dhow_model", "geo_monsoon" } },
 	{ id = "aden_crater", name = "아덴 분화구 저수지", portId = "aden", minLevel = 2, days = 1, pool = { "geo_red_sea", "relic_astrolabe_arab" } },
 	{ id = "aden_straits", name = "밥엘만데브 해협", portId = "aden", minLevel = 3, days = 2, pool = { "geo_red_sea", "geo_monsoon", "zoo_sea_snake" } },

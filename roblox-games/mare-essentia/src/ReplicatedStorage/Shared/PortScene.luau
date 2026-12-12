@@ -131,6 +131,14 @@ local function seeded(id)
 	return Random.new(h)
 end
 
+-- [등록 항구 재질] 기존 원본 맵에는 손대지 않고 재질 이름과 바탕 재질이 모두 맞을 때만 적용한다.
+function PortScene.applyRegisteredPortMaterial(part, name)
+	if part.MaterialVariant ~= "" then return end
+	if game:GetService("MaterialService"):GetMaterialVariant(part.Material, name) then
+		part.MaterialVariant = name
+	end
+end
+
 local function part(parent, size, cf, color, material, shape)
 	local p = Instance.new("Part")
 	p.Anchored = true
@@ -827,6 +835,10 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 					-- 원래 무텍스처 메시의 이중 색 곱셈을 막고 지정된 돌/벽돌 색을 그대로 표시한다.
 					for _, child in p:GetChildren() do
 						if child:IsA("SpecialMesh") then child.VertexColor = Vector3.new(1, 1, 1) end
+					end
+					if not sa and (kind == "Town" or kind == "Castle") then
+						if material == Enum.Material.Plaster then PortScene.applyRegisteredPortMaterial(p, "MareHarborPlaster")
+						elseif material == Enum.Material.WoodPlanks then PortScene.applyRegisteredPortMaterial(p, "MareHarborTimber") end
 					end
 					restoredSurfaces += 1
 				elseif kind == "Town" and sa and p.MaterialVariant == ""
@@ -2117,6 +2129,7 @@ local function strip(folder, style, cx, cz, sx, sz)
 			p.Color = p.Color:Lerp(Color3.fromRGB(218, 227, 232), 0.38)
 		end
 	end
+	if p.Material == Enum.Material.Cobblestone then PortScene.applyRegisteredPortMaterial(p, "MareHarborCobble") end
 end
 
 local function smokeOn(folder, pos)

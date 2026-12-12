@@ -224,7 +224,7 @@ local earlyMobParts = {
 -- [등록 탐험 원본] 기존 대기열 순서만 조정한다. 프롤로그 대기 대상에는 넣지 않는다.
 local encounterOriginals = {
 	["Monsters/giant_chief"] = true, ["Monsters/ruin_guardian"] = true, ["Monsters/jungle_beast"] = true,
-	["Monsters/boss_g16"] = true, ["Monsters/boss_g27"] = true, ["Monsters/boss_g32"] = true,
+	["Monsters/boss_g16"] = true, ["Monsters/boss_g42"] = true, ["Monsters/boss_g27"] = true, ["Monsters/boss_g32"] = true,
 }
 -- [R15 장착 실사] 실제 InsertService 로드 결과로 복식/액세서리 준비 상태를 분리한다.
 -- 등록번호의 존재와 실제 3D 모델 장착 가능 상태를 혼동하지 않는다.

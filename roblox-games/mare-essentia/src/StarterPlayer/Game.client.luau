@@ -461,15 +461,16 @@ end
 
 -- 교역품: 일반 상품은 승인된 전용 원본을 쓴다. 표현 제한 상품만 기존 중립 화물 외형을 사용한다.
 local GOOD_ICON = {}
--- [표현 제한] 술 4종은 공용 나무통을 쓴다. 아래 색은 기존 화물통으로 돌아갈 때만 사용한다.
+-- [표현 제한] 닫힌 저장 용기의 원재료 문양만 사용한다. 별도의 규제 품목 그림은 사용하지 않는다.
 -- Roblox 연령/지역 제한 및 표현 검수는 외형 변경만으로 면제되지 않는다.
 local RESTRICTED_CARGO_ICON = {
-	beer = { "Cargo", "barrel", Color3.fromRGB(174, 115, 48) }, -- 맥주: 황토색
-	sake = { "Cargo", "barrel", Color3.fromRGB(196, 181, 150) }, -- 청주: 미색
-	wine = { "Cargo", "barrel", nil, "oak_cask" }, -- 내용물을 드러내지 않는 무표기 나무통
-	rum = { "Cargo", "barrel", Color3.fromRGB(96, 56, 39) }, -- 럼주: 진갈색
+	beer = { "Cargo", "barrel", art = "oak_cask_barley", label = "맥주", tone = Color3.fromRGB(121, 75, 22) },
+	sake = { "Cargo", "barrel", art = "oak_cask_rice", label = "청주", tone = Color3.fromRGB(83, 68, 51) },
+	wine = { "Cargo", "barrel", art = "oak_cask_grape", label = "와인", tone = Color3.fromRGB(104, 41, 93) },
+	rum = { "Cargo", "barrel", art = "oak_cask_cane", label = "럼", tone = Color3.fromRGB(39, 86, 50) },
 }
 -- 브랜드와 가공품도 같은 표현 규칙을 상속한다. 별도의 상품 그림은 조회하지 않는다.
+H.restrictedCaskBrands = { p_vintage_wine = true, p_aged_beer = true }
 do
 	local chains = require(Shared:WaitForChild("ProductionChains"))
 	local bases = {
@@ -479,10 +480,18 @@ do
 	for id, base in bases do
 		RESTRICTED_CARGO_ICON[id] = RESTRICTED_CARGO_ICON[base]
 	end
+	-- 가공품의 실제 레시피 원료가 기본 통의 원료와 다르면 별도 도안을 사용한다.
+	RESTRICTED_CARGO_ICON.p_beer = table.clone(RESTRICTED_CARGO_ICON.beer)
+	RESTRICTED_CARGO_ICON.p_beer.art = "oak_cask_maize"
+	RESTRICTED_CARGO_ICON.p_wine = table.clone(RESTRICTED_CARGO_ICON.wine)
+	RESTRICTED_CARGO_ICON.p_wine.art = "oak_cask_dried_fruit"
 	for id, brand in chains.BrandById do
 		local recipe = chains.ById[brand.recipe]
 		local neutral = recipe and RESTRICTED_CARGO_ICON[chains.goodId(recipe)]
-		if neutral then RESTRICTED_CARGO_ICON[id] = neutral end
+		if neutral then
+			RESTRICTED_CARGO_ICON[id] = neutral
+			H.restrictedCaskBrands[id] = true
+		end
 	end
 end
 -- 승인된 그림이 없는 상품 중, 같은 물건의 3D 모델이 있는 것은 그것을 쓴다
@@ -508,13 +517,21 @@ for id, spec in {
 } do
 	GOOD_ICON[id] = spec
 end
+-- 승인된 닫힌 원재료 저장 용기만 선택한다. 특산 그림이 없으면 같은 재료의 일반 통을 쓴다.
+function H.tradeCaskKey(neutral, special)
+	if special then
+		local reserve = neutral.art .. "_reserve"
+		if AssetIds["Goods/" .. reserve] then return reserve end
+	end
+	return if AssetIds["Goods/" .. neutral.art] then neutral.art else nil
+end
+
 -- 거래 목록·상세·백과는 같은 그림 또는 같은 중립 메시를 선택한다.
-function H.tradeGoodVisual(id)
+function H.tradeGoodVisual(id, localSpecial)
 	local neutral = RESTRICTED_CARGO_ICON[id]
 	if neutral then
-		if neutral[4] and AssetIds["Goods/" .. neutral[4]] then
-			return { "Goods", neutral[4] }
-		end
+		local key = H.tradeCaskKey(neutral, localSpecial or H.restrictedCaskBrands[id])
+		if key then return { "Goods", key } end
 		-- Registered stave-and-hoop barrel: use the original wood finish, not the old tinted prop.
 		if AssetIds["Town/london-wood-barrel-source"] then
 			return { "Town", "london-wood-barrel-source" }
@@ -528,12 +545,28 @@ function H.tradeGoodVisual(id)
 end
 
 -- 규제 품목은 상품 ID로 그림을 조회하지 않는다. 등록된 중립 견본만 사용한다.
-function H.tradeGoodArtId(id)
+function H.tradeGoodArtId(id, localSpecial)
 	local neutral = RESTRICTED_CARGO_ICON[id]
 	if neutral then
-		return neutral[4] and AssetIds["Goods/" .. neutral[4]]
+		local key = H.tradeCaskKey(neutral, localSpecial or H.restrictedCaskBrands[id])
+		return key and AssetIds["Goods/" .. key]
 	end
 	return AssetIds["Goods/" .. id]
+end
+
+-- 통 원화에는 글자를 넣지 않는다. 종류 이름은 장부에서 따로 보이게 한다.
+function H.tradeCaskCaption(parent, cask, x, y)
+	local label = mkLabel(parent, cask.label, 18, Color3.fromRGB(253, 237, 202), true)
+	label.Name = "TradeCaskType"
+	label.Position = UDim2.fromOffset(x, y)
+	label.Size = UDim2.fromOffset(64, 23)
+	label.BackgroundColor3 = cask.tone
+	label.BackgroundTransparency = 0
+	label.AutomaticSize = Enum.AutomaticSize.None
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	label.TextYAlignment = Enum.TextYAlignment.Center
+	label.TextWrapped = false
+	corner(label, 5)
 end
 
 -- 줄 제목·부제 글자로 알맞은 아이콘을 고른다 (항구·퀘스트·도감 창)
@@ -9469,14 +9502,15 @@ local function openTradeHall()
 			row.TextWrapped = true
 			row.LayoutOrder = i
 			-- [물품 목록] 거래 정보·보유 손익·특산 도장이 서로 침범하지 않도록 아래 여백을 넓힌다.
-            row.Size = UDim2.new(1, -8, 0, 148)
-			if g.lock or (g.tag and g.tag ~= "") then row.Size = UDim2.new(1, -8, 0, 184) end
+			local cask = RESTRICTED_CARGO_ICON[g.id]
+			local caskExtra = if cask then 28 else 0
+			row.Size = UDim2.new(1, -8, 0, (if g.lock or (g.tag and g.tag ~= "") then 184 else 148) + caskExtra)
             row:SetAttribute("SelectedGood", g.id == hallGood)
 			row.BackgroundColor3 = if g.id == hallGood then Color3.fromRGB(236, 210, 156) else COLORS.paper
 			row.BorderSizePixel = 0
 			row.AutoButtonColor = true
 			row.Parent = list
-			table.insert(indexed, { name = string.lower(g.name .. " " .. (g.category or "") .. " " .. (g.purpose or "")), row = row, good = g })
+			table.insert(indexed, { name = string.lower(g.name .. " " .. (g.category or "") .. " " .. (g.purpose or "")), row = row, good = g, cask = cask, caskExtra = caskExtra })
             row.Activated:Connect(function()
 				hallGood = g.id
 				detailOpen = true
@@ -9490,6 +9524,7 @@ local function openTradeHall()
 		-- [목록 가상화] 행 높이와 선택 기능은 남기고 화면 근처에만 실제 카드 내용을 만든다.
 		local function populateRow(item)
 			local row, g = item.row, item.good
+			local cask, caskExtra = item.cask, item.caskExtra
 			row.Text = ""
 			corner(row, 10)
 			local rule = Instance.new("UIStroke")
@@ -9508,9 +9543,10 @@ local function openTradeHall()
                 mark.Parent = row
             end
 
-			local gi = H.tradeGoodVisual(g.id)
-			local listArtId = H.tradeGoodArtId(g.id)
-			local listPx = 44
+			local localSpecial = g.tag == "특산"
+			local gi = H.tradeGoodVisual(g.id, localSpecial)
+			local listArtId = H.tradeGoodArtId(g.id, localSpecial)
+			local listPx = if cask then math.clamp(math.floor(listWidth * 0.29), 60, 76) else 44
 			local icon
 			if listArtId then
 				-- [상품 사진] 원본 512px 승인 원화를 102px로 선명하게 표시한다.
@@ -9539,7 +9575,7 @@ local function openTradeHall()
 			if (tonumber(g.avgPrice) or tonumber(g.basePrice) or 0) > 0 then
 				local track = Instance.new("Frame")
 				track.Name = "TradeIndexPriceMeter"
-				track.Position = UDim2.fromOffset(8, 88)
+				track.Position = UDim2.fromOffset(8, 88 + caskExtra)
 				track.Size = UDim2.new(1, -16, 0, 8)
 				track.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
 				track.BorderSizePixel = 0
@@ -9563,7 +9599,7 @@ local function openTradeHall()
 			local comparisonText = if average <= 0 then "평균 자료 없음" elseif math.abs(pct) <= 0.5 then "세계 평균 수준" elseif pct < 0 then string.format("평균보다 %.1f%% 저렴", -pct) else string.format("평균보다 %.1f%% 비쌈", pct)
 			local comparison = mkLabel(row, comparisonText, 15, if pct > 0.5 then Color3.fromRGB(177, 47, 57) elseif pct < -0.5 then Color3.fromRGB(35, 107, 177) else INK_SOFT, true)
 			comparison.Name = "TradeIndexAverageCaption"
-			comparison.Position = UDim2.fromOffset(8, 65)
+			comparison.Position = UDim2.fromOffset(8, 65 + caskExtra)
 			comparison.Size = UDim2.new(1, -16, 0, 21)
 			comparison.AutomaticSize = Enum.AutomaticSize.None
 			comparison.TextWrapped = true
@@ -9587,9 +9623,10 @@ local function openTradeHall()
 			pr.Size = UDim2.new(1, -listPx - 22, 0, 32)
 			pr.TextSize = 15
 			pr.AutomaticSize = Enum.AutomaticSize.None
+			if cask then H.tradeCaskCaption(row, cask, listPx + 16, 65) end
 			local ownedLine = mkLabel(row,
 				string.format("보유 %d개 · %s\n%s", g.owned, if g.lock then "구매 잠김" else "구매 가능 " .. tostring(budgetQty) .. "개", profitText), 16, if profit and profit < 0 then COLORS.red elseif profit and profit > 0 then Color3.fromRGB(38, 111, 60) else INK_SOFT, true)
-			ownedLine.Position = UDim2.fromOffset(8, 100)
+			ownedLine.Position = UDim2.fromOffset(8, 100 + caskExtra)
             ownedLine.Size = UDim2.new(1, -16, 0, 44)
             ownedLine.TextWrapped = true
             ownedLine.TextSize = 15
@@ -9604,7 +9641,7 @@ local function openTradeHall()
 				badge.TextColor3 = if g.lock then Color3.fromRGB(255, 235, 217) else INK
 				badge.BackgroundColor3 = if g.lock then Color3.fromRGB(126, 54, 42) elseif g.tag == "특산" then Color3.fromRGB(216, 197, 143) else Color3.fromRGB(236, 201, 139)
 				badge.Size = UDim2.new(1, -16, 0, 30)
-				badge.Position = UDim2.fromOffset(8, 148)
+				badge.Position = UDim2.fromOffset(8, 148 + caskExtra)
 				badge.TextTruncate = Enum.TextTruncate.AtEnd
 				corner(badge, 6)
 				badge.Parent = row
@@ -9698,8 +9735,10 @@ local function openTradeHall()
 		detail.BorderSizePixel = 0
 		detail.ScrollBarThickness = 4
 		-- 실제 가로 촬영 47054033417: 상세 숫자가 하단 고정 거래판 아래로 잘렸다.
-		local specimenPx = if compactTrade then 48 elseif shortScreen then 64 else 110
-		local infoTop = specimenPx + (if compactTrade then 8 else 14)
+		local cask = sel and RESTRICTED_CARGO_ICON[sel.id]
+		local specimenPx = if cask then math.min(if compactTrade then 88 elseif shortScreen then 104 else 148, math.max(64, math.floor(detailWidth * 0.45)))
+			elseif compactTrade then 48 elseif shortScreen then 64 else 110
+		local infoTop = math.max(specimenPx + (if compactTrade then 8 else 14), if cask then 110 else 0)
 		local detailHeight = infoTop + 584
 		local toastReserve = if scrollToast then 44 else 0
 		local scrollDeskH = if scrollDesk then deskH + 8 else 0
@@ -9719,7 +9758,7 @@ local function openTradeHall()
 		local right = mkBox(detail, UDim2.fromOffset(0, toastReserve + scrollDeskH), UDim2.new(1, -6, 0, detailHeight), COLORS.paper)
 		bookMaterial(right, "parchment", 220)
 		if sel then
-			local gi = H.tradeGoodVisual(sel.id)
+			local gi = H.tradeGoodVisual(sel.id, sel.tag == "특산")
 			local detailIcon, diff = H.marketPriceSignal(sel)
 			local hn = mkLabel(right, sel.name, 22, INK, true)
 			hn.RichText = true
@@ -9729,13 +9768,16 @@ local function openTradeHall()
 			hn.TextSize = 20
 			hn.TextTruncate = Enum.TextTruncate.AtEnd
 			hn.AutomaticSize = Enum.AutomaticSize.None
-			local note = sel.category or "교역품"
-			local hnote = mkLabel(right, note, 16, INK_SOFT, false)
-			hnote.Position = UDim2.fromOffset(specimenPx + 18, 30)
-			hnote.Size = UDim2.new(1, -specimenPx - 28, 0, if compactTrade then 18 else 22)
-			hnote.TextSize = 15
-			hnote.TextTruncate = Enum.TextTruncate.AtEnd
-			hnote.AutomaticSize = Enum.AutomaticSize.None
+			if cask then
+				H.tradeCaskCaption(right, cask, specimenPx + 18, 33)
+			else
+				local hnote = mkLabel(right, sel.category or "교역품", 16, INK_SOFT, false)
+				hnote.Position = UDim2.fromOffset(specimenPx + 18, 30)
+				hnote.Size = UDim2.new(1, -specimenPx - (if shortScreen then 98 else 28), 0, if compactTrade then 18 else 22)
+				hnote.TextSize = 15
+				hnote.TextTruncate = Enum.TextTruncate.AtEnd
+				hnote.AutomaticSize = Enum.AutomaticSize.None
+			end
 			-- 식별용 견본을 누르면 기존 백과 상세를 연다. 거래 화면에 긴 백과를 반복하지 않는다.
 			local icon = modelIcon(right, gi[1], gi[2], gi[3], specimenPx, sel.name)
 			icon.Name = "TradeSelectedSpecimen"
@@ -9751,10 +9793,9 @@ local function openTradeHall()
 			artTap.Activated:Connect(openSelectedGoodEncyclopedia)
 			local bookButton = mkButton(right, "백과", COLORS.grey, UDim2.fromOffset(64, 44), openSelectedGoodEncyclopedia, true)
 			bookButton.AnchorPoint = Vector2.new(1, 0)
-			bookButton.Position = UDim2.new(1, -8, 0, if compactTrade then 4 elseif shortScreen then 15 else 56)
-			if shortScreen then
+			bookButton.Position = UDim2.new(1, -8, 0, if cask then 61 elseif compactTrade then 4 elseif shortScreen then 15 else 56)
+			if shortScreen and not cask then
 				hn.Size = UDim2.new(1, -specimenPx - 98, 0, 25)
-				hnote.Size = UDim2.new(1, -specimenPx - 98, 0, if compactTrade then 18 else 22)
 			end
 			bookButton.TextSize = 14
 			local qty = math.clamp(hallQty, 1, 20)
@@ -17034,6 +17075,10 @@ do
 
 	function H.openHaggle(goodId, goodName, orderQty)
 		local pg = player:FindFirstChildOfClass("PlayerGui")
+		local marketSpecial = {}
+		for _, item in ((view and view.goods) or {}) do
+			if item.tag == "특산" then marketSpecial[item.id] = true end
+		end
 		if pg and pg:FindFirstChild("HaggleGame") then return end
 		if H.haggleOpening then return end
 		H.haggleOpening = true
@@ -17257,7 +17302,7 @@ do
 				end
 			end
 			if pend.game == "capture" and captured > 0 then
-				local cargo = H.tradeGoodArtId(goodId) or AssetIds["Menu/trade"]
+				local cargo = H.tradeGoodArtId(goodId, marketSpecial[goodId]) or AssetIds["Menu/trade"]
 				if cargo then
 					for j = 1, math.min(7, captured) do
 						local piece = Instance.new("ImageLabel")
@@ -17314,10 +17359,10 @@ do
 			local target = resultLabel(cabinet, "주문품 · " .. tostring(goodName), 16, UDim2.new(), UDim2.fromScale(1, 0.13), light)
 			target.TextTruncate = Enum.TextTruncate.AtEnd
 			local ids, seenArt = {goodId}, {}
-			local orderArt = H.tradeGoodArtId(goodId)
+			local orderArt = H.tradeGoodArtId(goodId, marketSpecial[goodId])
 			if orderArt then seenArt[orderArt] = true end
 			for _, item in ((view and view.goods) or {}) do
-				local art = H.tradeGoodArtId(item.id)
+				local art = H.tradeGoodArtId(item.id, marketSpecial[item.id])
 				if item.id ~= goodId and art and not seenArt[art] then
 					seenArt[art] = true
 					table.insert(ids, item.id)
@@ -17341,7 +17386,7 @@ do
 					local index = base + i - 3
 					local id = if index == 24 then goodId elseif #ids > 1 then ids[2 + (index % (#ids - 1))] else nil
 					if index == 0 then id = goodId end
-					local artId = id and H.tradeGoodArtId(id)
+					local artId = id and H.tradeGoodArtId(id, marketSpecial[id])
 					local uri = if artId then "rbxassetid://" .. tostring(artId) else ""
 					row.tile.Position = UDim2.fromScale(0.5, 0.5 + (index - position) * 0.34)
 					if row.photo.Image ~= uri then row.photo.Image = uri end
@@ -17839,7 +17884,7 @@ do
 				local item = pend.items[round]
 				if displayedRound ~= round then
 					displayedRound = round
-					local imageId = H.tradeGoodArtId(item.id) or AssetIds["Menu/trade"]
+					local imageId = H.tradeGoodArtId(item.id, marketSpecial[item.id]) or AssetIds["Menu/trade"]
 					product.Image = if imageId then "rbxassetid://" .. tostring(imageId) else ""
 					fallback.Text = if imageId then "" else item.name
 					itemName.Text = string.format("%d/7 · %s", round, item.name)
@@ -17896,7 +17941,7 @@ do
 		result.Size = UDim2.new(1, 0, 0, 20)
 		result.AutomaticSize = Enum.AutomaticSize.None
 		result.TextXAlignment = Enum.TextXAlignment.Center
-		local productId = H.tradeGoodArtId(goodId) or AssetIds["Menu/trade"]
+		local productId = H.tradeGoodArtId(goodId, marketSpecial[goodId]) or AssetIds["Menu/trade"]
 		local function submit(lane, phase)
 			pendingRequests += 1
 			task.spawn(function()
@@ -26377,7 +26422,8 @@ function H.openCabin()
 	local navigationHint = false
 	H.cabinInitialMember, H.cabinInitialStation, H.cabinInitialAuto = nil, nil, nil
 	local drag = nil -- { id, ghost, startPos, moved }
-	local slotFrames = {}
+	local slotFrames, quickSlots = {}, {}
+	local placing, rosterPage = false, 1
 	local build
 
 	local function close()
@@ -26399,73 +26445,113 @@ function H.openCabin()
 		build()
 		root.CanvasPosition = Vector2.new(0, 0)
 	end
+	local function commitPlacement(id, stationId)
+		local previews = view and view.companions and view.companions.stationPreviews
+		if placing or not (previews and previews[id] and previews[id][stationId]) then return end
+		for _, st in view.companions.stations do
+			if st.id == stationId and st.seatId == id then
+				selected, pendingStation, autoPreview = nil, nil, false
+				build()
+				return
+			end
+		end
+		local firstLesson = false
+		for _, quest in (view.quests and view.quests.active) or {} do
+			if guideQuestId == "intro_tavern_2" and quest.id == guideQuestId then firstLesson = true; break end
+		end
+		placing = true
+		local result = call("Station", { companionId = id, station = stationId })
+		placing = false
+		if H.cabinGui ~= g then return end
+		if result and result.ok then
+			selected, pendingStation, autoPreview = nil, nil, false
+			if firstLesson then close() else build() end
+		else
+			selected, pendingStation, autoPreview = id, stationId, false
+			build()
+		end
+	end
 	local function slotAt(pos)
-		for stId, f in slotFrames do
-			if f.Parent then
-				local a, s = f.AbsolutePosition, f.AbsoluteSize
-				if pos.X >= a.X and pos.X <= a.X + s.X and pos.Y >= a.Y and pos.Y <= a.Y + s.Y then
-					return stId
+		local clip, visible = root.AbsolutePosition, root.AbsoluteWindowSize
+		if pos.X < clip.X or pos.X >= clip.X + visible.X or pos.Y < clip.Y or pos.Y >= clip.Y + visible.Y then return nil end
+		for _, targets in { quickSlots, slotFrames } do
+			for stId, f in targets do
+				if f.Parent then
+					local origin, size = f.AbsolutePosition, f.AbsoluteSize
+					if pos.X >= origin.X and pos.X <= origin.X + size.X and pos.Y >= origin.Y and pos.Y <= origin.Y + size.Y then return stId, f end
 				end
 			end
 		end
 		return nil
 	end
-	local function endDrag(pos)
-		if not drag then
-			return
-		end
+	local function endDrag(pos, cancelled)
+		if not drag then return end
 		local d = drag
 		drag = nil
 		d.ghost:Destroy()
+		if d.edge then d.edge:Destroy() end
+		root.ScrollingEnabled = true
+		if cancelled then return end
 		if d.moved then
 			local stId = slotAt(pos)
-			if stId then
-				place(d.id, stId)
-			else
-				build()
-			end
+			if stId then commitPlacement(d.id, stId)
+			else selected, pendingStation, autoPreview = d.id, nil, false; build() end
+		elseif pendingStation then
+			commitPlacement(d.id, pendingStation)
 		else
-			if pendingStation then
-				place(d.id, pendingStation)
-				return
-			end
-			selected = if selected == d.id then nil else d.id
+			selected, autoPreview = if selected == d.id then nil else d.id, false
 			build()
 		end
 	end
-	local function startDrag(id, label, input)
-		autoPreview = false
-		if drag then
-			return
-		end
-		local ghost = Instance.new("TextLabel")
-		ghost.Size = UDim2.fromOffset(120, 34)
+	local function startDrag(id, name, input)
+		if drag or placing then return end
+		local ghost = Instance.new("Frame")
+		ghost.Name = "CabinPortraitDrag"
+		ghost.Size = UDim2.fromOffset(88, 101)
 		ghost.AnchorPoint = Vector2.new(0.5, 0.5)
 		ghost.Position = UDim2.fromOffset(input.Position.X, input.Position.Y)
-		ghost.BackgroundColor3 = COLORS.gold
-		ghost.BackgroundTransparency = 0.1
-		ghost.TextColor3 = Color3.fromRGB(40, 28, 18)
-		ghost.Font = Enum.Font.GothamBold
-		ghost.TextSize = 14
-		ghost.Text = label
+		ghost.BackgroundColor3 = COLORS.leather
+		ghost.BorderSizePixel = 0
 		ghost.ZIndex = 100
 		ghost.Active = false
+		ghost.Visible = false
 		ghost.Parent = g
 		corner(ghost, 8)
-		drag = { id = id, ghost = ghost, startPos = Vector2.new(input.Position.X, input.Position.Y), moved = false }
+		local face = H.companionFace(ghost, id, 64)
+		if face then face.Position = UDim2.fromOffset(12, 6); face.ZIndex = 101 end
+		local caption = mkLabel(ghost, name, 14, COLORS.text, true)
+		caption.AutomaticSize = Enum.AutomaticSize.None
+		caption.Size, caption.Position = UDim2.fromOffset(82, 22), UDim2.fromOffset(3, 73)
+		caption.TextXAlignment, caption.TextTruncate = Enum.TextXAlignment.Center, Enum.TextTruncate.AtEnd
+		caption.ZIndex = 102
+		drag = { id = id, input = input, ghost = ghost, startPos = Vector2.new(input.Position.X, input.Position.Y), moved = false }
 	end
 	local connMove = UIS.InputChanged:Connect(function(i)
-		if drag and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
-			local p = Vector2.new(i.Position.X, i.Position.Y)
-			drag.ghost.Position = UDim2.fromOffset(p.X, p.Y)
-			if (p - drag.startPos).Magnitude > 8 then
-				drag.moved = true
-			end
+		if not drag then return end
+		local touch = drag.input.UserInputType == Enum.UserInputType.Touch
+		if (touch and i ~= drag.input) or (not touch and i.UserInputType ~= Enum.UserInputType.MouseMovement) then return end
+		local pos = Vector2.new(i.Position.X, i.Position.Y)
+		if (pos - drag.startPos).Magnitude > 8 then drag.moved = true end
+		if not drag.moved then return end
+		root.ScrollingEnabled = false
+		drag.ghost.Visible = true
+		drag.ghost.Position = UDim2.fromOffset(pos.X, pos.Y)
+		local st, f = slotAt(pos)
+		local p = view and view.companions and view.companions.stationPreviews
+		if not (st and p and p[drag.id] and p[drag.id][st]) then f = nil end
+		if drag.edge and drag.edge.Parent ~= f then drag.edge:Destroy(); drag.edge = nil end
+		if f and not drag.edge then
+			local edge = Instance.new("UIStroke")
+			edge.Name = "CabinDropTarget"
+			edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			edge.Color, edge.Thickness = Color3.fromRGB(159, 237, 160), 3
+			edge.Parent = f
+			drag.edge = edge
 		end
 	end)
 	local connEnd = UIS.InputEnded:Connect(function(i)
-		if drag and (i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch) then
-			endDrag(Vector2.new(i.Position.X, i.Position.Y))
+		if drag and i == drag.input then
+			endDrag(Vector2.new(i.Position.X, i.Position.Y), i.UserInputState == Enum.UserInputState.Cancel)
 		end
 	end)
 	g.Destroying:Connect(function()
@@ -26481,7 +26567,7 @@ function H.openCabin()
 		for _, ch in root:GetChildren() do
 			ch:Destroy()
 		end
-		slotFrames = {}
+		slotFrames, quickSlots = {}, {}
 		local v = view.companions
 		local sh = view.ship
 		local W = root.AbsoluteSize.X
@@ -26496,7 +26582,7 @@ function H.openCabin()
 			end
 		end
 		local mapY = headerHeight + 16 + (if firstLesson then 52 else 0)
-		root.ScrollingEnabled = true
+		root.ScrollingEnabled = not (drag and drag.moved)
 		local jobs = require(Shared:WaitForChild("JobSkills"))
 		local members, currentSeats, supportOrder = {}, {}, {}
 		local supportCount, filled, matched = 0, 0, 0
@@ -26604,14 +26690,15 @@ function H.openCabin()
 		local mapW = math.max(160, W - 16)
 		local side = W >= 650
 		local columns = if W >= 740 then 3 elseif W >= 345 then 2 else 1
-		local tileH, gap = 66, 8
+		local tileH, gap = 76, 8
 		local boardH = math.ceil(#v.stations / columns) * (tileH + gap) - gap
 		local artW = if side then math.floor(mapW * 0.28) else mapW - 20
 		local artH = if side then math.max(boardH, 128) else math.clamp(math.floor(artW * 0.42), 96, 136)
 		local stationX = if side then artW + 20 else 10
-		local stationY = if side then 34 else artH + 40
+		local stationY = if side then 34 else 116
+		local artY = if side then 119 else stationY + boardH + 8
 		local stationW = mapW - stationX - 10
-		local zonesY = math.max(stationY + boardH, 10 + artH) + 8
+		local zonesY = math.max(stationY + boardH, artY + artH) + 8
 		local zoneColumns = if W >= 740 then 4 elseif W >= 460 then 3 elseif W >= 345 then 2 else 1
 		local zonesH = math.ceil(#zoneKeys / zoneColumns) * (tileH + gap)
 		local mapH = zonesY + zonesH + 44
@@ -26622,7 +26709,7 @@ function H.openCabin()
 		corner(map, 6)
 		local canvas = Instance.new("Frame")
 		canvas.BackgroundTransparency = 1
-		canvas.Position = UDim2.fromOffset(10, 10)
+		canvas.Position = UDim2.fromOffset(10, artY)
 		canvas.Size = UDim2.fromOffset(artW, artH)
 		canvas.ZIndex = map.ZIndex + 1
 		canvas.Parent = map
@@ -26679,6 +26766,55 @@ function H.openCabin()
 			edge.Parent = parent
 		end
 		trim(map)
+		local crew = {}
+		for _, member in v.list do if member.joined then table.insert(crew, member) end end
+		local shelfW = if side then artW else mapW - 20
+		local perPage = math.max(1, math.floor((shelfW - 44) / 81))
+		local pages = math.max(1, math.ceil(#crew / perPage))
+		rosterPage = math.clamp(rosterPage, 1, pages)
+		local h = mkLabel(map, "동료 초상화 · 끌어 놓기", 15, COLORS.text, true)
+		h.Name = "CabinDragPrompt"
+		h.AutomaticSize = Enum.AutomaticSize.None
+		h.Position, h.Size = UDim2.fromOffset(10, 8), UDim2.fromOffset(shelfW, 21)
+		h.ZIndex = map.ZIndex + 5
+		for at = 1, perPage do
+			local member = crew[(rosterPage - 1) * perPage + at]
+			if not member then break end
+			local tile = Instance.new("TextButton")
+			tile.Name = "CabinQuickPortrait_" .. member.id
+			tile.Text, tile.AutoButtonColor, tile.BorderSizePixel = "", false, 0
+			tile.BackgroundColor3 = if selected == member.id then Color3.fromRGB(146, 103, 46) else Color3.fromRGB(38, 53, 64)
+			tile.Position, tile.Size = UDim2.fromOffset(10 + (at - 1) * 81, 33), UDim2.fromOffset(76, 74)
+			tile.Parent = map
+			corner(tile, 8)
+			local face = H.companionFace(tile, member.id, 60)
+			if face then face.Position = UDim2.fromOffset(8, 1) end
+			local name = mkLabel(tile, member.name, 12, COLORS.text, true)
+			name.Position, name.Size = UDim2.fromOffset(4, 59), UDim2.new(1, -8, 0, 15)
+			name.AutomaticSize = Enum.AutomaticSize.None
+			name.TextXAlignment, name.TextTruncate = Enum.TextXAlignment.Center, Enum.TextTruncate.AtEnd
+			lift(tile, map.ZIndex + 5)
+			tile.InputBegan:Connect(function(input)
+				if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+					startDrag(member.id, member.name, input)
+				end
+			end)
+			tile.Activated:Connect(function(input)
+				if input.UserInputType == Enum.UserInputType.Gamepad1 then
+					if pendingStation then commitPlacement(member.id, pendingStation)
+					else selected, autoPreview = member.id, false; build() end
+				end
+			end)
+		end
+		if pages > 1 then
+			local more = mkButton(map, "다음", COLORS.leather, UDim2.fromOffset(40, 44), function()
+				rosterPage = rosterPage % pages + 1
+				build()
+			end, true)
+			more.Name = "CabinNextPortraitPage"
+			more.Position = UDim2.fromOffset(10 + shelfW - 42, 45)
+			lift(more, map.ZIndex + 6)
+		end
 		local function marker(x, y0, width, label, member, active, fn)
 			local b = mkButton(map, "", if active then COLORS.leather else Color3.fromRGB(26, 27, 31), UDim2.fromOffset(width, tileH), fn, true)
 			b.BackgroundColor3 = if active then Color3.fromRGB(84, 58, 36) else Color3.fromRGB(22, 32, 40)
@@ -26709,8 +26845,7 @@ function H.openCabin()
 				st.name, member, pendingStation == st.id or (member ~= nil and selected == member.id), function()
 				autoPreview = false
 				if selected and selected ~= st.seatId then
-					place(selected, st.id)
-					root.CanvasPosition = Vector2.new(0, mapY + mapH)
+					commitPlacement(selected, st.id)
 				elseif member then
 					selected, pendingStation = member.id, nil
 					build()
@@ -26720,6 +26855,7 @@ function H.openCabin()
 				end
 			end)
 			tile.Name = "BlueprintStation_" .. st.id
+			quickSlots[st.id] = tile
 			if pt then tile:SetAttribute("Location", pt[3]) end
 		end
 
@@ -26743,7 +26879,7 @@ function H.openCabin()
 			end)
 			tile.Name = "BlueprintZone_" .. key
 		end
-		local footer = if selectedMember then selectedMember.name .. " · " .. (selectedMember.role or "학자") .. "  |  배치할 보직을 누르세요" elseif pendingStation then "배치할 동료 초상화를 누르세요" else "동료 초상화 → 보직 선택 → 배치 확정"
+		local footer = if selectedMember then selectedMember.name .. " · " .. (selectedMember.role or "학자") .. "  |  배치할 보직을 누르세요" elseif pendingStation then "배치할 동료 초상화를 누르세요" else "초상화를 선택하거나 직책에 끌어 놓으세요"
 		if selectedMember and navigationHint and location then
 			local below = location == "치료칸" or location == "선실 치료 자리" or location == "공용 선실" or location == "화물·장부"
 			footer = (if below then "중앙 사다리 아래 → " else "목적지: ") .. location
