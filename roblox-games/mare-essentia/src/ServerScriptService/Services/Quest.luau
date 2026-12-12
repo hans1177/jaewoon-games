@@ -280,6 +280,13 @@ return function(D, S)
 		if state.quests.active[quest.id] then
 			return false, "이미 진행 중이에요"
 		end
+		if quest.cardAcquisitionGoal then
+			if (S.Cardbook.get(state).owned[quest.battleCardRewardId] or 0) > 0 then return false, "이미 보유한 카드예요" end
+			for id in state.quests.active do
+				local active = D.Quests.ById[id]
+				if active and active.cardAcquisitionGoal then return false, "진행 중인 카드 목표를 먼저 마치세요" end
+			end
+		end
 		if countActive(state) >= MAX_ACTIVE then
 			return false, string.format("동시에 %d개까지만 받을 수 있어요", MAX_ACTIVE)
 		end
@@ -337,7 +344,8 @@ return function(D, S)
 		if not route or not D.CardBook.def(quest.battleCardRewardId) or state.quests.done[id]
 			or not visible(state, quest) then return nil end
 		local a = state.quests.active[id]
-		if not a or a.delivered ~= acq[step] or (expectedPort and state.portId ~= route[expectedPort]) then return nil end
+		local required = acq.step(route, step)
+		if not a or required == nil or a.delivered ~= required or (expectedPort and state.portId ~= route[expectedPort]) then return nil end
 		return route, a
 	end
 
@@ -435,7 +443,7 @@ return function(D, S)
 		-- [첫 카드] '첫 발견' 보상·일지는 유지하지만 자동 퀘스트 컷신을 재생하지 않는다.
 		-- [도시 자동 이벤트] 자동 달성 퀘스트는 같은 방문에서 한 편만 연출한다.
 		-- 플레이어가 수동으로 수행한 일반 의뢰 완료 장면은 종전처럼 모두 재생한다.
-		local showScene = quest.id ~= "q_first_discovery" and (quest.starterGiver ~= nil or not AUTO_KINDS[quest.kind]
+		local showScene = not quest.cardAcquisitionGoal and quest.id ~= "q_first_discovery" and (quest.starterGiver ~= nil or not AUTO_KINDS[quest.kind]
 			or (state._autoEventPort ~= state.portId and not (state.history and state.history.pending)))
 		if showScene then
 			state._scenes = state._scenes or {}

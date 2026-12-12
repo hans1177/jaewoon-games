@@ -47,6 +47,47 @@ for _, r in A.Challenges do
 end
 A.Voyage, A.Cargo, A.Ground, A.Naval, A.Duel = 0, 1, 2, 3, 4
 A.Completed = 5
+local fullPath = { "Voyage", "Cargo", "Ground", "Naval", "Duel" }
+local landProof = { "Voyage", "Cargo", "Ground" }
+local seaProof = { "Voyage", "Cargo", "Naval" }
+A.Targets = {}
+function A.steps(route) return route.steps or fullPath end
+function A.step(route, step)
+	local index = table.find(A.steps(route), step)
+	return if index then index - 1 else nil
+end
+
+-- The eligible table is the real released faction roster only. Opponent/loan and legacy-only definitions never enter it.
+function A.buildTargets(bc, cb)
+	local used = {}
+	for _, route in A.Challenges do used[route.reward] = true end
+	for _, id in cb.BOSS_CARD do used[id] = true end
+	for _, faction in bc.FactionOrder do
+		for _, id in bc.Factions[faction].roster do
+			if used[id] then continue end
+			local card = cb.def(id)
+			if not card or card.knowledge or card.archiveOnly then continue end
+			local series = bc.StorySeries[id]
+			local story = series and series[2]
+			local origin = cb.continentOf(id) or faction
+			local anchor = (story and A.ByStory[story]) or A.ByRegion[origin] or A.ByStory.Macbeth
+			if not anchor then continue end
+			local route = table.clone(anchor)
+			local prefix = string.match(id, "^(%a%a)_%d%d$")
+			route.id, route.goal, route.reward = "q_card_goal_" .. id, true, id
+			route.story, route.name = story, series and series[1] or anchor.name
+			route.displayRegion = if not prefix then "shared" elseif prefix ~= "lo" and origin == "lost" then "neutral" else origin
+			local naval = card.category == "선박" or card.category == "항해" or card.row == "cannon"
+			if cb.isBasicReward(id) then
+				route.steps = if naval then seaProof else landProof
+				route.qty = math.max(2, route.qty - 1)
+			end
+			A.ByQuest[route.id], A.Targets[id], used[id] = route, route, true
+		end
+	end
+	return A.Targets
+end
+
 A.Bands = {
 	{ "all", "전체" }, { "basic", "일반" }, { "high", "고급" }, { "hero", "영웅" }, { "legend", "전설" }, { "leader", "지도자" },
 }
@@ -56,37 +97,37 @@ A.RegionNames = { europe = "유럽", east_asia = "동아시아", new_world = "�
 A.Prefix = { europe = "eu", east_asia = "ea", new_world = "nw", middle_east = "me", southeast_asia = "sa", africa = "af", lost = "lo" }
 
 local STORY_TEASERS = {
-	["Bach Dang"] = "바닷물이 빠지자 숨겨 놓은 말뚝이 드러난다. 물길을 읽은 자가 판을 뒤집는다.",
-	["Mactan"] = "얕은 여울 앞에서 거대한 배가 더 이상 앞으로 나아가지 못한다.",
+	["Bach Dang"] = "저녁 물이 빠지자 박당강 한복판에서 나무 끝이 줄지어 드러났다. 쩐흥다오는 배의 등불을 하나씩 껐다.",
+	["Mactan"] = "마카오를 떠난 배 안에서 선원이 마닐라의 얕은 여울을 가리켰다. 라푸라푸는 물가에 닿지도 않은 배를 바라보고 있었다.",
 	["Majapahit"] = "갈라진 제도의 항구마다 낯선 깃발이 나타나고 하나의 선단이 바다를 잇는다.",
 	["Red Cliffs"] = "강 위의 배들이 쇠사슬로 묶이고, 바람이 화공의 방향을 바꾼다.",
-	["Sekigahara"] = "안개가 안장까지 차오른다. 어느 깃발이 먼저 돌아서느냐에 전장이 달렸다.",
-	["The Three Musketeers"] = "달타냥이 홀로 칼을 뽑자 세 총사가 그의 곁에 나란히 선다.",
-	["Hamelin"] = "피리 소리에 쥐 떼가 사라진다. 약속을 잊은 마을에는 또 한 번 선율이 흐른다.",
-	["Don Quixote"] = "낡은 갑옷을 걸친 기사가 풍차를 거인으로 본다. 산초는 그저 바람 탓이라 말한다.",
-	["Caesar"] = "강 건너편에는 아직 불이 꺼지지 않은 진영이 있다. 카이사르는 말머리를 돌리지 않는다.",
+	["Sekigahara"] = "에도 부두에서 이에야스가 오사카로 향하는 돛을 세었다. 봉인한 비단 상자 위에 미쓰나리의 깃발 그림이 놓여 있었다.",
+	["The Three Musketeers"] = "런던 부두에서 달타냥이 라로셸행 양모 자루에 칼자국을 발견했다. 아토스는 범인이 아직 배에 있을 거라고 했다.",
+	["Hamelin"] = "코펜하겐의 어물통 아래에서 가느다란 피리 소리가 났다. 함부르크 창고로 보내야 할 배에 피리꾼의 짐만 보이지 않았다.",
+	["Don Quixote"] = "바르셀로나 부두에서 산초가 밧줄을 풀었다. ‘발렌시아에 거인이 있다더군.’ 돈키호테는 떠나기도 전에 창을 고쳐 쥐었다.",
+	["Caesar"] = "아작시오에서 나폴리행 목재 사이로 낡은 로마 동전이 떨어졌다. 동전의 카이사르 얼굴에는 긁힌 자국이 나 있었다.",
 	["Relief of Orleans"] = "포위된 성 너머에서 종이 울린다. 잔의 깃발이 성문 바깥에 먼저 모습을 보인다.",
-	["Gilgamesh"] = "엔키두와 함께 숲을 건넌 왕은, 잃은 벗을 그리며 죽음을 넘어설 풀을 찾는다.",
+	["Gilgamesh"] = "고아 부두에서 바스라행 쌀 자루 틈으로 말라붙은 갈대가 나왔다. 엔키두는 그 냄새가 훔바바의 숲에서 난다고 했다.",
 	["Ur"] = "강물이 물러간 자리에 붉은 벽돌과 오래된 점토판이 드러난다.",
 	["Saladin at Hattin"] = "연기가 메마른 언덕을 가린다. 물길을 잃은 군대에 새벽이 다가온다.",
-	["Tales of Anansi"] = "작은 거미가 커다란 이야기 항아리를 자기 것이라며 감춰 둔다.",
+	["Tales of Anansi"] = "발레타에서 엘미나행 천을 묶던 매듭에 거미 한 마리가 매달렸다. 천을 내린 창고에서 아난시의 첫 이야기가 들려왔다.",
 	["Fleet Volley"] = "포성이 첫 번째 배를 깨우면 나머지 배들이 차례로 불을 토한다.",
 	["Kadesh"] = "전차가 모래 먼지 속으로 사라진다. 어느 쪽도 다음 깃발을 먼저 볼 수 없다.",
 	["Savanna"] = "풀이 흔들릴 때 사냥꾼과 사냥감 모두 한 번 숨을 멈춘다.",
 	["Inca Rite"] = "산 위 계단에 첫 햇빛이 들고, 기다려 온 제단의 노래가 시작된다.",
-	["Amazon Wildlife"] = "물가에 남은 발자국 위로 긴 그림자가 미끄러진다. 숲은 먼저 신호를 보낸다.",
+	["Amazon Wildlife"] = "프라이아에서 벨렝행 소금 자루를 채우던 선원이 뱀의 허물을 주웠다. 허물에는 내륙 강물에서만 나는 냄새가 배어 있었다.",
 	["North American Maneuvers"] = "숲의 발자국이 갈라지고 멀리서 짧은 신호가 한 번 돌아온다.",
-	["Macbeth"] = "세 마녀가 황야에서 만나 왕관을 예언한다. 맥베스는 두 번째 말을 놓치지 않는다.",
+	["Macbeth"] = "안트베르펜에서 에든버러행 유리를 실었다. 하역표에는 받는 이가 하나였지만, 유리에는 황야의 그림자 셋이 어렸다.",
 	["Journey to the West"] = "돌에서 깨어난 원숭이가 구름에 오르고, 서쪽을 향한 긴 길이 열린다.",
 	["Odysseus Returns"] = "오래 떠돌던 선장이 고향의 모래를 밟는다. 아무도 그를 알아보지 못한다.",
 }
 A.RouteTeasers = {
-	europe = "무사히 돌아온 편대가 북쪽 바다의 장부를 건넨다. 항로 곳곳에 아직 받지 못한 항해 보고가 남았다.",
-	east_asia = "연안 항구에 밤새 배의 노가 쌓인다. 누군가 다른 깃발로 출항 시간을 바꾸었다.",
-	new_world = "해안 창고에 산악 길의 사본이 돌아온다. 사본 끝에는 지워진 계단 하나가 있다.",
-	middle_east = "저물녘 좁은 해협에 같은 돛을 단 두 배가 나타난다. 항구는 하나만 돌아올 것이라 말한다.",
-	southeast_asia = "향신료 상선의 돛대가 하나씩 지평선에 떠오른다. 호위선의 약속은 아직 지켜지지 않았다.",
-	africa = "나일 강 건너에서 온 봉인된 꾸러미를 연다. 낯선 석판이 지도 위의 자리를 기다린다.",
+	europe = "런던 부두에서 엘리자베스의 인장이 찍힌 장부가 도착했다. 코펜하겐으로 보낼 양모 옆에서 장부의 마지막 줄만 비어 있었다.",
+	east_asia = "나가사키에서 오사카행 구리를 세던 교관이 새벽 종을 한 번 더 울렸다. 노부나가의 문장이 찍힌 돛 하나가 이미 바깥 바다에 떠 있었다.",
+	new_world = "카야오에서 과야킬로 보낼 면포에 돌가루가 묻어 있었다. 파차쿠텍의 고갯길 지도에서는 마지막 계단이 지워져 있었다.",
+	middle_east = "아덴 향료 창고의 향이 모카행 선창까지 번졌다. 해협으로 나가는 두 배 가운데 한 배만 술레이만의 인장을 내보였다.",
+	southeast_asia = "말라카에서 정향 자루가 실리자 싱가포르행 상선이 닻을 들었다. 쩐흥다오의 호위 신호는 해안에 하나도 올라오지 않았다.",
+	africa = "알렉산드리아에서 튀니스행 대추야자 사이로 얇은 석판 하나가 떨어졌다. 한니발의 옛 지도에 그 문양과 같은 표식이 남아 있었다.",
 }
 
 function A.stories(bc, cb, region)
@@ -105,7 +146,13 @@ function A.stories(bc, cb, region)
 	return out
 end
 
-function A.questStatus(view, id)
+function A.questStatus(view, id, quest)
+	local acquisition = view.cardAcquisition
+	local goal = acquisition and acquisition.goals and acquisition.goals[id]
+	if goal then return goal.status, goal end
+	if quest and quest.cardAcquisitionGoal then
+		return if acquisition and acquisition.prologue and view.player.portId == quest.portId then "available" else "locked", nil
+	end
 	for _, key in { "done", "active", "available" } do
 		for _, quest in (view.quests or {})[key] or {} do
 			if quest.id == id then return key, quest end
@@ -142,6 +189,10 @@ function A.catalog(ctx, view)
 	for _, q in quests.Quests do
 		if q.cardAcquisitionRegion and q.battleCardRewardId then byReward[q.battleCardRewardId] = q end
 	end
+	for cardId, route in A.Targets do
+		local quest = quests.ById[route.id]
+		if quest then byReward[cardId] = quest end
+	end
 	for bossId, cardId in cb.BOSS_CARD do
 		local boss = bosses.ById[bossId]
 		if boss and cb.def(cardId) then bossByCard[cardId] = boss end
@@ -161,16 +212,14 @@ function A.catalog(ctx, view)
 			if not grade or indexes[id] then continue end
 			local count = tonumber(owned[id]) or 0
 			local status, questView
-			if fixed then status, questView = A.questStatus(view, fixed.id) end
-			local origin, note = "unresolved", "획득처 준비 중"
+			if fixed then status, questView = A.questStatus(view, fixed.id, fixed) end
+			local origin, note = "unresolved", "전투 정의 · 소장 획득처 미확인"
 			if d.archiveOnly then
 				origin, note = "archive", "기록 전용 · 획득 불가"
 			elseif fixed then
 				origin, note = "quest", fixed.name
 			elseif boss then
 				origin, note = "boss", boss.name .. " 격파 · 확정 지급"
-			elseif cb.isBasicReward(id) then
-				origin, note = "basic", "카드 상자 후보 · 확정 경로 준비 중"
 			elseif chance[id] then
 				origin, note = "chance", chance[id]
 			end
@@ -181,16 +230,18 @@ function A.catalog(ctx, view)
 				questStatus = status, progress = questView and questView.progress,
 				amount = fixed and fixed.amount, portId = fixed and fixed.portId or (boss and boss.portIds[1]),
 				route = fixed and A.ByQuest[fixed.id],
-				bossId = boss and boss.id,
+				bossId = boss and boss.id, goal = fixed and fixed.cardAcquisitionGoal == true,
 			})
 		end
 	end
+	local shownLeaders = {}
 	for _, f in bc.FactionOrder do
 		if f == "lost" then continue end
 		local fac = bc.Factions[f]
 		for _, id in fac.leaders or {} do
 			local d = bc.Leaders[id]
 			if not d then continue end
+			shownLeaders[id] = true
 			local eligible = faction == f
 			local default = id == fac.leader
 			table.insert(rows, {
@@ -199,6 +250,12 @@ function A.catalog(ctx, view)
 				note = if default then "이 진영의 기본 지도자 · 퀘스트 보상 아님" else "이 진영에서 선택 가능 · 퀘스트 보상 아님",
 				eligible = eligible, selected = eligible and (playerLeader or fac.leader) == id,
 			})
+		end
+	end
+	for id, d in bc.Leaders do
+		if not shownLeaders[id] then
+			table.insert(rows,{id=id,name=d.name,grade="leader",region="shared",leader=true,source="archive",
+				note="전투 상황 전용 · 수집 지도자가 아님",eligible=false,selected=false})
 		end
 	end
 	local priority = { quest = 1, boss = 2, default = 3, faction = 4, chance = 5, basic = 6, unresolved = 7, archive = 8 }

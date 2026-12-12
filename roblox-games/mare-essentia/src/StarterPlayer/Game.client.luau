@@ -4028,8 +4028,14 @@ function H.openCardAcquisition(region, node, tab, questId)
 		CB = cb, BC = bc, Ports = PortData, Quests = quests, Bosses = require(Shared:WaitForChild("Bosses")),
 		AssetIds = AssetIds, initialRegion = region, initialNode = node, initialTab = tab, initialQuest = questId,
 		view = function() return view end, close = close,
-		site = function(id)
-			for _, site in (view and view.sites) or {} do if site.id == id then return site end end
+		site = function(id, quest)
+			for _, site in (view and view.sites) or {} do
+				if site.id == id then
+					local resolved = table.clone(site)
+					resolved.cardAcquisition = site.cardAcquisitions and site.cardAcquisitions[quest]
+					return resolved
+				end
+			end
 			for _, site in require(Shared:WaitForChild("Sites")).Sites do if site.id == id then return site end end
 		end,
 		activityIcon = function(parent, key)
@@ -12502,9 +12508,10 @@ function H.startField(s, acquisition)
 	for _, site in (view and view.sites or {}) do
 		if site.id == s.id then s = site break end
 	end
-	if acquisition and s.cardAcquisition then
+	local activeField = acquisition and s.cardAcquisitions and s.cardAcquisitions[acquisition.id]
+	if activeField then
 		s = table.clone(s)
-		s.observableCards, s.fieldStory, s.fieldCheckpoint = { s.cardAcquisition.observation }, nil, nil
+		s.observableCards, s.fieldStory, s.fieldCheckpoint = {activeField.observation}, nil, nil
 	end
 	-- [연결맵] 서버가 준 현재 항구 탐험지 순서에서 앞뒤의 입장 가능한 지도만 제안한다.
 	-- 기존 하나의 진행 기록을 보호하기 위해 현재 지도의 정산 이후에만 이동한다.

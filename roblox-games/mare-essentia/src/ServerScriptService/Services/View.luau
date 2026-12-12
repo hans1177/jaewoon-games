@@ -737,9 +737,10 @@ return function(D, S)
 				})
 				-- 일반 발견을 완료한 기존 선장도 현장 의뢰일 때만 기존 지상맵을 다시 방문한다.
 				for id in state.quests.active do
-					if S.Quest.cardGroundRoute(state, id, site.id) then
-						view.sites[#view.sites].cardAcquisition = { id = id, locked = S.Discovery.siteBaseBlockReason(state, site), observation = site.pool[1] }
-						break
+					if S.Quest.cardGroundRoute(state,id,site.id) then
+						local display = view.sites[#view.sites]
+						display.cardAcquisitions = display.cardAcquisitions or {}
+						display.cardAcquisitions[id] = {id=id,locked=S.Discovery.siteBaseBlockReason(state,site),observation=site.pool[1]}
 					end
 				end
 			end
@@ -805,6 +806,14 @@ return function(D, S)
 
 		-- 퀘스트
 		view.quests = { active = {}, available = {}, doneCount = 0, otherPortDeliver = 0, done = {} }
+		local goals = {}
+		view.cardAcquisition = { goals = goals, prologue = state.quests.done["pr_" .. tostring(state.nationId) .. "_4"] == true }
+		for id, active in state.quests.active do
+			local quest = D.Quests.ById[id]
+			if quest and quest.cardAcquisitionGoal then
+				goals[id] = { status = "active", progress = active.delivered }
+			end
+		end
 		-- 입문 진행률은 기존 완료 기록에서만 계산한다. 별도 저장 없음.
 		do
 			local total, done = 0, 0
@@ -822,7 +831,9 @@ return function(D, S)
 		for id in state.quests.done do
 			view.quests.doneCount += 1
 			local dq = D.Quests.ById[id]
-			if dq then
+			if dq and dq.cardAcquisitionGoal then
+				goals[id] = { status = "done", progress = dq.amount }
+			elseif dq then
 				local _, ending = S.Quest.storyOf(dq)
 				-- [장 완료·결과 연출] 장 제목과 그 장의 마지막 단계인지(다음 단계 없음) 함께 보낸다.
 				local chapterName = dq.chapter or (string.find(dq.summary or "", " — ", 1, true) and string.sub(dq.summary, 1, (string.find(dq.summary, " — ", 1, true) :: number) - 1)) or nil

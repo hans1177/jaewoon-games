@@ -72,13 +72,14 @@ end
 
 local function routeLine(row, view, ports)
 	if row.leader then
-		return if row.selected then "현재 선택" elseif row.eligible then "선택 가능" else "해당 진영 전용", row.note
+		return if row.source == "archive" then "전투 상황 전용" elseif row.selected then "현재 선택" elseif row.eligible then "선택 가능" else "해당 진영 전용", row.note
 	end
 	local prefix = if row.owned > 0 then "보유 " .. row.owned .. "장" else "미보유"
 	local portDef = row.portId and ports.Ports[row.portId]
 	local port = portDef and " · " .. portDef.name or ""
 	if row.source == "quest" then
-		if row.questStatus == "done" then prefix ..= " · 퀘스트 완료"
+		if row.goal and row.owned > 0 then prefix ..= " · 소장 완료"
+		elseif row.questStatus == "done" then prefix ..= " · 퀘스트 완료"
 		elseif row.questStatus == "active" then prefix ..= string.format(" · 진행 %d/%d", row.progress or 0, row.amount or 1)
 		elseif row.questStatus == "available" then prefix ..= " · 수락 가능"
 		elseif view.player and row.portId ~= view.player.portId then prefix ..= " · 지정 항구 필요"
@@ -88,8 +89,9 @@ local function routeLine(row, view, ports)
 	return prefix, row.note .. port
 end
 
-local MAP_POINTS = { {0.10,0.68},{0.29,0.40},{0.48,0.67},{0.68,0.29},{0.88,0.48} }
-local ICONS = { {"nav","⛵"}, {"tradeg","⚖"}, {"explore","⛰"}, {"war","⚔"}, {"gwent","♜"} }
+local LONG_POINTS = { {0.10,0.68},{0.29,0.40},{0.48,0.67},{0.68,0.29},{0.88,0.48} }
+local SHORT_POINTS = { {0.13,0.68},{0.48,0.43},{0.86,0.61} }
+local ICONS = { Voyage={"nav","⛵"}, Cargo={"tradeg","⚖"}, Ground={"explore","⛰"}, Naval={"war","⚔"}, Duel={"gwent","♜"} }
 local function connect(parent, a, b, tint)
 	-- Pixel-space rotation is recalculated after Roblox lays out the map at its actual aspect ratio.
 	local f = block(parent, "RouteConnector", UDim2.new(), UDim2.new(), tint)
@@ -128,19 +130,22 @@ local function pathBlock(list, row, view, ctx, accent, compact, picker)
 	picker(map)
 	local here = view.player and view.player.portId
 	local done, active = row.questStatus == "done", row.questStatus == "active"
-	local progress = if done then A.Completed else if active then (row.progress or 0) else 0
+	local steps = A.steps(route)
+	local finish = #steps
+	local mapPoints = if finish == 3 then SHORT_POINTS else LONG_POINTS
+	local progress = if done then finish else if active then (row.progress or 0) else 0
 	local origin, relay = ctx.Ports.Ports[route.port].name, ctx.Ports.Ports[route.relay].name
 	local good = ctx.Ports.Goods[route.good].name
-	local site = ctx.site(route.site)
+	local site = ctx.site(route.site,row.questId)
 	local leader = ctx.BC.Leaders[route.leader]
 	local descriptions = {
-		{ "항해", origin .. "에서 " .. relay .. "까지 항해" },
-		{ "교역", string.format("%s에 %s %d개 납품", relay, good, route.qty) },
-		{ "지상 탐험", (site and site.name or relay) .. " 탐험 후 귀환" },
-		{ "해전", route.enemy .. (route.hunt == "smuggler" and " 나포" or "") },
-		{ "진영 대결", origin .. " · " .. leader.name .. " 덱에 1승" },
+		Voyage = { "항해", origin .. "에서 " .. relay .. "까지 항해" },
+		Cargo = { "교역", string.format("%s에 %s %d개 납품", relay, good, route.qty) },
+		Ground = { "지상 탐험", (site and site.name or relay) .. " 탐험 후 귀환" },
+		Naval = { "해전", route.enemy .. (route.hunt == "smuggler" and " 나포" or "") },
+		Duel = { "진영 대결", origin .. " · " .. leader.name .. " 덱에 1승" },
 	}
-	for i=1,4 do connect(map, MAP_POINTS[i], MAP_POINTS[i+1], if progress > i then GOOD else EDGE) end
+	for i=1,finish-1 do connect(map,mapPoints[i],mapPoints[i+1],if progress >= i then GOOD else EDGE) end
 	local status = label(rights, "", UDim2.fromOffset(7,3), UDim2.new(1,-14,0,21), 14, true, GOOD)
 	local details = label(rights, "", UDim2.fromOffset(7,25), UDim2.new(1,-14,0,if compact then 24 else 62), 14, true)
 	local footer = label(strip, "확정 보상 · " .. row.name, UDim2.new(0, 8, 1, -29), UDim2.new(1, -16, 0, 27), 13, false, PALE)
@@ -148,9 +153,10 @@ local function pathBlock(list, row, view, ctx, accent, compact, picker)
 	local strokes = {}
 	local function pick(i)
 		for n, stroke in strokes do stroke.Enabled = n == i end
-		local current = (not done and i == math.min(progress + 1, 5))
-		status.Text = if done and i == 5 then "획득 완료" elseif progress >= i then "완료" elseif current then "지금 할 일" else "앞 단계 필요"
-		details.Text = descriptions[i][2]
+		local stage = steps[i]
+		local current = (not done and i == math.min(progress + 1, finish))
+		status.Text = if done and i == finish then "획득 완료" elseif progress >= i then "완료" elseif current then "지금 할 일" else "앞 단계 필요"
+		details.Text = descriptions[stage][2]
 		actionFn = nil
 		local caption = ""
 		local function go(id)
@@ -158,51 +164,53 @@ local function pathBlock(list, row, view, ctx, accent, compact, picker)
 			actionFn = function() ctx.onNavigate(id, row.region, i, row.questId) end
 		end
 		if current then
-			if progress == A.Completed then
+			if progress == finish then
 				caption, actionFn = "보상 받기", function() ctx.onRouteAction("Claim", row, i) end
-			elseif i == 1 then
+			elseif stage == "Voyage" then
 				if not active then
-					if here ~= route.port then go(route.port)
+					if row.goal and row.owned > 0 then details.Text = "이미 보유한 카드예요"
+					elseif here ~= route.port then go(route.port)
 					elseif row.questStatus == "available" then
 						caption, actionFn = "항로 시작", function() ctx.onRouteAction("Accept", row, i) end
 					else details.Text = "시작 국가의 서막 완료 후 진행" end
 				elseif here == route.port then go(route.relay)
 				else go(route.port) end
-			elseif i == 5 then
+			elseif stage == "Duel" then
 				if here == route.port then
 					caption, actionFn = "대결 시작", function() ctx.onDuel(row.questId, row.region, i) end
 				else go(route.port) end
 			elseif here ~= route.relay then go(route.relay)
-			elseif i == 2 then
+			elseif stage == "Cargo" then
 				caption, actionFn = "납품하기", function() ctx.onRouteAction("CardAcquisitionDeliver", row, i) end
-			elseif i == 3 then
+			elseif stage == "Ground" then
 				local info = site and site.cardAcquisition
 				if info and info.locked then details.Text = info.locked
 				elseif info and info.id == row.questId then
 					caption, actionFn = "지상맵 입장", function() ctx.onGround(site, row.region, i) end
 				end
-			elseif i == 4 then
+			elseif stage == "Naval" then
 				caption, actionFn = "해상맵 출격", function() ctx.onRouteAction("Hunt", row, i) end
 			end
 		end
-		if i == 5 and progress == A.Completed and not done then status.Text = "보상 수령 가능" end
+		if i == finish and progress == finish and not done then status.Text = "보상 수령 가능" end
 		actionButton.Text, actionButton.Visible = caption, actionFn ~= nil
 	end
-	for i, xy in MAP_POINTS do
-		local finished, ready = progress >= i, not done and i == math.min(progress+1,5)
+	for i, xy in mapPoints do
+		local stage = steps[i]
+		local finished, ready = progress >= i, not done and i == math.min(progress+1,finish)
 		local p = button(map, "RewardActivity_" .. i, "", UDim2.fromScale(xy[1],xy[2]), UDim2.fromOffset(45,45),
 			if finished then Color3.fromRGB(43,80,60) elseif ready then accent else Color3.fromRGB(57,64,64), function() pick(i) end)
 		p.AnchorPoint = Vector2.new(0.5,0.5)
 		round(p,23)
-		local used = ctx.activityIcon and ctx.activityIcon(p, ICONS[i][1])
+		local used = ctx.activityIcon and ctx.activityIcon(p, ICONS[stage][1])
 		if not used then
-			local symbol = label(p, ICONS[i][2], UDim2.new(), UDim2.fromScale(1,1), 25, true)
+			local symbol = label(p, ICONS[stage][2], UDim2.new(), UDim2.fromScale(1,1), 25, true)
 			symbol.TextXAlignment = Enum.TextXAlignment.Center
 		end
 		local badge = label(p, if finished then "✓" elseif ready then "•" else "–", UDim2.new(1,-14,1,-14), UDim2.fromOffset(16,16), 12, true)
 		badge.TextXAlignment, badge.BackgroundTransparency, badge.BackgroundColor3 = Enum.TextXAlignment.Center, 0, BACK
 		round(badge,8)
-		local tag = label(map, descriptions[i][1], UDim2.new(xy[1],-34,xy[2],24), UDim2.fromOffset(68,19), 12, true)
+		local tag = label(map, descriptions[stage][1], UDim2.new(xy[1],-34,xy[2],24), UDim2.fromOffset(68,19), 12, true)
 		tag.TextXAlignment = Enum.TextXAlignment.Center
 		local stroke = Instance.new("UIStroke")
 		stroke.Enabled, stroke.ApplyStrokeMode = false, Enum.ApplyStrokeMode.Border
@@ -213,7 +221,7 @@ local function pathBlock(list, row, view, ctx, accent, compact, picker)
 		if actionFn then actionFn() end
 	end)
 	pick(if ctx.initialRegion == row.region and type(ctx.initialNode) == "number" and strokes[ctx.initialNode]
-		then math.max(ctx.initialNode, math.min(progress + 1, 5)) else math.min(progress + 1, 5))
+		then math.max(ctx.initialNode, math.min(progress + 1, finish)) else math.min(progress + 1, finish))
 end
 
 function Window.mount(root, ctx)
@@ -226,6 +234,7 @@ function Window.mount(root, ctx)
 	local grade, page, tab = "all", 1, ctx.initialTab or "quests"
 	local initialRoute = ctx.initialQuest and A.ByQuest[ctx.initialQuest]
 	local storyKey = initialRoute and initialRoute.story
+	local targetQuest = initialRoute and initialRoute.goal and initialRoute.id
 	local shell = block(root, "CardAcquisitionCentre", UDim2.new(), UDim2.fromScale(1, 1), BACK)
 	local header = block(shell, "CardAcquisitionHeader", UDim2.new(), UDim2.new(1, 0, 0, 55), PANEL)
 	label(header, "카드 획득", UDim2.fromOffset(12, 0), UDim2.new(1, -104, 1, 0), 24, true)
@@ -262,7 +271,7 @@ function Window.mount(root, ctx)
 		for i, key in regions do
 			local b = button(rail, "CardRegion_" .. key, A.RegionNames[key], UDim2.new(), UDim2.new(1, -6, 0, 44),
 				if key == region then COLORS[key] or GOLD else PANEL, function()
-				region, page, storyKey = key, 1, nil
+				region, page, storyKey, targetQuest = key, 1, nil, nil
 				draw()
 			end)
 			b.LayoutOrder = i
@@ -303,7 +312,7 @@ function Window.mount(root, ctx)
 				round(flyout,6)
 				for i, story in choices do
 					local child = button(flyout,"StoryChannel_"..story.key,story.name,UDim2.fromOffset(4,(i-1)*73+2),UDim2.new(1,-9,0,69),PANEL,function()
-						storyKey,page = story.key ~= "" and story.key or nil,1
+						storyKey,page,targetQuest = story.key ~= "" and story.key or nil,1,nil
 						draw()
 					end)
 					child.ZIndex = 25
@@ -337,7 +346,7 @@ function Window.mount(root, ctx)
 				if grade == filter[1] then accent else PANEL,function() grade,page=filter[1],1; draw() end)
 		end
 		-- The region path is a short connected sequence, separate from the reference cards below.
-		local routeQuest = if series then (series.route and series.route.id) else A.questId(region)
+		local routeQuest = targetQuest or (if series then (series.route and series.route.id) else A.questId(region))
 		if storyKey == "bosses" then
 			local f = block(list,"IndependentBossActivities",UDim2.new(),UDim2.new(1,-5,0,188),PANEL)
 			f.LayoutOrder = -5
@@ -388,7 +397,7 @@ function Window.mount(root, ctx)
 		end
 		for i = (page - 1) * PAGE_SIZE + 1, math.min(#rows, page * PAGE_SIZE) do
 			local row = rows[i]
-			local box = block(list, "CardAcquisition_" .. row.id, UDim2.new(), UDim2.new(1, -5, 0, 100), PANEL)
+			local box = block(list, "CardAcquisition_" .. (if row.leader then "leader_" else "battle_") .. row.id, UDim2.new(), UDim2.new(1, -5, 0, 100), PANEL)
 			box.LayoutOrder = i
 			round(box, 6)
 			local asset = if row.leader then ctx.leaderArt(row.id) else ctx.cardArt(row.id)
@@ -399,7 +408,13 @@ function Window.mount(root, ctx)
 			label(box, status, UDim2.fromOffset(indent, 34), UDim2.new(1, -indent - 6, 0, 19), 14, true, (row.owned or 0) > 0 and GOOD or PALE)
 			label(box, detail, UDim2.fromOffset(indent, 54), UDim2.new(1, -indent - (if row.questId then 83 else 6), 0, 40), 14, false)
 			if row.questId then
-				button(box, "OpenActualQuest", "일지", UDim2.new(1, -74, 0, 54), UDim2.fromOffset(67, 42), accent, function() ctx.onQuest(row.questId) end)
+				button(box, "OpenActualQuest", if row.goal then "목표" else "항로", UDim2.new(1,-74,0,54), UDim2.fromOffset(67,42),accent,function()
+					targetQuest = row.questId
+					draw()
+					local current = pane:FindFirstChild("RegionalAcquisitionPage")
+					local currentList = current and current:FindFirstChild("CardAcquisitionList")
+					if currentList then currentList.CanvasPosition = Vector2.zero end
+				end)
 			end
 		end
 		local nav = block(main, "AcquisitionPages", UDim2.new(0, 0, 1, -46), UDim2.new(1, 0, 0, 43), BACK)

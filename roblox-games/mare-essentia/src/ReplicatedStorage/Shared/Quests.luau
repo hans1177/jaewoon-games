@@ -27,6 +27,7 @@ export type Quest = {
 	rewardCardId: string?, -- 완료 보상으로 받는 도감 카드
 	battleCardRewardId: string?, -- 실제 전투 카드 정액 보상 (대륙 도전 전용)
 	cardAcquisitionRegion: string?,
+	cardAcquisitionGoal: boolean?,
 	strand: string?, -- 스토리 갈래: main(서막) | companion(동료) | history(역사) | person(인물)
 	story: string?, -- 왜 이 일을 하는가 (이야기)
 	routeId: string?, -- 10대 이야기 항로의 안정된 식별자
@@ -841,6 +842,18 @@ end
 local ById: { [string]: Quest } = {}
 for _, q in Quests do
 	ById[q.id] = q
+end
+-- Card-centre goals reuse the persisted ById contract without flooding the ordinary journal, offers or auto payouts.
+local NativeBoard = require(script.Parent.BoardingCards)
+local NativeBook = require(script.Parent.CardBook)
+for _, route in CardAcquisition.buildTargets(NativeBoard, NativeBook) do
+	ById[route.id] = {
+		id = route.id, name = route.name, summary = "카드 획득 목표 항로",
+		kind = "duel_leader", amount = #CardAcquisition.steps(route), portId = route.port,
+		leaderId = route.leader, duelFaction = route.duelFaction or route.region,
+		cardAcquisitionRegion = route.region, cardAcquisitionGoal = true, battleCardRewardId = route.reward,
+		afterPrologue = true, rewardCoins = 0, rewardFame = 0, rewardXp = 0,
+	} :: Quest
 end
 
 -- [퀘스트 난이도 1~5단] 기존 완료 조건·보상·저장 키를 바꾸지 않고 실제 목표 규모를 기준으로 분류한다.

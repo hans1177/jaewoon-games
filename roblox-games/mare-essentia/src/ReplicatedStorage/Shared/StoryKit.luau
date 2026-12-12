@@ -100,8 +100,10 @@ function K.duelFoe(D: any, state: any, questId: any): any
 	if not quest or quest.kind ~= "duel_leader" or not state.quests.active[quest.id] then
 		return nil
 	end
-	if quest.cardAcquisitionRegion and (state.quests.done[quest.id] or state.portId ~= quest.portId
-		or state.quests.active[quest.id].delivered ~= D.Quests.CardAcquisition.Duel) then
+	local acq = quest.cardAcquisitionRegion and D.Quests.CardAcquisition
+	local route = acq and acq.ByQuest[quest.id]
+	if acq and (not route or state.quests.done[quest.id] or state.portId ~= quest.portId
+		or state.quests.active[quest.id].delivered ~= acq.step(route,"Duel")) then
 		return nil
 	end
 	local B = D.BoardingCards
@@ -110,7 +112,6 @@ function K.duelFoe(D: any, state: any, questId: any): any
 	if not leader or not faction or not B.Factions[faction] then
 		return nil
 	end
-	local route = quest.cardAcquisitionRegion and D.Quests.CardAcquisition.ByQuest[quest.id]
 	local theme = route and route.story and B.StorySeries[route.reward]
 	local storyDeck
 	if theme then
