@@ -14543,6 +14543,7 @@ do
 					end
 					local sc = table.remove(pending, 1)
 					local isStart = sc.kind == "start"
+					local firstStation = isStart and sc.questId == "intro_tavern_2"
 					local isChron = sc.kind == "chronicle"
 					local ok, err = pcall(playStory, {
 						id = "quest_" .. tostring(sc.name), title = tostring(sc.name),
@@ -14551,9 +14552,9 @@ do
 						-- [연출씬] 목적지 항로·분위기·길이·수락 도장
 						portId = sc.portId, mood = sc.mood, long = sc.long == true, questKind = sc.kind,
 						lines = if isChron then sc.lines else sentences(tostring(sc.text or "")),
-						choices = { { text = if isChron then "기록을 마친다" elseif isStart then "알겠다, 맡아 보자" else "마음에 새긴다", index = 1 } },
+						choices = { { text = if firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "알겠다, 맡아 보자" else "마음에 새긴다", index = 1 } },
 						submit = function()
-							return { ok = true, message = if isChron then (tostring(sc.summary or "") .. "\n(서재에서 관찰 노트로 논문을 쓸 수 있어요)") elseif isStart then (tostring(sc.summary or "") .. "\n(저널에서 진행 상황을 볼 수 있어요)") else "이야기를 일지에 적었다. (저널에서 다시 읽을 수 있어요)" }
+							return { ok = true, message = if firstStation then "동료 한 명의 자리를 정하면 첫 배치 의뢰가 끝나요." elseif isChron then (tostring(sc.summary or "") .. "\n(서재에서 관찰 노트로 논문을 쓸 수 있어요)") elseif isStart then (tostring(sc.summary or "") .. "\n(저널에서 진행 상황을 볼 수 있어요)") else "이야기를 일지에 적었다. (저널에서 다시 읽을 수 있어요)" }
 						end,
 					})
 					if not ok then warn("[Game] 이야기 재생 오류:", err) end
@@ -16332,6 +16333,13 @@ do
 		local g = overlayGui("QuestResult", 72)
 		local graduation = d.receipt and d.receipt.starterGraduation
 		local chapterEnd = d.chapterEnd == true or graduation ~= nil
+		local firstStation = d.id == "intro_tavern_2"
+		local nextGuild
+		if firstStation then
+			for _, quest in (view and view.quests and view.quests.available) or {} do
+				if quest.id == "intro_guild_1" then nextGuild = quest; break end
+			end
+		end
 		local chapterTitle = if graduation == "all" then "신임 선장 전체 입문 과정" elseif graduation == "basic" then "신임 선장 기본 항해 과정" else d.chapter
 		local grade = if d.id then math.clamp(math.floor(tonumber(d.grade) or 1), 1, 5) else 0
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
@@ -16404,7 +16412,7 @@ do
 			end
 		end
 		local chapterArt = if chapterEnd then AssetIds["CardArt/ui_banner_chapter"] else nil
-		local heading = if d.boss then "보스 격파 · " .. tostring(d.name) elseif d.naval then (if d.naval.outcome == "a" then "해전 승리" elseif d.naval.outcome == "b" then "해전 패배" elseif d.naval.outcome == "fled" then "후퇴 성공" else "해전 무승부") .. " · " .. tostring(d.name) elseif d.field then "탐험 귀환 · " .. tostring(d.name) elseif chapterEnd then tostring(chapterTitle) .. (if graduation then " 수료!" else " 완료!") elseif d.name == "지난 이야기" then "지난 이야기" else "의뢰 완료 · " .. tostring(d.name)
+		local heading = if d.boss then "보스 격파 · " .. tostring(d.name) elseif d.naval then (if d.naval.outcome == "a" then "해전 승리" elseif d.naval.outcome == "b" then "해전 패배" elseif d.naval.outcome == "fled" then "후퇴 성공" else "해전 무승부") .. " · " .. tostring(d.name) elseif d.field then "탐험 귀환 · " .. tostring(d.name) elseif firstStation then "선원 배치 확인 · " .. tostring(d.name) elseif chapterEnd then tostring(chapterTitle) .. (if graduation then " 수료!" else " 완료!") elseif d.name == "지난 이야기" then "지난 이야기" else "의뢰 완료 · " .. tostring(d.name)
 		if chapterArt then
 			local banner = Instance.new("ImageLabel")
 			banner.Name = "ChapterCompletionBanner"
@@ -16671,7 +16679,7 @@ do
 		hint.TextXAlignment = Enum.TextXAlignment.Center
 		local epic = chapterEnd or grade >= 4
 		if not reduced and H.cinemaBars and (epic or grade == 3) then H.cinemaBars(g, if epic then 2.8 else 1.4) end
-		Sfx.play(if epic then "sfx_fanfare" else "sfx_bell", if epic then 0.55 else 0.35, 1, "sfx_card_coin")
+		Sfx.play(if epic then "sfx_fanfare" elseif firstStation then "sfx_contract_stamp" else "sfx_bell", if epic then 0.55 else 0.35, 1, "sfx_card_coin")
 		local sc = Instance.new("UIScale")
 		sc.Scale = if reduced then 1 elseif epic then 0.88 else 0.97
 		sc.Parent = shell
@@ -16694,11 +16702,21 @@ do
 			closed = true
 			if g.Parent then g:Destroy() end
 		end
-		local confirm = mkButton(shell, "확인", COLORS.gold, UDim2.new(1, -36, 0, 48), close, true)
+		local confirm = mkButton(shell, "확인", if nextGuild then COLORS.leather else COLORS.gold,
+			if nextGuild then UDim2.new(0.32, -15, 0, 48) else UDim2.new(1, -36, 0, 48), close, true)
 		confirm.Name = "QuestRewardConfirm"
 		confirm.AnchorPoint = Vector2.new(0.5, 1)
-		confirm.Position = UDim2.new(0.5, 0, 1, -11)
-		confirm.TextSize = 22
+		confirm.Position = UDim2.new(if nextGuild then 0.18 else 0.5, 0, 1, -11)
+		confirm.TextSize = if nextGuild then 17 else 22
+		if nextGuild then
+			local nextBtn = mkButton(shell, "길드 서기에게 가기", COLORS.gold, UDim2.new(0.63, -18, 0, 48), function()
+				if closed then return end
+				close()
+				H.goAdvice("market", {quest = nextGuild})
+			end, true)
+			nextBtn.Name, nextBtn.AnchorPoint = "QuestNextCommission", Vector2.new(1, 1)
+			nextBtn.Position = UDim2.new(1, -14, 1, -11)
+		end
 	end
 
 	-- 새로 끝난 퀘스트 감지(첫 화면은 기준선) → 결과 장면을 차례로
