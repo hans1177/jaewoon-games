@@ -131,6 +131,14 @@ local function seeded(id)
 	return Random.new(h)
 end
 
+-- [등록 항구 재질] 기존 원본 맵에는 손대지 않고 재질 이름과 바탕 재질이 모두 맞을 때만 적용한다.
+function PortScene.applyRegisteredPortMaterial(part, name)
+	if part.MaterialVariant ~= "" then return end
+	if game:GetService("MaterialService"):GetMaterialVariant(part.Material, name) then
+		part.MaterialVariant = name
+	end
+end
+
 local function part(parent, size, cf, color, material, shape)
 	local p = Instance.new("Part")
 	p.Anchored = true
@@ -828,6 +836,10 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 					for _, child in p:GetChildren() do
 						if child:IsA("SpecialMesh") then child.VertexColor = Vector3.new(1, 1, 1) end
 					end
+					if not sa and (kind == "Town" or kind == "Castle") then
+						if material == Enum.Material.Plaster then PortScene.applyRegisteredPortMaterial(p, "MareHarborPlaster")
+						elseif material == Enum.Material.WoodPlanks then PortScene.applyRegisteredPortMaterial(p, "MareHarborTimber") end
+					end
 					restoredSurfaces += 1
 				elseif kind == "Town" and sa and p.MaterialVariant == ""
 					and not (p:IsA("MeshPart") and p.TextureID ~= "") then
@@ -899,7 +911,7 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 			error("비정상적인 모델 배율")
 		end
 		-- ScaleTo는 절대 배율이다. 수입 원본 모델이 이미 가진 배율을 비충돌 원경에도 반영한다.
-		local scale = if isAnimal or distantBackdrop then m:GetScale() * ratio else ratio
+		local scale = m:GetScale() * ratio
 		if scale ~= scale or scale <= 0 or scale == math.huge then error("비정상적인 모델 배율") end
 		m:ScaleTo(scale)
 		if isAnimal or distantBackdrop then
@@ -920,7 +932,8 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		-- [동물 발바닥·건축 기초 접지] 투명한 루트/보조 경계가 아니라 보이는 부품의 회전된 최저점을 사용한다.
 		-- 기존 필지의 지정 높이만 맞춘다. 완성형 주택의 내부 층고, 처마, 충돌 및 원래 배치 XZ는 유지한다.
 		local groundArchitecture = kind == "Town" and (
-			(solid == true and (asset:find("house", 1, true) ~= nil or asset == "eastasia-base"))
+			(solid == true and (asset:find("house", 1, true) ~= nil or asset == "eastasia-base"
+				or asset:find("_bld_", 1, true) ~= nil or asset:find("_landmark_full", 1, true) ~= nil))
 			or asset == "eastasia-stairs" or asset == "eastasia-column-base")
 		local visibleBottomY = math.huge
 		if isAnimal or groundArchitecture then
@@ -935,7 +948,8 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 			end
 		end
 		local bottom = Vector3.new(center.Position.X,
-			if visibleBottomY < math.huge then visibleBottomY else center.Position.Y - size.Y / 2, center.Position.Z)
+			if visibleBottomY < math.huge then visibleBottomY else center.Position.Y - (math.abs(center.RightVector.Y) * size.X
+				+ math.abs(center.UpVector.Y) * size.Y + math.abs(center.LookVector.Y) * size.Z) * 0.5, center.Position.Z)
 		m:PivotTo(CFrame.new(bottomPosition - bottom) * m:GetPivot())
 		if kind == "People" then
 			Pose.relaxArms(m)
@@ -2115,6 +2129,7 @@ local function strip(folder, style, cx, cz, sx, sz)
 			p.Color = p.Color:Lerp(Color3.fromRGB(218, 227, 232), 0.38)
 		end
 	end
+	if p.Material == Enum.Material.Cobblestone then PortScene.applyRegisteredPortMaterial(p, "MareHarborCobble") end
 end
 
 local function smokeOn(folder, pos)
@@ -9610,11 +9625,12 @@ function PortScene.build(info, onFacility)
 	if identityGround then
 		farGround = identityGround[2]:Lerp(style.ground, 0.15)
 	end
-	if plate then
+	if plate and plate:IsA("BasePart") then
 		plate.Color = farGround
-		-- [발전도별 기존 지면 조정] 실제 땅 크기를 1~6단계별로 변경한다.
+		-- 기존 바닥과 도로·건축물의 정본 높이 Y=0을 일치시킨다.
 		plate.Size = Vector3.new(farLandWidth, plate.Size.Y, farLandDepth)
-		plate.Position = Vector3.new(farLandCenter, plate.Position.Y, 0)
+		plate.CFrame = CFrame.new(farLandCenter, -plate.Size.Y * 0.5, 0)
+		plate.Anchored, plate.CanCollide, plate.CanQuery = true, true, true
 		plate.Material = if identityGround then identityGround[1] else Enum.Material.Grass
 	else
 		-- 로블록스 기본 Baseplate가 없는 빌드: 항구 땅(서쪽)과 바다 밑바닥을 직접 만든다
@@ -9970,7 +9986,7 @@ function PortScene.build(info, onFacility)
 		info.refreshPierGeometry(info.sim)
 		-- 안전망: 어떤 이유로 땅에 틈이 생겨도 육지 구역은 보이지 않는 바닥이 받쳐 바다로 떨어지지 않는다
 		do
-			local floor = part(folder, Vector3.new(1120, 2, 2 * CITY_LIMIT_Z), CFrame.new(-520, -1, 0), Color3.new(1, 1, 1))
+			local floor = part(folder, Vector3.new(farLandWidth, 2, 2 * CITY_LIMIT_Z), CFrame.new(farLandCenter, -1, 0), Color3.new(1, 1, 1))
 			floor.Name = "SafetyFloor"
 			floor.Transparency = 1
 			floor.CanQuery = false

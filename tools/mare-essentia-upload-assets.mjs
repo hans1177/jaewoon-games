@@ -2622,6 +2622,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     const name = compressedGlb ? path.basename(f, '.glb.gz') : path.basename(f, ext);
     const sourceFileName = compressedGlb ? f.slice(0, -3) : f;
     const ownerApprovedMonsterHashes = {
+      "boss_g42.glb": "475c752998ed6b5ee82a7875b2bd69c4f60192d0209ffc44269087be0a62c25f",
       "boss_g16.glb": "d98ba40a4ecb94e3576c68fc21c6d61faf2a209d5b4a121fe2253d820baf83e7",
       "boss_g27.glb": "639cda4c335e14d6fc73e6b666f3678edd626fc1227c26ec21cb0c4ae591801a",
       "boss_g32.glb": "1c5f852ba6126b6bec99e417a1175c0f38740a4c5bf8cd7c2cca1efb2e540cf6",
@@ -2651,7 +2652,8 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         const blob = crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
         if (digest !== ownerApprovedMonsterHashes[f] || blockedHashes.has(digest)
           || proof.source !== 'owner-directed-original-monster'
-          || proof.ownerDirective !== (f === 'boss_g16.glb' ? '2026-12-12-g16-production' : '2026-12-11-monster-registration')
+          || proof.ownerDirective !== (f === 'boss_g16.glb' ? '2026-12-12-g16-production'
+            : f === 'boss_g42.glb' ? '2026-12-12-g42-production' : '2026-12-11-monster-registration')
           || proof.registrationStatus !== 'OWNER_APPROVED_REGISTRATION'
           || proof.projectOriginal !== true || proof.derived !== false || proof.sourceGitBlobSha1 !== blob
           || bytes.length < 28 || bytes.length > 20_000_000 || bytes.toString('ascii',0,4) !== 'glTF'
@@ -2882,7 +2884,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         sourceLicense=candidate;
       }
     }
-    if (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || externalR15Item || portOriginalModel || townOriginal || discoveryBird || reviewedAnimal || harborAnimalOriginal || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_')))) {
+    if (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || externalR15Item || portOriginalModel || townOriginal || discoveryBird || reviewedAnimal || harborAnimalOriginal || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || f === 'field_london_fields.glb'))) {
       try { sourceLicense = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', dir, sourceFileName + '.license.json'), 'utf8')); }
       catch (error) { if (error.code !== 'ENOENT') throw error; }
       // [검증 대기 원본 보호] 3D 도시 파생 모델은 CC0 원본 기록만 있고 검수·등록이
@@ -2895,38 +2897,53 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         console.log('SKIP_PENDING_UNVERIFIED_PORT_MODEL', f);
         continue;
       }
-      // Owner-approved project originals: exact near-sea keys only. No Studio precondition.
-      if (kind === 'Naval' && sourceLicense?.source === 'owner-directed-original-naval-scenery') {
+      // Owner-approved project originals: exact near-sea keys only. No Studio precondition; two exact new gap assets use the same guard.
+      const originalFieldBackdrop = kind === 'Terrain' && f === 'field_london_fields.glb';
+      const originalNavalBackdrop = kind === 'Naval' && sourceLicense?.source === 'owner-directed-original-naval-scenery';
+      if (originalNavalBackdrop || originalFieldBackdrop || (kind === 'Naval' && f === 'sea_north_sea_far.glb')) {
         const allowed = new Set(['sea_baltic_near.glb', 'sea_biscay_near.glb', 'sea_arabian_near.glb', 'sea_malacca_near.glb', 'sea_caribbean_near.glb', 'sea_japan_sea_near.glb', 'sea_malabar_near.glb', 'sea_north_atlantic_america_near.glb', 'sea_pacific_south_america_near.glb']);
         const ownerApprovedBackdropBatch = new Set(["sea_malacca_far.glb","sea_red_sea_far.glb","sea_brazil_far.glb","sea_brazil_mid.glb","sea_cape_far.glb","sea_cape_mid.glb","sea_caribbean_far.glb","sea_channel_far.glb","sea_gulf_mexico_far.glb","sea_med_east_far.glb","sea_med_east_mid.glb","sea_med_west_far.glb","sea_north_pacific_far.glb","sea_pacific_south_america_far.glb","sea_south_china_far.glb","sea_south_pacific_far.glb"]);
-        const westAfricaParent = sourceLicense.originalFiles?.[0];
-        const exactWestAfricaLod = sourceFileName === 'sea_west_africa_near.glb'
+        // Existing naval originals: exact owner-approved optimized variants, retaining parent provenance.
+        const approvedNavalLod = {
+          "sea_west_africa_near.glb": ["5e9abb4dfbf090a2809f216cc91ba057c0324ce4fc708d1120f093e085a875fe","e1fcb13eeb02e132e8a57f406176683a52bd4b85","db8c80bd6cb6fa7686771420d1555af98a501b31c8eaa11e3fa6de07c57edae8","e1dba1b99759e1052843ba2d84c1c3629a63ccf9"],
+          "sea_med_east_near.glb": ["25bbfc824933a0b85a9cfd28b807136aa1c983219278f83076fa66e2d5b1d715","7de9278f906d4068d6d1450fe0fa0b052f415bf5","b3cc8b88438690b20a40a14489bd50d126d4f68566a791f20bd4f6a55a5b16c1","13dff67de9f042d703e125817b7ec9cf990e6bb6"],
+          "sea_atlantic_islands_near.glb": ["f805ef2dc3b8954bd5bc7f2a42a068516486e418c303002ab8cd34678bae4081","caafb6d0102e6bb069e041d916f70020ac0f0528","8f48b149ff18bd4fdf7c77a079ea7680fed65ce0931887e19f06d6354928fc5a","098ffef1aa2c9bc2bfb261b0905b69cb9157fe22"],
+          "sea_gulf_mexico_near.glb": ["a1028eb66f09699f974e347a0f502ffeae07f6990436e2bbb3e2b1fa6854feb9","46e79efba4f29f2d1985a1c4dc0b7517ddf61ad7","25e7724965a10dc23e3dccd7d13e24331020902678630f5ddc97dd32e48b801c","981731e873e78761d5e7ff9025ca47b42688d705"],
+        }[sourceFileName];
+        const lodParent = sourceLicense?.originalFiles?.[0];
+        const lodParentPath = path.join(ROOT, 'assets', 'inbox-hold', 'Naval', sourceFileName);
+        const exactNavalLod = originalNavalBackdrop && !!approvedNavalLod
           && sourceLicense.ownerDirective === '2026-12-12-battle-backdrop-registration'
           && sourceLicense.derived === true && sourceLicense.originalFiles?.length === 1
-          && sourceLicense.sourceSha256 === '5e9abb4dfbf090a2809f216cc91ba057c0324ce4fc708d1120f093e085a875fe'
-          && sourceLicense.sourceGitBlobSha1 === 'e1fcb13eeb02e132e8a57f406176683a52bd4b85'
-          && westAfricaParent?.repositoryPath === 'roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_west_africa_near.glb'
-          && westAfricaParent?.sha256 === 'db8c80bd6cb6fa7686771420d1555af98a501b31c8eaa11e3fa6de07c57edae8'
-          && westAfricaParent?.gitBlobSha1 === 'e1dba1b99759e1052843ba2d84c1c3629a63ccf9'
-          && westAfricaParent?.license === 'PROJECT_ORIGINAL_ART';
-        if (exactWestAfricaLod) {
-          const parentFile = path.join(ROOT, 'assets', 'inbox-hold', 'Naval', 'sea_west_africa_near.glb');
-          const parentBytes = await fs.readFile(parentFile);
-          if (blockedPaths.has(parentFile) || blockedHashes.has(westAfricaParent.sha256)
-              || crypto.createHash('sha256').update(parentBytes).digest('hex') !== westAfricaParent.sha256
-              || crypto.createHash('sha1').update('blob ' + parentBytes.length + '\0').update(parentBytes).digest('hex') !== westAfricaParent.gitBlobSha1) {
+          && sourceLicense.sourceSha256 === approvedNavalLod[0]
+          && sourceLicense.sourceGitBlobSha1 === approvedNavalLod[1]
+          && lodParent?.repositoryPath === 'roblox-games/mare-essentia/assets/inbox-hold/Naval/' + sourceFileName
+          && lodParent?.sha256 === approvedNavalLod[2]
+          && lodParent?.gitBlobSha1 === approvedNavalLod[3]
+          && lodParent?.license === 'PROJECT_ORIGINAL_ART';
+        if (exactNavalLod) {
+          const parentBytes = await fs.readFile(lodParentPath);
+          if (blockedPaths.has(lodParentPath) || blockedHashes.has(lodParent.sha256)
+              || crypto.createHash('sha256').update(parentBytes).digest('hex') !== lodParent.sha256
+              || crypto.createHash('sha1').update('blob ' + parentBytes.length + '\0').update(parentBytes).digest('hex') !== lodParent.gitBlobSha1) {
             console.log('MARE_NAVAL_ORIGINAL_PROOF_INVALID', name);
             continue;
           }
         }
-        const ownerScope = exactWestAfricaLod || allowed.has(sourceFileName) && sourceLicense.ownerDirective === '2026-12-11-near-sea-registration'
-          || ownerApprovedBackdropBatch.has(sourceFileName) && sourceLicense.ownerDirective === '2026-12-12-battle-backdrop-registration';
+        const ownerScope = exactNavalLod || allowed.has(sourceFileName) && sourceLicense?.ownerDirective === '2026-12-11-near-sea-registration'
+          || ownerApprovedBackdropBatch.has(sourceFileName) && sourceLicense?.ownerDirective === '2026-12-12-battle-backdrop-registration'
+          || originalNavalBackdrop && sourceFileName === 'sea_north_sea_far.glb'
+            && sourceLicense?.ownerDirective === '2026-12-12-backdrop-gaps'
+            && sourceLicense.sourceSha256 === 'd0f6450811adf493c1975a0c48ca6f471cf98dd1981889f5c832120800697edb'
+          || originalFieldBackdrop && sourceLicense?.source === 'owner-directed-original-field-scenery'
+            && sourceLicense.ownerDirective === '2026-12-12-backdrop-gaps'
+            && sourceLicense.sourceSha256 === 'f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8';
         const file = path.join(ROOT, 'assets', dir, sourceFileName);
         const bytes = await fs.readFile(file);
         const digest = crypto.createHash('sha256').update(bytes).digest('hex');
         const blob = crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
-        if (compressedGlb || !ownerScope || sourceLicense.license !== 'PROJECT_ORIGINAL_ART'
-            || sourceLicense.projectOriginal !== true || (sourceLicense.derived !== false && !exactWestAfricaLod)
+        if (compressedGlb || !ownerScope || sourceLicense?.license !== 'PROJECT_ORIGINAL_ART'
+            || sourceLicense.projectOriginal !== true || (sourceLicense.derived !== false && !exactNavalLod)
             || sourceLicense.registrationStatus !== 'OWNER_APPROVED_REGISTRATION'
             || sourceLicense.sourceSha256 !== digest || sourceLicense.sourceGitBlobSha1 !== blob
             || sourceLicense.bytes !== bytes.length || blockedHashes.has(digest) || blockedPaths.has(file)
@@ -3282,7 +3299,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       // [실제 Studio 검증] Goods/Menu/Portraits 모두 ImageLabel에서 사용한다. Decal 번호는 Client에서 로딩되지 않았다.
       // 실패 원본을 재업로드하지 않고 승인된 기존 PNG/JPG로 Image 자산을 발급한다.
       assetType: image ? 'Image' : 'Model',
-      license: (reviewedDropboxImage || ownerOriginalBoss) ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_')))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
+      license: (reviewedDropboxImage || ownerOriginalBoss) ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || f === 'field_london_fields.glb'))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && ['parchment_grain.png', 'leather_grain.png', 'naval_skill.png', 'naval_fire.png', 'naval_speed.png', 'field_attack.png', 'field_dodge.png', 'field_weapon.png', 'ui_icon_card_battle_1.png', 'ui_icon_card_battle_2.png', 'ui_frame_leader.png'].includes(f) ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && f.startsWith('vfx_') ? 'CC0-1.0'
         : kind === 'Portraits' && f.startsWith('scholar_') ? 'PUBLIC-DOMAIN'

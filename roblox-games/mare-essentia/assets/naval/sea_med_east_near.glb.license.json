@@ -1,0 +1,30 @@
+{
+  "author": "Mare Essentia project original",
+  "source": "owner-directed-original-naval-scenery",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_near.glb",
+      "gitBlobSha1": "13dff67de9f042d703e125817b7ec9cf990e6bb6",
+      "sha256": "b3cc8b88438690b20a40a14489bd50d126d4f68566a791f20bd4f6a55a5b16c1",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ],
+  "modification": "Remove eight redundant sponge meshes, preserving two sponges per fishing basket and two on each of the two floats; retain all other original meshes, transforms, UV, normals and 14 materials. Compact unused accessors and buffer views. Original unchanged.",
+  "tool": "GLB source editing",
+  "date": "2026-12-12",
+  "sourceSha256": "25bbfc824933a0b85a9cfd28b807136aa1c983219278f83076fa66e2d5b1d715",
+  "sourceGitBlobSha1": "7de9278f906d4068d6d1450fe0fa0b052f415bf5",
+  "bytes": 104264,
+  "triangles": 2496,
+  "sourceBrief": "docs/battle_backdrops/naval/med_east.md",
+  "candidateTargetIds": [
+    "Naval/sea_med_east_near"
+  ],
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "ownerDirective": "2026-12-12-battle-backdrop-registration"
+}
