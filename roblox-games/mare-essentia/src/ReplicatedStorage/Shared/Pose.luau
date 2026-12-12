@@ -1431,6 +1431,97 @@ local OUTFIT_PRIMARY_MATERIALS = {
 	outfit_stole = { Color3.new(0.78, 0.76, 0.70), Enum.Material.SmoothPlastic },
 }
 
+-- [원본 색상] assets/people의 등록 GLB 10종에서 실제 baseColorTexture 픽셀 평균을 추출했다.
+-- 텍스처 자체를 대체하지 않는다. 맵 없는 기본 회백색 수입본의 정확히 일치하는 메시 이름에만 사용.
+-- 원본 텍스처의 무늬/색 편차는 RGB 평균으로 복원할 수 없으므로 실제 맵이 있으면 변경 금지.
+local RESIDENT_SOURCE_COLORS = {
+	outfit_korea_vest_male = {
+		jeogori_tailored_cotton = Color3.fromRGB(39, 61, 97),
+		left_crossover_facing = Color3.fromRGB(74, 100, 135),
+		right_inner_facing = Color3.fromRGB(74, 100, 135),
+		goreum_folded_knot = Color3.fromRGB(74, 100, 135),
+		goreum_left_loop = Color3.fromRGB(74, 100, 135),
+		goreum_right_loop = Color3.fromRGB(74, 100, 135),
+		goreum_long_tail = Color3.fromRGB(74, 100, 135),
+		goreum_short_tail = Color3.fromRGB(74, 100, 135),
+		ivory_dongjeong_left = Color3.fromRGB(186, 183, 168),
+		ivory_dongjeong_right = Color3.fromRGB(186, 183, 168),
+		nape_collar = Color3.fromRGB(186, 183, 168),
+		turned_hem = Color3.fromRGB(28, 44, 73),
+	},
+	outfit_korea_vest_female = {
+		jeogori_tailored_cotton = Color3.fromRGB(55, 84, 72),
+		left_crossover_facing = Color3.fromRGB(115, 53, 57),
+		right_inner_facing = Color3.fromRGB(115, 53, 57),
+		goreum_folded_knot = Color3.fromRGB(115, 53, 57),
+		goreum_left_loop = Color3.fromRGB(115, 53, 57),
+		goreum_right_loop = Color3.fromRGB(115, 53, 57),
+		goreum_long_tail = Color3.fromRGB(115, 53, 57),
+		goreum_short_tail = Color3.fromRGB(115, 53, 57),
+		ivory_dongjeong_left = Color3.fromRGB(184, 181, 167),
+		ivory_dongjeong_right = Color3.fromRGB(184, 181, 167),
+		nape_collar = Color3.fromRGB(184, 181, 167),
+		turned_hem = Color3.fromRGB(46, 66, 56),
+	},
+	outfit_japan_vest_male = {
+		tailored_kosode_cotton_panels = Color3.fromRGB(54, 70, 120),
+		inner_crossed_collar = Color3.fromRGB(210, 190, 130),
+		outer_left_over_right_collar = Color3.fromRGB(41, 52, 89),
+		rear_neck_facing = Color3.fromRGB(41, 52, 89),
+		lower_overlap_seam = Color3.fromRGB(41, 52, 89),
+		narrow_kaku_obi = Color3.fromRGB(70, 100, 80),
+	},
+	outfit_japan_vest_female = {
+		tailored_kosode_cotton_panels = Color3.fromRGB(150, 52, 60),
+		inner_crossed_collar = Color3.fromRGB(210, 190, 130),
+		outer_left_over_right_collar = Color3.fromRGB(111, 39, 48),
+		rear_neck_facing = Color3.fromRGB(111, 39, 48),
+		lower_overlap_seam = Color3.fromRGB(111, 39, 48),
+		wide_obi = Color3.fromRGB(203, 178, 113),
+	},
+	outfit_china_vest_male = {
+		male_tailored_cotton_shell = Color3.fromRGB(53, 59, 89),
+		low_standing_neck_band = Color3.fromRGB(32, 34, 44),
+		asymmetric_side_fastening_facing = Color3.fromRGB(32, 34, 44),
+		bound_long_hem = Color3.fromRGB(32, 34, 44),
+		inner_placket_edge = Color3.fromRGB(180, 172, 144),
+		cloth_knot_0 = Color3.fromRGB(102, 46, 39),
+		cloth_knot_1 = Color3.fromRGB(102, 46, 39),
+		cloth_knot_2 = Color3.fromRGB(102, 46, 39),
+		cloth_knot_3 = Color3.fromRGB(102, 46, 39),
+	},
+	outfit_china_vest_female = {
+		female_tailored_cotton_shell = Color3.fromRGB(45, 95, 109),
+		crossed_red_facing = Color3.fromRGB(175, 47, 43),
+		short_jacket_woven_hem = Color3.fromRGB(175, 47, 43),
+		fine_woven_collar_border = Color3.fromRGB(177, 143, 73),
+		small_fabric_fastener_0 = Color3.fromRGB(177, 143, 73),
+		small_fabric_fastener_1 = Color3.fromRGB(177, 143, 73),
+		small_fabric_fastener_2 = Color3.fromRGB(177, 143, 73),
+		inner_left_collar = Color3.fromRGB(180, 172, 144),
+	},
+	hair_korea_female = {
+		hair_trim_0_wood_binyeo = Color3.fromRGB(82, 50, 30),
+		hair_fiber_1_nape_chignon = Color3.fromRGB(212, 212, 212),
+		hair_fiber_2_swept_scalp = Color3.fromRGB(212, 212, 212),
+	},
+	hair_korea_male = {
+		hair_fiber_0_sangtu = Color3.fromRGB(212, 212, 212),
+		hair_fiber_1_swept_scalp = Color3.fromRGB(212, 212, 212),
+	},
+	acc_korea_gat = {
+		gat_woven_crown = Color3.fromRGB(39, 36, 35),
+		gat_curved_brim = Color3.fromRGB(39, 36, 35),
+		gat_silk_rim = Color3.fromRGB(30, 27, 26),
+		gat_crown_binding = Color3.fromRGB(30, 27, 26),
+	},
+	acc_korea_sakkat = {
+		sakkat_bamboo_shell = Color3.fromRGB(160, 129, 75),
+		sakkat_bound_bamboo_rim = Color3.fromRGB(114, 84, 48),
+		sakkat_woven_cap_binding = Color3.fromRGB(114, 84, 48),
+	},
+}
+
 -- 등록 번호와 복제 셸만으로는 착용 준비가 끝난 것이 아니다.
 local function residentWearableReady(candidate)
 	if not candidate or not candidate:IsA("Model") then return false end
@@ -2418,8 +2509,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					and math.abs(part.Color.R - 163 / 255) <= 1 / 255
 					and math.abs(part.Color.G - 162 / 255) <= 1 / 255
 					and math.abs(part.Color.B - 165 / 255) <= 1 / 255
-				-- [오너 지시] 등록 주민 복장·헤어·장신구의 원본 RGB와 텍스처 배율은 그대로 사용한다.
-				-- 수입 시 색상 유실도 임의 팔레트로 덮지 않는다. 원본 재질 구분과 관절 장착만 유지한다.
+				-- [오너 지시] 원본 컬러맵은 그대로 사용하고, 맵 없는 기본 회백색에는 실물 원본에서 추출한 색을 적용한다.
+				local sourceColors = npcOutfit and not textured and RESIDENT_SOURCE_COLORS[assetName]
+				if sourceColors then
+					local sourceColor = sourceColors[part.Name:lower()]
+					local defaultWhite = (part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic)
+						and part.Color.R >= 0.98 and part.Color.G >= 0.98 and part.Color.B >= 0.98
+					if sourceColor and (defaultImportGray or defaultWhite) then part.Color = sourceColor end
+				end
 				local hairAsset = string.sub(assetName, 1, 5) == "hair_"
 				local hairPartName = part.Name:lower()
 				local explicitHairFiber = hairAsset and hairPartName:find("hair_fiber_", 1, true) ~= nil
