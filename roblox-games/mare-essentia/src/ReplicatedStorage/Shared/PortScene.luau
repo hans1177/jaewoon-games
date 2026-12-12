@@ -1875,9 +1875,12 @@ local function buildShip(parent, shipId, at, refit, visualQuality, exactVariant)
 	local preferredName = if hasMobile then mobileName elseif AssetIds["Naval/" .. fullName] then fullName else nil
 	local refitName = if refit then ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds, preferMobile) else nil
 	local baseName = preferredName
-	preferredName = refitName or preferredName
+	local library = ReplicatedStorage:FindFirstChild("MareAssets")
+	local silhouette = if refitName then nil else ShipDefs.silhouetteModelName(shipId, AssetIds,
+		library and library:FindFirstChild("Naval"), preferMobile)
+	preferredName = refitName or silhouette or preferredName
 	local upgraded = if preferredName then importedModel(parent, "Naval", preferredName, bottom, V5_SHIP_LENGTH[shipId] or modelLength, false) else nil
-	if not upgraded and refitName and not exactVariant then
+	if not upgraded and ((refitName and not exactVariant) or silhouette) then
 		preferredName = baseName
 		upgraded = if preferredName then importedModel(parent, "Naval", preferredName, bottom, V5_SHIP_LENGTH[shipId] or modelLength, false) else nil
 	end
@@ -14789,8 +14792,9 @@ function PortScene.build(info, onFacility)
 				and not (camera.CameraSubject and camera.CameraSubject:IsDescendantOf(ship)) then
 				local library = ReplicatedStorage:FindFirstChild("MareAssets")
 				local naval = library and library:FindFirstChild("Naval")
+				local highName = ShipDefs.silhouetteModelName(info.shipId, AssetIds, naval, preferLight) or full
 				local target = if refitName then refitName
-					elseif preferLight then light elseif distance < 140 or currentRefit or not current then full else current
+					elseif preferLight then light elseif distance < 140 or currentRefit or not current then highName else current
 				local source = target and naval and AssetIds["Naval/" .. target] and naval:FindFirstChild(target)
 				-- 구형 선체나 임시 외형으로 시작해도 등록된 동일 함종이 도착하면 교체한다.
 				if not source and not current then

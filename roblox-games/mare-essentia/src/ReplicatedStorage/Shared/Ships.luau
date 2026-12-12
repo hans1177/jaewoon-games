@@ -324,6 +324,17 @@ local function refitModelName(shipId: string, cannonId: string?, plating: number
 	return if assetIds["Naval/" .. mobile] then mobile else nil
 end
 
+-- 고해상도 본편만 새 실루엣을 선택한다. 기존 자산 관리자에서 실제 복원을
+-- 마친 템플릿이 없으면 호출자의 현행 V5/모바일/개조 호환 경로가 계속 동작한다.
+local function silhouetteModelName(shipId: string, assetIds: any, naval: any, preferMobile: boolean?): string?
+	if preferMobile or not naval or (shipId ~= "galleon" and shipId ~= "manila_galleon") then return nil end
+	local name = shipId .. "-silhouette-v1"
+	local assetId = assetIds["Naval/" .. name]
+	if type(assetId) ~= "number" or assetId <= 0 then return nil end
+	local candidate = naval:FindFirstChild(name)
+	return if candidate and candidate:IsA("Model") and candidate:GetAttribute("MareShipSilhouetteReady") == true then name else nil
+end
+
 -- [개조 외형] 승인 개조 실물이 없으면 기존 V5 금속·목재 색만 복구한다.
 -- 승인 실물의 PBR과 형상은 재도색하지 않는다.
 -- 순수 선박 데이터 모듈을 읽는 서버/테스트에서는 실행되지 않으며, 클라이언트 복제본에만 호출한다.
@@ -499,6 +510,7 @@ return {
 	Plating = Plating,
 	refit = refit,
 	refitModelName = refitModelName,
+	silhouetteModelName = silhouetteModelName,
 	applyRefitAppearance = applyRefitAppearance,
 	SailPatterns = SailPatterns, SailPatternOrder = SailPatternOrder, SailTargetOrder = SailTargetOrder, SailTargetNames = SailTargetNames, SailColors = SailColors, SailColorOrder = SailColorOrder, SailColorNames = SailColorNames, SailShips = SailShips,
 	sanitizeSailDesign = sanitizeSailDesign, sailDesignKey = sailDesignKey,
