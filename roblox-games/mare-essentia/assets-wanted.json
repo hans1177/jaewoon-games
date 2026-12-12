@@ -2670,6 +2670,9 @@
      "Terrain/egypt-temple-door",
      "Terrain/egypt-temple-floor",
      "Terrain/egypt-temple-wall",
+     "Terrain/field_amsterdam_flats",
+     "Terrain/field_amsterdam_gardens",
+     "Terrain/field_amsterdam_polder",
      "Terrain/field_angkor_jungle",
      "Terrain/field_athens_parthenon",
      "Terrain/field_boyne_valley",
@@ -3101,13 +3104,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 29,
-    "RESOLVE_DYNAMIC_SLOT": 1760,
+    "RESOLVE_DYNAMIC_SLOT": 1763,
     "STATIC_REFERENCE_FOUND": 801
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1760,
+   "dynamicPrefixCandidateCount": 1763,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3202,7 +3205,7 @@
      "unresolvedReferenceCount": 0
     },
     "Terrain": {
-     "dynamicPrefixCandidateCount": 108,
+     "dynamicPrefixCandidateCount": 111,
      "literalOrPlacementReferenceCount": 149,
      "unresolvedReferenceCount": 0
     },
@@ -3250,8 +3253,8 @@
  },
  "registry": {
   "used": 386,
-  "registered": 2590,
-  "unused": 2204
+  "registered": 2593,
+  "unused": 2207
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -114807,8 +114810,8 @@
    "siteCount": 592,
    "questBriefCount": 37,
    "planned": 673,
-   "registeredModelRights": 59,
-   "heldUnverified": 77,
+   "registeredModelRights": 62,
+   "heldUnverified": 74,
    "missingOriginal": 537,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
@@ -115591,9 +115594,9 @@
     {
      "siteId": "amsterdam_flats",
      "assetKey": "Terrain/field_amsterdam_flats",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "amsterdam_fog",
@@ -115612,9 +115615,9 @@
     {
      "siteId": "amsterdam_gardens",
      "assetKey": "Terrain/field_amsterdam_gardens",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "amsterdam_herring_quay",
@@ -115626,9 +115629,9 @@
     {
      "siteId": "amsterdam_polder",
      "assetKey": "Terrain/field_amsterdam_polder",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "amsterdam_telescope",
