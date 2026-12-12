@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "48959875951",
-    "kind": "deep",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+    "runId": "48960817613",
+    "kind": "studio",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cardbattle.json",
     "portBatch": null,
-    "at": "2026-12-12T09:52:54.974Z",
-    "sourceRevision": "86bd96b042e166c5c0df93355f92e5f48a1ac9a4",
+    "at": "2026-12-12T10:06:27.515Z",
+    "sourceRevision": "b4c7a4110f7502a359ced9d20dc4e5430aa6e7b3",
     "captureArtifact": {
-      "name": "studio-frames-48959875951",
+      "name": "studio-frames-48960817613",
       "retentionDays": 1,
-      "runId": "48959875951"
+      "runId": "48960817613"
     },
     "result": "FAIL",
-    "frames": 1,
+    "frames": 0,
     "changedFrames": 0,
     "summary": {
-      "plannedSteps": 1302,
-      "completedSteps": 7,
-      "plannedClicks": 15,
-      "successfulClicks": 0,
-      "skippedOptionalClicks": 0,
-      "plannedFrames": 184,
-      "capturedFrames": 1,
+      "plannedSteps": 37,
+      "completedSteps": 15,
+      "plannedClicks": 6,
+      "successfulClicks": 2,
+      "skippedOptionalClicks": 1,
+      "plannedFrames": 5,
+      "capturedFrames": 0,
       "abortedEarly": true
     },
-    "path": "runs/48959875951"
+    "path": "runs/48960817613"
   },
   "lastDeepAt": "2026-12-12T09:52:54.974Z",
   "runs": [
+    {
+      "runId": "48960817613",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cardbattle.json",
+      "portBatch": null,
+      "at": "2026-12-12T10:06:27.515Z",
+      "sourceRevision": "b4c7a4110f7502a359ced9d20dc4e5430aa6e7b3",
+      "captureArtifact": {
+        "name": "studio-frames-48960817613",
+        "retentionDays": 1,
+        "runId": "48960817613"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 37,
+        "completedSteps": 15,
+        "plannedClicks": 6,
+        "successfulClicks": 2,
+        "skippedOptionalClicks": 1,
+        "plannedFrames": 5,
+        "capturedFrames": 0,
+        "abortedEarly": true
+      },
+      "path": "runs/48960817613"
+    },
     {
       "runId": "48959875951",
       "kind": "deep",
@@ -272,33 +299,6 @@
         "abortedEarly": false
       },
       "path": "runs/48933097020"
-    },
-    {
-      "runId": "48932134858",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-houses-check.json",
-      "portBatch": null,
-      "at": "2026-12-12T04:52:27.435Z",
-      "sourceRevision": "3553248f17419d76ac809ea1749659ef7eccab97",
-      "captureArtifact": {
-        "name": "studio-frames-48932134858",
-        "retentionDays": 1,
-        "runId": "48932134858"
-      },
-      "result": "FAIL",
-      "frames": 49,
-      "changedFrames": 49,
-      "summary": {
-        "plannedSteps": 179,
-        "completedSteps": 179,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 49,
-        "capturedFrames": 49,
-        "abortedEarly": false
-      },
-      "path": "runs/48932134858"
     }
   ]
 }
