@@ -2,16 +2,16 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "48985409512",
+    "runId": "48985648937",
     "kind": "deep",
     "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
     "portBatch": null,
-    "at": "2026-12-12T14:31:57.009Z",
+    "at": "2026-12-12T14:34:25.463Z",
     "sourceRevision": "2ebf2dc237e28177ae7e92ba7f1d0317fc5d88e4",
     "captureArtifact": {
-      "name": "studio-frames-48985409512",
+      "name": "studio-frames-48985648937",
       "retentionDays": 1,
-      "runId": "48985409512"
+      "runId": "48985648937"
     },
     "result": "FAIL",
     "frames": 1,
@@ -26,10 +26,37 @@
       "capturedFrames": 1,
       "abortedEarly": true
     },
-    "path": "runs/48985409512"
+    "path": "runs/48985648937"
   },
-  "lastDeepAt": "2026-12-12T14:31:57.009Z",
+  "lastDeepAt": "2026-12-12T14:34:25.463Z",
   "runs": [
+    {
+      "runId": "48985648937",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-12T14:34:25.463Z",
+      "sourceRevision": "2ebf2dc237e28177ae7e92ba7f1d0317fc5d88e4",
+      "captureArtifact": {
+        "name": "studio-frames-48985648937",
+        "retentionDays": 1,
+        "runId": "48985648937"
+      },
+      "result": "FAIL",
+      "frames": 1,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 7,
+        "plannedClicks": 15,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 1,
+        "abortedEarly": true
+      },
+      "path": "runs/48985648937"
+    },
     {
       "runId": "48985409512",
       "kind": "deep",
@@ -110,33 +137,6 @@
         "abortedEarly": true
       },
       "path": "runs/48985258956"
-    },
-    {
-      "runId": "48985165822",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-12T14:26:30.285Z",
-      "sourceRevision": "5563cb617c91885c26868da3594674104257e409",
-      "captureArtifact": {
-        "name": "studio-frames-48985165822",
-        "retentionDays": 1,
-        "runId": "48985165822"
-      },
-      "result": "FAIL",
-      "frames": 1,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 7,
-        "plannedClicks": 15,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 1,
-        "abortedEarly": true
-      },
-      "path": "runs/48985165822"
     },
     {
       "runId": "48965905218",
