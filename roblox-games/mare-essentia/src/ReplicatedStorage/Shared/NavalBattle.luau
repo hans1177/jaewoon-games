@@ -16,6 +16,7 @@ local Pose = require(script.Parent:WaitForChild("Pose"))
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local CardTheme = require(script.Parent:WaitForChild("CardTheme"))
 local CardSymbols = require(script.Parent:WaitForChild("CardSymbols"))
+local CardBattleInspect = require(script.Parent:WaitForChild("CardBattleInspect"))
 local Combat = require(script.Parent:WaitForChild("Combat"))
 local BossDefs = require(script.Parent:WaitForChild("Bosses"))
 local SeaAreas = require(script.Parent:WaitForChild("SeaAreas"))
@@ -3658,14 +3659,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			return rowName(BC.lane(c))
 		end
 		local function cardStatus(c, activeChain)
-			local symbols, names = {}, {}
+			local states, names = {}, {}
 			local eventStatus
 			local function add(symbol, name)
-				local named = symbol .. " " .. name
-				table.insert(symbols, symbol .. (if symbol == "⏳" then " " .. tostring(c.charges or 0) .. "/3" else ""))
-				table.insert(names, named)
+				table.insert(states, { symbol = symbol, name = name })
+				table.insert(names, name)
 				-- A chain transition already has its own board notification.
-				if not eventStatus and symbol ~= "🔗" then eventStatus = named end
+				if not eventStatus and symbol ~= "🔗" then eventStatus = name end
 			end
 			if c.pigForm then add("🐷", t("변신", "Transformed")) end
 			if c.sealedAbility then add("🔒", t("봉인", "Sealed")) end
@@ -3682,10 +3682,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if c.ability == "charge" and (not opts.cardOnly or ((c.charges or 0) > 0 and not c.sealedAbility)) then
 				add("⏳", t("충전 ", "Charge ") .. tostring(c.charges or 0) .. "/3")
 			end
-			if #symbols == 0 then return nil, nil, nil end
-			local badge = table.concat(symbols, " ", 1, math.min(#symbols, 2))
-			if #symbols > 2 then badge ..= " +" .. tostring(#symbols - 2) end
-			return badge, table.concat(names, " · "), eventStatus
+			return states, if #names > 0 then table.concat(names, " · ") else nil, eventStatus
 		end
 		local function effectTrace(from, to, tint, at)
 			local delta = to - from
@@ -3767,7 +3764,6 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				flash.ZIndex = 36
 				flash.TextStrokeTransparency = 0.7
 				frameEdge(flash, tint, 5)
-				if opts.cardOnly and (style == "hit" or style == "guard" or style == "stakes") then CardSymbols.apply(flash, caption) end
 				TweenService:Create(flash, TweenInfo.new(0.48, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 					Position = UDim2.fromOffset(position.X, captionY - 17), BackgroundTransparency = 1, TextTransparency = 1,
 				}):Play()
@@ -3830,10 +3826,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				if now then
 					local delta = now.power - old.power
 					local blocked = now.blocked - old.blocked
-					if blocked > 0 then add(aid, (if opts.cardOnly then "🛡️ " else "") .. t("막음 ", "Block ") .. tostring(blocked), Color3.fromRGB(253, 212, 124), "guard") end
+					if blocked > 0 then add(aid, t("막음 ", "Block ") .. tostring(blocked), Color3.fromRGB(253, 212, 124), "guard") end
 					if delta < 0 then
 						local tag = if card and card.id == "sa_36" then t("말뚝 ", "Stakes ") elseif leader == "elizabeth" then t("포격 ", "Volley ") else ""
-						local caption = (if opts.cardOnly then "⚔️ " else "") .. tag .. "−" .. tostring(-delta)
+						local caption = tag .. "−" .. tostring(-delta)
 						local stain = if card and card.id == "sa_36" then "stakes" else "hit"
 						local tint = Color3.fromRGB(255, 143, 120)
 						if volley[unit] then effectAt(pos, size, caption, tint, volley[unit], "hit") else add(damage, caption, tint, stain) end
@@ -4639,16 +4635,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		focusImage.Parent = focusArtwork
 		local inspectLabels
 		if opts.cardOnly then
-			inspectLabels = {}
-			for _, name in { "InspectTrigger", "InspectFirstCondition", "InspectSecondCondition", "InspectQuote" } do
-				local line = label(focusFrame, "", 16, CardTheme.cream, false)
-				line.Name, line.Visible, line.ZIndex = name, false, 56
-				line.TextXAlignment, line.TextYAlignment = Enum.TextXAlignment.Left, Enum.TextYAlignment.Center
-				line.TextScaled, line.TextTruncate = true, Enum.TextTruncate.AtEnd
-				local cap = Instance.new("UITextSizeConstraint")
-				cap.MaxTextSize, cap.Parent = 19, line
-				inspectLabels[#inspectLabels + 1] = line
-			end
+			local timing = label(focusFrame, "", 16, Color3.fromRGB(234, 184, 111), true)
+			timing.Name, timing.Visible, timing.ZIndex = "InspectTrigger", false, 56
+			timing.TextScaled, timing.TextXAlignment = true, Enum.TextXAlignment.Left
+			local cap = Instance.new("UITextSizeConstraint")
+			cap.MaxTextSize, cap.Parent = 19, timing
+			inspectLabels = { timing = timing }
 			local stat = label(focusArtwork, "", 23, CardTheme.cream, true)
 			stat.Name, stat.Visible, stat.ZIndex = "InspectPower", false, 56
 			stat.Position, stat.Size = UDim2.fromScale(0.04, 0.035), UDim2.fromScale(0.16, 0.13)
@@ -4815,7 +4807,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			return t("예상 · ", "Preview · ") .. table.concat(items, " / ")
 				.. (if #result.targets > #items then t(" 외 ", " +") .. tostring(#result.targets - #items) else "")
 		end
-		local function showCardCodex(card, readOnly, currentPower)
+		local function showCardCodex(card, readOnly, currentPower, viewedSide)
 			clearDropHint()
 			openSelectedInspect = nil
 			if inspectLabels then
@@ -4873,42 +4865,24 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local power = if type(currentPower) == "number" then currentPower else card.power
 				inspectLabels.power.Text = tostring(power or "")
 				inspectLabels.power.Visible = not leaderProfile and not card.special and type(power) == "number"
-				local compactCopy = card.ability == "quixote" and paneW < 350
-				local shortCopy = compactCopy and height < 205
 				local headingTop = portraitTop
 				local headlineH = math.clamp(math.floor(height * 0.13), 26, 53)
 				local triggerTop = headingTop + headlineH + 3
 				local triggerH = math.clamp(math.floor(height * 0.09), 19, 34)
 				local ruleTop = triggerTop + triggerH + 4
-				local ruleH = math.clamp(math.floor(height * 0.19), if shortCopy then 28 else 35, 92)
 				focusName.Position, focusName.Size = UDim2.fromOffset(right, headingTop), UDim2.fromOffset(paneW - 40, headlineH)
 				focusName.Font, focusName.TextColor3, focusName.TextSize = Enum.Font.GothamBlack, CardTheme.cream, math.min(47, math.floor(headlineH * 0.88))
 				focusName.TextWrapped, focusName.TextTruncate, focusName.TextXAlignment = false, Enum.TextTruncate.AtEnd, Enum.TextXAlignment.Left
 				focusName.TextYAlignment = Enum.TextYAlignment.Top
 				focusClose.Position, focusClose.Size = UDim2.fromOffset(width - 48, 2), UDim2.fromOffset(44, 44)
 				focusClose:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
-				ruleScroll.Position, ruleScroll.Size = UDim2.fromOffset(right, ruleTop), UDim2.fromOffset(paneW, if leaderProfile then height - ruleTop - 42 else ruleH)
+				ruleScroll.Position, ruleScroll.Size = UDim2.fromOffset(right, ruleTop), UDim2.fromOffset(paneW, math.max(45, height - ruleTop - (if leaderProfile then 49 else 8)))
 				ruleScroll.BackgroundTransparency = 1
 				focusRule.TextColor3, focusRule.TextSize = CardTheme.cream, math.clamp(math.floor(height * 0.058), 13, 28)
 				focusUse.Parent = focusFrame
 				focusUse.Position, focusUse.Size = UDim2.fromOffset(right, height - 43), UDim2.fromOffset(paneW, 39)
-				local trigger = inspectLabels[1]
+				local trigger = inspectLabels.timing
 				trigger.Position, trigger.Size = UDim2.fromOffset(right, triggerTop), UDim2.fromOffset(paneW, triggerH)
-				trigger.TextColor3 = Color3.fromRGB(234, 184, 111)
-				local rowH = if shortCopy then 15 else math.clamp(math.floor(height * 0.086), 18, 34)
-				local quoteH = math.clamp(rowH, 16, 28)
-				local conditionsTop = ruleTop + ruleH + 3
-				local available = math.max(0, height - quoteH - conditionsTop - 2 * rowH - 4)
-				local wrapRoom = if compactCopy then math.min(rowH - 3, math.floor(available / 2)) else 0
-				for index = 2, 3 do
-					local line = inspectLabels[index]
-					line.Position = UDim2.fromOffset(right, conditionsTop + (index - 2) * (rowH + wrapRoom))
-					line.Size = UDim2.fromOffset(paneW, rowH + wrapRoom)
-				end
-				local quote = inspectLabels[4]
-				quote.Position = UDim2.fromOffset(right, math.min(height - quoteH, conditionsTop + 2 * (rowH + wrapRoom) + 4))
-				quote.Size = UDim2.fromOffset(paneW, quoteH)
-				quote.TextColor3, quote.Font = Color3.fromRGB(182, 160, 130), Enum.Font.Antique
 				local toggle = focusFrame:FindFirstChild("CardRulesToggle")
 				if toggle then toggle.Visible = false end
 			elseif opts.cardOnly then
@@ -4972,6 +4946,53 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end
 			end
 			focusEdge.Color = if regionDeck then regionDeck.color else brass
+			if inspectOpening then
+				-- The same portrait, timing, and scrollable text column reads every card type.
+				focusName.Text = if leaderProfile then (if english then englishLeaders[card.leaderId] or leaderProfile.name else leaderProfile.name) else cardName(card)
+				local leaderState
+				if leaderProfile then
+					leaderState = if m.leaderUsed[card.leaderSide] then t("이번 대결에서 사용함", "Used in this match")
+						elseif card.leaderSide ~= "me" then t("상대 지도자 · 미사용", "Opponent leader · unused")
+						elseif focusUse.Visible then t("사용 가능", "Available")
+						else t("현재 사용할 수 없음", "Currently unavailable")
+				end
+				local stateText
+				if viewedSide then
+					local _, names = cardStatus(card, card.cause ~= nil and BC.chainActive(m, viewedSide, card))
+					stateText = names
+				end
+				local model = CardBattleInspect.describe(card, {
+					english = english,
+					leader = leaderProfile,
+					leaderState = leaderState,
+					abilityCopy = if english then englishDetails else ABIL_DETAIL,
+					timing = if leaderProfile then nil else cardTiming(card),
+					stateText = stateText,
+				})
+				local timing = inspectLabels.timing
+				timing.Text, timing.Visible = model.timing or "", model.timing ~= nil
+				if not timing.Visible then
+					local gap = ruleScroll.Position.Y.Offset - timing.Position.Y.Offset
+					ruleScroll.Position = UDim2.fromOffset(ruleScroll.Position.X.Offset, timing.Position.Y.Offset)
+					ruleScroll.Size = UDim2.fromOffset(ruleScroll.Size.X.Offset, ruleScroll.Size.Y.Offset + gap)
+				end
+				local parts = {}
+				for _, section in model.sections do
+					local line = escapeDetail(section.text)
+					if section.heading then
+						line = '<font color="#e6bf87"><b>' .. escapeDetail(section.heading) .. '</b></font>  ' .. line
+					end
+					if section.tone == "effect" then line = "<b>" .. line .. "</b>" end
+					table.insert(parts, line)
+				end
+				local key = card.leaderId or card.id
+				local quote = detailLines[key] or BC.CardLines[key]
+				if quote then
+					table.insert(parts, '<font color="#b69c7d">“' .. escapeDetail(quote[if english then 2 else 1]) .. '”</font>')
+				end
+				focusRule.RichText, focusRule.Text = true, table.concat(parts, "\n\n")
+				return
+			end
 			if leaderProfile then
 				focusName.Text = t("지도자 · ", "Leader · ") .. leaderProfile.name
 				local leaderLine = detailLines[card.leaderId] or BC.CardLines[card.leaderId]
@@ -5050,41 +5071,6 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					end
 					local line = detailLines[card.id] or BC.CardLines[card.id]
 					local abilityName = witchName or kind
-					if inspectOpening then
-						local triggerText = inspectLabels[1]
-						local onDeploy = card.ability == "quixote" or rule ~= description or trigger == t("내는 즉시", "On play")
-						triggerText.Text = if onDeploy then t("배치", "Deploy") else trigger or ""
-						triggerText.Visible = triggerText.Text ~= ""
-						local effect = rule
-						local conditions = {}
-						if card.ability == "quixote" then
-							effect = t("적 전열에서 가장 강한 일반 카드의 점수를 2 깎는다.", "Reduce the strongest non-hero card in the enemy front row by 2 points.")
-							table.insert(conditions, t("적 전열에 풍차가 있으면 풍차의 점수를 대신 깎는다.", "If a Windmill is in the enemy front row, reduce its points instead."))
-							table.insert(conditions, t("아군 로시난테가 전장에 있으면 1 더 깎는다.", "If allied Rocinante is on the board, reduce the target by 1 more point."))
-						elseif witchName then
-							table.insert(conditions, t("서로 다른 마녀 3장이 모이면 다음 턴에 소환", "Three different witches summon next turn"))
-						elseif card.cause then
-							local origin = BC.Units[card.cause] or BC.Specials[card.cause]
-							if origin then table.insert(conditions, t("아군 전장에 " .. cardName(origin) .. "이 있으면 연쇄", "Chain while " .. cardName(origin) .. " is allied")) end
-						elseif combo then
-							table.insert(conditions, combo)
-						end
-						for index, condition in conditions do
-							if index > 2 then break end
-							local line = inspectLabels[index + 1]
-							line.Text, line.Visible = condition, true
-							line.TextColor3 = Color3.fromRGB(226, 211, 189)
-							line.TextWrapped, line.TextTruncate = true, Enum.TextTruncate.None
-						end
-						local quote = detailLines[card.id] or BC.CardLines[card.id]
-						if quote then
-							inspectLabels[4].Text = "“" .. quote[if english then 2 else 1] .. "”"
-							inspectLabels[4].Visible = true
-						end
-						focusRule.RichText = true
-						focusRule.Text = "<b>" .. escapeDetail(effect) .. "</b>"
-						return
-					end
 					local effectInk = if inspectOpening then "#60335f" else "#d6bdeb"
 					local laneInk = if inspectOpening then "#214c4d" else "#a7d3ce"
 					local comboInk = if inspectOpening then "#6e4e1b" else "#e6c987"
@@ -5467,28 +5453,34 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						playedCard.LayoutOrder = idx
 						boardCards[c] = playedCard
 						local chain = c.cause ~= nil and BC.chainActive(m, side, c)
-						local statusBadge, _, status = cardStatus(c, chain)
+						local states, _, status = cardStatus(c, chain)
 						previousBoard[c] = { power = power, penalty = c.tacticPower or 0, blocked = c.blockedPower or 0, row = row, side = side, status = status, chain = chain, size = Vector2.zero, pos = Vector2.zero }
 						table.insert(previousOrder, c)
-						-- 카드의 고유 능력은 설명에서만 읽는다. 여기에는 실제로 발동 중인 상태만 올린다.
-						if statusBadge then
-							local mark = label(playedCard, statusBadge, 10, Color3.fromRGB(255, 243, 221), true)
+						-- Registered art only: without a background-free sprite, keep the real state in words.
+						local shown = math.min(2, #states)
+						for i = 1, shown do
+							local state = states[i]
+							local mark = label(playedCard, state.name, 10, Color3.fromRGB(255, 243, 221), true)
 							mark.Name = "CardStatus"
-							mark.BackgroundTransparency = 1
-							mark.TextStrokeTransparency = 0.48
-							mark.TextScaled = true
-							mark.ZIndex = 11
-							mark.Size = UDim2.fromScale(0.90, 0.19)
-							mark.Position = UDim2.fromScale(0.05, 0.76)
-							if not CardSymbols.apply(mark, statusBadge, true) and status then
-								mark.Text = status:gsub("^%S+ ", "")
+							mark.TextStrokeTransparency, mark.TextScaled, mark.ZIndex = 0.48, true, 11
+							local slotWidth = if shown == 1 then 0.90 else 0.44
+							mark.Size, mark.Position = UDim2.fromScale(slotWidth, 0.19), UDim2.fromScale(0.05 + (i - 1) * 0.46, 0.76)
+							if state.symbol == "🛡️" and AssetIds["CardArt/ui_icon_shield"] then
+								mark.Text = ""
+								local shield = Instance.new("ImageLabel")
+								shield.BackgroundTransparency, shield.ScaleType = 1, Enum.ScaleType.Fit
+								shield.Image = "rbxassetid://" .. tostring(AssetIds["CardArt/ui_icon_shield"])
+								shield.Size, shield.ZIndex, shield.Parent = UDim2.fromScale(1, 1), mark.ZIndex + 1, mark
+							elseif state.symbol ~= "⏳" and CardSymbols.apply(mark, state.symbol, true) and not mark:FindFirstChildOfClass("ImageLabel") then
+								for _, fallback in mark:GetChildren() do fallback:Destroy() end
+								mark.Text = state.name
 							end
 						end
 					end
 					playedCard.Activated:Connect(function()
 						if playing or finished then return end
 						closeCardCodex()
-						showCardCodex(c, true, power)
+						showCardCodex(c, true, power, side)
 					end)
 				end
 			end
