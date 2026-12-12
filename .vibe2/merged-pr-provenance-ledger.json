@@ -511934,11 +511934,167 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_216cc86df9b40ec97f694103",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18545",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "eab2bcab1757d3c0f49904bb441293a29abec447",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18545,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-fixed-reward-originals-20261212",
+        "baseSha": "eab2bcab1757d3c0f49904bb441293a29abec447",
+        "headSha": "283e6eb7f4263c89ef5d5ad3eb1f8b3315708748",
+        "mergeCommitSha": "f62f8ba77963b0a9e77d389a982a81801891aad8",
+        "mergedAt": "2026-12-12T03:13:53Z",
+        "authorLogin": "hans1177",
+        "titleHash": "a67552fc8f0824c59fe8016ee04727ad2f43ce524b20af71f888e646fc57f807",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-fixed-reward-originals-20261212",
+        "candidateSha": "283e6eb7f4263c89ef5d5ad3eb1f8b3315708748"
+      },
+      "changeStats": {
+        "changedFileCount": 24,
+        "codingRelevantFileCount": 18,
+        "addedLineCount": 509,
+        "deletedLineCount": 236,
+        "changedFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/SEALED.json",
+          "roblox-games/mare-essentia/assets/cardart/che_air_pump.jpeg",
+          "roblox-games/mare-essentia/assets/cardart/che_air_pump.jpeg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_pirate_waters.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_pirate_waters.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/phy_lens_grinding.jpg",
+          "roblox-games/mare-essentia/assets/cardart/phy_lens_grinding.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/phy_safety_valve.jpg",
+          "roblox-games/mare-essentia/assets/cardart/phy_safety_valve.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/relic_ship_log.jpg",
+          "roblox-games/mare-essentia/assets/cardart/relic_ship_log.jpg.license.json",
+          "roblox-games/mare-essentia/audio/SOURCES.md",
+          "roblox-games/mare-essentia/audio/manifest.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArt.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardBook.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Sfx.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Cardbook.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Quest.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/mare-audio-upload.mjs"
+        ],
+        "codingRelevantFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/SEALED.json",
+          "roblox-games/mare-essentia/assets/cardart/che_air_pump.jpeg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_pirate_waters.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/phy_lens_grinding.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/phy_safety_valve.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/relic_ship_log.jpg.license.json",
+          "roblox-games/mare-essentia/audio/manifest.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArt.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardBook.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Sfx.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Cardbook.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Quest.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/mare-audio-upload.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18545",
+        "merge-commit:f62f8ba77963b0a9e77d389a982a81801891aad8",
+        "base-main:eab2bcab1757d3c0f49904bb441293a29abec447"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3866
+    "total": 3867
   }
 }
