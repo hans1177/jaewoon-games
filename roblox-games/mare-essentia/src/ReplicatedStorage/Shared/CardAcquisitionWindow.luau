@@ -6,6 +6,7 @@ local Module = {}
 function Module.using(runtime: any)
 local Instance, Color3, Enum = runtime.Instance, runtime.Color3, runtime.Enum
 local UDim, UDim2, Vector2, task = runtime.UDim, runtime.UDim2, runtime.Vector2, runtime.task
+local TweenService=runtime.TweenService
 local Window = {}
 local INK, PALE = Color3.fromRGB(238, 224, 189), Color3.fromRGB(174, 163, 141)
 local BACK, PANEL = Color3.fromRGB(26, 31, 34), Color3.fromRGB(36, 43, 46)
@@ -97,21 +98,32 @@ end
 local LONG_POINTS = { {0.10,0.68},{0.29,0.40},{0.48,0.67},{0.68,0.29},{0.88,0.48} }
 local SHORT_POINTS = { {0.13,0.68},{0.48,0.43},{0.86,0.61} }
 local ICONS = { Voyage={"nav","⛵"}, Cargo={"tradeg","⚖"}, Ground={"explore","⛰"}, Naval={"war","⚔"}, Duel={"gwent","♜"} }
-local function connect(parent, a, b, tint)
-	-- Pixel-space rotation is recalculated after Roblox lays out the map at its actual aspect ratio.
-	local f = block(parent, "RouteConnector", UDim2.new(), UDim2.new(), tint)
-	f.AnchorPoint = Vector2.new(0.5, 0.5)
-	f.BackgroundTransparency = 0.18
-	round(f, 2)
+local function connect(parent, a, b, tint, animate)
+	-- Render direction a→b. Only a server-confirmed new stage supplies animate.
+	local f=block(parent,"RouteConnector",UDim2.new(),UDim2.new(),tint)
+	f.AnchorPoint=Vector2.new(0.5,0.5)
+	f.BackgroundTransparency=0.18
+	round(f,2)
+	local t=if animate then 0 else 1
 	local function update()
-		local w, h = parent.AbsoluteSize.X, parent.AbsoluteSize.Y
-		local dx, dy = (b[1]-a[1])*w, (b[2]-a[2])*h
-		f.Position = UDim2.fromScale((a[1]+b[1])/2, (a[2]+b[2])/2)
-		f.Size = UDim2.fromOffset(math.sqrt(dx*dx+dy*dy), 3)
-		f.Rotation = math.deg(math.atan2(dy,dx))
+		if not f.Parent then return end
+		local w,h=parent.AbsoluteSize.X,parent.AbsoluteSize.Y
+		local dx,dy=(b[1]-a[1])*w,(b[2]-a[2])*h
+		f.Position=UDim2.fromScale(a[1]+(b[1]-a[1])*t/2,a[2]+(b[2]-a[2])*t/2)
+		f.Size=UDim2.fromOffset(math.sqrt(dx*dx+dy*dy)*t,3)
+		f.Rotation=math.deg(math.atan2(dy,dx))
 	end
 	parent:GetPropertyChangedSignal("AbsoluteSize"):Connect(update)
 	task.defer(update)
+	if animate and TweenService then
+		local driver=Instance.new("NumberValue"); driver.Value=0; driver.Parent=f
+		driver:GetPropertyChangedSignal("Value"):Connect(function() t=driver.Value; update() end)
+		local tween=TweenService:Create(driver,runtime.TweenInfo.new(0.38,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Value=1})
+		tween.Completed:Once(function()
+			if driver.Parent then t=1; update(); driver:Destroy() end
+		end)
+		tween:Play()
+	end
 end
 
 local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, compact: boolean, picker: any)
@@ -150,10 +162,18 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 		Naval = { "해전", route.enemy .. (route.hunt == "smuggler" and " 나포" or "") },
 		Duel = { "진영 대결", origin .. " · " .. leader.name .. " 덱에 1승" },
 	}
-	for i=1,finish-1 do connect(map,mapPoints[i],mapPoints[i+1],if progress >= i then GOOD else EDGE) end
-	local status = label(rights, "", UDim2.fromOffset(7,3), UDim2.new(1,-14,0,21), 14, true, GOOD)
-	local details = label(rights, "", UDim2.fromOffset(7,25), UDim2.new(1,-14,0,if compact then 24 else 62), 14, true)
-	local footer = label(strip,"확정 보상 · "..row.name,UDim2.new(0,8,1,-29),UDim2.new(1,-122,0,27),13,false,PALE)
+	for i=1,finish-1 do
+		local new=ctx.motion and not ctx.motionUsed and ctx.motion.id==row.questId and ctx.motion.step==i and progress>=i
+		if new then ctx.motionUsed=true end
+		connect(map,mapPoints[i],mapPoints[i+1],if progress>=i then GOOD else EDGE,new)
+	end
+	local visual=ctx.leaderArt(route.leader) or (chart and ctx.AssetIds["CardArt/event_chart_"..chart])
+	if visual then
+		art(rights,visual,UDim2.new(1,-47,0,4),UDim2.fromOffset(43,if compact then 38 else 52))
+	end
+	local status = label(rights, "", UDim2.fromOffset(7,3), UDim2.new(1,-(if visual then 58 else 14),0,21),14,true,GOOD)
+	local details = label(rights, "", UDim2.fromOffset(7,25), UDim2.new(1,-(if visual then 58 else 14),0,if compact then 24 else 62),14,true)
+	label(strip,"확정 보상 · "..row.name,UDim2.new(0,8,1,-29),UDim2.new(1,-122,0,27),13,false,PALE)
 	if done and row.owned>0 then
 		local reward=button(strip,"ReadExactBattleReward","전투 카드 보기",UDim2.new(1,-111,1,-31),UDim2.fromOffset(104,28),accent,function()
 			ctx.onReward(row.id,true)
@@ -237,12 +257,17 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 	pick(if ctx.initialRegion==row.region and initial and strokes[initial] then math.max(initial,current) else current)
 end
 
-local function discoveryPath(list: any, story: any, view: any, ctx: any, accent: any, picker: any, region: string)
-	local strip = block(list,"ExistingFieldStory_"..story.key,UDim2.new(),UDim2.new(1,-5,0,196),PANEL)
-	strip.LayoutOrder = -5; round(strip,8)
-	local map = block(strip,"DiscoveryActivities",UDim2.fromOffset(3,3),UDim2.new(1,-6,0,129),BACK)
+local function discoveryPath(list: any, story: any, view: any, ctx: any, accent: any, picker: any, region: string, compact: boolean)
+	local strip=block(list,"ExistingFieldStory_"..story.key,UDim2.new(),UDim2.new(1,-5,0,196),PANEL)
+	strip.LayoutOrder=-5; round(strip,8)
+	local map=block(strip,"DiscoveryActivities",UDim2.fromOffset(3,3),if compact then UDim2.new(1,-6,0,129) else UDim2.new(0.73,-6,0,129),BACK)
 	round(map,6)
-	local chart = story.region and CHART[story.region]
+	local chart=story.region and CHART[story.region]
+	if chart and not compact then
+		local panel=block(strip,"UpperRightStoryHeaderArt",UDim2.new(0.73,3,0,3),UDim2.new(0.27,-6,0,129),BACK)
+		round(panel,6)
+		art(panel,ctx.AssetIds["CardArt/event_chart_"..chart],UDim2.new(),UDim2.fromScale(1,1))
+	end
 	if chart then
 		art(map,ctx.AssetIds["CardArt/event_chart_"..chart],UDim2.new(),UDim2.fromScale(1,1))
 		local contrast=block(map,"ExistingChartContrast",UDim2.new(),UDim2.fromScale(1,1),BACK)
@@ -293,10 +318,18 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 		points[i]={(i-0.5)*dx,0.66}
 		if not stages[i].firstClue then indexes[stages[i].q.id]=i end
 	end
-	if clue and count>1 then connect(map,points[1],points[2],GOOD) end
+	if clue and count>1 then
+		local new=ctx.motion and not ctx.motionUsed and ctx.motion.clue and ctx.motion.id==initial.id
+		if new then ctx.motionUsed=true end
+		connect(map,points[1],points[2],GOOD,new)
+	end
 	for _, edge in story.edges or {} do
 		local from,to=indexes[edge.from],indexes[edge.to]
-		if from and to then connect(map,points[from],points[to],if states[from]=="done" then GOOD else EDGE) end
+		if from and to then
+			local new=ctx.motion and not ctx.motionUsed and not ctx.motion.clue and ctx.motion.id==edge.from and states[from]=="done" and states[to]~="done"
+			if new then ctx.motionUsed=true end
+			connect(map,points[from],points[to],if states[from]=="done" then GOOD else EDGE,new)
+		end
 	end
 	local details=label(strip,"",UDim2.fromOffset(8,136),UDim2.new(1,-142,0,28),14,true)
 	local reward=label(strip,"",UDim2.fromOffset(8,163),UDim2.new(1,-142,0,23),12,false,PALE)
@@ -510,7 +543,7 @@ function Window.mount(root: any, ctx: any)
 			return
 		elseif series and series.knowledge then
 			filters.Visible=false
-			discoveryPath(list,series,view,ctx,accent,picker,region)
+			discoveryPath(list,series,view,ctx,accent,picker,region,width<520)
 		elseif storyKey == "bosses" then
 			local f = block(list,"IndependentBossActivities",UDim2.new(),UDim2.new(1,-5,0,188),PANEL)
 			f.LayoutOrder = -5

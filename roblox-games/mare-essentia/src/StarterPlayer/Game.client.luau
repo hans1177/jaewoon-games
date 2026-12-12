@@ -4051,15 +4051,39 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource)
 	local cb = require(Shared:WaitForChild("CardBook"))
 	local bc = require(Shared:WaitForChild("BoardingCards"))
 	local quests = require(Shared:WaitForChild("Quests"))
-	local route = questId and quests.CardAcquisition.ByQuest[questId]
-	if route and route.displayRegion then region = route.displayRegion end
+	local rules=quests.CardAcquisition
+	local route=questId and rules.ByQuest[questId]
+	if route and route.displayRegion then region=route.displayRegion end
+	local prior=H.storyProgressCue
+	H.storyProgressCue=nil
+	local motion
+	if prior and prior.id==questId and not game:GetService("GuiService").ReducedMotionEnabled then
+		local status,live=rules.questStatus(view,questId,quests.ById[questId])
+		if prior.clue then
+			local flags=view.cardAcquisition and view.cardAcquisition.clues
+			if not prior.done and flags and flags[questId] then motion={id=questId,clue=true} end
+		elseif route then
+			local finish=#rules.steps(route)
+			local now=if status=="done" then finish else (live and live.progress or 0)
+			if now>prior.progress and now<finish then motion={id=questId,step=now} end
+		elseif not prior.done and status=="done" then
+			motion={id=questId}
+		end
+	end
+	local function trackStory(id,clue)
+		local q=id and quests.ById[id]
+		if not q then return end
+		local status,live=rules.questStatus(view,id,q)
+		local done=if clue then (view.cardAcquisition and view.cardAcquisition.clues and view.cardAcquisition.clues[id]) else status=="done"
+		H.storyProgressCue={id=id,done=done==true,progress=live and live.progress or 0,clue=clue==true}
+	end
 	local win = require(Shared:WaitForChild("CardAcquisitionWindow")).using({
-		Instance = Instance, Color3 = Color3, Enum = Enum, UDim = UDim, UDim2 = UDim2, Vector2 = Vector2, task = task,
+		Instance=Instance,Color3=Color3,Enum=Enum,UDim=UDim,UDim2=UDim2,Vector2=Vector2,task=task,TweenInfo=TweenInfo,TweenService=game:GetService("TweenService"),
 	})
 	win.mount(layer, {
 		CB = cb, BC = bc, Ports = PortData, Quests = quests, Bosses = require(Shared:WaitForChild("Bosses")),
 		AssetIds = AssetIds, initialRegion = region, initialNode = node, initialTab = tab, initialQuest = questId,
-		view = function() return view end, close = close,
+		view = function() return view end, close = close, motion=motion,
 		knowledgeDef = function(id)
 			return require(Shared:WaitForChild("KnowledgeCards")).ById[id]
 		end,
@@ -4119,6 +4143,7 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource)
 		end,
 		onClue = function(q,site,storyRegion)
 			if busy or not q.discoveryClue or site.id~=q.discoveryClue.siteId or not site.unlocked or (site.left or 0)<=0 then return end
+			trackStory(q.id,true)
 			close(); closeDeck()
 			H.startField(site,nil,{id=q.id,region=storyRegion,node=1,clueStage=true})
 			if not inField then H.openCardAcquisition(storyRegion,1,nil,q.id) end
@@ -4130,6 +4155,7 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource)
 		end,
 		onDiscover = function(q, site, storyRegion, selectedNode, shouldAccept)
 			if busy or not q or not site or (q.exploreSite and q.exploreSite~=site.id) then return end
+			trackStory(q.id,false)
 			close(); closeDeck()
 			if shouldAccept then
 				-- The existing server action records the real active expedition before the actual field visit.
@@ -4150,6 +4176,7 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource)
 		end,
 		onNavigate = function(portId, regionId, selectedNode, storyQuestId)
 			if not PortData.Ports[portId] then return end
+			trackStory(storyQuestId,false)
 			close(); closeDeck()
 			H.selectedMapPort = portId
 			H.cardAcquisitionMap = { port = portId, region = regionId, node = selectedNode, id = storyQuestId }
@@ -4157,6 +4184,7 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource)
 		end,
 		onRouteAction = function(action, route, selectedNode)
 			if not quests.ById[route.questId] or busy then return end
+			trackStory(route.questId,false)
 			close(); closeDeck()
 			if action == "Hunt" then
 				local r = H.call(action, {kind = route.route.hunt, cardAcquisitionId = route.questId,
@@ -4173,12 +4201,14 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource)
 		end,
 		onGround = function(site, regionId, selectedNode)
 			if not site.cardAcquisition or site.cardAcquisition.locked then return end
+			trackStory(site.cardAcquisition.id,false)
 			close(); closeDeck()
 			H.startField(site, {id = site.cardAcquisition.id, region = regionId, node = selectedNode})
 			if not inField then H.openCardAcquisition(regionId, selectedNode, nil, site.cardAcquisition.id) end
 		end,
 		onDuel = function(id, regionId, selectedNode)
 			if not quests.ById[id] then return end
+			trackStory(id,false)
 			close()
 			H.cardAcquisitionRequest = { id = id, region = regionId, node = selectedNode }
 			H.openDeck(true, "battle")
@@ -13706,7 +13736,7 @@ function H.showCardDetail(card, fromStoryReward)
 	overlay.Text = ""
 	overlay.AutoButtonColor = false
 	overlay.ZIndex = 40
-	local layer = overlayGui("Overlay",if fromStoryReward then 86 else 60)
+	local layer=overlayGui(if fromStoryReward then "StoryKnowledgeDetail" else "Overlay",if fromStoryReward then 86 else 60)
 	-- 모바일 시스템 버튼과 안전 영역 안에서 책을 표시한다.
 	layer.IgnoreGuiInset = false
 	layer.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
@@ -19201,7 +19231,8 @@ function H.checkNewCards(harborFieldSite)
 				or pg:FindFirstChild("IntroDialog") or pg:FindFirstChild("PortraitReveal")
 				or H.questScenesPlaying or pg:FindFirstChild("StoryScene", true)
 				or pg:FindFirstChild("WonderScene", true) or pg:FindFirstChild("HistoryEvent", true)
-				or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("QuestTalk") or pg:FindFirstChild("WorldEventScene")) do
+				or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("QuestTalk") or pg:FindFirstChild("WorldEventScene")
+				or pg:FindFirstChild("StoryKnowledgeDetail") or pg:FindFirstChild("StoryBattleCardDetail")) do
 				task.wait(0.2)
 			end
 			if not player.Parent then break end
