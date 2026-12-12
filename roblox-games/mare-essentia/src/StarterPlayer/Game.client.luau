@@ -4021,6 +4021,8 @@ function H.openCardAcquisition(region, node, tab, questId)
 	local cb = require(Shared:WaitForChild("CardBook"))
 	local bc = require(Shared:WaitForChild("BoardingCards"))
 	local quests = require(Shared:WaitForChild("Quests"))
+	local route = questId and quests.CardAcquisition.ByQuest[questId]
+	if route and route.displayRegion then region = route.displayRegion end
 	local win = require(Shared:WaitForChild("CardAcquisitionWindow"))
 	win.mount(layer, {
 		CB = cb, BC = bc, Ports = PortData, Quests = quests, Bosses = require(Shared:WaitForChild("Bosses")),

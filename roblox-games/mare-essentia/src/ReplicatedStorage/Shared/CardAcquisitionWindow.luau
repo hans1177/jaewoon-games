@@ -10,7 +10,7 @@ local COLORS = {
 	europe = Color3.fromRGB(109, 78, 51), east_asia = Color3.fromRGB(128, 64, 53),
 	new_world = Color3.fromRGB(94, 78, 46), middle_east = Color3.fromRGB(113, 92, 39),
 	southeast_asia = Color3.fromRGB(57, 96, 72), africa = Color3.fromRGB(102, 71, 46),
-	lost = Color3.fromRGB(73, 65, 106), shared = EDGE,
+	lost = Color3.fromRGB(73, 65, 106), shared = EDGE, neutral = Color3.fromRGB(93,79,77),
 }
 local CHART = { europe = "west_europe", east_asia = "east_asia", new_world = "south_america", middle_east = "indian_ocean", southeast_asia = "southeast_asia", africa = "mediterranean", lost = "pacific" }
 local PAGE_SIZE = 16
@@ -119,7 +119,7 @@ local function pathBlock(list, row, view, ctx, accent, compact, picker)
 	local rights = if compact then block(strip, "SelectedActivity", UDim2.fromOffset(6,153), UDim2.new(1,-12,0,80), BACK)
 		else block(strip, "SelectedActivity", UDim2.new(0.69,1,0,3), UDim2.new(0.31,-5,1,-32), BACK)
 	round(rights,6)
-	local chart = CHART[row.region]
+	local chart = CHART[route.region]
 	if chart then
 		art(map, ctx.AssetIds["CardArt/event_chart_" .. chart], UDim2.new(), UDim2.fromScale(1, 1))
 		local veil = block(map, "CardRewardContrast", UDim2.new(), UDim2.fromScale(1, 1), BACK)
@@ -219,6 +219,7 @@ end
 function Window.mount(root, ctx)
 	local view = ctx.view()
 	local regions = table.clone(ctx.BC.FactionOrder)
+	table.insert(regions, "neutral")
 	table.insert(regions, "shared")
 	local region = ctx.initialRegion or (view.cardbook or {}).faction or "europe"
 	if not table.find(regions, region) then region = "europe" end
@@ -278,32 +279,44 @@ function Window.mount(root, ctx)
 		label(hero, if faction then faction.passive else "진영에 묶이지 않는 카드의 획득 기록", UDim2.fromOffset(x, 28), UDim2.new(1, -x - 5, 0, 20), 13, false)
 		local route = A.ByRegion[region]
 		local choices, series = {}, nil
-		if route then table.insert(choices,{key="",name=route.name}) end
-		if region == "lost" then table.insert(choices,{key="bosses",name="바다 전설 · 두목"}) end
-		for _, story in A.stories(ctx.BC,ctx.CB,region) do
+		if route then table.insert(choices,{key="",name=route.name,teaser=A.RouteTeasers[region]}) end
+		if region == "lost" then table.insert(choices,{key="bosses",name="바다 전설 · 두목",teaser="세 항로에 서로 다른 전설이 남아 있다. 바다는 각 이름을 따로 기억한다."}) end
+		local storyList = A.stories(ctx.BC,ctx.CB,region)
+		if region == "neutral" and not storyKey and storyList[1] then storyKey=storyList[1].key end
+		if region == "lost" and not storyKey then storyKey = "bosses" end
+		for _, story in storyList do
 			table.insert(choices,story)
 			if storyKey == story.key then series = story end
 		end
-		if region == "lost" and not storyKey then storyKey = "bosses" end
 		local currentStoryName = "이야기 선택"
 		for _, story in choices do if story.key == (storyKey or "") then currentStoryName = story.name end end
 		local function picker(parent)
 			local flyout
-			local control = button(parent,"StorySelector",currentStoryName.."  ▾",UDim2.fromOffset(8,5),UDim2.fromOffset(168,34),accent,function()
+			local control = button(parent,"StorySelector",currentStoryName,UDim2.fromOffset(8,5),UDim2.fromOffset(168,34),accent,function()
 				if flyout then flyout:Destroy(); flyout=nil; return end
 				flyout = Instance.new("ScrollingFrame")
-				flyout.Name,flyout.Position,flyout.Size = "StoryCandidates",UDim2.fromOffset(8,42),UDim2.fromOffset(174,math.min(123,#choices*36+5))
+				flyout.Name,flyout.Position,flyout.Size = "StoryCandidates",UDim2.fromOffset(8,42),UDim2.new(0.92,0,0,math.min(145,#choices*73+5))
 				flyout.BackgroundColor3,flyout.BorderSizePixel,flyout.ScrollBarThickness = BACK,0,3
 				flyout.ZIndex = 24
 				flyout.CanvasSize,flyout.AutomaticCanvasSize = UDim2.new(),Enum.AutomaticSize.Y
 				flyout.Parent = parent
 				round(flyout,6)
 				for i, story in choices do
-					local child = button(flyout,"StoryChannel_"..story.key,story.name,UDim2.fromOffset(4,(i-1)*36+2),UDim2.new(1,-9,0,33),PANEL,function()
+					local child = button(flyout,"StoryChannel_"..story.key,story.name,UDim2.fromOffset(4,(i-1)*73+2),UDim2.new(1,-9,0,69),PANEL,function()
 						storyKey,page = story.key ~= "" and story.key or nil,1
 						draw()
 					end)
 					child.ZIndex = 25
+					child.Text = ""
+					local storyName = label(child,story.name,UDim2.fromOffset(7,3),UDim2.new(1,-14,0,20),15,true)
+					local route = story.route
+					local origin = route and ctx.Ports.Ports[route.port]
+					local relay = route and ctx.Ports.Ports[route.relay]
+					local where = if origin and relay then origin.name .. " → " .. relay.name
+						elseif story.origin and A.RegionNames[story.origin] then A.RegionNames[story.origin] else ""
+					local location = label(child,where,UDim2.fromOffset(7,21),UDim2.new(1,-14,0,15),11,false,PALE)
+					local teaser = label(child,story.teaser or "",UDim2.fromOffset(7,37),UDim2.new(1,-14,0,27),12,false,INK)
+					storyName.ZIndex,location.ZIndex,teaser.ZIndex = 26,26,26
 				end
 			end)
 			control.ZIndex = 20
@@ -366,7 +379,7 @@ function Window.mount(root, ctx)
 			local pending = block(list,"PendingStory",UDim2.new(),UDim2.new(1,-6,0,92),PANEL)
 			pending.LayoutOrder = -5
 			picker(pending)
-			label(pending,series.name .. " · 확정 이야기 항로 준비 중",UDim2.fromOffset(8,49),UDim2.new(1,-16,0,34),14,true)
+			label(pending,(series.teaser or series.name) .. " · 확정 항로 준비 중",UDim2.fromOffset(8,44),UDim2.new(1,-16,0,42),13,true)
 		end
 		local total = math.max(1, math.ceil(#rows / PAGE_SIZE))
 		page = math.clamp(page, 1, total)
