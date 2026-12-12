@@ -393,7 +393,7 @@ return function(D, S)
 		end
 		state._questRewards = state._questRewards or {}
 		state._questRewards[quest.id] = receipt
-		if quest.rewardCardId then
+		if quest.rewardCardId and (not quest.starterGiver or D.CardBook.isBasicReward(quest.rewardCardId)) then
 			local granted = S.Discovery.grantCard(state, quest.rewardCardId, msgs, { method = "quest", questId = quest.id })
 			if granted then
 				local card = D.Cards.ById[quest.rewardCardId]
@@ -411,7 +411,7 @@ return function(D, S)
 		end
 		local cardId
 		if not STORY_NO_UNRELATED_CARD[quest.id] then
-			S.Cardbook.reward(state, "quest", msgs, nil, nil, quest.id)
+			S.Cardbook.reward(state, if quest.starterGiver then "starter_quest" else "quest", msgs, nil, nil, quest.id)
 			cardId = state.cardbook and state.cardbook.lastGranted
 		end
 		local card = cardId and D.CardBook.def(cardId)
