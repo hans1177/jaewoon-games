@@ -144,7 +144,7 @@ A.Bands = {
 }
 A.BandNames = { high = "고급", hero = "영웅", legend = "전설", leader = "지도자" }
 A.BandNames.basic = "일반"
-A.RegionNames = { europe = "유럽", east_asia = "동아시아", new_world = "신대륙", middle_east = "중동", southeast_asia = "남·동남아", africa = "아프리카", lost = "미지의 땅", neutral = "중립 이야기", shared = "공통", history = "역사 이야기", campaign = "두 줄 파도", sea_legend = "바다 전설", pacific = "태평양 탐험" }
+A.RegionNames = { europe = "유럽", east_asia = "동아시아", new_world = "신대륙", middle_east = "중동", southeast_asia = "남·동남아", africa = "아프리카", lost = "미지의 땅", neutral = "중립 이야기", shared = "공통", history = "역사 이야기", campaign = "두 줄 파도", sea_legend = "바다 전설", pacific = "태평양 탐험", scholar_story = "학자의 이야기" }
 A.Prefix = { europe = "eu", east_asia = "ea", new_world = "nw", middle_east = "me", southeast_asia = "sa", africa = "af", lost = "lo" }
 
 local STORY_TEASERS = {
@@ -341,6 +341,32 @@ function A.authoredChapters(quests: any): ({any}, {[string]:any})
 		end
 	end
 	return out,byQuest
+end
+
+A.ScholarStories={
+	{id="antwerp-words",port="antwerp",region="europe",entry="lang_port_interview",middle="lang_manuscript_reading",final="lang_translation_method",
+		name="저울 옆의 두 언어",
+		investigateLabel="상인의 장부 대조", question="‘주문 취소’라고 옮긴 문장은 화물 인계를 미뤘다는 표시 옆에 있었다. 두 장부를 대조하면?",
+		answers={"주문이 없던 일이 됐다","인계 시각만 바뀌었다"}, correct=2,
+		evidence="상인이 원문 아래에 새 인계 시각을 직접 적었다. 사라진 주문이 아니라 늦어진 화물이었다.",
+		opening="안트베르펜 부두. 목소리를 낮춘 상인이 같은 거래를 두 가지 말로 적었다. 한쪽 장부에서는 주문이 취소된 것처럼 보였다.",
+		middleText="상인은 거래할 때 쓰던 말을 라틴어 문단 옆에 놓아 주었다. 어느 표현을 번역하면 사라진 주문이 되살아나는지 원본에서 찾아보자.",
+		finalText="두 사람이 같은 말을 쓰고도 서로 다른 내용을 읽고 있었다. 비교해 낸 번역을 따로 적어 다음 선원이 장부를 잘못 읽지 않게 하자.",
+		ending="교정된 두 장이 같은 화물에 묶였다. 주문이 취소됐다는 소문은 장부에서 사라졌다."},
+	{id="lisbon-sea-law",port="lisbon",region="europe",entry="law_treaty_discovery",middle="law_code_interpretation",final="law_comparative_jurisprudence",
+		name="한 줄의 경계와 두 장의 계약",
+		investigateLabel="조약과 법전의 문서 확인", question="조약 사본은 항로의 경계선을 표시한다. 특정 선박의 화물 손실 책임은 어느 문서에서 확인할까?",
+		answers={"해당 항구의 해상법전","지도의 조약 경계선"}, correct=1,
+		evidence="서기가 지도에서 손을 떼고 법전을 펼쳤다. 두 기록은 서로 다른 일을 판단하고 있었다.",
+		opening="리스본 서재. 한 서기가 지도의 선 하나를 들이밀었고, 상인은 선박 사고를 적은 법전을 펼쳤다. 둘은 같은 판결을 말하고 있지 않았다.",
+		middleText="원래 조약이 그은 항로와 항구의 법전이 다루는 거래를 나눠 읽는다. 지도 한 줄로 실제 선원들의 계약까지 정할 수 있는지는 아직 답하지 않는다.",
+		finalText="서기는 서로 다른 항구의 사례를 장부에 올렸다. 조약, 거래 계약, 항구 관습을 따로 표시해 한 문장으로 모두 덮지 않기로 했다.",
+		ending="서류 두 장에 서로 다른 봉인이 찍혔다. 기록에는 정치적 경계가 현지 사람들의 권리를 정당화하지 않는다는 점도 남았다."},
+}
+A.ScholarById,A.ScholarByEntry,A.ScholarByTarget={},{},{}
+for _, r in A.ScholarStories do
+	A.ScholarById[r.id]=r; A.ScholarByEntry[r.entry]=r
+	A.ScholarByTarget[r.middle]=r; A.ScholarByTarget[r.final]=r
 end
 
 function A.isLinkedQuest(q: any): boolean

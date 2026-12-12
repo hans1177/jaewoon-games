@@ -794,6 +794,106 @@ local function seaLegendPath(list,legend,view,ctx,accent,picker,compact)
 	end
 end
 
+local function scholarStoryPath(list,story,view,ctx,accent,picker,compact)
+	local r=view.scholarStories and view.scholarStories[story.id]
+	if not r then return end
+	local step=if r.final.found then 4 elseif r.started and r.middle.reported then 3 elseif r.started then 2 else 1
+	local strip=block(list,"ScholarPath_"..story.id,UDim2.new(),UDim2.new(1,-5,0,329),PANEL)
+	strip.LayoutOrder=-5; round(strip,8)
+	local map=block(strip,"ScholarStoryMap",UDim2.fromOffset(3,3),if compact then UDim2.new(1,-6,0,120) else UDim2.new(0.73,-6,0,120),BACK)
+	round(map,6)
+	local chart=ctx.AssetIds["CardArt/event_chart_west_europe"]
+	art(map,chart,UDim2.new(),UDim2.fromScale(1,1))
+	block(map,"ChartContrast",UDim2.new(),UDim2.fromScale(1,1),BACK).BackgroundTransparency=0.54
+	if not compact then
+		local header=block(strip,"UpperRightStoryHeaderArt",UDim2.new(0.73,3,0,3),UDim2.new(0.27,-6,0,120),BACK)
+		round(header,6)
+		art(header,ctx.rewardArtwork(if r.final.found then story.final elseif r.middle.found then story.middle else story.entry) or chart,UDim2.new(),UDim2.fromScale(1,1))
+	end
+	picker(map)
+	local nodes={{0.20,0.68},{0.50,0.68},{0.80,0.68}}
+	for i=1,2 do
+		local active=ctx.studyMotion and ctx.studyMotion.id==story.id and ctx.studyMotion.stage==i and step>i
+		connect(map,nodes[i],nodes[i+1],if step>i then GOOD else EDGE,active)
+	end
+	local prose=label(strip,"",UDim2.fromOffset(8,130),UDim2.new(1,-17,0,58),15,true)
+	local status=label(strip,"",UDim2.fromOffset(8,191),UDim2.new(1,-17,0,44),13,false,PALE)
+	local action,extra,actionFn,extraFn
+	local function run(cb)
+		if not cb then return end
+		local err=cb()
+		if err and status.Parent then status.Text=err end
+	end
+	local function pick(i)
+		actionFn,extraFn=nil,nil
+		local caption,choice="",""
+		local data=({r.entry,r.middle,r.final})[i]
+		local name=ctx.knowledgeDef(data.id)
+		prose.Text=if i==1 then (if r.entry.found then story.evidence else story.opening)
+			elseif i==2 then story.middleText elseif r.final.found then story.ending else story.finalText
+		status.Text=if i<step then "기록 완료" elseif i>step then "앞 이야기를 마치면 열려요" else ""
+		if i>step then
+			-- The next passage is not narrated before its real prior action.
+			prose.Text="앞 장에서 남긴 기록을 갖고 다시 와 주세요."
+		elseif data.found and (i<step or r.final.found) then
+			caption="백과 자세히"; actionFn=function() ctx.onReward(data.id,false) end
+		elseif r.atScholar then
+			if i==1 and not data.found then
+				status.Text=story.question
+				caption,choice=story.answers[1],story.answers[2]
+				actionFn=function() return ctx.onStudy("inspect",story.id,1) end
+				extraFn=function() return ctx.onStudy("inspect",story.id,2) end
+			elseif i==1 and data.reported and not r.started then
+				status.Text="이미 보고한 기록 · 새 카드 지급 없음"
+				caption="연구 기록 열기"; actionFn=function() return ctx.onStudy("start",story.id) end
+			elseif (i==1 or i==2) and data.canReport then
+				status.Text=(name and name.name or "발견 자료").." · 서재 보고"
+				caption="한 번에 보고"; actionFn=function() return ctx.onStudy("report",story.id,data.id) end
+			elseif i>1 and not data.found then
+				caption=if i==2 then "원문 직접 해독" else "대조 연구 마치기"
+				actionFn=function() return ctx.onStudy("research",story.id,data.id) end
+			elseif data.needs~="" then
+				status.Text="먼저 이해: "..data.needs
+			else
+				status.Text="서재 보고 조건을 확인해 주세요."
+			end
+		else
+			local p=ctx.Ports.Ports[story.port]
+			status.Text=(p and p.name or story.port).." 서재에서 이어집니다."
+			caption="항해 지도"; actionFn=function() ctx.onStudyMap(story.id,story.port) end
+		end
+		action.Text,action.Visible=caption,actionFn~=nil
+		extra.Text,extra.Visible=choice,extraFn~=nil
+	end
+	for i,pos in nodes do
+		local n=button(map,"ScholarStep_"..tostring(i),"",UDim2.fromScale(pos[1],pos[2]),UDim2.fromOffset(40,40),
+			if i<step then Color3.fromRGB(43,80,60) elseif i==step then accent else EDGE,function() pick(i) end)
+		n.AnchorPoint=Vector2.new(0.5,0.5); round(n,21); ctx.activityIcon(n,if i==1 then "explore" else "log")
+		local badge=label(n,if i<step then "✓" elseif i==step then "•" else "–",UDim2.new(1,-13,1,-13),UDim2.fromOffset(15,15),11,true)
+		badge.TextXAlignment,badge.BackgroundTransparency,badge.BackgroundColor3=Enum.TextXAlignment.Center,0,BACK; round(badge,7)
+	end
+	action=button(strip,"ScholarPrimaryAction","",UDim2.fromOffset(8,241),UDim2.new(1,-16,0,37),accent,function() run(actionFn) end)
+	extra=button(strip,"ScholarAlternativeEvidence","",UDim2.fromOffset(8,284),UDim2.new(1,-16,0,37),EDGE,function() run(extraFn) end)
+	pick(math.min(3,step))
+	local result=r.result
+	if result and result.applied then
+		local note=block(list,"ScholarResearchOutcome_"..story.id,UDim2.new(),UDim2.new(1,-5,0,132),PANEL)
+		note.LayoutOrder=-4; round(note,8)
+		label(note,result.nation.." 연구 채택 · 법학",UDim2.fromOffset(8,4),UDim2.new(1,-16,0,25),15,true,GOOD)
+		local lines={string.format("연구 원래 명성 +%d · 현재 교역 우호 %d",result.fame,result.reputation)}
+		for _, t in result.technology do
+			table.insert(lines,string.format("%s 법학 %d점 · 기술 %d단계",t.name,t.points,t.level))
+		end
+		local lm=result.landmark
+		if lm then
+			local progress=if lm.built then "완공" elseif lm.eligible then string.format("조건 충족 · 기존 건축비 %d코인",lm.cost)
+				else string.format("항구 %d/%d · 기술 %d/%d",lm.harbor,lm.needHarbor,lm.technology,lm.needTechnology)
+			table.insert(lines,lm.name.." · "..progress)
+		end
+		label(note,table.concat(lines,"\n"),UDim2.fromOffset(8,31),UDim2.new(1,-16,0,94),13,false,PALE)
+	end
+end
+
 local function historicalStories(list, view, ctx, accent)
 	local history=view.history or {}
 	local pending=history.pending
@@ -850,6 +950,7 @@ function Window.mount(root: any, ctx: any)
 	for _, id in ctx.BC.FactionOrder do if id~="lost" and id~="neutral" then table.insert(regions,id) end end
 	table.insert(regions,"pacific")
 	if view.seaLegends then table.insert(regions,"sea_legend") end
+	if view.scholarStories then table.insert(regions,"scholar_story") end
 	table.insert(regions, "neutral")
 	table.insert(regions, "shared")
 	table.insert(regions, "history")
@@ -863,7 +964,8 @@ function Window.mount(root: any, ctx: any)
 	local chapters,chapterByQuest=A.authoredChapters(ctx.Quests)
 	local campaign=ctx.initialQuest and chapterByQuest[ctx.initialQuest]
 	local storyKey=if ctx.initialEvent=="lost-chart" or ctx.initialQuest=="q_lost_chart_house" then "lost-chart"
-		elseif ctx.initialLegend then "legend:"..ctx.initialLegend else initialRoute and initialRoute.story or (initialKnowledge and initialKnowledge.key) or (campaign and campaign.key)
+		elseif ctx.initialLegend then "legend:"..ctx.initialLegend
+		elseif ctx.initialScholar then "study:"..ctx.initialScholar else initialRoute and initialRoute.story or (initialKnowledge and initialKnowledge.key) or (campaign and campaign.key)
 	local firstDiscovery = knowledgeByQuest.q_first_discovery
 	if not (ctx.initialQuest or ctx.initialRegion or ctx.initialTab) and firstDiscovery and A.questStatus(view,"q_first_discovery")~="done" then
 		storyKey=firstDiscovery.key
@@ -933,6 +1035,15 @@ function Window.mount(root: any, ctx: any)
 			local chart={key="lost-chart",name="잃어버린 해도",teaser="왕립학회의 밀사가 문을 닫았다. 대서양 너머로 이어진 항로를 본 사람은 한 장의 해도를 셋으로 나눴다고 했다.",lostChart=true}
 			table.insert(choices,chart)
 			if storyKey==chart.key then series=chart end
+		end
+		if region=="scholar_story" or region=="europe" then
+			for _, arc in A.ScholarStories do
+				if view.scholarStories and view.scholarStories[arc.id] then
+					local choice={key="study:"..arc.id,name=arc.name,teaser=arc.opening,origin=arc.region,study=arc}
+					table.insert(choices,choice)
+					if storyKey==choice.key or (region=="scholar_story" and not storyKey) then series=choice; storyKey=choice.key end
+				end
+			end
 		end
 		if region=="campaign" then
 			for _, story in chapters do
@@ -1037,6 +1148,10 @@ function Window.mount(root: any, ctx: any)
 		elseif series and series.lostChart then
 			filters.Visible=false
 			lostChartPath(list,view,ctx,accent,picker,width<520)
+			return
+		elseif series and series.study then
+			filters.Visible=false
+			scholarStoryPath(list,series.study,view,ctx,accent,picker,width<520)
 			return
 		elseif series and series.campaign then
 			filters.Visible=false

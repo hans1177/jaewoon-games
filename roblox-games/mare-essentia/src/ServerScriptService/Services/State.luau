@@ -312,6 +312,7 @@ return function(D)
 			local methods = { discover = true, explore = true, research = true, visit = true, learn = true, quest = true, event = true, card = true }
 			for cardId, record in saved.cardOrigins do
 				if s.discovered[cardId] and type(record) == "table" then
+					local arc=type(record.scholarStory)=="string" and D.Quests.CardAcquisition.ScholarById[record.scholarStory]
 					s.cardOrigins[cardId] = {
 						portId = type(record.portId) == "string" and D.Ports.Ports[record.portId] and record.portId or nil,
 						day = math.floor(num(record.day, 0, 0, 1e6)),
@@ -320,6 +321,8 @@ return function(D)
 						questId = type(record.questId) == "string" and D.Quests.ById[record.questId] and record.questId or nil,
 						siteId = type(record.siteId) == "string" and siteIds[record.siteId] and record.siteId or nil,
 						eventId = type(record.eventId) == "string" and (D.Story.ById[record.eventId] or D.HistoryEvents.ById[record.eventId]) and record.eventId or nil,
+						scholarStory = arc and record.portId==arc.port and (cardId==arc.entry or cardId==arc.middle or cardId==arc.final)
+							and record.scholarStory or nil,
 					}
 				end
 			end
@@ -1042,6 +1045,17 @@ return function(D)
 			for id, v in saved.reported do
 				if type(id) == "string" and #id <= 60 and v == true then
 					s.reported[id] = true
+				end
+			end
+		end
+		if type(saved.stats)=="table" and type(saved.stats.scholarStories)=="table" then
+			local controlled: any=s.stats
+			controlled.scholarStories={}
+			for id,r in saved.stats.scholarStories do
+				local arc=type(id)=="string" and D.Quests.CardAcquisition.ScholarById[id]
+				if arc and type(r)=="table" and r.proof==arc.entry and s.reported[arc.entry] then
+					controlled.scholarStories[id]={proof=arc.entry,source=if r.source=="report" then "report" else "earlier-report",
+						applied=r.applied==true and s.discovered[arc.final]==true and s.reported[arc.middle]==true}
 				end
 			end
 		end

@@ -134,6 +134,7 @@ return function(D, S)
 				questId = type(origin) == "table" and origin.questId or nil,
 				siteId = type(origin) == "table" and origin.siteId or nil,
 				eventId = type(origin) == "table" and origin.eventId or nil,
+				scholarStory = type(origin) == "table" and origin.scholarStory or nil,
 			}
 		end
 		-- [최초 카드] 카드 습득은 클라이언트의 비차단 카드 출현 연출만 쓴다.
@@ -167,7 +168,7 @@ return function(D, S)
 	local function grantVisitCards(state, portId, msgs)
 		local gained = 0
 		for _, id in visitCards[portId] or {} do
-			if not state.discovered[id] and not cardBlockReason(state, D.Cards.ById[id]) then
+			if not D.Quests.CardAcquisition.ScholarByEntry[id] and not state.discovered[id] and not cardBlockReason(state, D.Cards.ById[id]) then
 				if grantCard(state, id, msgs, { method = "visit" }) then gained += 1 end
 			end
 		end
@@ -464,6 +465,21 @@ return function(D, S)
 
 	-- [무형·학술 백과] 학자 보고 후 문헌 해독·비교 연구를 실제 선택으로 진행한다.
 	-- 기존 grantCard·저장 상태·보상 체계를 재사용하고, 항구/시대/선행 지식을 서버에서 다시 확인한다.
+	-- These two records are earned by examining the correct local material, never a free port visit.
+	function handlers.InspectScholarStory(state,p)
+		local arc=type(p.arcId)=="string" and D.Quests.CardAcquisition.ScholarById[p.arcId]
+		if not arc or arc.port~=state.portId or not D.Facilities.has("scholar",state.portId,S.Harbor.level(state)) then
+			return false,"해당 항구의 서재에서만 현장 자료를 확인할 수 있어요"
+		end
+		if state.discovered[arc.entry] then return false,"이미 자료를 기록했어요" end
+		local denied=cardBlockReason(state,D.Cards.ById[arc.entry])
+		if denied then return false,denied end
+		if p.answer~=arc.correct then return false,"두 문서가 설명하는 대상을 다시 대조해 보세요" end
+		local msgs={arc.evidence}
+		if not grantCard(state,arc.entry,msgs,{method="visit",storyEvidence=true,scholarStory=arc.id}) then return false,"이미 자료를 기록했어요" end
+		return true,table.concat(msgs,"\n")
+	end
+
 	function handlers.StudyKnowledgeCard(state, p)
 		local cardId = type(p) == "table" and type(p.cardId) == "string" and p.cardId
 		local selected = cardId and D.Cards.ById[cardId]
@@ -476,12 +492,21 @@ return function(D, S)
 		if state.discovered[selected.id] then
 			return false, "이미 연구해 도감에 등록했어요"
 		end
-		local blocked = cardBlockReason(state, selected)
-		if blocked then return false, blocked end
-		local msgs = { selected.name .. " 연구를 완료했다." }
-		if not grantCard(state, selected.id, msgs, { method = "research" }) then
+		local blocked=cardBlockReason(state,selected)
+		if blocked then return false,blocked end
+		local ownArc=D.Quests.CardAcquisition.ScholarByTarget[selected.id]
+		if ownArc then
+			local started=state.stats.scholarStories and state.stats.scholarStories[ownArc.id]
+			if p.arcId~=ownArc.id or not started or started.proof~=ownArc.entry or not state.reported[ownArc.entry]
+				or not D.Facilities.has("scholar",state.portId,S.Harbor.level(state)) then
+				return false,"서재에서 해당 이야기의 보고와 연구를 이어 주세요"
+			end
+		end
+		local msgs={selected.name.." 연구를 완료했다."}
+		if not grantCard(state,selected.id,msgs,{method="research",storyEvidence=ownArc~=nil,scholarStory=ownArc and ownArc.id}) then
 			return false, "이미 등록된 지식이에요"
 		end
+		if ownArc and S.ScholarResearch then S.ScholarResearch.settle(state,ownArc.id,selected.id,msgs) end
 		return true, table.concat(msgs, "\n")
 	end
 

@@ -1194,6 +1194,7 @@ return function(D, S)
 			local byMethod = CARD_METHOD_REASONS[c.id]
 			local reason = origin and byMethod and byMethod[origin.method] or nil
 			local reveal = if origin and (origin.method == "explore" or origin.method == "visit") then FIELD_REVEALS[c.field] else nil
+			local scholarArc=origin and origin.scholarStory and D.Quests.CardAcquisition.ScholarById[origin.scholarStory]
 			local originNames = { explore = "현장 탐험", learn = "인물 전수", quest = "퀘스트 완료", visit = "항구 발견", research = "문헌 연구", event = "이야기 사건", discover = "발견", card = "카드 보상" }
 			table.insert(view.codex.cards, {
 				id = c.id,
@@ -1245,8 +1246,8 @@ return function(D, S)
 					style = if origin.method == "research" or origin.method == "learn" then "page" elseif origin.method == "explore" or origin.method == "visit" then (FIELD_STYLES[c.field] or "standard") else "standard",
 					reason = reason or (profile and profile[2]) or "최초 획득 기록을 도감에 남겼다.",
 					person = origin.scholarId and scholarNames[origin.scholarId] or nil,
-					quest = originQuest and originQuest.name or nil,
-					storyReveal = if originQuest and originQuest.exploreSite==origin.siteId then "knowledge" else nil,
+					quest = if scholarArc then scholarArc.name else originQuest and originQuest.name or nil,
+					storyReveal = if scholarArc or (originQuest and originQuest.exploreSite==origin.siteId) then "knowledge" else nil,
 					site = origin.siteId and linkedSites[origin.siteId] or nil,
 					event = originEvent and originEvent.title or nil,
 				} else nil,
@@ -1795,6 +1796,23 @@ return function(D, S)
 		view.lastBattle = state.lastBattle
 		view.voyageEvent = state.voyageEvent
 		view.visitedPorts = state.stats.visited
+		view.scholarStories={}
+		for _, arc in D.Quests.CardAcquisition.ScholarStories do
+			local started=state.stats.scholarStories and state.stats.scholarStories[arc.id]
+			local home=state.portId==arc.port and D.Facilities.has("scholar",state.portId,S.Harbor.level(state))
+			local function status(cardId)
+				local node=D.KnowledgeTree.ById[cardId]
+				local value,needs
+				if node then value,needs=D.KnowledgeTree.status(state,node) end
+				local names={}
+				for _, id in needs or {} do if D.Cards.ById[id] then table.insert(names,D.Cards.ById[id].name) end end
+				return {id=cardId,found=state.discovered[cardId]==true,reported=state.reported[cardId]==true,
+					canReport=home and value=="ready",needs=table.concat(names," · ")}
+			end
+			view.scholarStories[arc.id]={atScholar=home==true,started=started and started.proof==arc.entry or false,
+				entry=status(arc.entry),middle=status(arc.middle),final=status(arc.final),
+				result=S.ScholarResearch and S.ScholarResearch.view(state,arc.id)}
+		end
 		-- Five real city scenes + two real Naples field chapters. No new grant here.
 		do
 			local arc={events={},edition=state.stats.lostChartVersion,declined=state.story.lc_1==2}

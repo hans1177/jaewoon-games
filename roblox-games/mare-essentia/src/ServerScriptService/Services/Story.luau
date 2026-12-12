@@ -112,5 +112,25 @@ return function(D, S)
 		end
 	end
 
-	return { handlers = handlers, blockReason = blockReason, autoTrigger = autoTrigger }
+	local function beginScholarStory(state,arc,from)
+		if not arc or arc.port~=state.portId or not state.reported[arc.entry]
+			or not D.Facilities.has("scholar",state.portId,S.Harbor.level(state)) then return false end
+		state.stats.scholarStories=state.stats.scholarStories or {}
+		if state.stats.scholarStories[arc.id] then return false end
+		state.stats.scholarStories[arc.id]={proof=arc.entry,source=from}
+		return true
+	end
+	local function onScholarReport(state,cardId,msgs)
+		local arc=D.Quests.CardAcquisition.ScholarByEntry[cardId]
+		if beginScholarStory(state,arc,"report") then
+			table.insert(msgs,"연구 기록 시작 · "..arc.name)
+		end
+	end
+	function handlers.BeginScholarStory(state,p)
+		local arc=type(p.arcId)=="string" and D.Quests.CardAcquisition.ScholarById[p.arcId]
+		if not beginScholarStory(state,arc,"earlier-report") then return false,"해당 항구 서재에서 실제 보고한 기록이 필요해요" end
+		return true,"연구 기록 시작 · "..arc.name
+	end
+
+	return {handlers=handlers,blockReason=blockReason,autoTrigger=autoTrigger,onScholarReport=onScholarReport}
 end
