@@ -1972,6 +1972,7 @@ return {
 	["Terrain/field_amsterdam_canals"] = 84680079951049,
 	["Terrain/field_amsterdam_dogger"] = 81096690674875,
 	["Terrain/field_amsterdam_flats"] = 121737374913106,
+	["Terrain/field_amsterdam_garden"] = 138102369965809,
 	["Terrain/field_amsterdam_gardens"] = 132512738446705,
 	["Terrain/field_amsterdam_herring_quay"] = 105337227668960,
 	["Terrain/field_amsterdam_polder"] = 117941586324382,
