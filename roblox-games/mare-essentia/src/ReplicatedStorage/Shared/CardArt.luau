@@ -61,6 +61,7 @@ local ApprovedRecentEuropeanOriginal: { [string]: boolean } = {
 -- 직접 제작한 의뢰 지식 원화. 기존 위키 자동 수집 출처와 혼동하지 않는다.
 local OriginalQuestArt: { [string]: boolean } = {
 	geo_pirate_waters = true,
+	relic_lostchart = true,
 	relic_ship_log = true,
 	phy_lens_grinding = true,
 	che_air_pump = true,
