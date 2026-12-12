@@ -14,6 +14,7 @@ return function(D, S)
 		research = "scholar", understand = "scholar", understand_card = "scholar", field = "scholar", present = "scholar", expo = "scholar", discover_card = "scholar",
 		deliver = "commerce", stock = "commerce", dividend = "commerce", joint = "commerce" }
 	local function sceneMeta(scene, quest)
+		scene.questId = quest.id -- 실제 수락한 의뢰의 수행 화면 연결용 (저장하지 않음)
 		scene.portId = quest.portId
 		scene.mood = MOOD[quest.kind] or "voyage"
 		scene.long = quest.after ~= nil or quest.routeId ~= nil or quest.strand == "main" or quest.strand == "history" or (quest.difficulty or 0) >= 4
