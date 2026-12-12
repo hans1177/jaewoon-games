@@ -428,6 +428,150 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 	pick(exact or ready or math.clamp(tonumber(ctx.initialNode) or count,1,count))
 end
 
+-- Main campaign uses the original quest, all its original edges and the saved decision.
+local function campaignPath(list,story,view,ctx,accent,picker,compact)
+	local strip=block(list,"CampaignPath_"..story.key,UDim2.new(),UDim2.new(1,-5,0,296),PANEL)
+	strip.LayoutOrder=-5; round(strip,8)
+	local map=block(strip,"CampaignActivities",UDim2.fromOffset(3,3),if compact then UDim2.new(1,-6,0,141) else UDim2.new(0.73,-6,0,141),BACK)
+	round(map,6)
+	local chart=CHART[story.origin]
+	if chart then
+		art(map,ctx.AssetIds["CardArt/event_chart_"..chart],UDim2.new(),UDim2.fromScale(1,1))
+		block(map,"ExistingChartContrast",UDim2.new(),UDim2.fromScale(1,1),BACK).BackgroundTransparency=0.49
+	end
+	if not compact then
+		local picture=block(strip,"UpperRightStoryHeaderArt",UDim2.new(0.73,3,0,3),UDim2.new(0.27,-6,0,141),BACK)
+		round(picture,6)
+		local chosen=story.artCard and ctx.ownsKnowledge(story.artCard) and ctx.rewardArtwork(story.artCard)
+		if not chosen and chart then chosen=ctx.AssetIds["CardArt/event_chart_"..chart] end
+		if chosen then art(picture,chosen,UDim2.new(),UDim2.fromScale(1,1)) end
+	end
+	picker(map)
+	local points,states,records,nodes={}, {}, {}, {}
+	local active, available, completed
+	local decisions=(view.quests and view.quests.choices) or {}
+	local endings={}
+	for _, id in story.endings do endings[id]=true end
+	for _, quest in story.steps do
+		local s,live=A.questStatus(view,quest.id,quest)
+		local k,val=string.match(quest.needChoice or "","^([%w_]+)=(.+)$")
+		if k and decisions[k]~=nil and decisions[k]~=val then continue end
+		local num=tonumber(string.match(quest.id,"_(%d)")) or 1
+		local fork=if endings[quest.id] and not (k and decisions[k]~=nil) then (string.sub(quest.id,-1)=="a" and 0.46 or 0.86) else 0.65
+		points[quest.id]={0.11+(num-1)*0.192,fork}
+		states[quest.id],records[quest.id]=s,live
+		if s=="active" and not active then active=quest end
+		if s=="available" and not available then available=quest end
+		if s=="done" then completed=quest end
+		table.insert(nodes,quest)
+	end
+	for _, edge in story.edges do
+		local from,to=points[edge.from],points[edge.to]
+		if from and to then
+			local new=ctx.motion and not ctx.motionUsed and not ctx.motion.clue and ctx.motion.id==edge.from
+				and states[edge.from]=="done" and (states[edge.to]=="active" or states[edge.to]=="available")
+			if new then ctx.motionUsed=true end
+			connect(map,from,to,if states[edge.from]=="done" then GOOD else EDGE,new)
+		end
+	end
+	local body=label(strip,"",UDim2.fromOffset(8,148),UDim2.new(1,-16,0,71),15,true)
+	local info=label(strip,"",UDim2.fromOffset(8,224),UDim2.new(1,-145,0,62),13,false,PALE)
+	local commands=block(strip,"CampaignActionSlot",UDim2.new(1,-134,0,220),UDim2.fromOffset(126,70),BACK)
+	commands.BackgroundTransparency=1
+	local function action(name,caption,callback,index)
+		button(commands,name,caption,UDim2.fromOffset(0,(index or 0)*34),UDim2.fromOffset(126,if index~=nil then 32 else 46),accent,callback)
+	end
+	local function pick(q)
+		clear(commands)
+		local s,live=states[q.id],records[q.id]
+		local p=q.portId and ctx.Ports.Ports[q.portId]
+		local start,ending=ctx.Quests.Story(q,nil,p and p.name)
+		body.Text=if s=="done" then ending elseif q.id==story.first and s=="locked" then story.teaser else start
+		info.Text=if s=="done" then (q.result or "이야기 기록 완료") else (q.speaker or story.name)
+		local prereq=not q.after or A.questStatus(view,q.after)=="done"
+		if q.afterAny then
+			local met=false
+			for _, id in q.afterAny do if A.questStatus(view,id)=="done" then met=true; break end end
+			prereq=prereq and met
+		end
+		local prologue=view.cardAcquisition and view.cardAcquisition.prologue
+		if p and view.player.portId~=p.id and (s=="active" or s=="locked" and prereq and (not q.afterPrologue or prologue)) then
+			info.Text=p.name
+			action("CampaignNavigate",p.name.." 방향",function() ctx.onNavigate(p.id,"campaign",nil,q.id) end)
+		elseif s=="available" and A.isPortRequest(q) then
+			action("CampaignPortRequest","항구 의뢰 보기",function() ctx.onPortRequest(q.id,"campaign",nil) end)
+		elseif s=="active" then
+			if live and (live.progress or 0)>=(q.amount or math.huge) then
+				action("CampaignClaim","결과 확인",function() ctx.onCampaign("Claim",q) end)
+			elseif q.kind=="deliver" then
+				local owned=0
+				for _, g in view.goods or {} do if g.id==q.goodId then owned=g.owned or 0; break end end
+				local good=ctx.Ports.Goods[q.goodId]
+				info.Text=(good and good.name or "").." · "..tostring(owned).."개 보유"
+				if owned>0 then action("CampaignDelivery","납품",function() ctx.onCampaign("TurnIn",q) end)
+				else action("CampaignTrade","교역소 보기",function() ctx.onCampaign("Trade",q) end) end
+			elseif q.kind=="discover_card" then
+				local site=ctx.site(q.exploreSite,q.id)
+				info.Text=site and (site.locked or site.name) or "현장으로 이동"
+				if site and site.unlocked and (site.left or 0)>0 then
+					action("CampaignField","현장 조사",function() ctx.onDiscover(q,site,"campaign",nil,false) end)
+				end
+			elseif q.kind=="choice" and live and live.story2 and not live.story2.picked then
+				for i, opt in live.story2.choices or {} do
+					action("CampaignChoice_"..opt.value,opt.label,function() ctx.onCampaign("StoryChoose",q,opt.value) end,i-1)
+				end
+			elseif q.kind=="duel_leader" then
+				action("CampaignDuel","대결 시작",function() ctx.onDuel(q.id,"campaign",nil) end)
+			elseif q.kind=="war_clear" then
+				local running=view.war
+				if running and running.id==q.warId and running.next then
+					action("CampaignWarNext","해전 이어하기",function() ctx.onCampaign("WarNext",q) end)
+				elseif not running then
+					for _, war in view.wars or {} do
+						if war.id~=q.warId then continue end
+						if war.blocked then info.Text=war.blocked
+						else action("CampaignWar","출격",function() ctx.onCampaign("WarStart",q) end) end
+						break
+					end
+				else info.Text="진행 중인 함대전 확인" end
+			elseif q.kind=="win" and not view.war then
+				action("CampaignSeaBattle","해상 전투",function() ctx.onCampaign("Hunt",q) end)
+			end
+		elseif s=="done" then
+			local prize=q.rewardCardId or q.cardId
+			if prize and ctx.ownsKnowledge(prize) then
+				action("CampaignExactKnowledge","백과 자세히",function() ctx.onReward(prize,false) end)
+			elseif endings[q.id] then
+				for _, nextId in ctx.Quests.Followups[q.id] or {} do
+					local nextQuest=ctx.Quests.ById[nextId]
+					if nextQuest and A.mainChapterOf(nextQuest) and A.mainChapterOf(nextQuest)~=A.mainChapterOf(q) then
+						action("CampaignNextChapter","다음 이야기",function() ctx.onStoryLink("quest",nextId) end)
+						break
+					end
+				end
+			end
+		elseif s=="locked" then
+			local hints=view.cardAcquisition and view.cardAcquisition.gates
+			info.Text=(hints and hints[q.id]) or "앞 이야기 완료 후 열려요"
+		end
+	end
+	local icon={deliver="tradeg",discover_card="explore",war_clear="war",win="war",choice="log",duel_leader="gwent"}
+	for _, q in nodes do
+		local p=points[q.id]
+		local s=states[q.id]
+		local dot=button(map,"Campaign_"..q.id,"",UDim2.fromScale(p[1],p[2]),UDim2.fromOffset(36,36),
+			if s=="done" then Color3.fromRGB(43,80,60) elseif s=="active" or s=="available" then accent else EDGE,function() pick(q) end)
+		dot.AnchorPoint=Vector2.new(0.5,0.5); round(dot,18)
+		ctx.activityIcon(dot,icon[q.kind] or "log")
+		local badge=label(dot,if s=="done" then "✓" elseif s=="active" or s=="available" then "•" else "–",
+			UDim2.new(1,-13,1,-13),UDim2.fromOffset(15,15),11,true)
+		badge.TextXAlignment,badge.BackgroundTransparency,badge.BackgroundColor3=Enum.TextXAlignment.Center,0,BACK
+		round(badge,7)
+	end
+	local exact=ctx.initialQuest and points[ctx.initialQuest] and ctx.Quests.ById[ctx.initialQuest]
+	pick(exact or active or available or completed or ctx.Quests.ById[story.first])
+end
+
 local function historicalStories(list, view, ctx, accent)
 	local history=view.history or {}
 	local pending=history.pending
@@ -484,18 +628,22 @@ function Window.mount(root: any, ctx: any)
 	table.insert(regions, "neutral")
 	table.insert(regions, "shared")
 	table.insert(regions, "history")
+	table.insert(regions, "campaign")
 	local region = ctx.initialRegion or (view.cardbook or {}).faction or "europe"
 	if not table.find(regions, region) then region = "europe" end
 	local grade, page, tab = "all", 1, ctx.initialTab or "quests"
 	local initialRoute = ctx.initialQuest and A.ByQuest[ctx.initialQuest]
 	local knowledgeStories, knowledgeByQuest = A.knowledgeStories(ctx.Quests)
 	local initialKnowledge = ctx.initialQuest and knowledgeByQuest[ctx.initialQuest]
-	local storyKey = if ctx.initialQuest=="bosses" then "bosses" else initialRoute and initialRoute.story or (initialKnowledge and initialKnowledge.key)
+	local chapters,chapterByQuest=A.authoredChapters(ctx.Quests)
+	local campaign=ctx.initialQuest and chapterByQuest[ctx.initialQuest]
+	local storyKey=if ctx.initialQuest=="bosses" then "bosses" else initialRoute and initialRoute.story or (initialKnowledge and initialKnowledge.key) or (campaign and campaign.key)
 	local firstDiscovery = knowledgeByQuest.q_first_discovery
 	if not (ctx.initialQuest or ctx.initialRegion or ctx.initialTab) and firstDiscovery and A.questStatus(view,"q_first_discovery")~="done" then
 		storyKey=firstDiscovery.key
 	end
 	if initialKnowledge and initialKnowledge.region then region=initialKnowledge.region end
+	if campaign then region="campaign" end
 	local targetQuest = initialRoute and initialRoute.goal and initialRoute.id
 	local shell = block(root, "CardAcquisitionCentre", UDim2.new(), UDim2.fromScale(1, 1), BACK)
 	local header = block(shell, "CardAcquisitionHeader", UDim2.new(), UDim2.new(1, 0, 0, 55), PANEL)
@@ -555,9 +703,17 @@ function Window.mount(root: any, ctx: any)
 		end
 		local route = A.ByRegion[region]
 		local choices, series = {}, nil
-		table.insert(choices,{key="journal",name="이어갈 이야기",teaser="선장의 장부에 끝내지 못한 이야기가 남아 있다."})
+		if region=="campaign" then
+			for _, story in chapters do
+				table.insert(choices,story)
+				if storyKey==story.key then series=story end
+			end
+			if not series and chapters[1] then series=chapters[1]; storyKey=series.key end
+		else
+			table.insert(choices,{key="journal",name="이어갈 이야기",teaser="선장의 장부에 끝내지 못한 이야기가 남아 있다."})
+		end
 		for _, story in knowledgeStories do
-			if story.first or story.region==region then
+			if region~="campaign" and (story.first or story.region==region) then
 				table.insert(choices,story)
 				if storyKey==story.key then series=story end
 			end
@@ -638,6 +794,10 @@ function Window.mount(root: any, ctx: any)
 					if not ctx.onStoryLink("quest",q.id) then ctx.onJournal("active",q.id) end
 				end)
 			end
+			return
+		elseif series and series.campaign then
+			filters.Visible=false
+			campaignPath(list,series,view,ctx,accent,picker,width<520)
 			return
 		elseif series and series.knowledge then
 			filters.Visible=false

@@ -4134,6 +4134,30 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource, eventId, e
 				H.openCardAcquisition(storyRegion,selectedNode,nil,id,nil,nil,true)
 			end
 		end,
+		onCampaign=function(action,q,value)
+			if busy or not rules.mainChapterOf(q) or rules.questStatus(view,q.id,q)~="active" then return end
+			if q.portId and q.portId~=view.player.portId then return end
+			local real=if action=="TurnIn" then q.kind=="deliver"
+				elseif action=="StoryChoose" then q.kind=="choice" and type(value)=="string"
+				elseif action=="Hunt" then q.kind=="win" and not view.war
+				elseif action=="WarStart" then q.kind=="war_clear" and q.warId~=nil and not view.war
+				elseif action=="WarNext" then q.kind=="war_clear" and view.war and view.war.id==q.warId and view.war.next
+				else action=="Claim" or action=="Trade" and q.kind=="deliver"
+			if not real then return end
+			trackStory(q.id,false)
+			close(); closeDeck()
+			if action=="Trade" then
+				H.campaignTradeReturn=q.id
+				openTab("trade",nil,nil,nil,true)
+				return
+			end
+			local naval=action=="Hunt" or action=="WarStart" or action=="WarNext"
+			if naval then H.campaignBattleReturn=q.id end
+			local response=H.call(action,if action=="WarStart" then {id=q.warId} else {questId=q.id,value=value})
+			if naval and response and response.ok and inField then return end
+			if naval then H.campaignBattleReturn=nil end
+			H.openStoryLink("quest",q.id)
+		end,
 		onPortRequest=function(id,storyRegion,selectedNode)
 			local q=quests.ById[id]
 			if not rules.isPortRequest(q) or q.portId~=view.player.portId then return end
@@ -5651,6 +5675,11 @@ local function call(action, payload, harborFieldSite)
 				render()
 				-- 다음 차수는 동일 작전의 승리 후에만 자동 시작한다. 손상된 선체로 작전을 잃지 않게 한다.
 				local nextWar = view and view.war
+				if H.campaignBattleReturn and (not nextWar or not nextWar.next or view.ship.hull<view.ship.maxHull*0.25 or finalWinner~="a") then
+					local chapter=H.campaignBattleReturn
+					H.campaignBattleReturn=nil
+					task.defer(H.openStoryLink,"quest",chapter)
+				end
 				if action == "Hunt" and payload and payload.cardAcquisitionId then
 					task.defer(H.openCardAcquisition, payload.cardAcquisitionRegion, payload.cardAcquisitionNode, nil, payload.cardAcquisitionId)
 				end
@@ -10819,6 +10848,20 @@ H.tradeHall = openTradeHall
 -- [교역소 서비스 탭] 실제 교역은 기존 장부 탭에서, 게시판·시장 소식·우편은 별도 탭에서 사용한다.
 -- 서버 거래·저장·우편·게시물 처리 로직은 기존 호출을 그대로 유지한다.
 function RENDERERS.market()
+	if H.campaignTradeReturn then
+		local id=H.campaignTradeReturn
+		local linked
+		for _, quest in view.quests.active do
+			if quest.id==id and quest.portId==view.player.portId then linked=quest; break end
+		end
+		if linked then
+			add(function() return mkRow(content,linked.name,"교역과 같은 이야기의 화물 장부",{
+				{text="이야기로 돌아가기",color=COLORS.blue,onClick=function()
+					H.campaignTradeReturn=nil; H.openStoryLink("quest",id)
+				end},
+			},66) end)
+		else H.campaignTradeReturn=nil end
+	end
 	local hasGuild = view.guild and table.find(view.facilities or {}, "guild") ~= nil
 	local page = H.marketPage or (if hasGuild then "guild" else "board")
 	add(function()
@@ -12803,7 +12846,15 @@ function H.startField(s, acquisition, storyReturn)
 		end
 	end
 	-- [무기 숙련] 기존 서버 탐험 자격을 확인하고 이번 탐험의 정산 시작 시각을 기록한다.
-	local beginResult = call("FieldPracticeBegin", { siteId = s.id, cardAcquisitionId = acquisition and acquisition.id })
+	local exactQuest
+	if storyReturn and not storyReturn.clueStage and not acquisition then
+		local quests=require(Shared:WaitForChild("Quests"))
+		local q=quests.ById[storyReturn.id]
+		if q and q.kind=="discover_card" and quests.CardAcquisition.isPortRequest(q) and q.exploreSite==s.id and table.find(s.observableCards or {},q.cardId) then
+			exactQuest=q
+		end
+	end
+	local beginResult=call("FieldPracticeBegin",{siteId=s.id,cardAcquisitionId=acquisition and acquisition.id,storyQuestId=exactQuest and exactQuest.id})
 	local fieldRunId = beginResult and beginResult.fieldRunId
 	local practiceAllowed = beginResult ~= nil and beginResult.ok == true and type(fieldRunId) == "number"
 	if not practiceAllowed then
@@ -12818,6 +12869,15 @@ function H.startField(s, acquisition, storyReturn)
 	-- 서버 입장 확인에서 다시 읽은 현재 탐험 진행만 복원한다.
 	for _, site in (view and view.sites or {}) do
 		if site.id == s.id then s = site break end
+	end
+	if exactQuest then
+		local q=exactQuest
+		s=table.clone(s)
+		s.observableCards={q.cardId}
+		if s.fieldCheckpoint and s.fieldCheckpoint.cardId~=q.cardId then s.fieldCheckpoint=nil end
+		if not s.fieldStory or s.fieldStory.questId~=q.id then
+			s.fieldStory={questId=q.id,cardId=q.cardId,name=q.name,lead=q.leadSource or "현장 기록",problem=q.problem or q.story or q.summary}
+		end
 	end
 	local activeField = acquisition and s.cardAcquisitions and s.cardAcquisitions[acquisition.id]
 	if activeField then
@@ -22847,6 +22907,12 @@ function RENDERERS.quest()
 	for _, quest in active do if quest.id == H.questDetailId then selected = quest; break end end
 	if not selected then H.questDetailId = nil; H.questListReturn = nil end
 	if selected then
+		local storyQuests=require(Shared:WaitForChild("Quests"))
+		if storyQuests.CardAcquisition.mainChapterOf(storyQuests.ById[selected.id]) then
+			add(function() return mkRow(content,selected.chapter or selected.name,"이야기에서 지금 진행 중인 장면을 이어 보세요.",{
+				{text="이야기 보기",color=COLORS.blue,onClick=function() H.openStoryLink("quest",selected.id) end},
+			},66) end)
+		end
 		add(function()
 			return mkButton(content, "의뢰 목록", COLORS.leather, UDim2.new(1, -6, 0, 44), function()
 				H.questDetailId = nil

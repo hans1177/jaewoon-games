@@ -194,6 +194,14 @@ return function(D, S)
 		return cp
 	end
 
+	local function exactStorySite(state,quest,site)
+		return quest and quest.kind=="discover_card" and D.Quests.CardAcquisition.isPortRequest(quest)
+			and state.quests.active[quest.id]~=nil and not state.quests.done[quest.id] and S.Quest.visible(state,quest)
+			and quest.portId==state.portId and quest.exploreSite==site.id and quest.cardId
+			and table.find(site.pool,quest.cardId)~=nil and not state.discovered[quest.cardId]
+			and not cardBlockReason(state,D.Cards.ById[quest.cardId])
+	end
+
 	-- [탐험 시작] 기존 서버 검증 조건과 동일한 탐험지만 숙련 기록을 시작한다.
 	function handlers.FieldPracticeBegin(state, p)
 		local site = type(p.siteId) == "string" and findSite(p.siteId)
@@ -204,13 +212,20 @@ return function(D, S)
 		end
 		local blocked = if acquisition then siteBaseBlockReason(state, site) else siteBlockReason(state, site)
 		if blocked then return false, blocked end
-		local cp = if acquisition then nil else checkpointOf(state, site)
+		local storyId=p.storyQuestId
+		local story
+		if storyId~=nil then
+			story=type(storyId)=="string" and D.Quests.ById[storyId]
+			if acquisition or not exactStorySite(state,story,site) then return false,"이야기 현장의 지정 단서를 아직 조사할 수 없어요" end
+		end
+		local cp=if acquisition then nil else checkpointOf(state,site)
+		if cp and story and cp.cardId~=story.cardId then cp=nil end
 		nextFieldRunId += 1
 		-- [서버 편성] 클라이언트가 보낸 위험도·적 수·최대 체력은 읽지 않는다.
 		local enemyCount, bossCount = D.ActionCombat.fieldEnemyCounts(site.minLevel)
 		local encounter = { enemyCount = enemyCount, bossCount = bossCount, bossMaxHp = D.ActionCombat.fieldEnemyMaxHp("boss") }
-		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = if cp then cp.stage else 0, cardId = if acquisition then site.pool[1] elseif cp then cp.cardId else nil,
-			cardAcquisitionId = acquisition, encounter = encounter }
+		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = if cp then cp.stage else 0, cardId=if acquisition then site.pool[1] elseif story then story.cardId elseif cp then cp.cardId else nil,
+			cardAcquisitionId=acquisition,storyQuestId=story and story.id,encounter=encounter }
 		-- 편성만 확정한다. 현장 위치·공격 판정은 아직 서버에 이관하지 않았다.
 		return true, "", nextFieldRunId, table.clone(encounter)
 	end
@@ -308,15 +323,17 @@ return function(D, S)
 		auckland_star_wayfinding = { nav_star_compass = true },
 		venice_arsenal = { relic_arsenal = true },
 	}
-	local function storyDiscoveryQuest(state, site, checkpoint)
-		local eligible = STORY_EVIDENCE[site.id]
-		if not (checkpoint and eligible and eligible[checkpoint.cardId] and state.quests and state.quests.active) then return nil end
-		local selected = nil
+	local function storyDiscoveryQuest(state,site,checkpoint,run)
+		if not checkpoint then return nil end
+		local expected=STORY_EVIDENCE[site.id]
+		local selected
 		for id in state.quests.active do
-			local quest = D.Quests.ById[id]
-			if quest and not state.quests.done[id] and quest.kind == "discover_card"
-				and quest.portId == state.portId and quest.exploreSite == site.id and quest.cardId == checkpoint.cardId
-				and (not selected or id < selected) then selected = id end
+			local quest=D.Quests.ById[id]
+			if quest and quest.cardId==checkpoint.cardId and (not run or not run.storyQuestId or run.storyQuestId==id) then
+				local formerlyExact=expected and expected[checkpoint.cardId] and quest.kind=="discover_card"
+					and not state.quests.done[id] and quest.portId==state.portId and quest.exploreSite==site.id
+				if (formerlyExact or exactStorySite(state,quest,site)) and (not selected or id<selected) then selected=id end
+			end
 		end
 		return selected
 	end
@@ -359,6 +376,9 @@ return function(D, S)
 			if not checkpoint or checkpoint.stage ~= math.clamp(site.days, 1, 3) then
 				return false, "마지막 구역까지 완료해야 귀환 보상을 받을 수 있어요"
 			end
+			if run.storyQuestId and (run.stage~=math.clamp(site.days,1,3) or run.cardId~=checkpoint.cardId) then
+				return false,"지정 단서의 마지막 조사 기록이 필요해요"
+			end
 			p.observedCardId = checkpoint.cardId
 		end
 
@@ -369,7 +389,7 @@ return function(D, S)
 			end
 		end
 
-		local evidenceQuestId = if p.fieldCheckpoint == true then storyDiscoveryQuest(state, site, checkpoint) else nil
+		local evidenceQuestId = if p.fieldCheckpoint == true then storyDiscoveryQuest(state,site,checkpoint,run) else nil
 
 		-- siteBlockReason에서 같은 보급 조건을 이미 검증했다. 기존 소비량은 유지한다.
 		local need = D.Voyage.suppliesPerDay(S.State.totalCrew(state)) * site.days
