@@ -1,813 +1,306 @@
 {
- "sourceRevision": "2e2bfbc134273272b065103a3a8a69b58dccc7e8",
+ "sourceRevision": "43444f1833a59aa1659b75683da01afc2d4e48fa",
  "log": [
   {
    "step": 1,
+   "capture": "c00_start",
+   "files": 1
+  },
+  {
+   "step": 2,
    "ctx": "Client",
-   "out": "NEWGAME ok=true\ntext"
+   "out": "QAAutoIntro on\ntext"
   },
   {
    "step": 3,
    "ctx": "Client",
-   "out": "killed 0\ntext"
+   "out": "INTRO_CENTER_QA_MONITOR_READY\ntext"
   },
   {
-   "step": 5,
+   "step": 4,
    "ctx": "Client",
-   "out": "dev\ntext"
+   "out": "MARE_TITLE_READY:TitleBackdrop:프랑스\ntext"
   },
   {
-   "step": 7,
-   "ctx": "Client",
-   "out": "dev\ntext"
+   "step": 6,
+   "click": "title01",
+   "at": "524,204",
+   "out": "524,204 CLICK=출발 나라 변경\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 524,
+      "y": 204
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 8,
+   "capture": "t01",
+   "files": 1
   },
   {
    "step": 9,
-   "ctx": "Client",
-   "out": "killed 1\ntext"
+   "click": "titleNationNext",
+   "at": "604,72",
+   "out": "604,72 CLICK=프랑스\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 604,
+      "y": 72
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
   },
   {
    "step": 11,
-   "ctx": "Client",
-   "out": "audit reset\ntext"
-  },
-  {
-   "step": 12,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=trade opened=true buttons=34 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=22 scrolls=3 vp=1048x392\ntext"
+   "click": "title02",
+   "at": "191,120",
+   "out": "191,120 CLICK=상인 집안\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 191,
+      "y": 120
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
   },
   {
    "step": 13,
-   "capture": "m_trade",
+   "capture": "t02",
    "files": 1
   },
   {
    "step": 14,
-   "ctx": "Client",
-   "out": "dev\ntext"
+   "click": "titleOriginNext",
+   "at": "524,295",
+   "out": "524,295 CLICK=다음 · 출항 확인\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 524,
+      "y": 295
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
   },
   {
    "step": 16,
-   "ctx": "Client",
-   "out": "dev\ntext"
+   "click": "title03",
+   "at": "524,295",
+   "out": "524,295 CLICK=출항하기\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 524,
+      "y": 295
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
   },
   {
    "step": 18,
-   "ctx": "Client",
-   "out": "killed 0\ntext"
+   "capture": "intro_center_early",
+   "files": 1
   },
   {
    "step": 20,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=harbor opened=true buttons=15 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x392\ntext"
-  },
-  {
-   "step": 21,
-   "capture": "m_harbor",
+   "capture": "intro_center_next",
    "files": 1
   },
   {
    "step": 22,
-   "ctx": "Client",
-   "out": "dev\ntext"
+   "capture": "intro_center_late",
+   "files": 1
   },
   {
    "step": 24,
+   "capture": "t03",
+   "files": 1
+  },
+  {
+   "step": 25,
    "ctx": "Client",
-   "out": "dev\ntext"
+   "out": "INTRO_OK\ntext"
   },
   {
    "step": 26,
    "ctx": "Client",
-   "out": "killed 0\ntext"
+   "out": "INTRO_CENTER_SIZE_UNIFIED_PASS stages=3 |길드 서기|대상 상인 카심|떠돌이 화가\ntext"
   },
   {
    "step": 28,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=route opened=true buttons=148 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=4 vp=1048x392\ntext"
+   "capture": "intro_done",
+   "files": 1
   },
   {
    "step": 29,
-   "capture": "m_route",
-   "files": 1
+   "ctx": "Client",
+   "out": "INTRO_RUNTIME_STATE_PASS:INTRO_RUNTIME_STATE_PASS_NO_DECK_POPUP\ntext"
   },
   {
    "step": 30,
    "ctx": "Client",
-   "out": "dev\ntext"
+   "out": "TEXTS: 이스탄불 · 선장실 | 성장 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 선장실 | 동료 | 학자 | 연구\ntext"
   },
   {
-   "step": 32,
+   "step": 31,
    "ctx": "Client",
-   "out": "dev\ntext"
+   "out": "tab harbor\ntext"
+  },
+  {
+   "step": 33,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:harbor\ntext"
   },
   {
    "step": 34,
+   "capture": "tab_harbor",
+   "files": 1
+  },
+  {
+   "step": 35,
    "ctx": "Client",
-   "out": "killed 0\ntext"
+   "out": "TEXTS: 이스탄불 · 교역소 | 교역 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 교역 | 거래소 | 항구 정보 | 항구 시설 지도 · 시설 선택\ntext"
   },
   {
    "step": 36,
    "ctx": "Client",
-   "out": "MENU_AUDIT tab=map opened=true buttons=196 offscreen=0 small<44=181 clippedText=0 overlap=217 unreachable=1 scrolls=2 vp=1048x392\ntext"
-  },
-  {
-   "step": 37,
-   "capture": "m_map",
-   "files": 1
+   "out": "tab trade\ntext"
   },
   {
    "step": 38,
    "ctx": "Client",
-   "out": "dev\ntext"
+   "out": "FACILITY_TAB_RUNTIME_PASS:trade\ntext"
+  },
+  {
+   "step": 39,
+   "ctx": "Client",
+   "out": "TRADE_MENU_CONTEXT_PRICE_UI_PASS\ntext"
   },
   {
    "step": 40,
+   "capture": "tab_trade",
+   "files": 1
+  },
+  {
+   "step": 41,
    "ctx": "Client",
-   "out": "dev\ntext"
+   "out": "TEXTS: 이스탄불 · 교역소 | 교역 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 교역 | 거래소 | 항구 정보 | 다음\ntext"
   },
   {
    "step": 42,
-   "ctx": "Client",
-   "out": "killed 0\ntext"
-  },
-  {
-   "step": 44,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=yard opened=true buttons=8 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x392\ntext"
+   "click": "qa_tab_trade_to_harbor",
+   "at": "105,187",
+   "out": "105,187 CLICK=FACILITY_TAB_trade_TO_harbor\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 187
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
   },
   {
    "step": 45,
-   "capture": "m_yard",
+   "capture": "qa_click_trade_to_harbor",
    "files": 1
   },
   {
    "step": 46,
    "ctx": "Client",
-   "out": "dev\ntext"
+   "out": "tab route\ntext"
   },
   {
    "step": 48,
    "ctx": "Client",
-   "out": "dev\ntext"
+   "out": "FACILITY_TAB_RUNTIME_PASS:route\ntext"
+  },
+  {
+   "step": 49,
+   "capture": "tab_route",
+   "files": 1
   },
   {
    "step": 50,
    "ctx": "Client",
-   "out": "killed 0\ntext"
+   "out": "TEXTS: 이스탄불 · 항만청 | 항해 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 항해 | 외교 | 항로 | 해도\ntext"
   },
   {
-   "step": 52,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=board opened=true buttons=27 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x392\ntext"
-  },
-  {
-   "step": 53,
-   "capture": "m_board",
-   "files": 1
-  },
-  {
-   "step": 54,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 56,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 58,
-   "ctx": "Client",
-   "out": "killed 0\ntext"
-  },
-  {
-   "step": 60,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=quest opened=true buttons=18 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x392\ntext"
-  },
-  {
-   "step": 61,
-   "capture": "m_quest",
-   "files": 1
-  },
-  {
-   "step": 62,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 64,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 66,
-   "ctx": "Client",
-   "out": "killed 0\ntext"
-  },
-  {
-   "step": 68,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=recruit opened=true buttons=85 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x392\ntext"
-  },
-  {
-   "step": 69,
-   "capture": "m_recruit",
-   "files": 1
-  },
-  {
-   "step": 70,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 72,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 74,
-   "ctx": "Client",
-   "out": "killed 0\ntext"
-  },
-  {
-   "step": 76,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=explore opened=true buttons=18 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x392\ntext"
-  },
-  {
-   "step": 77,
-   "capture": "m_explore",
-   "files": 1
-  },
-  {
-   "step": 78,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 80,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 82,
-   "ctx": "Client",
-   "out": "killed 0\ntext"
-  },
-  {
-   "step": 84,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=battle opened=true buttons=18 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x392\ntext"
-  },
-  {
-   "step": 85,
-   "capture": "m_battle",
-   "files": 1
-  },
-  {
-   "step": 86,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 88,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 90,
-   "ctx": "Client",
-   "out": "killed 0\ntext"
-  },
-  {
-   "step": 92,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=war opened=true buttons=21 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x392\ntext"
-  },
-  {
-   "step": 93,
-   "capture": "m_war",
-   "files": 1
-  },
-  {
-   "step": 94,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 96,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 98,
-   "ctx": "Client",
-   "out": "killed 0\ntext"
-  },
-  {
-   "step": 100,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=gwent opened=true buttons=10 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x392\ntext"
-  },
-  {
-   "step": 101,
-   "capture": "m_gwent",
-   "files": 1
-  },
-  {
-   "step": 102,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 104,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 106,
-   "ctx": "Client",
-   "out": "killed 0\ntext"
-  },
-  {
-   "step": 108,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=scholar opened=true buttons=11 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x392\ntext"
-  },
-  {
-   "step": 109,
-   "capture": "m_scholar",
-   "files": 1
-  },
-  {
-   "step": 110,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 112,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 114,
-   "ctx": "Client",
-   "out": "killed 0\ntext"
-  },
-  {
-   "step": 116,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=codex opened=true buttons=115 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=1 vp=1048x392\ntext"
-  },
-  {
-   "step": 117,
-   "capture": "m_codex",
-   "files": 1
-  },
-  {
-   "step": 118,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 120,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 122,
-   "ctx": "Client",
-   "out": "killed 0\ntext"
-  },
-  {
-   "step": 124,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=tech opened=true buttons=17 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=4 vp=1048x392\ntext"
-  },
-  {
-   "step": 125,
-   "capture": "m_tech",
-   "files": 1
-  },
-  {
-   "step": 126,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 128,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 130,
-   "ctx": "Client",
-   "out": "killed 0\ntext"
-  },
-  {
-   "step": 132,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=status opened=true buttons=20 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x392\ntext"
-  },
-  {
-   "step": 133,
-   "capture": "m_status",
-   "files": 1
-  },
-  {
-   "step": 134,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 136,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 138,
-   "ctx": "Client",
-   "out": "killed 0\ntext"
-  },
-  {
-   "step": 140,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=crew opened=true buttons=85 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x392\ntext"
-  },
-  {
-   "step": 141,
-   "capture": "m_crew",
-   "files": 1
-  },
-  {
-   "step": 142,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 144,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=market opened=true buttons=13 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x392\ntext"
-  },
-  {
-   "step": 145,
-   "capture": "m_market",
-   "files": 1
-  },
-  {
-   "step": 146,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 148,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=diplomacy opened=true buttons=11 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x392\ntext"
-  },
-  {
-   "step": 149,
-   "capture": "m_diplomacy",
-   "files": 1
-  },
-  {
-   "step": 150,
-   "ctx": "Client",
-   "out": "dev\ntext"
-  },
-  {
-   "step": 152,
-   "ctx": "Client",
-   "out": "MENU_AUDIT tab=encyclopedia opened=true buttons=5 offscreen=0 small<44=3 clippedText=0 overlap=0 unreachable=0 scrolls=1 vp=1048x392\ntext"
-  },
-  {
-   "step": 153,
-   "capture": "m_encyclopedia",
-   "files": 1
-  },
-  {
-   "step": 154,
-   "ctx": "Client",
-   "out": "connection group\ntext"
-  },
-  {
-   "step": 156,
-   "click": "menu_link_route_to_diplomacy",
-   "at": "105,139",
-   "out": "105,139 CLICK=route_TO_diplomacy\ntext",
+   "step": 51,
+   "click": "qa_tab_route_to_map",
+   "at": "590,95",
+   "out": "590,95 CLICK=FACILITY_TAB_route_TO_map\ntext",
    "inputAction": {
     "datamodel_type": "Client",
     "actions": [
      {
       "action": "mouseButtonClick",
       "mouse_button": "left",
-      "x": 105,
-      "y": 139
+      "x": 590,
+      "y": 95
      }
     ]
    },
    "status": "DISPATCHED",
    "mouseResponse": "Success text"
-  },
-  {
-   "step": 158,
-   "ctx": "Client",
-   "out": "MENU_LINK_PASS:route_TO_diplomacy\ntext"
-  },
-  {
-   "step": 159,
-   "capture": "link_diplomacy",
-   "files": 1
-  },
-  {
-   "step": 160,
-   "click": "menu_link_diplomacy_to_route",
-   "at": "105,91",
-   "out": "105,91 CLICK=diplomacy_TO_route\ntext",
-   "inputAction": {
-    "datamodel_type": "Client",
-    "actions": [
-     {
-      "action": "mouseButtonClick",
-      "mouse_button": "left",
-      "x": 105,
-      "y": 91
-     }
-    ]
-   },
-   "status": "DISPATCHED",
-   "mouseResponse": "Success text"
-  },
-  {
-   "step": 162,
-   "ctx": "Client",
-   "out": "MENU_LINK_PASS:diplomacy_TO_route\ntext"
-  },
-  {
-   "step": 163,
-   "capture": "link_route",
-   "files": 1
-  },
-  {
-   "step": 164,
-   "ctx": "Client",
-   "out": "connection group\ntext"
-  },
-  {
-   "step": 166,
-   "click": "menu_link_trade_to_market",
-   "at": "105,139",
-   "out": "105,139 CLICK=trade_TO_market\ntext",
-   "inputAction": {
-    "datamodel_type": "Client",
-    "actions": [
-     {
-      "action": "mouseButtonClick",
-      "mouse_button": "left",
-      "x": 105,
-      "y": 139
-     }
-    ]
-   },
-   "status": "DISPATCHED",
-   "mouseResponse": "Success text"
-  },
-  {
-   "step": 168,
-   "ctx": "Client",
-   "out": "MENU_LINK_PASS:trade_TO_market\ntext"
-  },
-  {
-   "step": 169,
-   "capture": "link_market",
-   "files": 1
-  },
-  {
-   "step": 170,
-   "click": "menu_link_market_to_harbor",
-   "at": "105,187",
-   "out": "105,187 CLICK=market_TO_harbor\ntext",
-   "inputAction": {
-    "datamodel_type": "Client",
-    "actions": [
-     {
-      "action": "mouseButtonClick",
-      "mouse_button": "left",
-      "x": 105,
-      "y": 187
-     }
-    ]
-   },
-   "status": "DISPATCHED",
-   "mouseResponse": "Success text"
-  },
-  {
-   "step": 172,
-   "ctx": "Client",
-   "out": "MENU_LINK_PASS:market_TO_harbor\ntext"
-  },
-  {
-   "step": 173,
-   "capture": "link_harbor",
-   "files": 1
-  },
-  {
-   "step": 174,
-   "click": "menu_link_harbor_to_trade",
-   "at": "105,91",
-   "out": "105,91 CLICK=harbor_TO_trade\ntext",
-   "inputAction": {
-    "datamodel_type": "Client",
-    "actions": [
-     {
-      "action": "mouseButtonClick",
-      "mouse_button": "left",
-      "x": 105,
-      "y": 91
-     }
-    ]
-   },
-   "status": "DISPATCHED",
-   "mouseResponse": "Success text"
-  },
-  {
-   "step": 176,
-   "ctx": "Client",
-   "out": "MENU_LINK_PASS:harbor_TO_trade\ntext"
-  },
-  {
-   "step": 177,
-   "capture": "link_trade",
-   "files": 1
-  },
-  {
-   "step": 178,
-   "ctx": "Client",
-   "out": "connection group\ntext"
-  },
-  {
-   "step": 180,
-   "click": "menu_link_quest_to_explore",
-   "at": "105,139",
-   "out": "105,139 CLICK=quest_TO_explore\ntext",
-   "inputAction": {
-    "datamodel_type": "Client",
-    "actions": [
-     {
-      "action": "mouseButtonClick",
-      "mouse_button": "left",
-      "x": 105,
-      "y": 139
-     }
-    ]
-   },
-   "status": "DISPATCHED",
-   "mouseResponse": "Success text"
-  },
-  {
-   "step": 182,
-   "ctx": "Client",
-   "out": "MENU_LINK_PASS:quest_TO_explore\ntext"
-  },
-  {
-   "step": 183,
-   "capture": "link_explore",
-   "files": 1
-  },
-  {
-   "step": 184,
-   "click": "menu_link_explore_to_battle",
-   "at": "105,187",
-   "out": "105,187 CLICK=explore_TO_battle\ntext",
-   "inputAction": {
-    "datamodel_type": "Client",
-    "actions": [
-     {
-      "action": "mouseButtonClick",
-      "mouse_button": "left",
-      "x": 105,
-      "y": 187
-     }
-    ]
-   },
-   "status": "DISPATCHED",
-   "mouseResponse": "Success text"
-  },
-  {
-   "step": 186,
-   "ctx": "Client",
-   "out": "MENU_LINK_PASS:explore_TO_battle\ntext"
-  },
-  {
-   "step": 187,
-   "capture": "link_battle",
-   "files": 1
-  },
-  {
-   "step": 188,
-   "click": "menu_link_battle_to_war",
-   "at": "105,235",
-   "out": "105,235 CLICK=battle_TO_war\ntext",
-   "inputAction": {
-    "datamodel_type": "Client",
-    "actions": [
-     {
-      "action": "mouseButtonClick",
-      "mouse_button": "left",
-      "x": 105,
-      "y": 235
-     }
-    ]
-   },
-   "status": "DISPATCHED",
-   "mouseResponse": "Success text"
-  },
-  {
-   "step": 190,
-   "ctx": "Client",
-   "out": "MENU_LINK_PASS:battle_TO_war\ntext"
-  },
-  {
-   "step": 191,
-   "capture": "link_war",
-   "files": 1
-  },
-  {
-   "step": 192,
-   "click": "menu_link_war_to_gwent",
-   "at": "105,283",
-   "out": "105,283 CLICK=war_TO_gwent\ntext",
-   "inputAction": {
-    "datamodel_type": "Client",
-    "actions": [
-     {
-      "action": "mouseButtonClick",
-      "mouse_button": "left",
-      "x": 105,
-      "y": 283
-     }
-    ]
-   },
-   "status": "DISPATCHED",
-   "mouseResponse": "Success text"
-  },
-  {
-   "step": 194,
-   "ctx": "Client",
-   "out": "MENU_LINK_PASS:war_TO_gwent\ntext"
-  },
-  {
-   "step": 195,
-   "capture": "link_gwent",
-   "files": 1
-  },
-  {
-   "step": 196,
-   "click": "menu_link_gwent_to_quest",
-   "at": "105,91",
-   "out": "105,91 CLICK=gwent_TO_quest\ntext",
-   "inputAction": {
-    "datamodel_type": "Client",
-    "actions": [
-     {
-      "action": "mouseButtonClick",
-      "mouse_button": "left",
-      "x": 105,
-      "y": 91
-     }
-    ]
-   },
-   "status": "DISPATCHED",
-   "mouseResponse": "Success text"
-  },
-  {
-   "step": 198,
-   "ctx": "Client",
-   "out": "MENU_LINK_PASS:gwent_TO_quest\ntext"
-  },
-  {
-   "step": 199,
-   "capture": "link_quest",
-   "files": 1
-  },
-  {
-   "step": 200,
-   "ctx": "Client",
-   "out": "connection group\ntext"
   }
  ],
  "errors": [
-  "step202:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] ol:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:4: MENU_LINK_TARGET_MISSING:yard | text"
+  "step44:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] 101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:6: QA_NAV_AFTER_TARGET_NOT_SELECTED | text",
+  "step53:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] :101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:29: ROUTE_FULLSCREEN_CHART_MISSING | text"
  ],
  "stepFailures": [
   {
-   "step": 202,
-   "type": "click_from_luau",
+   "step": 44,
+   "type": "luau",
    "context": "Client",
-   "signature": "MENU_LINK_TARGET_MISSING",
-   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:4: MENU_LINK_TARGET_MISSING:yard | text",
-   "nextScreenshot": null,
+   "signature": "QA_NAV_AFTER_TARGET_NOT_SELECTED",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:6: QA_NAV_AFTER_TARGET_NOT_SELECTED | text",
+   "nextScreenshot": "qa_click_trade_to_harbor",
+   "continuation": "INDEPENDENT_MENU_RESET"
+  },
+  {
+   "step": 53,
+   "type": "luau",
+   "context": "Client",
+   "signature": "ROUTE_FULLSCREEN_CHART_MISSING",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:29: ROUTE_FULLSCREEN_CHART_MISSING | text",
+   "nextScreenshot": "qa_click_route_to_map",
    "continuation": "ABORT_REQUIRED"
   }
  ],
@@ -815,1057 +308,532 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35004
+   "elapsedMs": 28005
   },
   {
    "step": 1,
-   "type": "luau",
-   "elapsedMs": 3585
+   "type": "capture",
+   "elapsedMs": 2268
   },
   {
    "step": 2,
-   "type": "wait",
-   "elapsedMs": 4004
+   "type": "luau",
+   "elapsedMs": 584
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 620
+   "elapsedMs": 321
   },
   {
    "step": 4,
-   "type": "wait",
-   "elapsedMs": 811
+   "type": "luau",
+   "elapsedMs": 312
   },
   {
    "step": 5,
-   "type": "luau",
-   "elapsedMs": 608
+   "type": "wait",
+   "elapsedMs": 410
   },
   {
    "step": 6,
-   "type": "wait",
-   "elapsedMs": 2505
+   "type": "click_from_luau",
+   "elapsedMs": 2123
   },
   {
    "step": 7,
-   "type": "luau",
-   "elapsedMs": 880
+   "type": "wait",
+   "elapsedMs": 2015
   },
   {
    "step": 8,
-   "type": "wait",
-   "elapsedMs": 2510
+   "type": "capture",
+   "elapsedMs": 1406
   },
   {
    "step": 9,
-   "type": "luau",
-   "elapsedMs": 843
+   "type": "click_from_luau",
+   "elapsedMs": 1731
   },
   {
    "step": 10,
    "type": "wait",
-   "elapsedMs": 609
+   "elapsedMs": 414
   },
   {
    "step": 11,
-   "type": "luau",
-   "elapsedMs": 715
+   "type": "click_from_luau",
+   "elapsedMs": 1953
   },
   {
    "step": 12,
-   "type": "luau",
-   "elapsedMs": 897
+   "type": "wait",
+   "elapsedMs": 2012
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 2660
+   "elapsedMs": 1266
   },
   {
    "step": 14,
-   "type": "luau",
-   "elapsedMs": 420
+   "type": "click_from_luau",
+   "elapsedMs": 1821
   },
   {
    "step": 15,
    "type": "wait",
-   "elapsedMs": 2514
+   "elapsedMs": 415
   },
   {
    "step": 16,
-   "type": "luau",
-   "elapsedMs": 158
+   "type": "click_from_luau",
+   "elapsedMs": 1534
   },
   {
    "step": 17,
    "type": "wait",
-   "elapsedMs": 2508
+   "elapsedMs": 1703
   },
   {
    "step": 18,
-   "type": "luau",
-   "elapsedMs": 376
+   "type": "capture",
+   "elapsedMs": 1810
   },
   {
    "step": 19,
    "type": "wait",
-   "elapsedMs": 604
+   "elapsedMs": 1809
   },
   {
    "step": 20,
-   "type": "luau",
-   "elapsedMs": 205
+   "type": "capture",
+   "elapsedMs": 5227
   },
   {
    "step": 21,
-   "type": "capture",
-   "elapsedMs": 3207
+   "type": "wait",
+   "elapsedMs": 1810
   },
   {
    "step": 22,
-   "type": "luau",
-   "elapsedMs": 1080
+   "type": "capture",
+   "elapsedMs": 5298
   },
   {
    "step": 23,
    "type": "wait",
-   "elapsedMs": 2508
+   "elapsedMs": 3721
   },
   {
    "step": 24,
-   "type": "luau",
-   "elapsedMs": 2159
+   "type": "capture",
+   "elapsedMs": 10505
   },
   {
    "step": 25,
-   "type": "wait",
-   "elapsedMs": 2508
+   "type": "luau",
+   "elapsedMs": 4958
   },
   {
    "step": 26,
    "type": "luau",
-   "elapsedMs": 1642
+   "elapsedMs": 618
   },
   {
    "step": 27,
    "type": "wait",
-   "elapsedMs": 611
+   "elapsedMs": 2506
   },
   {
    "step": 28,
-   "type": "luau",
-   "elapsedMs": 1564
+   "type": "capture",
+   "elapsedMs": 2613
   },
   {
    "step": 29,
-   "type": "capture",
-   "elapsedMs": 3376
+   "type": "luau",
+   "elapsedMs": 2891
   },
   {
    "step": 30,
    "type": "luau",
-   "elapsedMs": 426
+   "elapsedMs": 520
   },
   {
    "step": 31,
-   "type": "wait",
-   "elapsedMs": 2500
+   "type": "luau",
+   "elapsedMs": 483
   },
   {
    "step": 32,
-   "type": "luau",
-   "elapsedMs": 278
-  },
-  {
-   "step": 33,
-   "type": "wait",
-   "elapsedMs": 2507
-  },
-  {
-   "step": 34,
-   "type": "luau",
-   "elapsedMs": 355
-  },
-  {
-   "step": 35,
-   "type": "wait",
-   "elapsedMs": 608
-  },
-  {
-   "step": 36,
-   "type": "luau",
-   "elapsedMs": 317
-  },
-  {
-   "step": 37,
-   "type": "capture",
-   "elapsedMs": 1287
-  },
-  {
-   "step": 38,
-   "type": "luau",
-   "elapsedMs": 293
-  },
-  {
-   "step": 39,
-   "type": "wait",
-   "elapsedMs": 2507
-  },
-  {
-   "step": 40,
-   "type": "luau",
-   "elapsedMs": 184
-  },
-  {
-   "step": 41,
-   "type": "wait",
-   "elapsedMs": 2514
-  },
-  {
-   "step": 42,
-   "type": "luau",
-   "elapsedMs": 117
-  },
-  {
-   "step": 43,
-   "type": "wait",
-   "elapsedMs": 614
-  },
-  {
-   "step": 44,
-   "type": "luau",
-   "elapsedMs": 274
-  },
-  {
-   "step": 45,
-   "type": "capture",
-   "elapsedMs": 1122
-  },
-  {
-   "step": 46,
-   "type": "luau",
-   "elapsedMs": 294
-  },
-  {
-   "step": 47,
-   "type": "wait",
-   "elapsedMs": 2508
-  },
-  {
-   "step": 48,
-   "type": "luau",
-   "elapsedMs": 107
-  },
-  {
-   "step": 49,
-   "type": "wait",
-   "elapsedMs": 2514
-  },
-  {
-   "step": 50,
-   "type": "luau",
-   "elapsedMs": 203
-  },
-  {
-   "step": 51,
-   "type": "wait",
-   "elapsedMs": 607
-  },
-  {
-   "step": 52,
-   "type": "luau",
-   "elapsedMs": 275
-  },
-  {
-   "step": 53,
-   "type": "capture",
-   "elapsedMs": 1437
-  },
-  {
-   "step": 54,
-   "type": "luau",
-   "elapsedMs": 296
-  },
-  {
-   "step": 55,
-   "type": "wait",
-   "elapsedMs": 2514
-  },
-  {
-   "step": 56,
-   "type": "luau",
-   "elapsedMs": 470
-  },
-  {
-   "step": 57,
-   "type": "wait",
-   "elapsedMs": 2506
-  },
-  {
-   "step": 58,
-   "type": "luau",
-   "elapsedMs": 196
-  },
-  {
-   "step": 59,
-   "type": "wait",
-   "elapsedMs": 606
-  },
-  {
-   "step": 60,
-   "type": "luau",
-   "elapsedMs": 293
-  },
-  {
-   "step": 61,
-   "type": "capture",
-   "elapsedMs": 1650
-  },
-  {
-   "step": 62,
-   "type": "luau",
-   "elapsedMs": 301
-  },
-  {
-   "step": 63,
-   "type": "wait",
-   "elapsedMs": 2505
-  },
-  {
-   "step": 64,
-   "type": "luau",
-   "elapsedMs": 110
-  },
-  {
-   "step": 65,
-   "type": "wait",
-   "elapsedMs": 2514
-  },
-  {
-   "step": 66,
-   "type": "luau",
-   "elapsedMs": 252
-  },
-  {
-   "step": 67,
-   "type": "wait",
-   "elapsedMs": 602
-  },
-  {
-   "step": 68,
-   "type": "luau",
-   "elapsedMs": 183
-  },
-  {
-   "step": 69,
-   "type": "capture",
-   "elapsedMs": 1205
-  },
-  {
-   "step": 70,
-   "type": "luau",
-   "elapsedMs": 227
-  },
-  {
-   "step": 71,
-   "type": "wait",
-   "elapsedMs": 2507
-  },
-  {
-   "step": 72,
-   "type": "luau",
-   "elapsedMs": 176
-  },
-  {
-   "step": 73,
-   "type": "wait",
-   "elapsedMs": 2515
-  },
-  {
-   "step": 74,
-   "type": "luau",
-   "elapsedMs": 68
-  },
-  {
-   "step": 75,
-   "type": "wait",
-   "elapsedMs": 600
-  },
-  {
-   "step": 76,
-   "type": "luau",
-   "elapsedMs": 254
-  },
-  {
-   "step": 77,
-   "type": "capture",
-   "elapsedMs": 844
-  },
-  {
-   "step": 78,
-   "type": "luau",
-   "elapsedMs": 185
-  },
-  {
-   "step": 79,
-   "type": "wait",
-   "elapsedMs": 2503
-  },
-  {
-   "step": 80,
-   "type": "luau",
-   "elapsedMs": 164
-  },
-  {
-   "step": 81,
-   "type": "wait",
-   "elapsedMs": 2510
-  },
-  {
-   "step": 82,
-   "type": "luau",
-   "elapsedMs": 259
-  },
-  {
-   "step": 83,
-   "type": "wait",
-   "elapsedMs": 609
-  },
-  {
-   "step": 84,
-   "type": "luau",
-   "elapsedMs": 192
-  },
-  {
-   "step": 85,
-   "type": "capture",
-   "elapsedMs": 861
-  },
-  {
-   "step": 86,
-   "type": "luau",
-   "elapsedMs": 191
-  },
-  {
-   "step": 87,
-   "type": "wait",
-   "elapsedMs": 2514
-  },
-  {
-   "step": 88,
-   "type": "luau",
-   "elapsedMs": 114
-  },
-  {
-   "step": 89,
    "type": "wait",
    "elapsedMs": 2511
   },
   {
-   "step": 90,
+   "step": 33,
    "type": "luau",
-   "elapsedMs": 340
+   "elapsedMs": 451
   },
   {
-   "step": 91,
-   "type": "wait",
-   "elapsedMs": 609
-  },
-  {
-   "step": 92,
-   "type": "luau",
-   "elapsedMs": 116
-  },
-  {
-   "step": 93,
+   "step": 34,
    "type": "capture",
-   "elapsedMs": 1045
+   "elapsedMs": 1939
   },
   {
-   "step": 94,
+   "step": 35,
    "type": "luau",
-   "elapsedMs": 211
+   "elapsedMs": 496
   },
   {
-   "step": 95,
+   "step": 36,
+   "type": "luau",
+   "elapsedMs": 497
+  },
+  {
+   "step": 37,
    "type": "wait",
-   "elapsedMs": 2515
+   "elapsedMs": 2503
   },
   {
-   "step": 96,
+   "step": 38,
    "type": "luau",
-   "elapsedMs": 221
+   "elapsedMs": 248
   },
   {
-   "step": 97,
-   "type": "wait",
-   "elapsedMs": 2513
-  },
-  {
-   "step": 98,
+   "step": 39,
    "type": "luau",
-   "elapsedMs": 201
+   "elapsedMs": 482
   },
   {
-   "step": 99,
-   "type": "wait",
-   "elapsedMs": 605
-  },
-  {
-   "step": 100,
-   "type": "luau",
-   "elapsedMs": 201
-  },
-  {
-   "step": 101,
+   "step": 40,
    "type": "capture",
-   "elapsedMs": 1397
+   "elapsedMs": 1830
   },
   {
-   "step": 102,
+   "step": 41,
    "type": "luau",
-   "elapsedMs": 50
+   "elapsedMs": 470
   },
   {
-   "step": 103,
-   "type": "wait",
-   "elapsedMs": 2510
-  },
-  {
-   "step": 104,
-   "type": "luau",
-   "elapsedMs": 188
-  },
-  {
-   "step": 105,
-   "type": "wait",
-   "elapsedMs": 2512
-  },
-  {
-   "step": 106,
-   "type": "luau",
-   "elapsedMs": 137
-  },
-  {
-   "step": 107,
-   "type": "wait",
-   "elapsedMs": 608
-  },
-  {
-   "step": 108,
-   "type": "luau",
-   "elapsedMs": 132
-  },
-  {
-   "step": 109,
-   "type": "capture",
-   "elapsedMs": 946
-  },
-  {
-   "step": 110,
-   "type": "luau",
-   "elapsedMs": 175
-  },
-  {
-   "step": 111,
-   "type": "wait",
-   "elapsedMs": 2501
-  },
-  {
-   "step": 112,
-   "type": "luau",
-   "elapsedMs": 178
-  },
-  {
-   "step": 113,
-   "type": "wait",
-   "elapsedMs": 2509
-  },
-  {
-   "step": 114,
-   "type": "luau",
-   "elapsedMs": 203
-  },
-  {
-   "step": 115,
-   "type": "wait",
-   "elapsedMs": 612
-  },
-  {
-   "step": 116,
-   "type": "luau",
-   "elapsedMs": 91
-  },
-  {
-   "step": 117,
-   "type": "capture",
-   "elapsedMs": 779
-  },
-  {
-   "step": 118,
-   "type": "luau",
-   "elapsedMs": 58
-  },
-  {
-   "step": 119,
-   "type": "wait",
-   "elapsedMs": 2505
-  },
-  {
-   "step": 120,
-   "type": "luau",
-   "elapsedMs": 71
-  },
-  {
-   "step": 121,
-   "type": "wait",
-   "elapsedMs": 2508
-  },
-  {
-   "step": 122,
-   "type": "luau",
-   "elapsedMs": 75
-  },
-  {
-   "step": 123,
-   "type": "wait",
-   "elapsedMs": 609
-  },
-  {
-   "step": 124,
-   "type": "luau",
-   "elapsedMs": 173
-  },
-  {
-   "step": 125,
-   "type": "capture",
-   "elapsedMs": 901
-  },
-  {
-   "step": 126,
-   "type": "luau",
-   "elapsedMs": 183
-  },
-  {
-   "step": 127,
-   "type": "wait",
-   "elapsedMs": 2507
-  },
-  {
-   "step": 128,
-   "type": "luau",
-   "elapsedMs": 176
-  },
-  {
-   "step": 129,
-   "type": "wait",
-   "elapsedMs": 2507
-  },
-  {
-   "step": 130,
-   "type": "luau",
-   "elapsedMs": 86
-  },
-  {
-   "step": 131,
-   "type": "wait",
-   "elapsedMs": 602
-  },
-  {
-   "step": 132,
-   "type": "luau",
-   "elapsedMs": 188
-  },
-  {
-   "step": 133,
-   "type": "capture",
-   "elapsedMs": 1011
-  },
-  {
-   "step": 134,
-   "type": "luau",
-   "elapsedMs": 206
-  },
-  {
-   "step": 135,
-   "type": "wait",
-   "elapsedMs": 2501
-  },
-  {
-   "step": 136,
-   "type": "luau",
-   "elapsedMs": 149
-  },
-  {
-   "step": 137,
-   "type": "wait",
-   "elapsedMs": 2514
-  },
-  {
-   "step": 138,
-   "type": "luau",
-   "elapsedMs": 177
-  },
-  {
-   "step": 139,
-   "type": "wait",
-   "elapsedMs": 604
-  },
-  {
-   "step": 140,
-   "type": "luau",
-   "elapsedMs": 214
-  },
-  {
-   "step": 141,
-   "type": "capture",
-   "elapsedMs": 1062
-  },
-  {
-   "step": 142,
-   "type": "luau",
-   "elapsedMs": 263
-  },
-  {
-   "step": 143,
-   "type": "wait",
-   "elapsedMs": 2510
-  },
-  {
-   "step": 144,
-   "type": "luau",
-   "elapsedMs": 173
-  },
-  {
-   "step": 145,
-   "type": "capture",
-   "elapsedMs": 980
-  },
-  {
-   "step": 146,
-   "type": "luau",
-   "elapsedMs": 187
-  },
-  {
-   "step": 147,
-   "type": "wait",
-   "elapsedMs": 2507
-  },
-  {
-   "step": 148,
-   "type": "luau",
-   "elapsedMs": 79
-  },
-  {
-   "step": 149,
-   "type": "capture",
-   "elapsedMs": 552
-  },
-  {
-   "step": 150,
-   "type": "luau",
-   "elapsedMs": 78
-  },
-  {
-   "step": 151,
-   "type": "wait",
-   "elapsedMs": 2500
-  },
-  {
-   "step": 152,
-   "type": "luau",
-   "elapsedMs": 193
-  },
-  {
-   "step": 153,
-   "type": "capture",
-   "elapsedMs": 1258
-  },
-  {
-   "step": 154,
-   "type": "luau",
-   "elapsedMs": 182
-  },
-  {
-   "step": 155,
-   "type": "wait",
-   "elapsedMs": 2514
-  },
-  {
-   "step": 156,
+   "step": 42,
    "type": "click_from_luau",
-   "elapsedMs": 1069
+   "elapsedMs": 1750
   },
   {
-   "step": 157,
+   "step": 43,
    "type": "wait",
-   "elapsedMs": 1207
+   "elapsedMs": 863
   },
   {
-   "step": 158,
+   "step": 44,
    "type": "luau",
-   "elapsedMs": 194
+   "elapsedMs": 72
   },
   {
-   "step": 159,
+   "step": 45,
    "type": "capture",
-   "elapsedMs": 857
+   "elapsedMs": 1907
   },
   {
-   "step": 160,
-   "type": "click_from_luau",
-   "elapsedMs": 981
-  },
-  {
-   "step": 161,
-   "type": "wait",
-   "elapsedMs": 1207
-  },
-  {
-   "step": 162,
+   "step": 46,
    "type": "luau",
-   "elapsedMs": 297
+   "elapsedMs": 449
   },
   {
-   "step": 163,
+   "step": 47,
+   "type": "wait",
+   "elapsedMs": 2511
+  },
+  {
+   "step": 48,
+   "type": "luau",
+   "elapsedMs": 449
+  },
+  {
+   "step": 49,
    "type": "capture",
-   "elapsedMs": 880
+   "elapsedMs": 1369
   },
   {
-   "step": 164,
+   "step": 50,
    "type": "luau",
-   "elapsedMs": 211
+   "elapsedMs": 454
   },
   {
-   "step": 165,
-   "type": "wait",
-   "elapsedMs": 2512
-  },
-  {
-   "step": 166,
+   "step": 51,
    "type": "click_from_luau",
-   "elapsedMs": 1155
+   "elapsedMs": 1799
   },
   {
-   "step": 167,
+   "step": 52,
    "type": "wait",
-   "elapsedMs": 1211
+   "elapsedMs": 854
   },
   {
-   "step": 168,
+   "step": 53,
    "type": "luau",
-   "elapsedMs": 233
-  },
-  {
-   "step": 169,
-   "type": "capture",
-   "elapsedMs": 937
-  },
-  {
-   "step": 170,
-   "type": "click_from_luau",
-   "elapsedMs": 1031
-  },
-  {
-   "step": 171,
-   "type": "wait",
-   "elapsedMs": 1205
-  },
-  {
-   "step": 172,
-   "type": "luau",
-   "elapsedMs": 166
-  },
-  {
-   "step": 173,
-   "type": "capture",
-   "elapsedMs": 1073
-  },
-  {
-   "step": 174,
-   "type": "click_from_luau",
-   "elapsedMs": 1034
-  },
-  {
-   "step": 175,
-   "type": "wait",
-   "elapsedMs": 1203
-  },
-  {
-   "step": 176,
-   "type": "luau",
-   "elapsedMs": 123
-  },
-  {
-   "step": 177,
-   "type": "capture",
-   "elapsedMs": 1066
-  },
-  {
-   "step": 178,
-   "type": "luau",
-   "elapsedMs": 218
-  },
-  {
-   "step": 179,
-   "type": "wait",
-   "elapsedMs": 2510
-  },
-  {
-   "step": 180,
-   "type": "click_from_luau",
-   "elapsedMs": 1243
-  },
-  {
-   "step": 181,
-   "type": "wait",
-   "elapsedMs": 1211
-  },
-  {
-   "step": 182,
-   "type": "luau",
-   "elapsedMs": 219
-  },
-  {
-   "step": 183,
-   "type": "capture",
-   "elapsedMs": 1197
-  },
-  {
-   "step": 184,
-   "type": "click_from_luau",
-   "elapsedMs": 1395
-  },
-  {
-   "step": 185,
-   "type": "wait",
-   "elapsedMs": 1209
-  },
-  {
-   "step": 186,
-   "type": "luau",
-   "elapsedMs": 246
-  },
-  {
-   "step": 187,
-   "type": "capture",
-   "elapsedMs": 987
-  },
-  {
-   "step": 188,
-   "type": "click_from_luau",
-   "elapsedMs": 1150
-  },
-  {
-   "step": 189,
-   "type": "wait",
-   "elapsedMs": 1207
-  },
-  {
-   "step": 190,
-   "type": "luau",
-   "elapsedMs": 245
-  },
-  {
-   "step": 191,
-   "type": "capture",
-   "elapsedMs": 1066
-  },
-  {
-   "step": 192,
-   "type": "click_from_luau",
-   "elapsedMs": 1179
-  },
-  {
-   "step": 193,
-   "type": "wait",
-   "elapsedMs": 1205
-  },
-  {
-   "step": 194,
-   "type": "luau",
-   "elapsedMs": 254
-  },
-  {
-   "step": 195,
-   "type": "capture",
-   "elapsedMs": 1135
-  },
-  {
-   "step": 196,
-   "type": "click_from_luau",
-   "elapsedMs": 1451
-  },
-  {
-   "step": 197,
-   "type": "wait",
-   "elapsedMs": 1205
-  },
-  {
-   "step": 198,
-   "type": "luau",
-   "elapsedMs": 223
-  },
-  {
-   "step": 199,
-   "type": "capture",
-   "elapsedMs": 1030
-  },
-  {
-   "step": 200,
-   "type": "luau",
-   "elapsedMs": 249
-  },
-  {
-   "step": 201,
-   "type": "wait",
-   "elapsedMs": 2514
-  },
-  {
-   "step": 202,
-   "type": "click_from_luau",
-   "elapsedMs": 569
+   "elapsedMs": 1571
   }
  ],
  "consoleCapture": {
   "captured": true,
-  "contexts": [
-   "Client",
-   "Server"
-  ],
-  "errorCount": 2,
+  "errorCount": 0,
   "warningCount": 0,
-  "errors": [
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "AssistantCommand:4: MENU_LINK_TARGET_MISSING:yard"
-   }
-  ]
+  "errors": []
  },
  "summary": {
-  "plannedSteps": 235,
-  "completedSteps": 203,
-  "plannedClicks": 18,
-  "successfulClicks": 10,
+  "plannedSteps": 1302,
+  "completedSteps": 54,
+  "plannedClicks": 15,
+  "successfulClicks": 7,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 36,
-  "capturedFrames": 30,
+  "plannedFrames": 184,
+  "capturedFrames": 12,
   "abortedEarly": true
  },
+ "visualSamples": [
+  {
+   "name": "c00_start",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 143777,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": false,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "t01",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 181510,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출발 나라 변경"
+  },
+  {
+   "name": "t02",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 133839,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "상인 집안"
+  },
+  {
+   "name": "intro_center_early",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 122538,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": false,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "intro_center_next",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 177788,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "intro_center_late",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 97510,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "t03",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 122257,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "intro_done",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 127123,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 2.044142007827759,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "tab_harbor",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 124616,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기"
+  },
+  {
+   "name": "tab_trade",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 125028,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기"
+  },
+  {
+   "name": "qa_click_trade_to_harbor",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 124284,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FACILITY_TAB_trade_TO_harbor"
+  },
+  {
+   "name": "tab_route",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 116305,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FACILITY_TAB_trade_TO_harbor"
+  }
+ ],
  "abortDiagnostics": {
-  "step": 202,
-  "type": "click_from_luau",
-  "elapsedMs": 104,
+  "step": 53,
+  "type": "luau",
+  "elapsedMs": 178,
   "context": "Client",
-  "lastScreenshot": "link_quest",
-  "lastClick": "menu_link_gwent_to_quest",
+  "lastScreenshot": "tab_route",
+  "lastClick": "qa_tab_route_to_map",
   "probes": {
    "Client": {
     "reachable": true,
@@ -1880,1270 +848,400 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-6244",
-  "sourceRevision": "2e2bfbc134273272b065103a3a8a69b58dccc7e8",
-  "startedAt": "2026-12-12T15:55:38.470Z",
-  "endedAt": "2026-12-12T15:59:45.389Z",
-  "durationSeconds": 246.9,
+  "recordingId": "studio-window-9776",
+  "sourceRevision": "43444f1833a59aa1659b75683da01afc2d4e48fa",
+  "startedAt": "2026-12-12T16:03:07.264Z",
+  "endedAt": "2026-12-12T16:05:08.527Z",
+  "durationSeconds": 121.45,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "20/1",
-  "bytes": 8537486,
-  "sha256": "d34cdf3d3a1992c071c6a3a2f703515a5d9d1a6e8c3e35a2a0ae7a59116ea3ad",
+  "frameRate": "48280/2429",
+  "bytes": 3703715,
+  "sha256": "e642d27aa60a5257eb2f9e2a294887c8b292789efe64fc6090809dfb66d8348b",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.732
+    "seconds": 0.723
    },
    {
     "step": 1,
-    "type": "luau",
-    "name": "",
-    "seconds": 35.736
+    "type": "capture",
+    "name": "c00_start",
+    "seconds": 28.728
    },
    {
     "step": 2,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 39.321
+    "seconds": 30.996
    },
    {
     "step": 3,
     "type": "luau",
     "name": "",
-    "seconds": 43.325
+    "seconds": 31.58
    },
    {
     "step": 4,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 43.945
+    "seconds": 31.901
    },
    {
     "step": 5,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 44.756
+    "seconds": 32.213
    },
    {
     "step": 6,
-    "type": "wait",
+    "type": "click_from_luau",
     "name": "",
-    "seconds": 45.364
+    "seconds": 32.623
    },
    {
     "step": 7,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 47.869
+    "seconds": 34.746
    },
    {
     "step": 8,
-    "type": "wait",
-    "name": "",
-    "seconds": 48.752
+    "type": "capture",
+    "name": "t01",
+    "seconds": 36.763
    },
    {
     "step": 9,
-    "type": "luau",
+    "type": "click_from_luau",
     "name": "",
-    "seconds": 51.262
+    "seconds": 38.169
    },
    {
     "step": 10,
     "type": "wait",
     "name": "",
-    "seconds": 52.105
+    "seconds": 39.9
    },
    {
     "step": 11,
-    "type": "luau",
+    "type": "click_from_luau",
     "name": "",
-    "seconds": 52.714
+    "seconds": 40.314
    },
    {
     "step": 12,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 53.429
+    "seconds": 42.267
    },
    {
     "step": 13,
     "type": "capture",
-    "name": "m_trade",
-    "seconds": 54.326
+    "name": "t02",
+    "seconds": 44.279
    },
    {
     "step": 14,
-    "type": "luau",
+    "type": "click_from_luau",
     "name": "",
-    "seconds": 56.986
+    "seconds": 45.545
    },
    {
     "step": 15,
     "type": "wait",
     "name": "",
-    "seconds": 57.406
+    "seconds": 47.366
    },
    {
     "step": 16,
-    "type": "luau",
+    "type": "click_from_luau",
     "name": "",
-    "seconds": 59.92
+    "seconds": 47.781
    },
    {
     "step": 17,
     "type": "wait",
     "name": "",
-    "seconds": 60.078
+    "seconds": 49.315
    },
    {
     "step": 18,
-    "type": "luau",
-    "name": "",
-    "seconds": 62.586
+    "type": "capture",
+    "name": "intro_center_early",
+    "seconds": 51.018
    },
    {
     "step": 19,
     "type": "wait",
     "name": "",
-    "seconds": 62.962
+    "seconds": 52.828
    },
    {
     "step": 20,
-    "type": "luau",
-    "name": "",
-    "seconds": 63.566
+    "type": "capture",
+    "name": "intro_center_next",
+    "seconds": 54.637
    },
    {
     "step": 21,
-    "type": "capture",
-    "name": "m_harbor",
-    "seconds": 63.771
+    "type": "wait",
+    "name": "",
+    "seconds": 59.864
    },
    {
     "step": 22,
-    "type": "luau",
-    "name": "",
-    "seconds": 66.978
+    "type": "capture",
+    "name": "intro_center_late",
+    "seconds": 61.674
    },
    {
     "step": 23,
     "type": "wait",
     "name": "",
-    "seconds": 68.058
+    "seconds": 66.972
    },
    {
     "step": 24,
-    "type": "luau",
-    "name": "",
-    "seconds": 70.566
+    "type": "capture",
+    "name": "t03",
+    "seconds": 70.693
    },
    {
     "step": 25,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 72.725
+    "seconds": 81.198
    },
    {
     "step": 26,
     "type": "luau",
     "name": "",
-    "seconds": 75.233
+    "seconds": 86.156
    },
    {
     "step": 27,
     "type": "wait",
     "name": "",
-    "seconds": 76.875
+    "seconds": 86.774
    },
    {
     "step": 28,
-    "type": "luau",
-    "name": "",
-    "seconds": 77.486
+    "type": "capture",
+    "name": "intro_done",
+    "seconds": 89.28
    },
    {
     "step": 29,
-    "type": "capture",
-    "name": "m_route",
-    "seconds": 79.05
+    "type": "luau",
+    "name": "",
+    "seconds": 91.893
    },
    {
     "step": 30,
     "type": "luau",
     "name": "",
-    "seconds": 82.426
+    "seconds": 94.784
    },
    {
     "step": 31,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 82.852
+    "seconds": 95.304
    },
    {
     "step": 32,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 85.352
+    "seconds": 95.787
    },
    {
     "step": 33,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 85.63
+    "seconds": 98.298
    },
    {
     "step": 34,
-    "type": "luau",
-    "name": "",
-    "seconds": 88.137
+    "type": "capture",
+    "name": "tab_harbor",
+    "seconds": 98.749
    },
    {
     "step": 35,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 88.492
+    "seconds": 100.688
    },
    {
     "step": 36,
     "type": "luau",
     "name": "",
-    "seconds": 89.1
+    "seconds": 101.184
    },
    {
     "step": 37,
-    "type": "capture",
-    "name": "m_map",
-    "seconds": 89.417
+    "type": "wait",
+    "name": "",
+    "seconds": 101.681
    },
    {
     "step": 38,
     "type": "luau",
     "name": "",
-    "seconds": 90.704
+    "seconds": 104.184
    },
    {
     "step": 39,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 90.997
+    "seconds": 104.432
    },
    {
     "step": 40,
-    "type": "luau",
-    "name": "",
-    "seconds": 93.504
+    "type": "capture",
+    "name": "tab_trade",
+    "seconds": 104.914
    },
    {
     "step": 41,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 93.688
+    "seconds": 106.744
    },
    {
     "step": 42,
-    "type": "luau",
+    "type": "click_from_luau",
     "name": "",
-    "seconds": 96.202
+    "seconds": 107.214
    },
    {
     "step": 43,
     "type": "wait",
     "name": "",
-    "seconds": 96.319
+    "seconds": 108.964
    },
    {
     "step": 44,
     "type": "luau",
     "name": "",
-    "seconds": 96.933
+    "seconds": 109.827
    },
    {
     "step": 45,
     "type": "capture",
-    "name": "m_yard",
-    "seconds": 97.207
+    "name": "qa_click_trade_to_harbor",
+    "seconds": 109.899
    },
    {
     "step": 46,
     "type": "luau",
     "name": "",
-    "seconds": 98.329
+    "seconds": 111.806
    },
    {
     "step": 47,
     "type": "wait",
     "name": "",
-    "seconds": 98.623
+    "seconds": 112.255
    },
    {
     "step": 48,
     "type": "luau",
     "name": "",
-    "seconds": 101.131
+    "seconds": 114.766
    },
    {
     "step": 49,
-    "type": "wait",
-    "name": "",
-    "seconds": 101.238
+    "type": "capture",
+    "name": "tab_route",
+    "seconds": 115.215
    },
    {
     "step": 50,
     "type": "luau",
     "name": "",
-    "seconds": 103.752
+    "seconds": 116.584
    },
    {
     "step": 51,
-    "type": "wait",
+    "type": "click_from_luau",
     "name": "",
-    "seconds": 103.955
+    "seconds": 117.038
    },
    {
     "step": 52,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 104.562
+    "seconds": 118.837
    },
    {
     "step": 53,
-    "type": "capture",
-    "name": "m_board",
-    "seconds": 104.837
-   },
-   {
-    "step": 54,
     "type": "luau",
     "name": "",
-    "seconds": 106.274
-   },
-   {
-    "step": 55,
-    "type": "wait",
-    "name": "",
-    "seconds": 106.57
-   },
-   {
-    "step": 56,
-    "type": "luau",
-    "name": "",
-    "seconds": 109.084
-   },
-   {
-    "step": 57,
-    "type": "wait",
-    "name": "",
-    "seconds": 109.554
-   },
-   {
-    "step": 58,
-    "type": "luau",
-    "name": "",
-    "seconds": 112.06
-   },
-   {
-    "step": 59,
-    "type": "wait",
-    "name": "",
-    "seconds": 112.256
-   },
-   {
-    "step": 60,
-    "type": "luau",
-    "name": "",
-    "seconds": 112.862
-   },
-   {
-    "step": 61,
-    "type": "capture",
-    "name": "m_quest",
-    "seconds": 113.155
-   },
-   {
-    "step": 62,
-    "type": "luau",
-    "name": "",
-    "seconds": 114.805
-   },
-   {
-    "step": 63,
-    "type": "wait",
-    "name": "",
-    "seconds": 115.106
-   },
-   {
-    "step": 64,
-    "type": "luau",
-    "name": "",
-    "seconds": 117.611
-   },
-   {
-    "step": 65,
-    "type": "wait",
-    "name": "",
-    "seconds": 117.721
-   },
-   {
-    "step": 66,
-    "type": "luau",
-    "name": "",
-    "seconds": 120.235
-   },
-   {
-    "step": 67,
-    "type": "wait",
-    "name": "",
-    "seconds": 120.487
-   },
-   {
-    "step": 68,
-    "type": "luau",
-    "name": "",
-    "seconds": 121.089
-   },
-   {
-    "step": 69,
-    "type": "capture",
-    "name": "m_recruit",
-    "seconds": 121.272
-   },
-   {
-    "step": 70,
-    "type": "luau",
-    "name": "",
-    "seconds": 122.477
-   },
-   {
-    "step": 71,
-    "type": "wait",
-    "name": "",
-    "seconds": 122.704
-   },
-   {
-    "step": 72,
-    "type": "luau",
-    "name": "",
-    "seconds": 125.211
-   },
-   {
-    "step": 73,
-    "type": "wait",
-    "name": "",
-    "seconds": 125.387
-   },
-   {
-    "step": 74,
-    "type": "luau",
-    "name": "",
-    "seconds": 127.902
-   },
-   {
-    "step": 75,
-    "type": "wait",
-    "name": "",
-    "seconds": 127.97
-   },
-   {
-    "step": 76,
-    "type": "luau",
-    "name": "",
-    "seconds": 128.57
-   },
-   {
-    "step": 77,
-    "type": "capture",
-    "name": "m_explore",
-    "seconds": 128.824
-   },
-   {
-    "step": 78,
-    "type": "luau",
-    "name": "",
-    "seconds": 129.668
-   },
-   {
-    "step": 79,
-    "type": "wait",
-    "name": "",
-    "seconds": 129.853
-   },
-   {
-    "step": 80,
-    "type": "luau",
-    "name": "",
-    "seconds": 132.356
-   },
-   {
-    "step": 81,
-    "type": "wait",
-    "name": "",
-    "seconds": 132.52
-   },
-   {
-    "step": 82,
-    "type": "luau",
-    "name": "",
-    "seconds": 135.03
-   },
-   {
-    "step": 83,
-    "type": "wait",
-    "name": "",
-    "seconds": 135.289
-   },
-   {
-    "step": 84,
-    "type": "luau",
-    "name": "",
-    "seconds": 135.898
-   },
-   {
-    "step": 85,
-    "type": "capture",
-    "name": "m_battle",
-    "seconds": 136.09
-   },
-   {
-    "step": 86,
-    "type": "luau",
-    "name": "",
-    "seconds": 136.951
-   },
-   {
-    "step": 87,
-    "type": "wait",
-    "name": "",
-    "seconds": 137.142
-   },
-   {
-    "step": 88,
-    "type": "luau",
-    "name": "",
-    "seconds": 139.656
-   },
-   {
-    "step": 89,
-    "type": "wait",
-    "name": "",
-    "seconds": 139.77
-   },
-   {
-    "step": 90,
-    "type": "luau",
-    "name": "",
-    "seconds": 142.281
-   },
-   {
-    "step": 91,
-    "type": "wait",
-    "name": "",
-    "seconds": 142.621
-   },
-   {
-    "step": 92,
-    "type": "luau",
-    "name": "",
-    "seconds": 143.23
-   },
-   {
-    "step": 93,
-    "type": "capture",
-    "name": "m_war",
-    "seconds": 143.346
-   },
-   {
-    "step": 94,
-    "type": "luau",
-    "name": "",
-    "seconds": 144.392
-   },
-   {
-    "step": 95,
-    "type": "wait",
-    "name": "",
-    "seconds": 144.603
-   },
-   {
-    "step": 96,
-    "type": "luau",
-    "name": "",
-    "seconds": 147.118
-   },
-   {
-    "step": 97,
-    "type": "wait",
-    "name": "",
-    "seconds": 147.339
-   },
-   {
-    "step": 98,
-    "type": "luau",
-    "name": "",
-    "seconds": 149.852
-   },
-   {
-    "step": 99,
-    "type": "wait",
-    "name": "",
-    "seconds": 150.053
-   },
-   {
-    "step": 100,
-    "type": "luau",
-    "name": "",
-    "seconds": 150.658
-   },
-   {
-    "step": 101,
-    "type": "capture",
-    "name": "m_gwent",
-    "seconds": 150.859
-   },
-   {
-    "step": 102,
-    "type": "luau",
-    "name": "",
-    "seconds": 152.256
-   },
-   {
-    "step": 103,
-    "type": "wait",
-    "name": "",
-    "seconds": 152.306
-   },
-   {
-    "step": 104,
-    "type": "luau",
-    "name": "",
-    "seconds": 154.816
-   },
-   {
-    "step": 105,
-    "type": "wait",
-    "name": "",
-    "seconds": 155.004
-   },
-   {
-    "step": 106,
-    "type": "luau",
-    "name": "",
-    "seconds": 157.516
-   },
-   {
-    "step": 107,
-    "type": "wait",
-    "name": "",
-    "seconds": 157.653
-   },
-   {
-    "step": 108,
-    "type": "luau",
-    "name": "",
-    "seconds": 158.261
-   },
-   {
-    "step": 109,
-    "type": "capture",
-    "name": "m_scholar",
-    "seconds": 158.393
-   },
-   {
-    "step": 110,
-    "type": "luau",
-    "name": "",
-    "seconds": 159.339
-   },
-   {
-    "step": 111,
-    "type": "wait",
-    "name": "",
-    "seconds": 159.514
-   },
-   {
-    "step": 112,
-    "type": "luau",
-    "name": "",
-    "seconds": 162.015
-   },
-   {
-    "step": 113,
-    "type": "wait",
-    "name": "",
-    "seconds": 162.193
-   },
-   {
-    "step": 114,
-    "type": "luau",
-    "name": "",
-    "seconds": 164.702
-   },
-   {
-    "step": 115,
-    "type": "wait",
-    "name": "",
-    "seconds": 164.905
-   },
-   {
-    "step": 116,
-    "type": "luau",
-    "name": "",
-    "seconds": 165.517
-   },
-   {
-    "step": 117,
-    "type": "capture",
-    "name": "m_codex",
-    "seconds": 165.608
-   },
-   {
-    "step": 118,
-    "type": "luau",
-    "name": "",
-    "seconds": 166.387
-   },
-   {
-    "step": 119,
-    "type": "wait",
-    "name": "",
-    "seconds": 166.445
-   },
-   {
-    "step": 120,
-    "type": "luau",
-    "name": "",
-    "seconds": 168.95
-   },
-   {
-    "step": 121,
-    "type": "wait",
-    "name": "",
-    "seconds": 169.021
-   },
-   {
-    "step": 122,
-    "type": "luau",
-    "name": "",
-    "seconds": 171.529
-   },
-   {
-    "step": 123,
-    "type": "wait",
-    "name": "",
-    "seconds": 171.604
-   },
-   {
-    "step": 124,
-    "type": "luau",
-    "name": "",
-    "seconds": 172.213
-   },
-   {
-    "step": 125,
-    "type": "capture",
-    "name": "m_tech",
-    "seconds": 172.386
-   },
-   {
-    "step": 126,
-    "type": "luau",
-    "name": "",
-    "seconds": 173.287
-   },
-   {
-    "step": 127,
-    "type": "wait",
-    "name": "",
-    "seconds": 173.47
-   },
-   {
-    "step": 128,
-    "type": "luau",
-    "name": "",
-    "seconds": 175.977
-   },
-   {
-    "step": 129,
-    "type": "wait",
-    "name": "",
-    "seconds": 176.153
-   },
-   {
-    "step": 130,
-    "type": "luau",
-    "name": "",
-    "seconds": 178.66
-   },
-   {
-    "step": 131,
-    "type": "wait",
-    "name": "",
-    "seconds": 178.746
-   },
-   {
-    "step": 132,
-    "type": "luau",
-    "name": "",
-    "seconds": 179.348
-   },
-   {
-    "step": 133,
-    "type": "capture",
-    "name": "m_status",
-    "seconds": 179.536
-   },
-   {
-    "step": 134,
-    "type": "luau",
-    "name": "",
-    "seconds": 180.547
-   },
-   {
-    "step": 135,
-    "type": "wait",
-    "name": "",
-    "seconds": 180.753
-   },
-   {
-    "step": 136,
-    "type": "luau",
-    "name": "",
-    "seconds": 183.254
-   },
-   {
-    "step": 137,
-    "type": "wait",
-    "name": "",
-    "seconds": 183.403
-   },
-   {
-    "step": 138,
-    "type": "luau",
-    "name": "",
-    "seconds": 185.917
-   },
-   {
-    "step": 139,
-    "type": "wait",
-    "name": "",
-    "seconds": 186.094
-   },
-   {
-    "step": 140,
-    "type": "luau",
-    "name": "",
-    "seconds": 186.698
-   },
-   {
-    "step": 141,
-    "type": "capture",
-    "name": "m_crew",
-    "seconds": 186.912
-   },
-   {
-    "step": 142,
-    "type": "luau",
-    "name": "",
-    "seconds": 187.974
-   },
-   {
-    "step": 143,
-    "type": "wait",
-    "name": "",
-    "seconds": 188.237
-   },
-   {
-    "step": 144,
-    "type": "luau",
-    "name": "",
-    "seconds": 190.747
-   },
-   {
-    "step": 145,
-    "type": "capture",
-    "name": "m_market",
-    "seconds": 190.92
-   },
-   {
-    "step": 146,
-    "type": "luau",
-    "name": "",
-    "seconds": 191.9
-   },
-   {
-    "step": 147,
-    "type": "wait",
-    "name": "",
-    "seconds": 192.087
-   },
-   {
-    "step": 148,
-    "type": "luau",
-    "name": "",
-    "seconds": 194.594
-   },
-   {
-    "step": 149,
-    "type": "capture",
-    "name": "m_diplomacy",
-    "seconds": 194.673
-   },
-   {
-    "step": 150,
-    "type": "luau",
-    "name": "",
-    "seconds": 195.225
-   },
-   {
-    "step": 151,
-    "type": "wait",
-    "name": "",
-    "seconds": 195.303
-   },
-   {
-    "step": 152,
-    "type": "luau",
-    "name": "",
-    "seconds": 197.803
-   },
-   {
-    "step": 153,
-    "type": "capture",
-    "name": "m_encyclopedia",
-    "seconds": 197.996
-   },
-   {
-    "step": 154,
-    "type": "luau",
-    "name": "",
-    "seconds": 199.254
-   },
-   {
-    "step": 155,
-    "type": "wait",
-    "name": "",
-    "seconds": 199.436
-   },
-   {
-    "step": 156,
-    "type": "click_from_luau",
-    "name": "",
-    "seconds": 201.95
-   },
-   {
-    "step": 157,
-    "type": "wait",
-    "name": "",
-    "seconds": 203.019
-   },
-   {
-    "step": 158,
-    "type": "luau",
-    "name": "",
-    "seconds": 204.226
-   },
-   {
-    "step": 159,
-    "type": "capture",
-    "name": "link_diplomacy",
-    "seconds": 204.42
-   },
-   {
-    "step": 160,
-    "type": "click_from_luau",
-    "name": "",
-    "seconds": 205.277
-   },
-   {
-    "step": 161,
-    "type": "wait",
-    "name": "",
-    "seconds": 206.258
-   },
-   {
-    "step": 162,
-    "type": "luau",
-    "name": "",
-    "seconds": 207.465
-   },
-   {
-    "step": 163,
-    "type": "capture",
-    "name": "link_route",
-    "seconds": 207.762
-   },
-   {
-    "step": 164,
-    "type": "luau",
-    "name": "",
-    "seconds": 208.642
-   },
-   {
-    "step": 165,
-    "type": "wait",
-    "name": "",
-    "seconds": 208.853
-   },
-   {
-    "step": 166,
-    "type": "click_from_luau",
-    "name": "",
-    "seconds": 211.365
-   },
-   {
-    "step": 167,
-    "type": "wait",
-    "name": "",
-    "seconds": 212.52
-   },
-   {
-    "step": 168,
-    "type": "luau",
-    "name": "",
-    "seconds": 213.731
-   },
-   {
-    "step": 169,
-    "type": "capture",
-    "name": "link_market",
-    "seconds": 213.964
-   },
-   {
-    "step": 170,
-    "type": "click_from_luau",
-    "name": "",
-    "seconds": 214.901
-   },
-   {
-    "step": 171,
-    "type": "wait",
-    "name": "",
-    "seconds": 215.932
-   },
-   {
-    "step": 172,
-    "type": "luau",
-    "name": "",
-    "seconds": 217.137
-   },
-   {
-    "step": 173,
-    "type": "capture",
-    "name": "link_harbor",
-    "seconds": 217.303
-   },
-   {
-    "step": 174,
-    "type": "click_from_luau",
-    "name": "",
-    "seconds": 218.376
-   },
-   {
-    "step": 175,
-    "type": "wait",
-    "name": "",
-    "seconds": 219.41
-   },
-   {
-    "step": 176,
-    "type": "luau",
-    "name": "",
-    "seconds": 220.613
-   },
-   {
-    "step": 177,
-    "type": "capture",
-    "name": "link_trade",
-    "seconds": 220.736
-   },
-   {
-    "step": 178,
-    "type": "luau",
-    "name": "",
-    "seconds": 221.802
-   },
-   {
-    "step": 179,
-    "type": "wait",
-    "name": "",
-    "seconds": 222.02
-   },
-   {
-    "step": 180,
-    "type": "click_from_luau",
-    "name": "",
-    "seconds": 224.53
-   },
-   {
-    "step": 181,
-    "type": "wait",
-    "name": "",
-    "seconds": 225.773
-   },
-   {
-    "step": 182,
-    "type": "luau",
-    "name": "",
-    "seconds": 226.984
-   },
-   {
-    "step": 183,
-    "type": "capture",
-    "name": "link_explore",
-    "seconds": 227.203
-   },
-   {
-    "step": 184,
-    "type": "click_from_luau",
-    "name": "",
-    "seconds": 228.4
-   },
-   {
-    "step": 185,
-    "type": "wait",
-    "name": "",
-    "seconds": 229.795
-   },
-   {
-    "step": 186,
-    "type": "luau",
-    "name": "",
-    "seconds": 231.004
-   },
-   {
-    "step": 187,
-    "type": "capture",
-    "name": "link_battle",
-    "seconds": 231.25
-   },
-   {
-    "step": 188,
-    "type": "click_from_luau",
-    "name": "",
-    "seconds": 232.237
-   },
-   {
-    "step": 189,
-    "type": "wait",
-    "name": "",
-    "seconds": 233.387
-   },
-   {
-    "step": 190,
-    "type": "luau",
-    "name": "",
-    "seconds": 234.594
-   },
-   {
-    "step": 191,
-    "type": "capture",
-    "name": "link_war",
-    "seconds": 234.839
-   },
-   {
-    "step": 192,
-    "type": "click_from_luau",
-    "name": "",
-    "seconds": 235.905
-   },
-   {
-    "step": 193,
-    "type": "wait",
-    "name": "",
-    "seconds": 237.084
-   },
-   {
-    "step": 194,
-    "type": "luau",
-    "name": "",
-    "seconds": 238.289
-   },
-   {
-    "step": 195,
-    "type": "capture",
-    "name": "link_gwent",
-    "seconds": 238.543
-   },
-   {
-    "step": 196,
-    "type": "click_from_luau",
-    "name": "",
-    "seconds": 239.678
-   },
-   {
-    "step": 197,
-    "type": "wait",
-    "name": "",
-    "seconds": 241.129
-   },
-   {
-    "step": 198,
-    "type": "luau",
-    "name": "",
-    "seconds": 242.334
-   },
-   {
-    "step": 199,
-    "type": "capture",
-    "name": "link_quest",
-    "seconds": 242.557
-   },
-   {
-    "step": 200,
-    "type": "luau",
-    "name": "",
-    "seconds": 243.587
-   },
-   {
-    "step": 201,
-    "type": "wait",
-    "name": "",
-    "seconds": 243.836
-   },
-   {
-    "step": 202,
-    "type": "click_from_luau",
-    "name": "",
-    "seconds": 246.35
+    "seconds": 119.691
    }
   ],
   "backend": "studio-window-only",
   "semanticReviewPassed": false
  },
- "assetDemandObservations": [],
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_dock_shed",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_2",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_plaza_center",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_stall_silk",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_street_lamp",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_workshop_silk",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=istanbul level=3 unique=138 sceneryExpected=10 sceneryFailed=0 missingLandmark=istanbul_landmark_base"
+ ],
+ "visualEvidence": {
+  "framesChecked": 12,
+  "framesWithInvalidSize": 0,
+  "voyageSceneObserved": false,
+  "departureObserved": false,
+  "voyageDiagnostics": [],
+  "graphicalQuality": "REVIEW_CAPTURED_FRAMES"
+ },
  "compositeErrors": {
   "groups": [
    {
-    "signature": "MENU_LINK_TARGET_MISSING",
+    "signature": "QA_NAV_AFTER_TARGET_NOT_SELECTED",
     "count": 1,
     "steps": [
-     202
+     44
+    ],
+    "screenshots": [
+     "qa_click_trade_to_harbor"
+    ],
+    "screenshotFiles": [],
+    "recoveries": []
+   },
+   {
+    "signature": "ROUTE_FULLSCREEN_CHART_MISSING",
+    "count": 1,
+    "steps": [
+     53
     ],
     "screenshots": [],
     "screenshotFiles": [],
     "recoveries": []
    }
   ],
-  "failedSteps": 1,
-  "continuedFailures": 0,
-  "remainingSteps": 32,
-  "consoleErrors": [
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "AssistantCommand:4: MENU_LINK_TARGET_MISSING:yard"
-   }
-  ],
+  "failedSteps": 2,
+  "continuedFailures": 1,
+  "remainingSteps": 1248,
+  "consoleErrors": [],
   "otherErrors": []
  }
 }
