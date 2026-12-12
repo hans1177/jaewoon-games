@@ -1751,13 +1751,66 @@ do
 			end
 		end
 	end
+	-- 실제 연구 우편이 연 인물 경로만 포함한다. 이름·항구 메타데이터만으로 획득 가능 처리하지 않는다.
+	local function provePersonPath(cardId)
+		local path = S.ScholarMail.personResearchPath(cardId)
+		if not path then return false end
+		local result = D.Cards.ById[path.resultId]
+		local st = newState("england")
+		st.startYear, st.portId = path.year, path.portId
+		local tree = D.KnowledgeTree
+		-- 보유 카드/완료 선행 상태로 시작하되 연구 결과와 인물 카드는 넣지 않는다.
+		local function know(id)
+			if id == result.id or id == cardId or st.reported[id] then return end
+			st.discovered[id], st.reported[id] = true, true
+			local node = tree.ById[id]
+			for _, need in (node and node.needs) or {} do know(need) end
+		end
+		for _, id in result.research.found or {} do st.discovered[id] = true end
+		for _, id in result.research.reported or {} do know(id) end
+		if result.research.quest then st.quests.done[result.research.quest] = true end
+		local resultNode = tree.ById[result.id]
+		for _, id in (resultNode and resultNode.needs) or {} do know(id) end
+		local discipline = tree.DisciplineById[path.discipline]
+		local owned, parentKnown = 0, 0
+		for _, node in tree.Nodes do
+			if parentKnown < (discipline.openAt or 0) and node.disc == discipline.parent then
+				know(node.id)
+				parentKnown += 1
+			end
+			local source = D.Cards.ById[node.id]
+			if owned < path.need and node.id ~= result.id and source
+				and not (source.meta and source.meta.kind == "person") and tree.belongsToDiscipline(node, path.discipline) then
+				st.discovered[node.id] = true
+				owned += 1
+			end
+		end
+		-- 여러 학자가 같은 날 자격을 얻을 때에도 원래 우편의 한 게임일 한 통 규칙을 통과한다.
+		for day = 0, #D.Scholars.Scholars * 3 do
+			st.day = day
+			S.ScholarMail.tick(st)
+			if st.scholarMail[path.id] then break end
+		end
+		local letter = st.scholarMail[path.id]
+		if not letter or not letter.started or st.discovered[cardId] then return false end
+		st.discovered[result.id] = true
+		S.ScholarMail.tick(st)
+		if st.discovered[cardId] then return false end
+		local reported = act(st, "ReportKnowledge", { scholarId = path.scholarId })
+		local coins, fame = st.coins, st.fame
+		S.ScholarMail.tick(st)
+		local origin = st.cardOrigins[cardId]
+		return reported and st.reported[result.id] == true and st.discovered[cardId] == true
+			and origin and origin.portId == path.portId and origin.scholarId == path.scholarId
+			and origin.method == "research" and coins == st.coins and fame == st.fame
+	end
 	for _, c in D.Cards.Cards do
 		-- [획득 경로 QA] 탐험·연구 외에 실제 항구 첫 방문으로 주어지는 지식도 기존 Discovery.grantVisitCards 경로에서 검증한다.
 		if c.visitPort then
 			check("card visit port exists " .. c.id, D.Ports.Ports[c.visitPort] ~= nil)
 			obtainable[c.id] = D.Ports.Ports[c.visitPort] ~= nil
 		end
-		check("card has an acquisition path " .. c.id, obtainable[c.id] == true)
+		check("card has an acquisition path " .. c.id, obtainable[c.id] == true or provePersonPath(c.id) == true)
 	end
 end
 

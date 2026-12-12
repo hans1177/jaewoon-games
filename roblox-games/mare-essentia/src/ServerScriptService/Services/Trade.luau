@@ -175,6 +175,13 @@ return function(D: any, S: any)
 
 	-- [교역 미니게임] 기존 흥정 기회·거래 정산 유지. 리듬·상품 포획·무한계단을 서버에서 출제.
 	local HAGGLE_GAMES = { "rhythm", "capture", "reel" }
+	-- Only exact authored goods get a distinct chart. All entries use the same server input windows and settlement.
+	local LOOM_RHYTHM = { lanes = {1, 3, 1, 3, 2}, spacing = {-.03, .015, -.03, -.015, .06} }
+	local RHYTHM_CADENCE = {
+		tea = { lanes = {1, 2, 3}, spacing = {.055, -.07, .015}, promptHold = 1 },
+		cloth = LOOM_RHYTHM,
+		silk = LOOM_RHYTHM,
+	}
 	local function haggleState(state)
 		local h = state.haggle
 		if not h or h.portId ~= state.portId then
@@ -207,14 +214,20 @@ return function(D: any, S: any)
 			duration = 43, countdown = 3, notes = {}, judged = {}, held = {}, breaks = {}, wrong = 0 }
 		-- 3초 준비 + 40초 연주. 후반 박자가 빨라지고 연타·홀드가 섞인다.
 		local at, previousLane = 3.5, 0
+		local cadence, verse, featuredHold = RHYTHM_CADENCE[goodId], 0, false
 		while at <= 42.25 do
 			local lane = math.clamp(math.floor(ctx.rng() * 3) + 1, 1, 3)
-			if lane == previousLane then lane = lane % 3 + 1 end
 			local interval = if at < 16 then 0.72 elseif at < 33 then 0.56 else 0.42
+			if cadence then
+				verse = verse % #cadence.lanes + 1
+				lane, interval = cadence.lanes[verse], interval + cadence.spacing[verse]
+			elseif lane == previousLane then lane = lane % 3 + 1 end
 			local roll = ctx.rng()
-			local hold = at > 8 and at < 41 and roll < 0.15
+			local teach = cadence and not featuredHold and lane == cadence.promptHold and at >= 8.2 and at < 14
+			local hold = at > 8 and at < 41 and (teach or roll < 0.15)
 			local double = not hold and at > 12 and at < 41.8 and roll >= 0.15 and roll < 0.30
 			table.insert(pending.notes, { lane = lane, at = at, hold = if hold then 0.56 else 0, double = double })
+			if teach then featuredHold = true end
 			if hold then at += 0.56 + interval
 			elseif double then
 				at += 0.31
