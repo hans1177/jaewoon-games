@@ -1717,7 +1717,6 @@
      "CardArt/ui_button_green",
      "CardArt/ui_button_grey",
      "CardArt/ui_button_paper",
-     "CardArt/ui_card_trigger_deploy",
      "CardArt/ui_cardback_africa",
      "CardArt/ui_cardback_east_asia",
      "CardArt/ui_cardback_europe",
@@ -1749,13 +1748,9 @@
      "CardArt/ui_frame_common",
      "CardArt/ui_frame_epic",
      "CardArt/ui_frame_pass",
-     "CardArt/ui_frame_power_europe",
      "CardArt/ui_frame_rare",
      "CardArt/ui_frame_special",
      "CardArt/ui_frame_team_score",
-     "CardArt/ui_frame_tier_bronze",
-     "CardArt/ui_frame_tier_gold",
-     "CardArt/ui_frame_tier_silver",
      "CardArt/ui_haggle_bg",
      "CardArt/ui_haggle_coin_color",
      "CardArt/ui_haggle_coin_edge",
@@ -2810,6 +2805,7 @@
      "Terrain/field_athens_parthenon",
      "Terrain/field_boyne_valley",
      "Terrain/field_brittany_stones",
+     "Terrain/field_dublin_cranberry",
      "Terrain/field_dublin_potatoes",
      "Terrain/field_dublin_stones",
      "Terrain/field_giants_causeway",
@@ -2817,6 +2813,7 @@
      "Terrain/field_london_chalk",
      "Terrain/field_london_fields",
      "Terrain/field_salisbury_plain",
+     "Terrain/field_seville_alhambra",
      "Terrain/field_seville_cathedral",
      "Terrain/field_seville_groves",
      "Terrain/ground-pathbend",
@@ -3235,13 +3232,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 29,
-    "RESOLVE_DYNAMIC_SLOT": 1894,
-    "STATIC_REFERENCE_FOUND": 642
+    "RESOLVE_DYNAMIC_SLOT": 1891,
+    "STATIC_REFERENCE_FOUND": 649
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1894,
+   "dynamicPrefixCandidateCount": 1891,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3274,8 +3271,8 @@
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
-     "dynamicPrefixCandidateCount": 494,
-     "literalOrPlacementReferenceCount": 104,
+     "dynamicPrefixCandidateCount": 489,
+     "literalOrPlacementReferenceCount": 111,
      "unresolvedReferenceCount": 0
     },
     "Cargo": {
@@ -3334,7 +3331,7 @@
      "unresolvedReferenceCount": 0
     },
     "Terrain": {
-     "dynamicPrefixCandidateCount": 106,
+     "dynamicPrefixCandidateCount": 108,
      "literalOrPlacementReferenceCount": 149,
      "unresolvedReferenceCount": 0
     },
@@ -3344,7 +3341,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 642,
+   "literalOrPlacementReferenceCount": 649,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 29,
    "unresolvedReferenceKeys": [
@@ -3382,8 +3379,8 @@
  },
  "registry": {
   "used": 386,
-  "registered": 2565,
-  "unused": 2179
+  "registered": 2569,
+  "unused": 2183
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -3657,7 +3654,7 @@
    },
    "sfx_cannon_reload": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1755",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1754",
     "explicitDemand": false
    },
    "sfx_card_armor": {
@@ -3727,7 +3724,7 @@
    },
    "sfx_cargo_drop": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1761",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1760",
     "explicitDemand": false
    },
    "sfx_cargo_fabric": {
@@ -3842,27 +3839,27 @@
    },
    "sfx_naval_hull_hit": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2712",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2711",
     "explicitDemand": false
    },
    "sfx_naval_ram": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2391",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2390",
     "explicitDemand": false
    },
    "sfx_naval_sink": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:5889",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:6010",
     "explicitDemand": false
    },
    "sfx_naval_splash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2389",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2388",
     "explicitDemand": false
    },
    "sfx_naval_wood": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2386",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2385",
     "explicitDemand": false
    },
    "sfx_quest_accept": {
@@ -3877,7 +3874,7 @@
    },
    "sfx_quest_reward": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:5888",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:6009",
     "explicitDemand": false
    },
    "sfx_rope_pull": {
@@ -3892,7 +3889,7 @@
    },
    "sfx_sail": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2388",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2387",
     "explicitDemand": false
    },
    "sfx_sail_fabric": {
@@ -3907,7 +3904,7 @@
    },
    "sfx_ship_cabin_door": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2737",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2736",
     "explicitDemand": false
    },
    "sfx_skill_evade": {
@@ -3917,7 +3914,7 @@
    },
    "sfx_skill_rapid": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2382",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2381",
     "explicitDemand": false
    },
    "sfx_splash": {
@@ -3987,7 +3984,7 @@
    },
    "sfx_workshop_chop": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1758",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1757",
     "explicitDemand": false
    }
   },
@@ -114944,9 +114941,9 @@
    "siteCount": 592,
    "questBriefCount": 37,
    "planned": 673,
-   "registeredModelRights": 57,
+   "registeredModelRights": 59,
    "heldUnverified": 71,
-   "missingOriginal": 545,
+   "missingOriginal": 543,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
    "seas": [
@@ -117744,9 +117741,9 @@
     {
      "siteId": "dublin_cranberry",
      "assetKey": "Terrain/field_dublin_cranberry",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "dublin_potatoes",
@@ -119180,9 +119177,9 @@
     {
      "siteId": "seville_alhambra",
      "assetKey": "Terrain/field_seville_alhambra",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "seville_cathedral",
