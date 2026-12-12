@@ -18721,7 +18721,7 @@ do
 		local look = rhythmModel and rhythmModel.forGood(pend.goodId, good and good.resourceKind)
 		local function color(rgb) return Color3.fromRGB(rgb[1], rgb[2], rgb[3]) end
 		local g = overlayGui("HaggleGame", 80)
-		g.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+		g.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 		local dim = mkBox(g, UDim2.new(), UDim2.fromScale(1, 1), Color3.new(0, 0, 0), 0.22)
 		dim.Active = true
 		local mode = ({
@@ -18909,17 +18909,20 @@ do
 			local after = if won then priceOf(n) else nil
 			local settled = not (view and view.haggle and view.haggle.pending and view.haggle.pending.goodId == goodId)
 			local returned = res ~= nil and settled
-			local caption, sigil = "흥정 종료", nil
+			local caption, sigil = nil, nil
 			if pend.game == "rhythm" then
 				caption = string.format("%s · 최고 %d연속", look.finish, lastCombo)
 				sigil = art("ui_haggle_coin_stamp")
 			elseif pend.game == "capture" then
 				caption = string.format("화물 상자에 %d/7개", captured)
 			elseif pend.game == "reel" then
-				caption, sigil = "황동 인장으로 판정 확정", art("ui_haggle_coin_stamp")
+				sigil = art("ui_haggle_coin_stamp")
 			end
 
 			scroll.Visible, skip.Visible, timeRail.Visible = false, false, false
+			title.Visible, detailLine.Visible = false, false
+			local emblem = box:FindFirstChild("OrderedGoodOriginal") or box:FindFirstChild("HaggleBrassMedallion")
+			if emblem then emblem.Visible = false end
 			local shell = mkBox(box, UDim2.fromScale(0.5, 0.55), UDim2.new(0.96, 0, 0.82, 0), ground)
 			shell.Name, shell.AnchorPoint = "HaggleRewardLedger", Vector2.new(0.5, 0.5)
 			corner(shell, 12)
@@ -18928,10 +18931,13 @@ do
 			cap.MaxSize = Vector2.new(710, 408)
 			cap.Parent = shell
 			scene(shell, "ui_parchment", 0.87, tone)
-			local top = resultLabel(shell, caption, 18, UDim2.fromScale(0.06, 0.015), UDim2.fromScale(0.88, 0.15), light)
-			local bannerText = if won then string.format("✓ 성공 · %d%% 할인", pct) elseif returned then "✕ 실패 · 정가 유지" else "결과 확인 불가"
+			if caption then
+				local top = resultLabel(shell, caption, 18, UDim2.fromScale(0.06, 0.015), UDim2.fromScale(0.88, 0.15), light)
+				top.ZIndex = 4
+			end
+			local bannerText = if won then string.format("성공 · %d%% 할인", pct) elseif returned then "실패 · 정가 유지" else "결과 확인 불가"
 			local banner = resultLabel(shell, bannerText, 40, UDim2.fromScale(0.06, 0.17), UDim2.fromScale(0.88, 0.21), if won then Color3.fromRGB(255, 221, 142) elseif returned then missTint else light)
-			banner.ZIndex, top.ZIndex = 4, 4
+			banner.ZIndex = 4
 			banner.TextScaled = true
 			local bannerLimit = Instance.new("UITextSizeConstraint")
 			bannerLimit.MinTextSize, bannerLimit.MaxTextSize, bannerLimit.Parent = 19, 40, banner
@@ -18958,9 +18964,13 @@ do
 				end
 			end
 			local canShowPrice = type(before) == "number" and type(after) == "number" and after <= before
-			local total = if canShowPrice then string.format("%d개  %s → %s", n, H.commas(before), H.commas(after)) elseif won then "교역창에서 할인 견적 확인" elseif returned then "추가 손해 없음" else "교역창에서 가격을 다시 확인해요"
-			local price = resultLabel(shell, total, 28, UDim2.fromScale(0.14, 0.39), UDim2.fromScale(0.75, 0.17), light)
-			price.ZIndex = 4
+			local total = if canShowPrice then string.format("%d개  %s → %s", n, H.commas(before), H.commas(after))
+				elseif returned and not won and type(before) == "number" then string.format("%d개 · %s코인", n, H.commas(before))
+				else nil
+			if total then
+				local price = resultLabel(shell, total, 28, UDim2.fromScale(0.14, 0.39), UDim2.fromScale(0.75, 0.17), light)
+				price.ZIndex = 4
+			end
 			if canShowPrice then
 				local coinId = art("ui_haggle_coin_color")
 				if coinId then
@@ -18970,9 +18980,6 @@ do
 					coin.ZIndex, coin.Parent = 4, shell
 				end
 			end
-			local lineText = if won then "상인: 솜씨 좋군. 다음 구매는 그 값에 넘기지." elseif returned then "상인: 이번엔 장부에 적힌 값대로 받겠소." else ""
-			local line = resultLabel(shell, lineText, 19, UDim2.fromScale(0.08, 0.58), UDim2.fromScale(0.84, 0.14), light)
-			line.ZIndex = 4
 			local back = mkButton(shell, "교역으로 돌아가기", COLORS.gold, UDim2.new(0.84, 0, 0, 46), function()
 				g:Destroy()
 			end, true)
