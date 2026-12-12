@@ -611,8 +611,13 @@ do
 		local money = st.coins
 		local ok = handlers.IntroName(st, { name = "선장" })
 		local joined = handlers.IntroCompanion(st)
-		check("시작 동료 지급 " .. nation, ok and joined and table.find(st.companions, id) ~= nil and st.coins == money)
-		check("시작 동료 중복 차단 " .. nation, not handlers.IntroCompanion(st))
+		check("시작 동료 무료 합류와 정본 직책 " .. nation,
+			ok and joined and #st.companions==1 and table.find(st.companions,id)~=nil and st.coins==money
+			and st.stations[D.Specialties.CompanionStation[id]]==id and st.allyJoined and st.intro.companion)
+		local restored=S.State.sanitize(S.State.serialize(st))
+		check("시작 동료 재접속 후 중복 차단 " .. nation,
+			restored and restored.allyJoined and #restored.companions==1 and restored.companions[1]==id
+			and not handlers.IntroCompanion(restored))
 	end
 end
 

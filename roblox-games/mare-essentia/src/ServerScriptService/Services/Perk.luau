@@ -434,6 +434,15 @@ return function(D, S)
 		if c.nation and c.nation ~= state.nationId then
 			return "다른 주인공의 동료예요"
 		end
+		local origin=Sp.OriginCompanionByNation[state.nationId]
+		if origin==c then
+			if not state.intro or not state.intro.name then return "먼저 교역소에서 선장 이름을 장부에 올려요" end
+			local nation=D.Ports.Nations[state.nationId]
+			local home=nation and D.PortEras.startPortFor(nation,state.startYear)
+			if home~=state.portId and not D.Facilities.has("tavern",state.portId,S.Harbor.level(state)) then
+				return "고향이나 주점이 있는 항구에서 이 동료를 만날 수 있어요"
+			end
+		end
 		if c.scholarId ~= "" and not state.scholarsMet[c.scholarId] then
 			return "먼저 이 학자를 만나 지식을 전수받아야 해요"
 		end
@@ -461,6 +470,12 @@ return function(D, S)
 		state.coins -= c.fee
 		table.insert(state.companions, c.id)
 		local seat = seatFor(state, c.id)
+		if Sp.OriginCompanionByNation[state.nationId]==c then
+			state.allyJoined=true
+			state.intro.companion=true
+			state.intro.companionDeferred=nil
+			return true,string.format("%s이(가) 무료로 합류했다! %s 자리에 앉았다",c.name,Sp.StationById[seat].name)
+		end
 		return true, string.format("%s이(가) 동료가 되었다! (-%d코인) %s 자리에 앉았다", c.name, c.fee, Sp.StationById[seat].name)
 	end
 
