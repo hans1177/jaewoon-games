@@ -124,17 +124,22 @@ if RunService:IsClient() then
 	local fpsTime, fpsFrames = 0, 0
 	RunService.RenderStepped:Connect(function(dt)
 		if dt <= 0 then return end
-		-- 기존 표시 프레임에서 스킨 관절의 방향만 맞춘다. 원본 길이·가중치와 R15 모션은 보존한다.
+		-- 기존 표시 프레임에서 실제 관절 위치와 방향을 맞춘다. 원본 가중치와 R15 모션은 보존한다.
 		for skin, bindings in residentSkinBones do
 			if not skin.Parent or not skin.Parent.Parent then
 				residentSkinBones[skin] = nil
 			else
 				for _, binding in bindings do
-					local bone, limb, direction, attachment = binding[1], binding[2], binding[3], binding[4]
+					local bone, limb, direction, attachment, endpoint, localAxis = binding[1], binding[2], binding[3], binding[4], binding[5], binding[6]
 					local parent = bone.Parent
 					if parent and limb.Parent and (parent:IsA("Bone") or parent:IsA("BasePart")) then
 						local rest = (if parent:IsA("Bone") then parent.TransformedWorldCFrame else parent.CFrame) * bone.CFrame
-						local wanted = rest:VectorToObjectSpace(-limb.CFrame.UpVector)
+						local worldDirection = limb.CFrame:VectorToWorldSpace(localAxis)
+						if attachment and endpoint and attachment.Parent and endpoint.Parent then
+							local span = endpoint.WorldPosition - attachment.WorldPosition
+							if span.Magnitude > 0.0001 then worldDirection = span.Unit end
+						end
+						local wanted = rest:VectorToObjectSpace(worldDirection)
 						local dot = math.clamp(direction:Dot(wanted), -1, 1)
 						local axis = direction:Cross(wanted)
 						if axis.Magnitude < 0.0001 and dot < 0 then
@@ -1545,11 +1550,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			specs = table.clone(specs)
 			for _, suffix in { "_arms", "_legs", if bodyPrefix == "male_ranger" then "_feet_boots" else "_feet" } do
 				local name = bodyPrefix .. suffix
-				local source = peopleNow and peopleNow:FindFirstChild(name)
-				local shoulder = source and source:FindFirstChild("upperarm_l", true)
-				local hip = source and source:FindFirstChild("thigh_l", true)
-				if AssetIds["People/" .. name] and residentWearableReady(source)
-					and shoulder and shoulder:IsA("Bone") and hip and hip:IsA("Bone") then
+				-- 등록된 부위의 지연 로드/뼈대 누락은 기존 착용 실패 경로에서 처리한다.
+				if AssetIds["People/" .. name] then
 					table.insert(specs, { name, "UpperTorso", 1.18, 1.52, 1.25, -0.08 })
 				end
 			end
@@ -2717,10 +2719,18 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if citizenResident and (modular or string.sub(assetName, 1, 7) == "outfit_") then
 				local bindings = {}
 				for _, names in {
-					{ "upperarm_l", "lowerarm_l", "LeftUpperArm", "LeftShoulder" }, { "lowerarm_l", "hand_l", "LeftLowerArm", "LeftElbow" },
-					{ "upperarm_r", "lowerarm_r", "RightUpperArm", "RightShoulder" }, { "lowerarm_r", "hand_r", "RightLowerArm", "RightElbow" },
-					{ "thigh_l", "calf_l", "LeftUpperLeg", "LeftHip" }, { "calf_l", "foot_l", "LeftLowerLeg", "LeftKnee" },
-					{ "thigh_r", "calf_r", "RightUpperLeg", "RightHip" }, { "calf_r", "foot_r", "RightLowerLeg", "RightKnee" },
+					{ "upperarm_l", "lowerarm_l", "LeftUpperArm", "LeftShoulder", "LeftElbow" },
+					{ "lowerarm_l", "hand_l", "LeftLowerArm", "LeftElbow", "LeftWrist" },
+					{ "hand_l", "middle_01_l", "LeftHand", "LeftWrist" },
+					{ "upperarm_r", "lowerarm_r", "RightUpperArm", "RightShoulder", "RightElbow" },
+					{ "lowerarm_r", "hand_r", "RightLowerArm", "RightElbow", "RightWrist" },
+					{ "hand_r", "middle_01_r", "RightHand", "RightWrist" },
+					{ "thigh_l", "calf_l", "LeftUpperLeg", "LeftHip", "LeftKnee" },
+					{ "calf_l", "foot_l", "LeftLowerLeg", "LeftKnee", "LeftAnkle" },
+					{ "foot_l", "ball_l", "LeftFoot", "LeftAnkle", nil, -Vector3.zAxis },
+					{ "thigh_r", "calf_r", "RightUpperLeg", "RightHip", "RightKnee" },
+					{ "calf_r", "foot_r", "RightLowerLeg", "RightKnee", "RightAnkle" },
+					{ "foot_r", "ball_r", "RightFoot", "RightAnkle", nil, -Vector3.zAxis },
 				} do
 					for _, mesh in parts do
 						local bone = mesh:FindFirstChild(names[1], true)
@@ -2729,9 +2739,13 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 						if bone and bone:IsA("Bone") and child and child:IsA("Bone")
 							and limb and limb:IsA("BasePart") and child.CFrame.Position.Magnitude > 0.0001
 							and (bone.Parent:IsA("Bone") or bone.Parent:IsA("BasePart")) then
-							local attachment = rigFit and limb:FindFirstChild(names[4] .. "RigAttachment")
+							local attachment = limb:FindFirstChild(names[4] .. "RigAttachment")
+							local endpoint = names[5] and limb:FindFirstChild(names[5] .. "RigAttachment")
+							-- 위치 이동은 어깨·골반 맞춤을 완료한 원본에만 적용한다.
 							table.insert(bindings, { bone, limb, child.CFrame.Position.Unit,
-								if attachment and attachment:IsA("Attachment") then attachment else nil })
+								if rigFit and attachment and attachment:IsA("Attachment") then attachment else nil,
+								if endpoint and endpoint:IsA("Attachment") then endpoint else nil,
+								names[6] or -Vector3.yAxis })
 						end
 					end
 				end
