@@ -92,11 +92,12 @@ local function routineCard(id: string, factionId: string?): boolean
 	return continent == nil or (continent ~= "lost" and continent == own)
 end
 
+local function routineCap(id: string): number
+	return if BC.Units[id].maxCopies == 1 then 1 else 9
+end
+
 function CB.routineEligible(book: any, id: string): boolean
-	if not routineCard(id, book.faction) then return false end
-	local d = BC.Units[id]
-	local cap = if d.maxCopies == 1 then 1 else 9
-	return (book.owned[id] or 0) < cap
+	return routineCard(id, book.faction) and (book.owned[id] or 0) < routineCap(id)
 end
 
 function CB.routineState(book: any): any
@@ -117,9 +118,16 @@ function CB.routineOffer(book: any, source: string, rng: () -> number): any?
 	if not ROUTINE[source] then return nil end
 	local r = CB.routineState(book)
 	if r[source] then return r[source] end
-	local fresh, owned = {}, {}
+	local fresh, owned, reserved = {}, {}, {}
+	-- 동시에 열려 있는 다른 보상의 후보가 한도를 써서 결제한 상자를 막지 않게 한다.
+	for path in ROUTINE do
+		local existing = r[path]
+		if existing then
+			for _, id in existing.ids do reserved[id] = (reserved[id] or 0) + 1 end
+		end
+	end
 	for id in BC.Units do
-		if CB.routineEligible(book, id) then
+		if CB.routineEligible(book, id) and (book.owned[id] or 0) + (reserved[id] or 0) < routineCap(id) then
 			table.insert(if (book.owned[id] or 0) == 0 then fresh else owned, id)
 		end
 	end

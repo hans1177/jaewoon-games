@@ -322,7 +322,7 @@ return function(D, S)
 		if not offer then return false, "현재 얻을 수 있는 기본 카드가 없어요. 코인은 쓰지 않았어요" end
 		r.tavernOrder, offer.order = order, order
 		state.coins -= CB.TAVERN_CARD_PRICE
-		return true, "기본 카드 상자를 샀어요. 후보 중 한 장을 고르세요"
+		return true, "기본 카드 상자를 샀어요. 후보 중 한 장을 고르세요", offer.token
 	end
 
 	function handlers.CardUpgrade(state, p)
