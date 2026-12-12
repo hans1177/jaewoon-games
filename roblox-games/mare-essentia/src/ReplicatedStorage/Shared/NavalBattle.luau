@@ -5079,8 +5079,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						local conditions = {}
 						if card.ability == "quixote" then
 							effect = t("적 전열 최강 일반 유닛 −2", "Strongest non-hero in the enemy front −2")
-							table.insert(conditions, { false, t("적 전열에 풍차가 있으면 풍차로 돌격", "Charge the Windmill if it’s in the enemy front row") })
-							table.insert(conditions, { false, t("아군 로시난테가 있으면 −3", "−3 if allied Rocinante is on the board") })
+							table.insert(conditions, { "targetReticle", t("적 전열에 풍차가 있으면 풍차로 돌격", "Charge the Windmill if it’s in the enemy front row") })
+							table.insert(conditions, { "🔗", t("아군 로시난테가 있으면 −3", "−3 if allied Rocinante is on the board") })
 						elseif witchName then
 							table.insert(conditions, { "🔗", t("서로 다른 마녀 3장이 모이면 다음 턴에 소환", "Three different witches summon next turn") })
 						elseif card.cause then
@@ -5097,7 +5097,28 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							if condition[1] then
 								local mark = label(line, "", 13, CardTheme.cream, true)
 								mark.Size, mark.ZIndex = UDim2.new(0, line.Size.Y.Offset, 1, 0), 57
-								if CardSymbols.apply(mark, condition[1], true) then left = line.Size.Y.Offset + 4 else mark:Destroy() end
+								if condition[1] == "targetReticle" then
+									-- 공격 대상 지정에 해당하는 선만 그린다. 날씨 그림이나 불투명 버튼은 사용하지 않는다.
+									local reticle = Instance.new("Frame")
+									reticle.Name = "PriorityTargetReticle"
+									reticle.AnchorPoint, reticle.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+									reticle.Size = UDim2.fromScale(0.57, 0.57)
+									reticle.Active, reticle.BackgroundTransparency, reticle.ZIndex = false, 1, 58
+									reticle.Parent = mark
+									frameEdge(reticle, CardTheme.gold, 99).Thickness = 1.15
+									for _, p in { { 0.5, 0.13, 0.05, 0.20 }, { 0.5, 0.87, 0.05, 0.20 },
+										{ 0.13, 0.5, 0.20, 0.05 }, { 0.87, 0.5, 0.20, 0.05 } } do
+										local tick = Instance.new("Frame")
+										tick.AnchorPoint, tick.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(p[1], p[2])
+										tick.Size, tick.BackgroundColor3 = UDim2.fromScale(p[3], p[4]), CardTheme.gold
+										tick.BorderSizePixel, tick.Active, tick.ZIndex, tick.Parent = 0, false, 58, mark
+									end
+									left = line.Size.Y.Offset + 4
+								elseif CardSymbols.apply(mark, condition[1], true) then
+									left = line.Size.Y.Offset + 4
+								else
+									mark:Destroy()
+								end
 							end
 							local copy = label(line, condition[2], 14, CardTheme.cream)
 							copy.Position, copy.Size = UDim2.fromOffset(left, 0), UDim2.new(1, -left, 1, 0)
