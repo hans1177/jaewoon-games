@@ -30,7 +30,7 @@ local function sameSize(a, b)
 	return (a.Size - b.Size).Magnitude <= math.max(a.Size.Magnitude * .005, .0005)
 end
 
-function Visual.swap(model, donor, ship, slot)
+function Visual.swap(model, donor, ship, slot, create)
 	if slot ~= "armor" and slot ~= "cannons" then return nil end
 	local original, replacement = parts(model, ship, slot), parts(donor, ship, slot)
 	if not original or not replacement or next(replacement) == nil then return nil end
@@ -50,7 +50,7 @@ function Visual.swap(model, donor, ship, slot)
 		end
 	end
 	if not align or jointCount < 2 then return nil end
-	local staged = Instance.new("Folder")
+	local staged = create("Folder")
 	staged.Name = "Refit_" .. slot
 	local count = 0
 	for name, part in replacement do
@@ -73,7 +73,7 @@ function Visual.swap(model, donor, ship, slot)
 	return staged
 end
 
-function Visual.focus(world, targets, reducedMotion)
+local function focus(world, targets, reducedMotion, runtime)
 	if not targets or not next(targets) then return end
 	local lo, hi
 	for _, part in targets do
@@ -83,9 +83,9 @@ function Visual.focus(world, targets, reducedMotion)
 		lo = if lo then lo:Min(mn) else mn
 		hi = if hi then hi:Max(mx) else mx
 	end
-	local pointer = Instance.new("Part")
+	local pointer = runtime.create("Part")
 	pointer.Name = "RefitPartFocus"
-	pointer.Size = hi - lo + Vector3.new(.12, .12, .12)
+	pointer.Size = hi - lo + runtime.vector(.12, .12, .12)
 	pointer.Position = (lo + hi) * .5
 	pointer.Transparency = 1
 	pointer.Anchored = true
@@ -93,20 +93,20 @@ function Visual.focus(world, targets, reducedMotion)
 	pointer.CanTouch = false
 	pointer.CanQuery = false
 	pointer.Parent = world
-	local box = Instance.new("SelectionBox")
+	local box = runtime.create("SelectionBox")
 	box.Adornee = pointer
-	box.Color3 = Color3.fromRGB(245, 198, 94)
+	box.Color3 = runtime.color(245, 198, 94)
 	box.LineThickness = .025
 	box.SurfaceTransparency = 1
 	box.Parent = pointer
 	if not reducedMotion then
-		task.delay(2.4, function() pointer:Destroy() end)
+		runtime.delay(2.4, function() pointer:Destroy() end)
 	end
 end
 
-function Visual.mark(world, model, ship, slot, staged, reducedMotion)
+function Visual.mark(world, model, ship, slot, staged, reducedMotion, runtime)
 	local targets = if staged then staged:GetChildren() else parts(model, ship, slot)
-	Visual.focus(world, targets, reducedMotion)
+	focus(world, targets, reducedMotion, runtime)
 end
 
 return Visual
