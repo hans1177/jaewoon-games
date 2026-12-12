@@ -835,13 +835,7 @@ function DeckBuilder.build(parent, ctx)
 	comboInset.PaddingLeft = UDim.new(0, 6)
 	comboInset.Parent = comboButton
 
-	local formationPanel = Instance.new("ImageLabel")
-	formationPanel.Name = "FormationPanel"
-	formationPanel.BackgroundTransparency = 1
-	formationPanel.ZIndex = 1
-	formationPanel.Parent = right
 	local formationPanelId = ctx.AssetIds["CardArt/ui_formation_panel"]
-	if formationPanelId then formationPanel.Image = "rbxassetid://" .. tostring(formationPanelId) end
 
 	local deckScroll = Instance.new("Frame")
 	deckScroll.BackgroundTransparency = 1
@@ -1178,8 +1172,6 @@ function DeckBuilder.build(parent, ctx)
 		prevLeader.Position = if showFormationDetail then UDim2.new(0, 5, 1, -48) else UDim2.new(1, -97, 0, 4)
 		nextLeader.Position = if showFormationDetail then UDim2.new(1, -5, 1, -48) else UDim2.new(1, -3, 0, 4)
 		prevLeader.Size, nextLeader.Size = UDim2.fromOffset(44, 44), UDim2.fromOffset(44, 44)
-		formationPanel.Position = UDim2.new(boardX, 3, 0, boardY)
-		formationPanel.Size = UDim2.new(boardW, -6, 1, -boardY - 67)
 		balance.Position = UDim2.new(boardX, 9, 0, boardY + 5)
 		balance.Size = UDim2.new(boardW, -18, 0, laneTabsHeight)
 		comboButton.Position = UDim2.new(if showFormationDetail then 0.74 else 0.58, 3, 1, -67)
@@ -1532,8 +1524,16 @@ function DeckBuilder.build(parent, ctx)
 		panel.BackgroundTransparency = 1
 		panel.Size = UDim2.fromScale(1, 1)
 		panel.Parent = deckScroll
+		-- The existing artwork borders only the card viewport, not the selector or add action.
+		local frame = Instance.new("ImageLabel")
+		frame.Name = "FormationPanel"
+		frame.BackgroundTransparency = 1
+		frame.ZIndex = 1
+		frame.Image = if formationPanelId then "rbxassetid://" .. tostring(formationPanelId) else ""
+		frame.Parent = panel
 		local strip = Instance.new("ScrollingFrame")
 		strip.Name = "FormationCardStrip"
+		strip.ZIndex = 2
 		strip.BackgroundTransparency = 1
 		strip.BorderSizePixel = 0
 		strip.ScrollingDirection = Enum.ScrollingDirection.X
@@ -1625,12 +1625,18 @@ function DeckBuilder.build(parent, ctx)
 		end
 		local function fitLane()
 			local short = panel.AbsoluteSize.Y < 185 and panel.AbsoluteSize.X >= 235
-			strip.Size = UDim2.new(1, if short then -100 else -4, 1, if short then -12 else -58)
+			local gutter = if short then 104 else 0
+			local footer = if short then 0 else 48
+			frame.Position = UDim2.fromOffset(2, 0)
+			frame.Size = UDim2.new(1, -gutter - 4, 1, -footer)
+			strip.Position = UDim2.fromOffset(8, 5)
+			strip.Size = UDim2.new(1, -gutter - 16, 1, -footer - 16)
 			add.AnchorPoint = if short then Vector2.new(1, 0.5) else Vector2.new(0.5, 1)
 			add.Position = if short then UDim2.new(1, -2, 0.5, 0) else UDim2.fromScale(0.5, 1)
 			add.Size = if short then UDim2.fromOffset(94, 44) else UDim2.new(1, -8, 0, 44)
-			track.Size = UDim2.new(1, if short then -106 else -8, 0, 8)
-			track.Position = UDim2.new(0, 4, 1, if short then -10 else -54)
+			track.ZIndex = 3
+			track.Size = UDim2.new(1, -gutter - 16, 0, 6)
+			track.Position = UDim2.new(0, 8, 1, -footer - 8)
 		end
 		panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitLane)
 		fitLane()
