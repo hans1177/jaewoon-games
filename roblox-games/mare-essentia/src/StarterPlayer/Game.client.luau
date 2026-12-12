@@ -461,7 +461,7 @@ end
 
 -- 교역품: 일반 상품은 승인된 전용 원본을 쓴다. 표현 제한 상품만 기존 중립 화물 외형을 사용한다.
 local GOOD_ICON = {}
--- [표현 제한] 술 4종은 동일한 승인 나무통 메시의 색상만 변경한다.
+-- [표현 제한] 술 4종은 공용 나무통을 쓴다. 아래 색은 기존 화물통으로 돌아갈 때만 사용한다.
 -- Roblox 연령/지역 제한 및 표현 검수는 외형 변경만으로 면제되지 않는다.
 local RESTRICTED_CARGO_ICON = {
 	beer = { "Cargo", "barrel", Color3.fromRGB(174, 115, 48) }, -- 맥주: 황토색
@@ -512,6 +512,10 @@ end
 function H.tradeGoodVisual(id)
 	local neutral = RESTRICTED_CARGO_ICON[id]
 	if neutral then
+		-- Registered stave-and-hoop barrel: use the original wood finish, not the old tinted prop.
+		if AssetIds["Town/london-wood-barrel-source"] then
+			return { "Town", "london-wood-barrel-source" }
+		end
 		return if AssetIds[neutral[1] .. "/" .. neutral[2]] then neutral else { "Menu", "trade" }
 	end
 	if AssetIds["Goods/" .. id] then return { "Goods", id } end
@@ -25120,6 +25124,7 @@ renderTitle = function()
 	end
 	local titleInk = if quietCover then Color3.fromRGB(255, 243, 214) else INK
 	local pale = if quietCover then Color3.fromRGB(234, 211, 177) else INK_SOFT
+	if quietCover then
 	local head = tLabel(titleScroll, "마레 에센시아", 36, titleInk, true, nxt())
 	head.Font = Enum.Font.Antique
 	head.TextXAlignment = Enum.TextXAlignment.Left
@@ -25134,12 +25139,13 @@ renderTitle = function()
 		rule.ZIndex = 12
 		rule.Parent = titleScroll
 	end
+	end
 	if message ~= "" then
 		tLabel(titleScroll, message, 17, if messageOk then GOLD else COLORS.red, true, nxt())
 	end
 
-	-- [첫 화면 단일화] 저장된 항해와 새 항해 준비를 기존 표지의 같은 페이지에서 선택한다.
-	if view then
+	-- 이어하기와 설정은 시작 표지에서만 제공한다.
+	if quietCover and view then
 		local current = view.player
 		tLabel(titleScroll, string.format("기존 항해 · %s · %d년 · %s코인",
 			current.portName, current.year, H.commas(current.coins)), 16, pale, false, nxt())
@@ -25161,11 +25167,11 @@ renderTitle = function()
 		end, true)
 		resume.Position = UDim2.new(0, 0, 0, 0)
 		resume.ZIndex = 13
-		local prepare = mkButton(firstActions, if setupOpen then "설정 접기" else "새 항해", COLORS.leather, if quietCover then UDim2.new(1, 0, 0, 46) else UDim2.new(0.45, -4, 1, 0), function()
-			H.titleSetupOpen = not setupOpen
-			newGameMode = H.titleSetupOpen
+		local prepare = mkButton(firstActions, "새 항해", COLORS.leather, if quietCover then UDim2.new(1, 0, 0, 46) else UDim2.new(0.45, -4, 1, 0), function()
+			H.titleSetupOpen = true
+			newGameMode = true
 			H.titleConfirmRestart = false
-			H.titleOriginReady = false
+			H.titleOriginReady = true
 			H.titleFirstConfirm = false
 			H.titlePendingScroll = 0
 			titleScroll.CanvasPosition = Vector2.zero
@@ -25175,6 +25181,7 @@ renderTitle = function()
 		prepare.Position = if quietCover then UDim2.fromOffset(0, 52) else UDim2.new(0.55, 4, 0, 0)
 		prepare.ZIndex = 13
 	end
+	if quietCover then
 	local optionRow = Instance.new("Frame")
 	optionRow.Name = "TitleControls"
 	optionRow.BackgroundTransparency = 1
@@ -25193,17 +25200,16 @@ renderTitle = function()
 		end, true)
 	music.Position = UDim2.new(0.5, 4, 0, 0)
 	music.ZIndex = 13
-	if not setupOpen then
 		titleScroll.CanvasPosition = Vector2.new(0, previousScroll)
 		return
 	end
 
 	-- ① 나라
-	local chooseNation = not H.titleOriginReady
+	local chooseNation = H.titleOriginReady == false
 	local confirming = not chooseNation and (H.titleFirstConfirm or H.titleConfirmRestart)
-	local stepTitle = tLabel(titleScroll, if chooseNation then "① 출발할 나라" elseif H.titleFirstConfirm or H.titleConfirmRestart then "③ 출항 확인" else "② 집안 선택", 22, INK, true, nxt())
+	local stepTitle = tLabel(titleScroll, if chooseNation then "출발할 나라" elseif H.titleFirstConfirm or H.titleConfirmRestart then "출항 확인" else "집안 선택", 22, INK, true, nxt())
 	if not chooseNation then
-		local back = mkButton(titleScroll, if H.titleFirstConfirm or H.titleConfirmRestart then "‹ 집안 선택" else "‹ 출발할 나라",
+		local back = mkButton(titleScroll, if H.titleFirstConfirm or H.titleConfirmRestart then "‹ 집안 선택" else "출발 나라 변경",
 			COLORS.paper, UDim2.new(1, 0, 0, 44), function()
 				if H.titleFirstConfirm or H.titleConfirmRestart then
 					H.titleFirstConfirm, H.titleConfirmRestart = false, false
@@ -25211,7 +25217,18 @@ renderTitle = function()
 				H.titlePendingScroll = 0
 				renderTitle()
 			end, true)
-		back.LayoutOrder = nxt()
+		-- 나라 변경은 집안 목록 아래에 둔다. 처음 열면 선택 카드부터 보인다.
+		back.LayoutOrder = if confirming then nxt() else 998
+	end
+	if view and not confirming then
+		local backToMenu = mkButton(titleScroll, "‹ 시작 화면", COLORS.paper, UDim2.new(1, 0, 0, 42), function()
+			newGameMode, H.titleSetupOpen = false, false
+			H.titleOriginReady, H.titleFirstConfirm, H.titleConfirmRestart = true, false, false
+			H.titlePendingScroll = 0
+			H.setTitleMode(true)
+			renderTitle()
+		end, true)
+		backToMenu.LayoutOrder = 999
 	end
 	stepTitle.Name = "TitleFirstVoyageStep"
 	local nationLayout = Instance.new("Frame")
@@ -25294,12 +25311,11 @@ renderTitle = function()
 		sub.ZIndex = 14
 		card.Activated:Connect(function()
 			Sfx.play("sfx_click")
-			if chosenNation ~= n.id then
-				chosenNation = n.id
-				H.titleOriginReady = false
-				H.titleConfirmRestart = false
-				renderTitle()
-			end
+			chosenNation = n.id
+			H.titleOriginReady = true
+			H.titleConfirmRestart, H.titleFirstConfirm = false, false
+			H.titlePendingScroll = 0
+			renderTitle()
 		end)
 		card.Parent = grid
 	end
@@ -25594,12 +25610,12 @@ renderTitle = function()
 	selectedSummary.TextTruncate = Enum.TextTruncate.AtEnd
 	selectedSummary.ZIndex = 15
 	local go = mkButton(footer,
-		if not H.titleOriginReady then "다음 · 집안 선택"
+		if chooseNation then "다음 · 집안 선택"
 			elseif view and H.titleConfirmRestart then "기존 기록 교체 · 출항 확인"
 			elseif H.titleFirstConfirm then "출항하기" else "다음 · 출항 확인",
 		if view and H.titleConfirmRestart then COLORS.red else COLORS.gold,
 		UDim2.new(1, -16, 0, 48), function()
-			if not H.titleOriginReady then
+			if chooseNation then
 				H.titlePendingScroll = 0
 				H.titleOriginReady = true
 				renderTitle()
@@ -25615,7 +25631,7 @@ renderTitle = function()
 			H.titleMenuOpen = false
 			H.titleSetupOpen = false
 			H.titleConfirmRestart = false
-			H.titleOriginReady = false
+			H.titleOriginReady = true
 			H.startNewGame()
 		end, true)
 	go.Name = "TitlePrimaryAction"
@@ -26048,7 +26064,8 @@ function H.showTitle()
 	H.titleMenuOpen = true
 	H.titleSetupOpen = not view
 	H.titleConfirmRestart = false
-	H.titleOriginReady = false
+	H.titleFirstConfirm = false
+	H.titleOriginReady = true
 	H.titlePendingScroll = 0
 	titleScroll.CanvasPosition = Vector2.zero
 	H.setTitleMode(true)
