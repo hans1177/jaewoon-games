@@ -255,9 +255,6 @@ return function(D, S)
 	-- 동료 전용 퀘스트는 호감도가 모자라면 아직 보이지 않는다
 	local function visible(state, quest)
 		if quest.cardAcquisitionPaused then return false,"정확한 현장과 이야기 연결을 준비하고 있어요" end
-		if D.Quests.CardAcquisition.isPortRequest(quest) and not state.quests.active[quest.id] and state.portId~=quest.portId then
-			return false,"지정 항구에서 의뢰를 직접 받아 주세요"
-		end
 		if quest.discoveryClue and not discoveryClueMet(state,quest) then return false,"먼저 현장에서 이야기의 단서를 발견해 주세요" end
 		if quest.storyEventAfter and not state.quests.active[quest.id] and not state.quests.done[quest.id]
 			and not state.story[quest.storyEventAfter] then return false,"먼저 앞 장면을 마쳐 주세요" end
@@ -305,6 +302,9 @@ return function(D, S)
 			if (state.affinity[quest.companionId] or 0) < (quest.minAffinity or 0) then
 				return false, "동료와 더 가까워져야 해요"
 			end
+		end
+		if D.Quests.CardAcquisition.isPortRequest(quest) and not state.quests.active[quest.id] and state.portId~=quest.portId then
+			return false,"지정 항구에서 의뢰를 직접 받아 주세요"
 		end
 		return true
 	end
@@ -524,7 +524,7 @@ return function(D, S)
 			if follow and not state.quests.done[nextId] then
 				local checkState = state
 				-- 다른 항구의 현장 의뢰는 현지 도착 시 기존 공개 조건으로 확인한다.
-				if follow.exploreSite and follow.portId and follow.portId ~= state.portId then
+				if (follow.exploreSite or D.Quests.CardAcquisition.isPortRequest(follow)) and follow.portId and follow.portId ~= state.portId then
 					checkState = table.clone(state)
 					checkState.portId = follow.portId
 				end
