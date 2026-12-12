@@ -4778,7 +4778,7 @@ local function call(action, payload, harborFieldSite)
 	end
 	if launchFirstStation and not inField then
 		for _, quest in (view and view.quests and view.quests.active) or {} do
-			if quest.id == "intro_tavern_2" then H.openCabin(quest.id); break end
+			if quest.id == "intro_tavern_2" then H.openCabinForFirstStation(); break end
 		end
 	end
 	-- 카드 후보는 기존 결과 장부 또는 사용자가 직접 연 내 카드에서 수령한다. 자동 덱 창은 열지 않는다.
@@ -26151,7 +26151,14 @@ function H.openCabinTalk()
 	show()
 end
 
-function H.openCabin(guideQuestId)
+function H.openCabinForFirstStation()
+	H.cabinGuideQuestId = "intro_tavern_2"
+	H.openCabin()
+end
+
+function H.openCabin()
+	local guideQuestId = H.cabinGuideQuestId
+	H.cabinGuideQuestId = nil
 	if H.cabinGui then
 		H.cabinGui:Destroy()
 		H.cabinGui = nil
@@ -26907,7 +26914,7 @@ function H.goAdvice(tab, step)
 	if tab == "crew" and step and step.page == "station" and step.quest
 		and (step.quest.kind == "starter_station" or step.quest.kind == "starter_support") then
 		openTab("crew", nil, nil, "station", true)
-		H.openCabin(if step.quest.id == "intro_tavern_2" then step.quest.id else nil)
+		if step.quest.id == "intro_tavern_2" then H.openCabinForFirstStation() else H.openCabin() end
 		return
 	end
 	if step and tab == "gwent" and (step.deck or step.cardBattle) and H.openDeck then
