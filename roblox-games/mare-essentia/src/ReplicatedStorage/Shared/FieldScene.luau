@@ -8988,7 +8988,7 @@ function FieldScene.start(opts)
 					endSize = size + (if epic then 1.6 elseif beat == 5 then 0.65 else 0),
 					startDiameter = if heavy then 1.1 else 0.55,
 					endDiameter = if heavy then (if epic then 7 else 5.2) else 2.2,
-					hideRing = not heavy, count = if visualMobile then (if epic then 4 else 2) elseif heavy then 6 else 3,
+					hideRing = not heavy, count = if visualMobile then 2 elseif heavy then 6 else 3,
 					distance = if heavy then 3.8 elseif thrust then 1.2 else 2.1,
 					mist = not visualMobile and heavy and beat >= 7,
 				})
