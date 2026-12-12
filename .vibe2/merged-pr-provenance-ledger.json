@@ -539130,11 +539130,154 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_16a96dc14b2e9cc99fc41bef",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18805",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "6fc7f5d4476ef4b3bf4c9d9eabb41b3cbf912124",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18805,
+        "baseBranch": "main",
+        "headBranch": "mare-gothenburg-forest-20261212",
+        "baseSha": "6fc7f5d4476ef4b3bf4c9d9eabb41b3cbf912124",
+        "headSha": "b2ebce0d3593fed981e41c507332206c287d55b0",
+        "mergeCommitSha": "561d8551bab67041e92572af9f20bac563cc585c",
+        "mergedAt": "2026-12-12T14:09:47Z",
+        "authorLogin": "hans1177",
+        "titleHash": "c99674dee8d82c51a3b3048685afe3d9f9ac9de0b45c40bc6f741ffc6cf74297",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-gothenburg-forest-20261212",
+        "candidateSha": "b2ebce0d3593fed981e41c507332206c287d55b0"
+      },
+      "changeStats": {
+        "changedFileCount": 17,
+        "codingRelevantFileCount": 12,
+        "addedLineCount": 455,
+        "deletedLineCount": 161,
+        "changedFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/terrain/field_gdansk_amber_beach.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_gdansk_amber_beach.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_gothenburg_beaver_lake.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_gothenburg_beaver_lake.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_gothenburg_eider.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_gothenburg_eider.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_gothenburg_forest.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_gothenburg_forest.glb.license.json",
+          "roblox-games/mare-essentia/docs/RULES.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/HaggleRhythmLook.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Quest.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Trade.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/logic.test.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/terrain/field_gdansk_amber_beach.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_gothenburg_beaver_lake.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_gothenburg_eider.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_gothenburg_forest.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/HaggleRhythmLook.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Quest.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Trade.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/logic.test.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18805",
+        "merge-commit:561d8551bab67041e92572af9f20bac563cc585c",
+        "base-main:6fc7f5d4476ef4b3bf4c9d9eabb41b3cbf912124"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3982
+    "total": 3983
   }
 }
