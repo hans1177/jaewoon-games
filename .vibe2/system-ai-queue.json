@@ -340117,6 +340117,50 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-21873d186280d487a09366d0",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisitionWindow.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalPanel.luau",
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/Harbor.luau",
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/Tavern.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:b282f0efdc2572332a1a3bb3154290cbe886564a",
+        "qa-auto-source-head:263c02a9f28fb56b7daac07cb62336b84e3884ed",
+        "qa-auto-source-blob:3019f54610e2341ce91f84a9387fb5153ca151d9:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisitionWindow.luau",
+        "qa-auto-source-blob:340611430ee66521b195c3876de5cd4643c9fc8d:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau",
+        "qa-auto-source-blob:cf322f077f4c1d2c36b43178d907a9b299c94e4a:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalPanel.luau",
+        "qa-auto-source-blob:bde79236ae1c9471d5f74d48c34166b066a2f685:roblox-games/mare-essentia/src/ServerScriptService/Services/Harbor.luau",
+        "qa-auto-source-blob:93fb31d2c2f17fb4b3c7d5fefe25dc68419a8e84:roblox-games/mare-essentia/src/ServerScriptService/Services/Tavern.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -342066,6 +342110,11 @@
       "createdAt": "2026-12-12T12:50:52.000Z"
     },
     {
+      "runId": "48976885942",
+      "head": "e7f5479eb0cfb412f0fac0e33725d56810472a32",
+      "createdAt": "2026-12-12T12:56:48.000Z"
+    },
+    {
       "runId": "48978049612",
       "head": "b5119a9df4b628d2f87bc38b99a4ef96a18fd914",
       "createdAt": "2026-12-12T13:09:17.000Z"
@@ -342084,6 +342133,11 @@
       "runId": "48979856731",
       "head": "0be4fe819ae40afd204b8a6083bb53e1ad3e1ade",
       "createdAt": "2026-12-12T13:28:27.000Z"
+    },
+    {
+      "runId": "48980965909",
+      "head": "263c02a9f28fb56b7daac07cb62336b84e3884ed",
+      "createdAt": "2026-12-12T13:40:09.000Z"
     },
     {
       "runId": "48982090621",
