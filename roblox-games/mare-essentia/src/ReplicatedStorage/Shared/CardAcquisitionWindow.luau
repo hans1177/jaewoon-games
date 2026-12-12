@@ -89,7 +89,7 @@ local function routeLine(row, view, ports)
 end
 
 local MAP_POINTS = { {0.10,0.68},{0.29,0.40},{0.48,0.67},{0.68,0.29},{0.88,0.48} }
-local ICONS = { {"boat","⛵"}, {"trade","⚖"}, {"explore","⛰"}, {"battle","⚔"}, {"cards","♜"} }
+local ICONS = { {"nav","⛵"}, {"tradeg","⚖"}, {"explore","⛰"}, {"war","⚔"}, {"gwent","♜"} }
 local function connect(parent, a, b, tint)
 	-- Pixel-space rotation is recalculated after Roblox lays out the map at its actual aspect ratio.
 	local f = block(parent, "RouteConnector", UDim2.new(), UDim2.new(), tint)
@@ -107,16 +107,16 @@ local function connect(parent, a, b, tint)
 	task.defer(update)
 end
 
-local function pathBlock(list, row, view, ctx, accent, compact)
-	local strip = block(list, "FactionRewardPath_" .. row.id, UDim2.new(), UDim2.new(1, -5, 0, if compact then 307 else 228), PANEL)
+local function pathBlock(list, row, view, ctx, accent, compact, picker)
+	local strip = block(list, "FactionRewardPath_" .. row.id, UDim2.new(), UDim2.new(1, -5, 0, if compact then 264 else 196), PANEL)
 	strip.LayoutOrder = -5
 	round(strip, 8)
 	local route = row.route
 	if not route then return end
 	local map = block(strip, "ConnectedActivityMap", UDim2.fromOffset(3,3),
-		if compact then UDim2.new(1,-6,0,184) else UDim2.new(0.69,-6,1,-32), BACK)
+		if compact then UDim2.new(1,-6,0,150) else UDim2.new(0.69,-6,1,-32), BACK)
 	round(map,6)
-	local rights = if compact then block(strip, "SelectedActivity", UDim2.fromOffset(6,189), UDim2.new(1,-12,0,83), BACK)
+	local rights = if compact then block(strip, "SelectedActivity", UDim2.fromOffset(6,153), UDim2.new(1,-12,0,80), BACK)
 		else block(strip, "SelectedActivity", UDim2.new(0.69,1,0,3), UDim2.new(0.31,-5,1,-32), BACK)
 	round(rights,6)
 	local chart = CHART[row.region]
@@ -125,7 +125,7 @@ local function pathBlock(list, row, view, ctx, accent, compact)
 		local veil = block(map, "CardRewardContrast", UDim2.new(), UDim2.fromScale(1, 1), BACK)
 		veil.BackgroundTransparency = 0.54
 	end
-	label(map, row.note, UDim2.fromOffset(8,5), UDim2.new(1,-16,0,21), 16, true)
+	picker(map)
 	local here = view.player and view.player.portId
 	local done, active = row.questStatus == "done", row.questStatus == "active"
 	local progress = if done then A.Completed else if active then (row.progress or 0) else 0
@@ -269,38 +269,45 @@ function Window.mount(root, ctx)
 		local main = block(pane, "RegionalAcquisitionPage", UDim2.fromOffset(railW + 6, 0), UDim2.new(1, -railW - 6, 1, 0), BACK)
 		local faction = ctx.BC.Factions[region]
 		local accent = COLORS[region] or EDGE
-		local hero = block(main, "RegionalCardIdentity", UDim2.new(), UDim2.new(1, 0, 0, 70), accent)
+		local hero = block(main, "RegionalCardIdentity", UDim2.new(), UDim2.new(1, 0, 0, 50), accent)
 		round(hero, 7)
 		local badge = faction and faction.leader and ctx.leaderArt(faction.leader)
-		if badge then art(hero, badge, UDim2.fromOffset(6, 4), UDim2.fromOffset(42, 60)) end
+		if badge then art(hero, badge, UDim2.fromOffset(6, 4), UDim2.fromOffset(39, 43)) end
 		local x = if badge then 54 else 10
 		label(hero, A.RegionNames[region], UDim2.fromOffset(x, 4), UDim2.new(1, -x - 5, 0, 24), 19, true)
-		label(hero, if faction then faction.passive else "진영에 묶이지 않는 카드의 획득 기록", UDim2.fromOffset(x, 28), UDim2.new(1, -x - 5, 0, 39), 14, false)
-		local storyRail = Instance.new("ScrollingFrame")
-		storyRail.Name, storyRail.Position, storyRail.Size = "CardStoryChannels", UDim2.fromOffset(0,74), UDim2.new(1,0,0,42)
-		storyRail.BackgroundTransparency, storyRail.BorderSizePixel, storyRail.ScrollingDirection = 1,0,Enum.ScrollingDirection.X
-		storyRail.CanvasSize, storyRail.AutomaticCanvasSize, storyRail.ScrollBarThickness = UDim2.new(),Enum.AutomaticSize.X,3
-		storyRail.Parent = main
-		local cursor, series = 0, nil
-		local function storyButton(name, key)
-			local width = 116
-			button(storyRail, "StoryChannel_"..key, name, UDim2.fromOffset(cursor,1), UDim2.fromOffset(width-4,38),
-				if (storyKey or "") == key then accent else PANEL, function() storyKey, page = key ~= "" and key or nil, 1; draw() end)
-			cursor += width
-		end
+		label(hero, if faction then faction.passive else "진영에 묶이지 않는 카드의 획득 기록", UDim2.fromOffset(x, 28), UDim2.new(1, -x - 5, 0, 20), 13, false)
 		local route = A.ByRegion[region]
-		if route then storyButton(route.name,"") end
-		if region == "lost" then storyButton("바다 전설 · 두목","bosses") end
+		local choices, series = {}, nil
+		if route then table.insert(choices,{key="",name=route.name}) end
+		if region == "lost" then table.insert(choices,{key="bosses",name="바다 전설 · 두목"}) end
 		for _, story in A.stories(ctx.BC,ctx.CB,region) do
-			storyButton(story.name,story.key)
+			table.insert(choices,story)
 			if storyKey == story.key then series = story end
 		end
-		local filters = block(main, "CardAcquisitionGrades", UDim2.fromOffset(0, 119), UDim2.new(1, 0, 0, 39), BACK)
-		for i, filter in A.Bands do
-			button(filters, "CardGrade_" .. filter[1], filter[2], UDim2.fromScale((i - 1) / #A.Bands, 0), UDim2.new(1 / #A.Bands, -2, 1, 0), if grade == filter[1] then accent else PANEL, function()
-				grade, page = filter[1], 1
-				draw()
+		if region == "lost" and not storyKey then storyKey = "bosses" end
+		local currentStoryName = "이야기 선택"
+		for _, story in choices do if story.key == (storyKey or "") then currentStoryName = story.name end end
+		local function picker(parent)
+			local flyout
+			local control = button(parent,"StorySelector",currentStoryName.."  ▾",UDim2.fromOffset(8,5),UDim2.fromOffset(168,34),accent,function()
+				if flyout then flyout:Destroy(); flyout=nil; return end
+				flyout = Instance.new("ScrollingFrame")
+				flyout.Name,flyout.Position,flyout.Size = "StoryCandidates",UDim2.fromOffset(8,42),UDim2.fromOffset(174,math.min(123,#choices*36+5))
+				flyout.BackgroundColor3,flyout.BorderSizePixel,flyout.ScrollBarThickness = BACK,0,3
+				flyout.ZIndex = 24
+				flyout.CanvasSize,flyout.AutomaticCanvasSize = UDim2.new(),Enum.AutomaticSize.Y
+				flyout.Parent = parent
+				round(flyout,6)
+				for i, story in choices do
+					local child = button(flyout,"StoryChannel_"..story.key,story.name,UDim2.fromOffset(4,(i-1)*36+2),UDim2.new(1,-9,0,33),PANEL,function()
+						storyKey,page = story.key ~= "" and story.key or nil,1
+						draw()
+					end)
+					child.ZIndex = 25
+				end
 			end)
+			control.ZIndex = 20
+			control.Visible = #choices > 0
 		end
 		local rows = {}
 		for _, row in A.catalog(ctx, view) do
@@ -308,15 +315,21 @@ function Window.mount(root, ctx)
 				elseif storyKey == "bosses" then row.source == "boss" else row.region == region
 			if inStory and (grade == "all" or row.grade == grade) then table.insert(rows, row) end
 		end
-		local list = scroll(main, "CardAcquisitionList", UDim2.fromOffset(0, 162), UDim2.new(1, 0, 1, -210))
+		local list = scroll(main, "CardAcquisitionList", UDim2.fromOffset(0, 56), UDim2.new(1, 0, 1, -102))
 		layout(list, 5)
+		local filters = block(list,"CardAcquisitionGrades",UDim2.new(),UDim2.new(1,-6,0,38),BACK)
+		filters.LayoutOrder = -2
+		for i, filter in A.Bands do
+			button(filters,"CardGrade_"..filter[1],filter[2],UDim2.fromScale((i-1)/#A.Bands,0),UDim2.new(1/#A.Bands,-2,1,0),
+				if grade == filter[1] then accent else PANEL,function() grade,page=filter[1],1; draw() end)
+		end
 		-- The region path is a short connected sequence, separate from the reference cards below.
 		local routeQuest = if series then (series.route and series.route.id) else A.questId(region)
 		if storyKey == "bosses" then
-			local f = block(list,"IndependentBossActivities",UDim2.new(),UDim2.new(1,-5,0,173),PANEL)
+			local f = block(list,"IndependentBossActivities",UDim2.new(),UDim2.new(1,-5,0,188),PANEL)
 			f.LayoutOrder = -5
 			round(f,7)
-			label(f,"바다 전설 · 독립 두목 활동",UDim2.fromOffset(8,3),UDim2.new(1,-16,0,24),16,true)
+			picker(f)
 			local i = 0
 			for _, row in rows do
 				if row.source ~= "boss" then continue end
@@ -327,10 +340,10 @@ function Window.mount(root, ctx)
 				local localBoss = boss and table.find(boss.ports,here)
 				local prefix = if row.owned > 0 then "획득 완료" elseif localBoss then (boss.blocked or "출격 가능") else "지정 항구"
 				local port = ctx.Ports.Ports[row.portId]
-				local y = 28 + (i-1)*46
+				local y = 42 + (i-1)*46
 				local icon = block(f,"BossActivity_"..row.bossId,UDim2.fromOffset(7,y+3),UDim2.fromOffset(33,33),BACK)
 				round(icon,15)
-				if not (ctx.activityIcon and ctx.activityIcon(icon,"boss")) then
+				if not (ctx.activityIcon and ctx.activityIcon(icon,"battle")) then
 					local lbl = label(icon,"♜",UDim2.new(),UDim2.fromScale(1,1),19,true)
 					lbl.TextXAlignment = Enum.TextXAlignment.Center
 				end
@@ -347,11 +360,13 @@ function Window.mount(root, ctx)
 			end
 		elseif routeQuest then
 			for _, row in A.catalog(ctx,view) do
-				if row.questId == routeQuest then pathBlock(list,row,view,ctx,accent,width < 690); break end
+				if row.questId == routeQuest then pathBlock(list,row,view,ctx,accent,width < 520,picker); break end
 			end
 		elseif series then
-			local pending = label(list, series.name .. " · 확정 이야기 항로 준비 중", UDim2.new(), UDim2.new(1,-6,0,29), 14, true)
+			local pending = block(list,"PendingStory",UDim2.new(),UDim2.new(1,-6,0,92),PANEL)
 			pending.LayoutOrder = -5
+			picker(pending)
+			label(pending,series.name .. " · 확정 이야기 항로 준비 중",UDim2.fromOffset(8,49),UDim2.new(1,-16,0,34),14,true)
 		end
 		local total = math.max(1, math.ceil(#rows / PAGE_SIZE))
 		page = math.clamp(page, 1, total)

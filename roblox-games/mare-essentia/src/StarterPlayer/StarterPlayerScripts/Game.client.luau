@@ -4031,6 +4031,16 @@ function H.openCardAcquisition(region, node, tab, questId)
 			for _, site in require(Shared:WaitForChild("Sites")).Sites do if site.id == id then return site end end
 		end,
 		activityIcon = function(parent, key)
+			local keys = { nav = "Menu/chart_departure", tradeg = "Menu/trade", explore = "Menu/chart_explore",
+				war = "Menu/naval_fire", battle = "Menu/battle", gwent = "CardArt/ui_departure_duel" }
+			local id = keys[key] and AssetIds[keys[key]]
+			if id then
+				local img = Instance.new("ImageLabel")
+				img.Name, img.BackgroundTransparency, img.ScaleType = "ExistingActivityArt", 1, Enum.ScaleType.Fit
+				img.Image, img.AnchorPoint, img.Position, img.Size = "rbxassetid://" .. tostring(id), Vector2.new(0.5,0.5), UDim2.fromScale(0.5,0.5), UDim2.fromOffset(31,31)
+				img.Parent = parent
+				return true
+			end
 			if not H.hasIconArt(key) then return false end
 			local icon = modelIcon(parent, "FacilityArt", key, nil, 30)
 			icon.AnchorPoint, icon.Position = Vector2.new(0.5,0.5), UDim2.fromScale(0.5,0.5)

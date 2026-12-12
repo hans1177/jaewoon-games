@@ -688,7 +688,7 @@ return function(D, S)
 	-- CardDuelEnd calls this only after it has consumed and replay-validated the exact server duel.
 	local function recordCardAcquisitionWin(state, foe)
 		local route, active = cardStep(state, foe and foe.questId, "Duel", "port")
-		if not route or foe.leader ~= route.leader or foe.faction ~= route.region then return false end
+		if not route or foe.leader ~= route.leader or foe.faction ~= (route.duelFaction or route.region) then return false end
 		active.delivered += 1
 		return true
 	end
