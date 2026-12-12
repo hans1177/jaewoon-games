@@ -6335,7 +6335,8 @@ test('항구와 지상 동료 초상은 실제 상태를 표시하고 지원 대
   assert.match(game,/speak\(member, \{ cat = "status", text = jobs\.Categories\[role\]\.name/);
   assert.match(field,/local ready = status:GetAttribute\("SupportReady"\) == true/);
   assert.match(field,/local gauge = status:GetAttribute\("FieldSupportGauge"\)/);
-  assert.match(field,/face\.Visible = portrait ~= nil and portrait\.id ~= nil/);
+  assert.match(field,/ui\.face\.Name = "FieldAllyPortrait"[\s\S]*?if ui\.portrait and ui\.portrait\.id then/);
+  assert.doesNotMatch(field,/FieldCompanionSpeakerPortrait|face\.Visible = portrait ~= nil/);
   assert.match(field,/dialogueFrame\.Visible and dialogueFrame:GetAttribute\("FieldSupportLine"\) and not isSupport then return end/);
 });
 
