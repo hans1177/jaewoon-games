@@ -88,6 +88,7 @@ function Fx.state(button, state, caption, ratio, top)
 		bar.ZIndex = badge.ZIndex + 1
 		bar.Parent = badge
 	end
+	local fieldMedal = button.Name == "FieldAttack" or button.Name == "FieldDodge" or button.Name == "FieldWeapon"
 	local ready = state == "ready"
 	local charge = state == "charging"
 	local active = state == "active"
@@ -95,16 +96,52 @@ function Fx.state(button, state, caption, ratio, top)
 		elseif active then Color3.fromRGB(156, 232, 255) else Color3.fromRGB(228, 219, 222)
 	local bg = if ready then Color3.fromRGB(15, 60, 44) elseif charge then Color3.fromRGB(75, 47, 17)
 		elseif active then Color3.fromRGB(16, 60, 77) else Color3.fromRGB(51, 36, 41)
-	local outline = button:FindFirstChild("CombatStateOutline")
+	local rimColor = tint
+	local outlineAlpha = if ready or charge or active then 0.06 else 0.52
+	local target = button
+	if fieldMedal then
+		-- 이 세 메달에는 이미 금박 원화가 있다. 네온 통용 링 대신 얇은 안쪽 금속선과 작은 준비 핀을 쓴다.
+		tint = if ready then Color3.fromRGB(255, 243, 210) elseif charge then Color3.fromRGB(251, 208, 136)
+			elseif active then Color3.fromRGB(206, 235, 247) else Color3.fromRGB(214, 204, 205)
+		bg = if ready then Color3.fromRGB(50, 37, 33) elseif charge then Color3.fromRGB(67, 44, 35)
+			elseif active then Color3.fromRGB(37, 51, 55) else Color3.fromRGB(47, 39, 43)
+		rimColor = if ready then Color3.fromRGB(240, 206, 143) elseif charge then Color3.fromRGB(191, 130, 75)
+			elseif active then Color3.fromRGB(185, 213, 222) else Color3.fromRGB(124, 106, 109)
+		outlineAlpha = if ready then 0.20 elseif charge or active then 0.32 else 0.57
+		local inset = button:FindFirstChild("FieldForgedRim")
+		if not inset then
+			local outer = button:FindFirstChildOfClass("UIStroke")
+			if outer then
+				outer.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+				outer.Color, outer.Thickness = Color3.fromRGB(87, 55, 41), 1
+			end
+			inset = Instance.new("Frame")
+			inset.Name, inset.AnchorPoint = "FieldForgedRim", Vector2.new(0.5, 0.5)
+			inset.Position, inset.Size = UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.945, 0.945)
+			inset.BackgroundTransparency, inset.BorderSizePixel, inset.Active, inset.ZIndex = 1, 0, false, button.ZIndex + 9
+			Instance.new("UICorner", inset).CornerRadius = UDim.new(1, 0)
+			local pin = Instance.new("Frame")
+			pin.Name, pin.AnchorPoint = "ReadyPin", Vector2.new(0.5, 0.5)
+			pin.Position, pin.Size = UDim2.fromScale(0.881, 0.244), UDim2.fromScale(0.065, 0.065)
+			pin.Rotation, pin.BorderSizePixel, pin.Active, pin.ZIndex = 45, 0, false, inset.ZIndex + 1
+			pin.Parent = inset
+			inset.Parent = button
+		end
+		local pin = inset.ReadyPin
+		local pinVisible = ready or active
+		if pin.Visible ~= pinVisible then pin.Visible = pinVisible end
+		if pin.BackgroundColor3 ~= tint then pin.BackgroundColor3 = tint end
+		target = inset
+	end
+	local outline = target:FindFirstChild("CombatStateOutline")
 	if not outline then
 		outline = Instance.new("UIStroke")
 		outline.Name = "CombatStateOutline"
 		outline.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		outline.Thickness = 2.5
-		outline.Parent = button
+		outline.Thickness = if fieldMedal then 1.25 else 2.5
+		outline.Parent = target
 	end
-	if outline.Color ~= tint then outline.Color = tint end
-	local outlineAlpha = if ready or charge or active then 0.06 else 0.52
+	if outline.Color ~= rimColor then outline.Color = rimColor end
 	if outline.Transparency ~= outlineAlpha then outline.Transparency = outlineAlpha end
 	if badge.TextColor3 ~= tint then badge.TextColor3 = tint end
 	if badge.BackgroundColor3 ~= bg then badge.BackgroundColor3 = bg end
