@@ -7762,14 +7762,14 @@ function FieldScene.start(opts)
 			h.DepthMode = Enum.HighlightDepthMode.Occluded
 			h.FillColor = Color3.fromRGB(242, 125, 91)
 			h.OutlineColor = Color3.fromRGB(255, 180, 126)
-			h.FillTransparency = 0.88
-			h.OutlineTransparency = 0.38
+			h.FillTransparency = if visualMobile then 1 else 0.94
+			h.OutlineTransparency = if visualMobile then 0.60 else 0.48
 			h.Parent = model
 		end
 		-- 연타 중 같은 모델에 하이라이트가 겹쳐 색이 불투명해지는 현상을 방지한다.
-		local untilAt = os.clock() + 0.12
+		local untilAt = os.clock() + 0.09
 		h:SetAttribute("FieldHitFlashUntil", untilAt)
-		task.delay(0.12, function()
+		task.delay(0.09, function()
 			if h.Parent and h:GetAttribute("FieldHitFlashUntil") == untilAt then h:Destroy() end
 		end)
 	end
@@ -7785,15 +7785,15 @@ function FieldScene.start(opts)
 	hurtFlash.Parent = gui
 	local hurtStroke = Instance.new("UIStroke")
 	hurtStroke.Color = Color3.fromRGB(220, 40, 40)
-	hurtStroke.Thickness = 10
+	hurtStroke.Thickness = 5
 	hurtStroke.Transparency = 1
 	hurtStroke.Parent = hurtFlash
 	local shakeUntil, shakeAmp = 0, 0
 	local function hurtReact(power: number)
-		hurtStroke.Transparency = 0.62
+		hurtStroke.Transparency = 0.76
 		-- [피격음] 낮은 울림을 줄이고 짧고 또렷한 피격음으로 조정한다.
 		sfx("sfx_hit", 0.48, 1.25 + math.random() * 0.12)
-		shakeUntil, shakeAmp = os.clock() + 0.25, power
+		shakeUntil, shakeAmp = os.clock() + 0.18, power
 	end
 	table.insert(conns, RunService.RenderStepped:Connect(function(dt)
 		-- 붉은 테두리는 서서히 사라지고, 체력이 낮으면 계속 은은하게 깜빡인다
@@ -7802,8 +7802,8 @@ function FieldScene.start(opts)
 		hurtStroke.Transparency += (target - hurtStroke.Transparency) * math.min(1, dt * 4)
 		local cam = workspace.CurrentCamera
 		if cam and os.clock() < shakeUntil and not game:GetService("GuiService").ReducedMotionEnabled then
-			local k = math.clamp((shakeUntil - os.clock()) / 0.25, 0, 1)
-				* math.min(shakeAmp, if visualMobile then 0.55 else 1.1)
+			local k = math.clamp((shakeUntil - os.clock()) / 0.18, 0, 1)
+				* math.min(shakeAmp, if visualMobile then 0.30 else 0.80)
 			cam.CFrame = cam.CFrame * CFrame.new(math.sin(os.clock() * 70) * 0.25 * k, math.sin(os.clock() * 83) * 0.25 * k, 0)
 		end
 		local fill = lightSave.ActorNightFill
@@ -8071,7 +8071,7 @@ function FieldScene.start(opts)
 		if visualMobile or game:GetService("GuiService").ReducedMotionEnabled then return end
 		local edge = flashFrame:FindFirstChildOfClass("UIStroke")
 		edge.Color = color
-		edge.Transparency = math.max(alpha, 0.65)
+		edge.Transparency = math.max(alpha, 0.78)
 		TweenService:Create(edge, TweenInfo.new(0.18), { Transparency = 1 }):Play()
 	end
 
@@ -11133,7 +11133,7 @@ function FieldScene.start(opts)
 			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60,
 				if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60),
 			if compactTouch then UDim2.new(1, -68, 1, -315)
-				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 150, 1, attackBtn.Position.Y.Offset - 25)
+				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 102, 1, attackBtn.Position.Y.Offset + 20)
 				else UDim2.new(1, if workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y < 440
 					then -175 else attackBtn.Position.X.Offset - 12, 1, attackBtn.Position.Y.Offset - 182),
 			Vector2.new(0.5, 0.5))
@@ -11283,7 +11283,7 @@ function FieldScene.start(opts)
 			UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70,
 				if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70),
 			if compactTouch then UDim2.new(1, -62, 1, -202)
-				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 85, 1, attackBtn.Position.Y.Offset - 76)
+				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 76, 1, attackBtn.Position.Y.Offset - 82)
 				else UDim2.new(1, attackBtn.Position.X.Offset - 146, 1, attackBtn.Position.Y.Offset - 66),
 			Vector2.new(0.5, 0.5))
 		b.Name = "FieldDodge"
@@ -12813,7 +12813,7 @@ function FieldScene.start(opts)
 		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
 			UDim2.fromOffset(if visualMobile and not compactTouch then MobileUI.AuxNormal else 76, if visualMobile and not compactTouch then MobileUI.AuxNormal else 44),
 			if compactTouch then UDim2.new(0, 12, 1, -226)
-			elseif visualMobile then UDim2.new(1, math.min(-38, attackBtn.Position.X.Offset + 20), 1, attackBtn.Position.Y.Offset - 98)
+			elseif visualMobile then UDim2.new(1, math.min(-38, attackBtn.Position.X.Offset + 20), 1, attackBtn.Position.Y.Offset - 112)
 			else UDim2.new(1, -12, 0, 62),
 			if compactTouch then Vector2.zero elseif visualMobile then Vector2.new(0.5, 0.5) else Vector2.new(1, 0))
 		ultimate.Name = "FieldUltimate"
