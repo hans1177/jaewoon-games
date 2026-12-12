@@ -383,8 +383,8 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 				end
 				local low = math.min(d.Color.R, d.Color.G, d.Color.B)
 				local high = math.max(d.Color.R, d.Color.G, d.Color.B)
-				if not silhouetteShipId and not selectedRefit and not textured and d.Transparency < 0.95 and low >= 0.35 and high - low <= 0.10
-					and (d.Material == Enum.Material.Plastic or d.Material == Enum.Material.SmoothPlastic) then
+				if not selectedRefit and not textured and d.Transparency < 0.95 and low >= 0.35 and high - low <= 0.10
+					and not silhouetteShipId and (d.Material == Enum.Material.Plastic or d.Material == Enum.Material.SmoothPlastic) then
 					local role = d.Name:lower()
 					local sourceName = role
 					if sourcePrefix and sourceName:sub(1, #sourcePrefix) ~= sourcePrefix and d.Parent then
