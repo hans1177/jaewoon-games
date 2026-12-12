@@ -806,12 +806,26 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 	local touchPreview = kind == "Naval" and shipRefit and (game:GetService("UserInputService").TouchEnabled or px < 144)
 	local compareRefit = kind == "Naval" and shipRefit and shipRefit.partSlot
 	local refitName = if kind == "Naval" and shipRefit then ShipsData.refitModelName(shipRefit.id, shipRefit.cannonId, shipRefit.plating, AssetIds, touchPreview == true) else nil
-	local donorName
+	local donorName, simpleDonorName
 	if compareRefit then
 		donorName = refitName
+		-- The armor and cannon mesh sets are independently authored; use a single-part donor
+		-- when the exact whole-ship combination has not been registered yet.
+		simpleDonorName = ShipsData.refitModelName(shipRefit.id,
+			if compareRefit == "armor" then "basic" else shipRefit.cannonId,
+			if compareRefit == "armor" then shipRefit.plating else 0,
+			AssetIds, touchPreview == true)
 		refitName = ShipsData.refitModelName(shipRefit.id, shipRefit.baseCannon, shipRefit.basePlating, AssetIds, touchPreview == true)
 	end
-	if refitName then asset, tint = refitName, nil end
+	if refitName then
+		asset, tint = refitName, nil
+	elseif compareRefit then
+		local full, mobile = shipRefit.id .. "-v5", shipRefit.id .. "-v5-mobile"
+		local exactBase = if touchPreview and AssetIds["Naval/" .. mobile] then mobile
+			elseif AssetIds["Naval/" .. full] then full
+			elseif AssetIds["Naval/" .. mobile] then mobile else nil
+		if exactBase then asset, tint = exactBase, nil end
+	end
 	local reserve = if kind == "FacilityArt" then H.reserveIconCells[asset] else nil
 	local reserveAtlas = reserve and H.reserveIconAtlas[reserve[1]]
 	local atlas = if reserveAtlas then reserveAtlas else H.facilityIconAtlas
@@ -931,7 +945,9 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 	local lib = ReplicatedStorage:FindFirstChild("MareAssets")
 	local group = kind and lib and lib:FindFirstChild(kind)
 	local currentModel, readyConnection, fallback = nil, nil, nil
-	if compareRefit then vf:SetAttribute("RefitPartStatus", "UNAVAILABLE") end
+	if compareRefit then
+		vf:SetAttribute("RefitPartStatus", if donorName or simpleDonorName then "WAITING" else "UNAVAILABLE")
+	end
 	local queued = false
 	local lazy = deferPreview and px < 144 and not shipRefit and (kind == "Cargo" or kind == "Naval")
 
@@ -988,16 +1004,41 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		world.Name = "Display"
 		model.Parent = world
 		local cf, size = model:GetBoundingBox()
-		if compareRefit and donorName and donorName ~= template.Name and refitName and template.Name == refitName
-			and (donorName:match("%-mobile$") ~= nil) == (refitName:match("%-mobile$") ~= nil) then
-			local donor = group and group:FindFirstChild(donorName)
-			if donor and donor:IsA("Model") then
-				local visuals = require(ReplicatedStorage.Shared.ShipRefitVisual)
-				local swapped = visuals.swap(model, donor, shipRefit.id, shipRefit.partSlot)
-				if swapped then
-					vf:SetAttribute("RefitPartStatus", "SWAPPED")
-					visuals.mark(world, model, shipRefit.id, shipRefit.partSlot, swapped, game:GetService("GuiService").ReducedMotionEnabled)
+		if compareRefit and group and (donorName or simpleDonorName) then
+			local visuals = require(ReplicatedStorage.Shared.ShipRefitVisual)
+			local donorConnection
+			local function previewPart()
+				local seen = {}
+				local waiting = false
+				for _, name in { donorName, simpleDonorName } do
+					if not name or seen[name] then continue end
+					seen[name] = true
+					if name == template.Name then
+						vf:SetAttribute("RefitPartStatus", "UNCHANGED")
+						return true
+					end
+					if (name:match("%-mobile$") ~= nil) ~= (template.Name:match("%-mobile$") ~= nil) then continue end
+					local donor = group:FindFirstChild(name)
+					waiting = waiting or donor == nil
+					if donor and donor:IsA("Model") then
+						local swapped = visuals.swap(model, donor, shipRefit.id, shipRefit.partSlot)
+						if swapped then
+							visuals.mark(model, model, shipRefit.id, shipRefit.partSlot, swapped, game:GetService("GuiService").ReducedMotionEnabled)
+							vf:SetAttribute("RefitPartStatus", "SWAPPED")
+							return true
+						end
+					end
 				end
+				vf:SetAttribute("RefitPartStatus", if waiting then "WAITING" else "INCOMPATIBLE")
+				return false
+			end
+			if not previewPart() then
+				donorConnection = group.ChildAdded:Connect(function(child)
+					if (child.Name == donorName or child.Name == simpleDonorName) and previewPart() then
+						donorConnection:Disconnect()
+					end
+				end)
+				vf.Destroying:Connect(function() donorConnection:Disconnect() end)
 			end
 		end
 		local radius = math.max(size.Magnitude * 0.5, 0.1)
@@ -11151,8 +11192,12 @@ local function renderYard(page)
 				local partName = if selectedRefit.partSlot == "armor" then "선체 보강판" else "함포"
 				local status = mkLabel(textArea, "", 14, COLORS.muted, false)
 				local function updatePartStatus()
-					status.Text = partName .. (if visual and visual:GetAttribute("RefitPartStatus") == "SWAPPED"
-						then " 교체 미리보기 · 금색 테두리" else " 외형 미등록 또는 불러오는 중 · 아래 효과는 예상치")
+					local state = visual and visual:GetAttribute("RefitPartStatus")
+					status.Text = partName .. (if state == "SWAPPED" then " 교체 미리보기 · 금색 테두리"
+						elseif state == "UNCHANGED" then " 이미 장착 중"
+						elseif state == "WAITING" then " 장착용 외형 대기 중 · 아래 효과는 예상치"
+						elseif state == "INCOMPATIBLE" then " 기존 외형 유지 · 아래 효과는 예상치"
+						else " 장착용 외형 미등록 · 아래 효과는 예상치")
 				end
 				updatePartStatus()
 				if visual then visual:GetAttributeChangedSignal("RefitPartStatus"):Connect(updatePartStatus) end
