@@ -968,7 +968,7 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
   // 신규 등록 대기곡은 실제 승인 영수증 및 ID가 생기기 전까지 활성 등록으로 간주하지 않는다.
   const pendingTracks=activeTracks.filter(track=>!Object.hasOwn(receipts,track.name));
   for(const track of pendingTracks){
-    assert.match(track.name,/^music_nation_[a-z_]+$/);
+    assert.match(track.name,/^music_(?:nation|market_nation|market_region)_[a-z_]+$/);
     assert.equal(track.status,'PENDING_UPLOAD_AND_NATIVE_RUNTIME_QA');
     assert.equal(track.license,'CC0-1.0');
     assert.equal(track.source,'VERIFIED_CC0_ORIGINAL_DERIVATIVE');

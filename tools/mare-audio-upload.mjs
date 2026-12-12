@@ -44,6 +44,15 @@ function prepareVerifiedCC0(track){
 
   // 기존 승인된 오디오는 재인코딩/재등록하지 않는다. 원본 해시 장부와 자산 바이트가 맞아야 재사용한다.
   // 예전 PR에서 12개가 Git LFS 포인터로 저장됐다면 실제 LFS OGG를 복원해 일반 Git 바이너리로 승격한다.
+  const externalSourceAllowed=(
+    /^https:\/\/opengameart\.org\/content\/[a-z0-9-]+$/.test(String(track.sourceUrl||''))
+    && /^https:\/\/opengameart\.org\/sites\/default\/files\/[A-Za-z0-9%_.()+-]+$/.test(String(track.sourceDownloadUrl||''))
+  )||(
+    /^https:\/\/commons\.wikimedia\.org\/wiki\/File:[A-Za-z0-9%_.,()+-]+$/.test(String(track.sourceUrl||''))
+    && /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/[a-f0-9]\/[a-f0-9]{2}\/[A-Za-z0-9%_.,()+-]+$/.test(String(track.sourceDownloadUrl||''))
+    && track.sourceLicenseCheckedOn==='2026-12-12'
+    && /^[a-f0-9]{64}$/.test(String(track.sourceSha256||''))
+  );
   const locked=preservedReceipts[track.name];
   if(locked?.granted){
     const validId=/^[1-9]\d*$/.test(String(locked.assetId||''));
@@ -60,7 +69,7 @@ function prepareVerifiedCC0(track){
         && locked.sourceEntry===track.sourceEntry
         && /^[a-f0-9]{64}$/.test(String(locked.sourceSha256||''));
     }else if(track.sourceDownloadUrl&&!track.sourceFile){
-      validOrigin=/^https:\/\/opengameart\.org\/content\/[a-z0-9-]+$/.test(String(track.sourceUrl||''))
+      validOrigin=externalSourceAllowed
         && (['2026-11-12','2026-12-12'].includes(track.sourceLicenseCheckedOn))
         && locked.sourceSha256===track.sourceSha256
         && locked.sourceDownloadUrl===track.sourceDownloadUrl
@@ -120,8 +129,7 @@ function prepareVerifiedCC0(track){
   }else if(track.sourceDownloadUrl && !track.sourceFile){
     // 외부 CC0 원본을 실제 내려받아 원본 SHA-256을 고정하고 게임 전용 OGG로 변환한다.
     // 원본은 OpenGameArt 개별 곡 페이지의 CC0 확인 후 등록한 URL만 허용한다.
-    if(!/^https:\/\/opengameart\.org\/content\/[a-z0-9-]+$/.test(String(track.sourceUrl||''))
-      ||!/^https:\/\/opengameart\.org\/sites\/default\/files\/[A-Za-z0-9%_.()+-]+$/.test(String(track.sourceDownloadUrl||''))
+    if(!externalSourceAllowed
       ||!track.creator||(!['2026-11-12','2026-12-12'].includes(track.sourceLicenseCheckedOn) || (track.sourceLicenseCheckedOn==='2026-12-12'&&!/^[a-f0-9]{64}$/.test(String(track.sourceSha256||'')))))
       throw Error('CC0_AUDIO_EXTERNAL_SOURCE_NOT_APPROVED');
     original=execFileSync('curl',['--fail','--location','--silent','--show-error',
@@ -271,9 +279,38 @@ let failures=0;
 for(const t of meta.tracks){
   try{
     const provenance=t.license==='CC0-1.0'?prepareVerifiedCC0(t):null;
-    const bytes=fs.readFileSync(dir+'/'+t.file);
-    const sha=crypto.createHash('sha256').update(bytes).digest('hex');
+    let bytes=fs.readFileSync(dir+'/'+t.file);
+    let sha=crypto.createHash('sha256').update(bytes).digest('hex');
     let rec=receipts[t.name]||{};
+    // 등록 성공 후 저장 실패한 실행의 기존 ID를 복구한다. 재발급하지 않는다.
+    if(t.registeredAssetRecovery&&!rec.assetId){
+      const recovery=t.registeredAssetRecovery;
+      if(recovery.runId!==48922977536||!provenance||!/^[1-9][0-9]*$/.test(String(recovery.assetId)))
+        throw Error('AUDIO_EXISTING_REGISTRATION_RECOVERY_INVALID:'+t.name);
+      const assetId=String(recovery.assetId);
+      const asset=await request('https://apis.roblox.com/assets/v1/assets/'+assetId,{headers:{'x-api-key':key}});
+      const expectedPrefix='CC0 original derivative for Mare Essentia. '+t.sourceUrl+' sha256 ';
+      const description=String(asset.description||'');
+      const expected=description.startsWith(expectedPrefix)?description.slice(expectedPrefix.length):'';
+      if(String(asset.assetId||assetId)!==assetId||!/^[a-f0-9]{64}$/.test(expected))
+        throw Error('AUDIO_EXISTING_REGISTRATION_METADATA_MISMATCH:'+t.name);
+      if(sha!==expected){
+        const delivery=await request('https://apis.roblox.com/asset-delivery-api/v1/assetId/'+assetId,{headers:{'x-api-key':key}});
+        const url=new URL(String(delivery.location||''));
+        if(url.protocol!=='https:'||!/(^|\.)rbxcdn\.com$/.test(url.hostname))
+          throw Error('AUDIO_EXISTING_REGISTRATION_DELIVERY_INVALID:'+t.name);
+        const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(90000)});
+        if(!response.ok)throw Error('AUDIO_EXISTING_REGISTRATION_DOWNLOAD_FAILED:'+t.name);
+        const restored=Buffer.from(await response.arrayBuffer());
+        if(restored.length<1500||restored.length>12*1024*1024||restored.subarray(0,4).toString()!=='OggS'
+          ||crypto.createHash('sha256').update(restored).digest('hex')!==expected)
+          throw Error('AUDIO_EXISTING_REGISTRATION_BINARY_MISMATCH:'+t.name);
+        bytes=restored;sha=expected;fs.writeFileSync(dir+'/'+t.file,bytes);
+      }
+      rec={sha256:sha,assetId,granted:false,...provenance};
+      receipts[t.name]=rec;save();
+      console.log('AUDIO_EXISTING_REGISTRATION_RECOVERED '+t.name+'='+assetId);
+    }
     // 자체 합성 원본은 중앙 CC0 정책상 새로운 업로드 금지. 기존 유효한 연결은 보존.
     if(!provenance){
       if(rec.sha256!==sha||!rec.granted||!/^[1-9]\d*$/.test(String(rec.assetId)))
@@ -330,6 +367,8 @@ for(const t of meta.tracks){
     failures++;
     const reason=String(e.message||e);
     console.log('AUDIO_FAILED '+t.name+' '+reason.slice(0,200));
+    // 이미 발급된 음원이 복구되지 않으면 후속 등록도 중지하여 장부 누락과 중복 발급을 방지한다.
+    if(t.registeredAssetRecovery&&!receipts[t.name]?.granted)break;
     // 무료 한도/계정 제한이면 다음 곡의 신규 발급도 중지한다. 유료 결제나 다른 계정으로 우회하지 않는다.
     if(/ROBLOX_HTTP_(?:429|402|403):|quota|upload limit|payment required|moderated/i.test(reason)){
       console.log('AUDIO_REGISTRATION_DEFERRED_FREE_LIMIT_OR_PERMISSION');
