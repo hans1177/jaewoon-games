@@ -5641,7 +5641,7 @@ test('청동 원화와 프레임의 최초·재선택 상태를 같은 기준으
   const tabs=source.slice(source.indexOf('function H.renderTabs()'),source.indexOf('-- 모든 시설 창 오른쪽 위 모서리의 × 닫기 버튼'));
   const buttons=source.slice(source.indexOf('local function mkButton('),source.indexOf('local function mkRow('));
   // 최초·재선택 모두 투명 원화의 원형 테두리를 숨기며 선택 상태는 별도 표식으로 유지한다.
-  assert.equal((tabs.match(/rim\.Transparency = 1/g)||[]).length,2);
+  assert.doesNotMatch(tabs,/TabIconRim|round\.Parent = icon/);
   assert.doesNotMatch(tabs,/round\.Parent = icon/);
   assert.doesNotMatch(source,/kind == "Glyph"|GlyphShape|GlyphOutline/);
   assert.match(tabs,/underline\.Visible = selected/);
@@ -5651,7 +5651,8 @@ test('청동 원화와 프레임의 최초·재선택 상태를 같은 기준으
   assert.match(buttons,/bookMaterial\(b, if parent == H\.tabStrip or back then "leather" else "parchment", 148\)/);
   assert.match(buttons,/bevel\.Visible = not buttonArt/);
   // 2026-11-29 오너: 아이콘 원형 테두리·바탕 제거 → 선택은 색으로만
-  assert.match(source,/badgeStroke\.Transparency = 1\n\t\tdisc\.BackgroundTransparency = 1/);
+  assert.doesNotMatch(source,/CircularSelection|CircleBorder/);
+  assert.match(source,/diplomacy = \{ "FacilityArt", "diplomacy" \}/);
   assert.doesNotMatch(source,/for i = 1, 2 do\n\t\t\tlocal art = Instance\.new\("ImageLabel"\)\n\t\t\tart\.Name = if i == 1 then "MenuArtShadow"/);
   assert.match(source,/elseif art:GetAttribute\("FacilityArtKey"\) then Color3\.new\(1, 1, 1\)/);
 });
@@ -6237,7 +6238,9 @@ test('공통 모바일 규격은 최소 조작 면적과 글자 영역을 독립
   assert.ok(game.includes('H.mobileUI = require(Shared:WaitForChild("MobileUI"))'));
   assert.ok(game.includes('math.min(H.mobileUI.MainIcon, CW - 8, CH - 24)'));
   assert.ok(game.includes('H.mobileUI.TouchMin, H.mobileUI.DockMax'));
-  assert.ok(game.includes('nil, H.mobileUI.MenuIcon, TAB_NAME[id])'));
+  assert.ok(game.includes('nil, H.mobileUI.MenuIcon, "")'));
+  assert.ok(game.includes('TAB_NAME[id], if selected then COLORS.gold'));
+  assert.ok(game.includes('H.openCardAcquisition()'));
 });
 
 // [지상전 2차] 기존 추적 속도 안에서 안전한 전방/측방을 선택한다.
