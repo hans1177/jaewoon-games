@@ -3235,3 +3235,11 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `goods/` | oak_cask_cane_reserve.png | Tim Steer / The Base Mesh; glTF conversion M3-org; 2D derivative Mare Essentia · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/wood_barrel/wood_barrel.glb |
 | `goods/` | oak_cask_cane_rope_reserve.png | Tim Steer / The Base Mesh; glTF conversion M3-org; 2D derivative Mare Essentia · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/wood_barrel/wood_barrel.glb |
 | `goods/` | oak_cask_cane_handles_reserve.png | Tim Steer / The Base Mesh; glTF conversion M3-org; 2D derivative Mare Essentia · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/wood_barrel/wood_barrel.glb |
+
+### 유럽 카드전 실시간 전투력 숫자틀 (v2)
+
+| 키 | 배포용 투명 PNG | 승인 SHA-256 | 크기 |
+|---|---|---|---|
+| `CardArt/ui_frame_power_europe` | `assets/cardart/ui_frame_power_europe.png` | `60da8950592ea0ad6cbee254ac59789e19d7dec1940b2f8b524c40e872045b88` | 700×1000 |
+
+기존 프로젝트 원본 `assets/cardart/ui_frame_europe.png` (`49affca4414e40d384e7a28bfa843f71fa51d894f0ea50c5a3f3fcd5b06e3d44`)과 신규 인레이 벡터 `assets/cardart/src/europe-inlaid.svg` (`fb7a2bc2d592972b46dc5bfff9dddebe98ed5b7ecee86da9b66abcb78ff981e6`)를 합성한 PROJECT_ORIGINAL_ART. 상대적 숫자 자리 중심 X=0.104, Y=0.063. PNG에 숫자·등급 문자는 넣지 않고 게임에서 실제 값을 표시한다. 기존 문화권 원본, 청동·은·금 등급틀, 다른 문화권 시안, 기존 등록번호는 교체하지 않는다. 신규 등록은 무료(`expectedPrice: 0`)만 허용한다.

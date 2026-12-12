@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="247" height="222" viewBox="0 0 247 222">
+ <defs>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+   <stop offset="0" stop-color="#8b5c38"/><stop offset=".18" stop-color="#d5a775"/><stop offset=".33" stop-color="#94643b"/><stop offset=".48" stop-color="#553423"/><stop offset=".61" stop-color="#c4945e"/><stop offset=".77" stop-color="#70462d"/><stop offset="1" stop-color="#48291e"/>
+  </linearGradient>
+  <linearGradient id="groove" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#9f6d47"/><stop offset=".35" stop-color="#563121"/><stop offset=".75" stop-color="#9a623a"/><stop offset="1" stop-color="#ddad74"/></linearGradient>
+  <radialGradient id="lacquer" cx=".37" cy=".3" r=".78"><stop stop-color="#584134"/><stop offset=".54" stop-color="#30251e"/><stop offset="1" stop-color="#1a1514"/></radialGradient>
+  <linearGradient id="forged" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e4b881"/><stop offset=".49" stop-color="#ac784b"/><stop offset="1" stop-color="#694126"/></linearGradient>
+  <path id="base" d="M4 3H243L221 12l-25 1c-13 6-19 11-32 23-10 9-16 25-18 50-2 27-21 50-48 63-12 6-28 10-39 22-11 12-15 31-21 45l-8-4V170c-11 0-12 32-15 43l-8 4-3-14Z"/>
+  <path id="well" d="M46 30c8 1 28-1 38-11 13 11 37 11 47 10l5 8-1 47c-2 25-21 40-49 53-25-12-45-29-47-54l-1-44Z"/>
+  <path id="stem" d="M20 168c7-20 5-39-1-47-4-6-11-4-10 4 1 5 4 7 7 4m4 21c15 2 20-15 16-28-3-11-15-22-18-37C12 62 25 40 36 22m83 107c24-2 31-33 43-54 3-5 7-9 10-8 6 2 2 12-6 13m-4-42c13-19 38-19 54-24m-60 27c5-20 1-23-5-25-5-2-10 2-7 6"/>
+ </defs>
+ <use href="#base" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#base" transform="translate(3 4)" fill="#1f1511" opacity=".8"/>
+ <use href="#base" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#base" fill="url(#rim)" stroke="#522e20" stroke-width="2"/>
+ <path d="M7 9h205c-32 5-59 35-66 69m-12 35c-17 23-34 28-56 39-20 10-36 26-42 56M10 14v170" fill="none" stroke="#6b442d" stroke-width="2.3"/>
+ <use href="#well" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#well" fill="url(#lacquer)" stroke="#4e2e20" stroke-width="8"/>
+ <use href="#well" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#well" fill="url(#lacquer)" stroke="url(#forged)" stroke-width="4"/>
+ <path d="M45 43l1 40c1 21 18 36 40 48 22-12 39-29 40-48l1-39m-78-10c9 0 26-3 35-9 12 7 29 8 39 8" fill="none" stroke="url(#groove)" stroke-width="1.6"/>
+ <use href="#stem" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#stem" transform="translate(1 2)" fill="none" stroke="#563424" stroke-width="3.8" stroke-linecap="round"/>
+ <use href="#stem" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#stem" fill="none" stroke="#d0a071" stroke-width="1.5" stroke-linecap="round"/>
+ <g fill="url(#forged)" stroke="#68482e" stroke-width="1.05">
+  <path d="M18 65c3-11 8-20 17-21-3 9-8 16-17 21zm-5 15c-4-7-3-15 1-21 3 7 3 15-1 21zm19 64c8-6 12-15 10-24 7 8 6 20-10 24zm104-29c11-2 17-10 20-20 2 10-3 19-20 20zm18-68c7-14 16-18 23-16-6 8-12 13-23 16zm37-28c6-6 14-8 22-6-7 5-15 7-22 6z"/>
+  <path d="M84 8l3 7-3 7-3-7M84 133l3 6-3 7-3-7" fill="#d3a06b"/>
+ </g>
+</svg>
