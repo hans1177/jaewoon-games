@@ -2862,6 +2862,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if ok and act then table.insert(actions, act) end
 			return ok, msg, res, card, "me"
 		end
+		if opts.cardOnly then BC.enableVisualCues(m) end
 		local TITLE = if english then (if cfg then "Naval Card Battle" else "Boarding Battle") elseif cfg and cfg.title then cfg.title elseif cfg then "해전 카드 대결" else "접현 전투"
 
 		local g = Instance.new("ScreenGui")
@@ -3805,16 +3806,52 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				TweenService:Create(burst, TweenInfo.new(0.42), {
 					Size = if style == "hit" then UDim2.fromOffset(size.X + 16, 2) else UDim2.fromOffset(size.X + 10, size.Y + 10), BackgroundTransparency = 1,
 				}):Play()
-				local flash = label(bg, caption, 15, tint, true)
+				local flash
+				if caption == nil then
+					local iconKey = if style == "guard" then "CardArt/ui_icon_shield" elseif style == "chain" then "CardArt/ui_card_tactics_clear" else "CardArt/ui_card_trigger_family"
+					local assetId = (style == "guard" or style == "chain" or style == "hold" or style == "turn"
+						or style == "reaction" or style == "tactic" or style == "leader") and AssetIds[iconKey]
+					if assetId then
+						local art = Instance.new("ImageLabel")
+						art.Name = "ActualBattleCue"
+						art.Image, art.BackgroundTransparency, art.ScaleType = "rbxassetid://" .. tostring(assetId), 1, Enum.ScaleType.Fit
+						local cell = if style == "hold" or style == "chain" then 0 elseif style == "turn" then 1
+							elseif style == "reaction" then 2 elseif style == "tactic" then 3 elseif style == "leader" then 4 else nil
+						if cell ~= nil then
+							art.ImageRectSize, art.ImageRectOffset = Vector2.new(128, 128), Vector2.new(cell * 128, 0)
+						end
+						local iconSize = math.max(14, math.min(33, math.min(size.X, size.Y) * 0.46))
+						art.AnchorPoint, art.Position = Vector2.new(0.5, 0.5), UDim2.fromOffset(position.X, position.Y - size.Y * 0.18)
+						art.Size, art.ZIndex, art.Parent = UDim2.fromOffset(iconSize, iconSize), 36, bg
+						TweenService:Create(art, TweenInfo.new(0.42), { ImageTransparency = 1,
+							Position = UDim2.fromOffset(position.X, position.Y - size.Y * 0.18 - 12) }):Play()
+						flash = art
+					end
+					cardTimers[task.delay(0.44, function()
+						cardTimers[coroutine.running()] = nil
+						if flash and flash.Parent then flash:Destroy() end
+						if burst.Parent then burst:Destroy() end
+					end)] = true
+					return
+				end
+				flash = label(bg, caption, 15, tint, true)
 				local captionY = position.Y + (if style == "guard" then 12 elseif style == "hit" then -12 else 0)
 				flash.AnchorPoint = Vector2.new(0.5, 0.5)
 				flash.Position = UDim2.fromOffset(position.X, captionY)
-				flash.Size = UDim2.fromOffset(math.max(62, size.X, (utf8.len(caption) or #caption) * 10), math.max(22, math.min(32, size.Y)))
+				local captionLength = utf8.len(caption) or #caption
+				flash.Size = if opts.cardOnly then UDim2.fromOffset(math.clamp(captionLength * 9 + 8, 28, if compactCards then 58 else 100),
+					math.clamp(math.floor(size.Y * 0.33), 15, 23))
+					else UDim2.fromOffset(math.max(62, size.X, captionLength * 10), math.max(22, math.min(32, size.Y)))
 				flash.BackgroundColor3 = Color3.fromRGB(38, 28, 22)
 				flash.BackgroundTransparency = 0.15
 				flash.ZIndex = 36
-				flash.TextStrokeTransparency = 0.7
-				frameEdge(flash, tint, 5)
+				flash.TextStrokeTransparency = if opts.cardOnly then 0.28 else 0.7
+				if opts.cardOnly then
+					flash.BackgroundTransparency = 0.38
+					flash.TextSize = if compactCards then 12 else 15
+					flash.TextTruncate = Enum.TextTruncate.AtEnd
+				end
+				frameEdge(flash, tint, 5).Transparency = if opts.cardOnly then 0.54 else 0
 				TweenService:Create(flash, TweenInfo.new(0.48, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 					Position = UDim2.fromOffset(position.X, captionY - 17), BackgroundTransparency = 1, TextTransparency = 1,
 				}):Play()
@@ -3901,13 +3938,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end
 			end
 		end
-		local function playBoardEffects(before, order, card, leader)
+		local function playBoardEffects(before, order, card, leader, side, cues)
 			local damage, aid, other = {}, {}, {}
 			local volley = {}
 			local source = card and boardCards[card]
 			local sourceCenter = cardCenter(source)
 			if sourceCenter and not reducedCardMotion then
-				effectAt(sourceCenter, source.AbsoluteSize, t("배치", "Deployed"), brass, 0, "guard")
+				effectAt(sourceCenter, source.AbsoluteSize, nil, brass, 0, "deploy")
 				local scale = Instance.new("UIScale")
 				scale.Scale = 0.9
 				scale.Parent = source
@@ -3917,6 +3954,47 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					cardTimers[coroutine.running()] = nil
 					if scale.Parent then scale:Destroy() end
 				end)] = true
+			end
+			local placedEffect = 0
+			local shown = {}
+			for _, cue in cues or {} do
+				if placedEffect >= (if compactCards then 5 else 8) then break end
+				local anchor = cue.source or cue.target
+				if not anchor then continue end
+				local widget = boardCards[anchor]
+				local at = cardCenter(widget)
+				if not at then continue end
+				local kind = cue.kind
+				if kind == "quixote" then
+					local able = cue.ally and boardCards[cue.ally]
+					local linkedAt = cardCenter(able)
+					if linkedAt then
+						effectAt(linkedAt, able.AbsoluteSize, nil, Color3.fromRGB(226, 193, 252), 0.06, "chain")
+						if not reducedCardMotion then effectTrace(linkedAt, at, Color3.fromRGB(195, 164, 228), 0.02) end
+						placedEffect += 1
+					end
+				elseif not shown[anchor] then
+					shown[anchor] = true
+					local tint = if kind == "reaction" then Color3.fromRGB(233, 174, 125)
+						elseif kind == "hold" or kind == "pass" then Color3.fromRGB(169, 221, 178)
+						else Color3.fromRGB(159, 210, 237)
+					effectAt(at, widget.AbsoluteSize, nil, tint, 0.04, if kind == "pass" then "hold" else kind)
+					placedEffect += 1
+				end
+			end
+			if card and card.special and not reducedCardMotion and side then
+				local marker = if side == "me" then g:FindFirstChild("AlliedHandCount") else g:FindFirstChild("RivalHandCount")
+				if marker then
+					local at = marker.AbsolutePosition + marker.AbsoluteSize / 2 - bg.AbsolutePosition
+					effectAt(at, Vector2.new(38, 38), nil, Color3.fromRGB(221, 181, 122), 0, "tactic")
+				end
+			end
+			if leader and side and not reducedCardMotion then
+				local widget = g:FindFirstChild(if side == "me" then "PlayerLeader" else "OpponentLeader", true)
+				if widget then
+					local at = widget.AbsolutePosition + widget.AbsoluteSize / 2 - bg.AbsolutePosition
+					effectAt(at, widget.AbsoluteSize, nil, Color3.fromRGB(238, 203, 136), 0, "leader")
+				end
 			end
 			if leader == "elizabeth" and m.armadaShots then
 				for i, shot in m.armadaShots do
@@ -3946,7 +4024,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				if now then
 					local delta = now.power - old.power
 					local blocked = now.blocked - old.blocked
-					if blocked > 0 then add(aid, t("막음 ", "Block ") .. tostring(blocked), Color3.fromRGB(253, 212, 124), "guard") end
+					if blocked > 0 then add(aid, nil, Color3.fromRGB(253, 212, 124), "guard") end
 					if delta < 0 then
 						local tag = if card and card.id == "sa_36" then t("말뚝 ", "Stakes ") elseif leader == "elizabeth" then t("포격 ", "Volley ") else ""
 						local caption = tag .. "−" .. tostring(-delta)
@@ -3961,7 +4039,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						add(other, now.status, Color3.fromRGB(200, 166, 242))
 					end
 					if now.chain and not old.chain then
-						add(other, t("연쇄 발동", "Chain active"), Color3.fromRGB(226, 186, 249))
+						add(other, nil, Color3.fromRGB(226, 186, 249), "chain")
 					end
 					if old.row ~= now.row or old.side ~= now.side then
 						if pos and old.pos and old.visible then effectTrace(old.pos, pos, Color3.fromRGB(140, 211, 242), 0.1) end
@@ -4016,6 +4094,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end)] = true
 			end
 			local drawn = if opts.cardOnly then duelLayout.drawsSinceRender() else nil
+			local cues = if opts.cardOnly then BC.takeVisualCues(m) else nil
 			if res then
 				if opts.cardOnly then
 					local resultName = if res.winner == "me" then "ui_result_win" elseif res.winner == "foe" then "ui_result_loss" else "ui_result_draw"
@@ -4075,7 +4154,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local rendered = previousBoard
 				cardTimers[task.defer(function()
 					cardTimers[coroutine.running()] = nil
-					if not finished and g.Parent and rendered == previousBoard then playBoardEffects(before, order, card, leader) end
+					if not finished and g.Parent and rendered == previousBoard then playBoardEffects(before, order, card, leader, side, cues) end
 					if drawn and not finished and g.Parent and rendered == previousBoard then duelLayout.showDraws(drawn) end
 				end)] = true
 			end
