@@ -6063,8 +6063,10 @@ function FieldScene.start(opts)
 					end
 				end
 				local nearbyDiscovery, nearestDistance = nil, math.huge
+				local tracePending = found == 0 and (folder:GetAttribute("FieldRareTraceFound") or 0) < (folder:GetAttribute("FieldRareTraceTotal") or 0)
 				for _, point in folder:GetChildren() do
-					if point:IsA("BasePart") and string.sub(point.Name, 1, 9) == "Discovery" and point:GetAttribute("FieldRouteStep") == found + 1 then
+					if point:IsA("BasePart") and (if tracePending then string.match(point.Name, "^FieldEvidence%d+$") ~= nil
+						else string.sub(point.Name, 1, 9) == "Discovery" and point:GetAttribute("FieldRouteStep") == found + 1) then
 						local distance = (point.Position - p0).Magnitude
 						if distance < nearestDistance then
 							nearbyDiscovery, nearestDistance = point, distance
@@ -6087,7 +6089,14 @@ function FieldScene.start(opts)
 						then (if offset.X >= 0 then "동쪽" else "서쪽")
 						else (if offset.Z >= 0 then "남쪽" else "북쪽")
 					local rangeText = if nearestDistance < 25 then "바로 근처" elseif nearestDistance < 70 then "조금 앞" else "멀리"
-					speech = string.format("%s %s에 %s 흔적이 있어요. 미니맵의 금빛 지점을 확인해요.", direction, rangeText, if targetCard and found == 0 then targetCard.name else "발견물")
+					local objectiveName = if targetCard and found == 0 then targetCard.name else tostring(nearbyDiscovery:GetAttribute("FieldZoneName") or "다음 조사 지점")
+					if tracePending then
+						speech = string.format("%s %s에 %s 단서가 있어요. 청록색 지점부터 조사해요.", direction, rangeText, objectiveName)
+					elseif nearbyDiscovery:GetAttribute("FieldObjectiveKind") == "escape" then
+						speech = string.format("%s %s에 귀환 입구가 있어요. 금빛 지점으로 이동해요.", direction, rangeText)
+					else
+						speech = string.format("%s %s에 %s 조사 지점이 있어요. 금빛 지점을 확인해요.", direction, rangeText, objectiveName)
+					end
 					category = "발견물 힌트"
 				else
 					local lines = talkHistory[speakerId] and talkHistory[speakerId][1]
@@ -6104,12 +6113,10 @@ function FieldScene.start(opts)
 							speech, category = feelings[talkRng:NextInteger(1, #feelings)], "동료의 마음"
 					end
 				end
-				if speech == lastSpeech then
-					speech = if nearbyDiscovery then "발견물이 남아 있어요. 금빛 지점을 따라가 봐요."
-						else "함께 탐험하니 새로운 이야기가 쌓이네요."
+				if speech ~= lastSpeech then
+					lastSpeech = speech
+					pl.companionDialogue(speakerId, speakerName, category, speech, false)
 				end
-				lastSpeech = speech
-				pl.companionDialogue(speakerId, speakerName, category, speech, false)
 				nextTalkAt = os.clock() + (if category == "발견물 힌트" then talkRng:NextNumber(9, 13) else talkRng:NextNumber(12, 18))
 			end
 			local used = 0
@@ -6129,8 +6136,10 @@ function FieldScene.start(opts)
 			end
 			for _, ch in folder:GetChildren() do
 				if ch:IsA("BasePart") and string.sub(ch.Name, 1, 9) == "Discovery" and ch:GetAttribute("FieldRouteStep") == found + 1 then
-					place(ch.Position, Color3.fromRGB(255, 214, 120), 8, true)
-				elseif ch:IsA("BasePart") and string.sub(ch.Name, 1, 13) == "FieldEvidence" then
+					if found ~= 0 or (folder:GetAttribute("FieldRareTraceFound") or 0) >= (folder:GetAttribute("FieldRareTraceTotal") or 0) then
+						place(ch.Position, Color3.fromRGB(255, 214, 120), 8, true)
+					end
+				elseif ch:IsA("BasePart") and string.match(ch.Name, "^FieldEvidence%d+$") then
 					-- [희귀 동물/지식 퀘스트] 추적해야 할 흔적은 미니맵에 청록색으로 표시한다.
 					place(ch.Position, Color3.fromRGB(98, 232, 203), 7, true)
 				end
