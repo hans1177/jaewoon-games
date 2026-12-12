@@ -8740,7 +8740,7 @@ function RENDERERS.status()
 				or (type(book.pick) == "table" and #book.pick > 0)
 			local row = mkRow(content, "내 카드 · 선장실",
 				string.format("현재 편성 %d장 · 보유 카드와 강화를 관리해요.", #(book.deck or {}))
-					.. (if pending then "\n미수령 카드가 있어요 · 카드 상자에서 한 장 선택" else "\n기본 카드 상자 · 180코인"),
+					.. (if pending then "\n미수령 카드 보상 있음 · 카드 상자에서 한 장 선택" else "\n기본 카드 상자 · 180코인"),
 				{
 					{ text = "내 카드", color = COLORS.gold, onClick = function() H.openDeck(true, "collection") end },
 					{ text = "덱 편성", color = COLORS.blue, onClick = function() H.openDeck(true, "deck") end },
