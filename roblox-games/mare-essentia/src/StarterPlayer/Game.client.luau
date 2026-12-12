@@ -6968,8 +6968,8 @@ end
 -- An inset in the existing 3D quest view. Neither the live camera nor the quest route belongs to this inset.
 function H.contextualQuestCutaway(parent, visual, reduced, profile)
 	local paintingId = AssetIds[visual.painting]
-	local groupKey, modelKey = visual.model[1], visual.model[2]
-	local modelId = AssetIds[groupKey .. "/" .. modelKey]
+	local groupKey, modelKey = if visual.model then visual.model[1] else nil, if visual.model then visual.model[2] else nil
+	local modelId = if groupKey and modelKey then AssetIds[groupKey .. "/" .. modelKey] else nil
 	if not (paintingId or modelId) then return end
 	local inset = Instance.new("Frame")
 	inset.Name = "ContextualQuestArt"
@@ -6991,7 +6991,7 @@ function H.contextualQuestCutaway(parent, visual, reduced, profile)
 	local fallback
 	if paintingId then
 		fallback = Instance.new("ImageLabel")
-		fallback.Name, fallback.Image = "RegisteredWindmillCardArt", "rbxassetid://" .. tostring(paintingId)
+		fallback.Name, fallback.Image = "RegisteredLiteraryCardArt", "rbxassetid://" .. tostring(paintingId)
 		fallback.Position, fallback.Size = picture.Position, picture.Size
 		fallback.BackgroundTransparency, fallback.ScaleType = 1, Enum.ScaleType.Fit
 		fallback.ZIndex, fallback.Parent = 6, inset
@@ -7014,30 +7014,89 @@ function H.contextualQuestCutaway(parent, visual, reduced, profile)
 		end
 		local world = Instance.new("WorldModel")
 		world.Parent = picture
-		local model = source:Clone()
-		for _, node in model:GetDescendants() do
-			if node:IsA("BasePart") then
-				node.Anchored, node.CanCollide, node.CanTouch, node.CanQuery = true, false, false, false
-			elseif node:IsA("Script") or node:IsA("LocalScript") then
-				node:Destroy()
+		local function placeModel(template, sizeLimit, where)
+			local model = template:Clone()
+			for _, node in model:GetDescendants() do
+				if node:IsA("BasePart") then
+					node.Anchored, node.CanCollide, node.CanTouch, node.CanQuery = true, false, false, false
+				elseif node:IsA("Script") or node:IsA("LocalScript") then
+					node:Destroy()
+				end
 			end
+			model.Parent = world
+			local _, size = model:GetBoundingBox()
+			pcall(function() model:ScaleTo(sizeLimit / math.max(size.X, size.Y, size.Z, 0.1)) end)
+			local measured = model:GetBoundingBox()
+			model:PivotTo(model:GetPivot() + where - measured.Position)
+			return model
 		end
-		model.Parent = world
-		local _, size = model:GetBoundingBox()
-		pcall(function() model:ScaleTo(7 / math.max(size.X, size.Y, size.Z, 0.1)) end)
-		local measured, _ = model:GetBoundingBox()
-		local pivot = model:GetPivot()
-		model:PivotTo(pivot - measured.Position)
+		local vesselSource
+		if visual.vessel then
+			local kind, key = visual.vessel[1], visual.vessel[2]
+			local vesselGroup = AssetIds[kind .. "/" .. key] and library and library:FindFirstChild(kind)
+			local existing = vesselGroup and vesselGroup:FindFirstChild(key)
+			if existing and existing:IsA("Model") and existing:FindFirstChildWhichIsA("BasePart", true) then vesselSource = existing end
+		end
+		local model = placeModel(source, if vesselSource then 6 else 7, if vesselSource then Vector3.new(-2.15, 0, 0) else Vector3.zero)
+		local lamp
+		if vesselSource then
+			local vessel = placeModel(vesselSource, 3.8, Vector3.new(2.7, -1.1, -1.6))
+			local center, bounds = vessel:GetBoundingBox()
+			lamp = Instance.new("Part")
+			lamp.Name = "LiteraryVesselSignal"
+			lamp.Shape, lamp.Material = Enum.PartType.Ball, Enum.Material.Neon
+			lamp.Size, lamp.Position = Vector3.new(0.22, 0.22, 0.22), center.Position + Vector3.new(0, bounds.Y * 0.31, 0.27)
+			lamp.Color, lamp.Transparency = Color3.fromRGB(255, 207, 118), 1
+			lamp.Anchored, lamp.CanCollide, lamp.CanTouch, lamp.CanQuery = true, false, false, false
+			lamp.Parent = world
+		end
 		local cam = Instance.new("Camera")
 		cam.FieldOfView = 38
-		cam.CFrame = CFrame.lookAt(Vector3.new(10, 5.3, 12), Vector3.zero)
+		local shot = if vesselSource then Vector3.new(7.3, 5.6, 17) else Vector3.new(10, 5.3, 12)
+		cam.CFrame = CFrame.lookAt(shot, Vector3.zero)
 		cam.Parent, picture.CurrentCamera = picture, cam
 		if fallback then fallback.Visible = false end
+		local tweens = game:GetService("TweenService")
 		if not reduced then
-			game:GetService("TweenService"):Create(cam, TweenInfo.new(3.0, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-				CFrame = CFrame.lookAt(Vector3.new(8.7, 4.6, 10.5), Vector3.zero),
+			tweens:Create(cam, TweenInfo.new(3.0, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+				CFrame = CFrame.lookAt(shot * 0.9, Vector3.zero),
 			}):Play()
 		end
+		if not visual.bladeTurns then return end
+		local function signal()
+			if not lamp or not lamp.Parent then return end
+			lamp.Transparency = if reduced then 0.10 else 0.18
+			if not reduced then
+				tweens:Create(lamp, TweenInfo.new(0.24, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 2, true),
+					{ Transparency = 0.66 }):Play()
+			end
+		end
+		if reduced then signal(); return end
+		local blade
+		for _, part in model:GetDescendants() do
+			if part:IsA("BasePart") and string.find(string.lower(part.Name), "blades", 1, true) then
+				-- Do not spin the whole tower or guess which arbitrary imported piece is its blade.
+				if blade then blade = nil; break end
+				blade = part
+			end
+		end
+		if not blade then signal(); return end
+		-- The existing glTF's rotor is a separate thin mesh. Rotation is only decorative in this viewport.
+		local bounds, rest = blade.Size, blade.CFrame
+		local axis = if bounds.Z <= math.min(bounds.X, bounds.Y) then Vector3.zAxis
+			elseif bounds.X <= bounds.Y then Vector3.xAxis else Vector3.yAxis
+		local angle = Instance.new("NumberValue")
+		angle.Parent = picture
+		angle:GetPropertyChangedSignal("Value"):Connect(function()
+			if blade.Parent then blade.CFrame = rest * CFrame.fromAxisAngle(axis, angle.Value) end
+		end)
+		local spin = tweens:Create(angle, TweenInfo.new(4.1, Enum.EasingStyle.Sine, Enum.EasingDirection.Out),
+			{ Value = visual.bladeTurns * 2 * math.pi })
+		spin.Completed:Once(function(result)
+			if result == Enum.PlaybackState.Completed and inset.Parent then signal() end
+			if angle.Parent then angle:Destroy() end
+		end)
+		spin:Play()
 	end)
 end
 
@@ -7070,7 +7129,7 @@ function H.questCinematic(parent, ev, overlay, contextual)
 	local focus = oldCF.Position + oldCF.LookVector * 42
 	local startOffset = oldCF.Position - focus
 	local alpha = Instance.new("NumberValue")
-	local shake = mood == "war" and not lessMotion
+	local shake = mood == "war" and not lessMotion and not (contextual and contextual.bladeTurns)
 	local bound = true
 	cam.CameraType = Enum.CameraType.Scriptable
 	local function place(t)
@@ -7155,7 +7214,9 @@ function H.questCinematic(parent, ev, overlay, contextual)
 		-- 촛불처럼 은은하게 흔들리는 그늘
 		TS:Create(vignette, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { BackgroundTransparency = 0.68 }):Play()
 	end
-	if mood == "war" then
+	if contextual and contextual.bladeTurns then
+		-- In this authored turning point the wind has stopped. The scene cue does not make a battle outcome.
+	elseif mood == "war" then
 		Sfx.play("sfx_event_war", 0.32, 1, "sfx_cannon")
 		task.delay(0.9, function() if root.Parent then Sfx.play("sfx_naval_cannon", 0.18, 0.9, "sfx_cannon") end end)
 	elseif mood == "scholar" then
@@ -15323,15 +15384,16 @@ do
 					local isStart = sc.kind == "start"
 					local firstStation = isStart and sc.questId == "intro_tavern_2"
 					local isChron = sc.kind == "chronicle"
+					local isTurning = sc.kind == "turning" and sc.questId == "q_card_continent_europe_quixote"
 					local ok, err = pcall(playStory, {
 						id = "quest_" .. tostring(sc.name), title = tostring(sc.name),
 						questId = sc.questId, scenePhase = sc.kind,
-						chapter = if isChron then string.format("%d년 · 역사의 현장", sc.year or 0) elseif sc.starter then "신임 선장 입문 의뢰" elseif isStart then "새 이야기" else "이야기의 끝",
+						chapter = if isChron then string.format("%d년 · 역사의 현장", sc.year or 0) elseif sc.starter then "신임 선장 입문 의뢰" elseif isStart then "새 이야기" elseif isTurning then "이야기의 전환점" else "이야기의 끝",
 						npc = if sc.npc then tostring(sc.npc) elseif isChron then "학자" elseif isStart then "의뢰인" else "일지", art = if isChron then tostring(sc.art or "library") else "tavern",
 						-- [연출씬] 목적지 항로·분위기·길이·수락 도장
 						portId = sc.portId, mood = sc.mood, long = sc.long == true, questKind = sc.kind,
 						lines = if isChron then sc.lines else sentences(tostring(sc.text or "")),
-						choices = { { text = if firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "의뢰 확인" else "일지에 기록", index = 1 } },
+						choices = { { text = if firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "의뢰 확인" elseif isTurning then "계속" else "일지에 기록", index = 1 } },
 						submit = function()
 							if isStart and not firstStation and type(sc.questId) == "string" then
 								acceptedQuestId, acceptedFromTab = sc.questId, currentTab

@@ -2,7 +2,7 @@
 -- Existing registered art/models for specific story scenes. Presentation only: no route, choice or reward fields.
 export type ModelSpec = { string }
 export type HistoryVisual = { models: { ModelSpec }, painting: string, portrait: string, caption: string }
-export type QuestVisual = { model: ModelSpec, painting: string, caption: string }
+export type QuestVisual = { model: ModelSpec?, painting: string, caption: string, vessel: ModelSpec?, bladeTurns: number? }
 
 local Scenes = {}
 local FIRE: HistoryVisual = {
@@ -16,10 +16,23 @@ local FIRE: HistoryVisual = {
 	caption = "재건 계획 · 크리스토퍼 렌",
 }
 
-local WINDMILL: QuestVisual = {
-	model = { "Town", "windmill" },
-	painting = "CardArt/eu_57",
-	caption = "소설 장면 · 라만차의 풍차",
+local QUIXOTE: { [string]: QuestVisual } = {
+	start = {
+		painting = "CardArt/eu_55",
+		caption = "바르셀로나 · 돈키호테",
+	},
+	turning = {
+		model = { "Town", "windmill" },
+		painting = "CardArt/eu_57",
+		vessel = { "Naval", "ship-pirate-small" },
+		bladeTurns = 3,
+		caption = "소설 장면 · 풍차의 신호",
+	},
+	["end"] = {
+		model = { "Town", "windmill" },
+		painting = "CardArt/eu_57",
+		caption = "소설 장면 · 라만차의 풍차",
+	},
 }
 
 function Scenes.history(eventId: string?): HistoryVisual?
@@ -27,8 +40,8 @@ function Scenes.history(eventId: string?): HistoryVisual?
 end
 
 function Scenes.quest(questId: string?, phase: string?): QuestVisual?
-	-- The existing Valencia quest still observes the orchard. The windmill is the literary ending, not a new objective.
-	return if questId == "q_card_continent_europe_quixote" and phase == "end" then WINDMILL else nil
+	-- "turning" is an authored server scene after the real orchard step, never inferred from wind or tap input.
+	return if questId == "q_card_continent_europe_quixote" and phase then QUIXOTE[phase] else nil
 end
 
 return Scenes
