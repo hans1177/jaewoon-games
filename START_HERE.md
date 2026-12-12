@@ -44,7 +44,7 @@
 1. 위 4종 + `AGENTS.md` + 해당 게임 `READ_FIRST.md`·지시서 읽기
 2. 기존 책임 소스를 직접 고치기 (새 파이프라인·래퍼 금지)
 3. 새 브랜치 → PR (`.github/pull_request_template.md` 칸 채우기: 읽은 main SHA, 검증 증거, 미검증 항목)
-4. 기존 검사 통과 → 병합 → 배포·화면 확인은 따로 보고
+4. 필수 PR 검사 통과 → 병합 → 모든 게임의 기존 허용 경로로 최초 배포 우선(웹 선배포, 네이티브 필수 F0 직후 비공개 후보 선배포) → 영향 범위 필수 검사·화면 확인. 중복·무관 검사 제외, 정식 게시 필수 조건·플랫폼 보류 유지
 5. 푸시 전 `python3 tools/devloop/lint_luau.py <게임폴더> --diff origin/main` — 바뀐 Luau 파일 컴파일(R5)까지 잡는다
 
 ## 4. 지시서 찾기 (mare-essentia)
