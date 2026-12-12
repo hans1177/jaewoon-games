@@ -1140,6 +1140,7 @@ do
 		local st = S.State.new("england", 1700)
 		st.quests.done.pr_england_4 = true
 		local first = Q["ch" .. tostring(n) .. "_1"]
+		st.portId=first.portId or st.portId
 		check("장 해금: 앞 장 미완료 차단 " .. n, not S.Quest.visible(st, first))
 		for _, id in first.afterAny do
 			st.quests.done[id] = true
@@ -1150,8 +1151,9 @@ do
 	check("제2~8장 실제 상품·항구·탐험지·카드 참조", valid)
 	local st = S.State.new("england", 1700)
 	st.quests.done.pr_england_4 = true
-	st.quests.done.ch2_2 = true
-	st.stats.warClears = { war_ch2 = 1 }
+	st.quests.done.ch2_2=true
+	st.portId=Q.ch2_3.portId
+	st.stats.warClears={war_ch2=1}
 	check("이야기 전용 함대전은 이전 승리로 자동 완료되지 않는다", S.Quest.progressAny(st, Q.ch2_3) == 0 and not S.Quest.isAuto(Q.ch2_3))
 	local accepted = Registry.handlers.Accept(st, { questId = "ch2_3" })
 	check("이야기 함대전 수락 시 기존 승수 제외", accepted and S.Quest.progress(st, Q.ch2_3) == 0)
@@ -1159,16 +1161,18 @@ do
 	check("이야기 함대전 실제 새 승리만 진행", S.Quest.progress(st, Q.ch2_3) == 1)
 	local sd = S.State.new("england", 1700)
 	sd.quests.done.pr_england_4 = true
-	sd.quests.done.ch3_2 = true
-	sd.stats.duelWins = { rajaraja = 3 }
+	sd.quests.done.ch3_2=true
+	sd.portId=Q.ch3_3.portId
+	sd.stats.duelWins={rajaraja=3}
 	local duelAccepted = Registry.handlers.Accept(sd, { questId = "ch3_3" })
 	check("이야기 대결 수락 시 기존 승수 제외", duelAccepted and S.Quest.progress(sd, Q.ch3_3) == 0)
 	D.Quests.Kit.recordDuelWin(sd, "rajaraja")
 	check("이야기 대결 새 승리만 진행", S.Quest.progress(sd, Q.ch3_3) == 1)
 	local sb = S.State.new("england", 1700)
 	sb.quests.done.pr_england_4 = true
-	sb.quests.done.ch4_4 = true
-	sb.stats.storyChoices = { ch4_treaty = "permit" }
+	sb.quests.done.ch4_4=true
+	sb.portId=Q.ch4_5b.portId
+	sb.stats.storyChoices={ch4_treaty="permit"}
 	check("장 결말은 선택한 분기만 해금", S.Quest.visible(sb, Q.ch4_5b) and not S.Quest.visible(sb, Q.ch4_5a))
 	-- [제5~8장] 이야기 전용 함대전이 실제 작전표에 있고, 앞 장 결말에서 다음 장이 이어진다.
 	for _, pair in { { "ch5_3", "war_ch5" }, { "ch6_3", "war_ch6" }, { "ch7_3", "war_ch7" }, { "ch8_2", "war_ch8a" }, { "ch8_3", "war_ch8b" } } do
