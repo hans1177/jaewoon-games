@@ -21219,14 +21219,6 @@ end
 function RENDERERS.codex()
 	-- [지식 백과의 책 펼치기] 기존 검색·분류·카드 기능은 보존한다.
 	if codexField == "book" then
-		-- 같은 도감 안에서 카드 목록으로 돌아간다. 책갈피·검색·해설 상태는 유지한다.
-		add(function()
-			return mkButton(content, "지식 카드 목록으로", COLORS.leather, UDim2.new(1, -8, 0, 48), function()
-				codexField = nil
-				content.CanvasPosition = Vector2.zero
-				render()
-			end)
-		end)
 		RENDERERS.encyclopedia()
 	elseif codexField then
 		H.renderCodexField()
@@ -22473,7 +22465,7 @@ function RENDERERS.encyclopedia()
 			border.Color = gold
 			border.Thickness = 2
 			border.Parent = cover
-			local head = mkLabel(cover, if activeName then "세계 지식 · " .. activeName else "세계 지식 목차", 23, ink, true)
+			local head = mkLabel(cover, if activeName then activeName else "지식 분류", 23, ink, true)
 			head.AutomaticSize = Enum.AutomaticSize.None
 			head.Position = UDim2.fromOffset(14, 10)
 			head.Size = UDim2.new(1, -28, 0, 34)
