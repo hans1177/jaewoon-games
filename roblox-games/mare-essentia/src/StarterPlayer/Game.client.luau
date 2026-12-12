@@ -30323,11 +30323,13 @@ end
 				call("IntroCompanion", {})
 				return
 			end
-			openDlg({ speaker = who.name, role = who.role, music = "music_story_tavern", sting = "sfx_story_tavern", button = "함께 가자", companionId = who.id,
-				text = firstMateScenes[who.id] or ("(동료가 자리를 당겨 앉는다.) 항구 밖에서 배를 구하고 있어요. 제가 맡을 수 있는 일은 " .. who.role .. "입니다. 다음 포구까지 함께 가도 될까요?") },
+			openDlg({ speaker = who.name, role = who.role, music = "music_story_tavern", sting = "sfx_story_tavern",
+				button=if who.full then "주점에서 나중에 만나기" else "함께 가자",companionId = who.id,
+				text = if who.full then "배에 빈자리가 없군요. 자리를 만든 뒤 주점에 오세요. 그때도 대가는 받지 않을게요."
+					else firstMateScenes[who.id] or ("(동료가 자리를 당겨 앉는다.) 항구 밖에서 배를 구하고 있어요. 제가 맡을 수 있는 일은 " .. who.role .. "입니다. 다음 포구까지 함께 가도 될까요?") },
 				function()
 					local mine = dlg
-					local r = call("IntroCompanion", {})
+					local r = call("IntroCompanion", {deferCompanion=who.full==true})
 					-- [Studio 진단] 시작 안내가 동료 단계에서 멈추는 회차(44912240071 등)의 실제 서버 응답을 남긴다.
 					if game:GetService("RunService"):IsStudio() then
 						workspace:SetAttribute("IntroQACompanionReply", tostring(r and r.ok) .. "|" .. tostring(r and r.message))
