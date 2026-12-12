@@ -2640,6 +2640,9 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     if (image ? !['.png', '.jpg', '.jpeg'].includes(ext) : ext !== '.glb' && ext !== '.fbx') continue;
     // [원본 증빙] Cargo와 Naval 모델은 파일별 라이선스·해시 증빙을 등록 파이프라인에서 확인한다.
     const ownerFieldDerivatives = {
+      "field_amsterdam_polder.glb": {"digest":"012a087d241188ed347ac3c8bf8b84a4f1404f41557325bbb799ebf74962e555","original":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","originalDigest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"},
+      "field_amsterdam_gardens.glb": {"digest":"1dc9bfb128c8ae859607425d528d3a71bf0673f1546ab63d312c9e39aa903475","original":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","originalDigest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"},
+      "field_amsterdam_flats.glb": {"digest":"5555613eeb1b84e3b5db5c03e9ec6787ed748ea53af75266412aa41aa7a2d635","original":"roblox-games/mare-essentia/assets/terrain/field_london_chalk.glb","originalDigest":"70eab22c79ce1d6ab45f110401d2c52151f3b449b1e5167e7199158285a8e296"},
       "field_seville_alhambra.glb": {"digest":"755b450aa37926dc2e0a48a8b224792077a10c1064deb35f5a44f1109e569c8f","original":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","originalDigest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"},
       "field_dublin_cranberry.glb": {"digest":"a56e87e9269e6be47b6224aa5c56e233e55cedf2ebc335bcfa5fa0dbafe0f2d3","original":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","originalDigest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"},
       "field_seville_cathedral.glb": {"digest":"73bdfe9fcf2c0d840ec34d2bdb6b297efcc53f27daae6072ec5e9d1e9e5d5b3c","original":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","originalDigest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"},
