@@ -58,6 +58,20 @@
           "$path": "src/StarterPlayer"
         }
       }
+    },
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "LightingStyle": "Soft",
+        "PrioritizeLightingQuality": false,
+        "Technology": "Voxel"
+      },
+      "MareLegacyTone": {
+        "$className": "ColorGradingEffect",
+        "$properties": {
+          "TonemapperPreset": "Retro"
+        }
+      }
     }
   }
 }
