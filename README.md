@@ -6,10 +6,10 @@ Screenshots: 1 day Actions retention. Metadata: 7 days, full 4 runs, others 6 ru
 | Run | Type | Status | Frames | Changed files |
 |---|---|---|---:|---:|
 | [48962692044](runs/48962692044/) | deep | FAIL | 1 | 0 |
+| [48963844200](runs/48963844200/) | deep | FAIL | 1 | 0 |
 | [48963835169](runs/48963835169/) | deep | FAIL | 1 | 0 |
 | [48963644272](runs/48963644272/) | deep | FAIL | 1 | 0 |
 | [48961523228](runs/48961523228/) | autopilot | PASS | 1 | 0 |
-| [48962457632](runs/48962457632/) | deep | FAIL | 1 | 0 |
 | [48960817613](runs/48960817613/) | studio | FAIL | 0 | 0 |
 | [48958788862](runs/48958788862/) | studio | FAIL | 0 | 0 |
 | [48947486033](runs/48947486033/) | studio | FAIL | 34 | 34 |
