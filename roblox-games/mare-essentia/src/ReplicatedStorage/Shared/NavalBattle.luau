@@ -240,7 +240,7 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 	local group = lib and lib:FindFirstChild(assetGroup or "Naval")
 	local tpl = group and group:FindFirstChild(asset)
 	-- [등록된 36척 V5] 원본 로딩이 지연되면 이전 실제 선체를 사용하고, 흰 도형 임시배로 바꾸지 않는다.
-	local refitShipId = string.match(asset, "^([%w_]+)%-refit%-[%w_]+%-p[0-3]$")
+	local refitShipId = string.match(asset:gsub("%-mobile$", ""), "^([%w_]+)%-refit%-[%w_]+%-p[0-3]$")
 	local v5ShipId = string.match(asset, "^(.-)%-v5%-mobile$") or string.match(asset, "^(.-)%-v5$") or refitShipId
 	if v5ShipId and not (tpl and tpl:IsA("Model")) then
 		if refitShipId then
@@ -1227,7 +1227,7 @@ function NavalBattle.play(opts)
 			end
 		end
 		if shipId and refit and not assetGroup then
-			asset = ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds) or asset
+			asset = ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds, Pose.visualTier() <= 2) or asset
 		end
 		-- 카드 전용 모드는 기존 상태 구조의 좌표만 유지한다. 함선 메시나 프록시 파츠를 만들지 않는다.
 		local m
@@ -5936,12 +5936,25 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local spread = if swivel then 14 elseif longGun then 8 elseif mortar then 34
 			elseif style.faction == "east_asia" then 30 else 19
 		local flash = if swivel then 1.15 elseif longGun then 1.55 elseif mortar then 2.2 else 1.85
+		-- Cosmetic signatures for the fitted game asset; do not change trajectory or combat stats.
+		local fittedStyle = style.fittedCannonId
+		local fitted = if fittedStyle == "culverin" then { scale = .9, spread = .64, color = Color3.fromRGB(255, 219, 147) }
+			elseif fittedStyle == "demi" then { scale = 1.26, spread = 1.10, color = Color3.fromRGB(255, 163, 99) }
+			elseif fittedStyle == "carronade" then { scale = 1.34, spread = 1.48, color = Color3.fromRGB(255, 140, 84) }
+			elseif fittedStyle == "steam_gun" then { scale = 1.12, spread = 1.20, color = Color3.fromRGB(218, 243, 255) }
+			else nil
+		if fitted then
+			flash *= fitted.scale
+			spread *= fitted.spread
+		end
+		local flashColor = if fitted then fitted.color else theme.flash
+		local smokeColor = if fittedStyle == "steam_gun" then Color3.fromRGB(195, 219, 230) else theme.smoke
 		FX.burst(from + dir * 0.8, dir, {
-			{ tex = "fire", c0 = theme.flash, c1 = Color3.fromRGB(232, 95, 37),
+			{ tex = "fire", c0 = flashColor, c1 = Color3.fromRGB(232, 95, 37),
 				s0 = flash * 0.68, s1 = flash * 1.05, life = if swivel then 0.14 else 0.22,
 				v0 = 7, v1 = 15, spread = spread, glow = 0.9, axis = "forward",
 				n = if MOBILE_VFX then 2 else 4, a0 = 0.25, a1 = 0.72 },
-			{ tex = "spark", c0 = theme.flash, c1 = if style.faction == "lost" then theme.spark else Color3.fromRGB(255, 156, 82),
+			{ tex = "spark", c0 = flashColor, c1 = if style.faction == "lost" then theme.spark else Color3.fromRGB(255, 156, 82),
 				s0 = flash, s1 = 0.08, life = if swivel then 0.17 elseif mortar then 0.37 else 0.25,
 				v0 = if longGun then 35 else 18, v1 = if longGun then 54 else 30 + stage * 2,
 				spread = spread, glow = 1, axis = "forward",
@@ -5951,7 +5964,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				v0 = 27, v1 = if longGun then 62 else 43, spread = spread + 12,
 				glow = 1, axis = "forward",
 				n = math.floor((5 + stage * 1.6) * density), acc = Vector3.new(0, -18, 0), a0 = 0.03 },
-			{ tex = "smoke", c0 = theme.smoke, c1 = if style.faction == "lost" then theme.tracer else Color3.fromRGB(160, 151, 139),
+			{ tex = "smoke", c0 = smokeColor, c1 = if style.faction == "lost" then theme.tracer else Color3.fromRGB(160, 151, 139),
 				s0 = if mortar then 2.4 else 1.3, s1 = if mortar then 5.1 else 3.3,
 				life = if mortar then 1.8 else 1.1 + stage * 0.09, v0 = 3, v1 = 8,
 				spread = if mortar then 58 else 36, axis = "forward",
@@ -5963,7 +5976,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				v0 = 2.0, v1 = 4.3, spread = 68, axis = "forward",
 				n = if (Pose.visualTier() <= 2) then 2 else 4, a0 = 0.67,
 				drag = 2.7, acc = Vector3.new(0, 4, 0) },
-		}, { color = theme.flash, bright = if (Pose.visualTier() <= 2) then 1.65 else 2.5 + stage * 0.27,
+		}, { color = flashColor, bright = if (Pose.visualTier() <= 2) then 1.65 else 2.5 + stage * 0.27,
 			range = if mortar then 25 else 19, dur = if swivel then 0.12 else 0.23 })
 		if (longGun or mortar) and not (Pose.visualTier() <= 2) then
 			FX.burst(from + dir * 3.2, dir, {
@@ -6671,6 +6684,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 		-- [포탄 비행] 발사 시 확정된 방향 벡터를 비행·피격 연출에서 재사용한다.
 		local flightDelta = to - from
+		if shooter == me and opts.shipRefit and opts.shipRefit.cannonId then
+			style = table.clone(style)
+			style.fittedCannonId = opts.shipRefit.cannonId
+		end
 		FX.muzzle(from, flightDelta.Unit, style, nc)
 		-- [실제 포구 반동] 발사한 승인 선체 메시의 포격 방향만 기록한다. 속도·피해·장전은 변경하지 않는다.
 		if shooter then
@@ -7642,9 +7659,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 									caption.TextScaled = true
 									caption.TextWrapped = true
 									reveal.Activated:Once(function()
-										local artId = AssetIds[cardArtworkKey(rewardCard)]
-										reveal.Image = if artId then "rbxassetid://" .. tostring(artId) else ""
-										caption.Text = if korean then rewardCard.name else rewardCard.nameEn or rewardCard.name
+										-- 보상 앞면에는 지급된 카드 자신의 등록 원화만 사용한다.
+										local art = CardArt[rewardId]
+										local name = if korean then rewardCard.name else rewardCard.nameEn or rewardCard.name
+										reveal.Image = if art then art.image else ""
+										caption.Text = if art then name else name .. (if korean then " · 원화 준비 중" else " · Artwork pending")
 										Sfx.play("sfx_card_deal", 0.6, 1, "sfx_book_turn")
 									end)
 								end

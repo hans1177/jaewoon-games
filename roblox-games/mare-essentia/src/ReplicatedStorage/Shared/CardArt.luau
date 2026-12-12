@@ -44,6 +44,14 @@ local ApprovedEuropeanArt: { [string]: boolean } = {
 	eu_33 = true,
 	eu_43 = true,
 }
+-- 직접 제작한 의뢰 지식 원화. 기존 위키 자동 수집 출처와 혼동하지 않는다.
+local OriginalQuestArt: { [string]: boolean } = {
+	geo_pirate_waters = true,
+	relic_ship_log = true,
+	phy_lens_grinding = true,
+	che_air_pump = true,
+	phy_safety_valve = true,
+}
 for key, assetId in AssetIds do
 	local cardId = string.match(key, "^CardArt/(.+)$")
 	if cardId and not Art[cardId] and (not string.match(cardId, "^eu_%d%d$") or ApprovedEuropeanArt[cardId]) then
@@ -55,10 +63,11 @@ for key, assetId in AssetIds do
 			and cardNumber ~= nil and cardNumber >= 1 and cardNumber <= 30
 		Art[cardId] = {
 			image = "rbxthumb://type=Asset&id=" .. tostring(assetId) .. "&w=420&h=420",
-			credit = if c then c.credit .. " (" .. c.license .. ")"
+			credit = if OriginalQuestArt[cardId] then "Mare Essentia 프로젝트 자체 제작 원화"
+				elseif c then c.credit .. " (" .. c.license .. ")"
 				elseif originalRegional then "Mare Essentia 자체 제작 5대륙 카드 원화"
 				else "위키백과 (수정함)",
-			license = if c then c.license elseif originalRegional then "PROJECT_ORIGINAL_ART" else "see credit",
+			license = if OriginalQuestArt[cardId] or (originalRegional and not c) then "PROJECT_ORIGINAL_ART" elseif c then c.license else "see credit",
 		}
 	end
 end
