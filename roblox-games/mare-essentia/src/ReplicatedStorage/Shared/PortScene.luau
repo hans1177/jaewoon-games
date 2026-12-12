@@ -5319,6 +5319,53 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		end
 		return false
 	end
+	-- [후속 산업·학술 시설] 주택을 짓기 전에 기존 필지 예약에서 독립 구획을 확보한다.
+	-- 뒤에서 고정 좌표로 겹쳐 짓던 시설도 동일한 도로·광장·왕궁·랜드마크·주거 규칙을 사용한다.
+	do
+		local plots = { tech = {}, industry = {} }
+		info.lateBuildingPlots = plots
+		local techModels = { crop_rotation = true, guild_accounting = true, navigation_charts = true,
+			public_schools = true, glassmaking = true, quarantine = true, merchant_banking = true,
+			steam_pumping = true, scientific_farming = true, civic_hospitals = true,
+			industrial_metallurgy = true, international_banking = true }
+		local techCount, seenTech, industryCount = 0, 0, 0
+		local rows = info.sim and info.sim.technology and info.sim.technology.rows or {}
+		for index = #rows, 1, -1 do
+			local row = rows[index]
+			if row.status == "adopted" and (techModels[row.id] or row.id == "dry_dock") then
+				if seenTech >= 8 then break end
+				seenTech += 1
+				if row.id ~= "dry_dock" then techCount += 1 end
+			end
+		end
+		for _, industry in ipairs(info.sim and info.sim.industries or {}) do
+			if (tonumber(industry.stage) or 0) >= 2 then industryCount += 1 end
+		end
+		industryCount = math.min(industryCount, if game:GetService("UserInputService").TouchEnabled then 3 else 6)
+		for _, group in { { "tech", techCount, 29 }, { "industry", industryCount, 25 } } do
+			for index = 1, group[2] do
+				local half = group[3]
+				local found
+				-- 외곽의 기존 지면 안에서만 선택한다. 같은 시드·단계는 같은 후보 순서를 유지한다.
+				for _, z in { -192, 192, -260, 260, -330, 330, -398, 398 } do
+					if found then break end
+					for _, x in { -92, -158, -224, -290, -356, -422 } do
+						if x - half < -475 or math.abs(z) + half > 440 or onStreet(x, half) then continue end
+						local road = false
+						for _, lane in laneCenters do
+							if math.abs(math.abs(z) - lane) < half + laneWidth * 0.5 + 2 then road = true; break end
+						end
+						if not road and not reserved(x, z, half, half) then
+							found = Vector3.new(x, 0, z)
+							table.insert(placedLots, { X = x, Z = z, H = half, HX = half, HZ = half, kind = group[1] })
+							break
+						end
+					end
+				end
+				plots[group[1]][index] = found or false
+			end
+		end
+	end
 	-- [실물경제 마을] 기존 생산·시설 저장값으로 실제 공개형 작업장/실내를 만든다.
 	-- 신규 도형이나 독립 경제를 만들지 않고 승인된 Kenney 건축 메시와 가구만 배치한다.
 	do
@@ -12856,16 +12903,20 @@ function PortScene.build(info, onFacility)
 			industrial_metallurgy = { "Town", "watermill", 28 },
 			international_banking = { "Town", "house", 24 },
 		}
-		local shown = 0
+		local shown, reservedTech = 0, 0
 		for idx = #techRows, 1, -1 do
 			local node = techRows[idx]
 			if node.status == "adopted" and models[node.id] and shown < 8 then
 				local model = models[node.id]
-				local col = shown % 4
-				local row = math.floor(shown / 4)
-				local at = Vector3.new(-232 - row * 31, 0, -111 + col * 74)
-				-- 건선거는 기존 부둣가 바깥에 놓고, 다른 기술은 서쪽 산업지구에서 발전시킨다.
-				if node.id == "dry_dock" then at = Vector3.new(72, 0, -137) end
+				local at
+				if node.id == "dry_dock" then
+					-- 건선거는 기존 부두 전용 자리 유지.
+					at = Vector3.new(72, 0, -137)
+				else
+					reservedTech += 1
+					at = info.lateBuildingPlots and info.lateBuildingPlots.tech[reservedTech]
+					if not at then shown += 1; continue end
+				end
 				local body
 				if node.id == "civic_hospitals" and culture == REGION[info.portId] and sceneLevel >= 3 then
 					-- 기존 의료 기술 필지에서 4단계 대병원을 우선하고, 없으면 3단계 의원을 유지한다.
@@ -12916,8 +12967,8 @@ function PortScene.build(info, onFacility)
 	for _, industry in ipairs((info.sim and info.sim.industries) or {}) do
 		if (tonumber(industry.stage) or 0) >= 2 and industryLot < industryBudget then
 			industryLot += 1
-			local row, col = math.floor((industryLot - 1) / 4), (industryLot - 1) % 4
-			local at = Vector3.new(-175 + col * 35, 0, -280 - row * 40)
+			local at = info.lateBuildingPlots and info.lateBuildingPlots.industry[industryLot]
+			if not at then continue end
 			local materialClass = Chains.ClassOf[industry.source]
 			local brand = Chains.BrandById[industry.id]
 			local recipe = brand and Chains.ById[brand.recipe]
