@@ -5657,7 +5657,10 @@ test('메뉴 글꼴과 실제 화물 막대 및 화면 비율별 탭 폭을 검�
       assert.ok(start>=offset && end<=offset+viewport);
     }
   }
-  assert.match(source,/H\.menuCargoFill\.Size = UDim2\.fromScale\(cargoRatio, 1\)/);
+  assert.match(source,/H\.menuCargoCount\.Text = string\.format\("%d\/%d", ship\.cargoUsed, ship\.cargoCapacity\)/);
+  assert.match(source,/H\.menuCoinsCount\.Text = H\.commas\(p\.coins\)/);
+  assert.match(source,/H\.menuStatusLabel\.BackgroundTransparency = 1/);
+  assert.doesNotMatch(source,/MenuCargoTrack/);
   assert.doesNotMatch(source,/보급 %d개 · 석탄 %d개 · 해금된 항로 확인/);
 });
 
