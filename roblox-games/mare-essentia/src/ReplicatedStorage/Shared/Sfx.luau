@@ -50,7 +50,28 @@ local ambient = {}
 local ambientRetries = {} -- 환경 전환 시 이전 로딩 복구 예약을 즉시 해제한다.
 local ambientKey = nil -- 같은 항구 화면을 다시 그릴 때 환경음을 중복 재생하지 않는다
 local lastPlayed = {}
-local loadingEffects = {} -- [모바일 지연 로딩] 같은 효과음 미로딩 객체는 한 개만 유지한다.
+local loadingEffects = {} -- 같은 효과음 미로딩 객체는 한 개만 유지한다.
+local activeEffects = {}
+local activeEffectCount = 0
+-- 기존 등록된 소리만 용도에 맞춰 대체한다. 배경음이나 관계없는 문 소리로 대체하지 않는다.
+local EFFECT_FALLBACK = {
+	sfx_naval_cannon = "sfx_cannon", sfx_naval_hull_hit = "sfx_hit",
+	sfx_naval_wood = "sfx_creak", sfx_naval_ram = "sfx_creak",
+	sfx_naval_splash = "sfx_splash", sfx_naval_sink = "sfx_splash",
+	sfx_boarding_draw = "sfx_metal_clash", sfx_boarding_slash = "sfx_card_swing",
+	sfx_card_blade = "sfx_metal_clash", sfx_card_swing = "sfx_boarding_slash",
+	sfx_card_volley = "sfx_rope_release", sfx_card_fire = "sfx_cannon",
+	sfx_card_armor = "sfx_metal_clash", sfx_card_ring = "sfx_bell",
+	sfx_card_spell = "sfx_card_magic", sfx_card_coin = "sfx_coin",
+	sfx_card_place = "sfx_book_turn", sfx_card_deal = "sfx_book_turn",
+	sfx_card_page = "sfx_book_turn", sfx_ui_select = "sfx_click",
+	sfx_ui_confirm = "sfx_click", sfx_quest_accept = "sfx_contract_stamp",
+	sfx_quest_reward = "sfx_coin", sfx_quest_book_close = "sfx_book_turn",
+	sfx_treasure_chest = "sfx_creak", sfx_cargo_drop = "sfx_creak",
+	sfx_sail_fabric = "sfx_sail", sfx_deck_step_alt = "sfx_deck_step",
+	sfx_skill_evade = "sfx_sail_fabric", sfx_skill_rapid = "sfx_naval_cannon",
+	sfx_story_storm = "sfx_ambience_storm",
+}
 
 local function make(name, parent)
 	local id = IDS[name]
@@ -93,56 +114,67 @@ local function make(name, parent)
 	return s
 end
 
--- 효과음 한 번 (같은 소리는 너무 자주 겹치지 않게 0.05초 간격)
+-- 효과음: 즉시 재생하되 모바일 동시 재생량과 오래된 로딩 요청을 제한한다.
 function Sfx.play(name, volume, speed, fallback)
-	if not sfxOn then
-		return
-	end
-	-- 기존 승인 자산만 사용하고, 실패한 효과음은 기존 대체 자산으로 재생한다.
-	if not IDS[name] or (broken[name] and os.clock() < broken[name]) then
-		name = fallback
-	end
-	if not name or not IDS[name] or (broken[name] and os.clock() < broken[name]) then
-		return
-	end
+	if not sfxOn or type(name) ~= "string" then return end
 	local now = os.clock()
-	if lastPlayed[name] and now - lastPlayed[name] < 0.05 then
+	local backup = if fallback == false then nil else (fallback or EFFECT_FALLBACK[name])
+	if not IDS[name] or (broken[name] and now < broken[name]) then
+		name, backup = backup, nil
+	end
+	if not name or not IDS[name] or (broken[name] and now < broken[name]) then return end
+	if lastPlayed[name] and now - lastPlayed[name] < 0.05 then return end
+	local waiting = loadingEffects[name]
+	if waiting and waiting.Parent and not waiting.IsLoaded then
+		-- 원본 다운로드 중에도 이미 등록된 다른 효과음은 사용 가능하다.
+		if backup and backup ~= name then Sfx.play(backup, volume, speed, false) end
 		return
 	end
-	-- [모바일 느린 로딩] 소리 하나가 막혔다고 매 연타마다 미로딩 Sound를 새로 쌓지 않는다.
-	-- 로드가 끝나면 같은 음원의 이후 타격은 정상적인 다중 재생으로 복귀한다.
-	local waiting = loadingEffects[name]
-	if waiting and waiting.Parent and not waiting.IsLoaded then return end
 	if waiting then loadingEffects[name] = nil end
+	if activeEffectCount >= 24 or (activeEffects[name] or 0) >= 3 then return end
 	lastPlayed[name] = now
 	local s = make(name, sfxGroup)
 	if not s then return end
+	activeEffectCount += 1
+	activeEffects[name] = (activeEffects[name] or 0) + 1
 	if volume then s.Volume = volume end
 	s.PlaybackSpeed = speed or (0.96 + math.random() * 0.08)
-	if not s.IsLoaded then
-		loadingEffects[name] = s
-		s.Loaded:Once(function()
-			if loadingEffects[name] == s then loadingEffects[name] = nil end
-			if s.Parent and sfxOn and not s.Playing then s:Play() end
-		end)
-	end
-	s:Play()
+	local cleanupTimeout, lateTimeout
+	local expired = false
 	s.Ended:Once(function()
-		if loadingEffects[name] == s then loadingEffects[name] = nil end
-		if s.Parent then s:Destroy() end
-	end)
-	-- [지연 로딩 복구] 이전 12초 타이머는 파일이 12초 뒤 도착하기 전에
-	-- 객체를 삭제해 첫 모바일 효과음이 영구히 들리지 않게 했다.
-	-- 최대 34초만 유지하며, 로딩 중에는 같은 효과음 한 개만 상주한다.
-	local cleanupTimeout
-	cleanupTimeout = task.delay(math.max(34, s.TimeLength + 1), function()
-		cleanupTimeout = nil
-		if loadingEffects[name] == s then loadingEffects[name] = nil end
 		if s.Parent then s:Destroy() end
 	end)
 	s.Destroying:Once(function()
 		if cleanupTimeout then task.cancel(cleanupTimeout); cleanupTimeout = nil end
+		if lateTimeout then task.cancel(lateTimeout); lateTimeout = nil end
 		if loadingEffects[name] == s then loadingEffects[name] = nil end
+		activeEffectCount = math.max(0, activeEffectCount - 1)
+		local left = (activeEffects[name] or 1) - 1
+		activeEffects[name] = if left > 0 then left else nil
+	end)
+	if s.IsLoaded then
+		s:Play()
+	else
+		loadingEffects[name] = s
+		-- 첫 로딩은 계속 진행시키되 이미 끝난 공격이나 버튼 클릭을 뒤늦게 재생하지 않는다.
+		s.Loaded:Once(function()
+			if loadingEffects[name] == s then loadingEffects[name] = nil end
+			if lateTimeout then task.cancel(lateTimeout); lateTimeout = nil end
+			if not s.Parent then return end
+			if expired or not sfxOn then s:Destroy(); return end
+			s:Play()
+		end)
+		lateTimeout = task.delay(0.8, function()
+			lateTimeout = nil
+			if not s.Parent or s.IsLoaded then return end
+			expired = true
+			if backup and backup ~= name and sfxOn then Sfx.play(backup, volume, speed, false) end
+		end)
+	end
+	-- 로딩 실패 진단은 기존 12초 흐름을 유지하고 소리 객체만 정리한다.
+	cleanupTimeout = task.delay(math.max(34, s.TimeLength / math.max(0.1, s.PlaybackSpeed) + 2), function()
+		cleanupTimeout = nil
+		if s.Parent then s:Destroy() end
 	end)
 end
 
@@ -150,7 +182,8 @@ end
 -- 방문 시설(탭)별 입장 소리: 교역소·조선소·항구·서고·선장실 등에서 장소 느낌이 나게 한다.
 -- 나중에 오는 소리는 task.delay 로 겹치지 않게 늘어놓는다. 등록 전인 소리는 play 가 알아서 건너뛴다.
 local FACILITY_CUES = {
-	trade = { { "sfx_bell", 0.5 }, { "sfx_coin_pouch", 0.55, 0.25 } },
+	trade = { { "sfx_bell", 0.4 }, { "sfx_coin_pouch", 0.4, 0.25 } },
+	market = { { "sfx_contract_stamp", 0.35 }, { "sfx_coin_pouch", 0.3, 0.25 } },
 	yard = { { "sfx_workshop_chop", 0.45 }, { "sfx_rope_pull", 0.35, 0.3 } },
 	harbor = { { "sfx_rope_release", 0.35 }, { "sfx_gull", 0.3, 0.2 } },
 	scholar = { { "sfx_book_turn", 0.35 }, { "sfx_quest_book_close", 0.25, 0.4 } },
@@ -159,11 +192,13 @@ local FACILITY_CUES = {
 	route = { { "sfx_sail_fabric", 0.3 }, { "sfx_waves", 0.2, 0.2 } },
 	cards = { { "sfx_card_deal", 0.45, 0, "sfx_book_turn" }, { "sfx_card_page", 0.35, 0.3, "sfx_book_turn" } },
 	gwent = { { "sfx_card_deal", 0.5, 0, "sfx_book_turn" } },
-	status = { { "sfx_equipment_wear", 0.3 } },
+	status = { { "sfx_ship_cabin_door", 0.35 }, { "sfx_book_turn", 0.24, 0.3 } },
 	crew = { { "sfx_ship_cabin_door", 0.3 } },
 	recruit = { { "sfx_ship_cabin_door", 0.3 }, { "sfx_deck_step", 0.2, 0.3 } },
 	tech = { { "sfx_book_turn", 0.3 }, { "sfx_workshop_chop", 0.2, 0.4 } },
 	codex = { { "sfx_book_turn", 0.3 } },
+	encyclopedia = { { "sfx_book_turn", 0.3 } },
+	diplomacy = { { "sfx_contract_stamp", 0.3 }, { "sfx_book_turn", 0.22, 0.3 } },
 	map = { { "sfx_chart_unfold", 0.3 } },
 	explore = { { "sfx_chart_unfold", 0.25 }, { "sfx_gull", 0.2, 0.3 } },
 	battle = { { "sfx_metal_clash", 0.35 } },
@@ -274,7 +309,9 @@ task.spawn(function()
 	local ContentProvider = game:GetService("ContentProvider")
 	local priority = { "music_harbor", "music_sea", "music_battle", "sfx_wind", "sfx_waves",
 		"sfx_card_swing", "sfx_rope_release", "sfx_card_volley", "sfx_card_fire",
-		"sfx_hit", "sfx_metal_clash", "sfx_click" }
+		"sfx_hit", "sfx_metal_clash", "sfx_click", "sfx_naval_cannon", "sfx_naval_hull_hit",
+		"sfx_naval_splash", "sfx_boarding_slash", "sfx_ui_select", "sfx_ui_confirm",
+		"sfx_quest_accept", "sfx_quest_reward", "sfx_card_deal", "sfx_deck_step" }
 	for _, name in priority do
 		local id = IDS[name]
 		if id then
