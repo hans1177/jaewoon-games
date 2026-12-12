@@ -1,5 +1,7 @@
 # 보스(두목·신화 괴물) 지시서 — 단계·스킬·모션·체력·액션
 
+> 전장 배경은 아래 보스 기획의 수량을 따라 일괄 제작하지 않는다. 실제 이야기 단계가 전투를 요구할 때만 [이야기별 전장 배경 제작·연결 규칙](STORY_CAUSALITY.md#7-이야기별-전장-배경-제작-및-연결)을 적용하고, 같은 장소의 기존 배경을 우선 사용한다.
+
 > 2026-11-28 오너: "모든 지상·해상 퀘스트 보스몹 보스답게 페이즈·스킬·모션·피통·액션 다양하게 구성. 쉽게 안 죽게."
 > 코드: 지상 `FieldScene.luau`(`bossSkillTick`·두목 단계), 수치 `ActionCombat.luau`(`DEFS.boss`) / 해상 `Bosses.luau`(신화 괴물 수치·스킬) + `Skills.luau` + 실시간 해전 `NavalBattle.luau`.
 > 몬스터 3D 모델·뼈대·움직임은 `discoveries/ANIMAL_RIG_MOTION.md`, 드롭박스 `Monsters/<이름>.glb`.
