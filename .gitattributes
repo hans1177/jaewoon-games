@@ -39,6 +39,7 @@ roblox-games/mare-essentia/assets/people/*.fbx -filter -diff -merge -text
 # 기존 자체 합성/LFS 음원은 변환하지 않으며 기존 ID와 저장을 보호한다.
 roblox-games/mare-essentia/audio/out/music_pirate.ogg -filter -diff -merge -text
 roblox-games/mare-essentia/audio/out/music_region_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/music_nation_*.ogg -filter -diff -merge -text
 roblox-games/mare-essentia/audio/out/music_story_*.ogg -filter -diff -merge -text
 roblox-games/mare-essentia/audio/out/music_history_*.ogg -filter -diff -merge -text
 roblox-games/mare-essentia/audio/out/music_wonder_*.ogg -filter -diff -merge -text
