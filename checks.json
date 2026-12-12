@@ -1,29 +1,29 @@
 {
-  "runId": "48965054790",
-  "kind": "autopilot",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
-  "scriptSha256": "0927cb92f2a04c5ba643db4bb133750c988a61fed06b91af10c16cae43b35251",
+  "runId": "48965905218",
+  "kind": "studio",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
+  "scriptSha256": "82607ec44c19bafb7e5afa95da7deee159bfa82a00ca294e070a33e49ffb0f3d",
   "portBatch": null,
-  "sourceRevision": "4496a7a61f9353accc6a11e4be0103357ef934d5",
+  "sourceRevision": "c6b28d7ca990226f9e060eb3aa451512fe0a610a",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-48965054790",
+    "name": "studio-frames-48965905218",
     "retentionDays": 1,
-    "runId": "48965054790"
+    "runId": "48965905218"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "4496a7a61f9353accc6a11e4be0103357ef934d5",
+  "mainShaAtArchive": "c6b28d7ca990226f9e060eb3aa451512fe0a610a",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 5,
-    "completedSteps": 5,
-    "plannedClicks": 0,
-    "successfulClicks": 0,
+    "plannedSteps": 17,
+    "completedSteps": 17,
+    "plannedClicks": 1,
+    "successfulClicks": 1,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 1,
-    "capturedFrames": 1,
+    "plannedFrames": 4,
+    "capturedFrames": 4,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "4496a7a61f9353accc6a11e4be0103357ef934d5",
+    "sourceRevision": "c6b28d7ca990226f9e060eb3aa451512fe0a610a",
     "exactScript": false,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -396,18 +396,16 @@
     {
       "step": 1,
       "type": "luau",
-      "name": "autopilot-health",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "capture",
-      "name": "ap_game",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "ap_game-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 3,
@@ -418,42 +416,209 @@
     },
     {
       "step": 4,
+      "type": "capture",
+      "name": "f0_environment",
+      "status": "PASS",
+      "screenshots": [
+        "f0_environment-0.jpg"
+      ]
+    },
+    {
+      "step": 5,
       "type": "luau",
-      "name": "autopilot-health-2",
+      "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "capture",
+      "name": "f1_start",
+      "status": "PASS",
+      "screenshots": [
+        "f1_start-0.jpg"
+      ]
+    },
+    {
+      "step": 8,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "capture",
+      "name": "f2_later",
+      "status": "PASS",
+      "screenshots": [
+        "f2_later-0.jpg"
+      ]
+    },
+    {
+      "step": 11,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "click_from_luau",
+      "name": "field_ultimate",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "capture",
+      "name": "f3_single_support",
+      "status": "PASS",
+      "screenshots": [
+        "f3_single_support-0.jpg"
+      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "ap_game-0.jpg",
-      "sha256": "dd43637714cda0e4ecfa6fd9f289272261e3e2b3797a7d28096e8b18428a8cc4",
-      "comparison": "SAME_BYTES",
+      "name": "f0_environment-0.jpg",
+      "sha256": "a901964c73971d19578cf267cb3719fcb77aaf98a084f24aff508b2d6516fd24",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
       "baseline": {
-        "runId": "48961523228",
-        "name": "ap_game-0.jpg",
-        "sha256": "dd43637714cda0e4ecfa6fd9f289272261e3e2b3797a7d28096e8b18428a8cc4",
+        "runId": "48941480593",
+        "name": "f0_environment-0.jpg",
+        "sha256": "7fb0f93bb30a5eb693b67262a1070fa7fc8b0d5c27e1442494f81cfecf962d5e",
         "width": 1311,
         "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48961523228"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48941480593"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48965054790"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48965905218"
+    },
+    {
+      "name": "f1_start-0.jpg",
+      "sha256": "24ec27fa26136950dd00e17a846820fb258c12cf4ed11a21116c2e19450e4427",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 490,
+      "baseline": {
+        "runId": "48941480593",
+        "name": "f1_start-0.jpg",
+        "sha256": "39ac7cd9a8ea6a7ca8b01eae793b68d37aadacbc3b2d340ffbf7692f8f1eb266",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48941480593"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48965905218"
+    },
+    {
+      "name": "f2_later-0.jpg",
+      "sha256": "a309a893d6b42bfd1e69fe9f403deebed016577e5d4747aaa6cd1185f0d1caba",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 490,
+      "baseline": {
+        "runId": "48941480593",
+        "name": "f2_later-0.jpg",
+        "sha256": "7155d000fd322905115326fec6feeca6ffdc7e6a29dde51b58e6145ad8e2f39b",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48941480593"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48965905218"
+    },
+    {
+      "name": "f3_single_support-0.jpg",
+      "sha256": "c76e318724158f651e18b8c7167d229da3b258fc7910a2042cce40a5c1a7e296",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 490,
+      "baseline": {
+        "runId": "48941480593",
+        "name": "f3_single_support-0.jpg",
+        "sha256": "c329e9ebb6353ae95212d8db5107b87ca56740cb37d5382ad90e0d6149d08bc7",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48941480593"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48965905218"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 1,
+    "checked": 4,
     "invalid": 0,
-    "uniqueImages": 1,
+    "uniqueImages": 4,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "ap_game-0.jpg",
-        "bytes": 143777,
+        "name": "f0_environment-0.jpg",
+        "bytes": 197506,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "f1_start-0.jpg",
+        "bytes": 180436,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "f2_later-0.jpg",
+        "bytes": 199444,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "f3_single_support-0.jpg",
+        "bytes": 209084,
         "width": 1311,
         "height": 490,
         "status": "PASS"
@@ -462,5 +627,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "48961523228"
+  "previousRunId": "48941480593"
 }
