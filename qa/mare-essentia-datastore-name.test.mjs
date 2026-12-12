@@ -3104,7 +3104,7 @@ test('성체 말과 주요 가축의 크기·품종색은 항구와 탐험이 �
  assert.match(scene,/m:SetAttribute\("AnimalCoatIndex", coatIndex\)/);
  assert.match(scene,/local textured = \(p:IsA\("MeshPart"\) and p\.TextureID ~= ""\) or surfaceHasColorMap\(sa\)/);
  assert.match(scene,/if not textured and not detail then/);
- assert.match(scene,/local scale = if isAnimal or distantBackdrop then m:GetScale\(\) \* ratio else ratio/);
+ assert.match(scene,/local scale = m:GetScale\(\) \* ratio/);
  assert.match(scene,/if math\.abs\(actualAxis - desiredSize\) > desiredSize \* 0\.2 then/);
  assert.match(field,/local PortBuildings = require\(script\.Parent:WaitForChild\("PortBuildings"\)\)/);
  assert.match(field,/local sizes = PortBuildings\.AnimalVisual/);
@@ -4392,7 +4392,7 @@ test('항구 원경 절벽과 언덕은 원본 배율로 목표 폭을 맞추고
   assert.equal(isBackdrop(false,61,'Town','cliff-large-stone'),false);
   assert.equal(isBackdrop(false,80,'Castle','ground-hills'),true);
   assert.match(importer,/not isAnimal and not distantBackdrop and \(ratio < 0\.01 or ratio > 100\)/);
-  assert.match(importer,/if isAnimal or distantBackdrop then m:GetScale\(\) \* ratio else ratio/);
+  assert.match(importer,/local scale = m:GetScale\(\) \* ratio/);
   assert.match(importer,/distantBackdrop and kind == "Terrain" and string\.sub\(asset, 1, 6\) == "cliff-"/);
   assert.match(importer,/math\.clamp\(desiredSize \* 0\.28, 24, 52\)/);
   assert.match(importer,/desiredSize = math\.min\(desiredSize, axis \* reliefHeightLimit \/ ext\.Y\)\s+ratio = desiredSize \/ axis/);
@@ -5448,11 +5448,11 @@ test('Mare building trim preserves original roof and window materials and fits d
   const importer=scene.slice(scene.indexOf('local function importedModel('),scene.indexOf('-- 등불:'));
   assert.match(importer,/if tint and not architecture and not preserveArchitectureTexture then/);
   assert.match(importer,/local groundArchitecture = kind == "Town" and/);
-  assert.match(importer,/solid == true and \(asset:find\("house", 1, true\) ~= nil or asset == "eastasia-base"\)/);
+  assert.match(importer,/solid == true and \(asset:find\("house", 1, true\) ~= nil or asset == "eastasia-base"\s+or asset:find\("_bld_", 1, true\) ~= nil or asset:find\("_landmark_full", 1, true\) ~= nil\)\)/);
   assert.match(importer,/or asset == "eastasia-stairs" or asset == "eastasia-column-base"/);
   assert.match(importer,/if isAnimal or groundArchitecture then/);
   assert.match(importer,/piece:IsA\("BasePart"\) and piece.Transparency < 0\.98/);
-  assert.match(importer,/if visibleBottomY < math\.huge then visibleBottomY else center\.Position\.Y - size\.Y \/ 2/);
+  assert.match(importer,/if visibleBottomY < math\.huge then visibleBottomY else center\.Position\.Y - \(math\.abs\(center\.RightVector\.Y\) \* size\.X\s+\+ math\.abs\(center\.UpVector\.Y\) \* size\.Y \+ math\.abs\(center\.LookVector\.Y\) \* size\.Z\) \* 0\.5/);
   assert.match(importer,/CFrame\.new\(bottomPosition - bottom\) \* m:GetPivot\(\)/);
   const lower=(y,axis,half)=>y-axis.reduce((v,n,i)=>v+Math.abs(n)*half[i],0);
   assert.equal(lower(7,[0,1,0],[2,3,4]),4);
