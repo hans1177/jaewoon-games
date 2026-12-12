@@ -650,14 +650,10 @@ function DeckBuilder.build(parent, ctx)
 	gl.Parent = gridScroll
 	local function layoutCardGrid()
 		local width = math.max(1, gridScroll.AbsoluteSize.X - gridScroll.ScrollBarThickness)
-		local columns = math.clamp(math.floor((width + 8) / 102), 1, 7)
-		local fitWidth = math.floor((width - (columns - 1) * 8) / columns)
-		local fitTwoRows = math.floor((gridScroll.AbsoluteSize.Y - 8) * 0.35)
-		local fitOneRow = math.floor((gridScroll.AbsoluteSize.Y - 8) * 0.70)
-		local cell = math.min(fitWidth, fitOneRow, math.max(74, fitTwoRows))
-		if cell < 1 then return end
+		local columns = CardTheme.collectionColumns(width)
+		local cell = math.max(1, math.min(175, math.floor((width - (columns - 1) * 8) / columns)))
 		gl.FillDirectionMaxCells = columns
-		gl.CellSize = UDim2.fromOffset(cell, math.floor(cell * 10 / 7))
+		gl.CellSize = UDim2.fromOffset(cell, math.floor(cell / CardTheme.cardRatio))
 	end
 	gridScroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutCardGrid)
 	layoutCardGrid()
@@ -1076,10 +1072,10 @@ function DeckBuilder.build(parent, ctx)
 	detailTitle.ZIndex = 3
 	detailTitle.Position = UDim2.fromScale(0.05, 0.41)
 	detailTitle.Size = UDim2.fromScale(0.90, 0.12)
-	local effect = text(detail, "", 13, SEPIA, false)
+	local effect = text(detail, "", 16, SEPIA, true)
 	effect.ZIndex = 3
 	effect.Position = UDim2.fromScale(0.05, 0.54)
-	effect.Size = UDim2.new(0.90, 0, 0.42, -49)
+	effect.Size = UDim2.new(0.90, 0, 0, 29)
 	effect.TextYAlignment = Enum.TextYAlignment.Top
 	effect.TextTruncate = Enum.TextTruncate.AtEnd
 	local enlist = button(detail, "편입", SAVE, 16, function()
@@ -1097,6 +1093,15 @@ function DeckBuilder.build(parent, ctx)
 	enlist.Position = UDim2.fromScale(0.08, 0.96)
 	enlist.Size = UDim2.new(0.84, 0, 0, 44)
 	captionAboveArt(enlist, buttonArt(enlist, "ui_button_ink"))
+	local detailsButton = button(detail, "자세히", PANEL2, 14, function()
+		if selectedCard then Gallery.showDetail(ctx.galleryCtx, selectedCard) end
+	end)
+	detailsButton.Name = "CardFullRules"
+	detailsButton.AnchorPoint = Vector2.new(0, 1)
+	detailsButton.Position = UDim2.new(0.08, 0, 0.96, -49)
+	detailsButton.Size = UDim2.new(0.84, 0, 0, 36)
+	detailsButton.ZIndex = 5
+	detailsButton.Visible = false
 	local function selectCard(id)
 		local strokes = if selectedTab == "deck" then formationStrokes else tileStrokes
 		local prior = selectedCard and strokes[selectedCard]
@@ -1114,14 +1119,10 @@ function DeckBuilder.build(parent, ctx)
 		local preview = if d then BC.playerDeck(nil, BC.seeded(1), book.faction, { ids = { id }, tier = book.tier, leader = book.leader }) else {}
 		local card = preview[1]
 		local knowledge = if card and not card.hero and not card.special then ((book.bonus or {})[card.row] or 0) else 0
-		detailTitle.Text = if not d then "카드를 골라요" elseif d.special then d.name else
-			string.format("%s · 기초 %d점", d.name, (card and card.power or 0) + knowledge)
-		if vault and d then
-			local lane = if BC.Specials[id] then "전술" elseif BC.lane(d) == "melee" then "전열" else "후열"
-			effect.Text = string.format("보유 %d장 · %s\n%s", owned, lane, d.text or d.lore or "")
-		else
-			effect.Text = if d then d.text or "" else ""
-		end
+		detailTitle.Text = if d then d.name else "카드를 골라요"
+		local lane = if d and not d.special then BC.lane(d) else nil
+		effect.Text = if d then CardTheme.cardLine(d, lane, if card and card.power then card.power + knowledge else d.power) else ""
+		detailsButton.Visible = d ~= nil and not vault
 		effect.TextColor3 = if vault or selectedTab == "deck" then INK else SEPIA
 		detailTitle.TextColor3 = effect.TextColor3
 		local count = if id then ctx.getWant()[id] or 0 else 0
@@ -1133,7 +1134,7 @@ function DeckBuilder.build(parent, ctx)
 		local wide = body.AbsoluteSize.X >= 530
 		local formation = selectedTab == "deck"
 		local vault = selectedTab == "collection" and not addingToFormation
-		local showFormationDetail = body.AbsoluteSize.X >= 590 and formation
+		local showFormationDetail = body.AbsoluteSize.X >= 940 and body.AbsoluteSize.Y >= 420 and formation
 		local showVaultDetail = wide and vault and state.filter ~= "crew"
 		local charcoal = Color3.fromRGB(24, 34, 44)
 		left.BackgroundColor3 = if vault then charcoal else PANEL
@@ -1265,7 +1266,7 @@ function DeckBuilder.build(parent, ctx)
 			trim.ZIndex = 2
 			trim.Parent = tile
 		end
-		local nm = text(tile, if owned > 0 then d.name else "???", 14, Color3.fromRGB(255, 237, 188), true)
+		local nm = text(tile, if owned > 0 then d.name else "???", 16, Color3.fromRGB(255, 237, 188), true)
 		nm.Position = UDim2.new(0, 7, 0.72, 0)
 		nm.Size = UDim2.new(1, -14, 0.15, 0)
 		nm.BackgroundColor3 = CardTheme.inset
@@ -1274,8 +1275,8 @@ function DeckBuilder.build(parent, ctx)
 		buttonArt(nm, "ui_frame_card_name")
 		nm.TextScaled = true
 		local lim = Instance.new("UITextSizeConstraint")
-		lim.MaxTextSize = 15
-		lim.MinTextSize = 10
+		lim.MaxTextSize = 18
+		lim.MinTextSize = 12
 		lim.Parent = nm
 		local ability = BC.cardAbilitySymbol(d)
 		if owned > 0 and ability then
@@ -1339,10 +1340,10 @@ function DeckBuilder.build(parent, ctx)
 			corner(own, 6)
 			local deckCopies = want[id] or 0
 			if deckCopies > 0 then
-				local deckCount = text(tile, "덱 " .. deckCopies, 11, CardTheme.cream, true)
+				local deckCount = text(tile, "편성 " .. deckCopies, 12, CardTheme.cream, true)
 				deckCount.AnchorPoint = Vector2.new(1, 0)
 				deckCount.Position = UDim2.new(1, -5, 0, 5)
-				deckCount.Size = UDim2.fromOffset(35, 19)
+				deckCount.Size = UDim2.fromOffset(52, 20)
 				deckCount.BackgroundTransparency = 0.1
 				deckCount.BackgroundColor3 = CardTheme.allied
 				deckCount.ZIndex = 5
@@ -1593,7 +1594,7 @@ function DeckBuilder.build(parent, ctx)
 		local cards = {}
 		for index, e in list do
 			local tile = button(strip, "", PANEL2, 14, function()
-				if body.AbsoluteSize.X < 590 then
+				if body.AbsoluteSize.X < 940 or body.AbsoluteSize.Y < 420 then
 					formationInspect = true
 					layoutPicker()
 				end
@@ -1606,7 +1607,7 @@ function DeckBuilder.build(parent, ctx)
 			local image = Instance.new("ImageLabel")
 			image.BackgroundTransparency = 1
 			image.Position = UDim2.fromScale(0.04, 0.03)
-			image.Size = UDim2.fromScale(0.92, 0.76)
+			image.Size = UDim2.fromScale(0.92, 0.66)
 			image.Image = if artId then "rbxassetid://" .. tostring(artId) else ""
 			image.ScaleType = Enum.ScaleType.Fit
 			image.Parent = tile
@@ -1620,11 +1621,16 @@ function DeckBuilder.build(parent, ctx)
 				frame.ZIndex = 2
 				frame.Parent = tile
 			end
-			local caption = text(tile, e.card.name .. " ×" .. e.n, 13, INK, true)
-			caption.Position = UDim2.fromScale(0.04, 0.79)
-			caption.Size = UDim2.fromScale(0.92, 0.20)
+			local caption = text(tile, e.card.name .. " ×" .. e.n, 16, INK, true)
+			caption.Position = UDim2.fromScale(0.04, 0.70)
+			caption.Size = UDim2.fromScale(0.92, 0.15)
 			caption.TextScaled = true
 			caption.ZIndex = 3
+			local line = text(tile, CardTheme.cardLine(e.card, lane, e.card.power), 12, CardTheme.cream, true)
+			line.Position = UDim2.fromScale(0.04, 0.86)
+			line.Size = UDim2.fromScale(0.92, 0.12)
+			line.TextScaled = true
+			line.ZIndex = 3
 		end
 		if #list == 0 then
 			local empty = text(strip, "편성된 카드가 없어", 14, INK, true)
