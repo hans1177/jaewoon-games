@@ -923,7 +923,7 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
     'group.Volume = 1',
     'local broken: { [string]: number } = {}',
     'broken[name] = os.clock() + 20',
-    'task.delay(math.max(34, s.TimeLength + 1)',
+    'task.delay(math.max(34, s.TimeLength / math.max(0.1, s.PlaybackSpeed) + 2)',
     's.Ended:Once(',
     'if currentName == name and currentMusic and currentMusic.Parent',
     'currentName = nil', 'Sfx.music(name)',
@@ -933,12 +933,12 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
     's.Loaded:Once(function()',
     'group:SetAttribute("AudioLastFailed", name)',
     'group:SetAttribute("AudioLastLoaded", name)',
-    'if s.Parent and sfxOn and not s.Playing then s:Play() end',
+    'if expired or not sfxOn then s:Destroy(); return end',
     'if s.Parent and ambientKey == key and not s.Playing then s:Play() end',
   ]) assert.ok(audio.includes(snippet),'음향 복원 경로 누락: '+snippet);
-  // [첫 모바일 터치] 지연 효과음을 12초에 잘라버리지 않고, 로딩 중인 복제본만 제한한다.
+  // [첫 모바일 터치] 지연 원본의 로딩은 유지하되 지나간 공격음은 재생하지 않고, 복제본 중복 생성을 제한한다.
   assert.match(audio,/local loadingEffects = \{\}/,'미로딩 효과음 관리 누락');
-  assert.ok(audio.includes('if waiting and waiting.Parent and not waiting.IsLoaded then return end'),'미로딩 효과음 중복 생성 방지 누락');
+  assert.match(audio,/if waiting and waiting\.Parent and not waiting\.IsLoaded then\s*(?:--[^\n]*\n\s*)?if backup and backup ~= name then Sfx\.play\(backup, volume, speed, false\) end\s*return\s*end/,'미로딩 효과음 중복 생성 방지 및 기존 대체음 유지 누락');
   assert.ok(audio.includes('if loadingEffects[name] == s then loadingEffects[name] = nil end'),'효과음 종료·로딩 후 상태 해제 누락');
   assert.doesNotMatch(audio,/task\.delay\(math\.max\(12, s\.TimeLength \+ 1\)/,'모바일 첫 효과음 12초 조기 삭제 금지');
   // 12초 로딩 실패 → 20초 유예 중 22초 재요청이 버려져 영구 무음이 되던 문제 방지.
