@@ -3525,8 +3525,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			for _, glow in forecastGlows do glow:Destroy() end
 			table.clear(forecastGlows)
 			if dropGlow then
-				dropGlow.tween:Cancel()
-				dropGlow.tween:Destroy()
+				if dropGlow.tween then
+					dropGlow.tween:Cancel()
+					dropGlow.tween:Destroy()
+				end
 				pcall(function() dropGlow.stroke:Destroy() end)
 				dropGlow = nil
 			end
@@ -3542,9 +3544,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			st.Thickness = 3
 			st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 			st.Parent = target
-			local tween = TweenService:Create(st, TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.7 })
+			local tween = if reducedCardMotion then nil else TweenService:Create(st,
+				TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.7 })
 			dropGlow = { stroke = st, tween = tween }
-			tween:Play()
+			if tween then tween:Play() end
 		end
 		local boardCards, previousBoard, previousOrder, previousLeaders = {}, {}, {}, {}
 		local deployAbilities = {
@@ -3887,12 +3890,22 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end)] = true
 			end
 		end
-		local passBtn = mkSide(t(if opts.cardOnly then "패스" else "멈추기", "Pass"), 0.765, Color3.fromRGB(97, 55, 42), if opts.cardOnly and AssetIds["CardArt/ui_icon_hourglass"] then "CardArt/ui_icon_hourglass" else "Menu/cc0_shield", function()
+		local passBtn
+		passBtn = mkSide(t(if opts.cardOnly then "패스" else "멈추기", "Pass"), 0.765, Color3.fromRGB(97, 55, 42), if opts.cardOnly and AssetIds["CardArt/ui_icon_hourglass"] then "CardArt/ui_icon_hourglass" else "Menu/cc0_shield", function()
 			if not playing and not auto and not finished and m.turn == "me" and not m.over then
 				if os.clock() < roundRevealUntil then return end
 				-- [패스 오조작 방지] 카드전은 2.5초 안에 한 번 더 눌러야 이번 라운드를 넘긴다.
 				if opts.cardOnly and os.clock() - passArmedAt > 2.5 then
 					passArmedAt = os.clock()
+					local armedAt = passArmedAt
+					passBtn.Caption.Text = t("패스 확인", "Confirm pass")
+					cardTimers[task.delay(2.5, function()
+						cardTimers[coroutine.running()] = nil
+						if g.Parent and passArmedAt == armedAt then
+							passArmedAt = -math.huge
+							passBtn.Caption.Text = t("패스", "Pass")
+						end
+					end)] = true
 					info.Text = t("한 번 더 누르면 이번 라운드를 패스합니다 · 패스하면 이 라운드에 카드를 더 낼 수 없습니다",
 						"Tap again to pass this round · you cannot play more cards this round")
 					return
@@ -3905,6 +3918,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					elseif auto then t("자동 진행 중입니다", "Auto play is on") else t("지금은 패스할 수 없습니다", "You cannot pass now")
 			end
 		end)
+		if opts.cardOnly then
+			passBtn.Name = "CardBattlePass"
+			passBtn.AnchorPoint = Vector2.new(1, 1)
+			passBtn.Position = UDim2.new(0.988, 0, 1, -6)
+			passBtn.Size = UDim2.new(0.198, 0, 0, if compactCards then 44 else 48)
+			local rim = passBtn:FindFirstChildOfClass("UIStroke")
+			if rim then rim.Color, rim.Thickness = CardTheme.gold, 1.5 end
+		end
 		local leaderBtn, leaderIcon = mkSide(t(if opts.cardOnly then "지도자 카드" else "지도자 능력", if opts.cardOnly then "Leader Card" else "Leader Ability"), 0.83, Color3.fromRGB(89, 67, 46), "Menu/cc0_helmet", function()
 			if opts.cardOnly then
 				if not finished and showLeaderCard then showLeaderCard("me") end
@@ -3969,6 +3990,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			Sfx.play("sfx_card_deal", 0.6, 1, "sfx_book_turn")
 			render()
 		end)
+		if opts.cardOnly then
+			mullBtn.Name = "CardBattleMulligan"
+			mullBtn.AnchorPoint = Vector2.new(1, 1)
+			mullBtn.Position = UDim2.new(0.988, 0, 1, if compactCards then -55 else -59)
+			mullBtn.Size = UDim2.new(0.198, 0, 0, 44)
+		end
 		local autoBtn = mkSide(t("자동 진행", "Auto Play"), 0.895, Color3.fromRGB(46, 72, 69), if opts.cardOnly and AssetIds["CardArt/ui_icon_victory"] then "CardArt/ui_icon_victory" else "Menu/cc0_yes", function()
 			Sfx.play("sfx_ui_confirm", 0.5, 1, "sfx_click")
 			auto = true
@@ -4023,7 +4050,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				regionBorder.ZIndex = 4
 				regionBorder.Parent = f
 			end
-			if moving and CARD_ART_MOTION then table.insert(cardMotions, animateCardArt(plate, painting, c)) end
+			if moving and CARD_ART_MOTION and not reducedCardMotion then table.insert(cardMotions, animateCardArt(plate, painting, c)) end
 			local blackWash = Instance.new("UIGradient")
 			blackWash.Rotation = 90
 			blackWash.Transparency = NumberSequence.new({
@@ -5151,6 +5178,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					badge.TextScaled = true
 					badge.TextColor3 = Color3.fromRGB(255, 232, 170)
 					badge.Text = tostring(BC.rowTotal(m, side, row))
+					badge.ZIndex = 3
 					badge.Parent = rf
 					battlePlate(badge, if adv and not dis then Color3.fromRGB(30, 75, 64)
 						elseif dis and not adv then Color3.fromRGB(99, 50, 47) else Color3.fromRGB(28, 37, 46), false, 5)
@@ -5159,8 +5187,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				lay.FillDirection = Enum.FillDirection.Horizontal
 				lay.Padding = UDim.new(0, 4)
 				if opts.cardOnly then
-					-- 궨트식: 줄의 카드는 가운데부터 양옆으로 놓인다
-					lay.HorizontalAlignment = Enum.HorizontalAlignment.Center
+					-- A stable leading edge makes new cards and overflow readable in the same order.
+					lay.SortOrder = Enum.SortOrder.LayoutOrder
+					lay.HorizontalAlignment = Enum.HorizontalAlignment.Left
 					lay.VerticalAlignment = Enum.VerticalAlignment.Center
 				end
 				lay.Parent = cards
@@ -5168,6 +5197,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					local power = BC.cardPower(m, side, row, idx)
 					local playedCard = chip(cards, c, 62, power, c == lastPlayed.me or c == lastPlayed.foe)
 					if opts.cardOnly then
+						playedCard.LayoutOrder = idx
 						boardCards[c] = playedCard
 						local statusBadge, _, status = cardStatus(c)
 						local chain = c.cause ~= nil and BC.chainActive(m, side, c)
@@ -5290,7 +5320,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					handBorder.ZIndex = 3
 					handBorder.Parent = b
 				end
-				if CARD_ART_MOTION then table.insert(cardMotions, animateCardArt(art, image, c)) end
+				if CARD_ART_MOTION and not opts.cardOnly then table.insert(cardMotions, animateCardArt(art, image, c)) end
 				local caption = label(b, cardName(c), 13, ink, true)
 				caption.Position = UDim2.fromScale(0.25, 0.7)
 				caption.Size = UDim2.fromScale(0.71, 0.27)
@@ -5535,7 +5565,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 			passBtn.BackgroundTransparency = if m.turn == "me" then 0 else 0.5
 			if opts.cardOnly then
-				passBtn.Interactable = m.turn == "me" and not m.over and not m.passed.me and not auto and os.clock() >= roundRevealUntil
+				local canPass = m.turn == "me" and not m.over and not m.passed.me and not auto and os.clock() >= roundRevealUntil
+				passBtn.Interactable = canPass
+				if not canPass then passArmedAt = -math.huge end
+				passBtn.Caption.Text = if canPass and os.clock() - passArmedAt <= 2.5 then t("패스 확인", "Confirm pass") else t("패스", "Pass")
+				passBtn.Caption.TextColor3 = if canPass then Color3.fromRGB(255, 236, 190) else Color3.fromRGB(163, 162, 155)
 			end
 			do
 				local left = if (m.played.me or 0) == 0 then (m.mulligan and m.mulligan.me or 0) else 0
