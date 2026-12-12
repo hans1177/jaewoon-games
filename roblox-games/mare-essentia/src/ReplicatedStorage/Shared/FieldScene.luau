@@ -2370,8 +2370,12 @@ function FieldScene.start(opts)
 			or (entry[1] == "Terrain" and (assetName:find("ruins-wall", 1, true)
 				or assetName:find("ruins_wall", 1, true) or assetName:find("bridge-", 1, true)
 				or assetName:find("column", 1, true))))
-		local solid = entry[6] == true or structural
-		local m = placeModel(folder, entry[1], entry[2], pos, entry[3], solid, entry.tint, entry.band)
+		-- 공유 배치 원본은 보존하고 이 장면의 구조물에만 충돌을 지정한다.
+		if structural and entry[6] ~= true then
+			entry = table.clone(entry)
+			entry[6] = true
+		end
+		local m = placeModel(folder, entry[1], entry[2], pos, entry[3], entry[6], entry.tint, entry.band)
 		if not m then return nil end
 		-- [Studio 근·중·원경 확인] 등록 모델이 실제 배치됐을 때만 세며, 지연 로드도 같은 수치에 포함한다.
 		if entry.band then
