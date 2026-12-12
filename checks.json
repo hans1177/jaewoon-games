@@ -1,19 +1,19 @@
 {
-  "runId": "48913531821",
+  "runId": "48914919194",
   "kind": "deep",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
   "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
   "scriptSha256": "712e185cdcc15f480b705d41223629ce228a0538e29fdd94bd765d7f55f432b3",
   "portBatch": null,
-  "sourceRevision": "af19d5036527bb1739eba730e7ae4160a1012797",
+  "sourceRevision": "df97e2555131ff6c596cc7c21bc5fa7cd5f84fb8",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-48913531821",
+    "name": "studio-frames-48914919194",
     "retentionDays": 1,
-    "runId": "48913531821"
+    "runId": "48914919194"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "f2581445e64edb11a694c810797e0267b2aafa49",
+  "mainShaAtArchive": "11cad98129b170fdd3d5765efb958a73fba0afca",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
@@ -65,7 +65,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "af19d5036527bb1739eba730e7ae4160a1012797",
+    "sourceRevision": "df97e2555131ff6c596cc7c21bc5fa7cd5f84fb8",
     "exactScript": true,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -269,7 +269,7 @@
           {
             "step": 204,
             "status": "PASS",
-            "output": "MOTION_WALK_CONTRALATERAL_PASS JOINTS=6 PHASES=2 WORLD_FORWARD=2 ACTIVE_WALKERS=5 CARRY_FORWARD=true",
+            "output": "MOTION_WALK_CONTRALATERAL_PASS JOINTS=6 PHASES=2 WORLD_FORWARD=2 ACTIVE_WALKERS=4 CARRY_FORWARD=true",
             "failureScreenshots": []
           }
         ],
@@ -9801,659 +9801,1065 @@
   "screenshotComparison": [
     {
       "name": "b1_start-0.jpg",
-      "sha256": "1a454a5dbfea0fc91af8cfd5f4c16c9d22a2d5ed1ebb5f6875bcf49bf51e03bc",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 490,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
-    },
-    {
-      "name": "b2_mid-0.jpg",
-      "sha256": "a924b432901febc83bf2aab8f2e0b9c8ba3c070a649fbd3ec357df5dbc17a78b",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 490,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
-    },
-    {
-      "name": "c00_start-0.jpg",
-      "sha256": "7291a9ad50fd3553815c964419de22005bc1ed83b0500c908c9d3f302717f2da",
+      "sha256": "75f6fba7d645dd3d3f692a9cc54bfa3be207b85da2f9be87b42cb4a49a9affe8",
       "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
       "baseline": {
-        "runId": "48909008366",
-        "name": "c00_start-0.jpg",
-        "sha256": "c67d8659c4961032cb9aecba908e6ab7266b60285ce72af750c383a6632bc00d",
+        "runId": "48913531821",
+        "name": "b1_start-0.jpg",
+        "sha256": "1a454a5dbfea0fc91af8cfd5f4c16c9d22a2d5ed1ebb5f6875bcf49bf51e03bc",
         "width": 1311,
         "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48909008366"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
+    },
+    {
+      "name": "b2_mid-0.jpg",
+      "sha256": "d77fdee2612b3026f66ca4393c75fddc1091e33f1225498e593587bd02c4fe01",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 490,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "b2_mid-0.jpg",
+        "sha256": "a924b432901febc83bf2aab8f2e0b9c8ba3c070a649fbd3ec357df5dbc17a78b",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
+    },
+    {
+      "name": "c00_start-0.jpg",
+      "sha256": "222600506ef59aac9b703817d7408df594fb083be6f295b93dcf899069ac47b5",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 490,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "c00_start-0.jpg",
+        "sha256": "7291a9ad50fd3553815c964419de22005bc1ed83b0500c908c9d3f302717f2da",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "cb0_deck-0.jpg",
       "sha256": "c2417bfe5e5e50ece9c8b7f0d8b49260c218b8ad4445e9cf0269440e76679a58",
-      "comparison": "NO_BASELINE",
+      "comparison": "SAME_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "cb0_deck-0.jpg",
+        "sha256": "c2417bfe5e5e50ece9c8b7f0d8b49260c218b8ad4445e9cf0269440e76679a58",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "cb1-0.jpg",
-      "sha256": "19811fa7bafcf65880c69f490220799c8eaf1a2f68f42b61b02707ff30b7fa81",
-      "comparison": "NO_BASELINE",
+      "sha256": "aaaf92754df1b91cd5190777168ec3dcf56a507f9bf6cf11b3e4efdf50338d7c",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "cb1-0.jpg",
+        "sha256": "19811fa7bafcf65880c69f490220799c8eaf1a2f68f42b61b02707ff30b7fa81",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "cb2-0.jpg",
-      "sha256": "65b167e5945e35efb8a21540f9630befde1b976a524826dda74e621b48d21359",
-      "comparison": "NO_BASELINE",
+      "sha256": "f85aee8c9e330949ba170db1d5f9e90afb961384d194c8e519c25cc5f1ee1943",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "cb2-0.jpg",
+        "sha256": "65b167e5945e35efb8a21540f9630befde1b976a524826dda74e621b48d21359",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "field_entry-0.jpg",
-      "sha256": "9599f3efda6e003eea6dc587046440cc60a84c4ca8bfe3f587ac7137d21a488b",
-      "comparison": "NO_BASELINE",
+      "sha256": "6147728572a2a6990e9222d53fbc41ec0843cf5890c076a3ad9523aa64a3afe3",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "field_entry-0.jpg",
+        "sha256": "9599f3efda6e003eea6dc587046440cc60a84c4ca8bfe3f587ac7137d21a488b",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_motion_attack-0.jpg",
-      "sha256": "f21a737e7551c7fe4d0cda1a2ae2939ef4285ca5abf28c99c51b7d117124899a",
-      "comparison": "NO_BASELINE",
+      "sha256": "da8d00fbbc1e142c18599c80e1e9181fea96cb456fe9ef6654694c69c50f9d25",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_motion_attack-0.jpg",
+        "sha256": "f21a737e7551c7fe4d0cda1a2ae2939ef4285ca5abf28c99c51b7d117124899a",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_motion_cheer-0.jpg",
-      "sha256": "6bf1b477b8baeb6e71496307653521cd92c7a212e18824c4cd1fb643e3991c17",
-      "comparison": "NO_BASELINE",
+      "sha256": "58d26b75a097109fc313d8f12764acc7d161c17f9fbbf27b24cd191597f21cbf",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_motion_cheer-0.jpg",
+        "sha256": "6bf1b477b8baeb6e71496307653521cd92c7a212e18824c4cd1fb643e3991c17",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_motion_guard-0.jpg",
-      "sha256": "f965aa708ecc1e36f182cb6a66b8a65db851dba9adf60d20a4300164a164a020",
-      "comparison": "NO_BASELINE",
+      "sha256": "9a1962d0cb9ab88b7287322e4757a4e62d7368ea86723bb6b0c791068e891224",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_motion_guard-0.jpg",
+        "sha256": "f965aa708ecc1e36f182cb6a66b8a65db851dba9adf60d20a4300164a164a020",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_motion_hurt-0.jpg",
-      "sha256": "55741b2fd59e1bc16201ae63b87b58e8a458c039be4fd73e7acc73f12e2443f0",
-      "comparison": "NO_BASELINE",
+      "sha256": "1e72fa788e77b00878b89b9a10226cdab629708593f9faeea8b2a7b6180850b7",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_motion_hurt-0.jpg",
+        "sha256": "55741b2fd59e1bc16201ae63b87b58e8a458c039be4fd73e7acc73f12e2443f0",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_motion_idle-0.jpg",
-      "sha256": "2d53471ee6fd9cfb3adf0b990d563757dab95b646e4834ff8954fdbc47153521",
-      "comparison": "NO_BASELINE",
+      "sha256": "f6484961467acecbf9161942ba0f3ebb2e5520ae062e80a139b41dddf379a329",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_motion_idle-0.jpg",
+        "sha256": "2d53471ee6fd9cfb3adf0b990d563757dab95b646e4834ff8954fdbc47153521",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_motion_reload-0.jpg",
-      "sha256": "f3e558a00614c3c57b4a9f8300049d0218dfb56753e7df51552bde036ceeb3fe",
-      "comparison": "NO_BASELINE",
+      "sha256": "bb4ee53221b617bef1664a3a6e3876feb4cc4842c68c3657cd782fc4c847e456",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_motion_reload-0.jpg",
+        "sha256": "f3e558a00614c3c57b4a9f8300049d0218dfb56753e7df51552bde036ceeb3fe",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_motion_run-0.jpg",
-      "sha256": "d106a1f8ff85f6c41df87e5af0e36acc77cba3117bfacbee9d75c3ec4b9e92a1",
-      "comparison": "NO_BASELINE",
+      "sha256": "c144da7f6f939b548c90d31c7ea80de916d790d8628458896f13b92f75ed2a51",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_motion_run-0.jpg",
+        "sha256": "d106a1f8ff85f6c41df87e5af0e36acc77cba3117bfacbee9d75c3ec4b9e92a1",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_motion_shoot-0.jpg",
-      "sha256": "f12168867e8c972351aa35c22b7c899f7b6512b0b9bc5e163980d36ebaa89195",
-      "comparison": "NO_BASELINE",
+      "sha256": "3fcc07d3795845088f8426a35deb25182d30f999466d024bfc813e1cb02f527d",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_motion_shoot-0.jpg",
+        "sha256": "f12168867e8c972351aa35c22b7c899f7b6512b0b9bc5e163980d36ebaa89195",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_motion_talk-0.jpg",
-      "sha256": "b24027fe503198190775fc7ddd836c68fda4fff490e36bd2b0440a854b98bb3f",
-      "comparison": "NO_BASELINE",
+      "sha256": "2ff433d68df2cf89afbb877036e839fb4abeba239b1b47ae12fa7a52d5c0750f",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_motion_talk-0.jpg",
+        "sha256": "b24027fe503198190775fc7ddd836c68fda4fff490e36bd2b0440a854b98bb3f",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_motion_walk-0.jpg",
-      "sha256": "d835709045ec13832617ad53a6f49b50bf4f8279848831ea9109ee6417ffd38e",
-      "comparison": "NO_BASELINE",
+      "sha256": "1b289f4a3645a0d521e8a96ce7d626f30f3e66e8259580f5894ee59620ba041c",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_motion_walk-0.jpg",
+        "sha256": "d835709045ec13832617ad53a6f49b50bf4f8279848831ea9109ee6417ffd38e",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_npc_face_front-0.jpg",
-      "sha256": "43196664a3becbff85dd3056e0e6a44ffa116d135603bc41f02654798507dda0",
-      "comparison": "NO_BASELINE",
+      "sha256": "0dfdb83f05c584f5dc92ad3f5167309436b17d6789f25cda03df54ed5df10a19",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_npc_face_front-0.jpg",
+        "sha256": "43196664a3becbff85dd3056e0e6a44ffa116d135603bc41f02654798507dda0",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_npc_sparring_01-0.jpg",
-      "sha256": "284add0910c00d99b19510315cb4644b73bd5f7244744fb33a92b66429ffe599",
-      "comparison": "NO_BASELINE",
+      "sha256": "568e1b352bec05d8010c1e903853cbffb731c81d642c91b111bb78761394e310",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_npc_sparring_01-0.jpg",
+        "sha256": "284add0910c00d99b19510315cb4644b73bd5f7244744fb33a92b66429ffe599",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_npc_sparring_02-0.jpg",
-      "sha256": "cc5ec77ef3fd29dd615f4e0ad764947bc77320c76ac5c6f5e0785b8d95f982e1",
-      "comparison": "NO_BASELINE",
+      "sha256": "ee704c41628e460cfa30ca13128ebf96686f237b464cbe712e22483be3049652",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_npc_sparring_02-0.jpg",
+        "sha256": "cc5ec77ef3fd29dd615f4e0ad764947bc77320c76ac5c6f5e0785b8d95f982e1",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_npc_sparring_03-0.jpg",
-      "sha256": "8ea8dba590794a73864fc79f69904f5092ccd1293e62f6dea1a465960b157f00",
-      "comparison": "NO_BASELINE",
+      "sha256": "8a4d7ef5d0b948501e17fa80aaed357e8ca37bd0701356b4d9c67ba54d771403",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_npc_sparring_03-0.jpg",
+        "sha256": "8ea8dba590794a73864fc79f69904f5092ccd1293e62f6dea1a465960b157f00",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_npc_sparring_04-0.jpg",
-      "sha256": "602212d1a8009e287a48f49eeeeab3f4b0ca46294873ff783d41051bfbd802fd",
-      "comparison": "NO_BASELINE",
+      "sha256": "12ebb23b7dc168d2ad55712bde67ff5bfaccf42994fc06717cf06f862145e568",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_npc_sparring_04-0.jpg",
+        "sha256": "602212d1a8009e287a48f49eeeeab3f4b0ca46294873ff783d41051bfbd802fd",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_npc_sparring_05-0.jpg",
-      "sha256": "3fd93e8f71093123e91e509afd4c5c98a26566d28aec4befa2d0d708eb8d7fcd",
-      "comparison": "NO_BASELINE",
+      "sha256": "493df98b36654ca03e268be6a49e027c0410e5f1cb4a6e7b26322efaa406a2cb",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_npc_sparring_05-0.jpg",
+        "sha256": "3fd93e8f71093123e91e509afd4c5c98a26566d28aec4befa2d0d708eb8d7fcd",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_npc_sparring_06-0.jpg",
-      "sha256": "8aa0a38d00346704434c471b6b97943b215bd50c8344df2afb2724ebdf38eb13",
-      "comparison": "NO_BASELINE",
+      "sha256": "427f573e5292c908d169f44fc7bef119de47b9b6094797b6e318a73c6534c4c8",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_npc_sparring_06-0.jpg",
+        "sha256": "8aa0a38d00346704434c471b6b97943b215bd50c8344df2afb2724ebdf38eb13",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_npc_sparring_07-0.jpg",
-      "sha256": "0cb1694af58d4994fe04083e1df5f1f5a3fb52aea44d45879ff484ca5858eaef",
-      "comparison": "NO_BASELINE",
+      "sha256": "ff3a36a8acef815c3194f6d98e703d418b15137b959cc8e031938b64570dae9c",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_npc_sparring_07-0.jpg",
+        "sha256": "0cb1694af58d4994fe04083e1df5f1f5a3fb52aea44d45879ff484ca5858eaef",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "harbor_npc_sparring_08-0.jpg",
-      "sha256": "d6c17118f311dcf72b70c255d479ffe686f41e0e99bf48ab7d667c5a13a7f227",
-      "comparison": "NO_BASELINE",
+      "sha256": "67eaa0e7d4439b35892b2da451bb57c8012eb05dcd126711c3930d024de45b0e",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "harbor_npc_sparring_08-0.jpg",
+        "sha256": "d6c17118f311dcf72b70c255d479ffe686f41e0e99bf48ab7d667c5a13a7f227",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "intro_center_early-0.jpg",
-      "sha256": "99ecc7d7d2267a2c2ea27d5613cf225169623c1976f64645f48ca0177bebd46e",
-      "comparison": "NO_BASELINE",
+      "sha256": "212d09a75e714a8166ca16b41337303269142966b696a0fe43650dbdecbc52aa",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "intro_center_early-0.jpg",
+        "sha256": "99ecc7d7d2267a2c2ea27d5613cf225169623c1976f64645f48ca0177bebd46e",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "intro_center_late-0.jpg",
-      "sha256": "861c9d355f1dfcd5e3ac4657911cd87e3d9d54003a1edbf21c5f41ebbf9cde0e",
-      "comparison": "NO_BASELINE",
+      "sha256": "88923052f95b5949e7c59b213dbc214f2d71378987932e8b88e59df0c59ec86c",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "intro_center_late-0.jpg",
+        "sha256": "861c9d355f1dfcd5e3ac4657911cd87e3d9d54003a1edbf21c5f41ebbf9cde0e",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "intro_center_next-0.jpg",
-      "sha256": "71c413a5b4e3e08dd68e1b1241604e404bf04323ea0495008ad7634622ff1db6",
-      "comparison": "NO_BASELINE",
+      "sha256": "5a0ab93ce1daf285071f4257f0c410e3cf57752a22fbf426099c498617b2b164",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "intro_center_next-0.jpg",
+        "sha256": "71c413a5b4e3e08dd68e1b1241604e404bf04323ea0495008ad7634622ff1db6",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "intro_done-0.jpg",
-      "sha256": "76db9c75b38ac8b0b23ed4a9de30fcd9953a1ed2a093faf0738e4f484ff1fcf0",
-      "comparison": "NO_BASELINE",
+      "sha256": "e6e4c619f5cb6f1adbad25e7951fff79f2197cac2a5418f9658c2dd8742176e2",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "intro_done-0.jpg",
+        "sha256": "76db9c75b38ac8b0b23ed4a9de30fcd9953a1ed2a093faf0738e4f484ff1fcf0",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "qa_click_route_to_map-0.jpg",
       "sha256": "406bbc5feae0059b6dcd66765208a158a08b9565d8864a1ef15cdbd1e0044dab",
-      "comparison": "NO_BASELINE",
+      "comparison": "SAME_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "qa_click_route_to_map-0.jpg",
+        "sha256": "406bbc5feae0059b6dcd66765208a158a08b9565d8864a1ef15cdbd1e0044dab",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "qa_click_status_to_crew-0.jpg",
-      "sha256": "87a86d46ec37b77467282a8284fc5c7533373ce6ce82df2ef425fdc4b420c78f",
-      "comparison": "NO_BASELINE",
+      "sha256": "13b3de98e1f6ca0c87093ee66a03f750e588d30a72a44736a0c30cd35eaf2d38",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "qa_click_status_to_crew-0.jpg",
+        "sha256": "87a86d46ec37b77467282a8284fc5c7533373ce6ce82df2ef425fdc4b420c78f",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "qa_click_status_to_tech-0.jpg",
-      "sha256": "e511c76b39cff44437d8797d49d8f2ecb08f1b4d378ebe539be7e6c306e29d2b",
-      "comparison": "NO_BASELINE",
+      "sha256": "9802b1a3484789d7934bd872891becec1e468c2dd4d4be8ee8f0254f43ad68dc",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "qa_click_status_to_tech-0.jpg",
+        "sha256": "e511c76b39cff44437d8797d49d8f2ecb08f1b4d378ebe539be7e6c306e29d2b",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "qa_click_trade_to_harbor-0.jpg",
-      "sha256": "47fdc80d663c265d1ec796570a3e6997a70b8e2191f5da07643e89ccf0878025",
-      "comparison": "NO_BASELINE",
+      "sha256": "ee535efa34708fd023f885672870b8b16e6aabd3be92139089029fe78d20ecaf",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "qa_click_trade_to_harbor-0.jpg",
+        "sha256": "47fdc80d663c265d1ec796570a3e6997a70b8e2191f5da07643e89ccf0878025",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "t01-0.jpg",
-      "sha256": "449beb4ebcfcb03241abec4288ebe4964845b6812e1334046b0f9b54f8820244",
-      "comparison": "NO_BASELINE",
+      "sha256": "f5fd684bc255baa54c9a43c52db24c9a66abcd6527e7bc3cac2e5fead172bd19",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "t01-0.jpg",
+        "sha256": "449beb4ebcfcb03241abec4288ebe4964845b6812e1334046b0f9b54f8820244",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "t02-0.jpg",
-      "sha256": "57b02e0806332760c40f0cc3dbf18a11fa42fa2785762271fa98dd8d1e90c3df",
-      "comparison": "NO_BASELINE",
+      "sha256": "d39387fea53ac191977396a54fe34d94c3ccaed669acfc94af400e225034f8ef",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "t02-0.jpg",
+        "sha256": "57b02e0806332760c40f0cc3dbf18a11fa42fa2785762271fa98dd8d1e90c3df",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "t03-0.jpg",
-      "sha256": "1adbb53eebdc8f57db96371558aaec7c3e526e88180ea1475cd2c2dbe77f5a94",
-      "comparison": "NO_BASELINE",
+      "sha256": "c418e0e3f2cf360169faf15053e6d8b2287b536badfc18c1c68ac70a5092c9cf",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "t03-0.jpg",
+        "sha256": "1adbb53eebdc8f57db96371558aaec7c3e526e88180ea1475cd2c2dbe77f5a94",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "tab_battle-0.jpg",
-      "sha256": "8a06d77d8ab25225832090153683b058e6474cbc209ba7175ea2847a0c3d28a6",
-      "comparison": "NO_BASELINE",
+      "sha256": "574731fe3394fd69b7f409c0b43ee32e01adc9623600fefe1eb3efd3cde90b6b",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "tab_battle-0.jpg",
+        "sha256": "8a06d77d8ab25225832090153683b058e6474cbc209ba7175ea2847a0c3d28a6",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "tab_codex-0.jpg",
-      "sha256": "8638fed51c129b49ab93049f8f30af82c29650f7eaca3000a8c25905931df88b",
-      "comparison": "NO_BASELINE",
+      "sha256": "fc4659981f9c005396e9595766c417d4c8dc03d8c19f50adb3d37bdfa7e6046b",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "tab_codex-0.jpg",
+        "sha256": "8638fed51c129b49ab93049f8f30af82c29650f7eaca3000a8c25905931df88b",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "tab_crew-0.jpg",
-      "sha256": "ac77020d50e28200b2cfa59002e2e2d8689812699f16c5a71a2a96f4b04286a0",
-      "comparison": "NO_BASELINE",
+      "sha256": "3eeddaa7a90f39ac0d779f8a1f31f16c002dd3f6c06b14951ec2191ebdf11b7d",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "tab_crew-0.jpg",
+        "sha256": "ac77020d50e28200b2cfa59002e2e2d8689812699f16c5a71a2a96f4b04286a0",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "tab_explore-0.jpg",
-      "sha256": "bed05b438ec5d290d8629b40289a344024a9e76138c6c9a6b87e894fea573651",
-      "comparison": "NO_BASELINE",
+      "sha256": "518671263574dc34274c83090b5515d29c40e53a44661bcf55736f023c0a657f",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "tab_explore-0.jpg",
+        "sha256": "bed05b438ec5d290d8629b40289a344024a9e76138c6c9a6b87e894fea573651",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "tab_harbor-0.jpg",
-      "sha256": "61dd0af5d56f9438a91b29e37df130b1ee34a1ab162abe4e4e5e744662b82ebd",
-      "comparison": "NO_BASELINE",
+      "sha256": "80b17670b551546862124ebe69a87e6fe7c9b0aa631f8fce97936c3038936b68",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "tab_harbor-0.jpg",
+        "sha256": "61dd0af5d56f9438a91b29e37df130b1ee34a1ab162abe4e4e5e744662b82ebd",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "tab_map-0.jpg",
-      "sha256": "637b282f2bbfe0fcaae901935e3eb49a59405119cecfa6cb140a5c8a0e611d5e",
-      "comparison": "NO_BASELINE",
+      "sha256": "cb738540b0bdcc70ae0f950b8c87ee39496c1983e3afc622ebda7d0ed5b5d585",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "tab_map-0.jpg",
+        "sha256": "637b282f2bbfe0fcaae901935e3eb49a59405119cecfa6cb140a5c8a0e611d5e",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "tab_quest-0.jpg",
-      "sha256": "5d13418a24c7f3cfafbcafa451d6a29a86a0f24a44c1f4d16dafc88a729b32f7",
-      "comparison": "NO_BASELINE",
+      "sha256": "d68abf867225bb1f87285fff3fdb103a0a5146b4d696f84fafd06894d8b45057",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "tab_quest-0.jpg",
+        "sha256": "5d13418a24c7f3cfafbcafa451d6a29a86a0f24a44c1f4d16dafc88a729b32f7",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "tab_route-0.jpg",
-      "sha256": "95019b4f1012c440fc48fad6423952f64ad0d9a5f0739264072733d6d9857605",
-      "comparison": "NO_BASELINE",
+      "sha256": "6d93cb48bd5ffe95ce953403d18b7bbe3c89e01948ccb6e9ed30f8cf1369d56f",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "tab_route-0.jpg",
+        "sha256": "95019b4f1012c440fc48fad6423952f64ad0d9a5f0739264072733d6d9857605",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "tab_status-0.jpg",
-      "sha256": "6a83543935d9ca6f85fc1aa1f6ce2230c87cf9bfbd1358b8380a8941225b8cfa",
-      "comparison": "NO_BASELINE",
+      "sha256": "91011f24a86e3af9409b15d4b48a342682d1fd8dd5ae4d1cf82d6d29dade2e7f",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "tab_status-0.jpg",
+        "sha256": "6a83543935d9ca6f85fc1aa1f6ce2230c87cf9bfbd1358b8380a8941225b8cfa",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "tab_tech-0.jpg",
-      "sha256": "54053609581bc55d2ffc29789f224e49c0efa309a51acb4e154d76d780c3ce77",
-      "comparison": "NO_BASELINE",
+      "sha256": "1b8f4a286f3095eab540058cacf1bebe6ef6870c8d5ea068a925a915526e50b0",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "tab_tech-0.jpg",
+        "sha256": "54053609581bc55d2ffc29789f224e49c0efa309a51acb4e154d76d780c3ce77",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "tab_trade-0.jpg",
-      "sha256": "71b6f578a5bb3453e1e115a124f04175aaad4755c67045a2375ea91523bd9f47",
-      "comparison": "NO_BASELINE",
+      "sha256": "d566f43b710c1d60e6c160a37a2d3ad4b983dbec88601b592f19a68dd998095f",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "tab_trade-0.jpg",
+        "sha256": "71b6f578a5bb3453e1e115a124f04175aaad4755c67045a2375ea91523bd9f47",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "tab_yard-0.jpg",
-      "sha256": "45a1d6504335030c6f86275aa968f0a29ded759b211947f546cf29267506198d",
-      "comparison": "NO_BASELINE",
+      "sha256": "1ea6ddaabd6daecb784044aee39c96d80b7eaadf42fd1c8e9b9b1139d031e1bc",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "tab_yard-0.jpg",
+        "sha256": "45a1d6504335030c6f86275aa968f0a29ded759b211947f546cf29267506198d",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "ui_battle_unified-0.jpg",
-      "sha256": "2c56406d04659e284bcc5df8db7094cbd03fdf1777e95ca420c435ca3e71bb36",
-      "comparison": "NO_BASELINE",
+      "sha256": "7167e0edc809f1fff0ad7e5698caead5ee14469744797d49e7915e0ba97080c4",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "ui_battle_unified-0.jpg",
+        "sha256": "2c56406d04659e284bcc5df8db7094cbd03fdf1777e95ca420c435ca3e71bb36",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "ui_facility_book_closed-0.jpg",
-      "sha256": "74e055ad691c8ec7123231bc921417ed37a57e456a9f80ad10a757fa7482b397",
-      "comparison": "NO_BASELINE",
+      "sha256": "85cc16494b6ce6ee1df5b7bcb06039b7a9d5a4312f25377391630efc96a85e82",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "ui_facility_book_closed-0.jpg",
+        "sha256": "74e055ad691c8ec7123231bc921417ed37a57e456a9f80ad10a757fa7482b397",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "ui_main_menu_icons-0.jpg",
-      "sha256": "ca36ea721b7a54c824bbc4d9b88fb517597d474c9b372068cdf66657e009c2a9",
-      "comparison": "NO_BASELINE",
+      "sha256": "e6c5c131d8de1bf6c5bc74f81a450c66f157ae0ec3c0f96b870de1acf05e6b26",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "ui_main_menu_icons-0.jpg",
+        "sha256": "ca36ea721b7a54c824bbc4d9b88fb517597d474c9b372068cdf66657e009c2a9",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "ui_mobile_bottom_dock-0.jpg",
-      "sha256": "50375cc5b44845aa57018e9dc58057297943c41847f5c8bc6f6ec508101dfd6c",
-      "comparison": "NO_BASELINE",
+      "sha256": "16bd7cddcd9d149d0348dc20a838f39de6764a05d6c21d877601ee0113f464ca",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "ui_mobile_bottom_dock-0.jpg",
+        "sha256": "50375cc5b44845aa57018e9dc58057297943c41847f5c8bc6f6ec508101dfd6c",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "ui_trade_inline-0.jpg",
-      "sha256": "e1f621ad702a5b9b76163898bde9f81628dbe8b23def85ae6d2fc7d4d5018ebc",
-      "comparison": "NO_BASELINE",
+      "sha256": "2edd8aa324707ca643ec2543c0b1a4dc15cdc6316da7b11b2e67057756e7f857",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "ui_trade_inline-0.jpg",
+        "sha256": "e1f621ad702a5b9b76163898bde9f81628dbe8b23def85ae6d2fc7d4d5018ebc",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "ui_yard_inline-0.jpg",
-      "sha256": "559b71d3fdf24cb2c8fcdadbeebcc95f08153cd681e7f969584b59683fbdb649",
-      "comparison": "NO_BASELINE",
+      "sha256": "0f49a61e8b3f26feb750c6a1f838d6769ec8283070edef1858b1135d13d4ca43",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "ui_yard_inline-0.jpg",
+        "sha256": "559b71d3fdf24cb2c8fcdadbeebcc95f08153cd681e7f969584b59683fbdb649",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "v1_start-0.jpg",
-      "sha256": "523321cdf0e6b6b2f6b6d94a5658cc46fadd24f594b6a2a3b91919d312554780",
-      "comparison": "NO_BASELINE",
+      "sha256": "b31a74a0362d0956a58b5c6311d8fe67ff44d10745127cb1026a45ef5520eb15",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "v1_start-0.jpg",
+        "sha256": "523321cdf0e6b6b2f6b6d94a5658cc46fadd24f594b6a2a3b91919d312554780",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "v2_event-0.jpg",
-      "sha256": "66cfccb7b523e6ed92d14abd040ba36be5cc64fe47cc40a55663d985562bf671",
-      "comparison": "NO_BASELINE",
+      "sha256": "a0c8db69e2f12ecaae85c283f439b433e9b2ad11da0b5902983e7930f35e2f77",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "v2_event-0.jpg",
+        "sha256": "66cfccb7b523e6ed92d14abd040ba36be5cc64fe47cc40a55663d985562bf671",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "v3_event2-0.jpg",
-      "sha256": "ba420ab6928b4c82fcaefd95754be8617eced1e5320ca937d5c742908cbe2d8c",
-      "comparison": "NO_BASELINE",
+      "sha256": "fc9b65369d7d82b7297f52afda68a492f613a631d01d37e848f25ceb8c11a0bc",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "v3_event2-0.jpg",
+        "sha256": "ba420ab6928b4c82fcaefd95754be8617eced1e5320ca937d5c742908cbe2d8c",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     },
     {
       "name": "v4_late-0.jpg",
-      "sha256": "c276dc77ae4f0e82f1b992a01574b6b2479e53a99a4201dc7dbfc654ea230047",
-      "comparison": "NO_BASELINE",
+      "sha256": "ce71b8bf7b9b7f8aed4e8250ff024e34730ded9d52cc0340da7d281c6957c804",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48913531821",
+        "name": "v4_late-0.jpg",
+        "sha256": "c276dc77ae4f0e82f1b992a01574b6b2479e53a99a4201dc7dbfc654ea230047",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48913531821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48914919194"
     }
   ],
   "screenshotFrameAudit": {
@@ -10465,21 +10871,21 @@
     "images": [
       {
         "name": "b1_start-0.jpg",
-        "bytes": 111369,
+        "bytes": 111138,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "b2_mid-0.jpg",
-        "bytes": 129956,
+        "bytes": 130129,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "c00_start-0.jpg",
-        "bytes": 186994,
+        "bytes": 186968,
         "width": 1311,
         "height": 490,
         "status": "PASS"
@@ -10493,182 +10899,182 @@
       },
       {
         "name": "cb1-0.jpg",
-        "bytes": 227410,
+        "bytes": 219620,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "cb2-0.jpg",
-        "bytes": 231889,
+        "bytes": 225753,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "field_entry-0.jpg",
-        "bytes": 225948,
+        "bytes": 224450,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_motion_attack-0.jpg",
-        "bytes": 122592,
+        "bytes": 123897,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_motion_cheer-0.jpg",
-        "bytes": 123771,
+        "bytes": 123204,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_motion_guard-0.jpg",
-        "bytes": 123820,
+        "bytes": 123399,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_motion_hurt-0.jpg",
-        "bytes": 123473,
+        "bytes": 122819,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_motion_idle-0.jpg",
-        "bytes": 121675,
+        "bytes": 120559,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_motion_reload-0.jpg",
-        "bytes": 123058,
+        "bytes": 122604,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_motion_run-0.jpg",
-        "bytes": 124817,
+        "bytes": 123125,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_motion_shoot-0.jpg",
-        "bytes": 123139,
+        "bytes": 122440,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_motion_talk-0.jpg",
-        "bytes": 123947,
+        "bytes": 123825,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_motion_walk-0.jpg",
-        "bytes": 124620,
+        "bytes": 124241,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_npc_face_front-0.jpg",
-        "bytes": 160870,
+        "bytes": 157907,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_npc_sparring_01-0.jpg",
-        "bytes": 123561,
+        "bytes": 123452,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_npc_sparring_02-0.jpg",
-        "bytes": 124721,
+        "bytes": 123385,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_npc_sparring_03-0.jpg",
-        "bytes": 123271,
+        "bytes": 122879,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_npc_sparring_04-0.jpg",
-        "bytes": 123349,
+        "bytes": 123098,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_npc_sparring_05-0.jpg",
-        "bytes": 123790,
+        "bytes": 123198,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_npc_sparring_06-0.jpg",
-        "bytes": 123598,
+        "bytes": 123255,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_npc_sparring_07-0.jpg",
-        "bytes": 123518,
+        "bytes": 123317,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "harbor_npc_sparring_08-0.jpg",
-        "bytes": 123021,
+        "bytes": 122840,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "intro_center_early-0.jpg",
-        "bytes": 126090,
+        "bytes": 126026,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "intro_center_late-0.jpg",
-        "bytes": 54310,
+        "bytes": 54284,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "intro_center_next-0.jpg",
-        "bytes": 125445,
+        "bytes": 125396,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "intro_done-0.jpg",
-        "bytes": 176621,
+        "bytes": 176824,
         "width": 1311,
         "height": 490,
         "status": "PASS"
@@ -10682,196 +11088,196 @@
       },
       {
         "name": "qa_click_status_to_crew-0.jpg",
-        "bytes": 177837,
+        "bytes": 179012,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "qa_click_status_to_tech-0.jpg",
-        "bytes": 175394,
+        "bytes": 175936,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "qa_click_trade_to_harbor-0.jpg",
-        "bytes": 152801,
+        "bytes": 152892,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "t01-0.jpg",
-        "bytes": 186263,
+        "bytes": 186196,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "t02-0.jpg",
-        "bytes": 152728,
+        "bytes": 152704,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "t03-0.jpg",
-        "bytes": 176876,
+        "bytes": 104510,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "tab_battle-0.jpg",
-        "bytes": 185951,
+        "bytes": 185771,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "tab_codex-0.jpg",
-        "bytes": 174554,
+        "bytes": 150853,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "tab_crew-0.jpg",
-        "bytes": 178021,
+        "bytes": 178715,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "tab_explore-0.jpg",
-        "bytes": 177204,
+        "bytes": 176555,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "tab_harbor-0.jpg",
-        "bytes": 153404,
+        "bytes": 153280,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "tab_map-0.jpg",
-        "bytes": 199922,
+        "bytes": 199115,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "tab_quest-0.jpg",
-        "bytes": 206818,
+        "bytes": 207401,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "tab_route-0.jpg",
-        "bytes": 175201,
+        "bytes": 174787,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "tab_status-0.jpg",
-        "bytes": 175144,
+        "bytes": 174582,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "tab_tech-0.jpg",
-        "bytes": 175564,
+        "bytes": 176224,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "tab_trade-0.jpg",
-        "bytes": 181757,
+        "bytes": 182406,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "tab_yard-0.jpg",
-        "bytes": 178718,
+        "bytes": 178271,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "ui_battle_unified-0.jpg",
-        "bytes": 186058,
+        "bytes": 185447,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "ui_facility_book_closed-0.jpg",
-        "bytes": 252530,
+        "bytes": 250862,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "ui_main_menu_icons-0.jpg",
-        "bytes": 255839,
+        "bytes": 250452,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "ui_mobile_bottom_dock-0.jpg",
-        "bytes": 223841,
+        "bytes": 220517,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "ui_trade_inline-0.jpg",
-        "bytes": 182358,
+        "bytes": 181139,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "ui_yard_inline-0.jpg",
-        "bytes": 192750,
+        "bytes": 192062,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "v1_start-0.jpg",
-        "bytes": 101000,
+        "bytes": 102417,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "v2_event-0.jpg",
-        "bytes": 103339,
+        "bytes": 109176,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "v3_event2-0.jpg",
-        "bytes": 107744,
+        "bytes": 108774,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "v4_late-0.jpg",
-        "bytes": 100998,
+        "bytes": 100607,
         "width": 1311,
         "height": 490,
         "status": "PASS"
@@ -10880,5 +11286,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "48909008366"
+  "previousRunId": "48913531821"
 }
