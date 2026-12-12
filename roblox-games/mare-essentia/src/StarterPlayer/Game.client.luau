@@ -2917,8 +2917,25 @@ end
 H.updateScreenAtmosphere()
 end
 hud:GetPropertyChangedSignal("Visible"):Connect(function()
-	hudTopGui.Enabled = hud.Visible and player.PlayerGui:FindFirstChild("TradeHallGui") == nil
+	hudTopGui.Enabled = not H.fieldHudIsolated and hud.Visible and player.PlayerGui:FindFirstChild("TradeHallGui") == nil
 end)
+-- 탐험에는 별도의 FieldGui가 있다. 항구 창 하나만 숨기면 상단 아이콘과 선장 요약이 남는다.
+function H.setFieldHudIsolation(on)
+	if on then
+		if H.fieldHudIsolated then return end
+		H.fieldHudIsolated = true
+		H.fieldHudPreviousEnabled = gui.Enabled
+		gui.Enabled = false
+		hudTopGui.Enabled = false
+		local dockWalk = player.PlayerGui:FindFirstChild("DockWalkHud")
+		if dockWalk and dockWalk:IsA("ScreenGui") then dockWalk.Enabled = false end
+	elseif H.fieldHudIsolated then
+		H.fieldHudIsolated = false
+		gui.Enabled = H.fieldHudPreviousEnabled == true
+		H.fieldHudPreviousEnabled = nil
+		hudTopGui.Enabled = gui.Enabled and hud.Visible and player.PlayerGui:FindFirstChild("TradeHallGui") == nil
+	end
+end
 
 local dock = Instance.new("ScrollingFrame")
 dock.Name = "Dock"
@@ -12059,6 +12076,7 @@ function H.startField(s)
 		end
 	end
 	workspace:SetAttribute("FieldEntryStage", "BUILDING")
+	H.setFieldHudIsolation(true)
 	local startOk, startResult = pcall(FieldScene.start, {
 		battleLevel = battleLevel,
 		battleStats = view and view.battleStats,
@@ -12096,6 +12114,7 @@ function H.startField(s)
 		seed = #s.id * 31 + s.days,
 		onFinish = function(result, observedCardId, gainedPractice, streakRecord, linkedSiteId)
 			inField = false
+			H.setFieldHudIsolation(false)
 			applyView()
 			main.Visible = true
 			-- [귀환 저장] 클리어·패배·철수 모두 기존 저장 흐름에 숙련 경험치만 기록한다.
@@ -12221,6 +12240,7 @@ function H.startField(s)
 			end
 		end
 		inField = false
+		H.setFieldHudIsolation(false)
 		applyView()
 		main.Visible = true
 		message = "탐험지 이동 실패 · 항구로 복귀했어요. 다시 시도해 주세요"
