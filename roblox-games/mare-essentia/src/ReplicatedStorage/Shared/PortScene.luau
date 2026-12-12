@@ -25,6 +25,7 @@ ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-ProductionChains")
 local Chains = require(script.Parent:WaitForChild("ProductionChains"))
 
 local PortScene = {}
+PortScene.buildingFinish = require(script.Parent:WaitForChild("PortBuildingFinish")).create(Color3.fromRGB, Enum.Material)
 
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-PortCultures")
 local Cultures = require(script.Parent:WaitForChild("PortCultures"))
@@ -578,6 +579,8 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 	if architecture and kind == "Town" and scenePortId and parent.Name == "PortScene" then
 		wallColor, roofColor = PortIdentity.appearance(scenePortId, wallColor, roofColor, wallColor, Color3)
 	end
+	local finishBuilding = architecture and PortScene.buildingFinish.isBuilding(kind, asset)
+	local finishClimate = if sandy then "dry" elseif east or mediterranean then "clay" else "north"
 	local hasParts, restoredSurfaces = false, 0
 	for _, p in m:GetDescendants() do
 		if p:IsA("BasePart") then
@@ -718,8 +721,15 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 					if sa then sa.Color = tint end
 				end
 			end
+			-- [원본 입면] 회색 기본 쉘을 덮지 않고, 창·입구·지붕·벽의 실제 수입 부위만 복원한다.
+			if finishBuilding and PortScene.buildingFinish.apply(m, p, kind, asset, wallColor, roofColor, finishClimate) then
+				restoredSurfaces += 1
+				if not surfaceMap then
+					if p.Material == Enum.Material.Plaster then PortScene.applyRegisteredPortMaterial(p, "MareHarborPlaster")
+					elseif p.Material == Enum.Material.WoodPlanks then PortScene.applyRegisteredPortMaterial(p, "MareHarborTimber") end
+				end
 			-- [원경 언덕] 무채색 기본 플라스틱만 자연 지형 재질로 복원하며 원본 텍스처는 유지한다.
-			if architecture and (importedWhite or importedGray or (distantHills and high - low <= 0.14
+			elseif architecture and (importedWhite or importedGray or (distantHills and high - low <= 0.14
 				and (p.Material == Enum.Material.Plastic or p.Material == Enum.Material.SmoothPlastic)))
 				and (p.Material == Enum.Material.Plastic or p.Material == Enum.Material.SmoothPlastic)
 				and p.Transparency < 0.95 then
@@ -1131,6 +1141,14 @@ local function villager(parent, pos, facing, coat, rng, role, keepCoat, extra)
 		end
 	end
 	if outfit.companion then outfit.hat = nil end
+	-- 공통 직업값 cap/knit/straw는 해당 지역 원복식의 머리쓰개로만 대체한다.
+	-- 동아시아 명시 원본의 선택은 Pose가 연대·직업을 보고 결정한다.
+	if outfit.hat and (currentKey == "korea" or currentKey == "china") then
+		outfit.hat = nil
+	elseif outfit.hat and o and (currentKey == "japan" or currentKey == "desert" or currentKey == "ottoman"
+		or currentKey == "malabar" or currentKey == "seasia" or currentKey == "swahili" or currentKey == "wafrica") then
+		outfit.hat = o.hat
+	end
 	-- 15세기: 후대 모자뿐 아니라 Part 조립으로 만들어진 가짜 의상·머리카락은 새로 붙이지 않는다.
 	-- 실제 승인된 15세기 R15 복식·머리 메시의 장착 검증이 끝나면 그 메시만 사용한다.
 	if year < 1500 then

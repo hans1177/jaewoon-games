@@ -1974,6 +1974,12 @@
      "Goods/marble",
      "Goods/nitrate",
      "Goods/nutmeg",
+     "Goods/oak_cask_barley",
+     "Goods/oak_cask_cane",
+     "Goods/oak_cask_dried_fruit",
+     "Goods/oak_cask_grape",
+     "Goods/oak_cask_maize",
+     "Goods/oak_cask_rice",
      "Goods/olive",
      "Goods/olive_oil",
      "Goods/p_aged_cheese",
@@ -3199,13 +3205,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 29,
-    "RESOLVE_DYNAMIC_SLOT": 1858,
+    "RESOLVE_DYNAMIC_SLOT": 1864,
     "STATIC_REFERENCE_FOUND": 636
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1858,
+   "dynamicPrefixCandidateCount": 1864,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3253,7 +3259,7 @@
      "unresolvedReferenceCount": 10
     },
     "Goods": {
-     "dynamicPrefixCandidateCount": 94,
+     "dynamicPrefixCandidateCount": 100,
      "literalOrPlacementReferenceCount": 10,
      "unresolvedReferenceCount": 0
     },
@@ -3346,8 +3352,8 @@
  },
  "registry": {
   "used": 386,
-  "registered": 2523,
-  "unused": 2137
+  "registered": 2529,
+  "unused": 2143
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -3541,12 +3547,12 @@
    },
    "music_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:28462",
+    "staticReference": "src/StarterPlayer/Game.client.luau:28517",
     "explicitDemand": false
    },
    "music_story_palace": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:28257",
+    "staticReference": "src/StarterPlayer/Game.client.luau:28312",
     "explicitDemand": false
    },
    "music_story_ruins": {
@@ -3561,7 +3567,7 @@
    },
    "music_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:28127",
+    "staticReference": "src/StarterPlayer/Game.client.luau:28182",
     "explicitDemand": false
    },
    "music_wonder_nature": {
@@ -3611,7 +3617,7 @@
    },
    "sfx_buy": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:4634",
+    "staticReference": "src/StarterPlayer/Game.client.luau:4671",
     "explicitDemand": false
    },
    "sfx_cannon": {
@@ -3736,7 +3742,7 @@
    },
    "sfx_deck_step_alt": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:24513",
+    "staticReference": "src/StarterPlayer/Game.client.luau:24568",
     "explicitDemand": false
    },
    "sfx_equipment_wear": {
@@ -3866,7 +3872,7 @@
    },
    "sfx_sell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:4641",
+    "staticReference": "src/StarterPlayer/Game.client.luau:4678",
     "explicitDemand": false
    },
    "sfx_ship_cabin_door": {
@@ -3896,7 +3902,7 @@
    },
    "sfx_story_library": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:6371",
+    "staticReference": "src/StarterPlayer/Game.client.luau:6408",
     "explicitDemand": false
    },
    "sfx_story_observatory": {
@@ -3916,7 +3922,7 @@
    },
    "sfx_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:28444",
+    "staticReference": "src/StarterPlayer/Game.client.luau:28499",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
