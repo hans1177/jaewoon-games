@@ -121,12 +121,33 @@ return function(D, S)
 		return true
 	end
 
+	-- 백과와 실제 지급 모두 정본 인물↔학자↔완료·보고가 필요한 연구 자료의 동일 연결을 읽는다.
+	local function personForRoute(route)
+		local card = route and route.person and D.Cards.ById[route.person]
+		local meta, r = card and card.meta, card and card.research
+		if not (meta and meta.kind == "person" and meta.personId == route.scholar.id
+			and r and table.find(r.found or {}, route.target) and table.find(r.reported or {}, route.target)
+			and route.research) then return nil end
+		return card
+	end
+
+	function M.personResearchPath(cardId)
+		local card = D.Cards.ById[cardId]
+		local person = card and card.meta and card.meta.personId
+		local route = if type(person) == "string" then byId[person .. ":study"] else nil
+		if not route or personForRoute(route) ~= card then return nil end
+		return { id = route.id, scholarId = route.scholar.id, scholar = route.scholar.name,
+			portId = route.port.id, port = route.port.name, resultId = route.target, discipline = route.disc,
+			year = math.max(route.scholar.fromYear, D.Cards.ById[route.target].fromYear or route.scholar.fromYear),
+			need = route.need or NEED_CARDS[route.tier] }
+	end
+
 	local function archiveFinishedStudy(state, list)
 		for id, letter in list do
 			local route = byId[id]
-			local card = route and route.person and D.Cards.ById[route.person]
-			if letter.started == true and card and not state.discovered[card.id] and completed(state, route)
-				and card.meta and card.meta.kind == "person" and card.meta.personId == route.scholar.id then
+			local card = personForRoute(route)
+			if letter.started == true and card and not state.discovered[card.id] and state.discovered[route.target]
+				and completed(state, route) and priorStudy(state, route) then
 				-- 인물 지식만 기록한다. 새 코인·명성·경험치·전투 카드 지급은 없다.
 				state.discovered[card.id] = true
 				state.cardOrigins = state.cardOrigins or {}
