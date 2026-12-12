@@ -1,0 +1,631 @@
+{
+  "runId": "48941480593",
+  "kind": "studio",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
+  "scriptPath": null,
+  "scriptSha256": null,
+  "portBatch": null,
+  "sourceRevision": "df8096ac051859a74028efd9e78448cc5b032ae5",
+  "result": "FAIL",
+  "captureArtifact": {
+    "name": "studio-frames-48941480593",
+    "retentionDays": 1,
+    "runId": "48941480593"
+  },
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "02654cc4f612a03a716a314294ba566b5b30cca4",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "summary": {
+    "plannedSteps": 17,
+    "completedSteps": 17,
+    "plannedClicks": 1,
+    "successfulClicks": 1,
+    "skippedOptionalClicks": 0,
+    "plannedFrames": 4,
+    "capturedFrames": 4,
+    "abortedEarly": false
+  },
+  "errors": [],
+  "compositeErrors": {
+    "groups": [],
+    "failedSteps": 0,
+    "continuedFailures": 0,
+    "remainingSteps": 0,
+    "consoleErrors": [],
+    "otherErrors": []
+  },
+  "directiveCoverage": {
+    "sourceRevision": "df8096ac051859a74028efd9e78448cc5b032ae5",
+    "exactScript": false,
+    "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
+    "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
+    "requirements": [
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "documentBlob": "a4791e197b76422156ca4a1509d2dde03e19ce3a",
+        "requirement": "게임 시작 상태",
+        "marker": "INTRO_RUNTIME_STATE_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
+        "documentBlob": "91921458a00f06052e9acfbdb4923fd34799ede6",
+        "requirement": "시설 메뉴 실제 전환",
+        "marker": "QA_REAL_TAB_CLICK_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
+        "documentBlob": "0cb122abb457596cf4bfc47e2799f64ac88ec6c3",
+        "requirement": "승인 아이콘 시트 및 투명 원화",
+        "marker": "DOCK_ICON_ATLAS_GLOW_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
+        "documentBlob": "91921458a00f06052e9acfbdb4923fd34799ede6",
+        "requirement": "메뉴 도크와 탭 도달성",
+        "marker": "UI_MOBILE_BOTTOM_DOCK_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "documentBlob": "a4791e197b76422156ca4a1509d2dde03e19ce3a",
+        "requirement": "교역 본문 표시 및 조건부 버튼 검사",
+        "marker": "TRADE_TAB_PRICES_AND_ACTIONS_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "documentBlob": "a4791e197b76422156ca4a1509d2dde03e19ce3a",
+        "requirement": "선박 비교 막대 표시",
+        "marker": "SHIP_INLINE_COMPARISON_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
+        "documentBlob": "b8918227e61f2844872d4353e71cc67adfc18257",
+        "requirement": "덱 상태와 창 표시",
+        "marker": "CARD_DECK_RUNTIME_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
+        "documentBlob": "b8918227e61f2844872d4353e71cc67adfc18257",
+        "requirement": "실전 보드 및 손패 표시",
+        "marker": "CARD_BOARD_RUNTIME_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/VILLAGE_LAYOUT_SPEC.md",
+        "documentBlob": "85b4341db77d9e54fdcf0610a45e1cb88361d840",
+        "requirement": "주민 동선 검사 결과 및 절벽 실물 수",
+        "marker": "NPC_ROUTE_AUDIT_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/README.md",
+        "documentBlob": "81c86c42b6de84c85e2ea4ffb57261b7fc49ec2c",
+        "requirement": "걷기 관절 및 전진 방향",
+        "marker": "MOTION_WALK_CONTRALATERAL_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/README.md",
+        "documentBlob": "81c86c42b6de84c85e2ea4ffb57261b7fc49ec2c",
+        "requirement": "달리기 관절 방향",
+        "marker": "MOTION_RUN_CONTRALATERAL_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "documentBlob": "a4791e197b76422156ca4a1509d2dde03e19ce3a",
+        "requirement": "함대전 장면과 조작 화면 생성",
+        "marker": "NAVAL_BATTLE_RUNTIME_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
+        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
+        "requirement": "지상 전투 버튼 화면 경계",
+        "marker": "FIELD_EXT_TOUCH_LAYOUT_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
+        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
+        "requirement": "지상 전투 버튼 좌표 검증",
+        "marker": "FIELD_EXT_POINTER_HITBOX_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
+        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
+        "requirement": "지상 조사 프롬프트 조건부 검사",
+        "marker": "FIELD_SURVEY_RUNTIME_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      }
+    ],
+    "inventory": [
+      {
+        "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/RULES.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/CARD_ART_PROMPTS.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/CARD_SIZE_UI_GUIDE.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/CARD_BATTLE_HANDOFF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/screens.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/effects.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/PORTRAITS.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/EVENT_SCENES.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ENCYCLOPEDIA_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/HAGGLE_MINIGAME_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/BOSS_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/VILLAGE_LAYOUT_SPEC.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/PORT_VILLAGE_PROMPTS.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ports/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/BUILDINGS_BY_REGION.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/AUTO_PLACEMENT.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/assets/auto_fill_board.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/OUTFIT_SPEC.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/README.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/jobs.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/discoveries/ANIMAL_RIG_MOTION.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/discoveries/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/discoveries/MISSING.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ships/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ships/grades.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/battle_backdrops/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/NAVAL_QUEST_EXPANSION_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_text.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/factions.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/STORY_CAUSALITY.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/STORY_QUEST_SYSTEM.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/battle_backdrops/quests.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/CODE_MAP.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      }
+    ],
+    "unmapped": [
+      "마을 건물 간격과 전 구획 실측",
+      "주민 복장·헤어·직업별 전체 모션",
+      "선박 부위·등급별 손상·재질",
+      "보스 단계·기술·재도전",
+      "퀘스트 인과관계 전체",
+      "실제 모바일 기기 및 저장 재접속",
+      "항구별·문화권별·선박별 개별 지시서",
+      "외형 품질 및 수정 전후 동일 카메라"
+    ],
+    "observed": 0,
+    "total": 15
+  },
+  "audits": {
+    "models": "NOT_RUN",
+    "registered": "NOT_RUN",
+    "features": "NOT_RUN",
+    "registry": "NOT_RUN"
+  },
+  "steps": [
+    {
+      "step": 0,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 1,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 2,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 3,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 4,
+      "type": "capture",
+      "name": "f0_environment",
+      "status": "PASS",
+      "screenshots": [
+        "f0_environment-0.jpg"
+      ]
+    },
+    {
+      "step": 5,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "capture",
+      "name": "f1_start",
+      "status": "PASS",
+      "screenshots": [
+        "f1_start-0.jpg"
+      ]
+    },
+    {
+      "step": 8,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "capture",
+      "name": "f2_later",
+      "status": "PASS",
+      "screenshots": [
+        "f2_later-0.jpg"
+      ]
+    },
+    {
+      "step": 11,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "click_from_luau",
+      "name": "field_ultimate",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "capture",
+      "name": "f3_single_support",
+      "status": "PASS",
+      "screenshots": [
+        "f3_single_support-0.jpg"
+      ]
+    }
+  ],
+  "screenshotComparison": [
+    {
+      "name": "f0_environment-0.jpg",
+      "sha256": "7fb0f93bb30a5eb693b67262a1070fa7fc8b0d5c27e1442494f81cfecf962d5e",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 490,
+      "baseline": {
+        "runId": "48940996356",
+        "name": "f0_environment-0.jpg",
+        "sha256": "94a92dd8798b23be19cda59a936b8bfea54f25f27e325abbaa56a777d9dd84e8",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48940996356"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48941480593"
+    },
+    {
+      "name": "f1_start-0.jpg",
+      "sha256": "39ac7cd9a8ea6a7ca8b01eae793b68d37aadacbc3b2d340ffbf7692f8f1eb266",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 490,
+      "baseline": {
+        "runId": "48940996356",
+        "name": "f1_start-0.jpg",
+        "sha256": "8acc89ed8fd9c4e9fbfa229b2fb2caf52eab56ab3cfeb0b8f85e124041a8588a",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48940996356"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48941480593"
+    },
+    {
+      "name": "f2_later-0.jpg",
+      "sha256": "7155d000fd322905115326fec6feeca6ffdc7e6a29dde51b58e6145ad8e2f39b",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 490,
+      "baseline": {
+        "runId": "48940996356",
+        "name": "f2_later-0.jpg",
+        "sha256": "691765cb7238121c82e05afbe83221cc102e050d09a2ceed4c68db708f793e65",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48940996356"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48941480593"
+    },
+    {
+      "name": "f3_single_support-0.jpg",
+      "sha256": "c329e9ebb6353ae95212d8db5107b87ca56740cb37d5382ad90e0d6149d08bc7",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 490,
+      "baseline": {
+        "runId": "48940996356",
+        "name": "f3_single_support-0.jpg",
+        "sha256": "aa07f66cff85bf1fe452afde8e458c45eab6734fbf21168bce7488e53cdeb8f8",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48940996356"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48941480593"
+    }
+  ],
+  "screenshotFrameAudit": {
+    "checked": 4,
+    "invalid": 0,
+    "uniqueImages": 4,
+    "duplicateSceneFrames": 0,
+    "duplicateGroups": [],
+    "images": [
+      {
+        "name": "f0_environment-0.jpg",
+        "bytes": 203033,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "f1_start-0.jpg",
+        "bytes": 181898,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "f2_later-0.jpg",
+        "bytes": 203620,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "f3_single_support-0.jpg",
+        "bytes": 203991,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      }
+    ],
+    "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
+  },
+  "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
+  "previousRunId": "48940996356"
+}
