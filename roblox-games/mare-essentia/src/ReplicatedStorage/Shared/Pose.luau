@@ -510,8 +510,9 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 					descendant.Material = if citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
 				end
 			elseif string.find(n, "Foot") then
-				descendant.Color = trousers:Lerp(Color3.new(0, 0, 0), 0.4)
-				descendant.Material = if role == "Knight" and not eastCitizen then Enum.Material.Metal else Enum.Material.Leather
+				descendant.Color = if citizenCloth then trousers:Lerp(Color3.fromRGB(49, 34, 27), 0.72)
+					else trousers:Lerp(Color3.new(0, 0, 0), 0.4)
+				descendant.Material = if role == "Knight" and not citizenCloth and not eastCitizen then Enum.Material.Metal else Enum.Material.Leather
 			elseif string.find(n, "Leg") then
 				descendant.Color = trousers
 				descendant.Material = if eastCitizen then Enum.Material.Fabric elseif role == "Knight" then Enum.Material.Metal elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
@@ -1899,6 +1900,15 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- 숨긴 메시를 "표시됨"으로 세지 않고, 실패한 필수 복장은 이름과 원인을 남긴다.
 	local visibleCount, lodHidden, merged = 0, 0, 0
 	local garmentVisible, accessoryVisible = 0, 0
+	local residentBoots = if citizenResident then {} else nil
+	if citizenResident then
+		for _, spec in specs do
+			if (cultureSlots[spec[1]] or spec[1]) == "outfit_boot" and (detailAllowed or cultureSlots[spec[1]]) then
+				detailKinds = 1 -- 한 벌을 먼저 예약하고 기존 3/4/99종 예산 안에서 나머지를 선택.
+				break
+			end
+		end
+	end
 	local cultureVisible = false
 	local missing = {}
 	for _, spec in specs do
@@ -1906,6 +1916,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local beardFit = NPC_BEARD_FIT[assetName]
 		local residentHeadFit = citizenResident and boneName == "Head" and Pose.ResidentHeadwear.get(assetName)
 		local baseSlot = cultureSlots[assetName] or assetName
+		local residentBoot = residentBoots ~= nil and baseSlot == "outfit_boot"
 		local propGroup, propName = string.match(assetName, "^(Relics)/(.+)$")
 		if not propGroup then propGroup, propName = string.match(assetName, "^(Cargo)/(.+)$") end
 		local jobProp = propGroup ~= nil
@@ -1943,13 +1954,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		-- [입체 복식 거리 제어] 근접 시 추가 메시를 장착하고 멀어지면 보이는 부품만 숨긴다.
 		-- 이미 생성된 원본은 재복제하지 않으므로 LOD 왕복 시 메시/메모리가 중복되지 않는다.
 		if string.sub(assetName, 1, 7) == "outfit_" then
-			local allowed = ((detailAllowed or cultureSlots[assetName] ~= nil) and (not mobileEssentials or mobileEssentials[baseSlot] == true))
+			local allowed = ((detailAllowed or cultureSlots[assetName] ~= nil) and (residentBoot or not mobileEssentials or mobileEssentials[baseSlot] == true))
 				or (bossSpecs ~= nil and type(year) == "number" and year >= 1500 and year < 1800)
-			if allowed and not detailOrder[assetName] then
+			if allowed and not residentBoot and not detailOrder[assetName] then
 				detailKinds += 1
 				detailOrder[assetName] = detailKinds
 			end
-			if not allowed or detailOrder[assetName] > detailLimit then
+			-- A boot pair is part of the base resident silhouette, not optional trim.
+			if not allowed or (not residentBoot and detailOrder[assetName] > detailLimit) then
 				local inactive = model:FindFirstChild("R15Asset_" .. assetName .. "_" .. boneName)
 				if inactive then
 					for _, part in inactive:GetDescendants() do
@@ -2044,6 +2056,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				table.insert(missing, assetName .. ":invisible")
 				continue
 			end
+			if residentBoot then residentBoots[boneName] = true end
 			attached += 1
 			visibleCount += 1
 			if cultureSlots[assetName] or assetName == cultureHair then cultureVisible = true end
@@ -2627,6 +2640,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end)
 		if ok then
 			if previousBeard then previousBeard:Destroy(); merged += 1 end
+			if residentBoot then residentBoots[boneName] = true end
 			attached += 1
 			visibleCount += 1
 			if cultureSlots[assetName] or assetName == cultureHair then cultureVisible = true end
@@ -2900,6 +2914,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	model:SetAttribute("OutfitVisibleCount", visibleCount)
 	-- [실제 장착 판단] R15 기본 리그나 숨겨진 옷을 실물 의상으로 오보고하지 않는다.
 	model:SetAttribute("NpcR15GarmentVisible", garmentVisible)
+	if residentBoots then model:SetAttribute("NpcVisibleBootPair", residentBoots.LeftLowerLeg == true and residentBoots.RightLowerLeg == true) end
 	model:SetAttribute("NpcR15AccessoryVisible", accessoryVisible)
 	model:SetAttribute("OutfitLodHiddenCount", lodHidden)
 	model:SetAttribute("OutfitMergedCount", merged)
