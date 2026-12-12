@@ -1781,7 +1781,8 @@ return function(D, S)
 		view.lastBattle = state.lastBattle
 		view.voyageEvent = state.voyageEvent
 		view.visitedPorts = state.stats.visited
-		view.seaBoss = state.seaBoss
+		view.seaBoss=state.seaBoss
+		if S.Boss and S.Boss.storyView then view.seaLegends=S.Boss.storyView(state) end
 		-- 수동 항해에 반영되는 동료 효과: 항해 속도 보너스→고리 판정 확대, 의사 효과→충돌 후 멈춤 단축
 		local extra: any = {
 			crew = { speed = S.Perk.speedMult(state) - 1, heal = S.Perk.healReduction(state), rookie = D.Voyage.rookie(state.careers.adventure.level) },

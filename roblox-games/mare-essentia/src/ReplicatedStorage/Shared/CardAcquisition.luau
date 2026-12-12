@@ -433,7 +433,7 @@ function A.catalog(ctx, view)
 			elseif fixed then
 				origin, note = "quest", fixed.name
 			elseif boss then
-				origin, note = "boss", boss.name .. " 격파 후 선택"
+				origin, note = "boss", boss.name .. " 이야기의 결말 보상"
 			elseif chance[id] then
 				origin, note = "chance", chance[id]
 			end

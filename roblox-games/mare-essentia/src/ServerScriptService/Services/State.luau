@@ -690,6 +690,30 @@ return function(D)
 						defeated = math.floor(num(rec.defeated, 0, 0, 1e6)),
 						lastDay = math.floor(num(rec.lastDay, -1e6, -1e6, 1e6)),
 					}
+					if type(rec.legend) == "table" and D.Bosses.Stories and D.Bosses.Stories[id] then
+						local legend = rec.legend
+						local function validPort(portId)
+							return if type(portId) == "string" and D.Ports.Ports[portId] then portId else nil
+						end
+						local origin, destination = validPort(legend.from), validPort(legend.to)
+						local cluePort = validPort(legend.cluePort)
+						local story = D.Bosses.Stories[id]
+						local boss = D.Bosses.ById[id]
+						local openSea = id == "ghost_ship" or id == "kraken"
+						local sighted = openSea and legend.sighted == true and origin ~= nil and destination ~= nil and origin ~= destination
+						local regional = not story.atSeaOnly and cluePort ~= nil and table.find(boss.portIds, cluePort) ~= nil
+						local studyDone = rec.legend.studyDone == true and s.bosses[id].defeated > 0 and D.CardBook.BOSS_CARD[id] ~= nil
+						if story.atSeaOnly or regional or sighted or studyDone then
+							local keepRoute = origin and destination and origin ~= destination and (sighted or (regional and table.find(boss.portIds, destination) ~= nil))
+							s.bosses[id].legend = {
+								cluePort = cluePort,
+								from = if keepRoute then origin else nil,
+								to = if keepRoute then destination else nil,
+								sighted = sighted or nil,
+								studyDone = studyDone or nil,
+							}
+						end
+					end
 				end
 			end
 		end
