@@ -1129,8 +1129,8 @@ function Window.mount(root: any, ctx: any)
 		clear(pane)
 		headerTitle.Text=if tab=="quests" and journal then "이야기 항해록" else "이야기와 물품 상자"
 		if tab == "box" then
-			label(pane, "카드 · 개인물품 · 의상", UDim2.fromOffset(9, 0), UDim2.new(1, -18, 0, 44), 15, true)
-			local box = block(pane, "CardBoxMount", UDim2.fromOffset(0, 46), UDim2.new(1, 0, 1, -46), BACK)
+			-- The mounted category tabs identify the three shelves; no duplicate caption above them.
+			local box = block(pane, "CardBoxMount", UDim2.fromOffset(0, 2), UDim2.new(1, 0, 1, -2), BACK)
 			if not ctx.mountBox or ctx.mountBox(box) == false then
 				label(box, "상자를 열 수 없어요. 잠시 뒤 다시 시도해 주세요.", UDim2.fromOffset(10, 6), UDim2.new(1, -20, 0, 42), 16, true)
 			end
