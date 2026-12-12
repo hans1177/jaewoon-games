@@ -54,6 +54,7 @@ local lastPlayed = {}
 local loadingEffects = {} -- 같은 효과음 미로딩 객체는 한 개만 유지한다.
 local activeEffects = {}
 local activeEffectCount = 0
+local pendingEffectCount = 0
 -- 전투 타격·방어·포격은 일반 메뉴 효과보다 짧은 재생 허용 시간과 별도 여유를 갖는다.
 local IMPACT = {
 	sfx_cannon = true, sfx_hit = true, sfx_splash = true, sfx_metal_clash = true,
@@ -149,8 +150,14 @@ function Sfx.play(name, volume, speed, fallback)
 	lastPlayed[name] = now
 	local s = make(name, sfxGroup)
 	if not s then return end
-	activeEffectCount += 1
-	activeEffects[name] = (activeEffects[name] or 0) + 1
+	if not s.IsLoaded and pendingEffectCount >= 12 then
+		s:Destroy()
+		if backup and backup ~= name then Sfx.play(backup, volume, speed, false) end
+		return
+	end
+	local counted = false
+	local pending = not s.IsLoaded
+	if pending then pendingEffectCount += 1 end
 	if volume then s.Volume = volume end
 	s.PlaybackSpeed = speed or (0.96 + math.random() * 0.08)
 	local cleanupTimeout, lateTimeout
@@ -163,11 +170,18 @@ function Sfx.play(name, volume, speed, fallback)
 		if cleanupTimeout then task.cancel(cleanupTimeout); cleanupTimeout = nil end
 		if lateTimeout then task.cancel(lateTimeout); lateTimeout = nil end
 		if loadingEffects[name] == s then loadingEffects[name] = nil end
-		activeEffectCount = math.max(0, activeEffectCount - 1)
-		local left = (activeEffects[name] or 1) - 1
-		activeEffects[name] = if left > 0 then left else nil
+		if pending then pending = false; pendingEffectCount = math.max(0, pendingEffectCount - 1) end
+		if counted then
+			activeEffectCount = math.max(0, activeEffectCount - 1)
+			local left = (activeEffects[name] or 1) - 1
+			activeEffects[name] = if left > 0 then left else nil
+		end
 	end)
 	if s.IsLoaded then
+		if pending then pending = false; pendingEffectCount = math.max(0, pendingEffectCount - 1) end
+		counted = true
+		activeEffectCount += 1
+		activeEffects[name] = (activeEffects[name] or 0) + 1
 		s:Play()
 	else
 		loadingEffects[name] = s
@@ -176,7 +190,12 @@ function Sfx.play(name, volume, speed, fallback)
 			if loadingEffects[name] == s then loadingEffects[name] = nil end
 			if lateTimeout then task.cancel(lateTimeout); lateTimeout = nil end
 			if not s.Parent then return end
+			if pending then pending = false; pendingEffectCount = math.max(0, pendingEffectCount - 1) end
 			if expired or os.clock() > deadline or not sfxOn then s:Destroy(); return end
+			if activeEffectCount >= (if IMPACT[name] then 24 else 18) or (activeEffects[name] or 0) >= 3 then s:Destroy(); return end
+			counted = true
+			activeEffectCount += 1
+			activeEffects[name] = (activeEffects[name] or 0) + 1
 			s:Play()
 		end)
 		-- 원본이 아직 미로딩이면 대체음은 즉시 요청하고 원본은 다음 이벤트를 위해 로딩만 유지한다.
@@ -191,7 +210,7 @@ function Sfx.play(name, volume, speed, fallback)
 		end)
 	end
 	-- 로딩 실패 진단은 기존 12초 흐름을 유지하고 소리 객체만 정리한다.
-	cleanupTimeout = task.delay(math.max(34, s.TimeLength / math.max(0.1, s.PlaybackSpeed) + 2), function()
+	cleanupTimeout = task.delay(math.max(34, s.TimeLength + 1, s.TimeLength / math.max(0.1, s.PlaybackSpeed) + 2), function()
 		cleanupTimeout = nil
 		if s.Parent then s:Destroy() end
 	end)
