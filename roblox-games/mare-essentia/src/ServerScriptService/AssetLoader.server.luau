@@ -233,7 +233,34 @@ for key, assetId in ids do
 	local kind, name = string.match(key, "^(%w+)/(.+)$")
 	-- UI 이미지(메뉴·교역품·초상화·도감/이벤트 원화)는 모델이 아니므로 InsertService에서 제외한다.
 	if kind and name and kind ~= "Menu" and kind ~= "Goods" and kind ~= "Portraits" and kind ~= "CardArt" and kind ~= "Materials" and type(assetId) == "number" and assetId > 0 then
-		table.insert(queue, { kind = kind, name = name, id = assetId, key = key, startup = startupModels[key] == true or earlyScenery[key] == true })
+		-- 등록된 선장 본체 의상은 일반 장식보다 먼저 로드한다. 시작 필수 모델 예산은 유지한다.
+		local captainNation, captainGarment
+		if kind == "People" then
+			captainNation = name:match("^outfit_captain_(.+)$")
+			if captainNation then
+				captainGarment = true
+			else
+				local sourceName = name:match("^captain_source_(.+)$")
+				local slotName = name:match("^captain_source_captain_(.+)$")
+					or (not sourceName and name:match("^captain_(.+)$"))
+				if slotName then
+					for _, suffix in { "_shoe_left", "_shoe_right", "_accessory", "_hat" } do
+						if slotName:sub(-#suffix) == suffix then
+							captainNation = slotName:sub(1, #slotName - #suffix)
+							break
+						end
+					end
+				elseif sourceName then
+					local east = { joseon = "korea", ming = "china", edo = "japan" }
+					local family = sourceName:match("^([a-z]+)_[mf]$")
+					captainNation = east[family] or sourceName
+					captainGarment = true
+				end
+			end
+		end
+		table.insert(queue, { kind = kind, name = name, id = assetId, key = key,
+			startup = startupModels[key] == true or earlyScenery[key] == true,
+			captainNation = captainNation, captainGarment = captainGarment })
 		if kind == "People" and string.sub(name, 1, 7) == "outfit_" then r15GarmentExpected += 1 end
 		if kind == "People" and string.sub(name, 1, 4) == "acc_" then r15AccessoryExpected += 1 end
 		if kind == "People" and string.sub(name, 1, 4) == "cc0_" then externalExpected += 1 end
@@ -245,10 +272,10 @@ table.sort(queue, function(a, b)
 	if a.startup ~= b.startup then return a.startup end
 	local ap = if a.key == "Naval/ship-large" then -1 elseif a.key == "Naval/ship-medium" then 0 elseif earlyScenery[a.key] then 0.5
 		elseif a.kind == "Relics" and string.match(a.name, "^weapon%-") then 0.75
-		elseif earlyMobParts[a.key] then 0.8 else order[a.kind] or 99
+		elseif earlyMobParts[a.key] then 0.8 elseif a.captainGarment then 0.9 else order[a.kind] or 99
 	local bp = if b.key == "Naval/ship-large" then -1 elseif b.key == "Naval/ship-medium" then 0 elseif earlyScenery[b.key] then 0.5
 		elseif b.kind == "Relics" and string.match(b.name, "^weapon%-") then 0.75
-		elseif earlyMobParts[b.key] then 0.8 else order[b.kind] or 99
+		elseif earlyMobParts[b.key] then 0.8 elseif b.captainGarment then 0.9 else order[b.kind] or 99
 	if ap ~= bp then return ap < bp end
 	return a.key < b.key
 end)
@@ -299,11 +326,13 @@ if core and #queue > 0 then
 		end
 		local function reorderPending()
 			if cursor > #queue then return end
-			local activePorts, activeTiers, activeCultures = {}, {}, {}
+			local activePorts, activeTiers, activeCultures, activeNations = {}, {}, {}, {}
 			for key, portId in core:GetAttributes() do
 				if string.sub(key, 1, 14) == "MareAssetPort_" and type(portId) == "string" and portTiers[portId] then
 					activePorts[portId] = true
 					activeTiers[portTiers[portId]] = true
+					local nation = portData.Ports[portId].country
+					if nation then activeNations[nation] = true end
 					local culture = cultures.REGION[portId]
 					if culture then activeCultures[culture] = true end
 				end
@@ -314,8 +343,11 @@ if core and #queue > 0 then
 				local item = queue[index]
 				item.priority = if item.startup then 0
 					elseif not active then 1
+					elseif item.captainNation and activeNations[item.captainNation] and item.captainGarment then 0.5
+					elseif item.captainNation and activeNations[item.captainNation] then 1
 					elseif item.portId and activePorts[item.portId] then 1
 					elseif item.culture and activeCultures[item.culture] then 1
+					elseif item.captainGarment then 2
 					elseif seaModels[item.key] then 2
 					elseif item.portId and activeTiers[portTiers[item.portId]] then 3
 					elseif not item.portId then 4
