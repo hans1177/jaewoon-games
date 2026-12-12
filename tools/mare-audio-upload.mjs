@@ -54,7 +54,7 @@ function prepareVerifiedCC0(track){
     && /^[a-f0-9]{64}$/.test(String(track.sourceSha256||''))
   );
   const locked=preservedReceipts[track.name];
-  if(locked?.granted){
+  if(locked?.assetId){
     const validId=/^[1-9]\d*$/.test(String(locked.assetId||''));
     const validHash=/^[a-f0-9]{64}$/.test(String(locked.sha256||''));
     let validOrigin=false;
@@ -367,8 +367,7 @@ for(const t of meta.tracks){
     failures++;
     const reason=String(e.message||e);
     console.log('AUDIO_FAILED '+t.name+' '+reason.slice(0,200));
-    // 이미 발급된 음원이 복구되지 않으면 후속 등록도 중지하여 장부 누락과 중복 발급을 방지한다.
-    if(t.registeredAssetRecovery&&!receipts[t.name]?.granted)break;
+    // 복구 실패 곡은 기존 복구 기록을 유지하고 다른 곡은 계속 처리한다. 같은 곡을 재발급하지 않는다.
     // 무료 한도/계정 제한이면 다음 곡의 신규 발급도 중지한다. 유료 결제나 다른 계정으로 우회하지 않는다.
     if(/ROBLOX_HTTP_(?:429|402|403):|quota|upload limit|payment required|moderated/i.test(reason)){
       console.log('AUDIO_REGISTRATION_DEFERRED_FREE_LIMIT_OR_PERMISSION');
