@@ -4384,8 +4384,8 @@ do
 			if open ~= layer or inField then return end
 			local bk = bookOf()
 			local seed, foe, spec, extra = bk.duelSeed, bk.duelFoe, bk.duelBook, bk.duelExtra
-			if r and r.ok and seed and spec then
-				playCardOnly(if foe then "이야기 대결" else "카드 대결", "CardDuelEnd", { seed = seed }, {
+			if r and r.ok and bk.duelId and seed and spec then
+				playCardOnly(if foe then "이야기 대결" else "카드 대결", "CardDuelEnd", { seed = seed, duelId = bk.duelId }, {
 					kind = "boarding", seed = seed,
 					prebuilt = function()
 						return BC.build("boarding", seed, { deckCards = extra, faction = spec.faction, book = spec }, foe or {})

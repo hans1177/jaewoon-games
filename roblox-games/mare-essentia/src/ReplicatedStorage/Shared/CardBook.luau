@@ -102,7 +102,7 @@ end
 
 function CB.routineState(book: any): any
 	if not book.routine then
-		book.routine = { sequence = 0, tavernOrder = 0, duelCredits = 0, rounds = 0, issued = 0 }
+		book.routine = { sequence = 0, tavernOrder = 0, duelOrder = 0, duelCredits = 0, rounds = 0, issued = 0 }
 	end
 	return book.routine
 end
@@ -508,6 +508,7 @@ function CB.sanitize(saved: any, factionId: string?): any
 		end
 		r.sequence = integer(old.sequence, 1000000000)
 		r.tavernOrder = integer(old.tavernOrder, 1000000000)
+		r.duelOrder = integer(old.duelOrder, 1000000000)
 		r.duelCredits = integer(old.duelCredits, 1000000)
 		r.practiceCredit = old.practiceCredit == true and book.practiceDone == true
 		r.day = integer(old.day, 1000000000)

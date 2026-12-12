@@ -247,10 +247,10 @@ return function(D, S)
 		local spec = C.deckSpec(state)
 		spec.ids, spec.tier, spec.bonus = table.clone(spec.ids), table.clone(spec.tier), table.clone(spec.bonus)
 		local extra = table.clone(S.Battle.deckCache[state] or {})
-		local previous = activeDuels[state]
+		local sequence = CB.routineState(C.get(state))
+		sequence.duelOrder += 1
 		local randomSeed = math.floor(rngOf(ctx)() * 1000000) + 1
-		if previous and randomSeed == previous.seed then randomSeed = randomSeed % 1000001 + 1 end
-		activeDuels[state] = { seed = randomSeed, book = spec, extra = extra, foe = foe }
+		activeDuels[state] = { id = sequence.duelOrder, seed = randomSeed, book = spec, extra = extra, foe = foe }
 		finishedDuels[state] = nil
 		return true, ""
 	end
@@ -258,7 +258,7 @@ return function(D, S)
 	function handlers.CardDuelEnd(state, p, ctx)
 		local duel = activeDuels[state]
 		local actions = type(p) == "table" and p.actions
-		if not duel or type(actions) ~= "table" or #actions > 200 or p.seed ~= duel.seed then
+		if not duel or type(actions) ~= "table" or #actions > 200 or p.duelId ~= duel.id or p.seed ~= duel.seed then
 			return false, "진행 중인 카드 대결이 없어요"
 		end
 		activeDuels[state] = nil -- 검증/보상 모두 한 번만. 클라이언트 승수나 결과는 읽지 않는다.

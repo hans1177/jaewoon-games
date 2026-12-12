@@ -1715,7 +1715,7 @@ return function(D, S)
 				owned = cardbook.owned, tier = spec.tier, deck = cardbook.deck, ids = spec.ids, slots = cardbook.slots,
 				pick = cardbook.pick and cardbook.pick.ids, practiceIds = S.Cardbook.practiceBook(state).ids,
 				practiceDone = cardbook.practiceDone == true, day = math.floor(os.time() / 86400),
-				duelSeed = duel and duel.seed, duelFoe = duel and duel.foe,
+				duelId = duel and duel.id, duelSeed = duel and duel.seed, duelFoe = duel and duel.foe,
 				duelBook = duel and duel.book, duelExtra = duel and duel.extra, duelResult = duelResult,
 				duelLeft = routine.duelLeft, routine = routine,
 			}
