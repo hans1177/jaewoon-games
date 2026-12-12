@@ -13265,8 +13265,9 @@ function openYardHall()
 		local showGallery = (page == "compare" or page == "blueprints") and ((landscape and width >= 1000 and availableH >= 360) or (not landscape and availableH >= 600))
 		-- [조선소도 교역소형] 가로: 왼쪽 18% 항목 / 중앙 36% 선박 / 오른쪽 실제 정비·구매.
 		-- [세로] 기존 항목 버튼 두 줄 → 배 그림 → 정비 목록 순서를 유지한다.
-		local navWidth = if landscape then math.clamp(math.floor((width - inset - 16) * 0.18), if availableH < 360 then 120 else 144, 200) else 0
-		local heroTop = if landscape then 60 else 118
+		local navWidth = 0
+		local heroTop = 105
+		local navCellW = math.max(101, math.min(178, math.floor((width - 40) / 5)))
 		local heroWidth = if landscape then math.min(280, math.floor((width - inset - navWidth - 24) * 0.30)) else width - inset - 8
 		local heroHeight = if landscape then math.max(1, availableH - heroTop - 8) else math.clamp(math.floor(availableH * 0.24), 98, 172)
 		local gallerySpace = if showGallery then (if landscape then heroWidth + 8 else heroHeight + 8) else 0
@@ -13280,31 +13281,26 @@ function openYardHall()
         -- [조선소 상단] 기함 이름의 중복 표기를 빼고 자금·최근 메뉴를 나란히 둔다.
 		-- [조선소] 자금 표시 옆으로 최근 시설을 옮기고 교역소와 같은 간격으로 정렬한다.
 		local recent = H.recentTab
-		local showRecent = recent and TAB_NAME[recent] ~= nil and groupOf(recent) ~= groupOf("yard")
+		local showRecent = width >= 760 and recent and TAB_NAME[recent] ~= nil and groupOf(recent) ~= groupOf("yard")
 		local recentWidth = if width < 380 then 78 elseif width < 740 then 94 else 132
 		local cashWidth = if width < 740 then math.max(100, math.min(260, width - (if showRecent then recentWidth + 44 else 40)))
 			else math.clamp(math.floor(width * 0.38), 230, 330)
 		local groupWidth = cashWidth + (if showRecent then recentWidth + 8 else 0)
 		local groupX = math.max(8, math.floor((width - 16 - groupWidth) / 2))
-		local cashText = if width < 480 then "돈 " .. H.commas(p.coins)
-			else H.statusMoneyCargo(p, ship, width < 740)
-		local hold = mkLabel(top, cashText, if width < 480 then 14 else 17, INK_SOFT, true)
-		-- [조선소 자금] 교역소와 같은 황동 양피지 현판.
-        hold.BackgroundColor3 = PARCHMENT_TOP
-        hold.BackgroundTransparency = 0.08
-        corner(hold, 5)
-        local moneyEdge = Instance.new("UIStroke")
-        moneyEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-        moneyEdge.Color = UI_BRASS_DARK
-        moneyEdge.Thickness = 1.4
-        moneyEdge.Parent = hold
-        hold.AnchorPoint = Vector2.zero
-        hold.Position = UDim2.fromOffset(groupX, 2)
-		hold.Size = UDim2.fromOffset(cashWidth, 44)
-		hold.AutomaticSize = Enum.AutomaticSize.None
-		hold.TextTruncate = Enum.TextTruncate.AtEnd
-		hold.TextXAlignment = Enum.TextXAlignment.Center
-		hold.TextYAlignment = Enum.TextYAlignment.Center
+		local hold = Instance.new("Frame")
+		hold.Name = "YardMoneyCargo"
+		hold.Position, hold.Size = UDim2.fromOffset(groupX, 2), UDim2.fromOffset(cashWidth, 44)
+		hold.BackgroundTransparency, hold.BorderSizePixel, hold.Parent = 1, 0, top
+		local flow = Instance.new("UIListLayout")
+		flow.FillDirection, flow.VerticalAlignment = Enum.FillDirection.Horizontal, Enum.VerticalAlignment.Center
+		flow.HorizontalAlignment, flow.SortOrder, flow.Padding, flow.Parent = Enum.HorizontalAlignment.Center, Enum.SortOrder.LayoutOrder, UDim.new(0, 5), hold
+		for n, value in { { "coin", H.commas(p.coins), 76 }, { "cargo", string.format("%d/%d", ship.cargoUsed, ship.cargoCapacity), 51 } } do
+			local icon = modelIcon(hold, "FacilityArt", value[1], nil, 22, "")
+			icon.LayoutOrder = n * 2 - 1
+			local number = mkLabel(hold, value[2], 15, INK, true)
+			number.Size, number.AutomaticSize, number.LayoutOrder = UDim2.fromOffset(value[3], 26), Enum.AutomaticSize.None, n * 2
+			number.TextTruncate = Enum.TextTruncate.AtEnd
+		end
 		if showRecent then
 			local recentBtn = mkButton(top, "← " .. groupOf(recent).name, COLORS.leather,
 				UDim2.fromOffset(recentWidth, 44), function()
@@ -13315,34 +13311,25 @@ function openYardHall()
 			recentBtn.Position = UDim2.fromOffset(groupX + cashWidth + 8, 2)
 			recentBtn.TextSize = if width < 480 then 13 else 15
 		end
-		local leave = mkButton(top, "닫기", COLORS.leather, UDim2.fromOffset(78, 44), function()
-			closeTradeHall()
-			main.Visible = false
-			menuToggle.Visible = true
-		end, true)
-		leave.AnchorPoint = Vector2.new(1, 0.5)
-		leave.Position = UDim2.new(1, -9, 0.5, 0)
-		-- [닫기 중복 제거] 시설 책 오른쪽 위 X가 이미 닫기를 맡는다.
-		leave.Visible = false
-
+		-- 공통 창 머리줄의 닫기 버튼 하나만 사용.
 		local nav = Instance.new("ScrollingFrame")
 		nav.Name = "YardSectionNavigation"
 		nav.Active = true
 		nav.HorizontalScrollBarInset = Enum.ScrollBarInset.Always
 		nav.VerticalScrollBarInset = Enum.ScrollBarInset.Always
-		nav.BackgroundColor3 = COLORS.leather
+		nav.BackgroundTransparency = 1
 		nav.BorderSizePixel = 0
-		nav.Position = if landscape then UDim2.fromOffset(inset, heroTop) else UDim2.fromOffset(inset, 60)
-		nav.Size = if landscape then UDim2.new(0, navWidth, 1, -heroTop - 8) else UDim2.new(1, -inset - 8, 0, 52)
-		nav.ScrollingDirection = if landscape then Enum.ScrollingDirection.Y else Enum.ScrollingDirection.X
-		nav.CanvasSize = if landscape then UDim2.fromOffset(0, 284) else UDim2.fromOffset(644, 0)
+		nav.Position = UDim2.fromOffset(inset, 54)
+		nav.Size = UDim2.new(1, -inset - 8, 0, 49)
+		nav.ScrollingDirection = Enum.ScrollingDirection.X
+		nav.CanvasSize = UDim2.fromOffset(5 * (navCellW + 4) + 4, 0)
 		nav.ScrollBarThickness = 3
 		nav.Parent = root
 		local selectedNavIndex = 1
-		for i, entry in { { "정비", "maintenance", "shipyard" }, { "선단 구매", "fleet", "crew" }, { "개조", "refit", "yard" }, { "선박 비교", "compare", "yard" }, { "지역 설계", "blueprints", "chart" } } do
+		for i, entry in { { "정비", "maintenance", "hull" }, { "선단 구매", "fleet", "crew" }, { "개조", "refit", "gear" }, { "선박 비교", "compare", "shipyard" }, { "설계도", "blueprints", "chart" } } do
 			local selected = page == entry[2]
 			local button = mkButton(nav, entry[1], if selected then COLORS.gold else COLORS.paper,
-				if landscape then UDim2.new(1, -8, 0, 52) else UDim2.fromOffset(124, 46), function()
+				UDim2.fromOffset(navCellW, 44), function()
 					if page == entry[2] then return end
 					page = entry[2]
 					H.yardMenuPage = page
@@ -13361,7 +13348,7 @@ function openYardHall()
 				activeRule.ZIndex = button.ZIndex + 3
 				activeRule.Parent = button
 			end
-			button.Position = if landscape then UDim2.fromOffset(4, 4 + (i - 1) * 56) else UDim2.fromOffset(4 + (i - 1) * 128, 3)
+			button.Position = UDim2.fromOffset(4 + (i - 1) * (navCellW + 4), 1)
 			if selected then selectedNavIndex = i end
 			button.TextSize = 16
 			-- [조선 탭] 공통 청동 원화와 짧은 이름을 같은 줄에 배치한다.
@@ -13383,12 +13370,10 @@ function openYardHall()
 		end
 		task.defer(function()
 			if not nav.Parent then return end
-			local start = if landscape then 4 + (selectedNavIndex - 1) * 56 else 4 + (selectedNavIndex - 1) * 128
-			local finish = start + (if landscape then 52 else 124)
-			local window = if landscape then nav.AbsoluteWindowSize.Y else nav.AbsoluteWindowSize.X
-			local canvas = if landscape then nav.AbsoluteCanvasSize.Y else nav.AbsoluteCanvasSize.X
-			local offset = math.clamp(finish - window, 0, math.max(0, canvas - window))
-			nav.CanvasPosition = if landscape then Vector2.new(0, offset) else Vector2.new(offset, 0)
+			local start = 4 + (selectedNavIndex - 1) * (navCellW + 4)
+			local window = nav.AbsoluteWindowSize.X
+			local offset = math.clamp(start + navCellW - window, 0, math.max(0, nav.AbsoluteCanvasSize.X - window))
+			nav.CanvasPosition = Vector2.new(offset, 0)
 		end)
 		-- [선박 전시장] 기존 등록된 함종에만 적용, 함선 성능·구매 규칙 불변.
 		local preview = nil
