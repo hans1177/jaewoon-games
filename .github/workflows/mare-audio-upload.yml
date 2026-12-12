@@ -40,12 +40,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify rights, hashes and encoded audio
+      - name: Prepare audio conversion tools
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg unzip
-          AUDIO_CC0_PREFLIGHT=1 node tools/mare-audio-upload.mjs
+          if ! command -v ffmpeg >/dev/null || ! command -v unzip >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg unzip
+          fi
+          # 원본 해시가 고정된 곡은 실제 등록 함수에서 권리·해시를 한 번만 확인한다.
+          # 과거 해시 미고정 후보에만 기존 원본 고정 모드를 사용한다.
+          if node --input-type=module -e 'import fs from "node:fs"; const m=JSON.parse(fs.readFileSync("roblox-games/mare-essentia/audio/manifest.json","utf8")); process.exit(m.tracks.some(t=>t.license==="CC0-1.0"&&t.sourceDownloadUrl&&!t.sourceFile&&!t.sourceSha256)?0:1)'; then
+            AUDIO_CC0_PREFLIGHT=1 node tools/mare-audio-upload.mjs
+          fi
       - name: Upload verified audio and grant Universe use
         id: upload
         continue-on-error: true
