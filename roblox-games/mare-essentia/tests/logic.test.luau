@@ -611,8 +611,13 @@ do
 		local money = st.coins
 		local ok = handlers.IntroName(st, { name = "선장" })
 		local joined = handlers.IntroCompanion(st)
-		check("시작 동료 지급 " .. nation, ok and joined and table.find(st.companions, id) ~= nil and st.coins == money)
-		check("시작 동료 중복 차단 " .. nation, not handlers.IntroCompanion(st))
+		check("시작 동료 무료 합류와 정본 직책 " .. nation,
+			ok and joined and #st.companions==1 and table.find(st.companions,id)~=nil and st.coins==money
+			and st.stations[D.Specialties.CompanionStation[id]]==id and st.allyJoined and st.intro.companion)
+		local restored=S.State.sanitize(S.State.serialize(st))
+		check("시작 동료 재접속 후 중복 차단 " .. nation,
+			restored and restored.allyJoined and #restored.companions==1 and restored.companions[1]==id
+			and not handlers.IntroCompanion(restored))
 	end
 end
 
@@ -2268,7 +2273,10 @@ do
 	ok = act(st, "Claim", { questId = "q_first_trade" })
 	check("claim works", ok and st.coins == c0 + 150)
 	local receipt = (st :: any)._questRewards and (st :: any)._questRewards.q_first_trade
-	check("quest reward receipt uses actual payout", receipt and receipt.coins == 150 and receipt.fame == 5 and receipt.xp == 40 and receipt.showScene == true)
+	check("ordinary quest receipt keeps earned non-card rewards without an unassigned battle card",
+		receipt and receipt.coins==150 and receipt.fame==5 and receipt.xp==40 and receipt.showScene==true
+		and not receipt.card and next(S.Cardbook.get(st).owned)==nil
+		and not (st.stats.storyBattleRewards and st.stats.storyBattleRewards.q_first_trade))
 	check("quest reward receipt not persisted", (S.State.serialize(st) :: any)._questRewards == nil)
 	local rewardView = S.View.build(st, ctx)
 	local rewardSeen = false
