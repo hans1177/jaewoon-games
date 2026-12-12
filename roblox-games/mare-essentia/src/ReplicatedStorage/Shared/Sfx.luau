@@ -321,16 +321,16 @@ function Sfx.portMusic(port, market)
 	end
 end
 
--- 항구의 지역 환경음도 승인된 ID가 있으면 우선 적용하고, 없으면 기존 파도로 유지한다.
+-- 항구는 대화와 음악을 가리지 않도록 지역 환경음·파도 반복음을 기존의 18%로 제한한다.
 function Sfx.portAmbient(port)
 	if not port then
-		Sfx.ambient({ "sfx_waves" })
+		Sfx.ambient({ "sfx_waves" }, 0.18)
 		return
 	end
 	local region = Regions.of(port).id
 	Sfx.ambient({ firstReady("sfx_ambience_port_" .. tostring(port.id or ""),
 		"sfx_ambience_nation_" .. tostring(port.country or ""),
-		"sfx_ambience_region_" .. region, "sfx_waves") })
+		"sfx_ambience_region_" .. region, "sfx_waves") }, 0.18)
 end
 
 -- 대사·스토리 장면별 선곡. 해적 사건은 검증된 CC0 원본 기반 음원이 등록되면 우선 사용한다.
@@ -530,7 +530,7 @@ function Sfx.merchantGreeting(port)
 end
 
 -- 파도·바람 같은 앰비언트 루프. 해전 중에는 gain으로 배경음을 낮춰 포격을 가리지 않는다.
--- names: 목록, nil 이면 끈다. 기본 1은 기존 항구·항해의 음량을 그대로 보존한다.
+-- names: 목록, nil 이면 끈다. 기본 1은 항해 음량을 보존하고 항구는 portAmbient에서 낮춘다.
 function Sfx.ambient(names, gain)
 	local level = math.clamp(tonumber(gain) or 1, 0, 1)
 	local key = table.concat(names or {}, "|") .. ":" .. string.format("%.2f", level)

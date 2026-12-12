@@ -236,7 +236,7 @@ local TABS = {
 	{ id = "route", name = "항해" },
 	{ id = "trade", name = "교역" },
 	{ id = "market", name = "거래소·우편" },
-	{ id = "status", name = "현황" },
+	{ id = "status", name = "선장실" },
 	{ id = "harbor", name = "항구 정보" },
 	{ id = "crew", name = "동료 관리" },
 	{ id = "recruit", name = "동료 영입" },
@@ -461,7 +461,7 @@ end
 
 -- 교역품: 일반 상품은 승인된 전용 원본을 쓴다. 표현 제한 상품만 기존 중립 화물 외형을 사용한다.
 local GOOD_ICON = {}
--- [표현 제한] 술 4종은 동일한 승인 나무통 메시의 색상만 변경한다.
+-- [표현 제한] 술 4종은 공용 나무통을 쓴다. 아래 색은 기존 화물통으로 돌아갈 때만 사용한다.
 -- Roblox 연령/지역 제한 및 표현 검수는 외형 변경만으로 면제되지 않는다.
 local RESTRICTED_CARGO_ICON = {
 	beer = { "Cargo", "barrel", Color3.fromRGB(174, 115, 48) }, -- 맥주: 황토색
@@ -512,6 +512,10 @@ end
 function H.tradeGoodVisual(id)
 	local neutral = RESTRICTED_CARGO_ICON[id]
 	if neutral then
+		-- Registered stave-and-hoop barrel: use the original wood finish, not the old tinted prop.
+		if AssetIds["Town/london-wood-barrel-source"] then
+			return { "Town", "london-wood-barrel-source" }
+		end
 		return if AssetIds[neutral[1] .. "/" .. neutral[2]] then neutral else { "Menu", "trade" }
 	end
 	if AssetIds["Goods/" .. id] then return { "Goods", id } end
@@ -4771,7 +4775,7 @@ local function call(action, payload, harborFieldSite)
 	if existingFacilityRefresh and tradeHallRefresh == existingFacilityRefresh then
 		existingFacilityRefresh()
 	end
-	if H.cabinRefresh then
+	if H.cabinRefresh and H.cabinGui and H.cabinGui.Parent then
 		H.cabinRefresh()
 	end
 	-- 카드 후보는 기존 결과 장부 또는 사용자가 직접 연 내 카드에서 수령한다. 자동 덱 창은 열지 않는다.
@@ -5427,7 +5431,7 @@ local function sail(portId)
 	-- 정박: 종소리 뒤에 닻이 내려가고 닻줄이 풀린다
 	task.delay(0.7, Sfx.play, "sfx_anchor_lower", 0.85)
 	task.delay(1.1, Sfx.play, "sfx_rope_release", 0.6)
-	Sfx.ambient({ "sfx_waves" })
+	Sfx.portAmbient(view and view.player and PortData.Ports[view.player.portId])
 	syncScene()
 end
 
@@ -7846,6 +7850,7 @@ function RENDERERS.crew()
 		local metrics = { tostring(joined) .. "명 합류", tostring(filled) .. "/" .. tostring(#(view.companions.stations or {})) .. " 배치", tostring(recruitable) .. "명 가능" }
 		for i, item in {{ "동료 명단", "roster", "crew" }, { "직책 배치", "station", "route" }, { "동료 영입", "recruit", "recruit" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, 90), function()
+				if item[2] == "station" then H.openCabin(); return end
 				H.crewPage = item[2]
 				H.crewDetailId = nil
 				H.crewListReturn = nil
@@ -7920,58 +7925,7 @@ function RENDERERS.crew()
 		if si then withIcon(row, si[1], si[2], si[3], 96) end
 		return row
 	end)
-	add(function() return mkHeader(content, string.format("배의 자리 (이 배는 동료 %d명까지)", view.companions.max)) end)
-	add(function()
-		local vac = view.companions.vacancy
-		local warn = ""
-		if vac and (vac.speed < 0 or vac.cannon < 0) then
-			warn = "\n조타수/포술장 자리가 비어 있어 " .. (if vac.speed < 0 then "항해 속도 -2% " else "") .. (if vac.cannon < 0 then "포격 -2%" else "")
-		end
-		return mkLabel(content, "직책 일치 ×1.2 · 다른 직책 ×0.6" .. warn, 12, COLORS.muted, true)
-	end)
-	local stations = {}
-	for _, st in view.companions.stations do if not st.seatId then table.insert(stations, st) end end
-	for _, st in view.companions.stations do if st.seatId then table.insert(stations, st) end end
-	for _, st in stations do
-		add(function()
-			local joined = {}
-			for _, c in view.companions.list do
-				if c.joined and c.id ~= st.seatId then
-					table.insert(joined, c)
-				end
-			end
-			H.stationPick = H.stationPick or {}
-			local idx = (H.stationPick[st.id] or 0) % math.max(1, #joined) + 1
-			local nxt = joined[idx]
-			local seatText = if st.seatName then (st.seatName .. (if st.matched then "  (딱 맞음)" else "  (다른 직책)")) else "비어 있음"
-			local btns = {}
-			local fit = nil
-			local recommended = view.companions.recommended
-			local recommendedId = recommended and recommended.seats[st.id]
-			for _, c in joined do
-				if c.id == recommendedId and c.bestSeat == st.name then fit = c; break end
-			end
-			if fit and fit ~= nxt then
-				table.insert(btns, { text = "추천 " .. fit.name, color = COLORS.green or COLORS.blue, onClick = function()
-					H.cabinInitialMember, H.cabinInitialStation = fit.id, st.id; H.openCabin()
-				end })
-			end
-			if nxt then
-				table.insert(btns, { text = "▶ " .. nxt.name, color = COLORS.blue, onClick = function()
-					H.stationPick[st.id] = idx
-					H.cabinInitialMember, H.cabinInitialStation = nxt.id, st.id; H.openCabin()
-				end })
-			end
-			local stationStatus = if st.seatId then (if st.matched then "적합 · 직책 효과 ×1.2" else "부적합 · 직책 효과 ×0.6") else "빈 직책 · 배치할 동료 선택"
-			local row = mkRow(content, st.name .. " · " .. seatText, stationStatus .. "\n" .. st.summary, btns, 98)
-			row.Name = "CrewStation_" .. st.id
-			row:SetAttribute("StationMatched", st.matched == true)
-			if st.seatId then H.companionFace(row, st.seatId, 52) end
-			local accent = row:FindFirstChild("AccentBar")
-			if accent and accent:IsA("Frame") then accent.BackgroundColor3 = if not st.seatId then COLORS.red elseif st.matched then Color3.fromRGB(47, 122, 58) else UI_BRASS end
-			return row
-		end)
-	end
+
 	end
 	if page == "station" then return end
 	local selected = nil
@@ -8018,10 +7972,7 @@ function RENDERERS.crew()
 			local role = if jobs.Categories[selected.role or ""] then selected.role else jobs.categoryOf(selected.role)
 			local category = jobs.Categories[role]
 			local row = mkRow(content, "직책 · 지상 자동 패시브", (if st then st.name .. (if st.matched then " · 적합 ×1.2" else " · 다른 직책 ×0.6") else "미배치") .. "\n추천 직책: " .. selected.bestSeat, if selected.joined then {
-				{ text = "동료 배치", color = COLORS.gold, onClick = function()
-					H.cabinInitialMember = selected.id
-					H.openCabin()
-				end },
+				{ text = "직책판 열기", color = COLORS.gold, onClick = function() H.cabinInitialMember = selected.id; H.openCabin() end },
 			} else nil, 100)
 			row.Name = "CrewSupportDetail"
 			local box = row:FindFirstChild("RowText")
@@ -8162,6 +8113,7 @@ end
 function RENDERERS.status()
 	local p, ship = view.player, view.ship
 	local page = H.captainPage or "captain"
+	if page == "settings" then page = "captain"; H.captainPage = page end
 	add(function()
 		local bar = Instance.new("Frame")
 		bar.Name = "CaptainSectionIndex"
@@ -8174,9 +8126,10 @@ function RENDERERS.status()
 		grid.Parent = bar
 		local equipped = 0
 		for _, item in view.gear.list do if item.equipped then equipped += 1 end end
-		local metrics = { "명성 " .. tostring(p.fame or 0), string.format("장착 %d/%d", equipped, view.gear.slots), "최고 " .. tostring(view.fieldStreakBest or 0) .. "연타", if view.village then tostring(view.village.level) .. "단계" else "발전 현황", "환경·조작", "명성 기록", string.format("%d/%d척", #view.fleet.ships, view.fleet.max), string.format("덱 %d장", #((view.cardbook and view.cardbook.deck) or {})) }
-		for i, item in {{ "선장 현황", "captain", "status" }, { "장비", "gear", "cargo" }, { "성장·숙련", "skills", "tech" }, { "마을 발전", "village", "harbor" }, { "설정", "settings", "route" }, { "기록", "records", "codex" }, { "선단 관리", "fleet", "yard" }, { "내 카드", "cards", "deck" }} do
+		local metrics = { "명성 " .. tostring(p.fame or 0), string.format("장착 %d/%d", equipped, view.gear.slots), "최고 " .. tostring(view.fieldStreakBest or 0) .. "연타", if view.village then tostring(view.village.level) .. "단계" else "발전 현황", string.format("%d/%d 배치", (function() local n = 0; for _, st in (view.companions.stations or {}) do if st.seatId then n += 1 end end; return n end)(), #(view.companions.stations or {})), "명성 기록", string.format("%d/%d척", #view.fleet.ships, view.fleet.max), string.format("덱 %d장", #((view.cardbook and view.cardbook.deck) or {})) }
+		for i, item in {{ "선장 현황", "captain", "status" }, { "장비", "gear", "cargo" }, { "성장·숙련", "skills", "tech" }, { "마을 발전", "village", "harbor" }, { "선내 배치", "cabin", "crew" }, { "명성 기록", "records", "codex" }, { "선단 관리", "fleet", "yard" }, { "내 카드", "cards", "deck" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(128, 64), function()
+				if item[2] == "cabin" then H.openCabin(); return end
 				if page == item[2] then return end
 				H.captainPage = item[2]
 				content.CanvasPosition = Vector2.zero
@@ -8763,35 +8716,6 @@ function RENDERERS.status()
 				return mkLabel(content, "발전한 학문  " .. table.concat(parts, " · "), 15, COLORS.muted, false)
 			end)
 		end
-	end
-	if page == "settings" then
-	add(function() return mkHeader(content, "설정") end)
-	add(function()
-		local manualOn = player:GetAttribute("ManualHelm") ~= false
-		local musicOn, sfxOn = Sfx.state()
-		return H.tileGrid({
-			{ icon = "route", title = "수동 항해", sub = if manualOn then "켜짐 · 직접 조종" else "꺼짐 · 자동", btn = if manualOn then "자동으로" else "직접 조종", color = if manualOn then COLORS.grey else COLORS.blue,
-				onClick = function() player:SetAttribute("ManualHelm", not manualOn) render() end },
-			{ icon = "codex", title = "음악", sub = if musicOn then "켜짐" else "꺼짐", btn = if musicOn then "끄기" else "켜기", color = if musicOn then COLORS.grey else COLORS.blue,
-				onClick = function() Sfx.setMusicEnabled(not musicOn) render() end },
-			{ icon = "battle", title = "효과음", sub = if sfxOn then "켜짐" else "꺼짐", btn = if sfxOn then "끄기" else "켜기", color = if sfxOn then COLORS.grey else COLORS.blue,
-				onClick = function() Sfx.setSfxEnabled(not sfxOn) render() end },
-		}, content, 176, 150)
-	end)
-	add(function()
-		local ml, sl = Sfx.levels()
-		return mkRow(content, string.format("음악 크기 %d%%", math.floor(ml / 1.5 * 100 + 0.5)), "소리가 작으면 크게를 눌러 보세요", {
-			{ text = "작게", color = COLORS.grey, onClick = function() Sfx.stepMusic(-1); render() end },
-			{ text = "크게", color = COLORS.blue, onClick = function() Sfx.stepMusic(1); render() end },
-		}, 52)
-	end)
-	add(function()
-		local ml, sl = Sfx.levels()
-		return mkRow(content, string.format("효과음 크기 %d%%", math.floor(sl / 1.5 * 100 + 0.5)), nil, {
-			{ text = "작게", color = COLORS.grey, onClick = function() Sfx.stepSfx(-1); render() end },
-			{ text = "크게", color = COLORS.blue, onClick = function() Sfx.stepSfx(1); render() end },
-		}, 52)
-	end)
 	end
 	if page == "skills" then
 	add(function() return mkHeader(content, "전문 분야 · 21개 학문은 직업과 무관하게 연구 가능") end)
@@ -14547,9 +14471,9 @@ do
 						-- [연출씬] 목적지 항로·분위기·길이·수락 도장
 						portId = sc.portId, mood = sc.mood, long = sc.long == true, questKind = sc.kind,
 						lines = if isChron then sc.lines else sentences(tostring(sc.text or "")),
-						choices = { { text = if isChron then "기록을 마친다" elseif isStart then "알겠다, 맡아 보자" else "마음에 새긴다", index = 1 } },
+						choices = { { text = if isChron then "기록을 마친다" elseif isStart then "의뢰 확인" else "일지에 기록", index = 1 } },
 						submit = function()
-							return { ok = true, message = if isChron then (tostring(sc.summary or "") .. "\n(서재에서 관찰 노트로 논문을 쓸 수 있어요)") elseif isStart then (tostring(sc.summary or "") .. "\n(저널에서 진행 상황을 볼 수 있어요)") else "이야기를 일지에 적었다. (저널에서 다시 읽을 수 있어요)" }
+							return { ok = true, message = if isChron then (tostring(sc.summary or "") .. "\n(서재에서 관찰 노트로 논문을 쓸 수 있어요)") elseif isStart then ("목표: " .. tostring(sc.summary or "")) else "의뢰 일지에 기록했어요." }
 						end,
 					})
 					if not ok then warn("[Game] 이야기 재생 오류:", err) end
@@ -18311,7 +18235,7 @@ do
 			table.insert(lines, { speaker = talk.name, role = talk.role, talk = talk, text = b.text, narration = not b.quote })
 		end
 		local extra = q.story2
-		if extra and extra.speaker and extra.line then
+		if extra and extra.speaker and extra.line and not string.find(tostring(q.story or ""), tostring(extra.line), 1, true) then
 			table.insert(lines, { speaker = extra.speaker, role = talk.role, talk = { name = extra.speaker, key = talk.key }, text = "\"" .. tostring(extra.line) .. "\"" })
 		end
 		-- [선장의 대답] 의뢰마다 선장이 한마디 받아친다(종류별 3가지 중 의뢰 id로 고정 선택 → 같은 의뢰는 늘 같은 대사).
@@ -18336,7 +18260,7 @@ do
 		local step = H.nextStep and H.nextStep(q.id)
 		local todo = if step and step.quest and step.quest.id == q.id then step.text else q.summary
 		table.insert(lines, { speaker = talk.name, role = talk.role, talk = talk,
-			text = (if q.problem then "왜? " .. tostring(q.problem) .. "\n" else "") .. "▶ 할 일: " .. tostring(todo) .. (if q.result then "\n✦ 하면: " .. tostring(q.result) else "") })
+			text = "의뢰 목표: " .. tostring(todo), narration = true })
 		return lines
 	end
 
@@ -23843,7 +23767,7 @@ H.TAB_ICON = {
 }
 H.TAB_CAPTION = { route = "항해", map = "해도", diplomacy = "외교", trade = "교역", market = "거래소", harbor = "항구 정보",
 	board = "의뢰 받기", quest = "일지", explore = "탐험", battle = "해적", war = "함대전", gwent = "카드전",
-	status = "선장", yard = "조선소", crew = "동료", recruit = "동료 영입", tech = "연구", scholar = "학자", codex = "지식 도감", encyclopedia = "백과사전" }
+	status = "선장실", yard = "조선소", crew = "동료", recruit = "동료 영입", tech = "연구", scholar = "학자", codex = "지식 도감", encyclopedia = "백과사전" }
 function H.renderTabs()
 	-- [시설 아이콘 동작] 기존 탭 아이콘에만 터치 선택·마우스 반응을 적용한다.
 	-- 매 프레임 갱신이나 무한 반복은 사용하지 않아 모바일 배터리·입력 성능을 유지한다.
@@ -25207,6 +25131,7 @@ renderTitle = function()
 	end
 	local titleInk = if quietCover then Color3.fromRGB(255, 243, 214) else INK
 	local pale = if quietCover then Color3.fromRGB(234, 211, 177) else INK_SOFT
+	if quietCover then
 	local head = tLabel(titleScroll, "마레 에센시아", 36, titleInk, true, nxt())
 	head.Font = Enum.Font.Antique
 	head.TextXAlignment = Enum.TextXAlignment.Left
@@ -25221,12 +25146,13 @@ renderTitle = function()
 		rule.ZIndex = 12
 		rule.Parent = titleScroll
 	end
+	end
 	if message ~= "" then
 		tLabel(titleScroll, message, 17, if messageOk then GOLD else COLORS.red, true, nxt())
 	end
 
-	-- [첫 화면 단일화] 저장된 항해와 새 항해 준비를 기존 표지의 같은 페이지에서 선택한다.
-	if view then
+	-- 이어하기와 설정은 시작 표지에서만 제공한다.
+	if quietCover and view then
 		local current = view.player
 		tLabel(titleScroll, string.format("기존 항해 · %s · %d년 · %s코인",
 			current.portName, current.year, H.commas(current.coins)), 16, pale, false, nxt())
@@ -25248,11 +25174,11 @@ renderTitle = function()
 		end, true)
 		resume.Position = UDim2.new(0, 0, 0, 0)
 		resume.ZIndex = 13
-		local prepare = mkButton(firstActions, if setupOpen then "설정 접기" else "새 항해", COLORS.leather, if quietCover then UDim2.new(1, 0, 0, 46) else UDim2.new(0.45, -4, 1, 0), function()
-			H.titleSetupOpen = not setupOpen
-			newGameMode = H.titleSetupOpen
+		local prepare = mkButton(firstActions, "새 항해", COLORS.leather, if quietCover then UDim2.new(1, 0, 0, 46) else UDim2.new(0.45, -4, 1, 0), function()
+			H.titleSetupOpen = true
+			newGameMode = true
 			H.titleConfirmRestart = false
-			H.titleOriginReady = false
+			H.titleOriginReady = true
 			H.titleFirstConfirm = false
 			H.titlePendingScroll = 0
 			titleScroll.CanvasPosition = Vector2.zero
@@ -25262,6 +25188,7 @@ renderTitle = function()
 		prepare.Position = if quietCover then UDim2.fromOffset(0, 52) else UDim2.new(0.55, 4, 0, 0)
 		prepare.ZIndex = 13
 	end
+	if quietCover then
 	local optionRow = Instance.new("Frame")
 	optionRow.Name = "TitleControls"
 	optionRow.BackgroundTransparency = 1
@@ -25280,17 +25207,16 @@ renderTitle = function()
 		end, true)
 	music.Position = UDim2.new(0.5, 4, 0, 0)
 	music.ZIndex = 13
-	if not setupOpen then
 		titleScroll.CanvasPosition = Vector2.new(0, previousScroll)
 		return
 	end
 
 	-- ① 나라
-	local chooseNation = not H.titleOriginReady
+	local chooseNation = H.titleOriginReady == false
 	local confirming = not chooseNation and (H.titleFirstConfirm or H.titleConfirmRestart)
-	local stepTitle = tLabel(titleScroll, if chooseNation then "① 출발할 나라" elseif H.titleFirstConfirm or H.titleConfirmRestart then "③ 출항 확인" else "② 집안 선택", 22, INK, true, nxt())
+	local stepTitle = tLabel(titleScroll, if chooseNation then "출발할 나라" elseif H.titleFirstConfirm or H.titleConfirmRestart then "출항 확인" else "집안 선택", 22, INK, true, nxt())
 	if not chooseNation then
-		local back = mkButton(titleScroll, if H.titleFirstConfirm or H.titleConfirmRestart then "‹ 집안 선택" else "‹ 출발할 나라",
+		local back = mkButton(titleScroll, if H.titleFirstConfirm or H.titleConfirmRestart then "‹ 집안 선택" else "출발 나라 변경",
 			COLORS.paper, UDim2.new(1, 0, 0, 44), function()
 				if H.titleFirstConfirm or H.titleConfirmRestart then
 					H.titleFirstConfirm, H.titleConfirmRestart = false, false
@@ -25298,7 +25224,18 @@ renderTitle = function()
 				H.titlePendingScroll = 0
 				renderTitle()
 			end, true)
-		back.LayoutOrder = nxt()
+		-- 나라 변경은 집안 목록 아래에 둔다. 처음 열면 선택 카드부터 보인다.
+		back.LayoutOrder = if confirming then nxt() else 998
+	end
+	if view and not confirming then
+		local backToMenu = mkButton(titleScroll, "‹ 시작 화면", COLORS.paper, UDim2.new(1, 0, 0, 42), function()
+			newGameMode, H.titleSetupOpen = false, false
+			H.titleOriginReady, H.titleFirstConfirm, H.titleConfirmRestart = true, false, false
+			H.titlePendingScroll = 0
+			H.setTitleMode(true)
+			renderTitle()
+		end, true)
+		backToMenu.LayoutOrder = 999
 	end
 	stepTitle.Name = "TitleFirstVoyageStep"
 	local nationLayout = Instance.new("Frame")
@@ -25381,12 +25318,11 @@ renderTitle = function()
 		sub.ZIndex = 14
 		card.Activated:Connect(function()
 			Sfx.play("sfx_click")
-			if chosenNation ~= n.id then
-				chosenNation = n.id
-				H.titleOriginReady = false
-				H.titleConfirmRestart = false
-				renderTitle()
-			end
+			chosenNation = n.id
+			H.titleOriginReady = true
+			H.titleConfirmRestart, H.titleFirstConfirm = false, false
+			H.titlePendingScroll = 0
+			renderTitle()
 		end)
 		card.Parent = grid
 	end
@@ -25681,12 +25617,12 @@ renderTitle = function()
 	selectedSummary.TextTruncate = Enum.TextTruncate.AtEnd
 	selectedSummary.ZIndex = 15
 	local go = mkButton(footer,
-		if not H.titleOriginReady then "다음 · 집안 선택"
+		if chooseNation then "다음 · 집안 선택"
 			elseif view and H.titleConfirmRestart then "기존 기록 교체 · 출항 확인"
 			elseif H.titleFirstConfirm then "출항하기" else "다음 · 출항 확인",
 		if view and H.titleConfirmRestart then COLORS.red else COLORS.gold,
 		UDim2.new(1, -16, 0, 48), function()
-			if not H.titleOriginReady then
+			if chooseNation then
 				H.titlePendingScroll = 0
 				H.titleOriginReady = true
 				renderTitle()
@@ -25702,7 +25638,7 @@ renderTitle = function()
 			H.titleMenuOpen = false
 			H.titleSetupOpen = false
 			H.titleConfirmRestart = false
-			H.titleOriginReady = false
+			H.titleOriginReady = true
 			H.startNewGame()
 		end, true)
 	go.Name = "TitlePrimaryAction"
@@ -26135,7 +26071,8 @@ function H.showTitle()
 	H.titleMenuOpen = true
 	H.titleSetupOpen = not view
 	H.titleConfirmRestart = false
-	H.titleOriginReady = false
+	H.titleFirstConfirm = false
+	H.titleOriginReady = true
 	H.titlePendingScroll = 0
 	titleScroll.CanvasPosition = Vector2.zero
 	H.setTitleMode(true)
@@ -26402,6 +26339,7 @@ function H.openCabin()
 	g.Destroying:Connect(function()
 		connMove:Disconnect()
 		connEnd:Disconnect()
+		if H.cabinGui == g then H.cabinGui, H.cabinRefresh = nil, nil end
 	end)
 
 	build = function()
@@ -26418,7 +26356,7 @@ function H.openCabin()
 		local wide = W >= 760
 		local landscape = W > root.AbsoluteSize.Y
 		local compact = landscape and root.AbsoluteSize.Y < 510
-		local mapY = if compact then 71 else 126
+		local mapY = 126
 		root.ScrollingEnabled = true
 		local jobs = require(Shared:WaitForChild("JobSkills"))
 		local members, currentSeats, supportOrder = {}, {}, {}
@@ -26442,9 +26380,9 @@ function H.openCabin()
 		local preview = if autoPreview and recommendation then recommendation.changes else selectedMember and pendingStation and v.stationPreviews and v.stationPreviews[selected] and v.stationPreviews[selected][pendingStation]
 
 		-- 윗줄
-		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, if compact then 55 else 110), COLORS.paper)
+		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, 110), COLORS.paper)
 		corner(top, 6)
-		local title = mkLabel(top, "선내 배치도 · " .. sh.name, 19, Color3.fromRGB(50, 36, 24), true)
+		local title = mkLabel(top, "선장실 · " .. sh.name, 19, Color3.fromRGB(50, 36, 24), true)
 		title.Position = UDim2.fromOffset(12, 6)
 		title.Size = UDim2.new(1, -184, 0, 24)
 		title.AutomaticSize = Enum.AutomaticSize.None
@@ -26468,12 +26406,9 @@ function H.openCabin()
 			{ "내 이야기", function() close(); if H.openStoryBook then H.openStoryBook() end end },
 			{ "동료 대화", function() H.openCabinTalk() end },
 		}
-		if not compact then
 		for i, station in actions do
-			local button = mkButton(top, station[1], COLORS.leather, UDim2.new(1/3, -12, 0, 41), station[2], true)
-			button.Position = UDim2.new((i - 1) / 3, 6, 0, 62)
-		end
-
+			local button = mkButton(top, station[1], COLORS.leather, UDim2.new(1/3, -12, 0, 44), station[2], true)
+			button.Position = UDim2.new((i - 1) / 3, 6, 0, 60)
 		end
 
 		-- The art never bakes in portraits, labels or connector lines.
@@ -26785,11 +26720,11 @@ function H.openCabin()
 		local rightPos = if wide then UDim2.new(rx, 4, 0, rightY) else UDim2.fromOffset(8, rightY)
 		local availableWidth = math.max(1, if wide then W * (1 - rx) - 12 else W - 16)
 		local slotColumns = if availableWidth >= 338 then 2 else 1
-		local slotsH = math.ceil(#v.stations / slotColumns) * 112 + 42
+		local slotsH = math.ceil(#v.stations / slotColumns) * 144 + 42
 		local slotsBox = mkBox(root, rightPos, if wide then UDim2.new(1 - rx, -12, 0, slotsH) else UDim2.new(1, -16, 0, slotsH), COLORS.leather)
 		corner(slotsBox, 8)
 		local grid = Instance.new("UIGridLayout")
-		grid.CellSize = UDim2.new(1 / slotColumns, -10, 0, 104)
+		grid.CellSize = UDim2.new(1 / slotColumns, -10, 0, 136)
 		grid.CellPadding = UDim2.fromOffset(6, 8)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = slotsBox
@@ -26836,9 +26771,10 @@ function H.openCabin()
 			nm.Position = UDim2.fromOffset(78, 6)
 			nm.Size = UDim2.new(1, -84, 0, 20)
 			nm.AutomaticSize = Enum.AutomaticSize.None
-			local desc = mkLabel(slot, if st.seatName then (st.seatName .. (if st.matched then "  (딱 맞음 x1.2)" else "  (다른 직책 x0.6)")) elseif pendingStation == st.id then "아래에서 동료 선택" else "빈 직책", 12, COLORS.text, false)
+			local desc = mkLabel(slot, (if st.seatName then (st.seatName .. (if st.matched then "  (딱 맞음 x1.2)" else "  (다른 직책 x0.6)")) elseif pendingStation == st.id then "아래에서 동료 선택" else "빈 직책") .. "\n" .. tostring(st.summary or ""), 12, COLORS.text, false)
 			desc.Position = UDim2.fromOffset(78, 28)
-			desc.Size = UDim2.new(1, -84, 0, 38)
+			desc.Size = UDim2.new(1, -84, 0, 64)
+			desc.TextWrapped = true
 			desc.AutomaticSize = Enum.AutomaticSize.None
 			desc.TextYAlignment = Enum.TextYAlignment.Top
 			local fitCount = 0
@@ -26849,7 +26785,7 @@ function H.openCabin()
 			local suggested = suggestedId and members[suggestedId]
 			local fitHint = mkLabel(slot, if selectedMember then (if selectedMember.bestSeat == st.name then "추천 직책 ×1.2" else "다른 직책 ×0.6") elseif suggested and suggested.bestSeat == st.name then "추천: " .. suggested.name elseif fitCount > 0 then string.format("적합 후보 %d명", fitCount) else "적합 후보 없음", 13, COLORS.gold, true)
 			fitHint.AutomaticSize = Enum.AutomaticSize.None
-			fitHint.Position = UDim2.fromOffset(78, 70)
+			fitHint.Position = UDim2.fromOffset(78, 98)
 			fitHint.Size = UDim2.new(1, -84, 0, 30)
 			if st.seatId then
 				local face = H.companionFace(slot, st.seatId, 64)
@@ -27501,6 +27437,7 @@ end
 			id, offset, size = H.portraitFor({ key = "comp:" .. companionId }, true)
 		elseif not narration and spec.portraitRole then
 			id, offset, size = H.portraitFor({ key = "keeper:" .. spec.portraitRole }, true)
+			if not id and guildEntry then id = AssetIds["Portraits/merchant"] end
 		end
 		local face
 		local guildPortraitWide = guildEntry and viewport.X >= 570 and viewport.X > viewport.Y
@@ -27594,15 +27531,24 @@ end
 			end
 		end
 		layoutSpeaker()
-		if face and not face.IsLoaded then
-			-- 로드 중에도 UI 조작을 막지 않고, 짧게 대기한 뒤 성공한 그림만 표시한다.
-			task.spawn(function()
-				local deadline = os.clock() + 8
-				while face.Parent and not face.IsLoaded and os.clock() < deadline do
-					task.wait(0.1)
+		if face then
+			face:GetPropertyChangedSignal("IsLoaded"):Connect(layoutSpeaker)
+			if guildEntry then
+				-- Reuse the approved merchant portrait if the specific guild image does not load.
+				-- Loading never delays the name input or advances the dialogue.
+				local fallbackId = AssetIds["Portraits/merchant"]
+				if fallbackId and fallbackId ~= id then
+					task.delay(2, function()
+						if face.Parent and not face.IsLoaded then
+							face.ImageRectOffset = Vector2.zero
+							face.ImageRectSize = Vector2.zero
+							face.ScaleType = Enum.ScaleType.Fit
+							face.Image = "rbxassetid://" .. tostring(fallbackId)
+						end
+					end)
 				end
-				if face.Parent and face.IsLoaded then layoutSpeaker() end
-			end)
+			end
+			layoutSpeaker()
 		end
 		local bodyLabel = mkLabel(scroll, spec.text, introBodySize, COLORS.text, false, 2)
 		bodyLabel.Name = "IntroBody"
@@ -28079,6 +28025,17 @@ end
 		n_new_spain = "(마테오가 광산 품삯을 적은 접힌 종이를 펼친다.)\n\n은은 배를 타고 떠났는데 우리 마을 품삯은 석 달째 장부에만 있소. 배를 타면 그 은이 어디로 가는지 확인할 수 있겠지. 화물은 내가 나르겠소. 대신 은 자루 옆에 그걸 캐낸 사람들 이름도 적어 주시오.",
 	}
 
+	-- Warm only the two existing guild portraits before the name dialogue opens.
+	task.defer(function()
+		local paths = {}
+		for _, key in { "Portraits/npc_keeper_trade", "Portraits/merchant" } do
+			local id = AssetIds[key]
+			if id then table.insert(paths, "rbxassetid://" .. tostring(id)) end
+		end
+		if #paths > 0 then
+			pcall(function() game:GetService("ContentProvider"):PreloadAsync(paths) end)
+		end
+	end)
 	local runStepBody
 	local function runStep(step)
 		runStepBody(step)
@@ -28092,7 +28049,7 @@ end
 		local role = if step == "name" then "상인 길드" elseif step == "companion" then "주점" else "떠돌이 화가"
 		if step == "name" then
 			openDlg({ guildEntry = true, speaker = "길드 서기", role = role, portraitRole = "trade", music = "music_market", sting = "sfx_bell", input = "이름을 적으세요 (12글자까지)", button = "장부에 올린다",
-				text = "(배에서 내리는 당신에게 상인 길드의 서기가 다가온다) 처음 보는 얼굴이군요. 이 항구에서 거래하려면 거래 장부에 이름이 있어야 합니다. 값을 치르고 영수증을 받는 사람의 이름이니까요. 뭐라고 적을까요?" },
+				text = "(서기가 항구의 젖은 난간 위에 장부를 펼친다. 한 줄만 이름이 없다.) 지난 배가 돌아오지 않자, 화물 주인은 값을 못 받았고 선원들은 품삯을 못 받았지요. 이름이 없으니 누구에게 영수증을 내밀지도 몰랐습니다. 당신의 첫 거래는 빈칸으로 남기지 맙시다. 뭐라고 적을까요?" },
 				function(v)
 					-- [자기 창만 닫기] 서버 응답을 기다리는 사이 다음 단계 창이 열렸을 수 있다(Studio 44925289818:
 					-- 이름 응답이 늦게 돌아와 막 열린 동료 창을 닫음 → 동료 단계 영구 정지). 응답 뒤에는 자기 창일 때만 닫는다.
