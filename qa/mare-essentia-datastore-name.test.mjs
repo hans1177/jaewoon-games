@@ -497,7 +497,7 @@ test('탐험 고정 공격과 우측 반원형 버튼은 실제 터치와 무기
   assert.doesNotMatch(field,/FieldStreakRecord|FieldStreakTimer/);
   assert.ok(field.includes('status.Size = UDim2.fromOffset(heroFace.AbsoluteSize.X, heroFace.AbsoluteSize.Y)'));
   assert.ok(field.includes('heroFace.BackgroundTransparency = 1'));
-  assert.ok(field.includes('then UDim2.fromOffset(x + row * (MobileUI.CompanionPortraitWidth + MobileUI.Gap), top)'));
+  assert.ok(field.includes('status.Position = UDim2.fromOffset(x + row * (heroFace.AbsoluteSize.X + MobileUI.Gap), top)'));
   const press=field.split('local function bindPress')[1].split('bindPress(attackBtn')[0];
   assert.ok(press.includes('b.InputBegan:Connect(function(input)'));
   assert.match(press,/if input\.UserInputType == Enum\.UserInputType\.Touch then\s+go\(\)/);
