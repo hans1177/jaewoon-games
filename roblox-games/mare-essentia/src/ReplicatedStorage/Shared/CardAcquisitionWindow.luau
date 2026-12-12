@@ -1136,7 +1136,11 @@ function Window.mount(root: any, ctx: any)
 		if badge then art(hero, badge, UDim2.fromOffset(6, 4), UDim2.fromOffset(39, 43)) end
 		local x = if badge then 54 else 10
 		label(hero, A.RegionNames[region], UDim2.fromOffset(x, 4), UDim2.new(1, -x - 5, 0, 24), 19, true)
-		label(hero, if faction then "대륙의 이야기와 현장 기록" else "기록 · 발견 · 전투", UDim2.fromOffset(x, 28), UDim2.new(1, -x - 5, 0, 20), 13, false)
+		local sub=if faction then "대륙의 이야기와 현장 기록" else "기록 · 발견 · 전투"
+		if region=="campaign" and view.quests and view.quests.adventureGrade then
+			sub=string.format("모험가 %d단 · %s",view.quests.adventureGrade,view.quests.nextAdventurePromotion or "승급 이야기 완료")
+		end
+		label(hero,sub,UDim2.fromOffset(x,28),UDim2.new(1,-x-5,0,20),13,false)
 		if region=="history" then
 			local records=scroll(main,"HistoricalStoryRecords",UDim2.fromOffset(0,56),UDim2.new(1,0,1,-58))
 			layout(records,5); historicalStories(records,view,ctx,accent)

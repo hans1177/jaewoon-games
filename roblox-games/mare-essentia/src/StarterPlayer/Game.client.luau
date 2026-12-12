@@ -5807,7 +5807,7 @@ local function call(action, payload, harborFieldSite)
 	end
 	-- 카드 후보는 기존 결과 장부 또는 사용자가 직접 연 내 카드에서 수령한다. 자동 덱 창은 열지 않는다.
 	-- 주점 대화 결과는 기존 인물 대화창에서 직접 확인한다.
-	if result.ok and H.showTavernDialogue and (action == "TavernDrink" or action == "TavernRumor" or action == "TavernStranger" or action == "TavernTalk" or action == "Talk" or action == "TalkChoice") then
+	if result.ok and H.showTavernDialogue and (action == "TavernDrink" or action == "TavernRumor" or action == "TavernStranger" or action=="TavernCornerApproach" or action == "TavernTalk" or action == "Talk" or action == "TalkChoice") then
 		H.showTavernDialogue(action, result.message)
 	end
 	-- 해전을 했다면 전투 기록을 3D 장면으로 보여 준다
@@ -28540,6 +28540,8 @@ function H.goAdvice(tab, step)
 end
 
 openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
+	local enteredTavern=tabId=="board" and facility=="주점"
+	local previousVisit=view and view.player and view.player.portId
 	-- 서재 건물의 기존 연구 식별자는 유지하고 진입 메뉴만 학자 보고로 연결한다.
 	if facility == "학자의 서재" and tabId == "tech" then tabId = "scholar" end
 	-- 기존 항구 교역 소식 바로가기는 거래소의 통합 탭을 연다.
@@ -28679,6 +28681,16 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	main.Visible = true
 	menuToggle.Visible = false
 	render()
+	if enteredTavern and previousVisit then
+		task.defer(function()
+			if busy or newGameMode or not main.Visible or sceneHold or inField or H.sceneBusy or currentTab~="quest"
+				or H.questSection~="tavern" or not (view and view.player.portId==previousVisit and view.captain and view.captain.step=="done") then return end
+			local visit=previousVisit..":"..tostring(math.floor((view.player.day or 0)/4))
+			if H.lastCornerApproach==visit then return end
+			H.lastCornerApproach=visit
+			call("TavernCornerApproach")
+		end)
+	end
 end
 
 menuToggle.Activated:Connect(function()
@@ -29375,6 +29387,16 @@ end
 	-- [주점 대화] 기존 중앙 인물 대화창·음악·글자 연출을 재사용한다.
 	function H.showTavernDialogue(action, msg)
 		if not view or not view.captain or view.captain.step ~= "done" or sceneHold or inField then return end
+		if action=="TavernCornerApproach" then
+			local clue=view.tavernQ and view.tavernQ.cornerStory
+			if not clue or type(msg)~="string" or msg=="" then return end
+			openDlg({speaker=clue.speaker,role="주점 구석자리",text=msg,music="music_story_tavern",button="이야기 보기",tavern=true},function()
+				closeDlg()
+				H.openStoryLink("quest",clue.id)
+				return true
+			end)
+			return
+		end
 		local talk = (action == "TavernTalk" or action == "Talk" or action == "TalkChoice") and view.talk or nil
 		local speaker = if talk then talk.name else if action == "TavernStranger" then "주점 손님" else "주점 주인"
 		local body = if talk then tostring(talk.line or "") .. "\n\n" .. tostring(talk.note or "") else tostring(msg or "")
