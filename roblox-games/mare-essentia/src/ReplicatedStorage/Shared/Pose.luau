@@ -2783,23 +2783,38 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- [복식 레이어] 원본 전신복은 소매·등판·다리천을 담당한다.
 	-- 겉조끼·외투·경비복이 추가되어도 전신복을 지우지 않는다. 계절 상의끼리만 중복 정리한다.
 
-	-- [계절·날씨 상의 정리] 새 상의가 부착되어 보일 때만 같은 슬롯의 이전 상의를 정리한다.
-	-- 복제 지연, 실패, 원거리 숨김이면 기존 옷을 먼저 지우지 않는다.
+	-- [복장 교체] 새 전신복·상의가 실제 보일 때만 같은 슬롯의 이전 원본을 정리한다.
+	-- 전신복과 겉옷은 별도 유지하고 지연 로드 중에는 기존 옷을 보존한다.
 	if npcOutfit then
-		local wanted = nil
+		local wanted, wantedBody = nil, nil
 		for _, spec in specs do
-			if spec[2] == "UpperTorso" and residentOuterLayer(spec[1]) then
-				wanted = "R15Asset_" .. spec[1] .. "_UpperTorso"
-				break
+			if spec[2] == "UpperTorso" then
+				local key = spec[1]
+				if not wanted and (residentOuterLayer(key) or key == "outfit_guard"
+					or cultureSlots[key] == "outfit_guard") then
+					wanted = "R15Asset_" .. key .. "_UpperTorso"
+				elseif key == "male_peasant_body" or key == "female_peasant_body"
+					or key == "male_ranger_body" or key == "female_ranger_body" then
+					wantedBody = "R15Asset_" .. key .. "_UpperTorso"
+				end
 			end
 		end
-		if wanted and residentWearableReady(model:FindFirstChild(wanted)) then
-			for _, worn in model:GetChildren() do
-				local key = string.match(worn.Name, "^R15Asset_(outfit_[%w_]+)_UpperTorso$")
-				if worn:IsA("Model") and worn.Name ~= wanted and key and residentOuterLayer(key) then
-					worn:Destroy()
-					merged += 1
-				end
+		local outerReady = wanted and residentWearableReady(model:FindFirstChild(wanted))
+		local bodyReady = wantedBody and residentWearableReady(model:FindFirstChild(wantedBody))
+		for _, worn in model:GetChildren() do
+			if not worn:IsA("Model") then continue end
+			local key = string.match(worn.Name, "^R15Asset_(outfit_[%w_]+)_UpperTorso$")
+			local body = string.match(worn.Name, "^R15Asset_(%a+_peasant_body)_UpperTorso$")
+				or string.match(worn.Name, "^R15Asset_(%a+_ranger_body)_UpperTorso$")
+			local outdatedOuter = outerReady and worn.Name ~= wanted and key
+				and (residentOuterLayer(key) or key == "outfit_guard")
+			local outdatedBody = citizenResident and bodyReady and body and worn.Name ~= wantedBody
+			local outdatedArmor = eastResident and bodyReady
+				and (worn.Name == "R15Asset_male_ranger_acc_pauldron_RightUpperArm"
+					or worn.Name == "R15Asset_female_ranger_acc_pauldrons_UpperTorso")
+			if outdatedOuter or outdatedBody or outdatedArmor then
+				worn:Destroy()
+				merged += 1
 			end
 		end
 	end
