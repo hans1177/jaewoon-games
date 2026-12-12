@@ -28,11 +28,6 @@ local function surfaceHasMaps(sa: Instance?): boolean
 	end)
 	return (not ok) or mapped == true
 end
-local function surfaceHasColorMap(sa: Instance?): boolean
-	if not sa then return false end
-	local ok, mapped = pcall(function() return (sa :: any).ColorMap ~= "" end)
-	return (not ok) or mapped == true
-end
 
 local function findBone(model, pattern)
 	for _, d in model:GetDescendants() do
@@ -1424,13 +1419,6 @@ local OUTFIT_SOURCE_MATERIALS = {
 	{ Color3.new(0.83, 0.66, 0.34), Enum.Material.Metal, Color3.new(0.9212, 0.8323, 0.6180) },
 }
 -- [GLB 무채색 가져오기 보정] 인덱스를 잃어버린 메시만 역할별 원본 주재질 사용.
--- 장착용 공용 농민 겉천만 문화권별로 분리한다. 실제 지역 모델은 원본 유지.
-local RESIDENT_SHARED_CLOTH_COLORS = {
-	china = Color3.fromRGB(56, 75, 105),
-	korea = Color3.fromRGB(126, 168, 149),
-	colonial = Color3.fromRGB(167, 101, 77),
-	nordic = Color3.fromRGB(132, 66, 68),
-}
 local OUTFIT_PRIMARY_MATERIALS = {
 	outfit_vest = { Color3.new(0.14, 0.21, 0.28), Enum.Material.SmoothPlastic },
 	outfit_coat = { Color3.new(0.14, 0.21, 0.28), Enum.Material.SmoothPlastic },
@@ -1510,11 +1498,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			or (culture == "colonial" and model:GetAttribute("AppearancePortId") == "veracruz"
 				and (profession == "construction_foreman" or profession == "construction_carpenter"
 					or profession == "construction_mason" or profession == "construction_porter")))
-	-- [염색과 마감] 개인별 기존 외투·바지 팔레트와 체격 개성만 쓰며 새 파츠/자산을 만들지 않는다.
-	local npcClothTint = if detailAllowed then model:GetAttribute("NpcClothTint") else nil
-	local npcTrouserTint = if detailAllowed then model:GetAttribute("NpcTrouserTint") else nil
-	local clothPersonality = math.clamp(tonumber(model:GetAttribute("MotionPersonality")) or 1, 1, 3)
-	local finishing = if clothPersonality == 1 then 0.88 elseif clothPersonality == 3 then 1.12 else 1
 	local detailLimit = 99 -- PC는 기존 등록 복식 전체. 모바일은 거리·실제 FPS에 맞춰 조절.
 	local detailOrder = {}
 	local detailKinds = 0
@@ -2435,19 +2418,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					and math.abs(part.Color.R - 163 / 255) <= 1 / 255
 					and math.abs(part.Color.G - 162 / 255) <= 1 / 255
 					and math.abs(part.Color.B - 165 / 255) <= 1 / 255
-				-- 원본이 혼합 UV를 가진 분리형 농민 복장에는 일괄 염색을 하지 않는다.
-				-- 무채색 수입 오류가 발생한 몸통의 비텍스처 천만 기존 문화권 색으로 복원한다.
-				if citizenResident and defaultImportGray and (assetName == "male_peasant_body" or assetName == "female_peasant_body") then
-					local dye = RESIDENT_SHARED_CLOTH_COLORS[culture]
-					local meshName = part.Name:lower()
-					if dye and (meshName:find("cloth", 1, true) or meshName:find("tunic", 1, true)
-						or meshName:find("cotton", 1, true)) then
-						part.Color, part.Material = dye, Enum.Material.Fabric
-					end
-				end
-				-- [주민 헤어·수염 공통 색] 동일 인물의 색상값을 한 번 읽고 머리카락 재질에만 적용한다.
-				-- 새 문화권 GLB는 밝은 머릿결 컬러맵과 별도 hair_fiber_/hair_trim_ 메시로 제작한다.
-				-- 원본에 색이 섞인 미분리 지역 헤어는 장식과 머릿결 보호를 위해 원본을 유지한다.
+				-- [오너 지시] 등록 주민 복장·헤어·장신구의 원본 RGB와 텍스처 배율은 그대로 사용한다.
+				-- 수입 시 색상 유실도 임의 팔레트로 덮지 않는다. 원본 재질 구분과 관절 장착만 유지한다.
 				local hairAsset = string.sub(assetName, 1, 5) == "hair_"
 				local hairPartName = part.Name:lower()
 				local explicitHairFiber = hairAsset and hairPartName:find("hair_fiber_", 1, true) ~= nil
@@ -2464,153 +2436,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					or hairPartName:find("flower", 1, true) ~= nil
 					or part.Material == Enum.Material.Metal
 					or (assetName == cultureHair and not explicitHairFiber))
-				-- [색상 지도 없는 경우] TextureID만 가져온 헤어는 SurfaceAppearance 경로를
-				-- 지나지 않는다. 머리카락 메시의 원본 TextureID를 유지한 채 색상 배율만 적용한다.
-				-- PBR SurfaceAppearance가 있는 모델은 아래 기존 PBR 분기에서 처리한다.
-				if npcOutfit and not surface and part:IsA("MeshPart") and part.TextureID ~= ""
-					and part.MaterialVariant == "" and string.sub(assetName, 1, 5) == "hair_" then
-					local hairTint = model:GetAttribute("NpcHairTint")
-					if typeof(hairTint) == "Color3" and not protectedHairPart then
-						-- [원본 머리색 보호] 이미 색이 있는 텍스처에는 어두운 배율을 중복 적용하지 않는다.
-						local pale = part.Color.R >= 0.90 and part.Color.G >= 0.90 and part.Color.B >= 0.90
-							and math.max(part.Color.R, part.Color.G, part.Color.B)
-								- math.min(part.Color.R, part.Color.G, part.Color.B) <= 0.08
-						if explicitHairFiber or pale then
-							-- [흰 머리 문제 · 2026-11-29 오너: "주민 헤어 색은 왜 다 흰색이냐"] 흰 텍스처는 색을 입혀 쓰라고
-							-- 만든 원본이다. 예전엔 15%만 섞어 거의 흰색으로 남았다. 이제 정한 머리색을 그대로 곱한다.
-							part.Color = hairTint:Lerp(Color3.new(1, 1, 1), 0.12)
-						end
-					end
-				end
-				-- [실물 헤어·직업 복식 구분] PBR 원본 ColorMap/Normal/Roughness는 그대로 두고,
-				-- 수입된 SurfaceAppearance의 보조 색상만 약하게 조절해 헤어색과 직군별 천을 구분한다.
-				-- 장식 금속·진주·장화의 원본 광택 및 원형은 절대 변경하지 않는다.
-				if npcOutfit and surface and surfaceHasColorMap(surface) then
-					-- [복장 PBR] 컬러맵에는 원본 색이 이미 포함되어 있다. 흰 중립 배율에만 약한 개인색을 섞고 기존 유색/어두운 배율은 보존한다.
-					local sourceTint = surface.Color
-					local paleOutfitSurface = sourceTint.R >= 0.90 and sourceTint.G >= 0.90 and sourceTint.B >= 0.90
-						and math.max(sourceTint.R, sourceTint.G, sourceTint.B) - math.min(sourceTint.R, sourceTint.G, sourceTint.B) <= 0.08
-					if hairAsset and not protectedHairPart then
-						local hairTint = model:GetAttribute("NpcHairTint")
-						if typeof(hairTint) == "Color3" then
-							-- [PBR 헤어] 컬러맵 자체의 머리색을 살리고 밝은 무채색 배율에만 약한 개인색을 섞는다.
-							-- 검거나 이미 염색된 부위는 원본 배율 그대로 유지한다.
-							local base = surface.Color
-							local pale = base.R >= 0.90 and base.G >= 0.90 and base.B >= 0.90
-								and math.max(base.R, base.G, base.B)
-									- math.min(base.R, base.G, base.B) <= 0.08
-							if explicitHairFiber or pale then
-								surface.Color = hairTint:Lerp(Color3.new(1, 1, 1), 0.12) -- 흰 PBR 헤어도 정한 색을 그대로
-							end
-						end
-					elseif detailAllowed and assetName == "outfit_cuff" and typeof(npcClothTint) == "Color3"
-						and paleOutfitSurface then
-						-- [원본 6부위 재질] 커프 GLB는 금속 단추와 직물 레이스가 같은 이름으로 수입된다.
-						-- 이름에 "metal"/"button"이 있는지로 판단하면 황동 버튼까지 천색으로 덮일 수 있다.
-						-- 기등록 원본 glTF의 선형색과 감마색 중 가까운 재질만 선정해 밝은 레이스만 염색한다.
-						local bestError, linenOnly = math.huge, false
-						local sourceColor = part.Color
-						for _, candidate in OUTFIT_SOURCE_MATERIALS do
-							for colorIndex = 1, 3, 2 do
-								local original = candidate[colorIndex]
-								local err = (sourceColor.R - original.R) ^ 2
-									+ (sourceColor.G - original.G) ^ 2 + (sourceColor.B - original.B) ^ 2
-								if err < bestError then
-									bestError = err
-									local base = candidate[1]
-									linenOnly = candidate[2] ~= Enum.Material.Metal
-										and base.R > 0.70 and base.G > 0.70 and base.B > 0.60
-								end
-							end
-						end
-						-- [흰 소매 복구] 원본 린넨은 부드럽게 염색하고, 기본 흰색으로 로드된 무채색
-						-- 메시만 더 강하게 주변 상의 색에 맞춘다. 단추·금속/기존 PBR 맵은 그대로 둔다.
-						if part.Material ~= Enum.Material.Metal then
-							local linen = npcClothTint:Lerp(Color3.fromRGB(205, 192, 169), 0.42)
-							if bestError < 0.0064 and linenOnly then
-								surface.Color = surface.Color:Lerp(linen:Lerp(Color3.new(1, 1, 1), 0.70), 0.47)
-							elseif sourceColor.R > 0.83 and sourceColor.G > 0.81 and sourceColor.B > 0.77
-								and math.max(sourceColor.R, sourceColor.G, sourceColor.B)
-									- math.min(sourceColor.R, sourceColor.G, sourceColor.B) < 0.12 then
-								surface.Color = surface.Color:Lerp(linen:Lerp(Color3.new(1, 1, 1), 0.70), 0.78)
-							end
-						end
-					elseif detailAllowed and assetName == "outfit_boot" and typeof(npcTrouserTint) == "Color3"
-						and paleOutfitSurface then
-						-- [흰 장화 복구] 수입 시 기본 흰색으로 떨어진 가죽에만 바지색 기반 어두운 가죽톤을 입힌다.
-						-- 버클·리벳·금속 장식, 컬러맵 원본은 교체하지 않고 보조 색상만 조절한다.
-						local trim = part.Name:lower()
-						local metalTrim = part.Material == Enum.Material.Metal
-							or trim:find("buckle", 1, true) or trim:find("metal", 1, true)
-							or trim:find("stud", 1, true) or trim:find("rivet", 1, true)
-						local pale = part.Color.R > 0.78 and part.Color.G > 0.77 and part.Color.B > 0.74
-							and math.max(part.Color.R, part.Color.G, part.Color.B)
-								- math.min(part.Color.R, part.Color.G, part.Color.B) < 0.12
-						if not metalTrim and pale then
-							local leather = npcTrouserTint:Lerp(Color3.fromRGB(56, 43, 34), 0.67)
-							surface.Color = surface.Color:Lerp(leather:Lerp(Color3.new(1, 1, 1), 0.70), 0.83)
-						end
-					elseif detailAllowed and paleOutfitSurface and (assetName == "outfit_vest" or assetName == "outfit_coat"
-						or assetName == "outfit_guard" or assetName == "outfit_apron"
-						or assetName == "outfit_sash" or assetName == "outfit_stole") then
-						-- [원본 재질별 복장 보정] GLB의 섬유·피혁·황동 단추는 같은 outfit 메시라도 별도 재질이다.
-						-- 이전의 파스텔 일괄 염색은 금속 장식까지 밝게 만들었으므로 원본 선형/감마색으로 분리한다.
-						local bestMaterial, bestError = nil, math.huge
-						for _, candidate in OUTFIT_SOURCE_MATERIALS do
-							for colorIndex = 1, 3, 2 do
-								local original = candidate[colorIndex]
-								local err = (part.Color.R - original.R) ^ 2
-									+ (part.Color.G - original.G) ^ 2 + (part.Color.B - original.B) ^ 2
-								if err < bestError then
-									bestError, bestMaterial = err, candidate[2]
-								end
-							end
-						end
-						local name = part.Name:lower()
-						local metalTrim = part.Material == Enum.Material.Metal
-							or name:find("button", 1, true) or name:find("buckle", 1, true)
-							or name:find("stud", 1, true) or name:find("rivet", 1, true)
-							or name:find("metal", 1, true)
-							or (bestError < 0.0064 and bestMaterial == Enum.Material.Metal)
-						local leatherTrim = part.Material == Enum.Material.Leather
-							or (bestError < 0.0064 and bestMaterial == Enum.Material.Leather)
-						local pale = part.Color.R > 0.88 and part.Color.G > 0.87 and part.Color.B > 0.84
-							and math.max(part.Color.R, part.Color.G, part.Color.B)
-								- math.min(part.Color.R, part.Color.G, part.Color.B) < 0.10
-						-- 경비병의 갑옷은 흰색 기본색이 섞여도 금속 판단이 불명확해 임의 천색으로 덮지 않는다.
-						if not metalTrim and not leatherTrim then
-							local dye = if typeof(npcClothTint) == "Color3" then npcClothTint else part.Color
-							if assetName == "outfit_sash" and typeof(npcTrouserTint) == "Color3" then
-								dye = npcTrouserTint:Lerp(dye, 0.36)
-							elseif assetName == "outfit_stole" then
-								dye = dye:Lerp(Color3.fromRGB(210, 200, 178), 0.58)
-							elseif assetName == "outfit_apron" then
-								dye = dye:Lerp(Color3.fromRGB(161, 130, 92), 0.38)
-							end
-							if bestError < 0.0064 and bestMaterial == Enum.Material.SmoothPlastic then
-								-- [실제 PBR 천] ColorMap/Normal/Roughness를 그대로 사용하며 옷색만 약하게 반영한다.
-								surface.Color = surface.Color:Lerp(dye:Lerp(Color3.new(1, 1, 1), 0.70), if assetName == "outfit_stole" then 0.16 else 0.27)
-							elseif pale and assetName ~= "outfit_guard" then
-								-- [수입 흰 옷 복구] 실제 GLB 원색에 없는 순백 기본 배율만 본래 직물 톤으로 되돌린다.
-								surface.Color = surface.Color:Lerp(dye:Lerp(Color3.new(1, 1, 1), 0.70), 0.75)
-							end
-						end
-					elseif paleOutfitSurface and (assetName == "acc_ribbon_bow" or assetName == "acc_sailor_headband"
-						or assetName == "acc_feather_hat") then
-						-- [장신구 원본 보존] 밝은 중립 배율의 확인된 직물만 개인색을 반영한다.
-						-- 깃털·금속·가죽·진주 및 소재가 불명확한 원본 PBR은 그대로 둔다.
-						local name = part.Name:lower()
-						local fixedTrim = name:find("feather", 1, true) or name:find("metal", 1, true)
-							or name:find("buckle", 1, true) or name:find("button", 1, true)
-							or name:find("stud", 1, true) or name:find("rivet", 1, true)
-							or name:find("pearl", 1, true) or name:find("leather", 1, true)
-						local accent = model:GetAttribute("NpcAccentTint")
-						if not fixedTrim and part.Material == Enum.Material.Fabric
-							and part.MaterialVariant == "" and typeof(accent) == "Color3" then
-							surface.Color = surface.Color:Lerp(accent:Lerp(Color3.new(1, 1, 1), 0.5), 0.28)
-						end
-					end
-				end
 				-- [원본 재질 복원] 9개 복식 GLB는 ColorMap 없이 glTF baseColorFactor로
 				-- 금속·가죽·직물을 나눴다. 텍스처가 없다는 이유로 Roblox의 기본 플라스틱을
 				-- 방치하지 않고 실제 GLB 주재질에 가까운 색·표면으로 복원한다.
@@ -2628,18 +2453,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					if part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic then
 						if trim then part.Material, part.Reflectance = Enum.Material.Metal, 0.025
 						elseif cloth then part.Material, part.Reflectance = Enum.Material.Fabric, 0 end
-					end
-					-- 원본 GLB 이름과 재질을 확인한 한국·일본 상의의 색상 유실만 제한 복원한다.
-					if defaultImportGray and cloth and not trim then
-						local female = assetName:match("_female$") ~= nil
-						if culture == "korea" then
-							part.Color = if name:find("dongjeong", 1, true) or name:find("nape_collar", 1, true) then Color3.fromRGB(232, 225, 206)
-								elseif name:find("goreum", 1, true) or name:find("facing", 1, true) then (if female then Color3.fromRGB(128, 54, 57) else Color3.fromRGB(39, 62, 91))
-								else (if female then Color3.fromRGB(112, 154, 135) else Color3.fromRGB(48, 74, 106))
-						elseif culture == "japan" and not name:find("obi", 1, true) then
-							part.Color = if name:find("inner_crossed_collar", 1, true) then Color3.fromRGB(225, 218, 198)
-								elseif female then Color3.fromRGB(135, 58, 62) else Color3.fromRGB(48, 66, 94)
-						end
 					end
 				elseif not textured and string.sub(assetName, 1, 7) == "outfit_" then
 					local color = part.Color
@@ -2669,7 +2482,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 							-- [수입기 무채색 복구] 미지의 회백색 기본 재질만 승인 GLB 주색으로 되돌린다.
 							-- 실제 색차가 큰 원본 소매·안감·단추 및 PBR 텍스처는 보호한다.
 							part.Material = fallback[2]
-							part.Color = fallback[1]
+							if not npcOutfit then part.Color = fallback[1] end
 						end
 					end
 					-- [무텍스처 직물 복원] 원본 GLB의 천 계열만 Fabric으로, 금속·피혁은 구분해 남긴다.
@@ -2696,32 +2509,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 							and not trim:find("stud", 1, true) and not trim:find("rivets", 1, true) then
 							part.Material = Enum.Material.Leather
 						end
-					end
-					-- [개인별 천·피혁 마감] 원본 표면 재질과 금속 장식·봉제선은 그대로 둔다.
-					-- 텍스처 없는 이미 분류된 직물만 지역 고유 옷색을 부드럽게 섞는다.
-					if npcOutfit and detailAllowed and part.Material == Enum.Material.Fabric
-						and typeof(npcClothTint) == "Color3" then
-						local tint = if assetName == "outfit_cuff" then npcClothTint:Lerp(Color3.fromRGB(205, 192, 169), 0.42)
-						elseif assetName == "outfit_stole" then npcClothTint:Lerp(Color3.fromRGB(210, 185, 137), 0.58)
-						elseif assetName == "outfit_sash" then npcClothTint:Lerp(
-							if typeof(npcTrouserTint) == "Color3" then npcTrouserTint else npcClothTint, 0.45)
-							elseif assetName == "outfit_apron" then npcClothTint:Lerp(Color3.fromRGB(177, 148, 113), 0.48)
-							else npcClothTint
-						-- 무채색으로 유실된 복식에서 색조를 조금 더 복원한다.
-						local neutral = math.max(part.Color.R, part.Color.G, part.Color.B)
-							- math.min(part.Color.R, part.Color.G, part.Color.B) < 0.11
-						-- [무텍스처 흰 소매] 린넨 본색은 보존하고 무채색 커프만 상의에 가까운 색으로 복구한다.
-						part.Color = part.Color:Lerp(tint, (if assetName == "outfit_cuff" and neutral then 0.83 elseif neutral then 0.39 else 0.18) * finishing)
-					end
-					-- [무텍스처 장화] 흰색 무채색 가죽은 본래 장화색으로 확실히 복원한다.
-					-- 정상 착색된 원본 가죽·금속·기존 개인별 바지 염색은 유지한다.
-					if npcOutfit and assetName == "outfit_boot" and part.Material == Enum.Material.Leather
-						and typeof(npcTrouserTint) == "Color3" then
-						local bright = part.Color.R > 0.76 and part.Color.G > 0.75 and part.Color.B > 0.73
-							and math.max(part.Color.R, part.Color.G, part.Color.B)
-								- math.min(part.Color.R, part.Color.G, part.Color.B) < 0.12
-						local leather = npcTrouserTint:Lerp(Color3.fromRGB(56, 43, 34), 0.67)
-						part.Color = part.Color:Lerp(leather, if bright then 0.86 else 0.20)
 					end
 					-- 원본 금속광을 유지하되 플라스틱 같은 과한 반사는 억제한다.
 					if part.Material == Enum.Material.Metal then
@@ -2778,15 +2565,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local neutral = math.max(part.Color.R, part.Color.G, part.Color.B)
 						- math.min(part.Color.R, part.Color.G, part.Color.B) < 0.11
 					local faded = (neutral and part.Color.R > 0.87) or (hair and defaultImportGray)
-					-- [기존 채색 보존] 이미 컬러가 들어간 메시를 황토색으로 몰아넣지 않는다.
-					-- 원본 색상 누락만 복구한다. 무텍스처라도 이미 유색인 주민 머리는 다시 어둡게 하지 않는다.
-					if npcOutfit and explicitHairFiber and hair then
-						local hairTint = model:GetAttribute("NpcHairTint")
-						if typeof(hairTint) == "Color3" then part.Color = hairTint:Lerp(Color3.new(1, 1, 1), 0.12) end
-					elseif faded and not modular then
+					-- 주민의 흰색·회색·유색 원본 모두 보존한다. 기존 비주민 몹의 복원만 유지한다.
+					if not npcOutfit and faded and not modular then
 						part.Color = part.Color:Lerp(tint,
-							if hair and faded then 0.90
-							elseif ribbon or headwear then 0.38 else 0.78)
+							if hair and faded then 0.90 elseif ribbon or headwear then 0.38 else 0.78)
 					end
 					if recoverMaterial then
 						part.Reflectance = if part.Material == Enum.Material.Metal then 0.025 else 0
