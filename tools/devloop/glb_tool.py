@@ -4551,15 +4551,30 @@ def refine_resident_trim(src, out, game, geometry=False):
                 for mesh in g.j["meshes"] for p in mesh["primitives"]):
             raise ValueError("모발 전용 재질 범위 불일치")
         changes = []
+        new_trim_materials = set()
         for mi, role in sorted(roles.items()):
             mat = g.j["materials"][mi]
             pbr = mat["pbrMetallicRoughness"]
             selected = [p for p in prims if p["material"]==mi]
             if (not mat.get("name","").startswith("hair_trim_") or not selected
                     or any("TEXCOORD_0" not in p["attributes"] for p in selected)
-                    or "baseColorTexture" not in pbr or "normalTexture" in mat or "metallicRoughnessTexture" in pbr
+                    or "baseColorTexture" not in pbr
                     or pbr.get("metallicFactor")!=0 or mat.get("alphaMode","OPAQUE")!="OPAQUE" or mat.get("extensions")):
                 raise ValueError("정상 채널 또는 다른 소재 수정 금지")
+            if "normalTexture" in mat or "metallicRoughnessTexture" in pbr:
+                if "normalTexture" not in mat or "metallicRoughnessTexture" not in pbr:
+                    raise ValueError("장식 재질 채널 쌍 불일치")
+                # PR candidates may already contain both maps. Preserve their bytes and keep the existing render/fit gate.
+                for slot in (mat["normalTexture"], pbr["metallicRoughnessTexture"]):
+                    texture = g.j["textures"][slot["index"]]
+                    image = g.j["images"][texture["source"]]
+                    with Image.open(io.BytesIO(g.view_bytes(image["bufferView"]))) as decoded:
+                        decoded.load()
+                        if decoded.width < 64 or decoded.height < 64:
+                            raise ValueError("기존 장식 재질 해상도 부족")
+                changes.append({"material":mi,"name":mat["name"],"role":role,"primitives":len(selected),"maps":2,"preserved":True})
+                continue
+            new_trim_materials.add(mi)
             # 기존 색/거칠기 계수 보존, 비금속 미세 노멀 및 거칠기 배율만 추가.
             size = 512
             y,x = np.mgrid[:size,:size]/size
@@ -4623,7 +4638,7 @@ def refine_resident_trim(src, out, game, geometry=False):
                 raise ValueError("정상 원본 텍스처 변경")
         for i,material in enumerate(new.j["materials"]):
             check=copy.deepcopy(material)
-            if i in roles:
+            if i in new_trim_materials:
                 check.pop("normalTexture")
                 check["pbrMetallicRoughness"].pop("metallicRoughnessTexture")
             if i in fiber_changes:
