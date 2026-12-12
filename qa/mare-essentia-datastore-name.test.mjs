@@ -5273,8 +5273,9 @@ test('Mare naval radar reuses fixed directions and unchanged visual state',()=>{
 test('Mare boarding scene cancels pending visual and audio callbacks on destruction',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const cards=naval.slice(naval.indexOf('g.Name = "BoardingGui"'),naval.indexOf('-- 적 포탄 낙하 경고'));
-  assert.equal(cards.split('cardTimers[task.delay(').length-1,11);
-  assert.equal(cards.split('cardTimers[coroutine.running()] = nil').length-1,12);
+  assert.equal(cards.split('cardTimers[task.delay(').length-1,12);
+  assert.equal(cards.split('cardTimers[coroutine.running()] = nil').length-1,13);
+  assert.match(cards,/cardTimers\[task\.delay\(2\.5, function\(\)\s+cardTimers\[coroutine\.running\(\)\] = nil\s+if not finished and g\.Parent and passArmedAt == armedAt then/);
   assert.equal(cards.split('cardTimers[task.defer(').length-1,1);
   for(const token of ['for timer in cardTimers do task.cancel(timer) end','table.clear(cardTimers)','if scorePulse then scorePulse:Cancel(); scorePulse = nil end','if finished or not g.Parent then return end','onEnd(m, actions)']) assert.ok(cards.includes(token),token);
   const roundAudio=cards.slice(cards.indexOf('task.delay(0.5, function()',cards.indexOf('local function afterAction')),cards.indexOf('local before, order = previousBoard'));
@@ -5383,13 +5384,19 @@ test('Mare naval fleet wake shares weather and alternation without changing part
 test('Mare card guidance and temporary advice share a reserved non-overlapping slot',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const cards=naval.slice(naval.indexOf('local function startBoarding('),naval.indexOf('-- 적 포탄 낙하 경고'));
-  for(const token of ['local guidanceSize = UDim2.new(0.96, if opts.cardOnly then (if compactCards then -100 else -116) else 0, 0.05, 0)','info.Size = guidanceSize','adviceTag.Position = info.Position','adviceTag.Size = guidanceSize','adviceTag.BackgroundTransparency = 0','adviceTag.Visible = false','seconds or 7','adviceToken == mine and adviceTag.Parent and info.Parent']) assert.ok(cards.includes(token),token);
+  for(const token of ['local guidanceSize = if opts.cardOnly then UDim2.new(if landscapeCards then 0.70 else 0.64, 0, duelLayout.boardEnd * 0.08, -math.round((duelLayout.top + 4) * 0.08))','duelLayout.boardEnd * 0.459','local laneTop = ({ 0, 0.222, 0.558, 0.780 })[k]','rf.Size = UDim2.fromScale(1, 0.218)','top = 48, boardEnd = 0.690','top = 48, boardEnd = 0.720','summary.Size = UDim2.new(0.92, if compactCards then -100 else -116, 1, 0)','menuBtn.Position = UDim2.new(0.98, if compactCards then -96 else -112, 0, 2)','info.Size = guidanceSize','adviceTag.Position = info.Position','adviceTag.Size = guidanceSize','adviceTag.BackgroundTransparency = 0','adviceTag.Visible = false','seconds or 7','adviceToken == mine and adviceTag.Parent and info.Parent']) assert.ok(cards.includes(token),token);
   assert.match(cards,/adviceTag\.Text = text\s+info\.Visible = false\s+adviceTag\.Visible = true/);
   assert.match(cards,/adviceTag\.Visible = false\s+info\.Visible = true/);
-  for(const [width,button] of [[320,96],[360,96],[667,96],[720,112],[1280,112]]) {
-    const right=width*0.98-(button+4);
-    const menuLeft=width*0.98-button;
+  for(const [width,height] of [[320,540],[360,780],[520,280],[667,320],[832,384],[720,480],[1280,720]]) {
+    const compact=width<720 || width<height || height<480;
+    const button=compact?96:112, boardEnd=compact?0.690:0.720, top=48;
+    const right=width*0.02+width*0.96-(button+4), menuLeft=width*0.98-button;
     assert.ok(right<menuLeft && right>width*0.02);
+    assert.ok(2+44<=top);
+    const boardHeight=height*boardEnd-top-4;
+    const guidanceTop=height*boardEnd*0.459+top-Math.round((top+4)*0.459);
+    const guidanceHeight=height*boardEnd*0.08-Math.round((top+4)*0.08);
+    assert.ok(guidanceHeight>0 && guidanceTop>=top+boardHeight*0.440 && guidanceTop+guidanceHeight<=top+boardHeight*0.558);
   }
 });
 
