@@ -4756,7 +4756,8 @@ test('지상전 21종 무료 자연 모델과 대륙·항구·퀘스트별 환�
   const sitesSource=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Sites.luau');
   const profiles=[...siteProfile.matchAll(/([a-z_0-9]+) = "([a-z]+)"/g)];
   const sourceIds=[...sitesSource.matchAll(/\{\s*id = "([^"]+)", name = "([^"]+)", portId = "([^"]+)"/g)].map(row=>row[1]);
-  assert.equal(sourceIds.length,594,'기존 592곳과 무라노·오클랜드 탐험지');
+  assert.equal(sourceIds.length,595,'기존 594곳과 잔지바르 신규 맹그로브 탐험지');
+  assert.ok(sourceIds.includes('zanzibar_mangrove') && siteProfile.includes('zanzibar_mangrove = "swamp"'),'신규 잔지바르 습지의 지형과 탐험지 매핑');
   assert.ok(siteProfile.includes('auckland_star_wayfinding = "archive"'),'오클랜드 항해 기록소 지형');
   assert.ok(sourceIds.includes('venice_murano'),'무라노 원료 하역장 누락');
   assert.ok(siteProfile.includes('venice_murano = "coast"'),'무라노 원료 하역장 해안 지형');
@@ -6276,8 +6277,9 @@ test('지상 두목 기술 순환은 단계와 재사용 제한 및 기존 기�
  const motion=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldMotion.luau');
  const table=field.split('local BOSS_SKILLS = {')[1].split('local function bossFeet')[0];
  const roles=[...table.matchAll(/(\w+) = \{([\s\S]*?)\n\t\t\t\},/g)].map(m=>[m[1],[...m[2].matchAll(/id = "(\w+)", phase = (\d)/g)].map(v=>({id:v[1],phase:Number(v[2])}))]);
- assert.deepEqual(roles.map(([role])=>role).sort(),['ash_colossus','bandit','caravan','giant','hunter','looter','mine','mountain','pirate','warden']);
+ assert.deepEqual(roles.map(([role])=>role).sort(),['ash_colossus','bandit','caravan','giant','hunter','looter','mangrove_crocodile','mine','mountain','pirate','warden']);
  assert.deepEqual(roles.find(([role])=>role==='ash_colossus')[1].map(v=>v.id),['wave','rupture','roar','crossfire']);
+ assert.deepEqual(roles.find(([role])=>role==='mangrove_crocodile')[1].map(v=>v.id),['charge','sweep','ambush','frenzy']);
  const pose=motion.split('-- [두목 기술별 예고]')[1].split('-- [지연 회전]')[0];
  for(const [,p] of roles){assert.equal(p.length,4);for(const v of p)assert.ok(pose.includes('skill == "'+v.id+'"'),v.id);}
  for(const token of ['candidate.id ~= e.lastBossSkill and candidate.phase <= phase','now >= (e.skillReady[candidate.id] or 0)','candidate.phase == phase and not e.skillReady[candidate.id]','e.lastBossSkill = sk.id','e.skillReady[sk.id] = now + sk.cd','if e.bossCast and st == "ANTICIPATION" then e.bossCast.id','elseif st == "ATTACK" and now < (e.bossImpactUntil or 0)'])assert.ok(field.includes(token),token);

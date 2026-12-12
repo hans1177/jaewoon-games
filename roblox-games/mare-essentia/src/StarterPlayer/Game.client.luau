@@ -26367,7 +26367,8 @@ function H.openCabin()
 	local navigationHint = false
 	H.cabinInitialMember, H.cabinInitialStation, H.cabinInitialAuto = nil, nil, nil
 	local drag = nil -- { id, ghost, startPos, moved }
-	local slotFrames = {}
+	local slotFrames, quickSlots = {}, {}
+	local placing, rosterPage = false, 1
 	local build
 
 	local function close()
@@ -26389,73 +26390,113 @@ function H.openCabin()
 		build()
 		root.CanvasPosition = Vector2.new(0, 0)
 	end
+	local function commitPlacement(id, stationId)
+		local previews = view and view.companions and view.companions.stationPreviews
+		if placing or not (previews and previews[id] and previews[id][stationId]) then return end
+		for _, st in view.companions.stations do
+			if st.id == stationId and st.seatId == id then
+				selected, pendingStation, autoPreview = nil, nil, false
+				build()
+				return
+			end
+		end
+		local firstLesson = false
+		for _, quest in (view.quests and view.quests.active) or {} do
+			if guideQuestId == "intro_tavern_2" and quest.id == guideQuestId then firstLesson = true; break end
+		end
+		placing = true
+		local result = call("Station", { companionId = id, station = stationId })
+		placing = false
+		if H.cabinGui ~= g then return end
+		if result and result.ok then
+			selected, pendingStation, autoPreview = nil, nil, false
+			if firstLesson then close() else build() end
+		else
+			selected, pendingStation, autoPreview = id, stationId, false
+			build()
+		end
+	end
 	local function slotAt(pos)
-		for stId, f in slotFrames do
-			if f.Parent then
-				local a, s = f.AbsolutePosition, f.AbsoluteSize
-				if pos.X >= a.X and pos.X <= a.X + s.X and pos.Y >= a.Y and pos.Y <= a.Y + s.Y then
-					return stId
+		local clip, visible = root.AbsolutePosition, root.AbsoluteWindowSize
+		if pos.X < clip.X or pos.X >= clip.X + visible.X or pos.Y < clip.Y or pos.Y >= clip.Y + visible.Y then return nil end
+		for _, targets in { quickSlots, slotFrames } do
+			for stId, f in targets do
+				if f.Parent then
+					local origin, size = f.AbsolutePosition, f.AbsoluteSize
+					if pos.X >= origin.X and pos.X <= origin.X + size.X and pos.Y >= origin.Y and pos.Y <= origin.Y + size.Y then return stId, f end
 				end
 			end
 		end
 		return nil
 	end
-	local function endDrag(pos)
-		if not drag then
-			return
-		end
+	local function endDrag(pos, cancelled)
+		if not drag then return end
 		local d = drag
 		drag = nil
 		d.ghost:Destroy()
+		if d.edge then d.edge:Destroy() end
+		root.ScrollingEnabled = true
+		if cancelled then return end
 		if d.moved then
 			local stId = slotAt(pos)
-			if stId then
-				place(d.id, stId)
-			else
-				build()
-			end
+			if stId then commitPlacement(d.id, stId)
+			else selected, pendingStation, autoPreview = d.id, nil, false; build() end
+		elseif pendingStation then
+			commitPlacement(d.id, pendingStation)
 		else
-			if pendingStation then
-				place(d.id, pendingStation)
-				return
-			end
-			selected = if selected == d.id then nil else d.id
+			selected, autoPreview = if selected == d.id then nil else d.id, false
 			build()
 		end
 	end
-	local function startDrag(id, label, input)
-		autoPreview = false
-		if drag then
-			return
-		end
-		local ghost = Instance.new("TextLabel")
-		ghost.Size = UDim2.fromOffset(120, 34)
+	local function startDrag(id, name, input)
+		if drag or placing then return end
+		local ghost = Instance.new("Frame")
+		ghost.Name = "CabinPortraitDrag"
+		ghost.Size = UDim2.fromOffset(88, 101)
 		ghost.AnchorPoint = Vector2.new(0.5, 0.5)
 		ghost.Position = UDim2.fromOffset(input.Position.X, input.Position.Y)
-		ghost.BackgroundColor3 = COLORS.gold
-		ghost.BackgroundTransparency = 0.1
-		ghost.TextColor3 = Color3.fromRGB(40, 28, 18)
-		ghost.Font = Enum.Font.GothamBold
-		ghost.TextSize = 14
-		ghost.Text = label
+		ghost.BackgroundColor3 = COLORS.leather
+		ghost.BorderSizePixel = 0
 		ghost.ZIndex = 100
 		ghost.Active = false
+		ghost.Visible = false
 		ghost.Parent = g
 		corner(ghost, 8)
-		drag = { id = id, ghost = ghost, startPos = Vector2.new(input.Position.X, input.Position.Y), moved = false }
+		local face = H.companionFace(ghost, id, 64)
+		if face then face.Position = UDim2.fromOffset(12, 6); face.ZIndex = 101 end
+		local caption = mkLabel(ghost, name, 14, COLORS.text, true)
+		caption.AutomaticSize = Enum.AutomaticSize.None
+		caption.Size, caption.Position = UDim2.fromOffset(82, 22), UDim2.fromOffset(3, 73)
+		caption.TextXAlignment, caption.TextTruncate = Enum.TextXAlignment.Center, Enum.TextTruncate.AtEnd
+		caption.ZIndex = 102
+		drag = { id = id, input = input, ghost = ghost, startPos = Vector2.new(input.Position.X, input.Position.Y), moved = false }
 	end
 	local connMove = UIS.InputChanged:Connect(function(i)
-		if drag and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
-			local p = Vector2.new(i.Position.X, i.Position.Y)
-			drag.ghost.Position = UDim2.fromOffset(p.X, p.Y)
-			if (p - drag.startPos).Magnitude > 8 then
-				drag.moved = true
-			end
+		if not drag then return end
+		local touch = drag.input.UserInputType == Enum.UserInputType.Touch
+		if (touch and i ~= drag.input) or (not touch and i.UserInputType ~= Enum.UserInputType.MouseMovement) then return end
+		local pos = Vector2.new(i.Position.X, i.Position.Y)
+		if (pos - drag.startPos).Magnitude > 8 then drag.moved = true end
+		if not drag.moved then return end
+		root.ScrollingEnabled = false
+		drag.ghost.Visible = true
+		drag.ghost.Position = UDim2.fromOffset(pos.X, pos.Y)
+		local st, f = slotAt(pos)
+		local p = view and view.companions and view.companions.stationPreviews
+		if not (st and p and p[drag.id] and p[drag.id][st]) then f = nil end
+		if drag.edge and drag.edge.Parent ~= f then drag.edge:Destroy(); drag.edge = nil end
+		if f and not drag.edge then
+			local edge = Instance.new("UIStroke")
+			edge.Name = "CabinDropTarget"
+			edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			edge.Color, edge.Thickness = Color3.fromRGB(159, 237, 160), 3
+			edge.Parent = f
+			drag.edge = edge
 		end
 	end)
 	local connEnd = UIS.InputEnded:Connect(function(i)
-		if drag and (i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch) then
-			endDrag(Vector2.new(i.Position.X, i.Position.Y))
+		if drag and i == drag.input then
+			endDrag(Vector2.new(i.Position.X, i.Position.Y), i.UserInputState == Enum.UserInputState.Cancel)
 		end
 	end)
 	g.Destroying:Connect(function()
@@ -26471,7 +26512,7 @@ function H.openCabin()
 		for _, ch in root:GetChildren() do
 			ch:Destroy()
 		end
-		slotFrames = {}
+		slotFrames, quickSlots = {}, {}
 		local v = view.companions
 		local sh = view.ship
 		local W = root.AbsoluteSize.X
@@ -26486,7 +26527,7 @@ function H.openCabin()
 			end
 		end
 		local mapY = headerHeight + 16 + (if firstLesson then 52 else 0)
-		root.ScrollingEnabled = true
+		root.ScrollingEnabled = not (drag and drag.moved)
 		local jobs = require(Shared:WaitForChild("JobSkills"))
 		local members, currentSeats, supportOrder = {}, {}, {}
 		local supportCount, filled, matched = 0, 0, 0
@@ -26594,14 +26635,15 @@ function H.openCabin()
 		local mapW = math.max(160, W - 16)
 		local side = W >= 650
 		local columns = if W >= 740 then 3 elseif W >= 345 then 2 else 1
-		local tileH, gap = 66, 8
+		local tileH, gap = 76, 8
 		local boardH = math.ceil(#v.stations / columns) * (tileH + gap) - gap
 		local artW = if side then math.floor(mapW * 0.28) else mapW - 20
 		local artH = if side then math.max(boardH, 128) else math.clamp(math.floor(artW * 0.42), 96, 136)
 		local stationX = if side then artW + 20 else 10
-		local stationY = if side then 34 else artH + 40
+		local stationY = if side then 34 else 116
+		local artY = if side then 119 else stationY + boardH + 8
 		local stationW = mapW - stationX - 10
-		local zonesY = math.max(stationY + boardH, 10 + artH) + 8
+		local zonesY = math.max(stationY + boardH, artY + artH) + 8
 		local zoneColumns = if W >= 740 then 4 elseif W >= 460 then 3 elseif W >= 345 then 2 else 1
 		local zonesH = math.ceil(#zoneKeys / zoneColumns) * (tileH + gap)
 		local mapH = zonesY + zonesH + 44
@@ -26612,7 +26654,7 @@ function H.openCabin()
 		corner(map, 6)
 		local canvas = Instance.new("Frame")
 		canvas.BackgroundTransparency = 1
-		canvas.Position = UDim2.fromOffset(10, 10)
+		canvas.Position = UDim2.fromOffset(10, artY)
 		canvas.Size = UDim2.fromOffset(artW, artH)
 		canvas.ZIndex = map.ZIndex + 1
 		canvas.Parent = map
@@ -26669,6 +26711,55 @@ function H.openCabin()
 			edge.Parent = parent
 		end
 		trim(map)
+		local crew = {}
+		for _, member in v.list do if member.joined then table.insert(crew, member) end end
+		local shelfW = if side then artW else mapW - 20
+		local perPage = math.max(1, math.floor((shelfW - 44) / 81))
+		local pages = math.max(1, math.ceil(#crew / perPage))
+		rosterPage = math.clamp(rosterPage, 1, pages)
+		local h = mkLabel(map, "동료 초상화 · 끌어 놓기", 15, COLORS.text, true)
+		h.Name = "CabinDragPrompt"
+		h.AutomaticSize = Enum.AutomaticSize.None
+		h.Position, h.Size = UDim2.fromOffset(10, 8), UDim2.fromOffset(shelfW, 21)
+		h.ZIndex = map.ZIndex + 5
+		for at = 1, perPage do
+			local member = crew[(rosterPage - 1) * perPage + at]
+			if not member then break end
+			local tile = Instance.new("TextButton")
+			tile.Name = "CabinQuickPortrait_" .. member.id
+			tile.Text, tile.AutoButtonColor, tile.BorderSizePixel = "", false, 0
+			tile.BackgroundColor3 = if selected == member.id then Color3.fromRGB(146, 103, 46) else Color3.fromRGB(38, 53, 64)
+			tile.Position, tile.Size = UDim2.fromOffset(10 + (at - 1) * 81, 33), UDim2.fromOffset(76, 74)
+			tile.Parent = map
+			corner(tile, 8)
+			local face = H.companionFace(tile, member.id, 60)
+			if face then face.Position = UDim2.fromOffset(8, 1) end
+			local name = mkLabel(tile, member.name, 12, COLORS.text, true)
+			name.Position, name.Size = UDim2.fromOffset(4, 59), UDim2.new(1, -8, 0, 15)
+			name.AutomaticSize = Enum.AutomaticSize.None
+			name.TextXAlignment, name.TextTruncate = Enum.TextXAlignment.Center, Enum.TextTruncate.AtEnd
+			lift(tile, map.ZIndex + 5)
+			tile.InputBegan:Connect(function(input)
+				if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+					startDrag(member.id, member.name, input)
+				end
+			end)
+			tile.Activated:Connect(function(input)
+				if input.UserInputType == Enum.UserInputType.Gamepad1 then
+					if pendingStation then commitPlacement(member.id, pendingStation)
+					else selected, autoPreview = member.id, false; build() end
+				end
+			end)
+		end
+		if pages > 1 then
+			local more = mkButton(map, "다음", COLORS.leather, UDim2.fromOffset(40, 44), function()
+				rosterPage = rosterPage % pages + 1
+				build()
+			end, true)
+			more.Name = "CabinNextPortraitPage"
+			more.Position = UDim2.fromOffset(10 + shelfW - 42, 45)
+			lift(more, map.ZIndex + 6)
+		end
 		local function marker(x, y0, width, label, member, active, fn)
 			local b = mkButton(map, "", if active then COLORS.leather else Color3.fromRGB(26, 27, 31), UDim2.fromOffset(width, tileH), fn, true)
 			b.BackgroundColor3 = if active then Color3.fromRGB(84, 58, 36) else Color3.fromRGB(22, 32, 40)
@@ -26699,8 +26790,7 @@ function H.openCabin()
 				st.name, member, pendingStation == st.id or (member ~= nil and selected == member.id), function()
 				autoPreview = false
 				if selected and selected ~= st.seatId then
-					place(selected, st.id)
-					root.CanvasPosition = Vector2.new(0, mapY + mapH)
+					commitPlacement(selected, st.id)
 				elseif member then
 					selected, pendingStation = member.id, nil
 					build()
@@ -26710,6 +26800,7 @@ function H.openCabin()
 				end
 			end)
 			tile.Name = "BlueprintStation_" .. st.id
+			quickSlots[st.id] = tile
 			if pt then tile:SetAttribute("Location", pt[3]) end
 		end
 
@@ -26733,7 +26824,7 @@ function H.openCabin()
 			end)
 			tile.Name = "BlueprintZone_" .. key
 		end
-		local footer = if selectedMember then selectedMember.name .. " · " .. (selectedMember.role or "학자") .. "  |  배치할 보직을 누르세요" elseif pendingStation then "배치할 동료 초상화를 누르세요" else "동료 초상화 → 보직 선택 → 배치 확정"
+		local footer = if selectedMember then selectedMember.name .. " · " .. (selectedMember.role or "학자") .. "  |  배치할 보직을 누르세요" elseif pendingStation then "배치할 동료 초상화를 누르세요" else "초상화를 선택하거나 직책에 끌어 놓으세요"
 		if selectedMember and navigationHint and location then
 			local below = location == "치료칸" or location == "선실 치료 자리" or location == "공용 선실" or location == "화물·장부"
 			footer = (if below then "중앙 사다리 아래 → " else "목적지: ") .. location
