@@ -27430,6 +27430,7 @@ end
 			id, offset, size = H.portraitFor({ key = "comp:" .. companionId }, true)
 		elseif not narration and spec.portraitRole then
 			id, offset, size = H.portraitFor({ key = "keeper:" .. spec.portraitRole }, true)
+			if not id and guildEntry then id = AssetIds["Portraits/merchant"] end
 		end
 		local face
 		local guildPortraitWide = guildEntry and viewport.X >= 570 and viewport.X > viewport.Y
@@ -27523,15 +27524,24 @@ end
 			end
 		end
 		layoutSpeaker()
-		if face and not face.IsLoaded then
-			-- 로드 중에도 UI 조작을 막지 않고, 짧게 대기한 뒤 성공한 그림만 표시한다.
-			task.spawn(function()
-				local deadline = os.clock() + 8
-				while face.Parent and not face.IsLoaded and os.clock() < deadline do
-					task.wait(0.1)
+		if face then
+			face:GetPropertyChangedSignal("IsLoaded"):Connect(layoutSpeaker)
+			if guildEntry then
+				-- Reuse the approved merchant portrait if the specific guild image does not load.
+				-- Loading never delays the name input or advances the dialogue.
+				local fallbackId = AssetIds["Portraits/merchant"]
+				if fallbackId and fallbackId ~= id then
+					task.delay(2, function()
+						if face.Parent and not face.IsLoaded then
+							face.ImageRectOffset = Vector2.zero
+							face.ImageRectSize = Vector2.zero
+							face.ScaleType = Enum.ScaleType.Fit
+							face.Image = "rbxassetid://" .. tostring(fallbackId)
+						end
+					end)
 				end
-				if face.Parent and face.IsLoaded then layoutSpeaker() end
-			end)
+			end
+			layoutSpeaker()
 		end
 		local bodyLabel = mkLabel(scroll, spec.text, introBodySize, COLORS.text, false, 2)
 		bodyLabel.Name = "IntroBody"
@@ -28008,6 +28018,17 @@ end
 		n_new_spain = "(마테오가 광산 품삯을 적은 접힌 종이를 펼친다.)\n\n은은 배를 타고 떠났는데 우리 마을 품삯은 석 달째 장부에만 있소. 배를 타면 그 은이 어디로 가는지 확인할 수 있겠지. 화물은 내가 나르겠소. 대신 은 자루 옆에 그걸 캐낸 사람들 이름도 적어 주시오.",
 	}
 
+	-- Warm only the two existing guild portraits before the name dialogue opens.
+	task.defer(function()
+		local paths = {}
+		for _, key in { "Portraits/npc_keeper_trade", "Portraits/merchant" } do
+			local id = AssetIds[key]
+			if id then table.insert(paths, "rbxassetid://" .. tostring(id)) end
+		end
+		if #paths > 0 then
+			pcall(function() game:GetService("ContentProvider"):PreloadAsync(paths) end)
+		end
+	end)
 	local runStepBody
 	local function runStep(step)
 		runStepBody(step)
@@ -28021,7 +28042,7 @@ end
 		local role = if step == "name" then "상인 길드" elseif step == "companion" then "주점" else "떠돌이 화가"
 		if step == "name" then
 			openDlg({ guildEntry = true, speaker = "길드 서기", role = role, portraitRole = "trade", music = "music_market", sting = "sfx_bell", input = "이름을 적으세요 (12글자까지)", button = "장부에 올린다",
-				text = "(배에서 내리는 당신에게 상인 길드의 서기가 다가온다) 처음 보는 얼굴이군요. 이 항구에서 거래하려면 거래 장부에 이름이 있어야 합니다. 값을 치르고 영수증을 받는 사람의 이름이니까요. 뭐라고 적을까요?" },
+				text = "(서기가 항구의 젖은 난간 위에 장부를 펼친다. 한 줄만 이름이 없다.) 지난 배가 돌아오지 않자, 화물 주인은 값을 못 받았고 선원들은 품삯을 못 받았지요. 이름이 없으니 누구에게 영수증을 내밀지도 몰랐습니다. 당신의 첫 거래는 빈칸으로 남기지 맙시다. 뭐라고 적을까요?" },
 				function(v)
 					-- [자기 창만 닫기] 서버 응답을 기다리는 사이 다음 단계 창이 열렸을 수 있다(Studio 44925289818:
 					-- 이름 응답이 늦게 돌아와 막 열린 동료 창을 닫음 → 동료 단계 영구 정지). 응답 뒤에는 자기 창일 때만 닫는다.
