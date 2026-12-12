@@ -4,13 +4,13 @@ local Index=require(script.Parent.StoryJournalIndex)
 local P={}
 function P.using(rt)
 	local Instance,Color3,Enum,UDim,UDim2,Vector2,task=rt.Instance,rt.Color3,rt.Enum,rt.UDim,rt.UDim2,rt.Vector2,rt.task
-	local NAVY=Color3.fromRGB(23,34,38)
-	local PANEL=Color3.fromRGB(27,39,43)
-	local FILL=Color3.fromRGB(34,49,52)
+	local NAVY=Color3.fromRGB(40,29,21)
+	local PANEL=Color3.fromRGB(55,40,28)
+	local FILL=Color3.fromRGB(66,47,33)
 	local INK=Color3.fromRGB(241,227,193)
-	local PALE=Color3.fromRGB(177,192,183)
+	local PALE=Color3.fromRGB(216,193,157)
 	local GOLD=Color3.fromRGB(228,190,113)
-	local BRASS=Color3.fromRGB(111,96,65)
+	local BRASS=Color3.fromRGB(153,111,62)
 	local MUTED=Color3.fromRGB(114,139,133)
 	local STATUS={{"active","진행 중"},{"available","새로 열림"},{"clue","단서"},{"done","완료"}}
 	local GROUPS={{false,"모든 이야기"},{"main","본편"},{"battle","배틀"},{"companion","동료"},{"research","연구"},{"history","역사"},{"legend","전설"},{"explore","탐험"}}
@@ -33,7 +33,7 @@ function P.using(rt)
 		x.Parent=parent
 		return x
 	end
-	local function btn(parent,name,copy,pos,size,hot,action)
+	local function baseButton(parent,name,copy,pos,size,hot,action)
 		local b=Instance.new("TextButton")
 		b.Name,b.Text,b.Position,b.Size,b.BackgroundColor3=name,copy,pos,size,if hot then Color3.fromRGB(66,61,46) else FILL
 		b.TextColor3,b.Font,b.TextSize,b.TextWrapped,b.BorderSizePixel=if hot then GOLD else INK,Enum.Font.Gotham,14,true,0
@@ -72,6 +72,37 @@ function P.using(rt)
 	end
 
 	return function(root,ctx,state,openExisting,services)
+		-- Reuse the registered shared tab artwork. Map pins and the actual reward cards keep their own silhouettes.
+		local buttonIcons={StoryContinentFilter=2,StoryCategoryFilter=7,StoryCurrentPort=3,StoryContinueOrder=7,
+			ReadStoryKnowledge=5,ReadStoryBattleCard=8,ClaimExistingStoryBattleChest=0}
+		local function btn(parent,name,copy,pos,size,hot,action)
+			local b=baseButton(parent,name,copy,pos,size,hot,action)
+			local filter=name:sub(1,12)=="StoryStatus_" or name=="StoryContinentFilter" or name=="StoryCategoryFilter"
+				or name=="StoryCurrentPort" or name=="StoryContinueOrder"
+			local isAction=parent.Name=="StoryJournalDetailBody" and copy~=""
+			if not (filter or isAction) then return b end
+			local ids=ctx.AssetIds
+			local checked, idle=ids["CardArt/ui_frame_tab_on"],ids["CardArt/ui_frame_tab_off"]
+			if not (checked and idle) then return b end
+			local skin=picture(b,"SharedJournalFrame",if hot then checked else idle,UDim2.new(),UDim2.fromScale(1,1),false)
+			skin.ScaleType=Enum.ScaleType.Stretch
+			skin.Active,skin.ZIndex=false,b.ZIndex+1
+			local cell=buttonIcons[name]
+			local atlas=ids["CardArt/ui_facility_icons"]
+			local hasIcon=cell~=nil and atlas~=nil
+			if hasIcon then
+				local icon=picture(b,"SharedJournalIcon",atlas,UDim2.new(0,9,0.5,-10),UDim2.fromOffset(20,20),true)
+				icon.ImageRectOffset=Vector2.new((cell%4)*128,math.floor(cell/4)*128)
+				icon.ImageRectSize=Vector2.new(128,128)
+				icon.ZIndex=b.ZIndex+2
+			end
+			local left=if hasIcon then 33 else 5
+			local words=txt(b,"SharedJournalCaption",copy,14,false,if hot then Color3.fromRGB(52,34,21) else INK,UDim2.fromOffset(left,0),UDim2.new(1,-left-6,1,0))
+			words.TextXAlignment=if hasIcon then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
+			words.Font,words.ZIndex=Enum.Font.GothamBold,b.ZIndex+3
+			b.TextTransparency=1
+			return b
+		end
 		local mounted=block(root,"StoryJournalExistingPane",UDim2.new(),UDim2.fromScale(1,1),NAVY)
 		local redraw
 		local function update(change)
@@ -269,23 +300,23 @@ function P.using(rt)
 				return fallback or item
 			end
 			local row=host and activeBranch(host,state.variant)
-			local controls=list(mounted,"StoryJournalFilters",UDim2.fromOffset(0,0),UDim2.new(1,0,0,43),"x")
+			local controls=list(mounted,"StoryJournalFilters",UDim2.fromOffset(0,0),UDim2.new(1,0,0,48),"x")
 			restore(controls,oldFilters)
 			for i,o in STATUS do
-				btn(controls,"StoryStatus_"..o[1],o[2],UDim2.new(),UDim2.fromOffset(73,39),state.status==o[1],function()
+				btn(controls,"StoryStatus_"..o[1],o[2],UDim2.new(),UDim2.fromOffset(76,44),state.status==o[1],function()
 					update(function() state.status=o[1];state.key,state.node=nil,nil end)
 				end).LayoutOrder=i
 			end
-			btn(controls,"StoryContinentFilter",titleFor(AREAS,state.region).." ›",UDim2.new(),UDim2.fromOffset(102,39),state.region~=nil,function()
+			btn(controls,"StoryContinentFilter",titleFor(AREAS,state.region).." ›",UDim2.new(),UDim2.fromOffset(125,44),state.region~=nil,function()
 				update(function() local t=setVal(AREAS,state.region); state.region=t[1] or nil;state.node=nil end)
 			end).LayoutOrder=5
-			btn(controls,"StoryCategoryFilter",titleFor(GROUPS,state.category).." ›",UDim2.new(),UDim2.fromOffset(102,39),state.category~=nil,function()
+			btn(controls,"StoryCategoryFilter",titleFor(GROUPS,state.category).." ›",UDim2.new(),UDim2.fromOffset(125,44),state.category~=nil,function()
 				update(function() local t=setVal(GROUPS,state.category); state.category=t[1] or nil;state.node=nil end)
 			end).LayoutOrder=6
-			btn(controls,"StoryCurrentPort","현재 항구",UDim2.new(),UDim2.fromOffset(89,39),state.localOnly,function()
+			btn(controls,"StoryCurrentPort","현재 항구",UDim2.new(),UDim2.fromOffset(114,44),state.localOnly,function()
 				update(function() state.localOnly=not state.localOnly;state.node=nil end)
 			end).LayoutOrder=7
-			btn(controls,"StoryContinueOrder",if state.sort=="name" then "이름 순" else "이어갈 순서",UDim2.new(),UDim2.fromOffset(110,39),true,function()
+			btn(controls,"StoryContinueOrder",if state.sort=="name" then "이름 순" else "이어갈 순서",UDim2.new(),UDim2.fromOffset(130,44),true,function()
 				update(function() state.sort=if state.sort=="name" then nil else "name" end)
 			end).LayoutOrder=8
 			if not row then
@@ -297,8 +328,8 @@ function P.using(rt)
 			local chosen=row.byId[state.node] or row.next
 			local selectedVisible=chosen.status~="clue"
 			local contents
-			if tall then contents=list(mounted,"StoryJournalMobileScroll",UDim2.fromOffset(0,48),UDim2.new(1,0,1,-49),"y");restore(contents,oldBody)
-			else contents=block(mounted,"StoryJournalWidePanels",UDim2.fromOffset(0,48),UDim2.new(1,0,1,-49),NAVY) end
+			if tall then contents=list(mounted,"StoryJournalMobileScroll",UDim2.fromOffset(0,53),UDim2.new(1,0,1,-54),"y");restore(contents,oldBody)
+			else contents=block(mounted,"StoryJournalWidePanels",UDim2.fromOffset(0,53),UDim2.new(1,0,1,-54),NAVY) end
 			local function area(name,pos,size,order)
 				local f=block(contents,name,if tall then UDim2.new() else pos, size,PANEL);f.LayoutOrder=order;border(f);return f
 			end
