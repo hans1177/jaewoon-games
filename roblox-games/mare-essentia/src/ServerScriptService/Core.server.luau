@@ -259,41 +259,53 @@ local function applyCaptainSeparateSlots(character, human, nationId)
 		if CAPTAIN_WEARABLE_NATIONS[nationId] then
 			template, handle, registered = findCaptainWearable(key)
 		end
+		-- 호환되는 본체 부착점이나 네이티브 신발만 기존 Accessory 경로로 장착한다.
+		local valid = false
+		if template and handle then
+			for _, child in handle:GetChildren() do
+				if child:IsA("Attachment") and slot.attachments[child.Name] then
+					for _, body in character:GetChildren() do
+						if body:IsA("BasePart") and body:FindFirstChild(child.Name)
+							and body:FindFirstChild(child.Name):IsA("Attachment") then
+							valid = true
+							break
+						end
+					end
+				end
+				if valid then break end
+			end
+			if slot.shoe and handle:FindFirstChildWhichIsA("WrapLayer") then
+				local shoeType = if slot.suffix == "shoe_left" then Enum.AccessoryType.LeftShoe else Enum.AccessoryType.RightShoe
+				valid = template.AccessoryType == shoeType
+			end
+		end
 		local visualKey = "captain_source_" .. key
 		local visualId = D.AssetIds["People/" .. visualKey]
-		local activeId = registered or visualId
-		if old and (old:GetAttribute("CaptainSlotKey") ~= key or old:GetAttribute("RegisteredAssetId") ~= activeId) then
-			old:Destroy()
-			old = nil
+		local activeId = if valid then registered else visualId
+		if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == activeId then continue end
+		local fitted
+		if valid then
+			local copy = template:Clone()
+			copy.Name = slot.name
+			copy:SetAttribute("RegisteredAssetId", registered)
+			local added = pcall(human.AddAccessory, human, copy)
+			if added and copy.Parent == character then fitted = copy else copy:Destroy() end
 		end
-		if old then continue end
-		if not template then
+		-- 등록된 네이티브 소품이 아직 준비되지 않았으면 같은 국가의 승인 실물만 사용한다.
+		if not fitted then
+			if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == visualId then continue end
 			local target = if slot.suffix == "hat" then "Head" elseif slot.suffix == "shoe_left" then "LeftFoot"
 				elseif slot.suffix == "shoe_right" then "RightFoot" else "UpperTorso"
-			local model = fitCaptainSource(character, visualKey, slot.name, target)
-			if model then
-				model:SetAttribute("MareCaptainSlot", true)
-				model:SetAttribute("CaptainSlotKey", key)
-			end
-			continue
+			fitted = fitCaptainSource(character, visualKey, slot.name, target)
 		end
-		local valid = false
-		for _, child in handle:GetChildren() do
-			if child:IsA("Attachment") and slot.attachments[child.Name] then valid = true; break end
+		if fitted then
+			fitted:SetAttribute("MareCaptainSlot", true)
+			fitted:SetAttribute("CaptainSlotKey", key)
+			if old then old:Destroy() end
+		elseif old and old:GetAttribute("CaptainSlotKey") ~= key then
+			-- 다른 국가의 소품은 새 실물 실패 때도 잘못 표시하지 않는다.
+			old:Destroy()
 		end
-		-- Layered shoes have a validated Roblox footwear type even on rigs without a rigid foot attachment.
-		if slot.shoe and handle:FindFirstChildWhichIsA("WrapLayer") then
-			local shoeType = if slot.suffix == "shoe_left" then Enum.AccessoryType.LeftShoe else Enum.AccessoryType.RightShoe
-			valid = template.AccessoryType == shoeType
-		end
-		if not valid then continue end
-		local copy = template:Clone()
-		copy.Name = slot.name
-		copy:SetAttribute("MareCaptainSlot", true)
-		copy:SetAttribute("CaptainSlotKey", key)
-		copy:SetAttribute("RegisteredAssetId", registered)
-		local added = pcall(human.AddAccessory, human, copy)
-		if not added or copy.Parent ~= character then copy:Destroy() end
 	end
 end
 
@@ -354,9 +366,10 @@ local function applyCaptainAppearance(player, character)
 	local garmentKey = "outfit_captain_" .. nationId
 	applyCaptainSeparateSlots(character, human, nationId)
 	if old and old:GetAttribute("PortraitId") == portrait and old:GetAttribute("CaptainWholeGarment") == garmentKey then
-		local native = findCaptainWearable(garmentKey)
+		local native, nativeHandle = findCaptainWearable(garmentKey)
+		local nativeReady = native and nativeHandle and nativeHandle:FindFirstChildWhichIsA("WrapLayer")
 		if old:IsA("Accessory") and old:GetAttribute("RegisteredAssetId") == D.AssetIds["People/" .. garmentKey] then return end
-		if not native and old:GetAttribute("CaptainSourceKey") == sourceKey
+		if not nativeReady and old:GetAttribute("CaptainSourceKey") == sourceKey
 			and old:GetAttribute("RegisteredAssetId") == D.AssetIds["People/" .. sourceKey] then return end
 	end
 	local completeGarment = fitCompleteCaptainGarment(character, human, nationId, portrait, sourceName)
@@ -765,6 +778,28 @@ for _, player in Players:GetPlayers() do
 		task.defer(applyCaptainAppearance, player, character)
 	end)
 	task.spawn(loadSession, player)
+end
+
+-- 선장 의상은 전체 항구/선박 로딩 종료까지 기다리지 않고 기존 People 선반에 입고되는 순간 적용한다.
+do
+	local people = ReplicatedStorage:WaitForChild("MareAssets"):WaitForChild("People")
+	people.ChildAdded:Connect(function(asset)
+		local assetName = asset.Name
+		if not D.AssetIds["People/" .. assetName] then return end
+		if not (assetName:match("^captain_") or assetName:match("^outfit_captain_")) then return end
+		for player, session in sessions do
+			local state = session.state
+			local nation = state and state.nationId
+			if not nation or not player.Character then continue end
+			local family = ({ korea = "joseon", china = "ming", japan = "edo" })[nation]
+			if assetName == "outfit_captain_" .. nation or assetName == "captain_source_" .. nation
+				or (family and (assetName == "captain_source_" .. family .. "_m" or assetName == "captain_source_" .. family .. "_f"))
+				or assetName:find("captain_" .. nation .. "_", 1, true) == 1
+				or assetName:find("captain_source_captain_" .. nation .. "_", 1, true) == 1 then
+				task.defer(applyCaptainAppearance, player, player.Character)
+			end
+		end
+	end)
 end
 
 ReplicatedStorage:GetAttributeChangedSignal("MareAssetsSettled"):Connect(function()
