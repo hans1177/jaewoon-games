@@ -166,18 +166,19 @@ function BuildingFinish.create(C, Material)
 
 	local glassNames = { "glazing", "leaded_glass", "windowpane", "window_glass", "glass" }
 	local frameNames = { "shutter", "mullion", "window_trim", "window_frame", "window_sill", "window_leading",
-		"window_surround", "sash" }
-	local metalNames = { "hinge", "latch", "iron", "metal", "bronze", "copper", "hardware" }
+		"window_surround", "sash", "louver", "jalousie" }
+	local metalNames = { "hinge", "latch", "iron", "metal", "bronze", "copper", "hardware", "brass", "wrought", "doorknob" }
 	local entryNames = { "door_panel", "door_leaf", "door_frame", "doorway", "entrance", "entry", "door", "gate" }
 	local roofNames = { "roof_tile", "rooftile", "roof", "shingle", "terracotta" }
-	local timberNames = { "timber", "wood", "plank", "beam", "oak", "railing" }
-	local stoneNames = { "stone", "masonry", "foundation", "plinth", "column", "pillar", "stair", "architrave", "arch" }
+	local timberNames = { "timber", "wood", "plank", "beam", "oak", "railing", "rafter", "joist", "half_timber", "woodwork" }
+	local stoneNames = { "stone", "masonry", "foundation", "plinth", "column", "pillar", "stair", "architrave", "arch", "granite", "marble", "quoin", "buttress" }
 	local plasterNames = { "plaster", "stucco", "limewash", "wall_white", "wall_cream", "beige" }
 	local brickNames = { "brick", "english_bond" }
 	local windowNames = { "window" }
 	local fabricNames = { "awning", "canvas", "cloth", "fabric" }
 
 	local function roleFor(name)
+		if contains(name, fabricNames) then return "fabric" end
 		if contains(name, glassNames) then return "glass" end
 		if contains(name, metalNames) then return "metal" end
 		if contains(name, frameNames) then
@@ -191,8 +192,7 @@ function BuildingFinish.create(C, Material)
 		if contains(name, entryNames) then return "entry" end
 		if contains(name, windowNames) then return "window" end
 		if contains(name, timberNames) then return "timber" end
-		if contains(name, fabricNames) then return "fabric" end
-		if name == "wall" or name == "facade" or name == "exterior_wall" or name == "wall_panel" then return "wall" end
+		if name:match("^wall_") or name:match("_wall$") or name == "wall" or name == "facade" or name == "exterior_wall" or name == "wall_panel" then return "wall" end
 		return nil
 	end
 
@@ -205,7 +205,7 @@ function BuildingFinish.create(C, Material)
 		if sourceProfiles[asset] then return true end
 		return contains(name, { "house", "church", "temple", "palace", "guild", "landmark", "tower", "civic", "_bld_",
 			"_bank_", "_trade_", "_tavern_", "_diplomacy_", "_scholar_", "wall", "roof", "window", "door", "arch",
-			"fort", "gate", "bridge", "column", "stairs", "chapel", "eastasia_" })
+			"fort", "gate", "bridge", "column", "stairs", "chapel", "eastasia_", "windmill", "market_stall", "warehouse", "lighthouse", "shrine" })
 	end
 
 	local function exactEntry(profile, name)
@@ -287,15 +287,15 @@ function BuildingFinish.create(C, Material)
 		elseif role == "window" or role == "frame" then
 			-- Keep an opaque painted shutter opaque; only explicit glass/glazing uses Glass.
 			return if role == "window" then (original or C(62, 77, 81)):Lerp(C(61, 85, 91), 0.48)
-				else (original or C(101, 71, 48)):Lerp(C(115, 78, 50), 0.32), Material.Wood
+				else original or C(101, 71, 48):Lerp(roof, 0.36), Material.Wood
 		elseif role == "entry" then
-			return (original or C(115, 65, 42)):Lerp(C(114, 69, 43), 0.48), Material.WoodPlanks
+			return original or C(104, 60, 36):Lerp(roof, 0.24), Material.WoodPlanks
 		elseif role == "roof" then
 			return (original or roof):Lerp(roof, 0.42),
 				if climate == "clay" then Material.ClayRoofTiles
 				elseif climate == "dry" then Material.Sandstone else Material.RoofShingles
 		elseif role == "timber" then
-			return original or C(125, 89, 57), Material.WoodPlanks
+			return original or C(125, 89, 57):Lerp(wall, 0.12), Material.WoodPlanks
 		elseif role == "brick" then
 			return (original or C(146, 82, 60)):Lerp(C(160, 91, 67), 0.30):Lerp(wall, 0.18), Material.Brick
 		elseif role == "plaster" then
@@ -310,7 +310,7 @@ function BuildingFinish.create(C, Material)
 		elseif role == "metal" then
 			return original or C(87, 78, 66), Material.Metal
 		elseif role == "fabric" then
-			return original or C(163, 112, 78), Material.Fabric
+			return original or C(174, 101, 62):Lerp(roof, 0.48), Material.Fabric
 		end
 		return original or wall, material
 	end
@@ -339,7 +339,15 @@ function BuildingFinish.create(C, Material)
 		else
 			-- Named legacy parts can arrive as gray stone, slate, glass or concrete rather than plastic.
 			-- Don't override an already authored brown/green/blue finish or a dark shadow lining.
-			if not neutral(p.Color) then return false end
+			if not neutral(p.Color) then
+				-- 색만 남은 수입 부재는 원색과 반사율을 유지하고 바탕 재질만 복구한다.
+				if p.Material ~= Material.Plastic and p.Material ~= Material.SmoothPlastic then return false end
+				if role == "glass" or role == "stone_reveal" then return false end
+				local _, base = finishStyle(role, original, wall, roof, climate, p.Material)
+				if base == p.Material then return false end
+				p.Material = base
+				return true
+			end
 			local material = p.Material
 			if material == Material.Glass and role ~= "glass" then return false end
 			if material == Material.Metal and role ~= "metal" then return false end
