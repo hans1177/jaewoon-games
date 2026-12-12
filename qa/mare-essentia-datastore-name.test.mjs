@@ -464,8 +464,8 @@ test('연타 1단 봉인·무기별 낮은 확률·공용 7초 제한·최대 3�
   assert.match(field,/chain = if rank == 2 then 2[\s\S]{0,210}then 3 else 2/);
 });
 
-// [탐험 상용 버튼 회귀] 공격·회피 2개만 표시하고 5타 자동 강타는 실제 명중에서만 발생한다.
-test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동 강타에 연결된다',()=>{
+// [탐험 상용 버튼 회귀] 고정 공격 메달과 우측 세 버튼은 실제 터치로 작동한다.
+test('탐험 고정 공격과 우측 반원형 버튼은 실제 터치와 무기별 5타 자동 강타에 연결된다',()=>{
   assert.match(field,/local iconOnly = button\.Name == "FieldAttack" or button\.Name == "FieldDodge"/);
   assert.match(field,/medallion\.Position = UDim2\.fromScale\(0\.5, if iconOnly then 0\.5 else 0\.385\)/);
   assert.match(field,/img\.Position = UDim2\.fromScale\(0\.5, if iconOnly then 0\.5 else 0\.385\)/);
@@ -476,7 +476,9 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   assert.ok(field.includes('addIcon(wbtn, "Menu/field_weapon")'));
   assert.ok(field.includes('map.Name = "FieldMiniMap"'));
   assert.ok(field.includes('map.Position = UDim2.new(1, -MM - 5, 0, 4)'));
-  assert.doesNotMatch(field,/retreat\.Name = "FieldRetreat"/);
+  assert.match(field,/leave\.Name = "FieldRetreat"/);
+  assert.match(field,/cameraControl\.Position \+ UDim2\.fromOffset\(-cameraControl\.Size\.X\.Offset - 7, 0\)/);
+  assert.match(field,/confirm\.Activated:Connect\(function\(\)\s+if finished or not shade\.Visible or completePopup\.Visible then return end\s+shade\.Visible = false\s+finish\("retreat"\)/);
   assert.ok(field.includes('emblem.Name = "FieldCameraGlyph"'));
   assert.ok(field.includes('dial.Name = "FieldUltimateSigil"'));
   assert.doesNotMatch(field,/addIcon\(cameraBtn, "Menu\/view"\)|addIcon\(ultimate, "Menu\/naval_skill"\)/);
@@ -486,10 +488,9 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   assert.ok(field.includes('then -60'));
   assert.ok(field.includes('if compactTouch then -64'));
   assert.ok(field.includes('then -58'));
-  assert.ok(field.includes('attackBtn.Position.X.Offset - 2 * math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - (attackBtn.Size.X.Offset + 12)'));
-  assert.ok(field.includes('attackBtn.Position.X.Offset - math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 1.5)'));
-  assert.ok(field.includes('attackBtn.Position.X.Offset + math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 1.5)'));
-  assert.ok(field.includes('attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - 2 * (attackBtn.Size.X.Offset + 12)'));
+  assert.match(field,/FieldScene\.rightActionArc\(workspace\.CurrentCamera\.ViewportSize, attackBtn\.Position, attackBtn\.Size\.X\.Offset, visualMobile, compactTouch\)/);
+  assert.match(field,/position = attackPosition \+ UDim2\.fromOffset\(x, y\)/);
+  assert.match(field,/pl\.actionArc\.swap\.size, pl\.actionArc\.swap\.position/);
   assert.ok(field.includes('vs.X * 0.5 - half - 8'));
   assert.ok(field.includes('comboLabel.Font = Enum.Font.Bangers'));
   assert.ok(field.includes('UDim2.fromScale(0.5, centerY - 0.045)'));
@@ -504,8 +505,8 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   assert.ok(!press.includes('lastTouchEnded'));
   assert.doesNotMatch(field,/b\.Activated:Connect\(go\)/,'같은 터치가 교체를 두 번 실행하면 안 됨');
   assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 60 else MobileUI.AttackNormal) else 82'));
-  assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 52 else MobileUI.DodgeNormal) else 70'));
-  assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60'));
+  assert.match(field,/local dodge = if compactTouch then MobileUI\.DodgeCompact elseif visualMobile then \(if short then 52 else MobileUI\.DodgeNormal\) else 70/);
+  assert.match(field,/local swap = if compactTouch or short then 44 elseif visualMobile then 46 else 50/);
   assert.ok(field.includes('math.clamp(viewport.Y - MobileUI.FieldStickReserve, MobileUI.StickMin, MobileUI.MapNormal)'));
   const rect=(cx,cy,d,extra=0)=>({left:cx-d/2-extra,top:cy-d/2-extra,
     right:cx+d/2+extra,bottom:cy+d/2+extra});
@@ -520,14 +521,37 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
     const attackY=height-(portrait?64:short?58:74);
     const attackSize=portrait?mobile.AttackCompact:short?60:mobile.AttackNormal;
     const dodgeSize=portrait?mobile.DodgeCompact:short?52:mobile.DodgeNormal;
-    const auxSize=portrait?mobile.AuxCompact:short?44:mobile.AuxNormal;
-    const radius=attackSize+12, dx=Math.round(radius*Math.sqrt(3)/2);
-    const attack=rect(attackX,attackY,attackSize,10);
-    const dodge=rect(portrait?attackX+dx+5:attackX,
-      portrait?attackY-Math.round(radius*.5):attackY-radius,dodgeSize);
-    const weapon=rect(portrait?attackX:attackX-2*dx,
-      portrait?attackY-2*radius:attackY-radius,auxSize);
+    const ultimateSize=portrait||short?50:58, swapSize=portrait||short?44:46;
     const mapSize=Math.max(60,Math.floor((height<mobile.ShortHeight?mobile.MapSmall:mobile.MapNormal)*0.75));
+    const right=width-attackX;
+    const dx=Math.max(0,Math.min(18,right-Math.ceil(dodgeSize*.57)-5));
+    let ux=Math.max(0,Math.min(5,right-Math.ceil(ultimateSize*.55)-5)), sx=-42;
+    const dy=-Math.ceil((attackSize+20)*.5+dodgeSize*.5+8);
+    let uy=dy-Math.ceil((dodgeSize+ultimateSize)*.5+9), sy=uy-Math.ceil((ultimateSize+swapSize)*.5+8);
+    if(attackY+sy-swapSize*.5<64){
+      sx=ux-Math.ceil((ultimateSize+swapSize)*.5+10);
+      sy=uy-Math.ceil(swapSize*.72);
+    }
+    if(attackY+sy-swapSize*.5<58){
+      ux=dx-Math.ceil((dodgeSize+ultimateSize)*.5+10);
+      sx=ux-Math.ceil((ultimateSize+swapSize)*.5+8);
+      uy=dy-Math.ceil(dodgeSize*.58);
+      sy=uy-Math.ceil(swapSize*.65);
+      const arcMapSize=Math.max(60,Math.floor((short?mobile.MapSmall:mobile.MapNormal)*.75));
+      const topRowClear=right-arcMapSize-15-54-7-50-6;
+      if(attackY+uy-ultimateSize*.5<58){
+        ux=Math.min(ux,topRowClear-Math.ceil(ultimateSize*.5));
+        sx=Math.min(sx,ux-Math.ceil((ultimateSize+swapSize)*.5+8));
+      }else if(attackY+sy-swapSize*.5<58){
+        sx=Math.min(sx,topRowClear-Math.ceil(swapSize*.5));
+      }
+    }
+    assert.ok(sy<uy && uy<dy && dy<0 && dx>=0 && sx<ux,width+'×'+height+' 회피·필살·교체 반원 순서');
+    assert.ok(swapSize>=mobile.TouchMin && swapSize<ultimateSize,width+'×'+height+' 작은 교체 버튼 터치 영역');
+    const attack=rect(attackX,attackY,attackSize,10);
+    const dodge=rect(attackX+dx,attackY+dy,dodgeSize);
+    const ultimate=rect(attackX+ux,attackY+uy,ultimateSize);
+    const weapon=rect(attackX+sx,attackY+sy,swapSize);
     const map=box(width-mapSize-5,4,mapSize,mapSize);
     const landscape=width>height;
     const preferred=landscape?Math.min(mobile.MapNormal,Math.max(mobile.StickMin,height-mobile.FieldStickReserve)):mobile.MapNormal;
@@ -542,10 +566,9 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
       ['이동패드',pad],
       ['미니맵',map],['주인공',box(mobile.BattleEdge,8,202*.78,82*.78)],
       ['카메라',box(width-mapSize-15-54,4,54,50)],
+      ['포기',box(width-mapSize-15-54-7-50,4,50,50)],
       ['동료1',allies[0]],['동료2',allies[1]],
     ];
-    const ultimate=rect(portrait?attackX+dx:attackX-dx,
-      attackY-Math.round(radius*1.5),auxSize);
     const buttons=[['공격',attack],['회피',dodge],['필살기',ultimate],['교체',weapon]];
     for(const [name,a] of buttons){
       assert.ok(a.left>=0 && a.right<=width && a.top>=0 && a.bottom<=height,width+'×'+height+' '+name+' 화면 밖');
@@ -599,8 +622,10 @@ test('영입 동료는 상시 출전하지 않고 기존 초상·직업별 자�
   assert.doesNotMatch(field,/call\.Name = "FieldAllyCall" \.\. count/);
   assert.equal((field.match(/ultimate\.Name = "FieldUltimate"/g)||[]).length,1);
   assert.match(field,/ultimate\.Name = "FieldUltimate"/);
-  assert.ok(field.includes('attackBtn.Position.X.Offset + math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2) + 5, 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 0.5)'));
-  assert.ok(field.includes('else UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - (attackBtn.Size.X.Offset + 12))'));
+  assert.match(field,/pl\.actionArc\.dodge\.size, pl\.actionArc\.dodge\.position/);
+  assert.match(field,/pl\.actionArc\.ultimate\.size, pl\.actionArc\.ultimate\.position/);
+  assert.match(field,/ultimate:FindFirstChild\("FieldLeatherTexture"\)\s+if leather then leather:Destroy\(\) end/);
+  assert.match(field,/ButtonFx\.ultimate\(ultimate, dial, AssetIds\["Menu\/field_ultimate"\]\)/);
   assert.match(field,/JobSkills\.Categories\[role\]\.skills/);
   assert.match(field,/member\.ready\[id\] = now \+ JobSkills\.Skills\[id\]\.cooldown/);
   assert.match(field,/support\.nextAt, support\.failed = math\.max\(support\.nextAt, now \+ \(if automatic then 12 else 4\)\), 0/);
