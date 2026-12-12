@@ -2850,6 +2850,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- 전신복과 겉옷은 별도 유지하고 지연 로드 중에는 기존 옷을 보존한다.
 	if npcOutfit then
 		local wanted, wantedBody = nil, nil
+		local wantedModules = {}
 		for _, spec in specs do
 			if spec[2] == "UpperTorso" then
 				local key = spec[1]
@@ -2859,6 +2860,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				elseif key == "male_peasant_body" or key == "female_peasant_body"
 					or key == "male_ranger_body" or key == "female_ranger_body" then
 					wantedBody = "R15Asset_" .. key .. "_UpperTorso"
+				elseif string.match(key, "^%a+_peasant_") or string.match(key, "^%a+_ranger_") then
+					local module = if key:match("_arms$") then "arms" elseif key:match("_legs$") then "legs"
+						elseif key:match("_feet$") or key:match("_feet_boots$") then "feet" else nil
+					if module then wantedModules[module] = "R15Asset_" .. key .. "_UpperTorso" end
 				end
 			end
 		end
@@ -2872,10 +2877,16 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			local outdatedOuter = outerReady and worn.Name ~= wanted and key
 				and (residentOuterLayer(key) or key == "outfit_guard")
 			local outdatedBody = citizenResident and bodyReady and body and worn.Name ~= wantedBody
+			local wornModule = string.match(worn.Name, "^R15Asset_%a+_peasant_(.+)_UpperTorso$")
+				or string.match(worn.Name, "^R15Asset_%a+_ranger_(.+)_UpperTorso$")
+			if wornModule == "feet_boots" then wornModule = "feet" end
+			local replacementModule = wornModule and wantedModules[wornModule]
+			local outdatedModule = citizenResident and replacementModule and worn.Name ~= replacementModule
+				and residentWearableReady(model:FindFirstChild(replacementModule))
 			local outdatedArmor = eastResident and bodyReady
 				and (worn.Name == "R15Asset_male_ranger_acc_pauldron_RightUpperArm"
 					or worn.Name == "R15Asset_female_ranger_acc_pauldrons_UpperTorso")
-			if outdatedOuter or outdatedBody or outdatedArmor then
+			if outdatedOuter or outdatedBody or outdatedModule or outdatedArmor then
 				worn:Destroy()
 				merged += 1
 			end
