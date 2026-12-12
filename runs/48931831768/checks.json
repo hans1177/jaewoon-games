@@ -1,21 +1,21 @@
 {
-  "runId": "48927478271",
+  "runId": "48931831768",
   "kind": "deep",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-  "scriptSha256": "712e185cdcc15f480b705d41223629ce228a0538e29fdd94bd765d7f55f432b3",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "bfa0caeaa8e43c10b96ba662af8d3dc5d3c04d12",
+  "sourceRevision": "f552a77ef2096686f0ffe8294e9c84f0023ad589",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-48927478271",
+    "name": "studio-frames-48931831768",
     "retentionDays": 1,
-    "runId": "48927478271"
+    "runId": "48931831768"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "bfa0caeaa8e43c10b96ba662af8d3dc5d3c04d12",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "3553248f17419d76ac809ea1749659ef7eccab97",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
     "plannedSteps": 1302,
     "completedSteps": 7,
@@ -49,7 +49,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "bfa0caeaa8e43c10b96ba662af8d3dc5d3c04d12",
+    "sourceRevision": "f552a77ef2096686f0ffe8294e9c84f0023ad589",
     "exactScript": true,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -9650,16 +9650,16 @@
       "width": 1311,
       "height": 490,
       "baseline": {
-        "runId": "48927046268",
+        "runId": "48930571671",
         "name": "c00_start-0.jpg",
         "sha256": "dd43637714cda0e4ecfa6fd9f289272261e3e2b3797a7d28096e8b18428a8cc4",
         "width": 1311,
         "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48927046268"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48930571671"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48927478271"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48931831768"
     }
   ],
   "screenshotFrameAudit": {
@@ -9680,5 +9680,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "48927046268"
+  "previousRunId": "48930571671"
 }
