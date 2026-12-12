@@ -7742,8 +7742,21 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				x -= step
 			end
 		end
+		local culturalSites
 		local function one(kind, asset, size, x, y, z, solid)
-			return importedModel(folder, kind, asset, Vector3.new(x, y, z), size, solid == true)
+			local target = folder
+			if culturalSites then
+				-- 같은 좌표의 탑 몸체·상층·지붕은 함께 옮긴다.
+				local origin = Vector3.new(x, 0, z)
+				target = culturalSites[origin]
+				if not target then
+					target = Instance.new("Model")
+					target.Name = "PortScene"
+					culturalSites[origin] = target
+					table.insert(culturalSites.order, target)
+				end
+			end
+			return importedModel(target, kind, asset, Vector3.new(x, y, z), size, solid == true)
 		end
 		-- 실제 생성·축소된 수로만 사용한다. 이전 고정 Z와 구도심 X는 사용하지 않는다.
 		-- 원본 교량과 보트는 시각 장식이며 기존 지면 및 보행 충돌 권한은 그대로 둔다.
@@ -7967,9 +7980,13 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		end
 		-- [유럽 국가별 생활 구역] 같은 문화권이어도 포르투갈·스페인, 각 북유럽 국가의 골목 표정은 다르다.
 		-- 기존 주거·장터 구획 바깥(-54~-80, ±112)에 작은 구성만 배치해 동선을 지킨다.
+		culturalSites = { order = {} }
 		if countryPlan and lvl >= 2 and key ~= "ottoman" then
 			if nation == "portugal" or nation == "madeira" or nation == "azores" then
-				house(folder, Vector3.new(-54, 0, -114), 13, 12, 2, style, rng, C(238, 228, 210))
+				local residence = Instance.new("Model")
+				residence.Name = "PortScene"
+				table.insert(culturalSites.order, residence)
+				house(residence, Vector3.new(-54, 0, -114), 13, 12, 2, style, rng, C(238, 228, 210))
 				one("Town", "fountain-square", 8, -80, 0, -116, true)
 				if lvl >= 4 then one("Terrain", "column", 10, -73, 0, -99) end
 			elseif nation == "spain" or nation == "canary" or nation == "mallorca" then
@@ -7977,22 +7994,44 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				if lvl >= 3 then one("Town", "bell-tower", 18, -77, 0, -112, true) end
 				if lvl >= 4 then one("Castle", "wall", 16, -55, 0, -132, true) end
 			elseif nation == "netherlands" then
-				house(folder, Vector3.new(-52, 0, -114), 12, 11, 3, style, rng, C(150, 70, 54))
-				if lvl >= 3 then house(folder, Vector3.new(-74, 0, -114), 12, 11, 3, style, rng, C(190, 130, 85)) end
+				local residence = Instance.new("Model")
+				residence.Name = "PortScene"
+				table.insert(culturalSites.order, residence)
+				house(residence, Vector3.new(-52, 0, -114), 12, 11, 3, style, rng, C(150, 70, 54))
+				if lvl >= 3 then
+					local residence = Instance.new("Model")
+					residence.Name = "PortScene"
+					table.insert(culturalSites.order, residence)
+					house(residence, Vector3.new(-74, 0, -114), 12, 11, 3, style, rng, C(190, 130, 85))
+				end
 			elseif nation == "france" or nation == "corsica" then
 				one("Town", "fountain-round", 8, -58, 0, -114, true)
 				for _, z in { -125, -101 } do one("Terrain", "tree-oak", 10, -78, 0, z) end
 				if lvl >= 4 then one("Town", "bell-tower", 19, -54, 0, -132, true) end
 			elseif nation == "england" or nation == "scotland" or nation == "ireland" then
-				house(folder, Vector3.new(-54, 0, -114), 14, 12, 2, style, rng, C(170, 160, 142))
+				local residence = Instance.new("Model")
+				residence.Name = "PortScene"
+				table.insert(culturalSites.order, residence)
+				house(residence, Vector3.new(-54, 0, -114), 14, 12, 2, style, rng, C(170, 160, 142))
 				if lvl >= 3 then one("Castle", "gate", 18, -78, 0, -114, true) end
 			elseif nation == "germany" or nation == "poland" or nation == "prussia" or nation == "livonia" or nation == "estonia" or nation == "gotland" then
-				house(folder, Vector3.new(-54, 0, -114), 13, 13, 3, style, rng, C(158, 62, 48))
+				local residence = Instance.new("Model")
+				residence.Name = "PortScene"
+				table.insert(culturalSites.order, residence)
+				house(residence, Vector3.new(-54, 0, -114), 13, 13, 3, style, rng, C(158, 62, 48))
 				if lvl >= 3 then one("Cargo", "textiles-stack-large", 4, -78, 0, -114) end
 				if lvl >= 4 then one("Town", "windmill", 18, -78, 0, -130, true) end
 			elseif nation == "norway" or nation == "sweden" or nation == "denmark" or nation == "finland" then
-				house(folder, Vector3.new(-54, 0, -114), 13, 12, 2, style, rng, C(172, 61, 49))
-				if lvl >= 3 then house(folder, Vector3.new(-76, 0, -114), 13, 12, 2, style, rng, C(214, 183, 86)) end
+				local residence = Instance.new("Model")
+				residence.Name = "PortScene"
+				table.insert(culturalSites.order, residence)
+				house(residence, Vector3.new(-54, 0, -114), 13, 12, 2, style, rng, C(172, 61, 49))
+				if lvl >= 3 then
+					local residence = Instance.new("Model")
+					residence.Name = "PortScene"
+					table.insert(culturalSites.order, residence)
+					house(residence, Vector3.new(-76, 0, -114), 13, 12, 2, style, rng, C(214, 183, 86))
+				end
 				if lvl >= 4 then one("Town", "fence_rails", 8, -58, 0, -133) end
 			elseif nation == "italy" or nation == "venice" or nation == "tuscany" or nation == "naples" or nation == "sicily" or nation == "sardinia" or nation == "ragusa" or nation == "papal" or nation == "dalmatia" or nation == "austria" then
 				one("Town", "fountain-round", 8, -54, 0, -114, true)
@@ -8044,6 +8083,44 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				end
 			end
 		end
+		-- 국가별 생활 건축도 실제 처마와 부속물을 포함한 외곽으로 기존 필지에 예약한다.
+		for _, site in culturalSites.order do
+			if site:FindFirstChildWhichIsA("BasePart", true) then
+				local cf, size = site:GetBoundingBox()
+				local hx, hz = size.X * 0.5 + 1, size.Z * 0.5 + 1
+				local origin = cf.Position
+				local chosen, best
+				for _, dz in { 0, -18, 18, -38, 38, -64, 64, -94, -132, -174, -210 } do
+					for _, dx in { 0, -16, 16, -36, -60, -88, -116 } do
+						local distance = dx * dx + dz * dz
+						if best and distance >= best then continue end
+						local x, z = origin.X + dx, origin.Z + dz
+						if x + hx > -22 or x - hx < -210 or z + hz > -16 or z - hz < -420 then continue end
+						local road = false
+						for _, lane in laneCenters do
+							if math.abs(math.abs(z) - lane) < hz + laneWidth * 0.5 + 2 then road = true; break end
+						end
+						if math.abs(z) < 68 + hz then
+							for _, sx in streetsX do
+								if math.abs(x - sx) < hx + 7 then road = true; break end
+							end
+						end
+						if not road and not reserved(x, z, hx, hz) then
+							chosen, best = Vector3.new(dx, 0, dz), distance
+						end
+					end
+					if best == 0 then break end
+				end
+				if chosen then
+					site:PivotTo(site:GetPivot() + chosen)
+					local at = origin + chosen
+					table.insert(placedLots, { X = at.X, Z = at.Z, H = math.max(hx, hz), HX = hx, HZ = hz, kind = "culture" })
+					for _, node in site:GetChildren() do node.Parent = folder end
+				end
+			end
+			site:Destroy()
+		end
+		culturalSites = nil
 		-- ===== 구역 배치: 발전도와 생산품에 따라 항구마다 다르게 선다 =====
 		local lay = zoneLayout(info.portId, lvl, info.hasShipyard, info.sim and info.sim.buildings)
 		-- [항만 필지 경계] 각 필지의 좌표·용도를 장면에 공개하고 승인된 실물 경계 기둥으로 구분한다.
