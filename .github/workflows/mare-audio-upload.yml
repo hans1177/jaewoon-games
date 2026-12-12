@@ -8,6 +8,10 @@ on:
       - '.github/workflows/mare-audio-upload.yml'
       - 'roblox-games/mare-essentia/audio/manifest.json'
       - 'tools/mare-audio-upload.mjs'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/mare-audio-upload.yml'
   workflow_dispatch:
     inputs:
       universe_id:
@@ -29,7 +33,175 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  acquire-originals:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Download completed CC0 regional music originals
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, urllib.request, urllib.parse
+          from html.parser import HTMLParser
+
+          root = pathlib.Path('mare-music-originals')
+          root.mkdir(exist_ok=True)
+          candidates = [
+              ('celtic', 'greyarms', 'greyarms-medievil.ogg', 'Tozan'),
+              ('western-europe', 'medieval-harvest-season', 'harvestseason.wav', 'RandomMind'),
+              ('japan', 'hot-springs-town', 'hot_spring_town.flac', 'Kistol'),
+              ('india-inspired', 'desert-overworld', 'Desert Overworld.flac', 'KarateStudios'),
+              ('arabia-inspired', 'desert-loop', 'desert_loop.mp3', 'iamoneabe'),
+              ('latin-america', 'growing-village', 'Earl Beat - Growing Village.mp3', 'earlbeat'),
+              ('brazil-inspired', 'bossa-town', 'Bossa Town.wav.flac', 'KarateStudios'),
+              ('african-percussion-inspired', 'tropical-loop', 'Tropical.wav', 'wipics'),
+              ('china-inspired', 'asianoriental2', '', 'Tozan'),
+              ('china-inspired-alt', 'asianoriental1', '', 'Tozan'),
+              ('europe-lute', 'medieval-the-bards-tale', 'Loop_The_Bards_Tale.wav', 'RandomMind'),
+              ('japan-koto-booth', 'koto-booth', '', ''),
+              ('europe-sailor-chant', 'a-sailors-chant', '', ''),
+              ('europe-victory', 'medieval-victory-theme', '', 'RandomMind'),
+              ('europe-exploration', 'medieval-exploration', 'Exploration_0.mp3', 'RandomMind'),
+              ('egypt-inspired', 'desertmystic-dynastic-egyptian-theme-cc0', '', 'PolygonDan'),
+              ('egypt-meditation', 'egyptian-meditation-music', '', ''),
+              ('england-dowland-1597', 'historic-renaissance-music-from-1597-if-my-complaints-could-passions-move-by-john-dowland', '', ''),
+              ('russia-inspired', 'the-accordion-sample-iv', 'the_accordion_sample_iv.ogg', 'Spring Spring'),
+          ]
+          # 실제 연주 녹음: 파일별 CC0 권리 메타데이터를 확인하고 원본만 확보한다.
+          commons_candidates = [
+              ('sweden', 'Pekkos Pers brudmarsch - SMV - SVA BB 5341 01.wav'),
+              ('sweden-polska', 'Hjortingens polska efter Pekkos Per - SMV - SVA BB 5340 28.wav'),
+              ('spain', 'Romanza española.ogg'),
+              ('germany-bach-harpsichord-aria', 'Bach.Aria.Goldberg-Variationen.WerckmeisterIII.Harpsichord.Raumklang.ogg'),
+              ('germany-bach-goldberg-07', '988-v07.lehman1.ogg'),
+              ('germany-bach-goldberg-18', '988-v18.lehman1.ogg'),
+              ('germany-bach-goldberg-26', '988-v26.lehman1.ogg'),
+              ('germany-bach-prelude-846', 'Kimiko Ishizaka - Bach - Well-Tempered Clavier, Book 1 - 01 Prelude No. 1 in C major, BWV 846.ogg'),
+              ('germany-bach-prelude-850', 'Kimiko Ishizaka - Bach - Well-Tempered Clavier, Book 1 - 09 Prelude No. 5 in D major, BWV 850.ogg'),
+              ('germany-bach-prelude-861', 'Kimiko Ishizaka - Bach - Well-Tempered Clavier, Book 1 - 31 Prelude No. 16 in G minor, BWV 861.ogg'),
+              ('germany-bach-goldberg-14', 'Goldberg Variations 15 Variatio 14 a 2 Clav.ogg'),
+              ('germany-bach-goldberg-25', 'Goldberg Variations 26 Variatio 25 a 2 Clav.ogg'),
+              ('england-handel-blacksmith', 'Handel - Suites for Harpsichord - No.5 in E major - The Harmonious Blacksmith.ogg'),
+              ('italy-vivaldi-spring', 'Free Tim - Vivaldos Spring from the Four Seasons-Allegro.ogg'),
+              ('france-couperin-harpsichord', "L'Art de toucher le Clavecin François Couperin.ogg"),
+              ('austria-mozart-figaro-1786', 'Mozart, The Marriage of Figaro (overture).ogg'),
+              ('austria-mozart-sonata-1783', 'Brendan Kinsella - Mozart - Sonata No 13 In B Flat Major K333 - I Allegro.ogg'),
+              ('austria-mozart-sonata-1783-andante', 'Brendan Kinsella - Mozart - Sonata No 13 In B Flat Major K333 - II Andante Cantabile.ogg'),
+              ('austria-mozart-sonata-1784', 'Mozart - Piano Sonata No. 14.ogg'),
+              ('austria-mozart-quartet-1785', 'Mozart; String Quartet No. 15 In C Major "Les Dissonances" K465, I. Adagio-Allegro.ogg'),
+              ('austria-mozart-magic-flute-1791', 'Mozart - Magic Flute Overture.ogg'),
+          ]
+          class Links(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.links = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'a':
+                      href = dict(attrs).get('href')
+                      if href:
+                          self.links.append(href)
+
+          def fetch(url, limit):
+              if urllib.parse.urlsplit(url).hostname != 'opengameart.org':
+                  raise ValueError('unexpected source host')
+              req = urllib.request.Request(url, headers={'User-Agent': 'MareMusicAcquisition/1.0'})
+              with urllib.request.urlopen(req, timeout=35) as res:
+                  if urllib.parse.urlsplit(res.geturl()).hostname != 'opengameart.org':
+                      raise ValueError('unexpected redirect host')
+                  data = res.read(limit + 1)
+              if len(data) > limit:
+                  raise ValueError('source size limit exceeded')
+              return data
+
+          records = []
+          # 이미 확보한 14곡은 기존 결과물 16593631552에 보존; 신규 곡만 다운로드.
+          acquired = {'celtic','western-europe','japan','india-inspired','arabia-inspired','latin-america','brazil-inspired','african-percussion-inspired','china-inspired','china-inspired-alt','europe-lute','russia-inspired','sweden','sweden-polska','europe-exploration','egypt-meditation','england-dowland-1597','spain','germany-bach-prelude-846','germany-bach-prelude-850'}
+          for culture, slug, filename, author in candidates:
+              if culture in acquired:
+                  continue
+              page = 'https://opengameart.org/content/' + slug
+              row = dict(culture=culture, sourceUrl=page, author=author, status='FAILED')
+              try:
+                  parser = Links()
+                  parser.feed(fetch(page, 2*1024*1024).decode('utf-8'))
+                  if not any('creativecommons.org/publicdomain/zero/1.0' in href for href in parser.links):
+                      raise ValueError('CC0 license link missing')
+                  urls = {urllib.parse.urljoin(page, href) for href in parser.links}
+                  matches = [url for url in urls if urllib.parse.urlsplit(url).hostname == 'opengameart.org'
+                             and urllib.parse.urlsplit(url).path.startswith('/sites/default/files/')
+                             and urllib.parse.unquote(urllib.parse.urlsplit(url).path).rsplit('/', 1)[-1] == filename]
+                  if not matches:
+                      # 페이지의 실제 파일명이 바뀌었으면 유일한 공개 오디오 링크만 선택한다.
+                      matches = sorted(url for url in urls if urllib.parse.urlsplit(url).hostname == 'opengameart.org'
+                          and urllib.parse.urlsplit(url).path.startswith('/sites/default/files/')
+                          and pathlib.PurePosixPath(urllib.parse.unquote(urllib.parse.urlsplit(url).path)).suffix.lower() in ('.ogg', '.mp3', '.wav', '.flac', '.opus', '.m4a'))
+                  if len(matches) != 1:
+                      raise ValueError('original link missing or ambiguous: ' + str(matches))
+                  filename = urllib.parse.unquote(urllib.parse.urlsplit(matches[0]).path).rsplit('/', 1)[-1]
+                  data = fetch(matches[0], 40*1024*1024)
+                  if len(data) < 1024 or data.lstrip().startswith(b'<'):
+                      raise ValueError('not an audio download')
+                  target = root / (culture + '-' + filename)
+                  target.write_bytes(data)
+                  row.update(status='DOWNLOADED', license='CC0-1.0', downloadUrl=matches[0],
+                             file=target.name, bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+              except Exception as exc:
+                  row['error'] = str(exc)
+              records.append(row)
+              print(culture, row['status'], row.get('error', row.get('bytes')), flush=True)
+          import time, urllib.error
+          rate_limited = False
+          for culture, filename in commons_candidates:
+              if culture in acquired:
+                  continue
+              if rate_limited:
+                  records.append(dict(culture=culture, status='DEFERRED_RATE_LIMIT'))
+                  continue
+              time.sleep(2)
+              page = 'https://commons.wikimedia.org/wiki/File:' + urllib.parse.quote(filename.replace(' ', '_'))
+              row = dict(culture=culture, sourceUrl=page, status='FAILED')
+              try:
+                  query = urllib.parse.urlencode(dict(action='query', titles='File:'+filename,
+                      prop='imageinfo', iiprop='url|size|extmetadata', format='json', formatversion=2))
+                  req = urllib.request.Request('https://commons.wikimedia.org/w/api.php?' + query,
+                      headers={'User-Agent': 'MareMusicAcquisition/1.0 (github.com/hans1177/jaewoon-games)'})
+                  with urllib.request.urlopen(req, timeout=30) as res:
+                      info = json.load(res)['query']['pages'][0]['imageinfo'][0]
+                  meta = info['extmetadata']
+                  if meta.get('LicenseShortName', {}).get('value') != 'CC0':
+                      raise ValueError('file-level CC0 not confirmed')
+                  url = info['url']
+                  if urllib.parse.urlsplit(url).hostname != 'upload.wikimedia.org' or info['size'] > 80*1024*1024:
+                      raise ValueError('unexpected source host or file size')
+                  req = urllib.request.Request(url, headers={'User-Agent': 'MareMusicAcquisition/1.0 (github.com/hans1177/jaewoon-games)'})
+                  with urllib.request.urlopen(req, timeout=90) as res:
+                      if urllib.parse.urlsplit(res.geturl()).hostname != 'upload.wikimedia.org':
+                          raise ValueError('unexpected redirect host')
+                      data = res.read(80*1024*1024+1)
+                  if len(data) != info['size'] or data[:4] not in (b'RIFF', b'OggS', b'fLaC'):
+                      raise ValueError('original audio mismatch')
+                  target = root / (culture + '-' + filename)
+                  target.write_bytes(data)
+                  row.update(status='DOWNLOADED', license='CC0-1.0', downloadUrl=url,
+                      author=meta.get('Artist', {}).get('value', ''), file=target.name,
+                      bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+              except Exception as exc:
+                  row['error'] = str(exc)
+                  if isinstance(exc, urllib.error.HTTPError) and exc.code == 429:
+                      rate_limited = True
+              records.append(row)
+              print(culture, row['status'], row.get('error', row.get('bytes')), flush=True)
+          (root / 'sources.json').write_text(json.dumps(records, ensure_ascii=False, indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mare-regional-music-originals
+          path: mare-music-originals/
+          retention-days: 7
   upload:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
