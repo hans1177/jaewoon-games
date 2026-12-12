@@ -1,0 +1,29 @@
+{
+  "author": "Mare Essentia project original",
+  "source": "owner-directed-original-naval-scenery",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_west_africa_near.glb",
+      "gitBlobSha1": "e1dba1b99759e1052843ba2d84c1c3629a63ccf9",
+      "sha256": "db8c80bd6cb6fa7686771420d1555af98a501b31c8eaa11e3fa6de07c57edae8",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ],
+  "modification": "Remove eight evenly spaced redundant palm leaflets (four per flotsam cluster), retain all other geometry, node transforms, UV, normals and 13 materials; compact unused accessors and buffer views. Original remains unchanged.",
+  "tool": "GLB source editing",
+  "date": "2026-12-12",
+  "sourceSha256": "5e9abb4dfbf090a2809f216cc91ba057c0324ce4fc708d1120f093e085a875fe",
+  "sourceGitBlobSha1": "e1fcb13eeb02e132e8a57f406176683a52bd4b85",
+  "bytes": 114460,
+  "triangles": 2496,
+  "sourceBrief": "docs/battle_backdrops/naval/west_africa.md",
+  "candidateTargetIds": [
+    "Naval/sea_west_africa_near"
+  ],
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false
+}
