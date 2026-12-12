@@ -884,6 +884,16 @@ function H.hasIconArt(key)
 	if r and H.reserveIconAtlas[r[1]] ~= nil then return true end
 	return H.facilityIconAtlas ~= nil and H.facilityIconCells[key] ~= nil
 end
+function H.personalItemArt(id)
+	local coords = {
+		sextant = Vector2.new(2, 2), brass_telescope = Vector2.new(342, 2), medicine_chest = Vector2.new(682, 2),
+		ledger = Vector2.new(2, 342), lucky_charm = Vector2.new(342, 342), naval_chart = Vector2.new(682, 342),
+	}
+	local atlas = AssetIds["CardArt/ui_item_box_gear"]
+	if atlas and coords[id] then return atlas, coords[id] end
+	return AssetIds["CardArt/item_box_" .. id], nil
+end
+
 local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, portraitOffset, shipRefit, deferPreview)
 	local touchPreview = kind == "Naval" and shipRefit and (game:GetService("UserInputService").TouchEnabled or px < 144)
 	local compareRefit = kind == "Naval" and shipRefit and shipRefit.partSlot
@@ -1003,7 +1013,35 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		card.Parent = parent
 		return card
 	end
-	-- [교역품 3D] 승인된 Cargo 모델만 표시하고, 지연 로딩 동안에는 동일 상품 원화를 유지한다.
+	-- 소형 아이템·유물은 카메라나 회전 모형 없이 한 장의 정적인 원화로 표시한다.
+	-- 동일 원화가 없는 등록 자산은 해당 원본의 정적 썸네일을 사용한다.
+	if kind == "PersonalItem" or kind == "Cargo" or kind == "Relics" or kind == "Castle" then
+		local card = Instance.new("Frame")
+		card.Size = UDim2.fromOffset(px, px)
+		card.BorderSizePixel = 0
+		H.iconPaper(card, px)
+		local id, offset
+		local registered = if kind ~= "PersonalItem" then AssetIds[kind .. "/" .. asset] else nil
+		if kind == "PersonalItem" then
+			id, offset = H.personalItemArt(asset)
+		elseif type(smallArt) == "string" then
+			id = AssetIds[smallArt]
+		end
+		if id or registered then
+			local art = Instance.new("ImageLabel")
+			art.Name = if id then "ApprovedItemArt" else "StaticItemPreview"
+			art.AnchorPoint, art.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+			art.Size, art.BackgroundTransparency = UDim2.fromScale(0.88, 0.88), 1
+			art.ScaleType = Enum.ScaleType.Fit
+			art.Image = if id then "rbxassetid://" .. tostring(id)
+				else "rbxthumb://type=Asset&id=" .. tostring(registered) .. "&w=420&h=420"
+			if offset then art.ImageRectOffset, art.ImageRectSize = offset, Vector2.new(336, 336) end
+			art.Parent = card
+		end
+		card.Parent = parent
+		return card
+	end
+	-- 배·승조원처럼 실제 외형을 비교하는 전용 화면은 기존 미리보기를 유지한다.
 	local vf = Instance.new("ViewportFrame")
 	vf.Size = UDim2.fromOffset(px, px)
 	H.iconPaper(vf, px)
@@ -4755,15 +4793,9 @@ do
 					end, next(watching) ~= nil)
 					return
 				end
-				local artAtlas = AssetIds["CardArt/ui_item_box_gear"]
-				local artCoordinates = {
-					sextant = Vector2.new(2, 2), brass_telescope = Vector2.new(342, 2), medicine_chest = Vector2.new(682, 2),
-					ledger = Vector2.new(2, 342), lucky_charm = Vector2.new(342, 342), naval_chart = Vector2.new(682, 342),
-				}
 				local target
 				for i, item in offered do
-					local offset = if artAtlas then artCoordinates[item.id] else nil
-					local artId = if offset then artAtlas else AssetIds["CardArt/item_box_" .. item.id]
+					local artId, offset = H.personalItemArt(item.id)
 					offerCard(i, #offered, item.id, item.name, string.format("%s코인 · 명성 %d\n%s", H.commas(item.price), item.minFame, item.summary),
 						artId, offset, Vector2.new(336, 336))
 					if selected == item.id then target = item end
@@ -10467,13 +10499,7 @@ function RENDERERS.status()
 			end
 			local accent = grow:FindFirstChild("AccentBar")
 			if accent and accent:IsA("Frame") then accent.BackgroundColor3 = if g.equipped then Color3.fromRGB(47, 122, 58) elseif not g.owned and (view.player.fame < g.minFame or view.player.coins < g.price) then COLORS.red elseif g.owned and equippedCount >= view.gear.slots then COLORS.red else UI_BRASS end
-			local gi = ({
-				sextant = { "Relics", "compass-base" }, brass_telescope = { "Relics", "magnifying-glass" }, ledger = { "Relics", "journal-closed" },
-				medicine_chest = { "Cargo", "mortar" }, lucky_charm = { "Cargo", "gem-medium" }, naval_chart = { "Relics", "map-rolled" },
-			})[g.id]
-			if gi then
-				withIcon(grow, gi[1], gi[2], nil, 44)
-			end
+			if H.personalItemArt(g.id) then withIcon(grow, "PersonalItem", g.id, nil, 52) end
 			return grow
 		end)
 		end
