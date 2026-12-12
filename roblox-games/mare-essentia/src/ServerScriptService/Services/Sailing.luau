@@ -239,10 +239,9 @@ return function(D, S)
 				state.fame += event.amount
 				table.insert(msgs, string.format("안개 속에서 유령선을 보았다... 뱃사람들의 이야깃거리가 되었다 (명성 +%d)", event.amount))
 				moraleAdd(-8)
-				if ctx.rng() < 0.5 and S.Boss.blockReason(state, D.Bosses.ById.ghost_ship, true) == nil then
-					state.seaBoss = "ghost_ship"
-					table.insert(msgs, "유령선이 포문을 열었다! 해상전투가 벌어진다")
-				end
+				local startsFight = ctx.rng() < 0.5 and S.Boss.blockReason(state, D.Bosses.ById.ghost_ship, true) == nil
+				S.Boss.recordSeaSighting(state, "ghost_ship", from.id, toId, startsFight, msgs)
+				if startsFight then table.insert(msgs, "유령선이 포문을 열었다! 해상전투가 벌어진다") end
 			elseif event.kind == "dolphins" then
 				table.insert(msgs, "돌고래 떼가 뱃머리를 따라왔다! 선원들의 사기가 올랐다")
 				moraleAdd(event.amount)
@@ -329,10 +328,11 @@ return function(D, S)
 				end
 			elseif event.kind == "kraken" and S.Boss.blockReason(state, D.Bosses.ById.kraken, true) == nil then
 				-- 해상전투: 항해가 끝나면 크라켄과 실제로 싸운다
-				state.seaBoss = "kraken"
+				S.Boss.recordSeaSighting(state, "kraken", from.id, toId, true, msgs)
 				table.insert(msgs, "거대한 크라켄이 배를 휘감았다! 해상전투가 벌어진다")
 				moraleAdd(-4)
 			elseif event.kind == "kraken" then
+				S.Boss.recordSeaSighting(state, "kraken", from.id, toId, false, msgs)
 				if state.ship.hull > def.hull * 0.6 then
 					state.fame += 3
 					table.insert(msgs, "크라켄이 나타났다! 대포를 쏘아 물리쳤다 (명성 +3)")
@@ -395,7 +395,9 @@ return function(D, S)
 		-- 바다에서 만난 생물·현상·전설 (해상 도감 카드)
 		do
 			local seaCard = D.SeaCards.roll(from.lat, from.lon, to.lat, to.lon, event.kind, days, ctx.rng, state.discovered)
-			if seaCard then
+			-- 실제 유령선 전투가 시작될 경우 같은 항해에서 먼저 도감을 주지 않는다.
+			-- 싸우지 않은 기존 안개 조사 및 다른 해상 발견 확률은 그대로다.
+			if seaCard and not (state.seaBoss == "ghost_ship" and seaCard == D.Bosses.ById.ghost_ship.cardId) then
 				table.insert(msgs, "바다에서 특별한 것을 보았다!")
 				S.Discovery.grantCard(state, seaCard, msgs)
 			end
@@ -441,6 +443,7 @@ return function(D, S)
 		state.portId = toId
 		state.stats.visited[toId] = true
 		S.Quest.recordCardVoyage(state, from.id, toId)
+		S.Boss.recordStoryVoyage(state, from.id, toId, msgs)
 		-- [단순 발견] 도착한 항구의 지형·옛 건축물은 추가 탐험 없이 첫 방문만으로 도감에 기록된다.
 		-- 기존 탐험 지점·원더·유물은 이 경로에 포함하지 않는다.
 		S.Discovery.grantVisitCards(state, toId, msgs)
