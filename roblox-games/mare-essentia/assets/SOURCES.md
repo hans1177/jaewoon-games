@@ -3236,10 +3236,10 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `goods/` | oak_cask_cane_rope_reserve.png | Tim Steer / The Base Mesh; glTF conversion M3-org; 2D derivative Mare Essentia · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/wood_barrel/wood_barrel.glb |
 | `goods/` | oak_cask_cane_handles_reserve.png | Tim Steer / The Base Mesh; glTF conversion M3-org; 2D derivative Mare Essentia · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/wood_barrel/wood_barrel.glb |
 
-### 유럽 카드전 실시간 전투력 숫자틀 (v3, 재질·색 일치 시안)
+### 유럽 카드전 실시간 전투력 숫자틀 (v4, 오른쪽 곡선 장식 제거 시안)
 
 | 키 | 배포용 투명 PNG | 시안 SHA-256 | 크기 |
 |---|---|---|---|
-| `CardArt/ui_frame_power_europe` | `assets/cardart/ui_frame_power_europe.png` | `04353264dfcb52065217677dc42c37a329d9e29de488567a313224a49e8e6ea2` | 700×1000 |
+| `CardArt/ui_frame_power_europe` | `assets/cardart/ui_frame_power_europe.png` | `05af2f12200e429a782a87b1b73570feec607b10b493c5435c628c5fa3149c6a` | 700×1000 |
 
-기존 프로젝트 원본 `assets/cardart/ui_frame_europe.png` (`49affca4414e40d384e7a28bfa843f71fa51d894f0ea50c5a3f3fcd5b06e3d44`)과 신규 인레이 벡터 `assets/cardart/src/europe-inlaid.svg` (`0c4f4414c794274cb603cea59cc594779f84cebf87b182400235c889260264b1`)를 원본 테두리의 적갈색 옻칠·산화 황동에 맞춰 합성한 PROJECT_ORIGINAL_ART. `assets/cardart/src/compose_europe_power_frame.py`로 같은 PNG SHA-256을 재현한다. 상대적 숫자 자리 중심 X=0.104, Y=0.063. PNG에 숫자·등급 문자는 넣지 않고 게임에서 실제 값을 표시한다. 기존 문화권 원본, 청동·은·금 등급틀, 다른 문화권 시안, 기존 등록번호는 교체하지 않는다. 신규 등록은 무료(`expectedPrice: 0`)만 허용한다.
+기존 프로젝트 원본 `assets/cardart/ui_frame_europe.png` (`49affca4414e40d384e7a28bfa843f71fa51d894f0ea50c5a3f3fcd5b06e3d44`)과 신규 인레이 벡터 `assets/cardart/src/europe-inlaid.svg` (`c2a25e7e8bfbbf5f7cf906bbf9b8cb5a5b0ac90da64b7b274dfd69ddd9569491`)를 원본 테두리의 적갈색 옻칠·산화 황동에 맞춰 합성한 PROJECT_ORIGINAL_ART. `assets/cardart/src/compose_europe_power_frame.py`로 같은 PNG SHA-256을 재현한다. 상대적 숫자 자리 중심 X=0.104, Y=0.063. PNG에 숫자·등급 문자는 넣지 않고 게임에서 실제 값을 표시한다. 기존 문화권 원본, 청동·은·금 등급틀, 다른 문화권 시안, 기존 등록번호는 교체하지 않는다. 신규 등록은 무료(`expectedPrice: 0`)만 허용한다.

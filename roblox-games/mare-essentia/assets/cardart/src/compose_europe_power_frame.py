@@ -17,10 +17,10 @@ parser.add_argument("--output", type=Path)
 args = parser.parse_args()
 src = Image.open(args.base).convert("RGBA").resize((700, 1000), Image.Resampling.LANCZOS)
 raster = subprocess.check_output(
-    ["inkscape", str(args.vector), "--export-width=741", "--export-type=png", "--export-filename=-"],
+    ["inkscape", str(args.vector), "--export-width=480", "--export-type=png", "--export-filename=-"],
     stderr=subprocess.DEVNULL,
 )
-ins = Image.open(io.BytesIO(raster)).convert("RGBA").resize((208, 187), Image.Resampling.LANCZOS)
+ins = Image.open(io.BytesIO(raster)).convert("RGBA").resize((160, 153), Image.Resampling.LANCZOS)
 ref=src.crop((0,0,124,122))
 # Extend real weathering from the upper and left borders along the newly sculpted corner.
 l=ref.convert('L'); la=ref.getchannel('A'); blur=l.filter(ImageFilter.GaussianBlur(1.2)); rng=random.Random(548)
