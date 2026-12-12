@@ -1762,17 +1762,33 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local loaded = alternate and peopleNow and peopleNow:FindFirstChild(alternate[1])
 		if alternate and AssetIds["People/" .. alternate[1]] and residentWearableReady(loaded) then accessory = alternate end
 	end
-	-- [직업·신분·문화권 기반 무료 복식] 개인별 헤어 해시로 등록 완료된 실물 후보를 1개만 선택한다.
-	-- 모바일 원거리에서는 추가 후보를 포기하고 기존 복식을 보존한다. 번호 미발급 시 기존 장신구 유지.
+	-- [직업별 실물 장신구] 동일 부위는 한 가지, 서로 다른 부위는 함께 착용한다.
+	-- 기존 모바일 상세 예산과 직업·문화권 제한을 유지하고 손의 직업 도구를 우선한다.
+	local jobGear = detailAllowed and profession and NPC_PROFESSION_GEAR[profession]
+	local extraAccessories = {}
 	local cc0Choices = accessoryAllowed and profession and NPC_CC0_WARDROBE[profession]
 	if cc0Choices and #cc0Choices > 0 and detailLimit > 3 then
 		local variant = math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1)
+		local occupied = {}
+		if jobGear and AssetIds[jobGear[1]] then occupied[jobGear[2]] = true end
+		local guard = string.find(profile, "citizen_guard_", 1, true) == 1
+		local maxExtra = if detailLimit == 99 then 2 else 1
 		for offset = 0, #cc0Choices - 1 do
 			local selected = cc0Choices[((variant + offset - 1) % #cc0Choices) + 1]
-			local loaded = peopleNow and peopleNow:FindFirstChild(selected[1])
-			if AssetIds["People/" .. selected[1]] and residentWearableReady(loaded) then
-				accessory = selected
-				break
+			local name, limb = selected[1], selected[2]
+			local armor = name:find("_armor", 1, true) or name == "cc0_glove"
+			local loaded = peopleNow and peopleNow:FindFirstChild(name)
+			if not occupied[limb] and (not armor or guard) and not (suppressHeadwear and limb == "Head")
+				and AssetIds["People/" .. name] and residentWearableReady(loaded) then
+				occupied[limb] = true
+				table.insert(extraAccessories, selected)
+				if #extraAccessories >= maxExtra then break end
+			end
+		end
+		-- 동일 부위의 기존 직업 장신구만 대체한다. 다른 부위의 배지·모자는 유지한다.
+		if accessory and occupied[accessory[2]] then
+			for _, selected in extraAccessories do
+				if selected[2] == accessory[2] then accessory = nil; break end
 			end
 		end
 	end
@@ -1836,7 +1852,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			regionalHeadwear = nil
 		end
 	end
-	local jobGear = detailAllowed and profession and NPC_PROFESSION_GEAR[profession]
 	if suppressHeadwear and accessory and accessory[2] == "Head" then accessory = nil end
 	if accessory and AssetIds["People/" .. accessory[1]] then
 		specs = table.clone(specs)
@@ -1845,6 +1860,22 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	if regionalHeadwearSpec and accessory ~= regionalHeadwearSpec then
 		specs = table.clone(specs)
 		table.insert(specs, regionalHeadwearSpec)
+	end
+	if #extraAccessories > 0 then
+		specs = table.clone(specs)
+		for _, selected in extraAccessories do
+			-- 왕관은 왕실 원본으로 유지하고 지역 일반 모자와 중복하지 않는다.
+			if selected[2] == "Head" then
+				for i = #specs, 1, -1 do
+					local item = specs[i]
+					if item[2] == "Head" and (item[1]:sub(1, 4) == "acc_" or item[1]:sub(1, 4) == "cc0_") then
+						table.remove(specs, i)
+					end
+				end
+				regionalHeadwear, regionalHeadwearExpected = nil, nil
+			end
+			table.insert(specs, selected)
+		end
 	end
 	-- [실제 직업 소품] 35개 직업별 기존 Relics/Cargo 등록 모델을 동일한 R15 착용 루프에 넣는다.
 	-- 사람/몬스터/장비의 원본 메시를 복제해서 붙일 뿐 물리·관절·게임 규칙은 바꾸지 않는다.
