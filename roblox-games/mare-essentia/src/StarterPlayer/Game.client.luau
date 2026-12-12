@@ -5324,7 +5324,7 @@ local function sail(portId)
 	-- 정박: 종소리 뒤에 닻이 내려가고 닻줄이 풀린다
 	task.delay(0.7, Sfx.play, "sfx_anchor_lower", 0.85)
 	task.delay(1.1, Sfx.play, "sfx_rope_release", 0.6)
-	Sfx.ambient({ "sfx_waves" })
+	Sfx.portAmbient(view and view.player and PortData.Ports[view.player.portId])
 	syncScene()
 end
 
