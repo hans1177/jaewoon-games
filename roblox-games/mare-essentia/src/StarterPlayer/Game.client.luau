@@ -18695,6 +18695,12 @@ do
 		H.haggleOpening = false
 		local pend = view and view.haggle and view.haggle.pending
 		if not (r and r.ok ~= false) or not pend or pend.goodId ~= goodId then return end
+		-- The exact accepted order supplies both the identity and the artwork; never switch the selected good.
+		local good = PortData.Goods[pend.goodId]
+		local exactProductId = H.tradeGoodArtId(pend.goodId, marketSpecial[pend.goodId])
+		local rhythmModel = if pend.game == "rhythm" then require(Shared:WaitForChild("HaggleRhythmLook")) else nil
+		local look = rhythmModel and rhythmModel.forGood(pend.goodId, good and good.resourceKind)
+		local function color(rgb) return Color3.fromRGB(rgb[1], rgb[2], rgb[3]) end
 		local g = overlayGui("HaggleGame", 80)
 		g.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 		local dim = mkBox(g, UDim2.new(), UDim2.fromScale(1, 1), Color3.new(0, 0, 0), 0.22)
@@ -18705,6 +18711,7 @@ do
 			reel = { "교역소 회전판", "레버를 당겨 주문품을 판정선에 멈추기", Color3.fromRGB(239, 179, 87), Color3.fromRGB(54, 32, 17), "ui_haggle_bg" },
 		})[pend.game] or { "흥정", "", GOLD, Color3.fromRGB(47, 32, 21), "ui_haggle_bg" }
 		local modeName, instruction, tone, ground, backArt = table.unpack(mode)
+		if look then modeName, instruction, tone, ground = look.title, look.intro, color(look.tone), color(look.ground) end
 		local light = Color3.fromRGB(255, 240, 211)
 		local box = Instance.new("ImageLabel")
 		box.Name = "HaggleBox"
@@ -18754,11 +18761,11 @@ do
 			corner(img, 8)
 		end
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
-		local badgeArt = art("ui_haggle_coin_edge")
+		local badgeArt = if exactProductId then "rbxassetid://" .. exactProductId else art("ui_haggle_coin_edge")
 		local titleInset = if badgeArt then 52 else 16
 		if badgeArt then
 			local badge = Instance.new("ImageLabel")
-			badge.Name, badge.BackgroundTransparency = "HaggleBrassMedallion", 1
+			badge.Name, badge.BackgroundTransparency = if exactProductId then "OrderedGoodOriginal" else "HaggleBrassMedallion", 1
 			badge.Position, badge.Size = UDim2.fromOffset(13, 10), UDim2.fromOffset(31, 31)
 			badge.Image, badge.ScaleType, badge.Active, badge.ZIndex = badgeArt, Enum.ScaleType.Fit, false, 3
 			badge.Parent = box
@@ -18766,7 +18773,8 @@ do
 		local title = mkLabel(box, modeName, 28, light, true)
 		title.Position, title.Size = UDim2.fromOffset(titleInset, 7), UDim2.new(1, -titleInset - 115, 0, 27)
 		title.TextWrapped, title.TextTruncate, title.AutomaticSize = false, Enum.TextTruncate.AtEnd, Enum.AutomaticSize.None
-		local detailLine = mkLabel(box, tostring(goodName or "") .. "  ·  " .. instruction, 16, light, false)
+		local orderName = (good and good.name) or tostring(goodName or "교역품")
+		local detailLine = mkLabel(box, orderName .. "  ·  " .. instruction, 16, light, false)
 		detailLine.Position, detailLine.Size = UDim2.fromOffset(titleInset, 35), UDim2.new(1, -titleInset - 112, 0, 20)
 		detailLine.TextWrapped, detailLine.TextTruncate, detailLine.AutomaticSize = false, Enum.TextTruncate.AtEnd, Enum.AutomaticSize.None
 		local skip = mkButton(box, "흥정 나가기", COLORS.leather, UDim2.fromOffset(100, 46), function() g:Destroy() end, true)
@@ -18821,8 +18829,15 @@ do
 			local plate = mkBox(fx, UDim2.fromOffset(0, 0), UDim2.fromOffset(126, 34),
 				if won then Color3.fromRGB(18, 49, 41) else Color3.fromRGB(66, 30, 34), 0.06)
 			plate.AnchorPoint, plate.ZIndex, plate.Active = Vector2.new(0.5, 0.5), 22, false
-			corner(plate, 9)
-			stroke(plate, tint, 2)
+			corner(plate, if look and won then 17 elseif look then 3 else 9)
+			stroke(plate, tint, if look then 1.5 else 2)
+			if look and not won then
+				-- An angular break, not a red copy of the round success seal. Static in reduced-motion mode.
+				for _, side in {-1, 1} do
+					local cut = mkBox(fx, UDim2.fromOffset(side * 66, -3), UDim2.fromOffset(2, 23), tint, .12)
+					cut.AnchorPoint, cut.Rotation, cut.Active, cut.ZIndex = Vector2.new(.5,.5), side * 28, false, 21
+				end
+			end
 			local sealArt = if won and strong then art("ui_haggle_coin_stamp") else nil
 			if sealArt then
 				local seal = Instance.new("ImageLabel")
@@ -18844,7 +18859,7 @@ do
 				if won then
 					local ring = mkBox(fx, UDim2.new(), UDim2.fromOffset(42, 27), tint, 1)
 					ring.AnchorPoint, ring.ZIndex, ring.Active = Vector2.new(0.5, 0.5), 19, false
-					corner(ring, 12)
+					corner(ring, if look then 84 else 12)
 					local outline = stroke(ring, tint, 2)
 					TS:Create(ring, TweenInfo.new(0.35, Enum.EasingStyle.Quad), {Size = UDim2.fromOffset(152, 61)}):Play()
 					if outline then TS:Create(outline, TweenInfo.new(0.35), {Transparency = 1}):Play() end
@@ -18877,7 +18892,8 @@ do
 			local returned = res ~= nil and settled
 			local caption, sigil = "흥정 종료", nil
 			if pend.game == "rhythm" then
-				caption = string.format("마지막 박자 · 최고 %d연속", lastCombo)
+				caption = string.format("%s · 최고 %d연속", look.finish, lastCombo)
+				sigil = art("ui_haggle_coin_stamp")
 			elseif pend.game == "capture" then
 				caption = string.format("화물 상자에 %d/7개", captured)
 			elseif pend.game == "reel" then
@@ -18965,7 +18981,7 @@ do
 			corner(window, 8); stroke(window, tone, 2)
 			local line = mkBox(window, UDim2.new(0, 0, 0.5, -2), UDim2.new(1, 0, 0, 4), tone)
 			line.ZIndex = 9
-			local target = resultLabel(cabinet, "주문품 · " .. tostring(goodName), 16, UDim2.new(), UDim2.fromScale(1, 0.13), light)
+			local target = resultLabel(cabinet, "주문품 · " .. orderName, 16, UDim2.new(), UDim2.fromScale(1, 0.13), light)
 			target.TextTruncate = Enum.TextTruncate.AtEnd
 			local ids, seenArt = {goodId}, {}
 			local orderArt = H.tradeGoodArtId(goodId, marketSpecial[goodId])
@@ -19496,7 +19512,7 @@ do
 					local imageId = H.tradeGoodArtId(item.id, marketSpecial[item.id]) or AssetIds["Menu/trade"]
 					product.Image = if imageId then "rbxassetid://" .. tostring(imageId) else ""
 					fallback.Text = if imageId then "" else item.name
-					itemName.Text = string.format("%d/7 · %s", round, item.name)
+					itemName.Text = string.format("%d/7 · %s · %s", round, if item.id == pend.goodId then "주문품" else "보조 표식", item.name)
 				end
 				local within = math.max(0, prediction.tick - (round - 1) * mathTrade.CAPTURE_ROUND_TICKS) * mathTrade.CAPTURE_STEP
 				local y = mathTrade.captureTarget(item, round, within)
@@ -19524,7 +19540,7 @@ do
 
 		-- [교역 리듬] 기존 상품 원화·효과음 재사용. 화면은 서버 시계에 맞춰 표시한다.
 		if pend.game ~= "rhythm" or type(pend.notes) ~= "table" then g:Destroy(); return end
-		local stats = mkLabel(stage, "준비 · 3초", 23, light, true)
+		local stats = mkLabel(stage, look.ready .. " · " .. tostring(pend.countdown), 21, light, true)
 		stats.Size = UDim2.new(1, 0, 0, 25)
 		stats.AutomaticSize = Enum.AutomaticSize.None
 		stats.TextXAlignment = Enum.TextXAlignment.Center
@@ -19540,31 +19556,37 @@ do
 		corner(board, 8)
 		brassFrame(board, tone)
 		scene(board, "ui_strip_trade", 0.72, tone)
-		local colors = { Color3.fromRGB(239, 166, 91), Color3.fromRGB(127, 217, 194), Color3.fromRGB(202, 163, 246) }
-		local lanes, buttons, status, held, activeInputs = {}, {}, {}, {}, {}
+		local shuttle = look.kind == "loom"
+		local colors = { color(look.colors[1]), color(look.colors[2]), color(look.colors[3]) }
+		local lanes, buttons, held, activeInputs, gates, inFlightLane = {}, {}, {}, {}, {}, {}
 		local visuals, judgments, seenBeat = {}, {}, {}
 		local combo, best, score, wrong, pendingRequests = 0, 0, 0, 0, 0
-		local noteCount = #pend.notes
-		local result = mkLabel(stage, "상품이 선에 닿으면 눌러!", 17, light, true)
+		local result = mkLabel(stage, "닿으면 누르기  ·  띠는 유지 후 떼기", 16, light, true)
 		result.Position = UDim2.new(0, 0, 1, -20)
 		result.Size = UDim2.new(1, 0, 0, 20)
 		result.AutomaticSize = Enum.AutomaticSize.None
 		result.TextXAlignment = Enum.TextXAlignment.Center
-		local productId = H.tradeGoodArtId(goodId, marketSpecial[goodId]) or AssetIds["Menu/trade"]
+		local function feedbackPosition(lane)
+			return if shuttle then UDim2.fromScale(.5, math.clamp((lane - .5) / 3, .22, .78))
+				else UDim2.fromScale(math.clamp((lane - 0.5) / 3, 0.2, 0.8), .36)
+		end
 		local function submit(lane, phase)
 			pendingRequests += 1
+			inFlightLane[lane] = (inFlightLane[lane] or 0) + 1
 			task.spawn(function()
 				local ok, reply = pcall(function()
 					return remote:InvokeServer("HaggleRhythmInput", { goodId = goodId, lane = lane, phase = phase })
 				end)
 				pendingRequests -= 1
+				inFlightLane[lane] = math.max(0, (inFlightLane[lane] or 1) - 1)
 				if finished or not g.Parent then return end
 				local hit = ok and reply and reply.ok and reply.rhythm
 				if not hit or hit.grade == "release" then return end
 				local index, grade = hit.index, hit.grade
 				if index then judgments[index] = grade end
 				if grade == "hold" then
-					result.Text = "끝까지 누르기"
+					result.Text, result.TextColor3 = "유지 · 띠가 차면 떼기", colors[lane]:Lerp(light, .35)
+					Sfx.play(look.beat[lane], .24, .95, "sfx_click")
 					return
 				end
 				if grade == "perfect" or grade == "good" then
@@ -19573,10 +19595,10 @@ do
 					result.Text = if grade == "perfect" then "완벽!  " .. combo .. " 연속" else "성공!  " .. combo .. " 연속"
 					result.TextColor3 = if grade == "perfect" then Color3.fromRGB(255, 224, 144) else Color3.fromRGB(150, 242, 197)
 					local milestone = combo % 5 == 0
-					haggleBurst(board, UDim2.fromScale(math.clamp((lane - 0.5) / 3, 0.20, 0.80), 0.36), true,
+					haggleBurst(board, feedbackPosition(lane), true,
 						if milestone then tostring(combo) .. " 콤보!" elseif grade == "perfect" then "완벽" else "정확", milestone or grade == "perfect")
-					Sfx.play(if grade == "perfect" then "sfx_card_coin" else "sfx_click", 0.42,
-						(if grade == "perfect" then 1.10 else 0.94) + math.min(combo, 20) * 0.012)
+					Sfx.play(if grade == "perfect" then "sfx_card_coin" else "sfx_contract_stamp", 0.42,
+						(if grade == "perfect" then 1.10 else 0.94) + math.min(combo, 20) * 0.012, "sfx_bell")
 					if milestone then Sfx.play("sfx_bell", 0.35, 1.1 + math.min(combo, 30) * 0.008) end
 					if not reduced then
 						local btn = buttons[lane]
@@ -19587,7 +19609,7 @@ do
 					if not index then wrong += 1 end
 					combo = 0; result.Text = "실패 · 다시 박자를 맞춰!"
 					result.TextColor3 = missTint
-					haggleBurst(board, UDim2.fromScale(math.clamp((lane - 0.5) / 3, 0.20, 0.80), 0.36), false, "박자 빗나감", false)
+					haggleBurst(board, feedbackPosition(lane), false, "박자 빗나감", false)
 					Sfx.play("sfx_error", 0.38, 0.84, "sfx_click")
 				end
 			end)
@@ -19607,22 +19629,35 @@ do
 		for lane = 1, 3 do
 			local rail = Instance.new("Frame")
 			rail.Name = "RhythmLane" .. lane
-			rail.Position = UDim2.new((lane - 1) / 3, 2, 0, 0)
-			rail.Size = UDim2.new(1 / 3, -4, 1, 0)
+			rail.Position = if shuttle then UDim2.new(0, 3, (lane - 1) / 3, 2) else UDim2.new((lane - 1) / 3, 2, 0, 0)
+			rail.Size = if shuttle then UDim2.new(1, -6, 1 / 3, -4) else UDim2.new(1 / 3, -4, 1, 0)
+			rail.ClipsDescendants = true
 			rail.BackgroundColor3 = colors[lane]
 			rail.BackgroundTransparency = 0.85
 			rail.BorderSizePixel = 0
 			rail.Parent = board
 			lanes[lane] = rail
+			for tick = 1, 7 do
+				local seam = mkBox(rail, if shuttle then UDim2.fromScale(tick / 8, 0.23) else UDim2.fromScale(.19, tick * .09),
+					if shuttle then UDim2.new(0, 1, .54, 0) else UDim2.new(.62, 0, 0, 1), colors[lane], .76)
+				seam.Name, seam.Active = "EngravedGuideTick", false
+			end
 			local line = Instance.new("Frame")
 			line.Name = "HitLine"
-			line.Position = UDim2.new(0, 0, 0.83, 0)
-			line.Size = UDim2.new(1, 0, 0, 5)
-			line.BackgroundColor3 = colors[lane]
+			line.AnchorPoint = if shuttle then Vector2.new(.5, 0) else Vector2.new(0, .5)
+			line.Position = if shuttle then UDim2.fromScale(.5, .08) else UDim2.fromScale(0, .82)
+			line.Size = if shuttle then UDim2.new(0, 4, .84, 0) else UDim2.new(1, 0, 0, 4)
+			line.BackgroundColor3 = colors[lane]:Lerp(light, .28)
 			line.BorderSizePixel = 0
-			line.ZIndex = 5
+			line.ZIndex = 6
 			line.Parent = rail
-			local btn = mkButton(stage, ({ "왼쪽", "가운데", "오른쪽" })[lane], colors[lane], UDim2.new(1 / 3, -4, 0, 48), function() end, true)
+			stroke(line, Color3.fromRGB(92, 61, 37), 1)
+			local rim = mkBox(rail, if shuttle then UDim2.new(.5, -10, .12, 0) else UDim2.new(.06, 0, .82, -10),
+				if shuttle then UDim2.new(0, 20, .76, 0) else UDim2.new(.88, 0, 0, 20), colors[lane], 1)
+			rim.Name, rim.Active, rim.ZIndex = "BrassJudgmentBracket", false, 4
+			corner(rim, 5); stroke(rim, colors[lane], 1, .22)
+			gates[lane] = {line=line, base=line.BackgroundColor3}
+			local btn = mkButton(stage, look.pads[lane], colors[lane], UDim2.new(1 / 3, -4, 0, 48), function() end, true)
 			btn.BackgroundColor3, btn.TextColor3 = colors[lane], ground
 			btn.Name = "RhythmPad" .. lane
 			btn.Position = UDim2.new((lane - 1) / 3, 2, 1, -64)
@@ -19650,49 +19685,71 @@ do
 			local t = workspace:GetServerTimeNow() - pend.started
 			local left = math.max(0, math.ceil(pend.duration - t))
 			if t < pend.countdown then
-				stats.Text = "준비  " .. math.max(1, math.ceil(pend.countdown - t))
+				stats.Text = look.ready .. "  " .. math.max(1, math.ceil(pend.countdown - t))
 			else
 				stats.Text = string.format("%d초  ·  %d 연속  ·  %d점", left, combo, math.floor(math.max(0, score - wrong) * 100))
 			end
 			local lead = 1.45
+			for lane, gate in gates do gate.line.BackgroundColor3 = if held[lane] then light else gate.base end
 			for i, note in pend.notes do
 				local delta = note.at - t
 				local grade = judgments[i]
 				local live = delta <= lead and delta >= -(note.hold + 0.35) and (not grade or grade == "hold")
 				if live then
-					local item = visuals[i]
-					if not item then
-						item = Instance.new("ImageLabel")
+					if not visuals[i] then
+						local item = Instance.new("ImageLabel")
 						item.Name = "RhythmProduct"
 						item.AnchorPoint = Vector2.new(0.5, 0.5)
-						item.Size = UDim2.fromOffset(42, 42)
-						item.BackgroundColor3 = colors[note.lane]
-						item.BackgroundTransparency = 0.18
-						item.Image = if productId then "rbxassetid://" .. tostring(productId) else ""
+						item.Size = if shuttle then UDim2.new(0, 60, .90, 0) else UDim2.fromOffset(52, 52)
+						item.BackgroundColor3 = ground:Lerp(colors[note.lane], .28)
+						item.BackgroundTransparency = 0.05
+						item.Image = if exactProductId then "rbxassetid://" .. tostring(exactProductId) else ""
 						item.ScaleType = Enum.ScaleType.Fit
-						item.BorderSizePixel = 0
-						item.ZIndex = 4
+						item.BorderSizePixel, item.Active, item.ZIndex = 0, false, 7
 						item.Parent = lanes[note.lane]
-						corner(item, 6)
-						local caption = mkLabel(item, if note.hold > 0 then "유지" elseif note.double then "연타" elseif not productId then tostring(goodName or "상품") else "", 12, Color3.new(1, 1, 1), true)
-						caption.Size = UDim2.new(1, 0, 0, 15)
-						caption.Position = UDim2.new(0, 0, 1, -15)
-						caption.AutomaticSize = Enum.AutomaticSize.None
-						caption.ZIndex = 6
-						visuals[i] = item
+						corner(item, if note.hold > 0 then 13 else 6)
+						stroke(item, colors[note.lane]:Lerp(light,.24), if note.double then 2 else 1)
+						local cap = Instance.new("UISizeConstraint"); cap.MaxSize, cap.Parent = Vector2.new(65,58), item
+						local caption = mkLabel(item, "", 12, light, true)
+						caption.Name, caption.Size = "RhythmPrompt", UDim2.new(1,0,0,15)
+						caption.Position, caption.AutomaticSize = UDim2.new(0,0,1,-15), Enum.AutomaticSize.None
+						caption.TextXAlignment, caption.TextTruncate, caption.TextWrapped = Enum.TextXAlignment.Center, Enum.TextTruncate.AtEnd, false
+						caption.ZIndex, caption.BackgroundColor3, caption.BackgroundTransparency = 9, ground, .14
+						local holdFill
+						if note.hold > 0 then
+							local track = mkBox(item, UDim2.new(0,3,0,3), UDim2.new(1,-6,0,4), ground, .14)
+							track.Name, track.ZIndex, track.Active = "HoldBandTrack", 10, false; corner(track, 2)
+							holdFill = mkBox(track, UDim2.new(), UDim2.fromScale(0,1), light)
+							holdFill.Name, holdFill.ZIndex, holdFill.Active = "HoldBandFill", 11, false; corner(holdFill, 2)
+						end
+						visuals[i] = {item=item, caption=caption, fill=holdFill}
 					end
-					item.Position = UDim2.fromScale(0.5, if grade == "hold" then 0.83 else 0.83 - delta / lead * 0.83)
+					local card = visuals[i]
+					local x,y,angle = rhythmModel.position(look.kind, note.lane, i, delta, lead, grade == "hold")
+					card.item.Position = UDim2.fromScale(x,y)
+					card.item.Rotation = if reduced then 0 else angle
+					if card.fill then
+						local ratio = if grade == "hold" then math.clamp(-delta / note.hold, 0, 1) else 0
+						card.fill.Size = UDim2.fromScale(ratio,1)
+						local label = if grade == "hold" and ratio >= .88 then "떼기" else "유지"
+						card.caption.Text = label
+						if label == "떼기" then result.Text = "지금 떼기" end
+					else
+						card.caption.Text = if note.double then "연타" elseif not exactProductId then orderName else ""
+						card.caption.Visible = note.double or not exactProductId
+					end
 				elseif visuals[i] then
-					visuals[i]:Destroy(); visuals[i] = nil
+					visuals[i].item:Destroy(); visuals[i] = nil
 				end
 				if not seenBeat[i] and t >= note.at and t <= note.at + 0.2 then
 					seenBeat[i] = true
-					Sfx.play(if t >= 33 then "sfx_bell" else "sfx_click", 0.24, if t >= 33 then 1.25 else 0.9)
+					Sfx.play(look.beat[note.lane], 0.19, if t >= 33 then 1.09 else .93, "sfx_click")
 				end
-				if not grade and delta < -(note.hold + 0.48) then
+				local expired = delta < -(note.hold + 0.48)
+				if (not grade or grade == "hold") and expired and (inFlightLane[note.lane] or 0) == 0 then
 					judgments[i] = "miss"; combo = 0
-					result.Text, result.TextColor3 = "놓침 · 다음 박자", missTint
-					haggleBurst(board, UDim2.fromScale(math.clamp((note.lane - 0.5) / 3, 0.20, 0.80), 0.36), false, "박자 놓침", false)
+					result.Text, result.TextColor3 = if grade == "hold" then "실패 · 끝에 떼지 못함" else "놓침 · 다음 박자", missTint
+					haggleBurst(board, feedbackPosition(note.lane), false, if grade == "hold" then "떼기 놓침" else "박자 놓침", false)
 					Sfx.play("sfx_error", 0.29, 0.82, "sfx_click")
 				end
 			end
