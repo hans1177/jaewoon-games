@@ -5342,6 +5342,9 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			if (tonumber(industry.stage) or 0) >= 2 then industryCount += 1 end
 		end
 		industryCount = math.min(industryCount, if game:GetService("UserInputService").TouchEnabled then 3 else 6)
+		local expansionRows = {}
+		local expansionRoads = {}
+		local extensionStart = math.max(448, laneCenters[pairsN] + laneWidth + 18)
 		for _, group in { { "tech", techCount, 29 }, { "industry", industryCount, 25 } } do
 			for index = 1, group[2] do
 				local half = group[3]
@@ -5362,7 +5365,44 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						end
 					end
 				end
+				-- 기존 구역에 빈 필지가 없으면 북·남쪽 확장 블록을 순서대로 연다.
+				-- 최대 14개 기존 표시 예산은 2개 행 × 2개 방향 × 4필지 안에 들어간다.
+				if not found then
+					for ring = 1, 2 do
+						if found then break end
+						for _, side in { -1, 1 } do
+							if found then break end
+							local roadZ = extensionStart + (ring - 1) * 80
+							local z = side * (roadZ + 38)
+							for _, x in { -58, -132, -292, -366 } do
+								if reserved(x, z, half, half) then continue end
+								found = Vector3.new(x, 0, z)
+								table.insert(placedLots, { X = x, Z = z, H = half, HX = half, HZ = half, kind = group[1] })
+								local rowKey = tostring(side) .. ":" .. tostring(ring)
+								if not expansionRows[rowKey] then
+									expansionRows[rowKey] = true
+									-- 기존 도로 생성 함수로 확장 블록 전면과 해안 쪽 연결축을 함께 연다.
+									strip(folder, style, -202, side * roadZ, 380, 10)
+									table.insert(placedLots, { X = -202, Z = side * roadZ, H = 5, HX = 190, HZ = 5, kind = "district_access" })
+								end
+								expansionRoads[side] = math.max(expansionRoads[side] or 0, roadZ)
+								plots.expandedHalfZ = math.max(plots.expandedHalfZ or 0, math.abs(z) + half + 12)
+								break
+							end
+						end
+					end
+				end
 				plots[group[1]][index] = found or false
+			end
+		end
+		for _, side in { -1, 1 } do
+			local edge = expansionRoads[side]
+			if edge then
+				local start = laneCenters[pairsN]
+				-- 기존 가장 바깥 골목에서 확장 가로까지 한 축으로 연결한다.
+				strip(folder, style, -12, side * (start + edge) * 0.5, 10, edge - start + 10)
+				table.insert(placedLots, { X = -12, Z = side * (start + edge) * 0.5,
+					H = 5, HX = 5, HZ = (edge - start) * 0.5 + 5, kind = "district_access" })
 			end
 		end
 	end
@@ -6700,6 +6740,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		local townLeft = if isRoyalCity then -635 else math.min(-475, X_END - 32)
 		local townRight = 35 -- 기존 항구 해안선과 접한 동쪽 가장자리를 유지한다.
 		local townHalfZ = math.min(360 + lvl * 80 + 14, math.max(442, outerEdgeZ + 52))
+		-- 새로 확보한 외곽 시설과 연결 도로가 실제 지면 밖으로 잘리지 않게 한다.
+		townHalfZ = math.max(townHalfZ, info.lateBuildingPlots and info.lateBuildingPlots.expandedHalfZ or 0)
 		local fullLeft, fullHalfZ = townLeft, townHalfZ
 		local clippedRoads = {}
 		-- [빈 땅 줄이기 · 2026-11-28 오너: "이스탄불 등 넓은 맨땅에 집이 띄엄띄엄"]
@@ -8841,7 +8883,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	-- 7) 외곽: 도시의 실제 발전 구획 바깥으로 성벽과 숲을 이동한다.
 	-- 예전 -204, ±150 고정 성벽이 확장 도로·주택을 가로막던 문제를 직접 수정한다.
 	local wallStep = if lvl >= 4 then 20 else 16
-	local WZ = math.ceil((LANE_BASE + math.abs(laneOffset) + pairsN * laneL + 55) / wallStep) * wallStep
+	local WZ = math.ceil(math.max(LANE_BASE + math.abs(laneOffset) + pairsN * laneL + 55,
+		(info.lateBuildingPlots and info.lateBuildingPlots.expandedHalfZ or 0)) / wallStep) * wallStep
 	local WX = math.floor(math.min(X_END - 58, if isRoyalCity then -615 else -470) / wallStep) * wallStep
 	local walled = lvl >= 3
 	local wallSize = wallStep + 0.4
@@ -9525,6 +9568,21 @@ function PortScene.build(info, onFacility)
 	end
 	-- [이동·농촌 안전 범위] 바다의 충돌벽과 농촌 안전망은 기존 좌표를 유지하고, 실제 보이는 마을 땅만 따로 축소한다.
 	local CITY_LIMIT_Z = 360 + sceneLevel * 80
+	-- 발전 시설의 최대 기존 표시 수를 수용할 수 있는 안전 경계를 먼저 확보한다.
+	-- 실제 마을 지면은 배치가 필요한 만큼만 densify에서 확장한다.
+	do
+		local sim = info.sim
+		local needsDistrict = false
+		for _, node in ipairs(sim and sim.technology and sim.technology.rows or {}) do
+			if node.status == "adopted" and node.id ~= "dry_dock" then needsDistrict = true; break end
+		end
+		if not needsDistrict then
+			for _, industry in ipairs(sim and sim.industries or {}) do
+				if (tonumber(industry.stage) or 0) >= 2 then needsDistrict = true; break end
+			end
+		end
+		if needsDistrict then CITY_LIMIT_Z = math.max(CITY_LIMIT_Z, 650) end
+	end
 	currentKey = styleKeyOf(style)
 	currentYear = year
 	local fac = {}
