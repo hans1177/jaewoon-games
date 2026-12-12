@@ -338,8 +338,13 @@ local CompanionRankName: { [string]: string } = {
 }
 
 local CompanionById: { [string]: Companion } = {}
+local OriginCompanionByNation: { [string]: Companion } = {}
 for _, c in Companions do
 	CompanionById[c.id] = c
+	local nation=c.nation
+	if nation and c.id=="n_"..nation and c.fee==0 then
+		OriginCompanionByNation[nation]=c
+	end
 end
 
 -- 출신 성분: 새 게임에서 하나를 고른다. 시작 자금·명성과 평생 가는 작은 혜택이 달라진다.
@@ -477,6 +482,7 @@ return {
 	SpecialtyById = SpecialtyById,
 	Companions = Companions,
 	CompanionById = CompanionById,
+	OriginCompanionByNation = OriginCompanionByNation,
 	CompanionRecruitment = CompanionRecruitment,
 	CompanionRankName = CompanionRankName,
 	Stations = Stations,
