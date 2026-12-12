@@ -2788,7 +2788,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					end
 					-- [가죽 신발·벨트] 기본 플라스틱으로 들어온 단색 가죽만 복원한다.
 					-- 버클·리벳 등 별도 금속 파츠와 원본 텍스처/PBR 맵은 변경하지 않는다.
-					if npcOutfit and (baseSlot == "outfit_boot" or baseSlot == "outfit_belt")
+					if npcOutfit and (assetName == "outfit_boot" or assetName == "outfit_belt")
 						and (part.Material == Enum.Material.SmoothPlastic or part.Material == Enum.Material.Plastic) then
 						local trim = part.Name:lower()
 						if not trim:find("buckle", 1, true) and not trim:find("metal", 1, true)
