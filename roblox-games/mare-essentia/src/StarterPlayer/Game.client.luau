@@ -4715,6 +4715,8 @@ local function call(action, payload, harborFieldSite)
 	if result.market then
 		marketList = result.market
 	end
+	local launchFirstStation = result.ok == true and action == "Accept"
+		and type(payload) == "table" and payload.questId == "intro_tavern_2"
 	if result.view then
 		view = result.view
 		if result.ok == true and oldRefit and view.ship and oldRefit.id == view.ship.id and view.refit then
@@ -4755,7 +4757,7 @@ local function call(action, payload, harborFieldSite)
 				end
 				if not completed then table.insert(scenes, sc) end
 			end
-			H.playQuestScenes(scenes)
+			H.playQuestScenes(scenes, launchFirstStation)
 		end
 	end
 	if result.message and result.message ~= "" then
@@ -4773,6 +4775,11 @@ local function call(action, payload, harborFieldSite)
 	end
 	if H.cabinRefresh then
 		H.cabinRefresh()
+	end
+	if launchFirstStation and not inField then
+		for _, quest in (view and view.quests and view.quests.active) or {} do
+			if quest.id == "intro_tavern_2" then H.openCabin(quest.id); break end
+		end
 	end
 	-- 카드 후보는 기존 결과 장부 또는 사용자가 직접 연 내 카드에서 수령한다. 자동 덱 창은 열지 않는다.
 	-- 주점 대화 결과는 기존 인물 대화창에서 직접 확인한다.
@@ -15575,7 +15582,10 @@ do
 			-- 납품 진행도는 이미 넘긴 수량이며 전체 화물 또는 현재 보유량과 다르다.
 			if done then return { text = "의뢰 보상 받기 · " .. tostring(pick.name or ""), why = why, tab = "quest", quest = pick, progress = progress } end
 			step = { text = tostring(pick.summary or pick.name or "의뢰 진행하기"), why = why, tab = pick.starterTab or KIND_TAB[pick.kind] or "quest", quest = pick, progress = progress, page = pick.starterPage }
-			if knowledgeStep then
+			if pick.id == "intro_tavern_2" then
+				step.text = "선내 배치창 열기"
+				step.why = "동료를 직책에 배치하거나 지금 배치를 직접 확인해."
+			elseif knowledgeStep then
 				step = knowledgeStep
 				step.quest = pick
 				step.progress = progress .. (if step.progress then " · " .. step.progress else "")
@@ -21791,7 +21801,7 @@ function RENDERERS.quest()
 				if q.progress >= q.amount then
 					table.insert(buttons, { text = "보상 받기", color = COLORS.green, onClick = function() call("Claim", { questId = q.id }) end })
 				else
-					table.insert(buttons, { text = "목표로 이동", color = COLORS.green, onClick = function()
+					table.insert(buttons, { text = if q.id == "intro_tavern_2" then "선내 배치창 열기" else "목표로 이동", color = COLORS.green, onClick = function()
 						local step = H.nextStep(q.id)
 						if step then H.goAdvice(step.tab, step) end
 					end })
@@ -25945,7 +25955,7 @@ function render()
 			local sub = (if accepted then string.format("%d/%d · ", math.min(q.progress, q.amount), q.amount) else q.name .. "\n") .. q.summary
 			if not accepted then sub ..= "\n보상 " .. tostring(q.rewardCoins) .. "코인" end
 			add(function()
-				local row = mkRow(content, title, sub, {{ text = if ready then "보상 받기" elseif accepted then "목표로 이동" else "의뢰 받기", color = COLORS.green, onClick = function()
+				local row = mkRow(content, title, sub, {{ text = if ready then "보상 받기" elseif q.id == "intro_tavern_2" then (if accepted then "선내 배치창 열기" else "수락하고 배치창 열기") elseif accepted then "목표로 이동" else "의뢰 받기", color = COLORS.green, onClick = function()
 					if ready then call("Claim", { questId = q.id })
 					elseif accepted then
 						local step = H.nextStep(q.id)
@@ -26141,7 +26151,7 @@ function H.openCabinTalk()
 	show()
 end
 
-function H.openCabin()
+function H.openCabin(guideQuestId)
 	if H.cabinGui then
 		H.cabinGui:Destroy()
 		H.cabinGui = nil
@@ -26287,7 +26297,13 @@ function H.openCabin()
 		local wide = W >= 760
 		local landscape = W > root.AbsoluteSize.Y
 		local compact = landscape and root.AbsoluteSize.Y < 510
-		local mapY = if compact then 71 else 126
+		local firstLesson = false
+		if guideQuestId == "intro_tavern_2" then
+			for _, quest in (view.quests and view.quests.active) or {} do
+				if quest.id == guideQuestId then firstLesson = true; break end
+			end
+		end
+		local mapY = (if compact then 71 else 126) + (if firstLesson then 52 else 0)
 		root.ScrollingEnabled = true
 		local jobs = require(Shared:WaitForChild("JobSkills"))
 		local members, currentSeats, supportOrder = {}, {}, {}
@@ -26299,11 +26315,24 @@ function H.openCabin()
 				supportOrder[c.id] = supportCount
 			end
 		end
+		local confirmedSeat
 		for _, st in v.stations do
 			if st.seatId then
+				local crew = members[st.seatId]
+				if not confirmedSeat and crew and crew.joined then confirmedSeat = st end
 				currentSeats[st.seatId] = st.name
 				filled += 1
 				if st.matched then matched += 1 end
+			end
+		end
+		if firstLesson and not confirmedSeat and not selected and not pendingStation and not autoPreview then
+			local suggested = require(Shared:WaitForChild("Specialties")).CompanionStation
+			for _, crew in v.list do
+				local seat = suggested[crew.id]
+				if crew.joined and seat and v.stationPreviews and v.stationPreviews[crew.id] and v.stationPreviews[crew.id][seat] then
+					selected, pendingStation = crew.id, seat
+					break
+				end
 			end
 		end
 		local selectedMember = selected and members[selected]
@@ -26311,7 +26340,8 @@ function H.openCabin()
 		local preview = if autoPreview and recommendation then recommendation.changes else selectedMember and pendingStation and v.stationPreviews and v.stationPreviews[selected] and v.stationPreviews[selected][pendingStation]
 
 		-- 윗줄
-		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, if compact then 55 else 110), COLORS.paper)
+		local headerHeight = if compact then 55 else 110
+		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, headerHeight + (if firstLesson then 52 else 0)), COLORS.paper)
 		corner(top, 6)
 		local title = mkLabel(top, "선내 배치도 · " .. sh.name, 19, Color3.fromRGB(50, 36, 24), true)
 		title.Position = UDim2.fromOffset(12, 6)
@@ -26343,6 +26373,23 @@ function H.openCabin()
 			button.Position = UDim2.new((i - 1) / 3, 6, 0, 62)
 		end
 
+		end
+
+		if firstLesson then
+			local text = if confirmedSeat then tostring(confirmedSeat.seatName or "동료") .. " · " .. confirmedSeat.name .. " 배치 확인"
+				elseif selectedMember then selectedMember.name .. "의 추천 자리 확인 후 ‘배치 확정’" else "동료와 직책을 골라 배치해야 완료돼요."
+			local hint = mkLabel(top, text, 14, INK, true)
+			hint.Name = "FirstStationGuide"
+			hint.Position, hint.Size = UDim2.fromOffset(10, headerHeight), UDim2.new(1, if confirmedSeat then -162 else -20, 0, 46)
+			hint.AutomaticSize, hint.TextWrapped = Enum.AutomaticSize.None, true
+			if confirmedSeat then
+				local btn = mkButton(top, "이 배치로 출항", COLORS.green, UDim2.fromOffset(144, 44), function()
+					local response = call("ConfirmFirstStation", { companionId = confirmedSeat.seatId, station = confirmedSeat.id })
+					if response and response.ok then close() end
+				end, true)
+				btn.Name = "ConfirmFirstStation"
+				btn.Position = UDim2.new(1, -151, 0, headerHeight + 2)
+			end
 		end
 
 		-- The art never bakes in portraits, labels or connector lines.
@@ -26576,7 +26623,12 @@ function H.openCabin()
 			local apply = mkButton(summary, "배치 확정", COLORS.green, UDim2.new(0.5, -15, 0, 48), function()
 				local id, stationId, useAuto = selected, pendingStation, autoPreview
 				selected, pendingStation, autoPreview = nil, nil, false
-				if useAuto then call("AutoStations", { mode = recommendMode }) else call("Station", { companionId = id, station = stationId }) end
+				if useAuto then
+					call("AutoStations", { mode = recommendMode })
+				else
+					local response = call("Station", { companionId = id, station = stationId })
+					if firstLesson and response and response.ok then close() end
+				end
 			end, true)
 			apply.Position = UDim2.fromOffset(10, y)
 			local cancel = mkButton(summary, "취소", COLORS.leather, UDim2.new(0.5, -15, 0, 48), function()
@@ -26855,7 +26907,7 @@ function H.goAdvice(tab, step)
 	if tab == "crew" and step and step.page == "station" and step.quest
 		and (step.quest.kind == "starter_station" or step.quest.kind == "starter_support") then
 		openTab("crew", nil, nil, "station", true)
-		H.openCabin()
+		H.openCabin(if step.quest.id == "intro_tavern_2" then step.quest.id else nil)
 		return
 	end
 	if step and tab == "gwent" and (step.deck or step.cardBattle) and H.openDeck then
