@@ -884,6 +884,16 @@ function H.hasIconArt(key)
 	if r and H.reserveIconAtlas[r[1]] ~= nil then return true end
 	return H.facilityIconAtlas ~= nil and H.facilityIconCells[key] ~= nil
 end
+function H.personalItemArt(id)
+	local coords = {
+		sextant = Vector2.new(2, 2), brass_telescope = Vector2.new(342, 2), medicine_chest = Vector2.new(682, 2),
+		ledger = Vector2.new(2, 342), lucky_charm = Vector2.new(342, 342), naval_chart = Vector2.new(682, 342),
+	}
+	local atlas = AssetIds["CardArt/ui_item_box_gear"]
+	if atlas and coords[id] then return atlas, coords[id] end
+	return AssetIds["CardArt/item_box_" .. id], nil
+end
+
 local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, portraitOffset, shipRefit, deferPreview)
 	local touchPreview = kind == "Naval" and shipRefit and (game:GetService("UserInputService").TouchEnabled or px < 144)
 	local compareRefit = kind == "Naval" and shipRefit and shipRefit.partSlot
@@ -1003,7 +1013,35 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		card.Parent = parent
 		return card
 	end
-	-- [교역품 3D] 승인된 Cargo 모델만 표시하고, 지연 로딩 동안에는 동일 상품 원화를 유지한다.
+	-- 소형 아이템·유물은 카메라나 회전 모형 없이 한 장의 정적인 원화로 표시한다.
+	-- 동일 원화가 없는 등록 자산은 해당 원본의 정적 썸네일을 사용한다.
+	if kind == "PersonalItem" or kind == "Cargo" or kind == "Relics" or kind == "Castle" then
+		local card = Instance.new("Frame")
+		card.Size = UDim2.fromOffset(px, px)
+		card.BorderSizePixel = 0
+		H.iconPaper(card, px)
+		local id, offset
+		local registered = if kind ~= "PersonalItem" then AssetIds[kind .. "/" .. asset] else nil
+		if kind == "PersonalItem" then
+			id, offset = H.personalItemArt(asset)
+		elseif type(smallArt) == "string" then
+			id = AssetIds[smallArt]
+		end
+		if id or registered then
+			local art = Instance.new("ImageLabel")
+			art.Name = if id then "ApprovedItemArt" else "StaticItemPreview"
+			art.AnchorPoint, art.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+			art.Size, art.BackgroundTransparency = UDim2.fromScale(0.88, 0.88), 1
+			art.ScaleType = Enum.ScaleType.Fit
+			art.Image = if id then "rbxassetid://" .. tostring(id)
+				else "rbxthumb://type=Asset&id=" .. tostring(registered) .. "&w=420&h=420"
+			if offset then art.ImageRectOffset, art.ImageRectSize = offset, Vector2.new(336, 336) end
+			art.Parent = card
+		end
+		card.Parent = parent
+		return card
+	end
+	-- 배·승조원처럼 실제 외형을 비교하는 전용 화면은 기존 미리보기를 유지한다.
 	local vf = Instance.new("ViewportFrame")
 	vf.Size = UDim2.fromOffset(px, px)
 	H.iconPaper(vf, px)
@@ -2783,31 +2821,6 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 	button.BorderSizePixel = 0
 	button.Text = ""
 	button.AutoButtonColor = false
-	-- [원형 테두리] 기존 사각 버튼 테두리 대신 아이콘 아래 동그란 음영만 둔다.
-	local disc = Instance.new("Frame")
-	disc.Name = "CircularSelection"
-	disc.AnchorPoint = Vector2.new(0.5, 0.5)
-	disc.Position = UDim2.new(0.5, 0, 0, 24)
-	disc.Size = UDim2.fromOffset(50, 50)
-	disc.BackgroundColor3 = Color3.fromRGB(225, 171, 83)
-	disc.BackgroundTransparency = 1
-	disc.BorderSizePixel = 0
-	disc.ZIndex = 1
-	disc.Parent = button
-	local round = Instance.new("UICorner")
-	round.CornerRadius = UDim.new(1, 0)
-	round.Parent = disc
-	local grad = Instance.new("UIGradient")
-	grad.Color = ColorSequence.new(Color3.fromRGB(232, 170, 110), Color3.fromRGB(110, 62, 30)) -- 청동
-	grad.Rotation = 90
-	grad.Parent = disc
-	local badgeStroke = Instance.new("UIStroke")
-	badgeStroke.Name = "CircleBorder"
-	badgeStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	badgeStroke.Color = UI_BRASS_DARK
-	badgeStroke.Thickness = 1.5
-	badgeStroke.Transparency = 1 -- [투명 아이콘] 기존 검사·선택 상태용 객체는 유지하되 외곽 사각 테두리는 그리지 않는다.
-	badgeStroke.Parent = disc
 	button:SetAttribute("ActionLabel", label)
 	button.Parent = parent
 	local artId = AssetIds["Menu/" .. (HUD_MENU_ART[key] or key)]
@@ -2869,8 +2882,6 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 		end
 		-- [원형 표시 제거 · 2026-11-29 오너: "아이콘에 원형 잔상·원형 표시 제거"] 동그란 테두리·바탕은 그리지 않는다.
 		-- 선택 상태는 아이콘 색(위)과 글자색(아래)으로만 보여 준다.
-		badgeStroke.Transparency = 1
-		disc.BackgroundTransparency = 1
 		local caption = button:FindFirstChild("MenuName")
 		if caption then caption.TextColor3 = if selected then Color3.fromRGB(255, 237, 172) else Color3.fromRGB(255, 244, 214) end
 	end
@@ -3004,8 +3015,6 @@ function H.updateScreenAtmosphere()
 		aura.ImageColor3 = if overview then Color3.fromRGB(108, 214, 255)
 			else Color3.fromRGB(255, 190, 90)
 	end
-	local disc = walk:FindFirstChild("CircularSelection")
-	if disc then disc.BackgroundTransparency = 1 end
 end
 H.updateScreenAtmosphere()
 end
@@ -3156,7 +3165,7 @@ end)
 
 -- 개인 저널 창: 지금 할 일(동료 조언)과 진행 목표(의뢰·직업·도감)를 한 화면에 모아 보여 준다 (오른쪽 위 버튼)
 do
-	local jBtn = H.hudShortcut(hudTop, "JournalButton", "journal", "저널", true)
+	local jBtn = H.hudShortcut(hudTop, "JournalButton", "journal", "내 저널", true)
 	jBtn.AnchorPoint = Vector2.new(1, 0)
 	jBtn.Position = UDim2.new(1, -232, 0, SYS_Y)
 	local open = nil
@@ -3643,7 +3652,12 @@ do
 	end
 	jBtn.Activated:Connect(function()
 		Sfx.play("sfx_click")
-		H.openJournal()
+		if view and view.cardbook and (not view.captain or view.captain.step == "done") then
+			if open then open:Destroy(); open = nil end
+			H.openCardAcquisition()
+		else
+			H.openJournal() -- 첫 항해 길잡이는 이야기 해금 전에도 유지
+		end
 	end)
 
 	-- [이야기책] 끝낸 의뢰의 사연·내 선택·결말을 장별로 묶어 한 편의 소설처럼 보여 준다.
@@ -4779,15 +4793,9 @@ do
 					end, next(watching) ~= nil)
 					return
 				end
-				local artAtlas = AssetIds["CardArt/ui_item_box_gear"]
-				local artCoordinates = {
-					sextant = Vector2.new(2, 2), brass_telescope = Vector2.new(342, 2), medicine_chest = Vector2.new(682, 2),
-					ledger = Vector2.new(2, 342), lucky_charm = Vector2.new(342, 342), naval_chart = Vector2.new(682, 342),
-				}
 				local target
 				for i, item in offered do
-					local offset = if artAtlas then artCoordinates[item.id] else nil
-					local artId = if offset then artAtlas else AssetIds["CardArt/item_box_" .. item.id]
+					local artId, offset = H.personalItemArt(item.id)
 					offerCard(i, #offered, item.id, item.name, string.format("%s코인 · 명성 %d\n%s", H.commas(item.price), item.minFame, item.summary),
 						artId, offset, Vector2.new(336, 336))
 					if selected == item.id then target = item end
@@ -10039,8 +10047,7 @@ function RENDERERS.status()
 					.. (if pending then "\n미수령 카드 보상 있음 · 카드 상자에서 한 장 선택" else "\n기본 카드 상자 · 180코인"),
 				{
 					{ text = "내 카드", color = COLORS.gold, onClick = function() H.openDeck(true, "collection") end },
-					{ text = "덱 편성", color = COLORS.blue, onClick = function() H.openDeck(true, "deck") end },
-					{ text = "이야기", color = COLORS.green, onClick = function() H.openCardAcquisition() end },
+					{ text = "카드 편성", color = COLORS.blue, onClick = function() H.openDeck(true, "deck") end },
 					{ text = "물품 상자", color = COLORS.paper, onClick = function() H.openShipShop("gear") end },
 				}, 100)
 			row.Name = "CaptainCardEntry"
@@ -10566,13 +10573,7 @@ function RENDERERS.status()
 			end
 			local accent = grow:FindFirstChild("AccentBar")
 			if accent and accent:IsA("Frame") then accent.BackgroundColor3 = if g.equipped then Color3.fromRGB(47, 122, 58) elseif not g.owned and (view.player.fame < g.minFame or view.player.coins < g.price) then COLORS.red elseif g.owned and equippedCount >= view.gear.slots then COLORS.red else UI_BRASS end
-			local gi = ({
-				sextant = { "Relics", "compass-base" }, brass_telescope = { "Relics", "magnifying-glass" }, ledger = { "Relics", "journal-closed" },
-				medicine_chest = { "Cargo", "mortar" }, lucky_charm = { "Cargo", "gem-medium" }, naval_chart = { "Relics", "map-rolled" },
-			})[g.id]
-			if gi then
-				withIcon(grow, gi[1], gi[2], nil, 44)
-			end
+			if H.personalItemArt(g.id) then withIcon(grow, "PersonalItem", g.id, nil, 52) end
 			return grow
 		end)
 		end
@@ -24276,7 +24277,6 @@ function RENDERERS.gwent()
 				if H.openDeck then H.openDeck(true) end
 				task.defer(function() if H.devCards and H.devCards.practice then H.devCards.practice() end end)
 			end },
-			{ kind = "FacilityArt", icon = "reward", title = "이야기와 물품 상자", sub = "대륙 이야기 · 백과 발견 · 전투 카드", btn = "열기", color = COLORS.gold, onClick = function() H.openCardAcquisition() end },
 			{ kind = "FacilityArt", icon = "codex", title = "카드 원화 도감", sub = "발견·소장 기록 보기", btn = "열기", color = COLORS.blue, onClick = function() openTab("encyclopedia") end },
 		}, content, 176, 150)
 	end)
@@ -24446,8 +24446,8 @@ function RENDERERS.board()
 			{ icon = "quest", title = "일반 소문 듣기", sub = "무료 · 무작위 소식", btn = "듣기", color = COLORS.blue, onClick = function() call("TavernRumor") end },
 			{ icon = "cc0_goldcoins", title = "술 사 주기", sub = string.format("%d코인 · 일감 2택", q.drinkCost or 30), btn = "술 사기", color = COLORS.gold, enabled = q.active == nil, onClick = function() call("TavernDrink") end },
 			{ icon = "cc0_helmet", title = "동료와 대화", sub = "호감도 · 이야기", btn = "대화", color = COLORS.blue, onClick = function() call("TavernTalk") end },
-			{ icon = "journal", title = "이야기와 물품 상자", sub = "기존 이야기·백과 기록·전투 카드와 상자", btn = "이야기", color = COLORS.gold,
-				onClick = function() H.openCardAcquisition() end },
+			{ kind = "FacilityArt", icon = "reward", title = "물품 상자", sub = "카드·개인 물품", btn = "열기", color = COLORS.gold,
+				onClick = function() H.openShipShop() end },
 			if q.stranger
 				then { icon = "status", title = "수상한 손님", sub = "어렵지만 보상 큼", btn = "말 걸기", color = COLORS.red, enabled = q.active == nil, onClick = function() call("TavernStranger") end }
 				else { icon = "status", title = "구석 자리", sub = "오늘은 비어 있어요", enabled = false },
@@ -25889,16 +25889,16 @@ RENDERERS.yard = renderYard
 
 -- 전체 그리기 -----------------------------------------------------------------
 
--- 탭 아이콘: 이미 등록된 3D 모델(Relics·Naval·People)을 한 가지 표현으로 통일해 쓴다.
+-- 메뉴와 탭은 기존 투명 원화만 사용한다. 실제 전신·장착 모델에는 손대지 않는다.
 H.TAB_ICON = {
 	-- [의미 통일] 등록된 투명 황동 원화 우선. 별도 원화가 없는 메뉴만 기존 렌더러의 황동 도형을 쓴다.
 	-- 주점: 의뢰판/퀘스트/동료, 전투: 전투/탐험/함대전/카드, 서재: 보고/백과/연구.
 	board = { "FacilityArt", "board" }, quest = { "Menu", "quest" }, recruit = { "FacilityArt", "recruit" }, explore = { "Menu", "explore" },
-	route = { "Menu", "route" }, map = { "Menu", "map" }, trade = { "Menu", "trade" }, market = { "Menu", "trade" }, harbor = { "Menu", "harbor" },
+	route = { "Menu", "route" }, map = { "Menu", "map" }, trade = { "Menu", "trade" }, market = { "FacilityArt", "market" }, harbor = { "Menu", "harbor" },
 	yard = { "Menu", "yard" }, battle = { "Menu", "battle" }, war = { "FacilityArt", "war" }, gwent = { "FacilityArt", "gwent" },
 	scholar = { "FacilityArt", "scholar" }, codex = { "Menu", "codex" }, encyclopedia = { "Menu", "codex" }, tech = { "FacilityArt", "tech" },
 	status = { "FacilityArt", "status" }, crew = { "FacilityArt", "crew" },
-	diplomacy = { "Castle", "flag-banner-short" }, -- 승인된 외교 서신 원화가 없을 때만 기존 모델 사용
+	diplomacy = { "FacilityArt", "diplomacy" }, -- 승인된 서신이 없으면 이름만 남긴다
 }
 H.TAB_CAPTION = { route = "항해", map = "해도", diplomacy = "외교", trade = "교역", market = "거래소", harbor = "항구 정보",
 	board = "이야기", quest = "일지", explore = "탐험", battle = "해적", war = "함대전", gwent = "카드전",
@@ -25957,11 +25957,6 @@ function H.renderTabs()
 				local marker = b:FindFirstChild("ActiveTabMarker")
 				if marker then marker.Visible = selected end
 				local icon = b:FindFirstChild("TabIcon")
-				local rim = icon and icon:FindFirstChild("TabIconRim")
-				if rim then
-					rim.Color = if selected then UI_BRASS_DARK else UI_BRASS
-					rim.Transparency = 1
-				end
 				local iconScale = icon and icon:FindFirstChild("TabIconScale")
 				if selected and iconScale and not motionSettings.ReducedMotionEnabled then
 					motionService:Create(iconScale, TweenInfo.new(0.2, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, 0, true), {
@@ -26008,20 +26003,11 @@ function H.renderTabs()
 		if ti then
 			-- [공통 규격] 도크는 40px, 시설별 탭은 26px. 아이콘과 인쇄 글자를 겹치지 않게 나눈다.
 			local atlas = H.hasIconArt(id)
-			local icon = modelIcon(b, if atlas then "FacilityArt" else ti[1], if atlas then id else ti[2], nil, H.mobileUI.MenuIcon, TAB_NAME[id])
+			local icon = modelIcon(b, if atlas then "FacilityArt" else ti[1], if atlas then id else ti[2], nil, H.mobileUI.MenuIcon, "")
 			icon.Name = "TabIcon"
 			icon.ClipsDescendants = true
 			icon.ZIndex = b.ZIndex + 2
 			icon.Parent = b
-			-- [청동 원형 테두리] HUD와 탭 모두 같은 원화·둥근 금속 테두리로 통일한다.
-			-- 승인 투명 원화의 외곽을 원형으로 자르지 않는다.
-			local rim = Instance.new("UIStroke")
-			rim.Name = "TabIconRim"
-			rim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-			rim.Thickness = 1.5
-			rim.Color = if selected then UI_BRASS_DARK else UI_BRASS
-			rim.Transparency = 1
-			rim.Parent = icon
 			-- [아이콘 일관성] 원화 아틀라스와 기존 황동 도형 모두 같은 15% 선택 확대를 쓴다.
 			-- UIScale은 버튼의 클릭 영역·스크롤 탭 크기·원본 이미지 자산을 바꾸지 않는다.
 			local iconScale = Instance.new("UIScale")
