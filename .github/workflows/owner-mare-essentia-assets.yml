@@ -1248,6 +1248,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # [오너 승인 몬스터] 기존 등록기로 승인된 여섯 원본만 정식 모델 폴더에 승격한다.
+          for name in boss_g27 boss_g32 giant_chief jungle_beast ruin_guardian siren; do
+            src="roblox-games/mare-essentia/assets/inbox/Monsters/$name.glb"
+            dest="roblox-games/mare-essentia/assets/monsters/$name.glb"
+            [[ -f "$src" ]] || continue
+            if [[ -e "$dest" || -e "$dest.license.json" ]]; then
+              cmp -s "$src" "$dest" && cmp -s "$src.license.json" "$dest.license.json" || { echo "::error::MARE_MONSTER_DESTINATION_CONFLICT:$name"; exit 1; }
+              continue
+            fi
+            python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Monsters --prefix="$name.glb"
+          done
           python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Town --port-assets --allow-partial
           if compgen -G 'roblox-games/mare-essentia/assets/inbox/Terrain/veg_*.glb' >/dev/null; then
             python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Terrain --prefix=veg_
@@ -1773,7 +1784,36 @@ jobs:
               london_files+=("$dest" "$dest.license.json")
             done < <(git diff --name-only --diff-filter=D)
           fi
-          for f in "${london_files[@]}" "$asset_root"/APPROVED_IMAGES.json roblox-games/mare-essentia/assets-registered.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau roblox-games/mare-essentia/assets-wanted.json roblox-games/mare-essentia/assets/relics/weapon-mace.glb roblox-games/mare-essentia/assets/relics/weapon-mace.glb.license.json roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb.license.json "$asset_root"/relics/weapon-flintlock-pistol.glb "$asset_root"/relics/weapon-flintlock-pistol.glb.license.json "$asset_root"/relics/weapon-flintlock-musket.glb "$asset_root"/relics/weapon-flintlock-musket.glb.license.json "$asset_root"/naval/fishing-net.glb "$asset_root"/naval/fishing-net.glb.license.json "$asset_root"/naval/net-floats.glb "$asset_root"/naval/net-floats.glb.license.json "$asset_root"/naval/galleon-heritage.glb "$asset_root"/naval/galleon-heritage.glb.license.json roblox-games/mare-essentia/assets/naval/nau-source.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb.license.json roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb.license.json roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/rowboat-source.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/kotia-custom.glb roblox-games/mare-essentia/assets/naval/kotia-custom.glb.license.json roblox-games/mare-essentia/assets/naval/mtepe-custom.glb roblox-games/mare-essentia/assets/naval/mtepe-custom.glb.license.json roblox-games/mare-essentia/assets/cardart/*.png "$asset_root"/terrain/kenney_*.glb* "$asset_root"/SOURCES.md "$asset_root"/naval/*-v5*.glb* "$asset_root"/cargo/{amber,ambergris,camphor,coal,guano,gum_arabic,jade,nitrate}.glb* roblox-games/mare-essentia/assets/people/{outfit_*,hair_*,acc_*}.glb* "$asset_root"/animals/discovery_*.glb* "$asset_root"/animals/{goat,camel,turkey}.glb* "$asset_root"/town/{greenhouse-source,clock-tower-source,scarecrow-source,bread-oven-source,stage-curtain-source}.glb*; do
+          # [몬스터 승격] 실제 발급 번호·사용권·원본 해시가 일치한 파일만 기존 저장 목록에 넣는다.
+          monster_files=()
+          if [[ "${MARE_LONDON_SOURCE_OUTCOME}" == "success" ]]; then
+            for name in boss_g27 boss_g32 giant_chief jungle_beast ruin_guardian siren; do
+              dest="$asset_root/monsters/$name.glb"
+              src="$asset_root/inbox/Monsters/$name.glb"
+              git ls-files --error-unmatch "$src" >/dev/null 2>&1 || continue
+              [[ -f "$dest" && -f "$dest.license.json" ]] || continue
+              if python3 - "$dest" <<'PYMONSTER'
+          import hashlib,json,pathlib,sys
+          root=pathlib.Path('roblox-games/mare-essentia')
+          path=pathlib.Path(sys.argv[1])
+          proof=json.loads(path.with_suffix('.glb.license.json').read_text())
+          row=json.loads((root/'assets-registered.json').read_text())['assets'].get('Monsters/'+path.stem,{})
+          digest=hashlib.sha256(path.read_bytes()).hexdigest()
+          if not (proof.get('sourceSha256')==digest==row.get('sourceSha256')
+                  and proof.get('registrationApproved') is True and row.get('license')=='PROJECT_ORIGINAL_ART'
+                  and row.get('source')==str(path) and row.get('assetType')=='Model'
+                  and row.get('usePermissionGranted') is True and str(row.get('assetId','')).isdigit()
+                  and int(row['assetId'])>0):
+              print('MARE_MONSTER_REGISTRATION_PENDING',path.stem)
+              sys.exit(1)
+          print('MARE_MONSTER_REGISTERED',path.stem,digest,row['assetId'])
+          PYMONSTER
+              then
+                monster_files+=("$dest" "$dest.license.json")
+              fi
+            done
+          fi
+          for f in "${london_files[@]}" "${monster_files[@]}" "$asset_root"/APPROVED_IMAGES.json roblox-games/mare-essentia/assets-registered.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau roblox-games/mare-essentia/assets-wanted.json roblox-games/mare-essentia/assets/relics/weapon-mace.glb roblox-games/mare-essentia/assets/relics/weapon-mace.glb.license.json roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb.license.json "$asset_root"/relics/weapon-flintlock-pistol.glb "$asset_root"/relics/weapon-flintlock-pistol.glb.license.json "$asset_root"/relics/weapon-flintlock-musket.glb "$asset_root"/relics/weapon-flintlock-musket.glb.license.json "$asset_root"/naval/fishing-net.glb "$asset_root"/naval/fishing-net.glb.license.json "$asset_root"/naval/net-floats.glb "$asset_root"/naval/net-floats.glb.license.json "$asset_root"/naval/galleon-heritage.glb "$asset_root"/naval/galleon-heritage.glb.license.json roblox-games/mare-essentia/assets/naval/nau-source.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb.license.json roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb.license.json roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/rowboat-source.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/kotia-custom.glb roblox-games/mare-essentia/assets/naval/kotia-custom.glb.license.json roblox-games/mare-essentia/assets/naval/mtepe-custom.glb roblox-games/mare-essentia/assets/naval/mtepe-custom.glb.license.json roblox-games/mare-essentia/assets/cardart/*.png "$asset_root"/terrain/kenney_*.glb* "$asset_root"/SOURCES.md "$asset_root"/naval/*-v5*.glb* "$asset_root"/cargo/{amber,ambergris,camphor,coal,guano,gum_arabic,jade,nitrate}.glb* roblox-games/mare-essentia/assets/people/{outfit_*,hair_*,acc_*}.glb* "$asset_root"/animals/discovery_*.glb* "$asset_root"/animals/{goat,camel,turkey}.glb* "$asset_root"/town/{greenhouse-source,clock-tower-source,scarecrow-source,bread-oven-source,stage-curtain-source}.glb*; do
             if [[ "$MARE_STUDIO_REREGISTER" == true && "$f" != roblox-games/mare-essentia/assets-registered.json && "$f" != roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau ]]; then continue; fi
             # 승인 장부는 시각 검수 단계가 정상 종료한 경우만 저장한다.
             if [[ "$f" == "$asset_root"/APPROVED_IMAGES.json && "$MARE_IMAGE_REVIEW_OUTCOME" != "success" ]]; then continue; fi
@@ -1923,8 +1963,10 @@ jobs:
             echo "COMMITTED $f"
           done
           # [등록 완료 정리] 원본·라이선스·등록 ID 반영 후에만 동일 inbox 파일을 제거한다.
-          for f in "${london_files[@]}"; do
-            if [[ "$f" == */assets/terrain/veg_* ]]; then
+          for f in "${london_files[@]}" "${monster_files[@]}"; do
+            if [[ "$f" == */assets/monsters/* ]]; then
+              src="roblox-games/mare-essentia/assets/inbox/Monsters/${f##*/}"
+            elif [[ "$f" == */assets/terrain/veg_* ]]; then
               src="roblox-games/mare-essentia/assets/inbox/Terrain/${f##*/}"
             else
               src="roblox-games/mare-essentia/assets/inbox/Town/${f##*/}"
@@ -1933,7 +1975,7 @@ jobs:
             current="$(gh api "repos/${GITHUB_REPOSITORY}/contents/${src}?ref=main" --jq .sha)"
             saved="$(gh api "repos/${GITHUB_REPOSITORY}/contents/${f}?ref=main" --jq .sha)"
             [[ "$current" == "$original" && "$saved" == "$(git hash-object "$f")" ]] || exit 1
-            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/contents/${src}" -f message="Mare Essentia: remove verified registered port inbox copy" -f sha="$current" -f branch=main --silent
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/contents/${src}" -f message="Mare Essentia: remove verified registered asset inbox copy" -f sha="$current" -f branch=main --silent
           done
           # 정상 건축·식생은 위에서 저장했다. 미등록 원본은 보존하고 전체 완료로 표시하지 않는다.
           if [[ "${MARE_LONDON_SOURCE_OUTCOME}" == "success" ]] && { [[ -s "$pending_london" ]] || compgen -G 'roblox-games/mare-essentia/assets/inbox/Town/london_*.glb' >/dev/null; }; then
