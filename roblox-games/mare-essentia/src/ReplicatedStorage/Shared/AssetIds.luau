@@ -998,6 +998,7 @@ return {
 	["Monsters/giant_chief"] = 135738009117125,
 	["Monsters/jungle_beast"] = 72340254343446,
 	["Monsters/ruin_guardian"] = 95198232388693,
+	["Monsters/siren"] = 113379548629954,
 	["Monsters/skeleton-mage"] = 119524637718392,
 	["Monsters/skeleton-warrior"] = 107916494184562,
 	["Monsters/umibozu_apparition"] = 80860949967815,
