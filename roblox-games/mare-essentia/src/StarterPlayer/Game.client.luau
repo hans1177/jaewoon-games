@@ -23,7 +23,29 @@ gui.Parent = player:WaitForChild("PlayerGui")
 -- [시작 진단] 로딩 지연 위치를 실제 스튜디오에서 확인한다. 저장·게임 상태에는 영향이 없다.
 gui:SetAttribute("StartupStage", "cover-created")
 
--- [시작 화면] 서버 상태를 받는 동안 공중 캐릭터와 빈 하늘이 노출되지 않도록 UI를 즉시 덮는다.
+-- [시작 전체창] 배경만 화면 끝까지 그리고 조작과 로딩 문구는 기존 안전 영역에 남긴다.
+-- 최초 로딩의 빈 하늘부터 타이틀이 열린 뒤의 바다 원화까지 같은 배경 한 장을 쓴다.
+do
+	local artwork = Instance.new("ScreenGui")
+	artwork.Name = "TitleArtwork"
+	artwork.ResetOnSpawn = false
+	artwork.DisplayOrder = -1
+	artwork.IgnoreGuiInset = true
+	artwork.ScreenInsets = Enum.ScreenInsets.None
+	artwork.ClipToDeviceSafeArea = false
+	artwork:SetAttribute("MareOverlay", true)
+	artwork:SetAttribute("MarePersistent", true)
+	local root = Instance.new("Frame")
+	root.Name = "TitleFullBleed"
+	root.Size = UDim2.fromScale(1, 1)
+	root.BackgroundColor3 = Color3.fromRGB(54, 40, 28)
+	root.BorderSizePixel = 0
+	root.ClipsDescendants = true
+	root.Parent = artwork
+	H.titleArtwork, H.titleArtworkRoot = artwork, root
+	artwork.Parent = gui.Parent
+end
+
 -- 월드/저장 데이터는 손대지 않고 서버 응답 직후 기존 시작 메뉴로 넘긴다.
 H.startupCover = Instance.new("Frame")
 H.startupCover.Name = "StartLoading"
@@ -24724,8 +24746,7 @@ titleGui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 titleGui.ClipToDeviceSafeArea = true
 titleGui.Enabled = false
 ;(function()
-	local root = mkBox(titleGui, UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), Color3.fromRGB(54, 38, 27))
-	root.ClipsDescendants = true
+	local root = H.titleArtworkRoot
 	-- [바닥 준비 대기] 원본 표지 배경 위에 상태만 표시한다. 새 화면·우회 로딩 파이프라인은 만들지 않는다.
 	H.portLoadingLabel = Instance.new("TextLabel")
 	H.portLoadingLabel.Name = "PortLoadingMessage"
@@ -24743,7 +24764,7 @@ titleGui.Enabled = false
 	H.portLoadingLabel.ZIndex = 20
 	H.portLoadingLabel.Visible = false
 	corner(H.portLoadingLabel, 7)
-	H.portLoadingLabel.Parent = root
+	H.portLoadingLabel.Parent = titleGui
 	local function showPortLoading()
 		H.portLoadingLabel.Visible = H.portLoadingWanted == true
 			and not player:WaitForChild("PlayerGui"):FindFirstChild("IntroDialog")
@@ -24777,6 +24798,13 @@ titleGui.Enabled = false
 		NumberSequenceKeypoint.new(1, 1),
 	})
 	fade.Parent = shade
+	local function syncArtwork()
+		local showTitle = titleGui.Enabled
+		H.titleArtwork.Enabled = showTitle or H.startupCover ~= nil
+		sea.Visible, shade.Visible = showTitle, showTitle
+	end
+	H.syncTitleArtwork = syncArtwork
+	syncArtwork()
 	local function layout()
 		fade.Rotation = if root.AbsoluteSize.X < root.AbsoluteSize.Y then 270 else 0
 	end
@@ -24793,6 +24821,7 @@ titleGui.Enabled = false
 	end
 	playerGui.ChildAdded:Connect(hideTouch)
 	titleGui:GetPropertyChangedSignal("Enabled"):Connect(function()
+		syncArtwork()
 		local touch = playerGui:FindFirstChild("TouchGui")
 		if not titleGui.Enabled then
 			if touch and previousTouch ~= nil then touch.Enabled = previousTouch end
@@ -24806,14 +24835,9 @@ end)()
 local GOLD = Color3.fromRGB(226, 182, 92)
 local titlePanel = Instance.new("Frame")
 titlePanel.Name = "TitlePanel"
-titlePanel.AnchorPoint = Vector2.new(0, 0.5)
-titlePanel.Position = UDim2.new(0, 14, 0.5, 0)
-titlePanel.Size = UDim2.new(0.58, 0, 1, -28)
-do
-	local lim = Instance.new("UISizeConstraint")
-	lim.MaxSize = Vector2.new(1400, 9999)
-	lim.Parent = titlePanel
-end
+titlePanel.AnchorPoint = Vector2.zero
+titlePanel.Position = UDim2.new()
+titlePanel.Size = UDim2.fromScale(1, 1)
 titlePanel.BackgroundColor3 = COLORS.paper
 titlePanel.BackgroundTransparency = 0
 titlePanel.BorderSizePixel = 0
@@ -25459,6 +25483,21 @@ H.wasTitle = false
 H.titleMenuOpen = false
 H.titleSetupOpen = false -- 이어하기와 새 항해 준비를 같은 화면에서 펼친다.
 H.titleConfirmRestart = false -- 기존 진행 데이터 교체는 출항 버튼 재확인 후에만 진행한다.
+function H.layoutTitlePanel()
+	if not view or newGameMode or H.titleSetupOpen then
+		-- 나라·집안·출항은 팝업이 아니라 전체 안전 영역의 한 페이지로 펼친다.
+		titlePanel.AnchorPoint = Vector2.zero
+		titlePanel.Position = UDim2.new()
+		titlePanel.Size = UDim2.fromScale(1, 1)
+		return
+	end
+	-- 이어하기의 짧은 조작 모음만 전체 원화 위에 배치한다.
+	local portrait = titleGui.AbsoluteSize.Y > titleGui.AbsoluteSize.X
+	titlePanel.AnchorPoint = if portrait then Vector2.new(0.5, 1) else Vector2.new(0, 0.5)
+	titlePanel.Position = if portrait then UDim2.new(0.5, 0, 1, -8) else UDim2.new(0.045, 0, 0.5, 0)
+	titlePanel.Size = if portrait then UDim2.new(0.94, 0, 0.70, 0) else UDim2.new(0.39, 0, 0.80, 0)
+end
+titleGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(H.layoutTitlePanel)
 function H.setTitleMode(on)
 	-- [공중 캐릭터 방지] 서버 스냅샷만 왔다고 3D 항구가 준비된 것은 아니다.
 	local waitingPort = view ~= nil and not inField and sceneSpawn == nil and not on and not H.titleMenuOpen
@@ -25468,14 +25507,7 @@ function H.setTitleMode(on)
 	titlePanel.Visible = titleVisible
 	H.portLoadingWanted = waitingPort and not H.titleMenuOpen
 	if H.showPortLoading then H.showPortLoading() end
-	local currentCamera = workspace.CurrentCamera
-	local screen = if currentCamera then currentCamera.ViewportSize else Vector2.new(1280, 720)
-	local portrait = screen.Y > screen.X
-	titlePanel.AnchorPoint = if portrait then Vector2.new(0.5, 1) else Vector2.new(0, 0.5)
-	local quietCover = view ~= nil and not newGameMode and not H.titleSetupOpen
-	titlePanel.Position = if portrait then UDim2.new(0.5, 0, 1, -8) else UDim2.new(0.045, 0, 0.5, 0)
-	titlePanel.Size = if portrait then UDim2.new(0.94, 0, 0.70, 0)
-		elseif quietCover then UDim2.new(0.39, 0, 0.80, 0) else UDim2.new(0.91, 0, 1, -28)
+	H.layoutTitlePanel()
 	if titleVisible then
 		main.Visible = false
 	elseif H.wasTitle then
@@ -25928,6 +25960,7 @@ task.spawn(function()
 			if H.startupCover then
 				H.startupCover:Destroy()
 				H.startupCover = nil
+				H.syncTitleArtwork()
 			end
 			gui:SetAttribute("StartupStage", "title-ready")
 			return
