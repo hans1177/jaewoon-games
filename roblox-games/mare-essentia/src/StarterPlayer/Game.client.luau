@@ -3309,10 +3309,10 @@ do
 			heading(left, "지금 할 일", "nextstep", 1)
 			mkLabel(left, if q then q.name else featured.text, 23, COLORS.ink, true, 2)
 			if q then mkLabel(left, featured.text, 16, COLORS.ink, false, 3) end
-			local detail = table.concat({ featured.progress or "", featured.block or featured.why or "" }, "\n")
+			local detail = table.concat({ featured.progress or "", featured.why or "" }, "\n")
 			if detail:match("%S") then mkLabel(left, detail, 14, COLORS.muted, false, 4) end
-			local caption = if featured.tab == "explore" and featured.siteId then "탐험 위치 보기"
-				elseif featured.tab == "route" and featured.portId then "목적지 항로 보기" else "목표로 이동"
+			if featured.block then mkLabel(left, "먼저 해결 · " .. featured.block, 15, H.TONE.bad, true, 4) end
+			local caption = H.guideActionLabel(featured)
 			local go = mkButton(left, caption, COLORS.green, UDim2.new(1, 0, 0, 46),
 				function() close(); H.goAdvice(featured.tab, featured) end, true)
 			go.LayoutOrder = 5
@@ -3379,7 +3379,7 @@ do
 			local ratio = if q and (q.amount or 0) > 0 then math.clamp((q.progress or 0) / q.amount, 0, 1) else nil
 			local details = (nextStep.progress or "") .. (if nextStep.block then "\n막힌 조건 · " .. nextStep.block else "")
 			local card = goal(nextStep.text, if details ~= "" then details else nextStep.why, ratio, if nextStep.block then COLORS.red else COLORS.green)
-			local go = mkButton(card, "목표로 이동", COLORS.green, UDim2.new(1, 0, 0, 48), function() close(); H.goAdvice(nextStep.tab, nextStep) end, true)
+			local go = mkButton(card, H.guideActionLabel(nextStep), COLORS.green, UDim2.new(1, 0, 0, 48), function() close(); H.goAdvice(nextStep.tab, nextStep) end, true)
 			go.LayoutOrder = 4
 			todo += 1
 			local alt = nextStep.alternative
@@ -3480,7 +3480,7 @@ do
 				knowledge.LayoutOrder = 5
 			end
 			if step then
-				local action = mkButton(card, if progress >= amount and amount > 0 then "수령 화면 보기" else "이 의뢰 이어가기",
+				local action = mkButton(card, if progress >= amount and amount > 0 then "수령 화면 보기" else H.guideActionLabel(step),
 					COLORS.green, UDim2.new(1, 0, 0, 46), function() close(); H.goAdvice(step.tab, step) end, true)
 				action.LayoutOrder = 4
 			end
@@ -4719,6 +4719,8 @@ local function call(action, payload, harborFieldSite)
 	if result.market then
 		marketList = result.market
 	end
+	local launchFirstStation = result.ok == true and action == "Accept"
+		and type(payload) == "table" and payload.questId == "intro_tavern_2"
 	if result.view then
 		view = result.view
 		if result.ok == true and oldRefit and view.ship and oldRefit.id == view.ship.id and view.refit then
@@ -4759,7 +4761,7 @@ local function call(action, payload, harborFieldSite)
 				end
 				if not completed then table.insert(scenes, sc) end
 			end
-			H.playQuestScenes(scenes)
+			H.playQuestScenes(scenes, launchFirstStation)
 		end
 	end
 	if result.message and result.message ~= "" then
@@ -4777,6 +4779,11 @@ local function call(action, payload, harborFieldSite)
 	end
 	if H.cabinRefresh and H.cabinGui and H.cabinGui.Parent then
 		H.cabinRefresh()
+	end
+	if launchFirstStation and not inField then
+		for _, quest in (view and view.quests and view.quests.active) or {} do
+			if quest.id == "intro_tavern_2" then H.openCabinForFirstStation(); break end
+		end
 	end
 	-- 카드 후보는 기존 결과 장부 또는 사용자가 직접 연 내 카드에서 수령한다. 자동 덱 창은 열지 않는다.
 	-- 주점 대화 결과는 기존 인물 대화창에서 직접 확인한다.
@@ -14471,6 +14478,7 @@ do
 					end
 					local sc = table.remove(pending, 1)
 					local isStart = sc.kind == "start"
+					local firstStation = isStart and sc.questId == "intro_tavern_2"
 					local isChron = sc.kind == "chronicle"
 					local ok, err = pcall(playStory, {
 						id = "quest_" .. tostring(sc.name), title = tostring(sc.name),
@@ -14479,9 +14487,9 @@ do
 						-- [연출씬] 목적지 항로·분위기·길이·수락 도장
 						portId = sc.portId, mood = sc.mood, long = sc.long == true, questKind = sc.kind,
 						lines = if isChron then sc.lines else sentences(tostring(sc.text or "")),
-						choices = { { text = if isChron then "기록을 마친다" elseif isStart then "의뢰 확인" else "일지에 기록", index = 1 } },
+						choices = { { text = if firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "의뢰 확인" else "일지에 기록", index = 1 } },
 						submit = function()
-							return { ok = true, message = if isChron then (tostring(sc.summary or "") .. "\n(서재에서 관찰 노트로 논문을 쓸 수 있어요)") elseif isStart then ("목표: " .. tostring(sc.summary or "")) else "의뢰 일지에 기록했어요." }
+							return { ok = true, message = if firstStation then "동료 한 명의 자리를 정하면 첫 배치 의뢰가 끝나요." elseif isChron then (tostring(sc.summary or "") .. "\n(서재에서 관찰 노트로 논문을 쓸 수 있어요)") elseif isStart then ("목표: " .. tostring(sc.summary or "")) else "의뢰 일지에 기록했어요." }
 						end,
 					})
 					if not ok then warn("[Game] 이야기 재생 오류:", err) end
@@ -15510,7 +15518,10 @@ do
 			-- 납품 진행도는 이미 넘긴 수량이며 전체 화물 또는 현재 보유량과 다르다.
 			if done then return { text = "의뢰 보상 받기 · " .. tostring(pick.name or ""), why = why, tab = "quest", quest = pick, progress = progress } end
 			step = { text = tostring(pick.summary or pick.name or "의뢰 진행하기"), why = why, tab = pick.starterTab or KIND_TAB[pick.kind] or "quest", quest = pick, progress = progress, page = pick.starterPage }
-			if knowledgeStep then
+			if pick.id == "intro_tavern_2" then
+				step.text = "선내 배치창 열기"
+				step.why = "동료를 직책에 배치하거나 지금 배치를 직접 확인해."
+			elseif knowledgeStep then
 				step = knowledgeStep
 				step.quest = pick
 				step.progress = progress .. (if step.progress then " · " .. step.progress else "")
@@ -15590,10 +15601,19 @@ do
 				if best then
 					step.text, step.tab, step.portId, step.page = best.name .. " 조선소에서 완전 수리하기", "route", best.id, nil
 					step.why = "현재 항구는 응급 수리만 가능 · 선체 최대 내구도 필요"
+					if not bestReady then
+						local supplies = math.max(0, (best.supplies or 0) - (ship.supplies or 0))
+						local coal = math.max(0, (best.coal or 0) - (ship.coal or 0))
+						step.block = string.format("조선항까지 보급품 %d개 · 석탄 %d개 부족", supplies, coal)
+					end
 				else
 					step.text, step.tab, step.page = "해도에서 조선항 찾기", "map", nil
 					step.block = "현재 개방된 조선항 항로 없음 · 항해 조건 확인"
 				end
+			elseif pick.kind == "starter_supply" then
+				local missing = math.max(0, (pick.amount or 0) - (ship.supplies or 0))
+				step.text = string.format("보급품 %d개 채우기", missing)
+				step.why = string.format("현재 %d개 · 목표 %d개", ship.supplies or 0, pick.amount or 0)
 			elseif pick.kind == "starter_deck" then
 				step.deck = true
 			elseif pick.kind == "starter_practice" or pick.id == "intro_card_3" then
@@ -16231,7 +16251,7 @@ do
 				warning.Size = UDim2.new(1, 0, 0, 0)
 			end
 			if actionTab then
-				local go = mkButton(card, "▶ 지금 할 일로 가기", COLORS.green, UDim2.new(1, 0, 0, 44), function()
+				local go = mkButton(card, H.guideActionLabel(step), COLORS.green, UDim2.new(1, 0, 0, 44), function()
 					local latest = H.nextStep(q.id)
 					if latest then H.goAdvice(latest.tab, latest) end
 				end, true)
@@ -16248,6 +16268,42 @@ do
 		local g = overlayGui("QuestResult", 72)
 		local graduation = d.receipt and d.receipt.starterGraduation
 		local chapterEnd = d.chapterEnd == true or graduation ~= nil
+		local firstStation = d.id == "intro_tavern_2"
+		local nextGuild
+		if firstStation then
+			for _, quest in (view and view.quests and view.quests.available) or {} do
+				if quest.id == "intro_guild_1" then nextGuild = quest; break end
+			end
+		end
+		local discovery = d.field and d.receipt and d.receipt.discovery
+		local escort = d.naval and d.escort
+		local navalFailure = d.naval and (d.naval.outcome == "b" or (escort and escort.status == "failed"))
+		local outcomeText, outcomeAction
+		if nextGuild then
+			outcomeAction = { label = "길드 서기에게 가기", tab = "market", step = {quest = nextGuild} }
+		elseif discovery then
+			outcomeText = "발견 기록에 추가 · " .. tostring(discovery.name)
+			outcomeAction = { label = "발견 도감 열기", tab = "codex", cardId = discovery.id }
+		elseif d.field then
+			outcomeText = "새 발견 없음 · 현장 조사 종료"
+			local retry
+			for _, site in (view and view.sites) or {} do
+				if site.id == d.id and site.unlocked and (site.left or 0) > 0 then retry = site.id; break end
+			end
+			outcomeAction = { label = if retry then "같은 탐험지 보기" else "탐험 목록 보기", tab = "explore",
+				step = if retry then {siteId = retry} else {} }
+		elseif escort then
+			if escort.status == "saved" then
+				outcomeText = string.format("상선 호위 완료 · 남은 상선 내구 %d/%d", escort.hull or 0, escort.maxHull or 0)
+			elseif escort.status == "failed" then
+				local reason = if (escort.hull or 0) <= 0 then "호위 상선 침몰"
+					elseif d.naval.outcome == "fled" then "호위 중 후퇴" else "해적을 격퇴하지 못함"
+				outcomeText = "호위 실패 · " .. reason
+			end
+		elseif navalFailure then
+			outcomeText = "해전 패배 · 수리와 승조원 보급 상태 확인"
+		end
+		if navalFailure then outcomeAction = {label = "선체 정비 보기", tab = "yard", step = {}} end
 		local chapterTitle = if graduation == "all" then "신임 선장 전체 입문 과정" elseif graduation == "basic" then "신임 선장 기본 항해 과정" else d.chapter
 		local grade = if d.id then math.clamp(math.floor(tonumber(d.grade) or 1), 1, 5) else 0
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
@@ -16286,7 +16342,7 @@ do
 		lim.MaxSize = Vector2.new(680, 640)
 		lim.Parent = shell
 		local st = Instance.new("UIStroke")
-		st.Color = tone
+		st.Color = if navalFailure then H.TONE.bad else tone
 		st.Thickness = if grade >= 4 or chapterEnd then 5 else 3
 		st.Parent = shell
 		local pad = Instance.new("UIPadding")
@@ -16320,7 +16376,7 @@ do
 			end
 		end
 		local chapterArt = if chapterEnd then AssetIds["CardArt/ui_banner_chapter"] else nil
-		local heading = if d.boss then "보스 격파 · " .. tostring(d.name) elseif d.naval then (if d.naval.outcome == "a" then "해전 승리" elseif d.naval.outcome == "b" then "해전 패배" elseif d.naval.outcome == "fled" then "후퇴 성공" else "해전 무승부") .. " · " .. tostring(d.name) elseif d.field then "탐험 귀환 · " .. tostring(d.name) elseif chapterEnd then tostring(chapterTitle) .. (if graduation then " 수료!" else " 완료!") elseif d.name == "지난 이야기" then "지난 이야기" else "의뢰 완료 · " .. tostring(d.name)
+		local heading = if d.boss then "보스 격파 · " .. tostring(d.name) elseif d.naval then (if d.naval.outcome == "a" then "해전 승리" elseif d.naval.outcome == "b" then "해전 패배" elseif d.naval.outcome == "fled" then "후퇴 성공" else "해전 무승부") .. " · " .. tostring(d.name) elseif d.field then "탐험 귀환 · " .. tostring(d.name) elseif firstStation then "선원 배치 확인 · " .. tostring(d.name) elseif chapterEnd then tostring(chapterTitle) .. (if graduation then " 수료!" else " 완료!") elseif d.name == "지난 이야기" then "지난 이야기" else "의뢰 완료 · " .. tostring(d.name)
 		if chapterArt then
 			local banner = Instance.new("ImageLabel")
 			banner.Name = "ChapterCompletionBanner"
@@ -16392,6 +16448,14 @@ do
 		if d.naval then
 			local report = d.naval
 			body.Text ..= string.format("\n기함 내구도 %d → %d\n승조원 %d → %d", report.hullBefore, report.hullAfter, report.crewBefore, report.crewAfter)
+		end
+		if outcomeText then
+			local status = mkLabel(box, outcomeText, 17, if navalFailure then H.TONE.bad
+				elseif discovery or (escort and escort.status == "saved") then Color3.fromRGB(45, 92, 55)
+				else Color3.fromRGB(109, 81, 55), true, 2)
+			status.Name = "QuestVerifiedOutcome"
+			status.Size = UDim2.new(1, 0, 0, 0)
+			status.TextXAlignment, status.TextWrapped = Enum.TextXAlignment.Center, true
 		end
 		-- [보상 장부] 기존 서버 지급 영수증을 표시한다. 클라이언트는 지급하지 않는다.
 		if d.id or d.naval then
@@ -16585,9 +16649,15 @@ do
 		local hint = mkLabel(box, if graduation == "all" then "모든 입문 의뢰를 마쳤어. 이제 자유롭게 세계를 항해해." elseif graduation == "basic" then "기본 항해 수료! 카드 대결·연구·함대전 등 심화 의뢰를 이어 갈 수 있어." elseif d.boss then "카드 보상은 기존 카드 메뉴에서 확인해 줘." elseif d.naval then "전투 정산이 완료됐어." elseif chapterEnd and d.hasNext then "다음 장은 일지에서 확인해 줘." elseif chapterEnd then "이야기의 결말을 항해 일지에 남겼어요." elseif d.nextName then "다음 이야기: " .. tostring(d.nextName) elseif d.hasNext then "다음 이야기의 선택지를 일지에서 확인해 줘." else "일지에서 다시 확인할 수 있어.", 18, Color3.fromRGB(110, 96, 76), false, 20)
 		hint.Size = UDim2.new(1, 0, 0, 0)
 		hint.TextXAlignment = Enum.TextXAlignment.Center
-		local epic = chapterEnd or grade >= 4
-		if not reduced and H.cinemaBars and (epic or grade == 3) then H.cinemaBars(g, if epic then 2.8 else 1.4) end
-		Sfx.play(if epic then "sfx_fanfare" else "sfx_bell", if epic then 0.55 else 0.35, 1, "sfx_card_coin")
+		local epic = not navalFailure and (chapterEnd or grade >= 4)
+		if not reduced and not navalFailure and H.cinemaBars and (epic or grade == 3) then H.cinemaBars(g, if epic then 2.8 else 1.4) end
+		if navalFailure then
+			Sfx.play("sfx_error", 0.42, 0.86, "sfx_click")
+		elseif discovery then
+			Sfx.play("sfx_event_discovery", 0.44, 1, "sfx_bell")
+		else
+			Sfx.play(if epic then "sfx_fanfare" elseif firstStation or (escort and escort.status == "saved") then "sfx_contract_stamp" else "sfx_bell", if epic then 0.55 else 0.35, 1, "sfx_card_coin")
+		end
 		local sc = Instance.new("UIScale")
 		sc.Scale = if reduced then 1 elseif epic then 0.88 else 0.97
 		sc.Parent = shell
@@ -16610,11 +16680,28 @@ do
 			closed = true
 			if g.Parent then g:Destroy() end
 		end
-		local confirm = mkButton(shell, "확인", COLORS.gold, UDim2.new(1, -36, 0, 48), close, true)
+		local confirm = mkButton(shell, "확인", if outcomeAction then COLORS.leather else COLORS.gold,
+			if outcomeAction then UDim2.new(0.32, -15, 0, 48) else UDim2.new(1, -36, 0, 48), close, true)
 		confirm.Name = "QuestRewardConfirm"
 		confirm.AnchorPoint = Vector2.new(0.5, 1)
-		confirm.Position = UDim2.new(0.5, 0, 1, -11)
-		confirm.TextSize = 22
+		confirm.Position = UDim2.new(if outcomeAction then 0.18 else 0.5, 0, 1, -11)
+		confirm.TextSize = if outcomeAction then 17 else 22
+		if outcomeAction then
+			local nextBtn = mkButton(shell, outcomeAction.label, COLORS.gold, UDim2.new(0.63, -18, 0, 48), function()
+				if closed then return end
+				close()
+				if outcomeAction.cardId then
+					openTab("codex")
+					for _, card in (view and view.codex and view.codex.cards) or {} do
+						if card.id == outcomeAction.cardId and card.found then H.showCardDetail(card); break end
+					end
+				else
+					H.goAdvice(outcomeAction.tab, outcomeAction.step)
+				end
+			end, true)
+			nextBtn.Name, nextBtn.AnchorPoint = "QuestNextCommission", Vector2.new(1, 1)
+			nextBtn.Position = UDim2.new(1, -14, 1, -11)
+		end
 	end
 
 	-- 새로 끝난 퀘스트 감지(첫 화면은 기준선) → 결과 장면을 차례로
@@ -16632,7 +16719,7 @@ do
 			table.insert(fresh, bossReward)
 		elseif type(report) == "table" then
 			table.insert(fresh, {
-				name = naval.enemy or "해전", naval = report, rewardCareer = "battle",
+				name = naval.enemy or "해전", naval = report, escort = naval.escort, rewardCareer = "battle",
 				ending = navalMessage or "",
 			})
 		end
@@ -21847,7 +21934,7 @@ function RENDERERS.quest()
 				if q.progress >= q.amount then
 					table.insert(buttons, { text = "보상 받기", color = COLORS.green, onClick = function() call("Claim", { questId = q.id }) end })
 				else
-					table.insert(buttons, { text = "목표로 이동", color = COLORS.green, onClick = function()
+					table.insert(buttons, { text = if q.id == "intro_tavern_2" then "선내 배치창 열기" else "목표로 이동", color = COLORS.green, onClick = function()
 						local step = H.nextStep(q.id)
 						if step then H.goAdvice(step.tab, step) end
 					end })
@@ -26013,11 +26100,12 @@ function render()
 			local sub = (if accepted then string.format("%d/%d · ", math.min(q.progress, q.amount), q.amount) else q.name .. "\n") .. q.summary
 			if not accepted then sub ..= "\n보상 " .. tostring(q.rewardCoins) .. "코인" end
 			add(function()
-				local row = mkRow(content, title, sub, {{ text = if ready then "보상 받기" elseif accepted then "목표로 이동" else "의뢰 받기", color = COLORS.green, onClick = function()
+				local row = mkRow(content, title, sub, {{ text = if ready then "보상 받기" elseif q.id == "intro_tavern_2" then (if accepted then "선내 배치창 열기" else "수락하고 배치창 열기") elseif accepted then "목표로 이동" else "의뢰 받기", color = COLORS.green, onClick = function()
 					if ready then call("Claim", { questId = q.id })
 					elseif accepted then
 						local step = H.nextStep(q.id)
 						if step then H.goAdvice(step.tab, step) end
+					elseif q.id == "intro_tavern_2" then H.guideQuestAction("Accept", { questId = q.id })
 					else call("Accept", { questId = q.id }) end
 				end }}, 140)
 				row.Name = "StarterCommission"
@@ -26210,7 +26298,14 @@ function H.openCabinTalk()
 	show()
 end
 
+function H.openCabinForFirstStation()
+	H.cabinGuideQuestId = "intro_tavern_2"
+	H.openCabin()
+end
+
 function H.openCabin()
+	local guideQuestId = H.cabinGuideQuestId
+	H.cabinGuideQuestId = nil
 	if H.cabinGui then
 		H.cabinGui:Destroy()
 		H.cabinGui = nil
@@ -26357,7 +26452,13 @@ function H.openCabin()
 		local wide = W >= 760
 		local landscape = W > root.AbsoluteSize.Y
 		local compact = landscape and root.AbsoluteSize.Y < 510
-		local mapY = 126
+		local firstLesson = false
+		if guideQuestId == "intro_tavern_2" then
+			for _, quest in (view.quests and view.quests.active) or {} do
+				if quest.id == guideQuestId then firstLesson = true; break end
+			end
+		end
+		local mapY = 126 + (if firstLesson then 52 else 0)
 		root.ScrollingEnabled = true
 		local jobs = require(Shared:WaitForChild("JobSkills"))
 		local members, currentSeats, supportOrder = {}, {}, {}
@@ -26369,11 +26470,24 @@ function H.openCabin()
 				supportOrder[c.id] = supportCount
 			end
 		end
+		local confirmedSeat
 		for _, st in v.stations do
 			if st.seatId then
+				local crew = members[st.seatId]
+				if not confirmedSeat and crew and crew.joined then confirmedSeat = st end
 				currentSeats[st.seatId] = st.name
 				filled += 1
 				if st.matched then matched += 1 end
+			end
+		end
+		if firstLesson and not confirmedSeat and not selected and not pendingStation and not autoPreview then
+			local suggested = require(Shared:WaitForChild("Specialties")).CompanionStation
+			for _, crew in v.list do
+				local seat = suggested[crew.id]
+				if crew.joined and seat and v.stationPreviews and v.stationPreviews[crew.id] and v.stationPreviews[crew.id][seat] then
+					selected, pendingStation = crew.id, seat
+					break
+				end
 			end
 		end
 		local selectedMember = selected and members[selected]
@@ -26381,7 +26495,8 @@ function H.openCabin()
 		local preview = if autoPreview and recommendation then recommendation.changes else selectedMember and pendingStation and v.stationPreviews and v.stationPreviews[selected] and v.stationPreviews[selected][pendingStation]
 
 		-- 윗줄
-		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, 110), COLORS.paper)
+		local headerHeight = 110
+		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, headerHeight + (if firstLesson then 52 else 0)), COLORS.paper)
 		corner(top, 6)
 		local title = mkLabel(top, "선장실 · " .. sh.name, 19, Color3.fromRGB(50, 36, 24), true)
 		title.Position = UDim2.fromOffset(12, 6)
@@ -26410,6 +26525,23 @@ function H.openCabin()
 		for i, station in actions do
 			local button = mkButton(top, station[1], COLORS.leather, UDim2.new(1/3, -12, 0, 44), station[2], true)
 			button.Position = UDim2.new((i - 1) / 3, 6, 0, 60)
+		end
+
+		if firstLesson then
+			local text = if confirmedSeat then tostring(confirmedSeat.seatName or "동료") .. " · " .. confirmedSeat.name .. " 배치 확인"
+				elseif selectedMember then selectedMember.name .. "의 추천 자리 확인 후 ‘배치 확정’" else "동료와 직책을 골라 배치해야 완료돼요."
+			local hint = mkLabel(top, text, 14, INK, true)
+			hint.Name = "FirstStationGuide"
+			hint.Position, hint.Size = UDim2.fromOffset(10, headerHeight), UDim2.new(1, if confirmedSeat then -162 else -20, 0, 46)
+			hint.AutomaticSize, hint.TextWrapped = Enum.AutomaticSize.None, true
+			if confirmedSeat then
+				local btn = mkButton(top, "이 배치로 완료", COLORS.green, UDim2.fromOffset(144, 44), function()
+					local response = H.guideQuestAction("ConfirmFirstStation", { companionId = confirmedSeat.seatId, station = confirmedSeat.id })
+					if response and response.ok then close() end
+				end, true)
+				btn.Name = "ConfirmFirstStation"
+				btn.Position = UDim2.new(1, -151, 0, headerHeight + 2)
+			end
 		end
 
 		-- The art never bakes in portraits, labels or connector lines.
@@ -26643,7 +26775,12 @@ function H.openCabin()
 			local apply = mkButton(summary, "배치 확정", COLORS.green, UDim2.new(0.5, -15, 0, 48), function()
 				local id, stationId, useAuto = selected, pendingStation, autoPreview
 				selected, pendingStation, autoPreview = nil, nil, false
-				if useAuto then call("AutoStations", { mode = recommendMode }) else call("Station", { companionId = id, station = stationId }) end
+				if useAuto then
+					call("AutoStations", { mode = recommendMode })
+				else
+					local response = call("Station", { companionId = id, station = stationId })
+					if firstLesson and response and response.ok then close() end
+				end
 			end, true)
 			apply.Position = UDim2.fromOffset(10, y)
 			local cancel = mkButton(summary, "취소", COLORS.leather, UDim2.new(0.5, -15, 0, 48), function()
@@ -26897,8 +27034,24 @@ function H.openCabin()
 	build()
 end
 
+-- 길잡이는 목적지만 아니라 다음에 열릴 조작 화면을 버튼에 표시한다.
+function H.guideActionLabel(step)
+	local tab, quest = step.tab, step.quest
+	if quest then
+		if (quest.progress or 0) >= (quest.amount or math.huge) then return "보상 화면 열기" end
+		if quest.id == "intro_tavern_2" then return "선내 배치창 열기" end
+		if quest.kind == "starter_supply" then return "보급 창 열기" end
+	end
+	if step.deck then return "덱 편집 열기" end
+	if step.cardBattle then return "카드 대결 창 열기" end
+	if tab == "route" and step.portId then return "목적지 항로 보기" end
+	if tab == "explore" and step.siteId then return "탐험 위치 보기" end
+	if tab == "trade" and step.goodId then return "교역품 확인" end
+	return "목표로 이동"
+end
+
 -- [방문 단일화] 조언 바로가기도 주점과 같은 시설 책을 연다.
-function H.goAdvice(tab, step)
+function H.openGuideDestination(tab, step)
 	H.hideBubble()
 	menuToggle.Visible = false
 	if tab == "scholar" and step and step.knowledgeCardId then
@@ -26923,7 +27076,7 @@ function H.goAdvice(tab, step)
 	if tab == "crew" and step and step.page == "station" and step.quest
 		and (step.quest.kind == "starter_station" or step.quest.kind == "starter_support") then
 		openTab("crew", nil, nil, "station", true)
-		H.openCabin()
+		if step.quest.id == "intro_tavern_2" then H.openCabinForFirstStation() else H.openCabin() end
 		return
 	end
 	if step and tab == "gwent" and (step.deck or step.cardBattle) and H.openDeck then
@@ -26952,6 +27105,56 @@ function H.goAdvice(tab, step)
 		end
 	end
 	openTab(tab, nil, nil, step and step.page, step ~= nil)
+end
+
+-- 길잡이 카드나 배치창의 같은 입력이 연달아 와도 한 번만 처리한다.
+function H.guideQuestAction(action, payload)
+	if H.guideQuestBusy then return nil end
+	H.guideQuestBusy = true
+	local ok, result = pcall(call, action, payload)
+	H.guideQuestBusy = false
+	if not ok then warn("[Mare] 길잡이 의뢰 요청 실패:", result); return nil end
+	return result
+end
+
+function H.guideLanding(tab, step)
+	local target
+	if tab == "crew" and step.page == "station" and H.cabinGui and H.cabinGui.Parent then
+		target = H.cabinGui:FindFirstChild("ConfirmFirstStation", true)
+			or H.cabinGui:FindFirstChild("FirstStationGuide", true)
+	end
+	if not target then target = H.tabStrip:FindFirstChild("FacilityTab_" .. currentTab) end
+	if not target or not target:IsA("GuiObject") or not target.Visible then return end
+	local old = target:FindFirstChild("GuideLanding")
+	if old then old:Destroy() end
+	local focus = Instance.new("Frame")
+	focus.Name, focus.Size, focus.BackgroundTransparency = "GuideLanding", UDim2.fromScale(1, 1), 1
+	focus.Active, focus.Selectable, focus.ZIndex = false, false, target.ZIndex + 2
+	focus.Parent = target
+	corner(focus, 6)
+	local border = Instance.new("UIStroke")
+	border.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	border.Color, border.Thickness, border.Transparency = UI_BRASS, 2, 0.16
+	border.Parent = focus
+	local reduced = game:GetService("GuiService").ReducedMotionEnabled
+	if not reduced then
+		game:GetService("TweenService"):Create(border, TweenInfo.new(0.55, Enum.EasingStyle.Quad), {Transparency = 1}):Play()
+	end
+	task.delay(0.60, function() if focus.Parent then focus:Destroy() end end)
+end
+
+function H.goAdvice(tab, step)
+	if not step then return H.openGuideDestination(tab, nil) end
+	local key = table.concat({tostring(tab), tostring(step.quest and step.quest.id or ""), tostring(step.page or ""),
+		tostring(step.siteId or step.portId or step.goodId or step.techId or step.cardId or step.knowledgeCardId or step.warId or ""),
+		if step.deck then "deck" elseif step.cardBattle then "battle" else ""}, ":")
+	if H.guideJumpBusy or (H.guideJumpKey == key and os.clock() - (H.guideJumpAt or 0) < 0.65) then return end
+	H.guideJumpBusy = true
+	local ok, err = pcall(H.openGuideDestination, tab, step)
+	H.guideJumpBusy = false
+	if not ok then warn("[Mare] 길잡이 화면 이동 실패:", err); return end
+	H.guideJumpKey, H.guideJumpAt = key, os.clock()
+	H.guideLanding(tab, step)
 end
 
 openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
