@@ -2667,7 +2667,9 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         "digest": "70eab22c79ce1d6ab45f110401d2c52151f3b449b1e5167e7199158285a8e296",
         "original": "roblox-games/mare-essentia/assets/naval/sea_north_sea_far.glb",
         "originalDigest": "d0f6450811adf493c1975a0c48ca6f471cf98dd1981889f5c832120800697edb"
-      }
+      },
+      "field_bergen_ice_edge.glb": {"digest":"658fdfee4f6d6dda03b629494494ed4e3791123a2bc2e7ddfe05a656f1f51a68","originals":[{"path":"roblox-games/mare-essentia/assets/naval/sea_baltic_near.glb","digest":"a485f55f86841610e276fe4e748e8d5978491c763a284d16a270651137601329","blob":"1953ccd564d5f2547f58c2357f442bb0230ef1a4","license":"PROJECT_ORIGINAL_ART"}]},
+      "field_uppsala_mounds.glb": {"digest":"689370a8e8a7983123137fc662059d54ac5023ebe2309c4b5f2964ea80a5a232","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_boyne_valley.glb","digest":"eff9785008c689e762b5b81a9492f253e4bc1798fc89526bf8db6af92ee4a3e1","blob":"21131d33c37731a3db0247e6f457a1b68405413f","license":"PROJECT_ORIGINAL_ART"}]}
     };
     const approvedFieldDerivative = kind === 'Terrain' && Object.hasOwn(ownerFieldDerivatives, f) ? ownerFieldDerivatives[f] : null;
     let sourceLicense = null;
