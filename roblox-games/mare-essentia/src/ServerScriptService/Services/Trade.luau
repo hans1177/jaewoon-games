@@ -174,7 +174,7 @@ return function(D: any, S: any)
 	end
 
 	-- [교역 미니게임] 기존 흥정 기회·거래 정산 유지. 리듬·상품 포획·무한계단을 서버에서 출제.
-	local HAGGLE_GAMES = { "rhythm", "capture", "timing", "puzzle" }
+	local HAGGLE_GAMES = { "rhythm", "capture", "reel" }
 	local function haggleState(state)
 		local h = state.haggle
 		if not h or h.portId ~= state.portId then
@@ -187,18 +187,8 @@ return function(D: any, S: any)
 	local function makeHagglePending(goodId, ctx)
 		local started = if ctx.now then ctx.now() else os.time()
 		local game = HAGGLE_GAMES[math.clamp(math.floor(ctx.rng() * #HAGGLE_GAMES) + 1, 1, #HAGGLE_GAMES)]
-		if game == "timing" then
-			return { goodId = goodId, game = game, started = started, duration = 15, countdown = 2,
-				marks = { 4.5, 8.5, 12.5 }, grades = {}, sequence = 0 }
-		elseif game == "puzzle" then
-			local pieces = { 1, 2, 3, 4 }
-			for i = 4, 2, -1 do
-				local j = math.clamp(math.floor(ctx.rng() * i) + 1, 1, i)
-				pieces[i], pieces[j] = pieces[j], pieces[i]
-			end
-			if pieces[1] == 1 and pieces[2] == 2 and pieces[3] == 3 and pieces[4] == 4 then pieces[1], pieces[4] = pieces[4], pieces[1] end
-			return { goodId = goodId, game = game, started = started, duration = 28, countdown = 0,
-				pieces = pieces, moves = 0, sequence = 0 }
+		if game == "reel" then
+			return { goodId = goodId, game = game, started = started, duration = 20, countdown = 0, sequence = 0 }
 		end
 		if game == "capture" then
 			local pool = {}
@@ -332,33 +322,23 @@ return function(D: any, S: any)
 	function handlers.HaggleBoardInput(state, p, ctx)
 		local h = state.haggle
 		local pend = h and h.portId == state.portId and h.pending
-		if not pend or pend.goodId ~= p.goodId or (pend.game ~= "timing" and pend.game ~= "puzzle") then
-			return false, "진행 중인 게임이 없어요"
+		if not pend or pend.game ~= "reel" or pend.goodId ~= p.goodId then
+			return false, "진행 중인 회전판이 없어요"
 		end
-		local elapsed = (if ctx.now then ctx.now() else os.time()) - pend.started
-		if elapsed < pend.countdown or elapsed > pend.duration or pend.solvedAt then return false, "입력 시간이 아니에요" end
-		local seq = p.seq
-		if type(seq) ~= "number" or seq ~= pend.sequence + 1 then return false, "이미 처리된 조작이에요" end
-		if pend.game == "timing" then
-			local slot = p.slot
-			if type(slot) ~= "number" or slot % 1 ~= 0 or not pend.marks[slot] or pend.grades[slot] ~= nil then
-				return false, "이미 멈춘 칸이에요"
-			end
-			local miss = math.abs(elapsed - pend.marks[slot])
-			if miss > 1.6 then return false, "이 칸의 차례가 아니에요" end
-			pend.grades[slot] = if miss <= 0.23 then 2 elseif miss <= 0.51 then 1 else 0
+		local now = if ctx.now then ctx.now() else os.time()
+		if now < pend.started or now > pend.started + pend.duration or pend.reelGrade ~= nil
+			or p.seq ~= pend.sequence + 1 then return false, "입력 시간이 아니에요" end
+		if p.action == "spin" and pend.reelAt == nil and now <= pend.started + pend.duration - T.REEL_DURATION then
+			pend.reelAt = now
+		elseif p.action == "stop" and pend.reelAt and now >= pend.reelAt + T.REEL_INPUT_START then
+			local elapsed = now - pend.reelAt
+			pend.reelGrade = T.reelGrade(elapsed)
+			pend.reelStop = math.min(elapsed, T.REEL_DURATION)
 		else
-			local from, to = p.from, p.to
-			if type(from) ~= "number" or type(to) ~= "number" or from % 1 ~= 0 or to % 1 ~= 0
-				or from == to or pend.moves >= 12 or not pend.pieces[from] or not pend.pieces[to] then
-				return false, "바꿀 두 조각을 골라 주세요"
-			end
-			pend.pieces[from], pend.pieces[to] = pend.pieces[to], pend.pieces[from]
-			pend.moves += 1
-			if pend.pieces[1] == 1 and pend.pieces[2] == 2 and pend.pieces[3] == 3 and pend.pieces[4] == 4 then pend.solvedAt = elapsed end
+			return false, "지금은 레버를 조작할 수 없어요"
 		end
-		pend.sequence = seq
-		return true, "", { pieces = pend.pieces and table.clone(pend.pieces), moves = pend.moves, grades = pend.grades and table.clone(pend.grades), solved = pend.solvedAt ~= nil }
+		pend.sequence = p.seq
+		return true, "", { reelAt = pend.reelAt, stop = pend.reelStop, grade = pend.reelGrade }
 	end
 
 	function handlers.HagglePlay(state, p, ctx)
@@ -369,15 +349,8 @@ return function(D: any, S: any)
 		h.tried[pend.goodId] = true
 		local elapsed = if pend.started then math.max(0, (if ctx.now then ctx.now() else os.time()) - pend.started) else math.huge
 		local pct = 0
-		if pend.game == "timing" and elapsed >= pend.duration and elapsed <= pend.duration + 5 then
-			local hits, perfect = 0, 0
-			for _, grade in pend.grades do
-				if grade > 0 then hits += 1 end
-				if grade == 2 then perfect += 1 end
-			end
-			pct = if perfect == 3 then 12 elseif hits == 3 then 8 elseif hits == 2 then 4 else 0
-		elseif pend.game == "puzzle" and pend.solvedAt and elapsed <= pend.duration + 5 then
-			pct = if pend.moves <= 3 and pend.solvedAt <= 12 then 12 elseif pend.moves <= 6 then 8 else 4
+		if pend.game == "reel" and pend.reelGrade ~= nil and elapsed <= pend.duration + 5 then
+			pct = pend.reelGrade
 		elseif pend.game == "rhythm" and elapsed >= pend.duration and elapsed <= pend.duration + 5 then
 			local score, combo, best = 0, 0, 0
 			for i = 1, #pend.notes do

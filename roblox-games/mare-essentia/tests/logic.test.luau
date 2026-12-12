@@ -5968,7 +5968,7 @@ local function testHaggleGames()
 		local T: any = D.TradeMath
 		local st = newState()
 		local first = true
-		local c = { rng = function() if first then first = false; return 0.3 end; return 0.75 end, now = function() return now end, market = S.MarketClass.new() }
+		local c = { rng = function() if first then first = false; return 0.5 end; return 0.75 end, now = function() return now end, market = S.MarketClass.new() }
 		now = 1000
 		check("상품 포획 시작", trade.HaggleStart(st, { goodId = goodId, game = "rhythm" }, c))
 		local pend: any = st.haggle.pending
@@ -6010,33 +6010,31 @@ local function testHaggleGames()
 	end
 	do
 		local st = newState()
-		local c = { rng = function() return 0.5 end, now = function() return now end, market = S.MarketClass.new() }
+		local c = { rng = function() return 0.99 end, now = function() return now end, market = S.MarketClass.new() }
 		now = 1000
-		check("세 칸 시도", trade.HaggleStart(st, { goodId = goodId, game = "stairs" }, c))
+		check("회전판 시도", trade.HaggleStart(st, { goodId = goodId, game = "stairs" }, c))
 		local pend = st.haggle.pending
-		check("세 칸 실제 출제", pend.game == "timing")
-		check("세 칸 준비 중 입력 거부", not trade.HaggleBoardInput(st, { goodId = goodId, seq = 1, slot = 1 }, c))
-		for index, mark in pend.marks do
-			now = pend.started + mark
-			check("세 칸 정확 판정", trade.HaggleBoardInput(st, { goodId = goodId, seq = index, slot = index }, c))
-			check("세 칸 입력 재전송 거부", not trade.HaggleBoardInput(st, { goodId = goodId, seq = index, slot = index }, c))
-		end
-		now = pend.started + pend.duration + 0.4
-		check("세 칸 완료 12% 할인", trade.HagglePlay(st, { goodId = goodId }, c) and st.haggle.deal and math.abs(st.haggle.deal.mult - 0.88) < 0.001)
+		check("회전판 서버 출제", pend.game == "reel")
+		check("회전 전 정지 거부", not trade.HaggleBoardInput(st, { goodId = goodId, seq = 1, action = "stop" }, c))
+		check("레버 회전 시작", trade.HaggleBoardInput(st, { goodId = goodId, seq = 1, action = "spin" }, c))
+		check("레버 재전송 거부", not trade.HaggleBoardInput(st, { goodId = goodId, seq = 1, action = "spin" }, c))
+		check("정지 가능 시각 전 입력 거부", not trade.HaggleBoardInput(st, { goodId = goodId, seq = 2, action = "stop" }, c))
+		now = pend.reelAt + 3
+		local ok, _, board = trade.HaggleBoardInput(st, { goodId = goodId, seq = 2, action = "stop" }, c)
+		check("판정선 정확 정지", ok and board and board.grade == 12)
+		check("회전판 완료 12% 할인", trade.HagglePlay(st, { goodId = goodId }, c) and st.haggle.deal and math.abs(st.haggle.deal.mult - 0.88) < 0.001)
+		check("회전판 중복 정산 거부", not trade.HagglePlay(st, { goodId = goodId }, c))
 	end
 	do
 		local st = newState()
 		local c = { rng = function() return 0.99 end, now = function() return now end, market = S.MarketClass.new() }
 		now = 1000
-		check("그림 퍼즐 시도", trade.HaggleStart(st, { goodId = goodId, game = "stairs" }, c))
-		local pend = st.haggle.pending
-		check("그림 퍼즐 실제 출제", pend.game == "puzzle" and #pend.pieces == 4 and pend.pieces[1] ~= 1)
-		now += 5
-		check("같은 조각 입력 거부", not trade.HaggleBoardInput(st, { goodId = goodId, seq = 1, from = 1, to = 1 }, c))
-		local ok, _, snapshot = trade.HaggleBoardInput(st, { goodId = goodId, seq = 1, from = 1, to = 4 }, c)
-		check("퍼즐 마무리 입력", ok and snapshot and snapshot.solved and snapshot.moves == 1)
-		check("퍼즐 완성 12% 할인", trade.HagglePlay(st, { goodId = goodId }, c) and st.haggle.deal and math.abs(st.haggle.deal.mult - 0.88) < 0.001)
-		check("퍼즐 중복 정산 거부", not trade.HagglePlay(st, { goodId = goodId }, c))
+		check("회전판 실패 시도", trade.HaggleStart(st, { goodId = goodId }, c))
+		check("실패 회전 시작", trade.HaggleBoardInput(st, { goodId = goodId, seq = 1, action = "spin" }, c))
+		now += 3.55
+		local ok, _, board = trade.HaggleBoardInput(st, { goodId = goodId, seq = 2, action = "stop", grade = 12 }, c)
+		check("판정선 바깥 0% 할인", ok and board and board.grade == 0)
+		check("회전판 클라이언트 할인 위조 거부", not trade.HagglePlay(st, { goodId = goodId, pct = 12 }, c) and not st.haggle.deal)
 	end
 end
 testHaggleGames()
