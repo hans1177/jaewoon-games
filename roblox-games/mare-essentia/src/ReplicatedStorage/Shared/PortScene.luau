@@ -9793,6 +9793,33 @@ function PortScene.build(info, onFacility)
 								local terraceAt = summit + Vector3.new(math.min(keepWidth * 0.48, cliffSize.X * 0.22), -cliffSize.Y * 0.16, 0)
 								local terrace = importedModel(folder, "Castle", "stairs-stone", terraceAt, math.min(keepWidth * 0.44, 12), false)
 								if terrace then terrace.Name = "HarborDistantStoneTerrace" end
+								-- 기존 이베리아 주택용 공용 원본으로 원경 주거 실루엣을 구성한다.
+								-- 별도 경제 주택이나 보행 구역이 아니며 전용 주택으로 사칭하지 않는다.
+								if AssetIds["Town/house"] and AssetIds["Castle/wall-half"]
+									and cliffSize.X >= 48 and cliffSize.Z >= 32 then
+									for row = 1, (if UserInputService.TouchEnabled then 1 else 2) do
+										local houseWidth = math.min(10, cliffSize.Z * 0.19)
+										local at = Vector3.new(cliffBox.Position.X + cliffSize.X * (0.21 + row * 0.07),
+											summit.Y - cliffSize.Y * (0.17 + row * 0.12),
+											cliffBox.Position.Z + (if row == 1 then -1 else 1) * cliffSize.Z * 0.24)
+										local retaining = importedModel(folder, "Castle", "wall-half",
+											at - Vector3.new(0, 3, 0), houseWidth * 1.25, false)
+										if retaining then
+											local box, extent = retaining:GetBoundingBox()
+											local home = importedModel(folder, "Town", "house",
+												Vector3.new(box.Position.X, box.Position.Y + extent.Y * 0.5, box.Position.Z),
+												math.min(houseWidth, math.min(extent.X, extent.Z) * 0.9), false,
+												style.walls[(row - 1) % #style.walls + 1])
+											if home then
+												home.Name = "HarborDistantTerraceHouse"
+												uniformMaterial(home, style)
+												retaining.Name = "HarborDistantTerraceWall"
+											else
+												retaining:Destroy()
+											end
+										end
+									end
+								end
 							end
 						end
 					end
@@ -12702,7 +12729,11 @@ function PortScene.build(info, onFacility)
 			if not entry.light:IsDescendantOf(folder) then
 				table.remove(lights, index)
 			else
-				entry.light.Brightness = entry.brightness * (0.16 + 2.15 * night + dusk * 0.55)
+				entry.light.Brightness = entry.brightness * (0.16 + 2.15 * night)
+				-- 부두 등불만 해질녘에 먼저 켜고 일반 주택 창문의 기존 주야 밝기는 유지한다.
+				if entry.light:FindFirstAncestor("HarborQuayLantern") then
+					entry.light.Brightness += entry.brightness * dusk * 0.55
+				end
 				entry.light.Range = entry.range * (0.82 + 0.78 * night) * (0.65 + 0.35 * visualScale)
 				-- [밤에만 창문 발광] 기존 0.1초 주야 갱신에 편승하며 일반 등불에는 영향을 주지 않는다.
 				local window = entry.light.Parent
