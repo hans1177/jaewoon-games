@@ -2400,12 +2400,12 @@ test('실물 재단복 9종은 실제 GLB 메시와 무료 원본·문화권 R15
   // [실물 스크린샷 회귀] 얼굴·치마·허리띠·중첩 상의가 다시 원통/흰 갑옷으로 돌아가지 않도록 고정.
   assert.doesNotMatch(pose,/MareFaceSurface/);
   assert.match(pose,/scalp\.Name = "HairScalp"/);
-  // [모자 원본 교체] 헤어는 예비 장식을 숨기고, 깃털모자는 기존 윗면만 남겨 정수리 구멍을 막는다.
+  // [모자 원본 교체] 등록 깃털모자에는 닫힌 상부 메시가 있어 예비 원통을 함께 드러내지 않는다.
   assert.match(pose,/if piece:IsA\("BasePart"\) and piece\.Name == "Hat" then/, '깃털모자 원형만 교체');
-  assert.match(pose,/piece\.Transparency = if piece:GetAttribute\("NpcHatCrown"\) == true then 0 else 1/, '모자 정수리 보존');
+  assert.match(pose,/local registeredCover = crownVisible or regionalVisible or featherVisible/, '실물 모자 상부를 그대로 사용');
   assert.match(pose,/hairOffsetY = math\.max\(hairOffsetY, 0\.30 \+ ext\.Y \* 0\.5 \/ target\.Size\.Y\)/, "머리띠 아래 경계가 이마 위에 위치");
   assert.match(pose,/local featherHat = model:FindFirstChild\("R15Asset_acc_feather_hat_Head"\)/);
-  assert.match(pose,/if featherVisible then\s+piece\.Transparency = if piece:GetAttribute\("NpcHatCrown"\) == true then 0 else 1\s+else\s+piece\.Transparency = 0/, "실물 모자가 숨겨지거나 교체되면 기존 모자 복원");
+  assert.match(pose,/piece\.Transparency = if registeredCover or suppressHeadwear then 1 else 0/, "실물 모자와 예비 모자를 겹치지 않고 실물이 안 보일 때 허용된 예비 모자만 복원");
   for (const height of [0.1, 0.2, 0.4, 0.8]) {
     const center = Math.max(0.14, 0.30 + height * 0.5);
     assert.ok(center - height * 0.5 >= 0.30 - 1e-9);
@@ -4288,9 +4288,9 @@ test('R15 모발 장착은 길이 있는 헤어를 두상 높이에 억지로 �
   assert.ok(pose.includes('R15Asset_male_ranger_head_hood_Head') && pose.includes('R15Asset_female_ranger_head_hood_Head'), '원본 등록 두건 메시만 확인');
   assert.ok(pose.includes('mesh.LocalTransparencyModifier < 0.95'), '두건이 로드되지 않았거나 숨겨졌을 때 예비 머리를 유지');
   assert.ok(pose.includes('and not string.find(worn.Name, "hair_beard", 1, true)'), '수염 머리카락과 분리 보존');
-  // [모자 정수리] 실물 깃털모자가 기존 머리 보조를 모두 지우면서 뚫린 윗면을 드러내지 않도록 한다.
-  assert.ok(pose.includes('crown:SetAttribute("NpcHatCrown", true)'));
-  assert.ok(pose.includes('piece:GetAttribute("NpcHatCrown") == true'));
+  // [모자 정수리] 실제 가시 깃털모자가 있으면 그 메시가 정수리를 덮고 인조 보조 두피는 겹치지 않는다.
+  assert.match(pose,/if registeredCover or backupCover then[\s\S]{0,480}?piece\.Name == "HairScalp"[\s\S]{0,170}?piece\.Transparency = 1/);
+  assert.doesNotMatch(pose,/piece:GetAttribute\("NpcHatCrown"\)/, '예비 원통이 실물 깃털모자 위로 나오지 않는다');
   assert.ok(pose.includes('local featherHat = model:FindFirstChild("R15Asset_acc_feather_hat_Head")'), '실제 깃털모자 슬롯으로 판정');
   const accessoryCleanup=pose.slice(pose.indexOf('local selectedSlot = "R15Asset_"'),pose.indexOf('if npcOutfit and UserInputService.TouchEnabled and detailLimit == 3 then',pose.indexOf('local selectedSlot = "R15Asset_"')));
   assert.ok(accessoryCleanup.includes('residentWearableReady(model:FindFirstChild(selectedSlot))') && accessoryCleanup.includes('bone == candidate[2]'));
