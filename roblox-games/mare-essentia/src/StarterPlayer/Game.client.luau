@@ -4069,7 +4069,9 @@ do
 			want = {}
 			for _, id in bookOf().ids do want[id] = (want[id] or 0) + 1 end
 		end
+		local openRoutine
 		local function act(action, payload)
+			if action == "CardTavern" and openRoutine then openRoutine("tavern"); return end
 			call(action, payload)
 			if open then
 				resetWant()
@@ -4081,8 +4083,247 @@ do
 			if want[id] <= 0 then want[id] = nil end
 			if ui then ui.refresh(true) end
 		end
+		local cardRewardLayer
+		openRoutine = function(initialSource)
+			if open ~= layer or inField or not win.Parent then return end
+			if cardRewardLayer then cardRewardLayer:Destroy() end
+			local panel = Instance.new("Frame")
+			panel.Name = "CaptainPurchaseShop"
+			panel.AnchorPoint, panel.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+			panel.Size = UDim2.fromScale(0.91, 0.93)
+			panel.BackgroundColor3, panel.BorderSizePixel, panel.Active, panel.ZIndex = NAVY, 0, true, 70
+			panel.Parent = win
+			cardRewardLayer = panel
+			local source, selected, busy = initialSource or "tavern", nil, false
+			local reduced = game:GetService("GuiService").ReducedMotionEnabled
+			local draw
+			local function request(action, payload)
+				if busy then return nil end
+				busy = true
+				local result = call(action, payload)
+				busy = false
+				return result
+			end
+			local function unseal(token)
+				if not panel.Parent then return end
+				local offer = bookOf().routine and bookOf().routine.tavern
+				local chestId = AssetIds["CardArt/ui_chest_common"]
+				if not offer or offer.token ~= token or not chestId or reduced then draw(); return end
+				busy = true
+				panel:ClearAllChildren()
+				corner(panel, 11)
+				local headline = mkLabel(panel, "기본 카드 상자를 엽니다", 22, Color3.fromRGB(248, 224, 162), true)
+				headline.Position, headline.Size, headline.ZIndex, headline.TextScaled =
+					UDim2.fromScale(0.12, 0.075), UDim2.fromScale(0.76, 0.13), 72, true
+				local close = mkButton(panel, "닫기", COLORS.leather, UDim2.fromScale(0.17, 0.12), function() panel:Destroy() end)
+				close.Position, close.TextScaled = UDim2.fromScale(0.80, 0.02), true
+				local glow = Instance.new("Frame")
+				glow.AnchorPoint, glow.Position, glow.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.55), UDim2.fromScale(0.22, 0.28)
+				glow.BackgroundColor3, glow.BackgroundTransparency, glow.BorderSizePixel, glow.ZIndex = Color3.fromRGB(235, 175, 68), 1, 0, 71
+				corner(glow, 999)
+				glow.Parent = panel
+				local box = Instance.new("ImageLabel")
+				box.AnchorPoint, box.Position, box.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.55), UDim2.fromScale(0.54, 0.68)
+				box.BackgroundTransparency, box.ZIndex, box.ScaleType = 1, 73, Enum.ScaleType.Fit
+				box.Image = "rbxassetid://" .. tostring(chestId)
+				box.ImageRectOffset, box.ImageRectSize = Vector2.new(0, 268), Vector2.new(256, 256)
+				box.Parent = panel
+				task.spawn(function()
+					task.wait(0.14)
+					if not panel.Parent then return end
+					box.ImageRectOffset = Vector2.new(256, 268)
+					Sfx.play("sfx_contract_stamp", 0.38, 1)
+					task.wait(0.16)
+					if not panel.Parent then return end
+					box.ImageRectOffset = Vector2.new(512, 268)
+					glow.BackgroundTransparency = 0.71
+					TS:Create(glow, TweenInfo.new(0.32, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(0.49, 0.66), BackgroundTransparency = 1 }):Play()
+					Sfx.play("sfx_treasure_chest", 0.62, 1, "sfx_quest_reward")
+					for i = 1, 6 do
+						local angle = (-0.95 + (i - 1) * 0.38)
+						local spark = Instance.new("Frame")
+						spark.AnchorPoint, spark.Position, spark.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.53), UDim2.fromOffset(5, 5)
+						spark.BackgroundColor3, spark.BorderSizePixel, spark.ZIndex = Color3.fromRGB(255, 218, 123), 0, 74
+						corner(spark, 5)
+						spark.Parent = panel
+						TS:Create(spark, TweenInfo.new(0.32, Enum.EasingStyle.Quad), {
+							Position = UDim2.fromScale(0.5 + math.sin(angle) * 0.22, 0.55 - math.cos(angle) * 0.28),
+							BackgroundTransparency = 1,
+						}):Play()
+					end
+					task.wait(0.32)
+					if not panel.Parent then return end
+					busy = false
+					draw(nil, true)
+				end)
+			end
+			draw = function(note, reveal)
+				if not panel.Parent then return end
+				panel:ClearAllChildren()
+				corner(panel, 11)
+				local stroke = Instance.new("UIStroke")
+				stroke.Color, stroke.Thickness, stroke.Parent = Color3.fromRGB(181, 143, 90), 2, panel
+				local ledger = bookOf().routine or {}
+				local offer = ledger[source]
+				local gearShop = source == "gear"
+				local head = mkLabel(panel, "구매 상점", 22, Color3.fromRGB(247, 222, 167), true)
+				head.Position, head.Size = UDim2.fromScale(0.04, 0.015), UDim2.fromScale(0.51, 0.13)
+				head.TextScaled, head.ZIndex = true, 72
+				local balance = view and view.player and view.player.coins or 0
+				local money = mkLabel(panel, string.format("잔액 %s코인", H.commas(balance)), 16, Color3.fromRGB(248, 217, 144), true)
+				money.Position, money.Size = UDim2.fromScale(0.56, 0.025), UDim2.fromScale(0.22, 0.10)
+				money.TextScaled, money.ZIndex = true, 72
+				local close = mkButton(panel, "닫기", COLORS.leather, UDim2.fromScale(0.17, 0.12), function() panel:Destroy() end)
+				close.Position, close.TextScaled = UDim2.fromScale(0.80, 0.02), true
+				for index, spec in { { "tavern", "카드 상자" }, { "gear", "개인 장비" } } do
+					local here = spec[1]
+					local active = if gearShop then here == "gear" else here == "tavern"
+					local tab = mkButton(panel, spec[2], if active then COLORS.gold else COLORS.leather,
+						UDim2.fromScale(0.445, 0.093), function()
+							if busy then return end
+							source, selected = here, nil
+							draw()
+						end, true, active)
+					tab.Position, tab.TextScaled = UDim2.fromScale(0.045 + (index - 1) * 0.465, 0.146), true
+				end
+				if gearShop then
+					local gear = view and view.gear
+					if not gear then return end
+					local equipped = 0
+					for _, item in gear.list do if item.equipped then equipped += 1 end end
+					local gearHint = mkLabel(panel, note or string.format("명성 %d · 장착 %d/%d · 원하는 물건만 구매", view.player.fame, equipped, gear.slots),
+						16, Color3.fromRGB(235, 217, 177), true)
+					gearHint.Position, gearHint.Size, gearHint.ZIndex = UDim2.fromScale(0.047, 0.243), UDim2.fromScale(0.90, 0.10), 73
+					gearHint.TextScaled = true
+					local shelf = Instance.new("ScrollingFrame")
+					shelf.Name = "GearShopItems"
+					shelf.Position, shelf.Size = UDim2.fromScale(0.043, 0.352), UDim2.fromScale(0.914, 0.62)
+					shelf.ZIndex, shelf.BackgroundTransparency, shelf.BorderSizePixel, shelf.ScrollBarThickness = 73, 1, 0, 5
+					shelf.CanvasSize, shelf.AutomaticCanvasSize = UDim2.new(), Enum.AutomaticSize.Y
+					shelf.Parent = panel
+					local list = Instance.new("UIListLayout")
+					list.Padding, list.Parent = UDim.new(0, 6), shelf
+					local icons = {
+						sextant = { "Relics", "compass-base" }, brass_telescope = { "Relics", "magnifying-glass" }, ledger = { "Relics", "journal-closed" },
+						medicine_chest = { "Cargo", "mortar" }, lucky_charm = { "Cargo", "gem-medium" }, naval_chart = { "Relics", "map-rolled" },
+					}
+					for _, item in gear.list do
+						local free = equipped < gear.slots
+						local fameOK, moneyOK = view.player.fame >= item.minFame, balance >= item.price
+						local can = if item.owned then item.equipped or free else fameOK and moneyOK
+						local verb = if item.equipped then "해제" elseif item.owned then (if free then "장착" else "빈칸 없음")
+							elseif not fameOK then "명성 부족" elseif not moneyOK then "잔액 부족" elseif free then "구매·장착" else "구매"
+						local status = if item.equipped then "장착 중" elseif item.owned then "보유 중"
+							else string.format("%s코인 · 명성 %d", H.commas(item.price), item.minFame)
+						local row = mkRow(shelf, item.name .. "  ·  " .. status, item.summary, {
+							{ text = verb, color = if item.equipped then COLORS.leather elseif item.owned then COLORS.green else COLORS.gold,
+								enabled = can, onClick = function()
+									local result = request(if item.owned then "ToggleGear" else "BuyGear", { gearId = item.id })
+									if result then draw(if result.ok then nil else result.message) end
+								end },
+						}, 66)
+						local art = icons[item.id]
+						if art then withIcon(row, art[1], art[2], nil, 40) end
+					end
+					return
+				end
+				for index, spec in { { "tavern", "기본 상자" }, { "practice", "연습 보상" }, { "duel", "대결 보상" } } do
+					local here = spec[1]
+					local tab = mkButton(panel, spec[2], if source == here then COLORS.gold else COLORS.leather,
+						UDim2.fromScale(0.29, 0.081), function()
+							if busy then return end
+							source, selected = here, nil
+							draw()
+						end, true, source == here)
+					tab.Position, tab.TextScaled = UDim2.fromScale(0.045 + (index - 1) * 0.305, 0.253), true
+				end
+				local info = if offer then string.format("기본 카드 %d장 중 한 장만 선택 · 나머지는 받지 않아요", #offer.ids)
+					elseif source == "duel" then string.format("실제 판승 %d / %d · 오늘 남은 보상 %d회",
+						ledger.rounds or 0, ledger.roundsPerCard or 3, ledger.duelLeft or 0)
+					elseif source == "practice" then (if bookOf().practiceDone and not ledger.practiceCredit then "첫 승리 보상을 이미 받았어요" else "첫 승리 한 번만 기본 카드 한 장을 선택해요")
+					else string.format("%d코인 · 기본 카드 최대 3장 중 한 장 선택", ledger.price or 180)
+				local status = mkLabel(panel, note or info, 16, Color3.fromRGB(235, 217, 177), true)
+				status.Position, status.Size = UDim2.fromScale(0.04, 0.34), UDim2.fromScale(0.92, 0.087)
+				status.TextScaled, status.ZIndex = true, 72
+				if offer then
+					local count = #offer.ids
+					for index, id in offer.ids do
+						local data = CBk.def(id)
+						local name = data and data.name or id
+						local key = data and NavalBattle.cardArtworkKey(data)
+						local artId = key and AssetIds[key]
+						local isSelected = selected == id
+						local pick = mkButton(panel, "", if isSelected then COLORS.gold else COLORS.leather,
+							UDim2.fromScale(0.275, 0.387), function() if not busy then selected = id; draw() end end, true, isSelected)
+						pick.Position = UDim2.fromScale(0.5 + (index - (count + 1) * 0.5) * 0.305 - 0.1375, 0.436)
+						if artId then
+							local art = Instance.new("ImageLabel")
+							art.Size, art.Position = UDim2.fromScale(0.92, 0.70), UDim2.fromScale(0.04, 0.02)
+							art.BackgroundTransparency, art.ZIndex = 1, pick.ZIndex + 3
+							art.Image, art.ScaleType = "rbxassetid://" .. tostring(artId), Enum.ScaleType.Fit
+							art.Parent = pick
+						end
+						local nameLabel = mkLabel(pick, (if isSelected then "✓ " else "") .. name, 16,
+							if isSelected then INK else Color3.fromRGB(255, 238, 204), true)
+						nameLabel.Size, nameLabel.Position = UDim2.fromScale(0.93, if artId then 0.23 else 0.65),
+							UDim2.fromScale(0.035, if artId then 0.74 else 0.18)
+						nameLabel.TextScaled, nameLabel.ZIndex = true, pick.ZIndex + 5
+						if reveal and not reduced then
+							local final = pick.Position
+							pick.Position, pick.Rotation = UDim2.fromScale(0.3625, 0.45), (index - (count + 1) * 0.5) * 16
+							task.delay((index - 1) * 0.035, function()
+								if pick.Parent then TS:Create(pick, TweenInfo.new(0.23, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+									{ Position = final, Rotation = 0 }):Play() end
+							end)
+						end
+					end
+					local selectedId = selected
+					local valid = selectedId and table.find(offer.ids, selectedId) ~= nil
+					local confirm = mkButton(panel, "이 카드 한 장 선택", COLORS.green, UDim2.fromScale(0.50, 0.135), function()
+						if not valid then return end
+						local result = request("CardRoutineClaim", { source = source, token = offer.token, id = selectedId })
+						if not panel.Parent or not result then return end
+						if result.ok then
+							panel:Destroy()
+							resetWant()
+							if ui then ui.refresh(false) end
+						else draw(result.message) end
+					end, valid == true)
+					confirm.Position, confirm.TextScaled = UDim2.fromScale(0.25, 0.843), true
+				elseif source == "tavern" then
+					local chest = AssetIds["CardArt/ui_chest_common"]
+					if chest then
+						local art = Instance.new("ImageLabel")
+						art.AnchorPoint, art.Position, art.Size = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.417), UDim2.fromScale(0.57, 0.416)
+						art.BackgroundTransparency, art.ZIndex, art.ScaleType = 1, 73, Enum.ScaleType.Fit
+						art.Image = "rbxassetid://" .. tostring(chest)
+						art.ImageRectOffset, art.ImageRectSize = Vector2.new(0, 268), Vector2.new(256, 256)
+						art.Parent = panel
+					end
+					local buy = mkButton(panel, string.format("%d코인으로 구매", ledger.price or 180), COLORS.gold,
+						UDim2.fromScale(0.50, 0.135), function()
+							local result = request("CardTavern", { order = ledger.nextOrder })
+							if not result or not panel.Parent then return end
+							selected = nil
+							if result.ok and result.cardBoxOpenedToken then unseal(result.cardBoxOpenedToken)
+							else draw(if result.ok then nil else result.message) end
+						end, ledger.nextOrder ~= nil and balance >= (ledger.price or 180))
+					buy.Position, buy.TextScaled = UDim2.fromScale(0.25, 0.843), true
+				elseif (source == "practice" and ledger.practiceCredit) or (source == "duel" and (ledger.duelCredits or 0) > 0) then
+					local retry = mkButton(panel, "받을 후보 확인", COLORS.gold, UDim2.fromScale(0.50, 0.135), function()
+						local result = request("CardRoutineOffer", { source = source })
+						if result then draw(if result.ok then nil else result.message) end
+					end, true)
+					retry.Position, retry.TextScaled = UDim2.fromScale(0.25, 0.843), true
+				end
+			end
+			draw()
+		end
+		H.openCardRoutine = openRoutine
+
 		local function playCardOnly(title, action, payload, cardCfg)
 			if inField then return end
+			local earnedSource
 			inField = true
 			if open then
 				open:Destroy()
@@ -4099,8 +4340,17 @@ do
 				onCards = function(acts)
 					payload.actions = acts
 					local before = table.clone(bookOf().owned)
+					local routineSource = if action == "CardPractice" then "practice" elseif action == "CardDuelEnd" then "duel" else nil
+					local ledger = bookOf().routine
+					local oldOffer = routineSource and ledger and ledger[routineSource]
 					local r = call(action, payload)
 					if not r or not r.ok then return "b" end
+					local current = bookOf()
+					local newOffer = routineSource and current.routine and current.routine[routineSource]
+					if newOffer and (not oldOffer or newOffer.token ~= oldOffer.token) then earnedSource = routineSource end
+					if action == "CardDuelEnd" and current.duelResult and current.duelResult.winner ~= "me" then
+						return if current.duelResult.winner == "draw" then "draw" else "b"
+					end
 					local reward
 					for id, count in bookOf().owned do
 						if count > (before[id] or 0) then
@@ -4115,6 +4365,7 @@ do
 					main.Visible, hudTopGui.Enabled = true, cardHudWasEnabled
 					render()
 					H.openDeck(true, if replay then "battle" else nil)
+					if not replay and earnedSource and H.openCardRoutine then H.openCardRoutine(earnedSource) end
 				end,
 			})
 		end
@@ -4131,11 +4382,15 @@ do
 			local r = call("CardDuelStart", if questId then { questId = questId } else nil)
 			startingDuel = false
 			if open ~= layer or inField then return end
-			local seed = view and view.cardbook and view.cardbook.duelSeed
-			local foe = view and view.cardbook and view.cardbook.duelFoe
-			if r and r.ok and seed then
-				playCardOnly(if foe then "이야기 대결" else "카드 대결", "CardDuelEnd", {}, { kind = "boarding", seed = seed, my = {},
-					foe = if foe then { faction = foe.faction, leader = foe.leader } else {} })
+			local bk = bookOf()
+			local seed, foe, spec, extra = bk.duelSeed, bk.duelFoe, bk.duelBook, bk.duelExtra
+			if r and r.ok and bk.duelId and seed and spec then
+				playCardOnly(if foe then "이야기 대결" else "카드 대결", "CardDuelEnd", { seed = seed, duelId = bk.duelId }, {
+					kind = "boarding", seed = seed,
+					prebuilt = function()
+						return BC.build("boarding", seed, { deckCards = extra, faction = spec.faction, book = spec }, foe or {})
+					end,
+				})
 			end
 		end
 		H.devCards = { duel = startDuel, practice = startPractice }
@@ -4212,6 +4467,11 @@ do
 			end,
 		})
 	end
+	function H.openShipShop(initialSource)
+		H.openDeck(true, "collection")
+		if H.openCardRoutine then H.openCardRoutine(initialSource or "tavern") end
+	end
+	function H.openCardBox() H.openShipShop("tavern") end
 	deckBtn.Activated:Connect(function()
 		Sfx.play("sfx_click")
 		-- 내 카드 아이콘은 선장실 카드 구역만 연다. 수집책·덱은 구역 안의 기존 버튼에서 선택한다.
@@ -4764,7 +5024,7 @@ local function call(action, payload, harborFieldSite)
 			snd = "sfx_deck_step"
 		elseif action == "CardSetDeck" or action == "CardSlotSave" or action == "CardSlotUse" or action == "CardAutoDeck" or action == "CardRecommend" or action == "CardSetLeader" then
 			snd = "sfx_card_place"
-		elseif action == "CardUpgrade" or action == "UpgradeCodexCard" or action == "CardPick" or action == "ClaimCollection" or action == "WikiQuiz" then
+		elseif action == "CardUpgrade" or action == "UpgradeCodexCard" or action == "CardPick" or action == "CardRoutineClaim" or action == "ClaimCollection" or action == "WikiQuiz" then
 			snd = "sfx_card_magic"
 		end
 		local msg = result.message or ""
@@ -8475,10 +8735,17 @@ function RENDERERS.status()
 	if page == "cards" then
 		add(function()
 			local book = view.cardbook or {}
-			local row = mkRow(content, "내 카드 · 선장실", string.format("현재 편성 %d장 · 보유 원화와 카드 강화는 기존 카드 수집책에서 관리해요.", #(book.deck or {})) .. (if type(book.pick) == "table" and #book.pick > 0 then "\n미수령 카드 보상 있음 · 내 카드에서 수령" else ""), {
-				{ text = "내 카드", color = COLORS.gold, onClick = function() H.openDeck(true, "collection") end },
-				{ text = "덱 편성", color = COLORS.blue, onClick = function() H.openDeck(true, "deck") end },
-			}, 100)
+			local reward = book.routine or {}
+			local pending = reward.practiceCredit or (reward.duelCredits or 0) > 0 or reward.tavern ~= nil
+				or (type(book.pick) == "table" and #book.pick > 0)
+			local row = mkRow(content, "내 카드 · 선장실",
+				string.format("현재 편성 %d장 · 보유 카드와 강화를 관리해요.", #(book.deck or {}))
+					.. (if pending then "\n미수령 카드 보상 있음 · 카드 상자에서 한 장 선택" else "\n기본 카드 상자 · 180코인"),
+				{
+					{ text = "내 카드", color = COLORS.gold, onClick = function() H.openDeck(true, "collection") end },
+					{ text = "덱 편성", color = COLORS.blue, onClick = function() H.openDeck(true, "deck") end },
+					{ text = "카드 상자", color = COLORS.green, onClick = function() H.openCardBox() end },
+				}, 100)
 			row.Name = "CaptainCardEntry"
 			return row
 		end)
@@ -8947,7 +9214,7 @@ function RENDERERS.status()
 			if g.owned then
 				btn = { text = if g.equipped then "해제" elseif freeSlot then "장착" else "빈칸 없음", color = if g.equipped then COLORS.red elseif freeSlot then COLORS.green else COLORS.grey, enabled = g.equipped or freeSlot, onClick = function() call("ToggleGear", { gearId = g.id }) end }
 			else
-				btn = { text = if canBuy then (if freeSlot then "구매·장착" else "구매") elseif not okFame then "명성 부족" else "자금 부족", color = if canBuy then COLORS.gold else COLORS.grey, enabled = canBuy, onClick = function() call("BuyGear", { gearId = g.id }) end }
+				btn = { text = if canBuy then (if freeSlot then "구매·장착" else "구매") elseif not okFame then "명성 부족" else "자금 부족", color = if canBuy then COLORS.gold else COLORS.grey, enabled = canBuy, onClick = function() H.openShipShop("gear") end }
 			end
 			local expanded = H.gearSelectedId == g.id
 			local status = if g.equipped then "장착 중" elseif g.owned then (if equippedCount >= view.gear.slots then "장착칸 가득 참" else "장착 가능") elseif view.player.fame < g.minFame then "명성 잠김" elseif view.player.coins < g.price then "자금 부족" else "구매 가능"
@@ -22360,9 +22627,11 @@ function RENDERERS.gwent()
 		end
 	end
 	local total = cnt.melee + cnt.ranged + cnt.cannon + cnt.special
-	local duelLeft = (bk and bk.duelLeft) or 0
+	local ledger = bk and bk.routine or {}
+	local duelLeft = ledger.duelLeft or 0
 	add(function()
-		local row = mkRow(content, "갑판 접현 카드 대결", string.format("%s 진영 · 오늘 보상 %d회 남음", fac and fac.name or "기본", duelLeft), {
+		local row = mkRow(content, "갑판 접현 카드 대결", string.format("%s 진영 · 판승 %d/%d · 오늘 보상 %d회 남음",
+			fac and fac.name or "기본", ledger.rounds or 0, ledger.roundsPerCard or 3, duelLeft), {
 			{ text = "대결 시작", color = COLORS.gold, onClick = function()
 				if H.openDeck then H.openDeck(true) end
 				task.defer(function() if H.devCards and H.devCards.duel then H.devCards.duel() end end)
@@ -22370,6 +22639,16 @@ function RENDERERS.gwent()
 		}, 100)
 		row.Name = "CardHubPrimaryDuel"
 		return row
+	end)
+	add(function()
+		return mkRow(content, "기본 카드 상자와 보상", "첫 연습 승리·실전 판승 보상 또는 180코인 구매 상자", {
+			{ text = "카드 상자 열기", color = COLORS.gold, onClick = function()
+				if H.openDeck then H.openDeck(true) end
+				if H.openCardRoutine then
+					H.openCardRoutine(if ledger.practiceCredit then "practice" elseif (ledger.duelCredits or 0) > 0 then "duel" else "tavern")
+				end
+			end },
+		}, 72)
 	end)
 	H.statStrip({
 		{ "덱 진영", fac and fac.name or "기본", tone = "key" },
@@ -26649,13 +26928,14 @@ function H.openCabin()
 		local W = root.AbsoluteSize.X
 		local landscape = W > root.AbsoluteSize.Y
 		local compact = landscape and root.AbsoluteSize.Y < 540
-		local headerHeight = if compact then 57 else 110
 		local firstLesson = false
 		if guideQuestId == "intro_tavern_2" then
 			for _, quest in (view.quests and view.quests.active) or {} do
 				if quest.id == guideQuestId then firstLesson = true; break end
 			end
 		end
+		local boxSecondRow = compact and W < 525 and not firstLesson
+		local headerHeight = if compact then (if boxSecondRow then 100 else 57) else 110
 		local mapY = headerHeight + 16 + (if firstLesson then 52 else 0)
 		root.ScrollingEnabled = not (drag and drag.armed and (drag.moved or drag.input.UserInputType == Enum.UserInputType.Touch))
 		local jobs = require(Shared:WaitForChild("JobSkills"))
@@ -26697,11 +26977,12 @@ function H.openCabin()
 		corner(top, 6)
 		local title = mkLabel(top, "선장실 · " .. sh.name, 19, Color3.fromRGB(50, 36, 24), true)
 		title.Position = UDim2.fromOffset(12, 6)
-		title.Size = UDim2.new(1, -184, 0, 24)
+		local titleInset = if compact and not boxSecondRow and not firstLesson then -296 else -184
+		title.Size = UDim2.new(1, titleInset, 0, 24)
 		title.AutomaticSize = Enum.AutomaticSize.None
 		local hint = mkLabel(top, string.format("배치 %d/%d · 적합 %d", filled, #v.stations, matched), 13, Color3.fromRGB(90, 70, 50), true)
 		hint.Position = UDim2.fromOffset(12, 32)
-		hint.Size = UDim2.new(1, -184, 0, 20)
+		hint.Size = UDim2.new(1, titleInset, 0, 20)
 		hint.AutomaticSize = Enum.AutomaticSize.None
 		local closeBtn = mkButton(top, "닫기", COLORS.leather, UDim2.fromOffset(70, 40), close, true)
 		closeBtn.AnchorPoint = Vector2.new(1, 0.5)
@@ -26713,16 +26994,22 @@ function H.openCabin()
 		autoBtn.AnchorPoint = Vector2.new(1, 0.5)
 		autoBtn.Position = UDim2.new(1, -86, 0, 29)
 		closeBtn.Position = UDim2.new(1, -8, 0, 29)
+		local function goCardBox() close(); H.openCardBox() end
 		local actions = {
 			{ "해도 탁자", function() close(); openTab("quest") end },
 			{ "내 이야기", function() close(); if H.openStoryBook then H.openStoryBook() end end },
 			{ "동료 대화", function() H.openCabinTalk() end },
 		}
 		if not compact then
+			if not firstLesson then table.insert(actions, { "카드 상자", goCardBox }) end
 			for i, station in actions do
-				local button = mkButton(top, station[1], COLORS.leather, UDim2.new(1/3, -12, 0, 44), station[2], true)
-				button.Position = UDim2.new((i - 1) / 3, 6, 0, 60)
+				local button = mkButton(top, station[1], COLORS.leather, UDim2.new(1 / #actions, -12, 0, 44), station[2], true)
+				button.Position = UDim2.new((i - 1) / #actions, 6, 0, 60)
 			end
+		elseif not firstLesson then
+			local cardBox = mkButton(top, "카드 상자", COLORS.gold, UDim2.fromOffset(108, 40), goCardBox, true)
+			cardBox.AnchorPoint = Vector2.new(1, 0.5)
+			cardBox.Position = if boxSecondRow then UDim2.new(1, -8, 0, 77) else UDim2.new(1, -181, 0, 29)
 		end
 
 		if firstLesson then

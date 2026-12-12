@@ -1212,6 +1212,7 @@ function B.newMatch(myDeck, myLeader, foeDeck, foeLeader, rng, myFaction, foeFac
 		weather = { melee = false, ranged = false, cannon = false },
 		horn = { me = {}, foe = {} },
 		wins = { me = 0, foe = 0 },
+		wonRounds = { me = 0, foe = 0 }, -- 대결 보상: 무승부 점수와 실제 판승을 분리
 		passed = { me = false, foe = false },
 		leader = { me = myLeader or "draw", foe = foeLeader or "draw" },
 		leaderUsed = { me = false, foe = false },
@@ -1945,6 +1946,7 @@ local function roundEnd(m: any)
 			m.wins.foe += 1
 		end
 	end
+	if winner and m.wonRounds then m.wonRounds[winner] += 1 end
 	logLine(m, string.format("%d판 종료: %d 대 %d — %s", m.round, a, b, if winner == "me" then "우리가 이겼다" elseif winner == "foe" then "해적이 이겼다" else "무승부"))
 	for _, side in { "me", "foe" } do
 		-- 중동: 가장 센 일반 카드 하나는 판이 끝나도 필드에 남는다
@@ -3269,7 +3271,7 @@ function B.replay(kind, seed, my, foe, actions)
 		end
 	end
 	if actions[i] ~= nil then return nil end
-	return { winner = m.winner, wins = { me = m.wins.me, foe = m.wins.foe } }
+	return { winner = m.winner, wins = { me = m.wins.me, foe = m.wins.foe }, wonRounds = m.wonRounds }
 end
 
 
