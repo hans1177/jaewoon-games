@@ -2893,6 +2893,59 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			return stroke
 		end
 
+		-- Mare's engraved brass UI: two bevel lines, a subdued enamel face and readable numerals.
+		local function battlePlate(target, tone, emphasis, radius)
+			local stroke = target:FindFirstChildOfClass("UIStroke") or frameEdge(target, Color3.fromRGB(180, 137, 72), radius)
+			local curve = target:FindFirstChildOfClass("UICorner")
+			if curve then curve.CornerRadius = UDim.new(0, radius) end
+			stroke.Color = if emphasis then Color3.fromRGB(241, 200, 123) else Color3.fromRGB(132, 102, 64)
+			stroke.Thickness = if emphasis then 1.5 else 1
+			target.BackgroundColor3 = Color3.new(1, 1, 1)
+			target.BackgroundTransparency = 0
+			local face = Instance.new("UIGradient")
+			face.Rotation = 90
+			face.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, tone:Lerp(Color3.fromRGB(202, 168, 108), 0.14)),
+				ColorSequenceKeypoint.new(0.13, tone),
+				ColorSequenceKeypoint.new(0.87, tone:Lerp(Color3.new(0, 0, 0), 0.24)),
+				ColorSequenceKeypoint.new(1, tone:Lerp(Color3.fromRGB(168, 132, 71), 0.18)),
+			})
+			-- Apply the gradient to a separate face so it never darkens the numerals.
+			local surface = Instance.new("Frame")
+			surface.Name = "EngravedBevel"
+			surface.Size = UDim2.fromScale(1, 1)
+			surface.BorderSizePixel = 0
+			surface.BackgroundColor3 = Color3.new(1, 1, 1)
+			surface.ZIndex = math.max(1, target.ZIndex - 1)
+			surface.Parent = target
+			face.Parent = surface
+			local edge = Instance.new("UICorner")
+			edge.CornerRadius = UDim.new(0, radius)
+			edge.Parent = surface
+			target.BackgroundColor3 = tone
+			-- TextLabel children are drawn above the native glyphs in Sibling mode.
+			if target:IsA("TextLabel") then
+				local reading = Instance.new("TextLabel")
+				reading.Name = "EngravedNumeral"
+				reading.BackgroundTransparency = 1
+				reading.Size = UDim2.new(1, -4, 1, -2)
+				reading.Position = UDim2.fromOffset(2, 1)
+				reading.ZIndex = surface.ZIndex + 1
+				reading.Font = Enum.Font.GothamBold
+				reading.TextScaled = true
+				reading.TextColor3 = Color3.fromRGB(255, 239, 204)
+				reading.Text = target.Text
+				reading.Parent = target
+				target.TextTransparency = 1
+				target:GetPropertyChangedSignal("Text"):Connect(function() reading.Text = target.Text end)
+				target:GetPropertyChangedSignal("TextColor3"):Connect(function() reading.TextColor3 = target.TextColor3 end)
+				local size = Instance.new("UITextSizeConstraint")
+				size.MaxTextSize = if emphasis then 30 else 22
+				size.Parent = reading
+			end
+			return stroke
+		end
+
 		-- 공용 CC0 그림 아이콘(Menu/cc0_*)은 업로드 전이면 예전 단색 아이콘으로 대신한다.
 		local LEGACY_ICON = {
 			["Menu/cc0_sword"] = "Menu/battle", ["Menu/cc0_crossbow"] = "Menu/chart_compass",
@@ -3025,6 +3078,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local battleScore, battleRound, battleTurn
 		local displayedScore, displayedRound, scorePulse
 		if opts.cardOnly then
+			battlePlate(titleBar, Color3.fromRGB(17, 29, 39), true, 5)
+			titleBar.Position = UDim2.fromScale(0.02, 0.004)
 			header.Visible = false
 			local summary = Instance.new("Frame")
 			summary.Name = "BattleSummary"
@@ -3034,7 +3089,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			summary.BackgroundTransparency = 1
 			summary.Parent = titleBar
 			for i, spec in { {"BattleRound", 0.25, 14}, {"BattleScore", 0.46, 24}, {"BattleTurn", 0.29, 14} } do
-				local part = label(summary, "", spec[3], ink, true)
+				local part = label(summary, "", spec[3], Color3.fromRGB(255, 239, 204), true)
+				battlePlate(part, if i == 2 then Color3.fromRGB(39, 45, 47) else Color3.fromRGB(19, 31, 43), i == 2, 4)
+				part.EngravedNumeral:FindFirstChildOfClass("UITextSizeConstraint").MaxTextSize = spec[3]
 				part.Name = spec[1]
 				part.Position = UDim2.fromScale(if i == 1 then 0 elseif i == 2 then 0.25 else 0.71, 0)
 				part.Size = UDim2.fromScale(spec[2], 1)
@@ -3047,11 +3104,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 		end
 		-- [카드 안내] 메뉴 버튼 너비와 여백을 확보해 작은 화면에서도 안내 영역을 침범하지 않는다.
-		local guidanceSize = UDim2.new(0.96, if opts.cardOnly then (if compactCards then -100 else -116) else 0, 0.05, 0)
+		local guidanceSize = if opts.cardOnly then UDim2.fromScale(if landscapeCards then 0.70 else 0.64, 0.045)
+			else UDim2.fromScale(0.96, 0.05)
 		local info = label(g, "", 15, Color3.fromRGB(250, 236, 200))
 		info.Name = "CardBattleGuidance"
-		info.Position = UDim2.fromScale(0.02, 0.08)
+		info.Position = if opts.cardOnly then UDim2.fromScale(0.14, if compactCards then 0.355 else 0.371) else UDim2.fromScale(0.02, 0.08)
 		info.Size = guidanceSize
+		if opts.cardOnly then info.ZIndex = 12 end
 		info.TextXAlignment = Enum.TextXAlignment.Left
 		info.TextTruncate = Enum.TextTruncate.AtEnd
 		info.BackgroundTransparency = 0.45
@@ -3141,7 +3200,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			total.BackgroundTransparency = 0
 			total.TextScaled = true
 			total.TextStrokeTransparency = 1
-			frameEdge(total, Color3.fromRGB(255, 226, 150), 99)
+			if opts.cardOnly then battlePlate(total, Color3.fromRGB(28, 42, 49), false, 4)
+			else frameEdge(total, Color3.fromRGB(255, 226, 150), 99) end
 			local gems = label(plate, "", 18, Color3.fromRGB(255, 120, 96), true)
 			gems.Position = UDim2.fromScale(0.04, 0.78)
 			gems.Size = UDim2.fromScale(0.92, 0.2)
@@ -3219,7 +3279,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local score, passMark
 			if compactCards then
 				who.Size = UDim2.fromScale(0.92, 0.15)
-				score = label(plate, "0", 26, Color3.fromRGB(46, 33, 22), true)
+				score = label(plate, "0", 26, Color3.fromRGB(255, 239, 204), true)
 				score.Name = "SideScore"
 				score.AnchorPoint = Vector2.new(0.5, 0.5)
 				score.Position = UDim2.fromScale(0.74, 0.36)
@@ -3230,7 +3290,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				score.TextStrokeTransparency = 1
 				local scoreRatio = Instance.new("UIAspectRatioConstraint")
 				scoreRatio.Parent = score
-				frameEdge(score, Color3.fromRGB(255, 226, 150), 99)
+				battlePlate(score, Color3.fromRGB(36, 43, 48), true, 5)
 				gems.Position = UDim2.fromScale(0.04, 0.56)
 				gems.Size = UDim2.fromScale(0.92, 0.14)
 				total.AnchorPoint = Vector2.new(0, 0)
@@ -3250,6 +3310,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				passMark.Visible = false
 				frameEdge(passMark, Color3.fromRGB(255, 210, 150), 4)
 			end
+			if opts.cardOnly then battlePlate(deckCount, Color3.fromRGB(28, 42, 49), false, 4) end
 			return { who = who, total = total, gems = gems, plate = plate, leader = leader, deck = deckCount, deckSheets = pileSheets, score = score, passed = passMark }
 		end
 		local foePlate = sidePlate(0.02, if opts.cardOnly then CardTheme.rival else Color3.fromRGB(88, 58, 50))
@@ -3337,6 +3398,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		})
 		trayGradient.Rotation = 90
 		trayGradient.Parent = handTray
+		if opts.cardOnly then
+			local rim = handTray:FindFirstChildOfClass("UIStroke")
+			if rim then rim.Color, rim.Transparency = Color3.fromRGB(184, 143, 83), 0.18 end
+		end
 		local handFrame = Instance.new("ScrollingFrame")
 		handFrame.Position = if compactCards then UDim2.fromScale(0.018, 0.709) else UDim2.fromScale(if opts.cardOnly then 0.025 else 0.02, if opts.cardOnly then 0.739 else 0.72)
 		handFrame.Size = if compactCards then UDim2.fromScale(0.764, 0.279) else UDim2.fromScale(if opts.cardOnly then 0.75 else 0.74, if opts.cardOnly then 0.249 else 0.26)
@@ -3988,10 +4053,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				stamp.Size = UDim2.fromScale(0.5, 0.34)
 				stamp.BackgroundColor3 = if c.hero then Color3.fromRGB(246, 209, 120) else paper
 				stamp.ZIndex = 9
-				local stampCurve = stamp:FindFirstChildOfClass("UICorner")
-				if stampCurve then stampCurve.CornerRadius = UDim.new(1, 0) end
-				local stampRatio = Instance.new("UIAspectRatioConstraint")
-				stampRatio.Parent = stamp
+			end
+			if opts.cardOnly then
+				battlePlate(stamp, if c.hero then Color3.fromRGB(102, 69, 38) else Color3.fromRGB(23, 37, 47), c.hero == true, 3)
+				stamp.EngravedNumeral:FindFirstChildOfClass("UITextSizeConstraint").MaxTextSize = boardPowerTextSize
 			end
 			return f
 		end
@@ -4926,20 +4991,20 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						if not g.Parent or battleScore.Text ~= score or m.round ~= scoreRound then return end
 						if scorePulse then scorePulse:Cancel() end
 						battleScore.TextColor3 = CardTheme.confirm
-						scorePulse = TweenService:Create(battleScore, TweenInfo.new(0.45), { TextColor3 = ink })
+						scorePulse = TweenService:Create(battleScore, TweenInfo.new(0.45), { TextColor3 = Color3.fromRGB(255, 239, 204) })
 						scorePulse:Play()
 					end)] = true
 				end
 				displayedScore, displayedRound = score, m.round
 				battleTurn.Text = if os.clock() < roundRevealUntil then t("라운드 정산", "Round scoring") elseif m.over then t("종료", "Over") elseif m.turn == "me" then t("내 차례", "Your turn") else t("상대 차례", "Enemy turn")
-				battleTurn.TextColor3 = if m.over then ink elseif m.turn == "me" then Color3.fromRGB(36, 84, 59) else Color3.fromRGB(121, 54, 42)
+				battleTurn.TextColor3 = if m.over then Color3.fromRGB(255, 239, 204) elseif m.turn == "me" then Color3.fromRGB(168, 232, 204) else Color3.fromRGB(255, 186, 167)
 			end
 			for _, pair in { { mePlate, "me", myScore, foeScore }, { foePlate, "foe", foeScore, myScore } } do
 				local plate, side, own, rival = pair[1], pair[2], pair[3], pair[4]
 				if plate.score then
 					plate.score.Text = tostring(own)
 					-- 앞선 쪽 총점은 금색, 뒤진 쪽은 흐린 양피지색 (궨트 총점 표시)
-					plate.score.BackgroundColor3 = if own > rival then Color3.fromRGB(255, 206, 96) else Color3.fromRGB(196, 176, 140)
+					plate.score.TextColor3 = if own > rival then Color3.fromRGB(255, 214, 132) else Color3.fromRGB(234, 225, 210)
 				end
 				if plate.passed then plate.passed.Visible = m.passed[side] == true and not m.over end
 			end
@@ -4991,7 +5056,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				-- [6열 고급 전장] 적은 진홍, 아군은 남청으로 표시한다. 전투 위치와 계산은 불변.
 				rf.BackgroundColor3 = if opts.cardOnly then (if side == "me" then CardTheme.allied else CardTheme.rival)
 					elseif side == "me" then Color3.fromRGB(18, 57, 74) else Color3.fromRGB(65, 35, 54)
-				rf.BackgroundTransparency = if opts.cardOnly then 0.83 elseif cfg then 0.53 else 0.32
+				rf.BackgroundTransparency = if opts.cardOnly then 0.70 elseif cfg then 0.53 else 0.32
 				rf.BorderSizePixel = 0
 				rf.Parent = boardFrame
 				local laneGradient = Instance.new("UIGradient")
@@ -5007,7 +5072,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				laneGradient.Rotation = 0
 				laneGradient.Parent = rf
 				local laneStroke = frameEdge(rf, if opts.cardOnly then CardTheme.brass else Color3.fromRGB(188, 142, 79), 4)
-				laneStroke.Transparency = if opts.cardOnly then 0.6 else 0.14
+				laneStroke.Transparency = if opts.cardOnly then 0.28 else 0.14
 				laneStroke.Thickness = 1
 				local laneAccent = Instance.new("Frame")
 				laneAccent.Name = "SideLaneAccent"
@@ -5054,7 +5119,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				cards.Parent = rf
 				rowTargets[side][row] = cards
 				if opts.cardOnly then
-					-- 줄 점수 원형 배지 (퀜트식)
+					-- 줄 합계는 원화를 가리지 않는 별도의 황동 명판.
 					local badge = Instance.new("TextLabel")
 					badge.Name = "RowScoreBadge"
 					badge.AnchorPoint = Vector2.new(1, 0.5)
@@ -5067,16 +5132,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					badge.TextColor3 = Color3.fromRGB(255, 232, 170)
 					badge.Text = tostring(BC.rowTotal(m, side, row))
 					badge.Parent = rf
-					local bc = Instance.new("UICorner")
-					bc.CornerRadius = UDim.new(1, 0)
-					bc.Parent = badge
-					local bs = Instance.new("UIStroke")
-					bs.Color = Color3.fromRGB(203, 157, 86)
-					bs.Thickness = 2
-					bs.Parent = badge
-					local bt = Instance.new("UITextSizeConstraint")
-					bt.MaxTextSize = 24
-					bt.Parent = badge
+					battlePlate(badge, if adv and not dis then Color3.fromRGB(30, 75, 64)
+						elseif dis and not adv then Color3.fromRGB(99, 50, 47) else Color3.fromRGB(28, 37, 46), false, 5)
 				end
 				local lay = Instance.new("UIListLayout")
 				lay.FillDirection = Enum.FillDirection.Horizontal
@@ -5257,6 +5314,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					local sizeLimit = Instance.new("UITextSizeConstraint")
 					sizeLimit.MaxTextSize = handPowerTextSize
 					sizeLimit.Parent = power
+					battlePlate(power, if c.hero then Color3.fromRGB(102, 69, 38) else Color3.fromRGB(23, 37, 47), c.hero == true, 3)
+					power.EngravedNumeral:FindFirstChildOfClass("UITextSizeConstraint").MaxTextSize = handPowerTextSize
 				end
 				if hints[i] then
 					local g = hints[i]
