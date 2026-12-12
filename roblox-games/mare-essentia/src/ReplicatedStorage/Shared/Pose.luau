@@ -1464,8 +1464,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- [시대·문화권 보존] 기존 근세 서유럽만 상세 재단복을 착용한다.
 	local year = model:GetAttribute("AppearanceYear")
 	local culture = model:GetAttribute("AppearanceCulture")
-	local eastResident = npcOutfit and string.find(tostring(profile), "citizen_", 1, true) == 1
-		and (culture == "korea" or culture == "china" or culture == "japan")
+	local citizenResident = npcOutfit and string.find(tostring(profile), "citizen_", 1, true) == 1
+	local eastResident = citizenResident and (culture == "korea" or culture == "china" or culture == "japan")
 	local profession = npcOutfit and model:GetAttribute("AppearanceProfession")
 	local suppressHeadwear = npcOutfit and model:GetAttribute("NpcSuppressHeadwear") == true
 	-- 식민지 전체가 아니라 베라크루스의 네 공사 직군에만 기존 근세 작업복을 사용한다.
@@ -1564,7 +1564,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if slot then
 				alt = loadedGarment(slot)
 				-- Cold/rain must not force a Western coat over an available regional basic top.
-				if not alt and slot == "coat" then alt = loadedGarment("vest") end
+				if not alt and (slot == "coat" or (slot == "guard" and citizenResident)) then
+					alt = loadedGarment("vest")
+				end
 			elseif string.sub(name, 1, 5) == "hair_" and name ~= "hair_beard" and not NPC_BEARD_FIT[name] and (gender == "male" or gender == "female") then
 				alt = "hair_" .. culture .. "_" .. gender
 				local age = model:GetAttribute("Age")
@@ -1596,15 +1598,15 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				if slot then cultureSlots[alt] = name else cultureHair = alt end
 			end
 		end
-		-- [동아시아 노동·선원] 기존 직업 프로필에는 지역 상의를 받을 슬롯 자체가 없었다.
+		-- [전 문화권 노동·선원] 기존 직업 프로필에는 지역 상의를 받을 슬롯 자체가 없었다.
 		-- 승인·로드된 해당 문화권 남녀 상의만 기존 겉옷 착용 루프에 추가한다.
 		local hasRegionalTorso = false
-		if string.find(tostring(npcProfile), "citizen_", 1, true) == 1 then
+		if citizenResident then
 			for _, item in (swapped or specs) do
 				if item[2] == "UpperTorso" and cultureSlots[item[1]] then hasRegionalTorso = true; break end
 			end
 		end
-		if string.find(tostring(npcProfile), "citizen_", 1, true) == 1 and not hasRegionalTorso then
+		if citizenResident and not hasRegionalTorso then
 			local alt = loadedGarment("vest")
 			if alt then
 				swapped = swapped or table.clone(specs)
@@ -1613,6 +1615,19 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 		end
 		if swapped then specs = swapped end
+		-- 지역 상의의 실루엣은 장식·소매보다 먼저 표시한다. 기존 부품 수 예산은 바꾸지 않는다.
+		if citizenResident then
+			for index, item in specs do
+				if item[2] == "UpperTorso" and cultureSlots[item[1]] then
+					if index > 1 then
+						specs = table.clone(specs)
+						table.remove(specs, index)
+						table.insert(specs, 1, item)
+					end
+					break
+				end
+			end
+		end
 	end
 	local mobileEssentials = nil
 	if UserInputService.TouchEnabled and (detailAllowed or next(cultureSlots) ~= nil) then
@@ -1664,7 +1679,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			mobileEssentials.outfit_vest = nil
 		end
 		-- 지역 상의는 원거리에서도 핵심 실루엣으로 유지한다. 기존 3종 예산은 그대로 적용한다.
-		if eastResident and mobileEssentials then
+		if citizenResident and mobileEssentials then
 			for _, spec in specs do
 				if spec[2] == "UpperTorso" and cultureSlots[spec[1]] then
 					mobileEssentials[cultureSlots[spec[1]]] = true
@@ -2860,8 +2875,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	model:SetAttribute("OutfitRequiredCount", #specs)
 	-- 머리·모자만 일치해도 지역 복식이 완성된 것처럼 기록하지 않는다.
 	-- 미등록/지연 상태의 기본복은 보존하고 기존 진단에서 지역 상의 부족을 드러낸다.
-	if eastResident and type(year) == "number" and year >= 1500 and year < 1800 then
-		-- 기본 머리·장신구가 정상 표시되더라도 아직 지역 원본이 없으면 착용 검수 완료가 아니다.
+	if citizenResident and type(culture) == "string" and culture ~= "" and type(year) == "number" and year >= 1500 and year < 1800 then
+		-- 모든 문화권 주민에서 머리·장신구만 일치한 경우 지역 상의 착용으로 기록하지 않는다.
 		if not cultureHair or not residentWearableReady(model:FindFirstChild("R15Asset_" .. cultureHair .. "_Head")) then
 			table.insert(missing, "regional_hair_" .. culture .. ":pending")
 		end
