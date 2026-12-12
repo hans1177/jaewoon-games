@@ -1610,6 +1610,34 @@ local function mkRow(parent, title, subtitle, buttons, height)
 end
 
 -- [시설 공통 카드] 기존 그림·양피지·황동 디자인을 모바일과 PC에 같은 비율로 배치한다.
+function H.grayCompanionPortrait(parent,id,size)
+	local source=Shared:FindFirstChild("CompanionPortraitAtlas")
+	local atlas=source and require(source)
+	local cell=atlas and atlas.Cells and atlas.Cells[id]
+	local img=cell and AssetIds[cell.asset]
+	if not img then return nil end
+	local picture=Instance.new("ImageLabel")
+	picture.Name,picture.Size="ActualMonochromeCompanion",UDim2.fromOffset(size,size)
+	picture.BackgroundTransparency,picture.Image=1,"rbxassetid://"..tostring(img)
+	picture.ImageRectOffset,picture.ImageRectSize=Vector2.new(cell.x,cell.y),Vector2.new(cell.w,cell.h)
+	picture.ScaleType,picture.Parent=Enum.ScaleType.Fit,parent
+	corner(picture,8)
+	return picture
+end
+
+function H.companionSilhouette(parent,size)
+	local back=Instance.new("Frame")
+	back.Name,back.Size="LockedCompanionSilhouette",UDim2.fromOffset(size,size)
+	back.BackgroundColor3=Color3.fromRGB(57,58,58); back.BorderSizePixel=0; back.Parent=parent; corner(back,8)
+	local head=Instance.new("Frame")
+	head.Size,head.Position=UDim2.fromScale(0.36,0.36),UDim2.fromScale(0.32,0.18)
+	head.BackgroundColor3=Color3.fromRGB(151,151,151); head.BorderSizePixel=0; head.Parent=back; corner(head,size)
+	local shoulders=Instance.new("Frame")
+	shoulders.Size,shoulders.Position=UDim2.fromScale(0.62,0.29),UDim2.fromScale(0.19,0.58)
+	shoulders.BackgroundColor3=Color3.fromRGB(151,151,151); shoulders.BorderSizePixel=0; shoulders.Parent=back; corner(shoulders,size)
+	return back
+end
+
 function H.tileGrid(items, parent, cellW, cellH, quick)
 	-- [방문 메뉴] 주점의 원화 카드 문법을 유지하면서 시설 바로가기는 모바일 한눈형으로 압축한다.
 	local compactCards = true
@@ -1670,9 +1698,18 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 		seal.Parent = tile
 		-- 초상(주점 동료 등)은 더 크게. 아래 글자는 그만큼 내려간다.
 		local iconPx = if quick then 66 elseif compactCards then 56 elseif it.portrait then 164 else 148
-		local ic = modelIcon(tile, if it.portrait then "Portraits" else (it.kind or "Menu"), if it.portrait then it.portrait.atlas else it.icon, nil, iconPx, it.title, nil, if it.portrait then it.portrait.offset else nil)
+		local ic=if it.lockedPortrait then (H.grayCompanionPortrait(tile,it.lockedPortrait,iconPx) or H.companionSilhouette(tile,iconPx))
+			else modelIcon(tile,if it.portrait then "Portraits" else (it.kind or "Menu"),if it.portrait then it.portrait.atlas else it.icon,
+				nil,iconPx,it.title,nil,if it.portrait then it.portrait.offset else nil)
 		ic.AnchorPoint = if compactCards then Vector2.zero else Vector2.new(0.5, 0)
 		ic.Position = if compactCards then UDim2.fromOffset(10, 12) else UDim2.new(0.5, 0, 0, 8)
+		if type(it.onPortrait) == "function" then
+			local touch = Instance.new("TextButton")
+			touch.Name, touch.Text, touch.TextTransparency = "CompanionPortraitDetail", "동료 상세", 1
+			touch.BackgroundTransparency, touch.AutoButtonColor = 1, false
+			touch.Size, touch.ZIndex, touch.Parent = UDim2.fromScale(1, 1), ic.ZIndex + 2, ic
+			touch.Activated:Connect(it.onPortrait)
+		end
 		local textY = iconPx + 14
 		local textX = iconPx + 20
 		local nm = mkLabel(tile, it.title, if compactCards then 20 else 22, INK, true)
@@ -4038,10 +4075,72 @@ function H.openStoryLink(kind,id,node)
 	local link=quests.CardAcquisition.resolveLink(quests,view,kind,id)
 	if not link then return false end
 	return H.openCardAcquisition(link.region,node,nil,if kind=="quest" then id else nil,nil,
-		if kind=="history" then id else nil,true)==true
+		if kind=="history" then id else link.arc,true)==true
 end
 
-function H.openCardAcquisition(region, node, tab, questId, boxSource, eventId, exactLink)
+function H.openLostChart(node)
+	if not (view and view.lostChartArc) then return false end
+	return H.openCardAcquisition("europe",node,nil,nil,nil,"lost-chart",true)==true
+end
+
+function H.openSeaLegend(id,stageMotion)
+	if not (view and view.seaLegends and view.seaLegends[id]) then return false end
+	return H.openCardAcquisition("sea_legend",nil,nil,nil,nil,nil,true,id,stageMotion)==true
+end
+
+function H.openCompanionStory(id,cue)
+	local rules=require(Shared:WaitForChild("CardAcquisition"))
+	local arc=rules.CompanionById[id]
+	if not (arc and view and view.companionStories and view.companionStories[id]) then return false end
+	H.companionStoryCue=cue
+	local opened=H.openCardAcquisition(arc.region,nil,nil,nil,nil,"companion:"..id,true)==true
+	if not opened then H.companionStoryCue=nil end
+	return opened
+end
+
+function H.openScholarStory(id,cue)
+	if not (view and view.scholarStories and view.scholarStories[id]) then return false end
+	return H.openCardAcquisition("scholar_story",nil,nil,nil,nil,nil,true,nil,nil,id,cue)==true
+end
+
+-- A short, nonmodal seal. Use the submitted result, not an inferred grant at menu open.
+function H.scholarReportReceipt(report,arcId)
+	if not main.Visible or inField or sceneHold or newGameMode then return end
+	local pg=player:FindFirstChildOfClass("PlayerGui")
+	if not pg then return end
+	local old=pg:FindFirstChild("ScholarReportReceipt")
+	if old then old:Destroy() end
+	local gui=overlayGui("ScholarReportReceipt",82)
+	gui.ScreenInsets=Enum.ScreenInsets.DeviceSafeInsets
+	local row=Instance.new("Frame")
+	row.Name,row.Position,row.Size="PaperAndSeal",UDim2.new(0.5,0,0,67),UDim2.new(0.85,0,0,53)
+	row.AnchorPoint=Vector2.new(0.5,0); row.BackgroundColor3=Color3.fromRGB(45,36,28)
+	row.Parent=gui; corner(row,7)
+	local cap=Instance.new("UISizeConstraint")
+	cap.MaxSize=Vector2.new(420,53); cap.Parent=row
+	local seal=mkLabel(row,"印",22,Color3.fromRGB(238,200,147),true)
+	seal.Name,seal.Size,seal.Position="Seal",UDim2.fromOffset(32,32),UDim2.fromOffset(9,10)
+	seal.AutomaticSize=Enum.AutomaticSize.None
+	seal.TextXAlignment=Enum.TextXAlignment.Center
+	seal.BackgroundTransparency,seal.BackgroundColor3=0,Color3.fromRGB(130,46,41)
+	corner(seal,16)
+	local title=mkLabel(row,if arcId then "보고 완료 · 연구실에서 이어집니다" else "보고 완료 · 장부에 기록했어요",14,COLORS.text,true)
+	title.Size,title.Position=UDim2.new(1,-116,0,39),UDim2.fromOffset(48,7)
+	title.AutomaticSize=Enum.AutomaticSize.None
+	if not game:GetService("GuiService").ReducedMotionEnabled then
+		seal.Rotation=10
+		game:GetService("TweenService"):Create(seal,TweenInfo.new(0.18,Enum.EasingStyle.Quad),{Rotation=0}):Play()
+	end
+	local details=mkButton(row,if arcId then "이야기 보기" else "내역",COLORS.leather,UDim2.fromOffset(75,40),function()
+		gui:Destroy()
+		if arcId then H.openScholarStory(arcId)
+		elseif currentTab=="scholar" and H.showFullText then H.showFullText(content,report) end
+	end,true)
+	details.Position=UDim2.new(1,-81,0,6)
+	task.delay(if arcId then 7 else 1.35,function() if gui.Parent then gui:Destroy() end end)
+end
+
+function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLink,legendId,legendMotion,scholarId,studyMotion)
 	if not (view and view.cardbook) or newGameMode or H.titleMenuOpen or H.openingPending or sceneHold or inField
 		or (view.captain and view.captain.step ~= "done") then return end
 	local pg = player:FindFirstChildOfClass("PlayerGui")
@@ -4066,6 +4165,8 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource, eventId, e
 	local bc = require(Shared:WaitForChild("BoardingCards"))
 	local quests = require(Shared:WaitForChild("Quests"))
 	local rules=quests.CardAcquisition
+	local firstCrew=questId and (rules.CompanionByQuest[questId] or rules.CompanionJoinByQuest[questId])
+	if firstCrew and not eventId then eventId="companion:"..firstCrew.id; region=firstCrew.region end
 	local route=questId and rules.ByQuest[questId]
 	if route and route.displayRegion then region=route.displayRegion end
 	local prior=H.storyProgressCue
@@ -4094,10 +4195,14 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource, eventId, e
 	local win = require(Shared:WaitForChild("CardAcquisitionWindow")).using({
 		Instance=Instance,Color3=Color3,Enum=Enum,UDim=UDim,UDim2=UDim2,Vector2=Vector2,task=task,TweenInfo=TweenInfo,TweenService=game:GetService("TweenService"),
 	})
+	local crewCue=H.companionStoryCue
+	H.companionStoryCue=nil
 	win.mount(layer, {
+		companionMotion=crewCue, companionArt=function(id) return H.portraitFor({key="comp:"..id},true) end,
 		CB = cb, BC = bc, Ports = PortData, Quests = quests, Bosses = require(Shared:WaitForChild("Bosses")),
 		AssetIds=AssetIds,initialRegion=region,initialNode=node,initialTab=tab,initialQuest=questId,
-		initialEvent=eventId,exactLink=exactLink,onStoryLink=H.openStoryLink,
+		initialEvent=eventId,initialLegend=legendId,legendMotion=legendMotion,initialScholar=scholarId,studyMotion=studyMotion,
+		exactLink=exactLink,onStoryLink=H.openStoryLink,
 		view = function() return view end, close = close, motion=motion,
 		knowledgeDef = function(id)
 			return require(Shared:WaitForChild("KnowledgeCards")).ById[id]
@@ -4107,12 +4212,48 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource, eventId, e
 			return tonumber(string.match(image or "","rbxassetid://(%d+)"))
 		end,
 		onReward=H.openStoryRewardCard,
+		onBattleChest=function(source,storyRegion,legend)
+			local sealed=view.cardAcquisition and view.cardAcquisition.battleChests
+			local id=sealed and sealed[source]
+			if busy or not id then return end
+			local old=view.cardbook.owned[id] or 0
+			local result=H.call("OpenStoryBattleReward",{source=source})
+			if not (result and result.ok and (view.cardbook.owned[id] or 0)>0) then return end
+			close()
+			if legend then H.openSeaLegend(legend)
+			else H.openCardAcquisition(storyRegion,nil,nil,source,nil,nil,true) end
+			if (view.cardbook.owned[id] or 0)>old then
+				local card=cb.def(id)
+				if card then
+					local boss=false
+					for _, reward in cb.BOSS_CARD do if reward==id then boss=true; break end end
+					H.showCardGain({id=id,name=card.name,rarity=if boss then "Legendary" else card.rarity or (if card.hero then "Epic" else "Common"),
+						gainType="combat",isHero=card.hero==true,isSpecial=cb.isSpecial(id),storyReveal="combat",stageArt=card.stage and card.stage.art})
+				end
+			else H.openStoryRewardCard(id,true) end
+		end,
 		ownsKnowledge=function(id)
 			for _, card in (view.codex and view.codex.cards) or {} do if card.id==id and card.found then return true end end
 			return false
 		end,
 		historyArt=function(event)
 			return H.eventArtFor and H.eventArtFor(event.art or event.id,event.tag,event.title,"history")
+		end,
+		onLostChartMap=function(port,node)
+			if not PortData.Ports[port] then return end
+			close()
+			H.lostChartMap={node=node,port=port}
+			H.selectedMapPort=port
+			openTab("map",nil,nil,nil,true)
+		end,
+		onLostChartEvent=function(id,node)
+			if H.openLostChartEvent and H.openLostChartEvent(id,node) then close() end
+		end,
+		onLostChartClaim=function(id)
+			if busy or id~="q_lost_chart_house" or rules.questStatus(view,id)~="active" then return end
+			trackStory(id,false); close()
+			H.call("Claim",{questId=id})
+			H.openStoryLink("quest",id,5)
 		end,
 		onHistory=function(id)
 			if not H.openHistoryFromStory then return end
@@ -4133,6 +4274,30 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource, eventId, e
 				close()
 				H.openCardAcquisition(storyRegion,selectedNode,nil,id,nil,nil,true)
 			end
+		end,
+		onCampaign=function(action,q,value)
+			if busy or not rules.mainChapterOf(q) or rules.questStatus(view,q.id,q)~="active" then return end
+			if q.portId and q.portId~=view.player.portId then return end
+			local real=if action=="TurnIn" then q.kind=="deliver"
+				elseif action=="StoryChoose" then q.kind=="choice" and type(value)=="string"
+				elseif action=="Hunt" then q.kind=="win" and not view.war
+				elseif action=="WarStart" then q.kind=="war_clear" and q.warId~=nil and not view.war
+				elseif action=="WarNext" then q.kind=="war_clear" and view.war and view.war.id==q.warId and view.war.next
+				else action=="Claim" or action=="Trade" and q.kind=="deliver"
+			if not real then return end
+			trackStory(q.id,false)
+			close(); closeDeck()
+			if action=="Trade" then
+				H.campaignTradeReturn=q.id
+				openTab("trade",nil,nil,nil,true)
+				return
+			end
+			local naval=action=="Hunt" or action=="WarStart" or action=="WarNext"
+			if naval then H.campaignBattleReturn=q.id end
+			local response=H.call(action,if action=="WarStart" then {id=q.warId} else {questId=q.id,value=value})
+			if naval and response and response.ok and inField then return end
+			if naval then H.campaignBattleReturn=nil end
+			H.openStoryLink("quest",q.id)
 		end,
 		onPortRequest=function(id,storyRegion,selectedNode)
 			local q=quests.ById[id]
@@ -4190,12 +4355,12 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource, eventId, e
 			H.cardAcquisitionQuest = id
 			openTab("quest", nil, nil, "acquisition", true)
 		end,
-		onClue = function(q,site,storyRegion)
+		onClue = function(q,site,storyRegion,selectedNode)
 			if busy or not q.discoveryClue or site.id~=q.discoveryClue.siteId or not site.unlocked or (site.left or 0)<=0 then return end
 			trackStory(q.id,true)
 			close(); closeDeck()
-			H.startField(site,nil,{id=q.id,region=storyRegion,node=1,clueStage=true})
-			if not inField then H.openCardAcquisition(storyRegion,1,nil,q.id) end
+			H.startField(site,nil,{id=q.id,region=storyRegion,node=selectedNode or 1,clueStage=true})
+			if not inField then H.openCardAcquisition(storyRegion,selectedNode or 1,nil,q.id) end
 		end,
 		onJournal = function(section, id)
 			close(); closeDeck()
@@ -4218,10 +4383,124 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource, eventId, e
 			end
 			if not inField then H.openCardAcquisition(storyRegion,selectedNode,nil,q.id) end
 		end,
-		onBoss = function(bossId)
-			if busy then return end
+		onCompanionScene=function(id)
+			if H.openCompanionScene and H.openCompanionScene(id) then close() end
+		end,
+		onCompanionRecruit=function(id)
+			local r=view.companionStories and view.companionStories[id]
+			if not (r and r.canRecruit) then return end
 			close(); closeDeck()
-			H.call("ChallengeBoss", {bossId = bossId})
+			H.companionStoryBreadcrumb=id
+			H.crewPage="recruit"
+			H.crewDetailId=id
+			openTab("crew",nil,nil,nil,true)
+		end,
+		onCompanionAction=function(id,action)
+			local r=view.companionStories and view.companionStories[id]
+			local arc=rules.CompanionById[id]
+			if busy or not r or not arc then return nil end
+			local args,remoteAction=nil,action
+			if action=="PreTurnIn" and r.pre.canDeliver then args={questId=arc.joinQuest}; remoteAction="TurnIn"
+			elseif action=="PreClaim" and r.pre.active and not r.pre.done and r.pre.progress>=r.pre.amount then args={questId=arc.joinQuest}; remoteAction="Claim"
+			elseif action=="Accept" and r.canAccept then args={questId=arc.quest}
+			elseif action=="TurnIn" and r.canDeliver then args={questId=arc.quest}
+			elseif action=="Claim" and r.active and not r.done and r.progress>=r.amount then args={questId=arc.quest} end
+			if not args then return nil end
+			local result=H.call(remoteAction,args)
+			if not (result and result.ok) then return result and result.message end
+			if not layer.Parent then return nil end
+			local changed=view.companionStories and view.companionStories[id]
+			local stage=if changed and changed.pre.done and not r.pre.done then 2 else nil
+			local cue=if stage and not game:GetService("GuiService").ReducedMotionEnabled then {id=id,stage=stage} else nil
+			close(); H.openCompanionStory(id,cue)
+		end,
+		onCompanionField=function(id)
+			local arc=rules.CompanionById[id]
+			local r=view.companionStories and view.companionStories[id]
+			local chosen=r and r.pre.active and r.pre.site
+			if busy or not (arc and chosen and chosen.ready) then return end
+			local site
+			for _, s in view.sites or {} do if s.id==chosen.id then site=table.clone(s);break end end
+			if not site then return end
+			if chosen.archive then
+				site.unlocked=true; site.left=math.max(1,site.left or 0); site.observableCards={arc.join.card}; site.fieldCheckpoint=nil
+			end
+			close(); closeDeck()
+			H.startField(site,nil,{id=arc.joinQuest,region=arc.region,node=2})
+			if not inField then H.openCompanionStory(id) end
+		end,
+		onCompanionMap=function(id,portId)
+			close(); closeDeck()
+			H.companionStoryBreadcrumb=id
+			if portId and PortData.Ports[portId] then H.selectedMapPort=portId end
+			openTab("map",nil,nil,nil,true)
+		end,
+		onCompanionActivity=function(id,tab)
+			if tab~="explore" then return end
+			close(); closeDeck()
+			H.companionStoryBreadcrumb=id
+			openTab(tab,nil,nil,nil,true)
+		end,
+		onStudy=function(action,id,payload)
+			local r=view and view.scholarStories and view.scholarStories[id]
+			local arc=rules.ScholarById[id]
+			if busy or not r or not arc or not r.atScholar then return nil end
+			local result
+			local step=if r.final.found then 4 elseif r.started and r.middle.reported then 3 elseif r.started then 2 else 1
+			if action=="inspect" and not r.entry.found then
+				result=H.call("InspectScholarStory",{arcId=id,answer=payload})
+			elseif action=="start" and r.eligible and not r.started then
+				result=H.call("BeginScholarStory",{arcId=id})
+			elseif action=="report" and ((payload==arc.entry and r.entry.canReport) or (payload==arc.middle and r.started and r.middle.canReport)) then
+				result=H.call("ReportKnowledge",{scholarId="port_report",cardId=payload})
+			elseif action=="research" and r.started and ((payload==arc.middle and not r.middle.found) or (payload==arc.final and r.middle.reported and not r.final.found)) then
+				result=H.call("StudyKnowledgeCard",{cardId=payload,arcId=id})
+			end
+			if not (result and result.ok) then return result and result.message end
+			if not layer.Parent then return nil end
+			local now=view and view.scholarStories and view.scholarStories[id]
+			local after=if not now then step elseif now.final.found then 4 elseif now.started and now.middle.reported then 3 elseif now.started then 2 else 1
+			local cue=if after>step and step<3 and not game:GetService("GuiService").ReducedMotionEnabled then {id=id,stage=step} else nil
+			close()
+			H.openScholarStory(id,cue)
+		end,
+		onStudyMap=function(id,portId)
+			if not PortData.Ports[portId] then return end
+			close(); closeDeck()
+			H.selectedMapPort=portId
+			H.scholarStoryMap=id
+			openTab("map",nil,nil,nil,true)
+		end,
+		onLegend=function(action,id)
+			local legend=view.seaLegends and view.seaLegends[id]
+			if busy or not legend then return end
+			if action=="read" and legend.canRead then
+				local result=H.call("ReadSeaLegend",{bossId=id})
+				if result and result.ok then
+					close()
+					local changed=view.seaLegends and view.seaLegends[id]
+					local cue=if changed and changed.stage~=legend.stage and not game:GetService("GuiService").ReducedMotionEnabled then {id=id,stage=1} else nil
+					H.openSeaLegend(id,cue)
+				end
+			elseif action=="encounter" and legend.canEncounter then
+				close(); closeDeck()
+				H.seaLegendResume=id
+				local result=H.call("ChallengeBoss",{bossId=id,story=true,sea=legend.atSea==true})
+				if not (result and result.ok and inField) then H.seaLegendResume=nil; H.openSeaLegend(id) end
+			elseif action=="record" and legend.study and legend.study.canRecord then
+				local result=H.call("RecordSeaLegendStudy",{bossId=id})
+				if result and result.ok then close(); H.openSeaLegend(id) end
+			elseif action=="report" and legend.study and legend.study.canReport then
+				close(); closeDeck()
+				H.call("ReportKnowledge",{scholarId="port_report",cardId=legend.study.knowledgeId})
+				H.openSeaLegend(id)
+			end
+		end,
+		onLegendMap=function(id,portId)
+			close(); closeDeck()
+			if portId and PortData.Ports[portId] then H.selectedMapPort=portId end
+			H.seaLegendMap=id
+			openTab("map",nil,nil,nil,true)
 		end,
 		onNavigate = function(portId, regionId, selectedNode, storyQuestId)
 			if not PortData.Ports[portId] then return end
@@ -4835,9 +5114,10 @@ do
 				local route = routes.Targets[id]
 				if not route then
 					for _, candidate in routes.Challenges do
-						if candidate.reward == id then route = candidate; break end
+						if candidate.reward == id and not candidate.proofPending then route = candidate; break end
 					end
 				end
+				if routes.PendingExactProof[id] then return {text="정확한 현지 이야기 연결 준비 중"} end
 				if route then
 					return { text = "확정 항로 · " .. route.name,
 						jump = function() H.openCardAcquisition(route.displayRegion or route.region,nil,nil,route.id) end }
@@ -5342,6 +5622,10 @@ local function call(action, payload, harborFieldSite)
 	end
 	-- [기존 보상 장부] 서버 요청 이전 후보를 기록해 이번에 발생한 보상만 연결한다.
 	local oldPick = view and view.cardbook and view.cardbook.pick
+	local oldStudy = action=="ReportKnowledge" and view and view.scholarStories or nil
+	local oldChestId=if action=="OpenStoryBattleReward" and type(payload)=="table" and view and view.cardAcquisition and view.cardAcquisition.battleChests
+		then view.cardAcquisition.battleChests[payload.source] else nil
+	local reportInStory = action=="ReportKnowledge" and player.PlayerGui:FindFirstChild("CardAcquisitionWindow")~=nil
 	local oldRefit = if (action == "BuyCannon" or action == "BuyPlating") and view then view.ship else nil
 	local pickBefore = if type(oldPick) == "table" and #oldPick > 0 then table.concat(oldPick, ",") else nil
 	busy = true
@@ -5429,6 +5713,8 @@ local function call(action, payload, harborFieldSite)
 			snd = "sfx_cargo_drop"
 		elseif action == "BuyCannon" or action == "BuyPlating" then
 			snd = "sfx_workshop_chop"
+		elseif action=="OpenStoryBattleReward" then
+			snd="sfx_treasure_chest"
 		elseif action == "Research" or action == "StudyKnowledgeCard" or action == "ReportKnowledge" or action == "BuyMap" then
 			snd = "sfx_book_turn"
 			if action == "ReportKnowledge" then
@@ -5486,7 +5772,7 @@ local function call(action, payload, harborFieldSite)
 			equipped = nil
 		end
 		refreshBubble()
-		if H.checkNewCards then H.checkNewCards(if action == "Explore" and result.ok == true then harborFieldSite else nil) end
+		if H.checkNewCards then H.checkNewCards(if action == "Explore" and result.ok == true then harborFieldSite else nil,oldChestId) end
 		if H.checkWorldEvents then H.checkWorldEvents() end
 		-- 해전 정산은 성공한 서버 종료 응답에서만 기존 보상 장부로 전달한다.
 		if H.checkQuestResults then
@@ -5513,8 +5799,16 @@ local function call(action, payload, harborFieldSite)
 	if result.message and result.message ~= "" then
 		message, messageOk = result.message, result.ok
 	end
-	if action == "ReportKnowledge" and result.ok and result.message then
-		task.defer(function() if main.Visible and currentTab == "scholar" and H.showFullText then H.showFullText(content, result.message) end end)
+	if action=="ReportKnowledge" and result.ok and result.message and result.view then
+		local started
+		if not reportInStory then
+			for _, arc in require(Shared:WaitForChild("CardAcquisition")).ScholarStories do
+				local after=view.scholarStories and view.scholarStories[arc.id]
+				local before=oldStudy and oldStudy[arc.id]
+				if after and after.atScholar and after.eligible and not after.started and not (before and before.eligible) then started=arc.id; break end
+			end
+		end
+		task.defer(H.scholarReportReceipt,result.message,started)
 	end
 	-- 서버 상태 로드가 끝날 때 제목 화면만 한 번 만들고, 실제 게임 창은 이어하기에서 구성한다.
 	-- render가 새 시설 본문을 생성했다면 이미 최신 응답으로 그렸으므로 다시 만들지 않는다.
@@ -5664,6 +5958,16 @@ local function call(action, payload, harborFieldSite)
 				render()
 				-- 다음 차수는 동일 작전의 승리 후에만 자동 시작한다. 손상된 선체로 작전을 잃지 않게 한다.
 				local nextWar = view and view.war
+				if action=="ChallengeBoss" and H.seaLegendResume==lb.bossId then
+					local legendId=H.seaLegendResume
+					H.seaLegendResume=nil
+					task.defer(H.openSeaLegend,legendId)
+				end
+				if H.campaignBattleReturn and (not nextWar or not nextWar.next or view.ship.hull<view.ship.maxHull*0.25 or finalWinner~="a") then
+					local chapter=H.campaignBattleReturn
+					H.campaignBattleReturn=nil
+					task.defer(H.openStoryLink,"quest",chapter)
+				end
 				if action == "Hunt" and payload and payload.cardAcquisitionId then
 					task.defer(H.openCardAcquisition, payload.cardAcquisitionRegion, payload.cardAcquisitionNode, nil, payload.cardAcquisitionId)
 				end
@@ -6168,9 +6472,8 @@ local function sail(portId)
 	menuToggle.Visible = false
 	-- 선택 이벤트·해전 처리가 끝날 때까지 다른 지역 장면은 대기한다.
 	-- 바다에서 크라켄·유령선을 만났다면 도착 뒤 해상전투로 싸운다
-	if view and view.seaBoss then
-		call("ChallengeBoss", { bossId = view.seaBoss, sea = true })
-	end
+	-- 실제 목격 토큰을 유지한다. 독립 자동 출격 대신 그 전설의 현 장을 연다.
+	local sightedLegend=view and view.seaBoss
 	if view and view.voyageChoice then
 		local vc = view.voyageChoice
 		vc.id = "voyage"
@@ -6189,6 +6492,10 @@ local function sail(portId)
 	task.delay(1.1, Sfx.play, "sfx_rope_release", 0.6)
 	Sfx.portAmbient(view and view.player and PortData.Ports[view.player.portId])
 	syncScene()
+	if sightedLegend and H.openSeaLegend then
+		local cue=if game:GetService("GuiService").ReducedMotionEnabled then nil else {id=sightedLegend,stage=2}
+		task.defer(H.openSeaLegend,sightedLegend,cue)
+	end
 end
 
 
@@ -7957,6 +8264,40 @@ function playStory(ev)
 	end
 end
 
+function H.openCompanionScene(id)
+	if busy or inField or sceneHold or H.sceneBusy or not view then return false end
+	local arc=require(Shared:WaitForChild("CardAcquisition")).CompanionById[id]
+	local record=view.companionStories and view.companionStories[id]
+	if not arc or not (record and record.sceneReady) then return false end
+	local exact
+	for _, event in view.story or {} do if event.id==arc.scene then exact=event; break end end
+	if not exact then return false end
+	H.autoStoryShown=arc.scene
+	task.spawn(function()
+		local ok,err=pcall(playStory,exact)
+		if not ok then warn("[MareEssentia] 동료 이야기 장면을 열지 못했어요",err) end
+		local changed=view and view.companionStories and view.companionStories[id]
+		local cue=if changed and changed.played and not record.played and not game:GetService("GuiService").ReducedMotionEnabled then {id=id,stage=1} else nil
+		H.openCompanionStory(id,cue)
+	end)
+	return true
+end
+
+function H.openLostChartEvent(id,node)
+	if busy or inField or sceneHold or H.sceneBusy or not view or not view.lostChartArc or not view.lostChartArc.events[id] then return false end
+	local exact
+	for _, event in view.story or {} do if event.id==id then exact=event; break end end
+	if not exact then return false end
+	H.autoStoryShown=id
+	task.spawn(function()
+		local ok,err=pcall(playStory,exact)
+		if not ok then warn("[MareEssentia] 해도 장면을 열지 못했어요",err) end
+		local saved=view and view.lostChartArc and view.lostChartArc.events[id]
+		H.openLostChart(if saved and saved.done then nil else node)
+	end)
+	return true
+end
+
 -- 탭 화면 -------------------------------------------------------------------
 
 local order = 0
@@ -8932,7 +9273,70 @@ function RENDERERS.harbor()
 end
 
 -- 주점 '동료' 탭: 영입할 수 있는 동료를 위에 모아 표시한다
+-- 초상 확대는 독립 모달이라 기존 명단, 선택 및 스크롤 위치를 바꾸지 않는다.
+function H.openCompanionDetail(id)
+	if newGameMode or inField or busy or not (view and view.companions) then return end
+	local pg = player:FindFirstChildOfClass("PlayerGui")
+	if not pg or pg:FindFirstChild("CompanionDetail") then return end
+	local c, fieldOrder = nil, 0
+	for _, member in view.companions.list or {} do
+		if member.joined then fieldOrder += 1 end
+		if member.id == id then c = member; break end
+	end
+	if not c then return end
+	local detail = require(Shared:WaitForChild("CompanionDetail"))
+	local specialties = require(Shared:WaitForChild("Specialties"))
+	local def = specialties.CompanionById[id]
+	local data = detail.describe(c, {
+		Specialties = specialties, Fields = require(Shared:WaitForChild("Fields")),
+		JobSkills = require(Shared:WaitForChild("JobSkills")), KnowledgeTree = require(Shared:WaitForChild("KnowledgeTree")),
+		fieldOrder = if c.joined then fieldOrder else nil,
+	})
+	if not data then return end
+	local art
+	if data.locked then
+		-- 실제 등록된 변환 원본만 흑백으로 표시한다. 미등록 시 컬러 원본을 억지로 칠하지 않는다.
+		local gray = Shared:FindFirstChild("CompanionPortraitAtlas")
+		local ok, atlas = false, nil
+		if gray and gray:IsA("ModuleScript") then ok, atlas = pcall(require, gray) end
+		local cell = ok and type(atlas) == "table" and atlas.Cells and atlas.Cells[id]
+		local asset = cell and AssetIds[cell.asset]
+		if type(asset) == "number" and asset > 0 then
+			art = { id = asset, offset = Vector2.new(cell.x, cell.y), size = Vector2.new(cell.w, cell.h) }
+		end
+	else
+		local portrait = COMPANION_PORTRAIT[id]
+		local asset = portrait and AssetIds["Portraits/" .. portrait.atlas]
+		local scholarId = def and def.scholarId
+		if not asset and scholarId and scholarId ~= "" then asset = AssetIds["Portraits/scholar_" .. scholarId] end
+		if type(asset) == "number" and asset > 0 then art = { id = asset } end
+	end
+	local storyId = def and def.requiresStory
+	local onStory
+	if data.locked and view.companionStories and view.companionStories[id] then
+		onStory=function() H.openCompanionStory(id) end
+	elseif data.locked and storyId and string.find(data.blocked or "", "사연을 먼저", 1, true) then
+		for _, event in (view and view.story) or {} do
+			if event.id == storyId then
+				onStory = function()
+					for _, current in (view and view.story) or {} do
+						if current.id == storyId then playStory(current); break end
+					end
+				end
+				break
+			end
+		end
+	end
+	local layer = overlayGui("CompanionDetail", 64)
+	layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	layer:SetAttribute("CompanionId", id)
+	layer:SetAttribute("CompanionLocked", data.locked)
+	detail.mount(layer,{data=data,art=art,onStory=onStory},{Instance=Instance,Color3=Color3,Enum=Enum,
+		UDim=UDim,UDim2=UDim2,Vector2=Vector2,task=task})
+end
+
 function RENDERERS.crew()
+	if H.addCompanionStoryBreadcrumb then H.addCompanionStoryBreadcrumb() end
 	-- [동료 배치 현황] 기존 선장실 배치 데이터를 그대로 요약한다.
 	local joined, filled, matched, recruitable = 0, 0, 0, 0
 	local currentSeats, supportOrder = {}, {}
@@ -9079,6 +9483,16 @@ function RENDERERS.crew()
 			end, true)
 		end)
 		add(function()
+			if not selected.joined and selected.blocked then
+				local card=mkBox(content,UDim2.new(),UDim2.new(1,-6,0,192),COLORS.paper)
+				local artwork=H.grayCompanionPortrait(card,selected.id,132) or H.companionSilhouette(card,132)
+				artwork.AnchorPoint=Vector2.new(0.5,0)
+				artwork.Position=UDim2.new(0.5,0,0,8)
+				local reason=mkLabel(card,selected.blocked,15,INK_SOFT,true)
+				reason.Position=UDim2.fromOffset(8,150)
+				reason.TextXAlignment=Enum.TextXAlignment.Center
+				return card
+			end
 			local asset = COMPANION_MODEL[selected.id]
 			local lib = ReplicatedStorage:FindFirstChild("MareAssets")
 			local people = lib and lib:FindFirstChild("People")
@@ -9212,14 +9626,18 @@ function RENDERERS.crew()
 		for _, c in (if selected then { selected } else members) do
 			local tier = ({ "낯선 사이", "믿는 사이", "오랜 벗" })[c.tier]
 			local tile: any = {
-				title = c.name .. (if c.joined then " (합류)" elseif c.role then " · " .. c.role else ""),
-				sub = (if c.joined then (if currentSeats[c.id] then currentSeats[c.id].name .. (if currentSeats[c.id].matched then " · 적합" else " · 부적합") else "미배치") else (if c.blocked then "영입 조건 잠김 · " .. c.blocked else "영입 가능") .. " · " .. H.commas(c.fee) .. "코인") .. string.format("\n추천 %s · 호감도 %d (%s)", c.bestSeat, c.affinity, tier),
+				title = c.name .. (if c.rankName then " · "..c.rankName else "") .. (if c.joined then " (합류)" elseif c.role then " · " .. c.role else ""),
+				sub = (if c.joined then (if currentSeats[c.id] then currentSeats[c.id].name .. (if currentSeats[c.id].matched then " · 적합" else " · 부적합") else "미배치")
+					elseif c.blocked then "잠김 · "..c.blocked else "영입 가능 · "..H.commas(c.fee).."코인") .. string.format("\n추천 %s · 호감도 %d (%s)", c.bestSeat, c.affinity, tier),
 				desc = if selected then c.summary else nil,
 				icon = "status", affinity = c.affinity, selected = selected ~= nil,
+				onPortrait = function() H.openCompanionDetail(c.id) end,
 			}
 			local scholarId = string.match(c.id, "^c_(.+)$")
 			local portrait = COMPANION_PORTRAIT[c.id]
-			if portrait then
+			if not c.joined and c.blocked then
+				tile.lockedPortrait=c.id
+			elseif portrait then
 				tile.portrait = { atlas = portrait.atlas, offset = portrait.offset }
 			elseif scholarId and SCHOLAR_SKETCH and AssetIds["Portraits/scholar_" .. scholarId] then
 				tile.portrait = { atlas = "scholar_" .. scholarId }
@@ -9236,8 +9654,13 @@ function RENDERERS.crew()
 				tile.btn, tile.color = "대화", COLORS.blue
 				tile.onClick = function() call("Talk", { companionId = c.id }) end
 				tile.btn2 = { text = "작별", color = COLORS.red, onClick = function() call("Dismiss", { companionId = c.id }) end }
+			elseif c.blocked then
+				if view.companionStories and view.companionStories[c.id] then
+					tile.btn,tile.color="실제 이야기 보기",COLORS.leather
+					tile.onClick=function() H.openCompanionStory(c.id) end
+				end
 			else
-				tile.btn, tile.color, tile.enabled = string.format("영입 %d코인", c.fee), COLORS.green, c.blocked == nil
+				tile.btn, tile.color = string.format("영입 %d코인", c.fee), COLORS.green
 				tile.onClick = function() call("Recruit", { companionId = c.id }) end
 			end
 			table.insert(tiles, tile)
@@ -11181,6 +11604,20 @@ H.tradeHall = openTradeHall
 -- [교역소 서비스 탭] 실제 교역은 기존 장부 탭에서, 게시판·시장 소식·우편은 별도 탭에서 사용한다.
 -- 서버 거래·저장·우편·게시물 처리 로직은 기존 호출을 그대로 유지한다.
 function RENDERERS.market()
+	if H.campaignTradeReturn then
+		local id=H.campaignTradeReturn
+		local linked
+		for _, quest in view.quests.active do
+			if quest.id==id and quest.portId==view.player.portId then linked=quest; break end
+		end
+		if linked then
+			add(function() return mkRow(content,linked.name,"교역과 같은 이야기의 화물 장부",{
+				{text="이야기로 돌아가기",color=COLORS.blue,onClick=function()
+					H.campaignTradeReturn=nil; H.openStoryLink("quest",id)
+				end},
+			},66) end)
+		else H.campaignTradeReturn=nil end
+	end
 	local hasGuild = view.guild and table.find(view.facilities or {}, "guild") ~= nil
 	local page = H.marketPage or (if hasGuild then "guild" else "board")
 	add(function()
@@ -13165,7 +13602,21 @@ function H.startField(s, acquisition, storyReturn)
 		end
 	end
 	-- [무기 숙련] 기존 서버 탐험 자격을 확인하고 이번 탐험의 정산 시작 시각을 기록한다.
-	local beginResult = call("FieldPracticeBegin", { siteId = s.id, cardAcquisitionId = acquisition and acquisition.id })
+	local exactQuest, exactClue
+	if storyReturn and storyReturn.clueStage and not acquisition then
+		local quests=require(Shared:WaitForChild("Quests"))
+		local q=quests.ById[storyReturn.id]
+		if q and q.discoveryClue and q.discoveryClue.siteId==s.id and table.find(s.observableCards or {},q.discoveryClue.cardId) then exactClue=q end
+	end
+	if storyReturn and not storyReturn.clueStage and not acquisition then
+		local quests=require(Shared:WaitForChild("Quests"))
+		local q=quests.ById[storyReturn.id]
+		if q and q.kind=="discover_card" and (quests.CardAcquisition.isPortRequest(q) or quests.CardAcquisition.isDiscoveryIntro(q))
+			and q.exploreSite==s.id and table.find(s.observableCards or {},q.cardId) then
+			exactQuest=q
+		end
+	end
+	local beginResult=call("FieldPracticeBegin",{siteId=s.id,cardAcquisitionId=acquisition and acquisition.id,storyQuestId=exactQuest and exactQuest.id,storyClueId=exactClue and exactClue.id})
 	local fieldRunId = beginResult and beginResult.fieldRunId
 	local practiceAllowed = beginResult ~= nil and beginResult.ok == true and type(fieldRunId) == "number"
 	if not practiceAllowed then
@@ -13180,6 +13631,19 @@ function H.startField(s, acquisition, storyReturn)
 	-- 서버 입장 확인에서 다시 읽은 현재 탐험 진행만 복원한다.
 	for _, site in (view and view.sites or {}) do
 		if site.id == s.id then s = site break end
+	end
+	if exactClue then
+		local clue=exactClue.discoveryClue
+		s=table.clone(s); s.observableCards={clue.cardId}
+		if s.fieldCheckpoint and s.fieldCheckpoint.cardId~=clue.cardId then s.fieldCheckpoint=nil end
+	elseif exactQuest then
+		local q=exactQuest
+		s=table.clone(s)
+		s.observableCards={q.cardId}
+		if s.fieldCheckpoint and s.fieldCheckpoint.cardId~=q.cardId then s.fieldCheckpoint=nil end
+		if not s.fieldStory or s.fieldStory.questId~=q.id then
+			s.fieldStory={questId=q.id,cardId=q.cardId,name=q.name,lead=q.leadSource or "현장 기록",problem=q.problem or q.story or q.summary}
+		end
 	end
 	local activeField = acquisition and s.cardAcquisitions and s.cardAcquisitions[acquisition.id]
 	if activeField then
@@ -13388,7 +13852,19 @@ function H.startField(s, acquisition, storyReturn)
 	end
 end
 
+function H.addCompanionStoryBreadcrumb()
+	local id=H.companionStoryBreadcrumb
+	local r=id and view.companionStories and view.companionStories[id]
+	if not r then return end
+	local arc=require(Shared:WaitForChild("CardAcquisition")).CompanionById[id]
+	if not arc then return end
+	add(function() return mkRow(content,arc.name,r.name.."의 이야기",{
+		{text="이야기로 돌아가기",color=COLORS.gold,onClick=function() H.companionStoryBreadcrumb=nil; H.openCompanionStory(id) end},
+	},70) end)
+end
+
 function RENDERERS.explore()
+	H.addCompanionStoryBreadcrumb()
 	H.walletBar(if H.exploreScholarView then "tavern" else "battle")
 	if not H.exploreScholarView then -- 탐험 통계는 지상 탐험 메뉴에만 표시한다
 	local availableSites, pendingSites, remain = 0, 0, 0
@@ -14427,8 +14903,14 @@ function H.showCardDetail(card, fromStoryReward)
 	if card.path then
 		mkLabel(body, "획득 과정: " .. card.path .. " · " .. tostring(card.source) .. (if card.studyLocked then "\n현재 조건: " .. card.studyLocked else ""), 13, brown, false, 4)
 	end
-	-- [문헌 연구] 학자 보고가 끝난 장소별 연구 카드만 직접 학습할 수 있다.
-	if card.studyReady and not card.found then
+	-- Linked records return to their exact story; the other legitimate research actions remain.
+	local scholarArc=require(Shared:WaitForChild("CardAcquisition")).ScholarByTarget[card.id]
+	if scholarArc and not card.found then
+		local follow=mkButton(body,"이어지는 이야기 · "..scholarArc.name,COLORS.blue,UDim2.new(1,-8,0,38),function()
+			if H.openScholarStory(scholarArc.id) then overlay:Destroy() end
+		end,true)
+		follow.LayoutOrder=4
+	elseif card.studyReady and not card.found then
 		local study = mkButton(body, "문헌 해독·비교 연구 시작", COLORS.blue, UDim2.new(1, -8, 0, 38), function()
 			local res = call("StudyKnowledgeCard", { cardId = card.id })
 			if res and res.ok and view and view.codex then
@@ -19607,7 +20089,7 @@ do
 	end
 end
 
-function H.checkNewCards(harborFieldSite)
+function H.checkNewCards(harborFieldSite,manuallyRevealedId)
 	local cards = view and view.codex and view.codex.cards
 	local owned = view and view.cardbook and view.cardbook.owned
 	if not cards and type(owned) ~= "table" then return end
@@ -19625,7 +20107,10 @@ function H.checkNewCards(harborFieldSite)
 					local card = if firstClue then table.clone(c) else c
 					if firstClue then card.storyReveal="knowledge" end
 					local storyReveal=firstClue or (c.provenance and c.provenance.storyReveal)
-					table.insert(acquired,{card=card,extra=0,harborFieldSite=if storyReveal then nil else harborFieldSite})
+					-- A linked chapter displays its own book/result. Ordinary discovery and the onboarding clue keep their notice.
+					if firstClue or not storyReveal then
+						table.insert(acquired,{card=card,extra=0,harborFieldSite=if firstClue then nil else harborFieldSite})
+					end
 					gainedIds[c.id] = true
 				end
 			end
@@ -19640,7 +20125,7 @@ function H.checkNewCards(harborFieldSite)
 			local CB = require(Shared:WaitForChild("CardBook"))
 			for id, amount in owned do
 				if type(id) == "string" and type(amount) == "number" and amount > (oldOwned[id] or 0)
-					and not gainedIds[id] then
+					and not gainedIds[id] and id~=manuallyRevealedId then
 					local def = CB.def(id)
 					if def then
 						local oldCount = oldOwned[id] or 0
@@ -19649,7 +20134,7 @@ function H.checkNewCards(harborFieldSite)
 						table.insert(acquired, {
 							card = {
 								id = id, name = def.name,
-								rarity = if def.hero then "Legendary" else "Common",
+								rarity = if bossPrize then "Legendary" else def.rarity or (if def.hero then "Epic" else "Common"),
 								gainType = "combat", isHero = def.hero == true,
 								isSpecial = CB.isSpecial(id),
 								storyReveal = if oldCount==0 and ((story and story.rewards and story.rewards[id])
@@ -23211,6 +23696,12 @@ function RENDERERS.quest()
 	for _, quest in active do if quest.id == H.questDetailId then selected = quest; break end end
 	if not selected then H.questDetailId = nil; H.questListReturn = nil end
 	if selected then
+		local storyQuests=require(Shared:WaitForChild("Quests"))
+		if storyQuests.CardAcquisition.mainChapterOf(storyQuests.ById[selected.id]) then
+			add(function() return mkRow(content,selected.chapter or selected.name,"이야기에서 지금 진행 중인 장면을 이어 보세요.",{
+				{text="이야기 보기",color=COLORS.blue,onClick=function() H.openStoryLink("quest",selected.id) end},
+			},66) end)
+		end
 		add(function()
 			return mkButton(content, "의뢰 목록", COLORS.leather, UDim2.new(1, -6, 0, 44), function()
 				H.questDetailId = nil
@@ -23237,7 +23728,14 @@ function RENDERERS.quest()
 			local ex = q.story2
 			if expanded then
 			if q.progress >= q.amount then
-				table.insert(buttons, { text = "보상 받기", color = COLORS.green, onClick = function() call("Claim", { questId = q.id }) end })
+				local route=require(Shared:WaitForChild("CardAcquisition")).ByQuest[q.id]
+				if route and route.proofPending then
+					table.insert(buttons,{text="이전 진행 보존 · 현장 준비 중",color=COLORS.grey,enabled=false})
+				else
+					table.insert(buttons, { text = if route then "이야기에서 마무리" else "보상 받기", color = COLORS.green, onClick = function()
+						if route then H.openStoryLink("quest",q.id) else call("Claim", { questId = q.id }) end
+					end })
+				end
 			elseif q.kind == "deliver" then
 				local owned = 0
 				for _, g in view.goods or {} do if g.id == q.goodId then owned = g.owned or 0; break end end
@@ -23776,9 +24274,12 @@ function RENDERERS.board()
 		add(function() return mkHeader(content, "이 항구의 이야기") end)
 		for _, ev in view.story do
 			add(function()
-				return mkRow(content, ev.title, (if ev.chapter then ev.chapter .. " · " else "") .. ev.npc, {
-					{ text = "듣기", color = COLORS.gold, onClick = function() playStory(ev) end },
-				}, 56)
+				local chart=view.lostChartArc and view.lostChartArc.events[ev.id]
+				return mkRow(content,ev.title,(if ev.chapter then ev.chapter.." · " else "")..ev.npc,{
+					{text=if chart then "이야기 보기" else "듣기",color=COLORS.gold,onClick=function()
+						if chart then H.openLostChart() else playStory(ev) end
+					end},
+				},56)
 			end)
 		end
 	end
@@ -24036,9 +24537,6 @@ function RENDERERS.battle()
 			{ "escort", "상선 호위", "상선 내구가 소진되기 전 해적 격퇴", "trade" },
 		} do
 			table.insert(tiles, { icon = target[4], title = target[2], sub = sortieStatus .. "\n" .. target[3] .. " · 1일", btn = "출격", color = COLORS.red, enabled = canHunt, onClick = function() if not view.war then call("Hunt", { kind = target[1] }) end end })
-		end
-		for _, b in view.bosses do
-			table.insert(tiles, { icon = "battle", title = b.name, sub = (if b.blocked then b.blocked else "도전 가능") .. string.format("\n격파 %d회", b.defeated) .. (if b.summary then "\n" .. b.summary else ""), btn = "도전", color = COLORS.red, enabled = b.blocked == nil, onClick = function() call("ChallengeBoss", { bossId = b.id }) end })
 		end
 		return H.tileGrid(tiles, content)
 		end)
@@ -24684,6 +25182,29 @@ function H.openFullSailingChart()
 end
 
 function RENDERERS.map()
+	H.addCompanionStoryBreadcrumb()
+	if H.scholarStoryMap and view.scholarStories and view.scholarStories[H.scholarStoryMap] then
+		local id=H.scholarStoryMap
+		local arc=require(Shared:WaitForChild("CardAcquisition")).ScholarById[id]
+		if arc then
+			add(function() return mkRow(content,arc.name,"항구 서재로 이어지는 항로",{
+				{text="이야기로 돌아가기",color=COLORS.gold,onClick=function() H.scholarStoryMap=nil; H.openScholarStory(id) end},
+			},70) end)
+		end
+	end
+	if H.lostChartMap and view.lostChartArc then
+		local marker=H.lostChartMap
+		add(function() return mkRow(content,"잃어버린 해도","장부에 적힌 항로의 목적지",{
+			{text="이야기로 돌아가기",color=COLORS.gold,onClick=function() H.lostChartMap=nil; H.openLostChart(marker.node) end},
+		},70) end)
+	end
+	if H.seaLegendMap and view.seaLegends and view.seaLegends[H.seaLegendMap] then
+		local id=H.seaLegendMap
+		local legend=view.seaLegends[id]
+		add(function() return mkRow(content,legend.title or legend.name,legend.region or "전설 항로",{
+			{text="이야기로 돌아가기",color=COLORS.gold,onClick=function() H.seaLegendMap=nil; H.openSeaLegend(id) end},
+		},70) end)
+	end
 	if H.cardAcquisitionMap then
 		local marker = H.cardAcquisitionMap
 		add(function()

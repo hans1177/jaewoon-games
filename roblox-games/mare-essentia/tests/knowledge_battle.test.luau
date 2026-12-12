@@ -352,13 +352,18 @@ do
 	stB.ship.id = "galleon"
 	local defB = S.State.shipDef(stB)
 	stB.ship.hull, stB.ship.crew = defB.hull, defB.crew
+	local H = Registry.handlers
+	local learned = H.ReadSeaLegend(stB, { bossId = "sea_serpent" })
+	stB.ship.supplies = 10000
+	local sailed = H.Sail(stB, { portId = "dublin" }, { rng = function() return 1 end, market = ctx.market })
 	local coins0 = stB.coins
-	local okB = Registry.handlers.ChallengeBoss(stB, { bossId = "sea_serpent" }, ctx)
-	check("보스 실시간: 도전하면 정산이 보류된다", okB == true and stB.pendingBattle ~= nil and stB.pendingBattle.bossId == "sea_serpent" and stB.pendingBattle.sim ~= nil and stB.coins == coins0)
-	local simB = stB.pendingBattle.sim
-	local reportOk = Registry.handlers.NavalResult(stB, { winner = "b", reason = "sunk", elapsed = 120, meHull = 0, foeHull = simB.foe.hull, meCrew = simB.me.crew, foeCrew = simB.foe.crew })
-	check("보스 실시간: 패배 보고가 받아들여진다", reportOk == true and stB.pendingBattle.winner == "b")
-	local resolved = Registry.handlers.ResolveBattle(stB, {}, ctx)
+	local okB = H.ChallengeBoss(stB, { bossId = "sea_serpent", story = true }, ctx)
+	local pb = stB.pendingBattle
+	check("보스 실시간: 도전하면 정산이 보류된다", learned and sailed and okB == true and pb ~= nil and pb.bossId == "sea_serpent" and pb.sim ~= nil and stB.coins == coins0)
+	local simB = pb and pb.sim
+	local reportOk = simB and H.NavalResult(stB, { winner = "b", reason = "sunk", elapsed = 120, meHull = 0, foeHull = simB.foe.hull, meCrew = simB.me.crew, foeCrew = simB.foe.crew })
+	check("보스 실시간: 패배 보고가 받아들여진다", reportOk == true and stB.pendingBattle and stB.pendingBattle.winner == "b")
+	local resolved = H.ResolveBattle(stB, {}, ctx)
 	check("보스 실시간: 정산이 끝나면 보류가 풀린다", resolved == true and stB.pendingBattle == nil and stB.stats.battlesLost >= 1)
 end
 
@@ -772,15 +777,15 @@ do
 	stK.careers.battle.level = 10
 	local noSea = Registry.handlers.ChallengeBoss(stK, { bossId = "kraken", sea = true }, ctx)
 	check("바다 괴물: 만나지 않았으면 바다 도전이 거절된다", noSea == false and stK.pendingBattle == nil)
-	stK.seaBoss = "kraken"
-	local okK = Registry.handlers.ChallengeBoss(stK, { bossId = "kraken", sea = true }, ctx)
+	S.Boss.recordSeaSighting(stK, "kraken", "london", "dublin", true, {})
+	local okK = Registry.handlers.ChallengeBoss(stK, { bossId = "kraken", sea = true, story = true }, ctx)
 	check("바다 괴물: 크라켄을 만나면 해상전투가 시작된다", okK == true and stK.pendingBattle ~= nil and stK.pendingBattle.bossId == "kraken" and stK.seaBoss == nil)
 	local stG = S.State.new("england", 1700)
 	stG.ship.id = "galleon"
 	stG.ship.hull, stG.ship.crew = defK.hull, defK.crew
 	stG.careers.battle.level = 6
-	stG.seaBoss = "ghost_ship"
-	local okG = Registry.handlers.ChallengeBoss(stG, { bossId = "ghost_ship", sea = true }, ctx)
+	S.Boss.recordSeaSighting(stG, "ghost_ship", "london", "dublin", true, {})
+	local okG = Registry.handlers.ChallengeBoss(stG, { bossId = "ghost_ship", sea = true, story = true }, ctx)
 	check("바다 괴물: 유령선과 해상전투가 시작된다", okG == true and stG.pendingBattle ~= nil and stG.pendingBattle.bossId == "ghost_ship")
 end
 
@@ -1135,6 +1140,7 @@ do
 		local st = S.State.new("england", 1700)
 		st.quests.done.pr_england_4 = true
 		local first = Q["ch" .. tostring(n) .. "_1"]
+		st.portId=first.portId or st.portId
 		check("장 해금: 앞 장 미완료 차단 " .. n, not S.Quest.visible(st, first))
 		for _, id in first.afterAny do
 			st.quests.done[id] = true
@@ -1145,8 +1151,9 @@ do
 	check("제2~8장 실제 상품·항구·탐험지·카드 참조", valid)
 	local st = S.State.new("england", 1700)
 	st.quests.done.pr_england_4 = true
-	st.quests.done.ch2_2 = true
-	st.stats.warClears = { war_ch2 = 1 }
+	st.quests.done.ch2_2=true
+	st.portId=Q.ch2_3.portId
+	st.stats.warClears={war_ch2=1}
 	check("이야기 전용 함대전은 이전 승리로 자동 완료되지 않는다", S.Quest.progressAny(st, Q.ch2_3) == 0 and not S.Quest.isAuto(Q.ch2_3))
 	local accepted = Registry.handlers.Accept(st, { questId = "ch2_3" })
 	check("이야기 함대전 수락 시 기존 승수 제외", accepted and S.Quest.progress(st, Q.ch2_3) == 0)
@@ -1154,16 +1161,18 @@ do
 	check("이야기 함대전 실제 새 승리만 진행", S.Quest.progress(st, Q.ch2_3) == 1)
 	local sd = S.State.new("england", 1700)
 	sd.quests.done.pr_england_4 = true
-	sd.quests.done.ch3_2 = true
-	sd.stats.duelWins = { rajaraja = 3 }
+	sd.quests.done.ch3_2=true
+	sd.portId=Q.ch3_3.portId
+	sd.stats.duelWins={rajaraja=3}
 	local duelAccepted = Registry.handlers.Accept(sd, { questId = "ch3_3" })
 	check("이야기 대결 수락 시 기존 승수 제외", duelAccepted and S.Quest.progress(sd, Q.ch3_3) == 0)
 	D.Quests.Kit.recordDuelWin(sd, "rajaraja")
 	check("이야기 대결 새 승리만 진행", S.Quest.progress(sd, Q.ch3_3) == 1)
 	local sb = S.State.new("england", 1700)
 	sb.quests.done.pr_england_4 = true
-	sb.quests.done.ch4_4 = true
-	sb.stats.storyChoices = { ch4_treaty = "permit" }
+	sb.quests.done.ch4_4=true
+	sb.portId=Q.ch4_5b.portId
+	sb.stats.storyChoices={ch4_treaty="permit"}
 	check("장 결말은 선택한 분기만 해금", S.Quest.visible(sb, Q.ch4_5b) and not S.Quest.visible(sb, Q.ch4_5a))
 	-- [제5~8장] 이야기 전용 함대전이 실제 작전표에 있고, 앞 장 결말에서 다음 장이 이어진다.
 	for _, pair in { { "ch5_3", "war_ch5" }, { "ch6_3", "war_ch6" }, { "ch7_3", "war_ch7" }, { "ch8_2", "war_ch8a" }, { "ch8_3", "war_ch8b" } } do
@@ -1420,8 +1429,14 @@ do
 		check("해상 보스 고유 단계 패턴 " .. boss.id, valid)
 		local st = S.State.new("england", 1700)
 		st.careers.battle.level = 10
-		if #boss.portIds > 0 then st.portId = boss.portIds[1] else st.seaBoss = boss.id end
-		local ok = Registry.handlers.ChallengeBoss(st, { bossId = boss.id, sea = #boss.portIds == 0 }, ctx)
+		if #boss.portIds > 0 then
+			st.portId = boss.portIds[1]
+			Registry.handlers.ReadSeaLegend(st, { bossId = boss.id })
+			S.Boss.recordStoryVoyage(st, boss.portIds[2], st.portId, {})
+		else
+			S.Boss.recordSeaSighting(st, boss.id, "london", "dublin", true, {})
+		end
+		local ok = Registry.handlers.ChallengeBoss(st, { bossId = boss.id, sea = #boss.portIds == 0, story = true }, ctx)
 		check("해상 보스 최대 체력 및 식별자 " .. boss.id, ok and st.lastBattle.bossId == boss.id and st.pendingBattle.sim.foe.hull == boss.hull and st.pendingBattle.sim.foe.maxHull == boss.hull)
 	end
 end
@@ -1617,9 +1632,9 @@ do
 		st.companionDutyXp.t_surgeon = 30
 		local started
 		if isBoss then
-			st.seaBoss = "kraken"
 			st.careers.battle.level = 30
-			started = Registry.handlers.ChallengeBoss(st, { bossId = "kraken", sea = true }, ctx)
+			S.Boss.recordSeaSighting(st, "kraken", "london", "dublin", true, {})
+			started = Registry.handlers.ChallengeBoss(st, { bossId = "kraken", sea = true, story = true }, ctx)
 		else
 			started = Registry.handlers.Hunt(st, { kind = "pirate" }, ctx)
 		end

@@ -27,6 +27,9 @@ return function(D, S)
 				return "아직 때가 아니에요"
 			end
 		end
+		if e.id=="lc_4" and state.stats.lostChartVersion==2 and not state.quests.done.q_lost_chart_house then
+			return "먼저 폼페이 발굴지의 서재 기록을 확인해 주세요"
+		end
 		for _, cardId in e.requiresCards or {} do
 			if not state.discovered[cardId] then
 				return "필요한 카드가 없어요"
@@ -76,6 +79,7 @@ return function(D, S)
 			S.Perk.addAffinity(state, fx.affinity, msgs)
 		end
 		state.story[e.id] = math.floor(p.choice)
+		if e.id=="lc_1" and state.story.lc_1==1 then state.stats.lostChartVersion=2 end
 		local related = D.Cards.ById[fx.cardId or e.loreCardId or ""]
 		if related then
 			table.insert(msgs, "관련 백과: " .. related.name .. (if state.discovered[related.id] then " · 선택한 결말 기록" else " · 발견 후 결말 열람"))
@@ -108,5 +112,19 @@ return function(D, S)
 		end
 	end
 
-	return { handlers = handlers, blockReason = blockReason, autoTrigger = autoTrigger }
+	-- These existing advanced library stories keep their exact archive reports.
+	-- They are not the introductory scholar-mail programme and never begin from a report alone.
+	function handlers.BeginScholarStory(state,p)
+		local arc=type(p.arcId)=="string" and D.Quests.CardAcquisition.ScholarById[p.arcId]
+		if not arc or state.portId~=arc.port or not state.discovered[arc.entry] or not state.reported[arc.entry]
+			or not D.Facilities.has("scholar",state.portId,S.Harbor.level(state)) then
+			return false,"해당 항구 서재에서 자료를 실제 보고한 뒤 연구를 받아 주세요"
+		end
+		state.stats.scholarStories=state.stats.scholarStories or {}
+		if state.stats.scholarStories[arc.id] then return false,"이미 연구 기록이 있어요" end
+		state.stats.scholarStories[arc.id]={proof=arc.entry,source="accepted"}
+		return true,"연구 의뢰 수락 · "..arc.name
+	end
+
+	return {handlers=handlers,blockReason=blockReason,autoTrigger=autoTrigger}
 end

@@ -1335,7 +1335,9 @@ local function extraTests()
 		local st = newState("england")
 		local messages = {}
 		local before = st.coins
-		check("단순 발견: 리스본 도착 지식은 별도 탐험 없이 한 번만 등록", S.Discovery.grantVisitCards(st, "lisbon", messages) >= 1 and st.discovered.ship_caravel and st.discovered.law_treaty_discovery and st.coins > before)
+		check("단순 발견: 리스본 캐러벨은 한 번 기록하고, 조약은 별도 실제 이야기에서 조사",
+			S.Discovery.grantVisitCards(st,"lisbon",messages)>=1 and st.discovered.ship_caravel
+			and not st.discovered.law_treaty_discovery and st.coins>before)
 		check("단순 발견: 재방문 보상 중복 지급 없음", S.Discovery.grantVisitCards(st, "lisbon", messages) == 0)
 		check("습득 경로: 캐러벨은 발견·버드나무 연구는 연구", S.Discovery.methodOf(vessel) == "discover" and S.Discovery.methodOf(collection.ById.med_willow_bark) == "research")
 		check("습득 경로: 기존 탐험 지도·유적은 탐험으로 분류", S.Discovery.methodOf(collection.ById.site_bryggen) == "explore")
@@ -1468,56 +1470,69 @@ local function extraTests()
 			{ port = "lisbon", field = "Law", kind = "law", ids = { "law_treaty_discovery", "law_code_interpretation", "law_comparative_jurisprudence" } },
 			{ port = "seville", field = "Culture", kind = "custom", ids = { "culture_festival_observation", "culture_oral_history", "culture_comparative_customs" } },
 		} do
-			local study = newState("england")
-			study.portId = chain.port
-			local ids = chain.ids
-			local first, second, third = collection.ById[ids[1]], collection.ById[ids[2]], collection.ById[ids[3]]
-			check("무형 백과: 3단계 종류·주학문 정합 " .. chain.field,
-				first ~= nil and second ~= nil and third ~= nil and collection.kindOf(first) == chain.kind
-				and first.field == chain.field and second.meta.discipline ~= nil
-				and tree.DisciplineById[second.meta.discipline] ~= nil)
-			check("무형 백과: 선행 카드 없을 때 조사 차단 " .. chain.field,
-				S.Discovery.cardBlockReason(study, second) ~= nil)
-			local notes = {}
-			S.Discovery.grantVisitCards(study, chain.port, notes)
-			check("무형 백과: 현장 첫 발견 " .. chain.field,
-				study.discovered[ids[1]] == true and study.discovered[ids[2]] ~= true,
-				"첫=" .. tostring(study.discovered[ids[1]]) .. " 문헌=" .. tostring(study.discovered[ids[2]])
-				.. " 차단=" .. tostring(S.Discovery.cardBlockReason(study, first)))
-			check("무형 백과: 보고 전 연구 차단 " .. chain.field,
-				S.Discovery.cardBlockReason(study, second) ~= nil)
-			study.reported[ids[1]] = true
-			check("무형 백과: 선행 지식 보고로 문헌 연구 허용 " .. chain.field,
-				S.Discovery.cardBlockReason(study, second) == nil)
-			check("무형 백과: 보고 후 항구 재방문으로 후속 문헌 자동 등록 불가 " .. chain.field,
-				S.Discovery.grantVisitCards(study, chain.port, notes) == 0
-				and study.discovered[ids[2]] ~= true)
-			local began, reason = act(study, "StudyKnowledgeCard", { cardId = ids[2] })
-			check("무형 백과: 학자 보고 후 문헌 직접 해독 " .. chain.field,
-				began == true, reason)
-			check("무형 백과: 문헌 해독 후 비교 연구는 잠금 " .. chain.field,
-				study.discovered[ids[2]] == true and study.discovered[ids[3]] ~= true
-				and S.Discovery.cardBlockReason(study, third) ~= nil)
-			study.reported[ids[2]] = true
-			check("무형 백과: 비교 연구 자동 수령 없음 " .. chain.field,
-				S.Discovery.grantVisitCards(study, chain.port, notes) == 0)
-			local completed, reason3 = act(study, "StudyKnowledgeCard", { cardId = ids[3] })
-			check("무형 백과: 세 단계 연계·추가 보상 중복 없음 " .. chain.field,
-				completed == true and study.discovered[ids[3]] == true
-				and select(1, act(study, "StudyKnowledgeCard", { cardId = ids[3] })) == false
-				and S.Discovery.grantVisitCards(study, chain.port, notes) == 0, reason3)
-			check("무형 백과: 지식트리 선행 보고 요구 " .. chain.field,
-				tree.ById[ids[3]] ~= nil and table.find(tree.ById[ids[3]].needs, ids[2]) ~= nil)
-			local saved = S.State.sanitize(S.State.serialize(study))
-			check("무형 백과: 기존 저장 구조 복원 " .. chain.field,
-				saved.discovered[ids[3]] == true and saved.reported[ids[2]] == true)
-			local cardView = S.View.build(study, ctx)
-			local matched = nil
-			for _, info in cardView.codex.cards do if info.id == ids[3] then matched = info break end end
-			check("무형 백과: 존재 형태·시대·지역·학문·선행 지식 표시 " .. chain.field,
-				matched ~= nil and matched.era == "16~18세기" and matched.region ~= nil
-				and matched.discipline ~= nil and matched.entityType ~= nil and #matched.prerequisites > 0
-				and #matched.relatedDisciplines > 0)
+			(function()
+				local study = newState("england")
+				study.portId = chain.port
+				local ids = chain.ids
+				local first, second, third = collection.ById[ids[1]], collection.ById[ids[2]], collection.ById[ids[3]]
+				check("무형 백과: 3단계 종류·주학문 정합 " .. chain.field,
+					first ~= nil and second ~= nil and third ~= nil and collection.kindOf(first) == chain.kind
+					and first.field == chain.field and second.meta.discipline ~= nil
+					and tree.DisciplineById[second.meta.discipline] ~= nil)
+				check("무형 백과: 선행 카드 없을 때 조사 차단 " .. chain.field,
+					S.Discovery.cardBlockReason(study, second) ~= nil)
+				local notes = {}
+				local arc=D.Quests.CardAcquisition.ScholarByTarget[ids[2]]
+				S.Discovery.grantVisitCards(study,chain.port,notes)
+				local absentBeforeInspection=study.discovered[ids[1]]~=true
+				local inspected=act(study,"InspectScholarStory",{arcId=arc.id,answer=arc.correct})
+				check("무형 백과: 현장 첫 발견 " .. chain.field,
+					absentBeforeInspection and inspected and study.discovered[ids[1]]==true and study.discovered[ids[2]]~=true,
+					"첫=" .. tostring(study.discovered[ids[1]]) .. " 문헌=" .. tostring(study.discovered[ids[2]])
+					.. " 차단=" .. tostring(S.Discovery.cardBlockReason(study, first)))
+				check("무형 백과: 보고 전 연구 차단 " .. chain.field,
+					S.Discovery.cardBlockReason(study, second) ~= nil)
+				if first.field=="Language" then
+					-- Linguistics legitimately opens after two reported philosophy roots.
+					for _, prerequisite in {"phi_atomism","phi_skepticism"} do
+						study.discovered[prerequisite]=true
+						act(study,"ReportKnowledge",{scholarId="port_report",cardId=prerequisite})
+					end
+				end
+				local reportedFirst=act(study,"ReportKnowledge",{scholarId="port_report",cardId=ids[1]})
+				check("무형 백과: 선행 지식 보고로 문헌 연구 허용 " .. chain.field,
+					reportedFirst and study.reported[ids[1]]==true and S.Discovery.cardBlockReason(study,second)==nil)
+				check("무형 백과: 보고 후 항구 재방문으로 후속 문헌 자동 등록 불가 " .. chain.field,
+					S.Discovery.grantVisitCards(study, chain.port, notes) == 0
+					and study.discovered[ids[2]] ~= true)
+				local started=act(study,"BeginScholarStory",{arcId=arc.id})
+				local began,reason=act(study,"StudyKnowledgeCard",{arcId=arc.id,cardId=ids[2]})
+				check("무형 백과: 학자 보고 후 문헌 직접 해독 " .. chain.field,
+					started and began==true,reason)
+				check("무형 백과: 문헌 해독 후 비교 연구는 잠금 " .. chain.field,
+					study.discovered[ids[2]] == true and study.discovered[ids[3]] ~= true
+					and S.Discovery.cardBlockReason(study, third) ~= nil)
+				local reportedSecond=act(study,"ReportKnowledge",{scholarId="port_report",cardId=ids[2]})
+				check("무형 백과: 비교 연구 자동 수령 없음 " .. chain.field,
+					reportedSecond and not study.discovered[ids[3]] and S.Discovery.grantVisitCards(study,chain.port,notes)==0)
+				local completed,reason3=act(study,"StudyKnowledgeCard",{arcId=arc.id,cardId=ids[3]})
+				check("무형 백과: 세 단계 연계·추가 보상 중복 없음 " .. chain.field,
+					completed == true and study.discovered[ids[3]] == true
+					and select(1, act(study,"StudyKnowledgeCard",{arcId=arc.id,cardId=ids[3]})) == false
+					and S.Discovery.grantVisitCards(study, chain.port, notes) == 0, reason3)
+				check("무형 백과: 지식트리 선행 보고 요구 " .. chain.field,
+					tree.ById[ids[3]] ~= nil and table.find(tree.ById[ids[3]].needs, ids[2]) ~= nil)
+				local saved = S.State.sanitize(S.State.serialize(study))
+				check("무형 백과: 기존 저장 구조 복원 " .. chain.field,
+					saved.discovered[ids[3]] == true and saved.reported[ids[2]] == true)
+				local cardView = S.View.build(study, ctx)
+				local matched = nil
+				for _, info in cardView.codex.cards do if info.id == ids[3] then matched = info break end end
+				check("무형 백과: 존재 형태·시대·지역·학문·선행 지식 표시 " .. chain.field,
+					matched ~= nil and matched.era == "16~18세기" and matched.region ~= nil
+					and matched.discipline ~= nil and matched.entityType ~= nil and #matched.prerequisites > 0
+					and #matched.relatedDisciplines > 0)
+			end)()
 		end
 		local restored = S.State.sanitize(S.State.serialize(st))
 		check("도감: 방문 발견은 기존 저장키로 정상 복원", restored.discovered.ship_caravel == true)
@@ -1553,23 +1568,31 @@ local function extraTests()
 		local supplyBefore = st.ship.supplies
 		check("시대: 잠긴 약방의 원본 탐험 입구 거부", not act(st, "Explore", { siteId = "antwerp_apothecary" }) and st.ship.supplies == supplyBefore)
 		check("16세기 탐험: 관찰 표본 없으면 비교 기록 잠김", S.Discovery.cardBlockReason(st, C.ById.bot_willow_notes) ~= nil)
-		local msgs = {}
-		S.Discovery.grantCard(st, "bot_willow", msgs)
-		S.Quest.autoReport(st, msgs)
-		check("버드나무 1장: 강변 현장 조사 퀘스트 자동 완수", st.quests.done.q_willow_field == true)
+		local function observe(site,q,cardId)
+			local begun,_,runId=handlers.FieldPracticeBegin(st,{siteId=site.id,storyQuestId=q})
+			if not begun then return false end
+			for stage=1,math.clamp(site.days,1,3) do
+				if not handlers.FieldCheckpoint(st,{siteId=site.id,runId=runId,stage=stage,observedCardId=cardId}) then return false end
+			end
+			local ok=act(st,"Explore",{siteId=site.id,runId=runId,fieldCheckpoint=true})
+			if ok then S.Quest.autoReport(st,{}) end
+			return ok
+		end
+		check("버드나무 1장: 강변 현장 조사 퀘스트 자동 완수",
+			observe(river,"q_willow_field","bot_willow") and st.quests.done.q_willow_field==true)
 		check("버드나무 2장: 강변 표본으로 비교 연구 해금", S.Discovery.cardBlockReason(st, C.ById.bot_willow_notes) == nil)
-		S.Discovery.grantCard(st, "bot_willow_notes", msgs)
-		S.Quest.autoReport(st, msgs)
-		check("버드나무 2장: 수도원 비교 기록 퀘스트 연결", st.quests.done.q_willow_notes == true)
-		S.Discovery.grantCard(st, "med_herb_garden", msgs)
+		local nextOpened=act(st,"Accept",{questId="q_willow_notes"})
+		check("버드나무 2장: 수도원 비교 기록 퀘스트 연결",
+			nextOpened and observe(herbs,"q_willow_notes","bot_willow_notes") and st.quests.done.q_willow_notes==true)
+		S.Discovery.grantCard(st,"med_herb_garden",{})
 		st.startYear = 1554
 		check("버드나무 3장: 의학 조수나 선행 지식 없으면 연구 불가", S.Discovery.cardBlockReason(st, C.ById.med_willow_bark) ~= nil)
 		st.companions = { "t_nun" } -- 직업 선택·선박 직책 없이도 약초와 의학 연구를 돕는다
 		check("버드나무 3장: 의학 동료 동행만으로 검증 해금", st.specialty == nil and S.Discovery.cardBlockReason(st, C.ById.med_willow_bark) == nil)
 		check("버드나무 3장: 1554년 약방 탐험 해금", S.Discovery.siteBlockReason(st, apothecary) == nil)
-		S.Discovery.grantCard(st, "med_willow_bark", msgs)
-		S.Quest.autoReport(st, msgs)
-		check("버드나무 3장: 의학 기록 획득 퀘스트 완료", st.quests.done.q_willow_medicine == true)
+		local thirdOpened=act(st,"Accept",{questId="q_willow_medicine"})
+		check("버드나무 3장: 의학 기록 획득 퀘스트 완료",
+			thirdOpened and observe(apothecary,"q_willow_medicine","med_willow_bark") and st.quests.done.q_willow_medicine==true)
 		local restored = S.State.sanitize(S.State.serialize(st))
 		check("버드나무: 기존 저장 형식에서 카드·퀘스트 보존", restored ~= nil and restored.discovered.med_willow_bark == true and restored.quests.done.q_willow_medicine == true)
 		local era = S.State.new("england", 1600)
@@ -2886,13 +2909,22 @@ do
 		end
 	end
 
+	local function followSerpentLead(state)
+		local found = act(state, "ReadSeaLegend", { bossId = "sea_serpent" })
+		local stillLocked = not act(state, "ChallengeBoss", { bossId = "sea_serpent", story = true })
+		state.ship.supplies = 10000
+		local sailed = handlers.Sail(state, { portId = "dublin" }, { rng = function() return 1 end, market = ctx.market })
+		local legend = state.bosses.sea_serpent and state.bosses.sea_serpent.legend
+		return found and stillLocked and sailed and legend and legend.from == "london" and legend.to == "dublin"
+	end
 	local st = newState("england") -- 런던 시작
-	local ok, msg = act(st, "ChallengeBoss", { bossId = "nope" })
+	local ok, msg = act(st, "ChallengeBoss", { bossId = "nope", story = true })
 	check("boss unknown rejected", not ok)
-	ok, msg = act(st, "ChallengeBoss", { bossId = "kraken" })
+	ok, msg = act(st, "ReadSeaLegend", { bossId = "kraken" })
 	check("kraken wrong port rejected", not ok, msg)
-	ok, msg = act(st, "ChallengeBoss", { bossId = "sea_serpent" })
-	check("serpent low level rejected", not ok, msg)
+	local followed = followSerpentLead(st)
+	ok, msg = act(st, "ChallengeBoss", { bossId = "sea_serpent", story = true })
+	check("serpent low level rejected", followed and not ok and string.find(msg or "", "전투 Lv.", 1, true) ~= nil, msg)
 
 	-- 강한 상태로 도전: 전투 레벨 10, 큰 배
 	st.careers.battle.level = 10
@@ -2900,12 +2932,12 @@ do
 	local def = S.State.shipDef(st)
 	st.ship.hull, st.ship.crew = def.hull, def.crew
 	local day0 = st.day
-	ok, msg = act(st, "ChallengeBoss", { bossId = "sea_serpent" })
-	check("serpent challenge runs", ok, msg)
+	ok, msg = act(st, "ChallengeBoss", { bossId = "sea_serpent", story = true })
+	check("serpent challenge runs", followed and ok, msg)
 	check("boss advanced days", st.day == day0 + 2)
 	check("boss record saved", st.bosses.sea_serpent ~= nil and st.bosses.sea_serpent.lastDay == st.day)
-	ok, msg = act(st, "ChallengeBoss", { bossId = "sea_serpent" })
-	check("boss cooldown blocks", not ok, msg)
+	local cooldown = S.Boss.blockReason(st, D.Bosses.ById.sea_serpent, false)
+	check("boss cooldown blocks", cooldown ~= nil and string.find(cooldown, "다시 나타나요", 1, true) ~= nil, cooldown)
 	check("view lists bosses", #S.View.build(st, ctx).bosses == #D.Bosses.Bosses)
 	-- 보스전은 도망 불가이며, 합산 선체를 기함에 직접 대입하지 않는다.
 	local pending = st.pendingBattle
@@ -2917,8 +2949,9 @@ do
 	fleetBoss.ship.id = "galleon"
 	fleetBoss.ship.hull = D.Ships.Ships.galleon.hull
 	fleetBoss.fleet = { { id = "fluyt", hull = 100 } }
-	local opened = act(fleetBoss, "ChallengeBoss", { bossId = "sea_serpent" })
-	check("fleet boss starts", opened and fleetBoss.pendingBattle ~= nil)
+	local fleetFollowed = followSerpentLead(fleetBoss)
+	local opened = act(fleetBoss, "ChallengeBoss", { bossId = "sea_serpent", story = true })
+	check("fleet boss starts", fleetFollowed and opened and fleetBoss.pendingBattle ~= nil)
 	if opened and fleetBoss.pendingBattle then
 		local pb = fleetBoss.pendingBattle
 		local before = fleetBoss.ship.hull
@@ -3428,7 +3461,31 @@ do
 		hs.fame, hs.coins = 100, 5000
 		check("hero locked before story", not handlers.Recruit(hs, { companionId = "h_england" }))
 		hs.story.h_england_1 = 1
-		check("hero recruit after story", handlers.Recruit(hs, { companionId = "h_england" }) and table.find(hs.companions, "h_england") ~= nil)
+		check("legacy local recruit after story", handlers.Recruit(hs, { companionId = "h_england" }) and table.find(hs.companions, "h_england") ~= nil)
+		for id, rule in D.Specialties.CompanionRecruitment do
+			local c = D.Specialties.CompanionById[id]
+			local q = D.Quests.ById[rule.questId]
+			local playerState = newState("england")
+			playerState.fame, playerState.coins, playerState.portId = 100, 5000, c.homePort
+			check("story recruitment: exact chapter, port, grade " .. id, q and q.portId == c.homePort and D.Specialties.CompanionRankName[rule.rank] ~= nil)
+			check("story recruitment: payload does not substitute for encounter " .. id,
+				not handlers.Recruit(playerState, { companionId = id, questId = rule.questId, complete = true }) and playerState.coins == 5000)
+			playerState.story[c.requiresStory] = 1
+			check("story recruitment: encounter alone cannot hire " .. id,
+				not handlers.Recruit(playerState, { companionId = id }) and playerState.coins == 5000)
+			playerState.quests.done[rule.questId] = true
+			playerState.portId = "london"
+			check("story recruitment: cannot hire at other port " .. id, not handlers.Recruit(playerState, { companionId = id }))
+			playerState.portId = c.homePort
+			check("story recruitment: verified hire and fee exactly once " .. id,
+				handlers.Recruit(playerState, { companionId = id }) and playerState.companions[1] == id and playerState.coins == 5000 - c.fee
+					and not handlers.Recruit(playerState, { companionId = id }) and playerState.coins == 5000 - c.fee)
+			local legacy = newState("england")
+			legacy.fame, legacy.coins, legacy.portId = 100, 5000, c.homePort
+			legacy.affinity[id] = 25
+			check("story recruitment: previously joined bond survives " .. id,
+				handlers.Recruit(legacy, { companionId = id }) and legacy.affinity[id] == 25)
+		end
 		for _, c in D.Specialties.Companions do
 			if c.requiresStory then
 				check("hero story exists " .. c.id, D.Story.ById[c.requiresStory] ~= nil and D.Story.ById[c.requiresStory].portId == c.homePort)
@@ -5165,7 +5222,7 @@ do
 	end
 	-- 문화권 덱: 다섯 문화권의 덱과 고유 능력
 	do
-		check("문화권: 일곱 덱(여섯 대륙 + 미지의 땅)이 모두 있다", #BC.FactionOrder == 7)
+		check("문화권: 여섯 공개 진영과 기술 보존용 잠긴 진영", #BC.PlayableFactionOrder == 6 and not table.find(BC.PlayableFactionOrder, "lost") and #BC.FactionOrder == 7)
 		for _, f in BC.FactionOrder do
 			local deck = BC.playerDeck({}, math.random, f)
 			check("문화권 덱 크기: " .. f, #deck >= 17)
@@ -5189,7 +5246,8 @@ do
 				if seen[id] or not (BC.Units[id] or BC.Specials[id]) then return false end
 				seen[id] = true
 			end
-			return #BC.Factions.lost.roster >= 62 and seen.lo_01 and seen.lo_30
+			return #BC.NeutralRoster == 63 and #BC.LegacyLostBattleIds == 45
+			and BC.isNeutralCard("lo_48") and BC.isNeutralCard("eu_55") and seen.lo_01 and seen.lo_30
 				and seen.lo_46 and seen.lo_59 and seen.eu_46 and seen.af_37
 		end)())
 		check("미지의 땅: 아틀란티스·크라켄·용·불사조는 영웅이다", BC.Units.lo_01.hero and BC.Units.lo_14.hero and BC.Units.lo_15.hero and BC.Units.lo_16.hero)
@@ -5250,7 +5308,7 @@ do
 				table.insert(lostDeck, string.format("lo_%02d", i + 3))
 			end
 			for i = 1, 11 do table.insert(lostDeck, base[i]) end
-			check("덱 규칙: 미지의 땅 카드는 10장까지", not CBk.validateDeck(eb, lostDeck))
+			check("덱 규칙: 중립 카드는 종전과 같이 10장까지", not CBk.validateDeck(eb, lostDeck))
 			local foreign = table.clone(base)
 			CBk.grant(eb, "ea_01", 1)
 			foreign[1] = "ea_01"
@@ -5271,22 +5329,24 @@ do
 					if heroN >= CBk.MAX_HEROES then continue end
 					heroN += 1
 				end
-				if CBk.continentOf(id) == "lost" then continue end
+				if BC.isNeutralCard(id) then continue end
 				CBk.grant(eb, id, 2)
 				for _ = 1, if CBk.isHero(id) then 1 else math.min(3, 25 - #rich) do table.insert(rich, id) end
 			end
 			local okRich, whyRich = CBk.validateDeck(eb, rich)
 			check("덱 규칙: 보급이 넘치면 거절", not okRich and string.find(tostring(whyRich), "보급", 1, true) ~= nil, tostring(#rich) .. " " .. tostring(whyRich))
 			check("덱 규칙: 보급 비용은 4 아래로 내려가지 않는다", BC.cost({ power = 1 }) == 4 and BC.cost(BC.Units.eu_10) >= 12)
-			-- 미지의 땅 카드를 얻는 길이 있다
+			-- 중립 배틀 카드는 실제 이야기에서만 새로 획득한다. 기존 확률 검사 시나리오로 전 경로를 확인한다.
 			local got = false
 			local seed = 7
 			for _ = 1, 300 do
 				seed = (seed * 48271) % 2147483647
 				local r = (function() local x = seed return function() x = (x * 48271) % 2147483647 return (x - 1) / 2147483646 end end)()
-				if CBk.continentOf(CBk.roll("chest", r, nil)) == "lost" then got = true break end
+				for _, source in { "chest", "explore", "quest", "boss", "naval" } do
+					if BC.isNeutralCard(CBk.roll(source, r, nil)) then got = true end
+				end
 			end
-			check("덱 규칙: 보물상자에서 미지의 땅 카드가 나온다", got)
+			check("덱 규칙: 무작위 보물상자·항해에서 중립 전투카드 지급 없음", not got and CBk.regionalPick("pacific", eb, math.random) == nil)
 		end
 		book = earnedBook("europe")
 		local autoIds = CBk.deckIds(book, "europe")
@@ -5312,9 +5372,10 @@ do
 		for _ = 1, 15 do table.insert(many, "swordsman") end
 		CBk.grant(book, "hero_blade", 4)
 		check("덱 규칙: 영웅 4장은 거절", not CBk.validateDeck(book, many))
-		local clean = CBk.sanitize({ owned = { fake = 3, pikeman = 2, [starterId] = 2 }, tier = { [starterId] = 9 }, deck = { "fake" } }, "europe")
+		local clean = CBk.sanitize({ owned = { fake = 3, pikeman = 2, [starterId] = 2, lo_01 = 2, eu_55 = 1 }, tier = { [starterId] = 9, lo_01 = 2 }, deck = { "fake" } }, "europe")
 		check("저장 정리: 모르는 카드·옛 병종 제거·단계 범위 제한", clean.owned.fake == nil and clean.owned.pikeman == nil
-			and clean.owned[starterId] == 2 and clean.tier[starterId] == 3 and clean.deck == nil and clean.owned[CBk.STARTER[2]] == nil)
+			and clean.owned[starterId] == 2 and clean.tier[starterId] == 3 and clean.deck == nil and clean.owned[CBk.STARTER[2]] == nil
+			and clean.owned.lo_01 == 2 and clean.tier.lo_01 == 2 and clean.owned.eu_55 == 1)
 	end
 	-- 해전 도움말·해역 규칙·적 성격·추천 덱·저장 칸
 	do
@@ -5504,16 +5565,19 @@ end
 -- 이야기 퀘스트: 선행 조건·분기·합류와 오래된 진행 기록의 일관성.
 do
 	local st = newState("england")
-	local first = D.Quests.ById.ch1_1
+	local first=D.Quests.ById.ch1_1
+	st.portId,st._hookPort=first.portId,first.portId
 	local ok, msg = act(st, "Accept", { questId = first.id })
 	check("story: prologue gate explains the actual condition", not ok and msg:find("서막", 1, true) ~= nil)
-	st.quests.done.pr_england_4 = true
-	ok, msg = act(st, "Accept", { questId = "ch2_1" })
+	st.quests.done.pr_england_4=true
+	local nextChapter=D.Quests.ById.ch2_1
+	st.portId,st._hookPort=nextChapter.portId,nextChapter.portId
+	ok,msg=act(st,"Accept",{questId=nextChapter.id})
 	check("story: previous chapter gate explains the actual condition", not ok and msg:find("앞 장", 1, true) ~= nil)
 	st.quests.done.ch1_4 = true
-	st.stats.storyChoices = { ch1_captain = "law" }
-	check("story: only chosen branch is visible", S.Quest.visible(st, D.Quests.ById.ch1_5a) and not S.Quest.visible(st, D.Quests.ById.ch1_5b))
-	st.portId, st._hookPort = "amsterdam", "amsterdam"
+	st.stats.storyChoices={ch1_captain="law"}
+	st.portId,st._hookPort="amsterdam","amsterdam"
+	check("story: only chosen branch is visible",S.Quest.visible(st,D.Quests.ById.ch1_5a) and not S.Quest.visible(st,D.Quests.ById.ch1_5b))
 	st.cargo.wool = 10
 	st.quests.active.ch1_5b = { delivered = 0, baseWins = 0 }
 	local money = st.coins
@@ -5524,14 +5588,16 @@ do
 	check("story: locked branch rejects reward", not act(st, "Claim", { questId = "ch1_5b" }) and st.coins == money)
 	st.quests.active.ch1_5b = nil
 	st.quests.active.ch1_5a = { delivered = 10, baseWins = 0 }
-	local claimed, result = act(st, "Claim", { questId = "ch1_5a" })
-	check("story: chosen ending unlocks next chapter and names it", claimed and S.Quest.visible(st, D.Quests.ById.ch2_1)
-		and result:find(D.Quests.ById.ch2_1.name, 1, true) ~= nil)
+	local claimed,result=act(st,"Claim",{questId="ch1_5a"})
+	local nextPort=table.clone(st)
+	nextPort.portId=nextChapter.portId -- The next chapter still requires its own actual port.
+	check("story: chosen ending unlocks next chapter and names it",claimed and S.Quest.visible(nextPort,nextChapter)
+		and result:find(nextChapter.name,1,true)~=nil)
 	st.quests.active.ch1_5a = { delivered = 10, baseWins = 0 }
 	money = st.coins
 	check("story: completed stale active record cannot pay twice", not act(st, "Claim", { questId = "ch1_5a" }) and st.coins == money)
 	st.quests.done.ch1_5a, st.quests.done.ch1_5b = nil, true
-	check("story: alternate ending also unlocks next chapter", S.Quest.visible(st, D.Quests.ById.ch2_1))
+	check("story: alternate ending also unlocks next chapter",S.Quest.visible(nextPort,nextChapter))
 end
 
 -- [다국어 지역 카드] 원문/영어판은 같은 180개 ID를 쓰며 6덱 30장 구성이 유지된다.
