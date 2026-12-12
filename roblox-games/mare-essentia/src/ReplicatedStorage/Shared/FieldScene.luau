@@ -11133,7 +11133,7 @@ function FieldScene.start(opts)
 			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60,
 				if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60),
 			if compactTouch then UDim2.new(1, -68, 1, -315)
-				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 102, 1, attackBtn.Position.Y.Offset + 20)
+				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 150, 1, attackBtn.Position.Y.Offset - 25)
 				else UDim2.new(1, if workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y < 440
 					then -175 else attackBtn.Position.X.Offset - 12, 1, attackBtn.Position.Y.Offset - 182),
 			Vector2.new(0.5, 0.5))
@@ -11283,7 +11283,7 @@ function FieldScene.start(opts)
 			UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70,
 				if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70),
 			if compactTouch then UDim2.new(1, -62, 1, -202)
-				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 76, 1, attackBtn.Position.Y.Offset - 82)
+				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 85, 1, attackBtn.Position.Y.Offset - 76)
 				else UDim2.new(1, attackBtn.Position.X.Offset - 146, 1, attackBtn.Position.Y.Offset - 66),
 			Vector2.new(0.5, 0.5))
 		b.Name = "FieldDodge"
@@ -12813,7 +12813,7 @@ function FieldScene.start(opts)
 		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
 			UDim2.fromOffset(if visualMobile and not compactTouch then MobileUI.AuxNormal else 76, if visualMobile and not compactTouch then MobileUI.AuxNormal else 44),
 			if compactTouch then UDim2.new(0, 12, 1, -226)
-			elseif visualMobile then UDim2.new(1, math.min(-38, attackBtn.Position.X.Offset + 20), 1, attackBtn.Position.Y.Offset - 112)
+			elseif visualMobile then UDim2.new(1, math.min(-38, attackBtn.Position.X.Offset + 20), 1, attackBtn.Position.Y.Offset - 98)
 			else UDim2.new(1, -12, 0, 62),
 			if compactTouch then Vector2.zero elseif visualMobile then Vector2.new(0.5, 0.5) else Vector2.new(1, 0))
 		ultimate.Name = "FieldUltimate"
