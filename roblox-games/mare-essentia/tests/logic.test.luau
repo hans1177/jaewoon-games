@@ -1415,18 +1415,19 @@ local function extraTests()
 		local prize = newState("england")
 		local prizeBook = S.Cardbook.get(prize)
 		prizeBook.pick = { ids = { "faith_scripture_study" }, source = "explore" }
-		local researchPrizeOk = S.Cardbook.get(prize).pick == nil
+		local researchPrizeOk = select(1, act(prize, "CardPick", { index = 1, id = "faith_scripture_study" }))
 		check("백과 연구: 전투 연구카드 보상은 유지하고 미보고 문헌 자동 발견 차단",
 			researchPrizeOk == true and (prizeBook.owned.faith_scripture_study or 0) > 0
 			and prize.discovered.faith_scripture_study ~= true)
 		prizeBook.pick = { ids = { "faith_rite_observation" }, source = "explore" }
-		local observationPrizeOk = S.Cardbook.get(prize).pick == nil
+		local observationPrizeOk = select(1, act(prize, "CardPick", { index = 1, id = "faith_rite_observation" }))
 		check("백과 보상: 일반 발견 카드는 기존 전투 카드·도감 동시 등록 유지",
 			observationPrizeOk == true and prize.discovered.faith_rite_observation == true)
 		prize.reported.faith_rite_observation = true
 		prizeBook.pick = { ids = { "faith_comparative_study" }, source = "explore" }
+		local comparisonPrizeOk = select(1, act(prize, "CardPick", { index = 1, id = "faith_comparative_study" }))
 		check("백과 연구: 연구 선행 지식을 얻어도 비교 연구는 직접 진행 필요",
-			S.Cardbook.get(prize).pick == nil
+			comparisonPrizeOk == true
 			and (prizeBook.owned.faith_comparative_study or 0) > 0
 			and prize.discovered.faith_comparative_study ~= true)
 		-- 기존 미수령 전리품은 열람에서 지급하지 않는다. 명시 선택만 처리한다.
