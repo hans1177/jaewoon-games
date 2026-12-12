@@ -1479,7 +1479,7 @@ function NavalBattle.play(opts)
 	local function bar(side, name)
 		local back = Instance.new("Frame")
 		back.AnchorPoint = Vector2.new(if side == "L" then 0 else 1, 0)
-		back.Position = UDim2.new(if side == "L" then 0 else 1, if side == "L" then MobileUI.BattleEdge + 56 elseif battleViewport.X >= 760 then -104 else -MobileUI.BattleEdge, 0, if side == "L" or battleViewport.X >= 760 then 8 else 46)
+		back.Position = UDim2.new(if side == "L" then 0 else 1, if side == "L" then MobileUI.BattleEdge + 56 elseif battleViewport.X >= 760 then -104 else -MobileUI.BattleEdge, 0, if battleViewport.X >= 760 then 8 else 60)
 		back.Size = UDim2.new(if battleViewport.X < 520 then 0.21 elseif battleViewport.X < 720 then 0.23 else 0.25, 0, 0, 18)
 		back.BackgroundColor3 = Color3.fromRGB(26, 34, 40)
 		back.BackgroundTransparency = MobileUI.BattlePanelAlpha
@@ -1612,13 +1612,13 @@ function NavalBattle.play(opts)
 	end
 	local myCards, foeCards = {}, {}
 	do
-		local mine = cardRow(0, 0, 32)
+		local mine = cardRow(0, 0, if battleViewport.X >= 760 then 32 else 82)
 		table.insert(myCards, { c = card(mine, opts.shipName or "기함", Color3.fromRGB(91, 181, 120), true), share = 1 })
 		myCards[1].c.frame.Visible = false -- 기함 내구는 상단 막대 하나로 표시한다.
 		for _, f in opts.fleet or {} do
 			table.insert(myCards, { c = card(mine, f, Color3.fromRGB(91, 181, 120), false), share = 0.5 })
 		end
-		local theirs = cardRow(1, 1, if battleViewport.X >= 760 then 32 else 68)
+		local theirs = cardRow(1, 1, if battleViewport.X >= 760 then 32 else 82)
 		table.insert(foeCards, { c = card(theirs, opts.enemyName or "해적선", Color3.fromRGB(214, 82, 76), true), share = 1 })
 		for i = 1, if opts.isBoss then 0 else 2 do
 			table.insert(foeCards, { c = card(theirs, "호위선", Color3.fromRGB(214, 120, 76), false), share = 0.4 })
@@ -1641,16 +1641,19 @@ function NavalBattle.play(opts)
 	function adviceShown.layoutAdvice()
 		local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else battleViewport.X
 		local portrait = adviceShown.portrait
-		local x, y = MobileUI.BattleEdge + 48, 73
+		local x, y = MobileUI.BattleEdge + 48, if width >= 760 then 73 else 122
 		for _, p in gui:GetChildren() do
 			if p.Name == "NavalCrewPortrait" then
-				x = math.max(x, p.Position.X.Offset + p.Size.X.Offset + 8)
 				if not portrait then portrait = p end
+				if battleViewport.Y < 330 then x = math.max(x, p.Position.X.Offset + p.Size.X.Offset + 8) end
 			end
 		end
-		if portrait then y = portrait.Position.Y.Offset end
+		if portrait then
+			y = portrait.Position.Y.Offset
+			x = math.max(x, portrait.Position.X.Offset + portrait.Size.X.Offset + 8)
+		end
 		adviceLine.Position = UDim2.fromOffset(x, y)
-		adviceLine.Size = UDim2.fromOffset(math.max(90, math.min(230, math.floor(width * 0.61) - x)), if MOBILE_VFX then 60 else 66)
+		adviceLine.Size = UDim2.fromOffset(math.max(90, math.min(230, width - x - MobileUI.BattleEdge)), if MOBILE_VFX then 60 else 66)
 	end
 	adviceShown.layoutAdvice()
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(adviceShown.layoutAdvice)
@@ -1712,10 +1715,9 @@ function NavalBattle.play(opts)
 		if adviceShown.pulse then adviceShown.pulse:Cancel(); adviceShown.pulse = nil end
 		local portrait
 		local who = if support then support.id elseif crew then crew.memberId else nil
-		if who then
-			for _, p in gui:GetChildren() do
-				if p.Name == "NavalCrewPortrait" and p:GetAttribute("CompanionId") == who then portrait = p; break end
-			end
+		for _, p in gui:GetChildren() do
+			if p.Name == "NavalCrewPortrait" and ((who and p:GetAttribute("CompanionId") == who)
+				or (not who and p:GetAttribute("CompanionName") == opts.advisorName)) then portrait = p; break end
 		end
 		adviceShown.portrait = portrait
 		adviceShown.layoutAdvice()
@@ -1778,8 +1780,8 @@ function NavalBattle.play(opts)
 	tactic.AnchorPoint = Vector2.new(0.5, 0)
 	tactic.Position = UDim2.new(0.5, 0, 0, 4)
 	-- [조타 안내] 양쪽 선체 표시 사이에서 한 줄만 사용한다.
-    tactic.Size = UDim2.fromOffset(math.min(320, math.floor(battleViewport.X * (if battleViewport.X < 480 then 0.54 elseif battleViewport.X < 720 then 0.46 else 0.34)) - 36), 30)
-    tactic.TextSize = if battleViewport.X < 480 then 18 else 22
+    tactic.Size = UDim2.fromOffset(math.min(200, math.max(92, if battleViewport.X >= 760 then math.floor(battleViewport.X * 0.5) - 208 else battleViewport.X - 2 * (MobileUI.BattleEdge + (if battleViewport.X < 480 then 72 else 88) + 4))), 30)
+    tactic.TextSize = if battleViewport.X < 480 then 14 else 17
     tactic.Font = Enum.Font.GothamBold
     tactic.TextScaled = false
     tactic.TextStrokeTransparency = 1
@@ -2190,7 +2192,7 @@ function NavalBattle.play(opts)
 	speedBtn.TextSize = 12
 	speedBtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
 	local skip = mkBtn(if opts.cardOnly or opts.card then "건너뛰기" else "자동전투", UDim2.new(1, -MobileUI.BattleEdge, 0, 0),
-		UDim2.fromOffset(if battleViewport.X < 480 then 72 else 88, 40), Vector2.new(1, 0)) -- 기존 서버 자동 정산 경로를 유지한다.
+		UDim2.fromOffset(if battleViewport.X < 480 then 72 else 88, MobileUI.TouchMin), Vector2.new(1, 0)) -- 기존 서버 자동 정산 경로를 유지한다.
 	skip.TextSize = if battleViewport.X < 480 then 11 else 14
 	skip.TextWrapped = battleViewport.X < 480
 	skip:FindFirstChildOfClass("UIStroke").ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -2205,9 +2207,10 @@ function NavalBattle.play(opts)
 			portrait.ImageRectOffset = data[2] or Vector2.zero
 			portrait.ImageRectSize = data[3] or Vector2.zero
 			portrait.ScaleType = Enum.ScaleType.Crop
-			local scale = if battleViewport.Y < 500 then 0.76 else 0.82
+			local scale = if battleViewport.Y < 330 then 0.55 elseif battleViewport.Y < 500 then 0.76 else 0.82
 			portrait.Size = UDim2.fromOffset(math.round(56 * scale), math.round(80 * scale))
-			portrait.Position = UDim2.fromOffset(MobileUI.BattleEdge + math.max(0, index - 2) * (math.round(56 * scale) + MobileUI.Gap), if index == 1 then 8 else 73)
+			portrait.Position = UDim2.fromOffset(MobileUI.BattleEdge + (if battleViewport.Y < 330 then math.max(0, index - 2) * (math.round(56 * scale) + MobileUI.Gap) else 0),
+				if index == 1 then 8 else (if battleViewport.X >= 760 then 73 else 122) + (if battleViewport.Y < 330 then 0 else (index - 2) * (math.round(80 * scale) + MobileUI.Gap)))
 			portrait.Parent = gui
 			Instance.new("UICorner", portrait).CornerRadius = UDim.new(0, 2)
 			local edge = Instance.new("UIStroke")
@@ -2215,6 +2218,7 @@ function NavalBattle.play(opts)
 			if portrait:IsA("ImageButton") then
 				portrait.AutoButtonColor, portrait.Selectable = false, false
 				portrait:SetAttribute("CompanionId", data.memberId)
+				portrait:SetAttribute("CompanionName", data.name)
 				local pulse = Instance.new("UIScale")
 				pulse.Name, pulse.Parent = "DutyPortraitPulse", portrait
 				portrait.Activated:Connect(function()
@@ -7163,11 +7167,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	pickupCue.Name = "NavalPickupDirection"
 	pickupCue.AnchorPoint = Vector2.new(0.5, 0)
 	pickupCue.Position = UDim2.new(0.5, 0, 0, 0)
-	pickupCue.Size = UDim2.fromOffset(math.max(92, math.min(200, math.floor(battleViewport.X * 0.34))), 27)
+	pickupCue.Size = UDim2.fromOffset(tactic.Size.X.Offset, 27)
 	pickupCue.TextXAlignment = Enum.TextXAlignment.Center
 	pickupCue.Font = Enum.Font.GothamBlack
 	pickupCue.TextStrokeColor3 = Color3.fromRGB(13, 24, 35)
-	pickupCue.TextStrokeTransparency = 0.36
+	pickupCue.TextStrokeTransparency = 1
 	pickupCue.BackgroundColor3 = Color3.fromRGB(18, 36, 48)
 	pickupCue.BackgroundTransparency = 0.28
 	pickupCue.ZIndex = 29
