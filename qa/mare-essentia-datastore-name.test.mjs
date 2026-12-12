@@ -965,8 +965,33 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
   // 오너가 제거를 요청한 제재 음원만 제외하고 나머지 99종을 모두 검증한다.
   const activeTracks=JSON.parse(readText('roblox-games/mare-essentia/audio/manifest.json')).tracks;
   assert.ok(Object.keys(receipts).length >= 99,'제재 음원 제외 기존 오디오 99종 영수증 보존');
-  // 신규 등록 대기곡은 실제 승인 영수증 및 ID가 생기기 전까지 활성 등록으로 간주하지 않는다.
-  const pendingTracks=activeTracks.filter(track=>!Object.hasOwn(receipts,track.name));
+  // 최초 OGG 보존은 아직 복구되지 않았지만 Roblox 업로드와 대상 권한이 확인된 복구 기록만 별도로 인정한다.
+  const recovered=JSON.parse(readText('roblox-games/mare-essentia/audio/recovered-live-ids.json'));
+  assert.equal(recovered.status,'ROBLOX_ID_AND_GAME_PERMISSION_VERIFIED_ORIGINAL_UPLOAD_BINARY_NOT_RECOVERED');
+  assert.equal(recovered.runId,48922977536);
+  assert.equal(recovered.jobId,150466435464);
+  const recoveredNames=new Set();
+  const recoveredIds=new Set();
+  for(const row of recovered.records){
+    const track=activeTracks.find(t=>t.name===row.name);
+    assert.ok(track?.registeredAssetRecovery,'원래 등록 실행과 연결하지 않은 후보 ID 차단');
+    assert.equal(track.registeredAssetRecovery.runId,recovered.runId);
+    assert.equal(track.registeredAssetRecovery.assetId,row.assetId);
+    assert.equal(track.license,'CC0-1.0');
+    assert.match(row.sourceSha256,/^[a-f0-9]{64}$/);
+    assert.equal(track.sourceSha256,row.sourceSha256);
+    assert.equal(track.sourceUrl,row.sourceUrl);
+    assert.equal(row.assetType,'Audio');
+    assert.equal(row.grantedUniverseId,'10775310508');
+    assert.match(row.assetId,/^[1-9][0-9]*$/);
+    assert.ok(!recoveredNames.has(row.name) && !recoveredIds.has(row.assetId),'복구 기록 중복 차단');
+    assert.ok(!Object.hasOwn(receipts,row.name) || receipts[row.name].assetId===row.assetId,'기존 등록 ID와 충돌 차단');
+    assert.ok(audioIds.includes(row.name+'="rbxassetid://'+row.assetId+'"'),'검증된 복구 ID 일치');
+    recoveredNames.add(row.name);
+    recoveredIds.add(row.assetId);
+  }
+  // 실제 승인 기록을 찾지 못한 트랙은 계속 연결을 금지한다.
+  const pendingTracks=activeTracks.filter(track=>!Object.hasOwn(receipts,track.name) && !recoveredNames.has(track.name));
   for(const track of pendingTracks){
     assert.match(track.name,/^music_(?:nation|market_nation|market_region)_[a-z_]+$/);
     assert.equal(track.status,'PENDING_UPLOAD_AND_NATIVE_RUNTIME_QA');
