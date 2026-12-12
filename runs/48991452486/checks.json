@@ -1,19 +1,19 @@
 {
-  "runId": "48988437837",
+  "runId": "48991452486",
   "kind": "deep",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "d6c4eec0dd60e262c07892e3fa9f34f9c978a9e5",
+  "sourceRevision": "863d701af5d6c620f4d19cb3576cc4caaa2ee24a",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-48988437837",
+    "name": "studio-frames-48991452486",
     "retentionDays": 1,
-    "runId": "48988437837"
+    "runId": "48991452486"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "d4af393dd8c3161aebadcf31590515d33f8098a8",
+  "mainShaAtArchive": "e899e594084d0f9f28a4d378dfdb6f6c7beb3b68",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
@@ -49,7 +49,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "d6c4eec0dd60e262c07892e3fa9f34f9c978a9e5",
+    "sourceRevision": "863d701af5d6c620f4d19cb3576cc4caaa2ee24a",
     "exactScript": true,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -9650,16 +9650,16 @@
       "width": 1311,
       "height": 490,
       "baseline": {
-        "runId": "48988368576",
+        "runId": "48989348324",
         "name": "c00_start-0.jpg",
         "sha256": "dd43637714cda0e4ecfa6fd9f289272261e3e2b3797a7d28096e8b18428a8cc4",
         "width": 1311,
         "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48988368576"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48989348324"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48988437837"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48991452486"
     }
   ],
   "screenshotFrameAudit": {
@@ -9680,5 +9680,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "48988368576"
+  "previousRunId": "48989348324"
 }
