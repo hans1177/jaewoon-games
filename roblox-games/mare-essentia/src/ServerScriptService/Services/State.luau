@@ -104,9 +104,11 @@ return function(D)
 	end
 
 	-- 왕실 후원 영수증은 플레이어 지갑과 같은 레코드에 보관한다.
-	function State.campaignKey(saved)
-		local id = type(saved) == "table" and saved.campaignId
-		return if type(id) == "string" and #id == 36 and string.match(id, "^[%x%-]+$") then id else nil
+	function State.campaignKey(saved: any): string?
+		local id: any = if type(saved) == "table" then saved.campaignId else nil
+		if type(id) ~= "string" or #id ~= 36 then return nil end
+		local campaign: string = id
+		return if string.match(campaign, "^[%x%-]+$") then campaign else nil
 	end
 
 	function State.royalClaimRecord(saved)
