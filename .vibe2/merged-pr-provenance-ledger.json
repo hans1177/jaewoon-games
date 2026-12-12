@@ -528944,11 +528944,174 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_52b5e9893fad556652f71cdb",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18620",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "5c2998fc8b93393bd39d49eb9cef35fc35575732",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18620,
+        "baseBranch": "main",
+        "headBranch": "mare-neutral-oak-cask-art-20261212",
+        "baseSha": "5c2998fc8b93393bd39d49eb9cef35fc35575732",
+        "headSha": "19674e69e352e1a0c0b7a0777698c5de5c0cbb38",
+        "mergeCommitSha": "49f43f5a093008740928ad0e149134264770c41e",
+        "mergedAt": "2026-12-12T06:28:21Z",
+        "authorLogin": "hans1177",
+        "titleHash": "6edfa18d510b065717b18370aac39bfb2aa72c7a57fb51d544bcc7a06c23eef3",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-neutral-oak-cask-art-20261212",
+        "candidateSha": "19674e69e352e1a0c0b7a0777698c5de5c0cbb38"
+      },
+      "changeStats": {
+        "changedFileCount": 29,
+        "codingRelevantFileCount": 20,
+        "addedLineCount": 1158,
+        "deletedLineCount": 200,
+        "changedFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_barley.png",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_barley.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_cane.png",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_cane.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_dried_fruit.png",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_dried_fruit.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_grape.png",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_grape.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_maize.png",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_maize.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_rice.png",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_rice.png.license.json",
+          "roblox-games/mare-essentia/assets/icons/field_ultimate.png",
+          "roblox-games/mare-essentia/assets/icons/src/field_ultimate.svg",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/BattleButtonFx.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Ships.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_barley.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_cane.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_dried_fruit.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_grape.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_maize.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_rice.png.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/BattleButtonFx.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Ships.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18620",
+        "merge-commit:49f43f5a093008740928ad0e149134264770c41e",
+        "base-main:5c2998fc8b93393bd39d49eb9cef35fc35575732"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3918
+    "total": 3919
   }
 }
