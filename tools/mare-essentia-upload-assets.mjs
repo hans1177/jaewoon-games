@@ -2897,13 +2897,15 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       // Owner-approved project originals: exact near-sea keys only. No Studio precondition.
       if (kind === 'Naval' && sourceLicense?.source === 'owner-directed-original-naval-scenery') {
         const allowed = new Set(['sea_baltic_near.glb', 'sea_biscay_near.glb', 'sea_arabian_near.glb', 'sea_malacca_near.glb', 'sea_caribbean_near.glb', 'sea_japan_sea_near.glb', 'sea_malabar_near.glb', 'sea_north_atlantic_america_near.glb', 'sea_pacific_south_america_near.glb']);
+        const ownerApprovedBackdropBatch = new Set(["sea_brazil_far.glb","sea_brazil_mid.glb","sea_cape_far.glb","sea_cape_mid.glb","sea_caribbean_far.glb","sea_channel_far.glb","sea_gulf_mexico_far.glb","sea_med_east_far.glb","sea_med_east_mid.glb","sea_med_west_far.glb","sea_north_pacific_far.glb","sea_pacific_south_america_far.glb","sea_south_china_far.glb","sea_south_pacific_far.glb"]);
+        const ownerScope = allowed.has(sourceFileName) && sourceLicense.ownerDirective === '2026-12-11-near-sea-registration'
+          || ownerApprovedBackdropBatch.has(sourceFileName) && sourceLicense.ownerDirective === '2026-12-12-battle-backdrop-registration';
         const file = path.join(ROOT, 'assets', dir, sourceFileName);
         const bytes = await fs.readFile(file);
         const digest = crypto.createHash('sha256').update(bytes).digest('hex');
         const blob = crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
-        if (compressedGlb || !allowed.has(sourceFileName) || sourceLicense.license !== 'PROJECT_ORIGINAL_ART'
+        if (compressedGlb || !ownerScope || sourceLicense.license !== 'PROJECT_ORIGINAL_ART'
             || sourceLicense.projectOriginal !== true || sourceLicense.derived !== false
-            || sourceLicense.ownerDirective !== '2026-12-11-near-sea-registration'
             || sourceLicense.registrationStatus !== 'OWNER_APPROVED_REGISTRATION'
             || sourceLicense.sourceSha256 !== digest || sourceLicense.sourceGitBlobSha1 !== blob
             || sourceLicense.bytes !== bytes.length || blockedHashes.has(digest) || blockedPaths.has(file)
