@@ -130,9 +130,11 @@ if RunService:IsClient() then
 				residentSkinBones[skin] = nil
 			else
 				for _, binding in bindings do
-					local bone, limb, direction, attachment, endpoint, localAxis = binding[1], binding[2], binding[3], binding[4], binding[5], binding[6]
+					local bone, limb, direction, attachment, endpoint, localAxis, mesh = binding[1], binding[2], binding[3], binding[4], binding[5], binding[6], binding[7]
 					local parent = bone.Parent
-					if parent and limb.Parent and (parent:IsA("Bone") or parent:IsA("BasePart")) then
+					-- 숨긴 원본의 관절은 계산하지 않고 거리 복귀 시 같은 가중치로 즉시 갱신한다.
+					if parent and limb.Parent and mesh.Parent and mesh.Transparency < 0.95
+						and mesh.LocalTransparencyModifier < 0.95 and (parent:IsA("Bone") or parent:IsA("BasePart")) then
 						local rest = (if parent:IsA("Bone") then parent.TransformedWorldCFrame else parent.CFrame) * bone.CFrame
 						local worldDirection = limb.CFrame:VectorToWorldSpace(localAxis)
 						if attachment and endpoint and attachment.Parent and endpoint.Parent then
@@ -2781,7 +2783,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					if npcOutfit and explicitHairFiber and hair then
 						local hairTint = model:GetAttribute("NpcHairTint")
 						if typeof(hairTint) == "Color3" then part.Color = hairTint:Lerp(Color3.new(1, 1, 1), 0.12) end
-					elseif (faded and not modular) or (npcOutfit and not hair and (ribbon or headwear)) then
+					elseif faded and not modular then
 						part.Color = part.Color:Lerp(tint,
 							if hair and faded then 0.90
 							elseif ribbon or headwear then 0.38 else 0.78)
@@ -2829,7 +2831,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 							table.insert(bindings, { bone, limb, child.CFrame.Position.Unit,
 								if rigFit and attachment and attachment:IsA("Attachment") then attachment else nil,
 								if endpoint and endpoint:IsA("Attachment") then endpoint else nil,
-								names[6] or -Vector3.yAxis })
+								names[6] or -Vector3.yAxis, mesh })
 						end
 					end
 				end
@@ -2843,12 +2845,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if cultureSlots[assetName] or assetName == cultureHair then cultureVisible = true end
 			if cultureSlots[assetName] then
 				local previous = model:FindFirstChild("R15Asset_" .. cultureSlots[assetName] .. "_" .. boneName)
-				if previous then previous:Destroy(); merged += 1 end
+				if previous and previous ~= skin then previous:Destroy(); merged += 1 end
 				local common = string.gsub(assetName, "_female$", "")
 				common = string.gsub(common, "_male$", "")
 				if common ~= assetName then
 					local old = model:FindFirstChild("R15Asset_" .. common .. "_" .. boneName)
-					if old then old:Destroy(); merged += 1 end
+					if old and old ~= skin then old:Destroy(); merged += 1 end
 				end
 			end
 			if string.sub(assetName, 1, 7) == "outfit_" then garmentVisible += 1 end
