@@ -3,35 +3,36 @@
  "log": [
   {
    "step": 1,
-   "capture": "c00_start",
-   "files": 1
-  },
-  {
-   "step": 2,
    "ctx": "Client",
    "out": "QAAutoIntro on\ntext"
   },
   {
-   "step": 3,
+   "step": 2,
    "ctx": "Client",
    "out": "INTRO_CENTER_QA_MONITOR_READY\ntext"
   },
   {
-   "step": 4,
+   "step": 3,
    "ctx": "Client",
    "out": "MARE_TITLE_READY:TitleBackdrop:프랑스\ntext"
+  },
+  {
+   "step": 5,
+   "click": "title01",
+   "at": "NOT_FOUND",
+   "out": "NONE\ntext"
   }
  ],
  "errors": [
-  "step6:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:36: QA_TITLE_TARGET_MISSING:① 출발할 나라:프랑스 | text"
+  "step5:STUDIO_UI_TARGET_NOT_FOUND:title01"
  ],
  "stepFailures": [
   {
-   "step": 6,
+   "step": 5,
    "type": "click_from_luau",
    "context": "Client",
-   "signature": "QA_TITLE_TARGET_MISSING",
-   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:36: QA_TITLE_TARGET_MISSING:① 출발할 나라:프랑스 | text",
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "STUDIO_UI_TARGET_NOT_FOUND:title01",
    "nextScreenshot": null,
    "continuation": "ABORT_REQUIRED"
   }
@@ -40,37 +41,32 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 28003
+   "elapsedMs": 28009
   },
   {
    "step": 1,
-   "type": "capture",
-   "elapsedMs": 2790
+   "type": "luau",
+   "elapsedMs": 346
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 337
+   "elapsedMs": 1620
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 330
+   "elapsedMs": 863
   },
   {
    "step": 4,
-   "type": "luau",
-   "elapsedMs": 350
+   "type": "wait",
+   "elapsedMs": 414
   },
   {
    "step": 5,
-   "type": "wait",
-   "elapsedMs": 410
-  },
-  {
-   "step": 6,
    "type": "click_from_luau",
-   "elapsedMs": 7923
+   "elapsedMs": 1019
   }
  ],
  "consoleCapture": {
@@ -80,47 +76,23 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 1302,
-  "completedSteps": 7,
-  "plannedClicks": 15,
+  "plannedSteps": 42,
+  "completedSteps": 6,
+  "plannedClicks": 6,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 184,
-  "capturedFrames": 1,
+  "plannedFrames": 5,
+  "capturedFrames": 0,
   "abortedEarly": true
  },
- "visualSamples": [
-  {
-   "name": "c00_start",
-   "frame": {
-    "pass": true,
-    "frames": [
-     {
-      "bytes": 143777,
-      "width": 0,
-      "height": 0,
-      "pass": true
-     }
-    ]
-   },
-   "scene": {
-    "camera": true,
-    "sky": false,
-    "departing": false,
-    "atmosphere": false,
-    "brightness": 1,
-    "voyageScene": false,
-    "voyageHud": false
-   }
-  }
- ],
+ "visualSamples": [],
  "abortDiagnostics": {
-  "step": 6,
+  "step": 5,
   "type": "click_from_luau",
-  "elapsedMs": 7156,
+  "elapsedMs": 319,
   "context": "Client",
-  "lastScreenshot": "c00_start",
-  "lastClick": null,
+  "lastScreenshot": null,
+  "lastClick": "title01",
   "probes": {
    "Client": {
     "reachable": true,
@@ -135,60 +107,54 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-17852",
+  "recordingId": "studio-window-3980",
   "sourceRevision": "07981c9ae8035a64c314de568ca7c0d4a175c1b3",
-  "startedAt": "2026-12-12T09:39:47.561Z",
-  "endedAt": "2026-12-12T09:40:28.429Z",
-  "durationSeconds": 40.95,
+  "startedAt": "2026-12-12T09:42:19.838Z",
+  "endedAt": "2026-12-12T09:42:52.836Z",
+  "durationSeconds": 32.9,
   "width": 1280,
   "height": 680,
   "codec": "h264",
   "frameRate": "20/1",
-  "bytes": 1105977,
-  "sha256": "ebab22d51a479f946b4586892a426c924131cc2ab340e6ec64f8a793af8005a6",
+  "bytes": 905044,
+  "sha256": "88dff9d7d534bd1db88a8b7ab732c57cbb95e7e9be72a5a9a30f8dbec460923f",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.725
+    "seconds": 0.726
    },
    {
     "step": 1,
-    "type": "capture",
-    "name": "c00_start",
-    "seconds": 28.728
+    "type": "luau",
+    "name": "",
+    "seconds": 28.735
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 31.518
+    "seconds": 29.081
    },
    {
     "step": 3,
     "type": "luau",
     "name": "",
-    "seconds": 31.855
+    "seconds": 30.701
    },
    {
     "step": 4,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 32.185
+    "seconds": 31.564
    },
    {
     "step": 5,
-    "type": "wait",
-    "name": "",
-    "seconds": 32.535
-   },
-   {
-    "step": 6,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 32.945
+    "seconds": 31.978
    }
   ],
   "backend": "studio-window-only",
@@ -196,7 +162,7 @@
  },
  "assetDemandObservations": [],
  "visualEvidence": {
-  "framesChecked": 1,
+  "framesChecked": 0,
   "framesWithInvalidSize": 0,
   "voyageSceneObserved": false,
   "departureObserved": false,
@@ -206,10 +172,10 @@
  "compositeErrors": {
   "groups": [
    {
-    "signature": "QA_TITLE_TARGET_MISSING",
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
     "count": 1,
     "steps": [
-     6
+     5
     ],
     "screenshots": [],
     "screenshotFiles": [],
@@ -218,7 +184,7 @@
   ],
   "failedSteps": 1,
   "continuedFailures": 0,
-  "remainingSteps": 1295,
+  "remainingSteps": 36,
   "consoleErrors": [],
   "otherErrors": []
  }
