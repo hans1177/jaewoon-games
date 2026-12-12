@@ -44,6 +44,20 @@ local ApprovedEuropeanArt: { [string]: boolean } = {
 	eu_33 = true,
 	eu_43 = true,
 }
+-- 사용 허가된 신규 유럽 전투 카드: 등록·승인 장부와 원본 SHA-256을 대조한 목록.
+local ApprovedRecentEuropeanOriginal: { [string]: boolean } = {
+	eu_50 = true,
+	eu_51 = true,
+	eu_52 = true,
+	eu_53 = true,
+	eu_54 = true,
+	eu_55 = true,
+	eu_56 = true,
+	eu_57 = true,
+	eu_58 = true,
+	eu_59 = true,
+	eu_60 = true,
+}
 -- 직접 제작한 의뢰 지식 원화. 기존 위키 자동 수집 출처와 혼동하지 않는다.
 local OriginalQuestArt: { [string]: boolean } = {
 	geo_pirate_waters = true,
@@ -54,7 +68,7 @@ local OriginalQuestArt: { [string]: boolean } = {
 }
 for key, assetId in AssetIds do
 	local cardId = string.match(key, "^CardArt/(.+)$")
-	if cardId and not Art[cardId] and (not string.match(cardId, "^eu_%d%d$") or ApprovedEuropeanArt[cardId]) then
+	if cardId and not Art[cardId] and (not string.match(cardId, "^eu_%d%d$") or ApprovedEuropeanArt[cardId] or ApprovedRecentEuropeanOriginal[cardId]) then
 		local c = Credits[cardId]
 		-- [5대륙 카드 원화] 기존 원본 SVG에서 제작·승인된 이미지에 위키백과 출처를 잘못 붙이지 않는다.
 		local region, digits = string.match(cardId, "^(%a%a)_(%d%d)$")
@@ -63,11 +77,11 @@ for key, assetId in AssetIds do
 			and cardNumber ~= nil and cardNumber >= 1 and cardNumber <= 30
 		Art[cardId] = {
 			image = "rbxthumb://type=Asset&id=" .. tostring(assetId) .. "&w=420&h=420",
-			credit = if OriginalQuestArt[cardId] then "Mare Essentia 프로젝트 자체 제작 원화"
+			credit = if OriginalQuestArt[cardId] or ApprovedRecentEuropeanOriginal[cardId] then "Mare Essentia 프로젝트 자체 제작 원화"
 				elseif c then c.credit .. " (" .. c.license .. ")"
 				elseif originalRegional then "Mare Essentia 자체 제작 5대륙 카드 원화"
 				else "위키백과 (수정함)",
-			license = if OriginalQuestArt[cardId] or (originalRegional and not c) then "PROJECT_ORIGINAL_ART" elseif c then c.license else "see credit",
+			license = if OriginalQuestArt[cardId] or ApprovedRecentEuropeanOriginal[cardId] or (originalRegional and not c) then "PROJECT_ORIGINAL_ART" elseif c then c.license else "see credit",
 		}
 	end
 end
