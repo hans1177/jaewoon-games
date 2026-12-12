@@ -138,6 +138,17 @@ local function addIcon(button: TextButton, key: string)
 end
 
 local FieldScene = {}
+-- [낮은 가로 화면] 모든 긴 글은 가장 왼쪽 전투 버튼보다 8px 앞에서 끝난다.
+function FieldScene.shortNoticeLayout(viewport, width)
+	if viewport.Y >= 330 then return 0, width end
+	local radius = 60 + 12
+	local dodgeLeft = viewport.X - 60 - 2 * math.round(radius * math.sqrt(3) / 2) - 52 / 2
+	local right = dodgeLeft - 8
+	local left = 12 + math.round(202 * 0.78) + 12
+	width = math.min(width, math.max(1, right - left))
+	return math.clamp(viewport.X / 2, left + width / 2, math.max(left + width / 2, right - width / 2)) - viewport.X / 2, width
+end
+
 
 -- 서버/전투 타이머는 유지하고 실제 전진 경로를 벽, 물, 경사, 구역 끝에서 잘라 낸다.
 function FieldScene.enemyDriveGround(e, character, groundRay, origin, half, pivot, delta)
@@ -4039,10 +4050,13 @@ function FieldScene.start(opts)
 		local expanded = duration ~= nil and duration > 2.2
 		local screen = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(832, 384)
 		local narrowLandscape = visualMobile and not compactTouch and screen.X < 740 and screen.X > screen.Y
-		-- 중앙 발견 목표는 유지하고 긴 안내는 그 아래의 별도 영역에 표시한다.
+		-- 중앙 발견 목표는 유지하고 긴 안내는 회피 버튼 앞에서 끝낸다.
 		note.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
-		note.Position = if compactTouch then UDim2.fromOffset(12, 202) else UDim2.new(0.5, 0, 0, 68)
-		note.Size = UDim2.fromOffset(if compactTouch then math.min(180, title.Size.X.Offset) elseif narrowLandscape then math.min(title.Size.X.Offset, screen.X - 396) else title.Size.X.Offset, if expanded then 64 else 22)
+		local width = if compactTouch then math.min(180, title.Size.X.Offset) elseif narrowLandscape then math.min(title.Size.X.Offset, screen.X - 396) else title.Size.X.Offset
+		local offset = 0
+		if visualMobile and not compactTouch then offset, width = FieldScene.shortNoticeLayout(screen, width) end
+		note.Position = if compactTouch then UDim2.fromOffset(12, 202) else UDim2.new(0.5, offset, 0, 68)
+		note.Size = UDim2.fromOffset(width, if expanded then 64 else 22)
 		note.TextWrapped = expanded or visualMobile
 		note.TextYAlignment = Enum.TextYAlignment.Center
 		note.TextSize = if expanded and narrowLandscape then 12 else 14
@@ -6012,8 +6026,12 @@ function FieldScene.start(opts)
 			dialogueFrame = Instance.new("Frame")
 			dialogueFrame.Name = "FieldCompanionDialogue"
 			dialogueFrame.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
-			dialogueFrame.Position = if compactTouch then UDim2.fromOffset(12, 202) else UDim2.new(0.5, 0, 0, 68)
-			dialogueFrame.Size = UDim2.fromOffset(if compactTouch then math.min(180, title.Size.X.Offset) elseif visualMobile then math.min(title.Size.X.Offset, workspace.CurrentCamera.ViewportSize.X - 396) else title.Size.X.Offset, if visualMobile then 76 else 70)
+			local screen = workspace.CurrentCamera.ViewportSize
+			local width = if compactTouch then math.min(180, title.Size.X.Offset) elseif visualMobile and screen.X < 740 then math.min(title.Size.X.Offset, screen.X - 396) else title.Size.X.Offset
+			local offset = 0
+			if visualMobile and not compactTouch then offset, width = FieldScene.shortNoticeLayout(screen, width) end
+			dialogueFrame.Position = if compactTouch then UDim2.fromOffset(12, 202) else UDim2.new(0.5, offset, 0, 68)
+			dialogueFrame.Size = UDim2.fromOffset(width, if visualMobile then 76 else 70)
 			dialogueFrame.BackgroundColor3 = Color3.fromRGB(29, 35, 47)
 			dialogueFrame.BackgroundTransparency = 0.13
 			dialogueFrame.BorderSizePixel = 0
@@ -6221,17 +6239,17 @@ function FieldScene.start(opts)
 		end))
 	end
 
-	-- [탐험 전투 조작] 공격·회피 두 버튼만 표시한다. 강타는 주인공 기본 공격 5회 명중마다 자동 발동한다.
+	-- [탐험 전투 조작] 공격·회피·무기교체·필살기는 기존 기능을 유지하며 한 반원에 배치한다. 강타 자동 발동은 유지한다.
 	local UserInputService = game:GetService("UserInputService")
-	-- [모바일 3버튼] 승인 원형 원화를 유지하면서 공격·회피·무기교체 반원 간격을 확보한다.
+	-- [반원 조작] 가로는 30도 기울인 반원, 세로는 오른쪽으로 볼록한 반원으로 배치한다. 인접 버튼은 60도 간격이다.
 	-- 파티 HUD와 분리하고 짧은 가로화면은 버튼 크기를 줄여 화면 아래에 안전하게 넣는다.
 	local attackBtn = btn(gui, "", Color3.fromRGB(177, 57, 43),
-		UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82,
-			if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82),
-		UDim2.new(1, if compactTouch then -76
-			elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 and workspace.CurrentCamera.ViewportSize.X < 650 then -76
+		UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 60 else MobileUI.AttackNormal) else 82,
+			if compactTouch then MobileUI.AttackCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 60 else MobileUI.AttackNormal) else 82),
+		UDim2.new(1, if compactTouch then -112
+			elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then -60
 			elseif visualMobile then -66 else -88,
-			1, if compactTouch then -85 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then -70
+			1, if compactTouch then -64 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then -58
 				elseif visualMobile then -74 else -88), Vector2.new(0.5, 0.5))
 	attackBtn.Name = "FieldAttack"
 	attackBtn:SetAttribute("SkillFullName", "일반 공격")
@@ -6349,7 +6367,7 @@ function FieldScene.start(opts)
 	local weaponRankLabel = label(gui, "숙련 1단", 13, Color3.fromRGB(255, 231, 158))
 	weaponRankLabel.Name = "FieldWeaponMastery"
 	weaponRankLabel.AnchorPoint = Vector2.new(0.5, 0)
-	weaponRankLabel.Position = UDim2.new(1, -78, 1, -28)
+	weaponRankLabel.Position = UDim2.new(1, attackBtn.Position.X.Offset, 1, -28)
 	weaponRankLabel.Size = UDim2.fromOffset(114, 22)
 	weaponRankLabel.Font = Enum.Font.GothamBlack
 	weaponRankLabel.TextStrokeTransparency = 0.16
@@ -11164,16 +11182,13 @@ function FieldScene.start(opts)
 		bindPress(hit, useAttack)
 		bindHold(hit)
 	end
-	-- [무기교체 반원 상단] 위쪽 파티 상태창·카메라 버튼을 침범하지 않도록 오른쪽 끝에 고정한다.
-	-- 동일 반원에서 공격·회피의 확장 터치 영역과 실제 원형이 떨어지도록 간격을 계산했다.
+	-- [무기교체] 반원 120도 지점. 공격 크기 + 12px 반지름으로 회피·필살기와 동일한 간격을 사용한다.
 	do
 		local wbtn = btn(gui, "교체", Color3.fromRGB(65, 83, 105),
-			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60,
-				if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60),
-			if compactTouch then UDim2.new(1, -68, 1, -315)
-				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 150, 1, attackBtn.Position.Y.Offset - 25)
-				else UDim2.new(1, if workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y < 440
-					then -175 else attackBtn.Position.X.Offset - 12, 1, attackBtn.Position.Y.Offset - 182),
+			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60,
+				if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60),
+			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset + math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 1.5))
+				else UDim2.new(1, attackBtn.Position.X.Offset - math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 1.5)),
 			Vector2.new(0.5, 0.5))
 		wbtn.Name = "FieldWeapon"
 		wbtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
@@ -11315,14 +11330,13 @@ function FieldScene.start(opts)
 	staminaNumber.Size = UDim2.fromOffset(133, 11)
 	staminaNumber.ZIndex = 6
 	local combatBtns = {}
-	-- [회피 버튼] 화면 아래 공격 왼쪽에 두고 중앙 파티창·보조 버튼과 입력 면적을 분리한다.
+	-- [회피] 반원의 반대 끝점. 공격 확장 터치 영역과 분리한다.
 	do
 		local b = btn(gui, "", Color3.fromRGB(32, 141, 144),
-			UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70,
-				if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70),
-			if compactTouch then UDim2.new(1, -62, 1, -202)
-				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 85, 1, attackBtn.Position.Y.Offset - 76)
-				else UDim2.new(1, attackBtn.Position.X.Offset - 146, 1, attackBtn.Position.Y.Offset - 66),
+			UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 52 else MobileUI.DodgeNormal) else 70,
+				if compactTouch then MobileUI.DodgeCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 52 else MobileUI.DodgeNormal) else 70),
+			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - 2 * (attackBtn.Size.X.Offset + 12))
+				else UDim2.new(1, attackBtn.Position.X.Offset - 2 * math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - (attackBtn.Size.X.Offset + 12)),
 			Vector2.new(0.5, 0.5))
 		b.Name = "FieldDodge"
 		b.Text = ""
@@ -12888,11 +12902,11 @@ function FieldScene.start(opts)
 			return true
 		end
 		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
-			UDim2.fromOffset(if visualMobile and not compactTouch then MobileUI.AuxNormal else 76, if visualMobile and not compactTouch then MobileUI.AuxNormal else 44),
-			if compactTouch then UDim2.new(0, 12, 1, -226)
-			elseif visualMobile then UDim2.new(1, math.min(-38, attackBtn.Position.X.Offset + 20), 1, attackBtn.Position.Y.Offset - 98)
-			else UDim2.new(1, -12, 0, 62),
-			if compactTouch then Vector2.zero elseif visualMobile then Vector2.new(0.5, 0.5) else Vector2.new(1, 0))
+			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60,
+				if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60),
+			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset + math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 0.5))
+			else UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - (attackBtn.Size.X.Offset + 12)),
+			Vector2.new(0.5, 0.5))
 		ultimate.Name = "FieldUltimate"
 		do
 			local icon = addIcon(ultimate, "Menu/naval_skill") -- 기존 등록 필살기 계열 원화 재사용
@@ -12903,11 +12917,9 @@ function FieldScene.start(opts)
 				icon.ImageColor3 = Color3.new(1, 1, 1)
 			end
 		end
-		if visualMobile and not compactTouch then
-			ultimate:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
-			ultimate.TextWrapped = true
-		end
-		ultimate.TextSize = if visualMobile and not compactTouch then 11 else 13
+		ultimate:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
+		ultimate.TextWrapped = true
+		ultimate.TextSize = if visualMobile then 11 else 13
 		ultimate.TextYAlignment = Enum.TextYAlignment.Bottom
 		ultimate:SetAttribute("SkillFullName", "무기 필살기")
 		bindPress(ultimate, function()
@@ -13188,7 +13200,7 @@ function FieldScene.start(opts)
 				active = input
 				local half = pad.AbsoluteSize.X / 2
 				local vs = workspace.CurrentCamera.ViewportSize
-				local cx = math.clamp(input.Position.X, half + 8, vs.X * 0.5)
+				local cx = math.clamp(input.Position.X, half + 8, math.max(half + 8, vs.X * 0.5 - half - 8))
 				local cy = math.clamp(input.Position.Y, half + 8, vs.Y - half - 8)
 				-- [모바일 이동] 스크린의 원점·안전 영역을 추측하지 않고 실제 패드 중심과 손가락 좌표의 차이만큼 이동한다.
 				local center = pad.AbsolutePosition + pad.AbsoluteSize / 2
