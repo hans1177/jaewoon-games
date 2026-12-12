@@ -58,6 +58,33 @@
       "path": "runs/48921433495"
     },
     {
+      "runId": "48922993518",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-12T03:13:23.039Z",
+      "sourceRevision": "17de2fd876a118871f2029c72d1aadd7f16dc01c",
+      "captureArtifact": {
+        "name": "studio-frames-48922993518",
+        "retentionDays": 1,
+        "runId": "48922993518"
+      },
+      "result": "FAIL",
+      "frames": 59,
+      "changedFrames": 55,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 240,
+        "plannedClicks": 15,
+        "successfulClicks": 15,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 59,
+        "abortedEarly": true
+      },
+      "path": "runs/48922993518"
+    },
+    {
       "runId": "48920101404",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-houses-check.json",
@@ -137,33 +164,6 @@
         "abortedEarly": true
       },
       "path": "runs/48916370670"
-    },
-    {
-      "runId": "48914919194",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-12T01:54:09.709Z",
-      "sourceRevision": "df97e2555131ff6c596cc7c21bc5fa7cd5f84fb8",
-      "captureArtifact": {
-        "name": "studio-frames-48914919194",
-        "retentionDays": 1,
-        "runId": "48914919194"
-      },
-      "result": "FAIL",
-      "frames": 59,
-      "changedFrames": 57,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 240,
-        "plannedClicks": 15,
-        "successfulClicks": 15,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 59,
-        "abortedEarly": true
-      },
-      "path": "runs/48914919194"
     },
     {
       "runId": "48910036433",
