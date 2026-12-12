@@ -5682,7 +5682,7 @@ local function call(action, payload, harborFieldSite)
 			snd = "sfx_quest_book_close"
 		elseif action == "TavernRumor" or action == "Rumor" then
 			snd = "sfx_book_turn"
-		elseif action == "TavernStranger" then
+		elseif action == "TavernStranger" or action=="TavernHiddenLead" then
 			snd = "sfx_ship_cabin_door"
 		elseif action == "TavernTalk" or action == "Talk" or action == "TalkChoice" or action == "PeopleTalk" then
 			snd = "sfx_ui_select"
@@ -5807,7 +5807,7 @@ local function call(action, payload, harborFieldSite)
 	end
 	-- 카드 후보는 기존 결과 장부 또는 사용자가 직접 연 내 카드에서 수령한다. 자동 덱 창은 열지 않는다.
 	-- 주점 대화 결과는 기존 인물 대화창에서 직접 확인한다.
-	if result.ok and H.showTavernDialogue and (action == "TavernDrink" or action == "TavernRumor" or action == "TavernStranger" or action == "TavernTalk" or action == "Talk" or action == "TalkChoice") then
+	if result.ok and H.showTavernDialogue and (action == "TavernDrink" or action == "TavernRumor" or action == "TavernStranger" or action=="TavernHiddenLead" or action == "TavernTalk" or action == "Talk" or action == "TalkChoice") then
 		H.showTavernDialogue(action, result.message)
 	end
 	-- 해전을 했다면 전투 기록을 3D 장면으로 보여 준다
@@ -23756,7 +23756,8 @@ function RENDERERS.board()
 			{ icon = "journal", title = "이야기와 물품 상자", sub = "기존 이야기·백과 기록·전투 카드와 상자", btn = "이야기", color = COLORS.gold,
 				onClick = function() H.openCardAcquisition() end },
 			if q.stranger
-				then { icon = "status", title = "수상한 손님", sub = "어렵지만 보상 큼", btn = "말 걸기", color = COLORS.red, enabled = q.active == nil, onClick = function() call("TavernStranger") end }
+				then { icon = "status", title = "수상한 손님", sub = "구석에 앉아 낮게 말을 건넨다", btn = "말 걸기", color = COLORS.red,
+				enabled = q.active == nil or q.cornerClue~=nil, onClick = function() call("TavernStranger") end }
 				else { icon = "status", title = "구석 자리", sub = "오늘은 비어 있어요", enabled = false },
 		}, content)
 	end)
@@ -29279,6 +29280,12 @@ end
 			end
 			grid.Parent = scroll
 		end
+		if spec.cornerChoice then
+			local choice=mkButton(scroll,spec.cornerChoice.label,COLORS.paper,UDim2.new(1,0,0,56),function()
+				if dlg==layer and not busy then spec.cornerChoice.run() end
+			end,true)
+			choice.Name="CornerStoryDialogueChoice"; choice.LayoutOrder=3; choice.TextSize=18
+		end
 		if spec.tavernOptions then
 			for index, label in spec.tavernOptions do
 				local choice = mkButton(scroll, label, COLORS.paper, UDim2.new(1, 0, 0, 60), function()
@@ -29376,11 +29383,28 @@ end
 	function H.showTavernDialogue(action, msg)
 		if not view or not view.captain or view.captain.step ~= "done" or sceneHold or inField then return end
 		local talk = (action == "TavernTalk" or action == "Talk" or action == "TalkChoice") and view.talk or nil
-		local speaker = if talk then talk.name else if action == "TavernStranger" then "주점 손님" else "주점 주인"
-		local body = if talk then tostring(talk.line or "") .. "\n\n" .. tostring(talk.note or "") else tostring(msg or "")
-		if talk and talk.question then body ..= "\n\n" .. talk.question end
-		if body == "" then return end
-		openDlg({ speaker = speaker, role = "주점 대화", portraitRole = if action ~= "TavernStranger" and not talk then "tavern" else nil, text = body, music = "music_story_tavern", button = "확인", tavernOptions = talk and talk.options, tavern = true }, function()
+		local corner=action=="TavernStranger" or action=="TavernHiddenLead"
+		local clue=corner and view.tavernQ and view.tavernQ.cornerClue
+		local speaker=if talk then talk.name elseif clue and clue.known then clue.speaker elseif corner then "구석자리의 손님" else "주점 주인"
+		local body=if talk then tostring(talk.line or "").."\n\n"..tostring(talk.note or "") else tostring(msg or "")
+		local choice
+		if clue then
+			if clue.known then
+				if body~=clue.line then body..="\n\n"..clue.line end
+				choice={label="이야기 보기",run=function()
+					closeDlg()
+					if clue.kind=="lost-chart" then H.openLostChart()
+					elseif clue.kind=="sea-legend" then H.openSeaLegend(clue.id) end
+				end}
+			else
+				body..="\n\n손님이 컵을 옆으로 밀었다. ‘일감 장부에 적지 않은 이야기도 있소.’"
+				choice={label="낮은 목소리에 귀를 기울인다",run=function() call("TavernHiddenLead") end}
+			end
+		end
+		if talk and talk.question then body..="\n\n"..talk.question end
+		if body=="" then return end
+		openDlg({speaker=speaker,role="주점 대화",portraitRole=if not corner and not talk then "tavern" else nil,text=body,
+			music="music_story_tavern",button="확인",tavernOptions=talk and talk.options,tavern=true,cornerChoice=choice},function()
 			closeDlg()
 			return true
 		end)

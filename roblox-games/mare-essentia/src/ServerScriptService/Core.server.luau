@@ -713,7 +713,7 @@ local function onInvoke(player, action, payload)
 			S.Quest.autoDeliver(state, extra)
 		end
 		-- 도감 발견·항구 방문·연구는 퀘스트를 수락하지 않아도 자동으로 보고하고 보상을 준다
-		S.Quest.autoReport(state, extra)
+		if action~="TavernHiddenLead" then S.Quest.autoReport(state,extra) end -- Reading a lead never accepts or awards a quest.
 		if #extra > 0 then
 			message = (message and message ~= "" and (message .. "\n") or "") .. table.concat(extra, "\n")
 		end

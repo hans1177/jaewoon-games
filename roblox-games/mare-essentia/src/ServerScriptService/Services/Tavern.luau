@@ -251,13 +251,53 @@ return function(D, S)
 	end
 
 	-- 수상한 손님이 지금 이 주점에 있는가 (항구·날짜로 정해진다: 며칠 머물다 사라진다)
-	local function strangerHere(state)
+	local function cornerOccupied(state)
 		local h = 0
 		for i = 1, #state.portId do
 			h = (h * 31 + string.byte(state.portId, i)) % 100003
 		end
 		h = (h + math.floor(state.day / 4) * 7919) % 100
-		return h < 38 and #shadyPool(state) > 0
+		return h < 38
+	end
+
+	local function strangerHere(state)
+		return cornerOccupied(state) and #shadyPool(state)>0
+	end
+
+	-- Corner hints are not tavern jobs or payouts. Only released, genuinely reachable stories enter.
+	local CORNER_SEA={"kraken","sea_serpent","siren"}
+	local function hiddenCandidates(state)
+		local out={}
+		if not cornerOccupied(state) or not D.Facilities.has("tavern",state.portId,S.Harbor.level(state)) then return out end
+		local opening=D.Story.ById.lc_1
+		if state.portId=="london" and opening and D.Quests.ById.q_lost_chart_house and S.Story.blockReason(state,opening)==nil
+			and state.quests.done["pr_"..tostring(state.nationId).."_4"] then
+			local harbor=S.Harbor.level(state)
+			local localDevelopment=S.Village and S.Village.portDev(state,state.portId)
+			if localDevelopment and D.Facilities.has("scholar",state.portId,harbor,localDevelopment.level) then
+			table.insert(out,{id="lost_chart",kind="lost-chart",speaker=opening.npc,title="잃어버린 해도",
+				line="학회 장부에는 한 척의 배가 두 항로로 돌아왔다고 적혀 있소. 서재에 가면 나머지 두 줄도 보여 드리지."})
+			end
+		end
+		local sea=S.Boss and S.Boss.storyView and S.Boss.storyView(state) or {}
+		for _, id in CORNER_SEA do
+			local entry=sea[id]
+			local def=D.Bosses.ById[id]
+			if entry and def and entry.stage=="unread" and entry.canRead and state.careers.battle.level>=def.minBattleLevel then
+				table.insert(out,{id=id,kind="sea-legend",speaker="항해수기를 갖고 온 선원",title=entry.title,line=entry.clue})
+			end
+		end
+		table.sort(out,function(a,b) return a.id<b.id end)
+		return out
+	end
+
+	local function cornerHint(state)
+		local options=hiddenCandidates(state)
+		local known=state.stats.hiddenStoryClues
+		for _, r in options do
+			if known and known[r.id] then return {ready=true,known=true,id=r.id,kind=r.kind,title=r.title,speaker=r.speaker,line=r.line} end
+		end
+		return if #options>0 then {ready=true,known=false} else nil
 	end
 
 	-- 기한이 지난 의뢰 정리
@@ -314,7 +354,8 @@ return function(D, S)
 		expire(state)
 		autoGrand(state)
 		local q = tq(state)
-		local out = { drinkCost = DRINK_COST, stranger = strangerHere(state), note = q.note, offer = {} }
+		local clue=cornerHint(state)
+		local out = { drinkCost = DRINK_COST, stranger = strangerHere(state) or clue~=nil, cornerClue=clue, note = q.note, offer = {} }
 		q.note = nil
 		if q.active then
 			local j = JOB_BY_ID[q.active.id]
@@ -452,15 +493,39 @@ return function(D, S)
 	end
 
 	function handlers.TavernStranger(state, _p, ctx)
-		if not strangerHere(state) then
-			return false, "구석 자리가 비어 있어요"
+		local clue=cornerHint(state)
+		if not strangerHere(state) and not clue then return false,"구석 자리가 비어 있어요" end
+		local q=tq(state)
+		if clue then q.cornerContact={port=state.portId,bucket=math.floor(state.day/4)} end
+		if not q.active then
+			local picks=draw(shadyPool(state),2,ctx.rng)
+			if #picks>0 then
+				setOffer(state,"shady",picks)
+				return true,"수상한 손님이 맞은편 의자를 가리킨다. '둘 중 하나요. 실패하면 소문이 따라다닐 거요.'"
+			end
 		end
-		local picks = draw(shadyPool(state), 2, ctx.rng)
-		if #picks == 0 then
-			return false, "손님이 고개를 젓고 일어선다"
+		if clue then return true,if clue.known then clue.line else "손님이 컵을 옆으로 옮겼다. '이 대화는 일감 장부에 쓰지 마시오.'" end
+		return false,"손님이 고개를 젓고 일어선다"
+	end
+
+	function handlers.TavernHiddenLead(state)
+		local q=tq(state)
+		local contact=q.cornerContact
+		if not contact or contact.port~=state.portId or contact.bucket~=math.floor(state.day/4) then
+			return false,"먼저 주점 구석자리의 손님에게 말을 걸어 주세요"
 		end
-		setOffer(state, "shady", picks)
-		return true, "수상한 손님이 맞은편 의자를 가리킨다. '둘 중 하나요. 실패하면 소문이 따라다닐 거요.'"
+		local options=hiddenCandidates(state)
+		if #options==0 then return false,"지금 확인할 수 있는 숨은 이야기는 없어요" end
+		state.stats.hiddenStoryClues=state.stats.hiddenStoryClues or {}
+		for _, row in options do
+			if state.stats.hiddenStoryClues[row.id] then return true,row.line end
+		end
+		-- Visit and genuine eligibility determine one result; retries, reopening, and unrelated offers cannot reroll it.
+		local seed=contact.bucket*7919
+		for i=1,#state.portId do seed=(seed*31+string.byte(state.portId,i))%104729 end
+		local lead=options[seed%#options+1]
+		state.stats.hiddenStoryClues[lead.id]=true
+		return true,lead.line
 	end
 
 	function handlers.TavernPick(state, p, ctx)

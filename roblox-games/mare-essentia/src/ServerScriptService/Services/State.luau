@@ -1048,6 +1048,13 @@ return function(D)
 				end
 			end
 		end
+		if type(saved.stats)=="table" and type(saved.stats.hiddenStoryClues)=="table" then
+			local restored: any=s.stats
+			restored.hiddenStoryClues={}
+			for _, id in {"lost_chart","kraken","sea_serpent","siren"} do
+				if saved.stats.hiddenStoryClues[id]==true then restored.hiddenStoryClues[id]=true end
+			end
+		end
 		if type(saved.stats)=="table" and type(saved.stats.storyBattleRewards)=="table" then
 			local restore: any=s.stats
 			restore.storyBattleRewards={}
