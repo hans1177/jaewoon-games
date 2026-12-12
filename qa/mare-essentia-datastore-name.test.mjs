@@ -474,7 +474,7 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   // 버튼끼리, 파티창·미니맵·조이스틱·카메라와 겹치지 않아야 한다. 실제 명중/스킬 판정은 보존한다.
   assert.ok(field.includes('addIcon(wbtn, "Menu/field_weapon")'));
   assert.ok(field.includes('map.Name = "FieldMiniMap"'));
-  assert.ok(field.includes('map.Position = UDim2.new(1, -MM - 10, 0, 8)'));
+  assert.ok(field.includes('map.Position = UDim2.new(1, -MM - 5, 0, 4)'));
   assert.doesNotMatch(field,/retreat\.Name = "FieldRetreat"/);
   assert.ok(field.includes('emblem.Name = "FieldCameraGlyph"'));
   assert.ok(field.includes('dial.Name = "FieldUltimateSigil"'));
@@ -527,7 +527,7 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
     const weapon=rect(portrait?attackX:attackX-2*dx,
       portrait?attackY-2*radius:attackY-radius,auxSize);
     const mapSize=Math.max(60,Math.floor((height<mobile.ShortHeight?mobile.MapSmall:mobile.MapNormal)*0.75));
-    const map=box(width-mapSize-10,8,mapSize,mapSize);
+    const map=box(width-mapSize-5,4,mapSize,mapSize);
     const landscape=width>height;
     const preferred=landscape?Math.min(mobile.MapNormal,Math.max(mobile.StickMin,height-mobile.FieldStickReserve)):mobile.MapNormal;
     const allyY=8+Math.round(82*.78)+mobile.Gap;
@@ -540,7 +540,7 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
     const rest=[
       ['이동패드',pad],
       ['미니맵',map],['주인공',box(mobile.BattleEdge,8,202*.78,82*.78)],
-      ['카메라',box(width-mapSize-19-54,8,54,50)],
+      ['카메라',box(width-mapSize-15-54,4,54,50)],
       ['동료1',allies[0]],['동료2',allies[1]],
     ];
     const ultimate=rect(portrait?attackX+dx:attackX-dx,
@@ -3946,18 +3946,18 @@ test('대항해시대 교역 원화·백과·선박 전시장과 공통 버튼 �
   assert.match(source,/nav = 2, tradeg = 0, adventure = 4, growth = 6, records = 7/);
   assert.doesNotMatch(trade,/Instance\.new\("Part"\)/,'새 임시 3D 도형 금지');
   // 공통 무관 원화 대신 선택 상품·선박·해도·백과 본문에 승인 원본을 직접 연결한다.
-  assert.match(trade,/local listArtId = H\.tradeGoodArtId\(g\.id\)/);
+  assert.match(trade,/local listArtId = H\.tradeGoodArtId\(g\.id, localSpecial\)/);
   assert.match(trade,/icon\.Name = "TradeIndexArt"/);
   assert.match(trade,/icon\.Image = "rbxassetid:\/\/" \.\. tostring\(listArtId\)/);
-  assert.match(trade,/local gi = H\.tradeGoodVisual\(sel\.id\)/);
+  assert.match(trade,/local gi = H\.tradeGoodVisual\(sel\.id, sel\.tag == "특산"\)/);
   assert.match(trade,/modelIcon\(right, gi\[1\], gi\[2\]/);
   const tradeArt = source.slice(source.indexOf('local GOOD_ICON = {}'),source.indexOf('H.TITLE_ICONS ='));
   assert.match(tradeArt,/for id, brand in chains\.BrandById do[\s\S]*?RESTRICTED_CARGO_ICON\[chains\.goodId\(recipe\)\]/,'지역 브랜드도 원 가공품 표현 기준을 상속');
   assert.match(tradeArt,/p_aged_beer = "beer"[\s\S]*?p_vintage_wine = "wine"/,'누락된 숙성 가공품도 중립 표시');
-  assert.match(tradeArt,/function H\.tradeGoodVisual\(id\)[\s\S]*?if neutral then[\s\S]*?then neutral else \{ "Menu", "trade" \}[\s\S]*?if AssetIds\["Goods\/" \.\. id\] then return \{ "Goods", id \} end/);
-  assert.match(tradeArt,/function H\.tradeGoodArtId\(id\)\s+if not RESTRICTED_CARGO_ICON\[id\] then\s+return AssetIds\["Goods\/" \.\. id\]/);
-  assert.match(source,/local imageId = H\.tradeGoodArtId\(item\.id\) or AssetIds\["Menu\/trade"\]/);
-  assert.match(source,/local productId = H\.tradeGoodArtId\(goodId\) or AssetIds\["Menu\/trade"\]/);
+  assert.match(tradeArt,/function H\.tradeGoodVisual\(id, localSpecial\)[\s\S]*?if neutral then[\s\S]*?then neutral else \{ "Menu", "trade" \}[\s\S]*?if AssetIds\["Goods\/" \.\. id\] then return \{ "Goods", id \} end/);
+  assert.match(tradeArt,/function H\.tradeGoodArtId\(id, localSpecial\)\s+local neutral = RESTRICTED_CARGO_ICON\[id\]\s+if neutral then\s+local key = H\.tradeCaskKey\(neutral, localSpecial or H\.restrictedCaskBrands\[id\]\)\s+return key and AssetIds\["Goods\/" \.\. key\]\s+end\s+return AssetIds\["Goods\/" \.\. id\]/,'규제 품목의 ID로 그림을 조회하지 않고 승인된 중립 저장 용기만 선택한다');
+  assert.match(source,/local imageId = H\.tradeGoodArtId\(item\.id, marketSpecial\[item\.id\]\) or AssetIds\["Menu\/trade"\]/);
+  assert.match(source,/local productId = H\.tradeGoodArtId\(goodId, marketSpecial\[goodId\]\) or AssetIds\["Menu\/trade"\]/);
   assert.match(source,/local artId = H\.tradeGoodArtId\(item\.id\)[\s\S]*?local visual = H\.tradeGoodVisual\(item\.id\)/);
   assert.match(trade,/card\.id == bookResource\.cardId and card\.found == true/);
   assert.match(trade,/H\.galleryBookOpenRequested = bookCard\.id/);
@@ -6335,7 +6335,8 @@ test('항구와 지상 동료 초상은 실제 상태를 표시하고 지원 대
   assert.match(game,/speak\(member, \{ cat = "status", text = jobs\.Categories\[role\]\.name/);
   assert.match(field,/local ready = status:GetAttribute\("SupportReady"\) == true/);
   assert.match(field,/local gauge = status:GetAttribute\("FieldSupportGauge"\)/);
-  assert.match(field,/face\.Visible = portrait ~= nil and portrait\.id ~= nil/);
+  assert.match(field,/ui\.face\.Name = "FieldAllyPortrait"[\s\S]*?if ui\.portrait and ui\.portrait\.id then/);
+  assert.doesNotMatch(field,/FieldCompanionSpeakerPortrait|face\.Visible = portrait ~= nil/);
   assert.match(field,/dialogueFrame\.Visible and dialogueFrame:GetAttribute\("FieldSupportLine"\) and not isSupport then return end/);
 });
 

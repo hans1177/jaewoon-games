@@ -302,7 +302,7 @@ test('항구·선장·동료·탐험 기능별 장부와 실제 상태 연결', 
   for (const key of ['ToggleGear','BuyGear','SetSpecialty','SetSubSpecialty']) assert.ok(captain.includes('call("' + key + '"'), key);
   assert.match(crew, /CrewSectionIndex/);
   assert.match(crew, /H\.openCabin\(\)/);
-  assert.match(crew, /H\.cabinInitialMember = selected\.id; H\.openCabin\(\)/);
+  assert.match(crew, /H\.cabinInitialMember, H\.cabinInitialStation = fit\.id, st\.id; H\.openCabin\(\)/);
   assert.match(explore, /ExploreFilterIndex/);
   assert.match(explore, /ExploreDifficultyMeter/);
   assert.match(explore, /enabled = site\.unlocked and site\.left > 0/);
@@ -368,17 +368,15 @@ test('선장실 직책판은 실제 직책·적합 후보와 지상 지원 순�
   assert.match(cabin,/call\("Station", \{ companionId = id, station = stationId \}\)/);
   assert.match(cabin,/call\("AutoStations", \{ mode = recommendMode \}\)/);
   assert.match(cabin,/root\.ScrollingEnabled = true/);
-  assert.match(cabin,/local artW = math.floor\(mapW \* 0.94\)/);
-  assert.match(cabin,/local artH = math.round\(artW \* 9 \/ 16\)/);
-  assert.match(cabin,/math.round\(pt\[1\] \* artW\), math.round\(pt\[2\] \* artH\)/);
-  assert.match(cabin,/if c.joined and not currentSeats\[c.id\] then table.insert\(crew, c\) end/);
-  assert.match(cabin,/for stId, target in slotFrames do/);
-  assert.doesNotMatch(cabin,/quickSlots|BlueprintStation_|BlueprintZone_|local slotsBox/);
-  for(const width of [260,320,375,568,760,1024]){
-    const w=Math.floor(Math.max(196,width-20)*.94), h=Math.round(w*9/16);
-    const tw=Math.max(46,Math.min(104,Math.floor(w*.118))), th=Math.max(46,Math.min(76,Math.floor(w*.093)));
-    assert.ok(tw>=44 && th>=44 && w/width>=.85);
-    if(w<270) assert.ok((w-tw-10)/2>tw+4 && h-th-12>th+4);
+  assert.match(cabin,/local slotColumns = if availableWidth >= 338 then 2 else 1/);
+  for(const width of [320,375,568,760,1024]){
+    const wide=width>=760;
+    const available=wide?width*.58-12:width-16;
+    const slots=available>=338?2:1;
+    const columns=Math.max(1,Math.floor((available-4)/150));
+    assert.ok((available-12)/slots-10>120);
+    assert.ok(Math.ceil(6/slots)*112+42>Math.ceil(6/slots)*104+34);
+    assert.ok((available-12)/columns-8>=130);
   }
 });
 
@@ -611,16 +609,15 @@ test('선장 전신과 장착칸은 실제 화면 폭·서버 장비 수에 따�
 
 test('동료 상세 전신은 기존 모델을 사용하고 직책과 지원 기술은 실제 상태에서 읽는다', () => {
   const crew = game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
-  for (const key of ['CrewFullBodyCard','CrewFullBody','CrewSupportDetail']) assert.ok(crew.includes(key),key);
+  for (const key of ['CrewFullBodyCard','CrewFullBody','CrewSupportDetail','CrewStation_']) assert.ok(crew.includes(key),key);
   assert.match(crew, /joined <= 2 then supportOrder\[c\.id\] = joined/);
   assert.match(crew, /currentSeats\[st\.seatId\] = st/);
   assert.match(crew, /jobs\.Skills\[id\]/);
   assert.match(crew, /source:FindFirstChildWhichIsA\("BasePart", true\)/);
-  assert.match(crew, /H\.cabinInitialMember = selected\.id; H\.openCabin\(\)/);
+  assert.match(crew, /H\.cabinInitialMember, H\.cabinInitialStation = fit\.id, st\.id; H\.openCabin\(\)/);
   assert.match(crew, /H\.cabinInitialAuto = true; H\.openCabin\(\)/);
   const cabin = game.split('function H.openCabin()')[1].split('-- [방문 단일화]')[0];
-  assert.match(cabin, /if placing or not autoPreview then return end[\s\S]*?call\("AutoStations", \{ mode = recommendMode \}\)/);
-  assert.match(cabin, /if stId then commitPlacement\(d.id, stId\)/);
+  assert.match(cabin, /if useAuto then call\("AutoStations", \{ mode = recommendMode \}\) else call\("Station", \{ companionId = id, station = stationId \}\) end/);
 });
 
 

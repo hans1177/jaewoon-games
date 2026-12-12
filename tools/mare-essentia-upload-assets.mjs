@@ -2408,6 +2408,8 @@ if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries
 }
 
 // 2026-11-11 오너 승인으로 바이브가 직접 그린 평면 벡터 교역품(소스: assets/goods/src/)
+// Closed storage casks depict crops only. Exact approved-image digests still gate upload.
+const CLOSED_STORAGE_ICONS = new Set(["oak_cask_grape.png", "oak_cask_barley.png", "oak_cask_rice.png", "oak_cask_cane.png", "oak_cask_maize.png", "oak_cask_dried_fruit.png"]);
 const VIBE_DRAWN_GOODS = ['pepper','silk','porcelain','coffee','timber','feathers','cloves','nutmeg','cinnamon','lacquer','camphor','ginseng','vanilla','cochineal','sealskin','guano','nitrate','ambergris','gum_arabic','beer_grain','sake_rice','brazilwood','cocoa','copper','ebony','gems','gold','jade','kauri','logwood','mahogany','maize','palm_oil','pearl_shell','sandalwood','sandalwood_hi','silver'].map(n => n + '.png');
 // [ChatGPT 2.5D 교역품 원화] 승인 해시를 가진 게임 전용 투명 이미지에만 적용. 기존 Image 업로드·권한 등록기를 그대로 사용한다.
 const CHATGPT_ORIGINAL_GOODS = ['carpet','linen','tin','amber','cloth','coal','cocoa','coffee','coral','dates','fish','fur','glass','gold','iron','ivory','olive','olive_oil','pearls','pepper','porcelain','saffron','salt','silk','spice','sugar','tea','timber','wool','b_amsterdam_aged_cheese','b_batavia_tea_cure','b_busan_ginseng_medicine','b_calicut_cloth_cotton','b_goa_spice_blend','b_london_cloth_wool','b_nagasaki_smelt_copper','b_seville_leather','b_venice_fine_glass','brazilwood','cheese','copper','cotton','ebony','gems','ginseng','indigo','jade','kauri','leather','logwood','mahogany','maize','marble','p_aged_cheese','p_amber_craft','p_cloth_cotton','p_cloth_wool','p_dye','p_fertilizer','p_fine_glass','p_fine_wood','p_fish_cure','p_fur_goods','p_ginseng_medicine','p_glass','p_gunpowder','p_ivory_carving','p_jewelry','p_leather','p_marble_carving','p_olive','p_perfume','p_resin','p_silver_coin','p_smelt_copper','p_smelt_iron','p_spice_blend','p_tea_cure','p_timber_plank','p_whale_oil','palm_oil','pearl_shell','rice','sandalwood','sandalwood_hi','silver'].map(n => n + '.png');
@@ -3278,7 +3280,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         : kind === 'Portraits' && f.startsWith('scholar_') ? 'PUBLIC-DOMAIN'
         : kind === 'Portraits' && f === 'heroes.jpg' ? 'PUBLIC_DOMAIN_AND_ORIGINAL'
         : kind === 'Portraits' || kind === 'Goods' && ['dates.png', 'raisins.png', ...VIBE_DRAWN_GOODS, ...CHATGPT_ORIGINAL_GOODS].includes(f) ? 'PROJECT_ORIGINAL_ART'
-        : kind === 'Goods' && ['saffron.png', 'rice.png', 'indigo.png'].includes(f) ? 'CC0-1.0' : image ? 'CC-BY-3.0' : 'CC0-1.0'});
+        : kind === 'Goods' && (['saffron.png', 'rice.png', 'indigo.png'].includes(f) || CLOSED_STORAGE_ICONS.has(f)) ? 'CC0-1.0' : image ? 'CC-BY-3.0' : 'CC0-1.0'});
   }
 }
 
@@ -3813,6 +3815,7 @@ async function registerPlannedItem(item) {
           : item.kind === 'Menu' && item.license === 'PROJECT_ORIGINAL_ART' ? 'Original aged parchment and embossed leather texture rendered for Mare Essentia book UI; approved hash in assets/APPROVED_IMAGES.json'
           : item.kind === 'Goods' && CHATGPT_ORIGINAL_GOODS.includes(item.name + '.png') ? 'Original ChatGPT 2.5D transparent commodity illustration for Mare Essentia; approved source hash in assets/APPROVED_IMAGES.json and provenance in assets/SOURCES.md'
           : item.license === 'PROJECT_ORIGINAL_ART' ? 'Original vector commodity art made for Mare Essentia at owner request; see assets/SOURCES.md'
+          : item.kind === 'Goods' && CLOSED_STORAGE_ICONS.has(item.name + item.ext) ? 'Closed wooden storage cask with a painted crop motif; CC0 mesh by Tim Steer / The Base Mesh; see asset license sidecar'
           : item.kind === 'Goods' && ['rice', 'indigo'].includes(item.name) ? 'OpenFarm Open Crop Icons CC0 source illustrations; see assets/SOURCES.md'
           : item.kind === 'Menu' && item.name.startsWith('vfx_') ? 'CC0 particle sprite (OpenGameArt Particle Pack, 80 sprites); same source as company common VFX; see assets/SOURCES.md'
           : item.license === 'CC0-1.0' ? 'Tiny Speck Glitch / CC0, vector conversion by Bart; see assets/SOURCES.md'
@@ -3822,6 +3825,7 @@ async function registerPlannedItem(item) {
         : 'CC0 model for Mare Essentia (' + item.kind + '); see assets/SOURCES.md',
       creationContext: {creator: {userId: Number(creatorId)}, ...((item.captainSource || item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload
         || (item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance')
+        || (item.kind === 'Goods' && CLOSED_STORAGE_ICONS.has(item.name + item.ext))
         || (item.kind === 'Naval' && ['galleon-silhouette-v1', 'manila_galleon-silhouette-v1'].includes(item.name))) ? {expectedPrice: 0} : {})},
     }));
     form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : 'model/fbx'}), item.name + uploadExt);
