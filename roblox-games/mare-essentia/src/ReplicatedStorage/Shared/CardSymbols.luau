@@ -15,15 +15,19 @@ local tacticalCells = {
 	["🌦️"] = 4, ["🌫️"] = 4, ["⛈️"] = 4,
 }
 
-function CardSymbols.apply(label, caption)
+function CardSymbols.apply(label, caption, onlyRegisteredArt)
 	local baseId = AssetIds["CardArt/ui_card_symbols"]
 	local tacticsId = AssetIds["CardArt/ui_card_tactics"]
 	if not caption or not (baseId or tacticsId) then return false end
 
 	local parts, hasArt = {}, false
 	for token in string.gmatch(caption, "%S+") do
-		table.insert(parts, token)
-		hasArt = hasArt or (baseId ~= nil and cells[token] ~= nil) or (tacticsId ~= nil and tacticalCells[token] ~= nil)
+		local hasCell = (baseId ~= nil and cells[token] ~= nil) or (tacticsId ~= nil and tacticalCells[token] ~= nil)
+		-- 전투 카드의 자체 숫자는 보존하되, 승인된 그림이 없는 기호는 기능 그림으로 가장하지 않는다.
+		local isNumber = string.match(token, "^%d+$") or string.match(token, "^[+%-]%d+$")
+			or string.match(token, "^−%d+$") or string.match(token, "^%d+/%d+$")
+		if not onlyRegisteredArt or hasCell or isNumber then table.insert(parts, token) end
+		hasArt = hasArt or hasCell
 	end
 	if not hasArt then return false end
 

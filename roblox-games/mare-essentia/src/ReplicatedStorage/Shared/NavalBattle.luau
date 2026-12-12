@@ -3613,16 +3613,17 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 			return rowName(BC.lane(c))
 		end
-		local function cardBadge(c)
-			if c.hero then return t("영웅", "Hero"), Color3.fromRGB(111, 77, 35) end
-			if c.fuse then return t("합치기", "Fuse"), Color3.fromRGB(90, 58, 116) end
-			if c.cause then return t("연쇄", "Chain"), Color3.fromRGB(90, 58, 116) end
-			if c.special then return t("전술", "Tactic"), Color3.fromRGB(126, 70, 40) end
-			if BC.StorySeries[c.id] then return t("이야기", "Story"), Color3.fromRGB(46, 78, 107) end
-			if c.starterRole == "rearGuard" or c.ability == "armor" then
-				return t("엄호", "Guard"), Color3.fromRGB(78, 79, 42)
+		local function cardAbilityCaption(c)
+			local ability = BC.cardAbilitySymbol(c)
+			if ability == "🔗" and (c.cause or c.fuse) then
+				-- 갈레온처럼 방어와 연쇄가 모두 있는 카드는 연쇄 때문에 실제 능력이 숨지 않는다.
+				local independent = BC.cardAbilitySymbol({ id = c.id, ability = c.ability, starterRole = c.starterRole, special = c.special, row = c.row })
+				if independent and independent ~= "🔗" and independent ~= "◆" then return independent .. " 🔗" end
+			elseif ability and (c.ability == "quixote" or c.ability == "witchCurse" or c.ability == "witchBind" or c.ability == "witchGuard") then
+				-- 로시난테·세 마녀의 실제 조합 조건은 능력 기호 옆에 같이 표시한다.
+				return ability .. " 🔗"
 			end
-			return nil
+			return if ability == "◆" then nil else ability
 		end
 		local function cardStatus(c)
 			local symbols, names = {}, {}
@@ -4088,7 +4089,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			tag.TextScaled = true
 			-- [배치 카드 식별] 작은 카드도 5대륙과 선박·유물·동물·원더를 원화 위에서 구분한다.
 			local category = if c.category then (if english then englishCategories[c.category] or c.category else c.category)
-				elseif c.special then t("전술", "Tactic") elseif c.hero then t("영웅", "Hero") else rowName(c.row)
+				elseif c.special then t("전술", "Tactic") elseif c.hero and not opts.cardOnly then t("영웅", "Hero") else rowName(c.row)
 			local origin = if regionDeck then (if english then string.upper(regionId) else regionDeck.ko) .. " · " else ""
 			local identity = label(f, origin .. category, 9, Color3.fromRGB(255, 245, 218), true)
 			identity.Name = "PlayedCardIdentity"
@@ -4570,19 +4571,15 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		focusImage.ImageColor3 = Color3.fromRGB(239, 214, 174)
 		focusImage.ZIndex = 52
 		focusImage.Parent = focusArtwork
-		local focusMarks = {}
+		local focusMark
 		if opts.cardOnly then
-			for index = 1, 3 do
-				local mark = Instance.new("ImageLabel")
-				mark.BackgroundTransparency = 1
-				mark.Position = UDim2.new(0, 5 + (index - 1) * 26, 1, -28)
-				mark.Size = UDim2.fromOffset(24, 24)
-				mark.ImageRectSize = Vector2.new(192, 192)
-				mark.ZIndex = 56
-				mark.Visible = false
-				mark.Parent = focusArtwork
-				focusMarks[index] = mark
-			end
+			focusMark = label(focusArtwork, "", 12, Color3.fromRGB(255, 243, 221), true)
+			focusMark.Name = "FocusedCardAbilitySymbols"
+			focusMark.AnchorPoint = Vector2.new(0.5, 1)
+			focusMark.Position = UDim2.new(0.5, 0, 1, -5)
+			focusMark.Size = UDim2.new(0.82, 0, 0, 26)
+			focusMark.ZIndex = 56
+			focusMark.Visible = false
 		end
 		local focusName = label(focusFrame, "", 17, Color3.fromRGB(247, 211, 151), true)
 		focusName.Position = UDim2.fromScale(0.045, 0.017)
@@ -4703,13 +4700,18 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local widget = boardCards[target.card]
 				local tint = if target.left or (target.delta or 0) < 0 then Color3.fromRGB(245, 130, 112)
 					elseif (target.delta or 0) > 0 then Color3.fromRGB(146, 222, 175) else Color3.fromRGB(144, 208, 242)
-				if not opts.cardOnly and #forecastGlows < 8 and cardCenter(widget) then
-					local glow = Instance.new("UIStroke")
+				if #forecastGlows < 8 and widget and widget.Parent then
+					local glow = Instance.new("Frame")
 					glow.Name = "ForecastTarget"
-					glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-					glow.Thickness = 2
-					glow.Color = tint
+					glow.Size = UDim2.fromScale(1, 1)
+					glow.BackgroundTransparency = 1
+					glow.BorderSizePixel = 0
+					glow.Active = false
+					glow.ZIndex = 14
 					glow.Parent = widget
+					local stroke = frameEdge(glow, tint, 4)
+					stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+					stroke.Thickness = 2
 					table.insert(forecastGlows, glow)
 				end
 				if #items < 3 then
@@ -4726,6 +4728,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				.. (if #result.targets > #items then t(" 외 ", " +") .. tostring(#result.targets - #items) else "")
 		end
 		local function showCardCodex(card, readOnly)
+			clearDropHint()
+			if focusMark then
+				for _, glyph in focusMark:GetChildren() do glyph:Destroy() end
+				focusMark.Visible = false
+			end
 			if ruleScroll then ruleScroll.CanvasPosition = Vector2.zero end
 			if focusMotion then
 				focusMotion.stop()
@@ -4743,7 +4750,6 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				return
 			end
 			-- [지도자 카드] 원화와 능력을 카드 형태로 보여 주고, 사용은 기존 BC.useLeader 흐름을 따른다.
-			for _, mark in focusMarks do mark.Visible = false end
 			local leaderProfile = card.leaderId and BC.Leaders[card.leaderId]
 			leaderPreviewId = if leaderProfile and card.leaderSide == "me" then card.leaderId else nil
 			focusUse.Visible = if leaderProfile then (leaderPreviewId ~= nil and m.turn == "me" and not m.over and not m.leaderUsed.me and not playing and not auto)
@@ -4805,7 +4811,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local leaderLine = detailLines[card.leaderId] or BC.CardLines[card.leaderId]
 				local faction = BC.Factions[leaderProfile.faction]
 				local region = if faction then (if english then faction.nameEn or faction.name else faction.name) else ""
-				local symbol = BC.cardAbilitySymbol(leaderProfile) or "◆"
+				local symbol = BC.cardAbilitySymbol(leaderProfile)
+				if focusMark and symbol then focusMark.Visible = CardSymbols.apply(focusMark, symbol, true) end
 				local effect = if english then leaderProfile.textEn or leaderProfile.text else leaderProfile.text
 				local used = m.leaderUsed[card.leaderSide]
 				local status = if used then t("이번 대결에서 사용함", "Used in this match")
@@ -4818,7 +4825,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				focusRule.RichText = opts.cardOnly == true
 				if opts.cardOnly then
 					focusRule.Text = escapeDetail(region)
-						.. '\n\n<font color="#d6bdeb"><b>' .. escapeDetail(symbol .. " " .. t("지도자 능력", "Leader ability"))
+						.. '\n\n<font color="#d6bdeb"><b>' .. escapeDetail(t("지도자 능력", "Leader ability"))
 						.. "</b></font>\n" .. escapeDetail(effect)
 						.. '\n\n<font color="#a7d3ce"><b>' .. t("발동 조건", "Activation")
 						.. "</b></font>\n" .. escapeDetail(condition) .. "\n" .. escapeDetail(status)
@@ -4826,7 +4833,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						.. "</b></font>\n" .. escapeDetail(provision)
 						.. (if leaderLine then "\n\n「" .. escapeDetail(leaderLine[if english then 2 else 1]) .. "」" else "")
 				else
-					focusRule.Text = symbol .. " " .. effect .. "\n" .. provision .. "\n" .. status
+					focusRule.Text = (symbol or "◆") .. " " .. effect .. "\n" .. provision .. "\n" .. status
 						.. (if leaderLine then "\n「" .. leaderLine[if english then 2 else 1] .. "」" else "")
 				end
 			else
@@ -4840,9 +4847,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local lore = cardLore(card)
 				local series = BC.StorySeries[card.id]
 				local kind = if card.cause or card.fuse then t("연쇄·조합", "Combo")
-					elseif card.special then t("전술", "Tactic") elseif card.hero then t("영웅", "Hero") else t("능력", "Ability")
-				local _, status = cardStatus(card)
-				local ability = BC.cardAbilitySymbol(card)
+					elseif card.special then t("전술", "Tactic") elseif card.hero and not opts.cardOnly then t("영웅", "Hero") else t("능력", "Ability")
+				local statusBadge, _, status = cardStatus(card)
+				local ability = cardAbilityCaption(card)
 				if opts.cardOnly then
 					local hasTiming = string.match(description, "^낼 때:") or string.match(description, "^낼 때：") or string.match(description, "^On play:")
 						or string.match(description, "^Deploy:")
@@ -4863,35 +4870,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							end
 						end
 					end
-					local abilityCells = {
-						["⚔️"] = 6, ["🛡️"] = 10, ["✨"] = 11, ["🔒"] = 19,
-						["⚓"] = 20, ["🚫"] = 21, ["🐷"] = 24, ["↩️"] = 26,
-						["⏳"] = 22, ["⬆️"] = 27, ["⬇️"] = 28, ["🔗"] = 17,
-						["🃏"] = 14, ["🤲"] = 15, ["↔️"] = 16, ["🌫️"] = 23,
-						["⛈️"] = 23, ["🌦️"] = 23, ["➕"] = 8, ["💥"] = 13,
-					}
-					local placementCell = if card.special then 4 elseif card.row == "cannon" then 3
-						elseif BC.lane(card) == "melee" then 1 else 2
-					local effectCell = if card.ability == "witchCurse" then 7 else (ability and abilityCells[ability])
 					local witchName = ({
 						witchCurse = t("마녀의 저주", "Witch’s Curse"),
 						witchBind = t("마녀의 봉인", "Witch’s Seal"),
 						witchGuard = t("마녀의 엄호", "Witch’s Cover"),
 					})[card.ability or ""]
-					local comboCell = if combo and card.id ~= "lo_51" then 29
-						elseif combo or series or card.fuse or card.cause then 18 else nil
-					local slots = { placementCell, effectCell, comboCell }
-					for index, mark in focusMarks do
-						local slot = slots[index]
-						local sheet = if slot and slot > 16 then 2 else 1
-						local key = "ui_icon_card_battle_" .. tostring(sheet)
-						local icon = AssetIds["Icons/" .. key] or AssetIds["Menu/" .. key]
-						if slot and icon then
-							local cell = (slot - 1) % 16
-							mark.Image = "rbxassetid://" .. tostring(icon)
-							mark.ImageRectOffset = Vector2.new(cell % 4 * 192, math.floor(cell / 4) * 192)
-							mark.Visible = true
-						end
+					if focusMark then
+						local caption = (ability or "") .. (if statusBadge and statusBadge ~= ability then " " .. statusBadge else "")
+						focusMark.Visible = CardSymbols.apply(focusMark, caption, true)
 					end
 					local placement = if card.special then row else row .. t(" 배치", " Deployment")
 					local placementText = if card.special then ""
@@ -4918,6 +4904,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						.. (if line then "\n\n「" .. escapeDetail(line[if english then 2 else 1]) .. "」" else "")
 					local summary = CardTheme.cardLine(card, if card.special then nil else BC.lane(card), card.power, english)
 					if trigger then summary ..= "\n" .. trigger end
+					if forecast then summary ..= "\n" .. forecast end
 					focusRule:SetAttribute("FullRulesText", focusRule.Text)
 					focusRule:SetAttribute("ShortRulesText", summary)
 					focusRule:SetAttribute("FullRulesOpen", false)
@@ -5264,23 +5251,33 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						local chain = c.cause ~= nil and BC.chainActive(m, side, c)
 						previousBoard[c] = { power = power, penalty = c.tacticPower or 0, blocked = c.blockedPower or 0, row = row, side = side, status = status, chain = chain, size = Vector2.zero, pos = Vector2.zero }
 						table.insert(previousOrder, c)
-						local badge, badgeColor = cardBadge(c)
-						local caption = statusBadge or (if chain then "🔗" else BC.cardAbilitySymbol(c) or badge)
-						if caption then
-							playedCard.PlayedCardIdentity.Visible = false
+						local ability = cardAbilityCaption(c)
+						local marks = {}
+						for _, tag in { { "CardRole", ability }, { "CardStatus", if statusBadge ~= ability then statusBadge else nil } } do
+							local caption = tag[2]
+							if not caption then continue end
 							local mark = label(playedCard, caption, 10, Color3.fromRGB(255, 243, 221), true)
-							mark.Name = if status then "CardStatus" else "CardRole"
-							mark.Size = UDim2.fromScale(0.94, 0.17)
-							mark.Position = UDim2.fromScale(0.03, 0.47)
-							mark.BackgroundColor3 = if statusBadge then Color3.fromRGB(88, 56, 74) else badgeColor or Color3.fromRGB(63, 61, 49)
-							mark.BackgroundTransparency = 0.05
+							mark.Name = tag[1]
+							mark.BackgroundColor3 = if tag[1] == "CardStatus" then Color3.fromRGB(88, 56, 74)
+								elseif chain then Color3.fromRGB(65, 56, 88) else Color3.fromRGB(53, 53, 45)
+							mark.BackgroundTransparency = 0.10
 							mark.TextScaled = true
 							mark.ZIndex = 11
-							local limit = Instance.new("UITextSizeConstraint")
-							limit.MaxTextSize = 11
-							limit.Parent = mark
+							if CardSymbols.apply(mark, caption, true) then
+								table.insert(marks, mark)
+							elseif tag[1] == "CardStatus" and status then
+								mark.Text = status:gsub("^%S+ ", "")
+								table.insert(marks, mark)
+							else
+								mark:Destroy()
+							end
+						end
+						for index, mark in marks do
+							local width = if #marks == 1 then 0.94 else 0.456
+							mark.Size = UDim2.fromScale(width, 0.19)
+							mark.Position = UDim2.fromScale(0.03 + (index - 1) * (width + 0.028), 0.47)
+							playedCard.PlayedCardIdentity.Visible = false
 							frameEdge(mark, Color3.fromRGB(203, 173, 118), 3)
-							CardSymbols.apply(mark, caption)
 						end
 					end
 					playedCard.Activated:Connect(function()
@@ -5403,7 +5400,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end
 				local iconKey = if c.special then "Menu/cc0_book" elseif c.ability == "spy" then "Menu/explore" else rowIcons[c.row]
 				if not opts.cardOnly then emblem(b, iconKey, UDim2.fromScale(0.035, 0.83), UDim2.fromScale(0.20, 0.22)) end
-				local ability = if opts.cardOnly then BC.cardAbilitySymbol(c) else nil
+				local ability = if opts.cardOnly then cardAbilityCaption(c) else nil
 				if ability then
 					local mark = label(b, ability, 12, Color3.fromRGB(255, 239, 204), true)
 					mark.Name = "CardAbilitySymbol"
@@ -5415,7 +5412,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					mark.TextScaled = true
 					mark.ZIndex = 9
 					frameEdge(mark, brass, 3)
-					CardSymbols.apply(mark, ability)
+					if not CardSymbols.apply(mark, ability, true) then mark:Destroy() end
 				end
 				local power = label(b, if c.special then "◆" else tostring(c.power or ""), 13, ink, true)
 				power.Position = UDim2.fromOffset(5, 5)
