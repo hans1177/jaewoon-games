@@ -532704,11 +532704,130 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_aa6317d6e5c5425c977de3e2",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18706",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "e75700c2fc7ab1a0dd0ef78eba2f4bee52150f53",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18706,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-card-art-recent-europe-20261212",
+        "baseSha": "e75700c2fc7ab1a0dd0ef78eba2f4bee52150f53",
+        "headSha": "b00f48efaaa12e8f8198e3a752e1e95de0a49897",
+        "mergeCommitSha": "6d25370236ca33473fcef8fd36325393324a4114",
+        "mergedAt": "2026-12-12T09:25:45Z",
+        "authorLogin": "hans1177",
+        "titleHash": "a79935016e65c98ff8b7f217b81023f755f9bacb9be263dbed060621636063f8",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-card-art-recent-europe-20261212",
+        "candidateSha": "b00f48efaaa12e8f8198e3a752e1e95de0a49897"
+      },
+      "changeStats": {
+        "changedFileCount": 3,
+        "codingRelevantFileCount": 2,
+        "addedLineCount": 56,
+        "deletedLineCount": 3,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_telescope.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_telescope.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArt.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_telescope.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArt.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18706",
+        "merge-commit:6d25370236ca33473fcef8fd36325393324a4114",
+        "base-main:e75700c2fc7ab1a0dd0ef78eba2f4bee52150f53"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3943
+    "total": 3944
   }
 }
