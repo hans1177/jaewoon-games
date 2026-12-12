@@ -3058,8 +3058,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 
 		-- Shared card-only layout: at 320px the header remains readable and the hand keeps its own lane.
 		local duelLayout = if compactCards
-			then { top = 34, boardEnd = 0.704, handX = 0.018, handWidth = 0.748 }
-			else { top = 40, boardEnd = 0.734, handX = 0.025, handWidth = 0.742 }
+			then { top = 48, boardEnd = 0.690, handX = 0.018, handWidth = 0.748 }
+			else { top = 48, boardEnd = 0.720, handX = 0.025, handWidth = 0.742 }
 		local titleBar = Instance.new("Frame")
 		titleBar.Position = UDim2.fromScale(0.02, 0.012)
 		titleBar.Size = UDim2.fromScale(0.96, 0.063)
@@ -3088,9 +3088,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			header.Visible = false
 			local summary = Instance.new("Frame")
 			summary.Name = "BattleSummary"
-			summary.AnchorPoint = if compactCards then Vector2.zero else Vector2.new(0.5, 0)
-			summary.Position = UDim2.fromScale(if compactCards then 0.08 else 0.5, 0)
-			summary.Size = if compactCards then UDim2.new(0.92, -100, 1, 0) else UDim2.fromScale(0.65, 1)
+			summary.AnchorPoint = Vector2.zero
+			summary.Position = UDim2.fromScale(0.08, 0)
+			summary.Size = UDim2.new(0.92, if compactCards then -100 else -116, 1, 0)
 			summary.BackgroundTransparency = 1
 			summary.Parent = titleBar
 			for i, spec in { {"BattleRound", 0.25, 14}, {"BattleScore", 0.46, 24}, {"BattleTurn", 0.29, 14} } do
@@ -3901,7 +3901,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					passBtn.Caption.Text = t("패스 확인", "Confirm pass")
 					cardTimers[task.delay(2.5, function()
 						cardTimers[coroutine.running()] = nil
-						if g.Parent and passArmedAt == armedAt then
+						if not finished and g.Parent and passArmedAt == armedAt then
 							passArmedAt = -math.huge
 							passBtn.Caption.Text = t("패스", "Pass")
 						end
@@ -4455,7 +4455,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				if logBox.Visible then logBox.Visible = false; return end
 				menu.Visible = not menu.Visible
 			end)
-			menuBtn.Position = UDim2.new(0.98, if compactCards then -96 else -112, 0.012, 0)
+			menuBtn.Position = UDim2.new(0.98, if compactCards then -96 else -112, 0, 2)
 			menuBtn.Size = UDim2.fromOffset(if compactCards then 96 else 112, 44)
 			menuBtn.ZIndex = 39
 			for _, child in menuBtn:GetDescendants() do
@@ -5148,6 +5148,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					tag.TextSize = 11
 					tag.TextWrapped = true
 					tag.TextTransparency = 0.08
+				end
+				if opts.cardOnly and not compactCards then
+					tag.Text = rowName(row) .. (if BC.activeTactic(m.rows[side][row]) then "\n" .. BC.activeTactic(m.rows[side][row]) else "")
+					tag.TextWrapped = true
 				end
 				if opts.cardOnly and m.weather[row] then tag.Text = "🌦️ " .. tag.Text end
 				tag.TextXAlignment = Enum.TextXAlignment.Left
