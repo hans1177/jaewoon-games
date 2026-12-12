@@ -226,11 +226,19 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	nameplate.BackgroundColor3 = CardTheme.parchment
 	nameplate.BackgroundTransparency = 0.12
 	nameplate.TextScaled = true
-	nameplate.ZIndex = 54
+	nameplate.ZIndex = 55
 	nameplate.Visible = true
 	local nameLimit = Instance.new("UITextSizeConstraint")
 	nameLimit.MaxTextSize = 19
 	nameLimit.Parent = nameplate
+	local tierRim = CardTheme.applyTierFrame(frame, ctx.AssetIds, if owned > 0 then tier else nil, 53)
+	if tierRim then
+		local edge = Instance.new("UIStroke")
+		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		edge.Color = TIER_COLOR[tier]
+		edge.Thickness = if tier == 3 then 2.5 else 1.5
+		edge.Parent = frame
+	end
 	local regionPrefix = ctx.BC.cardRegionPrefix(id)
 	local collectionFrameKey = regionPrefix and CardTheme.collectionFrames[regionPrefix]
 	local frameId = (collectionFrameKey and ctx.AssetIds[collectionFrameKey])
@@ -239,11 +247,13 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	if frameId then
 		local borderArt = Instance.new("ImageLabel")
 		borderArt.Name = "CardDetailRegionFrame"
-		borderArt.Size = UDim2.fromScale(1, 1)
+		local inset = if tierRim then 0.018 else 0
+		borderArt.Position = UDim2.fromScale(inset, inset)
+		borderArt.Size = UDim2.fromScale(1 - inset * 2, 1 - inset * 2)
 		borderArt.BackgroundTransparency = 1
 		borderArt.Image = "rbxassetid://" .. tostring(frameId)
 		borderArt.ScaleType = Enum.ScaleType.Stretch
-		borderArt.ZIndex = 53
+		borderArt.ZIndex = 54
 		borderArt.Parent = frame
 	end
 
@@ -422,7 +432,7 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	lay.Padding = UDim.new(0, 5)
 	lay.SortOrder = Enum.SortOrder.LayoutOrder
 	lay.Parent = right
-	local title = newLabel(right, string.format("[%s] %s", ctx.CB.TIER_NAME[tier], d.name), 20, TIER_COLOR[tier], true)
+	local title = newLabel(right, d.name, 20, CardTheme.cream, true)
 	title.Size = UDim2.new(1, -8, 0, 28)
 	title.AutomaticSize = Enum.AutomaticSize.Y
 	title.TextXAlignment = Enum.TextXAlignment.Left
@@ -669,13 +679,18 @@ function Gallery.build(parent, ctx, order)
 					img.ImageColor3 = if owned > 0 then Color3.new(1, 1, 1) else Color3.fromRGB(55, 55, 65) -- 못 얻은 카드는 어둡게
 					img.Parent = tile
 					corner(img, 6)
+					local tierRim = CardTheme.applyTierFrame(tile, ctx.AssetIds, if owned > 0 then tier else nil, 2)
 					local region = ctx.BC.cardRegionPrefix(id)
+					local collectionFrame = region and CardTheme.collectionFrames[region]
 					local frameKey = region and REGION_FRAME[region]
-					local frameId = frameKey and ctx.AssetIds[frameKey]
+					local frameId = (collectionFrame and ctx.AssetIds[collectionFrame]) or (frameKey and ctx.AssetIds[frameKey])
 					if frameId then
 						local border = Instance.new("ImageLabel")
 						border.Name = "RegionCardFrame"
-						border.Size = UDim2.fromScale(1, 1)
+						local inset = if tierRim then 0.018 else 0
+						border.Position = UDim2.fromScale(inset, inset)
+						border.Size = UDim2.fromScale(1 - inset * 2, 1 - inset * 2)
+						border.ZIndex = 3
 						border.BackgroundTransparency = 1
 						border.Image = "rbxassetid://" .. tostring(frameId)
 						border.Parent = tile
@@ -685,6 +700,7 @@ function Gallery.build(parent, ctx, order)
 					nm.Size = UDim2.new(1, -10, 1 - CardTheme.artHeight, -4)
 					nm.BackgroundColor3 = CardTheme.leather
 					nm.BackgroundTransparency = 0.12
+					nm.ZIndex = 4
 					nm.TextScaled = true
 					local lim = Instance.new("UITextSizeConstraint")
 					lim.MaxTextSize = 18

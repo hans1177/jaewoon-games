@@ -1528,6 +1528,7 @@ function DeckBuilder.build(parent, ctx)
 		img.Parent = tile
 		corner(img, 6)
 		-- [6대륙 카드 테두리] 보유 카드 원화 위에 투명 프레임만 얹는다.
+		local tierRim = CardTheme.applyTierFrame(tile, ctx.AssetIds, if owned > 0 then tier else nil, 2)
 		local regionPrefix = ctx.BC.cardRegionPrefix(id)
 		local collectionFrameKey = regionPrefix and CardTheme.collectionFrames[regionPrefix]
 		local frameId = (collectionFrameKey and ctx.AssetIds[collectionFrameKey])
@@ -1535,24 +1536,14 @@ function DeckBuilder.build(parent, ctx)
 		if frameId then
 			local borderArt = Instance.new("ImageLabel")
 			borderArt.Name = "RegionCardFrame"
-			borderArt.Size = UDim2.fromScale(1, 1)
+			local inset = if tierRim then 0.018 else 0
+			borderArt.Position = UDim2.fromScale(inset, inset)
+			borderArt.Size = UDim2.fromScale(1 - inset * 2, 1 - inset * 2)
 			borderArt.BackgroundTransparency = 1
 			borderArt.Image = "rbxassetid://" .. tostring(frameId)
 			borderArt.ScaleType = Enum.ScaleType.Stretch
 			borderArt.ZIndex = 3
 			borderArt.Parent = tile
-		end
-		local tierKeys = { "ui_frame_tier_bronze", "ui_frame_tier_silver", "ui_frame_tier_gold" }
-		local tierFrame = owned > 0 and ctx.AssetIds["CardArt/" .. tierKeys[tier]]
-		if tierFrame then
-			local trim = Instance.new("ImageLabel")
-			trim.Name = "CardTierFrame"
-			trim.Size = UDim2.fromScale(1, 1)
-			trim.BackgroundTransparency = 1
-			trim.Image = "rbxassetid://" .. tostring(tierFrame)
-			trim.ScaleType = Enum.ScaleType.Stretch
-			trim.ZIndex = 2
-			trim.Parent = tile
 		end
 		local nm = text(tile, if owned > 0 then d.name else "???", 16, Color3.fromRGB(255, 237, 188), true)
 		nm.Position = UDim2.new(0, 7, 0.77, 0)
@@ -1917,6 +1908,13 @@ function DeckBuilder.build(parent, ctx)
 			end
 			editorDrag.bind(tile, { id = e.id, seat = e.seat }, image.Image)
 			table.insert(laneTargets, { seat = e.seat, widget = tile })
+			local tier = ctx.getBook().tier[e.id] or 1
+			local tierRim = CardTheme.applyTierFrame(tile, ctx.AssetIds, tier, 2)
+			local edge = tile:FindFirstChildOfClass("UIStroke")
+			if edge then
+				edge.Color = TIER_COLOR[tier]
+				edge.Thickness = if tier == 3 then 2.5 else 1.5
+			end
 			local prefix = BC.cardRegionPrefix(e.id)
 			local collectionFrame = prefix and CardTheme.collectionFrames[prefix]
 			local fieldFrame = prefix and REGION_FRAME[prefix]
@@ -1925,21 +1923,23 @@ function DeckBuilder.build(parent, ctx)
 			if frameId then
 				local frame = Instance.new("ImageLabel")
 				frame.BackgroundTransparency = 1
-				frame.Size = UDim2.fromScale(1, 1)
+				local inset = if tierRim then 0.018 else 0
+				frame.Position = UDim2.fromScale(inset, inset)
+				frame.Size = UDim2.fromScale(1 - inset * 2, 1 - inset * 2)
 				frame.Image = "rbxassetid://" .. tostring(frameId)
-				frame.ZIndex = 2
+				frame.ZIndex = 3
 				frame.Parent = tile
 			end
 			local caption = text(tile, e.card.name, 16, INK, true)
 			caption.Position = UDim2.fromScale(0.04, 0.79)
 			caption.Size = UDim2.fromScale(0.92, 0.105)
 			caption.TextScaled = true
-			caption.ZIndex = 3
+			caption.ZIndex = 4
 			local line = text(tile, CardTheme.cardLine(e.card, lane, e.card.power), 12, CardTheme.cream, true)
 			line.Position = UDim2.fromScale(0.04, 0.90)
 			line.Size = UDim2.fromScale(0.92, 0.085)
 			line.TextScaled = true
-			line.ZIndex = 3
+			line.ZIndex = 4
 		end
 		if #list == 0 then
 			local empty = text(strip, "편성 카드 없음", 14, INK, true)

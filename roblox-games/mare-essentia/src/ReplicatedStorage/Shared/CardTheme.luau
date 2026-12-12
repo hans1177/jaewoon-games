@@ -26,8 +26,25 @@ local function collectionColumns(width: number, large: boolean?): number
 	return 1
 end
 
+local tierFrames = { "CardArt/ui_frame_tier_bronze", "CardArt/ui_frame_tier_silver", "CardArt/ui_frame_tier_gold" }
+local function applyTierFrame(parent: GuiObject, ids: any, tier: number?, z: number): boolean
+	local key = if tier then tierFrames[tier] else nil
+	local asset = key and ids[key]
+	if not asset then return false end
+	local rim = Instance.new("ImageLabel")
+	rim.Name = "CardTierFrame"
+	rim.Size = UDim2.fromScale(1, 1)
+	rim.BackgroundTransparency = 1
+	rim.Image = "rbxassetid://" .. tostring(asset)
+	rim.ScaleType = Enum.ScaleType.Stretch
+	rim.ZIndex = z
+	rim.Parent = parent
+	return true
+end
+
 return {
 	cardLine = cardLine,
+	applyTierFrame = applyTierFrame,
 	collectionColumns = collectionColumns,
 	-- The registered original for this card is square. Crop lightly inside the book aperture, never stretch.
 	useApertureCrop = function(id: string): boolean return id == "ea_03" end,
