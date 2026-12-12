@@ -532183,11 +532183,147 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_257fa00b39e00f095814eb83",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18690",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "cb661b36a17a7ffcfbc7d570a9c8748441b3337d",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18690,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-card-battle-score-pass-approved-20261212",
+        "baseSha": "cb661b36a17a7ffcfbc7d570a9c8748441b3337d",
+        "headSha": "d5c0db20b645e6ac9682dc8ed9d75584caa76766",
+        "mergeCommitSha": "12bd0a4f1daaf132b4a3b42cf814c1e21e29bdad",
+        "mergedAt": "2026-12-12T08:43:01Z",
+        "authorLogin": "hans1177",
+        "titleHash": "1b5b64a846ac20bdfd09ed6b6c2c75395b1aad6e4d55348a3f860a3e5c975fb9",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-card-battle-score-pass-approved-20261212",
+        "candidateSha": "d5c0db20b645e6ac9682dc8ed9d75584caa76766"
+      },
+      "changeStats": {
+        "changedFileCount": 13,
+        "codingRelevantFileCount": 9,
+        "addedLineCount": 74,
+        "deletedLineCount": 6,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/src/compose_round_pass.py",
+          "roblox-games/mare-essentia/assets/cardart/src/ui_mare_pass_round.svg",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_pass_round.png",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_pass_round.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_score_allied.png",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_score_allied.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_score_rival.png",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_score_rival.png.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/src/compose_round_pass.py",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_pass_round.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_score_allied.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_mare_score_rival.png.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18690",
+        "merge-commit:12bd0a4f1daaf132b4a3b42cf814c1e21e29bdad",
+        "base-main:cb661b36a17a7ffcfbc7d570a9c8748441b3337d"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3939
+    "total": 3940
   }
 }
