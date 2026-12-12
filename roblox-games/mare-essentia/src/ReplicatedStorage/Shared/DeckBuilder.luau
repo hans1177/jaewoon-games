@@ -294,7 +294,7 @@ function DeckBuilder.build(parent, ctx)
 	bl.Padding = UDim.new(0, 8)
 	bl.HorizontalFlex = Enum.UIFlexAlignment.Fill
 	bl.Parent = bottom
-	local practicePanel
+	local practicePanel, openPracticePanel
 	local management
 	local tavernBtn = button(bottom, "물품 상자·보상", Color3.fromRGB(176, 136, 52), 16, function() ctx.act("CardTavern") end)
 	tavernBtn.LayoutOrder = 6
@@ -327,7 +327,7 @@ function DeckBuilder.build(parent, ctx)
 	practiceTitle.Position = UDim2.fromScale(0.05, 0.065)
 	practiceTitle.Size = UDim2.fromScale(0.9, 0.15)
 	practiceTitle.ZIndex = 37
-	local practiceHelp = text(practicePanel, "① 내 손패를 누르면 카드 설명을 볼 수 있어요.\n② 다시 눌러 근접·사격 줄에 카드를 놓아요.\n③ 점수와 상대 카드를 보고 '멈추기'를 선택해요.\n④ 3판 중 2판을 먼저 이기면 승리해요.", 17, SEPIA, false)
+	local practiceHelp = text(practicePanel, "① 내 손패를 누르면 카드 설명을 볼 수 있어요.\n② 다시 눌러 근접·사격 줄에 카드를 놓아요.\n③ 점수와 상대 카드를 보고 '멈추기'를 선택해요.\n④ 3판 중 2판을 먼저 이기면 승리해요.\n연습 덱은 대여품이라 내 카드로 저장되지 않아요.", 17, SEPIA, false)
 	practiceHelp.Position = UDim2.fromScale(0.07, 0.25)
 	practiceHelp.Size = UDim2.fromScale(0.86, 0.48)
 	practiceHelp.TextXAlignment = Enum.TextXAlignment.Left
@@ -344,8 +344,13 @@ function DeckBuilder.build(parent, ctx)
 	practiceCancel.ZIndex = 38
 	local practiceGo = button(practicePanel, "연습전 시작", ADD, 17, function()
 		practicePanel.Visible = false
-		ctx.startPractice()
+		if ctx.getBook().starterLoanReview then ctx.act("CardStarterLoanReview")
+		else ctx.startPractice() end
 	end)
+	openPracticePanel = function()
+		practiceGo.Text = if ctx.getBook().starterLoanReview then "대여 덱 확인" else "연습전 시작"
+		practicePanel.Visible = true
+	end
 	practiceGo.Position = UDim2.fromScale(0.52, 0.79)
 	practiceGo.Size = UDim2.fromScale(0.41, 0.15)
 	practiceGo.ZIndex = 38
@@ -532,8 +537,8 @@ function DeckBuilder.build(parent, ctx)
 	departureSummary.BackgroundTransparency = 0.12
 	local start = button(battle, "시작", SAVE, 19, function()
 		if mode == "practice" then
-			practicePanel.Visible = true
-		elseif cur.okDeck and not cur.dirty then
+			openPracticePanel()
+		elseif (cur.okDeck and not cur.dirty) or (ctx.getBook().introLoanDuel and #(ctx.getBook().ids or {}) < CB.MIN_DECK) then
 			ctx.startDuel()
 		end
 	end)
@@ -554,8 +559,9 @@ function DeckBuilder.build(parent, ctx)
 
 	local function updateDeparture()
 		local book = ctx.getBook()
-		local blocked = mode == "duel" and (not cur.okDeck or cur.dirty)
-		start.Text = if mode == "practice" then "연습전 시작" else "대결 시작"
+		local introLoan = book.introLoanDuel and #(book.ids or {}) < CB.MIN_DECK
+		local blocked = mode == "duel" and not introLoan and (not cur.okDeck or cur.dirty)
+		start.Text = if mode == "practice" then (if book.starterLoanReview then "대여 덱 확인" else "연습전 시작") elseif introLoan then "입문 대결" else "대결 시작"
 		if startCaption then startCaption.Text = start.Text end
 		for key, card in modeCards do
 			local selected = key == mode
@@ -565,13 +571,15 @@ function DeckBuilder.build(parent, ctx)
 			card.button.Position = UDim2.fromScale(card.x, if selected then 0.02 else 0.055)
 		end
 		local ledger = book.routine or {}
-		modeHint.Text = if mode == "practice" then (if ledger.practiceCredit then "첫 승리 보상 선택 가능"
+		modeHint.Text = if mode == "practice" then (if book.starterLoanReview then "대여 덱의 구성과 규칙을 먼저 확인하세요"
+			elseif ledger.practiceCredit then "첫 승리 보상 선택 가능"
 			elseif book.practiceDone then "연습전 보상 받음" else "첫 승리 한 번만 보상")
+			elseif introLoan then "입문 의뢰 한정 대여 · 소장/일반 판승 보상 없음"
 			elseif cur.dirty then "덱을 저장한 뒤 대결할 수 있어요"
-			elseif not cur.okDeck then "덱 편성을 확인해 주세요"
+			elseif not cur.okDeck then "일반 대결은 소장 덱이 필요해요 · 이야기에서 카드를 모으세요"
 			else string.format("판승 %d/%d · 오늘 %d회 남음", ledger.rounds or 0, ledger.roundsPerCard or 3, ledger.duelLeft or 0)
 		departureSummary.Text = if mode == "practice" then string.format("연습용 덱 · %d장", #(book.practiceIds or {}))
-			else "사용할 덱  |  " .. deckLabel
+			elseif introLoan then "입문 대여 덱" else "사용할 덱  |  " .. deckLabel
 		start.Active = not blocked
 		start.Interactable = not blocked
 		start.AutoButtonColor = not blocked
@@ -780,6 +788,8 @@ function DeckBuilder.build(parent, ctx)
 		if cur.okDeck then
 			Sfx.play("sfx_ui_confirm", 0.5, 1, "sfx_click")
 			ctx.act("CardSetDeck", { ids = cur.ids })
+		elseif ctx.getBook().starterLoanReview then
+			openPracticePanel()
 		else
 			Sfx.play("sfx_error", 0.4, 1)
 		end
@@ -1016,7 +1026,7 @@ function DeckBuilder.build(parent, ctx)
 		local own = CB.continentOf((fac and fac.roster[1]) or "")
 		local continent = CB.continentOf(id)
 		return battleCatalogCard(d) and not battleOnly[id] and owned > used and used < (d.maxCopies or CB.MAX_COPIES)
-			and (not continent or not own or continent == own or continent == "lost")
+			and (not continent or not own or continent == own or continent == "neutral")
 	end
 	local function candidate(id, seat, current)
 		if not canPick(id) then return nil end
@@ -1041,12 +1051,12 @@ function DeckBuilder.build(parent, ctx)
 				used[existing] = (used[existing] or 0) + 1
 				if used[existing] > math.min(book.owned[existing] or 0, def.maxCopies or CB.MAX_COPIES) then return nil end
 				local continent = CB.continentOf(existing)
-				if continent and continent ~= "lost" and own and continent ~= own then return nil end
-				if continent == "lost" then lost += 1 end
+				if continent and continent ~= "neutral" and own and continent ~= own then return nil end
+				if continent == "neutral" then lost += 1 end
 				if CB.isHero(existing) then hero += 1 end
 				if CB.isSpecial(existing) then special += 1 end
 			end
-			if hero > CB.MAX_HEROES or special > CB.MAX_SPECIALS or lost > CB.LOST_MAX
+			if hero > CB.MAX_HEROES or special > CB.MAX_SPECIALS or lost > CB.NEUTRAL_MAX
 				or CB.deckCost(ids) > CB.provisionLimit(book.faction, book.leader) then return nil end
 		end
 		return ids
@@ -1733,12 +1743,14 @@ function DeckBuilder.build(parent, ctx)
 			else "덱을 고쳐 주세요: " .. tostring(why)
 		statusLine.TextColor3 = if okDeck then Color3.fromRGB(150, 225, 150) else Color3.fromRGB(245, 160, 130)
 
-		saveBtn.BackgroundTransparency = if saveArt then 1 elseif okDeck then 0 else 0.6
-		if saveArt then saveArt.ImageTransparency = if okDeck then 0 else 0.55 end
-		saveBtn.Text = if okDeck and not dirty then "저장됨" else "편성 저장"
-		saveBtn.Active = okDeck
-		saveBtn.Interactable = okDeck
-		saveBtn.AutoButtonColor = okDeck
+		local canReview = book.starterLoanReview == true
+		local canSave = okDeck or canReview
+		saveBtn.BackgroundTransparency = if saveArt then 1 elseif canSave then 0 else 0.6
+		if saveArt then saveArt.ImageTransparency = if canSave then 0 else 0.55 end
+		saveBtn.Text = if okDeck and not dirty then "저장됨" elseif canReview and not okDeck then "대여 덱 확인" else "편성 저장"
+		saveBtn.Active = canSave
+		saveBtn.Interactable = canSave
+		saveBtn.AutoButtonColor = canSave
 		local view = ctx.getView()
 
 		-- 지도자

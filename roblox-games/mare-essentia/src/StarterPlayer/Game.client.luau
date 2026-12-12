@@ -4048,7 +4048,7 @@ end
 
 function H.openSeaLegend(id,stageMotion)
 	if not (view and view.seaLegends and view.seaLegends[id]) then return false end
-	return H.openCardAcquisition("lost",nil,nil,nil,nil,nil,true,id,stageMotion)==true
+	return H.openCardAcquisition("sea_legend",nil,nil,nil,nil,nil,true,id,stageMotion)==true
 end
 
 function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLink,legendId,legendMotion)

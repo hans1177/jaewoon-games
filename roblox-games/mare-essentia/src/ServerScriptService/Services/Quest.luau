@@ -225,8 +225,9 @@ return function(D, S)
 
 	local function countActive(state)
 		local n = 0
-		for _ in state.quests.active do
-			n += 1
+		for id in state.quests.active do
+			local def=D.Quests.ById[id]
+			if not def or not def.cardAcquisitionPaused then n+=1 end
 		end
 		return n
 	end
@@ -246,6 +247,7 @@ return function(D, S)
 
 	-- 동료 전용 퀘스트는 호감도가 모자라면 아직 보이지 않는다
 	local function visible(state, quest)
+		if quest.cardAcquisitionPaused then return false,"중립 카드의 새 이야기 준비 중이에요" end
 		if D.Quests.CardAcquisition.isPortRequest(quest) and not state.quests.active[quest.id] and state.portId~=quest.portId then
 			return false,"지정 항구에서 의뢰를 직접 받아 주세요"
 		end
@@ -308,14 +310,14 @@ return function(D, S)
 		if book and book.owned and (book.owned[quest.battleCardRewardId] or 0)>0 then return false,"이미 보유한 카드예요" end
 		for otherId in state.quests.active do
 			local other=D.Quests.ById[otherId]
-			if otherId~=quest.id and other and other.cardAcquisitionGoal then return false,"진행 중인 카드 목표를 먼저 마치세요" end
+			if otherId~=quest.id and other and other.cardAcquisitionGoal and not other.cardAcquisitionPaused then return false,"진행 중인 카드 목표를 먼저 마치세요" end
 		end
 		return true
 	end
 
 	function handlers.TrackCardStory(state,p)
 		local def=type(p)=="table" and type(p.questId)=="string" and D.Quests.ById[p.questId]
-		if not def or not def.cardAcquisitionGoal or state.quests.done[def.id] then return false,"지정할 수 없는 카드 목표예요" end
+		if not def or not def.cardAcquisitionGoal or def.cardAcquisitionPaused or state.quests.done[def.id] then return false,"지정할 수 없는 카드 목표예요" end
 		local book=state.cardbook
 		if book and book.owned and (book.owned[def.battleCardRewardId] or 0)>0 then return false,"이미 보유한 카드예요" end
 		state.quests.cardTarget=def.id

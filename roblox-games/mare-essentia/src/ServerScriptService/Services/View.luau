@@ -810,10 +810,8 @@ return function(D, S)
 		local clues,storyRewards,portStories,storyGates={}, {}, {}, {}
 		local tracked=state.quests.cardTarget
 		view.cardAcquisition = {goals=goals,clues=clues,rewards=storyRewards,portStories=portStories,gates=storyGates,tracked=tracked,prologue=state.quests.done["pr_" .. tostring(state.nationId) .. "_4"]==true}
-		for _, quest in D.Quests.Quests do
-			if quest.discoveryClue then clues[quest.id]=S.Quest.discoveryClueMet(state,quest) end
-			if quest.portId==port.id and D.Quests.CardAcquisition.isPortRequest(quest)
-				and (not quest.cardAcquisitionGoal or quest.id==tracked or state.quests.active[quest.id]) then
+		local function addPortStory(quest)
+			if quest and not quest.cardAcquisitionPaused and quest.portId==port.id and D.Quests.CardAcquisition.isPortRequest(quest) then
 				local allow,reason
 				if quest.cardAcquisitionGoal then
 					allow,reason=S.Quest.cardGoalOffer(state,quest)
@@ -827,6 +825,17 @@ return function(D, S)
 				elseif status=="locked" and reason then storyGates[quest.id]=reason end
 			end
 		end
+		-- Generated card goal ids intentionally live only in ById, never in the ordinary quest array.
+		for _, quest in D.Quests.Quests do
+			if quest.discoveryClue then clues[quest.id]=S.Quest.discoveryClueMet(state,quest) end
+			if not quest.cardAcquisitionGoal then addPortStory(quest) end
+		end
+		local trackedQuest=tracked and D.Quests.ById[tracked]
+		if trackedQuest and trackedQuest.cardAcquisitionGoal then addPortStory(trackedQuest) end
+		for id in state.quests.active do
+			local quest=D.Quests.ById[id]
+			if id~=tracked and quest and quest.cardAcquisitionGoal then addPortStory(quest) end
+		end
 		local finalCard="nav_star_compass"
 		local reportNode=D.KnowledgeTree.ById[finalCard]
 		if reportNode then
@@ -839,7 +848,8 @@ return function(D, S)
 		for id, active in state.quests.active do
 			local quest = D.Quests.ById[id]
 			if quest and quest.cardAcquisitionGoal then
-				goals[id] = {status="active",progress=S.Quest.progress(state,quest),cardSteps=active.cardSteps}
+				goals[id]={status=if quest.cardAcquisitionPaused then "paused" else "active",
+					progress=if quest.cardAcquisitionPaused then active.delivered else S.Quest.progress(state,quest),cardSteps=active.cardSteps}
 			end
 		end
 		-- 입문 진행률은 기존 완료 기록에서만 계산한다. 별도 저장 없음.

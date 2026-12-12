@@ -413,7 +413,7 @@ return function(D)
 						local record: any = { delivered = delivered, baseWins = baseWins }
 						if def.cardAcquisitionRegion then
 							local rules = D.Quests.CardAcquisition
-							local route = rules.ByQuest[currentId]
+							local route=rules.ByQuest[currentId] or (def.cardAcquisitionPaused and rules.PausedTargets[def.battleCardRewardId])
 							if route then
 								record.cardSteps = rules.restoreSteps(route,q.cardSteps,delivered)
 								record.delivered = rules.progress(route,record)

@@ -18,7 +18,7 @@ local COLORS = {
 	southeast_asia = Color3.fromRGB(57, 96, 72), africa = Color3.fromRGB(102, 71, 46),
 	lost = Color3.fromRGB(73, 65, 106), shared = EDGE, neutral = Color3.fromRGB(93,79,77),
 }
-local CHART = { europe = "west_europe", east_asia = "east_asia", new_world = "south_america", middle_east = "indian_ocean", southeast_asia = "southeast_asia", africa = "mediterranean", lost = "pacific" }
+local CHART = { europe = "west_europe", east_asia = "east_asia", new_world = "south_america", middle_east = "indian_ocean", southeast_asia = "southeast_asia", africa = "mediterranean", pacific = "pacific" }
 local PAGE_SIZE = 16
 local function block(parent, name, pos, size, bg)
 	local f = Instance.new("Frame")
@@ -835,7 +835,10 @@ end
 
 function Window.mount(root: any, ctx: any)
 	local view = ctx.view()
-	local regions = table.clone(ctx.BC.FactionOrder)
+	local regions={}
+	for _, id in ctx.BC.FactionOrder do if id~="lost" and id~="neutral" then table.insert(regions,id) end end
+	table.insert(regions,"pacific")
+	if view.seaLegends then table.insert(regions,"sea_legend") end
 	table.insert(regions, "neutral")
 	table.insert(regions, "shared")
 	table.insert(regions, "history")
@@ -936,7 +939,7 @@ function Window.mount(root: any, ctx: any)
 			end
 		end
 		if route then table.insert(choices,{key="",name=route.name,route=route,teaser=A.RouteTeasers[region]}) end
-		if region=="lost" then
+		if region=="sea_legend" then
 			for _, id in {"kraken","sea_serpent","siren","ghost_ship"} do
 				local legend=view.seaLegends and view.seaLegends[id]
 				if legend then

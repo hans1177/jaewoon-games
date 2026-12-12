@@ -28,6 +28,7 @@ export type Quest = {
 	battleCardRewardId: string?, -- 실제 전투 카드 정액 보상 (대륙 도전 전용)
 	cardAcquisitionRegion: string?,
 	cardAcquisitionGoal: boolean?,
+	cardAcquisitionPaused: boolean?, -- 기존 목표를 저장만 하며 새 획득·수락·정산하지 않는다
 	discoveryClue: {cardId: string, siteId: string}?,
 	storyEventAfter: string?, -- 실제 도시 장면 선택 기록에서 열리는 의뢰
 	fieldGuard: string?, -- 해당 이야기에서만 사용되는 기존 현장 두목 외형
@@ -857,8 +858,8 @@ end
 local NativeBoard = require(script.Parent.BoardingCards) :: any
 local NativeBook = require(script.Parent.CardBook) :: any
 local targetRoutes: { [string]: any } = CardAcquisition.buildTargets(NativeBoard,NativeBook)
-for _, rawRoute in targetRoutes do
-	local route: any = rawRoute
+local function registerCardTarget(raw: any, paused: boolean)
+	local route: any = raw
 	local id: string = route.id
 	local name: string = route.name
 	local port: string = route.port
@@ -870,11 +871,13 @@ for _, rawRoute in targetRoutes do
 	local goal: Quest = {
 		id=id,name=name,summary="카드 획득 목표 항로",kind="duel_leader",amount=#steps,portId=port,
 		story=CardAcquisition.routeOpening(route),
-		leaderId=leader,duelFaction=duelFaction,cardAcquisitionRegion=region,cardAcquisitionGoal=true,battleCardRewardId=reward,
+		leaderId=leader,duelFaction=duelFaction,cardAcquisitionRegion=region,cardAcquisitionGoal=true,cardAcquisitionPaused=paused or nil,battleCardRewardId=reward,
 		afterPrologue=true,rewardCoins=0,rewardFame=0,rewardXp=0,
 	}
 	ById[id]=goal
 end
+for _, route in targetRoutes do registerCardTarget(route,false) end
+for _, route in CardAcquisition.PausedTargets do registerCardTarget(route,true) end
 
 -- [퀘스트 난이도 1~5단] 기존 완료 조건·보상·저장 키를 바꾸지 않고 실제 목표 규모를 기준으로 분류한다.
 -- 종류별 단위가 달라 납품량·방문 항구 수·전투 승수·발견 수를 각각 판정한다.
