@@ -25,6 +25,7 @@ ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-ProductionChains")
 local Chains = require(script.Parent:WaitForChild("ProductionChains"))
 
 local PortScene = {}
+PortScene.buildingFinish = require(script.Parent:WaitForChild("PortBuildingFinish"))
 
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-PortCultures")
 local Cultures = require(script.Parent:WaitForChild("PortCultures"))
@@ -578,6 +579,8 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 	if architecture and kind == "Town" and scenePortId and parent.Name == "PortScene" then
 		wallColor, roofColor = PortIdentity.appearance(scenePortId, wallColor, roofColor, wallColor, Color3)
 	end
+	local finishBuilding = architecture and PortScene.buildingFinish.isBuilding(kind, asset)
+	local finishClimate = if sandy then "dry" elseif east or mediterranean then "clay" else "north"
 	local hasParts, restoredSurfaces = false, 0
 	for _, p in m:GetDescendants() do
 		if p:IsA("BasePart") then
@@ -718,8 +721,15 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 					if sa then sa.Color = tint end
 				end
 			end
+			-- [원본 입면] 회색 기본 쉘을 덮지 않고, 창·입구·지붕·벽의 실제 수입 부위만 복원한다.
+			if finishBuilding and PortScene.buildingFinish.apply(m, p, kind, asset, wallColor, roofColor, finishClimate) then
+				restoredSurfaces += 1
+				if not surfaceMap then
+					if p.Material == Enum.Material.Plaster then PortScene.applyRegisteredPortMaterial(p, "MareHarborPlaster")
+					elseif p.Material == Enum.Material.WoodPlanks then PortScene.applyRegisteredPortMaterial(p, "MareHarborTimber") end
+				end
 			-- [원경 언덕] 무채색 기본 플라스틱만 자연 지형 재질로 복원하며 원본 텍스처는 유지한다.
-			if architecture and (importedWhite or importedGray or (distantHills and high - low <= 0.14
+			elseif architecture and (importedWhite or importedGray or (distantHills and high - low <= 0.14
 				and (p.Material == Enum.Material.Plastic or p.Material == Enum.Material.SmoothPlastic)))
 				and (p.Material == Enum.Material.Plastic or p.Material == Enum.Material.SmoothPlastic)
 				and p.Transparency < 0.95 then
