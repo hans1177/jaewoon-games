@@ -192,4 +192,4 @@
 - 출처 `owner-directed-original-monster`, `ownerDirective: 2026-12-11-monster-registration`, 실제 원본 SHA-256·Git blob SHA-1·바이트 수·삼각형 수·뼈대 수·등록 승인 증빙을 기록한다. 미실시한 Studio 검증을 통과로 기록하지 않는다.
 
 ### 부족 지상 배경 파생 원본 직접 등록 (2026-12-12 오너 지시)
-- 부족 배경 제작·자산등록·게임 적용 요청에 따라 `field_brittany_stones.glb`, `field_london_chalk.glb`의 실제 파생 GLB와 기존 등록 원본 해시에 한해 기존 무료 등록기에 연결한다. `derived:true` 및 원본 증빙을 유지한다. 기존 2,500 삼각면, GLB·출처·차단 목록·공식 사용권 검사는 유지한다. 등록 지시와 실제 Studio 확인은 별개이며 미검증 시각·실행 상태는 변경하지 않는다.
+- 부족 배경 제작·자산등록·게임 적용 요청에 따라 `field_brittany_stones.glb`, `field_london_chalk.glb`, `field_giants_causeway.glb`의 실제 파생 GLB와 기존 등록 원본 해시에 한해 기존 무료 등록기에 연결한다. `derived:true` 및 원본 증빙을 유지한다. 기존 2,500 삼각면, GLB·출처·차단 목록·공식 사용권 검사는 유지한다. 등록 지시와 실제 Studio 확인은 별개이며 미검증 시각·실행 상태는 변경하지 않는다.
