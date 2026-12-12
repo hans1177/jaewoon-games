@@ -2021,7 +2021,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 			-- [거리 복귀] 기존 메시를 재생성하지 않고 의복·헤어·장신구의 숨김만 복원한다.
 			if string.sub(assetName, 1, 7) == "outfit_" or string.sub(assetName, 1, 4) == "cc0_"
-				or string.sub(assetName, 1, 4) == "acc_" or string.sub(assetName, 1, 5) == "hair_" or jobProp then
+				or string.sub(assetName, 1, 4) == "acc_" or string.sub(assetName, 1, 5) == "hair_" or jobProp
+				or (citizenResident and (assetName == "male_peasant_body" or assetName == "female_peasant_body"
+					or assetName == "male_ranger_body" or assetName == "female_ranger_body")) then
 				for _, part in equipped:GetDescendants() do
 					if part:IsA("BasePart") then part.LocalTransparencyModifier = 0 end
 				end
