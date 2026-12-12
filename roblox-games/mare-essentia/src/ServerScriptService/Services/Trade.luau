@@ -375,7 +375,7 @@ return function(D: any, S: any)
 		local name = D.Ports.Goods[pend.goodId].name
 		if pct > 0 then
 			h.deal = { goodId = pend.goodId, mult = 1 - pct / 100, expiresAt = (if ctx.now then ctx.now() else os.time()) + 120 }
-			local intro = state.quests.active.intro_haggle_1
+			local intro=S.Quest.beginAction(state,D.Quests.ById.intro_haggle_1,"starter")
 			if intro then intro.delivered = 1 end
 			return true, string.format("흥정 성공! %s 다음 구매가 %d%% 싸져요", name, pct)
 		end

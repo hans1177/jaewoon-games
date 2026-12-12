@@ -692,8 +692,8 @@ local function extraTests()
 	check("인물 퀘스트: 분야별 진행도", S.Quest.progressAny(stQ, D.Quests.ById.q_people_explorer) == S.People.catCount(stQ, "explorer") and S.People.catCount(stQ, "explorer") >= 3)
 	local coinsQ = stQ.coins
 	local msgsQ = {}
-	S.Quest.autoReport(stQ, msgsQ)
-	check("인물 퀘스트: 조건을 채우면 자동 보상", stQ.quests.done.q_people_1 == true and stQ.coins > coinsQ)
+	local paid=S.Quest.handlers.Claim(stQ,{questId=q1.id})
+	check("인물 퀘스트: 실제 기록을 보고하면 보상",paid and stQ.quests.done.q_people_1 and stQ.coins>coinsQ)
 	-- 인물 백과
 	local PE = D.People
 	local catOk = {}
@@ -1505,10 +1505,10 @@ local function extraTests()
 				check("무형 백과: 보고 후 항구 재방문으로 후속 문헌 자동 등록 불가 " .. chain.field,
 					S.Discovery.grantVisitCards(study, chain.port, notes) == 0
 					and study.discovered[ids[2]] ~= true)
-				local started=act(study,"BeginScholarStory",{arcId=arc.id})
+				local notStarted=not (study.stats.scholarStories or {})[arc.id]
 				local began,reason=act(study,"StudyKnowledgeCard",{arcId=arc.id,cardId=ids[2]})
 				check("무형 백과: 학자 보고 후 문헌 직접 해독 " .. chain.field,
-					started and began==true,reason)
+					notStarted and began and study.stats.scholarStories[arc.id].proof==arc.entry,reason)
 				check("무형 백과: 문헌 해독 후 비교 연구는 잠금 " .. chain.field,
 					study.discovered[ids[2]] == true and study.discovered[ids[3]] ~= true
 					and S.Discovery.cardBlockReason(study, third) ~= nil)
@@ -1574,14 +1574,15 @@ local function extraTests()
 			for stage=1,math.clamp(site.days,1,3) do
 				if not handlers.FieldCheckpoint(st,{siteId=site.id,runId=runId,stage=stage,observedCardId=cardId}) then return false end
 			end
+			local before=S.Quest.actionEvidence(st,"Explore")
 			local ok=act(st,"Explore",{siteId=site.id,runId=runId,fieldCheckpoint=true})
-			if ok then S.Quest.autoReport(st,{}) end
+			if ok then S.Quest.autoReport(st,{},"Explore",before) end
 			return ok
 		end
 		check("버드나무 1장: 강변 현장 조사 퀘스트 자동 완수",
 			observe(river,"q_willow_field","bot_willow") and st.quests.done.q_willow_field==true)
 		check("버드나무 2장: 강변 표본으로 비교 연구 해금", S.Discovery.cardBlockReason(st, C.ById.bot_willow_notes) == nil)
-		local nextOpened=act(st,"Accept",{questId="q_willow_notes"})
+		local nextOpened=S.Quest.visible(st,D.Quests.ById.q_willow_notes) and not st.quests.active.q_willow_notes
 		check("버드나무 2장: 수도원 비교 기록 퀘스트 연결",
 			nextOpened and observe(herbs,"q_willow_notes","bot_willow_notes") and st.quests.done.q_willow_notes==true)
 		S.Discovery.grantCard(st,"med_herb_garden",{})
@@ -1590,7 +1591,7 @@ local function extraTests()
 		st.companions = { "t_nun" } -- 직업 선택·선박 직책 없이도 약초와 의학 연구를 돕는다
 		check("버드나무 3장: 의학 동료 동행만으로 검증 해금", st.specialty == nil and S.Discovery.cardBlockReason(st, C.ById.med_willow_bark) == nil)
 		check("버드나무 3장: 1554년 약방 탐험 해금", S.Discovery.siteBlockReason(st, apothecary) == nil)
-		local thirdOpened=act(st,"Accept",{questId="q_willow_medicine"})
+		local thirdOpened=S.Quest.visible(st,D.Quests.ById.q_willow_medicine) and not st.quests.active.q_willow_medicine
 		check("버드나무 3장: 의학 기록 획득 퀘스트 완료",
 			thirdOpened and observe(apothecary,"q_willow_medicine","med_willow_bark") and st.quests.done.q_willow_medicine==true)
 		local restored = S.State.sanitize(S.State.serialize(st))
@@ -2195,10 +2196,10 @@ end
 -- 9. 퀘스트 -----------------------------------------------------------
 do
 	local st = newState()
-	local ok = act(st, "Accept", { questId = "q_first_trade" })
-	check("accept quest", ok)
-	ok = act(st, "Accept", { questId = "q_first_trade" })
-	check("accept twice blocked", ok == false)
+	local ok=act(st,"Accept",{questId="q_first_trade"})
+	check("legacy accept cannot start a quest",not ok and not st.quests.active.q_first_trade)
+	ok=act(st,"Accept",{questId="q_first_trade"})
+	check("repeated legacy accept has no effect",not ok and not st.quests.active.q_first_trade)
 	ok = act(st, "Claim", { questId = "q_first_trade" })
 	check("claim before done blocked", ok == false)
 	ok = act(st, "TurnIn", { questId = "q_first_trade" })
@@ -2230,9 +2231,9 @@ do
 	do
 		local ns = newState("england")
 		table.insert(ns.companions, "c_halley")
-		local accepted = S.Quest.handlers.Accept(ns, { questId = "intro_tavern_1" })
+		local opened=S.Quest.visible(ns,D.Quests.ById.intro_tavern_1) and next(ns.quests.active)==nil
 		local claimed, msg = S.Quest.handlers.Claim(ns, { questId = "intro_tavern_1" })
-		check("연계 안내: 실제 다음 의뢰 담당자와 의뢰처", accepted and claimed
+		check("연계 안내: 실제 다음 의뢰 담당자와 의뢰처", opened and claimed
 			and string.find(msg, "각자의 자리", 1, true) ~= nil
 			and string.find(msg, "담당: 주점 주인", 1, true) ~= nil
 			and string.find(msg, "의뢰처: 주점", 1, true) ~= nil)
@@ -2244,7 +2245,6 @@ do
 		local bs = newState("england")
 		table.insert(bs.companions, "c_halley")
 		bs.quests.done.intro_tavern_2 = true
-		S.Quest.handlers.Accept(bs, { questId = "intro_tavern_1" })
 		local ok, text = S.Quest.handlers.Claim(bs, { questId = "intro_tavern_1" })
 		check("연계 안내: 이미 완료한 의뢰 제외", ok and not string.find(text, "연계 의뢰 안내", 1, true))
 	end
@@ -2257,24 +2257,24 @@ do
 			accepted += 1
 		end
 	end
-	check("active quest cap", accepted == 5, accepted)
+	check("opening eligible quests never creates any accepted record",accepted==0 and next(many.quests.active)==nil,accepted)
 
 	-- 발견 퀘스트
 	local disc = newState()
-	act(disc, "Accept", { questId = "q_first_discovery" })
-	check("discover quest not done at start", S.Quest.progress(disc, D.Quests.ById.q_first_discovery) == 0)
-	disc.discovered.bot_oak = true
-	check("discover quest progresses", S.Quest.progress(disc, D.Quests.ById.q_first_discovery) == 1)
+	check("discover quest not done at start",S.Quest.progressAny(disc,D.Quests.ById.q_first_discovery)==0)
+	disc.discovered.bot_oak=true
+	check("discover quest progresses from actual knowledge",S.Quest.progressAny(disc,D.Quests.ById.q_first_discovery)==1)
 
 	-- 자동 발견 보고: 수락하지 않아도 조건을 채우면 보고되고 보상이 들어온다
 	local ar = newState()
-	local arCoins = ar.coins
-	ar.discovered.bot_oak = true
-	local arMsgs = {}
-	check("auto report discovery without accept", S.Quest.autoReport(ar, arMsgs) >= 1, table.concat(arMsgs, "|"))
+	local arCoins=ar.coins
+	local beforeDiscovery=S.Quest.actionEvidence(ar,"Explore")
+	ar.discovered.bot_oak=true
+	local arMsgs={}
+	check("auto report successful discovery, not a menu open",S.Quest.autoReport(ar,arMsgs,"Explore",beforeDiscovery)>=1,table.concat(arMsgs,"|"))
 	check("auto report marks done", ar.quests.done.q_first_discovery == true)
 	check("auto report pays", ar.coins > arCoins)
-	check("auto report only once", S.Quest.autoReport(ar, {}) == 0)
+	check("auto report only once",S.Quest.autoReport(ar,{},"Explore",beforeDiscovery)==0)
 	check("auto report never touches deliver quests", ar.quests.done.q_first_trade == nil)
 	check("deliver quest is not auto", not S.Quest.isAuto(D.Quests.ById.q_first_trade))
 	-- 동료 말풍선 조언 데이터
@@ -2680,7 +2680,8 @@ do
 		end
 		qs.portId = q.portId
 		qs.coins = 100000
-		check("quest accept", act(qs, "Accept", { questId = q.id }))
+		qs.quests.active[q.id]={delivered=0,baseWins=qs.stats.battlesWon} -- a pre-update accepted save keeps its delivery behavior
+		check("legacy accepted delivery restores",S.State.sanitize(S.State.serialize(qs)).quests.active[q.id]~=nil)
 		qs.cargo[q.goodId] = q.amount
 		local msgs = {}
 		S.Quest.autoDeliver(qs, msgs)
@@ -2767,19 +2768,26 @@ do
 	end
 	check("해상 사건 33종 백과 연결", eventLinks and eventRecords == 33)
 	local deliver = b1[1]
-	check("accept bounty", act(st, "AcceptBounty", { bountyId = deliver.id }))
-	check("no double accept", not act(st, "AcceptBounty", { bountyId = deliver.id }))
+	check("local bounty is open without accepting", not act(st,"AcceptBounty",{bountyId=deliver.id}) and st.bounty.taken[deliver.id]==nil)
+	check("viewing the same board does not start a bounty",not act(st,"AcceptBounty",{bountyId=deliver.id}) and st.bounty.taken[deliver.id]==nil)
 	check("turn in needs goods", not act(st, "TurnInBounty", { bountyId = deliver.id }))
 	st.cargo[deliver.goodId] = deliver.count
 	local c0 = st.coins
 	check("turn in pays", act(st, "TurnInBounty", { bountyId = deliver.id }) and st.coins == c0 + deliver.coins)
-	check("done not repeatable", not act(st, "AcceptBounty", { bountyId = deliver.id }))
-	check("fake id rejected", not act(st, "AcceptBounty", { bountyId = "x:1:1" }))
+	check("done not repeatable",not act(st,"TurnInBounty",{bountyId=deliver.id}))
+	check("fake id rejected",not act(st,"TurnInBounty",{bountyId="x:1:1"}))
 	check("bounty survives save", S.State.sanitize(S.State.serialize(st)).bounty.done[deliver.id] == true)
 	local hunt = b1[3]
-	act(st, "AcceptBounty", { bountyId = hunt.id })
-	st.stats.battlesWon += hunt.count
-	check("hunt bounty completes", act(st, "TurnInBounty", { bountyId = hunt.id }))
+	local wonLocal=act(st,"Hunt",{bountyId=hunt.id})
+	if wonLocal then
+		for n=1,hunt.count do
+			if n>1 then wonLocal=wonLocal and act(st,"Hunt",{bountyId=hunt.id}) end
+			if not wonLocal or not st.pendingBattle then break end
+			st.pendingBattle.winner,st.pendingBattle.reason="a","surrender"
+			wonLocal=act(st,"ResolveBattle")
+		end
+	end
+	check("hunt bounty completes after its own verified battle",wonLocal and act(st,"TurnInBounty",{bountyId=hunt.id}))
 end
 
 -- 14. 화면 스냅샷 -------------------------------------------------------
@@ -3512,13 +3520,13 @@ do
 		local msgs = {}
 		jq.portId = "amsterdam"
 		local q1 = S.Quest.offer(jq, msgs, "소문을 들었다")
-		check("일지: 소문으로 퀘스트가 자동 시작됨", q1 ~= nil and jq.quests.active[q1.id] ~= nil and #msgs == 1, tostring(q1 and q1.id))
+		check("일지: 소문으로 실제 단서만 열림",q1~=nil and jq.storySeen["quest_lead:"..q1.id] and not jq.quests.active[q1.id] and #msgs==1,tostring(q1 and q1.id))
 		local before = 0
 		for _ in jq.quests.active do before += 1 end
 		for _ = 1, 10 do S.Quest.offer(jq, {}, "x") end
 		local n = 0
 		for _ in jq.quests.active do n += 1 end
-		check("일지: 동시 진행 5개 한도", n <= 5)
+		check("일지: 반복 열람은 새로 진행할 목표를 만들지 않음",n==before)
 		local jv = S.View.build(jq, ctx)
 		check("일지: 화면에 완료 목록 필드", jv.quests.done ~= nil and jv.autoStory == nil)
 		local js = S.State.new("england", 1700, nil)
@@ -3894,7 +3902,7 @@ do
 		end
 	end
 	local st = newState("england")
-	local ok, msg = act(st, "Accept", { questId = "cq_merian" })
+	local ok,msg=S.Quest.visible(st,D.Quests.ById.cq_merian)
 	check("companion quest hidden at low affinity", not ok, msg)
 	st.affinity.c_merian = 20
 	local names = {}
@@ -3902,8 +3910,8 @@ do
 		names[q.id] = true
 	end
 	check("companion quest visible at affinity", names.cq_merian == true and names.cq_halley == nil)
-	ok = act(st, "Accept", { questId = "cq_merian" })
-	check("companion quest accepted", ok)
+	ok=S.Quest.visible(st,D.Quests.ById.cq_merian)
+	check("companion quest opens from affinity without accepting",ok and not st.quests.active.cq_merian)
 	ok = act(st, "Claim", { questId = "cq_merian" })
 	check("claim blocked without progress", not ok)
 	st.discovered.zoo_reindeer, st.discovered.zoo_puffin, st.discovered.zoo_metamorphosis = true, true, true
@@ -3914,7 +3922,6 @@ do
 	-- 모든 동료 퀘스트의 카드는 중복 없이 발견 목록에 들어간다
 	local s2 = newState("england")
 	s2.affinity.c_boyle = 50
-	act(s2, "Accept", { questId = "cq_boyle" })
 	s2.portId = "london"
 	s2.cargo.glass = 6
 	act(s2, "TurnIn", { questId = "cq_boyle" })
@@ -3926,8 +3933,9 @@ do
 		crew.affinity.c_merian = 20
 		crew.coins, crew.fame = 10000, 100
 		crew.scholarsMet.merian = true
-		check("companion daily: quest accepted", act(crew, "Accept", { questId = "cq_merian" }))
-		local active = crew.quests.active.cq_merian
+		crew.quests.active.cq_merian={delivered=0,baseWins=0} -- legitimate old active save
+		local active=crew.quests.active.cq_merian
+		check("companion daily: legacy active quest persists",S.State.sanitize(S.State.serialize(crew)).quests.active.cq_merian~=nil)
 		check("companion daily: first choice", act(crew, "Talk", { companionId = "c_merian" })
 			and act(crew, "TalkChoice", { index = 1 }))
 		local bond = crew.affinity.c_merian
@@ -4922,9 +4930,10 @@ do
 		if q.id == "q_ch_nav_cross" then hasSecond = true end
 	end
 	check("연속퀘: 첫 단계만 보임", hasFirst and not hasSecond)
-	check("연속퀘: 앞 단계 전에는 수락 불가", select(1, act(stC, "Accept", { questId = "q_ch_nav_cross" })) == false)
-	stC.reported.nav_compass_rose = true
-	S.Quest.autoReport(stC, {})
+	check("연속퀘: 앞 단계 전에는 잠김",not S.Quest.visible(stC,D.Quests.ById.q_ch_nav_cross))
+	local beforeReport=S.Quest.actionEvidence(stC,"ReportKnowledge")
+	stC.reported.nav_compass_rose=true
+	S.Quest.autoReport(stC,{},"ReportKnowledge",beforeReport)
 	check("연속퀘: 앞 단계를 끝내면 다음이 열림", stC.quests.done.q_ch_nav_compass == true)
 	-- 항해 기술 해금 (문명식)
 	local stR = newState("england")
@@ -5567,12 +5576,12 @@ do
 	local st = newState("england")
 	local first=D.Quests.ById.ch1_1
 	st.portId,st._hookPort=first.portId,first.portId
-	local ok, msg = act(st, "Accept", { questId = first.id })
+	local ok,msg=S.Quest.visible(st,first)
 	check("story: prologue gate explains the actual condition", not ok and msg:find("서막", 1, true) ~= nil)
 	st.quests.done.pr_england_4=true
 	local nextChapter=D.Quests.ById.ch2_1
 	st.portId,st._hookPort=nextChapter.portId,nextChapter.portId
-	ok,msg=act(st,"Accept",{questId=nextChapter.id})
+	ok,msg=S.Quest.visible(st,nextChapter)
 	check("story: previous chapter gate explains the actual condition", not ok and msg:find("앞 장", 1, true) ~= nil)
 	st.quests.done.ch1_4 = true
 	st.stats.storyChoices={ch1_captain="law"}

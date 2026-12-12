@@ -6391,10 +6391,12 @@ test('교역 소식과 일반 길드 의뢰는 거래소에서만 제공하고 �
   assert.ok(!market.includes('if page == "guild" and not hasGuild'));
   assert.ok(guild.includes('if hasGuild then'));
   assert.ok(guild.includes('for _, b in view.board or {} do'));
-  for(const action of ['AcceptContract','TurnInContract','AcceptBounty','TurnInBounty']) {
+  for(const action of ['AcceptContract','TurnInContract','TurnInBounty']) {
     assert.ok(guild.includes('call("'+action+'"'),action);
     assert.equal(game.split('call("'+action+'"').length-1,1,action);
   }
+  assert.ok(guild.includes('call("Hunt",{bountyId=b.id})'),'guild hunt starts at real sortie');
+  assert.ok(!game.includes('call("AcceptBounty"'),'guild does not use a separate acceptance action');
   assert.ok(news.includes('call("BuyRareLot", {})'));
   assert.equal(game.split('call("BuyRareLot"').length-1,1);
   for(const name of ['TradeFunRank','TradeFunRareLot','TradeFunFestivals','TradeFunRival']) assert.ok(news.includes(name),name);
