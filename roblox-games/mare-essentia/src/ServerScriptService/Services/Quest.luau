@@ -80,7 +80,7 @@ return function(D, S)
 		elseif quest.kind == "starter_supply" then
 			return state.ship.supplies or 0
 		elseif quest.kind == "starter_deck" then
-			return if state.cardbook and type(state.cardbook.deck) == "table" and #state.cardbook.deck > 0 then 1 else 0
+			return if (a.delivered or 0) >= 1 or (state.cardbook and type(state.cardbook.deck) == "table" and #state.cardbook.deck > 0) then 1 else 0
 		elseif quest.kind == "starter_practice" then
 			return if state.cardbook and state.cardbook.practiceDone then 1 else 0
 		elseif quest.kind == "starter_streak" then
@@ -412,7 +412,10 @@ return function(D, S)
 	end
 
 	-- 실제 관련 행동이 확인되지 않는 의뢰는 무작위 전투 카드도 지급하지 않는다.
-	local STORY_NO_UNRELATED_CARD = { q_field_americas_5 = true, q_war_indian = true, intro_card_3 = true }
+	local STORY_NO_UNRELATED_CARD = {
+		q_field_americas_5 = true, q_war_indian = true,
+		intro_card_1 = true, intro_card_2 = true, intro_card_3 = true,
+	}
 
 	local function payout(state: any, quest: any, label: string, msgs: {string})
 		state.quests.active[quest.id] = nil

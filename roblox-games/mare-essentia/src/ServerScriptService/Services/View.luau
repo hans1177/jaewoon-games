@@ -1742,6 +1742,9 @@ return function(D, S)
 				knowledgeCount = select(2, D.CardBook.knowledgeBonus(state.discovered, D.Cards.ById)),
 				owned = cardbook.owned, tier = spec.tier, deck = cardbook.deck, ids = spec.ids, slots = cardbook.slots,
 				pick = cardbook.pick and cardbook.pick.ids, practiceIds = S.Cardbook.practiceBook(state).ids,
+				starterLoanReview = state.quests.active.intro_card_1 ~= nil and not state.quests.done.intro_card_1,
+				introLoanDuel = state.quests.active.intro_card_3 ~= nil and state.quests.done.intro_card_2 == true
+					and not state.quests.done.intro_card_3,
 				practiceDone = cardbook.practiceDone == true, day = math.floor(os.time() / 86400),
 				duelId = duel and duel.id, duelSeed = duel and duel.seed, duelFoe = duel and duel.foe,
 				duelBook = duel and duel.book, duelExtra = duel and duel.extra, duelResult = duelResult,
