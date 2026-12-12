@@ -99,6 +99,8 @@ return function(D, S)
 		elseif quest.kind == "starter_crew" then
 			return #state.companions
 		elseif quest.kind == "starter_station" then
+			-- ‘각자의 자리’는 자동 초기 배치가 아니라 플레이어가 이번 의뢰에서 한 행동을 배운다.
+			if quest.id == "intro_tavern_2" and (a.delivered or 0) < quest.amount then return 0 end
 			local n = 0
 			for _, cid in state.stations or {} do if table.find(state.companions, cid) then n += 1 end end
 			return n
@@ -283,6 +285,21 @@ return function(D, S)
 		end
 		return true, "퀘스트 수락: " .. quest.name
 	end
+
+	-- 이미 배치된 자리를 확인할 때도 실제 동료와 직책을 서버에서 다시 확인한다.
+	local function confirmFirstStation(state, p)
+		local id = "intro_tavern_2"
+		local record = state.quests.active[id]
+		if not record or state.quests.done[id] then return false, "진행 중인 배치 의뢰가 없어요" end
+		if type(p) ~= "table" or type(p.companionId) ~= "string" or type(p.station) ~= "string"
+			or not D.Specialties.StationById[p.station] or (state.stations or {})[p.station] ~= p.companionId
+			or not table.find(state.companions, p.companionId) then
+			return false, "실제로 동료를 배치한 직책만 확인할 수 있어요"
+		end
+		record.delivered = 1
+		return true, "선원 배치를 확인했어요"
+	end
+	handlers.ConfirmFirstStation = confirmFirstStation
 
 	function handlers.TurnIn(state, p)
 		local quest = type(p.questId) == "string" and D.Quests.ById[p.questId]
@@ -606,5 +623,5 @@ return function(D, S)
 		return D.Quests.Kit.choose(state, quest, type(p) == "table" and p.value or nil)
 	end
 
-	return { handlers = handlers, storyOf = storyOf, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny }
+	return { handlers = handlers, storyOf = storyOf, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny, confirmFirstStation = confirmFirstStation }
 end
