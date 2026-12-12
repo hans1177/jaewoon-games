@@ -1325,7 +1325,11 @@ function NavalBattle.play(opts)
 			local duty = opts.sim and opts.sim.me.duty
 			if not duty or type(duty[field]) ~= "number" or duty[field] <= 0 then return end
 		end
-		pcall(playNavalSupportShipVFX, folder, me, field, MOBILE_VFX)
+		local ok, err = pcall(playNavalSupportShipVFX, folder, me, field, MOBILE_VFX)
+		if not ok and not folder:GetAttribute("SupportVfxError_" .. field) then
+			folder:SetAttribute("SupportVfxError_" .. field, true)
+			warn("[MareEssentia] 해전 동료 지원 효과 오류", field, err)
+		end
 	end
 	if opts.shipRefit and opts.shipId then
 		ShipDefs.applyRefitAppearance(me.model, opts.shipId, opts.shipRefit.cannonId, opts.shipRefit.plating, Color3.fromRGB)
@@ -1475,7 +1479,7 @@ function NavalBattle.play(opts)
 	local function bar(side, name)
 		local back = Instance.new("Frame")
 		back.AnchorPoint = Vector2.new(if side == "L" then 0 else 1, 0)
-		back.Position = UDim2.new(if side == "L" then 0 else 1, if side == "L" then MobileUI.BattleEdge + 56 else -MobileUI.BattleEdge, 0, if side == "L" then 8 else 46)
+		back.Position = UDim2.new(if side == "L" then 0 else 1, if side == "L" then MobileUI.BattleEdge + 56 elseif battleViewport.X >= 760 then -104 else -MobileUI.BattleEdge, 0, if side == "L" or battleViewport.X >= 760 then 8 else 46)
 		back.Size = UDim2.new(if battleViewport.X < 520 then 0.21 elseif battleViewport.X < 720 then 0.23 else 0.25, 0, 0, 18)
 		back.BackgroundColor3 = Color3.fromRGB(26, 34, 40)
 		back.BackgroundTransparency = MobileUI.BattlePanelAlpha
@@ -1614,7 +1618,7 @@ function NavalBattle.play(opts)
 		for _, f in opts.fleet or {} do
 			table.insert(myCards, { c = card(mine, f, Color3.fromRGB(91, 181, 120), false), share = 0.5 })
 		end
-		local theirs = cardRow(1, 1, 68)
+		local theirs = cardRow(1, 1, if battleViewport.X >= 760 then 32 else 68)
 		table.insert(foeCards, { c = card(theirs, opts.enemyName or "해적선", Color3.fromRGB(214, 82, 76), true), share = 1 })
 		for i = 1, if opts.isBoss then 0 else 2 do
 			table.insert(foeCards, { c = card(theirs, "호위선", Color3.fromRGB(214, 120, 76), false), share = 0.4 })
@@ -7174,7 +7178,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	-- 저장·카드 전투·자동 재현에는 적용하지 않고 기존 실제 등록 모델만 복제한다.
 	function FX.itemsStep(now)
 		if not RT or not rt or rt.ended or phase ~= "duel" or finished then
-			if pickupCue.Visible then pickupCue.Visible = false end
+			if pickupCue.Visible then pickupCue.Visible = false; tactic.Position = UDim2.new(0.5, 0, 0, 4) end
 			return
 		end
 		if now >= FX.nextItemAt then
@@ -7832,6 +7836,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		boardStart = if board then now else now - 0.3
 		phase = "board"
 		pickupCue.Visible = false
+		tactic.Position = UDim2.new(0.5, 0, 0, 4)
 		hint.Text = ""
 		if board then
 			subtitle.Text = "두 배가 접현했다! 백병전!"
