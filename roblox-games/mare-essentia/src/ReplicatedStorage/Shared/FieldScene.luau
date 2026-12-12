@@ -3884,6 +3884,17 @@ function FieldScene.start(opts)
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 20
 	gui.Parent = player:WaitForChild("PlayerGui")
+	-- 기존 모바일 터치 좌표는 유지하고 상단 세 요소만 기기 안전영역에 붙인다.
+	do
+		local topHud = Instance.new("ScreenGui")
+		topHud.Name = "FieldTopHud"
+		topHud.ResetOnSpawn = false
+		topHud.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+		topHud.DisplayOrder = gui.DisplayOrder + 1
+		topHud.Parent = gui.Parent
+		pl.topHud = topHud
+		gui.Destroying:Connect(function() topHud:Destroy() end)
+	end
 	-- [예외 종료 복구] 정상 finish가 아닌 중간 생성 오류로 폴더가 삭제돼도
 	-- Heartbeat/입력 연결·카메라·조명·필드 UI를 남기지 않는다.
 	folder.Destroying:Connect(function()
@@ -3928,15 +3939,23 @@ function FieldScene.start(opts)
 	do
 		local mapWidth = if visualMobile then math.max(60, math.floor(
 			(if workspace.CurrentCamera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) * 0.75)) else 92
-		local cameraBtn = btn(gui, "기본 시야", Color3.fromRGB(23, 43, 53), UDim2.fromOffset(54, 50),
-			UDim2.new(1, -mapWidth - 19, 0, 8), Vector2.new(1, 0))
+		local cameraBtn = btn(pl.topHud, "", Color3.fromRGB(28, 37, 45), UDim2.fromOffset(54, 50),
+			UDim2.new(1, -mapWidth - 15, 0, 4), Vector2.new(1, 0))
 		cameraBtn.Name = "FieldCameraMode"
 		cameraBtn.TextSize = 12
 		cameraBtn.TextColor3 = Color3.fromRGB(255, 243, 209)
 		cameraBtn.TextStrokeTransparency = 0.55
 		local cameraRim = cameraBtn:FindFirstChildOfClass("UIStroke")
 		cameraRim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		cameraRim.Color = Color3.fromRGB(137, 255, 186)
+		cameraRim.Color = Color3.fromRGB(216, 173, 95)
+		cameraRim.Thickness = 1.5
+		local modeLabel = label(cameraBtn, cameraModes[cameraIndex].name .. " 시야", 10, Color3.fromRGB(250, 228, 183))
+		modeLabel.Name = "FieldCameraModeLabel"
+		modeLabel.Position = UDim2.new(0, 2, 1, -16)
+		modeLabel.Size = UDim2.new(1, -4, 0, 13)
+		modeLabel.TextWrapped = false
+		modeLabel.TextTruncate = Enum.TextTruncate.AtEnd
+		modeLabel.ZIndex = cameraBtn.ZIndex + 3
 		local emblem = Instance.new("Frame")
 		emblem.Name = "FieldCameraGlyph"
 		emblem.BackgroundTransparency = 1
@@ -3964,24 +3983,32 @@ function FieldScene.start(opts)
 			if finished then return end
 			local nextIndex = cameraIndex % #cameraModes + 1
 			applyFieldCamera(nextIndex)
-			cameraBtn.Text = cameraModes[nextIndex].name .. " 시야"
+			modeLabel.Text = cameraModes[nextIndex].name .. " 시야"
 			cameraBtn:SetAttribute("CameraDistance", cameraModes[nextIndex].name)
 			if ButtonFx then ButtonFx.burst(cameraBtn, Color3.fromRGB(164, 234, 241)) end
 		end)
 	end
 
-	local title = label(gui, "", 16, Color3.fromRGB(255, 231, 179))
+	local title = label(pl.topHud, "", if compactTouch then 12 elseif visualMobile then 13 else 16, Color3.fromRGB(255, 231, 179))
 	title.Name = "FieldObjectiveHud"
 	title.BackgroundTransparency = 1
 	title.TextStrokeTransparency = 0.18
-	-- 현재 목표만 두 줄로 남긴다. 좁은 세로에서는 양쪽 상단 HUD 아래에 분리한다.
-	title.AnchorPoint = Vector2.new(0.5, 0)
-	title.Position = UDim2.new(0.5, 0, 0, if compactTouch then 137 else 8)
-	title.Size = UDim2.fromOffset(if compactTouch then workspace.CurrentCamera.ViewportSize.X - 24
-		elseif visualMobile then math.min(380, math.max(135, workspace.CurrentCamera.ViewportSize.X - 360)) else 380, 42)
+	title.TextWrapped = false
 	title.TextTruncate = Enum.TextTruncate.AtEnd
-	title.TextYAlignment = Enum.TextYAlignment.Top
-	if compactTouch then title.TextSize = 12 elseif visualMobile then title.TextSize = 13 end
+	-- 가로 화면은 Roblox 버튼과 미니맵 사이. 좁은 세로만 맨 위 컨트롤 바로 아래로 배치한다.
+	do
+		local left = if compactTouch then 9 elseif visualMobile then 154 else 125
+		local right = if compactTouch then 9 elseif visualMobile then 155 else 174
+		title.Position = UDim2.fromOffset(left, if compactTouch then 56 else 3)
+		title.Size = UDim2.new(1, -left - right, 0, 24)
+	end
+	pl.noticeWidth = if compactTouch then workspace.CurrentCamera.ViewportSize.X - 24
+		elseif visualMobile then math.min(380, math.max(135, workspace.CurrentCamera.ViewportSize.X - 360)) else 380
+	pl.refreshObjective = function()
+		local detail = pl.objectiveDetail or ""
+		title.Text = string.format("발견 %d/%d", found, nodeCount) .. (if detail == "" then "" else "  ·  " .. detail)
+	end
+	pl.refreshObjective()
 
 	local hpBack = Instance.new("Frame")
 	hpBack.AnchorPoint = Vector2.new(0.5, 0)
@@ -4152,7 +4179,7 @@ function FieldScene.start(opts)
 	note.Name = "FieldInteractionNote"
 	note.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
 	note.Position = UDim2.new(0.5, 0, 0, if compactTouch then 180 else 53)
-	note.Size = UDim2.fromOffset(if compactTouch then 206 elseif visualMobile then title.Size.X.Offset else 320, 22)
+	note.Size = UDim2.fromOffset(if compactTouch then 206 elseif visualMobile then pl.noticeWidth else 320, 22)
 	note.BackgroundTransparency = 1
 	note.TextTruncate = Enum.TextTruncate.AtEnd
 	note.TextStrokeTransparency = 0.16
@@ -4160,9 +4187,7 @@ function FieldScene.start(opts)
 
 	local function refresh()
 		if workspace:GetAttribute("DevGod") then pl.hp = pl.maxHp end -- 개발 캡처 전용: 서 있기만 해도 죽지 않게
-		local remaining = 0
-		for _, e in enemies do if e.hp and e.hp > 0 then remaining += 1 end end
-		title.Text = string.format("발견 %d/%d · 적 %d", found, nodeCount, remaining)
+		pl.refreshObjective()
 		hpFill.Size = UDim2.fromScale(math.clamp(pl.hp / pl.maxHp, 0, 1), 1)
 		hpFill.BackgroundColor3 = if pl.hp / pl.maxHp < 0.35 then Color3.fromRGB(214, 82, 76) else Color3.fromRGB(91, 181, 120)
 		healthNumber.Text = string.format("체력 %d / %d", math.ceil(pl.hp), pl.maxHp)
@@ -4185,7 +4210,7 @@ function FieldScene.start(opts)
 		local narrowLandscape = visualMobile and not compactTouch and screen.X < 740 and screen.X > screen.Y
 		-- 중앙 발견 목표는 유지하고 긴 안내는 회피 버튼 앞에서 끝낸다.
 		note.AnchorPoint = Vector2.new(0.5, 0)
-		local width = if compactTouch then math.min(180, title.Size.X.Offset) elseif narrowLandscape then math.min(title.Size.X.Offset, screen.X - 396) else title.Size.X.Offset
+		local width = if compactTouch then math.min(180, pl.noticeWidth) elseif narrowLandscape then math.min(pl.noticeWidth, screen.X - 396) else pl.noticeWidth
 		local offset = 0
 		if visualMobile and not compactTouch then offset, width = FieldScene.shortNoticeLayout(screen, width) end
 		note.Position = UDim2.new(0.5, offset, 0, if compactTouch then 180 else 53)
@@ -4527,13 +4552,12 @@ function FieldScene.start(opts)
 
 	local questHint = label(title, "", 13, Color3.fromRGB(254, 229, 162))
 	questHint.Name = "FieldQuestHint"
-	-- [발견 목표] 발견 수 바로 아래에 조사 대상과 현재 진행 안내를 표시한다.
-	questHint.Position = UDim2.fromOffset(4, 20)
-	questHint.Size = UDim2.new(1, -8, 0, 20)
-	questHint.TextWrapped = false
-	questHint.TextTruncate = Enum.TextTruncate.AtEnd
-	questHint.TextXAlignment = Enum.TextXAlignment.Center
-	questHint.ZIndex = title.ZIndex + 1
+	-- 기존 경로 안내 객체는 화면에 따로 그리지 않고, 발견 수와 조사 대상을 한 줄로 합친다.
+	questHint.Visible = false
+	table.insert(conns, questHint:GetPropertyChangedSignal("Text"):Connect(function()
+		pl.objectiveDetail = (questHint.Text:gsub("[%c]+", " "))
+		pl.refreshObjective()
+	end))
 	if targetCard then
 		questHint.Text = if folder:GetAttribute("FieldMythRoute") then (if rareTrace then "전설의 증거 0/2 · " else "전설 기록 조사 · ") .. targetCard.name
 			elseif rareTrace then "희귀 조사: 흔적 0/2 → " .. targetCard.name
@@ -6113,19 +6137,19 @@ function FieldScene.start(opts)
 		local map = Instance.new("Frame")
 		map.AnchorPoint = Vector2.new(0, 0)
 		map.Name = "FieldMiniMap"
-		map.Position = UDim2.new(1, -MM - 10, 0, 8)
+		map.Position = UDim2.new(1, -MM - 5, 0, 4)
 		map.Size = UDim2.fromOffset(MM, MM)
 		map.BackgroundColor3 = Color3.fromRGB(16, 24, 30)
 		map.BackgroundTransparency = 0.35
 		map.BorderSizePixel = 0
 		map.ClipsDescendants = true
-		map.Parent = gui
+		map.Parent = pl.topHud
 		local mc = Instance.new("UICorner")
 		mc.CornerRadius = UDim.new(1, 0)
 		mc.Parent = map
 		local ms = Instance.new("UIStroke")
 		ms.Color = Color3.fromRGB(232, 190, 96)
-		ms.Thickness = 2
+		ms.Thickness = 1.5
 		ms.Parent = map
 		local dots = {}
 		local function dot(i: number, color: Color3, size: number)
@@ -6155,7 +6179,7 @@ function FieldScene.start(opts)
 		mec.CornerRadius = UDim.new(1, 0)
 		mec.Parent = me
 		me.Parent = map
-		-- 동료 조언은 파티 초상화에 붙는 대화로만 표시한다. 중앙 목표와 입력은 그대로 둔다.
+		-- 파티 상태의 원래 초상만 유지하고, 왼쪽 동료 대사에는 초상을 다시 그리지 않는다.
 		-- 게임 보상·호감도·드랍 판정은 건드리지 않는다. 한 번에 한 대사만 비차단으로 표시한다.
 		local companionRows: { any } = if type(opts.allies) == "table" then opts.allies else {} -- 실제 편성 동료만 발견물 힌트를 제공한다.
 		local talkHistory = require(script.Parent:WaitForChild("CompanionTalk")).Talk
@@ -6197,14 +6221,6 @@ function FieldScene.start(opts)
 			speechLabel.TextWrapped = true
 			speechLabel.TextTruncate = Enum.TextTruncate.AtEnd
 			speechLabel.ZIndex = 11
-			local face = Instance.new("ImageLabel")
-			face.Name = "FieldCompanionSpeakerPortrait"
-			face.Size = UDim2.fromOffset(34, 44)
-			face.Position = UDim2.fromOffset(8, 8)
-			face.BackgroundTransparency = 1
-			face.ScaleType = Enum.ScaleType.Crop
-			face.ZIndex = 11
-			face.Parent = dialogueFrame
 			pl.companionDialogue = function(id, name, kind, text, isSupport)
 				if dialogueFrame.Visible and dialogueFrame:GetAttribute("FieldSupportLine") and not isSupport then return end
 				local right, bottom = heroPanel.Position.X.Offset, heroPanel.Position.Y.Offset + heroPanel.AbsoluteSize.Y
@@ -6217,27 +6233,16 @@ function FieldScene.start(opts)
 					end
 				end
 				local screen = workspace.CurrentCamera.ViewportSize
-				-- In landscape place the card beside the speaking portraits, leaving the stick below them.
-				local side = screen.X > screen.Y
-				local x = if side then math.max(MobileUI.BattleEdge, right + 8) else MobileUI.BattleEdge
-				local width = if side then math.min(204, math.max(118, math.floor(screen.X * 0.49) - x)) else math.min(206, screen.X - 24)
-				local y = if side then math.max(91, bottom - 42) else bottom + 7
+				local besideX = math.max(MobileUI.BattleEdge, right + 8)
+				local leftLimit = math.floor(screen.X * 0.49)
+				local side = screen.X > screen.Y and leftLimit - besideX >= 130
+				local x = if side then besideX else MobileUI.BattleEdge
+				local width = math.min(204, math.max(1, leftLimit - x))
+				local y = if side then math.max(91, bottom - 42) else bottom + 5
 				dialogueFrame.Position = UDim2.fromOffset(x, y)
-				dialogueFrame.Size = UDim2.fromOffset(width, if visualMobile then 64 else 70)
+				dialogueFrame.Size = UDim2.fromOffset(width, if visualMobile then 56 else 66)
 				dialogueFrame:SetAttribute("PortraitAnchorX", sourceX)
 				dialogueFrame:SetAttribute("FieldSupportLine", isSupport)
-				local portrait = opts.allyPortraits and opts.allyPortraits[id]
-				face.Visible = portrait ~= nil and portrait.id ~= nil
-				if face.Visible then
-					face.Image = "rbxassetid://" .. tostring(portrait.id)
-					face.ImageRectOffset = portrait.offset or Vector2.zero
-					face.ImageRectSize = portrait.size or Vector2.zero
-				end
-				local inset = if face.Visible then 50 else 12
-				speakerLabel.Position = UDim2.fromOffset(inset, 5)
-				speakerLabel.Size = UDim2.new(1, -inset - 8, 0, 21)
-				speechLabel.Position = UDim2.fromOffset(inset, 27)
-				speechLabel.Size = UDim2.new(1, -inset - 8, 1, -31)
 				speakerLabel.Text = name .. " · " .. kind
 				speechLabel.Text = text
 				dialogueFrame:SetAttribute("FieldDialogueKind", kind)

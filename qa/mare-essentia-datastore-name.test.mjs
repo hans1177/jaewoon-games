@@ -474,7 +474,7 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   // 버튼끼리, 파티창·미니맵·조이스틱·카메라와 겹치지 않아야 한다. 실제 명중/스킬 판정은 보존한다.
   assert.ok(field.includes('addIcon(wbtn, "Menu/field_weapon")'));
   assert.ok(field.includes('map.Name = "FieldMiniMap"'));
-  assert.ok(field.includes('map.Position = UDim2.new(1, -MM - 10, 0, 8)'));
+  assert.ok(field.includes('map.Position = UDim2.new(1, -MM - 5, 0, 4)'));
   assert.doesNotMatch(field,/retreat\.Name = "FieldRetreat"/);
   assert.ok(field.includes('emblem.Name = "FieldCameraGlyph"'));
   assert.ok(field.includes('dial.Name = "FieldUltimateSigil"'));
@@ -527,7 +527,7 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
     const weapon=rect(portrait?attackX:attackX-2*dx,
       portrait?attackY-2*radius:attackY-radius,auxSize);
     const mapSize=Math.max(60,Math.floor((height<mobile.ShortHeight?mobile.MapSmall:mobile.MapNormal)*0.75));
-    const map=box(width-mapSize-10,8,mapSize,mapSize);
+    const map=box(width-mapSize-5,4,mapSize,mapSize);
     const landscape=width>height;
     const preferred=landscape?Math.min(mobile.MapNormal,Math.max(mobile.StickMin,height-mobile.FieldStickReserve)):mobile.MapNormal;
     const allyY=8+Math.round(82*.78)+mobile.Gap;
@@ -540,7 +540,7 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
     const rest=[
       ['이동패드',pad],
       ['미니맵',map],['주인공',box(mobile.BattleEdge,8,202*.78,82*.78)],
-      ['카메라',box(width-mapSize-19-54,8,54,50)],
+      ['카메라',box(width-mapSize-15-54,4,54,50)],
       ['동료1',allies[0]],['동료2',allies[1]],
     ];
     const ultimate=rect(portrait?attackX+dx:attackX-dx,
@@ -6335,7 +6335,8 @@ test('항구와 지상 동료 초상은 실제 상태를 표시하고 지원 대
   assert.match(game,/speak\(member, \{ cat = "status", text = jobs\.Categories\[role\]\.name/);
   assert.match(field,/local ready = status:GetAttribute\("SupportReady"\) == true/);
   assert.match(field,/local gauge = status:GetAttribute\("FieldSupportGauge"\)/);
-  assert.match(field,/face\.Visible = portrait ~= nil and portrait\.id ~= nil/);
+  assert.match(field,/ui\.face\.Name = "FieldAllyPortrait"[\s\S]*?if ui\.portrait and ui\.portrait\.id then/);
+  assert.doesNotMatch(field,/FieldCompanionSpeakerPortrait|face\.Visible = portrait ~= nil/);
   assert.match(field,/dialogueFrame\.Visible and dialogueFrame:GetAttribute\("FieldSupportLine"\) and not isSupport then return end/);
 });
 
