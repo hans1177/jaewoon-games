@@ -994,6 +994,7 @@ return {
 	["Menu/vfx_spark"] = 123543832241313,
 	["Menu/view"] = 121106150800662,
 	["Menu/yard"] = 98074316679977,
+	["Monsters/boss_g16"] = 98472855356583,
 	["Monsters/boss_g27"] = 126661556845438,
 	["Monsters/boss_g32"] = 120139967560536,
 	["Monsters/boss_g47"] = 132272838462547,
