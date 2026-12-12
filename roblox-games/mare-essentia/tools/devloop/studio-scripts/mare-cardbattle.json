@@ -165,7 +165,7 @@
   "type": "click_from_luau",
   "ctx": "Client",
   "label": "card_hand_use",
-  "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal g=assert(pg:FindFirstChild(\"BoardingGui\"),\"CARD_BOARD_NOT_OPEN\")\n-- [실제 사용] 선택된 같은 카드를 다시 눌러 기존 사용 흐름으로 낸다.\nlocal sel\nfor _,d in g:GetDescendants() do if d:IsA(\"TextButton\") and d:GetAttribute(\"ArtFocused\")==true and d.Visible then sel=d end end\nassert(sel,\"CARD_SELECTED_MISSING_BEFORE_USE\")\nreturn string.format(\"%d,%d CLICK=hand_card_use\",math.floor(sel.AbsolutePosition.X+sel.AbsoluteSize.X/2),math.floor(sel.AbsolutePosition.Y+sel.AbsoluteSize.Y/2))"
+  "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal g=assert(pg:FindFirstChild(\"BoardingGui\"),\"CARD_BOARD_NOT_OPEN\")\n-- [실제 사용] 선택된 카드가 실제로 놓일 수 있는 강조 영역을 터치한다.\nlocal target\nfor _,d in g:GetDescendants() do if d:IsA(\"GuiObject\") and d:GetAttribute(\"CardDropCandidate\")==true and d.Visible then target=d break end end\nassert(target,\"CARD_DROP_TARGET_MISSING\")\nreturn string.format(\"%d,%d CLICK=hand_card_use\",math.floor(target.AbsolutePosition.X+target.AbsoluteSize.X/2),math.floor(target.AbsolutePosition.Y+target.AbsoluteSize.Y/2))"
  },
  {
   "type": "wait",
