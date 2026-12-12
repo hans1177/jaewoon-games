@@ -22290,6 +22290,13 @@ end
 function RENDERERS.board()
 	H.walletBar("tavern")
 	local q = view.tavernQ or {}
+	if view.ship and view.companions then
+		add(function()
+			return mkRow(content, "선내 동료 배치", "의뢰를 나가기 전에 동료 직책을 정할 수 있어.", {
+				{ text = "동료 배치", color = COLORS.gold, onClick = function() H.openCabin() end },
+			}, 64)
+		end)
+	end
 	local page = H.tavernMenuPage or (if q.active or #(q.offer or {}) > 0 then "jobs" else "visit")
 	-- 서버가 새 제안이나 선택 사건을 돌려주면 해당 내용이 있는 화면을 바로 연다.
 	if q.offer ~= H.tavernShownOffers and #(q.offer or {}) > 0 then
