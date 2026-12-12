@@ -3,6 +3,7 @@
 -- 순수 데이터와 규칙만 다룬다 (서버가 저장하고, 클라이언트는 같은 규칙으로 덱을 다시 짠다).
 local BC = (require(script.Parent.BoardingCards) :: any)
 local KB = (require(script.Parent.KnowledgeBattle) :: any)
+local Military = (require(script.Parent.MilitaryCards) :: any)
 
 local CB = {}
 
@@ -83,13 +84,13 @@ CB.DUEL_DAILY_LIMIT = 3
 local ROUTINE = { practice = true, duel = true, tavern = true }
 
 local function routineCard(id: string, factionId: string?): boolean
-	local d = BC.Units[id] -- 실제 전투 병종만; 백과·영웅·특수·이야기 전용 제외.
-	if not d or d.knowledge or d.journey or not d.row or not CB.isBasicReward(id) then return false end
+	local d = BC.Units[id]
+	-- 실제 지역 덱 목록/현행 군사학의 '일반'만. 옛 병종, 도감 전용, 고급 이상은 들어오지 않는다.
+	if not d or d.journey or not d.row or d.rarity ~= "Common" or not CB.isBasicReward(id) then return false end
 	local fac = BC.Factions[factionId or ""]
-	if not fac then return false end
-	local own = CB.continentOf(fac.roster[1])
-	local continent = CB.continentOf(id)
-	return continent == nil or (continent ~= "lost" and continent == own)
+	if not fac or not fac.roster or factionId == "lost" then return false end
+	local mil = Military.ById[id]
+	return if mil then mil.region == "any" or mil.region == factionId else table.find(fac.roster, id) ~= nil
 end
 
 local function routineCap(id: string): number
@@ -471,7 +472,7 @@ function CB.sanitize(saved: any, factionId: string?): any
 			local d = type(id) == "string" and def(id)
 			local cont = type(id) == "string" and CB.continentOf(id) or nil
 			local continentOk = cont ~= nil and (cont == "lost" or cont == own)
-			if d and (d.knowledge or string.sub(id, 1, 5) == "boss_" or continentOk or routineCard(id, factionId)) and type(n) == "number" and n >= 0 then
+			if d and (d.knowledge or string.sub(id, 1, 5) == "boss_" or continentOk) and type(n) == "number" and n >= 0 then
 				book.owned[id] = math.min(9, math.floor(n))
 			end
 		end

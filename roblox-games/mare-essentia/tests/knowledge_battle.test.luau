@@ -219,16 +219,18 @@ do
 	local stD = S.State.new("england", 1700)
 	S.View.build(stD, ctx)
 	local okS = Registry.handlers.CardDuelStart(stD, {}, ctx)
-	check("카드 대결: 시작하면 시드가 생긴다", okS and S.Cardbook.get(stD).duelSeed ~= nil)
-	local okE = Registry.handlers.CardDuelEnd(stD, { actions = {} }, ctx)
+	local first = S.View.build(stD, ctx).cardbook
+	check("카드 대결: 시작하면 시드가 생긴다", okS and type(first.duelSeed) == "number" and type(first.duelId) == "number")
+	local empty = { duelId = first.duelId, seed = first.duelSeed, actions = {} }
+	local okE = Registry.handlers.CardDuelEnd(stD, empty, ctx)
 	check("카드 대결: 빈 기록은 거부", okE == false)
-	local okN = Registry.handlers.CardDuelEnd(stD, { actions = {} }, ctx)
+	local okN = Registry.handlers.CardDuelEnd(stD, empty, ctx)
 	check("카드 대결: 시드는 한 번만 쓴다", okN == false)
 	-- 진짜로 끝까지 두어 본다: 서버와 같은 규칙의 AI 로 내 쪽을 대신 두게 해 승패 기록을 만든다
 	Registry.handlers.CardDuelStart(stD, {}, ctx)
-	local seed = S.Cardbook.get(stD).duelSeed
+	local duel = S.View.build(stD, ctx).cardbook
 	local B = D.BoardingCards
-	local m = B.build("boarding", seed, { deckCards = S.Battle.deckCache[stD], faction = S.Battle.deckFaction[stD], book = S.Cardbook.deckSpec(stD) }, {})
+	local m = B.build("boarding", duel.duelSeed, { deckCards = duel.duelExtra, faction = duel.duelBook.faction, book = duel.duelBook }, duel.duelFoe or {})
 	local acts, guard = {}, 0
 	while not m.over and guard < 400 do
 		guard += 1
@@ -245,9 +247,9 @@ do
 			end
 		end
 	end
-	local before = stD.coins
-	local okW, msgW = Registry.handlers.CardDuelEnd(stD, { actions = acts }, ctx)
-	check("카드 대결: 기록 검증 결과가 승패와 일치", okW == (m.winner == "me"))
+	local okW = Registry.handlers.CardDuelEnd(stD, { duelId = duel.duelId, seed = duel.duelSeed, actions = acts }, ctx)
+	local result = S.View.build(stD, ctx).cardbook.duelResult
+	check("카드 대결: 기록 검증 결과가 승패와 일치", okW and result and result.winner == m.winner)
 end
 
 
