@@ -548,6 +548,7 @@ return {
 	["CardArt/ui_icon_hourglass"] = 84541491534143,
 	["CardArt/ui_icon_shield"] = 122592418721706,
 	["CardArt/ui_icon_victory"] = 93476247953923,
+	["CardArt/ui_item_box_gear"] = 86922520068635,
 	["CardArt/ui_keyword_icons"] = 96839934089551,
 	["CardArt/ui_mare_pass_round"] = 129192977278413,
 	["CardArt/ui_mare_score_allied"] = 117984355218784,
