@@ -713,8 +713,6 @@ local function onInvoke(player, action, payload)
 			S.Quest.autoDeliver(state, extra)
 		end
 		-- 도감 발견·항구 방문·연구는 퀘스트를 수락하지 않아도 자동으로 보고하고 보상을 준다
-		-- 미리보기는 이 서버 요청 경로를 타지 않는다. 성공한 실제 직책 배치만 입문 의뢰에 반영한다.
-		if action == "Station" then S.Quest.confirmFirstStation(state, payload) end
 		S.Quest.autoReport(state, extra)
 		if #extra > 0 then
 			message = (message and message ~= "" and (message .. "\n") or "") .. table.concat(extra, "\n")
