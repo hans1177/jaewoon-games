@@ -178,6 +178,13 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec)
 			if joint:IsA("Motor6D") and joint.Part0 and joint.Part1
 				and joint.Part0.Parent == character and joint.Part1.Parent == character then
 				table.insert(motors, joint)
+			elseif wardrobeSpec and joint:IsA("AnimationConstraint") then
+				local a, b = joint.Attachment0, joint.Attachment1
+				local p0, p1 = a and a.Parent, b and b.Parent
+				if p0 and p1 and p0:IsA("BasePart") and p1:IsA("BasePart")
+					and p0.Parent == character and p1.Parent == character then
+					table.insert(motors, { Part0 = p0, Part1 = p1, C0 = a.CFrame, C1 = b.CFrame })
+				end
 			end
 		end
 		for _ = 1, #motors do
@@ -295,10 +302,14 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec)
 	return copy
 end
 
-local function applyCaptainSeparateSlots(character, human, nationId)
+local function applyCaptainSeparateSlots(character, human, nationId, suppressHat)
 	for _, slot in CAPTAIN_SEPARATE_SLOTS do
 		local old = character:FindFirstChild(slot.name)
 		if old and old:GetAttribute("MareCaptainSlot") ~= true then continue end
+		if suppressHat and slot.suffix == "hat" then
+			if old then old:Destroy() end
+			continue
+		end
 		local key = "captain_" .. (nationId or "none") .. "_" .. slot.suffix
 		local template, handle, registered
 		if CAPTAIN_WEARABLE_NATIONS[nationId] then
@@ -408,7 +419,7 @@ local function tryWardrobe(character, human, item, old)
 	return fitted
 end
 
-local function applyCaptainAppearance(player, character)
+local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local session = sessions[player]
 	local state = session and session.state
 	local portrait = state and state.captain and state.captain.portrait
@@ -440,21 +451,19 @@ local function applyCaptainAppearance(player, character)
 	local sourceName = if east then east .. (if gender == "female" then "_f" else "_m") else nationId
 	local sourceKey = "captain_source_" .. sourceName
 	local garmentKey = "outfit_captain_" .. nationId
-	applyCaptainSeparateSlots(character, human, nationId)
 	local chosenWardrobe = D.MareWardrobe.selected(state.wardrobe)
 	if chosenWardrobe then
 		local fitted = tryWardrobe(character, human, chosenWardrobe, old)
 		if fitted then
-			if chosenWardrobe.hideHat then
-				local hat = character:FindFirstChild("CaptainHat")
-				if hat and hat:GetAttribute("MareCaptainSlot") == true then hat:Destroy() end
-			end
+			applyCaptainSeparateSlots(character, human, nationId, chosenWardrobe.hideHat)
 			character:SetAttribute("CaptainPortraitLook", portrait)
 			character:SetAttribute("CaptainWearableStatus", if fitted:IsA("Accessory") then "registered_whole_garment" else "registered_game_mesh")
 			character:SetAttribute("MareWardrobeEquipped", chosenWardrobe.id)
 			return
 		end
+		if preserveOnFailure then return end
 	end
+	applyCaptainSeparateSlots(character, human, nationId)
 	character:SetAttribute("MareWardrobeEquipped", nil)
 	if old and old:GetAttribute("PortraitId") == portrait and old:GetAttribute("CaptainWholeGarment") == garmentKey then
 		local native, nativeHandle = findCaptainWearable(garmentKey)
@@ -739,7 +748,7 @@ local function onInvoke(player, action, payload)
 		if desired and not player.Character then return reply(state, false, "선장이 나타난 뒤 다시 입어 주세요.") end
 		state.wardrobe = state.wardrobe or { owned = {} }
 		state.wardrobe.equipped = desired
-		local fitted = pcall(applyCaptainAppearance, player, player.Character)
+		local fitted = pcall(applyCaptainAppearance, player, player.Character, true)
 		if desired and (not fitted or not player.Character or player.Character:GetAttribute("MareWardrobeEquipped") ~= desired) then
 			state.wardrobe.equipped = before
 			if player.Character then task.defer(applyCaptainAppearance, player, player.Character) end
