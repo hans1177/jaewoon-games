@@ -14,6 +14,7 @@ local H: { [string]: any } = {} -- 화면 보조 상태는 사용 전 먼저 준
 -- [개발 호출 등록표 · 바이브 엔진 v3] 촬영용 개발 호출은 각 기능 바로 옆에서 H.devCalls.<이름> = function(arg) 로 등록한다.
 -- 파일 끝 처리기 한 곳에 계속 덧붙이면 작업끼리 같은 자리에서 충돌한다(2026-11-29 실제로 3번 충돌).
 H.devCalls = {}
+H.mailDocumentActions = {}
 H.overlayBoot = true -- 시작할 때 만든 화면층(제목·HUD 등)은 '오래 있는 층'으로 표시한다(촬영 정리 ResetUI 가 남겨 둠)
 local gui = Instance.new("ScreenGui")
 gui.Name = "MareEssentiaGui"
@@ -11604,6 +11605,77 @@ H.tradeHall = openTradeHall
 
 -- [교역소 서비스 탭] 실제 교역은 기존 장부 탭에서, 게시판·시장 소식·우편은 별도 탭에서 사용한다.
 -- 서버 거래·저장·우편·게시물 처리 로직은 기존 호출을 그대로 유지한다.
+H.mailDocumentActions.scholar = function(document)
+	if not document.read then
+		local result = call("ReadScholarMail", { id = document.id })
+		if not result or not result.ok then return end
+	end
+	H.selectedMailDocument = document.kind .. ":" .. document.id
+	content.CanvasPosition = Vector2.zero
+	render()
+end
+
+function H.renderSystemMail(documents)
+	for _, entry in documents do
+		local d = entry.document
+		if not d or type(d.id) ~= "string" or not H.mailDocumentActions[d.kind] then continue end
+		local key = d.kind .. ":" .. d.id
+		local expanded = H.selectedMailDocument == key and d.kind == "scholar"
+		add(function()
+			local caption = entry.from
+			if d.portName then caption ..= " · " .. d.portName end
+			if d.kind == "scholar" then
+				local tier = if d.tier == "master" then "상위" elseif d.tier == "study" then "심화" else "입문"
+				caption ..= string.format(" · %s / %s\n보유 %d장 · 필요 %d장 · %s", tier, d.discipline, d.cards, d.need,
+					if d.completed then "연구 완료" elseif d.started then "이야기 열림" elseif d.read then "읽음" else "새 편지")
+			end
+			return mkRow(content, d.subject, caption, { { text = if d.read then "다시 읽기" else "문서 열기", color = COLORS.blue,
+				onClick = function() H.mailDocumentActions[d.kind](d) end } }, 100)
+		end)
+		if expanded then
+			add(function() return mkLabel(content, entry.text, 17, INK_SOFT, false) end)
+			local function button(label, action)
+				add(function() return mkButton(content, label, COLORS.gold, UDim2.new(1, -6, 0, 48), action, true) end)
+			end
+			if d.started and not d.completed then
+				if not d.here then
+					button(d.portName .. " 항해 지도", function()
+						H.selectedMapPort, H.selectedChart, H.showChartPicker = d.portId, nil, false
+						openTab("map", "chart")
+					end)
+				elseif d.tier == "master" then
+					button("기존 연구 일지 보기", function()
+						H.questDetailId = if d.questActive then d.questId else nil
+						openTab("quest", nil, nil, if d.questActive then "active" else "auto", true)
+					end)
+				elseif (not d.hasReport or d.targetFound) and d.studyAvailable then
+					button(if d.targetFound then "연구 결과 보고" else d.discipline .. " 지식 보고", function()
+						call("ReportKnowledge", { scholarId = d.mentorId })
+					end)
+				elseif d.tier == "study" then
+					if d.studyAction then
+						button(d.targetName .. " 연구", function()
+							call("StudyKnowledgeCard", { cardId = d.targetCardId })
+						end)
+					else
+						button("기존 약초 연구 일지 보기", function()
+							openTab("quest", nil, nil, "auto", true)
+						end)
+					end
+				elseif d.visitReady then
+					button("현지 학자 만나기", function() call("Visit", { scholarId = d.mentorId }) end)
+				elseif not d.studyAvailable then
+					add(function() return mkLabel(content, "이 항구 서재가 열리면 지식을 보고할 수 있어요.", 16, INK_SOFT, false) end)
+				else
+					add(function()
+						return mkLabel(content, string.format("%s 자료는 기존 학자 방문 요건(명성 %d)을 갖춘 뒤 받을 수 있어요.", d.targetName, d.visitFame), 16, INK_SOFT, false)
+					end)
+				end
+			end
+		end
+	end
+end
+
 function RENDERERS.market()
 	if H.campaignTradeReturn then
 		local id=H.campaignTradeReturn
@@ -11936,14 +12008,18 @@ function RENDERERS.market()
 
 	return
 	end
-	-- 우편
-	add(function() return mkHeader(content, "우편 (코인·쪽지 보내기)") end)
+	-- 게임 문서와 플레이어 송금·쪽지는 같은 우편함에서 별도 동작으로 구분한다.
+	add(function() return mkHeader(content, "내 우편함") end)
+	H.renderSystemMail(view.mailDocuments or {})
 	add(function()
-		local count = if mailBox then #mailBox else nil
-		return mkRow(content, "내 우편함", if count then string.format("받을 우편 %d통", count) else "열어서 확인해요", {
+		local count = if mailBox then 0 else nil
+		for _, letter in mailBox or {} do
+			if letter.system ~= true then count += 1 end
+		end
+		return mkRow(content, "플레이어 우편", if count then string.format("받을 플레이어 우편 %d통", count) else "열어서 확인해요", {
 			{ text = "열기", color = COLORS.blue, onClick = function() call("MailInbox", {}) end },
 			{ text = "받기", color = COLORS.green, onClick = function() call("MailClaim", {}) end },
-		}, 56)
+		}, 64)
 	end)
 	add(function()
 		local frame = Instance.new("Frame")
@@ -16136,6 +16212,10 @@ do
 				while #pending > 0 do
 					-- 출항 전 사건은 완료하고, 바다·전투 중 사건은 뒤로 미룬다.
 					while inField or (sceneHold and not departureEventPhase) or workspace:GetAttribute("VoyageActive")
+						or (pending[1].scholarMail and (newGameMode or H.titleMenuOpen or H.openingPending or H.startupIntroLock
+							or H.questResultQueueRunning or player.PlayerGui:FindFirstChild("IntroDialog", true)
+							or player.PlayerGui:FindFirstChild("IntroWindow", true)
+							or player.PlayerGui:FindFirstChild("DeckBuilder") or player.PlayerGui:FindFirstChild("CardBattle")))
 						or H.sceneBusy or player.PlayerGui:FindFirstChild("StoryScene", true)
 						or player.PlayerGui:FindFirstChild("WonderScene", true)
 						or player.PlayerGui:FindFirstChild("QuestResult") or player.PlayerGui:FindFirstChild("QuestTalk")
@@ -16150,13 +16230,16 @@ do
 					local ok, err = pcall(playStory, {
 						id = "quest_" .. tostring(sc.name), title = tostring(sc.name),
 						questId = sc.questId, scenePhase = sc.kind,
-						chapter = if isChron then string.format("%d년 · 역사의 현장", sc.year or 0) elseif sc.starter then "신임 선장 입문 의뢰" elseif isStart then "새 이야기" elseif isTurning then "이야기의 전환점" else "이야기의 끝",
-						npc = if sc.npc then tostring(sc.npc) elseif isChron then "학자" elseif isStart then "의뢰인" else "일지", art = if isChron then tostring(sc.art or "library") else "tavern",
+						chapter = if sc.scholarMail then "학자 연구 의뢰" elseif isChron then string.format("%d년 · 역사의 현장", sc.year or 0) elseif sc.starter then "신임 선장 입문 의뢰" elseif isStart then "새 이야기" elseif isTurning then "이야기의 전환점" else "이야기의 끝",
+						npc = if sc.npc then tostring(sc.npc) elseif isChron then "학자" elseif isStart then "의뢰인" else "일지", art = if sc.scholarMail then "library" elseif isChron then tostring(sc.art or "library") else "tavern",
 						-- [연출씬] 목적지 항로·분위기·길이·수락 도장
 						portId = sc.portId, mood = sc.mood, long = sc.long == true, questKind = sc.kind,
 						lines = if isChron then sc.lines else sentences(tostring(sc.text or "")),
-						choices = { { text = if firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "기록 확인" elseif isTurning then "계속" else "일지에 기록", index = 1 } },
+						choices = { { text = if sc.scholarMail then "이야기 확인" elseif firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "기록 확인" elseif isTurning then "계속" else "일지에 기록", index = 1 } },
 						submit = function()
+							if sc.scholarMail then
+								task.defer(function() call("ScholarResearchSceneSeen", { id = sc.scholarMail }) end)
+							end
 							return { ok = true, message = if firstStation then "동료 한 명의 자리를 정하면 첫 배치 의뢰가 끝나요." elseif isChron then (tostring(sc.summary or "") .. "\n(서재에서 관찰 노트로 논문을 쓸 수 있어요)") elseif isStart then ("목표: " .. tostring(sc.summary or "")) else "의뢰 일지에 기록했어요." }
 						end,
 					})
@@ -17450,7 +17533,7 @@ do
 			return step
 		end
 		local counsel = view.counsel and view.counsel[1]
-		if counsel and counsel.tab then return { text = tostring(counsel.text), tab = counsel.tab } end
+		if counsel and counsel.tab then return { text = tostring(counsel.text), tab = counsel.tab, page = if counsel.id == "g_scholar_mail" then "mail" else nil } end
 		return { text = "주점에서 열린 이야기 보기", why = "의뢰가 다음 이야기와 돈벌이를 이어 줘", tab = "board" }
 	end
 

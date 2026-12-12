@@ -798,6 +798,7 @@ return function(D, S)
 	view.order = S.Order.viewOf(state)
 	view.room = S.Room.viewOf(state)
 		view.people = S.People.viewOf(state)
+		view.mailDocuments = S.MailDocuments and S.MailDocuments(state) or {}
 
 		-- 학자
 		view.scholars = {}
@@ -1210,6 +1211,7 @@ return function(D, S)
 			local reveal = if origin and (origin.method == "explore" or origin.method == "visit") then FIELD_REVEALS[c.field] else nil
 			local scholarArc=origin and origin.scholarStory and D.Quests.CardAcquisition.ScholarById[origin.scholarStory]
 			local originNames = { explore = "현장 탐험", learn = "인물 전수", quest = "퀘스트 완료", visit = "항구 발견", research = "문헌 연구", event = "이야기 사건", discover = "발견", card = "카드 보상" }
+			local personResearch = S.ScholarMail and S.ScholarMail.personResearchPath(c.id)
 			table.insert(view.codex.cards, {
 				id = c.id,
 				field = c.field,
@@ -1272,7 +1274,7 @@ return function(D, S)
 				name = if found then c.name else "???",
 				description = if found then c.description else "발견 방법: " .. c.source,
 				source = c.source,
-				path = S.Discovery.pathOf(c),
+				path = if personResearch then string.format("%s · %s의 연구 우편이 열리면 「%s」 완료 후 보고", personResearch.port, personResearch.scholar, D.Cards.ById[personResearch.resultId].name) else S.Discovery.pathOf(c),
 				fromYear = c.fromYear,
 				studyLocked = if not found and (c.research or c.fromYear) then S.Discovery.cardBlockReason(state, c) else nil,
 				studyPortId = if not found and c.research and c.research.reported then c.visitPort else nil,
