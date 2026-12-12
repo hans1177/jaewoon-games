@@ -535351,11 +535351,146 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_ecaac62081dfe270df60a436",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18733",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "8c5c164120573d5e27847fe9f1c96100e229d8c9",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18733,
+        "baseBranch": "main",
+        "headBranch": "mare/amsterdam-multi-source-registration-20261212",
+        "baseSha": "8c5c164120573d5e27847fe9f1c96100e229d8c9",
+        "headSha": "37e2c98e46ff91c513c1ce04203911ae7768afcb",
+        "mergeCommitSha": "14f5df8c46f696f15327b98ac7f477470a23b427",
+        "mergedAt": "2026-12-12T10:31:41Z",
+        "authorLogin": "hans1177",
+        "titleHash": "dde4c283af232b8459e2c0857542c4b45fce29fd1e56eed93fb0820ae69080a5",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/amsterdam-multi-source-registration-20261212",
+        "candidateSha": "37e2c98e46ff91c513c1ce04203911ae7768afcb"
+      },
+      "changeStats": {
+        "changedFileCount": 13,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 673,
+        "deletedLineCount": 62,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/terrain/field_amsterdam_canals.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_amsterdam_canals.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_amsterdam_dogger.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_amsterdam_dogger.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_amsterdam_herring_quay.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_amsterdam_herring_quay.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_amsterdam_telescope.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_amsterdam_telescope.glb.license.json",
+          "roblox-games/mare-essentia/docs/RULES.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/terrain/field_amsterdam_canals.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_amsterdam_dogger.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_amsterdam_herring_quay.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_amsterdam_telescope.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18733",
+        "merge-commit:14f5df8c46f696f15327b98ac7f477470a23b427",
+        "base-main:8c5c164120573d5e27847fe9f1c96100e229d8c9"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3958
+    "total": 3959
   }
 }
