@@ -68,6 +68,12 @@ jobs:
               ('sweden', 'Pekkos Pers brudmarsch - SMV - SVA BB 5341 01.wav'),
               ('sweden-polska', 'Hjortingens polska efter Pekkos Per - SMV - SVA BB 5340 28.wav'),
               ('spain', 'Romanza española.ogg'),
+              ('germany-bach-prelude-846', 'Kimiko Ishizaka - Bach - Well-Tempered Clavier, Book 1 - 01 Prelude No. 1 in C major, BWV 846.ogg'),
+              ('germany-bach-prelude-850', 'Kimiko Ishizaka - Bach - Well-Tempered Clavier, Book 1 - 09 Prelude No. 5 in D major, BWV 850.ogg'),
+              ('germany-bach-prelude-861', 'Kimiko Ishizaka - Bach - Well-Tempered Clavier, Book 1 - 31 Prelude No. 16 in G minor, BWV 861.ogg'),
+              ('germany-bach-goldberg-14', 'Goldberg Variations 15 Variatio 14 a 2 Clav.ogg'),
+              ('germany-bach-goldberg-25', 'Goldberg Variations 26 Variatio 25 a 2 Clav.ogg'),
+              ('england-handel-blacksmith', 'Handel - Suites for Harpsichord - No.5 in E major - The Harmonious Blacksmith.ogg'),
           ]
           class Links(HTMLParser):
               def __init__(self):
