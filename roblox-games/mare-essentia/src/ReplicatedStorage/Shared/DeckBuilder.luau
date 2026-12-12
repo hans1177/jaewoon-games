@@ -247,7 +247,7 @@ function DeckBuilder.build(parent, ctx)
 	top.ZIndex = 2
 	top.Parent = root
 
-	local title = text(top, "해상 작전실", 21, INK, true)
+	local title = text(top, "", 21, INK, true)
 	title.Font, title.TextXAlignment, title.ZIndex = Enum.Font.Antique, Enum.TextXAlignment.Left, 4
 	local topDivider = Instance.new("Frame")
 	topDivider.BorderSizePixel, topDivider.BackgroundTransparency = 0, 0.45
@@ -411,7 +411,7 @@ function DeckBuilder.build(parent, ctx)
 			safeTop = math.max(0, core.Min.Y - current.Min.Y)
 		end
 		top.Position = UDim2.fromOffset(8, safeTop + 2)
-		local contentTop = safeTop + top.Size.Y.Offset + (if selectedTab == "hub" then 2 else 6)
+		local contentTop = safeTop + (if selectedTab == "hub" then 1 else top.Size.Y.Offset + 6)
 		body.Position = UDim2.fromOffset(8, contentTop)
 		body.Size = UDim2.new(1, -16, 1, -contentTop - (if bottom.Visible then 56 else 8))
 	end
@@ -616,10 +616,12 @@ function DeckBuilder.build(parent, ctx)
 		bottom.Visible = formation
 		topDivider.Visible = collection or formation
 		collectionCount.Visible = collection and auxView ~= "crew"
-		title.Text = if hub.Visible then "해상 작전실" elseif collection then (if auxView == "crew" then "동료·발견" else "내 카드")
+		title.Visible = not hub.Visible
+		title.Text = if hub.Visible then "" elseif collection then (if auxView == "crew" then "동료·발견" else "내 카드")
 			elseif formation then "카드 편성" else "출항 준비"
 		closeBtn.Text = if collection or formation then "닫기" else "←"
-		if layoutHeader then layoutHeader() end
+		layoutHeader()
+		layoutBodyBounds()
 		if layoutPicker then layoutPicker() end
 		if recPop then recPop.Visible = false end
 	end
