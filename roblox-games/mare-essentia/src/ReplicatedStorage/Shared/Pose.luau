@@ -1658,18 +1658,23 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- 기존 서유럽 제한은 일반 복장에 유지하고, 승인된 지역 전용 모델만 별도로 허용한다.
 	local cultureSlots = {}
 	local cultureHair = nil
+	local missing = {}
+	-- 복장과 머리쓰개는 같은 주민 성별을 사용한다.
+	local gender = npcOutfit and model:GetAttribute("AppearanceGender")
+	if npcOutfit and gender ~= "male" and gender ~= "female" then
+		gender = string.match(tostring(npcProfile), "_(%a+)$")
+	end
 	local sharedCultureHairStyle = nil
 	if npcOutfit and type(culture) == "string" and culture ~= "" and type(year) == "number" and year >= 1500 and year < 1800 then
-		local gender = model:GetAttribute("AppearanceGender")
-		if gender ~= "male" and gender ~= "female" then
-			gender = string.match(tostring(npcProfile), "_(%a+)$")
-		end
 		local function loadedGarment(slot)
 			local name = "outfit_" .. culture .. "_" .. slot
 			if (slot == "vest" or slot == "coat") and (gender == "male" or gender == "female") then
 				local variant = name .. "_" .. gender
 				if AssetIds["People/" .. variant] and residentWearableReady(peopleNow and peopleNow:FindFirstChild(variant)) then
 					return variant
+				elseif citizenResident and AssetIds["People/" .. variant] and not (peopleNow and peopleNow:FindFirstChild(variant)) then
+					-- 공용 상의를 유지하되 성별 전용 원본이 도착하면 기존 갱신에서 교체한다.
+					table.insert(missing, variant .. ":pending")
 				end
 			end
 			if AssetIds["People/" .. name] and residentWearableReady(peopleNow and peopleNow:FindFirstChild(name)) then
@@ -1695,7 +1700,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				if suffix then
 					local variant = alt .. suffix
 					local loaded = peopleNow and peopleNow:FindFirstChild(variant)
-					if AssetIds["People/" .. variant] and residentWearableReady(loaded) then alt = variant end
+					if AssetIds["People/" .. variant] and residentWearableReady(loaded) then
+						alt = variant
+					elseif citizenResident and AssetIds["People/" .. variant] and not loaded then
+						table.insert(missing, variant .. ":pending")
+					end
 				end
 				-- [기존 원본 재사용] 문화권 자체의 나이별/기본 모델이 준비되지 않았을 때만 공유한다.
 				-- 노년 색상과 어린이 두상 크기는 이미 정한 주민의 값을 그대로 쓴다.
@@ -1705,6 +1714,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local choice = shared and shared[gender]
 					local sharedModel = choice and peopleNow and peopleNow:FindFirstChild(choice[1])
 					if choice and AssetIds["People/" .. choice[1]] and residentWearableReady(sharedModel) then
+						if citizenResident and not ownHair and AssetIds["People/" .. alt] then
+							table.insert(missing, alt .. ":pending")
+						end
 						alt = choice[1]
 						sharedCultureHairStyle = choice[2]
 					end
@@ -1736,6 +1748,19 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 		end
 		if swapped then specs = swapped end
+		if citizenResident and swapped then
+			-- 같은 지역 조끼로 대체된 중복 상의만 제거한다. 양발·소매는 유지한다.
+			local tops = {}
+			for index, item in specs do
+				if item[2] == "UpperTorso" and cultureSlots[item[1]] and not tops[item[1]] then tops[item[1]] = index end
+			end
+			for index = #specs, 1, -1 do
+				local item = specs[index]
+				if item[2] == "UpperTorso" and cultureSlots[item[1]] then
+					if tops[item[1]] ~= index then table.remove(specs, index) end
+				end
+			end
+		end
 		-- 지역 상의의 실루엣은 장식·소매보다 먼저 표시한다. 기존 부품 수 예산은 바꾸지 않는다.
 		if citizenResident then
 			for index, item in specs do
@@ -1867,7 +1892,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local regionalHeadwearExpected = nil
 	if npcOutfit and not suppressHeadwear and type(year) == "number" and year >= 1500 and year < 1800
 		and model:GetAttribute("Age") ~= "child" then
-		local gender = model:GetAttribute("AppearanceGender")
 		local adultMale = gender == "male"
 		local adultFemale = gender == "female"
 		local worker = string.find(profile, "citizen_worker_", 1, true) == 1
@@ -1877,8 +1901,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local official = string.find(profile, "citizen_official_", 1, true) == 1
 			or profession == "official" or profession == "royal_scribe"
 			or profession == "royal_archivist"
-		local sailor = string.find(profile, "citizen_sailor_", 1, true) == 1
-		local guard = string.find(profile, "citizen_guard_", 1, true) == 1
+		local sailor = string.find(profile, "citizen_sailor_", 1, true) == 1 or NPC_PROFESSION_LOOK[profession] == "sailor"
+		local guard = string.find(profile, "citizen_guard_", 1, true) == 1 or NPC_PROFESSION_LOOK[profession] == "guard"
 		local variant = math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1)
 		local merchant = profession == "merchant" or profession == "banker"
 		if culture == "korea" then
@@ -2041,7 +2065,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end
 	end
 	local cultureVisible = false
-	local missing = {}
+
 	for _, spec in specs do
 		local assetName, boneName = spec[1], spec[2]
 		local beardFit = NPC_BEARD_FIT[assetName]
@@ -2186,6 +2210,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if not equippedVisible then
 				table.insert(missing, assetName .. ":invisible")
 				continue
+			end
+			if cultureSlots[assetName] and cultureSlots[assetName] ~= assetName then
+				local previous = model:FindFirstChild("R15Asset_" .. cultureSlots[assetName] .. "_" .. boneName)
+				if previous then previous:Destroy(); merged += 1 end
 			end
 			if residentBoot then residentBoots[boneName] = true end
 			attached += 1
