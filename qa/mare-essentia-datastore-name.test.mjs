@@ -965,7 +965,17 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
   // 오너가 제거를 요청한 제재 음원만 제외하고 나머지 99종을 모두 검증한다.
   const activeTracks=JSON.parse(readText('roblox-games/mare-essentia/audio/manifest.json')).tracks;
   assert.ok(Object.keys(receipts).length >= 99,'제재 음원 제외 기존 오디오 99종 영수증 보존');
-  assert.deepEqual(activeTracks.map(track=>track.name).sort(),Object.keys(receipts).sort());
+  // 신규 등록 대기곡은 실제 승인 영수증 및 ID가 생기기 전까지 활성 등록으로 간주하지 않는다.
+  const pendingTracks=activeTracks.filter(track=>!Object.hasOwn(receipts,track.name));
+  for(const track of pendingTracks){
+    assert.match(track.name,/^music_nation_[a-z_]+$/);
+    assert.equal(track.status,'PENDING_UPLOAD_AND_NATIVE_RUNTIME_QA');
+    assert.equal(track.license,'CC0-1.0');
+    assert.equal(track.source,'VERIFIED_CC0_ORIGINAL_DERIVATIVE');
+    assert.match(track.sourceSha256,/^[a-f0-9]{64}$/);
+    assert.ok(!audioIds.includes(track.name+'="rbxassetid://'),'미등록 후보 ID 연결 금지');
+  }
+  assert.deepEqual(activeTracks.filter(track=>Object.hasOwn(receipts,track.name)).map(track=>track.name).sort(),Object.keys(receipts).sort());
   assert.ok(!Object.hasOwn(receipts,'music_region_w_africa'));
   assert.ok(!audioIds.includes('76106524394354'));
   assert.ok(!activeTracks.some(track=>track.name==='music_region_w_africa'));
