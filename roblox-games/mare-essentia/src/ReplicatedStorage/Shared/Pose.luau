@@ -1752,11 +1752,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				if suffix then
 					local variant = alt .. suffix
 					local loaded = peopleNow and peopleNow:FindFirstChild(variant)
-					if AssetIds["People/" .. variant] and residentWearableReady(loaded) then
-						alt = variant
-					elseif citizenResident and AssetIds["People/" .. variant] and not loaded then
+					if citizenResident and AssetIds["People/" .. variant] and not loaded then
 						table.insert(missing, variant .. ":pending")
 					end
+					if AssetIds["People/" .. variant] and residentWearableReady(loaded) then alt = variant end
 				end
 				-- [기존 원본 재사용] 문화권 자체의 나이별/기본 모델이 준비되지 않았을 때만 공유한다.
 				-- 노년 색상과 어린이 두상 크기는 이미 정한 주민의 값을 그대로 쓴다.
