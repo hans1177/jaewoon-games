@@ -5807,7 +5807,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	end
 	-- [지역별 함포] 단계 1은 짧은 포염, 3부터 긴 화약 연기, 4 이상은 추가 분산 섬광.
 	-- 동아시아는 화약 불티, 유럽은 진한 포연, 미지의 땅은 신비로운 색 궤적을 강조한다.
-	function FX.muzzle(from, dir, profile, cannonProfile, fittedStyle)
+	function FX.muzzle(from, dir, profile, cannonProfile)
 		-- [포종별 포염] 선회포는 빠른 섬광, 중포는 붉은 화약, 장포는 긴 직선 포화,
 		-- 구포는 위로 퍼지는 묵직한 포연. 지역 색은 기존 함선 테마를 그대로 사용한다.
 		local style = profile or DEFAULT_FX
@@ -5822,6 +5822,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			elseif style.faction == "east_asia" then 30 else 19
 		local flash = if swivel then 1.15 elseif longGun then 1.55 elseif mortar then 2.2 else 1.85
 		-- Cosmetic signatures for the fitted game asset; do not change trajectory or combat stats.
+		local fittedStyle = style.fittedCannonId
 		local fitted = if fittedStyle == "culverin" then { scale = .9, spread = .64, color = Color3.fromRGB(255, 219, 147) }
 			elseif fittedStyle == "demi" then { scale = 1.26, spread = 1.10, color = Color3.fromRGB(255, 163, 99) }
 			elseif fittedStyle == "carronade" then { scale = 1.34, spread = 1.48, color = Color3.fromRGB(255, 140, 84) }
@@ -6568,7 +6569,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 		-- [포탄 비행] 발사 시 확정된 방향 벡터를 비행·피격 연출에서 재사용한다.
 		local flightDelta = to - from
-		FX.muzzle(from, flightDelta.Unit, style, nc, if shooter == me and opts.shipRefit then opts.shipRefit.cannonId else nil)
+		if shooter == me and opts.shipRefit and opts.shipRefit.cannonId then
+			style = table.clone(style)
+			style.fittedCannonId = opts.shipRefit.cannonId
+		end
+		FX.muzzle(from, flightDelta.Unit, style, nc)
 		-- [실제 포구 반동] 발사한 승인 선체 메시의 포격 방향만 기록한다. 속도·피해·장전은 변경하지 않는다.
 		if shooter then
 			local fireAxis = toPos - fromPos
