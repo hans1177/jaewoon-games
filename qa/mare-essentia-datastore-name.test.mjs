@@ -3955,7 +3955,7 @@ test('대항해시대 교역 원화·백과·선박 전시장과 공통 버튼 �
   assert.match(tradeArt,/for id, brand in chains\.BrandById do[\s\S]*?RESTRICTED_CARGO_ICON\[chains\.goodId\(recipe\)\]/,'지역 브랜드도 원 가공품 표현 기준을 상속');
   assert.match(tradeArt,/p_aged_beer = "beer"[\s\S]*?p_vintage_wine = "wine"/,'누락된 숙성 가공품도 중립 표시');
   assert.match(tradeArt,/function H\.tradeGoodVisual\(id, localSpecial\)[\s\S]*?if neutral then[\s\S]*?then neutral else \{ "Menu", "trade" \}[\s\S]*?if AssetIds\["Goods\/" \.\. id\] then return \{ "Goods", id \} end/);
-  assert.match(tradeArt,/function H\.tradeGoodArtId\(id, localSpecial\)\s+local neutral = RESTRICTED_CARGO_ICON\[id\]\s+if neutral then\s+local key = H\.tradeCaskKey\(neutral, localSpecial or H\.restrictedCaskBrands\[id\]\)\s+return key and AssetIds\["Goods\/" \.\. key\]\s+end\s+return AssetIds\["Goods\/" \.\. id\]/,'규제 품목의 ID로 그림을 조회하지 않고 승인된 중립 저장 용기만 선택한다');
+  assert.match(tradeArt,/function H\.tradeGoodArtId\(id, localSpecial\)\s+local neutral = RESTRICTED_CARGO_ICON\[id\]\s+if neutral then\s+local key = H\.tradeCaskKey\(neutral, localSpecial or H\.restrictedCaskBrands\[id\], id, localSpecial\)\s+return key and AssetIds\["Goods\/" \.\. key\]\s+end\s+return AssetIds\["Goods\/" \.\. id\]/,'규제 품목의 ID로 그림을 조회하지 않고 승인된 중립 저장 용기만 선택한다');
   assert.match(source,/local imageId = H\.tradeGoodArtId\(item\.id, marketSpecial\[item\.id\]\) or AssetIds\["Menu\/trade"\]/);
   assert.match(source,/local productId = H\.tradeGoodArtId\(goodId, marketSpecial\[goodId\]\) or AssetIds\["Menu\/trade"\]/);
   assert.match(source,/local artId = H\.tradeGoodArtId\(item\.id\)[\s\S]*?local visual = H\.tradeGoodVisual\(item\.id\)/);
@@ -4093,7 +4093,8 @@ test('항구 NPC 헤어 숱과 직업 모자·머리색·복식 대비가 실제
   // [헤어 다양성] 8개 모델별 변형은 기존 공간 좌표로 안정적이며 AssetIds가 실제 등록한 후보만 선택한다.
   assert.match(pose,/model:SetAttribute\("NpcHairVariant", variant\)/);
   assert.match(pose,/for offset = 0, #options - 1 do/);
-  assert.match(pose,/loaded and loaded:IsA\("Model"\)/);
+  assert.match(pose,/if AssetIds\["People\/" \.\. choice\] and residentWearableReady\(loaded\) then/,
+    '등록 모델 및 실제 가시성과 유효한 크기까지 확인한 원본만 선택');
   for(const name of ['hair_shoulder_waves','hair_side_braid','hair_low_bun',
     'hair_braided_crown','hair_sailor_ponytail','hair_buzzedfemale','hair_court_curls'])
     assert.ok(pose.includes('"'+name+'"'),'헤어 스타일 누락: '+name);
@@ -4283,7 +4284,8 @@ test('항구 남성 주민 수염은 R15 Head 턱에 맞춰 1회 장착하고 �
   const pose=read('ReplicatedStorage/Shared/Pose.luau');
   const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
   assert.ok(ids.includes('["People/hair_beard"]'), '수염은 이미 승인된 원본 자산만 사용');
-  assert.ok(pose.includes('and beardPersona == 3 and string.sub(profile, -5) == "_male"'), '기존 남성 주민 수염 선택 유지');
+  assert.match(pose,/and \(beardPersona == 3 or \(citizenResident and model:GetAttribute\("Age"\) == "elder" and beardPersona == 2\)\)\s+and string.sub\(profile, -5\) == "_male"/,
+    '기존 남성 성향은 유지하고 노년 남성 주민의 변형만 확대');
   assert.ok(pose.includes('if not selected and detailAllowed and AssetIds["People/hair_beard"] then selected = "hair_beard" end'), '기존 공용 수염 대체 유지');
   assert.ok(pose.includes('model:GetAttribute("Age") ~= "child"'), '아동 수염 제외');
   assert.ok(pose.includes('hair_beard = { 0.76, 0.58, 0.74, -0.29, -0.42 }'), '기존 공용 수염의 크기와 위치 불변');

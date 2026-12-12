@@ -1141,6 +1141,14 @@ local function villager(parent, pos, facing, coat, rng, role, keepCoat, extra)
 		end
 	end
 	if outfit.companion then outfit.hat = nil end
+	-- 공통 직업값 cap/knit/straw는 해당 지역 원복식의 머리쓰개로만 대체한다.
+	-- 동아시아 명시 원본의 선택은 Pose가 연대·직업을 보고 결정한다.
+	if outfit.hat and (currentKey == "korea" or currentKey == "china") then
+		outfit.hat = nil
+	elseif outfit.hat and o and (currentKey == "japan" or currentKey == "desert" or currentKey == "ottoman"
+		or currentKey == "malabar" or currentKey == "seasia" or currentKey == "swahili" or currentKey == "wafrica") then
+		outfit.hat = o.hat
+	end
 	-- 15세기: 후대 모자뿐 아니라 Part 조립으로 만들어진 가짜 의상·머리카락은 새로 붙이지 않는다.
 	-- 실제 승인된 15세기 R15 복식·머리 메시의 장착 검증이 끝나면 그 메시만 사용한다.
 	if year < 1500 then
