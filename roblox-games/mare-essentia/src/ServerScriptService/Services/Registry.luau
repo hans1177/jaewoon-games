@@ -51,6 +51,14 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 		end
 	end
 
+	-- 실제 직책 요청이 성공한 경우만 입문 의뢰에 반영한다. 미리보기는 이 경로를 타지 않는다.
+	local assignStation = assert(handlers.Station, "missing Station action")
+	handlers.Station = function(state, payload)
+		local ok, message = assignStation(state, payload)
+		if ok then S.Quest.confirmFirstStation(state, payload) end
+		return ok, message
+	end
+
 	-- 사람을 만나 이야기하면(동료 대화·인물 대화·항해자 인사·이야기 장면) 일지에 새 퀘스트가 자동으로 올라온다
 	for _, name in { "Talk", "PeopleTalk", "VoyagerMeet", "PlayStory" } do
 		local fn = handlers[name]

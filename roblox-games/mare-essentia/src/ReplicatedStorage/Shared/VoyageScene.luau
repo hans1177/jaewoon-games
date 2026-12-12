@@ -2115,7 +2115,7 @@ function VoyageScene.play(info)
 						end
 						burstAt(it.pos + Vector3.new(0, 2, 0), col, 28)
 						ringPopup(label, col)
-						Sfx.play(if it.kind == "chest" or it.kind == "gem" then "sfx_horn" else "sfx_coin", 0.5, if it.kind == "coin" then 1.2 else 1)
+						Sfx.play(if it.kind == "chest" then "sfx_treasure_chest" elseif it.kind == "gem" then "sfx_card_ring" else "sfx_coin", 0.5, if it.kind == "coin" then 1.2 else 1)
 						if m and m:IsA("Model") then
 							m:Destroy()
 							itemParts[nextItem] = false
@@ -2452,7 +2452,7 @@ function VoyageScene.play(info)
 					local fromEnemy = rng:NextNumber() < 0.5
 					local at = if fromEnemy then epos - right * 6 + Vector3.new(0, 4, rng:NextNumber(-8, 8)) else pos + right * 6 + Vector3.new(0, 4, rng:NextNumber(-8, 8))
 					cannonFlash(at)
-					Sfx.play("sfx_cannon", 0.5 + rng:NextNumber() * 0.3)
+					Sfx.play("sfx_naval_cannon", 0.5 + rng:NextNumber() * 0.3, 1, "sfx_cannon")
 				end
 				if ev.won == false and ek > 0.8 then
 					-- 패배: 적이 가까이에 남는다
