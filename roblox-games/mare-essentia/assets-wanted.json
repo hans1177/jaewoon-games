@@ -2044,15 +2044,11 @@
      "Menu/vfx_smoke",
      "Menu/vfx_spark",
      "Monsters/boss_g16",
-     "Monsters/boss_g27",
-     "Monsters/boss_g32",
+     "Monsters/boss_g42",
      "Monsters/boss_g47",
      "Monsters/boss_g48",
      "Monsters/demon",
      "Monsters/ghost",
-     "Monsters/giant_chief",
-     "Monsters/jungle_beast",
-     "Monsters/ruin_guardian",
      "Monsters/siren",
      "Monsters/skeleton-mage",
      "Monsters/skeleton-warrior",
@@ -3200,13 +3196,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 29,
-    "RESOLVE_DYNAMIC_SLOT": 1859,
-    "STATIC_REFERENCE_FOUND": 629
+    "RESOLVE_DYNAMIC_SLOT": 1855,
+    "STATIC_REFERENCE_FOUND": 634
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1859,
+   "dynamicPrefixCandidateCount": 1855,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3229,6 +3225,7 @@
     "Portraits/scholar_",
     "Relics/",
     "Terrain/",
+    "Terrain/field_",
     "Town/"
    ],
    "groups": {
@@ -3273,8 +3270,8 @@
      "unresolvedReferenceCount": 0
     },
     "Monsters": {
-     "dynamicPrefixCandidateCount": 14,
-     "literalOrPlacementReferenceCount": 0,
+     "dynamicPrefixCandidateCount": 10,
+     "literalOrPlacementReferenceCount": 5,
      "unresolvedReferenceCount": 0
     },
     "Naval": {
@@ -3308,7 +3305,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 629,
+   "literalOrPlacementReferenceCount": 634,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 29,
    "unresolvedReferenceKeys": [
@@ -3346,8 +3343,8 @@
  },
  "registry": {
   "used": 386,
-  "registered": 2517,
-  "unused": 2131
+  "registered": 2518,
+  "unused": 2132
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -3386,7 +3383,7 @@
   "rows": {
    "music_battle": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10584",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10657",
     "explicitDemand": false
    },
    "music_harbor": {
@@ -3421,7 +3418,7 @@
    },
    "music_history_war": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10584",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10657",
     "explicitDemand": false
    },
    "music_market": {
@@ -3496,7 +3493,7 @@
    },
    "music_pirate": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10583",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10656",
     "explicitDemand": false
    },
    "music_quest_defeat": {
@@ -3551,12 +3548,12 @@
    },
    "music_story_ruins": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10583",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10656",
     "explicitDemand": false
    },
    "music_story_storm": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10584",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10657",
     "explicitDemand": false
    },
    "music_story_tavern": {
@@ -3576,22 +3573,22 @@
    },
    "sfx_ambience_storm": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5524",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5596",
     "explicitDemand": false
    },
    "sfx_anchor_lower": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:3822",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:3829",
     "explicitDemand": false
    },
    "sfx_bell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5551",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5623",
     "explicitDemand": false
    },
    "sfx_boarding_draw": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6479",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6551",
     "explicitDemand": false
    },
    "sfx_boarding_shout": {
@@ -3601,7 +3598,7 @@
    },
    "sfx_boarding_slash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6483",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6555",
     "explicitDemand": true
    },
    "sfx_book_turn": {
@@ -3616,27 +3613,27 @@
    },
    "sfx_cannon": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6455",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6527",
     "explicitDemand": false
    },
    "sfx_cannon_reload": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1717",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1724",
     "explicitDemand": false
    },
    "sfx_card_armor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9070",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9142",
     "explicitDemand": false
    },
    "sfx_card_blade": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6481",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6553",
     "explicitDemand": false
    },
    "sfx_card_chain": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6461",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6533",
     "explicitDemand": false
    },
    "sfx_card_coin": {
@@ -3651,12 +3648,12 @@
    },
    "sfx_card_fire": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6457",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6529",
     "explicitDemand": false
    },
    "sfx_card_magic": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9679",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9752",
     "explicitDemand": false
    },
    "sfx_card_page": {
@@ -3671,27 +3668,27 @@
    },
    "sfx_card_ring": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8451",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8523",
     "explicitDemand": false
    },
    "sfx_card_spell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9699",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9772",
     "explicitDemand": false
    },
    "sfx_card_swing": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6487",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6559",
     "explicitDemand": false
    },
    "sfx_card_volley": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6451",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6523",
     "explicitDemand": false
    },
    "sfx_cargo_drop": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1723",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1730",
     "explicitDemand": false
    },
    "sfx_cargo_fabric": {
@@ -3726,7 +3723,7 @@
    },
    "sfx_creak": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5547",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5619",
     "explicitDemand": false
    },
    "sfx_deck_step": {
@@ -3741,7 +3738,7 @@
    },
    "sfx_equipment_wear": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6472",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6544",
     "explicitDemand": false
    },
    "sfx_error": {
@@ -3751,7 +3748,7 @@
    },
    "sfx_event_danger": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8799",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8871",
     "explicitDemand": false
    },
    "sfx_event_discovery": {
@@ -3771,62 +3768,62 @@
    },
    "sfx_event_war": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8803",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8875",
     "explicitDemand": false
    },
    "sfx_fanfare": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8451",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8523",
     "explicitDemand": false
    },
    "sfx_gull": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5543",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5615",
     "explicitDemand": false
    },
    "sfx_hit": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7846",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7918",
     "explicitDemand": false
    },
    "sfx_horn": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8793",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8865",
     "explicitDemand": false
    },
    "sfx_metal_clash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8557",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8629",
     "explicitDemand": true
    },
    "sfx_naval_cannon": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7918",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7990",
     "explicitDemand": false
    },
    "sfx_naval_hull_hit": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2686",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2693",
     "explicitDemand": false
    },
    "sfx_naval_ram": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2369",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2376",
     "explicitDemand": false
    },
    "sfx_naval_sink": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:5647",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:5654",
     "explicitDemand": false
    },
    "sfx_naval_splash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2367",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2374",
     "explicitDemand": false
    },
    "sfx_naval_wood": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2364",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2371",
     "explicitDemand": false
    },
    "sfx_quest_accept": {
@@ -3841,27 +3838,27 @@
    },
    "sfx_quest_reward": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:5646",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:5653",
     "explicitDemand": false
    },
    "sfx_rope_pull": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6463",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6535",
     "explicitDemand": false
    },
    "sfx_rope_release": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6453",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6525",
     "explicitDemand": false
    },
    "sfx_sail": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2366",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2373",
     "explicitDemand": false
    },
    "sfx_sail_fabric": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5547",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5619",
     "explicitDemand": false
    },
    "sfx_sell": {
@@ -3871,22 +3868,22 @@
    },
    "sfx_ship_cabin_door": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2711",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2718",
     "explicitDemand": false
    },
    "sfx_skill_evade": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6470",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6542",
     "explicitDemand": false
    },
    "sfx_skill_rapid": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2360",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2367",
     "explicitDemand": false
    },
    "sfx_splash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5541",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5613",
     "explicitDemand": false
    },
    "sfx_story_harbor": {
@@ -3936,12 +3933,12 @@
    },
    "sfx_waves": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5525",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5597",
     "explicitDemand": false
    },
    "sfx_wind": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:4043",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:4111",
     "explicitDemand": false
    },
    "sfx_wonder_temple": {
@@ -3951,7 +3948,7 @@
    },
    "sfx_workshop_chop": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1720",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1727",
     "explicitDemand": false
    }
   },
@@ -7497,11 +7494,11 @@
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
    "motionImplementation": {
-    "speciesCount": 135,
-    "plannedAnimalSlots": 1485,
+    "speciesCount": 136,
+    "plannedAnimalSlots": 1496,
     "states": {
-     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 75,
-     "MISSING_ORIGINAL": 1311,
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 82,
+     "MISSING_ORIGINAL": 1315,
      "SOURCE_INSPECTION_PENDING": 99
     },
     "residentWorkTargets": [
@@ -8316,6 +8313,72 @@
        },
        {
         "assetKey": "Motion/boss_g32_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "boss_g42",
+      "sources": [
+       {
+        "assetKey": "Monsters/boss_g42",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "ambush",
+         "attack",
+         "attack_heavy",
+         "death",
+         "hit",
+         "idle",
+         "run",
+         "walk"
+        ],
+        "jointCount": 24
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/boss_g42_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g42_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g42_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g42_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g42_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g42_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g42_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g42_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g42_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g42_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g42_death",
         "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
