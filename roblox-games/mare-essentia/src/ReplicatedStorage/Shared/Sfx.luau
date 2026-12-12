@@ -600,13 +600,24 @@ end
 -- names: 목록, nil 이면 끈다. 기본 1은 항해 음량을 보존하고 항구는 portAmbient에서 낮춘다.
 function Sfx.ambient(names, gain)
 	local level = math.clamp(tonumber(gain) or 1, 0, 1)
-	local key = table.concat(names or {}, "|") .. ":" .. string.format("%.2f", level)
+	local key = table.concat(names or {}, "|")
 	if ambientKey == key and #ambient > 0 then
 		local audible = false
 		for _, track in ambient do
-			if track.Parent and track.Playing then audible = true break end
+			if track.Parent and track.Playing then audible = true end
 		end
-		if audible then return end
+		if audible then
+			-- 콤보·날씨에 따른 음량 변화만으로 파도/바람 루프를 새로 생성하지 않는다.
+			for _, track in ambient do
+				if track.Parent then
+					local target = (VOLUME[track.Name] or 0.6) * level
+					if math.abs(track.Volume - target) > 0.025 then
+						TweenService:Create(track, TweenInfo.new(0.25), { Volume = target }):Play()
+					end
+				end
+			end
+			return
+		end
 	end
 	for retry in ambientRetries do task.cancel(retry) end
 	table.clear(ambientRetries)
