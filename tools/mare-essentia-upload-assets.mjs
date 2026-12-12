@@ -2640,6 +2640,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     if (image ? !['.png', '.jpg', '.jpeg'].includes(ext) : ext !== '.glb' && ext !== '.fbx') continue;
     // [원본 증빙] Cargo와 Naval 모델은 파일별 라이선스·해시 증빙을 등록 파이프라인에서 확인한다.
     const ownerFieldDerivatives = {
+      "field_dublin_potatoes.glb": {"digest":"b8a5920ae572d1c22d389491c104df23d53adf29f0c213b3be88145626137a5c","original":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","originalDigest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"},
       "field_gibraltar_rock.glb": {"digest":"c87102e5a0f01a577029654ac2943c99eada03246ec6f566222c178b71ce27b5","original":"roblox-games/mare-essentia/assets/naval/sea_med_west_far.glb","originalDigest":"27663f936840bf35469c9fbf49db5819bb3130209f709bb29205b114e78977f1"},
       "field_boyne_valley.glb": {"digest":"eff9785008c689e762b5b81a9492f253e4bc1798fc89526bf8db6af92ee4a3e1","original":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","originalDigest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"},
       "field_salisbury_plain.glb": {"digest":"38d40bcd73e587863efa651f837d53e9662836914b85a3c333e5ed5ff92cd527","original":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","originalDigest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"},
