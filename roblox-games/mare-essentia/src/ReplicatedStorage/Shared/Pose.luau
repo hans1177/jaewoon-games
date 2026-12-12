@@ -463,8 +463,11 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	local citizenCloth = outfit and (outfit.gender == "female" or outfit.gender == "male")
 	-- [동아시아 주민 기본복] 직업용 기사/도적 리그의 금속 갑옷과 장갑이
 	-- 미등록 지역 복장을 대신하지 않도록 기본 천옷의 재질과 맨손을 유지한다.
-	local eastCitizen = citizenCloth and not outfit.companion
+	local resident = citizenCloth and not outfit.companion
+	local eastCitizen = resident
 		and (outfit.culture == "korea" or outfit.culture == "china" or outfit.culture == "japan")
+	-- 생활복과 전투용 리그의 직업을 분리한다.
+	local civilianCloth = resident and NPC_PROFESSION_LOOK[outfit.profession] ~= "guard"
 	-- [개인 복식 팔레트] 문화권에서 결정된 옷색·바지색을 이미 있는 실물 재단복에 전달한다.
 	-- NPC 표시 전용 속성이며 경제·저장·전투 능력치는 바꾸지 않는다.
 	if outfit and (outfit.gender == "female" or outfit.gender == "male") then
@@ -491,13 +494,13 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 				descendant.Material = Enum.Material.SmoothPlastic
 			elseif string.find(n, "Hand") then
 				-- 손: 기사·도적은 가죽 장갑, 나머지는 맨손
-				local gloved = not eastCitizen and (role == "Knight" or role == "Rogue" or role == "Rogue_Hooded")
+				local gloved = not eastCitizen and not civilianCloth and (role == "Knight" or role == "Rogue" or role == "Rogue_Hooded")
 				descendant.Color = if gloved then trousers:Lerp(Color3.new(0, 0, 0), 0.25) else skin
 				descendant.Material = if gloved then Enum.Material.Leather else Enum.Material.SmoothPlastic
 			elseif string.find(n, "Arm") then
-				if eastCitizen then
+				if eastCitizen or civilianCloth then
 					descendant.Color = jacket
-					descendant.Material = Enum.Material.Fabric
+					descendant.Material = Enum.Material.SmoothPlastic
 				elseif role == "Knight" then
 					descendant.Color = jacket
 					descendant.Material = Enum.Material.Metal
@@ -510,14 +513,14 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 				end
 			elseif string.find(n, "Foot") then
 				descendant.Color = trousers:Lerp(Color3.new(0, 0, 0), 0.4)
-				descendant.Material = if role == "Knight" and not eastCitizen then Enum.Material.Metal else Enum.Material.Leather
+				descendant.Material = if role == "Knight" and not eastCitizen and not civilianCloth then Enum.Material.Metal else Enum.Material.Leather
 			elseif string.find(n, "Leg") then
 				descendant.Color = trousers
-				descendant.Material = if eastCitizen then Enum.Material.Fabric elseif role == "Knight" then Enum.Material.Metal elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
+				descendant.Material = if eastCitizen or civilianCloth then Enum.Material.SmoothPlastic elseif role == "Knight" then Enum.Material.Metal elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
 			elseif string.find(n, "Torso") then
 				-- 윗몸은 겉옷 색, 아랫몸은 조금 어둡게 (허리띠 느낌)
 				descendant.Color = if n == "LowerTorso" then jacket:Lerp(Color3.new(0, 0, 0), 0.22) else jacket
-				descendant.Material = if eastCitizen then Enum.Material.Fabric elseif role == "Knight" then Enum.Material.Metal elseif role == "Barbarian" then Enum.Material.Leather elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
+				descendant.Material = if eastCitizen or civilianCloth then Enum.Material.SmoothPlastic elseif role == "Knight" then Enum.Material.Metal elseif role == "Barbarian" then Enum.Material.Leather elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
 			end
 		end
 	end
@@ -612,7 +615,8 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	if outfit and outfit.hair then
 		pcall(addHair, model, outfit.hair, outfit.hairColor or Color3.fromRGB(60, 42, 30))
 	end
-	if outfit and outfit.skirt then
+	-- 주민은 원통형 대용 치마 대신 기존 R15 하의와 등록 전신복을 보존한다.
+	if outfit and outfit.skirt and not resident then
 		pcall(addSkirt, model, outfit.skirt, outfit.skirtLong)
 	end
 	if outfit and outfit.hat then
@@ -1603,7 +1607,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local hasRegionalTorso = false
 		if citizenResident then
 			for _, item in (swapped or specs) do
-				if item[2] == "UpperTorso" and cultureSlots[item[1]] then hasRegionalTorso = true; break end
+				if item[2] == "UpperTorso" and cultureSlots[item[1]] and residentOuterLayer(item[1]) then hasRegionalTorso = true; break end
 			end
 		end
 		if citizenResident and not hasRegionalTorso then
@@ -1618,7 +1622,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		-- 지역 상의의 실루엣은 장식·소매보다 먼저 표시한다. 기존 부품 수 예산은 바꾸지 않는다.
 		if citizenResident then
 			for index, item in specs do
-				if item[2] == "UpperTorso" and cultureSlots[item[1]] then
+				if item[2] == "UpperTorso" and cultureSlots[item[1]] and residentOuterLayer(item[1]) then
 					if index > 1 then
 						specs = table.clone(specs)
 						table.remove(specs, index)
@@ -2097,6 +2101,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				target.Size.Y * (if belt then 0.38 elseif cuff then 0.36 elseif boot then 0.94 elseif beard then beardFit[2] else spec[4]) / ext.Y,
 				target.Size.Z * (if belt then 1.04 elseif cuff then 1.08 elseif boot then 1.07 elseif beard then beardFit[3] else spec[5]) / ext.Z
 			)
+			-- [지역 상의 맞춤] 원본 전신복을 통째로 숨기지 않고 몸통 피복을 확보한다.
+			if citizenResident and boneName == "UpperTorso" and cultureSlots[assetName] and residentOuterLayer(assetName) then
+				local cover = math.max((target.Size.X + 0.06) / ext.X, (target.Size.Z + 0.06) / ext.Z)
+				local ceiling = math.min(target.Size.X * 1.30 / ext.X, target.Size.Y * 1.60 / ext.Y, target.Size.Z * 1.35 / ext.Z)
+				ratio = math.max(ratio, math.min(cover, ceiling))
+			end
 			-- [헤어 장착 비율] 긴 머리를 머리 높이 한 칸에 압축하면 숱과 폭이 사라진다.
 			-- 실물 헤어는 R15 두상 폭·깊이를 우선 맞추고 머리형에 필요한 아래쪽 길이를 허용한다.
 			-- 원본 메시·R15 관절·모자 부착점은 바꾸지 않고 과도한 머리 길이는 제한한다.
