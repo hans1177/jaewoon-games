@@ -1411,6 +1411,7 @@
      "CardArt/event_bumper_harvest",
      "CardArt/event_canton_system",
      "CardArt/event_cape_colony",
+     "CardArt/event_chart_cape_indian_ocean",
      "CardArt/event_chart_north_america",
      "CardArt/event_chart_oceania",
      "CardArt/event_chart_pacific",
@@ -1598,7 +1599,6 @@
      "CardArt/ui_cardhub_bg_new_world",
      "CardArt/ui_cardhub_bg_southeast_asia",
      "CardArt/ui_chest_epic",
-     "CardArt/ui_chest_legend",
      "CardArt/ui_chest_rare",
      "CardArt/ui_coin_toss",
      "CardArt/ui_departure_practice",
@@ -2688,6 +2688,7 @@
      "Terrain/field_dublin_cranberry",
      "Terrain/field_dublin_potatoes",
      "Terrain/field_dublin_stones",
+     "Terrain/field_falun_mine",
      "Terrain/field_giants_causeway",
      "Terrain/field_gibraltar_rock",
      "Terrain/field_london_chalk",
@@ -2696,6 +2697,7 @@
      "Terrain/field_seville_alhambra",
      "Terrain/field_seville_cathedral",
      "Terrain/field_seville_groves",
+     "Terrain/field_stockholm_mine",
      "Terrain/field_stockholm_skerries",
      "Terrain/field_stockholm_woods",
      "Terrain/field_uppsala_mounds",
@@ -3112,13 +3114,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 29,
-    "RESOLVE_DYNAMIC_SLOT": 1771,
-    "STATIC_REFERENCE_FOUND": 813
+    "RESOLVE_DYNAMIC_SLOT": 1773,
+    "STATIC_REFERENCE_FOUND": 814
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1771,
+   "dynamicPrefixCandidateCount": 1773,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3126,6 +3128,7 @@
     "CardArt/event_chart_",
     "CardArt/item_box_",
     "CardArt/ui_button_",
+    "CardArt/ui_chest_",
     "CardArt/ui_frame_",
     "CardArt/ui_frame_power_",
     "Cargo/",
@@ -3154,7 +3157,7 @@
     },
     "CardArt": {
      "dynamicPrefixCandidateCount": 358,
-     "literalOrPlacementReferenceCount": 269,
+     "literalOrPlacementReferenceCount": 270,
      "unresolvedReferenceCount": 0
     },
     "Cargo": {
@@ -3213,7 +3216,7 @@
      "unresolvedReferenceCount": 0
     },
     "Terrain": {
-     "dynamicPrefixCandidateCount": 122,
+     "dynamicPrefixCandidateCount": 124,
      "literalOrPlacementReferenceCount": 149,
      "unresolvedReferenceCount": 0
     },
@@ -3223,7 +3226,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 813,
+   "literalOrPlacementReferenceCount": 814,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 29,
    "unresolvedReferenceKeys": [
@@ -3261,8 +3264,8 @@
  },
  "registry": {
   "used": 389,
-  "registered": 2613,
-  "unused": 2224
+  "registered": 2616,
+  "unused": 2227
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -3301,7 +3304,7 @@
   "rows": {
    "music_battle": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10708",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10716",
     "explicitDemand": false
    },
    "music_harbor": {
@@ -3336,7 +3339,7 @@
    },
    "music_history_war": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10708",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10716",
     "explicitDemand": false
    },
    "music_market": {
@@ -3411,7 +3414,7 @@
    },
    "music_pirate": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10707",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10715",
     "explicitDemand": false
    },
    "music_quest_defeat": {
@@ -3456,27 +3459,27 @@
    },
    "music_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:29669",
+    "staticReference": "src/StarterPlayer/Game.client.luau:30190",
     "explicitDemand": false
    },
    "music_story_palace": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:29464",
+    "staticReference": "src/StarterPlayer/Game.client.luau:29985",
     "explicitDemand": false
    },
    "music_story_ruins": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10707",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10715",
     "explicitDemand": false
    },
    "music_story_storm": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10708",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10716",
     "explicitDemand": false
    },
    "music_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:29334",
+    "staticReference": "src/StarterPlayer/Game.client.luau:29855",
     "explicitDemand": false
    },
    "music_wonder_nature": {
@@ -3491,7 +3494,7 @@
    },
    "sfx_ambience_storm": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5695",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5703",
     "explicitDemand": false
    },
    "sfx_anchor_lower": {
@@ -3501,12 +3504,12 @@
    },
    "sfx_bell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5722",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5730",
     "explicitDemand": false
    },
    "sfx_boarding_draw": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6640",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6648",
     "explicitDemand": false
    },
    "sfx_boarding_shout": {
@@ -3516,7 +3519,7 @@
    },
    "sfx_boarding_slash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6644",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6652",
     "explicitDemand": true
    },
    "sfx_book_turn": {
@@ -3526,12 +3529,12 @@
    },
    "sfx_buy": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:5380",
+    "staticReference": "src/StarterPlayer/Game.client.luau:5664",
     "explicitDemand": false
    },
    "sfx_cannon": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6616",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6624",
     "explicitDemand": false
    },
    "sfx_cannon_reload": {
@@ -3541,17 +3544,17 @@
    },
    "sfx_card_armor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9168",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9176",
     "explicitDemand": false
    },
    "sfx_card_blade": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6642",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6650",
     "explicitDemand": false
    },
    "sfx_card_chain": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6622",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6630",
     "explicitDemand": false
    },
    "sfx_card_coin": {
@@ -3566,12 +3569,12 @@
    },
    "sfx_card_fire": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6618",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6626",
     "explicitDemand": false
    },
    "sfx_card_magic": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9782",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9790",
     "explicitDemand": false
    },
    "sfx_card_page": {
@@ -3586,22 +3589,22 @@
    },
    "sfx_card_ring": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8562",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8570",
     "explicitDemand": false
    },
    "sfx_card_spell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9802",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9810",
     "explicitDemand": false
    },
    "sfx_card_swing": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6648",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6656",
     "explicitDemand": false
    },
    "sfx_card_volley": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6612",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6620",
     "explicitDemand": false
    },
    "sfx_cargo_drop": {
@@ -3641,7 +3644,7 @@
    },
    "sfx_creak": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5718",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5726",
     "explicitDemand": false
    },
    "sfx_deck_step": {
@@ -3651,12 +3654,12 @@
    },
    "sfx_deck_step_alt": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:25795",
+    "staticReference": "src/StarterPlayer/Game.client.luau:26316",
     "explicitDemand": false
    },
    "sfx_equipment_wear": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6633",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6641",
     "explicitDemand": false
    },
    "sfx_error": {
@@ -3666,7 +3669,7 @@
    },
    "sfx_event_danger": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8910",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8918",
     "explicitDemand": false
    },
    "sfx_event_discovery": {
@@ -3686,37 +3689,37 @@
    },
    "sfx_event_war": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8914",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8922",
     "explicitDemand": false
    },
    "sfx_fanfare": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8562",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8570",
     "explicitDemand": false
    },
    "sfx_gull": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5714",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5722",
     "explicitDemand": false
    },
    "sfx_hit": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8010",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8018",
     "explicitDemand": false
    },
    "sfx_horn": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8904",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8912",
     "explicitDemand": false
    },
    "sfx_metal_clash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8668",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8676",
     "explicitDemand": true
    },
    "sfx_naval_cannon": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8082",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8090",
     "explicitDemand": false
    },
    "sfx_naval_hull_hit": {
@@ -3761,12 +3764,12 @@
    },
    "sfx_rope_pull": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6624",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6632",
     "explicitDemand": false
    },
    "sfx_rope_release": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6614",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6622",
     "explicitDemand": false
    },
    "sfx_sail": {
@@ -3776,12 +3779,12 @@
    },
    "sfx_sail_fabric": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5718",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5726",
     "explicitDemand": false
    },
    "sfx_sell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:5387",
+    "staticReference": "src/StarterPlayer/Game.client.luau:5671",
     "explicitDemand": false
    },
    "sfx_ship_cabin_door": {
@@ -3791,7 +3794,7 @@
    },
    "sfx_skill_evade": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6631",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6639",
     "explicitDemand": false
    },
    "sfx_skill_rapid": {
@@ -3801,7 +3804,7 @@
    },
    "sfx_splash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5712",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5720",
     "explicitDemand": false
    },
    "sfx_story_harbor": {
@@ -3811,7 +3814,7 @@
    },
    "sfx_story_library": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:7288",
+    "staticReference": "src/StarterPlayer/Game.client.luau:7595",
     "explicitDemand": false
    },
    "sfx_story_observatory": {
@@ -3831,7 +3834,7 @@
    },
    "sfx_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:29651",
+    "staticReference": "src/StarterPlayer/Game.client.luau:30172",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
@@ -3851,7 +3854,7 @@
    },
    "sfx_waves": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5696",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5704",
     "explicitDemand": false
    },
    "sfx_wind": {
@@ -4967,22 +4970,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "3fe2ca0c3edcec1141b05de4c447534b9b28bc17cf337ec224537885da6ac1b8",
+       "sha256": "f9152ba747ed78858e1b5bc35e4cceaae71051858a9d06f55583ab4d2011e94a",
        "bytes": 235575
       },
       {
        "name": "rear.png",
-       "sha256": "20ba6e3d669331b141a2e47051feef49955b5418b5141aabaa5f9f4ab02e7348",
+       "sha256": "2d0025e86077f2e21c901ae119c62b05a59ac4329a9f99513c0f1178a6a4c826",
        "bytes": 244280
       },
       {
        "name": "side.png",
-       "sha256": "184db1740714d82a2f9aed40f89a7f8d4264b590711beba52fd663e516e8e416",
+       "sha256": "e3a882c26993593ace6a499870a38158f89134bd0245671c484484fdccb663f3",
        "bytes": 238485
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48976286404",
+     "runId": "48979582866",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4993,19 +4996,31 @@
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "48974409848",
+     "runId": "48979582866",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "8f553377d20888facfd1036ac3e16dcf629f8823",
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "33a8b218a3649f5b9f37d0e525af2dbd26c5c477",
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT"
+     "model": "gemini-3.6-flash",
+     "provider": "gemini:gemini-3.6-flash",
+     "frameSha256": [
+      "a1c89a8d36faae76dc59646de8d535fa771657e193c165a228e939f5bf7ab7c7",
+      "733d2b628f1b05ad016cb4f441cc1e3d325a74a7694b229c494718299cc06fa0",
+      "390894cadbe71b307a732e9630a500dfa4196ef0426b238d51e110bca568308d"
+     ],
+     "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "speciesMatch": true,
+     "mobileGeometryWithinBudget": false
     },
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
@@ -5049,22 +5064,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "5f2b2cc4e7aed1d3130c72e2ee58ea95b3b4eaf4d8d47d079d51ce916e1bf59b",
+       "sha256": "f613005b03d56ba8adc5ecf1cd209f31a15ede7efa7c8135e6087c3f7b4ba071",
        "bytes": 241401
       },
       {
        "name": "rear.png",
-       "sha256": "e8764cd2425853096c0979354e67fcac80d8a7652df6f74aa6b1839540586321",
+       "sha256": "4edceff8d9be0ade7e0e30e6fff3ba278c9fd985d4ed2dad5e4c7cb6be56d8a1",
        "bytes": 240486
       },
       {
        "name": "side.png",
-       "sha256": "2dea9a707da3c210c740b0bc69e6cdfd34a95d70bbc5d708a082e270ced13b16",
+       "sha256": "f8e1318344dcef1f8fe9ff736770610949831231606633cc2831b07cc72f9bbf",
        "bytes": 240364
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48976286404",
+     "runId": "48979582866",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5072,7 +5087,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "8f553377d20888facfd1036ac3e16dcf629f8823",
+     "sourceRevision": "826d1b2619c1ab87095ea2aa60ed79386b64373d",
      "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5120,22 +5135,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "a23857213ece3fb126676481aaaf4f77a26735672a0f01cfed53ca9f261d4c1c",
-       "bytes": 231911
+       "sha256": "4e657c0678853d221c5a0b9f2b983eb9157492cd69603c63b8d6961f4f492abc",
+       "bytes": 231953
       },
       {
        "name": "rear.png",
-       "sha256": "8924a4e855999e21304819c034f424ce0c80b048b96b8c00602c7cbc4c6638a8",
-       "bytes": 235602
+       "sha256": "e0a7929b2f0269faa450df98dc0a90aa5d683cec1180c31a452c834213d9ef7e",
+       "bytes": 235713
       },
       {
        "name": "side.png",
-       "sha256": "9ec67c1ba4b20ef2e1b7891ae7273f875e2078c8e0507f22cb630057a339282a",
-       "bytes": 231779
+       "sha256": "15a2c0b82e55ba37c0541df1fc1f35efa7df45ea94cce4e47fd8c7a1358f2396",
+       "bytes": 231825
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48974409848",
+     "runId": "48979582866",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5261,22 +5276,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "c4c4cc1ece3d97772bf63075270fa84ac7b4d6d606028c5c11ce825cdc1a69e0",
+       "sha256": "d6df02f3af1bab45ece9d44b87154ac8684debf7e2030233e927c141cf2f16ad",
        "bytes": 245616
       },
       {
        "name": "rear.png",
-       "sha256": "c83ad2dd5798d91bf69d350702118b2c1ae1d24bca8171f21dcbc0f5f7036216",
+       "sha256": "20c79df22edf4a4615167304d8be48f131cd877950ee9a76bf75c11fe55d1ab2",
        "bytes": 239317
       },
       {
        "name": "side.png",
-       "sha256": "6ef3d8e4d7ce5f0a7b00a7d636c781294f4c9336d55f61732dd7f522ef8d8622",
+       "sha256": "bc58898ce9729c6f3ac8aae5c7ac2d7949bb68ac3b748dbfccaa843369947d35",
        "bytes": 239532
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48976286404",
+     "runId": "48977537599",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5292,22 +5307,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "871793e6704d587ca936da2ab4981fb566254ac3f8638781137b023fe9e7feca",
+       "sha256": "372b0e0dff2992852a0e1a3da453095dde329ea712682484a15bf47b3f3915aa",
        "bytes": 259642
       },
       {
        "name": "rear.png",
-       "sha256": "5d7f3e23176c4e964f64aa143672bb4ed580d592dcf7ce3f28a72b9a8169278c",
+       "sha256": "187d8e06f011f549bb861b8132b7d70a977daf69d92bd7ed37b96371200c9838",
        "bytes": 250792
       },
       {
        "name": "side.png",
-       "sha256": "3388bb8b117e84626ffafb6ce82526b0941ad4e620db64542e9e176d6f0f92c9",
+       "sha256": "6f5b70321404ad68d8ec5afa12f8a38c33b12c06b6434c7a61cf7cbd720729fa",
        "bytes": 249441
       }
      ],
      "originalPreserved": true,
-     "runId": "48976286404",
+     "runId": "48977537599",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5315,18 +5330,18 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "dfa30e5553994f08c8e1b541508dc580daee3987",
+     "sourceRevision": "33a8b218a3649f5b9f37d0e525af2dbd26c5c477",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "model": "gemini-3.8-flash",
-     "provider": "gemini:gemini-3.8-flash",
+     "model": "gemini-3.6-flash",
+     "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "2c7a096093e946b31ee35a13eb02cfb4372f36946d9f3afb768d8fed71e870cd",
-      "c65922e7566a61e5f6d42b50f9234d2c20b442e0dc8c191e711c1d9a4d22fa30",
-      "be23313e91a6376e63db5902c64410a046b425d9fceaaa135594ea8f1efa5cdc"
+      "d6df02f3af1bab45ece9d44b87154ac8684debf7e2030233e927c141cf2f16ad",
+      "20c79df22edf4a4615167304d8be48f131cd877950ee9a76bf75c11fe55d1ab2",
+      "bc58898ce9729c6f3ac8aae5c7ac2d7949bb68ac3b748dbfccaa843369947d35"
      ],
-     "responseSha256": "dba6ebcf4315e0370c04091555aa48ca2510dcf41e5b58237759d6af3af180dc",
+     "responseSha256": "1d92a779a5ad779a3b0598e1d2177632759ee760c51157c7b3701962eb4df76c",
      "contentSafe": true,
      "silhouetteClear": true,
      "uncertain": false,
@@ -5334,17 +5349,31 @@
      "mobileGeometryWithinBudget": false
     },
     "lastQualityComparison": {
-     "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-     "sourceRevision": "8f553377d20888facfd1036ac3e16dcf629f8823",
+     "state": "QUALITY_COMPARISON_REPAIR_REQUIRED",
+     "sourceRevision": "33a8b218a3649f5b9f37d0e525af2dbd26c5c477",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429
-     ]
+     "provider": "gemini:gemini-3.6-flash",
+     "sourceFrameSha256": [
+      "d6df02f3af1bab45ece9d44b87154ac8684debf7e2030233e927c141cf2f16ad",
+      "20c79df22edf4a4615167304d8be48f131cd877950ee9a76bf75c11fe55d1ab2",
+      "bc58898ce9729c6f3ac8aae5c7ac2d7949bb68ac3b748dbfccaa843369947d35"
+     ],
+     "candidateFrameSha256": [
+      "372b0e0dff2992852a0e1a3da453095dde329ea712682484a15bf47b3f3915aa",
+      "187d8e06f011f549bb861b8132b7d70a977daf69d92bd7ed37b96371200c9838",
+      "6f5b70321404ad68d8ec5afa12f8a38c33b12c06b6434c7a61cf7cbd720729fa"
+     ],
+     "responseSha256": "1d92a779a5ad779a3b0598e1d2177632759ee760c51157c7b3701962eb4df76c",
+     "speciesPreserved": true,
+     "silhouettePreserved": false,
+     "materialsPreserved": false,
+     "visibleQualityImproved": false,
+     "contentSafe": true,
+     "uncertain": false
     },
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
@@ -114796,9 +114825,9 @@
    "siteCount": 592,
    "questBriefCount": 37,
    "planned": 673,
-   "registeredModelRights": 73,
-   "heldUnverified": 69,
-   "missingOriginal": 531,
+   "registeredModelRights": 75,
+   "heldUnverified": 68,
+   "missingOriginal": 530,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
    "seas": [
@@ -117702,9 +117731,9 @@
     {
      "siteId": "falun_mine",
      "assetKey": "Terrain/field_falun_mine",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "freetown_peninsula",
@@ -119102,9 +119131,9 @@
     {
      "siteId": "stockholm_mine",
      "assetKey": "Terrain/field_stockholm_mine",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "stockholm_runes",
@@ -122176,134 +122205,6 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
-    "name": "field_stockholm_mine",
-    "sceneKind": "Terrain",
-    "targets": [
-     "Terrain/field_stockholm_mine"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_stockholm_mine.glb",
-    "directModel": true,
-    "modelMembers": [
-     {
-      "member": "gobkit-free-field_stockholm_mine.glb",
-      "format": "GLB",
-      "bytes": 16264,
-      "sha256": "f406c24ecb5d227f03db42c70b2a5fb8ea8c95c9eba832b251085de8f0708ff4"
-     }
-    ],
-    "sourceSha256": "f406c24ecb5d227f03db42c70b2a5fb8ea8c95c9eba832b251085de8f0708ff4",
-    "bytes": 16264,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://gobkit.com/freebies/environment/TreeLow004.glb",
-    "licenseEvidenceUrl": "https://gobkit.com/api/free",
-    "geometry": {
-     "triangles": 34,
-     "jointCount": 0,
-     "animationCount": 0,
-     "mobileGeometryWithinBudget": false,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "regionalAdaptationRequired": true,
-    "sourceRole": "treelow_004",
-    "sourceProvenanceVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "f406c24ecb5d227f03db42c70b2a5fb8ea8c95c9eba832b251085de8f0708ff4",
-     "triangles": 34,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "306da21a2f2d29cced4a811d47513c2443260a1e2bce89b59cc8b48cbddd8a39",
-       "bytes": 214803
-      },
-      {
-       "name": "rear.png",
-       "sha256": "510979660141ee7e540e06e51325c7cdbdb8acd84c4c1303433e3f1c4e062ba9",
-       "bytes": 212590
-      },
-      {
-       "name": "side.png",
-       "sha256": "758fc01da6494eaf1216bfca64b7a958fc5566140a7c119790af24c40cc6aad4",
-       "bytes": 213453
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "nativeImageCheck": {
-      "state": "MEASURED_NOT_SEMANTIC",
-      "frames": [
-       {
-        "name": "front.png",
-        "sha256": "306da21a2f2d29cced4a811d47513c2443260a1e2bce89b59cc8b48cbddd8a39",
-        "mean": 108.152,
-        "contrast": 13.413,
-        "flat": 0.9028,
-        "flag": "",
-        "colorSignature": "00000201010101020201010101ef03000000000000000000000000000000000000000001010101020102010101ef03000000000000000000000000000000000000010301020101010101010101ee030000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f715a5c716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706a4d4c6b706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f72525a474e736f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71653152391e56726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d33314c32191760716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71611a3449321f3867706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c5456413e6372706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f72734a426f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70675b4460706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "rear.png",
-        "sha256": "510979660141ee7e540e06e51325c7cdbdb8acd84c4c1303433e3f1c4e062ba9",
-        "mean": 107.773,
-        "contrast": 15.403,
-        "flat": 0.9028,
-        "flag": "",
-        "colorSignature": "01010101010201010100010001ef03000000000000000000000000000000000000010101020101010100010101ef03000000000000000000000000000000000001030201010101010100000001ef030000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f725451726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f3d316a706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f725c3b2249736f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716432391d1b68706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7067273232150634726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7065434d2e161d2367706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7072723a336f6e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f72443a6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70654a365d716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "side.png",
-        "sha256": "758fc01da6494eaf1216bfca64b7a958fc5566140a7c119790af24c40cc6aad4",
-        "mean": 108.454,
-        "contrast": 12.768,
-        "flat": 0.9028,
-        "flag": "",
-        "colorSignature": "00010101010101010101010101ef04000000000000000000000000000000000000000001010101010101010101ef04000000000000000000000000000000000000010202010101010101010101ee040000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706965706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7157456f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706b4a3756726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f715654392b6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70684165351248736f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71453c6d37131665706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70672c435a3e4d4d67706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d67704e437472706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70715f52716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706b534064706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6d6d6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       }
-      ],
-      "semanticVerified": false,
-      "registrationApproved": false,
-      "referenceComparison": [],
-      "learningScope": "PIXEL_REFERENCE_ONLY"
-     },
-     "runId": "47156180976",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "e1d97a845ae770d840373c96e3da305d2a1d2279",
-     "sourceMemberSha256": "f406c24ecb5d227f03db42c70b2a5fb8ea8c95c9eba832b251085de8f0708ff4",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "model": "gemini-3.6-flash",
-     "provider": "gemini:gemini-3.6-flash",
-     "frameSha256": [
-      "306da21a2f2d29cced4a811d47513c2443260a1e2bce89b59cc8b48cbddd8a39",
-      "510979660141ee7e540e06e51325c7cdbdb8acd84c4c1303433e3f1c4e062ba9",
-      "758fc01da6494eaf1216bfca64b7a958fc5566140a7c119790af24c40cc6aad4"
-     ],
-     "responseSha256": "69fb11f852e9090ae5141b4b68ea9c2d8542f957c52b0f2c3ba54ac7cc9b2854",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "subjectMatch": true,
-     "targetAssetKey": "Terrain/field_stockholm_mine",
-     "regionalAdaptationRequired": true,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY",
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
-   },
-   {
     "name": "field_survey_14",
     "sceneKind": "Terrain",
     "targets": [
@@ -124432,20 +124333,20 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "48976286404",
+   "runId": "48979582866",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
-    "runId": "48975598445",
-    "sourceRevision": "dfa30e5553994f08c8e1b541508dc580daee3987",
+    "runId": "48976351586",
+    "sourceRevision": "2aaad5eaec27d95b8044ed767b683c6ad6e91dfe",
     "missingLandmarkKeys": [],
     "missingAssetKeys": [],
     "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "japan_house_1": "NO_CC0_DATASET_MATCH",
-    "korea_house_1": "NO_CC0_DATASET_MATCH",
-    "italy_house_1": "NO_CC0_DATASET_MATCH"
+    "italy_house_1": "NO_CC0_DATASET_MATCH",
+    "france_house_1": "NO_CC0_DATASET_MATCH",
+    "hanse_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,

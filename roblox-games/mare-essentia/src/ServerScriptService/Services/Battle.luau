@@ -334,7 +334,8 @@ return function(D, S)
 			S.Boss.settlePending(state, pb, msgs)
 		else
 			settle(state, msgs, pb)
-			if pb.cardAcquisitionId and S.Quest.recordCardNaval(state, pb) then
+			if pb.localBountyId then S.Harbor.recordBountyHunt(state,pb) end
+			if pb.cardAcquisitionId and S.Quest.recordCardNaval(state,pb) then
 				table.insert(msgs, "카드 획득 항로 · 해전 완료")
 			end
 			if pb.job and pb.winner == "a" then
@@ -382,6 +383,15 @@ return function(D, S)
 	function handlers.Hunt(state, p, ctx)
 		local kind = if type(p) == "table" then p.kind else nil
 		local acquisition = if type(p) == "table" then p.cardAcquisitionId else nil
+		local bountyId=type(p)=="table" and p.bountyId
+		if bountyId and (acquisition~=nil or state.pendingBattle or state.war or not S.Harbor.bountyHuntReady(state,bountyId)) then
+			return false,"이 항구 게시판의 출격 대상이 아니에요"
+		end
+		local huntQuestId=type(p)=="table" and p.questId
+		local huntQuest=type(huntQuestId)=="string" and D.Quests.ById[huntQuestId]
+		if huntQuestId~=nil and huntQuestId~=false and (bountyId or acquisition~=nil or state.pendingBattle or state.war or not S.Quest.readyForAction(state,huntQuest,"hunt")) then
+			return false,"이야기의 출격 장소와 앞 단계부터 확인해 주세요"
+		end
 		if acquisition ~= nil and (state.pendingBattle or state.war or not S.Quest.cardNavalRoute(state, acquisition, kind)) then
 			return false, "지정 해전이 아니거나 다른 해전이 진행 중이에요"
 		end
@@ -395,8 +405,10 @@ return function(D, S)
 			return false, "선체가 너무 손상됐어요. 수리가 필요해요"
 		end
 		local msgs = {}
-		S.State.advanceDays(state, 1)
-		encounter(state, ctx, msgs, true, if kind then { huntKind = kind, cardAcquisitionId = acquisition } else nil)
+		if huntQuest then S.Quest.beginAction(state,huntQuest,"hunt") end
+		S.State.advanceDays(state,1)
+		encounter(state,ctx,msgs,true,if kind then {huntKind=kind,cardAcquisitionId=acquisition} else nil)
+		if bountyId then S.Harbor.beginBountyHunt(state,bountyId,state.pendingBattle) end
 		return true, table.concat(msgs, "\n")
 	end
 
@@ -468,8 +480,8 @@ return function(D, S)
 		if state.ship.hull < S.State.shipDef(state).hull * 0.6 then
 			return "선체를 수리한 뒤 나서세요 (60% 이상 필요)"
 		end
-		if def.questOnly and not state.quests.active[def.questOnly] then
-			return "이야기를 진행해야 열리는 작전이에요"
+		if def.questOnly and not S.Quest.readyForAction(state,D.Quests.ById[def.questOnly],"war") then
+			return "이야기의 앞 단계와 출전 장소 조건을 확인해 주세요"
 		end
 		if def.portId and state.portId ~= def.portId then
 			return (if def.questOnly then "이야기 작전 출전 장소: " else "작전 출전 장소: ") .. D.Ports.Ports[def.portId].name
@@ -505,7 +517,15 @@ return function(D, S)
 		if block then
 			return false, block
 		end
-		state.war = { id = def.id, wave = 1 }
+		local questId=type(p.questId)=="string" and p.questId or def.questOnly
+		if questId then
+			local q=D.Quests.ById[questId]
+			if not q or (q.warId~=def.id and not (q.regionId and q.regionId==def.region))
+				or (def.questOnly and questId~=def.questOnly) or not S.Quest.beginAction(state,q,"war") then
+				return false,"지금 이어갈 이야기의 정확한 해상 작전이 아니에요"
+			end
+		end
+		state.war={id=def.id,wave=1}
 		local msgs = { string.format("대규모 해전 의뢰 '%s' 출전! (1/%d파도)", def.name, #def.waves) }
 		S.State.advanceDays(state, 1)
 		encounter(state, ctx, msgs, true, def.waves[1])

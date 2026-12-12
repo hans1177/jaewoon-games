@@ -29,6 +29,7 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 	S.Research = require(script.Parent.Research)(D, S)
 	S.Knowledge = require(script.Parent.Knowledge)(D, S)
 	S.ScholarMail = require(script.Parent.ScholarMail)(D, S)
+	S.ScholarResearch = require(script.Parent.ScholarResearch)(D, S)
 	S.History = require(script.Parent.History)(D, S)
 	S.Stock = require(script.Parent.Stock)(D, S)
 	S.People = require(script.Parent.People)(D, S)
@@ -75,7 +76,7 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 				local ok, msg = fn(state, p, ctx)
 				if ok then
 					local extra = {}
-					S.Quest.offer(state, extra, "이야기를 나누다 의뢰를 받았다", if type(p) == "table" and type(p.companionId) == "string" then p.companionId else nil)
+					S.Quest.offer(state, extra, "이야기를 나누다 단서를 들었다", if type(p) == "table" and type(p.companionId) == "string" then p.companionId else nil)
 					if #extra > 0 then
 						msg = (if msg and msg ~= "" then msg .. "\n" else "") .. table.concat(extra, "\n")
 					end

@@ -10,7 +10,7 @@ local CardSymbols = require(script.Parent:WaitForChild("CardSymbols"))
 local Gallery = {}
 
 local TIER_COLOR = { Color3.fromRGB(176, 112, 62), Color3.fromRGB(196, 202, 212), Color3.fromRGB(238, 196, 84) }
-local CONT_NAME = { eu = "유럽", ea = "동아시아", me = "중동", nw = "신대륙", af = "아프리카", sa = "동남아", lo = "미지의 땅" }
+local CONT_NAME = { eu = "유럽", ea = "동아시아", me = "중동", nw = "신대륙", af = "아프리카", sa = "동남아", lo = "중립" }
 -- [지역 카드] 전투판과 덱 편집기가 공유하는 자산 키, 실제 카드 ID는 유지.
 local REGION_FRAME = CardTheme.regionFrames
 local FILTERS = {
@@ -19,7 +19,7 @@ local FILTERS = {
 	{ id = "hero", text = "영웅" },
 	{ id = "special", text = "특수" },
 	{ id = "eu", text = "유럽" }, { id = "ea", text = "동아시아" }, { id = "me", text = "중동" },
-	{ id = "nw", text = "신대륙" }, { id = "af", text = "아프리카" }, { id = "sa", text = "동남아" }, { id = "lo", text = "미지의 땅" },
+	{ id = "nw", text = "신대륙" }, { id = "af", text = "아프리카" }, { id = "sa", text = "동남아" }, { id = "lo", text = "중립" },
 }
 local PAGE = 48
 local state = { filter = "owned", page = 1 }

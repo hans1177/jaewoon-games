@@ -884,6 +884,7 @@ local function onInvoke(player, action, payload)
 	end
 
 	local previousCheckpoint = if action == "FieldCheckpoint" then state.stats.fieldCheckpoint else nil
+	local questEvidence=S.Quest.actionEvidence(state,action)
 	local ok, success, message, fieldRunId, fieldEncounter = pcall(handler, state, payload, ctx)
 	if not ok then
 		warn("[Core] handler error:", action, success)
@@ -923,8 +924,9 @@ local function onInvoke(player, action, payload)
 		if QUEST_WATCH[action] then
 			S.Quest.autoDeliver(state, extra)
 		end
-		-- 도감 발견·항구 방문·연구는 퀘스트를 수락하지 않아도 자동으로 보고하고 보상을 준다
-		S.Quest.autoReport(state, extra)
+		-- A genuine successful action may complete eligible progress; requests
+		-- that only display content do not create quest state or rewards.
+		S.Quest.autoReport(state,extra,action,questEvidence)
 		if #extra > 0 then
 			message = (message and message ~= "" and (message .. "\n") or "") .. table.concat(extra, "\n")
 		end
