@@ -1,0 +1,219 @@
+{
+ "sourceRevision": "f5bb4cc6d49f6ee25fc1b893f3717f1ffc593a2e",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "VILLAGER_TRACKED_CAMERA_READY\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "built true nil\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "villager=1 pick=-660, 3.3717029094696045, 4.5\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:body\ntext"
+  },
+  {
+   "step": 7,
+   "capture": "vil_1_0",
+   "files": 1
+  }
+ ],
+ "errors": [
+  "step8:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] ssistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:10: VILLAGER_FACE_FRONT_LAYER_COUNT:classic_decal:1 | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 8,
+   "type": "luau",
+   "context": "Client",
+   "signature": "VILLAGER_FACE_FRONT_LAYER_COUNT",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:10: VILLAGER_FACE_FRONT_LAYER_COUNT:classic_decal:1 | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35002
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 111
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 12635
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 9008
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 965
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 1204
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 1881
+  },
+  {
+   "step": 7,
+   "type": "capture",
+   "elapsedMs": 5622
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 7237
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 410,
+  "completedSteps": 9,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 96,
+  "capturedFrames": 1,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 8,
+  "type": "luau",
+  "elapsedMs": 1403,
+  "context": "Client",
+  "lastScreenshot": "vil_1_0",
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": false,
+    "error": "MCP timeout: tools/call"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-17124",
+  "sourceRevision": "f5bb4cc6d49f6ee25fc1b893f3717f1ffc593a2e",
+  "startedAt": "2026-12-12T15:42:51.245Z",
+  "endedAt": "2026-12-12T15:44:05.651Z",
+  "durationSeconds": 74.35,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "29720/1487",
+  "bytes": 5358103,
+  "sha256": "248e0a0e3e66fd5d5fbd43588131484ef476bb7d1ed511879f3ec73cd5f59137",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.739
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.741
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.852
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 48.487
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 57.495
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 58.46
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 59.664
+   },
+   {
+    "step": 7,
+    "type": "capture",
+    "name": "vil_1_0",
+    "seconds": 61.545
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 67.169
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "VILLAGER_FACE_FRONT_LAYER_COUNT",
+    "count": 1,
+    "steps": [
+     8
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 401,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
