@@ -3432,6 +3432,19 @@ function FieldScene.start(opts)
 	end
 	-- [항구별 실제 원경] 마을의 181개 항구 경관 정본을 그대로 사용한다.
 	-- 전용 역사 원본이 등록되지 않았으면 원본으로 사칭하지 않는다. 기존 승인 경관만 표시.
+	if questTerrain == "mine" and opts.siteId == "stockholm_mine" and AssetIds["Terrain/field_stockholm_mine"] then
+		-- 광산은 야외 항구 원경과 지반을 공유하지 않는다. 기존 광산 바닥의 좌후방에만 원본을 배치한다.
+		local backdrop = ORIGIN + Vector3.new(-half * 0.73, 100, -half * 0.78)
+		local hit = workspace:Raycast(backdrop, Vector3.new(0, -140, 0), groundRay)
+		if hit then
+			local entry = { "Terrain", "field_stockholm_mine", if visualMobile then 38 else 48, nil, nil, false }
+			entry.position, entry.band = hit.Position, "far"
+			entry.horizon, entry.briefBackdrop = true, true
+			stageFeature(entry)
+		else
+			folder:SetAttribute("FieldBriefBackdropGroundMissing", "field_stockholm_mine")
+		end
+	end
 	if questTerrain ~= "mine" then
 		local signature = opts.portScenery
 		-- 모듈 직접 호출(Studio 등)도 동일한 마을 표만 참조한다. 게임 진입 경로의 전달값 우선.
