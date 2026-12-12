@@ -2040,10 +2040,15 @@
      "Menu/vfx_smoke",
      "Menu/vfx_spark",
      "Menu/view",
+     "Monsters/boss_g27",
+     "Monsters/boss_g32",
      "Monsters/boss_g47",
      "Monsters/boss_g48",
      "Monsters/demon",
      "Monsters/ghost",
+     "Monsters/giant_chief",
+     "Monsters/jungle_beast",
+     "Monsters/ruin_guardian",
      "Monsters/skeleton-mage",
      "Monsters/skeleton-warrior",
      "Monsters/umibozu_apparition",
@@ -3177,13 +3182,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 31,
-    "RESOLVE_DYNAMIC_SLOT": 1834,
+    "RESOLVE_DYNAMIC_SLOT": 1839,
     "STATIC_REFERENCE_FOUND": 624
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1834,
+   "dynamicPrefixCandidateCount": 1839,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3250,7 +3255,7 @@
      "unresolvedReferenceCount": 0
     },
     "Monsters": {
-     "dynamicPrefixCandidateCount": 7,
+     "dynamicPrefixCandidateCount": 12,
      "literalOrPlacementReferenceCount": 0,
      "unresolvedReferenceCount": 0
     },
@@ -3325,20 +3330,14 @@
  },
  "registry": {
   "used": 382,
-  "registered": 2489,
-  "unused": 2107
+  "registered": 2494,
+  "unused": 2112
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_panda.glb",
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_seagull.glb",
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_whale.glb",
-  "roblox-games/mare-essentia/assets/inbox/Monsters/boss_g27.glb",
-  "roblox-games/mare-essentia/assets/inbox/Monsters/boss_g32.glb",
-  "roblox-games/mare-essentia/assets/inbox/Monsters/giant_chief.glb",
-  "roblox-games/mare-essentia/assets/inbox/Monsters/jungle_beast.glb",
-  "roblox-games/mare-essentia/assets/inbox/Monsters/ruin_guardian.glb",
-  "roblox-games/mare-essentia/assets/inbox/Monsters/siren.glb",
   "roblox-games/mare-essentia/assets/inbox/ShipArt/.gitkeep",
   "roblox-games/mare-essentia/assets/inbox/Town/quaternius-building1-small.glb",
   "roblox-games/mare-essentia/assets/inbox/Town/quaternius-building2-large.glb",
@@ -5066,22 +5065,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "71cfc16731d14e4c258216cc7d298a949c20143646f983dd1286672617e2f1b5",
-       "bytes": 241317
+       "sha256": "d9b587d599f79ee473aca9595bed0c8c395c13fedd3aa6bb7adaf3cf01a53f71",
+       "bytes": 241401
       },
       {
        "name": "rear.png",
-       "sha256": "881b02d70ee84a54ff03323998bde613fb8f0b820aef22d9b47a1dcc699bdaca",
-       "bytes": 240396
+       "sha256": "5265a4c3feb73fc6f3f03228fc522a73b57dca5135e84e276dec31ea4f30cae6",
+       "bytes": 240486
       },
       {
        "name": "side.png",
-       "sha256": "2c0ac4282b091e2b6c67ceb64c105f71c287ff2730b02e20a5a53c5c00265b68",
-       "bytes": 240275
+       "sha256": "076d63420b7b4767f996f61a3a9329160e881d4cdb7956931718570c74aa978d",
+       "bytes": 240364
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48907159187",
+     "runId": "48908853699",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5089,7 +5088,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "3872ba6a39c9e918bca642e741f13c9b0225db22",
+     "sourceRevision": "3daf2d19b0954b049ce9e9bcc12ed0c33642109c",
      "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5104,18 +5103,18 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "1dc3cbf2e77fe9aba12a8fbe04ceb04b504142198df41609e055848c5d280868",
-       "bytes": 241317
+       "sha256": "aebb30343ccf5290d9b2449eb81e46f1ecdd5b72fee349e2ef2a29dc1931a5bc",
+       "bytes": 241401
       },
       {
        "name": "rear.png",
-       "sha256": "0a96d37655e7dfc48b3a6f01dbaf6befc66a07fcd1ede762ab0bd5286944680a",
-       "bytes": 240396
+       "sha256": "8ad61d33cbe24ee251e7d32578e692767ee29f21d3692149fa380259f8acc944",
+       "bytes": 240486
       },
       {
        "name": "side.png",
-       "sha256": "ba08fafd8184b42da40895f1a7602624fca6e07499a0894d73783e4da848759f",
-       "bytes": 240275
+       "sha256": "145bfb4d489281353dec69404d523042815f294ef5be9c093c5e13d4daf25b4d",
+       "bytes": 240364
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
@@ -5126,7 +5125,7 @@
     },
     "sourceVisualLastAttempt": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "3872ba6a39c9e918bca642e741f13c9b0225db22",
+     "sourceRevision": "3daf2d19b0954b049ce9e9bcc12ed0c33642109c",
      "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5314,22 +5313,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "9fc1692750f1a6f8735f42d515f70403e62d8ead85bbe26e3ef6771042a35624",
-       "bytes": 245569
+       "sha256": "894b46c1db53eb746515946cf68d3a87224e204b1fa887369831157a583b570b",
+       "bytes": 245616
       },
       {
        "name": "rear.png",
-       "sha256": "0a72651bfcdafb334a2206a2cd04f01f25c212bd66df18a57995a98c6ce84bc1",
-       "bytes": 239321
+       "sha256": "57459e0c5b97724f0817cd3a4ca499173a193d41e236ada6857786ff443e078c",
+       "bytes": 239317
       },
       {
        "name": "side.png",
-       "sha256": "eb1135faf5a3703986009516ec6cfe42c9c222fb66fec45b831dddfaf751a840",
-       "bytes": 239464
+       "sha256": "71fddbc6deb6a5a05efc580cf1fa4eef26d203b1ffaf8085b7ee23dbb3cf313b",
+       "bytes": 239532
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48907159187",
+     "runId": "48908853699",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5345,22 +5344,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "f581bd3da895103c880d904e70eb3c811cc218673169cb6737c22cb8cee49a43",
-       "bytes": 259582
+       "sha256": "8af1e710d8e03e79957fe6a1938b86a881a2fc725c1c966e39c8a0277a000db8",
+       "bytes": 259642
       },
       {
        "name": "rear.png",
-       "sha256": "9c264cd81ea0fa03bac080f98ff45ac2f7220e40349ab6683b760edc6f0e1bd3",
-       "bytes": 250733
+       "sha256": "53378866cc5665a61dbd79949f1adfa30463d4f1e399dff88f3007b1d28d4ee5",
+       "bytes": 250792
       },
       {
        "name": "side.png",
-       "sha256": "fd722224a1147844decf94fd268a96f51cc5e3444e8c3fdad3ab32f3bdf03e00",
-       "bytes": 249364
+       "sha256": "de90f0491f23db94b7099cb90ac4967ace8c96a24aae352e0cbd2a1820acb05e",
+       "bytes": 249441
       }
      ],
      "originalPreserved": true,
-     "runId": "48907159187",
+     "runId": "48908853699",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5388,7 +5387,7 @@
     },
     "lastQualityComparison": {
      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-     "sourceRevision": "60340d4836ec9fa8dcbf92154fe83bbda896db64",
+     "sourceRevision": "d6432b2016cac7fb901be3d436887fefe19a02e2",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
      "registrationApproved": false,
@@ -5408,18 +5407,18 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "65661d8d69b717a743e4f8e3ab0fb46d193b84bf350e75e7f8cde43c4241208e",
-       "bytes": 245569
+       "sha256": "e8d93e35086e53f315619c55b48e696217a84216a8c16ad99422f968cb7c55f0",
+       "bytes": 245616
       },
       {
        "name": "rear.png",
-       "sha256": "0fcfe53c0d2ccbc5ecd758e65fc4896a8cd44c50618881a7eada9b88789fc8a9",
-       "bytes": 239321
+       "sha256": "902d8f3a03b9697ac0e6dce05c8d87f5c01d76a7d42aed53d4c68548ea45f224",
+       "bytes": 239317
       },
       {
        "name": "side.png",
-       "sha256": "c2da69eefd3e697bf8cc65f105baa337f068a5ff90deaf5ae067f918b3a8c279",
-       "bytes": 239464
+       "sha256": "1c44f042ab2c05757dab808c45e1095be2d460854d2732d0d119ead4a3c36cc7",
+       "bytes": 239532
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
@@ -5446,23 +5445,23 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "18b4b0313213ff0d19cd525733283fb6bae9bd6e99f107a48e989a837d015ca8",
-       "bytes": 259582
+       "sha256": "7486b0208c4a165d319a93e1a533a151e91550d97859fcc7a2f7b9cd359b5ed8",
+       "bytes": 259642
       },
       {
        "name": "rear.png",
-       "sha256": "fae2315b4bc24f50ec1ec14749f4109ff07dc6a1f7a8225fa5b5724f70e65af0",
-       "bytes": 250733
+       "sha256": "69c9609533b4d2098a7fcd7ccce80822e80292996d0aa2225316a38c380d3c93",
+       "bytes": 250792
       },
       {
        "name": "side.png",
-       "sha256": "de007a416496455ff49d88ceec47506b8783ef8339e6557020551dbc22a9cc8e",
-       "bytes": 249364
+       "sha256": "f077d7315902919a7dfa0b12a9ed0dfcd45074d25e46b9f7b381d8e64087610e",
+       "bytes": 249441
       }
      ],
      "comparison": {
       "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-      "sourceRevision": "3872ba6a39c9e918bca642e741f13c9b0225db22",
+      "sourceRevision": "3daf2d19b0954b049ce9e9bcc12ed0c33642109c",
       "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
       "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
       "registrationApproved": false,
@@ -5476,7 +5475,7 @@
     },
     "sourceVisualLastAttempt": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "3872ba6a39c9e918bca642e741f13c9b0225db22",
+     "sourceRevision": "3daf2d19b0954b049ce9e9bcc12ed0c33642109c",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6842,22 +6841,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "45633c70d0e400f779ce5e9fe7a745071695e4f5b22e89928373cce57acc640d",
-       "bytes": 240039
+       "sha256": "c605d68f7fe03616e70d49df91d28cb3a916567cbf328171e994739c1581a29c",
+       "bytes": 240107
       },
       {
        "name": "rear.png",
-       "sha256": "b6bd86bf2ffd0f4a5ff0055f9825c5678dace6a96f0a9392b1d89dff2fc5515a",
-       "bytes": 247562
+       "sha256": "dc2108c75bff7a4beb7a7ce24d3b92b5b0855daa55ea077032cfad18821b46ac",
+       "bytes": 247597
       },
       {
        "name": "side.png",
-       "sha256": "93b6330abce0636b5d112ad03dad6515f8d1b767738e7c0813ce54be21f8f935",
-       "bytes": 240841
+       "sha256": "5aa0a3c132f17ccf027a0d9328b9c43ba023b334c52270e74f14a3fbaed40b14",
+       "bytes": 240950
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48907159187",
+     "runId": "48908853699",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6865,7 +6864,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "3872ba6a39c9e918bca642e741f13c9b0225db22",
+     "sourceRevision": "3daf2d19b0954b049ce9e9bcc12ed0c33642109c",
      "sourceMemberSha256": "41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6880,18 +6879,18 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "8d0d0b2f62585ec9ffa9cdbea85325521427293b1f44598c65d1809c2e8913b0",
-       "bytes": 240039
+       "sha256": "018b701f190d15f5a780016f01bbb7d2b319e679b0eb8467851c157b4417b726",
+       "bytes": 240107
       },
       {
        "name": "rear.png",
-       "sha256": "eaf4d57177d9fc67c9caf82db96476ce6fed099f7cc5fef9ae4064c43f0b2c2f",
-       "bytes": 247562
+       "sha256": "fd6a615d4c3e5fa7edeceffea14f6d95dee0497ae14fbe19e29402abf25bf2d3",
+       "bytes": 247597
       },
       {
        "name": "side.png",
-       "sha256": "6c37077b6ee656ec7fcdc3a9d5092114e898db9b12f02ad73325b8bd07ec2f96",
-       "bytes": 240841
+       "sha256": "0cbaad61d1ab78ebc28af2d1982d41154171b3766628c6711d6094fe3b453c10",
+       "bytes": 240950
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
@@ -6902,7 +6901,7 @@
     },
     "sourceVisualLastAttempt": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "3872ba6a39c9e918bca642e741f13c9b0225db22",
+     "sourceRevision": "3daf2d19b0954b049ce9e9bcc12ed0c33642109c",
      "sourceMemberSha256": "41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7581,11 +7580,11 @@
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
    "motionImplementation": {
-    "speciesCount": 128,
-    "plannedAnimalSlots": 1408,
+    "speciesCount": 133,
+    "plannedAnimalSlots": 1463,
     "states": {
-     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 26,
-     "MISSING_ORIGINAL": 1283,
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 62,
+     "MISSING_ORIGINAL": 1302,
      "SOURCE_INSPECTION_PENDING": 99
     },
     "residentWorkTargets": [
@@ -8200,6 +8199,142 @@
        {
         "assetKey": "Motion/blue_whale_death",
         "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "boss_g27",
+      "sources": [
+       {
+        "assetKey": "Monsters/boss_g27",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "attack",
+         "attack_heavy",
+         "death",
+         "enrage",
+         "hit",
+         "idle",
+         "idle_look",
+         "roar",
+         "run",
+         "walk"
+        ],
+        "jointCount": 31
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/boss_g27_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g27_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g27_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g27_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g27_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g27_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g27_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g27_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g27_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g27_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g27_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "boss_g32",
+      "sources": [
+       {
+        "assetKey": "Monsters/boss_g32",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "attack",
+         "attack_heavy",
+         "charge",
+         "death",
+         "enrage",
+         "hit",
+         "idle",
+         "roar",
+         "run",
+         "walk"
+        ],
+        "jointCount": 31
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/boss_g32_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g32_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g32_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g32_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g32_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g32_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g32_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g32_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g32_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g32_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g32_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
      },
@@ -10061,6 +10196,74 @@
       ]
      },
      {
+      "species": "giant_chief",
+      "sources": [
+       {
+        "assetKey": "Monsters/giant_chief",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "attack",
+         "attack_heavy",
+         "charge",
+         "death",
+         "enrage",
+         "hit",
+         "idle",
+         "roar",
+         "run",
+         "walk"
+        ],
+        "jointCount": 16
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/giant_chief_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giant_chief_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giant_chief_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_chief_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giant_chief_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giant_chief_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_chief_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_chief_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_chief_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giant_chief_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giant_chief_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
       "species": "giant_clam",
       "sources": [],
       "assets": [
@@ -10714,6 +10917,74 @@
        {
         "assetKey": "Motion/jaguar_death",
         "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "jungle_beast",
+      "sources": [
+       {
+        "assetKey": "Monsters/jungle_beast",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "attack",
+         "attack_heavy",
+         "death",
+         "enrage",
+         "hit",
+         "idle",
+         "idle_look",
+         "roar",
+         "run",
+         "walk"
+        ],
+        "jointCount": 31
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/jungle_beast_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
      },
@@ -12745,6 +13016,72 @@
        {
         "assetKey": "Motion/reindeer_death",
         "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "ruin_guardian",
+      "sources": [
+       {
+        "assetKey": "Monsters/ruin_guardian",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "attack",
+         "attack_heavy",
+         "death",
+         "enrage",
+         "hit",
+         "idle",
+         "stagger",
+         "walk"
+        ],
+        "jointCount": 16
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/ruin_guardian_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
      },
@@ -119549,27 +119886,10 @@
   },
   "buildingSourceFocus": true,
   "studioSourcePriority": {
-   "runId": "48888523362",
-   "sourceRevision": "585bd09f22edeb1368ee98eda28a246849126afc",
-   "missingLandmarkKeys": [
-    "Town/istanbul_landmark_base"
-   ],
-   "missingAssetKeys": [
-    "Town/istanbul_bld_bakery",
-    "Town/istanbul_bld_dock_shed",
-    "Town/istanbul_bld_lighthouse",
-    "Town/istanbul_bld_market_stalls",
-    "Town/istanbul_bld_school",
-    "Town/istanbul_bld_temple",
-    "Town/istanbul_bld_warehouse",
-    "Town/istanbul_house_1",
-    "Town/istanbul_house_2",
-    "Town/istanbul_landmark_base",
-    "Town/istanbul_plaza_center",
-    "Town/istanbul_stall_silk",
-    "Town/istanbul_street_lamp",
-    "Town/istanbul_workshop_silk"
-   ],
+   "runId": "48910036433",
+   "sourceRevision": "3daf2d19b0954b049ce9e9bcc12ed0c33642109c",
+   "missingLandmarkKeys": [],
+   "missingAssetKeys": [],
    "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
    "nativeRuntimeVerified": false
   },
@@ -124590,48 +124910,31 @@
   },
   "officialSourceDedupe": {
    "knownSourceUrls": 14,
-   "knownSourceHashes": 1634
+   "knownSourceHashes": 1639
   },
   "sceneDatasetSources": {
-   "italy_house_1": "NO_CC0_DATASET_MATCH",
-   "france_house_1": "NO_CC0_DATASET_MATCH",
-   "hanse_house_1": "NO_CC0_DATASET_MATCH"
+   "malabar_house_1": "NO_CC0_DATASET_MATCH",
+   "swahili_house_1": "NO_CC0_DATASET_MATCH",
+   "china_house_1": "NO_CC0_DATASET_MATCH"
   },
   "publisherExactNameCandidates": 0,
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "48908084853",
+   "runId": "48910508495",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
-    "runId": "48888523362",
-    "sourceRevision": "585bd09f22edeb1368ee98eda28a246849126afc",
-    "missingLandmarkKeys": [
-     "Town/istanbul_landmark_base"
-    ],
-    "missingAssetKeys": [
-     "Town/istanbul_bld_bakery",
-     "Town/istanbul_bld_dock_shed",
-     "Town/istanbul_bld_lighthouse",
-     "Town/istanbul_bld_market_stalls",
-     "Town/istanbul_bld_school",
-     "Town/istanbul_bld_temple",
-     "Town/istanbul_bld_warehouse",
-     "Town/istanbul_house_1",
-     "Town/istanbul_house_2",
-     "Town/istanbul_landmark_base",
-     "Town/istanbul_plaza_center",
-     "Town/istanbul_stall_silk",
-     "Town/istanbul_street_lamp",
-     "Town/istanbul_workshop_silk"
-    ],
+    "runId": "48910036433",
+    "sourceRevision": "3daf2d19b0954b049ce9e9bcc12ed0c33642109c",
+    "missingLandmarkKeys": [],
+    "missingAssetKeys": [],
     "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "italy_house_1": "NO_CC0_DATASET_MATCH",
-    "france_house_1": "NO_CC0_DATASET_MATCH",
-    "hanse_house_1": "NO_CC0_DATASET_MATCH"
+    "malabar_house_1": "NO_CC0_DATASET_MATCH",
+    "swahili_house_1": "NO_CC0_DATASET_MATCH",
+    "china_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
