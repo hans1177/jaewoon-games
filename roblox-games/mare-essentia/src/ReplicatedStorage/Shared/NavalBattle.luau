@@ -1475,7 +1475,7 @@ function NavalBattle.play(opts)
 	local function bar(side, name)
 		local back = Instance.new("Frame")
 		back.AnchorPoint = Vector2.new(if side == "L" then 0 else 1, 0)
-		back.Position = UDim2.new(if side == "L" then 0 else 1, if side == "L" then MobileUI.BattleEdge + 56 else -MobileUI.BattleEdge, 0, 8)
+		back.Position = UDim2.new(if side == "L" then 0 else 1, if side == "L" then MobileUI.BattleEdge + 56 else -MobileUI.BattleEdge, 0, if side == "L" then 8 else 46)
 		back.Size = UDim2.new(if battleViewport.X < 520 then 0.21 elseif battleViewport.X < 720 then 0.23 else 0.25, 0, 0, 18)
 		back.BackgroundColor3 = Color3.fromRGB(26, 34, 40)
 		back.BackgroundTransparency = MobileUI.BattlePanelAlpha
@@ -1610,10 +1610,11 @@ function NavalBattle.play(opts)
 	do
 		local mine = cardRow(0, 0, 32)
 		table.insert(myCards, { c = card(mine, opts.shipName or "기함", Color3.fromRGB(91, 181, 120), true), share = 1 })
+		myCards[1].c.frame.Visible = false -- 기함 내구는 상단 막대 하나로 표시한다.
 		for _, f in opts.fleet or {} do
 			table.insert(myCards, { c = card(mine, f, Color3.fromRGB(91, 181, 120), false), share = 0.5 })
 		end
-		local theirs = cardRow(1, 1, 32)
+		local theirs = cardRow(1, 1, 68)
 		table.insert(foeCards, { c = card(theirs, opts.enemyName or "해적선", Color3.fromRGB(214, 82, 76), true), share = 1 })
 		for i = 1, if opts.isBoss then 0 else 2 do
 			table.insert(foeCards, { c = card(theirs, "호위선", Color3.fromRGB(214, 120, 76), false), share = 0.4 })
@@ -1629,26 +1630,30 @@ function NavalBattle.play(opts)
 	end
 	-- 동료 조언 띠: 항해사·포수 등이 상황을 보고 한마디 (한 번에 하나, 같은 말은 두 번까지)
 	local adviceLine = label(gui, "", 14, Color3.fromRGB(48, 34, 22))
-	adviceLine.AnchorPoint = Vector2.new(0.5, 0)
+	adviceLine.AnchorPoint = Vector2.zero
 	adviceLine.ClipsDescendants = false
 	adviceLine.TextXAlignment = Enum.TextXAlignment.Left
-	do
-		local function layoutAdvice()
-			local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else battleViewport.X
-			local crewCount = math.min(3, math.max(1, #(opts.crewPortraits or {}) - 1))
-			local x = MobileUI.BattleEdge + crewCount * (46 + MobileUI.Gap)
-			local maxLeft = math.max(128, math.floor(width * 0.57) - x)
-			adviceLine.AnchorPoint = if thumbLandscape then Vector2.new(0.5, 1) else Vector2.zero
-			adviceLine.Position = if thumbLandscape then UDim2.new(0.5, 0, 1, -12) else UDim2.fromOffset(if width < 520 then MobileUI.BattleEdge else x, if width < 520 then 141 else 73)
-			adviceLine.Size = UDim2.fromOffset(if thumbLandscape then math.min(320, math.floor(width * 0.39)) else math.min(220, maxLeft), if MOBILE_VFX then 60 else 66)
+	local adviceNext, adviceShown = 0, {}
+	function adviceShown.layoutAdvice()
+		local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else battleViewport.X
+		local portrait = adviceShown.portrait
+		local x, y = MobileUI.BattleEdge + 48, 73
+		for _, p in gui:GetChildren() do
+			if p.Name == "NavalCrewPortrait" then
+				x = math.max(x, p.Position.X.Offset + p.Size.X.Offset + 8)
+				if not portrait then portrait = p end
+			end
 		end
-		layoutAdvice()
-		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutAdvice)
+		if portrait then y = portrait.Position.Y.Offset end
+		adviceLine.Position = UDim2.fromOffset(x, y)
+		adviceLine.Size = UDim2.fromOffset(math.max(90, math.min(230, math.floor(width * 0.61) - x)), if MOBILE_VFX then 60 else 66)
 	end
+	adviceShown.layoutAdvice()
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(adviceShown.layoutAdvice)
 	adviceLine.TextSize = if battleViewport.X < 480 then 12 else 13
 	adviceLine.ZIndex = 25
 	adviceLine.Active = false
-	adviceLine.Visible = true -- [상단 중앙] 모바일에서도 동료 길잡이 도움말 표시.
+	adviceLine.Visible = true -- 초상화 옆 말풍선.
 	adviceLine.BackgroundColor3 = Color3.fromRGB(250, 241, 222)
 	adviceLine.BackgroundTransparency = 1
 	adviceLine.TextTransparency = 1
@@ -1657,6 +1662,19 @@ function NavalBattle.play(opts)
 	local adviceCorner = Instance.new("UICorner")
 	adviceCorner.CornerRadius = UDim.new(0, 14)
 	adviceCorner.Parent = adviceLine
+	do
+		local tail = Instance.new("Frame")
+		tail.Name = "SpeechTail"
+		tail.Size = UDim2.fromOffset(10, 10)
+		tail.Position = UDim2.new(0, -4, 0.5, -5)
+		tail.Rotation = 45
+		tail.BackgroundColor3 = adviceLine.BackgroundColor3
+		tail.BackgroundTransparency = 1
+		tail.BorderSizePixel = 0
+		tail.ZIndex = adviceLine.ZIndex - 1
+		tail.Parent = adviceLine
+		adviceLine:GetPropertyChangedSignal("BackgroundTransparency"):Connect(function() tail.BackgroundTransparency = adviceLine.BackgroundTransparency end)
+	end
 	do
 		local edge = Instance.new("UIStroke")
 		edge.ApplyStrokeMode, edge.Color, edge.Thickness, edge.Parent = Enum.ApplyStrokeMode.Border, Color3.fromRGB(150, 110, 60), 1.5, adviceLine
@@ -1668,7 +1686,6 @@ function NavalBattle.play(opts)
 		local inset = Instance.new("UIPadding")
 		inset.PaddingLeft, inset.PaddingRight, inset.Parent = UDim.new(0, 10), UDim.new(0, 10), adviceLine
 	end
-	local adviceNext, adviceShown = 0, {}
 	local function navalSay(key, text, now, dutyField, receipt, crew)
 		-- 직책은 실제 지원이 다시 발생하면 재표시한다. 연속 포격·매 프레임 조타는 제한한다.
 		if dutyField then
@@ -1696,6 +1713,8 @@ function NavalBattle.play(opts)
 				if p.Name == "NavalCrewPortrait" and p:GetAttribute("CompanionId") == who then portrait = p; break end
 			end
 		end
+		adviceShown.portrait = portrait
+		adviceShown.layoutAdvice()
 		if dutyField then
 			adviceShown[key] = now + (if dutyField == "speed" then 24 else 12)
 			adviceShown.dutyNext = now + 3
@@ -2076,12 +2095,12 @@ function NavalBattle.play(opts)
 			b.TextTransparency = 1
 			b.ClipsDescendants = true
 			b.AutoButtonColor = false
-			st.Transparency = 0.08
+			st.Transparency = 1
 			local art = Instance.new("ImageLabel")
 			art.Name = "NavalButtonArtwork"
 			art.AnchorPoint = Vector2.new(0.5, 0.5)
 			art.Position = UDim2.fromScale(0.5, 0.5)
-			art.Size = UDim2.new(1, -10, 1, -10)
+			art.Size = UDim2.fromScale(1, 1)
 			b:SetAttribute("CombatIconOnly", true)
 			art.BackgroundTransparency = 1
 			art.Image = "rbxassetid://" .. tostring(assetId)
@@ -2166,8 +2185,8 @@ function NavalBattle.play(opts)
 	end
 	speedBtn.TextSize = 12
 	speedBtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
-	local skip = mkBtn("건너뛰기", UDim2.new(0, 12, 0, if battleViewport.X < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop - 46 else MobileUI.CompanionTop - 48),
-		UDim2.fromOffset(if battleViewport.X < 480 then 56 else 76, 44), Vector2.new(0, 0)) -- [좌상단] 전술판·우측 카드 지원·왼쪽 조타와 분리
+	local skip = mkBtn(if opts.cardOnly or opts.card then "건너뛰기" else "자동전투", UDim2.new(1, -MobileUI.BattleEdge, 0, 0),
+		UDim2.fromOffset(if battleViewport.X < 480 then 72 else 88, 40), Vector2.new(1, 0)) -- 기존 서버 자동 정산 경로를 유지한다.
 	skip.TextSize = if battleViewport.X < 480 then 11 else 14
 	skip.TextWrapped = battleViewport.X < 480
 	skip:FindFirstChildOfClass("UIStroke").ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -2203,9 +2222,7 @@ function NavalBattle.play(opts)
 				end)
 			end
 		end
-		if not opts.cardOnly and opts.crewPortraits and ((opts.crewPortraits[1] and opts.crewPortraits[1][1]) or #opts.crewPortraits > 1) then
-			skip.Position = UDim2.fromOffset(MobileUI.BattleEdge + 56, if battleViewport.X < 520 then 84 else 122)
-		end
+		adviceShown.layoutAdvice()
 	end
 	local phase = "duel" -- duel → board → end (도주 중엔 fleeing)
 	-- [함선 특화 2스킬] 기존 Ships.trait에서 선박 역할을 읽는다. 모든 기함은 포 사격(Q) + 특화(E) 정확히 두 개.
@@ -2412,9 +2429,9 @@ function NavalBattle.play(opts)
 	-- 가상 스틱: 좌우 = 방향 전환, 위/아래 = 속도 (모바일 중심)
 	local stickBase = Instance.new("Frame")
 	stickBase.AnchorPoint = Vector2.new(0, 1)
-	stickBase.Size = UDim2.fromOffset(if MOBILE_VFX then (if battleViewport.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) else 122, if MOBILE_VFX then (if battleViewport.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) else 122)
-	stickBase.BackgroundColor3 = Color3.fromRGB(20, 34, 54)
-	stickBase.BackgroundTransparency = 0.35
+	stickBase.Name = "NavalMovePad"
+	stickBase.BackgroundColor3 = Color3.fromRGB(20, 28, 40)
+	stickBase.BackgroundTransparency = 0.55
 	stickBase.BorderSizePixel = 0
 	stickBase.Active = true
 	stickBase.Parent = gui
@@ -2423,12 +2440,17 @@ function NavalBattle.play(opts)
 			local size = gui.AbsoluteSize
 			local width = if size.X > 0 then size.X else battleViewport.X
 			local height = if size.Y > 0 then size.Y else battleViewport.Y
-			local top = if width < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop else MobileUI.CompanionTop
-			if lowLandscape then
-				stickBase.Position = UDim2.new(0, 18, 1, -18)
-			else
-				stickBase.Position = UDim2.new(0, if width > height and width >= MobileUI.CompanionNarrowWidth and height - 18 - stickBase.Size.Y.Offset < top + MobileUI.CompanionPortraitHeight then 220 else 18, 1, -18)
+			local cardBottom = 0
+			for _, p in gui:GetChildren() do
+				if p.Name == "NavalCrewPortrait" or p.Name == "NavalCaptainPortrait" then
+					cardBottom = math.max(cardBottom, p.Position.Y.Offset + p.Size.Y.Offset)
+				end
 			end
+			local available = height - 18 - cardBottom - MobileUI.Gap
+			local preferred = if width > height then math.clamp(battleViewport.Y - MobileUI.FieldStickReserve, MobileUI.StickMin, MobileUI.MapNormal) else MobileUI.MapNormal
+			local padSize = math.min(preferred, math.max(available, MobileUI.StickMin))
+			stickBase.Position = UDim2.new(0, if width > height and available < MobileUI.StickMin then 226 else 28, 1, -18)
+			stickBase.Size = UDim2.fromOffset(padSize, padSize)
 		end
 		layoutStick()
 		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutStick)
@@ -2437,16 +2459,14 @@ function NavalBattle.play(opts)
 		local c = Instance.new("UICorner")
 		c.CornerRadius = UDim.new(1, 0)
 		c.Parent = stickBase
-		local st = Instance.new("UIStroke")
-		st.Color = Color3.fromRGB(214, 170, 82)
-		st.Thickness = 2
-		st.Parent = stickBase
+
 	end
 	local knob = Instance.new("Frame")
 	knob.AnchorPoint = Vector2.new(0.5, 0.5)
 	knob.Position = UDim2.fromScale(0.5, 0.5)
-	knob.Size = UDim2.fromScale(0.42, 0.42)
-	knob.BackgroundColor3 = Color3.fromRGB(240, 205, 120)
+	knob.Size = UDim2.fromScale(0.4, 0.4)
+	knob.BackgroundColor3 = Color3.fromRGB(235, 220, 170)
+	knob.BackgroundTransparency = 0.2
 	knob.BorderSizePixel = 0
 	knob.Parent = stickBase
 	do
@@ -2459,11 +2479,11 @@ function NavalBattle.play(opts)
 	local function stickUpdate(pos)
 		local center = stickBase.AbsolutePosition + stickBase.AbsoluteSize / 2
 		local d = Vector2.new(pos.X, pos.Y) - center
-		local r = math.max(1, stickBase.AbsoluteSize.X / 2)
+		local r = math.max(20, stickBase.AbsoluteSize.X * 0.28)
 		if d.Magnitude > r then
 			d = d.Unit * r
 		end
-		knob.Position = UDim2.new(0.5, d.X * 0.58, 0.5, d.Y * 0.58)
+		knob.Position = UDim2.fromScale(0.5 + d.X / r * 0.32, 0.5 + d.Y / r * 0.32)
 		local nx, ny = d.X / r, -d.Y / r
 		steerDir = if math.abs(nx) < 0.12 then 0 else nx -- [조타 입력] 화면 오른쪽을 +로 고정하고 실제 화면 방향은 선회 루프에서 보정
 		stickThrottle = math.clamp(0.6 + ny * 0.5, 0.1, 1)
@@ -7137,16 +7157,16 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	-- [맵 보급 안내] 실제 등록 부표/기뢰만 배의 선수 기준 방향·거리를 상단에 보여 준다.
 	local pickupCue = label(gui, "", if battleViewport.X < 480 then 13 else 15, Color3.fromRGB(156, 239, 247))
 	pickupCue.Name = "NavalPickupDirection"
-	pickupCue.AnchorPoint = Vector2.new(1, 0)
-	pickupCue.Position = UDim2.new(1, -12, 0, 94)
-	pickupCue.Size = UDim2.fromOffset(if battleViewport.X < 480 then 158 else 200, 27)
+	pickupCue.AnchorPoint = Vector2.new(0.5, 0)
+	pickupCue.Position = UDim2.new(0.5, 0, 0, 0)
+	pickupCue.Size = UDim2.fromOffset(math.max(92, math.min(200, math.floor(battleViewport.X * 0.34))), 27)
 	pickupCue.TextXAlignment = Enum.TextXAlignment.Center
 	pickupCue.Font = Enum.Font.GothamBlack
 	pickupCue.TextStrokeColor3 = Color3.fromRGB(13, 24, 35)
 	pickupCue.TextStrokeTransparency = 0.36
 	pickupCue.BackgroundColor3 = Color3.fromRGB(18, 36, 48)
 	pickupCue.BackgroundTransparency = 0.28
-	pickupCue.ZIndex = 18
+	pickupCue.ZIndex = 29
 	pickupCue.Visible = false
 	Instance.new("UICorner", pickupCue).CornerRadius = UDim.new(0, 8)
 
@@ -7278,6 +7298,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 			local visible = closest ~= nil
 			if pickupCue.Visible ~= visible then pickupCue.Visible = visible end
+			tactic.Position = UDim2.new(0.5, 0, 0, if visible then 29 else 4)
 			if closest then
 				local course = closest.pos - me.pos
 				local heading = Vector3.new(math.cos(me.theta), 0, math.sin(me.theta))
@@ -9017,9 +9038,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				if pulse > 0 then color = color:Lerp(Color3.fromRGB(255, 232, 143), pulse * 0.9) end
 				if art.ImageColor3 ~= color then art.ImageColor3 = color end
 			end
-			if rim then
+			if rim and art then
+				if rim.Transparency ~= 1 then rim.Transparency = 1 end
+			elseif rim then
 				local baseColor = if active then Color3.fromRGB(255, 234, 148)
-					elseif ready then Color3.fromRGB(190, 244, 198) else Color3.fromRGB(96, 108, 123)
+					elseif ready then Color3.fromRGB(240, 206, 143) else Color3.fromRGB(96, 108, 123)
 				local color = baseColor:Lerp(Color3.fromRGB(255, 248, 164), pulse)
 				local thickness = 2.2 + 2.6 * pulse
 				local transparency = if ready or active then 0.06 else 0.28
