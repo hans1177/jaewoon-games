@@ -968,9 +968,10 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
   assert.ok(upload.includes('receipts[t.name]?.granted===true&&receipts[t.name]?.grantedUniverseId===universeId'), '실제 승인과 대상 Universe가 일치한 음원만 게임에 연결한다');
   // 오너가 제거를 요청한 제재 음원만 제외하고 나머지 99종을 모두 검증한다.
   const activeTracks=JSON.parse(readText('roblox-games/mare-essentia/audio/manifest.json')).tracks;
-  assert.ok(Object.keys(receipts).length >= 99,'제재 음원 제외 기존 오디오 99종 영수증 보존');
+  const approvedReceiptNames=Object.keys(receipts).filter(name=>receipts[name].granted===true&&receipts[name].grantedUniverseId==='10775310508');
+  assert.ok(approvedReceiptNames.length >= 99,'제재 음원 제외 기존 오디오 99종 승인 영수증 보존');
   // 신규 등록 대기곡은 실제 승인 영수증 및 ID가 생기기 전까지 활성 등록으로 간주하지 않는다.
-  const pendingTracks=activeTracks.filter(track=>!Object.hasOwn(receipts,track.name));
+  const pendingTracks=activeTracks.filter(track=>!approvedReceiptNames.includes(track.name));
   for(const track of pendingTracks){
     assert.match(track.name,/^music_(?:nation|market_nation|market_region)_[a-z_]+$/);
     assert.equal(track.status,'PENDING_UPLOAD_AND_NATIVE_RUNTIME_QA');
@@ -985,7 +986,13 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
   assert.ok(!activeTracks.some(track=>track.name==='music_region_w_africa'));
   assert.ok(upload.includes("throw Error('AUDIO_RETIRED_ASSET_PRESENT')"));
   for(const [name, receipt] of Object.entries(receipts)) {
-    assert.equal(audioIds.includes(name+'="rbxassetid://'+receipt.assetId+'"'),true,'등록 음원 ID 원본 보존: '+name);
+    if(approvedReceiptNames.includes(name)){
+      assert.equal(audioIds.includes(name+'="rbxassetid://'+receipt.assetId+'"'),true,'승인 음원 ID 원본 보존: '+name);
+    }else{
+      assert.ok(!audioIds.includes(name+'="rbxassetid://'),'권한 대기 음원 연결 금지: '+name);
+      assert.match(String(receipt.assetId),/^[1-9][0-9]*$/,'발급 영수증 보존');
+      assert.match(receipt.sha256,/^[a-f0-9]{64}$/,'발급 파일 해시 보존');
+    }
   }
 });
 
