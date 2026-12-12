@@ -577,7 +577,8 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		elseif sandy then C(162, 128, 98) else C(100, 105, 110)
 	-- [181개 항구 건축색] 같은 승인된 건물 메시여도 포트별 실제 벽/기와색을 적용한다.
 	-- 색상지도가 있는 원본 메시에는 아래 기존 표면 보존 검사가 우선 적용된다.
-	if architecture and kind == "Town" and scenePortId and parent.Name == "PortScene" then
+	if architecture and scenePortId and (kind == "Town" or kind == "Castle")
+		and (parent.Name == "PortScene" or parent:FindFirstAncestor("PortScene")) then
 		wallColor, roofColor = PortIdentity.appearance(scenePortId, wallColor, roofColor, wallColor, Color3)
 	end
 	local finishBuilding = architecture and PortScene.buildingFinish.isBuilding(kind, asset)
