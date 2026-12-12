@@ -1028,7 +1028,11 @@ do
 			local portSlot = scenePortId and string.sub(name, 1, #scenePortId + 1) == scenePortId .. "_"
 			local cultureSlot = not portSlot and string.sub(name, 1, #tostring(currentKey) + 1) == tostring(currentKey) .. "_"
 			if m and kind == "Town" and (portSlot or cultureSlot) then
-				Overrides.avoidOverlap(m)
+				-- 건축 본체는 필지 예약·출입구·주민 동선 확정 뒤 개별 이동하지 않는다.
+				-- 자동 소품 보정은 독립적인 비충돌 장식에만 한정한다.
+				local decorativeSlot = name:match("_lamp[_%d]*$") or name:match("_lantern[_%d]*$")
+					or name:match("_bench[_%d]*$") or name:match("_barrel[_%d]*$") or name:match("_crate[_%d]*$")
+				if solid == false and decorativeSlot then Overrides.avoidOverlap(m) end
 				if cultureSlot and scenePortId then Overrides.regionTint(m, scenePortId) end
 			end
 			return m
@@ -5587,8 +5591,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							end
 							prompt(siteParent, at + Vector3.new(0, 3, face * 7), c[2], "시설 이용", c[8], onFacility)
 							local bounds, ext = siteParent:GetBoundingBox()
-							local hx = math.max(18, math.abs(bounds.Position.X - x) + ext.X * 0.5 + 2)
-							local hz = math.max(18, math.abs(bounds.Position.Z - z) + ext.Z * 0.5 + 2)
+							local hx = math.max(18, math.abs(bounds.Position.X - x) + (math.abs(bounds.RightVector.X) * ext.X
+								+ math.abs(bounds.UpVector.X) * ext.Y + math.abs(bounds.LookVector.X) * ext.Z) * 0.5 + 3)
+							local hz = math.max(18, math.abs(bounds.Position.Z - z) + (math.abs(bounds.RightVector.Z) * ext.X
+								+ math.abs(bounds.UpVector.Z) * ext.Y + math.abs(bounds.LookVector.Z) * ext.Z) * 0.5 + 3)
 							local safe = (if old then not reserved(x, z, hx, hz, old.lot) else not reserved(x, z, hx, hz))
 								and not onStreet(x, hx) and (not live or (math.abs(root.Position.X - x) >= hx + 8 or math.abs(root.Position.Z - z) >= hz + 8))
 							if old and ((not portWorkshop and not portBuilding and visualLevel >= 3 and not roof)
@@ -5597,7 +5603,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								local params = OverlapParams.new()
 								params.FilterType = Enum.RaycastFilterType.Include
 								params.FilterDescendantsInstances = { folder }
-								for _, hit in workspace:GetPartBoundsInBox(CFrame.new(x, 5, z), Vector3.new(hx * 2, 9, hz * 2), params) do
+								for _, hit in workspace:GetPartBoundsInBox(CFrame.new(x, bounds.Position.Y, z), Vector3.new(hx * 2, math.max(9, ext.Y + 6), hz * 2), params) do
 									local own = false
 									if old then
 										for _, node in old.nodes do
@@ -6012,8 +6018,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								local params = OverlapParams.new()
 								params.FilterType = Enum.RaycastFilterType.Include
 								params.FilterDescendantsInstances = { folder }
-								for _, hit in workspace:GetPartBoundsInBox(CFrame.new(at.X, 5, at.Z),
-									Vector3.new(actualHalfX * 2, 9, actualHalfZ * 2), params) do
+								for _, hit in workspace:GetPartBoundsInBox(CFrame.new(at.X, bounds.Position.Y, at.Z),
+									Vector3.new(actualHalfX * 2, math.max(9, dimensions.Y + 4), actualHalfZ * 2), params) do
 									if hit.CanCollide and hit.Transparency < 0.9 and hit.Size.Y > 1
 										and hit.Name ~= "Ground" and hit.Name ~= "TownFloor" and not hit:GetAttribute("RoadStrip") then
 										chosenShift = nil; break
@@ -7482,8 +7488,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				end
 				if body then
 					local bounds, ext = staged:GetBoundingBox()
-					local hx = math.max(27, math.abs(bounds.Position.X - chosen.X) + ext.X * 0.5 + 2)
-					local hz = math.max(27, math.abs(bounds.Position.Z - chosen.Z) + ext.Z * 0.5 + 2)
+					local hx = math.max(27, math.abs(bounds.Position.X - chosen.X) + (math.abs(bounds.RightVector.X) * ext.X
+						+ math.abs(bounds.UpVector.X) * ext.Y + math.abs(bounds.LookVector.X) * ext.Z) * 0.5 + 3)
+					local hz = math.max(27, math.abs(bounds.Position.Z - chosen.Z) + (math.abs(bounds.RightVector.Z) * ext.X
+						+ math.abs(bounds.UpVector.Z) * ext.Y + math.abs(bounds.LookVector.Z) * ext.Z) * 0.5 + 3)
 					-- [실측 재탐색] 처음 선택한 위치에 지붕·별채가 걸려도 나머지 항구 후보를 모두 재검사한다.
 					-- 건물은 한 번만 생성하고 임시 모델만 이동해 비용 증가 없이 안전한 곳을 찾는다.
 					local safeSite
