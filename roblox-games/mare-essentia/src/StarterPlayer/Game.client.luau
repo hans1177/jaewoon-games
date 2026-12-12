@@ -16485,7 +16485,9 @@ do
 				for index, id in d.rewardPick do
 					local card = cards.ById[id] or bc.Units[id] or bc.Specials[id]
 					local name = card and card.name or id
-					local choice = mkButton(pickBox, name .. " 받기", COLORS.gold, UDim2.new(1, 0, 0, 48), function()
+					local displayCard = { id = id, image = card and card.image, gainType = if cards.ById[id] then "quest" else "combat" }
+					local image = H.rewardCardImage(displayCard)
+					local choice = mkButton(pickBox, "", COLORS.gold, UDim2.new(1, 0, 0, 80), function()
 						if claiming then return end
 						local pending = view and view.cardbook and view.cardbook.pick
 						if type(pending) ~= "table" or table.concat(pending, ",") ~= pickKey then status.Text = "현재 후보가 변경됐어. 내 카드에서 확인해 줘."; return end
@@ -16499,6 +16501,32 @@ do
 						else status.Text = tostring(response and response.message or "수령 실패 · 다시 시도해 줘.") end
 					end, true)
 					choice.LayoutOrder = index
+					local thumb = mkBox(choice, UDim2.fromOffset(8, 5), UDim2.fromOffset(49, 70), COLORS.paper)
+					thumb.Name = "RewardPickCard"
+					thumb.ZIndex = choice.ZIndex + 1
+					H.applyRewardCardFrame(thumb, displayCard, thumb.ZIndex + 1)
+					if image ~= "" then
+						local art = Instance.new("ImageLabel")
+						art.Name = "RewardPickArtwork"
+						art.BackgroundTransparency = 1
+						art.Position = UDim2.fromOffset(4, 4)
+						art.Size = UDim2.new(1, -8, 1, -8)
+						art.ScaleType = Enum.ScaleType.Fit
+						art.Image = image
+						art.ZIndex = thumb.ZIndex + 2
+						art.Parent = thumb
+					else
+						local pending = mkLabel(thumb, "원화\n준비 중", 12, INK, true)
+						pending.Size = UDim2.fromScale(1, 1)
+						pending.AutomaticSize = Enum.AutomaticSize.None
+						pending.TextXAlignment, pending.TextYAlignment = Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
+						pending.ZIndex = thumb.ZIndex + 2
+					end
+					local caption = mkLabel(choice, name .. " 받기", 18, INK, true)
+					caption.Position, caption.Size = UDim2.fromOffset(66, 4), UDim2.new(1, -76, 1, -8)
+					caption.AutomaticSize = Enum.AutomaticSize.None
+					caption.TextYAlignment = Enum.TextYAlignment.Center
+					caption.ZIndex = choice.ZIndex + 1
 				end
 			end
 		end
