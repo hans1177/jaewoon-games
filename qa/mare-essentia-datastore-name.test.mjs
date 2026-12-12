@@ -5406,7 +5406,7 @@ test('Mare naval tracking reuses trajectory appearance and skips unchanged coord
 test('Mare card drag and flight release scene work without changing card play',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const drag=naval.slice(naval.indexOf('local dragSuppressUntil = 0'),naval.indexOf('-- 부채꼴 손패'));
-  for(const token of ['if os.clock() < dragSuppressUntil then dragSuppressUntil = 0 return end','dragSuppressUntil = os.clock() + 0.25','for _, cn in dragConns do cn:Disconnect() end','table.clear(dragConns)','if ghost then ghost:Destroy() ghost = nil end','if not pos or not wasDragging or not b.Parent or finished or not g.Parent then return end','delta.Y > -18 or math.abs(delta.Y) < math.abs(delta.X)','if inside and not reason then','playChosenCard()','if ghost.Position ~= position then ghost.Position = position end','b.Destroying:Connect(function() endDrag(nil) end)']) assert.ok(drag.includes(token),token);
+  for(const token of ['if os.clock() < dragSuppressUntil then dragSuppressUntil = 0 return end','dragSuppressUntil = os.clock() + 0.25','for _, cn in dragConns do cn:Disconnect() end','table.clear(dragConns)','if ghost then ghost:Destroy() ghost = nil end','if not pos or not wasDragging or not b.Parent or finished or not g.Parent then return end','delta.Y > -18 or math.abs(delta.Y) < math.abs(delta.X)','if duelLayout.contains(target, pos) and not reason then','playChosenCard()','if ghost.Position ~= position then ghost.Position = position end','b.Destroying:Connect(function() endDrag(nil) end)']) assert.ok(drag.includes(token),token);
   assert.ok(!drag.includes('task.delay('));
   const flight=naval.slice(naval.indexOf('local function playChosenCard()'),naval.indexOf('local function blockedReason()'));
   for(const token of ['TweenInfo.new(0.34, Enum.EasingStyle.Quart','activeFlightTween = flightTween','local playbackState = flightTween.Completed:Wait()','flightTween:Destroy()','playbackState ~= Enum.PlaybackState.Completed','afterAction(mine(BC.play(m, "me", i)))']) assert.ok(flight.includes(token),token);
@@ -5416,7 +5416,7 @@ test('Mare card drag and flight release scene work without changing card play',(
 test('Mare card highlight and deferred effects release their scene resources',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const hint=naval.slice(naval.indexOf('local dropGlow'),naval.indexOf('local boardCards, previousBoard'));
-  for(const token of ['dropGlow.tween:Cancel()','dropGlow.tween:Destroy()','dropGlow.stroke:Destroy()','g.Destroying:Connect(clearDropHint)','TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)','dropGlow = { stroke = st, tween = tween }','tween:Play()']) assert.ok(hint.includes(token),token);
+  for(const token of ['dropGlow.tween:Cancel()','dropGlow.tween:Destroy()','dropGlow.surface:Destroy()','g.Destroying:Connect(clearDropHint)','TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)','dropGlow = { tween = tween, target = target, surface = surface }','tween:Play()']) assert.ok(hint.includes(token),token);
   const actionStart=naval.indexOf('local function afterAction(');
   const action=naval.slice(actionStart,naval.indexOf('local passBtn = mkSide',actionStart));
   for(const token of ['cardTimers[task.defer(function()','cardTimers[coroutine.running()] = nil','if not finished and g.Parent and rendered == previousBoard then playBoardEffects(before, order, card, leader) end','render()']) assert.ok(action.includes(token),token);
