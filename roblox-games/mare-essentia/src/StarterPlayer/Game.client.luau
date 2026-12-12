@@ -7915,7 +7915,10 @@ function RENDERERS.crew()
 			local role = if jobs.Categories[selected.role or ""] then selected.role else jobs.categoryOf(selected.role)
 			local category = jobs.Categories[role]
 			local row = mkRow(content, "직책 · 지상 자동 패시브", (if st then st.name .. (if st.matched then " · 적합 ×1.2" else " · 다른 직책 ×0.6") else "미배치") .. "\n추천 직책: " .. selected.bestSeat, if selected.joined then {
-				{ text = "직책판 열기", color = COLORS.gold, onClick = function() H.crewPage = "station"; render() end },
+				{ text = "동료 배치", color = COLORS.gold, onClick = function()
+					H.cabinInitialMember = selected.id
+					H.openCabin()
+				end },
 			} else nil, 100)
 			row.Name = "CrewSupportDetail"
 			local box = row:FindFirstChild("RowText")
@@ -22002,6 +22005,13 @@ end
 function RENDERERS.board()
 	H.walletBar("tavern")
 	local q = view.tavernQ or {}
+	if view.ship and view.companions then
+		add(function()
+			return mkRow(content, "선내 동료 배치", "의뢰를 나가기 전에 동료 직책을 정할 수 있어.", {
+				{ text = "동료 배치", color = COLORS.gold, onClick = function() H.openCabin() end },
+			}, 64)
+		end)
+	end
 	local page = H.tavernMenuPage or (if q.active or #(q.offer or {}) > 0 then "jobs" else "visit")
 	-- 서버가 새 제안이나 선택 사건을 돌려주면 해당 내용이 있는 화면을 바로 연다.
 	if q.offer ~= H.tavernShownOffers and #(q.offer or {}) > 0 then
