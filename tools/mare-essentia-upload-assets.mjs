@@ -2673,7 +2673,8 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         "digest": "70eab22c79ce1d6ab45f110401d2c52151f3b449b1e5167e7199158285a8e296",
         "original": "roblox-games/mare-essentia/assets/naval/sea_north_sea_far.glb",
         "originalDigest": "d0f6450811adf493c1975a0c48ca6f471cf98dd1981889f5c832120800697edb"
-      }
+      },
+      "field_stockholm_mine.glb": {"digest":"78643c0dfee8ed3aab27524fe4dcbbac2ec20a92aad7ea64d5ee289dd2c591db","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_boyne_valley.glb","digest":"eff9785008c689e762b5b81a9492f253e4bc1798fc89526bf8db6af92ee4a3e1","blob":"21131d33c37731a3db0247e6f457a1b68405413f","license":"PROJECT_ORIGINAL_ART"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_largeD.glb","digest":"e4fefd8d8d7deab42be61bd222bcd088330012f0025789146b81f25a46095ffd","blob":"0137c12d9b027702ec4a3c4ab089ce36e80d30cd","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_largeB.glb","digest":"caa8b025833d4dabf6d98fe2e96cf2fbd886693ac990df0db75f9d827194374b","blob":"52cdb4c8f63256a9756e9aced040808439c47e5b","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_tallE.glb","digest":"21f135fa85c5fde5f1136ceefe7f9c9103f292109a5b1d77a6675e97d7a782fb","blob":"4bf466f8c44efbd319dba1b2cd1ccbf86577a68b","license":"CC0-1.0"}]}
     };
     const approvedFieldDerivative = kind === 'Terrain' && Object.hasOwn(ownerFieldDerivatives, f) ? ownerFieldDerivatives[f] : null;
     let sourceLicense = null;
