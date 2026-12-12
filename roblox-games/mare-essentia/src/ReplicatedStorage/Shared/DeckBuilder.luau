@@ -915,9 +915,9 @@ function DeckBuilder.build(parent, ctx)
 	leaderFullText.Size = UDim2.fromScale(0.90, 0.16)
 	leaderFullText.TextScaled = true
 	leaderFullText.ZIndex = 42
-	local leaderFullQuote = text(leaderFull, "", 13, GOLD, false)
+	local leaderFullQuote = text(leaderFull, "", 13, Color3.fromRGB(204, 174, 127), false)
 	leaderFullQuote.Name = "LeaderFocusSpokenLine"
-	leaderFullQuote.Font = Enum.Font.Antique
+	leaderFullQuote.RichText = true
 	leaderFullQuote.Position = UDim2.fromScale(0.05, 0.91)
 	leaderFullQuote.Size = UDim2.fromScale(0.90, 0.08)
 	leaderFullQuote.TextScaled = true
@@ -1335,7 +1335,7 @@ function DeckBuilder.build(parent, ctx)
 	local targetVersion, bridgeData, bridgeVersion, legalTargets = 0, nil, -1, {}
 	local function hint(clear)
 		if not addingToFormation then return end
-		pickerStatus.Text = if clear then "길게 눌러 끌기 · 빈칸에 추가 / 카드 위에 교체" else "이곳에는 놓을 수 없어요 · 기존 편성 유지"
+		pickerStatus.Text = if clear then "길게 눌러 끌기 · 빈칸 추가 / 기존 카드 교체" else "유효하지 않은 슬롯 · 기존 편성 유지"
 	end
 	hint(true)
 
@@ -1427,7 +1427,7 @@ function DeckBuilder.build(parent, ctx)
 		end
 	end, function()
 		if addingToFormation then hint(false)
-		else statusLine.Text = "같은 열의 카드에 놓아 주세요 · 기존 순서 유지" end
+		else statusLine.Text = "같은 열만 이동 가능 · 기존 순서 유지" end
 		Sfx.play("sfx_error", 0.4, 1)
 	end)
 
@@ -1717,7 +1717,7 @@ function DeckBuilder.build(parent, ctx)
 			end)
 			more.LayoutOrder = 100000
 		elseif n == 0 then
-			local e = text(gridScroll, if query ~= "" then "검색 결과가 없어요" elseif addingToFormation then "편성할 수 있는 카드가 없어요" else "이 분류에는 아직 카드가 없어요", 15, INK, false)
+			local e = text(gridScroll, if query ~= "" then "검색 결과 없음" elseif addingToFormation then "편성 가능 카드 없음" else "분류에 해당하는 카드 없음", 15, INK, false)
 			e.Size = UDim2.fromOffset(240, 30)
 		end
 		gridScroll.CanvasPosition = Vector2.new(0, lastY)
@@ -1942,7 +1942,7 @@ function DeckBuilder.build(parent, ctx)
 			line.ZIndex = 3
 		end
 		if #list == 0 then
-			local empty = text(strip, "편성된 카드가 없어", 14, INK, true)
+			local empty = text(strip, "편성 카드 없음", 14, INK, true)
 			empty.Size = UDim2.fromScale(1, 1)
 		end
 		frame.Position = UDim2.fromOffset(1, 0)
@@ -2031,9 +2031,11 @@ function DeckBuilder.build(parent, ctx)
 			leaderCardName.Text = cd and cd.name or "지도자"
 			leaderFullName.Text = leaderName.Text
 			leaderFullText.Text = leaderText.Text
-			local quote = BC.CardLines[curLeader]
-			leaderFullQuote.Visible = quote ~= nil and quote[1] ~= nil and quote[1] ~= ""
-			leaderFullQuote.Text = if leaderFullQuote.Visible then "「" .. quote[1] .. "」" else ""
+			local line = BC.CardLines[curLeader]
+			local spoken = line and line[1]
+			leaderFullQuote.Visible = spoken ~= nil and spoken ~= ""
+			leaderFullQuote.Text = if leaderFullQuote.Visible
+				then "<i>“" .. spoken:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;") .. "”</i>" else ""
 			leaderFullText.Size = UDim2.fromScale(0.90, if leaderFullQuote.Visible then 0.08 else 0.16)
 			-- 등록된 지도자 전신 원화를 절단하지 않고 일반 카드의 70% 그림 영역에 표시한다.
 			local artId = ctx.leaderArtKey and ctx.AssetIds[ctx.leaderArtKey(curLeader)] or ctx.AssetIds["CardArt/leader_" .. curLeader]

@@ -46,7 +46,7 @@ function Gallery.sourceText(ctx, id)
 	local CB, BC = ctx.CB, ctx.BC
 	local prefix = BC.cardRegionPrefix(id)
 	if prefix == "lo" then
-		return "미지의 땅 카드: 탐험·퀘스트·보물상자·두목 격파에서 가끔 나와요"
+		return "획득 · 탐험 / 의뢰 / 보물상자 / 두목 격파"
 	end
 	for _, grade in { "hero", "rare", "common" } do
 		for _, pid in CB.POOLS[grade] do
@@ -58,14 +58,14 @@ function Gallery.sourceText(ctx, id)
 				table.sort(names, function(a, b) return a.w > b.w end)
 				local out = {}
 				for _, x in names do table.insert(out, x.n) end
-				return "얻는 곳: " .. table.concat(out, " · ") .. (if grade == "hero" then " (아주 드물어요)" elseif grade == "rare" then " (드물어요)" else "")
+				return "획득 · " .. table.concat(out, " / ")
 			end
 		end
 	end
-	if prefix and CONT_NAME[prefix] then
-		return CONT_NAME[prefix] .. " 문화권 카드: 그 문화권으로 시작하면 처음부터 가져요"
+	if prefix and CONT_NAME[prefix] and CB.isBasicReward(id) then
+		return "획득 · " .. CONT_NAME[prefix] .. " 기본 지급"
 	end
-	return "특별한 보상으로 얻어요"
+	return "획득 · 특별 보상"
 end
 
 local function inFilter(ctx, id, d, f, owned)
@@ -76,15 +76,40 @@ local function inFilter(ctx, id, d, f, owned)
 	return ctx.BC.cardRegionPrefix(id) == f
 end
 
--- The six standard battle abilities use the state transitions already in BoardingCards.
+-- Match BoardingCards rules. Labels describe triggers and targets, not flavour dialogue.
 local STANDARD_ABILITY = {
-	armor = { "장갑", "날씨가 적용될 때", "폭풍·안개 등 날씨 감점을 받지 않아요." },
-	bond = { "결속", "같은 열에 같은 카드가 있을 때", "같은 카드의 수만큼 전투력이 올라가요. 최대 3배." },
-	morale = { "사기", "배치된 동안", "같은 열의 다른 일반 카드에 +1점. 동아시아 진영은 +2점." },
-	spy = { "첩자", "상대 열에 낼 때", "카드 2장을 뽑아요. 신대륙 진영은 3장." },
-	medic = { "치료", "낼 때", "버린 일반 카드 중 가장 강한 카드 1장을 되살려요." },
-	snipe = { "저격", "낼 때", "조건을 만족한 상대 일반 카드 1장을 저격해요." },
+	armor = { "장갑", "지속", "날씨 감점 무효." },
+	bond = { "결속", "지속", "같은 열의 동일 카드 수 × 전투력. 최대 3배." },
+	morale = { "사기", "지속", "같은 열의 다른 일반 아군 +1. 동아시아는 +2." },
+	spy = { "첩자", "배치", "카드 2장 드로우. 신대륙은 3장." },
+	medic = { "치료", "배치", "버린 일반 유닛 중 전투력이 가장 높은 1장 부활." },
+	snipe = { "저격", "배치", "상대 최강 열이 10점 이상이면 그 열의 최강 일반 유닛 제거." },
+	quixote = { "돌격", "배치", "상대 전열 최강 일반 유닛 −2. 적 풍차 우선. 아군 로시난테가 있으면 −3." },
+	windmill = { "돌격 유인", "지속", "상대 돈키호테의 돌격을 이 카드로 유도." },
+	rocinante = { "로시난테", "지속", "아군 돈키호테의 돌격 피해 +1." },
 }
+
+local STARTER_NAME = {
+	armadaGalleon = "연쇄포격", coverFire = "엄호 사격", survey = "정찰", pierce = "관통",
+	evacuate = "후송", raid = "습격", bombard = "포격", reinforce = "증원", vanguard = "선봉",
+	rearGuard = "후위 엄호", rally = "집결", mobilize = "기동",
+}
+local SPECIAL_NAME = { clear = "날씨 제거", wind = "순풍", weather = "날씨", horn = "뿔피리",
+	scorch = "소각", decoy = "회군" }
+local PHASE = { ["낼 때"] = "배치", ["배치"] = "배치", ["턴 시작"] = "턴 시작",
+	["매 내 턴 시작"] = "내 턴 시작", ["내 턴 시작"] = "내 턴 시작", ["다음 내 턴 시작"] = "다음 내 턴 시작",
+	["라운드 시작"] = "라운드 시작", ["라운드 종료"] = "라운드 종료" }
+
+local function splitRule(raw)
+	local colon = raw:find(":", 1, true)
+	local separator = 1
+	if not colon then colon, separator = raw:find("：", 1, true), #"：" end
+	if not colon then return "", raw end
+	local timing = raw:sub(1, colon - 1)
+	local known = PHASE[timing]
+	if not known and not timing:find("때", 1, true) and not timing:find("라운드", 1, true) then return "", raw end
+	return known or timing, (raw:sub(colon + separator):gsub("^%s+", ""))
+end
 
 local function combatRule(ctx, id, d)
 	local BC = ctx.BC
@@ -92,42 +117,44 @@ local function combatRule(ctx, id, d)
 	local role = d.starterRole and BC.StarterText[d.starterRole]
 	local symbol = BC.cardAbilitySymbol(d)
 	local lane = if d.special then nil else BC.lane(d)
-	local placement = if d.ability == "spy" or d.ability == "defect" or d.ability == "feigned" then "상대 진영 열에 배치"
-		elseif lane == "melee" then "내 전열에 배치" elseif lane == "ranged" then "내 후열에 배치" else ""
-	local label, trigger, body = "고유 능력 없음", "", ""
+	local placement = if d.ability == "spy" or d.ability == "defect" or d.ability == "feigned" then "배치 · 상대 열"
+		elseif lane == "melee" then "배치 · 아군 전열" elseif lane == "ranged" then "배치 · 아군 후열" else ""
+	local label, trigger, body = "고유 능력 없음", "", "배치한 열에 전투력 합산."
 	if summary then
 		label, trigger, body = summary[1], summary[2], summary[3]
 	elseif d.special or d.ability or d.cause or d.fuse or d.refuteKind then
-		label = if d.special then "전술" elseif d.cause then "연쇄" elseif d.fuse then "합치기" elseif d.refuteKind then "반증" else "고유 능력"
-		body = d.text or ""
-		local timing, description = body:match("^([^:]+):%s*(.*)$")
-		if timing and (timing == "낼 때" or timing == "라운드 시작" or timing == "라운드 종료") then
-			trigger, body = timing, description
+		label = if d.special then (SPECIAL_NAME[d.special] or "전술")
+			elseif d.cause then "연쇄" elseif d.fuse then "합치기" elseif d.refuteKind then "반증" else "고유 능력"
+		trigger, body = splitRule(d.text or "")
+		if d.special and trigger == "" then trigger = "사용" end
+		if d.special == "weather" then
+			local target = if BC.lane(d) == "melee" then "전열" else "후열"
+			body = "양쪽 " .. target .. " 전투력 1점 적용. 영웅·날씨 면역 제외."
 		end
-		if d.special and trigger == "" then trigger = "낼 때" end
 		local function cardName(key)
 			local linked = BC.Units[key] or BC.Specials[key]
 			return if linked then linked.name else key
 		end
 		if d.cause then
-			local chain = cardName(d.cause) .. "이(가) 내 필드에 있으면 +2점."
+			local chain = "아군 " .. cardName(d.cause) .. " 배치 중 +2."
 			body = if body ~= "" then body .. "\n" .. chain else chain
 		elseif d.fuse then
-			local fuse = cardName(d.fuse[1]) .. " + " .. cardName(d.fuse[2]) .. "와 합쳐 +3점. 낸 수에 포함되지 않아요."
+			local fuse = cardName(d.fuse[1]) .. " + " .. cardName(d.fuse[2]) .. " 합체 시 +3. 배치 횟수 제외."
 			body = if body ~= "" then body .. "\n" .. fuse else fuse
 		end
 		if body == "" then body = CardTheme.cardLine(d, lane, d.power) end
 	elseif role then
-		label, body = "진영 특성", role[1]
+		label = STARTER_NAME[d.starterRole] or "진영 특성"
+		trigger, body = splitRule(role[1])
 	elseif d.hero then
-		label, body = "영웅", "날씨와 소각의 영향을 받지 않아요."
-	else
-		body = "추가 효과 없이 정해진 열의 점수에 더해져요."
+		label, trigger, body = "영웅", "지속", "날씨·소각 면역."
+	elseif d.archiveOnly then
+		label, body = "기록 카드", "전투 편성 불가."
 	end
 	if role and (summary or d.ability or d.cause or d.fuse) then
-		body = role[1] .. "\n" .. body
+		local phase, effect = splitRule(role[1])
+		body = (if phase ~= "" then phase .. ": " else "") .. effect .. "\n" .. body
 	end
-	-- For a real battle card, do not promise a rear placement for archived/rowless art.
 	if d.row == nil and not d.special then placement = "" end
 	return label, trigger, body, placement, symbol
 end
@@ -276,6 +303,7 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	abilityFlow.Parent = ability
 	local abilityName, trigger, ruleText, placement, symbol = combatRule(ctx, id, d)
 	local documentedLine = ctx.BC.CardLines[id]
+	local spokenLine = documentedLine and documentedLine[1]
 	local lead = newLabel(ability, abilityName .. (if trigger ~= "" then " · " .. trigger else ""), 15, CardTheme.gold, true)
 	lead.Name = "CardFocusAbilityName"
 	lead.Size = UDim2.new(1, -6, 0, 22)
@@ -322,14 +350,15 @@ local function showDetail(ctx, id, readOnly, deckActions)
 		place.TextXAlignment = Enum.TextXAlignment.Left
 		place.ZIndex, place.LayoutOrder = 55, 4
 	end
-	if documentedLine and documentedLine[1] and documentedLine[1] ~= "" then
-		local quote = newLabel(ability, "「" .. documentedLine[1] .. "」", 14, CardTheme.gold)
+	if spokenLine and spokenLine ~= "" then
+		local escaped = spokenLine:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
+		local quote = newLabel(ability, "<i>“" .. escaped .. "”</i>", 13, Color3.fromRGB(204, 174, 127))
 		quote.Name = "CardFocusSpokenLine"
-		quote.Font = Enum.Font.Antique
+		quote.RichText = true
 		quote.Size = UDim2.new(1, -5, 0, 0)
 		quote.AutomaticSize = Enum.AutomaticSize.Y
 		quote.TextXAlignment = Enum.TextXAlignment.Left
-		quote.ZIndex, quote.LayoutOrder = 55, 3
+		quote.ZIndex, quote.LayoutOrder = 55, 5
 	end
 
 	local row = Instance.new("Frame")
@@ -353,9 +382,9 @@ local function showDetail(ctx, id, readOnly, deckActions)
 		local rail = viewport.X >= 525 and viewport.X >= viewport.Y * 1.12
 		local railW = if rail then math.clamp(math.floor(viewport.X * 0.27), 195, 300)
 			else math.max(1, math.min(viewport.X - 16, 460))
-		local railH = if rail then math.min(if documentedLine then 183 else 160, viewport.Y - footer - 16)
-			else math.clamp(math.floor(viewport.Y * (if documentedLine then 0.22 else 0.19)),
-				if documentedLine then 118 else 90, if documentedLine then 174 else 142)
+		local railH = if rail then math.min(if spokenLine then 180 else 160, viewport.Y - footer - 16)
+			else math.clamp(math.floor(viewport.Y * (if spokenLine then 0.22 else 0.19)),
+				if spokenLine then 116 else 90, if spokenLine then 170 else 142)
 		local available = math.max(1, viewport.Y - footer - 19 - (if rail then 0 else railH + 8))
 		local availableWidth = math.max(1, viewport.X - 24 - (if rail then railW + 14 else 0))
 		local height = math.min(available, availableWidth / CardTheme.cardRatio, 730)
