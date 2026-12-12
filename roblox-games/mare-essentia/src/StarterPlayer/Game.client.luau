@@ -262,7 +262,7 @@ local GROUPS = {
 	{ name = "항해", accent = Color3.fromRGB(61, 107, 126), keeper = "항만 관리관", tabs = { "route", "diplomacy" } },
 	{ name = "교역", accent = Color3.fromRGB(133, 96, 44), keeper = "상인 길드", tabs = { "trade", "market", "harbor" } },
 	{ name = "모험", accent = Color3.fromRGB(139, 75, 62), keeper = "주점 주인·전투 교관", tabs = { "quest", "explore", "battle", "war", "gwent" } },
-	{ name = "성장", accent = Color3.fromRGB(68, 111, 85), keeper = "선장·조선 장인", tabs = { "status", "yard", "crew", "scholar", "tech" } },
+	{ name = "성장", accent = Color3.fromRGB(68, 111, 85), keeper = "선장·조선 장인", tabs = { "status", "crew", "scholar", "tech" } },
 	{ name = "기록", accent = Color3.fromRGB(106, 85, 128), keeper = "학자", tabs = { "codex" } },
 }
 -- 건물(시설) 단위 이름·담당자·초상은 예전 시설표를 그대로 쓴다.
@@ -282,7 +282,9 @@ function H.facilityOf(tabId)
 	end
 	return H.FACILITY_GROUPS[1]
 end
+H.shipyardGroup = { name = "조선소", accent = Color3.fromRGB(116, 87, 55), keeper = "조선 장인", tabs = { "yard" } }
 local function groupOf(tabId)
+	if tabId == "yard" then return H.shipyardGroup end
 	if tabId == "encyclopedia" then tabId = "codex"
 	elseif tabId == "recruit" then tabId = "crew"
 	elseif tabId == "board" then tabId = "quest"
@@ -2631,7 +2633,7 @@ end
 
 -- [왼쪽 정보] 날짜 · 코인 · 항구 · 내구도 · 화물을 일정 간격으로 표시한다.
 H.hudName = hudText(card, UDim2.fromOffset(70, 8), UDim2.new(1, -78, 0, 20), 16, Color3.fromRGB(47, 30, 20))
-H.hudCoin = hudText(card, UDim2.fromOffset(70, 77), UDim2.new(1, -78, 0, 20), 16, Color3.fromRGB(91, 49, 20))
+H.hudCoin = hudText(card, UDim2.fromOffset(70, 76), UDim2.new(1, -78, 0, 20), 16, Color3.fromRGB(91, 49, 20))
 H.hudPort = hudText(card, UDim2.fromOffset(99, 25), UDim2.new(1, -104, 0, 20), 15, Color3.fromRGB(56, 40, 27))
 H.hudCoin.Name = "CaptainHudCoins"
 local hullFill, hullText
@@ -2639,8 +2641,9 @@ local hullFill, hullText
 do
 local hullBack = Instance.new("Frame")
 hullBack.BackgroundColor3 = Color3.fromRGB(70, 52, 33)
-hullBack.Position = UDim2.fromOffset(70, 69)
-hullBack.Size = UDim2.fromOffset(150, 5)
+hullBack.Name = "CaptainHullBar"
+hullBack.Position = UDim2.fromOffset(70, 49)
+hullBack.Size = UDim2.fromOffset(150, 22)
 hullBack.BorderSizePixel = 0
 hullBack.Parent = card
 corner(hullBack, 4)
@@ -2699,9 +2702,16 @@ hullText.TextStrokeColor3 = Color3.fromRGB(40, 6, 6)
 hullText.TextStrokeTransparency = 0.25
 hullText.ZIndex = 5
 hullText.Text = ""
-hullText.Visible = false
+hullText.Visible = true
 hullText.Parent = hullBack
-H.hudShip = hudText(card, UDim2.fromOffset(70, 48), UDim2.new(1, -78, 0, 16), 14, Color3.fromRGB(54, 37, 25))
+H.hudShip = hudText(card, UDim2.fromOffset(153, 10), UDim2.fromOffset(76, 27), 16, Color3.fromRGB(54, 37, 25))
+H.hudShip.Name = "CaptainCargoCount"
+H.hudPort.Visible = false
+do
+	local icon = modelIcon(card, "FacilityArt", "cargo", nil, 25, "")
+	icon.Name, icon.Position = "CaptainCargoIcon", UDim2.fromOffset(125, 11)
+end
+H.captainPortraitSize = Vector2.new(56, 80)
 -- 글자 그림자: 글자 바깥에 번지는 효과(UIStroke) 대신 같은 글자를 1픽셀 아래에 어둡게 깔아 또렷하게 읽히게 한다.
 function H.shadowOf(label: TextLabel)
 	local sh = label:Clone()
@@ -4570,6 +4580,12 @@ do
 	local deckBtn = H.hudShortcut(hudTop, "DeckButton", "deck", "내 카드", true)
 	deckBtn.AnchorPoint = Vector2.new(1, 0)
 	deckBtn.Position = UDim2.new(1, -120, 0, SYS_Y)
+	H.yardShortcut = H.hudShortcut(hudTop, "ShipyardButton", "shipyard", "조선소", true)
+	H.yardShortcut.Activated:Connect(function()
+		if view and not newGameMode and not H.titleMenuOpen and not inField and not sailingNow then
+			openTab("yard")
+		end
+	end)
 	local open = nil
 	function H.mountItemBox(parent, initialSource, options)
 		if not view or newGameMode or inField or H.titleMenuOpen or H.openingPending or sceneHold
@@ -5206,8 +5222,14 @@ end
 
 function H.updateHud(p, ship)
 	H.hudName.Visible = false -- The portrait anchors this panel; do not repeat the captain name here.
-	local originName = view.captain and view.captain.origin and view.captain.origin.name
-	H.hudPort.Text = tostring(p.nation) .. (if originName then " · " .. originName else "")
+	H.hudPort.Text = ""
+	local origin = view.captain and view.captain.origin
+	local merchant = origin ~= nil and origin.id == "merchant"
+	if merchant and not H.hudMerchant and H.hasIconArt("tradeg") then
+		H.hudMerchant = modelIcon(H.hudCard, "FacilityArt", "tradeg", nil, 27, "")
+		H.hudMerchant.Name, H.hudMerchant.Position = "CaptainMerchantOrigin", UDim2.fromOffset(96, 10)
+	end
+	if H.hudMerchant then H.hudMerchant.Visible = merchant end
 	if H.captainFlagName ~= p.nation then
 		H.captainFlagName = p.nation
 		if H.captainHudFlag then H.captainHudFlag:Destroy(); H.captainHudFlag = nil end
@@ -5215,7 +5237,7 @@ function H.updateHud(p, ship)
 			if nation.name == p.nation then
 				local flag = require(Shared:WaitForChild("Flags")).build(H.hudCard, id, 23, 14)
 				flag.Name = "CaptainHudNationFlag"
-				flag.Position = UDim2.fromOffset(70, 28)
+				flag.Position = UDim2.fromOffset(70, 17)
 				flag.Active = false
 				H.captainHudFlag = flag
 				break
@@ -5226,9 +5248,9 @@ function H.updateHud(p, ship)
 	hudBanner.Text = ""
 	H.goalBanner.Visible = false
 	hullFill.Size = UDim2.fromScale(math.clamp(ship.hull / math.max(1, ship.maxHull), 0, 1), 1)
-	hullText.Text = string.format("선체 %d/%d", math.floor(ship.hull), math.floor(ship.maxHull))
+	hullText.Text = string.format("%d/%d", math.floor(ship.hull), math.floor(ship.maxHull))
 	hullFill.BackgroundColor3 = if ship.hull / math.max(1, ship.maxHull) < 0.35 then Color3.fromRGB(255, 80, 40) else Color3.fromRGB(214, 40, 36)
-	H.hudShip.Text = string.format("선체 %d/%d · 화물 %d/%d", math.floor(ship.hull), math.floor(ship.maxHull), ship.cargoUsed, ship.cargoCapacity)
+	H.hudShip.Text = string.format("%d/%d", ship.cargoUsed, ship.cargoCapacity)
 	H.hudCoin.Text = H.commas(p.coins) .. " 코인"
 	H.menuStatusLabel.Text = string.format("자금 %s코인\n화물 %d/%d", H.commas(p.coins), ship.cargoUsed, ship.cargoCapacity)
 	local cargoRatio = math.clamp((ship.cargoUsed or 0) / math.max(1, ship.cargoCapacity or 0), 0, 1)
@@ -5331,21 +5353,7 @@ function H.updateHud(p, ship)
 	-- [글씨 알림 제거] 저가·긴급·수리·보급·납품·추천 상태는 청동 배지와 아이콘 맥동으로 표시한다.
 end
 
--- 화면 중앙 상단 동료 말풍선: 게임을 시작하거나 새 항구에 닿으면 동료가 인사하고 앞으로 할 일을 조언한다.
-local bubble = Instance.new("Frame")
-bubble.Name = "CompanionBubble"
-bubble.AnchorPoint = Vector2.new(0.5, 0)
-bubble.Position = UDim2.new(0.5, 0, 0, 8)
-bubble.Size = UDim2.new(0.34, 0, 0, 0)
-bubble.AutomaticSize = Enum.AutomaticSize.Y
-bubble.BackgroundColor3 = NAVY
-bubble.BackgroundTransparency = 0.05
-bubble.Visible = false
-bubble.Active = true
-bubble.ZIndex = 20
-bubble.Parent = hud
-corner(bubble, 12)
-hudStroke(bubble, 2)
+-- 동료 제안 모달은 만들지 않는다. 직접 누른 동료 초상 대화와 다음 할 일만 유지.
 do
 	local function layoutBubble()
 		local width = math.max(320, hud.AbsoluteSize.X)
@@ -5359,7 +5367,7 @@ do
 		dockGrid.CellPadding = UDim2.fromOffset(GAP, GAP)
 		dockGrid.CellSize = UDim2.fromOffset(CW, CH)
 		-- [정렬] 주 메뉴 다섯 개는 첫 줄, 걷기·일지·카드·설정은 다음 줄.
-		local sysOrder = { "JournalButton", "DeckButton", "OptionsButton" }
+		local sysOrder = { "JournalButton", "DeckButton", "ShipyardButton", "OptionsButton" }
 		for i, d in H.DOCK do
 			local fb = H.dockButtons[d[1]]
 			if fb then fb.LayoutOrder = i end
@@ -5407,10 +5415,6 @@ do
 		card.Position = UDim2.fromOffset(8, if compact then dockH + 12 else 8)
 		card.Size = UDim2.fromOffset(262, 101)
 		H.hudCardScale.Scale = if hud.AbsoluteSize.Y < 500 then 0.76 else 0.82
-		local left = if width < 920 then 8 else 234
-		local right = if width < 920 then 8 else dockW + 16
-		local bubbleWidth = math.clamp(width - left - right, 1, 520)
-		bubble.AnchorPoint = Vector2.zero
 		-- [다음 할 일 맨 위 가운데 · 2026-11-29 오너] 넓은 화면은 왼쪽 카드와 오른쪽 메뉴 사이 맨 위,
 		-- 좁은 화면은 위쪽 메뉴·카드 바로 아래 가운데. 그 자리만큼 조언 말풍선을 아래로 민다.
 		local cardRight = 8 + math.ceil(262 * H.hudCardScale.Scale)
@@ -5419,73 +5423,19 @@ do
 		H.nextChipTop = if chipInline then 8 elseif compact then dockH + 110 else dockH + 10
 		H.nextChipWidth = if chipInline then math.min(320, dockLeft - cardRight - 16) else math.min(320, width - 24)
 		H.nextChipCenter = if chipInline then (cardRight + dockLeft) / 2 else width / 2
-		local chipRoom = if chipInline then 0 else 48
-		bubble.Position = UDim2.fromOffset(left + math.max(0, (width - left - right - bubbleWidth) / 2),
-			(if compact then dockH + 110 elseif width < 920 then dockH + 10 else 60) + chipRoom)
 		H.goalBanner.Position = UDim2.new(0.5, 0, 0, if compact then dockH + 250 elseif width < 790 then dockH + 20 else 8)
 		H.goalBanner.Size = UDim2.fromOffset(if compact then math.max(170, width - 16)
 			elseif width < 790 then math.min(530, width - 24)
 			else math.clamp(width - 490, 170, 320), 44)
-		bubble.Size = UDim2.fromOffset(bubbleWidth, 0)
 		if H.refreshNextStep then H.refreshNextStep() end
 	end
 	H.layoutDock = layoutBubble
 	hud:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBubble)
 	layoutBubble()
-	local pad = Instance.new("UIPadding")
-	pad.PaddingTop, pad.PaddingBottom, pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 8), UDim.new(0, 8), UDim.new(0, 10), UDim.new(0, 10)
-	pad.Parent = bubble
-	local list = Instance.new("UIListLayout")
-	list.Padding = UDim.new(0, 3)
-	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.Parent = bubble
 end
-local function bubbleLabel(order, textSize, color)
-	local l = Instance.new("TextLabel")
-	l.BackgroundTransparency = 1
-	l.Size = UDim2.new(1, 0, 0, 0)
-	l.AutomaticSize = Enum.AutomaticSize.Y
-	l.Font = Enum.Font.GothamMedium
-	l.TextSize = textSize
-	l.TextColor3 = color
-	l.TextWrapped = true
-	l.TextXAlignment = Enum.TextXAlignment.Left
-	l.RichText = false
-	l.Text = ""
-	l.LayoutOrder = order
-	l.ZIndex = 21
-	l.Parent = bubble
-	return l
-end
-H.bubbleWho = bubbleLabel(1, 19, COLORS.gold)
-H.bubbleLine = bubbleLabel(2, 18, COLORS.text)
-H.bubbleAdvice = bubbleLabel(3, 17, Color3.fromRGB(190, 230, 200))
-local bubbleNext = bubbleLabel(4, 15, COLORS.muted)
--- 동료 조언 말풍선의 행동 버튼: 누르면 그 화면(조선소·교역소 등)으로 바로 간다
-local function bubbleButton(order, color)
-	local b = Instance.new("TextButton")
-	b.Size = UDim2.new(1, 0, 0, H.mobileUI.TouchMin)
-	b.Active = true
-	b.Interactable = true
-	b.LayoutOrder = order
-	b.BackgroundColor3 = color
-	b.TextColor3 = Color3.fromRGB(250, 246, 235)
-	b.Font = Enum.Font.GothamBold
-	b.TextSize = 18
-	b.ZIndex = 22
-	b.AutoButtonColor = true
-	b.Visible = false
-	b.BorderSizePixel = 0
-	b.Parent = bubble
-	corner(b, 6)
-	return b
-end
-H.bubbleGo = bubbleButton(5, Color3.fromRGB(70, 130, 84))
-H.bubbleSkip = bubbleButton(6, Color3.fromRGB(96, 96, 104))
 do
 	local textSizes = {
 		[H.hudName] = 16, [H.hudCoin] = 16, [H.hudPort] = 15, [H.hudShip] = 14,
-		[H.bubbleWho] = 19, [H.bubbleLine] = 18, [H.bubbleAdvice] = 17, [bubbleNext] = 16, -- 알림은 메뉴와 경쟁하지 않도록 간결하게
 	}
 	local function updateSize()
 		local extra = if player:GetAttribute("LargeHudText") then 3 else 0
@@ -5512,15 +5462,9 @@ do
 	end
 	gui.DescendantAdded:Connect(lift)
 end
-local bubbleKey, bubbleToken = nil, 0
-local adviceLastShownAt, adviceLastPort = -math.huge, nil
 function H.hideBubble()
-	bubbleToken += 1
-	bubble.Visible = false
-	-- [조언 닫기] 말풍선을 닫았으면 메뉴 아이콘의 가리킴 효과도 즉시 해제한다.
 	if H.setGuidePulse then H.setGuidePulse(nil) end
 end
--- 말풍선은 기존 이동·나중에 버튼의 Activated 또는 시간 만료로만 닫는다.
 -- 길잡이 가리킴: 지금 눌러야 할 메뉴 버튼이 금빛으로 맥동하며 살짝 흔들린다 (참고: 흔들리는 버튼·움직이는 화살표로 시선을 이끄는 튜토리얼 관례).
 -- 오래 쓰면 거슬리므로 초반 길잡이(g_...)에서만 켜고, 다른 조언으로 넘어가거나 닫으면 끈다.
 -- [메뉴 길찾기] 실제 기능이 속한 시설을 가리킨다. 카드를 여는 도구와 카드 대결 시설을 혼동하지 않는다.
@@ -5531,6 +5475,7 @@ end
 -- [시설 안내] 버튼 외곽 사각 테두리·30fps 흔들림 대신 원화 중심에만 금빛을 맥동시킨다.
 function H.setGuidePulse(tab)
 	-- [튜토리얼 안내] 반짝이 대신 해당 아이콘만 맥동(GuideAlert)시킨다.
+	if H.yardShortcut then H.yardShortcut:SetAttribute("GuideAlert", false) end
 	for _, holder in { dock, hudTop } do
 		for _, n in GUIDE_BTN do
 			local b = holder:FindFirstChild(n)
@@ -5541,68 +5486,13 @@ function H.setGuidePulse(tab)
 			end
 		end
 	end
-	local name = tab and GUIDE_BTN[tab]
+	local name = if tab == "yard" then "ShipyardButton" else (tab and GUIDE_BTN[tab])
 	if not name then return end
 	local b = dock:FindFirstChild(name) or hudTop:FindFirstChild(name)
 	if b then b:SetAttribute("GuideAlert", true) end
 end
-local function refreshBubble()
-	local adv = view and view.advice
-	if not adv or not hud.Visible or main.Visible or newGameMode or inField then
-		H.hideBubble()
-		return
-	end
-	local counsel = view.counsel and view.counsel[1]
-	-- [안내 통합] 초반 길잡이는 첫걸음·저널에서만 본다. 상단에 같은 설명을 두 번 띄우지 않는다.
-	if not counsel or string.sub(tostring(counsel.id), 1, 2) == "g_" then
-		bubbleKey = nil
-		H.bubbleCounsel = nil
-		H.hideBubble()
-		return
-	end
-	local urgent = counsel.id == "hull_low" or counsel.id == "hull_low_far"
-		or counsel.id == "supplies_low" or counsel.id == "crew_low"
-	if H.tutorialGoalActive and not urgent then
-		H.hideBubble()
-		return
-	end
-	local portId = view.player and view.player.portId
-	local key = tostring(portId) .. "|" .. tostring(counsel.id)
-	if key == bubbleKey then
-		return
-	end
-	-- [알림 절제] 평상시 조언은 항구별 한 번, 최소 150초 간격. 긴급 보급·선체 경고는 즉시 알린다.
-	if not urgent and (adviceLastPort == portId or os.clock() - adviceLastShownAt < 150) then
-		H.hideBubble()
-		return
-	end
-	bubbleKey = key
-	H.bubbleCounsel = counsel
-	H.setGuidePulse(nil)
-	H.bubbleWho.Text = string.format("💬 %s (%s)", counsel.who.name, counsel.who.role or "동료")
-	H.bubbleLine.Text = "\"" .. counsel.text .. "\""
-	H.bubbleAdvice.Text = ""
-	bubbleNext.Text = ""
-	bubbleNext.Visible = false
-	H.bubbleGo.Text = "▶ " .. (counsel.label or "자세히 보기")
-	H.bubbleGo.Visible = counsel.tab ~= nil
-	H.bubbleSkip.Text = if counsel.dismissable then "알겠어요" else "나중에"
-	H.bubbleSkip.Visible = true
-	adviceLastShownAt = os.clock()
-	if not urgent then adviceLastPort = portId end
-	bubbleToken += 1
-	local token = bubbleToken
-	bubble.Visible = true
-	task.delay(if urgent then 18 else 12, function()
-		if bubbleToken == token then H.hideBubble() end
-	end)
-end
-
 menuToggle:GetPropertyChangedSignal("Visible"):Connect(function()
 	hud.Visible = menuToggle.Visible
-	if hud.Visible then
-		refreshBubble()
-	end
 end)
 
 function H.clearContent()
@@ -5784,8 +5674,7 @@ local function call(action, payload, harborFieldSite)
 		if currentTab ~= "battle" then
 			equipped = nil
 		end
-		refreshBubble()
-		if H.checkNewCards then H.checkNewCards(if action == "Explore" and result.ok == true then harborFieldSite else nil,oldChestId) end
+			if H.checkNewCards then H.checkNewCards(if action == "Explore" and result.ok == true then harborFieldSite else nil,oldChestId) end
 		if H.checkWorldEvents then H.checkWorldEvents() end
 		-- 해전 정산은 성공한 서버 종료 응답에서만 기존 보상 장부로 전달한다.
 		if H.checkQuestResults then
@@ -6001,24 +5890,6 @@ local function call(action, payload, harborFieldSite)
 	return result
 end
 H.call = call
-H.bubbleGo.Activated:Connect(function()
-	local cs = H.bubbleCounsel
-	if cs then
-		H.hideBubble()
-		H.goAdvice(cs.tab)
-	end
-end)
-H.bubbleSkip.Activated:Connect(function()
-	local cs = H.bubbleCounsel
-	if cs then
-		H.hideBubble()
-		-- [나중에] 상황 경고는 서버의 영구 완료 목록에 넣지 않고 이번 표시만 닫는다.
-		if cs.dismissable then
-			H.call("AdviceDone", { id = cs.id })
-		end
-	end
-end)
-
 local function amount()
 	return AMOUNTS[amountIndex]
 end
@@ -17808,7 +17679,7 @@ do
 			local center = H.nextChipCenter or vp.X / 2
 			local left, right = center - w / 2, center + w / 2
 			-- 같은 좌표계에서 실제 표시된 창만 피한다. 선장·동료 초상 및 조언의 영역과 겹치지 않는다.
-			for _, obstacle in { H.hudCard, hud:FindFirstChild("PortCrewPortraits"), hud:FindFirstChild("CompanionChatter"), bubble } do
+			for _, obstacle in { H.hudCard, hud:FindFirstChild("PortCrewPortraits"), hud:FindFirstChild("CompanionChatter") } do
 				if obstacle and obstacle.Visible then
 					local pos = obstacle.AbsolutePosition - hud.AbsolutePosition
 					local size = obstacle.AbsoluteSize
@@ -28111,6 +27982,7 @@ function render()
 	coinValue.Text = tostring(p.coins)
 	H.updateHud(p, ship)
 	-- [현재 시설 표시] 가죽 도크의 선택 상태와 실제 열려 있는 시설을 동기화한다.
+	if H.yardShortcut then H.yardShortcut:SetAttribute("SelectedFacility", currentTab == "yard") end
 	for _, spec in H.DOCK do
 		local dockButton = H.dockButtons[spec[1]]
 		if dockButton then
@@ -30124,7 +29996,8 @@ end
 	local chip = Instance.new("Frame")
 	chip.AnchorPoint = Vector2.new(0, 0)
 	chip.Position = UDim2.fromOffset(7, 9)
-	chip.Size = UDim2.fromOffset(56, 82)
+	chip.Name = "CaptainHudPortrait"
+	chip.Size = UDim2.fromOffset(H.captainPortraitSize.X, H.captainPortraitSize.Y)
 	chip.BackgroundTransparency = 1
 	chip.BorderSizePixel = 0
 	chip.Visible = false
@@ -30176,7 +30049,7 @@ end
 		chipName.Text = c.name or "선장"
 		chipSub.Text = "🏳 " .. tostring(view.player.nation)
 		chipSub2.Text = if c.origin then c.origin.name else ""
-		local face = portraitImg(chip, c.portrait, 54, 80, true)
+		local face = portraitImg(chip, c.portrait, H.captainPortraitSize.X, H.captainPortraitSize.Y, true)
 		if not face then
 			local nid = nil
 			for id, n in PortData.Nations do
@@ -30187,7 +30060,7 @@ end
 			face = require(Shared:WaitForChild("Flags")).build(chip, nid, 52, 34)
 			face.Position = UDim2.fromOffset(2, 6)
 		else
-			face.Position = UDim2.fromOffset(1, 1)
+			face.Position = UDim2.fromOffset(0, 0)
 		end
 		face.Name = "ChipFace"
 		local hit = chip:FindFirstChild("CaptainDetails")
@@ -30196,6 +30069,7 @@ end
 			hit.Name, hit.Text = "CaptainDetails", ""
 			hit.Size = UDim2.fromScale(1, 1)
 			hit.BackgroundTransparency, hit.AutoButtonColor, hit.ZIndex = 1, false, 7
+			hit.BorderSizePixel, hit.Selectable = 0, false
 			hit.Parent = chip
 			hit.Activated:Connect(function()
 				if not H.openingPending and not H.titleMenuOpen and view and view.captain and view.captain.step == "done" then openTab("status") end
@@ -30912,19 +30786,23 @@ end)()
 	crewStrip = Instance.new("Frame")
 	crewStrip.Name = "PortCrewPortraits"
 	crewStrip.BackgroundTransparency = 1
-	crewStrip.Size = UDim2.fromOffset(H.mobileUI.CompanionPortraitWidth * 2 + H.mobileUI.Gap, H.mobileUI.CompanionPortraitHeight)
+	crewStrip.Size = UDim2.fromOffset(H.captainPortraitSize.X * 2 + H.mobileUI.Gap, H.captainPortraitSize.Y)
 	crewStrip.Parent = hud
+	local crewScale = Instance.new("UIScale")
+	crewScale.Parent = crewStrip
 	for i = 1, 2 do
 		local button = Instance.new("ImageButton")
 		button.Name = "CompanionPortrait" .. i
-		button.Size = UDim2.fromOffset(H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight)
-		button.Position = UDim2.fromOffset((i - 1) * (H.mobileUI.CompanionPortraitWidth + H.mobileUI.Gap), 0)
+		button.Size = UDim2.fromOffset(H.captainPortraitSize.X, H.captainPortraitSize.Y)
+		button.Position = UDim2.fromOffset((i - 1) * (H.captainPortraitSize.X + H.mobileUI.Gap), 0)
+		button.AutoButtonColor, button.Selectable = false, false
 		button.BackgroundTransparency = 1 -- Display the original portrait without a backing tile.
 		button.BorderSizePixel = 0
 		button.ScaleType = Enum.ScaleType.Crop
 		button.Visible = false
 		button.Parent = crewStrip
-		corner(button, 6)
+		corner(button, 2)
+		hudStroke(button, 2)
 		button.Activated:Connect(function()
 			local member = crewMembers[i]
 			if not (member and view and hud.Visible and not main.Visible and not inField and not sailingNow and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen) then return end
@@ -30944,7 +30822,8 @@ end)()
 	end
 	local function positionCrew()
 		local card = H.hudCard
-		crewStrip.Position = UDim2.fromOffset(card.AbsolutePosition.X - hud.AbsolutePosition.X,
+		crewScale.Scale = H.hudCardScale.Scale
+		crewStrip.Position = UDim2.fromOffset(card.AbsolutePosition.X - hud.AbsolutePosition.X + 7 * crewScale.Scale,
 			card.AbsolutePosition.Y - hud.AbsolutePosition.Y + card.AbsoluteSize.Y + H.mobileUI.Gap)
 		if root.Visible and not layout() then hide() end
 	end
@@ -30969,7 +30848,6 @@ end)()
 	local function idle()
 		return gui.Enabled and view ~= nil and hud.Visible and not main.Visible and not newGameMode and not inField and not sailingNow
 			and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen
-			and not (hud:FindFirstChild("CompanionBubble") and hud.CompanionBubble.Visible)
 			and not player.PlayerGui:FindFirstChild("StoryScene", true)
 	end
 	-- 말하는 중에 큰 창(main)이 열리면 바로 닫는다 (바이브 엔진 ui 검사: Main×CompanionChatter 100% 겹침)
