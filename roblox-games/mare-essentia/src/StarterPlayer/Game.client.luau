@@ -4668,7 +4668,7 @@ local function call(action, payload, harborFieldSite)
 	if existingFacilityRefresh and tradeHallRefresh == existingFacilityRefresh then
 		existingFacilityRefresh()
 	end
-	if H.cabinRefresh then
+	if H.cabinRefresh and H.cabinGui and H.cabinGui.Parent then
 		H.cabinRefresh()
 	end
 	-- 카드 후보는 기존 결과 장부 또는 사용자가 직접 연 내 카드에서 수령한다. 자동 덱 창은 열지 않는다.
@@ -7865,7 +7865,7 @@ function RENDERERS.crew()
 			local role = if jobs.Categories[selected.role or ""] then selected.role else jobs.categoryOf(selected.role)
 			local category = jobs.Categories[role]
 			local row = mkRow(content, "직책 · 지상 자동 패시브", (if st then st.name .. (if st.matched then " · 적합 ×1.2" else " · 다른 직책 ×0.6") else "미배치") .. "\n추천 직책: " .. selected.bestSeat, if selected.joined then {
-				{ text = "직책판 열기", color = COLORS.gold, onClick = function() H.openCabin() end },
+				{ text = "직책판 열기", color = COLORS.gold, onClick = function() H.cabinInitialMember = selected.id; H.openCabin() end },
 			} else nil, 100)
 			row.Name = "CrewSupportDetail"
 			local box = row:FindFirstChild("RowText")
@@ -26038,6 +26038,7 @@ function H.openCabin()
 	g.Destroying:Connect(function()
 		connMove:Disconnect()
 		connEnd:Disconnect()
+		if H.cabinGui == g then H.cabinGui, H.cabinRefresh = nil, nil end
 	end)
 
 	build = function()
@@ -26418,11 +26419,11 @@ function H.openCabin()
 		local rightPos = if wide then UDim2.new(rx, 4, 0, rightY) else UDim2.fromOffset(8, rightY)
 		local availableWidth = math.max(1, if wide then W * (1 - rx) - 12 else W - 16)
 		local slotColumns = if availableWidth >= 338 then 2 else 1
-		local slotsH = math.ceil(#v.stations / slotColumns) * 112 + 42
+		local slotsH = math.ceil(#v.stations / slotColumns) * 144 + 42
 		local slotsBox = mkBox(root, rightPos, if wide then UDim2.new(1 - rx, -12, 0, slotsH) else UDim2.new(1, -16, 0, slotsH), COLORS.leather)
 		corner(slotsBox, 8)
 		local grid = Instance.new("UIGridLayout")
-		grid.CellSize = UDim2.new(1 / slotColumns, -10, 0, 104)
+		grid.CellSize = UDim2.new(1 / slotColumns, -10, 0, 136)
 		grid.CellPadding = UDim2.fromOffset(6, 8)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = slotsBox
@@ -26471,7 +26472,8 @@ function H.openCabin()
 			nm.AutomaticSize = Enum.AutomaticSize.None
 			local desc = mkLabel(slot, (if st.seatName then (st.seatName .. (if st.matched then "  (딱 맞음 x1.2)" else "  (다른 직책 x0.6)")) elseif pendingStation == st.id then "아래에서 동료 선택" else "빈 직책") .. "\n" .. tostring(st.summary or ""), 12, COLORS.text, false)
 			desc.Position = UDim2.fromOffset(78, 28)
-			desc.Size = UDim2.new(1, -84, 0, 38)
+			desc.Size = UDim2.new(1, -84, 0, 64)
+			desc.TextWrapped = true
 			desc.AutomaticSize = Enum.AutomaticSize.None
 			desc.TextYAlignment = Enum.TextYAlignment.Top
 			local fitCount = 0
@@ -26482,7 +26484,7 @@ function H.openCabin()
 			local suggested = suggestedId and members[suggestedId]
 			local fitHint = mkLabel(slot, if selectedMember then (if selectedMember.bestSeat == st.name then "추천 직책 ×1.2" else "다른 직책 ×0.6") elseif suggested and suggested.bestSeat == st.name then "추천: " .. suggested.name elseif fitCount > 0 then string.format("적합 후보 %d명", fitCount) else "적합 후보 없음", 13, COLORS.gold, true)
 			fitHint.AutomaticSize = Enum.AutomaticSize.None
-			fitHint.Position = UDim2.fromOffset(78, 70)
+			fitHint.Position = UDim2.fromOffset(78, 98)
 			fitHint.Size = UDim2.new(1, -84, 0, 30)
 			if st.seatId then
 				local face = H.companionFace(slot, st.seatId, 64)
