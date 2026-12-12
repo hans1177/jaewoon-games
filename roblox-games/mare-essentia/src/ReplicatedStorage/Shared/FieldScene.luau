@@ -4430,73 +4430,19 @@ function FieldScene.start(opts)
 		end
 	end
 
-	-- [전투 중 강제 귀환 방지] 발견물을 전부 조사해도 자동으로 항구로 나가지 않는다.
-	-- 실제 탐험 완료 버튼을 선택했을 때만 기존 Explore 보상 서버 액션이 실행된다.
-	-- [탐험 완료 연출] 발견물 조사 후에만 나타나는 확인 팝업. 클릭 전에는 기존 Explore 보상을 처리하지 않는다.
-	local completePopup = Instance.new("Frame")
-	completePopup.Name = "FieldCompletionPopup"
-	completePopup.AnchorPoint = Vector2.new(0.5, 0.5)
-	completePopup.Position = UDim2.fromScale(0.5, 0.43)
-	completePopup.Size = UDim2.new(0.88, 0, 0, 254)
-	do
-		local limit = Instance.new("UISizeConstraint", completePopup)
-		limit.MaxSize = Vector2.new(480, 254)
-	end
-	completePopup.BackgroundColor3 = Color3.fromRGB(27, 39, 55)
-	completePopup.BackgroundTransparency = 0
-	completePopup.Active = true
-	completePopup.BorderSizePixel = 0
-	completePopup.ZIndex = 22
-	completePopup.Visible = false
-	completePopup.Parent = gui
-	do -- [Luau 지역변수 한도] 탐험 완료창 장식 지역화
-		local popupCorner = Instance.new("UICorner")
-		popupCorner.CornerRadius = UDim.new(0, 8)
-		popupCorner.Parent = completePopup
-		local popupStroke = Instance.new("UIStroke")
-		popupStroke.Color = Color3.fromRGB(239, 202, 115)
-		popupStroke.Thickness = 2.2
-		popupStroke.Parent = completePopup
-		local rewardArt = AssetIds["CardArt/ui_frame_card"] -- original harbor reward art
-		if rewardArt then
-			local panelArt = Instance.new("ImageLabel")
-			panelArt.Name = "FieldExistingRewardFrame"
-			panelArt.BackgroundTransparency = 1
-			panelArt.Image = "rbxassetid://" .. tostring(rewardArt)
-			panelArt.ScaleType = Enum.ScaleType.Slice
-			panelArt.SliceCenter = Rect.new(62, 62, 194, 194)
-			panelArt.SliceScale = 0.52
-			panelArt.Size = UDim2.fromScale(1, 1)
-			panelArt.ZIndex = 23
-			panelArt.Parent = completePopup
-		end
-		local shield = Instance.new("TextButton")
-		shield.Name = "FieldCompletionBackdrop"
-		shield.Text = ""
-		shield.AutoButtonColor = false
-		shield.Modal = true
-		shield.BackgroundColor3 = Color3.fromRGB(8, 12, 20)
-		shield.BackgroundTransparency = 0.40
-		shield.BorderSizePixel = 0
-		shield.Size = UDim2.fromScale(1, 1)
-		shield.ZIndex = 21
-		shield.Visible = false
-		shield.Parent = gui
-		local previous: { [GuiObject]: boolean } = {}
-		completePopup:GetPropertyChangedSignal("Visible"):Connect(function()
-			shield.Visible = completePopup.Visible
-			if completePopup.Visible then
-				for _, child in gui:GetChildren() do
-					if child ~= shield and child ~= completePopup and child:IsA("GuiObject") and child.Visible then
-						previous[child] = true
-						child.Visible = false
-					end
-				end
-			else
-				for child in previous do if child.Parent == gui then child.Visible = true end end
-				table.clear(previous)
-			end
-		end)
+	-- [공용 보상창] 현장에서는 정산 진입 버튼만 표시한다. 보상 장부는 서버 귀환 정산 후 한 번 열린다.
+	local completeBtn = btn(gui, "조사 결과 보기", Color3.fromRGB(146, 115, 52), UDim2.fromOffset(if compactTouch then 126 else 160, 44),
+		UDim2.new(0.5, 0, 1, -16), Vector2.new(0.5, 1))
+	completeBtn.Name = "FieldComplete"
+	completeBtn.Visible = false
+	completeBtn.TextSize = 16
+	completeBtn.TextStrokeTransparency = 1
+	completeBtn.ZIndex = 25
+	completeBtn.Activated:Connect(function()
+		if not finished and found >= nodeCount then finish("clear") end
+	end)
+	local function showCompletion()
+		if not finished and found >= nodeCount then completeBtn.Visible = true end
 	end
 	do
 		local cameraControl = pl.topHud:FindFirstChild("FieldCameraMode")
@@ -4557,124 +4503,14 @@ function FieldScene.start(opts)
 			end
 			stay.Name, confirm.Name = "FieldRetreatCancel", "FieldRetreatConfirm"
 			leave.Activated:Connect(function()
-				if not finished and not completePopup.Visible then shade.Visible = true end
+				if not finished and found < nodeCount then shade.Visible = true elseif not finished then finish("clear") end
 			end)
 			stay.Activated:Connect(function() shade.Visible = false end)
 			confirm.Activated:Connect(function()
-				if finished or not shade.Visible or completePopup.Visible then return end
+				if finished or not shade.Visible or found >= nodeCount then return end
 				shade.Visible = false
 				finish("retreat") -- normal restoration, not Explore/clear
 			end)
-			completePopup:GetPropertyChangedSignal("Visible"):Connect(function()
-				leave.Visible = not completePopup.Visible
-				if completePopup.Visible then shade.Visible = false end
-			end)
-		end
-	end
-	local popupTitle = label(completePopup, "탐험 조사 완료!", 24, Color3.fromRGB(255, 231, 157))
-	popupTitle.Name = "FieldCompletionTitle"
-	popupTitle.Size = UDim2.new(1, -24, 0, 34)
-	popupTitle.Position = UDim2.fromOffset(12, 18)
-	popupTitle.ZIndex = 24
-	if AssetIds["CardArt/ui_frame_card"] then
-		popupTitle.TextColor3 = Color3.fromRGB(72, 43, 21)
-		popupTitle.TextStrokeTransparency = 1
-	end
-	local popupSummary = label(completePopup, "현장 기록 수집 완료 · 보상은 귀환 후 확정", 19, Color3.fromRGB(222, 235, 246))
-	popupSummary.Size = UDim2.new(1, -20, 0, 90)
-	popupSummary.Position = UDim2.fromOffset(10, 60)
-	popupSummary.TextWrapped = true
-	popupSummary.ZIndex = 24
-	if AssetIds["CardArt/ui_frame_card"] then
-		popupSummary.TextColor3 = Color3.fromRGB(67, 45, 31)
-		popupSummary.TextStrokeTransparency = 1
-	end
-	local completeBtn = btn(completePopup, "항구로 귀환", Color3.fromRGB(146, 115, 52), UDim2.fromOffset(172, 45),
-		UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1))
-	completeBtn.Name = "FieldComplete"
-	completeBtn.ZIndex = 25
-	completeBtn.TextYAlignment = Enum.TextYAlignment.Center
-	completeBtn.TextStrokeTransparency = 1
-	completeBtn.Visible = false
-	completeBtn.TextSize = 22
-	local completeReopen = btn(gui, "조사 완료", Color3.fromRGB(137, 111, 59), UDim2.fromOffset(if compactTouch then 90 else 98, 38), -- [좁은 세로] 영웅 상태창과 이격
-		UDim2.new(1, -12, 0, 64), Vector2.new(1, 0))
-	completeReopen.Name = "FieldCompleteReopen"
-	completeReopen.Visible = false
-	completeReopen.TextSize = 14
-	completeReopen.Activated:Connect(function()
-		if not finished and found >= nodeCount then completePopup.Visible = true end
-	end)
-	local continueBtn = btn(completePopup, "더 둘러보기", Color3.fromRGB(63, 94, 110), UDim2.fromOffset(156, 44),
-		UDim2.new(0.5, 0, 0, 150), Vector2.new(0.5, 0))
-	continueBtn.Name = "FieldContinue"
-	continueBtn.ZIndex = 25
-	continueBtn.TextYAlignment = Enum.TextYAlignment.Center
-	continueBtn.TextStrokeTransparency = 1
-	continueBtn.TextSize = 18
-	continueBtn.Activated:Connect(function() completePopup.Visible = false end)
-	local function showCompletion()
-		if completePopup.Visible then return end
-		popupSummary.Text = string.format("이번 최고 %d연타 · 초당 %.1f타 · 명중률 %d%%\n역대 최고 %d연타 · 보상은 귀환 후 확정",
-			fieldStreakResult.hits, fieldStreakResult.speed, fieldStreakResult.accuracy,
-			math.max(math.floor(tonumber(opts.fieldStreakBest) or 0), fieldStreakResult.hits))
-		completeBtn.Visible, completeReopen.Visible = true, true
-		completePopup.Visible = true
-		local scale = Instance.new("UIScale")
-		scale.Scale = 0.78
-		scale.Parent = completePopup
-		TweenService:Create(scale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-		local stroke = completePopup:FindFirstChildOfClass("UIStroke")
-		if stroke then
-			TweenService:Create(stroke, TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Thickness = 3.1 }):Play()
-			task.delay(0.65, function() if stroke.Parent then TweenService:Create(stroke, TweenInfo.new(0.4), { Thickness = 2.2 }):Play() end end)
-		end
-		sfx("sfx_coin", 0.7, 1.1)
-		for i = 1, 10 do
-			local glint = Instance.new("Frame")
-			glint.Name = "FieldCompletionSpark"
-			glint.Size = UDim2.fromOffset(5, 5)
-			glint.Position = UDim2.fromScale(0.1 + (i % 5) * 0.2, if i <= 5 then 0.11 else 0.92)
-			glint.BackgroundColor3 = Color3.fromRGB(255, 224, 142)
-			glint.BorderSizePixel = 0
-			Instance.new("UICorner", glint).CornerRadius = UDim.new(1, 0) -- [완료 보상] 사각 픽셀 대신 둥근 광점
-			glint.ZIndex = 26
-			glint.Parent = completePopup
-			TweenService:Create(glint, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				BackgroundTransparency = 1, Position = glint.Position + UDim2.fromOffset((i - 5) * 3, -12),
-			}):Play()
-			task.delay(0.65, function() if glint.Parent then glint:Destroy() end end)
-		end
-	end
-	completeBtn.Activated:Connect(function()
-		if not finished and found >= nodeCount then finish("clear") end
-	end)
-	do -- [연결맵] 완료된 현장에서 실제 다른 지도를 선택한다. 기존 정산과 장면 정리를 한 번만 실행한다.
-		local links = opts.fieldLinks or {}
-		if #links > 0 then
-			-- 기존 254px 완료창에서 연결 지도와 귀환 버튼을 두 줄로 분리한다.
-			completePopup.Position = UDim2.fromScale(0.5, 0.5)
-			continueBtn.Size = UDim2.new(0.47, -4, 0, 44)
-			continueBtn.Position = UDim2.new(0.25, 0, 1, -10)
-			continueBtn.AnchorPoint = Vector2.new(0.5, 1)
-			completeBtn.Size = UDim2.new(0.47, -4, 0, 44)
-			completeBtn.Position = UDim2.new(0.75, 0, 1, -10)
-			completeBtn.TextSize = 18
-			for i, link in links do
-				local route = btn(completePopup, (if link.direction < 0 then "이전: " else "다음: ") .. link.name,
-					Color3.fromRGB(63, 94, 110), UDim2.new(0.94 / #links, -4, 0, 48),
-					UDim2.new((i - 0.5) / #links, 0, 0, 152), Vector2.new(0.5, 0))
-				route.Name = "FieldLinkedMap_" .. link.id
-				route:SetAttribute("FieldLinkedSiteId", link.id)
-				route.ZIndex = 25
-				route.TextYAlignment = Enum.TextYAlignment.Center
-				route.TextStrokeTransparency = 1
-				route.TextSize = 17
-				route.TextWrapped = true
-				route.Activated:Connect(function()
-					if not finished and found >= nodeCount then finish("clear", link.id) end
-				end)
-			end
 		end
 	end
 	-- [지역 도감] 서버가 미발견·시대·연구 선행 조건을 검사한 기존 탐험지 카드만 현장에 출현한다.
@@ -11410,7 +11246,6 @@ function FieldScene.start(opts)
 	local function bindPress(b: GuiButton, fn: () -> ())
 		local lastAction = -100
 		local function go()
-			if completePopup.Visible then return end
 			local now = os.clock()
 			if now - lastAction < 0.08 then return end
 			lastAction = now
