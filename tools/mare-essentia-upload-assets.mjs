@@ -2899,14 +2899,34 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       if (kind === 'Naval' && sourceLicense?.source === 'owner-directed-original-naval-scenery') {
         const allowed = new Set(['sea_baltic_near.glb', 'sea_biscay_near.glb', 'sea_arabian_near.glb', 'sea_malacca_near.glb', 'sea_caribbean_near.glb', 'sea_japan_sea_near.glb', 'sea_malabar_near.glb', 'sea_north_atlantic_america_near.glb', 'sea_pacific_south_america_near.glb']);
         const ownerApprovedBackdropBatch = new Set(["sea_malacca_far.glb","sea_red_sea_far.glb","sea_brazil_far.glb","sea_brazil_mid.glb","sea_cape_far.glb","sea_cape_mid.glb","sea_caribbean_far.glb","sea_channel_far.glb","sea_gulf_mexico_far.glb","sea_med_east_far.glb","sea_med_east_mid.glb","sea_med_west_far.glb","sea_north_pacific_far.glb","sea_pacific_south_america_far.glb","sea_south_china_far.glb","sea_south_pacific_far.glb"]);
-        const ownerScope = allowed.has(sourceFileName) && sourceLicense.ownerDirective === '2026-12-11-near-sea-registration'
+        const westAfricaParent = sourceLicense.originalFiles?.[0];
+        const exactWestAfricaLod = sourceFileName === 'sea_west_africa_near.glb'
+          && sourceLicense.ownerDirective === '2026-12-12-battle-backdrop-registration'
+          && sourceLicense.derived === true && sourceLicense.originalFiles?.length === 1
+          && sourceLicense.sourceSha256 === '5e9abb4dfbf090a2809f216cc91ba057c0324ce4fc708d1120f093e085a875fe'
+          && sourceLicense.sourceGitBlobSha1 === 'e1fcb13eeb02e132e8a57f406176683a52bd4b85'
+          && westAfricaParent?.repositoryPath === 'roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_west_africa_near.glb'
+          && westAfricaParent?.sha256 === 'db8c80bd6cb6fa7686771420d1555af98a501b31c8eaa11e3fa6de07c57edae8'
+          && westAfricaParent?.gitBlobSha1 === 'e1dba1b99759e1052843ba2d84c1c3629a63ccf9'
+          && westAfricaParent?.license === 'PROJECT_ORIGINAL_ART';
+        if (exactWestAfricaLod) {
+          const parentFile = path.join(ROOT, 'assets', 'inbox-hold', 'Naval', 'sea_west_africa_near.glb');
+          const parentBytes = await fs.readFile(parentFile);
+          if (blockedPaths.has(parentFile) || blockedHashes.has(westAfricaParent.sha256)
+              || crypto.createHash('sha256').update(parentBytes).digest('hex') !== westAfricaParent.sha256
+              || crypto.createHash('sha1').update('blob ' + parentBytes.length + '\0').update(parentBytes).digest('hex') !== westAfricaParent.gitBlobSha1) {
+            console.log('MARE_NAVAL_ORIGINAL_PROOF_INVALID', name);
+            continue;
+          }
+        }
+        const ownerScope = exactWestAfricaLod || allowed.has(sourceFileName) && sourceLicense.ownerDirective === '2026-12-11-near-sea-registration'
           || ownerApprovedBackdropBatch.has(sourceFileName) && sourceLicense.ownerDirective === '2026-12-12-battle-backdrop-registration';
         const file = path.join(ROOT, 'assets', dir, sourceFileName);
         const bytes = await fs.readFile(file);
         const digest = crypto.createHash('sha256').update(bytes).digest('hex');
         const blob = crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
         if (compressedGlb || !ownerScope || sourceLicense.license !== 'PROJECT_ORIGINAL_ART'
-            || sourceLicense.projectOriginal !== true || sourceLicense.derived !== false
+            || sourceLicense.projectOriginal !== true || (sourceLicense.derived !== false && !exactWestAfricaLod)
             || sourceLicense.registrationStatus !== 'OWNER_APPROVED_REGISTRATION'
             || sourceLicense.sourceSha256 !== digest || sourceLicense.sourceGitBlobSha1 !== blob
             || sourceLicense.bytes !== bytes.length || blockedHashes.has(digest) || blockedPaths.has(file)
