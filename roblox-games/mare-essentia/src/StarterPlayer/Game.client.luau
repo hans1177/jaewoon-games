@@ -416,15 +416,19 @@ end
 H.richParent = nil -- 시설 창 본문(content)이 만들어지면 지정된다
 
 local UI_MIN_TEXT = H.mobileUI.ActionTextMin
-local function mkLabel(parent, text, size, color, bold, order)
+local function mkLabel(parent, text, size, color, bold, order, maxScaledSize)
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
 	l.Size = UDim2.new(1, -8, 0, 0)
-	l.AutomaticSize = Enum.AutomaticSize.Y
+	l.AutomaticSize = if maxScaledSize then Enum.AutomaticSize.None else Enum.AutomaticSize.Y
+	if maxScaledSize then
+		local cap = Instance.new("UITextSizeConstraint")
+		cap.MinTextSize, cap.MaxTextSize, cap.Parent = 1, maxScaledSize, l
+	end
 	l.Text = text
 	l.TextWrapped = true
 	l.TextXAlignment = Enum.TextXAlignment.Left
-	l.TextYAlignment = Enum.TextYAlignment.Top
+	l.TextYAlignment = if maxScaledSize then Enum.TextYAlignment.Center else Enum.TextYAlignment.Top
 	l.TextSize = math.max(math.floor((size or 14) * 0.80 + 0.5), UI_MIN_TEXT) -- 공통 본문: 여백 확보, 최소 13px
 	l.TextColor3 = color or COLORS.text
 	l.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
@@ -4596,7 +4600,7 @@ do
 			busy = true
 			panel:ClearAllChildren()
 			corner(panel, 11)
-			local headline = mkLabel(panel, if personal then "개인물품 상자를 엽니다" else "기본 카드 상자를 엽니다", 22, Color3.fromRGB(248, 224, 162), true)
+			local headline = mkLabel(panel, if personal then "개인물품 상자를 엽니다" else "기본 카드 상자를 엽니다", 22, Color3.fromRGB(248, 224, 162), true, nil, 16)
 			headline.Position, headline.Size, headline.ZIndex, headline.TextScaled =
 				UDim2.fromScale(0.12, 0.075), UDim2.fromScale(0.76, 0.13), 72, true
 			if not embedded then
@@ -4648,18 +4652,21 @@ do
 			panel:ClearAllChildren()
 			corner(panel, 11)
 			local stroke = Instance.new("UIStroke")
-			stroke.Color, stroke.Thickness, stroke.Parent = Color3.fromRGB(181, 143, 90), 2, panel
+			stroke.Color, stroke.Thickness, stroke.Parent = Color3.fromRGB(205, 166, 99), 2, panel
+			local trim = Instance.new("UIGradient")
+			trim.Color = ColorSequence.new(Color3.fromRGB(255,245,217), Color3.fromRGB(155,180,195))
+			trim.Rotation, trim.Parent = 90, panel
 			local book = bookOf()
 			local ledger = book.routine or {}
 			local legacy = book.pick
 			local pendingLegacy = type(legacy) == "table" and #legacy > 0
 			local offer = if source == "legacy" and pendingLegacy then { ids = legacy } else ledger[source]
 			local onGear, onWardrobe = source == "gear", source == "wardrobe"
-			local head = mkLabel(panel, if cardOnly then "기본 카드 상자" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true)
-			head.Position, head.Size = UDim2.fromScale(0.04, 0.015), UDim2.fromScale(0.51, 0.13)
+			local head = mkLabel(panel, if cardOnly then "기본 카드 상자" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
+			head.Position, head.Size = UDim2.fromScale(0.04, 0.015), UDim2.fromScale(0.51, 0.115)
 			head.TextScaled, head.ZIndex = true, 72
 			local balance = view and view.player and view.player.coins or 0
-			local money = mkLabel(panel, string.format("잔액 %s코인", H.commas(balance)), 16, Color3.fromRGB(248, 217, 144), true)
+			local money = mkLabel(panel, string.format("잔액 %s코인", H.commas(balance)), 16, Color3.fromRGB(248, 217, 144), true, nil, 16)
 			money.Position, money.Size = UDim2.fromScale(if embedded then 0.69 else 0.56, 0.025), UDim2.fromScale(if embedded then 0.27 else 0.22, 0.10)
 			money.TextScaled, money.ZIndex = true, 72
 			if not embedded then
@@ -4678,7 +4685,7 @@ do
 				tab.Position, tab.TextScaled = UDim2.fromScale(0.045 + (index - 1) * 0.306, 0.146), true
 			end
 			local function choiceLine(text, y)
-				local row = mkLabel(panel, text, 16, Color3.fromRGB(243, 222, 180), true)
+				local row = mkLabel(panel, text, 16, Color3.fromRGB(243, 222, 180), true, nil, 16)
 				row.Position, row.Size, row.ZIndex, row.TextScaled = UDim2.fromScale(0.04, y), UDim2.fromScale(0.92, 0.095), 73, true
 				return row
 			end
@@ -4701,10 +4708,10 @@ do
 					art.Image, art.Parent = "rbxassetid://" .. tostring(artId), card
 					if atlasOffset and atlasSize then art.ImageRectOffset, art.ImageRectSize = atlasOffset, atlasSize end
 				end
-				local titleLabel = mkLabel(card, (if active then "✓ " else "") .. title, 17, if active then INK else Color3.fromRGB(255, 238, 204), true)
+				local titleLabel = mkLabel(card, (if active then "✓ " else "") .. title, 17, if active then INK else Color3.fromRGB(255, 238, 204), true, nil, 16)
 				titleLabel.Position, titleLabel.Size, titleLabel.ZIndex, titleLabel.TextScaled =
 					UDim2.fromScale(0.04, if artId then 0.60 else 0.19), UDim2.fromScale(0.92, if artId then 0.15 else 0.22), card.ZIndex + 5, true
-				local body = mkLabel(card, detail, 13, if active then INK else Color3.fromRGB(234, 218, 185), false)
+				local body = mkLabel(card, detail, 13, if active then INK else Color3.fromRGB(234, 218, 185), false, nil, 16)
 				body.Position, body.Size, body.ZIndex, body.TextScaled =
 					UDim2.fromScale(0.04, if artId then 0.756 else 0.43), UDim2.fromScale(0.92, if artId then 0.215 else 0.39), card.ZIndex + 5, true
 				if reveal and not reduced then
@@ -4818,7 +4825,7 @@ do
 					ledger.rounds or 0, ledger.roundsPerCard or 3, ledger.duelLeft or 0)
 				elseif source == "practice" then (if bookOf().practiceDone and not ledger.practiceCredit then "첫 승리 보상을 이미 받았어요" else "첫 승리 한 번만 기본 카드 한 장을 선택해요")
 				else string.format("%d코인 · 기본 카드 최대 3장 중 한 장 선택", ledger.price or 180)
-			local status = mkLabel(panel, note or info, 16, Color3.fromRGB(235, 217, 177), true)
+			local status = mkLabel(panel, note or info, 16, Color3.fromRGB(235, 217, 177), true, nil, 16)
 			status.Position, status.Size = UDim2.fromScale(0.04, if cardOnly then 0.18 else 0.34), UDim2.fromScale(0.92, 0.087)
 			status.TextScaled, status.ZIndex = true, 72
 			if offer then
@@ -4842,7 +4849,8 @@ do
 					end
 					local nameLabel = mkLabel(pick, (if isSelected then "✓ " else "") .. name, 16,
 						if isSelected then INK else Color3.fromRGB(255, 238, 204), true)
-					nameLabel.Size, nameLabel.Position = UDim2.fromScale(0.93, if artId then 0.23 else 0.65),
+					nameLabel.AutomaticSize = Enum.AutomaticSize.None
+				nameLabel.Size, nameLabel.Position = UDim2.fromScale(0.93, if artId then 0.23 else 0.65),
 						UDim2.fromScale(0.035, if artId then 0.74 else 0.18)
 					nameLabel.TextScaled, nameLabel.ZIndex = true, pick.ZIndex + 5
 					if reveal and not reduced then
@@ -12462,7 +12470,7 @@ function H.counselRows(n)
 		elseif currentTab == "explore" then
 			adviceText = "탐험 지점의 위험·보상·발견물을 비교하고 준비 상태를 확인해."
 		elseif currentTab == "gwent" then
-			adviceText = "근접·사격·포·특수 카드 비중과 병종 상성을 보고 덱을 편성해."
+			adviceText = "연습전에서 익히고 대결에 도전해. 승리 보상은 이곳에서 받아."
 		elseif currentTab == "tech" then
 			local ready = 0
 			for _, t in (view.tech or {}) do
@@ -12533,7 +12541,7 @@ local function renderYard(page)
 			{ "승조원", string.format("%d / %d", sh.crew, sh.maxCrew), tone = "key" },
 			{ "속도 · 포문", string.format("%.1f · %d", sh.speed, sh.cannons), tone = "key" },
 		})
-		add(function() return mkHeader(content, "선체 정비") end)
+		add(function() return mkHeader(content, if (yard.missing or 0) > 0 then string.format("수리 %s코인 · %s", H.commas(yard.repairTotal), if view.player.coins >= yard.repairTotal then "정비 가능" else H.commas(yard.repairTotal - view.player.coins) .. "코인 부족") else "선체 정상") end)
 		if not yard.available and view.nearestYard then
 			add(function()
 				local ny = view.nearestYard
@@ -13271,18 +13279,18 @@ function openYardHall()
 		local availableH = math.max(1, root.AbsoluteSize.Y)
 		local landscape = width >= 740 or (width >= 540 and width > availableH and availableH < 440)
 		local showGallery = (page == "compare" or page == "blueprints") and ((landscape and width >= 1000 and availableH >= 360) or (not landscape and availableH >= 600))
-		-- [조선소도 교역소형] 가로: 왼쪽 18% 항목 / 중앙 36% 선박 / 오른쪽 실제 정비·구매.
-		-- [세로] 기존 항목 버튼 두 줄 → 배 그림 → 정비 목록 순서를 유지한다.
-		local navWidth = 0
-		local heroTop = 105
-		local navCellW = math.max(101, math.min(178, math.floor((width - 40) / 5)))
-		local heroWidth = if landscape then math.min(280, math.floor((width - inset - navWidth - 24) * 0.30)) else width - inset - 8
+		-- 조선소 왼쪽 목록과 오른쪽 본문은 각각 스크롤한다.
+		local navCellW = math.clamp(math.floor(width * 0.19), 98, 152)
+		local navWidth = navCellW + 6
+		local heroTop = 62
+		local navStep = math.clamp(math.floor((availableH - heroTop - 8) / 5), 48, 64)
+		local heroWidth = if landscape then math.min(280, math.floor((width - inset - navWidth - 24) * 0.30)) else width - inset - navWidth - 16
 		local heroHeight = if landscape then math.max(1, availableH - heroTop - 8) else math.clamp(math.floor(availableH * 0.24), 98, 172)
 		local gallerySpace = if showGallery then (if landscape then heroWidth + 8 else heroHeight + 8) else 0
 		scroll.Position = if landscape then UDim2.fromOffset(inset + navWidth + 8 + gallerySpace, heroTop)
-			else UDim2.fromOffset(inset, heroTop + gallerySpace)
+			else UDim2.fromOffset(inset + navWidth + 8, heroTop + gallerySpace)
 		scroll.Size = if landscape then UDim2.new(1, -inset - navWidth - gallerySpace - 16, 1, -heroTop - 8)
-			else UDim2.new(1, -inset - 8, 1, -heroTop - gallerySpace - 8)
+			else UDim2.new(1, -inset - navWidth - 16, 1, -heroTop - gallerySpace - 8)
 		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, 48), COLORS.paper)
         corner(top, 6)
         bookMaterial(top, "parchment", 220)
@@ -13323,21 +13331,21 @@ function openYardHall()
 		local nav = Instance.new("ScrollingFrame")
 		nav.Name = "YardSectionNavigation"
 		nav.Active = true
-		nav.HorizontalScrollBarInset = Enum.ScrollBarInset.Always
+		nav.HorizontalScrollBarInset = Enum.ScrollBarInset.None
 		nav.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 		nav.BackgroundTransparency = 1
 		nav.BorderSizePixel = 0
-		nav.Position = UDim2.fromOffset(inset, 54)
-		nav.Size = UDim2.new(1, -inset - 8, 0, 49)
-		nav.ScrollingDirection = Enum.ScrollingDirection.X
-		nav.CanvasSize = UDim2.fromOffset(5 * (navCellW + 4) + 4, 0)
+		nav.Position = UDim2.fromOffset(inset, heroTop)
+		nav.Size = UDim2.new(0, navWidth, 1, -heroTop - 8)
+		nav.ScrollingDirection = Enum.ScrollingDirection.Y
+		nav.CanvasSize = UDim2.fromOffset(0, 5 * navStep)
 		nav.ScrollBarThickness = 3
 		nav.Parent = root
 		local selectedNavIndex = 1
 		for i, entry in { { "정비", "maintenance", "hull" }, { "선단 구매", "fleet", "crew" }, { "개조", "refit", "gear" }, { "선박 비교", "compare", "shipyard" }, { "설계도", "blueprints", "chart" } } do
 			local selected = page == entry[2]
 			local button = mkButton(nav, entry[1], if selected then COLORS.gold else COLORS.paper,
-				UDim2.fromOffset(navCellW, 44), function()
+				UDim2.fromOffset(navCellW, navStep - 4), function()
 					if page == entry[2] then return end
 					page = entry[2]
 					H.yardMenuPage = page
@@ -13356,7 +13364,7 @@ function openYardHall()
 				activeRule.ZIndex = button.ZIndex + 3
 				activeRule.Parent = button
 			end
-			button.Position = UDim2.fromOffset(4 + (i - 1) * (navCellW + 4), 1)
+			button.Position = UDim2.fromOffset(1, (i - 1) * navStep + 1)
 			if selected then selectedNavIndex = i end
 			button.TextSize = 16
 			-- [조선 탭] 공통 청동 원화와 짧은 이름을 같은 줄에 배치한다.
@@ -13371,17 +13379,17 @@ function openYardHall()
 				caption.TextWrapped = true
 				caption.TextScaled = true
 				local limit = Instance.new("UITextSizeConstraint")
-				limit.MinTextSize = 14
+				limit.MinTextSize = 12
 				limit.MaxTextSize = 18
 				limit.Parent = caption
 			end
 		end
 		task.defer(function()
 			if not nav.Parent then return end
-			local start = 4 + (selectedNavIndex - 1) * (navCellW + 4)
-			local window = nav.AbsoluteWindowSize.X
-			local offset = math.clamp(start + navCellW - window, 0, math.max(0, nav.AbsoluteCanvasSize.X - window))
-			nav.CanvasPosition = Vector2.new(offset, 0)
+			local start = (selectedNavIndex - 1) * navStep
+			local window = nav.AbsoluteWindowSize.Y
+			local offset = math.clamp(start + navStep - window, 0, math.max(0, nav.AbsoluteCanvasSize.Y - window))
+			nav.CanvasPosition = Vector2.new(0, offset)
 		end)
 		-- [선박 전시장] 기존 등록된 함종에만 적용, 함선 성능·구매 규칙 불변.
 		local preview = nil
@@ -13399,7 +13407,7 @@ function openYardHall()
 		local shipId = preview and preview.id or ship.id
 		local shipArt = SHIP_ICON[shipId]
 		if showGallery then
-		local gallery = mkBox(root, UDim2.fromOffset(inset + (if landscape then navWidth + 8 else 0), heroTop),
+		local gallery = mkBox(root, UDim2.fromOffset(inset + navWidth + 8, heroTop),
 			UDim2.fromOffset(heroWidth, heroHeight), Color3.fromRGB(230, 209, 171))
 		gallery.Name = "YardShipGallery"
 		corner(gallery, 8)
@@ -24103,8 +24111,8 @@ function RENDERERS.gwent()
 		end)
 	end
 	add(function()
-		return mkRow(content, "내 카드", string.format("편성 %d장 · 수집과 강화", #(book.deck or {})), {
-			{ text = "카드 관리", color = COLORS.blue, onClick = function() openTab("status", nil, nil, "cards", true) end },
+		return mkRow(content, "출전 덱", string.format("현재 %d장 · 대결 전 편성 확인", #(book.deck or {})), {
+			{ text = "편성 변경", color = COLORS.blue, onClick = function() H.openDeck(true, "deck") end },
 		}, 86)
 	end)
 end
@@ -24471,7 +24479,7 @@ function RENDERERS.war()
 				if filter == "ready" and (c.blocked ~= nil or w ~= nil) then continue end
 				if filter == "recent" and ((c.cooldownRemaining or 0) <= 0 or (w and w.id == c.id)) then continue end
 				add(function()
-					local summary = string.format("%d차수 · 레벨 %d · 보상 %s코인", c.waves, c.minLevel, H.commas(c.coins))
+					local summary = string.format("%d파도 · 권장 레벨 %d · 보상 %s코인", c.waves, c.minLevel, H.commas(c.coins))
 					if w and w.id == c.id then
 						summary ..= string.format("\n진행 중 · %d/%d 완료", completed, c.waves)
 					elseif (c.cooldownRemaining or 0) > 0 then
@@ -24555,7 +24563,7 @@ function RENDERERS.battle()
 		-- 탐험과 같은 단일 목록. 출격 조건은 한 번만 표시하고 각 행에 행동을 둔다.
 		local canHunt = not view.war and view.ship.hull >= view.ship.maxHull * 0.3
 		local sortieStatus = if view.war then "함대전 진행 중" elseif not canHunt then "선체 30% 미만 · 수리 필요" else "출격 가능"
-		add(function() return mkHeader(content, if view.war then "출격 대상" else "출격 대상 · " .. sortieStatus) end)
+		add(function() return mkHeader(content, if view.war then "출격 대상" else "출격 대상 · " .. sortieStatus .. "  |  승리 시 코인·명성") end)
 		if view.war then
 			add(function()
 				return mkRow(content, "함대전 진행 중", "작전을 마친 뒤 일반 출격을 할 수 있어.", {
@@ -24566,15 +24574,15 @@ function RENDERERS.battle()
 		for _, target in {
 			{ "privateer", "사략선 사냥", "일반 해전", "cc0_sword" },
 			{ "pirate", "해적 습격선", "접근 기동 · 백병 특화", "battle" },
-			{ "smuggler", "무장 밀수선", "빠른 기동 · 사슬탄", "route" },
+			{ "smuggler", "무장 밀수선", "고속 · 격침 없이 나포", "route" },
 			{ "supply", "적 무장 보급선", "느린 기동 · 응급 수리", "trade" },
-			{ "warship", "적 해군 전열함", "원거리 기동 · 강한 포격", "war" },
-			{ "fort", "해안 요새 포격", "고정 포대 · 포격으로만 파괴", "war" },
+			{ "warship", "적 해군 전열함", "고위험 · 강한 포격", "war" },
+			{ "fort", "해안 요새 포격", "고위험 · 포격 전용", "war" },
 			{ "escort", "상선 호위", "상선 내구가 소진되기 전 해적 격퇴", "trade" },
 		} do
 			add(function()
-				local row = mkRow(content, target[2], target[3] .. " · 1일", {
-					{ text = "출격", color = COLORS.red, enabled = canHunt, onClick = function()
+				local row = mkRow(content, target[2], "1일 · " .. target[3], {
+					{ text = if canHunt then "출격" elseif view.war then "작전 중" else "수리 필요", color = COLORS.red, enabled = canHunt, onClick = function()
 						if view.war or view.ship.hull < view.ship.maxHull * 0.3 then return end
 						if target[1] == "privateer" then call("Hunt") else call("Hunt", { kind = target[1] }) end
 					end },
@@ -27130,7 +27138,7 @@ renderTitle = function()
 			H.titleSetupOpen = true
 			newGameMode = true
 			H.titleConfirmRestart = false
-			H.titleOriginReady = true
+			H.titleOriginReady = false
 			H.titleFirstConfirm = false
 			H.titlePendingScroll = 0
 			titleScroll.CanvasPosition = Vector2.zero
@@ -27164,11 +27172,11 @@ renderTitle = function()
 	end
 
 	-- ① 나라
-	local chooseNation = H.titleOriginReady == false
+	local chooseNation = H.titleOriginReady ~= true
 	local confirming = not chooseNation and (H.titleFirstConfirm or H.titleConfirmRestart)
-	local stepTitle = tLabel(titleScroll, if chooseNation then "출발할 나라" elseif H.titleFirstConfirm or H.titleConfirmRestart then "출항 확인" else "집안 선택", 22, INK, true, nxt())
+	local stepTitle = tLabel(titleScroll, if chooseNation then "① 국가 선택" elseif H.titleFirstConfirm or H.titleConfirmRestart then "출항 확인" else "집안 선택", 22, INK, true, nxt())
 	if not chooseNation then
-		local back = mkButton(titleScroll, if H.titleFirstConfirm or H.titleConfirmRestart then "‹ 집안 선택" else "출발 나라 변경",
+		local back = mkButton(titleScroll, if H.titleFirstConfirm or H.titleConfirmRestart then "‹ 집안 선택" else "‹ 국가 다시 선택",
 			COLORS.paper, UDim2.new(1, 0, 0, 44), function()
 				if H.titleFirstConfirm or H.titleConfirmRestart then
 					H.titleFirstConfirm, H.titleConfirmRestart = false, false
@@ -27182,7 +27190,7 @@ renderTitle = function()
 	if view and not confirming then
 		local backToMenu = mkButton(titleScroll, "‹ 시작 화면", COLORS.paper, UDim2.new(1, 0, 0, 42), function()
 			newGameMode, H.titleSetupOpen = false, false
-			H.titleOriginReady, H.titleFirstConfirm, H.titleConfirmRestart = true, false, false
+			H.titleOriginReady, H.titleFirstConfirm, H.titleConfirmRestart = false, false, false
 			H.titlePendingScroll = 0
 			H.setTitleMode(true)
 			renderTitle()
@@ -27263,7 +27271,7 @@ renderTitle = function()
 		nm.Size = UDim2.new(1, -52, 0, 26)
 		nm.AutomaticSize = Enum.AutomaticSize.None
 		nm.ZIndex = 14
-		local sub = mkLabel(card, "⚓ " .. PortData.Ports[PortEras.startPortFor(n, 1517)].name, 15, INK_SOFT, false)
+		local sub = mkLabel(card, "⚓ " .. PortData.Ports[PortEras.startPortFor(n, chosenYear)].name, 15, INK_SOFT, false)
 		sub.Position = UDim2.fromOffset(48, 31)
 		sub.Size = UDim2.new(1, -52, 0, 20)
 		sub.AutomaticSize = Enum.AutomaticSize.None
@@ -28030,7 +28038,7 @@ function H.showTitle()
 	H.titleSetupOpen = not view
 	H.titleConfirmRestart = false
 	H.titleFirstConfirm = false
-	H.titleOriginReady = true
+	H.titleOriginReady = false
 	H.titlePendingScroll = 0
 	titleScroll.CanvasPosition = Vector2.zero
 	H.setTitleMode(true)
@@ -29737,7 +29745,7 @@ end
 		-- 글자가 한 자씩 나타나고, 몇 글자마다 작은 소리가 난다. 글을 누르면 한꺼번에 보인다.
 		do
 			local total = utf8.len(spec.text) or #spec.text
-			if bodyLabel and total > 0 and not workspace:GetAttribute("QAAutoIntro") then
+			if not guildEntry and bodyLabel and total > 0 and not workspace:GetAttribute("QAAutoIntro") then
 				bodyLabel.MaxVisibleGraphemes = 0
 				local skipped = false
 				local hit = Instance.new("TextButton")
@@ -29774,7 +29782,7 @@ end
 			box.ClearTextOnFocus = false
 			box.LayoutOrder = 3
 			corner(box, 8)
-			box.Parent = scroll
+			if not guildEntry then box.Parent = scroll end
 		end
 		local picked = nil
 		if spec.portraits then
@@ -29853,7 +29861,14 @@ end
 		local submit
 		local go = mkButton(footer, spec.button or "확인", COLORS.gold, UDim2.new(1, 0, 0, 45), function() submit() end, true)
 		go.Name = "IntroPrimaryAction"
-		go.Position = UDim2.fromOffset(0, 29)
+		if guildEntry and box then
+			local actionW = math.clamp(math.floor(viewport.X * 0.24), 90, 180)
+			box.Name = "GuildCaptainName"
+			box.Position, box.Size = UDim2.fromOffset(0, 29), UDim2.new(1, -actionW - 8, 0, 45)
+			box.ZIndex, box.Parent = 4, footer
+			go.AnchorPoint, go.Size = Vector2.new(1, 0), UDim2.fromOffset(actionW, 45)
+		end
+		go.Position = UDim2.new(if guildEntry then 1 else 0, 0, 0, 29)
 		go.TextSize = 20
 		if opening then
 			go.AnchorPoint = Vector2.new(0.5, 0)
@@ -30228,7 +30243,7 @@ end
 		local role = if step == "name" then "상인 길드" elseif step == "companion" then "주점" else "떠돌이 화가"
 		if step == "name" then
 			openDlg({ guildEntry = true, speaker = "길드 서기", role = role, portraitRole = "trade", music = "music_market", sting = "sfx_bell", input = "이름을 적으세요 (12글자까지)", button = "장부에 올린다",
-				text = "(서기가 항구의 젖은 난간 위에 장부를 펼친다. 한 줄만 이름이 없다.) 지난 배가 돌아오지 않자, 화물 주인은 값을 못 받았고 선원들은 품삯을 못 받았지요. 이름이 없으니 누구에게 영수증을 내밀지도 몰랐습니다. 당신의 첫 거래는 빈칸으로 남기지 맙시다. 뭐라고 적을까요?" },
+				text = "장부에 올릴 선장 이름을 적어 주세요." },
 				function(v)
 					-- [자기 창만 닫기] 서버 응답을 기다리는 사이 다음 단계 창이 열렸을 수 있다(Studio 44925289818:
 					-- 이름 응답이 늦게 돌아와 막 열린 동료 창을 닫음 → 동료 단계 영구 정지). 응답 뒤에는 자기 창일 때만 닫는다.
