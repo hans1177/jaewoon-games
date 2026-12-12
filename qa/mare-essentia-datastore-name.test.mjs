@@ -113,7 +113,7 @@ test('스튜디오 실제 로딩 대기에서 서버·클라이언트 원인 증
   const titleSteps = ['title01','titleNationNext','title02','titleOriginNext','title03'].map(label=>studioLabel(capture,label));
   assert.deepEqual(titleSteps.map(row=>capture.indexOf(row)),[6,9,11,14,16]);
   const labels=['프랑스','다음 · 집안 선택','상인 집안','다음 · 출항 확인','출항하기'];
-  const headings=['① 출발할 나라','① 출발할 나라','② 집안 선택','② 집안 선택','③ 출항 확인'];
+  const headings=['출발할 나라','출발할 나라','집안 선택','집안 선택','출항 확인'];
   for (let n=0;n<titleSteps.length;n++){
     const row=titleSteps[n]; assert.equal(row.type,'click_from_luau');
     assert.ok(row.code.includes('local caption="'+labels[n]+'"'));
