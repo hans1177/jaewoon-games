@@ -3292,20 +3292,18 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				score = label(plate, "0", 26, Color3.fromRGB(255, 239, 204), true)
 				score.Name, score.ZIndex = "SideScore", 3
 				score.AnchorPoint = Vector2.new(0.5, 0.5)
-				score.Position = UDim2.fromScale(0.74, 0.36)
-				score.Size = UDim2.fromScale(0.46, 0.34)
+				score.Position = UDim2.fromScale(0.5, 0.37)
+				score.Size = UDim2.fromScale(0.84, 0.38)
 				score.BackgroundColor3 = Color3.fromRGB(232, 194, 120)
 				score.BackgroundTransparency = 0
 				score.TextScaled = true
 				score.TextStrokeTransparency = 1
-				local scoreRatio = Instance.new("UIAspectRatioConstraint")
-				scoreRatio.Parent = score
 				battlePlate(score, Color3.fromRGB(36, 43, 48), true, 5)
-				gems.Position = UDim2.fromScale(0.04, 0.56)
-				gems.Size = UDim2.fromScale(0.92, 0.14)
+				gems.Position = UDim2.fromScale(0.04, 0.59)
+				gems.Size = UDim2.fromScale(0.92, 0.15)
 				total.AnchorPoint = Vector2.new(0, 0)
-				total.Position = UDim2.fromScale(0.44, 0.76)
-				total.Size = UDim2.fromScale(0.52, 0.2)
+				total.Position = UDim2.fromScale(0.08, 0.77)
+				total.Size = UDim2.fromScale(0.84, 0.19)
 				total.BackgroundTransparency = 0.35
 				passMark = label(plate, t("패스", "Passed"), 18, Color3.fromRGB(255, 236, 196), true)
 				passMark.Name = "SidePassed"
@@ -3421,26 +3419,26 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		handFrame.Size = if compactCards then UDim2.fromScale(0.764, 0.279) else UDim2.fromScale(if opts.cardOnly then 0.75 else 0.74, if opts.cardOnly then 0.249 else 0.26)
 		if opts.cardOnly then
 			handFrame.Position = UDim2.new(duelLayout.handX, 0, duelLayout.boardEnd, 2)
-			handFrame.Size = UDim2.new(duelLayout.handWidth, 0, 1 - duelLayout.boardEnd, -8)
+			handFrame.Size = UDim2.new(duelLayout.handWidth, 0, 1 - duelLayout.boardEnd, if landscapeCards then -4 else -8)
 		end
 		handFrame.BackgroundTransparency = 1
 		handFrame.BorderSizePixel = 0
 		handFrame.ScrollingDirection = Enum.ScrollingDirection.X
 		handFrame.AutomaticCanvasSize = Enum.AutomaticSize.X
 		handFrame.CanvasSize = UDim2.fromOffset(0, 0)
-		handFrame.ScrollBarThickness = if opts.cardOnly then 5 else 4
+		handFrame.ScrollBarThickness = if landscapeCards then 3 elseif opts.cardOnly then 5 else 4
 		handFrame.ElasticBehavior = if opts.cardOnly then Enum.ElasticBehavior.Never else Enum.ElasticBehavior.WhenScrollable
 		handFrame.ScrollBarImageColor3 = Color3.fromRGB(186, 141, 73)
 		local handPadding = Instance.new("UIPadding")
-		handPadding.PaddingTop = UDim.new(0, if compactCards then 3 else 10)
-		handPadding.PaddingBottom = UDim.new(0, if compactCards then 3 else 8)
+		handPadding.PaddingTop = UDim.new(0, if landscapeCards then 1 elseif compactCards then 3 else 10)
+		handPadding.PaddingBottom = UDim.new(0, if landscapeCards then 1 elseif compactCards then 3 else 8)
 		handPadding.PaddingLeft = UDim.new(0, 3)
 		handPadding.Parent = handFrame
 		handFrame.Parent = g
 		local handLay = Instance.new("UIListLayout")
 		handLay.FillDirection = Enum.FillDirection.Horizontal
 		handLay.SortOrder = Enum.SortOrder.LayoutOrder
-		handLay.Padding = UDim.new(0, if opts.cardOnly then 7 else 5)
+		handLay.Padding = UDim.new(0, 5)
 		if opts.cardOnly then handLay.VerticalAlignment = Enum.VerticalAlignment.Center end
 		handLay.Parent = handFrame
 
@@ -5189,7 +5187,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end
 				local lay = Instance.new("UIListLayout")
 				lay.FillDirection = Enum.FillDirection.Horizontal
-				lay.Padding = UDim.new(0, 4)
+				lay.Padding = UDim.new(0, if opts.cardOnly then 5 else 4)
 				if opts.cardOnly then
 					-- A stable leading edge makes new cards and overflow readable in the same order.
 					lay.SortOrder = Enum.SortOrder.LayoutOrder
@@ -5242,7 +5240,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local b = Instance.new("TextButton")
 				local handInset = handPadding.PaddingTop.Offset + handPadding.PaddingBottom.Offset + handFrame.ScrollBarThickness
 				local trayHeight = if handFrame.AbsoluteSize.Y > 0 then handFrame.AbsoluteSize.Y else cardViewport.Y * handFrame.Size.Y.Scale
-				local fittedWidth = math.max(36, math.min(handCardWidth, math.floor((trayHeight - handInset) * portraitCardRatio)))
+				local fittedWidth = math.max(36, math.min(if landscapeCards then math.max(handCardWidth, 164) else handCardWidth, math.floor((trayHeight - handInset) * portraitCardRatio)))
 				b.Size = UDim2.new(0, if opts.cardOnly then fittedWidth else 140, 1, if opts.cardOnly then -handInset elseif compactCards then -3 else -10)
 				local cardRatio = Instance.new("UIAspectRatioConstraint")
 				cardRatio.AspectRatio = if opts.cardOnly then portraitCardRatio else 0.69
