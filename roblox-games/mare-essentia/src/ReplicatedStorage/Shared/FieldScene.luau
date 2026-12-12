@@ -2149,7 +2149,11 @@ function FieldScene.start(opts)
 		folder:SetAttribute("FieldElevatedTerraceCount", shelfCount)
 		-- [원경 산선] 전장 바깥 북쪽 지평선에만 낮은 복셀 봉우리를 둔다.
 		-- 스폰과 중앙 전투 길·판정에 닿지 않으며 기존 Terrain 정리 흐름으로 전부 해제한다.
+		-- [네덜란드 원경] 전용 실물이 등록된 저지대는 일반 산봉우리로 운하·갯벌을 가리지 않는다.
+		local lowlandBackdrop = type(opts.siteId) == "string" and string.sub(opts.siteId, 1, 10) == "amsterdam_"
+			and AssetIds["Terrain/field_" .. opts.siteId] ~= nil
 		local backdropCount = if Pose.visualTier() <= 2 then 2 else 4
+		if lowlandBackdrop then backdropCount = 0 end
 		for index = 1, backdropCount do
 			local r = if questTerrain == "highland" or questTerrain == "glacier" or questTerrain == "volcanic"
 				then hillRng:NextNumber(47, 61) else hillRng:NextNumber(32, 46)
@@ -2162,7 +2166,8 @@ function FieldScene.start(opts)
 		folder:SetAttribute("FieldBackdropCrestCount", backdropCount)
 		-- [전투장 밖 원경] 기존 외곽 능선은 유지하고 400스터드 이상 먼 지평선에
 		-- 항구 문화권 실물의 접지용 자연 지형만 둔다. 광산은 닫힌 경관을 유지한다.
-		if questTerrain ~= "mine" then
+		-- 등록된 저지대 원경은 이미 연장된 평탄한 FieldGround에 직접 접지한다.
+		if questTerrain ~= "mine" and not lowlandBackdrop then
 			local r = if visualMobile then 94 else 112
 			local center = ORIGIN + Vector3.new(0, -r * 0.86, -math.max(400, half + 150))
 			terrain:FillBall(center, r, mat)
