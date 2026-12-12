@@ -9778,7 +9778,55 @@ function PortScene.build(info, onFacility)
 				else (if warmShore then 19 else 23), false)
 			if seaRock then
 				seaRock.Name = if highRelief then "DistantCliff_" .. i else "DistantCoast_" .. i
-				if highRelief then coastRelief += 1 end
+				if highRelief then
+					coastRelief += 1
+					-- 리스본의 완성형 고유 랜드마크와 별개인 외곽 경관.
+					-- 기존 비충돌 절벽을 기초로 승인된 성곽·돌계단을 결합한다.
+					if info.portId == "lisbon" and sceneLevel >= 4 and i == 5
+						and AssetIds["Castle/fortress"] then
+						local cliffBox, cliffSize = seaRock:GetBoundingBox()
+						local summit = cliffBox.Position + Vector3.new(0, cliffSize.Y * 0.43, 0)
+						local keepWidth = math.min(36, math.min(cliffSize.X, cliffSize.Z) * 0.65)
+						if keepWidth >= 12 then
+							local keep = importedModel(folder, "Castle", "fortress", summit, keepWidth, false)
+							if keep then
+								keep.Name = "HarborDistantCoastalFort"
+								keep:SetAttribute("PortDepthLayer", "FAR")
+								-- 절벽 상단의 작은 석재 테라스. 실제 보행 계단·도시 건설 단계로 계산하지 않는다.
+								local terraceAt = summit + Vector3.new(math.min(keepWidth * 0.48, cliffSize.X * 0.22), -cliffSize.Y * 0.16, 0)
+								local terrace = importedModel(folder, "Castle", "stairs-stone", terraceAt, math.min(keepWidth * 0.44, 12), false)
+								if terrace then terrace.Name = "HarborDistantStoneTerrace" end
+								-- 기존 이베리아 주택용 공용 원본으로 원경 주거 실루엣을 구성한다.
+								-- 별도 경제 주택이나 보행 구역이 아니며 전용 주택으로 사칭하지 않는다.
+								if AssetIds["Town/house"] and AssetIds["Castle/wall-half"]
+									and cliffSize.X >= 48 and cliffSize.Z >= 32 then
+									for row = 1, (if UserInputService.TouchEnabled then 1 else 2) do
+										local houseWidth = math.min(10, cliffSize.Z * 0.19)
+										local at = Vector3.new(cliffBox.Position.X + cliffSize.X * (0.21 + row * 0.07),
+											summit.Y - cliffSize.Y * (0.17 + row * 0.12),
+											cliffBox.Position.Z + (if row == 1 then -1 else 1) * cliffSize.Z * 0.24)
+										local retaining = importedModel(folder, "Castle", "wall-half",
+											at - Vector3.new(0, 3, 0), houseWidth * 1.25, false)
+										if retaining then
+											local box, extent = retaining:GetBoundingBox()
+											local home = importedModel(folder, "Town", "house",
+												Vector3.new(box.Position.X, box.Position.Y + extent.Y * 0.5, box.Position.Z),
+												math.min(houseWidth, math.min(extent.X, extent.Z) * 0.9), false,
+												style.walls[(row - 1) % #style.walls + 1])
+											if home then
+												home.Name = "HarborDistantTerraceHouse"
+												uniformMaterial(home, style)
+												retaining.Name = "HarborDistantTerraceWall"
+											else
+												retaining:Destroy()
+											end
+										end
+									end
+								end
+							end
+						end
+					end
+				end
 			end
 		end
 	end
@@ -9816,11 +9864,28 @@ function PortScene.build(info, onFacility)
 		CFrame.new(17 + math.sin(rampAngle) * 0.2, 1.5 - math.cos(rampAngle) * 0.2, 0)
 			* CFrame.Angles(0, 0, rampAngle), Color3.fromRGB(117, 87, 62), Enum.Material.WoodPlanks)
 	ramp.Name = "HarborMainAccessRamp"
-	importedModel(folder, "Naval", "structure-platform-dock", Vector3.new(40, 0.8, 0), 22, false)
-	for x = 24, 78, 9 do
-		for side = -1, 1, 2 do
-			part(folder, Vector3.new(1.2, 6, 1.2), CFrame.new(x, -1, side * 4.6), Color3.fromRGB(90, 64, 40), Enum.Material.Wood, Enum.PartType.Cylinder).CFrame = CFrame.new(x, -1, side * 4.6) * CFrame.Angles(0, 0, math.pi / 2)
+	-- [부두 전경] 기존 승인 목재 잔교 모델을 보행판 전체 길이에 분산한다.
+	-- 충돌판·출항 좌표·선박 위치는 그대로 두고 실제 모델만 가장자리에 배치한다.
+	do
+		for _, x in { 32, 54, 76 } do
+			importedModel(folder, "Naval", "structure-platform-dock", Vector3.new(x, 0.8, 0), 22, false)
 		end
+		-- 기존 구조물의 원통 축은 X축이므로 회전 전에 길이를 X에 둔다.
+		for x = 24, 78, 9 do
+			for side = -1, 1, 2 do
+				part(folder, Vector3.new(6, 1.2, 1.2),
+					CFrame.new(x, -1, side * 4.6) * CFrame.Angles(0, 0, math.pi / 2),
+					Color3.fromRGB(90, 64, 40), Enum.Material.Wood, Enum.PartType.Cylinder)
+			end
+		end
+		-- 선박이 있는 +Z쪽은 비워 두고 반대쪽 부두 가장자리에 등불·밧줄·통을 둔다.
+		-- 기존 등록 원본이 없으면 생략한다. 통행로 중심과 출항 상호작용은 보존한다.
+		for _, x in (if UserInputService.TouchEnabled then { 30, 68 } else { 30, 49, 68 }) do
+			local lamp = lantern(folder, Vector3.new(x, 2, -4.5), 2.6)
+			if lamp then lamp.Name = "HarborQuayLantern" end
+		end
+		-- 하역 화물 슬롯과 겹치지 않도록 밧줄은 기존 끝단 장식 위치에만 둔다.
+		importedModel(folder, "Relics", "rope-bundle-a", Vector3.new(80, 2, -3.8), 1.5, false)
 	end
 	-- 바다 쪽 보이지 않는 벽: 해안선과 부두 옆·끝을 막아 바닷속으로 떨어지지 않게 한다
 	do
@@ -9974,12 +10039,30 @@ function PortScene.build(info, onFacility)
 			end
 		end
 	end
-	-- 등대 (부두 끝)
-	local lh = part(folder, Vector3.new(18, 6, 6), CFrame.new(84, 9, 0) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(236, 232, 224), Enum.Material.Concrete, Enum.PartType.Cylinder)
-	part(folder, Vector3.new(10, 8, 10), CFrame.new(84, -1, 0), Color3.fromRGB(130, 126, 120), Enum.Material.Slate)
-	part(folder, Vector3.new(3, 5, 5), CFrame.new(84, 19.5, 0) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(255, 230, 140), Enum.Material.Neon, Enum.PartType.Cylinder)
-	part(folder, Vector3.new(6.5, 1, 6.5), CFrame.new(84, 22.5, 0), Color3.fromRGB(180, 40, 40))
-	_ = lh
+	-- [해안 원경] 부두 중앙의 가짜 원통 등대를 제거하고 등록된 해안 자산을 사용한다.
+	-- 지역 고유 등대는 기존 원자재 구역이 담당한다. 유럽권의 해안 경비탑만 원경 섬에 배치한다.
+	do
+		local europeanCoast = currentKey == "iberia" or currentKey == "med" or currentKey == "italy"
+			or currentKey == "britain" or currentKey == "france" or currentKey == "hanse"
+			or currentKey == "nordic" or currentKey == "north" or currentKey == "brick"
+		if europeanCoast and info.portId ~= "venice" and sceneLevel >= 2
+			and AssetIds["Naval/tower-complete-small"] and AssetIds["Naval/rocks-a"] then
+			local island = importedModel(folder, "Naval", "rocks-a", Vector3.new(156, 0.4, -88), 24, false)
+			if island then
+				local box, size = island:GetBoundingBox()
+				local tower = importedModel(folder, "Naval", "tower-complete-small",
+					Vector3.new(box.Position.X, box.Position.Y + size.Y * 0.36, box.Position.Z), 22, false)
+				if tower then
+					island.Name = "HarborBeaconRock"
+					tower.Name = "HarborBeaconWatchtower"
+					local top, extent = tower:GetBoundingBox()
+					lantern(folder, Vector3.new(top.Position.X, top.Position.Y + extent.Y * 0.5 - 0.3, top.Position.Z), 2.4)
+				end
+			end
+		end
+		-- 입항 표지는 문화권에 관계없이 기존 승인 등불을 사용하며 부두 중앙을 비운다.
+		lantern(folder, Vector3.new(84, 2, -4.4), 2.5)
+	end
 
 	-- 항구 이름 간판 (부두 입구)
 	part(folder, Vector3.new(1, 10, 1), CFrame.new(22, 5, -6), Color3.fromRGB(90, 64, 40), Enum.Material.Wood)
@@ -12617,12 +12700,18 @@ function PortScene.build(info, onFacility)
 		local dusk = math.max(0, 1 - math.abs(clock - sunset) / 2)
 		local noon = math.max(0, 1 - math.abs(clock - 12) / 4)
 		Lighting.ClockTime = clock
-		Lighting.Brightness = 0.46 + 1.52 * day + season.sun * noon + 0.51 * night
+		Lighting.Brightness = 0.46 + 1.52 * day + season.sun * noon + 0.51 * night + dusk * 0.12
 		-- 야간 건물·주민의 원본 색을 남기면서 등불과 달빛의 명암을 유지한다.
 		Lighting.Ambient = C(88, 88, 103):Lerp(C(37, 44, 72):Lerp(look.amb, 0.62), day)
 		Lighting.OutdoorAmbient = C(94, 98, 118):Lerp(look.amb, day)
-		Lighting.ColorShift_Top = C(244, 248, 255):Lerp(C(255, 190, 136), dusk * 0.72)
-		atmos.Color = C(79, 92, 127):Lerp(look.haze, day):Lerp(C(241, 177, 137), dusk * 0.43)
+		Lighting.ColorShift_Top = C(244, 248, 255):Lerp(C(255, 180, 115), dusk * 0.82)
+		atmos.Color = C(79, 92, 127):Lerp(look.haze, day):Lerp(C(241, 177, 137), dusk * 0.56)
+		atmos.Decay = C(108, 143, 185):Lerp(C(113, 91, 151), dusk * 0.65)
+		-- 기존 수면과 구름에 일몰색만 적용하며 별도 효과 루프를 만들지 않는다.
+		water.Reflectance = 0.10 + dusk * 0.07
+		if portClouds and portClouds.Parent then
+			portClouds.Color = C(235, 241, 249):Lerp(C(221, 157, 169), dusk * 0.55)
+		end
 		atmos.Density = look.dens + dawn * 0.12 + (if cold and seasonIndex == 1 then 0.07 else 0)
 		atmos.Glare = season.sun * day * noon
 		atmos.Haze = season.haze * (1 - night * 0.22) + dawn * 1.5
@@ -12644,6 +12733,10 @@ function PortScene.build(info, onFacility)
 				table.remove(lights, index)
 			else
 				entry.light.Brightness = entry.brightness * (0.16 + 2.15 * night)
+				-- 부두 등불만 해질녘에 먼저 켜고 일반 주택 창문의 기존 주야 밝기는 유지한다.
+				if entry.light:FindFirstAncestor("HarborQuayLantern") then
+					entry.light.Brightness += entry.brightness * dusk * 0.55
+				end
 				entry.light.Range = entry.range * (0.82 + 0.78 * night) * (0.65 + 0.35 * visualScale)
 				-- [밤에만 창문 발광] 기존 0.1초 주야 갱신에 편승하며 일반 등불에는 영향을 주지 않는다.
 				local window = entry.light.Parent
@@ -12805,7 +12898,24 @@ function PortScene.build(info, onFacility)
 					if spec[1] ~= "Cargo" or not live or barrelCount < 6 then
 						local staged = if live and i >= 21 then Instance.new("Model") else nil
 						if staged then staged.Name = "PortScene" end
-						model = importedModel(staged or folder, spec[1], spec[2], spec[3], spec[4], spec[5] == true)
+						if (i == 11 or i == 12) and AssetIds["Naval/mast-ropes"] then
+							-- 기존 도르래 슬롯 자체에 등록 목재 돛대·밧줄·도르래를 묶는다.
+							-- 새 건물/충돌체 없이 같은 슬롯에서 건설·철거·로딩 재시도를 관리한다.
+							model = importedModel(staged or folder, "Naval", "mast-ropes", spec[3], 3.4, false)
+							if model then
+								local _, mastSize = model:GetBoundingBox()
+								local raised = spec[3] + Vector3.new(0, math.clamp(mastSize.Y * 0.65, 2.8, 8), 0)
+								local pulley = importedModel(model, spec[1], spec[2], raised, 2.4, false)
+								if pulley then
+									model.Name = "HarborCargoHoist"
+								else
+									model:Destroy()
+									model = nil
+								end
+							end
+						else
+							model = importedModel(staged or folder, spec[1], spec[2], spec[3], spec[4], spec[5] == true)
+						end
 						if staged then
 							if towerOccupied(i) then staged:Destroy(); deferred = true; continue end
 							if model then model.Parent = folder end
