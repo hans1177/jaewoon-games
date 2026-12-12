@@ -24,7 +24,7 @@ local REMOVE = CardTheme.danger
 local SAVE = Color3.fromRGB(32, 44, 78)
 local VAULT_GROUPS = {
 	{ key = "culture", title = "문화권", options = { { "", "전체" }, { "eu", "유럽" }, { "ea", "동아시아" },
-		{ "me", "중동" }, { "af", "아프리카" }, { "nw", "신대륙" }, { "sa", "동남아" }, { "lo", "미지의 땅" } } },
+		{ "me", "중동" }, { "af", "아프리카" }, { "nw", "신대륙" }, { "sa", "동남아" }, { "lo", "중립" } } },
 	{ key = "kind", title = "카드 종류", options = { { "", "전체" }, { "unit", "유닛" }, { "tactic", "전술" }, { "leader", "지도자" } } },
 	{ key = "lane", title = "배치 줄", options = { { "", "전체" }, { "melee", "전열" }, { "ranged", "후열" } } },
 }

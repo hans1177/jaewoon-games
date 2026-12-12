@@ -151,7 +151,11 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 	local finish = #steps
 	local mapPoints = if finish == 3 then SHORT_POINTS else LONG_POINTS
 	local progress = if done then finish else if active then (row.progress or 0) else 0
-	local origin, relay = ctx.Ports.Ports[route.port].name, ctx.Ports.Ports[route.relay].name
+	local origin,relay=ctx.Ports.Ports[route.port].name,ctx.Ports.Ports[route.relay].name
+	local finishPort=A.finishPort(route)
+	local finishName=ctx.Ports.Ports[finishPort].name
+	local opensGround=A.groundPort(route)
+	local observation=route.observation and ctx.knowledgeDef(route.observation)
 	local good = ctx.Ports.Goods[route.good].name
 	local site = ctx.site(route.site,row.questId)
 	local leader = ctx.BC.Leaders[route.leader]
@@ -159,9 +163,9 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 	local descriptions = {
 		Voyage = { "항해", origin .. "에서 " .. relay .. "까지 항해" },
 		Cargo = { "교역", string.format("%s에 %s %d개 납품", relay, good, route.qty) },
-		Ground = { "지상 탐험", (site and site.name or relay) .. " 탐험 후 귀환" },
+		Ground={"지상 탐험",(site and site.name or ctx.Ports.Ports[opensGround].name).." · "..(if observation then observation.name.." 기록 확인" else "탐험 후 귀환")},
 		Naval = { "해전", route.enemy .. (route.hunt == "smuggler" and " 나포" or "") },
-		Duel = { "진영 대결", origin .. " · " .. leader.name .. " 덱에 1승" },
+		Duel = { "진영 대결", finishName .. " · " .. leader.name .. " 덱에 1승" },
 	}
 	for i=1,finish-1 do
 		local new=ctx.motion and not ctx.motionUsed and ctx.motion.id==row.questId and ctx.motion.step==i and progress>=i
@@ -199,8 +203,9 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 			actionFn = function() ctx.onNavigate(id, row.region, i, row.questId) end
 		end
 		if current then
-			if progress == finish then
-				caption, actionFn = "보상 받기", function() ctx.onRouteAction("Claim", row, i) end
+			if progress==finish then
+				if here~=finishPort then go(finishPort)
+				else caption,actionFn="보상 받기",function() ctx.onRouteAction("Claim",row,i) end end
 			elseif stage == "Voyage" then
 				if not active then
 					local a=view.cardAcquisition
@@ -215,11 +220,12 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 					end
 				elseif here == route.port then go(route.relay)
 				else go(route.port) end
-			elseif stage == "Duel" then
-				if here == route.port then
-					caption, actionFn = "대결 시작", function() ctx.onDuel(row.questId, row.region, i) end
-				else go(route.port) end
-			elseif here ~= route.relay then go(route.relay)
+			elseif stage=="Duel" then
+				if here==finishPort then
+					caption,actionFn="대결 시작",function() ctx.onDuel(row.questId,row.region,i) end
+				else go(finishPort) end
+			elseif stage=="Ground" and here~=opensGround then go(opensGround)
+			elseif stage~="Ground" and here~=route.relay then go(route.relay)
 			elseif stage == "Cargo" then
 				caption, actionFn = "납품하기", function() ctx.onRouteAction("CardAcquisitionDeliver", row, i) end
 			elseif stage == "Ground" then
@@ -232,7 +238,7 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 				caption, actionFn = "해상맵 출격", function() ctx.onRouteAction("Hunt", row, i) end
 			end
 		end
-		if i == finish and progress == finish and not done then status.Text = "보상 수령 가능" end
+		if i==finish and progress==finish and not done then status.Text=if here==finishPort then "보상 수령 가능" else finishName.."의 장부에서 수령" end
 		actionButton.Text, actionButton.Visible = caption, actionFn ~= nil
 	end
 	for i, xy in mapPoints do
@@ -773,12 +779,17 @@ local function seaLegendPath(list,legend,view,ctx,accent,picker,compact)
 			button(appendix,"FinishSeaLegendAftermath","후일담 기록하기",UDim2.new(1,-135,0,45),UDim2.fromOffset(126,44),accent,function()
 				ctx.onLegend("record",legend.id)
 			end)
-		elseif not study.reported or not study.atScholar then
-			button(appendix,"FollowSeaLegendReport","서재로",UDim2.new(1,-135,0,45),UDim2.fromOffset(126,44),accent,function()
+		elseif study.canReport then
+			button(appendix,"SubmitSeaLegendReport","이야기 안에서 보고",UDim2.new(1,-135,0,45),UDim2.fromOffset(126,44),accent,function()
 				ctx.onLegend("report",legend.id)
 			end)
+		elseif not study.withinRegion or not study.atScholar then
+			button(appendix,"FollowSeaLegendReport","전설 해역의 서재",UDim2.new(1,-135,0,45),UDim2.fromOffset(126,44),accent,function()
+				ctx.onLegendMap(legend.id,legend.ports and legend.ports[1])
+			end)
 		else
-			label(appendix,"서재에서 작성",UDim2.new(1,-131,0,50),UDim2.fromOffset(121,32),12,true,PALE)
+			label(appendix,if study.needed and study.needed~="" then "선행 보고: "..study.needed else "아직 보고할 조건이 필요해요",
+				UDim2.new(1,-131,0,38),UDim2.fromOffset(121,65),12,true,PALE)
 		end
 	end
 end

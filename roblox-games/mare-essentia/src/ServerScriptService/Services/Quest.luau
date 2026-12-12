@@ -400,7 +400,8 @@ return function(D, S)
 			or not visible(state, quest) then return nil end
 		local a = state.quests.active[id]
 		local required = acq.step(route, step)
-		if not a or required == nil or acq.progress(route,a) ~= required or (expectedPort and state.portId ~= route[expectedPort]) then return nil end
+		local port=if expectedPort=="finish" then acq.finishPort(route) elseif expectedPort=="ground" then acq.groundPort(route) elseif expectedPort then route[expectedPort] else nil
+		if not a or required==nil or acq.progress(route,a)~=required or (port and state.portId~=port) then return nil end
 		return route, a
 	end
 
@@ -421,12 +422,12 @@ return function(D, S)
 	end
 
 	local function cardGroundRoute(state, questId, siteId)
-		local route = cardStep(state, questId, "Ground", "relay")
+		local route = cardStep(state,questId,"Ground","ground")
 		return route and route.site == siteId and route or nil
 	end
 
 	local function recordCardGround(state, questId, siteId)
-		local route, a = cardStep(state, questId, "Ground", "relay")
+		local route, a = cardStep(state,questId,"Ground","ground")
 		if not route or route.site ~= siteId then return false end
 		local acquisition=D.Quests.CardAcquisition
 		local recorded=acquisition.recordStep(route,a,"Ground")
@@ -583,11 +584,14 @@ return function(D, S)
 			local allowed, reason = visible(state, quest)
 			if not allowed then return false, reason end
 		end
-		if progress(state, quest) < quest.amount then
-			return false, "아직 조건을 채우지 못했어요"
+		if progress(state,quest)<quest.amount then return false,"아직 조건을 채우지 못했어요" end
+		if quest.cardAcquisitionRegion then
+			local rules=D.Quests.CardAcquisition
+			local finish=rules.finishPort(rules.ByQuest[quest.id])
+			if not finish or state.portId~=finish then return false,"기록의 마지막 항구에서만 카드 보상을 받을 수 있어요" end
 		end
-		local msgs = {}
-		payout(state, quest, "퀘스트 완료", msgs)
+		local msgs={}
+		payout(state,quest,"퀘스트 완료",msgs)
 		return true, table.concat(msgs, "\n")
 	end
 
@@ -759,7 +763,7 @@ return function(D, S)
 
 	-- CardDuelEnd calls this only after it has consumed and replay-validated the exact server duel.
 	local function recordCardAcquisitionWin(state, foe)
-		local route, active = cardStep(state, foe and foe.questId, "Duel", "port")
+		local route,active=cardStep(state,foe and foe.questId,"Duel","finish")
 		if not route or foe.leader ~= route.leader or foe.faction ~= (route.duelFaction or route.region) then return false end
 		return D.Quests.CardAcquisition.recordStep(route,active,"Duel")
 	end

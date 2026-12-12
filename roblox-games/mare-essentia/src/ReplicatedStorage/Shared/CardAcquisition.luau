@@ -8,7 +8,7 @@ A.Challenges = {
 	{ region = "east_asia", port = "nagasaki", leader = "nobunaga", reward = "ea_10", name = "나가사키의 노와 돛",
 		relay = "osaka", good = "copper", site = "osaka_castle", hunt = "warship", enemy = "오사카 앞바다 전열함", qty = 3 },
 	{ region = "new_world", port = "callao", leader = "pachacuti", reward = "nw_24", name = "안데스의 돌길",
-		relay = "guayaquil", good = "cotton", site = "pac_survey_12", hunt = "supply", enemy = "과야킬 앞바다 무장 보급선", qty = 4 },
+		relay = "guayaquil", good = "cotton", groundPort="buenos_aires", site = "potosi_trip", observation="site_machu_picchu", hunt = "supply", enemy = "과야킬 앞바다 무장 보급선", qty = 4 },
 	{ region = "middle_east", port = "aden", leader = "suleiman", reward = "me_10", name = "아덴의 바람과 돛",
 		relay = "mocha", good = "incense", site = "mocha_coffee", hunt = "smuggler", enemy = "홍해 무장 밀수선", qty = 3 },
 	{ region = "southeast_asia", port = "malacca", leader = "tranhungdao", reward = "sa_09", name = "말라카의 호송 대결",
@@ -25,18 +25,24 @@ A.Challenges = {
 		relay = "naples", good = "timber", site = "pompeii_ruins", hunt = "fort", enemy = "나폴리 해안 요새 포대", qty = 3 },
 	{ key = "east_asia_sekigahara", story = "Sekigahara", region = "east_asia", port = "edo", leader = "nobunaga", reward = "ea_45", name = "세키가하라",
 		relay = "osaka", good = "silk", site = "osaka_castle", hunt = "fort", enemy = "오사카 연안 요새 포대", qty = 3 },
-	{ key = "new_world_amazon", story = "Amazon Wildlife", region = "new_world", port = "praia", leader = "pachacuti", reward = "nw_37", name = "아마존 동물",
-		relay = "belem", good = "salt", site = "belem_amazon", hunt = "escort", enemy = "아마존 하구 상선 호위", qty = 2 },
-	{ key = "africa_anansi", displayRegion = "neutral", story = "Tales of Anansi", region = "africa", port = "valletta", leader = "hannibal", reward = "af_37", name = "아난시 설화",
-		relay = "elmina", good = "cloth", site = "elmina_goldfields", hunt = "supply", enemy = "황금 해안 무장 보급선", qty = 2 },
-	{ key = "middle_east_gilgamesh", displayRegion = "neutral", story = "Gilgamesh", region = "middle_east", port = "goa", leader = "suleiman", reward = "me_40", name = "길가메시",
-		relay = "basra", good = "rice", site = "basra_marsh", hunt = "smuggler", enemy = "샤트알아랍의 무장 밀수선", qty = 3 },
-	{ key = "southeast_asia_mactan", story = "Mactan", region = "southeast_asia", port = "macau", leader = "tranhungdao", reward = "sa_37", name = "막탄 전투",
-		relay = "manila", good = "silk", site = "manila_galleon", hunt = "warship", enemy = "마닐라 해역 적 전열함", qty = 3 },
+	{ key = "new_world_amazon", story = "Amazon Wildlife", region = "new_world", port = "praia", finishPort = "belem", leader = "pachacuti", reward = "nw_37", name = "아마존 동물",
+		relay = "belem", good = "salt", site = "belem_amazon", observation="am_anaconda", hunt = "escort", enemy = "아마존 하구 상선 호위", qty = 2 },
+	{ key = "africa_anansi", displayRegion = "neutral", story = "Tales of Anansi", region = "africa", port = "valletta", finishPort = "elmina", leader = "hannibal", reward = "af_37", name = "아난시 설화",
+		relay = "elmina", good = "cloth", site = "elmina_goldfields", observation="relic_gold_weights", hunt = "supply", enemy = "황금 해안 무장 보급선", qty = 2 },
+	{ key = "middle_east_gilgamesh", displayRegion = "neutral", story = "Gilgamesh", region = "middle_east", port = "goa", finishPort = "basra", leader = "suleiman", reward = "me_40", name = "길가메시",
+		relay = "basra", good = "rice", site = "basra_marsh", observation="bot_lotus", hunt = "smuggler", enemy = "샤트알아랍의 무장 밀수선", qty = 3 },
+	{ key = "southeast_asia_mactan", story = "Mactan", region = "southeast_asia", port = "macau", finishPort = "manila", leader = "tranhungdao", reward = "sa_37", name = "막탄 전투",
+		relay = "manila", good = "silk", site = "manila_galleon", observation="relic_compass_old", hunt = "warship", enemy = "마닐라 해역 적 전열함", qty = 3 },
 	{ key = "lost_macbeth", displayRegion = "neutral", story = "Macbeth", region = "europe", duelFaction = "europe", port = "antwerp", leader = "charlemagne", reward = "lo_48", name = "맥베스",
 		relay = "edinburgh", good = "glass", site = "edinburgh_highlands", hunt = "pirate", enemy = "스코틀랜드 연안 해적선", qty = 2 },
 }
-A.ByRegion, A.ByQuest, A.ByStory = {}, {}, {}
+A.ByRegion,A.ByQuest,A.ByStory={},{},{}
+function A.finishPort(route: any): string?
+	return route and (route.finishPort or route.port) or nil
+end
+function A.groundPort(route: any): string?
+	return route and (route.groundPort or route.relay) or nil
+end
 function A.questId(key)
 	return "q_card_continent_" .. key
 end
@@ -110,7 +116,9 @@ function A.buildTargets(bc: any, cb: any): { [string]: any }
 			local origin=cb.continentOf(id) or faction
 			local neutral=A.isNeutralBattle(bc,cb,id)
 			local named=story and A.ByStory[story]
-			local anchor=named or A.ByRegion[origin] or A.ByStory.Macbeth
+			local knownOrigin=cb.continentOf(id)
+			-- The legacy anchor may deserialize a paused record, never complete a new unmatched story.
+			local anchor=named or A.ByRegion[knownOrigin or ""] or A.ByStory.Macbeth
 			if not anchor then continue end
 			local route = table.clone(anchor)
 			local prefix = string.match(id, "^(%a%a)_%d%d$")
@@ -122,8 +130,8 @@ function A.buildTargets(bc: any, cb: any): { [string]: any }
 				route.steps = if naval then seaProof else landProof
 				route.qty = math.max(2, route.qty - 1)
 			end
-			if neutral and not named then
-				A.PausedTargets[id]=route -- read-only original goal/steps, no acquisition or payouts
+			if (neutral and not named) or (not named and not A.ByRegion[knownOrigin or ""]) then
+				A.PausedTargets[id]=route -- original progress only; no award at an unrelated origin
 			else A.ByQuest[route.id],A.Targets[id]=route,route end
 			used[id]=true
 		end
@@ -176,7 +184,7 @@ A.RouteTeasers = {
 local ROUTE_ENDINGS = {
 	europe="코펜하겐 영수증과 외레순 기록, 해전 보고까지 런던으로 돌아왔다. 엘리자베스의 교관은 마침내 전열함 기록의 마지막 줄을 채웠다.",
 	east_asia="오사카에 내린 구리와 성에서 확인한 기록이 함께 돌아왔다. 나가사키 교관이 고바야의 연안 전술을 장부에 넘겼다.",
-	new_world="과야킬의 답사 기록을 대조하자 면포의 돌가루가 묻은 지도에도 마지막 계단이 보였다. 카야오의 교관이 마추픽추 기록을 건넸다.",
+	new_world="과야킬 면포 인수증과 포토시 원정에 남은 마추픽추 답사 기록을 대조했다. 카야오의 교관은 실제 돌길 기록에서 확인한 마지막 계단만 해도에 표시했다.",
 	middle_east="모카에 향료를 내리고 홍해의 밀수선을 나포한 기록을 아덴에 들고 왔다. 해협 교관은 바텔라의 항로를 장부에 묶었다.",
 	southeast_asia="싱가포르의 상선이 무사히 들어왔다. 말라카 교관은 무사 귀항한 배의 항적을 향신료 선단 기록에 덧붙였다.",
 	africa="튀니스의 유적과 요새 기록을 펼치자 석판의 표식이 서로 이어졌다. 알렉산드리아 교관이 기자 고원 기록을 내밀었다.",

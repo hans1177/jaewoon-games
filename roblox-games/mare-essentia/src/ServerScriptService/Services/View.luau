@@ -737,10 +737,14 @@ return function(D, S)
 				})
 				-- 일반 발견을 완료한 기존 선장도 현장 의뢰일 때만 기존 지상맵을 다시 방문한다.
 				for id in state.quests.active do
-					if S.Quest.cardGroundRoute(state,id,site.id) then
-						local display = view.sites[#view.sites]
-						display.cardAcquisitions = display.cardAcquisitions or {}
-						display.cardAcquisitions[id] = {id=id,locked=S.Discovery.siteBaseBlockReason(state,site),observation=site.pool[1]}
+					local route=S.Quest.cardGroundRoute(state,id,site.id)
+					if route then
+						local display=view.sites[#view.sites]
+						local observation=route.observation or site.pool[1]
+						local blocked=S.Discovery.siteBaseBlockReason(state,site)
+						if not table.find(site.pool,observation) then blocked="이 현장에 이야기 기록이 없어요" end
+						display.cardAcquisitions=display.cardAcquisitions or {}
+						display.cardAcquisitions[id]={id=id,locked=blocked,observation=observation}
 					end
 				end
 			end
