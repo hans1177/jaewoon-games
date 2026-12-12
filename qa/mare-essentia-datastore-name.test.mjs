@@ -923,22 +923,22 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
     'group.Volume = 1',
     'local broken: { [string]: number } = {}',
     'broken[name] = os.clock() + 20',
-    'task.delay(math.max(34, s.TimeLength + 1)',
+    'task.delay(math.max(34, s.TimeLength + 1, s.TimeLength / math.max(0.1, s.PlaybackSpeed) + 2)',
     's.Ended:Once(',
     'if currentName == name and currentMusic and currentMusic.Parent',
     'currentName = nil', 'Sfx.music(name)',
-    'if ambientKey == key and #ambient > 0 then',
-    'Sfx.ambient(names, gain)',
+    'if track.Parent and wanted[track.Name] and not available[track.Name] then',
+    'Sfx.ambient(retryNames, ambientGain)',
     'local priority = { "music_harbor"',
     's.Loaded:Once(function()',
     'group:SetAttribute("AudioLastFailed", name)',
     'group:SetAttribute("AudioLastLoaded", name)',
-    'if s.Parent and sfxOn and not s.Playing then s:Play() end',
-    'if s.Parent and ambientKey == key and not s.Playing then s:Play() end',
+    'if expired or os.clock() > deadline or not sfxOn then s:Destroy(); return end',
+    'if track.Parent and table.find(ambient, track) and not track.Playing then track:Play() end',
   ]) assert.ok(audio.includes(snippet),'음향 복원 경로 누락: '+snippet);
-  // [첫 모바일 터치] 지연 효과음을 12초에 잘라버리지 않고, 로딩 중인 복제본만 제한한다.
+  // [첫 모바일 터치] 원본 로딩은 유지하되 오래된 재생은 억제하고 로딩 중 복제본은 제한한다.
   assert.match(audio,/local loadingEffects = \{\}/,'미로딩 효과음 관리 누락');
-  assert.ok(audio.includes('if waiting and waiting.Parent and not waiting.IsLoaded then return end'),'미로딩 효과음 중복 생성 방지 누락');
+  assert.match(audio,/if waiting and waiting\.Parent and not waiting\.IsLoaded then\s*(?:--[^\n]*\n\s*)?if backup and backup ~= name then Sfx\.play\(backup, volume, speed, false\) end\s*return\s*end/,'미로딩 효과음 중복 생성 금지 및 등록 대체음 유지');
   assert.ok(audio.includes('if loadingEffects[name] == s then loadingEffects[name] = nil end'),'효과음 종료·로딩 후 상태 해제 누락');
   assert.doesNotMatch(audio,/task\.delay\(math\.max\(12, s\.TimeLength \+ 1\)/,'모바일 첫 효과음 12초 조기 삭제 금지');
   // 12초 로딩 실패 → 20초 유예 중 22초 재요청이 버려져 영구 무음이 되던 문제 방지.
@@ -968,7 +968,8 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
   assert.ok(upload.includes('receipts[t.name]?.granted===true&&receipts[t.name]?.grantedUniverseId===universeId'), '실제 승인과 대상 Universe가 일치한 음원만 게임에 연결한다');
   // 오너가 제거를 요청한 제재 음원만 제외하고 나머지 99종을 모두 검증한다.
   const activeTracks=JSON.parse(readText('roblox-games/mare-essentia/audio/manifest.json')).tracks;
-  assert.ok(Object.keys(receipts).length >= 99,'제재 음원 제외 기존 오디오 99종 영수증 보존');
+  const approvedReceiptNames=Object.keys(receipts).filter(name=>receipts[name].granted===true&&receipts[name].grantedUniverseId==='10775310508');
+  assert.ok(approvedReceiptNames.length >= 99,'제재 음원 제외 기존 오디오 99종 승인 영수증 보존');
   // 최초 OGG 보존은 아직 복구되지 않았지만 Roblox 업로드와 대상 권한이 확인된 복구 기록만 별도로 인정한다.
   const recovered=JSON.parse(readText('roblox-games/mare-essentia/audio/recovered-live-ids.json'));
   assert.equal(recovered.status,'ROBLOX_ID_AND_GAME_PERMISSION_VERIFIED_ORIGINAL_UPLOAD_BINARY_NOT_RECOVERED');
@@ -995,7 +996,7 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
     recoveredIds.add(row.assetId);
   }
   // 실제 승인 기록을 찾지 못한 트랙은 계속 연결을 금지한다.
-  const pendingTracks=activeTracks.filter(track=>!Object.hasOwn(receipts,track.name) && !recoveredNames.has(track.name));
+  const pendingTracks=activeTracks.filter(track=>!approvedReceiptNames.includes(track.name) && !recoveredNames.has(track.name));
   for(const track of pendingTracks){
     assert.match(track.name,/^music_(?:nation|market_nation|market_region)_[a-z_]+$/);
     assert.equal(track.status,'PENDING_UPLOAD_AND_NATIVE_RUNTIME_QA');
@@ -1010,7 +1011,13 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
   assert.ok(!activeTracks.some(track=>track.name==='music_region_w_africa'));
   assert.ok(upload.includes("throw Error('AUDIO_RETIRED_ASSET_PRESENT')"));
   for(const [name, receipt] of Object.entries(receipts)) {
-    assert.equal(audioIds.includes(name+'="rbxassetid://'+receipt.assetId+'"'),true,'등록 음원 ID 원본 보존: '+name);
+    if(approvedReceiptNames.includes(name)||recoveredNames.has(name)){
+      assert.equal(audioIds.includes(name+'="rbxassetid://'+receipt.assetId+'"'),true,'승인 음원 ID 원본 보존: '+name);
+    }else{
+      assert.ok(!audioIds.includes(name+'="rbxassetid://'),'권한 대기 음원 연결 금지: '+name);
+      assert.match(String(receipt.assetId),/^[1-9][0-9]*$/,'발급 영수증 보존');
+      assert.match(receipt.sha256,/^[a-f0-9]{64}$/,'발급 파일 해시 보존');
+    }
   }
 });
 
