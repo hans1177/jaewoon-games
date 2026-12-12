@@ -996,7 +996,7 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 				local swapped = visuals.swap(model, donor, shipRefit.id, shipRefit.partSlot)
 				if swapped then
 					vf:SetAttribute("RefitPartStatus", "SWAPPED")
-					visuals.mark(world, model, shipRefit.id, shipRefit.partSlot, swapped, playerGui:GetAttribute("ReducedMotion") == true)
+					visuals.mark(world, model, shipRefit.id, shipRefit.partSlot, swapped, game:GetService("GuiService").ReducedMotionEnabled)
 				end
 			end
 		end
