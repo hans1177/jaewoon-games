@@ -4295,7 +4295,11 @@ do
 	SIG.venice = cat(campanile(12), one("Terrain", "column", 14, -14, 14), one("Terrain", "column", 14, -22, 14))
 	SIG.genoa = lighthouse
 	SIG.valletta = cat(one("Castle", "fortress", 36, 0, 0), one("Castle", "wall", 22, 20, 12), one("Castle", "wall", 22, -20, 12))
-	SIG.istanbul = cat(one("Town", "temple-stone", 36, 0, 0), minarets(18))
+	-- Istanbul's fallback uses registered masonry and a distinct raised dome, never the landmark's identity.
+	SIG.istanbul = cat(
+		one("Town", "temple-stone", 36, 0, 0, 0, C(218, 193, 153)),
+		one("Town", "observatory-dome-source", 20, 0, 0, 0, C(111, 130, 128)),
+		minarets(22))
 	SIG.alexandria = cat(stack("Castle", { "tower-square-base", "tower-square-mid", "tower-square-mid", "tower-square-mid", "tower-square-mid", "tower-hexagon-top" }, 12, 0, 0), flagAt(10, 0))
 	SIG.cape_town = keep(32)
 	SIG.cartagena_indias = cat(one("Castle", "fortress", 34, 0, 0), one("Castle", "wall", 22, 20, 8), one("Castle", "wall", 22, -20, 8))
@@ -4738,8 +4742,9 @@ local function placeSignature(folder, info)
 			-- 3단계에는 종탑 몸체만 보이고, 4단계부터 첨탑을 올린다.
 			if info.portId == "venice" and sceneLevel == 3 and e.kind == "Castle"
 				and e.asset == "tower-square-top-roof" then continue end
-			-- 이스탄불 3단계에는 돔 경관과 첨탑 기단만 드러낸다.
-			if info.portId == "istanbul" and sceneLevel == 3 and e.kind == "Castle" and e.y > 0 then continue end
+			-- Read as a complete skyline at tier 3: finish the two nearer minarets.
+			-- Tier 4 adds the rear pair, with fewer instances than the full composition.
+			if info.portId == "istanbul" and sceneLevel == 3 and e.kind == "Castle" and e.dz < 0 then continue end
 			-- 부산은 3단계에 양쪽 성벽을 세우고 4단계에 중앙 문루를 완성한다.
 			if (info.portId == "busan" or info.portId == "nagasaki") and sceneLevel == 3 and index > 2 then break end
 			local groupKey = tostring(e.dx) .. ":" .. tostring(e.dz)
@@ -4766,8 +4771,16 @@ local function placeSignature(folder, info)
 					e.y * variation.scale,
 					(e.dx * layoutSin + e.dz * layoutCos) * layoutWidth * span + variation.shiftZ)
 			local size = (if early then math.min(16, e.size * 0.58) else e.size) * variation.scale
+			local civicDome = info.portId == "istanbul" and e.asset == "observatory-dome-source"
+			if civicDome then
+				local hall = signatureNodes[1]
+				if not hall or hall:GetAttribute("ImportedAsset") ~= "Town/temple-stone" then continue end
+				local bounds, hallSize = hall:GetBoundingBox()
+				at = Vector3.new(bounds.Position.X, bounds.Position.Y + hallSize.Y * 0.5 - 0.75, bounds.Position.Z)
+				size = math.min(size, math.min(hallSize.X, hallSize.Z) * 0.72)
+			end
 			sceneryExpected += 1
-			local m = importSignature(folder, e.kind, e.asset, at, size, not early and not e.waterfront and not e.decorative, e.tint)
+			local m = importSignature(folder, e.kind, e.asset, at, size, not early and not civicDome and not e.waterfront and not e.decorative, e.tint)
 			if not m and sceneryFailed then sceneryFailed[e.kind .. "/" .. e.asset] = true end
 			if m then
 				m.Name = if early then "EarlyRegionalScenery" else "RegionalScenery_" .. tostring(index)
