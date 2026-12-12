@@ -4973,7 +4973,10 @@ function FieldScene.start(opts)
 		if not root then model:Destroy(); continue end
 		local mobGroundOffset = root.Position.Y - pos.Y
 		local creature = if creatureName and FM then MonsterVisual.mount(model, root, creatureName, mobGroundOffset) else nil
-		if creature then model:SetAttribute("MobAssetProfile", nil) end
+		if creature then
+			model:SetAttribute("MobAssetProfile", nil)
+			if creatureName == "boss_g16" then model:SetAttribute("FieldBossRole", "ash_colossus") end
+		end
 		local bb = Instance.new("BillboardGui")
 		bb.Adornee = root
 		bb.Size = UDim2.fromOffset(158, 34)
@@ -10468,6 +10471,12 @@ function FieldScene.start(opts)
 	-- [레지스터 200 한도] 이 큰 함수에 지역 이름을 늘리지 않게 두목 스킬 묶음을 즉시 실행 함수 하나로 감싼다.
 	local bossSkillTick = (function()
 		local BOSS_SKILLS = {
+			ash_colossus = {
+				{ id = "wave", phase = 1, name = "재 주먹", warn = 1.1, cd = 9 },
+				{ id = "rupture", phase = 2, name = "열기 파열", warn = 1.2, cd = 10 },
+				{ id = "roar", phase = 3, name = "재 구름", warn = 0.95, cd = 12 },
+				{ id = "crossfire", phase = 4, name = "화산 연속 분출", warn = 1.2, cd = 14 },
+			},
 			giant = {
 				{ id = "wave", phase = 1, name = "대지 충격파", warn = 1.1, cd = 9 },
 				{ id = "charge", phase = 2, name = "돌진", warn = 0.85, cd = 8 },
@@ -10535,6 +10544,7 @@ function FieldScene.start(opts)
 				elseif role == "pirate" then Color3.fromRGB(255, 174, 72)
 				elseif role == "looter" then Color3.fromRGB(202, 157, 255)
 				elseif role == "warden" then Color3.fromRGB(232, 218, 151)
+				elseif role == "ash_colossus" then Color3.fromRGB(255, 132, 52)
 				else Color3.fromRGB(255, 109, 72)
 			if not e.bossIntroduced and dist <= 18 then
 				e.bossIntroduced = true
