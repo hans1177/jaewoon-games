@@ -2865,7 +2865,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		-- [카드배틀 모바일] 전투 계산은 그대로 두고 표시 구역만 화면 폭에 맞춘다.
 		local portraitCardRatio = 7 / 10 -- [카드배틀 카드] 세로 7:10 표준
 		local boardCardWidth = math.round(battleViewport.X * 0.065)
-		local handCardWidth = math.clamp(math.round(battleViewport.X * 0.095), 68, 132)
+		local handCardWidth = math.clamp(math.round(battleViewport.X * 0.16), 96, 180)
 		local boardPowerTextSize = math.max(11, math.round(battleViewport.Y * 0.033))
 		local handPowerTextSize = math.max(12, math.round(battleViewport.Y * 0.040))
 		local screenSize = g.AbsoluteSize
@@ -3074,8 +3074,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 
 		-- Shared card-only layout: at 320px the header remains readable and the hand keeps its own lane.
 		local duelLayout = if compactCards
-			then { top = 48, boardEnd = 0.690, handX = 0.018, handWidth = 0.748 }
-			else { top = 48, boardEnd = 0.720, handX = 0.025, handWidth = 0.742 }
+			then { top = 48, boardEnd = if opts.cardOnly then 0.625 else 0.690, handX = 0.018, handWidth = 0.748 }
+			else { top = 48, boardEnd = if opts.cardOnly then 0.615 else 0.720, handX = 0.025, handWidth = 0.742 }
 		local titleBar = Instance.new("Frame")
 		titleBar.Position = UDim2.fromScale(0.02, 0.012)
 		titleBar.Size = UDim2.fromScale(0.96, 0.063)
@@ -4635,6 +4635,25 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		focusUse.ZIndex = 55
 		focusUse.Parent = focusFrame
 		frameEdge(focusUse, brass, 4)
+		if opts.cardOnly then
+			local more = Instance.new("TextButton")
+			more.Name, more.Text = "CardRulesToggle", t("자세히", "Details")
+			more.TextSize, more.Font = 15, Enum.Font.GothamBold
+			more.TextColor3 = CardTheme.cream
+			more.BackgroundColor3, more.BorderSizePixel = Color3.fromRGB(42, 65, 74), 0
+			more.ZIndex = 55
+			more.Visible = false
+			more.Parent = focusFrame
+			frameEdge(more, brass, 4)
+			more.Activated:Connect(function()
+				local show = focusRule:GetAttribute("FullRulesOpen") ~= true
+				focusRule:SetAttribute("FullRulesOpen", show)
+				focusRule.RichText = show
+				focusRule.Text = focusRule:GetAttribute(if show then "FullRulesText" else "ShortRulesText") or ""
+				more.Text = if show then t("요약", "Summary") else t("자세히", "Details")
+				if ruleScroll then ruleScroll.CanvasPosition = Vector2.zero end
+			end)
+		end
 		local focusClose = Instance.new("TextButton")
 		focusClose.Name = "CloseCard"
 		focusClose.Position = UDim2.fromScale(0.85, 0.017)
@@ -4739,9 +4758,16 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				focusClose.Position = UDim2.fromOffset(right + panelWidth - 30, 8)
 				focusClose.Size = UDim2.fromOffset(30, 28)
 				ruleScroll.Position = UDim2.fromOffset(right, 39)
-				ruleScroll.Size = UDim2.fromOffset(panelWidth, math.max(1, panelHeight - 31))
+				ruleScroll.Size = UDim2.fromOffset(panelWidth, math.max(24, height - 122))
 				focusUse.Position = UDim2.fromOffset(right, height - 45)
 				focusUse.Size = UDim2.fromOffset(panelWidth, 38)
+				local ruleToggle = focusFrame:FindFirstChild("CardRulesToggle")
+				if ruleToggle then
+					ruleToggle.Position = UDim2.fromOffset(right, height - 82)
+					ruleToggle.Size = UDim2.fromOffset(panelWidth, 32)
+					ruleToggle.Visible = not leaderProfile
+					ruleToggle.Text = t("자세히", "Details")
+				end
 			end
 			focusFrame.Size = UDim2.fromOffset(math.floor(height * ratio), height)
 			focusScale.Scale = 0.78
@@ -4881,6 +4907,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						.. (if status then "\n" .. t("상태 · ", "Status · ") .. escapeDetail(status) else "")
 						.. (if forecast then "\n" .. escapeDetail(forecast) else "")
 						.. (if line then "\n\n「" .. escapeDetail(line[if english then 2 else 1]) .. "」" else "")
+					local summary = CardTheme.cardLine(card, if card.special then nil else BC.lane(card), card.power, english)
+					if trigger then summary ..= "\n" .. trigger end
+					focusRule:SetAttribute("FullRulesText", focusRule.Text)
+					focusRule:SetAttribute("ShortRulesText", summary)
+					focusRule:SetAttribute("FullRulesOpen", false)
+					focusRule.RichText = false
+					focusRule.Text = summary
 				else
 					focusRule.Text = category .. row .. strength .. (if timing then " · " .. timing else "") .. "\n" .. kind .. " · " .. description
 						.. (if series then "\n" .. t("이야기 · ", "Story · ") .. series[if english then 2 else 1] elseif lore then "\n" .. t("이야기 · ", "Story · ") .. lore else "")
@@ -4910,7 +4943,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		-- [다시 눌러 사용] 확대창 배경이 화면 전체를 덮어 선택한 손패를 다시 눌러도 창만 닫히고 선택이 풀렸다
 		-- (Studio 카드배틀 44979385067: 두 번째 클릭 뒤 손패 10→10). 배경 클릭이 선택 카드 위면 기존 사용 흐름으로 낸다.
 		focusShade.Activated:Connect(function(input)
-			if selectedPlay and selected and selected.Parent and selected.Visible and input then
+			if not opts.cardOnly and selectedPlay and selected and selected.Parent and selected.Visible and input then
 				local p = Vector2.new(input.Position.X, input.Position.Y)
 				local a, size = selected.AbsolutePosition, selected.AbsoluteSize
 				local inset = game:GetService("GuiService"):GetGuiInset()
@@ -4937,7 +4970,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			showCardCodex({ leaderId = m.leader[side], leaderSide = side }, true)
 		end
 		focusTap.Activated:Connect(function()
-			if selectedPlay then selectedPlay() else closeCardCodex() end
+			if not opts.cardOnly and selectedPlay then selectedPlay()
+			elseif not opts.cardOnly then closeCardCodex() end
 		end)
 		render = function()
 			boardCards, previousBoard, previousOrder = {}, {}, {}
@@ -5339,20 +5373,27 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					handBorder.Parent = b
 				end
 				if CARD_ART_MOTION and not opts.cardOnly then table.insert(cardMotions, animateCardArt(art, image, c)) end
-				local caption = label(b, cardName(c), 13, ink, true)
-				caption.Position = UDim2.fromScale(0.25, 0.7)
-				caption.Size = UDim2.fromScale(0.71, 0.27)
+				local caption = label(b, cardName(c), 16, ink, true)
+				caption.Position = UDim2.fromScale(if opts.cardOnly then 0.04 else 0.25, 0.70)
+				caption.Size = if opts.cardOnly then UDim2.fromScale(0.92, 0.15) else UDim2.fromScale(0.71, 0.27)
 				caption.TextScaled = true
 				caption.TextStrokeTransparency = 1
 				caption.Font = Enum.Font.Antique
 				if opts.cardOnly then
 					caption.TextWrapped = true
 					local nameSize = Instance.new("UITextSizeConstraint")
-					nameSize.MaxTextSize = 16
+					nameSize.MaxTextSize = 18
 					nameSize.Parent = caption
+					local line = label(b, CardTheme.cardLine(c, if c.special then nil else BC.lane(c), c.power, english), 12, ink, true)
+					line.Name = "CardFrontSummary"
+					line.Position = UDim2.fromScale(0.04, 0.86)
+					line.Size = UDim2.fromScale(0.92, 0.12)
+					line.TextScaled = true
+					line.TextTruncate = Enum.TextTruncate.AtEnd
+					line.ZIndex = 6
 				end
 				local iconKey = if c.special then "Menu/cc0_book" elseif c.ability == "spy" then "Menu/explore" else rowIcons[c.row]
-				emblem(b, iconKey, UDim2.fromScale(0.035, 0.83), UDim2.fromScale(0.20, 0.22))
+				if not opts.cardOnly then emblem(b, iconKey, UDim2.fromScale(0.035, 0.83), UDim2.fromScale(0.20, 0.22)) end
 				local ability = if opts.cardOnly then BC.cardAbilitySymbol(c) else nil
 				if ability then
 					local mark = label(b, ability, 12, Color3.fromRGB(255, 239, 204), true)
@@ -5479,9 +5520,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					edge.Color = Color3.fromRGB(255, 215, 126)
 					if opts.cardOnly then lift.Scale = 1.04 end
 					TweenService:Create(b, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Rotation = if opts.cardOnly then 0 else -4 }):Play()
-					info.Text = cardName(c) .. " · " .. cardDescription(c)
-						.. (if c.hero then t(" · 영웅: 날씨·소각 면역", " · Hero: weather and Scorch immune") else "")
-						.. t(" · 크게 보고 사용 버튼 또는 다시 눌러 사용", " · Enlarge to inspect; tap again or Play Card")
+					info.Text = cardName(c) .. " · " .. CardTheme.cardLine(c, if c.special then nil else BC.lane(c), c.power, english)
 				end
 				-- [드래그 클릭 억제] 예약 스레드 없이 기존 0.25초 유효시간을 유지한다.
 				local dragSuppressUntil = 0
@@ -5493,7 +5532,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						selectCard()
 						return
 					end
-					playChosenCard()
+					if not opts.cardOnly then playChosenCard() end
 				end)
 				-- [끌어서 놓기] 위로 끌면 카드가 손가락을 따라오고, 놓일 줄이 강조된다.
 				-- 맞는 줄에 놓으면 기존 사용 흐름(playChosenCard)을 그대로 호출, 아니면 손패로 돌아간다.
