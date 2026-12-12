@@ -105,15 +105,6 @@ return function(D, S)
 	end
 
 	-- 새 카드 보상. 안내 문구를 msgs 에 붙인다.
-	function C.reward(state, source, msgs, rng, field, questId)
-		local book = C.get(state)
-		local r = rng or (state.rng) or math.random
-		local id, text = CB.drop(book, source, r, field)
-		markDiscovered(state, id, source, questId)
-		if msgs then table.insert(msgs, text) end
-		return text
-	end
-
 	-- 서버가 확인한 퀘스트 완료 경로에서만 호출. 소장 카드는 복제하지 않는다.
 	function C.rewardStory(state, id, msgs)
 		local card = D.BoardingCards.Units[id] or D.BoardingCards.Specials[id]
@@ -127,28 +118,6 @@ return function(D, S)
 		book.lastGranted = id
 		table.insert(msgs, "이야기 카드 획득: " .. card.name)
 		return true, id
-	end
-
-	-- 승리 보상: 기존 후보 생성 규칙은 유지하고 지역/두목 우선 후보 한 장을 서버에서 즉시 지급한다.
-	function C.offerRegional(state, source, msgs, portId)
-		local port = D.Ports.Ports[portId or state.portId]
-		local rid = port and D.Regions.of(port).id
-		local book = C.get(state)
-		local extra = D.CardBook.regionalPick(rid, book, math.random)
-		C.offer(state, source, msgs, nil, nil, extra)
-	end
-
-	function C.offer(state, source, msgs, rng, field, extra)
-		local book = C.get(state)
-		-- 새로 이긴 두목/해전 보상 형식은 유지하되, 기존 미수령 선택을 덮어쓰지 않는다.
-		local pending = book.pick
-		CB.offer(book, source, rng or math.random, field, extra)
-		local ok, msg = CB.choose(book, 1)
-		book.pick = pending
-		if ok then
-			markDiscovered(state, book.lastGranted, "card")
-			if msgs then table.insert(msgs, msg) end
-		end
 	end
 
 	function handlers.CardPick(state, p)
@@ -340,11 +309,6 @@ return function(D, S)
 		end
 		return true, string.format("%s 실제로 이긴 판 %d · 카드 진행 %d/%d%s", label, wonRounds, rounds,
 			CB.DUEL_ROUNDS_PER_CARD, if progress.duelCredits > 0 then " · 내 카드에서 보상 선택" else "")
-	end
-
-	-- 다른 카드 획득 경로는 기존 방식대로 유지.
-	function C.chest(state, msgs)
-		C.offer(state, "chest", msgs)
 	end
 
 	-- 구매를 누르면 180 게임 코인과 후보들이 같은 저장 상태에 기록된다.

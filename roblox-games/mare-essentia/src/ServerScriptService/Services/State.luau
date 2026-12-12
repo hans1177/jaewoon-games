@@ -72,6 +72,7 @@ return function(D)
 			scholarsMet = {},
 			captain = {}, -- 선장 { name, portrait }
 			wardrobe = { owned = {} }, -- cosmetic-only server entitlements; no starter grant
+			allyJoined = false, -- Local origin companion, proved by actual roster membership.
 			intro = { name = false, companion = false, portrait = false }, -- 시작 안내 진행
 			bosses = {},
 			tavernJobs = {},
@@ -1160,9 +1161,15 @@ return function(D)
 				end
 			end
 		end
+		local ally=D.Specialties.OriginCompanionByNation[s.nationId]
+		-- A completed old intro alone was not proof: older failed recruit calls could still advance it.
+		-- Preserve legitimate membership and past affiliation without silently re-enlisting a dismissed ally.
+		s.allyJoined=ally~=nil and (saved.allyJoined==true or table.find(s.companions,ally.id)~=nil
+			or (s.affinity[ally.id] or 0)>0)
 		-- 예전 저장은 시작 안내를 이미 마친 것으로 본다
 		if type(saved.intro) == "table" then
-			s.intro = { name = saved.intro.name == true, companion = saved.intro.companion == true, portrait = saved.intro.portrait == true, portraitDeferred = saved.intro.portraitDeferred == true or nil }
+			s.intro = { name = saved.intro.name == true, companion = saved.intro.companion == true, portrait = saved.intro.portrait == true,
+				companionDeferred=saved.intro.companionDeferred==true or nil,portraitDeferred = saved.intro.portraitDeferred == true or nil }
 		else
 			s.intro = { name = true, companion = true, portrait = true }
 		end
@@ -1216,6 +1223,7 @@ return function(D)
 			wardrobe = if D.MareWardrobe then D.MareWardrobe.sanitize(state.wardrobe) else nil,
 			origin = state.origin,
 			intro = state.intro,
+			allyJoined = state.allyJoined==true,
 			bosses = state.bosses,
 			tavernJobs = state.tavernJobs,
 			tavernQ = state.tavernQ,
