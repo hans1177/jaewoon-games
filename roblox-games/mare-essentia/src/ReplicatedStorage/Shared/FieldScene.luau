@@ -3755,7 +3755,7 @@ function FieldScene.start(opts)
 			or workspace.CurrentCamera.ViewportSize.X <= workspace.CurrentCamera.ViewportSize.Y)
 	-- [모바일/PC] 카메라 거리 3단계. 각 모드 안에서는 핀치·마우스 휠로 자유롭게 확대한다.
 	local cameraBtn = btn(gui, "기본 시야", Color3.fromRGB(25, 43, 56), UDim2.fromOffset(58, 54),
-		UDim2.new(1, if compactTouch then -12 elseif visualMobile then -(if workspace.CurrentCamera.ViewportSize.Y < MobileUI.ShortHeight then 60 else 72) - 20 else -12, 0, 12), Vector2.new(1, 0))
+		UDim2.new(1, if compactTouch then -12 elseif visualMobile then -math.max(60, math.floor((if workspace.CurrentCamera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) * 0.75)) - 20 else -12, 0, 12), Vector2.new(1, 0))
 	cameraBtn.Name = "FieldCameraMode"
 	cameraBtn.TextSize = 12
 	-- [시야 버튼] 기존 등록 원화와 현재 시야 모드를 함께 표시한다.
@@ -3797,7 +3797,7 @@ function FieldScene.start(opts)
 	-- [발견 목표] 중앙 상단 한 영역에 지역·발견 수·조사 대상을 배치한다.
 	title.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
 	title.Position = if compactTouch then UDim2.fromOffset(12, 12) else UDim2.new(0.5, 0, 0, 8)
-	title.Size = UDim2.fromOffset(if compactTouch then math.max(112, workspace.CurrentCamera.ViewportSize.X - 90) elseif visualMobile then math.min(380, math.max(140, workspace.CurrentCamera.ViewportSize.X - 320)) else 380, 56)
+	title.Size = UDim2.fromOffset(if compactTouch then math.max(112, workspace.CurrentCamera.ViewportSize.X - 90) elseif visualMobile then math.min(380, math.max(140, workspace.CurrentCamera.ViewportSize.X - 360)) else 380, 56)
 	title.TextWrapped = true
 	title.TextYAlignment = Enum.TextYAlignment.Top
 	if compactTouch then title.TextSize = 11 elseif visualMobile then title.TextSize = 13 end
@@ -3970,7 +3970,7 @@ function FieldScene.start(opts)
 	local note = label(gui, "", 14, Color3.fromRGB(255, 220, 160))
 	note.Name = "FieldInteractionNote"
 	note.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
-	note.Position = if compactTouch then UDim2.fromOffset(12, 76) else UDim2.new(0.5, 0, 0, 68)
+	note.Position = if compactTouch then UDim2.fromOffset(12, 202) else UDim2.new(0.5, 0, 0, 68)
 	note.Size = UDim2.fromOffset(if compactTouch then 206 elseif visualMobile then title.Size.X.Offset else 320, 22)
 	note.BackgroundColor3 = Color3.fromRGB(19, 29, 40)
 	note.TextStrokeTransparency = 0.16
@@ -3999,13 +3999,10 @@ function FieldScene.start(opts)
 		local expanded = duration ~= nil and duration > 2.2
 		local screen = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(832, 384)
 		local narrowLandscape = visualMobile and not compactTouch and screen.X < 740 and screen.X > screen.Y
-		-- 폭 740 미만 가로형에서는 긴 안내가 퀘스트·날씨와 같은 영역을 사용하므로 잠깐 숨긴다.
-		-- 새 전투 알림이 덮어쓰더라도 마지막 메시지의 종료 시점에 원래 정보열을 복원한다.
-		local questHud = if visualMobile and not compactTouch then gui:FindFirstChild("FieldQuestHint") else nil
-		if questHud then questHud.Visible = true end
+		-- 중앙 발견 목표는 유지하고 긴 안내는 그 아래의 별도 영역에 표시한다.
 		note.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
-		note.Position = if compactTouch then UDim2.fromOffset(12, 76) else UDim2.new(0.5, 0, 0, 68)
-		note.Size = UDim2.fromOffset(title.Size.X.Offset, if expanded then 64 else 22)
+		note.Position = if compactTouch then UDim2.fromOffset(12, 202) else UDim2.new(0.5, 0, 0, 68)
+		note.Size = UDim2.fromOffset(if compactTouch then math.min(180, title.Size.X.Offset) elseif narrowLandscape then math.min(title.Size.X.Offset, screen.X - 396) else title.Size.X.Offset, if expanded then 64 else 22)
 		note.TextWrapped = expanded or visualMobile
 		note.TextYAlignment = Enum.TextYAlignment.Center
 		note.TextSize = if expanded and narrowLandscape then 12 else 14
@@ -4015,7 +4012,6 @@ function FieldScene.start(opts)
 			if noteToken == mine then
 				note.Text = ""
 				note.BackgroundTransparency = 1
-				if questHud and questHud.Parent then questHud.Visible = true end
 			end
 		end)
 	end
@@ -5917,7 +5913,7 @@ function FieldScene.start(opts)
 
 	-- 미니맵: 주변 약 130스터드를 보여 준다(북쪽이 위). 흰 점=나, 금색=발견물(멀면 가장자리에 표시), 빨강=적, 큰 주황=두목
 	do
-		local MM, RADIUS = if visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < MobileUI.ShortHeight then 60 else 72) else 92, 130
+		local MM, RADIUS = if visualMobile then math.max(60, math.floor((if workspace.CurrentCamera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) * 0.75)) else 92, 130
 		local map = Instance.new("Frame")
 		map.AnchorPoint = Vector2.new(0, 0)
 		map.Name = "FieldMiniMap"
@@ -6077,7 +6073,7 @@ function FieldScene.start(opts)
 				end
 				local kind = talkRng:NextInteger(1, 6)
 				local speech, category
-				if nearEnemy and (not nearbyDiscovery or nearestDistance > 35) and kind <= 3 then
+				if nearEnemy and (not nearbyDiscovery or (lastSpeech ~= "" and nearestDistance > 35)) and kind <= 3 then
 					local battleLines = {
 						"정면에서 무리하지 마세요. 적의 공격 뒤가 빈틈이에요!",
 						"적이 가까워요. 회피하고 빈틈을 노려요.",
@@ -6091,7 +6087,7 @@ function FieldScene.start(opts)
 						then (if offset.X >= 0 then "동쪽" else "서쪽")
 						else (if offset.Z >= 0 then "남쪽" else "북쪽")
 					local rangeText = if nearestDistance < 25 then "바로 근처" elseif nearestDistance < 70 then "조금 앞" else "멀리"
-					speech = string.format("%s %s에 %s 흔적이 있어요. 미니맵의 금빛 지점을 확인해요.", direction, rangeText, if targetCard then targetCard.name else "발견물")
+					speech = string.format("%s %s에 %s 흔적이 있어요. 미니맵의 금빛 지점을 확인해요.", direction, rangeText, if targetCard and found == 0 then targetCard.name else "발견물")
 					category = "발견물 힌트"
 				else
 					local lines = talkHistory[speakerId] and talkHistory[speakerId][1]
