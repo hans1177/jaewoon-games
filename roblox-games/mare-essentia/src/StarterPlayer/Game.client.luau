@@ -231,7 +231,7 @@ local UI_BRASS_DARK = Color3.fromRGB(111, 76, 39)
 
 local AMOUNTS = { 1, 5, 10 }
 local TABS = {
-	{ id = "board", name = "의뢰 받기" },
+	{ id = "board", name = "이야기" },
 	{ id = "quest", name = "의뢰 일지" },
 	{ id = "route", name = "항해" },
 	{ id = "trade", name = "교역" },
@@ -306,7 +306,7 @@ H.MENU_FOCUS = {
 	map = { "세계 지도", "목적지 탐색 → 항구 정보 → 항로 연결" , "지도 살펴보기" },
 	diplomacy = { "외교", "나라 정세 → 관계·전쟁 → 선물·개입", "외교 살펴보기" },
 	yard = { "선박 관리", "선체 정비 → 선단 구매·개조 → 새 배 비교" , "선박 비교 보기" },
-	board = { "주점 의뢰", "의뢰 조건 → 위험·보상 → 수락·납품" , "의뢰 살펴보기" },
+	board = { "주점 의뢰", "이야기와 현장 · 출격·납품" , "의뢰 살펴보기" },
 	quest = { "진행 일지", "현재 목표 → 달성 조건 → 보상 받기" , "진행 목표 보기" },
 	recruit = { "동료 영입", "직업·특기 → 영입 조건 → 선원 배치" , "동료 비교하기" },
 	crew = { "동료 관리", "동료 능력 → 직책 배치 → 승조 효과" , "직책 살펴보기" },
@@ -4040,7 +4040,7 @@ do
 end
 
 -- Fullsize reward details reuse existing renderers without editing the deck or leaving the story window.
-function H.openStoryRewardCard(id, battle)
+function H.openStoryRewardCard(id, battle, revealedSource)
 	if type(id)~="string" or not view or inField then return false end
 	if not battle then
 		for _, card in (view.codex and view.codex.cards) or {} do
@@ -4049,7 +4049,21 @@ function H.openStoryRewardCard(id, battle)
 		return false
 	end
 	local book=view.cardbook
-	if not book or (book.owned[id] or 0)<=0 then return false end
+	if not book then return false end
+	if (book.owned[id] or 0)<=0 then
+		-- Read a genuinely revealed story reward. This never calls a progression or reward handler.
+		local a=view.cardAcquisition
+		local sealed=a and a.battleChests and a.battleChests[revealedSource]==id
+		if not sealed then
+			if type(revealedSource)~="string" then return false end
+			local q=require(Shared:WaitForChild("Quests"))
+			local rules=q.CardAcquisition
+			local route=rules.ByQuest[revealedSource]
+			if not route or not route.story or route.proofPending or route.reward~=id then return false end
+			local status=rules.questStatus(view,revealedSource,q.ById[revealedSource])
+			if status~="available" and status~="active" and status~="done" then return false end
+		end
+	end
 	local cb=require(Shared:WaitForChild("CardBook"))
 	if not cb.def(id) then return false end
 	local pg=player:WaitForChild("PlayerGui")
@@ -4140,7 +4154,7 @@ function H.scholarReportReceipt(report,arcId)
 	task.delay(if arcId then 7 else 1.35,function() if gui.Parent then gui:Destroy() end end)
 end
 
-function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLink,legendId,legendMotion,scholarId,studyMotion)
+function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLink,legendId,legendMotion,scholarId,studyMotion,journalFocus)
 	if not (view and view.cardbook) or newGameMode or H.titleMenuOpen or H.openingPending or sceneHold or inField
 		or (view.captain and view.captain.step ~= "done") then return end
 	local pg = player:FindFirstChildOfClass("PlayerGui")
@@ -4198,6 +4212,7 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 	local crewCue=H.companionStoryCue
 	H.companionStoryCue=nil
 	win.mount(layer, {
+		initialJournalFocus=journalFocus,
 		companionMotion=crewCue, companionArt=function(id) return H.portraitFor({key="comp:"..id},true) end,
 		CB = cb, BC = bc, Ports = PortData, Quests = quests, Bosses = require(Shared:WaitForChild("Bosses")),
 		AssetIds=AssetIds,initialRegion=region,initialNode=node,initialTab=tab,initialQuest=questId,
@@ -4212,7 +4227,14 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			return tonumber(string.match(image or "","rbxassetid://(%d+)"))
 		end,
 		onReward=H.openStoryRewardCard,
-		onBattleChest=function(source,storyRegion,legend)
+		drawUnownedBattle=function(parent,id)
+			local def=cb.def(id)
+			if not def then return end
+			require(Shared:WaitForChild("CardTheme")).addMonochromeFace(parent,AssetIds,
+				if def.special then "tactic" else "unit",id,art.cardArtworkKey(def),bc.cardRegionPrefix(id),
+				if def.special then nil else def.power,parent.ZIndex+1)
+		end,
+		onBattleChest=function(source,storyRegion,legend,keepJournal)
 			local sealed=view.cardAcquisition and view.cardAcquisition.battleChests
 			local id=sealed and sealed[source]
 			if busy or not id then return end
@@ -4220,7 +4242,8 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			local result=H.call("OpenStoryBattleReward",{source=source})
 			if not (result and result.ok and (view.cardbook.owned[id] or 0)>0) then return end
 			close()
-			if legend then H.openSeaLegend(legend)
+			if keepJournal then H.openCardAcquisition(storyRegion,nil,nil,source,nil,nil,true,nil,nil,nil,nil,keepJournal)
+			elseif legend then H.openSeaLegend(legend)
 			else H.openCardAcquisition(storyRegion,nil,nil,source,nil,nil,true) end
 			if (view.cardbook.owned[id] or 0)>old then
 				local card=cb.def(id)
@@ -4294,7 +4317,7 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			end
 			local naval=action=="Hunt" or action=="WarStart" or action=="WarNext"
 			if naval then H.campaignBattleReturn=q.id end
-			local response=H.call(action,if action=="WarStart" then {id=q.warId} else {questId=q.id,value=value})
+			local response=H.call(action,if action=="WarStart" then {id=q.warId,questId=q.id} else {questId=q.id,value=value})
 			if naval and response and response.ok and inField then return end
 			if naval then H.campaignBattleReturn=nil end
 			H.openStoryLink("quest",q.id)
@@ -4367,15 +4390,10 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			openTab("quest",nil,nil,section,true)
 			if id then H.questDetailId=id; render() end
 		end,
-		onDiscover = function(q, site, storyRegion, selectedNode, shouldAccept)
+		onDiscover = function(q, site, storyRegion, selectedNode)
 			if busy or not q or not site or (q.exploreSite and q.exploreSite~=site.id) then return end
 			trackStory(q.id,false)
 			close(); closeDeck()
-			if shouldAccept and not rules.isPortRequest(q) then
-				-- The existing server action records the real active expedition before the actual field visit.
-				local result=H.call("Accept",{questId=q.id})
-				if not (result and result.ok) then return end
-			end
 			local latest
 			for _, candidate in (view and view.sites) or {} do if candidate.id==site.id then latest=candidate; break end end
 			if latest and latest.unlocked and (latest.left or 0)>0 then
@@ -4402,7 +4420,6 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			local args,remoteAction=nil,action
 			if action=="PreTurnIn" and r.pre.canDeliver then args={questId=arc.joinQuest}; remoteAction="TurnIn"
 			elseif action=="PreClaim" and r.pre.active and not r.pre.done and r.pre.progress>=r.pre.amount then args={questId=arc.joinQuest}; remoteAction="Claim"
-			elseif action=="Accept" and r.canAccept then args={questId=arc.quest}
 			elseif action=="TurnIn" and r.canDeliver then args={questId=arc.quest}
 			elseif action=="Claim" and r.active and not r.done and r.progress>=r.amount then args={questId=arc.quest} end
 			if not args then return nil end
@@ -4446,20 +4463,18 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			local arc=rules.ScholarById[id]
 			if busy or not r or not arc or not r.atScholar then return nil end
 			local result
-			local step=if r.final.found then 4 elseif r.started and r.middle.reported then 3 elseif r.started then 2 else 1
+			local step=if r.final.found then 4 elseif r.middle.reported and r.eligible then 3 elseif r.eligible then 2 else 1
 			if action=="inspect" and not r.entry.found then
 				result=H.call("InspectScholarStory",{arcId=id,answer=payload})
-			elseif action=="start" and r.eligible and not r.started then
-				result=H.call("BeginScholarStory",{arcId=id})
-			elseif action=="report" and ((payload==arc.entry and r.entry.canReport) or (payload==arc.middle and r.started and r.middle.canReport)) then
+			elseif action=="report" and ((payload==arc.entry and r.entry.canReport) or (payload==arc.middle and r.eligible and r.middle.canReport)) then
 				result=H.call("ReportKnowledge",{scholarId="port_report",cardId=payload})
-			elseif action=="research" and r.started and ((payload==arc.middle and not r.middle.found) or (payload==arc.final and r.middle.reported and not r.final.found)) then
+			elseif action=="research" and r.eligible and ((payload==arc.middle and not r.middle.found) or (payload==arc.final and r.middle.reported and not r.final.found)) then
 				result=H.call("StudyKnowledgeCard",{cardId=payload,arcId=id})
 			end
 			if not (result and result.ok) then return result and result.message end
 			if not layer.Parent then return nil end
 			local now=view and view.scholarStories and view.scholarStories[id]
-			local after=if not now then step elseif now.final.found then 4 elseif now.started and now.middle.reported then 3 elseif now.started then 2 else 1
+			local after=if not now then step elseif now.final.found then 4 elseif now.middle.reported and now.eligible then 3 elseif now.eligible then 2 else 1
 			local cue=if after>step and step<3 and not game:GetService("GuiService").ReducedMotionEnabled then {id=id,stage=step} else nil
 			close()
 			H.openScholarStory(id,cue)
@@ -4512,7 +4527,7 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 		end,
 		onRouteAction = function(action, route, selectedNode)
 			local q=quests.ById[route.questId]
-			if not q or busy or (action=="Accept" and rules.isPortRequest(q)) then return end
+			if not q or busy then return end
 			trackStory(route.questId,false)
 			close(); closeDeck()
 			if action == "Hunt" then
@@ -5682,8 +5697,6 @@ local function call(action, payload, harborFieldSite)
 			snd = "sfx_workshop_chop" -- 조선소 망치질
 		elseif action == "HistoryChoose" then
 			snd = "sfx_horn" -- 수동 출항 효과음은 이벤트가 끝난 후 sail()에서 재생
-		elseif action == "Accept" then
-			snd = "sfx_quest_accept"
 		elseif action == "PlayStory" then
 			snd = "sfx_bell" -- 이야기의 시작을 알리는 종
 		elseif action == "Claim" or action == "TurnIn" then
@@ -5696,8 +5709,6 @@ local function call(action, payload, harborFieldSite)
 		elseif action == "TavernDrink" then
 			snd = "sfx_coin_pouch" -- 술값을 치르는 소리
 			task.delay(0.25, Sfx.play, "sfx_ship_cabin_door", 0.25) -- 잔이 놓이는 소리 대용
-		elseif action == "TavernPick" then
-			snd = "sfx_quest_accept"
 		elseif action == "TavernAbandon" or action == "TavernDecline" then
 			snd = "sfx_quest_book_close"
 		elseif action == "TavernRumor" or action == "Rumor" then
@@ -5730,7 +5741,7 @@ local function call(action, payload, harborFieldSite)
 		local msg = result.message or ""
 		if not snd and string.find(msg, "퀘스트 조건 달성", 1, true) then
 			snd = "sfx_bell"
-		elseif (action == "Claim" or action == "Accept") and string.find(msg, "+", 1, true) and string.find(msg, "코인", 1, true) then
+		elseif (action=="Claim" or action=="TurnIn") and string.find(msg, "+", 1, true) and string.find(msg, "코인", 1, true) then
 			task.delay(0.5, Sfx.play, "sfx_coin") -- 보상 코인이 들어오는 소리
 		end
 		if snd then
@@ -5751,8 +5762,6 @@ local function call(action, payload, harborFieldSite)
 	if result.market then
 		marketList = result.market
 	end
-	local launchFirstStation = result.ok == true and action == "Accept"
-		and type(payload) == "table" and payload.questId == "intro_tavern_2"
 	if result.view then
 		view = result.view
 		if result.ok == true and oldRefit and view.ship and oldRefit.id == view.ship.id and view.refit then
@@ -5793,7 +5802,7 @@ local function call(action, payload, harborFieldSite)
 				end
 				if not completed then table.insert(scenes, sc) end
 			end
-			H.playQuestScenes(scenes, launchFirstStation)
+			H.playQuestScenes(scenes)
 		end
 	end
 	if result.message and result.message ~= "" then
@@ -5820,11 +5829,7 @@ local function call(action, payload, harborFieldSite)
 	if H.cabinRefresh and H.cabinGui and H.cabinGui.Parent then
 		H.cabinRefresh()
 	end
-	if launchFirstStation and not inField then
-		for _, quest in (view and view.quests and view.quests.active) or {} do
-			if quest.id == "intro_tavern_2" then H.openCabinForFirstStation(); break end
-		end
-	end
+
 	-- 카드 후보는 기존 결과 장부 또는 사용자가 직접 연 내 카드에서 수령한다. 자동 덱 창은 열지 않는다.
 	-- 주점 대화 결과는 기존 인물 대화창에서 직접 확인한다.
 	if result.ok and H.showTavernDialogue and (action == "TavernDrink" or action == "TavernRumor" or action == "TavernStranger" or action == "TavernTalk" or action == "Talk" or action == "TalkChoice") then
@@ -6291,12 +6296,15 @@ local function sail(portId)
 	local firstVisit = not (view.visitedPorts and view.visitedPorts[portId])
 	sceneHold = true -- 서버 갱신 중에도 출발 항구 장면을 유지한다.
 	departureEventPhase = true -- Sail 응답이 만든 지역 이벤트는 바다 장면 전에 보여 준다.
-	local result = call("Sail", { portId = portId })
+	local storyMarker=H.cardAcquisitionMap
+	local storyId=storyMarker and storyMarker.port==portId and storyMarker.id or nil
+	local departure={portId=portId,storyQuestId=storyId}
+	local result=call("Sail",departure)
 	-- 서버 속도 제한("너무 빨라요")에 걸리면 출항이 조용히 사라지던 문제: 잠깐 뒤 몇 번 다시 시도한다
 	for _ = 1, 5 do
 		if result and result.ok == false and result.message == "너무 빨라요" then
 			task.wait(0.45)
-			result = call("Sail", { portId = portId })
+			result=call("Sail",departure)
 		else
 			break
 		end
@@ -8896,15 +8904,8 @@ function RENDERERS.harbor()
 				add(function()
 					local node=focus and focus.id==quest.id and focus.node or nil
 					local buttons={{text="이야기 보기",color=COLORS.blue,onClick=function() H.openStoryLink("quest",quest.id,node) end}}
-					if quest.status=="available" then
-						table.insert(buttons,{text="의뢰 받기",color=COLORS.gold,onClick=function()
-							if busy then return end
-							local result=H.call("Accept",{questId=quest.id})
-							if result and result.ok then H.openStoryLink("quest",quest.id,node) end
-						end})
-					end
 					local row=mkRow(content,quest.name,
-						(quest.speaker and quest.speaker.." · " or "") .. (if quest.status=="active" then "진행 중" else "수락 가능"),buttons,80)
+						(quest.speaker and quest.speaker.." · " or "") .. (if quest.status=="active" then "진행 중" else "이야기 열림"),buttons,80)
 					row.Name="LocalStoryRequest"; row:SetAttribute("QuestId",quest.id)
 					return row
 				end)
@@ -11687,10 +11688,10 @@ function RENDERERS.market()
 			local btn
 			if b.state == "done" then
 				btn = { text = "완료", color = COLORS.grey, enabled = false, onClick = function() end }
-			elseif b.state == "taken" then
-				btn = { text = "제출", color = COLORS.green, onClick = function() call("TurnInBounty", { bountyId = b.id }) end }
+			elseif b.kind=="hunt" and (b.progress or 0)<b.count then
+				btn={text="출격",color=COLORS.red,onClick=function() call("Hunt",{bountyId=b.id}) end}
 			else
-				btn = { text = "수락", color = COLORS.blue, onClick = function() call("AcceptBounty", { bountyId = b.id }) end }
+				btn={text=if b.kind=="hunt" then "승리 보고" else "납품",color=COLORS.green,onClick=function() call("TurnInBounty",{bountyId=b.id}) end}
 			end
 			local buttons = { btn }
 			if b.loreCardId and view.codex then
@@ -16132,7 +16133,6 @@ do
 			playing = true
 			H.questScenesPlaying = true
 			task.spawn(function()
-				local acceptedQuestId, acceptedFromTab
 				while #pending > 0 do
 					-- 출항 전 사건은 완료하고, 바다·전투 중 사건은 뒤로 미룬다.
 					while inField or (sceneHold and not departureEventPhase) or workspace:GetAttribute("VoyageActive")
@@ -16155,11 +16155,8 @@ do
 						-- [연출씬] 목적지 항로·분위기·길이·수락 도장
 						portId = sc.portId, mood = sc.mood, long = sc.long == true, questKind = sc.kind,
 						lines = if isChron then sc.lines else sentences(tostring(sc.text or "")),
-						choices = { { text = if firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "의뢰 확인" elseif isTurning then "계속" else "일지에 기록", index = 1 } },
+						choices = { { text = if firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "기록 확인" elseif isTurning then "계속" else "일지에 기록", index = 1 } },
 						submit = function()
-							if isStart and not firstStation and type(sc.questId) == "string" then
-								acceptedQuestId, acceptedFromTab = sc.questId, currentTab
-							end
 							return { ok = true, message = if firstStation then "동료 한 명의 자리를 정하면 첫 배치 의뢰가 끝나요." elseif isChron then (tostring(sc.summary or "") .. "\n(서재에서 관찰 노트로 논문을 쓸 수 있어요)") elseif isStart then ("목표: " .. tostring(sc.summary or "")) else "의뢰 일지에 기록했어요." }
 						end,
 					})
@@ -16173,18 +16170,7 @@ do
 				end
 				playing = false
 				H.questScenesPlaying = false
-				-- 명시적으로 대화를 확인한 미완료 의뢰만 이동한다. 완료 정산과 첫 선원 배치는 각자 기존 경로를 쓴다.
-				if acceptedQuestId and H.nextStep and H.goAdvice and player.Parent and main.Visible and currentTab == acceptedFromTab
-					and not (inField or busy or sceneHold or H.sceneBusy or H.questResultQueueRunning or workspace:GetAttribute("VoyageActive"))
-					and not player.PlayerGui:FindFirstChild("QuestResult") then
-					for _, quest in (view and view.quests and view.quests.active) or {} do
-						if quest.id == acceptedQuestId and (quest.progress or 0) < (quest.amount or math.huge) then
-							local step = H.nextStep(acceptedQuestId)
-							if step then H.goAdvice(step.tab, step) end
-							break
-						end
-					end
-				end
+
 			end)
 		end
 		if awaitFinished then
@@ -16971,6 +16957,7 @@ do
 		local pick
 		if questId then
 			for _, q in active do if q.id == questId then pick = q; break end end
+			if not pick then for _,q in (view.quests and view.quests.available) or {} do if q.id==questId then pick=q; break end end end
 			if not pick then return nil end
 		end
 		local hasStarter = false
@@ -17018,7 +17005,7 @@ do
 			if (not pick or (not core[pick.id] and starterOffer and core[starterOffer.id])) and starterOffer and not H.tutorialHidden and #active < 5 then
 				local target = starterOffer.starterGiver
 				if target == "diplomacy" and table.find(view.facilities or {}, "palace") then target = "harbor" end
-				return { text = (starterOffer.speaker or "담당자") .. "에게 입문 의뢰 받기", why = starterOffer.summary, tab = target }
+				return { text=(starterOffer.speaker or "담당자").." · 열린 입문 이야기",why=starterOffer.summary,tab=target }
 			end
 			if not pick then
 				for _, q in active do
@@ -17464,7 +17451,7 @@ do
 		end
 		local counsel = view.counsel and view.counsel[1]
 		if counsel and counsel.tab then return { text = tostring(counsel.text), tab = counsel.tab } end
-		return { text = "주점 게시판에서 새 의뢰 받기", why = "의뢰가 다음 이야기와 돈벌이를 이어 줘", tab = "board" }
+		return { text = "주점에서 열린 이야기 보기", why = "의뢰가 다음 이야기와 돈벌이를 이어 줘", tab = "board" }
 	end
 
 	-- 3D 항구 건물 표시: 금빛 테두리 + '여기' 화살표(부품 도형 대신 UI 표시만)
@@ -23647,7 +23634,7 @@ function RENDERERS.quest()
 			if i == 1 or i == #core + 1 then
 				add(function() return mkHeader(content, if i == 1 then "기본 항해 과정" else "선택 심화 과정") end)
 			end
-			local stateName = ({ done = "완료", active = "진행 중", available = "수락 가능", locked = "잠김" })[q.status] or ""
+			local stateName = ({ done = "완료", active = "진행 중", available = "열림", locked = "잠김" })[q.status] or ""
 			local buttons = {}
 			if q.status == "active" then
 				if q.progress >= q.amount then
@@ -23683,7 +23670,15 @@ function RENDERERS.quest()
 	if #view.quests.active == 0 then
 		add(function() return mkLabel(content, "아직 기록이 없어요. 소문을 듣거나 사람과 이야기해 보세요.", 13, COLORS.muted, true) end)
 	end
-	local active = table.clone(view.quests.active)
+	local active=table.clone(view.quests.active)
+	-- Open local stories are visible beside progress, but do not become tracked
+	-- or active unless a genuine action submits evidence.
+	local here=view.player.portId
+	for _,quest in view.quests.available or {} do
+		if (quest.portId==here and quest.kind=="deliver") or (quest.strand=="main" and not quest.starterGiver) then
+			table.insert(active,quest)
+		end
+	end
 	local order = {}
 	for index, quest in active do order[quest] = index end
 	table.sort(active, function(a, b)
@@ -23742,17 +23737,20 @@ function RENDERERS.quest()
 				table.insert(buttons, { text = "납품", color = COLORS.blue, enabled = q.portId == view.player.portId and owned > 0, onClick = function() call("TurnIn", { questId = q.id }) end })
 			end
 			-- [이야기 퀘스트 시스템] 선택 분기·지도자 대결·이야기 함대전 버튼
-			if ex and ex.choices and not ex.picked then
-				for _, opt in ex.choices do
+			local choices=ex and not ex.picked and ex.choices or q.choices
+			if choices then
+				for _,opt in choices do
 					table.insert(buttons, { text = opt.label, color = COLORS.gold, onClick = function() call("StoryChoose", { questId = q.id, value = opt.value }) end })
 				end
-			elseif ex and ex.duel then
+			elseif (ex and ex.duel) or q.kind=="duel_leader" then
 				table.insert(buttons, { text = "대결", color = COLORS.red, onClick = function()
 					if H.openDeck then H.openDeck(true) end
 					task.defer(function() if H.devCards and H.devCards.duel then H.devCards.duel(q.id) end end)
 				end })
-			elseif ex and ex.warId then
-				table.insert(buttons, { text = "작전", color = COLORS.red, onClick = function() openTab("war") end })
+			elseif (ex and ex.warId) or q.warId then
+				table.insert(buttons,{text="작전",color=COLORS.red,onClick=function() openTab("war") end})
+			elseif q.kind=="win" and (not q.portId or q.portId==view.player.portId) then
+				table.insert(buttons,{text="출격",color=COLORS.red,onClick=function() call("Hunt",{questId=q.id}) end})
 			end
 			end
 			local total = math.max(0, q.amount)
@@ -23919,8 +23917,6 @@ function RENDERERS.quest()
 		local detail = string.format("%d/%d · 난이도 %d/5", done, total, math.clamp(q.grade or 1, 1, 5))
 		if done >= total then
 			caption, enabled = "목표 달성", false
-		elseif not active and not q.auto then
-			caption, action = "의뢰 확인", function() openTab("board") end
 		elseif q.portId and q.portId ~= view.player.portId then
 			caption, action = "항해 지도", function() openTab("map") end
 			detail ..= " · " .. (q.portName or "목적지")
@@ -23948,7 +23944,7 @@ function RENDERERS.quest()
 		elseif view.ship.hull < view.ship.maxHull * 0.3 then
 			caption, enabled = "선체 수리 필요", false
 		else
-			caption, action = "해상맵 입장", function() call("Hunt") end
+			caption, action = "해상맵 입장", function() call("Hunt",{questId=q.id}) end
 		end
 		local group=groupByKey[locationKey]
 		if not group then
@@ -24074,7 +24070,7 @@ function RENDERERS.board()
 			}, 64)
 		end)
 	end
-	local page = H.tavernMenuPage or (if q.active or #(q.offer or {}) > 0 then "jobs" else "visit")
+	local page = H.tavernMenuPage or (if q.active or q.grandOffer or #(q.offer or {}) > 0 then "jobs" else "visit")
 	-- 서버가 새 제안이나 선택 사건을 돌려주면 해당 내용이 있는 화면을 바로 연다.
 	if q.offer ~= H.tavernShownOffers and #(q.offer or {}) > 0 then
 		local offerKey = tostring(q.offerKind) .. ":" .. tostring(q.offer[1].id)
@@ -24140,7 +24136,7 @@ function RENDERERS.board()
 	end
 	if page == "jobs" then
 	-- 1) 지금 맡은 의뢰
-	add(function() return mkHeader(content, "맡은 의뢰") end)
+	add(function() return mkHeader(content,"진행 중인 이야기") end)
 	if q.active then
 		local j = q.active
 		add(function()
@@ -24172,39 +24168,47 @@ function RENDERERS.board()
 			end
 		end
 	else
-		add(function() return mkLabel(content, "맡은 의뢰가 없어요. 주점 활동에서 일감을 받아 보세요.", 17, INK_SOFT, true) end)
+		add(function() return mkLabel(content, "진행 중인 이야기가 없어요. 주점에서 소문을 들어 보세요.", 17, INK_SOFT, true) end)
 	end
-	if not q.active and #(q.offer or {}) == 0 then
+	if not q.active and not q.grandOffer and #(q.offer or {})==0 then
 		add(function()
 			return mkButton(content, "주점 활동으로", COLORS.gold, UDim2.new(1, -6, 0, 48), function()
 				H.tavernMenuPage = "visit"; content.CanvasPosition = Vector2.zero; render()
 			end, true)
 		end)
 	end
-	-- 2) 제안 중인 일감 (고르면 맡는다)
-	if #(q.offer or {}) > 0 then
-		local who = if q.offerKind == "shady" then "수상한 손님의 제안 (둘 중 하나)" elseif q.offerKind == "job" then "주인의 일감 (둘 중 하나)" else "새 일감"
-		add(function() return mkHeader(content, who) end)
-		for i, j in q.offer do
+	-- Opening an available scene is informational. Only the actual activity
+	-- can consume its opportunity and enter its original reward/expiry flow.
+	local openStories=table.clone(q.offer or {})
+	if q.grandOffer then table.insert(openStories,1,q.grandOffer) end
+	if #openStories>0 then
+		local who=if q.offerKind=="shady" then "구석자리에서 들은 이야기"
+			elseif q.offerKind=="legend" then "주인이 낮춘 목소리" else "지금 이어갈 이야기"
+		add(function() return mkHeader(content,who) end)
+		for _,j in openStories do
 			add(function()
-				local sub = string.gsub(money(j), "^\n", "")
-				local target = detail(j)
-				if target ~= "" then sub ..= (if sub ~= "" then "\n" else "") .. target end
-				local risk = if j.shady then (if j.kind == "event" then "실패·포기 시 명성 감소" else "") else "실패·포기 시 명성 유지"
-				if risk ~= "" then sub ..= (if sub ~= "" then "\n" else "") .. risk end
+				local sub=string.gsub(money(j),"^\n","")
+				local target=detail(j)
+				if target~="" then sub..=(if sub~="" then "\n" else "")..target end
+				if j.blocked then sub..=(if sub~="" then "\n" else "")..j.blocked end
 				local row
-				row = mkRow(content, string.format("[%s] %s", j.tag or KIND[j.kind] or "", j.name), sub, {
-					{ text = "상세", color = COLORS.leather, onClick = function()
-						if row then H.showFullText(row, j.name .. "\n\n" .. tostring(j.text or "") .. (if sub ~= "" then "\n\n" .. sub else "")) end
-					end },
-					{ text = "맡는다", color = if j.shady then COLORS.red else COLORS.green, enabled = q.active == nil, onClick = function() call("TavernPick", { index = i }) end },
-				}, 78)
+				local buttons={{text="이야기 보기",color=COLORS.leather,onClick=function()
+					if row then H.showFullText(row,j.name.."\n\n"..tostring(j.text or "")..(if sub~="" then "\n\n"..sub else "")) end
+				end}}
+				if j.kind~="event" then
+					table.insert(buttons,{text=if j.kind=="hunt" then "출격" else "납품",color=if j.shady then COLORS.red else COLORS.green,
+						enabled=not q.active and not j.blocked,onClick=function() call("TavernJob",{id=j.id}) end})
+				end
+				row=mkRow(content,string.format("[%s] %s",j.tag or KIND[j.kind] or "",j.name),sub,buttons,78)
 				return row
 			end)
+			if j.kind=="event" then
+				for i,option in j.choices or {} do add(function()
+					return mkRow(content,option.label,option.hint,{{text="선택",color=COLORS.red,enabled=not option.locked,
+						onClick=function() call("TavernJob",{id=j.id,choice=i}) end}},56)
+				end) end
+			end
 		end
-		add(function()
-			return mkRow(content, "거절하고 돌아선다", "고르지 않아도 괜찮아요.", { { text = "거절", color = COLORS.grey, onClick = function() call("TavernDecline") end } }, 64)
-		end)
 	end
 	return
 	end
@@ -25671,7 +25675,7 @@ H.TAB_ICON = {
 	diplomacy = { "Castle", "flag-banner-short" }, -- 승인된 외교 서신 원화가 없을 때만 기존 모델 사용
 }
 H.TAB_CAPTION = { route = "항해", map = "해도", diplomacy = "외교", trade = "교역", market = "거래소", harbor = "항구 정보",
-	board = "의뢰 받기", quest = "일지", explore = "탐험", battle = "해적", war = "함대전", gwent = "카드전",
+	board = "이야기", quest = "일지", explore = "탐험", battle = "해적", war = "함대전", gwent = "카드전",
 	status = "선장실", yard = "조선소", crew = "동료", recruit = "동료 영입", tech = "연구", scholar = "학자", codex = "지식 도감", encyclopedia = "백과사전" }
 function H.renderTabs()
 	-- [시설 아이콘 동작] 기존 탭 아이콘에만 터치 선택·마우스 반응을 적용한다.
@@ -27904,7 +27908,7 @@ function render()
 	elseif currentTab == "yard" then
 		if not mainInner:FindFirstChild("FacilityDetail") then H.yardHall() end
 	else
-		-- [신임 선장 입문 의뢰] 해당 담당자의 실제 수락/진행 버튼만 기존 시설 본문에 표시한다.
+		-- 담당자의 열린 이야기와 실제 다음 행동을 기존 시설에서 보여준다.
 		local giver = if currentTab == "crew" and H.crewPage == "recruit" then "recruit" else currentTab
 		if currentTab == "quest" and H.questSection == "tavern" then giver = "board" end
 		local hasPalace = table.find(view.facilities or {}, "palace") ~= nil
@@ -27920,19 +27924,23 @@ function render()
 		for _, item in commissions do
 			local q = item.quest
 			local accepted = item.accepted
-			local ready = accepted and q.progress >= q.amount
+			local ready=q.progress>=q.amount
 			local title = if accepted then q.name else (q.speaker .. " · 입문 의뢰")
 			if not accepted and ((giver == "market" and not table.find(view.facilities or {}, "guild")) or (giver == "diplomacy" and not hasPalace)) then title ..= " 서신" end
 			local sub = (if accepted then string.format("%d/%d · ", math.min(q.progress, q.amount), q.amount) else q.name .. "\n") .. q.summary
 			if not accepted then sub ..= "\n보상 " .. tostring(q.rewardCoins) .. "코인" end
 			add(function()
-				local row = mkRow(content, title, sub, {{ text = if ready then "보상 받기" elseif q.id == "intro_tavern_2" then (if accepted then "선내 배치창 열기" else "수락하고 배치창 열기") elseif accepted then "목표로 이동" else "의뢰 받기", color = COLORS.green, onClick = function()
+				local row = mkRow(content, title, sub, {{ text = if ready then "보상 받기" elseif q.id=="intro_tavern_2" then "선내 배치창 열기" elseif q.id=="intro_card_1" then "대여 덱 확인" elseif q.id=="intro_card_3" then "입문 대결 열기" else "목표로 이동", color = COLORS.green, onClick = function()
 					if ready then call("Claim", { questId = q.id })
-					elseif accepted then
-						local step = H.nextStep(q.id)
-						if step then H.goAdvice(step.tab, step) end
-					elseif q.id == "intro_tavern_2" then H.guideQuestAction("Accept", { questId = q.id })
-					else call("Accept", { questId = q.id }) end
+					elseif q.id=="intro_tavern_2" then
+						H.openCabinForFirstStation()
+					elseif q.id=="intro_card_1" then H.openDeck(true,"hub")
+					elseif q.id=="intro_card_3" then H.openDeck(true,"hub")
+					else
+						local step=H.nextStep(q.id)
+						if step then H.goAdvice(step.tab,step)
+						elseif q.starterTab and q.starterTab~=currentTab then openTab(q.starterTab,nil,nil,q.starterPage,true) end
+					end
 				end }}, 140)
 				row.Name = "StarterCommission"
 				return row
@@ -28196,6 +28204,9 @@ function H.openCabin()
 		for _, quest in (view.quests and view.quests.active) or {} do
 			if guideQuestId == "intro_tavern_2" and quest.id == guideQuestId then firstLesson = true; break end
 		end
+		if not firstLesson and guideQuestId=="intro_tavern_2" then
+			for _,q in (view.quests and view.quests.available) or {} do if q.id==guideQuestId then firstLesson=true; break end end
+		end
 		placing = true
 		local result = call("Station", { companionId = id, station = stationId })
 		placing = false
@@ -28363,6 +28374,9 @@ function H.openCabin()
 		if guideQuestId == "intro_tavern_2" then
 			for _, quest in (view.quests and view.quests.active) or {} do
 				if quest.id == guideQuestId then firstLesson = true; break end
+			end
+			if not firstLesson then
+				for _,q in (view.quests and view.quests.available) or {} do if q.id==guideQuestId then firstLesson=true; break end end
 			end
 		end
 		local boxSecondRow = compact and W < 525 and not firstLesson

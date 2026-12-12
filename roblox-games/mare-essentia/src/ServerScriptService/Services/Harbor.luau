@@ -324,44 +324,46 @@ return function(D, S)
 		return nil
 	end
 
-	function handlers.AcceptBounty(state, p)
-		local b = type(p.bountyId) == "string" and findBounty(state, p.bountyId)
-		if not b then
-			return false, "게시판에 없는 의뢰예요"
+	function handlers.AcceptBounty(_state,_p)
+		return false,"게시판 일감은 수락하지 않아도 실제 납품이나 해전으로 진행돼요"
+	end
+	local function bountyHuntReady(state,id)
+		local def=type(id)=="string" and findBounty(state,id)
+		return def and def.kind=="hunt" and not state.bounty.done[id]
+	end
+	local function beginBountyHunt(state,id,battle)
+		if not battle or not bountyHuntReady(state,id) then return end
+		battle.localBountyId=id
+		state.bounty.fieldWins=state.bounty.fieldWins or {}
+		-- Preserve a pre-existing legitimately started legacy record.
+		if state.bounty.taken[id]==nil then
+			state.bounty.taken[id]=state.stats.battlesWon
+			state.bounty.fieldWins[id]=0
 		end
-		if state.bounty.done[b.id] then
-			return false, "이미 끝낸 의뢰예요"
-		end
-		if state.bounty.taken[b.id] then
-			return false, "이미 맡은 의뢰예요"
-		end
-		local n = 0
-		for _ in state.bounty.taken do
-			n += 1
-		end
-		if n >= 5 then
-			return false, "의뢰는 5건까지 맡을 수 있어요"
-		end
-		state.bounty.taken[b.id] = state.stats.battlesWon
-		return true, "의뢰를 맡았다: " .. b.title
+	end
+	local function recordBountyHunt(state,battle)
+		local id=battle.localBountyId
+		local wins=state.bounty.fieldWins
+		if type(id)=="string" and battle.winner=="a" and bountyHuntReady(state,id)
+			and wins and wins[id]~=nil then wins[id]+=1 end
 	end
 
 	function handlers.TurnInBounty(state, p)
 		local b = type(p.bountyId) == "string" and findBounty(state, p.bountyId)
-		if not b or state.bounty.taken[b.id] == nil then
-			return false, "맡은 의뢰가 아니에요"
-		end
+		if not b or state.bounty.done[b.id] then return false,"이 항구 게시판에서 진행할 수 없는 일이에요" end
 		if b.kind == "deliver" then
 			if (state.cargo[b.goodId] or 0) < b.count then
 				return false, string.format("%s %d개가 필요해요", D.Ports.Goods[b.goodId].name, b.count)
 			end
 			S.State.removeCargo(state, b.goodId, b.count)
 		else
-			if state.stats.battlesWon - state.bounty.taken[b.id] < b.count then
-				return false, string.format("해전 승리 %d번이 더 필요해요", b.count - (state.stats.battlesWon - state.bounty.taken[b.id]))
-			end
+			local baseline=state.bounty.taken[b.id]
+			local tracked=state.bounty.fieldWins and state.bounty.fieldWins[b.id]
+			local won=if tracked~=nil then tracked elseif baseline~=nil then state.stats.battlesWon-baseline else 0
+			if won<b.count then return false,string.format("이 항구에서 지정한 해전 승리 %d번이 더 필요해요",b.count-won) end
 		end
-		state.bounty.taken[b.id] = nil
+		state.bounty.taken[b.id]=nil
+		if state.bounty.fieldWins then state.bounty.fieldWins[b.id]=nil end
 		state.bounty.done[b.id] = true
 		-- 오래된 완료 기록은 정리한다
 		local week = math.floor(state.day / 7)
@@ -459,7 +461,7 @@ return function(D, S)
 	end
 
 	return {
-		handlers = handlers,
+		handlers=handlers,bountyHuntReady=bountyHuntReady,beginBountyHunt=beginBountyHunt,recordBountyHunt=recordBountyHunt,
 		level = levelAt,
 		sellBonus = sellBonus,
 		costMult = costMult,

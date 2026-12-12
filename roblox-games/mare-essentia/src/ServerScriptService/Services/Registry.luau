@@ -68,7 +68,7 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 				local ok, msg = fn(state, p, ctx)
 				if ok then
 					local extra = {}
-					S.Quest.offer(state, extra, "이야기를 나누다 의뢰를 받았다", if type(p) == "table" and type(p.companionId) == "string" then p.companionId else nil)
+					S.Quest.offer(state, extra, "이야기를 나누다 단서를 들었다", if type(p) == "table" and type(p.companionId) == "string" then p.companionId else nil)
 					if #extra > 0 then
 						msg = (if msg and msg ~= "" then msg .. "\n" else "") .. table.concat(extra, "\n")
 					end
