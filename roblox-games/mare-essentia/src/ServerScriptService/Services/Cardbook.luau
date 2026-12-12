@@ -166,7 +166,7 @@ return function(D, S)
 	local PRACTICE_SEED = 51 -- 기본 덱으로 이길 수 있는 것을 확인한 시드
 	function C.practiceBook(state)
 		local faction = D.BoardingCards.factionOf(state.nationId)
-		return { ids = CB.deckIds(CB.new(faction), faction, false), tier = {}, bonus = {}, faction = faction, practice = true }
+		return { ids = CB.practiceDeckIds(faction), tier = {}, bonus = {}, faction = faction, practice = true }
 	end
 
 	function handlers.CardPractice(state, p)
@@ -178,7 +178,7 @@ return function(D, S)
 		if book.practiceDone then return true, "연습전 승리! (보상은 처음 한 번만)" end
 		book.practiceDone = true
 		local msgs = {}
-		C.reward(state, "explore", msgs)
+		C.reward(state, "practice", msgs)
 		return true, "연습전 승리! " .. msgs[1]
 	end
 

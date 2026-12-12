@@ -43,7 +43,9 @@ CB.POOLS = pools
 CB.STARTER = KB.starter()
 -- 획득처마다 나오는 등급 가중치
 CB.SOURCES = {
-	discover = { common = 70, rare = 28, hero = 2 },
+	discover = { common = 100, rare = 0, hero = 0 }, -- 자동 추가 발견 보상
+	practice = { common = 100, rare = 0, hero = 0 },
+	starter_quest = { common = 100, rare = 0, hero = 0 },
 	explore = { common = 60, rare = 35, hero = 5 },
 	quest = { common = 30, rare = 55, hero = 15 },
 	chest = { common = 20, rare = 55, hero = 25 },
@@ -51,7 +53,7 @@ CB.SOURCES = {
 	naval = { common = 45, rare = 45, hero = 10 }, -- 해전 승리
 	ground = { common = 50, rare = 42, hero = 8 }, -- 지상 전술 승리
 }
-CB.SOURCE_NAME = { discover = "발견", explore = "탐험", quest = "퀘스트", chest = "보물상자", boss = "두목 격파", naval = "해전 승리", ground = "지상 전술" }
+CB.SOURCE_NAME = { discover = "발견", practice = "연습전", starter_quest = "입문 의뢰", explore = "탐험", quest = "퀘스트", chest = "보물상자", boss = "두목 격파", naval = "해전 승리", ground = "지상 전술" }
 
 local function def(id: string): any
 	return BC.Units[id] or BC.Specials[id]
@@ -67,21 +69,39 @@ function CB.isSpecial(id: string): boolean
 	return d ~= nil
 end
 
--- 시작 수집: 문화권 기본 덱을 그대로 가진다
+-- 지급 경로만 제한한다. 이미 얻은 카드나 조건을 충족해 받은 카드는 회수하지 않는다.
+function CB.isBasicReward(id: string): boolean
+	local d = def(id)
+	return d ~= nil and d.hero ~= true and string.sub(id, 1, 5) ~= "boss_"
+		and (d.rarity == nil or d.rarity == "Common" or d.rarity == "Uncommon")
+end
+
+local BASIC_SOURCE = { discover = true, practice = true, starter_quest = true }
+
+local function starterCards(factionId: string?, receive: (string, boolean) -> ())
+	for _, id in CB.STARTER do receive(id, false) end
+	for _, id in KB.regionStarter(factionId) do receive(id, false) end
+	local fac = BC.Factions[factionId or ""]
+	for _, id in fac and fac.roster or {} do receive(id, true) end
+end
+
 function CB.new(factionId: string?): any
 	local book = { owned = {}, tier = {}, deck = nil, faction = factionId }
-	for _, id in CB.STARTER do
-		book.owned[id] = 1
-	end
-	for _, id in KB.regionStarter(factionId) do
-		book.owned[id] = 1
-	end
-	-- 내 대륙의 카드는 모두 가지고 시작한다
-	local fac = BC.Factions[factionId or ""]
-	for _, id in fac and fac.roster or {} do
-		book.owned[id] = math.min(3, (book.owned[id] or 0) + 1)
-	end
+	starterCards(factionId, function(id, regional)
+		if CB.isBasicReward(id) then
+			book.owned[id] = if regional then math.min(3, (book.owned[id] or 0) + 1) else 1
+		end
+	end)
 	return book
+end
+
+-- 연습전의 확정 덱은 대여 전용. 이 임시 책은 저장하거나 지급하지 않는다.
+function CB.practiceDeckIds(factionId: string?): { string }
+	local loan = { owned = {}, tier = {}, deck = nil, faction = factionId }
+	starterCards(factionId, function(id, regional)
+		loan.owned[id] = if regional then math.min(3, (loan.owned[id] or 0) + 1) else 1
+	end)
+	return CB.deckIds(loan, factionId, false)
 end
 
 function CB.grant(book: any, id: string, n: number?)
@@ -96,7 +116,7 @@ end
 
 -- 가중치에 따라 등급을 고른 뒤 그 등급에서 한 장 (이미 가진 카드는 되도록 피한다)
 -- 미지의 땅 카드는 탐험·퀘스트·상자·두목에서 가끔 나온다 (전설 생물·잃어버린 문명). 영웅급은 더 드물다.
-CB.LOST_CHANCE = { discover = 0.04, explore = 0.12, quest = 0.15, chest = 0.30, boss = 0.40 }
+CB.LOST_CHANCE = { explore = 0.12, quest = 0.15, chest = 0.30, boss = 0.40 }
 local LOST_IDS = BC.Factions.lost.roster
 local function lostPick(book: any?, rng: () -> number): string?
 	for _ = 1, 20 do
@@ -129,12 +149,12 @@ end
 
 -- 새 카드 받기. 반환: 카드 id, 안내 문구
 -- 발견한 분야의 지식 카드가 절반쯤 나온다 (천문을 발견하면 천문 카드)
-local function fieldPick(book: any, field: string?, rng: () -> number): string?
+local function fieldPick(book: any, field: string?, rng: () -> number, basicOnly: boolean?): string?
 	local list = field and CB.BYFIELD[field]
 	if not list then return nil end
 	local pick = list[math.min(#list, math.floor(rng() * #list) + 1)]
 	for _ = 1, 12 do
-		if (book.owned[pick] or 0) == 0 then return pick end
+		if (book.owned[pick] or 0) == 0 and (not basicOnly or CB.isBasicReward(pick)) then return pick end
 		pick = list[math.min(#list, math.floor(rng() * #list) + 1)]
 	end
 	return nil
@@ -155,7 +175,7 @@ function CB.regionalPick(regionId: string?, book: any, rng: () -> number): strin
 end
 
 function CB.drop(book: any, source: string, rng: () -> number, field: string?): (string, string)
-	local flavored = if rng() < 0.5 then fieldPick(book, field, rng) else nil
+	local flavored = if rng() < 0.5 then fieldPick(book, field, rng, BASIC_SOURCE[source]) else nil
 	local id = flavored or CB.roll(source, rng, book)
 	CB.grant(book, id, 1)
 	book.lastGranted = id
@@ -168,11 +188,11 @@ CB.BOSS_CARD = { kraken = "boss_kraken", sea_serpent = "boss_serpent", siren = "
 
 function CB.offer(book: any, source: string, rng: () -> number, field: string?, extra: string?): { string }
 	local ids = {}
-	if extra and def(extra) then table.insert(ids, extra) end
+	if extra and def(extra) and (not BASIC_SOURCE[source] or CB.isBasicReward(extra)) then table.insert(ids, extra) end
 	local tries = 0
 	while #ids < 3 and tries < 60 do
 		tries += 1
-		local flavored = if #ids <= 1 and rng() < 0.5 then fieldPick(book, field, rng) else nil
+		local flavored = if #ids <= 1 and rng() < 0.5 then fieldPick(book, field, rng, BASIC_SOURCE[source]) else nil
 		local id = flavored or CB.roll(source, rng, book)
 		if not table.find(ids, id) then table.insert(ids, id) end
 	end
@@ -386,16 +406,9 @@ function CB.sanitize(saved: any, factionId: string?): any
 			end
 		end
 	end
-	for _, id in CB.STARTER do
-		book.owned[id] = math.max(1, book.owned[id] or 0)
-	end
-	for _, id in KB.regionStarter(factionId) do
-		book.owned[id] = math.max(1, book.owned[id] or 0)
-	end
-	local ownFac = BC.Factions[factionId or ""]
-	for _, id in ownFac and ownFac.roster or {} do
-		book.owned[id] = math.max(1, book.owned[id] or 0)
-	end
+	starterCards(factionId, function(id)
+		if CB.isBasicReward(id) then book.owned[id] = math.max(1, book.owned[id] or 0) end
+	end)
 	if type(saved.tier) == "table" then
 		for id, t in saved.tier do
 			if type(id) == "string" and def(id) and type(t) == "number" then
