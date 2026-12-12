@@ -8288,7 +8288,8 @@ function FieldScene.start(opts)
 	comboLabel.Active = false
 	comboLabel.ZIndex = 29
 	comboLabel.Visible = false
-	local comboPopScale = Instance.new("UIScale", comboLabel)
+	local comboPopScale = Instance.new("UIScale")
+	comboPopScale.Parent = comboLabel
 	local comboToken, comboTween, comboPopTween = 0, nil, nil
 	local function showCombo(text: string, milestone: boolean?, accent: Color3?)
 		if finished or not comboLabel.Parent then return end
@@ -8301,7 +8302,8 @@ function FieldScene.start(opts)
 			elseif milestone then (if visualMobile then 63 else 76) else (if visualMobile then 51 else 60)
 		local centerY = if viewport.Y < 480 then 0.43 else (if milestone then 0.245 else 0.27)
 		comboLabel.Text = text
-		comboLabel.TextSize = math.min(size, math.max(12, math.floor(viewport.X * 0.80 / math.max(1, utf8.len(text) or #text))))
+		local targetSize = math.min(size, math.max(12, math.floor(viewport.X * 0.80 / math.max(1, utf8.len(text) or #text))))
+		comboLabel.TextSize = targetSize
 		comboLabel.TextColor3 = accent or Color3.fromRGB(255, 226, 112)
 		comboLabel.TextTransparency, comboLabel.TextStrokeTransparency = 0, 0.15
 		comboLabel.Visible = true
