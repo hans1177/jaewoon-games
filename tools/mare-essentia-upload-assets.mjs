@@ -2640,6 +2640,10 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     if (image ? !['.png', '.jpg', '.jpeg'].includes(ext) : ext !== '.glb' && ext !== '.fbx') continue;
     // [원본 증빙] Cargo와 Naval 모델은 파일별 라이선스·해시 증빙을 등록 파이프라인에서 확인한다.
     const ownerFieldDerivatives = {
+      "field_amsterdam_telescope.glb": {"digest":"55ecc9b7bd24fa20cde82b1d8277a64ea28261673b23fe7dc2a68d73c73bb2f5","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","digest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8","blob":"c508f2adcbe59b0d8af17a9b0098577db13205ac","license":"PROJECT_ORIGINAL_ART"},{"path":"roblox-games/mare-essentia/assets/town/observatory-dome-source.glb","digest":"549f4d814e9de41896583bd62496a138845ed58dc4c31aa6f8b4d5c1a99792ec","blob":"a4be7364e5074f13b779950e5e854531a6650091","license":"CC0-1.0"}]},
+      "field_amsterdam_herring_quay.glb": {"digest":"bec125a7ab2c0f5dc923307c25bcf1b4db7bfa58438056c9c6a1ddc19280460d","originals":[{"path":"roblox-games/mare-essentia/assets/naval/sea_north_sea_far.glb","digest":"d0f6450811adf493c1975a0c48ca6f471cf98dd1981889f5c832120800697edb","blob":"25f0cf33410fce84f09890304ed1ccf56465bb89","license":"PROJECT_ORIGINAL_ART"},{"path":"roblox-games/mare-essentia/assets/naval/dock-side.glb","digest":"769893a4f572a1c9725f303de8499915777aeffecaa693df6d7cfeedbc0b03dc","blob":"1109c1345533f13194670817290cf8f3a43d82f8","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/naval/fishing-net.glb","digest":"38c920022d16d20ddc11f55e6a4d5a60048a42087e785b38d4e7cc5ad36426d2","blob":"dc7f83ff06e8dcc2e7f7e64834c7f3a339e30fc5","license":"CC0-1.0"}]},
+      "field_amsterdam_canals.glb": {"digest":"8d96d587c396aefa4c1d47e57bf7ab8d59d226add3b303c88a1cb165ccb026ab","originals":[{"path":"roblox-games/mare-essentia/assets/town/amsterdam_house_2.glb","digest":"54ccb03ac51dce55ea0439d2fc17e904f8b62554ec51a5f1676b3ed6ce08b619","blob":"f3ab4854ac0e61d908a6b6f7628e95c92e0486a2","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/naval/dock-side.glb","digest":"769893a4f572a1c9725f303de8499915777aeffecaa693df6d7cfeedbc0b03dc","blob":"1109c1345533f13194670817290cf8f3a43d82f8","license":"CC0-1.0"}]},
+      "field_amsterdam_dogger.glb": {"digest":"4b548bd61704d7e40ea329a46474b51bd31999b9fbeeb38f4a8f40208603fbd0","originals":[{"path":"roblox-games/mare-essentia/assets/naval/boat-sail-a.glb","digest":"ad23ca05a64804ee3f9be2bd2c2ad9f0bc5e865f0416303e39fa3d6e10dee233","blob":"635f1dd7ec4464c9b1c40fe7e1742cbcc5ed836b","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/naval/sea_north_sea_near.glb","digest":"b63c2439bcef4d49f2dbbd6062b7a90671898e2f9ca433c76d5ee64f7a5b645c","blob":"6e5f5531084fbf7a368b067cac37b38738795729","license":"PROJECT_ORIGINAL_ART"}]},
       "field_amsterdam_polder.glb": {"digest":"012a087d241188ed347ac3c8bf8b84a4f1404f41557325bbb799ebf74962e555","original":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","originalDigest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"},
       "field_amsterdam_gardens.glb": {"digest":"1dc9bfb128c8ae859607425d528d3a71bf0673f1546ab63d312c9e39aa903475","original":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","originalDigest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"},
       "field_amsterdam_flats.glb": {"digest":"5555613eeb1b84e3b5db5c03e9ec6787ed748ea53af75266412aa41aa7a2d635","original":"roblox-games/mare-essentia/assets/terrain/field_london_chalk.glb","originalDigest":"70eab22c79ce1d6ab45f110401d2c52151f3b449b1e5167e7199158285a8e296"},
@@ -2983,11 +2987,22 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
           || approvedFieldDerivative && sourceLicense?.source === 'owner-directed-original-field-scenery'
             && sourceLicense.ownerDirective === '2026-12-12-field-backdrop-registration'
             && sourceLicense.sourceSha256 === approvedFieldDerivative.digest
-            && sourceLicense.originalFiles?.length === 1
-            && sourceLicense.originalFiles[0].repositoryPath === approvedFieldDerivative.original
-            && sourceLicense.originalFiles[0].sha256 === approvedFieldDerivative.originalDigest
-            && !blockedPaths.has(approvedFieldDerivative.original) && !blockedHashes.has(approvedFieldDerivative.originalDigest)
-            && crypto.createHash('sha256').update(await fs.readFile(approvedFieldDerivative.original)).digest('hex') === approvedFieldDerivative.originalDigest;
+            && (approvedFieldDerivative.originals
+              ? sourceLicense.originalFiles?.length === approvedFieldDerivative.originals.length
+                && (await Promise.all(approvedFieldDerivative.originals.map(async (original, index) => {
+                  const proof = sourceLicense.originalFiles[index];
+                  if (proof?.repositoryPath !== original.path || proof.sha256 !== original.digest
+                    || proof.gitBlobSha1 !== original.blob || proof.license !== original.license
+                    || blockedPaths.has(original.path) || blockedHashes.has(original.digest)) return false;
+                  const bytes = await fs.readFile(original.path);
+                  return crypto.createHash('sha256').update(bytes).digest('hex') === original.digest
+                    && crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex') === original.blob;
+                }))).every(Boolean)
+              : sourceLicense.originalFiles?.length === 1
+                && sourceLicense.originalFiles[0].repositoryPath === approvedFieldDerivative.original
+                && sourceLicense.originalFiles[0].sha256 === approvedFieldDerivative.originalDigest
+                && !blockedPaths.has(approvedFieldDerivative.original) && !blockedHashes.has(approvedFieldDerivative.originalDigest)
+                && crypto.createHash('sha256').update(await fs.readFile(approvedFieldDerivative.original)).digest('hex') === approvedFieldDerivative.originalDigest);
         const file = path.join(ROOT, 'assets', dir, sourceFileName);
         const bytes = await fs.readFile(file);
         const digest = crypto.createHash('sha256').update(bytes).digest('hex');
