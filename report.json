@@ -1,76 +1,49 @@
 {
- "sourceRevision": "9942feb74ef2ef6fcc1742d13820767e17867ff8",
+ "sourceRevision": "4496a7a61f9353accc6a11e4be0103357ef934d5",
  "log": [
   {
    "step": 1,
-   "capture": "c00_start",
-   "files": 1
+   "ctx": "Client",
+   "out": "HEALTH_ERR n=1 first=Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\n  \"code\": \"\nHEALTH_ASSET fail=0 total=12 ids=\nHEALTH_WORLD mobs=0 mobhp=0 parts=18\nHEALTH_UI 퀘스트=0 항해=6 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
   },
   {
    "step": 2,
-   "ctx": "Client",
-   "out": "QAAutoIntro on\ntext"
-  },
-  {
-   "step": 3,
-   "ctx": "Client",
-   "out": "INTRO_CENTER_QA_MONITOR_READY\ntext"
+   "capture": "ap_game",
+   "files": 1
   },
   {
    "step": 4,
    "ctx": "Client",
-   "out": "MARE_TITLE_READY:TitleBackdrop:프랑스\ntext"
+   "out": "HEALTH_ERR n=1 first=Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\n  \"code\": \"\nHEALTH_ASSET fail=0 total=12 ids=\nHEALTH_WORLD mobs=0 mobhp=0 parts=18\nHEALTH_UI 퀘스트=0 항해=6 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
   }
  ],
- "errors": [
-  "step6:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:36: QA_TITLE_TARGET_MISSING:① 출발할 나라:프랑스 | text"
- ],
- "stepFailures": [
-  {
-   "step": 6,
-   "type": "click_from_luau",
-   "context": "Client",
-   "signature": "QA_TITLE_TARGET_MISSING",
-   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:36: QA_TITLE_TARGET_MISSING:① 출발할 나라:프랑스 | text",
-   "nextScreenshot": null,
-   "continuation": "ABORT_REQUIRED"
-  }
- ],
+ "errors": [],
+ "stepFailures": [],
  "stepTimings": [
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 28011
+   "elapsedMs": 35010
   },
   {
    "step": 1,
-   "type": "capture",
-   "elapsedMs": 3178
+   "type": "luau",
+   "elapsedMs": 1502
   },
   {
    "step": 2,
-   "type": "luau",
-   "elapsedMs": 335
+   "type": "capture",
+   "elapsedMs": 974
   },
   {
    "step": 3,
-   "type": "luau",
-   "elapsedMs": 315
+   "type": "wait",
+   "elapsedMs": 20009
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 368
-  },
-  {
-   "step": 5,
-   "type": "wait",
-   "elapsedMs": 407
-  },
-  {
-   "step": 6,
-   "type": "click_from_luau",
-   "elapsedMs": 7109
+   "elapsedMs": 367
   }
  ],
  "consoleCapture": {
@@ -80,145 +53,70 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 1302,
-  "completedSteps": 7,
-  "plannedClicks": 15,
+  "plannedSteps": 5,
+  "completedSteps": 5,
+  "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 184,
+  "plannedFrames": 1,
   "capturedFrames": 1,
-  "abortedEarly": true
- },
- "visualSamples": [
-  {
-   "name": "c00_start",
-   "frame": {
-    "pass": true,
-    "frames": [
-     {
-      "bytes": 143777,
-      "width": 0,
-      "height": 0,
-      "pass": true
-     }
-    ]
-   },
-   "scene": {
-    "camera": true,
-    "sky": false,
-    "departing": false,
-    "atmosphere": false,
-    "brightness": 1,
-    "voyageScene": false,
-    "voyageHud": false
-   }
-  }
- ],
- "abortDiagnostics": {
-  "step": 6,
-  "type": "click_from_luau",
-  "elapsedMs": 6511,
-  "context": "Client",
-  "lastScreenshot": "c00_start",
-  "lastClick": null,
-  "probes": {
-   "Client": {
-    "reachable": true,
-    "output": "STUDIO_CONTEXT_CLIENT\ntext"
-   },
-   "Server": {
-    "reachable": true,
-    "output": "STUDIO_CONTEXT_SERVER\ntext"
-   }
-  },
-  "transportUnavailable": false
+  "abortedEarly": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-11048",
-  "sourceRevision": "9942feb74ef2ef6fcc1742d13820767e17867ff8",
-  "startedAt": "2026-12-12T10:45:59.478Z",
-  "endedAt": "2026-12-12T10:46:39.949Z",
-  "durationSeconds": 40.5,
+  "recordingId": "studio-window-2340",
+  "sourceRevision": "4496a7a61f9353accc6a11e4be0103357ef934d5",
+  "startedAt": "2026-12-12T10:49:17.554Z",
+  "endedAt": "2026-12-12T10:50:16.146Z",
+  "durationSeconds": 58.7,
   "width": 1280,
   "height": 680,
   "codec": "h264",
   "frameRate": "20/1",
-  "bytes": 1072336,
-  "sha256": "cc505a4d8af7bd6d4846d40bb4c1102943ec216bec10d8da6b3ea812f71be194",
+  "bytes": 1285945,
+  "sha256": "0bacaa487c4801c411594bd4a5ef758f3369fd16bad147ba28b51a6643f802fa",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.748
+    "seconds": 0.729
    },
    {
     "step": 1,
-    "type": "capture",
-    "name": "c00_start",
-    "seconds": 28.759
+    "type": "luau",
+    "name": "",
+    "seconds": 35.739
    },
    {
     "step": 2,
-    "type": "luau",
-    "name": "",
-    "seconds": 31.937
+    "type": "capture",
+    "name": "ap_game",
+    "seconds": 37.241
    },
    {
     "step": 3,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 32.272
+    "seconds": 38.215
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 32.587
-   },
-   {
-    "step": 5,
-    "type": "wait",
-    "name": "",
-    "seconds": 32.955
-   },
-   {
-    "step": 6,
-    "type": "click_from_luau",
-    "name": "",
-    "seconds": 33.362
+    "seconds": 58.224
    }
   ],
   "backend": "studio-window-only",
   "semanticReviewPassed": false
  },
  "assetDemandObservations": [],
- "visualEvidence": {
-  "framesChecked": 1,
-  "framesWithInvalidSize": 0,
-  "voyageSceneObserved": false,
-  "departureObserved": false,
-  "voyageDiagnostics": [],
-  "graphicalQuality": "REVIEW_CAPTURED_FRAMES"
- },
  "compositeErrors": {
-  "groups": [
-   {
-    "signature": "QA_TITLE_TARGET_MISSING",
-    "count": 1,
-    "steps": [
-     6
-    ],
-    "screenshots": [],
-    "screenshotFiles": [],
-    "recoveries": []
-   }
-  ],
-  "failedSteps": 1,
+  "groups": [],
+  "failedSteps": 0,
   "continuedFailures": 0,
-  "remainingSteps": 1295,
+  "remainingSteps": 0,
   "consoleErrors": [],
   "otherErrors": []
  }
