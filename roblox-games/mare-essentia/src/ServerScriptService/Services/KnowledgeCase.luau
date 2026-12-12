@@ -28,7 +28,7 @@ return function(D,S)
 		local looked={}
 		if not state.discovered[id] then
 			if S.Discovery.cardBlockReason(state,card) then return false,"지금은 이 증거를 기록할 수 없어요" end
-			if not S.Discovery.grantCard(state,id,looked,{method="explore",siteId=siteId}) then return false,"정확한 지식 기록을 저장하지 못했어요" end
+			if not S.Discovery.grantCard(state,id,looked,{method="explore",siteId=siteId,storyEvidence=true}) then return false,"정확한 지식 기록을 저장하지 못했어요" end
 		end
 		local rec=current(state)
 		if not rec then
