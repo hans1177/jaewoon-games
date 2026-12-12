@@ -288,7 +288,7 @@ for(const t of meta.tracks){
       if(recovery.runId!==48922977536||!provenance||!/^[1-9][0-9]*$/.test(String(recovery.assetId)))
         throw Error('AUDIO_EXISTING_REGISTRATION_RECOVERY_INVALID:'+t.name);
       const assetId=String(recovery.assetId);
-      const asset=await request('https://apis.roblox.com/assets/v1/assets/'+assetId,{headers:{'x-api-key':key}});
+      const asset=await request('https://apis.roblox.com/assets/v1/assets/'+assetId+'?readMask=description%2CdisplayName',{headers:{'x-api-key':key}});
       const expectedPrefix='CC0 original derivative for Mare Essentia. '+t.sourceUrl+' sha256 ';
       const description=String(asset.description||'');
       const expected=description.startsWith(expectedPrefix)?description.slice(expectedPrefix.length):'';
