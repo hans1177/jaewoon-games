@@ -28,11 +28,6 @@ local function surfaceHasMaps(sa: Instance?): boolean
 	end)
 	return (not ok) or mapped == true
 end
-local function surfaceHasColorMap(sa: Instance?): boolean
-	if not sa then return false end
-	local ok, mapped = pcall(function() return (sa :: any).ColorMap ~= "" end)
-	return (not ok) or mapped == true
-end
 
 local function findBone(model, pattern)
 	for _, d in model:GetDescendants() do
@@ -94,6 +89,8 @@ local r15RetryAt = 0 -- 일시적인 아바타 생성 실패 후 재시도. 영�
 local rigMotors = setmetatable({}, { __mode = "k" })
 -- R15 모션 전환: 게임 데이터에 저장하지 않는 NPC별 관절 보간 상태.
 local r15ActionBlends = setmetatable({}, { __mode = "k" })
+-- [주민 원본 스킨] 실제 GLB 팔·다리 뼈대와 기존 R15 표시 관절의 대응만 보관한다.
+local residentSkinBones = setmetatable({}, { __mode = "k" })
 -- [공통 실측 그래픽 예산] 기존 Pose 생명주기에서 렌더 프레임을 한 번만 수집.
 -- 2초 표본, 하향 1회 / 상향 3회 연속으로 품질 왕복을 억제한다.
 local mobileDetailFps = 48
@@ -122,6 +119,36 @@ if RunService:IsClient() then
 	local fpsTime, fpsFrames = 0, 0
 	RunService.RenderStepped:Connect(function(dt)
 		if dt <= 0 then return end
+		-- 기존 표시 프레임에서 실제 관절 위치와 방향을 맞춘다. 원본 가중치와 R15 모션은 보존한다.
+		for skin, bindings in residentSkinBones do
+			if not skin.Parent or not skin.Parent.Parent then
+				residentSkinBones[skin] = nil
+			else
+				for _, binding in bindings do
+					local bone, limb, direction, attachment, endpoint, localAxis, mesh = binding[1], binding[2], binding[3], binding[4], binding[5], binding[6], binding[7]
+					local parent = bone.Parent
+					-- 숨긴 원본의 관절은 계산하지 않고 거리 복귀 시 같은 가중치로 즉시 갱신한다.
+					if parent and limb.Parent and mesh.Parent and mesh.Transparency < 0.95
+						and mesh.LocalTransparencyModifier < 0.95 and (parent:IsA("Bone") or parent:IsA("BasePart")) then
+						local rest = (if parent:IsA("Bone") then parent.TransformedWorldCFrame else parent.CFrame) * bone.CFrame
+						local worldDirection = limb.CFrame:VectorToWorldSpace(localAxis)
+						if attachment and endpoint and attachment.Parent and endpoint.Parent then
+							local span = endpoint.WorldPosition - attachment.WorldPosition
+							if span.Magnitude > 0.0001 then worldDirection = span.Unit end
+						end
+						local wanted = rest:VectorToObjectSpace(worldDirection)
+						local dot = math.clamp(direction:Dot(wanted), -1, 1)
+						local axis = direction:Cross(wanted)
+						if axis.Magnitude < 0.0001 and dot < 0 then
+							axis = direction:Cross(if math.abs(direction.X) < 0.9 then Vector3.xAxis else Vector3.yAxis)
+						end
+						local rotation = if axis.Magnitude > 0.0001 then CFrame.fromAxisAngle(axis.Unit, math.acos(dot)) else CFrame.identity
+						local shift = if attachment and attachment.Parent then rest:PointToObjectSpace(attachment.WorldPosition) else Vector3.zero
+						bone.Transform = CFrame.new(shift) * rotation
+					end
+				end
+			end
+		end
 		if dt > 1 then fpsTime, fpsFrames, stableSamples = 0, 0, 0; return end
 		fpsTime += dt
 		fpsFrames += 1
@@ -463,8 +490,11 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	local citizenCloth = outfit and (outfit.gender == "female" or outfit.gender == "male")
 	-- [동아시아 주민 기본복] 직업용 기사/도적 리그의 금속 갑옷과 장갑이
 	-- 미등록 지역 복장을 대신하지 않도록 기본 천옷의 재질과 맨손을 유지한다.
-	local eastCitizen = citizenCloth and not outfit.companion
+	local resident = citizenCloth and not outfit.companion
+	local eastCitizen = resident
 		and (outfit.culture == "korea" or outfit.culture == "china" or outfit.culture == "japan")
+	-- 생활복과 전투용 리그의 직업을 분리한다.
+	local civilianCloth = resident and NPC_PROFESSION_LOOK[outfit.profession] ~= "guard"
 	-- [개인 복식 팔레트] 문화권에서 결정된 옷색·바지색을 이미 있는 실물 재단복에 전달한다.
 	-- NPC 표시 전용 속성이며 경제·저장·전투 능력치는 바꾸지 않는다.
 	if outfit and (outfit.gender == "female" or outfit.gender == "male") then
@@ -491,13 +521,13 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 				descendant.Material = Enum.Material.SmoothPlastic
 			elseif string.find(n, "Hand") then
 				-- 손: 기사·도적은 가죽 장갑, 나머지는 맨손
-				local gloved = not eastCitizen and (role == "Knight" or role == "Rogue" or role == "Rogue_Hooded")
+				local gloved = not eastCitizen and not civilianCloth and (role == "Knight" or role == "Rogue" or role == "Rogue_Hooded")
 				descendant.Color = if gloved then trousers:Lerp(Color3.new(0, 0, 0), 0.25) else skin
 				descendant.Material = if gloved then Enum.Material.Leather else Enum.Material.SmoothPlastic
 			elseif string.find(n, "Arm") then
-				if eastCitizen then
+				if eastCitizen or civilianCloth then
 					descendant.Color = jacket
-					descendant.Material = Enum.Material.Fabric
+					descendant.Material = Enum.Material.SmoothPlastic
 				elseif role == "Knight" then
 					descendant.Color = jacket
 					descendant.Material = Enum.Material.Metal
@@ -510,14 +540,14 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 				end
 			elseif string.find(n, "Foot") then
 				descendant.Color = trousers:Lerp(Color3.new(0, 0, 0), 0.4)
-				descendant.Material = if role == "Knight" and not eastCitizen then Enum.Material.Metal else Enum.Material.Leather
+				descendant.Material = if role == "Knight" and not eastCitizen and not civilianCloth then Enum.Material.Metal else Enum.Material.Leather
 			elseif string.find(n, "Leg") then
 				descendant.Color = trousers
-				descendant.Material = if eastCitizen then Enum.Material.Fabric elseif role == "Knight" then Enum.Material.Metal elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
+				descendant.Material = if eastCitizen or civilianCloth then Enum.Material.SmoothPlastic elseif role == "Knight" then Enum.Material.Metal elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
 			elseif string.find(n, "Torso") then
 				-- 윗몸은 겉옷 색, 아랫몸은 조금 어둡게 (허리띠 느낌)
 				descendant.Color = if n == "LowerTorso" then jacket:Lerp(Color3.new(0, 0, 0), 0.22) else jacket
-				descendant.Material = if eastCitizen then Enum.Material.Fabric elseif role == "Knight" then Enum.Material.Metal elseif role == "Barbarian" then Enum.Material.Leather elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
+				descendant.Material = if eastCitizen or civilianCloth then Enum.Material.SmoothPlastic elseif role == "Knight" then Enum.Material.Metal elseif role == "Barbarian" then Enum.Material.Leather elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
 			end
 		end
 	end
@@ -612,7 +642,8 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	if outfit and outfit.hair then
 		pcall(addHair, model, outfit.hair, outfit.hairColor or Color3.fromRGB(60, 42, 30))
 	end
-	if outfit and outfit.skirt then
+	-- 주민은 원통형 대용 치마 대신 기존 R15 하의와 등록 전신복을 보존한다.
+	if outfit and outfit.skirt and not resident then
 		pcall(addSkirt, model, outfit.skirt, outfit.skirtLong)
 	end
 	if outfit and outfit.hat then
@@ -1388,13 +1419,6 @@ local OUTFIT_SOURCE_MATERIALS = {
 	{ Color3.new(0.83, 0.66, 0.34), Enum.Material.Metal, Color3.new(0.9212, 0.8323, 0.6180) },
 }
 -- [GLB 무채색 가져오기 보정] 인덱스를 잃어버린 메시만 역할별 원본 주재질 사용.
--- 장착용 공용 농민 겉천만 문화권별로 분리한다. 실제 지역 모델은 원본 유지.
-local RESIDENT_SHARED_CLOTH_COLORS = {
-	china = Color3.fromRGB(56, 75, 105),
-	korea = Color3.fromRGB(126, 168, 149),
-	colonial = Color3.fromRGB(167, 101, 77),
-	nordic = Color3.fromRGB(132, 66, 68),
-}
 local OUTFIT_PRIMARY_MATERIALS = {
 	outfit_vest = { Color3.new(0.14, 0.21, 0.28), Enum.Material.SmoothPlastic },
 	outfit_coat = { Color3.new(0.14, 0.21, 0.28), Enum.Material.SmoothPlastic },
@@ -1405,6 +1429,97 @@ local OUTFIT_PRIMARY_MATERIALS = {
 	outfit_cuff = { Color3.new(0.88, 0.79, 0.65), Enum.Material.SmoothPlastic },
 	outfit_boot = { Color3.new(0.32, 0.18, 0.11), Enum.Material.Leather },
 	outfit_stole = { Color3.new(0.78, 0.76, 0.70), Enum.Material.SmoothPlastic },
+}
+
+-- [원본 색상] assets/people의 등록 GLB 10종에서 실제 baseColorTexture 픽셀 평균을 추출했다.
+-- 텍스처 자체를 대체하지 않는다. 맵 없는 기본 회백색 수입본의 정확히 일치하는 메시 이름에만 사용.
+-- 원본 텍스처의 무늬/색 편차는 RGB 평균으로 복원할 수 없으므로 실제 맵이 있으면 변경 금지.
+local RESIDENT_SOURCE_COLORS = {
+	outfit_korea_vest_male = {
+		jeogori_tailored_cotton = Color3.fromRGB(39, 61, 97),
+		left_crossover_facing = Color3.fromRGB(74, 100, 135),
+		right_inner_facing = Color3.fromRGB(74, 100, 135),
+		goreum_folded_knot = Color3.fromRGB(74, 100, 135),
+		goreum_left_loop = Color3.fromRGB(74, 100, 135),
+		goreum_right_loop = Color3.fromRGB(74, 100, 135),
+		goreum_long_tail = Color3.fromRGB(74, 100, 135),
+		goreum_short_tail = Color3.fromRGB(74, 100, 135),
+		ivory_dongjeong_left = Color3.fromRGB(186, 183, 168),
+		ivory_dongjeong_right = Color3.fromRGB(186, 183, 168),
+		nape_collar = Color3.fromRGB(186, 183, 168),
+		turned_hem = Color3.fromRGB(28, 44, 73),
+	},
+	outfit_korea_vest_female = {
+		jeogori_tailored_cotton = Color3.fromRGB(55, 84, 72),
+		left_crossover_facing = Color3.fromRGB(115, 53, 57),
+		right_inner_facing = Color3.fromRGB(115, 53, 57),
+		goreum_folded_knot = Color3.fromRGB(115, 53, 57),
+		goreum_left_loop = Color3.fromRGB(115, 53, 57),
+		goreum_right_loop = Color3.fromRGB(115, 53, 57),
+		goreum_long_tail = Color3.fromRGB(115, 53, 57),
+		goreum_short_tail = Color3.fromRGB(115, 53, 57),
+		ivory_dongjeong_left = Color3.fromRGB(184, 181, 167),
+		ivory_dongjeong_right = Color3.fromRGB(184, 181, 167),
+		nape_collar = Color3.fromRGB(184, 181, 167),
+		turned_hem = Color3.fromRGB(46, 66, 56),
+	},
+	outfit_japan_vest_male = {
+		tailored_kosode_cotton_panels = Color3.fromRGB(54, 70, 120),
+		inner_crossed_collar = Color3.fromRGB(210, 190, 130),
+		outer_left_over_right_collar = Color3.fromRGB(41, 52, 89),
+		rear_neck_facing = Color3.fromRGB(41, 52, 89),
+		lower_overlap_seam = Color3.fromRGB(41, 52, 89),
+		narrow_kaku_obi = Color3.fromRGB(70, 100, 80),
+	},
+	outfit_japan_vest_female = {
+		tailored_kosode_cotton_panels = Color3.fromRGB(150, 52, 60),
+		inner_crossed_collar = Color3.fromRGB(210, 190, 130),
+		outer_left_over_right_collar = Color3.fromRGB(111, 39, 48),
+		rear_neck_facing = Color3.fromRGB(111, 39, 48),
+		lower_overlap_seam = Color3.fromRGB(111, 39, 48),
+		wide_obi = Color3.fromRGB(203, 178, 113),
+	},
+	outfit_china_vest_male = {
+		male_tailored_cotton_shell = Color3.fromRGB(53, 59, 89),
+		low_standing_neck_band = Color3.fromRGB(32, 34, 44),
+		asymmetric_side_fastening_facing = Color3.fromRGB(32, 34, 44),
+		bound_long_hem = Color3.fromRGB(32, 34, 44),
+		inner_placket_edge = Color3.fromRGB(180, 172, 144),
+		cloth_knot_0 = Color3.fromRGB(102, 46, 39),
+		cloth_knot_1 = Color3.fromRGB(102, 46, 39),
+		cloth_knot_2 = Color3.fromRGB(102, 46, 39),
+		cloth_knot_3 = Color3.fromRGB(102, 46, 39),
+	},
+	outfit_china_vest_female = {
+		female_tailored_cotton_shell = Color3.fromRGB(45, 95, 109),
+		crossed_red_facing = Color3.fromRGB(175, 47, 43),
+		short_jacket_woven_hem = Color3.fromRGB(175, 47, 43),
+		fine_woven_collar_border = Color3.fromRGB(177, 143, 73),
+		small_fabric_fastener_0 = Color3.fromRGB(177, 143, 73),
+		small_fabric_fastener_1 = Color3.fromRGB(177, 143, 73),
+		small_fabric_fastener_2 = Color3.fromRGB(177, 143, 73),
+		inner_left_collar = Color3.fromRGB(180, 172, 144),
+	},
+	hair_korea_female = {
+		hair_trim_0_wood_binyeo = Color3.fromRGB(82, 50, 30),
+		hair_fiber_1_nape_chignon = Color3.fromRGB(212, 212, 212),
+		hair_fiber_2_swept_scalp = Color3.fromRGB(212, 212, 212),
+	},
+	hair_korea_male = {
+		hair_fiber_0_sangtu = Color3.fromRGB(212, 212, 212),
+		hair_fiber_1_swept_scalp = Color3.fromRGB(212, 212, 212),
+	},
+	acc_korea_gat = {
+		gat_woven_crown = Color3.fromRGB(39, 36, 35),
+		gat_curved_brim = Color3.fromRGB(39, 36, 35),
+		gat_silk_rim = Color3.fromRGB(30, 27, 26),
+		gat_crown_binding = Color3.fromRGB(30, 27, 26),
+	},
+	acc_korea_sakkat = {
+		sakkat_bamboo_shell = Color3.fromRGB(160, 129, 75),
+		sakkat_bound_bamboo_rim = Color3.fromRGB(114, 84, 48),
+		sakkat_woven_cap_binding = Color3.fromRGB(114, 84, 48),
+	},
 }
 
 -- 등록 번호와 복제 셸만으로는 착용 준비가 끝난 것이 아니다.
@@ -1474,11 +1589,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			or (culture == "colonial" and model:GetAttribute("AppearancePortId") == "veracruz"
 				and (profession == "construction_foreman" or profession == "construction_carpenter"
 					or profession == "construction_mason" or profession == "construction_porter")))
-	-- [염색과 마감] 개인별 기존 외투·바지 팔레트와 체격 개성만 쓰며 새 파츠/자산을 만들지 않는다.
-	local npcClothTint = if detailAllowed then model:GetAttribute("NpcClothTint") else nil
-	local npcTrouserTint = if detailAllowed then model:GetAttribute("NpcTrouserTint") else nil
-	local clothPersonality = math.clamp(tonumber(model:GetAttribute("MotionPersonality")) or 1, 1, 3)
-	local finishing = if clothPersonality == 1 then 0.88 elseif clothPersonality == 3 then 1.12 else 1
 	local detailLimit = 99 -- PC는 기존 등록 복식 전체. 모바일은 거리·실제 FPS에 맞춰 조절.
 	local detailOrder = {}
 	local detailKinds = 0
@@ -1501,6 +1611,24 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local replacement = table.clone(item)
 					replacement[1] = plain
 					specs[i] = replacement
+				end
+			end
+		end
+	end
+	-- 원본은 몸통·팔·다리·신발이 분리된 동일 스킨 세트다. 실제 뼈대가 수입된 부위만 연결한다.
+	if citizenResident then
+		local bodyPrefix
+		for _, item in specs do
+			bodyPrefix = string.match(item[1], "^(%a+_peasant)_body$") or string.match(item[1], "^(%a+_ranger)_body$")
+			if bodyPrefix then break end
+		end
+		if bodyPrefix then
+			specs = table.clone(specs)
+			for _, suffix in { "_arms", "_legs", if bodyPrefix == "male_ranger" then "_feet_boots" else "_feet" } do
+				local name = bodyPrefix .. suffix
+				-- 등록된 부위의 지연 로드/뼈대 누락은 기존 착용 실패 경로에서 처리한다.
+				if AssetIds["People/" .. name] then
+					table.insert(specs, { name, "UpperTorso", 1.18, 1.52, 1.25, -0.08 })
 				end
 			end
 		end
@@ -1545,7 +1673,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end
 		local function loadedGarment(slot)
 			local name = "outfit_" .. culture .. "_" .. slot
-			if (slot == "vest" or slot == "coat") and (gender == "male" or gender == "female") then
+			-- 등록된 성별 전용 재단복은 상의 외에도 기존 부위 슬롯에서 우선 선택한다.
+			if gender == "male" or gender == "female" then
 				local variant = name .. "_" .. gender
 				if AssetIds["People/" .. variant] and residentWearableReady(peopleNow and peopleNow:FindFirstChild(variant)) then
 					return variant
@@ -1603,7 +1732,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local hasRegionalTorso = false
 		if citizenResident then
 			for _, item in (swapped or specs) do
-				if item[2] == "UpperTorso" and cultureSlots[item[1]] then hasRegionalTorso = true; break end
+				if item[2] == "UpperTorso" and cultureSlots[item[1]] and (residentOuterLayer(item[1]) or cultureSlots[item[1]] == "outfit_guard") then hasRegionalTorso = true; break end
 			end
 		end
 		if citizenResident and not hasRegionalTorso then
@@ -1618,7 +1747,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		-- 지역 상의의 실루엣은 장식·소매보다 먼저 표시한다. 기존 부품 수 예산은 바꾸지 않는다.
 		if citizenResident then
 			for index, item in specs do
-				if item[2] == "UpperTorso" and cultureSlots[item[1]] then
+				if item[2] == "UpperTorso" and cultureSlots[item[1]] and (residentOuterLayer(item[1]) or cultureSlots[item[1]] == "outfit_guard") then
 					if index > 1 then
 						specs = table.clone(specs)
 						table.remove(specs, index)
@@ -1681,7 +1810,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		-- 지역 상의는 원거리에서도 핵심 실루엣으로 유지한다. 기존 3종 예산은 그대로 적용한다.
 		if citizenResident and mobileEssentials then
 			for _, spec in specs do
-				if spec[2] == "UpperTorso" and cultureSlots[spec[1]] then
+				if spec[2] == "UpperTorso" and cultureSlots[spec[1]] and (residentOuterLayer(spec[1]) or cultureSlots[spec[1]] == "outfit_guard") then
 					mobileEssentials[cultureSlots[spec[1]]] = true
 				end
 			end
@@ -1709,17 +1838,33 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local loaded = alternate and peopleNow and peopleNow:FindFirstChild(alternate[1])
 		if alternate and AssetIds["People/" .. alternate[1]] and residentWearableReady(loaded) then accessory = alternate end
 	end
-	-- [직업·신분·문화권 기반 무료 복식] 개인별 헤어 해시로 등록 완료된 실물 후보를 1개만 선택한다.
-	-- 모바일 원거리에서는 추가 후보를 포기하고 기존 복식을 보존한다. 번호 미발급 시 기존 장신구 유지.
+	-- [직업별 실물 장신구] 동일 부위는 한 가지, 서로 다른 부위는 함께 착용한다.
+	-- 기존 모바일 상세 예산과 직업·문화권 제한을 유지하고 손의 직업 도구를 우선한다.
+	local jobGear = detailAllowed and profession and NPC_PROFESSION_GEAR[profession]
+	local extraAccessories = {}
 	local cc0Choices = accessoryAllowed and profession and NPC_CC0_WARDROBE[profession]
 	if cc0Choices and #cc0Choices > 0 and detailLimit > 3 then
 		local variant = math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1)
+		local occupied = {}
+		if jobGear and AssetIds[jobGear[1]] then occupied[jobGear[2]] = true end
+		local guard = string.find(profile, "citizen_guard_", 1, true) == 1
+		local maxExtra = if detailLimit == 99 then 2 else 1
 		for offset = 0, #cc0Choices - 1 do
 			local selected = cc0Choices[((variant + offset - 1) % #cc0Choices) + 1]
-			local loaded = peopleNow and peopleNow:FindFirstChild(selected[1])
-			if AssetIds["People/" .. selected[1]] and residentWearableReady(loaded) then
-				accessory = selected
-				break
+			local name, limb = selected[1], selected[2]
+			local armor = name:find("_armor", 1, true) or name == "cc0_glove"
+			local loaded = peopleNow and peopleNow:FindFirstChild(name)
+			if not occupied[limb] and (not armor or guard) and not (suppressHeadwear and limb == "Head")
+				and AssetIds["People/" .. name] and residentWearableReady(loaded) then
+				occupied[limb] = true
+				table.insert(extraAccessories, selected)
+				if #extraAccessories >= maxExtra then break end
+			end
+		end
+		-- 동일 부위의 기존 직업 장신구만 대체한다. 다른 부위의 배지·모자는 유지한다.
+		if accessory and occupied[accessory[2]] then
+			for _, selected in extraAccessories do
+				if selected[2] == accessory[2] then accessory = nil; break end
 			end
 		end
 	end
@@ -1736,6 +1881,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	end
 	local regionalHeadwear = nil
 	local regionalHeadwearExpected = nil
+	local regionalHeadwearSpec = nil
 	if npcOutfit and not suppressHeadwear and type(year) == "number" and year >= 1500 and year < 1800
 		and model:GetAttribute("Age") ~= "child" then
 		local gender = model:GetAttribute("AppearanceGender")
@@ -1775,16 +1921,37 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local loaded = regionalHeadwear and peopleNow and peopleNow:FindFirstChild(regionalHeadwear)
 		if regionalHeadwear and AssetIds["People/" .. regionalHeadwear] and residentWearableReady(loaded) then
 			-- 초기 착용 비율은 기존 실물 모자 슬롯을 따른다. 실제 화면 적합성은 기존 Studio 검사로 확인한다.
-			accessory = { regionalHeadwear, "Head", 1.65, 1.35, 1.65, 0.35 }
+			-- 지역 머리쓰개는 머리 슬롯만 교체한다. 직업 배지·허리 가방·반지는 유지한다.
+			regionalHeadwearSpec = { regionalHeadwear, "Head", 1.65, 1.35, 1.65, 0.35 }
+			if not accessory or accessory[2] == "Head" then accessory = regionalHeadwearSpec end
 		else
 			regionalHeadwear = nil
 		end
 	end
-	local jobGear = detailAllowed and profession and NPC_PROFESSION_GEAR[profession]
 	if suppressHeadwear and accessory and accessory[2] == "Head" then accessory = nil end
 	if accessory and AssetIds["People/" .. accessory[1]] then
 		specs = table.clone(specs)
 		table.insert(specs, accessory)
+	end
+	if regionalHeadwearSpec and accessory ~= regionalHeadwearSpec then
+		specs = table.clone(specs)
+		table.insert(specs, regionalHeadwearSpec)
+	end
+	if #extraAccessories > 0 then
+		specs = table.clone(specs)
+		for _, selected in extraAccessories do
+			-- 왕관은 왕실 원본으로 유지하고 지역 일반 모자와 중복하지 않는다.
+			if selected[2] == "Head" then
+				for i = #specs, 1, -1 do
+					local item = specs[i]
+					if item[2] == "Head" and (item[1]:sub(1, 4) == "acc_" or item[1]:sub(1, 4) == "cc0_") then
+						table.remove(specs, i)
+					end
+				end
+				regionalHeadwear, regionalHeadwearExpected = nil, nil
+			end
+			table.insert(specs, selected)
+		end
 	end
 	-- [실제 직업 소품] 35개 직업별 기존 Relics/Cargo 등록 모델을 동일한 R15 착용 루프에 넣는다.
 	-- 사람/몬스터/장비의 원본 메시를 복제해서 붙일 뿐 물리·관절·게임 규칙은 바꾸지 않는다.
@@ -1898,6 +2065,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local visibleCount, lodHidden, merged = 0, 0, 0
 	local garmentVisible, accessoryVisible = 0, 0
 	local cultureVisible = false
+	local wantedHairSlot = nil
 	local missing = {}
 	for _, spec in specs do
 		local assetName, boneName = spec[1], spec[2]
@@ -1999,6 +2167,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- [실제 헤어 슬롯] 교체 확정된 메시 이름으로 슬롯을 찾고 중복 머리 장착을 방지한다.
 			slotName = "R15Asset_" .. string.gsub(assetName, "/", "_") .. "_" .. boneName
 		end
+		if npcOutfit and boneName == "Head" and string.sub(assetName, 1, 5) == "hair_"
+			and not beardFit then wantedHairSlot = slotName end
 		local equipped = model:FindFirstChild(slotName)
 		local previousBeard = nil
 		-- [기등록 수염 재정렬] 이전 버전의 머리 중앙 부착 수염만, 원본이 준비됐을 때 다시 장착한다.
@@ -2032,6 +2202,17 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if not equippedVisible then
 				table.insert(missing, assetName .. ":invisible")
 				continue
+			end
+			-- 기존 지역복을 다시 표시한 경우에도 같은 부위의 공용 외피만 정리한다.
+			-- 전신복 및 다른 직업 장식은 그대로 보존한다.
+			if cultureSlots[assetName] and cultureSlots[assetName] ~= assetName then
+				local previous = model:FindFirstChild("R15Asset_" .. cultureSlots[assetName] .. "_" .. boneName)
+				if previous and previous ~= equipped then previous:Destroy(); merged += 1 end
+				local common = string.gsub(string.gsub(assetName, "_female$", ""), "_male$", "")
+				if common ~= assetName then
+					local old = model:FindFirstChild("R15Asset_" .. common .. "_" .. boneName)
+					if old and old ~= equipped then old:Destroy(); merged += 1 end
+				end
 			end
 			attached += 1
 			visibleCount += 1
@@ -2090,6 +2271,25 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			local cuff = npcOutfit and baseSlot == "outfit_cuff"
 			local boot = npcOutfit and baseSlot == "outfit_boot"
 			local beard = npcOutfit and beardFit ~= nil
+			local modular = citizenResident and (string.match(assetName, "^%a+_peasant_") or string.match(assetName, "^%a+_ranger_"))
+				and (assetName:match("_body$") or assetName:match("_arms$") or assetName:match("_legs$") or assetName:match("_feet$") or assetName:match("_feet_boots$"))
+			local sourceLeft = modular and skin:FindFirstChild("upperarm_l", true)
+			local sourceRight = modular and skin:FindFirstChild("upperarm_r", true)
+			local sourceHipL = modular and skin:FindFirstChild("thigh_l", true)
+			local sourceHipR = modular and skin:FindFirstChild("thigh_r", true)
+			local left = modular and model:FindFirstChild("LeftUpperArm")
+			local right = modular and model:FindFirstChild("RightUpperArm")
+			local leftHip = modular and model:FindFirstChild("LeftUpperLeg")
+			local rightHip = modular and model:FindFirstChild("RightUpperLeg")
+			local sl = left and left:FindFirstChild("LeftShoulderRigAttachment")
+			local sr = right and right:FindFirstChild("RightShoulderRigAttachment")
+			local hl = leftHip and leftHip:FindFirstChild("LeftHipRigAttachment")
+			local hr = rightHip and rightHip:FindFirstChild("RightHipRigAttachment")
+			local rigFit = sourceLeft and sourceLeft:IsA("Bone") and sourceRight and sourceRight:IsA("Bone")
+				and sourceHipL and sourceHipL:IsA("Bone") and sourceHipR and sourceHipR:IsA("Bone")
+				and sl and sl:IsA("Attachment") and sr and sr:IsA("Attachment")
+				and hl and hl:IsA("Attachment") and hr and hr:IsA("Attachment")
+			if modular and not rigFit and not assetName:match("_body$") then error("modular rig missing") end
 			-- [수염 전용 크기] 얼굴용 실물 수염을 머리카락 크기(가로 114%, 높이 125%)로 늘리지 않는다.
 			-- 다른 헤어·소매·장화·모자는 원래 비율을 유지한다.
 			local ratio = math.min(
@@ -2097,6 +2297,19 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				target.Size.Y * (if belt then 0.38 elseif cuff then 0.36 elseif boot then 0.94 elseif beard then beardFit[2] else spec[4]) / ext.Y,
 				target.Size.Z * (if belt then 1.04 elseif cuff then 1.08 elseif boot then 1.07 elseif beard then beardFit[3] else spec[5]) / ext.Z
 			)
+			-- 분리 복식은 메시 전체 경계가 아니라 동일 원본의 어깨·골반 거리로 배율을 계산한다.
+			if rigFit then
+				local sourceSpan = (sourceRight.WorldPosition - sourceLeft.WorldPosition).Magnitude
+				local targetSpan = (sr.WorldPosition - sl.WorldPosition).Magnitude
+				if sourceSpan < 0.0001 or targetSpan < 0.0001 then error("invalid modular shoulder span") end
+				ratio = targetSpan / sourceSpan
+			end
+			-- [지역 상의 맞춤] 원본 전신복을 통째로 숨기지 않고 몸통 피복을 확보한다.
+			if citizenResident and boneName == "UpperTorso" and cultureSlots[assetName] and (residentOuterLayer(assetName) or cultureSlots[assetName] == "outfit_guard") then
+				local cover = math.max((target.Size.X + 0.06) / ext.X, (target.Size.Z + 0.06) / ext.Z)
+				local ceiling = math.min(target.Size.X * 1.30 / ext.X, target.Size.Y * 1.60 / ext.Y, target.Size.Z * 1.35 / ext.Z)
+				ratio = math.max(ratio, math.min(cover, ceiling))
+			end
 			-- [헤어 장착 비율] 긴 머리를 머리 높이 한 칸에 압축하면 숱과 폭이 사라진다.
 			-- 실물 헤어는 R15 두상 폭·깊이를 우선 맞추고 머리형에 필요한 아래쪽 길이를 허용한다.
 			-- 원본 메시·R15 관절·모자 부착점은 바꾸지 않고 과도한 머리 길이는 제한한다.
@@ -2108,6 +2321,17 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				ratio = math.min(target.Size.X * spec[3] / ext.X,
 					target.Size.Y * hairHeightAllowance / ext.Y,
 					target.Size.Z * spec[5] / ext.Z)
+			end
+			-- 머리쓰개의 폭은 원본 챙의 형태를 보존하고, 두상에 붙는 터번·두건은 별도로 맞춘다.
+			local fittedHeadwear = npcOutfit and boneName == "Head" and assetName == regionalHeadwear
+			local closeHeadwear = fittedHeadwear and (assetName == "acc_ottoman_turban" or assetName == "acc_malabar_turban"
+				or assetName == "acc_desert_headscarf" or assetName == "acc_seasia_headcloth"
+				or assetName == "acc_wafrica_gele" or assetName == "acc_europe_bonnet" or assetName == "acc_swahili_kofia")
+			if fittedHeadwear then
+				local width = if closeHeadwear then 1.20 else 1.65
+				local depth = if closeHeadwear then 1.20 else 1.65
+				local height = if closeHeadwear then 1.50 else 1.35
+				ratio = math.min(target.Size.X * width / ext.X, target.Size.Y * height / ext.Y, target.Size.Z * depth / ext.Z)
 			end
 			-- [주민 복식 절대 배율] 경계 크기로 구한 값은 현재 모델에 대한 상대 배율이다.
 			-- ScaleTo는 절대 배율이므로 기존 수입 배율을 반영해 소매·겉옷·헤어의 과대/과소 장착을 방지한다.
@@ -2144,7 +2368,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				-- 실제 확대 후 경계 하단을 이마 위로 제한한다. 고정 중심 높이만으로는 큰 모자가 얼굴을 가린다.
 				if assetName == "acc_sailor_headband" or assetName == "acc_feather_hat"
 					or assetName == regionalHeadwear or assetName == "cc0_crown" or assetName == "cc0_crown_ornate" then
-					hairOffsetY = math.max(hairOffsetY, 0.30 + ext.Y * 0.5 / target.Size.Y)
+					local rim = if closeHeadwear then 0.05 else 0.30
+					hairOffsetY = math.max(if closeHeadwear then 0 else hairOffsetY, rim + ext.Y * 0.5 / target.Size.Y)
 					if npcOutfit and assetName == "acc_sailor_headband" then
 						hairOffsetY = math.max(hairOffsetY, 0.38 + ext.Y * 0.5 / target.Size.Y)
 					end
@@ -2163,6 +2388,20 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				target.Size.Y * (if cuff then -0.36 elseif boot then -0.15 elseif beard then (if assetName == "hair_beard" then beardFit[4] else beardFit[4] - ext.Y * 0.5 / target.Size.Y) else hairOffsetY),
 				target.Size.Z * (if beard then beardFit[5] else hairOffsetZ))
 				* CFrame.Angles(0, hairYaw, 0) * CFrame.Angles(math.rad(spec[9] or 0), 0, 0)) * bounds:ToObjectSpace(skin:GetPivot()))
+			-- 같은 스킨의 모든 부위는 어깨·골반 기준 좌표계로 맞춰 팔과 바지가 몸통 중앙에 몰리지 않게 한다.
+			if rigFit then
+				local sCenter = (sourceLeft.WorldPosition + sourceRight.WorldPosition) * 0.5
+				local sHip = (sourceHipL.WorldPosition + sourceHipR.WorldPosition) * 0.5
+				local tCenter = (sl.WorldPosition + sr.WorldPosition) * 0.5
+				local tHip = (hl.WorldPosition + hr.WorldPosition) * 0.5
+				local sx, sy = (sourceRight.WorldPosition - sourceLeft.WorldPosition).Unit, (sCenter - sHip).Unit
+				local tx, ty = (sr.WorldPosition - sl.WorldPosition).Unit, (tCenter - tHip).Unit
+				local sz, tz = sx:Cross(sy), tx:Cross(ty)
+				if sz.Magnitude < 0.001 or tz.Magnitude < 0.001 then error("invalid modular axes") end
+				local sourceFrame = CFrame.fromMatrix(sCenter, sx, sz.Unit:Cross(sx), sz.Unit)
+				local targetFrame = CFrame.fromMatrix(tCenter, tx, tz.Unit:Cross(tx), tz.Unit)
+				skin:PivotTo(targetFrame * sourceFrame:ToObjectSpace(skin:GetPivot()))
+			end
 			-- [얼굴 보호] 회전 완료 후 개별 앞머리의 경계를 머리 좌표에서 확인한다.
 			-- 통짜 메시의 빈 공간은 관통으로 오판하지 않고 좁은 부위만 제한 보정한다.
 			if npcOutfit and boneName == "Head" and not beardFit
@@ -2195,7 +2434,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- [기존 장신구 층 간격] 이미 착용된 가시 헤어·허리 복장의 실제 경계를 관절 좌표에서 비교한다.
 			-- 모자 전체를 머리 위로 띄우거나 원본 머리를 숨기지 않고 작은 장식만 제한적으로 바깥으로 이동한다.
 			if npcOutfit and ((boneName == "Head" and (assetName == "acc_pearl_hairpin" or assetName == "acc_ribbon_bow"))
-				or (boneName == "LowerTorso" and string.sub(assetName, 1, 4) == "cc0_")) then
+				or (boneName == "LowerTorso" and string.sub(assetName, 1, 4) == "cc0_")
+				or (boneName == "UpperTorso" and (assetName == "acc_guild_badge" or assetName:match("^cc0_necklace")
+					or assetName:match("^cc0_coin")))) then
 				local skinCf, skinSize = skin:GetBoundingBox()
 				local localSkin = target.CFrame:ToObjectSpace(skinCf)
 				local skinHalf = skinSize * 0.5
@@ -2205,12 +2446,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					math.abs(localSkin.XVector.Z) * skinHalf.X + math.abs(localSkin.YVector.Z) * skinHalf.Y + math.abs(localSkin.ZVector.Z) * skinHalf.Z)
 				local center = localSkin.Position
 				-- 머리핀/리본은 옆면, 허리 소품은 원래 위치의 우세 방향을 유지한다.
-				local axisX = boneName == "Head" or math.abs(center.X) / target.Size.X >= math.abs(center.Z) / target.Size.Z
+				local axisX = boneName == "Head" or (boneName == "LowerTorso"
+					and math.abs(center.X) / target.Size.X >= math.abs(center.Z) / target.Size.Z)
 				local direction = if (if axisX then center.X else center.Z) < 0 then -1 else 1
 				local displacement = 0
 				for _, layer in model:GetChildren() do
 					local eligible = layer:IsA("Model") and (if boneName == "Head"
 						then string.match(layer.Name, "^R15Asset_hair_.+_Head$") ~= nil and not NPC_BEARD_FIT[string.match(layer.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""]
+						elseif boneName == "UpperTorso" then string.match(layer.Name, "^R15Asset_outfit_.+_UpperTorso$") ~= nil
 						else string.match(layer.Name, "^R15Asset_outfit_.+_LowerTorso$") ~= nil)
 					if not eligible then continue end
 					local visible = false
@@ -2238,7 +2481,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					end
 				end
 				local axisSize = if axisX then target.Size.X else target.Size.Z
-				displacement = math.min(displacement, axisSize * (if boneName == "Head" then 0.08 else 0.18))
+				displacement = math.min(displacement, axisSize * (if boneName == "Head" then 0.08 elseif boneName == "UpperTorso" then 0.12 else 0.18))
 				if displacement > 0 then
 					local shift = if axisX then Vector3.new(direction * displacement, 0, 0) else Vector3.new(0, 0, direction * displacement)
 					skin:PivotTo(skin:GetPivot() + target.CFrame:VectorToWorldSpace(shift))
@@ -2248,20 +2491,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = false, false, false, false
 				part.Massless = true
 				local surface = part:FindFirstChildOfClass("SurfaceAppearance")
-				if npcOutfit and boneName == "UpperTorso" and string.find(profile, "citizen_", 1, true) == 1
-					and (assetName == "male_peasant_body" or assetName == "female_peasant_body") then
-					local dye = RESIDENT_SHARED_CLOTH_COLORS[culture]
-					local meshName = part.Name:lower()
-					if dye and not meshName:find("skin", 1, true) and not meshName:find("metal", 1, true)
-						and not meshName:find("leather", 1, true) and part.Material ~= Enum.Material.Metal
-						and part.Material ~= Enum.Material.Leather then
-						if surface and surfaceHasColorMap(surface) then
-							surface.Color = surface.Color:Lerp(dye:Lerp(Color3.new(1, 1, 1), 0.35), 0.65)
-						else
-							part.Color = part.Color:Lerp(dye, 0.48)
-						end
-					end
-				end
 				local textured = surfaceHasMaps(surface) or part.MaterialVariant ~= ""
 					or (part:IsA("MeshPart") and part.TextureID ~= "")
 				-- 원본 특수 메시·데칼·텍스처도 무텍스처 복원 대상에서 제외한다.
@@ -2280,9 +2509,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					and math.abs(part.Color.R - 163 / 255) <= 1 / 255
 					and math.abs(part.Color.G - 162 / 255) <= 1 / 255
 					and math.abs(part.Color.B - 165 / 255) <= 1 / 255
-				-- [주민 헤어·수염 공통 색] 동일 인물의 색상값을 한 번 읽고 머리카락 재질에만 적용한다.
-				-- 새 문화권 GLB는 밝은 머릿결 컬러맵과 별도 hair_fiber_/hair_trim_ 메시로 제작한다.
-				-- 원본에 색이 섞인 미분리 지역 헤어는 장식과 머릿결 보호를 위해 원본을 유지한다.
+				-- [오너 지시] 원본 컬러맵은 그대로 사용하고, 맵 없는 기본 회백색에는 실물 원본에서 추출한 색을 적용한다.
+				local sourceColors = npcOutfit and not textured and RESIDENT_SOURCE_COLORS[assetName]
+				if sourceColors then
+					local sourceColor = sourceColors[part.Name:lower()]
+					local defaultWhite = (part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic)
+						and part.Color.R >= 0.98 and part.Color.G >= 0.98 and part.Color.B >= 0.98
+					if sourceColor and (defaultImportGray or defaultWhite) then part.Color = sourceColor end
+				end
 				local hairAsset = string.sub(assetName, 1, 5) == "hair_"
 				local hairPartName = part.Name:lower()
 				local explicitHairFiber = hairAsset and hairPartName:find("hair_fiber_", 1, true) ~= nil
@@ -2299,157 +2533,25 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					or hairPartName:find("flower", 1, true) ~= nil
 					or part.Material == Enum.Material.Metal
 					or (assetName == cultureHair and not explicitHairFiber))
-				-- [색상 지도 없는 경우] TextureID만 가져온 헤어는 SurfaceAppearance 경로를
-				-- 지나지 않는다. 머리카락 메시의 원본 TextureID를 유지한 채 색상 배율만 적용한다.
-				-- PBR SurfaceAppearance가 있는 모델은 아래 기존 PBR 분기에서 처리한다.
-				if npcOutfit and not surface and part:IsA("MeshPart") and part.TextureID ~= ""
-					and part.MaterialVariant == "" and string.sub(assetName, 1, 5) == "hair_" then
-					local hairTint = model:GetAttribute("NpcHairTint")
-					if typeof(hairTint) == "Color3" and not protectedHairPart then
-						-- [원본 머리색 보호] 이미 색이 있는 텍스처에는 어두운 배율을 중복 적용하지 않는다.
-						local pale = part.Color.R >= 0.90 and part.Color.G >= 0.90 and part.Color.B >= 0.90
-							and math.max(part.Color.R, part.Color.G, part.Color.B)
-								- math.min(part.Color.R, part.Color.G, part.Color.B) <= 0.08
-						if explicitHairFiber or pale then
-							-- [흰 머리 문제 · 2026-11-29 오너: "주민 헤어 색은 왜 다 흰색이냐"] 흰 텍스처는 색을 입혀 쓰라고
-							-- 만든 원본이다. 예전엔 15%만 섞어 거의 흰색으로 남았다. 이제 정한 머리색을 그대로 곱한다.
-							part.Color = hairTint:Lerp(Color3.new(1, 1, 1), 0.12)
-						end
-					end
-				end
-				-- [실물 헤어·직업 복식 구분] PBR 원본 ColorMap/Normal/Roughness는 그대로 두고,
-				-- 수입된 SurfaceAppearance의 보조 색상만 약하게 조절해 헤어색과 직군별 천을 구분한다.
-				-- 장식 금속·진주·장화의 원본 광택 및 원형은 절대 변경하지 않는다.
-				if npcOutfit and surface and surfaceHasColorMap(surface) then
-					-- [복장 PBR] 컬러맵에는 원본 색이 이미 포함되어 있다. 흰 중립 배율에만 약한 개인색을 섞고 기존 유색/어두운 배율은 보존한다.
-					local sourceTint = surface.Color
-					local paleOutfitSurface = sourceTint.R >= 0.90 and sourceTint.G >= 0.90 and sourceTint.B >= 0.90
-						and math.max(sourceTint.R, sourceTint.G, sourceTint.B) - math.min(sourceTint.R, sourceTint.G, sourceTint.B) <= 0.08
-					if hairAsset and not protectedHairPart then
-						local hairTint = model:GetAttribute("NpcHairTint")
-						if typeof(hairTint) == "Color3" then
-							-- [PBR 헤어] 컬러맵 자체의 머리색을 살리고 밝은 무채색 배율에만 약한 개인색을 섞는다.
-							-- 검거나 이미 염색된 부위는 원본 배율 그대로 유지한다.
-							local base = surface.Color
-							local pale = base.R >= 0.90 and base.G >= 0.90 and base.B >= 0.90
-								and math.max(base.R, base.G, base.B)
-									- math.min(base.R, base.G, base.B) <= 0.08
-							if explicitHairFiber or pale then
-								surface.Color = hairTint:Lerp(Color3.new(1, 1, 1), 0.12) -- 흰 PBR 헤어도 정한 색을 그대로
-							end
-						end
-					elseif detailAllowed and assetName == "outfit_cuff" and typeof(npcClothTint) == "Color3"
-						and paleOutfitSurface then
-						-- [원본 6부위 재질] 커프 GLB는 금속 단추와 직물 레이스가 같은 이름으로 수입된다.
-						-- 이름에 "metal"/"button"이 있는지로 판단하면 황동 버튼까지 천색으로 덮일 수 있다.
-						-- 기등록 원본 glTF의 선형색과 감마색 중 가까운 재질만 선정해 밝은 레이스만 염색한다.
-						local bestError, linenOnly = math.huge, false
-						local sourceColor = part.Color
-						for _, candidate in OUTFIT_SOURCE_MATERIALS do
-							for colorIndex = 1, 3, 2 do
-								local original = candidate[colorIndex]
-								local err = (sourceColor.R - original.R) ^ 2
-									+ (sourceColor.G - original.G) ^ 2 + (sourceColor.B - original.B) ^ 2
-								if err < bestError then
-									bestError = err
-									local base = candidate[1]
-									linenOnly = candidate[2] ~= Enum.Material.Metal
-										and base.R > 0.70 and base.G > 0.70 and base.B > 0.60
-								end
-							end
-						end
-						-- [흰 소매 복구] 원본 린넨은 부드럽게 염색하고, 기본 흰색으로 로드된 무채색
-						-- 메시만 더 강하게 주변 상의 색에 맞춘다. 단추·금속/기존 PBR 맵은 그대로 둔다.
-						if part.Material ~= Enum.Material.Metal then
-							local linen = npcClothTint:Lerp(Color3.fromRGB(205, 192, 169), 0.42)
-							if bestError < 0.0064 and linenOnly then
-								surface.Color = surface.Color:Lerp(linen:Lerp(Color3.new(1, 1, 1), 0.70), 0.47)
-							elseif sourceColor.R > 0.83 and sourceColor.G > 0.81 and sourceColor.B > 0.77
-								and math.max(sourceColor.R, sourceColor.G, sourceColor.B)
-									- math.min(sourceColor.R, sourceColor.G, sourceColor.B) < 0.12 then
-								surface.Color = surface.Color:Lerp(linen:Lerp(Color3.new(1, 1, 1), 0.70), 0.78)
-							end
-						end
-					elseif detailAllowed and assetName == "outfit_boot" and typeof(npcTrouserTint) == "Color3"
-						and paleOutfitSurface then
-						-- [흰 장화 복구] 수입 시 기본 흰색으로 떨어진 가죽에만 바지색 기반 어두운 가죽톤을 입힌다.
-						-- 버클·리벳·금속 장식, 컬러맵 원본은 교체하지 않고 보조 색상만 조절한다.
-						local trim = part.Name:lower()
-						local metalTrim = part.Material == Enum.Material.Metal
-							or trim:find("buckle", 1, true) or trim:find("metal", 1, true)
-							or trim:find("stud", 1, true) or trim:find("rivet", 1, true)
-						local pale = part.Color.R > 0.78 and part.Color.G > 0.77 and part.Color.B > 0.74
-							and math.max(part.Color.R, part.Color.G, part.Color.B)
-								- math.min(part.Color.R, part.Color.G, part.Color.B) < 0.12
-						if not metalTrim and pale then
-							local leather = npcTrouserTint:Lerp(Color3.fromRGB(56, 43, 34), 0.67)
-							surface.Color = surface.Color:Lerp(leather:Lerp(Color3.new(1, 1, 1), 0.70), 0.83)
-						end
-					elseif detailAllowed and paleOutfitSurface and (assetName == "outfit_vest" or assetName == "outfit_coat"
-						or assetName == "outfit_guard" or assetName == "outfit_apron"
-						or assetName == "outfit_sash" or assetName == "outfit_stole") then
-						-- [원본 재질별 복장 보정] GLB의 섬유·피혁·황동 단추는 같은 outfit 메시라도 별도 재질이다.
-						-- 이전의 파스텔 일괄 염색은 금속 장식까지 밝게 만들었으므로 원본 선형/감마색으로 분리한다.
-						local bestMaterial, bestError = nil, math.huge
-						for _, candidate in OUTFIT_SOURCE_MATERIALS do
-							for colorIndex = 1, 3, 2 do
-								local original = candidate[colorIndex]
-								local err = (part.Color.R - original.R) ^ 2
-									+ (part.Color.G - original.G) ^ 2 + (part.Color.B - original.B) ^ 2
-								if err < bestError then
-									bestError, bestMaterial = err, candidate[2]
-								end
-							end
-						end
-						local name = part.Name:lower()
-						local metalTrim = part.Material == Enum.Material.Metal
-							or name:find("button", 1, true) or name:find("buckle", 1, true)
-							or name:find("stud", 1, true) or name:find("rivet", 1, true)
-							or name:find("metal", 1, true)
-							or (bestError < 0.0064 and bestMaterial == Enum.Material.Metal)
-						local leatherTrim = part.Material == Enum.Material.Leather
-							or (bestError < 0.0064 and bestMaterial == Enum.Material.Leather)
-						local pale = part.Color.R > 0.88 and part.Color.G > 0.87 and part.Color.B > 0.84
-							and math.max(part.Color.R, part.Color.G, part.Color.B)
-								- math.min(part.Color.R, part.Color.G, part.Color.B) < 0.10
-						-- 경비병의 갑옷은 흰색 기본색이 섞여도 금속 판단이 불명확해 임의 천색으로 덮지 않는다.
-						if not metalTrim and not leatherTrim then
-							local dye = if typeof(npcClothTint) == "Color3" then npcClothTint else part.Color
-							if assetName == "outfit_sash" and typeof(npcTrouserTint) == "Color3" then
-								dye = npcTrouserTint:Lerp(dye, 0.36)
-							elseif assetName == "outfit_stole" then
-								dye = dye:Lerp(Color3.fromRGB(210, 200, 178), 0.58)
-							elseif assetName == "outfit_apron" then
-								dye = dye:Lerp(Color3.fromRGB(161, 130, 92), 0.38)
-							end
-							if bestError < 0.0064 and bestMaterial == Enum.Material.SmoothPlastic then
-								-- [실제 PBR 천] ColorMap/Normal/Roughness를 그대로 사용하며 옷색만 약하게 반영한다.
-								surface.Color = surface.Color:Lerp(dye:Lerp(Color3.new(1, 1, 1), 0.70), if assetName == "outfit_stole" then 0.16 else 0.27)
-							elseif pale and assetName ~= "outfit_guard" then
-								-- [수입 흰 옷 복구] 실제 GLB 원색에 없는 순백 기본 배율만 본래 직물 톤으로 되돌린다.
-								surface.Color = surface.Color:Lerp(dye:Lerp(Color3.new(1, 1, 1), 0.70), 0.75)
-							end
-						end
-					elseif paleOutfitSurface and (assetName == "acc_ribbon_bow" or assetName == "acc_sailor_headband"
-						or assetName == "acc_feather_hat") then
-						-- [장신구 원본 보존] 밝은 중립 배율의 확인된 직물만 개인색을 반영한다.
-						-- 깃털·금속·가죽·진주 및 소재가 불명확한 원본 PBR은 그대로 둔다.
-						local name = part.Name:lower()
-						local fixedTrim = name:find("feather", 1, true) or name:find("metal", 1, true)
-							or name:find("buckle", 1, true) or name:find("button", 1, true)
-							or name:find("stud", 1, true) or name:find("rivet", 1, true)
-							or name:find("pearl", 1, true) or name:find("leather", 1, true)
-						local accent = model:GetAttribute("NpcAccentTint")
-						if not fixedTrim and part.Material == Enum.Material.Fabric
-							and part.MaterialVariant == "" and typeof(accent) == "Color3" then
-							surface.Color = surface.Color:Lerp(accent:Lerp(Color3.new(1, 1, 1), 0.5), 0.28)
-						end
-					end
-				end
 				-- [원본 재질 복원] 9개 복식 GLB는 ColorMap 없이 glTF baseColorFactor로
 				-- 금속·가죽·직물을 나눴다. 텍스처가 없다는 이유로 Roblox의 기본 플라스틱을
 				-- 방치하지 않고 실제 GLB 주재질에 가까운 색·표면으로 복원한다.
-				if not textured and string.sub(assetName, 1, 7) == "outfit_" then
+				if not textured and cultureSlots[assetName] and residentOuterLayer(assetName) then
+					-- 실제 지역 상의 원본의 재단 이름을 사용한다. 공용 유럽 팔레트와 혼합하지 않는다.
+					local name = part.Name:lower()
+					local trim = name:find("metal", 1, true) or name:find("gold", 1, true)
+						or name:find("silver", 1, true) or name:find("buckle", 1, true)
+					local cloth = name:find("cotton", 1, true) or name:find("linen", 1, true)
+						or name:find("facing", 1, true) or name:find("collar", 1, true)
+						or name:find("dongjeong", 1, true) or name:find("goreum", 1, true)
+						or name:find("obi", 1, true) or name:find("cloth_knot", 1, true)
+						or name:find("placket", 1, true) or name:find("hem", 1, true)
+						or name:find("seam", 1, true) or name:find("neck_band", 1, true)
+					if part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic then
+						if trim then part.Material, part.Reflectance = Enum.Material.Metal, 0.025
+						elseif cloth then part.Material, part.Reflectance = Enum.Material.Fabric, 0 end
+					end
+				elseif not textured and string.sub(assetName, 1, 7) == "outfit_" then
 					local color = part.Color
 					local bestMaterial, bestError = nil, math.huge
 					for _, candidate in OUTFIT_SOURCE_MATERIALS do
@@ -2477,57 +2579,33 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 							-- [수입기 무채색 복구] 미지의 회백색 기본 재질만 승인 GLB 주색으로 되돌린다.
 							-- 실제 색차가 큰 원본 소매·안감·단추 및 PBR 텍스처는 보호한다.
 							part.Material = fallback[2]
-							part.Color = fallback[1]
+							if not npcOutfit then part.Color = fallback[1] end
 						end
 					end
 					-- [무텍스처 직물 복원] 원본 GLB의 천 계열만 Fabric으로, 금속·피혁은 구분해 남긴다.
 					-- 아머의 천 안감과 단추를 뒤섞지 않고 기존 모델을 그대로 사용한다.
-					if npcOutfit and (assetName == "outfit_vest" or assetName == "outfit_coat"
-						or assetName == "outfit_guard" or assetName == "outfit_apron" or assetName == "outfit_sash"
-						or assetName == "outfit_stole" or assetName == "outfit_cuff")
+					if npcOutfit and (baseSlot == "outfit_vest" or baseSlot == "outfit_coat"
+						or baseSlot == "outfit_guard" or baseSlot == "outfit_apron" or baseSlot == "outfit_sash"
+						or baseSlot == "outfit_stole" or baseSlot == "outfit_cuff")
 						and part.Material == Enum.Material.SmoothPlastic then
 						local trim = part.Name:lower()
 						if not trim:find("button", 1, true) and not trim:find("buckle", 1, true)
 							and not trim:find("metal", 1, true) and not trim:find("stud", 1, true)
-							and not trim:find("rivet", 1, true) then
+							and not trim:find("rivet", 1, true) and not trim:find("leather", 1, true)
+							and not trim:find("gold", 1, true) and not trim:find("silver", 1, true)
+							and not trim:find("armor", 1, true) then
 							part.Material = Enum.Material.Fabric
 						end
 					end
 					-- [가죽 신발·벨트] 기본 플라스틱으로 들어온 단색 가죽만 복원한다.
 					-- 버클·리벳 등 별도 금속 파츠와 원본 텍스처/PBR 맵은 변경하지 않는다.
-					if npcOutfit and (assetName == "outfit_boot" or assetName == "outfit_belt")
+					if npcOutfit and (baseSlot == "outfit_boot" or baseSlot == "outfit_belt")
 						and part.Material == Enum.Material.SmoothPlastic then
 						local trim = part.Name:lower()
 						if not trim:find("buckle", 1, true) and not trim:find("metal", 1, true)
 							and not trim:find("stud", 1, true) and not trim:find("rivets", 1, true) then
 							part.Material = Enum.Material.Leather
 						end
-					end
-					-- [개인별 천·피혁 마감] 원본 표면 재질과 금속 장식·봉제선은 그대로 둔다.
-					-- 텍스처 없는 이미 분류된 직물만 지역 고유 옷색을 부드럽게 섞는다.
-					if npcOutfit and detailAllowed and part.Material == Enum.Material.Fabric
-						and typeof(npcClothTint) == "Color3" then
-						local tint = if assetName == "outfit_cuff" then npcClothTint:Lerp(Color3.fromRGB(205, 192, 169), 0.42)
-						elseif assetName == "outfit_stole" then npcClothTint:Lerp(Color3.fromRGB(210, 185, 137), 0.58)
-						elseif assetName == "outfit_sash" then npcClothTint:Lerp(
-							if typeof(npcTrouserTint) == "Color3" then npcTrouserTint else npcClothTint, 0.45)
-							elseif assetName == "outfit_apron" then npcClothTint:Lerp(Color3.fromRGB(177, 148, 113), 0.48)
-							else npcClothTint
-						-- 무채색으로 유실된 복식에서 색조를 조금 더 복원한다.
-						local neutral = math.max(part.Color.R, part.Color.G, part.Color.B)
-							- math.min(part.Color.R, part.Color.G, part.Color.B) < 0.11
-						-- [무텍스처 흰 소매] 린넨 본색은 보존하고 무채색 커프만 상의에 가까운 색으로 복구한다.
-						part.Color = part.Color:Lerp(tint, (if assetName == "outfit_cuff" and neutral then 0.83 elseif neutral then 0.39 else 0.18) * finishing)
-					end
-					-- [무텍스처 장화] 흰색 무채색 가죽은 본래 장화색으로 확실히 복원한다.
-					-- 정상 착색된 원본 가죽·금속·기존 개인별 바지 염색은 유지한다.
-					if npcOutfit and assetName == "outfit_boot" and part.Material == Enum.Material.Leather
-						and typeof(npcTrouserTint) == "Color3" then
-						local bright = part.Color.R > 0.76 and part.Color.G > 0.75 and part.Color.B > 0.73
-							and math.max(part.Color.R, part.Color.G, part.Color.B)
-								- math.min(part.Color.R, part.Color.G, part.Color.B) < 0.12
-						local leather = npcTrouserTint:Lerp(Color3.fromRGB(56, 43, 34), 0.67)
-						part.Color = part.Color:Lerp(leather, if bright then 0.86 else 0.20)
 					end
 					-- 원본 금속광을 유지하되 플라스틱 같은 과한 반사는 억제한다.
 					if part.Material == Enum.Material.Metal then
@@ -2541,8 +2619,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					end
 				-- [직업 실물 도구] Cargo/Relics 원본 금속·목재·직물과 PBR을 보존한다.
 				-- 기존 People 보조 스킨용 무채색 보정은 작업 도구에는 적용하지 않는다.
-				elseif protectedHairPart then
-					-- 명시적 장식 및 미분리 문화권 헤어는 원본 재질을 유지한다.
+				elseif protectedHairPart or assetName == regionalHeadwear then
+					-- 지역 모자·머리 장식은 원본 소재가 혼합되어 있다. 공용 가죽 분류를 적용하지 않는다.
 				elseif not textured and not jobProp and string.sub(assetName, 1, 4) ~= "cc0_" then
 					local meshName = (assetName .. "_" .. part.Name):lower()
 					local armor = meshName:find("pauldron", 1, true) or meshName:find("plate", 1, true)
@@ -2560,10 +2638,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					-- 기존 장신구·헤어 원본의 명시적 재질과 광택은 보존하고 수입 기본 플라스틱만 복원한다.
 					local recoverMaterial = part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic
 					if recoverMaterial then
-						part.Material = if armor or badge or (pearl and not pearlWhite) then Enum.Material.Metal
-							elseif hair or pearlWhite then Enum.Material.SmoothPlastic
-							elseif hood or tunic or ribbon or headwear then Enum.Material.Fabric
-							else Enum.Material.Leather
+						local name = part.Name:lower()
+						local leather = name:find("leather", 1, true) or name:find("boot", 1, true) or name:find("shoe", 1, true)
+						local cloth = name:find("cotton", 1, true) or name:find("linen", 1, true) or name:find("cloth", 1, true)
+						if armor or badge or (pearl and not pearlWhite) then part.Material = Enum.Material.Metal
+						elseif hair or pearlWhite then part.Material = Enum.Material.SmoothPlastic
+						elseif leather then part.Material = Enum.Material.Leather
+						elseif hood or ribbon or headwear or cloth or (tunic and not modular) then part.Material = Enum.Material.Fabric end
+						-- 혼합 UV 원본의 팔·다리·신발을 일괄 천/가죽으로 재분류하지 않는다.
 					end
 					local tint = if armor then Color3.fromRGB(108, 117, 124)
 						elseif badge then Color3.fromRGB(188, 151, 80)
@@ -2580,15 +2662,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local neutral = math.max(part.Color.R, part.Color.G, part.Color.B)
 						- math.min(part.Color.R, part.Color.G, part.Color.B) < 0.11
 					local faded = (neutral and part.Color.R > 0.87) or (hair and defaultImportGray)
-					-- [기존 채색 보존] 이미 컬러가 들어간 메시를 황토색으로 몰아넣지 않는다.
-					-- 원본 색상 누락만 복구한다. 무텍스처라도 이미 유색인 주민 머리는 다시 어둡게 하지 않는다.
-					if npcOutfit and explicitHairFiber and hair then
-						local hairTint = model:GetAttribute("NpcHairTint")
-						if typeof(hairTint) == "Color3" then part.Color = hairTint:Lerp(Color3.new(1, 1, 1), 0.12) end
-					elseif faded or (npcOutfit and not hair and (ribbon or headwear)) then
+					-- 주민의 흰색·회색·유색 원본 모두 보존한다. 기존 비주민 몹의 복원만 유지한다.
+					if not npcOutfit and faded and not modular then
 						part.Color = part.Color:Lerp(tint,
-							if hair and faded then 0.90
-							elseif ribbon or headwear then 0.38 else 0.78)
+							if hair and faded then 0.90 elseif ribbon or headwear then 0.38 else 0.78)
 					end
 					if recoverMaterial then
 						part.Reflectance = if part.Material == Enum.Material.Metal then 0.025 else 0
@@ -2603,6 +2680,42 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				skin:SetAttribute("ResidentRegionalHeadwear", true)
 			end
 			skin.Parent = model
+			-- 등록 전신복과 지역 복식의 실제 스킨 뼈대만 연결한다. 무관절 재단복은 기존 용접을 유지한다.
+			if citizenResident and (modular or string.sub(assetName, 1, 7) == "outfit_") then
+				local bindings = {}
+				for _, names in {
+					{ "upperarm_l", "lowerarm_l", "LeftUpperArm", "LeftShoulder", "LeftElbow" },
+					{ "lowerarm_l", "hand_l", "LeftLowerArm", "LeftElbow", "LeftWrist" },
+					{ "hand_l", "middle_01_l", "LeftHand", "LeftWrist" },
+					{ "upperarm_r", "lowerarm_r", "RightUpperArm", "RightShoulder", "RightElbow" },
+					{ "lowerarm_r", "hand_r", "RightLowerArm", "RightElbow", "RightWrist" },
+					{ "hand_r", "middle_01_r", "RightHand", "RightWrist" },
+					{ "thigh_l", "calf_l", "LeftUpperLeg", "LeftHip", "LeftKnee" },
+					{ "calf_l", "foot_l", "LeftLowerLeg", "LeftKnee", "LeftAnkle" },
+					{ "foot_l", "ball_l", "LeftFoot", "LeftAnkle", nil, -Vector3.zAxis },
+					{ "thigh_r", "calf_r", "RightUpperLeg", "RightHip", "RightKnee" },
+					{ "calf_r", "foot_r", "RightLowerLeg", "RightKnee", "RightAnkle" },
+					{ "foot_r", "ball_r", "RightFoot", "RightAnkle", nil, -Vector3.zAxis },
+				} do
+					for _, mesh in parts do
+						local bone = mesh:FindFirstChild(names[1], true)
+						local child = bone and bone:FindFirstChild(names[2])
+						local limb = model:FindFirstChild(names[3])
+						if bone and bone:IsA("Bone") and child and child:IsA("Bone")
+							and limb and limb:IsA("BasePart") and child.CFrame.Position.Magnitude > 0.0001
+							and (bone.Parent:IsA("Bone") or bone.Parent:IsA("BasePart")) then
+							local attachment = limb:FindFirstChild(names[4] .. "RigAttachment")
+							local endpoint = names[5] and limb:FindFirstChild(names[5] .. "RigAttachment")
+							-- 위치 이동은 어깨·골반 맞춤을 완료한 원본에만 적용한다.
+							table.insert(bindings, { bone, limb, child.CFrame.Position.Unit,
+								if rigFit and attachment and attachment:IsA("Attachment") then attachment else nil,
+								if endpoint and endpoint:IsA("Attachment") then endpoint else nil,
+								names[6] or -Vector3.yAxis, mesh })
+						end
+					end
+				end
+				if #bindings > 0 then residentSkinBones[skin] = bindings end
+			end
 		end)
 		if ok then
 			if previousBeard then previousBeard:Destroy(); merged += 1 end
@@ -2611,12 +2724,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if cultureSlots[assetName] or assetName == cultureHair then cultureVisible = true end
 			if cultureSlots[assetName] then
 				local previous = model:FindFirstChild("R15Asset_" .. cultureSlots[assetName] .. "_" .. boneName)
-				if previous then previous:Destroy(); merged += 1 end
+				if previous and previous ~= skin then previous:Destroy(); merged += 1 end
 				local common = string.gsub(assetName, "_female$", "")
 				common = string.gsub(common, "_male$", "")
 				if common ~= assetName then
 					local old = model:FindFirstChild("R15Asset_" .. common .. "_" .. boneName)
-					if old then old:Destroy(); merged += 1 end
+					if old and old ~= skin then old:Destroy(); merged += 1 end
 				end
 			end
 			if string.sub(assetName, 1, 7) == "outfit_" then garmentVisible += 1 end
@@ -2656,8 +2769,19 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- 2차 호출에서 이미 장착된 머리도 동일하게 처리하며, 에셋 로드 실패 때는 예비 헤어를 되살린다.
 	-- 원본 머리 메시와 남녀/직업별 스타일·수염은 그대로 두고 새 Part는 만들지 않는다.
 	if npcOutfit and model:GetAttribute("NpcHairStyle") then
-		local wornHair = nil
+		local wornHair = wantedHairSlot and model:FindFirstChild(wantedHairSlot)
+		if not residentWearableReady(wornHair) then wornHair = nil end
+		if wornHair then
+			for _, previous in model:GetChildren() do
+				local key = string.match(previous.Name, "^R15Asset_(hair_[%w_]+)_Head$")
+				if previous:IsA("Model") and previous ~= wornHair and key and not NPC_BEARD_FIT[key] then
+					previous:Destroy()
+					merged += 1
+				end
+			end
+		end
 		for _, worn in model:GetChildren() do
+			if wornHair then break end
 			if worn:IsA("Model") and string.sub(worn.Name, 1, 14) == "R15Asset_hair_"
 				and not string.find(worn.Name, "hair_beard", 1, true)
 				and not NPC_BEARD_FIT[string.match(worn.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""] then
@@ -2691,9 +2815,13 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		if wornHair then
 			local head = model:FindFirstChild("Head")
 			if head and head:IsA("BasePart") then
-				local _, hairBounds = wornHair:GetBoundingBox()
-				fullCrown = hairBounds.X >= head.Size.X * 0.82
-					and hairBounds.Z >= head.Size.Z * 0.68
+				local bounds, hairBounds = wornHair:GetBoundingBox()
+				local localBounds = head.CFrame:ToObjectSpace(bounds)
+				local width = math.abs(localBounds.XVector.X) * hairBounds.X
+					+ math.abs(localBounds.YVector.X) * hairBounds.Y + math.abs(localBounds.ZVector.X) * hairBounds.Z
+				local depth = math.abs(localBounds.XVector.Z) * hairBounds.X
+					+ math.abs(localBounds.YVector.Z) * hairBounds.Y + math.abs(localBounds.ZVector.Z) * hairBounds.Z
+				fullCrown = width >= head.Size.X * 0.82 and depth >= head.Size.Z * 0.68
 			end
 		end
 		for _, piece in model:GetChildren() do
@@ -2712,51 +2840,69 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- [복식 레이어] 원본 전신복은 소매·등판·다리천을 담당한다.
 	-- 겉조끼·외투·경비복이 추가되어도 전신복을 지우지 않는다. 계절 상의끼리만 중복 정리한다.
 
-	-- [계절·날씨 상의 정리] 새 상의가 부착되어 보일 때만 같은 슬롯의 이전 상의를 정리한다.
-	-- 복제 지연, 실패, 원거리 숨김이면 기존 옷을 먼저 지우지 않는다.
+	-- [복장 교체] 새 전신복·상의가 실제 보일 때만 같은 슬롯의 이전 원본을 정리한다.
+	-- 전신복과 겉옷은 별도 유지하고 지연 로드 중에는 기존 옷을 보존한다.
 	if npcOutfit then
-		local wanted = nil
+		local wanted, wantedBody = nil, nil
+		local wantedModules = {}
 		for _, spec in specs do
-			if spec[2] == "UpperTorso" and residentOuterLayer(spec[1]) then
-				wanted = "R15Asset_" .. spec[1] .. "_UpperTorso"
-				break
+			if spec[2] == "UpperTorso" then
+				local key = spec[1]
+				if not wanted and (residentOuterLayer(key) or key == "outfit_guard"
+					or cultureSlots[key] == "outfit_guard") then
+					wanted = "R15Asset_" .. key .. "_UpperTorso"
+				elseif key == "male_peasant_body" or key == "female_peasant_body"
+					or key == "male_ranger_body" or key == "female_ranger_body" then
+					wantedBody = "R15Asset_" .. key .. "_UpperTorso"
+				elseif string.match(key, "^%a+_peasant_") or string.match(key, "^%a+_ranger_") then
+					local module = if key:match("_arms$") then "arms" elseif key:match("_legs$") then "legs"
+						elseif key:match("_feet$") or key:match("_feet_boots$") then "feet" else nil
+					if module then wantedModules[module] = "R15Asset_" .. key .. "_UpperTorso" end
+				end
 			end
 		end
-		if wanted and residentWearableReady(model:FindFirstChild(wanted)) then
-			for _, worn in model:GetChildren() do
-				local key = string.match(worn.Name, "^R15Asset_(outfit_[%w_]+)_UpperTorso$")
-				if worn:IsA("Model") and worn.Name ~= wanted and key and residentOuterLayer(key) then
-					worn:Destroy()
-					merged += 1
-				end
+		local outerReady = wanted and residentWearableReady(model:FindFirstChild(wanted))
+		local bodyReady = wantedBody and residentWearableReady(model:FindFirstChild(wantedBody))
+		for _, worn in model:GetChildren() do
+			if not worn:IsA("Model") then continue end
+			local key = string.match(worn.Name, "^R15Asset_(outfit_[%w_]+)_UpperTorso$")
+			local body = string.match(worn.Name, "^R15Asset_(%a+_peasant_body)_UpperTorso$")
+				or string.match(worn.Name, "^R15Asset_(%a+_ranger_body)_UpperTorso$")
+			local outdatedOuter = outerReady and worn.Name ~= wanted and key
+				and (residentOuterLayer(key) or key == "outfit_guard")
+			local outdatedBody = citizenResident and bodyReady and body and worn.Name ~= wantedBody
+			local wornModule = string.match(worn.Name, "^R15Asset_%a+_peasant_(.+)_UpperTorso$")
+				or string.match(worn.Name, "^R15Asset_%a+_ranger_(.+)_UpperTorso$")
+			if wornModule == "feet_boots" then wornModule = "feet" end
+			local replacementModule = wornModule and wantedModules[wornModule]
+			local outdatedModule = citizenResident and replacementModule and worn.Name ~= replacementModule
+				and residentWearableReady(model:FindFirstChild(replacementModule))
+			local outdatedArmor = eastResident and bodyReady
+				and (worn.Name == "R15Asset_male_ranger_acc_pauldron_RightUpperArm"
+					or worn.Name == "R15Asset_female_ranger_acc_pauldrons_UpperTorso")
+			if outdatedOuter or outdatedBody or outdatedModule or outdatedArmor then
+				worn:Destroy()
+				merged += 1
 			end
 		end
 	end
-	-- [한 주민 한 장신구] 실제 R15 새 외장 소품을 장착한 뒤에만 오래된 슬롯을 제거한다.
-	-- 미등록·모델 로딩 실패일 때는 기존 깃털모자·배지·머리핀을 보존한다.
-	if npcOutfit and accessory and AssetIds["People/" .. accessory[1]] then
-		local selectedSlot = "R15Asset_" .. accessory[1] .. "_" .. accessory[2]
-		local selected = model:FindFirstChild(selectedSlot)
-		local selectedVisible = false
-		if selected then
-			for _, mesh in selected:GetDescendants() do
-				if mesh:IsA("BasePart") and mesh.Transparency < 0.95
-					and mesh.LocalTransparencyModifier < 0.95 then
-					selectedVisible = true
-					break
-				end
+	-- 부위별 장신구를 유지한다. 새 머리쓰개가 정상 장착되어도 다른 부위의 직업 소품은 지우지 않는다.
+	if npcOutfit then
+		local selectedByLimb = {}
+		for _, spec in specs do
+			if (string.sub(spec[1], 1, 4) == "acc_" or string.sub(spec[1], 1, 4) == "cc0_")
+				and AssetIds["People/" .. spec[1]] then
+				selectedByLimb[spec[2]] = "R15Asset_" .. spec[1] .. "_" .. spec[2]
 			end
 		end
-		if selectedVisible then
-			for _, worn in model:GetChildren() do
-				if worn:IsA("Model") and worn.Name ~= selectedSlot
-					and (string.sub(worn.Name, 1, 13) == "R15Asset_cc0_"
-						or string.sub(worn.Name, 1, 13) == "R15Asset_acc_") then
-					-- 원거리에서 선택 해제된 기존 무료 장신구는 아래 LOD 구간에서 숨기고 재사용한다.
-					if not (UserInputService.TouchEnabled and detailLimit == 3
-						and string.sub(worn.Name, 1, 13) == "R15Asset_cc0_") then
-						worn:Destroy()
-					end
+		for _, worn in model:GetChildren() do
+			local key, limb = string.match(worn.Name, "^R15Asset_(.+)_([^_]+)$")
+			if worn:IsA("Model") and key and (key:sub(1, 4) == "acc_" or key:sub(1, 4) == "cc0_") then
+				local replacement = selectedByLimb[limb]
+				if replacement and worn.Name ~= replacement and residentWearableReady(model:FindFirstChild(replacement))
+					and not (UserInputService.TouchEnabled and detailLimit == 3 and key:sub(1, 4) == "cc0_") then
+					worn:Destroy()
+					merged += 1
 				end
 			end
 		end
@@ -2886,6 +3032,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local regionalTop = false
 		for _, spec in specs do
 			if spec[2] == "UpperTorso" and cultureSlots[spec[1]]
+				and (residentOuterLayer(spec[1]) or cultureSlots[spec[1]] == "outfit_guard")
 				and residentWearableReady(model:FindFirstChild("R15Asset_" .. spec[1] .. "_UpperTorso")) then
 				regionalTop = true; break
 			end

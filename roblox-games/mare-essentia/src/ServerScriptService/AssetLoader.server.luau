@@ -169,6 +169,19 @@ local earlyMobParts = {
 	["People/female_ranger_acc_pauldrons"] = true,
 	["People/male_peasant_body"] = true,
 	["People/female_peasant_body"] = true,
+	-- 이미 등록된 분리 복식 12종을 몸통과 같은 기존 로딩 우선순위로 연결한다.
+	["People/male_peasant_arms"] = true,
+	["People/male_peasant_legs"] = true,
+	["People/male_peasant_feet"] = true,
+	["People/female_peasant_arms"] = true,
+	["People/female_peasant_legs"] = true,
+	["People/female_peasant_feet"] = true,
+	["People/male_ranger_arms"] = true,
+	["People/male_ranger_legs"] = true,
+	["People/male_ranger_feet_boots"] = true,
+	["People/female_ranger_arms"] = true,
+	["People/female_ranger_legs"] = true,
+	["People/female_ranger_feet"] = true,
 	["People/hair_beard"] = true,
 	["People/hair_buns"] = true,
 	["People/hair_long"] = true,
@@ -338,6 +351,16 @@ if core and #queue > 0 then
 				end
 			end
 			local active = next(activePorts) ~= nil
+			-- 현재 항구가 공용 원본을 쓰는 문화권이면 해당 헤어도 같은 우선순위로 로드한다.
+			-- Pose의 기존 공유 문화권 선택과 동일한 등록 원본만 사용한다.
+			local sharedHair = {
+				hair_swahili_male = activeCultures.creole, hair_swahili_female = activeCultures.creole,
+				hair_hanse_male = activeCultures.pacific or activeCultures.stone,
+				hair_colonial_female = activeCultures.stone,
+				hair_seasia_male = activeCultures.tropic, hair_med_female = activeCultures.tropic,
+			}
+			local europeHeadwear = activeCultures.britain or activeCultures.france or activeCultures.iberia
+				or activeCultures.italy or activeCultures.brick or activeCultures.hanse or activeCultures.med
 			local tail = {}
 			for index = cursor, #queue do
 				local item = queue[index]
@@ -347,8 +370,12 @@ if core and #queue > 0 then
 					elseif item.captainNation and activeNations[item.captainNation] then 1
 					elseif item.portId and activePorts[item.portId] then 1
 					elseif item.culture and activeCultures[item.culture] then 1
+					elseif item.kind == "People" and (sharedHair[item.name] or (europeHeadwear and
+						(item.name == "acc_europe_bonnet" or item.name == "acc_europe_tricorn"))) then 1
 					elseif item.captainGarment then 2
 					elseif seaModels[item.key] then 2
+					elseif item.kind == "People" and (item.name == "hair_mustache" or item.name == "hair_goatee"
+						or string.match(item.name, "^hair_beard_")) then 3
 					elseif item.portId and activeTiers[portTiers[item.portId]] then 3
 					elseif not item.portId then 4
 					else 5 + portTiers[item.portId]
