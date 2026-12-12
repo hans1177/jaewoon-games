@@ -901,6 +901,7 @@ local function onInvoke(player, action, payload)
 	if action == "FieldCheckpoint" then
 		-- 같은 단계의 재전송은 기존 서버 기록을 확인할 뿐, 추가 저장을 예약하지 않는다.
 		if success and state.stats.fieldCheckpoint ~= previousCheckpoint then session.dirty = true end
+		if success and fieldRunId == true then session.dirty = true end -- 왕궁 의뢰는 검증된 첫 현장 행동에서만 일지에 생성한다.
 		return { ok = success, message = message or "" } -- 기존 자동저장만 사용, 보상/세계 틱을 단계마다 실행하지 않음
 	end
 	if success then
@@ -921,6 +922,7 @@ local function onInvoke(player, action, payload)
 		end
 		-- 도감 발견·항구 방문·연구는 퀘스트를 수락하지 않아도 자동으로 보고하고 보상을 준다
 		S.Quest.autoReport(state, extra)
+		S.Facility.courtInviteNew(state, extra) -- 자격 통지만 보낸다. 등록·작위·입금은 별도 조작에서만 한다.
 		if #extra > 0 then
 			message = (message and message ~= "" and (message .. "\n") or "") .. table.concat(extra, "\n")
 		end

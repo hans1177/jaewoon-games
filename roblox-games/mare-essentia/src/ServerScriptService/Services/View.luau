@@ -684,6 +684,7 @@ return function(D, S)
 
 		-- 탐험 지점
 		view.sites = {}
+		local court = S.Facility.courtCurrent(state, true)
 		for _, site in D.Sites.Sites do
 			if site.portId == port.id then
 				local blocked = S.Discovery.siteBlockReason(state, site)
@@ -736,6 +737,10 @@ return function(D, S)
 					locked = blocked,
 					unlocked = blocked == nil,
 				})
+				-- 열린 왕궁 서신만 기존 지점 입장을 제안한다. 일지는 진짜 첫 체크포인트 전엔 만들지 않는다.
+				if court and S.Quest.courtGround(state, court.id, site.id, true) then
+					view.sites[#view.sites].courtSurvey = { id = court.id, locked = S.Discovery.siteBaseBlockReason(state, site), observation = D.Quests.ById[court.id].rewardCardId }
+				end
 				-- 일반 발견을 완료한 기존 선장도 현장 의뢰일 때만 기존 지상맵을 다시 방문한다.
 				for id in state.quests.active do
 					if S.Quest.cardGroundRoute(state,id,site.id) then
@@ -1622,6 +1627,8 @@ return function(D, S)
 			local royalTier = math.max(1, math.min(cityTier, math.floor(cityTier * (0.72 + prosperity * 0.28) + 0.5)))
 			view.palace = {
 				name = D.Facilities.palaceName(port.id),
+				courtTitle = if table.find(view.facilities, "palace") then S.Facility.courtTitle(state) else nil,
+				courtLetter = if table.find(view.facilities, "palace") then S.Facility.courtCurrent(state, true) else nil,
 				grant = grant,
 				royalTier = royalTier,
 				cityTier = cityTier,

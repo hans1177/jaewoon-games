@@ -35,12 +35,18 @@ local QUIXOTE: { [string]: QuestVisual } = {
 	},
 }
 
+local COURT_SOUND: { [string]: QuestVisual } = {
+	start = { painting = "CardArt/event_royal_charter", caption = "코펜하겐 · 게임 속 왕궁 의뢰" },
+	["end"] = { painting = "CardArt/event_royal_charter", caption = "코펜하겐 · 귀환 기록 보고" },
+}
+
 function Scenes.history(eventId: string?): HistoryVisual?
 	return if eventId == "great_fire" then FIRE else nil
 end
 
 function Scenes.quest(questId: string?, phase: string?): QuestVisual?
 	-- "turning" is an authored server scene after the real orchard step, never inferred from wind or tap input.
+	if questId == "q_royal_sound_survey" and phase then return COURT_SOUND[phase] end
 	return if questId == "q_card_continent_europe_quixote" and phase then QUIXOTE[phase] else nil
 end
 

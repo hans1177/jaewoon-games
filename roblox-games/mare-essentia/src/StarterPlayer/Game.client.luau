@@ -5402,6 +5402,9 @@ local function call(action, payload, harborFieldSite)
 			snd = "sfx_quest_accept"
 		elseif action == "PlayStory" then
 			snd = "sfx_bell" -- 이야기의 시작을 알리는 종
+		elseif action == "CourtReport" then
+			snd = "sfx_contract_stamp"
+			task.delay(0.16, Sfx.play, "sfx_coin_pouch", 0.54)
 		elseif action == "Claim" or action == "TurnIn" then
 			snd = "sfx_quest_reward" -- 퀘스트 완료
 			task.delay(0.9, Sfx.play, "sfx_quest_book_close", 0.7) -- 의뢰 장부를 덮는 소리
@@ -8361,6 +8364,30 @@ function H.openRoyalGrant()
 	end
 end
 
+function H.showCourtStory(letter)
+	H.courtLetterOpen = letter.id
+	render()
+	if H.playQuestScenes and H.courtStoryShown ~= letter.id and not H.sceneBusy and not inField then
+		H.courtStoryShown = letter.id
+		H.playQuestScenes({{ kind = "start", questId = letter.id, name = letter.name, text = letter.text,
+			summary = letter.summary, portId = letter.portId, portName = letter.port }})
+	end
+end
+
+H.mailDocumentActions = H.mailDocumentActions or {}
+H.mailDocumentActions.court = function(doc)
+	if not view or not view.player or not PortData.Ports[doc.portId] then return end
+	if view.player.portId == doc.portId then
+		local letter = view.palace and view.palace.courtLetter
+		if not letter or letter.id ~= doc.id then return end
+		openTab("harbor", nil, nil, "court", true)
+		if letter.phase == "letter" then H.showCourtStory(letter) end
+	else
+		H.selectedMapPort = doc.portId
+		openTab("map", nil, nil, nil, true)
+	end
+end
+
 local intelName
 local addRumorPanel
 local RENDERERS: { [string]: any } = {}
@@ -8765,11 +8792,44 @@ function RENDERERS.harbor()
 	end
 
 	end
-	if page == "build" then
+	if page == "court" then
 	if fac.palace then
 		local pl = view.palace
-		section(pl.name)
+		section(pl.name .. " · 의뢰")
+		local letter = pl.courtLetter
+		if letter then
+			add(function()
+				local phase = letter.phase
+				if phase == "letter" and H.courtLetterOpen ~= letter.id then
+					return mkRow(content, "봉인 서신", "왕실 서기관이 직접 보낸 비공개 이야기입니다.", {
+						{ text = "이야기 보기", color = COLORS.gold, onClick = function() H.showCourtStory(letter) end },
+					}, 68)
+				elseif phase == "letter" or phase == "survey" then
+					local matching
+					for _, site in view.sites or {} do
+						if site.id == letter.siteId and site.courtSurvey and site.courtSurvey.id == letter.id then matching = site; break end
+					end
+					local blocked = matching and matching.courtSurvey.locked
+					local detail = if not matching then "왕궁 의뢰의 현장 정보를 다시 확인해 주세요." elseif blocked then blocked else letter.summary
+					if phase == "letter" then detail = letter.text .. "\n" .. detail end
+					return mkRow(content, letter.name .. " · " .. letter.marks, detail, {
+						{ text = "현장으로", color = COLORS.gold, enabled = matching ~= nil and not blocked,
+							onClick = function() if matching then H.startField(matching, nil, nil, matching.courtSurvey) end end },
+					}, if phase == "letter" then 116 else 74)
+				elseif phase == "report" then
+					return mkRow(content, letter.name, "최종 구역 귀환 확인 · 서기관에게 기록을 제출하세요", {
+						{ text = "왕궁 보고", color = COLORS.gold, onClick = function() call("CourtReport", { questId = letter.id }) end },
+					}, 74)
+				end
+				return mkRow(content, letter.name, if phase == "legacy" then "이전 왕궁 기록 · 정식 완료" else "왕궁 보고 완료", nil, 58)
+			end)
+		else
+			add(function() return mkLabel(content, "현재 도착한 별도 서신이 없습니다.", 14, INK, false) end)
+		end
+		section("정식 알현")
+		local function addRoyalGrantLedger()
 		if pl.grant then
+			section("후원 장부")
 			add(function()
 				local g = pl.grant
 				local info = if g.status == "received" then H.commas(g.amount) .. "코인 수령 완료"
@@ -8781,21 +8841,35 @@ function RENDERERS.harbor()
 				}, 68)
 			end)
 		end
+		end
 		add(function()
-			local t = if pl.nextTitle then string.format("다음 작위 '%s': 명성 %d 필요 (보상 %d코인)", pl.nextTitle, pl.nextFame, pl.nextCoins) else "최고 작위를 받았어요"
+			local t = if pl.nextTitle then string.format("다음 작위: %s · 알현 보상 %d코인", pl.nextTitle, pl.nextCoins) else "최고 작위를 받았어요"
 			local royal = if pl.royalTier then string.format("\n왕궁 구역 %d단계 / 도시 %d단계 · 일반 항구보다 필지 %.2f배", pl.royalTier, pl.cityTier, pl.royalPlotScale) else ""
 			local population = if pl.worldPopulation then string.format("\n세계경제 실제 인구: %d명 · 왕궁 주변 시설은 발전도·번영에 따라 변함", pl.worldPopulation) else ""
 			return mkLabel(content, string.format("현재 작위: %s\n%s%s%s", pl.title or "없음", t, royal, population), 13, COLORS.text, false)
 		end)
-		if pl.nextTitle then
+		if pl.nextTitle and pl.courtTitle then
 			add(function()
-				return mkRow(content, "알현하기", "명성이 충분하면 작위를 받아요", {
-					{ text = "알현", color = COLORS.gold, onClick = function() call("Audience", {}) end },
-				}, 52)
+				local t = pl.courtTitle
+				local rule = string.format("명성 %d/%d 또는 현지 항구 투자 %s/%s코인", t.fame, t.fameNeed, H.commas(t.investment), H.commas(t.investmentNeed))
+				if t.patrolAccepted then rule ..= if t.patrolled then "\n현지 치안 순찰 인정" else "\n첫 작위에는 현지 치안 순찰도 인정" end
+				return mkRow(content, pl.nextTitle .. " · 정식 알현", rule, {
+					{ text = "알현", color = COLORS.gold, enabled = t.can, onClick = function() call("Audience", {}) end },
+				}, 74)
 			end)
 		end
+		addRoyalGrantLedger()
+	end
 	end
 
+	if page == "build" then
+	if fac.palace and view.palace then
+		add(function()
+			return mkRow(content, view.palace.name, "왕궁 의뢰 · 정식 알현 · 후원 장부", {
+				{ text = "왕궁", color = COLORS.gold, onClick = function() H.harborPage = "court"; content.CanvasPosition = Vector2.zero; render() end },
+			}, 58)
+		end)
+	end
 	if view.portBuildings then
 		section("항구 건물 계통 (상인 조합소에서 은행까지, 항구도 단계마다 발전해요)")
 		for _, ch in view.portBuildings do
@@ -13078,7 +13152,7 @@ function openYardHall()
 end
 H.yardHall = openYardHall
 
-function H.startField(s, acquisition, storyReturn)
+function H.startField(s, acquisition, storyReturn, court)
 	local returnToStory = acquisition or storyReturn
 	-- [입장 추적] 입력 전달 여부와 실제 지상맵 생성 단계를 별도로 검증한다(저장/보상과 무관).
 	workspace:SetAttribute("FieldEntryAttempt", tostring(s.id))
@@ -13088,7 +13162,12 @@ function H.startField(s, acquisition, storyReturn)
 		return
 	end
 	-- [입장 규칙] 지역·모험 레벨·잔여 발견물은 기존 서버 기준을 그대로 따른다.
-	if not acquisition and (not s.unlocked or (s.left or 0) <= 0) then
+	if court and (court.locked or not s.courtSurvey or s.courtSurvey.id ~= court.id) then
+		message, messageOk = court.locked or "현재 왕궁 의뢰의 정확한 현장을 다시 확인해 주세요", false
+		render()
+		return
+	end
+	if not acquisition and not court and (not s.unlocked or (s.left or 0) <= 0) then
 		message = if (s.left or 0) <= 0 then "이미 조사를 마친 탐험지예요" else string.format("모험 Lv.%d부터 입장할 수 있어요", s.minLevel)
 		messageOk = false
 		render()
@@ -13165,7 +13244,8 @@ function H.startField(s, acquisition, storyReturn)
 		end
 	end
 	-- [무기 숙련] 기존 서버 탐험 자격을 확인하고 이번 탐험의 정산 시작 시각을 기록한다.
-	local beginResult = call("FieldPracticeBegin", { siteId = s.id, cardAcquisitionId = acquisition and acquisition.id })
+	local beginResult = if court then call("FieldPracticeBegin", { siteId = s.id, courtSurveyId = court.id })
+		else call("FieldPracticeBegin", { siteId = s.id, cardAcquisitionId = acquisition and acquisition.id })
 	local fieldRunId = beginResult and beginResult.fieldRunId
 	local practiceAllowed = beginResult ~= nil and beginResult.ok == true and type(fieldRunId) == "number"
 	if not practiceAllowed then
@@ -13181,7 +13261,7 @@ function H.startField(s, acquisition, storyReturn)
 	for _, site in (view and view.sites or {}) do
 		if site.id == s.id then s = site break end
 	end
-	local activeField = acquisition and s.cardAcquisitions and s.cardAcquisitions[acquisition.id]
+	local activeField = if court then s.courtSurvey else (acquisition and s.cardAcquisitions and s.cardAcquisitions[acquisition.id])
 	if activeField then
 		s = table.clone(s)
 		s.observableCards, s.fieldStory, s.fieldCheckpoint = {activeField.observation}, nil, nil
@@ -13195,7 +13275,7 @@ function H.startField(s, acquisition, storyReturn)
 		for i, site in sites do
 			if site.id == s.id then index = i; break end
 		end
-		if index and not returnToStory then
+		if index and not returnToStory and not court then
 			for _, direction in { -1, 1 } do
 				local i = index + direction
 				while i >= 1 and i <= #sites do
@@ -13260,7 +13340,12 @@ function H.startField(s, acquisition, storyReturn)
 			end
 			if result == "clear" then
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
-				local settled = call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId then nil else s.name)
+				local settled = if court then call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
+					else call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId then nil else s.name)
+				if court then
+					openTab("harbor", nil, nil, "court", true)
+					return
+				end
 				if returnToStory then
 					task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id)
 					return
@@ -13304,7 +13389,8 @@ function H.startField(s, acquisition, storyReturn)
 			else
 				message = if result == "defeat" then "탐험에서 패배했어요. 저장된 구역부터 재도전할 수 있어요" else "항구로 돌아왔어요. 저장된 구역부터 이어갈 수 있어요"
 				-- 미완료 보스는 중간 체력을 복원하지 않는다. 완료 구역은 기존 서버 기록을 유지한다.
-				if s.minLevel >= 3 then message ..= " · 미완료 두목은 만피로 재시작" end
+				if court then message = "왕궁 의뢰는 완료하지 않았어요. 현장에 다시 입장해 주세요."
+				elseif s.minLevel >= 3 then message ..= " · 미완료 두목은 만피로 재시작" end
 				messageOk = false
 				render()
 				if returnToStory then task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id) end
@@ -25674,12 +25760,8 @@ syncScene = function()
 	}, function(tab, facility)
 		-- [방문 단일화] 건물·HUD 이동은 동일한 탭 함수를 사용한다. 건물명만 UI에 전달한다.
 		local court = view and view.palace
-		if tab == "harbor" and court and court.grant and facility == court.name then
-			openTab(tab, nil, facility, "build", true)
-			if court.grant.status == "available" and H.royalGrantVisitYear ~= court.grant.year then
-				H.royalGrantVisitYear = court.grant.year
-				H.openRoyalGrant()
-			end
+		if tab == "harbor" and court and facility == court.name then
+			openTab(tab, nil, facility, "court", true)
 		elseif TAB_NAME[tab] then
 			openTab(tab, nil, facility)
 		end
@@ -28554,7 +28636,7 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	elseif tabId == "market" and table.find({ "guild", "board", "post", "news", "mail" }, sectionPage) then
 		H.marketPage = sectionPage
 		content.CanvasPosition = Vector2.zero
-	elseif tabId == "harbor" and table.find({ "overview", "finance", "build", "depart" }, sectionPage) then
+	elseif tabId == "harbor" and table.find({ "overview", "finance", "build", "depart", "court" }, sectionPage) then
 		H.harborPage = sectionPage
 		if view and view.player then H.harborPagePort = view.player.portId end
 		content.CanvasPosition = Vector2.zero
