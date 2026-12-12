@@ -534799,11 +534799,174 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_cdbf4329916afd75a91aad28",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18720",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "07981c9ae8035a64c314de568ca7c0d4a175c1b3",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18720,
+        "baseBranch": "main",
+        "headBranch": "mare/amsterdam-botanical-garden-20261212",
+        "baseSha": "07981c9ae8035a64c314de568ca7c0d4a175c1b3",
+        "headSha": "3064f5c29575d61b064616ba8010c31feffb47c7",
+        "mergeCommitSha": "ccd92149a3486f5dc6b4878d992675f63ffba554",
+        "mergedAt": "2026-12-12T10:16:35Z",
+        "authorLogin": "hans1177",
+        "titleHash": "4c18530bcd1daaf2acc642ffc6c91b06c801e1a06ae1b35091c96273c87812a8",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/amsterdam-botanical-garden-20261212",
+        "candidateSha": "3064f5c29575d61b064616ba8010c31feffb47c7"
+      },
+      "changeStats": {
+        "changedFileCount": 27,
+        "codingRelevantFileCount": 22,
+        "addedLineCount": 1571,
+        "deletedLineCount": 311,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_item_box_gear.png",
+          "roblox-games/mare-essentia/assets/cardart/ui_item_box_gear.png.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_dogger.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_dogger.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_flats.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_flats.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_fog_lod.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_fog_lod.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_garden.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_garden.glb.license.json",
+          "roblox-games/mare-essentia/docs/assets/item-box-gear-atlas.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/BoardingCards.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardBook.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DeckBuilder.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Cardbook.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Perk.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/knowledge_battle.test.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cardbattle.json",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_item_box_gear.png.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_dogger.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_flats.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_fog_lod.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_garden.glb.license.json",
+          "roblox-games/mare-essentia/docs/assets/item-box-gear-atlas.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/BoardingCards.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardBook.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DeckBuilder.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Cardbook.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Perk.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/knowledge_battle.test.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cardbattle.json",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18720",
+        "merge-commit:ccd92149a3486f5dc6b4878d992675f63ffba554",
+        "base-main:07981c9ae8035a64c314de568ca7c0d4a175c1b3"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3955
+    "total": 3956
   }
 }
