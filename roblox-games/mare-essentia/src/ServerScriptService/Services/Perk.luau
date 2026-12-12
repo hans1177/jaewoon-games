@@ -379,6 +379,43 @@ return function(D, S)
 		return true, string.format("부직업: %s (효과 절반)", sp.name)
 	end
 
+	-- Exact story and chapter proof come from saved server actions, never from the recruit payload.
+	local function recruitmentInfo(state, c)
+		local rule = Sp.CompanionRecruitment[c.id]
+		if not rule then return nil, nil end
+		local quest = D.Quests.ById[rule.questId]
+		local port = c.homePort and D.Ports.Ports[c.homePort]
+		local result = {
+			storyId = c.requiresStory, questId = rule.questId, questName = quest and quest.name,
+			portId = c.homePort, portName = port and port.name, stage = "ready",
+		}
+		if table.find(state.companions, c.id) then
+			result.stage = "joined"
+			return result, nil
+		end
+		if not quest or not port or quest.portId ~= c.homePort or not c.requiresStory then
+			result.stage = "pending"
+			return result, "이 동료의 영입 이야기를 준비하고 있어요"
+		end
+		-- Only previously joined crew can earn affinity. Do not erase their prior entitlement.
+		local previouslyJoined = (state.affinity[c.id] or 0) > 0
+		if not previouslyJoined then
+			if not state.story[c.requiresStory] then
+				result.stage = "encounter"
+				return result, string.format("%s에서 %s의 사연을 먼저 들어 주세요", port.name, c.name)
+			end
+			if state.quests.done[rule.questId] ~= true then
+				result.stage = "quest"
+				return result, string.format("동료 이야기 「%s」를 먼저 끝내 주세요", quest.name)
+			end
+		end
+		if state.portId ~= c.homePort then
+			result.stage = "harbor"
+			return result, string.format("%s에서 함께 항해하자고 제안하세요", port.name)
+		end
+		return result, nil
+	end
+
 	-- 영입 불가 사유 (가능하면 nil)
 	local function recruitBlock(state, c)
 		if table.find(state.companions, c.id) then
@@ -388,7 +425,9 @@ return function(D, S)
 		if #state.companions >= slots then
 			return string.format("이 배에는 동료가 %d명까지 탈 수 있어요 (큰 배일수록 자리가 많아요)", slots)
 		end
-		if c.requiresStory and not state.story[c.requiresStory] then
+		local recruitment, storyBlock = recruitmentInfo(state, c)
+		if storyBlock then return storyBlock end
+		if not recruitment and c.requiresStory and not state.story[c.requiresStory] then
 			local port = c.homePort and D.Ports.Ports[c.homePort]
 			return string.format("%s 주점에서 이 사람의 사연을 먼저 들어야 해요", port and port.name or "고향")
 		end
@@ -410,7 +449,8 @@ return function(D, S)
 	local seatFor
 
 	function handlers.Recruit(state, p)
-		local c = type(p.companionId) == "string" and Sp.CompanionById[p.companionId]
+		local id = type(p) == "table" and p.companionId
+		local c = type(id) == "string" and Sp.CompanionById[id]
 		if not c then
 			return false, "알 수 없는 동료예요"
 		end
@@ -807,6 +847,7 @@ return function(D, S)
 		sellBonus = sellBonus,
 		cannonBonus = cannonBonus,
 		recruitBlock = recruitBlock,
+	recruitmentInfo = recruitmentInfo,
 		-- 의사 동료: 열병·괴혈병·사기 하락을 줄이는 비율 (최대 80%)
 		seatFor = function(state, id)
 			return seatFor(state, id)

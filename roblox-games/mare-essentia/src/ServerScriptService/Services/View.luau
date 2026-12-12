@@ -1506,6 +1506,9 @@ return function(D, S)
 					local d = D.KnowledgeTree.DisciplineById[id]
 					if d then table.insert(researchNames, d.name) end
 				end
+			local recruitment = S.Perk.recruitmentInfo(state, c)
+			local assigned = D.Specialties.CompanionRecruitment[c.id]
+			local rank = if c.nation then "ordinary" elseif assigned then assigned.rank else nil
 			table.insert(view.companions.list, {
 				id = c.id,
 				name = c.name,
@@ -1519,6 +1522,9 @@ return function(D, S)
 				tier = D.Specialties.affinityTier(state.affinity[c.id] or 0),
 				standingPassive = { active = joined, fit = fit, affinity = affinity, lines = passiveLines },
 				navalDuty = S.Perk.dutyInfo(state, c.id),
+				rank = rank,
+				rankName = rank and D.Specialties.CompanionRankName[rank],
+				recruitment = recruitment,
 				blocked = S.Perk.recruitBlock(state, c),
 			})
 			end
@@ -1800,6 +1806,47 @@ return function(D, S)
 		view.lastBattle = state.lastBattle
 		view.voyageEvent = state.voyageEvent
 		view.visitedPorts = state.stats.visited
+		view.companionStories={}
+		for _, arc in D.Quests.CardAcquisition.CompanionStories do
+			local companion=D.Specialties.CompanionById[arc.id]
+			local scene=D.Story.ById[arc.scene]
+			local q=D.Quests.ById[arc.quest]
+			local admission=D.Quests.ById[arc.joinQuest]
+			if not (companion and scene and q and admission and companion.requiresStory==scene.id and q.companionId==companion.id) then continue end
+			local joined=table.find(state.companions,arc.id)~=nil
+			local active,done=state.quests.active[q.id],state.quests.done[q.id]==true
+			if companion.nation and companion.nation~=state.nationId and not joined and not active and not done then continue end
+			local allowed=S.Quest.visible(state,q)
+			local progress=if done then q.amount elseif active then S.Quest.progress(state,q) else 0
+			local recruit=S.Perk.recruitBlock(state,companion)
+			local home=D.PortEras.homeOf(scene.portId,S.State.year(state))
+			local prior=state.quests.active[admission.id]
+			local admissionDone=state.quests.done[admission.id]==true
+			local legacy=not admissionDone and (state.affinity[companion.id] or 0)>0
+			local admissionCan=S.Quest.visible(state,admission)
+			local admissionCount=if admissionDone then admission.amount elseif prior then S.Quest.progress(state,admission) else 0
+			local joinSite
+			if prior and admission.exploreSite and state.portId==admission.portId and admissionCount<admission.amount then
+				for _, site in D.Sites.Sites do if site.id==admission.exploreSite and site.portId==state.portId then
+					local denied=S.Discovery.siteBaseBlockReason(state,site)
+					joinSite={id=site.id,ready=denied==nil,blocked=denied,archive=state.discovered[admission.cardId]==true}
+					break
+				end end
+			end
+			local blocked=S.Story.blockReason(state,scene)
+			local sceneReady=false
+			for _, e in view.story or {} do if e.id==arc.scene then sceneReady=true; break end end
+			view.companionStories[arc.id]={name=companion.name,played=state.story[scene.id]~=nil,joined=joined,active=active~=nil,done=done,
+				atHome=state.portId==home,home=home,sceneReady=sceneReady and blocked==nil,sceneBlocked=blocked,
+				canRecruit=not joined and (admissionDone or legacy) and state.portId==arc.home and recruit==nil,recruitBlock=recruit,
+				pre={id=admission.id,done=admissionDone,legacy=legacy,active=prior~=nil,available=admissionCan,progress=admissionCount,amount=admission.amount,
+					canDeliver=prior~=nil and admission.kind=="deliver" and state.portId==admission.portId and admissionCount<admission.amount
+						and (state.cargo[admission.goodId] or 0)>0,site=joinSite},
+				affinity=state.affinity[arc.id] or 0,needAffinity=q.minAffinity or 0,canAccept=joined and allowed and not active and not done,
+				progress=progress,amount=q.amount,goal=q.summary,goalPort=q.portId,kind=q.kind,
+				canDeliver=active~=nil and q.kind=="deliver" and state.portId==q.portId and (state.cargo[q.goodId] or 0)>0 and progress<q.amount,
+				ending=q.loreText or q.result or q.summary,fee=companion.fee}
+		end
 		view.scholarStories={}
 		for _, arc in D.Quests.CardAcquisition.ScholarStories do
 			local started=state.stats.scholarStories and state.stats.scholarStories[arc.id]

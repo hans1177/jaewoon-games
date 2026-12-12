@@ -3428,7 +3428,31 @@ do
 		hs.fame, hs.coins = 100, 5000
 		check("hero locked before story", not handlers.Recruit(hs, { companionId = "h_england" }))
 		hs.story.h_england_1 = 1
-		check("hero recruit after story", handlers.Recruit(hs, { companionId = "h_england" }) and table.find(hs.companions, "h_england") ~= nil)
+		check("legacy local recruit after story", handlers.Recruit(hs, { companionId = "h_england" }) and table.find(hs.companions, "h_england") ~= nil)
+		for id, rule in D.Specialties.CompanionRecruitment do
+			local c = D.Specialties.CompanionById[id]
+			local q = D.Quests.ById[rule.questId]
+			local playerState = newState("england")
+			playerState.fame, playerState.coins, playerState.portId = 100, 5000, c.homePort
+			check("story recruitment: exact chapter, port, grade " .. id, q and q.portId == c.homePort and D.Specialties.CompanionRankName[rule.rank] ~= nil)
+			check("story recruitment: payload does not substitute for encounter " .. id,
+				not handlers.Recruit(playerState, { companionId = id, questId = rule.questId, complete = true }) and playerState.coins == 5000)
+			playerState.story[c.requiresStory] = 1
+			check("story recruitment: encounter alone cannot hire " .. id,
+				not handlers.Recruit(playerState, { companionId = id }) and playerState.coins == 5000)
+			playerState.quests.done[rule.questId] = true
+			playerState.portId = "london"
+			check("story recruitment: cannot hire at other port " .. id, not handlers.Recruit(playerState, { companionId = id }))
+			playerState.portId = c.homePort
+			check("story recruitment: verified hire and fee exactly once " .. id,
+				handlers.Recruit(playerState, { companionId = id }) and playerState.companions[1] == id and playerState.coins == 5000 - c.fee
+					and not handlers.Recruit(playerState, { companionId = id }) and playerState.coins == 5000 - c.fee)
+			local legacy = newState("england")
+			legacy.fame, legacy.coins, legacy.portId = 100, 5000, c.homePort
+			legacy.affinity[id] = 25
+			check("story recruitment: previously joined bond survives " .. id,
+				handlers.Recruit(legacy, { companionId = id }) and legacy.affinity[id] == 25)
+		end
 		for _, c in D.Specialties.Companions do
 			if c.requiresStory then
 				check("hero story exists " .. c.id, D.Story.ById[c.requiresStory] ~= nil and D.Story.ById[c.requiresStory].portId == c.homePort)

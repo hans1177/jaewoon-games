@@ -40,6 +40,12 @@ return function(D, S)
 			base = D.Quests.Kit.progress(state, quest) or 0
 		end
 		local a = { delivered = 0, baseWins = base, cardSteps = if quest.cardAcquisitionRegion then {} else nil }
+		if D.Quests.CardAcquisition.CompanionJoinByQuest[quest.id] and quest.exploreSite and quest.cardId then
+			local origin=state.cardOrigins and state.cardOrigins[quest.cardId]
+			if origin and state.discovered[quest.cardId] and origin.portId==quest.portId and origin.siteId==quest.exploreSite then
+				a.delivered=1 -- An already authenticated local record remains valid.
+			end
+		end
 		state.quests.active[quest.id] = a
 		return a
 	end
@@ -49,6 +55,7 @@ return function(D, S)
 		if not a then
 			return 0
 		end
+		if D.Quests.CardAcquisition.CompanionJoinByQuest[quest.id] and quest.exploreSite then return a.delivered or 0 end
 		if quest.cardAcquisitionRegion then
 			local rules = D.Quests.CardAcquisition
 			local route = rules.ByQuest[quest.id]
@@ -247,7 +254,7 @@ return function(D, S)
 
 	-- 동료 전용 퀘스트는 호감도가 모자라면 아직 보이지 않는다
 	local function visible(state, quest)
-		if quest.cardAcquisitionPaused then return false,"중립 카드의 새 이야기 준비 중이에요" end
+		if quest.cardAcquisitionPaused then return false,"정확한 현장과 이야기 연결을 준비하고 있어요" end
 		if D.Quests.CardAcquisition.isPortRequest(quest) and not state.quests.active[quest.id] and state.portId~=quest.portId then
 			return false,"지정 항구에서 의뢰를 직접 받아 주세요"
 		end
@@ -462,7 +469,8 @@ return function(D, S)
 	end
 
 	-- 실제 관련 행동이 확인되지 않는 의뢰는 무작위 전투 카드도 지급하지 않는다.
-	local STORY_NO_UNRELATED_CARD = { q_field_americas_5 = true, q_war_indian = true, intro_card_3 = true, q_lost_chart_house = true }
+	local STORY_NO_UNRELATED_CARD = { q_field_americas_5 = true, q_war_indian = true, intro_card_3 = true, q_lost_chart_house = true,
+		q_willow_field = true, q_willow_notes = true, q_willow_medicine = true }
 
 	-- Chapter proof is checked before writing this server-only entitlement. Opening a chest
 	-- only dispatches that persisted ID; no roll, paid chest, or repeat payout is involved.
@@ -594,7 +602,8 @@ return function(D, S)
 				and state.stats.storyBattleRewards and state.stats.storyBattleRewards[quest.id] then
 				table.insert(msgs,"이야기 창에서 확정 보상 상자를 열 수 있어요.")
 			end
-		elseif not STORY_NO_UNRELATED_CARD[quest.id] then
+		elseif not STORY_NO_UNRELATED_CARD[quest.id] and not D.Quests.CardAcquisition.CompanionByQuest[quest.id]
+			and not D.Quests.CardAcquisition.CompanionJoinByQuest[quest.id] then
 			S.Cardbook.reward(state, if quest.starterGiver then "starter_quest" else "quest", msgs, nil, nil, quest.id)
 			cardId = state.cardbook and state.cardbook.lastGranted
 		end
@@ -793,6 +802,17 @@ return function(D, S)
 		return D.Quests.Kit.choose(state, quest, type(p) == "table" and p.value or nil)
 	end
 
+	-- Only Discovery's server-owned field run may submit the meeting's physical place and original evidence.
+	local function recordCompanionField(state,id,siteId,cardId)
+		local arc=D.Quests.CardAcquisition.CompanionJoinByQuest[id]
+		local q=arc and D.Quests.ById[id]
+		local a=q and state.quests.active[id]
+		if not a or state.quests.done[id] or state.portId~=arc.home or not state.story[arc.scene]
+			or q.portId~=state.portId or q.exploreSite~=siteId or q.cardId~=cardId or not state.discovered[cardId] then return false end
+		a.delivered=1
+		return true
+	end
+
 	-- CardDuelEnd calls this only after it has consumed and replay-validated the exact server duel.
 	local function recordCardAcquisitionWin(state, foe)
 		local route,active=cardStep(state,foe and foe.questId,"Duel","finish")
@@ -800,7 +820,7 @@ return function(D, S)
 		return D.Quests.CardAcquisition.recordStep(route,active,"Duel")
 	end
 
-	return { handlers = handlers, queueStoryBattleReward=queuedStoryBattleReward, cardGoalOffer=cardGoalOffer, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
+	return { handlers = handlers, recordCompanionField=recordCompanionField, queueStoryBattleReward=queuedStoryBattleReward, cardGoalOffer=cardGoalOffer, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
 		recordCardVoyage = recordCardVoyage, cardGroundRoute = cardGroundRoute, recordCardGround = recordCardGround,
 		cardNavalRoute = cardNavalRoute, recordCardNaval = recordCardNaval, storyOf = storyOf, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny, confirmFirstStation = confirmFirstStation }
 end
