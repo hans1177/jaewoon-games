@@ -7,7 +7,9 @@ on:
     paths:
       - '.github/workflows/mare-audio-upload.yml'
       - 'roblox-games/mare-essentia/audio/manifest.json'
+      - 'roblox-games/mare-essentia/audio/recovered-live-ids.json'
       - 'tools/mare-audio-upload.mjs'
+      - 'tools/mare-audio-recovery-evidence.mjs'
   workflow_dispatch:
     inputs:
       universe_id:
@@ -71,11 +73,14 @@ jobs:
           import fs from 'node:fs';
           import crypto from 'node:crypto';
           import {execFileSync} from 'node:child_process';
+          import {readRecoveredMareAudio} from './tools/mare-audio-recovery-evidence.mjs';
           const base='roblox-games/mare-essentia/audio/';
           const manifest=JSON.parse(fs.readFileSync(base+'manifest.json','utf8'));
           const receipts=JSON.parse(fs.readFileSync(base+'uploaded.json','utf8'));
           const universe=process.env.MARE_UNIVERSE_ID;
+          const recovered=readRecoveredMareAudio(base,manifest.tracks,receipts,universe);
           for(const track of manifest.tracks){
+            if(recovered.has(track.name))continue;
             const receipt=receipts[track.name];
             if(!receipt?.granted||receipt.grantedUniverseId!==universe
               ||!/^[1-9][0-9]*$/.test(String(receipt.assetId||'')))
@@ -83,7 +88,7 @@ jobs:
           }
           console.log('AUDIO_LIVE_UNIVERSE_PERMISSIONS_VERIFIED '+manifest.tracks.length+' universe='+universe);
           const paths=[];
-          for(const track of manifest.tracks.filter(track=>track.license==='CC0-1.0')){
+          for(const track of manifest.tracks.filter(track=>track.license==='CC0-1.0'&&!recovered.has(track.name))){
             const file=base+track.file;
             if(!fs.existsSync(file))throw Error('AUDIO_BINARY_MISSING '+track.name);
             const bytes=fs.readFileSync(file);
@@ -94,8 +99,12 @@ jobs:
               throw Error('AUDIO_BINARY_UPLOAD_RECEIPT_MISMATCH '+track.name);
             paths.push(file);
           }
-          // 복구 대상 12개가 과거 LFS 포인터였더라도 새로 검증된 실제 OGG 바이트를 스테이징한다.
-          if(paths.length)execFileSync('git',['-c','filter.lfs.clean=cat','add','--',...paths]);
+          // The LFS process filter overrides the clean filter. Stage the verified bytes as a raw blob.
+          for(const file of paths){
+            const oid=execFileSync('git',['hash-object','-w','--no-filters','--',file],{encoding:'utf8'}).trim();
+            execFileSync('git',['update-index','--add','--cacheinfo','100644',oid,file]);
+          }
+          console.log('AUDIO_HISTORICAL_ARCHIVES_PENDING '+recovered.size);
           for(const file of paths){
             const staged=execFileSync('git',['show',':'+file],{maxBuffer:12*1024*1024});
             const actual=fs.readFileSync(file);
