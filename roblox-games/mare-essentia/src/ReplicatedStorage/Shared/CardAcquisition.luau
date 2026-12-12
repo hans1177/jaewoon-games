@@ -176,8 +176,10 @@ local KNOWLEDGE_ROUTE_REGION = {
 	west_africa = "africa", east_africa = "africa", south_asia = "southeast_asia",
 	southeast_asia = "southeast_asia", east_asia = "east_asia", americas = "new_world", pacific = "lost",
 }
-local KNOWLEDGE_SINGLE: {[string]: {region:string,teaser:string?}} = {
-	q_story_arsenal = { region = "europe", teaser = "같은 표식이 두 번 찍힌 장부를 보며 베네치아의 서기가 붓을 멈췄다. ‘도장을 찍기 전에 조선소 쪽 장부를 보시오.’" },
+local KNOWLEDGE_SINGLE: {[string]: {region:string,teaser:string?,clueScene:string?}} = {
+	q_story_arsenal = {region="europe",
+		teaser="두 배의 이름 아래 같은 인장이 찍혀 있었다. 한 줄을 지우려던 서기가 붓을 멈췄다.",
+		clueScene="부두에서 본 조선소 문양은 장부 속 인장과 닮아 있었다. 이제 서기에게 돌아가 두 이름을 보여 주자."},
 	q_story_banks = { region = "new_world" }, q_story_ternate = { region = "southeast_asia" }, q_story_stars = { region = "lost" },
 }
 local EXACT_EVIDENCE = {
@@ -206,7 +208,8 @@ function A.knowledgeStories(quests: any): ({any}, {[string]: any})
 		local story = storySets[key]
 		if not story then
 			story = { key=key, name=if single then q.name else q.routeName or q.name, region=realm, origin=realm,
-				knowledge=true,steps={},clue=q.discoveryClue,teaser=(single and single.teaser) or firstLine(q.story) }
+				knowledge=true,steps={},clue=q.discoveryClue,clueScene=single and single.clueScene,
+				teaser=(single and single.teaser) or firstLine(q.story) }
 			storySets[key] = story
 			table.insert(out, story)
 		end
@@ -311,7 +314,7 @@ function A.catalog(ctx, view)
 			elseif fixed then
 				origin, note = "quest", fixed.name
 			elseif boss then
-				origin, note = "boss", boss.name .. " 격파 · 확정 지급"
+				origin, note = "boss", boss.name .. " 격파 후 선택"
 			elseif chance[id] then
 				origin, note = "chance", chance[id]
 			end

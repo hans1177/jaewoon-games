@@ -639,7 +639,7 @@ end
 table.insert(Quests, { id = "q_story_banks", name = "안개 속의 귀항", kind = "discover_card", portId = "st_johns", exploreSite = "stjohns_banks", cardId = "geo_newfoundland_banks", summary = "안개 속의 귀항 · 지정 현장 조사", story = "항구의 어부가 안개에 가려진 어장 기록을 내민다. “물고기가 어디에 있는지보다, 배가 어디로 돌아와야 하는지가 먼저요.” 그랜드뱅크에서 어장의 위치를 확인해 귀항 기록을 남기자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
 table.insert(Quests, { id = "q_story_ternate", name = "같은 자루, 다른 섬", kind = "discover_card", portId = "ternate", exploreSite = "ternate_volcano", cardId = "geo_spice_islands", summary = "같은 자루, 다른 섬 · 지정 현장 조사", story = "재배자는 항구 장부가 정향과 육두구를 한 산지로 묶은 것을 보고 고개를 젓는다. “섬 이름 하나가 틀리면 우리가 키운 나무도 사라지지.” 테르나테 현장에서 향신료 제도의 기록을 확인하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
 table.insert(Quests, { id = "q_story_stars", name = "별이 가려진 밤", kind = "discover_card", portId = "auckland", exploreSite = "auckland_star_wayfinding", cardId = "nav_star_compass", summary = "별이 가려진 밤 · 지정 현장 조사", story = "현지 항해사는 별이 가려져도 항로의 단서는 남는다고 한다. “별과 바람, 너울은 따로 읽고 끝에 함께 맞춰 보게.” 오클랜드의 항해 기록 현장에서 별 나침반을 조사하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
-table.insert(Quests, { id = "q_story_arsenal", name = "도장을 찍기 전에", kind = "discover_card", portId = "venice", exploreSite = "venice_arsenal", cardId = "relic_arsenal", discoveryClue = {cardId="arch_arsenal",siteId="auto_architecture_venice_low"}, summary = "도장을 찍기 전에 · 지정 현장 조사", story = "서기는 같은 표식이 두 번 찍힌 장부 탓에 어느 배의 부품인지 확신하지 못한다. “도장을 찍기 전에 조선소 쪽 장부를 보시오.” 자료실에서 조선소 작업 기록을 확인하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
+table.insert(Quests, { id = "q_story_arsenal", name = "도장을 찍기 전에", kind = "discover_card", portId = "venice", exploreSite = "venice_arsenal", cardId = "relic_arsenal", discoveryClue = {cardId="arch_arsenal",siteId="auto_architecture_venice_low"}, summary = "도장을 찍기 전에 · 지정 현장 조사", story = "“배 이름은 둘인데 인장이 같소.” 서기는 줄을 지우려다 멈췄다. 조선소 자료실의 부품 장부를 대조하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
 
 -- 증권거래소: 주식을 거래하고 배당을 받는 연속 퀘스트
 table.insert(Quests, { id = "q_stock_1", name = "첫 주주", summary = "증권거래소에서 주식 거래 3번 하기 (암스테르담·런던)", kind = "stock", amount = 3, rewardCoins = 600, rewardFame = 20, rewardCareer = "trade", rewardXp = 90 } :: Quest)
@@ -971,7 +971,7 @@ end
 HAND.q_story_banks = { "", "나는 그랜드뱅크의 위치를 기록해 어부에게 내밀었다. 어부는 다음 배도 같은 장부를 볼 수 있도록 항구에 사본을 남겼다." }
 HAND.q_story_ternate = { "", "나는 테르나테의 정향과 반다의 육두구를 한 이름으로 묶지 않았다. 재배자는 장부에 섬과 재배자의 이름을 적을 자리를 남겨 두었다." }
 HAND.q_story_stars = { "", "나는 혼자 길을 알아냈다고 쓰지 않았다. 별과 너울을 읽는 방법을 전해 준 사람들의 지식으로 항해 기록을 정리했다." }
-HAND.q_story_arsenal = { "", "나는 선적 표식이 반복됐다는 사실만으로 같은 화물이라고 결론 내리지 않았다. 서기는 조선소 기록을 장부 옆에 두고 다시 확인하기로 했다." }
+HAND.q_story_arsenal = { "", "“같은 배가 아니라 같은 규격이었군.” 서기는 두 이름을 남겼다. 표준 부품의 표식을 조선소 기록에 덧붙였다." }
 
 -- 퀘스트 이야기: 단순한 모으기가 아니라 "누가, 왜, 무엇이 걸렸나"가 있는 사연으로 보여 준다.
 -- 직접 쓴 story 가 있으면 그것을 쓰고, 없으면 종류별 사연 틀에서 퀘스트 id 로 정해 고른다 (같은 퀘스트는 늘 같은 사연).

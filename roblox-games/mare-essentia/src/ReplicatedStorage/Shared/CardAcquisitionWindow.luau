@@ -258,7 +258,7 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 end
 
 local function discoveryPath(list: any, story: any, view: any, ctx: any, accent: any, picker: any, region: string, compact: boolean)
-	local strip=block(list,"ExistingFieldStory_"..story.key,UDim2.new(),UDim2.new(1,-5,0,196),PANEL)
+	local strip=block(list,"ExistingFieldStory_"..story.key,UDim2.new(),UDim2.new(1,-5,0,237),PANEL)
 	strip.LayoutOrder=-5; round(strip,8)
 	local map=block(strip,"DiscoveryActivities",UDim2.fromOffset(3,3),if compact then UDim2.new(1,-6,0,129) else UDim2.new(0.73,-6,0,129),BACK)
 	round(map,6)
@@ -289,15 +289,15 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 		connect(map,{0.28,0.72},{0.66,0.72},EDGE)
 		local here=view.player and view.player.portId
 		local port=ctx.Ports.Ports[initial.portId]
-		label(strip,if site then site.name else port.name,UDim2.fromOffset(8,136),UDim2.new(1,-140,0,26),14,true)
-		label(strip,if site and site.locked then site.locked else (def and def.name or "첫 단서").." · 실제 발견 후 이야기가 열립니다",
-			UDim2.fromOffset(8,162),UDim2.new(1,-140,0,24),12,false,PALE)
+		label(strip,story.teaser,UDim2.fromOffset(8,132),UDim2.new(1,-15,0,48),15,true)
+		local entry=if site and site.locked then site.locked else (if site then site.name else port.name).." · "..(def and def.name or "")
+		label(strip,entry,UDim2.fromOffset(8,185),UDim2.new(1,-141,0,37),12,false,PALE)
 		if here~=initial.portId then
-			button(strip,"GoToDiscoveryCluePort",port.name.." 방향",UDim2.new(1,-135,0,141),UDim2.fromOffset(126,44),accent,function()
+			button(strip,"GoToDiscoveryCluePort",port.name.." 방향",UDim2.new(1,-135,0,184),UDim2.fromOffset(126,44),accent,function()
 				ctx.onNavigate(initial.portId,region,1,initial.id)
 			end)
 		elseif site and site.unlocked and (site.left or 0)>0 then
-			button(strip,"ExploreFirstDiscoveryClue","답사하기",UDim2.new(1,-135,0,141),UDim2.fromOffset(126,44),accent,function()
+			button(strip,"ExploreFirstDiscoveryClue","현장 답사",UDim2.new(1,-135,0,184),UDim2.fromOffset(126,44),accent,function()
 				ctx.onClue(initial,site,region)
 			end)
 		end
@@ -331,8 +331,8 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 			connect(map,points[from],points[to],if states[from]=="done" then GOOD else EDGE,new)
 		end
 	end
-	local details=label(strip,"",UDim2.fromOffset(8,136),UDim2.new(1,-142,0,28),14,true)
-	local reward=label(strip,"",UDim2.fromOffset(8,163),UDim2.new(1,-142,0,23),12,false,PALE)
+	local details=label(strip,"",UDim2.fromOffset(8,131),UDim2.new(1,-16,0,50),15,true)
+	local reward=label(strip,"",UDim2.fromOffset(8,184),UDim2.new(1,-142,0,42),13,false,PALE)
 	local buttonAction, doAction, displayedReward
 	local function pick(i)
 		if displayedReward then displayedReward:Destroy(); displayedReward=nil end
@@ -345,10 +345,14 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 		local def=id and ctx.knowledgeDef(id)
 		local caption=""
 		doAction=nil
-		details.Text=if mission.firstClue then "단서 발견 완료" elseif states[i]=="done" then "기록 완료 · "..q.name elseif expected then expected.name elseif port then port.name else q.name
-		reward.Text=if def then "백과 기록 · "..def.name else "실제 발견한 기록이 들어갑니다"
+		local _,ending=ctx.Quests.Story(q,nil,port and port.name)
+		details.Text=if mission.firstClue then story.clueScene or story.teaser
+			elseif states[i]=="done" then ending
+			else (if story.first then story.teaser else q.story or story.teaser or q.name)
+		reward.Text=if states[i]=="done" and def then def.name
+			elseif expected then expected.name elseif port then port.name else q.name
 		if def and states[i]=="done" then
-			displayedReward=button(strip,"ReadExactKnowledgeReward","백과 자세히",UDim2.new(1,-135,0,141),UDim2.fromOffset(126,44),accent,function()
+			displayedReward=button(strip,"ReadExactKnowledgeReward","백과 자세히",UDim2.new(1,-135,0,184),UDim2.fromOffset(126,44),accent,function()
 				ctx.onReward(id,false)
 			end)
 			local artId=ctx.rewardArtwork(id)
@@ -362,9 +366,9 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 				caption="현장 조사"
 				doAction=function() ctx.onDiscover(q,expected,region,i,states[i]=="available" and not story.first) end
 			elseif expected and expected.locked then
-				details.Text=expected.locked
+				reward.Text=expected.locked
 			elseif states[i]=="locked" and not story.first then
-				details.Text="기존 의뢰의 선행 조건 필요"
+				reward.Text="앞 이야기 또는 현장 조건 필요"
 			end
 		end
 		buttonAction.Text,buttonAction.Visible=caption,doAction~=nil
@@ -382,7 +386,7 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 		local caption=label(map,if mission.firstClue then "첫 발견" else mission.q.name,UDim2.new((i-1)*dx,2,0,108),UDim2.new(dx,-4,0,18),12,true)
 		caption.TextXAlignment=Enum.TextXAlignment.Center
 	end
-	buttonAction=button(strip,"ExploreExistingQuest","",UDim2.new(1,-135,0,141),UDim2.fromOffset(126,44),accent,function()
+	buttonAction=button(strip,"ExploreExistingQuest","",UDim2.new(1,-135,0,184),UDim2.fromOffset(126,44),accent,function()
 		if doAction then doAction() end
 	end)
 	pick(ready or math.clamp(tonumber(ctx.initialNode) or 1,1,count))
