@@ -3200,6 +3200,12 @@ end
 function B.replay(kind, seed, my, foe, actions)
 	local m = B.build(kind, seed, my, foe)
 	local i, guard = 1, 0
+	-- Only an explicitly marked opening swap is replayed before the determined first player.
+	-- Older two-field mulligans keep their exact original turn ordering.
+	while type(actions[i]) == "table" and actions[i][1] == "m" and actions[i][3] == "opening" do
+		if not B.mulligan(m, "me", math.floor(tonumber(actions[i][2]) or 0)) then return nil end
+		i += 1
+	end
 	while not m.over do
 		guard += 1
 		if guard > 400 then return nil end
@@ -3213,7 +3219,7 @@ function B.replay(kind, seed, my, foe, actions)
 			if a[1] == "p" then ok = B.play(m, "me", math.floor(tonumber(a[2]) or 0))
 			elseif a[1] == "s" then ok = B.pass(m, "me")
 			elseif a[1] == "l" then ok = B.useLeader(m, "me")
-			elseif a[1] == "m" then ok = B.mulligan(m, "me", math.floor(tonumber(a[2]) or 0))
+			elseif a[1] == "m" and a[3] ~= "opening" then ok = B.mulligan(m, "me", math.floor(tonumber(a[2]) or 0))
 			end
 			if not ok then return nil end
 		end

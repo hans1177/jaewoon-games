@@ -145,6 +145,12 @@
  {
   "type": "click_from_luau",
   "ctx": "Client",
+  "label": "card_opening_ready",
+  "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal g=assert(pg:FindFirstChild(\"BoardingGui\"),\"CARD_BOARD_NOT_OPEN\")\nlocal ready=assert(g:FindFirstChild(\"OpeningReady\",true),\"CARD_OPENING_NOT_SHOWN\")\nfor i=1,20 do if ready.Interactable then break end task.wait(0.1) end\nassert(ready.Interactable,\"CARD_OPENING_NOT_READY\")\nreturn string.format(\"%d,%d CLICK=card_opening_ready\",math.floor(ready.AbsolutePosition.X+ready.AbsoluteSize.X/2),math.floor(ready.AbsolutePosition.Y+ready.AbsoluteSize.Y/2))"
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
   "label": "card_hand_select",
   "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal g=assert(pg:FindFirstChild(\"BoardingGui\"),\"CARD_BOARD_NOT_OPEN\")\n-- [실제 손패 터치] 화면에 보이는 첫 손패 카드를 실제 마우스로 누른다.\nfor i=1,30 do if g:GetAttribute(\"CardTurn\")==\"me\" then break end task.wait(0.3) end\nassert(g:GetAttribute(\"CardTurn\")==\"me\",\"CARD_NOT_MY_TURN:\"..tostring(g:GetAttribute(\"CardTurn\")))\nlocal tray=assert(g:FindFirstChild(\"NavalCardHandTray\",true),\"CARD_HAND_TRAY_MISSING\")\nlocal best\nfor _,d in g:GetDescendants() do\n if d:IsA(\"TextButton\") and d:GetAttribute(\"HandIdx\") and d.Visible and d.AbsoluteSize.X>20 then\n  local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n  local inView=not sf or (d.AbsolutePosition.X>=sf.AbsolutePosition.X and d.AbsolutePosition.X+d.AbsoluteSize.X<=sf.AbsolutePosition.X+sf.AbsoluteSize.X)\n  if inView and (not best or d.AbsolutePosition.X<best.AbsolutePosition.X) then best=d end\n end\nend\nassert(best,\"CARD_HAND_NO_VISIBLE_CARD\")\nworkspace:SetAttribute(\"QACardBoardBefore\",g:GetAttribute(\"CardBoardMe\"))\nworkspace:SetAttribute(\"QACardHandBefore\",g:GetAttribute(\"CardHandMe\"))\nworkspace:SetAttribute(\"QACardPickIdx\",best:GetAttribute(\"HandIdx\"))\nreturn string.format(\"%d,%d CLICK=hand_card_%s\",math.floor(best.AbsolutePosition.X+best.AbsoluteSize.X/2),math.floor(best.AbsolutePosition.Y+best.AbsoluteSize.Y/2),tostring(best:GetAttribute(\"HandIdx\")))"
  },

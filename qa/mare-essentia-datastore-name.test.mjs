@@ -5439,20 +5439,20 @@ test('Mare naval fleet wake shares weather and alternation without changing part
 test('Mare card battle lanes, hand tray, score and pass remain separate',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const cards=naval.slice(naval.indexOf('local function startBoarding('),naval.indexOf('-- 적 포탄 낙하 경고'));
-  for(const token of ['local laneTop = ({ 0, 0.221, 0.558, 0.779 })[k]','rf.Size = UDim2.fromScale(1, 0.218)','duelLayout.boardH = math.max(110, math.floor(h * duelLayout.boardEnd) - duelLayout.top - 4)','tag.Visible = not opts.cardOnly','CardDropCandidate','duelLayout.tryDrop','HandCardSlot','RivalHandCount','AlliedHandCount','BC.HAND_MAX','CardArt/ui_card_back_decks','CardArt/ui_mare_pass_round','CardArt/ui_mare_score_rival','CardArt/ui_mare_score_allied','control.Parent = scorePlate','focusShade.Visible = not opts.cardOnly','adviceToken == mine and adviceTag.Parent and info.Parent']) assert.ok(cards.includes(token),token);
+  for(const token of ['local laneTop = ({ 0, 0.235, 0.527, 0.765 })[k]','rf.Size = UDim2.fromScale(1, 0.231)','duelLayout.boardH = math.max(110, math.floor(h * duelLayout.boardEnd) - duelLayout.top - 4)','tag.Visible = not opts.cardOnly','CardDropCandidate','duelLayout.tryDrop','HandCardSlot','RivalHandCount','AlliedHandCount','BC.HAND_MAX','CardArt/ui_card_back_decks','CardArt/ui_mare_pass_round','CardArt/ui_mare_score_rival','CardArt/ui_mare_score_allied','control.Parent = scorePlate','focusShade.Visible = not opts.cardOnly','adviceToken == mine and adviceTag.Parent and info.Parent']) assert.ok(cards.includes(token),token);
   assert.doesNotMatch(cards,/RowScoreBadge/);
   assert.match(cards,/adviceTag\.Visible = false\s+info\.Visible = not opts\.cardOnly/);
   const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
   for(const [width,height] of [[320,240],[320,540],[360,780],[520,280],[667,320],[832,384],[720,480],[1280,720],[1560,720]]) {
     const compact=width<720 || width<height || height<480;
     const boardEnd=compact?clamp(1-Math.max(96,height*0.315)/height,0.58,0.725):0.755;
-    const top=clamp(Math.round(height*0.049),14,42), handY=Math.floor(height*boardEnd);
+    const top=clamp(Math.round(height*0.046),13,40), handY=Math.floor(height*boardEnd);
     const boardH=Math.max(110,handY-top-4), left=clamp(Math.round(width*0.111),51,165), right=clamp(Math.round(width*(width>=height?0.145:0.198)),68,225);
     const handX=left+4, handW=Math.max(101,width-handX-right-clamp(Math.round(width*0.037),25,57));
-    const lanes=[0,0.221,0.558,0.779];
+    const lanes=[0,0.235,0.527,0.765];
     for(let i=0;i<4;i++) {
-      assert.ok(top+boardH*(lanes[i]+0.218) < handY);
-      if(i+1<4) assert.ok(lanes[i]+0.218<=lanes[i+1]);
+      assert.ok(top+boardH*(lanes[i]+0.231) < handY);
+      if(i+1<4) assert.ok(lanes[i]+0.231<=lanes[i+1]);
     }
     assert.ok(width-left-right-8>0 && handX+handW<width-right);
     const scoreW=Math.floor(Math.min(right-14,height*0.29)), scoreH=Math.floor(scoreW*296/560);
