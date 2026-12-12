@@ -997,6 +997,7 @@ return {
 	["Monsters/boss_g16"] = 98472855356583,
 	["Monsters/boss_g27"] = 126661556845438,
 	["Monsters/boss_g32"] = 120139967560536,
+	["Monsters/boss_g42"] = 106735565143797,
 	["Monsters/boss_g47"] = 132272838462547,
 	["Monsters/boss_g48"] = 104267896932540,
 	["Monsters/demon"] = 117362999901614,
