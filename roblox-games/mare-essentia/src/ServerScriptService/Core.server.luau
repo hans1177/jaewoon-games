@@ -976,7 +976,8 @@ task.spawn(function()
 	while true do
 		task.wait(AUTOSAVE_INTERVAL)
 		for player, session in sessions do
-			if (session.dirty or (session.state and session.state._worldFairDirty)) and not session.saving and not session.closing then
+			if session.state and session.state._worldFairDirty then session.dirty = true end
+			if session.dirty and not session.saving and not session.closing then
 				task.spawn(saveSession, player)
 			end
 		end
