@@ -97,7 +97,10 @@ function Detail.describe(c, ctx)
 	return out
 end
 
-function Detail.mount(layer, opts)
+function Detail.mount(layer, opts, runtime)
+	-- The shared module also loads in standalone Luau. Use the host's Roblox constructors.
+	local Instance, Color3, Enum = runtime.Instance, runtime.Color3, runtime.Enum
+	local UDim, UDim2, Vector2, task = runtime.UDim, runtime.UDim2, runtime.Vector2, runtime.task
 	local data=opts.data
 	local ink=Color3.fromRGB(25,29,33)
 	local brass=Color3.fromRGB(181,142,79)

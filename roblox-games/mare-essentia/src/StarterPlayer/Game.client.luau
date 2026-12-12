@@ -9152,7 +9152,8 @@ function H.openCompanionDetail(id)
 	layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	layer:SetAttribute("CompanionId", id)
 	layer:SetAttribute("CompanionLocked", data.locked)
-	detail.mount(layer, { data = data, art = art, onStory = onStory })
+	detail.mount(layer,{data=data,art=art,onStory=onStory},{Instance=Instance,Color3=Color3,Enum=Enum,
+		UDim=UDim,UDim2=UDim2,Vector2=Vector2,task=task})
 end
 
 function RENDERERS.crew()

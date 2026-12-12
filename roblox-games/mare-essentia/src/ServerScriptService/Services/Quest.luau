@@ -478,6 +478,37 @@ return function(D, S)
 		q_willow_field = true, q_willow_notes = true, q_willow_medicine = true,
 	}
 
+	-- Chapter proof is checked before writing this server-only entitlement. Opening a chest
+	-- only dispatches that persisted ID; no roll, paid chest, or repeat payout is involved.
+	local function queuedStoryBattleReward(state, source, cardId)
+		if type(source)~="string" or not D.CardBook.def(cardId) then return false end
+		local owned=state.cardbook and state.cardbook.owned
+		if owned and (owned[cardId] or 0)>0 then return true end
+		state.stats.storyBattleRewards=state.stats.storyBattleRewards or {}
+		state.stats.storyBattleRewards[source]=cardId
+		return true
+	end
+
+	function handlers.OpenStoryBattleReward(state,p)
+		if type(p)~="table" or type(p.source)~="string" then return false,"열 수 있는 이야기 상자가 없어요" end
+		local source: string=p.source
+		local reward=state.stats.storyBattleRewards and state.stats.storyBattleRewards[source]
+		if not reward or not D.CardBook.def(reward) then return false,"열 수 있는 이야기 상자가 없어요" end
+		local quest=D.Quests.ById[source]
+		local bossId=string.match(source,"^sea%-study:([%w_]+)$")
+		local boss=bossId and D.Bosses.ById[bossId]
+		local rec=bossId and state.bosses[bossId]
+		local legitimate=(quest and state.quests.done[source] and quest.cardAcquisitionRegion and quest.battleCardRewardId==reward)
+			or (boss and rec and rec.defeated>0 and rec.legend and rec.legend.studyDone
+				and state.reported[boss.cardId] and D.CardBook.BOSS_CARD[bossId]==reward)
+		if not legitimate then return false,"완료한 이야기의 원래 보상만 열 수 있어요" end
+		local msgs={}
+		local ok=S.Cardbook.rewardStory(state,reward,msgs)
+		if not ok then return false,"이야기 보상을 수령할 수 없어요" end
+		state.stats.storyBattleRewards[source]=nil
+		return true,table.concat(msgs,"\n")
+	end
+
 	local function payout(state: any, quest: any, label: string, msgs: {string})
 		state.quests.active[quest.id] = nil
 		state.quests.done[quest.id] = true
