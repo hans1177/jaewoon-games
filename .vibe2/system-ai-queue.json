@@ -336853,6 +336853,78 @@
       "learningCandidate": true,
       "createdAt": "2026-12-12T04:57:46.818Z",
       "updatedAt": "2026-12-12T04:57:46.818Z"
+    },
+    {
+      "id": "sys-qa-source-sync-34c7851d42dc7820c57846ab",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AudioIds.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:6767ef9c4422a2fa7a626feed3bb91db13c22b06",
+        "qa-auto-source-head:3553248f17419d76ac809ea1749659ef7eccab97",
+        "qa-auto-source-blob:f80af43af6b7511022801e47afaec70189939df0:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AudioIds.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-01fedc23c60167e23542cf55",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/mare-boss-g16.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:3553248f17419d76ac809ea1749659ef7eccab97",
+        "qa-auto-source-head:79e4c142b286fd97266206e03429afd1da8a5f64",
+        "qa-auto-source-blob:413b61e188db19f125176a35428e3ae5a7ba2182:tools/mare-boss-g16.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -338445,6 +338517,16 @@
       "runId": "48926427913",
       "head": "6269178bb152b420ad019709269a3c5814f02da7",
       "createdAt": "2026-12-12T03:40:26.000Z"
+    },
+    {
+      "runId": "48932129077",
+      "head": "3553248f17419d76ac809ea1749659ef7eccab97",
+      "createdAt": "2026-12-12T04:41:41.000Z"
+    },
+    {
+      "runId": "48932443902",
+      "head": "79e4c142b286fd97266206e03429afd1da8a5f64",
+      "createdAt": "2026-12-12T04:45:09.000Z"
     }
   ],
   "updatedAt": "2026-12-11T21:01:15.767Z"
