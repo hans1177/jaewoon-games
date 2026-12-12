@@ -531902,11 +531902,158 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_6824040a8b020b80c0d5cab2",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18677",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "98f1c0d12838b0bae7fe67e07a60f16de7ce8aae",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18677,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-translucent-detail-symbols-20261212",
+        "baseSha": "98f1c0d12838b0bae7fe67e07a60f16de7ce8aae",
+        "headSha": "e49bd72e3b965e3c56d6d0dad7eb68a5cae09cb3",
+        "mergeCommitSha": "a705b19d9b96ae9376fd25edd6cb0bf54bd53000",
+        "mergedAt": "2026-12-12T08:21:05Z",
+        "authorLogin": "hans1177",
+        "titleHash": "ba3fcd42916ef6061a64465638e7a41b35413fcc40590781f017cf2a81cd5aad",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-translucent-detail-symbols-20261212",
+        "candidateSha": "e49bd72e3b965e3c56d6d0dad7eb68a5cae09cb3"
+      },
+      "changeStats": {
+        "changedFileCount": 20,
+        "codingRelevantFileCount": 13,
+        "addedLineCount": 643,
+        "deletedLineCount": 120,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_card_symbols_clear.png",
+          "roblox-games/mare-essentia/assets/cardart/ui_card_symbols_clear.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_card_tactics_clear.png",
+          "roblox-games/mare-essentia/assets/cardart/ui_card_tactics_clear.png.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_dublin_cranberry.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_dublin_cranberry.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_dublin_stones.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_dublin_stones.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_seville_alhambra.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_seville_alhambra.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_seville_cathedral.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_seville_cathedral.glb.license.json",
+          "roblox-games/mare-essentia/docs/RULES.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardBattleInspect.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_card_symbols_clear.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/ui_card_tactics_clear.png.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_dublin_cranberry.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_dublin_stones.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_seville_alhambra.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_seville_cathedral.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardBattleInspect.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18677",
+        "merge-commit:a705b19d9b96ae9376fd25edd6cb0bf54bd53000",
+        "base-main:98f1c0d12838b0bae7fe67e07a60f16de7ce8aae"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3937
+    "total": 3938
   }
 }
