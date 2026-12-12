@@ -205,14 +205,23 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 				-- 지도 없는 메시의 손잡이·총열·검날·시위·방패 테두리만 재질과 빛 반사량으로 구별한다.
 				-- 부품을 새로 추가하거나 게임 속성·무기 밸런스를 변경하지 않는다.
 				local preservedPbr = bp:FindFirstChildOfClass("SurfaceAppearance") ~= nil
-				if tpl == concept then preservedPbr = true end
 				local preservedTexture = bp:IsA("MeshPart") and bp.TextureID ~= ""
+				preservedTexture = preservedTexture or bp.MaterialVariant ~= ""
+				for _, layer in bp:GetChildren() do
+					if (layer:IsA("SpecialMesh") and layer.TextureId ~= "")
+						or ((layer:IsA("Decal") or layer:IsA("Texture")) and layer.Texture ~= "") then
+						preservedTexture = true
+						break
+					end
+				end
 				if not preservedPbr and not preservedTexture then
 					local name = string.lower(bp.Name)
 					local handle = name:find("handle", 1, true) or name:find("grip", 1, true)
-						or name:find("hilt", 1, true) or name:find("shaft", 1, true)
+						or name:find("hilt", 1, true)
+					local shaft = name:find("shaft", 1, true) or name:find("haft", 1, true) or name:find("pole", 1, true)
 					local stock = name:find("stock", 1, true) or name:find("wood", 1, true)
-						or name:find("bowstave", 1, true)
+						or name:find("bowstave", 1, true) or name:find("stave", 1, true)
+						or name:find("forestock", 1, true)
 					-- 이름이 통합된 원본 메시도 수입된 색상으로 목재와 금속을 구별한다.
 					local color = bp.Color
 					local woodTone = color.R > color.G * 1.2 and color.G > color.B * 1.15 and color.R < 0.65
@@ -222,12 +231,17 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					local iron = name:find("barrel", 1, true) or name:find("lock", 1, true)
 						or name:find("hammer", 1, true) or name:find("muzzle", 1, true)
 						or name:find("axehead", 1, true) or name:find("bolt", 1, true)
+						or name:find("macehead", 1, true) or name:find("spearhead", 1, true)
+						or name:find("trigger", 1, true) or name:find("knuckle", 1, true)
 					local guard = name:find("guard", 1, true) or name:find("pommel", 1, true)
 						or name:find("rivet", 1, true) or name:find("rim", 1, true)
 						or name:find("band", 1, true) or name:find("fitting", 1, true)
 					local stringPart = name:find("string", 1, true) or name:find("fuse", 1, true)
 						or name:find("cord", 1, true)
 					local family = weapon.family
+					-- 역할 불명 개량 통합 메시는 원본을 유지한다. 확인된 분리 부위만 복원한다.
+					local knownRole = handle or shaft or stock or edge or iron or guard or stringPart
+					if tpl == concept and not knownRole then continue end
 					local material, tint, reflectance
 					if item.throwable and thrownAsset == "stone" then
 						material, tint, reflectance = Enum.Material.Slate, Color3.fromRGB(111, 106, 100), 0
@@ -251,7 +265,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 						end
 					elseif stringPart then
 						material, tint, reflectance = Enum.Material.Fabric, Color3.fromRGB(186, 167, 131), 0
-					elseif stock or (woodTone and not guard and not iron) then
+					elseif shaft or stock or (woodTone and not guard and not iron) then
 						material, tint, reflectance = Enum.Material.Wood, Color3.fromRGB(116, 84, 52), 0
 					elseif handle then
 						material, tint, reflectance = Enum.Material.Leather, Color3.fromRGB(77, 55, 38), 0
@@ -272,7 +286,8 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					-- 원본에 색이 있으면 최대한 남기고, 색 없는 회백색 메시만 소재에 맞춰 보정한다.
 					local light = math.max(bp.Color.R, bp.Color.G, bp.Color.B)
 					local chroma = light - math.min(bp.Color.R, bp.Color.G, bp.Color.B)
-					local influence = if light > 0.74 and chroma < 0.12 then 0.58 else 0.08
+					local influence = if light >= 0.35 and chroma <= 0.10 and knownRole then 1
+						elseif light > 0.74 and chroma < 0.12 then 0.58 else 0.08
 					bp.Color = bp.Color:Lerp(tint, influence)
 				end
 				-- [숙련 외형] 원본 PBR/텍스처가 없는 분리 금속 장식에만 청동/황동 색조를 반영한다.
