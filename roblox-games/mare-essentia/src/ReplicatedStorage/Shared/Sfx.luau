@@ -314,7 +314,7 @@ function Sfx.portMusic(port, market)
 	local portId = tostring(port.id or "")
 	if market then
 		Sfx.music(firstReady("music_market_port_" .. portId, "music_market_nation_" .. country,
-			"music_market_region_" .. region, "music_region_" .. region, "music_market"))
+			"music_nation_" .. country, "music_market_region_" .. region, "music_region_" .. region, "music_market"))
 	else
 		Sfx.music(firstReady("music_port_" .. portId, "music_nation_" .. country,
 			"music_region_" .. region, "music_harbor"))
