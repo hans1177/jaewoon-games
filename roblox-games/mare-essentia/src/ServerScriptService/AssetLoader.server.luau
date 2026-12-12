@@ -220,6 +220,15 @@ local earlyMobParts = {
 	["People/outfit_cuff"] = true,
 	["People/outfit_boot"] = true,
 	["People/outfit_stole"] = true,
+	-- Existing resident models which are shared across multiple region prefixes.
+	["People/hair_mustache"] = true,
+	["People/hair_goatee"] = true,
+	["People/hair_beard_long"] = true,
+	["People/hair_beard_split"] = true,
+	["People/hair_beard_curly"] = true,
+	["People/hair_beard_coiled"] = true,
+	["People/acc_europe_bonnet"] = true,
+	["People/acc_europe_tricorn"] = true,
 }
 -- [등록 탐험 원본] 기존 대기열 순서만 조정한다. 프롤로그 대기 대상에는 넣지 않는다.
 local encounterOriginals = {

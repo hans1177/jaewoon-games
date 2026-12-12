@@ -89,6 +89,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
+Pose.ResidentHeadwear = require(script.Parent:WaitForChild("ResidentHeadwear"))
 local r15Template = nil
 local r15RetryAt = 0 -- 일시적인 아바타 생성 실패 후 재시도. 영구적으로 모든 동료를 숨기지 않는다.
 local rigMotors = setmetatable({}, { __mode = "k" })
@@ -1798,7 +1799,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local shelf = ReplicatedStorage:FindFirstChild("MareAssets")
 	local people = shelf and shelf:FindFirstChild("People")
 	if npcOutfit and type(year) == "number" and year >= 1500 and year < 1800
-		and beardPersona == 3 and string.sub(profile, -5) == "_male"
+		and (beardPersona == 3 or (citizenResident and model:GetAttribute("Age") == "elder" and beardPersona == 2))
+		and string.sub(profile, -5) == "_male"
 		and model:GetAttribute("Age") ~= "child" and string.find(profile, "clergy", 1, true) == nil then
 		local options = NPC_CULTURE_BEARD[culture]
 		local variation = math.clamp(math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1), 1, 8)
@@ -1807,7 +1809,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			for offset = 0, #options - 1 do
 				local choice = options[((variation - 1 + offset) % #options) + 1]
 				local loaded = people and people:FindFirstChild(choice)
-				if AssetIds["People/" .. choice] and loaded and loaded:IsA("Model") then
+				if AssetIds["People/" .. choice] and residentWearableReady(loaded) then
 					selected = choice
 					break
 				end
@@ -1902,6 +1904,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	for _, spec in specs do
 		local assetName, boneName = spec[1], spec[2]
 		local beardFit = NPC_BEARD_FIT[assetName]
+		local residentHeadFit = citizenResident and boneName == "Head" and Pose.ResidentHeadwear.get(assetName)
 		local baseSlot = cultureSlots[assetName] or assetName
 		local propGroup, propName = string.match(assetName, "^(Relics)/(.+)$")
 		if not propGroup then propGroup, propName = string.match(assetName, "^(Cargo)/(.+)$") end
@@ -2010,6 +2013,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			previousBeard = equipped
 			equipped = nil
 		end
+		-- Refit a worn older version once, while keeping it if the source or weld fails.
+		if equipped and residentHeadFit
+			and equipped:GetAttribute("NpcResidentHeadFit") ~= Pose.ResidentHeadwear.fitVersion
+			and AssetIds["People/" .. assetName]
+			and residentWearableReady(people and people:FindFirstChild(assetName)) then
+			previousBeard = equipped
+			equipped = nil
+		end
 		if equipped then
 			if npcOutfit and assetName == regionalHeadwear and boneName == "Head" then
 				equipped:SetAttribute("ResidentRegionalHeadwear", true)
@@ -2109,6 +2120,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					target.Size.Y * hairHeightAllowance / ext.Y,
 					target.Size.Z * spec[5] / ext.Z)
 			end
+			if residentHeadFit and residentHeadFit.dimensions then
+				ratio = Pose.ResidentHeadwear.hatRatio(residentHeadFit, target.Size, ext)
+			end
 			-- [주민 복식 절대 배율] 경계 크기로 구한 값은 현재 모델에 대한 상대 배율이다.
 			-- ScaleTo는 절대 배율이므로 기존 수입 배율을 반영해 소매·겉옷·헤어의 과대/과소 장착을 방지한다.
 			-- 전투 몬스터와 직업 도구의 기존 크기는 보존한다.
@@ -2159,10 +2173,15 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 			-- [수염·소매·장화 부착 위치] 수염은 얼굴 앞면(-Z)과 턱 아래(-Y)에 맞춘다.
 			-- 실제 R15 Head 관절을 따라가는 용접은 유지하고 피부/얼굴 데칼을 가리지 않게 크기를 제한한다.
-			skin:PivotTo((target.CFrame * CFrame.new(target.Size.X * (spec[7] or 0),
-				target.Size.Y * (if cuff then -0.36 elseif boot then -0.15 elseif beard then (if assetName == "hair_beard" then beardFit[4] else beardFit[4] - ext.Y * 0.5 / target.Size.Y) else hairOffsetY),
-				target.Size.Z * (if beard then beardFit[5] else hairOffsetZ))
-				* CFrame.Angles(0, hairYaw, 0) * CFrame.Angles(math.rad(spec[9] or 0), 0, 0)) * bounds:ToObjectSpace(skin:GetPivot()))
+			if residentHeadFit then
+				local offset = Pose.ResidentHeadwear.offset(residentHeadFit, target.Size, ext)
+				skin:PivotTo(target.CFrame * CFrame.new(offset) * bounds:ToObjectSpace(skin:GetPivot()))
+			else
+				skin:PivotTo((target.CFrame * CFrame.new(target.Size.X * (spec[7] or 0),
+					target.Size.Y * (if cuff then -0.36 elseif boot then -0.15 elseif beard then (if assetName == "hair_beard" then beardFit[4] else beardFit[4] - ext.Y * 0.5 / target.Size.Y) else hairOffsetY),
+					target.Size.Z * (if beard then beardFit[5] else hairOffsetZ))
+					* CFrame.Angles(0, hairYaw, 0) * CFrame.Angles(math.rad(spec[9] or 0), 0, 0)) * bounds:ToObjectSpace(skin:GetPivot()))
+			end
 			-- [얼굴 보호] 회전 완료 후 개별 앞머리의 경계를 머리 좌표에서 확인한다.
 			-- 통짜 메시의 빈 공간은 관통으로 오판하지 않고 좁은 부위만 제한 보정한다.
 			if npcOutfit and boneName == "Head" and not beardFit
@@ -2594,9 +2613,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 						part.Reflectance = if part.Material == Enum.Material.Metal then 0.025 else 0
 					end
 				end
+				if residentHeadFit and defaultImportGray then Pose.ResidentHeadwear.restoreUnmapped(residentHeadFit, part) end
 				local weld = Instance.new("WeldConstraint")
 				weld.Part0, weld.Part1, weld.Parent = target, part, part
 			end
+			if residentHeadFit then skin:SetAttribute("NpcResidentHeadFit", Pose.ResidentHeadwear.fitVersion) end
 			-- [수염 중복 방지] 부착 완료된 메시만 새 위치 버전을 기록한다.
 			if beard then skin:SetAttribute("NpcBeardFitVersion", 1) end
 			if npcOutfit and assetName == regionalHeadwear and boneName == "Head" then
@@ -2808,7 +2829,17 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				end
 			end
 		end
-		if regionalVisible then model:SetAttribute("NpcCultureOutfit", culture) end
+		if regionalVisible then
+			model:SetAttribute("NpcCultureOutfit", culture)
+			-- Only a visible registered replacement can clear old overlapping hats.
+			-- Do not remove the resident's hair, beard or body-worn accessories.
+			for _, previous in model:GetChildren() do
+				if previous:IsA("Model") and previous ~= regionalHat and (previous:GetAttribute("ResidentRegionalHeadwear") == true
+					or previous.Name == "R15Asset_acc_feather_hat_Head" or previous.Name == "R15Asset_acc_sailor_headband_Head") then
+					previous:Destroy()
+				end
+			end
+		end
 		local crownVisible = false
 		for _, name in { "R15Asset_cc0_crown_Head", "R15Asset_cc0_crown_ornate_Head" } do
 			local crown = model:FindFirstChild(name)
