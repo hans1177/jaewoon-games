@@ -93,8 +93,14 @@ jobs:
                   matches = [url for url in urls if urllib.parse.urlsplit(url).hostname == 'opengameart.org'
                              and urllib.parse.urlsplit(url).path.startswith('/sites/default/files/')
                              and urllib.parse.unquote(urllib.parse.urlsplit(url).path).rsplit('/', 1)[-1] == filename]
+                  if not matches:
+                      # 페이지의 실제 파일명이 바뀌었으면 유일한 공개 오디오 링크만 선택한다.
+                      matches = sorted(url for url in urls if urllib.parse.urlsplit(url).hostname == 'opengameart.org'
+                          and urllib.parse.urlsplit(url).path.startswith('/sites/default/files/')
+                          and pathlib.PurePosixPath(urllib.parse.unquote(urllib.parse.urlsplit(url).path)).suffix.lower() in ('.ogg', '.mp3', '.wav', '.flac', '.opus', '.m4a'))
                   if len(matches) != 1:
-                      raise ValueError('exact original link missing or ambiguous')
+                      raise ValueError('original link missing or ambiguous: ' + str(matches))
+                  filename = urllib.parse.unquote(urllib.parse.urlsplit(matches[0]).path).rsplit('/', 1)[-1]
                   data = fetch(matches[0], 40*1024*1024)
                   if len(data) < 1024 or data.lstrip().startswith(b'<'):
                       raise ValueError('not an audio download')
