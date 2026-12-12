@@ -1,0 +1,204 @@
+{
+ "sourceRevision": "c9786ad217edfe3409e05b1879b1741c8162103f",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "VILLAGER_TRACKED_CAMERA_READY\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "built true nil\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "villager=1 pick=-660, 3.3717029094696045, 4.5\ntext"
+  }
+ ],
+ "errors": [
+  "step6:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] l:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:22: VILLAGER_CAPTURE_BODY_CLIPPED | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 6,
+   "type": "luau",
+   "context": "Client",
+   "signature": "VILLAGER_CAPTURE_BODY_CLIPPED",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:22: VILLAGER_CAPTURE_BODY_CLIPPED | text",
+   "nextScreenshot": "vil_1_0",
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35010
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 399
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 19642
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 9002
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 1081
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 1211
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 8642
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 410,
+  "completedSteps": 7,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 96,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 6,
+  "type": "luau",
+  "elapsedMs": 2085,
+  "context": "Client",
+  "lastScreenshot": null,
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": false,
+    "error": "MCP timeout: tools/call"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-19188",
+  "sourceRevision": "c9786ad217edfe3409e05b1879b1741c8162103f",
+  "startedAt": "2026-12-12T16:42:31.285Z",
+  "endedAt": "2026-12-12T16:43:46.998Z",
+  "durationSeconds": 75.9,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "15170/759",
+  "bytes": 2973618,
+  "sha256": "97521d690e8fd615a3e11a82cd0d717c40256083483808817d899cccbc02f9c1",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.726
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.736
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.135
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 55.777
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 64.779
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 65.86
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 67.071
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_dock_shed",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_guild_row",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_town_hall",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_well",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_plaza_center",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_stall_cheese",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_street_lamp",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_workshop_cheese",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=amsterdam level=4 unique=113 sceneryExpected=4 sceneryFailed=1 missingLandmark=amsterdam_landmark_full"
+ ],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "VILLAGER_CAPTURE_BODY_CLIPPED",
+    "count": 1,
+    "steps": [
+     6
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 403,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
