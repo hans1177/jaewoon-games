@@ -10,6 +10,7 @@ local Fx = {}
 function Fx.press(button, accent)
 	if not (button and button.Parent) then return end
 	local icon = button:FindFirstChild("FieldButtonIcon") or button:FindFirstChild("NavalButtonArtwork") or button:FindFirstChild("FieldIconMedallion")
+		or button:FindFirstChild("FieldUltimateArtwork") or button:FindFirstChild("FieldUltimateSigil")
 	if not icon or not icon.Visible then return end
 	local old = icon:FindFirstChild("BattleButtonPressRing")
 	if old then old:Destroy() end
@@ -37,6 +38,7 @@ end
 function Fx.ready(button, accent)
 	if not (button and button.Parent) then return end
 	local icon = button:FindFirstChild("FieldButtonIcon") or button:FindFirstChild("NavalButtonArtwork") or button:FindFirstChild("FieldIconMedallion")
+		or button:FindFirstChild("FieldUltimateArtwork") or button:FindFirstChild("FieldUltimateSigil")
 	if not icon or not icon.Visible or GuiService.ReducedMotionEnabled then
 		Fx.press(button, accent)
 		return
@@ -145,6 +147,158 @@ function Fx.burst(button, tint)
 		local goal = { BackgroundTransparency = 1 }
 		if not reduced then goal.Position = UDim2.fromScale(0.5 + x * 0.49, 0.5 + y * 0.49) end
 		TweenService:Create(dot, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), goal):Play()
+	end
+end
+
+
+-- 전용 필살기: 일반 버튼 배지를 재사용하지 않고 금속 이중 테두리, 검의 인장,
+-- 충전 진행 링을 한 번만 만든다. 입력 크기·활성 조건은 호출부가 그대로 관리한다.
+local ultimatePalettes = {
+	charging = { rim = Color3.fromRGB(154, 105, 64), inset = Color3.fromRGB(87, 56, 45), crest = Color3.fromRGB(222, 176, 117), light = Color3.fromRGB(242, 215, 177), ring = Color3.fromRGB(244, 183, 101), face = Color3.fromRGB(48, 39, 42), ink = Color3.fromRGB(255, 226, 184), label = "필살 충전" },
+	ready = { rim = Color3.fromRGB(255, 216, 129), inset = Color3.fromRGB(221, 143, 67), crest = Color3.fromRGB(255, 215, 117), light = Color3.fromRGB(255, 249, 219), ring = Color3.fromRGB(255, 233, 167), face = Color3.fromRGB(83, 37, 30), ink = Color3.fromRGB(255, 244, 197), label = "필살 가능" },
+	cooldown = { rim = Color3.fromRGB(112, 101, 112), inset = Color3.fromRGB(68, 65, 79), crest = Color3.fromRGB(156, 153, 176), light = Color3.fromRGB(218, 212, 225), ring = Color3.fromRGB(195, 190, 218), face = Color3.fromRGB(37, 36, 49), ink = Color3.fromRGB(231, 224, 236), label = "재사용 대기" },
+	locked = { rim = Color3.fromRGB(112, 96, 97), inset = Color3.fromRGB(61, 54, 60), crest = Color3.fromRGB(135, 122, 126), light = Color3.fromRGB(172, 157, 159), ring = Color3.fromRGB(121, 108, 112), face = Color3.fromRGB(38, 35, 39), ink = Color3.fromRGB(212, 201, 202), label = "사용 불가" },
+}
+
+local ultimateSegments = 12
+
+local function crestPart(parent, name, x, y, w, h, rotation, tint, z)
+	local piece = Instance.new("Frame")
+	piece.Name, piece.AnchorPoint = name, Vector2.new(0.5, 0.5)
+	piece.Position, piece.Size = UDim2.fromScale(x, y), UDim2.fromScale(w, h)
+	piece.Rotation, piece.BackgroundColor3 = rotation, tint
+	piece.BorderSizePixel, piece.Active, piece.ZIndex = 0, false, z
+	piece.Parent = parent
+	return piece
+end
+
+local function crestRim(frame, name, tint, thickness)
+	local stroke = Instance.new("UIStroke")
+	stroke.Name = name
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Color, stroke.Thickness = tint, thickness
+	stroke.Parent = frame
+	return stroke
+end
+
+function Fx.ultimate(button, dial, imageId)
+	local z = button.ZIndex
+	local palette = ultimatePalettes.charging
+	button.BackgroundColor3 = Color3.fromRGB(29, 21, 25)
+	button.ClipsDescendants = false
+	local outer = button:FindFirstChildOfClass("UIStroke")
+	if outer then
+		outer.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		outer.Color, outer.Thickness = Color3.fromRGB(43, 27, 29), 1.5
+	end
+	local previous = button:FindFirstChildOfClass("UIGradient")
+	if previous then previous:Destroy() end
+	local trim = crestPart(button, "UltimateForgedBezel", 0.5, 0.5, 0.95, 0.95, 0, palette.rim, z + 2)
+	Instance.new("UICorner", trim).CornerRadius = UDim.new(1, 0)
+	crestRim(trim, "OuterBrightEdge", palette.rim, 1.15)
+	local metal = Instance.new("UIGradient")
+	metal.Rotation = 38
+	metal.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 250, 221)),
+		ColorSequenceKeypoint.new(0.32, Color3.fromRGB(235, 203, 166)),
+		ColorSequenceKeypoint.new(0.65, Color3.fromRGB(115, 76, 62)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(242, 218, 186)),
+	})
+	metal.Parent = trim
+	local face = crestPart(trim, "UltimateRecess", 0.5, 0.5, 0.87, 0.87, 0, palette.face, z + 3)
+	Instance.new("UICorner", face).CornerRadius = UDim.new(1, 0)
+	crestRim(face, "InsetRim", palette.inset, 1)
+	local enamel = Instance.new("UIGradient")
+	enamel.Rotation = 90
+	enamel.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(118, 110, 123))
+	enamel.Parent = face
+
+	local ring = crestPart(button, "UltimateChargeArc", 0.5, 0.5, 1, 1, 0, palette.ring, z + 4)
+	ring.BackgroundTransparency = 1
+	ring.ZIndex = z + 8
+	for index = 1, ultimateSegments do
+		local angle = math.rad(150 + (index - 1) * 240 / (ultimateSegments - 1))
+		crestPart(ring, tostring(index), 0.5 + math.cos(angle) * 0.364, 0.461 + math.sin(angle) * 0.350,
+			0.046, 0.100, math.deg(angle) + 90, palette.ring, z + 9)
+	end
+
+	-- 스케일되는 검 실루엣. 문자·이모지 대신 날, 칼등, 가드와 자루를 그린다.
+	dial.AnchorPoint = Vector2.new(0.5, 0.5)
+	dial.Position, dial.Size = UDim2.fromScale(0.5, 0.436), UDim2.fromScale(0.56, 0.56)
+	dial.Rotation, dial.BorderSizePixel, dial.BackgroundTransparency = 31, 0, 1
+	dial.Active, dial.ZIndex, dial.Parent = false, z + 4, button
+	local shade = Color3.fromRGB(30, 21, 31)
+	crestPart(dial, "ShadowBlade", 0.51, 0.37, 0.28, 0.56, 0, shade, z + 4)
+	crestPart(dial, "Blade", 0.5, 0.36, 0.20, 0.53, 0, palette.crest, z + 5)
+	crestPart(dial, "Point", 0.5, 0.115, 0.142, 0.142, 45, palette.crest, z + 5)
+	crestPart(dial, "BladeLight", 0.465, 0.344, 0.057, 0.46, 0, palette.light, z + 6)
+	crestPart(dial, "GuardShadow", 0.5, 0.64, 0.65, 0.17, 0, shade, z + 4)
+	crestPart(dial, "Guard", 0.5, 0.617, 0.60, 0.113, 0, palette.crest, z + 6)
+	crestPart(dial, "Hilt", 0.5, 0.755, 0.124, 0.20, 0, palette.crest, z + 5)
+	crestPart(dial, "Pommel", 0.5, 0.88, 0.13, 0.13, 45, palette.crest, z + 6)
+	crestPart(button, "UltimateGemLeft", 0.277, 0.469, 0.07, 0.07, 45, palette.crest, z + 5)
+	crestPart(button, "UltimateGemRight", 0.723, 0.469, 0.07, 0.07, 45, palette.crest, z + 5)
+
+	-- 공식 등록 전 또는 로딩 실패 시에도 배경 안에 그린 인장을 표시한다.
+	-- 투명 윤곽을 가진 자체 원화가 올라오면 그 아래 인장을 덮는다.
+	if imageId then
+		local art = Instance.new("ImageLabel")
+		art.Name, art.AnchorPoint = "FieldUltimateArtwork", Vector2.new(0.5, 0.5)
+		art.Position, art.Size = UDim2.fromScale(0.5, 0.488), UDim2.fromScale(0.91, 0.91)
+		art.Image = "rbxassetid://" .. tostring(imageId)
+		art.ScaleType, art.BackgroundTransparency = Enum.ScaleType.Fit, 1
+		art.Active, art.ZIndex, art.Parent = false, z + 7, button
+	end
+
+	local label = Instance.new("TextLabel")
+	label.Name, label.AnchorPoint = "UltimateStatePlate", Vector2.new(0.5, 0.5)
+	label.Position, label.Size = UDim2.fromScale(0.5, 0.788), UDim2.fromScale(0.80, 0.225)
+	label.BackgroundColor3, label.BorderSizePixel = Color3.fromRGB(30, 23, 31), 0
+	label.Font, label.TextColor3, label.TextScaled = Enum.Font.GothamBold, palette.ink, true
+	label.Text, label.Active, label.ZIndex = palette.label, false, z + 10
+	Instance.new("UICorner", label).CornerRadius = UDim.new(0.38, 0)
+	local limits = Instance.new("UITextSizeConstraint")
+	limits.MinTextSize, limits.MaxTextSize, limits.Parent = 7, 12, label
+	crestRim(label, "NameplateEdge", palette.inset, 0.7)
+	label.Parent = button
+end
+
+function Fx.ultimateState(button, state, ratio)
+	local trim, dial = button:FindFirstChild("UltimateForgedBezel"), button:FindFirstChild("FieldUltimateSigil")
+	if not trim or not dial then return end
+	local oldState = button:GetAttribute("CombatButtonState")
+	local segments = if state == "ready" then ultimateSegments else math.floor(math.clamp(ratio or 0, 0, 1) * ultimateSegments)
+	if oldState == state and button:GetAttribute("UltimateArcStep") == segments then return end
+	local palette = ultimatePalettes[state] or ultimatePalettes.locked
+	local rimFill = trim.UltimateRecess
+	if oldState ~= state then
+		button:SetAttribute("CombatButtonState", state)
+		trim.BackgroundColor3 = palette.rim
+		trim.OuterBrightEdge.Color = palette.rim
+		rimFill.InsetRim.Color, rimFill.BackgroundColor3 = palette.inset, palette.face
+		for _, name in { "Blade", "Point", "Guard", "Hilt", "Pommel" } do
+			dial[name].BackgroundColor3 = palette.crest
+		end
+		dial.BladeLight.BackgroundColor3 = palette.light
+		button.UltimateGemLeft.BackgroundColor3 = palette.crest
+		button.UltimateGemRight.BackgroundColor3 = palette.crest
+		local art = button:FindFirstChild("FieldUltimateArtwork")
+		if art then
+			art.ImageColor3 = if state == "ready" then Color3.fromRGB(255, 255, 255)
+				elseif state == "charging" then Color3.fromRGB(213, 178, 149)
+				elseif state == "cooldown" then Color3.fromRGB(156, 155, 174) else Color3.fromRGB(120, 112, 117)
+		end
+		local label = button.UltimateStatePlate
+		label.Text, label.TextColor3, label.NameplateEdge.Color = palette.label, palette.ink, palette.inset
+		if state == "ready" and oldState and not GuiService.ReducedMotionEnabled then
+			Fx.ready(button, palette.ring)
+		end
+	end
+	button:SetAttribute("UltimateArcStep", segments)
+	for _, tick in button.UltimateChargeArc:GetChildren() do
+		local full = tonumber(tick.Name) <= segments
+		tick.BackgroundColor3 = if full then palette.ring else palette.inset
+		tick.BackgroundTransparency = if full then 0 else 0.48
 	end
 end
 
