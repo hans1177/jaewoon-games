@@ -16430,26 +16430,23 @@ do
 					itemBox.LayoutOrder = 8 + i
 					itemBox.Name = "QuestUnlock_" .. i
 					corner(itemBox, 8)
-					local artImage
-					if i == 2 then
-						artImage = H.rewardCardImage(item[2])
-					else
-						local artId = item[2].id and AssetIds["CardArt/" .. tostring(item[2].id)]
-						artImage = if artId then "rbxassetid://" .. tostring(artId) else ""
-					end
+					local isCardReward = i <= 2
+					local artImage = if isCardReward then H.rewardCardImage(item[2]) else ""
 					if artImage ~= "" then
 						local art = Instance.new("ImageLabel")
+						art.Name = "QuestRewardCardArt"
 						art.BackgroundTransparency = 1
 						art.Position = UDim2.fromOffset(8, 6)
 						art.Size = UDim2.fromOffset(52, 76)
 						art.ScaleType = Enum.ScaleType.Fit
 						art.Image = artImage
 						art.Parent = itemBox
-					elseif H.hasIconArt("reward") then
+					elseif not isCardReward and H.hasIconArt("reward") then
 						local art = modelIcon(itemBox, "FacilityArt", "reward", COLORS.gold, 44)
 						art.Position = UDim2.fromOffset(10, 22)
 					end
-					local label = mkLabel(itemBox, tostring(item[1]), 18, INK, true)
+					local rowTitle = if isCardReward and artImage == "" then item[1] .. " · 원화 준비 중" else item[1]
+					local label = mkLabel(itemBox, rowTitle, 18, INK, true)
 					label.AutomaticSize = Enum.AutomaticSize.None
 					label.Position = UDim2.fromOffset(70, 5)
 					label.Size = UDim2.new(1, -80, 0, 28)
@@ -16485,7 +16482,9 @@ do
 				for index, id in d.rewardPick do
 					local card = cards.ById[id] or bc.Units[id] or bc.Specials[id]
 					local name = card and card.name or id
-					local choice = mkButton(pickBox, name .. " 받기", COLORS.gold, UDim2.new(1, 0, 0, 48), function()
+					local artImage = H.rewardCardImage({ id = id })
+					local choiceText = name .. (if artImage == "" then " 받기 · 원화 준비 중" else " 받기")
+					local choice = mkButton(pickBox, choiceText, COLORS.gold, UDim2.new(1, 0, 0, 68), function()
 						if claiming then return end
 						local pending = view and view.cardbook and view.cardbook.pick
 						if type(pending) ~= "table" or table.concat(pending, ",") ~= pickKey then status.Text = "현재 후보가 변경됐어. 내 카드에서 확인해 줘."; return end
@@ -16499,6 +16498,27 @@ do
 						else status.Text = tostring(response and response.message or "수령 실패 · 다시 시도해 줘.") end
 					end, true)
 					choice.LayoutOrder = index
+					if artImage ~= "" then
+						choice.TextTransparency = 1
+						local title = Instance.new("TextLabel")
+						title.BackgroundTransparency = 1
+						title.Position = UDim2.fromOffset(54, 0)
+						title.Size = UDim2.new(1, -62, 1, 0)
+						title.Font, title.TextSize, title.TextColor3 = choice.Font, choice.TextSize, choice.TextColor3
+						title.Text, title.TextWrapped = choiceText, true
+						title.ZIndex = choice.ZIndex + 2
+						title.Parent = choice
+						local art = Instance.new("ImageLabel")
+						art.Name = "QuestRewardChoiceArt"
+						art.AnchorPoint = Vector2.new(0, 0.5)
+						art.Position = UDim2.new(0, 12, 0.5, 0)
+						art.Size = UDim2.fromOffset(35, 50)
+						art.BackgroundTransparency = 1
+						art.ScaleType = Enum.ScaleType.Fit
+						art.Image = artImage
+						art.ZIndex = choice.ZIndex + 2
+						art.Parent = choice
+					end
 				end
 			end
 		end
