@@ -3058,8 +3058,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 
 		-- Shared card-only layout: at 320px the header remains readable and the hand keeps its own lane.
 		local duelLayout = if compactCards
-			then { top = 48, boardEnd = if landscapeCards then 0.650 else 0.690, handX = 0.018, handWidth = 0.748 }
-			else { top = 48, boardEnd = if landscapeCards then 0.680 else 0.720, handX = 0.025, handWidth = 0.742 }
+			then { top = 48, boardEnd = 0.690, handX = 0.018, handWidth = 0.748 }
+			else { top = 48, boardEnd = 0.720, handX = 0.025, handWidth = 0.742 }
 		local titleBar = Instance.new("Frame")
 		titleBar.Position = UDim2.fromScale(0.02, 0.012)
 		titleBar.Size = UDim2.fromScale(0.96, 0.063)
@@ -3419,19 +3419,19 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		handFrame.Size = if compactCards then UDim2.fromScale(0.764, 0.279) else UDim2.fromScale(if opts.cardOnly then 0.75 else 0.74, if opts.cardOnly then 0.249 else 0.26)
 		if opts.cardOnly then
 			handFrame.Position = UDim2.new(duelLayout.handX, 0, duelLayout.boardEnd, 2)
-			handFrame.Size = UDim2.new(duelLayout.handWidth, 0, 1 - duelLayout.boardEnd, -8)
+			handFrame.Size = UDim2.new(duelLayout.handWidth, 0, 1 - duelLayout.boardEnd, if landscapeCards then -4 else -8)
 		end
 		handFrame.BackgroundTransparency = 1
 		handFrame.BorderSizePixel = 0
 		handFrame.ScrollingDirection = Enum.ScrollingDirection.X
 		handFrame.AutomaticCanvasSize = Enum.AutomaticSize.X
 		handFrame.CanvasSize = UDim2.fromOffset(0, 0)
-		handFrame.ScrollBarThickness = if opts.cardOnly then 5 else 4
+		handFrame.ScrollBarThickness = if landscapeCards then 3 elseif opts.cardOnly then 5 else 4
 		handFrame.ElasticBehavior = if opts.cardOnly then Enum.ElasticBehavior.Never else Enum.ElasticBehavior.WhenScrollable
 		handFrame.ScrollBarImageColor3 = Color3.fromRGB(186, 141, 73)
 		local handPadding = Instance.new("UIPadding")
-		handPadding.PaddingTop = UDim.new(0, if landscapeCards then 2 elseif compactCards then 3 else 10)
-		handPadding.PaddingBottom = UDim.new(0, if landscapeCards then 2 elseif compactCards then 3 else 8)
+		handPadding.PaddingTop = UDim.new(0, if landscapeCards then 1 elseif compactCards then 3 else 10)
+		handPadding.PaddingBottom = UDim.new(0, if landscapeCards then 1 elseif compactCards then 3 else 8)
 		handPadding.PaddingLeft = UDim.new(0, 3)
 		handPadding.Parent = handFrame
 		handFrame.Parent = g
