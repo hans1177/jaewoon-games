@@ -118,7 +118,7 @@ A.Bands = {
 }
 A.BandNames = { high = "고급", hero = "영웅", legend = "전설", leader = "지도자" }
 A.BandNames.basic = "일반"
-A.RegionNames = { europe = "유럽", east_asia = "동아시아", new_world = "신대륙", middle_east = "중동", southeast_asia = "남·동남아", africa = "아프리카", lost = "미지의 땅", neutral = "중립 이야기", shared = "공통", history = "역사 이야기" }
+A.RegionNames = { europe = "유럽", east_asia = "동아시아", new_world = "신대륙", middle_east = "중동", southeast_asia = "남·동남아", africa = "아프리카", lost = "미지의 땅", neutral = "중립 이야기", shared = "공통", history = "역사 이야기", campaign = "두 줄 파도" }
 A.Prefix = { europe = "eu", east_asia = "ea", new_world = "nw", middle_east = "me", southeast_asia = "sa", africa = "af", lost = "lo" }
 
 local STORY_TEASERS = {
@@ -275,13 +275,55 @@ function A.knowledgeStories(quests: any): ({any}, {[string]: any})
 	return out, byQuest
 end
 
+local MAIN_CHAPTERS = {
+	ch1={region="europe",card="zoo_seal",opening="실종된 양모선의 마지막 편지가 들어왔다. 얀센은 포스 만에서 사람 목소리를 들었다는 대목만 다시 읽었다."},
+	ch2={region="europe",card="min_quartz",opening="엘레나는 식어 가는 무라노 화로 앞에서 협박 편지를 내밀었다. 공방의 비밀을 넘기면 원료선을 돌려보내 주겠다고 적혀 있었다."},
+	ch3={region="southeast_asia",card="bot_pepper_vine",opening="미라가 수북한 후추 자루 뒤에서 장부를 내밀었다. 누군가 구매선의 이름을 지우고 거대한 새 한 마리를 그려 넣었다."},
+	ch4={region="east_asia",card="relic_woodblock",opening="하루는 데지마 창고 앞에 같은 배의 하역표 두 장을 붙였다. 한 장에는 아직 오지 않은 날에 짐을 내렸다고 적혀 있었다."},
+	ch5={region="europe",card="myth_leviathan",opening="베르겐에서 고래기름 통을 내리던 선원이 한 척이 모자라다고 했다. 밤사이 부두에는 괴물 이야기가 선박 이름보다 먼저 퍼졌다."},
+	ch6={region="africa",card="geo_cape_good_hope",opening="안개 낀 암스테르담 부두에서 선원이 유령선의 노래를 들었다고 했다. 장부에는 희망봉에서 마지막으로 본 붉은 돛이 기록돼 있었다."},
+	ch7={region="new_world",card="mys_sargasso",opening="아바나 부두에서 사람들이 돌아오지 않는 은 함대를 기다렸다. 두 기록은 같은 등대에 도착했다고 했지만, 서로 다른 바다를 가리켰다."},
+	ch8={region="europe",opening="리스본의 지도 위에 앞선 항구에서 모은 인장 사본을 펼쳤다. 그제야 두 줄 파도의 위조와 세 줄 파도의 연합을 구별할 수 있었다."},
+}
+
+function A.mainChapterOf(q: any): string?
+	if not q or not q.chapter then return nil end
+	local group = string.match(q.id,"^(ch[1-8])_[12345][ab]?$")
+	return if group and MAIN_CHAPTERS[group] then group else nil
+end
+
+function A.authoredChapters(quests: any): ({any}, {[string]:any})
+	local out, byChapter, byQuest = {}, {}, {}
+	for _, entry in quests.Chapters or {} do
+		local patron=MAIN_CHAPTERS[entry.id]
+		if patron and quests.ById[entry.first] then
+			local chapter={key="campaign:"..entry.id,name=entry.title,origin=patron.region,region="campaign",teaser=patron.opening,
+				campaign=true,artCard=patron.card,first=entry.first,endings=entry.last,steps={},edges={}}
+			byChapter[entry.id]=chapter
+			table.insert(out,chapter)
+		end
+	end
+	for _, q in quests.Quests do
+		local id=A.mainChapterOf(q)
+		local chapter=id and byChapter[id]
+		if chapter then table.insert(chapter.steps,q); byQuest[q.id]=chapter end
+	end
+	for _, chapter in out do
+		for _, q in chapter.steps do
+			if q.after then table.insert(chapter.edges,{from=q.after,to=q.id}) end
+			for _, prev in q.afterAny or {} do table.insert(chapter.edges,{from=prev,to=q.id,alternative=true}) end
+		end
+	end
+	return out,byQuest
+end
+
 function A.isLinkedQuest(q: any): boolean
-	return q~=nil and (q.cardAcquisitionRegion~=nil or KNOWLEDGE_SINGLE[q.id]~=nil
+	return q~=nil and (q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or KNOWLEDGE_SINGLE[q.id]~=nil
 		or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId]~=nil) or q.id=="q_first_discovery") == true
 end
 
 function A.isPortRequest(q: any): boolean
-	return A.isLinkedQuest(q) and q.portId~=nil and (q.exploreSite~=nil or q.cardAcquisitionRegion~=nil)
+	return A.isLinkedQuest(q) and q.portId~=nil and (q.exploreSite~=nil or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil)
 end
 
 -- Narrative beats do not alter action validation or establish additional objectives.
@@ -301,6 +343,7 @@ function A.resolveLink(quests: any, view: any, kind: string, id: string)
 	if kind=="quest" then
 		local q=quests.ById[id]
 		if not A.isLinkedQuest(q) then return nil end
+		if A.mainChapterOf(q) then return {kind=kind,id=id,region="campaign"} end
 		local route=A.ByQuest[id]
 		if route then return {kind=kind,id=id,region=route.displayRegion or route.region} end
 		local _, known=A.knowledgeStories(quests)
