@@ -153,6 +153,32 @@ local function fitCaptainSource(character, key, name, bodyName)
 	if not anchor or not anchor:IsA("BasePart") then copy:Destroy(); return nil end
 	local dest
 	local scale
+	-- 현재 걷기/회전 자세 대신 기존 R15 Motor6D의 중립 관절 좌표를 사용한다.
+	-- 실제 의상 메시만 변환하며 캐릭터 관절과 애니메이션은 수정하지 않는다.
+	local rest = { [root] = CFrame.identity }
+	if not bodyName then
+		local motors = {}
+		for _, joint in character:GetDescendants() do
+			if joint:IsA("Motor6D") and joint.Part0 and joint.Part1
+				and joint.Part0.Parent == character and joint.Part1.Parent == character then
+				table.insert(motors, joint)
+			end
+		end
+		for _ = 1, #motors do
+			local changed = false
+			for _, joint in motors do
+				if rest[joint.Part0] and not rest[joint.Part1] then
+					rest[joint.Part1] = rest[joint.Part0] * joint.C0 * joint.C1:Inverse()
+					changed = true
+				elseif rest[joint.Part1] and not rest[joint.Part0] then
+					rest[joint.Part0] = rest[joint.Part1] * joint.C1 * joint.C0:Inverse()
+					changed = true
+				end
+			end
+			if not changed then break end
+		end
+		if not rest[head] then copy:Destroy(); return nil end
+	end
 	if bodyName == "Head" then
 		scale = head.Size.X * 1.38 / size.X
 		dest = head.CFrame * CFrame.new(0, (head.Size.Y + size.Y * scale) * 0.5 - head.Size.Y * 0.16, 0)
@@ -163,17 +189,15 @@ local function fitCaptainSource(character, key, name, bodyName)
 		scale = anchor.Size.X * 0.29 / size.X
 		dest = anchor.CFrame * CFrame.new(anchor.Size.X * 0.22, -anchor.Size.Y * 0.35, -anchor.Size.Z * 0.58)
 	else
-		local left = character:FindFirstChild("LeftFoot")
-		local right = character:FindFirstChild("RightFoot")
-		local bottom = root.Position.Y - root.Size.Y * 2
-		for _, foot in { left or root, right or root } do
-			if foot:IsA("BasePart") then bottom = math.min(bottom, foot.Position.Y - foot.Size.Y * 0.5) end
-		end
-		-- Place relative to the local body frame; the clone follows body joints, not world geometry.
-		local top = head.Position.Y - head.Size.Y * 0.36
+		-- 신발은 별도 슬롯이므로 옷자락의 끝은 실제 중립 자세의 종아리 하단으로 맞춘다.
+		local left = character:FindFirstChild("LeftLowerLeg")
+		local right = character:FindFirstChild("RightLowerLeg")
+		if not left or not right or not rest[left] or not rest[right] then copy:Destroy(); return nil end
+		local bottom = math.min(rest[left].Position.Y - left.Size.Y * 0.5, rest[right].Position.Y - right.Size.Y * 0.5)
+		local top = rest[head].Position.Y - head.Size.Y * 0.36
 		if top <= bottom then copy:Destroy(); return nil end
 		scale = (top - bottom) / size.Y
-		dest = root.CFrame * CFrame.new(0, (top + bottom) * 0.5 - root.Position.Y, 0)
+		dest = root.CFrame * CFrame.new(0, (top + bottom) * 0.5, 0)
 	end
 	if scale ~= scale or scale <= 0 or scale == math.huge then copy:Destroy(); return nil end
 	copy:ScaleTo(copy:GetScale() * scale)
@@ -183,21 +207,38 @@ local function fitCaptainSource(character, key, name, bodyName)
 	copy:PivotTo(dest * CFrame.new(modelFrame.Position - bounds.Position) * modelFrame.Rotation)
 	for _, part in parts do
 		if not part.Parent then continue end
+		if not part:IsA("MeshPart") then part.Transparency = 1 end
 		local target = anchor
 		if not bodyName then
 			local rel = root.CFrame:PointToObjectSpace(part.Position)
-			local side = if rel.X < 0 then "Left" else "Right"
-			local word = string.lower(part.Name)
+			local word = part.Name:lower()
 			local limb
-			-- Roblox local right is +X. Woven skirts and long robes follow the pelvis as one garment.
-			if string.find(word, "sleeve") or string.find(word, "cuff") then
-				limb = side .. (if string.find(word, "facing") or string.find(word, "cuff") then "LowerArm" else "UpperArm")
-			elseif string.find(word, "trouser") or string.find(word, "breeches") or string.find(word, "baji") or string.find(word, "hakama") then
-				limb = side .. "UpperLeg"
-			elseif string.find(word, "skirt") or string.find(word, "chima") or string.find(word, "hem") or string.find(word, "obi") then
+			-- 원본 재단 이름으로 부위를 분리하고 좌우는 실제 R15 관절 위치로 결정한다.
+			local segment
+			if word:find("sleeve") or word:find("cuff") or word:find("shoulder wing") then
+				segment = if word:find("facing") or word:find("cuff") then "LowerArm" else "UpperArm"
+			elseif word:find("ankle tie") or word:find("daenim") then
+				segment = "LowerLeg"
+			elseif word:find("trouser") or word:find("breeches") or word:find("baji") then
+				segment = "UpperLeg"
+			elseif word:find("skirt") or word:find("chima") or word:find("hakama") or word:find("hem")
+				or word:find("obi") or word:find("lower wrap") or word:find("waist") or word:find("belt")
+				or word:find("woven closure") then
 				limb = "LowerTorso"
-			else limb = "UpperTorso" end
-			target = character:FindFirstChild(limb) or anchor
+			else
+				limb = "UpperTorso"
+			end
+			if segment then
+				local left = character:FindFirstChild("Left" .. segment)
+				local right = character:FindFirstChild("Right" .. segment)
+				if not left or not right or not rest[left] or not rest[right] then copy:Destroy(); return nil end
+				target = if math.abs(rel.X - rest[left].Position.X) <= math.abs(rel.X - rest[right].Position.X) then left else right
+			else
+				target = character:FindFirstChild(limb)
+			end
+			if not target or not rest[target] then copy:Destroy(); return nil end
+			-- 중립 착용 위치에서 현재 실제 관절 자세로 옮겨 움직이는 중에도 어긋나지 않게 한다.
+			part.CFrame = target.CFrame * (root.CFrame * rest[target]):ToObjectSpace(part.CFrame)
 		end
 		if target:IsA("BasePart") then
 			part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery, part.Massless = false, false, false, false, true
