@@ -66,6 +66,7 @@ return function(D)
 			history = { seen = {}, fx = {} }, -- 역사 사건: seen[id]=고른 선택지, pending=지금 기다리는 사건 id, fx=지역 시세 효과
 			landmarks = {}, -- 항구별 특수 건축물 (항구 id → 건축물 id → true)
 			portTech = {}, -- 공동 발표로 쌓인 항구별 학문 기술 점수 (항구 id → 학문 id → 점수)
+			worldFair = { events = {}, exhibited = {} }, -- 개최 영수증만 저장. 기술 원장은 국가 엔진에 있다.
 			academy = { presented = 0, expos = 0, medals = 0, joint = 0, launched = 0, era = 1, last = {}, shown = {} }, -- 학회 발표·박람회 기록 (shown: 전시한 카드)
 			reported = {}, -- 학자에게 보고해 이해한 지식(카드 id → true)
 			scholarsMet = {},
@@ -978,6 +979,34 @@ return function(D)
 				end
 			end
 		end
+		if type(saved.worldFair) == "table" then
+			local f = saved.worldFair
+			local year = State.year(s)
+			local function isStudy(id)
+				local card = type(id) == "string" and D.Cards.ById[id]
+				return card and card.visitPort and card.research and card.research.reported and #card.research.reported > 0
+			end
+			if type(f.exhibited) == "table" then
+				for id, v in f.exhibited do
+					if v == true and isStudy(id) and s.discovered[id] then s.worldFair.exhibited[id] = true end
+				end
+			end
+			if type(f.events) == "table" then
+				for y = math.max(s.startYear, year - 39), year do
+					local key = tostring(y)
+					local e = f.events[key]
+					if type(e) ~= "table" or not D.Ports.Ports[e.portId]
+						or type(e.nationId) ~= "string" or #e.nationId > 32 or not string.match(e.nationId, "^[a-z_]+$") then continue end
+					local record: any = { nationId = e.nationId, portId = e.portId, techs = math.floor(num(e.techs, 0, 0, 10000)) }
+					local ex = e.exhibit
+					if type(ex) == "table" and isStudy(ex.cardId) and s.worldFair.exhibited[ex.cardId] == true
+						and (ex.medal == "비교 연구 은장" or ex.medal == "연구 전시 인증") then
+						record.exhibit = { cardId = ex.cardId, medal = ex.medal }
+					end
+					s.worldFair.events[key] = record
+				end
+			end
+		end
 		if type(saved.portTech) == "table" then
 			for portId, t in saved.portTech do
 				if type(portId) == "string" and #portId <= 40 and type(t) == "table" then
@@ -1083,6 +1112,7 @@ return function(D)
 			reported = state.reported,
 			academy = state.academy,
 			portTech = state.portTech,
+			worldFair = state.worldFair,
 			landmarks = state.landmarks,
 			chron = state.chron,
 			history = state.history,

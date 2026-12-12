@@ -132,6 +132,63 @@ return function(D, S)
 		return nil
 	end
 
+	-- 같은 국가 엔진의 공개 요약(실제 보유 기술 수)을 조회한다. 국력·코인·방문 횟수는 개최 판정에 쓰지 않는다.
+	function X.fairHost(state, year)
+		local w = ensure(state)
+		if not w or not w.nations then return nil end
+		local N = E.Nations
+		local leader
+		for _, country in N.worldSummary(w.nations, math.huge) do
+			if not leader or country.techs > leader.techs or (country.techs == leader.techs and country.id < leader.id) then
+				leader = country
+			end
+		end
+		if not leader then return nil end
+		local function openHome(portId)
+			local p = D.Ports.Ports[portId]
+			return p and p.country == leader.id and D.PortEras.isOpen(portId, year) and N.portOwner(w.nations, w, portId) == leader.id
+		end
+		local nation = D.Ports.Nations[leader.id]
+		local home = nation and D.PortEras.startPortFor(nation, year)
+		if not home or not openHome(home) then
+			home = nil
+			-- 시뮬레이션이 정렬한 항구 순서를 그대로 쓴다. 조작 가능한 재고와 순위는 사용하지 않는다.
+			for _, portId in w.order do
+				if openHome(portId) then home = portId; break end
+			end
+		end
+		if not home then
+			-- 자국 문화권 항구를 잃어도 1위가 실제로 다스리는 개항 도시에 개최할 수 있다.
+			for _, portId in w.order do
+				if D.Ports.Ports[portId] and D.PortEras.isOpen(portId, year) and N.portOwner(w.nations, w, portId) == leader.id then
+					home = portId
+					break
+				end
+			end
+		end
+		if not home then return nil end
+		return { nationId = leader.id, portId = home, techs = leader.techs }
+	end
+
+	function X.nationKnows(state, nationId, techId)
+		local w = ensure(state)
+		local country = w and w.nations and w.nations.states[nationId]
+		return country ~= nil and country.tech.known[techId] ~= nil
+	end
+
+	function X.applyDocumentedResearch(state, portId, nationId, techId)
+		local w = ensure(state)
+		local p = D.Ports.Ports[portId]
+		if not w or not w.nations or not p or p.country ~= nationId then return false end
+		if E.Nations.portOwner(w.nations, w, portId) ~= nationId then return X.nationKnows(state, nationId, techId) end
+		local ok, changed = E.Nations.adoptDocumentedResearch(w.nations, nationId, techId)
+		if changed then
+			worldDirty = true
+			table.insert(pendingOps, { kind = "documentedResearch", portId = portId, nationId = nationId, techId = techId })
+		end
+		return ok
+	end
+
 	-- 항구 하나의 경제 요약 (View 와 마을 장면이 쓴다). 시뮬이 없으면 nil.
 	function X.town(state, portId)
 		local w = ensure(state)
@@ -376,6 +433,7 @@ return function(D, S)
 						if op.kind == "take" then X.take(state, op.portId, op.goodId, op.count)
 						elseif op.kind == "give" then X.give(state, op.portId, op.goodId, op.count)
 						elseif op.kind == "teach" then X.teach(state, op.portId, op.discipline, op.points)
+						elseif op.kind == "documentedResearch" then X.applyDocumentedResearch(state, op.portId, op.nationId, op.techId)
 						elseif op.kind == "shock" then X.shock(state, op.event, op.regionId) end
 					end
 					lastRead = now

@@ -775,6 +775,7 @@ return function(D, S)
 
 		-- 지식 트리(보고·이해·효과)
 		view.knowledge = S.Knowledge.viewOf(state)
+		view.worldFair = S.WorldFair and S.WorldFair.viewOf(state) or nil
 		view.history = S.History.viewOf(state)
 		view.exchange = S.Stock.viewOf(state)
 		view.portBuildings = S.Build.viewOf(state)
