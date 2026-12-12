@@ -19,6 +19,7 @@ export type Event = {
 	requires: { { id: string, choice: number? } }?,
 	requiresCards: { string }?,
 	loreCardId: string?, -- 카드 지급이 없는 사건의 참고 지식(판정과 무관)
+	cardRouteChoice: boolean?, -- 카드 항로 증명 뒤에만 열리는 기존 선택 장면; 이 이벤트가 지급하지 않는다.
 	nation: string?, -- 이 나라 주인공만 볼 수 있다
 }
 
@@ -2386,6 +2387,12 @@ local ReferenceCard: { [string]: string } = {
 	portugal_cal = "good_pepper",
 	portugal_lis2 = "nav_portolan",
 }
+-- 이 장면은 항로의 실제 단계를 확인한 PlayStory만 처리한다.
+for _, route in (require(script.Parent.RegionalBattleEastAsia) :: any) do
+	if route.decision then table.insert(Events, route.decision :: Event) end
+end
+ReferenceCard.story_busan_fan_promise = "relic_fan"
+
 for _, e in Events do
 	e.loreCardId = ReferenceCard[e.id]
 end

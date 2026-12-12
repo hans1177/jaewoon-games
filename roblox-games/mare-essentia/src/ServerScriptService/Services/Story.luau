@@ -9,6 +9,9 @@ return function(D, S)
 		if state.story[e.id] then
 			return "이미 본 이야기"
 		end
+		if e.cardRouteChoice and (not S.Quest or not S.Quest.cardChoiceReady or not S.Quest.cardChoiceReady(state, e.id)) then
+			return "이야기에 필요한 현장 확인을 먼저 끝내세요."
+		end
 		if e.nation and e.nation ~= state.nationId then
 			return "다른 주인공의 이야기"
 		end
@@ -55,6 +58,10 @@ return function(D, S)
 			return false, "코인이 부족해요"
 		end
 		local fx = choice.effect
+		-- 항로 선택 장면은 결말만 기록한다. 카드/명성/코인/친밀도는 여기서 지급하지 않는다.
+		if e.cardRouteChoice and (choice.cost or next(fx) ~= nil) then
+			return false, "이 선택에는 직접 보상을 넣을 수 없어요."
+		end
 		local msgs = { choice.result }
 		if choice.cost then
 			state.coins -= choice.cost
@@ -76,6 +83,10 @@ return function(D, S)
 			S.Perk.addAffinity(state, fx.affinity, msgs)
 		end
 		state.story[e.id] = math.floor(p.choice)
+		if e.cardRouteChoice and (not S.Quest or not S.Quest.recordCardChoice or not S.Quest.recordCardChoice(state, e.id)) then
+			state.story[e.id] = nil
+			return false, "이야기 선택을 확인하지 못했어요. 현장 기록을 다시 확인해 주세요."
+		end
 		local related = D.Cards.ById[fx.cardId or e.loreCardId or ""]
 		if related then
 			table.insert(msgs, "관련 백과: " .. related.name .. (if state.discovered[related.id] then " · 선택한 결말 기록" else " · 발견 후 결말 열람"))
