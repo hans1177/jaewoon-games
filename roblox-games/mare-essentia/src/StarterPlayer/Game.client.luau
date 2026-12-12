@@ -4088,7 +4088,7 @@ do
 			if open ~= layer or inField or not win.Parent then return end
 			if cardRewardLayer then cardRewardLayer:Destroy() end
 			local panel = Instance.new("Frame")
-			panel.Name = "CardPurchaseOrReward"
+			panel.Name = "CaptainPurchaseShop"
 			panel.AnchorPoint, panel.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
 			panel.Size = UDim2.fromScale(0.91, 0.93)
 			panel.BackgroundColor3, panel.BorderSizePixel, panel.Active, panel.ZIndex = NAVY, 0, true, 70
@@ -4165,8 +4165,8 @@ do
 				stroke.Color, stroke.Thickness, stroke.Parent = Color3.fromRGB(181, 143, 90), 2, panel
 				local ledger = bookOf().routine or {}
 				local offer = ledger[source]
-				local title = if source == "tavern" then "기본 카드 상자" elseif source == "practice" then "연습전 첫 승리 보상" else "카드 대결 보상"
-				local head = mkLabel(panel, title, 22, Color3.fromRGB(247, 222, 167), true)
+				local gearShop = source == "gear"
+				local head = mkLabel(panel, "구매 상점", 22, Color3.fromRGB(247, 222, 167), true)
 				head.Position, head.Size = UDim2.fromScale(0.04, 0.015), UDim2.fromScale(0.51, 0.13)
 				head.TextScaled, head.ZIndex = true, 72
 				local balance = view and view.player and view.player.coins or 0
@@ -4175,15 +4175,67 @@ do
 				money.TextScaled, money.ZIndex = true, 72
 				local close = mkButton(panel, "닫기", COLORS.leather, UDim2.fromScale(0.17, 0.12), function() panel:Destroy() end)
 				close.Position, close.TextScaled = UDim2.fromScale(0.80, 0.02), true
-				for index, spec in { { "practice", "연습 보상" }, { "duel", "대결 보상" }, { "tavern", "구매 상자" } } do
+				for index, spec in { { "tavern", "카드 상자" }, { "gear", "개인 장비" } } do
+					local here = spec[1]
+					local active = if gearShop then here == "gear" else here == "tavern"
+					local tab = mkButton(panel, spec[2], if active then COLORS.gold else COLORS.leather,
+						UDim2.fromScale(0.445, 0.093), function()
+							if busy then return end
+							source, selected = here, nil
+							draw()
+						end, true, active)
+					tab.Position, tab.TextScaled = UDim2.fromScale(0.045 + (index - 1) * 0.465, 0.146), true
+				end
+				if gearShop then
+					local gear = view and view.gear
+					if not gear then return end
+					local equipped = 0
+					for _, item in gear.list do if item.equipped then equipped += 1 end end
+					local gearHint = mkLabel(panel, note or string.format("명성 %d · 장착 %d/%d · 원하는 물건만 구매", view.player.fame, equipped, gear.slots),
+						16, Color3.fromRGB(235, 217, 177), true)
+					gearHint.Position, gearHint.Size, gearHint.ZIndex = UDim2.fromScale(0.047, 0.243), UDim2.fromScale(0.90, 0.10), 73
+					gearHint.TextScaled = true
+					local shelf = Instance.new("ScrollingFrame")
+					shelf.Name = "GearShopItems"
+					shelf.Position, shelf.Size = UDim2.fromScale(0.043, 0.352), UDim2.fromScale(0.914, 0.62)
+					shelf.ZIndex, shelf.BackgroundTransparency, shelf.BorderSizePixel, shelf.ScrollBarThickness = 73, 1, 0, 5
+					shelf.CanvasSize, shelf.AutomaticCanvasSize = UDim2.new(), Enum.AutomaticSize.Y
+					shelf.Parent = panel
+					local list = Instance.new("UIListLayout")
+					list.Padding, list.Parent = UDim.new(0, 6), shelf
+					local icons = {
+						sextant = { "Relics", "compass-base" }, brass_telescope = { "Relics", "magnifying-glass" }, ledger = { "Relics", "journal-closed" },
+						medicine_chest = { "Cargo", "mortar" }, lucky_charm = { "Cargo", "gem-medium" }, naval_chart = { "Relics", "map-rolled" },
+					}
+					for _, item in gear.list do
+						local free = equipped < gear.slots
+						local fameOK, moneyOK = view.player.fame >= item.minFame, balance >= item.price
+						local can = if item.owned then item.equipped or free else fameOK and moneyOK
+						local verb = if item.equipped then "해제" elseif item.owned then (if free then "장착" else "빈칸 없음")
+							elseif not fameOK then "명성 부족" elseif not moneyOK then "잔액 부족" elseif free then "구매·장착" else "구매"
+						local status = if item.equipped then "장착 중" elseif item.owned then "보유 중"
+							else string.format("%s코인 · 명성 %d", H.commas(item.price), item.minFame)
+						local row = mkRow(shelf, item.name .. "  ·  " .. status, item.summary, {
+							{ text = verb, color = if item.equipped then COLORS.leather elseif item.owned then COLORS.green else COLORS.gold,
+								enabled = can, onClick = function()
+									local result = request(if item.owned then "ToggleGear" else "BuyGear", { gearId = item.id })
+									if result then draw(if result.ok then nil else result.message) end
+								end },
+						}, 66)
+						local art = icons[item.id]
+						if art then withIcon(row, art[1], art[2], nil, 40) end
+					end
+					return
+				end
+				for index, spec in { { "tavern", "기본 상자" }, { "practice", "연습 보상" }, { "duel", "대결 보상" } } do
 					local here = spec[1]
 					local tab = mkButton(panel, spec[2], if source == here then COLORS.gold else COLORS.leather,
-						UDim2.fromScale(0.29, 0.105), function()
+						UDim2.fromScale(0.29, 0.081), function()
 							if busy then return end
 							source, selected = here, nil
 							draw()
 						end, true, source == here)
-					tab.Position, tab.TextScaled = UDim2.fromScale(0.045 + (index - 1) * 0.305, 0.155), true
+					tab.Position, tab.TextScaled = UDim2.fromScale(0.045 + (index - 1) * 0.305, 0.253), true
 				end
 				local info = if offer then string.format("기본 카드 %d장 중 한 장만 선택 · 나머지는 받지 않아요", #offer.ids)
 					elseif source == "duel" then string.format("실제 판승 %d / %d · 오늘 남은 보상 %d회",
@@ -4191,7 +4243,7 @@ do
 					elseif source == "practice" then (if bookOf().practiceDone and not ledger.practiceCredit then "첫 승리 보상을 이미 받았어요" else "첫 승리 한 번만 기본 카드 한 장을 선택해요")
 					else string.format("%d코인 · 기본 카드 최대 3장 중 한 장 선택", ledger.price or 180)
 				local status = mkLabel(panel, note or info, 16, Color3.fromRGB(235, 217, 177), true)
-				status.Position, status.Size = UDim2.fromScale(0.04, 0.268), UDim2.fromScale(0.92, 0.105)
+				status.Position, status.Size = UDim2.fromScale(0.04, 0.34), UDim2.fromScale(0.92, 0.087)
 				status.TextScaled, status.ZIndex = true, 72
 				if offer then
 					local count = #offer.ids
@@ -4202,8 +4254,8 @@ do
 						local artId = key and AssetIds[key]
 						local isSelected = selected == id
 						local pick = mkButton(panel, "", if isSelected then COLORS.gold else COLORS.leather,
-							UDim2.fromScale(0.275, 0.44), function() if not busy then selected = id; draw() end end, true, isSelected)
-						pick.Position = UDim2.fromScale(0.5 + (index - (count + 1) * 0.5) * 0.305 - 0.1375, 0.383)
+							UDim2.fromScale(0.275, 0.387), function() if not busy then selected = id; draw() end end, true, isSelected)
+						pick.Position = UDim2.fromScale(0.5 + (index - (count + 1) * 0.5) * 0.305 - 0.1375, 0.436)
 						if artId then
 							local art = Instance.new("ImageLabel")
 							art.Size, art.Position = UDim2.fromScale(0.92, 0.70), UDim2.fromScale(0.04, 0.02)
@@ -4242,7 +4294,7 @@ do
 					local chest = AssetIds["CardArt/ui_chest_common"]
 					if chest then
 						local art = Instance.new("ImageLabel")
-						art.AnchorPoint, art.Position, art.Size = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.377), UDim2.fromScale(0.55, 0.46)
+						art.AnchorPoint, art.Position, art.Size = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.417), UDim2.fromScale(0.57, 0.416)
 						art.BackgroundTransparency, art.ZIndex, art.ScaleType = 1, 73, Enum.ScaleType.Fit
 						art.Image = "rbxassetid://" .. tostring(chest)
 						art.ImageRectOffset, art.ImageRectSize = Vector2.new(0, 268), Vector2.new(256, 256)
@@ -4415,10 +4467,11 @@ do
 			end,
 		})
 	end
-	function H.openCardBox()
+	function H.openShipShop(initialSource)
 		H.openDeck(true, "collection")
-		if H.openCardRoutine then H.openCardRoutine("tavern") end
+		if H.openCardRoutine then H.openCardRoutine(initialSource or "tavern") end
 	end
+	function H.openCardBox() H.openShipShop("tavern") end
 	deckBtn.Activated:Connect(function()
 		Sfx.play("sfx_click")
 		-- 내 카드 아이콘은 선장실 카드 구역만 연다. 수집책·덱은 구역 안의 기존 버튼에서 선택한다.
@@ -9161,7 +9214,7 @@ function RENDERERS.status()
 			if g.owned then
 				btn = { text = if g.equipped then "해제" elseif freeSlot then "장착" else "빈칸 없음", color = if g.equipped then COLORS.red elseif freeSlot then COLORS.green else COLORS.grey, enabled = g.equipped or freeSlot, onClick = function() call("ToggleGear", { gearId = g.id }) end }
 			else
-				btn = { text = if canBuy then (if freeSlot then "구매·장착" else "구매") elseif not okFame then "명성 부족" else "자금 부족", color = if canBuy then COLORS.gold else COLORS.grey, enabled = canBuy, onClick = function() call("BuyGear", { gearId = g.id }) end }
+				btn = { text = if canBuy then (if freeSlot then "구매·장착" else "구매") elseif not okFame then "명성 부족" else "자금 부족", color = if canBuy then COLORS.gold else COLORS.grey, enabled = canBuy, onClick = function() H.openShipShop("gear") end }
 			end
 			local expanded = H.gearSelectedId == g.id
 			local status = if g.equipped then "장착 중" elseif g.owned then (if equippedCount >= view.gear.slots then "장착칸 가득 참" else "장착 가능") elseif view.player.fame < g.minFame then "명성 잠김" elseif view.player.coins < g.price then "자금 부족" else "구매 가능"
