@@ -14471,9 +14471,9 @@ do
 						-- [연출씬] 목적지 항로·분위기·길이·수락 도장
 						portId = sc.portId, mood = sc.mood, long = sc.long == true, questKind = sc.kind,
 						lines = if isChron then sc.lines else sentences(tostring(sc.text or "")),
-						choices = { { text = if isChron then "기록을 마친다" elseif isStart then "알겠다, 맡아 보자" else "마음에 새긴다", index = 1 } },
+						choices = { { text = if isChron then "기록을 마친다" elseif isStart then "의뢰 확인" else "일지에 기록", index = 1 } },
 						submit = function()
-							return { ok = true, message = if isChron then (tostring(sc.summary or "") .. "\n(서재에서 관찰 노트로 논문을 쓸 수 있어요)") elseif isStart then (tostring(sc.summary or "") .. "\n(저널에서 진행 상황을 볼 수 있어요)") else "이야기를 일지에 적었다. (저널에서 다시 읽을 수 있어요)" }
+							return { ok = true, message = if isChron then (tostring(sc.summary or "") .. "\n(서재에서 관찰 노트로 논문을 쓸 수 있어요)") elseif isStart then ("목표: " .. tostring(sc.summary or "")) else "의뢰 일지에 기록했어요." }
 						end,
 					})
 					if not ok then warn("[Game] 이야기 재생 오류:", err) end
@@ -18235,7 +18235,7 @@ do
 			table.insert(lines, { speaker = talk.name, role = talk.role, talk = talk, text = b.text, narration = not b.quote })
 		end
 		local extra = q.story2
-		if extra and extra.speaker and extra.line then
+		if extra and extra.speaker and extra.line and not string.find(tostring(q.story or ""), tostring(extra.line), 1, true) then
 			table.insert(lines, { speaker = extra.speaker, role = talk.role, talk = { name = extra.speaker, key = talk.key }, text = "\"" .. tostring(extra.line) .. "\"" })
 		end
 		-- [선장의 대답] 의뢰마다 선장이 한마디 받아친다(종류별 3가지 중 의뢰 id로 고정 선택 → 같은 의뢰는 늘 같은 대사).
@@ -18260,7 +18260,7 @@ do
 		local step = H.nextStep and H.nextStep(q.id)
 		local todo = if step and step.quest and step.quest.id == q.id then step.text else q.summary
 		table.insert(lines, { speaker = talk.name, role = talk.role, talk = talk,
-			text = (if q.problem then "왜? " .. tostring(q.problem) .. "\n" else "") .. "▶ 할 일: " .. tostring(todo) .. (if q.result then "\n✦ 하면: " .. tostring(q.result) else "") })
+			text = "의뢰 목표: " .. tostring(todo), narration = true })
 		return lines
 	end
 
