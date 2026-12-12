@@ -331,6 +331,76 @@ return function(D, S)
 		return offer
 	end
 
+	-- 개인이 납부한 실제 항구 투자와 기존 유료 치안 순찰만 근거로 삼는다.
+	local function courtMerit(state, nationId)
+		local paid, patrolled = 0, false
+		for portId, amount in state.harborPaid or {} do
+			local port = D.Ports.Ports[portId]
+			if port and port.country == nationId then paid += amount end
+		end
+		for portId, order in state.order or {} do
+			local port = D.Ports.Ports[portId]
+			if port and port.country == nationId and (order.patrolDay or -1) >= 0 then patrolled = true; break end
+		end
+		return paid, patrolled
+	end
+
+	local TITLE_INVESTMENT = { 300, 1000, 3000, 10000 }
+	local function courtTitle(state)
+		local place = D.Ports.Ports[state.portId]
+		local upcoming = F.TITLES[state.title + 1]
+		if not (place and upcoming and hasHere(state, "palace")) then return nil end
+		local minimum = TITLE_INVESTMENT[state.title + 1]
+		local investment, patrolled = courtMerit(state, place.country)
+		local merit = investment >= minimum or (state.title == 0 and patrolled)
+		return { fame = state.fame, fameNeed = upcoming.fame, investment = investment, investmentNeed = minimum,
+			patrolAccepted = state.title == 0, patrolled = patrolled, merit = merit, can = merit or state.fame >= upcoming.fame }
+	end
+
+	local function courtLetter(state, quest, hereOnly)
+		local letter = quest and quest.courtLetter
+		if not letter or not quest.portId or (hereOnly and (state.portId ~= quest.portId or not hasHere(state, "palace"))) then return nil end
+		local port = D.Ports.Ports[quest.portId]
+		if not port or not D.PortEras.isOpen(quest.portId, S.State.year(state)) then return nil end
+		local phase
+		if state.quests.done[quest.id] then phase = "done"
+		elseif state.story[letter.legacyId] == 1 then phase = "legacy"
+		elseif state.quests.active[quest.id] then phase = if state.quests.active[quest.id].delivered >= quest.amount then "report" else "survey"
+		elseif state.storySeen["court_invite:" .. quest.id] or (state.fame >= letter.fame and courtMerit(state, port.country) >= letter.investment) then phase = "letter"
+		else return nil end
+		return {
+			id = quest.id, name = quest.name, phase = phase, port = port.name, portId = port.id, siteId = quest.exploreSite,
+			summary = quest.summary, text = quest.story, marks = "게임 속 창작 의뢰", rewardCoins = quest.rewardCoins,
+			rewardCardId = quest.rewardCardId, contribution = courtMerit(state, port.country),
+			fame = state.fame, fameNeed = letter.fame, contributionNeed = letter.investment,
+		}
+	end
+
+	local COURT_ID = "q_royal_sound_survey"
+	local function courtCurrent(state, hereOnly)
+		return courtLetter(state, D.Quests.ById[COURT_ID], hereOnly)
+	end
+
+	local function courtMail(state)
+		local letter = courtCurrent(state, false)
+		if not letter or letter.phase ~= "letter" then return nil end
+		return {
+			from = F.palaceName(letter.portId), coins = 0, system = true,
+			text = letter.text,
+			document = { kind = "court", id = letter.id, portId = letter.portId, subject = letter.name, mark = letter.marks },
+		}
+	end
+
+	local function courtInviteNew(state, msgs)
+		local notice = "court_invite:" .. COURT_ID
+		if state.storySeen[notice] then return false end
+		local offer = courtCurrent(state, false)
+		if not offer or offer.phase ~= "letter" then return false end
+		state.storySeen[notice] = true -- 자격 확인 후 받은 서신은 재접속이나 명성 하락으로 사라지지 않는다.
+		table.insert(msgs, string.format("[%s 왕궁 서신] 현지 실적이 확인됐습니다. 왕궁에서 봉인 서신을 확인해 주세요.", offer.port))
+		return true
+	end
+
 	local function titleBonus(state)
 		return state.title * F.TITLE_SELL_BONUS
 	end
@@ -343,8 +413,9 @@ return function(D, S)
 		if not nextTitle then
 			return false, "이미 최고 작위예요"
 		end
-		if state.fame < nextTitle.fame then
-			return false, string.format("명성 %d이 필요해요 (지금 %d)", nextTitle.fame, state.fame)
+		local qualification = courtTitle(state)
+		if not qualification or not qualification.can then
+			return false, string.format("명성 %d 또는 이 나라의 실제 공헌 중 하나를 먼저 충족해 주세요.", nextTitle.fame)
 		end
 		state.title += 1
 		state.coins += nextTitle.coins
@@ -358,6 +429,11 @@ return function(D, S)
 		offers = offers,
 		contractExpired = contractExpired,
 		titleBonus = titleBonus,
+		courtTitle = courtTitle,
+		courtLetter = courtLetter,
+		courtCurrent = courtCurrent,
+		courtMail = courtMail,
+		courtInviteNew = courtInviteNew,
 		royalGrantOffer = royalGrantOffer,
 		prepareRoyalGrant = prepareRoyalGrant,
 		insurancePrice = insurancePrice,

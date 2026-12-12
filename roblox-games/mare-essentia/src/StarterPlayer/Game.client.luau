@@ -5708,6 +5708,9 @@ local function call(action, payload, harborFieldSite)
 			snd = "sfx_horn" -- 수동 출항 효과음은 이벤트가 끝난 후 sail()에서 재생
 		elseif action == "PlayStory" then
 			snd = "sfx_bell" -- 이야기의 시작을 알리는 종
+		elseif action == "CourtReport" then
+			snd = "sfx_contract_stamp"
+			task.delay(0.16, Sfx.play, "sfx_coin_pouch", 0.54)
 		elseif action == "Claim" or action == "TurnIn" then
 			snd = "sfx_quest_reward" -- 퀘스트 완료
 			task.delay(0.9, Sfx.play, "sfx_quest_book_close", 0.7) -- 의뢰 장부를 덮는 소리
@@ -8719,6 +8722,30 @@ function H.openRoyalGrant()
 	end
 end
 
+function H.showCourtStory(letter)
+	H.courtLetterOpen = letter.id
+	render()
+	if H.playQuestScenes and H.courtStoryShown ~= letter.id and not H.sceneBusy and not inField then
+		H.courtStoryShown = letter.id
+		H.playQuestScenes({{ kind = "start", questId = letter.id, name = letter.name, text = letter.text,
+			summary = letter.summary, portId = letter.portId, portName = letter.port }})
+	end
+end
+
+H.mailDocumentActions = H.mailDocumentActions or {}
+H.mailDocumentActions.court = function(doc)
+	if not view or not view.player or not PortData.Ports[doc.portId] then return end
+	if view.player.portId == doc.portId then
+		local letter = view.palace and view.palace.courtLetter
+		if not letter or letter.id ~= doc.id then return end
+		openTab("harbor", nil, nil, "court", true)
+		if letter.phase == "letter" then H.showCourtStory(letter) end
+	else
+		H.selectedMapPort = doc.portId
+		openTab("map", nil, nil, nil, true)
+	end
+end
+
 local intelName
 local addRumorPanel
 local RENDERERS: { [string]: any } = {}
@@ -9116,11 +9143,44 @@ function RENDERERS.harbor()
 	end
 
 	end
-	if page == "build" then
+	if page == "court" then
 	if fac.palace then
 		local pl = view.palace
-		section(pl.name)
+		section(pl.name .. " · 의뢰")
+		local letter = pl.courtLetter
+		if letter then
+			add(function()
+				local phase = letter.phase
+				if phase == "letter" and H.courtLetterOpen ~= letter.id then
+					return mkRow(content, "봉인 서신", "왕실 서기관이 직접 보낸 비공개 이야기입니다.", {
+						{ text = "이야기 보기", color = COLORS.gold, onClick = function() H.showCourtStory(letter) end },
+					}, 68)
+				elseif phase == "letter" or phase == "survey" then
+					local matching
+					for _, site in view.sites or {} do
+						if site.id == letter.siteId and site.courtSurvey and site.courtSurvey.id == letter.id then matching = site; break end
+					end
+					local blocked = matching and matching.courtSurvey.locked
+					local detail = if not matching then "왕궁 의뢰의 현장 정보를 다시 확인해 주세요." elseif blocked then blocked else letter.summary
+					if phase == "letter" then detail = letter.text .. "\n" .. detail end
+					return mkRow(content, letter.name .. " · " .. letter.marks, detail, {
+						{ text = "현장으로", color = COLORS.gold, enabled = matching ~= nil and not blocked,
+							onClick = function() if matching then H.startField(matching, nil, nil, matching.courtSurvey) end end },
+					}, if phase == "letter" then 116 else 74)
+				elseif phase == "report" then
+					return mkRow(content, letter.name, "최종 구역 귀환 확인 · 서기관에게 기록을 제출하세요", {
+						{ text = "왕궁 보고", color = COLORS.gold, onClick = function() call("CourtReport", { questId = letter.id }) end },
+					}, 74)
+				end
+				return mkRow(content, letter.name, if phase == "legacy" then "이전 왕궁 기록 · 정식 완료" else "왕궁 보고 완료", nil, 58)
+			end)
+		else
+			add(function() return mkLabel(content, "현재 도착한 별도 서신이 없습니다.", 14, INK, false) end)
+		end
+		section("정식 알현")
+		local function addRoyalGrantLedger()
 		if pl.grant then
+			section("후원 장부")
 			add(function()
 				local g = pl.grant
 				local info = if g.status == "received" then H.commas(g.amount) .. "코인 수령 완료"
@@ -9132,21 +9192,35 @@ function RENDERERS.harbor()
 				}, 68)
 			end)
 		end
+		end
 		add(function()
-			local t = if pl.nextTitle then string.format("다음 작위 '%s': 명성 %d 필요 (보상 %d코인)", pl.nextTitle, pl.nextFame, pl.nextCoins) else "최고 작위를 받았어요"
+			local t = if pl.nextTitle then string.format("다음 작위: %s · 알현 보상 %d코인", pl.nextTitle, pl.nextCoins) else "최고 작위를 받았어요"
 			local royal = if pl.royalTier then string.format("\n왕궁 구역 %d단계 / 도시 %d단계 · 일반 항구보다 필지 %.2f배", pl.royalTier, pl.cityTier, pl.royalPlotScale) else ""
 			local population = if pl.worldPopulation then string.format("\n세계경제 실제 인구: %d명 · 왕궁 주변 시설은 발전도·번영에 따라 변함", pl.worldPopulation) else ""
 			return mkLabel(content, string.format("현재 작위: %s\n%s%s%s", pl.title or "없음", t, royal, population), 13, COLORS.text, false)
 		end)
-		if pl.nextTitle then
+		if pl.nextTitle and pl.courtTitle then
 			add(function()
-				return mkRow(content, "알현하기", "명성이 충분하면 작위를 받아요", {
-					{ text = "알현", color = COLORS.gold, onClick = function() call("Audience", {}) end },
-				}, 52)
+				local t = pl.courtTitle
+				local rule = string.format("명성 %d/%d 또는 현지 항구 투자 %s/%s코인", t.fame, t.fameNeed, H.commas(t.investment), H.commas(t.investmentNeed))
+				if t.patrolAccepted then rule ..= if t.patrolled then "\n현지 치안 순찰 인정" else "\n첫 작위에는 현지 치안 순찰도 인정" end
+				return mkRow(content, pl.nextTitle .. " · 정식 알현", rule, {
+					{ text = "알현", color = COLORS.gold, enabled = t.can, onClick = function() call("Audience", {}) end },
+				}, 74)
 			end)
 		end
+		addRoyalGrantLedger()
+	end
 	end
 
+	if page == "build" then
+	if fac.palace and view.palace then
+		add(function()
+			return mkRow(content, view.palace.name, "왕궁 의뢰 · 정식 알현 · 후원 장부", {
+				{ text = "왕궁", color = COLORS.gold, onClick = function() H.harborPage = "court"; content.CanvasPosition = Vector2.zero; render() end },
+			}, 58)
+		end)
+	end
 	if view.portBuildings then
 		section("항구 건물 계통 (상인 조합소에서 은행까지, 항구도 단계마다 발전해요)")
 		for _, ch in view.portBuildings do
@@ -13593,7 +13667,7 @@ function openYardHall()
 end
 H.yardHall = openYardHall
 
-function H.startField(s, acquisition, storyReturn)
+function H.startField(s, acquisition, storyReturn, court)
 	local returnToStory = acquisition or storyReturn
 	-- [입장 추적] 입력 전달 여부와 실제 지상맵 생성 단계를 별도로 검증한다(저장/보상과 무관).
 	workspace:SetAttribute("FieldEntryAttempt", tostring(s.id))
@@ -13603,7 +13677,12 @@ function H.startField(s, acquisition, storyReturn)
 		return
 	end
 	-- [입장 규칙] 지역·모험 레벨·잔여 발견물은 기존 서버 기준을 그대로 따른다.
-	if not acquisition and (not s.unlocked or (s.left or 0) <= 0) then
+	if court and (court.locked or not s.courtSurvey or s.courtSurvey.id ~= court.id) then
+		message, messageOk = court.locked or "현재 왕궁 의뢰의 정확한 현장을 다시 확인해 주세요", false
+		render()
+		return
+	end
+	if not acquisition and not court and (not s.unlocked or (s.left or 0) <= 0) then
 		message = if (s.left or 0) <= 0 then "이미 조사를 마친 탐험지예요" else string.format("모험 Lv.%d부터 입장할 수 있어요", s.minLevel)
 		messageOk = false
 		render()
@@ -13694,7 +13773,8 @@ function H.startField(s, acquisition, storyReturn)
 			exactQuest=q
 		end
 	end
-	local beginResult=call("FieldPracticeBegin",{siteId=s.id,cardAcquisitionId=acquisition and acquisition.id,storyQuestId=exactQuest and exactQuest.id,storyClueId=exactClue and exactClue.id})
+	local beginResult=if court then call("FieldPracticeBegin",{siteId=s.id,courtSurveyId=court.id})
+		else call("FieldPracticeBegin",{siteId=s.id,cardAcquisitionId=acquisition and acquisition.id,storyQuestId=exactQuest and exactQuest.id,storyClueId=exactClue and exactClue.id})
 	local fieldRunId = beginResult and beginResult.fieldRunId
 	local practiceAllowed = beginResult ~= nil and beginResult.ok == true and type(fieldRunId) == "number"
 	if not practiceAllowed then
@@ -13723,7 +13803,7 @@ function H.startField(s, acquisition, storyReturn)
 			s.fieldStory={questId=q.id,cardId=q.cardId,name=q.name,lead=q.leadSource or "현장 기록",problem=q.problem or q.story or q.summary}
 		end
 	end
-	local activeField = acquisition and s.cardAcquisitions and s.cardAcquisitions[acquisition.id]
+	local activeField = if court then s.courtSurvey else (acquisition and s.cardAcquisitions and s.cardAcquisitions[acquisition.id])
 	if activeField then
 		s = table.clone(s)
 		s.observableCards, s.fieldStory, s.fieldCheckpoint = {activeField.observation}, nil, nil
@@ -13737,7 +13817,7 @@ function H.startField(s, acquisition, storyReturn)
 		for i, site in sites do
 			if site.id == s.id then index = i; break end
 		end
-		if index and not returnToStory then
+		if index and not returnToStory and not court then
 			for _, direction in { -1, 1 } do
 				local i = index + direction
 				while i >= 1 and i <= #sites do
@@ -13802,7 +13882,12 @@ function H.startField(s, acquisition, storyReturn)
 			end
 			if result == "clear" then
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
-				local settled = call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId then nil else s.name)
+				local settled = if court then call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
+					else call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId then nil else s.name)
+				if court then
+					openTab("harbor", nil, nil, "court", true)
+					return
+				end
 				if returnToStory then
 					task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id)
 					return
@@ -13846,7 +13931,8 @@ function H.startField(s, acquisition, storyReturn)
 			else
 				message = if result == "defeat" then "탐험에서 패배했어요. 저장된 구역부터 재도전할 수 있어요" else "항구로 돌아왔어요. 저장된 구역부터 이어갈 수 있어요"
 				-- 미완료 보스는 중간 체력을 복원하지 않는다. 완료 구역은 기존 서버 기록을 유지한다.
-				if s.minLevel >= 3 then message ..= " · 미완료 두목은 만피로 재시작" end
+				if court then message = "왕궁 의뢰는 완료하지 않았어요. 현장에 다시 입장해 주세요."
+				elseif s.minLevel >= 3 then message ..= " · 미완료 두목은 만피로 재시작" end
 				messageOk = false
 				render()
 				if returnToStory then task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id) end
@@ -26325,12 +26411,8 @@ syncScene = function()
 	}, function(tab, facility)
 		-- [방문 단일화] 건물·HUD 이동은 동일한 탭 함수를 사용한다. 건물명만 UI에 전달한다.
 		local court = view and view.palace
-		if tab == "harbor" and court and court.grant and facility == court.name then
-			openTab(tab, nil, facility, "build", true)
-			if court.grant.status == "available" and H.royalGrantVisitYear ~= court.grant.year then
-				H.royalGrantVisitYear = court.grant.year
-				H.openRoyalGrant()
-			end
+		if tab == "harbor" and court and facility == court.name then
+			openTab(tab, nil, facility, "court", true)
 		elseif TAB_NAME[tab] then
 			openTab(tab, nil, facility)
 		end
@@ -28281,22 +28363,28 @@ function H.openCabin()
 	dim.BorderSizePixel = 0
 	dim.Active = true
 	dim.Parent = g
+	-- Keep the controls outside the vertical scroll while using the same pointer coordinate space.
+	local inset = game:GetService("GuiService"):GetGuiInset()
+	local safeTop = math.max(0, inset.Y)
+	local viewport = mkBox(g, UDim2.fromOffset(0, safeTop), UDim2.new(1, 0, 1, -safeTop), COLORS.cover)
+	viewport.Name = "CabinSafeViewport"
+	viewport.ClipsDescendants = true
+	local header = mkBox(viewport, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, 0), COLORS.paper)
+	header.Name = "CabinFixedHeader"
+	header.ZIndex = 3
+	corner(header, 6)
 	local root = Instance.new("ScrollingFrame")
 	root.Active = true
 	root.ZIndex = 2
 	root.VerticalScrollBarInset = Enum.ScrollBarInset.Always
-	root.AnchorPoint = Vector2.new(0.5, 0.5)
-	-- Keep the cabin controls below Roblox's own top bar without moving pointer coordinates.
-	local inset = game:GetService("GuiService"):GetGuiInset()
-	local safeTop = math.max(0, inset.Y - 8)
-	root.Position = UDim2.new(0.5, 0, 0.5, math.ceil(safeTop * 0.5))
-	root.Size = UDim2.new(1, 0, 1, -safeTop)
+	root.Name = "CabinScrollBody"
+	root.ClipsDescendants = true
 	root.BackgroundColor3 = COLORS.cover
 	root.BorderSizePixel = 0
 	root.ScrollingDirection = Enum.ScrollingDirection.Y
 	root.ScrollBarThickness = 4
 	root.CanvasSize = UDim2.new()
-	root.Parent = g
+	root.Parent = viewport
 	local selected = H.cabinInitialMember -- 눌러서 고른 동료 id
 	local pendingStation = H.cabinInitialStation
 	local autoPreview = H.cabinInitialAuto == true
@@ -28484,18 +28572,21 @@ function H.openCabin()
 	end)
 
 	build = function()
-		if not g.Parent or not view or not view.ship or not view.companions or root.AbsoluteSize.X <= 0 then
+		if not g.Parent or not view or not view.ship or not view.companions or viewport.AbsoluteSize.X <= 0 or viewport.AbsoluteSize.Y <= 0 then
 			return
 		end
 		for _, ch in root:GetChildren() do
 			ch:Destroy()
 		end
+		for _, ch in header:GetChildren() do
+			if ch:IsA("GuiObject") then ch:Destroy() end
+		end
 		slotFrames = {}
 		local v = view.companions
 		local sh = view.ship
-		local W = root.AbsoluteSize.X
-		local landscape = W > root.AbsoluteSize.Y
-		local compact = landscape and root.AbsoluteSize.Y < 540
+		local W, height = viewport.AbsoluteSize.X, viewport.AbsoluteSize.Y
+		local landscape = W > height
+		local compact = landscape and height < 540
 		local firstLesson = false
 		if guideQuestId == "intro_tavern_2" then
 			for _, quest in (view.quests and view.quests.active) or {} do
@@ -28505,9 +28596,12 @@ function H.openCabin()
 				for _,q in (view.quests and view.quests.available) or {} do if q.id==guideQuestId then firstLesson=true; break end end
 			end
 		end
-		local boxSecondRow = compact and W < 525 and not firstLesson
+		local boxSecondRow = compact and W < 435 and not firstLesson
 		local headerHeight = if compact then (if boxSecondRow then 100 else 57) else 110
-		local mapY = headerHeight + 16 + (if firstLesson then 52 else 0)
+		local headerBlockH = headerHeight + (if firstLesson then 52 else 0)
+		local bodyTop, mapY = headerBlockH + 12, 4
+		header.Size = UDim2.new(1, -16, 0, headerBlockH)
+		root.Position, root.Size = UDim2.fromOffset(0, bodyTop), UDim2.new(1, 0, 1, -bodyTop)
 		root.ScrollingEnabled = not (drag and drag.armed and (drag.moved or drag.input.UserInputType == Enum.UserInputType.Touch))
 		local jobs = require(Shared:WaitForChild("JobSkills"))
 		local members, currentSeats, currentSeatIds, supportOrder = {}, {}, {}, {}
@@ -28544,13 +28638,12 @@ function H.openCabin()
 		local preview = if autoPreview and recommendation then recommendation.changes else nil
 
 		-- 윗줄
-		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, headerHeight + (if firstLesson then 52 else 0)), COLORS.paper)
-		corner(top, 6)
+		local top = header
 		local title = mkLabel(top, "선장실 · " .. sh.name, 19, Color3.fromRGB(50, 36, 24), true)
 		title.Position = UDim2.fromOffset(12, 6)
 		local titleInset = if compact and not boxSecondRow and not firstLesson then -296 else -184
 		title.Size = UDim2.new(1, titleInset, 0, 24)
-		title.AutomaticSize = Enum.AutomaticSize.None
+		title.AutomaticSize, title.TextTruncate = Enum.AutomaticSize.None, Enum.TextTruncate.AtEnd
 		local hint = mkLabel(top, string.format("배치 %d/%d · 적합 %d", filled, #v.stations, matched), 13, Color3.fromRGB(90, 70, 50), true)
 		hint.Position = UDim2.fromOffset(12, 32)
 		hint.Size = UDim2.new(1, titleInset, 0, 20)
@@ -28567,8 +28660,7 @@ function H.openCabin()
 		closeBtn.Position = UDim2.new(1, -8, 0, 29)
 		local function goCardBox() close(); H.openShipShop("gear") end
 		local actions = {
-			{ "해도 탁자", function() close(); openTab("quest") end },
-			{ "내 이야기", function() close(); if H.openStoryBook then H.openStoryBook() end end },
+			{ "이야기", function() close(); H.openCardAcquisition() end },
 			{ "동료 대화", function() H.openCabinTalk() end },
 		}
 		if not compact then
@@ -28603,15 +28695,24 @@ function H.openCabin()
 		-- 큰 배 그림 하나가 유일한 직책판이다. 보직 좌표는 화면이 아니라 원본 그림의 좌표다.
 		local data = require(Shared:WaitForChild("CabinStations"))
 		local shipDef = ShipsData.Ships[sh.id] or {}
-		local points = data.posts(shipDef)
+		local asset = if not shipDef.steam and not shipDef.rowed and (sh.id == "caravel" or sh.id == "galleon" or sh.id == "fluyt" or sh.id == "frigate") then AssetIds["CardArt/ui_cabin_broadside"] else nil
+		local points = data.posts(shipDef, asset ~= nil)
 		local deckColor, seamColor = Color3.fromRGB(12, 29, 42), Color3.fromRGB(168, 124, 68)
-		local mapW = math.max(196, math.floor(W - 20))
-		local artW = math.floor(mapW * 0.94)
-		local artH = math.round(artW * 9 / 16) -- the registered cutaway is 1024 × 576
-		local artX = math.floor((mapW - artW) * 0.5)
-		local boardTitleH, unassignedH = 29, 78
+		local mapW = math.max(1, math.floor(W - 20))
+		local sideRoster = landscape and W >= 435
+		local railW = if sideRoster then math.clamp(math.floor(W * 0.18), 86, 168) else 0
+		local railGap = if sideRoster then 12 else 0
+		local boardTitleH, unassignedH, footerH = 27, (if sideRoster then 0 else 78), 34
 		local artY = boardTitleH + unassignedH
-		local mapH = artY + artH + 48
+		local widthBudget = math.max(1, mapW - 20 - railW - railGap)
+		-- Prefer one whole view; on unusually short screens retain readable crew targets and let the body scroll.
+		local heightBudget = height - bodyTop - mapY - artY - footerH - 6
+		local artW = math.min(widthBudget, math.max(if landscape then 390 else math.min(360, widthBudget), math.floor(heightBudget * 16 / 9)))
+		local artH = math.round(artW * 9 / 16) -- exact aspect of the registered 1024 × 576 cutaway
+		local groupW = railW + railGap + artW
+		local groupX = math.floor((mapW - groupW) * 0.5)
+		local artX = groupX + railW + railGap
+		local mapH = artY + artH + footerH
 		local map = mkBox(root, UDim2.fromOffset(8, mapY), UDim2.fromOffset(mapW, mapH), deckColor)
 		map.Name = "CabinSideBlueprint"
 		corner(map, 9)
@@ -28620,7 +28721,7 @@ function H.openCabin()
 		border.Color, border.Thickness = seamColor, 1.3
 		border.Parent = map
 		local boardTitle = mkLabel(map, "선내 직책 배치", 16, COLORS.gold, true)
-		boardTitle.Position, boardTitle.Size = UDim2.fromOffset(artX, 4), UDim2.fromOffset(artW, 24)
+		boardTitle.Position, boardTitle.Size = UDim2.fromOffset(groupX, 2), UDim2.fromOffset(groupW, 24)
 		boardTitle.AutomaticSize = Enum.AutomaticSize.None
 		boardTitle.ZIndex = map.ZIndex + 2
 		local canvas = mkBox(map, UDim2.fromOffset(artX, artY), UDim2.fromOffset(artW, artH), Color3.fromRGB(9, 24, 36))
@@ -28628,7 +28729,6 @@ function H.openCabin()
 		canvas.ClipsDescendants = true
 		corner(canvas, 8)
 		canvas.ZIndex = map.ZIndex + 1
-		local asset = if not shipDef.steam and not shipDef.rowed and (sh.id == "caravel" or sh.id == "galleon" or sh.id == "fluyt" or sh.id == "frigate") then AssetIds["CardArt/ui_cabin_broadside"] else nil
 		if asset then
 			local image = Instance.new("ImageLabel")
 			image.Name = "BroadsideArt"
@@ -28734,25 +28834,35 @@ function H.openCabin()
 		for _, c in v.list do
 			if c.joined and not currentSeats[c.id] then table.insert(crew, c) end
 		end
-		local roster = mkBox(map, UDim2.fromOffset(artX, boardTitleH), UDim2.fromOffset(artW, unassignedH - 5), Color3.fromRGB(18, 37, 50))
+		local rosterW, rosterH = if sideRoster then railW else artW, if sideRoster then artH else unassignedH - 5
+		local roster = mkBox(map, UDim2.fromOffset(groupX, boardTitleH), UDim2.fromOffset(rosterW, rosterH), Color3.fromRGB(18, 37, 50))
 		roster.Name = "CabinCompanionRoster"
 		roster.ZIndex = map.ZIndex + 2
 		corner(roster, 6)
 		local rosterTile, rosterGap = 66, 6
-		local perPage = math.max(1, math.floor((artW - 90) / (rosterTile + rosterGap)))
+		local columns = if sideRoster then math.max(1, math.floor((railW - 10) / (rosterTile + rosterGap)))
+			else math.max(1, math.floor((artW - 90) / (rosterTile + rosterGap)))
+		local rows = if sideRoster then math.max(1, math.floor((rosterH - 70) / 70)) else 1
+		local perPage = columns * rows
 		local pages = math.max(1, math.ceil(#crew / perPage))
 		rosterPage = math.clamp(rosterPage, 1, pages)
 		if #crew == 0 then
-			caption(roster, if filled == 0 then "함께하는 동료가 없어요. 주점에서 동료를 만나 보세요." else "미배치 동료 없음",
+			local empty = caption(roster, if filled == 0 then "함께하는 동료가 없어요. 주점에서 동료를 만나 보세요." else "미배치 동료 없음",
 				13, COLORS.text, UDim2.fromOffset(6, 6), UDim2.new(1, -12, 1, -12))
+			empty.TextWrapped = sideRoster
 		else
-			local prompt = caption(roster, "미배치", 13, COLORS.gold, UDim2.fromOffset(3, 4), UDim2.fromOffset(46, 64))
+			local prompt = caption(roster, "미배치", 13, COLORS.gold,
+				if sideRoster then UDim2.fromOffset(0, 3) else UDim2.fromOffset(3, 4),
+				if sideRoster then UDim2.new(1, 0, 0, 21) else UDim2.fromOffset(46, 64))
 			prompt.Name = "CabinDragPrompt"
 		end
+		local rosterX = if sideRoster then math.floor((rosterW - columns * (rosterTile + rosterGap) + rosterGap) * 0.5) else 52
 		for i = 1, perPage do
 			local member = crew[(rosterPage - 1) * perPage + i]
 			if not member then break end
-			local tile, rim = token(roster, "CabinCompanion_" .. member.id, 52 + (i - 1) * (rosterTile + rosterGap), 4, rosterTile, 64,
+			local x, y = rosterX + (i - 1) % columns * (rosterTile + rosterGap),
+				(if sideRoster then 28 else 4) + math.floor((i - 1) / columns) * 70
+			local tile, rim = token(roster, "CabinCompanion_" .. member.id, x, y, rosterTile, 64,
 				if selected == member.id then Color3.fromRGB(107, 74, 36) else deckColor)
 			if selected == member.id then rim.Color, rim.Thickness = COLORS.gold, 2 end
 			tile:SetAttribute("FieldSupportOrder", supportOrder[member.id] or 0)
@@ -28767,13 +28877,13 @@ function H.openCabin()
 				build()
 			end, true)
 			more.Name = "CabinNextPortraitPage"
-			more.Position, more.ZIndex = UDim2.new(1, -47, 0, 13), roster.ZIndex + 4
+			more.Position, more.ZIndex = if sideRoster then UDim2.new(0.5, -22, 1, -47) else UDim2.new(1, -47, 0, 13), roster.ZIndex + 4
 		end
 
-		-- 작은 화면에서만 보직 카드가 겹치지 않도록 가장 가까운 빈 오프셋으로 옮긴다.
-		-- 원래 배 위의 고정된 좌표는 금빛 점과 짧은 선으로 남긴다.
-		local tileW = math.clamp(math.floor(artW * 0.118), 46, 104)
-		local tileH = math.clamp(math.floor(artW * 0.093), 46, 76)
+		-- The authored cutaway posts have their own clear space, even on a narrow viewport.
+		-- Only custom model schematics may move a tile away from its approximate marker.
+		local tileW = math.min(math.clamp(math.floor(artW * 0.118), 46, 104), math.max(1, math.floor(artW * 0.16)))
+		local tileH = math.min(math.clamp(math.floor(artW * 0.093), 46, 76), math.max(1, math.floor(artH * 0.21)))
 		local used = {}
 		local function tileAt(ax, ay)
 			local idealX, idealY = math.round(ax - tileW * 0.5), math.round(ay - tileH * 0.5)
@@ -28825,7 +28935,9 @@ function H.openCabin()
 		for i, st in v.stations do
 			local pt = points[st.id] or { 0.2 + 0.12 * (i - 1), 0.65, st.name }
 			local ax, ay = math.round(pt[1] * artW), math.round(pt[2] * artH)
-			local p = tileAt(ax, ay)
+			local fixed = asset ~= nil and points[st.id] ~= nil
+			local p = if fixed then Vector2.new(math.round(ax - tileW * 0.5), math.round(ay - tileH * 0.5)) else tileAt(ax, ay)
+			if fixed then table.insert(used, p) end
 			anchor(ax, ay, p)
 			local member = st.seatId and members[st.seatId]
 			local fits = selectedMember ~= nil and selectedMember.bestSeat == st.name
@@ -28862,7 +28974,7 @@ function H.openCabin()
 			elseif pendingStation then "배치할 동료 초상화를 누르세요"
 			else "초상을 길게 눌러 끌거나, 초상과 자리를 차례로 누르세요"
 		if location then footer ..= " · " .. location end
-		caption(map, footer, if compact then 12 else 13, COLORS.text, UDim2.fromOffset(artX, artY + artH + 7), UDim2.fromOffset(artW, 36))
+		caption(map, footer, if compact then 12 else 13, COLORS.text, UDim2.fromOffset(groupX, artY + artH + 3), UDim2.fromOffset(groupW, footerH - 4))
 		local summaryY = mapY + mapH + 8
 		recommendationY = summaryY
 		if compact then
@@ -29011,7 +29123,7 @@ function H.openCabin()
 			details.Position, details.Size = UDim2.fromOffset(10, 103), UDim2.new(1, -20, 0, 45)
 			details.AutomaticSize, details.TextWrapped = Enum.AutomaticSize.None, true
 		end
-		root.CanvasSize = UDim2.fromOffset(0, bodyY + shipHeight + 8)
+		root.CanvasSize = UDim2.fromOffset(0, bodyY + shipHeight + 14)
 		if revealRecommendation then
 			revealRecommendation = false
 			task.defer(function()
@@ -29019,11 +29131,7 @@ function H.openCabin()
 			end)
 		end
 	end
-	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		if root.AbsoluteSize.X > 0 then
-			build()
-		end
-	end)
+	viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(build)
 	H.cabinRefresh = build
 	build()
 end
@@ -29215,7 +29323,7 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	elseif tabId == "market" and table.find({ "guild", "board", "post", "news", "mail" }, sectionPage) then
 		H.marketPage = sectionPage
 		content.CanvasPosition = Vector2.zero
-	elseif tabId == "harbor" and table.find({ "overview", "finance", "build", "depart" }, sectionPage) then
+	elseif tabId == "harbor" and table.find({ "overview", "finance", "build", "depart", "court" }, sectionPage) then
 		H.harborPage = sectionPage
 		if view and view.player then H.harborPagePort = view.player.portId end
 		content.CanvasPosition = Vector2.zero
@@ -30309,11 +30417,13 @@ end
 				call("IntroCompanion", {})
 				return
 			end
-			openDlg({ speaker = who.name, role = who.role, music = "music_story_tavern", sting = "sfx_story_tavern", button = "함께 가자", companionId = who.id,
-				text = firstMateScenes[who.id] or ("(동료가 자리를 당겨 앉는다.) 항구 밖에서 배를 구하고 있어요. 제가 맡을 수 있는 일은 " .. who.role .. "입니다. 다음 포구까지 함께 가도 될까요?") },
+			openDlg({ speaker = who.name, role = who.role, music = "music_story_tavern", sting = "sfx_story_tavern",
+				button=if who.full then "주점에서 나중에 만나기" else "함께 가자",companionId = who.id,
+				text = if who.full then "배에 빈자리가 없군요. 자리를 만든 뒤 주점에 오세요. 그때도 대가는 받지 않을게요."
+					else firstMateScenes[who.id] or ("(동료가 자리를 당겨 앉는다.) 항구 밖에서 배를 구하고 있어요. 제가 맡을 수 있는 일은 " .. who.role .. "입니다. 다음 포구까지 함께 가도 될까요?") },
 				function()
 					local mine = dlg
-					local r = call("IntroCompanion", {})
+					local r = call("IntroCompanion", {deferCompanion=who.full==true})
 					-- [Studio 진단] 시작 안내가 동료 단계에서 멈추는 회차(44912240071 등)의 실제 서버 응답을 남긴다.
 					if game:GetService("RunService"):IsStudio() then
 						workspace:SetAttribute("IntroQACompanionReply", tostring(r and r.ok) .. "|" .. tostring(r and r.message))

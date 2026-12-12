@@ -139,6 +139,46 @@ local function addIcon(button: TextButton, key: string)
 end
 
 local FieldScene = {}
+
+-- Auxiliary controls share one arc. Keep the main attack and its hit box as the fixed reference.
+-- Very short landscape panels turn the top of the arc inwards to clear the top HUD.
+function FieldScene.rightActionArc(viewport, attackPosition, attackSize, visualMobile, compactTouch)
+	local short = viewport.Y < 330
+	local dodge = if compactTouch then MobileUI.DodgeCompact elseif visualMobile then (if short then 52 else MobileUI.DodgeNormal) else 70
+	local ultimate = if compactTouch or short then 50 elseif visualMobile then 58 else 64
+	local swap = if compactTouch or short then 44 elseif visualMobile then 46 else 50
+	local hitRadius = (attackSize + 20) * 0.5
+	local right = -attackPosition.X.Offset
+	local xDodge = math.max(0, math.min(18, right - math.ceil(dodge * 0.57) - 5))
+	local xUltimate = math.max(0, math.min(5, right - math.ceil(ultimate * 0.55) - 5))
+	local xSwap = -42
+	local yDodge = -math.ceil(hitRadius + dodge * 0.5 + 8)
+	local yUltimate = yDodge - math.ceil((dodge + ultimate) * 0.5 + 9)
+	local ySwap = yUltimate - math.ceil((ultimate + swap) * 0.5 + 8)
+	if viewport.Y + attackPosition.Y.Offset + ySwap - swap * 0.5 < 64 then
+		-- Use horizontal clearance for the small top button before tightening the other two.
+		xSwap = xUltimate - math.ceil((ultimate + swap) * 0.5 + 10)
+		ySwap = yUltimate - math.ceil(swap * 0.72)
+	end
+	if viewport.Y + attackPosition.Y.Offset + ySwap - swap * 0.5 < 58 then
+		xUltimate = xDodge - math.ceil((dodge + ultimate) * 0.5 + 10)
+		xSwap = xUltimate - math.ceil((ultimate + swap) * 0.5 + 8)
+		yUltimate = yDodge - math.ceil(dodge * 0.58)
+		ySwap = yUltimate - math.ceil(swap * 0.65)
+		local mapWidth = if visualMobile then math.max(60, math.floor((if short then MobileUI.MapSmall else MobileUI.MapNormal) * 0.75)) else 92
+		local topRowClear = right - (mapWidth + 15 + 54 + 7 + 50 + 6)
+		if viewport.Y + attackPosition.Y.Offset + yUltimate - ultimate * 0.5 < 58 then
+			xUltimate = math.min(xUltimate, topRowClear - math.ceil(ultimate * 0.5))
+			xSwap = math.min(xSwap, xUltimate - math.ceil((ultimate + swap) * 0.5 + 8))
+		elseif viewport.Y + attackPosition.Y.Offset + ySwap - swap * 0.5 < 58 then
+			xSwap = math.min(xSwap, topRowClear - math.ceil(swap * 0.5))
+		end
+	end
+	local function slot(size, x, y)
+		return { size = UDim2.fromOffset(size, size), position = attackPosition + UDim2.fromOffset(x, y) }
+	end
+	return { dodge = slot(dodge, xDodge, yDodge), ultimate = slot(ultimate, xUltimate, yUltimate), swap = slot(swap, xSwap, ySwap) }
+end
 -- [낮은 가로 화면] 모든 긴 글은 가장 왼쪽 전투 버튼보다 8px 앞에서 끝난다.
 function FieldScene.shortNoticeLayout(viewport, width)
 	if viewport.Y >= 330 then return 0, width end
@@ -3432,6 +3472,19 @@ function FieldScene.start(opts)
 	end
 	-- [항구별 실제 원경] 마을의 181개 항구 경관 정본을 그대로 사용한다.
 	-- 전용 역사 원본이 등록되지 않았으면 원본으로 사칭하지 않는다. 기존 승인 경관만 표시.
+	if questTerrain == "mine" and opts.siteId == "stockholm_mine" and AssetIds["Terrain/field_stockholm_mine"] then
+		-- 광산은 야외 항구 원경과 지반을 공유하지 않는다. 기존 광산 바닥의 좌후방에만 원본을 배치한다.
+		local backdrop = ORIGIN + Vector3.new(-half * 0.73, 100, -half * 0.78)
+		local hit = workspace:Raycast(backdrop, Vector3.new(0, -140, 0), groundRay)
+		if hit then
+			local entry = { "Terrain", "field_stockholm_mine", if visualMobile then 38 else 48, nil, nil, false }
+			entry.position, entry.band = hit.Position, "far"
+			entry.horizon, entry.briefBackdrop = true, true
+			stageFeature(entry)
+		else
+			folder:SetAttribute("FieldBriefBackdropGroundMissing", "field_stockholm_mine")
+		end
+	end
 	if questTerrain ~= "mine" then
 		local signature = opts.portScenery
 		-- 모듈 직접 호출(Studio 등)도 동일한 마을 표만 참조한다. 게임 진입 경로의 전달값 우선.
@@ -4003,7 +4056,7 @@ function FieldScene.start(opts)
 	-- 가로 화면은 Roblox 버튼과 미니맵 사이. 좁은 세로만 맨 위 컨트롤 바로 아래로 배치한다.
 	do
 		local left = if compactTouch then 9 elseif visualMobile then 154 else 125
-		local right = if compactTouch then 9 elseif visualMobile then 155 else 174
+		local right = if compactTouch then 9 elseif visualMobile then 208 else 225 -- 미니맵, 시야, 포기 자리
 		title.Position = UDim2.fromOffset(left, if compactTouch then 56 else 3)
 		title.Size = UDim2.new(1, -left - right, 0, 24)
 	end
@@ -4423,6 +4476,79 @@ function FieldScene.start(opts)
 				table.clear(previous)
 			end
 		end)
+	end
+	do
+		local cameraControl = pl.topHud:FindFirstChild("FieldCameraMode")
+		if cameraControl then
+			local leave = btn(pl.topHud, "", Color3.fromRGB(58, 31, 36), UDim2.fromOffset(50, 50),
+				cameraControl.Position + UDim2.fromOffset(-cameraControl.Size.X.Offset - 7, 0), Vector2.new(1, 0))
+			leave.Name = "FieldRetreat"
+			leave.AutoButtonColor = false
+			local rim = leave:FindFirstChildOfClass("UIStroke")
+			rim.Color, rim.Thickness = Color3.fromRGB(217, 146, 107), 1.6
+			local leather = leave:FindFirstChild("FieldLeatherTexture")
+			if leather then leather.Visible = false end
+			local function mark(name, x, y, w, h, rotation)
+				local part = Instance.new("Frame")
+				part.Name, part.Size, part.Position = name, UDim2.fromOffset(w, h), UDim2.fromOffset(x, y)
+				part.AnchorPoint, part.Rotation = Vector2.new(0.5, 0.5), rotation or 0
+				part.BackgroundColor3, part.BorderSizePixel = Color3.fromRGB(251, 207, 157), 0
+				part.ZIndex, part.Parent = leave.ZIndex + 3, leave
+				Instance.new("UICorner", part).CornerRadius = UDim.new(0, 1)
+			end
+			mark("DoorUpright", 33, 17, 2, 21)
+			mark("DoorLintel", 28, 7, 12, 2)
+			mark("DoorSill", 28, 27, 12, 2)
+			mark("ArrowShaft", 22, 17, 15, 2)
+			mark("ArrowTop", 17, 14, 8, 2, -45)
+			mark("ArrowBottom", 17, 20, 8, 2, 45)
+			local caption = label(leave, "포기", 11, Color3.fromRGB(255, 231, 202))
+			caption.Name = "FieldRetreatLabel"
+			caption.Position, caption.Size = UDim2.new(0, 2, 1, -16), UDim2.new(1, -4, 0, 13)
+			caption.ZIndex = leave.ZIndex + 4
+
+			local shade = Instance.new("TextButton")
+			shade.Name, shade.Text, shade.Modal = "FieldRetreatConfirmation", "", true
+			shade.Size, shade.ZIndex = UDim2.fromScale(1, 1), 41
+			shade.BackgroundColor3, shade.BackgroundTransparency = Color3.fromRGB(8, 10, 18), 0.38
+			shade.AutoButtonColor, shade.BorderSizePixel, shade.Visible = false, 0, false
+			shade.Parent = pl.topHud
+			local box = Instance.new("Frame")
+			box.Name, box.AnchorPoint, box.Position = "FieldRetreatPanel", Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.48)
+			box.Size, box.ZIndex = UDim2.new(1, -36, 0, 156), 42
+			box.BackgroundColor3, box.BorderSizePixel = Color3.fromRGB(35, 26, 29), 0
+			box.Active, box.Parent = true, shade
+			Instance.new("UISizeConstraint", box).MaxSize = Vector2.new(376, 156)
+			Instance.new("UICorner", box).CornerRadius = UDim.new(0, 12)
+			local edge = Instance.new("UIStroke", box)
+			edge.Color, edge.Thickness = Color3.fromRGB(228, 171, 112), 1.7
+			local question = label(box, "탐험을 포기할까요?", 19, Color3.fromRGB(255, 228, 183))
+			question.Size, question.Position, question.ZIndex = UDim2.new(1, -24, 0, 29), UDim2.fromOffset(12, 12), 43
+			local detail = label(box, "완료 보상 없이 항구로 돌아가요.\n저장된 구역은 이어갈 수 있어요.", 13, Color3.fromRGB(240, 222, 204))
+			detail.Size, detail.Position, detail.ZIndex = UDim2.new(1, -24, 0, 50), UDim2.fromOffset(12, 42), 43
+			detail.TextWrapped = true
+			local stay = btn(box, "계속 탐험", Color3.fromRGB(45, 79, 81), UDim2.new(0.5, -15, 0, 44), UDim2.new(0, 10, 1, -10), Vector2.new(0, 1))
+			local confirm = btn(box, "포기하고 귀환", Color3.fromRGB(119, 53, 49), UDim2.new(0.5, -15, 0, 44), UDim2.new(1, -10, 1, -10), Vector2.new(1, 1))
+			for _, choice in { stay, confirm } do
+				choice.ZIndex, choice.TextYAlignment, choice.TextSize = 44, Enum.TextYAlignment.Center, 14
+				local texture = choice:FindFirstChild("FieldLeatherTexture")
+				if texture then texture.Visible = false end
+			end
+			stay.Name, confirm.Name = "FieldRetreatCancel", "FieldRetreatConfirm"
+			leave.Activated:Connect(function()
+				if not finished and not completePopup.Visible then shade.Visible = true end
+			end)
+			stay.Activated:Connect(function() shade.Visible = false end)
+			confirm.Activated:Connect(function()
+				if finished or not shade.Visible or completePopup.Visible then return end
+				shade.Visible = false
+				finish("retreat") -- normal restoration, not Explore/clear
+			end)
+			completePopup:GetPropertyChangedSignal("Visible"):Connect(function()
+				leave.Visible = not completePopup.Visible
+				if completePopup.Visible then shade.Visible = false end
+			end)
+		end
 	end
 	local popupTitle = label(completePopup, "탐험 조사 완료!", 24, Color3.fromRGB(255, 231, 157))
 	popupTitle.Name = "FieldCompletionTitle"
@@ -6421,6 +6547,7 @@ function FieldScene.start(opts)
 			1, if compactTouch then -64 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then -58
 				elseif visualMobile then -74 else -88), Vector2.new(0.5, 0.5))
 	attackBtn.Name = "FieldAttack"
+	pl.actionArc = FieldScene.rightActionArc(workspace.CurrentCamera.ViewportSize, attackBtn.Position, attackBtn.Size.X.Offset, visualMobile, compactTouch)
 	attackBtn:SetAttribute("SkillFullName", "일반 공격")
 	attackBtn:SetAttribute("TouchPriority", "ATTACK")
 	attackBtn.Text = ""
@@ -6517,7 +6644,7 @@ function FieldScene.start(opts)
 	refreshAutoHitPips()
 	-- [무기별 스킬] 강타·휩쓸기 두 가지만 계산한다. 막기·회피·카드는 별개 행동.
 	attackBtn:SetAttribute("WeaponSkillCount", 1)
-	-- [탐험 HUD] 철수 버튼 제거. 기존 정산·장면 종료 함수는 유지한다.
+	-- [탐험 HUD] 시야 옆 포기는 기존 finish("retreat") 경로만 사용한다.
 
 	local swingKind, swingT0, swingDur = nil, 0, 0
 	-- [지상 연속 타격] 모션 시간은 멈추지 않는다. 강타 손맛은 기존 넉백·카메라·효과음으로 남긴다.
@@ -11317,12 +11444,7 @@ function FieldScene.start(opts)
 	end
 	-- [무기교체] 공격을 기준으로 회피 → 필살기 → 무기교체 순서의 마지막 자리.
 	do
-		local wbtn = btn(gui, "교체", Color3.fromRGB(65, 83, 105),
-			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60,
-				if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60),
-			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - 2 * (attackBtn.Size.X.Offset + 12))
-				else UDim2.new(1, attackBtn.Position.X.Offset - 2 * math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - (attackBtn.Size.X.Offset + 12)),
-			Vector2.new(0.5, 0.5))
+		local wbtn = btn(gui, "교체", Color3.fromRGB(65, 83, 105), pl.actionArc.swap.size, pl.actionArc.swap.position, Vector2.new(0.5, 0.5))
 		wbtn.Name = "FieldWeapon"
 		wbtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
 		wbtn.AutoButtonColor = false
@@ -11467,12 +11589,7 @@ function FieldScene.start(opts)
 	local combatBtns = {}
 	-- [회피] 공격 다음 첫 자리. 별도의 확장 터치 영역은 서로 침범하지 않는다.
 	do
-		local b = btn(gui, "", Color3.fromRGB(32, 141, 144),
-			UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 52 else MobileUI.DodgeNormal) else 70,
-				if compactTouch then MobileUI.DodgeCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 52 else MobileUI.DodgeNormal) else 70),
-			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset + math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2) + 5, 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 0.5))
-			else UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - (attackBtn.Size.X.Offset + 12)),
-			Vector2.new(0.5, 0.5))
+		local b = btn(gui, "", Color3.fromRGB(32, 141, 144), pl.actionArc.dodge.size, pl.actionArc.dodge.position, Vector2.new(0.5, 0.5))
 		b.Name = "FieldDodge"
 		b.Text = ""
 		b:SetAttribute("SkillFullName", "회피")
@@ -13057,12 +13174,7 @@ function FieldScene.start(opts)
 			if not automatic then pulseAt("UPGRADE_BURST", ctx.root.CFrame, tint, Color3.fromRGB(255, 244, 215), 12, if visualMobile then 5 else 10) end
 			return true
 		end
-		local ultimate = btn(gui, "", Color3.fromRGB(89, 39, 24),
-			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60,
-				if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60),
-			if compactTouch then UDim2.new(1, attackBtn.Position.X.Offset + math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 1.5))
-				else UDim2.new(1, attackBtn.Position.X.Offset - math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 1.5)),
-			Vector2.new(0.5, 0.5))
+		local ultimate = btn(gui, "", Color3.fromRGB(89, 39, 24), pl.actionArc.ultimate.size, pl.actionArc.ultimate.position, Vector2.new(0.5, 0.5))
 		ultimate.Name = "FieldUltimate"
 		ultimate:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
 		ultimate:FindFirstChildOfClass("UIStroke").ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -13076,6 +13188,10 @@ function FieldScene.start(opts)
 		if ButtonFx then
 			local dial = Instance.new("Frame")
 			dial.Name = "FieldUltimateSigil"
+			-- Official round art and the forged dial already supply their own faces, without a square leather backing.
+			local leather = ultimate:FindFirstChild("FieldLeatherTexture")
+			if leather then leather:Destroy() end
+			ultimate.BackgroundTransparency = 1
 			ButtonFx.ultimate(ultimate, dial, AssetIds["Menu/field_ultimate"])
 			ButtonFx.ultimateState(ultimate, "charging", 0)
 		end
