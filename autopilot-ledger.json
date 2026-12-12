@@ -189,14 +189,14 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:weapons": {
-      "lastAt": 1796900129968,
+      "lastAt": 1797037156148,
       "pending": true,
-      "lastSha": "51e545379aab7ed30887af70244a661141254809"
+      "lastSha": "4879e79de27460ba793d8ef9f709099840fb9f9d"
     }
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:48853569323:7617f83a5a481dd36a52c66d4d3772d973eacc92"
+    "mare-essentia": "studio:48909008366:850080c7edfe8b0b2d8fae18ba178dcf5c163dc0"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -313,12 +313,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step69:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Inde",
+      "text": "Studio 점검이 중간에 멈춤: step6:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1797021962016,
-      "seen": 44
+      "lastAt": 1797037156148,
+      "seen": 45
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -488,7 +488,6 @@
     }
   },
   "history": [
-    "mare-essentia:cards",
     "mare-essentia:weapons",
     "mare-essentia:holes",
     "mare-essentia:health",
@@ -499,10 +498,11 @@
     "mare-essentia:health",
     "mare-essentia:facilities",
     "mare-essentia:health",
-    "mare-essentia:holes"
+    "mare-essentia:holes",
+    "mare-essentia:weapons"
   ],
-  "lastDispatchAt": 1797021962016,
-  "lastDecisionAt": 1797021962016,
+  "lastDispatchAt": 1797037156148,
+  "lastDecisionAt": 1797037156148,
   "syncRecoveries": {},
   "manualRequestId": 7579731910,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
