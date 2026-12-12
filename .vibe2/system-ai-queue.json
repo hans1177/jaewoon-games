@@ -341043,6 +341043,42 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-5bffa15c74f1cfa9902f861f",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/tools/gen_card_prompts.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:18ab86539be3964bc0fb2608de1379df925a3850",
+        "qa-auto-source-head:4338d96918c8d7760f3ce1bf69bde11378304ef2",
+        "qa-auto-source-blob:66c4da2632670eb1afed2fe021625e62c51f1cda:roblox-games/mare-essentia/tools/gen_card_prompts.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -343135,6 +343171,11 @@
       "runId": "48998580703",
       "head": "c9786ad217edfe3409e05b1879b1741c8162103f",
       "createdAt": "2026-12-12T16:36:34.000Z"
+    },
+    {
+      "runId": "49008600531",
+      "head": "4338d96918c8d7760f3ce1bf69bde11378304ef2",
+      "createdAt": "2026-12-12T18:13:42.000Z"
     }
   ],
   "updatedAt": "2026-12-12T11:14:03.435Z"
