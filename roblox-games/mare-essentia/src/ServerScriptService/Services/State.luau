@@ -568,6 +568,21 @@ return function(D)
 					end
 				end
 			end
+			local seq = saved.gear.itemBoxSerial
+			if type(seq) == "number" and seq >= 1 and seq <= 1000000000 and seq % 1 == 0 then
+				s.gear.itemBoxSerial = seq
+				local box = saved.gear.itemBox
+				if type(box) == "table" and box.token == seq and type(box.ids) == "table" then
+					local ids = {}
+					for _, id in box.ids do
+						if #ids >= 3 then break end
+						if type(id) == "string" and D.Gear.ById[id] and not table.find(ids, id) and not table.find(s.gear.owned, id) then
+							table.insert(ids, id)
+						end
+					end
+					if #ids > 0 then s.gear.itemBox = { token = seq, ids = ids } end
+				end
+			end
 		end
 		if type(saved.storySeen) == "table" then
 			for k, v in saved.storySeen do

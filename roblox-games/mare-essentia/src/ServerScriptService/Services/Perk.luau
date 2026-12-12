@@ -697,6 +697,47 @@ return function(D, S)
 		return true, msg
 	end
 
+	-- 개인물품 상자는 후보를 먼저 보여 준다. 기존 구매·가격·명성·장착 로직이 금액을 정한다.
+	function handlers.GearBoxOpen(state)
+		local gear = state.gear
+		if gear.itemBox then
+			for _, id in gear.itemBox.ids do
+				if D.Gear.ById[id] and not table.find(gear.owned, id) then
+					return true, "이미 본 후보에서 한 가지를 고르세요"
+				end
+			end
+			gear.itemBox = nil -- 이전 직접 구매 등으로 모든 후보를 이미 보유한 경우만 새 제안.
+		end
+		local pool = {}
+		for _, item in D.Gear.Items do
+			if not table.find(gear.owned, item.id) then table.insert(pool, item) end
+		end
+		if #pool == 0 then return false, "구매할 새 개인물품이 없어요" end
+		table.sort(pool, function(a, b)
+			if a.minFame ~= b.minFame then return a.minFame < b.minFame end
+			if a.price ~= b.price then return a.price < b.price end
+			return a.id < b.id
+		end)
+		local ids = {}
+		for i = 1, math.min(3, #pool) do ids[i] = pool[i].id end
+		gear.itemBoxSerial = (gear.itemBoxSerial or 0) + 1
+		gear.itemBox = { token = gear.itemBoxSerial, ids = ids }
+		return true, "후보의 가격을 확인한 뒤 한 가지를 골라 주세요", gear.itemBox.token
+	end
+
+	function handlers.GearBoxBuy(state, p)
+		if type(p) ~= "table" or type(p.id) ~= "string" or type(p.token) ~= "number" then return false, "물품을 먼저 골라 주세요" end
+		local box = state.gear.itemBox
+		local item = D.Gear.ById[p.id]
+		if not box or box.token ~= p.token or not table.find(box.ids, p.id) or not item then
+			return false, "이미 처리했거나 다른 물품 상자예요"
+		end
+		if p.price ~= item.price then return false, "물품의 현재 가격을 다시 확인해 주세요" end
+		local ok, msg = handlers.BuyGear(state, { gearId = p.id })
+		if ok then state.gear.itemBox = nil end
+		return ok, msg
+	end
+
 	function handlers.ToggleGear(state, p)
 		local id = p.gearId
 		if type(id) ~= "string" or not table.find(state.gear.owned, id) then
