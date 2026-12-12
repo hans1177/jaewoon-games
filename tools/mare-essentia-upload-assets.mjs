@@ -3691,7 +3691,30 @@ async function registerPlannedItem(item) {
       const binHeaderOffset = 20 + jsonSize;
       if (binary.readUInt32LE(16) !== 0x4e4f534a || binHeaderOffset + 8 > binary.length) throw new Error('INVALID_GLB_JSON_CHUNK');
       const gltf = JSON.parse(binary.subarray(20, binHeaderOffset).toString('utf8'));
-      if (String(gltf.asset?.generator || '').startsWith('UniGLTF-')) {
+      // 승인된 세이렌 원본의 시간 accessor 경계값만 glTF 2.0 배열 형식으로 정규화한다.
+      // 원본 해시 승인 검사는 위에서 그대로 수행하고 메시·재질·스킨·모션 BIN은 변경하지 않는다.
+      if (id === 'Monsters/siren' && sourceSha256 === '817dd8b709c6fafb51ca64c2e28af3b9c443170788d67513bf38730975f04b04') {
+        const timeInputs = new Set((gltf.animations || []).flatMap(animation => animation.samplers.map(sampler => sampler.input)));
+        let corrected = 0;
+        for (const index of timeInputs) {
+          const accessor = gltf.accessors[index];
+          if (accessor?.type !== 'SCALAR' || accessor.componentType !== 5126) throw Error('INVALID_SIREN_ANIMATION_INPUT');
+          for (const key of ['min', 'max']) {
+            if (typeof accessor[key] === 'number' && Number.isFinite(accessor[key])) {
+              accessor[key] = [accessor[key]];
+              corrected++;
+            }
+          }
+        }
+        if (corrected !== 16) throw Error('SIREN_ANIMATION_BOUNDARY_MISMATCH');
+        const json = Buffer.from(JSON.stringify(gltf), 'utf8');
+        const padded = Buffer.concat([json, Buffer.alloc((4 - json.length % 4) % 4, 0x20)]);
+        const header = Buffer.from(binary.subarray(0, 20));
+        header.writeUInt32LE(20 + padded.length + binary.length - binHeaderOffset, 8);
+        header.writeUInt32LE(padded.length, 12);
+        binary = Buffer.concat([header, padded, binary.subarray(binHeaderOffset)]);
+        console.log('NORMALIZED_SIREN_ANIMATION_BOUNDS', id, corrected, crypto.createHash('sha256').update(binary).digest('hex'));
+      } else if (String(gltf.asset?.generator || '').startsWith('UniGLTF-')) {
         const binLength = binary.readUInt32LE(binHeaderOffset);
         if (binary.readUInt32LE(binHeaderOffset + 4) !== 0x004e4942 || binHeaderOffset + 8 + binLength > binary.length)
           throw new Error('INVALID_GLB_BINARY_CHUNK');
