@@ -1673,6 +1673,13 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 		local ic = modelIcon(tile, if it.portrait then "Portraits" else (it.kind or "Menu"), if it.portrait then it.portrait.atlas else it.icon, nil, iconPx, it.title, nil, if it.portrait then it.portrait.offset else nil)
 		ic.AnchorPoint = if compactCards then Vector2.zero else Vector2.new(0.5, 0)
 		ic.Position = if compactCards then UDim2.fromOffset(10, 12) else UDim2.new(0.5, 0, 0, 8)
+		if type(it.onPortrait) == "function" then
+			local touch = Instance.new("TextButton")
+			touch.Name, touch.Text, touch.TextTransparency = "CompanionPortraitDetail", "동료 상세", 1
+			touch.BackgroundTransparency, touch.AutoButtonColor = 1, false
+			touch.Size, touch.ZIndex, touch.Parent = UDim2.fromScale(1, 1), ic.ZIndex + 2, ic
+			touch.Activated:Connect(it.onPortrait)
+		end
 		local textY = iconPx + 14
 		local textX = iconPx + 20
 		local nm = mkLabel(tile, it.title, if compactCards then 20 else 22, INK, true)
@@ -8501,6 +8508,65 @@ function RENDERERS.harbor()
 end
 
 -- 주점 '동료' 탭: 영입할 수 있는 동료를 위에 모아 표시한다
+-- 초상 확대는 독립 모달이라 기존 명단, 선택 및 스크롤 위치를 바꾸지 않는다.
+function H.openCompanionDetail(id)
+	if newGameMode or inField or busy or not (view and view.companions) then return end
+	local pg = player:FindFirstChildOfClass("PlayerGui")
+	if not pg or pg:FindFirstChild("CompanionDetail") then return end
+	local c, fieldOrder = nil, 0
+	for _, member in view.companions.list or {} do
+		if member.joined then fieldOrder += 1 end
+		if member.id == id then c = member; break end
+	end
+	if not c then return end
+	local detail = require(Shared:WaitForChild("CompanionDetail"))
+	local specialties = require(Shared:WaitForChild("Specialties"))
+	local def = specialties.CompanionById[id]
+	local data = detail.describe(c, {
+		Specialties = specialties, Fields = require(Shared:WaitForChild("Fields")),
+		JobSkills = require(Shared:WaitForChild("JobSkills")), KnowledgeTree = require(Shared:WaitForChild("KnowledgeTree")),
+		fieldOrder = if c.joined then fieldOrder else nil,
+	})
+	if not data then return end
+	local art
+	if data.locked then
+		-- 실제 등록된 변환 원본만 흑백으로 표시한다. 미등록 시 컬러 원본을 억지로 칠하지 않는다.
+		local gray = Shared:FindFirstChild("CompanionPortraitAtlas")
+		local ok, atlas = false, nil
+		if gray and gray:IsA("ModuleScript") then ok, atlas = pcall(require, gray) end
+		local cell = ok and type(atlas) == "table" and atlas.Cells and atlas.Cells[id]
+		local asset = cell and AssetIds[cell.asset]
+		if type(asset) == "number" and asset > 0 then
+			art = { id = asset, offset = Vector2.new(cell.x, cell.y), size = Vector2.new(cell.w, cell.h) }
+		end
+	else
+		local portrait = COMPANION_PORTRAIT[id]
+		local asset = portrait and AssetIds["Portraits/" .. portrait.atlas]
+		local scholarId = def and def.scholarId
+		if not asset and scholarId and scholarId ~= "" then asset = AssetIds["Portraits/scholar_" .. scholarId] end
+		if type(asset) == "number" and asset > 0 then art = { id = asset } end
+	end
+	local storyId = def and def.requiresStory
+	local onStory
+	if data.locked and storyId and string.find(data.blocked or "", "사연을 먼저", 1, true) then
+		for _, event in (view and view.story) or {} do
+			if event.id == storyId then
+				onStory = function()
+					for _, current in (view and view.story) or {} do
+						if current.id == storyId then playStory(current); break end
+					end
+				end
+				break
+			end
+		end
+	end
+	local layer = overlayGui("CompanionDetail", 64)
+	layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	layer:SetAttribute("CompanionId", id)
+	layer:SetAttribute("CompanionLocked", data.locked)
+	detail.mount(layer, { data = data, art = art, onStory = onStory })
+end
+
 function RENDERERS.crew()
 	-- [동료 배치 현황] 기존 선장실 배치 데이터를 그대로 요약한다.
 	local joined, filled, matched, recruitable = 0, 0, 0, 0
@@ -8785,6 +8851,7 @@ function RENDERERS.crew()
 				sub = (if c.joined then (if currentSeats[c.id] then currentSeats[c.id].name .. (if currentSeats[c.id].matched then " · 적합" else " · 부적합") else "미배치") else (if c.blocked then "영입 조건 잠김 · " .. c.blocked else "영입 가능") .. " · " .. H.commas(c.fee) .. "코인") .. string.format("\n추천 %s · 호감도 %d (%s)", c.bestSeat, c.affinity, tier),
 				desc = if selected then c.summary else nil,
 				icon = "status", affinity = c.affinity, selected = selected ~= nil,
+				onPortrait = function() H.openCompanionDetail(c.id) end,
 			}
 			local scholarId = string.match(c.id, "^c_(.+)$")
 			local portrait = COMPANION_PORTRAIT[c.id]
