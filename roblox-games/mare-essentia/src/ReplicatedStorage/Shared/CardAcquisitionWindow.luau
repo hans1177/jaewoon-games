@@ -153,7 +153,14 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 	for i=1,finish-1 do connect(map,mapPoints[i],mapPoints[i+1],if progress >= i then GOOD else EDGE) end
 	local status = label(rights, "", UDim2.fromOffset(7,3), UDim2.new(1,-14,0,21), 14, true, GOOD)
 	local details = label(rights, "", UDim2.fromOffset(7,25), UDim2.new(1,-14,0,if compact then 24 else 62), 14, true)
-	local footer = label(strip, "확정 보상 · " .. row.name, UDim2.new(0, 8, 1, -29), UDim2.new(1, -16, 0, 27), 13, false, PALE)
+	local footer = label(strip,"확정 보상 · "..row.name,UDim2.new(0,8,1,-29),UDim2.new(1,-122,0,27),13,false,PALE)
+	if done and row.owned>0 then
+		local reward=button(strip,"ReadExactBattleReward","전투 카드 보기",UDim2.new(1,-111,1,-31),UDim2.fromOffset(104,28),accent,function()
+			ctx.onReward(row.id,true)
+		end)
+		local id=ctx.cardArt(row.id)
+		if id then art(reward,id,UDim2.fromOffset(3,3),UDim2.fromOffset(16,22),true) end
+	end
 	local actionButton, actionFn
 	local strokes = {}
 	local function pick(i)
@@ -293,8 +300,9 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 	end
 	local details=label(strip,"",UDim2.fromOffset(8,136),UDim2.new(1,-142,0,28),14,true)
 	local reward=label(strip,"",UDim2.fromOffset(8,163),UDim2.new(1,-142,0,23),12,false,PALE)
-	local buttonAction, doAction
+	local buttonAction, doAction, displayedReward
 	local function pick(i)
+		if displayedReward then displayedReward:Destroy(); displayedReward=nil end
 		local mission,q=stages[i],stages[i].q
 		local fieldId=if mission.firstClue then clue.siteId else q.exploreSite
 		local expected=fieldId and ctx.site(fieldId,q.id) or ctx.localDiscovery()
@@ -306,6 +314,13 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 		doAction=nil
 		details.Text=if mission.firstClue then "단서 발견 완료" elseif states[i]=="done" then "기록 완료 · "..q.name elseif expected then expected.name elseif port then port.name else q.name
 		reward.Text=if def then "백과 기록 · "..def.name else "실제 발견한 기록이 들어갑니다"
+		if def and states[i]=="done" then
+			displayedReward=button(strip,"ReadExactKnowledgeReward","백과 자세히",UDim2.new(1,-135,0,141),UDim2.fromOffset(126,44),accent,function()
+				ctx.onReward(id,false)
+			end)
+			local artId=ctx.rewardArtwork(id)
+			if artId then art(displayedReward,artId,UDim2.fromOffset(3,3),UDim2.fromOffset(22,37),true) end
+		end
 		if i==ready then
 			if port and here~=port.id then
 				caption=port.name.." 방향"

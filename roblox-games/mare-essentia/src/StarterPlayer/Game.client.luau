@@ -4002,6 +4002,35 @@ do
 	end
 end
 
+-- Fullsize reward details reuse existing renderers without editing the deck or leaving the story window.
+function H.openStoryRewardCard(id, battle)
+	if type(id)~="string" or not view or inField then return false end
+	if not battle then
+		for _, card in (view.codex and view.codex.cards) or {} do
+			if card.id==id and card.found then H.showCardDetail(card,true); return true end
+		end
+		return false
+	end
+	local book=view.cardbook
+	if not book or (book.owned[id] or 0)<=0 then return false end
+	local cb=require(Shared:WaitForChild("CardBook"))
+	if not cb.def(id) then return false end
+	local pg=player:WaitForChild("PlayerGui")
+	if pg:FindFirstChild("StoryBattleCardDetail") then return false end
+	local gallery=require(Shared:WaitForChild("CardGallery"))
+	local factory=NavalBattle or require(Shared:WaitForChild("NavalBattle"))
+	local ui=overlayGui("StoryBattleCardDetail",86)
+	ui.ScreenInsets=Enum.ScreenInsets.DeviceSafeInsets
+	local root=Instance.new("Frame")
+	root.Name,root.Size,root.BackgroundTransparency,root.Parent="ExactRewardCard",UDim2.fromScale(1,1),1,ui
+	gallery.showDetail({overlay=root,CB=cb,BC=require(Shared:WaitForChild("BoardingCards")),AssetIds=AssetIds,
+		artKey=factory.cardArtworkKey,getBook=function() return view.cardbook end,getWant=function() return {} end},id,true)
+	local detail=root:FindFirstChild("CardDetail")
+	if not detail then ui:Destroy(); return false end
+	detail.Destroying:Once(function() task.defer(function() if ui.Parent then ui:Destroy() end end) end)
+	return true
+end
+
 -- 카드 획득 센터는 보관함과 별개의 창이다. 보상/상자 판정은 기존 서버만 맡는다.
 function H.openCardAcquisition(region, node, tab, questId, boxSource)
 	if not (view and view.cardbook) or newGameMode or H.titleMenuOpen or H.openingPending or sceneHold or inField
@@ -4034,6 +4063,11 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource)
 		knowledgeDef = function(id)
 			return require(Shared:WaitForChild("KnowledgeCards")).ById[id]
 		end,
+		rewardArtwork = function(id)
+			local image = H.rewardCardImage({id=id})
+			return tonumber(string.match(image or "","rbxassetid://(%d+)"))
+		end,
+		onReward = H.openStoryRewardCard,
 		localDiscovery = function()
 			local best
 			for _, site in (view and view.sites) or {} do
@@ -12752,7 +12786,7 @@ function H.startField(s, acquisition, storyReturn)
 			end
 			if result == "clear" then
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
-				local settled = call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId or returnToStory then nil else s.name)
+				local settled = call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId then nil else s.name)
 				if returnToStory then
 					task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id)
 					return
@@ -13660,7 +13694,7 @@ function H.codexCardTile(grid, card, field, badge, tint, onClick)
 	return tile
 end
 
-function H.showCardDetail(card)
+function H.showCardDetail(card, fromStoryReward)
 	local fieldDef = if card.combat and not card.field then { name = "접현 전투 카드", color = { 70, 92, 96 } } else findField(card.field)
 	local article = if card.found then require(Shared:WaitForChild("KnowledgeCards")).Articles[card.id] else nil
 	local tweens = game:GetService("TweenService")
@@ -13672,7 +13706,7 @@ function H.showCardDetail(card)
 	overlay.Text = ""
 	overlay.AutoButtonColor = false
 	overlay.ZIndex = 40
-	local layer = overlayGui("Overlay", 60)
+	local layer = overlayGui("Overlay",if fromStoryReward then 86 else 60)
 	-- 모바일 시스템 버튼과 안전 영역 안에서 책을 표시한다.
 	layer.IgnoreGuiInset = false
 	layer.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
@@ -13894,7 +13928,7 @@ function H.showCardDetail(card)
 						for _, target in view.codex.cards do
 							if target.id == rel.cardId then
 								overlay:Destroy()
-								H.showCardDetail(target)
+								H.showCardDetail(target,fromStoryReward)
 								break
 							end
 						end
@@ -13921,7 +13955,7 @@ function H.showCardDetail(card)
 				for _, updated in view.codex.cards do
 					if updated.id == card.id then
 						overlay:Destroy()
-						H.showCardDetail(updated)
+						H.showCardDetail(updated,fromStoryReward)
 						break
 					end
 				end
@@ -13944,7 +13978,7 @@ function H.showCardDetail(card)
 					for _, c in view.codex.cards do
 						if c.id == card.id then
 							overlay:Destroy()
-							H.showCardDetail(c)
+							H.showCardDetail(c,fromStoryReward)
 							break
 						end
 					end
@@ -14049,7 +14083,7 @@ function H.showCardDetail(card)
 							for _, c in view.codex.cards do
 								if c.id == card.id then
 									overlay:Destroy()
-									H.showCardDetail(c)
+									H.showCardDetail(c,fromStoryReward)
 									break
 								end
 							end
@@ -14816,7 +14850,18 @@ function H.showCardGain(card, moreCount)
 	-- [팽이 수납 · 메인] 원화 공개 후 가속 회전·곡선 축소·잔상을 거쳐 기존 서재/내 카드 버튼으로 흡수한다.
 	-- 별도 UI 시스템·음원·저장 경로를 만들지 않으며, 움직임 감소 설정과 모바일 도크 스크롤을 존중한다.
 	local archiveDelay = if storyReveal=="knowledge" then 1.46 elseif storyReveal=="combat" then 1.83 else 1.65
+	local inspectReward
+	if not card.isDuplicate and type(card.id)=="string" then
+		inspectReward=Instance.new("TextButton")
+		inspectReward.Name,inspectReward.Size,inspectReward.Text="OpenExactRevealedCard",UDim2.fromScale(1,1),""
+		inspectReward.BackgroundTransparency,inspectReward.ZIndex,inspectReward.Visible,inspectReward.Parent=1,16,false,frame
+		inspectReward.Activated:Connect(function()
+			if H.openStoryRewardCard(card.id,isCombat) and g.Parent then g:Destroy() end
+		end)
+		task.delay(0.56,function() if inspectReward.Parent then inspectReward.Visible=true end end)
+	end
 	task.delay(archiveDelay, function()
+		if inspectReward then inspectReward.Visible=false end
 		if not g.Parent or not frame.Parent then return end
 		local icon = if isCombat then hudTop:FindFirstChild("DeckButton", true) else H.dockButtons and (H.dockButtons.scholar or H.dockButtons.codex)
 		local canTarget = icon and icon.Parent and icon.Visible and hudTopGui.Enabled and icon.AbsoluteSize.X > 0
@@ -19097,7 +19142,8 @@ function H.checkNewCards(harborFieldSite)
 					local firstClue = c.id=="arch_arsenal" and story and story.clues and story.clues.q_story_arsenal
 					local card = if firstClue then table.clone(c) else c
 					if firstClue then card.storyReveal="knowledge" end
-					table.insert(acquired,{card=card,extra=0,harborFieldSite=if firstClue then nil else harborFieldSite})
+					local storyReveal=firstClue or (c.provenance and c.provenance.storyReveal)
+					table.insert(acquired,{card=card,extra=0,harborFieldSite=if storyReveal then nil else harborFieldSite})
 					gainedIds[c.id] = true
 				end
 			end
@@ -19116,13 +19162,16 @@ function H.checkNewCards(harborFieldSite)
 					local def = CB.def(id)
 					if def then
 						local oldCount = oldOwned[id] or 0
+						local bossPrize = false
+						for _, reward in CB.BOSS_CARD do if reward==id then bossPrize=true;break end end
 						table.insert(acquired, {
 							card = {
 								id = id, name = def.name,
 								rarity = if def.hero then "Legendary" else "Common",
 								gainType = "combat", isHero = def.hero == true,
 								isSpecial = CB.isSpecial(id),
-								storyReveal = if oldCount==0 and story and story.rewards and story.rewards[id] then "combat" else nil,
+								storyReveal = if oldCount==0 and ((story and story.rewards and story.rewards[id])
+									or bossPrize) then "combat" else nil,
 								isDuplicate = oldCount > 0,
 								stageArt = def.stage and def.stage.art,
 							},
