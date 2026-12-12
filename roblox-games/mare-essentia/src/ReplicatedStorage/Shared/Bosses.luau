@@ -1,12 +1,12 @@
 --!strict
--- 신화 보스: 전설 속 바다 괴물. 일정 전투 레벨 이상에서 해당 해역 항구에서 도전할 수 있다.
+-- 바다 전설: 항해 수기와 실제 항적을 이어 해상 보스와 조우한다.
 -- 증기선은 엔진 소리 때문에 괴물을 자극한다 (steamRage 배율만큼 괴물이 더 세진다).
 
 export type Boss = {
 	id: string,
 	name: string,
 	summary: string,
-	portIds: { string }, -- 도전 가능한 항구 (그 해역을 지나는 곳)
+	portIds: { string }, -- 수기를 찾고 조우할 수 있는 실제 해역 항구
 	minBattleLevel: number,
 	cooldownDays: number,
 	hull: number,
@@ -106,6 +106,34 @@ for _, b in Bosses do
 	ById[b.id] = b
 end
 
+-- 수기는 입항 해역과 실제 항적을 확인한다. 이야기에 별도 보상은 없다.
+local Stories: { [string]: { title: string, region: string, clue: string, lead: string, ending: string, atSeaOnly: boolean? } } = {
+	kraken = {
+		title = "북해 아래의 손", region = "북해",
+		clue = "북해 선창의 수기에는 닻줄보다 굵은 것이 선체를 감았다고 적혀 있다.",
+		lead = "북해의 수기에 이름이 남은 항구로 항해해, 괴물이 배를 잡아챈 해역을 확인한다.",
+		ending = "북해 항해일지의 마지막 장에 거대한 촉수가 물러난 항적을 남겼다.",
+	},
+	sea_serpent = {
+		title = "수평선의 고리", region = "대서양",
+		clue = "돌아오지 못한 상선들이 남긴 수기 여러 장에, 먼 물살을 가로지르는 한 줄의 흔적이 겹친다.",
+		lead = "런던·더블린·보르도 해역을 직접 항해해 겹친 항적을 확인한다. 런던 양모를 보르도에 싣고 가는 상선이 지나던 길이다.",
+		ending = "해도에 바다뱀과 맞닥뜨렸던 물길을 남겼다. 다음 선단은 그 흔적을 구별할 수 있을 것이다.",
+	},
+	siren = {
+		title = "바위섬에서 들린 노래", region = "지중해",
+		clue = "항해 수기의 노래 가사는 제각각이다. 가사를 빼고 읽으니 모두가 같은 바위섬을 기록했다.",
+		lead = "베네치아·나폴리·마르세유·제노바 해역으로 항해해 노래가 들렸던 물길을 찾는다.",
+		ending = "항해일지의 빈 오선 아래로 배가 돌아온 물길을 적었다. 노래는 더 이상 물길을 가리지 않는다.",
+	},
+	ghost_ship = {
+		title = "항적 없는 돛", region = "항해 중 안개", atSeaOnly = true,
+		clue = "한밤의 항해 수기에는 안개 밖으로 나오지 않는 돛이 적혀 있다. 항구 이름은 한 곳도 없다.",
+		lead = "어느 항로든 항해 중 실제로 안개 속 유령선을 목격해야 한다. 항구에서는 나타나지 않는다.",
+		ending = "안개가 걷히자 낯선 돛은 사라졌다. 이번에는 돌아온 배의 항해일지에 목격과 전투를 함께 남겼다.",
+	},
+}
+
 -- 실시간 해전: 체력 단계별 예고 공격. 기존 보스의 체력/보상/스킬 수치는 유지한다.
 local Patterns = {
 	kraken = {
@@ -141,4 +169,4 @@ local function phase(hullFraction: number): number
 	return 1
 end
 
-return { Bosses = Bosses, ById = ById, Patterns = Patterns, phase = phase }
+return { Bosses = Bosses, ById = ById, Stories = Stories, Patterns = Patterns, phase = phase }
