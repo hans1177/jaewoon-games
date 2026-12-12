@@ -215,8 +215,8 @@ function DeckBuilder.build(parent, ctx)
 	local selections = { collection = newFilter(), deck = newFilter() }
 	local vaultOwnership = "all"
 	local selectedTab = ctx.initialTab or "hub"
-	local auxView, replaceSeat, comboOnly
-	local renderCollection, filterOpen, layoutPicker
+	local auxView, replaceSeat, comboOnly, collectionBack
+	local renderCollection, filterOpen, filterShade, layoutPicker
 	ctx.galleryCtx.leaderArtKey = ctx.leaderArtKey
 	local cur = { ids = {}, okDeck = false, slots = {}, saveMode = false, leaderStep = nil, power = { melee = 0, ranged = 0 }, savedPower = { melee = 0, ranged = 0 } }
 	local recPop -- 추천 덱 선택 창 (아래에서 만든다)
@@ -229,8 +229,9 @@ function DeckBuilder.build(parent, ctx)
 	root.Parent = parent
 	-- [배경] 오늘 만든 양피지 원화를 등록된 ID가 있을 때만 표시한다.
 	local parchmentAsset = ctx.AssetIds["CardArt/ui_parchment"] or ctx.AssetIds["CardArt/battle_parchment"]
+	local parchment
 	if parchmentAsset then
-		local parchment = Instance.new("ImageLabel")
+		parchment = Instance.new("ImageLabel")
 		parchment.Name = "CardDeckParchment"
 		parchment.Size = UDim2.fromScale(1, 1)
 		parchment.BackgroundTransparency = 1
@@ -247,6 +248,7 @@ function DeckBuilder.build(parent, ctx)
 	top.BackgroundTransparency = 1
 	top.BorderSizePixel = 0
 	top.ZIndex = 2
+	top.Active, top.ClipsDescendants = false, false
 	top.Parent = root
 
 	local title = text(top, "", 21, INK, true)
@@ -261,23 +263,26 @@ function DeckBuilder.build(parent, ctx)
 	collectionCount.Size, collectionCount.ZIndex = UDim2.fromOffset(95, 36), 4
 	collectionCount.TextXAlignment, collectionCount.Visible = Enum.TextXAlignment.Right, false
 	local closeBtn = button(top, "←", SAVE, 20)
-	closeBtn.ZIndex = 5
+	closeBtn.Name, closeBtn.ZIndex = "DeckWindowClose", 9
+	closeBtn.Active, closeBtn.Interactable, closeBtn.Selectable = true, true, true
 	closeBtn.AnchorPoint = Vector2.new(1, 0)
 	closeBtn.Position = UDim2.new(1, -7, 0, 4)
 	closeBtn.Size = UDim2.fromOffset(44, 44)
 	local function layoutHeader()
 		local width = top.AbsoluteSize.X
 		if width <= 0 then return end
+		local vault = selectedTab == "collection" and auxView ~= "crew"
 		local edited = selectedTab == "collection" or selectedTab == "deck"
-		top.Size = UDim2.new(1, -16, 0, if edited then 52 else 38)
 		title.Position = UDim2.fromOffset(8, 0)
 		title.Size = UDim2.new(1, -100, 1, 0)
 		local home = selectedTab == "hub"
 		title.TextSize = if edited then (if width < 520 then 19 else 27) else 15
 		title.TextXAlignment = if home then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
 		if home then title.Size = UDim2.new(1, -16, 1, 0) end
-		closeBtn.Size = UDim2.fromOffset(if edited then 70 else 44, 44)
-		closeBtn.Position = UDim2.new(1, -7, 0, if edited then 4 else 0)
+		local closeWidth = if vault then 84 elseif edited then 70 else 44
+		closeBtn.Size = UDim2.fromOffset(closeWidth, 44)
+		closeBtn.Position = UDim2.new(1, -4, 0, if edited and not vault then 4 else 0)
+		collectionCount.Position = UDim2.new(1, -closeWidth - 14, 0, if vault then 4 else 8)
 	end
 	top:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutHeader)
 	layoutHeader()
@@ -396,6 +401,7 @@ function DeckBuilder.build(parent, ctx)
 		control.TextTransparency = 1
 		control:GetPropertyChangedSignal("Text"):Connect(function() label.Text = control.Text end)
 		control:GetPropertyChangedSignal("TextColor3"):Connect(function() label.TextColor3 = control.TextColor3 end)
+		return label
 	end
 	-- 안내 하단은 장식보다 문구가 먼저 보이게 한다.
 	practiceGo.TextColor3 = Color3.fromRGB(255, 246, 227)
@@ -409,22 +415,42 @@ function DeckBuilder.build(parent, ctx)
 	body.Parent = root
 	local screen = root:FindFirstAncestorOfClass("ScreenGui")
 	local function layoutBodyBounds()
-		-- Compare both inset rectangles in the same coordinate space. Keep the full-width
-		-- strip directly below Roblox controls without adding the device inset twice.
-		local safeTop = 0
+		local vault = selectedTab == "collection" and auxView ~= "crew"
+		local edited = selectedTab == "collection" or selectedTab == "deck"
+		local margin = if vault then 4 else 8
+		local headHeight = if vault then 44 elseif edited then 52 else 38
+		local safeTop, compactBar = 0, nil
 		if screen then
+			-- GetInsetArea rectangles share the CoreUISafeInsets coordinate space.
 			local core = GuiService:GetInsetArea(Enum.ScreenInsets.CoreUISafeInsets)
 			local current = GuiService:GetInsetArea(screen.ScreenInsets)
 			safeTop = math.max(0, core.Min.Y - current.Min.Y)
+			if vault and safeTop >= headHeight then
+				local free = GuiService:GetInsetArea(Enum.ScreenInsets.TopbarSafeInsets)
+				local leftX = math.max(margin, free.Min.X - current.Min.X + 3)
+				local rightX = math.min(root.AbsoluteSize.X - margin, free.Max.X - current.Min.X - 3)
+				local topY = math.max(0, free.Min.Y - current.Min.Y)
+				local height = math.min(safeTop, free.Max.Y - current.Min.Y) - topY
+				-- Use only the unoccupied right-hand part of the top bar when it fits;
+				-- keep a full-size touch target below core controls on smaller viewports.
+				if rightX - leftX >= 204 and height >= headHeight then
+					compactBar = { x = leftX, y = topY + math.floor((height - headHeight) / 2), width = rightX - leftX }
+				end
+			end
 		end
-		top.Position = UDim2.fromOffset(8, safeTop + 2)
-		local contentTop = safeTop + (if selectedTab == "hub" then 1 else top.Size.Y.Offset + 6)
-		body.Position = UDim2.fromOffset(8, contentTop)
-		body.Size = UDim2.new(1, -16, 1, -contentTop - (if bottom.Visible then 56 else 8))
+		local contentTop
+		if compactBar then
+			top.Position, top.Size = UDim2.fromOffset(compactBar.x, compactBar.y), UDim2.fromOffset(compactBar.width, headHeight)
+			contentTop = safeTop + 2
+		else
+			top.Position, top.Size = UDim2.fromOffset(margin, safeTop + 2), UDim2.new(1, -margin * 2, 0, headHeight)
+			contentTop = safeTop + (if selectedTab == "hub" then 1 else headHeight + 6)
+		end
+		body.Position = UDim2.fromOffset(margin, contentTop)
+		body.Size = UDim2.new(1, -margin * 2, 1, -contentTop - (if bottom.Visible then 56 else margin))
 	end
 	bottom:GetPropertyChangedSignal("Visible"):Connect(layoutBodyBounds)
-	top:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBodyBounds)
-	root:GetPropertyChangedSignal("AbsolutePosition"):Connect(layoutBodyBounds)
+	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBodyBounds)
 	local insetConnection = GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(layoutBodyBounds)
 	root.Destroying:Connect(function() insetConnection:Disconnect() end)
 	layoutBodyBounds()
@@ -612,12 +638,23 @@ function DeckBuilder.build(parent, ctx)
 		modeCards[key] = { button = control, stroke = stroke, art = art, x = if index == 1 then 0.30 else 0.70 }
 	end
 
+	local closeArt = buttonArt(closeBtn, "ui_button_grey")
+	local closeCaption = captionAboveArt(closeBtn, closeArt)
+	if closeArt then
+		closeArt.Active, closeArt.Interactable = false, false
+		closeCaption.Active, closeCaption.Interactable = false, false
+		corner(closeBtn, 8)
+	end
+	local closeOutline = closeBtn:FindFirstChildOfClass("UIStroke")
 	local function layoutBody()
 		local collection = selectedTab == "collection"
+		local vault = collection and auxView ~= "crew"
 		local formation = selectedTab == "deck"
 		hub.Visible = selectedTab == "hub"
-		local surface = if collection or formation then albumId elseif selectedTab == "battle" then tableId elseif hub.Visible then chartId else nil
-		chart.ScaleType = if collection or formation then Enum.ScaleType.Stretch else Enum.ScaleType.Crop
+		root.BackgroundColor3 = if vault then CardTheme.inset else CardTheme.leather
+		if parchment then parchment.Visible = not vault end
+		local surface = if (collection and not vault) or formation then albumId elseif selectedTab == "battle" then tableId elseif hub.Visible then chartId else nil
+		chart.ScaleType = if (collection and not vault) or formation then Enum.ScaleType.Stretch else Enum.ScaleType.Crop
 		chart.Visible = surface ~= nil
 		chart.Image = if surface then "rbxassetid://" .. tostring(surface) else ""
 		left.Visible = collection or formation
@@ -626,39 +663,40 @@ function DeckBuilder.build(parent, ctx)
 		battle.Visible = selectedTab == "battle"
 		if battle.Visible then updateDeparture() end
 		bottom.Visible = formation
-		topDivider.Visible = collection or formation
-		collectionCount.Visible = collection and auxView ~= "crew"
-		title.Visible = not hub.Visible
-		title.Text = if hub.Visible then "" elseif collection then (if auxView == "crew" then "동료·발견" else "내 카드")
+		top.ZIndex = if vault then 6 else 2
+		topDivider.Visible = (collection and not vault) or formation
+		collectionCount.Visible = vault
+		title.Visible = not hub.Visible and not vault
+		title.Text = if hub.Visible or vault then "" elseif collection then "동료·발견"
 			elseif formation then "카드 편성" else "출항 준비"
-		closeBtn.Text = if collection or formation then "닫기" else "←"
+		closeBtn.Text = if vault then (if collectionBack then "뒤로" else "닫기") elseif collection or formation then "닫기" else "←"
+		closeBtn.BackgroundColor3 = if vault then Color3.fromRGB(40, 69, 77) else SAVE
+		closeBtn.BackgroundTransparency = if vault or not closeArt then 0 else 1
+		closeBtn.TextTransparency = if vault or not closeArt then 0 else 1
+		if closeArt then
+			closeArt.Visible, closeCaption.Visible = not vault, not vault
+			local face = ctx.AssetIds[if closeBtn.Text == "←" then "CardArt/ui_formation_round" else "CardArt/ui_button_grey"]
+			if face then closeArt.Image = "rbxassetid://" .. tostring(face) end
+		end
+		if closeOutline then closeOutline.Enabled = vault or not closeArt end
 		layoutHeader()
 		layoutBodyBounds()
 		if layoutPicker then layoutPicker() end
 		if recPop then recPop.Visible = false end
 	end
 	closeBtn.Activated:Connect(function()
-		if filterOpen then filterOpen(false); return end
+		if filterShade and filterShade.Visible then filterOpen(false); return end
 		if management and management.Visible then management.Visible = false; return end
-		if selectedTab == "hub" then
+		if selectedTab == "hub" or (selectedTab == "collection" and not auxView and not collectionBack) then
 			ctx.onClose()
-		else
-			selectedTab = if auxView then "deck" else "hub"
-			auxView, replaceSeat, comboOnly = nil, nil, false
-			practicePanel.Visible = false
-			layoutBody()
-			if renderCollection then renderCollection() end
+			return
 		end
+		selectedTab = if auxView then "deck" elseif selectedTab == "collection" and collectionBack then collectionBack else "hub"
+		auxView, replaceSeat, comboOnly, collectionBack = nil, nil, false, nil
+		practicePanel.Visible = false
+		layoutBody()
+		if renderCollection then renderCollection() end
 	end)
-	local closeArt = buttonArt(closeBtn, "ui_button_grey")
-	captionAboveArt(closeBtn, closeArt)
-	closeBtn:GetPropertyChangedSignal("Text"):Connect(function()
-		local face = ctx.AssetIds[if closeBtn.Text == "←" then "CardArt/ui_formation_round" else "CardArt/ui_button_grey"]
-		if closeArt and face then closeArt.Image = "rbxassetid://" .. tostring(face) end
-	end)
-	if closeArt and ctx.AssetIds["CardArt/ui_formation_round"] and closeBtn.Text == "←" then
-		closeArt.Image = "rbxassetid://" .. tostring(ctx.AssetIds["CardArt/ui_formation_round"])
-	end
 	for _, action in {
 		{ "카드 편성", "deck", 0.025, 0.45, 0.25, "ui_ops_formation", 420 / 311 },
 		{ "내 카드", "collection", 0.725, 0.45, 0.25, "ui_ops_vault", 420 / 311 },
@@ -666,6 +704,7 @@ function DeckBuilder.build(parent, ctx)
 	} do
 		local control = button(hub, action[1], SAVE, if action[2] == "battle" then 21 else 16, function()
 			selectedTab = action[2]
+			collectionBack = if selectedTab == "collection" then "hub" else nil
 			auxView, replaceSeat, comboOnly = nil, nil, false
 			Sfx.play("sfx_card_page", 0.5, 1, "sfx_book_turn")
 			layoutBody()
@@ -1135,7 +1174,7 @@ function DeckBuilder.build(parent, ctx)
 		ownershipControls[key] = { button = b, art = base }
 	end
 	paintOwnership()
-	local filterShade = Instance.new("TextButton")
+	filterShade = Instance.new("TextButton")
 	filterShade.Name, filterShade.Text = "CardFilterBackdrop", ""
 	filterShade.BackgroundColor3, filterShade.BackgroundTransparency = Color3.fromRGB(0, 0, 0), 0.37
 	filterShade.AutoButtonColor, filterShade.Visible = false, false
@@ -1636,7 +1675,7 @@ function DeckBuilder.build(parent, ctx)
 	end)
 
 	comboButton.Activated:Connect(function()
-		selectedTab, replaceSeat, auxView, comboOnly = "collection", nil, nil, true
+		selectedTab, replaceSeat, auxView, comboOnly, collectionBack = "collection", nil, nil, true, "deck"
 		selections.collection = newFilter()
 		layoutBody()
 		gridScroll.CanvasPosition = Vector2.zero
