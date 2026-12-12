@@ -529608,11 +529608,172 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_2ecb657da0dfd59e1ea8055d",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18627",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "49f43f5a093008740928ad0e149134264770c41e",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18627,
+        "baseBranch": "main",
+        "headBranch": "mare-special-cask-6-brands-20261212",
+        "baseSha": "49f43f5a093008740928ad0e149134264770c41e",
+        "headSha": "7f91c0adcb1480b71ce2c57fecea731c383fb58a",
+        "mergeCommitSha": "be735e8f1ebe4a31f76cbc65922cf3c76cc3eb59",
+        "mergedAt": "2026-12-12T06:40:50Z",
+        "authorLogin": "hans1177",
+        "titleHash": "bbad1bf95d3ea5840a4efd52addbb17583b76f8a1c87cfb427721c1dbe858448",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-special-cask-6-brands-20261212",
+        "candidateSha": "7f91c0adcb1480b71ce2c57fecea731c383fb58a"
+      },
+      "changeStats": {
+        "changedFileCount": 27,
+        "codingRelevantFileCount": 20,
+        "addedLineCount": 880,
+        "deletedLineCount": 584,
+        "changedFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_barley_reserve.png",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_barley_reserve.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_cane_handles_reserve.png",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_cane_handles_reserve.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_cane_reserve.png",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_cane_reserve.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_cane_rope_reserve.png",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_cane_rope_reserve.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_grape_reserve.png",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_grape_reserve.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_rice_reserve.png",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_rice_reserve.png.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortBuildingFinish.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentHeadwear.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/run.sh",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_barley_reserve.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_cane_handles_reserve.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_cane_reserve.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_cane_rope_reserve.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_grape_reserve.png.license.json",
+          "roblox-games/mare-essentia/assets/goods/oak_cask_rice_reserve.png.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortBuildingFinish.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentHeadwear.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/run.sh",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18627",
+        "merge-commit:be735e8f1ebe4a31f76cbc65922cf3c76cc3eb59",
+        "base-main:49f43f5a093008740928ad0e149134264770c41e"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3922
+    "total": 3923
   }
 }
