@@ -2227,7 +2227,7 @@ function FieldScene.start(opts)
 				local faded = 0
 				for _, piece in m:GetDescendants() do
 					if piece:IsA("BasePart") and piece.Transparency < 0.95
-						and not piece:FindFirstChildOfClass("SurfaceAppearance")
+						and not piece:FindFirstChildOfClass("SurfaceAppearance") and piece.MaterialVariant == ""
 						and (not piece:IsA("MeshPart") or piece.TextureID == "") then
 						local specialMap = false
 						for _, child in piece:GetChildren() do
@@ -3296,9 +3296,13 @@ function FieldScene.start(opts)
 				if AssetIds["Terrain/" .. asset] then
 					-- [전용 원경 접지] 전장 크기에 비례한 X는 기존 원경 복셀 지반을 벗어날 수 있다.
 					-- 지반 중심의 제한된 좌표에서 실제 지면을 확인한 뒤 기존 지연 배치로 전달한다.
-					local x = math.min(half * 0.65, if visualMobile then 24 else 32)
-					local hit = workspace:Raycast(ORIGIN + Vector3.new(x, 100, horizonZ - 24),
+					-- 원경 복셀 봉우리 중앙에 접지하고 항구 경관과 좌우로 분리한다.
+					local x = -(if visualMobile then 32 else 40)
+					local hit = workspace:Raycast(ORIGIN + Vector3.new(x, 100, horizonZ),
 						Vector3.new(0, -140, 0), groundRay)
+					if not hit then
+						hit = workspace:Raycast(ORIGIN + Vector3.new(0, 100, horizonZ), Vector3.new(0, -140, 0), groundRay)
+					end
 					if hit then
 						local entry = { "Terrain", asset, if visualMobile then 60 else 85, nil, nil, false }
 						entry.position = hit.Position
@@ -3313,11 +3317,14 @@ function FieldScene.start(opts)
 			end
 		end
 		local groups, groupCount = {}, 0
+		-- 전용 원경이 접지된 지점에는 항구 실루엣을 옆으로 분리한다.
+		local horizonShift = if type(opts.siteId) == "string" and AssetIds["Terrain/field_" .. opts.siteId]
+			and not folder:GetAttribute("FieldBriefBackdropGroundMissing") then (if visualMobile then 30 else 38) else 0
 		folder:SetAttribute("FieldHorizonPlaced", 0)
 		folder:SetAttribute("FieldPortLandmarkOriginalMissing", not AssetIds["Town/" .. original])
 		if AssetIds["Town/" .. original] then
 			local entry = { "Town", original, 40, nil, nil, false }
-			entry.position = ORIGIN + Vector3.new(0, 0, horizonZ)
+			entry.position = ORIGIN + Vector3.new(horizonShift, 0, horizonZ)
 			entry.band, entry.horizon = "far", true
 			stageFeature(entry)
 			folder:SetAttribute("FieldHorizonSource", "registered-port-original")
@@ -3329,7 +3336,7 @@ function FieldScene.start(opts)
 					and not string.find(e.asset, "dock", 1, true) and AssetIds[e.kind .. "/" .. e.asset] then
 					local key = tostring(e.dx) .. ":" .. tostring(e.dz)
 					if groups[key] == nil and groupCount < (if visualMobile then 3 else 6) then
-						local x = e.dx * 1.15
+						local x = e.dx * 1.15 + horizonShift
 						local z = horizonZ + e.dz * 0.9
 						local groundHit = workspace:Raycast(ORIGIN + Vector3.new(x, 100, z), Vector3.new(0, -140, 0), groundRay)
 						if groundHit then
