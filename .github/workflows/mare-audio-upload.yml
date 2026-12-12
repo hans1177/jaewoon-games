@@ -60,6 +60,9 @@ jobs:
               ('china-inspired', 'asianoriental2', '', 'Tozan'),
               ('china-inspired-alt', 'asianoriental1', '', 'Tozan'),
               ('europe-lute', 'medieval-the-bards-tale', 'Loop_The_Bards_Tale.wav', 'RandomMind'),
+              ('japan-koto-booth', 'koto-booth', '', ''),
+              ('europe-sailor-chant', 'a-sailors-chant', '', ''),
+              ('europe-victory', 'medieval-victory-theme', '', 'RandomMind'),
               ('europe-exploration', 'medieval-exploration', 'Exploration_0.mp3', 'RandomMind'),
               ('egypt-inspired', 'desertmystic-dynastic-egyptian-theme-cc0', '', 'PolygonDan'),
               ('egypt-meditation', 'egyptian-meditation-music', '', ''),
@@ -71,6 +74,10 @@ jobs:
               ('sweden', 'Pekkos Pers brudmarsch - SMV - SVA BB 5341 01.wav'),
               ('sweden-polska', 'Hjortingens polska efter Pekkos Per - SMV - SVA BB 5340 28.wav'),
               ('spain', 'Romanza española.ogg'),
+              ('germany-bach-harpsichord-aria', 'Bach.Aria.Goldberg-Variationen.WerckmeisterIII.Harpsichord.Raumklang.ogg'),
+              ('germany-bach-goldberg-07', '988-v07.lehman1.ogg'),
+              ('germany-bach-goldberg-18', '988-v18.lehman1.ogg'),
+              ('germany-bach-goldberg-26', '988-v26.lehman1.ogg'),
               ('germany-bach-prelude-846', 'Kimiko Ishizaka - Bach - Well-Tempered Clavier, Book 1 - 01 Prelude No. 1 in C major, BWV 846.ogg'),
               ('germany-bach-prelude-850', 'Kimiko Ishizaka - Bach - Well-Tempered Clavier, Book 1 - 09 Prelude No. 5 in D major, BWV 850.ogg'),
               ('germany-bach-prelude-861', 'Kimiko Ishizaka - Bach - Well-Tempered Clavier, Book 1 - 31 Prelude No. 16 in G minor, BWV 861.ogg'),
@@ -110,7 +117,7 @@ jobs:
 
           records = []
           # 이미 확보한 14곡은 기존 결과물 16593631552에 보존; 신규 곡만 다운로드.
-          acquired = {'celtic','western-europe','japan','india-inspired','arabia-inspired','latin-america','brazil-inspired','african-percussion-inspired','china-inspired','china-inspired-alt','europe-lute','russia-inspired','sweden','sweden-polska'}
+          acquired = {'celtic','western-europe','japan','india-inspired','arabia-inspired','latin-america','brazil-inspired','african-percussion-inspired','china-inspired','china-inspired-alt','europe-lute','russia-inspired','sweden','sweden-polska','europe-exploration','egypt-meditation','england-dowland-1597','spain','germany-bach-prelude-846','germany-bach-prelude-850'}
           for culture, slug, filename, author in candidates:
               if culture in acquired:
                   continue
