@@ -2640,6 +2640,8 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     if (image ? !['.png', '.jpg', '.jpeg'].includes(ext) : ext !== '.glb' && ext !== '.fbx') continue;
     // [원본 증빙] Cargo와 Naval 모델은 파일별 라이선스·해시 증빙을 등록 파이프라인에서 확인한다.
     const ownerFieldDerivatives = {
+      "field_seville_groves.glb": {"digest":"78a84ff723742fb44e117c5041a8424b0a3c0d593aba2606dfac5e529113a4ff","original":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","originalDigest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"},
+      "field_dublin_potatoes.glb": {"digest":"b8a5920ae572d1c22d389491c104df23d53adf29f0c213b3be88145626137a5c","original":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","originalDigest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"},
       "field_gibraltar_rock.glb": {"digest":"c87102e5a0f01a577029654ac2943c99eada03246ec6f566222c178b71ce27b5","original":"roblox-games/mare-essentia/assets/naval/sea_med_west_far.glb","originalDigest":"27663f936840bf35469c9fbf49db5819bb3130209f709bb29205b114e78977f1"},
       "field_boyne_valley.glb": {"digest":"eff9785008c689e762b5b81a9492f253e4bc1798fc89526bf8db6af92ee4a3e1","original":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","originalDigest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"},
       "field_salisbury_plain.glb": {"digest":"38d40bcd73e587863efa651f837d53e9662836914b85a3c333e5ed5ff92cd527","original":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","originalDigest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"},
@@ -3871,6 +3873,8 @@ async function registerPlannedItem(item) {
         ? (item.kind === 'Menu' || item.kind === 'Portraits') && item.sourceLicense?.license === 'PROJECT_ORIGINAL_ART' ? 'Original Mare Essentia project image; exact Dropbox source, visual review and SHA-256 in project asset records'
           : item.kind === 'Portraits' && item.name === 'heroes' ? 'Nine historical/fictional protagonist portraits: original game art plus public-domain archival images; sources in assets/SOURCES.md'
           : item.kind === 'Materials' ? 'Original CC0 PBR material map from Poly Haven or ambientCG; exact creator, source page and SHA-256 in assets/materials/*.license.json'
+          : id === 'CardArt/ui_frame_power_europe' ? 'Original Mare Essentia European battle card frame with a blank engraved power well; exact approved source in assets/SOURCES.md'
+          : id === 'CardArt/ui_card_trigger_deploy' ? 'Original transparent placing-a-card timing mark for the Mare Essentia ability panel; source and SHA-256 in assets/SOURCES.md'
           : item.kind === 'CardArt' ? 'Original illustrated discovery art for Mare Essentia; subject sources and atlas coordinates in assets/SOURCES.md and assets/cardart/world-catalog.json'
           : item.kind === 'Portraits' && item.name.startsWith('scholar_') ? 'Public-domain historical portrait from Wikimedia Commons (license verified by fetch_commons.py); see assets/portraits/portraits-report.json'
           : item.kind === 'Portraits' ? 'Original NPC dialogue portrait for Mare Essentia at owner request; see assets/SOURCES.md'
@@ -3892,6 +3896,7 @@ async function registerPlannedItem(item) {
       creationContext: {creator: {userId: Number(creatorId)}, ...((item.captainSource || item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload
         || (item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance')
         || (item.kind === 'Goods' && CLOSED_STORAGE_ICONS.has(item.name + item.ext))
+        || id === 'CardArt/ui_frame_power_europe' || id === 'CardArt/ui_card_trigger_deploy'
         || (item.kind === 'Naval' && ['galleon-silhouette-v1', 'manila_galleon-silhouette-v1'].includes(item.name))) ? {expectedPrice: 0} : {})},
     }));
     form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : 'model/fbx'}), item.name + uploadExt);
