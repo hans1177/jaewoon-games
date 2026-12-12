@@ -4756,7 +4756,8 @@ test('지상전 21종 무료 자연 모델과 대륙·항구·퀘스트별 환�
   const sitesSource=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Sites.luau');
   const profiles=[...siteProfile.matchAll(/([a-z_0-9]+) = "([a-z]+)"/g)];
   const sourceIds=[...sitesSource.matchAll(/\{\s*id = "([^"]+)", name = "([^"]+)", portId = "([^"]+)"/g)].map(row=>row[1]);
-  assert.equal(sourceIds.length,594,'기존 592곳과 무라노·오클랜드 탐험지');
+  assert.equal(sourceIds.length,595,'기존 594곳과 잔지바르 신규 맹그로브 탐험지');
+  assert.ok(sourceIds.includes('zanzibar_mangrove') && siteProfile.includes('zanzibar_mangrove = "swamp"'),'신규 잔지바르 습지의 지형과 탐험지 매핑');
   assert.ok(siteProfile.includes('auckland_star_wayfinding = "archive"'),'오클랜드 항해 기록소 지형');
   assert.ok(sourceIds.includes('venice_murano'),'무라노 원료 하역장 누락');
   assert.ok(siteProfile.includes('venice_murano = "coast"'),'무라노 원료 하역장 해안 지형');
@@ -5436,12 +5437,12 @@ test('Mare naval fleet wake shares weather and alternation without changing part
 test('Mare card guidance and temporary advice share a reserved non-overlapping slot',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const cards=naval.slice(naval.indexOf('local function startBoarding('),naval.indexOf('-- 적 포탄 낙하 경고'));
-  for(const token of ['local guidanceSize = if opts.cardOnly then UDim2.new(if landscapeCards then 0.70 else 0.64, 0, duelLayout.boardEnd * 0.08, -math.round((duelLayout.top + 4) * 0.08))','duelLayout.boardEnd * 0.459','local laneTop = ({ 0, 0.222, 0.558, 0.780 })[k]','rf.Size = UDim2.fromScale(1, 0.218)','top = 48, boardEnd = 0.690','top = 48, boardEnd = 0.720','summary.Size = UDim2.new(0.92, if compactCards then -100 else -116, 1, 0)','menuBtn.Position = UDim2.new(0.98, if compactCards then -96 else -112, 0, 2)','info.Size = guidanceSize','adviceTag.Position = info.Position','adviceTag.Size = guidanceSize','adviceTag.BackgroundTransparency = 0','adviceTag.Visible = false','seconds or 7','adviceToken == mine and adviceTag.Parent and info.Parent']) assert.ok(cards.includes(token),token);
+  for(const token of ['local guidanceSize = if opts.cardOnly then UDim2.new(if landscapeCards then 0.70 else 0.64, 0, duelLayout.boardEnd * 0.08, -math.round((duelLayout.top + 4) * 0.08))','duelLayout.boardEnd * 0.459','local laneTop = ({ 0, 0.222, 0.558, 0.780 })[k]','rf.Size = UDim2.fromScale(1, 0.218)','top = 48, boardEnd = if opts.cardOnly then 0.625 else 0.690','top = 48, boardEnd = if opts.cardOnly then 0.615 else 0.720','summary.Size = UDim2.new(0.92, if compactCards then -100 else -116, 1, 0)','menuBtn.Position = UDim2.new(0.98, if compactCards then -96 else -112, 0, 2)','info.Size = guidanceSize','adviceTag.Position = info.Position','adviceTag.Size = guidanceSize','adviceTag.BackgroundTransparency = 0','adviceTag.Visible = false','seconds or 7','adviceToken == mine and adviceTag.Parent and info.Parent']) assert.ok(cards.includes(token),token);
   assert.match(cards,/adviceTag\.Text = text\s+info\.Visible = false\s+adviceTag\.Visible = true/);
   assert.match(cards,/adviceTag\.Visible = false\s+info\.Visible = true/);
   for(const [width,height] of [[320,540],[360,780],[520,280],[667,320],[832,384],[720,480],[1280,720]]) {
     const compact=width<720 || width<height || height<480;
-    const button=compact?96:112, boardEnd=compact?0.690:0.720, top=48;
+    const button=compact?96:112, boardEnd=compact?0.625:0.615, top=48;
     const right=width*0.02+width*0.96-(button+4), menuLeft=width*0.98-button;
     assert.ok(right<menuLeft && right>width*0.02);
     assert.ok(2+44<=top);
@@ -6276,8 +6277,9 @@ test('지상 두목 기술 순환은 단계와 재사용 제한 및 기존 기�
  const motion=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldMotion.luau');
  const table=field.split('local BOSS_SKILLS = {')[1].split('local function bossFeet')[0];
  const roles=[...table.matchAll(/(\w+) = \{([\s\S]*?)\n\t\t\t\},/g)].map(m=>[m[1],[...m[2].matchAll(/id = "(\w+)", phase = (\d)/g)].map(v=>({id:v[1],phase:Number(v[2])}))]);
- assert.deepEqual(roles.map(([role])=>role).sort(),['ash_colossus','bandit','caravan','giant','hunter','looter','mine','mountain','pirate','warden']);
+ assert.deepEqual(roles.map(([role])=>role).sort(),['ash_colossus','bandit','caravan','giant','hunter','looter','mangrove_crocodile','mine','mountain','pirate','warden']);
  assert.deepEqual(roles.find(([role])=>role==='ash_colossus')[1].map(v=>v.id),['wave','rupture','roar','crossfire']);
+ assert.deepEqual(roles.find(([role])=>role==='mangrove_crocodile')[1].map(v=>v.id),['charge','sweep','ambush','frenzy']);
  const pose=motion.split('-- [두목 기술별 예고]')[1].split('-- [지연 회전]')[0];
  for(const [,p] of roles){assert.equal(p.length,4);for(const v of p)assert.ok(pose.includes('skill == "'+v.id+'"'),v.id);}
  for(const token of ['candidate.id ~= e.lastBossSkill and candidate.phase <= phase','now >= (e.skillReady[candidate.id] or 0)','candidate.phase == phase and not e.skillReady[candidate.id]','e.lastBossSkill = sk.id','e.skillReady[sk.id] = now + sk.cd','if e.bossCast and st == "ANTICIPATION" then e.bossCast.id','elseif st == "ATTACK" and now < (e.bossImpactUntil or 0)'])assert.ok(field.includes(token),token);

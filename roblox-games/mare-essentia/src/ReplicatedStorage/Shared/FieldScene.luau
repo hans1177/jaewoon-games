@@ -221,7 +221,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 		local conceptName = assetKind == "Relics" and not item.shield and modelName and modelName .. "-concept"
 		local conceptId = conceptName and AssetIds["Relics/" .. conceptName]
 		local concept = conceptId and assetGroup and assetGroup:FindFirstChild(conceptName)
-		if concept and concept:IsA("Model") and concept:FindFirstChildWhichIsA("BasePart", true) then
+		if not registeredId and concept and concept:IsA("Model") and concept:FindFirstChildWhichIsA("BasePart", true) then
 			registeredId, tpl = conceptId, concept
 		end
 		if not (hand and hand:IsA("BasePart") and tpl and tpl:IsA("Model")) then
@@ -231,6 +231,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 		local held = tpl:Clone()
 		held:SetAttribute("RegisteredWeaponAssetId", registeredId)
 		held:SetAttribute("RegisteredWeaponKey", modelName)
+		held:SetAttribute("EquippedWeaponAssetKey", assetKind .. "/" .. tpl.Name)
 		held.Name = if item.shield then "FieldShield" elseif weapon.id == "sword" then "FieldSword" else "FieldWeapon"
 		local count = 0
 		for _, bp in held:GetDescendants() do
@@ -355,6 +356,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 			elseif item.throwable or weapon.family == "explosive" then 1.25
 			elseif modelName == "weapon-cutlass" then 2.85
 			elseif modelName == "weapon-dagger" then 1.45
+			elseif modelName == "weapon-knuckle" then 0.92
 			elseif modelName == "weapon-doubleaxe" then 3.35
 			elseif modelName == "weapon-hammer" then 2.75
 			elseif modelName == "weapon-mace" then 2.65
@@ -405,6 +407,10 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 		local handGrip = if socket and socket:IsA("Attachment") then socket.WorldCFrame else hand.CFrame
 		if not item.shield and gripMarker and gripMarker:IsA("Attachment") then
 			held:PivotTo(handGrip * gripMarker.WorldCFrame:ToObjectSpace(held:GetPivot()))
+			preciseGrip = true
+		elseif modelName == "weapon-knuckle" and not item.shield then
+			-- 장착형 너클은 긴 무기의 돌출 위치가 아니라 손 너비에 맞춘다.
+			held:PivotTo(handGrip * bb:ToObjectSpace(held:GetPivot()))
 			preciseGrip = true
 		elseif not item.shield and not bowHold and not crossbowHold then
 			local profile = visualGripProfiles[registeredId]
@@ -1250,6 +1256,7 @@ function FieldScene.start(opts)
 			calicut_pepper = "farm",
 			mocha_coffee = "farm",
 			zanzibar_spice = "farm",
+			zanzibar_mangrove = "swamp",
 			sao_tome_cocoa = "farm",
 			-- 북해·발트해 지점별 지시서: 항만, 갯벌, 피오르, 거석 유적, 학술지.
 			antwerp_cabinet = "archive",
@@ -5082,7 +5089,7 @@ function FieldScene.start(opts)
 		-- 기존 R15 피격 프록시를 유지하고, 승인된 조우만 검증된 뼈대 원본으로 표시한다.
 		if isBoss then model:SetAttribute("FieldBossRole", bossRole) end
 		local creatureName = if isBoss and i == enemyCount + 1
-			then MonsterVisual.pick(bossRole, folder:GetAttribute("FieldQuestTerrainTheme"), opts.portId, targetCard, danger0, isWildlife) else nil
+			then MonsterVisual.pick(bossRole, folder:GetAttribute("FieldQuestTerrainTheme"), opts.portId, targetCard, danger0, isWildlife, opts.siteId) else nil
 		-- [모바일 최적화] 가까운 선발대·정예·두목 우선으로 메시 복식을 적용한다.
 		-- 멀리 있는 일반 적의 원본 R15·무기는 변경하지 않는다.
 		if isBoss or not visualMobile or i <= 28 or i % 6 == 0 then
@@ -5095,7 +5102,8 @@ function FieldScene.start(opts)
 		local creature = if creatureName and FM then MonsterVisual.mount(model, root, creatureName, mobGroundOffset) else nil
 		if creature then
 			model:SetAttribute("MobAssetProfile", nil)
-			if creatureName == "boss_g16" then model:SetAttribute("FieldBossRole", "ash_colossus") end
+			if creatureName == "boss_g16" then model:SetAttribute("FieldBossRole", "ash_colossus")
+			elseif creatureName == "boss_g42" then model:SetAttribute("FieldBossRole", "mangrove_crocodile") end
 		end
 		local bb = Instance.new("BillboardGui")
 		bb.Adornee = root
@@ -7608,6 +7616,9 @@ function FieldScene.start(opts)
 						canon.UpperArmL = (canon.UpperArmL or id) * CFrame.Angles(0.28 * plant, -side * 0.16 * plant, 0)
 					end
 				end
+			end
+			if (swingKind == "heavy" or swingKind == "spin") and not wpn.ranged then
+				FM.heroFinish(canon, swingKind, wpn.family, (os.clock() - swingT0) / math.max(swingDur, 0.01), slashIdx)
 			end
 			-- [모션 일관성] 관절 배율은 교량과 캐시 이전에 한 번만 적용한다.
 			-- [거대한 회피] 성직자·학자 2.0배, 기타 직업 1.70배. 무기 공격 원래 자세는 1.45배 그대로.
@@ -10545,6 +10556,12 @@ function FieldScene.start(opts)
 	-- [레지스터 200 한도] 이 큰 함수에 지역 이름을 늘리지 않게 두목 스킬 묶음을 즉시 실행 함수 하나로 감싼다.
 	local bossSkillTick = (function()
 		local BOSS_SKILLS = {
+			mangrove_crocodile = {
+				{ id = "charge", phase = 1, name = "턱 덮치기", warn = 1.0, cd = 9 },
+				{ id = "sweep", phase = 2, name = "꼬리 쓸기", warn = 1.2, cd = 10 },
+				{ id = "ambush", phase = 3, name = "물가 매복", warn = 1.1, cd = 12 },
+				{ id = "frenzy", phase = 4, name = "몸통 회전", warn = 0.9, cd = 14 },
+			},
 			ash_colossus = {
 				{ id = "wave", phase = 1, name = "재 주먹", warn = 1.1, cd = 9 },
 				{ id = "rupture", phase = 2, name = "열기 파열", warn = 1.2, cd = 10 },
@@ -10619,6 +10636,7 @@ function FieldScene.start(opts)
 				elseif role == "looter" then Color3.fromRGB(202, 157, 255)
 				elseif role == "warden" then Color3.fromRGB(232, 218, 151)
 				elseif role == "ash_colossus" then Color3.fromRGB(255, 132, 52)
+				elseif role == "mangrove_crocodile" then Color3.fromRGB(118, 209, 191)
 				else Color3.fromRGB(255, 109, 72)
 			if not e.bossIntroduced and dist <= 18 then
 				e.bossIntroduced = true
@@ -12867,7 +12885,9 @@ function FieldScene.start(opts)
 					math.clamp(traveled / math.max(dtc, 0.016) / math.max(e.ac.def.speed, 1), 0.18, 1.25),
 					math.clamp(e.root.CFrame.RightVector:Dot(e.moveVel) / math.max(e.ac.def.speed, 1), -1, 1),
 					e.attackStep)
-				MonsterVisual.step(e.originalCreature, st, ph, visualDt, e.fm.canon)
+				MonsterVisual.step(e.originalCreature, st, ph, visualDt, e.fm.canon,
+					if e.bossCast then e.bossCast.id
+					elseif now < (e.bossImpactUntil or 0) then e.model:GetAttribute("FieldBossImpactSkill") else nil)
 				end
 			elseif hurtProgress >= 0 and hurtProgress < 1 then
 				Pose.makeR15Action(e.model, "hurt", hurtProgress, now - e.spawnT)

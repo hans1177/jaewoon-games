@@ -112,6 +112,29 @@ function FM.scale(canon, gain: number)
 	end
 end
 
+-- A visual second phrase after the existing strike: settle the planted leg and catch the weapon.
+-- At either end the correction is zero, so the same hit window and the next action bridge are preserved.
+function FM.heroFinish(canon, kind, family, phase, beat)
+	local t = math.clamp((phase - 0.52) / 0.48, 0, 1)
+	local weight = math.sin(t * math.pi) ^ 2
+	if weight < 0.001 then return end
+	local direction = if (beat or 1) % 2 == 0 then -1 else 1
+	local heavy = family == "axe" or family == "blunt"
+	local reach = if heavy then 1.0 elseif family == "spear" then 0.88 elseif family == "dagger" or family == "fist" then 0.63 else 0.8
+	local spin = kind == "spin"
+	local function turn(joint, x, y, z)
+		canon[joint] = (canon[joint] or CFrame.identity) * CFrame.Angles(x * weight, y * weight, z * weight)
+	end
+	local front = if direction > 0 then "L" else "R"
+	turn("Spine", (if heavy then 0.17 else 0.09) * reach, -direction * 0.20 * reach, direction * 0.05)
+	turn("Chest", 0.06, direction * (if spin then 0.22 else 0.11), 0)
+	turn("Thigh" .. front, 0.10 * reach, 0, 0)
+	turn("Shin" .. front, -0.23 * reach, 0, 0)
+	turn("Foot" .. front, 0.17 * reach, 0, 0)
+	turn("ForearmR", (if family == "spear" then -0.32 else -0.20) * reach, 0, direction * 0.08)
+	if heavy or family == "spear" then turn("ForearmL", -0.21 * reach, 0, -direction * 0.065) end
+end
+
 -- 사람형 적·동료: 상태(IDLE/RUN/ANTICIPATION/ATTACK/RECOVERY/HIT)와 위상(0~1)으로 자세를 만든다.
 function FM.actor(h, state: string, phase: number, dt: number, isBoss: boolean?, gain: number?, rootRot: CFrame?, retreat: boolean?, skill: string?, weaponMotion: string?, moveEffort: number?, strafe: number?, attackAdvance: number?)
 	-- [상태 전이] 이전 프레임의 실제 관절 자세를 보존해 급작스러운 팔·다리 교체를 방지한다.
@@ -912,6 +935,25 @@ function FM.actor(h, state: string, phase: number, dt: number, isBoss: boolean?,
 		bend("Shin" .. lead, -0.13 * land * weight, 0, 0)
 		bend("Foot" .. lead, 0.16 * land * weight, 0, 0)
 		bend("Foot" .. back, -0.07 * land * weight, 0, 0)
+		-- A guard raises its shield first, a charger catches its forward weight, and a ranged actor re-seats the shoulder.
+		-- This samples the existing recovery phase and has no root displacement, hit, or defense effect.
+		if h.model:GetAttribute("FieldAttackMissed") ~= true then
+			local t = math.clamp(phase, 0, 1)
+			local beat = math.sin(t * math.pi) ^ 2
+			if role == "shield" then
+				bend("UpperArmL", -0.25 * beat, 0, 0.12 * beat)
+				bend("ForearmL", -0.28 * beat, 0, 0)
+				bend("Chest", 0.08 * beat, -roll * 0.13 * beat, 0)
+			elseif role == "charger" or role == "boss" then
+				bend("Thigh" .. back, 0.15 * beat, 0, -roll * 0.05 * beat)
+				bend("Shin" .. back, -0.33 * beat, 0, 0)
+				bend("Foot" .. back, 0.22 * beat, 0, 0)
+				bend("Spine", 0.16 * beat, 0, 0)
+			elseif rangedGrip or role == "thrower" then
+				bend("Chest", -0.09 * beat, roll * 0.10 * beat, 0)
+				bend("ForearmR", -0.19 * beat, 0, 0)
+			end
+		end
 		-- [공격 실패 회복] 실제 실패한 공격만 기존 회복 시간 안에서 균형을 다시 잡는다.
 		-- 원래 약점·경직·공격권·이동과 별개인 관절 연출이며 마지막 프레임에서 0으로 수렴한다.
 		if h.model:GetAttribute("FieldAttackMissed") == true and role ~= "ally-melee" and role ~= "ally-ranged" then
