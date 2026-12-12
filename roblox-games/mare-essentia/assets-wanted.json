@@ -1975,11 +1975,17 @@
      "Goods/nitrate",
      "Goods/nutmeg",
      "Goods/oak_cask_barley",
+     "Goods/oak_cask_barley_reserve",
      "Goods/oak_cask_cane",
+     "Goods/oak_cask_cane_handles_reserve",
+     "Goods/oak_cask_cane_reserve",
+     "Goods/oak_cask_cane_rope_reserve",
      "Goods/oak_cask_dried_fruit",
      "Goods/oak_cask_grape",
+     "Goods/oak_cask_grape_reserve",
      "Goods/oak_cask_maize",
      "Goods/oak_cask_rice",
+     "Goods/oak_cask_rice_reserve",
      "Goods/olive",
      "Goods/olive_oil",
      "Goods/p_aged_cheese",
@@ -2251,8 +2257,6 @@
      "People/Worker_Female",
      "People/acc_china_guanmao",
      "People/acc_desert_headscarf",
-     "People/acc_europe_bonnet",
-     "People/acc_europe_tricorn",
      "People/acc_japan_kasa",
      "People/acc_korea_gat",
      "People/acc_korea_sakkat",
@@ -2372,10 +2376,6 @@
      "People/female_ranger_arms",
      "People/female_ranger_feet",
      "People/female_ranger_legs",
-     "People/hair_beard_coiled",
-     "People/hair_beard_curly",
-     "People/hair_beard_long",
-     "People/hair_beard_split",
      "People/hair_brick_female",
      "People/hair_brick_male",
      "People/hair_britain_female",
@@ -2388,7 +2388,6 @@
      "People/hair_desert_male",
      "People/hair_france_female",
      "People/hair_france_male",
-     "People/hair_goatee",
      "People/hair_hanse_female",
      "People/hair_hanse_male",
      "People/hair_iberia_female",
@@ -2403,7 +2402,6 @@
      "People/hair_malabar_male",
      "People/hair_med_female",
      "People/hair_med_male",
-     "People/hair_mustache",
      "People/hair_nordic_female",
      "People/hair_nordic_male",
      "People/hair_ottoman_female",
@@ -3205,13 +3203,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 29,
-    "RESOLVE_DYNAMIC_SLOT": 1864,
-    "STATIC_REFERENCE_FOUND": 636
+    "RESOLVE_DYNAMIC_SLOT": 1862,
+    "STATIC_REFERENCE_FOUND": 644
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1864,
+   "dynamicPrefixCandidateCount": 1862,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3259,7 +3257,7 @@
      "unresolvedReferenceCount": 10
     },
     "Goods": {
-     "dynamicPrefixCandidateCount": 100,
+     "dynamicPrefixCandidateCount": 106,
      "literalOrPlacementReferenceCount": 10,
      "unresolvedReferenceCount": 0
     },
@@ -3289,8 +3287,8 @@
      "unresolvedReferenceCount": 0
     },
     "People": {
-     "dynamicPrefixCandidateCount": 238,
-     "literalOrPlacementReferenceCount": 38,
+     "dynamicPrefixCandidateCount": 230,
+     "literalOrPlacementReferenceCount": 46,
      "unresolvedReferenceCount": 0
     },
     "Portraits": {
@@ -3314,7 +3312,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 636,
+   "literalOrPlacementReferenceCount": 644,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 29,
    "unresolvedReferenceKeys": [
@@ -3352,8 +3350,8 @@
  },
  "registry": {
   "used": 386,
-  "registered": 2529,
-  "unused": 2143
+  "registered": 2535,
+  "unused": 2149
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -3392,7 +3390,7 @@
   "rows": {
    "music_battle": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10698",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10703",
     "explicitDemand": false
    },
    "music_harbor": {
@@ -3427,7 +3425,7 @@
    },
    "music_history_war": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10698",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10703",
     "explicitDemand": false
    },
    "music_market": {
@@ -3502,7 +3500,7 @@
    },
    "music_pirate": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10697",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10702",
     "explicitDemand": false
    },
    "music_quest_defeat": {
@@ -3547,27 +3545,27 @@
    },
    "music_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:28517",
+    "staticReference": "src/StarterPlayer/Game.client.luau:28555",
     "explicitDemand": false
    },
    "music_story_palace": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:28312",
+    "staticReference": "src/StarterPlayer/Game.client.luau:28350",
     "explicitDemand": false
    },
    "music_story_ruins": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10697",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10702",
     "explicitDemand": false
    },
    "music_story_storm": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10698",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10703",
     "explicitDemand": false
    },
    "music_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:28182",
+    "staticReference": "src/StarterPlayer/Game.client.luau:28220",
     "explicitDemand": false
    },
    "music_wonder_nature": {
@@ -3582,7 +3580,7 @@
    },
    "sfx_ambience_storm": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5666",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5690",
     "explicitDemand": false
    },
    "sfx_anchor_lower": {
@@ -3592,12 +3590,12 @@
    },
    "sfx_bell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5693",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5717",
     "explicitDemand": false
    },
    "sfx_boarding_draw": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6630",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6635",
     "explicitDemand": false
    },
    "sfx_boarding_shout": {
@@ -3607,7 +3605,7 @@
    },
    "sfx_boarding_slash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6634",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6639",
     "explicitDemand": true
    },
    "sfx_book_turn": {
@@ -3617,12 +3615,12 @@
    },
    "sfx_buy": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:4671",
+    "staticReference": "src/StarterPlayer/Game.client.luau:4706",
     "explicitDemand": false
    },
    "sfx_cannon": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6606",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6611",
     "explicitDemand": false
    },
    "sfx_cannon_reload": {
@@ -3632,17 +3630,17 @@
    },
    "sfx_card_armor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9158",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9163",
     "explicitDemand": false
    },
    "sfx_card_blade": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6632",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6637",
     "explicitDemand": false
    },
    "sfx_card_chain": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6612",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6617",
     "explicitDemand": false
    },
    "sfx_card_coin": {
@@ -3657,12 +3655,12 @@
    },
    "sfx_card_fire": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6608",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6613",
     "explicitDemand": false
    },
    "sfx_card_magic": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9772",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9777",
     "explicitDemand": false
    },
    "sfx_card_page": {
@@ -3677,22 +3675,22 @@
    },
    "sfx_card_ring": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8552",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8557",
     "explicitDemand": false
    },
    "sfx_card_spell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9792",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9797",
     "explicitDemand": false
    },
    "sfx_card_swing": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6638",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6643",
     "explicitDemand": false
    },
    "sfx_card_volley": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6602",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6607",
     "explicitDemand": false
    },
    "sfx_cargo_drop": {
@@ -3732,7 +3730,7 @@
    },
    "sfx_creak": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5689",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5713",
     "explicitDemand": false
    },
    "sfx_deck_step": {
@@ -3742,12 +3740,12 @@
    },
    "sfx_deck_step_alt": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:24568",
+    "staticReference": "src/StarterPlayer/Game.client.luau:24606",
     "explicitDemand": false
    },
    "sfx_equipment_wear": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6623",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6628",
     "explicitDemand": false
    },
    "sfx_error": {
@@ -3757,7 +3755,7 @@
    },
    "sfx_event_danger": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8900",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8905",
     "explicitDemand": false
    },
    "sfx_event_discovery": {
@@ -3777,37 +3775,37 @@
    },
    "sfx_event_war": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8904",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8909",
     "explicitDemand": false
    },
    "sfx_fanfare": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8552",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8557",
     "explicitDemand": false
    },
    "sfx_gull": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5685",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5709",
     "explicitDemand": false
    },
    "sfx_hit": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8000",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8005",
     "explicitDemand": false
    },
    "sfx_horn": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8894",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8899",
     "explicitDemand": false
    },
    "sfx_metal_clash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8658",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8663",
     "explicitDemand": true
    },
    "sfx_naval_cannon": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8072",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8077",
     "explicitDemand": false
    },
    "sfx_naval_hull_hit": {
@@ -3852,12 +3850,12 @@
    },
    "sfx_rope_pull": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6614",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6619",
     "explicitDemand": false
    },
    "sfx_rope_release": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6604",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6609",
     "explicitDemand": false
    },
    "sfx_sail": {
@@ -3867,12 +3865,12 @@
    },
    "sfx_sail_fabric": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5689",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5713",
     "explicitDemand": false
    },
    "sfx_sell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:4678",
+    "staticReference": "src/StarterPlayer/Game.client.luau:4713",
     "explicitDemand": false
    },
    "sfx_ship_cabin_door": {
@@ -3882,7 +3880,7 @@
    },
    "sfx_skill_evade": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6621",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6626",
     "explicitDemand": false
    },
    "sfx_skill_rapid": {
@@ -3892,7 +3890,7 @@
    },
    "sfx_splash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5683",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5707",
     "explicitDemand": false
    },
    "sfx_story_harbor": {
@@ -3902,7 +3900,7 @@
    },
    "sfx_story_library": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:6408",
+    "staticReference": "src/StarterPlayer/Game.client.luau:6443",
     "explicitDemand": false
    },
    "sfx_story_observatory": {
@@ -3922,7 +3920,7 @@
    },
    "sfx_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:28499",
+    "staticReference": "src/StarterPlayer/Game.client.luau:28537",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
@@ -3942,12 +3940,12 @@
    },
    "sfx_waves": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5667",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5691",
     "explicitDemand": false
    },
    "sfx_wind": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:4176",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:4201",
     "explicitDemand": false
    },
    "sfx_wonder_temple": {
