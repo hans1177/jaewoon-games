@@ -809,25 +809,33 @@ end
 -- 통짜 스킨을 정적 몸체로 덮지 않는다. 모터 15관절·피격·공격·저장·속도는 그대로 유지한다.
 -- 이름 / 대상 R15 부위 / 가로·세로·두께 / 높이 오프셋. 기존 AssetIds와 MareAssets를 재사용한다.
 local MOB_OUTFIT_PARTS = {
-	-- [지상 두목 실물 복식] 기존 승인 원본의 역할별 재단·머리·장식 슬롯. 최대 5개, 기존 용접 경로 사용.
+	-- [지상 두목 실물 복식] 기존 승인 원본의 역할별 재단·머리·장식 슬롯. 정예 전용 소매·장화는 각 팔·다리 관절에 기존 용접 경로 사용.
 	boss_pirate = {
 		{ "male_peasant_body", "UpperTorso", 1.21, 1.55, 1.26, -0.1 },
 		{ "hair_beard", "Head", 0.76, 0.58, 0.74, -0.29, 0, -0.42 },
 		{ "acc_feather_hat", "Head", 1.22, 1.26, 1.22, 0.37 },
 		{ "outfit_coat", "UpperTorso", 1.21, 1.53, 1.23, -0.04 },
 		{ "outfit_sash", "LowerTorso", 1.2, 1.16, 1.22, 0.02 },
+		{ "outfit_boot", "LeftLowerLeg", 1.05, 0.94, 1.07, -0.15 },
+		{ "outfit_boot", "RightLowerLeg", 1.05, 0.94, 1.07, -0.15 },
+		{ "outfit_cuff", "LeftLowerArm", 1.02, 0.36, 1.08, -0.36 },
+		{ "outfit_cuff", "RightLowerArm", 1.02, 0.36, 1.08, -0.36 },
 	},
 	boss_bandit = {
 		{ "male_ranger_body", "UpperTorso", 1.16, 1.5, 1.22, -0.1 },
 		{ "male_ranger_head_hood", "Head", 1.23, 1.31, 1.21, 0.16 },
 		{ "outfit_belt", "LowerTorso", 1.04, 0.38, 1.04, 0.02 },
 		{ "cc0_pouch", "LowerTorso", 0.47, 0.46, 0.45, -0.32, 0.47, -0.28 },
+		{ "outfit_boot", "LeftLowerLeg", 1.05, 0.94, 1.07, -0.15 },
+		{ "outfit_boot", "RightLowerLeg", 1.05, 0.94, 1.07, -0.15 },
 	},
 	boss_hunter = {
 		{ "male_ranger_body", "UpperTorso", 1.16, 1.5, 1.22, -0.1 },
 		{ "hair_sailor_ponytail", "Head", 1.15, 1.45, 1.18, 0.13 },
 		{ "acc_sailor_headband", "Head", 1.12, 1.12, 1.13, 0.14 },
 		{ "cc0_satchel", "LowerTorso", 0.49, 0.52, 0.51, -0.34, 0.46, -0.22 },
+		{ "outfit_boot", "LeftLowerLeg", 1.05, 0.94, 1.07, -0.15 },
+		{ "outfit_boot", "RightLowerLeg", 1.05, 0.94, 1.07, -0.15 },
 	},
 	boss_warden = {
 		{ "male_ranger_body", "UpperTorso", 1.22, 1.56, 1.27, -0.1 },
@@ -835,18 +843,26 @@ local MOB_OUTFIT_PARTS = {
 		{ "hair_court_curls", "Head", 1.15, 1.23, 1.18, 0.13 },
 		{ "outfit_guard", "UpperTorso", 1.22, 1.51, 1.22, 0 },
 		{ "outfit_belt", "LowerTorso", 1.04, 0.38, 1.04, 0.02 },
+		{ "outfit_boot", "LeftLowerLeg", 1.05, 0.94, 1.07, -0.15 },
+		{ "outfit_boot", "RightLowerLeg", 1.05, 0.94, 1.07, -0.15 },
 	},
 	boss_looter = {
 		{ "male_ranger_body", "UpperTorso", 1.22, 1.56, 1.27, -0.1 },
 		{ "male_ranger_acc_pauldron", "RightUpperArm", 1.35, 1.15, 1.36, 0.3 },
 		{ "hair_simpleparted", "Head", 1.15, 1.23, 1.18, 0.13 },
 		{ "cc0_satchel", "LowerTorso", 0.49, 0.52, 0.51, -0.34, 0.46, -0.22 },
+		{ "outfit_boot", "LeftLowerLeg", 1.05, 0.94, 1.07, -0.15 },
+		{ "outfit_boot", "RightLowerLeg", 1.05, 0.94, 1.07, -0.15 },
 	},
 	boss_caravan = {
 		{ "male_peasant_body", "UpperTorso", 1.21, 1.55, 1.26, -0.1 },
 		{ "male_ranger_head_hood", "Head", 1.23, 1.31, 1.21, 0.16 },
 		{ "outfit_sash", "LowerTorso", 1.2, 1.16, 1.22, 0.02 },
 		{ "hair_beard", "Head", 0.76, 0.58, 0.74, -0.29, 0, -0.42 },
+		{ "outfit_boot", "LeftLowerLeg", 1.05, 0.94, 1.07, -0.15 },
+		{ "outfit_boot", "RightLowerLeg", 1.05, 0.94, 1.07, -0.15 },
+		{ "outfit_cuff", "LeftLowerArm", 1.02, 0.36, 1.08, -0.36 },
+		{ "outfit_cuff", "RightLowerArm", 1.02, 0.36, 1.08, -0.36 },
 	},
 	boss_mine = {
 		{ "male_peasant_body", "UpperTorso", 1.23, 1.57, 1.27, -0.1 },
@@ -854,6 +870,8 @@ local MOB_OUTFIT_PARTS = {
 		{ "hair_beard", "Head", 0.76, 0.58, 0.74, -0.29, 0, -0.42 },
 		{ "outfit_apron", "UpperTorso", 1.18, 1.49, 1.22, -0.04 },
 		{ "cc0_pouch", "LowerTorso", 0.47, 0.46, 0.45, -0.32, 0.47, -0.28 },
+		{ "outfit_boot", "LeftLowerLeg", 1.05, 0.94, 1.07, -0.15 },
+		{ "outfit_boot", "RightLowerLeg", 1.05, 0.94, 1.07, -0.15 },
 	},
 	boss_mountain = {
 		{ "male_ranger_body", "UpperTorso", 1.27, 1.61, 1.32, -0.12 },
@@ -861,6 +879,8 @@ local MOB_OUTFIT_PARTS = {
 		{ "hair_long", "Head", 1.16, 1.6, 1.18, 0.12 },
 		{ "hair_beard", "Head", 0.76, 0.58, 0.74, -0.29, 0, -0.42 },
 		{ "outfit_coat", "UpperTorso", 1.21, 1.53, 1.23, -0.04 },
+		{ "outfit_boot", "LeftLowerLeg", 1.05, 0.94, 1.07, -0.15 },
+		{ "outfit_boot", "RightLowerLeg", 1.05, 0.94, 1.07, -0.15 },
 	},
 	knight = {
 		{ "male_ranger_body", "UpperTorso", 1.22, 1.56, 1.27, -0.10 },
@@ -2103,8 +2123,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- [소매·장화 실물 맞춤] 흰 띠처럼 과대 출력되던 커프/장화의 R15 관절 대비 높이를 줄인다.
 			-- 기존 메시·관절·피부/복장 색상과 직업별 착용 슬롯은 그대로 사용한다.
 			local belt = baseSlot == "outfit_belt"
-			local cuff = npcOutfit and baseSlot == "outfit_cuff"
-			local boot = npcOutfit and baseSlot == "outfit_boot"
+			local cuff = baseSlot == "outfit_cuff"
+			local boot = baseSlot == "outfit_boot"
 			local beard = beardFit ~= nil
 			-- [수염 전용 크기] 얼굴용 실물 수염을 머리카락 크기(가로 114%, 높이 125%)로 늘리지 않는다.
 			-- 다른 헤어·소매·장화·모자는 원래 비율을 유지한다.
@@ -2498,7 +2518,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					end
 					-- [무텍스처 직물 복원] 원본 GLB의 천 계열만 Fabric으로, 금속·피혁은 구분해 남긴다.
 					-- 아머의 천 안감과 단추를 뒤섞지 않고 기존 모델을 그대로 사용한다.
-					if npcOutfit and (assetName == "outfit_vest" or assetName == "outfit_coat"
+					if (assetName == "outfit_vest" or assetName == "outfit_coat"
 						or assetName == "outfit_guard" or assetName == "outfit_apron" or assetName == "outfit_sash"
 						or assetName == "outfit_stole" or assetName == "outfit_cuff")
 						and part.Material == Enum.Material.SmoothPlastic then
@@ -2511,7 +2531,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					end
 					-- [가죽 신발·벨트] 기본 플라스틱으로 들어온 단색 가죽만 복원한다.
 					-- 버클·리벳 등 별도 금속 파츠와 원본 텍스처/PBR 맵은 변경하지 않는다.
-					if npcOutfit and (assetName == "outfit_boot" or assetName == "outfit_belt")
+					if (assetName == "outfit_boot" or assetName == "outfit_belt")
 						and part.Material == Enum.Material.SmoothPlastic then
 						local trim = part.Name:lower()
 						if not trim:find("buckle", 1, true) and not trim:find("metal", 1, true)
