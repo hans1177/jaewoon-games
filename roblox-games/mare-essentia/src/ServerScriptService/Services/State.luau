@@ -408,7 +408,16 @@ return function(D)
 							delivered = math.max(delivered, existing.delivered)
 							baseWins = math.max(baseWins, existing.baseWins)
 						end
-						s.quests.active[currentId] = { delivered = delivered, baseWins = baseWins }
+						local record: any = { delivered = delivered, baseWins = baseWins }
+						if def.cardAcquisitionRegion then
+							local rules = D.Quests.CardAcquisition
+							local route = rules.ByQuest[currentId]
+							if route then
+								record.cardSteps = rules.restoreSteps(route,q.cardSteps,delivered)
+								record.delivered = rules.progress(route,record)
+							end
+						end
+						s.quests.active[currentId] = record
 					end
 				end
 			end

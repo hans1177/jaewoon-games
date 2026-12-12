@@ -39,7 +39,7 @@ return function(D, S)
 		if quest.chapter and (quest.kind == "war_clear" or quest.kind == "duel_leader") then
 			base = D.Quests.Kit.progress(state, quest) or 0
 		end
-		local a = { delivered = 0, baseWins = base }
+		local a = { delivered = 0, baseWins = base, cardSteps = if quest.cardAcquisitionRegion then {} else nil }
 		state.quests.active[quest.id] = a
 		return a
 	end
@@ -50,7 +50,9 @@ return function(D, S)
 			return 0
 		end
 		if quest.cardAcquisitionRegion then
-			return math.min(quest.amount, a.delivered or 0)
+			local rules = D.Quests.CardAcquisition
+			local route = rules.ByQuest[quest.id]
+			return if route then rules.progress(route,a) else 0
 		elseif quest.kind == "deliver" then
 			return a.delivered
 		elseif quest.kind == "starter_event" then
@@ -345,14 +347,14 @@ return function(D, S)
 			or not visible(state, quest) then return nil end
 		local a = state.quests.active[id]
 		local required = acq.step(route, step)
-		if not a or required == nil or a.delivered ~= required or (expectedPort and state.portId ~= route[expectedPort]) then return nil end
+		if not a or required == nil or acq.progress(route,a) ~= required or (expectedPort and state.portId ~= route[expectedPort]) then return nil end
 		return route, a
 	end
 
 	local function recordCardVoyage(state, from, to)
 		for id in state.quests.active do
 			local route, a = cardStep(state, id, "Voyage", "relay")
-			if route and route.port == from and route.relay == to then a.delivered += 1 end
+			if route and route.port == from and route.relay == to then D.Quests.CardAcquisition.recordStep(route,a,"Voyage") end
 		end
 	end
 
@@ -360,8 +362,8 @@ return function(D, S)
 		local route, a = cardStep(state, p.questId, "Cargo", "relay")
 		if not route then return false, "지정 항구의 현재 납품 단계가 아니에요" end
 		if (state.cargo[route.good] or 0) < route.qty then return false, "지정한 화물이 모자라요" end
-		S.State.removeCargo(state, route.good, route.qty)
-		a.delivered += 1
+		S.State.removeCargo(state,route.good,route.qty)
+		D.Quests.CardAcquisition.recordStep(route,a,"Cargo")
 		return true, string.format("%s %d개 납품 완료", D.Ports.Goods[route.good].name, route.qty)
 	end
 
@@ -373,8 +375,7 @@ return function(D, S)
 	local function recordCardGround(state, questId, siteId)
 		local route, a = cardStep(state, questId, "Ground", "relay")
 		if not route or route.site ~= siteId then return false end
-		a.delivered += 1
-		return true
+		return D.Quests.CardAcquisition.recordStep(route,a,"Ground")
 	end
 
 	local function cardNavalRoute(state, questId, huntKind)
@@ -387,8 +388,7 @@ return function(D, S)
 		if not route or route.hunt ~= pb.huntKind or pb.winner ~= "a" then return false end
 		if route.hunt == "smuggler" and pb.reason ~= "boarded" and pb.reason ~= "surrender" then return false end
 		if route.hunt == "escort" and (not pb.escort or pb.escort.hull <= 0) then return false end
-		a.delivered += 1
-		return true
+		return D.Quests.CardAcquisition.recordStep(route,a,"Naval")
 	end
 
 	local function storyOf(quest)
@@ -697,8 +697,7 @@ return function(D, S)
 	local function recordCardAcquisitionWin(state, foe)
 		local route, active = cardStep(state, foe and foe.questId, "Duel", "port")
 		if not route or foe.leader ~= route.leader or foe.faction ~= (route.duelFaction or route.region) then return false end
-		active.delivered += 1
-		return true
+		return D.Quests.CardAcquisition.recordStep(route,active,"Duel")
 	end
 
 	return { handlers = handlers, recordCardAcquisitionWin = recordCardAcquisitionWin,

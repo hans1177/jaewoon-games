@@ -57,6 +57,31 @@ function A.step(route, step)
 	return if index then index - 1 else nil
 end
 
+-- Persist actual step keys, never their displayed order. A newly inserted stage can require work without replaying prior completions.
+function A.restoreSteps(route: any, saved: any, legacyCount: number): {[string]: boolean}
+	local valid: {[string]: boolean} = {}
+	for i, key in A.steps(route) do
+		if (type(saved)=="table" and saved[key]==true) or (type(saved)~="table" and i<=legacyCount) then valid[key]=true end
+	end
+	return valid
+end
+
+function A.progress(route: any, record: any): number
+	local done = record.cardSteps
+	if type(done)~="table" then return math.clamp(tonumber(record.delivered) or 0,0,#A.steps(route)) end
+	for i, key in A.steps(route) do if done[key]~=true then return i-1 end end
+	return #A.steps(route)
+end
+
+function A.recordStep(route: any, record: any, key: string): boolean
+	local required = A.step(route,key)
+	if required==nil or A.progress(route,record)~=required then return false end
+	record.cardSteps = A.restoreSteps(route,record.cardSteps,tonumber(record.delivered) or 0)
+	record.cardSteps[key] = true
+	record.delivered = A.progress(route,record)
+	return true
+end
+
 -- The eligible table is the real released faction roster only. Opponent/loan and legacy-only definitions never enter it.
 function A.buildTargets(bc: any, cb: any): { [string]: any }
 	local used = {}
@@ -189,8 +214,20 @@ function A.knowledgeStories(quests: any): ({any}, {[string]: any})
 		byQuest[q.id] = story
 	end
 	for _, story in out do
+		local known = {}
+		for _, step in story.steps do known[step.q.id]=step end
+		story.edges = {}
+		for _, step in story.steps do
+			-- Reference authoritative prerequisites by quest id. A chapter cannot redefine progression or its reward.
+			local q=step.q
+			if q.after and known[q.after] then table.insert(story.edges,{from=q.after,to=q.id}) end
+			for _, prev in q.afterAny or {} do
+				if known[prev] then table.insert(story.edges,{from=prev,to=q.id,alternative=true}) end
+			end
+		end
 		table.sort(story.steps,function(x,y)
-			return (x.q.difficulty or 1) < (y.q.difficulty or 1)
+			if (x.q.difficulty or 1) ~= (y.q.difficulty or 1) then return (x.q.difficulty or 1)<(y.q.difficulty or 1) end
+			return x.q.id<y.q.id
 		end)
 	end
 	table.sort(out,function(x,y)
@@ -282,7 +319,7 @@ function A.catalog(ctx, view)
 			table.insert(rows, {
 				id = id, name = d.name, grade = grade, region = regionFor(id, d, cb, fixed, boss),
 				owned = count, source = origin, note = note, questId = origin == "quest" and fixed.id or nil,
-				questStatus = status, progress = questView and questView.progress,
+				questStatus = status, progress = questView and questView.progress, doneSteps = questView and questView.cardSteps,
 				amount = fixed and fixed.amount, portId = fixed and fixed.portId or (boss and boss.portIds[1]),
 				route = fixed and A.ByQuest[fixed.id],
 				bossId = boss and boss.id, goal = fixed and fixed.cardAcquisitionGoal == true,

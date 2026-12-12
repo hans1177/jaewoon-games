@@ -160,7 +160,7 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 		for n, stroke in strokes do stroke.Enabled = n == i end
 		local stage = steps[i]
 		local current = (not done and i == math.min(progress + 1, finish))
-		status.Text = if done and i == finish then "획득 완료" elseif progress >= i then "완료" elseif current then "지금 할 일" else "앞 단계 필요"
+		status.Text = if done and i == finish then "획득 완료" elseif progress >= i or (row.doneSteps and row.doneSteps[stage]) then "완료" elseif current then "지금 할 일" else "앞 단계 필요"
 		details.Text = descriptions[stage][2]
 		actionFn = nil
 		local caption = ""
@@ -202,7 +202,7 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 	end
 	for i, xy in mapPoints do
 		local stage = steps[i]
-		local finished, ready = progress >= i, not done and i == math.min(progress+1,finish)
+		local finished, ready = progress >= i or (row.doneSteps and row.doneSteps[stage]), not done and i == math.min(progress+1,finish)
 		local p = button(map, "RewardActivity_" .. i, "", UDim2.fromScale(xy[1],xy[2]), UDim2.fromOffset(45,45),
 			if finished then Color3.fromRGB(43,80,60) elseif ready then accent else Color3.fromRGB(57,64,64), function() pick(i) end)
 		p.AnchorPoint = Vector2.new(0.5,0.5)
@@ -250,9 +250,15 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 	end
 	local count=#story.steps
 	local dx=1/count
-	local points={}
-	for i=1,count do points[i]={(i-0.5)*dx,0.66} end
-	for i=1,count-1 do connect(map,points[i],points[i+1],if states[i]=="done" then GOOD else EDGE) end
+	local points, indexes={},{}
+	for i=1,count do
+		points[i]={(i-0.5)*dx,0.66}
+		indexes[story.steps[i].q.id]=i
+	end
+	for _, edge in story.edges or {} do
+		local from,to=indexes[edge.from],indexes[edge.to]
+		if from and to then connect(map,points[from],points[to],if states[from]=="done" then GOOD else EDGE) end
+	end
 	local details=label(strip,"",UDim2.fromOffset(8,136),UDim2.new(1,-142,0,28),14,true)
 	local reward=label(strip,"",UDim2.fromOffset(8,163),UDim2.new(1,-142,0,23),12,false,PALE)
 	local buttonAction, doAction

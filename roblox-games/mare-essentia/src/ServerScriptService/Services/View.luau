@@ -811,7 +811,7 @@ return function(D, S)
 		for id, active in state.quests.active do
 			local quest = D.Quests.ById[id]
 			if quest and quest.cardAcquisitionGoal then
-				goals[id] = { status = "active", progress = active.delivered }
+				goals[id] = {status="active",progress=S.Quest.progress(state,quest),cardSteps=active.cardSteps}
 			end
 		end
 		-- 입문 진행률은 기존 완료 기록에서만 계산한다. 별도 저장 없음.
@@ -927,6 +927,7 @@ return function(D, S)
 					starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage,
 					grade = D.Quests.Grade(q),
 					progress = S.Quest.progress(state, q),
+					cardSteps = if q.cardAcquisitionRegion then state.quests.active[q.id].cardSteps else nil,
 					amount = q.amount,
 					rewardCoins = q.rewardCoins,
 					rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil,
