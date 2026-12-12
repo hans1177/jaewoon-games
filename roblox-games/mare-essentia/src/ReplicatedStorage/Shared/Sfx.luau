@@ -49,10 +49,21 @@ local portMusicKey, portMusicChoice = nil, nil
 local ambient = {}
 local ambientRetries = {} -- 환경 전환 시 이전 로딩 복구 예약을 즉시 해제한다.
 local ambientKey = nil -- 같은 항구 화면을 다시 그릴 때 환경음을 중복 재생하지 않는다
+local ambientGain = 1 -- 복구 시 이전 호출이 아닌 최신 환경음 크기 사용
 local lastPlayed = {}
 local loadingEffects = {} -- 같은 효과음 미로딩 객체는 한 개만 유지한다.
 local activeEffects = {}
 local activeEffectCount = 0
+local pendingEffectCount = 0
+-- 전투 타격·방어·포격은 일반 메뉴 효과보다 짧은 재생 허용 시간과 별도 여유를 갖는다.
+local IMPACT = {
+	sfx_cannon = true, sfx_hit = true, sfx_splash = true, sfx_metal_clash = true,
+	sfx_naval_cannon = true, sfx_naval_hull_hit = true, sfx_naval_wood = true,
+	sfx_naval_ram = true, sfx_naval_splash = true, sfx_naval_sink = true,
+	sfx_boarding_slash = true, sfx_card_blade = true, sfx_card_armor = true,
+	sfx_card_swing = true, sfx_card_fire = true, sfx_card_volley = true,
+	sfx_skill_rapid = true, sfx_skill_evade = true,
+}
 -- 기존 등록된 소리만 용도에 맞춰 대체한다. 배경음이나 관계없는 문 소리로 대체하지 않는다.
 local EFFECT_FALLBACK = {
 	sfx_naval_cannon = "sfx_cannon", sfx_naval_hull_hit = "sfx_hit",
@@ -71,6 +82,10 @@ local EFFECT_FALLBACK = {
 	sfx_sail_fabric = "sfx_sail", sfx_deck_step_alt = "sfx_deck_step",
 	sfx_skill_evade = "sfx_sail_fabric", sfx_skill_rapid = "sfx_naval_cannon",
 	sfx_story_storm = "sfx_ambience_storm",
+	sfx_coin_pouch = "sfx_coin", sfx_contract_stamp = "sfx_book_turn",
+	sfx_ship_cabin_door = "sfx_creak", sfx_equipment_wear = "sfx_card_armor",
+	sfx_card_chain = "sfx_metal_clash", sfx_cannon_reload = "sfx_rope_pull",
+	sfx_anchor_lower = "sfx_card_chain", sfx_cargo_fabric = "sfx_sail_fabric",
 }
 
 local function make(name, parent)
@@ -131,16 +146,23 @@ function Sfx.play(name, volume, speed, fallback)
 		return
 	end
 	if waiting then loadingEffects[name] = nil end
-	if activeEffectCount >= 24 or (activeEffects[name] or 0) >= 3 then return end
+	if activeEffectCount >= (if IMPACT[name] then 24 else 18) or (activeEffects[name] or 0) >= 3 then return end
 	lastPlayed[name] = now
 	local s = make(name, sfxGroup)
 	if not s then return end
-	activeEffectCount += 1
-	activeEffects[name] = (activeEffects[name] or 0) + 1
+	if not s.IsLoaded and pendingEffectCount >= 12 then
+		s:Destroy()
+		if backup and backup ~= name then Sfx.play(backup, volume, speed, false) end
+		return
+	end
+	local counted = false
+	local pending = not s.IsLoaded
+	if pending then pendingEffectCount += 1 end
 	if volume then s.Volume = volume end
 	s.PlaybackSpeed = speed or (0.96 + math.random() * 0.08)
 	local cleanupTimeout, lateTimeout
 	local expired = false
+	local deadline = now + (if IMPACT[name] then 0.16 else 0.35)
 	s.Ended:Once(function()
 		if s.Parent then s:Destroy() end
 	end)
@@ -148,11 +170,18 @@ function Sfx.play(name, volume, speed, fallback)
 		if cleanupTimeout then task.cancel(cleanupTimeout); cleanupTimeout = nil end
 		if lateTimeout then task.cancel(lateTimeout); lateTimeout = nil end
 		if loadingEffects[name] == s then loadingEffects[name] = nil end
-		activeEffectCount = math.max(0, activeEffectCount - 1)
-		local left = (activeEffects[name] or 1) - 1
-		activeEffects[name] = if left > 0 then left else nil
+		if pending then pending = false; pendingEffectCount = math.max(0, pendingEffectCount - 1) end
+		if counted then
+			activeEffectCount = math.max(0, activeEffectCount - 1)
+			local left = (activeEffects[name] or 1) - 1
+			activeEffects[name] = if left > 0 then left else nil
+		end
 	end)
 	if s.IsLoaded then
+		if pending then pending = false; pendingEffectCount = math.max(0, pendingEffectCount - 1) end
+		counted = true
+		activeEffectCount += 1
+		activeEffects[name] = (activeEffects[name] or 0) + 1
 		s:Play()
 	else
 		loadingEffects[name] = s
@@ -161,18 +190,27 @@ function Sfx.play(name, volume, speed, fallback)
 			if loadingEffects[name] == s then loadingEffects[name] = nil end
 			if lateTimeout then task.cancel(lateTimeout); lateTimeout = nil end
 			if not s.Parent then return end
-			if expired or not sfxOn then s:Destroy(); return end
+			if pending then pending = false; pendingEffectCount = math.max(0, pendingEffectCount - 1) end
+			if expired or os.clock() > deadline or not sfxOn then s:Destroy(); return end
+			if activeEffectCount >= (if IMPACT[name] then 24 else 18) or (activeEffects[name] or 0) >= 3 then s:Destroy(); return end
+			counted = true
+			activeEffectCount += 1
+			activeEffects[name] = (activeEffects[name] or 0) + 1
 			s:Play()
 		end)
-		lateTimeout = task.delay(0.8, function()
+		-- 원본이 아직 미로딩이면 대체음은 즉시 요청하고 원본은 다음 이벤트를 위해 로딩만 유지한다.
+		if backup and backup ~= name then
+			expired = true
+			Sfx.play(backup, volume, speed, false)
+		end
+		lateTimeout = task.delay(math.max(0, deadline - os.clock()), function()
 			lateTimeout = nil
 			if not s.Parent or s.IsLoaded then return end
 			expired = true
-			if backup and backup ~= name and sfxOn then Sfx.play(backup, volume, speed, false) end
 		end)
 	end
 	-- 로딩 실패 진단은 기존 12초 흐름을 유지하고 소리 객체만 정리한다.
-	cleanupTimeout = task.delay(math.max(34, s.TimeLength / math.max(0.1, s.PlaybackSpeed) + 2), function()
+	cleanupTimeout = task.delay(math.max(34, s.TimeLength + 1, s.TimeLength / math.max(0.1, s.PlaybackSpeed) + 2), function()
 		cleanupTimeout = nil
 		if s.Parent then s:Destroy() end
 	end)
@@ -311,7 +349,9 @@ task.spawn(function()
 		"sfx_card_swing", "sfx_rope_release", "sfx_card_volley", "sfx_card_fire",
 		"sfx_hit", "sfx_metal_clash", "sfx_click", "sfx_naval_cannon", "sfx_naval_hull_hit",
 		"sfx_naval_splash", "sfx_boarding_slash", "sfx_ui_select", "sfx_ui_confirm",
-		"sfx_quest_accept", "sfx_quest_reward", "sfx_card_deal", "sfx_deck_step" }
+		"sfx_quest_accept", "sfx_quest_reward", "sfx_card_deal", "sfx_deck_step",
+		"sfx_naval_wood", "sfx_naval_ram", "sfx_card_armor", "sfx_card_blade",
+		"sfx_treasure_chest", "sfx_card_ring", "sfx_coin", "sfx_ambience_storm" }
 	for _, name in priority do
 		local id = IDS[name]
 		if id then
@@ -601,68 +641,81 @@ end
 function Sfx.ambient(names, gain)
 	local level = math.clamp(tonumber(gain) or 1, 0, 1)
 	local key = table.concat(names or {}, "|")
-	if ambientKey == key and #ambient > 0 then
-		local audible = false
-		for _, track in ambient do
-			if track.Parent and track.Playing then audible = true end
-		end
-		if audible then
-			-- 콤보·날씨에 따른 음량 변화만으로 파도/바람 루프를 새로 생성하지 않는다.
-			for _, track in ambient do
-				if track.Parent then
-					local target = (VOLUME[track.Name] or 0.6) * level
-					if math.abs(track.Volume - target) > 0.025 then
-						TweenService:Create(track, TweenInfo.new(0.25), { Volume = target }):Play()
-					end
-				end
-			end
-			return
-		end
+	ambientGain = level
+	if ambientKey ~= key then
+		for retry in ambientRetries do task.cancel(retry) end
+		table.clear(ambientRetries)
+		ambientKey = key
 	end
-	for retry in ambientRetries do task.cancel(retry) end
-	table.clear(ambientRetries)
-	ambientKey = key
-	for _, s in ambient do
-		local tw = TweenService:Create(s, TweenInfo.new(1.2), { Volume = 0 })
-		tw:Play()
-		tw.Completed:Connect(function()
-			s:Destroy()
-		end)
-	end
-	ambient = {}
+	local wanted = {}
 	for _, name in names or {} do
-		local s = if not broken[name] or os.clock() >= broken[name] then make(name, sfxGroup) else nil
-		if s then
-			s.Looped = true
-			local target = s.Volume * level
-			s.Volume = 0
-			if not s.IsLoaded then
-				s.Loaded:Once(function()
-					if s.Parent and ambientKey == key and not s.Playing then s:Play() end
-				end)
+		if IDS[name] then wanted[name] = true end
+	end
+	-- 공통 파도·바람은 날씨/음량 변화 및 다른 트랙의 실패에도 계속 재생한다.
+	local retained = {}
+	local available = {}
+	local needsRetry = false
+	for _, track in ambient do
+		if track.Parent and wanted[track.Name] and not available[track.Name] then
+			available[track.Name] = true
+			table.insert(retained, track)
+			local target = (VOLUME[track.Name] or 0.6) * level
+			if math.abs(track.Volume - target) > 0.025 then
+				TweenService:Create(track, TweenInfo.new(0.25), { Volume = target }):Play()
 			end
-			s:Play()
-			TweenService:Create(s, TweenInfo.new(1.5), { Volume = target }):Play()
-				table.insert(ambient, s)
-			-- [환경음 자동 복구] 로딩 실패 뒤에도 같은 날씨가 이어지면 22초마다 복구를 재시도한다.
-			ambientRetries[task.delay(22, function()
-				ambientRetries[coroutine.running()] = nil
-				if ambientKey == key and s.Parent and not s.IsLoaded then
-					ambientKey = nil
-					Sfx.ambient(names, gain)
-				end
-			end)] = true
+			if not track.IsLoaded then
+				needsRetry = true
+			elseif not track.Playing then
+				track:Play()
+			end
+		elseif track.Parent then
+			local tw = TweenService:Create(track, TweenInfo.new(1.2), { Volume = 0 })
+			tw:Play()
+			tw.Completed:Once(function()
+				if track.Parent then track:Destroy() end
+			end)
 		end
 	end
-	-- [모든 환경음 로딩 실패] 초기 20초 유예에도 날씨가 그대로라면 다음 호출이 없어 영구 무음이 되던 문제를 복구한다.
-	if names and #names > 0 and #ambient == 0 then
-		ambientRetries[task.delay(21, function()
-			ambientRetries[coroutine.running()] = nil
-			if ambientKey == key and #ambient == 0 then
-				ambientKey = nil
-				Sfx.ambient(names, gain)
+	ambient = retained
+	for _, name in names or {} do
+		if wanted[name] and not available[name] then
+			local track = if not broken[name] or os.clock() >= broken[name] then make(name, sfxGroup) else nil
+			if track then
+				available[name] = true
+				track.Looped = true
+				local target = track.Volume * level
+				track.Volume = 0
+				table.insert(ambient, track)
+				if not track.IsLoaded then
+					needsRetry = true
+					track.Loaded:Once(function()
+						if track.Parent and table.find(ambient, track) and not track.Playing then track:Play() end
+					end)
+				end
+				track:Play()
+				TweenService:Create(track, TweenInfo.new(1.5), { Volume = target }):Play()
+			else
+				needsRetry = true
 			end
-		end)] = true
+		end
+	end
+	-- 기존 12초 실패 판정 + 20초 유예 이후 실패한 트랙만 복구. 정상 루프와 최신 음량 유지.
+	if needsRetry and next(ambientRetries) == nil then
+		local retryNames = table.clone(names or {})
+		local retryThread
+		retryThread = task.delay(33, function()
+			ambientRetries[retryThread] = nil
+			if ambientKey ~= key then return end
+			for i = #ambient, 1, -1 do
+				local track = ambient[i]
+				if not track.Parent or not track.IsLoaded then
+					table.remove(ambient, i)
+					if track.Parent then track:Destroy() end
+				end
+			end
+			Sfx.ambient(retryNames, ambientGain)
+		end)
+		ambientRetries[retryThread] = true
 	end
 end
 

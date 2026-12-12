@@ -42,12 +42,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify rights, hashes and encoded audio
+      - name: Prepare audio conversion tools
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg unzip
-          AUDIO_CC0_PREFLIGHT=1 node tools/mare-audio-upload.mjs
+          if ! command -v ffmpeg >/dev/null || ! command -v unzip >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg unzip
+          fi
+          # 원본 해시가 고정된 곡은 실제 등록 함수에서 권리·해시를 한 번만 확인한다.
+          # 과거 해시 미고정 후보에만 기존 원본 고정 모드를 사용한다.
+          if node --input-type=module -e 'import fs from "node:fs"; const m=JSON.parse(fs.readFileSync("roblox-games/mare-essentia/audio/manifest.json","utf8")); process.exit(m.tracks.some(t=>t.license==="CC0-1.0"&&t.sourceDownloadUrl&&!t.sourceFile&&!t.sourceSha256)?0:1)'; then
+            AUDIO_CC0_PREFLIGHT=1 node tools/mare-audio-upload.mjs
+          fi
       - name: Upload verified audio and grant Universe use
         id: upload
         continue-on-error: true
@@ -79,23 +85,30 @@ jobs:
           const receipts=JSON.parse(fs.readFileSync(base+'uploaded.json','utf8'));
           const universe=process.env.MARE_UNIVERSE_ID;
           const recovered=readRecoveredMareAudio(base,manifest.tracks,receipts,universe);
+          const ids=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AudioIds.luau','utf8');
+          let approved=0;
           for(const track of manifest.tracks){
-            if(recovered.has(track.name))continue;
             const receipt=receipts[track.name];
-            if(!receipt?.granted||receipt.grantedUniverseId!==universe
-              ||!/^[1-9][0-9]*$/.test(String(receipt.assetId||'')))
-              throw Error('AUDIO_LIVE_UNIVERSE_PERMISSION_NOT_VERIFIED '+track.name);
+            const id=recovered.get(track.name)||(receipt?.granted===true&&receipt.grantedUniverseId===universe
+              &&/^[1-9][0-9]*$/.test(String(receipt.assetId||''))?String(receipt.assetId):null);
+            if(id){
+              if(!ids.includes(' '+track.name+'="rbxassetid://'+id+'",'))throw Error('AUDIO_APPROVED_ID_MISSING '+track.name);
+              approved++;
+            }else{
+              if(ids.includes(' '+track.name+'="rbxassetid://'))throw Error('AUDIO_UNAPPROVED_ID_PRESENT '+track.name);
+              console.log('AUDIO_PENDING '+track.name);
+            }
           }
-          console.log('AUDIO_LIVE_UNIVERSE_PERMISSIONS_VERIFIED '+manifest.tracks.length+' universe='+universe);
+          console.log('AUDIO_LIVE_UNIVERSE_PERMISSIONS_VERIFIED '+approved+' universe='+universe+' pending='+(manifest.tracks.length-approved));
           const paths=[];
-          for(const track of manifest.tracks.filter(track=>track.license==='CC0-1.0'&&!recovered.has(track.name))){
+          for(const track of manifest.tracks.filter(track=>track.license==='CC0-1.0'&&!recovered.has(track.name)&&receipts[track.name]?.assetId)){
             const file=base+track.file;
             if(!fs.existsSync(file))throw Error('AUDIO_BINARY_MISSING '+track.name);
             const bytes=fs.readFileSync(file);
             if(bytes.subarray(0,4).toString()!=='OggS')throw Error('AUDIO_BINARY_NOT_OGG '+track.name);
             const sha=crypto.createHash('sha256').update(bytes).digest('hex');
             const receipt=receipts[track.name];
-            if(!receipt?.granted || receipt.sha256!==sha || !/^[1-9][0-9]*$/.test(String(receipt.assetId||'')))
+            if(receipt.sha256!==sha || !/^[1-9][0-9]*$/.test(String(receipt.assetId||'')))
               throw Error('AUDIO_BINARY_UPLOAD_RECEIPT_MISMATCH '+track.name);
             paths.push(file);
           }
