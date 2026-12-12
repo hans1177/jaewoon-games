@@ -2622,6 +2622,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     const name = compressedGlb ? path.basename(f, '.glb.gz') : path.basename(f, ext);
     const sourceFileName = compressedGlb ? f.slice(0, -3) : f;
     const ownerApprovedMonsterHashes = {
+      "boss_g16.glb": "d98ba40a4ecb94e3576c68fc21c6d61faf2a209d5b4a121fe2253d820baf83e7",
       "boss_g27.glb": "639cda4c335e14d6fc73e6b666f3678edd626fc1227c26ec21cb0c4ae591801a",
       "boss_g32.glb": "1c5f852ba6126b6bec99e417a1175c0f38740a4c5bf8cd7c2cca1efb2e540cf6",
       "giant_chief.glb": "ccd0d126a2d320ea45533893adb6e3018195a4bb94021f0215c07db5d0fdbafd",
@@ -2650,7 +2651,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         const blob = crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
         if (digest !== ownerApprovedMonsterHashes[f] || blockedHashes.has(digest)
           || proof.source !== 'owner-directed-original-monster'
-          || proof.ownerDirective !== '2026-12-11-monster-registration'
+          || proof.ownerDirective !== (f === 'boss_g16.glb' ? '2026-12-12-g16-production' : '2026-12-11-monster-registration')
           || proof.registrationStatus !== 'OWNER_APPROVED_REGISTRATION'
           || proof.projectOriginal !== true || proof.derived !== false || proof.sourceGitBlobSha1 !== blob
           || bytes.length < 28 || bytes.length > 20_000_000 || bytes.toString('ascii',0,4) !== 'glTF'
