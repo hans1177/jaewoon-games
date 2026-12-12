@@ -532823,11 +532823,135 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_fa4102d2504fdad318ddd855",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18697",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "e75700c2fc7ab1a0dd0ef78eba2f4bee52150f53",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18697,
+        "baseBranch": "main",
+        "headBranch": "mare/amsterdam-gardens-backdrop-20261212",
+        "baseSha": "e75700c2fc7ab1a0dd0ef78eba2f4bee52150f53",
+        "headSha": "c50ea39989e061636a6c1335a199ba80cf4d8c0d",
+        "mergeCommitSha": "b4c4f6bd8845bbc9a08c8af3ef89cf877f7054c8",
+        "mergedAt": "2026-12-12T09:30:16Z",
+        "authorLogin": "hans1177",
+        "titleHash": "0b5ffe25987606bec443ee9b6ffeef63a180a3f47fea9cc1563c7fb821107b59",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/amsterdam-gardens-backdrop-20261212",
+        "candidateSha": "c50ea39989e061636a6c1335a199ba80cf4d8c0d"
+      },
+      "changeStats": {
+        "changedFileCount": 6,
+        "codingRelevantFileCount": 4,
+        "addedLineCount": 266,
+        "deletedLineCount": 178,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_gardens.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_gardens.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_telescope.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_telescope.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArt.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_gardens.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_telescope.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArt.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18697",
+        "merge-commit:b4c4f6bd8845bbc9a08c8af3ef89cf877f7054c8",
+        "base-main:e75700c2fc7ab1a0dd0ef78eba2f4bee52150f53"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3944
+    "total": 3945
   }
 }
