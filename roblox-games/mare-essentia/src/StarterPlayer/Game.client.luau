@@ -16340,6 +16340,35 @@ do
 				if quest.id == "intro_guild_1" then nextGuild = quest; break end
 			end
 		end
+		local discovery = d.field and d.receipt and d.receipt.discovery
+		local escort = d.naval and d.escort
+		local navalFailure = d.naval and (d.naval.outcome == "b" or (escort and escort.status == "failed"))
+		local outcomeText, outcomeAction
+		if nextGuild then
+			outcomeAction = { label = "길드 서기에게 가기", tab = "market", step = {quest = nextGuild} }
+		elseif discovery then
+			outcomeText = "발견 기록에 추가 · " .. tostring(discovery.name)
+			outcomeAction = { label = "발견 도감 열기", tab = "codex", cardId = discovery.id }
+		elseif d.field then
+			outcomeText = "새 발견 없음 · 현장 조사 종료"
+			local retry
+			for _, site in (view and view.sites) or {} do
+				if site.id == d.id and site.unlocked and (site.left or 0) > 0 then retry = site.id; break end
+			end
+			outcomeAction = { label = if retry then "같은 탐험지 보기" else "탐험 목록 보기", tab = "explore",
+				step = if retry then {siteId = retry} else {} }
+		elseif escort then
+			if escort.status == "saved" then
+				outcomeText = string.format("상선 호위 완료 · 남은 상선 내구 %d/%d", escort.hull or 0, escort.maxHull or 0)
+			elseif escort.status == "failed" then
+				local reason = if (escort.hull or 0) <= 0 then "호위 상선 침몰"
+					elseif d.naval.outcome == "fled" then "호위 중 후퇴" else "해적을 격퇴하지 못함"
+				outcomeText = "호위 실패 · " .. reason
+			end
+		elseif navalFailure then
+			outcomeText = "해전 패배 · 수리와 승조원 보급 상태 확인"
+		end
+		if navalFailure then outcomeAction = {label = "선체 정비 보기", tab = "yard", step = {}} end
 		local chapterTitle = if graduation == "all" then "신임 선장 전체 입문 과정" elseif graduation == "basic" then "신임 선장 기본 항해 과정" else d.chapter
 		local grade = if d.id then math.clamp(math.floor(tonumber(d.grade) or 1), 1, 5) else 0
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
@@ -16378,7 +16407,7 @@ do
 		lim.MaxSize = Vector2.new(680, 640)
 		lim.Parent = shell
 		local st = Instance.new("UIStroke")
-		st.Color = tone
+		st.Color = if navalFailure then H.TONE.bad else tone
 		st.Thickness = if grade >= 4 or chapterEnd then 5 else 3
 		st.Parent = shell
 		local pad = Instance.new("UIPadding")
@@ -16484,6 +16513,14 @@ do
 		if d.naval then
 			local report = d.naval
 			body.Text ..= string.format("\n기함 내구도 %d → %d\n승조원 %d → %d", report.hullBefore, report.hullAfter, report.crewBefore, report.crewAfter)
+		end
+		if outcomeText then
+			local status = mkLabel(box, outcomeText, 17, if navalFailure then H.TONE.bad
+				elseif discovery or (escort and escort.status == "saved") then Color3.fromRGB(45, 92, 55)
+				else Color3.fromRGB(109, 81, 55), true, 2)
+			status.Name = "QuestVerifiedOutcome"
+			status.Size = UDim2.new(1, 0, 0, 0)
+			status.TextXAlignment, status.TextWrapped = Enum.TextXAlignment.Center, true
 		end
 		-- [보상 장부] 기존 서버 지급 영수증을 표시한다. 클라이언트는 지급하지 않는다.
 		if d.id or d.naval then
@@ -16677,9 +16714,15 @@ do
 		local hint = mkLabel(box, if graduation == "all" then "모든 입문 의뢰를 마쳤어. 이제 자유롭게 세계를 항해해." elseif graduation == "basic" then "기본 항해 수료! 카드 대결·연구·함대전 등 심화 의뢰를 이어 갈 수 있어." elseif d.boss then "카드 보상은 기존 카드 메뉴에서 확인해 줘." elseif d.naval then "전투 정산이 완료됐어." elseif chapterEnd and d.hasNext then "다음 장은 일지에서 확인해 줘." elseif chapterEnd then "이야기의 결말을 항해 일지에 남겼어요." elseif d.nextName then "다음 이야기: " .. tostring(d.nextName) elseif d.hasNext then "다음 이야기의 선택지를 일지에서 확인해 줘." else "일지에서 다시 확인할 수 있어.", 18, Color3.fromRGB(110, 96, 76), false, 20)
 		hint.Size = UDim2.new(1, 0, 0, 0)
 		hint.TextXAlignment = Enum.TextXAlignment.Center
-		local epic = chapterEnd or grade >= 4
-		if not reduced and H.cinemaBars and (epic or grade == 3) then H.cinemaBars(g, if epic then 2.8 else 1.4) end
-		Sfx.play(if epic then "sfx_fanfare" elseif firstStation then "sfx_contract_stamp" else "sfx_bell", if epic then 0.55 else 0.35, 1, "sfx_card_coin")
+		local epic = not navalFailure and (chapterEnd or grade >= 4)
+		if not reduced and not navalFailure and H.cinemaBars and (epic or grade == 3) then H.cinemaBars(g, if epic then 2.8 else 1.4) end
+		if navalFailure then
+			Sfx.play("sfx_error", 0.42, 0.86, "sfx_click")
+		elseif discovery then
+			Sfx.play("sfx_event_discovery", 0.44, 1, "sfx_bell")
+		else
+			Sfx.play(if epic then "sfx_fanfare" elseif firstStation or (escort and escort.status == "saved") then "sfx_contract_stamp" else "sfx_bell", if epic then 0.55 else 0.35, 1, "sfx_card_coin")
+		end
 		local sc = Instance.new("UIScale")
 		sc.Scale = if reduced then 1 elseif epic then 0.88 else 0.97
 		sc.Parent = shell
@@ -16702,17 +16745,24 @@ do
 			closed = true
 			if g.Parent then g:Destroy() end
 		end
-		local confirm = mkButton(shell, "확인", if nextGuild then COLORS.leather else COLORS.gold,
-			if nextGuild then UDim2.new(0.32, -15, 0, 48) else UDim2.new(1, -36, 0, 48), close, true)
+		local confirm = mkButton(shell, "확인", if outcomeAction then COLORS.leather else COLORS.gold,
+			if outcomeAction then UDim2.new(0.32, -15, 0, 48) else UDim2.new(1, -36, 0, 48), close, true)
 		confirm.Name = "QuestRewardConfirm"
 		confirm.AnchorPoint = Vector2.new(0.5, 1)
-		confirm.Position = UDim2.new(if nextGuild then 0.18 else 0.5, 0, 1, -11)
-		confirm.TextSize = if nextGuild then 17 else 22
-		if nextGuild then
-			local nextBtn = mkButton(shell, "길드 서기에게 가기", COLORS.gold, UDim2.new(0.63, -18, 0, 48), function()
+		confirm.Position = UDim2.new(if outcomeAction then 0.18 else 0.5, 0, 1, -11)
+		confirm.TextSize = if outcomeAction then 17 else 22
+		if outcomeAction then
+			local nextBtn = mkButton(shell, outcomeAction.label, COLORS.gold, UDim2.new(0.63, -18, 0, 48), function()
 				if closed then return end
 				close()
-				H.goAdvice("market", {quest = nextGuild})
+				if outcomeAction.cardId then
+					openTab("codex")
+					for _, card in (view and view.codex and view.codex.cards) or {} do
+						if card.id == outcomeAction.cardId and card.found then H.showCardDetail(card); break end
+					end
+				else
+					H.goAdvice(outcomeAction.tab, outcomeAction.step)
+				end
 			end, true)
 			nextBtn.Name, nextBtn.AnchorPoint = "QuestNextCommission", Vector2.new(1, 1)
 			nextBtn.Position = UDim2.new(1, -14, 1, -11)
@@ -16734,7 +16784,7 @@ do
 			table.insert(fresh, bossReward)
 		elseif type(report) == "table" then
 			table.insert(fresh, {
-				name = naval.enemy or "해전", naval = report, rewardCareer = "battle",
+				name = naval.enemy or "해전", naval = report, escort = naval.escort, rewardCareer = "battle",
 				ending = navalMessage or "",
 			})
 		end
