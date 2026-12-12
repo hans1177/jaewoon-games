@@ -5079,8 +5079,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						local conditions = {}
 						if card.ability == "quixote" then
 							effect = t("적 전열 최강 일반 유닛 −2", "Strongest non-hero in the enemy front −2")
-							table.insert(conditions, { "🌦️", t("적 풍차가 있으면 풍차 우선", "Enemy windmill takes priority") })
-							table.insert(conditions, { "🔗", t("아군 로시난테가 있으면 −3", "With allied Rocinante: −3") })
+							table.insert(conditions, { false, t("적 전열에 풍차가 있으면 풍차로 돌격", "Charge the Windmill if it’s in the enemy front row") })
+							table.insert(conditions, { false, t("아군 로시난테가 있으면 −3", "−3 if allied Rocinante is on the board") })
 						elseif witchName then
 							table.insert(conditions, { "🔗", t("서로 다른 마녀 3장이 모이면 다음 턴에 소환", "Three different witches summon next turn") })
 						elseif card.cause then
@@ -5093,11 +5093,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							if index > 2 then break end
 							local line = inspectLabels[index + 1]
 							line.Visible = true
-							local mark = label(line, "", 13, CardTheme.cream, true)
-							mark.Size, mark.ZIndex = UDim2.new(0, line.Size.Y.Offset, 1, 0), 57
-							CardSymbols.apply(mark, condition[1], true)
+							local left = 0
+							if condition[1] then
+								local mark = label(line, "", 13, CardTheme.cream, true)
+								mark.Size, mark.ZIndex = UDim2.new(0, line.Size.Y.Offset, 1, 0), 57
+								if CardSymbols.apply(mark, condition[1], true) then left = line.Size.Y.Offset + 4 else mark:Destroy() end
+							end
 							local copy = label(line, condition[2], 14, CardTheme.cream)
-							copy.Position, copy.Size = UDim2.fromOffset(line.Size.Y.Offset + 4, 0), UDim2.new(1, -line.Size.Y.Offset - 4, 1, 0)
+							copy.Position, copy.Size = UDim2.fromOffset(left, 0), UDim2.new(1, -left, 1, 0)
 							copy.TextScaled, copy.TextXAlignment, copy.TextTruncate, copy.ZIndex = true, Enum.TextXAlignment.Left, Enum.TextTruncate.AtEnd, 57
 							local cap = Instance.new("UITextSizeConstraint")
 							cap.MaxTextSize, cap.Parent = 18, copy
