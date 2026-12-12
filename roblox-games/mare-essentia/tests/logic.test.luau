@@ -1446,21 +1446,17 @@ local function extraTests()
 			check("미수령 전리품: 열람 보존·지정 선택 한 번·재요청 차단",
 				leftPending and chosen and not staleOk and book.pick == nil and book.owned[id] == before + 1
 				and S.Cardbook.get(rewardState).owned[id] == before + 1)
-			local msgs = {}
-			S.Cardbook.offer(rewardState, "boss", msgs, nil, nil, id)
-			check("자동 전리품: 두목 우선 후보 즉시 한 장 지급 및 획득 안내",
-				book.pick == nil and book.owned[id] == before + 2 and #msgs == 1
-				and string.find(msgs[1], "얻었다", 1, true) ~= nil)
-			local function countCards()
-				local n = 0
-				for _, copies in book.owned do n += copies end
-				return n
-			end
-			local total = countCards()
-			local chestMsgs = {}
-			S.Cardbook.chest(rewardState, chestMsgs)
-			check("자동 전리품: 보물상자 한 장 즉시 지급 및 선택창 없음",
-				book.pick == nil and countCards() == total + 1 and #chestMsgs == 1)
+			local quest=D.Quests.ById.q_card_continent_europe
+			local fixed=quest.battleCardRewardId
+			rewardState.quests.done[quest.id]=true -- the known completed story's entitled reward
+			local queued=S.Quest.queueStoryBattleReward(rewardState,quest.id,fixed)
+			check("이야기 확정 전리품: 정본 상자 예약은 소장에 넣지 않는다",
+				queued and rewardState.stats.storyBattleRewards[quest.id]==fixed
+				and (book.owned[fixed] or 0)==0 and not book.pick)
+			local opened=act(rewardState,"OpenStoryBattleReward",{source=quest.id})
+			check("이야기 확정 전리품: 정확한 상자에서 한 장만 받으며 기존 전리품은 보존",
+				opened and book.owned[fixed]==1 and book.owned[id]==before+1
+				and not act(rewardState,"OpenStoryBattleReward",{source=quest.id}))
 		end
 		-- [무형 연구 5계열 회귀] 발견 → 선행 보고 → 문헌 연구 → 보고 → 비교 연구.
 		for _, chain in {
@@ -3706,13 +3702,16 @@ do
 	local m2 = S.MarketClass.new()
 	table.insert(m2.events, { portId = "london", goodId = "wine", mult = 1.4, text = "%s", ticks = 2 })
 	local c2 = { rng = rng, market = m2 }
-	local st = newState("england")
+	-- Keep the price scenario in its own real game state. A previous test's world
+	-- can legitimately exhaust this imported good and block the purchase entirely.
+	local isolated=(require("./Services/Registry") :: (any) -> any)(D)
+	local st=isolated.S.State.new("england",1700)
 	st.coins = 100000
 	local base = D.TradeMath.getPrice("london", "wine", 1, 1)
 	local before = st.coins
-	local ok = handlers.Buy(st, { goodId = "wine", amount = 1 }, c2)
+	local ok = isolated.handlers.Buy(st, { goodId = "wine", amount = 1 }, c2)
 	check("event raises buy price", ok and before - st.coins == D.TradeMath.getPrice("london", "wine", 1, 1.4 * macroOf(st, "london", "wine")) and before - st.coins > base)
-	local v = S.View.build(st, c2)
+	local v = isolated.S.View.build(st, c2)
 	local wine
 	for _, g in v.goods do
 		if g.id == "wine" then

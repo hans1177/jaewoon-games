@@ -148,10 +148,6 @@ return function(D, S)
 		-- 전문 분야 선택은 자유 선택. 카드 발견은 교역·모험·전투 성장과 무관하게 누적된다.
 		S.Perk.gainSpec(state, card.field, RARITY_XP[card.rarity] or 15, msgs)
 		S.Perk.addAffinity(state, 1, msgs)
-		local DROP = { Common = 0.15, Uncommon = 0.25, Rare = 0.4, Epic = 0.6, Legendary = 1 }
-		if not (type(origin) == "table" and origin.storyEvidence == true) and math.random() < (DROP[card.rarity] or 0.15) then
-			S.Cardbook.reward(state, "discover", msgs, math.random, card.field)
-		end
 		return true
 	end
 
@@ -453,10 +449,8 @@ return function(D, S)
 		local beforeLevel, beforeXp = state.careers.adventure.level, state.careers.adventure.xp
 		local receipt: { [string]: any } = { career = "adventure" }
 		local msgs = { string.format("%s 탐험 (%d일)", site.name, site.days) }
-		local extraCardRoll = ctx.rng()
-		if not evidenceQuestId and extraCardRoll < 0.45 then
-			S.Cardbook.reward(state, "explore", msgs, ctx.rng)
-		end
+		-- Preserve the existing discovery roll position; the old bonus battle-card roll no longer awards anything.
+		ctx.rng()
 		-- [탐험 실측 연동] 후보는 기존 RNG 그대로 한 번 뽑는다(희귀도·학문별 드롭 비율 보존).
 		-- 현장 관찰 카드가 같은 학문/희귀도이고 현 탐험지의 합법적 미발견 보상일 때만 동일 등급 내 대체한다.
 		-- 클라이언트가 다른 항구/시대/미획득 권한 카드를 임의로 요구해도 보상할 수 없다.
