@@ -1431,6 +1431,36 @@ function DeckBuilder.build(parent, ctx)
 	body:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutPicker)
 	right:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutPicker)
 
+	-- Paginated result tiles bind sheet URIs only when visible or just beyond the viewport.
+	-- Opening a single detail always loads that card's sheet directly in CardGallery.
+	local lazyGreyFaces = setmetatable({}, { __mode = "k" })
+	local lazyBindScheduled = false
+	local function scheduleGrayBindings()
+		if lazyBindScheduled then return end
+		lazyBindScheduled = true
+		task.defer(function()
+			lazyBindScheduled = false
+			if selectedTab ~= "collection" or not gridScroll.Parent or not gridScroll.Visible then return end
+			local actual = gridScroll.AbsoluteWindowSize.Y
+			if actual <= 1 then return end
+			local extra = math.clamp(actual * 0.25, 24, 112)
+			local low, high = gridScroll.AbsolutePosition.Y - extra, gridScroll.AbsolutePosition.Y + actual + extra
+			for face in lazyGreyFaces do
+				if face.Parent and face.AbsoluteSize.Y > 1 and face.AbsolutePosition.Y + face.AbsoluteSize.Y >= low and face.AbsolutePosition.Y <= high then
+					for _, layer in face:GetChildren() do
+						if layer:IsA("ImageLabel") then
+							local uri = layer:GetAttribute("MareGrayscaleAssetUri")
+							if type(uri) == "string" and layer.Image == "" then layer.Image = uri end
+						end
+					end
+					lazyGreyFaces[face] = nil
+				end
+			end
+		end)
+	end
+	gridScroll:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(scheduleGrayBindings)
+	gl:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(scheduleGrayBindings)
+
 	local function createPaintedTile(host, name, painting, culture, tier, power, copies, mono)
 		local tile = Instance.new("Frame")
 		tile.BackgroundTransparency, tile.Parent = 1, host
@@ -1442,7 +1472,8 @@ function DeckBuilder.build(parent, ctx)
 			face.BackgroundColor3 = Color3.fromRGB(29, 29, 29)
 			local edge = face:FindFirstChildOfClass("UIStroke")
 			if edge then edge.Color = Color3.fromRGB(161, 161, 161) end
-			art = CardTheme.addMonochromeFace(face, ctx.AssetIds, mono.kind, mono.id, mono.source, culture, power, 2)
+			art = CardTheme.addMonochromeFace(face, ctx.AssetIds, mono.kind, mono.id, mono.source, culture, power, 2, true)
+			lazyGreyFaces[face] = true
 		else
 			art = CardTheme.addOriginalFace(face, ctx.AssetIds, painting, culture, tier, power, 2)
 			if not painting then
@@ -1510,6 +1541,7 @@ function DeckBuilder.build(parent, ctx)
 		rendered, rendering = limit, false
 	end
 	gridScroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+		scheduleGrayBindings()
 		if gridScroll.Visible and rendered < #entries and gridScroll.CanvasPosition.Y + gridScroll.AbsoluteWindowSize.Y >= gridScroll.AbsoluteCanvasSize.Y - 120 then
 			appendPage()
 		end
@@ -1577,6 +1609,7 @@ function DeckBuilder.build(parent, ctx)
 		for i = 1, desired do makeTile(entries[i], i) end
 		rendered, rendering = desired, false
 		gridScroll.CanvasPosition = oldPos
+		scheduleGrayBindings()
 	end
 	local queryGeneration = 0
 	search:GetPropertyChangedSignal("Text"):Connect(function()

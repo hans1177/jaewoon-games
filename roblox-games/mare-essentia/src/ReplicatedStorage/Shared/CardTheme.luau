@@ -167,7 +167,7 @@ local function addDetailGlyph(parent: GuiObject, ids: any, key: string?, size: n
 end
 
 -- Only reference verified grayscale assets; missing sheet IDs intentionally never fall back to color.
-local function addMonoSlice(parent: GuiObject, ids: any, spec: CardMonoAtlas.Slice?, z: number): ImageLabel?
+local function addMonoSlice(parent: GuiObject, ids: any, spec: CardMonoAtlas.Slice?, z: number, deferTexture: boolean?): ImageLabel?
 	if not spec then return nil end
 	local k, x, y, w, h = spec[1], spec[2], spec[3], spec[4], spec[5]
 	if type(k) ~= "string" or type(x) ~= "number" or type(y) ~= "number" or type(w) ~= "number" or type(h) ~= "number" then return nil end
@@ -175,17 +175,19 @@ local function addMonoSlice(parent: GuiObject, ids: any, spec: CardMonoAtlas.Sli
 	if not id then return nil end
 	local image = Instance.new("ImageLabel")
 	image.BackgroundTransparency = 1
-	image.Image, image.ImageRectOffset, image.ImageRectSize = "rbxassetid://" .. tostring(id), Vector2.new(x, y), Vector2.new(w, h)
+	local uri = "rbxassetid://" .. tostring(id)
+	if deferTexture then image:SetAttribute("MareGrayscaleAssetUri", uri) else image.Image = uri end
+	image.ImageRectOffset, image.ImageRectSize = Vector2.new(x, y), Vector2.new(w, h)
 	image.ScaleType, image.ZIndex = Enum.ScaleType.Stretch, z
 	image.Parent = parent
 	return image
 end
 
-local function addMonochromeFace(parent: GuiObject, ids: any, kind: string, cardId: string, currentKey: string?, prefix: string?, power: number?, z: number)
+local function addMonochromeFace(parent: GuiObject, ids: any, kind: string, cardId: string, currentKey: string?, prefix: string?, power: number?, z: number, deferTexture: boolean?)
 	local sourceKey = CardMonoAtlas.cards[kind .. ":" .. cardId]
 	-- Match the live art selector, not the open ledger key alone. This honors later approvals and fallback changes.
 	local spec = if sourceKey and sourceKey == currentKey then CardMonoAtlas.art[sourceKey] else nil
-	local art = addMonoSlice(parent, ids, spec, z)
+	local art = addMonoSlice(parent, ids, spec, z, deferTexture)
 	local hasArt = art ~= nil
 	if art then
 		art.Name = "RegisteredGrayscaleArtwork"
@@ -211,7 +213,7 @@ local function addMonochromeFace(parent: GuiObject, ids: any, kind: string, card
 	local name = prefix and cultureNames[prefix]
 	local frameKey = if integrated then "CardArt/ui_frame_power_europe" elseif prefix == "lo" then "CardArt/ui_frame_legend"
 		elseif name then "CardArt/ui_frame_collection_" .. name else "CardArt/ui_frame_card"
-	local border = addMonoSlice(parent, ids, CardMonoAtlas.frames[frameKey], z + 1)
+	local border = addMonoSlice(parent, ids, CardMonoAtlas.frames[frameKey], z + 1, deferTexture)
 	if border then
 		border.Name, border.Size = "RegisteredGrayscaleFrame", UDim2.fromScale(1, 1)
 	end
