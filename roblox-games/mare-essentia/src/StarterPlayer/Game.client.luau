@@ -29581,6 +29581,9 @@ end
 			layer.Destroying:Connect(function() backing:Destroy() end)
 		end
 		local guildEntry = spec.guildEntry == true
+		local fixedInput = guildEntry and type(spec.input) == "string"
+		local footerHeight = if fixedInput then 120 else 74
+		local bodyInset = footerHeight + 17
 		-- [시작 프롤로그] 이야기·길드·동료·화가 장면 모두 화면 중앙을 기준으로 배치한다.
 		local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
 		local introBodySize = if viewport.X < 520 then 20 else 22
@@ -29609,8 +29612,8 @@ end
 				shading.Parent = backdrop
 			end
 			win.ZIndex = 2
-			win.Position = UDim2.fromScale(0.5, 0.57)
-			win.Size = UDim2.fromScale(0.88, 0.78)
+			win.Position = UDim2.fromScale(0.5, if fixedInput then 0.52 else 0.57)
+			win.Size = UDim2.fromScale(0.88, if fixedInput then 0.86 else 0.78)
 		elseif opening then
 			-- 장 제목과 본문, 시작 버튼을 모두 보여 줄 수 있는 기존 이야기 창.
 			win.ZIndex = 2
@@ -29632,7 +29635,7 @@ end
 		local scroll = Instance.new("ScrollingFrame")
 		scroll.Name = "IntroContent"
 		scroll.Position = UDim2.fromOffset(8, 6)
-		scroll.Size = UDim2.new(1, -16, 1, -91)
+		scroll.Size = UDim2.new(1, -16, 1, -bodyInset)
 		scroll.CanvasSize = UDim2.fromOffset(0, 0)
 		scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		scroll.ScrollingDirection = Enum.ScrollingDirection.Y
@@ -29767,11 +29770,11 @@ end
 			local side = portraitWide
 			if side then
 				scroll.Position = UDim2.new(0.30, 16, 0, 6)
-				scroll.Size = UDim2.new(0.70, -26, 1, -91)
+				scroll.Size = UDim2.new(0.70, -26, 1, -bodyInset)
 				local actionFooter = win:FindFirstChild("IntroActionFooter")
 				if actionFooter then
 					actionFooter.Position = UDim2.new(0.30, 22, 1, -8)
-					actionFooter.Size = UDim2.new(0.70, -34, 0, 74)
+					actionFooter.Size = UDim2.new(0.70, -34, 0, footerHeight)
 				end
 			end
 			local left = if narration then 8 elseif hasPortrait and not side then 99 else 12
@@ -29853,7 +29856,7 @@ end
 			box.ClearTextOnFocus = false
 			box.LayoutOrder = 3
 			corner(box, 8)
-			box.Parent = scroll
+			if not fixedInput then box.Parent = scroll end
 		end
 		local picked = nil
 		if spec.portraits then
@@ -29919,20 +29922,27 @@ end
 		footer.Name = "IntroActionFooter"
 		footer.AnchorPoint = Vector2.new(0, 1)
 		footer.Position = UDim2.new(0, 12, 1, -8)
-		footer.Size = UDim2.new(1, -24, 0, 74)
+		footer.Size = UDim2.new(1, -24, 0, footerHeight)
 		footer.BackgroundColor3 = win.BackgroundColor3
 		footer.BorderSizePixel = 0
 		footer.ZIndex = 3
 		footer.Parent = win
 		if portraitWide then layoutSpeaker() end
+		if fixedInput and box then
+			box.Name = "IntroCaptainNameInput"
+			box.Position = UDim2.fromOffset(0, 0)
+			box.Size = UDim2.new(1, 0, 0, 47)
+			box.ZIndex = footer.ZIndex + 1
+			box.Parent = footer
+		end
 		local note = mkLabel(footer, "", 17, Color3.fromRGB(240, 150, 120), false)
-		note.Position = UDim2.fromOffset(2, 0)
-		note.Size = UDim2.new(1, -4, 0, 30)
+		note.Position = UDim2.fromOffset(2, if fixedInput then 47 else 0)
+		note.Size = UDim2.new(1, -4, 0, if fixedInput then 24 else 30)
 		note.AutomaticSize = Enum.AutomaticSize.None
 		local submit
 		local go = mkButton(footer, spec.button or "확인", COLORS.gold, UDim2.new(1, 0, 0, 45), function() submit() end, true)
 		go.Name = "IntroPrimaryAction"
-		go.Position = UDim2.fromOffset(0, 29)
+		go.Position = UDim2.fromOffset(0, if fixedInput then 73 else 29)
 		go.TextSize = 20
 		if opening then
 			go.AnchorPoint = Vector2.new(0.5, 0)
@@ -30304,8 +30314,8 @@ end
 		local c = view.captain
 		local role = if step == "name" then "상인 길드" elseif step == "companion" then "주점" else "떠돌이 화가"
 		if step == "name" then
-			openDlg({ guildEntry = true, speaker = "길드 서기", role = role, portraitRole = "trade", music = "music_market", sting = "sfx_bell", input = "이름을 적으세요 (12글자까지)", button = "장부에 올린다",
-				text = "(서기가 항구의 젖은 난간 위에 장부를 펼친다. 한 줄만 이름이 없다.) 지난 배가 돌아오지 않자, 화물 주인은 값을 못 받았고 선원들은 품삯을 못 받았지요. 이름이 없으니 누구에게 영수증을 내밀지도 몰랐습니다. 당신의 첫 거래는 빈칸으로 남기지 맙시다. 뭐라고 적을까요?" },
+			openDlg({ guildEntry = true, speaker = "길드 서기", role = role, portraitRole = "trade", music = "music_market", sting = "sfx_bell", input = "선장 이름 · 1~12글자", button = "장부에 올린다",
+				text = "서기가 장부를 펼쳤다. “첫 거래가 주인 없는 기록으로 남지 않게, 선장 이름을 적어 주세요.”" },
 				function(v)
 					-- [자기 창만 닫기] 서버 응답을 기다리는 사이 다음 단계 창이 열렸을 수 있다(Studio 44925289818:
 					-- 이름 응답이 늦게 돌아와 막 열린 동료 창을 닫음 → 동료 단계 영구 정지). 응답 뒤에는 자기 창일 때만 닫는다.
