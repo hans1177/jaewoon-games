@@ -45,6 +45,7 @@ local musicOn, sfxOn = true, true
 -- 사용자가 고르는 전체 크기 (기본 1.5배로 키웠다. 0.4 ~ 3.0)
 local musicLevel, sfxLevel = 1.5, 1.5
 local currentMusic, currentName = nil, nil
+local portMusicKey, portMusicChoice = nil, nil
 local ambient = {}
 local ambientRetries = {} -- 환경 전환 시 이전 로딩 복구 예약을 즉시 해제한다.
 local ambientKey = nil -- 같은 항구 화면을 다시 그릴 때 환경음을 중복 재생하지 않는다
@@ -312,13 +313,40 @@ function Sfx.portMusic(port, market)
 	local region = Regions.of(port).id
 	local country = tostring(port.country or "")
 	local portId = tostring(port.id or "")
-	if market then
-		Sfx.music(firstReady("music_market_port_" .. portId, "music_market_nation_" .. country,
-			"music_nation_" .. country, "music_market_region_" .. region, "music_region_" .. region, "music_market"))
-	else
-		Sfx.music(firstReady("music_port_" .. portId, "music_nation_" .. country,
-			"music_region_" .. region, "music_harbor"))
+	-- 지역 문화권 공유: 국가별 음원 부족 때문에 국가마다 비슷한 파일을 새로 등록하지 않는다.
+	local culture = ({
+		ireland = "scotland", new_england = "england", canada = "england",
+		prussia = "germany", gujarat = "malabar", bengal = "malabar", coromandel = "malabar",
+		hejaz = "ottoman", levant = "ottoman", mesopotamia = "ottoman",
+		cuba = "new_spain", new_granada = "new_spain", peru = "new_spain",
+		mozambique = "swahili",
+	})[country] or country
+	local key = portId .. ":" .. tostring(market == true)
+	if key == portMusicKey and portMusicChoice and currentName == portMusicChoice
+		and currentMusic and currentMusic.Playing
+		and not (broken[portMusicChoice] and os.clock() < broken[portMusicChoice]) then
+		return
 	end
+	local preferred, alternate
+	if market then
+		preferred = firstReady("music_market_port_" .. portId, "music_market_nation_" .. country,
+			"music_market_nation_" .. culture, "music_nation_" .. country, "music_nation_" .. culture,
+			"music_market_region_" .. region, "music_region_" .. region, "music_market")
+		alternate = firstReady("music_nation_" .. country, "music_nation_" .. culture,
+			"music_market_region_" .. region, "music_region_" .. region)
+	else
+		preferred = firstReady("music_port_" .. portId, "music_nation_" .. country,
+			"music_nation_" .. culture, "music_region_" .. region, "music_harbor")
+		alternate = firstReady("music_region_" .. region, "music_harbor")
+	end
+	-- 같은 화면의 반복 호출은 선곡을 유지. 실제 장소 전환에만 연속곡 중복을 피한다.
+	-- 문화권 전용곡은 다른 일반 테마보다 우선하여 보존한다.
+	if key ~= portMusicKey and preferred == currentName and alternate and alternate ~= preferred
+		and (preferred == "music_harbor" or preferred == "music_market" or preferred == "music_region_" .. region) then
+		preferred = alternate
+	end
+	portMusicKey, portMusicChoice = key, preferred
+	Sfx.music(preferred)
 end
 
 -- 항구는 대화와 음악을 가리지 않도록 지역 환경음·파도 반복음을 기존의 18%로 제한한다.
@@ -346,7 +374,9 @@ function Sfx.storyMusic(ev)
 		library = "music_harbor", observatory = "music_sea", ruins = "music_sea",
 		harbor = "music_harbor",
 	})[art] or "music_harbor"
-	return firstReady("music_story_" .. art, "music_story_nation_" .. tostring(ev.nation or ""), base)
+	local nation = tostring(ev.nation or "")
+	return firstReady("music_story_nation_" .. nation, "music_story_" .. art,
+		"music_nation_" .. nation, base)
 end
 
 function Sfx.storyCue(ev)
