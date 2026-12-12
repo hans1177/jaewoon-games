@@ -10,7 +10,10 @@ return function(D, S)
 			return "이미 본 이야기"
 		end
 		-- 이전 완료 저장은 유지하되, 미완료의 옛 대사 보상은 임무 완료로 이전했다.
-		if e.id == "royal_1" then return "코펜하겐 왕궁의 봉인 서신에서 확인해 주세요" end
+		if e.id=="royal_1" then return "코펜하겐 왕궁의 봉인 서신에서 확인해 주세요" end
+		if e.cardRouteChoice and (not S.Quest.cardChoiceReady or not S.Quest.cardChoiceReady(state,e.id)) then
+			return "이야기에 필요한 현장 확인을 먼저 끝내세요."
+		end
 		if e.nation and e.nation ~= state.nationId then
 			return "다른 주인공의 이야기"
 		end
@@ -60,6 +63,7 @@ return function(D, S)
 			return false, "코인이 부족해요"
 		end
 		local fx=choice.effect
+		if e.cardRouteChoice and (choice.cost or next(fx)~=nil) then return false,"이 선택에는 직접 보상을 넣을 수 없어요." end
 		local msgs={choice.result}
 		if choice.cost then
 			state.coins -= choice.cost
@@ -81,6 +85,10 @@ return function(D, S)
 			S.Perk.addAffinity(state, fx.affinity, msgs)
 		end
 		state.story[e.id]=math.floor(p.choice)
+		if e.cardRouteChoice and not S.Quest.recordCardChoice(state,e.id) then
+			state.story[e.id]=nil
+			return false,"현장 기록을 다시 확인해 주세요."
+		end
 		if e.id=="lc_1" and state.story.lc_1==1 then state.stats.lostChartVersion=2 end
 		local related = D.Cards.ById[fx.cardId or e.loreCardId or ""]
 		if related then
@@ -106,7 +114,7 @@ return function(D, S)
 			return
 		end
 		for _, e in D.Story.Events do
-			if not blockReason(state,e) then
+			if not e.cardRouteChoice and not blockReason(state,e) then
 				state.autoStory = e.id
 				table.insert(msgs, string.format("[%s] %s이(가) 당신을 찾는다", e.title, e.npc))
 				return

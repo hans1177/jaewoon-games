@@ -855,6 +855,11 @@ return function(D, S)
 			local quest=D.Quests.ById[id]
 			if id~=tracked and quest and quest.cardAcquisitionGoal then addPortStory(quest) end
 		end
+		view.cardAcquisition.storyChoices={}
+		for eventId,route in D.Quests.CardAcquisition.ChoiceByEvent do
+			local choice=state.story[eventId]
+			if choice and route.choicePorts and route.choicePorts[choice] then view.cardAcquisition.storyChoices[route.id]=choice end
+		end
 		view.cardAcquisition.battleChests={}
 		for source,cardId in state.stats.storyBattleRewards or {} do
 			if D.CardBook.def(cardId) then view.cardAcquisition.battleChests[source]=cardId end

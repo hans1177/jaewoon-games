@@ -4270,6 +4270,18 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			H.selectedMapPort=port
 			openTab("map",nil,nil,nil,true)
 		end,
+		onRouteChoice=function(route,id,region,node)
+			if busy or inField or sceneHold or H.sceneBusy or route.choiceEventId~=id then return end
+			local exact
+			for _,event in view.story or {} do if event.id==id and not event.blocked then exact=event; break end end
+			if not exact then return end
+			close(); closeDeck()
+			task.spawn(function()
+				local ok,err=pcall(playStory,exact)
+				if not ok then warn("[Mare] 이야기 선택:",err) end
+				H.openCardAcquisition(region,node,nil,route.id)
+			end)
+		end,
 		onLostChartEvent=function(id,node)
 			if H.openLostChartEvent and H.openLostChartEvent(id,node) then close() end
 		end,
@@ -5135,14 +5147,14 @@ do
 				end
 				if routes.PendingExactProof[id] then return {text="정확한 현지 이야기 연결 준비 중"} end
 				if route then
-					return { text = "확정 항로 · " .. route.name,
+					return { text = (if route.authoredLocal then "확정 이야기 · " else "확정 항로 · ") .. route.name,
 						jump = function() H.openCardAcquisition(route.displayRegion or route.region,nil,nil,route.id) end }
 				end
 				for bossId, reward in CBk.BOSS_CARD do
 					if reward == id then
 						local boss = require(Shared:WaitForChild("Bosses")).ById[bossId]
-						if boss then return {text="두목 승리 선택 보상 · "..boss.name,
-							jump=function() H.openCardAcquisition("lost",nil,nil,"bosses") end} end
+						if boss then return {text="전설 후일담 편찬 · "..boss.name,
+							jump=function() H.openSeaLegend(bossId) end} end
 					end
 				end
 				return {text="소장 획득처 미확인"}
