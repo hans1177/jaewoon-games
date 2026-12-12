@@ -14467,6 +14467,7 @@ do
 			playing = true
 			H.questScenesPlaying = true
 			task.spawn(function()
+				local acceptedQuestId, acceptedFromTab
 				while #pending > 0 do
 					-- 출항 전 사건은 완료하고, 바다·전투 중 사건은 뒤로 미룬다.
 					while inField or (sceneHold and not departureEventPhase) or workspace:GetAttribute("VoyageActive")
@@ -14489,6 +14490,9 @@ do
 						lines = if isChron then sc.lines else sentences(tostring(sc.text or "")),
 						choices = { { text = if firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "의뢰 확인" else "일지에 기록", index = 1 } },
 						submit = function()
+							if isStart and not firstStation and type(sc.questId) == "string" then
+								acceptedQuestId, acceptedFromTab = sc.questId, currentTab
+							end
 							return { ok = true, message = if firstStation then "동료 한 명의 자리를 정하면 첫 배치 의뢰가 끝나요." elseif isChron then (tostring(sc.summary or "") .. "\n(서재에서 관찰 노트로 논문을 쓸 수 있어요)") elseif isStart then ("목표: " .. tostring(sc.summary or "")) else "의뢰 일지에 기록했어요." }
 						end,
 					})
@@ -14502,6 +14506,18 @@ do
 				end
 				playing = false
 				H.questScenesPlaying = false
+				-- 명시적으로 대화를 확인한 미완료 의뢰만 이동한다. 완료 정산과 첫 선원 배치는 각자 기존 경로를 쓴다.
+				if acceptedQuestId and H.nextStep and H.goAdvice and player.Parent and main.Visible and currentTab == acceptedFromTab
+					and not (inField or busy or sceneHold or H.sceneBusy or H.questResultQueueRunning or workspace:GetAttribute("VoyageActive"))
+					and not player.PlayerGui:FindFirstChild("QuestResult") then
+					for _, quest in (view and view.quests and view.quests.active) or {} do
+						if quest.id == acceptedQuestId and (quest.progress or 0) < (quest.amount or math.huge) then
+							local step = H.nextStep(acceptedQuestId)
+							if step then H.goAdvice(step.tab, step) end
+							break
+						end
+					end
+				end
 			end)
 		end
 		if awaitFinished then
