@@ -537635,11 +537635,148 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_d6afc5ab965ee7646b38abd0",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18785",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "dfa30e5553994f08c8e1b541508dc580daee3987",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18785,
+        "baseBranch": "main",
+        "headBranch": "mare/bergen-backdrops-20261212",
+        "baseSha": "dfa30e5553994f08c8e1b541508dc580daee3987",
+        "headSha": "74c7ce24e1e15bae3faa1698e99076aed89e7372",
+        "mergeCommitSha": "2aaad5eaec27d95b8044ed767b683c6ad6e91dfe",
+        "mergedAt": "2026-12-12T12:50:48Z",
+        "authorLogin": "hans1177",
+        "titleHash": "a8ed6d3fff8fe4082b36cf7f46eb0c448748a1c55656e0aea4c5c8dfadb0655b",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/bergen-backdrops-20261212",
+        "candidateSha": "74c7ce24e1e15bae3faa1698e99076aed89e7372"
+      },
+      "changeStats": {
+        "changedFileCount": 15,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 685,
+        "deletedLineCount": 44,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_cliffs.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_cliffs.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_fjord.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_fjord.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_ice_edge.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_ice_edge.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_stockholm_skerries.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_stockholm_skerries.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_stockholm_woods.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_stockholm_woods.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_uppsala_mounds.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_uppsala_mounds.glb.license.json",
+          "roblox-games/mare-essentia/docs/RULES.md",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_cliffs.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_fjord.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_ice_edge.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_stockholm_skerries.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_stockholm_woods.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_uppsala_mounds.glb.license.json",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18785",
+        "merge-commit:2aaad5eaec27d95b8044ed767b683c6ad6e91dfe",
+        "base-main:dfa30e5553994f08c8e1b541508dc580daee3987"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3972
+    "total": 3973
   }
 }
