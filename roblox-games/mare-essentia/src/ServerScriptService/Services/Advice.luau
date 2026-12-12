@@ -57,7 +57,7 @@ return function(D, S)
 				return state.quests.done.intro_support_1 == true
 			end },
 		{ id = "g_deck", topic = "guide", tab = "gwent", label = "덱 짜러 가기",
-			text = "내 카드 화면에서 카드를 골라 덱을 저장해요. 처음에는 추천 덱을 참고해 보세요. 저장한 덱으로 연습전에 도전할 수 있어요.",
+			text = "입문 의뢰에서 연습용 대여 덱을 확인해요. 빌린 카드는 소장하거나 내 덱으로 저장하지 않아요.",
 			done = function(state)
 				return state.quests.done.intro_card_1 == true or (state.cardbook and type(state.cardbook.deck) == "table" and #state.cardbook.deck > 0)
 			end },
@@ -65,7 +65,7 @@ return function(D, S)
 			text = "주점 카드 연습전에서 세 판 중 두 판을 이기는 방법을 익혀요. 연습전을 이긴 다음에는 일반 카드 대결에 도전해 보세요.",
 			done = function(state) return state.quests.done.intro_card_2 == true or (state.cardbook and state.cardbook.practiceDone == true) end },
 		{ id = "g_duel", topic = "guide", tab = "gwent", label = "일반 카드 대결로",
-			text = "연습한 덱으로 주점의 일반 카드 대결에 도전해요. 첫 실전 승리 의뢰를 수락하면 승리를 보고할 수 있어요.",
+			text = "첫 실전 승리 의뢰를 수락하면 입문 대결을 할 수 있어요. 소장 덱이 아직 없다면 이 의뢰에서만 빌려 쓸 수 있어요.",
 			done = function(state)
 				local active = state.quests.active.intro_card_3
 				return state.quests.done.intro_card_3 == true or (active and (active.delivered or 0) >= 1)
