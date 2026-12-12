@@ -620,13 +620,14 @@ local function saveSession(player, final)
 	if not session or not session.state or not session.canSave or not store or session.saveSuperseded then
 		return
 	end
+	if not final and session.pendingRoyalGrant then return end
 	if final then
 		session.closing = true
 		while session.saving and sessions[player] == session do
 			task.wait()
 		end
 		if sessions[player] ~= session or session.saveSuperseded or (session.finalSaved and not session.dirty) then return end
-	elseif session.saving or session.closing or session.pendingRoyalGrant or session.state.pendingBattle then
+	elseif session.saving or session.closing or session.state.pendingBattle then
 		return -- 진행 중인 해전을 확정하지 않고 dirty를 유지한다. 기존 주기에 다시 저장한다.
 	end
 	session.saving = true
