@@ -5328,10 +5328,11 @@ test('Mare naval radar reuses fixed directions and unchanged visual state',()=>{
 test('Mare boarding scene cancels pending visual and audio callbacks on destruction',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const cards=naval.slice(naval.indexOf('g.Name = "BoardingGui"'),naval.indexOf('-- 적 포탄 낙하 경고'));
-  assert.equal(cards.split('cardTimers[task.delay(').length-1,12);
-  assert.equal(cards.split('cardTimers[coroutine.running()] = nil').length-1,13);
+  const delayed=cards.split('cardTimers[task.delay(').length-1;
+  const deferred=cards.split('cardTimers[task.defer(').length-1;
+  assert.ok(delayed>=12 && deferred>=1);
+  assert.equal(cards.split('cardTimers[coroutine.running()] = nil').length-1,delayed+deferred);
   assert.match(cards,/cardTimers\[task\.delay\(2\.5, function\(\)\s+cardTimers\[coroutine\.running\(\)\] = nil\s+if not finished and g\.Parent and passArmedAt == armedAt then/);
-  assert.equal(cards.split('cardTimers[task.defer(').length-1,1);
   for(const token of ['for timer in cardTimers do task.cancel(timer) end','table.clear(cardTimers)','if scorePulse then scorePulse:Cancel(); scorePulse = nil end','if finished or not g.Parent then return end','onEnd(m, actions)']) assert.ok(cards.includes(token),token);
   const roundAudio=cards.slice(cards.indexOf('task.delay(0.5, function()',cards.indexOf('local function afterAction')),cards.indexOf('local before, order = previousBoard'));
   assert.ok(roundAudio.indexOf('if finished or not g.Parent then return end') < roundAudio.indexOf('Sfx.play('));
@@ -5406,7 +5407,7 @@ test('Mare naval tracking reuses trajectory appearance and skips unchanged coord
 test('Mare card drag and flight release scene work without changing card play',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const drag=naval.slice(naval.indexOf('local dragSuppressUntil = 0'),naval.indexOf('-- 부채꼴 손패'));
-  for(const token of ['if os.clock() < dragSuppressUntil then dragSuppressUntil = 0 return end','dragSuppressUntil = os.clock() + 0.25','for _, cn in dragConns do cn:Disconnect() end','table.clear(dragConns)','if ghost then ghost:Destroy() ghost = nil end','if not pos or not wasDragging or not b.Parent or finished or not g.Parent then return end','delta.Y > -18 or math.abs(delta.Y) < math.abs(delta.X)','if duelLayout.contains(target, pos) and not reason then','playChosenCard()','if ghost.Position ~= position then ghost.Position = position end','b.Destroying:Connect(function() endDrag(nil) end)']) assert.ok(drag.includes(token),token);
+  for(const token of ['if os.clock() < dragSuppressUntil then dragSuppressUntil = 0 return end','dragSuppressUntil = os.clock() + 0.25','for _, cn in dragConns do cn:Disconnect() end','table.clear(dragConns)','if flightGhost then flightGhost:Destroy() end','if not pos or not flightGhost or not b.Parent or finished or not g.Parent then','delta.Y > -18 or math.abs(delta.Y) < math.abs(delta.X)','if duelLayout.contains(target, pos) and not reason then','playChosenCard()','if ghost.Position ~= position then ghost.Position = position end','b.Destroying:Connect(function() endDrag(nil) end)']) assert.ok(drag.includes(token),token);
   assert.ok(!drag.includes('task.delay('));
   const flight=naval.slice(naval.indexOf('local function playChosenCard()'),naval.indexOf('local function blockedReason()'));
   for(const token of ['TweenInfo.new(0.34, Enum.EasingStyle.Quart','activeFlightTween = flightTween','local playbackState = flightTween.Completed:Wait()','flightTween:Destroy()','playbackState ~= Enum.PlaybackState.Completed','afterAction(mine(BC.play(m, "me", i)))']) assert.ok(flight.includes(token),token);
@@ -5419,7 +5420,7 @@ test('Mare card highlight and deferred effects release their scene resources',()
   for(const token of ['dropGlow.tween:Cancel()','dropGlow.tween:Destroy()','dropGlow.surface:Destroy()','g.Destroying:Connect(clearDropHint)','TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)','dropGlow = { tween = tween, target = target, surface = surface }','tween:Play()']) assert.ok(hint.includes(token),token);
   const actionStart=naval.indexOf('local function afterAction(');
   const action=naval.slice(actionStart,naval.indexOf('local passBtn = mkSide',actionStart));
-  for(const token of ['cardTimers[task.defer(function()','cardTimers[coroutine.running()] = nil','if not finished and g.Parent and rendered == previousBoard then playBoardEffects(before, order, card, leader) end','render()']) assert.ok(action.includes(token),token);
+  for(const token of ['cardTimers[task.defer(function()','cardTimers[coroutine.running()] = nil','if not finished and g.Parent and rendered == previousBoard then playBoardEffects(before, order, card, leader, side, cues) end','render()']) assert.ok(action.includes(token),token);
   assert.equal(naval.split('if focusTween then focusTween:Cancel(); focusTween:Destroy(); focusTween = nil end').length-1,2);
   assert.ok(naval.includes('TweenInfo.new(0.26, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)'));
 });
@@ -5439,20 +5440,20 @@ test('Mare naval fleet wake shares weather and alternation without changing part
 test('Mare card battle lanes, hand tray, score and pass remain separate',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const cards=naval.slice(naval.indexOf('local function startBoarding('),naval.indexOf('-- 적 포탄 낙하 경고'));
-  for(const token of ['local laneTop = ({ 0, 0.221, 0.558, 0.779 })[k]','rf.Size = UDim2.fromScale(1, 0.218)','duelLayout.boardH = math.max(110, math.floor(h * duelLayout.boardEnd) - duelLayout.top - 4)','tag.Visible = not opts.cardOnly','CardDropCandidate','duelLayout.tryDrop','HandCardSlot','RivalHandCount','AlliedHandCount','BC.HAND_MAX','CardArt/ui_card_back_decks','CardArt/ui_mare_pass_round','CardArt/ui_mare_score_rival','CardArt/ui_mare_score_allied','control.Parent = scorePlate','focusShade.Visible = not opts.cardOnly','adviceToken == mine and adviceTag.Parent and info.Parent']) assert.ok(cards.includes(token),token);
+  for(const token of ['local laneTop = ({ 0, 0.235, 0.527, 0.765 })[k]','rf.Size = UDim2.fromScale(1, 0.231)','duelLayout.boardH = math.max(110, math.floor(h * duelLayout.boardEnd) - duelLayout.top - 4)','tag.Visible = not opts.cardOnly','CardDropCandidate','duelLayout.tryDrop','HandCardSlot','RivalHandCount','AlliedHandCount','BC.HAND_MAX','CardArt/ui_card_back_decks','CardArt/ui_mare_pass_round','CardArt/ui_mare_score_rival','CardArt/ui_mare_score_allied','control.Parent = scorePlate','focusShade.Visible = not opts.cardOnly','adviceToken == mine and adviceTag.Parent and info.Parent']) assert.ok(cards.includes(token),token);
   assert.doesNotMatch(cards,/RowScoreBadge/);
   assert.match(cards,/adviceTag\.Visible = false\s+info\.Visible = not opts\.cardOnly/);
   const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
   for(const [width,height] of [[320,240],[320,540],[360,780],[520,280],[667,320],[832,384],[720,480],[1280,720],[1560,720]]) {
     const compact=width<720 || width<height || height<480;
     const boardEnd=compact?clamp(1-Math.max(96,height*0.315)/height,0.58,0.725):0.755;
-    const top=clamp(Math.round(height*0.049),14,42), handY=Math.floor(height*boardEnd);
+    const top=clamp(Math.round(height*0.046),13,40), handY=Math.floor(height*boardEnd);
     const boardH=Math.max(110,handY-top-4), left=clamp(Math.round(width*0.111),51,165), right=clamp(Math.round(width*(width>=height?0.145:0.198)),68,225);
     const handX=left+4, handW=Math.max(101,width-handX-right-clamp(Math.round(width*0.037),25,57));
-    const lanes=[0,0.221,0.558,0.779];
+    const lanes=[0,0.235,0.527,0.765];
     for(let i=0;i<4;i++) {
-      assert.ok(top+boardH*(lanes[i]+0.218) < handY);
-      if(i+1<4) assert.ok(lanes[i]+0.218<=lanes[i+1]);
+      assert.ok(top+boardH*(lanes[i]+0.231) < handY);
+      if(i+1<4) assert.ok(lanes[i]+0.231<=lanes[i+1]);
     }
     assert.ok(width-left-right-8>0 && handX+handW<width-right);
     const scoreW=Math.floor(Math.min(right-14,height*0.29)), scoreH=Math.floor(scoreW*296/560);

@@ -5226,7 +5226,7 @@ do
 			local eb = CBk.new("europe")
 			local base = CBk.deckIds(eb, "europe")
 			check("덱 규칙: 시작 자동 덱은 25장이고 보급 한도 안이다", #base >= 25 and CBk.deckCost(base) <= CBk.provisionLimit("europe"))
-			check("덱 규칙: 보급 한도는 150 + 지도자 보너스", CBk.provisionLimit("europe") == 160 and CBk.provisionLimit("east_asia") == 160)
+			check("덱 규칙: 보급 한도는 150 + 지도자 보너스", CBk.provisionLimit("europe") == 162 and CBk.provisionLimit("europe", "napoleon") == 160 and CBk.provisionLimit("east_asia") == 160)
 			local fat = table.clone(base)
 			for i = 1, 30 do CBk.grant(eb, "lo_01", 1) end
 			for _ = 1, 4 do table.insert(fat, "lo_01") end
@@ -5652,7 +5652,7 @@ do
 	local BC = D.BoardingCards
 	local CBk = D.CardBook
 	local fac = BC.Factions.europe
-	check("지도자: 유럽 지도자 5명이 모두 정의돼 있다", #fac.leaders == 5 and fac.leader == "napoleon")
+	check("지도자: 유럽 지도자 5명이 모두 정의돼 있다", #fac.leaders == 5 and fac.leader == "caesar" and table.find(fac.leaders, "napoleon") ~= nil)
 	for _, id in fac.leaders do
 		local ld = BC.Leaders[id]
 		check("지도자 정의: " .. id, ld ~= nil and #ld.name > 0 and #ld.text > 0 and (ld.provision or 0) > 0)

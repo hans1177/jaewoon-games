@@ -8,6 +8,22 @@
 --   특수: 소각(가장 센 비영웅 제거) · 안개/폭풍/혼전(줄 하나를 1로) · 맑음(날씨 해제)
 local B = {}
 
+-- Optional, presentation-only action cues. Live UI opts in; replay and frozen previews never attach.
+local visualCues = setmetatable({}, { __mode = "k" })
+function B.enableVisualCues(m)
+	visualCues[m] = {}
+end
+function B.takeVisualCues(m)
+	local queued = visualCues[m]
+	if not queued then return nil end
+	visualCues[m] = {}
+	return queued
+end
+local function cue(m, kind, source, target, ally)
+	local list = visualCues[m]
+	if list then table.insert(list, { kind = kind, source = source, target = target, ally = ally }) end
+end
+
 B.ROWS = { "melee", "ranged" } -- 줄은 전열(근접)과 후열(사격·포) 둘뿐이다. 카드의 병종(row)은 그대로 남는다.
 B.ROUND_CARDS = 5 -- 한 판에 낼 수 있는 카드 수 (판을 빠르게)
 B.ROUND_DRAW = 3 -- 판이 끝날 때마다 뽑는 카드 수
@@ -973,7 +989,7 @@ B.CardLines = {
 }
 
 B.Factions = {
-	europe = { id = "europe", name = "유럽 연합", passive = "판을 이기면 카드 한 장을 더 뽑는다", leader = "napoleon", specialty = "선박", leaders = { "napoleon", "caesar", "alexander", "charlemagne", "elizabeth" },
+	europe = { id = "europe", name = "유럽 연합", passive = "판을 이기면 카드 한 장을 더 뽑는다", leader = "caesar", specialty = "선박", leaders = { "napoleon", "caesar", "alexander", "charlemagne", "elizabeth" },
 		roster = {"eu_01", "eu_02", "eu_03", "eu_04", "eu_05", "eu_06", "eu_07", "eu_08", "eu_09", "eu_10", "eu_11", "eu_12", "eu_13", "eu_14", "eu_15", "eu_16", "eu_17", "eu_18", "eu_19", "eu_20", "eu_21", "eu_22", "eu_23", "eu_24", "eu_25", "eu_26", "eu_27", "eu_28", "eu_29", "eu_30", "eu_31", "eu_32", "eu_33", "eu_34", "eu_35", "eu_36", "eu_37", "eu_38", "eu_39", "eu_40", "eu_41", "eu_42", "eu_43", "eu_44", "eu_45", "eu_46", "eu_47", "eu_48", "eu_49", "eu_50", "eu_51", "eu_52", "eu_53", "eu_54", "eu_55", "eu_56", "eu_57", "eu_58", "eu_59", "eu_60"} },
 	east_asia = { id = "east_asia", name = "동아시아", passive = "첫 판 선공, 사기 효과가 2배", leader = "genghis", specialty = "유물", leaders = { "genghis", "qinshi", "nobunaga", "yisunsin" },
 		roster = {"ea_01", "ea_02", "ea_03", "ea_04", "ea_05", "ea_06", "ea_07", "ea_08", "ea_09", "ea_10", "ea_11", "ea_12", "ea_13", "ea_14", "ea_15", "ea_16", "ea_17", "ea_18", "ea_19", "ea_20", "ea_21", "ea_22", "ea_23", "ea_24", "ea_25", "ea_26", "ea_27", "ea_28", "ea_29", "ea_30", "ea_31", "ea_32", "ea_33", "ea_34", "ea_35", "ea_36", "ea_37", "ea_38", "ea_40", "ea_41", "ea_42", "ea_43", "ea_44", "ea_45"} },
@@ -1267,6 +1283,16 @@ local function hasTactic(m: any, side, ability)
 	return false
 end
 
+local function visualTacticSource(m: any, side, ability)
+	if not visualCues[m] then return nil end
+	for _, row in B.ROWS do
+		for _, card in m.rows[side][row] do
+			if card.ability == ability then return card end
+		end
+	end
+	return nil
+end
+
 -- 줄 합계: 날씨 → 결속 → 사기 → 무기 상성 → 병종 상성 순으로 계산한다
 function B.cardPower(m: any, side, row, idx)
 	local list = m.rows[side][row]
@@ -1429,6 +1455,17 @@ local function boostCard(card, amount)
 	card.tacticPower = (card.tacticPower or 0) + amount
 end
 
+local function cueBoost(m, kind, source, target, amount, ally)
+	if not visualCues[m] then boostCard(target, amount); return end
+	local oldPower, oldBlocked, shaken = target.tacticPower or 0, target.blockedPower or 0, target.shaken
+	boostCard(target, amount)
+	local actual = (target.tacticPower or 0) - oldPower
+	if actual ~= 0 or (target.blockedPower or 0) ~= oldBlocked or shaken ~= target.shaken then
+		-- A fully absorbed attack did not apply the synergy benefit to the target.
+		cue(m, kind, source, target, if actual ~= 0 then ally else nil)
+	end
+end
+
 local function counterScores(m: any, side)
 	local state = m.tactics and m.tactics[side]
 	local fleetReady = not (m.counterRound and m.counterRound[side] == m.round) and hasTactic(m, side, "counter")
@@ -1484,11 +1521,11 @@ local function resolveCounter(m: any, side, scores)
 		end
 		if chariot then
 			state.hittite = m.round
-			boostCard(strongestInRow(m, other(side), "melee", true), -2)
+			cueBoost(m, "reaction", visualTacticSource(m, side, "hittiteChariot"), strongestInRow(m, other(side), "melee", true), -2)
 			logLine(m, "히타이트 전차대: 반격 −2")
 		end
 		if fleet then
-			boostCard(fleet, 2)
+			cueBoost(m, "reaction", visualTacticSource(m, side, "counter"), fleet, 2)
 			m.counterRound = m.counterRound or {}
 			m.counterRound[side] = m.round
 		end
@@ -1709,7 +1746,7 @@ local function beginTurn(m: any, side)
 		state.strait = nil
 		if not blockMactanBombardment(m, other(side)) then
 			local target = strongestInRow(m, other(side), "ranged", true)
-			if target then boostCard(target, -3); logLine(m, "말라카 해협: 후열 기습 −3") end
+			if target then cueBoost(m, "turn", nil, target, -3); logLine(m, "말라카 해협: 후열 기습 −3") end
 		end
 	end
 	if state then
@@ -1719,7 +1756,7 @@ local function beginTurn(m: any, side)
 				local target = strongestInRow(m, other(side), "melee", true)
 				if target then
 					state.mactanCounterUsed = m.round
-					boostCard(target, -3)
+					cueBoost(m, "reaction", visualTacticSource(m, side, "lapulapu"), target, -3)
 					logLine(m, "라푸라푸: 막탄 반격 −3")
 				end
 			end
@@ -1737,6 +1774,7 @@ local function beginTurn(m: any, side)
 					table.insert(m.hand[side], recalled)
 					drawCards(m, side, 1)
 					state.homecoming = m.round
+					cue(m, "turn", visualTacticSource(m, side, "homecoming"), ally)
 					logLine(m, "오디세우스: 귀환")
 					break
 				end
@@ -1753,10 +1791,12 @@ local function beginTurn(m: any, side)
 				if card.ability == "defect" then
 					table.insert(m.rows[side].melee, table.remove(front, i))
 					if hasTactic(m, side, "tokugawa") then boostCard(card, 2) end
+					cue(m, "turn", card, card)
 					logLine(m, "세키가하라: 고바야카와가 전열로 합류")
 					continue
 				end
 				table.insert(back, table.remove(front, i))
+				cue(m, "turn", card, card)
 				if card.ability == "marathon" then
 					canalArrival(m, side, card)
 					local delivered = 0
@@ -1785,7 +1825,7 @@ local function beginTurn(m: any, side)
 				for _, enemy in m.rows[other(side)].melee do if not enemy.hero then count += 1 end end
 				if count == 1 then
 					local prey = strongestInRow(m, other(side), "melee", true)
-					if prey then boostCard(prey, -3); logLine(m, "재규어: 고립된 적 습격") end
+					if prey then cueBoost(m, "turn", card, prey, -3); logLine(m, "재규어: 고립된 적 습격") end
 				end
 			end
 			local used = card.starterUsed or 0
@@ -1796,7 +1836,7 @@ local function beginTurn(m: any, side)
 				if attack == 3 and blockMactanBombardment(m, other(side)) then continue end
 				local target = strongestInRow(m, other(side), if attack == 3 then "ranged" else "melee", true)
 				if target then
-					boostCard(target, -attack)
+					cueBoost(m, "turn", card, target, -attack)
 					logLine(m, card.name .. ": " .. target.name .. " −" .. tostring(attack))
 				end
 			end
@@ -1807,7 +1847,7 @@ local function beginTurn(m: any, side)
 			state.musketeerCounter = nil
 			if hasTactic(m, side, "dartagnan") then
 				local target = strongestInRow(m, other(side), "melee", true)
-				if target then boostCard(target, -2); logLine(m, "달타냥: 반격 −2") end
+				if target then cueBoost(m, "reaction", visualTacticSource(m, side, "dartagnan"), target, -2); logLine(m, "달타냥: 반격 −2") end
 			end
 		end
 		if state.piper ~= m.round and hasTactic(m, side, "piper") and hasTactic(m, side, "rats") then
@@ -1828,6 +1868,7 @@ local function beginTurn(m: any, side)
 			for i, ally in m.rows[side].melee do
 				if ally.ability == "quixote" and ally.rubiconRound ~= m.round then
 					state.sancho = m.round
+					cue(m, "turn", visualTacticSource(m, side, "sancho"), ally)
 					local recalled = copy(B.Units[ally.id])
 					recalled.power, recalled.tier = ally.power, ally.tier
 					table.remove(m.rows[side].melee, i)
@@ -1851,7 +1892,7 @@ local function finishTactics(m: any, side, playedCard)
 				card.charges = (card.charges or 0) + 1
 				if card.charges == 3 then
 					for _, ally in m.rows[side][row] do
-						if not ally.hero then boostCard(ally, 2) end
+						if not ally.hero then cueBoost(m, "hold", card, ally, 2) end
 					end
 					logLine(m, "축적: " .. card.name .. " 발동")
 				end
@@ -2654,7 +2695,10 @@ function B.play(m: any, side, handIdx)
 				if enemy.ability == "windmill" then target = enemy; break end
 			end
 			target = target or strongestInRow(m, foe, "melee", true)
-			if target then boostCard(target, if hasTactic(m, side, "rocinante") then -3 else -2) end
+			if target then
+				local linked = hasTactic(m, side, "rocinante")
+				cueBoost(m, "quixote", c, target, if linked then -3 else -2, if linked then visualTacticSource(m, side, "rocinante") else nil)
+			end
 		elseif c.ability == "pigHex" then
 			local target = strongestInRow(m, foe, "ranged")
 			if target and not target.pigForm then
@@ -2775,7 +2819,7 @@ function B.pass(m: any, side)
 			if c.ability == "lastOrder" then
 				local target = weakestAlly(m, side, nil, nil)
 				if target then
-					boostCard(target, 3)
+					cueBoost(m, "pass", c, target, 3)
 					logLine(m, "최후 명령: " .. target.name .. " +3")
 				end
 			end
@@ -3200,6 +3244,12 @@ end
 function B.replay(kind, seed, my, foe, actions)
 	local m = B.build(kind, seed, my, foe)
 	local i, guard = 1, 0
+	-- Only an explicitly marked opening swap is replayed before the determined first player.
+	-- Older two-field mulligans keep their exact original turn ordering.
+	while type(actions[i]) == "table" and actions[i][1] == "m" and actions[i][3] == "opening" do
+		if not B.mulligan(m, "me", math.floor(tonumber(actions[i][2]) or 0)) then return nil end
+		i += 1
+	end
 	while not m.over do
 		guard += 1
 		if guard > 400 then return nil end
@@ -3213,7 +3263,7 @@ function B.replay(kind, seed, my, foe, actions)
 			if a[1] == "p" then ok = B.play(m, "me", math.floor(tonumber(a[2]) or 0))
 			elseif a[1] == "s" then ok = B.pass(m, "me")
 			elseif a[1] == "l" then ok = B.useLeader(m, "me")
-			elseif a[1] == "m" then ok = B.mulligan(m, "me", math.floor(tonumber(a[2]) or 0))
+			elseif a[1] == "m" and a[3] ~= "opening" then ok = B.mulligan(m, "me", math.floor(tonumber(a[2]) or 0))
 			end
 			if not ok then return nil end
 		end
