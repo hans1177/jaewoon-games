@@ -1778,6 +1778,8 @@
      "CardArt/ui_round_gem_middle_east",
      "CardArt/ui_round_gem_new_world",
      "CardArt/ui_round_gem_southeast_asia",
+     "CardArt/ui_score_enemy",
+     "CardArt/ui_score_player",
      "CardArt/ui_strip_battle",
      "CardArt/ui_strip_board",
      "CardArt/ui_strip_diplomacy",
@@ -1975,11 +1977,17 @@
      "Goods/nitrate",
      "Goods/nutmeg",
      "Goods/oak_cask_barley",
+     "Goods/oak_cask_barley_reserve",
      "Goods/oak_cask_cane",
+     "Goods/oak_cask_cane_handles_reserve",
+     "Goods/oak_cask_cane_reserve",
+     "Goods/oak_cask_cane_rope_reserve",
      "Goods/oak_cask_dried_fruit",
      "Goods/oak_cask_grape",
+     "Goods/oak_cask_grape_reserve",
      "Goods/oak_cask_maize",
      "Goods/oak_cask_rice",
+     "Goods/oak_cask_rice_reserve",
      "Goods/olive",
      "Goods/olive_oil",
      "Goods/p_aged_cheese",
@@ -2173,31 +2181,49 @@
      "Naval/sambuk-v5",
      "Naval/sambuk-v5-mobile",
      "Naval/sea_arabian_near",
+     "Naval/sea_atlantic_islands_near",
      "Naval/sea_baltic_near",
+     "Naval/sea_bengal_near",
      "Naval/sea_biscay_near",
      "Naval/sea_brazil_far",
      "Naval/sea_brazil_mid",
+     "Naval/sea_brazil_near",
      "Naval/sea_cape_far",
      "Naval/sea_cape_mid",
+     "Naval/sea_cape_near",
      "Naval/sea_caribbean_far",
      "Naval/sea_caribbean_near",
      "Naval/sea_channel_far",
+     "Naval/sea_channel_near",
+     "Naval/sea_east_china_near",
      "Naval/sea_gulf_mexico_far",
+     "Naval/sea_gulf_mexico_near",
+     "Naval/sea_iberian_atlantic_near",
      "Naval/sea_japan_sea_near",
      "Naval/sea_malabar_near",
      "Naval/sea_malacca_far",
      "Naval/sea_malacca_near",
      "Naval/sea_med_east_far",
      "Naval/sea_med_east_mid",
+     "Naval/sea_med_east_near",
      "Naval/sea_med_west_far",
+     "Naval/sea_med_west_near",
      "Naval/sea_north_atlantic_america_near",
      "Naval/sea_north_pacific_far",
+     "Naval/sea_north_pacific_near",
      "Naval/sea_north_sea_far",
+     "Naval/sea_north_sea_near",
      "Naval/sea_pacific_south_america_far",
      "Naval/sea_pacific_south_america_near",
      "Naval/sea_red_sea_far",
+     "Naval/sea_red_sea_near",
      "Naval/sea_south_china_far",
+     "Naval/sea_south_china_near",
      "Naval/sea_south_pacific_far",
+     "Naval/sea_south_pacific_near",
+     "Naval/sea_spice_islands_near",
+     "Naval/sea_swahili_near",
+     "Naval/sea_west_africa_near",
      "Naval/sekibune-custom",
      "Naval/sekibune-v5",
      "Naval/sekibune-v5-mobile",
@@ -2251,8 +2277,6 @@
      "People/Worker_Female",
      "People/acc_china_guanmao",
      "People/acc_desert_headscarf",
-     "People/acc_europe_bonnet",
-     "People/acc_europe_tricorn",
      "People/acc_japan_kasa",
      "People/acc_korea_gat",
      "People/acc_korea_sakkat",
@@ -2372,10 +2396,6 @@
      "People/female_ranger_arms",
      "People/female_ranger_feet",
      "People/female_ranger_legs",
-     "People/hair_beard_coiled",
-     "People/hair_beard_curly",
-     "People/hair_beard_long",
-     "People/hair_beard_split",
      "People/hair_brick_female",
      "People/hair_brick_male",
      "People/hair_britain_female",
@@ -2388,7 +2408,6 @@
      "People/hair_desert_male",
      "People/hair_france_female",
      "People/hair_france_male",
-     "People/hair_goatee",
      "People/hair_hanse_female",
      "People/hair_hanse_male",
      "People/hair_iberia_female",
@@ -2403,7 +2422,6 @@
      "People/hair_malabar_male",
      "People/hair_med_female",
      "People/hair_med_male",
-     "People/hair_mustache",
      "People/hair_nordic_female",
      "People/hair_nordic_male",
      "People/hair_ottoman_female",
@@ -2788,6 +2806,8 @@
      "Terrain/egypt-temple-wall",
      "Terrain/field_angkor_jungle",
      "Terrain/field_athens_parthenon",
+     "Terrain/field_brittany_stones",
+     "Terrain/field_london_chalk",
      "Terrain/field_london_fields",
      "Terrain/ground-pathbend",
      "Terrain/haunted-gravestone-broken",
@@ -3205,13 +3225,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 29,
-    "RESOLVE_DYNAMIC_SLOT": 1864,
-    "STATIC_REFERENCE_FOUND": 636
+    "RESOLVE_DYNAMIC_SLOT": 1884,
+    "STATIC_REFERENCE_FOUND": 642
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1864,
+   "dynamicPrefixCandidateCount": 1884,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3244,8 +3264,8 @@
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
-     "dynamicPrefixCandidateCount": 490,
-     "literalOrPlacementReferenceCount": 106,
+     "dynamicPrefixCandidateCount": 492,
+     "literalOrPlacementReferenceCount": 104,
      "unresolvedReferenceCount": 0
     },
     "Cargo": {
@@ -3259,7 +3279,7 @@
      "unresolvedReferenceCount": 10
     },
     "Goods": {
-     "dynamicPrefixCandidateCount": 100,
+     "dynamicPrefixCandidateCount": 106,
      "literalOrPlacementReferenceCount": 10,
      "unresolvedReferenceCount": 0
     },
@@ -3284,13 +3304,13 @@
      "unresolvedReferenceCount": 0
     },
     "Naval": {
-     "dynamicPrefixCandidateCount": 168,
+     "dynamicPrefixCandidateCount": 186,
      "literalOrPlacementReferenceCount": 56,
      "unresolvedReferenceCount": 0
     },
     "People": {
-     "dynamicPrefixCandidateCount": 238,
-     "literalOrPlacementReferenceCount": 38,
+     "dynamicPrefixCandidateCount": 230,
+     "literalOrPlacementReferenceCount": 46,
      "unresolvedReferenceCount": 0
     },
     "Portraits": {
@@ -3304,7 +3324,7 @@
      "unresolvedReferenceCount": 0
     },
     "Terrain": {
-     "dynamicPrefixCandidateCount": 96,
+     "dynamicPrefixCandidateCount": 98,
      "literalOrPlacementReferenceCount": 149,
      "unresolvedReferenceCount": 0
     },
@@ -3314,7 +3334,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 636,
+   "literalOrPlacementReferenceCount": 642,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 29,
    "unresolvedReferenceKeys": [
@@ -3352,8 +3372,8 @@
  },
  "registry": {
   "used": 386,
-  "registered": 2529,
-  "unused": 2143
+  "registered": 2555,
+  "unused": 2169
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -3392,7 +3412,7 @@
   "rows": {
    "music_battle": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10698",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10703",
     "explicitDemand": false
    },
    "music_harbor": {
@@ -3427,7 +3447,7 @@
    },
    "music_history_war": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10698",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10703",
     "explicitDemand": false
    },
    "music_market": {
@@ -3502,7 +3522,7 @@
    },
    "music_pirate": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10697",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10702",
     "explicitDemand": false
    },
    "music_quest_defeat": {
@@ -3547,27 +3567,27 @@
    },
    "music_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:28517",
+    "staticReference": "src/StarterPlayer/Game.client.luau:28555",
     "explicitDemand": false
    },
    "music_story_palace": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:28312",
+    "staticReference": "src/StarterPlayer/Game.client.luau:28350",
     "explicitDemand": false
    },
    "music_story_ruins": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10697",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10702",
     "explicitDemand": false
    },
    "music_story_storm": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10698",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10703",
     "explicitDemand": false
    },
    "music_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:28182",
+    "staticReference": "src/StarterPlayer/Game.client.luau:28220",
     "explicitDemand": false
    },
    "music_wonder_nature": {
@@ -3582,22 +3602,22 @@
    },
    "sfx_ambience_storm": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5666",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5690",
     "explicitDemand": false
    },
    "sfx_anchor_lower": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:3847",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:3892",
     "explicitDemand": false
    },
    "sfx_bell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5693",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5717",
     "explicitDemand": false
    },
    "sfx_boarding_draw": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6630",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6635",
     "explicitDemand": false
    },
    "sfx_boarding_shout": {
@@ -3607,7 +3627,7 @@
    },
    "sfx_boarding_slash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6634",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6639",
     "explicitDemand": true
    },
    "sfx_book_turn": {
@@ -3617,12 +3637,12 @@
    },
    "sfx_buy": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:4671",
+    "staticReference": "src/StarterPlayer/Game.client.luau:4706",
     "explicitDemand": false
    },
    "sfx_cannon": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6606",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6611",
     "explicitDemand": false
    },
    "sfx_cannon_reload": {
@@ -3632,17 +3652,17 @@
    },
    "sfx_card_armor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9158",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9163",
     "explicitDemand": false
    },
    "sfx_card_blade": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6632",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6637",
     "explicitDemand": false
    },
    "sfx_card_chain": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6612",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6617",
     "explicitDemand": false
    },
    "sfx_card_coin": {
@@ -3657,12 +3677,12 @@
    },
    "sfx_card_fire": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6608",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6613",
     "explicitDemand": false
    },
    "sfx_card_magic": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9772",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9777",
     "explicitDemand": false
    },
    "sfx_card_page": {
@@ -3677,22 +3697,22 @@
    },
    "sfx_card_ring": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8552",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8557",
     "explicitDemand": false
    },
    "sfx_card_spell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9792",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9797",
     "explicitDemand": false
    },
    "sfx_card_swing": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6638",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6643",
     "explicitDemand": false
    },
    "sfx_card_volley": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6602",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6607",
     "explicitDemand": false
    },
    "sfx_cargo_drop": {
@@ -3732,7 +3752,7 @@
    },
    "sfx_creak": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5689",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5713",
     "explicitDemand": false
    },
    "sfx_deck_step": {
@@ -3742,12 +3762,12 @@
    },
    "sfx_deck_step_alt": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:24568",
+    "staticReference": "src/StarterPlayer/Game.client.luau:24606",
     "explicitDemand": false
    },
    "sfx_equipment_wear": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6623",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6628",
     "explicitDemand": false
    },
    "sfx_error": {
@@ -3757,7 +3777,7 @@
    },
    "sfx_event_danger": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8900",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8905",
     "explicitDemand": false
    },
    "sfx_event_discovery": {
@@ -3777,37 +3797,37 @@
    },
    "sfx_event_war": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8904",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8909",
     "explicitDemand": false
    },
    "sfx_fanfare": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8552",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8557",
     "explicitDemand": false
    },
    "sfx_gull": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5685",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5709",
     "explicitDemand": false
    },
    "sfx_hit": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8000",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8005",
     "explicitDemand": false
    },
    "sfx_horn": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8894",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8899",
     "explicitDemand": false
    },
    "sfx_metal_clash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8658",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8663",
     "explicitDemand": true
    },
    "sfx_naval_cannon": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8072",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8077",
     "explicitDemand": false
    },
    "sfx_naval_hull_hit": {
@@ -3822,7 +3842,7 @@
    },
    "sfx_naval_sink": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:5711",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:5808",
     "explicitDemand": false
    },
    "sfx_naval_splash": {
@@ -3847,17 +3867,17 @@
    },
    "sfx_quest_reward": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:5710",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:5807",
     "explicitDemand": false
    },
    "sfx_rope_pull": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6614",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6619",
     "explicitDemand": false
    },
    "sfx_rope_release": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6604",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6609",
     "explicitDemand": false
    },
    "sfx_sail": {
@@ -3867,12 +3887,12 @@
    },
    "sfx_sail_fabric": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5689",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5713",
     "explicitDemand": false
    },
    "sfx_sell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:4678",
+    "staticReference": "src/StarterPlayer/Game.client.luau:4713",
     "explicitDemand": false
    },
    "sfx_ship_cabin_door": {
@@ -3882,7 +3902,7 @@
    },
    "sfx_skill_evade": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6621",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6626",
     "explicitDemand": false
    },
    "sfx_skill_rapid": {
@@ -3892,7 +3912,7 @@
    },
    "sfx_splash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5683",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5707",
     "explicitDemand": false
    },
    "sfx_story_harbor": {
@@ -3902,7 +3922,7 @@
    },
    "sfx_story_library": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:6408",
+    "staticReference": "src/StarterPlayer/Game.client.luau:6443",
     "explicitDemand": false
    },
    "sfx_story_observatory": {
@@ -3922,7 +3942,7 @@
    },
    "sfx_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:28499",
+    "staticReference": "src/StarterPlayer/Game.client.luau:28537",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
@@ -3942,12 +3962,12 @@
    },
    "sfx_waves": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5667",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:5691",
     "explicitDemand": false
    },
    "sfx_wind": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:4176",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:4201",
     "explicitDemand": false
    },
    "sfx_wonder_temple": {
@@ -5152,22 +5172,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "046f21c561037fd0f434912ed33479cfda5dc69929eace4cdb7f3d35dd6b6244",
+       "sha256": "4ea508000d03a3895f4b7727309acee3b09ac10bf47e3bfd25bc450b98d9afb5",
        "bytes": 241401
       },
       {
        "name": "rear.png",
-       "sha256": "3d073652432955ac9bcc897e0973b126d671a957c074a6cab5304f462621e063",
+       "sha256": "40d7381787000801a681c13fa913472b152dd7d9cc0c61a7ea6238aebdbccb77",
        "bytes": 240486
       },
       {
        "name": "side.png",
-       "sha256": "5708c3e210d72dfeb89a569cc805fd82f97cc3734fdbec24d7739addd3528bd4",
+       "sha256": "d5b33418104a54c2b151e39ed9c3412496cd6818152d9170f9897fdcc076eeb8",
        "bytes": 240364
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48940740225",
+     "runId": "48944657322",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5175,7 +5195,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "40b332abe2870dcf6284d3e83915f695c6288d4a",
+     "sourceRevision": "5adf92e9057a5fef57e4b7bc5a8044d1ce8c8329",
      "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5364,22 +5384,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "867016d91792e7d0625eb29358c4f36cb8aacddb5754d66a3cd58c00431a5427",
+       "sha256": "b1126cbdc859902ab85a707b24fdcab33dca2b4eeda2f2c883533f0caa8cb748",
        "bytes": 245616
       },
       {
        "name": "rear.png",
-       "sha256": "96ce71d7440edffc2d0adff05fb8e4e8c93d59f3ef99bf8ab22d6e66d1fe8a5a",
+       "sha256": "877dc4ddc85ae66ee5c8e087ae7cb211376ff62322dc523e5afa5f47508b6a85",
        "bytes": 239317
       },
       {
        "name": "side.png",
-       "sha256": "c6a9b27f1365c02e938c4b27997b8a19a355a16f542c9b83d4fe34ba909450be",
+       "sha256": "c968db73bc99bbd1de1fd55c477c64951e4902a1fd33956f23653511c6442b2e",
        "bytes": 239532
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48940740225",
+     "runId": "48944657322",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5395,22 +5415,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "b388fbdfdb4088828cac14781ace448f014bbe93c28d841da527982798bcb6b7",
+       "sha256": "c8b5949858c28484b436d70c2b89e7a55f6e46b04146291ac59e5e11f20200c6",
        "bytes": 259642
       },
       {
        "name": "rear.png",
-       "sha256": "6d00f6e3bd6ecf97a213bc3d5ffd9c0a563d7ecb0f3aca9b3b21ffc6a93c98eb",
+       "sha256": "288462fe7788bb76c12b3710f0b49c36a204ab1d5b1bf33febe3b447b8c62fb0",
        "bytes": 250792
       },
       {
        "name": "side.png",
-       "sha256": "693303db299359c27f354947a3371635301720753f4b59d232e3767c59745359",
+       "sha256": "a73efc2482d49da8616091a804e9d6a5e05555ebf3c341bd533386044cc67c78",
        "bytes": 249441
       }
      ],
      "originalPreserved": true,
-     "runId": "48940740225",
+     "runId": "48944657322",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5438,7 +5458,7 @@
     },
     "lastQualityComparison": {
      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-     "sourceRevision": "40b332abe2870dcf6284d3e83915f695c6288d4a",
+     "sourceRevision": "5adf92e9057a5fef57e4b7bc5a8044d1ce8c8329",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
      "registrationApproved": false,
@@ -6807,22 +6827,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "3ffb004240384e6745955345fcffed1637be38dba75cbbd7ff6f8006b037f252",
+       "sha256": "57a9b26e7956467de41fac08d97e7ba739f4042066c17698661f5e33ac02e597",
        "bytes": 240107
       },
       {
        "name": "rear.png",
-       "sha256": "4f9992528089fb4fe3bf0ed2e53050466ebc9e776aed5eda985f9c2c0d65e4b0",
+       "sha256": "6d02aab1ba8cb2334af10183f4f72fba765c25011a8034158fb2760040331f54",
        "bytes": 247597
       },
       {
        "name": "side.png",
-       "sha256": "49af76b989026d4b81e87fa6b3e15dfd5e086f7334214e17ca5471e323378743",
+       "sha256": "4d74d50e2f5c0a3cdcd6a26700ee0ff1e3f75bbd9e71d0cdde8ef898383afc29",
        "bytes": 240950
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48940740225",
+     "runId": "48944657322",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6830,7 +6850,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "40b332abe2870dcf6284d3e83915f695c6288d4a",
+     "sourceRevision": "5adf92e9057a5fef57e4b7bc5a8044d1ce8c8329",
      "sourceMemberSha256": "41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -114887,9 +114907,9 @@
    "siteCount": 592,
    "questBriefCount": 37,
    "planned": 673,
-   "registeredModelRights": 29,
-   "heldUnverified": 89,
-   "missingOriginal": 555,
+   "registeredModelRights": 49,
+   "heldUnverified": 71,
+   "missingOriginal": 553,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
    "seas": [
@@ -114923,9 +114943,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_atlantic_islands_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_atlantic_islands_mid",
@@ -114973,9 +114993,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_bengal_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_bengal_mid",
@@ -115023,9 +115043,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_brazil_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_brazil_mid",
@@ -115048,9 +115068,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_cape_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_cape_mid",
@@ -115098,9 +115118,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_channel_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_channel_mid",
@@ -115123,9 +115143,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_east_china_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_east_china_mid",
@@ -115148,9 +115168,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_gulf_mexico_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_gulf_mexico_mid",
@@ -115173,9 +115193,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_iberian_atlantic_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_iberian_atlantic_mid",
@@ -115273,9 +115293,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_med_east_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_med_east_mid",
@@ -115298,9 +115318,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_med_west_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_med_west_mid",
@@ -115348,9 +115368,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_north_pacific_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_north_pacific_mid",
@@ -115373,9 +115393,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_north_sea_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_north_sea_mid",
@@ -115423,9 +115443,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_red_sea_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_red_sea_mid",
@@ -115448,9 +115468,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_south_china_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_south_china_mid",
@@ -115473,9 +115493,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_south_pacific_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_south_pacific_mid",
@@ -115498,9 +115518,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_spice_islands_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_spice_islands_mid",
@@ -115523,9 +115543,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_swahili_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_swahili_mid",
@@ -115548,9 +115568,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_west_africa_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_west_africa_mid",
@@ -117407,9 +117427,9 @@
     {
      "siteId": "brittany_stones",
      "assetKey": "Terrain/field_brittany_stones",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "brunei_water",
@@ -118248,9 +118268,9 @@
     {
      "siteId": "london_chalk",
      "assetKey": "Terrain/field_london_chalk",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "london_fields",
@@ -124786,20 +124806,20 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "48940740225",
+   "runId": "48944657322",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
-    "runId": "48939753205",
-    "sourceRevision": "5c2998fc8b93393bd39d49eb9cef35fc35575732",
+    "runId": "48943567789",
+    "sourceRevision": "80992155235ef186f645f3a5f90303e42c46f18e",
     "missingLandmarkKeys": [],
     "missingAssetKeys": [],
     "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "pacific_house_1": "NO_CC0_DATASET_MATCH",
-    "malabar_house_1": "NO_CC0_DATASET_MATCH",
-    "swahili_house_1": "NO_CC0_DATASET_MATCH"
+    "creole_house_2": "NO_CC0_DATASET_MATCH",
+    "japan_house_1": "NO_CC0_DATASET_MATCH",
+    "korea_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,

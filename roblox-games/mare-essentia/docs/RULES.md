@@ -190,3 +190,9 @@
 ### 몬스터 자체 원본 직접 등록 (2026-12-11 오너 지시)
 - **2026-12-11 오너 명시 등록 승인 — Mare Essentia 직접 제작 몬스터 6종:** `Monsters/boss_g27.glb`, `boss_g32.glb`, `giant_chief.glb`, `jungle_beast.glb`, `ruin_guardian.glb`, `siren.glb`의 승인된 실제 원본 해시에 한해 `PROJECT_ORIGINAL_ART` 및 기존 무료 입고·등록 경로를 사용한다. 제작·등록 승인과 Studio 시각·실제 게임 검증은 구분한다. 자체 제작이라는 이유로 다시 승인 대기로 돌리지 않는다. 기존 해시·차단 목록·GLB·사용권한 검사를 유지하며 다른 자산으로 예외를 확대하지 않는다.
 - 출처 `owner-directed-original-monster`, `ownerDirective: 2026-12-11-monster-registration`, 실제 원본 SHA-256·Git blob SHA-1·바이트 수·삼각형 수·뼈대 수·등록 승인 증빙을 기록한다. 미실시한 Studio 검증을 통과로 기록하지 않는다.
+
+### 부족 지상 배경 파생 원본 직접 등록 (2026-12-12 오너 지시)
+- 부족 배경 제작·자산등록·게임 적용 요청에 따라 `field_brittany_stones.glb`, `field_london_chalk.glb`의 실제 파생 GLB와 기존 등록 원본 해시에 한해 기존 무료 등록기에 연결한다. `derived:true` 및 원본 증빙을 유지한다. 기존 2,500 삼각면, GLB·출처·차단 목록·공식 사용권 검사는 유지한다. 등록 지시와 실제 Studio 확인은 별개이며 미검증 시각·실행 상태는 변경하지 않는다.
+
+### 해전 근경 18종 경량 원본 등록 (2026-12-12 오너 지시)
+- 기존 #18607의 실물 경량 GLB 18종을 원래 해역별 near 슬롯으로 등록한다. 기존 원본은 inbox-hold에 보존하고 파생 해시와 원본 해시·blob을 고정한다. 2,500 삼각면 한도 및 기존 무료 등록·권한·차단 검사를 유지하며, 실제 화면 검증 상태는 변경하지 않는다.
