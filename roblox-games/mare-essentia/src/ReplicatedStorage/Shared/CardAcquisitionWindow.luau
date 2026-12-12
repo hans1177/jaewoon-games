@@ -1,0 +1,358 @@
+--!nonstrict
+-- A standalone card centre. Both tabs receive authoritative data from the existing game.
+local A = require(script.Parent.CardAcquisition)
+local Window = {}
+local INK, PALE = Color3.fromRGB(238, 224, 189), Color3.fromRGB(174, 163, 141)
+local BACK, PANEL = Color3.fromRGB(26, 31, 34), Color3.fromRGB(36, 43, 46)
+local GOLD, EDGE = Color3.fromRGB(168, 125, 68), Color3.fromRGB(112, 100, 80)
+local GOOD = Color3.fromRGB(140, 198, 150)
+local COLORS = {
+	europe = Color3.fromRGB(109, 78, 51), east_asia = Color3.fromRGB(128, 64, 53),
+	new_world = Color3.fromRGB(94, 78, 46), middle_east = Color3.fromRGB(113, 92, 39),
+	southeast_asia = Color3.fromRGB(57, 96, 72), africa = Color3.fromRGB(102, 71, 46),
+	lost = Color3.fromRGB(73, 65, 106), shared = EDGE,
+}
+local CHART = { europe = "west_europe", east_asia = "east_asia", new_world = "south_america", middle_east = "indian_ocean", southeast_asia = "southeast_asia", africa = "mediterranean", lost = "pacific" }
+local PAGE_SIZE = 16
+local function block(parent, name, pos, size, bg)
+	local f = Instance.new("Frame")
+	f.Name, f.Position, f.Size = name, pos, size
+	f.BackgroundColor3, f.BorderSizePixel = bg, 0
+	f.Parent = parent
+	return f
+end
+local function round(parent, radius)
+	local c = Instance.new("UICorner")
+	c.CornerRadius, c.Parent = UDim.new(0, radius), parent
+end
+local function label(parent, copy, pos, size, px, bold, color)
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency, l.Position, l.Size = 1, pos, size
+	l.Text, l.TextSize, l.TextColor3 = copy, px, color or INK
+	l.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
+	l.TextXAlignment, l.TextYAlignment = Enum.TextXAlignment.Left, Enum.TextYAlignment.Center
+	l.TextWrapped, l.TextTruncate = true, Enum.TextTruncate.AtEnd
+	l.Parent = parent
+	return l
+end
+local function button(parent, name, copy, pos, size, bg, action)
+	local b = Instance.new("TextButton")
+	b.Name, b.Text, b.Position, b.Size = name, copy, pos, size
+	b.TextSize, b.Font, b.TextColor3 = 15, Enum.Font.GothamBold, INK
+	b.BorderSizePixel, b.BackgroundColor3, b.TextWrapped = 0, bg, true
+	b.Parent = parent
+	round(b, 7)
+	b.Activated:Connect(action)
+	return b
+end
+local function art(parent, id, pos, size, fit)
+	if not id then return end
+	local image = Instance.new("ImageLabel")
+	image.Name, image.Position, image.Size = "RegisteredCardArtwork", pos, size
+	image.BackgroundTransparency, image.Image = 1, "rbxassetid://" .. tostring(id)
+	image.ScaleType, image.Parent = if fit then Enum.ScaleType.Fit else Enum.ScaleType.Crop, parent
+	round(image, 5)
+end
+local function clear(parent)
+	for _, x in parent:GetChildren() do x:Destroy() end
+end
+local function scroll(parent, name, pos, size)
+	local p = Instance.new("ScrollingFrame")
+	p.Name, p.Position, p.Size = name, pos, size
+	p.BackgroundTransparency, p.BorderSizePixel = 1, 0
+	p.CanvasSize, p.AutomaticCanvasSize = UDim2.new(), Enum.AutomaticSize.Y
+	p.ScrollingDirection, p.ScrollBarThickness = Enum.ScrollingDirection.Y, 4
+	p.Parent = parent
+	return p
+end
+local function layout(parent, distance)
+	local l = Instance.new("UIListLayout")
+	l.Padding, l.SortOrder, l.Parent = UDim.new(0, distance), Enum.SortOrder.LayoutOrder, parent
+end
+
+local function routeLine(row, view, ports)
+	if row.leader then
+		return if row.selected then "현재 선택" elseif row.eligible then "선택 가능" else "해당 진영 전용", row.note
+	end
+	local prefix = if row.owned > 0 then "보유 " .. row.owned .. "장" else "미보유"
+	local portDef = row.portId and ports.Ports[row.portId]
+	local port = portDef and " · " .. portDef.name or ""
+	if row.source == "quest" then
+		if row.questStatus == "done" then prefix ..= " · 퀘스트 완료"
+		elseif row.questStatus == "active" then prefix ..= string.format(" · 진행 %d/%d", row.progress or 0, row.amount or 1)
+		elseif row.questStatus == "available" then prefix ..= " · 수락 가능"
+		elseif view.player and row.portId ~= view.player.portId then prefix ..= " · 지정 항구 필요"
+		else prefix ..= " · 서막 이후 수락" end
+		return prefix, row.note .. port
+	end
+	return prefix, row.note .. port
+end
+
+local MAP_POINTS = { {0.10,0.68},{0.29,0.40},{0.48,0.67},{0.68,0.29},{0.88,0.48} }
+local ICONS = { {"boat","⛵"}, {"trade","⚖"}, {"explore","⛰"}, {"battle","⚔"}, {"cards","♜"} }
+local function connect(parent, a, b, tint)
+	-- Pixel-space rotation is recalculated after Roblox lays out the map at its actual aspect ratio.
+	local f = block(parent, "RouteConnector", UDim2.new(), UDim2.new(), tint)
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.BackgroundTransparency = 0.18
+	round(f, 2)
+	local function update()
+		local w, h = parent.AbsoluteSize.X, parent.AbsoluteSize.Y
+		local dx, dy = (b[1]-a[1])*w, (b[2]-a[2])*h
+		f.Position = UDim2.fromScale((a[1]+b[1])/2, (a[2]+b[2])/2)
+		f.Size = UDim2.fromOffset(math.sqrt(dx*dx+dy*dy), 3)
+		f.Rotation = math.deg(math.atan2(dy,dx))
+	end
+	parent:GetPropertyChangedSignal("AbsoluteSize"):Connect(update)
+	task.defer(update)
+end
+
+local function pathBlock(list, row, view, ctx, accent, compact)
+	local strip = block(list, "FactionRewardPath_" .. row.id, UDim2.new(), UDim2.new(1, -5, 0, if compact then 307 else 228), PANEL)
+	strip.LayoutOrder = -5
+	round(strip, 8)
+	local route = row.route
+	if not route then return end
+	local map = block(strip, "ConnectedActivityMap", UDim2.fromOffset(3,3),
+		if compact then UDim2.new(1,-6,0,184) else UDim2.new(0.69,-6,1,-32), BACK)
+	round(map,6)
+	local rights = if compact then block(strip, "SelectedActivity", UDim2.fromOffset(6,189), UDim2.new(1,-12,0,83), BACK)
+		else block(strip, "SelectedActivity", UDim2.new(0.69,1,0,3), UDim2.new(0.31,-5,1,-32), BACK)
+	round(rights,6)
+	local chart = CHART[row.region]
+	if chart then
+		art(map, ctx.AssetIds["CardArt/event_chart_" .. chart], UDim2.new(), UDim2.fromScale(1, 1))
+		local veil = block(map, "CardRewardContrast", UDim2.new(), UDim2.fromScale(1, 1), BACK)
+		veil.BackgroundTransparency = 0.54
+	end
+	label(map, row.note, UDim2.fromOffset(8,5), UDim2.new(1,-16,0,21), 16, true)
+	local here = view.player and view.player.portId
+	local done, active = row.questStatus == "done", row.questStatus == "active"
+	local progress = if done then A.Completed else if active then (row.progress or 0) else 0
+	local origin, relay = ctx.Ports.Ports[route.port].name, ctx.Ports.Ports[route.relay].name
+	local good = ctx.Ports.Goods[route.good].name
+	local site = ctx.site(route.site)
+	local leader = ctx.BC.Leaders[route.leader]
+	local descriptions = {
+		{ "항해", origin .. "에서 " .. relay .. "까지 항해" },
+		{ "교역", string.format("%s에 %s %d개 납품", relay, good, route.qty) },
+		{ "지상 탐험", (site and site.name or relay) .. " 탐험 후 귀환" },
+		{ "해전", route.enemy .. (route.hunt == "smuggler" and " 나포" or "") },
+		{ "진영 대결", origin .. " · " .. leader.name .. " 덱에 1승" },
+	}
+	for i=1,4 do connect(map, MAP_POINTS[i], MAP_POINTS[i+1], if progress > i then GOOD else EDGE) end
+	local status = label(rights, "", UDim2.fromOffset(7,3), UDim2.new(1,-14,0,21), 14, true, GOOD)
+	local details = label(rights, "", UDim2.fromOffset(7,25), UDim2.new(1,-14,0,if compact then 24 else 62), 14, true)
+	local footer = label(strip, "확정 보상 · " .. row.name, UDim2.new(0, 8, 1, -29), UDim2.new(1, -16, 0, 27), 13, false, PALE)
+	local actionButton, actionFn
+	local strokes = {}
+	local function pick(i)
+		for n, stroke in strokes do stroke.Enabled = n == i end
+		local current = (not done and i == math.min(progress + 1, 5))
+		status.Text = if done and i == 5 then "획득 완료" elseif progress >= i then "완료" elseif current then "지금 할 일" else "앞 단계 필요"
+		details.Text = descriptions[i][2]
+		actionFn = nil
+		local caption = ""
+		local function go(id)
+			caption = ctx.Ports.Ports[id].name .. " 방향"
+			actionFn = function() ctx.onNavigate(id, row.region, i) end
+		end
+		if current then
+			if progress == A.Completed then
+				caption, actionFn = "보상 받기", function() ctx.onRouteAction("Claim", row, i) end
+			elseif i == 1 then
+				if not active then
+					if here ~= route.port then go(route.port)
+					elseif row.questStatus == "available" then
+						caption, actionFn = "항로 시작", function() ctx.onRouteAction("Accept", row, i) end
+					else details.Text = "시작 국가의 서막 완료 후 진행" end
+				elseif here == route.port then go(route.relay)
+				else go(route.port) end
+			elseif i == 5 then
+				if here == route.port then
+					caption, actionFn = "대결 시작", function() ctx.onDuel(row.questId, row.region, i) end
+				else go(route.port) end
+			elseif here ~= route.relay then go(route.relay)
+			elseif i == 2 then
+				caption, actionFn = "납품하기", function() ctx.onRouteAction("CardAcquisitionDeliver", row, i) end
+			elseif i == 3 then
+				local info = site and site.cardAcquisition
+				if info and info.locked then details.Text = info.locked
+				elseif info and info.id == row.questId then
+					caption, actionFn = "지상맵 입장", function() ctx.onGround(site, row.region, i) end
+				end
+			elseif i == 4 then
+				caption, actionFn = "해상맵 출격", function() ctx.onRouteAction("Hunt", row, i) end
+			end
+		end
+		if progress == A.Completed and not done then status.Text = "보상 수령 가능" end
+		actionButton.Text, actionButton.Visible = caption, actionFn ~= nil
+	end
+	for i, xy in MAP_POINTS do
+		local finished, ready = progress >= i, not done and i == math.min(progress+1,5)
+		local p = button(map, "RewardActivity_" .. i, "", UDim2.fromScale(xy[1],xy[2]), UDim2.fromOffset(45,45),
+			if finished then Color3.fromRGB(43,80,60) elseif ready then accent else Color3.fromRGB(57,64,64), function() pick(i) end)
+		p.AnchorPoint = Vector2.new(0.5,0.5)
+		round(p,23)
+		local used = ctx.activityIcon and ctx.activityIcon(p, ICONS[i][1])
+		if not used then
+			local symbol = label(p, ICONS[i][2], UDim2.new(), UDim2.fromScale(1,1), 25, true)
+			symbol.TextXAlignment = Enum.TextXAlignment.Center
+		end
+		local badge = label(p, if finished then "✓" elseif ready then "•" else "–", UDim2.new(1,-14,1,-14), UDim2.fromOffset(16,16), 12, true)
+		badge.TextXAlignment, badge.BackgroundTransparency, badge.BackgroundColor3 = Enum.TextXAlignment.Center, 0, BACK
+		round(badge,8)
+		local tag = label(map, descriptions[i][1], UDim2.new(xy[1],-34,xy[2],24), UDim2.fromOffset(68,19), 12, true)
+		tag.TextXAlignment = Enum.TextXAlignment.Center
+		local stroke = Instance.new("UIStroke")
+		stroke.Enabled, stroke.ApplyStrokeMode = false, Enum.ApplyStrokeMode.Border
+		stroke.Thickness, stroke.Color, stroke.Parent = 2, Color3.fromRGB(237,196,114), p
+		strokes[i] = stroke
+	end
+	actionButton = button(rights, "CardNextRealAction", "", UDim2.new(0,6,1,-35), UDim2.new(1,-12,0,34), accent, function()
+		if actionFn then actionFn() end
+	end)
+	pick(if ctx.initialRegion == row.region and type(ctx.initialNode) == "number" and strokes[ctx.initialNode]
+		then math.max(ctx.initialNode, math.min(progress + 1, 5)) else math.min(progress + 1, 5))
+end
+
+function Window.mount(root, ctx)
+	local view = ctx.view()
+	local regions = table.clone(ctx.BC.FactionOrder)
+	table.insert(regions, "shared")
+	local region = ctx.initialRegion or (view.cardbook or {}).faction or "europe"
+	if not table.find(regions, region) then region = "europe" end
+	local grade, page, tab = "all", 1, ctx.initialTab or "quests"
+	local storyKey
+	local shell = block(root, "CardAcquisitionCentre", UDim2.new(), UDim2.fromScale(1, 1), BACK)
+	local header = block(shell, "CardAcquisitionHeader", UDim2.new(), UDim2.new(1, 0, 0, 55), PANEL)
+	label(header, "카드 획득", UDim2.fromOffset(12, 0), UDim2.new(1, -104, 1, 0), 24, true)
+	button(header, "CloseCardAcquisition", "닫기", UDim2.new(1, -88, 0, 6), UDim2.fromOffset(78, 44), EDGE, ctx.close)
+	local tabs = block(shell, "CardAcquisitionTabs", UDim2.fromOffset(8, 58), UDim2.new(1, -16, 0, 43), BACK)
+	local pane = block(shell, "CardAcquisitionBody", UDim2.fromOffset(8, 105), UDim2.new(1, -16, 1, -112), BACK)
+	local draw
+	local function drawTabs()
+		clear(tabs)
+		button(tabs, "QuestTab", "퀘스트", UDim2.new(), UDim2.new(0.48, 0, 1, 0), if tab == "quests" then GOLD else PANEL, function()
+			if tab ~= "quests" then tab = "quests"; draw() end
+		end)
+		button(tabs, "CardBoxTab", "카드 상자", UDim2.fromScale(0.49, 0), UDim2.new(0.51, 0, 1, 0), if tab == "box" then GOLD else PANEL, function()
+			if tab ~= "box" then tab = "box"; draw() end
+		end)
+	end
+	draw = function()
+		if not root.Parent then return end
+		drawTabs()
+		clear(pane)
+		if tab == "box" then
+			label(pane, "기본 카드 상자 · 영웅·전설·지도자 확정 보상은 퀘스트에서 확인", UDim2.fromOffset(9, 0), UDim2.new(1, -18, 0, 44), 15, true)
+			local box = block(pane, "CardBoxMount", UDim2.fromOffset(0, 46), UDim2.new(1, 0, 1, -46), BACK)
+			if not ctx.mountBox or ctx.mountBox(box) == false then
+				label(box, "상자를 열 수 없어요. 잠시 뒤 다시 시도해 주세요.", UDim2.fromOffset(10, 6), UDim2.new(1, -20, 0, 42), 16, true)
+			end
+			return
+		end
+		view = ctx.view()
+		local width = pane.AbsoluteSize.X
+		local railW = if width >= 690 then 166 else 91
+		local rail = scroll(pane, "CardAcquisitionRegions", UDim2.new(), UDim2.new(0, railW, 1, 0))
+		layout(rail, 5)
+		for i, key in regions do
+			local b = button(rail, "CardRegion_" .. key, A.RegionNames[key], UDim2.new(), UDim2.new(1, -6, 0, 44),
+				if key == region then COLORS[key] or GOLD else PANEL, function()
+				region, page, storyKey = key, 1, nil
+				draw()
+			end)
+			b.LayoutOrder = i
+		end
+		local main = block(pane, "RegionalAcquisitionPage", UDim2.fromOffset(railW + 6, 0), UDim2.new(1, -railW - 6, 1, 0), BACK)
+		local faction = ctx.BC.Factions[region]
+		local accent = COLORS[region] or EDGE
+		local hero = block(main, "RegionalCardIdentity", UDim2.new(), UDim2.new(1, 0, 0, 70), accent)
+		round(hero, 7)
+		local badge = faction and faction.leader and ctx.leaderArt(faction.leader)
+		if badge then art(hero, badge, UDim2.fromOffset(6, 4), UDim2.fromOffset(42, 60)) end
+		local x = if badge then 54 else 10
+		label(hero, A.RegionNames[region], UDim2.fromOffset(x, 4), UDim2.new(1, -x - 5, 0, 24), 19, true)
+		label(hero, if faction then faction.passive else "진영에 묶이지 않는 카드의 획득 기록", UDim2.fromOffset(x, 28), UDim2.new(1, -x - 5, 0, 39), 14, false)
+		local storyRail = Instance.new("ScrollingFrame")
+		storyRail.Name, storyRail.Position, storyRail.Size = "CardStoryChannels", UDim2.fromOffset(0,74), UDim2.new(1,0,0,42)
+		storyRail.BackgroundTransparency, storyRail.BorderSizePixel, storyRail.ScrollingDirection = 1,0,Enum.ScrollingDirection.X
+		storyRail.CanvasSize, storyRail.AutomaticCanvasSize, storyRail.ScrollBarThickness = UDim2.new(),Enum.AutomaticSize.X,3
+		storyRail.Parent = main
+		local cursor, series = 0, nil
+		local function storyButton(name, key)
+			local width = 116
+			button(storyRail, "StoryChannel_"..key, name, UDim2.fromOffset(cursor,1), UDim2.fromOffset(width-4,38),
+				if (storyKey or "") == key then accent else PANEL, function() storyKey, page = key ~= "" and key or nil, 1; draw() end)
+			cursor += width
+		end
+		local route = A.ByRegion[region]
+		if route then storyButton(route.name,"") end
+		for _, story in A.stories(ctx.BC,ctx.CB,region) do
+			storyButton(story.name,story.key)
+			if storyKey == story.key then series = story end
+		end
+		local filters = block(main, "CardAcquisitionGrades", UDim2.fromOffset(0, 119), UDim2.new(1, 0, 0, 39), BACK)
+		for i, filter in A.Bands do
+			button(filters, "CardGrade_" .. filter[1], filter[2], UDim2.fromScale((i - 1) / #A.Bands, 0), UDim2.new(1 / #A.Bands, -2, 1, 0), if grade == filter[1] then accent else PANEL, function()
+				grade, page = filter[1], 1
+				draw()
+			end)
+		end
+		local rows = {}
+		for _, row in A.catalog(ctx, view) do
+			if row.region == region and (not series or table.find(series.series, row.id)) and (grade == "all" or row.grade == grade) then table.insert(rows, row) end
+		end
+		local list = scroll(main, "CardAcquisitionList", UDim2.fromOffset(0, 162), UDim2.new(1, 0, 1, -210))
+		layout(list, 5)
+		-- The region path is a short connected sequence, separate from the reference cards below.
+		local regionQuest = A.questId(region)
+		if not series then
+			for _, row in A.catalog(ctx,view) do
+				if row.questId == regionQuest then pathBlock(list,row,view,ctx,accent,width < 690); break end
+			end
+		else
+			local pending = label(list, series.name .. " · 확정 이야기 항로 준비 중", UDim2.new(), UDim2.new(1,-6,0,29), 14, true)
+			pending.LayoutOrder = -5
+		end
+		local total = math.max(1, math.ceil(#rows / PAGE_SIZE))
+		page = math.clamp(page, 1, total)
+		if #rows == 0 then
+			label(list, "이 등급의 확인된 카드가 없어요.", UDim2.fromOffset(8, 4), UDim2.new(1, -16, 0, 44), 16, true)
+		end
+		for i = (page - 1) * PAGE_SIZE + 1, math.min(#rows, page * PAGE_SIZE) do
+			local row = rows[i]
+			local box = block(list, "CardAcquisition_" .. row.id, UDim2.new(), UDim2.new(1, -5, 0, 100), PANEL)
+			box.LayoutOrder = i
+			round(box, 6)
+			local asset = if row.leader then ctx.leaderArt(row.id) else ctx.cardArt(row.id)
+			if asset then art(box, asset, UDim2.fromOffset(5, 7), UDim2.fromOffset(50, 84), true) end
+			local indent = if asset then 60 else 9
+			local status, detail = routeLine(row, view, ctx.Ports)
+			label(box, A.BandNames[row.grade] .. " · " .. row.name, UDim2.fromOffset(indent, 5), UDim2.new(1, -indent - 5, 0, 27), 17, true)
+			label(box, status, UDim2.fromOffset(indent, 34), UDim2.new(1, -indent - 6, 0, 19), 14, true, (row.owned or 0) > 0 and GOOD or PALE)
+			label(box, detail, UDim2.fromOffset(indent, 54), UDim2.new(1, -indent - (if row.questId then 83 else 6), 0, 40), 14, false)
+			if row.questId then
+				button(box, "OpenActualQuest", "일지", UDim2.new(1, -74, 0, 54), UDim2.fromOffset(67, 42), accent, function() ctx.onQuest(row.questId) end)
+			end
+		end
+		local nav = block(main, "AcquisitionPages", UDim2.new(0, 0, 1, -46), UDim2.new(1, 0, 0, 43), BACK)
+		button(nav, "PreviousAcquisitionPage", "이전", UDim2.new(), UDim2.fromOffset(61, 42), PANEL, function()
+			if page > 1 then page -= 1; draw() end
+		end)
+		label(nav, page .. " / " .. total, UDim2.fromOffset(69, 0), UDim2.new(1, -138, 1, 0), 14, false)
+		button(nav, "NextAcquisitionPage", "다음", UDim2.new(1, -62, 0, 0), UDim2.fromOffset(62, 42), PANEL, function()
+			if page < total then page += 1; draw() end
+		end)
+	end
+	task.defer(draw)
+	local lastCompact
+	pane:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		local compact = pane.AbsoluteSize.X < 690
+		if compact ~= lastCompact then lastCompact = compact; if tab ~= "box" then task.defer(draw) end end
+	end)
+	return shell
+end
+
+return Window

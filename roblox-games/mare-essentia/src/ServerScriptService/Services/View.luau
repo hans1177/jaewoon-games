@@ -735,6 +735,13 @@ return function(D, S)
 					locked = blocked,
 					unlocked = blocked == nil,
 				})
+				-- 일반 발견을 완료한 기존 선장도 현장 의뢰일 때만 기존 지상맵을 다시 방문한다.
+				for id in state.quests.active do
+					if S.Quest.cardGroundRoute(state, id, site.id) then
+						view.sites[#view.sites].cardAcquisition = { id = id, locked = S.Discovery.siteBaseBlockReason(state, site), observation = site.pool[1] }
+						break
+					end
+				end
 			end
 		end
 

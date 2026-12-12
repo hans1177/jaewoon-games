@@ -83,24 +83,29 @@ return function(D, S)
 	end
 
 	-- [3/3 시대] 시작 연도·모험 레벨·카드 선행 조건을 같은 실제 탐험 입구에서 검사한다.
-	local function siteBlockReason(state, site)
+	local function siteBaseBlockReason(state, site)
 		if site.fromYear and S.State.year(state) < site.fromYear then
 			return string.format("%d년부터 열리는 연구 장소예요", site.fromYear)
 		end
 		if state.careers.adventure.level < site.minLevel then
 			return string.format("모험 Lv.%d 이상이 필요해요", site.minLevel)
 		end
+		local need = D.Voyage.suppliesPerDay(S.State.totalCrew(state)) * site.days
+		if state.ship.supplies < need then return string.format("보급품이 부족해요 (필요 %d, 보유 %d)", need, state.ship.supplies) end
+		return nil
+	end
+
+	local function siteBlockReason(state, site)
 		local pending, firstBlock = 0, nil
+		if site.fromYear and S.State.year(state) < site.fromYear or state.careers.adventure.level < site.minLevel then
+			return siteBaseBlockReason(state, site)
+		end
 		for _, cardId in site.pool do
 			if not state.discovered[cardId] then
 				pending += 1
 				local why = cardBlockReason(state, D.Cards.ById[cardId])
 				if not why then
-					local need = D.Voyage.suppliesPerDay(S.State.totalCrew(state)) * site.days
-					if state.ship.supplies < need then
-						return string.format("보급품이 부족해요 (필요 %d, 보유 %d)", need, state.ship.supplies)
-					end
-					return nil
+					return siteBaseBlockReason(state, site)
 				end
 				firstBlock = firstBlock or why
 			end
@@ -193,14 +198,19 @@ return function(D, S)
 	function handlers.FieldPracticeBegin(state, p)
 		local site = type(p.siteId) == "string" and findSite(p.siteId)
 		if not site or site.portId ~= state.portId then return false, "잘못된 탐험지예요" end
-		local blocked = siteBlockReason(state, site)
+		local acquisition = p.cardAcquisitionId
+		if acquisition ~= nil and not S.Quest.cardGroundRoute(state, acquisition, site.id) then
+			return false, "카드 항로의 현재 지상 단계가 아니에요"
+		end
+		local blocked = if acquisition then siteBaseBlockReason(state, site) else siteBlockReason(state, site)
 		if blocked then return false, blocked end
-		local cp = checkpointOf(state, site)
+		local cp = if acquisition then nil else checkpointOf(state, site)
 		nextFieldRunId += 1
 		-- [서버 편성] 클라이언트가 보낸 위험도·적 수·최대 체력은 읽지 않는다.
 		local enemyCount, bossCount = D.ActionCombat.fieldEnemyCounts(site.minLevel)
 		local encounter = { enemyCount = enemyCount, bossCount = bossCount, bossMaxHp = D.ActionCombat.fieldEnemyMaxHp("boss") }
-		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = if cp then cp.stage else 0, cardId = if cp then cp.cardId else nil, encounter = encounter }
+		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = if cp then cp.stage else 0, cardId = if acquisition then site.pool[1] elseif cp then cp.cardId else nil,
+			cardAcquisitionId = acquisition, encounter = encounter }
 		-- 편성만 확정한다. 현장 위치·공격 판정은 아직 서버에 이관하지 않았다.
 		return true, "", nextFieldRunId, table.clone(encounter)
 	end
@@ -210,9 +220,22 @@ return function(D, S)
 	function handlers.FieldCheckpoint(state, p)
 		local run = fieldRuns[state]
 		local site = type(p.siteId) == "string" and findSite(p.siteId)
-		if not run or run.id ~= p.runId or run.committed or not site or run.siteId ~= site.id or site.portId ~= state.portId
-			or siteBlockReason(state, site) then return false, "탐험 기록을 확인할 수 없어요" end
+		if not run or run.id ~= p.runId or run.committed or not site or run.siteId ~= site.id or site.portId ~= state.portId then
+			return false, "탐험 기록을 확인할 수 없어요"
+		end
 		local stage, cardId = p.stage, p.observedCardId
+		if run.cardAcquisitionId then
+			if not S.Quest.cardGroundRoute(state, run.cardAcquisitionId, site.id) or siteBaseBlockReason(state, site)
+				or cardId ~= run.cardId or type(stage) ~= "number" or stage < 1 or stage > math.clamp(site.days, 1, 3)
+				or stage ~= math.floor(stage) then return false, "카드 항로의 현장 기록이 달라요" end
+			if stage == run.stage then return true, "" end
+			if stage ~= run.stage + 1 or os.clock() - run.started < stage * 3 then
+				return false, "앞 구역을 먼저 완료하세요"
+			end
+			run.stage = stage
+			return true, ""
+		end
+		if siteBlockReason(state, site) then return false, "탐험 기록을 확인할 수 없어요" end
 		if type(stage) ~= "number" or stage ~= math.floor(stage) or stage < 1
 			or stage > math.clamp(site.days, 1, 3)
 			or type(cardId) ~= "string" or not table.find(site.pool, cardId)
@@ -238,6 +261,10 @@ return function(D, S)
 		-- 이전 장면의 지연 응답이나 다른 항구에서의 정산이 현재 탐험을 변경하지 못하게 한다.
 		if not run or run.id ~= p.runId or run.committed or not site or site.id ~= run.siteId
 			or site.portId ~= state.portId or type(p.hits) ~= "table" then return false, "숙련 정산 요청이 올바르지 않아요" end
+		if run.cardAcquisitionId then
+			run.committed = true
+			return true, "" -- 반복 항로로 기존 무기 경험치·랜덤 발견 보상을 복제하지 않는다.
+		end
 		local limit = math.min(120, math.floor(math.max(0, os.clock() - run.started) / 0.2) + 1)
 		local total, count = 0, 0
 		for id, earned in p.hits do
@@ -301,6 +328,20 @@ return function(D, S)
 		end
 		if site.portId ~= state.portId then
 			return false, "이 항구의 탐험 지점이 아니에요"
+		end
+		local routeRun = fieldRuns[state]
+		if routeRun and routeRun.cardAcquisitionId then
+			local blocked = siteBaseBlockReason(state, site)
+			if blocked then return false, blocked end
+			if p.fieldCheckpoint ~= true or routeRun.id ~= p.runId or routeRun.siteId ~= site.id
+				or routeRun.stage ~= math.clamp(site.days, 1, 3)
+				or not S.Quest.recordCardGround(state, routeRun.cardAcquisitionId, site.id) then
+				return false, "카드 항로의 마지막 구역까지 탐험하고 귀환하세요"
+			end
+			fieldRuns[state] = nil
+			state.ship.supplies -= D.Voyage.suppliesPerDay(S.State.totalCrew(state)) * site.days
+			S.State.advanceDays(state, site.days)
+			return true, site.name .. " · 항로 지상 탐험 완료"
 		end
 		local lv = state.careers.adventure.level
 		local blocked = siteBlockReason(state, site)
@@ -434,5 +475,5 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
-	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, siteBlockReason = siteBlockReason, checkpointOf = checkpointOf }
+	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, siteBlockReason = siteBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf }
 end

@@ -25,6 +25,8 @@ export type Quest = {
 	after: string?, -- 이 퀘스트를 먼저 끝내야 보인다 (연속 퀘스트)
 	afterAny: { string }?, -- 앞 장의 선택 분기 중 하나의 결말을 완료하면 열린다
 	rewardCardId: string?, -- 완료 보상으로 받는 도감 카드
+	battleCardRewardId: string?, -- 실제 전투 카드 정액 보상 (대륙 도전 전용)
+	cardAcquisitionRegion: string?,
 	strand: string?, -- 스토리 갈래: main(서막) | companion(동료) | history(역사) | person(인물)
 	story: string?, -- 왜 이 일을 하는가 (이야기)
 	routeId: string?, -- 10대 이야기 항로의 안정된 식별자
@@ -824,6 +826,18 @@ do
 	end
 end
 
+-- [대륙 카드 획득] 일반 퀘스트·서막 자동 지급에 섞지 않는 현지 도전.
+local CardAcquisition = require(script.Parent.CardAcquisition)
+for _, route in CardAcquisition.Challenges do
+	local region = route.region
+	table.insert(Quests, {
+		id = CardAcquisition.questId(region), name = route.name, summary = "항해 · 교역 · 지상 탐험 · 해전 · 진영 대결",
+		kind = "duel_leader", amount = CardAcquisition.Completed, portId = route.port, leaderId = route.leader, duelFaction = region,
+		cardAcquisitionRegion = region, battleCardRewardId = route.reward, afterPrologue = true, difficulty = 4,
+		rewardCoins = 0, rewardFame = 0, rewardXp = 0,
+	} :: Quest)
+end
+
 local ById: { [string]: Quest } = {}
 for _, q in Quests do
 	ById[q.id] = q
@@ -1143,6 +1157,7 @@ Kit.LORE = Kit.loreIndex(Quests, require(script.Parent.Story).Events, require(sc
 return {
 	Quests = Quests,
 	ById = ById,
+	CardAcquisition = CardAcquisition,
 	Grade = Grade,
 	Story = Story,
 	NextOf = NEXT_OF, -- 기존 단일 후속 참조 호환

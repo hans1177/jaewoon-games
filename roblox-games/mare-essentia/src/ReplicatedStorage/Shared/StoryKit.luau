@@ -100,6 +100,10 @@ function K.duelFoe(D: any, state: any, questId: any): any
 	if not quest or quest.kind ~= "duel_leader" or not state.quests.active[quest.id] then
 		return nil
 	end
+	if quest.cardAcquisitionRegion and (state.quests.done[quest.id] or state.portId ~= quest.portId
+		or state.quests.active[quest.id].delivered ~= D.Quests.CardAcquisition.Duel) then
+		return nil
+	end
 	local B = D.BoardingCards
 	local leader = quest.leaderId and B.Leaders[quest.leaderId]
 	local faction = quest.duelFaction or (leader and leader.faction)

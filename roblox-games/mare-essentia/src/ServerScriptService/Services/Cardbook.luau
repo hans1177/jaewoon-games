@@ -243,7 +243,12 @@ return function(D, S)
 
 	-- 시작 때 양쪽 덱과 무작위 시드를 고정한다. 현재 편성으로 이후 재검증하지 않는다.
 	function handlers.CardDuelStart(state, p, ctx)
-		local foe = D.Quests.Kit.duelFoe(D, state, type(p) == "table" and p.questId or nil)
+		local questId = type(p) == "table" and type(p.questId) == "string" and p.questId or nil
+		local quest = questId and D.Quests.ById[questId]
+		local foe = D.Quests.Kit.duelFoe(D, state, questId)
+		if quest and quest.cardAcquisitionRegion and (not foe or not S.Quest.visible(state, quest)) then
+			return false, "해당 항구에서 카드 도전을 수락한 뒤 시작해 주세요"
+		end
 		local spec = C.deckSpec(state)
 		spec.ids, spec.tier, spec.bonus = table.clone(spec.ids), table.clone(spec.tier), table.clone(spec.bonus)
 		local extra = table.clone(S.Battle.deckCache[state] or {})
@@ -269,6 +274,13 @@ return function(D, S)
 		local wonRounds = r.wonRounds and r.wonRounds.me or 0
 		finishedDuels[state] = { winner = r.winner, rounds = wonRounds }
 		if duel.foe then
+			local quest = duel.foe.questId and D.Quests.ById[duel.foe.questId]
+			if quest and quest.cardAcquisitionRegion then
+				if r.winner == "me" and not S.Quest.recordCardAcquisitionWin(state, duel.foe) then
+					return false, "수락한 현지 카드 도전 기록에만 승리를 올릴 수 있어요"
+				end
+				return true, if r.winner == "me" then "대륙 카드 도전 승리!" elseif r.winner == "draw" then "비겼어요" else "졌어요"
+			end
 			if r.winner == "me" then D.Quests.Kit.recordDuelWin(state, duel.foe.leader) end
 			return true, if r.winner == "me" then "이야기 대결 승리!" elseif r.winner == "draw" then "비겼어요" else "졌어요"
 		end
