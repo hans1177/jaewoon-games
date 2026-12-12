@@ -4157,17 +4157,30 @@ do
 				end
 			end
 			if onWardrobe then
-				choiceLine("의상 상자 · 미리 보고 고른 한 벌 · 외형 전용", 0.245)
-				-- 그림은 미리보기만. 별도 정식 착용 자산·판매 상품·영수증 지급이 승인될 때까지 결제 경로가 없다.
-				local previews = {
-					{ "admiral_dress", "제독 예복", "남색 장포 · 금실 견장" },
-					{ "harbor_evening", "항구 연회복", "녹색 모직 · 세공 단추" },
-					{ "explorer_cloak", "탐험가 망토", "적갈색 망토 · 금속 걸쇠" },
+				choiceLine(note or "의상 상자 · 미리 보고 고른 한 벌 · 외형 전용", 0.245)
+				local wardrobe = view and view.wardrobe
+				-- 구매·지급이 없다. 서버가 등록과 기존 보유를 확인한 의상만 직접 입을 수 있다.
+				local previews = (wardrobe and wardrobe.Entries) or {
+					{ id = "admiral_dress", name = "제독 예복", description = "남색 장포 · 금실 견장" },
+					{ id = "harbor_evening", name = "항구 연회복", description = "녹색 모직 · 세공 단추" },
+					{ id = "explorer_cloak", name = "탐험가 망토", description = "적갈색 망토 · 금속 걸쇠" },
 				}
+				local chosen
 				for i, style in previews do
-					offerCard(i, #previews, style[1], style[2], style[3], AssetIds["CardArt/wardrobe_preview_" .. style[1]])
+					local artKey = style.previewAssetKey or ("CardArt/wardrobe_preview_" .. style.id)
+					local detail = style.description .. (if style.equipped then "\n착용 중" elseif style.owned then "\n보유 중" else "")
+					offerCard(i, #previews, style.id, style.name, detail, AssetIds[artKey])
+					if selected == style.id then chosen = style end
 				end
-				boxFooter("유료 판매 준비 중", function() end, false)
+				local allowed = chosen ~= nil and chosen.owned == true and (chosen.canEquip == true or chosen.equipped == true)
+				local label = if not chosen then "미리 볼 의상 선택" elseif not chosen.owned then "유료 판매 준비 중"
+					elseif chosen.equipped then "기본 복장으로" elseif chosen.canEquip then "선택 의상 입기" else "착용 자산 준비 중"
+				boxFooter(label, function()
+					if not allowed or not chosen then return end
+					local result = request("EquipWardrobe", { id = if chosen.equipped then "default" else chosen.id })
+					if result and view and result.wardrobe then view.wardrobe = result.wardrobe end
+					if result and panel.Parent then draw(result.message) end
+				end, allowed)
 				return
 			end
 			if onGear then
