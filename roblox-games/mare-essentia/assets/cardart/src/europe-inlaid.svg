@@ -1,15 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="182" height="173" viewBox="0 0 182 173">
- <defs>
-  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
-   <stop stop-color="#713921"/><stop offset=".24" stop-color="#9c5e38"/><stop offset=".53" stop-color="#653522"/><stop offset=".76" stop-color="#8f5333"/><stop offset="1" stop-color="#552a20"/>
-  </linearGradient>
-  <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
-   <stop stop-color="#562e24"/><stop offset=".56" stop-color="#47251f"/><stop offset="1" stop-color="#2d1717"/>
-  </linearGradient>
- </defs>
- <path d="M2 2H180C164 5 153 16 152 33L150 70C148 102 131 121 101 129L66 137C41 143 24 153 12 168L2 169Z" fill="#23100f" fill-opacity=".82"/>
- <path d="M2 2H180C159 5 149 17 148 33L146 69C144 99 128 117 100 125L65 133C40 139 21 153 10 166L2 169Z" fill="url(#edge)" stroke="#4a231a" stroke-width="2"/>
- <path d="M12 11H143C138 18 135 25 135 35L133 69C132 93 119 107 96 114L63 122C41 127 24 136 12 147Z" fill="url(#face)" stroke="#af7048" stroke-width="2.4" stroke-linejoin="round"/>
- <path d="M17 135C30 126 47 120 62 116L95 108C117 102 125 90 127 69L129 36C129 28 130 23 133 17" fill="none" stroke="#70442f" stroke-width="1.6" stroke-linecap="round"/>
- <path d="M4 5H161M5 6v153" stroke="#ac6b3c" opacity=".48" fill="none" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="207" height="180" viewBox="0 0 207 180">
+ <path id="metal" fill="#d88642" d="M2 1H205c-21 3-37 10-44 21-8 12-7 26-8 41-1 33-19 56-49 65l-39 11C40 146 17 160 4 178L1 179Z"/>
+ <path id="enamel" fill="#33201a" d="M18 19h112c6 0 9 8 7 17l-2 28c-2 24-13 38-34 45l-43 12c-17 5-33 13-41 19Z"/>
 </svg>
