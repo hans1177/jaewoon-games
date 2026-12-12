@@ -59,6 +59,20 @@
         }
       }
     },
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "LightingStyle": "Soft",
+        "PrioritizeLightingQuality": false,
+        "Technology": "Voxel"
+      },
+      "MareLegacyTone": {
+        "$className": "ColorGradingEffect",
+        "$properties": {
+          "TonemapperPreset": "Retro"
+        }
+      }
+    },
     "MaterialService": {
       "$className": "MaterialService",
       "MarePortMaterials": {
