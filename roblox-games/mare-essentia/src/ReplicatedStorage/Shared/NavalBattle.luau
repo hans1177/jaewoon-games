@@ -16,7 +16,6 @@ local Pose = require(script.Parent:WaitForChild("Pose"))
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local CardTheme = require(script.Parent:WaitForChild("CardTheme"))
 local CardSymbols = require(script.Parent:WaitForChild("CardSymbols"))
-local CardBattleInspect = require(script.Parent:WaitForChild("CardBattleInspect"))
 local Combat = require(script.Parent:WaitForChild("Combat"))
 local BossDefs = require(script.Parent:WaitForChild("Bosses"))
 local SeaAreas = require(script.Parent:WaitForChild("SeaAreas"))
@@ -2743,6 +2742,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 	end
 	local function startBoarding(cfg, onEnd, onPlay)
+		local CardBattleInspect = if opts.cardOnly then require(script.Parent:WaitForChild("CardBattleInspect")) else nil
 		boardingOn = true
 		local TweenService = game:GetService("TweenService")
 		local rng = function()
@@ -4667,6 +4667,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		focusRule.Font = Enum.Font.Antique
 		focusRule.ZIndex = 52
 		local ruleScroll
+		local inspectRows, inspectTimingGlyph
 		if opts.cardOnly then
 			ruleScroll = Instance.new("ScrollingFrame")
 			ruleScroll.Name = "CardEffectDescription"
@@ -4681,6 +4682,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			ruleScroll.ScrollBarThickness = 4
 			ruleScroll.Parent = focusFrame
 			frameEdge(ruleScroll, brass, 4)
+			inspectRows = Instance.new("Frame")
+			inspectRows.Name = "DetailedEffectRows"
+			inspectRows.BackgroundTransparency, inspectRows.Visible = 1, false
+			inspectRows.Position, inspectRows.Size = UDim2.fromOffset(0, 1), UDim2.new(1, -9, 0, 0)
+			inspectRows.AutomaticSize, inspectRows.ZIndex, inspectRows.Parent = Enum.AutomaticSize.Y, 55, ruleScroll
+			local rowsLayout = Instance.new("UIListLayout")
+			rowsLayout.SortOrder, rowsLayout.Padding, rowsLayout.Parent = Enum.SortOrder.LayoutOrder, UDim.new(0, 7), inspectRows
 			focusRule.Parent = ruleScroll
 			focusRule.Position = UDim2.fromOffset(6, 5)
 			focusRule.Size = UDim2.new(1, -17, 0, 0)
@@ -4807,9 +4815,99 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			return t("예상 · ", "Preview · ") .. table.concat(items, " / ")
 				.. (if #result.targets > #items then t(" 외 ", " +") .. tostring(#result.targets - #items) else "")
 		end
+		-- Only detailed text rows use semantic ability art. Sprite names are not taken from card prose.
+		local inspectSprite = {
+			move = 0, sword = 1, shield = 2, clean = 3, lock = 4, pin = 5, no = 6, pig = 7,
+			returnCard = 8, wait = 9, up = 10, down = 11,
+			chain = 100, draw = 101, recall = 102, fire = 103, weather = 104,
+		}
+		local inspectTriggerSprite = { hold = 0, turn = 1, react = 2, tactic = 3, manual = 4 }
+		local inspectSpecific = {
+			deploy = "CardArt/ui_card_trigger_deploy",
+			turn = "CardArt/ui_icon_hourglass",
+			horn = "CardArt/ui_card_effect_horn",
+			heal = "CardArt/ui_card_effect_heal",
+			steal = "CardArt/ui_card_effect_steal",
+		}
+		local function detailGlyph(parent, key, size)
+			if not key then return nil end
+			if key == "target" then
+				local mark = Instance.new("Frame")
+				mark.BackgroundTransparency, mark.Size, mark.ZIndex = 1, UDim2.fromOffset(size, size), 57
+				mark.Name, mark.Parent = "InspectTargetReticle", parent
+				local reticle = Instance.new("Frame")
+				reticle.AnchorPoint, reticle.Position, reticle.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.59, 0.59)
+				reticle.BackgroundTransparency, reticle.ZIndex, reticle.Parent = 1, 58, mark
+				frameEdge(reticle, CardTheme.gold, 99).Thickness = 1.15
+				for _, p in { { 0.5, 0.13, 0.05, 0.20 }, { 0.5, 0.87, 0.05, 0.20 },
+					{ 0.13, 0.5, 0.20, 0.05 }, { 0.87, 0.5, 0.20, 0.05 } } do
+					local tick = Instance.new("Frame")
+					tick.AnchorPoint, tick.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(p[1], p[2])
+					tick.Size, tick.BackgroundColor3 = UDim2.fromScale(p[3], p[4]), CardTheme.gold
+					tick.BorderSizePixel, tick.ZIndex, tick.Parent = 0, 58, mark
+				end
+				return mark
+			end
+			local cell = inspectSprite[key]
+			local timingCell = inspectTriggerSprite[key]
+			local columns, id
+			if timingCell ~= nil and AssetIds["CardArt/ui_card_trigger_family"] then
+				cell, columns, id = timingCell, 5, AssetIds["CardArt/ui_card_trigger_family"]
+			elseif cell ~= nil then
+				local tactic = cell >= 100
+				columns = if tactic then 3 else 4
+				if tactic then cell -= 100 end
+				id = AssetIds[if tactic then "CardArt/ui_card_tactics_clear" else "CardArt/ui_card_symbols_clear"]
+				-- These exactly matching original images are already registered and background-free.
+				if not id and (key == "wait" or key == "shield") then
+					cell = nil
+					id = AssetIds[if key == "wait" then "CardArt/ui_icon_hourglass" else "CardArt/ui_icon_shield"]
+				end
+			else
+				local assetKey = inspectSpecific[key]
+				id = if assetKey then AssetIds[assetKey] else nil
+			end
+			if not id then return nil end
+			local image = Instance.new("ImageLabel")
+			image.Name = "InspectGlyph_" .. key
+			image.BackgroundTransparency, image.ScaleType = 1, Enum.ScaleType.Fit
+			image.Size, image.ZIndex = UDim2.fromOffset(size, size), 57
+			image.Image = "rbxassetid://" .. tostring(id)
+			if cell ~= nil then
+				image.ImageRectSize = Vector2.new(128, 128)
+				image.ImageRectOffset = Vector2.new((cell % columns) * 128, math.floor(cell / columns) * 128)
+			end
+			image.Parent = parent
+			return image
+		end
+		local function addDetailRow(i, section, textSize)
+			local row = Instance.new("Frame")
+			row.BackgroundTransparency, row.AutomaticSize, row.LayoutOrder = 1, Enum.AutomaticSize.Y, i
+			row.Size, row.ZIndex, row.Parent = UDim2.new(1, 0, 0, textSize + 3), 56, inspectRows
+			local iconSize = math.clamp(textSize + 3, 16, 32)
+			local icon = detailGlyph(row, section.glyph, iconSize)
+			local inset = if icon then iconSize + 8 else 0
+			if icon then
+				icon.AnchorPoint, icon.Position = Vector2.new(0, 0.5), UDim2.fromOffset(0, (textSize + 3) / 2)
+			end
+			local line = label(row, "", textSize, if section.tone == "quote" then Color3.fromRGB(182, 156, 125) else CardTheme.cream, section.tone == "effect")
+			line.Font = if section.tone == "quote" then Enum.Font.Antique else line.Font
+			line.Position, line.Size = UDim2.fromOffset(inset, 0), UDim2.new(1, -inset, 0, 0)
+			line.AutomaticSize, line.TextWrapped, line.ZIndex = Enum.AutomaticSize.Y, true, 56
+			line.TextXAlignment, line.TextYAlignment = Enum.TextXAlignment.Left, Enum.TextYAlignment.Top
+			line.RichText = true
+			line.Text = (if section.heading then '<font color="#e6bf87"><b>' .. escapeDetail(section.heading) .. '</b></font>  ' else "")
+				.. escapeDetail(section.text)
+		end
 		local function showCardCodex(card, readOnly, currentPower, viewedSide)
 			clearDropHint()
 			openSelectedInspect = nil
+			focusRule.Visible = true
+			if inspectRows then
+				inspectRows.Visible = false
+				for _, child in inspectRows:GetChildren() do if child:IsA("Frame") then child:Destroy() end end
+			end
+			if inspectTimingGlyph then inspectTimingGlyph:Destroy(); inspectTimingGlyph = nil end
 			if inspectLabels then
 				for _, item in inspectLabels do
 					item.Visible = false
@@ -4883,6 +4981,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				focusUse.Position, focusUse.Size = UDim2.fromOffset(right, height - 43), UDim2.fromOffset(paneW, 39)
 				local trigger = inspectLabels.timing
 				trigger.Position, trigger.Size = UDim2.fromOffset(right, triggerTop), UDim2.fromOffset(paneW, triggerH)
+				trigger.TextXAlignment = Enum.TextXAlignment.Left
 				local toggle = focusFrame:FindFirstChild("CardRulesToggle")
 				if toggle then toggle.Visible = false end
 			elseif opts.cardOnly then
@@ -4934,15 +5033,35 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local regionId = if leaderProfile then m.faction[card.leaderSide] elseif type(card.id) == "string" then BC.cardRegionPrefix(card.id) else nil
 			local regionDeck = if regionId then CARD_DECK[regionId] else nil
 			local regionFrameId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
-			local focusFrameArtId = (leaderProfile and leaderFrameId) or regionFrameId
+			local powerFrameId = if inspectOpening and not leaderProfile and regionId == "eu" and inspectLabels.power.Visible
+				then AssetIds["CardArt/ui_frame_power_europe"] else nil
+			local focusFrameArtId = powerFrameId or (leaderProfile and leaderFrameId) or regionFrameId
 			focusBorder.Image = if focusFrameArtId then "rbxassetid://" .. tostring(focusFrameArtId) else ""
 			focusBorder.Visible = focusFrameArtId ~= nil and (not opts.cardOnly or (inspectOpening and regionId ~= "lo"))
 			if opts.cardOnly then
 				for _, child in focusArtwork:GetChildren() do
-					if child.Name == "InspectNeutralFrameEdge" then child:Destroy() end
+					if child.Name == "InspectNeutralFrameEdge" or child.Name == "InspectPowerTierTrim" then child:Destroy() end
 				end
 				if inspectOpening and regionId == "lo" then
 					cardRegionBorder(focusArtwork, "InspectNeutralFrameEdge", focusFrameArtId, true, 54)
+				end
+				if inspectOpening and inspectLabels.power.Visible then
+					local stat = inspectLabels.power
+					local rim = stat:FindFirstChildOfClass("UIStroke")
+					if powerFrameId then
+						local tierKey = ({ "CardArt/ui_frame_tier_bronze", "CardArt/ui_frame_tier_silver", "CardArt/ui_frame_tier_gold" })[card.tier or 1]
+						cardRegionBorder(focusArtwork, "InspectPowerTierTrim", tierKey and AssetIds[tierKey], false, 55)
+						stat.AnchorPoint = Vector2.new(0.5, 0.5)
+						stat.Position, stat.Size = UDim2.fromScale(0.106, 0.058), UDim2.fromScale(0.20, 0.12)
+						stat.FontFace = Font.new("rbxasset://fonts/families/Guru.json", Enum.FontWeight.Bold)
+						stat.BackgroundTransparency, stat.TextStrokeTransparency = 1, 0.25
+						if rim then rim.Transparency = 1 end
+					else
+						stat.AnchorPoint = Vector2.zero
+						stat.Position, stat.Size = UDim2.fromScale(0.04, 0.035), UDim2.fromScale(0.16, 0.13)
+						stat.Font, stat.BackgroundTransparency, stat.TextStrokeTransparency = Enum.Font.GothamBlack, 0.08, 1
+						if rim then rim.Transparency = 0 end
+					end
 				end
 			end
 			focusEdge.Color = if regionDeck then regionDeck.color else brass
@@ -4956,41 +5075,43 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						elseif focusUse.Visible then t("사용 가능", "Available")
 						else t("현재 사용할 수 없음", "Currently unavailable")
 				end
-				local stateText
-				if viewedSide then
-					local _, names = cardStatus(card, card.cause ~= nil and BC.chainActive(m, viewedSide, card))
-					stateText = names
-				end
+				local states
+				if viewedSide then states = cardStatus(card, card.cause ~= nil and BC.chainActive(m, viewedSide, card)) end
 				local model = CardBattleInspect.describe(card, {
 					english = english,
 					leader = leaderProfile,
 					leaderState = leaderState,
 					abilityCopy = if english then englishDetails else ABIL_DETAIL,
 					timing = if leaderProfile then nil else cardTiming(card),
-					stateText = stateText,
+					fallbackDescription = if card.knowledge then cardDescription(card) else nil,
+					states = states,
 				})
 				local timing = inspectLabels.timing
-				timing.Text, timing.Visible = model.timing or "", model.timing ~= nil
+				local deployLabel = model.timing == t("배치", "Deploy")
+				timing.Text = if deployLabel then t("배치 카드", "Deploy Card") else model.timing or ""
+				timing.Visible = model.timing ~= nil
+				if timing.Visible and model.timingGlyph then
+					local size = math.clamp(timing.Size.Y.Offset - 2, 17, 29)
+					inspectTimingGlyph = detailGlyph(focusFrame, model.timingGlyph, size)
+					if inspectTimingGlyph then
+						local x, y, rowH, inset = timing.Position.X.Offset, timing.Position.Y.Offset, timing.Size.Y.Offset, size + 8
+						inspectTimingGlyph.AnchorPoint, inspectTimingGlyph.Position = Vector2.new(0, 0.5), UDim2.fromOffset(x, y + rowH / 2)
+						timing.Position, timing.Size = UDim2.fromOffset(x + inset, y), UDim2.fromOffset(timing.Size.X.Offset - inset, rowH)
+					end
+				end
 				if not timing.Visible then
 					local gap = ruleScroll.Position.Y.Offset - timing.Position.Y.Offset
 					ruleScroll.Position = UDim2.fromOffset(ruleScroll.Position.X.Offset, timing.Position.Y.Offset)
 					ruleScroll.Size = UDim2.fromOffset(ruleScroll.Size.X.Offset, ruleScroll.Size.Y.Offset + gap)
 				end
-				local parts = {}
-				for _, section in model.sections do
-					local line = escapeDetail(section.text)
-					if section.heading then
-						line = '<font color="#e6bf87"><b>' .. escapeDetail(section.heading) .. '</b></font>  ' .. line
-					end
-					if section.tone == "effect" then line = "<b>" .. line .. "</b>" end
-					table.insert(parts, line)
+				focusRule.Visible, inspectRows.Visible = false, true
+				local fontSize = math.clamp(math.floor(height * 0.058), 13, 25)
+				for i, section in model.sections do
+					addDetailRow(i, section, if section.tone == "effect" then fontSize else math.max(12, fontSize - 2))
 				end
 				local key = card.leaderId or card.id
 				local quote = detailLines[key] or BC.CardLines[key]
-				if quote then
-					table.insert(parts, '<font color="#b69c7d">“' .. escapeDetail(quote[if english then 2 else 1]) .. '”</font>')
-				end
-				focusRule.RichText, focusRule.Text = true, table.concat(parts, "\n\n")
+				if quote then addDetailRow(#model.sections + 1, { text = "“" .. quote[if english then 2 else 1] .. "”", tone = "quote" }, math.max(12, fontSize - 4)) end
 				return
 			end
 			if leaderProfile then
