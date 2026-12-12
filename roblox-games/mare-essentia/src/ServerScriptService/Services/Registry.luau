@@ -32,6 +32,7 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 	S.Stock = require(script.Parent.Stock)(D, S)
 	S.People = require(script.Parent.People)(D, S)
 	S.World = require(script.Parent.World)(D, S)
+	S.WorldFair = require(script.Parent.WorldFair)(D, S)
 	S.Diplomacy = require(script.Parent.Diplomacy)(D, S)
 	S.Pace = require(script.Parent.Pace)(D, S)
 	S.Build = require(script.Parent.Build)(D, S)
@@ -44,7 +45,7 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 	S.View = require(script.Parent.View)(D, S)
 
 	local handlers: ActionMap = {}
-	for _, name in { "Advice", "Cardbook", "Trade", "Harbor", "Order", "Perk", "Shipyard", "Battle", "Boss", "Tavern", "Sailing", "Discovery", "Facility", "Story", "Codex", "Research", "Knowledge", "History", "Stock", "People", "World", "Diplomacy", "Pace", "Build", "Chronicle", "Quest", "Intro" } do
+	for _, name in { "Advice", "Cardbook", "Trade", "Harbor", "Order", "Perk", "Shipyard", "Battle", "Boss", "Tavern", "Sailing", "Discovery", "Facility", "Story", "Codex", "Research", "Knowledge", "History", "Stock", "People", "World", "Diplomacy", "Pace", "Build", "Chronicle", "Quest", "Intro", "WorldFair" } do
 		for action, fn in S[name].handlers do
 			assert(handlers[action] == nil, "duplicate action: " .. action)
 			handlers[action] = fn

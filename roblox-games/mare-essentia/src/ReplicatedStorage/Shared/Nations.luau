@@ -311,6 +311,35 @@ local function pickTech(st, S)
 	return best
 end
 
+local function completeTechnology(st, S, def)
+	local T = S.tech
+	T.known[def.id] = math.floor(year(st))
+	T.count += 1
+	if T.cur == def.id then T.prog, T.cur = 0, nil end
+	recomputeMods(S)
+	if not st.firsts[def.id] then
+		st.firsts[def.id] = { nation = S.id, year = math.floor(year(st)) }
+		S.prestige = (S.prestige or 0) + 0.5
+		logEvent(st, S.id, "discovery_first", string.format("%s 최초 발견: %s", S.id, def.name))
+	else
+		logEvent(st, S.id, "discovery", string.format("%s 발견: %s", S.id, def.name))
+	end
+end
+
+-- 서버가 해당 국가에서 완료된 문헌 연구를 검증한 뒤에만 진입한다.
+-- 효과·최초 발견·선행 기술은 기존 국가 연구 경로를 그대로 사용한다.
+function N.adoptDocumentedResearch(st, nationId, techId)
+	local S = st.states[nationId]
+	local def = N.TECH_BY_ID[techId]
+	if not (S and S.tech and def) then return false, false end
+	if S.tech.known[techId] then return true, false end
+	for _, needed in def.req do
+		if not S.tech.known[needed] then return false, false end
+	end
+	completeTechnology(st, S, def)
+	return true, true
+end
+
 local function stepTech(st, S)
 	local T = S.tech
 	if not T.cur or T.known[T.cur] or not N.TECH_BY_ID[T.cur] then
@@ -326,20 +355,7 @@ local function stepTech(st, S)
 	-- 우연한 번뜩임: 식자율이 높은 나라는 가끔 점수를 크게 얻는다
 	local spark = if roll(st, S.id .. ":spark") < 0.02 * (0.5 + (S.soc and S.soc.literacy or 0.2) * 2) then 1.8 else 1
 	T.prog += researchRate(S) * spark
-	if T.prog >= cost then
-		T.known[def.id] = math.floor(year(st))
-		T.count += 1
-		T.prog = 0
-		T.cur = nil
-		recomputeMods(S)
-		if first then
-			st.firsts[def.id] = { nation = S.id, year = math.floor(year(st)) }
-			S.prestige = (S.prestige or 0) + 0.5
-			logEvent(st, S.id, "discovery_first", string.format("%s 최초 발견: %s", S.id, def.name))
-		else
-			logEvent(st, S.id, "discovery", string.format("%s 발견: %s", S.id, def.name))
-		end
-	end
+	if T.prog >= cost then completeTechnology(st, S, def) end
 end
 
 -- 현재 교리 이름 (병종·전술 발견으로 정해진다)

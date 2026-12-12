@@ -13240,7 +13240,8 @@ function RENDERERS.explore()
 		grid.CellPadding = UDim2.fromOffset(4, 4)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = bar
-		for i, spec in { { "all", "전체" }, { "report", "지식 보고" }, { "paper", "연구 논문" }, { "academy", "학회·박람회" } } do
+		local sections = { { "all", "전체" }, { "report", "지식 보고" }, { "paper", "연구 논문" }, { "academy", "지역 학회" }, { "fair", "만국박람회" } }
+		for i, spec in sections do
 			local selected = scholarPage == spec[1]
 			local button = mkButton(bar, spec[2], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(120, 48), function()
 				if selected then return end
@@ -13255,16 +13256,20 @@ function RENDERERS.explore()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 or width == lastWidth then return end
 			lastWidth = width
-			local cols = math.clamp(math.floor((width + 4) / 112), 1, 4)
+			local cols = math.clamp(math.floor((width + 4) / 112), 1, #sections)
 			grid.FillDirectionMaxCells = cols
 			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 48)
-			local rows = math.ceil(4 / cols)
+			local rows = math.ceil(#sections / cols)
 			bar.Size = UDim2.new(1, -6, 0, rows * 48 + (rows - 1) * 4)
 		end
 		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitScholarIndex)
 		task.defer(fitScholarIndex)
 		return bar
 	end)
+	if scholarPage == "fair" then
+		H.renderWorldFair()
+		return
+	end
 	if scholarPage == "all" or scholarPage == "report" then
 	-- [지식 보고 장부] 탐험 통계 대신 현재 실제 학자·보고 기회를 먼저 표시한다.
 	local readyScholars, reportable, metScholars = 0, 0, 0
@@ -22238,6 +22243,72 @@ function RENDERERS.encyclopedia()
 		jump.TextSize = 15
 	end
 end
+-- 지역 박람회와 별개인 서재의 연례 만국박람회 장부.
+function H.renderWorldFair()
+	local fair = view.worldFair
+	if not fair then
+		add(function() return mkLabel(content, "만국박람회 정보를 불러오는 중이에요.", 16, INK_SOFT, false) end)
+		return
+	end
+	add(function() return mkHeader(content, string.format("%d년 만국박람회", fair.year)) end)
+	if not fair.open then
+		add(function() return mkLabel(content, "기술 1위 국가의 개최 항구를 확인하는 중이에요.", 16, INK_SOFT, false) end)
+	else
+		add(function()
+			local row = mkRow(content, fair.nation .. " · " .. fair.port, string.format("보유 기술 %d종 · 개최국 기술 1위\n%s", fair.techs,
+				if fair.here then "개최 항구에 정박 중" else "현지에 도착해야 연구를 출품할 수 있어요."), nil, 96)
+			row.Name = "WorldFairHost"
+			return row
+		end)
+		if not fair.here then
+			add(function()
+				return mkButton(content, fair.port .. " 지도에서 보기", COLORS.blue, UDim2.new(1, -6, 0, 48), function()
+					H.selectedMapPort, H.selectedChart, H.showChartPicker = fair.portId, nil, false
+					openTab("map", "chart")
+				end, true)
+			end)
+		end
+		add(function() return mkHeader(content, "내 연구 전시") end)
+		if fair.exhibit then
+			add(function()
+				local result = fair.exhibit
+				local row = mkRow(content, result.medal, result.name .. "\n" .. result.nation .. " · " .. result.source .. " 연구관에 기록했어요.", nil, 100)
+				row.Name = "WorldFairExhibitReceipt"
+				return row
+			end)
+		else
+			add(function()
+				return mkLabel(content, if #fair.entries == 0 then "출품한 연구가 없어요. 서재에서 선행 지식을 보고하고 실제 비교 연구를 완료해 주세요."
+					else "한 해에 한 연구만 전시할 수 있어요. 완료한 선행 연구가 있으면 비교 연구 은장으로 심사돼요.", 16, INK_SOFT, false)
+			end)
+			for _, row in fair.entries do
+				add(function() return mkRow(content, row.name, row.nation .. " · " .. row.port .. " · " .. row.discipline .. "\n" .. row.medal, nil, 100) end)
+				if fair.here then
+					add(function()
+						local button = mkButton(content, row.name .. " 출품", COLORS.gold, UDim2.new(1, -6, 0, 48), function()
+							call("WorldFairExhibit", { year = fair.year, cardId = row.id })
+						end, true)
+						button.Name = "WorldFairExhibit_" .. row.id
+						return button
+					end)
+				end
+			end
+		end
+	end
+
+	add(function() return mkHeader(content, "국가 연구 채택 · 출품과 별개") end)
+	for _, slot in fair.research do
+		add(function() return mkRow(content, slot.nation .. " · " .. slot.title, slot.source .. "\n" .. slot.status, nil, 96) end)
+	end
+	if #fair.history > 0 then
+		add(function() return mkHeader(content, "지난 개최 기록") end)
+		for _, past in fair.history do
+			add(function() return mkRow(content, string.format("%d년 · %s %s", past.year, past.nation, past.port),
+				if past.exhibit then past.medal .. " · " .. past.exhibit else "내 출품 기록 없음", nil, 82) end)
+		end
+	end
+end
+
 function RENDERERS.scholar()
 	H.exploreScholarView = true
 	local ok, err = pcall(RENDERERS.explore)
