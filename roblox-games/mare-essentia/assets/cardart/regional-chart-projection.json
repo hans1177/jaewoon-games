@@ -21,7 +21,8 @@
   "portalScope": "background and calibration only; preserve all existing locations and topology",
   "scope": [
     "north_america",
-    "oceania"
+    "oceania",
+    "cape_indian_ocean"
   ],
   "calibration": {
     "portSource": "src/ReplicatedStorage/Shared/Ports.luau",
@@ -38,7 +39,7 @@
         1080
       ],
       "projection": "spherical Lambert conformal conic",
-      "datum": "WGS84 degrees; authalic mean sphere",
+      "datum": "WGS84 degrees; IUGG mean-radius sphere",
       "R_km": 6371.0088,
       "phi1": 31,
       "phi2": 53,
@@ -152,7 +153,7 @@
         1080
       ],
       "projection": "spherical Lambert conformal conic",
-      "datum": "WGS84 degrees; authalic mean sphere",
+      "datum": "WGS84 degrees; IUGG mean-radius sphere",
       "R_km": 6371.0088,
       "phi1": -15,
       "phi2": -39,
@@ -233,6 +234,96 @@
       "sourceSha256": "533477d223a91f55084c3f2af353afa591b5e1e434966a53052d136378fb9135",
       "landPolygons": 188,
       "lakePolygons": 13,
+      "expectedPrice": 0
+    },
+    "cape_indian_ocean": {
+      "asset": "CardArt/event_chart_cape_indian_ocean",
+      "size": [
+        1920,
+        1080
+      ],
+      "projection": "spherical Lambert conformal conic",
+      "datum": "WGS84 degrees; IUGG mean-radius sphere",
+      "R_km": 6371.0088,
+      "phi1": -7,
+      "phi2": -31,
+      "lat0": -17,
+      "lon0": 39.5,
+      "xmin": -4420,
+      "xmax": 4420,
+      "ymin": -2203.8307349665924,
+      "ymax": 2363.8307349665924,
+      "pxPerKm": 0.20316742081447964,
+      "frame": [
+        62,
+        76,
+        1858,
+        1004
+      ],
+      "anchors": {
+        "cape_town": {
+          "lat": -33.92,
+          "lon": 18.42,
+          "xy": [
+            560.78,
+            958.04
+          ]
+        },
+        "mozambique": {
+          "lat": -15.03,
+          "lon": 40.73,
+          "xy": [
+            986.32,
+            512.75
+          ]
+        },
+        "kilwa": {
+          "lat": -8.95,
+          "lon": 39.51,
+          "xy": [
+            960.22,
+            377.2
+          ]
+        },
+        "mombasa": {
+          "lat": -4.06,
+          "lon": 39.67,
+          "xy": [
+            963.88,
+            266.49
+          ]
+        },
+        "zanzibar": {
+          "lat": -6.16,
+          "lon": 39.19,
+          "xy": [
+            953.02,
+            314.29
+          ]
+        },
+        "mogadishu": {
+          "lat": 2.05,
+          "lon": 45.34,
+          "xy": [
+            1097.9,
+            126.9
+          ]
+        },
+        "port_louis": {
+          "lat": -20.16,
+          "lon": 57.5,
+          "xy": [
+            1332.78,
+            645.32
+          ]
+        }
+      },
+      "scaleAtCenter": 0.9788188472640362,
+      "titles": "희망봉과 남서 인도양",
+      "imageFile": "roblox-games/mare-essentia/assets/cardart/event_chart_cape_indian_ocean.jpg",
+      "sourceSha256": "085243dcaf5a3ce493d31359d47a5f9e0d8a2ab4b8888d87554a1773b7d705d9",
+      "landPolygons": 22,
+      "lakePolygons": 21,
       "expectedPrice": 0
     }
   }
