@@ -1717,6 +1717,7 @@
      "CardArt/ui_button_green",
      "CardArt/ui_button_grey",
      "CardArt/ui_button_paper",
+     "CardArt/ui_card_trigger_deploy",
      "CardArt/ui_cardback_africa",
      "CardArt/ui_cardback_east_asia",
      "CardArt/ui_cardback_europe",
@@ -1748,6 +1749,7 @@
      "CardArt/ui_frame_common",
      "CardArt/ui_frame_epic",
      "CardArt/ui_frame_pass",
+     "CardArt/ui_frame_power_europe",
      "CardArt/ui_frame_rare",
      "CardArt/ui_frame_special",
      "CardArt/ui_frame_team_score",
@@ -3231,13 +3233,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 29,
-    "RESOLVE_DYNAMIC_SLOT": 1890,
+    "RESOLVE_DYNAMIC_SLOT": 1892,
     "STATIC_REFERENCE_FOUND": 642
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1890,
+   "dynamicPrefixCandidateCount": 1892,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3270,7 +3272,7 @@
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
-     "dynamicPrefixCandidateCount": 492,
+     "dynamicPrefixCandidateCount": 494,
      "literalOrPlacementReferenceCount": 104,
      "unresolvedReferenceCount": 0
     },
@@ -3378,8 +3380,8 @@
  },
  "registry": {
   "used": 386,
-  "registered": 2561,
-  "unused": 2175
+  "registered": 2563,
+  "unused": 2177
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
