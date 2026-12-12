@@ -811,7 +811,8 @@ local function placeModel(parent, kind, asset, bottom, desired, solid, tintOverr
 		local center, size = m:GetBoundingBox()
 		-- [야생 동물 접지] 수입 리그의 투명 루트 대신 보이는 메시의 발바닥을 기준으로 배치한다.
 		local visibleBottomY = math.huge
-		if kind == "Animals" then
+		if kind == "Animals" or kind == "Town" or kind == "Castle"
+			or (kind == "Terrain" and string.sub(asset, 1, 6) == "field_") then
 			for _, piece in m:GetDescendants() do
 				if piece:IsA("BasePart") and piece.Transparency < 0.98 then
 					local half = piece.Size * 0.5
@@ -1937,9 +1938,14 @@ function FieldScene.start(opts)
 	end
 
 	-- 땅과 보이지 않는 벽
-	local ground = part(folder, Vector3.new(SIZE, 4, SIZE), CFrame.new(ORIGIN + Vector3.new(0, -2, 0)), biome.ground, biome.mat)
-	ground.Name = "FieldGround"
 	local half = SIZE / 2
+	-- 전투 경계는 그대로 두고 북쪽 원경까지 기존 바닥을 연속적으로 연결한다.
+	-- 해안 동쪽 수면과 닫힌 광산의 기존 범위는 침범하지 않는다.
+	local ground = part(folder,
+		Vector3.new(SIZE, 4, SIZE + (if questTerrain == "mine" then 0 else math.max(0, math.max(400, half + 150) + 120 - half))),
+		CFrame.new(ORIGIN + Vector3.new(0, -2, -(if questTerrain == "mine" then 0 else math.max(0, math.max(400, half + 150) + 120 - half)) * 0.5)), biome.ground, biome.mat)
+	ground.Name = "FieldGround"
+	ground.CanCollide, ground.CanQuery = true, true
 	for _, w in {
 		{ Vector3.new(SIZE, 50, 2), Vector3.new(0, 20, half) }, { Vector3.new(SIZE, 50, 2), Vector3.new(0, 20, -half) },
 		{ Vector3.new(2, 50, SIZE), Vector3.new(half, 20, 0) }, { Vector3.new(2, 50, SIZE), Vector3.new(-half, 20, 0) },
@@ -2262,6 +2268,24 @@ function FieldScene.start(opts)
 		end
 		if entry[7] and entry[7] ~= 0 then
 			m:PivotTo(CFrame.new(pos) * CFrame.Angles(0, math.rad(entry[7]), 0) * CFrame.new(-pos) * m:GetPivot())
+		end
+		-- 독립 건축물과 전용 원경은 중심점뿐 아니라 실제 폭의 지면도 확인한다.
+		-- 층별 조립물과 조사/전투 판정은 건드리지 않고 기존 모델 전체를 수직 보정한다.
+		if entry.briefBackdrop or (entry.landmark and (entry[1] == "Town" or entry[1] == "Castle")) then
+			local box, size = m:GetBoundingBox()
+			local extentX = (math.abs(box.RightVector.X) * size.X + math.abs(box.UpVector.X) * size.Y + math.abs(box.LookVector.X) * size.Z) * 0.42
+			local extentZ = (math.abs(box.RightVector.Z) * size.X + math.abs(box.UpVector.Z) * size.Y + math.abs(box.LookVector.Z) * size.Z) * 0.42
+			local surfaceY = pos.Y
+			for _, offset in { Vector3.new(-extentX, 0, -extentZ), Vector3.new(extentX, 0, -extentZ),
+				Vector3.new(-extentX, 0, extentZ), Vector3.new(extentX, 0, extentZ),
+				Vector3.new(-extentX, 0, 0), Vector3.new(extentX, 0, 0), Vector3.new(0, 0, -extentZ), Vector3.new(0, 0, extentZ) } do
+				local point = Vector3.new(box.Position.X, ORIGIN.Y + 100, box.Position.Z) + offset
+				local hit = workspace:Raycast(point, Vector3.new(0, -140, 0), groundRay)
+				if hit then surfaceY = math.max(surfaceY, hit.Position.Y) end
+			end
+			if surfaceY > pos.Y + 0.05 then
+				m:PivotTo(m:GetPivot() + Vector3.new(0, surfaceY - pos.Y, 0))
+			end
 		end
 		-- 모든 승인된 필드 장식은 무기로 타격 가능. 큰 랜드마크는 시각 반응만 하고 영구 파괴하지 않는다.
 		if entry.horizon then
