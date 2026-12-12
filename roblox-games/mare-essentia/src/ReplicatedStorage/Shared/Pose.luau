@@ -2415,20 +2415,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = false, false, false, false
 				part.Massless = true
 				local surface = part:FindFirstChildOfClass("SurfaceAppearance")
-				if npcOutfit and boneName == "UpperTorso" and string.find(profile, "citizen_", 1, true) == 1
-					and (assetName == "male_peasant_body" or assetName == "female_peasant_body") then
-					local dye = RESIDENT_SHARED_CLOTH_COLORS[culture]
-					local meshName = part.Name:lower()
-					if dye and not meshName:find("skin", 1, true) and not meshName:find("metal", 1, true)
-						and not meshName:find("leather", 1, true) and part.Material ~= Enum.Material.Metal
-						and part.Material ~= Enum.Material.Leather then
-						if surface and surfaceHasColorMap(surface) then
-							surface.Color = surface.Color:Lerp(dye:Lerp(Color3.new(1, 1, 1), 0.35), 0.65)
-						else
-							part.Color = part.Color:Lerp(dye, 0.48)
-						end
-					end
-				end
 				local textured = surfaceHasMaps(surface) or part.MaterialVariant ~= ""
 					or (part:IsA("MeshPart") and part.TextureID ~= "")
 				-- 원본 특수 메시·데칼·텍스처도 무텍스처 복원 대상에서 제외한다.
@@ -2447,6 +2433,16 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					and math.abs(part.Color.R - 163 / 255) <= 1 / 255
 					and math.abs(part.Color.G - 162 / 255) <= 1 / 255
 					and math.abs(part.Color.B - 165 / 255) <= 1 / 255
+				-- 원본이 혼합 UV를 가진 분리형 농민 복장에는 일괄 염색을 하지 않는다.
+				-- 무채색 수입 오류가 발생한 몸통의 비텍스처 천만 기존 문화권 색으로 복원한다.
+				if citizenResident and defaultImportGray and (assetName == "male_peasant_body" or assetName == "female_peasant_body") then
+					local dye = RESIDENT_SHARED_CLOTH_COLORS[culture]
+					local meshName = part.Name:lower()
+					if dye and (meshName:find("cloth", 1, true) or meshName:find("tunic", 1, true)
+						or meshName:find("cotton", 1, true)) then
+						part.Color, part.Material = dye, Enum.Material.Fabric
+					end
+				end
 				-- [주민 헤어·수염 공통 색] 동일 인물의 색상값을 한 번 읽고 머리카락 재질에만 적용한다.
 				-- 새 문화권 GLB는 밝은 머릿결 컬러맵과 별도 hair_fiber_/hair_trim_ 메시로 제작한다.
 				-- 원본에 색이 섞인 미분리 지역 헤어는 장식과 머릿결 보호를 위해 원본을 유지한다.
@@ -2616,7 +2612,34 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				-- [원본 재질 복원] 9개 복식 GLB는 ColorMap 없이 glTF baseColorFactor로
 				-- 금속·가죽·직물을 나눴다. 텍스처가 없다는 이유로 Roblox의 기본 플라스틱을
 				-- 방치하지 않고 실제 GLB 주재질에 가까운 색·표면으로 복원한다.
-				if not textured and string.sub(assetName, 1, 7) == "outfit_" then
+				if not textured and cultureSlots[assetName] and residentOuterLayer(assetName) then
+					-- 실제 지역 상의 원본의 재단 이름을 사용한다. 공용 유럽 팔레트와 혼합하지 않는다.
+					local name = part.Name:lower()
+					local trim = name:find("metal", 1, true) or name:find("gold", 1, true)
+						or name:find("silver", 1, true) or name:find("buckle", 1, true)
+					local cloth = name:find("cotton", 1, true) or name:find("linen", 1, true)
+						or name:find("facing", 1, true) or name:find("collar", 1, true)
+						or name:find("dongjeong", 1, true) or name:find("goreum", 1, true)
+						or name:find("obi", 1, true) or name:find("cloth_knot", 1, true)
+						or name:find("placket", 1, true) or name:find("hem", 1, true)
+						or name:find("seam", 1, true) or name:find("neck_band", 1, true)
+					if part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic then
+						if trim then part.Material, part.Reflectance = Enum.Material.Metal, 0.025
+						elseif cloth then part.Material, part.Reflectance = Enum.Material.Fabric, 0 end
+					end
+					-- 원본 GLB 이름과 재질을 확인한 한국·일본 상의의 색상 유실만 제한 복원한다.
+					if defaultImportGray and cloth and not trim then
+						local female = assetName:match("_female$") ~= nil
+						if culture == "korea" then
+							part.Color = if name:find("dongjeong", 1, true) or name:find("nape_collar", 1, true) then Color3.fromRGB(232, 225, 206)
+								elseif name:find("goreum", 1, true) or name:find("facing", 1, true) then (if female then Color3.fromRGB(128, 54, 57) else Color3.fromRGB(39, 62, 91))
+								else (if female then Color3.fromRGB(112, 154, 135) else Color3.fromRGB(48, 74, 106))
+						elseif culture == "japan" and not name:find("obi", 1, true) then
+							part.Color = if name:find("inner_crossed_collar", 1, true) then Color3.fromRGB(225, 218, 198)
+								elseif female then Color3.fromRGB(135, 58, 62) else Color3.fromRGB(48, 66, 94)
+						end
+					end
+				elseif not textured and string.sub(assetName, 1, 7) == "outfit_" then
 					local color = part.Color
 					local bestMaterial, bestError = nil, math.huge
 					for _, candidate in OUTFIT_SOURCE_MATERIALS do
@@ -2710,8 +2733,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					end
 				-- [직업 실물 도구] Cargo/Relics 원본 금속·목재·직물과 PBR을 보존한다.
 				-- 기존 People 보조 스킨용 무채색 보정은 작업 도구에는 적용하지 않는다.
-				elseif protectedHairPart then
-					-- 명시적 장식 및 미분리 문화권 헤어는 원본 재질을 유지한다.
+				elseif protectedHairPart or assetName == regionalHeadwear then
+					-- 지역 모자·머리 장식은 원본 소재가 혼합되어 있다. 공용 가죽 분류를 적용하지 않는다.
 				elseif not textured and not jobProp and string.sub(assetName, 1, 4) ~= "cc0_" then
 					local meshName = (assetName .. "_" .. part.Name):lower()
 					local armor = meshName:find("pauldron", 1, true) or meshName:find("plate", 1, true)
@@ -2729,10 +2752,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					-- 기존 장신구·헤어 원본의 명시적 재질과 광택은 보존하고 수입 기본 플라스틱만 복원한다.
 					local recoverMaterial = part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic
 					if recoverMaterial then
-						part.Material = if armor or badge or (pearl and not pearlWhite) then Enum.Material.Metal
-							elseif hair or pearlWhite then Enum.Material.SmoothPlastic
-							elseif hood or tunic or ribbon or headwear then Enum.Material.Fabric
-							else Enum.Material.Leather
+						local name = part.Name:lower()
+						local leather = name:find("leather", 1, true) or name:find("boot", 1, true) or name:find("shoe", 1, true)
+						local cloth = name:find("cotton", 1, true) or name:find("linen", 1, true) or name:find("cloth", 1, true)
+						if armor or badge or (pearl and not pearlWhite) then part.Material = Enum.Material.Metal
+						elseif hair or pearlWhite then part.Material = Enum.Material.SmoothPlastic
+						elseif leather then part.Material = Enum.Material.Leather
+						elseif hood or ribbon or headwear or cloth or (tunic and not modular) then part.Material = Enum.Material.Fabric end
+						-- 혼합 UV 원본의 팔·다리·신발을 일괄 천/가죽으로 재분류하지 않는다.
 					end
 					local tint = if armor then Color3.fromRGB(108, 117, 124)
 						elseif badge then Color3.fromRGB(188, 151, 80)
@@ -2754,7 +2781,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					if npcOutfit and explicitHairFiber and hair then
 						local hairTint = model:GetAttribute("NpcHairTint")
 						if typeof(hairTint) == "Color3" then part.Color = hairTint:Lerp(Color3.new(1, 1, 1), 0.12) end
-					elseif faded or (npcOutfit and not hair and (ribbon or headwear)) then
+					elseif (faded and not modular) or (npcOutfit and not hair and (ribbon or headwear)) then
 						part.Color = part.Color:Lerp(tint,
 							if hair and faded then 0.90
 							elseif ribbon or headwear then 0.38 else 0.78)
