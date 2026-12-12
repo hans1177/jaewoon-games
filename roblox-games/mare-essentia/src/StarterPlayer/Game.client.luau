@@ -3305,10 +3305,10 @@ do
 			heading(left, "지금 할 일", "nextstep", 1)
 			mkLabel(left, if q then q.name else featured.text, 23, COLORS.ink, true, 2)
 			if q then mkLabel(left, featured.text, 16, COLORS.ink, false, 3) end
-			local detail = table.concat({ featured.progress or "", featured.block or featured.why or "" }, "\n")
+			local detail = table.concat({ featured.progress or "", featured.why or "" }, "\n")
 			if detail:match("%S") then mkLabel(left, detail, 14, COLORS.muted, false, 4) end
-			local caption = if featured.tab == "explore" and featured.siteId then "탐험 위치 보기"
-				elseif featured.tab == "route" and featured.portId then "목적지 항로 보기" else "목표로 이동"
+			if featured.block then mkLabel(left, "먼저 해결 · " .. featured.block, 15, H.TONE.bad, true, 4) end
+			local caption = H.guideActionLabel(featured)
 			local go = mkButton(left, caption, COLORS.green, UDim2.new(1, 0, 0, 46),
 				function() close(); H.goAdvice(featured.tab, featured) end, true)
 			go.LayoutOrder = 5
@@ -3375,7 +3375,7 @@ do
 			local ratio = if q and (q.amount or 0) > 0 then math.clamp((q.progress or 0) / q.amount, 0, 1) else nil
 			local details = (nextStep.progress or "") .. (if nextStep.block then "\n막힌 조건 · " .. nextStep.block else "")
 			local card = goal(nextStep.text, if details ~= "" then details else nextStep.why, ratio, if nextStep.block then COLORS.red else COLORS.green)
-			local go = mkButton(card, "목표로 이동", COLORS.green, UDim2.new(1, 0, 0, 48), function() close(); H.goAdvice(nextStep.tab, nextStep) end, true)
+			local go = mkButton(card, H.guideActionLabel(nextStep), COLORS.green, UDim2.new(1, 0, 0, 48), function() close(); H.goAdvice(nextStep.tab, nextStep) end, true)
 			go.LayoutOrder = 4
 			todo += 1
 			local alt = nextStep.alternative
@@ -3476,7 +3476,7 @@ do
 				knowledge.LayoutOrder = 5
 			end
 			if step then
-				local action = mkButton(card, if progress >= amount and amount > 0 then "수령 화면 보기" else "이 의뢰 이어가기",
+				local action = mkButton(card, if progress >= amount and amount > 0 then "수령 화면 보기" else H.guideActionLabel(step),
 					COLORS.green, UDim2.new(1, 0, 0, 46), function() close(); H.goAdvice(step.tab, step) end, true)
 				action.LayoutOrder = 4
 			end
@@ -15665,10 +15665,19 @@ do
 				if best then
 					step.text, step.tab, step.portId, step.page = best.name .. " 조선소에서 완전 수리하기", "route", best.id, nil
 					step.why = "현재 항구는 응급 수리만 가능 · 선체 최대 내구도 필요"
+					if not bestReady then
+						local supplies = math.max(0, (best.supplies or 0) - (ship.supplies or 0))
+						local coal = math.max(0, (best.coal or 0) - (ship.coal or 0))
+						step.block = string.format("조선항까지 보급품 %d개 · 석탄 %d개 부족", supplies, coal)
+					end
 				else
 					step.text, step.tab, step.page = "해도에서 조선항 찾기", "map", nil
 					step.block = "현재 개방된 조선항 항로 없음 · 항해 조건 확인"
 				end
+			elseif pick.kind == "starter_supply" then
+				local missing = math.max(0, (pick.amount or 0) - (ship.supplies or 0))
+				step.text = string.format("보급품 %d개 채우기", missing)
+				step.why = string.format("현재 %d개 · 목표 %d개", ship.supplies or 0, pick.amount or 0)
 			elseif pick.kind == "starter_deck" then
 				step.deck = true
 			elseif pick.kind == "starter_practice" or pick.id == "intro_card_3" then
@@ -16306,7 +16315,7 @@ do
 				warning.Size = UDim2.new(1, 0, 0, 0)
 			end
 			if actionTab then
-				local go = mkButton(card, "▶ 지금 할 일로 가기", COLORS.green, UDim2.new(1, 0, 0, 44), function()
+				local go = mkButton(card, H.guideActionLabel(step), COLORS.green, UDim2.new(1, 0, 0, 44), function()
 					local latest = H.nextStep(q.id)
 					if latest then H.goAdvice(latest.tab, latest) end
 				end, true)
@@ -26390,7 +26399,7 @@ function H.openCabin()
 			hint.Position, hint.Size = UDim2.fromOffset(10, headerHeight), UDim2.new(1, if confirmedSeat then -162 else -20, 0, 46)
 			hint.AutomaticSize, hint.TextWrapped = Enum.AutomaticSize.None, true
 			if confirmedSeat then
-				local btn = mkButton(top, "이 배치로 출항", COLORS.green, UDim2.fromOffset(144, 44), function()
+				local btn = mkButton(top, "이 배치로 완료", COLORS.green, UDim2.fromOffset(144, 44), function()
 					local response = call("ConfirmFirstStation", { companionId = confirmedSeat.seatId, station = confirmedSeat.id })
 					if response and response.ok then close() end
 				end, true)
@@ -26886,6 +26895,22 @@ function H.openCabin()
 	end)
 	H.cabinRefresh = build
 	build()
+end
+
+-- 길잡이는 목적지만 아니라 다음에 열릴 조작 화면을 버튼에 표시한다.
+function H.guideActionLabel(step)
+	local tab, quest = step.tab, step.quest
+	if quest then
+		if (quest.progress or 0) >= (quest.amount or math.huge) then return "보상 화면 열기" end
+		if quest.id == "intro_tavern_2" then return "선내 배치창 열기" end
+		if quest.kind == "starter_supply" then return "보급 창 열기" end
+	end
+	if step.deck then return "덱 편집 열기" end
+	if step.cardBattle then return "카드 대결 창 열기" end
+	if tab == "route" and step.portId then return "목적지 항로 보기" end
+	if tab == "explore" and step.siteId then return "탐험 위치 보기" end
+	if tab == "trade" and step.goodId then return "교역품 확인" end
+	return "목표로 이동"
 end
 
 -- [방문 단일화] 조언 바로가기도 주점과 같은 시설 책을 연다.
