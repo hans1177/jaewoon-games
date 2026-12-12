@@ -119,8 +119,8 @@ function J.collect(ctx,view)
 		row.status=if complete then "done" elseif firstLive then "active" elseif firstOpen then "available" else "clue"
 		row.next=if complete then lastDone or row.nodes[#row.nodes] else firstLive or firstOpen or firstClue or row.nodes[1]
 		row.byId,row.edges,row.total,row.progress=by,row.edges or linear(row.nodes),total,nDone
-		row.here=row.next.portId~=nil and here==row.next.portId
-		if row.status=="done" and not row.next.portId then row.here=false end
+		local actionPort=row.next.fromPortId or row.next.portId
+		row.here=actionPort~=nil and here==actionPort and row.next.status~="clue"
 		table.insert(out,row)
 	end
 
@@ -186,7 +186,7 @@ function J.collect(ctx,view)
 			if k=="Voyage" and from and at then n.goal=from.name.."에서 "..at.name.."까지 항해"
 			elseif k=="Cargo" and goodDef and at then n.goal=at.name.."에서 "..goodDef.name.." "..route.qty.."개 제출"
 			elseif k=="Ground" then n.goal=site and (site.name.." 현장 조사") or nil; n.place=site and site.name
-			elseif k=="Naval" then n.goal=route.enemy and (route.enemy.." 격파") or nil
+			elseif k=="Naval" then n.goal=route.enemy and (if route.hunt=="escort" then route.enemy.." 완료" else route.enemy.." 격파") or nil
 			elseif k=="Duel" and at then n.goal=at.name.."에서 진영 카드 대결 승리" end
 			if i==#steps then n.battle,n.chest=route.reward,route.id end
 			table.insert(ns,n)
