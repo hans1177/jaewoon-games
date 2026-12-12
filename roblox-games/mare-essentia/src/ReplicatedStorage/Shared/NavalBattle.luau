@@ -17,6 +17,7 @@ local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local CardTheme = require(script.Parent:WaitForChild("CardTheme"))
 local CardSymbols = require(script.Parent:WaitForChild("CardSymbols"))
 local Combat = require(script.Parent:WaitForChild("Combat"))
+local playNavalSupportShipVFX = require(script.Parent:WaitForChild("NavalSupportShipVFX")).new(RunService, Vector3, CFrame, Color3, Enum, Instance)
 local BossDefs = require(script.Parent:WaitForChild("Bosses"))
 local SeaAreas = require(script.Parent:WaitForChild("SeaAreas"))
 
@@ -1318,6 +1319,14 @@ function NavalBattle.play(opts)
 		* (1 + (opts.sim and opts.sim.me.duty and opts.sim.me.duty.speed or 0))
 	local cannon = NC[SHIP_CANNON[opts.shipId or ""] or "demi"]
 	local me = newShip(PLAYER_SHIP[opts.shipId] or "ship-medium", myLen, Vector3.new(-80, 0, 50), 0, nil, opts.shipId, nil, opts.shipRefit)
+	me.supportCue = function(field, confirmedReceipt)
+		if opts.cardOnly then return end
+		if not confirmedReceipt then
+			local duty = opts.sim and opts.sim.me.duty
+			if not duty or type(duty[field]) ~= "number" or duty[field] <= 0 then return end
+		end
+		pcall(playNavalSupportShipVFX, folder, me, field, MOBILE_VFX)
+	end
 	if opts.shipRefit and opts.shipId then
 		ShipDefs.applyRefitAppearance(me.model, opts.shipId, opts.shipRefit.cannonId, opts.shipRefit.plating, Color3.fromRGB)
 		require(script.Parent.Flags).applySailDesign(me.model, opts.shipId, opts.shipRefit.sailDesign, ShipDefs, AssetIds)
@@ -2067,6 +2076,7 @@ function NavalBattle.play(opts)
 					local lines = { repair = "선체를 고쳤소!", medic = "부상자를 치료했어요!", morale = "용기를 잃지 마세요!", supplies = "비상 보급품을 나눴소!" }
 					for _, receipt in receipts do
 						if gui.Parent and lines[receipt.field] and type(receipt.amount) == "number" and receipt.amount > 0 then
+							me.supportCue(receipt.field, true)
 							navalSay("settled_" .. receipt.field, lines[receipt.field], os.clock(), receipt.field, receipt)
 							task.wait(2.2)
 						end
@@ -7309,7 +7319,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					for _, sk in SKILLS do
 						skillReady[sk.id] = math.max(now, skillReady[sk.id] - 5)
 					end
-					popText("기력 보급! 재사용 -5초", Color3.fromRGB(135, 247, 231))
+					me.supportCue("energy", true) -- real buoy pickup, not a companion activation
 					Sfx.play("sfx_card_ring", 0.54, 1.32, "sfx_bell")
 					FX.burst(ORIGIN + item.pos + Vector3.new(0, 3, 0), nil, {
 						{ tex = "spark", c0 = Color3.fromRGB(145, 247, 250), c1 = Color3.fromRGB(240, 255, 255),
@@ -7928,6 +7938,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 		if toPlayer then
 			navalSay("duty_pump", "충격을 분산시키겠소!", os.clock(), "pump")
+			do
+				local reduction = opts.sim.me.pumpReduction or 0
+				local assignedPump = (opts.sim.me.duty or {}).pump or 0
+				if assignedPump > 0 and math.clamp(reduction, 0, 0.8) > math.clamp(reduction - assignedPump, 0, 0.8) then
+					me.supportCue("pump")
+				end
+			end
 			amount = amount * (1 - math.clamp(opts.sim.me.pumpReduction or 0, 0, 0.8))
 			rt.meHull = math.max(0, rt.meHull - amount)
 			rt.meCrew = math.max(1, rt.meCrew - amount * 0.06)
@@ -7970,6 +7987,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		fb.hull, fb.crew = math.max(1, rt.foeHull), math.max(1, math.floor(rt.foeCrew))
 		local seed = math.random(1, 2000000000)
 		local r2 = Combat.board(fa, fb, seed)
+		me.supportCue("melee")
 		local board = { seed = seed, meCrew = fa.crew, foeCrew = fb.crew }
 		rt.meCrew, rt.foeCrew = r2.a.crew, r2.b.crew
 		if r2.winner == "a" then
@@ -8049,6 +8067,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if now < (me.bossSlowUntil or 0) then me.speed *= 0.65 end
 			if cardBusy then me.speed = 0 end
 			me.pos += forward(me.theta) * me.speed * dt
+			if RT and phase == "duel" and me.speed > 0 and dt > 0 then me.supportCue("speed") end
 			if rt and not rt.ended and now < (me.bossPullUntil or 0) then
 				local pull = foe.pos - me.pos
 				if pull.Magnitude > 40 then me.pos += pull.Unit * math.min(8 * dt, pull.Magnitude - 40) end
@@ -8212,6 +8231,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 										shake = 1.2
 										rt.hits += 1
 										navalSay("duty_gunner", "조준 완료, 명중이다!", os.clock(), "cannon")
+										if base * acc > 0 then me.supportCue("cannon") end
 										rtDamage(false, base * acc)
 									end, cannon, function()
 										return not rt.ended and os.clock() >= (foe.bossDiveUntil or 0) and os.clock() >= (foe.bossPhaseUntil or 0) and (foe.pos - lead).Magnitude < 26
