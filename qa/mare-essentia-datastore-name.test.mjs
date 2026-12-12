@@ -5437,12 +5437,12 @@ test('Mare naval fleet wake shares weather and alternation without changing part
 test('Mare card guidance and temporary advice share a reserved non-overlapping slot',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const cards=naval.slice(naval.indexOf('local function startBoarding('),naval.indexOf('-- 적 포탄 낙하 경고'));
-  for(const token of ['local guidanceSize = if opts.cardOnly then UDim2.new(if landscapeCards then 0.70 else 0.64, 0, duelLayout.boardEnd * 0.08, -math.round((duelLayout.top + 4) * 0.08))','duelLayout.boardEnd * 0.459','local laneTop = ({ 0, 0.222, 0.558, 0.780 })[k]','rf.Size = UDim2.fromScale(1, 0.218)','top = 48, boardEnd = 0.690','top = 48, boardEnd = 0.720','summary.Size = UDim2.new(0.92, if compactCards then -100 else -116, 1, 0)','menuBtn.Position = UDim2.new(0.98, if compactCards then -96 else -112, 0, 2)','info.Size = guidanceSize','adviceTag.Position = info.Position','adviceTag.Size = guidanceSize','adviceTag.BackgroundTransparency = 0','adviceTag.Visible = false','seconds or 7','adviceToken == mine and adviceTag.Parent and info.Parent']) assert.ok(cards.includes(token),token);
+  for(const token of ['local guidanceSize = if opts.cardOnly then UDim2.new(if landscapeCards then 0.70 else 0.64, 0, duelLayout.boardEnd * 0.08, -math.round((duelLayout.top + 4) * 0.08))','duelLayout.boardEnd * 0.459','local laneTop = ({ 0, 0.222, 0.558, 0.780 })[k]','rf.Size = UDim2.fromScale(1, 0.218)','top = 48, boardEnd = if opts.cardOnly then 0.625 else 0.690','top = 48, boardEnd = if opts.cardOnly then 0.615 else 0.720','summary.Size = UDim2.new(0.92, if compactCards then -100 else -116, 1, 0)','menuBtn.Position = UDim2.new(0.98, if compactCards then -96 else -112, 0, 2)','info.Size = guidanceSize','adviceTag.Position = info.Position','adviceTag.Size = guidanceSize','adviceTag.BackgroundTransparency = 0','adviceTag.Visible = false','seconds or 7','adviceToken == mine and adviceTag.Parent and info.Parent']) assert.ok(cards.includes(token),token);
   assert.match(cards,/adviceTag\.Text = text\s+info\.Visible = false\s+adviceTag\.Visible = true/);
   assert.match(cards,/adviceTag\.Visible = false\s+info\.Visible = true/);
   for(const [width,height] of [[320,540],[360,780],[520,280],[667,320],[832,384],[720,480],[1280,720]]) {
     const compact=width<720 || width<height || height<480;
-    const button=compact?96:112, boardEnd=compact?0.690:0.720, top=48;
+    const button=compact?96:112, boardEnd=compact?0.625:0.615, top=48;
     const right=width*0.02+width*0.96-(button+4), menuLeft=width*0.98-button;
     assert.ok(right<menuLeft && right>width*0.02);
     assert.ok(2+44<=top);
