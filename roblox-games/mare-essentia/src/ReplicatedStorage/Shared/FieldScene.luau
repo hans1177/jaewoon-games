@@ -824,7 +824,8 @@ local function placeModel(parent, kind, asset, bottom, desired, solid, tintOverr
 			end
 		end
 		local b = Vector3.new(center.Position.X,
-			if visibleBottomY < math.huge then visibleBottomY else center.Position.Y - size.Y / 2, center.Position.Z)
+			if visibleBottomY < math.huge then visibleBottomY else center.Position.Y - (math.abs(center.RightVector.Y) * size.X
+				+ math.abs(center.UpVector.Y) * size.Y + math.abs(center.LookVector.Y) * size.Z) * 0.5, center.Position.Z)
 		m:PivotTo(CFrame.new(bottom - b) * m:GetPivot())
 		if kind == "People" then
 			Pose.relaxArms(m)
@@ -2269,22 +2270,57 @@ function FieldScene.start(opts)
 		if entry[7] and entry[7] ~= 0 then
 			m:PivotTo(CFrame.new(pos) * CFrame.Angles(0, math.rad(entry[7]), 0) * CFrame.new(-pos) * m:GetPivot())
 		end
-		-- 독립 건축물과 전용 원경은 중심점뿐 아니라 실제 폭의 지면도 확인한다.
-		-- 층별 조립물과 조사/전투 판정은 건드리지 않고 기존 모델 전체를 수직 보정한다.
-		if entry.briefBackdrop or (entry.landmark and (entry[1] == "Town" or entry[1] == "Castle")) then
+		-- 독립 건축물과 전용 원경은 전체 바닥의 높낮이를 비교해 평탄한 접지 위치를 선택한다.
+		-- 항구 실루엣의 층별 조립물은 기존 공통 기준 높이를 그대로 유지한다.
+		if entry.briefBackdrop or ((entry.landmark or entry.horizonStandalone) and (entry[1] == "Town" or entry[1] == "Castle")) then
 			local box, size = m:GetBoundingBox()
-			local extentX = (math.abs(box.RightVector.X) * size.X + math.abs(box.UpVector.X) * size.Y + math.abs(box.LookVector.X) * size.Z) * 0.42
-			local extentZ = (math.abs(box.RightVector.Z) * size.X + math.abs(box.UpVector.Z) * size.Y + math.abs(box.LookVector.Z) * size.Z) * 0.42
-			local surfaceY = pos.Y
-			for _, offset in { Vector3.new(-extentX, 0, -extentZ), Vector3.new(extentX, 0, -extentZ),
-				Vector3.new(-extentX, 0, extentZ), Vector3.new(extentX, 0, extentZ),
-				Vector3.new(-extentX, 0, 0), Vector3.new(extentX, 0, 0), Vector3.new(0, 0, -extentZ), Vector3.new(0, 0, extentZ) } do
-				local point = Vector3.new(box.Position.X, ORIGIN.Y + 100, box.Position.Z) + offset
-				local hit = workspace:Raycast(point, Vector3.new(0, -140, 0), groundRay)
-				if hit then surfaceY = math.max(surfaceY, hit.Position.Y) end
+			local extentX = (math.abs(box.RightVector.X) * size.X + math.abs(box.UpVector.X) * size.Y + math.abs(box.LookVector.X) * size.Z) * 0.5
+			local extentZ = (math.abs(box.RightVector.Z) * size.X + math.abs(box.UpVector.Z) * size.Y + math.abs(box.LookVector.Z) * size.Z) * 0.5
+			local step = math.clamp(math.max(extentX, extentZ) * 0.75, 6, 20)
+			local bestOffset, bestY, bestScore = Vector3.zero, pos.Y, math.huge
+			-- 중앙과 외곽 8곳 모두 실제 지면이 있는 위치만 후보로 삼는다.
+			-- 전투 중앙 통로, 해안 수면, 기존 전투 경계와 원경 좌우 분리를 보존한다.
+			for _, radius in { 0, step, step * 2 } do
+				for _, direction in { Vector3.zero, Vector3.new(0, 0, -1), Vector3.new(0, 0, 1),
+					Vector3.new(-1, 0, 0), Vector3.new(1, 0, 0),
+					Vector3.new(-1, 0, -1), Vector3.new(1, 0, -1), Vector3.new(-1, 0, 1), Vector3.new(1, 0, 1) } do
+					if (radius == 0) ~= (direction == Vector3.zero) then continue end
+					local shift = direction * radius
+					local center = box.Position + shift
+					local x, z = center.X - ORIGIN.X, center.Z - ORIGIN.Z
+					local originalX = box.Position.X - ORIGIN.X
+					if math.abs(x) + extentX > half then continue end
+					if entry.horizon then
+						if z + extentZ > -half or z - extentZ < ground.Position.Z - ground.Size.Z * 0.5 - ORIGIN.Z then continue end
+						if math.abs(originalX) > 12 and (x * originalX <= 0 or math.abs(x) < math.min(12, math.abs(originalX))) then continue end
+					else
+						if math.abs(z) + extentZ > half - 3 then continue end
+						if radius > 0 and math.abs(originalX) > half * 0.25
+							and (x * originalX <= 0 or math.abs(x) - extentX < half * 0.19) then continue end
+					end
+					local lowY, highY = math.huge, -math.huge
+					local supported = true
+					for _, ix in { -1, 0, 1 } do
+						for _, iz in { -1, 0, 1 } do
+							local point = Vector3.new(center.X + ix * extentX, ORIGIN.Y + 100, center.Z + iz * extentZ)
+							local hit = workspace:Raycast(point, Vector3.new(0, -140, 0), groundRay)
+							if not hit then supported = false; break end
+							lowY, highY = math.min(lowY, hit.Position.Y), math.max(highY, hit.Position.Y)
+						end
+						if not supported then break end
+					end
+					if supported then
+						local score = (highY - lowY) + shift.Magnitude * 0.035
+						if score < bestScore then
+							bestOffset, bestY, bestScore = shift, highY, score
+						end
+					end
+				end
+				-- 원래 자리가 충분히 평탄하면 불필요한 이동과 추가 지면 탐색을 하지 않는다.
+				if bestScore <= 0.4 then break end
 			end
-			if surfaceY > pos.Y + 0.05 then
-				m:PivotTo(m:GetPivot() + Vector3.new(0, surfaceY - pos.Y, 0))
+			if bestScore < math.huge then
+				m:PivotTo(m:GetPivot() + bestOffset + Vector3.new(0, bestY - pos.Y, 0))
 			end
 		end
 		-- 모든 승인된 필드 장식은 무기로 타격 가능. 큰 랜드마크는 시각 반응만 하고 영구 파괴하지 않는다.
@@ -3349,7 +3385,7 @@ function FieldScene.start(opts)
 		if AssetIds["Town/" .. original] then
 			local entry = { "Town", original, 40, nil, nil, false }
 			entry.position = ORIGIN + Vector3.new(horizonShift, 0, horizonZ)
-			entry.band, entry.horizon = "far", true
+			entry.band, entry.horizon, entry.horizonStandalone = "far", true, true
 			stageFeature(entry)
 			folder:SetAttribute("FieldHorizonSource", "registered-port-original")
 		elseif type(signature) == "table" and not folder:GetAttribute("FieldPacificSurvey") then
