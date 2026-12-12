@@ -157,16 +157,10 @@ return function(D, S)
 		end)
 		for _, row in eligible do
 			local route = row.route
-			local quest = route.completionQuest
-			-- 상위 기존 의뢰는 원본 수락 성공과 서신 기록을 같은 서버 턴에 처리한다.
-			-- 진행 한도 또는 원래 조건 때문에 못 받으면 서신을 만들지 않고 다른 후보를 살핀다.
-			if quest and not state.quests.active[quest.id] then
-				local accepted = S.Quest.handlers.Accept(state, { questId = quest.id })
-				if not accepted then continue end
-			end
+			-- 같은 저장에 우편과 열린 연구 기록을 같이 쓴다. 여기서 추적·수락·완료·보상은 하지 않는다.
 			list[route.id] = { day = state.day, cards = row.count, first = next(list) == nil, started = true }
 			state._scholarMailDirty = true
-			return route.scholar.name .. "의 연구 의뢰가 시작됐어요. 우편에 연구 안내가 도착했습니다."
+			return route.scholar.name .. "의 연구 이야기가 열렸어요. 우편에 연구 안내가 도착했습니다."
 		end
 		return nil
 	end

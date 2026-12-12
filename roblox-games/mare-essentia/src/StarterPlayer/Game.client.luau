@@ -11203,7 +11203,7 @@ function H.renderSystemMail(documents)
 			if d.kind == "scholar" then
 				local tier = if d.tier == "master" then "상위" elseif d.tier == "study" then "심화" else "입문"
 				caption ..= string.format(" · %s / %s\n보유 %d장 · 필요 %d장 · %s", tier, d.discipline, d.cards, d.need,
-					if d.completed then "연구 완료" elseif d.started then "진행 중" elseif d.read then "읽음" else "새 편지")
+					if d.completed then "연구 완료" elseif d.started then "이야기 열림" elseif d.read then "읽음" else "새 편지")
 			end
 			return mkRow(content, d.subject, caption, { { text = if d.read then "다시 읽기" else "문서 열기", color = COLORS.blue,
 				onClick = function() H.mailDocumentActions[d.kind](d) end } }, 100)
@@ -11220,9 +11220,9 @@ function H.renderSystemMail(documents)
 						openTab("map", "chart")
 					end)
 				elseif d.tier == "master" then
-					button("진행 중인 연구 의뢰 보기", function()
-						H.questDetailId = d.questId
-						openTab("quest", nil, nil, "active", true)
+					button("기존 연구 일지 보기", function()
+						H.questDetailId = if d.questActive then d.questId else nil
+						openTab("quest", nil, nil, if d.questActive then "active" else "auto", true)
 					end)
 				elseif (not d.hasReport or d.targetFound) and d.studyAvailable then
 					button(if d.targetFound then "연구 결과 보고" else d.discipline .. " 지식 보고", function()
@@ -15753,7 +15753,7 @@ do
 						-- [연출씬] 목적지 항로·분위기·길이·수락 도장
 						portId = sc.portId, mood = sc.mood, long = sc.long == true, questKind = sc.kind,
 						lines = if isChron then sc.lines else sentences(tostring(sc.text or "")),
-						choices = { { text = if firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "의뢰 확인" elseif isTurning then "계속" else "일지에 기록", index = 1 } },
+						choices = { { text = if sc.scholarMail then "이야기 확인" elseif firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "의뢰 확인" elseif isTurning then "계속" else "일지에 기록", index = 1 } },
 						submit = function()
 							if sc.scholarMail then
 								task.defer(function() call("ScholarResearchSceneSeen", { id = sc.scholarMail }) end)
