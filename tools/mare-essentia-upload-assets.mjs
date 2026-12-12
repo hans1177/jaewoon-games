@@ -2327,6 +2327,7 @@ const residentRepairHolds = new Map();
 // SVG·파츠·시트·미리보기로 등록하지 않으며 검수 증빙/원본 해시가 다르면 업로드 전에 중단한다.
 const cardApprovalDocument = modelsOnly ? {} : JSON.parse(await fs.readFile(ROOT + '/assets/APPROVED_IMAGES.json', 'utf8'));
 const modelOriginals = cardApprovalDocument.modelOriginals || {};
+const transparentKnowledge = cardApprovalDocument.transparentKnowledgeReplacements || {};
 if (typeof modelOriginals !== 'object' || Array.isArray(modelOriginals)) throw new Error('MODEL_ORIGINAL_REVIEW_MAP_INVALID');
 if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries(modelOriginals)) {
   const match = /^CardArt\/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9]))$/.exec(id);
@@ -2623,6 +2624,8 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     const ext = compressedGlb ? '.glb' : path.extname(f).toLowerCase();
     const name = compressedGlb ? path.basename(f, '.glb.gz') : path.basename(f, ext);
     const sourceFileName = compressedGlb ? f.slice(0, -3) : f;
+    // Leave the old JPEG in the repository; plan only the reviewed replacement for opted-in knowledge IDs.
+    if (kind === 'CardArt' && transparentKnowledge['CardArt/' + name] && ext !== '.png') continue;
     const ownerApprovedMonsterHashes = {
       "boss_g42.glb": "475c752998ed6b5ee82a7875b2bd69c4f60192d0209ffc44269087be0a62c25f",
       "boss_g16.glb": "d98ba40a4ecb94e3576c68fc21c6d61faf2a209d5b4a121fe2253d820baf83e7",
@@ -3631,6 +3634,32 @@ async function registerPlannedItem(item) {
       previousTypeAssets.set(id, {...old});
       delete registry.assets[id];
       console.log('GOODS_APPROVED_SOURCE_CHANGED_REUPLOAD', id);
+    }
+  }
+  // Reviewed transparent encyclopedia originals only. On upload/permission failure restore the prior registry row.
+  const transparentReview = item.kind === 'CardArt' && transparentKnowledge[id];
+  if (transparentReview) {
+    if (!/^(?:geo_pirate_waters|relic_ship_log|nav_portolan|zoo_surinam_insects|ast_halley_prediction|phy_lens_grinding|bot_systema_naturae|che_air_pump|phy_safety_valve|bot_herbarium|relic_lostchart)$/.test(item.name)
+      || item.ext !== '.png' || originalBytes.length < 33
+      || !originalBytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
+      || originalBytes.toString('ascii',12,16) !== 'IHDR' || originalBytes[24] !== 8 || originalBytes[25] !== 6
+      || originalBytes.readUInt32BE(16) * 10 !== originalBytes.readUInt32BE(20) * 7
+      || transparentReview.sourceSha256 !== sourceSha256 || approvedImages[id] !== sourceSha256
+      || transparentReview.reviewer !== 'VIBE_AGENT_VISUAL_REVIEW') {
+      failures.push(id + ': TRANSPARENT_KNOWLEDGE_REVIEW_INVALID');
+      return;
+    }
+    const old = registry.assets[id];
+    if (old?.assetId && old.sourceSha256 !== sourceSha256) {
+      if (old.assetType !== 'Image' || old.usePermissionGranted !== true
+        || String(old.assetId) !== String(transparentReview.replacesAssetId)
+        || !old.sourceSha256 || old.sourceSha256 !== transparentReview.replacesSha256) {
+        failures.push(id + ': TRANSPARENT_KNOWLEDGE_PREVIOUS_ID_MISMATCH');
+        return;
+      }
+      previousTypeAssets.set(id, {...old});
+      delete registry.assets[id];
+      console.log('APPROVED_TRANSPARENT_KNOWLEDGE_REUPLOAD', id);
     }
   }
   // [카드 원화 해시] 카드 ID는 그대로 유지하며, 승인받은 지역 원화만 교체한다. 미승인 이미지는 기존 등록 ID를 보존한다.
