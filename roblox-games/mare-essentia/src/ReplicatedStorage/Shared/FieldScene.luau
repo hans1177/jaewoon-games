@@ -176,6 +176,46 @@ function FieldScene.enemyStepPhase(phase)
 	return t * t * (3 - 2 * t)
 end
 
+-- [무기 외형] 이 프로젝트의 승인된 실제 개선 메시만 종류별로 연결한다.
+-- 좌표는 각 원본 메시에 있는 손잡이 중심을 장착용 경계 상자 비율로 옮긴 값이다.
+-- 대포/총/석궁/폭탄처럼 별도 고증 원본이 있는 품목은 기존 실물을 먼저 쓴다.
+local FIELD_WEAPON_DESIGNS = {
+	["weapon-sword"] = { id = 76441727260009, first = true, grip = {-0.008, -0.388, 0.006} },
+	["weapon-cutlass"] = { id = 136266459163268, first = true, grip = {-0.038, -0.365, 0.006} },
+	["weapon-dagger"] = { id = 73861965580273, first = true, grip = {-0.008, -0.307, 0.006} },
+	["weapon-axe"] = { id = 112570127402220, first = true, grip = {0.351, -0.380, -0.074} },
+	["weapon-doubleaxe"] = { id = 120660484266160, first = true, grip = {0, -0.383, -0.077} },
+	["weapon-spear"] = { id = 98179042737372, first = true, grip = {0.325, -0.268, 0.005} },
+	["weapon-hammer"] = { id = 131269434002908, first = true, grip = {0.007, -0.380, -0.036} },
+	["weapon-mace"] = { id = 94030049408303, first = true, grip = {0, -0.346, 0} },
+	["weapon-bow"] = { id = 88240376038575, first = true, grip = {0, 0, -0.249} },
+	["weapon-crossbow"] = { id = 121867860454826, grip = {0, -0.311, -0.1} },
+	["weapon-flintlock-pistol"] = { id = 106619185439913, grip = {-0.352, -0.331, -0.022} },
+	["weapon-flintlock-musket"] = { id = 100040491980642, grip = {0.02, -0.226, -0.04} },
+	["weapon-pirate-pistol"] = { id = 82748334601561, grip = {-0.294, -0.377, -0.032} },
+	["weapon-bomb"] = { id = 76710464308762, grip = {0, 0, 0} },
+	["weapon-knuckle"] = { id = 80422509107869, first = true },
+}
+
+local function fieldWeaponTemplate(assetGroup, assetKind, modelName, shield)
+	if not assetGroup or not modelName then return nil end
+	local registeredId = AssetIds[assetKind .. "/" .. modelName]
+	local tpl = registeredId and assetGroup:FindFirstChild(modelName)
+	local ready = tpl and tpl:IsA("Model") and tpl:FindFirstChildWhichIsA("BasePart", true)
+	local design = assetKind == "Relics" and not shield and FIELD_WEAPON_DESIGNS[modelName]
+	if design then
+		local conceptName = modelName .. "-concept"
+		local conceptId = AssetIds["Relics/" .. conceptName]
+		local concept = conceptId == design.id and assetGroup:FindFirstChild(conceptName)
+		if concept and concept:IsA("Model") and concept:FindFirstChildWhichIsA("MeshPart", true)
+			and (design.first or not ready) then
+			return concept, conceptId, design
+		end
+	end
+	if ready then return tpl, registeredId end
+	return nil
+end
+
 -- [무기 외형] 등록된 실제 3D 메시만 사용한다. 늦게 도착한 모델도 기존 장착 함수로 갱신한다.
 -- 기존 무기·동료 데이터와 무관한 클라이언트 연출만 교체한다. 전투 수치·저장키는 수정하지 않는다.
 -- [실물 장비] 주인공/동료/적이 같은 검증된 Relics 메시를 공유한다. 오른손 무기, 왼손 실제 방패.
@@ -216,14 +256,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 		local hand = item.hand
 		local assetKind = item.kind or "Relics"
 		local assetGroup = if assetKind == "Relics" then group else (lib and lib:FindFirstChild(assetKind))
-		local registeredId = modelName and AssetIds[assetKind .. "/" .. modelName]
-		local tpl = registeredId and assetGroup and assetGroup:FindFirstChild(modelName)
-		local conceptName = assetKind == "Relics" and not item.shield and modelName and modelName .. "-concept"
-		local conceptId = conceptName and AssetIds["Relics/" .. conceptName]
-		local concept = conceptId and assetGroup and assetGroup:FindFirstChild(conceptName)
-		if not registeredId and concept and concept:IsA("Model") and concept:FindFirstChildWhichIsA("BasePart", true) then
-			registeredId, tpl = conceptId, concept
-		end
+		local tpl, registeredId, design = fieldWeaponTemplate(assetGroup, assetKind, modelName, item.shield)
 		if not (hand and hand:IsA("BasePart") and tpl and tpl:IsA("Model")) then
 			complete = false
 			continue
@@ -264,7 +297,8 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					local color = bp.Color
 					local woodTone = color.R > color.G * 1.2 and color.G > color.B * 1.15 and color.R < 0.65
 					local brassTone = color.R > 0.45 and color.R > color.B * 1.35 and color.G > color.B * 1.1
-					local edge = name:find("blade", 1, true) or name:find("edge", 1, true)
+					local authoredSteel = design and name:gsub("[^%w]+", " "):find("beveled game silhouette", 1, true) ~= nil
+					local edge = authoredSteel or name:find("blade", 1, true) or name:find("edge", 1, true)
 						or name:find("sword", 1, true) or name:find("cutlass", 1, true)
 					local iron = name:find("barrel", 1, true) or name:find("lock", 1, true)
 						or name:find("hammer", 1, true) or name:find("muzzle", 1, true)
@@ -279,7 +313,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					local family = weapon.family
 					-- 역할 불명 개량 통합 메시는 원본을 유지한다. 확인된 분리 부위만 복원한다.
 					local knownRole = handle or shaft or stock or edge or iron or guard or stringPart
-					if tpl == concept and not knownRole then continue end
+					if design and not knownRole then continue end
 					local material, tint, reflectance
 					if item.throwable and thrownAsset == "stone" then
 						material, tint, reflectance = Enum.Material.Slate, Color3.fromRGB(111, 106, 100), 0
@@ -303,7 +337,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 						end
 					elseif stringPart then
 						material, tint, reflectance = Enum.Material.Fabric, Color3.fromRGB(186, 167, 131), 0
-					elseif shaft or stock or (woodTone and not guard and not iron) then
+					elseif shaft or stock or (woodTone and not guard and not iron and not authoredSteel) then
 						material, tint, reflectance = Enum.Material.Wood, Color3.fromRGB(116, 84, 52), 0
 					elseif handle then
 						material, tint, reflectance = Enum.Material.Leather, Color3.fromRGB(77, 55, 38), 0
@@ -324,7 +358,8 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					-- 원본에 색이 있으면 최대한 남기고, 색 없는 회백색 메시만 소재에 맞춰 보정한다.
 					local light = math.max(bp.Color.R, bp.Color.G, bp.Color.B)
 					local chroma = light - math.min(bp.Color.R, bp.Color.G, bp.Color.B)
-					local influence = if light >= 0.35 and chroma <= 0.10 and knownRole then 1
+					local influence = if authoredSteel then 0.65
+						elseif light >= 0.35 and chroma <= 0.10 and knownRole then 1
 						elseif light > 0.74 and chroma < 0.12 then 0.58 else 0.08
 					bp.Color = bp.Color:Lerp(tint, influence)
 				end
@@ -405,12 +440,22 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 		local preciseGrip = false
 		local socket = hand:FindFirstChild(if hand == leftHand then "LeftGripAttachment" else "RightGripAttachment")
 		local handGrip = if socket and socket:IsA("Attachment") then socket.WorldCFrame else hand.CFrame
+		local grip = design and design.grip
+		local designGrip = if grip then bb:PointToWorldSpace(Vector3.new(ext.X * grip[1], ext.Y * grip[2], ext.Z * grip[3])) else nil
 		if not item.shield and gripMarker and gripMarker:IsA("Attachment") then
 			held:PivotTo(handGrip * gripMarker.WorldCFrame:ToObjectSpace(held:GetPivot()))
 			preciseGrip = true
 		elseif modelName == "weapon-knuckle" and not item.shield then
 			-- 장착형 너클은 긴 무기의 돌출 위치가 아니라 손 너비에 맞춘다.
 			held:PivotTo(handGrip * bb:ToObjectSpace(held:GetPivot()))
+			preciseGrip = true
+		elseif designGrip and not bowHold and not crossbowHold then
+			local rotation = if item.throwable or weapon.family == "explosive" then CFrame.identity
+				else CFrame.fromRotationBetweenVectors(bb.UpVector, hand.CFrame.LookVector)
+			if weapon.family == "firearm" then
+				rotation = CFrame.fromRotationBetweenVectors(rotation * bb.RightVector, hand.CFrame.UpVector) * rotation
+			end
+			held:PivotTo(CFrame.new(handGrip.Position) * rotation * CFrame.new(-designGrip) * held:GetPivot())
 			preciseGrip = true
 		elseif not item.shield and not bowHold and not crossbowHold then
 			local profile = visualGripProfiles[registeredId]
@@ -437,12 +482,12 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 			forward = if forward.Magnitude > 0.1 then forward.Unit else Vector3.new(0, 0, -1)
 			local sourceAxis = if bowHold then (if ext.X >= ext.Y and ext.X >= ext.Z then bb.RightVector
 				elseif ext.Z >= ext.Y then bb.LookVector else bb.UpVector)
-				else (if ext.Z >= ext.Y then bb.LookVector else bb.RightVector)
+				else (if design then bb.UpVector elseif ext.Z >= ext.Y then bb.LookVector else bb.RightVector)
 			local targetAxis = if bowHold then Vector3.yAxis else forward
 			local rotation = CFrame.fromRotationBetweenVectors(sourceAxis, targetAxis)
 			-- [활 활대 면 / 석궁 상부면] 축을 맞춘 뒤에도 뒤집히지 않게 몸 기준 수평/상부를 정렬한다.
 			local secondary = if bowHold then (if ext.Z >= ext.Y and ext.Z >= ext.X then bb.RightVector else bb.LookVector)
-				else bb.UpVector
+				else (if design then -bb.LookVector else bb.UpVector)
 			local rotated = rotation * secondary
 			local facingPlane = if bowHold then Vector3.new(rotated.X, 0, rotated.Z)
 				else rotated - forward * rotated:Dot(forward)
@@ -451,8 +496,8 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 				rotation = CFrame.fromRotationBetweenVectors(facingPlane.Unit, wanted) * rotation
 			end
 			local profile = visualGripProfiles[registeredId]
-			if profile then
-				local gripPoint = if bowHold then bb.Position
+			if designGrip or profile then
+				local gripPoint = if designGrip then designGrip elseif bowHold then bb.Position
 					else bb:PointToWorldSpace(Vector3.new(0, ext.Y * profile[3], ext.Z * profile[2]))
 				held:PivotTo(CFrame.new(handGrip.Position) * rotation * CFrame.new(-gripPoint) * held:GetPivot())
 			else
@@ -9349,31 +9394,35 @@ function FieldScene.start(opts)
 						task.wait(0.1)
 					end
 					if finished or not folder.Parent or not asset:FindFirstChildWhichIsA("BasePart", true) then return end
-					local character = player.Character
-					if character and character:GetAttribute("WeaponVisualSource") == "asset_pending" then
-						local id = character:GetAttribute("EquippedWeaponId")
-						local shieldName = character:GetAttribute("EquippedShieldModel")
-						if type(id) == "string" then
-							local weapon = Weapons.get(id)
-							if weapon.model == asset.Name or (weapon.model and weapon.model .. "-concept" == asset.Name) or shieldName == asset.Name then
-								FieldScene.equipFieldWeapon(character, weapon, if shieldName ~= "" then shieldName else nil, nil, pl.masteryRank)
-							end
+					-- 등록 원본이 이미 손에 있어도 개선판이 실제 도착하면 정확히 한 번 교체한다.
+					-- 반대로 총·석궁처럼 원본 우선인 품목은 우선 모델이 돌아올 때만 되돌린다.
+					local function refreshWeapon(subject, mastery)
+						if not subject then return end
+						local state = subject:GetAttribute("WeaponVisualSource")
+						if state ~= "asset_pending" and state ~= "registered" then return end
+						local id = subject:GetAttribute("EquippedWeaponId")
+						if type(id) ~= "string" then return end
+						local weapon = Weapons.get(id)
+						local shieldName = subject:GetAttribute("EquippedShieldModel")
+						local thrownName = subject:GetAttribute("EquippedThrownAsset")
+						local weaponArrived = weapon.model == asset.Name or (weapon.model and weapon.model .. "-concept" == asset.Name)
+						local waitingItem = state == "asset_pending" and (shieldName == asset.Name
+							or (asset.Name == "pot" and thrownName == "jar")
+							or ((asset.Name == "weapon-bomb" or asset.Name == "weapon-bomb-concept") and thrownName == "bomb"))
+						if not waitingItem and weaponArrived then
+							local selected = fieldWeaponTemplate(relicGroup, "Relics", weapon.model, false)
+							local held = subject:FindFirstChild("FieldWeapon") or subject:FindFirstChild("FieldSword")
+							waitingItem = selected == asset and (not held
+								or held:GetAttribute("EquippedWeaponAssetKey") ~= "Relics/" .. asset.Name)
+						end
+						if waitingItem then
+							FieldScene.equipFieldWeapon(subject, weapon, if shieldName ~= "" then shieldName else nil,
+								if thrownName ~= "" then thrownName else nil, mastery)
 						end
 					end
+					refreshWeapon(player.Character, pl.masteryRank)
 					for _, characterModel in folder:GetDescendants() do
-						if characterModel:IsA("Model") and characterModel:GetAttribute("WeaponVisualSource") == "asset_pending" then
-							local id = characterModel:GetAttribute("EquippedWeaponId")
-							local shieldName = characterModel:GetAttribute("EquippedShieldModel")
-							local thrownName = characterModel:GetAttribute("EquippedThrownAsset")
-							if type(id) == "string" then
-								local weapon = Weapons.get(id)
-								if weapon.model == asset.Name or (weapon.model and weapon.model .. "-concept" == asset.Name) or shieldName == asset.Name
-									or (asset.Name == "pot" and thrownName == "jar") or (asset.Name == "weapon-bomb" and thrownName == "bomb") then
-									FieldScene.equipFieldWeapon(characterModel, weapon, if shieldName ~= "" then shieldName else nil,
-										if thrownName ~= "" then thrownName else nil)
-								end
-							end
-						end
+						if characterModel:IsA("Model") then refreshWeapon(characterModel, nil) end
 					end
 				end)
 			end))
@@ -13006,38 +13055,11 @@ function FieldScene.start(opts)
 		ultimate.TextSize = if visualMobile then 11 else 13
 		ultimate.TextYAlignment = Enum.TextYAlignment.Bottom
 		ultimate:SetAttribute("SkillFullName", "무기 필살기")
-		do
-			-- 지상기 전용 금빛 섬광. 이전 해전 기술 이미지나 버튼은 겹쳐 만들지 않는다.
+		if ButtonFx then
 			local dial = Instance.new("Frame")
 			dial.Name = "FieldUltimateSigil"
-			dial.AnchorPoint = Vector2.new(0.5, 0.5)
-			dial.Position = UDim2.fromScale(0.5, 0.40)
-			dial.Size = UDim2.fromScale(0.57, 0.57)
-			dial.BackgroundColor3 = Color3.fromRGB(64, 25, 21)
-			dial.BorderSizePixel = 0
-			dial.ZIndex = ultimate.ZIndex + 3
-			dial.Parent = ultimate
-			Instance.new("UICorner", dial).CornerRadius = UDim.new(1, 0)
-			local rim = Instance.new("UIStroke", dial)
-			rim.Color, rim.Thickness = Color3.fromRGB(231, 159, 86), 1.4
-			local function facet(name, x, y, w, h, angle, tint, level)
-				local f = Instance.new("Frame")
-				f.Name, f.AnchorPoint = name, Vector2.new(0.5, 0.5)
-				f.Position, f.Size = UDim2.fromScale(x, y), UDim2.fromScale(w, h)
-				f.Rotation, f.BorderSizePixel, f.BackgroundColor3 = angle, 0, tint
-				f.ZIndex, f.Parent = dial.ZIndex + level, dial
-				return f
-			end
-			local gold = Color3.fromRGB(244, 194, 104)
-			local light = Color3.fromRGB(255, 238, 192)
-			facet("GoldVerticalRay", 0.5, 0.5, 0.15, 0.74, 0, gold, 1)
-			facet("GoldHorizontalRay", 0.5, 0.5, 0.74, 0.15, 0, gold, 1)
-			facet("AmberGem", 0.5, 0.5, 0.30, 0.30, 45, gold, 2)
-			facet("GemCore", 0.5, 0.46, 0.17, 0.17, 45, light, 3)
-			for i = 0, 3 do
-				local a = math.rad(i * 90 + 45)
-				facet("SmallSpark", 0.5 + math.cos(a)*0.33, 0.5 + math.sin(a)*0.33, 0.11, 0.11, 45, light, 2)
-			end
+			ButtonFx.ultimate(ultimate, dial, AssetIds["Menu/field_ultimate"])
+			ButtonFx.ultimateState(ultimate, "charging", 0)
 		end
 		bindPress(ultimate, function()
 			if finished or pl.hp <= 0 or support.ultimate < 100 or os.clock() < support.nextUltimate then return end
@@ -13217,24 +13239,19 @@ function FieldScene.start(opts)
 				member.status:SetAttribute("SupportNextSkill", id or "")
 			end
 			if ButtonFx then
-				if pl.hp <= 0 then ButtonFx.state(ultimate, "locked", "사용 불가")
+				if pl.hp <= 0 then ButtonFx.ultimateState(ultimate, "locked")
 				elseif now < support.nextUltimate then
-					ButtonFx.state(ultimate, "cooldown", "재사용 대기", 1 - (support.nextUltimate - now) / 18)
+					ButtonFx.ultimateState(ultimate, "cooldown", 1 - (support.nextUltimate - now) / 18)
 				elseif support.ultimate < 100 then
-					ButtonFx.state(ultimate, "charging", string.format("필살 %d%%", math.floor(support.ultimate)), support.ultimate / 100)
-				else ButtonFx.state(ultimate, "ready", "필살 가능") end
+					ButtonFx.ultimateState(ultimate, "charging", support.ultimate / 100)
+				else ButtonFx.ultimateState(ultimate, "ready") end
 			else
-				ultimate.Text = if support.ultimate >= 100 and now >= support.nextUltimate then "필살기!" else string.format("필살 %d%%", math.floor(support.ultimate))
+				ultimate.Text = if pl.hp <= 0 then "사용 불가" elseif now < support.nextUltimate then "재사용 대기"
+					elseif support.ultimate >= 100 then "필살 가능" else "필살 충전"
 			end
 			ultimate:SetAttribute("UltimateRank", pl.masteryRank or 1)
 			ultimate:SetAttribute("UltimateGauge", support.ultimate)
 			ultimate:SetAttribute("UltimateReady", support.ultimate >= 100 and now >= support.nextUltimate)
-			local sigil = ultimate:FindFirstChild("FieldUltimateSigil")
-			if sigil then
-				sigil.BackgroundColor3 = if ultimate:GetAttribute("UltimateReady") then Color3.fromRGB(165, 68, 25) else Color3.fromRGB(64, 25, 21)
-				local rim = ultimate:FindFirstChildOfClass("UIStroke")
-				rim.Color = if ultimate:GetAttribute("UltimateReady") then Color3.fromRGB(255, 230, 142) else Color3.fromRGB(190, 121, 67)
-			end
 		end))
 	end)()
 
