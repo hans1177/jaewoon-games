@@ -611,8 +611,13 @@ do
 		local money = st.coins
 		local ok = handlers.IntroName(st, { name = "선장" })
 		local joined = handlers.IntroCompanion(st)
-		check("시작 동료 지급 " .. nation, ok and joined and table.find(st.companions, id) ~= nil and st.coins == money)
-		check("시작 동료 중복 차단 " .. nation, not handlers.IntroCompanion(st))
+		check("시작 동료 무료 합류와 정본 직책 " .. nation,
+			ok and joined and #st.companions==1 and table.find(st.companions,id)~=nil and st.coins==money
+			and st.stations[D.Specialties.CompanionStation[id]]==id and st.allyJoined and st.intro.companion)
+		local restored=S.State.sanitize(S.State.serialize(st))
+		check("시작 동료 재접속 후 중복 차단 " .. nation,
+			restored and restored.allyJoined and #restored.companions==1 and restored.companions[1]==id
+			and not handlers.IntroCompanion(restored))
 	end
 end
 
@@ -1446,21 +1451,17 @@ local function extraTests()
 			check("미수령 전리품: 열람 보존·지정 선택 한 번·재요청 차단",
 				leftPending and chosen and not staleOk and book.pick == nil and book.owned[id] == before + 1
 				and S.Cardbook.get(rewardState).owned[id] == before + 1)
-			local msgs = {}
-			S.Cardbook.offer(rewardState, "boss", msgs, nil, nil, id)
-			check("자동 전리품: 두목 우선 후보 즉시 한 장 지급 및 획득 안내",
-				book.pick == nil and book.owned[id] == before + 2 and #msgs == 1
-				and string.find(msgs[1], "얻었다", 1, true) ~= nil)
-			local function countCards()
-				local n = 0
-				for _, copies in book.owned do n += copies end
-				return n
-			end
-			local total = countCards()
-			local chestMsgs = {}
-			S.Cardbook.chest(rewardState, chestMsgs)
-			check("자동 전리품: 보물상자 한 장 즉시 지급 및 선택창 없음",
-				book.pick == nil and countCards() == total + 1 and #chestMsgs == 1)
+			local quest=D.Quests.ById.q_card_continent_europe
+			local fixed=quest.battleCardRewardId
+			rewardState.quests.done[quest.id]=true -- the known completed story's entitled reward
+			local queued=S.Quest.queueStoryBattleReward(rewardState,quest.id,fixed)
+			check("이야기 확정 전리품: 정본 상자 예약은 소장에 넣지 않는다",
+				queued and rewardState.stats.storyBattleRewards[quest.id]==fixed
+				and (book.owned[fixed] or 0)==0 and not book.pick)
+			local opened=act(rewardState,"OpenStoryBattleReward",{source=quest.id})
+			check("이야기 확정 전리품: 정확한 상자에서 한 장만 받으며 기존 전리품은 보존",
+				opened and book.owned[fixed]==1 and book.owned[id]==before+1
+				and not act(rewardState,"OpenStoryBattleReward",{source=quest.id}))
 		end
 		-- [무형 연구 5계열 회귀] 발견 → 선행 보고 → 문헌 연구 → 보고 → 비교 연구.
 		for _, chain in {
@@ -1755,13 +1756,66 @@ do
 			end
 		end
 	end
+	-- 실제 연구 우편이 연 인물 경로만 포함한다. 이름·항구 메타데이터만으로 획득 가능 처리하지 않는다.
+	local function provePersonPath(cardId)
+		local path = S.ScholarMail.personResearchPath(cardId)
+		if not path then return false end
+		local result = D.Cards.ById[path.resultId]
+		local st = newState("england")
+		st.startYear, st.portId = path.year, path.portId
+		local tree = D.KnowledgeTree
+		-- 보유 카드/완료 선행 상태로 시작하되 연구 결과와 인물 카드는 넣지 않는다.
+		local function know(id)
+			if id == result.id or id == cardId or st.reported[id] then return end
+			st.discovered[id], st.reported[id] = true, true
+			local node = tree.ById[id]
+			for _, need in (node and node.needs) or {} do know(need) end
+		end
+		for _, id in result.research.found or {} do st.discovered[id] = true end
+		for _, id in result.research.reported or {} do know(id) end
+		if result.research.quest then st.quests.done[result.research.quest] = true end
+		local resultNode = tree.ById[result.id]
+		for _, id in (resultNode and resultNode.needs) or {} do know(id) end
+		local discipline = tree.DisciplineById[path.discipline]
+		local owned, parentKnown = 0, 0
+		for _, node in tree.Nodes do
+			if parentKnown < (discipline.openAt or 0) and node.disc == discipline.parent then
+				know(node.id)
+				parentKnown += 1
+			end
+			local source = D.Cards.ById[node.id]
+			if owned < path.need and node.id ~= result.id and source
+				and not (source.meta and source.meta.kind == "person") and tree.belongsToDiscipline(node, path.discipline) then
+				st.discovered[node.id] = true
+				owned += 1
+			end
+		end
+		-- 여러 학자가 같은 날 자격을 얻을 때에도 원래 우편의 한 게임일 한 통 규칙을 통과한다.
+		for day = 0, #D.Scholars.Scholars * 3 do
+			st.day = day
+			S.ScholarMail.tick(st)
+			if st.scholarMail[path.id] then break end
+		end
+		local letter = st.scholarMail[path.id]
+		if not letter or not letter.started or st.discovered[cardId] then return false end
+		st.discovered[result.id] = true
+		S.ScholarMail.tick(st)
+		if st.discovered[cardId] then return false end
+		local reported = act(st, "ReportKnowledge", { scholarId = path.scholarId })
+		local coins, fame = st.coins, st.fame
+		S.ScholarMail.tick(st)
+		local origin = st.cardOrigins[cardId]
+		return reported and st.reported[result.id] == true and st.discovered[cardId] == true
+			and origin and origin.portId == path.portId and origin.scholarId == path.scholarId
+			and origin.method == "research" and coins == st.coins and fame == st.fame
+	end
 	for _, c in D.Cards.Cards do
 		-- [획득 경로 QA] 탐험·연구 외에 실제 항구 첫 방문으로 주어지는 지식도 기존 Discovery.grantVisitCards 경로에서 검증한다.
 		if c.visitPort then
 			check("card visit port exists " .. c.id, D.Ports.Ports[c.visitPort] ~= nil)
 			obtainable[c.id] = D.Ports.Ports[c.visitPort] ~= nil
 		end
-		check("card has an acquisition path " .. c.id, obtainable[c.id] == true)
+		check("card has an acquisition path " .. c.id, obtainable[c.id] == true or provePersonPath(c.id) == true)
 	end
 end
 
@@ -2215,7 +2269,10 @@ do
 	ok = act(st, "Claim", { questId = "q_first_trade" })
 	check("claim works", ok and st.coins == c0 + 150)
 	local receipt = (st :: any)._questRewards and (st :: any)._questRewards.q_first_trade
-	check("quest reward receipt uses actual payout", receipt and receipt.coins == 150 and receipt.fame == 5 and receipt.xp == 40 and receipt.showScene == true)
+	check("ordinary quest receipt keeps earned non-card rewards without an unassigned battle card",
+		receipt and receipt.coins==150 and receipt.fame==5 and receipt.xp==40 and receipt.showScene==true
+		and not receipt.card and next(S.Cardbook.get(st).owned)==nil
+		and not (st.stats.storyBattleRewards and st.stats.storyBattleRewards.q_first_trade))
 	check("quest reward receipt not persisted", (S.State.serialize(st) :: any)._questRewards == nil)
 	local rewardView = S.View.build(st, ctx)
 	local rewardSeen = false
@@ -3703,13 +3760,16 @@ do
 	local m2 = S.MarketClass.new()
 	table.insert(m2.events, { portId = "london", goodId = "wine", mult = 1.4, text = "%s", ticks = 2 })
 	local c2 = { rng = rng, market = m2 }
-	local st = newState("england")
+	-- Keep the price scenario in its own real game state. A previous test's world
+	-- can legitimately exhaust this imported good and block the purchase entirely.
+	local isolated=(require("./Services/Registry") :: (any) -> any)(D)
+	local st=isolated.S.State.new("england",1700)
 	st.coins = 100000
 	local base = D.TradeMath.getPrice("london", "wine", 1, 1)
 	local before = st.coins
-	local ok = handlers.Buy(st, { goodId = "wine", amount = 1 }, c2)
+	local ok = isolated.handlers.Buy(st, { goodId = "wine", amount = 1 }, c2)
 	check("event raises buy price", ok and before - st.coins == D.TradeMath.getPrice("london", "wine", 1, 1.4 * macroOf(st, "london", "wine")) and before - st.coins > base)
-	local v = S.View.build(st, c2)
+	local v = isolated.S.View.build(st, c2)
 	local wine
 	for _, g in v.goods do
 		if g.id == "wine" then

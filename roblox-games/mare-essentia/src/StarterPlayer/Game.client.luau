@@ -14,6 +14,7 @@ local H: { [string]: any } = {} -- 화면 보조 상태는 사용 전 먼저 준
 -- [개발 호출 등록표 · 바이브 엔진 v3] 촬영용 개발 호출은 각 기능 바로 옆에서 H.devCalls.<이름> = function(arg) 로 등록한다.
 -- 파일 끝 처리기 한 곳에 계속 덧붙이면 작업끼리 같은 자리에서 충돌한다(2026-11-29 실제로 3번 충돌).
 H.devCalls = {}
+H.mailDocumentActions = {}
 H.overlayBoot = true -- 시작할 때 만든 화면층(제목·HUD 등)은 '오래 있는 층'으로 표시한다(촬영 정리 ResetUI 가 남겨 둠)
 local gui = Instance.new("ScreenGui")
 gui.Name = "MareEssentiaGui"
@@ -11636,6 +11637,77 @@ H.tradeHall = openTradeHall
 
 -- [교역소 서비스 탭] 실제 교역은 기존 장부 탭에서, 게시판·시장 소식·우편은 별도 탭에서 사용한다.
 -- 서버 거래·저장·우편·게시물 처리 로직은 기존 호출을 그대로 유지한다.
+H.mailDocumentActions.scholar = function(document)
+	if not document.read then
+		local result = call("ReadScholarMail", { id = document.id })
+		if not result or not result.ok then return end
+	end
+	H.selectedMailDocument = document.kind .. ":" .. document.id
+	content.CanvasPosition = Vector2.zero
+	render()
+end
+
+function H.renderSystemMail(documents)
+	for _, entry in documents do
+		local d = entry.document
+		if not d or type(d.id) ~= "string" or not H.mailDocumentActions[d.kind] then continue end
+		local key = d.kind .. ":" .. d.id
+		local expanded = H.selectedMailDocument == key and d.kind == "scholar"
+		add(function()
+			local caption = entry.from
+			if d.portName then caption ..= " · " .. d.portName end
+			if d.kind == "scholar" then
+				local tier = if d.tier == "master" then "상위" elseif d.tier == "study" then "심화" else "입문"
+				caption ..= string.format(" · %s / %s\n보유 %d장 · 필요 %d장 · %s", tier, d.discipline, d.cards, d.need,
+					if d.completed then "연구 완료" elseif d.started then "이야기 열림" elseif d.read then "읽음" else "새 편지")
+			end
+			return mkRow(content, d.subject, caption, { { text = if d.read then "다시 읽기" else "문서 열기", color = COLORS.blue,
+				onClick = function() H.mailDocumentActions[d.kind](d) end } }, 100)
+		end)
+		if expanded then
+			add(function() return mkLabel(content, entry.text, 17, INK_SOFT, false) end)
+			local function button(label, action)
+				add(function() return mkButton(content, label, COLORS.gold, UDim2.new(1, -6, 0, 48), action, true) end)
+			end
+			if d.started and not d.completed then
+				if not d.here then
+					button(d.portName .. " 항해 지도", function()
+						H.selectedMapPort, H.selectedChart, H.showChartPicker = d.portId, nil, false
+						openTab("map", "chart")
+					end)
+				elseif d.tier == "master" then
+					button("기존 연구 일지 보기", function()
+						H.questDetailId = if d.questActive then d.questId else nil
+						openTab("quest", nil, nil, if d.questActive then "active" else "auto", true)
+					end)
+				elseif (not d.hasReport or d.targetFound) and d.studyAvailable then
+					button(if d.targetFound then "연구 결과 보고" else d.discipline .. " 지식 보고", function()
+						call("ReportKnowledge", { scholarId = d.mentorId })
+					end)
+				elseif d.tier == "study" then
+					if d.studyAction then
+						button(d.targetName .. " 연구", function()
+							call("StudyKnowledgeCard", { cardId = d.targetCardId })
+						end)
+					else
+						button("기존 약초 연구 일지 보기", function()
+							openTab("quest", nil, nil, "auto", true)
+						end)
+					end
+				elseif d.visitReady then
+					button("현지 학자 만나기", function() call("Visit", { scholarId = d.mentorId }) end)
+				elseif not d.studyAvailable then
+					add(function() return mkLabel(content, "이 항구 서재가 열리면 지식을 보고할 수 있어요.", 16, INK_SOFT, false) end)
+				else
+					add(function()
+						return mkLabel(content, string.format("%s 자료는 기존 학자 방문 요건(명성 %d)을 갖춘 뒤 받을 수 있어요.", d.targetName, d.visitFame), 16, INK_SOFT, false)
+					end)
+				end
+			end
+		end
+	end
+end
+
 function RENDERERS.market()
 	if H.campaignTradeReturn then
 		local id=H.campaignTradeReturn
@@ -11968,14 +12040,18 @@ function RENDERERS.market()
 
 	return
 	end
-	-- 우편
-	add(function() return mkHeader(content, "우편 (코인·쪽지 보내기)") end)
+	-- 게임 문서와 플레이어 송금·쪽지는 같은 우편함에서 별도 동작으로 구분한다.
+	add(function() return mkHeader(content, "내 우편함") end)
+	H.renderSystemMail(view.mailDocuments or {})
 	add(function()
-		local count = if mailBox then #mailBox else nil
-		return mkRow(content, "내 우편함", if count then string.format("받을 우편 %d통", count) else "열어서 확인해요", {
+		local count = if mailBox then 0 else nil
+		for _, letter in mailBox or {} do
+			if letter.system ~= true then count += 1 end
+		end
+		return mkRow(content, "플레이어 우편", if count then string.format("받을 플레이어 우편 %d통", count) else "열어서 확인해요", {
 			{ text = "열기", color = COLORS.blue, onClick = function() call("MailInbox", {}) end },
 			{ text = "받기", color = COLORS.green, onClick = function() call("MailClaim", {}) end },
-		}, 56)
+		}, 64)
 	end)
 	add(function()
 		local frame = Instance.new("Frame")
@@ -16177,6 +16253,10 @@ do
 				while #pending > 0 do
 					-- 출항 전 사건은 완료하고, 바다·전투 중 사건은 뒤로 미룬다.
 					while inField or (sceneHold and not departureEventPhase) or workspace:GetAttribute("VoyageActive")
+						or (pending[1].scholarMail and (newGameMode or H.titleMenuOpen or H.openingPending or H.startupIntroLock
+							or H.questResultQueueRunning or player.PlayerGui:FindFirstChild("IntroDialog", true)
+							or player.PlayerGui:FindFirstChild("IntroWindow", true)
+							or player.PlayerGui:FindFirstChild("DeckBuilder") or player.PlayerGui:FindFirstChild("CardBattle")))
 						or H.sceneBusy or player.PlayerGui:FindFirstChild("StoryScene", true)
 						or player.PlayerGui:FindFirstChild("WonderScene", true)
 						or player.PlayerGui:FindFirstChild("QuestResult") or player.PlayerGui:FindFirstChild("QuestTalk")
@@ -16191,13 +16271,16 @@ do
 					local ok, err = pcall(playStory, {
 						id = "quest_" .. tostring(sc.name), title = tostring(sc.name),
 						questId = sc.questId, scenePhase = sc.kind,
-						chapter = if isChron then string.format("%d년 · 역사의 현장", sc.year or 0) elseif sc.starter then "신임 선장 입문 의뢰" elseif isStart then "새 이야기" elseif isTurning then "이야기의 전환점" else "이야기의 끝",
-						npc = if sc.npc then tostring(sc.npc) elseif isChron then "학자" elseif isStart then "의뢰인" else "일지", art = if isChron then tostring(sc.art or "library") else "tavern",
+						chapter = if sc.scholarMail then "학자 연구 의뢰" elseif isChron then string.format("%d년 · 역사의 현장", sc.year or 0) elseif sc.starter then "신임 선장 입문 의뢰" elseif isStart then "새 이야기" elseif isTurning then "이야기의 전환점" else "이야기의 끝",
+						npc = if sc.npc then tostring(sc.npc) elseif isChron then "학자" elseif isStart then "의뢰인" else "일지", art = if sc.scholarMail then "library" elseif isChron then tostring(sc.art or "library") else "tavern",
 						-- [연출씬] 목적지 항로·분위기·길이·수락 도장
 						portId = sc.portId, mood = sc.mood, long = sc.long == true, questKind = sc.kind,
 						lines = if isChron then sc.lines else sentences(tostring(sc.text or "")),
-						choices = { { text = if firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "기록 확인" elseif isTurning then "계속" else "일지에 기록", index = 1 } },
+						choices = { { text = if sc.scholarMail then "이야기 확인" elseif firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "기록 확인" elseif isTurning then "계속" else "일지에 기록", index = 1 } },
 						submit = function()
+							if sc.scholarMail then
+								task.defer(function() call("ScholarResearchSceneSeen", { id = sc.scholarMail }) end)
+							end
 							return { ok = true, message = if firstStation then "동료 한 명의 자리를 정하면 첫 배치 의뢰가 끝나요." elseif isChron then (tostring(sc.summary or "") .. "\n(서재에서 관찰 노트로 논문을 쓸 수 있어요)") elseif isStart then ("목표: " .. tostring(sc.summary or "")) else "의뢰 일지에 기록했어요." }
 						end,
 					})
@@ -17491,7 +17574,7 @@ do
 			return step
 		end
 		local counsel = view.counsel and view.counsel[1]
-		if counsel and counsel.tab then return { text = tostring(counsel.text), tab = counsel.tab } end
+		if counsel and counsel.tab then return { text = tostring(counsel.text), tab = counsel.tab, page = if counsel.id == "g_scholar_mail" then "mail" else nil } end
 		return { text = "주점에서 열린 이야기 보기", why = "의뢰가 다음 이야기와 돈벌이를 이어 줘", tab = "board" }
 	end
 
@@ -18736,6 +18819,12 @@ do
 		H.haggleOpening = false
 		local pend = view and view.haggle and view.haggle.pending
 		if not (r and r.ok ~= false) or not pend or pend.goodId ~= goodId then return end
+		-- The exact accepted order supplies both the identity and the artwork; never switch the selected good.
+		local good = PortData.Goods[pend.goodId]
+		local exactProductId = H.tradeGoodArtId(pend.goodId, marketSpecial[pend.goodId])
+		local rhythmModel = if pend.game == "rhythm" then require(Shared:WaitForChild("HaggleRhythmLook")) else nil
+		local look = rhythmModel and rhythmModel.forGood(pend.goodId, good and good.resourceKind)
+		local function color(rgb) return Color3.fromRGB(rgb[1], rgb[2], rgb[3]) end
 		local g = overlayGui("HaggleGame", 80)
 		g.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 		local dim = mkBox(g, UDim2.new(), UDim2.fromScale(1, 1), Color3.new(0, 0, 0), 0.22)
@@ -18746,6 +18835,7 @@ do
 			reel = { "교역소 회전판", "레버를 당겨 주문품을 판정선에 멈추기", Color3.fromRGB(239, 179, 87), Color3.fromRGB(54, 32, 17), "ui_haggle_bg" },
 		})[pend.game] or { "흥정", "", GOLD, Color3.fromRGB(47, 32, 21), "ui_haggle_bg" }
 		local modeName, instruction, tone, ground, backArt = table.unpack(mode)
+		if look then modeName, instruction, tone, ground = look.title, look.intro, color(look.tone), color(look.ground) end
 		local light = Color3.fromRGB(255, 240, 211)
 		local box = Instance.new("ImageLabel")
 		box.Name = "HaggleBox"
@@ -18795,11 +18885,11 @@ do
 			corner(img, 8)
 		end
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
-		local badgeArt = art("ui_haggle_coin_edge")
+		local badgeArt = if exactProductId then "rbxassetid://" .. exactProductId else art("ui_haggle_coin_edge")
 		local titleInset = if badgeArt then 52 else 16
 		if badgeArt then
 			local badge = Instance.new("ImageLabel")
-			badge.Name, badge.BackgroundTransparency = "HaggleBrassMedallion", 1
+			badge.Name, badge.BackgroundTransparency = if exactProductId then "OrderedGoodOriginal" else "HaggleBrassMedallion", 1
 			badge.Position, badge.Size = UDim2.fromOffset(13, 10), UDim2.fromOffset(31, 31)
 			badge.Image, badge.ScaleType, badge.Active, badge.ZIndex = badgeArt, Enum.ScaleType.Fit, false, 3
 			badge.Parent = box
@@ -18807,7 +18897,8 @@ do
 		local title = mkLabel(box, modeName, 28, light, true)
 		title.Position, title.Size = UDim2.fromOffset(titleInset, 7), UDim2.new(1, -titleInset - 115, 0, 27)
 		title.TextWrapped, title.TextTruncate, title.AutomaticSize = false, Enum.TextTruncate.AtEnd, Enum.AutomaticSize.None
-		local detailLine = mkLabel(box, tostring(goodName or "") .. "  ·  " .. instruction, 16, light, false)
+		local orderName = (good and good.name) or tostring(goodName or "교역품")
+		local detailLine = mkLabel(box, orderName .. "  ·  " .. instruction, 16, light, false)
 		detailLine.Position, detailLine.Size = UDim2.fromOffset(titleInset, 35), UDim2.new(1, -titleInset - 112, 0, 20)
 		detailLine.TextWrapped, detailLine.TextTruncate, detailLine.AutomaticSize = false, Enum.TextTruncate.AtEnd, Enum.AutomaticSize.None
 		local skip = mkButton(box, "흥정 나가기", COLORS.leather, UDim2.fromOffset(100, 46), function() g:Destroy() end, true)
@@ -18862,8 +18953,15 @@ do
 			local plate = mkBox(fx, UDim2.fromOffset(0, 0), UDim2.fromOffset(126, 34),
 				if won then Color3.fromRGB(18, 49, 41) else Color3.fromRGB(66, 30, 34), 0.06)
 			plate.AnchorPoint, plate.ZIndex, plate.Active = Vector2.new(0.5, 0.5), 22, false
-			corner(plate, 9)
-			stroke(plate, tint, 2)
+			corner(plate, if look and won then 17 elseif look then 3 else 9)
+			stroke(plate, tint, if look then 1.5 else 2)
+			if look and not won then
+				-- An angular break, not a red copy of the round success seal. Static in reduced-motion mode.
+				for _, side in {-1, 1} do
+					local cut = mkBox(fx, UDim2.fromOffset(side * 66, -3), UDim2.fromOffset(2, 23), tint, .12)
+					cut.AnchorPoint, cut.Rotation, cut.Active, cut.ZIndex = Vector2.new(.5,.5), side * 28, false, 21
+				end
+			end
 			local sealArt = if won and strong then art("ui_haggle_coin_stamp") else nil
 			if sealArt then
 				local seal = Instance.new("ImageLabel")
@@ -18885,7 +18983,7 @@ do
 				if won then
 					local ring = mkBox(fx, UDim2.new(), UDim2.fromOffset(42, 27), tint, 1)
 					ring.AnchorPoint, ring.ZIndex, ring.Active = Vector2.new(0.5, 0.5), 19, false
-					corner(ring, 12)
+					corner(ring, if look then 84 else 12)
 					local outline = stroke(ring, tint, 2)
 					TS:Create(ring, TweenInfo.new(0.35, Enum.EasingStyle.Quad), {Size = UDim2.fromOffset(152, 61)}):Play()
 					if outline then TS:Create(outline, TweenInfo.new(0.35), {Transparency = 1}):Play() end
@@ -18918,7 +19016,8 @@ do
 			local returned = res ~= nil and settled
 			local caption, sigil = "흥정 종료", nil
 			if pend.game == "rhythm" then
-				caption = string.format("마지막 박자 · 최고 %d연속", lastCombo)
+				caption = string.format("%s · 최고 %d연속", look.finish, lastCombo)
+				sigil = art("ui_haggle_coin_stamp")
 			elseif pend.game == "capture" then
 				caption = string.format("화물 상자에 %d/7개", captured)
 			elseif pend.game == "reel" then
@@ -19006,7 +19105,7 @@ do
 			corner(window, 8); stroke(window, tone, 2)
 			local line = mkBox(window, UDim2.new(0, 0, 0.5, -2), UDim2.new(1, 0, 0, 4), tone)
 			line.ZIndex = 9
-			local target = resultLabel(cabinet, "주문품 · " .. tostring(goodName), 16, UDim2.new(), UDim2.fromScale(1, 0.13), light)
+			local target = resultLabel(cabinet, "주문품 · " .. orderName, 16, UDim2.new(), UDim2.fromScale(1, 0.13), light)
 			target.TextTruncate = Enum.TextTruncate.AtEnd
 			local ids, seenArt = {goodId}, {}
 			local orderArt = H.tradeGoodArtId(goodId, marketSpecial[goodId])
@@ -19537,7 +19636,7 @@ do
 					local imageId = H.tradeGoodArtId(item.id, marketSpecial[item.id]) or AssetIds["Menu/trade"]
 					product.Image = if imageId then "rbxassetid://" .. tostring(imageId) else ""
 					fallback.Text = if imageId then "" else item.name
-					itemName.Text = string.format("%d/7 · %s", round, item.name)
+					itemName.Text = string.format("%d/7 · %s · %s", round, if item.id == pend.goodId then "주문품" else "보조 표식", item.name)
 				end
 				local within = math.max(0, prediction.tick - (round - 1) * mathTrade.CAPTURE_ROUND_TICKS) * mathTrade.CAPTURE_STEP
 				local y = mathTrade.captureTarget(item, round, within)
@@ -19565,7 +19664,7 @@ do
 
 		-- [교역 리듬] 기존 상품 원화·효과음 재사용. 화면은 서버 시계에 맞춰 표시한다.
 		if pend.game ~= "rhythm" or type(pend.notes) ~= "table" then g:Destroy(); return end
-		local stats = mkLabel(stage, "준비 · 3초", 23, light, true)
+		local stats = mkLabel(stage, look.ready .. " · " .. tostring(pend.countdown), 21, light, true)
 		stats.Size = UDim2.new(1, 0, 0, 25)
 		stats.AutomaticSize = Enum.AutomaticSize.None
 		stats.TextXAlignment = Enum.TextXAlignment.Center
@@ -19581,31 +19680,37 @@ do
 		corner(board, 8)
 		brassFrame(board, tone)
 		scene(board, "ui_strip_trade", 0.72, tone)
-		local colors = { Color3.fromRGB(239, 166, 91), Color3.fromRGB(127, 217, 194), Color3.fromRGB(202, 163, 246) }
-		local lanes, buttons, status, held, activeInputs = {}, {}, {}, {}, {}
+		local shuttle = look.kind == "loom"
+		local colors = { color(look.colors[1]), color(look.colors[2]), color(look.colors[3]) }
+		local lanes, buttons, held, activeInputs, gates, inFlightLane = {}, {}, {}, {}, {}, {}
 		local visuals, judgments, seenBeat = {}, {}, {}
 		local combo, best, score, wrong, pendingRequests = 0, 0, 0, 0, 0
-		local noteCount = #pend.notes
-		local result = mkLabel(stage, "상품이 선에 닿으면 눌러!", 17, light, true)
+		local result = mkLabel(stage, "닿으면 누르기  ·  띠는 유지 후 떼기", 16, light, true)
 		result.Position = UDim2.new(0, 0, 1, -20)
 		result.Size = UDim2.new(1, 0, 0, 20)
 		result.AutomaticSize = Enum.AutomaticSize.None
 		result.TextXAlignment = Enum.TextXAlignment.Center
-		local productId = H.tradeGoodArtId(goodId, marketSpecial[goodId]) or AssetIds["Menu/trade"]
+		local function feedbackPosition(lane)
+			return if shuttle then UDim2.fromScale(.5, math.clamp((lane - .5) / 3, .22, .78))
+				else UDim2.fromScale(math.clamp((lane - 0.5) / 3, 0.2, 0.8), .36)
+		end
 		local function submit(lane, phase)
 			pendingRequests += 1
+			inFlightLane[lane] = (inFlightLane[lane] or 0) + 1
 			task.spawn(function()
 				local ok, reply = pcall(function()
 					return remote:InvokeServer("HaggleRhythmInput", { goodId = goodId, lane = lane, phase = phase })
 				end)
 				pendingRequests -= 1
+				inFlightLane[lane] = math.max(0, (inFlightLane[lane] or 1) - 1)
 				if finished or not g.Parent then return end
 				local hit = ok and reply and reply.ok and reply.rhythm
 				if not hit or hit.grade == "release" then return end
 				local index, grade = hit.index, hit.grade
 				if index then judgments[index] = grade end
 				if grade == "hold" then
-					result.Text = "끝까지 누르기"
+					result.Text, result.TextColor3 = "유지 · 띠가 차면 떼기", colors[lane]:Lerp(light, .35)
+					Sfx.play(look.beat[lane], .24, .95, "sfx_click")
 					return
 				end
 				if grade == "perfect" or grade == "good" then
@@ -19614,10 +19719,10 @@ do
 					result.Text = if grade == "perfect" then "완벽!  " .. combo .. " 연속" else "성공!  " .. combo .. " 연속"
 					result.TextColor3 = if grade == "perfect" then Color3.fromRGB(255, 224, 144) else Color3.fromRGB(150, 242, 197)
 					local milestone = combo % 5 == 0
-					haggleBurst(board, UDim2.fromScale(math.clamp((lane - 0.5) / 3, 0.20, 0.80), 0.36), true,
+					haggleBurst(board, feedbackPosition(lane), true,
 						if milestone then tostring(combo) .. " 콤보!" elseif grade == "perfect" then "완벽" else "정확", milestone or grade == "perfect")
-					Sfx.play(if grade == "perfect" then "sfx_card_coin" else "sfx_click", 0.42,
-						(if grade == "perfect" then 1.10 else 0.94) + math.min(combo, 20) * 0.012)
+					Sfx.play(if grade == "perfect" then "sfx_card_coin" else "sfx_contract_stamp", 0.42,
+						(if grade == "perfect" then 1.10 else 0.94) + math.min(combo, 20) * 0.012, "sfx_bell")
 					if milestone then Sfx.play("sfx_bell", 0.35, 1.1 + math.min(combo, 30) * 0.008) end
 					if not reduced then
 						local btn = buttons[lane]
@@ -19628,7 +19733,7 @@ do
 					if not index then wrong += 1 end
 					combo = 0; result.Text = "실패 · 다시 박자를 맞춰!"
 					result.TextColor3 = missTint
-					haggleBurst(board, UDim2.fromScale(math.clamp((lane - 0.5) / 3, 0.20, 0.80), 0.36), false, "박자 빗나감", false)
+					haggleBurst(board, feedbackPosition(lane), false, "박자 빗나감", false)
 					Sfx.play("sfx_error", 0.38, 0.84, "sfx_click")
 				end
 			end)
@@ -19648,22 +19753,35 @@ do
 		for lane = 1, 3 do
 			local rail = Instance.new("Frame")
 			rail.Name = "RhythmLane" .. lane
-			rail.Position = UDim2.new((lane - 1) / 3, 2, 0, 0)
-			rail.Size = UDim2.new(1 / 3, -4, 1, 0)
+			rail.Position = if shuttle then UDim2.new(0, 3, (lane - 1) / 3, 2) else UDim2.new((lane - 1) / 3, 2, 0, 0)
+			rail.Size = if shuttle then UDim2.new(1, -6, 1 / 3, -4) else UDim2.new(1 / 3, -4, 1, 0)
+			rail.ClipsDescendants = true
 			rail.BackgroundColor3 = colors[lane]
 			rail.BackgroundTransparency = 0.85
 			rail.BorderSizePixel = 0
 			rail.Parent = board
 			lanes[lane] = rail
+			for tick = 1, 7 do
+				local seam = mkBox(rail, if shuttle then UDim2.fromScale(tick / 8, 0.23) else UDim2.fromScale(.19, tick * .09),
+					if shuttle then UDim2.new(0, 1, .54, 0) else UDim2.new(.62, 0, 0, 1), colors[lane], .76)
+				seam.Name, seam.Active = "EngravedGuideTick", false
+			end
 			local line = Instance.new("Frame")
 			line.Name = "HitLine"
-			line.Position = UDim2.new(0, 0, 0.83, 0)
-			line.Size = UDim2.new(1, 0, 0, 5)
-			line.BackgroundColor3 = colors[lane]
+			line.AnchorPoint = if shuttle then Vector2.new(.5, 0) else Vector2.new(0, .5)
+			line.Position = if shuttle then UDim2.fromScale(.5, .08) else UDim2.fromScale(0, .82)
+			line.Size = if shuttle then UDim2.new(0, 4, .84, 0) else UDim2.new(1, 0, 0, 4)
+			line.BackgroundColor3 = colors[lane]:Lerp(light, .28)
 			line.BorderSizePixel = 0
-			line.ZIndex = 5
+			line.ZIndex = 6
 			line.Parent = rail
-			local btn = mkButton(stage, ({ "왼쪽", "가운데", "오른쪽" })[lane], colors[lane], UDim2.new(1 / 3, -4, 0, 48), function() end, true)
+			stroke(line, Color3.fromRGB(92, 61, 37), 1)
+			local rim = mkBox(rail, if shuttle then UDim2.new(.5, -10, .12, 0) else UDim2.new(.06, 0, .82, -10),
+				if shuttle then UDim2.new(0, 20, .76, 0) else UDim2.new(.88, 0, 0, 20), colors[lane], 1)
+			rim.Name, rim.Active, rim.ZIndex = "BrassJudgmentBracket", false, 4
+			corner(rim, 5); stroke(rim, colors[lane], 1, .22)
+			gates[lane] = {line=line, base=line.BackgroundColor3}
+			local btn = mkButton(stage, look.pads[lane], colors[lane], UDim2.new(1 / 3, -4, 0, 48), function() end, true)
 			btn.BackgroundColor3, btn.TextColor3 = colors[lane], ground
 			btn.Name = "RhythmPad" .. lane
 			btn.Position = UDim2.new((lane - 1) / 3, 2, 1, -64)
@@ -19691,49 +19809,71 @@ do
 			local t = workspace:GetServerTimeNow() - pend.started
 			local left = math.max(0, math.ceil(pend.duration - t))
 			if t < pend.countdown then
-				stats.Text = "준비  " .. math.max(1, math.ceil(pend.countdown - t))
+				stats.Text = look.ready .. "  " .. math.max(1, math.ceil(pend.countdown - t))
 			else
 				stats.Text = string.format("%d초  ·  %d 연속  ·  %d점", left, combo, math.floor(math.max(0, score - wrong) * 100))
 			end
 			local lead = 1.45
+			for lane, gate in gates do gate.line.BackgroundColor3 = if held[lane] then light else gate.base end
 			for i, note in pend.notes do
 				local delta = note.at - t
 				local grade = judgments[i]
 				local live = delta <= lead and delta >= -(note.hold + 0.35) and (not grade or grade == "hold")
 				if live then
-					local item = visuals[i]
-					if not item then
-						item = Instance.new("ImageLabel")
+					if not visuals[i] then
+						local item = Instance.new("ImageLabel")
 						item.Name = "RhythmProduct"
 						item.AnchorPoint = Vector2.new(0.5, 0.5)
-						item.Size = UDim2.fromOffset(42, 42)
-						item.BackgroundColor3 = colors[note.lane]
-						item.BackgroundTransparency = 0.18
-						item.Image = if productId then "rbxassetid://" .. tostring(productId) else ""
+						item.Size = if shuttle then UDim2.new(0, 60, .90, 0) else UDim2.fromOffset(52, 52)
+						item.BackgroundColor3 = ground:Lerp(colors[note.lane], .28)
+						item.BackgroundTransparency = 0.05
+						item.Image = if exactProductId then "rbxassetid://" .. tostring(exactProductId) else ""
 						item.ScaleType = Enum.ScaleType.Fit
-						item.BorderSizePixel = 0
-						item.ZIndex = 4
+						item.BorderSizePixel, item.Active, item.ZIndex = 0, false, 7
 						item.Parent = lanes[note.lane]
-						corner(item, 6)
-						local caption = mkLabel(item, if note.hold > 0 then "유지" elseif note.double then "연타" elseif not productId then tostring(goodName or "상품") else "", 12, Color3.new(1, 1, 1), true)
-						caption.Size = UDim2.new(1, 0, 0, 15)
-						caption.Position = UDim2.new(0, 0, 1, -15)
-						caption.AutomaticSize = Enum.AutomaticSize.None
-						caption.ZIndex = 6
-						visuals[i] = item
+						corner(item, if note.hold > 0 then 13 else 6)
+						stroke(item, colors[note.lane]:Lerp(light,.24), if note.double then 2 else 1)
+						local cap = Instance.new("UISizeConstraint"); cap.MaxSize, cap.Parent = Vector2.new(65,58), item
+						local caption = mkLabel(item, "", 12, light, true)
+						caption.Name, caption.Size = "RhythmPrompt", UDim2.new(1,0,0,15)
+						caption.Position, caption.AutomaticSize = UDim2.new(0,0,1,-15), Enum.AutomaticSize.None
+						caption.TextXAlignment, caption.TextTruncate, caption.TextWrapped = Enum.TextXAlignment.Center, Enum.TextTruncate.AtEnd, false
+						caption.ZIndex, caption.BackgroundColor3, caption.BackgroundTransparency = 9, ground, .14
+						local holdFill
+						if note.hold > 0 then
+							local track = mkBox(item, UDim2.new(0,3,0,3), UDim2.new(1,-6,0,4), ground, .14)
+							track.Name, track.ZIndex, track.Active = "HoldBandTrack", 10, false; corner(track, 2)
+							holdFill = mkBox(track, UDim2.new(), UDim2.fromScale(0,1), light)
+							holdFill.Name, holdFill.ZIndex, holdFill.Active = "HoldBandFill", 11, false; corner(holdFill, 2)
+						end
+						visuals[i] = {item=item, caption=caption, fill=holdFill}
 					end
-					item.Position = UDim2.fromScale(0.5, if grade == "hold" then 0.83 else 0.83 - delta / lead * 0.83)
+					local card = visuals[i]
+					local x,y,angle = rhythmModel.position(look.kind, note.lane, i, delta, lead, grade == "hold")
+					card.item.Position = UDim2.fromScale(x,y)
+					card.item.Rotation = if reduced then 0 else angle
+					if card.fill then
+						local ratio = if grade == "hold" then math.clamp(-delta / note.hold, 0, 1) else 0
+						card.fill.Size = UDim2.fromScale(ratio,1)
+						local label = if grade == "hold" and ratio >= .88 then "떼기" else "유지"
+						card.caption.Text = label
+						if label == "떼기" then result.Text = "지금 떼기" end
+					else
+						card.caption.Text = if note.double then "연타" elseif not exactProductId then orderName else ""
+						card.caption.Visible = note.double or not exactProductId
+					end
 				elseif visuals[i] then
-					visuals[i]:Destroy(); visuals[i] = nil
+					visuals[i].item:Destroy(); visuals[i] = nil
 				end
 				if not seenBeat[i] and t >= note.at and t <= note.at + 0.2 then
 					seenBeat[i] = true
-					Sfx.play(if t >= 33 then "sfx_bell" else "sfx_click", 0.24, if t >= 33 then 1.25 else 0.9)
+					Sfx.play(look.beat[note.lane], 0.19, if t >= 33 then 1.09 else .93, "sfx_click")
 				end
-				if not grade and delta < -(note.hold + 0.48) then
+				local expired = delta < -(note.hold + 0.48)
+				if (not grade or grade == "hold") and expired and (inFlightLane[note.lane] or 0) == 0 then
 					judgments[i] = "miss"; combo = 0
-					result.Text, result.TextColor3 = "놓침 · 다음 박자", missTint
-					haggleBurst(board, UDim2.fromScale(math.clamp((note.lane - 0.5) / 3, 0.20, 0.80), 0.36), false, "박자 놓침", false)
+					result.Text, result.TextColor3 = if grade == "hold" then "실패 · 끝에 떼지 못함" else "놓침 · 다음 박자", missTint
+					haggleBurst(board, feedbackPosition(note.lane), false, if grade == "hold" then "떼기 놓침" else "박자 놓침", false)
 					Sfx.play("sfx_error", 0.29, 0.82, "sfx_click")
 				end
 			end
@@ -28196,22 +28336,28 @@ function H.openCabin()
 	dim.BorderSizePixel = 0
 	dim.Active = true
 	dim.Parent = g
+	-- Keep the controls outside the vertical scroll while using the same pointer coordinate space.
+	local inset = game:GetService("GuiService"):GetGuiInset()
+	local safeTop = math.max(0, inset.Y)
+	local viewport = mkBox(g, UDim2.fromOffset(0, safeTop), UDim2.new(1, 0, 1, -safeTop), COLORS.cover)
+	viewport.Name = "CabinSafeViewport"
+	viewport.ClipsDescendants = true
+	local header = mkBox(viewport, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, 0), COLORS.paper)
+	header.Name = "CabinFixedHeader"
+	header.ZIndex = 3
+	corner(header, 6)
 	local root = Instance.new("ScrollingFrame")
 	root.Active = true
 	root.ZIndex = 2
 	root.VerticalScrollBarInset = Enum.ScrollBarInset.Always
-	root.AnchorPoint = Vector2.new(0.5, 0.5)
-	-- Keep the cabin controls below Roblox's own top bar without moving pointer coordinates.
-	local inset = game:GetService("GuiService"):GetGuiInset()
-	local safeTop = math.max(0, inset.Y - 8)
-	root.Position = UDim2.new(0.5, 0, 0.5, math.ceil(safeTop * 0.5))
-	root.Size = UDim2.new(1, 0, 1, -safeTop)
+	root.Name = "CabinScrollBody"
+	root.ClipsDescendants = true
 	root.BackgroundColor3 = COLORS.cover
 	root.BorderSizePixel = 0
 	root.ScrollingDirection = Enum.ScrollingDirection.Y
 	root.ScrollBarThickness = 4
 	root.CanvasSize = UDim2.new()
-	root.Parent = g
+	root.Parent = viewport
 	local selected = H.cabinInitialMember -- 눌러서 고른 동료 id
 	local pendingStation = H.cabinInitialStation
 	local autoPreview = H.cabinInitialAuto == true
@@ -28399,18 +28545,21 @@ function H.openCabin()
 	end)
 
 	build = function()
-		if not g.Parent or not view or not view.ship or not view.companions or root.AbsoluteSize.X <= 0 then
+		if not g.Parent or not view or not view.ship or not view.companions or viewport.AbsoluteSize.X <= 0 or viewport.AbsoluteSize.Y <= 0 then
 			return
 		end
 		for _, ch in root:GetChildren() do
 			ch:Destroy()
 		end
+		for _, ch in header:GetChildren() do
+			if ch:IsA("GuiObject") then ch:Destroy() end
+		end
 		slotFrames = {}
 		local v = view.companions
 		local sh = view.ship
-		local W = root.AbsoluteSize.X
-		local landscape = W > root.AbsoluteSize.Y
-		local compact = landscape and root.AbsoluteSize.Y < 540
+		local W, height = viewport.AbsoluteSize.X, viewport.AbsoluteSize.Y
+		local landscape = W > height
+		local compact = landscape and height < 540
 		local firstLesson = false
 		if guideQuestId == "intro_tavern_2" then
 			for _, quest in (view.quests and view.quests.active) or {} do
@@ -28420,9 +28569,12 @@ function H.openCabin()
 				for _,q in (view.quests and view.quests.available) or {} do if q.id==guideQuestId then firstLesson=true; break end end
 			end
 		end
-		local boxSecondRow = compact and W < 525 and not firstLesson
+		local boxSecondRow = compact and W < 435 and not firstLesson
 		local headerHeight = if compact then (if boxSecondRow then 100 else 57) else 110
-		local mapY = headerHeight + 16 + (if firstLesson then 52 else 0)
+		local headerBlockH = headerHeight + (if firstLesson then 52 else 0)
+		local bodyTop, mapY = headerBlockH + 12, 4
+		header.Size = UDim2.new(1, -16, 0, headerBlockH)
+		root.Position, root.Size = UDim2.fromOffset(0, bodyTop), UDim2.new(1, 0, 1, -bodyTop)
 		root.ScrollingEnabled = not (drag and drag.armed and (drag.moved or drag.input.UserInputType == Enum.UserInputType.Touch))
 		local jobs = require(Shared:WaitForChild("JobSkills"))
 		local members, currentSeats, currentSeatIds, supportOrder = {}, {}, {}, {}
@@ -28459,13 +28611,12 @@ function H.openCabin()
 		local preview = if autoPreview and recommendation then recommendation.changes else nil
 
 		-- 윗줄
-		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, headerHeight + (if firstLesson then 52 else 0)), COLORS.paper)
-		corner(top, 6)
+		local top = header
 		local title = mkLabel(top, "선장실 · " .. sh.name, 19, Color3.fromRGB(50, 36, 24), true)
 		title.Position = UDim2.fromOffset(12, 6)
 		local titleInset = if compact and not boxSecondRow and not firstLesson then -296 else -184
 		title.Size = UDim2.new(1, titleInset, 0, 24)
-		title.AutomaticSize = Enum.AutomaticSize.None
+		title.AutomaticSize, title.TextTruncate = Enum.AutomaticSize.None, Enum.TextTruncate.AtEnd
 		local hint = mkLabel(top, string.format("배치 %d/%d · 적합 %d", filled, #v.stations, matched), 13, Color3.fromRGB(90, 70, 50), true)
 		hint.Position = UDim2.fromOffset(12, 32)
 		hint.Size = UDim2.new(1, titleInset, 0, 20)
@@ -28482,8 +28633,7 @@ function H.openCabin()
 		closeBtn.Position = UDim2.new(1, -8, 0, 29)
 		local function goCardBox() close(); H.openShipShop("gear") end
 		local actions = {
-			{ "해도 탁자", function() close(); openTab("quest") end },
-			{ "내 이야기", function() close(); if H.openStoryBook then H.openStoryBook() end end },
+			{ "이야기", function() close(); H.openCardAcquisition() end },
 			{ "동료 대화", function() H.openCabinTalk() end },
 		}
 		if not compact then
@@ -28518,15 +28668,24 @@ function H.openCabin()
 		-- 큰 배 그림 하나가 유일한 직책판이다. 보직 좌표는 화면이 아니라 원본 그림의 좌표다.
 		local data = require(Shared:WaitForChild("CabinStations"))
 		local shipDef = ShipsData.Ships[sh.id] or {}
-		local points = data.posts(shipDef)
+		local asset = if not shipDef.steam and not shipDef.rowed and (sh.id == "caravel" or sh.id == "galleon" or sh.id == "fluyt" or sh.id == "frigate") then AssetIds["CardArt/ui_cabin_broadside"] else nil
+		local points = data.posts(shipDef, asset ~= nil)
 		local deckColor, seamColor = Color3.fromRGB(12, 29, 42), Color3.fromRGB(168, 124, 68)
-		local mapW = math.max(196, math.floor(W - 20))
-		local artW = math.floor(mapW * 0.94)
-		local artH = math.round(artW * 9 / 16) -- the registered cutaway is 1024 × 576
-		local artX = math.floor((mapW - artW) * 0.5)
-		local boardTitleH, unassignedH = 29, 78
+		local mapW = math.max(1, math.floor(W - 20))
+		local sideRoster = landscape and W >= 435
+		local railW = if sideRoster then math.clamp(math.floor(W * 0.18), 86, 168) else 0
+		local railGap = if sideRoster then 12 else 0
+		local boardTitleH, unassignedH, footerH = 27, (if sideRoster then 0 else 78), 34
 		local artY = boardTitleH + unassignedH
-		local mapH = artY + artH + 48
+		local widthBudget = math.max(1, mapW - 20 - railW - railGap)
+		-- Prefer one whole view; on unusually short screens retain readable crew targets and let the body scroll.
+		local heightBudget = height - bodyTop - mapY - artY - footerH - 6
+		local artW = math.min(widthBudget, math.max(if landscape then 390 else math.min(360, widthBudget), math.floor(heightBudget * 16 / 9)))
+		local artH = math.round(artW * 9 / 16) -- exact aspect of the registered 1024 × 576 cutaway
+		local groupW = railW + railGap + artW
+		local groupX = math.floor((mapW - groupW) * 0.5)
+		local artX = groupX + railW + railGap
+		local mapH = artY + artH + footerH
 		local map = mkBox(root, UDim2.fromOffset(8, mapY), UDim2.fromOffset(mapW, mapH), deckColor)
 		map.Name = "CabinSideBlueprint"
 		corner(map, 9)
@@ -28535,7 +28694,7 @@ function H.openCabin()
 		border.Color, border.Thickness = seamColor, 1.3
 		border.Parent = map
 		local boardTitle = mkLabel(map, "선내 직책 배치", 16, COLORS.gold, true)
-		boardTitle.Position, boardTitle.Size = UDim2.fromOffset(artX, 4), UDim2.fromOffset(artW, 24)
+		boardTitle.Position, boardTitle.Size = UDim2.fromOffset(groupX, 2), UDim2.fromOffset(groupW, 24)
 		boardTitle.AutomaticSize = Enum.AutomaticSize.None
 		boardTitle.ZIndex = map.ZIndex + 2
 		local canvas = mkBox(map, UDim2.fromOffset(artX, artY), UDim2.fromOffset(artW, artH), Color3.fromRGB(9, 24, 36))
@@ -28543,7 +28702,6 @@ function H.openCabin()
 		canvas.ClipsDescendants = true
 		corner(canvas, 8)
 		canvas.ZIndex = map.ZIndex + 1
-		local asset = if not shipDef.steam and not shipDef.rowed and (sh.id == "caravel" or sh.id == "galleon" or sh.id == "fluyt" or sh.id == "frigate") then AssetIds["CardArt/ui_cabin_broadside"] else nil
 		if asset then
 			local image = Instance.new("ImageLabel")
 			image.Name = "BroadsideArt"
@@ -28649,25 +28807,35 @@ function H.openCabin()
 		for _, c in v.list do
 			if c.joined and not currentSeats[c.id] then table.insert(crew, c) end
 		end
-		local roster = mkBox(map, UDim2.fromOffset(artX, boardTitleH), UDim2.fromOffset(artW, unassignedH - 5), Color3.fromRGB(18, 37, 50))
+		local rosterW, rosterH = if sideRoster then railW else artW, if sideRoster then artH else unassignedH - 5
+		local roster = mkBox(map, UDim2.fromOffset(groupX, boardTitleH), UDim2.fromOffset(rosterW, rosterH), Color3.fromRGB(18, 37, 50))
 		roster.Name = "CabinCompanionRoster"
 		roster.ZIndex = map.ZIndex + 2
 		corner(roster, 6)
 		local rosterTile, rosterGap = 66, 6
-		local perPage = math.max(1, math.floor((artW - 90) / (rosterTile + rosterGap)))
+		local columns = if sideRoster then math.max(1, math.floor((railW - 10) / (rosterTile + rosterGap)))
+			else math.max(1, math.floor((artW - 90) / (rosterTile + rosterGap)))
+		local rows = if sideRoster then math.max(1, math.floor((rosterH - 70) / 70)) else 1
+		local perPage = columns * rows
 		local pages = math.max(1, math.ceil(#crew / perPage))
 		rosterPage = math.clamp(rosterPage, 1, pages)
 		if #crew == 0 then
-			caption(roster, if filled == 0 then "함께하는 동료가 없어요. 주점에서 동료를 만나 보세요." else "미배치 동료 없음",
+			local empty = caption(roster, if filled == 0 then "함께하는 동료가 없어요. 주점에서 동료를 만나 보세요." else "미배치 동료 없음",
 				13, COLORS.text, UDim2.fromOffset(6, 6), UDim2.new(1, -12, 1, -12))
+			empty.TextWrapped = sideRoster
 		else
-			local prompt = caption(roster, "미배치", 13, COLORS.gold, UDim2.fromOffset(3, 4), UDim2.fromOffset(46, 64))
+			local prompt = caption(roster, "미배치", 13, COLORS.gold,
+				if sideRoster then UDim2.fromOffset(0, 3) else UDim2.fromOffset(3, 4),
+				if sideRoster then UDim2.new(1, 0, 0, 21) else UDim2.fromOffset(46, 64))
 			prompt.Name = "CabinDragPrompt"
 		end
+		local rosterX = if sideRoster then math.floor((rosterW - columns * (rosterTile + rosterGap) + rosterGap) * 0.5) else 52
 		for i = 1, perPage do
 			local member = crew[(rosterPage - 1) * perPage + i]
 			if not member then break end
-			local tile, rim = token(roster, "CabinCompanion_" .. member.id, 52 + (i - 1) * (rosterTile + rosterGap), 4, rosterTile, 64,
+			local x, y = rosterX + (i - 1) % columns * (rosterTile + rosterGap),
+				(if sideRoster then 28 else 4) + math.floor((i - 1) / columns) * 70
+			local tile, rim = token(roster, "CabinCompanion_" .. member.id, x, y, rosterTile, 64,
 				if selected == member.id then Color3.fromRGB(107, 74, 36) else deckColor)
 			if selected == member.id then rim.Color, rim.Thickness = COLORS.gold, 2 end
 			tile:SetAttribute("FieldSupportOrder", supportOrder[member.id] or 0)
@@ -28682,13 +28850,13 @@ function H.openCabin()
 				build()
 			end, true)
 			more.Name = "CabinNextPortraitPage"
-			more.Position, more.ZIndex = UDim2.new(1, -47, 0, 13), roster.ZIndex + 4
+			more.Position, more.ZIndex = if sideRoster then UDim2.new(0.5, -22, 1, -47) else UDim2.new(1, -47, 0, 13), roster.ZIndex + 4
 		end
 
-		-- 작은 화면에서만 보직 카드가 겹치지 않도록 가장 가까운 빈 오프셋으로 옮긴다.
-		-- 원래 배 위의 고정된 좌표는 금빛 점과 짧은 선으로 남긴다.
-		local tileW = math.clamp(math.floor(artW * 0.118), 46, 104)
-		local tileH = math.clamp(math.floor(artW * 0.093), 46, 76)
+		-- The authored cutaway posts have their own clear space, even on a narrow viewport.
+		-- Only custom model schematics may move a tile away from its approximate marker.
+		local tileW = math.min(math.clamp(math.floor(artW * 0.118), 46, 104), math.max(1, math.floor(artW * 0.16)))
+		local tileH = math.min(math.clamp(math.floor(artW * 0.093), 46, 76), math.max(1, math.floor(artH * 0.21)))
 		local used = {}
 		local function tileAt(ax, ay)
 			local idealX, idealY = math.round(ax - tileW * 0.5), math.round(ay - tileH * 0.5)
@@ -28740,7 +28908,9 @@ function H.openCabin()
 		for i, st in v.stations do
 			local pt = points[st.id] or { 0.2 + 0.12 * (i - 1), 0.65, st.name }
 			local ax, ay = math.round(pt[1] * artW), math.round(pt[2] * artH)
-			local p = tileAt(ax, ay)
+			local fixed = asset ~= nil and points[st.id] ~= nil
+			local p = if fixed then Vector2.new(math.round(ax - tileW * 0.5), math.round(ay - tileH * 0.5)) else tileAt(ax, ay)
+			if fixed then table.insert(used, p) end
 			anchor(ax, ay, p)
 			local member = st.seatId and members[st.seatId]
 			local fits = selectedMember ~= nil and selectedMember.bestSeat == st.name
@@ -28777,7 +28947,7 @@ function H.openCabin()
 			elseif pendingStation then "배치할 동료 초상화를 누르세요"
 			else "초상을 길게 눌러 끌거나, 초상과 자리를 차례로 누르세요"
 		if location then footer ..= " · " .. location end
-		caption(map, footer, if compact then 12 else 13, COLORS.text, UDim2.fromOffset(artX, artY + artH + 7), UDim2.fromOffset(artW, 36))
+		caption(map, footer, if compact then 12 else 13, COLORS.text, UDim2.fromOffset(groupX, artY + artH + 3), UDim2.fromOffset(groupW, footerH - 4))
 		local summaryY = mapY + mapH + 8
 		recommendationY = summaryY
 		if compact then
@@ -28926,7 +29096,7 @@ function H.openCabin()
 			details.Position, details.Size = UDim2.fromOffset(10, 103), UDim2.new(1, -20, 0, 45)
 			details.AutomaticSize, details.TextWrapped = Enum.AutomaticSize.None, true
 		end
-		root.CanvasSize = UDim2.fromOffset(0, bodyY + shipHeight + 8)
+		root.CanvasSize = UDim2.fromOffset(0, bodyY + shipHeight + 14)
 		if revealRecommendation then
 			revealRecommendation = false
 			task.defer(function()
@@ -28934,11 +29104,7 @@ function H.openCabin()
 			end)
 		end
 	end
-	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		if root.AbsoluteSize.X > 0 then
-			build()
-		end
-	end)
+	viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(build)
 	H.cabinRefresh = build
 	build()
 end
@@ -30224,11 +30390,13 @@ end
 				call("IntroCompanion", {})
 				return
 			end
-			openDlg({ speaker = who.name, role = who.role, music = "music_story_tavern", sting = "sfx_story_tavern", button = "함께 가자", companionId = who.id,
-				text = firstMateScenes[who.id] or ("(동료가 자리를 당겨 앉는다.) 항구 밖에서 배를 구하고 있어요. 제가 맡을 수 있는 일은 " .. who.role .. "입니다. 다음 포구까지 함께 가도 될까요?") },
+			openDlg({ speaker = who.name, role = who.role, music = "music_story_tavern", sting = "sfx_story_tavern",
+				button=if who.full then "주점에서 나중에 만나기" else "함께 가자",companionId = who.id,
+				text = if who.full then "배에 빈자리가 없군요. 자리를 만든 뒤 주점에 오세요. 그때도 대가는 받지 않을게요."
+					else firstMateScenes[who.id] or ("(동료가 자리를 당겨 앉는다.) 항구 밖에서 배를 구하고 있어요. 제가 맡을 수 있는 일은 " .. who.role .. "입니다. 다음 포구까지 함께 가도 될까요?") },
 				function()
 					local mine = dlg
-					local r = call("IntroCompanion", {})
+					local r = call("IntroCompanion", {deferCompanion=who.full==true})
 					-- [Studio 진단] 시작 안내가 동료 단계에서 멈추는 회차(44912240071 등)의 실제 서버 응답을 남긴다.
 					if game:GetService("RunService"):IsStudio() then
 						workspace:SetAttribute("IntroQACompanionReply", tostring(r and r.ok) .. "|" .. tostring(r and r.message))
