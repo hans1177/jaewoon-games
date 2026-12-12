@@ -106,6 +106,18 @@ function P.using(rt)
 					table.insert(good,p)
 				end
 			end
+			if not calibrated and #extent>0 then
+				for _,key in {"CardArt/event_chart_north_america","CardArt/event_chart_oceania"} do
+					local asset=ctx.AssetIds[key]
+					if not asset then continue end
+					local usable=true
+					for _,p in extent do
+						p.px,p.py=Index.regionalAnchor(key,p.port.lat,p.port.lon)
+						if not p.px then usable=false;break end
+					end
+					if usable then world,calibrated=asset,true;break end
+				end
+			end
 			for _,p in extent do p.x,p.y=if calibrated then p.px else p.geoX,if calibrated then p.py else p.geoY end
 			local function drawChart()
 				if not map.Parent or map.AbsoluteSize.X<=0 or map.AbsoluteSize.Y<=0 then return end
@@ -318,7 +330,7 @@ function P.using(rt)
 				idx+=1
 				local b=btn(sc,name,copy,UDim2.new(),UDim2.new(1,-6,0,44),true,command);b.LayoutOrder=idx
 			end
-			local artworkId, artworkAction
+			local artworkId, artworkAction, monochrome
 			local artKnowledge=chosen.knowledge or (row.artKnowledge and ctx.ownsKnowledge(row.artKnowledge) and row.artKnowledge)
 			if artKnowledge then
 				artworkId=ctx.rewardArtwork(artKnowledge)
@@ -326,21 +338,28 @@ function P.using(rt)
 			end
 			if not artworkId and (chosen.battle or (selectedVisible and row.artBattle)) then
 				local id=chosen.battle or row.artBattle
-				artworkId=ctx.cardArt(id)
 				local owned=(view.cardbook or {}).owned or {}
-				if artworkId and (chosen.battleOwned or (owned[id] or 0)>0) then artworkAction=function() ctx.onReward(id,true) end end
+				monochrome=not chosen.battleOwned and (owned[id] or 0)<=0 and id or nil
+				if not monochrome then artworkId=ctx.cardArt(id) end
+				local proof=chosen.chest or row.route
+				if proof or (owned[id] or 0)>0 then artworkAction=function() ctx.onReward(id,true,proof) end end
 			end
 			if not artworkId and selectedVisible then
 				if row.historical then artworkId=ctx.historyArt(row.historical)
 				elseif row.artCompanion then artworkId=ctx.companionArt(row.artCompanion) end
 			end
-			if artworkId then
+			if artworkId or monochrome then
 				idx+=1
 				local hero=block(sc,"ExistingRightStoryArtwork",UDim2.new(),UDim2.new(1,-5,0,if tall then 122 else 144),NAVY);hero.LayoutOrder=idx
-				picture(hero,"RegisteredStoryOriginal",artworkId,UDim2.new(),UDim2.fromScale(1,1),true)
+				if monochrome and ctx.drawUnownedBattle then
+					local face=block(hero,"ExistingGrayRewardFace",UDim2.fromScale(.5,.5),UDim2.new(1,-8,1,-6),NAVY)
+					face.AnchorPoint=Vector2.new(.5,.5);face.ClipsDescendants=true
+					local aspect=Instance.new("UIAspectRatioConstraint");aspect.AspectRatio,aspect.Parent=.70,face
+					ctx.drawUnownedBattle(face,monochrome)
+				else picture(hero,"RegisteredStoryOriginal",artworkId,UDim2.new(),UDim2.fromScale(1,1),true) end
 				if artworkAction then
 					local inspect=btn(hero,"ReadOriginalStoryArtwork","",UDim2.new(),UDim2.fromScale(1,1),false,artworkAction)
-					inspect.BackgroundTransparency=1
+					inspect.BackgroundTransparency=1;inspect.ZIndex=8
 					local st=inspect:FindFirstChildOfClass("UIStroke");if st then st.Enabled=false end
 				end
 			end
@@ -359,7 +378,8 @@ function P.using(rt)
 				local b=ctx.CB.def(chosen.battle)
 				if b then right("StoryBattleRewardName","배틀 카드 · "..b.name,21,15,true,INK) end
 			end
-			if chosen.battleOwned then rightButton("ReadStoryBattleCard","배틀 카드 자세히",function() ctx.onReward(chosen.battle,true) end) end
+			if chosen.battleOwned then rightButton("ReadStoryBattleCard","배틀 카드 자세히",function() ctx.onReward(chosen.battle,true) end)
+			elseif monochrome and artworkAction then rightButton("ReadStoryBattleCard","배틀 카드 자세히 · 미보유",artworkAction) end
 			if chosen.chest and ctx.onBattleChest then
 				rightButton("ClaimExistingStoryBattleChest","확정 배틀 카드 상자",function()
 					ctx.onBattleChest(chosen.chest,row.storyRegion or row.region,if row.openKind=="legend" then row.id else nil,

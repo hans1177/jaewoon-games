@@ -4040,7 +4040,7 @@ do
 end
 
 -- Fullsize reward details reuse existing renderers without editing the deck or leaving the story window.
-function H.openStoryRewardCard(id, battle)
+function H.openStoryRewardCard(id, battle, revealedSource)
 	if type(id)~="string" or not view or inField then return false end
 	if not battle then
 		for _, card in (view.codex and view.codex.cards) or {} do
@@ -4049,7 +4049,21 @@ function H.openStoryRewardCard(id, battle)
 		return false
 	end
 	local book=view.cardbook
-	if not book or (book.owned[id] or 0)<=0 then return false end
+	if not book then return false end
+	if (book.owned[id] or 0)<=0 then
+		-- Read a genuinely revealed story reward. This never calls a progression or reward handler.
+		local a=view.cardAcquisition
+		local sealed=a and a.battleChests and a.battleChests[revealedSource]==id
+		if not sealed then
+			if type(revealedSource)~="string" then return false end
+			local q=require(Shared:WaitForChild("Quests"))
+			local rules=q.CardAcquisition
+			local route=rules.ByQuest[revealedSource]
+			if not route or not route.story or route.proofPending or route.reward~=id then return false end
+			local status=rules.questStatus(view,revealedSource,q.ById[revealedSource])
+			if status~="available" and status~="active" and status~="done" then return false end
+		end
+	end
 	local cb=require(Shared:WaitForChild("CardBook"))
 	if not cb.def(id) then return false end
 	local pg=player:WaitForChild("PlayerGui")
@@ -4213,6 +4227,13 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			return tonumber(string.match(image or "","rbxassetid://(%d+)"))
 		end,
 		onReward=H.openStoryRewardCard,
+		drawUnownedBattle=function(parent,id)
+			local def=cb.def(id)
+			if not def then return end
+			require(Shared:WaitForChild("CardTheme")).addMonochromeFace(parent,AssetIds,
+				if def.special then "tactic" else "unit",id,art.cardArtworkKey(def),bc.cardRegionPrefix(id),
+				if def.special then nil else def.power,parent.ZIndex+1)
+		end,
 		onBattleChest=function(source,storyRegion,legend,keepJournal)
 			local sealed=view.cardAcquisition and view.cardAcquisition.battleChests
 			local id=sealed and sealed[source]

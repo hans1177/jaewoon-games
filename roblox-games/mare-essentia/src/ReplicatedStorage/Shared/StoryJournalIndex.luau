@@ -18,6 +18,30 @@ function J.worldArtAnchor(portId)
 	return nil,nil
 end
 
+-- Registration-gated optional originals. Formula and extents match each rendered coastline.
+local REGIONAL={
+	["CardArt/event_chart_north_america"]={31,53,43,-100,-4000,2301.815144766147,.2245},
+	["CardArt/event_chart_oceania"]={-15,-39,-25,149,-4550,2071.002227171492,.19736263736263737},
+}
+function J.regionalAnchor(key,lat,lon)
+	local t=REGIONAL[key]
+	if not t then return nil,nil end
+	if key=="CardArt/event_chart_north_america" then
+		if lat<12 or lat>72 or lon<-171 or lon>-49 then return nil,nil end
+	elseif lat>6 or lat<-54 or (lon<107 and lon>-162) then return nil,nil end
+	local rad=math.rad
+	local u=function(p) return math.tan(math.pi*.25+p*.5) end
+	local p1,p2=rad(t[1]),rad(t[2])
+	local n=math.log(math.cos(p1)/math.cos(p2))/math.log(u(p2)/u(p1))
+	local f=6371.0088*math.cos(p1)*u(p1)^n/n
+	local rho,rho0=f*u(rad(lat))^(-n),f*u(rad(t[3]))^(-n)
+	local w=n*rad((lon-t[4]+540)%360-180)
+	local x=62+(rho*math.sin(w)-t[5])*t[7]
+	local y=76+(t[6]-(rho0-rho*math.cos(w)))*t[7]
+	if x>=62 and x<=1858 and y>=76 and y<=1004 then return x/1920,y/1080 end
+	return nil,nil
+end
+
 local function node(id,index,title,port,status,text)
 	return {id=id,index=index,title=title,portId=port,status=status or "clue",text=text}
 end
@@ -169,7 +193,7 @@ function J.collect(ctx,view)
 		end
 		local row={key="route:"..q.id,name=route.name,region=route.region,location=route.displayRegion and A.RegionNames[route.displayRegion],
 			category="battle",nodes=ns,teaser=featured and featured.opening or A.routeOpening(route),openKind="quest",route=route.id,
-			storyRegion=route.displayRegion or route.region,artBattle=featured and featured.artCard,
+			storyRegion=route.displayRegion or route.region,artBattle=route.story and route.reward,
 			rewardCard=route.reward,isBaseRoute=not route.goal}
 		add(row)
 		local host=route.story and A.ByStory[route.story]
@@ -277,13 +301,9 @@ function J.collect(ctx,view)
 				return l.key<r.key
 			end)
 			host.variants={host}
-			host.groupStatus={[host.status]=true}
-			host.groupHere=host.here
 			for _,alt in variants do
 				grouped[alt.key]=true
 				table.insert(host.variants,alt)
-				host.groupStatus[alt.status]=true
-				host.groupHere=host.groupHere or alt.here
 			end
 		end
 	end
@@ -294,9 +314,14 @@ end
 function J.filtered(stories,filter)
 	local out={}
 	for _, r in stories do
-		if (not filter.status or r.status==filter.status or (r.groupStatus and r.groupStatus[filter.status]))
-			and (not filter.region or r.region==filter.region) and (not filter.category or r.category==filter.category)
-			and (not filter.localOnly or r.here or r.groupHere) then table.insert(out,r) end
+		if (not filter.region or r.region==filter.region) and (not filter.category or r.category==filter.category) then
+			for _, path in r.variants or {r} do
+				if (not filter.status or path.status==filter.status) and (not filter.localOnly or path.here) then
+					table.insert(out,r)
+					break
+				end
+			end
+		end
 	end
 	table.sort(out,function(a,b)
 		if filter.sort=="name" then return if a.name~=b.name then a.name<b.name else a.key<b.key end
