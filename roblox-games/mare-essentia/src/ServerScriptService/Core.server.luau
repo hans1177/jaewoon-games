@@ -23,6 +23,7 @@ local D = {
 	Tech = require(Shared:WaitForChild("Tech")),
 	Skills = require(Shared:WaitForChild("Skills")),
 	Cards = require(Shared:WaitForChild("KnowledgeCards")),
+	KnowledgeCantonPorcelain = require(Shared:WaitForChild("KnowledgeCantonPorcelain")),
 	Sites = require(Shared:WaitForChild("Sites")),
 	Weapons = require(Shared:WaitForChild("Weapons")),
 	Scholars = require(Shared:WaitForChild("Scholars")),

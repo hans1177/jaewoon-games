@@ -23,6 +23,7 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 	S.Tavern = require(script.Parent.Tavern)(D, S)
 	S.Sailing = require(script.Parent.Sailing)(D, S)
 	S.Discovery = require(script.Parent.Discovery)(D, S)
+	S.KnowledgeCase = if D.KnowledgeCantonPorcelain then require(script.Parent.KnowledgeCase)(D,S) else nil
 	S.Facility = require(script.Parent.Facility)(D, S)
 	S.Story = require(script.Parent.Story)(D, S)
 	S.Codex = require(script.Parent.Codex)(D, S) :: any -- 타입 검사 복잡도 한계 회피(서비스 반환 표만 any, 내부는 그대로 검사)
@@ -49,6 +50,13 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 		for action, fn in S[name].handlers do
 			assert(handlers[action] == nil, "duplicate action: " .. action)
 			handlers[action] = fn
+		end
+	end
+
+	if S.KnowledgeCase then
+		for name,handler in S.KnowledgeCase.handlers do
+			assert(handlers[name]==nil,"duplicate action: "..name)
+			handlers[name]=handler
 		end
 	end
 

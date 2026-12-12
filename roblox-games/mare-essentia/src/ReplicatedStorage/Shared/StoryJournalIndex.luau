@@ -143,6 +143,26 @@ function J.collect(ctx,view)
 			teaser=chapter.teaser,artKnowledge=chapter.artCard,openKind="quest"})
 	end
 
+	local localCase,case=ctx.knowledgeCaseDef,view.knowledgeCase
+	if localCase and case and localCase.id==case.id then
+		local first=case.stage~="first"
+		local n1=node(localCase.first.id,1,localCase.first.title,case.port,if first then "done" else "available",if first then localCase.first.result else localCase.opening)
+		n1.knowledge=localCase.first.evidenceId
+		local ns,edges={n1},{}
+		for _,path in localCase.paths do
+			if not case.branch or case.branch==path.key then
+				local picked=case.branch==path.key
+				local n2=node(path.id,2,path.title,case.port,if picked then "done" elseif first then "active" else "clue",if picked then path.result else path.nextAct)
+				n2.knowledge=path.evidenceId
+				local final=node(path.next.id,3,path.next.title,case.port,if case.stage=="done" then "done" elseif picked then "active" else "clue",
+					if case.stage=="done" then path.next.endScene else "조사한 증거로만 공방 장부를 정리한다.")
+				table.insert(ns,n2); table.insert(ns,final)
+				table.insert(edges,{from=n1.id,to=n2.id});table.insert(edges,{from=n2.id,to=final.id})
+			end
+		end
+		add({key="knowledge-case:"..case.id,id=case.id,name=case.name,region="east_asia",category="research",nodes=ns,edges=edges,
+			teaser=localCase.opening,openKind="knowledgeCase",artKnowledge=localCase.first.evidenceId})
+	end
 	for _, story in A.knowledgeStories(ctx.Quests) do
 		local ns,edges={},{}
 		local usedClue=false

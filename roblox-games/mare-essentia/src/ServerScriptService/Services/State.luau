@@ -1101,6 +1101,9 @@ return function(D)
 				end
 			end
 		end
+		if D.KnowledgeCantonPorcelain and type(saved.stats)=="table" then
+			(s.stats :: any).knowledgeCases=D.KnowledgeCantonPorcelain.restore(saved.stats.knowledgeCases,s.discovered)
+		end
 		if type(saved.stats)=="table" and type(saved.stats.scholarStories)=="table" then
 			local controlled: any=s.stats
 			controlled.scholarStories={}

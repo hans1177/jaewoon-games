@@ -1059,6 +1059,38 @@ local function historicalStories(list, view, ctx, accent)
 	end
 end
 
+local function knowledgeCasePath(list,story,view,ctx,accent,picker,compact)
+	local r=view.knowledgeCase
+	if not r or r.id~=story.id then return end
+	local panel=block(list,"ExactKnowledgeCase",UDim2.new(),UDim2.new(1,-5,0,compact and 275 or 270),PANEL)
+	panel.LayoutOrder=-5
+	picker(panel)
+	local opening=label(panel,story.opening,UDim2.fromOffset(10,54),UDim2.new(1,-20,0,64),14,true)
+	local function nextButton(index,caption,fn)
+		button(panel,"FieldRecord_"..index,caption,UDim2.fromOffset(10,120+(index-1)*47),
+			UDim2.new(1,-20,0,42),accent,fn)
+	end
+	if r.stage=="first" then
+		if r.here then nextButton(1,story.first.title,function() ctx.onKnowledgeCaseField(story,story.first.evidenceId,1) end)
+		else nextButton(1,"광저우 방향",function() ctx.onNavigate(r.port,"east_asia") end) end
+	elseif r.stage=="investigate" then
+		opening.Text=story.choice.scene
+		for i,path in story.paths do
+			if r.here then nextButton(i,path.title,function() ctx.onKnowledgeCaseField(story,path.evidenceId,2) end) end
+		end
+		if not r.here then nextButton(1,"광저우 방향",function() ctx.onNavigate(r.port,"east_asia") end) end
+	else
+		for _,path in story.paths do if r.branch==path.key then
+			opening.Text=if r.stage=="done" then path.next.endScene else path.result
+			if r.stage=="record" and r.here then
+				nextButton(1,path.next.title.." · 기록",function() ctx.onKnowledgeCaseArchive(story,path.next.id,3) end)
+			elseif r.stage=="record" then nextButton(1,"광저우 방향",function() ctx.onNavigate(r.port,"east_asia") end)
+			else nextButton(1,"백과사전 · "..path.title,function() ctx.onReward(path.evidenceId,false) end)
+				nextButton(2,"백과사전 · 명대 자기",function() ctx.onReward(story.first.evidenceId,false) end) end
+		end end
+	end
+end
+
 function Window.mount(root: any, ctx: any)
 	local view = ctx.view()
 	local regions={}
@@ -1084,7 +1116,7 @@ function Window.mount(root: any, ctx: any)
 	local storyKey=if ctx.initialEvent=="lost-chart" or ctx.initialQuest=="q_lost_chart_house" then "lost-chart"
 		elseif ctx.initialLegend then "legend:"..ctx.initialLegend
 		elseif ctx.initialScholar then "study:"..ctx.initialScholar
-		elseif ctx.initialEvent and string.sub(ctx.initialEvent,1,10)=="companion:" then ctx.initialEvent else initialRoute and initialRoute.story or (initialKnowledge and initialKnowledge.key) or (campaign and campaign.key)
+		elseif ctx.initialEvent and (string.sub(ctx.initialEvent,1,10)=="companion:" or string.sub(ctx.initialEvent,1,15)=="knowledge-case:") then ctx.initialEvent else initialRoute and initialRoute.story or (initialKnowledge and initialKnowledge.key) or (campaign and campaign.key)
 	local firstDiscovery = knowledgeByQuest.q_first_discovery
 	if not (ctx.initialQuest or ctx.initialRegion or ctx.initialTab) and firstDiscovery and A.questStatus(view,"q_first_discovery")~="done" then
 		storyKey=firstDiscovery.key
@@ -1112,7 +1144,7 @@ function Window.mount(root: any, ctx: any)
 			region,storyKey="sea_legend",row.key
 		elseif row.openKind=="scholar" then
 			region,storyKey="scholar_story",row.key
-		elseif row.openKind=="companion" then
+		elseif row.openKind=="companion" or row.openKind=="knowledgeCase" then
 			region,storyKey=row.region,row.key
 		elseif row.route then
 			local def=A.ByQuest[row.route]
@@ -1209,6 +1241,12 @@ function Window.mount(root: any, ctx: any)
 		else
 			table.insert(choices,{key="journal",name="이어갈 이야기",teaser="선장의 장부에 끝내지 못한 이야기가 남아 있다."})
 		end
+		local localCase=ctx.knowledgeCaseDef
+		if region=="east_asia" and localCase and view.knowledgeCase and view.knowledgeCase.id==localCase.id then
+			local choice={key="knowledge-case:"..localCase.id,name=localCase.name,teaser=localCase.opening,knowledgeCase=localCase}
+			table.insert(choices,choice)
+			if storyKey==choice.key then series=choice end
+		end
 		for _, story in knowledgeStories do
 			if region~="campaign" and (story.first or story.region==region) then
 				table.insert(choices,story)
@@ -1291,6 +1329,10 @@ function Window.mount(root: any, ctx: any)
 		elseif series and series.companion then
 			filters.Visible=false
 			companionPath(list,series.companion,view,ctx,accent,picker,width<520)
+			return
+		elseif series and series.knowledgeCase then
+			filters.Visible=false
+			knowledgeCasePath(list,series.knowledgeCase,view,ctx,accent,picker,width<520)
 			return
 		elseif series and series.study then
 			filters.Visible=false

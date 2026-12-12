@@ -1867,6 +1867,7 @@ return function(D, S)
 				canDeliver=(active~=nil or joined and allowed) and q.kind=="deliver" and state.portId==q.portId and (state.cargo[q.goodId] or 0)>0 and progress<q.amount,
 				ending=q.loreText or q.result or q.summary,fee=companion.fee}
 		end
+		if S.KnowledgeCase then view.knowledgeCase=S.KnowledgeCase.view(state) end
 		view.scholarStories={}
 		for _, arc in D.Quests.CardAcquisition.ScholarStories do
 			local started=state.stats.scholarStories and state.stats.scholarStories[arc.id]

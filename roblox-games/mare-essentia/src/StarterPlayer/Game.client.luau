@@ -4092,6 +4092,12 @@ function H.openStoryLink(kind,id,node)
 		if kind=="history" then id else link.arc,true)==true
 end
 
+function H.openKnowledgeCase(node)
+	local row=view and view.knowledgeCase
+	if not row then return false end
+	return H.openCardAcquisition("east_asia",node,nil,nil,nil,"knowledge-case:"..row.id,true)==true
+end
+
 function H.openLostChart(node)
 	if not (view and view.lostChartArc) then return false end
 	return H.openCardAcquisition("europe",node,nil,nil,nil,"lost-chart",true)==true
@@ -4213,6 +4219,20 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 	H.companionStoryCue=nil
 	win.mount(layer, {
 		initialJournalFocus=journalFocus,
+		knowledgeCaseDef=require(Shared:WaitForChild("KnowledgeCantonPorcelain")).case,
+		onKnowledgeCaseField=function(spec,evidence,node)
+			if busy or not view.knowledgeCase or view.knowledgeCase.id~=spec.id or not view.knowledgeCase.here then return end
+			local exact
+			for _,site in view.sites or {} do if site.id==spec.site then exact=site;break end end
+			if not exact then return end
+			close()
+			H.startField(exact,nil,{knowledgeCase=spec.id,evidence=evidence,node=node,region="east_asia"})
+		end,
+		onKnowledgeCaseArchive=function(spec,chapter,node)
+			if busy then return end
+			local r=H.call("FileLocalKnowledgeRecord",{caseId=spec.id,chapterId=chapter})
+			if r and r.ok then H.openKnowledgeCase(node) end
+		end,
 		companionMotion=crewCue, companionArt=function(id) return H.portraitFor({key="comp:"..id},true) end,
 		CB = cb, BC = bc, Ports = PortData, Quests = quests, Bosses = require(Shared:WaitForChild("Bosses")),
 		AssetIds=AssetIds,initialRegion=region,initialNode=node,initialTab=tab,initialQuest=questId,
@@ -13530,6 +13550,11 @@ H.yardHall = openYardHall
 
 function H.startField(s, acquisition, storyReturn)
 	local returnToStory = acquisition or storyReturn
+	local knowledgeCase=storyReturn and storyReturn.knowledgeCase
+	local function reopenStory()
+		if knowledgeCase then task.defer(H.openKnowledgeCase,returnToStory.node)
+		else task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id) end
+	end
 	-- [입장 추적] 입력 전달 여부와 실제 지상맵 생성 단계를 별도로 검증한다(저장/보상과 무관).
 	workspace:SetAttribute("FieldEntryAttempt", tostring(s.id))
 	workspace:SetAttribute("FieldEntryStage", "BUTTON")
@@ -13538,7 +13563,7 @@ function H.startField(s, acquisition, storyReturn)
 		return
 	end
 	-- [입장 규칙] 지역·모험 레벨·잔여 발견물은 기존 서버 기준을 그대로 따른다.
-	if not acquisition and (not s.unlocked or (s.left or 0) <= 0) then
+	if not acquisition and not knowledgeCase and (not s.unlocked or (s.left or 0) <= 0) then
 		message = if (s.left or 0) <= 0 then "이미 조사를 마친 탐험지예요" else string.format("모험 Lv.%d부터 입장할 수 있어요", s.minLevel)
 		messageOk = false
 		render()
@@ -13629,7 +13654,8 @@ function H.startField(s, acquisition, storyReturn)
 			exactQuest=q
 		end
 	end
-	local beginResult=call("FieldPracticeBegin",{siteId=s.id,cardAcquisitionId=acquisition and acquisition.id,storyQuestId=exactQuest and exactQuest.id,storyClueId=exactClue and exactClue.id})
+	local beginResult=call("FieldPracticeBegin",{siteId=s.id,cardAcquisitionId=acquisition and acquisition.id,storyQuestId=exactQuest and exactQuest.id,storyClueId=exactClue and exactClue.id,
+		knowledgeCaseId=knowledgeCase,knowledgeEvidenceId=knowledgeCase and storyReturn.evidence})
 	local fieldRunId = beginResult and beginResult.fieldRunId
 	local practiceAllowed = beginResult ~= nil and beginResult.ok == true and type(fieldRunId) == "number"
 	if not practiceAllowed then
@@ -13645,7 +13671,10 @@ function H.startField(s, acquisition, storyReturn)
 	for _, site in (view and view.sites or {}) do
 		if site.id == s.id then s = site break end
 	end
-	if exactClue then
+	if knowledgeCase then
+		s=table.clone(s)
+		s.observableCards,s.fieldStory,s.fieldCheckpoint={storyReturn.evidence},nil,nil
+	elseif exactClue then
 		local clue=exactClue.discoveryClue
 		s=table.clone(s); s.observableCards={clue.cardId}
 		if s.fieldCheckpoint and s.fieldCheckpoint.cardId~=clue.cardId then s.fieldCheckpoint=nil end
@@ -13739,7 +13768,7 @@ function H.startField(s, acquisition, storyReturn)
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
 				local settled = call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId then nil else s.name)
 				if returnToStory then
-					task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id)
+					reopenStory()
 					return
 				end
 				if linkedSiteId then
@@ -13784,7 +13813,7 @@ function H.startField(s, acquisition, storyReturn)
 				if s.minLevel >= 3 then message ..= " · 미완료 두목은 만피로 재시작" end
 				messageOk = false
 				render()
-				if returnToStory then task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id) end
+				if returnToStory then reopenStory() end
 			end
 		end,
 	})

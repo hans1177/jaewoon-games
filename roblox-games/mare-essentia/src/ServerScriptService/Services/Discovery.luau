@@ -218,6 +218,11 @@ return function(D, S)
 		local site = type(p.siteId) == "string" and findSite(p.siteId)
 		if not site or site.portId ~= state.portId then return false, "잘못된 탐험지예요" end
 		local acquisition=p.cardAcquisitionId
+		local caseId=p.knowledgeCaseId
+		local caseRole=caseId and S.KnowledgeCase and S.KnowledgeCase.fieldRole(state,caseId,site.id,p.knowledgeEvidenceId)
+		if caseId~=nil and (not caseRole or acquisition or p.storyQuestId or p.storyClueId or not table.find(site.pool,caseRole.evidenceId)) then
+			return false,"이야기의 현재 증거와 현장을 확인해 주세요"
+		end
 		local route=acquisition and S.Quest.cardGroundRoute(state,acquisition,site.id)
 		if acquisition~=nil and not route then return false,"카드 항로의 현재 지상 단계가 아니에요" end
 		local observation=route and (route.observation or site.pool[1])
@@ -226,7 +231,7 @@ return function(D, S)
 		local candidate=type(storyId)=="string" and D.Quests.ById[storyId]
 		local companionArchive=candidate and candidate.cardId and state.discovered[candidate.cardId]==true
 			and exactStorySite(state,candidate,site)
-		local blocked = if acquisition or companionArchive then siteBaseBlockReason(state, site) else siteBlockReason(state, site)
+		local blocked = if acquisition or companionArchive or caseRole then siteBaseBlockReason(state, site) else siteBlockReason(state, site)
 		if blocked then return false, blocked end
 		local story,clue
 		if storyId~=nil then
@@ -238,15 +243,16 @@ return function(D, S)
 			if acquisition or story or not exactClueSite(state,clue,site) then return false,"현재 현장의 이야기 단서가 아니에요" end
 		end
 		local target=if story then story.cardId elseif clue then clue.discoveryClue.cardId else nil
-		local cp=if acquisition or companionArchive then nil else checkpointOf(state,site)
+		local cp=if acquisition or companionArchive or caseRole then nil else checkpointOf(state,site)
 		if cp and target and cp.cardId~=target then cp=nil end
 		nextFieldRunId += 1
 		-- [서버 편성] 클라이언트가 보낸 위험도·적 수·최대 체력은 읽지 않는다.
 		local enemyCount, bossCount = D.ActionCombat.fieldEnemyCounts(site.minLevel)
+		if caseRole then enemyCount,bossCount=0,0 end -- This exact author's investigation has no combat/loot.
 		local encounter={enemyCount=enemyCount,bossCount=bossCount,bossMaxHp=D.ActionCombat.fieldEnemyMaxHp("boss"),
 			storyGuard=story and story.fieldGuard}
-		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = if cp then cp.stage else 0, cardId=if acquisition then observation elseif target then target elseif cp then cp.cardId else nil,
-			cardAcquisitionId=acquisition,storyQuestId=story and story.id,storyClueId=clue and clue.id,encounter=encounter,companionArchive=companionArchive==true }
+		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = if cp then cp.stage else 0, cardId=if caseRole then caseRole.evidenceId elseif acquisition then observation elseif target then target elseif cp then cp.cardId else nil,
+			cardAcquisitionId=acquisition,storyQuestId=story and story.id,storyClueId=clue and clue.id,encounter=encounter,companionArchive=companionArchive==true,knowledgeCaseId=if caseRole then caseId else nil }
 		-- 편성만 확정한다. 현장 위치·공격 판정은 아직 서버에 이관하지 않았다.
 		return true, "", nextFieldRunId, table.clone(encounter)
 	end
@@ -260,8 +266,9 @@ return function(D, S)
 			return false, "탐험 기록을 확인할 수 없어요"
 		end
 		local stage, cardId = p.stage, p.observedCardId
-		if run.cardAcquisitionId or run.companionArchive then
-			local valid=if run.companionArchive then exactStorySite(state,D.Quests.ById[run.storyQuestId],site)
+		if run.cardAcquisitionId or run.companionArchive or run.knowledgeCaseId then
+			local valid=if run.knowledgeCaseId then S.KnowledgeCase.fieldRole(state,run.knowledgeCaseId,site.id,run.cardId)
+				elseif run.companionArchive then exactStorySite(state,D.Quests.ById[run.storyQuestId],site)
 				else S.Quest.cardGroundRoute(state, run.cardAcquisitionId, site.id)
 			if not valid or siteBaseBlockReason(state, site)
 				or cardId ~= run.cardId or type(stage) ~= "number" or stage < 1 or stage > math.clamp(site.days, 1, 3)
@@ -299,7 +306,7 @@ return function(D, S)
 		-- 이전 장면의 지연 응답이나 다른 항구에서의 정산이 현재 탐험을 변경하지 못하게 한다.
 		if not run or run.id ~= p.runId or run.committed or not site or site.id ~= run.siteId
 			or site.portId ~= state.portId or type(p.hits) ~= "table" then return false, "숙련 정산 요청이 올바르지 않아요" end
-		if run.cardAcquisitionId or run.companionArchive then
+		if run.cardAcquisitionId or run.companionArchive or run.knowledgeCaseId then
 			run.committed = true
 			return true, "" -- 반복 항로로 기존 무기 경험치·랜덤 발견 보상을 복제하지 않는다.
 		end
@@ -396,6 +403,20 @@ return function(D, S)
 			state.ship.supplies-=D.Voyage.suppliesPerDay(S.State.totalCrew(state))*site.days
 			S.State.advanceDays(state,site.days)
 			return true,site.name.." · 이미 가진 지식은 다시 주지 않고 현지 증거만 기록했다."
+		end
+		if routeRun and routeRun.knowledgeCaseId then
+			local blocked=siteBaseBlockReason(state,site)
+			if blocked then return false,blocked end
+			if p.fieldCheckpoint~=true or p.runId~=routeRun.id or site.id~=routeRun.siteId
+				or p.observedCardId~=routeRun.cardId or routeRun.stage~=math.clamp(site.days,1,3) then
+				return false,"공방에서 확인한 증거와 귀환 기록이 필요해요"
+			end
+			local ok,msg=S.KnowledgeCase.recordField(state,routeRun.knowledgeCaseId,site.id,routeRun.cardId)
+			if not ok then return false,msg end
+			fieldRuns[state]=nil
+			state.ship.supplies-=D.Voyage.suppliesPerDay(S.State.totalCrew(state))*site.days
+			S.State.advanceDays(state,site.days)
+			return true,msg
 		end
 		if routeRun and routeRun.cardAcquisitionId then
 			local blocked = siteBaseBlockReason(state, site)
