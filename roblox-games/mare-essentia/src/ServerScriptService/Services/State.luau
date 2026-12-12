@@ -50,7 +50,7 @@ return function(D)
 			tech = {},
 			careers = D.Careers.new(),
 			loadout = table.clone(D.Skills.DefaultLoadout),
-			quests = { active = {}, done = {} },
+			quests = { active = {}, done = {}, cardTarget = nil :: string? },
 			stats = { battlesWon = 0, battlesLost = 0, visited = { [D.PortEras.startPortFor(nation, startYear)] = true }, explored = 0, fieldStreakBest = 0 },
 			pace = { days = 0, window = 0, used = 0 }, -- 역사 앞당김(일): 발견·보고·연구·퀘스트로 쌓이고 한도가 있다
 			room = nil, -- 방 시계에 참여 중이면 { id }
@@ -427,6 +427,8 @@ return function(D)
 					end
 				end
 			end
+			local target=if type(saved.quests.cardTarget)=="string" then D.Quests.ById[saved.quests.cardTarget] else nil
+			if target and target.cardAcquisitionGoal and not s.quests.done[target.id] then s.quests.cardTarget=target.id end
 			if type(saved.quests.active) == "table" then
 				for id, q in saved.quests.active do
 					local currentId = oldQuests[id] or id

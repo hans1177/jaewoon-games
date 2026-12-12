@@ -4032,11 +4032,25 @@ function H.openStoryRewardCard(id, battle)
 end
 
 -- 카드 획득 센터는 보관함과 별개의 창이다. 보상/상자 판정은 기존 서버만 맡는다.
-function H.openCardAcquisition(region, node, tab, questId, boxSource)
+function H.openStoryLink(kind,id,node)
+	if type(id)~="string" or not view then return false end
+	local quests=require(Shared:WaitForChild("Quests"))
+	local link=quests.CardAcquisition.resolveLink(quests,view,kind,id)
+	if not link then return false end
+	return H.openCardAcquisition(link.region,node,nil,if kind=="quest" then id else nil,nil,
+		if kind=="history" then id else nil,true)==true
+end
+
+function H.openCardAcquisition(region, node, tab, questId, boxSource, eventId, exactLink)
 	if not (view and view.cardbook) or newGameMode or H.titleMenuOpen or H.openingPending or sceneHold or inField
 		or (view.captain and view.captain.step ~= "done") then return end
 	local pg = player:FindFirstChildOfClass("PlayerGui")
-	if not pg or pg:FindFirstChild("CardAcquisitionWindow") then return end
+	if not pg then return end
+	local existing=pg:FindFirstChild("CardAcquisitionWindow")
+	if existing then
+		if not exactLink then return end
+		existing:Destroy()
+	end
 	if pg:FindFirstChild("DeckWindow") and H.openDeck then H.openDeck() end
 	H.cardAcquisitionMap = nil
 	local layer = overlayGui("CardAcquisitionWindow", 63)
@@ -4082,7 +4096,8 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource)
 	})
 	win.mount(layer, {
 		CB = cb, BC = bc, Ports = PortData, Quests = quests, Bosses = require(Shared:WaitForChild("Bosses")),
-		AssetIds = AssetIds, initialRegion = region, initialNode = node, initialTab = tab, initialQuest = questId,
+		AssetIds=AssetIds,initialRegion=region,initialNode=node,initialTab=tab,initialQuest=questId,
+		initialEvent=eventId,exactLink=exactLink,onStoryLink=H.openStoryLink,
 		view = function() return view end, close = close, motion=motion,
 		knowledgeDef = function(id)
 			return require(Shared:WaitForChild("KnowledgeCards")).ById[id]
@@ -4091,7 +4106,41 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource)
 			local image = H.rewardCardImage({id=id})
 			return tonumber(string.match(image or "","rbxassetid://(%d+)"))
 		end,
-		onReward = H.openStoryRewardCard,
+		onReward=H.openStoryRewardCard,
+		ownsKnowledge=function(id)
+			for _, card in (view.codex and view.codex.cards) or {} do if card.id==id and card.found then return true end end
+			return false
+		end,
+		historyArt=function(event)
+			return H.eventArtFor and H.eventArtFor(event.art or event.id,event.tag,event.title,"history")
+		end,
+		onHistory=function(id)
+			if not H.openHistoryFromStory then return end
+			if H.openHistoryFromStory(id,function() H.openStoryLink("history",id) end) then close() end
+		end,
+		onReport=function(id,storyRegion,selectedNode,previous)
+			local record=view.cardAcquisition and view.cardAcquisition.report
+			if busy or not record or record.id~=id or record.status~="ready" or not record.facility or rules.questStatus(view,previous)~="done" then return end
+			close()
+			H.call("ReportKnowledge",{scholarId="port_report",cardId=id})
+			H.openCardAcquisition(storyRegion,selectedNode,nil,previous)
+		end,
+		onTrackGoal=function(id,storyRegion,selectedNode)
+			local def=quests.ById[id]
+			if busy or not def or not def.cardAcquisitionGoal then return end
+			local result=H.call("TrackCardStory",{questId=id})
+			if result and result.ok then
+				close()
+				H.openCardAcquisition(storyRegion,selectedNode,nil,id,nil,nil,true)
+			end
+		end,
+		onPortRequest=function(id,storyRegion,selectedNode)
+			local q=quests.ById[id]
+			if not rules.isPortRequest(q) or q.portId~=view.player.portId then return end
+			close(); closeDeck()
+			H.harborStoryFocus={id=id,region=storyRegion,node=selectedNode}
+			openTab("harbor",nil,nil,"overview",true)
+		end,
 		localDiscovery = function()
 			local best
 			for _, site in (view and view.sites) or {} do
@@ -4111,7 +4160,7 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource)
 		end,
 		activityIcon = function(parent, key)
 			local keys = { nav = "Menu/chart_departure", tradeg = "Menu/trade", explore = "Menu/chart_explore",
-				war = "Menu/naval_fire", battle = "Menu/battle", gwent = "CardArt/ui_departure_duel" }
+				war = "Menu/naval_fire", battle = "Menu/battle", gwent = "CardArt/ui_departure_duel", log = "Menu/quest" }
 			local id = keys[key] and AssetIds[keys[key]]
 			if id then
 				local img = Instance.new("ImageLabel")
@@ -4157,7 +4206,7 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource)
 			if busy or not q or not site or (q.exploreSite and q.exploreSite~=site.id) then return end
 			trackStory(q.id,false)
 			close(); closeDeck()
-			if shouldAccept then
+			if shouldAccept and not rules.isPortRequest(q) then
 				-- The existing server action records the real active expedition before the actual field visit.
 				local result=H.call("Accept",{questId=q.id})
 				if not (result and result.ok) then return end
@@ -4183,7 +4232,8 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource)
 			openTab("map", nil, nil, nil, true)
 		end,
 		onRouteAction = function(action, route, selectedNode)
-			if not quests.ById[route.questId] or busy then return end
+			local q=quests.ById[route.questId]
+			if not q or busy or (action=="Accept" and rules.isPortRequest(q)) then return end
 			trackStory(route.questId,false)
 			close(); closeDeck()
 			if action == "Hunt" then
@@ -4215,6 +4265,7 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource)
 			task.defer(function() if H.devCards and H.devCards.duel then H.devCards.duel(id) end end)
 		end,
 	})
+	return true
 end
 
 -- 개인 카드 창: 내가 가진 카드(주인공·동료·지식·유물·동물·우군·배)와 지도자 능력을 보여 준다 (오른쪽 위 버튼)
@@ -8487,6 +8538,37 @@ function RENDERERS.harbor()
 		mapPanel.LayoutOrder, facilityIndex.LayoutOrder = facilityIndex.LayoutOrder, mapPanel.LayoutOrder
 	end
 	if page == "overview" then
+		local quests=require(Shared:WaitForChild("Quests"))
+		local eligible=table.clone((view.cardAcquisition and view.cardAcquisition.portStories) or {})
+		local focus=H.harborStoryFocus
+		if focus then
+			local target=quests.ById[focus.id]
+			if not target or target.portId~=view.player.portId then focus=nil; H.harborStoryFocus=nil end
+		end
+		if #eligible>0 then
+			add(function() return mkHeader(content,view.player.portName.." · 의뢰") end)
+			if focus then table.sort(eligible,function(a,b)
+				if (a.id==focus.id)~=(b.id==focus.id) then return a.id==focus.id end
+				return a.name==b.name and a.id<b.id or a.name<b.name
+			end) end
+			for _, quest in eligible do
+				add(function()
+					local node=focus and focus.id==quest.id and focus.node or nil
+					local buttons={{text="이야기 보기",color=COLORS.blue,onClick=function() H.openStoryLink("quest",quest.id,node) end}}
+					if quest.status=="available" then
+						table.insert(buttons,{text="의뢰 받기",color=COLORS.gold,onClick=function()
+							if busy then return end
+							local result=H.call("Accept",{questId=quest.id})
+							if result and result.ok then H.openStoryLink("quest",quest.id,node) end
+						end})
+					end
+					local row=mkRow(content,quest.name,
+						(quest.speaker and quest.speaker.." · " or "") .. (if quest.status=="active" then "진행 중" else "수락 가능"),buttons,80)
+					row.Name="LocalStoryRequest"; row:SetAttribute("QuestId",quest.id)
+					return row
+				end)
+			end
+		end
 		add(function() return mkRow(content, "출항 준비", "선원·보급품 채우기 및 자동 채움 설정", {{ text = "준비", color = COLORS.blue, onClick = function() openTab("harbor", nil, nil, "depart") end }}, 64) end)
 	end
 	-- [항구 수요·산업] 특산/수요/발전의 실측 항목을 한눈에 확인.
@@ -13473,9 +13555,15 @@ function RENDERERS.explore()
 			local observable = if site.unlocked and type(site.observableCards) == "table" then string.format("\n현재 발견 가능 %d/%d", #site.observableCards, site.left) else ""
 			local levelText = if adventureLevel then string.format("\n모험 레벨 %d / 필요 %d · %s", adventureLevel, site.minLevel, if adventureLevel >= site.minLevel then "충족" else "부족 " .. tostring(site.minLevel - adventureLevel)) else ""
 			local yearText = if site.fromYear then string.format("\n개방 %d년 · 현재 %d년 · %s", site.fromYear, math.floor(view.player.year), if view.player.year >= site.fromYear then "충족" else "미충족") else ""
-			local row = mkRow(content, site.name, reason .. "\n" .. metrics .. discoveryText .. observable .. levelText .. yearText .. (if site.fieldQuest then "\n현장 의뢰: " .. site.fieldQuest else ""), {
-				{ name = "FieldEntry_" .. site.id, text = if site.left == 0 then "조사 완료" elseif not site.unlocked then "조건 잠김" elseif site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장", color = COLORS.gold, enabled = site.unlocked and site.left > 0, onClick = function() H.startField(site) end },
-			}, 136)
+			local actions={{
+				name="FieldEntry_"..site.id,text=if site.left==0 then "조사 완료" elseif not site.unlocked then "조건 잠김" elseif site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장",
+				color=COLORS.gold,enabled=site.unlocked and site.left>0,onClick=function() H.startField(site) end,
+			}}
+			local field=site.fieldStory
+			if field and field.questId then
+				table.insert(actions,{text="이야기 보기",color=COLORS.blue,onClick=function() H.openStoryLink("quest",field.questId) end})
+			end
+			local row=mkRow(content,site.name,reason.."\n"..metrics..discoveryText..observable..levelText..yearText..(if site.fieldQuest then "\n현장 의뢰: "..site.fieldQuest else ""),actions,136)
 			if H.hasIconArt("explore") then withIcon(row, "FacilityArt", "explore", nil, 66) end
 			local box = row:FindFirstChild("RowText")
 			if box then
@@ -19973,7 +20061,8 @@ local function renderCodexOverview()
 		for _, ch in hv.chronicle or {} do
 			add(function()
 				local sub = if ch.known then ch.text .. (if ch.choice then "\n▶ 나의 선택: " .. ch.choice else "") else ch.text
-				return mkRow(content, string.format("%d년 · %s%s", ch.year, ch.title, if ch.tag then "  [" .. ch.tag .. "]" else ""), sub, {}, if ch.known then 84 else 44)
+				local link=if ch.known and ch.id then {{text="이야기 보기",color=COLORS.blue,onClick=function() H.openStoryLink("history",ch.id) end}} else {}
+				return mkRow(content, string.format("%d년 · %s%s", ch.year, ch.title, if ch.tag then "  [" .. ch.tag .. "]" else ""), sub, link, if ch.known then 84 else 44)
 			end)
 		end
 		for _, e in hv.effects do
@@ -23263,11 +23352,13 @@ function RENDERERS.quest()
 		add(function() return mkHeader(content, string.format("세계 탐험 · %d대 항로", view.quests.routeCount or 10)) end)
 		for _, route in view.quests.fieldRoutes do
 			add(function()
-				local action = if route.here then "탐험지" else "항해 지도"
+				local action = if route.id then "이야기 보기" elseif route.here then "탐험지" else "항해 지도"
 				local targetTab = if route.here then "explore" else "map"
 				local row = mkRow(content, route.name,
 					string.format("%s · 난이도 %d/5\n%s", route.routeName or "현장 탐험", route.grade or 1, route.summary),
-					{ { text = action, color = COLORS.blue, onClick = function() openTab(targetTab) end } }, 148)
+					{ { text=action,color=COLORS.blue,onClick=function()
+						if not H.openStoryLink("quest",route.id) then openTab(targetTab) end
+					end } }, 148)
 				row.Name = "FieldRouteDecision"
 				local box = row:FindFirstChild("RowText")
 				if box then
@@ -28563,13 +28654,13 @@ do
 			end
 		end
 	end
-	local function openPopup(ev)
+	local function openPopup(ev,returnToStory)
 		closePopup()
 		popupFor = ev.id
 		histPrev = Sfx.currentName()
 		Sfx.music(Sfx.historyMusic(ev)) -- 사건의 종류(전쟁·재난·교역·탐험 등)에 맞는 곡으로 전환
 		Sfx.play(Sfx.historyCue(ev), 0.4)
-		local layer = overlayGui("HistoryEvent", 55)
+		local layer = overlayGui("HistoryEvent", if returnToStory then 70 else 55)
 		popupGui = layer
 		local dim = Instance.new("Frame")
 		dim.Size = UDim2.fromScale(1, 1)
@@ -28645,7 +28736,7 @@ do
 			local b = mkButton(row, ch.label, COLORS.gold, UDim2.new(1, -8, 0, 54), function()
 				-- 서버가 선택을 승인해야만 책에 기록되는 효과를 준다. 판정과 보상은 그대로.
 				if not popupGui or popupFor ~= ev.id then return end
-				local response = call("HistoryChoose", { choice = ch.index })
+				local response = call("HistoryChoose", { choice=ch.index,eventId=ev.id })
 				if response and response.ok then
 					-- [수납 화면] 기존 선택창을 숨겨 책으로 되접히는 최종 연출이 가려지지 않게 한다.
 					win.Visible = false
@@ -28654,9 +28745,11 @@ do
 					local archiveDelay = if AssetIds["CardArt/history_record"] then 1.08 else 0.62
 					task.delay(archiveDelay, function()
 						if popupFor == ev.id then closePopup() end
+						if returnToStory then returnToStory() end
 					end)
 				else
 					closePopup()
+					if returnToStory then returnToStory() end
 				end
 			end, ok)
 			b.LayoutOrder = 1
@@ -28679,8 +28772,15 @@ do
 		local later = mkButton(win, "나중에 정하기", COLORS.grey, UDim2.new(1, -8, 0, 48), function()
 			dismissed[ev.id] = true
 			closePopup()
+			if returnToStory then returnToStory() end
 		end, true)
 		later.LayoutOrder = 20
+	end
+	function H.openHistoryFromStory(id,returnToStory)
+		local event=view and view.history and view.history.pending
+		if not event or event.id~=id or inField or newGameMode then return false end
+		openPopup(event,returnToStory)
+		return true
 	end
 	task.spawn(function()
 		while true do
