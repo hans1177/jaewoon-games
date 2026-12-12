@@ -17375,7 +17375,7 @@ do
 						local pending = view and view.cardbook and view.cardbook.pick
 						if type(pending) ~= "table" or table.concat(pending, ",") ~= pickKey then status.Text = "현재 후보가 변경됐어. 내 카드에서 확인해 줘."; return end
 						claiming = true
-						local response = H.call("CardPick", { index = index, id = id })
+						local response = H.call("CardPick", { index = index })
 						claiming = false
 						if not pickBox.Parent then return end
 						if response and response.ok then
