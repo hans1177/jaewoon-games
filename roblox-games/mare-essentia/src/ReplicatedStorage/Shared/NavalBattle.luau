@@ -3832,6 +3832,75 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if center.X < lane.AbsolutePosition.X or center.X > lane.AbsolutePosition.X + lane.AbsoluteSize.X then return nil end
 			return center - bg.AbsolutePosition
 		end
+		-- Interaction cues use real objects that were in a deck, never guessed cards from score changes.
+		function duelLayout.drawsSinceRender()
+			local draws = { me = {}, foe = {} }
+			if not opts.cardOnly or not duelLayout.drawSnapshot then return draws end
+			for _, side in { "me", "foe" } do
+				for _, card in m.hand[side] do
+					if duelLayout.drawSnapshot[side][card] then table.insert(draws[side], card) end
+				end
+			end
+			return draws
+		end
+		function duelLayout.moveCardVisual(ghost, start, goal, fromSize, goalSize, seconds, done)
+			if not ghost or not g.Parent then if done then done() end; return end
+			ghost.Name, ghost.Active, ghost.Interactable, ghost.Selectable = "MareBattleTransientCard", false, false, false
+			ghost.AnchorPoint, ghost.Visible = Vector2.new(0.5, 0.5), true
+			ghost.Size, ghost.Position = UDim2.fromOffset(fromSize.X, fromSize.Y), UDim2.fromOffset(start.X, start.Y)
+			ghost.Rotation, ghost.ZIndex, ghost.Parent = 0, 31, bg
+			for _, part in ghost:GetDescendants() do
+				if part:IsA("GuiObject") then part.Active = false; part.ZIndex = math.max(part.ZIndex, 32) end
+			end
+			local spring = TweenService:Create(ghost, TweenInfo.new(seconds, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+				Position = UDim2.fromOffset(goal.X, goal.Y), Size = UDim2.fromOffset(goalSize.X, goalSize.Y), Rotation = 0,
+			})
+			spring.Completed:Once(function()
+				spring:Destroy()
+				if ghost.Parent then ghost:Destroy() end
+				if done and not finished and g.Parent then done() end
+			end)
+			ghost.Destroying:Once(function()
+				if spring.PlaybackState == Enum.PlaybackState.Playing then spring:Cancel() end
+			end)
+			spring:Play()
+		end
+		function duelLayout.showDraws(draws)
+			if reducedCardMotion or finished or not g.Parent then return end
+			for _, side in { "me", "foe" } do
+				local pile = g:FindFirstChild(if side == "me" then "AlliedDrawPile" else "RivalDrawPile")
+				if not pile then continue end
+				for i, card in draws[side] do
+					local target = if side == "me" then duelLayout.handWidgets[card] else g:FindFirstChild("RivalHandBack" .. math.min(i, #m.hand.foe, 3))
+					if not target or not target.Parent or not target.Visible then continue end
+					local size = target.AbsoluteSize
+					local center = target.AbsolutePosition + size / 2
+					if side == "me" and (center.X < handFrame.AbsolutePosition.X
+						or center.X > handFrame.AbsolutePosition.X + handFrame.AbsoluteSize.X) then continue end
+					if side == "me" then target.Visible = false end
+					local source = pile.AbsolutePosition + Vector2.new(duelLayout.pileW / 2, duelLayout.pileH / 2) - bg.AbsolutePosition
+					local goal = center - bg.AbsolutePosition
+					cardTimers[task.delay((i - 1) * 0.06, function()
+						cardTimers[coroutine.running()] = nil
+						if finished or not g.Parent or not target.Parent then return end
+						local ghost = target:Clone()
+						local from = Vector2.new(duelLayout.pileW, duelLayout.pileH)
+						if ghost:IsA("GuiButton") then
+							duelLayout.moveCardVisual(ghost, source, goal, from, size, 0.27, function()
+								if target.Parent then target.Visible = true end
+							end)
+						else
+							-- Only the generic card back may travel for the opponent.
+							local display = Instance.new("TextButton")
+							display.Text, display.BackgroundTransparency = "", 1
+							ghost.AnchorPoint, ghost.Position, ghost.Size, ghost.Rotation = Vector2.zero, UDim2.new(), UDim2.fromScale(1, 1), 0
+							ghost.Parent = display
+							duelLayout.moveCardVisual(display, source, goal, from, size, 0.24)
+						end
+					end)] = true
+				end
+			end
+		end
 		local function playBoardEffects(before, order, card, leader)
 			local damage, aid, other = {}, {}, {}
 			local volley = {}
@@ -3946,6 +4015,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					end
 				end)] = true
 			end
+			local drawn = if opts.cardOnly then duelLayout.drawsSinceRender() else nil
 			if res then
 				if opts.cardOnly then
 					local resultName = if res.winner == "me" then "ui_result_win" elseif res.winner == "foe" then "ui_result_loss" else "ui_result_draw"
@@ -3958,6 +4028,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					roundBanner.Visible = true
 					roundResult.Image = if resultArtId then "rbxassetid://" .. tostring(resultArtId) else ""
 					roundResult.Visible = resultArtId ~= nil
+					roundResult.ImageTransparency = if reducedCardMotion then 0 else 1
+					if not reducedCardMotion and roundResult.Visible then
+						TweenService:Create(roundResult, TweenInfo.new(0.18, Enum.EasingStyle.Sine), { ImageTransparency = 0 }):Play()
+					end
 					cardTimers[task.delay(1.6, function()
 						cardTimers[coroutine.running()] = nil
 						if finished or not g.Parent then return end
@@ -3967,6 +4041,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						if not m.over then
 							info.Text = t("다음 라운드 · 손패 보충", "Next round · cards drawn")
 							render()
+							if drawn then
+								local rendered = previousBoard
+								cardTimers[task.defer(function()
+									cardTimers[coroutine.running()] = nil
+									if not finished and g.Parent and rendered == previousBoard then duelLayout.showDraws(drawn) end
+								end)] = true
+							end
 						end
 					end)] = true
 				end
@@ -3995,6 +4076,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				cardTimers[task.defer(function()
 					cardTimers[coroutine.running()] = nil
 					if not finished and g.Parent and rendered == previousBoard then playBoardEffects(before, order, card, leader) end
+					if drawn and not finished and g.Parent and rendered == previousBoard then duelLayout.showDraws(drawn) end
 				end)] = true
 			end
 		end
@@ -4021,7 +4103,22 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end
 				passArmedAt = 0
 				Sfx.play("sfx_anchor_lower", 0.55, 1.1, "sfx_rope_pull")
-				afterAction(mine(BC.pass(m, "me")))
+				local ok, msg, result, card, side = mine(BC.pass(m, "me"))
+				if opts.cardOnly and ok and not reducedCardMotion and g.Parent then
+					local halo = Instance.new("Frame")
+					halo.Name, halo.BackgroundTransparency, halo.ZIndex = "PassConfirmedRim", 1, 6
+					halo.AnchorPoint, halo.Position, halo.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.9, 0.9)
+					halo.Parent = passBtn
+					local rim = frameEdge(halo, Color3.fromRGB(146, 225, 189), 99)
+					rim.Thickness = 2
+					TweenService:Create(halo, TweenInfo.new(0.28), { Size = UDim2.fromScale(1.10, 1.10) }):Play()
+					TweenService:Create(rim, TweenInfo.new(0.28), { Transparency = 1 }):Play()
+					cardTimers[task.delay(0.3, function()
+						cardTimers[coroutine.running()] = nil
+						if halo.Parent then halo:Destroy() end
+					end)] = true
+				end
+				afterAction(ok, msg, result, card, side)
 			elseif opts.cardOnly then
 				info.Text = if m.turn ~= "me" then t("상대 차례에는 패스할 수 없습니다", "You cannot pass on the opponent's turn")
 					elseif auto then t("자동 진행 중입니다", "Auto play is on") else t("지금은 패스할 수 없습니다", "You cannot pass now")
@@ -4982,6 +5079,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				.. escapeDetail(section.text)
 		end
 		local function showCardCodex(card, readOnly, currentPower, viewedSide)
+			duelLayout.detailVersion = (duelLayout.detailVersion or 0) + 1
 			clearDropHint()
 			openSelectedInspect = nil
 			focusRule.Visible = true
@@ -5098,14 +5196,16 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			else
 				focusFrame.Size = UDim2.fromOffset(math.floor(height * ratio), height)
 			end
-			focusScale.Scale = if opts.cardOnly then 0.96 else 0.78
-			focusShade.BackgroundTransparency = 1
+			focusScale.Scale = if opts.cardOnly and reducedCardMotion then 1 elseif opts.cardOnly then 0.96 else 0.78
+			focusShade.BackgroundTransparency = if opts.cardOnly and reducedCardMotion then 0.38 else 1
 			focusShade.Visible = not opts.cardOnly or inspectOpening
 			focusArtwork:SetAttribute("ArtFocused", true)
 			focusFrame.Visible = true
-			if focusShade.Visible then TweenService:Create(focusShade, TweenInfo.new(0.2), { BackgroundTransparency = if inspectOpening then 0.38 else 0.3 }):Play() end
-			focusTween = TweenService:Create(focusScale, TweenInfo.new(0.26, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = 1 })
-			focusTween:Play()
+			if not opts.cardOnly or not reducedCardMotion then
+				if focusShade.Visible then TweenService:Create(focusShade, TweenInfo.new(0.2), { BackgroundTransparency = if inspectOpening then 0.38 else 0.3 }):Play() end
+				focusTween = TweenService:Create(focusScale, TweenInfo.new(0.26, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = 1 })
+				focusTween:Play()
+			end
 			local artKey = if leaderProfile then NavalBattle.leaderArtworkKey(card.leaderId) else cardArtworkKey(card)
 			focusImage.Image = if artKey and AssetIds[artKey] then "rbxassetid://" .. tostring(AssetIds[artKey]) else ""
 			focusImage.ImageColor3 = if leaderProfile or (type(card.id) == "string" and AssetIds["CardArt/" .. card.id]) then Color3.new(1, 1, 1) else Color3.fromRGB(239, 214, 174)
@@ -5370,7 +5470,22 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end)
 			g.Destroying:Connect(function() begin:Disconnect(); ended:Disconnect() end)
 		end
-		focusClose.Activated:Connect(closeCardCodex)
+		function duelLayout.dismissDetails()
+			if not opts.cardOnly or reducedCardMotion or not focusFrame.Visible then closeCardCodex(); return end
+			if duelLayout.detailClosing then return end
+			duelLayout.detailClosing = true
+			local version = duelLayout.detailVersion
+			local scaleOut = TweenService:Create(focusScale, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.96 })
+			local shadeOut = TweenService:Create(focusShade, TweenInfo.new(0.15), { BackgroundTransparency = 1 })
+			scaleOut.Completed:Once(function(state)
+				scaleOut:Destroy(); shadeOut:Destroy()
+				if state == Enum.PlaybackState.Completed and not finished and g.Parent and version == duelLayout.detailVersion then closeCardCodex() end
+				duelLayout.detailClosing = false
+			end)
+			shadeOut:Play()
+			scaleOut:Play()
+		end
+		focusClose.Activated:Connect(duelLayout.dismissDetails)
 		-- [다시 눌러 사용] 확대창 배경이 화면 전체를 덮어 선택한 손패를 다시 눌러도 창만 닫히고 선택이 풀렸다
 		-- (Studio 카드배틀 44979385067: 두 번째 클릭 뒤 손패 10→10). 배경 클릭이 선택 카드 위면 기존 사용 흐름으로 낸다.
 		focusShade.Activated:Connect(function(input)
@@ -5385,7 +5500,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					end
 				end
 			end
-			closeCardCodex()
+			duelLayout.dismissDetails()
 		end)
 		focusUse.Activated:Connect(function()
 			if leaderPreviewId then
@@ -5405,6 +5520,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			elseif not opts.cardOnly then closeCardCodex() end
 		end)
 		render = function()
+			if opts.cardOnly then
+				duelLayout.handWidgets, duelLayout.drawSnapshot = {}, { me = {}, foe = {} }
+				for _, side in { "me", "foe" } do
+					for _, card in m.deck[side] do duelLayout.drawSnapshot[side][card] = true end
+				end
+			end
 			boardCards, previousBoard, previousOrder = {}, {}, {}
 			previousLeaders = { me = m.leaderUsed.me, foe = m.leaderUsed.foe }
 			clearDropHint()
@@ -5877,6 +5998,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					slot.Size, slot.BackgroundTransparency, slot.Parent = b.Size, 1, handFrame
 					b.AnchorPoint, b.Position, b.Size = Vector2.new(0.5, 1), UDim2.fromScale(0.5, 1), UDim2.fromScale(1, 1)
 					b.Parent = slot
+					duelLayout.handWidgets[c] = b
 				else
 					b.Parent = handFrame
 				end
@@ -6006,20 +6128,33 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local function endDrag(pos)
 					for _, cn in dragConns do cn:Disconnect() end
 					table.clear(dragConns)
-					local wasDragging = ghost ~= nil
-					if ghost then ghost:Destroy() ghost = nil end
-					dragInput, dragStart = nil, nil
+					local flightGhost = ghost
+					ghost, dragInput, dragStart = nil, nil, nil
 					-- 카드가 제거되는 경우 연결과 복제본만 정리한다.
-					if not pos or not wasDragging or not b.Parent or finished or not g.Parent then return end
+					if not pos or not flightGhost or not b.Parent or finished or not g.Parent then
+						if flightGhost then flightGhost:Destroy() end
+						return
+					end
 					b.Visible = true
 					dragSuppressUntil = os.clock() + 0.25
 					local target = duelLayout.targetFor(c)
 					local reason = blockedReason()
 					if duelLayout.contains(target, pos) and not reason then
+						flightGhost:Destroy()
 						if selected ~= b then selectCard() end
 						if opts.cardOnly then duelLayout.tryDrop(target) else playChosenCard() end
 					else
 						if opts.cardOnly then closeCardCodex() end
+						if opts.cardOnly and not reducedCardMotion then
+							local size = b.AbsoluteSize
+							b.Visible = false
+							duelLayout.moveCardVisual(flightGhost, pos - bg.AbsolutePosition,
+								b.AbsolutePosition + size / 2 - bg.AbsolutePosition, size, size, 0.23, function()
+									if b.Parent then b.Visible = true end
+								end)
+						else
+							flightGhost:Destroy()
+						end
 						info.Text = reason or t("놓을 수 있는 줄이 아닙니다 · 카드는 손패로 돌아왔습니다", "Not a valid row · card returned to hand")
 						if opts.cardOnly then sayAdvice(info.Text, 2, true) end
 					end
