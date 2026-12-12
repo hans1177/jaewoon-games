@@ -171,7 +171,10 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	if not d then return end
 	local owned = book.owned[id] or 0
 	local tier = book.tier[id] or 1
-	local hasActions = not leader and owned > 0 and not readOnly
+	local presentation = deckActions and deckActions.presentation
+	local grayscale = if presentation then presentation.unowned else not leader and owned == 0
+	local encounterOnly = presentation and presentation.status == "전투 전용"
+	local hasActions = not leader and not grayscale and owned > 0 and not readOnly
 	local extraActions = hasActions and deckActions and deckActions.extra or nil
 
 	local shade = Instance.new("TextButton")
@@ -206,13 +209,19 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	local key = if leader then (ctx.leaderArtKey and ctx.leaderArtKey(id) or "CardArt/leader_" .. id) else ctx.artKey(d)
 	local exactArt = ctx.AssetIds[key]
 	local region = if leader then leader.culture else ctx.BC.cardRegionPrefix(id)
-	local art = CardTheme.addOriginalFace(frame, ctx.AssetIds, exactArt, region, if owned > 0 and not leader then tier else nil,
-		if leader or owned == 0 then nil else CardTheme.displayedPower(ctx.BC, book, id, d), 52)
-	if not exactArt then
-		local missing = newLabel(frame, if owned > 0 or leader then "원화 준비 중" else "미획득", 15, CardTheme.cream, true)
-		missing.Size, missing.ZIndex = UDim2.fromScale(1, 1), 56
-	elseif owned == 0 and not leader and not readOnly then
-		art.ImageColor3 = Color3.fromRGB(105, 105, 115)
+	if grayscale then
+		local outline = Instance.new("UIStroke")
+		outline.Color, outline.Thickness, outline.Parent = Color3.fromRGB(142, 142, 142), 1.5, frame
+		frame.BackgroundColor3 = Color3.fromRGB(29, 29, 29)
+		local kind = if leader then "leader" elseif d.special then "tactic" else "unit"
+		CardTheme.addMonochromeFace(frame, ctx.AssetIds, kind, id, key, region, if leader or d.special then nil else d.power, 52)
+	else
+		CardTheme.addOriginalFace(frame, ctx.AssetIds, exactArt, region, if owned > 0 and not leader then tier else nil,
+			if leader then nil else CardTheme.displayedPower(ctx.BC, book, id, d), 52)
+		if not exactArt then
+			local missing = newLabel(frame, "원화 준비 중", 15, CardTheme.cream, true)
+			missing.Size, missing.ZIndex = UDim2.fromScale(1, 1), 56
+		end
 	end
 	local sink = Instance.new("TextButton")
 	sink.Name, sink.BackgroundTransparency, sink.Text = "ArtworkClickShield", 1, ""
@@ -223,6 +232,10 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	heading.TextXAlignment, heading.TextScaled = Enum.TextXAlignment.Left, true
 	local headingLimit = Instance.new("UITextSizeConstraint")
 	headingLimit.MinTextSize, headingLimit.MaxTextSize, headingLimit.Parent = 14, 42, heading
+	local availability = newLabel(card, if presentation and presentation.status then presentation.status else "미보유", 14,
+		Color3.fromRGB(214, 214, 214), true)
+	availability.Name, availability.Visible, availability.ZIndex = "CardFocusAvailability", grayscale, 55
+	availability.TextXAlignment = Enum.TextXAlignment.Left
 	local right = Instance.new("ScrollingFrame")
 	right.Name = "CardFocusRecords"
 	right.Active = true
@@ -347,7 +360,8 @@ local function showDetail(ctx, id, readOnly, deckActions)
 		local titleTop = if landscape then math.max(9, artTop - 12) else artTop + math.floor(height) + 6
 		local titleHeight = math.clamp(math.floor(viewport.Y * 0.094), 30, 68)
 		heading.Position, heading.Size = UDim2.fromOffset(textLeft, titleTop), UDim2.fromOffset(railW, titleHeight)
-		local rulesTop = titleTop + titleHeight + (if landscape then 8 else 4)
+		availability.Position, availability.Size = UDim2.fromOffset(textLeft, titleTop + titleHeight), UDim2.fromOffset(railW, 20)
+		local rulesTop = titleTop + titleHeight + (if landscape then 8 else 4) + (if grayscale then 21 else 0)
 		ability.Position, ability.Size = UDim2.fromOffset(textLeft, rulesTop), UDim2.fromOffset(railW, math.max(1, viewport.Y - footer - rulesTop - 10))
 		local font = math.clamp(math.floor(viewport.Y * 0.044), 13, 26)
 		for _, item in visibleText do
@@ -379,7 +393,7 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	info.TextXAlignment = Enum.TextXAlignment.Left
 	info.ZIndex = 56
 	info.LayoutOrder = 2
-	local src = newLabel(right, if leader then "" else Gallery.sourceText(ctx, id), 13, Color3.fromRGB(180, 200, 220))
+	local src = newLabel(right, if leader then "" elseif encounterOnly then "전투 전용 · 획득과 편성 대상 아님" else Gallery.sourceText(ctx, id), 13, Color3.fromRGB(180, 200, 220))
 	src.Size = UDim2.new(1, -6, 0, 0)
 	src.AutomaticSize = Enum.AutomaticSize.Y
 	local story = ctx.BC.StorySeries[id]
@@ -509,7 +523,7 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	close.Parent = card
 	close.Activated:Connect(function() showDetail(ctx, nil) end)
 	local manage = Instance.new("TextButton")
-	manage.Name, manage.Text = "OpenCardActions", if hasActions then "카드 관리" else "획득·기록"
+	manage.Name, manage.Text = "OpenCardActions", if hasActions then "카드 관리" elseif encounterOnly then "기록" else "획득·기록"
 	manage.AnchorPoint, manage.Position, manage.Size = Vector2.new(1, 1), UDim2.new(1, -9, 1, -8), UDim2.fromOffset(98, 43)
 	manage.TextColor3, manage.BackgroundColor3 = CardTheme.cream, CardTheme.inset
 	manage.Font, manage.TextSize = Enum.Font.GothamBold, 13
