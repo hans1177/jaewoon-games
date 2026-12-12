@@ -10308,6 +10308,26 @@ function PortScene.build(info, onFacility)
 			local signature = customs or (signatureAsset and importedModel(facilityParent, "Town", signatureAsset, f.pos,
 				math.max(f.w, f.d) * grow * HOUSE_SCALE * (1 + math.max(0, facilityTier - 2) * 0.055),
 				true, if originalFacility then nil else tone))
+			-- Imported GLBs can have an off-centre pivot or a roof much wider than the planned lot.
+			-- Fit the actual silhouette before committing any replacement to the live scene.
+			if signature and signature:FindFirstChildWhichIsA("BasePart", true) then
+				if not customs and originalFacility and info.portId == "london" and f.pos.Z < 0 then
+					rotateAround(signature, f.pos, math.pi)
+				end
+				local function groundBounds()
+					local cf, size = signature:GetBoundingBox()
+					local x = math.abs(cf.RightVector.X) * size.X + math.abs(cf.UpVector.X) * size.Y + math.abs(cf.LookVector.X) * size.Z
+					local y = math.abs(cf.RightVector.Y) * size.X + math.abs(cf.UpVector.Y) * size.Y + math.abs(cf.LookVector.Y) * size.Z
+					local z = math.abs(cf.RightVector.Z) * size.X + math.abs(cf.UpVector.Z) * size.Y + math.abs(cf.LookVector.Z) * size.Z
+					return cf.Position, x, y, z
+				end
+				local _, width, _, depth = groundBounds()
+				local scale = math.min(1, 40 / math.max(width, 0.01), 34 / math.max(depth, 0.01))
+				if scale < 1 then signature:ScaleTo(signature:GetScale() * scale) end
+				local center, _, height = groundBounds()
+				signature:PivotTo(signature:GetPivot() + Vector3.new(f.pos.X - center.X, f.pos.Y - center.Y + height * 0.5, f.pos.Z - center.Z))
+				signature:SetAttribute("FacilityFootprintFitScale", scale)
+			end
 			if originalFacility and (not signature or not signature:FindFirstChildWhichIsA("BasePart", true)) then
 				folder:SetAttribute("CityPortMissingFacility_" .. f.tab, originalFacility)
 				if signature then signature:Destroy(); signature = nil end
@@ -10321,9 +10341,6 @@ function PortScene.build(info, onFacility)
 				end
 			end
 			if signature then
-				if not customs and originalFacility and info.portId == "london" and f.pos.Z < 0 then
-					rotateAround(signature, f.pos, math.pi)
-				end
 				signature.Name = if originalFacility then
 					(if info.portId == "london" then "LondonFacility_" else "PortFacility_") .. f.tab
 					elseif f.name == "학자의 서재" then "ScholarStudyTower" else "HarborLibraryHall"
@@ -10355,7 +10372,13 @@ function PortScene.build(info, onFacility)
 				signature:SetAttribute("FacilityEconomicCount", count or 0)
 			end
 			-- 문이 광장(가운데 길) 쪽을 보도록: 위쪽 줄은 -Z, 아래쪽 줄은 +Z 방향 입구
-			local doorZ = if f.pos.Z > 0 then f.pos.Z - f.d * grow / 2 - 2 else f.pos.Z + f.d * grow / 2 + 2
+			local doorHalfDepth = f.d * grow / 2
+			if signature then
+				local cf, size = signature:GetBoundingBox()
+				doorHalfDepth = (math.abs(cf.RightVector.Z) * size.X + math.abs(cf.UpVector.Z) * size.Y
+					+ math.abs(cf.LookVector.Z) * size.Z) * 0.5
+			end
+			local doorZ = f.pos.Z + (if f.pos.Z > 0 then -1 else 1) * (doorHalfDepth + 2)
 			local signHeight = (visualFloors * 3 + 6) * grow
 			if signature then
 				local _, ext = signature:GetBoundingBox()
