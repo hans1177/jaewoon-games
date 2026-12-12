@@ -1852,9 +1852,10 @@ local function buildShip(parent, shipId, at, refit, visualQuality, exactVariant)
 	-- [5차 선박 원본] 기존 자산 업로더가 승인·등록한 실제 GLB만 사용한다.
 	-- 실측 품질에 맞춰 경량판을 선택한다. 미등록·로딩 지연 시 기존 수입본을 보존한다.
 	local fullName, mobileName = shipId .. "-v5", shipId .. "-v5-mobile"
-	local hasMobile = (visualQuality or Pose.visualTier()) <= 2 and AssetIds["Naval/" .. mobileName] ~= nil
+	local preferMobile = (visualQuality or Pose.visualTier()) <= 2
+	local hasMobile = preferMobile and AssetIds["Naval/" .. mobileName] ~= nil
 	local preferredName = if hasMobile then mobileName elseif AssetIds["Naval/" .. fullName] then fullName else nil
-	local refitName = if refit then ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds) else nil
+	local refitName = if refit then ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds, preferMobile) else nil
 	local baseName = preferredName
 	preferredName = refitName or preferredName
 	local upgraded = if preferredName then importedModel(parent, "Naval", preferredName, bottom, V5_SHIP_LENGTH[shipId] or modelLength, false) else nil
@@ -13542,6 +13543,7 @@ function PortScene.build(info, onFacility)
 		local link = info.sim and info.sim.nationLink
 		local port = PortData.Ports[info.portId] or {}
 		local owner = (link and link.owner) or port.country
+		if owner == "cuba" and not link then owner = "spain" end
 		if type(owner) ~= "string" then return end
 		local okFlags, Flags = pcall(function() return require(script.Parent:WaitForChild("Flags", 3)) end)
 		local function mainColor(id: string?)
@@ -13563,19 +13565,59 @@ function PortScene.build(info, onFacility)
 		folder:SetAttribute("PortNationWar", link and link.war or false)
 		if not color then return end
 		local recolored = 0
-		for _, child in folder:GetChildren() do
-			local key = child:IsA("Model") and child:GetAttribute("ImportedAsset")
-			if type(key) == "string" and string.find(key, "Castle/flag", 1, true) then
-				for _, p in child:GetDescendants() do
-					if p:IsA("BasePart") then
-						local n = string.lower(p.Name)
-						if not (string.find(n, "pole", 1, true) or string.find(n, "stick", 1, true) or string.find(n, "base", 1, true)) then
-							p.Color = color
-							recolored += 1
-						end
-					end
+		-- Replace the atlas graphic with a two-sided cloth at the same anchor.
+		-- Explicit colony/war markers keep their own identity.
+		local function dressBanner(model)
+			if not model:IsA("Model") or not model:IsDescendantOf(folder)
+				or model.Name == "WarBanner" or model:GetAttribute("PortBannerNation") then return end
+			local key = model:GetAttribute("ImportedAsset")
+			if key ~= "Castle/flag-banner-long" and key ~= "Castle/flag-banner-short" then return end
+			local id = if owner == "spain" and (port.country == "cuba" or port.country == "new_spain") then "new_spain" else owner
+			if model.Name:sub(1, 11) == "NativeFlag_" then id = model.Name:sub(12) end
+			if not Flags.Ids[id] then return end
+			local cf, size = model:GetBoundingBox()
+			if size.X < .01 or size.Y < .01 or size.Z < .01 then return end
+			local thinX = size.X < size.Z
+			local width = math.min(if thinX then size.Z else size.X, 4.2)
+			local height = width * 2 / 3
+			local top = math.min(size.Y * .5, -size.Y * .5 + 8)
+			local cloth = Instance.new("Part")
+			cloth.Name = "PortFlagCloth"
+			cloth.Size = Vector3.new(width, height, 0.055)
+			cloth.CFrame = cf * CFrame.new(0, top - height / 2, 0)
+				* CFrame.Angles(0, if thinX then math.pi / 2 else 0, 0)
+			cloth.Anchored, cloth.CanCollide, cloth.CanQuery, cloth.CanTouch = true, false, false, false
+			cloth.CastShadow = false
+			cloth.Material, cloth.Color = Enum.Material.Fabric, color
+			local staff = Instance.new("Part")
+			staff.Name = "PortFlagStaff"
+			staff.Size = Vector3.new(0.12, math.max(height, top + size.Y * .5), 0.12)
+			staff.CFrame = cloth.CFrame * CFrame.new(-width / 2, height / 2 - staff.Size.Y / 2, 0)
+			staff.Anchored, staff.CanCollide, staff.CanQuery, staff.CanTouch = true, false, false, false
+			staff.Material, staff.Color = Enum.Material.Wood, C(84, 58, 39)
+			for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
+				local surface = Instance.new("SurfaceGui")
+				surface.Name = "PortNationHeraldry"
+				surface.Face, surface.CanvasSize = face, Vector2.new(192, 128)
+				surface.LightInfluence, surface.MaxDistance = 1, 150
+				surface.Parent = cloth
+				local design = Flags.build(surface, id, 192, 128)
+				local edge = design:FindFirstChildOfClass("UIStroke")
+				if edge then edge:Destroy() end
+				local corner = design:FindFirstChildOfClass("UICorner")
+				if corner then corner:Destroy() end
+			end
+			-- The registered blue template is a single textured cloth, so tint alone cannot remove its mark.
+			for _, part in model:GetDescendants() do
+				if part:IsA("BasePart") then
+					part.LocalTransparencyModifier = 1
+					part.CastShadow = false
 				end
 			end
+			cloth.Parent, staff.Parent = model, model
+			model:SetAttribute("PortBannerNation", id)
+			recolored += 1
+			folder:SetAttribute("PortNationFlagsRecolored", recolored)
 		end
 		local harbor = folder:GetAttribute("CityFacilityPosition_route")
 		local placed = 0
@@ -13612,6 +13654,15 @@ function PortScene.build(info, onFacility)
 			Flags.build(flagUi, owner, 72, 48)
 			placed += 1
 		end
+		for _, child in folder:GetDescendants() do
+			if child:IsA("Model") then dressBanner(child) end
+		end
+		local later = folder.DescendantAdded:Connect(function(child)
+			if child:IsA("Model") and child:GetAttribute("ImportedAsset") then
+				task.defer(dressBanner, child)
+			end
+		end)
+		folder.Destroying:Once(function() later:Disconnect() end)
 		folder:SetAttribute("PortNationFlagsRecolored", recolored)
 		folder:SetAttribute("PortNationFlagsPlaced", placed)
 	end)
@@ -14485,15 +14536,16 @@ function PortScene.build(info, onFacility)
 			local camera = workspace.CurrentCamera
 			local current = ship:GetAttribute("MareShipV5Model")
 			local full, light = info.shipId .. "-v5", info.shipId .. "-v5-mobile"
-			local refitName = if info.shipRefit then ShipDefs.refitModelName(info.shipId, info.shipRefit.cannonId, info.shipRefit.plating, AssetIds) else nil
+			local distance = if camera then (camera.CFrame.Position - shipBase.Position).Magnitude else 0
+			local tier = Pose.visualTier()
+			local preferLight = tier <= 2 or distance > 180
+				or (current ~= nil and current:match("%-mobile$") ~= nil and distance >= 140)
+			local refitName = if info.shipRefit then ShipDefs.refitModelName(info.shipId, info.shipRefit.cannonId, info.shipRefit.plating, AssetIds, preferLight) else nil
 			local currentRefit = ship:GetAttribute("MareShipRefitModel")
 			if camera and (AssetIds["Naval/" .. full] or AssetIds["Naval/" .. light] or refitName)
 				and not (camera.CameraSubject and camera.CameraSubject:IsDescendantOf(ship)) then
-				local distance = (camera.CFrame.Position - shipBase.Position).Magnitude
-				local tier = Pose.visualTier()
 				local library = ReplicatedStorage:FindFirstChild("MareAssets")
 				local naval = library and library:FindFirstChild("Naval")
-				local preferLight = tier <= 2 or distance > 180
 				local target = if refitName then refitName
 					elseif preferLight then light elseif distance < 140 or currentRefit or not current then full else current
 				local source = target and naval and AssetIds["Naval/" .. target] and naval:FindFirstChild(target)
@@ -14514,7 +14566,7 @@ function PortScene.build(info, onFacility)
 					-- 새 선체는 월드 밖에서 완성한다. 제작 실패·입출항 시 기존 선체만 남긴다.
 					local staging = Instance.new("Folder")
 					local refit = info.shipRefit
-					local ok, replacement = pcall(buildShip, staging, info.shipId, Vector3.new(50, 1.2, 16), if target == refitName then refit else nil, if target == light then 2 else 4, true)
+					local ok, replacement = pcall(buildShip, staging, info.shipId, Vector3.new(50, 1.2, 16), if target == refitName then refit else nil, if target:match("%-mobile$") then 2 else 4, true)
 					if ok and replacement and refit and target ~= refitName then
 						ok = pcall(function()
 							ShipDefs.applyRefitAppearance(replacement, info.shipId, refit.cannonId, refit.plating, Color3.fromRGB)
@@ -14523,7 +14575,7 @@ function PortScene.build(info, onFacility)
 					end
 					if ok and replacement and info.shipRefit and info.shipRefit ~= refit then
 						local latest = info.shipRefit
-						local latestName = ShipDefs.refitModelName(info.shipId, latest.cannonId, latest.plating, AssetIds)
+						local latestName = ShipDefs.refitModelName(info.shipId, latest.cannonId, latest.plating, AssetIds, preferLight)
 						ok = latestName == refitName and pcall(function()
 							ShipDefs.applyRefitAppearance(replacement, info.shipId, latest.cannonId, latest.plating, Color3.fromRGB)
 							require(script.Parent.Flags).applySailDesign(replacement, info.shipId, latest.sailDesign, ShipDefs, AssetIds)
