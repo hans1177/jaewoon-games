@@ -588,6 +588,7 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 			p.Anchored = true
 			p.CanCollide = solid == true
 			p.CanTouch = false
+			if solid == true then p.CanQuery = true end
 			local low = math.min(p.Color.R, p.Color.G, p.Color.B)
 			local high = math.max(p.Color.R, p.Color.G, p.Color.B)
 			local importedWhite = low >= 0.78 and high - low <= 0.14
@@ -1676,7 +1677,7 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 		local size = math.max(w, d) * variation
 		-- 별채·굴뚝·발코니는 해당 문화권의 건축형식과 건조 환경에 맞는 곳에만 배치한다.
 		if architecture.annex and seed % 4 == 1 then
-			local annex = importedModel(parent, "Town", "house", pos + Vector3.new(size * 0.58, 0, size * 0.18), size * 0.32 * HOUSE_SCALE, false, tintColor)
+			local annex = importedModel(parent, "Town", "house", pos + Vector3.new(size * 0.58, 0, size * 0.18), size * 0.32 * HOUSE_SCALE, true, tintColor)
 			if annex then
 				annex.Name = "HarborAnnex"
 				uniformMaterial(annex, style)
