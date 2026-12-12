@@ -3105,7 +3105,29 @@ test('Mare European card art hides unverified ratios and styles without deleting
   assert.deepEqual(exposed,permitted,'only portrait-verified European art may render');
   assert.match(art,/not string\.match\(cardId, "\^eu_%d%d\$"\) or ApprovedEuropeanArt\[cardId\]/);
   assert.match(battle,/string\.match\(card\.id, "\^eu_%d%d\$"\) and not CardArt\[card\.id\]/);
-  assert.match(battle,/if string\.match\(card\.id, "\^eu_%d%d\$"\) and not CardArt\[card\.id\] then\s*return nil/);
+  assert.match(battle,/if string\.match\(card\.id, "\^eu_%d%d\$"\) and not CardArt\[card\.id\] then\s*if practice and APPROVED_PRACTICE_ART\[card\.id\] and AssetIds\["CardArt\/" \.\. card\.id\] then\s*return "CardArt\/" \.\. card\.id\s*end\s*return nil/);
+  assert.match(battle,/local practiceArt = opts\.cardOnly and cfg and cfg\.book and cfg\.book\.practice == true/);
+  const practiceBlock = battle.match(/local APPROVED_PRACTICE_ART = \{([\s\S]*?)\n\}/);
+  assert.ok(practiceBlock);
+  const practiceIds = [...practiceBlock[1].matchAll(/(eu_\d\d)\s*=\s*true/g)].map(m=>m[1]).sort();
+  assert.deepEqual(practiceIds,Array.from({length:45},(_,i)=>'eu_'+String(i+1).padStart(2,'0')).filter(id=>!permitted.includes(id)));
+  const practiceSafety=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8')).livingMotionVisualQualityContract.assetAdaptation.contentSafety;
+  assert.equal(practiceSafety.enabled,true);
+  for(const id of practiceIds){
+    const key='CardArt/'+id;
+    const asset=registered.assets[key];
+    assert.equal(asset.assetType,'Image',key);
+    assert.equal(asset.usePermissionGranted,true,key);
+    assert.equal(asset.sourceSha256,approved.approved[key],key+' approved registered original');
+    assert.equal(createHash('sha256').update(fs.readFileSync(asset.source)).digest('hex'),asset.sourceSha256,key+' source bytes');
+    for(const blocked of practiceSafety.blockedAssets){
+      assert.ok(!(blocked.sha256||[]).includes(asset.sourceSha256),key);
+      assert.ok(!(blocked.assetIds||[]).map(String).includes(String(asset.assetId)),key);
+      assert.ok(!(blocked.sourcePaths||[]).includes(asset.source),key);
+    }
+  }
+  assert.equal([...battle.matchAll(/cardArtworkKey\(c, practiceArt\)/g)].length,2);
+  assert.match(battle,/else cardArtworkKey\(card, practiceArt\)/);
   const reward = client.match(/function H\.rewardCardImage\(card\)([\s\S]*?)\nend/);
   assert.ok(reward, 'shared reward image resolver required');
   assert.match(reward[1], /local approved = require\(Shared:WaitForChild\("CardArt"\)\)\.Art\[cardId\][\s\S]*?if approved then return approved\.image end\s*(?:--[^\r\n]*\s*)?if string\.match\(cardId, "\^eu_%d%d\$"\) then return "" end[\s\S]*?if type\(card\.image\) == "string"/);
