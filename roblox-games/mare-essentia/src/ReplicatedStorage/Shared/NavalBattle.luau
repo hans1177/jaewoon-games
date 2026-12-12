@@ -7642,9 +7642,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 									caption.TextScaled = true
 									caption.TextWrapped = true
 									reveal.Activated:Once(function()
-										local artId = AssetIds[cardArtworkKey(rewardCard)]
-										reveal.Image = if artId then "rbxassetid://" .. tostring(artId) else ""
-										caption.Text = if korean then rewardCard.name else rewardCard.nameEn or rewardCard.name
+										-- 보상 앞면에는 지급된 카드 자신의 등록 원화만 사용한다.
+										local art = CardArt[rewardId]
+										local name = if korean then rewardCard.name else rewardCard.nameEn or rewardCard.name
+										reveal.Image = if art then art.image else ""
+										caption.Text = if art then name else name .. (if korean then " · 원화 준비 중" else " · Artwork pending")
 										Sfx.play("sfx_card_deal", 0.6, 1, "sfx_book_turn")
 									end)
 								end
