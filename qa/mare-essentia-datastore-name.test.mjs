@@ -5419,7 +5419,7 @@ test('Mare card highlight and deferred effects release their scene resources',()
   for(const token of ['dropGlow.tween:Cancel()','dropGlow.tween:Destroy()','dropGlow.surface:Destroy()','g.Destroying:Connect(clearDropHint)','TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)','dropGlow = { tween = tween, target = target, surface = surface }','tween:Play()']) assert.ok(hint.includes(token),token);
   const actionStart=naval.indexOf('local function afterAction(');
   const action=naval.slice(actionStart,naval.indexOf('local passBtn = mkSide',actionStart));
-  for(const token of ['cardTimers[task.defer(function()','cardTimers[coroutine.running()] = nil','if not finished and g.Parent and rendered == previousBoard then playBoardEffects(before, order, card, leader) end','render()']) assert.ok(action.includes(token),token);
+  for(const token of ['cardTimers[task.defer(function()','cardTimers[coroutine.running()] = nil','if not finished and g.Parent and rendered == previousBoard then playBoardEffects(before, order, card, leader, side, cues) end','render()']) assert.ok(action.includes(token),token);
   assert.equal(naval.split('if focusTween then focusTween:Cancel(); focusTween:Destroy(); focusTween = nil end').length-1,2);
   assert.ok(naval.includes('TweenInfo.new(0.26, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)'));
 });
