@@ -464,6 +464,36 @@ return function(D, S)
 	-- 실제 관련 행동이 확인되지 않는 의뢰는 무작위 전투 카드도 지급하지 않는다.
 	local STORY_NO_UNRELATED_CARD = { q_field_americas_5 = true, q_war_indian = true, intro_card_3 = true, q_lost_chart_house = true }
 
+	-- Chapter proof is checked before writing this server-only entitlement. Opening a chest
+	-- only dispatches that persisted ID; no roll, paid chest, or repeat payout is involved.
+	local function queuedStoryBattleReward(state, source, cardId)
+		if type(source)~="string" or not D.CardBook.def(cardId) then return false end
+		local owned=state.cardbook and state.cardbook.owned
+		if owned and (owned[cardId] or 0)>0 then return true end
+		state.stats.storyBattleRewards=state.stats.storyBattleRewards or {}
+		state.stats.storyBattleRewards[source]=cardId
+		return true
+	end
+
+	function handlers.OpenStoryBattleReward(state,p)
+		local source=type(p.source)=="string" and p.source
+		local reward=source and state.stats.storyBattleRewards and state.stats.storyBattleRewards[source]
+		if not reward or not D.CardBook.def(reward) then return false,"열 수 있는 이야기 상자가 없어요" end
+		local quest=D.Quests.ById[source]
+		local bossId=string.match(source,"^sea%-study:([%w_]+)$")
+		local boss=bossId and D.Bosses.ById[bossId]
+		local rec=bossId and state.bosses[bossId]
+		local legitimate=(quest and state.quests.done[source] and quest.cardAcquisitionRegion and quest.battleCardRewardId==reward)
+			or (boss and rec and rec.defeated>0 and rec.legend and rec.legend.studyDone
+				and state.reported[boss.cardId] and D.CardBook.BOSS_CARD[bossId]==reward)
+		if not legitimate then return false,"완료한 이야기의 원래 보상만 열 수 있어요" end
+		local msgs={}
+		local ok=S.Cardbook.rewardStory(state,reward,msgs)
+		if not ok then return false,"이야기 보상을 수령할 수 없어요" end
+		state.stats.storyBattleRewards[source]=nil
+		return true,table.concat(msgs,"\n")
+	end
+
 	local function payout(state: any, quest: any, label: string, msgs: {string})
 		state.quests.active[quest.id] = nil
 		state.quests.done[quest.id] = true
@@ -560,8 +590,10 @@ return function(D, S)
 		end
 		local cardId
 		if quest.cardAcquisitionRegion and quest.battleCardRewardId then
-			local granted, earned = S.Cardbook.rewardStory(state, quest.battleCardRewardId, msgs)
-			if granted then cardId = earned end
+			if queuedStoryBattleReward(state,quest.id,quest.battleCardRewardId)
+				and state.stats.storyBattleRewards and state.stats.storyBattleRewards[quest.id] then
+				table.insert(msgs,"이야기 창에서 확정 보상 상자를 열 수 있어요.")
+			end
 		elseif not STORY_NO_UNRELATED_CARD[quest.id] then
 			S.Cardbook.reward(state, if quest.starterGiver then "starter_quest" else "quest", msgs, nil, nil, quest.id)
 			cardId = state.cardbook and state.cardbook.lastGranted
@@ -768,7 +800,7 @@ return function(D, S)
 		return D.Quests.CardAcquisition.recordStep(route,active,"Duel")
 	end
 
-	return { handlers = handlers, cardGoalOffer=cardGoalOffer, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
+	return { handlers = handlers, queueStoryBattleReward=queuedStoryBattleReward, cardGoalOffer=cardGoalOffer, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
 		recordCardVoyage = recordCardVoyage, cardGroundRoute = cardGroundRoute, recordCardGround = recordCardGround,
 		cardNavalRoute = cardNavalRoute, recordCardNaval = recordCardNaval, storyOf = storyOf, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny, confirmFirstStation = confirmFirstStation }
 end

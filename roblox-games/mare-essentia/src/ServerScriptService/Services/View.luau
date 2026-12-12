@@ -840,6 +840,10 @@ return function(D, S)
 			local quest=D.Quests.ById[id]
 			if id~=tracked and quest and quest.cardAcquisitionGoal then addPortStory(quest) end
 		end
+		view.cardAcquisition.battleChests={}
+		for source,cardId in state.stats.storyBattleRewards or {} do
+			if D.CardBook.def(cardId) then view.cardAcquisition.battleChests[source]=cardId end
+		end
 		local finalCard="nav_star_compass"
 		local reportNode=D.KnowledgeTree.ById[finalCard]
 		if reportNode then

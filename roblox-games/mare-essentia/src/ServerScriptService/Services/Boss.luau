@@ -104,7 +104,9 @@ return function(D, S)
 		local id = D.CardBook.BOSS_CARD[boss.id]
 		if not id or not rec or rec.defeated < 1 then return nil end
 		local owned=state.cardbook and state.cardbook.owned
-		local done=(owned and (owned[id] or 0)>0) or (rec.legend and rec.legend.studyDone==true)
+		local source="sea-study:"..boss.id
+		local pending=state.stats.storyBattleRewards and state.stats.storyBattleRewards[source]==id
+		local done=not pending and ((owned and (owned[id] or 0)>0) or (rec.legend and rec.legend.studyDone==true))
 		local reported = state.reported and state.reported[boss.cardId] == true or false
 		local atScholar=D.Facilities.has("scholar",state.portId,S.Harbor.level(state))
 		local withinRegion=table.find(boss.portIds,state.portId)~=nil
@@ -114,7 +116,8 @@ return function(D, S)
 		local needed={}
 		for _, need in missing or {} do if D.Cards.ById[need] then table.insert(needed,D.Cards.ById[need].name) end end
 		return {cardId=id,knowledgeId=boss.cardId,reported=reported,done=done==true,needed=table.concat(needed," · "),
-			canRecord=not done and reported and atScholar and withinRegion,atScholar=atScholar,withinRegion=withinRegion,
+			canRecord=not pending and not done and reported and atScholar and withinRegion,atScholar=atScholar,withinRegion=withinRegion,
+			chest=if pending then source else nil,
 			canReport=not reported and status=="ready" and atScholar and withinRegion}
 	end
 
@@ -123,16 +126,16 @@ return function(D, S)
 		local rec = boss and state.bosses[boss.id]
 		local study = boss and studyInfo(state, boss, rec)
 		if not study then return false, "완료한 전설의 후일담만 편찬할 수 있어요" end
-		if study.done then return false, "이미 편찬된 후일담이에요" end
+		if study.done or study.chest then return false, "이미 편찬된 후일담이에요" end
 		if not study.reported then return false, "보스에게서 발견한 지식을 실제 서재에 먼저 보고하세요" end
 		if not study.withinRegion then return false,"전설이 시작된 해역의 서재에서 후일담을 편찬하세요" end
 		if not study.atScholar then return false,"항구 서재에서 후일담을 편찬하세요" end
-		local msgs = {}
-		local ok, id = S.Cardbook.rewardStory(state, study.cardId, msgs)
-		if not ok or id ~= study.cardId then return false, "후일담을 편찬할 수 없어요" end
+		if not S.Quest.queueStoryBattleReward(state,"sea-study:"..boss.id,study.cardId) then
+			return false,"후일담을 편찬할 수 없어요"
+		end
 		rec.legend = rec.legend or {}
 		rec.legend.studyDone = true
-		return true, "【후일담 편찬】 " .. table.concat(msgs, "\n")
+		return true,"후일담을 편찬했다. 이야기의 확정 보상 상자를 열 수 있어요."
 	end
 
 	local function storyView(state)
