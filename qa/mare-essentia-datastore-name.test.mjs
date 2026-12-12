@@ -474,7 +474,10 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   // 버튼끼리, 파티창·미니맵·조이스틱·카메라와 겹치지 않아야 한다. 실제 명중/스킬 판정은 보존한다.
   assert.ok(field.includes('addIcon(wbtn, "Menu/field_weapon")'));
   assert.ok(field.includes('map.Name = "FieldMiniMap"'));
-  assert.match(field,/map\.Position = if compactTouch then UDim2\.new\(1, -MM - 10, 0, 74\)\s+elseif visualMobile then UDim2\.new\(1, -MM - \(if workspace\.CurrentCamera\.ViewportSize\.Y < 380 then 108 else 12\), 0, if workspace\.CurrentCamera\.ViewportSize\.Y < 380 then 12 else 64\)\s+else UDim2\.fromOffset\(226, 74\)/);
+  assert.match(field,/map\.Position = if compactTouch then UDim2\.new\(1, -MM - 10, 0, 72\)\s+elseif visualMobile then UDim2\.new\(1, -MM - 12, 0, 12\)\s+else UDim2\.new\(1, -MM - 84, 0, 12\)/);
+  assert.doesNotMatch(field,/retreat\.Name = "FieldRetreat"/);
+  assert.ok(field.includes('addIcon(cameraBtn, "Menu/view")'));
+  assert.ok(field.includes('addIcon(ultimate, "Menu/naval_skill")'));
   assert.ok(field.includes('elseif visualMobile then -66 else -88'));
   assert.ok(field.includes('elseif visualMobile then -74 else -88'));
   assert.ok(field.includes('attackBtn.Position.X.Offset - 85, 1, attackBtn.Position.Y.Offset - 76'));
@@ -514,9 +517,8 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
       portrait?height-202:attackY-8,portrait?mobile.DodgeCompact:mobile.DodgeNormal);
     const weapon=rect(portrait?width-68:attackX-78,
       portrait?height-315:attackY-78,portrait?mobile.AuxCompact:mobile.AuxNormal);
-    const mapSize=height<mobile.ShortHeight?mobile.MapSmall:mobile.MapNormal;
-    const map=box(width-mapSize-(portrait?10:height<380?108:12),
-      portrait?74:height<380?12:64,mapSize,mapSize);
+    const mapSize=Math.max(60,Math.floor((height<mobile.ShortHeight?mobile.MapSmall:mobile.MapNormal)*0.75));
+    const map=box(width-mapSize-(portrait?10:12),portrait?72:12,mapSize,mapSize);
     const landscape=width>height;
     const preferred=landscape?Math.min(mobile.MapNormal,Math.max(mobile.StickMin,height-mobile.FieldStickReserve)):mobile.MapNormal;
     const allyY=74+Math.round(82*.78)+mobile.Gap;
@@ -529,7 +531,7 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
     const rest=[
       ['이동패드',pad],
       ['미니맵',map],['주인공',box(12,74,202*.78,82*.78)],
-      ['카메라',box(width-100,12,88,44)],
+      ['카메라',box(width-(portrait?12:mapSize+20)-58,12,58,54)],
       ['동료1',allies[0]],['동료2',allies[1]],
     ];
     const ultimate=portrait?box(12,height-226,76,44):rect(attackX,attackY-108,mobile.AuxNormal);
@@ -676,7 +678,9 @@ test('적 무기 모션과 비전투 파티 표시는 R15 전투 및 원본 PBR�
   assert.match(party,/support\.gauge -= cost/);
   assert.doesNotMatch(field,/local activeHealers = \{\}/,'파티 치유 보정 제거');
   assert.match(field,/pl\.hp = math\.min\(pl\.maxHp, pl\.hp \+ 0\.12 \* math\.min\(dt, 0\.1\)\)/);
-  assert.match(field,/local companionRows: \{ any \} = \{\}/,'지상 대화 연출은 독립 유지');
+  assert.match(field,/local companionRows: \{ any \} = if type\(opts\.allies\) == "table" then opts\.allies else \{\}/,'실제 편성 동료의 발견물 힌트');
+  assert.match(field,/category = "발견물 힌트"/);
+  assert.match(field,/point:GetAttribute\("FieldRouteStep"\) == found \+ 1/);
   assert.match(field,/if not quiet then/);
   assert.match(field,/local thrust = family == "spear" or family == "dagger"/);
   assert.match(field,/local heavy = family == "axe" or family == "blunt"/);
@@ -755,27 +759,27 @@ test('원거리 화살 석궁은 실제 긴 축을 바로 세우고 3D 탄도·�
 test('유적 상호작용과 발견 화면의 모바일 잘림·조사 키 충돌을 방지한다',()=>{
   assert.ok(field.includes('note.Name = "FieldInteractionNote"'));
   assert.ok(field.includes('local expanded = duration ~= nil and duration > 2.2'));
-  assert.ok(field.includes('note.Size = if expanded then UDim2.fromOffset(if compactTouch then 206 elseif narrowLandscape then math.min(244, screen.X - 404) elseif visualMobile then 244 else 256, 64)'));
-  assert.ok(field.includes('elseif narrowLandscape then UDim2.fromOffset(226, screen.Y - 108)'));
-  assert.ok(field.includes('elseif visualMobile then UDim2.fromOffset(226, 210)'));
-  assert.ok(field.includes('if questHud then questHud.Visible = not expanded end'));
-  assert.ok(field.includes('if weatherHud then weatherHud.Visible = not expanded end'));
-  assert.ok(field.includes('if questHud and questHud.Parent then questHud.Visible = true end'));
-  assert.ok(field.includes('if weatherHud and weatherHud.Parent then weatherHud.Visible = true end'));
-  // [모바일 가로] 유적 설명 3줄이 실제 공격/회피 터치 영역과 겹치지 않는지 확인한다.
-  for(const [width,height] of [[600,340],[720,384],[832,384],[960,540]]){
-    const narrow = width < 740;
-    const x = 226, y = narrow ? height - 108 : 210, w = narrow ? Math.min(244,width-404) : 244, h = 64;
+  assert.ok(field.includes('note.Size = UDim2.fromOffset(if compactTouch then math.min(180, title.Size.X.Offset) elseif narrowLandscape then math.min(title.Size.X.Offset, screen.X - 396) else title.Size.X.Offset, if expanded then 64 else 22)'));
+  assert.ok(field.includes('note.Position = if compactTouch then UDim2.fromOffset(12, 202) else UDim2.new(0.5, 0, 0, 68)'));
+  assert.ok(field.includes('local questHint = label(title,'));
+  assert.doesNotMatch(field,/FieldWeatherClock/);
+  // [모바일 가로] 중앙 발견 목표 아래의 긴 안내가 실제 전투 버튼 및 파티 HUD와 겹치지 않는다.
+  for(const [width,height] of [[520,280],[600,340],[720,384],[832,384],[960,540]]){
+    const titleW=Math.min(380,Math.max(140,width-360));
+    const w=width<740?Math.min(titleW,width-396):titleW;
     const rect=(left,top,rw,rh)=>({left,top,right:left+rw,bottom:top+rh});
-    const note=rect(x,y,w,h);
-    const dodge=rect(width-98-146-53,height-98-66-53,106,106);
-    const attack=rect(width-98-74,height-98-74,148,148);
-    const pad=rect(28,height-178,150,150);
+    const note=rect((width-w)/2,68,w,64);
+    const ax=width-(height<330&&width<650?76:66), ay=height-(height<330?70:74);
+    const dodge=rect(ax-85-mobile.DodgeNormal/2,ay-76-mobile.DodgeNormal/2,mobile.DodgeNormal,mobile.DodgeNormal);
+    const attack=rect(ax-mobile.AttackNormal/2-10,ay-mobile.AttackNormal/2-10,mobile.AttackNormal+20,mobile.AttackNormal+20);
+    const weapon=rect(ax-150-mobile.AuxNormal/2,ay-25-mobile.AuxNormal/2,mobile.AuxNormal,mobile.AuxNormal);
+    const ultimate=rect(width+Math.min(-38,ax-width+20)-mobile.AuxNormal/2,ay-98-mobile.AuxNormal/2,mobile.AuxNormal,mobile.AuxNormal);
+    const hero=rect(12,61,202*.78,82*.78);
     const overlap=(a,b)=>a.left<b.right && b.left<a.right && a.top<b.bottom && b.top<a.bottom;
-    for(const other of [dodge,attack,pad]){
-      assert.equal(overlap(note,other),false,'유적 안내가 전투 터치 영역과 겹침: '+width+'x'+height);
+    for(const other of [dodge,attack,weapon,ultimate,hero]){
+      assert.equal(overlap(note,other),false,'유적 안내가 전투 HUD와 겹침: '+width+'x'+height);
     }
-    assert.ok(!narrow || y >= dodge.bottom+2,'좁은 가로에서 회피 버튼이 보이도록 아래쪽에 배치');
+    assert.ok(note.left>=0 && note.right<=width && note.bottom<=height);
   }
   assert.ok(field.includes('note.TextWrapped = expanded'));
   assert.ok(field.includes('say(clueText[theme] or clueText.plains, 4.5)'));
@@ -1343,7 +1347,9 @@ test('탐험 현장별 10종 3차원 지형, 주야·기상·실물 동물 및 �
   assert.match(field,/FieldTerrainClue/);
   assert.match(field,/FieldTerrainClues/);
   assert.match(field,/FieldTimePhase/);
-  assert.match(field,/FieldWeatherClock/);
+  assert.doesNotMatch(field,/FieldWeatherClock/);
+  assert.match(field,/folder:SetAttribute\("FieldClockTime", clock\)/);
+  assert.match(field,/folder:SetAttribute\("FieldWeather", weather\)/);
   assert.match(field,/FieldPrecipitation/);
   assert.match(field,/FieldAmbientAnimal/);
   assert.match(field,/FieldAmbientObservations/);
@@ -1380,7 +1386,8 @@ test('탐험 지역 기후·사계절 배경과 바람 입자 디테일',()=>{
   assert.match(field,/elseif questTerrain == "coast" then[\s\S]*?if winterScene then\s+biome\.mat = Enum\.Material\.Snow/,'북방 해안의 겨울 눈 보존');
   assert.match(field,/local weatherOptions = if snowy then/);
   assert.match(field,/drift\.Rate = \(8 \* Pose\.visualScale\(\)\) \* \(if weather == "소나기" then 0\.45 else 1\)/,'실측 품질별 바람 입자·소나기 감쇠');
-  assert.match(field,/timeLabel\.Text = string\.format\("%s %s %02d:%02d/);
+  assert.doesNotMatch(field,/timeLabel\.Text = string\.format/);
+  assert.match(field,/folder:SetAttribute\("FieldClockTime", clock\)/);
   assert.match(field,/placeModel\(folder, entry\[1\], entry\[2\], pos, entry\[3\], entry\[6\], entry\.tint, entry\.band\)/);
   for (const name of [
     'coast-grass-patch','Grass_Small','river-stone-bank','debris','Rock_2','log-stack',
@@ -5962,7 +5969,7 @@ test("미래 탐험 구역의 일반 발견물과 조명은 서버 접수 전 �
  assert.match(zone,/if not special and not extraction then[\s\S]*?placeModel\(group, pick\[1\]/);
  assert.match(field,/light.Enabled = i == found \+ 1/);
  assert.match(field,/nextPrompt.Enabled = true\s+local nextLight = nextAnchor:FindFirstChildOfClass\("PointLight"\)\s+if nextLight then nextLight.Enabled = true end/);
- assert.match(field,/point:GetAttribute\("FieldRouteStep"\) == found \+ 1 then/);
+ assert.match(field,/ch:IsA\("BasePart"\) and string.sub\(ch.Name, 1, 9\) == "Discovery" and ch:GetAttribute\("FieldRouteStep"\) == found \+ 1 then/);
 });
 
  test('흥정 신규 출제 3종과 서버 판정을 확인하고 무한계단은 신규 출제에서 제외한다',()=>{
@@ -6156,7 +6163,8 @@ test('해전 지상 항해의 모바일 스틱 및 미니맵 규격을 통일한
   const naval=readText(base+'NavalBattle.luau'), land=readText(base+'FieldScene.luau'), sail=readText(base+'VoyageScene.luau');
   assert.ok(naval.includes('if battleViewport.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal'));
   assert.ok(land.includes('math.clamp(viewport.Y - MobileUI.FieldStickReserve, MobileUI.StickMin, MobileUI.MapNormal) else MobileUI.MapNormal'));
-  assert.ok(land.includes('if workspace.CurrentCamera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal'));
+  assert.ok(land.includes('math.max(60, math.floor((if workspace.CurrentCamera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) * 0.75))'));
+  for(const h of [280,320,360,384,540,780]) {const size=Math.max(60,Math.floor((h<mobile.ShortHeight?mobile.MapSmall:mobile.MapNormal)*0.75));assert.ok(size>=44&&size<=72);}
   assert.ok(sail.includes('local MAP = if camera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal'));
   for(const h of [280,320,360,384,540,780]) {const size=h<mobile.ShortHeight?mobile.MapSmall:mobile.MapNormal;assert.ok(size>=44&&size<=96);}
 });
