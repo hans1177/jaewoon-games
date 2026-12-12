@@ -222,21 +222,21 @@ function DeckBuilder.build(parent, ctx)
 	local recPop -- 추천 덱 선택 창 (아래에서 만든다)
 	local root = Instance.new("Frame")
 	root.Name = "DeckBuilder"
-	root.BackgroundColor3 = CardTheme.leather
+	root.BackgroundColor3 = Color3.fromRGB(12, 29, 42)
 	root.BorderSizePixel = 0
 	root.AutoLocalize = true
 	root.Size = UDim2.fromScale(1, 1)
 	root.Parent = parent
-	-- [배경] 오늘 만든 양피지 원화를 등록된 ID가 있을 때만 표시한다.
-	local parchmentAsset = ctx.AssetIds["CardArt/ui_parchment"] or ctx.AssetIds["CardArt/battle_parchment"]
+	-- 선장실의 선체 원화와 황동 테두리를 재사용한다.
+	local parchmentAsset = ctx.AssetIds["CardArt/ui_fleet_table"]
 	if parchmentAsset then
 		local parchment = Instance.new("ImageLabel")
-		parchment.Name = "CardDeckParchment"
+		parchment.Name = "CabinTable"
 		parchment.Size = UDim2.fromScale(1, 1)
 		parchment.BackgroundTransparency = 1
 		parchment.ScaleType = Enum.ScaleType.Crop
 		parchment.Image = "rbxassetid://" .. tostring(parchmentAsset)
-		parchment.ImageTransparency = 0
+		parchment.ImageTransparency = 0.52
 		parchment.Parent = root
 	end
 
@@ -507,7 +507,7 @@ function DeckBuilder.build(parent, ctx)
 	deckSummary.Position = UDim2.fromScale(0.31, 0.962)
 	deckSummary.Size = UDim2.fromScale(0.38, 0.035)
 	local chartId = ctx.AssetIds["CardArt/ui_ops_chart"]
-	local albumId = ctx.AssetIds["CardArt/ui_card_vault_album"]
+	local albumId = ctx.AssetIds["CardArt/ui_cabin_broadside"]
 	local tableId = ctx.AssetIds["CardArt/ui_fleet_table"]
 	local chart = Instance.new("ImageLabel")
 	chart.Name = "OperationsChart"
@@ -516,6 +516,12 @@ function DeckBuilder.build(parent, ctx)
 	chart.ScaleType = Enum.ScaleType.Crop
 	chart.Image = if chartId then "rbxassetid://" .. tostring(chartId) else ""
 	chart.Parent = root
+	local rim = Instance.new("ImageLabel")
+	rim.Name = "CabinBrassFrame"
+	rim.Size, rim.BackgroundTransparency = UDim2.fromScale(1, 1), 1
+	rim.ScaleType, rim.SliceCenter, rim.SliceScale = Enum.ScaleType.Slice, Rect.new(40, 40, 216, 216), 0.6
+	rim.Image = if ctx.AssetIds["CardArt/ui_cabin_frame"] then "rbxassetid://" .. tostring(ctx.AssetIds["CardArt/ui_cabin_frame"]) else ""
+	rim.Parent = root
 	if chartId or tableId or albumId then
 		top.ZIndex, body.ZIndex = 2, 2
 	end
@@ -617,7 +623,9 @@ function DeckBuilder.build(parent, ctx)
 		local formation = selectedTab == "deck"
 		hub.Visible = selectedTab == "hub"
 		local surface = if collection or formation then albumId elseif selectedTab == "battle" then tableId elseif hub.Visible then chartId else nil
-		chart.ScaleType = if collection or formation then Enum.ScaleType.Stretch else Enum.ScaleType.Crop
+		chart.ScaleType = if collection or formation then Enum.ScaleType.Fit else Enum.ScaleType.Crop
+		chart.ImageTransparency = if collection or formation then 0.44 else 0
+		rim.Visible = collection or formation
 		chart.Visible = surface ~= nil
 		chart.Image = if surface then "rbxassetid://" .. tostring(surface) else ""
 		left.Visible = collection or formation
@@ -638,7 +646,7 @@ function DeckBuilder.build(parent, ctx)
 		if recPop then recPop.Visible = false end
 	end
 	closeBtn.Activated:Connect(function()
-		if filterOpen then filterOpen(false); return end
+		if selectedTab == "collection" or selectedTab == "deck" then ctx.onClose(); return end
 		if management and management.Visible then management.Visible = false; return end
 		if selectedTab == "hub" then
 			ctx.onClose()
@@ -1486,11 +1494,15 @@ function DeckBuilder.build(parent, ctx)
 			if edge then edge.Color = Color3.fromRGB(161, 161, 161) end
 			art = CardTheme.addMonochromeFace(face, ctx.AssetIds, mono.kind, mono.id, mono.source, culture, power, 2, true)
 			lazyGreyFaces[face] = true
+			if not painting then
+				local mark = text(face, "◇ 미보유", 13, Color3.fromRGB(58, 60, 64), true)
+				mark.Position, mark.Size, mark.ZIndex = UDim2.fromScale(0.04, 0.57), UDim2.fromScale(0.92, 0.22), 6
+			end
 		else
 			art = CardTheme.addOriginalFace(face, ctx.AssetIds, painting, culture, tier, power, 2)
 			if not painting then
-				local pending = text(face, "원화 준비 중", 13, INK, true)
-				pending.Size, pending.ZIndex = UDim2.fromScale(1, 1), 6
+				local pending = text(face, name, 13, INK, true)
+				pending.Position, pending.Size, pending.ZIndex = UDim2.fromScale(0.06, 0.54), UDim2.fromScale(0.88, 0.24), 6
 			end
 		end
 		local titleLabel = text(tile, name, 16, if mono then Color3.fromRGB(230, 230, 230) else INK, true)

@@ -1638,9 +1638,9 @@ function NavalBattle.play(opts)
 			local crewCount = math.min(3, math.max(1, #(opts.crewPortraits or {}) - 1))
 			local x = MobileUI.BattleEdge + crewCount * (46 + MobileUI.Gap)
 			local maxLeft = math.max(128, math.floor(width * 0.57) - x)
-			adviceLine.AnchorPoint = Vector2.zero
-			adviceLine.Position = UDim2.fromOffset(if width < 520 then MobileUI.BattleEdge else x, if width < 520 then 141 else 73)
-			adviceLine.Size = UDim2.fromOffset(math.min(220, maxLeft), if MOBILE_VFX then 60 else 66)
+			adviceLine.AnchorPoint = if thumbLandscape then Vector2.new(0.5, 1) else Vector2.zero
+			adviceLine.Position = if thumbLandscape then UDim2.new(0.5, 0, 1, -12) else UDim2.fromOffset(if width < 520 then MobileUI.BattleEdge else x, if width < 520 then 141 else 73)
+			adviceLine.Size = UDim2.fromOffset(if thumbLandscape then math.min(320, math.floor(width * 0.39)) else math.min(220, maxLeft), if MOBILE_VFX then 60 else 66)
 		end
 		layoutAdvice()
 		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutAdvice)
@@ -2364,7 +2364,7 @@ function NavalBattle.play(opts)
 	reloadBack.BackgroundColor3 = Color3.fromRGB(26, 34, 40)
 	reloadBack.BackgroundTransparency = 0.15
 	reloadBack.BorderSizePixel = 0
-	reloadBack.Visible = not opts.cardOnly
+	reloadBack.Visible = not opts.cardOnly and not MOBILE_VFX
 	reloadBack.Parent = gui
 	do
 		local c = Instance.new("UICorner")
@@ -8946,6 +8946,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					local heading = Vector3.new(math.cos(me.theta), 0, math.sin(me.theta))
 					if target.Magnitude >= cannon.range or target.Magnitude < 0.1 then
 						NavalBattle.ButtonFx.state(b, "locked", "거리 밖", nil, inset)
+					elseif now < nextMeFire then
+						NavalBattle.ButtonFx.state(b, "cooldown", "장전 중", math.clamp((nextMeFire - now) / math.max(0.01, cannon.cd * (if now < skillUntil.rapid then 0.4 else 1)), 0, 1), inset)
 					elseif math.abs(heading:Cross(target.Unit).Y) <= 0.5 then
 						NavalBattle.ButtonFx.state(b, "locked", "선측 맞추기", nil, inset)
 					else NavalBattle.ButtonFx.state(b, "ready", "포격 가능", nil, inset) end

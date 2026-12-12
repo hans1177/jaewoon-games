@@ -1402,6 +1402,8 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 	-- 층수가 높을수록 집도 키워서 1·2·3층이 실루엣으로 구분되게 한다 (0.92~1.12배)
 	variation *= 0.92 + (math.clamp(floors or 2, 1, 3) - 1) * 0.1
 	variation *= style.sizeMul or 1
+	-- 필지보다 큰 지붕이 이웃 벽을 관통하지 않도록 크기 변주의 상한을 제한한다.
+	variation = math.min(variation, 1.06, (0.86 + 0.20 * math.min(w, d) / math.max(1, w, d)))
 	-- [항구 전용 주택] 해당 항구의 승인된 실물 원본이 등록된 경우에만 사용.
 	-- 등록 전에는 기존 문화권 주택 제작을 그대로 보존하며 저장·경제 값은 변경하지 않는다.
 	local residenceLevel = visualLevel or houseTier

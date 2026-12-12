@@ -525,6 +525,9 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 					and not descendant:FindFirstChildWhichIsA("FaceControls", true) then
 					descendant.TextureID = ""
 				end
+				if resident then
+					descendant.Transparency, descendant.LocalTransparencyModifier = 0, 0
+				end
 				descendant.Color = skin
 				descendant.Material = Enum.Material.SmoothPlastic
 			elseif string.find(n, "Hand") then
@@ -534,7 +537,7 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 				descendant.Material = if gloved then Enum.Material.Leather else Enum.Material.SmoothPlastic
 			elseif string.find(n, "Arm") then
 				if eastCitizen or civilianCloth then
-					descendant.Color = jacket
+					descendant.Color = if resident and n:find("LowerArm") then jacket:Lerp(accentTint, 0.34) else jacket
 					descendant.Material = Enum.Material.Fabric
 				elseif role == "Knight" then
 					descendant.Color = jacket
@@ -555,8 +558,9 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 				descendant.Material = if eastCitizen or civilianCloth then Enum.Material.Fabric elseif role == "Knight" then Enum.Material.Metal elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
 			elseif string.find(n, "Torso") then
 				-- 윗몸은 겉옷 색, 아랫몸은 조금 어둡게 (허리띠 느낌)
-				descendant.Color = if n == "LowerTorso" then jacket:Lerp(Color3.new(0, 0, 0), 0.22) else jacket
-				descendant.Material = if eastCitizen or civilianCloth then Enum.Material.Fabric elseif role == "Knight" then Enum.Material.Metal elseif role == "Barbarian" then Enum.Material.Leather elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
+				descendant.Color = if resident and n == "LowerTorso" then trousers:Lerp(Color3.fromRGB(70, 41, 24), 0.68)
+					elseif n == "LowerTorso" then jacket:Lerp(Color3.new(0, 0, 0), 0.22) else jacket
+				descendant.Material = if resident and n == "LowerTorso" then Enum.Material.Leather elseif eastCitizen or civilianCloth then Enum.Material.Fabric elseif role == "Knight" then Enum.Material.Metal elseif role == "Barbarian" then Enum.Material.Leather elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
 			end
 		end
 	end
@@ -2402,7 +2406,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				local hairStyle = model:GetAttribute("NpcHairStyle")
 				if assetName == cultureHair and sharedCultureHairStyle then hairStyle = sharedCultureHairStyle end
 				local crownY = if hairStyle == "bun" then 0.79 elseif hairStyle == "long" then 0.67 else 0.65
-				hairOffsetY = crownY - ext.Y * 0.5 / target.Size.Y
+				hairOffsetY = math.min(crownY - ext.Y * 0.5 / target.Size.Y, 0.44 + ext.Y * 0.5 / target.Size.Y)
 				-- [짧은 머리 얼굴 간섭] 눈높이까지 내려온 넓은 머리만 제한적으로 뒤로 이동한다.
 				-- 긴 머리·쪽머리·수염은 원본 위치를 유지하고 정수리 높이는 바꾸지 않는다.
 				if hairStyle == "short" and crownY - ext.Y / target.Size.Y < 0.20 then
@@ -2420,7 +2424,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				elseif (assetName == "acc_pearl_hairpin" or assetName == "acc_ribbon_bow")
 					and hairOffsetZ - ext.Z * 0.5 / target.Size.Z < -0.35 then
 					-- 앞쪽으로 돌출되는 머리 장식만 얼굴 위로 올리고 뒤쪽 리본은 원래 위치를 유지한다.
-					hairOffsetY = math.max(hairOffsetY, 0.20 + ext.Y * 0.5 / target.Size.Y)
+					hairOffsetY = math.clamp(hairOffsetY - ext.Y * 0.5 / target.Size.Y, 0.20, 0.42) + ext.Y * 0.5 / target.Size.Y
 				end
 			elseif npcOutfit and assetName == "acc_guild_badge" and boneName == "UpperTorso" then
 				-- 몸통 앞면과 배지 뒷면 사이의 최소 간격. 원래 더 바깥에 있으면 이동하지 않는다.
@@ -2658,7 +2662,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 								surface.Color = surface.Color:Lerp(linen:Lerp(Color3.new(1, 1, 1), 0.70), 0.78)
 							end
 						end
-					elseif detailAllowed and assetName == "outfit_boot" and typeof(npcTrouserTint) == "Color3"
+					elseif detailAllowed and baseSlot == "outfit_boot" and typeof(npcTrouserTint) == "Color3"
 						and paleOutfitSurface then
 						-- [흰 장화 복구] 수입 시 기본 흰색으로 떨어진 가죽에만 바지색 기반 어두운 가죽톤을 입힌다.
 						-- 버클·리벳·금속 장식, 컬러맵 원본은 교체하지 않고 보조 색상만 조절한다.
@@ -2770,10 +2774,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					end
 					-- [무텍스처 직물 복원] 원본 GLB의 천 계열만 Fabric으로, 금속·피혁은 구분해 남긴다.
 					-- 아머의 천 안감과 단추를 뒤섞지 않고 기존 모델을 그대로 사용한다.
-					if npcOutfit and (assetName == "outfit_vest" or assetName == "outfit_coat"
-						or assetName == "outfit_guard" or assetName == "outfit_apron" or assetName == "outfit_sash"
-						or assetName == "outfit_stole" or assetName == "outfit_cuff")
-						and part.Material == Enum.Material.SmoothPlastic then
+					if npcOutfit and (baseSlot == "outfit_vest" or baseSlot == "outfit_coat"
+						or baseSlot == "outfit_guard" or baseSlot == "outfit_apron" or baseSlot == "outfit_sash"
+						or baseSlot == "outfit_stole" or baseSlot == "outfit_cuff")
+						and (part.Material == Enum.Material.SmoothPlastic or part.Material == Enum.Material.Plastic) then
 						local trim = part.Name:lower()
 						if not trim:find("button", 1, true) and not trim:find("buckle", 1, true)
 							and not trim:find("metal", 1, true) and not trim:find("stud", 1, true)
@@ -2783,8 +2787,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					end
 					-- [가죽 신발·벨트] 기본 플라스틱으로 들어온 단색 가죽만 복원한다.
 					-- 버클·리벳 등 별도 금속 파츠와 원본 텍스처/PBR 맵은 변경하지 않는다.
-					if npcOutfit and (assetName == "outfit_boot" or assetName == "outfit_belt")
-						and part.Material == Enum.Material.SmoothPlastic then
+					if npcOutfit and (baseSlot == "outfit_boot" or baseSlot == "outfit_belt")
+						and (part.Material == Enum.Material.SmoothPlastic or part.Material == Enum.Material.Plastic) then
 						local trim = part.Name:lower()
 						if not trim:find("buckle", 1, true) and not trim:find("metal", 1, true)
 							and not trim:find("stud", 1, true) and not trim:find("rivets", 1, true) then
@@ -2809,12 +2813,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					end
 					-- [무텍스처 장화] 흰색 무채색 가죽은 본래 장화색으로 확실히 복원한다.
 					-- 정상 착색된 원본 가죽·금속·기존 개인별 바지 염색은 유지한다.
-					if npcOutfit and assetName == "outfit_boot" and part.Material == Enum.Material.Leather
+					if npcOutfit and baseSlot == "outfit_boot" and part.Material == Enum.Material.Leather
 						and typeof(npcTrouserTint) == "Color3" then
 						local bright = part.Color.R > 0.76 and part.Color.G > 0.75 and part.Color.B > 0.73
 							and math.max(part.Color.R, part.Color.G, part.Color.B)
 								- math.min(part.Color.R, part.Color.G, part.Color.B) < 0.12
-						local leather = npcTrouserTint:Lerp(Color3.fromRGB(56, 43, 34), 0.67)
+						local leather = npcTrouserTint:Lerp(if part.Name:lower():find("sole", 1, true) then Color3.fromRGB(32,27,25) else Color3.fromRGB(79,49,30), 0.75)
 						part.Color = part.Color:Lerp(leather, if bright then 0.86 else 0.20)
 					end
 					-- 원본 금속광을 유지하되 플라스틱 같은 과한 반사는 억제한다.
@@ -2837,10 +2841,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local hair = meshName:find("hair_", 1, true)
 					local hood = meshName:find("hood", 1, true)
 					local tunic = meshName:find("peasant", 1, true)
-					local badge = meshName:find("acc_guild_badge", 1, true)
+					local badge = meshName:find("acc_guild_badge", 1, true) or (npcOutfit and (meshName:find("buckle", 1, true) or meshName:find("brooch", 1, true)))
 					local pearl = meshName:find("acc_pearl_hairpin", 1, true)
 					local ribbon = meshName:find("acc_ribbon_bow", 1, true)
-					local headwear = meshName:find("acc_feather_hat", 1, true)
+					local headwear = (npcOutfit and assetName == regionalHeadwear) or meshName:find("acc_feather_hat", 1, true)
 						or meshName:find("acc_sailor_headband", 1, true)
 					local pearlWhite = pearl and part.Color.R > 0.72 and part.Color.G > 0.70
 					-- [머리·진주·장식] 머리는 직물 무늬가 아닌 매끈한 섬유광,

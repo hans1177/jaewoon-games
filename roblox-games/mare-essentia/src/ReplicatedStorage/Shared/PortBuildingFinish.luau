@@ -154,7 +154,7 @@ function BuildingFinish.create(C, Material)
 
 
 	local function normalName(name)
-		return name:lower():gsub("[^%w]+", "_"):gsub("^_+", ""):gsub("_+$", "")
+		return name:gsub("(%l)(%u)", "%1_%2"):lower():gsub("[^%w]+", "_"):gsub("^_+", ""):gsub("_+$", "")
 	end
 
 	local function contains(name, tokens)
@@ -164,12 +164,12 @@ function BuildingFinish.create(C, Material)
 		return false
 	end
 
-	local glassNames = { "glazing", "leaded_glass", "windowpane", "window_glass", "glass" }
+	local glassNames = { "glazing", "leaded_glass", "windowpane", "window_pane", "glass_panel", "window_glass", "glass" }
 	local frameNames = { "shutter", "mullion", "window_trim", "window_frame", "window_sill", "window_leading",
-		"window_surround", "sash", "louver", "jalousie" }
+		"window_surround", "door_trim", "door_jamb", "door_frame", "lintel", "sash", "louver", "jalousie" }
 	local metalNames = { "hinge", "latch", "iron", "metal", "bronze", "copper", "hardware", "brass", "wrought", "doorknob" }
 	local entryNames = { "door_panel", "door_leaf", "door_frame", "doorway", "entrance", "entry", "door", "gate" }
-	local roofNames = { "roof_tile", "rooftile", "roof", "shingle", "terracotta" }
+	local roofNames = { "roof_tile", "rooftile", "roof", "shingle", "terracotta", "eaves", "ridge_cap", "slate_tile" }
 	local timberNames = { "timber", "wood", "plank", "beam", "oak", "railing", "rafter", "joist", "half_timber", "woodwork" }
 	local stoneNames = { "stone", "masonry", "foundation", "plinth", "column", "pillar", "stair", "architrave", "arch", "granite", "marble", "quoin", "buttress" }
 	local plasterNames = { "plaster", "stucco", "limewash", "wall_white", "wall_cream", "beige" }
@@ -182,9 +182,10 @@ function BuildingFinish.create(C, Material)
 		if contains(name, glassNames) then return "glass" end
 		if contains(name, metalNames) then return "metal" end
 		if contains(name, frameNames) then
-			return if contains(name, stoneNames) then "stone" else "frame"
+			return if contains(name, stoneNames) then "stone_frame" else "frame"
 		end
 		-- Stone architraves/entry lintels are not wooden doors.
+		if name:find("foundation", 1, true) or name:find("plinth", 1, true) then return "foundation" end
 		if contains(name, roofNames) and not contains(name, timberNames) then return "roof" end
 		if contains(name, plasterNames) then return "plaster" end
 		if contains(name, brickNames) then return "brick" end
@@ -275,7 +276,9 @@ function BuildingFinish.create(C, Material)
 	end
 
 	local function finishStyle(role, original, wall, roof, climate, material)
-		if role == "stone_frame" or role == "stone_reveal" then
+		if role == "foundation" then
+			return (original or wall):Lerp(if climate == "dry" then C(151,112,75) else C(73,78,85), 0.72), Material.Cobblestone
+		elseif role == "stone_frame" or role == "stone_reveal" then
 			local recessed = role == "stone_reveal"
 			local stone = if climate == "dry" then C(221, 185, 140)
 				elseif climate == "clay" then C(230, 210, 177) else C(204, 201, 190)
@@ -291,7 +294,8 @@ function BuildingFinish.create(C, Material)
 		elseif role == "entry" then
 			return original or C(104, 60, 36):Lerp(roof, 0.24), Material.WoodPlanks
 		elseif role == "roof" then
-			return (original or roof):Lerp(roof, 0.42),
+			local tile = if climate == "north" then C(56, 73, 86) elseif climate == "clay" then C(151, 63, 38) else C(173, 121, 79)
+			return (original or roof):Lerp(roof, 0.42):Lerp(tile, if math.abs(wall.R-roof.R)+math.abs(wall.G-roof.G)+math.abs(wall.B-roof.B) < 0.36 then 0.62 else 0.12),
 				if climate == "clay" then Material.ClayRoofTiles
 				elseif climate == "dry" then Material.Sandstone else Material.RoofShingles
 		elseif role == "timber" then
@@ -339,7 +343,7 @@ function BuildingFinish.create(C, Material)
 		else
 			-- Named legacy parts can arrive as gray stone, slate, glass or concrete rather than plastic.
 			-- Don't override an already authored brown/green/blue finish or a dark shadow lining.
-			if not neutral(p.Color) then
+			if not neutral(p.Color) and not (p.Color == wall or p.Color == roof) then
 				-- 색만 남은 수입 부재는 원색과 반사율을 유지하고 바탕 재질만 복구한다.
 				if p.Material ~= Material.Plastic and p.Material ~= Material.SmoothPlastic then return false end
 				if role == "glass" or role == "stone_reveal" then return false end
