@@ -4002,6 +4002,110 @@ do
 	end
 end
 
+-- 카드 획득 센터는 보관함과 별개의 창이다. 보상/상자 판정은 기존 서버만 맡는다.
+function H.openCardAcquisition(region, node, tab, questId)
+	if not (view and view.cardbook) or newGameMode or H.titleMenuOpen or H.openingPending or sceneHold or inField
+		or (view.captain and view.captain.step ~= "done") then return end
+	local pg = player:FindFirstChildOfClass("PlayerGui")
+	if not pg or pg:FindFirstChild("CardAcquisitionWindow") then return end
+	H.cardAcquisitionMap = nil
+	local layer = overlayGui("CardAcquisitionWindow", 63)
+	layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	local function close()
+		if layer.Parent then layer:Destroy() end
+	end
+	local function closeDeck()
+		if pg:FindFirstChild("DeckWindow") and H.openDeck then H.openDeck() end
+	end
+	local art = NavalBattle or require(Shared:WaitForChild("NavalBattle"))
+	local cb = require(Shared:WaitForChild("CardBook"))
+	local bc = require(Shared:WaitForChild("BoardingCards"))
+	local quests = require(Shared:WaitForChild("Quests"))
+	local win = require(Shared:WaitForChild("CardAcquisitionWindow"))
+	win.mount(layer, {
+		CB = cb, BC = bc, Ports = PortData, Quests = quests, Bosses = require(Shared:WaitForChild("Bosses")),
+		AssetIds = AssetIds, initialRegion = region, initialNode = node, initialTab = tab, initialQuest = questId,
+		view = function() return view end, close = close,
+		site = function(id)
+			for _, site in (view and view.sites) or {} do if site.id == id then return site end end
+			for _, site in require(Shared:WaitForChild("Sites")).Sites do if site.id == id then return site end end
+		end,
+		activityIcon = function(parent, key)
+			local keys = { nav = "Menu/chart_departure", tradeg = "Menu/trade", explore = "Menu/chart_explore",
+				war = "Menu/naval_fire", battle = "Menu/battle", gwent = "CardArt/ui_departure_duel" }
+			local id = keys[key] and AssetIds[keys[key]]
+			if id then
+				local img = Instance.new("ImageLabel")
+				img.Name, img.BackgroundTransparency, img.ScaleType = "ExistingActivityArt", 1, Enum.ScaleType.Fit
+				img.Image, img.AnchorPoint, img.Position, img.Size = "rbxassetid://" .. tostring(id), Vector2.new(0.5,0.5), UDim2.fromScale(0.5,0.5), UDim2.fromOffset(31,31)
+				img.Parent = parent
+				return true
+			end
+			if not H.hasIconArt(key) then return false end
+			local icon = modelIcon(parent, "FacilityArt", key, nil, 30)
+			icon.AnchorPoint, icon.Position = Vector2.new(0.5,0.5), UDim2.fromScale(0.5,0.5)
+			return true
+		end,
+		cardArt = function(id)
+			local def = cb.def(id)
+			local key = def and art.cardArtworkKey(def)
+			return key and AssetIds[key]
+		end,
+		leaderArt = function(id) return AssetIds[art.leaderArtworkKey(id)] end,
+		mountBox = function(parent)
+			if not H.mountItemBox then return false end
+			return H.mountItemBox(parent, "tavern", { cardOnly = true, embedded = true })
+		end,
+		onQuest = function(id)
+			if not quests.ById[id] then return end
+			close(); closeDeck()
+			H.cardAcquisitionQuest = id
+			openTab("quest", nil, nil, "acquisition", true)
+		end,
+		onBoss = function(bossId)
+			if busy then return end
+			close(); closeDeck()
+			H.call("ChallengeBoss", {bossId = bossId})
+		end,
+		onNavigate = function(portId, regionId, selectedNode, storyQuestId)
+			if not PortData.Ports[portId] then return end
+			close(); closeDeck()
+			H.selectedMapPort = portId
+			H.cardAcquisitionMap = { port = portId, region = regionId, node = selectedNode, id = storyQuestId }
+			openTab("map", nil, nil, nil, true)
+		end,
+		onRouteAction = function(action, route, selectedNode)
+			if not quests.ById[route.questId] or busy then return end
+			close(); closeDeck()
+			if action == "Hunt" then
+				local r = H.call(action, {kind = route.route.hunt, cardAcquisitionId = route.questId,
+					cardAcquisitionRegion = route.region, cardAcquisitionNode = selectedNode})
+				if not r or not r.ok or not inField then H.openCardAcquisition(route.region, selectedNode, nil, route.questId) end
+			else
+				local r = H.call(action, { questId = route.questId })
+				if not r or r.ok ~= true then
+					-- Existing message banner shows the actual server reason. Return using the journal button.
+					H.cardAcquisitionQuest = route.questId
+					openTab("quest", nil, nil, "acquisition", true)
+				else H.openCardAcquisition(route.region, selectedNode, nil, route.questId) end
+			end
+		end,
+		onGround = function(site, regionId, selectedNode)
+			if not site.cardAcquisition or site.cardAcquisition.locked then return end
+			close(); closeDeck()
+			H.startField(site, {id = site.cardAcquisition.id, region = regionId, node = selectedNode})
+			if not inField then H.openCardAcquisition(regionId, selectedNode, nil, site.cardAcquisition.id) end
+		end,
+		onDuel = function(id, regionId, selectedNode)
+			if not quests.ById[id] then return end
+			close()
+			H.cardAcquisitionRequest = { id = id, region = regionId, node = selectedNode }
+			H.openDeck(true, "battle")
+			task.defer(function() if H.devCards and H.devCards.duel then H.devCards.duel(id) end end)
+		end,
+	})
+end
+
 -- 개인 카드 창: 내가 가진 카드(주인공·동료·지식·유물·동물·우군·배)와 지도자 능력을 보여 준다 (오른쪽 위 버튼)
 do
 	local BC = nil -- [시작 속도] 내 카드가 열릴 때만 기존 카드 규칙 모듈 로드
@@ -4364,8 +4468,14 @@ do
 					inField = false
 					main.Visible, hudTopGui.Enabled = true, cardHudWasEnabled
 					render()
-					H.openDeck(true, if replay then "battle" else nil)
-					if not replay and earnedSource and H.openCardRoutine then H.openCardRoutine(earnedSource) end
+					local acquisition = H.cardAcquisitionReturn
+					H.cardAcquisitionReturn = nil
+					if acquisition then
+						H.openCardAcquisition(acquisition.region, acquisition.node, nil, acquisition.id)
+					else
+						H.openDeck(true, if replay then "battle" else nil)
+						if not replay and earnedSource and H.openCardRoutine then H.openCardRoutine(earnedSource) end
+					end
 				end,
 			})
 		end
@@ -4384,13 +4494,18 @@ do
 			if open ~= layer or inField then return end
 			local bk = bookOf()
 			local seed, foe, spec, extra = bk.duelSeed, bk.duelFoe, bk.duelBook, bk.duelExtra
+			local acquisition = H.cardAcquisitionRequest
+			if acquisition and acquisition.id == questId then H.cardAcquisitionRequest = nil else acquisition = nil end
 			if r and r.ok and bk.duelId and seed and spec then
+				H.cardAcquisitionReturn = acquisition
 				playCardOnly(if foe then "이야기 대결" else "카드 대결", "CardDuelEnd", { seed = seed, duelId = bk.duelId }, {
 					kind = "boarding", seed = seed,
 					prebuilt = function()
 						return BC.build("boarding", seed, { deckCards = extra, faction = spec.faction, book = spec }, foe or {})
 					end,
 				})
+			elseif acquisition then
+				H.openCardAcquisition(acquisition.region, acquisition.node, nil, acquisition.id)
 			end
 		end
 		H.devCards = { duel = startDuel, practice = startPractice }
@@ -5250,6 +5365,9 @@ local function call(action, payload, harborFieldSite)
 				render()
 				-- 다음 차수는 동일 작전의 승리 후에만 자동 시작한다. 손상된 선체로 작전을 잃지 않게 한다.
 				local nextWar = view and view.war
+				if action == "Hunt" and payload and payload.cardAcquisitionId then
+					task.defer(H.openCardAcquisition, payload.cardAcquisitionRegion, payload.cardAcquisitionNode, nil, payload.cardAcquisitionId)
+				end
 				if (action == "WarStart" or action == "WarNext") and finalWinner == "a" and nextWar and nextWar.next then
 					local warId, wave, returnTab = nextWar.id, nextWar.wave, currentTab
 					task.delay(1.6, function()
@@ -8744,7 +8862,7 @@ function RENDERERS.status()
 				{
 					{ text = "내 카드", color = COLORS.gold, onClick = function() H.openDeck(true, "collection") end },
 					{ text = "덱 편성", color = COLORS.blue, onClick = function() H.openDeck(true, "deck") end },
-					{ text = "카드 상자", color = COLORS.green, onClick = function() H.openCardBox() end },
+					{ text = "카드 획득", color = COLORS.green, onClick = function() H.openCardAcquisition() end },
 				}, 100)
 			row.Name = "CaptainCardEntry"
 			return row
@@ -12280,7 +12398,7 @@ function openYardHall()
 end
 H.yardHall = openYardHall
 
-function H.startField(s)
+function H.startField(s, acquisition)
 	-- [입장 추적] 입력 전달 여부와 실제 지상맵 생성 단계를 별도로 검증한다(저장/보상과 무관).
 	workspace:SetAttribute("FieldEntryAttempt", tostring(s.id))
 	workspace:SetAttribute("FieldEntryStage", "BUTTON")
@@ -12289,7 +12407,7 @@ function H.startField(s)
 		return
 	end
 	-- [입장 규칙] 지역·모험 레벨·잔여 발견물은 기존 서버 기준을 그대로 따른다.
-	if not s.unlocked or (s.left or 0) <= 0 then
+	if not acquisition and (not s.unlocked or (s.left or 0) <= 0) then
 		message = if (s.left or 0) <= 0 then "이미 조사를 마친 탐험지예요" else string.format("모험 Lv.%d부터 입장할 수 있어요", s.minLevel)
 		messageOk = false
 		render()
@@ -12366,7 +12484,7 @@ function H.startField(s)
 		end
 	end
 	-- [무기 숙련] 기존 서버 탐험 자격을 확인하고 이번 탐험의 정산 시작 시각을 기록한다.
-	local beginResult = call("FieldPracticeBegin", { siteId = s.id })
+	local beginResult = call("FieldPracticeBegin", { siteId = s.id, cardAcquisitionId = acquisition and acquisition.id })
 	local fieldRunId = beginResult and beginResult.fieldRunId
 	local practiceAllowed = beginResult ~= nil and beginResult.ok == true and type(fieldRunId) == "number"
 	if not practiceAllowed then
@@ -12382,6 +12500,10 @@ function H.startField(s)
 	for _, site in (view and view.sites or {}) do
 		if site.id == s.id then s = site break end
 	end
+	if acquisition and s.cardAcquisition then
+		s = table.clone(s)
+		s.observableCards, s.fieldStory, s.fieldCheckpoint = { s.cardAcquisition.observation }, nil, nil
+	end
 	-- [연결맵] 서버가 준 현재 항구 탐험지 순서에서 앞뒤의 입장 가능한 지도만 제안한다.
 	-- 기존 하나의 진행 기록을 보호하기 위해 현재 지도의 정산 이후에만 이동한다.
 	local fieldLinks = {}
@@ -12391,7 +12513,7 @@ function H.startField(s)
 		for i, site in sites do
 			if site.id == s.id then index = i; break end
 		end
-		if index then
+		if index and not acquisition then
 			for _, direction in { -1, 1 } do
 				local i = index + direction
 				while i >= 1 and i <= #sites do
@@ -12457,6 +12579,7 @@ function H.startField(s)
 			if result == "clear" then
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
 				local settled = call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId then nil else s.name)
+				if acquisition then task.defer(H.openCardAcquisition, acquisition.region, acquisition.node, nil, acquisition.id); return end
 				if linkedSiteId then
 					-- 정산 실패/잠금 변경/다른 항구 이동 시 다음 지도에 들어가지 않는다.
 					local allowed = false
@@ -12499,6 +12622,7 @@ function H.startField(s)
 				if s.minLevel >= 3 then message ..= " · 미완료 두목은 만피로 재시작" end
 				messageOk = false
 				render()
+				if acquisition then task.defer(H.openCardAcquisition, acquisition.region, acquisition.node, nil, acquisition.id) end
 			end
 		end,
 	})
@@ -22206,6 +22330,16 @@ end
 function RENDERERS.quest()
 	local intro = view.quests.starter
 	local section = H.questSection or "active"
+	if section == "acquisition" then
+		local q = require(Shared:WaitForChild("Quests")).ById[H.cardAcquisitionQuest]
+		if q and q.cardAcquisitionRegion then
+			add(function() return mkRow(content,q.name,message ~= "" and message or "카드 획득 항로에서 현재 활동을 확인하세요.",{
+				{ text = "항로로 돌아가기", color = COLORS.gold, onClick = function() H.openCardAcquisition(q.cardAcquisitionRegion, nil, nil, q.id) end }
+			},84) end)
+			return
+		end
+		section = "active"
+	end
 	if section == "starter" and not intro then section = "active" end
 	if section == "starter" and intro and intro.total > 0 then
 		H.statStrip({
@@ -22666,6 +22800,7 @@ function RENDERERS.gwent()
 				if H.openDeck then H.openDeck(true) end
 				task.defer(function() if H.devCards and H.devCards.practice then H.devCards.practice() end end)
 			end },
+			{ kind = "FacilityArt", icon = "reward", title = "카드 획득", sub = "대륙 보상 경로 · 기본 카드 상자", btn = "열기", color = COLORS.gold, onClick = function() H.openCardAcquisition() end },
 			{ kind = "FacilityArt", icon = "codex", title = "카드 원화 도감", sub = "발견·소장 기록 보기", btn = "열기", color = COLORS.blue, onClick = function() openTab("encyclopedia") end },
 		}, content, 176, 150)
 	end)
@@ -23791,6 +23926,14 @@ function H.openFullSailingChart()
 end
 
 function RENDERERS.map()
+	if H.cardAcquisitionMap then
+		local marker = H.cardAcquisitionMap
+		add(function()
+			return mkButton(content,"카드 획득 항로로 돌아가기",COLORS.gold,UDim2.new(1,-6,0,40),function()
+				H.openCardAcquisition(marker.region,marker.node,nil,marker.id)
+			end)
+		end)
+	end
 	-- 상단 바로가기는 지도를, 항해 일지는 기록을 먼저 펼친다.
 	if H.mapPage ~= "chart" then
 		local p = view.player
@@ -27648,7 +27791,7 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 		H.harborPage = sectionPage
 		if view and view.player then H.harborPagePort = view.player.portId end
 		content.CanvasPosition = Vector2.zero
-	elseif tabId == "quest" and table.find({ "active", "auto", "field", "sea", "done", "tavern", "starter" }, sectionPage) then
+	elseif tabId == "quest" and table.find({ "active", "auto", "field", "sea", "done", "tavern", "starter", "acquisition" }, sectionPage) then
 		H.questSection = sectionPage
 		H.questDetailId = nil
 		H.questListReturn = nil
