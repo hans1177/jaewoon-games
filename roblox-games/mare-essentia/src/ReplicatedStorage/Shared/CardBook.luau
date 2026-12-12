@@ -76,6 +76,68 @@ function CB.isBasicReward(id: string): boolean
 		and (d.rarity == nil or d.rarity == "Common" or d.rarity == "Uncommon")
 end
 
+-- 연습전, 실제 주점 대결, 유료(게임 코인) 상자의 선택은 기존 전리품 pick과 별개 장부다.
+CB.TAVERN_CARD_PRICE = 180
+CB.DUEL_ROUNDS_PER_CARD = 3
+CB.DUEL_DAILY_LIMIT = 3
+local ROUTINE = { practice = true, duel = true, tavern = true }
+
+local function routineCard(id: string, factionId: string?): boolean
+	local d = BC.Units[id] -- 실제 전투 병종만; 백과·영웅·특수·이야기 전용 제외.
+	if not d or d.knowledge or d.journey or not d.row or not CB.isBasicReward(id) then return false end
+	local fac = BC.Factions[factionId or ""]
+	if not fac then return false end
+	local own = CB.continentOf(fac.roster[1])
+	local continent = CB.continentOf(id)
+	return continent == nil or (continent ~= "lost" and continent == own)
+end
+
+function CB.routineEligible(book: any, id: string): boolean
+	if not routineCard(id, book.faction) then return false end
+	local d = BC.Units[id]
+	local cap = if d.maxCopies == 1 then 1 else 9
+	return (book.owned[id] or 0) < cap
+end
+
+function CB.routineState(book: any): any
+	if not book.routine then
+		book.routine = { sequence = 0, tavernOrder = 0, duelCredits = 0, rounds = 0, issued = 0 }
+	end
+	return book.routine
+end
+
+function CB.routineDaily(book: any, day: number): (number, number)
+	local r = CB.routineState(book)
+	if r.day == day then return r.rounds, r.issued end
+	-- 과거 대결 승수로 새 라운드 보상을 만들지 않는다. 오늘 이미 자동 지급한 횟수만 보존한다.
+	return 0, if book.duelDay == day then math.min(CB.DUEL_DAILY_LIMIT, book.duelWins or 0) else 0
+end
+
+function CB.routineOffer(book: any, source: string, rng: () -> number): any?
+	if not ROUTINE[source] then return nil end
+	local r = CB.routineState(book)
+	if r[source] then return r[source] end
+	local fresh, owned = {}, {}
+	for id in BC.Units do
+		if CB.routineEligible(book, id) then
+			table.insert(if (book.owned[id] or 0) == 0 then fresh else owned, id)
+		end
+	end
+	table.sort(fresh)
+	table.sort(owned)
+	local ids = {}
+	while #ids < 3 do
+		local pool = if #fresh > 0 then fresh else owned
+		if #pool == 0 then break end
+		local at = math.clamp(math.floor(rng() * #pool) + 1, 1, #pool)
+		table.insert(ids, table.remove(pool, at))
+	end
+	if #ids == 0 then return nil end
+	r.sequence += 1
+	r[source] = { token = r.sequence, ids = ids, faction = book.faction }
+	return r[source]
+end
+
 local BASIC_SOURCE = { discover = true, practice = true, starter_quest = true }
 
 local function starterCards(factionId: string?, receive: (string, boolean) -> ())
@@ -401,7 +463,7 @@ function CB.sanitize(saved: any, factionId: string?): any
 			local d = type(id) == "string" and def(id)
 			local cont = type(id) == "string" and CB.continentOf(id) or nil
 			local continentOk = cont ~= nil and (cont == "lost" or cont == own)
-			if d and (d.knowledge or string.sub(id, 1, 5) == "boss_" or continentOk) and type(n) == "number" and n >= 0 then
+			if d and (d.knowledge or string.sub(id, 1, 5) == "boss_" or continentOk or routineCard(id, factionId)) and type(n) == "number" and n >= 0 then
 				book.owned[id] = math.min(9, math.floor(n))
 			end
 		end
@@ -431,6 +493,38 @@ function CB.sanitize(saved: any, factionId: string?): any
 	if saved.practiceDone == true then book.practiceDone = true end
 	if type(saved.duelDay) == "number" then book.duelDay = math.floor(saved.duelDay) end
 	if type(saved.duelWins) == "number" then book.duelWins = math.clamp(math.floor(saved.duelWins), 0, 999) end
+	if type(saved.routine) == "table" then
+		local old, r = saved.routine, CB.routineState(book)
+		local function integer(v, max)
+			return if type(v) == "number" and v == v and v >= 0 and v < math.huge then math.min(max, math.floor(v)) else 0
+		end
+		r.sequence = integer(old.sequence, 1000000000)
+		r.tavernOrder = integer(old.tavernOrder, 1000000000)
+		r.duelCredits = integer(old.duelCredits, 1000000)
+		r.practiceCredit = old.practiceCredit == true and book.practiceDone == true
+		r.day = integer(old.day, 1000000000)
+		r.rounds = integer(old.rounds, CB.DUEL_ROUNDS_PER_CARD - 1)
+		r.issued = integer(old.issued, CB.DUEL_DAILY_LIMIT)
+		for source in ROUTINE do
+			local offer = old[source]
+			if type(offer) == "table" and type(offer.ids) == "table" and offer.faction == factionId then
+				local token, ids, seen = integer(offer.token, 1000000000), {}, {}
+				for _, id in offer.ids do
+					if #ids >= 3 then break end
+					if type(id) == "string" and not seen[id] and routineCard(id, factionId) then
+						seen[id] = true
+						table.insert(ids, id)
+					end
+				end
+				if token > 0 and #ids > 0 and (source ~= "tavern" or integer(offer.order, 1000000000) == r.tavernOrder) then
+					r.sequence = math.max(r.sequence, token)
+					r[source] = { token = token, ids = ids, faction = factionId, order = if source == "tavern" then r.tavernOrder else nil }
+				end
+			end
+		end
+		if r.practice then r.practiceCredit, book.practiceDone = true, true end
+		if r.duel then r.duelCredits = math.max(1, r.duelCredits) end
+	end
 	if type(saved.deck) == "table" then
 		local ids = {}
 		for _, id in saved.deck do

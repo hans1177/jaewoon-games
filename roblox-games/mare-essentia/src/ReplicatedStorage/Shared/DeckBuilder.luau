@@ -294,7 +294,7 @@ function DeckBuilder.build(parent, ctx)
 	bl.Parent = bottom
 	local practicePanel
 	local management
-	local tavernBtn = button(bottom, "용병 고용 180", Color3.fromRGB(176, 136, 52), 16, function() ctx.act("CardTavern") end)
+	local tavernBtn = button(bottom, "카드 상자·보상", Color3.fromRGB(176, 136, 52), 16, function() ctx.act("CardTavern") end)
 	tavernBtn.LayoutOrder = 6
 	bl.SortOrder = Enum.SortOrder.LayoutOrder
 
@@ -562,10 +562,12 @@ function DeckBuilder.build(parent, ctx)
 			card.art.ImageColor3 = if selected then Color3.new(1, 1, 1) else Color3.fromRGB(182, 182, 182)
 			card.button.Position = UDim2.fromScale(card.x, if selected then 0.02 else 0.055)
 		end
-		modeHint.Text = if mode == "practice" then (if book.practiceDone then "연습전 보상 받음" else "규칙 배우기")
+		local ledger = book.routine or {}
+		modeHint.Text = if mode == "practice" then (if ledger.practiceCredit then "첫 승리 보상 선택 가능"
+			elseif book.practiceDone then "연습전 보상 받음" else "첫 승리 한 번만 보상")
 			elseif cur.dirty then "덱을 저장한 뒤 대결할 수 있어요"
 			elseif not cur.okDeck then "덱 편성을 확인해 주세요"
-			else string.format("대결 보상 %d회", book.duelLeft or 0)
+			else string.format("판승 %d/%d · 오늘 %d회 남음", ledger.rounds or 0, ledger.roundsPerCard or 3, ledger.duelLeft or 0)
 		departureSummary.Text = if mode == "practice" then string.format("연습용 덱 · %d장", #(book.practiceIds or {}))
 			else "사용할 덱  |  " .. deckLabel
 		start.Active = not blocked
