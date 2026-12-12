@@ -4160,6 +4160,26 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			return tonumber(string.match(image or "","rbxassetid://(%d+)"))
 		end,
 		onReward=H.openStoryRewardCard,
+		onBattleChest=function(source,storyRegion,legend)
+			local sealed=view.cardAcquisition and view.cardAcquisition.battleChests
+			local id=sealed and sealed[source]
+			if busy or not id then return end
+			local old=view.cardbook.owned[id] or 0
+			local result=H.call("OpenStoryBattleReward",{source=source})
+			if not (result and result.ok and (view.cardbook.owned[id] or 0)>0) then return end
+			close()
+			if legend then H.openSeaLegend(legend)
+			else H.openCardAcquisition(storyRegion,nil,nil,source,nil,nil,true) end
+			if (view.cardbook.owned[id] or 0)>old then
+				local card=cb.def(id)
+				if card then
+					local boss=false
+					for _, reward in cb.BOSS_CARD do if reward==id then boss=true; break end end
+					H.showCardGain({id=id,name=card.name,rarity=if boss then "Legendary" else card.rarity or (if card.hero then "Epic" else "Common"),
+						gainType="combat",isHero=card.hero==true,isSpecial=cb.isSpecial(id),storyReveal="combat",stageArt=card.stage and card.stage.art})
+				end
+			else H.openStoryRewardCard(id,true) end
+		end,
 		ownsKnowledge=function(id)
 			for _, card in (view.codex and view.codex.cards) or {} do if card.id==id and card.found then return true end end
 			return false
@@ -5479,6 +5499,8 @@ local function call(action, payload, harborFieldSite)
 	-- [기존 보상 장부] 서버 요청 이전 후보를 기록해 이번에 발생한 보상만 연결한다.
 	local oldPick = view and view.cardbook and view.cardbook.pick
 	local oldStudy = action=="ReportKnowledge" and view and view.scholarStories or nil
+	local oldChestId=if action=="OpenStoryBattleReward" and type(payload)=="table" and view and view.cardAcquisition and view.cardAcquisition.battleChests
+		then view.cardAcquisition.battleChests[payload.source] else nil
 	local reportInStory = action=="ReportKnowledge" and player.PlayerGui:FindFirstChild("CardAcquisitionWindow")~=nil
 	local oldRefit = if (action == "BuyCannon" or action == "BuyPlating") and view then view.ship else nil
 	local pickBefore = if type(oldPick) == "table" and #oldPick > 0 then table.concat(oldPick, ",") else nil
@@ -5567,6 +5589,8 @@ local function call(action, payload, harborFieldSite)
 			snd = "sfx_cargo_drop"
 		elseif action == "BuyCannon" or action == "BuyPlating" then
 			snd = "sfx_workshop_chop"
+		elseif action=="OpenStoryBattleReward" then
+			snd="sfx_treasure_chest"
 		elseif action == "Research" or action == "StudyKnowledgeCard" or action == "ReportKnowledge" or action == "BuyMap" then
 			snd = "sfx_book_turn"
 			if action == "ReportKnowledge" then
@@ -5624,7 +5648,7 @@ local function call(action, payload, harborFieldSite)
 			equipped = nil
 		end
 		refreshBubble()
-		if H.checkNewCards then H.checkNewCards(if action == "Explore" and result.ok == true then harborFieldSite else nil) end
+		if H.checkNewCards then H.checkNewCards(if action == "Explore" and result.ok == true then harborFieldSite else nil,oldChestId) end
 		if H.checkWorldEvents then H.checkWorldEvents() end
 		-- 해전 정산은 성공한 서버 종료 응답에서만 기존 보상 장부로 전달한다.
 		if H.checkQuestResults then
@@ -19476,7 +19500,7 @@ do
 	end
 end
 
-function H.checkNewCards(harborFieldSite)
+function H.checkNewCards(harborFieldSite,manuallyRevealedId)
 	local cards = view and view.codex and view.codex.cards
 	local owned = view and view.cardbook and view.cardbook.owned
 	if not cards and type(owned) ~= "table" then return end
@@ -19494,7 +19518,10 @@ function H.checkNewCards(harborFieldSite)
 					local card = if firstClue then table.clone(c) else c
 					if firstClue then card.storyReveal="knowledge" end
 					local storyReveal=firstClue or (c.provenance and c.provenance.storyReveal)
-					table.insert(acquired,{card=card,extra=0,harborFieldSite=if storyReveal then nil else harborFieldSite})
+					-- A linked chapter displays its own book/result. Ordinary discovery and the onboarding clue keep their notice.
+					if firstClue or not storyReveal then
+						table.insert(acquired,{card=card,extra=0,harborFieldSite=if firstClue then nil else harborFieldSite})
+					end
 					gainedIds[c.id] = true
 				end
 			end
@@ -19509,7 +19536,7 @@ function H.checkNewCards(harborFieldSite)
 			local CB = require(Shared:WaitForChild("CardBook"))
 			for id, amount in owned do
 				if type(id) == "string" and type(amount) == "number" and amount > (oldOwned[id] or 0)
-					and not gainedIds[id] then
+					and not gainedIds[id] and id~=manuallyRevealedId then
 					local def = CB.def(id)
 					if def then
 						local oldCount = oldOwned[id] or 0
@@ -23112,7 +23139,10 @@ function RENDERERS.quest()
 			local ex = q.story2
 			if expanded then
 			if q.progress >= q.amount then
-				table.insert(buttons, { text = "보상 받기", color = COLORS.green, onClick = function() call("Claim", { questId = q.id }) end })
+				local route=require(Shared:WaitForChild("CardAcquisition")).ByQuest[q.id]
+				table.insert(buttons, { text = if route then "이야기에서 마무리" else "보상 받기", color = COLORS.green, onClick = function()
+					if route then H.openStoryLink("quest",q.id) else call("Claim", { questId = q.id }) end
+				end })
 			elseif q.kind == "deliver" then
 				local owned = 0
 				for _, g in view.goods or {} do if g.id == q.goodId then owned = g.owned or 0; break end end

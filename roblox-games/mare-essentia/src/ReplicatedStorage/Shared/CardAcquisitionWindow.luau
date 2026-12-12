@@ -178,8 +178,15 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 	end
 	local status = label(rights, "", UDim2.fromOffset(7,3), UDim2.new(1,-(if visual then 58 else 14),0,21),14,true,GOOD)
 	local details = label(rights, "", UDim2.fromOffset(7,25), UDim2.new(1,-(if visual then 58 else 14),0,if compact then 24 else 62),14,true)
-	label(strip,"확정 보상 · "..row.name,UDim2.new(0,8,1,-29),UDim2.new(1,-122,0,27),13,false,PALE)
-	if done and row.owned>0 then
+	label(strip,"확정 보상 · "..row.name,UDim2.new(0,8,1,-29),UDim2.new(1,-138,0,27),13,false,PALE)
+	local chests=view.cardAcquisition and view.cardAcquisition.battleChests
+	if done and chests and chests[row.questId]==row.id then
+		local chest=button(strip,"EarnedStoryBattleChest","상자 열기",UDim2.new(1,-128,1,-37),UDim2.fromOffset(121,34),accent,function()
+			ctx.onBattleChest(row.questId,row.region)
+		end)
+		local key=({high="rare",hero="epic",legend="legend"})[row.grade] or "common"
+		art(chest,ctx.AssetIds["CardArt/ui_chest_"..key],UDim2.fromOffset(5,3),UDim2.fromOffset(30,27))
+	elseif done and row.owned>0 then
 		local reward=button(strip,"ReadExactBattleReward","전투 카드 보기",UDim2.new(1,-111,1,-31),UDim2.fromOffset(104,28),accent,function()
 			ctx.onReward(row.id,true)
 		end)
@@ -205,7 +212,7 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 		if current then
 			if progress==finish then
 				if here~=finishPort then go(finishPort)
-				else caption,actionFn="보상 받기",function() ctx.onRouteAction("Claim",row,i) end end
+				else caption,actionFn="이야기 마무리",function() ctx.onRouteAction("Claim",row,i) end end
 			elseif stage == "Voyage" then
 				if not active then
 					local a=view.cardAcquisition
@@ -771,7 +778,12 @@ local function seaLegendPath(list,legend,view,ctx,accent,picker,compact)
 		appendix.LayoutOrder=-4; round(appendix,8)
 		label(appendix,"후일담 · 돌아온 배의 기록",UDim2.fromOffset(8,3),UDim2.new(1,-16,0,24),15,true)
 		label(appendix,turns[legend.id] or legend.ending,UDim2.fromOffset(8,27),UDim2.new(1,-149,0,80),14,false,PALE)
-		if study.done and study.cardId then
+		if study.chest then
+			local box=button(appendix,"SeaLegendEarnedBattleChest","상자 열기",UDim2.new(1,-135,0,45),UDim2.fromOffset(126,44),accent,function()
+				ctx.onBattleChest(study.chest,"sea_legend",legend.id)
+			end)
+			art(box,ctx.AssetIds["CardArt/ui_chest_legend"],UDim2.fromOffset(3,5),UDim2.fromOffset(32,33))
+		elseif study.done and study.cardId then
 			button(appendix,"SeaLegendExactBattleCard","전투 카드 보기",UDim2.new(1,-135,0,45),UDim2.fromOffset(126,44),accent,function()
 				ctx.onReward(study.cardId,true)
 			end)

@@ -1048,6 +1048,21 @@ return function(D)
 				end
 			end
 		end
+		if type(saved.stats)=="table" and type(saved.stats.storyBattleRewards)=="table" then
+			local restore: any=s.stats
+			restore.storyBattleRewards={}
+			for source,cardId in saved.stats.storyBattleRewards do
+				if type(source)~="string" or #source>96 or type(cardId)~="string" or not D.CardBook.def(cardId) then continue end
+				local q=D.Quests.ById[source]
+				local bossId=string.match(source,"^sea%-study:([%w_]+)$")
+				local b=bossId and D.Bosses.ById[bossId]
+				local rec=bossId and s.bosses[bossId]
+				if (q and s.quests.done[source] and q.cardAcquisitionRegion and q.battleCardRewardId==cardId)
+					or (b and rec and rec.defeated>0 and rec.legend and rec.legend.studyDone and s.reported[b.cardId] and D.CardBook.BOSS_CARD[bossId]==cardId) then
+					restore.storyBattleRewards[source]=cardId
+				end
+			end
+		end
 		if type(saved.stats)=="table" and type(saved.stats.scholarStories)=="table" then
 			local controlled: any=s.stats
 			controlled.scholarStories={}
