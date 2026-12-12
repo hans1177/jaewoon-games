@@ -5209,9 +5209,17 @@ function FieldScene.start(opts)
 		model:SetAttribute("FieldDifficultyGrade", math.clamp(danger0, 1, 5))
 		if isBoss then
 			model:SetAttribute("FieldBossPhase", 1)
+			-- 정본 일지로 온 현장의 첫 두목은 그 집의 발굴대장을 지킨다(전투 자체는 기존 로컬 필드).
+			local storyGuard=opts.fieldEncounter and opts.fieldEncounter.storyGuard
+			if i==enemyCount+1 and found==0 and targetCard and storyGuard and storyGuard==creatureName then
+				model:SetAttribute("FieldBossProtectsClue",true)
+				folder:SetAttribute("FieldBossClueState","guarded")
+				if creature then questHint.Text=creature.label.."이(가) 이 집의 발굴대장을 가로막고 있다" end
+			end
 			-- 위험 지역의 유물·문헌·광물 기록을 지키는 첫 두목만 조사와 연결한다.
 			-- 살아 있는 동식물 관찰에는 격파를 요구하지 않는다.
 			if i == enemyCount + 1 and found == 0 and targetCard and not isWildlife
+				and not (storyGuard and storyGuard==creatureName)
 				and (targetCard.field == "Relic" or targetCard.field == "Site" or targetCard.field == "Mystery"
 					or targetCard.field == "Mineral" or targetCard.field == "Language" or targetCard.field == "Architecture" or folder:GetAttribute("FieldMythRoute"))
 				and bossRole ~= "giant" then

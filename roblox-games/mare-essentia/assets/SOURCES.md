@@ -3247,3 +3247,16 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 ### 카드전 상세 배치 발동 표식
 
 `CardArt/ui_card_trigger_deploy`는 배치 순간을 뜻하는 128×128 투명 원화(PROJECT_ORIGINAL_ART)다. 카드 면이나 타격 결과를 나타내지 않고 승인된 상세 오른쪽 발동 라벨에만 사용한다. 승인 PNG SHA-256 `63787168d45aa122ea6980be25743b8fb212fb3cf55e67f382e62ad668367df3`; 제작 SVG `assets/cardart/src/ui_card_trigger_deploy.svg` SHA-256 `fdd9609846c39c08db5854bae408afda2b6fe81c7075958a77a6b7c851097b25`. 등록은 `expectedPrice: 0`까지만 허용한다.
+
+### 북미·오세아니아 고해상도 해도 (2026-12-12)
+
+| 등록 키 | 원본 | 원본 SHA-256 |
+| --- | --- | --- |
+| `CardArt/event_chart_north_america` | `cardart/event_chart_north_america.jpg`, 1920×1080 | `a3dcff446fa30e52a4dfcdb4c1b64f031c7d31c31239b3fe07ce1fbec75d0482` |
+| `CardArt/event_chart_oceania` | `cardart/event_chart_oceania.jpg`, 1920×1080 | `533477d223a91f55084c3f2af353afa591b5e1e434966a53052d136378fb9135` |
+
+마레의 테두리·나침반·제호·격자를 새로 조판한 프로젝트 원화(`PROJECT_ORIGINAL_ART`)다. 이전 지도 확대나 생성형 해안 그리기가 아니다. 해안·담수 형태에만 Natural Earth v5.1.2 1:50m 공개 도메인 [land / lakes](https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2/50m_physical) 자료를 사용했다. [배포자의 약관](https://www.naturalearthdata.com/about/terms-of-use/)을 따른다. 배경에는 항구 아이콘을 굽지 않았고, 게임 표시는 `cardart/regional-chart-projection.json`에 기록된 동일 투영과 기존 항구 좌표를 써야 한다. 두 해도는 새 항구·국가·지역을 해금하지 않는다.
+
+등록은 기존 이미지 해시 승인·기존 Roblox 권한 등록 경로를 사용하며 신규 업로드 요청의 `expectedPrice`는 0이다. 자산 번호·체험 권한·실제 사용 여부는 별도 기록한다.
+
+별도 보강: `CardArt/event_chart_cape_indian_ocean` (1920×1080, `085243dcaf5a3ce493d31359d47a5f9e0d8a2ab4b8888d87554a1773b7d705d9`)는 희망봉부터 남서 인도양까지의 실제 지형 전용이다. 동일 Natural Earth v5.1.2 1:50m 공개 도메인 자료·투영 원장·해시 승인 및 정확한 `expectedPrice=0`을 사용한다. 케이프타운·모잠비크·킬와·잔지바르·몸바사·모가디슈·포트루이 7항구 좌표를 대조했으며, 서아프리카·기존 인도양 해도를 교체하지 않는다.

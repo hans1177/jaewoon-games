@@ -122,8 +122,8 @@ return function(D, S)
 			local progressed = false
 			for _, node in K.Nodes do
 				if (not exact or node.id==exact.id) and not state.reported[node.id] and (general or table.find(discs, node.disc)) and K.status(state, node) == "ready" then
-					state.reported[node.id] = true
-					progressed = true
+					state.reported[node.id]=true
+					progressed=true
 					if S.Econ and S.Econ.teach then
 						S.Econ.teach(state, state.portId, node.disc, S.Pace.RARITY_DAYS[D.Cards.ById[node.id] and D.Cards.ById[node.id].rarity or "Common"] or 1)
 					end

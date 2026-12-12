@@ -1,10 +1,10 @@
 --!nonstrict
 -- Quest.luau · 기존 퀘스트 진행 및 자동 보고, 카드 단일 발견 종류 확장
--- 퀘스트: 수락, 납품, 보상 수령. 납품 외의 진행도는 플레이어 상태에서 계산한다.
+-- 열림은 자격으로 계산한다. 진행 기록은 실제 첫 행동이나 이미 달성한 정본 증거에서만 생성한다.
 
 return function(D, S)
 	local handlers = {}
-	local MAX_ACTIVE = 5
+	-- Existing saves can retain any number of legitimately active quests.
 
 	-- 발견·방문·연구처럼 플레이어 상태만으로 진행도가 정해지는 퀘스트는 수락하지 않아도 자동으로 보고된다.
 	local AUTO_KINDS = { discover_card = true, discover = true, field = true, visit = true, research = true, understand = true, understand_card = true, present = true, expo = true, joint = true, port_tech = true, landmark = true, launch = true, era = true, stock = true, dividend = true, history = true, people = true, people_talk = true, order_patrol = true, war_clear = true, duel_leader = true }
@@ -40,6 +40,12 @@ return function(D, S)
 			base = D.Quests.Kit.progress(state, quest) or 0
 		end
 		local a = { delivered = 0, baseWins = base, cardSteps = if quest.cardAcquisitionRegion then {} else nil }
+		if D.Quests.CardAcquisition.CompanionJoinByQuest[quest.id] and quest.exploreSite and quest.cardId then
+			local origin=state.cardOrigins and state.cardOrigins[quest.cardId]
+			if origin and state.discovered[quest.cardId] and origin.portId==quest.portId and origin.siteId==quest.exploreSite then
+				a.delivered=1 -- An already authenticated local record remains valid.
+			end
+		end
 		state.quests.active[quest.id] = a
 		return a
 	end
@@ -49,6 +55,7 @@ return function(D, S)
 		if not a then
 			return 0
 		end
+		if D.Quests.CardAcquisition.CompanionJoinByQuest[quest.id] and quest.exploreSite then return a.delivered or 0 end
 		if quest.cardAcquisitionRegion then
 			local rules = D.Quests.CardAcquisition
 			local route = rules.ByQuest[quest.id]
@@ -119,8 +126,12 @@ return function(D, S)
 			return S.State.countDiscovered(state)
 		elseif quest.kind == "court_survey" then
 			return if (a.delivered or 0) >= quest.amount then quest.amount else 0
-		elseif quest.kind == "discover_card" then
-			if quest.chapter and quest.portId and state.portId ~= quest.portId then return 0 end
+		elseif quest.kind=="discover_card" then
+			if quest.portId and (quest.chapter or quest.exploreSite) and state.portId~=quest.portId then return 0 end
+			if quest.exploreSite and quest.cardId and D.Quests.CardAcquisition.isLinkedQuest(quest) and not (a.delivered and a.delivered>=1) then
+				local origin=state.cardOrigins and state.cardOrigins[quest.cardId]
+				if not origin or origin.siteId~=quest.exploreSite or origin.portId~=quest.portId then return 0 end
+			end
 			return if quest.cardId and state.discovered[quest.cardId] then 1 else 0
 		elseif quest.kind == "win" then
 			return state.stats.battlesWon - a.baseWins
@@ -219,18 +230,13 @@ return function(D, S)
 		return progressWith(state, quest, state.quests.active[quest.id])
 	end
 
-	-- 수락 전이어도 지금 상태로 진행도를 본다 (자동 보고 퀘스트 표시용)
-	local function progressAny(state, quest)
-		if (quest.starterGiver or (quest.chapter and not isAuto(quest))) and not state.quests.active[quest.id] then return 0 end
-		return progressWith(state, quest, state.quests.active[quest.id] or { delivered = 0, baseWins = state.stats.battlesWon })
-	end
-
-	local function countActive(state)
-		local n = 0
-		for _ in state.quests.active do
-			n += 1
-		end
-		return n
+	local ACTION_BOUND = { deliver=true, win=true, duel_leader=true, war_clear=true, choice=true, starter_station=true, starter_event=true, starter_deck=true }
+	-- Accumulated collection records can be inspected while open; no numeric
+	-- progress is invented for quests requiring an exact first action.
+	local function progressAny(state,quest)
+		local a=state.quests.active[quest.id]
+		if not a and (ACTION_BOUND[quest.kind] or quest.cardAcquisitionRegion) then return 0 end
+		return progressWith(state,quest,a or {delivered=0,baseWins=state.stats.battlesWon})
 	end
 
 	local function discoveryClueMet(state, quest)
@@ -251,10 +257,13 @@ return function(D, S)
 		if quest.courtLetter and not state.quests.active[quest.id] and not state.quests.done[quest.id] then
 			return false, "왕궁 서신의 지정 현장에서 첫 행동을 진행해 주세요"
 		end
+		if quest.cardAcquisitionPaused then return false,"정확한 현장과 이야기 연결을 준비하고 있어요" end
 		if D.Quests.CardAcquisition.isPortRequest(quest) and not state.quests.active[quest.id] and state.portId~=quest.portId then
-			return false,"지정 항구에서 의뢰를 직접 받아 주세요"
+			return false,"지정 항구에서 이 이야기를 이어갈 수 있어요"
 		end
 		if quest.discoveryClue and not discoveryClueMet(state,quest) then return false,"먼저 현장에서 이야기의 단서를 발견해 주세요" end
+		if quest.storyEventAfter and not state.quests.active[quest.id] and not state.quests.done[quest.id]
+			and not state.story[quest.storyEventAfter] then return false,"먼저 앞 장면을 마쳐 주세요" end
 		if quest.storyAfter and not state.quests.active[quest.id] and not state.quests.done[quest.id] and not state.quests.done[quest.storyAfter] then
 			local previous=D.Quests.ById[quest.storyAfter]
 			return false,"먼저 완료: "..(previous and previous.name or "앞 이야기")
@@ -311,60 +320,70 @@ return function(D, S)
 		if book and book.owned and (book.owned[quest.battleCardRewardId] or 0)>0 then return false,"이미 보유한 카드예요" end
 		for otherId in state.quests.active do
 			local other=D.Quests.ById[otherId]
-			if otherId~=quest.id and other and other.cardAcquisitionGoal then return false,"진행 중인 카드 목표를 먼저 마치세요" end
+			if otherId~=quest.id and other and other.cardAcquisitionGoal and not other.cardAcquisitionPaused then return false,"진행 중인 카드 목표를 먼저 마치세요" end
 		end
 		return true
 	end
 
 	function handlers.TrackCardStory(state,p)
 		local def=type(p)=="table" and type(p.questId)=="string" and D.Quests.ById[p.questId]
-		if not def or not def.cardAcquisitionGoal or state.quests.done[def.id] then return false,"지정할 수 없는 카드 목표예요" end
+		if not def or not def.cardAcquisitionGoal or def.cardAcquisitionPaused or state.quests.done[def.id] then return false,"지정할 수 없는 카드 목표예요" end
 		local book=state.cardbook
 		if book and book.owned and (book.owned[def.battleCardRewardId] or 0)>0 then return false,"이미 보유한 카드예요" end
 		state.quests.cardTarget=def.id
 		return true,"이야기 목표를 지정했어요"
 	end
 
-	function handlers.Accept(state, p)
-		local quest = type(p.questId) == "string" and D.Quests.ById[p.questId]
-		if not quest then
-			return false, "잘못된 요청"
+
+	-- Internal entry point, never invoked by a menu or offered as a remote. Each
+	-- validated action binds a canonical quest type, port and prerequisites.
+	local function readyForAction(state, quest, mode)
+		if not quest or state.quests.done[quest.id] then return false, "이미 끝났거나 존재하지 않는 이야기예요" end
+		if quest.portId and quest.portId~=state.portId then
+			if not (mode=="card-voyage" and state.quests.active[quest.id]) then
+				return false, "지정 항구에서 진행해 주세요"
+			end
 		end
-		if state.quests.done[quest.id] then
-			return false, "이미 완료한 퀘스트예요"
+		if (mode=="delivery" and quest.kind~="deliver")
+			or (mode=="field" and (quest.kind~="discover_card" or not quest.exploreSite or quest.cardAcquisitionRegion))
+			or (mode=="starter" and not quest.starterGiver)
+			or (mode=="story-choice" and quest.kind~="choice")
+			or ((mode=="card-voyage" or mode=="card-first") and not quest.cardAcquisitionRegion)
+			or (mode=="duel" and (quest.kind~="duel_leader" or quest.cardAcquisitionRegion))
+			or (mode=="war" and quest.kind~="war_clear")
+			or (mode=="hunt" and (quest.kind~="win" or quest.cardAcquisitionRegion)) then
+			return false, "이 이야기에서 할 수 있는 행동이 아니에요"
 		end
-		local allowed, reason = visible(state, quest)
-		if not allowed then return false, reason end
-		if state.quests.active[quest.id] then
-			return false, "이미 진행 중이에요"
-		end
-		if quest.cardAcquisitionGoal then
-			local allowedGoal,reasonGoal=cardGoalOffer(state,quest)
-			if not allowedGoal then return false,reasonGoal end
-		end
-		if countActive(state) >= MAX_ACTIVE then
-			return false, string.format("동시에 %d개까지만 받을 수 있어요", MAX_ACTIVE)
-		end
-		acceptRecord(state, quest)
-		if quest.cardAcquisitionGoal then state.quests.cardTarget=quest.id end
-		if quest.starterGiver then
-			local hook = D.Quests.Story(quest)
-			state._scenes = state._scenes or {}
-			table.insert(state._scenes, sceneMeta({ kind = "start", name = quest.name, text = hook, summary = quest.summary }, quest))
-		end
-		return true, "퀘스트 수락: " .. quest.name
+		local ok,reason=visible(state,quest)
+		if not ok then return false,reason end
+		if quest.cardAcquisitionGoal and not state.quests.active[quest.id] then return cardGoalOffer(state,quest) end
+		return true
+	end
+	local function beginAction(state,quest,mode)
+		local ok,why=readyForAction(state,quest,mode)
+		if not ok then return nil,why end
+		if state.quests.active[quest.id] then return state.quests.active[quest.id] end
+		local rec=acceptRecord(state,quest)
+		rec.directMode=true
+		return rec
+	end
+	-- Explicit authorisation/choice still lives in its real action; this legacy
+	-- protocol cannot create progress, trigger dialogue, or change tracking.
+	function handlers.Accept(_state,_p)
+		return false,"퀘스트는 조건을 채우면 열려요. 이야기의 실제 행동을 진행해 주세요"
 	end
 
 	-- 이미 배치된 자리를 확인할 때도 실제 동료와 직책을 서버에서 다시 확인한다.
 	local function confirmFirstStation(state, p)
 		local id = "intro_tavern_2"
-		local record = state.quests.active[id]
-		if not record or state.quests.done[id] then return false, "진행 중인 배치 의뢰가 없어요" end
+		local quest = D.Quests.ById[id]
 		if type(p) ~= "table" or type(p.companionId) ~= "string" or type(p.station) ~= "string"
 			or not D.Specialties.StationById[p.station] or (state.stations or {})[p.station] ~= p.companionId
 			or not table.find(state.companions, p.companionId) then
 			return false, "실제로 동료를 배치한 직책만 확인할 수 있어요"
 		end
+		local record,why=beginAction(state,quest,"starter")
+		if not record then return false,why end
 		record.delivered = 1
 		return true, "선원 배치를 확인했어요"
 	end
@@ -372,25 +391,16 @@ return function(D, S)
 
 	function handlers.TurnIn(state, p)
 		local quest = type(p.questId) == "string" and D.Quests.ById[p.questId]
-		local a = quest and state.quests.active[quest.id]
-		if not quest or not a or quest.kind ~= "deliver" then
-			return false, "납품할 수 있는 퀘스트가 아니에요"
-		end
-		if state.quests.done[quest.id] then return false, "이미 완료한 퀘스트예요" end
-		if quest.chapter then
-			local allowed, reason = visible(state, quest)
-			if not allowed then return false, reason end
-		end
-		if state.portId ~= quest.portId then
-			return false, "납품 장소: " .. D.Ports.Ports[quest.portId].name
-		end
-		local amount = math.min(quest.amount - a.delivered, state.cargo[quest.goodId] or 0)
-		if amount <= 0 then
-			return false, "납품할 물건이 없어요"
-		end
-		S.State.removeCargo(state, quest.goodId, amount)
-		a.delivered += amount
-		return true, string.format("%s %d개 납품 (%d/%d)", D.Ports.Goods[quest.goodId].name, amount, a.delivered, quest.amount)
+		local ok,reason=readyForAction(state,quest,"delivery")
+		if not ok then return false,reason end
+		local a=state.quests.active[quest.id]
+		local amount=math.min(quest.amount-(a and a.delivered or 0),state.cargo[quest.goodId] or 0)
+		if amount<=0 then return false,"납품할 물건이 없어요" end
+		a=a or beginAction(state,quest,"delivery")
+		if not a then return false,"지금 진행할 수 없는 납품이에요" end
+		S.State.removeCargo(state,quest.goodId,amount)
+		a.delivered+=amount
+		return true,string.format("%s %d개 납품 (%d/%d)",D.Ports.Goods[quest.goodId].name,amount,a.delivered,quest.amount)
 	end
 
 	local function cardStep(state, id, step, expectedPort)
@@ -401,11 +411,26 @@ return function(D, S)
 			or not visible(state, quest) then return nil end
 		local a = state.quests.active[id]
 		local required = acq.step(route, step)
-		if not a or required == nil or acq.progress(route,a) ~= required or (expectedPort and state.portId ~= route[expectedPort]) then return nil end
+		local port=if expectedPort=="finish" then acq.finishPort(route) elseif expectedPort=="ground" then acq.groundPort(route) elseif expectedPort then route[expectedPort] else nil
+		if not a or required==nil or acq.progress(route,a)~=required or (port and state.portId~=port) then return nil end
 		return route, a
 	end
 
-	local function recordCardVoyage(state, from, to)
+	-- Check the explicit map route while the ship is still at the canonical origin.
+	-- Commit it only when Sailing actually transfers the player to its relay.
+	-- An ordinary sail, stale map marker, or failed departure does not select a goal.
+	local function prepareCardVoyage(state,id,from,to)
+		local q=type(id)=="string" and D.Quests.ById[id]
+		local acquisition=D.Quests.CardAcquisition
+		local r=q and acquisition.ByQuest[id]
+		if not r or r.port~=from or r.relay~=to or state.portId~=from or state.quests.active[id]
+			or acquisition.step(r,"Voyage")~=0 or not readyForAction(state,q,"card-voyage") then return nil end
+		return q
+	end
+	local function recordCardVoyage(state, from, to, opened)
+		if opened and not state.quests.active[opened.id] and not state.quests.done[opened.id] then
+			acceptRecord(state,opened)
+		end
 		for id in state.quests.active do
 			local route, a = cardStep(state, id, "Voyage", "relay")
 			if route and route.port == from and route.relay == to then D.Quests.CardAcquisition.recordStep(route,a,"Voyage") end
@@ -413,30 +438,54 @@ return function(D, S)
 	end
 
 	function handlers.CardAcquisitionDeliver(state, p)
-		local route, a = cardStep(state, p.questId, "Cargo", "relay")
-		if not route then return false, "지정 항구의 현재 납품 단계가 아니에요" end
-		if (state.cargo[route.good] or 0) < route.qty then return false, "지정한 화물이 모자라요" end
+		local route,a=cardStep(state,p.questId,"Cargo","relay")
+		if not route then
+			local id=type(p.questId)=="string" and p.questId
+			local q=id and D.Quests.ById[id]
+			local acquisition=D.Quests.CardAcquisition
+			local candidate=q and acquisition.ByQuest[id]
+			if candidate and not state.quests.active[id] and candidate.port==state.portId and candidate.relay==state.portId
+				and acquisition.step(candidate,"Cargo")==0 and readyForAction(state,q,"card-first") then
+				if (state.cargo[candidate.good] or 0)<candidate.qty then return false,"지정한 화물이 모자라요" end
+				a=beginAction(state,q,"card-first")
+				if a then route=candidate end
+			end
+		end
+		if not route then return false,"지정 항구의 현재 납품 단계가 아니에요" end
+		if (state.cargo[route.good] or 0)<route.qty then return false,"지정한 화물이 모자라요" end
 		S.State.removeCargo(state,route.good,route.qty)
 		D.Quests.CardAcquisition.recordStep(route,a,"Cargo")
 		return true, string.format("%s %d개 납품 완료", D.Ports.Goods[route.good].name, route.qty)
 	end
 
-	local function cardGroundRoute(state, questId, siteId)
-		local route = cardStep(state, questId, "Ground", "relay")
-		return route and route.site == siteId and route or nil
+	local function cardGroundRoute(state,questId,siteId)
+		local route=cardStep(state,questId,"Ground","ground")
+		if not route then
+			local acquisition=D.Quests.CardAcquisition
+			local q=type(questId)=="string" and D.Quests.ById[questId]
+			local candidate=q and acquisition.ByQuest[questId]
+			if candidate and acquisition.step(candidate,"Ground")==0 and candidate.site==siteId
+				and not state.quests.active[questId] and acquisition.groundPort(candidate)==state.portId
+				and readyForAction(state,q,"card-first") then route=candidate end
+		end
+		return route and route.site==siteId and route or nil
 	end
 
-	local function recordCardGround(state, questId, siteId)
-		local route, a = cardStep(state, questId, "Ground", "relay")
-		if not route or route.site ~= siteId then return false end
+	local function recordCardGround(state,questId,siteId)
+		local route=cardGroundRoute(state,questId,siteId)
+		local a=route and state.quests.active[questId]
+		if route and not a then a=beginAction(state,D.Quests.ById[questId],"card-first") end
+		if not route or not a then return false end
 		local acquisition=D.Quests.CardAcquisition
 		local recorded=acquisition.recordStep(route,a,"Ground")
 		if recorded and route.key=="europe_quixote" and route.goal~=true then
 			local q=D.Quests.ById[questId]
 			if q then
 				state._scenes=state._scenes or {}
-				table.insert(state._scenes,sceneMeta({kind="turning",name="풍차가 먼저 신호를 보냈다",
-					text=acquisition.FeaturedStory.DonQuixote.Ground,npc="산초",summary=q.summary},q))
+				local turning=sceneMeta({kind="turning",name="풍차가 먼저 신호를 보냈다",
+					text=acquisition.FeaturedStory.DonQuixote.Ground,npc="산초",summary=q.summary},q)
+				turning.portId=state.portId -- Verified orchard stage occurs in Valencia, not the Barcelona request port.
+				table.insert(state._scenes,turning)
 			end
 		end
 		return recorded
@@ -461,11 +510,36 @@ return function(D, S)
 		return D.Quests.Story(quest, good and good.name, port and port.name)
 	end
 
-	-- 실제 관련 행동이 확인되지 않는 의뢰는 무작위 전투 카드도 지급하지 않는다.
-	local STORY_NO_UNRELATED_CARD = {
-		q_field_americas_5 = true, q_war_indian = true,
-		intro_card_1 = true, intro_card_2 = true, intro_card_3 = true,
-	}
+	-- Chapter proof is checked before writing this server-only entitlement. Opening a chest
+	-- only dispatches that persisted ID; no roll, paid chest, or repeat payout is involved.
+	local function queuedStoryBattleReward(state, source, cardId)
+		if type(source)~="string" or not D.CardBook.def(cardId) then return false end
+		local owned=state.cardbook and state.cardbook.owned
+		if owned and (owned[cardId] or 0)>0 then return true end
+		state.stats.storyBattleRewards=state.stats.storyBattleRewards or {}
+		state.stats.storyBattleRewards[source]=cardId
+		return true
+	end
+
+	function handlers.OpenStoryBattleReward(state,p)
+		if type(p)~="table" or type(p.source)~="string" then return false,"열 수 있는 이야기 상자가 없어요" end
+		local source: string=p.source
+		local reward=state.stats.storyBattleRewards and state.stats.storyBattleRewards[source]
+		if not reward or not D.CardBook.def(reward) then return false,"열 수 있는 이야기 상자가 없어요" end
+		local quest=D.Quests.ById[source]
+		local bossId=string.match(source,"^sea%-study:([%w_]+)$")
+		local boss=bossId and D.Bosses.ById[bossId]
+		local rec=bossId and state.bosses[bossId]
+		local legitimate=(quest and state.quests.done[source] and quest.cardAcquisitionRegion and quest.battleCardRewardId==reward)
+			or (boss and rec and rec.defeated>0 and rec.legend and rec.legend.studyDone
+				and state.reported[boss.cardId] and D.CardBook.BOSS_CARD[bossId]==reward)
+		if not legitimate then return false,"완료한 이야기의 원래 보상만 열 수 있어요" end
+		local msgs={}
+		local ok=S.Cardbook.rewardStory(state,reward,msgs)
+		if not ok then return false,"이야기 보상을 수령할 수 없어요" end
+		state.stats.storyBattleRewards[source]=nil
+		return true,table.concat(msgs,"\n")
+	end
 
 	local function payout(state: any, quest: any, label: string, msgs: {string})
 		state.quests.active[quest.id] = nil
@@ -474,7 +548,7 @@ return function(D, S)
 		state.coins += quest.rewardCoins
 		state.fame += quest.rewardFame
 		table.insert(msgs, string.format("%s: %s (+%d코인, 명성 +%d)", label, quest.name, quest.rewardCoins, quest.rewardFame))
-		local _, ending = storyOf(quest)
+		local _,ending=storyOf(quest)
 		-- 실제 후속 색인과 선행·국가·선택 조건을 사용한다. 완료한 갈래는 다시 안내하지 않는다.
 		local following = {}
 		local giverNames = { board = "주점", battle = "전투 본부", market = "상인 길드", harbor = "항만청", diplomacy = "왕궁·외교", scholar = "학자", gwent = "카드 대결", explore = "탐험", tech = "연구소", status = "선장실", war = "함대전" }
@@ -483,7 +557,7 @@ return function(D, S)
 			if follow and not state.quests.done[nextId] then
 				local checkState = state
 				-- 다른 항구의 현장 의뢰는 현지 도착 시 기존 공개 조건으로 확인한다.
-				if follow.exploreSite and follow.portId and follow.portId ~= state.portId then
+				if (follow.exploreSite or D.Quests.CardAcquisition.isPortRequest(follow)) and follow.portId and follow.portId~=state.portId then
 					checkState = table.clone(state)
 					checkState.portId = follow.portId
 				end
@@ -562,16 +636,13 @@ return function(D, S)
 			if newlyGranted then receipt.permit = { name = port and port.name or quest.rewardPermit } end
 			table.insert(msgs, string.format("📜 %s 길드 허가증을 받았다! 이제 특산품·명품을 살 수 있어요", port and port.name or quest.rewardPermit))
 		end
-		local cardId
-		if quest.cardAcquisitionRegion and quest.battleCardRewardId then
-			local granted, earned = S.Cardbook.rewardStory(state, quest.battleCardRewardId, msgs)
-			if granted then cardId = earned end
-		elseif not quest.courtLetter and not STORY_NO_UNRELATED_CARD[quest.id] then
-			S.Cardbook.reward(state, if quest.starterGiver then "starter_quest" else "quest", msgs, nil, nil, quest.id)
-			cardId = state.cardbook and state.cardbook.lastGranted
+		-- Only an authored battle reward can leave a fixed sealed entitlement.
+		-- Ordinary quest completion keeps its authored knowledge, goods and progression rewards.
+		if quest.cardAcquisitionRegion and quest.battleCardRewardId
+			and queuedStoryBattleReward(state,quest.id,quest.battleCardRewardId)
+			and state.stats.storyBattleRewards and state.stats.storyBattleRewards[quest.id] then
+			table.insert(msgs,"이야기 창에서 확정 보상 상자를 열 수 있어요.")
 		end
-		local card = cardId and D.CardBook.def(cardId)
-		if card then receipt.card = { id = cardId, name = card.name } end
 		-- 어려운 기술 퀘스트(연속 퀘스트·지식 이해)를 해내면 역사가 앞당겨진다
 		if quest.after or quest.kind == "understand_card" or quest.kind == "understand" then
 			S.Pace.addMsg(state, 5 + math.floor(quest.rewardFame / 10), msgs, "퀘스트 완수")
@@ -580,25 +651,27 @@ return function(D, S)
 
 	local function claim(state, p, fromCourt)
 		local quest = type(p.questId) == "string" and D.Quests.ById[p.questId]
-		if not quest or not state.quests.active[quest.id] then
-			return false, "진행 중인 퀘스트가 아니에요"
-		end
-		if state.quests.done[quest.id] then return false, "이미 완료한 퀘스트예요" end
+		if not quest or state.quests.done[quest.id] then return false,"이미 끝났거나 존재하지 않는 이야기예요" end
 		if quest.courtLetter then
 			local offer = if fromCourt then S.Facility.courtLetter(state, quest, true) else nil
 			if not offer or offer.phase ~= "report" then return false, "실제 현장 귀환을 확인한 뒤 왕궁에서 보고해 주세요" end
 		elseif fromCourt then
 			return false, "왕궁 서신 의뢰가 아니에요"
 		end
-		if quest.chapter or quest.cardAcquisitionRegion then
-			local allowed, reason = visible(state, quest)
-			if not allowed then return false, reason end
+		local allowed,reason=visible(state,quest)
+		if not allowed then return false,reason end
+		if quest.portId and quest.portId~=state.portId and not quest.cardAcquisitionRegion and (quest.kind=="deliver" or quest.exploreSite) then
+			return false,"기록을 확인할 지정 항구에 들러 주세요"
 		end
-		if progress(state, quest) < quest.amount then
-			return false, "아직 조건을 채우지 못했어요"
+		if progressAny(state,quest)<quest.amount then return false,"아직 실제 조건을 채우지 못했어요" end
+		if quest.cardAcquisitionRegion then
+			local rules=D.Quests.CardAcquisition
+			local route=rules.ByQuest[quest.id]
+			local finish=rules.finishPort(route)
+			if not finish or state.portId~=finish then return false,"기록의 마지막 항구에서만 카드 보상을 받을 수 있어요" end
 		end
-		local msgs = {}
-		payout(state, quest, "퀘스트 완료", msgs)
+		local msgs={}
+		payout(state,quest,"퀘스트 완료",msgs)
 		return true, table.concat(msgs, "\n")
 	end
 
@@ -633,38 +706,58 @@ return function(D, S)
 		return true
 	end
 
-	-- 수락 여부와 상관없이, 발견·방문·연구 조건을 채운 퀘스트를 자동으로 보고하고 보상을 준다.
-	-- 보상 카드가 또 다른 퀘스트 조건을 채울 수 있어 더 나올 때까지 반복한다.
-	local function autoReport(state, msgs)
-		local reported = 0
-		for _ = 1, 8 do
-			local again = false
-			for _, quest in D.Quests.Quests do
-				if not state.quests.done[quest.id] and visible(state, quest) then
-					local a = state.quests.active[quest.id]
-					-- 장 이야기는 이전 단계 완료 시 일지에 바로 올라간다. 기존 동시 진행 한도는 유지한다.
-					if quest.chapter and not D.Quests.CardAcquisition.isPortRequest(quest) and not a and countActive(state) < MAX_ACTIVE then
-						a = acceptRecord(state, quest)
-						local hook = storyOf(quest)
-						table.insert(msgs, "다음 이야기: 「" .. quest.name .. "」\n" .. hook)
-						if state._autoEventPort ~= state.portId and not (state.history and state.history.pending) then
-							state._scenes = state._scenes or {}
-							table.insert(state._scenes, sceneMeta({ kind = "start", name = quest.name, text = hook, summary = quest.summary }, quest))
-							state._autoEventPort = state.portId
-						end
-					end
-					if a or (not quest.chapter and isAuto(quest)) then
-						a = a or { delivered = 0, baseWins = state.stats.battlesWon }
-						if not quest.courtLetter and not quest.cardAcquisitionRegion and progressWith(state, quest, a) >= quest.amount then
-							payout(state, quest, if isAuto(quest) then "일지 기록 완료" else "의뢰 완료", msgs)
-							reported += 1
-							again = true
-						end
-					end
-				end
+	local ACTIONS = {
+		Sail={visit=true,people=true,discover=true,era=true,dividend=true,starter_fame=true,chronicle=true},
+		Explore={discover=true,discover_card=true,field=true,starter_explore=true,starter_streak=true,starter_mastery=true},
+		FieldPracticeCommit={starter_streak=true,starter_mastery=true},
+		ReportKnowledge={understand=true,understand_card=true,port_tech=true,starter_fame=true},
+		StudyKnowledgeCard={discover=true,discover_card=true,field=true,port_tech=true,starter_fame=true},
+		HistoryChoose={history=true,discover=true,discover_card=true,field=true,starter_fame=true},
+		PlayStory={discover=true,discover_card=true,field=true,starter_fame=true},
+		PeopleTalk={people_talk=true,people=true}, PeopleClaim={people=true,discover=true,field=true},
+		Visit={people=true,discover=true,field=true}, OrderPatrol={order_patrol=true,starter_fame=true},
+		Research={research=true,starter_research=true}, Present={present=true,port_tech=true},
+		Expo={expo=true,port_tech=true}, JointPresent={joint=true,port_tech=true}, BuildLandmark={landmark=true},
+		Launch={launch=true}, StockBuy={stock=true}, StockSell={stock=true,dividend=true},
+		WriteDraft={chronicle=true,chron_draft=true}, PublishPaper={chron_paper=true},
+		Buy={starter_cargo=true}, Sell={starter_profit=true}, BuySupplies={starter_supply=true},
+		Recruit={starter_crew=true}, IntroCompanion={starter_crew=true}, Station={starter_support=true,starter_station=true},
+		ConfirmFirstStation={starter_station=true}, AutoStations={starter_support=true},
+		Repair={starter_repair=true}, BuyPlating={starter_plating=true}, BuyCannon={starter_cannon=true},
+		ToggleGear={starter_gear=true}, Deposit={starter_deposit=true}, Audience={starter_title=true},
+		CardStarterLoanReview={starter_deck=true}, CardPractice={starter_practice=true},
+		HagglePlay={starter_event=true}, TurnInContract={starter_event=true},
+		CardDuelEnd={duel_leader=true,starter_event=true},
+		ResolveBattle={win=true,war_clear=true,starter_war=true,starter_fame=true}, 
+		StoryChoose={choice=true}, TurnIn={deliver=true}
+	}
+	-- Snapshot only quests that were open BEFORE a genuine matching action.
+	-- New eligibility after a report never completes another chapter in the same tick.
+	local function actionEvidence(state,action)
+		local kinds=ACTIONS[action]
+		if not kinds then return nil end
+		local evidence={}
+		for _,quest in D.Quests.Quests do
+			if kinds[quest.kind] and not quest.courtLetter and not quest.cardAcquisitionRegion and not state.quests.done[quest.id] and visible(state,quest)
+				and (not quest.portId or quest.portId==state.portId or action=="Sail" and quest.kind=="visit") then
+				evidence[quest.id]=progressAny(state,quest)
 			end
-			if not again then
-				break
+		end
+		return evidence
+	end
+
+	-- Only the assigned activity may move an already-open story. This never
+	-- scans for rewards on an ordinary UI request and never consumes new cargo.
+	local function autoReport(state,msgs,action,before)
+		if type(before)~="table" or ACTIONS[action]==nil then return 0 end
+		local reported=0
+		for _,quest in D.Quests.Quests do
+			local old=before[quest.id]
+			if old~=nil and not quest.courtLetter and not state.quests.done[quest.id] and visible(state,quest)
+				and (not quest.portId or quest.portId==state.portId)
+				and progressAny(state,quest)>=quest.amount and progressAny(state,quest)>old then
+				payout(state,quest,if isAuto(quest) then "일지 기록 완료" else "의뢰 완료",msgs)
+				reported+=1
 			end
 		end
 		return reported
@@ -673,12 +766,9 @@ return function(D, S)
 	-- 일지에 새 퀘스트를 자동으로 올린다: 소문을 듣거나 사람을 만나 이야기하면 시작된다 (수락 단계 없음).
 	-- personId: 방금 이야기한 동료 id (그 동료의 전용 퀘스트가 먼저 열린다)
 	local function offer(state, msgs, how, personId)
-		if countActive(state) >= MAX_ACTIVE then
-			return nil
-		end
 		local pick = nil
 		for _, quest in D.Quests.Quests do
-			if not state.quests.done[quest.id] and not state.quests.active[quest.id] and not quest.starterGiver and not D.Quests.CardAcquisition.isPortRequest(quest) and not isAuto(quest) and visible(state, quest)
+			if not state.quests.done[quest.id] and not state.quests.active[quest.id] and not quest.starterGiver and not D.Quests.CardAcquisition.isPortRequest(quest) and not (state.storySeen or {})["quest_lead:"..quest.id] and not isAuto(quest) and visible(state,quest)
 				and not quest.courtLetter and (quest.kind ~= "deliver" or quest.portId == state.portId) then
 				if quest.companionId then
 					if quest.companionId == personId then
@@ -693,8 +783,9 @@ return function(D, S)
 		if not pick then
 			return nil
 		end
-		acceptRecord(state, pick)
-		local hook = storyOf(pick)
+		state.storySeen=state.storySeen or {}
+		state.storySeen["quest_lead:"..pick.id]=true
+		local hook=storyOf(pick)
 		state._scenes = state._scenes or {}
 		table.insert(state._scenes, sceneMeta({ kind = "start", name = pick.name, text = hook, summary = pick.summary }, pick))
 		table.insert(msgs, string.format("%s — 일지에 새 이야기가 적혔다: 「%s」\n%s\n(%s)", how, pick.name, hook, pick.summary))
@@ -766,7 +857,7 @@ return function(D, S)
 		arrivalHooks(state, msgs)
 		for _, quest in D.Quests.Quests do
 			local a = state.quests.active[quest.id]
-			if a and not state.quests.done[quest.id] and quest.kind == "deliver" and quest.portId == state.portId and a.delivered < quest.amount
+			if a and not a.directMode and not state.quests.done[quest.id] and quest.kind == "deliver" and quest.portId == state.portId and a.delivered < quest.amount
 				and (not quest.chapter or visible(state, quest)) then
 				local amount = math.min(quest.amount - a.delivered, state.cargo[quest.goodId] or 0)
 				if amount > 0 then
@@ -796,17 +887,34 @@ return function(D, S)
 				if not allowed then return false, reason end
 			end
 		end
-		return D.Quests.Kit.choose(state, quest, type(p) == "table" and p.value or nil)
+		local existing=quest and state.quests.active[quest.id]
+		local rec,why=beginAction(state,quest,"story-choice")
+		if not rec then return false,why end
+		local ok,msg=D.Quests.Kit.choose(state,quest,type(p)=="table" and p.value or nil)
+		if not ok and not existing then state.quests.active[quest.id]=nil end
+		return ok,msg
+	end
+
+	-- Only Discovery's server-owned field run may submit the meeting's physical place and original evidence.
+	local function recordCompanionField(state,id,siteId,cardId)
+		local arc=D.Quests.CardAcquisition.CompanionJoinByQuest[id]
+		local q=arc and D.Quests.ById[id]
+		if not q or state.quests.done[id] or state.portId~=arc.home or not state.story[arc.scene]
+			or q.portId~=state.portId or q.exploreSite~=siteId or q.cardId~=cardId or not state.discovered[cardId] then return false end
+		local a=beginAction(state,q,"field")
+		if not a then return false end
+		a.delivered=1
+		return true
 	end
 
 	-- CardDuelEnd calls this only after it has consumed and replay-validated the exact server duel.
 	local function recordCardAcquisitionWin(state, foe)
-		local route, active = cardStep(state, foe and foe.questId, "Duel", "port")
+		local route,active=cardStep(state,foe and foe.questId,"Duel","finish")
 		if not route or foe.leader ~= route.leader or foe.faction ~= (route.duelFaction or route.region) then return false end
 		return D.Quests.CardAcquisition.recordStep(route,active,"Duel")
 	end
 
-	return { handlers = handlers, cardGoalOffer=cardGoalOffer, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
+	return { handlers = handlers, readyForAction=readyForAction, beginAction=beginAction, actionEvidence=actionEvidence, prepareCardVoyage=prepareCardVoyage, recordCompanionField=recordCompanionField, queueStoryBattleReward=queuedStoryBattleReward, cardGoalOffer=cardGoalOffer, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
 		recordCardVoyage = recordCardVoyage, cardGroundRoute = cardGroundRoute, recordCardGround = recordCardGround,
 		courtGround = courtGround, startCourtGround = startCourtGround, recordCourtGround = recordCourtGround,
 		cardNavalRoute = cardNavalRoute, recordCardNaval = recordCardNaval, storyOf = storyOf, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny, confirmFirstStation = confirmFirstStation }

@@ -219,7 +219,7 @@ return function(D, S)
 		S.State.removeCargo(state, c.goodId, c.amount)
 		state.coins += c.reward
 		state.fame += c.fame
-		local intro = state.quests.active.intro_contract_1
+		local intro=S.Quest.beginAction(state,D.Quests.ById.intro_contract_1,"starter")
 		if intro then intro.delivered = 1 end
 		state.contract = nil
 		local msgs = { string.format("납품 완료! +%d코인, 명성 +%d", c.reward, c.fame) }

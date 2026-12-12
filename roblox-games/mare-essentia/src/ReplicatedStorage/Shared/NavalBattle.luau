@@ -121,7 +121,7 @@ local CARD_DECK = {
 	nw = { ko = "신대륙", en = "New World", color = Color3.fromRGB(104, 173, 216) },
 	af = { ko = "아프리카", en = "Africa", color = Color3.fromRGB(204, 128, 94) },
 	sa = { ko = "남·동남아", en = "South & Southeast Asia", color = Color3.fromRGB(109, 180, 144) },
-	lo = { ko = "전설", en = "Legends", color = Color3.fromRGB(169, 139, 208) },
+	lo = { ko = "중립", en = "Neutral", color = Color3.fromRGB(169, 139, 208) },
 }
 
 -- [지역 카드 프레임] 원화 ID만 조회하고 카드 능력·저장 데이터는 그대로 유지.

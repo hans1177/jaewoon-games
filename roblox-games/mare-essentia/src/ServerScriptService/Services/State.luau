@@ -32,7 +32,7 @@ return function(D)
 			auto = { supplies = false, crew = false },
 			morale = 80,
 			maps = {},
-			bounty = { taken = {}, done = {} },
+			bounty = { taken = {}, done = {}, fieldWins = {} },
 			escorts = 0,
 			fleet = {},
 			rep = {},
@@ -68,6 +68,7 @@ return function(D)
 			portTech = {}, -- 공동 발표로 쌓인 항구별 학문 기술 점수 (항구 id → 학문 id → 점수)
 			academy = { presented = 0, expos = 0, medals = 0, joint = 0, launched = 0, era = 1, last = {}, shown = {} }, -- 학회 발표·박람회 기록 (shown: 전시한 카드)
 			reported = {}, -- 학자에게 보고해 이해한 지식(카드 id → true)
+			scholarMail = {}, -- 학자의 단계별 제안과 자동 개시·서신 확인 기록
 			scholarsMet = {},
 			captain = {}, -- 선장 { name, portrait }
 			wardrobe = { owned = {} }, -- cosmetic-only server entitlements; no starter grant
@@ -345,6 +346,7 @@ return function(D)
 			local methods = { discover = true, explore = true, research = true, visit = true, learn = true, quest = true, event = true, card = true }
 			for cardId, record in saved.cardOrigins do
 				if s.discovered[cardId] and type(record) == "table" then
+					local arc=type(record.scholarStory)=="string" and D.Quests.CardAcquisition.ScholarById[record.scholarStory]
 					s.cardOrigins[cardId] = {
 						portId = type(record.portId) == "string" and D.Ports.Ports[record.portId] and record.portId or nil,
 						day = math.floor(num(record.day, 0, 0, 1e6)),
@@ -353,6 +355,8 @@ return function(D)
 						questId = type(record.questId) == "string" and D.Quests.ById[record.questId] and record.questId or nil,
 						siteId = type(record.siteId) == "string" and siteIds[record.siteId] and record.siteId or nil,
 						eventId = type(record.eventId) == "string" and (D.Story.ById[record.eventId] or D.HistoryEvents.ById[record.eventId]) and record.eventId or nil,
+						scholarStory = arc and record.portId==arc.port and (cardId==arc.entry or cardId==arc.middle or cardId==arc.final)
+							and record.scholarStory or nil,
 					}
 				end
 			end
@@ -443,10 +447,10 @@ return function(D)
 							delivered = math.max(delivered, existing.delivered)
 							baseWins = math.max(baseWins, existing.baseWins)
 						end
-						local record: any = { delivered = delivered, baseWins = baseWins }
+						local record: any = { delivered = delivered, baseWins = baseWins, directMode = q.directMode==true }
 						if def.cardAcquisitionRegion then
 							local rules = D.Quests.CardAcquisition
-							local route = rules.ByQuest[currentId]
+							local route=rules.ByQuest[currentId] or (def.cardAcquisitionPaused and rules.PausedTargets[def.battleCardRewardId])
 							if route then
 								record.cardSteps = rules.restoreSteps(route,q.cardSteps,delivered)
 								record.delivered = rules.progress(route,record)
@@ -570,6 +574,11 @@ return function(D)
 					if type(id) == "string" and #id < 40 and type(v) == "number" then
 						s.bounty.taken[id] = math.floor(num(v, 0, 0, 1e9))
 					end
+				end
+			end
+			if type(saved.bounty.fieldWins)=="table" then
+				for id,wins in saved.bounty.fieldWins do
+					if type(id)=="string" and s.bounty.taken[id]~=nil then s.bounty.fieldWins[id]=math.floor(num(wins,0,0,20)) end
 				end
 			end
 			if type(saved.bounty.done) == "table" then
@@ -723,6 +732,30 @@ return function(D)
 						defeated = math.floor(num(rec.defeated, 0, 0, 1e6)),
 						lastDay = math.floor(num(rec.lastDay, -1e6, -1e6, 1e6)),
 					}
+					if type(rec.legend) == "table" and D.Bosses.Stories and D.Bosses.Stories[id] then
+						local legend = rec.legend
+						local function validPort(portId)
+							return if type(portId) == "string" and D.Ports.Ports[portId] then portId else nil
+						end
+						local origin, destination = validPort(legend.from), validPort(legend.to)
+						local cluePort = validPort(legend.cluePort)
+						local story = D.Bosses.Stories[id]
+						local boss = D.Bosses.ById[id]
+						local openSea = id == "ghost_ship" or id == "kraken"
+						local sighted = openSea and legend.sighted == true and origin ~= nil and destination ~= nil and origin ~= destination
+						local regional = not story.atSeaOnly and cluePort ~= nil and table.find(boss.portIds, cluePort) ~= nil
+						local studyDone = rec.legend.studyDone == true and s.bosses[id].defeated > 0 and D.CardBook.BOSS_CARD[id] ~= nil
+						if story.atSeaOnly or regional or sighted or studyDone then
+							local keepRoute = origin and destination and origin ~= destination and (sighted or (regional and table.find(boss.portIds, destination) ~= nil))
+							s.bosses[id].legend = {
+								cluePort = cluePort,
+								from = if keepRoute then origin else nil,
+								to = if keepRoute then destination else nil,
+								sighted = sighted or nil,
+								studyDone = studyDone or nil,
+							}
+						end
+					end
 				end
 			end
 		end
@@ -764,6 +797,7 @@ return function(D)
 			D.Quests.Kit.sanitizeStats(saved.stats, s.stats, num)
 			-- 수동 항해의 기존 기록은 자동 항해 점수와 안내 완료 상태에 사용한다.
 			local restored: any = s.stats
+			if saved.stats.lostChartVersion==2 and s.story.lc_1==1 then restored.lostChartVersion=2 end
 			local oldScores = saved.stats.manualScores
 			if type(oldScores) == "table" then
 				local scores = {}
@@ -1046,10 +1080,53 @@ return function(D)
 				end
 			end
 		end
+		if type(saved.scholarMail) == "table" and D.Scholars then
+			for _, scholar in D.Scholars.Scholars do
+				for _, tier in { "", ":study", ":master" } do
+					local id = scholar.id .. tier
+					local letter = saved.scholarMail[id]
+					if type(letter) == "table" then
+						s.scholarMail[id] = {
+							day = math.floor(num(letter.day, 0, 0, s.day)),
+							cards = math.floor(num(letter.cards, 4, 4, #D.Cards.Cards)),
+							read = letter.read == true, first = letter.first == true,
+							started = letter.started == true or (letter.read == true and letter.accepted == true),
+							sceneSeen = letter.sceneSeen == true,
+						}
+					end
+				end
+			end
+		end
 		if type(saved.reported) == "table" then
 			for id, v in saved.reported do
 				if type(id) == "string" and #id <= 60 and v == true then
 					s.reported[id] = true
+				end
+			end
+		end
+		if type(saved.stats)=="table" and type(saved.stats.storyBattleRewards)=="table" then
+			local restore: any=s.stats
+			restore.storyBattleRewards={}
+			for source,cardId in saved.stats.storyBattleRewards do
+				if type(source)~="string" or #source>96 or type(cardId)~="string" or not D.CardBook.def(cardId) then continue end
+				local q=D.Quests.ById[source]
+				local bossId=string.match(source,"^sea%-study:([%w_]+)$")
+				local b=bossId and D.Bosses.ById[bossId]
+				local rec=bossId and s.bosses[bossId]
+				if (q and s.quests.done[source] and q.cardAcquisitionRegion and q.battleCardRewardId==cardId)
+					or (b and rec and rec.defeated>0 and rec.legend and rec.legend.studyDone and s.reported[b.cardId] and D.CardBook.BOSS_CARD[bossId]==cardId) then
+					restore.storyBattleRewards[source]=cardId
+				end
+			end
+		end
+		if type(saved.stats)=="table" and type(saved.stats.scholarStories)=="table" then
+			local controlled: any=s.stats
+			controlled.scholarStories={}
+			for id,r in saved.stats.scholarStories do
+				local arc=type(id)=="string" and D.Quests.CardAcquisition.ScholarById[id]
+				if arc and type(r)=="table" and r.proof==arc.entry and s.reported[arc.entry] then
+					controlled.scholarStories[id]={proof=arc.entry,source=if r.source=="study" then "study" elseif r.source=="accepted" then "accepted" elseif r.source=="report" then "report" else "earlier-report",
+						applied=r.applied==true and s.discovered[arc.final]==true and s.reported[arc.middle]==true}
 				end
 			end
 		end
@@ -1117,6 +1194,7 @@ return function(D)
 			quests = state.quests,
 			stats = state.stats,
 			reported = state.reported,
+			scholarMail = state.scholarMail,
 			academy = state.academy,
 			portTech = state.portTech,
 			landmarks = state.landmarks,

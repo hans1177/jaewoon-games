@@ -29,6 +29,9 @@ return function(D, S)
 				return "아직 때가 아니에요"
 			end
 		end
+		if e.id=="lc_4" and state.stats.lostChartVersion==2 and not state.quests.done.q_lost_chart_house then
+			return "먼저 폼페이 발굴지의 서재 기록을 확인해 주세요"
+		end
 		for _, cardId in e.requiresCards or {} do
 			if not state.discovered[cardId] then
 				return "필요한 카드가 없어요"
@@ -56,8 +59,8 @@ return function(D, S)
 		if choice.cost and state.coins < choice.cost then
 			return false, "코인이 부족해요"
 		end
-		local fx = choice.effect
-		local msgs = { choice.result }
+		local fx=choice.effect
+		local msgs={choice.result}
 		if choice.cost then
 			state.coins -= choice.cost
 		end
@@ -77,7 +80,8 @@ return function(D, S)
 		if fx.affinity then
 			S.Perk.addAffinity(state, fx.affinity, msgs)
 		end
-		state.story[e.id] = math.floor(p.choice)
+		state.story[e.id]=math.floor(p.choice)
+		if e.id=="lc_1" and state.story.lc_1==1 then state.stats.lostChartVersion=2 end
 		local related = D.Cards.ById[fx.cardId or e.loreCardId or ""]
 		if related then
 			table.insert(msgs, "관련 백과: " .. related.name .. (if state.discovered[related.id] then " · 선택한 결말 기록" else " · 발견 후 결말 열람"))
@@ -102,7 +106,7 @@ return function(D, S)
 			return
 		end
 		for _, e in D.Story.Events do
-			if not blockReason(state, e) then
+			if not blockReason(state,e) then
 				state.autoStory = e.id
 				table.insert(msgs, string.format("[%s] %s이(가) 당신을 찾는다", e.title, e.npc))
 				return
@@ -110,5 +114,6 @@ return function(D, S)
 		end
 	end
 
-	return { handlers = handlers, blockReason = blockReason, autoTrigger = autoTrigger }
+
+	return {handlers=handlers,blockReason=blockReason,autoTrigger=autoTrigger}
 end

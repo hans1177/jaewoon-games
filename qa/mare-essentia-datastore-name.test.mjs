@@ -3958,7 +3958,7 @@ test('대항해시대 교역 원화·백과·선박 전시장과 공통 버튼 �
   assert.match(tradeArt,/function H\.tradeGoodVisual\(id, localSpecial\)[\s\S]*?if neutral then[\s\S]*?then neutral else \{ "Menu", "trade" \}[\s\S]*?if AssetIds\["Goods\/" \.\. id\] then return \{ "Goods", id \} end/);
   assert.match(tradeArt,/function H\.tradeGoodArtId\(id, localSpecial\)\s+local neutral = RESTRICTED_CARGO_ICON\[id\]\s+if neutral then\s+local key = H\.tradeCaskKey\(neutral, localSpecial or H\.restrictedCaskBrands\[id\], id, localSpecial\)\s+return key and AssetIds\["Goods\/" \.\. key\]\s+end\s+return AssetIds\["Goods\/" \.\. id\]/,'규제 품목의 ID로 그림을 조회하지 않고 승인된 중립 저장 용기만 선택한다');
   assert.match(source,/local imageId = H\.tradeGoodArtId\(item\.id, marketSpecial\[item\.id\]\) or AssetIds\["Menu\/trade"\]/);
-  assert.match(source,/local productId = H\.tradeGoodArtId\(goodId, marketSpecial\[goodId\]\) or AssetIds\["Menu\/trade"\]/);
+  assert.match(source,/local exactProductId = H\.tradeGoodArtId\(pend\.goodId, marketSpecial\[pend\.goodId\]\)[\s\S]*?item\.Image = if exactProductId then "rbxassetid:\/\/" \.\. tostring\(exactProductId\) else ""/,'흥정 리듬은 서버가 승인한 정확 품목의 등록 원화만 표시한다');
   assert.match(source,/local artId = H\.tradeGoodArtId\(item\.id\)[\s\S]*?local visual = H\.tradeGoodVisual\(item\.id\)/);
   assert.match(trade,/card\.id == bookResource\.cardId and card\.found == true/);
   assert.match(trade,/H\.galleryBookOpenRequested = bookCard\.id/);
@@ -6391,10 +6391,12 @@ test('교역 소식과 일반 길드 의뢰는 거래소에서만 제공하고 �
   assert.ok(!market.includes('if page == "guild" and not hasGuild'));
   assert.ok(guild.includes('if hasGuild then'));
   assert.ok(guild.includes('for _, b in view.board or {} do'));
-  for(const action of ['AcceptContract','TurnInContract','AcceptBounty','TurnInBounty']) {
+  for(const action of ['AcceptContract','TurnInContract','TurnInBounty']) {
     assert.ok(guild.includes('call("'+action+'"'),action);
     assert.equal(game.split('call("'+action+'"').length-1,1,action);
   }
+  assert.ok(guild.includes('call("Hunt",{bountyId=b.id})'),'guild hunt starts at real sortie');
+  assert.ok(!game.includes('call("AcceptBounty"'),'guild does not use a separate acceptance action');
   assert.ok(news.includes('call("BuyRareLot", {})'));
   assert.equal(game.split('call("BuyRareLot"').length-1,1);
   for(const name of ['TradeFunRank','TradeFunRareLot','TradeFunFestivals','TradeFunRival']) assert.ok(news.includes(name),name);

@@ -1005,6 +1005,9 @@ B.Factions = {
 		roster = { "af_01", "af_02", "af_03", "af_04", "af_05", "af_06", "af_07", "af_08", "af_09", "af_10", "af_11", "af_12", "af_13", "af_14", "af_15", "af_16", "af_17", "af_18", "af_19", "af_20", "af_21", "af_22", "af_23", "af_24", "af_25", "af_26", "af_27", "af_28", "af_29", "af_30", "af_31", "af_32", "af_33", "af_34", "af_35", "af_36", "af_37", "af_38", "af_39", "af_40", "af_41" } },
 }
 B.FactionOrder = { "europe", "east_asia", "new_world", "middle_east", "southeast_asia", "africa", "lost" }
+-- 기술/예전 재현용 lost 정의는 위에 남긴다. 현재 선택 및 일반 대전에는 이 여섯 진영만 진입한다.
+B.PlayableFactionOrder = { "europe", "east_asia", "new_world", "middle_east", "southeast_asia", "africa" }
+B.LegacyLostBattleIds = table.clone(B.Factions.lost.roster)
 -- 설화·소설 카드는 기존 ID로 저장하되 중립 기본 목록과 보상에서 다룬다.
 local neutralStoryCards = {
 	eu_46 = true,
@@ -1028,6 +1031,14 @@ for _, factionId in B.FactionOrder do
 		else table.insert(regional, id) end
 	end
 	B.Factions[factionId].roster = regional
+end
+-- 기존 lo 45장과 이미 중립으로 취급한 설화 18장 모두의 소장·편성 소속.
+-- cardRegionPrefix는 그림/장식 분류를 유지하며 여기와 혼용하지 않는다.
+B.NeutralRoster = table.clone(B.Factions.lost.roster)
+local neutralIdSet: {[string]: boolean} = {}
+for _, id in B.NeutralRoster do neutralIdSet[id] = true end
+function B.isNeutralCard(id: string?): boolean
+	return id ~= nil and neutralIdSet[id] == true
 end
 
 -- 기본덱의 빈 역할을 병종과 소재에 맞춰 채운다. 기존 능력·연쇄·합치기는 유지한다.
@@ -1170,7 +1181,7 @@ end
 
 -- 적 문화권: 시드로 정한다 (클라이언트와 서버가 같은 값을 얻는다). 두목은 따로 정하지 않는다.
 function B.foeFaction(seed)
-	return B.FactionOrder[(math.floor(seed) % #B.FactionOrder) + 1]
+	return B.PlayableFactionOrder[(math.floor(seed) % #B.PlayableFactionOrder) + 1]
 end
 
 local function other(side)
