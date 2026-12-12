@@ -2152,7 +2152,8 @@ function FieldScene.start(opts)
 		-- [네덜란드 원경] 전용 실물이 등록된 저지대는 일반 산봉우리로 운하·갯벌을 가리지 않는다.
 		local lowlandBackdrop = type(opts.siteId) == "string" and string.sub(opts.siteId, 1, 10) == "amsterdam_"
 			and AssetIds["Terrain/field_" .. opts.siteId] ~= nil
-		local backdropCount = if lowlandBackdrop then 0 elseif Pose.visualTier() <= 2 then 2 else 4
+		local backdropCount = if Pose.visualTier() <= 2 then 2 else 4
+		if lowlandBackdrop then backdropCount = 0 end
 		for index = 1, backdropCount do
 			local r = if questTerrain == "highland" or questTerrain == "glacier" or questTerrain == "volcanic"
 				then hillRng:NextNumber(47, 61) else hillRng:NextNumber(32, 46)
