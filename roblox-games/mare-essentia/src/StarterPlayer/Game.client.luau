@@ -17059,7 +17059,7 @@ do
 			cabinet.Name = "HaggleReelCabinet"
 			corner(cabinet, 12); stroke(cabinet, tone, 3)
 			scene(cabinet, backArt, 0.84, tone)
-			local window = mkBox(cabinet, UDim2.fromScale(0.10, 0.13), UDim2.new(0.80, 0, 0.87, -62), Color3.fromRGB(27, 22, 20))
+			local window = mkBox(cabinet, UDim2.fromScale(0.06, 0.13), UDim2.new(0.73, 0, 0.87, -62), Color3.fromRGB(27, 22, 20))
 			window.ClipsDescendants = true
 			corner(window, 8); stroke(window, tone, 2)
 			local line = mkBox(window, UDim2.new(0, 0, 0.5, -2), UDim2.new(1, 0, 0, 4), tone)
@@ -17096,7 +17096,24 @@ do
 				end
 			end
 			local at, frozen, sequence, busy = nil, nil, 0, false
-			local lever
+			local lastReelTick, lastAudibleTick = 0, -math.huge
+			local lever, pullHandle
+			local leverMount = mkBox(cabinet, UDim2.fromScale(0.80, 0.13), UDim2.new(0.18, 0, 0.87, -62), ground:Lerp(tone, 0.23))
+			corner(leverMount, 8)
+			stroke(leverMount, tone, 1, 0.25)
+			local shaft = mkBox(leverMount, UDim2.fromScale(0.5, 0.5), UDim2.new(0, 7, 0.54, 0), tone)
+			shaft.AnchorPoint = Vector2.new(0.5, 0.5)
+			corner(shaft, 4)
+			local lamp = mkBox(leverMount, UDim2.fromScale(0.5, 0.82), UDim2.fromOffset(10, 10), ground)
+			lamp.AnchorPoint = Vector2.new(0.5, 0.5)
+			corner(lamp, 6)
+			local function latch()
+				if reduced then return end
+				pullHandle.Position = UDim2.fromScale(0.5, 0.64)
+				shaft.Rotation = 12
+				TS:Create(pullHandle, TweenInfo.new(0.27, Enum.EasingStyle.Back), {Position = UDim2.fromScale(0.5, 0.30)}):Play()
+				TS:Create(shaft, TweenInfo.new(0.20, Enum.EasingStyle.Quad), {Rotation = 0}):Play()
+			end
 			local function input(action)
 				if busy or finished or not g.Parent then return nil end
 				busy = true
@@ -17108,12 +17125,13 @@ do
 				sequence += 1
 				return response.board
 			end
-			lever = mkButton(cabinet, "레버 당기기", COLORS.gold, UDim2.new(0.86, 0, 0, 46), function()
+			local function operateLever()
 				if not at then
 					local data = input("spin")
 					if data then
 						at = data.reelAt
-						lever.Text = "멈추기"
+						lever.Text = "회전 중"
+						latch()
 						Sfx.play("sfx_bell", 0.42)
 						if not reduced then
 							local scale = Instance.new("UIScale")
@@ -17134,7 +17152,11 @@ do
 						task.delay(if reduced then 0.24 else 0.48, function() finish({}) end)
 					end
 				end
-			end, true)
+			end
+			pullHandle = mkButton(leverMount, "●", COLORS.gold, UDim2.fromOffset(44, 44), operateLever, true)
+			pullHandle.Name = "HagglePhysicalLever"
+			pullHandle.AnchorPoint, pullHandle.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.30)
+			lever = mkButton(cabinet, "레버 당기기", COLORS.gold, UDim2.new(0.86, 0, 0, 46), operateLever, true)
 			lever.AnchorPoint, lever.Position = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -7)
 			paint(0)
 			task.spawn(function()
@@ -17144,6 +17166,16 @@ do
 						local elapsed = math.max(0, now - at)
 						local position = mathTrade.reelPosition(frozen or elapsed)
 						paint(if reduced and not frozen then math.floor(position + 0.5) else position)
+						if not frozen then
+							local ready = elapsed >= mathTrade.REEL_INPUT_START
+							lever.Text = if ready then "멈추기" else "회전 중"
+							lamp.BackgroundColor3 = if ready then Color3.fromRGB(145, 229, 171) else tone
+							local tick = math.floor(position)
+							if tick ~= lastReelTick and now - lastAudibleTick >= 0.10 then
+								lastReelTick, lastAudibleTick = tick, now
+								Sfx.play("sfx_click", 0.18, 1.14 - math.min(elapsed, 3) * 0.12)
+							end
+						end
 						if elapsed >= mathTrade.REEL_DURATION and not frozen and not busy then finish({}); break end
 					elseif now - pend.started >= pend.duration and not busy then finish({}); break end
 					task.wait(1 / 30)
