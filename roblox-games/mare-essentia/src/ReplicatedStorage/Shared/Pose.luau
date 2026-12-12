@@ -2201,7 +2201,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				* CFrame.Angles(0, hairYaw, 0) * CFrame.Angles(math.rad(spec[9] or 0), 0, 0)) * bounds:ToObjectSpace(skin:GetPivot()))
 			-- [얼굴 보호] 회전 완료 후 개별 앞머리의 경계를 머리 좌표에서 확인한다.
 			-- 통짜 메시의 빈 공간은 관통으로 오판하지 않고 좁은 부위만 제한 보정한다.
-			if npcOutfit and boneName == "Head" and not beardFit
+			if boneName == "Head" and not beardFit
 				and string.sub(assetName, 1, 5) == "hair_" then
 				local shiftZ = 0
 				for _, part in parts do
@@ -2230,8 +2230,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 			-- [기존 장신구 층 간격] 이미 착용된 가시 헤어·허리 복장의 실제 경계를 관절 좌표에서 비교한다.
 			-- 모자 전체를 머리 위로 띄우거나 원본 머리를 숨기지 않고 작은 장식만 제한적으로 바깥으로 이동한다.
-			if npcOutfit and ((boneName == "Head" and (assetName == "acc_pearl_hairpin" or assetName == "acc_ribbon_bow"))
-				or (boneName == "LowerTorso" and string.sub(assetName, 1, 4) == "cc0_")) then
+			if (npcOutfit and boneName == "Head" and (assetName == "acc_pearl_hairpin" or assetName == "acc_ribbon_bow"))
+				or (boneName == "LowerTorso" and string.sub(assetName, 1, 4) == "cc0_") then
 				local skinCf, skinSize = skin:GetBoundingBox()
 				local localSkin = target.CFrame:ToObjectSpace(skinCf)
 				local skinHalf = skinSize * 0.5
@@ -2506,7 +2506,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					-- 애매한 수입 모델까지 대표색 하나로 덮지 않아 소매·안감·단추를 보존한다.
 					-- 이미 지정된 천·가죽·금속 등은 색상 유사도만으로 재분류하지 않는다.
 					if part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic then
-						if bestError < 0.0064 then
+						local trim = part.Name:lower()
+						if not npcOutfit and (trim:find("buckle", 1, true) or trim:find("button", 1, true)
+							or trim:find("stud", 1, true) or trim:find("rivet", 1, true) or trim:find("metal", 1, true)) then
+							-- 명시적인 금속 장식은 기본색 복구 중에도 천이나 가죽으로 바꾸지 않는다.
+							part.Material = Enum.Material.Metal
+						elseif bestError < 0.0064 then
 							part.Material = bestMaterial
 						elseif fallback and (defaultImportGray or (color.R > 0.80 and color.G > 0.80 and color.B > 0.80
 							and math.max(color.R, color.G, color.B) - math.min(color.R, color.G, color.B) < 0.09)) then
@@ -2584,12 +2589,13 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local armor = meshName:find("pauldron", 1, true) or meshName:find("plate", 1, true)
 					local hair = meshName:find("hair_", 1, true)
 					local hood = meshName:find("hood", 1, true)
-					local tunic = meshName:find("peasant", 1, true)
+					local tunic = meshName:find("peasant", 1, true) or (not npcOutfit and meshName:find("ranger_body", 1, true))
 					local badge = meshName:find("acc_guild_badge", 1, true)
 					local pearl = meshName:find("acc_pearl_hairpin", 1, true)
 					local ribbon = meshName:find("acc_ribbon_bow", 1, true)
 					local headwear = meshName:find("acc_feather_hat", 1, true)
 						or meshName:find("acc_sailor_headband", 1, true)
+						or meshName:find("acc_europe_tricorn", 1, true)
 					local pearlWhite = pearl and part.Color.R > 0.72 and part.Color.G > 0.70
 					-- [머리·진주·장식] 머리는 직물 무늬가 아닌 매끈한 섬유광,
 					-- 진주 부분은 금속광이 아닌 무광 유백색. 금속 부위만 Metal로 표시.
