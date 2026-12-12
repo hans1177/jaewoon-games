@@ -4168,7 +4168,7 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 	if pg:FindFirstChild("DeckWindow") and H.openDeck then H.openDeck() end
 	H.cardAcquisitionMap = nil
 	local layer = overlayGui("CardAcquisitionWindow", 63)
-	layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	layer.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	local function close()
 		if layer.Parent then layer:Destroy() end
 	end
@@ -4587,6 +4587,16 @@ do
 		local source, selected, busy = if cardOnly then "tavern" else (initialSource or "tavern"), nil, false
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
 		local draw
+		-- The common mkLabel is automatically tall; absolute shop slots are not. Do not let scaled text size the parent.
+		local function fitShopText(widget, maxSize, wrap)
+			widget.AutomaticSize = Enum.AutomaticSize.None
+			widget.TextScaled = true
+			widget.TextWrapped = wrap == true
+			widget.TextTruncate = if wrap then Enum.TextTruncate.None else Enum.TextTruncate.AtEnd
+			widget.TextYAlignment = Enum.TextYAlignment.Center
+			local fit = Instance.new("UITextSizeConstraint")
+			fit.MinTextSize, fit.MaxTextSize, fit.Parent = 11, maxSize, widget
+		end
 		local function request(action, payload)
 			if busy then return nil end
 			busy = true
@@ -4603,11 +4613,14 @@ do
 			panel:ClearAllChildren()
 			corner(panel, 11)
 			local headline = mkLabel(panel, if personal then "개인물품 상자를 엽니다" else "기본 카드 상자를 엽니다", 22, Color3.fromRGB(248, 224, 162), true)
-			headline.Position, headline.Size, headline.ZIndex, headline.TextScaled =
-				UDim2.fromScale(0.12, 0.075), UDim2.fromScale(0.76, 0.13), 72, true
+			headline.Position, headline.Size, headline.ZIndex =
+				UDim2.fromScale(0.12, 0.075), UDim2.fromScale(0.76, 0.13), 72
+			fitShopText(headline, 23, false)
+			headline.TextXAlignment = Enum.TextXAlignment.Center
 			if not embedded then
 				local close = mkButton(panel, "닫기", COLORS.leather, UDim2.fromScale(0.17, 0.12), function() panel:Destroy() end)
-				close.Position, close.TextScaled = UDim2.fromScale(0.80, 0.02), true
+				close.Position = UDim2.fromScale(0.80, 0.02)
+				fitShopText(close, 17, false)
 			end
 			local glow = Instance.new("Frame")
 			glow.AnchorPoint, glow.Position, glow.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.55), UDim2.fromScale(0.22, 0.28)
@@ -4661,16 +4674,21 @@ do
 			local pendingLegacy = type(legacy) == "table" and #legacy > 0
 			local offer = if source == "legacy" and pendingLegacy then { ids = legacy } else ledger[source]
 			local onGear, onWardrobe = source == "gear", source == "wardrobe"
-			local head = mkLabel(panel, if cardOnly then "기본 카드 상자" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true)
-			head.Position, head.Size = UDim2.fromScale(0.04, 0.015), UDim2.fromScale(0.51, 0.13)
-			head.TextScaled, head.ZIndex = true, 72
+			if not embedded then
+				local head = mkLabel(panel, if cardOnly then "기본 카드 상자" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true)
+				head.Position, head.Size, head.ZIndex = UDim2.fromScale(0.04, 0.015), UDim2.fromScale(0.50, 0.115), 72
+				fitShopText(head, 21, false)
+			end
 			local balance = view and view.player and view.player.coins or 0
 			local money = mkLabel(panel, string.format("잔액 %s코인", H.commas(balance)), 16, Color3.fromRGB(248, 217, 144), true)
 			money.Position, money.Size = UDim2.fromScale(if embedded then 0.69 else 0.56, 0.025), UDim2.fromScale(if embedded then 0.27 else 0.22, 0.10)
-			money.TextScaled, money.ZIndex = true, 72
+			money.ZIndex = 72
+			money.TextXAlignment = Enum.TextXAlignment.Right
+			fitShopText(money, 16, false)
 			if not embedded then
 				local close = mkButton(panel, "닫기", COLORS.leather, UDim2.fromScale(0.17, 0.12), function() panel:Destroy() end)
-				close.Position, close.TextScaled = UDim2.fromScale(0.80, 0.02), true
+				close.Position = UDim2.fromScale(0.80, 0.02)
+				fitShopText(close, 17, false)
 			end
 			for index, spec in if cardOnly then {} else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" } } do
 				local here = spec[1]
@@ -4681,16 +4699,19 @@ do
 						source, selected = here, nil
 						draw()
 					end, true, active)
-				tab.Position, tab.TextScaled = UDim2.fromScale(0.045 + (index - 1) * 0.306, 0.146), true
+				tab.Position = UDim2.fromScale(0.045 + (index - 1) * 0.306, 0.146)
+				fitShopText(tab, 15, false)
 			end
 			local function choiceLine(text, y)
 				local row = mkLabel(panel, text, 16, Color3.fromRGB(243, 222, 180), true)
-				row.Position, row.Size, row.ZIndex, row.TextScaled = UDim2.fromScale(0.04, y), UDim2.fromScale(0.92, 0.095), 73, true
+				row.Position, row.Size, row.ZIndex = UDim2.fromScale(0.04, y), UDim2.fromScale(0.92, 0.095), 73
+				fitShopText(row, 15, true)
 				return row
 			end
 			local function boxFooter(title, onClick, enabled)
 				local btn = mkButton(panel, title, COLORS.gold, UDim2.fromScale(0.54, 0.13), onClick, enabled)
-				btn.Position, btn.TextScaled = UDim2.fromScale(0.23, 0.846), true
+				btn.Position = UDim2.fromScale(0.23, 0.846)
+				fitShopText(btn, 17, false)
 				return btn
 			end
 			local function offerCard(index, count, id, title, detail, artId, atlasOffset, atlasSize)
@@ -4708,11 +4729,13 @@ do
 					if atlasOffset and atlasSize then art.ImageRectOffset, art.ImageRectSize = atlasOffset, atlasSize end
 				end
 				local titleLabel = mkLabel(card, (if active then "✓ " else "") .. title, 17, if active then INK else Color3.fromRGB(255, 238, 204), true)
-				titleLabel.Position, titleLabel.Size, titleLabel.ZIndex, titleLabel.TextScaled =
-					UDim2.fromScale(0.04, if artId then 0.60 else 0.19), UDim2.fromScale(0.92, if artId then 0.15 else 0.22), card.ZIndex + 5, true
+				titleLabel.Position, titleLabel.Size, titleLabel.ZIndex =
+					UDim2.fromScale(0.04, if artId then 0.60 else 0.19), UDim2.fromScale(0.92, if artId then 0.15 else 0.22), card.ZIndex + 5
+				fitShopText(titleLabel, 17, false)
 				local body = mkLabel(card, detail, 13, if active then INK else Color3.fromRGB(234, 218, 185), false)
-				body.Position, body.Size, body.ZIndex, body.TextScaled =
-					UDim2.fromScale(0.04, if artId then 0.756 else 0.43), UDim2.fromScale(0.92, if artId then 0.215 else 0.39), card.ZIndex + 5, true
+				body.Position, body.Size, body.ZIndex =
+					UDim2.fromScale(0.04, if artId then 0.756 else 0.43), UDim2.fromScale(0.92, if artId then 0.215 else 0.39), card.ZIndex + 5
+				fitShopText(body, 14, true)
 				if reveal and not reduced then
 					card.Position, card.Rotation = UDim2.fromScale(0.3625, 0.45), (index - (count + 1) * 0.5) * 16
 					task.delay((index - 1) * 0.035, function()
@@ -4816,17 +4839,20 @@ do
 						source, selected = here, nil
 						draw()
 					end, true, source == here)
-				tab.Position, tab.TextScaled = UDim2.fromScale(0.045 + (index - 1) * strip, 0.253), true
+				tab.Position = UDim2.fromScale(0.045 + (index - 1) * strip, 0.253)
+				fitShopText(tab, 15, false)
 			end
 			local info = if source == "legacy" then (if offer then "이미 얻은 전리품이에요. 후보에서 한 장을 골라 주세요" else "미수령 전리품이 없어요")
 				elseif offer then string.format("기본 카드 %d장 중 한 장만 선택 · 나머지는 받지 않아요", #offer.ids)
 				elseif source == "duel" then string.format("실제 판승 %d / %d · 오늘 남은 보상 %d회",
 					ledger.rounds or 0, ledger.roundsPerCard or 3, ledger.duelLeft or 0)
 				elseif source == "practice" then (if bookOf().practiceDone and not ledger.practiceCredit then "첫 승리 보상을 이미 받았어요" else "첫 승리 한 번만 기본 카드 한 장을 선택해요")
-				else string.format("%d코인 · 기본 카드 최대 3장 중 한 장 선택", ledger.price or 180)
+				else "기본 카드 후보 최대 3장 중 한 장 선택"
 			local status = mkLabel(panel, note or info, 16, Color3.fromRGB(235, 217, 177), true)
 			status.Position, status.Size = UDim2.fromScale(0.04, if cardOnly then 0.18 else 0.34), UDim2.fromScale(0.92, 0.087)
-			status.TextScaled, status.ZIndex = true, 72
+			status.ZIndex = 72
+			status.TextXAlignment = Enum.TextXAlignment.Center
+			fitShopText(status, 16, true)
 			if offer then
 				local cardArt = NavalBattle or require(Shared:WaitForChild("NavalBattle"))
 				local count = #offer.ids
@@ -4850,7 +4876,8 @@ do
 						if isSelected then INK else Color3.fromRGB(255, 238, 204), true)
 					nameLabel.Size, nameLabel.Position = UDim2.fromScale(0.93, if artId then 0.23 else 0.65),
 						UDim2.fromScale(0.035, if artId then 0.74 else 0.18)
-					nameLabel.TextScaled, nameLabel.ZIndex = true, pick.ZIndex + 5
+					nameLabel.ZIndex = pick.ZIndex + 5
+					fitShopText(nameLabel, 17, false)
 					if reveal and not reduced then
 						local final = pick.Position
 						pick.Position, pick.Rotation = UDim2.fromScale(0.3625, 0.45), (index - (count + 1) * 0.5) * 16
@@ -4872,12 +4899,13 @@ do
 						if options.onChoice then options.onChoice() end
 					else draw(result.message) end
 				end, valid == true)
-				confirm.Position, confirm.TextScaled = UDim2.fromScale(0.25, 0.843), true
+				confirm.Position = UDim2.fromScale(0.25, 0.843)
+				fitShopText(confirm, 17, false)
 			elseif source == "tavern" then
 				local chest = AssetIds["CardArt/ui_chest_common"]
 				if chest then
 					local art = Instance.new("ImageLabel")
-					art.AnchorPoint, art.Position, art.Size = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.417), UDim2.fromScale(0.57, 0.416)
+					art.AnchorPoint, art.Position, art.Size = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.445), UDim2.fromScale(0.57, 0.35)
 					art.BackgroundTransparency, art.ZIndex, art.ScaleType = 1, 73, Enum.ScaleType.Fit
 					art.Image = "rbxassetid://" .. tostring(chest)
 					art.ImageRectOffset, art.ImageRectSize = Vector2.new(0, 268), Vector2.new(256, 256)
@@ -4891,13 +4919,15 @@ do
 						if result.ok and result.cardBoxOpenedToken then unseal(result.cardBoxOpenedToken)
 						else draw(if result.ok then nil else result.message) end
 					end, ledger.nextOrder ~= nil and balance >= (ledger.price or 180))
-				buy.Position, buy.TextScaled = UDim2.fromScale(0.25, 0.843), true
+				buy.Position = UDim2.fromScale(0.25, 0.843)
+				fitShopText(buy, 17, false)
 			elseif (source == "practice" and ledger.practiceCredit) or (source == "duel" and (ledger.duelCredits or 0) > 0) then
 				local retry = mkButton(panel, "받을 후보 확인", COLORS.gold, UDim2.fromScale(0.50, 0.135), function()
 					local result = request("CardRoutineOffer", { source = source })
 					if result then draw(if result.ok then nil else result.message) end
 				end, true)
-				retry.Position, retry.TextScaled = UDim2.fromScale(0.25, 0.843), true
+				retry.Position = UDim2.fromScale(0.25, 0.843)
+				fitShopText(retry, 17, false)
 			end
 		end
 		draw()
