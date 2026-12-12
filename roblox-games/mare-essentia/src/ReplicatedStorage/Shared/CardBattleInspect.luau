@@ -181,9 +181,16 @@ function Inspect.describe(card, view)
 		add(t("날씨와 소각의 영향을 받지 않는다.", "Unaffected by weather or Scorch."), t("지속", "Passive"), "condition", "shield")
 	end
 	local region = card.region or original.region
-	if not card.hero and region and Cards.TACTICS[region] then
+	local cultureSynergy = not card.hero and region and Cards.TACTICS[region]
+	if cultureSynergy then
 		add(t("같은 줄의 같은 문화권 일반 아군이 1장 이상이면 +1, 3장 이상이면 +2.",
 			"Gain 1 point with another ordinary ally of the same culture in this row, or 2 with at least three."), t("문화권 연계", "Culture synergy"), "condition", "chain")
+	end
+	if not result.timing then
+		if fuse then result.timing, result.timingGlyph = deploy, "deploy"
+		elseif (cause and not card.hero) or cultureSynergy or card.hero then
+			result.timing, result.timingGlyph = t("전장 유지", "While deployed"), "hold"
+		end
 	end
 	if #result.sections == 0 and not (ability or starter or cause or fuse or card.special) then
 		add(t("별도 능력 없음.", "No special ability."), nil, "condition")
