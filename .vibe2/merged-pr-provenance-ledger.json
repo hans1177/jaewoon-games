@@ -527603,11 +527603,165 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_d46d22ee44729f9ea3f79910",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18618",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "71499a492b2c6b8d5d9752225956850fded2c5b2",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18618,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-cabin-portrait-drag-drop-20261212",
+        "baseSha": "71499a492b2c6b8d5d9752225956850fded2c5b2",
+        "headSha": "700ce39b337bf5789adc3bcc0491872313fc0261",
+        "mergeCommitSha": "5ac5dbf150eeddef5fd5901d4df3296bb99f94ba",
+        "mergedAt": "2026-12-12T05:36:49Z",
+        "authorLogin": "hans1177",
+        "titleHash": "0fca9a4d6d56a8d84bc21164b6a9f45fc6c79f7406dd64b639a61c68bc4258e1",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-cabin-portrait-drag-drop-20261212",
+        "candidateSha": "700ce39b337bf5789adc3bcc0491872313fc0261"
+      },
+      "changeStats": {
+        "changedFileCount": 23,
+        "codingRelevantFileCount": 17,
+        "addedLineCount": 1003,
+        "deletedLineCount": 145,
+        "changedFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_atlantic_islands_near_lod.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_atlantic_islands_near_lod.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_gulf_mexico_near_lod.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_gulf_mexico_near_lod.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_near_lod.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_near_lod.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_north_sea_far.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_north_sea_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_london_fields.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_london_fields.glb.license.json",
+          "roblox-games/mare-essentia/default.project.json",
+          "roblox-games/mare-essentia/src/MaterialService/MarePortMaterials.rbxmx",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldMonsterVisual.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/mare-backdrops-northsea-london.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_atlantic_islands_near_lod.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_gulf_mexico_near_lod.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_near_lod.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_north_sea_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_london_fields.glb.license.json",
+          "roblox-games/mare-essentia/default.project.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldMonsterVisual.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/mare-backdrops-northsea-london.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18618",
+        "merge-commit:5ac5dbf150eeddef5fd5901d4df3296bb99f94ba",
+        "base-main:71499a492b2c6b8d5d9752225956850fded2c5b2"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3909
+    "total": 3910
   }
 }
