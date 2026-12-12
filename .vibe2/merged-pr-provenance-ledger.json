@@ -528249,11 +528249,177 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_8657cef14df72f87c8af6566",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18621",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "c82411c562c995365183fd7ea9526d17ec7e27c9",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18621,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-large-card-formation-hand-20261212",
+        "baseSha": "c82411c562c995365183fd7ea9526d17ec7e27c9",
+        "headSha": "2bcde6c72f0b2e539690f898c2ebef2e00d4b148",
+        "mergeCommitSha": "19f94ac0ea82f455cb4fb726b2857a9e645306d6",
+        "mergedAt": "2026-12-12T05:49:59Z",
+        "authorLogin": "hans1177",
+        "titleHash": "f0eb773a2e4dc6a41195f2ea7061d1e8d2a9398d12a114524a256525ee86df48",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-large-card-formation-hand-20261212",
+        "candidateSha": "2bcde6c72f0b2e539690f898c2ebef2e00d4b148"
+      },
+      "changeStats": {
+        "changedFileCount": 30,
+        "codingRelevantFileCount": 22,
+        "addedLineCount": 770,
+        "deletedLineCount": 609,
+        "changedFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_atlantic_islands_near_lod.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_atlantic_islands_near_lod.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_gulf_mexico_near_lod.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_gulf_mexico_near_lod.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_near_lod.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_near_lod.glb.license.json",
+          "roblox-games/mare-essentia/default.project.json",
+          "roblox-games/mare-essentia/docs/production/ship-silhouette-v1/README.md",
+          "roblox-games/mare-essentia/docs/production/ship-silhouette-v1/galleon-silhouette-v1.glb.gz",
+          "roblox-games/mare-essentia/docs/production/ship-silhouette-v1/galleon-silhouette-v1.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/ship-silhouette-v1/galleons-comparison.png",
+          "roblox-games/mare-essentia/docs/production/ship-silhouette-v1/manila_galleon-silhouette-v1.glb.gz",
+          "roblox-games/mare-essentia/docs/production/ship-silhouette-v1/manila_galleon-silhouette-v1.glb.license.json",
+          "roblox-games/mare-essentia/src/MaterialService/MarePortMaterials.rbxmx",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardGallery.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardTheme.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DeckBuilder.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldMonsterVisual.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldMotion.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Sites.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Weapons.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/weapons.test.luau",
+          "tools/mare-ship-silhouette-distinction.py"
+        ],
+        "codingRelevantFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_atlantic_islands_near_lod.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_gulf_mexico_near_lod.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_near_lod.glb.license.json",
+          "roblox-games/mare-essentia/default.project.json",
+          "roblox-games/mare-essentia/docs/production/ship-silhouette-v1/galleon-silhouette-v1.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/ship-silhouette-v1/manila_galleon-silhouette-v1.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardGallery.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardTheme.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DeckBuilder.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldMonsterVisual.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldMotion.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Sites.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Weapons.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/weapons.test.luau",
+          "tools/mare-ship-silhouette-distinction.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18621",
+        "merge-commit:19f94ac0ea82f455cb4fb726b2857a9e645306d6",
+        "base-main:c82411c562c995365183fd7ea9526d17ec7e27c9"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3913
+    "total": 3914
   }
 }
