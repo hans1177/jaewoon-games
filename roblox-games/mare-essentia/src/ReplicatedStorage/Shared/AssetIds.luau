@@ -2002,6 +2002,7 @@ return {
 	["Terrain/field_seville_alhambra"] = 114106675713969,
 	["Terrain/field_seville_cathedral"] = 108045586803815,
 	["Terrain/field_seville_groves"] = 80433380976081,
+	["Terrain/field_stockholm_mine"] = 70698288022304,
 	["Terrain/field_stockholm_skerries"] = 119300332668635,
 	["Terrain/field_stockholm_woods"] = 140008174830480,
 	["Terrain/field_uppsala_mounds"] = 91148077262721,
