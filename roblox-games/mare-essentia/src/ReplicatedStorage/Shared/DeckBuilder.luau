@@ -314,6 +314,20 @@ function DeckBuilder.build(parent, ctx)
 		if rounded then rounded:Destroy() end
 		return art
 	end
+	-- In Sibling Z-order the artwork child can hide the button's native text.
+	local function captionAboveArt(control, art)
+		if not art then return end
+		local label = text(control, control.Text, control.TextSize, control.TextColor3, true)
+		label.Name = "ReadableButtonCaption"
+		label.Position = UDim2.fromOffset(6, 0)
+		label.Size = UDim2.new(1, -12, 1, 0)
+		label.Font, label.TextSize = control.Font, control.TextSize
+		label.ZIndex = art.ZIndex + 2
+		label.Active = false
+		control.TextTransparency = 1
+		control:GetPropertyChangedSignal("Text"):Connect(function() label.Text = control.Text end)
+		control:GetPropertyChangedSignal("TextColor3"):Connect(function() label.TextColor3 = control.TextColor3 end)
+	end
 	-- 안내 하단은 장식보다 문구가 먼저 보이게 한다.
 	practiceGo.TextColor3 = Color3.fromRGB(255, 246, 227)
 	practiceCancel.TextColor3 = Color3.fromRGB(255, 246, 227)
@@ -326,10 +340,16 @@ function DeckBuilder.build(parent, ctx)
 	body.Parent = root
 	local screen = root:FindFirstAncestorOfClass("ScreenGui")
 	local function layoutBodyBounds()
-		local inset = GuiService:GetGuiInset()
-		local safeTop = if screen and screen.IgnoreGuiInset then math.max(0, inset.Y - root.AbsolutePosition.Y) else 0
-		top.Position = UDim2.fromOffset(8, 6 + safeTop)
-		local contentTop = 12 + safeTop + top.AbsoluteSize.Y
+		-- Compare both inset rectangles in the same coordinate space. Keep the full-width
+		-- strip directly below Roblox controls without adding the device inset twice.
+		local safeTop = 0
+		if screen then
+			local core = GuiService:GetInsetArea(Enum.ScreenInsets.CoreUISafeInsets)
+			local current = GuiService:GetInsetArea(screen.ScreenInsets)
+			safeTop = math.max(0, core.Min.Y - current.Min.Y)
+		end
+		top.Position = UDim2.fromOffset(8, safeTop + 2)
+		local contentTop = safeTop + top.Size.Y.Offset + 6
 		body.Position = UDim2.fromOffset(8, contentTop)
 		body.Size = UDim2.new(1, -16, 1, -contentTop - (if bottom.Visible then 56 else 8))
 	end
@@ -409,8 +429,8 @@ function DeckBuilder.build(parent, ctx)
 		coverCard:FindFirstChildOfClass("UIStroke"):Destroy()
 	end
 	local coverName = text(coverCard, "", 17, GOLD, true)
-	coverName.Position = UDim2.fromScale(0.06, 0.82)
-	coverName.Size = UDim2.fromScale(0.88, 0.16)
+	coverName.Position = UDim2.fromScale(0.06, 0.79)
+	coverName.Size = UDim2.fromScale(0.88, 0.19)
 	coverName.Font = Enum.Font.Antique
 	coverName.TextScaled = true
 	coverName.ZIndex = 4
@@ -633,7 +653,8 @@ function DeckBuilder.build(parent, ctx)
 		local columns = math.clamp(math.floor((width + 8) / 102), 1, 7)
 		local fitWidth = math.floor((width - (columns - 1) * 8) / columns)
 		local fitTwoRows = math.floor((gridScroll.AbsoluteSize.Y - 8) * 0.35)
-		local cell = math.min(fitWidth, math.max(76, fitTwoRows))
+		local fitOneRow = math.floor((gridScroll.AbsoluteSize.Y - 8) * 0.70)
+		local cell = math.min(fitWidth, fitOneRow, math.max(74, fitTwoRows))
 		if cell < 1 then return end
 		gl.FillDirectionMaxCells = columns
 		gl.CellSize = UDim2.fromOffset(cell, math.floor(cell * 10 / 7))
@@ -821,13 +842,7 @@ function DeckBuilder.build(parent, ctx)
 	comboInset.PaddingLeft = UDim.new(0, 6)
 	comboInset.Parent = comboButton
 
-	local formationPanel = Instance.new("ImageLabel")
-	formationPanel.Name = "FormationPanel"
-	formationPanel.BackgroundTransparency = 1
-	formationPanel.ZIndex = 1
-	formationPanel.Parent = right
 	local formationPanelId = ctx.AssetIds["CardArt/ui_formation_panel"]
-	if formationPanelId then formationPanel.Image = "rbxassetid://" .. tostring(formationPanelId) end
 
 	local deckScroll = Instance.new("Frame")
 	deckScroll.BackgroundTransparency = 1
@@ -982,9 +997,9 @@ function DeckBuilder.build(parent, ctx)
 	vaultDeckButton.Name = "CollectionDeckShortcut"
 	vaultDeckButton.Visible = false
 	vaultDeckButton.ZIndex = 3
-	buttonArt(vaultDeckButton, "ui_frame_collection_tab")
+	captionAboveArt(vaultDeckButton, buttonArt(vaultDeckButton, "ui_frame_collection_tab"))
 	search.ZIndex = 3
-	buttonArt(search, "ui_frame_collection_filter")
+	-- Keep the native input and placeholder above decorative panel art.
 	search:GetPropertyChangedSignal("Text"):Connect(function()
 		if selectedTab ~= "collection" or not rebuildGrid then return end
 		if addingToFormation then pickerQuery = search.Text else vaultQuery = search.Text end
@@ -1038,6 +1053,7 @@ function DeckBuilder.build(parent, ctx)
 	detailFrame.Size = UDim2.fromScale(1, 1)
 	detailFrame.BackgroundTransparency = 1
 	detailFrame.Image = if detailFrameId then "rbxassetid://" .. tostring(detailFrameId) else ""
+	detailFrame.ZIndex = 1
 	detailFrame.Parent = detail
 	detailFrame.Visible = false
 	local closeDetail = button(detail, "×", SAVE, 20, function()
@@ -1054,13 +1070,18 @@ function DeckBuilder.build(parent, ctx)
 	preview.Position = UDim2.fromScale(0.05, 0.04)
 	preview.Size = UDim2.fromScale(0.90, 0.37)
 	preview.ScaleType = Enum.ScaleType.Fit
+	preview.ZIndex = 3
 	preview.Parent = detail
 	local detailTitle = text(detail, "카드를 골라요", 16, SEPIA, true)
+	detailTitle.ZIndex = 3
 	detailTitle.Position = UDim2.fromScale(0.05, 0.41)
 	detailTitle.Size = UDim2.fromScale(0.90, 0.12)
 	local effect = text(detail, "", 13, SEPIA, false)
+	effect.ZIndex = 3
 	effect.Position = UDim2.fromScale(0.05, 0.54)
-	effect.Size = UDim2.fromScale(0.90, 0.23)
+	effect.Size = UDim2.new(0.90, 0, 0.42, -49)
+	effect.TextYAlignment = Enum.TextYAlignment.Top
+	effect.TextTruncate = Enum.TextTruncate.AtEnd
 	local enlist = button(detail, "편입", SAVE, 16, function()
 		if not selectedCard then return end
 		if selectedTab == "deck" then
@@ -1071,10 +1092,11 @@ function DeckBuilder.build(parent, ctx)
 			Gallery.showDetail(ctx.galleryCtx, selectedCard)
 		end
 	end)
+	enlist.ZIndex = 5
 	enlist.AnchorPoint = Vector2.new(0, 1)
 	enlist.Position = UDim2.fromScale(0.08, 0.96)
 	enlist.Size = UDim2.new(0.84, 0, 0, 44)
-	buttonArt(enlist, "ui_button_ink")
+	captionAboveArt(enlist, buttonArt(enlist, "ui_button_ink"))
 	local function selectCard(id)
 		local strokes = if selectedTab == "deck" then formationStrokes else tileStrokes
 		local prior = selectedCard and strokes[selectedCard]
@@ -1139,30 +1161,31 @@ function DeckBuilder.build(parent, ctx)
 		local boardX = if showFormationDetail then 0.22 else 0
 		local boardW = if showFormationDetail then 0.52 else 1
 		local boardY = if showFormationDetail then 5 else 60
+		local low = right.AbsoluteSize.Y < 310
+		local laneTabsHeight = if low then 34 else 44
 		leaderBox.Size = if showFormationDetail then UDim2.new(0.22, -10, 1, -72) else UDim2.new(1, -12, 0, 53)
 		leaderCard.AnchorPoint = if showFormationDetail then Vector2.new(0.5, 0) else Vector2.zero
 		leaderCard.Position = if showFormationDetail then UDim2.fromScale(0.5, 0.02) else UDim2.fromOffset(5, 4)
-		local leaderHeight = math.max(44, math.floor(math.min(right.AbsoluteSize.Y - 164, (right.AbsoluteSize.X * 0.22 - 20) / 0.7, 300)))
+		local leaderHeight = math.max(36, math.floor(math.min(right.AbsoluteSize.Y - 188, (right.AbsoluteSize.X * 0.22 - 20) / 0.7, 300)))
 		leaderCard.Size = if showFormationDetail then UDim2.fromOffset(math.floor(leaderHeight * 0.7), leaderHeight) else UDim2.fromOffset(31, 44)
 		leaderCardName.Visible = showFormationDetail
 		leaderName.Visible = not showFormationDetail
 		leaderName.Position = UDim2.fromOffset(42, 3)
 		leaderName.Size = UDim2.new(1, -148, 0, 26)
-		leaderText.Position = if showFormationDetail then UDim2.new(0, 4, 0, leaderHeight + 7) else UDim2.fromOffset(42, 28)
-		leaderText.Size = if showFormationDetail then UDim2.new(1, -8, 0, 28) else UDim2.new(1, -148, 0, 21)
+		leaderText.Position = if showFormationDetail then UDim2.new(0, 6, 0, leaderHeight + 7) else UDim2.fromOffset(42, 28)
+		leaderText.Size = if showFormationDetail then UDim2.new(1, -12, 1, -leaderHeight - 58) else UDim2.new(1, -148, 0, 21)
+		leaderText.TextTruncate = Enum.TextTruncate.AtEnd
 		leaderText.TextXAlignment = if showFormationDetail then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
 		prevLeader.Position = if showFormationDetail then UDim2.new(0, 5, 1, -48) else UDim2.new(1, -97, 0, 4)
 		nextLeader.Position = if showFormationDetail then UDim2.new(1, -5, 1, -48) else UDim2.new(1, -3, 0, 4)
 		prevLeader.Size, nextLeader.Size = UDim2.fromOffset(44, 44), UDim2.fromOffset(44, 44)
-		formationPanel.Position = UDim2.new(boardX, 3, 0, boardY)
-		formationPanel.Size = UDim2.new(boardW, -6, 1, -boardY - 67)
 		balance.Position = UDim2.new(boardX, 9, 0, boardY + 5)
-		balance.Size = UDim2.new(boardW, -18, 0, 44)
+		balance.Size = UDim2.new(boardW, -18, 0, laneTabsHeight)
 		comboButton.Position = UDim2.new(if showFormationDetail then 0.74 else 0.58, 3, 1, -67)
 		comboButton.Size = UDim2.new(if showFormationDetail then 0.26 else 0.42, -9, 0, 23)
 		comboButton.ZIndex = 4
-		deckScroll.Position = UDim2.new(boardX, 8, 0, boardY + 53)
-		deckScroll.Size = UDim2.new(boardW, -16, 1, -boardY - (if showFormationDetail then 106 else 122))
+		deckScroll.Position = UDim2.new(boardX, 8, 0, boardY + laneTabsHeight + 9)
+		deckScroll.Size = UDim2.new(boardW, -16, 1, -boardY - laneTabsHeight - (if showFormationDetail then 62 else 78))
 		local width = if showAlbum and showVaultDetail then 0.62
 			elseif (wide and addingToFormation) or showVaultDetail then 0.66 else 1
 		chips.Size = UDim2.new(width, -12, 0, 48)
@@ -1170,7 +1193,12 @@ function DeckBuilder.build(parent, ctx)
 		vaultDeckButton.Position = UDim2.new(width, -82, 0, 58)
 		vaultDeckButton.Size = UDim2.fromOffset(76, 44)
 		search.Size = UDim2.new(width, if vaultDeckButton.Visible then -92 else -12, 0, 44)
-		local gridTop = if search.Visible then 108 else 60
+		local filterHeight = if body.AbsoluteSize.Y < 250 then 42 else 48
+		local searchTop = filterHeight + 10
+		chips.Size = UDim2.new(width, -12, 0, filterHeight)
+		search.Position = UDim2.fromOffset(6, searchTop)
+		vaultDeckButton.Position = UDim2.new(width, -82, 0, searchTop)
+		local gridTop = if search.Visible then searchTop + 49 else searchTop + 2
 		gridScroll.Position = UDim2.fromOffset(6, gridTop)
 		gridScroll.Size = UDim2.new(width, -12, 1, -gridTop - 6)
 		if formation then
@@ -1413,7 +1441,7 @@ function DeckBuilder.build(parent, ctx)
 		b.Size = UDim2.new(0, 16 * utf8.len(f.text) + 28, 1, -4)
 		b.LayoutOrder = i
 		b.ZIndex = 3
-		buttonArt(b, "ui_frame_collection_filter")
+		captionAboveArt(b, buttonArt(b, "ui_frame_collection_filter"))
 		chipBtns[f.id] = b
 	end
 
@@ -1503,8 +1531,16 @@ function DeckBuilder.build(parent, ctx)
 		panel.BackgroundTransparency = 1
 		panel.Size = UDim2.fromScale(1, 1)
 		panel.Parent = deckScroll
+		-- The existing artwork borders only the card viewport, not the selector or add action.
+		local frame = Instance.new("ImageLabel")
+		frame.Name = "FormationPanel"
+		frame.BackgroundTransparency = 1
+		frame.ZIndex = 1
+		frame.Image = if formationPanelId then "rbxassetid://" .. tostring(formationPanelId) else ""
+		frame.Parent = panel
 		local strip = Instance.new("ScrollingFrame")
 		strip.Name = "FormationCardStrip"
+		strip.ZIndex = 2
 		strip.BackgroundTransparency = 1
 		strip.BorderSizePixel = 0
 		strip.ScrollingDirection = Enum.ScrollingDirection.X
@@ -1595,13 +1631,19 @@ function DeckBuilder.build(parent, ctx)
 			empty.Size = UDim2.fromScale(1, 1)
 		end
 		local function fitLane()
-			local short = panel.AbsoluteSize.Y < 120 and panel.AbsoluteSize.X >= 250
-			strip.Size = UDim2.new(1, if short then -100 else -4, 1, if short then -12 else -58)
+			local short = panel.AbsoluteSize.Y < 185 and panel.AbsoluteSize.X >= 235
+			local gutter = if short then 104 else 0
+			local footer = if short then 0 else 48
+			frame.Position = UDim2.fromOffset(2, 0)
+			frame.Size = UDim2.new(1, -gutter - 4, 1, -footer)
+			strip.Position = UDim2.fromOffset(8, 5)
+			strip.Size = UDim2.new(1, -gutter - 16, 1, -footer - 16)
 			add.AnchorPoint = if short then Vector2.new(1, 0.5) else Vector2.new(0.5, 1)
 			add.Position = if short then UDim2.new(1, -2, 0.5, 0) else UDim2.fromScale(0.5, 1)
 			add.Size = if short then UDim2.fromOffset(94, 44) else UDim2.new(1, -8, 0, 44)
-			track.Size = UDim2.new(1, if short then -106 else -8, 0, 8)
-			track.Position = UDim2.new(0, 4, 1, if short then -10 else -54)
+			track.ZIndex = 3
+			track.Size = UDim2.new(1, -gutter - 16, 0, 6)
+			track.Position = UDim2.new(0, 8, 1, -footer - 8)
 		end
 		panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitLane)
 		fitLane()
@@ -1691,15 +1733,14 @@ function DeckBuilder.build(parent, ctx)
 			leaderFullText.Text = leaderText.Text
 			-- 등록된 지도자 전신 원화를 절단하지 않고 일반 카드의 70% 그림 영역에 표시한다.
 			local artId = ctx.leaderArtKey and ctx.AssetIds[ctx.leaderArtKey(curLeader)] or ctx.AssetIds["CardArt/leader_" .. curLeader]
-			local leaderImageId = if artId then "rbxassetid://" .. tostring(artId) else ""
-			leaderImage.Image = leaderImageId
-			leaderFullImage.Image = leaderImageId
 			local coverId = artId or ctx.AssetIds["CardArt/ui_card_back_decks"] or ctx.AssetIds["CardArt/battle_card_back"]
 			deckCover.Image = if coverId then "rbxassetid://" .. tostring(coverId) else ""
+			leaderImage.Image = deckCover.Image
+			leaderFullImage.Image = deckCover.Image
 			local label = string.format("%s · %d장 · 기초 %d점", cd and cd.name or "지도자", #saved, cur.savedPower.melee + cur.savedPower.ranged)
 			coverCard.Active = #fac.leaders > 1
 			coverCard.Selectable = coverCard.Active
-			coverName.Text = (if cd then cd.name else "지도자") .. (if coverCard.Active then "\n지도자 변경 ↻" else "")
+			coverName.Text = (if cd then cd.name else "지도자") .. (if coverCard.Active then "\n지도자 변경" else "")
 			deckSummary.Text = if dirty then "저장 전" elseif okDeck then "출항 가능" else "편성 필요"
 			deckLabel = label
 			local idx = table.find(fac.leaders, curLeader) or 1

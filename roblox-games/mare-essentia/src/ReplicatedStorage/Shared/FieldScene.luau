@@ -205,14 +205,23 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 				-- 지도 없는 메시의 손잡이·총열·검날·시위·방패 테두리만 재질과 빛 반사량으로 구별한다.
 				-- 부품을 새로 추가하거나 게임 속성·무기 밸런스를 변경하지 않는다.
 				local preservedPbr = bp:FindFirstChildOfClass("SurfaceAppearance") ~= nil
-				if tpl == concept then preservedPbr = true end
 				local preservedTexture = bp:IsA("MeshPart") and bp.TextureID ~= ""
+				preservedTexture = preservedTexture or bp.MaterialVariant ~= ""
+				for _, layer in bp:GetChildren() do
+					if (layer:IsA("SpecialMesh") and layer.TextureId ~= "")
+						or ((layer:IsA("Decal") or layer:IsA("Texture")) and layer.Texture ~= "") then
+						preservedTexture = true
+						break
+					end
+				end
 				if not preservedPbr and not preservedTexture then
 					local name = string.lower(bp.Name)
 					local handle = name:find("handle", 1, true) or name:find("grip", 1, true)
-						or name:find("hilt", 1, true) or name:find("shaft", 1, true)
+						or name:find("hilt", 1, true)
+					local shaft = name:find("shaft", 1, true) or name:find("haft", 1, true) or name:find("pole", 1, true)
 					local stock = name:find("stock", 1, true) or name:find("wood", 1, true)
-						or name:find("bowstave", 1, true)
+						or name:find("bowstave", 1, true) or name:find("stave", 1, true)
+						or name:find("forestock", 1, true)
 					-- 이름이 통합된 원본 메시도 수입된 색상으로 목재와 금속을 구별한다.
 					local color = bp.Color
 					local woodTone = color.R > color.G * 1.2 and color.G > color.B * 1.15 and color.R < 0.65
@@ -222,12 +231,17 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					local iron = name:find("barrel", 1, true) or name:find("lock", 1, true)
 						or name:find("hammer", 1, true) or name:find("muzzle", 1, true)
 						or name:find("axehead", 1, true) or name:find("bolt", 1, true)
+						or name:find("macehead", 1, true) or name:find("spearhead", 1, true)
+						or name:find("trigger", 1, true) or name:find("knuckle", 1, true)
 					local guard = name:find("guard", 1, true) or name:find("pommel", 1, true)
 						or name:find("rivet", 1, true) or name:find("rim", 1, true)
 						or name:find("band", 1, true) or name:find("fitting", 1, true)
 					local stringPart = name:find("string", 1, true) or name:find("fuse", 1, true)
 						or name:find("cord", 1, true)
 					local family = weapon.family
+					-- 역할 불명 개량 통합 메시는 원본을 유지한다. 확인된 분리 부위만 복원한다.
+					local knownRole = handle or shaft or stock or edge or iron or guard or stringPart
+					if tpl == concept and not knownRole then continue end
 					local material, tint, reflectance
 					if item.throwable and thrownAsset == "stone" then
 						material, tint, reflectance = Enum.Material.Slate, Color3.fromRGB(111, 106, 100), 0
@@ -251,7 +265,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 						end
 					elseif stringPart then
 						material, tint, reflectance = Enum.Material.Fabric, Color3.fromRGB(186, 167, 131), 0
-					elseif stock or (woodTone and not guard and not iron) then
+					elseif shaft or stock or (woodTone and not guard and not iron) then
 						material, tint, reflectance = Enum.Material.Wood, Color3.fromRGB(116, 84, 52), 0
 					elseif handle then
 						material, tint, reflectance = Enum.Material.Leather, Color3.fromRGB(77, 55, 38), 0
@@ -272,7 +286,8 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					-- 원본에 색이 있으면 최대한 남기고, 색 없는 회백색 메시만 소재에 맞춰 보정한다.
 					local light = math.max(bp.Color.R, bp.Color.G, bp.Color.B)
 					local chroma = light - math.min(bp.Color.R, bp.Color.G, bp.Color.B)
-					local influence = if light > 0.74 and chroma < 0.12 then 0.58 else 0.08
+					local influence = if light >= 0.35 and chroma <= 0.10 and knownRole then 1
+						elseif light > 0.74 and chroma < 0.12 then 0.58 else 0.08
 					bp.Color = bp.Color:Lerp(tint, influence)
 				end
 				-- [숙련 외형] 원본 PBR/텍스처가 없는 분리 금속 장식에만 청동/황동 색조를 반영한다.
@@ -7762,14 +7777,14 @@ function FieldScene.start(opts)
 			h.DepthMode = Enum.HighlightDepthMode.Occluded
 			h.FillColor = Color3.fromRGB(242, 125, 91)
 			h.OutlineColor = Color3.fromRGB(255, 180, 126)
-			h.FillTransparency = 0.88
-			h.OutlineTransparency = 0.38
+			h.FillTransparency = if visualMobile then 1 else 0.94
+			h.OutlineTransparency = if visualMobile then 0.60 else 0.48
 			h.Parent = model
 		end
 		-- 연타 중 같은 모델에 하이라이트가 겹쳐 색이 불투명해지는 현상을 방지한다.
-		local untilAt = os.clock() + 0.12
+		local untilAt = os.clock() + 0.09
 		h:SetAttribute("FieldHitFlashUntil", untilAt)
-		task.delay(0.12, function()
+		task.delay(0.09, function()
 			if h.Parent and h:GetAttribute("FieldHitFlashUntil") == untilAt then h:Destroy() end
 		end)
 	end
@@ -7785,15 +7800,15 @@ function FieldScene.start(opts)
 	hurtFlash.Parent = gui
 	local hurtStroke = Instance.new("UIStroke")
 	hurtStroke.Color = Color3.fromRGB(220, 40, 40)
-	hurtStroke.Thickness = 10
+	hurtStroke.Thickness = 5
 	hurtStroke.Transparency = 1
 	hurtStroke.Parent = hurtFlash
 	local shakeUntil, shakeAmp = 0, 0
 	local function hurtReact(power: number)
-		hurtStroke.Transparency = 0.62
+		hurtStroke.Transparency = 0.76
 		-- [피격음] 낮은 울림을 줄이고 짧고 또렷한 피격음으로 조정한다.
 		sfx("sfx_hit", 0.48, 1.25 + math.random() * 0.12)
-		shakeUntil, shakeAmp = os.clock() + 0.25, power
+		shakeUntil, shakeAmp = os.clock() + 0.18, power
 	end
 	table.insert(conns, RunService.RenderStepped:Connect(function(dt)
 		-- 붉은 테두리는 서서히 사라지고, 체력이 낮으면 계속 은은하게 깜빡인다
@@ -7802,8 +7817,8 @@ function FieldScene.start(opts)
 		hurtStroke.Transparency += (target - hurtStroke.Transparency) * math.min(1, dt * 4)
 		local cam = workspace.CurrentCamera
 		if cam and os.clock() < shakeUntil and not game:GetService("GuiService").ReducedMotionEnabled then
-			local k = math.clamp((shakeUntil - os.clock()) / 0.25, 0, 1)
-				* math.min(shakeAmp, if visualMobile then 0.55 else 1.1)
+			local k = math.clamp((shakeUntil - os.clock()) / 0.18, 0, 1)
+				* math.min(shakeAmp, if visualMobile then 0.30 else 0.80)
 			cam.CFrame = cam.CFrame * CFrame.new(math.sin(os.clock() * 70) * 0.25 * k, math.sin(os.clock() * 83) * 0.25 * k, 0)
 		end
 		local fill = lightSave.ActorNightFill
@@ -8071,7 +8086,7 @@ function FieldScene.start(opts)
 		if visualMobile or game:GetService("GuiService").ReducedMotionEnabled then return end
 		local edge = flashFrame:FindFirstChildOfClass("UIStroke")
 		edge.Color = color
-		edge.Transparency = math.max(alpha, 0.65)
+		edge.Transparency = math.max(alpha, 0.78)
 		TweenService:Create(edge, TweenInfo.new(0.18), { Transparency = 1 }):Play()
 	end
 
@@ -8113,7 +8128,12 @@ function FieldScene.start(opts)
 				end
 			end
 		end
-		for _, nm in names do attach(ch:FindFirstChild(nm)) end
+		-- 무기 전투는 실제 날의 잔광을 주역으로, 격투는 손발 궤적을 주역으로 사용한다.
+		for _, nm in names do
+			if family == "fist" or wpn.ranged or not visualMobile or nm == "RightHand" then
+				attach(ch:FindFirstChild(nm))
+			end
+		end
 		local sword = ch:FindFirstChild("FieldWeapon", true) or ch:FindFirstChild("FieldSword", true)
 		if sword and family ~= "fist" and not wpn.ranged then
 			-- [실물 무기날 선택] 손잡이나 장식보다 가장 긴 메시를 선택해 날 전체에 잔흔을 남긴다.
@@ -8138,7 +8158,7 @@ function FieldScene.start(opts)
 		h.Adornee = ch
 		h.DepthMode = Enum.HighlightDepthMode.Occluded
 		h.FillColor, h.OutlineColor = fill, outline
-		h.FillTransparency, h.OutlineTransparency = 0.72, 0.08
+		h.FillTransparency, h.OutlineTransparency = if visualMobile then 0.96 else 0.88, 0.18
 		h.Parent = ch
 		task.delay(dur * 0.55, function()
 			if h.Parent then
@@ -8943,9 +8963,9 @@ function FieldScene.start(opts)
 					elseif impactWeapon.ranged then Color3.fromRGB(255, 183, 133)
 					elseif impactWeapon.motion == "KATANA" then Color3.fromRGB(209, 222, 255)
 					else Color3.fromRGB(230, 242, 255)
-				local size = if family == "dagger" then 1.55 elseif thrust then 2.05
-					elseif heavy then 3.6 elseif fist then 2.5 elseif bow or crossbow then 1.55
-					elseif impactWeapon.ranged then 2.35 else 2.9
+				local size = if family == "dagger" then 1.85 elseif thrust then 2.65
+					elseif heavy then 4.4 elseif fist then 3.0 elseif bow or crossbow then 1.8
+					elseif impactWeapon.ranged then 2.75 else 3.5
 				local angle = if thrust then side * 8 elseif family == "dagger" then side * 58
 					elseif impactWeapon.motion == "KATANA" then side * 42 else side * 32
 				local atom = if heavy then "CRITICAL_BURST" elseif impactWeapon.ranged or thrust or family == "dagger"
@@ -8965,7 +8985,7 @@ function FieldScene.start(opts)
 					style = style, rotation = angle,
 					duration = if family == "dagger" then 0.13 elseif heavy then 0.27 else 0.19,
 					startSize = if sharp then 0.40 else 0.55,
-					endSize = size + (if epic then 1.0 else 0),
+					endSize = size + (if epic then 1.6 elseif beat == 5 then 0.65 else 0),
 					startDiameter = if heavy then 1.1 else 0.55,
 					endDiameter = if heavy then (if epic then 7 else 5.2) else 2.2,
 					hideRing = not heavy, count = if visualMobile then 2 elseif heavy then 6 else 3,
@@ -8973,13 +8993,13 @@ function FieldScene.start(opts)
 					mist = not visualMobile and heavy and beat >= 7,
 				})
 				-- [4·7·10타 실명중 단면] 무기별 교차 섬광·미세 파편. 기존 VFX 풀만 재사용하며 모바일은 단일 효과 유지.
-				if not visualMobile and (beat == 4 or beat == 7 or beat == 10) then
+				if (not visualMobile and (beat == 4 or beat == 7)) or epic then
 					local glint = center + e.root.CFrame.RightVector * side * (if thrust then 0.12 else 0.28)
 					pcall(CommonVFX.Create, "SHAPE_BURST", {
 						parent = workspace, cframe = if direction.Magnitude > 0.1 then CFrame.lookAt(glint, glint + direction.Unit) else CFrame.new(glint),
 						color = tint:Lerp(Color3.new(1, 1, 1), 0.72), accent = tint,
 						style = style, rotation = angle - side * 58,
-						hideRing = true, count = if heavy then 3 else 1,
+						hideRing = true, count = if visualMobile then 0 elseif heavy then 3 else 1,
 						startSize = 0.18, endSize = if thrust then 1.35 elseif heavy then 2.35 else size * 0.65,
 						duration = if heavy then 0.14 else 0.11, distance = if heavy then 1.9 else 0.9,
 					})

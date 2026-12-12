@@ -968,7 +968,7 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
   // 신규 등록 대기곡은 실제 승인 영수증 및 ID가 생기기 전까지 활성 등록으로 간주하지 않는다.
   const pendingTracks=activeTracks.filter(track=>!Object.hasOwn(receipts,track.name));
   for(const track of pendingTracks){
-    assert.match(track.name,/^music_nation_[a-z_]+$/);
+    assert.match(track.name,/^music_(?:nation|market_nation|market_region)_[a-z_]+$/);
     assert.equal(track.status,'PENDING_UPLOAD_AND_NATIVE_RUNTIME_QA');
     assert.equal(track.license,'CC0-1.0');
     assert.equal(track.source,'VERIFIED_CC0_ORIGINAL_DERIVATIVE');
@@ -5965,16 +5965,19 @@ test("미래 탐험 구역의 일반 발견물과 조명은 서버 접수 전 �
  assert.match(field,/point:GetAttribute\("FieldRouteStep"\) == found \+ 1 then/);
 });
 
- test('흥정 신규 출제 4종과 서버 판정을 확인하고 무한계단은 신규 출제에서 제외한다',()=>{
+ test('흥정 신규 출제 3종과 서버 판정을 확인하고 무한계단은 신규 출제에서 제외한다',()=>{
  const trade=readText('roblox-games/mare-essentia/src/ServerScriptService/Services/Trade.luau');
  const view=readText('roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau');
  const client=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
  const physics=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/TradeMath.luau');
  const game=trade.slice(trade.indexOf('local HAGGLE_GAMES'),trade.indexOf('-- 흥정: 물건마다'));
- assert.ok(game.includes('{ "rhythm", "capture", "timing", "puzzle" }'));
- assert.doesNotMatch(game.split('local function haggleState')[0],/"stairs"/);
- assert.match(game,/pend\.pieces\[from\], pend\.pieces\[to\] = pend\.pieces\[to\], pend\.pieces\[from\]/);
- assert.match(game,/math\.abs\(elapsed - pend\.marks\[slot\]\)/);
+ assert.ok(game.includes('{ "rhythm", "capture", "reel" }'));
+ assert.doesNotMatch(game.split('local function haggleState')[0],/"(?:stairs|timing|puzzle)"/);
+ assert.ok(game.includes("pend.reelGrade = T.reelGrade(elapsed)"));
+ assert.ok(game.includes("p.seq ~= pend.sequence + 1"));
+ assert.ok(game.includes("now >= pend.reelAt + T.REEL_INPUT_START"));
+ assert.ok(physics.includes("math.abs(TradeMath.reelPosition(elapsed) - 24)"));
+ assert.ok(game.includes("pct = pend.reelGrade"));
  assert.ok(!game.includes('p.game'));
  assert.ok(!game.includes('pend.game == "face"'));
  assert.ok(game.includes('h.tried[goodId] = true'));
@@ -5991,10 +5994,10 @@ test("미래 탐험 구역의 일반 발견물과 조명은 서버 접수 전 �
  assert.ok(physics.includes('s.dir ~= route[s.step + 1]'));
  const core=readText('roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau');
  assert.ok(core.includes('now = function() return workspace:GetServerTimeNow() end'));
- for(const kind of ['rhythm','capture','timing','puzzle']) assert.ok(client.includes('pend.game '+(kind==='rhythm'?'~=':'==')+' "'+kind+'"'));
- for(const kind of ['balance','cargo','memory','coin','quiz']) assert.ok(!client.includes('pend.game == "'+kind+'"'));
+ for(const kind of ['rhythm','capture','reel']) assert.ok(client.includes('pend.game '+(kind==='rhythm'?'~=':'==')+' "'+kind+'"'));
+ for(const kind of ['balance','cargo','memory','coin','quiz','timing','puzzle']) assert.ok(!client.includes('pend.game == "'+kind+'"'));
  const pending=view.split('pending = (function()')[1].split('end)(),')[0];
- for(const token of ['notes = pend.notes','items = pend.items','route = pend.route','marks = pend.marks','pieces = pend.pieces']) assert.ok(pending.includes(token));
+ for(const token of ['notes = pend.notes','items = pend.items','route = pend.route']) assert.ok(pending.includes(token));
  assert.doesNotMatch(pending,/judged =|held =|capture = pend\.capture|stairs = pend\.stairs/);
 });
 
