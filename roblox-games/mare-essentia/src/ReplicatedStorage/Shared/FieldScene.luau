@@ -7797,10 +7797,12 @@ function FieldScene.start(opts)
 	hurtStroke.Transparency = 1
 	hurtStroke.Parent = hurtFlash
 	local shakeUntil, shakeAmp = 0, 0
-	local function hurtReact(power: number)
+	local function hurtReact(power: number, contact: string?)
 		hurtStroke.Transparency = 0.76
-		-- [피격음] 낮은 울림을 줄이고 짧고 또렷한 피격음으로 조정한다.
-		sfx("sfx_hit", 0.48, 1.25 + math.random() * 0.12)
+		-- 실제 방어/피격 재질에 맞는 단일 소리. 환경 피해는 기존 몸체 타격음을 유지한다.
+		local pitch = 1.25 + math.random() * 0.12
+		sfx(contact or "sfx_hit", if contact == "sfx_card_armor" then 0.38 else 0.48,
+			if contact == "sfx_card_armor" then 0.96 elseif contact == "sfx_naval_wood" then 0.94 else pitch)
 		shakeUntil, shakeAmp = os.clock() + 0.18, power
 	end
 	table.insert(conns, RunService.RenderStepped:Connect(function(dt)
@@ -9020,7 +9022,7 @@ function FieldScene.start(opts)
 			sfx("sfx_metal_clash", 0.75, 1.20)
 			pulseAt("BLOCK_IMPACT", CFrame.new(impactPos), Color3.fromRGB(239, 206, 130), Color3.fromRGB(255, 245, 194), 7, if visualMobile then 3 else 6)
 		elseif shieldBlocked then
-			sfx("sfx_metal_clash", 0.75, 0.93)
+			sfx("sfx_card_armor", 0.65, 0.93)
 			pulseAt("BLOCK_IMPACT", CFrame.new(impactPos), Color3.fromRGB(155, 194, 224), Color3.fromRGB(255, 230, 161), 7, 5)
 		elseif family == "axe" then
 			-- [도끼 적중] 휘두름 슬래시와 별개로 묵직한 장갑 절삭음을 한 번만 사용한다.
@@ -9427,13 +9429,13 @@ function FieldScene.start(opts)
 			pulseAt("IMPACT_FLASH", CFrame.new(c.pos), Color3.fromRGB(226, 191, 125),
 				Color3.fromRGB(255, 242, 209), 3.2, if visualMobile then 2 else 4)
 			c.model:PivotTo(c.model:GetPivot() * CFrame.Angles(0, math.rad(if c.hp % 2 == 0 then 7 else -8), 0))
-			sfx("sfx_card_chain", 0.24, 1.26)
+			sfx("sfx_creak", 0.30, 1.18)
 			return true
 		end
 		table.remove(crates, idx)
 		c.model:Destroy()
 		burst(c.pos, 18, false)
-		sfx("sfx_hit", 0.5, 1.3)
+		sfx("sfx_naval_wood", 0.50, 1.16)
 		local r = math.random()
 		if r < 0.4 then
 			pl.hp = math.min(pl.maxHp, pl.hp + pl.maxHp * 0.12)
@@ -12186,8 +12188,7 @@ function FieldScene.start(opts)
 					if parried then
 						pl.supportDefense = (pl.supportDefense or 0) + 1
 						say("완벽 방어! 반격 기회")
-						sfx("sfx_metal_clash", 1, 1.1)
-						sfx("sfx_card_ring", 0.7, 1.2)
+						sfx("sfx_metal_clash", 0.82, 1.16)
 						burst(hrp.Position + Vector3.new(0, 2, 0), 30, true)
 						e.ac.stagger = 1.4
 						e.ac.state = "stagger"
@@ -12215,7 +12216,9 @@ function FieldScene.start(opts)
 						end
 						local armedFamily = e.weapon and e.weapon.family or "blade"
 						hurtReact(if e.ac.def.boss then 2 elseif armedFamily == "axe" or armedFamily == "blunt" then 1.45
-							elseif armedFamily == "dagger" then 0.65 else 1)
+							elseif armedFamily == "dagger" then 0.65 else 1,
+							if pl.guarding then "sfx_card_armor" elseif armedFamily == "blade" or armedFamily == "dagger" or armedFamily == "spear" then "sfx_card_blade"
+							elseif armedFamily == "axe" then "sfx_boarding_slash" else "sfx_hit")
 						local sparkColor = if e.throwAsset == "bomb" then Color3.fromRGB(255, 155, 80)
 							elseif armedFamily == "axe" or armedFamily == "blunt" then Color3.fromRGB(252, 183, 91)
 							elseif armedFamily == "spear" then Color3.fromRGB(146, 226, 246)
@@ -12249,7 +12252,7 @@ function FieldScene.start(opts)
 					pulseAt("DODGE_EVASION_PULSE", hrp.CFrame * CFrame.new(0, -2.2, 0),
 						Color3.fromRGB(98, 220, 242), Color3.fromRGB(238, 255, 255), 13, if visualMobile then 5 else 12)
 					afterimage(char, Color3.fromRGB(141, 230, 250), if visualMobile then 2 else 4, 0.055)
-					sfx("sfx_card_ring", 0.44, 1.38)
+					sfx("sfx_skill_evade", 0.44, 1.16)
 					shakeUntil, shakeAmp = now + 0.12, if visualMobile then 0.12 else 0.26
 				end
 			end
