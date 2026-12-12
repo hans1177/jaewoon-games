@@ -16,6 +16,7 @@ local MobileUI = require(script.Parent:WaitForChild("MobileUI"))
 local KnowledgeCards = require(script.Parent:WaitForChild("KnowledgeCards"))
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local JobSkills = require(script.Parent:WaitForChild("JobSkills"))
+local playFieldSupportBodyVFX = require(script.Parent:WaitForChild("FieldSupportBodyVFX")).new(RunService, Vector3, CFrame, Color3, Enum, Instance)
 local MonsterVisual = require(script.Parent:WaitForChild("FieldMonsterVisual"))
 local Weapons = require(script.Parent:WaitForChild("Weapons"))
 local Specialties = require(script.Parent:WaitForChild("Specialties"))
@@ -13145,6 +13146,8 @@ function FieldScene.start(opts)
 			member.status:SetAttribute("FieldSupportMode", if automatic then "automatic" else "ultimate")
 			member.status:SetAttribute("FieldSupportEffect", effect)
 			member.status:SetAttribute("FieldSupportCost", cost)
+			-- Scene-owned body VFX only after the actual support result; it cannot interrupt combat or HUD.
+			pcall(playFieldSupportBodyVFX, folder, ctx.root, member.role, id, visualMobile)
 			-- 실제 패시브/필살 연계 성공 시에만 대사·초상·직업 색상을 표시한다.
 			local tints = {
 				heal = Color3.fromRGB(125, 228, 150), armor = Color3.fromRGB(151, 205, 255),
