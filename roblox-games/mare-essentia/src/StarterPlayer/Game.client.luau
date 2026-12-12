@@ -28295,22 +28295,28 @@ function H.openCabin()
 	dim.BorderSizePixel = 0
 	dim.Active = true
 	dim.Parent = g
+	-- Keep the controls outside the vertical scroll while using the same pointer coordinate space.
+	local inset = game:GetService("GuiService"):GetGuiInset()
+	local safeTop = math.max(0, inset.Y)
+	local viewport = mkBox(g, UDim2.fromOffset(0, safeTop), UDim2.new(1, 0, 1, -safeTop), COLORS.cover)
+	viewport.Name = "CabinSafeViewport"
+	viewport.ClipsDescendants = true
+	local header = mkBox(viewport, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, 0), COLORS.paper)
+	header.Name = "CabinFixedHeader"
+	header.ZIndex = 3
+	corner(header, 6)
 	local root = Instance.new("ScrollingFrame")
 	root.Active = true
 	root.ZIndex = 2
 	root.VerticalScrollBarInset = Enum.ScrollBarInset.Always
-	root.AnchorPoint = Vector2.new(0.5, 0.5)
-	-- Keep the cabin controls below Roblox's own top bar without moving pointer coordinates.
-	local inset = game:GetService("GuiService"):GetGuiInset()
-	local safeTop = math.max(0, inset.Y - 8)
-	root.Position = UDim2.new(0.5, 0, 0.5, math.ceil(safeTop * 0.5))
-	root.Size = UDim2.new(1, 0, 1, -safeTop)
+	root.Name = "CabinScrollBody"
+	root.ClipsDescendants = true
 	root.BackgroundColor3 = COLORS.cover
 	root.BorderSizePixel = 0
 	root.ScrollingDirection = Enum.ScrollingDirection.Y
 	root.ScrollBarThickness = 4
 	root.CanvasSize = UDim2.new()
-	root.Parent = g
+	root.Parent = viewport
 	local selected = H.cabinInitialMember -- 눌러서 고른 동료 id
 	local pendingStation = H.cabinInitialStation
 	local autoPreview = H.cabinInitialAuto == true
@@ -28498,18 +28504,21 @@ function H.openCabin()
 	end)
 
 	build = function()
-		if not g.Parent or not view or not view.ship or not view.companions or root.AbsoluteSize.X <= 0 then
+		if not g.Parent or not view or not view.ship or not view.companions or viewport.AbsoluteSize.X <= 0 or viewport.AbsoluteSize.Y <= 0 then
 			return
 		end
 		for _, ch in root:GetChildren() do
 			ch:Destroy()
 		end
+		for _, ch in header:GetChildren() do
+			if ch:IsA("GuiObject") then ch:Destroy() end
+		end
 		slotFrames = {}
 		local v = view.companions
 		local sh = view.ship
-		local W = root.AbsoluteSize.X
-		local landscape = W > root.AbsoluteSize.Y
-		local compact = landscape and root.AbsoluteSize.Y < 540
+		local W, height = viewport.AbsoluteSize.X, viewport.AbsoluteSize.Y
+		local landscape = W > height
+		local compact = landscape and height < 540
 		local firstLesson = false
 		if guideQuestId == "intro_tavern_2" then
 			for _, quest in (view.quests and view.quests.active) or {} do
@@ -28519,9 +28528,12 @@ function H.openCabin()
 				for _,q in (view.quests and view.quests.available) or {} do if q.id==guideQuestId then firstLesson=true; break end end
 			end
 		end
-		local boxSecondRow = compact and W < 525 and not firstLesson
+		local boxSecondRow = compact and W < 435 and not firstLesson
 		local headerHeight = if compact then (if boxSecondRow then 100 else 57) else 110
-		local mapY = headerHeight + 16 + (if firstLesson then 52 else 0)
+		local headerBlockH = headerHeight + (if firstLesson then 52 else 0)
+		local bodyTop, mapY = headerBlockH + 12, 4
+		header.Size = UDim2.new(1, -16, 0, headerBlockH)
+		root.Position, root.Size = UDim2.fromOffset(0, bodyTop), UDim2.new(1, 0, 1, -bodyTop)
 		root.ScrollingEnabled = not (drag and drag.armed and (drag.moved or drag.input.UserInputType == Enum.UserInputType.Touch))
 		local jobs = require(Shared:WaitForChild("JobSkills"))
 		local members, currentSeats, currentSeatIds, supportOrder = {}, {}, {}, {}
@@ -28558,13 +28570,12 @@ function H.openCabin()
 		local preview = if autoPreview and recommendation then recommendation.changes else nil
 
 		-- 윗줄
-		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, headerHeight + (if firstLesson then 52 else 0)), COLORS.paper)
-		corner(top, 6)
+		local top = header
 		local title = mkLabel(top, "선장실 · " .. sh.name, 19, Color3.fromRGB(50, 36, 24), true)
 		title.Position = UDim2.fromOffset(12, 6)
 		local titleInset = if compact and not boxSecondRow and not firstLesson then -296 else -184
 		title.Size = UDim2.new(1, titleInset, 0, 24)
-		title.AutomaticSize = Enum.AutomaticSize.None
+		title.AutomaticSize, title.TextTruncate = Enum.AutomaticSize.None, Enum.TextTruncate.AtEnd
 		local hint = mkLabel(top, string.format("배치 %d/%d · 적합 %d", filled, #v.stations, matched), 13, Color3.fromRGB(90, 70, 50), true)
 		hint.Position = UDim2.fromOffset(12, 32)
 		hint.Size = UDim2.new(1, titleInset, 0, 20)
@@ -28581,8 +28592,7 @@ function H.openCabin()
 		closeBtn.Position = UDim2.new(1, -8, 0, 29)
 		local function goCardBox() close(); H.openShipShop("gear") end
 		local actions = {
-			{ "해도 탁자", function() close(); openTab("quest") end },
-			{ "내 이야기", function() close(); if H.openStoryBook then H.openStoryBook() end end },
+			{ "이야기", function() close(); H.openCardAcquisition() end },
 			{ "동료 대화", function() H.openCabinTalk() end },
 		}
 		if not compact then
@@ -28617,15 +28627,24 @@ function H.openCabin()
 		-- 큰 배 그림 하나가 유일한 직책판이다. 보직 좌표는 화면이 아니라 원본 그림의 좌표다.
 		local data = require(Shared:WaitForChild("CabinStations"))
 		local shipDef = ShipsData.Ships[sh.id] or {}
-		local points = data.posts(shipDef)
+		local asset = if not shipDef.steam and not shipDef.rowed and (sh.id == "caravel" or sh.id == "galleon" or sh.id == "fluyt" or sh.id == "frigate") then AssetIds["CardArt/ui_cabin_broadside"] else nil
+		local points = data.posts(shipDef, asset ~= nil)
 		local deckColor, seamColor = Color3.fromRGB(12, 29, 42), Color3.fromRGB(168, 124, 68)
-		local mapW = math.max(196, math.floor(W - 20))
-		local artW = math.floor(mapW * 0.94)
-		local artH = math.round(artW * 9 / 16) -- the registered cutaway is 1024 × 576
-		local artX = math.floor((mapW - artW) * 0.5)
-		local boardTitleH, unassignedH = 29, 78
+		local mapW = math.max(1, math.floor(W - 20))
+		local sideRoster = landscape and W >= 435
+		local railW = if sideRoster then math.clamp(math.floor(W * 0.18), 86, 168) else 0
+		local railGap = if sideRoster then 12 else 0
+		local boardTitleH, unassignedH, footerH = 27, (if sideRoster then 0 else 78), 34
 		local artY = boardTitleH + unassignedH
-		local mapH = artY + artH + 48
+		local widthBudget = math.max(1, mapW - 20 - railW - railGap)
+		-- Prefer one whole view; on unusually short screens retain readable crew targets and let the body scroll.
+		local heightBudget = height - bodyTop - mapY - artY - footerH - 6
+		local artW = math.min(widthBudget, math.max(if landscape then 390 else math.min(360, widthBudget), math.floor(heightBudget * 16 / 9)))
+		local artH = math.round(artW * 9 / 16) -- exact aspect of the registered 1024 × 576 cutaway
+		local groupW = railW + railGap + artW
+		local groupX = math.floor((mapW - groupW) * 0.5)
+		local artX = groupX + railW + railGap
+		local mapH = artY + artH + footerH
 		local map = mkBox(root, UDim2.fromOffset(8, mapY), UDim2.fromOffset(mapW, mapH), deckColor)
 		map.Name = "CabinSideBlueprint"
 		corner(map, 9)
@@ -28634,7 +28653,7 @@ function H.openCabin()
 		border.Color, border.Thickness = seamColor, 1.3
 		border.Parent = map
 		local boardTitle = mkLabel(map, "선내 직책 배치", 16, COLORS.gold, true)
-		boardTitle.Position, boardTitle.Size = UDim2.fromOffset(artX, 4), UDim2.fromOffset(artW, 24)
+		boardTitle.Position, boardTitle.Size = UDim2.fromOffset(groupX, 2), UDim2.fromOffset(groupW, 24)
 		boardTitle.AutomaticSize = Enum.AutomaticSize.None
 		boardTitle.ZIndex = map.ZIndex + 2
 		local canvas = mkBox(map, UDim2.fromOffset(artX, artY), UDim2.fromOffset(artW, artH), Color3.fromRGB(9, 24, 36))
@@ -28642,7 +28661,6 @@ function H.openCabin()
 		canvas.ClipsDescendants = true
 		corner(canvas, 8)
 		canvas.ZIndex = map.ZIndex + 1
-		local asset = if not shipDef.steam and not shipDef.rowed and (sh.id == "caravel" or sh.id == "galleon" or sh.id == "fluyt" or sh.id == "frigate") then AssetIds["CardArt/ui_cabin_broadside"] else nil
 		if asset then
 			local image = Instance.new("ImageLabel")
 			image.Name = "BroadsideArt"
@@ -28748,25 +28766,35 @@ function H.openCabin()
 		for _, c in v.list do
 			if c.joined and not currentSeats[c.id] then table.insert(crew, c) end
 		end
-		local roster = mkBox(map, UDim2.fromOffset(artX, boardTitleH), UDim2.fromOffset(artW, unassignedH - 5), Color3.fromRGB(18, 37, 50))
+		local rosterW, rosterH = if sideRoster then railW else artW, if sideRoster then artH else unassignedH - 5
+		local roster = mkBox(map, UDim2.fromOffset(groupX, boardTitleH), UDim2.fromOffset(rosterW, rosterH), Color3.fromRGB(18, 37, 50))
 		roster.Name = "CabinCompanionRoster"
 		roster.ZIndex = map.ZIndex + 2
 		corner(roster, 6)
 		local rosterTile, rosterGap = 66, 6
-		local perPage = math.max(1, math.floor((artW - 90) / (rosterTile + rosterGap)))
+		local columns = if sideRoster then math.max(1, math.floor((railW - 10) / (rosterTile + rosterGap)))
+			else math.max(1, math.floor((artW - 90) / (rosterTile + rosterGap)))
+		local rows = if sideRoster then math.max(1, math.floor((rosterH - 70) / 70)) else 1
+		local perPage = columns * rows
 		local pages = math.max(1, math.ceil(#crew / perPage))
 		rosterPage = math.clamp(rosterPage, 1, pages)
 		if #crew == 0 then
-			caption(roster, if filled == 0 then "함께하는 동료가 없어요. 주점에서 동료를 만나 보세요." else "미배치 동료 없음",
+			local empty = caption(roster, if filled == 0 then "함께하는 동료가 없어요. 주점에서 동료를 만나 보세요." else "미배치 동료 없음",
 				13, COLORS.text, UDim2.fromOffset(6, 6), UDim2.new(1, -12, 1, -12))
+			empty.TextWrapped = sideRoster
 		else
-			local prompt = caption(roster, "미배치", 13, COLORS.gold, UDim2.fromOffset(3, 4), UDim2.fromOffset(46, 64))
+			local prompt = caption(roster, "미배치", 13, COLORS.gold,
+				if sideRoster then UDim2.fromOffset(0, 3) else UDim2.fromOffset(3, 4),
+				if sideRoster then UDim2.new(1, 0, 0, 21) else UDim2.fromOffset(46, 64))
 			prompt.Name = "CabinDragPrompt"
 		end
+		local rosterX = if sideRoster then math.floor((rosterW - columns * (rosterTile + rosterGap) + rosterGap) * 0.5) else 52
 		for i = 1, perPage do
 			local member = crew[(rosterPage - 1) * perPage + i]
 			if not member then break end
-			local tile, rim = token(roster, "CabinCompanion_" .. member.id, 52 + (i - 1) * (rosterTile + rosterGap), 4, rosterTile, 64,
+			local x, y = rosterX + (i - 1) % columns * (rosterTile + rosterGap),
+				(if sideRoster then 28 else 4) + math.floor((i - 1) / columns) * 70
+			local tile, rim = token(roster, "CabinCompanion_" .. member.id, x, y, rosterTile, 64,
 				if selected == member.id then Color3.fromRGB(107, 74, 36) else deckColor)
 			if selected == member.id then rim.Color, rim.Thickness = COLORS.gold, 2 end
 			tile:SetAttribute("FieldSupportOrder", supportOrder[member.id] or 0)
@@ -28781,13 +28809,13 @@ function H.openCabin()
 				build()
 			end, true)
 			more.Name = "CabinNextPortraitPage"
-			more.Position, more.ZIndex = UDim2.new(1, -47, 0, 13), roster.ZIndex + 4
+			more.Position, more.ZIndex = if sideRoster then UDim2.new(0.5, -22, 1, -47) else UDim2.new(1, -47, 0, 13), roster.ZIndex + 4
 		end
 
-		-- 작은 화면에서만 보직 카드가 겹치지 않도록 가장 가까운 빈 오프셋으로 옮긴다.
-		-- 원래 배 위의 고정된 좌표는 금빛 점과 짧은 선으로 남긴다.
-		local tileW = math.clamp(math.floor(artW * 0.118), 46, 104)
-		local tileH = math.clamp(math.floor(artW * 0.093), 46, 76)
+		-- The authored cutaway posts have their own clear space, even on a narrow viewport.
+		-- Only custom model schematics may move a tile away from its approximate marker.
+		local tileW = math.min(math.clamp(math.floor(artW * 0.118), 46, 104), math.max(1, math.floor(artW * 0.16)))
+		local tileH = math.min(math.clamp(math.floor(artW * 0.093), 46, 76), math.max(1, math.floor(artH * 0.21)))
 		local used = {}
 		local function tileAt(ax, ay)
 			local idealX, idealY = math.round(ax - tileW * 0.5), math.round(ay - tileH * 0.5)
@@ -28839,7 +28867,9 @@ function H.openCabin()
 		for i, st in v.stations do
 			local pt = points[st.id] or { 0.2 + 0.12 * (i - 1), 0.65, st.name }
 			local ax, ay = math.round(pt[1] * artW), math.round(pt[2] * artH)
-			local p = tileAt(ax, ay)
+			local fixed = asset ~= nil and points[st.id] ~= nil
+			local p = if fixed then Vector2.new(math.round(ax - tileW * 0.5), math.round(ay - tileH * 0.5)) else tileAt(ax, ay)
+			if fixed then table.insert(used, p) end
 			anchor(ax, ay, p)
 			local member = st.seatId and members[st.seatId]
 			local fits = selectedMember ~= nil and selectedMember.bestSeat == st.name
@@ -28876,7 +28906,7 @@ function H.openCabin()
 			elseif pendingStation then "배치할 동료 초상화를 누르세요"
 			else "초상을 길게 눌러 끌거나, 초상과 자리를 차례로 누르세요"
 		if location then footer ..= " · " .. location end
-		caption(map, footer, if compact then 12 else 13, COLORS.text, UDim2.fromOffset(artX, artY + artH + 7), UDim2.fromOffset(artW, 36))
+		caption(map, footer, if compact then 12 else 13, COLORS.text, UDim2.fromOffset(groupX, artY + artH + 3), UDim2.fromOffset(groupW, footerH - 4))
 		local summaryY = mapY + mapH + 8
 		recommendationY = summaryY
 		if compact then
@@ -29025,7 +29055,7 @@ function H.openCabin()
 			details.Position, details.Size = UDim2.fromOffset(10, 103), UDim2.new(1, -20, 0, 45)
 			details.AutomaticSize, details.TextWrapped = Enum.AutomaticSize.None, true
 		end
-		root.CanvasSize = UDim2.fromOffset(0, bodyY + shipHeight + 8)
+		root.CanvasSize = UDim2.fromOffset(0, bodyY + shipHeight + 14)
 		if revealRecommendation then
 			revealRecommendation = false
 			task.defer(function()
@@ -29033,11 +29063,7 @@ function H.openCabin()
 			end)
 		end
 	end
-	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		if root.AbsoluteSize.X > 0 then
-			build()
-		end
-	end)
+	viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(build)
 	H.cabinRefresh = build
 	build()
 end
