@@ -1,5 +1,5 @@
 --!nonstrict
--- 지역별 학자 입문 편지. 고유 보유 지식만 제안 기준이며, 읽기·수락·실제 연구를 분리한다.
+-- 지역별 학자 입문 편지. 고유 보유 지식만 제안 기준이며, 자동 개시와 실제 연구 완료를 분리한다.
 return function(D, S)
 	local M = { handlers = {} }
 	local NEED_CARDS = { basic = 4, study = 8, master = 12 }
@@ -121,7 +121,7 @@ return function(D, S)
 		for id, letter in list do
 			local route = byId[id]
 			local card = route and route.person and D.Cards.ById[route.person]
-			if letter.accepted == true and card and not state.discovered[card.id] and completed(state, route)
+			if letter.started == true and card and not state.discovered[card.id] and completed(state, route)
 				and card.meta and card.meta.kind == "person" and card.meta.personId == route.scholar.id then
 				-- 인물 지식만 기록한다. 새 코인·명성·경험치·전투 카드 지급은 없다.
 				state.discovered[card.id] = true
@@ -140,7 +140,7 @@ return function(D, S)
 			if letter.day >= state.day then return nil end
 		end
 		local year = S.State.year(state)
-		local tally, best, bestCount = {}, nil, 0
+		local tally, eligible = {}, {}
 		for _, route in allRoutes do
 			local sc = route.scholar
 			if list[route.id] or completed(state, route) or not availableInYear(route, year) or not priorStudy(state, route) then continue end
@@ -149,15 +149,26 @@ return function(D, S)
 				count = disciplineOwned(state, route.disc)
 				tally[route.disc] = count
 			end
-			if count >= NEED_CARDS[route.tier] and (not best or count > bestCount or (count == bestCount and route.id < best.id)) then
-				best, bestCount = route, count
-			end
+			if count >= NEED_CARDS[route.tier] then table.insert(eligible, { route = route, count = count }) end
 		end
-		if not best then return nil end
-		local sc = best.scholar
-		list[best.id] = { day = state.day, cards = bestCount, first = next(list) == nil }
-		state._scholarMailDirty = true
-		return sc.name .. "에게서 연구 의뢰 편지가 왔어요."
+		table.sort(eligible, function(a, b)
+			if a.count ~= b.count then return a.count > b.count end
+			return a.route.id < b.route.id
+		end)
+		for _, row in eligible do
+			local route = row.route
+			local quest = route.completionQuest
+			-- 상위 기존 의뢰는 원본 수락 성공과 서신 기록을 같은 서버 턴에 처리한다.
+			-- 진행 한도 또는 원래 조건 때문에 못 받으면 서신을 만들지 않고 다른 후보를 살핀다.
+			if quest and not state.quests.active[quest.id] then
+				local accepted = S.Quest.handlers.Accept(state, { questId = quest.id })
+				if not accepted then continue end
+			end
+			list[route.id] = { day = state.day, cards = row.count, first = next(list) == nil, started = true }
+			state._scholarMailDirty = true
+			return route.scholar.name .. "의 연구 의뢰가 시작됐어요. 우편에 연구 안내가 도착했습니다."
+		end
+		return nil
 	end
 
 	function M.firstUnread(state)
@@ -175,17 +186,33 @@ return function(D, S)
 		return true, ""
 	end
 
-	function M.handlers.AcceptScholarIntro(state, payload)
+	-- 아직 보지 않은 시작 장면을 기존 퀘스트 큐에 인계한다. 같은 저장으로 재접속해도 완료된 장면은 재생하지 않는다.
+	function M.queueScenes(state)
+		if state.pendingBattle or state.pendingScene or (state.intro and not (state.intro.name and state.intro.companion and state.intro.portrait)) then return end
+		state._scholarScenesSent = state._scholarScenesSent or {}
+		local chosen
+		for id, letter in records(state) do
+			if byId[id] and letter.started == true and not letter.sceneSeen and not state._scholarScenesSent[id]
+				and (not chosen or letter.day < records(state)[chosen].day or (letter.day == records(state)[chosen].day and id < chosen)) then
+				chosen = id
+			end
+		end
+		if not chosen then return end
+		local route = byId[chosen]
+		state._scholarScenesSent[chosen] = true
+		state._scenes = state._scenes or {}
+		table.insert(state._scenes, { kind = "start", scholarMail = chosen, name = route.study, npc = route.scholar.name, portId = route.port.id,
+			text = route.body, summary = route.port.name .. "의 " .. route.scholar.name .. " 연구 기록을 확인한다." })
+	end
+
+	function M.handlers.ScholarResearchSceneSeen(state, payload)
 		local id = type(payload) == "table" and payload.id
-		local route = byId[id]
-		local letter = route and records(state)[id]
-		if not letter or letter.read ~= true then return false, "받은 학자 서신을 먼저 읽어 주세요." end
-		if letter.accepted == true then return false, "이미 수락한 연구 의뢰예요." end
-		if not availableInYear(route, S.State.year(state)) then return false, "이 학자의 활동 기간이 끝났어요." end
-		if disciplineOwned(state, route.disc) < NEED_CARDS[route.tier] or not priorStudy(state, route) then return false, "해당 학문의 보유 카드와 선행 조사 기록이 부족해요." end
-		if completed(state, route) then return false, "이미 완료한 연구예요." end
-		letter.accepted = true
-		return true, "연구 의뢰를 수락했어요. " .. route.port.name .. "에서 이 학문의 지식을 보고해 주세요."
+		local letter = byId[id] and records(state)[id]
+		if not letter or letter.started ~= true or not (state._scholarScenesSent and state._scholarScenesSent[id]) then
+			return false, "시작한 연구 이야기 기록이 없어요."
+		end
+		letter.sceneSeen = true
+		return true, ""
 	end
 
 	function M.documents(state)
@@ -196,7 +223,7 @@ return function(D, S)
 			local sc = route.scholar
 			local discipline = D.KnowledgeTree.DisciplineById[route.disc]
 			local card = route.target and D.Cards.ById[route.target]
-			local accepted = letter.accepted == true
+			local accepted = letter.started == true
 			local _, hasReport = disciplineOwned(state, route.disc)
 			local done = completed(state, route)
 			local current = availableInYear(route, S.State.year(state))
@@ -206,7 +233,7 @@ return function(D, S)
 				from = sc.name, text = route.body, system = true, coins = 0,
 				document = { kind = "scholar", id = id, portId = route.port.id, portName = route.port.name,
 					country = route.port.country, subject = "연구 의뢰 · " .. route.study, discipline = discipline.name,
-					tier = route.tier, mentorId = sc.id, cards = letter.cards, need = NEED_CARDS[route.tier], read = letter.read == true, accepted = accepted, completed = done,
+					tier = route.tier, mentorId = sc.id, cards = letter.cards, need = NEED_CARDS[route.tier], read = letter.read == true, started = accepted, completed = done,
 					here = here, current = current, studyAvailable = studyAvailable, visitFame = sc.minFame,
 					visitReady = here and not state.scholarsMet[sc.id] and state.fame >= sc.minFame,
 					fromYear = sc.fromYear, toYear = sc.toYear, questId = route.quest, targetCardId = route.target,

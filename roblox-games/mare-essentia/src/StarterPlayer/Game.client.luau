@@ -11203,7 +11203,7 @@ function H.renderSystemMail(documents)
 			if d.kind == "scholar" then
 				local tier = if d.tier == "master" then "상위" elseif d.tier == "study" then "심화" else "입문"
 				caption ..= string.format(" · %s / %s\n보유 %d장 · 필요 %d장 · %s", tier, d.discipline, d.cards, d.need,
-					if d.completed then "연구 완료" elseif d.accepted then "수락함" elseif d.read then "읽음" else "새 편지")
+					if d.completed then "연구 완료" elseif d.started then "진행 중" elseif d.read then "읽음" else "새 편지")
 			end
 			return mkRow(content, d.subject, caption, { { text = if d.read then "다시 읽기" else "문서 열기", color = COLORS.blue,
 				onClick = function() H.mailDocumentActions[d.kind](d) end } }, 100)
@@ -11213,30 +11213,17 @@ function H.renderSystemMail(documents)
 			local function button(label, action)
 				add(function() return mkButton(content, label, COLORS.gold, UDim2.new(1, -6, 0, 48), action, true) end)
 			end
-			if not d.completed and not d.accepted then
-				if d.current then
-					button("연구 의뢰 수락", function() call("AcceptScholarIntro", { id = d.id }) end)
-				else
-					add(function() return mkLabel(content, string.format("학자가 활동한 %d~%d년이 지났어요.", d.fromYear, d.toYear), 16, INK_SOFT, false) end)
-				end
-			elseif not d.completed then
+			if d.started and not d.completed then
 				if not d.here then
 					button(d.portName .. " 항해 지도", function()
 						H.selectedMapPort, H.selectedChart, H.showChartPicker = d.portId, nil, false
 						openTab("map", "chart")
 					end)
 				elseif d.tier == "master" then
-					if not d.questActive then
-						button("기존 상위 연구 의뢰 받기", function()
-							local result = call("Accept", { questId = d.questId })
-							if result and result.ok then openTab("quest", nil, nil, "active", true) end
-						end)
-					else
-						button("진행 중인 연구 의뢰 보기", function()
-							H.questDetailId = d.questId
-							openTab("quest", nil, nil, "active", true)
-						end)
-					end
+					button("진행 중인 연구 의뢰 보기", function()
+						H.questDetailId = d.questId
+						openTab("quest", nil, nil, "active", true)
+					end)
 				elseif (not d.hasReport or d.targetFound) and d.studyAvailable then
 					button(if d.targetFound then "연구 결과 보고" else d.discipline .. " 지식 보고", function()
 						call("ReportKnowledge", { scholarId = d.mentorId })
@@ -15743,6 +15730,10 @@ do
 				while #pending > 0 do
 					-- 출항 전 사건은 완료하고, 바다·전투 중 사건은 뒤로 미룬다.
 					while inField or (sceneHold and not departureEventPhase) or workspace:GetAttribute("VoyageActive")
+						or (pending[1].scholarMail and (newGameMode or H.titleMenuOpen or H.openingPending or H.startupIntroLock
+							or H.questResultQueueRunning or player.PlayerGui:FindFirstChild("IntroDialog", true)
+							or player.PlayerGui:FindFirstChild("IntroWindow", true)
+							or player.PlayerGui:FindFirstChild("DeckBuilder") or player.PlayerGui:FindFirstChild("CardBattle")))
 						or H.sceneBusy or player.PlayerGui:FindFirstChild("StoryScene", true)
 						or player.PlayerGui:FindFirstChild("WonderScene", true)
 						or player.PlayerGui:FindFirstChild("QuestResult") or player.PlayerGui:FindFirstChild("QuestTalk")
@@ -15757,13 +15748,16 @@ do
 					local ok, err = pcall(playStory, {
 						id = "quest_" .. tostring(sc.name), title = tostring(sc.name),
 						questId = sc.questId, scenePhase = sc.kind,
-						chapter = if isChron then string.format("%d년 · 역사의 현장", sc.year or 0) elseif sc.starter then "신임 선장 입문 의뢰" elseif isStart then "새 이야기" elseif isTurning then "이야기의 전환점" else "이야기의 끝",
-						npc = if sc.npc then tostring(sc.npc) elseif isChron then "학자" elseif isStart then "의뢰인" else "일지", art = if isChron then tostring(sc.art or "library") else "tavern",
+						chapter = if sc.scholarMail then "학자 연구 의뢰" elseif isChron then string.format("%d년 · 역사의 현장", sc.year or 0) elseif sc.starter then "신임 선장 입문 의뢰" elseif isStart then "새 이야기" elseif isTurning then "이야기의 전환점" else "이야기의 끝",
+						npc = if sc.npc then tostring(sc.npc) elseif isChron then "학자" elseif isStart then "의뢰인" else "일지", art = if sc.scholarMail then "library" elseif isChron then tostring(sc.art or "library") else "tavern",
 						-- [연출씬] 목적지 항로·분위기·길이·수락 도장
 						portId = sc.portId, mood = sc.mood, long = sc.long == true, questKind = sc.kind,
 						lines = if isChron then sc.lines else sentences(tostring(sc.text or "")),
 						choices = { { text = if firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "의뢰 확인" elseif isTurning then "계속" else "일지에 기록", index = 1 } },
 						submit = function()
+							if sc.scholarMail then
+								task.defer(function() call("ScholarResearchSceneSeen", { id = sc.scholarMail }) end)
+							end
 							if isStart and not firstStation and type(sc.questId) == "string" then
 								acceptedQuestId, acceptedFromTab = sc.questId, currentTab
 							end

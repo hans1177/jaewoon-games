@@ -199,7 +199,7 @@ return function(D, S)
 		end
 
 		if S.ScholarMail and S.ScholarMail.firstUnread(state) then
-			add("g_scholar_mail", 110, "guide", "학자가 첫 연구 의뢰를 편지로 보냈어요. 읽고 직접 수락한 뒤, 편지에 적힌 항구에서 학자를 만나세요.", "market", "연구 서신", true)
+			add("g_scholar_mail", 110, "guide", "학자가 첫 연구 의뢰를 편지로 보냈어요. 연구는 이미 시작됐어요. 편지에서 내용을 읽고 적힌 항구의 학자를 만나세요.", "market", "연구 서신", true)
 		end
 
 		-- 초반 안내: 아직 안 끝난 첫 단계 하나만 보여 준다 (하루 120일 안에서만)

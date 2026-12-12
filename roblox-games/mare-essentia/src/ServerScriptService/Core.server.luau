@@ -677,6 +677,7 @@ local function reply(state, ok, message)
 		local news = S.World.tick(state)
 		local scholarMail = S.ScholarMail.tick(state)
 		if scholarMail then table.insert(news, scholarMail) end
+		S.ScholarMail.queueScenes(state)
 		for _, m in S.Diplomacy.tick(state) do
 			table.insert(news, m)
 		end
