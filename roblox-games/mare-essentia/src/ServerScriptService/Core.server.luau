@@ -740,22 +740,27 @@ local function onInvoke(player, action, payload)
 	if action == "EquipWardrobe" then
 		-- Own cosmetics only. Never call the normal action reward hook, the
 		-- market, gear, checkout or any entitlement grant from this route.
+		local function wardrobeReply(success, message)
+			-- The general reply() advances markets, diplomacy and pending scenes.
+			-- A wearable operation returns only the owner-safe cosmetic snapshot.
+			return { ok = success, message = message, wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe) }
+		end
 		local id = type(payload) == "table" and payload.id or nil
 		local ok, reason = D.MareWardrobe.requireOwned(state.wardrobe, id, D.AssetIds)
-		if not ok then return reply(state, false, reason) end
+		if not ok then return wardrobeReply(false, reason) end
 		local before = state.wardrobe and state.wardrobe.equipped or nil
 		local desired = if id == "default" then nil else id
-		if desired and not player.Character then return reply(state, false, "선장이 나타난 뒤 다시 입어 주세요.") end
+		if desired and not player.Character then return wardrobeReply(false, "선장이 나타난 뒤 다시 입어 주세요.") end
 		state.wardrobe = state.wardrobe or { owned = {} }
 		state.wardrobe.equipped = desired
 		local fitted = pcall(applyCaptainAppearance, player, player.Character, true)
 		if desired and (not fitted or not player.Character or player.Character:GetAttribute("MareWardrobeEquipped") ~= desired) then
 			state.wardrobe.equipped = before
 			if player.Character then task.defer(applyCaptainAppearance, player, player.Character) end
-			return reply(state, false, "등록 의상이 아직 이 선장에게 준비되지 않았어요.")
+			return wardrobeReply(false, "등록 의상이 아직 이 선장에게 준비되지 않았어요.")
 		end
 		if before ~= desired then session.dirty = true end
-		return reply(state, true, if desired then "의상을 입었어요." else "기본 선장 의상으로 돌아갔어요.")
+		return wardrobeReply(true, if desired then "의상을 입었어요." else "기본 선장 의상으로 돌아갔어요.")
 	end
 	S.Room.sync(state)
 
