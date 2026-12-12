@@ -1,7 +1,30 @@
 --!strict
 -- CardTheme.luau
 -- 카드 전투와 보관함에서 공유하는 재질 색. 카드 지역색과 희귀도는 각 화면에서 표시한다.
+local shortSpecial: {[string]: {string}} = {
+	clear = {"날씨 제거", "Clear weather"}, wind = {"날씨 제거 · 1장 뽑기", "Clear weather · draw 1"},
+	horn = {"가장 강한 내 줄 ×2", "Best allied row ×2"}, weather = {"해당 열 일반 카드 1점", "Matching non-heroes to 1"},
+	scorch = {"가장 강한 비영웅 제거", "Remove strongest non-heroes"},
+	decoy = {"약한 내 카드 1장 회수", "Return a weak allied card"},
+}
+local function cardLine(card: any, lane: string?, power: number?, english: boolean?): string
+	local short = card.special and shortSpecial[card.special]
+	if short then return short[if english then 2 else 1] end
+	if card.special then return if english then "Tactic · see effect" else "전술 · 효과 보기" end
+	local row = if lane == "melee" then (if english then "Front" else "전열")
+		elseif lane == "ranged" then (if english then "Rear" else "후열")
+		else (if english then "Unit" else "부대")
+	if power == nil then return row end
+	return row .. " · " .. tostring(power) .. (if english then " pts" else "점")
+end
+local function collectionColumns(width: number): number
+	if width >= 452 then return 4 elseif width >= 330 then return 3 elseif width >= 220 then return 2 end
+	return 1
+end
+
 return {
+	cardLine = cardLine,
+	collectionColumns = collectionColumns,
 	cardRatio = 7 / 10,
 	artHeight = 0.74,
 	regionFrames = {

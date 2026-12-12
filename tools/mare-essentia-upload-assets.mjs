@@ -3275,7 +3275,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       // 실패 원본을 재업로드하지 않고 승인된 기존 PNG/JPG로 Image 자산을 발급한다.
       assetType: image ? 'Image' : 'Model',
       license: (reviewedDropboxImage || ownerOriginalBoss) ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || f === 'field_london_fields.glb'))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
-        : kind === 'Menu' && ['parchment_grain.png', 'leather_grain.png', 'naval_skill.png', 'naval_fire.png', 'naval_speed.png', 'field_attack.png', 'field_dodge.png', 'field_weapon.png', 'ui_icon_card_battle_1.png', 'ui_icon_card_battle_2.png', 'ui_frame_leader.png'].includes(f) ? 'PROJECT_ORIGINAL_ART'
+        : kind === 'Menu' && ['parchment_grain.png', 'leather_grain.png', 'naval_skill.png', 'naval_fire.png', 'naval_speed.png', 'field_attack.png', 'field_dodge.png', 'field_weapon.png', 'field_ultimate.png', 'ui_icon_card_battle_1.png', 'ui_icon_card_battle_2.png', 'ui_frame_leader.png'].includes(f) ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && f.startsWith('vfx_') ? 'CC0-1.0'
         : kind === 'Portraits' && f.startsWith('scholar_') ? 'PUBLIC-DOMAIN'
         : kind === 'Portraits' && f === 'heroes.jpg' ? 'PUBLIC_DOMAIN_AND_ORIGINAL'
@@ -3809,7 +3809,7 @@ async function registerPlannedItem(item) {
           : item.kind === 'Portraits' && item.name.startsWith('scholar_') ? 'Public-domain historical portrait from Wikimedia Commons (license verified by fetch_commons.py); see assets/portraits/portraits-report.json'
           : item.kind === 'Portraits' ? 'Original NPC dialogue portrait for Mare Essentia at owner request; see assets/SOURCES.md'
           : item.kind === 'Menu' && ['naval_skill', 'naval_fire', 'naval_speed'].includes(item.name) ? 'Original transparent nautical combat control art for Mare Essentia; generated in ChatGPT, source and SHA-256 in assets/SOURCES.md'
-          : item.kind === 'Menu' && ['field_attack', 'field_dodge', 'field_weapon'].includes(item.name) ? 'Original transparent ground combat circular control art for Mare Essentia; approved SHA-256 and source in assets/SOURCES.md' 
+          : item.kind === 'Menu' && ['field_attack', 'field_dodge', 'field_weapon', 'field_ultimate'].includes(item.name) ? 'Original transparent ground combat circular control art for Mare Essentia; approved SHA-256 and source in assets/SOURCES.md' 
           : item.kind === 'Menu' && item.name === 'ui_frame_leader' ? 'Original transparent bronze leader card frame for Mare Essentia'
           : item.kind === 'Menu' && ['ui_icon_card_battle_1', 'ui_icon_card_battle_2'].includes(item.name) ? 'Original Mare Essentia card battle icon sheet; transparent layout derived from project artwork'
           : item.kind === 'Menu' && item.license === 'PROJECT_ORIGINAL_ART' ? 'Original aged parchment and embossed leather texture rendered for Mare Essentia book UI; approved hash in assets/APPROVED_IMAGES.json'
@@ -3824,8 +3824,9 @@ async function registerPlannedItem(item) {
         ? item.captainSource ? 'Original Mare Essentia game visual source, not an avatar wearable; exact source recorded in project manifest' : 'Original 3D model for Mare Essentia; source, license, and SHA-256 in assets/' + item.kind.toLowerCase() + '/' + item.name + item.ext + '.license.json'
         : 'CC0 model for Mare Essentia (' + item.kind + '); see assets/SOURCES.md',
       creationContext: {creator: {userId: Number(creatorId)}, ...((item.captainSource || item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload
+        || (item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance')
         || (item.kind === 'Goods' && CLOSED_STORAGE_ICONS.has(item.name + item.ext))
-        || (item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance')) ? {expectedPrice: 0} : {})},
+        || (item.kind === 'Naval' && ['galleon-silhouette-v1', 'manila_galleon-silhouette-v1'].includes(item.name))) ? {expectedPrice: 0} : {})},
     }));
     form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : 'model/fbx'}), item.name + uploadExt);
     if (item.refined && !item.resume) {

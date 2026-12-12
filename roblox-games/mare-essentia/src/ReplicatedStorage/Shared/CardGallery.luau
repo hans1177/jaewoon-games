@@ -415,6 +415,16 @@ function Gallery.build(parent, ctx, order)
 	gl.CellPadding = UDim2.fromOffset(8, 8)
 	gl.SortOrder = Enum.SortOrder.LayoutOrder
 	gl.Parent = grid
+	local function layoutLargeCards()
+		local width = grid.AbsoluteSize.X
+		if width < 1 then return end
+		local cols = CardTheme.collectionColumns(width)
+		local cell = math.max(1, math.min(175, math.floor((width - (cols - 1) * 8) / cols)))
+		gl.FillDirectionMaxCells = cols
+		gl.CellSize = UDim2.fromOffset(cell, math.floor(cell / CardTheme.cardRatio))
+	end
+	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutLargeCards)
+	layoutLargeCards()
 
 	local renderedCount = 0
 	local renderedFilter = nil
@@ -474,15 +484,15 @@ function Gallery.build(parent, ctx, order)
 						border.Image = "rbxassetid://" .. tostring(frameId)
 						border.Parent = tile
 					end
-					local nm = newLabel(tile, if owned > 0 then d.name else "???", 13, Color3.fromRGB(255, 237, 188), true)
+					local nm = newLabel(tile, if owned > 0 then d.name else "???", 16, Color3.fromRGB(255, 237, 188), true)
 					nm.Position = UDim2.new(0, 5, CardTheme.artHeight, 0)
 					nm.Size = UDim2.new(1, -10, 1 - CardTheme.artHeight, -4)
 					nm.BackgroundColor3 = CardTheme.leather
 					nm.BackgroundTransparency = 0.12
 					nm.TextScaled = true
 					local lim = Instance.new("UITextSizeConstraint")
-					lim.MaxTextSize = 14
-					lim.MinTextSize = 8
+					lim.MaxTextSize = 18
+					lim.MinTextSize = 12
 					lim.Parent = nm
 					if owned > 0 then
 						local badge = newLabel(tile, tostring(if ctx.BC.Specials[id] then "★" else d.power + tier - 1), 15, Color3.fromRGB(255, 232, 170), true)

@@ -1708,6 +1708,9 @@ Kenney Pirate Kit CC0-1.0 원본을 기존 저장소 Git 바이너리에서 **�
 | `Menu/field_attack` | `assets/icons/field_attack.png` | `3a49dddb976f67a4c0e60d2ab1a0fbc8908430244ce2675276c217df6494af9c` | 512×512 |
 | `Menu/field_dodge` | `assets/icons/field_dodge.png` | `27e4f2138be3b10b63a58a2dc0a694283c1408f7460d2c512d59a5565db4027d` | 512×512 |
 | `Menu/field_weapon` | `assets/icons/field_weapon.png` | `b27cef0c696dc459ef78d57c9dee8b6618827e7f2610f9416619e4444fbb1b7b` | 512×512 |
+| `Menu/field_ultimate` | `assets/icons/field_ultimate.png` | `0593b3f3b0a6daa85bc6dec37b119574859ee5be1a7b802d00c5b643ed75ea64` | 512×512 |
+
+`field_ultimate`는 이 프로젝트의 신규 독립 원화(PROJECT_ORIGINAL_ART). 원본 `assets/icons/src/field_ultimate.svg`에서 512px 투명 PNG로 렌더링한 황동 테두리·석류색 법랑·검 문양이며, 외부 그림이나 기존 전투 버튼의 재착색물을 사용하지 않았다.
 
 로블록스 자산번호·Universe 사용 권한·Studio 표시 여부는 정식 등록/배포 결과로 별도 확인한다.
 

@@ -94,6 +94,26 @@ local SHIP_V5_MATERIALS = {
 	lightgold = Enum.Material.Metal, silver = Enum.Material.Metal,
 	window = Enum.Material.Glass,
 }
+-- 원본 GLB의 재질값과 일치하는 두 등록 버전만 적용한다. 기존 72개 V5 팔레트는 유지한다.
+local SHIP_SILHOUETTE = {
+	["galleon-silhouette-v1"] = {
+		id = "galleon", meshCount = 44,
+		tints = {
+			darkwood = Color3.fromRGB(69, 43, 28), hull = Color3.fromRGB(130, 89, 56),
+			hull2 = Color3.fromRGB(148, 99, 61), bronze = Color3.fromRGB(163, 115, 59),
+			sail = Color3.fromRGB(232, 212, 168), sailshade = Color3.fromRGB(171, 143, 99),
+		},
+	},
+	["manila_galleon-silhouette-v1"] = {
+		id = "manila_galleon", meshCount = 42,
+		tints = {
+			darkwood = Color3.fromRGB(61, 48, 31), red = Color3.fromRGB(128, 82, 46),
+			hull2 = Color3.fromRGB(150, 115, 66), bronze = Color3.fromRGB(135, 107, 61),
+			sail = Color3.fromRGB(219, 209, 181), sailshade = Color3.fromRGB(171, 161, 135),
+		},
+	},
+}
+
 -- [게임 스크립트 권한] SurfaceAppearance.ColorMap은 플러그인 권한에서만 읽힌다. 읽기 실패 시 원본 PBR로 보고 보존한다.
 local function surfaceHasColorMap(sa: Instance?): boolean
 	if not sa then return false end
@@ -102,9 +122,10 @@ local function surfaceHasColorMap(sa: Instance?): boolean
 end
 
 local function restoreShipV5Materials(model, assetName)
-	-- [72척 원본·경량판만] 기존 선박·교역품·항구·인물·건물 재질은 건드리지 않는다.
-	if not (assetName:match("%-v5$") or assetName:match("%-v5%-mobile$")) then return 0, 0 end
+	local silhouette = SHIP_SILHOUETTE[assetName]
+	if not silhouette and not (assetName:match("%-v5$") or assetName:match("%-v5%-mobile$")) then return 0, 0 end
 	local restored, unrecognized = 0, 0
+	local roles = if silhouette then {} else nil
 	for _, piece in model:GetDescendants() do
 		if piece:IsA("MeshPart") then
 			-- 원본 제작기는 '선박ID_역할_재질'로 모든 개별 메시의 이름을 지정한다.
@@ -112,11 +133,19 @@ local function restoreShipV5Materials(model, assetName)
 			if not SHIP_V5_COLORS[material] and piece.Parent then
 				material = piece.Parent.Name:lower():match("_([%w]+)$")
 			end
-			local color = SHIP_V5_COLORS[material]
+			local role
+			if silhouette then
+				local prefix = silhouette.id .. "_"
+				local label = piece.Name:lower()
+				if label:sub(1, #prefix) ~= prefix and piece.Parent then label = piece.Parent.Name:lower() end
+				if label:sub(1, #prefix) == prefix then role, material = label:sub(#prefix + 1):match("^(%w+)_(%w+)$") end
+			end
+			local color = (silhouette and silhouette.tints[material]) or SHIP_V5_COLORS[material]
 			if color then
 				piece.Color = color
 				local surface = piece:FindFirstChildOfClass("SurfaceAppearance")
 				local textured = piece.TextureID ~= "" or (surface and surfaceHasColorMap(surface))
+					or (silhouette and piece.MaterialVariant ~= "")
 				-- [질감 보존] 승인된 PBR ColorMap은 제거하거나 새로 덮지 않는다.
 				-- 맵 없는 모델은 목재·천·금속의 기본 재질로 구분해 회색 평면처럼 보이지 않게 한다.
 				if not textured then
@@ -128,14 +157,22 @@ local function restoreShipV5Materials(model, assetName)
 						finish = if n:find("_flags_", 1, true) or n:find("_rigging_", 1, true) then Enum.Material.Fabric
 							else Enum.Material.WoodPlanks
 					end
+					if silhouette and (role == "sails" or role == "flags" or role == "rigging" and material == "rope") then
+						finish = Enum.Material.Fabric
+					end
 					if finish then piece.Material = finish end
 					if surface then surface.Color = color end
 				end
+				if roles and role then roles[role] = true end
 				restored += 1
 			else
 				unrecognized += 1
 			end
 		end
+	end
+	if silhouette then
+		model:SetAttribute("MareShipSilhouetteReady", restored >= silhouette.meshCount and unrecognized == 0
+			and roles.hull == true and roles.sails == true and roles.masts == true)
 	end
 	return restored, unrecognized
 end
@@ -580,6 +617,10 @@ for _ = 1, 12 do
 						if colored > 0 then shipColorModels += 1 end
 						shipColorParts += colored
 						shipUnknownParts += unknown
+					elseif item.kind == "Naval" and SHIP_SILHOUETTE[item.name] then
+						local colored, unknown = restoreShipV5Materials(model, item.name)
+						if studioAudit then print("[MareEssentia] ship silhouette " .. item.key .. " restored=" .. colored
+							.. " unnamed=" .. unknown .. " ready=" .. tostring(model:GetAttribute("MareShipSilhouetteReady"))) end
 					end
 					-- [실제 수입 재질 감사] GLB 9종이 Roblox에 들어온 상태 그대로 판별한다.
 					-- Runtime 모델에 임의 색을 칠하지 않으며 오직 Studio 진단값만 수집한다.
