@@ -2215,6 +2215,17 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					target.Size.Y * hairHeightAllowance / ext.Y,
 					target.Size.Z * spec[5] / ext.Z)
 			end
+			-- 머리쓰개의 폭은 원본 챙의 형태를 보존하고, 두상에 붙는 터번·두건은 별도로 맞춘다.
+			local fittedHeadwear = npcOutfit and boneName == "Head" and assetName == regionalHeadwear
+			local closeHeadwear = fittedHeadwear and (assetName == "acc_ottoman_turban" or assetName == "acc_malabar_turban"
+				or assetName == "acc_desert_headscarf" or assetName == "acc_seasia_headcloth"
+				or assetName == "acc_wafrica_gele" or assetName == "acc_europe_bonnet" or assetName == "acc_swahili_kofia")
+			if fittedHeadwear then
+				local width = if closeHeadwear then 1.20 else 1.65
+				local depth = if closeHeadwear then 1.20 else 1.65
+				local height = if closeHeadwear then 1.50 else 1.35
+				ratio = math.min(target.Size.X * width / ext.X, target.Size.Y * height / ext.Y, target.Size.Z * depth / ext.Z)
+			end
 			-- [주민 복식 절대 배율] 경계 크기로 구한 값은 현재 모델에 대한 상대 배율이다.
 			-- ScaleTo는 절대 배율이므로 기존 수입 배율을 반영해 소매·겉옷·헤어의 과대/과소 장착을 방지한다.
 			-- 전투 몬스터와 직업 도구의 기존 크기는 보존한다.
@@ -2250,7 +2261,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				-- 실제 확대 후 경계 하단을 이마 위로 제한한다. 고정 중심 높이만으로는 큰 모자가 얼굴을 가린다.
 				if assetName == "acc_sailor_headband" or assetName == "acc_feather_hat"
 					or assetName == regionalHeadwear or assetName == "cc0_crown" or assetName == "cc0_crown_ornate" then
-					hairOffsetY = math.max(hairOffsetY, 0.30 + ext.Y * 0.5 / target.Size.Y)
+					local rim = if closeHeadwear then 0.05 else 0.30
+					hairOffsetY = math.max(if closeHeadwear then 0 else hairOffsetY, rim + ext.Y * 0.5 / target.Size.Y)
 					if npcOutfit and assetName == "acc_sailor_headband" then
 						hairOffsetY = math.max(hairOffsetY, 0.38 + ext.Y * 0.5 / target.Size.Y)
 					end
@@ -2315,7 +2327,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- [기존 장신구 층 간격] 이미 착용된 가시 헤어·허리 복장의 실제 경계를 관절 좌표에서 비교한다.
 			-- 모자 전체를 머리 위로 띄우거나 원본 머리를 숨기지 않고 작은 장식만 제한적으로 바깥으로 이동한다.
 			if npcOutfit and ((boneName == "Head" and (assetName == "acc_pearl_hairpin" or assetName == "acc_ribbon_bow"))
-				or (boneName == "LowerTorso" and string.sub(assetName, 1, 4) == "cc0_")) then
+				or (boneName == "LowerTorso" and string.sub(assetName, 1, 4) == "cc0_")
+				or (boneName == "UpperTorso" and (assetName == "acc_guild_badge" or assetName:match("^cc0_necklace")
+					or assetName:match("^cc0_coin")))) then
 				local skinCf, skinSize = skin:GetBoundingBox()
 				local localSkin = target.CFrame:ToObjectSpace(skinCf)
 				local skinHalf = skinSize * 0.5
@@ -2325,12 +2339,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					math.abs(localSkin.XVector.Z) * skinHalf.X + math.abs(localSkin.YVector.Z) * skinHalf.Y + math.abs(localSkin.ZVector.Z) * skinHalf.Z)
 				local center = localSkin.Position
 				-- 머리핀/리본은 옆면, 허리 소품은 원래 위치의 우세 방향을 유지한다.
-				local axisX = boneName == "Head" or math.abs(center.X) / target.Size.X >= math.abs(center.Z) / target.Size.Z
+				local axisX = boneName == "Head" or (boneName == "LowerTorso"
+					and math.abs(center.X) / target.Size.X >= math.abs(center.Z) / target.Size.Z)
 				local direction = if (if axisX then center.X else center.Z) < 0 then -1 else 1
 				local displacement = 0
 				for _, layer in model:GetChildren() do
 					local eligible = layer:IsA("Model") and (if boneName == "Head"
 						then string.match(layer.Name, "^R15Asset_hair_.+_Head$") ~= nil and not NPC_BEARD_FIT[string.match(layer.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""]
+						elseif boneName == "UpperTorso" then string.match(layer.Name, "^R15Asset_outfit_.+_UpperTorso$") ~= nil
 						else string.match(layer.Name, "^R15Asset_outfit_.+_LowerTorso$") ~= nil)
 					if not eligible then continue end
 					local visible = false
@@ -2358,7 +2374,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					end
 				end
 				local axisSize = if axisX then target.Size.X else target.Size.Z
-				displacement = math.min(displacement, axisSize * (if boneName == "Head" then 0.08 else 0.18))
+				displacement = math.min(displacement, axisSize * (if boneName == "Head" then 0.08 elseif boneName == "UpperTorso" then 0.12 else 0.18))
 				if displacement > 0 then
 					local shift = if axisX then Vector3.new(direction * displacement, 0, 0) else Vector3.new(0, 0, direction * displacement)
 					skin:PivotTo(skin:GetPivot() + target.CFrame:VectorToWorldSpace(shift))
