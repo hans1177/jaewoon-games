@@ -28592,8 +28592,7 @@ function H.openCabin()
 		closeBtn.Position = UDim2.new(1, -8, 0, 29)
 		local function goCardBox() close(); H.openShipShop("gear") end
 		local actions = {
-			{ "해도 탁자", function() close(); openTab("quest") end },
-			{ "내 이야기", function() close(); if H.openStoryBook then H.openStoryBook() end end },
+			{ "이야기", function() close(); H.openCardAcquisition() end },
 			{ "동료 대화", function() H.openCabinTalk() end },
 		}
 		if not compact then
