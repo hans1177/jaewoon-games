@@ -6352,6 +6352,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local opening = require(script.Parent:WaitForChild("CardBattleOpening"))
 			g:SetAttribute("CardOpeningHand", true)
 			opening.show({
+				platform = { TweenService = TweenService, TweenInfo = TweenInfo, Instance = Instance, Enum = Enum, task = task,
+					UDim = UDim, UDim2 = UDim2, Vector2 = Vector2, Color3 = Color3, ColorSequence = ColorSequence },
 				parent = g, viewport = cardViewport, assets = AssetIds, t = t, round = m.round,
 				hand = m.hand.me, cardName = cardName, reduced = reducedCardMotion,
 				makeCard = function(parent, card) return chip(parent, card, 100, card.power, false) end,

@@ -1,29 +1,35 @@
 -- Presentation only. The caller owns the real opening hand, swaps and first turn.
-local TweenService = game:GetService("TweenService")
 local Opening = {}
-local gold = Color3.fromRGB(214, 170, 106)
-local cream = Color3.fromRGB(246, 224, 188)
-local dim = Color3.fromRGB(187, 194, 190)
-local mint = Color3.fromRGB(146, 225, 189)
-
-local function edge(parent, tint, radius, thickness, transparency)
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius, corner.Parent = UDim.new(0, radius), parent
-	local border = Instance.new("UIStroke")
-	border.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	border.Color, border.Thickness, border.Transparency, border.Parent = tint, thickness, transparency, parent
-	return border
-end
-
-local function lettering(parent, name, value, size, color)
-	local line = Instance.new("TextLabel")
-	line.Name, line.Text, line.TextSize = name, value, size
-	line.TextColor3, line.Font, line.ZIndex = color, Enum.Font.GothamMedium, 65
-	line.BackgroundTransparency, line.TextTruncate, line.Parent = 1, Enum.TextTruncate.AtEnd, parent
-	return line
-end
 
 function Opening.show(opts)
+	-- Roblox UI constructors are supplied by the real scene; this module can also be analyzed on its own.
+	local platform = opts.platform
+	local TweenService, TweenInfo = platform.TweenService, platform.TweenInfo
+	local Instance, Enum, task = platform.Instance, platform.Enum, platform.task
+	local UDim, UDim2, Vector2 = platform.UDim, platform.UDim2, platform.Vector2
+	local Color3, ColorSequence = platform.Color3, platform.ColorSequence
+	local gold = Color3.fromRGB(214, 170, 106)
+	local cream = Color3.fromRGB(246, 224, 188)
+	local dim = Color3.fromRGB(187, 194, 190)
+	local mint = Color3.fromRGB(146, 225, 189)
+
+	local function edge(parent, tint, radius, thickness, transparency)
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius, corner.Parent = UDim.new(0, radius), parent
+		local border = Instance.new("UIStroke")
+		border.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		border.Color, border.Thickness, border.Transparency, border.Parent = tint, thickness, transparency, parent
+		return border
+	end
+
+	local function lettering(parent, name, value, size, color)
+		local line = Instance.new("TextLabel")
+		line.Name, line.Text, line.TextSize = name, value, size
+		line.TextColor3, line.Font, line.ZIndex = color, Enum.Font.GothamMedium, 65
+		line.BackgroundTransparency, line.TextTruncate, line.Parent = 1, Enum.TextTruncate.AtEnd, parent
+		return line
+	end
+
 	local g, viewport = opts.parent, opts.viewport
 	local landscape = viewport.X >= viewport.Y
 	local compact = viewport.Y < 490
