@@ -470,24 +470,29 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   assert.match(field,/img\.Position = UDim2\.fromScale\(0\.5, if iconOnly then 0\.5 else 0\.385\)/);
   assert.match(field,/attackBtn\.Name = "FieldAttack"/);
   assert.match(field,/b\.Name = "FieldDodge"/);
-  // [세 원형 버튼·파티 HUD] 실제 터치 사각형은 가장자리까지 클릭되므로 12가지 화면 크기에서
+  // [네 원형 버튼·파티 HUD] 실제 터치 사각형은 가장자리까지 클릭되므로 기존 17가지 화면 크기에서
   // 버튼끼리, 파티창·미니맵·조이스틱·카메라와 겹치지 않아야 한다. 실제 명중/스킬 판정은 보존한다.
   assert.ok(field.includes('addIcon(wbtn, "Menu/field_weapon")'));
   assert.ok(field.includes('map.Name = "FieldMiniMap"'));
-  assert.match(field,/map\.Position = if compactTouch then UDim2\.new\(1, -MM - 10, 0, 72\)\s+elseif visualMobile then UDim2\.new\(1, -MM - 12, 0, 12\)\s+else UDim2\.new\(1, -MM - 84, 0, 12\)/);
+  assert.ok(field.includes('map.Position = UDim2.new(1, -MM - 10, 0, 8)'));
   assert.doesNotMatch(field,/retreat\.Name = "FieldRetreat"/);
-  assert.ok(field.includes('addIcon(cameraBtn, "Menu/view")'));
-  assert.ok(field.includes('addIcon(ultimate, "Menu/naval_skill")'));
+  assert.ok(field.includes('emblem.Name = "FieldCameraGlyph"'));
+  assert.ok(field.includes('dial.Name = "FieldUltimateSigil"'));
+  assert.doesNotMatch(field,/addIcon\(cameraBtn, "Menu\/view"\)|addIcon\(ultimate, "Menu\/naval_skill"\)/);
   assert.ok(field.includes('elseif visualMobile then -66 else -88'));
   assert.ok(field.includes('elseif visualMobile then -74 else -88'));
-  assert.ok(field.includes('attackBtn.Position.X.Offset - 85, 1, attackBtn.Position.Y.Offset - 76'));
-  assert.ok(field.includes('attackBtn.Position.X.Offset - 150, 1, attackBtn.Position.Y.Offset - 25'));
-  assert.ok(field.includes('math.min(-38, attackBtn.Position.X.Offset + 20), 1, attackBtn.Position.Y.Offset - 98'));
-  assert.match(field,/comboInfo\.Position = if visualMobile and not compactTouch then UDim2\.new\(0\.5, math\.min\(0, workspace\.CurrentCamera\.ViewportSize\.X \* 0\.5 - 330\), 1, -54\)/);
-  assert.match(field,/comboGauge\.Position = if visualMobile and not compactTouch then UDim2\.new\(0\.5, math\.min\(0, workspace\.CurrentCamera\.ViewportSize\.X \* 0\.5 - 330\), 1, -38\)/);
-  assert.ok(field.includes('UDim2.fromOffset(math.min(220, workspace.CurrentCamera.ViewportSize.X - 320), 24)'));
-  assert.ok(field.includes('if compactTouch then UDim2.new(1, -68, 1, -315)'));
-  assert.ok(field.includes('if compactTouch then UDim2.new(1, -62, 1, -202)'));
+  assert.ok(field.includes('if compactTouch then -112'));
+  assert.ok(field.includes('then -60'));
+  assert.ok(field.includes('if compactTouch then -64'));
+  assert.ok(field.includes('then -58'));
+  assert.ok(field.includes('attackBtn.Position.X.Offset - 2 * math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - (attackBtn.Size.X.Offset + 12)'));
+  assert.ok(field.includes('attackBtn.Position.X.Offset - math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 1.5)'));
+  assert.ok(field.includes('attackBtn.Position.X.Offset + math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2), 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 1.5)'));
+  assert.ok(field.includes('attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - 2 * (attackBtn.Size.X.Offset + 12)'));
+  assert.ok(field.includes('vs.X * 0.5 - half - 8'));
+  assert.ok(field.includes('comboLabel.Font = Enum.Font.Bangers'));
+  assert.ok(field.includes('UDim2.fromScale(0.5, centerY - 0.045)'));
+  assert.doesNotMatch(field,/FieldStreakRecord|FieldStreakTimer/);
   assert.ok(field.includes('status.Size = UDim2.fromOffset(if visualMobile then MobileUI.CompanionPortraitWidth else MobileUI.CompanionCardWidth, MobileUI.CompanionPortraitHeight)'));
   assert.ok(field.includes('then UDim2.fromOffset(x + row * (MobileUI.CompanionPortraitWidth + MobileUI.Gap), top)'));
   const press=field.split('local function bindPress')[1].split('bindPress(attackBtn')[0];
@@ -497,9 +502,9 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   assert.ok(press.includes('if input.UserInputType == Enum.UserInputType.Touch then return end'));
   assert.ok(!press.includes('lastTouchEnded'));
   assert.doesNotMatch(field,/b\.Activated:Connect\(go\)/,'같은 터치가 교체를 두 번 실행하면 안 됨');
-  assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82'));
-  assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70'));
-  assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60'));
+  assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 60 else MobileUI.AttackNormal) else 82'));
+  assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 52 else MobileUI.DodgeNormal) else 70'));
+  assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 44 else MobileUI.AuxNormal) else 60'));
   assert.ok(field.includes('math.clamp(viewport.Y - MobileUI.FieldStickReserve, MobileUI.StickMin, MobileUI.MapNormal)'));
   const rect=(cx,cy,d,extra=0)=>({left:cx-d/2-extra,top:cy-d/2-extra,
     right:cx+d/2+extra,bottom:cy+d/2+extra});
@@ -510,43 +515,39 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
     [600,330],[640,320],[650,359],[680,360],[680,379],[680,380],[720,320],[720,384],[832,384],[960,440],
   ]){
     const portrait=width<520 || width<=height,short=height<330;
-    const attackX=width-(portrait?76:short&&width<650?76:66);
-    const attackY=height-(portrait?85:short?70:74);
-    const attack=rect(attackX,attackY,portrait?mobile.AttackCompact:mobile.AttackNormal,10);
-    const dodge=rect(portrait?width-62:attackX-108,
-      portrait?height-202:attackY-8,portrait?mobile.DodgeCompact:mobile.DodgeNormal);
-    const weapon=rect(portrait?width-68:attackX-78,
-      portrait?height-315:attackY-78,portrait?mobile.AuxCompact:mobile.AuxNormal);
+    const attackX=width-(portrait?112:short?60:66);
+    const attackY=height-(portrait?64:short?58:74);
+    const attackSize=portrait?mobile.AttackCompact:short?60:mobile.AttackNormal;
+    const dodgeSize=portrait?mobile.DodgeCompact:short?52:mobile.DodgeNormal;
+    const auxSize=portrait?mobile.AuxCompact:short?44:mobile.AuxNormal;
+    const radius=attackSize+12, dx=Math.round(radius*Math.sqrt(3)/2);
+    const attack=rect(attackX,attackY,attackSize,10);
+    const dodge=rect(portrait?attackX+dx+5:attackX,
+      portrait?attackY-Math.round(radius*.5):attackY-radius,dodgeSize);
+    const weapon=rect(portrait?attackX:attackX-2*dx,
+      portrait?attackY-2*radius:attackY-radius,auxSize);
     const mapSize=Math.max(60,Math.floor((height<mobile.ShortHeight?mobile.MapSmall:mobile.MapNormal)*0.75));
-    const map=box(width-mapSize-(portrait?10:12),portrait?72:12,mapSize,mapSize);
+    const map=box(width-mapSize-10,8,mapSize,mapSize);
     const landscape=width>height;
     const preferred=landscape?Math.min(mobile.MapNormal,Math.max(mobile.StickMin,height-mobile.FieldStickReserve)):mobile.MapNormal;
-    const allyY=74+Math.round(82*.78)+mobile.Gap;
+    const allyY=8+Math.round(82*.78)+mobile.Gap;
     const available=height-18-allyY-mobile.CompanionPortraitHeight-mobile.Gap;
     const padSize=Math.min(preferred,Math.max(available,mobile.StickMin));
     const pad=box(landscape&&available<mobile.StickMin?226:28,height-18-padSize,padSize,padSize);
-    const allies=[box(12,allyY,mobile.CompanionPortraitWidth,mobile.CompanionPortraitHeight),
-      box(12+mobile.CompanionPortraitWidth+mobile.Gap,allyY,mobile.CompanionPortraitWidth,mobile.CompanionPortraitHeight)];
+    const allies=[box(mobile.BattleEdge+5,allyY,mobile.CompanionPortraitWidth,mobile.CompanionPortraitHeight),
+      box(mobile.BattleEdge+5+mobile.CompanionPortraitWidth+mobile.Gap,allyY,mobile.CompanionPortraitWidth,mobile.CompanionPortraitHeight)];
     for (const ally of allies) assert.equal(overlaps(pad,ally),false,width+'×'+height+' 동료/이동패드 HUD 겹침');
     const rest=[
       ['이동패드',pad],
-      ['미니맵',map],['주인공',box(12,74,202*.78,82*.78)],
-      ['카메라',box(width-(portrait?12:mapSize+20)-58,12,58,54)],
+      ['미니맵',map],['주인공',box(mobile.BattleEdge,8,202*.78,82*.78)],
+      ['카메라',box(width-mapSize-19-54,8,54,50)],
       ['동료1',allies[0]],['동료2',allies[1]],
     ];
-    const ultimate=portrait?box(12,height-226,76,44):rect(attackX,attackY-108,mobile.AuxNormal);
-    const buttons=[['공격',attack],['회피',dodge],['교체',weapon],['필살기',ultimate]];
-    if(!portrait){
-      const cx=width/2+Math.min(0,width/2-330), recordWidth=Math.min(220,width-320);
-      const record=box(cx-recordWidth/2,height-66,recordWidth,24);
-      const timer=box(cx-55,height-41,110,6);
-      for(const [name,a] of [['연타 기록',record],['연타 타이머',timer]]){
-        assert.ok(a.left>=0 && a.right<=width && a.top>=0 && a.bottom<=height,width+'×'+height+' '+name+' 화면 밖');
-        for(const [other,b] of [...rest,...buttons]) assert.equal(overlaps(a,b),false,width+'×'+height+' '+name+'/'+other+' HUD 겹침');
-      }
-      assert.equal(overlaps(record,timer),false,width+'×'+height+' 연타 기록/타이머 겹침');
-    }
+    const ultimate=rect(portrait?attackX+dx:attackX-dx,
+      attackY-Math.round(radius*1.5),auxSize);
+    const buttons=[['공격',attack],['회피',dodge],['필살기',ultimate],['교체',weapon]];
     for(const [name,a] of buttons){
+      assert.ok(a.left>=0 && a.right<=width && a.top>=0 && a.bottom<=height,width+'×'+height+' '+name+' 화면 밖');
       for(const [other,b] of [...rest,...buttons.filter(([n])=>n!==name)]){
         assert.equal(overlaps(a,b),false, width+'×'+height+' '+name+'/'+other+' HUD 겹침');
       }
@@ -597,7 +598,8 @@ test('영입 동료는 상시 출전하지 않고 기존 초상·직업별 자�
   assert.doesNotMatch(field,/call\.Name = "FieldAllyCall" \.\. count/);
   assert.equal((field.match(/ultimate\.Name = "FieldUltimate"/g)||[]).length,1);
   assert.match(field,/ultimate\.Name = "FieldUltimate"/);
-  assert.match(field,/if compactTouch then UDim2\.new\(0, 12, 1, -226\)\s+elseif visualMobile then UDim2\.new\(1, math\.min\(-38, attackBtn\.Position\.X\.Offset \+ 20\), 1, attackBtn\.Position\.Y\.Offset - 98\)\s+else UDim2\.new\(1, -12, 0, 62\)/);
+  assert.ok(field.includes('attackBtn.Position.X.Offset + math.round((attackBtn.Size.X.Offset + 12) * math.sqrt(3) / 2) + 5, 1, attackBtn.Position.Y.Offset - math.round((attackBtn.Size.X.Offset + 12) * 0.5)'));
+  assert.ok(field.includes('else UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - (attackBtn.Size.X.Offset + 12))'));
   assert.match(field,/JobSkills\.Categories\[role\]\.skills/);
   assert.match(field,/member\.ready\[id\] = now \+ JobSkills\.Skills\[id\]\.cooldown/);
   assert.match(field,/support\.nextAt, support\.failed = math\.max\(support\.nextAt, now \+ \(if automatic then 12 else 4\)\), 0/);
@@ -759,22 +761,27 @@ test('원거리 화살 석궁은 실제 긴 축을 바로 세우고 3D 탄도·�
 test('유적 상호작용과 발견 화면의 모바일 잘림·조사 키 충돌을 방지한다',()=>{
   assert.ok(field.includes('note.Name = "FieldInteractionNote"'));
   assert.ok(field.includes('local expanded = duration ~= nil and duration > 2.2'));
-  assert.ok(field.includes('note.Size = UDim2.fromOffset(if compactTouch then math.min(180, title.Size.X.Offset) elseif narrowLandscape then math.min(title.Size.X.Offset, screen.X - 396) else title.Size.X.Offset, if expanded then 64 else 22)'));
-  assert.ok(field.includes('note.Position = if compactTouch then UDim2.fromOffset(12, 202) else UDim2.new(0.5, 0, 0, 68)'));
+  assert.ok(field.includes('note.Size = UDim2.fromOffset(math.max(1, width), if expanded then 36 else 22)'));
+  assert.ok(field.includes('FieldScene.shortNoticeLayout(screen, width)'));
+  assert.ok(field.includes('note.Position = UDim2.new(0.5, offset, 0, if compactTouch then 180 else 53)'));
   assert.ok(field.includes('local questHint = label(title,'));
   assert.doesNotMatch(field,/FieldWeatherClock/);
   // [모바일 가로] 중앙 발견 목표 아래의 긴 안내가 실제 전투 버튼 및 파티 HUD와 겹치지 않는다.
-  for(const [width,height] of [[520,280],[600,340],[720,384],[832,384],[960,540]]){
-    const titleW=Math.min(380,Math.max(140,width-360));
+  for(const [width,height] of [[520,280],[600,280],[600,340],[720,320],[740,320],[720,384],[832,384],[960,540]]){
+    const titleW=Math.min(380,Math.max(135,width-360));
     const w=width<740?Math.min(titleW,width-396):titleW;
     const rect=(left,top,rw,rh)=>({left,top,right:left+rw,bottom:top+rh});
-    const note=rect((width-w)/2,68,w,64);
-    const ax=width-(height<330&&width<650?76:66), ay=height-(height<330?70:74);
-    const dodge=rect(ax-85-mobile.DodgeNormal/2,ay-76-mobile.DodgeNormal/2,mobile.DodgeNormal,mobile.DodgeNormal);
-    const attack=rect(ax-mobile.AttackNormal/2-10,ay-mobile.AttackNormal/2-10,mobile.AttackNormal+20,mobile.AttackNormal+20);
-    const weapon=rect(ax-150-mobile.AuxNormal/2,ay-25-mobile.AuxNormal/2,mobile.AuxNormal,mobile.AuxNormal);
-    const ultimate=rect(width+Math.min(-38,ax-width+20)-mobile.AuxNormal/2,ay-98-mobile.AuxNormal/2,mobile.AuxNormal,mobile.AuxNormal);
-    const hero=rect(12,61,202*.78,82*.78);
+    const short=height<330, ax=width-(short?60:66), ay=height-(short?58:74);
+    const attackSize=short?60:mobile.AttackNormal, auxSize=short?44:mobile.AuxNormal, dodgeSize=short?52:mobile.DodgeNormal;
+    const radius=attackSize+12, dx=Math.round(radius*Math.sqrt(3)/2);
+    const dodge=rect(ax-dodgeSize/2,ay-radius-dodgeSize/2,dodgeSize,dodgeSize);
+    const attack=rect(ax-attackSize/2-10,ay-attackSize/2-10,attackSize+20,attackSize+20);
+    const ultimate=rect(ax-dx-auxSize/2,ay-Math.round(radius*1.5)-auxSize/2,auxSize,auxSize);
+    const weapon=rect(ax-2*dx-auxSize/2,ay-radius-auxSize/2,auxSize,auxSize);
+    const left=12+Math.round(202*.78)+12, right=ax-2*dx-52/2-8;
+    const available=short?Math.min(w,right-left):w;
+    const note=rect(short?Math.max(left,Math.min((width-available)/2,right-available)):(width-available)/2,53,available,36);
+    const hero=rect(mobile.BattleEdge,8,202*.78,82*.78);
     const overlap=(a,b)=>a.left<b.right && b.left<a.right && a.top<b.bottom && b.top<a.bottom;
     for(const other of [dodge,attack,weapon,ultimate,hero]){
       assert.equal(overlap(note,other),false,'유적 안내가 전투 HUD와 겹침: '+width+'x'+height);
@@ -3105,7 +3112,7 @@ test('성체 말과 주요 가축의 크기·품종색은 항구와 탐험이 �
  assert.match(scene,/m:SetAttribute\("AnimalCoatIndex", coatIndex\)/);
  assert.match(scene,/local textured = \(p:IsA\("MeshPart"\) and p\.TextureID ~= ""\) or surfaceHasColorMap\(sa\)/);
  assert.match(scene,/if not textured and not detail then/);
- assert.match(scene,/local scale = if isAnimal or distantBackdrop then m:GetScale\(\) \* ratio else ratio/);
+ assert.match(scene,/local scale = m:GetScale\(\) \* ratio/);
  assert.match(scene,/if math\.abs\(actualAxis - desiredSize\) > desiredSize \* 0\.2 then/);
  assert.match(field,/local PortBuildings = require\(script\.Parent:WaitForChild\("PortBuildings"\)\)/);
  assert.match(field,/local sizes = PortBuildings\.AnimalVisual/);
@@ -4393,7 +4400,7 @@ test('항구 원경 절벽과 언덕은 원본 배율로 목표 폭을 맞추고
   assert.equal(isBackdrop(false,61,'Town','cliff-large-stone'),false);
   assert.equal(isBackdrop(false,80,'Castle','ground-hills'),true);
   assert.match(importer,/not isAnimal and not distantBackdrop and \(ratio < 0\.01 or ratio > 100\)/);
-  assert.match(importer,/if isAnimal or distantBackdrop then m:GetScale\(\) \* ratio else ratio/);
+  assert.match(importer,/local scale = m:GetScale\(\) \* ratio/);
   assert.match(importer,/distantBackdrop and kind == "Terrain" and string\.sub\(asset, 1, 6\) == "cliff-"/);
   assert.match(importer,/math\.clamp\(desiredSize \* 0\.28, 24, 52\)/);
   assert.match(importer,/desiredSize = math\.min\(desiredSize, axis \* reliefHeightLimit \/ ext\.Y\)\s+ratio = desiredSize \/ axis/);
@@ -5119,7 +5126,9 @@ test('Mare limits only distant idle and chase joint sampling under frame pressur
   assert.ok(moveWrite>=0 && moveWrite<loop.indexOf('local constrainedVisual'));
   assert.match(loop,/if targetRot ~= rot then\s+rot = rot:Lerp\(/);
   assert.match(loop,/local nextPivot = CFrame\.new\(nextPos\) \* rot\s+if nextPivot ~= pv then\s+e\.model:PivotTo\(nextPivot\)/);
-  assert.ok(loop.includes('e.model:PivotTo(e.model:GetPivot() + lunge)'));
+  const attackGround = loop.indexOf('local floor = FieldScene.enemyDriveGround(');
+  assert.ok(attackGround>=0 && attackGround<moveWrite,'타격 전진은 지면 검사 후 본체 이동에서 한 번만 반영');
+  assert.doesNotMatch(visual,/e\.model:PivotTo\(/,'관절 샘플러는 타격 위치를 중복 이동하지 않는다');
   assert.ok(loop.includes('e.model:PivotTo(e.model:GetPivot() + e.kbVel'));
   for(const token of ['not e.boss','e.ac.state == "idle" or e.ac.state == "chase"','e.hurtAt','e.knockUntil','e.riseUntil','e.guardUntil','e.parryUntil','e.dodgeUntil','not farVisual or visualChanged','math.min(0.15','e.visualElapsed = 0']) assert.ok(visual.includes(token),token);
   assert.ok(loop.includes('FM.actor(e.fm, st, ph, visualDt, e.boss'));
@@ -5450,11 +5459,11 @@ test('Mare building trim preserves original roof and window materials and fits d
   const importer=scene.slice(scene.indexOf('local function importedModel('),scene.indexOf('-- 등불:'));
   assert.match(importer,/if tint and not architecture and not preserveArchitectureTexture then/);
   assert.match(importer,/local groundArchitecture = kind == "Town" and/);
-  assert.match(importer,/solid == true and \(asset:find\("house", 1, true\) ~= nil or asset == "eastasia-base"\)/);
+  assert.match(importer,/solid == true and \(asset:find\("house", 1, true\) ~= nil or asset == "eastasia-base"\s+or asset:find\("_bld_", 1, true\) ~= nil or asset:find\("_landmark_full", 1, true\) ~= nil\)\)/);
   assert.match(importer,/or asset == "eastasia-stairs" or asset == "eastasia-column-base"/);
   assert.match(importer,/if isAnimal or groundArchitecture then/);
   assert.match(importer,/piece:IsA\("BasePart"\) and piece.Transparency < 0\.98/);
-  assert.match(importer,/if visibleBottomY < math\.huge then visibleBottomY else center\.Position\.Y - size\.Y \/ 2/);
+  assert.match(importer,/if visibleBottomY < math\.huge then visibleBottomY else center\.Position\.Y - \(math\.abs\(center\.RightVector\.Y\) \* size\.X\s+\+ math\.abs\(center\.UpVector\.Y\) \* size\.Y \+ math\.abs\(center\.LookVector\.Y\) \* size\.Z\) \* 0\.5/);
   assert.match(importer,/CFrame\.new\(bottomPosition - bottom\) \* m:GetPivot\(\)/);
   const lower=(y,axis,half)=>y-axis.reduce((v,n,i)=>v+Math.abs(n)*half[i],0);
   assert.equal(lower(7,[0,1,0],[2,3,4]),4);
@@ -6268,10 +6277,9 @@ test('지상 두목 기술 순환은 단계와 재사용 제한 및 기존 기�
  const motion=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldMotion.luau');
  const table=field.split('local BOSS_SKILLS = {')[1].split('local function bossFeet')[0];
  const roles=[...table.matchAll(/(\w+) = \{([\s\S]*?)\n\t\t\t\},/g)].map(m=>[m[1],[...m[2].matchAll(/id = "(\w+)", phase = (\d)/g)].map(v=>({id:v[1],phase:Number(v[2])}))]);
- const baseline=['bandit','caravan','giant','hunter','looter','mine','mountain','pirate','warden'];
- const contentRoles=[['ash_colossus',['wave','rupture','roar','crossfire']],['mangrove_crocodile',['charge','sweep','ambush','frenzy']]];
- for(const [role,ids] of contentRoles){if(field.includes('SetAttribute("FieldBossRole", "'+role+'")')){baseline.push(role);assert.deepEqual(roles.find(([key])=>key===role)?.[1].map(v=>v.id),ids);}}
- assert.deepEqual(roles.map(([role])=>role).sort(),baseline.sort());
+ assert.deepEqual(roles.map(([role])=>role).sort(),['ash_colossus','bandit','caravan','giant','hunter','looter','mangrove_crocodile','mine','mountain','pirate','warden']);
+ assert.deepEqual(roles.find(([role])=>role==='ash_colossus')[1].map(v=>v.id),['wave','rupture','roar','crossfire']);
+ assert.deepEqual(roles.find(([role])=>role==='mangrove_crocodile')[1].map(v=>v.id),['charge','sweep','ambush','frenzy']);
  const pose=motion.split('-- [두목 기술별 예고]')[1].split('-- [지연 회전]')[0];
  for(const [,p] of roles){assert.equal(p.length,4);for(const v of p)assert.ok(pose.includes('skill == "'+v.id+'"'),v.id);}
  for(const token of ['candidate.id ~= e.lastBossSkill and candidate.phase <= phase','now >= (e.skillReady[candidate.id] or 0)','candidate.phase == phase and not e.skillReady[candidate.id]','e.lastBossSkill = sk.id','e.skillReady[sk.id] = now + sk.cd','if e.bossCast and st == "ANTICIPATION" then e.bossCast.id','elseif st == "ATTACK" and now < (e.bossImpactUntil or 0)'])assert.ok(field.includes(token),token);

@@ -891,11 +891,14 @@ function FM.actor(h, state: string, phase: number, dt: number, isBoss: boolean?,
 		local weight = if rangedGrip then 0.35 elseif role == "shield" or role == "boss" then 0.75
 			elseif role == "ally-melee" then 0.85 else 1
 		local landed = release * release * (3 - 2 * release)
-		bend("ThighL", (-0.22 + release * 0.28 - advance * 0.12) * weight, 0, -0.04)
-		bend("ThighR", (0.21 - release * 0.14) * weight, 0, 0.04)
-		bend("ShinL", -0.24 * step * weight - 0.13 * landed * weight, 0, 0)
-		bend("FootL", (0.20 * step + 0.16 * landed) * weight, 0, 0)
-		bend("FootR", (-0.13 * step - 0.07 * landed) * weight, 0, 0)
+		local rightLead = role == "grunt" and (h.weaponBeat or 1) % 2 == 0
+		local lead, back = if rightLead then "R" else "L", if rightLead then "L" else "R"
+		local roll = if rightLead then 1 else -1
+		bend("Thigh" .. lead, (-0.22 + release * 0.28 - advance * 0.12) * weight, 0, roll * 0.04)
+		bend("Thigh" .. back, (0.21 - release * 0.14) * weight, 0, -roll * 0.04)
+		bend("Shin" .. lead, -0.24 * step * weight - 0.13 * landed * weight, 0, 0)
+		bend("Foot" .. lead, (0.20 * step + 0.16 * landed) * weight, 0, 0)
+		bend("Foot" .. back, (-0.13 * step - 0.07 * landed) * weight, 0, 0)
 	elseif state == "RECOVERY" and (role == "grunt" or role == "archer" or role == "shield"
 		or role == "charger" or role == "thrower" or role == "boss"
 		or role == "ally-melee" or role == "ally-ranged") then
@@ -904,9 +907,11 @@ function FM.actor(h, state: string, phase: number, dt: number, isBoss: boolean?,
 			or weaponMotion == "CROSSBOW" or weaponMotion == "RIFLE" or weaponMotion == "PISTOL"
 		local weight = if rangedGrip then 0.35 elseif role == "shield" or role == "boss" then 0.75
 			elseif role == "ally-melee" then 0.85 else 1
-		bend("ShinL", -0.13 * land * weight, 0, 0)
-		bend("FootL", 0.16 * land * weight, 0, 0)
-		bend("FootR", -0.07 * land * weight, 0, 0)
+		local rightLead = role == "grunt" and (h.weaponBeat or 1) % 2 == 0
+		local lead, back = if rightLead then "R" else "L", if rightLead then "L" else "R"
+		bend("Shin" .. lead, -0.13 * land * weight, 0, 0)
+		bend("Foot" .. lead, 0.16 * land * weight, 0, 0)
+		bend("Foot" .. back, -0.07 * land * weight, 0, 0)
 		-- [공격 실패 회복] 실제 실패한 공격만 기존 회복 시간 안에서 균형을 다시 잡는다.
 		-- 원래 약점·경직·공격권·이동과 별개인 관절 연출이며 마지막 프레임에서 0으로 수렴한다.
 		if h.model:GetAttribute("FieldAttackMissed") == true and role ~= "ally-melee" and role ~= "ally-ranged" then

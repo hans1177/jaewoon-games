@@ -14467,6 +14467,7 @@ do
 			playing = true
 			H.questScenesPlaying = true
 			task.spawn(function()
+				local acceptedQuestId, acceptedFromTab
 				while #pending > 0 do
 					-- 출항 전 사건은 완료하고, 바다·전투 중 사건은 뒤로 미룬다.
 					while inField or (sceneHold and not departureEventPhase) or workspace:GetAttribute("VoyageActive")
@@ -14489,6 +14490,9 @@ do
 						lines = if isChron then sc.lines else sentences(tostring(sc.text or "")),
 						choices = { { text = if firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "의뢰 확인" else "일지에 기록", index = 1 } },
 						submit = function()
+							if isStart and not firstStation and type(sc.questId) == "string" then
+								acceptedQuestId, acceptedFromTab = sc.questId, currentTab
+							end
 							return { ok = true, message = if firstStation then "동료 한 명의 자리를 정하면 첫 배치 의뢰가 끝나요." elseif isChron then (tostring(sc.summary or "") .. "\n(서재에서 관찰 노트로 논문을 쓸 수 있어요)") elseif isStart then ("목표: " .. tostring(sc.summary or "")) else "의뢰 일지에 기록했어요." }
 						end,
 					})
@@ -14502,6 +14506,18 @@ do
 				end
 				playing = false
 				H.questScenesPlaying = false
+				-- 명시적으로 대화를 확인한 미완료 의뢰만 이동한다. 완료 정산과 첫 선원 배치는 각자 기존 경로를 쓴다.
+				if acceptedQuestId and H.nextStep and H.goAdvice and player.Parent and main.Visible and currentTab == acceptedFromTab
+					and not (inField or busy or sceneHold or H.sceneBusy or H.questResultQueueRunning or workspace:GetAttribute("VoyageActive"))
+					and not player.PlayerGui:FindFirstChild("QuestResult") then
+					for _, quest in (view and view.quests and view.quests.active) or {} do
+						if quest.id == acceptedQuestId and (quest.progress or 0) < (quest.amount or math.huge) then
+							local step = H.nextStep(acceptedQuestId)
+							if step then H.goAdvice(step.tab, step) end
+							break
+						end
+					end
+				end
 			end)
 		end
 		if awaitFinished then
@@ -26333,8 +26349,11 @@ function H.openCabin()
 	root.ZIndex = 2
 	root.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 	root.AnchorPoint = Vector2.new(0.5, 0.5)
-	root.Position = UDim2.fromScale(0.5, 0.5)
-	root.Size = UDim2.fromScale(0.95, 0.92)
+	-- Keep the cabin controls below Roblox's own top bar without moving pointer coordinates.
+	local inset = game:GetService("GuiService"):GetGuiInset()
+	local safeTop = math.max(0, inset.Y - 8)
+	root.Position = UDim2.new(0.5, 0, 0.5, math.ceil(safeTop * 0.5))
+	root.Size = UDim2.new(1, 0, 1, -safeTop)
 	root.BackgroundColor3 = COLORS.cover
 	root.BorderSizePixel = 0
 	root.ScrollingDirection = Enum.ScrollingDirection.Y
@@ -26458,14 +26477,15 @@ function H.openCabin()
 		local W = root.AbsoluteSize.X
 		local wide = W >= 760
 		local landscape = W > root.AbsoluteSize.Y
-		local compact = landscape and root.AbsoluteSize.Y < 510
+		local compact = landscape and root.AbsoluteSize.Y < 540
+		local headerHeight = if compact then 57 else 110
 		local firstLesson = false
 		if guideQuestId == "intro_tavern_2" then
 			for _, quest in (view.quests and view.quests.active) or {} do
 				if quest.id == guideQuestId then firstLesson = true; break end
 			end
 		end
-		local mapY = 126 + (if firstLesson then 52 else 0)
+		local mapY = headerHeight + 16 + (if firstLesson then 52 else 0)
 		root.ScrollingEnabled = true
 		local jobs = require(Shared:WaitForChild("JobSkills"))
 		local members, currentSeats, supportOrder = {}, {}, {}
@@ -26502,7 +26522,6 @@ function H.openCabin()
 		local preview = if autoPreview and recommendation then recommendation.changes else selectedMember and pendingStation and v.stationPreviews and v.stationPreviews[selected] and v.stationPreviews[selected][pendingStation]
 
 		-- 윗줄
-		local headerHeight = 110
 		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, headerHeight + (if firstLesson then 52 else 0)), COLORS.paper)
 		corner(top, 6)
 		local title = mkLabel(top, "선장실 · " .. sh.name, 19, Color3.fromRGB(50, 36, 24), true)
@@ -26529,9 +26548,11 @@ function H.openCabin()
 			{ "내 이야기", function() close(); if H.openStoryBook then H.openStoryBook() end end },
 			{ "동료 대화", function() H.openCabinTalk() end },
 		}
-		for i, station in actions do
-			local button = mkButton(top, station[1], COLORS.leather, UDim2.new(1/3, -12, 0, 44), station[2], true)
-			button.Position = UDim2.new((i - 1) / 3, 6, 0, 60)
+		if not compact then
+			for i, station in actions do
+				local button = mkButton(top, station[1], COLORS.leather, UDim2.new(1/3, -12, 0, 44), station[2], true)
+				button.Position = UDim2.new((i - 1) / 3, 6, 0, 60)
+			end
 		end
 
 		if firstLesson then
@@ -26551,49 +26572,76 @@ function H.openCabin()
 			end
 		end
 
-		-- The art never bakes in portraits, labels or connector lines.
-		local mapH = math.clamp(math.floor((W - 16) * 9 / 16), 180, math.max(180, math.min(540, if compact then root.AbsoluteSize.Y - mapY - 8 else 540)))
+		-- 배 그림과 조작용 직책 카드를 분리한다. 직책 여섯 개가 돛·선체나 서로를 가리지 않는다.
+		local data = require(Shared:WaitForChild("CabinStations"))
+		local specs = require(Shared:WaitForChild("Specialties"))
+		local shipDef = ShipsData.Ships[sh.id] or {}
+		local points = data.posts(shipDef)
+		local location = nil
+		for _, st in v.stations do
+			if selectedMember and st.seatId == selectedMember.id and points[st.id] then location = points[st.id][3]; break end
+		end
+		local grouped, zoneKeys = {}, {}
+		for _, c in v.list do
+			if c.joined and not currentSeats[c.id] then
+				local key = data.zone(specs.CompanionById[c.id] or c)
+				if selected == c.id then location = data.Zones[key][1] end
+				if not grouped[key] then grouped[key] = {}; table.insert(zoneKeys, key) end
+				table.insert(grouped[key], c)
+			end
+		end
+		table.sort(zoneKeys)
+		local mapW = math.max(160, W - 16)
+		local side = W >= 650
+		local columns = if W >= 740 then 3 elseif W >= 345 then 2 else 1
+		local tileH, gap = 66, 8
+		local boardH = math.ceil(#v.stations / columns) * (tileH + gap) - gap
+		local artW = if side then math.floor(mapW * 0.28) else mapW - 20
+		local artH = if side then math.max(boardH, 128) else math.clamp(math.floor(artW * 0.42), 96, 136)
+		local stationX = if side then artW + 20 else 10
+		local stationY = if side then 34 else artH + 40
+		local stationW = mapW - stationX - 10
+		local zonesY = math.max(stationY + boardH, 10 + artH) + 8
+		local zoneColumns = if W >= 740 then 4 elseif W >= 460 then 3 elseif W >= 345 then 2 else 1
+		local zonesH = math.ceil(#zoneKeys / zoneColumns) * (tileH + gap)
+		local mapH = zonesY + zonesH + 44
+		local tileW = math.floor((stationW - (columns - 1) * gap) / columns)
+		local zoneW = math.floor((mapW - 20 - (zoneColumns - 1) * gap) / zoneColumns)
 		local map = mkBox(root, UDim2.fromOffset(8, mapY), UDim2.new(1, -16, 0, mapH), Color3.fromRGB(13, 27, 39))
 		map.Name = "CabinSideBlueprint"
 		corner(map, 6)
 		local canvas = Instance.new("Frame")
 		canvas.BackgroundTransparency = 1
-		canvas.AnchorPoint = Vector2.new(0.5, 0.5)
-		canvas.Position = UDim2.fromScale(0.5, 0.5)
-		canvas.Size = UDim2.fromScale(1, 1)
-		canvas.ZIndex = map.ZIndex
+		canvas.Position = UDim2.fromOffset(10, 10)
+		canvas.Size = UDim2.fromOffset(artW, artH)
+		canvas.ZIndex = map.ZIndex + 1
 		canvas.Parent = map
-		local ratio = Instance.new("UIAspectRatioConstraint")
-		ratio.AspectRatio = 16 / 9
-		ratio.AspectType = Enum.AspectType.FitWithinMaxSize
-		ratio.Parent = canvas
-		local shipDef = ShipsData.Ships[sh.id] or {}
 		local asset = if not shipDef.steam and not shipDef.rowed and (sh.id == "caravel" or sh.id == "galleon" or sh.id == "fluyt" or sh.id == "frigate") then AssetIds["CardArt/ui_cabin_broadside"] else nil
 		if asset then
 			local image = Instance.new("ImageLabel")
 			image.Name = "BroadsideArt"
 			image.BackgroundTransparency = 1
 			image.Size = UDim2.fromScale(1, 1)
+			image.ScaleType = Enum.ScaleType.Fit
 			image.Image = "rbxassetid://" .. tostring(asset)
 			image.ZIndex = canvas.ZIndex
 			image.Parent = canvas
 		else
 			local scheme = mkLabel(canvas, "선내 보직도 · 개략 배치", 13, COLORS.gold, true)
 			scheme.AutomaticSize = Enum.AutomaticSize.None
-			scheme.Size = UDim2.fromScale(0.70, 0.11)
-			scheme.Position = UDim2.fromScale(0.03, 0.04)
+			scheme.Size = UDim2.fromScale(0.94, 0.16)
+			scheme.Position = UDim2.fromScale(0.03, 0.02)
 			for i = 1, 3 do
 				local deckBand = mkBox(canvas, UDim2.fromScale(0.08, 0.23 + (i - 1) * 0.20), UDim2.fromScale(0.84, 0.19), Color3.fromRGB(26, 48, 62))
 				deckBand.ZIndex = canvas.ZIndex
 				corner(deckBand, 5)
 			end
 		end
-
-		local data = require(Shared:WaitForChild("CabinStations"))
-		local specs = require(Shared:WaitForChild("Specialties"))
-		local points = data.posts(shipDef)
-		local tileW = math.clamp(math.floor(math.min(W - 16, mapH * 16 / 9) * 0.195), 78, 164)
-		local tileH = if W >= 760 then 50 else 44
+		local boardTitle = mkLabel(map, "선원 배치 · 직책 선택", 16, COLORS.gold, true)
+		boardTitle.Position = UDim2.fromOffset(stationX, stationY - 28)
+		boardTitle.Size = UDim2.fromOffset(stationW, 24)
+		boardTitle.AutomaticSize = Enum.AutomaticSize.None
+		boardTitle.ZIndex = map.ZIndex + 3
 		local function lift(frame, layer)
 			frame.ZIndex = layer
 			for _, child in frame:GetDescendants() do
@@ -26621,33 +26669,34 @@ function H.openCabin()
 			edge.Parent = parent
 		end
 		trim(map)
-		local function marker(x, y0, label, member, active, fn)
-			local b = mkButton(canvas, "", if active then COLORS.leather else Color3.fromRGB(26, 27, 31), UDim2.fromOffset(tileW, tileH), fn, true)
+		local function marker(x, y0, width, label, member, active, fn)
+			local b = mkButton(map, "", if active then COLORS.leather else Color3.fromRGB(26, 27, 31), UDim2.fromOffset(width, tileH), fn, true)
 			b.BackgroundColor3 = if active then Color3.fromRGB(84, 58, 36) else Color3.fromRGB(22, 32, 40)
-			b.AnchorPoint = Vector2.new(0.5, 0.5)
-			b.Position = UDim2.fromScale(x, y0)
-			local face = member and H.companionFace(b, member.id, tileH - 8)
-			if face then face.Position = UDim2.fromOffset(4, 4) end
-			local start = if face then tileH else 6
-			local name = mkLabel(b, label, 12, COLORS.gold, true)
+			b.Position = UDim2.fromOffset(x, y0)
+			local faceSize = if width >= 150 then 46 else 36
+			local face = member and H.companionFace(b, member.id, faceSize)
+			if face then face.Position = UDim2.fromOffset(6, (tileH - faceSize) * 0.5) end
+			local start = if face then faceSize + 11 else 10
+			local name = mkLabel(b, label, 16, COLORS.gold, true)
 			name.AutomaticSize = Enum.AutomaticSize.None
-			name.Position = UDim2.fromOffset(start, 4)
-			name.Size = UDim2.new(1, -start - 3, 0, 17)
+			name.Position = UDim2.fromOffset(start, 9)
+			name.Size = UDim2.new(1, -start - 7, 0, 21)
 			name.TextTruncate = Enum.TextTruncate.AtEnd
-			local sub = mkLabel(b, if member then member.name else "빈 자리", 11, COLORS.text, false)
+			local sub = mkLabel(b, if member then member.name else "빈 자리", 14, COLORS.text, false)
 			sub.AutomaticSize = Enum.AutomaticSize.None
-			sub.Position = UDim2.fromOffset(start, 21)
-			sub.Size = UDim2.new(1, -start - 3, 0, 17)
+			sub.Position = UDim2.fromOffset(start, 34)
+			sub.Size = UDim2.new(1, -start - 7, 0, 21)
 			sub.TextTruncate = Enum.TextTruncate.AtEnd
-			lift(b, canvas.ZIndex + 3)
+			lift(b, map.ZIndex + 4)
 			trim(b)
 			return b
 		end
-		for _, st in v.stations do
+		for i, st in v.stations do
 			local pt = points[st.id]
-			if not pt then continue end
 			local member = st.seatId and members[st.seatId]
-			local tile = marker(pt[1], pt[2], st.name, member, pendingStation == st.id or (member ~= nil and selected == member.id), function()
+			local col, row = (i - 1) % columns, math.floor((i - 1) / columns)
+			local tile = marker(stationX + col * (tileW + gap), stationY + row * (tileH + gap), tileW,
+				st.name, member, pendingStation == st.id or (member ~= nil and selected == member.id), function()
 				autoPreview = false
 				if selected and selected ~= st.seatId then
 					place(selected, st.id)
@@ -26661,28 +26710,17 @@ function H.openCabin()
 				end
 			end)
 			tile.Name = "BlueprintStation_" .. st.id
-			tile:SetAttribute("Location", pt[3])
+			if pt then tile:SetAttribute("Location", pt[3]) end
 		end
 
-		local location = nil
-		for _, st in v.stations do
-			if selectedMember and st.seatId == selectedMember.id and points[st.id] then location = points[st.id][3]; break end
-		end
-		local grouped = {}
-		for _, c in v.list do
-			if c.joined and not currentSeats[c.id] then
-				local key = data.zone(specs.CompanionById[c.id] or c)
-				if selected == c.id then location = data.Zones[key][1] end
-				grouped[key] = grouped[key] or {}
-				table.insert(grouped[key], c)
-			end
-		end
-		for key, membersInZone in grouped do
+		for i, key in zoneKeys do
+			local membersInZone = grouped[key]
 			local zone = data.Zones[key]
 			local index = table.find(membersInZone, selectedMember) or 1
 			local shown = membersInZone[index]
 			local label = zone[1] .. (if #membersInZone > 1 then " · " .. #membersInZone else "")
-			local tile = marker(zone[2], zone[3], label, shown, selected == shown.id, function()
+			local col, row = (i - 1) % zoneColumns, math.floor((i - 1) / zoneColumns)
+			local tile = marker(10 + col * (zoneW + gap), zonesY + row * (tileH + gap), zoneW, label, shown, selected == shown.id, function()
 				if pendingStation then
 					place(shown.id, pendingStation)
 					root.CanvasPosition = Vector2.new(0, mapY + mapH)
@@ -26695,7 +26733,6 @@ function H.openCabin()
 			end)
 			tile.Name = "BlueprintZone_" .. key
 		end
-
 		local footer = if selectedMember then selectedMember.name .. " · " .. (selectedMember.role or "학자") .. "  |  배치할 보직을 누르세요" elseif pendingStation then "배치할 동료 초상화를 누르세요" else "동료 초상화 → 보직 선택 → 배치 확정"
 		if selectedMember and navigationHint and location then
 			local below = location == "치료칸" or location == "선실 치료 자리" or location == "공용 선실" or location == "화물·장부"
@@ -26703,15 +26740,15 @@ function H.openCabin()
 		end
 		local guide = mkLabel(map, footer, 13, COLORS.text, true)
 		guide.AutomaticSize = Enum.AutomaticSize.None
-		guide.Position = UDim2.new(0, 8, 1, -27)
-		guide.Size = UDim2.new(1, -128, 0, 24)
+		guide.Position = UDim2.new(0, 10, 1, -34)
+		guide.Size = UDim2.new(1, -124, 0, 29)
 		guide.TextTruncate = Enum.TextTruncate.AtEnd
 		guide.ZIndex = canvas.ZIndex + 5
-		local directions = mkButton(map, if navigationHint then "안내 닫기" else "길 안내", COLORS.leather, UDim2.fromOffset(100, 42), function()
+		local directions = mkButton(map, if navigationHint then "안내 닫기" else "길 안내", COLORS.leather, UDim2.fromOffset(100, 40), function()
 			navigationHint = not navigationHint
 			build()
 		end, location ~= nil)
-		directions.Position = UDim2.new(1, -105, 1, -46)
+		directions.Position = UDim2.new(1, -108, 1, -42)
 		lift(directions, canvas.ZIndex + 6)
 		local summaryY = mapY + mapH + 8
 		if compact then
@@ -27554,6 +27591,22 @@ end
 		win.Name = "IntroWindow"
 		local narration = spec.speaker == "이야기"
 		local opening = spec.opening == true
+		if opening then
+			-- 타이틀 바다 원화와 3D 항구는 프롤로그 뒤에 보이지 않는다.
+			-- 안전 영역 밖까지 단색으로 덮되 이야기와 버튼은 안전 영역 안에 유지한다.
+			local backing = overlayGui("IntroEventBackdrop", 57)
+			backing.ScreenInsets = Enum.ScreenInsets.None
+			backing.ClipToDeviceSafeArea = false
+			local plain = Instance.new("Frame")
+			plain.Name = "IntroEventFullBleed"
+			plain.Size = UDim2.fromScale(1, 1)
+			plain.BackgroundColor3 = Color3.fromRGB(13, 22, 32)
+			plain.BorderSizePixel = 0
+			plain.Active = true
+			plain.Parent = backing
+			dim.BackgroundTransparency = 1
+			layer.Destroying:Connect(function() backing:Destroy() end)
+		end
 		local guildEntry = spec.guildEntry == true
 		-- [시작 프롤로그] 이야기·길드·동료·화가 장면 모두 화면 중앙을 기준으로 배치한다.
 		local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
@@ -27563,7 +27616,7 @@ end
 		win.Position = UDim2.fromScale(0.5, 0.5)
 		win.Size = UDim2.fromScale(0.88, 0.82)
 		win.BackgroundColor3 = if opening or guildEntry then Color3.fromRGB(21, 31, 43) else COLORS.cover
-		if opening or guildEntry then
+		if guildEntry then
 			local seaId = AssetIds["CardArt/event_title_sea"] or AssetIds["CardArt/event_calm_seas"]
 			if seaId then
 				local backdrop = Instance.new("ImageLabel")
@@ -27583,9 +27636,12 @@ end
 				shading.Parent = backdrop
 			end
 			win.ZIndex = 2
-			-- Let more of the sea read above the panel on landscape screens; preserve room for the CTA.
-			win.Position = UDim2.fromScale(0.5, if guildEntry then 0.57 elseif viewport.X > viewport.Y then 0.65 else 0.58)
-			win.Size = UDim2.fromScale(0.88, if guildEntry then 0.78 elseif viewport.X > viewport.Y then 0.60 else 0.67)
+			win.Position = UDim2.fromScale(0.5, 0.57)
+			win.Size = UDim2.fromScale(0.88, 0.78)
+		elseif opening then
+			-- 장 제목과 본문, 시작 버튼을 모두 보여 줄 수 있는 기존 이야기 창.
+			win.ZIndex = 2
+			win.Size = UDim2.fromScale(0.88, 0.90)
 		end
 		win.BorderSizePixel = 0
 		win.Parent = layer
@@ -27644,36 +27700,73 @@ end
 		end
 		local id, offset, size
 		if not narration and companionId then
-			-- 카심 등 기존 동료는 개별 ID 또는 자신에게 배정된 승인 시트만 쓴다.
 			id, offset, size = H.portraitFor({ key = "comp:" .. companionId }, true)
 		elseif not narration and spec.portraitRole then
 			id, offset, size = H.portraitFor({ key = "keeper:" .. spec.portraitRole }, true)
 			if not id and guildEntry then id = AssetIds["Portraits/merchant"] end
 		end
-		local face
-		local guildPortraitWide = guildEntry and viewport.X >= 570 and viewport.X > viewport.Y
-		if id then
-			face = Instance.new("ImageLabel")
-			face.Name = "SpeakerFace"
-			face.Position = UDim2.fromOffset(6, 5)
-			face.Size = UDim2.fromOffset(65, 76)
-			face.BackgroundTransparency = 1
-			face.BorderSizePixel = 0
-			face.Image = "rbxassetid://" .. tostring(id)
-			face.ImageRectOffset = offset or Vector2.zero
-			face.ImageRectSize = size or Vector2.zero
-			face.ScaleType = if face.ImageRectSize == Vector2.zero then Enum.ScaleType.Fit else Enum.ScaleType.Crop
-			face.Visible = false
-			face.Parent = if guildPortraitWide then win else speakerBar
-			if guildPortraitWide then
-				face.Position = UDim2.fromOffset(12, 12)
-				face.Size = UDim2.new(0.30, -6, 1, -24)
-				face.ZIndex = 3
+		local firstMateModel = companionId and (COMPANION_MODEL[companionId]
+			or ({ n_denmark = "Pirate_Male", n_sweden = "Worker_Male", n_venice = "Casual2_Male" })[companionId])
+		local fallbackModel = if guildEntry then "OldClassy_Male" else firstMateModel
+		local face, portraitSlot
+		local hasPortrait = id ~= nil or (fallbackModel ~= nil and AssetIds["People/" .. fallbackModel] ~= nil)
+		local portraitWide = hasPortrait and (guildEntry or companionId ~= nil) and viewport.X >= 570 and viewport.X > viewport.Y
+		if hasPortrait then
+			portraitSlot = Instance.new("Frame")
+			portraitSlot.Name = "IntroSpeakerPortrait"
+			portraitSlot.BackgroundColor3 = Color3.fromRGB(26, 37, 49)
+			portraitSlot.BorderSizePixel = 0
+			portraitSlot.ClipsDescendants = true
+			portraitSlot.Position = UDim2.fromOffset(6, 5)
+			portraitSlot.Size = UDim2.fromOffset(82, 86)
+			portraitSlot.ZIndex = if portraitWide then win.ZIndex + 1 else speakerBar.ZIndex + 1
+			portraitSlot.Parent = if portraitWide then win else speakerBar
+			if portraitWide then
+				portraitSlot.Position = UDim2.fromOffset(12, 12)
+				portraitSlot.Size = UDim2.new(0.30, -6, 1, -24)
 				local edge = Instance.new("UIStroke")
 				edge.ApplyStrokeMode, edge.Color = Enum.ApplyStrokeMode.Border, BRASS
-				edge.Parent = face
+				edge.Parent = portraitSlot
 			end
-			corner(face, 6)
+			corner(portraitSlot, 6)
+			local function showModel()
+				if not portraitSlot.Parent or not fallbackModel or not AssetIds["People/" .. fallbackModel] then return end
+				local replacement = modelIcon(portraitSlot, "People", fallbackModel, nil, if portraitWide then 128 else 82)
+				replacement.Name = "IntroRegisteredPortraitModel"
+				replacement.Size = UDim2.fromScale(1, 1)
+				replacement.ZIndex = portraitSlot.ZIndex + 1
+				if face then face:Destroy(); face = nil end
+			end
+			if id then
+				face = Instance.new("ImageLabel")
+				face.Name = "SpeakerFace"
+				face.Size = UDim2.fromScale(1, 1)
+				face.BackgroundTransparency = 1
+				face.BorderSizePixel = 0
+				face.ImageRectOffset = offset or Vector2.zero
+				face.ImageRectSize = size or Vector2.zero
+				face.ScaleType = if face.ImageRectSize == Vector2.zero then Enum.ScaleType.Fit else Enum.ScaleType.Crop
+				face.ZIndex = portraitSlot.ZIndex + 1
+				face.Visible = true
+				face.Image = "rbxassetid://" .. tostring(id)
+				face.Parent = portraitSlot
+				local fallbackId = guildEntry and AssetIds["Portraits/merchant"]
+				task.delay(1.6, function()
+					if not face or not face.Parent or face.IsLoaded then return end
+					if fallbackId and fallbackId ~= id then
+						face.ImageRectOffset, face.ImageRectSize = Vector2.zero, Vector2.zero
+						face.ScaleType = Enum.ScaleType.Fit
+						face.Image = "rbxassetid://" .. tostring(fallbackId)
+						task.delay(1.6, function()
+							if face and face.Parent and not face.IsLoaded then showModel() end
+						end)
+					else
+						showModel()
+					end
+				end)
+			else
+				showModel()
+			end
 		end
 		local speakerName = mkLabel(speakerBar, spec.speaker, introTitleSize, Color3.fromRGB(249, 223, 169), true)
 		speakerName.Name = "IntroSpeakerName"
@@ -27698,9 +27791,7 @@ end
 			end
 		end
 		local function layoutSpeaker()
-			local loaded = face ~= nil and face.IsLoaded
-			if face then face.Visible = loaded end
-			local side = loaded and guildPortraitWide
+			local side = portraitWide
 			if side then
 				scroll.Position = UDim2.new(0.30, 16, 0, 6)
 				scroll.Size = UDim2.new(0.70, -26, 1, -91)
@@ -27710,11 +27801,11 @@ end
 					actionFooter.Size = UDim2.new(0.70, -34, 0, 74)
 				end
 			end
-			local left = if narration then 8 elseif loaded and not side then 82 else 12
-			speakerBar.Size = UDim2.new(1, 0, 0, if opening then (if openingMark then 96 else 77) elseif loaded then 86 else 66)
+			local left = if narration then 8 elseif hasPortrait and not side then 99 else 12
+			speakerBar.Size = UDim2.new(1, 0, 0, if opening then (if openingMark then 96 else 77) elseif hasPortrait and not side then 96 else 66)
 			speakerName.Position = UDim2.fromOffset(left, 9)
 			speakerName.Size = UDim2.new(1, -left - 8, 0, 28)
-			speakerRole.Position = UDim2.fromOffset(left, if loaded then 43 else 36)
+			speakerRole.Position = UDim2.fromOffset(left, if hasPortrait then 43 else 36)
 			speakerRole.Size = UDim2.new(1, -left - 8, 0, 23)
 			if opening then
 				local crestHeight = if openingMark then 23 else 0
@@ -27742,25 +27833,6 @@ end
 			end
 		end
 		layoutSpeaker()
-		if face then
-			face:GetPropertyChangedSignal("IsLoaded"):Connect(layoutSpeaker)
-			if guildEntry then
-				-- Reuse the approved merchant portrait if the specific guild image does not load.
-				-- Loading never delays the name input or advances the dialogue.
-				local fallbackId = AssetIds["Portraits/merchant"]
-				if fallbackId and fallbackId ~= id then
-					task.delay(2, function()
-						if face.Parent and not face.IsLoaded then
-							face.ImageRectOffset = Vector2.zero
-							face.ImageRectSize = Vector2.zero
-							face.ScaleType = Enum.ScaleType.Fit
-							face.Image = "rbxassetid://" .. tostring(fallbackId)
-						end
-					end)
-				end
-			end
-			layoutSpeaker()
-		end
 		local bodyLabel = mkLabel(scroll, spec.text, introBodySize, COLORS.text, false, 2)
 		bodyLabel.Name = "IntroBody"
 		if opening then
@@ -27879,7 +27951,7 @@ end
 		footer.BorderSizePixel = 0
 		footer.ZIndex = 3
 		footer.Parent = win
-		if guildEntry then layoutSpeaker() end
+		if portraitWide then layoutSpeaker() end
 		local note = mkLabel(footer, "", 17, Color3.fromRGB(240, 150, 120), false)
 		note.Position = UDim2.fromOffset(2, 0)
 		note.Size = UDim2.new(1, -4, 0, 30)
@@ -28236,17 +28308,17 @@ end
 		n_new_spain = "(마테오가 광산 품삯을 적은 접힌 종이를 펼친다.)\n\n은은 배를 타고 떠났는데 우리 마을 품삯은 석 달째 장부에만 있소. 배를 타면 그 은이 어디로 가는지 확인할 수 있겠지. 화물은 내가 나르겠소. 대신 은 자루 옆에 그걸 캐낸 사람들 이름도 적어 주시오.",
 	}
 
-	-- Warm only the two existing guild portraits before the name dialogue opens.
-	task.defer(function()
+	local function preloadOpeningPortraits()
 		local paths = {}
-		for _, key in { "Portraits/npc_keeper_trade", "Portraits/merchant" } do
-			local id = AssetIds[key]
+		local companion = view and view.captain and view.captain.companion
+		for _, key in { "Portraits/npc_keeper_trade", "Portraits/merchant", companion and ("Portraits/comp_" .. companion.id) } do
+			local id = key and AssetIds[key]
 			if id then table.insert(paths, "rbxassetid://" .. tostring(id)) end
 		end
 		if #paths > 0 then
-			pcall(function() game:GetService("ContentProvider"):PreloadAsync(paths) end)
+			task.defer(function() pcall(function() game:GetService("ContentProvider"):PreloadAsync(paths) end) end)
 		end
-	end)
+	end
 	local runStepBody
 	local function runStep(step)
 		runStepBody(step)
@@ -28325,6 +28397,7 @@ end
 
 	-- 오프닝 이벤트 장면: 시작 항구에 닿자마자 3인칭 서술로 이야기를 열고, 곧바로 이름·동료·초상 안내로 이어진다
 	function H.openingScene()
+		preloadOpeningPortraits()
 		local pro = require(Shared:WaitForChild("Narrative")).Prologues[chosenNation]
 		local portName = view and view.player and PortData.Ports[view.player.portId] and PortData.Ports[view.player.portId].name or "항구"
 		openDlg({ opening = true, speaker = "이야기", role = (pro and pro.title) or ("프롤로그 · " .. portName), music = "music_sea", sting = "sfx_horn",

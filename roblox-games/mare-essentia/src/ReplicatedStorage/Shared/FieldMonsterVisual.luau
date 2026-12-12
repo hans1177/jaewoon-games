@@ -7,6 +7,7 @@ local CM = require(script.Parent:WaitForChild("CommonMotion"))
 local V = {}
 
 local profiles = {
+	boss_g16 = { label = "화산재 거상", form = "GIANT", height = 8.5 },
 	boss_g42 = { label = "맹그로브 악어", form = "QUADRUPED", height = 3.0 },
 	giant_chief = { label = "거인 두목", form = "GIANT", height = 7.8 },
 	ruin_guardian = { label = "유적 수호자", form = "GIANT", height = 7.2 },
@@ -31,6 +32,7 @@ local four = {
 
 function V.pick(role, terrain, port, card, danger, wildlife, siteId)
 	if wildlife then return nil end
+	if port == "naples" and card and card.id == "site_pompeii" then return "boss_g16" end
 	if siteId == "zanzibar_mangrove" and port == "zanzibar" and terrain == "swamp" and danger >= 4 then
 		return "boss_g42"
 	end
