@@ -214,7 +214,7 @@ local TABS = {
 	{ id = "route", name = "항해" },
 	{ id = "trade", name = "교역" },
 	{ id = "market", name = "거래소·우편" },
-	{ id = "status", name = "현황" },
+	{ id = "status", name = "선장실" },
 	{ id = "harbor", name = "항구 정보" },
 	{ id = "crew", name = "동료 관리" },
 	{ id = "recruit", name = "동료 영입" },
@@ -7743,6 +7743,7 @@ function RENDERERS.crew()
 		local metrics = { tostring(joined) .. "명 합류", tostring(filled) .. "/" .. tostring(#(view.companions.stations or {})) .. " 배치", tostring(recruitable) .. "명 가능" }
 		for i, item in {{ "동료 명단", "roster", "crew" }, { "직책 배치", "station", "route" }, { "동료 영입", "recruit", "recruit" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, 90), function()
+				if item[2] == "station" then H.openCabin(); return end
 				H.crewPage = item[2]
 				H.crewDetailId = nil
 				H.crewListReturn = nil
@@ -7817,58 +7818,7 @@ function RENDERERS.crew()
 		if si then withIcon(row, si[1], si[2], si[3], 96) end
 		return row
 	end)
-	add(function() return mkHeader(content, string.format("배의 자리 (이 배는 동료 %d명까지)", view.companions.max)) end)
-	add(function()
-		local vac = view.companions.vacancy
-		local warn = ""
-		if vac and (vac.speed < 0 or vac.cannon < 0) then
-			warn = "\n조타수/포술장 자리가 비어 있어 " .. (if vac.speed < 0 then "항해 속도 -2% " else "") .. (if vac.cannon < 0 then "포격 -2%" else "")
-		end
-		return mkLabel(content, "직책 일치 ×1.2 · 다른 직책 ×0.6" .. warn, 12, COLORS.muted, true)
-	end)
-	local stations = {}
-	for _, st in view.companions.stations do if not st.seatId then table.insert(stations, st) end end
-	for _, st in view.companions.stations do if st.seatId then table.insert(stations, st) end end
-	for _, st in stations do
-		add(function()
-			local joined = {}
-			for _, c in view.companions.list do
-				if c.joined and c.id ~= st.seatId then
-					table.insert(joined, c)
-				end
-			end
-			H.stationPick = H.stationPick or {}
-			local idx = (H.stationPick[st.id] or 0) % math.max(1, #joined) + 1
-			local nxt = joined[idx]
-			local seatText = if st.seatName then (st.seatName .. (if st.matched then "  (딱 맞음)" else "  (다른 직책)")) else "비어 있음"
-			local btns = {}
-			local fit = nil
-			local recommended = view.companions.recommended
-			local recommendedId = recommended and recommended.seats[st.id]
-			for _, c in joined do
-				if c.id == recommendedId and c.bestSeat == st.name then fit = c; break end
-			end
-			if fit and fit ~= nxt then
-				table.insert(btns, { text = "추천 " .. fit.name, color = COLORS.green or COLORS.blue, onClick = function()
-					H.cabinInitialMember, H.cabinInitialStation = fit.id, st.id; H.openCabin()
-				end })
-			end
-			if nxt then
-				table.insert(btns, { text = "▶ " .. nxt.name, color = COLORS.blue, onClick = function()
-					H.stationPick[st.id] = idx
-					H.cabinInitialMember, H.cabinInitialStation = nxt.id, st.id; H.openCabin()
-				end })
-			end
-			local stationStatus = if st.seatId then (if st.matched then "적합 · 직책 효과 ×1.2" else "부적합 · 직책 효과 ×0.6") else "빈 직책 · 배치할 동료 선택"
-			local row = mkRow(content, st.name .. " · " .. seatText, stationStatus .. "\n" .. st.summary, btns, 98)
-			row.Name = "CrewStation_" .. st.id
-			row:SetAttribute("StationMatched", st.matched == true)
-			if st.seatId then H.companionFace(row, st.seatId, 52) end
-			local accent = row:FindFirstChild("AccentBar")
-			if accent and accent:IsA("Frame") then accent.BackgroundColor3 = if not st.seatId then COLORS.red elseif st.matched then Color3.fromRGB(47, 122, 58) else UI_BRASS end
-			return row
-		end)
-	end
+
 	end
 	if page == "station" then return end
 	local selected = nil
@@ -7915,7 +7865,7 @@ function RENDERERS.crew()
 			local role = if jobs.Categories[selected.role or ""] then selected.role else jobs.categoryOf(selected.role)
 			local category = jobs.Categories[role]
 			local row = mkRow(content, "직책 · 지상 자동 패시브", (if st then st.name .. (if st.matched then " · 적합 ×1.2" else " · 다른 직책 ×0.6") else "미배치") .. "\n추천 직책: " .. selected.bestSeat, if selected.joined then {
-				{ text = "직책판 열기", color = COLORS.gold, onClick = function() H.crewPage = "station"; render() end },
+				{ text = "직책판 열기", color = COLORS.gold, onClick = function() H.openCabin() end },
 			} else nil, 100)
 			row.Name = "CrewSupportDetail"
 			local box = row:FindFirstChild("RowText")
@@ -8056,6 +8006,7 @@ end
 function RENDERERS.status()
 	local p, ship = view.player, view.ship
 	local page = H.captainPage or "captain"
+	if page == "settings" then page = "captain"; H.captainPage = page end
 	add(function()
 		local bar = Instance.new("Frame")
 		bar.Name = "CaptainSectionIndex"
@@ -8068,9 +8019,10 @@ function RENDERERS.status()
 		grid.Parent = bar
 		local equipped = 0
 		for _, item in view.gear.list do if item.equipped then equipped += 1 end end
-		local metrics = { "명성 " .. tostring(p.fame or 0), string.format("장착 %d/%d", equipped, view.gear.slots), "최고 " .. tostring(view.fieldStreakBest or 0) .. "연타", if view.village then tostring(view.village.level) .. "단계" else "발전 현황", "환경·조작", "명성 기록", string.format("%d/%d척", #view.fleet.ships, view.fleet.max), string.format("덱 %d장", #((view.cardbook and view.cardbook.deck) or {})) }
-		for i, item in {{ "선장 현황", "captain", "status" }, { "장비", "gear", "cargo" }, { "성장·숙련", "skills", "tech" }, { "마을 발전", "village", "harbor" }, { "설정", "settings", "route" }, { "기록", "records", "codex" }, { "선단 관리", "fleet", "yard" }, { "내 카드", "cards", "deck" }} do
+		local metrics = { "명성 " .. tostring(p.fame or 0), string.format("장착 %d/%d", equipped, view.gear.slots), "최고 " .. tostring(view.fieldStreakBest or 0) .. "연타", if view.village then tostring(view.village.level) .. "단계" else "발전 현황", string.format("%d/%d 배치", (function() local n = 0; for _, st in (view.companions.stations or {}) do if st.seatId then n += 1 end end; return n end)(), #(view.companions.stations or {})), "명성 기록", string.format("%d/%d척", #view.fleet.ships, view.fleet.max), string.format("덱 %d장", #((view.cardbook and view.cardbook.deck) or {})) }
+		for i, item in {{ "선장 현황", "captain", "status" }, { "장비", "gear", "cargo" }, { "성장·숙련", "skills", "tech" }, { "마을 발전", "village", "harbor" }, { "선내 배치", "cabin", "crew" }, { "명성 기록", "records", "codex" }, { "선단 관리", "fleet", "yard" }, { "내 카드", "cards", "deck" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(128, 64), function()
+				if item[2] == "cabin" then H.openCabin(); return end
 				if page == item[2] then return end
 				H.captainPage = item[2]
 				content.CanvasPosition = Vector2.zero
@@ -8657,35 +8609,6 @@ function RENDERERS.status()
 				return mkLabel(content, "발전한 학문  " .. table.concat(parts, " · "), 15, COLORS.muted, false)
 			end)
 		end
-	end
-	if page == "settings" then
-	add(function() return mkHeader(content, "설정") end)
-	add(function()
-		local manualOn = player:GetAttribute("ManualHelm") ~= false
-		local musicOn, sfxOn = Sfx.state()
-		return H.tileGrid({
-			{ icon = "route", title = "수동 항해", sub = if manualOn then "켜짐 · 직접 조종" else "꺼짐 · 자동", btn = if manualOn then "자동으로" else "직접 조종", color = if manualOn then COLORS.grey else COLORS.blue,
-				onClick = function() player:SetAttribute("ManualHelm", not manualOn) render() end },
-			{ icon = "codex", title = "음악", sub = if musicOn then "켜짐" else "꺼짐", btn = if musicOn then "끄기" else "켜기", color = if musicOn then COLORS.grey else COLORS.blue,
-				onClick = function() Sfx.setMusicEnabled(not musicOn) render() end },
-			{ icon = "battle", title = "효과음", sub = if sfxOn then "켜짐" else "꺼짐", btn = if sfxOn then "끄기" else "켜기", color = if sfxOn then COLORS.grey else COLORS.blue,
-				onClick = function() Sfx.setSfxEnabled(not sfxOn) render() end },
-		}, content, 176, 150)
-	end)
-	add(function()
-		local ml, sl = Sfx.levels()
-		return mkRow(content, string.format("음악 크기 %d%%", math.floor(ml / 1.5 * 100 + 0.5)), "소리가 작으면 크게를 눌러 보세요", {
-			{ text = "작게", color = COLORS.grey, onClick = function() Sfx.stepMusic(-1); render() end },
-			{ text = "크게", color = COLORS.blue, onClick = function() Sfx.stepMusic(1); render() end },
-		}, 52)
-	end)
-	add(function()
-		local ml, sl = Sfx.levels()
-		return mkRow(content, string.format("효과음 크기 %d%%", math.floor(sl / 1.5 * 100 + 0.5)), nil, {
-			{ text = "작게", color = COLORS.grey, onClick = function() Sfx.stepSfx(-1); render() end },
-			{ text = "크게", color = COLORS.blue, onClick = function() Sfx.stepSfx(1); render() end },
-		}, 52)
-	end)
 	end
 	if page == "skills" then
 	add(function() return mkHeader(content, "전문 분야 · 21개 학문은 직업과 무관하게 연구 가능") end)
@@ -23567,7 +23490,7 @@ H.TAB_ICON = {
 }
 H.TAB_CAPTION = { route = "항해", map = "해도", diplomacy = "외교", trade = "교역", market = "거래소", harbor = "항구 정보",
 	board = "의뢰 받기", quest = "일지", explore = "탐험", battle = "해적", war = "함대전", gwent = "카드전",
-	status = "선장", yard = "조선소", crew = "동료", recruit = "동료 영입", tech = "연구", scholar = "학자", codex = "지식 도감", encyclopedia = "백과사전" }
+	status = "선장실", yard = "조선소", crew = "동료", recruit = "동료 영입", tech = "연구", scholar = "학자", codex = "지식 도감", encyclopedia = "백과사전" }
 function H.renderTabs()
 	-- [시설 아이콘 동작] 기존 탭 아이콘에만 터치 선택·마우스 반응을 적용한다.
 	-- 매 프레임 갱신이나 무한 반복은 사용하지 않아 모바일 배터리·입력 성능을 유지한다.
@@ -26131,7 +26054,7 @@ function H.openCabin()
 		local wide = W >= 760
 		local landscape = W > root.AbsoluteSize.Y
 		local compact = landscape and root.AbsoluteSize.Y < 510
-		local mapY = if compact then 71 else 126
+		local mapY = 126
 		root.ScrollingEnabled = true
 		local jobs = require(Shared:WaitForChild("JobSkills"))
 		local members, currentSeats, supportOrder = {}, {}, {}
@@ -26155,9 +26078,9 @@ function H.openCabin()
 		local preview = if autoPreview and recommendation then recommendation.changes else selectedMember and pendingStation and v.stationPreviews and v.stationPreviews[selected] and v.stationPreviews[selected][pendingStation]
 
 		-- 윗줄
-		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, if compact then 55 else 110), COLORS.paper)
+		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, 110), COLORS.paper)
 		corner(top, 6)
-		local title = mkLabel(top, "선내 배치도 · " .. sh.name, 19, Color3.fromRGB(50, 36, 24), true)
+		local title = mkLabel(top, "선장실 · " .. sh.name, 19, Color3.fromRGB(50, 36, 24), true)
 		title.Position = UDim2.fromOffset(12, 6)
 		title.Size = UDim2.new(1, -184, 0, 24)
 		title.AutomaticSize = Enum.AutomaticSize.None
@@ -26181,12 +26104,9 @@ function H.openCabin()
 			{ "내 이야기", function() close(); if H.openStoryBook then H.openStoryBook() end end },
 			{ "동료 대화", function() H.openCabinTalk() end },
 		}
-		if not compact then
 		for i, station in actions do
-			local button = mkButton(top, station[1], COLORS.leather, UDim2.new(1/3, -12, 0, 41), station[2], true)
-			button.Position = UDim2.new((i - 1) / 3, 6, 0, 62)
-		end
-
+			local button = mkButton(top, station[1], COLORS.leather, UDim2.new(1/3, -12, 0, 44), station[2], true)
+			button.Position = UDim2.new((i - 1) / 3, 6, 0, 60)
 		end
 
 		-- The art never bakes in portraits, labels or connector lines.
@@ -26549,7 +26469,7 @@ function H.openCabin()
 			nm.Position = UDim2.fromOffset(78, 6)
 			nm.Size = UDim2.new(1, -84, 0, 20)
 			nm.AutomaticSize = Enum.AutomaticSize.None
-			local desc = mkLabel(slot, if st.seatName then (st.seatName .. (if st.matched then "  (딱 맞음 x1.2)" else "  (다른 직책 x0.6)")) elseif pendingStation == st.id then "아래에서 동료 선택" else "빈 직책", 12, COLORS.text, false)
+			local desc = mkLabel(slot, (if st.seatName then (st.seatName .. (if st.matched then "  (딱 맞음 x1.2)" else "  (다른 직책 x0.6)")) elseif pendingStation == st.id then "아래에서 동료 선택" else "빈 직책") .. "\n" .. tostring(st.summary or ""), 12, COLORS.text, false)
 			desc.Position = UDim2.fromOffset(78, 28)
 			desc.Size = UDim2.new(1, -84, 0, 38)
 			desc.AutomaticSize = Enum.AutomaticSize.None
