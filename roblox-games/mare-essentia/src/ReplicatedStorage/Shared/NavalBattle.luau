@@ -3085,8 +3085,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		-- 전투판·왼쪽 지도자·오른쪽 점수/패스·하단 손패의 실제 터치 영역을 분리한다.
 		local duelLayout = { top = 48, boardEnd = 0.720, handX = 0.025, handWidth = 0.742 }
 		if opts.cardOnly then
+			duelLayout.opening = m.round == 1 and not m.over and #m.hand.me > 0
+				and (m.played.me or 0) == 0 and (m.played.foe or 0) == 0
 			local w, h = math.max(320, cardViewport.X), math.max(240, cardViewport.Y)
-			duelLayout.top = math.clamp(math.round(h * 0.049), 14, 42)
+			duelLayout.top = math.clamp(math.round(h * 0.046), 13, 40)
 			duelLayout.boardEnd = if compactCards then math.clamp(1 - math.max(96, h * 0.315) / h, 0.58, 0.725) else 0.755
 			duelLayout.left = math.clamp(math.round(w * 0.111), 51, 165)
 			duelLayout.right = math.clamp(math.round(w * (if landscapeCards then 0.145 else 0.198)), 68, 225)
@@ -3421,8 +3423,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		adviceTag.Size = guidanceSize
 		if opts.cardOnly then
 			adviceTag.AnchorPoint = Vector2.new(0.5, 0.5)
-			adviceTag.Position = UDim2.fromOffset(duelLayout.left + duelLayout.boardW / 2, duelLayout.top + duelLayout.boardH * 0.499)
-			adviceTag.Size = UDim2.fromOffset(math.min(460, duelLayout.boardW - 8), math.min(30, math.floor(duelLayout.boardH * 0.109)))
+			adviceTag.Position = UDim2.fromOffset(duelLayout.left + duelLayout.boardW / 2, duelLayout.top + duelLayout.boardH * 0.498)
+			adviceTag.Size = UDim2.fromOffset(math.min(460, duelLayout.boardW - 8), math.min(30, math.floor(duelLayout.boardH * 0.056)))
 			adviceTag.TextTruncate = Enum.TextTruncate.AtEnd
 		end
 		adviceTag.TextScaled = true
@@ -3516,12 +3518,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		handFrame.ScrollingDirection = Enum.ScrollingDirection.X
 		handFrame.AutomaticCanvasSize = Enum.AutomaticSize.X
 		handFrame.CanvasSize = UDim2.fromOffset(0, 0)
-		handFrame.ScrollBarThickness = if landscapeCards then 3 elseif opts.cardOnly then 5 else 4
+		handFrame.ScrollBarThickness = if landscapeCards then 2 elseif opts.cardOnly then 5 else 4
 		handFrame.ElasticBehavior = if opts.cardOnly then Enum.ElasticBehavior.Never else Enum.ElasticBehavior.WhenScrollable
 		handFrame.ScrollBarImageColor3 = Color3.fromRGB(186, 141, 73)
 		local handPadding = Instance.new("UIPadding")
-		handPadding.PaddingTop = UDim.new(0, if opts.cardOnly then duelLayout.handLift + 3 else 10)
-		handPadding.PaddingBottom = UDim.new(0, if opts.cardOnly then 4 else 8)
+		handPadding.PaddingTop = UDim.new(0, if opts.cardOnly then duelLayout.handLift else 10)
+		handPadding.PaddingBottom = UDim.new(0, if opts.cardOnly then 1 else 8)
 		handPadding.PaddingLeft = UDim.new(0, 3)
 		handPadding.Parent = handFrame
 		handFrame.Parent = g
@@ -3992,7 +3994,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 		local passBtn, passIcon
 		passBtn, passIcon = mkSide(t(if opts.cardOnly then "패스" else "멈추기", "Pass"), 0.765, Color3.fromRGB(97, 55, 42), if opts.cardOnly and AssetIds["CardArt/ui_icon_hourglass"] then "CardArt/ui_icon_hourglass" else "Menu/cc0_shield", function()
-			if not playing and not auto and not finished and m.turn == "me" and not m.over then
+			if not duelLayout.opening and not playing and not auto and not finished and m.turn == "me" and not m.over then
 				if os.clock() < roundRevealUntil then return end
 				-- [패스 오조작 방지] 카드전은 2.5초 안에 한 번 더 눌러야 이번 라운드를 넘긴다.
 				if opts.cardOnly and os.clock() - passArmedAt > 2.5 then
@@ -4094,7 +4096,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 		local mullBtn
 		mullBtn = mkSide(t("손패 교체", "Swap Card"), 0.70, Color3.fromRGB(70, 58, 38), "Menu/cc0_glove", function()
-			if playing or auto or finished or m.turn ~= "me" or m.over then return end
+			if duelLayout.opening or playing or auto or finished or m.turn ~= "me" or m.over then return end
 			if os.clock() < roundRevealUntil then return end
 			local idx = selected and selected.Parent and selected:GetAttribute("HandIdx")
 			if not idx then
@@ -5307,7 +5309,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 		end
 		function duelLayout.tryDrop(target)
-			if not opts.cardOnly or not target or not selectedPlay or not duelLayout.selection or not selected or not selected.Parent
+			if not opts.cardOnly or duelLayout.opening or not target or not selectedPlay or not duelLayout.selection or not selected or not selected.Parent
 				or m.turn ~= "me" or auto or playing or finished or m.over or m.passed.me or focusFrame.Visible
 				or duelLayout.menu.Visible or duelLayout.logBox.Visible or os.clock() < roundRevealUntil
 				or target ~= duelLayout.targetFor(duelLayout.selection) or m.hand.me[selected:GetAttribute("HandIdx")] ~= duelLayout.selection then return false end
@@ -5372,7 +5374,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end)
 		focusUse.Activated:Connect(function()
 			if leaderPreviewId then
-				if playing or auto or finished or m.over or m.turn ~= "me" or m.leaderUsed.me or leaderPreviewId ~= m.leader.me or os.clock() < roundRevealUntil then return end
+				if duelLayout.opening or playing or auto or finished or m.over or m.turn ~= "me" or m.leaderUsed.me or leaderPreviewId ~= m.leader.me or os.clock() < roundRevealUntil then return end
 				Sfx.play("sfx_card_spell", 0.7, 1, "sfx_horn")
 				afterAction(mine(BC.useLeader(m, "me")))
 			elseif not opts.cardOnly and selectedPlay then
@@ -5512,7 +5514,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					local back = g:FindFirstChild("RivalHandBack" .. index)
 					if back then back.Visible = index <= #m.hand.foe end
 				end
-				battleTurn.Text = if os.clock() < roundRevealUntil then t("라운드 정산", "Round scoring") elseif m.over then t("종료", "Over") elseif m.turn == "me" then t("내 차례", "Your turn") else t("상대 차례", "Enemy turn")
+				battleTurn.Text = if duelLayout.opening then t("첫 손패 선택", "Opening hand") elseif os.clock() < roundRevealUntil then t("라운드 정산", "Round scoring") elseif m.over then t("종료", "Over") elseif m.turn == "me" then t("내 차례", "Your turn") else t("상대 차례", "Enemy turn")
 				battleTurn.TextColor3 = if m.over then Color3.fromRGB(255, 239, 204) elseif m.turn == "me" then Color3.fromRGB(168, 232, 204) else Color3.fromRGB(255, 186, 167)
 			end
 			for _, pair in { { mePlate, "me", myScore, foeScore }, { foePlate, "foe", foeScore, myScore } } do
@@ -5571,9 +5573,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local rf = Instance.new("Frame")
 				if opts.cardOnly then
 					-- 전열 사이에는 양쪽 진영을 구분하는 중앙 통로를 둔다.
-					local laneTop = ({ 0, 0.221, 0.558, 0.779 })[k]
+					local laneTop = ({ 0, 0.235, 0.527, 0.765 })[k]
 					rf.Position = UDim2.fromScale(0, laneTop)
-					rf.Size = UDim2.fromScale(1, 0.218)
+					rf.Size = UDim2.fromScale(1, 0.231)
 				else
 					rf.Position = UDim2.fromScale(0, (k - 1) / 4)
 					rf.Size = UDim2.fromScale(1, 1 / 4 - 0.016)
@@ -5662,7 +5664,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					-- A stable leading edge makes new cards and overflow readable in the same order.
 					lay.SortOrder = Enum.SortOrder.LayoutOrder
 					local space = duelLayout.boardW - 8
-					local fitted = math.min(boardCardWidth, duelLayout.boardH * 0.218 * portraitCardRatio)
+					local fitted = math.min(boardCardWidth, duelLayout.boardH * 0.231 * portraitCardRatio)
 					lay.HorizontalAlignment = if #m.rows[side][row] * (fitted + 5) <= space then Enum.HorizontalAlignment.Center else Enum.HorizontalAlignment.Left
 					lay.VerticalAlignment = Enum.VerticalAlignment.Center
 				end
@@ -5718,13 +5720,22 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if not opts.cardOnly and m.turn == "me" and not m.over then
 				hints, bestHint = BC.hint(m, "me")
 			end
-			for i, c in m.hand.me do
+			local shownHand = m.hand.me
+			if opts.cardOnly and duelLayout.handVisualOrder then
+				local order = {}
+				for _, card in duelLayout.handVisualOrder do if table.find(m.hand.me, card) then table.insert(order, card) end end
+				for _, card in m.hand.me do if not table.find(order, card) then table.insert(order, card) end end
+				duelLayout.handVisualOrder = order
+				shownHand = order
+			end
+			for displayIndex, c in shownHand do
+				local i = if shownHand == m.hand.me then displayIndex else table.find(m.hand.me, c)
 				local b = Instance.new("TextButton")
 				local handInset = handPadding.PaddingTop.Offset + handPadding.PaddingBottom.Offset + handFrame.ScrollBarThickness
 				local trayHeight = if handFrame.AbsoluteSize.Y > 0 then handFrame.AbsoluteSize.Y
 					else cardViewport.Y * handFrame.Size.Y.Scale + handFrame.Size.Y.Offset
-				local crest = math.max(0, 1 - math.abs(i - (#m.hand.me + 1) / 2) / 2.75)
-				local handHeight = math.max(69, math.floor(trayHeight - handInset - 4 - (1 - crest) * (if compactCards then 9 else 15)))
+				-- All cards keep the full portrait footprint; cards scroll horizontally instead of shrinking with hand size.
+				local handHeight = math.max(69, math.floor(trayHeight - handInset - (if opts.cardOnly then 0 else 4)))
 				local fittedWidth = math.max(48, math.min(190, math.floor(handHeight * portraitCardRatio)))
 				b.Size = if opts.cardOnly then UDim2.fromOffset(fittedWidth, handHeight)
 					else UDim2.new(0, 140, 1, if compactCards then -3 else -10)
@@ -5733,7 +5744,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				cardRatio.DominantAxis = Enum.DominantAxis.Height
 				if opts.cardOnly then cardRatio.AspectType = Enum.AspectType.FitWithinMaxSize end
 				cardRatio.Parent = b
-				b.LayoutOrder = i
+				b.LayoutOrder = displayIndex
 				local regionId = if type(c.id) == "string" then BC.cardRegionPrefix(c.id) else nil
 				local regionDeck = if regionId then CARD_DECK[regionId] else nil
 				b.BackgroundColor3 = if c.hero then Color3.fromRGB(107, 72, 40)
@@ -5847,7 +5858,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end
 				if opts.cardOnly then
 					local slot = Instance.new("Frame")
-					slot.Name, slot.LayoutOrder = "HandCardSlot", i
+					slot.Name, slot.LayoutOrder = "HandCardSlot", displayIndex
 					slot.Size, slot.BackgroundTransparency, slot.Parent = b.Size, 1, handFrame
 					b.AnchorPoint, b.Position, b.Size = Vector2.new(0.5, 1), UDim2.fromScale(0.5, 1), UDim2.fromScale(1, 1)
 					b.Parent = slot
@@ -5862,7 +5873,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				b:SetAttribute("RestRim", edge.Color)
 
 				local function playChosenCard()
-					if playing or auto or finished or m.turn ~= "me" or m.over or selected ~= b or not b.Parent
+					if duelLayout.opening or playing or auto or finished or m.turn ~= "me" or m.over or selected ~= b or not b.Parent
 						or m.hand.me[i] ~= c or os.clock() < roundRevealUntil then return end
 					duelLayout.selection, duelLayout.press = nil, nil
 					if reducedCardMotion then
@@ -5914,6 +5925,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end
 				-- [카드 터치] 사용할 수 없는 상태는 이유를 보여 준다. 판정은 기존 BC.play만 사용한다.
 				local function blockedReason()
+					if duelLayout.opening then return t("첫 손패 선택 중", "Opening hand selection") end
 					if os.clock() < roundRevealUntil then return t("라운드 정산 중", "Round scoring") end
 					if finished or m.over then return t("대전이 끝났습니다", "The duel is over") end
 					if m.passed.me then return t("이미 패스했습니다", "You already passed") end
@@ -6053,7 +6065,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local mid = (#cards + 1) / 2
 				for idx, ch in cards do
 					if ch ~= selected then
-						ch.Rotation = if opts.cardOnly then math.clamp((idx - mid) * 2.2, -6, 6) else math.clamp((idx - mid) * 2.2, -9, 9)
+						ch.Rotation = if opts.cardOnly then math.clamp((idx - mid) * 1.55, -4, 4) else math.clamp((idx - mid) * 2.2, -9, 9)
 						if opts.cardOnly then ch:SetAttribute("RestAngle", ch.Rotation) end
 					end
 				end
@@ -6061,7 +6073,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			passBtn.BackgroundTransparency = if m.turn == "me" then 0 else 0.5
 			if opts.cardOnly then
 				local roundArt = passBtn:FindFirstChild("ApprovedRoundPassArtwork")
-				local canPass = m.turn == "me" and not m.over and not m.passed.me and not auto and os.clock() >= roundRevealUntil
+				local canPass = not duelLayout.opening and m.turn == "me" and not m.over and not m.passed.me and not auto and os.clock() >= roundRevealUntil
 				passBtn.Interactable = canPass
 				if roundArt then
 					passBtn.BackgroundTransparency = 1
@@ -6078,7 +6090,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local left = if (m.played.me or 0) == 0 then (m.mulligan and m.mulligan.me or 0) else 0
 				mullBtn.Caption.Text = if left > 0 then t(string.format("손패 교체 (%d)", left), string.format("Swap Card (%d)", left)) else t("손패 교체 (끝)", "Swap Card (done)")
 				mullBtn.BackgroundTransparency = if left > 0 then 0 else 0.6
-				if opts.cardOnly then mullBtn.Visible = left > 0 and m.turn == "me" and not m.over and not auto end
+				if opts.cardOnly then mullBtn.Visible = not duelLayout.opening and left > 0 and m.turn == "me" and not m.over and not auto end
 			end
 			leaderBtn.Caption.Text = if opts.cardOnly then
 				(if m.leaderUsed.me then t("지도자 카드 (사용함)", "Leader Card (Used)")
@@ -6095,6 +6107,39 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 		end
 		render()
+		if duelLayout.opening then
+			local opening = require(script.Parent:WaitForChild("CardBattleOpening"))
+			g:SetAttribute("CardOpeningHand", true)
+			opening.show({
+				parent = g, viewport = cardViewport, assets = AssetIds, t = t, round = m.round,
+				hand = m.hand.me, cardName = cardName, reduced = reducedCardMotion,
+				makeCard = function(parent, card) return chip(parent, card, 100, card.power, false) end,
+				remaining = function() return (m.mulligan and m.mulligan.me) or 0 end,
+				canSwap = function() return not finished and not m.over and #m.deck.me > 0 and duelLayout.opening end,
+				deckCenter = function(overlay)
+					local pile = g:FindFirstChild("AlliedDrawPile")
+					return if pile then pile.AbsolutePosition + Vector2.new(duelLayout.pileW / 2, pile.AbsoluteSize.Y / 2) - overlay.AbsolutePosition
+						else Vector2.new(overlay.AbsoluteSize.X * 0.92, overlay.AbsoluteSize.Y * 0.83)
+				end,
+				swap = function(original)
+					if not duelLayout.opening or finished or not g.Parent then return nil end
+					local index = table.find(m.hand.me, original)
+					if not index then return nil end
+					local ok, _, _, action = BC.mulligan(m, "me", index)
+					if not ok or not action then return nil end
+					action[3] = "opening"
+					table.insert(actions, action)
+					Sfx.play("sfx_card_deal", 0.55, 0.98, "sfx_book_turn")
+					return m.hand.me[#m.hand.me]
+				end,
+				ready = function(visualOrder)
+					if finished or not g.Parent then return end
+					duelLayout.opening, duelLayout.handVisualOrder = false, visualOrder
+					g:SetAttribute("CardOpeningHand", nil)
+					render()
+				end,
+			})
+		end
 		info.Text = if english then string.format("Row advantage: Melee > Cannon > Ranged > Melee. Leader: %s",
 			englishLeaders[m.leader.me] or "Command")
 			else string.format("전열(근접)·후열(사격·포), 한 판 5장. 지도자: %s (%s)", BC.Leaders[m.leader.me].name, BC.Leaders[m.leader.me].text)
@@ -6109,6 +6154,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 
 		cardAiThread = task.spawn(function()
+			while duelLayout.opening and not finished and g.Parent do task.wait(0.10) end
+			if finished or not g.Parent then cardAiThread = nil; return end
 			task.wait(1.0)
 			local guard = 0 -- 실제로 낸 수만 센다 (생각하는 시간은 세지 않는다: 예전엔 60초가 지나면 판이 갑자기 끝났다)
 			-- 연습전은 시간제한 없음. 그 밖의 대결은 한 판 10분을 넘기면 "물러남"으로 끝낸다.
