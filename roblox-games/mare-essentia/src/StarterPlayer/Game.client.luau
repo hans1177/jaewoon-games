@@ -4041,7 +4041,12 @@ function H.openStoryLink(kind,id,node)
 		if kind=="history" then id else nil,true)==true
 end
 
-function H.openCardAcquisition(region, node, tab, questId, boxSource, eventId, exactLink)
+function H.openSeaLegend(id,stageMotion)
+	if not (view and view.seaLegends and view.seaLegends[id]) then return false end
+	return H.openCardAcquisition("lost",nil,nil,nil,nil,nil,true,id,stageMotion)==true
+end
+
+function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLink,legendId,legendMotion)
 	if not (view and view.cardbook) or newGameMode or H.titleMenuOpen or H.openingPending or sceneHold or inField
 		or (view.captain and view.captain.step ~= "done") then return end
 	local pg = player:FindFirstChildOfClass("PlayerGui")
@@ -4097,7 +4102,7 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource, eventId, e
 	win.mount(layer, {
 		CB = cb, BC = bc, Ports = PortData, Quests = quests, Bosses = require(Shared:WaitForChild("Bosses")),
 		AssetIds=AssetIds,initialRegion=region,initialNode=node,initialTab=tab,initialQuest=questId,
-		initialEvent=eventId,exactLink=exactLink,onStoryLink=H.openStoryLink,
+		initialEvent=eventId,initialLegend=legendId,legendMotion=legendMotion,exactLink=exactLink,onStoryLink=H.openStoryLink,
 		view = function() return view end, close = close, motion=motion,
 		knowledgeDef = function(id)
 			return require(Shared:WaitForChild("KnowledgeCards")).ById[id]
@@ -4242,10 +4247,36 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource, eventId, e
 			end
 			if not inField then H.openCardAcquisition(storyRegion,selectedNode,nil,q.id) end
 		end,
-		onBoss = function(bossId)
-			if busy then return end
+		onLegend=function(action,id)
+			local legend=view.seaLegends and view.seaLegends[id]
+			if busy or not legend then return end
+			if action=="read" and legend.canRead then
+				local result=H.call("ReadSeaLegend",{bossId=id})
+				if result and result.ok then
+					close()
+					local changed=view.seaLegends and view.seaLegends[id]
+					local cue=if changed and changed.stage~=legend.stage and not game:GetService("GuiService").ReducedMotionEnabled then {id=id,stage=1} else nil
+					H.openSeaLegend(id,cue)
+				end
+			elseif action=="encounter" and legend.canEncounter then
+				close(); closeDeck()
+				H.seaLegendResume=id
+				local result=H.call("ChallengeBoss",{bossId=id,story=true,sea=legend.atSea==true})
+				if not (result and result.ok and inField) then H.seaLegendResume=nil; H.openSeaLegend(id) end
+			elseif action=="record" and legend.study and legend.study.canRecord then
+				local result=H.call("RecordSeaLegendStudy",{bossId=id})
+				if result and result.ok then close(); H.openSeaLegend(id) end
+			elseif action=="report" and legend.study and not legend.study.done then
+				close(); closeDeck()
+				H.seaLegendStudy=id
+				openTab("scholar",nil,nil,nil,true)
+			end
+		end,
+		onLegendMap=function(id,portId)
 			close(); closeDeck()
-			H.call("ChallengeBoss", {bossId = bossId})
+			if portId and PortData.Ports[portId] then H.selectedMapPort=portId end
+			H.seaLegendMap=id
+			openTab("map",nil,nil,nil,true)
 		end,
 		onNavigate = function(portId, regionId, selectedNode, storyQuestId)
 			if not PortData.Ports[portId] then return end
@@ -5675,6 +5706,11 @@ local function call(action, payload, harborFieldSite)
 				render()
 				-- 다음 차수는 동일 작전의 승리 후에만 자동 시작한다. 손상된 선체로 작전을 잃지 않게 한다.
 				local nextWar = view and view.war
+				if action=="ChallengeBoss" and H.seaLegendResume==lb.bossId then
+					local legendId=H.seaLegendResume
+					H.seaLegendResume=nil
+					task.defer(H.openSeaLegend,legendId)
+				end
 				if H.campaignBattleReturn and (not nextWar or not nextWar.next or view.ship.hull<view.ship.maxHull*0.25 or finalWinner~="a") then
 					local chapter=H.campaignBattleReturn
 					H.campaignBattleReturn=nil
@@ -6184,9 +6220,8 @@ local function sail(portId)
 	menuToggle.Visible = false
 	-- 선택 이벤트·해전 처리가 끝날 때까지 다른 지역 장면은 대기한다.
 	-- 바다에서 크라켄·유령선을 만났다면 도착 뒤 해상전투로 싸운다
-	if view and view.seaBoss then
-		call("ChallengeBoss", { bossId = view.seaBoss, sea = true })
-	end
+	-- 실제 목격 토큰을 유지한다. 독립 자동 출격 대신 그 전설의 현 장을 연다.
+	local sightedLegend=view and view.seaBoss
 	if view and view.voyageChoice then
 		local vc = view.voyageChoice
 		vc.id = "voyage"
@@ -6205,6 +6240,10 @@ local function sail(portId)
 	task.delay(1.1, Sfx.play, "sfx_rope_release", 0.6)
 	Sfx.portAmbient(view and view.player and PortData.Ports[view.player.portId])
 	syncScene()
+	if sightedLegend and H.openSeaLegend then
+		local cue=if game:GetService("GuiService").ReducedMotionEnabled then nil else {id=sightedLegend,stage=2}
+		task.defer(H.openSeaLegend,sightedLegend,cue)
+	end
 end
 
 
@@ -22375,6 +22414,15 @@ function RENDERERS.encyclopedia()
 	end
 end
 function RENDERERS.scholar()
+	local storyBack=H.seaLegendStudy
+	local legend=storyBack and view.seaLegends and view.seaLegends[storyBack]
+	if legend and legend.study then
+		local def=require(Shared:WaitForChild("KnowledgeCards")).ById[legend.study.knowledgeId]
+		add(function() return mkRow(content,legend.title or legend.name,
+			if legend.study.reported then "이야기 후일담에 기록을 남길 수 있어요" else "보고할 기록 · "..(def and def.name or legend.name),{
+			{text="이야기로 돌아가기",color=COLORS.blue,onClick=function() H.seaLegendStudy=nil; H.openSeaLegend(storyBack) end},
+		},75) end)
+	end
 	H.exploreScholarView = true
 	local ok, err = pcall(RENDERERS.explore)
 	H.exploreScholarView = nil
@@ -23710,9 +23758,6 @@ function RENDERERS.battle()
 		} do
 			table.insert(tiles, { icon = target[4], title = target[2], sub = sortieStatus .. "\n" .. target[3] .. " · 1일", btn = "출격", color = COLORS.red, enabled = canHunt, onClick = function() if not view.war then call("Hunt", { kind = target[1] }) end end })
 		end
-		for _, b in view.bosses do
-			table.insert(tiles, { icon = "battle", title = b.name, sub = (if b.blocked then b.blocked else "도전 가능") .. string.format("\n격파 %d회", b.defeated) .. (if b.summary then "\n" .. b.summary else ""), btn = "도전", color = COLORS.red, enabled = b.blocked == nil, onClick = function() call("ChallengeBoss", { bossId = b.id }) end })
-		end
 		return H.tileGrid(tiles, content)
 		end)
 		return
@@ -24357,6 +24402,13 @@ function H.openFullSailingChart()
 end
 
 function RENDERERS.map()
+	if H.seaLegendMap and view.seaLegends and view.seaLegends[H.seaLegendMap] then
+		local id=H.seaLegendMap
+		local legend=view.seaLegends[id]
+		add(function() return mkRow(content,legend.title or legend.name,legend.region or "전설 항로",{
+			{text="이야기로 돌아가기",color=COLORS.gold,onClick=function() H.seaLegendMap=nil; H.openSeaLegend(id) end},
+		},70) end)
+	end
 	if H.cardAcquisitionMap then
 		local marker = H.cardAcquisitionMap
 		add(function()

@@ -572,6 +572,100 @@ local function campaignPath(list,story,view,ctx,accent,picker,compact)
 	pick(exact or active or available or completed or ctx.Quests.ById[story.first])
 end
 
+local function seaLegendPath(list,legend,view,ctx,accent,picker,compact)
+	local strip=block(list,"SeaLegendPath_"..legend.id,UDim2.new(),UDim2.new(1,-5,0,263),PANEL)
+	strip.LayoutOrder=-5; round(strip,8)
+	local map=block(strip,"LegendActivityMap",UDim2.fromOffset(3,3),if compact then UDim2.new(1,-6,0,130) else UDim2.new(0.73,-6,0,130),BACK)
+	round(map,6)
+	local chart = if legend.id=="siren" then "mediterranean" else "west_europe"
+	art(map,ctx.AssetIds["CardArt/event_chart_"..chart],UDim2.new(),UDim2.fromScale(1,1))
+	block(map,"ExistingChartContrast",UDim2.new(),UDim2.fromScale(1,1),BACK).BackgroundTransparency=0.54
+	local boss=ctx.Bosses.ById[legend.id]
+	if not compact then
+		local header=block(strip,"UpperRightStoryHeaderArt",UDim2.new(0.73,3,0,3),UDim2.new(0.27,-6,0,130),BACK)
+		round(header,6)
+		local existing=if boss and (legend.stage=="tracked" or legend.stage=="complete") then ctx.rewardArtwork(boss.cardId) else nil
+		art(header,existing or ctx.AssetIds["CardArt/event_chart_"..chart],UDim2.new(),UDim2.fromScale(1,1))
+	end
+	picker(map)
+	local points={{0.20,0.66},{0.50,0.66},{0.80,0.66}}
+	local current=if legend.stage=="unread" then 1 elseif legend.stage=="clue" then 2 elseif legend.stage=="tracked" then 3 else 4
+	for i=1,2 do
+		local move=ctx.legendMotion and ctx.legendMotion.id==legend.id and ctx.legendMotion.stage==i and current>i
+		connect(map,points[i],points[i+1],if current>i then GOOD else EDGE,move)
+	end
+	local prose=label(strip,"",UDim2.fromOffset(9,133),UDim2.new(1,-18,0,62),15,true)
+	local summary=label(strip,"",UDim2.fromOffset(9,199),UDim2.new(1,-138,0,47),13,false,PALE)
+	local action, callback
+	local function pick(i)
+		callback=nil
+		local title=""
+		prose.Text=if i==1 then legend.clue elseif i==2 then legend.lead elseif current==4 then legend.ending else (boss and boss.summary or legend.lead)
+		summary.Text=if i<current then "기록 완료" elseif i>current then "앞 이야기 완료 후 열려요" else legend.blocked or legend.region
+		if i==1 and current==1 then
+			if legend.canRead then title="단서 확인"; callback=function() ctx.onLegend("read",legend.id) end
+			elseif legend.ports and legend.ports[1] then title="항해 지도"; callback=function() ctx.onLegendMap(legend.id,legend.ports[1]) end end
+		elseif i==2 and current==2 then
+			title="항해 지도"
+			callback=function() ctx.onLegendMap(legend.id,legend.ports and legend.ports[1]) end
+		elseif i==3 and current==3 then
+			if legend.canEncounter then title="전설의 조우"; callback=function() ctx.onLegend("encounter",legend.id) end
+			else title="항로 확인"; callback=function() ctx.onLegendMap(legend.id,legend.ports and legend.ports[1]) end end
+		elseif i==3 and current==4 and boss and ctx.ownsKnowledge(boss.cardId) then
+			title="백과 자세히"; callback=function() ctx.onReward(boss.cardId,false) end
+		end
+		action.Text,action.Visible=title,callback~=nil
+	end
+	for i,p in points do
+		local node=button(map,"SeaLegendNode_"..tostring(i),"",UDim2.fromScale(p[1],p[2]),UDim2.fromOffset(42,42),
+			if i<current then Color3.fromRGB(43,80,60) elseif i==current then accent else EDGE,function() pick(i) end)
+		node.AnchorPoint=Vector2.new(0.5,0.5); round(node,21)
+		ctx.activityIcon(node,({"log","nav","war"})[i])
+		local badge=label(node,if i<current then "✓" elseif i==current then "•" else "–",UDim2.new(1,-13,1,-13),UDim2.fromOffset(15,15),11,true)
+		badge.TextXAlignment,badge.BackgroundTransparency,badge.BackgroundColor3=Enum.TextXAlignment.Center,0,BACK
+		round(badge,7)
+	end
+	action=button(strip,"ContinueSeaLegend","",UDim2.new(1,-127,0,200),UDim2.fromOffset(119,46),accent,function()
+		if callback then callback() end
+	end)
+	pick(math.min(3,current))
+	if current==4 and legend.canEncounter then
+		local revisit=block(list,"LegendReturnVoyage",UDim2.new(),UDim2.new(1,-5,0,59),PANEL)
+		revisit.LayoutOrder=-3; round(revisit,8)
+		label(revisit,"같은 전설의 항로로 다시 나설 수 있어요.",UDim2.fromOffset(8,4),UDim2.new(1,-143,0,48),13,false,PALE)
+		button(revisit,"RevisitStoryEncounter","항로 다시 확인",UDim2.new(1,-135,0,7),UDim2.fromOffset(126,44),accent,function()
+			ctx.onLegend("encounter",legend.id)
+		end)
+	end
+	local study=legend.study
+	if current==4 and study then
+		local turns={
+			kraken="기관사는 사라진 촉수보다 부러진 수심계부터 장부에 그렸다. 지나갈 배가 같은 소리에 놀라지 않도록 실제 항로와 목격 시각을 맞춰 적자.",
+			sea_serpent="갑판에 남은 두 물자국의 간격이 서로 달랐다. 두 선원의 증언을 대조해, 파도와 바다뱀을 착각한 기록을 새 항로에 남기지 않기로 했다.",
+			siren="선원마다 다른 노래를 들었다고 말했다. 선장은 가장 큰 목소리 대신, 암초 밖까지 끝까지 이어진 항적을 보고서에 옮겼다.",
+		}
+		local appendix=block(list,"SeaLegendAftermath_"..legend.id,UDim2.new(),UDim2.new(1,-5,0,119),PANEL)
+		appendix.LayoutOrder=-4; round(appendix,8)
+		label(appendix,"후일담 · 돌아온 배의 기록",UDim2.fromOffset(8,3),UDim2.new(1,-16,0,24),15,true)
+		label(appendix,turns[legend.id] or legend.ending,UDim2.fromOffset(8,27),UDim2.new(1,-149,0,80),14,false,PALE)
+		if study.done and study.cardId then
+			button(appendix,"SeaLegendExactBattleCard","전투 카드 보기",UDim2.new(1,-135,0,45),UDim2.fromOffset(126,44),accent,function()
+				ctx.onReward(study.cardId,true)
+			end)
+		elseif study.canRecord then
+			button(appendix,"FinishSeaLegendAftermath","후일담 기록하기",UDim2.new(1,-135,0,45),UDim2.fromOffset(126,44),accent,function()
+				ctx.onLegend("record",legend.id)
+			end)
+		elseif not study.reported or not study.atScholar then
+			button(appendix,"FollowSeaLegendReport","서재로",UDim2.new(1,-135,0,45),UDim2.fromOffset(126,44),accent,function()
+				ctx.onLegend("report",legend.id)
+			end)
+		else
+			label(appendix,"서재에서 작성",UDim2.new(1,-131,0,50),UDim2.fromOffset(121,32),12,true,PALE)
+		end
+	end
+end
+
 local function historicalStories(list, view, ctx, accent)
 	local history=view.history or {}
 	local pending=history.pending
@@ -637,7 +731,7 @@ function Window.mount(root: any, ctx: any)
 	local initialKnowledge = ctx.initialQuest and knowledgeByQuest[ctx.initialQuest]
 	local chapters,chapterByQuest=A.authoredChapters(ctx.Quests)
 	local campaign=ctx.initialQuest and chapterByQuest[ctx.initialQuest]
-	local storyKey=if ctx.initialQuest=="bosses" then "bosses" else initialRoute and initialRoute.story or (initialKnowledge and initialKnowledge.key) or (campaign and campaign.key)
+	local storyKey=if ctx.initialLegend then "legend:"..ctx.initialLegend else initialRoute and initialRoute.story or (initialKnowledge and initialKnowledge.key) or (campaign and campaign.key)
 	local firstDiscovery = knowledgeByQuest.q_first_discovery
 	if not (ctx.initialQuest or ctx.initialRegion or ctx.initialTab) and firstDiscovery and A.questStatus(view,"q_first_discovery")~="done" then
 		storyKey=firstDiscovery.key
@@ -719,10 +813,18 @@ function Window.mount(root: any, ctx: any)
 			end
 		end
 		if route then table.insert(choices,{key="",name=route.name,route=route,teaser=A.RouteTeasers[region]}) end
-		if region == "lost" then table.insert(choices,{key="bosses",name="바다 전설 · 두목",teaser="세 항로에 서로 다른 전설이 남아 있다. 바다는 각 이름을 따로 기억한다."}) end
+		if region=="lost" then
+			for _, id in {"kraken","sea_serpent","siren","ghost_ship"} do
+				local legend=view.seaLegends and view.seaLegends[id]
+				if legend then
+					local routeChoice={key="legend:"..id,name=legend.title or legend.name,teaser=legend.clue,legend=legend}
+					table.insert(choices,routeChoice)
+					if storyKey==routeChoice.key or not storyKey then series=routeChoice; storyKey=routeChoice.key end
+				end
+			end
+		end
 		local storyList = A.stories(ctx.BC,ctx.CB,region)
 		if region == "neutral" and not storyKey and storyList[1] then storyKey=storyList[1].key end
-		if region == "lost" and not storyKey then storyKey = "bosses" end
 		for _, story in storyList do
 			table.insert(choices,story)
 			if storyKey == story.key then series = story end
@@ -764,7 +866,7 @@ function Window.mount(root: any, ctx: any)
 		local rows = {}
 		for _, row in A.catalog(ctx, view) do
 			local inStory = if series then (series.series and table.find(series.series,row.id)~=nil or false)
-				elseif storyKey == "bosses" then row.source == "boss" else row.region == region
+				else row.region==region
 			if inStory and (grade == "all" or row.grade == grade) then table.insert(rows, row) end
 		end
 		local list = scroll(main, "CardAcquisitionList", UDim2.fromOffset(0, 56), UDim2.new(1, 0, 1, -102))
@@ -802,39 +904,10 @@ function Window.mount(root: any, ctx: any)
 		elseif series and series.knowledge then
 			filters.Visible=false
 			discoveryPath(list,series,view,ctx,accent,picker,region,width<520)
-		elseif storyKey == "bosses" then
-			local f = block(list,"IndependentBossActivities",UDim2.new(),UDim2.new(1,-5,0,188),PANEL)
-			f.LayoutOrder = -5
-			round(f,7)
-			picker(f)
-			local i = 0
-			for _, row in rows do
-				if row.source ~= "boss" then continue end
-				i += 1
-				local boss
-				for _, info in view.bosses or {} do if info.id == row.bossId then boss = info; break end end
-				local here = view.player and view.player.portId
-				local localBoss = boss and table.find(boss.ports,here)
-				local prefix = if row.owned > 0 then "획득 완료" elseif localBoss then (boss.blocked or "출격 가능") else "지정 항구"
-				local port = ctx.Ports.Ports[row.portId]
-				local y = 42 + (i-1)*46
-				local icon = block(f,"BossActivity_"..row.bossId,UDim2.fromOffset(7,y+3),UDim2.fromOffset(33,33),BACK)
-				round(icon,15)
-				if not (ctx.activityIcon and ctx.activityIcon(icon,"battle")) then
-					local lbl = label(icon,"♜",UDim2.new(),UDim2.fromScale(1,1),19,true)
-					lbl.TextXAlignment = Enum.TextXAlignment.Center
-				end
-				label(f,(boss and boss.name or row.name) .. " · " .. prefix,UDim2.fromOffset(47,y),UDim2.new(1,-137,0,37),13,true)
-				if row.owned == 0 and localBoss and not boss.blocked then
-					button(f,"ChallengeActualBoss","도전",UDim2.new(1,-83,0,y),UDim2.fromOffset(76,42),accent,function()
-						ctx.onBoss(row.bossId)
-					end)
-				elseif row.owned == 0 and not localBoss and port then
-					button(f,"NavigateBossPort",port.name,UDim2.new(1,-83,0,y),UDim2.fromOffset(76,42),accent,function()
-						ctx.onNavigate(row.portId,"lost")
-					end)
-				end
-			end
+		elseif series and series.legend then
+			filters.Visible=false
+			seaLegendPath(list,series.legend,view,ctx,accent,picker,width<520)
+			return
 		elseif routeQuest then
 			for _, row in A.catalog(ctx,view) do
 				if row.questId == routeQuest then pathBlock(list,row,view,ctx,accent,width < 520,picker); break end
