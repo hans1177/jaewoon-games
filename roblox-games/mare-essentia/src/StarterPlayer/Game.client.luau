@@ -17949,6 +17949,7 @@ do
 		local pg = player:WaitForChild("PlayerGui")
 		if pg:FindFirstChild("QuestResult") then return end
 		local g = overlayGui("QuestResult", 72)
+		g.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 		local graduation = d.receipt and d.receipt.starterGraduation
 		local chapterEnd = d.chapterEnd == true or graduation ~= nil
 		local firstStation = d.id == "intro_tavern_2"
@@ -17987,6 +17988,25 @@ do
 			outcomeText = "해전 패배 · 수리와 승조원 보급 상태 확인"
 		end
 		if navalFailure then outcomeAction = {label = "선체 정비 보기", tab = "yard", step = {}} end
+		local nextQuest
+		local sourceQuest = d.presentation and d.presentation.questId or d.id
+		local followups = require(Shared:WaitForChild("Quests")).Followups
+		local following = followups and followups[sourceQuest] or {}
+		for _, pool in { (view.quests and view.quests.active) or {}, (view.quests and view.quests.available) or {} } do
+			for _, q in pool do
+				if (d.field and q.id == sourceQuest) or table.find(following, q.id) then
+					nextQuest = q
+					break
+				end
+			end
+			if nextQuest then break end
+		end
+		local nextAction
+		if nextQuest and not nextGuild and not navalFailure then
+			nextAction = {label = "다음 퀘스트로 이동", quest = nextQuest}
+		elseif d.field and not navalFailure then
+			nextAction = {label = "퀘스트 일지", tab = "quest"}
+		end
 		local chapterTitle = if graduation == "all" then "신임 선장 전체 입문 과정" elseif graduation == "basic" then "신임 선장 기본 항해 과정" else d.chapter
 		local grade = if d.id then math.clamp(math.floor(tonumber(d.grade) or 1), 1, 5) else 0
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
@@ -17998,41 +18018,64 @@ do
 		root.AutoButtonColor = false
 		root.Text = ""
 		root.BackgroundColor3 = Color3.new(0, 0, 0)
-		root.BackgroundTransparency = 0.45
+		root.BackgroundTransparency = 1
+		root.Modal = true
 		root.BorderSizePixel = 0
 		root.Parent = g
 		local shell = Instance.new("Frame")
 		shell.Name = "QuestRewardPanel"
 		shell.AnchorPoint = Vector2.new(0.5, 0.5)
 		shell.Position = UDim2.fromScale(0.5, 0.5)
-		shell.Size = UDim2.fromScale(0.90, 0.82)
-		shell.BackgroundColor3 = Color3.fromRGB(246, 234, 206)
+		shell.Size = UDim2.fromScale(0.95, 0.93)
+		shell.BackgroundColor3 = Color3.fromRGB(6, 25, 43)
+		shell.BackgroundTransparency = 0.28
 		shell.BorderSizePixel = 0
 		shell.Parent = root
 		corner(shell, 14)
+		-- [제작 원화] 등록표의 실제 사용 가능 번호만 연결한다. 원화 자체에 글자나 수치를 굽지 않는다.
+		local gold = Color3.fromRGB(255, 218, 145)
+		local white = Color3.fromRGB(237, 244, 252)
+		local soft = Color3.fromRGB(196, 218, 233)
+		local navy = Color3.fromRGB(8, 36, 61)
+		local function rewardArt(parent, key, size, pos, z, scaleType, slice)
+			local id = AssetIds[key]
+			if type(id) ~= "number" or id <= 0 then return nil end
+			local img = Instance.new("ImageLabel")
+			img.Name = key:match("[^/]+$") or "RewardArt"
+			img.BackgroundTransparency, img.BorderSizePixel = 1, 0
+			img.Size, img.Position = size, pos
+			img.Image = "rbxassetid://" .. tostring(id)
+			img.ScaleType = scaleType or Enum.ScaleType.Stretch
+			if slice then img.SliceCenter, img.SliceScale = slice, 0.42 end
+			img.Active, img.ZIndex, img.Parent = false, z, parent
+			return img
+		end
+		local shellArt = rewardArt(shell, "CardArt/ui_reward_frame", UDim2.fromScale(1, 1), UDim2.new(), shell.ZIndex + 1,
+			Enum.ScaleType.Slice, Rect.new(150, 125, 1281, 250))
 		local box = Instance.new("ScrollingFrame")
 		box.Name = "QuestRewardLedger"
 		box.ScrollBarThickness = 5
 		box.ScrollingDirection = Enum.ScrollingDirection.Y
 		box.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		box.CanvasSize = UDim2.fromOffset(0, 0)
-		box.Position = UDim2.fromOffset(0, 0)
-		box.Size = UDim2.new(1, 0, 1, -70)
+		box.Position = UDim2.fromOffset(12, 9)
+		box.Size = UDim2.new(1, -24, 1, -72)
+		box.ZIndex = shell.ZIndex + 2
 		box.BackgroundTransparency = 1
 		box.BorderSizePixel = 0
 		box.Parent = shell
 		local lim = Instance.new("UISizeConstraint")
-		lim.MaxSize = Vector2.new(680, 640)
+		lim.MaxSize = Vector2.new(1100, 780)
 		lim.Parent = shell
 		local st = Instance.new("UIStroke")
-		st.Color = if navalFailure then H.TONE.bad else tone
-		st.Thickness = if grade >= 4 or chapterEnd then 5 else 3
+		st.Color = if navalFailure then H.TONE.bad else gold
+		st.Thickness = if shellArt then 1 else 2
 		st.Parent = shell
 		local pad = Instance.new("UIPadding")
-		pad.PaddingTop, pad.PaddingBottom, pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 16), UDim.new(0, 16), UDim.new(0, 18), UDim.new(0, 18)
+		pad.PaddingTop, pad.PaddingBottom, pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 4), UDim.new(0, 9), UDim.new(0, 12), UDim.new(0, 12)
 		pad.Parent = box
 		local list = Instance.new("UIListLayout")
-		list.Padding = UDim.new(0, 8)
+		list.Padding = UDim.new(0, 6)
 		list.SortOrder = Enum.SortOrder.LayoutOrder
 		list.HorizontalAlignment = Enum.HorizontalAlignment.Center
 		list.Parent = box
@@ -18054,36 +18097,37 @@ do
 				face.Parent = box
 				corner(face, 10)
 				local who = mkLabel(box, tostring(talk.name) .. (if talk.role and talk.role ~= "" then " · " .. tostring(talk.role) else ""), 18, Color3.fromRGB(110, 80, 40), true, 13)
+				who.TextColor3 = soft
 				who.Size = UDim2.new(1, 0, 0, 0)
 				who.TextXAlignment = Enum.TextXAlignment.Center
 			end
 		end
-		local chapterArt = if chapterEnd then AssetIds["CardArt/ui_banner_chapter"] else nil
-		local heading = if d.boss then "보스 격파 · " .. tostring(d.name) elseif d.naval then (if d.naval.outcome == "a" then "해전 승리" elseif d.naval.outcome == "b" then "해전 패배" elseif d.naval.outcome == "fled" then "후퇴 성공" else "해전 무승부") .. " · " .. tostring(d.name) elseif d.field then "탐험 귀환 · " .. tostring(d.name) elseif firstStation then "선원 배치 확인 · " .. tostring(d.name) elseif chapterEnd then tostring(chapterTitle) .. (if graduation then " 수료!" else " 완료!") elseif d.name == "지난 이야기" then "지난 이야기" else "의뢰 완료 · " .. tostring(d.name)
+		local chapterArt = AssetIds["CardArt/ui_reward_banner"] or (if chapterEnd then AssetIds["CardArt/ui_banner_chapter"] else nil)
+		local heading = if d.boss then "보스 격파 · " .. tostring(d.name) elseif d.naval then (if d.naval.outcome == "a" then "해전 승리" elseif d.naval.outcome == "b" then "해전 패배" elseif d.naval.outcome == "fled" then "후퇴 성공" else "해전 무승부") .. " · " .. tostring(d.name) elseif d.field then "탐험 조사 완료! · " .. tostring(d.name) elseif d.cardOnlyReward then "보상 획득!" elseif firstStation then "선원 배치 확인 · " .. tostring(d.name) elseif chapterEnd then tostring(chapterTitle) .. (if graduation then " 수료!" else " 완료!") elseif d.name == "지난 이야기" then "지난 이야기" else "의뢰 완료 · " .. tostring(d.name)
 		if chapterArt then
 			local banner = Instance.new("ImageLabel")
 			banner.Name = "ChapterCompletionBanner"
 			banner.LayoutOrder = 1
-			banner.Size = UDim2.new(1, 0, 0, 64)
+			banner.Size = UDim2.new(1, 0, 0, 78)
 			banner.BackgroundTransparency = 1
 			banner.Image = "rbxassetid://" .. tostring(chapterArt)
 			banner.ScaleType = Enum.ScaleType.Fit
 			banner.Active = false
 			banner.Parent = box
-			local title = mkLabel(banner, tostring(chapterTitle) .. (if graduation then " 수료!" else " 완료!"), 24, Color3.fromRGB(255, 242, 208), true)
+			local title = mkLabel(banner, heading, 25, Color3.fromRGB(255, 242, 208), true)
 			title.AutomaticSize = Enum.AutomaticSize.None
-			title.Position = UDim2.fromScale(0.15, 0.15)
-			title.Size = UDim2.fromScale(0.7, 0.7)
+			title.Position = UDim2.fromScale(0.18, 0.39)
+			title.Size = UDim2.fromScale(0.64, 0.43)
 			title.TextScaled = true
 			title.TextXAlignment = Enum.TextXAlignment.Center
 			title.TextYAlignment = Enum.TextYAlignment.Center
 			title.ZIndex = banner.ZIndex + 1
 			local fontLimit = Instance.new("UITextSizeConstraint")
-			fontLimit.MinTextSize = 18
+			fontLimit.MinTextSize = 12
 			fontLimit.MaxTextSize = 30
 			fontLimit.Parent = title
 		else
-			local head = mkLabel(box, heading, if chapterEnd then 32 else 28, Color3.fromRGB(120, 70, 20), true, 1)
+			local head = mkLabel(box, heading, if chapterEnd then 32 else 28, gold, true, 1)
 			head.Size = UDim2.new(1, 0, 0, 0)
 			head.TextXAlignment = Enum.TextXAlignment.Center
 		end
@@ -18101,7 +18145,7 @@ do
 			end
 		end
 		if grade > 0 and not d.field then
-			local seal = mkBox(box, UDim2.new(), UDim2.new(1, 0, 0, 46), Color3.fromRGB(55, 37, 25))
+			local seal = mkBox(box, UDim2.new(), UDim2.new(1, 0, 0, 40), navy, 0.24)
 			seal.Name = "QuestRewardRank"
 			seal.LayoutOrder = 2
 			corner(seal, 8)
@@ -18122,10 +18166,10 @@ do
 			end
 		end
 		if d.result then
-			local res = mkLabel(box, "당신 덕분에 — " .. tostring(d.result), 22, Color3.fromRGB(40, 90, 50), true, 15)
+			local res = mkLabel(box, "당신 덕분에 — " .. tostring(d.result), 22, Color3.fromRGB(170, 235, 185), true, 15)
 			res.Size = UDim2.new(1, 0, 0, 0)
 		end
-		local body = mkLabel(box, "", 22, Color3.fromRGB(52, 38, 24), false, 14)
+		local body = mkLabel(box, "", 19, white, false, 14)
 		body.Size = UDim2.new(1, 0, 0, 0)
 		body.Text = tostring(d.ending or "")
 		if d.naval then
@@ -18134,12 +18178,25 @@ do
 		end
 		if outcomeText then
 			local status = mkLabel(box, outcomeText, 17, if navalFailure then H.TONE.bad
-				elseif discovery or (escort and escort.status == "saved") then Color3.fromRGB(45, 92, 55)
-				else Color3.fromRGB(109, 81, 55), true, 2)
+				elseif discovery or (escort and escort.status == "saved") then Color3.fromRGB(175, 235, 191)
+				else soft, true, 2)
 			status.Name = "QuestVerifiedOutcome"
 			status.Size = UDim2.new(1, 0, 0, 0)
 			status.TextXAlignment, status.TextWrapped = Enum.TextXAlignment.Center, true
 		end
+		-- [현장 기록] 실제 조사 기록만 표시한다. 보상과 별개인 기록 수치는 클라이언트 표시 전용이다.
+		local stats = d.presentation and d.presentation.stats
+		if d.field and type(stats) == "table" then
+			local statText = string.format("최고 연타 %d   ·   초당 %.1f타   ·   명중률 %d%%",
+				tonumber(stats.hits) or 0, tonumber(stats.speed) or 0, tonumber(stats.accuracy) or 0)
+			local stat = mkLabel(box, statText, 18, gold, true, 3)
+			stat.Name, stat.TextXAlignment = "QuestFieldStats", Enum.TextXAlignment.Center
+			stat.Size = UDim2.new(1, 0, 0, 0)
+		end
+		local divider = Instance.new("Frame")
+		divider.Name, divider.LayoutOrder, divider.Size = "QuestRewardDivider", 4, UDim2.new(1, 0, 0, 13)
+		divider.BackgroundTransparency, divider.Parent = 1, box
+		rewardArt(divider, "CardArt/ui_reward_divider", UDim2.fromScale(1, 1), UDim2.new(), divider.ZIndex + 1, Enum.ScaleType.Fit)
 		-- [보상 장부] 기존 서버 지급 영수증을 표시한다. 클라이언트는 지급하지 않는다.
 		if d.id or d.naval then
 			local receipt = d.receipt
@@ -18150,29 +18207,44 @@ do
 				{ "명성", if d.naval then d.naval.fameDelta else receipt and receipt.fame or d.rewardFame, "fame" },
 				{ career .. (if receipt then " 경험치" else " 기본 경험치"), receipt and receipt.xp or d.rewardXp, "growth" },
 			}
+			local count = 0
+			for i, reward in rewards do
+				local amount = tonumber(reward[2])
+				if amount and (amount > 0 or (d.naval and i <= 2)) then count += 1 end
+			end
+			local rewardBar = mkBox(box, UDim2.new(), UDim2.new(1, 0, 0, if count > 0 then 104 else 0), navy, 1)
+			rewardBar.Name, rewardBar.LayoutOrder, rewardBar.Visible = "QuestRewardTiles", 5, count > 0
+			local rowList = Instance.new("UIListLayout", rewardBar)
+			rowList.FillDirection, rowList.HorizontalAlignment, rowList.SortOrder = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.SortOrder.LayoutOrder
+			rowList.Padding = UDim.new(0, 6)
 			for i, reward in rewards do
 				local amount = tonumber(reward[2])
 				if amount and (amount > 0 or (d.naval and i <= 2)) then
 					local sign = if amount < 0 then "-" elseif amount > 0 then "+" else ""
 					local magnitude = math.abs(amount)
-					local row = mkBox(box, UDim2.new(), UDim2.new(1, 0, 0, 64), Color3.fromRGB(224, 198, 146))
+					local row = mkBox(rewardBar, UDim2.new(), UDim2.new(1 / math.max(1, count), -6, 1, 0), navy, 0.10)
 					row.Name = "QuestReward_" .. tostring(reward[3])
 					row.LayoutOrder = 4 + i
 					corner(row, 8)
-					local hasArt = H.hasIconArt(reward[3])
-					if hasArt then
-						local icon = modelIcon(row, "FacilityArt", reward[3], COLORS.gold, 44)
-						icon.Position = UDim2.fromOffset(8, 10)
+					local icon = rewardArt(row, "CardArt/ui_reward_" .. tostring(reward[3]), UDim2.fromOffset(48, 48), UDim2.new(0.5, -24, 0, 5), row.ZIndex + 1, Enum.ScaleType.Fit)
+					if not icon then
+						if H.hasIconArt(reward[3]) then
+							icon = modelIcon(row, "FacilityArt", reward[3], COLORS.gold, 43)
+							icon.Position = UDim2.new(0.5, -21, 0, 7)
+						end
+						rewardArt(row, "CardArt/ui_reward_icon_frame", UDim2.fromOffset(54, 54), UDim2.new(0.5, -27, 0, 2), row.ZIndex + 2, Enum.ScaleType.Fit)
 					end
-					local caption = mkLabel(row, tostring(reward[1]), 18, Color3.fromRGB(100, 65, 30), true)
+					local caption = mkLabel(row, tostring(reward[1]), 17, gold, true)
 					caption.AutomaticSize = Enum.AutomaticSize.None
-					caption.Position = UDim2.fromOffset(if hasArt then 60 else 12, 4)
-					caption.Size = UDim2.new(1, if hasArt then -70 else -24, 0, 24)
-					local value = mkLabel(row, sign .. H.commas(magnitude), 28, if amount < 0 then Color3.fromRGB(145, 48, 38) else Color3.fromRGB(80, 48, 12), true)
+					caption.Position = UDim2.fromOffset(3, 54)
+					caption.Size = UDim2.new(1, -6, 0, 20)
+					caption.TextXAlignment = Enum.TextXAlignment.Center
+					local value = mkLabel(row, sign .. H.commas(magnitude), 25, if amount < 0 then Color3.fromRGB(255, 153, 141) else white, true)
 					value.Name = "QuestRewardValue"
 					value.AutomaticSize = Enum.AutomaticSize.None
-					value.Position = UDim2.fromOffset(if hasArt then 60 else 12, 28)
-					value.Size = UDim2.new(1, if hasArt then -70 else -24, 0, 32)
+					value.Position = UDim2.fromOffset(4, 75)
+					value.Size = UDim2.new(1, -8, 0, 25)
+					value.TextXAlignment = Enum.TextXAlignment.Center
 					value.TextScaled = true
 					local amountLimit = Instance.new("UITextSizeConstraint")
 					amountLimit.MinTextSize = 16
@@ -18196,25 +18268,30 @@ do
 			end
 			if receipt and receipt.afterLevel then
 				local raised = receipt.afterLevel > receipt.beforeLevel
-				local growth = mkBox(box, UDim2.new(), UDim2.new(1, 0, 0, 84), Color3.fromRGB(224, 198, 146))
+				local growth = mkBox(box, UDim2.new(), UDim2.new(1, 0, 0, 72), navy, 0.30)
 				growth.Name = "QuestCareerGrowth"
 				growth.LayoutOrder = 8
 				corner(growth, 8)
-				local head = mkLabel(growth, career .. (if raised then string.format(" 레벨 %d → %d", receipt.beforeLevel, receipt.afterLevel) else string.format(" 레벨 %d", receipt.afterLevel)), 24, Color3.fromRGB(96, 57, 15), true)
+				local head = mkLabel(growth, career .. (if raised then string.format(" 레벨 %d → %d", receipt.beforeLevel, receipt.afterLevel) else string.format(" 레벨 %d", receipt.afterLevel)), 22, gold, true)
 				head.AutomaticSize = Enum.AutomaticSize.None
 				head.Position = UDim2.fromOffset(10, 4)
 				head.Size = UDim2.new(1, -20, 0, 30)
-				local track = mkBox(growth, UDim2.fromOffset(10, 40), UDim2.new(1, -20, 0, 16), Color3.fromRGB(109, 83, 53))
+				local track = mkBox(growth, UDim2.fromOffset(10, 31), UDim2.new(1, -20, 0, 16), Color3.fromRGB(17, 29, 42))
+				local trackArt = rewardArt(track, "CardArt/ui_reward_progress", UDim2.fromScale(1, 1), UDim2.new(), track.ZIndex + 1, Enum.ScaleType.Stretch)
 				corner(track, 5)
 				local capped = receipt.afterLevel >= receipt.maxLevel
 				local ratio = if capped then 1 else math.clamp(receipt.afterXp / math.max(1, receipt.afterNextXp), 0, 1)
 				local initial = if raised then 0 else math.clamp(receipt.beforeXp / math.max(1, receipt.beforeNextXp), 0, 1)
-				local fill = mkBox(track, UDim2.new(), UDim2.fromScale(if reduced then ratio else initial, 1), COLORS.green)
+				local fill = mkBox(track, UDim2.new(), UDim2.fromScale(if reduced then ratio else initial, 1), gold)
+				fill.ZIndex = if trackArt then trackArt.ZIndex + 1 else track.ZIndex + 1
+				local glow = Instance.new("UIGradient", fill)
+				glow.Rotation = 90
+				glow.Color = ColorSequence.new(Color3.fromRGB(255, 244, 185), Color3.fromRGB(218, 139, 25))
 				fill.Name = "QuestCareerFill"
 				corner(fill, 5)
-				local meter = mkLabel(growth, if capped then "최고 레벨" else string.format("%d / %d 경험치", receipt.afterXp, receipt.afterNextXp), 18, Color3.fromRGB(70, 45, 20), true)
+				local meter = mkLabel(growth, if capped then "최고 레벨" else string.format("%d / %d 경험치", receipt.afterXp, receipt.afterNextXp), 17, soft, true)
 				meter.AutomaticSize = Enum.AutomaticSize.None
-				meter.Position = UDim2.fromOffset(10, 57)
+				meter.Position = UDim2.fromOffset(10, 48)
 				meter.Size = UDim2.new(1, -20, 0, 25)
 				if not reduced then
 					task.delay(0.8, function()
@@ -18225,43 +18302,75 @@ do
 				end
 			end
 		end
-		-- 카드의 기존 획득 장면은 한 번만 재생하고 결과 장부에는 실제 지급 항목만 기록한다.
-		if d.receipt then
-			for i, item in {
-				{ "발견 등록", d.receipt.discovery },
-				{ "카드 획득", d.receipt.card },
-				{ "길드 허가증 · 특산품 해금", d.receipt.permit },
+		-- [카드 보상] 정산 영수증과 보유량 증가를 같은 장부에서 한 번만 보여 준다.
+		do
+			local entries, seen = {}, {}
+			for _, item in {
+				{ caption = "발견 등록", card = d.receipt and d.receipt.discovery, knowledge = true },
+				{ caption = "카드 획득", card = d.receipt and d.receipt.card },
+				{ caption = "길드 허가증 · 특산품 해금", card = d.receipt and d.receipt.permit, permit = true },
 			} do
-				if item[2] then
-					local itemBox = mkBox(box, UDim2.new(), UDim2.new(1, 0, 0, 88), Color3.fromRGB(232, 211, 165))
-					itemBox.LayoutOrder = 8 + i
-					itemBox.Name = "QuestUnlock_" .. i
-					corner(itemBox, 8)
-					local isCardReward = i <= 2
-					local artImage = if isCardReward then H.rewardCardImage(item[2]) else ""
-					if artImage ~= "" then
-						local art = Instance.new("ImageLabel")
-						art.Name = "QuestRewardCardArt"
-						art.BackgroundTransparency = 1
-						art.Position = UDim2.fromOffset(8, 6)
-						art.Size = UDim2.fromOffset(52, 76)
-						art.ScaleType = Enum.ScaleType.Fit
-						art.Image = artImage
-						art.Parent = itemBox
-					elseif not isCardReward and H.hasIconArt("reward") then
-						local art = modelIcon(itemBox, "FacilityArt", "reward", COLORS.gold, 44)
-						art.Position = UDim2.fromOffset(10, 22)
+				if item.card then
+					table.insert(entries, item)
+					if item.card.id then seen[item.card.id] = item end
+				end
+			end
+			for _, gained in d.gainedCards or {} do
+				local card = gained.card
+				if card and card.id then
+					local previous = seen[card.id]
+					if previous then
+						previous.card = card
+						previous.extra = gained.extra
+					else
+						local item = { caption = if card.gainType == "combat" then "카드 획득" else "발견 등록", card = card, knowledge = card.gainType ~= "combat", extra = gained.extra }
+						table.insert(entries, item)
+						seen[card.id] = item
 					end
-					local rowTitle = if isCardReward and artImage == "" then item[1] .. " · 원화 준비 중" else item[1]
-					local label = mkLabel(itemBox, rowTitle, 18, INK, true)
-					label.AutomaticSize = Enum.AutomaticSize.None
-					label.Position = UDim2.fromOffset(70, 5)
-					label.Size = UDim2.new(1, -80, 0, 28)
-					local name = mkLabel(itemBox, tostring(item[2].name), 22, INK, true)
-					name.AutomaticSize = Enum.AutomaticSize.None
-					name.Position = UDim2.fromOffset(70, 34)
-					name.Size = UDim2.new(1, -80, 0, 48)
-					name.TextWrapped = true
+				end
+			end
+			for i, item in entries do
+				local card = item.card
+				if item.knowledge and card.id then
+					for _, known in (view.codex and view.codex.cards) or {} do
+						if known.id == card.id and known.found then card = known; break end
+					end
+				end
+				local itemBox = mkBox(box, UDim2.new(), UDim2.new(1, 0, 0, if item.permit then 76 else 120), navy, 0.27)
+				itemBox.LayoutOrder = if item.knowledge then 3 else 10 + i / 100
+				itemBox.Name = "QuestUnlock_" .. i
+				corner(itemBox, 8)
+				local cardFrame = mkBox(itemBox, UDim2.fromOffset(6, 5), UDim2.fromOffset(77, if item.permit then 66 else 110), navy, 1)
+				if item.permit then
+					rewardArt(cardFrame, "CardArt/ui_reward_record", UDim2.fromScale(1, 1), UDim2.new(), cardFrame.ZIndex + 1, Enum.ScaleType.Fit)
+				else
+					local image = H.rewardCardImage(card)
+					if image ~= "" then
+						local art = Instance.new("ImageLabel")
+						art.Name, art.BackgroundTransparency, art.ScaleType = "QuestRewardCardArt", 1, Enum.ScaleType.Fit
+						art.Position, art.Size, art.Image = UDim2.fromScale(0.06, 0.08), UDim2.fromScale(0.88, 0.84), image
+						art.Parent = cardFrame
+					else
+						local missing = mkLabel(cardFrame, "이미지\n준비 중", 15, soft, true)
+						missing.AutomaticSize, missing.Size, missing.TextXAlignment, missing.TextYAlignment = Enum.AutomaticSize.None, UDim2.fromScale(1, 1), Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
+					end
+					if not rewardArt(cardFrame, "CardArt/ui_reward_card_frame", UDim2.fromScale(1, 1), UDim2.new(), cardFrame.ZIndex + 2) then
+						H.applyRewardCardFrame(cardFrame, card, cardFrame.ZIndex + 2)
+					end
+				end
+				local title = mkLabel(itemBox, tostring(card.name or item.caption), 22, gold, true)
+				title.AutomaticSize, title.Position, title.Size = Enum.AutomaticSize.None, UDim2.fromOffset(91, 5), UDim2.new(1, -99, 0, 25)
+				local caption = mkLabel(itemBox, item.caption .. (if (item.extra or 0) > 0 then " · +" .. tostring(1 + item.extra) .. "장" else ""), 16, soft, true)
+				caption.AutomaticSize, caption.Position, caption.Size = Enum.AutomaticSize.None, UDim2.fromOffset(91, 31), UDim2.new(1, -99, 0, 21)
+				local detail = Instance.new("ScrollingFrame", itemBox)
+				detail.Name, detail.BackgroundTransparency, detail.BorderSizePixel = "QuestRewardCardDescription", 1, 0
+				detail.Position, detail.Size, detail.ScrollBarThickness = UDim2.fromOffset(91, 54), UDim2.new(1, -99, 1, -58), 3
+				detail.CanvasSize, detail.AutomaticCanvasSize, detail.ScrollingDirection = UDim2.new(), Enum.AutomaticSize.Y, Enum.ScrollingDirection.Y
+				local category = if item.knowledge and card.field then tostring(card.fieldName or card.field) .. " · " else ""
+				local description = mkLabel(detail, category .. tostring(card.description or ""), 16, white, false)
+				description.Size = UDim2.new(1, -5, 0, 0)
+				if item.knowledge and card.field == "Mineral" then
+					rewardArt(itemBox, "CardArt/ui_reward_mineral", UDim2.fromOffset(24, 24), UDim2.new(1, -29, 0, 4), itemBox.ZIndex + 2, Enum.ScaleType.Fit)
 				end
 			end
 		end
@@ -18283,7 +18392,7 @@ do
 				pickList.Padding = UDim.new(0, 6)
 				pickList.SortOrder = Enum.SortOrder.LayoutOrder
 				pickList.Parent = pickBox
-				local status = mkLabel(pickBox, "전리품 카드 한 장 선택 · 미수령 시 내 카드에서 확인", 18, INK, true, 0)
+				local status = mkLabel(pickBox, "전리품 카드 한 장 선택 · 미수령 시 내 카드에서 확인", 18, gold, true, 0)
 				status.Size = UDim2.new(1, 0, 0, 0)
 				local claiming = false
 				for index, id in d.rewardPick do
@@ -18329,10 +18438,10 @@ do
 				end
 			end
 		end
-		local hint = mkLabel(box, if graduation == "all" then "모든 입문 의뢰를 마쳤어. 이제 자유롭게 세계를 항해해." elseif graduation == "basic" then "기본 항해 수료! 카드 대결·연구·함대전 등 심화 의뢰를 이어 갈 수 있어." elseif d.boss then "카드 보상은 기존 카드 메뉴에서 확인해 줘." elseif d.naval then "전투 정산이 완료됐어." elseif chapterEnd and d.hasNext then "다음 장은 일지에서 확인해 줘." elseif chapterEnd then "이야기의 결말을 항해 일지에 남겼어요." elseif d.nextName then "다음 이야기: " .. tostring(d.nextName) elseif d.hasNext then "다음 이야기의 선택지를 일지에서 확인해 줘." else "일지에서 다시 확인할 수 있어.", 18, Color3.fromRGB(110, 96, 76), false, 20)
+		local hint = mkLabel(box, if graduation == "all" then "모든 입문 의뢰를 마쳤어. 이제 자유롭게 세계를 항해해." elseif graduation == "basic" then "기본 항해 수료! 카드 대결·연구·함대전 등 심화 의뢰를 이어 갈 수 있어." elseif d.boss then "카드 보상은 기존 카드 메뉴에서 확인해 줘." elseif d.naval then "전투 정산이 완료됐어." elseif chapterEnd and d.hasNext then "다음 장은 일지에서 확인해 줘." elseif chapterEnd then "이야기의 결말을 항해 일지에 남겼어요." elseif d.nextName then "다음 이야기: " .. tostring(d.nextName) elseif d.hasNext then "다음 이야기의 선택지를 일지에서 확인해 줘." else "일지에서 다시 확인할 수 있어.", 16, soft, false, 20)
 		hint.Size = UDim2.new(1, 0, 0, 0)
 		hint.TextXAlignment = Enum.TextXAlignment.Center
-		local epic = not navalFailure and (chapterEnd or grade >= 4)
+		local epic = not navalFailure and (chapterEnd or grade >= 4 or d.field)
 		if not reduced and not navalFailure and H.cinemaBars and (epic or grade == 3) then H.cinemaBars(g, if epic then 2.8 else 1.4) end
 		if navalFailure then
 			Sfx.play("sfx_error", 0.42, 0.86, "sfx_click")
@@ -18363,14 +18472,11 @@ do
 			closed = true
 			if g.Parent then g:Destroy() end
 		end
-		local confirm = mkButton(shell, "확인", if outcomeAction then COLORS.leather else COLORS.gold,
-			if outcomeAction then UDim2.new(0.32, -15, 0, 48) else UDim2.new(1, -36, 0, 48), close, true)
-		confirm.Name = "QuestRewardConfirm"
-		confirm.AnchorPoint = Vector2.new(0.5, 1)
-		confirm.Position = UDim2.new(if outcomeAction then 0.18 else 0.5, 0, 1, -11)
-		confirm.TextSize = if outcomeAction then 17 else 22
+		-- [버튼] 등록된 제작 원화만 실제 번호로 입힌다. 기존 클릭·정산 흐름은 그대로 유지한다.
+		local actions = {}
+		table.insert(actions, { label = if d.field then "항구로 귀환" else "확인", click = close, primary = not outcomeAction and not nextAction })
 		if outcomeAction then
-			local nextBtn = mkButton(shell, outcomeAction.label, COLORS.gold, UDim2.new(0.63, -18, 0, 48), function()
+			table.insert(actions, { label = outcomeAction.label, click = function()
 				if closed then return end
 				close()
 				if outcomeAction.cardId then
@@ -18378,12 +18484,36 @@ do
 					for _, card in (view and view.codex and view.codex.cards) or {} do
 						if card.id == outcomeAction.cardId and card.found then H.showCardDetail(card); break end
 					end
-				else
-					H.goAdvice(outcomeAction.tab, outcomeAction.step)
+				else H.goAdvice(outcomeAction.tab, outcomeAction.step) end
+			end, primary = not nextAction })
+		end
+		if nextAction then
+			table.insert(actions, { label = nextAction.label, click = function()
+				if closed then return end
+				close()
+				local latest = nextAction.quest and H.nextStep(nextAction.quest.id)
+				if latest and latest.tab then H.goAdvice(latest.tab, latest)
+				else openTab("quest", nil, nil, "active", true) end
+			end, primary = true })
+		end
+		for i, action in actions do
+			local button = mkButton(shell, action.label, if action.primary then COLORS.gold else COLORS.leather,
+				UDim2.new(1 / #actions, -12, 0, 48), action.click, true)
+			button.Name = if i == 1 then "QuestRewardConfirm" elseif action.primary then "QuestNextCommission" else "QuestRewardDetail"
+			button.AnchorPoint, button.Position = Vector2.new(0.5, 1), UDim2.new((i - 0.5) / #actions, 0, 1, -10)
+			button.TextSize = 15
+			local skin = rewardArt(button, if action.primary then "CardArt/ui_reward_button_gold" else "CardArt/ui_reward_button_blue",
+				UDim2.fromScale(1, 1), UDim2.new(), button.ZIndex + 2)
+			if skin then
+				for _, child in button:GetChildren() do
+					if child ~= skin and child:IsA("GuiObject") then child.Visible = false end
+					if child:IsA("UIStroke") or child:IsA("UIGradient") then child.Enabled = false end
 				end
-			end, true)
-			nextBtn.Name, nextBtn.AnchorPoint = "QuestNextCommission", Vector2.new(1, 1)
-			nextBtn.Position = UDim2.new(1, -14, 1, -11)
+				button.BackgroundTransparency, button.TextTransparency = 1, 1
+				local label = mkLabel(button, action.label, 19, white, true)
+				label.AutomaticSize, label.Size, label.ZIndex = Enum.AutomaticSize.None, UDim2.fromScale(1, 1), skin.ZIndex + 1
+				label.TextXAlignment, label.TextYAlignment = Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
+			end
 		end
 	end
 
