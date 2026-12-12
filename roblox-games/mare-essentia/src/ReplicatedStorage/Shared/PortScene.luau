@@ -730,7 +730,7 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 					if architecture then
 						for _, key in { "glass", "windowpane", "glazing", "window", "hinge", "iron", "metal", "latch",
 							"awning", "canvas", "cloth", "fabric", "rug", "flag", "banner", "roof", "tile", "gable", "shingle", "wood", "timber",
-							"beam", "door", "frame", "fence", "bench", "cart", "table", "bookcase", "crate", "floor", "stone", "column", "wall", "brick", "plaster",
+							"beam", "door", "frame", "fence", "bench", "cart", "table", "bookcase", "crate", "floor", "stone", "column", "wall", "brick", "plaster", "stucco", "masonry", "beige", "terracotta",
 							"trunk", "bark", "branch", "stump", "log", "leaf", "leaves", "foliage", "grass", "moss", "rock", "cliff", "sand", "snow" } do
 							if role:find(key, 1, true) then name = role; break end
 						end
@@ -783,7 +783,7 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 						or name:find("cloth", 1, true) or name:find("fabric", 1, true) then
 						material, paint = Enum.Material.Fabric, if tint then tint else C(171, 125, 88)
 					elseif name:find("roof", 1, true) or name:find("tile", 1, true)
-						or name:find("gable", 1, true) or name:find("shingle", 1, true) then
+						or name:find("gable", 1, true) or name:find("shingle", 1, true) or name:find("terracotta", 1, true) then
 						material, paint = Enum.Material.Slate, roofColor
 						if sandy then material = Enum.Material.Plaster
 						elseif east or mediterranean then material = Enum.Material.ClayRoofTiles
@@ -808,9 +808,9 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 						material = if sandy then Enum.Material.Sandstone elseif mediterranean then Enum.Material.Limestone else Enum.Material.Cobblestone
 						paint = wallColor:Lerp(C(122, 119, 113), if sandy then 0.18 else 0.48)
 						if tint then paint = paint:Lerp(tint, 0.42) end
-					elseif name:find("plaster", 1, true) then
+					elseif name:find("plaster", 1, true) or name:find("stucco", 1, true) or name:find("beige", 1, true) then
 						material, paint = Enum.Material.Plaster, wallColor
-					elseif name:find("brick", 1, true) then
+					elseif name:find("brick", 1, true) or name:find("masonry", 1, true) then
 						material, paint = Enum.Material.Brick, wallColor
 					elseif kind == "Terrain" then
 						material, paint = Enum.Material.Ground, tint or C(137, 113, 78)
@@ -849,8 +849,8 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 					local surfaceLow = math.min(surfaceColor.R, surfaceColor.G, surfaceColor.B)
 					local surfaceHigh = math.max(surfaceColor.R, surfaceColor.G, surfaceColor.B)
 					local role = p.Name:lower():gsub("[%.%s_-]+%d+$", "")
-					local wall = role == "wall" or role == "plaster" or role == "brick"
-					local roof = role == "roof" or role == "roof_tile" or role == "shingle"
+					local wall = role == "wall" or role == "plaster" or role == "brick" or role == "stucco" or role == "masonry" or role == "beige"
+					local roof = role == "roof" or role == "roof_tile" or role == "shingle" or role == "rooftiles" or role == "rooftiles_red" or role == "terracotta"
 					if readable and reliefOnly and not coloredLayer and surfaceLow >= 0.35
 						and surfaceHigh - surfaceLow <= 0.10 and (wall or roof) then
 						local paint = if roof then roofColor else wallColor
