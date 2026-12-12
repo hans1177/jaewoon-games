@@ -1,0 +1,326 @@
+--!nonstrict
+-- One existing CardAcquisitionWindow body: filtered stories, registered world chart, known artwork/rewards.
+local Index=require(script.Parent.StoryJournalIndex)
+local P={}
+function P.using(rt)
+	local Instance,Color3,Enum,UDim,UDim2,Vector2,task=rt.Instance,rt.Color3,rt.Enum,rt.UDim,rt.UDim2,rt.Vector2,rt.task
+	local NAVY=Color3.fromRGB(23,34,38)
+	local PANEL=Color3.fromRGB(27,39,43)
+	local FILL=Color3.fromRGB(34,49,52)
+	local INK=Color3.fromRGB(241,227,193)
+	local PALE=Color3.fromRGB(177,192,183)
+	local GOLD=Color3.fromRGB(228,190,113)
+	local BRASS=Color3.fromRGB(111,96,65)
+	local MUTED=Color3.fromRGB(114,139,133)
+	local STATUS={{"active","진행 중"},{"available","새로 열림"},{"clue","단서"},{"done","완료"}}
+	local GROUPS={{false,"모든 이야기"},{"main","본편"},{"battle","배틀"},{"companion","동료"},{"research","연구"},{"history","역사"},{"legend","전설"},{"explore","탐험"}}
+	local AREAS={{false,"모든 대륙"},{"europe","유럽"},{"east_asia","동아시아"},{"new_world","신대륙"},{"middle_east","중동"},
+		{"southeast_asia","남·동남아"},{"africa","아프리카"},{"pacific","오세아니아"},{"shared","공통 해역"}}
+	local function block(parent,name,position,size,color)
+		local f=Instance.new("Frame")
+		f.Name,f.Position,f.Size,f.BackgroundColor3,f.BorderSizePixel=name,position,size,color,0;f.Parent=parent
+		return f
+	end
+	local function border(frame,tint)
+		local c=Instance.new("UICorner");c.CornerRadius,c.Parent=UDim.new(0,5),frame
+		local st=Instance.new("UIStroke");st.Color,st.Thickness,st.ApplyStrokeMode,st.Parent=tint or BRASS,1,Enum.ApplyStrokeMode.Border,frame
+	end
+	local function txt(parent,name,copy,px,strong,color,pos,size)
+		local x=Instance.new("TextLabel")
+		x.Name,x.Text,x.TextSize,x.Font,x.TextColor3=name,tostring(copy or ""),px,if strong then Enum.Font.Garamond else Enum.Font.Gotham,color or INK
+		x.Position,x.Size,x.BackgroundTransparency=pos or UDim2.new(),size or UDim2.fromScale(1,1),1
+		x.TextXAlignment,x.TextYAlignment,x.TextWrapped=Enum.TextXAlignment.Left,Enum.TextYAlignment.Center,true
+		x.Parent=parent
+		return x
+	end
+	local function btn(parent,name,copy,pos,size,hot,action)
+		local b=Instance.new("TextButton")
+		b.Name,b.Text,b.Position,b.Size,b.BackgroundColor3=name,copy,pos,size,if hot then Color3.fromRGB(66,61,46) else FILL
+		b.TextColor3,b.Font,b.TextSize,b.TextWrapped,b.BorderSizePixel=if hot then GOLD else INK,Enum.Font.Gotham,14,true,0
+		b.Parent=parent;border(b,if hot then GOLD else BRASS);b.Activated:Connect(action)
+		return b
+	end
+	local function list(parent,name,pos,size,direction)
+		local s=Instance.new("ScrollingFrame")
+		s.Name,s.Position,s.Size,s.BorderSizePixel,s.BackgroundTransparency=name,pos,size,0,1
+		s.ScrollBarThickness,s.CanvasSize,s.Parent=3,UDim2.new(),parent
+		local l=Instance.new("UIListLayout");l.Padding,l.SortOrder,l.Parent=UDim.new(0,6),Enum.SortOrder.LayoutOrder,s
+		if direction=="x" then s.ScrollingDirection,s.AutomaticCanvasSize,l.FillDirection=Enum.ScrollingDirection.X,Enum.AutomaticSize.X,Enum.FillDirection.Horizontal
+		else s.ScrollingDirection,s.AutomaticCanvasSize=Enum.ScrollingDirection.Y,Enum.AutomaticSize.Y end
+		return s
+	end
+	local function picture(parent,name,id,pos,size,fit)
+		if not id then return nil end
+		local art=Instance.new("ImageLabel")
+		art.Name,art.Image,art.Position,art.Size=name,"rbxassetid://".. tostring(id),pos,size
+		art.BackgroundTransparency,art.ScaleType,art.Parent=1,if fit then Enum.ScaleType.Fit else Enum.ScaleType.Crop,parent
+		return art
+	end
+	local function line(parent,name,ax,ay,bx,by,col,px)
+		local x,y=bx-ax,by-ay
+		local f=block(parent,name,UDim2.fromOffset((ax+bx)/2,(ay+by)/2),UDim2.fromOffset(math.sqrt(x*x+y*y),px),col)
+		f.AnchorPoint,f.Rotation=Vector2.new(.5,.5),math.deg(math.atan2(y,x))
+		return f
+	end
+	local function setVal(options,key,value)
+		for i,v in options do if v[1]==value or (v[1]==false and value==nil) then return options[i%#options+1] end end
+		return options[1]
+	end
+	local function titleFor(options,key)
+		for _,x in options do if x[1]==key or (x[1]==false and key==nil) then return x[2] end end
+		return options[1][2]
+	end
+
+	return function(root,ctx,state,openExisting,services)
+		local mounted=block(root,"StoryJournalExistingPane",UDim2.new(),UDim2.fromScale(1,1),NAVY)
+		local redraw
+		local function update(change)
+			change()
+			if mounted.Parent then redraw() end
+		end
+		local function pick(n)
+			if n.status=="clue" then return end
+			update(function() state.node=n.id end)
+		end
+		local function placeMap(box,row,selected)
+			local world=ctx.AssetIds["CardArt/event_chart_world"]
+			local map=block(box,"StoryWorldChartViewport",UDim2.fromOffset(6,38),UDim2.new(1,-12,1,-94),Color3.fromRGB(36,51,56))
+			map.ClipsDescendants=true;border(map)
+			local good={} 
+			for _,n in row.nodes do
+				-- Hidden steps keep independent numbers below. Actual named coordinates never spoil later discoveries.
+				local port=n.status~="clue" and n.portId and ctx.Ports.Ports[n.portId]
+				if port then
+					local x,y=Index.project(port.lat,port.lon)
+					table.insert(good,{n=n,port=port,x=x,y=y})
+				end
+			end
+			if not world then
+				txt(map,"ChartUnavailable","등록 해도 원본 준비 중",15,false,PALE,UDim2.fromOffset(12,6),UDim2.new(1,-24,1,-12))
+				return
+			end
+			local function drawChart()
+				if not map.Parent or map.AbsoluteSize.X<=0 or map.AbsoluteSize.Y<=0 then return end
+				for _, t in map:GetChildren() do if t:IsA("GuiObject") then t:Destroy() end end
+				local w,h=map.AbsoluteSize.X,map.AbsoluteSize.Y
+				if #good==0 then
+					local note=if row.openKind=="legend" and row.id=="ghost_ship" then "정해진 항구가 없어요. 실제 항해 중 안개에서 목격하는 전설입니다." else "기록으로 확인된 장소가 아직 없어요."
+					txt(map,"NoConfirmedLocation",note,15,false,PALE,UDim2.fromOffset(12,6),UDim2.new(1,-24,1,-12))
+					return
+				end
+				local loX,hiX,loY,hiY=1,0,1,0
+				for _,p in good do loX,hiX,loY,hiY=math.min(loX,p.x),math.max(hiX,p.x),math.min(loY,p.y),math.max(hiY,p.y) end
+				local ratio=1587/991
+				local ww=math.min(w/math.max(.12,(hiX-loX)*1.30),h*ratio/math.max(.13,(hiY-loY)*1.44))
+				ww=math.max(math.min(w,h*ratio),ww)
+				local wh=ww/ratio
+				local function origin(extent,art,centre)
+					return if art<extent then (extent-art)/2 else math.clamp(extent*.5-centre*art,extent-art,0)
+				end
+				local ox,oy=origin(w,ww,(loX+hiX)*.5),origin(h,wh,(loY+hiY)*.5)
+				local art=picture(map,"RegisteredStoryWorldChart",world,UDim2.fromOffset(ox,oy),UDim2.fromOffset(ww,wh),false)
+				art.ScaleType=Enum.ScaleType.Stretch
+				block(map,"ChartInkContrast",UDim2.new(),UDim2.fromScale(1,1),NAVY).BackgroundTransparency=.77
+				local placed={}
+				for _,p in good do
+					local rawX,rawY=ox+p.x*ww,oy+p.y*wh
+					local x,y=math.clamp(rawX,23,math.max(23,w-23)),math.clamp(rawY,23,math.max(23,h-23))
+					-- Closely clustered port/stage nodes get their own touch target with a stem to the exact coordinate.
+					local dx,dy=0,0
+					for i=0,16 do
+						local safe=true
+						for _,q in placed do if (q.ax-x)^2+(q.ay-y)^2<45^2 then safe=false;break end end
+						if safe then break end
+						local turn=i*math.pi/4
+						local span=45*(1+math.floor(i/8))
+						dx,dy=math.cos(turn)*span,math.sin(turn)*span
+						x,y=math.clamp(rawX+dx,23,math.max(23,w-23)),math.clamp(rawY+dy,23,math.max(23,h-23))
+					end
+					placed[p.n.id]={ax=x,ay=y,x=rawX,y=rawY,p=p}
+				end
+				for _,edge in row.edges do
+					local a,b=placed[edge.from],placed[edge.to]
+					if a and b and a.p.n.status=="done" and math.abs(a.p.x-b.p.x)<.52 then
+						-- These strokes are chapter order, not sailing claims; the existing chart retains actual nautical routes.
+						if services.connect then
+							local cue=ctx.motion
+							local motionId=cue and (cue.clue and (cue.id..":clue") or cue.id)
+							local animate=not ctx.motionUsed and motionId==a.p.n.id and row.next.id==b.p.n.id
+							if animate then ctx.motionUsed=true end
+							services.connect(map,{a.ax/w,a.ay/h},{b.ax/w,b.ay/h},if b.p.n.status=="done" then MUTED else GOLD,animate)
+						else line(map,"ObservedStoryConnector",a.ax,a.ay,b.ax,b.ay,GOLD,2) end
+					end
+				end
+				for _, p in good do
+					local at=placed[p.n.id]
+					local current=row.status~="done" and row.next.id==at.p.n.id
+					local reading=selected.id==at.p.n.id
+					if math.abs(at.x-at.ax)+math.abs(at.y-at.ay)>7 then line(map,"ExactPortStem",at.x,at.y,at.ax,at.ay,MUTED,1) end
+					local number=tostring(p.n.index)..(p.n.suffix and string.upper(p.n.suffix) or "")
+					local pin=btn(map,"StoryStagePin_"..p.n.id,number,UDim2.fromOffset(at.ax-22,at.ay-22),UDim2.fromOffset(44,44),current,function() pick(p.n) end)
+					pin.TextSize=15;pin.ZIndex=4
+					pin:SetAttribute("QuestStageId",p.n.id)
+					pin:SetAttribute("QuestStageState",p.n.status)
+					pin:SetAttribute("QuestStageCurrent",current)
+					if p.n.status=="done" and not current then pin.TextColor3=MUTED end
+					if reading then
+						local tx=math.clamp(at.ax+25,4,math.max(4,w-118))
+						local name=txt(map,"ExactSelectedPortLabel",p.n.place or p.port.name,14,false,INK,UDim2.fromOffset(tx,math.max(1,at.ay-35)),UDim2.fromOffset(114,22))
+						name.ZIndex=5;name.BackgroundColor3=NAVY;name.BackgroundTransparency=.13
+					end
+				end
+			end
+			map:GetPropertyChangedSignal("AbsoluteSize"):Connect(drawChart)
+			task.defer(drawChart)
+		end
+
+		redraw=function()
+			if not mounted.Parent then return end
+			local function scrollByName(name)
+				local old=mounted:FindFirstChild(name,true)
+				return if old and old:IsA("ScrollingFrame") then old.CanvasPosition else nil
+			end
+			local oldFilters,oldList,oldSteps,oldBody=scrollByName("StoryJournalFilters"),scrollByName("StoryRows"),
+				scrollByName("EveryActualStage"),scrollByName("StoryJournalMobileScroll")
+			local function restore(frame,pos)
+				if pos then task.defer(function() if frame.Parent then frame.CanvasPosition=pos end end) end
+			end
+			for _, child in mounted:GetChildren() do child:Destroy() end
+			local view=ctx.view()
+			local gathered=Index.collect(ctx,view)
+			if not state.status then
+				for _, o in STATUS do
+					if #Index.filtered(gathered,{status=o[1]})>0 then state.status=o[1];break end
+				end
+				state.status=state.status or "active"
+			end
+			local rows=Index.filtered(gathered,state)
+			local row
+			for _, r in rows do if r.key==state.key then row=r;break end end
+			row=row or rows[1]; if row then state.key=row.key end
+			local controls=list(mounted,"StoryJournalFilters",UDim2.fromOffset(0,0),UDim2.new(1,0,0,43),"x")
+			restore(controls,oldFilters)
+			for i,o in STATUS do
+				btn(controls,"StoryStatus_"..o[1],o[2],UDim2.new(),UDim2.fromOffset(73,39),state.status==o[1],function()
+					update(function() state.status=o[1];state.key,state.node=nil,nil end)
+				end).LayoutOrder=i
+			end
+			btn(controls,"StoryContinentFilter",titleFor(AREAS,state.region).." ›",UDim2.new(),UDim2.fromOffset(102,39),state.region~=nil,function()
+				update(function() local t=setVal(AREAS,nil,state.region); state.region=t[1] or nil;state.node=nil end)
+			end).LayoutOrder=5
+			btn(controls,"StoryCategoryFilter",titleFor(GROUPS,state.category).." ›",UDim2.new(),UDim2.fromOffset(102,39),state.category~=nil,function()
+				update(function() local t=setVal(GROUPS,nil,state.category); state.category=t[1] or nil;state.node=nil end)
+			end).LayoutOrder=6
+			btn(controls,"StoryCurrentPort","현재 항구",UDim2.new(),UDim2.fromOffset(89,39),state.localOnly,function()
+				update(function() state.localOnly=not state.localOnly;state.node=nil end)
+			end).LayoutOrder=7
+			btn(controls,"StoryContinueOrder",if state.sort=="name" then "이름 순" else "이어갈 순서",UDim2.new(),UDim2.fromOffset(110,39),true,function()
+				update(function() state.sort=if state.sort=="name" then nil else "name" end)
+			end).LayoutOrder=8
+			if not row then
+				txt(mounted,"EmptyActualStories","현재 조건에 맞는 이야기 기록이 없어요.",18,false,PALE,UDim2.fromOffset(13,58),UDim2.new(1,-26,0,48))
+				return
+			end
+			local w=math.max(0,mounted.AbsoluteSize.X)
+			local tall=w<570
+			local chosen=row.byId[state.node] or row.next
+			local selectedVisible=chosen.status~="clue"
+			local contents
+			if tall then contents=list(mounted,"StoryJournalMobileScroll",UDim2.fromOffset(0,48),UDim2.new(1,0,1,-49),"y");restore(contents,oldBody)
+			else contents=block(mounted,"StoryJournalWidePanels",UDim2.fromOffset(0,48),UDim2.new(1,0,1,-49),NAVY) end
+			local function area(name,pos,size,order)
+				local f=block(contents,name,if tall then UDim2.new() else pos, size,PANEL);f.LayoutOrder=order;border(f);return f
+			end
+			local left,mapFrac=.23,.45
+			do
+				local shelf=area("OneRowPerStory",UDim2.new(),if tall then UDim2.new(1,-6,0,167) else UDim2.new(left,-6,1,-1),1)
+				txt(shelf,"StoryListHeader","이어갈 이야기  ·  "..tostring(#rows),19,true,INK,UDim2.fromOffset(9,3),UDim2.new(1,-18,0,34))
+				local sc=list(shelf,"StoryRows",UDim2.fromOffset(5,41),UDim2.new(1,-10,1,-45),"y")
+				restore(sc,oldList)
+				for i, item in rows do
+					local next=item.next
+					local b=btn(sc,"StoryRow_"..item.key,"",UDim2.new(),UDim2.new(1,-5,0,76),item.key==row.key,function()
+						update(function() state.key,state.node=item.key,nil end)
+					end)
+					b.LayoutOrder=i;b:SetAttribute("StoryUniqueKey",item.key)
+					local region=item.location or titleFor(AREAS,item.region)
+					txt(b,"StoryRowRegion",region.."   "..item.progress.." / "..item.total,12,false,PALE,UDim2.fromOffset(7,3),UDim2.new(1,-14,0,17))
+					txt(b,"StoryRowName",item.name,19,true,INK,UDim2.fromOffset(7,22),UDim2.new(1,-14,0,24))
+					txt(b,"StoryRowNext",if next.status=="clue" then "단서 확인 필요" else (next.goal or next.title),12,false,PALE,UDim2.fromOffset(7,48),UDim2.new(1,-14,0,25))
+				end
+			end
+			local map=area("StoryJournalMap",UDim2.fromScale(left,0),if tall then UDim2.new(1,-6,0,301) else UDim2.new(mapFrac,-6,1,-1),2)
+			txt(map,"StoryMapTitle",if row.status=="done" then "이야기 지도  ·  완료" else "이야기 지도  ·  "..row.next.index.." / "..row.total.." 단계",19,true,INK,UDim2.fromOffset(9,3),UDim2.new(1,-96,0,33))
+			placeMap(map,row,chosen)
+			local stages=list(map,"EveryActualStage",UDim2.new(0,6,1,-50),UDim2.new(1,-12,0,45),"x")
+			restore(stages,oldSteps)
+			for i,n in row.nodes do
+				local port=n.portId and ctx.Ports.Ports[n.portId]
+				local text=tostring(n.index)..(n.suffix and string.upper(n.suffix) or "") .. (if n.status=="clue" then " · 잠김" elseif (n.place or port) then " "..(n.place or port.name) elseif n.status=="done" then " · 완료" else "")
+				local b=btn(stages,"StoryStage_"..n.id,text,UDim2.new(),UDim2.fromOffset(if n.status=="clue" then 78 else 105,43),n.id==chosen.id,function() pick(n) end)
+				b.LayoutOrder=i;b:SetAttribute("QuestStageId",n.id);b.Active=n.status~="clue"
+			end
+			local details=area("StoryJournalRightDetail",UDim2.fromScale(left+mapFrac,0),if tall then UDim2.new(1,-6,0,384) else UDim2.new(1-left-mapFrac,-1,1,-1),3)
+			local sc=list(details,"StoryJournalDetailBody",UDim2.fromOffset(7,7),UDim2.new(1,-14,1,-13),"y")
+			local idx=0
+			local function right(name,copy,height,px,strong,color)
+				idx+=1
+				local t=txt(sc,name,copy,px,strong,color,UDim2.new(),UDim2.new(1,-5,0,height));t.LayoutOrder=idx
+				t.TextYAlignment=Enum.TextYAlignment.Top
+				t.AutomaticSize=Enum.AutomaticSize.Y
+				return t
+			end
+			local function rightButton(name,copy,command)
+				idx+=1
+				local b=btn(sc,name,copy,UDim2.new(),UDim2.new(1,-6,0,44),true,command);b.LayoutOrder=idx
+			end
+			local artworkId, artworkAction
+			local artKnowledge=chosen.knowledge or (row.artKnowledge and ctx.ownsKnowledge(row.artKnowledge) and row.artKnowledge)
+			if artKnowledge then
+				artworkId=ctx.rewardArtwork(artKnowledge)
+				if artworkId then artworkAction=function() ctx.onReward(artKnowledge,false) end end
+			end
+			if not artworkId and chosen.battle then
+				artworkId=ctx.cardArt(chosen.battle)
+				if artworkId and chosen.battleOwned then artworkAction=function() ctx.onReward(chosen.battle,true) end end
+			end
+			if not artworkId and selectedVisible then
+				if row.historical then artworkId=ctx.historyArt(row.historical)
+				elseif row.artCompanion then artworkId=ctx.companionArt(row.artCompanion) end
+			end
+			if artworkId then
+				idx+=1
+				local hero=block(sc,"ExistingRightStoryArtwork",UDim2.new(),UDim2.new(1,-5,0,if tall then 122 else 144),NAVY);hero.LayoutOrder=idx
+				picture(hero,"RegisteredStoryOriginal",artworkId,UDim2.new(),UDim2.fromScale(1,1),true)
+				if artworkAction then
+					local inspect=btn(hero,"ReadOriginalStoryArtwork","",UDim2.new(),UDim2.fromScale(1,1),false,artworkAction)
+					inspect.BackgroundTransparency=1
+					local st=inspect:FindFirstChildOfClass("UIStroke");if st then st.Enabled=false end
+				end
+			end
+			right("SelectedStoryName",row.name,26,22,true,INK)
+			right("SelectedStageHeading",if selectedVisible then chosen.title else "다음 단계 미확인",22,18,true,GOLD)
+			right("StoryKnownText",if selectedVisible then chosen.text or row.teaser or "" elseif row.progress==0 then row.teaser or "확인된 단서가 아직 없어요." else "앞의 기록을 완료하면 다음 장소를 알 수 있어요.",35,14,false,PALE)
+			if selectedVisible and chosen.goal then right("ActualNextObjective",chosen.goal,25,15,false,INK) end
+			if chosen.knowledge then rightButton("ReadStoryKnowledge","백과에서 보기",function() ctx.onReward(chosen.knowledge,false) end) end
+			if chosen.battleOwned then rightButton("ReadStoryBattleCard","배틀 카드 자세히",function() ctx.onReward(chosen.battle,true) end) end
+			if chosen.chest and ctx.onBattleChest then
+				rightButton("ClaimExistingStoryBattleChest","확정 배틀 카드 상자",function()
+					ctx.onBattleChest(chosen.chest,row.storyRegion or row.region,if row.openKind=="legend" then row.id else nil)
+				end)
+			end
+			-- Opening a known existing path only changes this window's reading state, never an action remote.
+			if selectedVisible and openExisting then
+				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
+			end
+		end
+		local wasWide
+		mounted:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+			local wide=mounted.AbsoluteSize.X>=570
+			if wide~=wasWide then wasWide=wide;task.defer(redraw) end
+		end)
+		task.defer(redraw)
+		return mounted
+	end
+end
+return P
