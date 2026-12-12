@@ -1864,10 +1864,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				end
 			end
 			if textured then continue end
+			-- 명시적으로 지정된 원본 소재는 병종 일괄 색칠 대상이 아니다.
+			if part.Material ~= Enum.Material.Plastic and part.Material ~= Enum.Material.SmoothPlastic then continue end
 			-- 기존 리그의 맨손·맨팔은 피부 그대로 두고 가죽 장갑과 구별한다.
 			if (n:find("Hand", 1, true) or n:find("Arm", 1, true))
 				and head and head:IsA("BasePart") and part.Color == head.Color
-				and part.Material == Enum.Material.SmoothPlastic then continue end
+				then continue end
 			if n:find("Hand", 1, true) or n:find("Foot", 1, true) then
 				if part.Material ~= Enum.Material.Metal then
 					part.Material = Enum.Material.Leather
@@ -2089,7 +2091,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			local belt = npcOutfit and baseSlot == "outfit_belt"
 			local cuff = npcOutfit and baseSlot == "outfit_cuff"
 			local boot = npcOutfit and baseSlot == "outfit_boot"
-			local beard = npcOutfit and beardFit ~= nil
+			local beard = beardFit ~= nil
 			-- [수염 전용 크기] 얼굴용 실물 수염을 머리카락 크기(가로 114%, 높이 125%)로 늘리지 않는다.
 			-- 다른 헤어·소매·장화·모자는 원래 비율을 유지한다.
 			local ratio = math.min(
@@ -2111,8 +2113,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 			-- [주민 복식 절대 배율] 경계 크기로 구한 값은 현재 모델에 대한 상대 배율이다.
 			-- ScaleTo는 절대 배율이므로 기존 수입 배율을 반영해 소매·겉옷·헤어의 과대/과소 장착을 방지한다.
-			-- 전투 몬스터와 직업 도구의 기존 크기는 보존한다.
-			if npcOutfit and not jobProp then ratio *= skin:GetScale() end
+			-- 몬스터 복식에도 동일한 상대 배율을 적용한다. 직업 도구의 기존 크기는 보존한다.
+			if not jobProp then ratio *= skin:GetScale() end
 			if ratio <= 0 or ratio ~= ratio or ratio > 100 then error("invalid scale") end
 			skin:ScaleTo(ratio)
 			-- [Roblox API] GetBoundingBox() 첫 반환값은 CFrame, 둘째 반환값이 Vector3 크기다.
@@ -2124,9 +2126,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- 기존 헤어 크기·리그·장착 대상은 유지하고 뒤쪽 긴 머리의 공중부양만 방지한다.
 			local hairOffsetY = spec[6]
 			local hairOffsetZ = spec[8] or 0
-			local hairYaw = if npcOutfit and boneName == "Head" and not beardFit
+			local hairYaw = if boneName == "Head" and not beardFit
 				then RESIDENT_BACK_HAIR_YAW[assetName] or 0 else 0
-			if bossSpecs and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and not beardFit then
+			if not npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and not beardFit then
 				-- 기존 원본 머리의 윗선을 두상에 맞춰 얼굴 가림을 줄인다.
 				hairOffsetY = 0.67 - ext.Y * 0.5 / target.Size.Y
 			elseif npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and not beardFit then
@@ -2275,7 +2277,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					end
 				end
 				-- Roblox 수입 기본 회색(163,162,165)만 식별한다. 정상 회색 원본 재질은 보호한다.
-				local defaultImportGray = npcOutfit and not textured
+				local defaultImportGray = not textured
 					and (part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic)
 					and math.abs(part.Color.R - 163 / 255) <= 1 / 255
 					and math.abs(part.Color.G - 162 / 255) <= 1 / 255
@@ -2559,13 +2561,26 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					-- 진주 부분은 금속광이 아닌 무광 유백색. 금속 부위만 Metal로 표시.
 					-- 기존 장신구·헤어 원본의 명시적 재질과 광택은 보존하고 수입 기본 플라스틱만 복원한다.
 					local recoverMaterial = part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic
+					-- 복장 전체 이름보다 실제 분리 메시 이름을 먼저 사용한다.
+					local detailName = part.Name:lower()
+					local metalDetail = detailName:find("buckle", 1, true) or detailName:find("button", 1, true)
+						or detailName:find("rivet", 1, true) or detailName:find("metal", 1, true)
+					local clothDetail = detailName:find("cloth", 1, true) or detailName:find("linen", 1, true)
+						or detailName:find("sleeve", 1, true) or detailName:find("fabric", 1, true)
+					local leatherDetail = detailName:find("leather", 1, true) or detailName:find("strap", 1, true)
 					if recoverMaterial then
-						part.Material = if armor or badge or (pearl and not pearlWhite) then Enum.Material.Metal
+						part.Material = if not npcOutfit and metalDetail then Enum.Material.Metal
+							elseif not npcOutfit and clothDetail then Enum.Material.Fabric
+							elseif not npcOutfit and leatherDetail then Enum.Material.Leather
+							elseif armor or badge or (pearl and not pearlWhite) then Enum.Material.Metal
 							elseif hair or pearlWhite then Enum.Material.SmoothPlastic
 							elseif hood or tunic or ribbon or headwear then Enum.Material.Fabric
 							else Enum.Material.Leather
 					end
-					local tint = if armor then Color3.fromRGB(108, 117, 124)
+					local tint = if not npcOutfit and metalDetail then Color3.fromRGB(126, 130, 132)
+						elseif not npcOutfit and clothDetail then Color3.fromRGB(112, 97, 79)
+						elseif not npcOutfit and leatherDetail then Color3.fromRGB(76, 55, 41)
+						elseif armor then Color3.fromRGB(108, 117, 124)
 						elseif badge then Color3.fromRGB(188, 151, 80)
 						elseif pearlWhite then Color3.fromRGB(235, 226, 211)
 						elseif pearl then Color3.fromRGB(188, 151, 80)
@@ -2580,6 +2595,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local neutral = math.max(part.Color.R, part.Color.G, part.Color.B)
 						- math.min(part.Color.R, part.Color.G, part.Color.B) < 0.11
 					local faded = (neutral and part.Color.R > 0.87) or (hair and defaultImportGray)
+					-- 몬스터도 명시된 원본 색상·소재는 보존하고 수입 기본 회색만 복원한다.
+					if not npcOutfit then faded = recoverMaterial and (faded or defaultImportGray) end
 					-- [기존 채색 보존] 이미 컬러가 들어간 메시를 황토색으로 몰아넣지 않는다.
 					-- 원본 색상 누락만 복구한다. 무텍스처라도 이미 유색인 주민 머리는 다시 어둡게 하지 않는다.
 					if npcOutfit and explicitHairFiber and hair then
