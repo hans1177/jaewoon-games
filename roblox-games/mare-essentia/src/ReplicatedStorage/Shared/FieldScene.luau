@@ -174,6 +174,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 		table.insert(items, { modelName = shieldModel, hand = leftHand, shield = true })
 	end
 	local complete = true
+	local enemyWeapon = character:GetAttribute("EnemyWeaponId") ~= nil
 	for _, item in items do
 		local modelName = item.modelName
 		local hand = item.hand
@@ -227,7 +228,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					local woodTone = color.R > color.G * 1.2 and color.G > color.B * 1.15 and color.R < 0.65
 					local brassTone = color.R > 0.45 and color.R > color.B * 1.35 and color.G > color.B * 1.1
 					local edge = name:find("blade", 1, true) or name:find("edge", 1, true)
-						or name:find("sword", 1, true) or name:find("cutlass", 1, true)
+						or (not enemyWeapon and (name:find("sword", 1, true) or name:find("cutlass", 1, true)))
 					local iron = name:find("barrel", 1, true) or name:find("lock", 1, true)
 						or name:find("hammer", 1, true) or name:find("muzzle", 1, true)
 						or name:find("axehead", 1, true) or name:find("bolt", 1, true)
@@ -241,6 +242,9 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					local family = weapon.family
 					-- 역할 불명 개량 통합 메시는 원본을 유지한다. 확인된 분리 부위만 복원한다.
 					local knownRole = handle or shaft or stock or edge or iron or guard or stringPart
+					-- 몬스터의 통합 메시와 이미 지정된 원본 표면은 전체를 한 소재로 덮지 않는다.
+					if enemyWeapon and (not knownRole or (bp.Material ~= Enum.Material.Plastic
+						and bp.Material ~= Enum.Material.SmoothPlastic)) then continue end
 					if tpl == concept and not knownRole then continue end
 					local material, tint, reflectance
 					if item.throwable and thrownAsset == "stone" then
@@ -288,6 +292,13 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					local chroma = light - math.min(bp.Color.R, bp.Color.G, bp.Color.B)
 					local influence = if light >= 0.35 and chroma <= 0.10 and knownRole then 1
 						elseif light > 0.74 and chroma < 0.12 then 0.58 else 0.08
+					-- 적 무기도 승인 원본의 실제 채색을 우선한다. 분리 메시의 수입 기본색만 복원한다.
+					if enemyWeapon then
+						local importGray = math.abs(color.R - 163 / 255) <= 1 / 255
+							and math.abs(color.G - 162 / 255) <= 1 / 255
+							and math.abs(color.B - 165 / 255) <= 1 / 255
+						influence = if importGray then 1 else 0
+					end
 					bp.Color = bp.Color:Lerp(tint, influence)
 				end
 				-- [숙련 외형] 원본 PBR/텍스처가 없는 분리 금속 장식에만 청동/황동 색조를 반영한다.
