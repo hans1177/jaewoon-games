@@ -50,8 +50,8 @@ jobs:
           root.mkdir(exist_ok=True)
           candidates = [
               ('celtic', 'greyarms', 'greyarms-medievil.ogg', 'Tozan'),
-              ('western-europe', 'medieval-harvest-season', 'harvestseason.mp3', 'RandomMind'),
-              ('japan', 'hot-springs-town', 'hot_spring_town.ogg', 'Kistol'),
+              ('western-europe', 'medieval-harvest-season', 'harvestseason.wav', 'RandomMind'),
+              ('japan', 'hot-springs-town', 'hot_spring_town.flac', 'Kistol'),
               ('india-inspired', 'desert-overworld', 'Desert Overworld.flac', 'KarateStudios'),
               ('arabia-inspired', 'desert-loop', 'desert_loop.mp3', 'iamoneabe'),
               ('latin-america', 'growing-village', 'Earl Beat - Growing Village.mp3', 'earlbeat'),
