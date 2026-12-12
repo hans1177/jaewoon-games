@@ -94,6 +94,8 @@ local r15RetryAt = 0 -- 일시적인 아바타 생성 실패 후 재시도. 영�
 local rigMotors = setmetatable({}, { __mode = "k" })
 -- R15 모션 전환: 게임 데이터에 저장하지 않는 NPC별 관절 보간 상태.
 local r15ActionBlends = setmetatable({}, { __mode = "k" })
+-- [주민 원본 스킨] 실제 GLB 팔·다리 뼈대와 기존 R15 표시 관절의 대응만 보관한다.
+local residentSkinBones = setmetatable({}, { __mode = "k" })
 -- [공통 실측 그래픽 예산] 기존 Pose 생명주기에서 렌더 프레임을 한 번만 수집.
 -- 2초 표본, 하향 1회 / 상향 3회 연속으로 품질 왕복을 억제한다.
 local mobileDetailFps = 48
@@ -122,6 +124,27 @@ if RunService:IsClient() then
 	local fpsTime, fpsFrames = 0, 0
 	RunService.RenderStepped:Connect(function(dt)
 		if dt <= 0 then return end
+		-- 기존 표시 프레임에서 스킨 관절의 방향만 맞춘다. 원본 길이·가중치와 R15 모션은 보존한다.
+		for skin, bindings in residentSkinBones do
+			if not skin.Parent or not skin.Parent.Parent then
+				residentSkinBones[skin] = nil
+			else
+				for _, binding in bindings do
+					local bone, limb, direction = binding[1], binding[2], binding[3]
+					local parent = bone.Parent
+					if parent and limb.Parent then
+						local rest = (if parent:IsA("Bone") then parent.TransformedWorldCFrame else parent.CFrame) * bone.CFrame
+						local wanted = rest:VectorToObjectSpace(-limb.CFrame.UpVector)
+						local dot = math.clamp(direction:Dot(wanted), -1, 1)
+						local axis = direction:Cross(wanted)
+						if axis.Magnitude < 0.0001 and dot < 0 then
+							axis = direction:Cross(if math.abs(direction.X) < 0.9 then Vector3.xAxis else Vector3.yAxis)
+						end
+						bone.Transform = if axis.Magnitude > 0.0001 then CFrame.fromAxisAngle(axis.Unit, math.acos(dot)) else CFrame.identity
+					end
+				end
+			end
+		end
 		if dt > 1 then fpsTime, fpsFrames, stableSamples = 0, 0, 0; return end
 		fpsTime += dt
 		fpsFrames += 1
@@ -1549,7 +1572,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end
 		local function loadedGarment(slot)
 			local name = "outfit_" .. culture .. "_" .. slot
-			if (slot == "vest" or slot == "coat") and (gender == "male" or gender == "female") then
+			-- 등록된 성별 전용 재단복은 상의 외에도 기존 부위 슬롯에서 우선 선택한다.
+			if gender == "male" or gender == "female" then
 				local variant = name .. "_" .. gender
 				if AssetIds["People/" .. variant] and residentWearableReady(peopleNow and peopleNow:FindFirstChild(variant)) then
 					return variant
@@ -2042,6 +2066,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if cultureSlots[assetName] and cultureSlots[assetName] ~= assetName then
 				local previous = model:FindFirstChild("R15Asset_" .. cultureSlots[assetName] .. "_" .. boneName)
 				if previous and previous ~= equipped then previous:Destroy(); merged += 1 end
+				local common = string.gsub(string.gsub(assetName, "_female$", ""), "_male$", "")
+				if common ~= assetName then
+					local old = model:FindFirstChild("R15Asset_" .. common .. "_" .. boneName)
+					if old and old ~= equipped then old:Destroy(); merged += 1 end
+				end
 			end
 			attached += 1
 			visibleCount += 1
@@ -2619,6 +2648,29 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				skin:SetAttribute("ResidentRegionalHeadwear", true)
 			end
 			skin.Parent = model
+			-- 등록 원본 4종의 실제 GLB 뼈대 이름. 통짜 무관절 지역 상의에는 적용하지 않는다.
+			if citizenResident and (assetName == "male_peasant_body" or assetName == "female_peasant_body"
+				or assetName == "male_ranger_body" or assetName == "female_ranger_body") then
+				local bindings = {}
+				for _, names in {
+					{ "upperarm_l", "lowerarm_l", "LeftUpperArm" }, { "lowerarm_l", "hand_l", "LeftLowerArm" },
+					{ "upperarm_r", "lowerarm_r", "RightUpperArm" }, { "lowerarm_r", "hand_r", "RightLowerArm" },
+					{ "thigh_l", "calf_l", "LeftUpperLeg" }, { "calf_l", "foot_l", "LeftLowerLeg" },
+					{ "thigh_r", "calf_r", "RightUpperLeg" }, { "calf_r", "foot_r", "RightLowerLeg" },
+				} do
+					for _, mesh in parts do
+						local bone = mesh:FindFirstChild(names[1], true)
+						local child = bone and bone:FindFirstChild(names[2])
+						local limb = model:FindFirstChild(names[3])
+						if bone and bone:IsA("Bone") and child and child:IsA("Bone")
+							and limb and limb:IsA("BasePart") and child.CFrame.Position.Magnitude > 0.0001
+							and (bone.Parent:IsA("Bone") or bone.Parent:IsA("BasePart")) then
+							table.insert(bindings, { bone, limb, child.CFrame.Position.Unit })
+						end
+					end
+				end
+				if #bindings > 0 then residentSkinBones[skin] = bindings end
+			end
 		end)
 		if ok then
 			if previousBeard then previousBeard:Destroy(); merged += 1 end
