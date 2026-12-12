@@ -74,6 +74,14 @@ jobs:
               ('germany-bach-goldberg-14', 'Goldberg Variations 15 Variatio 14 a 2 Clav.ogg'),
               ('germany-bach-goldberg-25', 'Goldberg Variations 26 Variatio 25 a 2 Clav.ogg'),
               ('england-handel-blacksmith', 'Handel - Suites for Harpsichord - No.5 in E major - The Harmonious Blacksmith.ogg'),
+              ('italy-vivaldi-spring', 'Free Tim - Vivaldos Spring from the Four Seasons-Allegro.ogg'),
+              ('france-couperin-harpsichord', "L'Art de toucher le Clavecin François Couperin.ogg"),
+              ('austria-mozart-figaro-1786', 'Mozart, The Marriage of Figaro (overture).ogg'),
+              ('austria-mozart-sonata-1783', 'Brendan Kinsella - Mozart - Sonata No 13 In B Flat Major K333 - I Allegro.ogg'),
+              ('austria-mozart-sonata-1783-andante', 'Brendan Kinsella - Mozart - Sonata No 13 In B Flat Major K333 - II Andante Cantabile.ogg'),
+              ('austria-mozart-sonata-1784', 'Mozart - Piano Sonata No. 14.ogg'),
+              ('austria-mozart-quartet-1785', 'Mozart; String Quartet No. 15 In C Major "Les Dissonances" K465, I. Adagio-Allegro.ogg'),
+              ('austria-mozart-magic-flute-1791', 'Mozart - Magic Flute Overture.ogg'),
           ]
           class Links(HTMLParser):
               def __init__(self):
