@@ -735,6 +735,14 @@ return function(D, S)
 					locked = blocked,
 					unlocked = blocked == nil,
 				})
+				-- 일반 발견을 완료한 기존 선장도 현장 의뢰일 때만 기존 지상맵을 다시 방문한다.
+				for id in state.quests.active do
+					if S.Quest.cardGroundRoute(state,id,site.id) then
+						local display = view.sites[#view.sites]
+						display.cardAcquisitions = display.cardAcquisitions or {}
+						display.cardAcquisitions[id] = {id=id,locked=S.Discovery.siteBaseBlockReason(state,site),observation=site.pool[1]}
+					end
+				end
 			end
 		end
 
@@ -798,6 +806,18 @@ return function(D, S)
 
 		-- 퀘스트
 		view.quests = { active = {}, available = {}, doneCount = 0, otherPortDeliver = 0, done = {} }
+		local goals = {}
+		local clues, storyRewards = {}, {}
+		view.cardAcquisition = {goals=goals,clues=clues,rewards=storyRewards,prologue=state.quests.done["pr_" .. tostring(state.nationId) .. "_4"]==true}
+		for _, quest in D.Quests.Quests do
+			if quest.discoveryClue then clues[quest.id]=S.Quest.discoveryClueMet(state,quest) end
+		end
+		for id, active in state.quests.active do
+			local quest = D.Quests.ById[id]
+			if quest and quest.cardAcquisitionGoal then
+				goals[id] = {status="active",progress=S.Quest.progress(state,quest),cardSteps=active.cardSteps}
+			end
+		end
 		-- 입문 진행률은 기존 완료 기록에서만 계산한다. 별도 저장 없음.
 		do
 			local total, done = 0, 0
@@ -815,7 +835,13 @@ return function(D, S)
 		for id in state.quests.done do
 			view.quests.doneCount += 1
 			local dq = D.Quests.ById[id]
-			if dq then
+			local receipt = dq and dq.cardAcquisitionRegion and state._questRewards and state._questRewards[id]
+			if receipt and receipt.card and receipt.card.id==dq.battleCardRewardId then
+				storyRewards[receipt.card.id]=dq.name
+			end
+			if dq and dq.cardAcquisitionGoal then
+				goals[id] = { status = "done", progress = dq.amount }
+			elseif dq then
 				local _, ending = S.Quest.storyOf(dq)
 				-- [장 완료·결과 연출] 장 제목과 그 장의 마지막 단계인지(다음 단계 없음) 함께 보낸다.
 				local chapterName = dq.chapter or (string.find(dq.summary or "", " — ", 1, true) and string.sub(dq.summary, 1, (string.find(dq.summary, " — ", 1, true) :: number) - 1)) or nil
@@ -909,6 +935,7 @@ return function(D, S)
 					starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage,
 					grade = D.Quests.Grade(q),
 					progress = S.Quest.progress(state, q),
+					cardSteps = if q.cardAcquisitionRegion then state.quests.active[q.id].cardSteps else nil,
 					amount = q.amount,
 					rewardCoins = q.rewardCoins,
 					rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil,
@@ -1180,6 +1207,7 @@ return function(D, S)
 					reason = reason or (profile and profile[2]) or "최초 획득 기록을 도감에 남겼다.",
 					person = origin.scholarId and scholarNames[origin.scholarId] or nil,
 					quest = originQuest and originQuest.name or nil,
+					storyReveal = if originQuest and originQuest.exploreSite==origin.siteId then "knowledge" else nil,
 					site = origin.siteId and linkedSites[origin.siteId] or nil,
 					event = originEvent and originEvent.title or nil,
 				} else nil,

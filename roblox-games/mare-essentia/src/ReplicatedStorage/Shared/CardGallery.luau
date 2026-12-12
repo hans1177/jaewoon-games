@@ -44,6 +44,8 @@ end
 
 -- 카드를 어디서 얻는지 (코드의 실제 규칙만 안내한다)
 function Gallery.sourceText(ctx, id)
+	local acquisition = ctx.acquisition and ctx.acquisition(id)
+	if acquisition then return acquisition.text end
 	local CB, BC = ctx.CB, ctx.BC
 	local prefix = BC.cardRegionPrefix(id)
 	if prefix == "lo" then
@@ -480,6 +482,14 @@ local function showDetail(ctx, id, readOnly, deckActions)
 		rulesToggle.Text = if right.Visible then "기록 닫기" else "획득·기록"
 	end, "ui_button_paper")
 	rulesToggle.Name = "CardFocusRulesToggle"
+	local acquisition = not leader and not encounterOnly and ctx.acquisition and ctx.acquisition(id)
+	if acquisition and acquisition.jump then
+		local sourceButton = btn("항로 보기",CardTheme.panel,true,function()
+			showDetail(ctx,nil)
+			acquisition.jump()
+		end,"ui_button_paper")
+		sourceButton.Name = "CardFocusAcquisitionRoute"
+	end
 	if hasActions then
 		local routedAdd = deckActions and deckActions.add
 		local canAdd = if routedAdd then routedAdd.enabled ~= false else not d.archiveOnly and (want[id] or 0) < owned

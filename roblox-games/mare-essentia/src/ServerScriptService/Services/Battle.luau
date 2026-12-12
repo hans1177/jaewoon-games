@@ -259,6 +259,7 @@ return function(D, S)
 			fort = kind == "fort",
 			escort = if kind == "escort" then { hull = D.Combat.escortHull(result.rounds * 10) } else nil,
 			huntKind = kind,
+			cardAcquisitionId = wave and wave.cardAcquisitionId or nil,
 		}
 		-- 해상전은 카드 대결 없이 원래 전투 판정을 따른다 (카드 대결은 주점의 지식 카드 배틀에서만 한다)
 		state.lastBattle = { log = result.log, winner = result.winner, reason = result.reason, enemy = enemy.name, enemyShipId = enemyShipId, enemyKind = kind, capture = if kind == "smuggler" then "pending" else nil, canFlee = deferred == true, pending = deferred == true }
@@ -333,6 +334,9 @@ return function(D, S)
 			S.Boss.settlePending(state, pb, msgs)
 		else
 			settle(state, msgs, pb)
+			if pb.cardAcquisitionId and S.Quest.recordCardNaval(state, pb) then
+				table.insert(msgs, "카드 획득 항로 · 해전 완료")
+			end
 			if pb.job and pb.winner == "a" then
 				S.Tavern.settleHunt(state, pb.job, msgs)
 			elseif pb.job then
@@ -377,6 +381,10 @@ return function(D, S)
 
 	function handlers.Hunt(state, p, ctx)
 		local kind = if type(p) == "table" then p.kind else nil
+		local acquisition = if type(p) == "table" then p.cardAcquisitionId else nil
+		if acquisition ~= nil and (state.pendingBattle or state.war or not S.Quest.cardNavalRoute(state, acquisition, kind)) then
+			return false, "지정 해전이 아니거나 다른 해전이 진행 중이에요"
+		end
 		if kind ~= nil and (type(kind) ~= "string" or not HUNT_TYPES[kind]) then return false, "알 수 없는 출격 대상이에요" end
 		if state.pendingBattle then
 			resolve(state, ctx, false)
@@ -388,7 +396,7 @@ return function(D, S)
 		end
 		local msgs = {}
 		S.State.advanceDays(state, 1)
-		encounter(state, ctx, msgs, true, if kind then { huntKind = kind } else nil)
+		encounter(state, ctx, msgs, true, if kind then { huntKind = kind, cardAcquisitionId = acquisition } else nil)
 		return true, table.concat(msgs, "\n")
 	end
 

@@ -3206,6 +3206,23 @@ function B.build(kind, seed, my, foe)
 	else
 		myDeck, myLeader = B.playerDeck(my.deckCards, B.seeded(seed + 7), my.faction, my.book)
 		foeDeck, foeLeader = B.enemyDeck(foe.boss == true, B.seeded(seed + 13), foeFac, practice)
+		-- A fixed story quest can replace ordinary cards with its canonical cast. Both replay ends read the immutable start snapshot.
+		if not practice and type(foe.storyDeck) == "table" then
+			local present, filled = {}, {}
+			for _, card in foeDeck do present[card.id] = true end
+			for i = 1, math.min(#foe.storyDeck, 4) do
+				local id = foe.storyDeck[i]
+				local d = B.Units[id] or B.Specials[id]
+				if d and not present[id] then
+					for k, old in foeDeck do
+						if not filled[k] and not old.hero and not old.special then
+							present[id], filled[k], foeDeck[k] = true, true, copy(d)
+							break
+						end
+					end
+				end
+			end
+		end
 		-- [이야기 카드 대결] 지정한 지도자로 상대를 고정한다(같은 진영 지도자만).
 		local L = foe.leader and B.Leaders[foe.leader]
 		if L and not practice and L.faction == foeFac then
