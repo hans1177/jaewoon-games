@@ -250,6 +250,8 @@ return function(D, S)
 			return false,"지정 항구에서 의뢰를 직접 받아 주세요"
 		end
 		if quest.discoveryClue and not discoveryClueMet(state,quest) then return false,"먼저 현장에서 이야기의 단서를 발견해 주세요" end
+		if quest.storyEventAfter and not state.quests.active[quest.id] and not state.quests.done[quest.id]
+			and not state.story[quest.storyEventAfter] then return false,"먼저 앞 장면을 마쳐 주세요" end
 		if quest.storyAfter and not state.quests.active[quest.id] and not state.quests.done[quest.id] and not state.quests.done[quest.storyAfter] then
 			local previous=D.Quests.ById[quest.storyAfter]
 			return false,"먼저 완료: "..(previous and previous.name or "앞 이야기")
@@ -457,7 +459,7 @@ return function(D, S)
 	end
 
 	-- 실제 관련 행동이 확인되지 않는 의뢰는 무작위 전투 카드도 지급하지 않는다.
-	local STORY_NO_UNRELATED_CARD = { q_field_americas_5 = true, q_war_indian = true, intro_card_3 = true }
+	local STORY_NO_UNRELATED_CARD = { q_field_americas_5 = true, q_war_indian = true, intro_card_3 = true, q_lost_chart_house = true }
 
 	local function payout(state: any, quest: any, label: string, msgs: {string})
 		state.quests.active[quest.id] = nil

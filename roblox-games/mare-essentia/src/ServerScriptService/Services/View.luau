@@ -1781,6 +1781,25 @@ return function(D, S)
 		view.lastBattle = state.lastBattle
 		view.voyageEvent = state.voyageEvent
 		view.visitedPorts = state.stats.visited
+		-- Five real city scenes + two real Naples field chapters. No new grant here.
+		do
+			local arc={events={},edition=state.stats.lostChartVersion,declined=state.story.lc_1==2}
+			local q=D.Quests.ById.q_lost_chart_house
+			arc.clue=q and state.discovered.min_vesuvius and S.Quest.discoveryClueMet(state,q) or false
+			arc.houseDone=state.quests.done.q_lost_chart_house==true
+			for _, id in {"lc_1","lc_2","lc_3","lc_4","lc_5"} do
+				local e=D.Story.ById[id]
+				if not e then continue end
+				local idx=state.story[id]
+				local choice=idx and e.choices[idx]
+				local card=choice and choice.effect and D.Cards.ById[choice.effect.cardId or ""]
+				arc.events[id]={id=id,title=e.title,npc=e.npc,portId=D.PortEras.homeOf(e.portId,year),
+					opening=e.lines[1],ending=choice and choice.result,done=choice~=nil,
+					blocked=S.Story.blockReason(state,e),
+					reward=if card and state.discovered[card.id] then {id=card.id,name=card.name,rarity=card.rarity} else nil}
+			end
+			view.lostChartArc=arc
+		end
 		view.seaBoss=state.seaBoss
 		if S.Boss and S.Boss.storyView then view.seaLegends=S.Boss.storyView(state) end
 		-- 수동 항해에 반영되는 동료 효과: 항해 속도 보너스→고리 판정 확대, 의사 효과→충돌 후 멈춤 단축

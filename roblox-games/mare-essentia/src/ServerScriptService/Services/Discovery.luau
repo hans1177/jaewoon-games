@@ -202,6 +202,14 @@ return function(D, S)
 			and not cardBlockReason(state,D.Cards.ById[quest.cardId])
 	end
 
+	local function exactClueSite(state,quest,site)
+		local clue=quest and quest.discoveryClue
+		return clue and quest.portId==state.portId and clue.siteId==site.id
+			and (not quest.storyEventAfter or state.story[quest.storyEventAfter])
+			and not state.quests.active[quest.id] and not state.quests.done[quest.id] and not state.discovered[clue.cardId]
+			and table.find(site.pool,clue.cardId)~=nil and not cardBlockReason(state,D.Cards.ById[clue.cardId])
+	end
+
 	-- [탐험 시작] 기존 서버 검증 조건과 동일한 탐험지만 숙련 기록을 시작한다.
 	function handlers.FieldPracticeBegin(state, p)
 		local site = type(p.siteId) == "string" and findSite(p.siteId)
@@ -212,20 +220,26 @@ return function(D, S)
 		end
 		local blocked = if acquisition then siteBaseBlockReason(state, site) else siteBlockReason(state, site)
 		if blocked then return false, blocked end
-		local storyId=p.storyQuestId
-		local story
+		local storyId,clueId=p.storyQuestId,p.storyClueId
+		local story,clue
 		if storyId~=nil then
 			story=type(storyId)=="string" and D.Quests.ById[storyId]
 			if acquisition or not exactStorySite(state,story,site) then return false,"이야기 현장의 지정 단서를 아직 조사할 수 없어요" end
 		end
+		if clueId~=nil then
+			clue=type(clueId)=="string" and D.Quests.ById[clueId]
+			if acquisition or story or not exactClueSite(state,clue,site) then return false,"현재 현장의 이야기 단서가 아니에요" end
+		end
+		local target=if story then story.cardId elseif clue then clue.discoveryClue.cardId else nil
 		local cp=if acquisition then nil else checkpointOf(state,site)
-		if cp and story and cp.cardId~=story.cardId then cp=nil end
+		if cp and target and cp.cardId~=target then cp=nil end
 		nextFieldRunId += 1
 		-- [서버 편성] 클라이언트가 보낸 위험도·적 수·최대 체력은 읽지 않는다.
 		local enemyCount, bossCount = D.ActionCombat.fieldEnemyCounts(site.minLevel)
-		local encounter = { enemyCount = enemyCount, bossCount = bossCount, bossMaxHp = D.ActionCombat.fieldEnemyMaxHp("boss") }
-		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = if cp then cp.stage else 0, cardId=if acquisition then site.pool[1] elseif story then story.cardId elseif cp then cp.cardId else nil,
-			cardAcquisitionId=acquisition,storyQuestId=story and story.id,encounter=encounter }
+		local encounter={enemyCount=enemyCount,bossCount=bossCount,bossMaxHp=D.ActionCombat.fieldEnemyMaxHp("boss"),
+			storyGuard=story and story.fieldGuard}
+		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = if cp then cp.stage else 0, cardId=if acquisition then site.pool[1] elseif target then target elseif cp then cp.cardId else nil,
+			cardAcquisitionId=acquisition,storyQuestId=story and story.id,storyClueId=clue and clue.id,encounter=encounter }
 		-- 편성만 확정한다. 현장 위치·공격 판정은 아직 서버에 이관하지 않았다.
 		return true, "", nextFieldRunId, table.clone(encounter)
 	end
@@ -325,6 +339,10 @@ return function(D, S)
 	}
 	local function storyDiscoveryQuest(state,site,checkpoint,run)
 		if not checkpoint then return nil end
+		if run and run.storyClueId then
+			local q=D.Quests.ById[run.storyClueId]
+			return if exactClueSite(state,q,site) and checkpoint.cardId==q.discoveryClue.cardId then q.id else nil
+		end
 		local expected=STORY_EVIDENCE[site.id]
 		local selected
 		for id in state.quests.active do
@@ -376,7 +394,7 @@ return function(D, S)
 			if not checkpoint or checkpoint.stage ~= math.clamp(site.days, 1, 3) then
 				return false, "마지막 구역까지 완료해야 귀환 보상을 받을 수 있어요"
 			end
-			if run.storyQuestId and (run.stage~=math.clamp(site.days,1,3) or run.cardId~=checkpoint.cardId) then
+			if (run.storyQuestId or run.storyClueId) and (run.stage~=math.clamp(site.days,1,3) or run.cardId~=checkpoint.cardId) then
 				return false,"지정 단서의 마지막 조사 기록이 필요해요"
 			end
 			p.observedCardId = checkpoint.cardId

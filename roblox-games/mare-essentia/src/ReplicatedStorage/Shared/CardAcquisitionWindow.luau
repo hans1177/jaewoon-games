@@ -572,6 +572,123 @@ local function campaignPath(list,story,view,ctx,accent,picker,compact)
 	pick(exact or active or available or completed or ctx.Quests.ById[story.first])
 end
 
+local function lostChartPath(list,view,ctx,accent,picker,compact)
+	local arc=view.lostChartArc
+	if not arc then return end
+	local pane=block(list,"LostChartJourney",UDim2.new(),UDim2.new(1,-5,0,279),PANEL)
+	pane.LayoutOrder=-5; round(pane,8)
+	local map=block(pane,"LostChartActualMap",UDim2.fromOffset(3,3),if compact then UDim2.new(1,-6,0,138) else UDim2.new(0.73,-6,0,138),BACK)
+	round(map,6)
+	local chart=ctx.AssetIds["CardArt/event_chart_west_europe"]
+	art(map,chart,UDim2.new(),UDim2.fromScale(1,1))
+	block(map,"ExistingChartContrast",UDim2.new(),UDim2.fromScale(1,1),BACK).BackgroundTransparency=0.46
+	if not compact then
+		local paper=block(pane,"UpperRightStoryHeaderArt",UDim2.new(0.73,3,0,3),UDim2.new(0.27,-6,0,138),BACK)
+		round(paper,6)
+		local localArt=if ctx.ownsKnowledge("relic_lostchart") then ctx.rewardArtwork("relic_lostchart") elseif ctx.ownsKnowledge("site_pompeii") then ctx.rewardArtwork("site_pompeii") else chart
+		art(paper,localArt or chart,UDim2.new(),UDim2.fromScale(1,1))
+	end
+	picker(map)
+	local q=ctx.Quests.ById.q_lost_chart_house
+	local e=arc.events
+	local clues=arc.clue
+	local accepted=e.lc_3 and e.lc_3.done==true
+	local legacy=e.lc_1 and e.lc_1.done and arc.edition~=2 and not arc.declined
+	local steps={
+		{event=e.lc_1,icon="log"},
+		{event=e.lc_2,icon="nav"},
+		{event=e.lc_3,icon="tradeg"},
+		{port="naples",name="화산암 흔적",icon="explore",kind="clue",done=clues,
+			text="베네치아 조각의 검은 얼룩은 그을음이 아니었다. 수집가는 나폴리로 떠나기 전, 같은 결의 돌을 베수비오 기슭에서 본 적이 있다고 말했다."},
+		{port="naples",name="재 아래 집의 서재",icon="battle",kind="house",done=arc.houseDone,
+			text="화산재 거상이 벽화 뒤 서재의 발굴 기록을 막고 있다. 다른 보물이 아닌, 셋째 조각을 꺼낸 바로 그 집의 기록을 확인하자."},
+		{event=e.lc_4,icon="log"},
+		{event=e.lc_5,icon="log"},
+	}
+	local ready
+	local active=ctx.initialNode
+	if ctx.initialQuest==q.id then active=5 end
+	for i, s in steps do
+		s.met=s.done==true or (s.event and s.event.done==true)
+		if not ready and not s.met and not (legacy and (i==4 or i==5)) then ready=i end
+	end
+	local points={}
+	for i=1,7 do points[i]={(i-.5)/7,0.65} end
+	for i=1,6 do
+		local completed=steps[i].met
+		local motion=ctx.motion
+		local questEdge=motion and motion.id==q.id and ((i==4 and motion.clue) or (i==5 and not motion.clue))
+		local animate=questEdge and completed and ready==i+1 and not ctx.motionUsed
+		if animate then ctx.motionUsed=true end
+		connect(map,points[i],points[i+1],if completed then GOOD else EDGE,animate)
+	end
+	local title=label(pane,"",UDim2.fromOffset(8,142),UDim2.new(1,-16,0,24),16,true)
+	local body=label(pane,"",UDim2.fromOffset(8,168),UDim2.new(1,-16,0,56),14,false)
+	local hint=label(pane,"",UDim2.fromOffset(8,227),UDim2.new(1,-150,0,46),13,false,PALE)
+	local control, perform
+	local function pick(i)
+		local s=steps[i]
+		if not s then return end
+		local event=s.event
+		title.Text=(event and event.title or s.name) or "잃어버린 해도"
+		body.Text=(event and (event.ending or event.opening)) or s.text or ""
+		hint.Text=if arc.declined and i>1 then "밀사의 의뢰를 거절한 기록이 남았어요" elseif s.met then "이야기 기록 완료"
+			elseif legacy and (i==4 or i==5) then "예전 장부로 시작한 항로의 보충 기록"
+			elseif i==ready then "지금 이어갈 장" else "앞 이야기와 연결됩니다"
+		local caption=""
+		perform=nil
+		local here=view.player.portId
+		local portId=s.port or (event and event.portId)
+		if s.met then
+			if event and event.reward and ctx.ownsKnowledge(event.reward.id) then
+				hint.Text=(if event.reward.rarity=="Legendary" then "전설 · " else "")..event.reward.name
+				caption="백과 자세히"; perform=function() ctx.onReward(event.reward.id,false) end
+			elseif i==5 and ctx.ownsKnowledge("site_pompeii") then
+				caption="현장 기록"; perform=function() ctx.onReward("site_pompeii",false) end
+			end
+		elseif not arc.declined and (i==ready or (accepted and legacy and (i==4 or i==5))) then
+			local port=portId and ctx.Ports.Ports[portId]
+			if port and here~=portId then
+				caption=port.name.." 방향"
+				perform=function() ctx.onLostChartMap(portId,i) end
+			elseif s.kind=="clue" then
+				local site=ctx.site(q.discoveryClue.siteId,q.id)
+				hint.Text=(site and (site.locked or site.name)) or "베수비오 기슭"
+				if site and site.unlocked and (site.left or 0)>0 then
+					caption="화산암 현장 조사"; perform=function() ctx.onClue(q,site,"europe",i) end
+				end
+			elseif s.kind=="house" then
+				local state=A.questStatus(view,q.id,q)
+				local site=ctx.site(q.exploreSite,q.id)
+				if state=="available" then
+					caption="항구 의뢰 보기"; perform=function() ctx.onPortRequest(q.id,"europe",i) end
+				elseif state=="active" and site and site.unlocked and (site.left or 0)>0 then
+					caption="서재 현장 조사"; perform=function() ctx.onDiscover(q,site,"europe",i,false) end
+				elseif state=="active" and ctx.ownsKnowledge(q.cardId) then
+					caption="이전 기록 확인"; perform=function() ctx.onLostChartClaim(q.id) end
+				else
+					local reason=view.cardAcquisition and view.cardAcquisition.gates and view.cardAcquisition.gates[q.id]
+					hint.Text=reason or (site and site.locked) or "화산암의 근거부터 확인"
+				end
+			elseif event and event.blocked==nil then
+				caption="장면 이어보기"; perform=function() ctx.onLostChartEvent(event.id,i) end
+			elseif event and event.blocked then hint.Text=event.blocked end
+		end
+		control.Text,control.Visible=caption,perform~=nil
+	end
+	for i,s in steps do
+		local pos=points[i]
+		local size=if compact then 33 else 42
+		local node=button(map,"LostChartStep_"..tostring(i),"",UDim2.fromScale(pos[1],pos[2]),UDim2.fromOffset(size,size),
+			if s.met then Color3.fromRGB(43,80,60) elseif i==ready and not arc.declined then accent else EDGE,function() pick(i) end)
+		node.AnchorPoint=Vector2.new(0.5,0.5); round(node,21); ctx.activityIcon(node,s.icon)
+		local badge=label(node,if s.met then "✓" elseif i==ready and not arc.declined then "•" else "–",UDim2.new(1,-13,1,-13),UDim2.fromOffset(15,15),11,true)
+		badge.TextXAlignment,badge.BackgroundTransparency,badge.BackgroundColor3=Enum.TextXAlignment.Center,0,BACK; round(badge,7)
+	end
+	control=button(pane,"ProceedLostChart","",UDim2.new(1,-134,0,228),UDim2.fromOffset(126,44),accent,function() if perform then perform() end end)
+	pick(math.clamp(tonumber(active) or ready or 7,1,7))
+end
+
 local function seaLegendPath(list,legend,view,ctx,accent,picker,compact)
 	local strip=block(list,"SeaLegendPath_"..legend.id,UDim2.new(),UDim2.new(1,-5,0,263),PANEL)
 	strip.LayoutOrder=-5; round(strip,8)
@@ -731,7 +848,8 @@ function Window.mount(root: any, ctx: any)
 	local initialKnowledge = ctx.initialQuest and knowledgeByQuest[ctx.initialQuest]
 	local chapters,chapterByQuest=A.authoredChapters(ctx.Quests)
 	local campaign=ctx.initialQuest and chapterByQuest[ctx.initialQuest]
-	local storyKey=if ctx.initialLegend then "legend:"..ctx.initialLegend else initialRoute and initialRoute.story or (initialKnowledge and initialKnowledge.key) or (campaign and campaign.key)
+	local storyKey=if ctx.initialEvent=="lost-chart" or ctx.initialQuest=="q_lost_chart_house" then "lost-chart"
+		elseif ctx.initialLegend then "legend:"..ctx.initialLegend else initialRoute and initialRoute.story or (initialKnowledge and initialKnowledge.key) or (campaign and campaign.key)
 	local firstDiscovery = knowledgeByQuest.q_first_discovery
 	if not (ctx.initialQuest or ctx.initialRegion or ctx.initialTab) and firstDiscovery and A.questStatus(view,"q_first_discovery")~="done" then
 		storyKey=firstDiscovery.key
@@ -797,6 +915,11 @@ function Window.mount(root: any, ctx: any)
 		end
 		local route = A.ByRegion[region]
 		local choices, series = {}, nil
+		if region=="europe" and view.lostChartArc then
+			local chart={key="lost-chart",name="잃어버린 해도",teaser="왕립학회의 밀사가 문을 닫았다. 대서양 너머로 이어진 항로를 본 사람은 한 장의 해도를 셋으로 나눴다고 했다.",lostChart=true}
+			table.insert(choices,chart)
+			if storyKey==chart.key then series=chart end
+		end
 		if region=="campaign" then
 			for _, story in chapters do
 				table.insert(choices,story)
@@ -896,6 +1019,10 @@ function Window.mount(root: any, ctx: any)
 					if not ctx.onStoryLink("quest",q.id) then ctx.onJournal("active",q.id) end
 				end)
 			end
+			return
+		elseif series and series.lostChart then
+			filters.Visible=false
+			lostChartPath(list,view,ctx,accent,picker,width<520)
 			return
 		elseif series and series.campaign then
 			filters.Visible=false
