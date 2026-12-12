@@ -175,6 +175,7 @@ return {
 	["CardArt/event_canal_opened"] = 97398496723890,
 	["CardArt/event_canton_system"] = 119883303706106,
 	["CardArt/event_cape_colony"] = 110576583634879,
+	["CardArt/event_chart_cape_indian_ocean"] = 106084132851095,
 	["CardArt/event_chart_caribbean"] = 139203615774112,
 	["CardArt/event_chart_east_asia"] = 86298731071881,
 	["CardArt/event_chart_indian_ocean"] = 99586965744885,
