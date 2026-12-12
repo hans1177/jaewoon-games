@@ -867,22 +867,29 @@ local MOB_OUTFIT_PARTS = {
 		{ "female_ranger_acc_pauldrons", "UpperTorso", 1.52, 1.10, 1.48, 0.30 },
 		-- [대머리 몹 보정] 투구·두건이 없는 기사에 등록 실물 헤어를 씌운다(전투 판정 불변).
 		{ "hair_court_curls", "Head", 1.15, 1.23, 1.18, 0.13 },
+		{ "outfit_belt", "LowerTorso", 1.04, 0.38, 1.04, 0.02 },
 	},
 	rogue = {
 		{ "male_ranger_body", "UpperTorso", 1.16, 1.50, 1.22, -0.10 },
 		{ "male_ranger_head_hood", "Head", 1.23, 1.31, 1.21, 0.16 },
+		{ "outfit_belt", "LowerTorso", 1.04, 0.38, 1.04, 0.02 },
 	},
 	ranger = {
 		{ "female_ranger_body", "UpperTorso", 1.17, 1.52, 1.23, -0.10 },
 		{ "female_ranger_head_hood", "Head", 1.24, 1.32, 1.22, 0.16 },
+		{ "outfit_belt", "LowerTorso", 1.04, 0.38, 1.04, 0.02 },
 	},
 	pirate = {
 		{ "male_peasant_body", "UpperTorso", 1.21, 1.55, 1.26, -0.10 },
 		{ "hair_beard", "Head", 1.14, 1.25, 1.15, 0.18 },
+		{ "outfit_sash", "LowerTorso", 1.18, 1.10, 1.20, 0.02 },
+		{ "acc_europe_tricorn", "Head", 1.65, 1.35, 1.65, 0.35 },
 	},
 	pirate_female = {
 		{ "female_peasant_body", "UpperTorso", 1.19, 1.53, 1.26, -0.10 },
 		{ "hair_buns", "Head", 1.17, 1.26, 1.17, 0.19 },
+		{ "outfit_sash", "LowerTorso", 1.18, 1.10, 1.20, 0.02 },
+		{ "acc_europe_tricorn", "Head", 1.65, 1.35, 1.65, 0.35 },
 	},
 	brute = {
 		{ "male_peasant_body", "UpperTorso", 1.23, 1.57, 1.27, -0.10 },
@@ -890,10 +897,12 @@ local MOB_OUTFIT_PARTS = {
 		-- [대머리 몹 보정] 등록 짧은 머리 + 수염.
 		{ "hair_buzzed", "Head", 1.14, 1.22, 1.17, 0.12 },
 		{ "hair_beard", "Head", 1.14, 1.25, 1.15, 0.18 },
+		{ "outfit_belt", "LowerTorso", 1.04, 0.38, 1.04, 0.02 },
 	},
 	bombard = {
 		{ "female_peasant_body", "UpperTorso", 1.19, 1.51, 1.22, -0.10 },
 		{ "male_ranger_head_hood", "Head", 1.24, 1.30, 1.23, 0.16 },
+		{ "outfit_belt", "LowerTorso", 1.04, 0.38, 1.04, 0.02 },
 	},
 	-- [대항해시대 복식 4종] 기등록 GLB 실물 메시로 주민/동료의 남녀 복장을 분리한다.
 	-- 각 부위는 본체 R15 관절에 용접되며 전투/이동 관절 자체는 대체하지 않는다.
@@ -1909,6 +1918,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		if not propGroup then propGroup, propName = string.match(assetName, "^(Cargo)/(.+)$") end
 		local jobProp = propGroup ~= nil
 		local slotName = "R15Asset_" .. string.gsub(assetName, "/", "_") .. "_" .. boneName
+		-- 삼각모는 기존 시대 제한을 따른다. 승인 등록 원본만 장착한다.
+		if not npcOutfit and assetName == "acc_europe_tricorn" and (type(year) ~= "number" or year < 1680 or year >= 1800) then
+			lodHidden += 1
+			continue
+		end
 		if suppressHeadwear and boneName == "Head" and (string.sub(assetName, 1, 4) == "acc_"
 			or string.sub(assetName, 1, 4) == "cc0_") then
 			continue
@@ -1943,7 +1957,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		-- 이미 생성된 원본은 재복제하지 않으므로 LOD 왕복 시 메시/메모리가 중복되지 않는다.
 		if string.sub(assetName, 1, 7) == "outfit_" then
 			local allowed = ((detailAllowed or cultureSlots[assetName] ~= nil) and (not mobileEssentials or mobileEssentials[baseSlot] == true))
-				or (bossSpecs ~= nil and type(year) == "number" and year >= 1500 and year < 1800)
+				or (not npcOutfit and type(year) == "number" and year >= 1500 and year < 1800)
 			if allowed and not detailOrder[assetName] then
 				detailKinds += 1
 				detailOrder[assetName] = detailKinds
@@ -2088,7 +2102,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if ext.X < 0.01 or ext.Y < 0.01 or ext.Z < 0.01 then error("empty mesh") end
 			-- [소매·장화 실물 맞춤] 흰 띠처럼 과대 출력되던 커프/장화의 R15 관절 대비 높이를 줄인다.
 			-- 기존 메시·관절·피부/복장 색상과 직업별 착용 슬롯은 그대로 사용한다.
-			local belt = npcOutfit and baseSlot == "outfit_belt"
+			local belt = baseSlot == "outfit_belt"
 			local cuff = npcOutfit and baseSlot == "outfit_cuff"
 			local boot = npcOutfit and baseSlot == "outfit_boot"
 			local beard = beardFit ~= nil
@@ -2142,9 +2156,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local frontOverlap = ext.Z * 0.5 / target.Size.Z - hairOffsetZ - 0.42
 					hairOffsetZ += math.clamp(frontOverlap, 0, 0.18)
 				end
-			elseif (npcOutfit or bossSpecs ~= nil) and boneName == "Head" then
+			elseif boneName == "Head" then
 				-- 실제 확대 후 경계 하단을 이마 위로 제한한다. 고정 중심 높이만으로는 큰 모자가 얼굴을 가린다.
-				if assetName == "acc_sailor_headband" or assetName == "acc_feather_hat"
+				if assetName == "acc_sailor_headband" or assetName == "acc_feather_hat" or assetName == "acc_europe_tricorn"
 					or assetName == regionalHeadwear or assetName == "cc0_crown" or assetName == "cc0_crown_ornate" then
 					hairOffsetY = math.max(hairOffsetY, 0.30 + ext.Y * 0.5 / target.Size.Y)
 					if npcOutfit and assetName == "acc_sailor_headband" then
@@ -2663,6 +2677,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			local reason = tostring(fitError):match(":%d+:%s*(.+)$") or tostring(fitError)
 			table.insert(missing, assetName .. ":fit_failed:" .. string.sub(reason, 1, 72))
 			skin:Destroy()
+		end
+	end
+	-- 기존 임시 모자는 등록 삼각모가 실제로 표시될 때만 숨긴다.
+	if not npcOutfit then
+		local realHat = model:FindFirstChild("R15Asset_acc_europe_tricorn_Head")
+		if realHat and residentWearableReady(realHat) then
+			local oldHat = model:FindFirstChild("Hat")
+			if oldHat and oldHat:IsA("BasePart") then oldHat.Transparency = 1 end
 		end
 	end
 	if npcOutfit then
