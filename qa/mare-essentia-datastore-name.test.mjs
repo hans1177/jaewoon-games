@@ -6560,7 +6560,7 @@ test('카드 획득·묶음·보상 장부에 승인된 동일 원화를 표시�
  assert.match(client,/H\.applyRewardCardFrame\(f, card, 13\)/);
  assert.match(client,/local artImage = H.rewardCardImage\(card\)/);
  assert.match(client,/local function cardImage\(card\)\s+return H.rewardCardImage\(card\)/);
- assert.match(client,/if i == 2 then\s+artImage = H.rewardCardImage\(item\[2\]\)/);
+ assert.match(client,/local isCardReward = i <= 2\s+local artImage = if isCardReward then H\.rewardCardImage\(item\[2\]\) else ""/);
  assert.match(client,/art.Image = artImage\s+art.Parent = itemBox/);
 });
 
