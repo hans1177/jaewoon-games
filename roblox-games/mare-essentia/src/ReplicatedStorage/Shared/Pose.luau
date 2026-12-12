@@ -1607,7 +1607,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local hasRegionalTorso = false
 		if citizenResident then
 			for _, item in (swapped or specs) do
-				if item[2] == "UpperTorso" and cultureSlots[item[1]] and residentOuterLayer(item[1]) then hasRegionalTorso = true; break end
+				if item[2] == "UpperTorso" and cultureSlots[item[1]] and (residentOuterLayer(item[1]) or cultureSlots[item[1]] == "outfit_guard") then hasRegionalTorso = true; break end
 			end
 		end
 		if citizenResident and not hasRegionalTorso then
@@ -1622,7 +1622,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		-- 지역 상의의 실루엣은 장식·소매보다 먼저 표시한다. 기존 부품 수 예산은 바꾸지 않는다.
 		if citizenResident then
 			for index, item in specs do
-				if item[2] == "UpperTorso" and cultureSlots[item[1]] and residentOuterLayer(item[1]) then
+				if item[2] == "UpperTorso" and cultureSlots[item[1]] and (residentOuterLayer(item[1]) or cultureSlots[item[1]] == "outfit_guard") then
 					if index > 1 then
 						specs = table.clone(specs)
 						table.remove(specs, index)
@@ -1685,7 +1685,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		-- 지역 상의는 원거리에서도 핵심 실루엣으로 유지한다. 기존 3종 예산은 그대로 적용한다.
 		if citizenResident and mobileEssentials then
 			for _, spec in specs do
-				if spec[2] == "UpperTorso" and cultureSlots[spec[1]] then
+				if spec[2] == "UpperTorso" and cultureSlots[spec[1]] and (residentOuterLayer(spec[1]) or cultureSlots[spec[1]] == "outfit_guard") then
 					mobileEssentials[cultureSlots[spec[1]]] = true
 				end
 			end
@@ -2037,6 +2037,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				table.insert(missing, assetName .. ":invisible")
 				continue
 			end
+			-- 기존 지역복을 다시 표시한 경우에도 같은 부위의 공용 외피만 정리한다.
+			-- 전신복 및 다른 직업 장식은 그대로 보존한다.
+			if cultureSlots[assetName] and cultureSlots[assetName] ~= assetName then
+				local previous = model:FindFirstChild("R15Asset_" .. cultureSlots[assetName] .. "_" .. boneName)
+				if previous and previous ~= equipped then previous:Destroy(); merged += 1 end
+			end
 			attached += 1
 			visibleCount += 1
 			if cultureSlots[assetName] or assetName == cultureHair then cultureVisible = true end
@@ -2102,7 +2108,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				target.Size.Z * (if belt then 1.04 elseif cuff then 1.08 elseif boot then 1.07 elseif beard then beardFit[3] else spec[5]) / ext.Z
 			)
 			-- [지역 상의 맞춤] 원본 전신복을 통째로 숨기지 않고 몸통 피복을 확보한다.
-			if citizenResident and boneName == "UpperTorso" and cultureSlots[assetName] and residentOuterLayer(assetName) then
+			if citizenResident and boneName == "UpperTorso" and cultureSlots[assetName] and (residentOuterLayer(assetName) or cultureSlots[assetName] == "outfit_guard") then
 				local cover = math.max((target.Size.X + 0.06) / ext.X, (target.Size.Z + 0.06) / ext.Z)
 				local ceiling = math.min(target.Size.X * 1.30 / ext.X, target.Size.Y * 1.60 / ext.Y, target.Size.Z * 1.35 / ext.Z)
 				ratio = math.max(ratio, math.min(cover, ceiling))
@@ -2896,6 +2902,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local regionalTop = false
 		for _, spec in specs do
 			if spec[2] == "UpperTorso" and cultureSlots[spec[1]]
+				and (residentOuterLayer(spec[1]) or cultureSlots[spec[1]] == "outfit_guard")
 				and residentWearableReady(model:FindFirstChild("R15Asset_" .. spec[1] .. "_UpperTorso")) then
 				regionalTop = true; break
 			end
