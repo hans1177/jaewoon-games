@@ -3056,6 +3056,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		lineFade.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 0.9) })
 		lineFade.Parent = battleLine
 
+		-- Shared card-only layout: at 320px the header remains readable and the hand keeps its own lane.
+		local duelLayout = if compactCards
+			then { top = 34, boardEnd = 0.704, handX = 0.018, handWidth = 0.748 }
+			else { top = 40, boardEnd = 0.734, handX = 0.025, handWidth = 0.742 }
 		local titleBar = Instance.new("Frame")
 		titleBar.Position = UDim2.fromScale(0.02, 0.012)
 		titleBar.Size = UDim2.fromScale(0.96, 0.063)
@@ -3079,7 +3083,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local displayedScore, displayedRound, scorePulse
 		if opts.cardOnly then
 			battlePlate(titleBar, Color3.fromRGB(17, 29, 39), true, 5)
-			titleBar.Position = UDim2.fromScale(0.02, 0.004)
+			titleBar.Position = UDim2.new(0.02, 0, 0, 2)
+			titleBar.Size = UDim2.new(0.96, 0, 0, duelLayout.top - 4)
 			header.Visible = false
 			local summary = Instance.new("Frame")
 			summary.Name = "BattleSummary"
@@ -3104,11 +3109,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 		end
 		-- [카드 안내] 메뉴 버튼 너비와 여백을 확보해 작은 화면에서도 안내 영역을 침범하지 않는다.
-		local guidanceSize = if opts.cardOnly then UDim2.fromScale(if landscapeCards then 0.70 else 0.64, 0.045)
+		local guidanceSize = if opts.cardOnly then UDim2.new(if landscapeCards then 0.70 else 0.64, 0, duelLayout.boardEnd * 0.08, -math.round((duelLayout.top + 4) * 0.08))
 			else UDim2.fromScale(0.96, 0.05)
 		local info = label(g, "", 15, Color3.fromRGB(250, 236, 200))
 		info.Name = "CardBattleGuidance"
-		info.Position = if opts.cardOnly then UDim2.fromScale(0.14, if compactCards then 0.355 else 0.371) else UDim2.fromScale(0.02, 0.08)
+		info.Position = if opts.cardOnly then UDim2.new(0.14, 0, duelLayout.boardEnd * 0.459, duelLayout.top - math.round((duelLayout.top + 4) * 0.459))
+			else UDim2.fromScale(0.02, 0.08)
 		info.Size = guidanceSize
 		if opts.cardOnly then info.ZIndex = 12 end
 		info.TextXAlignment = Enum.TextXAlignment.Left
@@ -3154,14 +3160,15 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		frameEdge(roundBanner, brass, 7)
 
 		local boardFrame = Instance.new("Frame")
-		boardFrame.Position = if opts.cardOnly then UDim2.fromScale(0.14, 0.085) else UDim2.fromScale(0.2, 0.14)
-		boardFrame.Size = if opts.cardOnly then UDim2.fromScale(if landscapeCards then 0.70 else 0.64, if compactCards then 0.605 else 0.645) else UDim2.fromScale(0.78, 0.56)
+		boardFrame.Position = if opts.cardOnly then UDim2.new(0.14, 0, 0, duelLayout.top) else UDim2.fromScale(0.2, 0.14)
+		boardFrame.Size = if opts.cardOnly then UDim2.new(if landscapeCards then 0.70 else 0.64, 0, duelLayout.boardEnd, -duelLayout.top - 4)
+			else UDim2.fromScale(0.78, 0.56)
 		boardFrame.BackgroundTransparency = 1
 		boardFrame.Parent = g
 		-- 왼쪽 정보판: 양쪽 합계 원, 목숨 보석, 멈춤 표시, 날씨
 		local panel = Instance.new("Frame")
-		panel.Position = if opts.cardOnly then UDim2.fromScale(0.012, 0.085) else UDim2.fromScale(0.02, 0.14)
-		panel.Size = if opts.cardOnly then UDim2.fromScale(0.12, if compactCards then 0.605 else 0.665) else UDim2.fromScale(0.17, 0.56)
+		panel.Position = if opts.cardOnly then UDim2.new(0.012, 0, 0, duelLayout.top) else UDim2.fromScale(0.02, 0.14)
+		panel.Size = if opts.cardOnly then UDim2.new(0.12, 0, duelLayout.boardEnd, -duelLayout.top - 4) else UDim2.fromScale(0.17, 0.56)
 		panel.BackgroundColor3 = if opts.cardOnly then CardTheme.leather else Color3.fromRGB(30, 23, 19)
 		panel.BorderSizePixel = 0
 		panel.Parent = g
@@ -3185,18 +3192,20 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				scoreArt.Image = "rbxassetid://" .. tostring(AssetIds[scoreKey])
 				scoreArt.ImageTransparency = 0.22
 				scoreArt.ScaleType = Enum.ScaleType.Stretch
+				scoreArt.ZIndex = 1
 				scoreArt.Parent = plate
 			end
 			local who = label(plate, "", 14, Color3.fromRGB(250, 236, 200), true)
 			who.Position = UDim2.fromScale(0.04, 0.02)
 			who.Size = UDim2.fromScale(0.92, 0.2)
 			who.TextScaled = true
+			if opts.cardOnly then who.ZIndex = 3 end
 			local total = label(plate, "0", 30, Color3.fromRGB(46, 33, 22), true)
 			total.AnchorPoint = Vector2.new(0.5, 0.5)
 			total.Position = UDim2.fromScale(0.5, 0.52)
 			total.Size = UDim2.fromScale(0.4, 0.42)
 			total.BackgroundColor3 = Color3.fromRGB(232, 194, 120)
-			if opts.cardOnly then total.Name = "SideHandCount" end
+			if opts.cardOnly then total.Name, total.ZIndex = "SideHandCount", 3 end
 			total.BackgroundTransparency = 0
 			total.TextScaled = true
 			total.TextStrokeTransparency = 1
@@ -3206,6 +3215,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			gems.Position = UDim2.fromScale(0.04, 0.78)
 			gems.Size = UDim2.fromScale(0.92, 0.2)
 			gems.TextScaled = true
+			if opts.cardOnly then gems.ZIndex = 3 end
 			-- [카드 전투] 옛 원형 지도자 초상 제거, 비카드 접현전은 기존 기능 유지.
 			local leader
 			if not opts.cardOnly then
@@ -3280,7 +3290,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if compactCards then
 				who.Size = UDim2.fromScale(0.92, 0.15)
 				score = label(plate, "0", 26, Color3.fromRGB(255, 239, 204), true)
-				score.Name = "SideScore"
+				score.Name, score.ZIndex = "SideScore", 3
 				score.AnchorPoint = Vector2.new(0.5, 0.5)
 				score.Position = UDim2.fromScale(0.74, 0.36)
 				score.Size = UDim2.fromScale(0.46, 0.34)
@@ -3384,6 +3394,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		handTray.Name = "NavalCardHandTray"
 		handTray.Position = if compactCards then UDim2.fromScale(0.012, 0.705) else UDim2.fromScale(if opts.cardOnly then 0.02 else 0.015, if opts.cardOnly then 0.735 else 0.715)
 		handTray.Size = if compactCards then UDim2.fromScale(0.776, 0.285) else UDim2.fromScale(if opts.cardOnly then 0.76 else 0.75, if opts.cardOnly then 0.255 else 0.275)
+		if opts.cardOnly then
+			handTray.Position = UDim2.new(duelLayout.handX - 0.006, 0, duelLayout.boardEnd, 0)
+			handTray.Size = UDim2.new(duelLayout.handWidth + 0.012, 0, 1 - duelLayout.boardEnd, -4)
+		end
 		handTray.BackgroundColor3 = if opts.cardOnly then CardTheme.leather else Color3.fromRGB(18, 39, 58)
 		handTray.BackgroundTransparency = if opts.cardOnly then 0.6 else 0.27
 		handTray.BorderSizePixel = 0
@@ -3405,6 +3419,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local handFrame = Instance.new("ScrollingFrame")
 		handFrame.Position = if compactCards then UDim2.fromScale(0.018, 0.709) else UDim2.fromScale(if opts.cardOnly then 0.025 else 0.02, if opts.cardOnly then 0.739 else 0.72)
 		handFrame.Size = if compactCards then UDim2.fromScale(0.764, 0.279) else UDim2.fromScale(if opts.cardOnly then 0.75 else 0.74, if opts.cardOnly then 0.249 else 0.26)
+		if opts.cardOnly then
+			handFrame.Position = UDim2.new(duelLayout.handX, 0, duelLayout.boardEnd, 2)
+			handFrame.Size = UDim2.new(duelLayout.handWidth, 0, 1 - duelLayout.boardEnd, -8)
+		end
 		handFrame.BackgroundTransparency = 1
 		handFrame.BorderSizePixel = 0
 		handFrame.ScrollingDirection = Enum.ScrollingDirection.X
@@ -3422,7 +3440,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local handLay = Instance.new("UIListLayout")
 		handLay.FillDirection = Enum.FillDirection.Horizontal
 		handLay.SortOrder = Enum.SortOrder.LayoutOrder
-		handLay.Padding = UDim.new(0, 5)
+		handLay.Padding = UDim.new(0, if opts.cardOnly then 7 else 5)
+		if opts.cardOnly then handLay.VerticalAlignment = Enum.VerticalAlignment.Center end
 		handLay.Parent = handFrame
 
 		local showLeaderCard -- [전투 중 지도자 카드] 기존 카드 확대 UI를 사용한다.
@@ -3460,6 +3479,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local icon = emblem(b, assetKey, UDim2.fromScale(0.05, 0.5), UDim2.fromScale(0.25, 0.78))
 			local title = label(b, text, 14, Color3.fromRGB(250, 236, 200))
 			title.Name = "Caption"
+			if opts.cardOnly then title.ZIndex = 5 end
 			title.Position = UDim2.fromScale(0.34, 0)
 			title.Size = UDim2.fromScale(0.62, 1)
 			title.TextScaled = true
@@ -5046,14 +5066,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local rf = Instance.new("Frame")
 				if opts.cardOnly then
 					-- 전열 사이에는 양쪽 진영을 구분하는 중앙 통로를 둔다.
-					local laneTop = ({ 0, 0.208, 0.565, 0.776 })[k]
+					local laneTop = ({ 0, 0.222, 0.558, 0.780 })[k]
 					rf.Position = UDim2.fromScale(0, laneTop)
-					rf.Size = UDim2.fromScale(1, 0.205)
+					rf.Size = UDim2.fromScale(1, 0.218)
 				else
 					rf.Position = UDim2.fromScale(0, (k - 1) / 4)
 					rf.Size = UDim2.fromScale(1, 1 / 4 - 0.016)
 				end
-				-- [6열 고급 전장] 적은 진홍, 아군은 남청으로 표시한다. 전투 위치와 계산은 불변.
+				-- [4열 고급 전장] 적은 진홍, 아군은 남청으로 표시한다. 전투 위치와 계산은 불변.
 				rf.BackgroundColor3 = if opts.cardOnly then (if side == "me" then CardTheme.allied else CardTheme.rival)
 					elseif side == "me" then Color3.fromRGB(18, 57, 74) else Color3.fromRGB(65, 35, 54)
 				rf.BackgroundTransparency = if opts.cardOnly then 0.70 elseif cfg then 0.53 else 0.32
@@ -5100,7 +5120,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					tag.Text = rowName(row)
 					tag.TextSize = 11
 					tag.TextWrapped = true
-					tag.TextTransparency = 0.35
+					tag.TextTransparency = 0.08
 				end
 				if opts.cardOnly and m.weather[row] then tag.Text = "🌦️ " .. tag.Text end
 				tag.TextXAlignment = Enum.TextXAlignment.Left
@@ -5124,7 +5144,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					badge.Name = "RowScoreBadge"
 					badge.AnchorPoint = Vector2.new(1, 0.5)
 					badge.Position = UDim2.new(1, -6, 0.5, 0)
-					badge.Size = if compactCards then UDim2.fromOffset(34, 34) else UDim2.fromOffset(44, 44)
+					badge.Size = if compactCards then UDim2.new(0, 32, 0.68, 0) else UDim2.new(0, 38, 0.64, 0)
 					badge.BackgroundColor3 = if adv and not dis then Color3.fromRGB(60, 120, 70) elseif dis and not adv then Color3.fromRGB(130, 60, 50) else Color3.fromRGB(32, 24, 18)
 					badge.BorderSizePixel = 0
 					badge.Font = Enum.Font.GothamBlack
