@@ -22939,10 +22939,10 @@ function RENDERERS.quest()
 		add(function() return mkLabel(content, "기록된 탐험 항로 없음", 14, INK_SOFT, true) end)
 	end
 	elseif section == "sea" then
-	-- [해상 일지] 지상 탐험과 같은 승인 원화 카드·직접 진입 버튼을 사용한다.
-	-- 기존 서버 Hunt/WarStart/WarNext만 호출하며 의뢰 진행·보상·해금은 그대로.
-	local tiles, seen = {}, {}
-	local function navalTile(q, active)
+	-- 지상 탐험 일지와 같은 전체 너비 한 줄. 실제 수락/출격 조건은 수정하지 않는다.
+	local groups, groupByKey, seen = {}, {}, {}
+	local here = view.player.portId
+	local function navalRow(q, active)
 		if seen[q.id] or (q.kind ~= "win" and q.kind ~= "war_clear") then return end
 		seen[q.id] = true
 		local done = math.min(q.progress or 0, q.amount or 1)
@@ -22954,6 +22954,14 @@ function RENDERERS.quest()
 		for _, candidate in view.wars or {} do
 			if targetId and candidate.id == targetId then operation = candidate; break end
 		end
+		local designatedPort=q.portId or (operation and operation.portId)
+		local designated=designatedPort and PortData.Ports[designatedPort]
+		local localPort=PortData.Ports[here]
+		local area=operation and operation.region
+		local isLocal=if designated then designatedPort==here else not area or operation.atPort
+		local locationKey=if designated then designatedPort elseif isLocal then here else "region:"..area
+		local locationName=if designated then designated.name elseif isLocal then (localPort and localPort.name or "현재 항구")
+			else (operation.regionName or area).." 항구"
 		local caption, enabled, action = "출격", true, nil
 		local detail = string.format("%d/%d · 난이도 %d/5", done, total, math.clamp(q.grade or 1, 1, 5))
 		if done >= total then
@@ -22989,14 +22997,35 @@ function RENDERERS.quest()
 		else
 			caption, action = "해상맵 입장", function() call("Hunt") end
 		end
-		table.insert(tiles, { kind = "FacilityArt", icon = if q.kind == "war_clear" then "war" else "battle",
-			title = q.name, sub = detail, btn = caption, color = COLORS.red, enabled = enabled and action ~= nil, onClick = action,
-			btn2 = if operation and operation.blocked and not w and done < total then { text = "해도", color = COLORS.blue, onClick = function() openTab("map") end } else nil })
+		local group=groupByKey[locationKey]
+		if not group then
+			group={key=locationKey,name=locationName,here=isLocal,rows={}}
+			groupByKey[locationKey]=group; table.insert(groups,group)
+		end
+		local actions={{text=caption,color=COLORS.red,enabled=enabled and action~=nil,onClick=action}}
+		if operation and operation.blocked and not w and done<total then
+			table.insert(actions,{text="해도",color=COLORS.blue,onClick=function() openTab("map") end})
+		end
+		table.insert(group.rows,{quest=q,detail=detail,actions=actions})
 	end
-	for _, q in view.quests.active do navalTile(q, true) end
-	for _, q in view.quests.available do navalTile(q, false) end
-	if #tiles > 0 then
-		add(function() return H.tileGrid(tiles, content, 176, 210) end)
+	for _, q in view.quests.active do navalRow(q, true) end
+	for _, q in view.quests.available do navalRow(q, false) end
+	if #groups > 0 then
+		table.sort(groups,function(a,b)
+			if a.here~=b.here then return a.here==true end
+			return a.name==b.name and a.key<b.key or a.name<b.name
+		end)
+		for _, group in groups do
+			add(function() return mkHeader(content,group.name.." · 해상 전투") end)
+			for _, item in group.rows do
+				add(function()
+					local row=mkRow(content,item.quest.name,item.detail,item.actions,88)
+					row.Name="NavalQuestRow"
+					row:SetAttribute("QuestId",item.quest.id)
+					return row
+				end)
+			end
+		end
 	else
 		add(function() return mkLabel(content, "진행 가능한 해상 전투 의뢰 없음", 14, INK_SOFT, true) end)
 	end
