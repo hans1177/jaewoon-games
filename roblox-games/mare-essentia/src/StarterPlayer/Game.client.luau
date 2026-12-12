@@ -9927,7 +9927,7 @@ local function openTradeHall()
 			alert.Size = UDim2.new(1, -28, 0, 58)
 			alert.AutomaticSize = Enum.AutomaticSize.None
 			alert.TextWrapped = true
-			-- [흥정 미니게임] 확정 5종 중 서버 무작위 출제. 구매·판매 사이 황동 버튼.
+			-- [흥정 미니게임] 3종 중 서버 무작위 출제. 구매·판매 사이 황동 버튼.
 			local hg = mkButton(desk, if sel.lock then "흥정 잠김" elseif dealHere then tostring(bargain.deal.pct or 0) .. "% 할인 적용" elseif tried then "흥정 완료" else "흥정하기\n4~12% 할인", COLORS.gold, if singleRowDesk or compactRowDesk then UDim2.fromOffset(rowActionW, rowButtonH) else UDim2.new(0.42, -8, 0, if shortScreen then 44 else 54), function() H.openHaggle(sel.id, sel.name, qty) end, not sel.lock and not tried and not dealHere and H.openHaggle ~= nil)
 			hg.Name = "HaggleGameButton"
 			hg.Position = if singleRowDesk or compactRowDesk then UDim2.new(1, -2 * (rowActionW + 4), 0, deskRowY) else UDim2.new(0.29, 4, 0, if shortScreen then 86 else 100)
@@ -16837,7 +16837,7 @@ do
 	end
 end
 
--- [흥정 미니게임] 리듬·상품 포획·세 칸·그림 퍼즐. 서버 판정.
+-- [흥정 미니게임] 리듬·상품 포획·교역소 회전판. 서버 판정.
 do
 	local TS = game:GetService("TweenService")
 	local function art(key) local id = AssetIds["CardArt/" .. key]; return if id then "rbxassetid://" .. tostring(id) else nil end
@@ -16861,8 +16861,7 @@ do
 		local mode = ({
 			rhythm = { "교역 리듬", "상품이 판정선에 닿을 때 터치", Color3.fromRGB(155, 100, 179), Color3.fromRGB(28, 20, 41), "ui_strip_trade" },
 			capture = { "상품 포획", "길게 눌러 포획 영역을 상품에 맞추기", Color3.fromRGB(102, 209, 172), Color3.fromRGB(14, 38, 38), "ui_strip_trade" },
-			timing = { "교역품 3칸 맞추기", "칸이 빛나는 순간 터치", Color3.fromRGB(239, 179, 87), Color3.fromRGB(54, 32, 17), "ui_haggle_bg" },
-			puzzle = { "교역품 그림 퍼즐", "조각 두 개를 눌러 맞바꾸기", Color3.fromRGB(134, 183, 234), Color3.fromRGB(19, 29, 47), "ui_parchment" },
+			reel = { "교역소 회전판", "레버를 당겨 주문품을 판정선에 멈추기", Color3.fromRGB(239, 179, 87), Color3.fromRGB(54, 32, 17), "ui_haggle_bg" },
 		})[pend.game] or { "흥정", "", GOLD, Color3.fromRGB(47, 32, 21), "ui_haggle_bg" }
 		local modeName, instruction, tone, ground, backArt = table.unpack(mode)
 		local light = Color3.fromRGB(255, 240, 211)
@@ -16942,6 +16941,33 @@ do
 			label.AutomaticSize, label.TextXAlignment, label.TextYAlignment = Enum.AutomaticSize.None, Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
 			return label
 		end
+		-- Local feedback only: one replaceable burst per arena, no scoring side effects.
+		local function haggleBurst(parent, position, tint, caption, count)
+			if not parent.Parent then return end
+			local previous = parent:FindFirstChild("HaggleFeedback")
+			if previous then previous:Destroy() end
+			local fx = mkBox(parent, position, UDim2.fromOffset(0, 0), tint, 1)
+			fx.Name, fx.ZIndex = "HaggleFeedback", 18
+			local message = resultLabel(fx, caption, 22, UDim2.fromOffset(-92, -14), UDim2.fromOffset(184, 28), tint)
+			message.ZIndex = 20
+			message.TextStrokeColor3 = Color3.fromRGB(23, 17, 24)
+			message.TextStrokeTransparency = 0.20
+			if not reduced then
+				for i = 1, count do
+					local angle = 2 * math.pi * i / count
+					local spark = mkBox(fx, UDim2.new(), UDim2.fromOffset(5, 5), tint)
+					spark.ZIndex = 19
+					corner(spark, 2)
+					TS:Create(spark, TweenInfo.new(0.37, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+						Position = UDim2.fromOffset(math.cos(angle) * 44, math.sin(angle) * 34),
+						BackgroundTransparency = 1,
+					}):Play()
+				end
+				TS:Create(message, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+					{Position = UDim2.fromOffset(-92, -33)}):Play()
+			end
+			task.delay(0.55, function() if fx.Parent then fx:Destroy() end end)
+		end
 		local function finish(payload)
 			if finished or not g.Parent then return end
 			finished = true
@@ -16960,12 +16986,8 @@ do
 				if returned then Sfx.play("sfx_bell", 0.48) end
 			elseif pend.game == "capture" then
 				caption = string.format("화물 상자에 %d/7개", captured)
-			elseif pend.game == "timing" then
+			elseif pend.game == "reel" then
 				caption, sigil = "황동 인장으로 판정 확정", art("ui_haggle_coin_stamp")
-			elseif pend.game == "puzzle" then
-				caption = if won then "마지막 조각 · 그림 완성" else "그림 맞추기 종료"
-				local artId = H.tradeGoodArtId(goodId) or AssetIds["CardArt/ui_strip_trade"]
-				sigil = if won and artId then "rbxassetid://" .. tostring(artId) else nil
 			end
 
 			scroll.Visible, skip.Visible, timeRail.Visible = false, false, false
@@ -17031,110 +17053,132 @@ do
 			end
 		end
 
-		if pend.game == "timing" or pend.game == "puzzle" then
-			local board = mkBox(stage, UDim2.new(), UDim2.fromScale(1, 1), ground)
-			board.Name = "HaggleSkillBoard"
-			corner(board, 8)
-			stroke(board, tone, 1, 0.45)
-			scene(board, backArt, 0.81, tone)
-			local status = mkLabel(board, "", 24, light, true)
-			status.Position, status.Size = UDim2.new(0, 10, 1, -32), UDim2.new(1, -20, 0, 30)
-			status.AutomaticSize, status.TextXAlignment = Enum.AutomaticSize.None, Enum.TextXAlignment.Center
-			local source = H.tradeGoodArtId(goodId) or (if pend.game == "puzzle" then AssetIds["CardArt/ui_strip_trade"] else nil)
-			local timing = pend.game == "timing"
-			local playfield = mkBox(board, UDim2.new(0, 10, 0, 8), UDim2.new(1, -20, 1, -46), ground, 1)
-			if not timing then
-				playfield.AnchorPoint, playfield.Position = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8)
-				playfield.Size = UDim2.new(0.68, 0, 1, -46)
-				local aspect = Instance.new("UIAspectRatioConstraint")
-				aspect.AspectRatio, aspect.AspectType, aspect.DominantAxis = 1, Enum.AspectType.FitWithinMaxSize, Enum.DominantAxis.Height
-				aspect.Parent = playfield
-				if source then
-					local ref = Instance.new("ImageLabel")
-					ref.Name, ref.AnchorPoint, ref.Position = "PuzzleReference", Vector2.new(0, 0.5), UDim2.fromScale(0.83, 0.50)
-					ref.Size, ref.Image, ref.BackgroundTransparency = UDim2.fromScale(0.15, 0.36), "rbxassetid://" .. tostring(source), 1
-					ref.ScaleType, ref.Parent = Enum.ScaleType.Fit, board
+		if pend.game == "reel" then
+			local mathTrade = require(Shared:WaitForChild("TradeMath"))
+			local cabinet = mkBox(stage, UDim2.fromScale(0.05, 0), UDim2.fromScale(0.9, 1), ground)
+			cabinet.Name = "HaggleReelCabinet"
+			corner(cabinet, 12); stroke(cabinet, tone, 3)
+			scene(cabinet, backArt, 0.84, tone)
+			local window = mkBox(cabinet, UDim2.fromScale(0.06, 0.13), UDim2.new(0.73, 0, 0.87, -62), Color3.fromRGB(27, 22, 20))
+			window.ClipsDescendants = true
+			corner(window, 8); stroke(window, tone, 2)
+			local line = mkBox(window, UDim2.new(0, 0, 0.5, -2), UDim2.new(1, 0, 0, 4), tone)
+			line.ZIndex = 9
+			local target = resultLabel(cabinet, "주문품 · " .. tostring(goodName), 16, UDim2.new(), UDim2.fromScale(1, 0.13), light)
+			target.TextTruncate = Enum.TextTruncate.AtEnd
+			local ids = {goodId}
+			for _, item in ((view and view.goods) or {}) do
+				if item.id ~= goodId and H.tradeGoodArtId(item.id) then table.insert(ids, item.id) end
+				if #ids == 5 then break end
+			end
+			local tiles = {}
+			for i = 1, 5 do
+				local tile = mkBox(window, UDim2.new(), UDim2.fromScale(0.9, 0.31), ground:Lerp(tone, 0.20))
+				tile.AnchorPoint = Vector2.new(0.5, 0.5)
+				corner(tile, 6)
+				local photo = Instance.new("ImageLabel")
+				photo.Size, photo.BackgroundTransparency = UDim2.fromScale(1, 1), 1
+				photo.ScaleType, photo.Parent = Enum.ScaleType.Fit, tile
+				local label = resultLabel(tile, "", 16, UDim2.new(), UDim2.fromScale(1, 1), light)
+				tiles[i] = {tile = tile, photo = photo, label = label}
+			end
+			local function paint(position)
+				local base = math.floor(position)
+				for i, row in tiles do
+					local index = base + i - 3
+					local id = if index == 24 then goodId elseif #ids > 1 then ids[2 + (index % (#ids - 1))] else nil
+					if index == 0 then id = goodId end
+					local artId = id and H.tradeGoodArtId(id)
+					local uri = if artId then "rbxassetid://" .. tostring(artId) else ""
+					row.tile.Position = UDim2.fromScale(0.5, 0.5 + (index - position) * 0.34)
+					if row.photo.Image ~= uri then row.photo.Image = uri end
+					row.label.Text = if artId then "" elseif id == goodId then tostring(goodName) else "◆"
 				end
 			end
-			local pieces = table.clone(pend.pieces or { 1, 2, 3, 4 })
-			local grades, sequence, selected, busyInput = {}, 0, nil, false
-			local cells, images = {}, {}
-			local function send(payload)
-				if busyInput or finished or not g.Parent then return end
-				busyInput = true
-				payload.goodId, payload.seq = goodId, sequence + 1
-				local ok, result = pcall(function() return remote:InvokeServer("HaggleBoardInput", payload) end)
-				busyInput = false
-				if not (g.Parent and ok and result and result.ok and result.board) then return end
+			local at, frozen, sequence, busy = nil, nil, 0, false
+			local lastReelTick, lastAudibleTick = 0, -math.huge
+			local lever, pullHandle
+			local leverMount = mkBox(cabinet, UDim2.fromScale(0.80, 0.13), UDim2.new(0.18, 0, 0.87, -62), ground:Lerp(tone, 0.23))
+			corner(leverMount, 8)
+			stroke(leverMount, tone, 1, 0.25)
+			local shaft = mkBox(leverMount, UDim2.fromScale(0.5, 0.5), UDim2.new(0, 7, 0.54, 0), tone)
+			shaft.AnchorPoint = Vector2.new(0.5, 0.5)
+			corner(shaft, 4)
+			local lamp = mkBox(leverMount, UDim2.fromScale(0.5, 0.82), UDim2.fromOffset(10, 10), ground)
+			lamp.AnchorPoint = Vector2.new(0.5, 0.5)
+			corner(lamp, 6)
+			local function latch()
+				if reduced then return end
+				pullHandle.Position = UDim2.fromScale(0.5, 0.64)
+				shaft.Rotation = 12
+				TS:Create(pullHandle, TweenInfo.new(0.27, Enum.EasingStyle.Back), {Position = UDim2.fromScale(0.5, 0.30)}):Play()
+				TS:Create(shaft, TweenInfo.new(0.20, Enum.EasingStyle.Quad), {Rotation = 0}):Play()
+			end
+			local function input(action)
+				if busy or finished or not g.Parent then return nil end
+				busy = true
+				local ok, response = pcall(function()
+					return remote:InvokeServer("HaggleBoardInput", {goodId = goodId, seq = sequence + 1, action = action})
+				end)
+				busy = false
+				if not (g.Parent and ok and response and response.ok and response.board) then return nil end
 				sequence += 1
-				local data = result.board
-				if data.pieces then pieces = data.pieces end
-				if data.grades then grades = data.grades end
-				if data.solved then finish({}) end
+				return response.board
 			end
-			local function updateImages()
-				for i, cell in cells do
-					local image = images[i]
-					if pend.game == "puzzle" then
-						local k = pieces[i] - 1
-						if image then
-							image.Size = UDim2.fromScale(2, 2)
-							image.Position = UDim2.fromScale(-(k % 2), -math.floor(k / 2))
-						else cell.Text = tostring(pieces[i]) end
-						cell.BackgroundColor3 = if selected == i then tone else ground:Lerp(tone, 0.23)
-						local edge = cell:FindFirstChild("SelectionEdge")
-						if edge and edge:IsA("UIStroke") then edge.Transparency = if selected == i then 0 else 0.55; edge.Thickness = if selected == i then 4 else 1 end
-					end
-				end
-			end
-			local count = if pend.game == "timing" then 3 else 4
-			for i = 1, count do
-				local cell = mkButton(playfield, "", COLORS.paper,
-					if timing then UDim2.new(1 / 3, -8, 1, 0) else UDim2.new(0.5, -5, 0.5, -5), function()
-					if timing then send({ slot = i }) else
-						if selected and selected ~= i then local from = selected; selected = nil; send({ from = from, to = i })
-						else selected = if selected == i then nil else i end
-						updateImages()
-					end
-				end, true)
-				cell.ClipsDescendants = true
-				cell.Position = if timing then UDim2.new((i - 1) / 3, 4, 0, 0)
-					else UDim2.new(((i - 1) % 2) * 0.5, 2, math.floor((i - 1) / 2) * 0.5, 2)
-				cell.TextColor3, cell.TextSize = light, 24
-				cell.TextYAlignment = if timing then Enum.TextYAlignment.Bottom else Enum.TextYAlignment.Center
-				cell.BackgroundColor3 = ground:Lerp(tone, 0.16)
-				stroke(cell, tone, 1, 0.55).Name = "SelectionEdge"
-				cells[i] = cell
-				if source then
-					local image = Instance.new("ImageLabel")
-					image.BackgroundTransparency, image.Active = 1, false
-					image.Image = "rbxassetid://" .. tostring(source)
-					image.ScaleType = if timing then Enum.ScaleType.Fit else Enum.ScaleType.Stretch
-					image.Size, image.Position = UDim2.fromScale(1, 1), UDim2.new()
-					image.Parent = cell
-					images[i] = image
-				end
-			end
-			updateImages()
-			task.spawn(function()
-				while g.Parent and not finished do
-					local elapsed = workspace:GetServerTimeNow() - pend.started
-					status.Text = (if timing then "판정  " .. tostring(#grades) .. "/3" else "그림 복원") .. string.format("   ·   %d초", math.max(0, math.ceil(pend.duration - elapsed)))
-					if pend.game == "timing" then
-						for i, cell in cells do
-							local delta = math.abs(elapsed - pend.marks[i])
-							if images[i] then images[i].Visible = grades[i] ~= nil or (elapsed >= pend.countdown and delta <= 0.51) end
-							cell.Text = if grades[i] ~= nil then (if grades[i] == 2 then "정확" elseif grades[i] == 1 then "성공" else "놓침")
-								elseif elapsed >= pend.countdown and delta <= 0.51 then "지금!" else tostring(i) .. "번"
-							local active = grades[i] == nil and elapsed >= pend.countdown and delta <= 0.51
-							cell.BackgroundColor3 = if active then ground:Lerp(tone, 0.66) elseif grades[i] ~= nil and grades[i] > 0 then Color3.fromRGB(45, 91, 68) else ground:Lerp(tone, 0.16)
-							if images[i] and images[i].Visible then
-								images[i].Size, images[i].Position = UDim2.new(1, -18, 1, -37), UDim2.fromOffset(9, 5)
-							end
+			local function operateLever()
+				if not at then
+					local data = input("spin")
+					if data then
+						at = data.reelAt
+						lever.Text = "회전 중"
+						latch()
+						Sfx.play("sfx_bell", 0.42)
+						if not reduced then
+							local scale = Instance.new("UIScale")
+							scale.Scale, scale.Parent = 0.9, lever
+							TS:Create(scale, TweenInfo.new(0.20, Enum.EasingStyle.Back), {Scale = 1}):Play()
 						end
 					end
-					if elapsed >= pend.duration then finish({}); break end
-					task.wait(0.05)
+				elseif not frozen and workspace:GetServerTimeNow() - at >= mathTrade.REEL_INPUT_START then
+					local data = input("stop")
+					if data and data.stop then
+						frozen = data.stop
+						lever.Text = if data.grade > 0 then "판정 성공" else "정가 유지"
+						line.BackgroundColor3 = if data.grade > 0 then Color3.fromRGB(116, 224, 163) else tone
+						stroke(window, line.BackgroundColor3, 2)
+						haggleBurst(cabinet, UDim2.fromScale(0.5, 0.48), line.BackgroundColor3,
+							if data.grade > 0 then tostring(data.grade) .. "% 할인" else "정가 유지", if data.grade > 0 then 7 else 0)
+						Sfx.play("sfx_contract_stamp", 0.52)
+						task.delay(if reduced then 0.24 else 0.48, function() finish({}) end)
+					end
+				end
+			end
+			pullHandle = mkButton(leverMount, "●", COLORS.gold, UDim2.fromOffset(44, 44), operateLever, true)
+			pullHandle.Name = "HagglePhysicalLever"
+			pullHandle.AnchorPoint, pullHandle.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.30)
+			lever = mkButton(cabinet, "레버 당기기", COLORS.gold, UDim2.new(0.86, 0, 0, 46), operateLever, true)
+			lever.AnchorPoint, lever.Position = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -7)
+			paint(0)
+			task.spawn(function()
+				while g.Parent and not finished do
+					local now = workspace:GetServerTimeNow()
+					if at then
+						local elapsed = math.max(0, now - at)
+						local position = mathTrade.reelPosition(frozen or elapsed)
+						paint(if reduced and not frozen then math.floor(position + 0.5) else position)
+						if not frozen then
+							local ready = elapsed >= mathTrade.REEL_INPUT_START
+							lever.Text = if ready then "멈추기" else "회전 중"
+							lamp.BackgroundColor3 = if ready then Color3.fromRGB(145, 229, 171) else tone
+							local tick = math.floor(position)
+							if tick ~= lastReelTick and now - lastAudibleTick >= 0.10 then
+								lastReelTick, lastAudibleTick = tick, now
+								Sfx.play("sfx_click", 0.18, 1.14 - math.min(elapsed, 3) * 0.12)
+							end
+						end
+						if elapsed >= mathTrade.REEL_DURATION and not frozen and not busy then finish({}); break end
+					elseif now - pend.started >= pend.duration and not busy then finish({}); break end
+					task.wait(1 / 30)
 				end
 			end)
 			return
@@ -17485,9 +17529,14 @@ do
 						sentHeld = value
 						if serverState.caught > oldCaught then
 							captured = serverState.caught
-							Sfx.play("sfx_card_coin", 0.55, 1.16)
+							local milestone = captured == 3 or captured == 5 or captured == 7
+							haggleBurst(arena, UDim2.fromScale(0.73, 0.68), Color3.fromRGB(157, 249, 191),
+								if captured == 7 then "상자 가득!" elseif milestone then "할인 단계 달성!" else "상자에 담았다!", if milestone then 8 else 5)
+							Sfx.play("sfx_contract_stamp", 0.40, 0.94 + captured * 0.04)
+							if milestone then Sfx.play("sfx_bell", 0.32, 1 + captured * 0.05) end
 						elseif serverState.missed > oldMissed then
-							Sfx.play("sfx_error", 0.35)
+							haggleBurst(arena, UDim2.fromScale(0.73, 0.68), Color3.fromRGB(242, 168, 127), "놓쳤다", 0)
+							Sfx.play("sfx_error", 0.26)
 						end
 					end
 				end)
@@ -17613,7 +17662,15 @@ do
 					score += if grade == "perfect" then 1 else 0.8
 					result.Text = if grade == "perfect" then "완벽!  " .. combo .. " 연속" else "성공!  " .. combo .. " 연속"
 					result.TextColor3 = if grade == "perfect" then Color3.fromRGB(255, 224, 144) else Color3.fromRGB(150, 242, 197)
-					Sfx.play(if grade == "perfect" then "sfx_card_coin" else "sfx_click", 0.45, if grade == "perfect" then 1.15 else 1)
+					local milestone = combo % 5 == 0
+					local accent = if milestone then Color3.fromRGB(255, 217, 125) else result.TextColor3
+					if milestone or grade == "perfect" then
+						haggleBurst(board, UDim2.fromScale((lane - 0.5) / 3, 0.70), accent,
+							if milestone then tostring(combo) .. " 콤보!" else "PERFECT", if milestone then 8 else 4)
+					end
+					Sfx.play(if grade == "perfect" then "sfx_card_coin" else "sfx_click", 0.42,
+						(if grade == "perfect" then 1.10 else 0.94) + math.min(combo, 20) * 0.012)
+					if milestone then Sfx.play("sfx_bell", 0.35, 1.1 + math.min(combo, 30) * 0.008) end
 					if not reduced then
 						local btn = buttons[lane]
 						btn.BackgroundColor3 = colors[lane]:Lerp(Color3.new(1, 1, 1), 0.4)
