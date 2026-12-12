@@ -2331,48 +2331,27 @@ coinChip.AnchorPoint = Vector2.new(1, 0)
 coinChip.Position = UDim2.new(1, -56, 0, 15)
 coinChip.Parent = mainInner
 coinChip.Visible = false -- [중복 정리] 상단 공통 현황으로 통합, 코인 갱신 참조는 보존.
--- [공통 상단 현황] 양피지에 진한 잉크와 경계선을 둬 모든 시설에서 같은 위치·대비를 유지한다.
-H.menuStatusLabel = mkLabel(mainInner, "", 18, Color3.fromRGB(255, 239, 183), true)
+-- 머리줄에 원화와 숫자만 표시한다.
+H.menuStatusLabel = Instance.new("Frame")
 H.menuStatusLabel.Name = "MenuGlobalMoneyCargo"
-H.menuStatusLabel.AnchorPoint = Vector2.new(0.5, 0)
-H.menuStatusLabel.AutomaticSize = Enum.AutomaticSize.None
-H.menuStatusLabel.TextXAlignment = Enum.TextXAlignment.Center
-H.menuStatusLabel.TextYAlignment = Enum.TextYAlignment.Top
-H.menuStatusLabel.TextTruncate = Enum.TextTruncate.AtEnd
-H.menuStatusLabel.BackgroundTransparency = 0
-H.menuStatusLabel.BackgroundColor3 = Color3.fromRGB(55, 40, 27) -- [자금·화물] 어두운 가죽판에 금빛 글씨
-H.menuStatusLabel.ZIndex = 5
-corner(H.menuStatusLabel, 6)
+H.menuStatusLabel.BackgroundTransparency = 1
+H.menuStatusLabel.BorderSizePixel, H.menuStatusLabel.ZIndex = 0, 5
+H.menuStatusLabel.Parent = mainInner
 do
-	-- [로컬 레지스터 예산] 장식 인스턴스는 여기서만 필요하며 장기 보유하지 않는다.
-	local statusEdge = Instance.new("UIStroke")
-	statusEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	statusEdge.Color = Color3.fromRGB(229, 181, 95)
-	statusEdge.Thickness = 2
-	statusEdge.Parent = H.menuStatusLabel
-end
-H.menuStatusLabel.Position = UDim2.new(0.5, 0, 0, 15)
-H.menuStatusLabel.Size = UDim2.fromOffset(330, 34)
--- [공통 화물 상태] 숫자와 실제 적재율을 같은 현황판에 표시한다.
-do
-  local track = Instance.new("Frame")
-  track.Name = "MenuCargoTrack"
-  track.BackgroundColor3 = Color3.fromRGB(100, 77, 50)
-  track.BorderSizePixel = 0
-  track.Position = UDim2.new(0, 8, 1, -6)
-  track.Size = UDim2.new(1, -16, 0, 3)
-  track.ZIndex = H.menuStatusLabel.ZIndex + 1
-  track.ClipsDescendants = true
-  corner(track, 2)
-  track.Parent = H.menuStatusLabel
-  H.menuCargoFill = Instance.new("Frame")
-  H.menuCargoFill.Name = "MenuCargoFill"
-  H.menuCargoFill.BorderSizePixel = 0
-  H.menuCargoFill.BackgroundColor3 = UI_BRASS
-  H.menuCargoFill.Size = UDim2.fromScale(0, 1)
-  H.menuCargoFill.ZIndex = track.ZIndex + 1
-  corner(H.menuCargoFill, 2)
-  H.menuCargoFill.Parent = track
+	local row = Instance.new("UIListLayout")
+	row.FillDirection, row.VerticalAlignment = Enum.FillDirection.Horizontal, Enum.VerticalAlignment.Center
+	row.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	row.SortOrder, row.Padding = Enum.SortOrder.LayoutOrder, UDim.new(0, 5)
+	row.Parent = H.menuStatusLabel
+	for index, key in { "coin", "cargo" } do
+		local icon = modelIcon(H.menuStatusLabel, "FacilityArt", key, nil, 22, "")
+		icon.LayoutOrder, icon.ZIndex, icon.Name = index * 2 - 1, 6, "MenuStatIcon_" .. key
+		local number = mkLabel(H.menuStatusLabel, "", 15, INK, true)
+		number.AutomaticSize, number.Size = Enum.AutomaticSize.None, UDim2.fromOffset(if key == "coin" then 82 else 50, 24)
+		number.LayoutOrder, number.ZIndex, number.Name = index * 2, 6, "MenuStatCount_" .. key
+		number.TextXAlignment, number.TextTruncate = Enum.TextXAlignment.Left, Enum.TextTruncate.AtEnd
+		if key == "coin" then H.menuCoinsCount = number else H.menuCargoCount = number end
+	end
 end
 -- [최근 메뉴] 기존 직전 탭 기억을 재사용. 모든 시설의 자금·화물 현황 바로 옆에 둔다.
 H.menuRecentButton = mkButton(mainInner, "← 최근 메뉴", COLORS.leather,
@@ -2451,7 +2430,7 @@ function H.layoutBook()
   local live = view ~= nil and not newGameMode
   local status = live and not facilityDetail
   local statusInline = status and (width >= 660 or (width >= 520 and width > height and height < 440))
-  local headerH = if status and not statusInline then 96 else 48
+  local headerH = if status and not statusInline then 78 else 48
   local nextChip = H.nextStepChip
   local nextH = if live and nextChip and nextChip.Parent == mainInner and nextChip.Visible then H.mobileUI.TouchMin + 4 else 0
   local tabsTop = headerH + nextH
@@ -2470,21 +2449,20 @@ function H.layoutBook()
   local recent = H.recentTab
   local showRecent = status and recent and recent ~= currentTab and TAB_NAME[recent] ~= nil and width >= 380 and (not statusInline or width >= 760) and groupOf(recent) ~= grp
   local recentW = if showRecent then 100 else 0
-  local statusW = if statusInline then 244 else math.max(1, width - 16 - recentW - (if showRecent then 8 else 0))
+  local statusW = 196
 
   H.pageMasthead.Position = UDim2.fromOffset(4, 2)
   H.pageMasthead.Size = UDim2.new(1, -8, 0, headerH - 2)
   headerLabel.Position = UDim2.fromOffset(10, 4)
-  headerLabel.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 326 + recentW else 64)), 26)
+  headerLabel.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 266 + recentW else 64)), 26)
   headerLabel.TextSize = 17
   H.pageDetails.Position = UDim2.fromOffset(10, 25)
-  H.pageDetails.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 326 + recentW else 64)), 20)
+  H.pageDetails.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 266 + recentW else 64)), 20)
   H.pageDetails.TextSize = 14
   H.menuStatusLabel.Visible = status
   H.menuStatusLabel.AnchorPoint = Vector2.zero
-  H.menuStatusLabel.Position = if statusInline then UDim2.new(1, -308 - recentW, 0, 7) else UDim2.fromOffset(8, 48)
-  H.menuStatusLabel.Size = UDim2.fromOffset(statusW, 40)
-  H.menuStatusLabel.TextSize = if statusW >= 244 then 14 else 13
+  H.menuStatusLabel.Position = if statusInline then UDim2.new(1, -250 - recentW, 0, 10) else UDim2.fromOffset(8, 47)
+  H.menuStatusLabel.Size = UDim2.fromOffset(statusW, 26)
   H.menuRecentButton.Visible = not not showRecent
   H.menuRecentButton.Position = if statusInline then UDim2.new(1, -54 - recentW, 0, 2) else UDim2.new(1, -8 - recentW, 0, 48)
   H.menuRecentButton.Size = UDim2.fromOffset(recentW, H.mobileUI.TouchMin)
@@ -5252,11 +5230,8 @@ function H.updateHud(p, ship)
 	hullFill.BackgroundColor3 = if ship.hull / math.max(1, ship.maxHull) < 0.35 then Color3.fromRGB(255, 80, 40) else Color3.fromRGB(214, 40, 36)
 	H.hudShip.Text = string.format("%d/%d", ship.cargoUsed, ship.cargoCapacity)
 	H.hudCoin.Text = H.commas(p.coins) .. " 코인"
-	H.menuStatusLabel.Text = string.format("자금 %s코인\n화물 %d/%d", H.commas(p.coins), ship.cargoUsed, ship.cargoCapacity)
-	local cargoRatio = math.clamp((ship.cargoUsed or 0) / math.max(1, ship.cargoCapacity or 0), 0, 1)
-	H.menuCargoFill.Size = UDim2.fromScale(cargoRatio, 1)
-	H.menuCargoFill.BackgroundColor3 = if cargoRatio >= 0.95 then Color3.fromRGB(208, 105, 77)
-		elseif cargoRatio >= 0.75 then UI_BRASS else Color3.fromRGB(119, 173, 119)
+	H.menuCoinsCount.Text = H.commas(p.coins)
+	H.menuCargoCount.Text = string.format("%d/%d", ship.cargoUsed, ship.cargoCapacity)
 	-- [상황별 표시] 실제 서버 스냅샷의 현재 상태만 사용하고 새 저장 키를 만들지 않는다.
 	local lowPrice = false
 	if (ship.cargoCapacity or 0) > (ship.cargoUsed or 0) then
@@ -24773,6 +24748,19 @@ function RENDERERS.diplomacy()
 		return
 	end
 	local STATUS = { war = "⚔ 전쟁", hostile = "적대", neutral = "중립", friend = "우호", ally = "동맹", own = "우리" }
+	local function oneLine(title, detail)
+		local line = mkLabel(content, title .. (if detail == "" then "" else "  ·  " .. detail), 16, INK, true)
+		line.AutomaticSize = Enum.AutomaticSize.None
+		line.Size = UDim2.new(1, -6, 0, 36)
+		line.TextWrapped, line.TextTruncate = false, Enum.TextTruncate.AtEnd
+		line.TextYAlignment = Enum.TextYAlignment.Center
+		line.BackgroundColor3, line.BackgroundTransparency = COLORS.paper, 0
+		corner(line, 5)
+		local padding = Instance.new("UIPadding")
+		padding.PaddingLeft, padding.PaddingRight, padding.Parent = UDim.new(0, 9), UDim.new(0, 9), line
+		return line
+	end
+
 	local page = H.diplomacyPage or "relations"
 	add(function()
 		local bar = Instance.new("Frame")
@@ -24809,12 +24797,14 @@ function RENDERERS.diplomacy()
 		task.defer(fitDiplomacyIndex)
 		return bar
 	end)
-	-- 1) 한눈에: 우리 나라 · 이 항구 나라 · 전쟁 수
-	H.statStrip({
-		{ "우리 나라", dp.power.name, tone = "key" },
-		{ "이 항구", if dp.here and dp.here.power then string.format("%s · %s", dp.here.power, STATUS[dp.here.status] or "") else "자유 항구", tone = "key" },
-		{ "큰 전쟁", tostring(#dp.wars) .. "건", tone = if #dp.wars > 0 then "bad" else "good" },
-	})
+	add(function()
+		local own = dp.power.name
+		local power = dp.here and dp.here.power
+		local relation = if dp.here then STATUS[dp.here.status] or "" else ""
+		local place = if not power then "자유 항구"
+			elseif power == own then "자국 항구" else power .. (if relation == "" then "" else " · " .. relation)
+		return oneLine(own, place .. (if #dp.wars > 0 then " · 전쟁 " .. #dp.wars .. "건" else ""))
+	end)
 	if page == "world" then
 	-- 2) 이 항구 나라: 지도자·군사·연구·문화권·관세 (국가 시뮬 요약)
 	local nat = view.harbor and view.harbor.sim and view.harbor.sim.nation
@@ -24852,33 +24842,28 @@ function RENDERERS.diplomacy()
 	return
 	end
 	if page == "relations" then
-	-- 4) 관계·전쟁, 외교 행동(선물·증서·전쟁 개입), 항해자
-	-- 국가·항구·관계는 바로 위 실제 수치판에서 한 번만 표시한다.
-	add(function() return mkHeader(content, "현재 항구에서 가능한 외교 행동") end)
 	local coins = view.player.coins
 	local passLeft = math.max(0, dp.here and dp.here.passLeft or 0)
-	H.statStrip({
-		{ "통행 증서", string.format("%d/60일", passLeft), current = passLeft, maximum = 60, tone = if passLeft > 0 then "good" else "key" },
-		{ "선물 부족액", H.commas(math.max(0, dp.giftCost - coins)), tone = if coins >= dp.giftCost then "good" else "bad" },
-		{ "증서 부족액", H.commas(math.max(0, dp.passCost - coins)), tone = if coins >= dp.passCost then "good" else "bad" },
-	})
 	add(function()
-		return mkRow(content, "외교", string.format("선물로 호감을 쌓거나, 통행 증서(%d일)로 적국 항구의 입항세를 면해요.%s", 60, if dp.here and dp.here.passLeft > 0 then string.format(" 증서 %d일 남음", dp.here.passLeft) else ""), {
+		local details = {}
+		if coins < dp.giftCost and dp.here and dp.here.canGift then table.insert(details, "선물 " .. H.commas(dp.giftCost - coins) .. " 부족") end
+		if coins < dp.passCost then table.insert(details, "증서 " .. H.commas(dp.passCost - coins) .. " 부족") end
+		return oneLine(if passLeft > 0 then "통행 증서 " .. passLeft .. "일 남음" else "통행 증서 없음", table.concat(details, " · "))
+	end)
+	add(function()
+		return mkRow(content, "외교", "선물: 관계 개선 · 증서: 60일 입항세 면제", {
 			{ text = string.format("선물 %d", dp.giftCost), color = COLORS.green, onClick = function() call("DiploGift", {}) end, enabled = dp.here ~= nil and dp.here.canGift == true },
 			{ text = string.format("증서 %d", dp.passCost), color = COLORS.blue, onClick = function() call("DiploPass", {}) end, enabled = true },
 		}, 84)
 	end)
 	add(function()
-		return mkRow(content, "전쟁 개입", "이 항구 나라가 전쟁 중이면 군수 물자(전쟁 점수↑), 중재(휴전 시도), 용병 해군(6개월)을 쓸 수 있어요. 성공할 때만 코인이 나가요.", {
+		return mkRow(content, "전쟁 개입", "교전 중인 항구에서만 가능 · 성공 시 차감", {
 			{ text = "군수 500", color = COLORS.green, onClick = function() call("DiploAid", { kind = "supply", amount = 500 }) end, enabled = true },
 			{ text = "중재 500", color = COLORS.blue, onClick = function() call("DiploAid", { kind = "mediate", amount = 500 }) end, enabled = true },
 			{ text = "용병 500", color = COLORS.gold, onClick = function() call("DiploAid", { kind = "mercenary", amount = 500 }) end, enabled = true },
 		}, 96)
 	end)
-	add(function() return mkHeader(content, "전쟁 상황") end)
-	if #dp.wars == 0 then
-		add(function() return mkLabel(content, "지금은 큰 전쟁이 없어요. 항구들이 평화롭게 오가요.", 12, COLORS.muted, false) end)
-	end
+	if #dp.wars > 0 then add(function() return mkHeader(content, "전쟁 상황") end) end
 	for _, w in dp.wars do
 		add(function()
 			local summary = string.format("%s 대 %s · %d년까지", w.a, w.b, w.until_)
@@ -24894,39 +24879,7 @@ function RENDERERS.diplomacy()
 	add(function() return mkHeader(content, "국가별 관계") end)
 	for _, r in dp.rel do
 		add(function()
-			local score = math.clamp(r.rep, -100, 100)
-			local row = mkRow(content, r.name, string.format("%s · 관계 점수 %+d (-100~100)", STATUS[r.status] or "", r.rep), nil, 86)
-			local box = row:FindFirstChild("RowText")
-			if box then
-				local layout = box:FindFirstChildOfClass("UIListLayout")
-				if layout then layout.SortOrder = Enum.SortOrder.LayoutOrder end
-				box.RowHeading.LayoutOrder = 0
-				box.RowDecisionInfo.LayoutOrder = 1
-				local track = Instance.new("Frame")
-				track.Name = "DiplomacyRelationTrack"
-				track.LayoutOrder = 2
-				track.Size = UDim2.new(1, -4, 0, 12)
-				track.BackgroundColor3 = Color3.fromRGB(196, 176, 136)
-				track.BorderSizePixel = 0
-				track.Parent = box
-				corner(track, 4)
-				local fill = Instance.new("Frame")
-				fill.Name = "DiplomacyRelationFill"
-				fill.Position = UDim2.fromScale(0.5 + math.min(0, score) / 200, 0)
-				fill.Size = UDim2.fromScale(math.abs(score) / 200, 1)
-				fill.BackgroundColor3 = if score < 0 then H.TONE.bad else H.TONE.good
-				fill.BorderSizePixel = 0
-				fill.Parent = track
-				local center = Instance.new("Frame")
-				center.Name = "DiplomacyNeutralMark"
-				center.Position = UDim2.new(0.5, -1, 0, 0)
-				center.Size = UDim2.new(0, 2, 1, 0)
-				center.BackgroundColor3 = INK
-				center.BorderSizePixel = 0
-				center.ZIndex = fill.ZIndex + 1
-				center.Parent = track
-			end
-			return row
+			return oneLine(r.name, string.format("%s  %+d", STATUS[r.status] or "", r.rep))
 		end)
 	end
 	return
