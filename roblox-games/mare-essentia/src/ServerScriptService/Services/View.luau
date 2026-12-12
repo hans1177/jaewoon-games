@@ -413,7 +413,7 @@ return function(D, S)
 			local nat = D.Ports.Nations[port.country]
 			view.rep = { name = if nat then nat.name else port.country, value = state.rep[port.country] or 0, bonus = S.Trade.repBonus(state), tariff = S.Trade.tariffRate(state) }
 		end
-		view.gear = { slots = D.Gear.SLOTS, list = {} }
+		view.gear = { slots = D.Gear.SLOTS, list = {}, itemBox = state.gear.itemBox }
 		for _, g in D.Gear.Items do
 			table.insert(view.gear.list, {
 				id = g.id, name = g.name, price = g.price, summary = g.summary, minFame = g.minFame,

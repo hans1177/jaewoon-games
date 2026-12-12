@@ -227,7 +227,7 @@ return function(D, S)
 		if run.cardAcquisitionId then
 			if not S.Quest.cardGroundRoute(state, run.cardAcquisitionId, site.id) or siteBaseBlockReason(state, site)
 				or cardId ~= run.cardId or type(stage) ~= "number" or stage < 1 or stage > math.clamp(site.days, 1, 3)
-				or stage ~= math.floor(stage) then return false, "카드 항로의 현장 기록이 달라요" end
+				or stage ~= math.floor(stage :: number) then return false, "카드 항로의 현장 기록이 달라요" end
 			if stage == run.stage then return true, "" end
 			if stage ~= run.stage + 1 or os.clock() - run.started < stage * 3 then
 				return false, "앞 구역을 먼저 완료하세요"
@@ -236,7 +236,7 @@ return function(D, S)
 			return true, ""
 		end
 		if siteBlockReason(state, site) then return false, "탐험 기록을 확인할 수 없어요" end
-		if type(stage) ~= "number" or stage ~= math.floor(stage) or stage < 1
+		if type(stage) ~= "number" or stage ~= math.floor(stage :: number) or stage < 1
 			or stage > math.clamp(site.days, 1, 3)
 			or type(cardId) ~= "string" or not table.find(site.pool, cardId)
 			or state.discovered[cardId] or cardBlockReason(state, D.Cards.ById[cardId]) then

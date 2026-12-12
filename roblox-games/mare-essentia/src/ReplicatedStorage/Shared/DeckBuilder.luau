@@ -29,6 +29,7 @@ local VAULT_GROUPS = {
 	{ key = "lane", title = "배치 줄", options = { { "", "전체" }, { "melee", "전열" }, { "ranged", "후열" } } },
 }
 local PAGE = 24
+local OWNERSHIP = { { "all", "전체" }, { "owned", "보유" }, { "missing", "미보유" } }
 
 local function newFilter()
 	return { culture = "", kind = "", lane = "" }
@@ -212,6 +213,7 @@ end
 function DeckBuilder.build(parent, ctx)
 	local CB, BC = ctx.CB, ctx.BC
 	local selections = { collection = newFilter(), deck = newFilter() }
+	local vaultOwnership = "all"
 	local selectedTab = ctx.initialTab or "hub"
 	local auxView, replaceSeat, comboOnly
 	local renderCollection, filterOpen, layoutPicker
@@ -294,7 +296,7 @@ function DeckBuilder.build(parent, ctx)
 	bl.Parent = bottom
 	local practicePanel
 	local management
-	local tavernBtn = button(bottom, "카드 상자·보상", Color3.fromRGB(176, 136, 52), 16, function() ctx.act("CardTavern") end)
+	local tavernBtn = button(bottom, "물품 상자·보상", Color3.fromRGB(176, 136, 52), 16, function() ctx.act("CardTavern") end)
 	tavernBtn.LayoutOrder = 6
 	bl.SortOrder = Enum.SortOrder.LayoutOrder
 
@@ -983,10 +985,26 @@ function DeckBuilder.build(parent, ctx)
 	local function laneOf(d)
 		return if d and d.row and not d.special then BC.lane(d) else nil
 	end
-	local function availableLeader(id)
-		local fac = BC.Factions[ctx.getBook().faction or ""]
-		return fac and fac.leaders and table.find(fac.leaders, id) ~= nil
+	local function availableLeader(id, book)
+		local fac = BC.Factions[book.faction or ""]
+		if fac and fac.leaders then return table.find(fac.leaders, id) ~= nil end
+		-- Without a faction, the battle builder uses this fallback leader; no faction-only leaders are unlocked.
+		return not fac and id == "draw"
 	end
+	local leaderRegion = {}
+	for _, fac in BC.Factions do
+		local prefix = BC.cardRegionPrefix(fac.roster[1] or "")
+		for _, id in fac.leaders or {} do
+			if prefix then
+				if leaderRegion[id] == nil then leaderRegion[id] = prefix
+				elseif leaderRegion[id] ~= prefix then leaderRegion[id] = false end
+			end
+		end
+	end
+	local leaderIds = {}
+	for id in BC.Leaders do table.insert(leaderIds, id) end
+	table.sort(leaderIds, function(a, b) return BC.Leaders[a].name < BC.Leaders[b].name end)
+	local battleOnly = { boss_kraken = true, boss_serpent = true, boss_siren = true }
 	local function battleCatalogCard(d)
 		return d and not d.knowledge and not d.archiveOnly
 	end
@@ -997,7 +1015,7 @@ function DeckBuilder.build(parent, ctx)
 		local fac = BC.Factions[book.faction or ""]
 		local own = CB.continentOf((fac and fac.roster[1]) or "")
 		local continent = CB.continentOf(id)
-		return battleCatalogCard(d) and owned > used and used < (d.maxCopies or CB.MAX_COPIES)
+		return battleCatalogCard(d) and not battleOnly[id] and owned > used and used < (d.maxCopies or CB.MAX_COPIES)
 			and (not continent or not own or continent == own or continent == "lost")
 	end
 	local function candidate(id, seat, current)
@@ -1076,6 +1094,37 @@ function DeckBuilder.build(parent, ctx)
 	filterButton.ZIndex = 4
 	captionAboveArt(filterButton, buttonArt(filterButton, "ui_button_gold"))
 
+	local ownershipStrip = Instance.new("Frame")
+	ownershipStrip.Name, ownershipStrip.BackgroundTransparency = "VaultOwnershipFilter", 1
+	ownershipStrip.ZIndex, ownershipStrip.Parent = 4, left
+	local ownershipFlow = Instance.new("UIListLayout")
+	ownershipFlow.FillDirection, ownershipFlow.HorizontalFlex = Enum.FillDirection.Horizontal, Enum.UIFlexAlignment.Fill
+	ownershipFlow.SortOrder, ownershipFlow.Padding, ownershipFlow.Parent = Enum.SortOrder.LayoutOrder, UDim.new(0, 5), ownershipStrip
+	local ownershipControls = {}
+	local function paintOwnership()
+		for key, option in ownershipControls do
+			local active = vaultOwnership == key
+			local id = ctx.AssetIds[if active then "CardArt/ui_frame_tab_on" else "CardArt/ui_frame_tab_off"]
+			if id and option.art then option.art.Image = "rbxassetid://" .. tostring(id)
+			else option.button.BackgroundColor3 = if active then ADD else PANEL2 end
+		end
+	end
+	for i, option in OWNERSHIP do
+		local key, label = option[1], option[2]
+		local b = button(ownershipStrip, label, PANEL2, 14, function()
+			if vaultOwnership == key then return end
+			vaultOwnership = key
+			gridScroll.CanvasPosition = Vector2.zero
+			paintOwnership()
+			renderCollection()
+		end)
+		b.Name, b.ZIndex, b.LayoutOrder = "VaultOwnership_" .. key, 5, i
+		b.Size = UDim2.new(0, 0, 1, 0)
+		local base = buttonArt(b, "ui_frame_tab_off")
+		captionAboveArt(b, base)
+		ownershipControls[key] = { button = b, art = base }
+	end
+	paintOwnership()
 	local filterShade = Instance.new("TextButton")
 	filterShade.Name, filterShade.Text = "CardFilterBackdrop", ""
 	filterShade.BackgroundColor3, filterShade.BackgroundTransparency = Color3.fromRGB(0, 0, 0), 0.37
@@ -1342,8 +1391,15 @@ function DeckBuilder.build(parent, ctx)
 		filterButton.Position = if formation then UDim2.new(1, -95, 0, 4) else UDim2.fromOffset(11, 4)
 		filterButton.Size = UDim2.fromOffset(84, 42)
 		search.Position, search.Size = UDim2.fromOffset(104, 5), UDim2.new(0.43, -27, 0, 40)
-		if viewport.X < 650 then search.Size = UDim2.new(1, -115, 0, 40) end
-		local gridTop = if formation or vault and not crew then 53 else 4
+		local stackedOwnership = viewport.X < 570
+		ownershipStrip.Visible = vault and not crew
+		if stackedOwnership then
+			search.Size = UDim2.new(1, -115, 0, 40)
+			ownershipStrip.Position, ownershipStrip.Size = UDim2.fromOffset(11, 52), UDim2.fromOffset(math.max(65, math.min(247, viewport.X - 22)), 35)
+		else
+			ownershipStrip.Position, ownershipStrip.Size = UDim2.new(1, -247, 0, 6), UDim2.fromOffset(235, 40)
+		end
+		local gridTop = if vault and not crew and stackedOwnership then 93 elseif formation or vault and not crew then 53 else 4
 		gridScroll.Position, gridScroll.Size = UDim2.fromOffset(8, gridTop), UDim2.new(1, -16, 1, -gridTop - 7)
 		gridScroll.Visible, extra.Visible = (vault and not crew) or formation, crew
 		extra.Position, extra.Size = gridScroll.Position, gridScroll.Size
@@ -1377,22 +1433,61 @@ function DeckBuilder.build(parent, ctx)
 	body:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutPicker)
 	right:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutPicker)
 
-	local function createPaintedTile(host, name, painting, culture, tier, power, copies)
+	-- Paginated result tiles bind sheet URIs only when visible or just beyond the viewport.
+	-- Opening a single detail always loads that card's sheet directly in CardGallery.
+	local lazyGreyFaces = setmetatable({}, { __mode = "k" })
+	local lazyBindScheduled = false
+	local function scheduleGrayBindings()
+		if lazyBindScheduled then return end
+		lazyBindScheduled = true
+		task.defer(function()
+			lazyBindScheduled = false
+			if selectedTab ~= "collection" or not gridScroll.Parent or not gridScroll.Visible then return end
+			local actual = gridScroll.AbsoluteWindowSize.Y
+			if actual <= 1 then return end
+			local extra = math.clamp(actual * 0.25, 24, 112)
+			local low, high = gridScroll.AbsolutePosition.Y - extra, gridScroll.AbsolutePosition.Y + actual + extra
+			for face in lazyGreyFaces do
+				if face.Parent and face.AbsoluteSize.Y > 1 and face.AbsolutePosition.Y + face.AbsoluteSize.Y >= low and face.AbsolutePosition.Y <= high then
+					for _, layer in face:GetChildren() do
+						if layer:IsA("ImageLabel") then
+							local uri = layer:GetAttribute("MareGrayscaleAssetUri")
+							if type(uri) == "string" and layer.Image == "" then layer.Image = uri end
+						end
+					end
+					lazyGreyFaces[face] = nil
+				end
+			end
+		end)
+	end
+	gridScroll:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(scheduleGrayBindings)
+	gl:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(scheduleGrayBindings)
+
+	local function createPaintedTile(host, name, painting, culture, tier, power, copies, mono)
 		local tile = Instance.new("Frame")
 		tile.BackgroundTransparency, tile.Parent = 1, host
 		local face = button(tile, "", CardTheme.inset, 14, nil)
 		face.Name = "OriginalCardFace"
 		face.Size, face.ClipsDescendants = UDim2.new(1, 0, 1, -38), true
-		local art = CardTheme.addOriginalFace(face, ctx.AssetIds, painting, culture, tier, power, 2)
-		if not painting then
-			local pending = text(face, "원화 준비 중", 13, INK, true)
-			pending.Size, pending.ZIndex = UDim2.fromScale(1, 1), 6
+		local art
+		if mono then
+			face.BackgroundColor3 = Color3.fromRGB(29, 29, 29)
+			local edge = face:FindFirstChildOfClass("UIStroke")
+			if edge then edge.Color = Color3.fromRGB(161, 161, 161) end
+			art = CardTheme.addMonochromeFace(face, ctx.AssetIds, mono.kind, mono.id, mono.source, culture, power, 2, true)
+			lazyGreyFaces[face] = true
+		else
+			art = CardTheme.addOriginalFace(face, ctx.AssetIds, painting, culture, tier, power, 2)
+			if not painting then
+				local pending = text(face, "원화 준비 중", 13, INK, true)
+				pending.Size, pending.ZIndex = UDim2.fromScale(1, 1), 6
+			end
 		end
-		local titleLabel = text(tile, name, 16, INK, true)
+		local titleLabel = text(tile, name, 16, if mono then Color3.fromRGB(230, 230, 230) else INK, true)
 		titleLabel.Position, titleLabel.Size = UDim2.new(0, 1, 1, -37), UDim2.new(1, -2, 0, 20)
 		titleLabel.TextTruncate, titleLabel.TextWrapped = Enum.TextTruncate.AtEnd, false
 		if copies then
-			local qty = text(tile, copies, 13, GOLD, false)
+			local qty = text(tile, copies, 13, if mono then Color3.fromRGB(192, 192, 192) else GOLD, false)
 			qty.Position, qty.Size = UDim2.new(0, 0, 1, -17), UDim2.new(1, 0, 0, 16)
 		end
 		return tile, face, art
@@ -1400,22 +1495,26 @@ function DeckBuilder.build(parent, ctx)
 	local function makeTile(entry, index)
 		local id, leader = entry.id, entry.leader
 		local book, d = ctx.getBook(), entry.def
-		local leaderFac = BC.Factions[book.faction or ""]
-		local culture = if leader then BC.cardRegionPrefix(leaderFac and leaderFac.roster[1] or "") else BC.cardRegionPrefix(id)
+		local culture = entry.culture
 		local sourceKey = if leader then (ctx.leaderArtKey and ctx.leaderArtKey(id) or "CardArt/leader_" .. id) else ctx.artKey(d)
 		local artId = ctx.AssetIds[sourceKey]
-		local copies = if leader then "지도자" else "보유 " .. tostring(book.owned[id] or 0)
-		local power = if leader then nil else CardTheme.displayedPower(BC, book, id, d)
-		local tile, face, art = createPaintedTile(gridScroll, d.name, artId, culture, if leader then nil else book.tier[id] or 1, power, copies)
+		local stateText = if battleOnly[id] then "전투 전용" elseif not entry.owned then "미보유"
+			elseif leader then "지도자 · 사용 가능" else "보유 " .. tostring(book.owned[id] or 0)
+		local power = if leader or d.special then nil elseif entry.owned then CardTheme.displayedPower(BC, book, id, d) else d.power
+		local mono = if entry.owned then nil else { kind = if leader then "leader" elseif d.special then "tactic" else "unit", id = id, source = sourceKey }
+		local tile, face, art = createPaintedTile(gridScroll, d.name, artId, culture, if leader or mono then nil else book.tier[id] or 1, power, stateText, mono)
 		tile.LayoutOrder = index
 		if selectedTab == "deck" and not leader then
-			editorDrag.bind(face, { pool = true, id = id }, art.Image)
+			editorDrag.bind(face, { pool = true, id = id }, if art then art.Image else "")
 		end
 		face.Activated:Connect(function()
 			if editorDrag.suppresses(face) then return end
 			Sfx.play("sfx_ui_select", 0.5, 1, "sfx_click")
 			if leader then
-				Gallery.showDetail(ctx.galleryCtx, id, true, { leader = { def = d, culture = culture } })
+				Gallery.showDetail(ctx.galleryCtx, id, true, { leader = { def = d, culture = culture },
+					presentation = { unowned = not entry.owned, status = stateText } })
+			elseif not entry.owned then
+				Gallery.showDetail(ctx.galleryCtx, id, true, { presentation = { unowned = true, status = stateText } })
 			elseif selectedTab == "deck" then
 				local target = replaceSeat
 				local valid = candidate(id, target) ~= nil
@@ -1444,6 +1543,7 @@ function DeckBuilder.build(parent, ctx)
 		rendered, rendering = limit, false
 	end
 	gridScroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+		scheduleGrayBindings()
 		if gridScroll.Visible and rendered < #entries and gridScroll.CanvasPosition.Y + gridScroll.AbsoluteWindowSize.Y >= gridScroll.AbsoluteCanvasSize.Y - 120 then
 			appendPage()
 		end
@@ -1463,20 +1563,22 @@ function DeckBuilder.build(parent, ctx)
 		local f = selections[selectedTab]
 		local query = if selectedTab == "collection" then string.lower((vaultQuery:match("^%s*(.-)%s*$") or "")) else ""
 		local inDeck = selectedTab == "deck"
-		local function add(id, d, leader, region)
+		local function add(id, d, leader, region, owned)
 			if not d or not d.name then return end
 			local kind = if leader then "leader" elseif d.special then "tactic" else "unit"
 			if f.kind ~= "" and f.kind ~= kind or f.culture ~= "" and f.culture ~= region
 				or f.lane ~= "" and f.lane ~= laneOf(d) then return end
+			if not inDeck and ((vaultOwnership == "owned" and not owned) or (vaultOwnership == "missing" and owned)) then return end
 			if query ~= "" and not string.find(string.lower(d.name), query, 1, true)
 				and not string.find(string.lower(d.nameEn or ""), query, 1, true) then return end
-			table.insert(entries, { id = id, def = d, leader = leader })
+			table.insert(entries, { id = id, def = d, leader = leader, culture = region, owned = owned })
 		end
 		local current = if inDeck then wantIds() else nil
 		for _, id in ctx.catalog do
 			local d = CB.def(id)
 			local opening = comboOnly and BC.PracticeOpening[book.faction]
-			if battleCatalogCard(d) and (not comboOnly or opening and table.find(opening, id)) and (book.owned[id] or 0) > 0 then
+			local owned = not battleOnly[id] and (book.owned[id] or 0) > 0
+			if battleCatalogCard(d) and (not comboOnly or opening and table.find(opening, id)) and (not inDeck or owned) then
 				local eligible = not inDeck
 				if inDeck and canPick(id) then
 					eligible = candidate(id, replaceSeat, current) ~= nil
@@ -1486,15 +1588,22 @@ function DeckBuilder.build(parent, ctx)
 						end
 					end
 				end
-				if eligible then add(id, d, false, BC.cardRegionPrefix(id)) end
+				if eligible then add(id, d, false, BC.cardRegionPrefix(id), owned) end
 			end
 		end
-		local fac = BC.Factions[book.faction or ""]
-		if not inDeck and not comboOnly and fac and fac.leaders then
-			local prefix = BC.cardRegionPrefix(fac.roster[1] or "")
-			for _, id in fac.leaders do if availableLeader(id) then add(id, BC.Leaders[id], true, prefix) end end
+		if not inDeck and not comboOnly then
+			for _, id in leaderIds do
+				add(id, BC.Leaders[id], true, leaderRegion[id] or nil, availableLeader(id, book))
+			end
+			if vaultOwnership == "all" then
+				for i, entry in entries do entry.rank = i end
+				table.sort(entries, function(x, y)
+					if x.owned ~= y.owned then return x.owned end
+					return x.rank < y.rank
+				end)
+			end
 		end
-		emptyGrid.Text = if query ~= "" then "검색 결과 없음" elseif inDeck then "편성 가능한 보유 카드 없음" else "해당하는 보유 카드 없음"
+		emptyGrid.Text = if query ~= "" then "검색 결과 없음" elseif inDeck then "편성 가능한 보유 카드 없음" else "해당하는 카드 없음"
 		emptyGrid.Visible = #entries == 0
 		local rowHeight = math.max(1, gl.CellSize.Y.Offset + gl.CellPadding.Y.Offset)
 		local widthFit = math.max(1, math.floor(gridScroll.AbsoluteWindowSize.X / math.max(1, gl.CellSize.X.Offset + gl.CellPadding.X.Offset)))
@@ -1502,6 +1611,7 @@ function DeckBuilder.build(parent, ctx)
 		for i = 1, desired do makeTile(entries[i], i) end
 		rendered, rendering = desired, false
 		gridScroll.CanvasPosition = oldPos
+		scheduleGrayBindings()
 	end
 	local queryGeneration = 0
 	search:GetPropertyChangedSignal("Text"):Connect(function()
@@ -1603,8 +1713,12 @@ function DeckBuilder.build(parent, ctx)
 		for _, id in ctx.catalog do
 			if battleCatalogCard(CB.def(id)) then
 				total += 1
-				if (book.owned[id] or 0) > 0 then have += 1 end
+				if not battleOnly[id] and (book.owned[id] or 0) > 0 then have += 1 end
 			end
+		end
+		for _, id in leaderIds do
+			total += 1
+			if availableLeader(id, book) then have += 1 end
 		end
 		collectionCount.Text = string.format("보유 %d / %d", have, total)
 		local cost, limit = CB.deckCost(ids), CB.provisionLimit(book.faction, book.leader)

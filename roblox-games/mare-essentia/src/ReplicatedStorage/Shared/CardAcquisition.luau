@@ -51,14 +51,14 @@ local fullPath = { "Voyage", "Cargo", "Ground", "Naval", "Duel" }
 local landProof = { "Voyage", "Cargo", "Ground" }
 local seaProof = { "Voyage", "Cargo", "Naval" }
 A.Targets = {}
-function A.steps(route) return route.steps or fullPath end
+function A.steps(route: any): { string } return route.steps or fullPath end
 function A.step(route, step)
 	local index = table.find(A.steps(route), step)
 	return if index then index - 1 else nil
 end
 
 -- The eligible table is the real released faction roster only. Opponent/loan and legacy-only definitions never enter it.
-function A.buildTargets(bc, cb)
+function A.buildTargets(bc: any, cb: any): { [string]: any }
 	local used = {}
 	for _, route in A.Challenges do used[route.reward] = true end
 	for _, id in cb.BOSS_CARD do used[id] = true end

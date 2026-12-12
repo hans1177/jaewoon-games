@@ -828,7 +828,7 @@ do
 end
 
 -- [대륙 카드 획득] 일반 퀘스트·서막 자동 지급에 섞지 않는 현지 도전.
-local CardAcquisition = require(script.Parent.CardAcquisition)
+local CardAcquisition = require(script.Parent.CardAcquisition) :: any
 for _, route in CardAcquisition.Challenges do
 	local region = route.region
 	table.insert(Quests, {
@@ -844,9 +844,10 @@ for _, q in Quests do
 	ById[q.id] = q
 end
 -- Card-centre goals reuse the persisted ById contract without flooding the ordinary journal, offers or auto payouts.
-local NativeBoard = require(script.Parent.BoardingCards)
-local NativeBook = require(script.Parent.CardBook)
-for _, route in CardAcquisition.buildTargets(NativeBoard, NativeBook) do
+local NativeBoard = require(script.Parent.BoardingCards) :: any
+local NativeBook = require(script.Parent.CardBook) :: any
+local targetRoutes: { [string]: any } = CardAcquisition.buildTargets(NativeBoard,NativeBook)
+for _, route in targetRoutes do
 	ById[route.id] = {
 		id = route.id, name = route.name, summary = "카드 획득 목표 항로",
 		kind = "duel_leader", amount = #CardAcquisition.steps(route), portId = route.port,

@@ -725,6 +725,8 @@ local function onInvoke(player, action, payload)
 	elseif action == "CardTavern" and success and fieldRunId then
 		-- 새 결제 응답에만 토큰이 있다. 저장된 상자 다시 열기/중복 주문에는 연출하지 않는다.
 		response.cardBoxOpenedToken = fieldRunId
+	elseif action == "GearBoxOpen" and success and fieldRunId then
+		response.itemBoxOpenedToken = fieldRunId
 	end
 	return response
 end

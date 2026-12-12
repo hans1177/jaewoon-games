@@ -1,6 +1,11 @@
 --!nonstrict
 -- A standalone card centre. Both tabs receive authoritative data from the existing game.
 local A = require(script.Parent.CardAcquisition)
+local Module = {}
+-- UI host supplies Roblox constructors; the shared module remains loadable by the existing standalone checks.
+function Module.using(runtime: any)
+local Instance, Color3, Enum = runtime.Instance, runtime.Color3, runtime.Enum
+local UDim, UDim2, Vector2, task = runtime.UDim, runtime.UDim2, runtime.Vector2, runtime.task
 local Window = {}
 local INK, PALE = Color3.fromRGB(238, 224, 189), Color3.fromRGB(174, 163, 141)
 local BACK, PANEL = Color3.fromRGB(26, 31, 34), Color3.fromRGB(36, 43, 46)
@@ -436,3 +441,5 @@ function Window.mount(root, ctx)
 end
 
 return Window
+end
+return Module
