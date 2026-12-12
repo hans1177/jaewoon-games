@@ -525,10 +525,10 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 					and not descendant:FindFirstChildWhichIsA("FaceControls", true) then
 					descendant.TextureID = ""
 				end
+				descendant.Color = skin
 				if resident then
 					descendant.Transparency, descendant.LocalTransparencyModifier = 0, 0
 				end
-				descendant.Color = skin
 				descendant.Material = Enum.Material.SmoothPlastic
 			elseif string.find(n, "Hand") then
 				-- 손: 기사·도적은 가죽 장갑, 나머지는 맨손
@@ -2406,7 +2406,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				local hairStyle = model:GetAttribute("NpcHairStyle")
 				if assetName == cultureHair and sharedCultureHairStyle then hairStyle = sharedCultureHairStyle end
 				local crownY = if hairStyle == "bun" then 0.79 elseif hairStyle == "long" then 0.67 else 0.65
-				hairOffsetY = math.min(crownY - ext.Y * 0.5 / target.Size.Y, 0.44 + ext.Y * 0.5 / target.Size.Y)
+				hairOffsetY = crownY - ext.Y * 0.5 / target.Size.Y
+					hairOffsetY = math.min(hairOffsetY, 0.44 + ext.Y * 0.5 / target.Size.Y)
 				-- [짧은 머리 얼굴 간섭] 눈높이까지 내려온 넓은 머리만 제한적으로 뒤로 이동한다.
 				-- 긴 머리·쪽머리·수염은 원본 위치를 유지하고 정수리 높이는 바꾸지 않는다.
 				if hairStyle == "short" and crownY - ext.Y / target.Size.Y < 0.20 then
@@ -2662,7 +2663,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 								surface.Color = surface.Color:Lerp(linen:Lerp(Color3.new(1, 1, 1), 0.70), 0.78)
 							end
 						end
-					elseif detailAllowed and baseSlot == "outfit_boot" and typeof(npcTrouserTint) == "Color3"
+					elseif detailAllowed and assetName == "outfit_boot" and typeof(npcTrouserTint) == "Color3"
 						and paleOutfitSurface then
 						-- [흰 장화 복구] 수입 시 기본 흰색으로 떨어진 가죽에만 바지색 기반 어두운 가죽톤을 입힌다.
 						-- 버클·리벳·금속 장식, 컬러맵 원본은 교체하지 않고 보조 색상만 조절한다.
@@ -2776,7 +2777,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					-- 아머의 천 안감과 단추를 뒤섞지 않고 기존 모델을 그대로 사용한다.
 					if npcOutfit and (baseSlot == "outfit_vest" or baseSlot == "outfit_coat"
 						or baseSlot == "outfit_guard" or baseSlot == "outfit_apron" or baseSlot == "outfit_sash"
-						or baseSlot == "outfit_stole" or baseSlot == "outfit_cuff")
+						or assetName == "outfit_stole" or assetName == "outfit_cuff")
 						and (part.Material == Enum.Material.SmoothPlastic or part.Material == Enum.Material.Plastic) then
 						local trim = part.Name:lower()
 						if not trim:find("button", 1, true) and not trim:find("buckle", 1, true)
@@ -2813,7 +2814,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					end
 					-- [무텍스처 장화] 흰색 무채색 가죽은 본래 장화색으로 확실히 복원한다.
 					-- 정상 착색된 원본 가죽·금속·기존 개인별 바지 염색은 유지한다.
-					if npcOutfit and baseSlot == "outfit_boot" and part.Material == Enum.Material.Leather
+					if npcOutfit and assetName == "outfit_boot" and part.Material == Enum.Material.Leather
 						and typeof(npcTrouserTint) == "Color3" then
 						local bright = part.Color.R > 0.76 and part.Color.G > 0.75 and part.Color.B > 0.73
 							and math.max(part.Color.R, part.Color.G, part.Color.B)
