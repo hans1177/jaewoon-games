@@ -1,19 +1,19 @@
 {
-  "runId": "48991866110",
+  "runId": "48993197611",
   "kind": "deep",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "2827d9e44768f999384a776a8dcb8be1d1b0223a",
+  "sourceRevision": "ca8c14cc7e9f17e2aca52ff77c664681e1fa4535",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-48991866110",
+    "name": "studio-frames-48993197611",
     "retentionDays": 1,
-    "runId": "48991866110"
+    "runId": "48993197611"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "cc0b327134e1bae28a7929173d7d522ade17bb7b",
+  "mainShaAtArchive": "29acd1a530957e1e6dcddc6316309e091f47025b",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
@@ -27,7 +27,7 @@
     "abortedEarly": true
   },
   "errors": [
-    "step6:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:36: QA_TITLE_TARGET_MISSING:① 출발할 나라:프랑스 | text"
+    "step6:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] : sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:36: QA_TITLE_TARGET_MISSING:출발할 나라:프랑스 | text"
   ],
   "compositeErrors": {
     "groups": [
@@ -49,7 +49,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "2827d9e44768f999384a776a8dcb8be1d1b0223a",
+    "sourceRevision": "ca8c14cc7e9f17e2aca52ff77c664681e1fa4535",
     "exactScript": true,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -9659,7 +9659,7 @@
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48991866110"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48993197611"
     }
   ],
   "screenshotFrameAudit": {

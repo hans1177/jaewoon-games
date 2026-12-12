@@ -1,5 +1,5 @@
 {
- "sourceRevision": "2827d9e44768f999384a776a8dcb8be1d1b0223a",
+ "sourceRevision": "ca8c14cc7e9f17e2aca52ff77c664681e1fa4535",
  "log": [
   {
    "step": 1,
@@ -23,7 +23,7 @@
   }
  ],
  "errors": [
-  "step6:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:36: QA_TITLE_TARGET_MISSING:① 출발할 나라:프랑스 | text"
+  "step6:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] : sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:36: QA_TITLE_TARGET_MISSING:출발할 나라:프랑스 | text"
  ],
  "stepFailures": [
   {
@@ -31,7 +31,7 @@
    "type": "click_from_luau",
    "context": "Client",
    "signature": "QA_TITLE_TARGET_MISSING",
-   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:36: QA_TITLE_TARGET_MISSING:① 출발할 나라:프랑스 | text",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:36: QA_TITLE_TARGET_MISSING:출발할 나라:프랑스 | text",
    "nextScreenshot": null,
    "continuation": "ABORT_REQUIRED"
   }
@@ -40,37 +40,37 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 28001
+   "elapsedMs": 28016
   },
   {
    "step": 1,
    "type": "capture",
-   "elapsedMs": 3031
+   "elapsedMs": 2040
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 361
+   "elapsedMs": 317
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 350
+   "elapsedMs": 316
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 366
+   "elapsedMs": 300
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 404
+   "elapsedMs": 402
   },
   {
    "step": 6,
    "type": "click_from_luau",
-   "elapsedMs": 8196
+   "elapsedMs": 8066
   }
  ],
  "consoleCapture": {
@@ -117,7 +117,7 @@
  "abortDiagnostics": {
   "step": 6,
   "type": "click_from_luau",
-  "elapsedMs": 7414,
+  "elapsedMs": 6665,
   "context": "Client",
   "lastScreenshot": "c00_start",
   "lastClick": null,
@@ -135,60 +135,60 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-14384",
-  "sourceRevision": "2827d9e44768f999384a776a8dcb8be1d1b0223a",
-  "startedAt": "2026-12-12T15:33:38.286Z",
-  "endedAt": "2026-12-12T15:34:19.725Z",
-  "durationSeconds": 41.4,
+  "recordingId": "studio-window-14116",
+  "sourceRevision": "ca8c14cc7e9f17e2aca52ff77c664681e1fa4535",
+  "startedAt": "2026-12-12T15:46:02.749Z",
+  "endedAt": "2026-12-12T15:46:42.947Z",
+  "durationSeconds": 40.5,
   "width": 1280,
   "height": 680,
   "codec": "h264",
   "frameRate": "20/1",
-  "bytes": 1183956,
-  "sha256": "71f4fd3b880ff2717eec9631fa7a9a3f9d1ac2ffddd948c521315858eea96536",
+  "bytes": 1136889,
+  "sha256": "146d4c7e95b8ad5826cd941b5e854d2d6366d4e49a4d64699640ff0b25804e33",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.729
+    "seconds": 0.741
    },
    {
     "step": 1,
     "type": "capture",
     "name": "c00_start",
-    "seconds": 28.73
+    "seconds": 28.757
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 31.761
+    "seconds": 30.797
    },
    {
     "step": 3,
     "type": "luau",
     "name": "",
-    "seconds": 32.122
+    "seconds": 31.114
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 32.472
+    "seconds": 31.43
    },
    {
     "step": 5,
     "type": "wait",
     "name": "",
-    "seconds": 32.838
+    "seconds": 31.73
    },
    {
     "step": 6,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 33.242
+    "seconds": 32.132
    }
   ],
   "backend": "studio-window-only",
