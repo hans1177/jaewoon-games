@@ -144,10 +144,14 @@ local FieldScene = {}
 -- [실물 장비] 주인공/동료/적이 같은 검증된 Relics 메시를 공유한다. 오른손 무기, 왼손 실제 방패.
 function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset: string?, masteryRank: number?)
 	if not character or not weapon then return end
-	local prev = character:FindFirstChild("FieldWeapon") or character:FindFirstChild("FieldSword")
-	if prev then prev:Destroy() end
-	local previousShield = character:FindFirstChild("FieldShield")
-	if previousShield then previousShield:Destroy() end
+	-- 지연 로드나 재장착 시 기존 장비가 두 겹으로 남지 않게 한다.
+	for _, previous in character:GetChildren() do
+		if previous.Name == "FieldWeapon" or previous.Name == "FieldSword" or previous.Name == "FieldShield" then
+			previous:Destroy()
+		end
+	end
+	-- 이미 파괴된 적 방패는 실물 자산 도착 이벤트로 되살리지 않는다.
+	if character:GetAttribute("EnemyWeaponId") and character:GetAttribute("FieldShieldBroken") then shieldModel = nil end
 	local visualGrade = Weapons.masteryVisualGrade(masteryRank)
 	character:SetAttribute("WeaponMasteryVisualGrade", visualGrade)
 	character:SetAttribute("WeaponMasteryDecorationCount", 0)
@@ -174,6 +178,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 		table.insert(items, { modelName = shieldModel, hand = leftHand, shield = true })
 	end
 	local complete = true
+	local enemyWeapon = character:GetAttribute("EnemyWeaponId") ~= nil
 	for _, item in items do
 		local modelName = item.modelName
 		local hand = item.hand
@@ -227,7 +232,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					local woodTone = color.R > color.G * 1.2 and color.G > color.B * 1.15 and color.R < 0.65
 					local brassTone = color.R > 0.45 and color.R > color.B * 1.35 and color.G > color.B * 1.1
 					local edge = name:find("blade", 1, true) or name:find("edge", 1, true)
-						or name:find("sword", 1, true) or name:find("cutlass", 1, true)
+						or (not enemyWeapon and (name:find("sword", 1, true) or name:find("cutlass", 1, true)))
 					local iron = name:find("barrel", 1, true) or name:find("lock", 1, true)
 						or name:find("hammer", 1, true) or name:find("muzzle", 1, true)
 						or name:find("axehead", 1, true) or name:find("bolt", 1, true)
@@ -241,6 +246,9 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					local family = weapon.family
 					-- 역할 불명 개량 통합 메시는 원본을 유지한다. 확인된 분리 부위만 복원한다.
 					local knownRole = handle or shaft or stock or edge or iron or guard or stringPart
+					-- 몬스터의 통합 메시와 이미 지정된 원본 표면은 전체를 한 소재로 덮지 않는다.
+					if enemyWeapon and (not knownRole or (bp.Material ~= Enum.Material.Plastic
+						and bp.Material ~= Enum.Material.SmoothPlastic)) then continue end
 					if tpl == concept and not knownRole then continue end
 					local material, tint, reflectance
 					if item.throwable and thrownAsset == "stone" then
@@ -265,11 +273,11 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 						end
 					elseif stringPart then
 						material, tint, reflectance = Enum.Material.Fabric, Color3.fromRGB(186, 167, 131), 0
-					elseif shaft or stock or (woodTone and not guard and not iron) then
+					elseif shaft or stock or (woodTone and not guard and not iron and (not enemyWeapon or (not edge and not handle))) then
 						material, tint, reflectance = Enum.Material.Wood, Color3.fromRGB(116, 84, 52), 0
 					elseif handle then
 						material, tint, reflectance = Enum.Material.Leather, Color3.fromRGB(77, 55, 38), 0
-					elseif guard or (brassTone and not stock and not edge) then
+					elseif guard or (brassTone and not stock and not edge and (not enemyWeapon or not iron)) then
 						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(142, 121, 80), 0.032
 					elseif edge then
 						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(172, 182, 187), 0.055
@@ -288,6 +296,13 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					local chroma = light - math.min(bp.Color.R, bp.Color.G, bp.Color.B)
 					local influence = if light >= 0.35 and chroma <= 0.10 and knownRole then 1
 						elseif light > 0.74 and chroma < 0.12 then 0.58 else 0.08
+					-- 적 무기도 승인 원본의 실제 채색을 우선한다. 분리 메시의 수입 기본색만 복원한다.
+					if enemyWeapon then
+						local importGray = math.abs(color.R - 163 / 255) <= 1 / 255
+							and math.abs(color.G - 162 / 255) <= 1 / 255
+							and math.abs(color.B - 165 / 255) <= 1 / 255
+						influence = if importGray then 1 else 0
+					end
 					bp.Color = bp.Color:Lerp(tint, influence)
 				end
 				-- [숙련 외형] 원본 PBR/텍스처가 없는 분리 금속 장식에만 청동/황동 색조를 반영한다.
@@ -4935,11 +4950,13 @@ function FieldScene.start(opts)
 			elseif throwAsset == "bomb" then "bombard"
 			elseif weapon.id == "ship_pistol" or weapon.id == "cutlass" then (if styleN % 2 == 0 then "pirate_female" else "pirate")
 			elseif ac.kind == "shield" then "knight"
-			elseif style[2] == "Barbarian" then "brute"
-			elseif style[2] == "Rogue_Hooded" then "rogue"
 			elseif ac.kind == "archer" then "ranger"
-			else "pirate"
-		local mobHat = if not isBoss and (mobProfile == "pirate" or mobProfile == "pirate_female") then "tricorn" else nil
+			elseif style[2] == "Barbarian" then "brute"
+			elseif style[2] == "Knight" then "knight"
+			else "rogue"
+		-- 기존 실제 해적 무장에만 삼각모를 사용하고 등장 시대를 지킨다.
+		local mobHat = if not isBoss and (mobProfile == "pirate" or mobProfile == "pirate_female")
+			and type(opts.year) == "number" and opts.year >= 1680 and opts.year < 1800 then "tricorn" else nil
 		-- [생성 중단 보호] 공식 R15 로딩이 지연되는 동안 철수해도 콜백 오류가 전파되지 않는다.
 		local mobFloor = workspace:Raycast(Vector3.new(pos.X, ORIGIN.Y + 100, pos.Z), Vector3.new(0, -140, 0), groundRay)
 		if mobFloor then pos = Vector3.new(pos.X, mobFloor.Position.Y, pos.Z) end
@@ -9250,11 +9267,13 @@ function FieldScene.start(opts)
 	-- [실물 무기·방패 지연 로드] 실제 메시가 뒤늦게 도착하면 해당 장비가 필요한 배우만 갱신한다.
 	do -- [Luau 지역변수 한도] 지연 로드 자산 참조가 화면 전체 레지스터를 점유하지 않게 정리
 		local assetLibrary = ReplicatedStorage:FindFirstChild("MareAssets")
-		local relicGroup = assetLibrary and assetLibrary:FindFirstChild("Relics")
-		if relicGroup then
+		for _, groupName in { "Relics", "Town" } do
+			local relicGroup = assetLibrary and assetLibrary:FindFirstChild(groupName)
+			if not relicGroup then continue end
 			table.insert(conns, relicGroup.ChildAdded:Connect(function(asset)
-				if not asset:IsA("Model") or not (string.match(asset.Name, "^weapon%-") or string.match(asset.Name, "^shield%-") or asset.Name == "pot")
-					or not AssetIds["Relics/" .. asset.Name] then return end
+				local relevant = if groupName == "Town" then asset.Name == "rock-small"
+					else string.match(asset.Name, "^weapon%-") or string.match(asset.Name, "^shield%-") or asset.Name == "pot"
+				if not asset:IsA("Model") or not relevant or not AssetIds[groupName .. "/" .. asset.Name] then return end
 				task.defer(function()
 					local deadline = os.clock() + 5
 					while asset.Parent == relicGroup and not asset:FindFirstChildWhichIsA("BasePart", true)
@@ -9263,7 +9282,7 @@ function FieldScene.start(opts)
 					end
 					if finished or not folder.Parent or not asset:FindFirstChildWhichIsA("BasePart", true) then return end
 					local character = player.Character
-					if character and character:GetAttribute("WeaponVisualSource") == "asset_pending" then
+					if groupName == "Relics" and character and character:GetAttribute("WeaponVisualSource") == "asset_pending" then
 						local id = character:GetAttribute("EquippedWeaponId")
 						local shieldName = character:GetAttribute("EquippedShieldModel")
 						if type(id) == "string" then
@@ -9281,7 +9300,8 @@ function FieldScene.start(opts)
 							if type(id) == "string" then
 								local weapon = Weapons.get(id)
 								if weapon.model == asset.Name or (weapon.model and weapon.model .. "-concept" == asset.Name) or shieldName == asset.Name
-									or (asset.Name == "pot" and thrownName == "jar") or (asset.Name == "weapon-bomb" and thrownName == "bomb") then
+									or (asset.Name == "pot" and thrownName == "jar") or (asset.Name == "weapon-bomb" and thrownName == "bomb")
+									or (groupName == "Town" and asset.Name == "rock-small" and thrownName == "stone") then
 									FieldScene.equipFieldWeapon(characterModel, weapon, if shieldName ~= "" then shieldName else nil,
 										if thrownName ~= "" then thrownName else nil)
 								end
@@ -9298,10 +9318,19 @@ function FieldScene.start(opts)
 			table.insert(conns, peopleGroup.ChildAdded:Connect(function(asset)
 				if not asset:IsA("Model") or not AssetIds["People/" .. asset.Name] then return end
 				task.defer(function()
-					if finished or not folder.Parent then return end
+					-- 기존 무기 도착 처리와 같은 시간 한도 안에서 실제 메시가 준비될 때 장착한다.
+					local deadline = os.clock() + 5
+					while asset.Parent == peopleGroup and not asset:FindFirstChildWhichIsA("BasePart", true)
+						and os.clock() < deadline and not finished do
+						task.wait(0.1)
+					end
+					if finished or not folder.Parent or asset.Parent ~= peopleGroup
+						or not asset:FindFirstChildWhichIsA("BasePart", true) then return end
 					for _, enemy in enemies do
-						if enemy.model.Parent and enemy.model:GetAttribute("MobAppearanceState") ~= "ready"
-							and enemy.model:GetAttribute("MobAssetProfile") then
+						local missing = enemy.model:GetAttribute("OutfitMissing")
+						if enemy.model.Parent and not enemy.ac.dead and enemy.model:GetAttribute("MobAppearanceState") ~= "ready"
+							and enemy.model:GetAttribute("MobAssetProfile")
+							and type(missing) == "string" and string.find("," .. missing, "," .. asset.Name .. ":", 1, true) then
 							Pose.applyRegisteredMobOutfit(enemy.model)
 						end
 					end
