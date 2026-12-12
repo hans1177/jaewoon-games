@@ -298,6 +298,28 @@ return function(D, S)
 		return true
 	end
 
+	local function cardGoalOffer(state,quest)
+		if not quest or not quest.cardAcquisitionGoal or state.quests.done[quest.id] then return false,"이미 끝났거나 존재하지 않는 목표예요" end
+		local ok,reason=visible(state,quest)
+		if not ok then return false,reason end
+		local book=state.cardbook
+		if book and book.owned and (book.owned[quest.battleCardRewardId] or 0)>0 then return false,"이미 보유한 카드예요" end
+		for otherId in state.quests.active do
+			local other=D.Quests.ById[otherId]
+			if otherId~=quest.id and other and other.cardAcquisitionGoal then return false,"진행 중인 카드 목표를 먼저 마치세요" end
+		end
+		return true
+	end
+
+	function handlers.TrackCardStory(state,p)
+		local def=type(p)=="table" and type(p.questId)=="string" and D.Quests.ById[p.questId]
+		if not def or not def.cardAcquisitionGoal or state.quests.done[def.id] then return false,"지정할 수 없는 카드 목표예요" end
+		local book=state.cardbook
+		if book and book.owned and (book.owned[def.battleCardRewardId] or 0)>0 then return false,"이미 보유한 카드예요" end
+		state.quests.cardTarget=def.id
+		return true,"이야기 목표를 지정했어요"
+	end
+
 	function handlers.Accept(state, p)
 		local quest = type(p.questId) == "string" and D.Quests.ById[p.questId]
 		if not quest then
@@ -312,16 +334,14 @@ return function(D, S)
 			return false, "이미 진행 중이에요"
 		end
 		if quest.cardAcquisitionGoal then
-			if (S.Cardbook.get(state).owned[quest.battleCardRewardId] or 0) > 0 then return false, "이미 보유한 카드예요" end
-			for id in state.quests.active do
-				local active = D.Quests.ById[id]
-				if active and active.cardAcquisitionGoal then return false, "진행 중인 카드 목표를 먼저 마치세요" end
-			end
+			local allowedGoal,reasonGoal=cardGoalOffer(state,quest)
+			if not allowedGoal then return false,reasonGoal end
 		end
 		if countActive(state) >= MAX_ACTIVE then
 			return false, string.format("동시에 %d개까지만 받을 수 있어요", MAX_ACTIVE)
 		end
 		acceptRecord(state, quest)
+		if quest.cardAcquisitionGoal then state.quests.cardTarget=quest.id end
 		if quest.starterGiver then
 			local hook = D.Quests.Story(quest)
 			state._scenes = state._scenes or {}
@@ -740,7 +760,7 @@ return function(D, S)
 		return D.Quests.CardAcquisition.recordStep(route,active,"Duel")
 	end
 
-	return { handlers = handlers, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
+	return { handlers = handlers, cardGoalOffer=cardGoalOffer, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
 		recordCardVoyage = recordCardVoyage, cardGroundRoute = cardGroundRoute, recordCardGround = recordCardGround,
 		cardNavalRoute = cardNavalRoute, recordCardNaval = recordCardNaval, storyOf = storyOf, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny, confirmFirstStation = confirmFirstStation }
 end

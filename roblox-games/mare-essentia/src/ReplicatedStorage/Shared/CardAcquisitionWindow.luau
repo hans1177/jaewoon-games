@@ -203,11 +203,16 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 				caption, actionFn = "보상 받기", function() ctx.onRouteAction("Claim", row, i) end
 			elseif stage == "Voyage" then
 				if not active then
-					if row.goal and row.owned > 0 then details.Text = "이미 보유한 카드예요"
-					elseif here ~= route.port then go(route.port)
-					elseif row.questStatus == "available" then
-						caption, actionFn = "항구 의뢰 보기", function() ctx.onPortRequest(row.questId,row.region,i) end
-					else status.Text = "시작 국가 서막 필요" end
+					local a=view.cardAcquisition
+					if row.goal and row.owned>0 then details.Text="이미 보유한 카드예요"
+					elseif row.goal and a and a.tracked~=row.questId then
+						caption,actionFn="목표로 지정",function() ctx.onTrackGoal(row.questId,row.region,i) end
+					elseif here~=route.port then go(route.port)
+					elseif row.questStatus=="available" then
+						caption,actionFn="항구 의뢰 보기",function() ctx.onPortRequest(row.questId,row.region,i) end
+					else
+						status.Text=(a and a.gates and a.gates[row.questId]) or "시작 국가 서막 필요"
+					end
 				elseif here == route.port then go(route.relay)
 				else go(route.port) end
 			elseif stage == "Duel" then

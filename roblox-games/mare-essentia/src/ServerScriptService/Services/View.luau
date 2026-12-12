@@ -808,11 +808,19 @@ return function(D, S)
 		view.quests = { active = {}, available = {}, doneCount = 0, otherPortDeliver = 0, done = {} }
 		local goals = {}
 		local clues,storyRewards,portStories,storyGates={}, {}, {}, {}
-		view.cardAcquisition = {goals=goals,clues=clues,rewards=storyRewards,portStories=portStories,gates=storyGates,prologue=state.quests.done["pr_" .. tostring(state.nationId) .. "_4"]==true}
+		local tracked=state.quests.cardTarget
+		view.cardAcquisition = {goals=goals,clues=clues,rewards=storyRewards,portStories=portStories,gates=storyGates,tracked=tracked,prologue=state.quests.done["pr_" .. tostring(state.nationId) .. "_4"]==true}
 		for _, quest in D.Quests.Quests do
 			if quest.discoveryClue then clues[quest.id]=S.Quest.discoveryClueMet(state,quest) end
-			if quest.portId==port.id and D.Quests.CardAcquisition.isPortRequest(quest) and not quest.cardAcquisitionGoal then
-				local allow,reason=S.Quest.visible(state,quest)
+			if quest.portId==port.id and D.Quests.CardAcquisition.isPortRequest(quest)
+				and (not quest.cardAcquisitionGoal or quest.id==tracked or state.quests.active[quest.id]) then
+				local allow,reason
+				if quest.cardAcquisitionGoal then
+					allow,reason=S.Quest.cardGoalOffer(state,quest)
+					if not state.quests.active[quest.id] and not state.quests.done[quest.id] then
+						goals[quest.id]={status=if allow then "available" else "locked",progress=0,reason=reason}
+					end
+				else allow,reason=S.Quest.visible(state,quest) end
 				local status=if state.quests.done[quest.id] then "done" elseif state.quests.active[quest.id] then "active" elseif allow then "available" else "locked"
 				if status=="active" or status=="available" then
 					table.insert(portStories,{id=quest.id,name=quest.name,speaker=quest.speaker,status=status})

@@ -4125,6 +4125,15 @@ function H.openCardAcquisition(region, node, tab, questId, boxSource, eventId, e
 			H.call("ReportKnowledge",{scholarId="port_report",cardId=id})
 			H.openCardAcquisition(storyRegion,selectedNode,nil,previous)
 		end,
+		onTrackGoal=function(id,storyRegion,selectedNode)
+			local def=quests.ById[id]
+			if busy or not def or not def.cardAcquisitionGoal then return end
+			local result=H.call("TrackCardStory",{questId=id})
+			if result and result.ok then
+				close()
+				H.openCardAcquisition(storyRegion,selectedNode,nil,id,nil,nil,true)
+			end
+		end,
 		onPortRequest=function(id,storyRegion,selectedNode)
 			local q=quests.ById[id]
 			if not rules.isPortRequest(q) or q.portId~=view.player.portId then return end
@@ -8181,18 +8190,10 @@ function RENDERERS.harbor()
 	end
 	if page == "overview" then
 		local quests=require(Shared:WaitForChild("Quests"))
-		local rules=quests.CardAcquisition
 		local eligible=table.clone((view.cardAcquisition and view.cardAcquisition.portStories) or {})
 		local focus=H.harborStoryFocus
 		if focus then
 			local target=quests.ById[focus.id]
-			if target and target.portId==view.player.portId and target.cardAcquisitionGoal then
-				local status=rules.questStatus(view,target.id,target)
-				local have=view.cardbook and (view.cardbook.owned[target.battleCardRewardId] or 0)>0
-				if status=="active" or (status=="available" and not have) then
-					table.insert(eligible,{id=target.id,name=target.name,status=status})
-				end
-			end
 			if not target or target.portId~=view.player.portId then focus=nil; H.harborStoryFocus=nil end
 		end
 		if #eligible>0 then
