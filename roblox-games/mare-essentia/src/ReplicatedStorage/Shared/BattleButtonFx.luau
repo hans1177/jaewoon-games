@@ -60,4 +60,92 @@ function Fx.attach(button, accent)
 	end)
 end
 
+-- Shared state marker. Status is explicit even when the player cannot distinguish the colors.
+function Fx.state(button, state, caption, ratio, top)
+	if not button then return end
+	if button:GetAttribute("CombatButtonState") ~= state then button:SetAttribute("CombatButtonState", state) end
+	local badge = button:FindFirstChild("CombatStateBadge")
+	if not badge then
+		badge = Instance.new("TextLabel")
+		badge.Name = "CombatStateBadge"
+		badge.AnchorPoint = Vector2.new(0.5, if top then 0 else 1)
+		badge.Position = if top then UDim2.new(0.5, 0, 0, if type(top) == "number" then top else 4) else UDim2.new(0.5, 0, 1, -3)
+		badge.Size = UDim2.new(0.92, 0, 0, 15)
+		badge.BorderSizePixel = 0
+		badge.Font = Enum.Font.GothamBold
+		badge.TextSize = 10
+		badge.TextTruncate = Enum.TextTruncate.AtEnd
+		badge.ZIndex = button.ZIndex + 12
+		badge.Parent = button
+		Instance.new("UICorner", badge).CornerRadius = UDim.new(0, 5)
+		local bar = Instance.new("Frame")
+		bar.Name = "Fill"
+		bar.AnchorPoint = Vector2.new(0, 1)
+		bar.Position = UDim2.fromScale(0, 1)
+		bar.BorderSizePixel = 0
+		bar.ZIndex = badge.ZIndex + 1
+		bar.Parent = badge
+	end
+	local ready = state == "ready"
+	local charge = state == "charging"
+	local active = state == "active"
+	local tint = if ready then Color3.fromRGB(137, 255, 186) elseif charge then Color3.fromRGB(255, 218, 126)
+		elseif active then Color3.fromRGB(156, 232, 255) else Color3.fromRGB(228, 219, 222)
+	local bg = if ready then Color3.fromRGB(15, 60, 44) elseif charge then Color3.fromRGB(75, 47, 17)
+		elseif active then Color3.fromRGB(16, 60, 77) else Color3.fromRGB(51, 36, 41)
+	local outline = button:FindFirstChild("CombatStateOutline")
+	if not outline then
+		outline = Instance.new("UIStroke")
+		outline.Name = "CombatStateOutline"
+		outline.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		outline.Thickness = 2.5
+		outline.Parent = button
+	end
+	if outline.Color ~= tint then outline.Color = tint end
+	local outlineAlpha = if ready or charge or active then 0.06 else 0.52
+	if outline.Transparency ~= outlineAlpha then outline.Transparency = outlineAlpha end
+	if badge.TextColor3 ~= tint then badge.TextColor3 = tint end
+	if badge.BackgroundColor3 ~= bg then badge.BackgroundColor3 = bg end
+	if badge.Text ~= caption then badge.Text = caption end
+	local fill = badge:FindFirstChild("Fill")
+	local size = UDim2.new(math.clamp(ratio or 0, 0, 1), 0, 0, 2)
+	if fill.Size ~= size then fill.Size = size end
+	if fill.BackgroundColor3 ~= tint then fill.BackgroundColor3 = tint end
+	local fillVisible = ratio ~= nil and not ready
+	if fill.Visible ~= fillVisible then fill.Visible = fillVisible end
+end
+
+-- Four reusable sparks, fired only on an accepted action; no world particles or extra hit logic.
+function Fx.burst(button, tint)
+	if not button or not button.Parent then return end
+	local sparks = button:FindFirstChild("CombatActionSparks")
+	if not sparks then
+		sparks = Instance.new("Frame")
+		sparks.Name = "CombatActionSparks"
+		sparks.BackgroundTransparency = 1
+		sparks.Size = UDim2.fromScale(1, 1)
+		sparks.ZIndex = button.ZIndex + 14
+		sparks.Parent = button
+		for i = 1, 4 do
+			local dot = Instance.new("Frame")
+			dot.Name = tostring(i)
+			dot.AnchorPoint = Vector2.new(0.5, 0.5)
+			dot.Size, dot.Rotation, dot.BorderSizePixel = UDim2.fromOffset(4, 4), 45, 0
+			dot.ZIndex = sparks.ZIndex + 1
+			dot.Parent = sparks
+		end
+	end
+	local reduced = GuiService.ReducedMotionEnabled
+	for _, dot in sparks:GetChildren() do
+		local a = math.rad(25 + tonumber(dot.Name) * 90)
+		local x, y = math.cos(a), math.sin(a)
+		dot.Position = UDim2.fromScale(0.5 + x * 0.24, 0.5 + y * 0.24)
+		dot.BackgroundColor3 = tint or Color3.fromRGB(255, 224, 142)
+		dot.BackgroundTransparency = 0.05
+		local goal = { BackgroundTransparency = 1 }
+		if not reduced then goal.Position = UDim2.fromScale(0.5 + x * 0.49, 0.5 + y * 0.49) end
+		TweenService:Create(dot, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), goal):Play()
+	end
+end
+
 return Fx

@@ -21,6 +21,27 @@ local BossDefs = require(script.Parent:WaitForChild("Bosses"))
 local SeaAreas = require(script.Parent:WaitForChild("SeaAreas"))
 
 local NavalBattle = {}
+NavalBattle.ButtonFx = require(script.Parent:WaitForChild("BattleButtonFx"))
+
+-- A shared shape with the field: primary, near defense/maneuver, special, then outer utility.
+function NavalBattle.combatSlot(viewport, mobile, slot)
+	local compact = mobile and (viewport.X < 520 or viewport.X <= viewport.Y)
+	local short = mobile and not compact and viewport.Y < 330
+	local size = if compact then MobileUI.AttackCompact elseif short then 60 elseif mobile then MobileUI.AttackNormal else 82
+	local x, y = if compact then -112 elseif short then -60 elseif mobile then -66 else -88,
+		if compact then -64 elseif short then -58 elseif mobile then -74 else -88
+	local r = size + 12
+	local dx = math.round(r * math.sqrt(3) / 2)
+	if slot == 1 then
+		x, y = if compact then x + dx + 5 else x, y - (if compact then math.round(r * 0.5) else r)
+	elseif slot == 2 then
+		x, y = x + (if compact then dx else -dx), y - math.round(r * 1.5)
+	elseif slot == 3 then
+		x, y = if compact then x else x - 2 * dx, y - (if compact then 2 * r else r)
+	end
+	return x, y, compact, short
+end
+
 
 local ORIGIN = Vector3.new(6000, 0, 0)
 
@@ -2184,14 +2205,12 @@ function NavalBattle.play(opts)
 		return b
 	end
 	local steerDir, throttle = 0, 1
-	-- [지상 무기교체 버튼 동규격] 가속은 셋 중 가장 작은 보조 버튼이다.
 	local speedBtn
 	do
-		local compact = MOBILE_VFX and (battleViewport.X < 520 or battleViewport.X <= battleViewport.Y)
-		local size = if compact then MobileUI.AuxCompact elseif MOBILE_VFX then MobileUI.AuxNormal else 60
-		local right = if thumbLandscape then -24 - MobileUI.AttackNormal - MobileUI.Gap * 2 else -24
-		speedBtn = mkBtn("가속", UDim2.new(1, right, 1, -24),
-			UDim2.fromOffset(size, size), Vector2.new(1, 1), "Menu/naval_speed")
+		local x, y, compact, short = NavalBattle.combatSlot(battleViewport, MOBILE_VFX, 3)
+		local size = if compact then MobileUI.AuxCompact elseif short then 44 elseif MOBILE_VFX then MobileUI.AuxNormal else 60
+		speedBtn = mkBtn("가속", UDim2.new(1, x, 1, y), UDim2.fromOffset(size, size), Vector2.new(0.5, 0.5), "Menu/naval_speed")
+		if not opts.cardOnly then NavalBattle.ButtonFx.state(speedBtn, "ready", "사용 가능", nil, true) end
 	end
 	speedBtn.TextSize = 12
 	speedBtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
@@ -2303,24 +2322,9 @@ function NavalBattle.play(opts)
 			meName.TextTruncate = Enum.TextTruncate.AtEnd
 		end
 	end
-	-- [가로폰 엄지 조작] 큰 포격은 오른쪽 아래, 특화는 안쪽 위, 가속은 안쪽 아래.
-	-- 기존 버튼 규격과 입력은 그대로 두고 세 버튼의 이동 거리와 오터치를 줄인다.
 	for i, sk in SKILLS do
-		if thumbLandscape then
-			local attack, special, aux = MobileUI.AttackNormal, MobileUI.DodgeNormal, MobileUI.AuxNormal
-			local gap = MobileUI.Gap * 2
-			sk.x = if i == 1 then -24 - attack / 2 else -24 - attack - gap - special / 2
-			sk.y = if i == 1 then -24 - attack / 2 else -24 - aux - gap - special / 2
-		elseif battleViewport.X < 480 then
-			-- [세로 폰 우측 열] 기술 2개를 가속 위로 쌓아 왼쪽 조타와 겹치지 않게 한다.
-			sk.x = -72
-			sk.y = if i == 1 then -218 else -140
-		else
-			local n = #SKILLS
-			local ang = math.rad(if n == 1 then 135 else 120 + (i - 1) * (55 / (n - 1)))
-			sk.x = -48 + math.floor(math.cos(ang) * 92)
-			sk.y = -48 - math.floor(math.sin(ang) * 92)
-		end
+		local slot = if i == 1 then 0 elseif sk.id == "evade" or sk.id == "dash" then 1 else 2
+		sk.x, sk.y = NavalBattle.combatSlot(battleViewport, MOBILE_VFX, slot)
 	end
 	local skillPop = function(_text, _color) end -- popText 가 만들어진 뒤 연결된다
 	local skillFx = function(_id, _dur) end -- FX 가 만들어진 뒤 연결된다
@@ -2354,6 +2358,7 @@ function NavalBattle.play(opts)
 		skillUntil[sk.id] = now + sk.dur
 		gui:SetAttribute("NavalSkillResult", sk.id .. ":ok")
 		gui:SetAttribute("NavalSkillsUsed", (gui:GetAttribute("NavalSkillsUsed") or 0) + 1)
+		NavalBattle.ButtonFx.burst(skillBtn[sk.id], sk.col)
 		skillPop(sk.text .. " · " .. (sk.cue or "발동") .. "!", sk.col)
 		skillFx(sk.id, sk.dur)
 		if sk.id == "rapid" or sk.id == "fire" then
@@ -2375,9 +2380,12 @@ function NavalBattle.play(opts)
 	for _, sk in SKILLS do
 		-- [지상 조작과 동규격] 포 사격=공격, 함선 특화=회피. 기존 위치/키 입력/사거리·쿨타임은 그대로.
 		local compact = MOBILE_VFX and (battleViewport.X < 520 or battleViewport.X <= battleViewport.Y)
+		local short = MOBILE_VFX and not compact and battleViewport.Y < 330
 		local actionSize = if sk.id == "fire" then
-			(if compact then MobileUI.AttackCompact elseif MOBILE_VFX then MobileUI.AttackNormal else 82)
-			else (if compact then MobileUI.DodgeCompact elseif MOBILE_VFX then MobileUI.DodgeNormal else 70)
+			(if compact then MobileUI.AttackCompact elseif short then 60 elseif MOBILE_VFX then MobileUI.AttackNormal else 82)
+			elseif sk.id == "evade" or sk.id == "dash" then
+				(if compact then MobileUI.DodgeCompact elseif short then 52 elseif MOBILE_VFX then MobileUI.DodgeNormal else 70)
+			else (if compact then MobileUI.AuxCompact elseif short then 44 elseif MOBILE_VFX then MobileUI.AuxNormal else 60)
 		-- [해상 아이콘] 승인된 기존 그림으로 함선별 기술을 구별한다. 원화가 없으면 기존 글자 버튼을 유지한다.
 		local iconKey = if sk.id == "fire" then "Menu/naval_fire"
 			elseif sk.id == "dash" then "Menu/chart_anchor"
@@ -2567,6 +2575,7 @@ function NavalBattle.play(opts)
 				{ BackgroundTransparency = 1 }):Play()
 		end
 		speedBtn.Text = if throttle >= 1 then "가속" elseif throttle > 0.4 then "순항" else "정지"
+		NavalBattle.ButtonFx.burst(speedBtn, Color3.fromRGB(154, 222, 252))
 		local caption = speedBtn:FindFirstChild("NavalButtonCaption")
 		if caption and caption:IsA("TextLabel") then caption.Text = speedBtn.Text end
 		local art = speedBtn:FindFirstChild("NavalButtonArtwork")
@@ -8207,6 +8216,21 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local active = now < skillUntil[sk.id]
 			local ready = left <= 0
 			local ratio = math.clamp(left / math.max(sk.cd, 0.1), 0, 1)
+			if not opts.cardOnly then
+				local inset = if compactReload and sk.id == "fire" then 18 else 4
+				if phase ~= "duel" or opts.card then NavalBattle.ButtonFx.state(b, "locked", "사용 불가", nil, inset)
+				elseif active then NavalBattle.ButtonFx.state(b, "active", "사용 중", nil, inset)
+				elseif not ready then NavalBattle.ButtonFx.state(b, "cooldown", "재사용 대기", 1 - ratio, inset)
+				elseif sk.id == "fire" then
+					local target = foe.pos - me.pos
+					local heading = Vector3.new(math.cos(me.theta), 0, math.sin(me.theta))
+					if target.Magnitude >= cannon.range or target.Magnitude < 0.1 then
+						NavalBattle.ButtonFx.state(b, "locked", "거리 밖", nil, inset)
+					elseif math.abs(heading:Cross(target.Unit).Y) <= 0.5 then
+						NavalBattle.ButtonFx.state(b, "locked", "선측 맞추기", nil, inset)
+					else NavalBattle.ButtonFx.state(b, "ready", "포격 가능", nil, inset) end
+				else NavalBattle.ButtonFx.state(b, "ready", "사용 가능", nil, inset) end
+			end
 			local art = b:FindFirstChild("NavalButtonArtwork")
 			local shade = b:FindFirstChild("NavalCooldownShade")
 			if shade then
