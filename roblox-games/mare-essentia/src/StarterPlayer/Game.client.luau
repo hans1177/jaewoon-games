@@ -16941,6 +16941,33 @@ do
 			label.AutomaticSize, label.TextXAlignment, label.TextYAlignment = Enum.AutomaticSize.None, Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
 			return label
 		end
+		-- Local feedback only: one replaceable burst per arena, no scoring side effects.
+		local function haggleBurst(parent, position, tint, caption, count)
+			if not parent.Parent then return end
+			local previous = parent:FindFirstChild("HaggleFeedback")
+			if previous then previous:Destroy() end
+			local fx = mkBox(parent, position, UDim2.fromOffset(0, 0), tint, 1)
+			fx.Name, fx.ZIndex = "HaggleFeedback", 18
+			local message = resultLabel(fx, caption, 22, UDim2.fromOffset(-92, -14), UDim2.fromOffset(184, 28), tint)
+			message.ZIndex = 20
+			message.TextStrokeColor3 = Color3.fromRGB(23, 17, 24)
+			message.TextStrokeTransparency = 0.20
+			if not reduced then
+				for i = 1, count do
+					local angle = 2 * math.pi * i / count
+					local spark = mkBox(fx, UDim2.new(), UDim2.fromOffset(5, 5), tint)
+					spark.ZIndex = 19
+					corner(spark, 2)
+					TS:Create(spark, TweenInfo.new(0.37, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+						Position = UDim2.fromOffset(math.cos(angle) * 44, math.sin(angle) * 34),
+						BackgroundTransparency = 1,
+					}):Play()
+				end
+				TS:Create(message, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+					{Position = UDim2.fromOffset(-92, -33)}):Play()
+			end
+			task.delay(0.55, function() if fx.Parent then fx:Destroy() end end)
+		end
 		local function finish(payload)
 			if finished or not g.Parent then return end
 			finished = true
@@ -17101,8 +17128,10 @@ do
 						lever.Text = if data.grade > 0 then "판정 성공" else "정가 유지"
 						line.BackgroundColor3 = if data.grade > 0 then Color3.fromRGB(116, 224, 163) else tone
 						stroke(window, line.BackgroundColor3, 2)
+						haggleBurst(cabinet, UDim2.fromScale(0.5, 0.48), line.BackgroundColor3,
+							if data.grade > 0 then tostring(data.grade) .. "% 할인" else "정가 유지", if data.grade > 0 then 7 else 0)
 						Sfx.play("sfx_contract_stamp", 0.52)
-						task.delay(if reduced then 0.12 else 0.45, function() finish({}) end)
+						task.delay(if reduced then 0.24 else 0.48, function() finish({}) end)
 					end
 				end
 			end, true)
@@ -17468,9 +17497,14 @@ do
 						sentHeld = value
 						if serverState.caught > oldCaught then
 							captured = serverState.caught
-							Sfx.play("sfx_card_coin", 0.55, 1.16)
+							local milestone = captured == 3 or captured == 5 or captured == 7
+							haggleBurst(arena, UDim2.fromScale(0.73, 0.68), Color3.fromRGB(157, 249, 191),
+								if captured == 7 then "상자 가득!" elseif milestone then "할인 단계 달성!" else "상자에 담았다!", if milestone then 8 else 5)
+							Sfx.play("sfx_contract_stamp", 0.40, 0.94 + captured * 0.04)
+							if milestone then Sfx.play("sfx_bell", 0.32, 1 + captured * 0.05) end
 						elseif serverState.missed > oldMissed then
-							Sfx.play("sfx_error", 0.35)
+							haggleBurst(arena, UDim2.fromScale(0.73, 0.68), Color3.fromRGB(242, 168, 127), "놓쳤다", 0)
+							Sfx.play("sfx_error", 0.26)
 						end
 					end
 				end)
@@ -17596,7 +17630,15 @@ do
 					score += if grade == "perfect" then 1 else 0.8
 					result.Text = if grade == "perfect" then "완벽!  " .. combo .. " 연속" else "성공!  " .. combo .. " 연속"
 					result.TextColor3 = if grade == "perfect" then Color3.fromRGB(255, 224, 144) else Color3.fromRGB(150, 242, 197)
-					Sfx.play(if grade == "perfect" then "sfx_card_coin" else "sfx_click", 0.45, if grade == "perfect" then 1.15 else 1)
+					local milestone = combo % 5 == 0
+					local accent = if milestone then Color3.fromRGB(255, 217, 125) else result.TextColor3
+					if milestone or grade == "perfect" then
+						haggleBurst(board, UDim2.fromScale((lane - 0.5) / 3, 0.70), accent,
+							if milestone then tostring(combo) .. " 콤보!" else "PERFECT", if milestone then 8 else 4)
+					end
+					Sfx.play(if grade == "perfect" then "sfx_card_coin" else "sfx_click", 0.42,
+						(if grade == "perfect" then 1.10 else 0.94) + math.min(combo, 20) * 0.012)
+					if milestone then Sfx.play("sfx_bell", 0.35, 1.1 + math.min(combo, 30) * 0.008) end
 					if not reduced then
 						local btn = buttons[lane]
 						btn.BackgroundColor3 = colors[lane]:Lerp(Color3.new(1, 1, 1), 0.4)
