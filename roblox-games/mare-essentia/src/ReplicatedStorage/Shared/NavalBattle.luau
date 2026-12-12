@@ -5258,9 +5258,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							if not caption then continue end
 							local mark = label(playedCard, caption, 10, Color3.fromRGB(255, 243, 221), true)
 							mark.Name = tag[1]
-							mark.BackgroundColor3 = if tag[1] == "CardStatus" then Color3.fromRGB(88, 56, 74)
-								elseif chain then Color3.fromRGB(65, 56, 88) else Color3.fromRGB(53, 53, 45)
-							mark.BackgroundTransparency = 0.10
+							mark.BackgroundTransparency = 1
+							mark.TextStrokeTransparency = 0.48
 							mark.TextScaled = true
 							mark.ZIndex = 11
 							if CardSymbols.apply(mark, caption, true) then
@@ -5277,7 +5276,6 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							mark.Size = UDim2.fromScale(width, 0.19)
 							mark.Position = UDim2.fromScale(0.03 + (index - 1) * (width + 0.028), 0.47)
 							playedCard.PlayedCardIdentity.Visible = false
-							frameEdge(mark, Color3.fromRGB(203, 173, 118), 3)
 						end
 					end
 					playedCard.Activated:Connect(function()
@@ -5407,11 +5405,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					mark.AnchorPoint = Vector2.new(1, 1)
 					mark.Position = UDim2.fromScale(0.97, 0.68)
 					mark.Size = UDim2.fromScale(0.58, 0.22)
-					mark.BackgroundColor3 = Color3.fromRGB(32, 24, 18)
-					mark.BackgroundTransparency = 0.15
+					mark.BackgroundTransparency = 1
+					mark.TextStrokeTransparency = 0.48
 					mark.TextScaled = true
 					mark.ZIndex = 9
-					frameEdge(mark, brass, 3)
 					if not CardSymbols.apply(mark, ability, true) then mark:Destroy() end
 				end
 				local power = label(b, if c.special then "◆" else tostring(c.power or ""), 13, ink, true)
