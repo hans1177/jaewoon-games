@@ -29,6 +29,8 @@ export type Quest = {
 	cardAcquisitionRegion: string?,
 	cardAcquisitionGoal: boolean?,
 	discoveryClue: {cardId: string, siteId: string}?,
+	storyEventAfter: string?, -- 실제 도시 장면 선택 기록에서 열리는 의뢰
+	fieldGuard: string?, -- 해당 이야기에서만 사용되는 기존 현장 두목 외형
 	storyAfter: string?, -- 추가로 연결한 장; 이미 받은 기존 의뢰는 소급 잠그지 않음
 	strand: string?, -- 스토리 갈래: main(서막) | companion(동료) | history(역사) | person(인물)
 	story: string?, -- 왜 이 일을 하는가 (이야기)
@@ -75,6 +77,11 @@ local Quests: { Quest } = {
 	{ id = "q_willow_medicine", name = "약방의 의학 검증", summary = "버드나무 껍질 의학 연구 기록을 확보", kind = "discover_card", cardId = "med_willow_bark", after = "q_willow_notes",
 		amount = 1, strand = "person", story = "의학에 밝은 동료나 약초원 지식을 바탕으로 약방의 기록을 완성한다. 카드에 적힌 전통적 사용은 현대 의학적 효과와 구별하고, 추후 학자에게 보고해 지식을 발전시킨다.",
 		rewardCoins = 450, rewardFame = 20, rewardCareer = "adventure", rewardXp = 90 },
+	{ id = "q_lost_chart_house", name = "재 아래 집의 서재", kind = "discover_card", portId = "naples", exploreSite = "pompeii_ruins",
+		cardId = "site_pompeii", discoveryClue = {cardId="min_vesuvius",siteId="vesuvius_slopes"}, storyEventAfter="lc_3", fieldGuard="boss_g16",
+		summary="잃어버린 해도 · 폼페이 발굴지의 서재를 확인", story="비탈에서 주운 돌과 같은 색 재가 서재 입구에 흩어져 있었다. 화산재 거상이 발굴대장을 가로막고 있다. 배보다 먼저 세 조각의 주인이 누구였는지 묻고 싶어졌다.",
+		problem="화산재 거상이 지도 조각이 나온 집 서재의 기록을 막는다.", result="발굴대장과 벽화를 대조한다. 조각이 나온 집을 발굴 책임자 앞에서 가리킬 수 있게 된다.",
+		speaker="발굴 책임자", strand="history", amount=1, rewardCoins=0, rewardFame=0, rewardXp=0 },
 	{ id = "q_first_trade", name = "첫 납품", summary = "양모 5개를 암스테르담에 납품", kind = "deliver",
 		goodId = "wool", portId = "amsterdam", amount = 5, rewardCoins = 150, rewardFame = 5, rewardCareer = "trade", rewardXp = 40 },
 	{ id = "q_spices", name = "향신료 주문", summary = "향신료 5개를 런던에 납품", kind = "deliver",

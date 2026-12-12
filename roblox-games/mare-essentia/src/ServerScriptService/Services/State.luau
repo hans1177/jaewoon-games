@@ -755,6 +755,7 @@ return function(D)
 			D.Quests.Kit.sanitizeStats(saved.stats, s.stats, num)
 			-- 수동 항해의 기존 기록은 자동 항해 점수와 안내 완료 상태에 사용한다.
 			local restored: any = s.stats
+			if saved.stats.lostChartVersion==2 and s.story.lc_1==1 then restored.lostChartVersion=2 end
 			local oldScores = saved.stats.manualScores
 			if type(oldScores) == "table" then
 				local scores = {}

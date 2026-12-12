@@ -318,7 +318,7 @@ function A.authoredChapters(quests: any): ({any}, {[string]:any})
 end
 
 function A.isLinkedQuest(q: any): boolean
-	return q~=nil and (q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or KNOWLEDGE_SINGLE[q.id]~=nil
+	return q~=nil and (q.id=="q_lost_chart_house" or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or KNOWLEDGE_SINGLE[q.id]~=nil
 		or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId]~=nil) or q.id=="q_first_discovery") == true
 end
 
@@ -343,6 +343,7 @@ function A.resolveLink(quests: any, view: any, kind: string, id: string)
 	if kind=="quest" then
 		local q=quests.ById[id]
 		if not A.isLinkedQuest(q) then return nil end
+		if id=="q_lost_chart_house" then return {kind=kind,id=id,region="europe",arc="lost-chart"} end
 		if A.mainChapterOf(q) then return {kind=kind,id=id,region="campaign"} end
 		local route=A.ByQuest[id]
 		if route then return {kind=kind,id=id,region=route.displayRegion or route.region} end
@@ -433,7 +434,7 @@ function A.catalog(ctx, view)
 			elseif fixed then
 				origin, note = "quest", fixed.name
 			elseif boss then
-				origin, note = "boss", boss.name .. " 이야기의 결말 보상"
+				origin, note = "boss", boss.name .. " 이야기 · 서재 후일담"
 			elseif chance[id] then
 				origin, note = "chance", chance[id]
 			end

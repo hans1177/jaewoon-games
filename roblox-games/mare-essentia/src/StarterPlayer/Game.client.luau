@@ -4038,7 +4038,12 @@ function H.openStoryLink(kind,id,node)
 	local link=quests.CardAcquisition.resolveLink(quests,view,kind,id)
 	if not link then return false end
 	return H.openCardAcquisition(link.region,node,nil,if kind=="quest" then id else nil,nil,
-		if kind=="history" then id else nil,true)==true
+		if kind=="history" then id else link.arc,true)==true
+end
+
+function H.openLostChart(node)
+	if not (view and view.lostChartArc) then return false end
+	return H.openCardAcquisition("europe",node,nil,nil,nil,"lost-chart",true)==true
 end
 
 function H.openSeaLegend(id,stageMotion)
@@ -4118,6 +4123,22 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 		end,
 		historyArt=function(event)
 			return H.eventArtFor and H.eventArtFor(event.art or event.id,event.tag,event.title,"history")
+		end,
+		onLostChartMap=function(port,node)
+			if not PortData.Ports[port] then return end
+			close()
+			H.lostChartMap={node=node,port=port}
+			H.selectedMapPort=port
+			openTab("map",nil,nil,nil,true)
+		end,
+		onLostChartEvent=function(id,node)
+			if H.openLostChartEvent and H.openLostChartEvent(id,node) then close() end
+		end,
+		onLostChartClaim=function(id)
+			if busy or id~="q_lost_chart_house" or rules.questStatus(view,id)~="active" then return end
+			trackStory(id,false); close()
+			H.call("Claim",{questId=id})
+			H.openStoryLink("quest",id,5)
 		end,
 		onHistory=function(id)
 			if not H.openHistoryFromStory then return end
@@ -4219,12 +4240,12 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			H.cardAcquisitionQuest = id
 			openTab("quest", nil, nil, "acquisition", true)
 		end,
-		onClue = function(q,site,storyRegion)
+		onClue = function(q,site,storyRegion,selectedNode)
 			if busy or not q.discoveryClue or site.id~=q.discoveryClue.siteId or not site.unlocked or (site.left or 0)<=0 then return end
 			trackStory(q.id,true)
 			close(); closeDeck()
-			H.startField(site,nil,{id=q.id,region=storyRegion,node=1,clueStage=true})
-			if not inField then H.openCardAcquisition(storyRegion,1,nil,q.id) end
+			H.startField(site,nil,{id=q.id,region=storyRegion,node=selectedNode or 1,clueStage=true})
+			if not inField then H.openCardAcquisition(storyRegion,selectedNode or 1,nil,q.id) end
 		end,
 		onJournal = function(section, id)
 			close(); closeDeck()
@@ -7840,6 +7861,21 @@ function playStory(ev)
 		task.wait(0.3)
 		playEpilogue(m)
 	end
+end
+
+function H.openLostChartEvent(id,node)
+	if busy or inField or sceneHold or H.sceneBusy or not view or not view.lostChartArc or not view.lostChartArc.events[id] then return false end
+	local exact
+	for _, event in view.story or {} do if event.id==id then exact=event; break end end
+	if not exact then return false end
+	H.autoStoryShown=id
+	task.spawn(function()
+		local ok,err=pcall(playStory,exact)
+		if not ok then warn("[MareEssentia] 해도 장면을 열지 못했어요",err) end
+		local saved=view and view.lostChartArc and view.lostChartArc.events[id]
+		H.openLostChart(if saved and saved.done then nil else node)
+	end)
+	return true
 end
 
 -- 탭 화면 -------------------------------------------------------------------
@@ -12885,7 +12921,12 @@ function H.startField(s, acquisition, storyReturn)
 		end
 	end
 	-- [무기 숙련] 기존 서버 탐험 자격을 확인하고 이번 탐험의 정산 시작 시각을 기록한다.
-	local exactQuest
+	local exactQuest, exactClue
+	if storyReturn and storyReturn.clueStage and not acquisition then
+		local quests=require(Shared:WaitForChild("Quests"))
+		local q=quests.ById[storyReturn.id]
+		if q and q.discoveryClue and q.discoveryClue.siteId==s.id and table.find(s.observableCards or {},q.discoveryClue.cardId) then exactClue=q end
+	end
 	if storyReturn and not storyReturn.clueStage and not acquisition then
 		local quests=require(Shared:WaitForChild("Quests"))
 		local q=quests.ById[storyReturn.id]
@@ -12893,7 +12934,7 @@ function H.startField(s, acquisition, storyReturn)
 			exactQuest=q
 		end
 	end
-	local beginResult=call("FieldPracticeBegin",{siteId=s.id,cardAcquisitionId=acquisition and acquisition.id,storyQuestId=exactQuest and exactQuest.id})
+	local beginResult=call("FieldPracticeBegin",{siteId=s.id,cardAcquisitionId=acquisition and acquisition.id,storyQuestId=exactQuest and exactQuest.id,storyClueId=exactClue and exactClue.id})
 	local fieldRunId = beginResult and beginResult.fieldRunId
 	local practiceAllowed = beginResult ~= nil and beginResult.ok == true and type(fieldRunId) == "number"
 	if not practiceAllowed then
@@ -12909,7 +12950,11 @@ function H.startField(s, acquisition, storyReturn)
 	for _, site in (view and view.sites or {}) do
 		if site.id == s.id then s = site break end
 	end
-	if exactQuest then
+	if exactClue then
+		local clue=exactClue.discoveryClue
+		s=table.clone(s); s.observableCards={clue.cardId}
+		if s.fieldCheckpoint and s.fieldCheckpoint.cardId~=clue.cardId then s.fieldCheckpoint=nil end
+	elseif exactQuest then
 		local q=exactQuest
 		s=table.clone(s)
 		s.observableCards={q.cardId}
@@ -23497,9 +23542,12 @@ function RENDERERS.board()
 		add(function() return mkHeader(content, "이 항구의 이야기") end)
 		for _, ev in view.story do
 			add(function()
-				return mkRow(content, ev.title, (if ev.chapter then ev.chapter .. " · " else "") .. ev.npc, {
-					{ text = "듣기", color = COLORS.gold, onClick = function() playStory(ev) end },
-				}, 56)
+				local chart=view.lostChartArc and view.lostChartArc.events[ev.id]
+				return mkRow(content,ev.title,(if ev.chapter then ev.chapter.." · " else "")..ev.npc,{
+					{text=if chart then "이야기 보기" else "듣기",color=COLORS.gold,onClick=function()
+						if chart then H.openLostChart() else playStory(ev) end
+					end},
+				},56)
 			end)
 		end
 	end
@@ -24402,6 +24450,12 @@ function H.openFullSailingChart()
 end
 
 function RENDERERS.map()
+	if H.lostChartMap and view.lostChartArc then
+		local marker=H.lostChartMap
+		add(function() return mkRow(content,"잃어버린 해도","장부에 적힌 항로의 목적지",{
+			{text="이야기로 돌아가기",color=COLORS.gold,onClick=function() H.lostChartMap=nil; H.openLostChart(marker.node) end},
+		},70) end)
+	end
 	if H.seaLegendMap and view.seaLegends and view.seaLegends[H.seaLegendMap] then
 		local id=H.seaLegendMap
 		local legend=view.seaLegends[id]
