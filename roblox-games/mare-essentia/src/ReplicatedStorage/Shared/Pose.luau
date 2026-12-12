@@ -132,7 +132,7 @@ if RunService:IsClient() then
 				for _, binding in bindings do
 					local bone, limb, direction = binding[1], binding[2], binding[3]
 					local parent = bone.Parent
-					if parent and limb.Parent then
+					if parent and limb.Parent and (parent:IsA("Bone") or parent:IsA("BasePart")) then
 						local rest = (if parent:IsA("Bone") then parent.TransformedWorldCFrame else parent.CFrame) * bone.CFrame
 						local wanted = rest:VectorToObjectSpace(-limb.CFrame.UpVector)
 						local dot = math.clamp(direction:Dot(wanted), -1, 1)
@@ -2527,20 +2527,22 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					end
 					-- [무텍스처 직물 복원] 원본 GLB의 천 계열만 Fabric으로, 금속·피혁은 구분해 남긴다.
 					-- 아머의 천 안감과 단추를 뒤섞지 않고 기존 모델을 그대로 사용한다.
-					if npcOutfit and (assetName == "outfit_vest" or assetName == "outfit_coat"
-						or assetName == "outfit_guard" or assetName == "outfit_apron" or assetName == "outfit_sash"
-						or assetName == "outfit_stole" or assetName == "outfit_cuff")
+					if npcOutfit and (baseSlot == "outfit_vest" or baseSlot == "outfit_coat"
+						or baseSlot == "outfit_guard" or baseSlot == "outfit_apron" or baseSlot == "outfit_sash"
+						or baseSlot == "outfit_stole" or baseSlot == "outfit_cuff")
 						and part.Material == Enum.Material.SmoothPlastic then
 						local trim = part.Name:lower()
 						if not trim:find("button", 1, true) and not trim:find("buckle", 1, true)
 							and not trim:find("metal", 1, true) and not trim:find("stud", 1, true)
-							and not trim:find("rivet", 1, true) then
+							and not trim:find("rivet", 1, true) and not trim:find("leather", 1, true)
+							and not trim:find("gold", 1, true) and not trim:find("silver", 1, true)
+							and not trim:find("armor", 1, true) then
 							part.Material = Enum.Material.Fabric
 						end
 					end
 					-- [가죽 신발·벨트] 기본 플라스틱으로 들어온 단색 가죽만 복원한다.
 					-- 버클·리벳 등 별도 금속 파츠와 원본 텍스처/PBR 맵은 변경하지 않는다.
-					if npcOutfit and (assetName == "outfit_boot" or assetName == "outfit_belt")
+					if npcOutfit and (baseSlot == "outfit_boot" or baseSlot == "outfit_belt")
 						and part.Material == Enum.Material.SmoothPlastic then
 						local trim = part.Name:lower()
 						if not trim:find("buckle", 1, true) and not trim:find("metal", 1, true)
@@ -2648,9 +2650,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				skin:SetAttribute("ResidentRegionalHeadwear", true)
 			end
 			skin.Parent = model
-			-- 등록 원본 4종의 실제 GLB 뼈대 이름. 통짜 무관절 지역 상의에는 적용하지 않는다.
+			-- 등록 전신복과 지역 복식의 실제 스킨 뼈대만 연결한다. 무관절 재단복은 기존 용접을 유지한다.
 			if citizenResident and (assetName == "male_peasant_body" or assetName == "female_peasant_body"
-				or assetName == "male_ranger_body" or assetName == "female_ranger_body") then
+				or assetName == "male_ranger_body" or assetName == "female_ranger_body"
+				or string.sub(assetName, 1, 7) == "outfit_") then
 				local bindings = {}
 				for _, names in {
 					{ "upperarm_l", "lowerarm_l", "LeftUpperArm" }, { "lowerarm_l", "hand_l", "LeftLowerArm" },
