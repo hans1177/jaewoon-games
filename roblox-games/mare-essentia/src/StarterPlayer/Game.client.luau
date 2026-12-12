@@ -6630,6 +6630,7 @@ end
 function H.historyCinematic(parent, ev)
 	local TS = game:GetService("TweenService")
 	local profile = H.storyPresentationProfile(ev)
+	local contextual = if ev.id == "great_fire" then require(Shared:WaitForChild("ContextualEventScenes")).history(ev.id) else nil
 	local lessMotion = game:GetService("GuiService").ReducedMotionEnabled
 	local keyPorts = {
 		magellan_circum = "seville", mercator_projection = "amsterdam", lepanto = "venice",
@@ -6795,6 +6796,31 @@ function H.historyCinematic(parent, ev)
 	cam.CFrame = CFrame.lookAt(Vector3.new(13, 9, 18), Vector3.new(0, 2, 0))
 	cam.Parent = stage
 	stage.CurrentCamera = cam
+	-- Reuse the exact registered disaster painting if the London scenery has not streamed.
+	local paintFallback
+	if contextual and AssetIds[contextual.painting] then
+		paintFallback = Instance.new("ImageLabel")
+		paintFallback.Name = "RegisteredGreatFireStageFallback"
+		paintFallback.Size = UDim2.fromScale(1, 1)
+		paintFallback.BackgroundTransparency, paintFallback.ScaleType = 1, Enum.ScaleType.Fit
+		paintFallback.Image = "rbxassetid://" .. tostring(AssetIds[contextual.painting])
+		paintFallback.Parent = stage
+	end
+	if contextual and AssetIds[contextual.portrait] then
+		local portrait = Instance.new("ImageLabel")
+		portrait.Name, portrait.AnchorPoint = "RegisteredHistoryFigure", Vector2.new(0, 1)
+		portrait.Position, portrait.Size = UDim2.fromScale(0.035, 0.86), UDim2.fromScale(0.26, 0.42)
+		portrait.BackgroundColor3, portrait.BackgroundTransparency = profile.panelBottom, 0.15
+		portrait.ScaleType, portrait.BorderSizePixel = Enum.ScaleType.Fit, 0
+		portrait.Image = "rbxassetid://" .. tostring(AssetIds[contextual.portrait])
+		portrait.ZIndex, portrait.Parent = 3, stage
+		corner(portrait, 5)
+		local caption = Instance.new("TextLabel")
+		caption.Position, caption.Size = UDim2.fromScale(0.035, 0.86), UDim2.fromScale(0.74, 0.12)
+		caption.Text, caption.TextColor3, caption.Font = contextual.caption, profile.titleColor, Enum.Font.GothamBold
+		caption.TextXAlignment, caption.TextTruncate = Enum.TextXAlignment.Left, Enum.TextTruncate.AtEnd
+		caption.TextSize, caption.BackgroundTransparency, caption.ZIndex, caption.Parent = 13, 1, 4, stage
+	end
 	local subject = tostring(ev.tag or "") .. " " .. tostring(ev.title or "") .. " " .. tostring(ev.art or "")
 	local selection = if profile.kind == "naval" or profile.kind == "disaster" then
 		{ { "Naval", "ship-large" }, { "Naval", "ship-medium" }, { "People", "Soldier_Male" } }
@@ -6818,7 +6844,9 @@ function H.historyCinematic(parent, ev)
 		local library = ReplicatedStorage:FindFirstChild("MareAssets") or ReplicatedStorage:WaitForChild("MareAssets", 2)
 		if not library or not stage.Parent then return end
 		local populated = 0
-		for i, spec in selection do
+		local selectedModels = if contextual then contextual.models else selection
+		local hasContextBuilding = false
+		for i, spec in selectedModels do
 			local group = library:FindFirstChild(spec[1])
 			local modelSource = group and group:FindFirstChild(spec[2])
 			if modelSource and modelSource:IsA("Model") and modelSource:FindFirstChildWhichIsA("BasePart", true)
@@ -6842,8 +6870,10 @@ function H.historyCinematic(parent, ev)
 					model:GetPivot().Position.Y - measured.Position.Y + size.Y / 2,
 					(i - 2) * 0.7) * CFrame.Angles(0, math.rad(18 - i * 16), 0))
 				populated += 1
+				if contextual and i <= 2 then hasContextBuilding = true end
 			end
 		end
+		if hasContextBuilding and paintFallback then paintFallback.Visible = false end
 		if populated > 0 and stage.Parent and not lessMotion then
 			TS:Create(cam, TweenInfo.new(3.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
 				CFrame = CFrame.lookAt(Vector3.new(10, 7, 13), Vector3.new(0, 2, 0)),
@@ -6948,14 +6978,149 @@ function H.historyCinematic(parent, ev)
 	end
 end
 
--- [퀘스트 연출씬 · 2026-11-24 오너] 일러스트 없이 실제 3D 세계를 카메라가 천천히 훑는다.
+-- An inset in the existing 3D quest view. Neither the live camera nor the quest route belongs to this inset.
+function H.contextualQuestCutaway(parent, visual, reduced, profile)
+	local paintingId = AssetIds[visual.painting]
+	local groupKey, modelKey = if visual.model then visual.model[1] else nil, if visual.model then visual.model[2] else nil
+	local modelId = if groupKey and modelKey then AssetIds[groupKey .. "/" .. modelKey] else nil
+	if not (paintingId or modelId) then return end
+	local inset = Instance.new("Frame")
+	inset.Name = "ContextualQuestArt"
+	inset.AnchorPoint = Vector2.new(1, 0)
+	inset.Position = UDim2.fromScale(0.962, 0.13)
+	inset.Size = UDim2.fromScale(0.32, 0.72)
+	inset.BackgroundColor3 = profile.panelBottom
+	inset.BackgroundTransparency = 0.10
+	inset.BorderSizePixel, inset.ZIndex, inset.Parent = 0, 4, parent
+	corner(inset, 8)
+	local edge = Instance.new("UIStroke")
+	edge.Color, edge.Thickness, edge.Parent = profile.metalLight, 1, inset
+	local picture = Instance.new("ViewportFrame")
+	picture.Name = "LiteraryWindmillStage"
+	picture.Size, picture.Position = UDim2.new(1, -12, 1, -32), UDim2.fromOffset(6, 5)
+	picture.BackgroundTransparency, picture.Interactable = 1, false
+	picture.Ambient, picture.LightColor = Color3.fromRGB(144, 129, 117), Color3.fromRGB(250, 219, 161)
+	picture.LightDirection, picture.ZIndex, picture.Parent = Vector3.new(-0.45, -0.75, -0.5).Unit, 5, inset
+	local fallback
+	if paintingId then
+		fallback = Instance.new("ImageLabel")
+		fallback.Name, fallback.Image = "RegisteredLiteraryCardArt", "rbxassetid://" .. tostring(paintingId)
+		fallback.Position, fallback.Size = picture.Position, picture.Size
+		fallback.BackgroundTransparency, fallback.ScaleType = 1, Enum.ScaleType.Fit
+		fallback.ZIndex, fallback.Parent = 6, inset
+	end
+	local title = Instance.new("TextLabel")
+	title.Text, title.Font, title.TextSize = visual.caption, Enum.Font.GothamBold, 14
+	title.TextColor3, title.TextTruncate = profile.titleColor, Enum.TextTruncate.AtEnd
+	title.BackgroundTransparency, title.ZIndex = 1, 7
+	title.Position, title.Size = UDim2.new(0, 5, 1, -26), UDim2.new(1, -10, 0, 22)
+	title.Parent = inset
+	if not modelId then return end
+	task.spawn(function()
+		local library = ReplicatedStorage:FindFirstChild("MareAssets") or ReplicatedStorage:WaitForChild("MareAssets", 2)
+		local group = library and library:FindFirstChild(groupKey)
+		local source = group and group:FindFirstChild(modelKey)
+		if not inset.Parent then return end
+		if not source or not source:IsA("Model") or not source:FindFirstChildWhichIsA("BasePart", true) then
+			if not fallback then inset:Destroy() end
+			return
+		end
+		local world = Instance.new("WorldModel")
+		world.Parent = picture
+		local function placeModel(template, sizeLimit, where)
+			local model = template:Clone()
+			for _, node in model:GetDescendants() do
+				if node:IsA("BasePart") then
+					node.Anchored, node.CanCollide, node.CanTouch, node.CanQuery = true, false, false, false
+				elseif node:IsA("Script") or node:IsA("LocalScript") then
+					node:Destroy()
+				end
+			end
+			model.Parent = world
+			local _, size = model:GetBoundingBox()
+			pcall(function() model:ScaleTo(sizeLimit / math.max(size.X, size.Y, size.Z, 0.1)) end)
+			local measured = model:GetBoundingBox()
+			model:PivotTo(model:GetPivot() + where - measured.Position)
+			return model
+		end
+		local vesselSource
+		if visual.vessel then
+			local kind, key = visual.vessel[1], visual.vessel[2]
+			local vesselGroup = AssetIds[kind .. "/" .. key] and library and library:FindFirstChild(kind)
+			local existing = vesselGroup and vesselGroup:FindFirstChild(key)
+			if existing and existing:IsA("Model") and existing:FindFirstChildWhichIsA("BasePart", true) then vesselSource = existing end
+		end
+		local model = placeModel(source, if vesselSource then 6 else 7, if vesselSource then Vector3.new(-2.15, 0, 0) else Vector3.zero)
+		local lamp
+		if vesselSource then
+			local vessel = placeModel(vesselSource, 3.8, Vector3.new(2.7, -1.1, -1.6))
+			local center, bounds = vessel:GetBoundingBox()
+			lamp = Instance.new("Part")
+			lamp.Name = "LiteraryVesselSignal"
+			lamp.Shape, lamp.Material = Enum.PartType.Ball, Enum.Material.Neon
+			lamp.Size, lamp.Position = Vector3.new(0.22, 0.22, 0.22), center.Position + Vector3.new(0, bounds.Y * 0.31, 0.27)
+			lamp.Color, lamp.Transparency = Color3.fromRGB(255, 207, 118), 1
+			lamp.Anchored, lamp.CanCollide, lamp.CanTouch, lamp.CanQuery = true, false, false, false
+			lamp.Parent = world
+		end
+		local cam = Instance.new("Camera")
+		cam.FieldOfView = 38
+		local shot = if vesselSource then Vector3.new(7.3, 5.6, 17) else Vector3.new(10, 5.3, 12)
+		cam.CFrame = CFrame.lookAt(shot, Vector3.zero)
+		cam.Parent, picture.CurrentCamera = picture, cam
+		if fallback then fallback.Visible = false end
+		local tweens = game:GetService("TweenService")
+		if not reduced then
+			tweens:Create(cam, TweenInfo.new(3.0, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+				CFrame = CFrame.lookAt(shot * 0.9, Vector3.zero),
+			}):Play()
+		end
+		if not visual.bladeTurns then return end
+		local function signal()
+			if not lamp or not lamp.Parent then return end
+			lamp.Transparency = if reduced then 0.10 else 0.18
+			if not reduced then
+				tweens:Create(lamp, TweenInfo.new(0.24, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 2, true),
+					{ Transparency = 0.66 }):Play()
+			end
+		end
+		if reduced then signal(); return end
+		local blade
+		for _, part in model:GetDescendants() do
+			if part:IsA("BasePart") and string.find(string.lower(part.Name), "blades", 1, true) then
+				-- Do not spin the whole tower or guess which arbitrary imported piece is its blade.
+				if blade then blade = nil; break end
+				blade = part
+			end
+		end
+		if not blade then signal(); return end
+		-- The existing glTF's rotor is a separate thin mesh. Rotation is only decorative in this viewport.
+		local bounds, rest = blade.Size, blade.CFrame
+		local axis = if bounds.Z <= math.min(bounds.X, bounds.Y) then Vector3.zAxis
+			elseif bounds.X <= bounds.Y then Vector3.xAxis else Vector3.yAxis
+		local angle = Instance.new("NumberValue")
+		angle.Parent = picture
+		angle:GetPropertyChangedSignal("Value"):Connect(function()
+			if blade.Parent then blade.CFrame = rest * CFrame.fromAxisAngle(axis, angle.Value) end
+		end)
+		local spin = tweens:Create(angle, TweenInfo.new(4.1, Enum.EasingStyle.Sine, Enum.EasingDirection.Out),
+			{ Value = visual.bladeTurns * 2 * math.pi })
+		spin.Completed:Once(function(result)
+			if result == Enum.PlaybackState.Completed and inset.Parent then signal() end
+			if angle.Parent then angle:Destroy() end
+		end)
+		spin:Play()
+	end)
+end
+
+-- [퀘스트 연출씬 · 2026-11-24 오너] 실제 3D 세계를 카메라가 훑는다; 명시된 이야기만 시각 삽입 컷을 쓴다.
 --  · 목적지 항로: 해도 창에 현재 항구→목적지 점선과 배 표시가 따라간다.
 --  · 분위기: 전쟁(흔들림·붉은 그늘·전쟁 효과음) / 학문(촛불 그늘·책장) / 교역(동전·항구) / 항해(바람·갈매기).
 --  · 길이: 일반 의뢰는 짧게(3.5초), 연계·서막·역사·고난도는 길게(8초). 이미 본 장면은 짧게.
 --  · 수락 도장: 선택을 마치면 밀랍 봉인이 찍히고 저널 아이콘으로 날아간다.
 --  · 건너뛰기: H.sceneSkip 으로 카메라를 끝 위치로 보낸다.
 -- 서버 선택/보상/저장에는 개입하지 않는 순수 클라이언트 연출이다.
-function H.questCinematic(parent, ev, overlay)
+function H.questCinematic(parent, ev, overlay, contextual)
 	local TS = game:GetService("TweenService")
 	local profile = H.storyPresentationProfile(ev)
 	local lessMotion = game:GetService("GuiService").ReducedMotionEnabled
@@ -6969,6 +7134,7 @@ function H.questCinematic(parent, ev, overlay)
 	root.Size = UDim2.fromScale(1, 1)
 	root.BackgroundTransparency = 1
 	root.Parent = parent
+	if contextual then H.contextualQuestCutaway(root, contextual, lessMotion, profile) end
 
 	-- 1) 실제 세계 카메라 무빙 (끝나면 원래 카메라로 되돌린다)
 	local cam = workspace.CurrentCamera
@@ -6976,7 +7142,7 @@ function H.questCinematic(parent, ev, overlay)
 	local focus = oldCF.Position + oldCF.LookVector * 42
 	local startOffset = oldCF.Position - focus
 	local alpha = Instance.new("NumberValue")
-	local shake = mood == "war" and not lessMotion
+	local shake = mood == "war" and not lessMotion and not (contextual and contextual.bladeTurns)
 	local bound = true
 	cam.CameraType = Enum.CameraType.Scriptable
 	local function place(t)
@@ -7061,7 +7227,9 @@ function H.questCinematic(parent, ev, overlay)
 		-- 촛불처럼 은은하게 흔들리는 그늘
 		TS:Create(vignette, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { BackgroundTransparency = 0.68 }):Play()
 	end
-	if mood == "war" then
+	if contextual and contextual.bladeTurns then
+		-- In this authored turning point the wind has stopped. The scene cue does not make a battle outcome.
+	elseif mood == "war" then
 		Sfx.play("sfx_event_war", 0.32, 1, "sfx_cannon")
 		task.delay(0.9, function() if root.Parent then Sfx.play("sfx_naval_cannon", 0.18, 0.9, "sfx_cannon") end end)
 	elseif mood == "scholar" then
@@ -7245,7 +7413,9 @@ function playStory(ev)
 		overlay.BackgroundTransparency = 1
 		picture.BackgroundTransparency = 1
 	end
-	local recordHistory = if liveScene then H.questCinematic(picture, ev, overlay) else H.historyCinematic(picture, ev)
+	local contextual = if liveScene and ev.questId == "q_card_continent_europe_quixote" then
+		require(Shared:WaitForChild("ContextualEventScenes")).quest(ev.questId, ev.scenePhase) else nil
+	local recordHistory = if liveScene then H.questCinematic(picture, ev, overlay, contextual) else H.historyCinematic(picture, ev)
 
 	-- [초상 원본 화질] 256폭 지역 아틀라스를 330px로 확장하지 않고 원본 이하로 표시한다.
 	local narration = ev.npc == nil or ev.npc == "" or ev.npc == "일지" or ev.npc == "이야기"
@@ -15227,14 +15397,16 @@ do
 					local isStart = sc.kind == "start"
 					local firstStation = isStart and sc.questId == "intro_tavern_2"
 					local isChron = sc.kind == "chronicle"
+					local isTurning = sc.kind == "turning" and sc.questId == "q_card_continent_europe_quixote"
 					local ok, err = pcall(playStory, {
 						id = "quest_" .. tostring(sc.name), title = tostring(sc.name),
-						chapter = if isChron then string.format("%d년 · 역사의 현장", sc.year or 0) elseif sc.starter then "신임 선장 입문 의뢰" elseif isStart then "새 이야기" else "이야기의 끝",
+						questId = sc.questId, scenePhase = sc.kind,
+						chapter = if isChron then string.format("%d년 · 역사의 현장", sc.year or 0) elseif sc.starter then "신임 선장 입문 의뢰" elseif isStart then "새 이야기" elseif isTurning then "이야기의 전환점" else "이야기의 끝",
 						npc = if sc.npc then tostring(sc.npc) elseif isChron then "학자" elseif isStart then "의뢰인" else "일지", art = if isChron then tostring(sc.art or "library") else "tavern",
 						-- [연출씬] 목적지 항로·분위기·길이·수락 도장
 						portId = sc.portId, mood = sc.mood, long = sc.long == true, questKind = sc.kind,
 						lines = if isChron then sc.lines else sentences(tostring(sc.text or "")),
-						choices = { { text = if firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "의뢰 확인" else "일지에 기록", index = 1 } },
+						choices = { { text = if firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "의뢰 확인" elseif isTurning then "계속" else "일지에 기록", index = 1 } },
 						submit = function()
 							if isStart and not firstStation and type(sc.questId) == "string" then
 								acceptedQuestId, acceptedFromTab = sc.questId, currentTab
