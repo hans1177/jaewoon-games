@@ -4003,7 +4003,7 @@ do
 end
 
 -- 카드 획득 센터는 보관함과 별개의 창이다. 보상/상자 판정은 기존 서버만 맡는다.
-function H.openCardAcquisition(region, node, tab, questId)
+function H.openCardAcquisition(region, node, tab, questId, boxSource)
 	if not (view and view.cardbook) or newGameMode or H.titleMenuOpen or H.openingPending or sceneHold or inField
 		or (view.captain and view.captain.step ~= "done") then return end
 	local pg = player:FindFirstChildOfClass("PlayerGui")
@@ -4031,6 +4031,16 @@ function H.openCardAcquisition(region, node, tab, questId)
 		CB = cb, BC = bc, Ports = PortData, Quests = quests, Bosses = require(Shared:WaitForChild("Bosses")),
 		AssetIds = AssetIds, initialRegion = region, initialNode = node, initialTab = tab, initialQuest = questId,
 		view = function() return view end, close = close,
+		knowledgeDef = function(id)
+			return require(Shared:WaitForChild("KnowledgeCards")).ById[id]
+		end,
+		localDiscovery = function()
+			local best
+			for _, site in (view and view.sites) or {} do
+				if site.unlocked and (site.left or 0)>0 and (not best or site.minLevel<best.minLevel) then best=site end
+			end
+			return best
+		end,
 		site = function(id, quest)
 			for _, site in (view and view.sites) or {} do
 				if site.id == id then
@@ -4065,13 +4075,33 @@ function H.openCardAcquisition(region, node, tab, questId)
 		leaderArt = function(id) return AssetIds[art.leaderArtworkKey(id)] end,
 		mountBox = function(parent)
 			if not H.mountItemBox then return false end
-			return H.mountItemBox(parent, "tavern", { cardOnly = true, embedded = true })
+			return H.mountItemBox(parent,boxSource or "tavern",{embedded=true})
 		end,
 		onQuest = function(id)
 			if not quests.ById[id] then return end
 			close(); closeDeck()
 			H.cardAcquisitionQuest = id
 			openTab("quest", nil, nil, "acquisition", true)
+		end,
+		onJournal = function(section, id)
+			close(); closeDeck()
+			openTab("quest",nil,nil,section,true)
+			if id then H.questDetailId=id; render() end
+		end,
+		onDiscover = function(q, site, storyRegion, selectedNode, shouldAccept)
+			if busy or not q or not site or (q.exploreSite and q.exploreSite~=site.id) then return end
+			close(); closeDeck()
+			if shouldAccept then
+				-- The existing server action records the real active expedition before the actual field visit.
+				local result=H.call("Accept",{questId=q.id})
+				if not (result and result.ok) then return end
+			end
+			local latest
+			for _, candidate in (view and view.sites) or {} do if candidate.id==site.id then latest=candidate; break end end
+			if latest and latest.unlocked and (latest.left or 0)>0 then
+				H.startField(latest,nil,{id=q.id,region=storyRegion,node=selectedNode})
+			end
+			if not inField then H.openCardAcquisition(storyRegion,selectedNode,nil,q.id) end
 		end,
 		onBoss = function(bossId)
 			if busy then return end
@@ -4682,7 +4712,7 @@ do
 					if reward == id then
 						local boss = require(Shared:WaitForChild("Bosses")).ById[bossId]
 						if boss then return {text="두목 승리 선택 보상 · "..boss.name,
-							jump=function() H.openCardAcquisition("lost") end} end
+							jump=function() H.openCardAcquisition("lost",nil,nil,"bosses") end} end
 					end
 				end
 				return {text="소장 획득처 미확인"}
@@ -4714,8 +4744,12 @@ do
 		})
 	end
 	function H.openShipShop(initialSource)
-		H.openDeck(true, "collection")
-		if H.openCardRoutine then H.openCardRoutine(initialSource or "tavern") end
+		if initialSource=="practice" or initialSource=="duel" then
+			H.openDeck(true,"collection")
+			if H.openCardRoutine then H.openCardRoutine(initialSource) end
+			return
+		end
+		H.openCardAcquisition(nil,nil,"box",nil,initialSource)
 	end
 	function H.openCardBox() H.openCardAcquisition(nil,nil,"box") end
 	deckBtn.Activated:Connect(function()
@@ -8993,7 +9027,7 @@ function RENDERERS.status()
 				{
 					{ text = "내 카드", color = COLORS.gold, onClick = function() H.openDeck(true, "collection") end },
 					{ text = "덱 편성", color = COLORS.blue, onClick = function() H.openDeck(true, "deck") end },
-					{ text = "카드 획득", color = COLORS.green, onClick = function() H.openCardAcquisition() end },
+					{ text = "이야기", color = COLORS.green, onClick = function() H.openCardAcquisition() end },
 					{ text = "물품 상자", color = COLORS.paper, onClick = function() H.openShipShop("gear") end },
 				}, 100)
 			row.Name = "CaptainCardEntry"
@@ -12530,7 +12564,8 @@ function openYardHall()
 end
 H.yardHall = openYardHall
 
-function H.startField(s, acquisition)
+function H.startField(s, acquisition, storyReturn)
+	local returnToStory = acquisition or storyReturn
 	-- [입장 추적] 입력 전달 여부와 실제 지상맵 생성 단계를 별도로 검증한다(저장/보상과 무관).
 	workspace:SetAttribute("FieldEntryAttempt", tostring(s.id))
 	workspace:SetAttribute("FieldEntryStage", "BUTTON")
@@ -12646,7 +12681,7 @@ function H.startField(s, acquisition)
 		for i, site in sites do
 			if site.id == s.id then index = i; break end
 		end
-		if index and not acquisition then
+		if index and not returnToStory then
 			for _, direction in { -1, 1 } do
 				local i = index + direction
 				while i >= 1 and i <= #sites do
@@ -12712,7 +12747,10 @@ function H.startField(s, acquisition)
 			if result == "clear" then
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
 				local settled = call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId then nil else s.name)
-				if acquisition then task.defer(H.openCardAcquisition, acquisition.region, acquisition.node, nil, acquisition.id); return end
+				if returnToStory then
+					task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id)
+					return
+				end
 				if linkedSiteId then
 					-- 정산 실패/잠금 변경/다른 항구 이동 시 다음 지도에 들어가지 않는다.
 					local allowed = false
@@ -12755,7 +12793,7 @@ function H.startField(s, acquisition)
 				if s.minLevel >= 3 then message ..= " · 미완료 두목은 만피로 재시작" end
 				messageOk = false
 				render()
-				if acquisition then task.defer(H.openCardAcquisition, acquisition.region, acquisition.node, nil, acquisition.id) end
+				if returnToStory then task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id) end
 			end
 		end,
 	})
@@ -22934,7 +22972,7 @@ function RENDERERS.gwent()
 				if H.openDeck then H.openDeck(true) end
 				task.defer(function() if H.devCards and H.devCards.practice then H.devCards.practice() end end)
 			end },
-			{ kind = "FacilityArt", icon = "reward", title = "카드 획득", sub = "대륙 보상 경로 · 기본 카드 상자", btn = "열기", color = COLORS.gold, onClick = function() H.openCardAcquisition() end },
+			{ kind = "FacilityArt", icon = "reward", title = "이야기와 물품 상자", sub = "대륙 이야기 · 백과 발견 · 전투 카드", btn = "열기", color = COLORS.gold, onClick = function() H.openCardAcquisition() end },
 			{ kind = "FacilityArt", icon = "codex", title = "카드 원화 도감", sub = "발견·소장 기록 보기", btn = "열기", color = COLORS.blue, onClick = function() openTab("encyclopedia") end },
 		}, content, 176, 150)
 	end)
@@ -23096,8 +23134,8 @@ function RENDERERS.board()
 			{ icon = "quest", title = "일반 소문 듣기", sub = "무료 · 무작위 소식", btn = "듣기", color = COLORS.blue, onClick = function() call("TavernRumor") end },
 			{ icon = "cc0_goldcoins", title = "술 사 주기", sub = string.format("%d코인 · 일감 2택", q.drinkCost or 30), btn = "술 사기", color = COLORS.gold, enabled = q.active == nil, onClick = function() call("TavernDrink") end },
 			{ icon = "cc0_helmet", title = "동료와 대화", sub = "호감도 · 이야기", btn = "대화", color = COLORS.blue, onClick = function() call("TavernTalk") end },
-			{ icon = "deck", title = "기본 카드 상자", sub = "카드 획득 · 같은 상자와 미수령 보상", btn = "열기", color = COLORS.gold,
-				onClick = function() H.openCardAcquisition(nil,nil,"box") end },
+			{ icon = "journal", title = "이야기와 물품 상자", sub = "기존 이야기·백과 기록·전투 카드와 상자", btn = "이야기", color = COLORS.gold,
+				onClick = function() H.openCardAcquisition() end },
 			if q.stranger
 				then { icon = "status", title = "수상한 손님", sub = "어렵지만 보상 큼", btn = "말 걸기", color = COLORS.red, enabled = q.active == nil, onClick = function() call("TavernStranger") end }
 				else { icon = "status", title = "구석 자리", sub = "오늘은 비어 있어요", enabled = false },

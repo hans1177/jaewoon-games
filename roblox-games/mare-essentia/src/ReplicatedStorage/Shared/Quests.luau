@@ -847,14 +847,22 @@ end
 local NativeBoard = require(script.Parent.BoardingCards) :: any
 local NativeBook = require(script.Parent.CardBook) :: any
 local targetRoutes: { [string]: any } = CardAcquisition.buildTargets(NativeBoard,NativeBook)
-for _, route in targetRoutes do
-	ById[route.id] = {
-		id = route.id, name = route.name, summary = "카드 획득 목표 항로",
-		kind = "duel_leader", amount = #CardAcquisition.steps(route), portId = route.port,
-		leaderId = route.leader, duelFaction = route.duelFaction or route.region,
-		cardAcquisitionRegion = route.region, cardAcquisitionGoal = true, battleCardRewardId = route.reward,
-		afterPrologue = true, rewardCoins = 0, rewardFame = 0, rewardXp = 0,
-	} :: Quest
+for _, rawRoute in targetRoutes do
+	local route: any = rawRoute
+	local id: string = route.id
+	local name: string = route.name
+	local port: string = route.port
+	local leader: string = route.leader
+	local region: string = route.region
+	local duelFaction: string = route.duelFaction or region
+	local reward: string = route.reward
+	local steps: {string} = CardAcquisition.steps(route)
+	local goal: Quest = {
+		id=id,name=name,summary="카드 획득 목표 항로",kind="duel_leader",amount=#steps,portId=port,
+		leaderId=leader,duelFaction=duelFaction,cardAcquisitionRegion=region,cardAcquisitionGoal=true,battleCardRewardId=reward,
+		afterPrologue=true,rewardCoins=0,rewardFame=0,rewardXp=0,
+	}
+	ById[id]=goal
 end
 
 -- [퀘스트 난이도 1~5단] 기존 완료 조건·보상·저장 키를 바꾸지 않고 실제 목표 규모를 기준으로 분류한다.

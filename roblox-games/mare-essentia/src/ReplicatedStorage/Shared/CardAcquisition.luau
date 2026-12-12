@@ -146,6 +146,61 @@ function A.stories(bc, cb, region)
 	return out
 end
 
+local KNOWLEDGE_ROUTE_REGION = {
+	north_sea = "europe", baltic = "europe", red_sea = "middle_east",
+	west_africa = "africa", east_africa = "africa", south_asia = "southeast_asia",
+	southeast_asia = "southeast_asia", east_asia = "east_asia", americas = "new_world", pacific = "lost",
+}
+local KNOWLEDGE_SINGLE: {[string]: {region:string,teaser:string?}} = {
+	q_story_arsenal = { region = "europe", teaser = "같은 표식이 두 번 찍힌 장부를 보며 베네치아의 서기가 붓을 멈췄다. ‘도장을 찍기 전에 조선소 쪽 장부를 보시오.’" },
+	q_story_banks = { region = "new_world" }, q_story_ternate = { region = "southeast_asia" }, q_story_stars = { region = "lost" },
+}
+local EXACT_EVIDENCE = {
+	kilwa_ruins = "relic_swahili_door", banda_nutmeg = "bot_nutmeg_tree", stjohns_banks = "geo_newfoundland_banks",
+	ternate_volcano = "geo_spice_islands", auckland_star_wayfinding = "nav_star_compass", venice_arsenal = "relic_arsenal",
+}
+local function firstLine(story)
+	if type(story) ~= "string" then return "" end
+	return string.match(story,"^[^%.!?]+[%.!?]") or story
+end
+-- The story hub only reuses existing authored quests. This set does not create or grant encyclopaedia cards.
+function A.knowledgeStories(quests: any): ({any}, {[string]: any})
+	local out, storySets, byQuest = {}, {}, {}
+	local first = quests.ById.q_first_discovery
+	if first then
+		local prologue = {key="discovery:"..first.id,name=first.name,knowledge=true,first=true,
+			steps={{q=first}},teaser="처음 받은 장부의 첫 줄이 비어 있었다. 선장은 항구 밖에서 직접 본 것만 그 줄에 적기로 했다."}
+		table.insert(out,prologue); byQuest[first.id]=prologue
+	end
+	for _, q in quests.Quests do
+		local single = KNOWLEDGE_SINGLE[q.id]
+		if q.kind ~= "discover_card" or not q.exploreSite or not q.cardId then continue end
+		local realm = (single and single.region) or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId])
+		if not realm then continue end
+		local key = "discovery:" .. (if single then q.id else q.routeId)
+		local story = storySets[key]
+		if not story then
+			story = { key=key, name=if single then q.name else q.routeName or q.name, region=realm, origin=realm,
+				knowledge=true, steps={}, teaser=(single and single.teaser) or firstLine(q.story) }
+			storySets[key] = story
+			table.insert(out, story)
+		end
+		table.insert(story.steps,{q=q,exact=EXACT_EVIDENCE[q.exploreSite]==q.cardId})
+		byQuest[q.id] = story
+	end
+	for _, story in out do
+		table.sort(story.steps,function(x,y)
+			return (x.q.difficulty or 1) < (y.q.difficulty or 1)
+		end)
+	end
+	table.sort(out,function(x,y)
+		if x.first ~= y.first then return x.first == true end
+		if (x.key == "discovery:q_story_arsenal") ~= (y.key == "discovery:q_story_arsenal") then return x.key == "discovery:q_story_arsenal" end
+		return x.key < y.key
+	end)
+	return out, byQuest
+end
+
 function A.questStatus(view, id, quest)
 	local acquisition = view.cardAcquisition
 	local goal = acquisition and acquisition.goals and acquisition.goals[id]

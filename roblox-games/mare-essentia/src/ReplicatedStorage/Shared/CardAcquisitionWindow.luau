@@ -114,7 +114,7 @@ local function connect(parent, a, b, tint)
 	task.defer(update)
 end
 
-local function pathBlock(list, row, view, ctx, accent, compact, picker)
+local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, compact: boolean, picker: any)
 	local strip = block(list, "FactionRewardPath_" .. row.id, UDim2.new(), UDim2.new(1, -5, 0, if compact then 264 else 196), PANEL)
 	strip.LayoutOrder = -5
 	round(strip, 8)
@@ -225,11 +225,82 @@ local function pathBlock(list, row, view, ctx, accent, compact, picker)
 	actionButton = button(rights, "CardNextRealAction", "", UDim2.new(0,6,1,-35), UDim2.new(1,-12,0,34), accent, function()
 		if actionFn then actionFn() end
 	end)
-	pick(if ctx.initialRegion == row.region and type(ctx.initialNode) == "number" and strokes[ctx.initialNode]
-		then math.max(ctx.initialNode, math.min(progress + 1, finish)) else math.min(progress + 1, finish))
+	local initial: number? = tonumber(ctx.initialNode)
+	local current: number = math.min(progress + 1,finish)
+	pick(if ctx.initialRegion==row.region and initial and strokes[initial] then math.max(initial,current) else current)
 end
 
-function Window.mount(root, ctx)
+local function discoveryPath(list: any, story: any, view: any, ctx: any, accent: any, picker: any, region: string)
+	local strip = block(list,"ExistingFieldStory_"..story.key,UDim2.new(),UDim2.new(1,-5,0,196),PANEL)
+	strip.LayoutOrder = -5; round(strip,8)
+	local map = block(strip,"DiscoveryActivities",UDim2.fromOffset(3,3),UDim2.new(1,-6,0,129),BACK)
+	round(map,6)
+	local chart = story.region and CHART[story.region]
+	if chart then
+		art(map,ctx.AssetIds["CardArt/event_chart_"..chart],UDim2.new(),UDim2.fromScale(1,1))
+		local contrast=block(map,"ExistingChartContrast",UDim2.new(),UDim2.fromScale(1,1),BACK)
+		contrast.BackgroundTransparency=0.49
+	end
+	picker(map)
+	local states, ready = {}, nil
+	for i, mission in story.steps do
+		local q=mission.q
+		states[i]=A.questStatus(view,q.id,q)
+		if not ready and states[i]~="done" then ready=i end
+	end
+	local count=#story.steps
+	local dx=1/count
+	local points={}
+	for i=1,count do points[i]={(i-0.5)*dx,0.66} end
+	for i=1,count-1 do connect(map,points[i],points[i+1],if states[i]=="done" then GOOD else EDGE) end
+	local details=label(strip,"",UDim2.fromOffset(8,136),UDim2.new(1,-142,0,28),14,true)
+	local reward=label(strip,"",UDim2.fromOffset(8,163),UDim2.new(1,-142,0,23),12,false,PALE)
+	local buttonAction, doAction
+	local function pick(i)
+		local mission,q=story.steps[i],story.steps[i].q
+		local expected=q.exploreSite and ctx.site(q.exploreSite,q.id) or ctx.localDiscovery()
+		local port=q.portId and ctx.Ports.Ports[q.portId]
+		local here=view.player and view.player.portId
+		local def=q.cardId and ctx.knowledgeDef(q.cardId)
+		local caption=""
+		doAction=nil
+		details.Text=if states[i]=="done" then "기록 완료 · "..q.name elseif expected then expected.name elseif port then port.name else q.name
+		reward.Text=if def then "백과 기록 · "..def.name else "실제 발견한 기록이 들어갑니다"
+		if i==ready then
+			if port and here~=port.id then
+				caption=port.name.." 방향"
+				doAction=function() ctx.onNavigate(port.id,region,i,q.id) end
+			elseif expected and expected.unlocked and (expected.left or 0)>0 and (states[i]=="active" or states[i]=="available" or story.first) then
+				caption="현장 조사"
+				doAction=function() ctx.onDiscover(q,expected,region,i,states[i]=="available") end
+			elseif expected and expected.locked then
+				details.Text=expected.locked
+			elseif states[i]=="locked" and not story.first then
+				details.Text="기존 의뢰의 선행 조건 필요"
+			end
+		end
+		buttonAction.Text,buttonAction.Visible=caption,doAction~=nil
+	end
+	for i, mission in story.steps do
+		local p=points[i]
+		local node=button(map,"ExistingFieldNode_"..mission.q.id,"",UDim2.fromScale(p[1],p[2]),UDim2.fromOffset(43,43),
+			if states[i]=="done" then Color3.fromRGB(43,80,60) elseif i==ready then accent else EDGE,function() pick(i) end)
+		node.AnchorPoint=Vector2.new(0.5,0.5)
+		round(node,22)
+		ctx.activityIcon(node,"explore")
+		local badge=label(node,if states[i]=="done" then "✓" elseif i==ready then "•" else "–",UDim2.new(1,-13,1,-13),UDim2.fromOffset(15,15),11,true)
+		badge.TextXAlignment,badge.BackgroundTransparency,badge.BackgroundColor3=Enum.TextXAlignment.Center,0,BACK
+		round(badge,7)
+		local caption=label(map,mission.q.name,UDim2.new((i-1)*dx,2,0,108),UDim2.new(dx,-4,0,18),12,true)
+		caption.TextXAlignment=Enum.TextXAlignment.Center
+	end
+	buttonAction=button(strip,"ExploreExistingQuest","",UDim2.new(1,-135,0,141),UDim2.fromOffset(126,44),accent,function()
+		if doAction then doAction() end
+	end)
+	pick(ready or math.clamp(tonumber(ctx.initialNode) or 1,1,count))
+end
+
+function Window.mount(root: any, ctx: any)
 	local view = ctx.view()
 	local regions = table.clone(ctx.BC.FactionOrder)
 	table.insert(regions, "neutral")
@@ -238,21 +309,28 @@ function Window.mount(root, ctx)
 	if not table.find(regions, region) then region = "europe" end
 	local grade, page, tab = "all", 1, ctx.initialTab or "quests"
 	local initialRoute = ctx.initialQuest and A.ByQuest[ctx.initialQuest]
-	local storyKey = initialRoute and initialRoute.story
+	local knowledgeStories, knowledgeByQuest = A.knowledgeStories(ctx.Quests)
+	local initialKnowledge = ctx.initialQuest and knowledgeByQuest[ctx.initialQuest]
+	local storyKey = if ctx.initialQuest=="bosses" then "bosses" else initialRoute and initialRoute.story or (initialKnowledge and initialKnowledge.key)
+	local firstDiscovery = knowledgeByQuest.q_first_discovery
+	if not (ctx.initialQuest or ctx.initialRegion or ctx.initialTab) and firstDiscovery and A.questStatus(view,"q_first_discovery")~="done" then
+		storyKey=firstDiscovery.key
+	end
+	if initialKnowledge and initialKnowledge.region then region=initialKnowledge.region end
 	local targetQuest = initialRoute and initialRoute.goal and initialRoute.id
 	local shell = block(root, "CardAcquisitionCentre", UDim2.new(), UDim2.fromScale(1, 1), BACK)
 	local header = block(shell, "CardAcquisitionHeader", UDim2.new(), UDim2.new(1, 0, 0, 55), PANEL)
-	label(header, "카드 획득", UDim2.fromOffset(12, 0), UDim2.new(1, -104, 1, 0), 24, true)
+	label(header, "이야기와 물품 상자", UDim2.fromOffset(12, 0), UDim2.new(1, -104, 1, 0), 24, true)
 	button(header, "CloseCardAcquisition", "닫기", UDim2.new(1, -88, 0, 6), UDim2.fromOffset(78, 44), EDGE, ctx.close)
 	local tabs = block(shell, "CardAcquisitionTabs", UDim2.fromOffset(8, 58), UDim2.new(1, -16, 0, 43), BACK)
 	local pane = block(shell, "CardAcquisitionBody", UDim2.fromOffset(8, 105), UDim2.new(1, -16, 1, -112), BACK)
 	local draw
 	local function drawTabs()
 		clear(tabs)
-		button(tabs, "QuestTab", "퀘스트", UDim2.new(), UDim2.new(0.48, 0, 1, 0), if tab == "quests" then GOLD else PANEL, function()
+		button(tabs, "QuestTab", "이야기", UDim2.new(), UDim2.new(0.48, 0, 1, 0), if tab == "quests" then GOLD else PANEL, function()
 			if tab ~= "quests" then tab = "quests"; draw() end
 		end)
-		button(tabs, "CardBoxTab", "카드 상자", UDim2.fromScale(0.49, 0), UDim2.new(0.51, 0, 1, 0), if tab == "box" then GOLD else PANEL, function()
+		button(tabs, "CardBoxTab", "물품 상자", UDim2.fromScale(0.49, 0), UDim2.new(0.51, 0, 1, 0), if tab == "box" then GOLD else PANEL, function()
 			if tab ~= "box" then tab = "box"; draw() end
 		end)
 	end
@@ -261,7 +339,7 @@ function Window.mount(root, ctx)
 		drawTabs()
 		clear(pane)
 		if tab == "box" then
-			label(pane, "기본 카드 상자 · 영웅·전설·지도자 확정 보상은 퀘스트에서 확인", UDim2.fromOffset(9, 0), UDim2.new(1, -18, 0, 44), 15, true)
+			label(pane, "카드 · 개인물품 · 의상", UDim2.fromOffset(9, 0), UDim2.new(1, -18, 0, 44), 15, true)
 			local box = block(pane, "CardBoxMount", UDim2.fromOffset(0, 46), UDim2.new(1, 0, 1, -46), BACK)
 			if not ctx.mountBox or ctx.mountBox(box) == false then
 				label(box, "상자를 열 수 없어요. 잠시 뒤 다시 시도해 주세요.", UDim2.fromOffset(10, 6), UDim2.new(1, -20, 0, 42), 16, true)
@@ -290,10 +368,17 @@ function Window.mount(root, ctx)
 		if badge then art(hero, badge, UDim2.fromOffset(6, 4), UDim2.fromOffset(39, 43)) end
 		local x = if badge then 54 else 10
 		label(hero, A.RegionNames[region], UDim2.fromOffset(x, 4), UDim2.new(1, -x - 5, 0, 24), 19, true)
-		label(hero, if faction then faction.passive else "진영에 묶이지 않는 카드의 획득 기록", UDim2.fromOffset(x, 28), UDim2.new(1, -x - 5, 0, 20), 13, false)
+		label(hero, if faction then "대륙의 이야기와 현장 기록" else "기록 · 발견 · 전투", UDim2.fromOffset(x, 28), UDim2.new(1, -x - 5, 0, 20), 13, false)
 		local route = A.ByRegion[region]
 		local choices, series = {}, nil
-		if route then table.insert(choices,{key="",name=route.name,teaser=A.RouteTeasers[region]}) end
+		table.insert(choices,{key="journal",name="이어갈 이야기",teaser="선장의 장부에 끝내지 못한 이야기가 남아 있다."})
+		for _, story in knowledgeStories do
+			if story.first or story.region==region then
+				table.insert(choices,story)
+				if storyKey==story.key then series=story end
+			end
+		end
+		if route then table.insert(choices,{key="",name=route.name,route=route,teaser=A.RouteTeasers[region]}) end
 		if region == "lost" then table.insert(choices,{key="bosses",name="바다 전설 · 두목",teaser="세 항로에 서로 다른 전설이 남아 있다. 바다는 각 이름을 따로 기억한다."}) end
 		local storyList = A.stories(ctx.BC,ctx.CB,region)
 		if region == "neutral" and not storyKey and storyList[1] then storyKey=storyList[1].key end
@@ -338,7 +423,7 @@ function Window.mount(root, ctx)
 		end
 		local rows = {}
 		for _, row in A.catalog(ctx, view) do
-			local inStory = if series then table.find(series.series, row.id) ~= nil
+			local inStory = if series then (series.series and table.find(series.series,row.id)~=nil or false)
 				elseif storyKey == "bosses" then row.source == "boss" else row.region == region
 			if inStory and (grade == "all" or row.grade == grade) then table.insert(rows, row) end
 		end
@@ -352,7 +437,26 @@ function Window.mount(root, ctx)
 		end
 		-- The region path is a short connected sequence, separate from the reference cards below.
 		local routeQuest = targetQuest or (if series then (series.route and series.route.id) else A.questId(region))
-		if storyKey == "bosses" then
+		if storyKey=="journal" then
+			filters.Visible=false
+			local shelf=block(list,"ExistingStoryJournal",UDim2.new(),UDim2.new(1,-5,0,82),PANEL)
+			shelf.LayoutOrder=-5; round(shelf,7); picker(shelf)
+			button(shelf,"OpenCurrentStoryJournal","기존 이야기 일지",UDim2.fromOffset(8,43),UDim2.fromOffset(171,35),accent,function() ctx.onJournal("active") end)
+			button(shelf,"OpenTavernStoryJournal","주점 이야기",UDim2.fromOffset(186,43),UDim2.fromOffset(116,35),accent,function() ctx.onJournal("tavern") end)
+			for index,q in (view.quests and view.quests.active) or {} do
+				local mission=ctx.Quests.ById[q.id]
+				local body=mission and mission.story or q.name
+				local scene=block(list,"ExistingQuest_"..q.id,UDim2.new(),UDim2.new(1,-5,0,78),PANEL)
+				scene.LayoutOrder=index; round(scene,6)
+				label(scene,q.name,UDim2.fromOffset(8,5),UDim2.new(1,-112,0,22),15,true)
+				label(scene,body,UDim2.fromOffset(8,31),UDim2.new(1,-112,0,40),12,false,PALE)
+				button(scene,"ContinueExistingStory","이어가기",UDim2.new(1,-90,0,24),UDim2.fromOffset(82,37),accent,function() ctx.onJournal("active",q.id) end)
+			end
+			return
+		elseif series and series.knowledge then
+			filters.Visible=false
+			discoveryPath(list,series,view,ctx,accent,picker,region)
+		elseif storyKey == "bosses" then
 			local f = block(list,"IndependentBossActivities",UDim2.new(),UDim2.new(1,-5,0,188),PANEL)
 			f.LayoutOrder = -5
 			round(f,7)
@@ -397,7 +501,7 @@ function Window.mount(root, ctx)
 		end
 		local total = math.max(1, math.ceil(#rows / PAGE_SIZE))
 		page = math.clamp(page, 1, total)
-		if #rows == 0 then
+		if #rows == 0 and not (series and series.knowledge) then
 			label(list, "이 등급의 확인된 카드가 없어요.", UDim2.fromOffset(8, 4), UDim2.new(1, -16, 0, 44), 16, true)
 		end
 		for i = (page - 1) * PAGE_SIZE + 1, math.min(#rows, page * PAGE_SIZE) do
@@ -422,6 +526,7 @@ function Window.mount(root, ctx)
 				end)
 			end
 		end
+		if series and series.knowledge then return end
 		local nav = block(main, "AcquisitionPages", UDim2.new(0, 0, 1, -46), UDim2.new(1, 0, 0, 43), BACK)
 		button(nav, "PreviousAcquisitionPage", "이전", UDim2.new(), UDim2.fromOffset(61, 42), PANEL, function()
 			if page > 1 then page -= 1; draw() end
