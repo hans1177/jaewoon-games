@@ -3235,3 +3235,15 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `goods/` | oak_cask_cane_reserve.png | Tim Steer / The Base Mesh; glTF conversion M3-org; 2D derivative Mare Essentia · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/wood_barrel/wood_barrel.glb |
 | `goods/` | oak_cask_cane_rope_reserve.png | Tim Steer / The Base Mesh; glTF conversion M3-org; 2D derivative Mare Essentia · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/wood_barrel/wood_barrel.glb |
 | `goods/` | oak_cask_cane_handles_reserve.png | Tim Steer / The Base Mesh; glTF conversion M3-org; 2D derivative Mare Essentia · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/wood_barrel/wood_barrel.glb |
+
+### 유럽 카드전 실시간 전투력 숫자틀 (v6 승인)
+
+| 키 | 배포용 투명 PNG | 승인 SHA-256 | 크기 |
+|---|---|---|---|
+| `CardArt/ui_frame_power_europe` | `assets/cardart/ui_frame_power_europe.png` | `a5e51c9eea8dd76bbe995a0533a33014bafedab9719c4b8b553f1749e9e8242f` | 700×1000 |
+
+기존 프로젝트 원본 `assets/cardart/ui_frame_europe.png` (`49affca4414e40d384e7a28bfa843f71fa51d894f0ea50c5a3f3fcd5b06e3d44`)과 신규 인레이 벡터 `assets/cardart/src/europe-inlaid.svg` (`c6134ed66b3bb413795223ff11d3e49bf88a70a7b17d846586cf7d696a08a9af`)에 숫자 홈과 금속 모서리의 깊이·광원을 계산해 원본 테두리와 이어 붙인 PROJECT_ORIGINAL_ART. `assets/cardart/src/compose_europe_power_frame.py`로 같은 PNG SHA-256을 재현한다. 상대적 숫자 자리 중심 X=0.106, Y=0.058. PNG에 숫자·등급 문자는 넣지 않고 게임에서 실제 값을 표시한다. 기존 문화권 원본, 청동·은·금 등급틀, 다른 문화권 시안, 기존 등록번호는 교체하지 않는다. 신규 등록은 무료(`expectedPrice: 0`)만 허용한다.
+
+### 카드전 상세 배치 발동 표식
+
+`CardArt/ui_card_trigger_deploy`는 배치 순간을 뜻하는 128×128 투명 원화(PROJECT_ORIGINAL_ART)다. 카드 면이나 타격 결과를 나타내지 않고 승인된 상세 오른쪽 발동 라벨에만 사용한다. 승인 PNG SHA-256 `63787168d45aa122ea6980be25743b8fb212fb3cf55e67f382e62ad668367df3`; 제작 SVG `assets/cardart/src/ui_card_trigger_deploy.svg` SHA-256 `fdd9609846c39c08db5854bae408afda2b6fe81c7075958a77a6b7c851097b25`. 등록은 `expectedPrice: 0`까지만 허용한다.

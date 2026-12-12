@@ -3873,6 +3873,8 @@ async function registerPlannedItem(item) {
         ? (item.kind === 'Menu' || item.kind === 'Portraits') && item.sourceLicense?.license === 'PROJECT_ORIGINAL_ART' ? 'Original Mare Essentia project image; exact Dropbox source, visual review and SHA-256 in project asset records'
           : item.kind === 'Portraits' && item.name === 'heroes' ? 'Nine historical/fictional protagonist portraits: original game art plus public-domain archival images; sources in assets/SOURCES.md'
           : item.kind === 'Materials' ? 'Original CC0 PBR material map from Poly Haven or ambientCG; exact creator, source page and SHA-256 in assets/materials/*.license.json'
+          : id === 'CardArt/ui_frame_power_europe' ? 'Original Mare Essentia European battle card frame with a blank engraved power well; exact approved source in assets/SOURCES.md'
+          : id === 'CardArt/ui_card_trigger_deploy' ? 'Original transparent placing-a-card timing mark for the Mare Essentia ability panel; source and SHA-256 in assets/SOURCES.md'
           : item.kind === 'CardArt' ? 'Original illustrated discovery art for Mare Essentia; subject sources and atlas coordinates in assets/SOURCES.md and assets/cardart/world-catalog.json'
           : item.kind === 'Portraits' && item.name.startsWith('scholar_') ? 'Public-domain historical portrait from Wikimedia Commons (license verified by fetch_commons.py); see assets/portraits/portraits-report.json'
           : item.kind === 'Portraits' ? 'Original NPC dialogue portrait for Mare Essentia at owner request; see assets/SOURCES.md'
@@ -3894,6 +3896,7 @@ async function registerPlannedItem(item) {
       creationContext: {creator: {userId: Number(creatorId)}, ...((item.captainSource || item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload
         || (item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance')
         || (item.kind === 'Goods' && CLOSED_STORAGE_ICONS.has(item.name + item.ext))
+        || id === 'CardArt/ui_frame_power_europe' || id === 'CardArt/ui_card_trigger_deploy'
         || (item.kind === 'Naval' && ['galleon-silhouette-v1', 'manila_galleon-silhouette-v1'].includes(item.name))) ? {expectedPrice: 0} : {})},
     }));
     form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : 'model/fbx'}), item.name + uploadExt);
