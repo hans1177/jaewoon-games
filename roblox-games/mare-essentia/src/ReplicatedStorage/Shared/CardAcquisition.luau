@@ -8,7 +8,7 @@ A.Challenges = {
 	{ region = "east_asia", port = "nagasaki", leader = "nobunaga", reward = "ea_10", name = "나가사키의 노와 돛",
 		relay = "osaka", good = "copper", site = "osaka_castle", hunt = "warship", enemy = "오사카 앞바다 전열함", qty = 3 },
 	{ region = "new_world", port = "callao", leader = "pachacuti", reward = "nw_24", name = "안데스의 돌길",
-		relay = "guayaquil", good = "cotton", site = "pac_survey_12", hunt = "supply", enemy = "과야킬 앞바다 무장 보급선", qty = 4 },
+		relay = "guayaquil", good = "cotton", groundPort="buenos_aires", site = "potosi_trip", observation="site_machu_picchu", hunt = "supply", enemy = "과야킬 앞바다 무장 보급선", qty = 4 },
 	{ region = "middle_east", port = "aden", leader = "suleiman", reward = "me_10", name = "아덴의 바람과 돛",
 		relay = "mocha", good = "incense", site = "mocha_coffee", hunt = "smuggler", enemy = "홍해 무장 밀수선", qty = 3 },
 	{ region = "southeast_asia", port = "malacca", leader = "tranhungdao", reward = "sa_09", name = "말라카의 호송 대결",
@@ -25,18 +25,24 @@ A.Challenges = {
 		relay = "naples", good = "timber", site = "pompeii_ruins", hunt = "fort", enemy = "나폴리 해안 요새 포대", qty = 3 },
 	{ key = "east_asia_sekigahara", story = "Sekigahara", region = "east_asia", port = "edo", leader = "nobunaga", reward = "ea_45", name = "세키가하라",
 		relay = "osaka", good = "silk", site = "osaka_castle", hunt = "fort", enemy = "오사카 연안 요새 포대", qty = 3 },
-	{ key = "new_world_amazon", story = "Amazon Wildlife", region = "new_world", port = "praia", leader = "pachacuti", reward = "nw_37", name = "아마존 동물",
-		relay = "belem", good = "salt", site = "belem_amazon", hunt = "escort", enemy = "아마존 하구 상선 호위", qty = 2 },
-	{ key = "africa_anansi", displayRegion = "neutral", story = "Tales of Anansi", region = "africa", port = "valletta", leader = "hannibal", reward = "af_37", name = "아난시 설화",
-		relay = "elmina", good = "cloth", site = "elmina_goldfields", hunt = "supply", enemy = "황금 해안 무장 보급선", qty = 2 },
-	{ key = "middle_east_gilgamesh", displayRegion = "neutral", story = "Gilgamesh", region = "middle_east", port = "goa", leader = "suleiman", reward = "me_40", name = "길가메시",
-		relay = "basra", good = "rice", site = "basra_marsh", hunt = "smuggler", enemy = "샤트알아랍의 무장 밀수선", qty = 3 },
-	{ key = "southeast_asia_mactan", story = "Mactan", region = "southeast_asia", port = "macau", leader = "tranhungdao", reward = "sa_37", name = "막탄 전투",
-		relay = "manila", good = "silk", site = "manila_galleon", hunt = "warship", enemy = "마닐라 해역 적 전열함", qty = 3 },
-	{ key = "lost_macbeth", story = "Macbeth", region = "lost", duelFaction = "europe", port = "antwerp", leader = "charlemagne", reward = "lo_48", name = "맥베스",
+	{ key = "new_world_amazon", story = "Amazon Wildlife", region = "new_world", port = "praia", finishPort = "belem", leader = "pachacuti", reward = "nw_37", name = "아마존 동물",
+		relay = "belem", good = "salt", site = "belem_amazon", observation="am_anaconda", hunt = "escort", enemy = "아마존 하구 상선 호위", qty = 2 },
+	{ key = "africa_anansi", displayRegion = "neutral", story = "Tales of Anansi", region = "africa", port = "valletta", finishPort = "elmina", leader = "hannibal", reward = "af_37", name = "아난시 설화",
+		relay = "elmina", good = "cloth", site = "elmina_goldfields", observation="relic_gold_weights", hunt = "supply", enemy = "황금 해안 무장 보급선", qty = 2 },
+	{ key = "middle_east_gilgamesh", displayRegion = "neutral", story = "Gilgamesh", region = "middle_east", port = "goa", finishPort = "basra", leader = "suleiman", reward = "me_40", name = "길가메시",
+		relay = "basra", good = "rice", site = "basra_marsh", observation="bot_lotus", hunt = "smuggler", enemy = "샤트알아랍의 무장 밀수선", qty = 3 },
+	{ key = "southeast_asia_mactan", story = "Mactan", region = "southeast_asia", port = "macau", finishPort = "manila", leader = "tranhungdao", reward = "sa_37", name = "막탄 전투",
+		relay = "manila", good = "silk", site = "manila_galleon", observation="relic_compass_old", hunt = "warship", enemy = "마닐라 해역 적 전열함", qty = 3 },
+	{ key = "lost_macbeth", displayRegion = "neutral", story = "Macbeth", region = "europe", duelFaction = "europe", port = "antwerp", leader = "charlemagne", reward = "lo_48", name = "맥베스",
 		relay = "edinburgh", good = "glass", site = "edinburgh_highlands", hunt = "pirate", enemy = "스코틀랜드 연안 해적선", qty = 2 },
 }
-A.ByRegion, A.ByQuest, A.ByStory = {}, {}, {}
+A.ByRegion,A.ByQuest,A.ByStory={},{},{}
+function A.finishPort(route: any): string?
+	return route and (route.finishPort or route.port) or nil
+end
+function A.groundPort(route: any): string?
+	return route and (route.groundPort or route.relay) or nil
+end
 function A.questId(key)
 	return "q_card_continent_" .. key
 end
@@ -83,31 +89,51 @@ function A.recordStep(route: any, record: any, key: string): boolean
 end
 
 -- The eligible table is the real released faction roster only. Opponent/loan and legacy-only definitions never enter it.
+A.PausedTargets={}
+function A.isNeutralBattle(bc: any,cb: any,id: string): boolean
+	local def=cb.def(id)
+	if not def or def.knowledge then return false end
+	return (bc.isNeutralCard and bc.isNeutralCard(id)==true) or cb.continentOf(id)=="lost" or cb.continentOf(id)=="neutral"
+end
+
 function A.buildTargets(bc: any, cb: any): { [string]: any }
 	local used = {}
 	for _, route in A.Challenges do used[route.reward] = true end
 	for _, id in cb.BOSS_CARD do used[id] = true end
-	for _, faction in bc.FactionOrder do
-		for _, id in bc.Factions[faction].roster do
+	local owners={}
+	for _, region in bc.PlayableFactionOrder or bc.FactionOrder do
+		if region~="lost" and region~="neutral" then table.insert(owners,region) end
+	end
+	table.insert(owners,"neutral")
+	for _, faction in owners do
+		local roster=if faction=="neutral" then (bc.NeutralRoster or bc.Factions.lost.roster) else bc.Factions[faction].roster
+		for _, id in roster do
 			if used[id] then continue end
 			local card = cb.def(id)
 			if not card or card.knowledge or card.archiveOnly then continue end
 			local series = bc.StorySeries[id]
 			local story = series and series[2]
-			local origin = cb.continentOf(id) or faction
-			local anchor = (story and A.ByStory[story]) or A.ByRegion[origin] or A.ByStory.Macbeth
+			local origin=cb.continentOf(id) or faction
+			local neutral=A.isNeutralBattle(bc,cb,id)
+			local named=story and A.ByStory[story]
+			local knownOrigin=cb.continentOf(id)
+			-- The legacy anchor may deserialize a paused record, never complete a new unmatched story.
+			local anchor=named or A.ByRegion[knownOrigin or ""] or A.ByStory.Macbeth
 			if not anchor then continue end
 			local route = table.clone(anchor)
 			local prefix = string.match(id, "^(%a%a)_%d%d$")
 			route.id, route.goal, route.reward = "q_card_goal_" .. id, true, id
 			route.story, route.name = story, series and series[1] or anchor.name
-			route.displayRegion = if not prefix then "shared" elseif prefix ~= "lo" and origin == "lost" then "neutral" else origin
+			route.displayRegion=if neutral then "neutral" elseif not prefix then "shared" else origin
 			local naval = card.category == "선박" or card.category == "항해" or card.row == "cannon"
 			if cb.isBasicReward(id) then
 				route.steps = if naval then seaProof else landProof
 				route.qty = math.max(2, route.qty - 1)
 			end
-			A.ByQuest[route.id], A.Targets[id], used[id] = route, route, true
+			if (neutral and not named) or (not named and not A.ByRegion[knownOrigin or ""]) then
+				A.PausedTargets[id]=route -- original progress only; no award at an unrelated origin
+			else A.ByQuest[route.id],A.Targets[id]=route,route end
+			used[id]=true
 		end
 	end
 	return A.Targets
@@ -118,7 +144,7 @@ A.Bands = {
 }
 A.BandNames = { high = "고급", hero = "영웅", legend = "전설", leader = "지도자" }
 A.BandNames.basic = "일반"
-A.RegionNames = { europe = "유럽", east_asia = "동아시아", new_world = "신대륙", middle_east = "중동", southeast_asia = "남·동남아", africa = "아프리카", lost = "미지의 땅", neutral = "중립 이야기", shared = "공통", history = "역사 이야기", campaign = "두 줄 파도" }
+A.RegionNames = { europe = "유럽", east_asia = "동아시아", new_world = "신대륙", middle_east = "중동", southeast_asia = "남·동남아", africa = "아프리카", lost = "미지의 땅", neutral = "중립 이야기", shared = "공통", history = "역사 이야기", campaign = "두 줄 파도", sea_legend = "바다 전설", pacific = "태평양 탐험" }
 A.Prefix = { europe = "eu", east_asia = "ea", new_world = "nw", middle_east = "me", southeast_asia = "sa", africa = "af", lost = "lo" }
 
 local STORY_TEASERS = {
@@ -158,7 +184,7 @@ A.RouteTeasers = {
 local ROUTE_ENDINGS = {
 	europe="코펜하겐 영수증과 외레순 기록, 해전 보고까지 런던으로 돌아왔다. 엘리자베스의 교관은 마침내 전열함 기록의 마지막 줄을 채웠다.",
 	east_asia="오사카에 내린 구리와 성에서 확인한 기록이 함께 돌아왔다. 나가사키 교관이 고바야의 연안 전술을 장부에 넘겼다.",
-	new_world="과야킬의 답사 기록을 대조하자 면포의 돌가루가 묻은 지도에도 마지막 계단이 보였다. 카야오의 교관이 마추픽추 기록을 건넸다.",
+	new_world="과야킬 면포 인수증과 포토시 원정에 남은 마추픽추 답사 기록을 대조했다. 카야오의 교관은 실제 돌길 기록에서 확인한 마지막 계단만 해도에 표시했다.",
 	middle_east="모카에 향료를 내리고 홍해의 밀수선을 나포한 기록을 아덴에 들고 왔다. 해협 교관은 바텔라의 항로를 장부에 묶었다.",
 	southeast_asia="싱가포르의 상선이 무사히 들어왔다. 말라카 교관은 무사 귀항한 배의 항적을 향신료 선단 기록에 덧붙였다.",
 	africa="튀니스의 유적과 요새 기록을 펼치자 석판의 표식이 서로 이어졌다. 알렉산드리아 교관이 기자 고원 기록을 내밀었다.",
@@ -186,10 +212,10 @@ function A.stories(bc, cb, region)
 		local id = story[3]
 		local prefix = string.match(id, "^(%a%a)_%d%d$")
 		local authored = (prefix and cb.CONTINENT_PREFIX[prefix]) or (bc.Leaders[id] and bc.Leaders[id].faction)
-		local theatre = if prefix and prefix ~= "lo" and cb.continentOf(id) == "lost" then "neutral" else authored
+		local theatre=if A.isNeutralBattle(bc,cb,id) then "neutral" else authored
 		if theatre == region and not used[story[2]] then
 			used[story[2]] = true
-			table.insert(out,{name=story[1],key=story[2],series=story,route=A.ByStory[story[2]],teaser=STORY_TEASERS[story[2]],origin=authored})
+			table.insert(out,{name=story[1],key=story[2],series=story,route=A.ByStory[story[2]],teaser=STORY_TEASERS[story[2]],origin=(A.ByStory[story[2]] and A.ByStory[story[2]].region) or (if authored=="lost" or authored=="neutral" then nil else authored)})
 		end
 	end
 	table.sort(out, function(a, b) return a.key < b.key end)
@@ -199,14 +225,14 @@ end
 local KNOWLEDGE_ROUTE_REGION = {
 	north_sea = "europe", baltic = "europe", red_sea = "middle_east",
 	west_africa = "africa", east_africa = "africa", south_asia = "southeast_asia",
-	southeast_asia = "southeast_asia", east_asia = "east_asia", americas = "new_world", pacific = "lost",
+	southeast_asia = "southeast_asia", east_asia = "east_asia", americas = "new_world", pacific = "pacific",
 }
 local KNOWLEDGE_SINGLE: {[string]: {region:string,teaser:string?,clueScene:string?,track:string?,stage:number?}} = {
 	q_story_arsenal = {region="europe",
 		teaser="두 배의 이름 아래 같은 인장이 찍혀 있었다. 한 줄을 지우려던 서기가 붓을 멈췄다.",
 		clueScene="부두에서 본 조선소 문양은 장부 속 인장과 닮아 있었다. 이제 서기에게 돌아가 두 이름을 보여 주자."},
 	q_story_banks = {region="new_world"}, q_story_ternate = {region="southeast_asia"},
-	q_story_stars = {region="lost",track="pacific",stage=6},
+	q_story_stars = {region="pacific",track="pacific",stage=6},
 }
 local EXACT_EVIDENCE = {
 	kilwa_ruins = "relic_swahili_door", banda_nutmeg = "bot_nutmeg_tree", stjohns_banks = "geo_newfoundland_banks",
@@ -318,7 +344,7 @@ function A.authoredChapters(quests: any): ({any}, {[string]:any})
 end
 
 function A.isLinkedQuest(q: any): boolean
-	return q~=nil and (q.id=="q_lost_chart_house" or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or KNOWLEDGE_SINGLE[q.id]~=nil
+	return q~=nil and not q.cardAcquisitionPaused and (q.id=="q_lost_chart_house" or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or KNOWLEDGE_SINGLE[q.id]~=nil
 		or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId]~=nil) or q.id=="q_first_discovery") == true
 end
 
@@ -385,12 +411,13 @@ function A.grade(d, boss)
 	return nil
 end
 
-local function regionFor(id, d, cb, fixed, boss)
+local function regionFor(id,d,bc,cb,fixed,boss)
 	if fixed then
 		local route = A.ByQuest[fixed.id]
 		return route and route.displayRegion or fixed.cardAcquisitionRegion
 	end
-	if boss then return "lost" end
+	if boss then return "sea_legend" end
+	if A.isNeutralBattle(bc,cb,id) then return "neutral" end
 	local region = cb.continentOf(id) or d.region
 	return if A.RegionNames[region] then region else "shared"
 end
@@ -415,9 +442,6 @@ function A.catalog(ctx, view)
 	for _, bracket in { "rare", "hero" } do
 		for _, id in cb.POOLS[bracket] or {} do chance[id] = "확률 보상 후보 · 확정 의뢰 없음" end
 	end
-	for _, id in bc.Factions.lost.roster do
-		chance[id] = "미지의 땅 확률 보상 · 확정 의뢰 없음"
-	end
 	local rows, indexes = {}, {}
 	for _, group in { bc.Units, bc.Specials } do
 		for id, d in group do
@@ -435,12 +459,17 @@ function A.catalog(ctx, view)
 				origin, note = "quest", fixed.name
 			elseif boss then
 				origin, note = "boss", boss.name .. " 이야기 · 서재 후일담"
+			elseif A.isNeutralBattle(bc,cb,id) then
+				local paused=A.PausedTargets[id]
+				local goals=view.cardAcquisition and view.cardAcquisition.goals
+				local previous=paused and goals and goals[paused.id]
+				origin,note="unresolved",if previous and previous.status=="paused" then "중립 · 이전 목표는 보존, 새 이야기 준비 중" else "중립 · 정확한 이야기 획득처 준비 중"
 			elseif chance[id] then
 				origin, note = "chance", chance[id]
 			end
 			indexes[id] = true
 			table.insert(rows, {
-				id = id, name = d.name, grade = grade, region = regionFor(id, d, cb, fixed, boss),
+				id = id, name = d.name, grade = grade, region = regionFor(id,d,bc,cb,fixed,boss),
 				owned = count, source = origin, note = note, questId = origin == "quest" and fixed.id or nil,
 				questStatus = status, progress = questView and questView.progress, doneSteps = questView and questView.cardSteps,
 				amount = fixed and fixed.amount, portId = fixed and fixed.portId or (boss and boss.portIds[1]),

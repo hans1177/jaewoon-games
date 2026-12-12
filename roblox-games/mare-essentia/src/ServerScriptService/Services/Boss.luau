@@ -106,9 +106,16 @@ return function(D, S)
 		local owned=state.cardbook and state.cardbook.owned
 		local done=(owned and (owned[id] or 0)>0) or (rec.legend and rec.legend.studyDone==true)
 		local reported = state.reported and state.reported[boss.cardId] == true or false
-		local atScholar = D.Facilities.has("scholar", state.portId, S.Harbor.level(state))
-		return { cardId = id, knowledgeId = boss.cardId, reported = reported, done = done == true,
-			canRecord = not done and reported and atScholar, atScholar = atScholar }
+		local atScholar=D.Facilities.has("scholar",state.portId,S.Harbor.level(state))
+		local withinRegion=table.find(boss.portIds,state.portId)~=nil
+		local node=D.KnowledgeTree.ById[boss.cardId]
+		local status,missing
+		if node then status,missing=D.KnowledgeTree.status(state,node) end
+		local needed={}
+		for _, need in missing or {} do if D.Cards.ById[need] then table.insert(needed,D.Cards.ById[need].name) end end
+		return {cardId=id,knowledgeId=boss.cardId,reported=reported,done=done==true,needed=table.concat(needed," · "),
+			canRecord=not done and reported and atScholar and withinRegion,atScholar=atScholar,withinRegion=withinRegion,
+			canReport=not reported and status=="ready" and atScholar and withinRegion}
 	end
 
 	function handlers.RecordSeaLegendStudy(state, p)
@@ -118,7 +125,8 @@ return function(D, S)
 		if not study then return false, "완료한 전설의 후일담만 편찬할 수 있어요" end
 		if study.done then return false, "이미 편찬된 후일담이에요" end
 		if not study.reported then return false, "보스에게서 발견한 지식을 실제 서재에 먼저 보고하세요" end
-		if not study.atScholar then return false, "항구 서재에서 후일담을 편찬하세요" end
+		if not study.withinRegion then return false,"전설이 시작된 해역의 서재에서 후일담을 편찬하세요" end
+		if not study.atScholar then return false,"항구 서재에서 후일담을 편찬하세요" end
 		local msgs = {}
 		local ok, id = S.Cardbook.rewardStory(state, study.cardId, msgs)
 		if not ok or id ~= study.cardId then return false, "후일담을 편찬할 수 없어요" end

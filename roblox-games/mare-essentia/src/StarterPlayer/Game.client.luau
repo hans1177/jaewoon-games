@@ -4048,7 +4048,7 @@ end
 
 function H.openSeaLegend(id,stageMotion)
 	if not (view and view.seaLegends and view.seaLegends[id]) then return false end
-	return H.openCardAcquisition("lost",nil,nil,nil,nil,nil,true,id,stageMotion)==true
+	return H.openCardAcquisition("sea_legend",nil,nil,nil,nil,nil,true,id,stageMotion)==true
 end
 
 function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLink,legendId,legendMotion)
@@ -4287,10 +4287,10 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			elseif action=="record" and legend.study and legend.study.canRecord then
 				local result=H.call("RecordSeaLegendStudy",{bossId=id})
 				if result and result.ok then close(); H.openSeaLegend(id) end
-			elseif action=="report" and legend.study and not legend.study.done then
+			elseif action=="report" and legend.study and legend.study.canReport then
 				close(); closeDeck()
-				H.seaLegendStudy=id
-				openTab("scholar",nil,nil,nil,true)
+				H.call("ReportKnowledge",{scholarId="port_report",cardId=legend.study.knowledgeId})
+				H.openSeaLegend(id)
 			end
 		end,
 		onLegendMap=function(id,portId)
@@ -22459,15 +22459,6 @@ function RENDERERS.encyclopedia()
 	end
 end
 function RENDERERS.scholar()
-	local storyBack=H.seaLegendStudy
-	local legend=storyBack and view.seaLegends and view.seaLegends[storyBack]
-	if legend and legend.study then
-		local def=require(Shared:WaitForChild("KnowledgeCards")).ById[legend.study.knowledgeId]
-		add(function() return mkRow(content,legend.title or legend.name,
-			if legend.study.reported then "이야기 후일담에 기록을 남길 수 있어요" else "보고할 기록 · "..(def and def.name or legend.name),{
-			{text="이야기로 돌아가기",color=COLORS.blue,onClick=function() H.seaLegendStudy=nil; H.openSeaLegend(storyBack) end},
-		},75) end)
-	end
 	H.exploreScholarView = true
 	local ok, err = pcall(RENDERERS.explore)
 	H.exploreScholarView = nil

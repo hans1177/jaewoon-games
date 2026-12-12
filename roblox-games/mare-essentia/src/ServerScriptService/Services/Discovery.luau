@@ -214,10 +214,11 @@ return function(D, S)
 	function handlers.FieldPracticeBegin(state, p)
 		local site = type(p.siteId) == "string" and findSite(p.siteId)
 		if not site or site.portId ~= state.portId then return false, "잘못된 탐험지예요" end
-		local acquisition = p.cardAcquisitionId
-		if acquisition ~= nil and not S.Quest.cardGroundRoute(state, acquisition, site.id) then
-			return false, "카드 항로의 현재 지상 단계가 아니에요"
-		end
+		local acquisition=p.cardAcquisitionId
+		local route=acquisition and S.Quest.cardGroundRoute(state,acquisition,site.id)
+		if acquisition~=nil and not route then return false,"카드 항로의 현재 지상 단계가 아니에요" end
+		local observation=route and (route.observation or site.pool[1])
+		if route and not table.find(site.pool,observation) then return false,"이 현장에 이야기 기록이 없어요" end
 		local blocked = if acquisition then siteBaseBlockReason(state, site) else siteBlockReason(state, site)
 		if blocked then return false, blocked end
 		local storyId,clueId=p.storyQuestId,p.storyClueId
@@ -238,7 +239,7 @@ return function(D, S)
 		local enemyCount, bossCount = D.ActionCombat.fieldEnemyCounts(site.minLevel)
 		local encounter={enemyCount=enemyCount,bossCount=bossCount,bossMaxHp=D.ActionCombat.fieldEnemyMaxHp("boss"),
 			storyGuard=story and story.fieldGuard}
-		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = if cp then cp.stage else 0, cardId=if acquisition then site.pool[1] elseif target then target elseif cp then cp.cardId else nil,
+		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = if cp then cp.stage else 0, cardId=if acquisition then observation elseif target then target elseif cp then cp.cardId else nil,
 			cardAcquisitionId=acquisition,storyQuestId=story and story.id,storyClueId=clue and clue.id,encounter=encounter }
 		-- 편성만 확정한다. 현장 위치·공격 판정은 아직 서버에 이관하지 않았다.
 		return true, "", nextFieldRunId, table.clone(encounter)

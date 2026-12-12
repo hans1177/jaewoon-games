@@ -1415,21 +1415,22 @@ local function extraTests()
 		local prize = newState("england")
 		local prizeBook = S.Cardbook.get(prize)
 		prizeBook.pick = { ids = { "faith_scripture_study" }, source = "explore" }
-		local researchPrizeOk = S.Cardbook.get(prize).pick == nil
+		local researchPrizeOk = select(1, act(prize, "CardPick", { index = 1, id = "faith_scripture_study" }))
 		check("백과 연구: 전투 연구카드 보상은 유지하고 미보고 문헌 자동 발견 차단",
 			researchPrizeOk == true and (prizeBook.owned.faith_scripture_study or 0) > 0
 			and prize.discovered.faith_scripture_study ~= true)
 		prizeBook.pick = { ids = { "faith_rite_observation" }, source = "explore" }
-		local observationPrizeOk = S.Cardbook.get(prize).pick == nil
+		local observationPrizeOk = select(1, act(prize, "CardPick", { index = 1, id = "faith_rite_observation" }))
 		check("백과 보상: 일반 발견 카드는 기존 전투 카드·도감 동시 등록 유지",
 			observationPrizeOk == true and prize.discovered.faith_rite_observation == true)
 		prize.reported.faith_rite_observation = true
 		prizeBook.pick = { ids = { "faith_comparative_study" }, source = "explore" }
+		local comparisonPrizeOk = select(1, act(prize, "CardPick", { index = 1, id = "faith_comparative_study" }))
 		check("백과 연구: 연구 선행 지식을 얻어도 비교 연구는 직접 진행 필요",
-			S.Cardbook.get(prize).pick == nil
+			comparisonPrizeOk == true
 			and (prizeBook.owned.faith_comparative_study or 0) > 0
 			and prize.discovered.faith_comparative_study ~= true)
-		-- [자동 전리품] 기존 미수령 보상은 첫 후보를 한 번만 수령하고 재호출·구버전 요청은 중복 지급하지 않는다.
+		-- 기존 미수령 전리품은 열람에서 지급하지 않는다. 명시 선택만 처리한다.
 		do
 			local rewardState = newState("england")
 			local book = S.Cardbook.get(rewardState)
@@ -1437,9 +1438,11 @@ local function extraTests()
 			local before = book.owned[id] or 0
 			book.pick = { ids = { id }, source = "boss" }
 			local migrated = S.Cardbook.get(rewardState)
-			local staleOk = select(1, act(rewardState, "CardPick", { index = 1 }))
-			check("자동 전리품: 기존 미수령 한 장 지급 및 구버전 중복 요청 차단",
-				migrated.pick == nil and not staleOk and book.owned[id] == before + 1
+			local leftPending = migrated.pick ~= nil and (book.owned[id] or 0) == before
+			local chosen = select(1, act(rewardState, "CardPick", { index = 1, id = id }))
+			local staleOk = select(1, act(rewardState, "CardPick", { index = 1, id = id }))
+			check("미수령 전리품: 열람 보존·지정 선택 한 번·재요청 차단",
+				leftPending and chosen and not staleOk and book.pick == nil and book.owned[id] == before + 1
 				and S.Cardbook.get(rewardState).owned[id] == before + 1)
 			local msgs = {}
 			S.Cardbook.offer(rewardState, "boss", msgs, nil, nil, id)
@@ -3117,6 +3120,7 @@ do
 			gs.stations.helm = "c_halley"
 			check("길잡이: 추천 직책 배치 뒤 덱 안내", guideId() == "g_deck")
 			local book = S.Cardbook.get(gs)
+			for _, id in D.CardBook.practiceDeckIds(book.faction) do D.CardBook.grant(book, id, 1) end -- 기존 보유 계정 시험 자료
 			book.deck = D.CardBook.deckIds(book, book.faction)
 			check("길잡이: 덱 저장 뒤 연습전 안내", guideId() == "g_cards")
 			book.practiceDone = true
@@ -5161,7 +5165,7 @@ do
 	end
 	-- 문화권 덱: 다섯 문화권의 덱과 고유 능력
 	do
-		check("문화권: 일곱 덱(여섯 대륙 + 미지의 땅)이 모두 있다", #BC.FactionOrder == 7)
+		check("문화권: 여섯 공개 진영과 기술 보존용 잠긴 진영", #BC.PlayableFactionOrder == 6 and not table.find(BC.PlayableFactionOrder, "lost") and #BC.FactionOrder == 7)
 		for _, f in BC.FactionOrder do
 			local deck = BC.playerDeck({}, math.random, f)
 			check("문화권 덱 크기: " .. f, #deck >= 17)
@@ -5185,7 +5189,8 @@ do
 				if seen[id] or not (BC.Units[id] or BC.Specials[id]) then return false end
 				seen[id] = true
 			end
-			return #BC.Factions.lost.roster >= 62 and seen.lo_01 and seen.lo_30
+			return #BC.NeutralRoster == 63 and #BC.LegacyLostBattleIds == 45
+			and BC.isNeutralCard("lo_48") and BC.isNeutralCard("eu_55") and seen.lo_01 and seen.lo_30
 				and seen.lo_46 and seen.lo_59 and seen.eu_46 and seen.af_37
 		end)())
 		check("미지의 땅: 아틀란티스·크라켄·용·불사조는 영웅이다", BC.Units.lo_01.hero and BC.Units.lo_14.hero and BC.Units.lo_15.hero and BC.Units.lo_16.hero)
@@ -5204,9 +5209,17 @@ do
 		local CBk = D.CardBook
 		local book = CBk.new("europe")
 		local starterId = CBk.STARTER[1]
-		check("수집책: 시작하면 지식 카드 18장을 가진다", #CBk.STARTER == 18 and (book.owned[starterId] or 0) == 1
-			and (book.owned.pikeman or 0) == 0 and CBk.validateDeck(book, CBk.deckIds(book, "europe")) and BC.Units[starterId].knowledge == true)
-		-- 모든 문화권이 같은 지식 카드로 시작하고, 문화권 부대 덱은 적 덱으로만 남는다.
+		check("수집책: 시작 소장 없음, 기존 지식 18장은 대여의 재료", #CBk.STARTER == 18 and next(book.owned) == nil
+			and #CBk.deckIds(book, "europe") == 0 and BC.Units[starterId].knowledge == true)
+		local function earnedBook(factionId)
+			local owned = CBk.new(factionId)
+			for _, id in CBk.STARTER do CBk.grant(owned, id, 1) end
+			for _, id in BC.Factions[factionId].roster do
+				if CBk.isBasicReward(id) then CBk.grant(owned, id, 1) end
+			end
+			return owned
+		end
+		-- 모든 문화권의 실제 카드 자료와 임시 대여 덱은 유지한다.
 		for _, factionId in BC.FactionOrder do
 			local faction = BC.Factions[factionId]
 			local starter = CBk.new(factionId)
@@ -5217,13 +5230,14 @@ do
 				if unique[id] or not (BC.Units[id] or BC.Specials[id]) then valid = false; break end
 				unique[id] = true
 			end
-			check("수집책: 시작 카드 소유·검사 " .. factionId,
-				valid and #faction.roster >= minRoster[factionId]
-				and (factionId == "lost" or CBk.validateDeck(starter, CBk.deckIds(starter, factionId))))
+			local loan = CBk.practiceDeckIds(factionId)
+			check("수집책: 소장 없이 대여 덱 이용 " .. factionId,
+				valid and #faction.roster >= minRoster[factionId] and next(starter.owned) == nil
+				and (factionId == "lost" or #loan >= 25))
 		end
 		-- 새 덱 규칙: 25장 이상·같은 카드 3장·보급 한도·미지의 땅 10장·다른 대륙 카드 금지
 		do
-			local eb = CBk.new("europe")
+			local eb = earnedBook("europe")
 			local base = CBk.deckIds(eb, "europe")
 			check("덱 규칙: 시작 자동 덱은 25장이고 보급 한도 안이다", #base >= 25 and CBk.deckCost(base) <= CBk.provisionLimit("europe"))
 			check("덱 규칙: 보급 한도는 150 + 지도자 보너스", CBk.provisionLimit("europe") == 162 and CBk.provisionLimit("europe", "napoleon") == 160 and CBk.provisionLimit("east_asia") == 160)
@@ -5237,7 +5251,7 @@ do
 				table.insert(lostDeck, string.format("lo_%02d", i + 3))
 			end
 			for i = 1, 11 do table.insert(lostDeck, base[i]) end
-			check("덱 규칙: 미지의 땅 카드는 10장까지", not CBk.validateDeck(eb, lostDeck))
+			check("덱 규칙: 중립 카드는 종전과 같이 10장까지", not CBk.validateDeck(eb, lostDeck))
 			local foreign = table.clone(base)
 			CBk.grant(eb, "ea_01", 1)
 			foreign[1] = "ea_01"
@@ -5258,23 +5272,26 @@ do
 					if heroN >= CBk.MAX_HEROES then continue end
 					heroN += 1
 				end
-				if CBk.continentOf(id) == "lost" then continue end
+				if BC.isNeutralCard(id) then continue end
 				CBk.grant(eb, id, 2)
 				for _ = 1, if CBk.isHero(id) then 1 else math.min(3, 25 - #rich) do table.insert(rich, id) end
 			end
 			local okRich, whyRich = CBk.validateDeck(eb, rich)
 			check("덱 규칙: 보급이 넘치면 거절", not okRich and string.find(tostring(whyRich), "보급", 1, true) ~= nil, tostring(#rich) .. " " .. tostring(whyRich))
 			check("덱 규칙: 보급 비용은 4 아래로 내려가지 않는다", BC.cost({ power = 1 }) == 4 and BC.cost(BC.Units.eu_10) >= 12)
-			-- 미지의 땅 카드를 얻는 길이 있다
+			-- 중립 배틀 카드는 실제 이야기에서만 새로 획득한다. 기존 확률 검사 시나리오로 전 경로를 확인한다.
 			local got = false
 			local seed = 7
 			for _ = 1, 300 do
 				seed = (seed * 48271) % 2147483647
 				local r = (function() local x = seed return function() x = (x * 48271) % 2147483647 return (x - 1) / 2147483646 end end)()
-				if CBk.continentOf(CBk.roll("chest", r, nil)) == "lost" then got = true break end
+				for _, source in { "chest", "explore", "quest", "boss", "naval" } do
+					if BC.isNeutralCard(CBk.roll(source, r, nil)) then got = true end
+				end
 			end
-			check("덱 규칙: 보물상자에서 미지의 땅 카드가 나온다", got)
+			check("덱 규칙: 무작위 보물상자·항해에서 중립 전투카드 지급 없음", not got and CBk.regionalPick("pacific", eb, math.random) == nil)
 		end
+		book = earnedBook("europe")
 		local autoIds = CBk.deckIds(book, "europe")
 		check("수집책: 저장한 덱이 없으면 자동 덱(25~40장·유효)", #autoIds >= 25 and #autoIds <= 40 and CBk.validateDeck(book, autoIds))
 		local id = CBk.drop(book, "quest", math.random)
@@ -5298,9 +5315,10 @@ do
 		for _ = 1, 15 do table.insert(many, "swordsman") end
 		CBk.grant(book, "hero_blade", 4)
 		check("덱 규칙: 영웅 4장은 거절", not CBk.validateDeck(book, many))
-		local clean = CBk.sanitize({ owned = { fake = 3, pikeman = 2, [starterId] = 2 }, tier = { [starterId] = 9 }, deck = { "fake" } }, "europe")
+		local clean = CBk.sanitize({ owned = { fake = 3, pikeman = 2, [starterId] = 2, lo_01 = 2, eu_55 = 1 }, tier = { [starterId] = 9, lo_01 = 2 }, deck = { "fake" } }, "europe")
 		check("저장 정리: 모르는 카드·옛 병종 제거·단계 범위 제한", clean.owned.fake == nil and clean.owned.pikeman == nil
-			and clean.owned[starterId] == 2 and clean.tier[starterId] == 3 and clean.deck == nil and (clean.owned[CBk.STARTER[2]] or 0) == 1)
+			and clean.owned[starterId] == 2 and clean.tier[starterId] == 3 and clean.deck == nil and clean.owned[CBk.STARTER[2]] == nil
+			and clean.owned.lo_01 == 2 and clean.tier.lo_01 == 2 and clean.owned.eu_55 == 1)
 	end
 	-- 해전 도움말·해역 규칙·적 성격·추천 덱·저장 칸
 	do
@@ -5323,6 +5341,8 @@ do
 		check("동료 조언: 오류 없이 문구 또는 nil", adviceSeen >= 0)
 		local CBr = D.CardBook
 		local bk = CBr.new("europe")
+		for _, id in CBr.STARTER do CBr.grant(bk, id, 1) end
+		for _, id in BC.Factions.europe.roster do if CBr.isBasicReward(id) then CBr.grant(bk, id, 1) end end
 		for _, st in { "rush", "gun", "balance" } do
 			local ids = CBr.recommend(bk, st)
 			check("추천 덱: " .. st .. " 은(는) 규칙에 맞는다", ids ~= nil and CBr.validateDeck(bk, ids))
