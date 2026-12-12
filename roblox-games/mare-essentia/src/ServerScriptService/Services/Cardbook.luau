@@ -253,6 +253,7 @@ return function(D, S)
 		local questId = type(p) == "table" and type(p.questId) == "string" and p.questId or nil
 		local quest = questId and D.Quests.ById[questId]
 		local foe = D.Quests.Kit.duelFoe(D, state, questId)
+		if foe and foe.faction == "lost" then return false, "미지의 땅 진영은 아직 사용할 수 없어요" end
 		if quest and quest.cardAcquisitionRegion and (not foe or not S.Quest.visible(state, quest)) then
 			return false, "해당 항구에서 카드 도전을 수락한 뒤 시작해 주세요"
 		end

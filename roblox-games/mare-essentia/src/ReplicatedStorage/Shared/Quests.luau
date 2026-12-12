@@ -28,7 +28,10 @@ export type Quest = {
 	battleCardRewardId: string?, -- 실제 전투 카드 정액 보상 (대륙 도전 전용)
 	cardAcquisitionRegion: string?,
 	cardAcquisitionGoal: boolean?,
+	cardAcquisitionPaused: boolean?, -- 기존 목표를 저장만 하며 새 획득·수락·정산하지 않는다
 	discoveryClue: {cardId: string, siteId: string}?,
+	storyEventAfter: string?, -- 실제 도시 장면 선택 기록에서 열리는 의뢰
+	fieldGuard: string?, -- 해당 이야기에서만 사용되는 기존 현장 두목 외형
 	storyAfter: string?, -- 추가로 연결한 장; 이미 받은 기존 의뢰는 소급 잠그지 않음
 	strand: string?, -- 스토리 갈래: main(서막) | companion(동료) | history(역사) | person(인물)
 	story: string?, -- 왜 이 일을 하는가 (이야기)
@@ -67,14 +70,23 @@ local Quests: { Quest } = {
 	-- [버드나무 연속 연구] 16세기 현장 관찰 → 수도원 기록 비교 → 약방 검증 및 의학 보고.
 	-- 기존 연구·퀘스트의 저장 키와 보상 구조를 그대로 사용한다.
 	{ id = "q_willow_field", name = "강변의 버드나무", summary = "안트베르펜 강변에서 버드나무 표본을 채집", kind = "discover_card", cardId = "bot_willow",
-		amount = 1, strand = "person", story = "강변에서 잎과 껍질을 함께 채집하고 다른 나무와 구별해 본다. 직업과 무관하게 누구나 시작하는 식물 조사다.",
+		portId="antwerp",exploreSite="antwerp_willow_river",
+		amount = 1, strand = "person", story = "물에 번진 장부로는 나무를 구분할 수 없었다. 강변에서 잎의 배열과 껍질을 보고, 약초원 기록에 남은 나무가 무엇인지 대조하자.",
 		rewardCoins = 90, rewardFame = 4, rewardCareer = "adventure", rewardXp = 25 },
 	{ id = "q_willow_notes", name = "수도원 약초원 기록", summary = "버드나무 표본을 비교해 기록", kind = "discover_card", cardId = "bot_willow_notes", after = "q_willow_field",
-		amount = 1, strand = "person", story = "수도원 약초원에서 표본을 말리고 잎과 껍질을 비교한다. 약방에서 쓰기 전에 식물 기록을 먼저 완성하자.",
+		portId="antwerp",exploreSite="antwerp_monastery_herbs",
+		amount = 1, strand = "person", story = "수도원에서 표본을 말려 잎과 껍질을 나란히 놓았다. 기록 담당자는 물에 남은 한 글자만으로 약용 효과까지 옮기려 했다. 무엇을 실제로 본 건지부터 다시 적자.",
 		rewardCoins = 140, rewardFame = 7, rewardCareer = "adventure", rewardXp = 40 },
 	{ id = "q_willow_medicine", name = "약방의 의학 검증", summary = "버드나무 껍질 의학 연구 기록을 확보", kind = "discover_card", cardId = "med_willow_bark", after = "q_willow_notes",
-		amount = 1, strand = "person", story = "의학에 밝은 동료나 약초원 지식을 바탕으로 약방의 기록을 완성한다. 카드에 적힌 전통적 사용은 현대 의학적 효과와 구별하고, 추후 학자에게 보고해 지식을 발전시킨다.",
+		portId="antwerp",exploreSite="antwerp_apothecary",
+		amount = 1, strand = "person", story = "약방 주인이 오래된 기록과 문의자의 말을 한 장에 쓰려 했다. 의학에 밝은 동료나 실제 보고한 약초원 지식과 대조해, 전통 기록과 확인된 효과 사이에 선을 긋자.",
+		result="약방 주인은 확인하지 못한 문장을 작은 글씨로 남기고, 버드나무의 관찰 기록과 분리해 묶었다.",
 		rewardCoins = 450, rewardFame = 20, rewardCareer = "adventure", rewardXp = 90 },
+	{ id = "q_lost_chart_house", name = "재 아래 집의 서재", kind = "discover_card", portId = "naples", exploreSite = "pompeii_ruins",
+		cardId = "site_pompeii", discoveryClue = {cardId="min_vesuvius",siteId="vesuvius_slopes"}, storyEventAfter="lc_3", fieldGuard="boss_g16",
+		summary="잃어버린 해도 · 폼페이 발굴지의 서재를 확인", story="비탈에서 주운 돌과 같은 색 재가 서재 입구에 흩어져 있었다. 화산재 거상이 발굴대장을 가로막고 있다. 배보다 먼저 세 조각의 주인이 누구였는지 묻고 싶어졌다.",
+		problem="화산재 거상이 지도 조각이 나온 집 서재의 기록을 막는다.", result="발굴대장과 벽화를 대조한다. 조각이 나온 집을 발굴 책임자 앞에서 가리킬 수 있게 된다.",
+		speaker="발굴 책임자", strand="history", amount=1, rewardCoins=0, rewardFame=0, rewardXp=0 },
 	{ id = "q_first_trade", name = "첫 납품", summary = "양모 5개를 암스테르담에 납품", kind = "deliver",
 		goodId = "wool", portId = "amsterdam", amount = 5, rewardCoins = 150, rewardFame = 5, rewardCareer = "trade", rewardXp = 40 },
 	{ id = "q_spices", name = "향신료 주문", summary = "향신료 5개를 런던에 납품", kind = "deliver",
@@ -831,13 +843,22 @@ end
 
 -- [대륙 카드 획득] 일반 퀘스트·서막 자동 지급에 섞지 않는 현지 도전.
 local CardAcquisition = require(script.Parent.CardAcquisition) :: any
+for _, arc in CardAcquisition.CompanionStories do
+	local join=arc.join
+	table.insert(Quests,{
+		id=arc.joinQuest,name=join.name,portId=arc.home,storyEventAfter=arc.scene,story=join.beat,result=join.ending,
+		kind=if join.site then "discover_card" else "deliver",
+		exploreSite=join.site,cardId=join.card,goodId=join.good,amount=join.amount or 1,summary=join.hint,strand="companion",
+		rewardCoins=0,rewardFame=0,rewardXp=0,
+	} :: Quest)
+end
 for _, route in CardAcquisition.Challenges do
 	local region = route.region
 	table.insert(Quests, {
 		id = route.id, name = route.name, summary = "항해 · 교역 · 지상 탐험 · 해전 · 진영 대결",
 		story = CardAcquisition.routeOpening(route), result = CardAcquisition.routeEnding(route),
 		kind = "duel_leader", amount = CardAcquisition.Completed, portId = route.port, leaderId = route.leader, duelFaction = route.duelFaction or region,
-		cardAcquisitionRegion = region, battleCardRewardId = route.reward, afterPrologue = true, difficulty = 4,
+		cardAcquisitionRegion = region, battleCardRewardId = route.reward, cardAcquisitionPaused = route.proofPending==true, afterPrologue = true, difficulty = 4,
 		rewardCoins = 0, rewardFame = 0, rewardXp = 0,
 	} :: Quest)
 end
@@ -850,8 +871,8 @@ end
 local NativeBoard = require(script.Parent.BoardingCards) :: any
 local NativeBook = require(script.Parent.CardBook) :: any
 local targetRoutes: { [string]: any } = CardAcquisition.buildTargets(NativeBoard,NativeBook)
-for _, rawRoute in targetRoutes do
-	local route: any = rawRoute
+local function registerCardTarget(raw: any, paused: boolean)
+	local route: any = raw
 	local id: string = route.id
 	local name: string = route.name
 	local port: string = route.port
@@ -863,11 +884,13 @@ for _, rawRoute in targetRoutes do
 	local goal: Quest = {
 		id=id,name=name,summary="카드 획득 목표 항로",kind="duel_leader",amount=#steps,portId=port,
 		story=CardAcquisition.routeOpening(route),
-		leaderId=leader,duelFaction=duelFaction,cardAcquisitionRegion=region,cardAcquisitionGoal=true,battleCardRewardId=reward,
+		leaderId=leader,duelFaction=duelFaction,cardAcquisitionRegion=region,cardAcquisitionGoal=true,cardAcquisitionPaused=paused or nil,battleCardRewardId=reward,
 		afterPrologue=true,rewardCoins=0,rewardFame=0,rewardXp=0,
 	}
 	ById[id]=goal
 end
+for _, route in targetRoutes do registerCardTarget(route,false) end
+for _, route in CardAcquisition.PausedTargets do registerCardTarget(route,true) end
 
 -- [퀘스트 난이도 1~5단] 기존 완료 조건·보상·저장 키를 바꾸지 않고 실제 목표 규모를 기준으로 분류한다.
 -- 종류별 단위가 달라 납품량·방문 항구 수·전투 승수·발견 수를 각각 판정한다.

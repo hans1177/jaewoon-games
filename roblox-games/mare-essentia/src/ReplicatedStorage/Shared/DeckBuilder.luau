@@ -24,7 +24,7 @@ local REMOVE = CardTheme.danger
 local SAVE = Color3.fromRGB(32, 44, 78)
 local VAULT_GROUPS = {
 	{ key = "culture", title = "문화권", options = { { "", "전체" }, { "eu", "유럽" }, { "ea", "동아시아" },
-		{ "me", "중동" }, { "af", "아프리카" }, { "nw", "신대륙" }, { "sa", "동남아" }, { "lo", "미지의 땅" } } },
+		{ "me", "중동" }, { "af", "아프리카" }, { "nw", "신대륙" }, { "sa", "동남아" }, { "lo", "중립" } } },
 	{ key = "kind", title = "카드 종류", options = { { "", "전체" }, { "unit", "유닛" }, { "tactic", "전술" }, { "leader", "지도자" } } },
 	{ key = "lane", title = "배치 줄", options = { { "", "전체" }, { "melee", "전열" }, { "ranged", "후열" } } },
 }
@@ -1026,7 +1026,7 @@ function DeckBuilder.build(parent, ctx)
 		local own = CB.continentOf((fac and fac.roster[1]) or "")
 		local continent = CB.continentOf(id)
 		return battleCatalogCard(d) and not battleOnly[id] and owned > used and used < (d.maxCopies or CB.MAX_COPIES)
-			and (not continent or not own or continent == own or continent == "lost")
+			and (not continent or not own or continent == own or continent == "neutral")
 	end
 	local function candidate(id, seat, current)
 		if not canPick(id) then return nil end
@@ -1051,12 +1051,12 @@ function DeckBuilder.build(parent, ctx)
 				used[existing] = (used[existing] or 0) + 1
 				if used[existing] > math.min(book.owned[existing] or 0, def.maxCopies or CB.MAX_COPIES) then return nil end
 				local continent = CB.continentOf(existing)
-				if continent and continent ~= "lost" and own and continent ~= own then return nil end
-				if continent == "lost" then lost += 1 end
+				if continent and continent ~= "neutral" and own and continent ~= own then return nil end
+				if continent == "neutral" then lost += 1 end
 				if CB.isHero(existing) then hero += 1 end
 				if CB.isSpecial(existing) then special += 1 end
 			end
-			if hero > CB.MAX_HEROES or special > CB.MAX_SPECIALS or lost > CB.LOST_MAX
+			if hero > CB.MAX_HEROES or special > CB.MAX_SPECIALS or lost > CB.NEUTRAL_MAX
 				or CB.deckCost(ids) > CB.provisionLimit(book.faction, book.leader) then return nil end
 		end
 		return ids

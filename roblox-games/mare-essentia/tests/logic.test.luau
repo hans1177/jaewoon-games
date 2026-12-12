@@ -3428,7 +3428,31 @@ do
 		hs.fame, hs.coins = 100, 5000
 		check("hero locked before story", not handlers.Recruit(hs, { companionId = "h_england" }))
 		hs.story.h_england_1 = 1
-		check("hero recruit after story", handlers.Recruit(hs, { companionId = "h_england" }) and table.find(hs.companions, "h_england") ~= nil)
+		check("legacy local recruit after story", handlers.Recruit(hs, { companionId = "h_england" }) and table.find(hs.companions, "h_england") ~= nil)
+		for id, rule in D.Specialties.CompanionRecruitment do
+			local c = D.Specialties.CompanionById[id]
+			local q = D.Quests.ById[rule.questId]
+			local playerState = newState("england")
+			playerState.fame, playerState.coins, playerState.portId = 100, 5000, c.homePort
+			check("story recruitment: exact chapter, port, grade " .. id, q and q.portId == c.homePort and D.Specialties.CompanionRankName[rule.rank] ~= nil)
+			check("story recruitment: payload does not substitute for encounter " .. id,
+				not handlers.Recruit(playerState, { companionId = id, questId = rule.questId, complete = true }) and playerState.coins == 5000)
+			playerState.story[c.requiresStory] = 1
+			check("story recruitment: encounter alone cannot hire " .. id,
+				not handlers.Recruit(playerState, { companionId = id }) and playerState.coins == 5000)
+			playerState.quests.done[rule.questId] = true
+			playerState.portId = "london"
+			check("story recruitment: cannot hire at other port " .. id, not handlers.Recruit(playerState, { companionId = id }))
+			playerState.portId = c.homePort
+			check("story recruitment: verified hire and fee exactly once " .. id,
+				handlers.Recruit(playerState, { companionId = id }) and playerState.companions[1] == id and playerState.coins == 5000 - c.fee
+					and not handlers.Recruit(playerState, { companionId = id }) and playerState.coins == 5000 - c.fee)
+			local legacy = newState("england")
+			legacy.fame, legacy.coins, legacy.portId = 100, 5000, c.homePort
+			legacy.affinity[id] = 25
+			check("story recruitment: previously joined bond survives " .. id,
+				handlers.Recruit(legacy, { companionId = id }) and legacy.affinity[id] == 25)
+		end
 		for _, c in D.Specialties.Companions do
 			if c.requiresStory then
 				check("hero story exists " .. c.id, D.Story.ById[c.requiresStory] ~= nil and D.Story.ById[c.requiresStory].portId == c.homePort)
@@ -5165,7 +5189,7 @@ do
 	end
 	-- 문화권 덱: 다섯 문화권의 덱과 고유 능력
 	do
-		check("문화권: 일곱 덱(여섯 대륙 + 미지의 땅)이 모두 있다", #BC.FactionOrder == 7)
+		check("문화권: 여섯 공개 진영과 기술 보존용 잠긴 진영", #BC.PlayableFactionOrder == 6 and not table.find(BC.PlayableFactionOrder, "lost") and #BC.FactionOrder == 7)
 		for _, f in BC.FactionOrder do
 			local deck = BC.playerDeck({}, math.random, f)
 			check("문화권 덱 크기: " .. f, #deck >= 17)
@@ -5189,7 +5213,8 @@ do
 				if seen[id] or not (BC.Units[id] or BC.Specials[id]) then return false end
 				seen[id] = true
 			end
-			return #BC.Factions.lost.roster >= 62 and seen.lo_01 and seen.lo_30
+			return #BC.NeutralRoster == 63 and #BC.LegacyLostBattleIds == 45
+			and BC.isNeutralCard("lo_48") and BC.isNeutralCard("eu_55") and seen.lo_01 and seen.lo_30
 				and seen.lo_46 and seen.lo_59 and seen.eu_46 and seen.af_37
 		end)())
 		check("미지의 땅: 아틀란티스·크라켄·용·불사조는 영웅이다", BC.Units.lo_01.hero and BC.Units.lo_14.hero and BC.Units.lo_15.hero and BC.Units.lo_16.hero)
@@ -5250,7 +5275,7 @@ do
 				table.insert(lostDeck, string.format("lo_%02d", i + 3))
 			end
 			for i = 1, 11 do table.insert(lostDeck, base[i]) end
-			check("덱 규칙: 미지의 땅 카드는 10장까지", not CBk.validateDeck(eb, lostDeck))
+			check("덱 규칙: 중립 카드는 종전과 같이 10장까지", not CBk.validateDeck(eb, lostDeck))
 			local foreign = table.clone(base)
 			CBk.grant(eb, "ea_01", 1)
 			foreign[1] = "ea_01"
@@ -5271,22 +5296,24 @@ do
 					if heroN >= CBk.MAX_HEROES then continue end
 					heroN += 1
 				end
-				if CBk.continentOf(id) == "lost" then continue end
+				if BC.isNeutralCard(id) then continue end
 				CBk.grant(eb, id, 2)
 				for _ = 1, if CBk.isHero(id) then 1 else math.min(3, 25 - #rich) do table.insert(rich, id) end
 			end
 			local okRich, whyRich = CBk.validateDeck(eb, rich)
 			check("덱 규칙: 보급이 넘치면 거절", not okRich and string.find(tostring(whyRich), "보급", 1, true) ~= nil, tostring(#rich) .. " " .. tostring(whyRich))
 			check("덱 규칙: 보급 비용은 4 아래로 내려가지 않는다", BC.cost({ power = 1 }) == 4 and BC.cost(BC.Units.eu_10) >= 12)
-			-- 미지의 땅 카드를 얻는 길이 있다
+			-- 중립 배틀 카드는 실제 이야기에서만 새로 획득한다. 기존 확률 검사 시나리오로 전 경로를 확인한다.
 			local got = false
 			local seed = 7
 			for _ = 1, 300 do
 				seed = (seed * 48271) % 2147483647
 				local r = (function() local x = seed return function() x = (x * 48271) % 2147483647 return (x - 1) / 2147483646 end end)()
-				if CBk.continentOf(CBk.roll("chest", r, nil)) == "lost" then got = true break end
+				for _, source in { "chest", "explore", "quest", "boss", "naval" } do
+					if BC.isNeutralCard(CBk.roll(source, r, nil)) then got = true end
+				end
 			end
-			check("덱 규칙: 보물상자에서 미지의 땅 카드가 나온다", got)
+			check("덱 규칙: 무작위 보물상자·항해에서 중립 전투카드 지급 없음", not got and CBk.regionalPick("pacific", eb, math.random) == nil)
 		end
 		book = earnedBook("europe")
 		local autoIds = CBk.deckIds(book, "europe")
@@ -5312,9 +5339,10 @@ do
 		for _ = 1, 15 do table.insert(many, "swordsman") end
 		CBk.grant(book, "hero_blade", 4)
 		check("덱 규칙: 영웅 4장은 거절", not CBk.validateDeck(book, many))
-		local clean = CBk.sanitize({ owned = { fake = 3, pikeman = 2, [starterId] = 2 }, tier = { [starterId] = 9 }, deck = { "fake" } }, "europe")
+		local clean = CBk.sanitize({ owned = { fake = 3, pikeman = 2, [starterId] = 2, lo_01 = 2, eu_55 = 1 }, tier = { [starterId] = 9, lo_01 = 2 }, deck = { "fake" } }, "europe")
 		check("저장 정리: 모르는 카드·옛 병종 제거·단계 범위 제한", clean.owned.fake == nil and clean.owned.pikeman == nil
-			and clean.owned[starterId] == 2 and clean.tier[starterId] == 3 and clean.deck == nil and clean.owned[CBk.STARTER[2]] == nil)
+			and clean.owned[starterId] == 2 and clean.tier[starterId] == 3 and clean.deck == nil and clean.owned[CBk.STARTER[2]] == nil
+			and clean.owned.lo_01 == 2 and clean.tier.lo_01 == 2 and clean.owned.eu_55 == 1)
 	end
 	-- 해전 도움말·해역 규칙·적 성격·추천 덱·저장 칸
 	do

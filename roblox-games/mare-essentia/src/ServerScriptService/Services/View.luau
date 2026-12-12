@@ -738,10 +738,14 @@ return function(D, S)
 				})
 				-- 일반 발견을 완료한 기존 선장도 현장 의뢰일 때만 기존 지상맵을 다시 방문한다.
 				for id in state.quests.active do
-					if S.Quest.cardGroundRoute(state,id,site.id) then
-						local display = view.sites[#view.sites]
-						display.cardAcquisitions = display.cardAcquisitions or {}
-						display.cardAcquisitions[id] = {id=id,locked=S.Discovery.siteBaseBlockReason(state,site),observation=site.pool[1]}
+					local route=S.Quest.cardGroundRoute(state,id,site.id)
+					if route then
+						local display=view.sites[#view.sites]
+						local observation=route.observation or site.pool[1]
+						local blocked=S.Discovery.siteBaseBlockReason(state,site)
+						if not table.find(site.pool,observation) then blocked="이 현장에 이야기 기록이 없어요" end
+						display.cardAcquisitions=display.cardAcquisitions or {}
+						display.cardAcquisitions[id]={id=id,locked=blocked,observation=observation}
 					end
 				end
 			end
@@ -812,7 +816,7 @@ return function(D, S)
 		local tracked=state.quests.cardTarget
 		view.cardAcquisition = {goals=goals,clues=clues,rewards=storyRewards,portStories=portStories,gates=storyGates,tracked=tracked,prologue=state.quests.done["pr_" .. tostring(state.nationId) .. "_4"]==true}
 		local function addPortStory(quest)
-			if quest and quest.portId==port.id and D.Quests.CardAcquisition.isPortRequest(quest) then
+			if quest and not quest.cardAcquisitionPaused and quest.portId==port.id and D.Quests.CardAcquisition.isPortRequest(quest) then
 				local allow,reason
 				if quest.cardAcquisitionGoal then
 					allow,reason=S.Quest.cardGoalOffer(state,quest)
@@ -837,6 +841,10 @@ return function(D, S)
 			local quest=D.Quests.ById[id]
 			if id~=tracked and quest and quest.cardAcquisitionGoal then addPortStory(quest) end
 		end
+		view.cardAcquisition.battleChests={}
+		for source,cardId in state.stats.storyBattleRewards or {} do
+			if D.CardBook.def(cardId) then view.cardAcquisition.battleChests[source]=cardId end
+		end
 		local finalCard="nav_star_compass"
 		local reportNode=D.KnowledgeTree.ById[finalCard]
 		if reportNode then
@@ -849,7 +857,8 @@ return function(D, S)
 		for id, active in state.quests.active do
 			local quest = D.Quests.ById[id]
 			if quest and quest.cardAcquisitionGoal then
-				goals[id] = {status="active",progress=S.Quest.progress(state,quest),cardSteps=active.cardSteps}
+				goals[id]={status=if quest.cardAcquisitionPaused then "paused" else "active",
+					progress=if quest.cardAcquisitionPaused then active.delivered else S.Quest.progress(state,quest),cardSteps=active.cardSteps}
 			end
 		end
 		-- 입문 진행률은 기존 완료 기록에서만 계산한다. 별도 저장 없음.
@@ -1190,6 +1199,7 @@ return function(D, S)
 			local byMethod = CARD_METHOD_REASONS[c.id]
 			local reason = origin and byMethod and byMethod[origin.method] or nil
 			local reveal = if origin and (origin.method == "explore" or origin.method == "visit") then FIELD_REVEALS[c.field] else nil
+			local scholarArc=origin and origin.scholarStory and D.Quests.CardAcquisition.ScholarById[origin.scholarStory]
 			local originNames = { explore = "현장 탐험", learn = "인물 전수", quest = "퀘스트 완료", visit = "항구 발견", research = "문헌 연구", event = "이야기 사건", discover = "발견", card = "카드 보상" }
 			table.insert(view.codex.cards, {
 				id = c.id,
@@ -1241,8 +1251,8 @@ return function(D, S)
 					style = if origin.method == "research" or origin.method == "learn" then "page" elseif origin.method == "explore" or origin.method == "visit" then (FIELD_STYLES[c.field] or "standard") else "standard",
 					reason = reason or (profile and profile[2]) or "최초 획득 기록을 도감에 남겼다.",
 					person = origin.scholarId and scholarNames[origin.scholarId] or nil,
-					quest = originQuest and originQuest.name or nil,
-					storyReveal = if originQuest and originQuest.exploreSite==origin.siteId then "knowledge" else nil,
+					quest = if scholarArc then scholarArc.name else originQuest and originQuest.name or nil,
+					storyReveal = if scholarArc or (originQuest and originQuest.exploreSite==origin.siteId) then "knowledge" else nil,
 					site = origin.siteId and linkedSites[origin.siteId] or nil,
 					event = originEvent and originEvent.title or nil,
 				} else nil,
@@ -1497,6 +1507,9 @@ return function(D, S)
 					local d = D.KnowledgeTree.DisciplineById[id]
 					if d then table.insert(researchNames, d.name) end
 				end
+			local recruitment = S.Perk.recruitmentInfo(state, c)
+			local assigned = D.Specialties.CompanionRecruitment[c.id]
+			local rank = if c.nation then "ordinary" elseif assigned then assigned.rank else nil
 			table.insert(view.companions.list, {
 				id = c.id,
 				name = c.name,
@@ -1510,6 +1523,9 @@ return function(D, S)
 				tier = D.Specialties.affinityTier(state.affinity[c.id] or 0),
 				standingPassive = { active = joined, fit = fit, affinity = affinity, lines = passiveLines },
 				navalDuty = S.Perk.dutyInfo(state, c.id),
+				rank = rank,
+				rankName = rank and D.Specialties.CompanionRankName[rank],
+				recruitment = recruitment,
 				blocked = S.Perk.recruitBlock(state, c),
 			})
 			end
@@ -1794,7 +1810,86 @@ return function(D, S)
 		view.lastBattle = state.lastBattle
 		view.voyageEvent = state.voyageEvent
 		view.visitedPorts = state.stats.visited
-		view.seaBoss = state.seaBoss
+		view.companionStories={}
+		for _, arc in D.Quests.CardAcquisition.CompanionStories do
+			local companion=D.Specialties.CompanionById[arc.id]
+			local scene=D.Story.ById[arc.scene]
+			local q=D.Quests.ById[arc.quest]
+			local admission=D.Quests.ById[arc.joinQuest]
+			if not (companion and scene and q and admission and companion.requiresStory==scene.id and q.companionId==companion.id) then continue end
+			local joined=table.find(state.companions,arc.id)~=nil
+			local active,done=state.quests.active[q.id],state.quests.done[q.id]==true
+			if companion.nation and companion.nation~=state.nationId and not joined and not active and not done then continue end
+			local allowed=S.Quest.visible(state,q)
+			local progress=if done then q.amount elseif active then S.Quest.progress(state,q) else 0
+			local recruit=S.Perk.recruitBlock(state,companion)
+			local home=D.PortEras.homeOf(scene.portId,S.State.year(state))
+			local prior=state.quests.active[admission.id]
+			local admissionDone=state.quests.done[admission.id]==true
+			local legacy=not admissionDone and (state.affinity[companion.id] or 0)>0
+			local admissionCan=S.Quest.visible(state,admission)
+			local admissionCount=if admissionDone then admission.amount elseif prior then S.Quest.progress(state,admission) else 0
+			local joinSite
+			if prior and admission.exploreSite and state.portId==admission.portId and admissionCount<admission.amount then
+				for _, site in D.Sites.Sites do if site.id==admission.exploreSite and site.portId==state.portId then
+					local denied=S.Discovery.siteBaseBlockReason(state,site)
+					joinSite={id=site.id,ready=denied==nil,blocked=denied,archive=state.discovered[admission.cardId]==true}
+					break
+				end end
+			end
+			local blocked=S.Story.blockReason(state,scene)
+			local sceneReady=false
+			for _, e in view.story or {} do if e.id==arc.scene then sceneReady=true; break end end
+			view.companionStories[arc.id]={name=companion.name,played=state.story[scene.id]~=nil,joined=joined,active=active~=nil,done=done,
+				atHome=state.portId==home,home=home,sceneReady=sceneReady and blocked==nil,sceneBlocked=blocked,
+				canRecruit=not joined and (admissionDone or legacy) and state.portId==arc.home and recruit==nil,recruitBlock=recruit,
+				pre={id=admission.id,done=admissionDone,legacy=legacy,active=prior~=nil,available=admissionCan,progress=admissionCount,amount=admission.amount,
+					canDeliver=prior~=nil and admission.kind=="deliver" and state.portId==admission.portId and admissionCount<admission.amount
+						and (state.cargo[admission.goodId] or 0)>0,site=joinSite},
+				affinity=state.affinity[arc.id] or 0,needAffinity=q.minAffinity or 0,canAccept=joined and allowed and not active and not done,
+				progress=progress,amount=q.amount,goal=q.summary,goalPort=q.portId,kind=q.kind,
+				canDeliver=active~=nil and q.kind=="deliver" and state.portId==q.portId and (state.cargo[q.goodId] or 0)>0 and progress<q.amount,
+				ending=q.loreText or q.result or q.summary,fee=companion.fee}
+		end
+		view.scholarStories={}
+		for _, arc in D.Quests.CardAcquisition.ScholarStories do
+			local started=state.stats.scholarStories and state.stats.scholarStories[arc.id]
+			local home=state.portId==arc.port and D.Facilities.has("scholar",state.portId,S.Harbor.level(state))
+			local function status(cardId)
+				local node=D.KnowledgeTree.ById[cardId]
+				local value,needs
+				if node then value,needs=D.KnowledgeTree.status(state,node) end
+				local names={}
+				for _, id in needs or {} do if D.Cards.ById[id] then table.insert(names,D.Cards.ById[id].name) end end
+				return {id=cardId,found=state.discovered[cardId]==true,reported=state.reported[cardId]==true,
+					canReport=home and value=="ready",needs=table.concat(names," · ")}
+			end
+			view.scholarStories[arc.id]={atScholar=home==true,started=started and started.proof==arc.entry or false,
+				eligible=state.discovered[arc.entry]==true and state.reported[arc.entry]==true,
+				entry=status(arc.entry),middle=status(arc.middle),final=status(arc.final),
+				result=S.ScholarResearch and S.ScholarResearch.view(state,arc.id)}
+		end
+		-- Five real city scenes + two real Naples field chapters. No new grant here.
+		do
+			local arc={events={},edition=state.stats.lostChartVersion,declined=state.story.lc_1==2}
+			local q=D.Quests.ById.q_lost_chart_house
+			arc.clue=q and state.discovered.min_vesuvius and S.Quest.discoveryClueMet(state,q) or false
+			arc.houseDone=state.quests.done.q_lost_chart_house==true
+			for _, id in {"lc_1","lc_2","lc_3","lc_4","lc_5"} do
+				local e=D.Story.ById[id]
+				if not e then continue end
+				local idx=state.story[id]
+				local choice=idx and e.choices[idx]
+				local card=choice and choice.effect and D.Cards.ById[choice.effect.cardId or ""]
+				arc.events[id]={id=id,title=e.title,npc=e.npc,portId=D.PortEras.homeOf(e.portId,year),
+					opening=e.lines[1],ending=choice and choice.result,done=choice~=nil,
+					blocked=S.Story.blockReason(state,e),
+					reward=if card and state.discovered[card.id] then {id=card.id,name=card.name,rarity=card.rarity} else nil}
+			end
+			view.lostChartArc=arc
+		end
+		view.seaBoss=state.seaBoss
+		if S.Boss and S.Boss.storyView then view.seaLegends=S.Boss.storyView(state) end
 		-- 수동 항해에 반영되는 동료 효과: 항해 속도 보너스→고리 판정 확대, 의사 효과→충돌 후 멈춤 단축
 		local extra: any = {
 			crew = { speed = S.Perk.speedMult(state) - 1, heal = S.Perk.healReduction(state), rookie = D.Voyage.rookie(state.careers.adventure.level) },
