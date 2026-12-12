@@ -786,6 +786,7 @@ return function(D, S)
 	view.order = S.Order.viewOf(state)
 	view.room = S.Room.viewOf(state)
 		view.people = S.People.viewOf(state)
+		view.mailDocuments = S.MailDocuments and S.MailDocuments(state) or {}
 
 		-- 학자
 		view.scholars = {}

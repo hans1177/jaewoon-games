@@ -28,6 +28,7 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 	S.Codex = require(script.Parent.Codex)(D, S) :: any -- 타입 검사 복잡도 한계 회피(서비스 반환 표만 any, 내부는 그대로 검사)
 	S.Research = require(script.Parent.Research)(D, S)
 	S.Knowledge = require(script.Parent.Knowledge)(D, S)
+	S.ScholarMail = require(script.Parent.ScholarMail)(D, S)
 	S.History = require(script.Parent.History)(D, S)
 	S.Stock = require(script.Parent.Stock)(D, S)
 	S.People = require(script.Parent.People)(D, S)
@@ -41,10 +42,17 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 	S.Quest = require(script.Parent.Quest)(D, S)
 	S.Intro = require(script.Parent.Intro)(D, S)
 	S.Advice = require(script.Parent.Advice)(D, S) :: any -- 타입 검사 복잡도 한계 회피
+	-- 서신은 실제 의뢰/연구를 소유한 서비스에서 만들고 같은 우편함에 읽기 전용으로 모은다.
+	S.MailDocuments = function(state)
+		local docs = S.ScholarMail.documents(state)
+		local court = S.Facility.courtMail and S.Facility.courtMail(state)
+		if court then table.insert(docs, 1, court) end
+		return docs
+	end
 	S.View = require(script.Parent.View)(D, S)
 
 	local handlers: ActionMap = {}
-	for _, name in { "Advice", "Cardbook", "Trade", "Harbor", "Order", "Perk", "Shipyard", "Battle", "Boss", "Tavern", "Sailing", "Discovery", "Facility", "Story", "Codex", "Research", "Knowledge", "History", "Stock", "People", "World", "Diplomacy", "Pace", "Build", "Chronicle", "Quest", "Intro" } do
+	for _, name in { "Advice", "Cardbook", "Trade", "Harbor", "Order", "Perk", "Shipyard", "Battle", "Boss", "Tavern", "Sailing", "Discovery", "Facility", "Story", "Codex", "Research", "Knowledge", "History", "Stock", "People", "World", "Diplomacy", "Pace", "Build", "Chronicle", "Quest", "Intro", "ScholarMail" } do
 		for action, fn in S[name].handlers do
 			assert(handlers[action] == nil, "duplicate action: " .. action)
 			handlers[action] = fn
