@@ -13900,15 +13900,19 @@ function RENDERERS.explore()
 			completeCounts = false
 		end
 	end
-	if not hasSelectedSite then
-		H.statStrip({
-			{ "탐험 가능", tostring(availableSites) .. "/" .. tostring(#view.sites) .. "곳", current = availableSites, maximum = #view.sites, tone = "good" },
-			{ "잠긴 지점", tostring(pendingSites) .. "/" .. tostring(#view.sites) .. "곳", current = pendingSites, maximum = #view.sites, tone = "key" },
-			{ "남은 발견", tostring(remain), tone = "key" },
-			{ "조사 완료", string.format("%d/%d곳", #view.sites - availableSites - pendingSites, #view.sites), current = #view.sites - availableSites - pendingSites, maximum = #view.sites, tone = "good" },
-			{ "지점별 발견 합계", if completeCounts and totalDiscoveries > 0 then string.format("%d/%d · %d%%", foundDiscoveries, totalDiscoveries, math.floor(foundDiscoveries / totalDiscoveries * 100)) else "집계 없음",
-				current = if completeCounts and totalDiscoveries > 0 then foundDiscoveries else nil, maximum = if completeCounts and totalDiscoveries > 0 then totalDiscoveries else nil, tone = "good" },
-		})
+	if not hasSelectedSite and #view.sites > 0 then
+		add(function()
+			-- 가능·잠김·완료 숫자는 아래 실제 필터에 이미 있으므로 여기에 반복하지 않는다.
+			local summary = if completeCounts and totalDiscoveries > 0
+				then string.format("발견 %d/%d · 남은 발견 %d", foundDiscoveries, totalDiscoveries, remain)
+				else string.format("남은 발견 %d", remain)
+			local line = mkLabel(content, summary, 15, COLORS.muted, true)
+			line.Name = "ExploreCompactSummary"
+			line.AutomaticSize = Enum.AutomaticSize.None
+			line.Size = UDim2.new(1, -6, 0, 28)
+			line.TextWrapped, line.TextTruncate = false, Enum.TextTruncate.AtEnd
+			return line
+		end)
 	end
 	add(function() return mkHeader(content, "탐험 지점") end)
 	if #view.sites == 0 then
