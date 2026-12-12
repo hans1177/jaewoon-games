@@ -466,7 +466,7 @@ local GOOD_ICON = {}
 local RESTRICTED_CARGO_ICON = {
 	beer = { "Cargo", "barrel", Color3.fromRGB(174, 115, 48) }, -- 맥주: 황토색
 	sake = { "Cargo", "barrel", Color3.fromRGB(196, 181, 150) }, -- 청주: 미색
-	wine = { "Cargo", "barrel", Color3.fromRGB(112, 45, 64) }, -- 와인: 자주색
+	wine = { "Cargo", "barrel", nil, "oak_cask" }, -- 내용물을 드러내지 않는 무표기 나무통
 	rum = { "Cargo", "barrel", Color3.fromRGB(96, 56, 39) }, -- 럼주: 진갈색
 }
 -- 브랜드와 가공품도 같은 표현 규칙을 상속한다. 별도의 상품 그림은 조회하지 않는다.
@@ -512,6 +512,9 @@ end
 function H.tradeGoodVisual(id)
 	local neutral = RESTRICTED_CARGO_ICON[id]
 	if neutral then
+		if neutral[4] and AssetIds["Goods/" .. neutral[4]] then
+			return { "Goods", neutral[4] }
+		end
 		-- Registered stave-and-hoop barrel: use the original wood finish, not the old tinted prop.
 		if AssetIds["Town/london-wood-barrel-source"] then
 			return { "Town", "london-wood-barrel-source" }
@@ -524,12 +527,13 @@ function H.tradeGoodVisual(id)
 	return { "Menu", "trade" }
 end
 
--- 이미지 전용 흥정 UI에는 모델 대신 이미 등록된 중립 교역 문양을 쓴다.
+-- 규제 품목은 상품 ID로 그림을 조회하지 않는다. 등록된 중립 견본만 사용한다.
 function H.tradeGoodArtId(id)
-	if not RESTRICTED_CARGO_ICON[id] then
-		return AssetIds["Goods/" .. id]
+	local neutral = RESTRICTED_CARGO_ICON[id]
+	if neutral then
+		return neutral[4] and AssetIds["Goods/" .. neutral[4]]
 	end
-	return nil
+	return AssetIds["Goods/" .. id]
 end
 
 -- 줄 제목·부제 글자로 알맞은 아이콘을 고른다 (항구·퀘스트·도감 창)
@@ -17309,9 +17313,15 @@ do
 			line.ZIndex = 9
 			local target = resultLabel(cabinet, "주문품 · " .. tostring(goodName), 16, UDim2.new(), UDim2.fromScale(1, 0.13), light)
 			target.TextTruncate = Enum.TextTruncate.AtEnd
-			local ids = {goodId}
+			local ids, seenArt = {goodId}, {}
+			local orderArt = H.tradeGoodArtId(goodId)
+			if orderArt then seenArt[orderArt] = true end
 			for _, item in ((view and view.goods) or {}) do
-				if item.id ~= goodId and H.tradeGoodArtId(item.id) then table.insert(ids, item.id) end
+				local art = H.tradeGoodArtId(item.id)
+				if item.id ~= goodId and art and not seenArt[art] then
+					seenArt[art] = true
+					table.insert(ids, item.id)
+				end
 				if #ids == 5 then break end
 			end
 			local tiles = {}
