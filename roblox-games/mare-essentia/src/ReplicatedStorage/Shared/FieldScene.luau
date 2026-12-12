@@ -5971,9 +5971,9 @@ function FieldScene.start(opts)
 		if type(opts.allies) == "table" and #opts.allies > 0 then
 			dialogueFrame = Instance.new("Frame")
 			dialogueFrame.Name = "FieldCompanionDialogue"
-			dialogueFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-			dialogueFrame.Position = UDim2.fromScale(0.5, 0.66)
-			dialogueFrame.Size = UDim2.new(if compactTouch then 0.62 else 0.45, 0, 0, if compactTouch then 76 else 70)
+			dialogueFrame.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
+			dialogueFrame.Position = if compactTouch then UDim2.fromOffset(12, 202) else UDim2.new(0.5, 0, 0, 68)
+			dialogueFrame.Size = UDim2.fromOffset(if compactTouch then math.min(180, title.Size.X.Offset) elseif visualMobile then math.min(title.Size.X.Offset, workspace.CurrentCamera.ViewportSize.X - 396) else title.Size.X.Offset, if visualMobile then 76 else 70)
 			dialogueFrame.BackgroundColor3 = Color3.fromRGB(29, 35, 47)
 			dialogueFrame.BackgroundTransparency = 0.13
 			dialogueFrame.BorderSizePixel = 0
@@ -5995,7 +5995,7 @@ function FieldScene.start(opts)
 			speakerLabel.TextXAlignment = Enum.TextXAlignment.Left
 			speakerLabel.TextTruncate = Enum.TextTruncate.AtEnd
 			speakerLabel.ZIndex = 11
-			speechLabel = label(dialogueFrame, "", if compactTouch then 13 else 15, Color3.fromRGB(252, 245, 223))
+			speechLabel = label(dialogueFrame, "", if visualMobile then 12 else 15, Color3.fromRGB(252, 245, 223))
 			speechLabel.Name = "FieldCompanionLine"
 			speechLabel.Position = UDim2.fromOffset(12, 27)
 			speechLabel.Size = UDim2.new(1, -24, 1, -31)
@@ -6013,6 +6013,7 @@ function FieldScene.start(opts)
 			face.Parent = dialogueFrame
 			pl.companionDialogue = function(id, name, kind, text, isSupport)
 				if dialogueFrame.Visible and dialogueFrame:GetAttribute("FieldSupportLine") and not isSupport then return end
+				if note.Text ~= "" and not isSupport then return end
 				dialogueFrame:SetAttribute("FieldSupportLine", isSupport)
 				local portrait = opts.allyPortraits and opts.allyPortraits[id]
 				face.Visible = portrait ~= nil and portrait.id ~= nil
@@ -6030,12 +6031,17 @@ function FieldScene.start(opts)
 				speechLabel.Text = text
 				dialogueFrame:SetAttribute("FieldDialogueKind", kind)
 				dialogueFrame.Visible = true
+				note.Visible = false -- 같은 중앙 안내 영역에서 두 문장을 겹쳐 표시하지 않는다.
 				dialogueSerial += 1
 				local serial = dialogueSerial
 				if isSupport then nextTalkAt = math.max(nextTalkAt, os.clock() + 3.2) end
 				task.delay(if isSupport then 2.8 else 5.8, function()
-					if dialogueFrame.Parent and dialogueSerial == serial then dialogueFrame.Visible = false end
+					if dialogueFrame.Parent and dialogueSerial == serial then
+						dialogueFrame.Visible = false
+						if note.Parent then note.Visible = true end
+					end
 				end)
+				return true
 			end
 		end
 		local acc = 0
@@ -6114,10 +6120,15 @@ function FieldScene.start(opts)
 					end
 				end
 				if speech ~= lastSpeech then
-					lastSpeech = speech
-					pl.companionDialogue(speakerId, speakerName, category, speech, false)
+					if not pl.companionDialogue(speakerId, speakerName, category, speech, false) then
+						nextTalkAt = os.clock() + 2
+					else
+						lastSpeech = speech
+						nextTalkAt = os.clock() + (if category == "발견물 힌트" then talkRng:NextNumber(9, 13) else talkRng:NextNumber(12, 18))
+					end
+				else
+					nextTalkAt = os.clock() + 4
 				end
-				nextTalkAt = os.clock() + (if category == "발견물 힌트" then talkRng:NextNumber(9, 13) else talkRng:NextNumber(12, 18))
 			end
 			local used = 0
 			local function place(worldPos: Vector3, color: Color3, size: number, clampEdge: boolean): boolean
