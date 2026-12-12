@@ -70,6 +70,7 @@ return function(D)
 			reported = {}, -- 학자에게 보고해 이해한 지식(카드 id → true)
 			scholarsMet = {},
 			captain = {}, -- 선장 { name, portrait }
+			wardrobe = { owned = {} }, -- cosmetic-only server entitlements; no starter grant
 			intro = { name = false, companion = false, portrait = false }, -- 시작 안내 진행
 			bosses = {},
 			tavernJobs = {},
@@ -1030,6 +1031,7 @@ return function(D)
 		if type(saved.origin) == "string" and D.Specialties.OriginById[saved.origin] then
 			s.origin = saved.origin
 		end
+		if D.MareWardrobe then s.wardrobe = D.MareWardrobe.sanitize(saved.wardrobe) end
 		if type(saved.captain) == "table" then
 			local nm = saved.captain.name
 			if type(nm) == "string" and utf8.len(nm) and utf8.len(nm) <= 12 and not string.match(nm, "%c") then
@@ -1099,6 +1101,7 @@ return function(D)
 			peopleTalked = state.peopleTalked,
 			scholarsMet = state.scholarsMet,
 			captain = state.captain,
+			wardrobe = if D.MareWardrobe then D.MareWardrobe.sanitize(state.wardrobe) else nil,
 			origin = state.origin,
 			intro = state.intro,
 			bosses = state.bosses,
