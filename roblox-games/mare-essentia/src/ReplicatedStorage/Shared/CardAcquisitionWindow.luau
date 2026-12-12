@@ -1073,8 +1073,8 @@ function Window.mount(root: any, ctx: any)
 	if not table.find(regions, region) then region = "europe" end
 	local grade, page, tab = "all", 1, ctx.initialTab or "quests"
 	-- The same existing story tab opens the journal by default; authored deep-links keep the original route.
-	local journal = not (ctx.initialRegion or ctx.initialQuest or ctx.initialEvent or ctx.initialLegend or ctx.initialScholar or ctx.exactLink)
-	local journalState = {}
+	local journal = ctx.initialJournalFocus~=nil or not (ctx.initialRegion or ctx.initialQuest or ctx.initialEvent or ctx.initialLegend or ctx.initialScholar or ctx.exactLink)
+	local journalState = table.clone(ctx.initialJournalFocus or {})
 	local initialRoute = ctx.initialQuest and A.ByQuest[ctx.initialQuest]
 	local knowledgeStories, knowledgeByQuest = A.knowledgeStories(ctx.Quests)
 	local initialKnowledge = ctx.initialQuest and knowledgeByQuest[ctx.initialQuest]

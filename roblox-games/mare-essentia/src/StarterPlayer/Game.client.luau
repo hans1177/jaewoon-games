@@ -4140,7 +4140,7 @@ function H.scholarReportReceipt(report,arcId)
 	task.delay(if arcId then 7 else 1.35,function() if gui.Parent then gui:Destroy() end end)
 end
 
-function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLink,legendId,legendMotion,scholarId,studyMotion)
+function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLink,legendId,legendMotion,scholarId,studyMotion,journalFocus)
 	if not (view and view.cardbook) or newGameMode or H.titleMenuOpen or H.openingPending or sceneHold or inField
 		or (view.captain and view.captain.step ~= "done") then return end
 	local pg = player:FindFirstChildOfClass("PlayerGui")
@@ -4198,6 +4198,7 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 	local crewCue=H.companionStoryCue
 	H.companionStoryCue=nil
 	win.mount(layer, {
+		initialJournalFocus=journalFocus,
 		companionMotion=crewCue, companionArt=function(id) return H.portraitFor({key="comp:"..id},true) end,
 		CB = cb, BC = bc, Ports = PortData, Quests = quests, Bosses = require(Shared:WaitForChild("Bosses")),
 		AssetIds=AssetIds,initialRegion=region,initialNode=node,initialTab=tab,initialQuest=questId,
@@ -4212,7 +4213,7 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			return tonumber(string.match(image or "","rbxassetid://(%d+)"))
 		end,
 		onReward=H.openStoryRewardCard,
-		onBattleChest=function(source,storyRegion,legend)
+		onBattleChest=function(source,storyRegion,legend,keepJournal)
 			local sealed=view.cardAcquisition and view.cardAcquisition.battleChests
 			local id=sealed and sealed[source]
 			if busy or not id then return end
@@ -4220,7 +4221,8 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			local result=H.call("OpenStoryBattleReward",{source=source})
 			if not (result and result.ok and (view.cardbook.owned[id] or 0)>0) then return end
 			close()
-			if legend then H.openSeaLegend(legend)
+			if keepJournal then H.openCardAcquisition(storyRegion,nil,nil,source,nil,nil,true,nil,nil,nil,nil,keepJournal)
+			elseif legend then H.openSeaLegend(legend)
 			else H.openCardAcquisition(storyRegion,nil,nil,source,nil,nil,true) end
 			if (view.cardbook.owned[id] or 0)>old then
 				local card=cb.def(id)

@@ -62,7 +62,7 @@ function P.using(rt)
 		f.AnchorPoint,f.Rotation=Vector2.new(.5,.5),math.deg(math.atan2(y,x))
 		return f
 	end
-	local function setVal(options,key,value)
+	local function setVal(options,value)
 		for i,v in options do if v[1]==value or (v[1]==false and value==nil) then return options[i%#options+1] end end
 		return options[1]
 	end
@@ -86,19 +86,27 @@ function P.using(rt)
 			local world=ctx.AssetIds["CardArt/event_chart_world"]
 			local map=block(box,"StoryWorldChartViewport",UDim2.fromOffset(6,38),UDim2.new(1,-12,1,-94),Color3.fromRGB(36,51,56))
 			map.ClipsDescendants=true;border(map)
-			local good={} 
+			local good,extent={},{}
+			local calibrated=world~=nil
+			local function editorialPoint(id,port)
+				local px,py=Index.worldArtAnchor(id)
+				if not px then calibrated=false end
+				local p={port=port,px=px,py=py}
+				p.geoX,p.geoY=Index.project(port.lat,port.lon)
+				table.insert(extent,p)
+				return p
+			end
 			for _,n in row.nodes do
-				-- Hidden steps keep independent numbers below. Actual named coordinates never spoil later discoveries.
+				-- Hidden steps keep independent numbers below; their coordinates and names stay secret.
 				local port=n.status~="clue" and n.portId and ctx.Ports.Ports[n.portId]
 				if port then
-					local x,y=Index.project(port.lat,port.lon)
-					table.insert(good,{n=n,port=port,x=x,y=y})
+					local p=editorialPoint(n.portId,port);p.n=n
+					local from=n.fromPortId and ctx.Ports.Ports[n.fromPortId]
+					if from and n.fromPortId~=n.portId then p.from=editorialPoint(n.fromPortId,from) end
+					table.insert(good,p)
 				end
 			end
-			if not world then
-				txt(map,"ChartUnavailable","등록 해도 원본 준비 중",15,false,PALE,UDim2.fromOffset(12,6),UDim2.new(1,-24,1,-12))
-				return
-			end
+			for _,p in extent do p.x,p.y=if calibrated then p.px else p.geoX,if calibrated then p.py else p.geoY end
 			local function drawChart()
 				if not map.Parent or map.AbsoluteSize.X<=0 or map.AbsoluteSize.Y<=0 then return end
 				for _, t in map:GetChildren() do if t:IsA("GuiObject") then t:Destroy() end end
@@ -109,18 +117,29 @@ function P.using(rt)
 					return
 				end
 				local loX,hiX,loY,hiY=1,0,1,0
-				for _,p in good do loX,hiX,loY,hiY=math.min(loX,p.x),math.max(hiX,p.x),math.min(loY,p.y),math.max(hiY,p.y) end
-				local ratio=1587/991
-				local ww=math.min(w/math.max(.12,(hiX-loX)*1.30),h*ratio/math.max(.13,(hiY-loY)*1.44))
+				for _,p in extent do loX,hiX,loY,hiY=math.min(loX,p.x),math.max(hiX,p.x),math.min(loY,p.y),math.max(hiY,p.y) end
+				local ratio=if calibrated then 1920/1080 else 1587/991
+				local ww=math.min(w/math.max(.052,(hiX-loX)*1.43),h*ratio/math.max(.062,(hiY-loY)*1.54))
 				ww=math.max(math.min(w,h*ratio),ww)
 				local wh=ww/ratio
 				local function origin(extent,art,centre)
 					return if art<extent then (extent-art)/2 else math.clamp(extent*.5-centre*art,extent-art,0)
 				end
 				local ox,oy=origin(w,ww,(loX+hiX)*.5),origin(h,wh,(loY+hiY)*.5)
-				local art=picture(map,"RegisteredStoryWorldChart",world,UDim2.fromOffset(ox,oy),UDim2.fromOffset(ww,wh),false)
-				art.ScaleType=Enum.ScaleType.Stretch
+				if calibrated then
+					local art=picture(map,"RegisteredStoryWorldChart",world,UDim2.fromOffset(ox,oy),UDim2.fromOffset(ww,wh),false)
+					art.ScaleType=Enum.ScaleType.Stretch
+				else
+					-- The schematic is honest for regions whose raster shoreline hasn't been calibrated.
+					for i=1,5 do
+						line(map,"ReadOnlyChartGrid",0,h*i/6,w,h*i/6,MUTED,1).BackgroundTransparency=.76
+						line(map,"ReadOnlyChartGrid",w*i/6,0,w*i/6,h,MUTED,1).BackgroundTransparency=.76
+					end
+				end
 				block(map,"ChartInkContrast",UDim2.new(),UDim2.fromScale(1,1),NAVY).BackgroundTransparency=.77
+				local caption=txt(map,"ExactChartLegend",if calibrated then "기존 해도 · 이야기 연결선" else "항구 좌표 · 이야기 연결선",11,false,PALE,
+					UDim2.fromOffset(5,math.max(0,h-16)),UDim2.fromOffset(math.max(40,w-10),15))
+				caption.ZIndex=2
 				local placed={}
 				for _,p in good do
 					local rawX,rawY=ox+p.x*ww,oy+p.y*wh
@@ -145,7 +164,8 @@ function P.using(rt)
 						if services.connect then
 							local cue=ctx.motion
 							local motionId=cue and (cue.clue and (cue.id..":clue") or cue.id)
-							local animate=not ctx.motionUsed and motionId==a.p.n.id and row.next.id==b.p.n.id
+							local sameStage=cue and cue.step and a.p.n.questId==cue.id and a.p.n.index==cue.step
+							local animate=not ctx.motionUsed and (motionId==a.p.n.id or sameStage) and row.next.id==b.p.n.id
 							if animate then ctx.motionUsed=true end
 							services.connect(map,{a.ax/w,a.ay/h},{b.ax/w,b.ay/h},if b.p.n.status=="done" then MUTED else GOLD,animate)
 						else line(map,"ObservedStoryConnector",a.ax,a.ay,b.ax,b.ay,GOLD,2) end
@@ -153,6 +173,16 @@ function P.using(rt)
 				end
 				for _, p in good do
 					local at=placed[p.n.id]
+					if p.from then
+						local x,y=ox+p.from.x*ww,oy+p.from.y*wh
+						if math.abs(p.from.x-p.x)<.52 then line(map,"ExistingVoyageOriginLeg",x,y,at.x,at.y,MUTED,1) end
+						local mark=block(map,"ExactVoyageOrigin",UDim2.fromOffset(x-4,y-4),UDim2.fromOffset(8,8),GOLD)
+						local circ=Instance.new("UICorner");circ.CornerRadius,circ.Parent=UDim.new(0,4),mark
+						if selected.id==p.n.id then
+							txt(map,"ExactVoyageDeparture",p.from.port.name,12,true,PALE,UDim2.fromOffset(
+								math.clamp(x-34,4,math.max(4,w-92)),math.clamp(y+8,4,math.max(4,h-35))),UDim2.fromOffset(90,17))
+						end
+					end
 					local current=row.status~="done" and row.next.id==at.p.n.id
 					local reading=selected.id==at.p.n.id
 					if math.abs(at.x-at.ax)+math.abs(at.y-at.ay)>7 then line(map,"ExactPortStem",at.x,at.y,at.ax,at.ay,MUTED,1) end
@@ -195,9 +225,20 @@ function P.using(rt)
 				state.status=state.status or "active"
 			end
 			local rows=Index.filtered(gathered,state)
-			local row
-			for _, r in rows do if r.key==state.key then row=r;break end end
-			row=row or rows[1]; if row then state.key=row.key end
+			local host
+			for _, r in rows do if r.key==state.key then host=r;break end end
+			host=host or rows[1];if host then state.key=host.key end
+			local function activeBranch(item,override)
+				local fallback
+				for _,variant in item.variants or {item} do
+					if (not state.status or variant.status==state.status) and (not state.localOnly or variant.here) then
+						if variant.key==override then return variant end
+						fallback=fallback or variant
+					end
+				end
+				return fallback or item
+			end
+			local row=host and activeBranch(host,state.variant)
 			local controls=list(mounted,"StoryJournalFilters",UDim2.fromOffset(0,0),UDim2.new(1,0,0,43),"x")
 			restore(controls,oldFilters)
 			for i,o in STATUS do
@@ -206,10 +247,10 @@ function P.using(rt)
 				end).LayoutOrder=i
 			end
 			btn(controls,"StoryContinentFilter",titleFor(AREAS,state.region).." ›",UDim2.new(),UDim2.fromOffset(102,39),state.region~=nil,function()
-				update(function() local t=setVal(AREAS,nil,state.region); state.region=t[1] or nil;state.node=nil end)
+				update(function() local t=setVal(AREAS,state.region); state.region=t[1] or nil;state.node=nil end)
 			end).LayoutOrder=5
 			btn(controls,"StoryCategoryFilter",titleFor(GROUPS,state.category).." ›",UDim2.new(),UDim2.fromOffset(102,39),state.category~=nil,function()
-				update(function() local t=setVal(GROUPS,nil,state.category); state.category=t[1] or nil;state.node=nil end)
+				update(function() local t=setVal(GROUPS,state.category); state.category=t[1] or nil;state.node=nil end)
 			end).LayoutOrder=6
 			btn(controls,"StoryCurrentPort","현재 항구",UDim2.new(),UDim2.fromOffset(89,39),state.localOnly,function()
 				update(function() state.localOnly=not state.localOnly;state.node=nil end)
@@ -238,13 +279,14 @@ function P.using(rt)
 				local sc=list(shelf,"StoryRows",UDim2.fromOffset(5,41),UDim2.new(1,-10,1,-45),"y")
 				restore(sc,oldList)
 				for i, item in rows do
-					local next=item.next
-					local b=btn(sc,"StoryRow_"..item.key,"",UDim2.new(),UDim2.new(1,-5,0,76),item.key==row.key,function()
-						update(function() state.key,state.node=item.key,nil end)
+					local branch=activeBranch(item,if item==host then state.variant else nil)
+					local next=branch.next
+					local b=btn(sc,"StoryRow_"..item.key,"",UDim2.new(),UDim2.new(1,-5,0,76),item==host,function()
+						update(function() state.key,state.node,state.variant=item.key,nil,nil end)
 					end)
 					b.LayoutOrder=i;b:SetAttribute("StoryUniqueKey",item.key)
 					local region=item.location or titleFor(AREAS,item.region)
-					txt(b,"StoryRowRegion",region.."   "..item.progress.." / "..item.total,12,false,PALE,UDim2.fromOffset(7,3),UDim2.new(1,-14,0,17))
+					txt(b,"StoryRowRegion",region.."   "..branch.progress.." / "..branch.total,12,false,PALE,UDim2.fromOffset(7,3),UDim2.new(1,-14,0,17))
 					txt(b,"StoryRowName",item.name,19,true,INK,UDim2.fromOffset(7,22),UDim2.new(1,-14,0,24))
 					txt(b,"StoryRowNext",if next.status=="clue" then "단서 확인 필요" else (next.goal or next.title),12,false,PALE,UDim2.fromOffset(7,48),UDim2.new(1,-14,0,25))
 				end
@@ -254,10 +296,12 @@ function P.using(rt)
 			placeMap(map,row,chosen)
 			local stages=list(map,"EveryActualStage",UDim2.new(0,6,1,-50),UDim2.new(1,-12,0,45),"x")
 			restore(stages,oldSteps)
+			local mapWidth=if tall then w-6 else math.floor(w*mapFrac)-6
+			local stepWidth=math.clamp(math.floor((mapWidth-17-6*(#row.nodes-1))/math.max(1,#row.nodes)),54,112)
 			for i,n in row.nodes do
 				local port=n.portId and ctx.Ports.Ports[n.portId]
 				local text=tostring(n.index)..(n.suffix and string.upper(n.suffix) or "") .. (if n.status=="clue" then " · 잠김" elseif (n.place or port) then " "..(n.place or port.name) elseif n.status=="done" then " · 완료" else "")
-				local b=btn(stages,"StoryStage_"..n.id,text,UDim2.new(),UDim2.fromOffset(if n.status=="clue" then 78 else 105,43),n.id==chosen.id,function() pick(n) end)
+				local b=btn(stages,"StoryStage_"..n.id,text,UDim2.new(),UDim2.fromOffset(stepWidth,43),n.id==chosen.id,function() pick(n) end)
 				b.LayoutOrder=i;b:SetAttribute("QuestStageId",n.id);b.Active=n.status~="clue"
 			end
 			local details=area("StoryJournalRightDetail",UDim2.fromScale(left+mapFrac,0),if tall then UDim2.new(1,-6,0,384) else UDim2.new(1-left-mapFrac,-1,1,-1),3)
@@ -280,9 +324,11 @@ function P.using(rt)
 				artworkId=ctx.rewardArtwork(artKnowledge)
 				if artworkId then artworkAction=function() ctx.onReward(artKnowledge,false) end end
 			end
-			if not artworkId and chosen.battle then
-				artworkId=ctx.cardArt(chosen.battle)
-				if artworkId and chosen.battleOwned then artworkAction=function() ctx.onReward(chosen.battle,true) end end
+			if not artworkId and (chosen.battle or (selectedVisible and row.artBattle)) then
+				local id=chosen.battle or row.artBattle
+				artworkId=ctx.cardArt(id)
+				local owned=(view.cardbook or {}).owned or {}
+				if artworkId and (chosen.battleOwned or (owned[id] or 0)>0) then artworkAction=function() ctx.onReward(id,true) end end
 			end
 			if not artworkId and selectedVisible then
 				if row.historical then artworkId=ctx.historyArt(row.historical)
@@ -298,16 +344,43 @@ function P.using(rt)
 					local st=inspect:FindFirstChildOfClass("UIStroke");if st then st.Enabled=false end
 				end
 			end
-			right("SelectedStoryName",row.name,26,22,true,INK)
+			right("SelectedStoryName",host.name,26,22,true,INK)
 			right("SelectedStageHeading",if selectedVisible then chosen.title else "다음 단계 미확인",22,18,true,GOLD)
 			right("StoryKnownText",if selectedVisible then chosen.text or row.teaser or "" elseif row.progress==0 then row.teaser or "확인된 단서가 아직 없어요." else "앞의 기록을 완료하면 다음 장소를 알 수 있어요.",35,14,false,PALE)
-			if selectedVisible and chosen.goal then right("ActualNextObjective",chosen.goal,25,15,false,INK) end
-			if chosen.knowledge then rightButton("ReadStoryKnowledge","백과에서 보기",function() ctx.onReward(chosen.knowledge,false) end) end
+			if selectedVisible and chosen.id==row.next.id and row.status~="done" then
+				right("ActualNextObjective","지금 할 일 · "..(chosen.goal or chosen.title),25,15,false,INK)
+			end
+			if chosen.knowledge then
+				local k=ctx.knowledgeDef(chosen.knowledge)
+				if k then right("StoryKnowledgeName","발견 기록 · "..k.name,21,15,true,INK) end
+				rightButton("ReadStoryKnowledge","백과에서 보기",function() ctx.onReward(chosen.knowledge,false) end)
+			end
+			if chosen.battle then
+				local b=ctx.CB.def(chosen.battle)
+				if b then right("StoryBattleRewardName","배틀 카드 · "..b.name,21,15,true,INK) end
+			end
 			if chosen.battleOwned then rightButton("ReadStoryBattleCard","배틀 카드 자세히",function() ctx.onReward(chosen.battle,true) end) end
 			if chosen.chest and ctx.onBattleChest then
 				rightButton("ClaimExistingStoryBattleChest","확정 배틀 카드 상자",function()
-					ctx.onBattleChest(chosen.chest,row.storyRegion or row.region,if row.openKind=="legend" then row.id else nil)
+					ctx.onBattleChest(chosen.chest,row.storyRegion or row.region,if row.openKind=="legend" then row.id else nil,
+						{key=host.key,variant=row.key,node=chosen.id,status="done"})
 				end)
+			end
+			if host.variants then
+				local visible={}
+				for _,variant in host.variants do
+					if variant.rewardCard and variant.status~="clue" and (not state.status or variant.status==state.status)
+						and (not state.localOnly or variant.here) then table.insert(visible,variant) end
+				end
+				if #visible>1 then
+					right("SharedStoryBattlePaths","이 이야기의 배틀 경로",22,14,true,PALE)
+					for _,variant in visible do
+						local b=ctx.CB.def(variant.rewardCard)
+						if b then rightButton("ReadActualBattleBranch_"..variant.key,(if variant==row then "•  " else "")..b.name,function()
+							update(function() state.variant,state.node=variant.key,nil end)
+						end) end
+					end
+				end
 			end
 			-- Opening a known existing path only changes this window's reading state, never an action remote.
 			if selectedVisible and openExisting then

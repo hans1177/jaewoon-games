@@ -4,8 +4,18 @@ local J = {}
 local ORDER = { Voyage="항해", Cargo="교역", Ground="현장 조사", Naval="해전", Duel="카드 대결" }
 local rank={active=1,available=2,clue=3,done=4}
 function J.project(lat,lon)
-	-- Same registered world image and calibration as H.openFullSailingChart (1587 x 991).
+	-- Logical position only. Never map this uncorrected coordinate onto an illustrated shore.
 	return (31+(lon+180)*1522/360)/1587,(98+(80.6-lat)*822/145.4)/991
+end
+
+-- Painted world chart anchors sampled against the exact 1920x1080 original; presentation only.
+-- Uncalibrated cities still retain authoritative lat/lon in the journal's separate schematic.
+local PAINTED_WORLD={london={897,272},lisbon={827,368},amsterdam={923,263},venice={960,327},naples={969,358},
+	barcelona={885,344},valencia={875,356}}
+function J.worldArtAnchor(portId)
+	local p=PAINTED_WORLD[portId]
+	if p then return p[1]/1920,p[2]/1080 end
+	return nil,nil
 end
 
 local function node(id,index,title,port,status,text)
@@ -48,6 +58,7 @@ end
 function J.collect(ctx,view)
 	local A=ctx.Quests.CardAcquisition or ctx.A
 	local out,used={},{}
+	local battleGroups={}
 	local here=view.player and view.player.portId
 	local chests=(view.cardAcquisition or {}).battleChests or {}
 	local owned=(view.cardbook or {}).owned or {}
@@ -135,19 +146,37 @@ function J.collect(ctx,view)
 		local count=live and tonumber(live.progress) or 0
 		local written=live and live.cardSteps
 		local ns={}
+		local steps=A.steps(route)
 		local featured=route.story and A.FeaturedStory[(route.story:gsub(" ",""))]
-		for i,k in A.steps(route) do
+		for i,k in steps do
 			local port=if k=="Voyage" or k=="Cargo" or k=="Naval" then route.relay elseif k=="Ground" then A.groundPort(route) else A.finishPort(route)
 			local ok=status=="done" or (written and written[k]==true) or (not written and i<=count)
 			local s=if ok then "done" elseif status=="active" and i==count+1 then "active" elseif status=="available" and i==1 then "available" else "clue"
 			local n=node(route.id..":"..k,i,ORDER[k] or q.name,normalPort(ctx,port),s,featured and featured[k])
-			n.questId=route.id; n.goal=if i==1 and s~="done" then q.summary else nil
-			if i==#A.steps(route) then n.battle,n.chest=route.reward,route.id end
+			n.questId=route.id
+			n.fromPortId=if k=="Voyage" then normalPort(ctx,route.port) else nil
+			local at=n.portId and ctx.Ports.Ports[n.portId]
+			local from=n.fromPortId and ctx.Ports.Ports[n.fromPortId]
+			local goodDef=route.good and ctx.Ports.Goods and ctx.Ports.Goods[route.good]
+			local site=route.site and ctx.site and ctx.site(route.site,q.id)
+			if k=="Voyage" and from and at then n.goal=from.name.."에서 "..at.name.."까지 항해"
+			elseif k=="Cargo" and goodDef and at then n.goal=at.name.."에서 "..goodDef.name.." "..route.qty.."개 제출"
+			elseif k=="Ground" then n.goal=site and (site.name.." 현장 조사") or nil; n.place=site and site.name
+			elseif k=="Naval" then n.goal=route.enemy and (route.enemy.." 격파") or nil
+			elseif k=="Duel" and at then n.goal=at.name.."에서 진영 카드 대결 승리" end
+			if i==#steps then n.battle,n.chest=route.reward,route.id end
 			table.insert(ns,n)
 		end
-		add({key="route:"..q.id,name=route.name,region=route.region,location=route.displayRegion and A.RegionNames[route.displayRegion],
+		local row={key="route:"..q.id,name=route.name,region=route.region,location=route.displayRegion and A.RegionNames[route.displayRegion],
 			category="battle",nodes=ns,teaser=featured and featured.opening or A.routeOpening(route),openKind="quest",route=route.id,
-			storyRegion=route.displayRegion or route.region})
+			storyRegion=route.displayRegion or route.region,artBattle=featured and featured.artCard,
+			rewardCard=route.reward,isBaseRoute=not route.goal}
+		add(row)
+		local host=route.story and A.ByStory[route.story]
+		if host and host.id~=q.id then
+			local key="route:"..host.id
+			battleGroups[key]=battleGroups[key] or {};table.insert(battleGroups[key],row)
+		end
 	end
 
 	for _, arc in A.CompanionStories do
@@ -237,14 +266,37 @@ function J.collect(ctx,view)
 	end
 	historical(history.pending,true)
 	for _, event in history.chronicle or {} do if event.known then historical(event,false) end end
-	return out
+	-- Keep a story once in the list. Its exact authored card paths are choices inside that same right panel.
+	local stories,byKey,grouped={}, {}, {}
+	for _,row in out do byKey[row.key]=row end
+	for key,variants in battleGroups do
+		local host=byKey[key]
+		if host then
+			table.sort(variants,function(l,r)
+				if rank[l.status]~=rank[r.status] then return rank[l.status]<rank[r.status] end
+				return l.key<r.key
+			end)
+			host.variants={host}
+			host.groupStatus={[host.status]=true}
+			host.groupHere=host.here
+			for _,alt in variants do
+				grouped[alt.key]=true
+				table.insert(host.variants,alt)
+				host.groupStatus[alt.status]=true
+				host.groupHere=host.groupHere or alt.here
+			end
+		end
+	end
+	for _,row in out do if not grouped[row.key] then table.insert(stories,row) end end
+	return stories
 end
 
 function J.filtered(stories,filter)
 	local out={}
 	for _, r in stories do
-		if (not filter.status or r.status==filter.status) and (not filter.region or r.region==filter.region)
-			and (not filter.category or r.category==filter.category) and (not filter.localOnly or r.here) then table.insert(out,r) end
+		if (not filter.status or r.status==filter.status or (r.groupStatus and r.groupStatus[filter.status]))
+			and (not filter.region or r.region==filter.region) and (not filter.category or r.category==filter.category)
+			and (not filter.localOnly or r.here or r.groupHere) then table.insert(out,r) end
 	end
 	table.sort(out,function(a,b)
 		if filter.sort=="name" then return if a.name~=b.name then a.name<b.name else a.key<b.key end
