@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "assetType": "Image",
+  "physicalSource": {
+    "name": "Natural Earth",
+    "version": "5.1.2",
+    "sourceScale": "1:50m",
+    "license": "Public Domain",
+    "terms": "https://www.naturalearthdata.com/about/terms-of-use/",
+    "repository": "https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2/50m_physical",
+    "land": {
+      "name": "ne_50m_land.shp",
+      "gitBlobSHA1": "75ce6d9860ac1bc9b2288c662f4ec36f195d7bf1"
+    },
+    "lakes": {
+      "name": "ne_50m_lakes.shp",
+      "gitBlobSHA1": "db977d9ee8860d8079c5e17dc474762940f26b59"
+    },
+    "method": "Continuously unwrap each shapefile ring, then clip and project; no fabricated coastline or political boundaries."
+  },
+  "portalScope": "background and calibration only; preserve all existing locations and topology",
+  "scope": [
+    "north_america",
+    "oceania"
+  ],
+  "calibration": {
+    "portSource": "src/ReplicatedStorage/Shared/Ports.luau",
+    "portRevision": "dfa30e5553994f08c8e1b541508dc580daee3987",
+    "x": "frame[0] + (X - xmin) * pxPerKm",
+    "y": "frame[1] + (ymax - Y) * pxPerKm",
+    "imageSizeConvention": "width, height; frame is left, top, right, bottom in source pixels"
+  },
+  "charts": {
+    "north_america": {
+      "asset": "CardArt/event_chart_north_america",
+      "size": [
+        1920,
+        1080
+      ],
+      "projection": "spherical Lambert conformal conic",
+      "datum": "WGS84 degrees; authalic mean sphere",
+      "R_km": 6371.0088,
+      "phi1": 31,
+      "phi2": 53,
+      "lat0": 43,
+      "lon0": -100,
+      "xmin": -4000,
+      "xmax": 4000,
+      "ymin": -1831.8151447661471,
+      "ymax": 2301.815144766147,
+      "pxPerKm": 0.2245,
+      "frame": [
+        62,
+        76,
+        1858,
+        1004
+      ],
+      "anchors": {
+        "halifax": {
+          "lat": 44.6,
+          "lon": -63.5,
+          "xy": [
+            1577.95,
+            418.93
+          ]
+        },
+        "quebec": {
+          "lat": 47,
+          "lon": -70.9,
+          "xy": [
+            1438.5,
+            411.99
+          ]
+        },
+        "boston": {
+          "lat": 42.3,
+          "lon": -70.9,
+          "xy": [
+            1477.17,
+            520.61
+          ]
+        },
+        "new_york": {
+          "lat": 40.55,
+          "lon": -73.95,
+          "xy": [
+            1437.7,
+            579.1
+          ]
+        },
+        "philadelphia": {
+          "lat": 39.6,
+          "lon": -75.2,
+          "xy": [
+            1422.14,
+            608.27
+          ]
+        },
+        "charleston": {
+          "lat": 32.6,
+          "lon": -79.8,
+          "xy": [
+            1378.82,
+            798.76
+          ]
+        },
+        "new_orleans": {
+          "lat": 29.1,
+          "lon": -89.3,
+          "xy": [
+            1194.32,
+            921.38
+          ]
+        },
+        "san_francisco": {
+          "lat": 37.8,
+          "lon": -122.5,
+          "xy": [
+            528.12,
+            662.85
+          ]
+        },
+        "sitka": {
+          "lat": 57,
+          "lon": -135.4,
+          "xy": [
+            484.08,
+            144.99
+          ]
+        },
+        "vancouver": {
+          "lat": 49.3,
+          "lon": -123.3,
+          "xy": [
+            589.48,
+            386.91
+          ]
+        }
+      },
+      "scaleAtCenter": 0.9816325396905977,
+      "titles": "북아메리카 해도",
+      "imageFile": "roblox-games/mare-essentia/assets/cardart/event_chart_north_america.jpg",
+      "sourceSha256": "a3dcff446fa30e52a4dfcdb4c1b64f031c7d31c31239b3fe07ce1fbec75d0482",
+      "landPolygons": 154,
+      "lakePolygons": 177,
+      "expectedPrice": 0
+    },
+    "oceania": {
+      "asset": "CardArt/event_chart_oceania",
+      "size": [
+        1920,
+        1080
+      ],
+      "projection": "spherical Lambert conformal conic",
+      "datum": "WGS84 degrees; authalic mean sphere",
+      "R_km": 6371.0088,
+      "phi1": -15,
+      "phi2": -39,
+      "lat0": -25,
+      "lon0": 149,
+      "xmin": -4550,
+      "xmax": 4550,
+      "ymin": -2631.002227171492,
+      "ymax": 2071.002227171492,
+      "pxPerKm": 0.19736263736263737,
+      "frame": [
+        62,
+        76,
+        1858,
+        1004
+      ],
+      "anchors": {
+        "sydney": {
+          "lat": -33.9,
+          "lon": 151.3,
+          "xy": [
+            1001.26,
+            676.5
+          ]
+        },
+        "hobart": {
+          "lat": -42.9,
+          "lon": 147.4,
+          "xy": [
+            933.82,
+            873.61
+          ]
+        },
+        "perth": {
+          "lat": -32.1,
+          "lon": 115.6,
+          "xy": [
+            357.61,
+            718.07
+          ]
+        },
+        "darwin": {
+          "lat": -12.4,
+          "lon": 130.8,
+          "xy": [
+            567.25,
+            239.37
+          ]
+        },
+        "auckland": {
+          "lat": -36.8,
+          "lon": 174.8,
+          "xy": [
+            1406.75,
+            785.2
+          ]
+        },
+        "port_moresby": {
+          "lat": -9.5,
+          "lon": 147.2,
+          "xy": [
+            920.09,
+            146.35
+          ]
+        },
+        "suva": {
+          "lat": -18.1,
+          "lon": 178.4,
+          "xy": [
+            1561.77,
+            406.76
+          ]
+        }
+      },
+      "scaleAtCenter": 0.9788477558680642,
+      "titles": "오세아니아 해도",
+      "imageFile": "roblox-games/mare-essentia/assets/cardart/event_chart_oceania.jpg",
+      "sourceSha256": "533477d223a91f55084c3f2af353afa591b5e1e434966a53052d136378fb9135",
+      "landPolygons": 188,
+      "lakePolygons": 13,
+      "expectedPrice": 0
+    }
+  }
+}

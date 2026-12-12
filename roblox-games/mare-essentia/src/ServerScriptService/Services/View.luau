@@ -1629,6 +1629,8 @@ return function(D, S)
 				}
 			end
 			local nextTitle = D.Facilities.TITLES[state.title + 1]
+			local grant = if table.find(view.facilities, "palace") then S.Facility.royalGrantOffer(state) else nil
+			if grant then grant.investedThrough = nil end -- 장부 잠금 기준점은 서버에만 남긴다
 			-- 왕궁 화면의 단계·인구 지표는 세계경제와 동일한 시뮬 스냅샷에서 가져온다.
 			local royalSim = view.harbor and view.harbor.sim
 			local cityTier = math.clamp(math.floor((S.Harbor.level(state) + (royalSim and royalSim.stage or S.Harbor.level(state))) / 2 + 0.5), 1, 5)
@@ -1636,6 +1638,7 @@ return function(D, S)
 			local royalTier = math.max(1, math.min(cityTier, math.floor(cityTier * (0.72 + prosperity * 0.28) + 0.5)))
 			view.palace = {
 				name = D.Facilities.palaceName(port.id),
+				grant = grant,
 				royalTier = royalTier,
 				cityTier = cityTier,
 				royalPlotScale = D.PortBuildings.RoyalCityPlots.plotScale[cityTier],

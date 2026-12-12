@@ -402,7 +402,8 @@ test('탐험 자동저장과 종료 저장은 동일 세션에서 겹치지 않�
   // 자동저장은 진행 중 해전을 정산하지 않고 종료 저장에서만 기존 서버 판정을 사용한다.
   const save = core.slice(core.indexOf('local function saveSession('), core.indexOf('local function reply('));
   assert.match(save,/if final and session\.state\.pendingBattle then\s+local settled, reason = S\.Battle\.resolve\(session\.state, ctx, false\)/);
-  assert.match(save,/local written, writeError = pcall\(function\(\) store:SetAsync\(keyFor\(player\), data\) end\)\s+if not written and final then\s+task\.wait\(1\)\s+written, writeError = pcall\(function\(\) store:SetAsync\(keyFor\(player\), data\) end\)\s+end\s+if not written then error\(writeError\) end/);
+  assert.match(save,/local written, stored = pcall\(writePlayerSnapshot, player, session, data\)\s+if not written and final then\s+task\.wait\(1\)\s+written, stored = pcall\(writePlayerSnapshot, player, session, data\)\s+end\s+if not written then error\(stored\) end/);
+  assert.match(core,/local stored = store:UpdateAsync\(keyFor\(player\), function\(previous\)\s+decision = S\.State\.royalWriteDecision\(previous, session\.savedCampaign, data, claim\)\s+if decision == "stale" then return nil end\s+if decision == "replay" then return previous end\s+return data/);
   assert.match(save,/if ok and rankStore and fame ~= nil then/);
   assert.match(core,/session\.saving = true\s+session\.dirty = false/);
   assert.match(core,/if not ok then\s+session\.dirty = true/);
