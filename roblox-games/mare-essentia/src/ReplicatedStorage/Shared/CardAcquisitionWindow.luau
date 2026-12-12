@@ -1,12 +1,14 @@
 --!nonstrict
 -- A standalone card centre. Both tabs receive authoritative data from the existing game.
 local A = require(script.Parent.CardAcquisition)
+local JournalPanel = require(script.Parent.StoryJournalPanel)
 local Module = {}
 -- UI host supplies Roblox constructors; the shared module remains loadable by the existing standalone checks.
 function Module.using(runtime: any)
 local Instance, Color3, Enum = runtime.Instance, runtime.Color3, runtime.Enum
 local UDim, UDim2, Vector2, task = runtime.UDim, runtime.UDim2, runtime.Vector2, runtime.task
 local TweenService=runtime.TweenService
+local mountJournal = JournalPanel.using(runtime)
 local Window = {}
 local INK, PALE = Color3.fromRGB(238, 224, 189), Color3.fromRGB(174, 163, 141)
 local BACK, PANEL = Color3.fromRGB(26, 31, 34), Color3.fromRGB(36, 43, 46)
@@ -1070,6 +1072,9 @@ function Window.mount(root: any, ctx: any)
 	local region = ctx.initialRegion or (view.cardbook or {}).faction or "europe"
 	if not table.find(regions, region) then region = "europe" end
 	local grade, page, tab = "all", 1, ctx.initialTab or "quests"
+	-- The same existing story tab opens the journal by default; authored deep-links keep the original route.
+	local journal = ctx.initialJournalFocus~=nil or not (ctx.initialRegion or ctx.initialQuest or ctx.initialEvent or ctx.initialLegend or ctx.initialScholar or ctx.exactLink)
+	local journalState = table.clone(ctx.initialJournalFocus or {})
 	local initialRoute = ctx.initialQuest and A.ByQuest[ctx.initialQuest]
 	local knowledgeStories, knowledgeByQuest = A.knowledgeStories(ctx.Quests)
 	local initialKnowledge = ctx.initialQuest and knowledgeByQuest[ctx.initialQuest]
@@ -1088,15 +1093,39 @@ function Window.mount(root: any, ctx: any)
 	local targetQuest = initialRoute and initialRoute.goal and initialRoute.id
 	local shell = block(root, "CardAcquisitionCentre", UDim2.new(), UDim2.fromScale(1, 1), BACK)
 	local header = block(shell, "CardAcquisitionHeader", UDim2.new(), UDim2.new(1, 0, 0, 55), PANEL)
-	label(header, "이야기와 물품 상자", UDim2.fromOffset(12, 0), UDim2.new(1, -104, 1, 0), 24, true)
+	local headerTitle = label(header, "이야기와 물품 상자", UDim2.fromOffset(12, 0), UDim2.new(1, -104, 1, 0), 24, true)
 	button(header, "CloseCardAcquisition", "닫기", UDim2.new(1, -88, 0, 6), UDim2.fromOffset(78, 44), EDGE, ctx.close)
 	local tabs = block(shell, "CardAcquisitionTabs", UDim2.fromOffset(8, 58), UDim2.new(1, -16, 0, 43), BACK)
 	local pane = block(shell, "CardAcquisitionBody", UDim2.fromOffset(8, 105), UDim2.new(1, -16, 1, -112), BACK)
 	local draw
+	local function readExistingPath(row, selected)
+		-- This changes only the current reading view. No navigation, acceptance or advance is performed.
+		journal, page, targetQuest = false, 1, nil
+		ctx.initialNode, ctx.initialQuest,ctx.initialEvent = selected.index,selected.questId,nil
+		ctx.exactLink=true
+		if row.openKind=="lost" then
+			region,storyKey,ctx.initialQuest="europe","lost-chart",nil
+		elseif row.openKind=="history" then
+			region,storyKey,ctx.initialEvent="history",nil,row.id
+		elseif row.openKind=="legend" then
+			region,storyKey="sea_legend",row.key
+		elseif row.openKind=="scholar" then
+			region,storyKey="scholar_story",row.key
+		elseif row.openKind=="companion" then
+			region,storyKey=row.region,row.key
+		elseif row.route then
+			local def=A.ByQuest[row.route]
+			region,storyKey,targetQuest=row.storyRegion or row.region,def and def.story,row.route
+		else
+			region,storyKey=if row.category=="main" then "campaign" else (if table.find(regions,row.region) then row.region else "europe"),row.key
+		end
+		ctx.initialRegion=region
+		draw()
+	end
 	local function drawTabs()
 		clear(tabs)
 		button(tabs, "QuestTab", "이야기", UDim2.new(), UDim2.new(0.48, 0, 1, 0), if tab == "quests" then GOLD else PANEL, function()
-			if tab ~= "quests" then tab = "quests"; draw() end
+			if tab ~= "quests" or not journal then tab,journal = "quests",true; draw() end
 		end)
 		button(tabs, "CardBoxTab", "물품 상자", UDim2.fromScale(0.49, 0), UDim2.new(0.51, 0, 1, 0), if tab == "box" then GOLD else PANEL, function()
 			if tab ~= "box" then tab = "box"; draw() end
@@ -1106,6 +1135,7 @@ function Window.mount(root: any, ctx: any)
 		if not root.Parent then return end
 		drawTabs()
 		clear(pane)
+		headerTitle.Text=if tab=="quests" and journal then "이야기 항해록" else "이야기와 물품 상자"
 		if tab == "box" then
 			label(pane, "카드 · 개인물품 · 의상", UDim2.fromOffset(9, 0), UDim2.new(1, -18, 0, 44), 15, true)
 			local box = block(pane, "CardBoxMount", UDim2.fromOffset(0, 46), UDim2.new(1, 0, 1, -46), BACK)
@@ -1115,6 +1145,10 @@ function Window.mount(root: any, ctx: any)
 			return
 		end
 		view = ctx.view()
+		if journal then
+			mountJournal(pane,ctx,journalState,readExistingPath,{connect=connect})
+			return
+		end
 		local width = pane.AbsoluteSize.X
 		local railW = if width >= 690 then 166 else 91
 		local rail = scroll(pane, "CardAcquisitionRegions", UDim2.new(), UDim2.new(0, railW, 1, 0))
@@ -1248,23 +1282,7 @@ function Window.mount(root: any, ctx: any)
 		-- The region path is a short connected sequence, separate from the reference cards below.
 		local routeQuest = targetQuest or (if series then (series.route and series.route.id) else A.questId(region))
 		if storyKey=="journal" then
-			filters.Visible=false
-			local shelf=block(list,"ExistingStoryJournal",UDim2.new(),UDim2.new(1,-5,0,82),PANEL)
-			shelf.LayoutOrder=-5; round(shelf,7); picker(shelf)
-			button(shelf,"OpenCurrentStoryJournal","기존 이야기 일지",UDim2.fromOffset(8,43),UDim2.fromOffset(171,35),accent,function() ctx.onJournal("active") end)
-			button(shelf,"OpenTavernStoryJournal","주점 이야기",UDim2.fromOffset(186,43),UDim2.fromOffset(116,35),accent,function() ctx.onJournal("tavern") end)
-			for index,q in (view.quests and view.quests.active) or {} do
-				local mission=ctx.Quests.ById[q.id]
-				local body=mission and mission.story or q.name
-				local scene=block(list,"ExistingQuest_"..q.id,UDim2.new(),UDim2.new(1,-5,0,78),PANEL)
-				scene.LayoutOrder=index; round(scene,6)
-				label(scene,q.name,UDim2.fromOffset(8,5),UDim2.new(1,-112,0,22),15,true)
-				label(scene,body,UDim2.fromOffset(8,31),UDim2.new(1,-112,0,40),12,false,PALE)
-				button(scene,"ContinueExistingStory","이어가기",UDim2.new(1,-90,0,24),UDim2.fromOffset(82,37),accent,function()
-					if not ctx.onStoryLink("quest",q.id) then ctx.onJournal("active",q.id) end
-				end)
-			end
-			return
+			journal=true;draw();return
 		elseif series and series.lostChart then
 			filters.Visible=false
 			lostChartPath(list,view,ctx,accent,picker,width<520)
