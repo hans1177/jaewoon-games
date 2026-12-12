@@ -5959,7 +5959,7 @@ test("미래 탐험 구역의 일반 발견물과 조명은 서버 접수 전 �
  assert.match(zone,/if not special and not extraction then[\s\S]*?placeModel\(group, pick\[1\]/);
  assert.match(field,/light.Enabled = i == found \+ 1/);
  assert.match(field,/nextPrompt.Enabled = true\s+local nextLight = nextAnchor:FindFirstChildOfClass\("PointLight"\)\s+if nextLight then nextLight.Enabled = true end/);
- assert.match(field,/point:GetAttribute\("FieldRouteStep"\) == found \+ 1 then/);
+ assert.match(field,/ch:IsA\("BasePart"\) and string.sub\(ch.Name, 1, 9\) == "Discovery" and ch:GetAttribute\("FieldRouteStep"\) == found \+ 1 then/);
 });
 
  test('흥정 신규 출제 4종과 서버 판정을 확인하고 무한계단은 신규 출제에서 제외한다',()=>{
