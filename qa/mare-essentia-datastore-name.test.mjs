@@ -112,8 +112,8 @@ test('스튜디오 실제 로딩 대기에서 서버·클라이언트 원인 증
   assert.match(studioStep(capture,'MARE_TITLE_NOT_READY_AFTER_50S').code,/FindFirstChild\('TitlePanel'\)/);
   const titleSteps = ['title01','titleNationNext','title02','titleOriginNext','title03'].map(label=>studioLabel(capture,label));
   assert.deepEqual(titleSteps.map(row=>capture.indexOf(row)),[6,9,11,14,16]);
-  const labels=['프랑스','다음 · 집안 선택','상인 집안','다음 · 출항 확인','출항하기'];
-  const headings=['출발할 나라','출발할 나라','집안 선택','집안 선택','출항 확인'];
+  const labels=['출발 나라 변경','프랑스','상인 집안','다음 · 출항 확인','출항하기'];
+  const headings=['집안 선택','출발할 나라','집안 선택','집안 선택','출항 확인'];
   for (let n=0;n<titleSteps.length;n++){
     const row=titleSteps[n]; assert.equal(row.type,'click_from_luau');
     assert.ok(row.code.includes('local caption="'+labels[n]+'"'));
@@ -122,9 +122,11 @@ test('스튜디오 실제 로딩 대기에서 서버·클라이언트 원인 증
     assert.ok(row.code.includes('TitlePanel')&&row.code.includes('TitleFirstVoyageStep'));
     assert.doesNotMatch(row.code,/if sc>bs|local pref=/);
   }
-  assert.ok(titleSteps[0].code.includes('TitleNationGrid'));
+  assert.ok(titleSteps[0].code.includes('candidate.Text==caption'));
+  assert.ok(titleSteps[1].code.includes('TitleNationGrid'));
   assert.ok(titleSteps[2].code.includes('OriginChoice_merchant'));
-  for(const n of [1,3,4]) assert.ok(titleSteps[n].code.includes('TitlePrimaryAction')&&titleSteps[n].code.includes('candidate.Text==caption')&&titleSteps[n].code.includes('QA_TITLE_NATION_NOT_SELECTED'));
+  assert.ok(titleSteps[2].code.includes('QA_TITLE_NATION_NOT_SELECTED'));
+  for(const n of [3,4]) assert.ok(titleSteps[n].code.includes('TitlePrimaryAction')&&titleSteps[n].code.includes('candidate.Text==caption')&&titleSteps[n].code.includes('QA_TITLE_NATION_NOT_SELECTED'));
   // [모바일 기능판] 실제 본문과 도크·레일의 겹침 및 모든 탭 접근을 검사한다.
   assert.match(studioStep(capture,'MENU_RAIL_BODY_OVERLAP').code,/MENU_RAIL_BODY_OVERLAP/);
   assert.match(studioStep(capture,'MENU_RAIL_BODY_OVERLAP').code,/MENU_RAIL_BODY_OVERLAP/);
