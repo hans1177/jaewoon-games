@@ -2041,12 +2041,6 @@ function VoyageScene.play(info)
 				Sfx.play("sfx_sail_fabric", 0.3, 0.95 + math.random() * 0.15, "sfx_sail")
 			end
 			lastSteerDir = steerDir
-			-- 콤보가 쌓일수록 바람·파도 소리가 커진다
-			local ambLevel = if autoRing then 0 else math.min(tally.combo, 10)
-			if ambLevel ~= lastAmbLevel then
-				lastAmbLevel = ambLevel
-				Sfx.ambient({ "sfx_waves", "sfx_wind" }, 0.55 + ambLevel * 0.045)
-			end
 			lat = math.clamp(lat + latV * dt, -1, 1)
 			if math.abs(lat) >= 1 then
 				latV = 0
@@ -2296,6 +2290,16 @@ function VoyageScene.play(info)
 		applyShip(pos, yaw, t)
 		local phase = math.clamp((dist / total - weatherStart) / (weatherEnd - weatherStart), 0, 1)
 		local weatherLevel = if weather == SEA_WEATHER.clear then 0 else math.sin(phase * math.pi) ^ 2
+		-- 수동·자동 항해 모두 같은 환경음 루프를 사용한다. 강도는 10% 단위로만 갱신해 반복 트윈을 제한한다.
+		if not info.intro then
+			local comboGain = if manual and not autoRing then math.min(tally.combo, 10) * 0.045 else 0
+			local weatherGain = weatherLevel * (0.09 + weather.rock * 0.24)
+			local ambLevel = math.floor(math.clamp(0.55 + comboGain + weatherGain, 0, 1) * 10 + 0.5)
+			if ambLevel ~= lastAmbLevel then
+				lastAmbLevel = ambLevel
+				Sfx.ambient({ "sfx_waves", "sfx_wind" }, ambLevel / 10)
+			end
+		end
 		do
 			local fwd = Vector3.new(math.cos(yaw), 0, -math.sin(yaw))
 			local rgt = Vector3.new(math.sin(yaw), 0, math.cos(yaw))
@@ -2371,7 +2375,7 @@ function VoyageScene.play(info)
 			if k2 == "pirates" then
 				Sfx.play("sfx_horn")
 			elseif k2 == "storm" then
-				Sfx.play("sfx_creak")
+				Sfx.play("sfx_naval_wood", 0.38, 0.83, "sfx_creak")
 			elseif k2 == "ghost" then
 				Sfx.play("sfx_bell", 0.5, 0.7)
 			elseif k2 == "merchant" or k2 == "blockade" then
@@ -2379,8 +2383,8 @@ function VoyageScene.play(info)
 			elseif k2 == "island" or k2 == "school" then
 				Sfx.play("sfx_gull")
 			elseif k2 == "reef" then
-				Sfx.play("sfx_creak")
-				Sfx.play("sfx_splash", 0.5)
+				Sfx.play("sfx_naval_ram", 0.52, 0.92, "sfx_creak")
+				Sfx.play("sfx_naval_splash", 0.45, 1, "sfx_splash")
 			elseif k2 == "rescue" then
 				Sfx.play("sfx_bell", 0.5)
 			end
