@@ -1,37 +1,27 @@
 {
- "sourceRevision": "850080c7edfe8b0b2d8fae18ba178dcf5c163dc0",
+ "sourceRevision": "3daf2d19b0954b049ce9e9bcc12ed0c33642109c",
  "log": [
   {
    "step": 1,
-   "capture": "c00_start",
-   "files": 1
+   "ctx": "Client",
+   "out": "WEAPON_QA_INITIALIZED\ntext"
   },
   {
    "step": 2,
    "ctx": "Client",
-   "out": "QAAutoIntro on\ntext"
-  },
-  {
-   "step": 3,
-   "ctx": "Client",
-   "out": "INTRO_CENTER_QA_MONITOR_READY\ntext"
-  },
-  {
-   "step": 4,
-   "ctx": "Client",
-   "out": "MARE_TITLE_NOT_READY_AFTER_50S;LOADING=false;CORE=session-ready;REMOTE=true;CLIENT=title-ready;ASSETS=true;PORT=ready;SCENE=ready\ntext"
+   "out": "WEAPON_QA_LAUNCHED:fist\ntext"
   }
  ],
  "errors": [
-  "step6:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:36: QA_TITLE_TARGET_MISSING:① 출발할 나라:프랑스 | text"
+  "step4:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] builtin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:25: WEAPON_SKILL_BUTTON_MISSING:fist:heavy | text"
  ],
  "stepFailures": [
   {
-   "step": 6,
-   "type": "click_from_luau",
+   "step": 4,
+   "type": "luau",
    "context": "Client",
-   "signature": "QA_TITLE_TARGET_MISSING",
-   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:36: QA_TITLE_TARGET_MISSING:① 출발할 나라:프랑스 | text",
+   "signature": "WEAPON_SKILL_BUTTON_MISSING",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:25: WEAPON_SKILL_BUTTON_MISSING:fist:heavy | text",
    "nextScreenshot": null,
    "continuation": "ABORT_REQUIRED"
   }
@@ -40,37 +30,27 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 28002
+   "elapsedMs": 35013
   },
   {
    "step": 1,
-   "type": "capture",
-   "elapsedMs": 3317
+   "type": "luau",
+   "elapsedMs": 210
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 402
+   "elapsedMs": 624
   },
   {
    "step": 3,
-   "type": "luau",
-   "elapsedMs": 354
+   "type": "wait",
+   "elapsedMs": 4506
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 67521
-  },
-  {
-   "step": 5,
-   "type": "wait",
-   "elapsedMs": 401
-  },
-  {
-   "step": 6,
-   "type": "click_from_luau",
-   "elapsedMs": 6943
+   "elapsedMs": 1110
   }
  ],
  "consoleCapture": {
@@ -80,46 +60,21 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 1302,
-  "completedSteps": 7,
-  "plannedClicks": 15,
+  "plannedSteps": 138,
+  "completedSteps": 5,
+  "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 184,
-  "capturedFrames": 1,
+  "plannedFrames": 27,
+  "capturedFrames": 0,
   "abortedEarly": true
  },
- "visualSamples": [
-  {
-   "name": "c00_start",
-   "frame": {
-    "pass": true,
-    "frames": [
-     {
-      "bytes": 134391,
-      "width": 0,
-      "height": 0,
-      "pass": true
-     }
-    ]
-   },
-   "scene": {
-    "camera": true,
-    "sky": false,
-    "departing": false,
-    "atmosphere": true,
-    "brightness": 2.0085723400115967,
-    "voyageScene": false,
-    "voyageHud": false
-   }
-  }
- ],
  "abortDiagnostics": {
-  "step": 6,
-  "type": "click_from_luau",
-  "elapsedMs": 6296,
+  "step": 4,
+  "type": "luau",
+  "elapsedMs": 393,
   "context": "Client",
-  "lastScreenshot": "c00_start",
+  "lastScreenshot": null,
   "lastClick": null,
   "probes": {
    "Client": {
@@ -135,81 +90,61 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-2580",
-  "sourceRevision": "850080c7edfe8b0b2d8fae18ba178dcf5c163dc0",
-  "startedAt": "2026-12-12T00:55:58.277Z",
-  "endedAt": "2026-12-12T00:57:47.387Z",
-  "durationSeconds": 107.75,
+  "recordingId": "studio-window-19912",
+  "sourceRevision": "3daf2d19b0954b049ce9e9bcc12ed0c33642109c",
+  "startedAt": "2026-12-12T01:04:03.845Z",
+  "endedAt": "2026-12-12T01:04:46.043Z",
+  "durationSeconds": 42.45,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "8604/431",
-  "bytes": 2819249,
-  "sha256": "2ad389a3af87551c120c44e08d85ad26e2947ef962887a61ee9a4faa20588b7a",
+  "frameRate": "20/1",
+  "bytes": 1498734,
+  "sha256": "3073128e39c69f4c9fc13ff45b7674519761ba6154a6ca62a8dc3fac9895b7be",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 2.169
+    "seconds": 0.735
    },
    {
     "step": 1,
-    "type": "capture",
-    "name": "c00_start",
-    "seconds": 30.171
+    "type": "luau",
+    "name": "",
+    "seconds": 35.748
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 33.488
+    "seconds": 35.958
    },
    {
     "step": 3,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 33.89
+    "seconds": 36.582
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 34.244
-   },
-   {
-    "step": 5,
-    "type": "wait",
-    "name": "",
-    "seconds": 101.765
-   },
-   {
-    "step": 6,
-    "type": "click_from_luau",
-    "name": "",
-    "seconds": 102.166
+    "seconds": 41.088
    }
   ],
   "backend": "studio-window-only",
   "semanticReviewPassed": false
  },
  "assetDemandObservations": [],
- "visualEvidence": {
-  "framesChecked": 1,
-  "framesWithInvalidSize": 0,
-  "voyageSceneObserved": false,
-  "departureObserved": false,
-  "voyageDiagnostics": [],
-  "graphicalQuality": "REVIEW_CAPTURED_FRAMES"
- },
  "compositeErrors": {
   "groups": [
    {
-    "signature": "QA_TITLE_TARGET_MISSING",
+    "signature": "WEAPON_SKILL_BUTTON_MISSING",
     "count": 1,
     "steps": [
-     6
+     4
     ],
     "screenshots": [],
     "screenshotFiles": [],
@@ -218,7 +153,7 @@
   ],
   "failedSteps": 1,
   "continuedFailures": 0,
-  "remainingSteps": 1295,
+  "remainingSteps": 133,
   "consoleErrors": [],
   "otherErrors": []
  }
