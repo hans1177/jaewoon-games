@@ -803,7 +803,7 @@ function H.hasIconArt(key)
 	return H.facilityIconAtlas ~= nil and H.facilityIconCells[key] ~= nil
 end
 local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, portraitOffset, shipRefit, deferPreview)
-	local refitName = if kind == "Naval" and shipRefit then ShipsData.refitModelName(shipRefit.id, shipRefit.cannonId, shipRefit.plating, AssetIds) else nil
+	local refitName = if kind == "Naval" and shipRefit then ShipsData.refitModelName(shipRefit.id, shipRefit.cannonId, shipRefit.plating, AssetIds, game:GetService("UserInputService").TouchEnabled or px < 144) else nil
 	if refitName then asset, tint = refitName, nil end
 	local reserve = if kind == "FacilityArt" then H.reserveIconCells[asset] else nil
 	local reserveAtlas = reserve and H.reserveIconAtlas[reserve[1]]

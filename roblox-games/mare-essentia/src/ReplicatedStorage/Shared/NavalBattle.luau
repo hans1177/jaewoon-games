@@ -240,7 +240,7 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 	local group = lib and lib:FindFirstChild(assetGroup or "Naval")
 	local tpl = group and group:FindFirstChild(asset)
 	-- [등록된 36척 V5] 원본 로딩이 지연되면 이전 실제 선체를 사용하고, 흰 도형 임시배로 바꾸지 않는다.
-	local refitShipId = string.match(asset, "^([%w_]+)%-refit%-[%w_]+%-p[0-3]$")
+	local refitShipId = string.match(asset:gsub("%-mobile$", ""), "^([%w_]+)%-refit%-[%w_]+%-p[0-3]$")
 	local v5ShipId = string.match(asset, "^(.-)%-v5%-mobile$") or string.match(asset, "^(.-)%-v5$") or refitShipId
 	if v5ShipId and not (tpl and tpl:IsA("Model")) then
 		if refitShipId then
@@ -1227,7 +1227,7 @@ function NavalBattle.play(opts)
 			end
 		end
 		if shipId and refit and not assetGroup then
-			asset = ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds) or asset
+			asset = ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds, Pose.visualTier() <= 2) or asset
 		end
 		-- 카드 전용 모드는 기존 상태 구조의 좌표만 유지한다. 함선 메시나 프록시 파츠를 만들지 않는다.
 		local m
