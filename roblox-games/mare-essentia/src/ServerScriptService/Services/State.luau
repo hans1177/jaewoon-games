@@ -996,7 +996,7 @@ return function(D)
 					local key = tostring(y)
 					local e = f.events[key]
 					if type(e) ~= "table" or not D.Ports.Ports[e.portId]
-						or type(e.nationId) ~= "string" or #e.nationId > 32 or not string.match(e.nationId, "^[a-z_]+$") then continue end
+						or type(e.nationId) ~= "string" or #e.nationId > 32 or not string.match(tostring(e.nationId), "^[a-z_]+$") then continue end
 					local record: any = { nationId = e.nationId, portId = e.portId, techs = math.floor(num(e.techs, 0, 0, 10000)) }
 					local ex = e.exhibit
 					if type(ex) == "table" and isStudy(ex.cardId) and s.worldFair.exhibited[ex.cardId] == true
