@@ -2895,12 +2895,12 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         console.log('SKIP_PENDING_UNVERIFIED_PORT_MODEL', f);
         continue;
       }
-      // Preserve existing coverage and admit only the exact new project-original backdrop keys.
+      // Owner-approved project originals: exact near-sea keys only. No Studio precondition; two exact new gap assets use the same guard.
       const originalFieldBackdrop = kind === 'Terrain' && f === 'field_london_fields.glb';
       const originalNavalBackdrop = kind === 'Naval' && sourceLicense?.source === 'owner-directed-original-naval-scenery';
       if (originalNavalBackdrop || originalFieldBackdrop || (kind === 'Naval' && f === 'sea_north_sea_far.glb')) {
         const allowed = new Set(['sea_baltic_near.glb', 'sea_biscay_near.glb', 'sea_arabian_near.glb', 'sea_malacca_near.glb', 'sea_caribbean_near.glb', 'sea_japan_sea_near.glb', 'sea_malabar_near.glb', 'sea_north_atlantic_america_near.glb', 'sea_pacific_south_america_near.glb']);
-        const ownerApprovedBackdropBatch = new Set(["sea_brazil_far.glb","sea_brazil_mid.glb","sea_cape_far.glb","sea_cape_mid.glb","sea_caribbean_far.glb","sea_channel_far.glb","sea_gulf_mexico_far.glb","sea_med_east_far.glb","sea_med_east_mid.glb","sea_med_west_far.glb","sea_north_pacific_far.glb","sea_pacific_south_america_far.glb","sea_south_china_far.glb","sea_south_pacific_far.glb"]);
+        const ownerApprovedBackdropBatch = new Set(["sea_malacca_far.glb","sea_red_sea_far.glb","sea_brazil_far.glb","sea_brazil_mid.glb","sea_cape_far.glb","sea_cape_mid.glb","sea_caribbean_far.glb","sea_channel_far.glb","sea_gulf_mexico_far.glb","sea_med_east_far.glb","sea_med_east_mid.glb","sea_med_west_far.glb","sea_north_pacific_far.glb","sea_pacific_south_america_far.glb","sea_south_china_far.glb","sea_south_pacific_far.glb"]);
         const ownerScope = allowed.has(sourceFileName) && sourceLicense?.ownerDirective === '2026-12-11-near-sea-registration'
           || ownerApprovedBackdropBatch.has(sourceFileName) && sourceLicense?.ownerDirective === '2026-12-12-battle-backdrop-registration'
           || originalNavalBackdrop && sourceFileName === 'sea_north_sea_far.glb'

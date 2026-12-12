@@ -847,7 +847,8 @@ local function placeModel(parent, kind, asset, bottom, desired, solid, tintOverr
 		local center, size = m:GetBoundingBox()
 		-- [야생 동물 접지] 수입 리그의 투명 루트 대신 보이는 메시의 발바닥을 기준으로 배치한다.
 		local visibleBottomY = math.huge
-		if kind == "Animals" then
+		if kind == "Animals" or kind == "Town" or kind == "Castle"
+			or (kind == "Terrain" and string.sub(asset, 1, 6) == "field_") then
 			for _, piece in m:GetDescendants() do
 				if piece:IsA("BasePart") and piece.Transparency < 0.98 then
 					local half = piece.Size * 0.5
@@ -859,7 +860,8 @@ local function placeModel(parent, kind, asset, bottom, desired, solid, tintOverr
 			end
 		end
 		local b = Vector3.new(center.Position.X,
-			if visibleBottomY < math.huge then visibleBottomY else center.Position.Y - size.Y / 2, center.Position.Z)
+			if visibleBottomY < math.huge then visibleBottomY else center.Position.Y - (math.abs(center.RightVector.Y) * size.X
+				+ math.abs(center.UpVector.Y) * size.Y + math.abs(center.LookVector.Y) * size.Z) * 0.5, center.Position.Z)
 		m:PivotTo(CFrame.new(bottom - b) * m:GetPivot())
 		if kind == "People" then
 			Pose.relaxArms(m)
@@ -1973,9 +1975,14 @@ function FieldScene.start(opts)
 	end
 
 	-- 땅과 보이지 않는 벽
-	local ground = part(folder, Vector3.new(SIZE, 4, SIZE), CFrame.new(ORIGIN + Vector3.new(0, -2, 0)), biome.ground, biome.mat)
-	ground.Name = "FieldGround"
 	local half = SIZE / 2
+	-- 전투 경계는 그대로 두고 북쪽 원경까지 기존 바닥을 연속적으로 연결한다.
+	-- 해안 동쪽 수면과 닫힌 광산의 기존 범위는 침범하지 않는다.
+	local ground = part(folder,
+		Vector3.new(SIZE, 4, SIZE + (if questTerrain == "mine" then 0 else math.max(0, math.max(400, half + 150) + 120 - half))),
+		CFrame.new(ORIGIN + Vector3.new(0, -2, -(if questTerrain == "mine" then 0 else math.max(0, math.max(400, half + 150) + 120 - half)) * 0.5)), biome.ground, biome.mat)
+	ground.Name = "FieldGround"
+	ground.CanCollide, ground.CanQuery = true, true
 	for _, w in {
 		{ Vector3.new(SIZE, 50, 2), Vector3.new(0, 20, half) }, { Vector3.new(SIZE, 50, 2), Vector3.new(0, 20, -half) },
 		{ Vector3.new(2, 50, SIZE), Vector3.new(half, 20, 0) }, { Vector3.new(2, 50, SIZE), Vector3.new(-half, 20, 0) },
@@ -2263,7 +2270,7 @@ function FieldScene.start(opts)
 				local faded = 0
 				for _, piece in m:GetDescendants() do
 					if piece:IsA("BasePart") and piece.Transparency < 0.95
-						and not piece:FindFirstChildOfClass("SurfaceAppearance")
+						and not piece:FindFirstChildOfClass("SurfaceAppearance") and piece.MaterialVariant == ""
 						and (not piece:IsA("MeshPart") or piece.TextureID == "") then
 						local specialMap = false
 						for _, child in piece:GetChildren() do
@@ -2298,6 +2305,59 @@ function FieldScene.start(opts)
 		end
 		if entry[7] and entry[7] ~= 0 then
 			m:PivotTo(CFrame.new(pos) * CFrame.Angles(0, math.rad(entry[7]), 0) * CFrame.new(-pos) * m:GetPivot())
+		end
+		-- 독립 건축물과 전용 원경은 전체 바닥의 높낮이를 비교해 평탄한 접지 위치를 선택한다.
+		-- 항구 실루엣의 층별 조립물은 기존 공통 기준 높이를 그대로 유지한다.
+		if entry.briefBackdrop or ((entry.landmark or entry.horizonStandalone) and (entry[1] == "Town" or entry[1] == "Castle")) then
+			local box, size = m:GetBoundingBox()
+			local extentX = (math.abs(box.RightVector.X) * size.X + math.abs(box.UpVector.X) * size.Y + math.abs(box.LookVector.X) * size.Z) * 0.5
+			local extentZ = (math.abs(box.RightVector.Z) * size.X + math.abs(box.UpVector.Z) * size.Y + math.abs(box.LookVector.Z) * size.Z) * 0.5
+			local step = math.clamp(math.max(extentX, extentZ) * 0.75, 6, 20)
+			local bestOffset, bestY, bestScore = Vector3.zero, pos.Y, math.huge
+			-- 중앙과 외곽 8곳 모두 실제 지면이 있는 위치만 후보로 삼는다.
+			-- 전투 중앙 통로, 해안 수면, 기존 전투 경계와 원경 좌우 분리를 보존한다.
+			for _, radius in { 0, step, step * 2 } do
+				for _, direction in { Vector3.zero, Vector3.new(0, 0, -1), Vector3.new(0, 0, 1),
+					Vector3.new(-1, 0, 0), Vector3.new(1, 0, 0),
+					Vector3.new(-1, 0, -1), Vector3.new(1, 0, -1), Vector3.new(-1, 0, 1), Vector3.new(1, 0, 1) } do
+					if (radius == 0) ~= (direction == Vector3.zero) then continue end
+					local shift = direction * radius
+					local center = box.Position + shift
+					local x, z = center.X - ORIGIN.X, center.Z - ORIGIN.Z
+					local originalX = box.Position.X - ORIGIN.X
+					if math.abs(x) + extentX > half then continue end
+					if entry.horizon then
+						if z + extentZ > -half or z - extentZ < ground.Position.Z - ground.Size.Z * 0.5 - ORIGIN.Z then continue end
+						if math.abs(originalX) > 12 and (x * originalX <= 0 or math.abs(x) < math.min(12, math.abs(originalX))) then continue end
+					else
+						if math.abs(z) + extentZ > half - 3 then continue end
+						if radius > 0 and math.abs(originalX) > half * 0.25
+							and (x * originalX <= 0 or math.abs(x) - extentX < half * 0.19) then continue end
+					end
+					local lowY, highY = math.huge, -math.huge
+					local supported = true
+					for _, ix in { -1, 0, 1 } do
+						for _, iz in { -1, 0, 1 } do
+							local point = Vector3.new(center.X + ix * extentX, ORIGIN.Y + 100, center.Z + iz * extentZ)
+							local hit = workspace:Raycast(point, Vector3.new(0, -140, 0), groundRay)
+							if not hit then supported = false; break end
+							lowY, highY = math.min(lowY, hit.Position.Y), math.max(highY, hit.Position.Y)
+						end
+						if not supported then break end
+					end
+					if supported then
+						local score = (highY - lowY) + shift.Magnitude * 0.035
+						if score < bestScore then
+							bestOffset, bestY, bestScore = shift, highY, score
+						end
+					end
+				end
+				-- 원래 자리가 충분히 평탄하면 불필요한 이동과 추가 지면 탐색을 하지 않는다.
+				if bestScore <= 0.4 then break end
+			end
+			if bestScore < math.huge then
+				m:PivotTo(m:GetPivot() + bestOffset + Vector3.new(0, bestY - pos.Y, 0))
+			end
 		end
 		-- 모든 승인된 필드 장식은 무기로 타격 가능. 큰 랜드마크는 시각 반응만 하고 영구 파괴하지 않는다.
 		if entry.horizon then
@@ -3332,9 +3392,13 @@ function FieldScene.start(opts)
 				if AssetIds["Terrain/" .. asset] then
 					-- [전용 원경 접지] 전장 크기에 비례한 X는 기존 원경 복셀 지반을 벗어날 수 있다.
 					-- 지반 중심의 제한된 좌표에서 실제 지면을 확인한 뒤 기존 지연 배치로 전달한다.
-					local x = math.min(half * 0.65, if visualMobile then 24 else 32)
-					local hit = workspace:Raycast(ORIGIN + Vector3.new(x, 100, horizonZ - 24),
+					-- 원경 복셀 봉우리 중앙에 접지하고 항구 경관과 좌우로 분리한다.
+					local x = -(if visualMobile then 32 else 40)
+					local hit = workspace:Raycast(ORIGIN + Vector3.new(x, 100, horizonZ),
 						Vector3.new(0, -140, 0), groundRay)
+					if not hit then
+						hit = workspace:Raycast(ORIGIN + Vector3.new(0, 100, horizonZ), Vector3.new(0, -140, 0), groundRay)
+					end
 					if hit then
 						local entry = { "Terrain", asset, if visualMobile then 60 else 85, nil, nil, false }
 						entry.position = hit.Position
@@ -3349,12 +3413,15 @@ function FieldScene.start(opts)
 			end
 		end
 		local groups, groupCount = {}, 0
+		-- 전용 원경이 접지된 지점에는 항구 실루엣을 옆으로 분리한다.
+		local horizonShift = if type(opts.siteId) == "string" and AssetIds["Terrain/field_" .. opts.siteId]
+			and not folder:GetAttribute("FieldBriefBackdropGroundMissing") then (if visualMobile then 30 else 38) else 0
 		folder:SetAttribute("FieldHorizonPlaced", 0)
 		folder:SetAttribute("FieldPortLandmarkOriginalMissing", not AssetIds["Town/" .. original])
 		if AssetIds["Town/" .. original] then
 			local entry = { "Town", original, 40, nil, nil, false }
-			entry.position = ORIGIN + Vector3.new(0, 0, horizonZ)
-			entry.band, entry.horizon = "far", true
+			entry.position = ORIGIN + Vector3.new(horizonShift, 0, horizonZ)
+			entry.band, entry.horizon, entry.horizonStandalone = "far", true, true
 			stageFeature(entry)
 			folder:SetAttribute("FieldHorizonSource", "registered-port-original")
 		elseif type(signature) == "table" and not folder:GetAttribute("FieldPacificSurvey") then
@@ -3365,7 +3432,7 @@ function FieldScene.start(opts)
 					and not string.find(e.asset, "dock", 1, true) and AssetIds[e.kind .. "/" .. e.asset] then
 					local key = tostring(e.dx) .. ":" .. tostring(e.dz)
 					if groups[key] == nil and groupCount < (if visualMobile then 3 else 6) then
-						local x = e.dx * 1.15
+						local x = e.dx * 1.15 + horizonShift
 						local z = horizonZ + e.dz * 0.9
 						local groundHit = workspace:Raycast(ORIGIN + Vector3.new(x, 100, z), Vector3.new(0, -140, 0), groundRay)
 						if groundHit then
