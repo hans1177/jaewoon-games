@@ -360,6 +360,25 @@ if core and #queue > 0 then
 			["People/Worker_Male"] = true, ["Cargo/fish-large"] = true,
 			["Animals/discovery_seagull"] = true, ["Animals/discovery_whale"] = true,
 		}
+		-- Keep the approved pieces of the same facade kit close together for the
+		-- active port. This reorders the existing tail; it never extends startup waiting.
+		local facadeModules = {
+			["Town/kenney_grey_wall_01"] = true,
+			["Town/kenney_grey_window_square_01"] = true,
+			["Town/kenney_grey_window_round_01"] = true,
+			["Town/kenney_grey_window_narrow_01"] = true,
+			["Town/kenney_grey_door_round_01"] = true,
+			["Town/kenney_grey_arch_01"] = true,
+			["Town/kenney_wood_wall_01"] = true,
+			["Town/kenney_wood_window_square_01"] = true,
+			["Town/kenney_wood_door_01"] = true,
+			["Town/kenney_roof_straight_green_01"] = true,
+			["Town/kenney_roof_straight_red_01"] = true,
+			["Town/kenney_grey_door_square_01"] = true,
+			["Town/kenney_wood_door_round_01"] = true,
+			["Town/wall-window-shutters"] = true,
+			["Town/roof-gable-end"] = true,
+		}
 		for index, item in queue do
 			item.originalOrder = index
 			if item.kind == "Town" then
@@ -398,6 +417,7 @@ if core and #queue > 0 then
 					elseif item.captainNation and activeNations[item.captainNation] then 1
 					elseif item.portId and activePorts[item.portId] then 1
 					elseif item.culture and activeCultures[item.culture] then 1
+					elseif facadeModules[item.key] then 1.5
 					elseif item.captainGarment then 2
 					elseif seaModels[item.key] then 2
 					elseif item.portId and activeTiers[portTiers[item.portId]] then 3

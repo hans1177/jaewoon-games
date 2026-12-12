@@ -253,8 +253,36 @@ function BuildingFinish.create(C, Material)
 		return low >= 0.33 and math.max(c.R, c.G, c.B) - low <= 0.11
 	end
 
+	-- These registered Kenney panels are two real masonry slots, not wood or glass.
+	-- The single flat wall, recessed reveal, and projecting surround receive separate finishes.
+	local kitFaces = {
+		kenney_grey_wall_01 = "wall",
+		kenney_grey_arch_01 = "stone_frame",
+		kenney_grey_window_round_01 = "stone_frame",
+		kenney_grey_window_round_long_01 = "stone_frame",
+		kenney_grey_window_round_sill_01 = "stone_frame",
+		kenney_grey_window_narrow_01 = "stone_frame",
+		kenney_grey_window_square_01 = "stone_frame",
+		kenney_grey_door_round_01 = "stone_frame",
+		kenney_grey_door_square_01 = "stone_frame",
+	}
+	local function kitRole(asset, name)
+		local role = kitFaces[asset]
+		if not role then return nil end
+		local part = normalName(name):gsub("_%d+$", "")
+		if part == "dark_stone" or part:sub(-11) == "_dark_stone" then return "stone_reveal" end
+		return role
+	end
+
 	local function finishStyle(role, original, wall, roof, climate, material)
-		if role == "glass" then
+		if role == "stone_frame" or role == "stone_reveal" then
+			local recessed = role == "stone_reveal"
+			local stone = if climate == "dry" then C(221, 185, 140)
+				elseif climate == "clay" then C(230, 210, 177) else C(204, 201, 190)
+			local shade = if climate == "north" then C(101, 103, 105) else C(115, 90, 69)
+			return if recessed then shade:Lerp(wall, 0.11) else stone:Lerp(wall, 0.14),
+				if climate == "dry" then Material.Sandstone else Material.Limestone
+		elseif role == "glass" then
 			return original or C(122, 154, 164), Material.Glass
 		elseif role == "window" or role == "frame" then
 			-- Keep an opaque painted shutter opaque; only explicit glass/glazing uses Glass.
@@ -287,7 +315,7 @@ function BuildingFinish.create(C, Material)
 		return original or wall, material
 	end
 
-	function Finish.apply(model, p, kind, asset, wall, roof, climate)
+	function Finish.apply(model, p, kind, asset, wall, roof, climate, assemblyTint)
 		if p.Transparency >= 0.95 or p.Material == Material.Neon or p.MaterialVariant ~= "" then return false end
 		if p:IsA("MeshPart") and p.TextureID ~= "" then return false end
 		for _, child in p:GetChildren() do
@@ -296,6 +324,12 @@ function BuildingFinish.create(C, Material)
 		end
 		local surface = p:FindFirstChildOfClass("SurfaceAppearance")
 		local role, original, exact = resolve(model, p, asset, if kind == "Town" then sourceProfiles[asset] else nil)
+		-- An existing authored PBR map wins, including texture slots baked by the importer.
+		local panel = if kind == "Town" and not surface then kitRole(asset, p.Name) else nil
+		if panel then
+			role, original = panel, nil
+			wall = assemblyTint or wall
+		end
 		if not role then return false end
 		-- If an ordinary game script cannot read a map, preserve it unless the exact registered
 		-- source and exact part name prove it had no authored color map. Never remove/write a map.
