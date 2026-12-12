@@ -22381,7 +22381,7 @@ function RENDERERS.gwent()
 	add(function()
 		return H.tileGrid({
 			{ icon = "route", title = "해상 작전실", sub = "지도자와 덱 상태 확인", btn = "열기", color = COLORS.blue, onClick = function() if H.openDeck then H.openDeck(true, "hub") end end },
-			{ icon = "codex", title = "함대 편성", sub = "카드를 골라 덱 구성", btn = "열기", color = COLORS.blue, onClick = function() if H.openDeck then H.openDeck(true, "deck") end end },
+			{ icon = "codex", title = "카드 편성", sub = "카드를 골라 덱 구성", btn = "열기", color = COLORS.blue, onClick = function() if H.openDeck then H.openDeck(true, "deck") end end },
 			{ icon = "battle", title = "출항 준비", sub = "대결 방식 선택", btn = "열기", color = COLORS.gold, onClick = function() if H.openDeck then H.openDeck(true, "battle") end end },
 			{ icon = "cc0_shield", title = "연습전", sub = "기본 카드로 규칙 배우기", btn = "시작", color = COLORS.green, onClick = function()
 				if H.openDeck then H.openDeck(true) end

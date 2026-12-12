@@ -5406,7 +5406,7 @@ test('Mare naval tracking reuses trajectory appearance and skips unchanged coord
 test('Mare card drag and flight release scene work without changing card play',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const drag=naval.slice(naval.indexOf('local dragSuppressUntil = 0'),naval.indexOf('-- 부채꼴 손패'));
-  for(const token of ['if os.clock() < dragSuppressUntil then dragSuppressUntil = 0 return end','dragSuppressUntil = os.clock() + 0.25','for _, cn in dragConns do cn:Disconnect() end','table.clear(dragConns)','if ghost then ghost:Destroy() ghost = nil end','if not pos or not wasDragging or not b.Parent or finished or not g.Parent then return end','delta.Y > -18 or math.abs(delta.Y) < math.abs(delta.X)','if inside and not reason then','playChosenCard()','if ghost.Position ~= position then ghost.Position = position end','b.Destroying:Connect(function() endDrag(nil) end)']) assert.ok(drag.includes(token),token);
+  for(const token of ['if os.clock() < dragSuppressUntil then dragSuppressUntil = 0 return end','dragSuppressUntil = os.clock() + 0.25','for _, cn in dragConns do cn:Disconnect() end','table.clear(dragConns)','if ghost then ghost:Destroy() ghost = nil end','if not pos or not wasDragging or not b.Parent or finished or not g.Parent then return end','delta.Y > -18 or math.abs(delta.Y) < math.abs(delta.X)','if duelLayout.contains(target, pos) and not reason then','playChosenCard()','if ghost.Position ~= position then ghost.Position = position end','b.Destroying:Connect(function() endDrag(nil) end)']) assert.ok(drag.includes(token),token);
   assert.ok(!drag.includes('task.delay('));
   const flight=naval.slice(naval.indexOf('local function playChosenCard()'),naval.indexOf('local function blockedReason()'));
   for(const token of ['TweenInfo.new(0.34, Enum.EasingStyle.Quart','activeFlightTween = flightTween','local playbackState = flightTween.Completed:Wait()','flightTween:Destroy()','playbackState ~= Enum.PlaybackState.Completed','afterAction(mine(BC.play(m, "me", i)))']) assert.ok(flight.includes(token),token);
@@ -5416,7 +5416,7 @@ test('Mare card drag and flight release scene work without changing card play',(
 test('Mare card highlight and deferred effects release their scene resources',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const hint=naval.slice(naval.indexOf('local dropGlow'),naval.indexOf('local boardCards, previousBoard'));
-  for(const token of ['dropGlow.tween:Cancel()','dropGlow.tween:Destroy()','dropGlow.stroke:Destroy()','g.Destroying:Connect(clearDropHint)','TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)','dropGlow = { stroke = st, tween = tween }','tween:Play()']) assert.ok(hint.includes(token),token);
+  for(const token of ['dropGlow.tween:Cancel()','dropGlow.tween:Destroy()','dropGlow.surface:Destroy()','g.Destroying:Connect(clearDropHint)','TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)','dropGlow = { tween = tween, target = target, surface = surface }','tween:Play()']) assert.ok(hint.includes(token),token);
   const actionStart=naval.indexOf('local function afterAction(');
   const action=naval.slice(actionStart,naval.indexOf('local passBtn = mkSide',actionStart));
   for(const token of ['cardTimers[task.defer(function()','cardTimers[coroutine.running()] = nil','if not finished and g.Parent and rendered == previousBoard then playBoardEffects(before, order, card, leader) end','render()']) assert.ok(action.includes(token),token);
@@ -5436,37 +5436,35 @@ test('Mare naval fleet wake shares weather and alternation without changing part
   assert.ok(naval.includes('sh.wakeNext = t + (if MOBILE_VFX then 0.20 else 0.11)'));
 });
 
-test('Mare card guidance and temporary advice share a reserved non-overlapping slot',()=>{
+test('Mare card battle lanes, hand tray, score and pass remain separate',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const cards=naval.slice(naval.indexOf('local function startBoarding('),naval.indexOf('-- 적 포탄 낙하 경고'));
-  for(const token of ['local guidanceSize = if opts.cardOnly then UDim2.fromOffset(duelLayout.detailW - 8, 32)','UDim2.fromOffset(5, duelLayout.handTop + 22)','local laneTop = ({ 0, 0.221, 0.558, 0.779 })[k]','rf.Size = UDim2.fromScale(1, 0.218)','duelLayout.boardH = math.max(110, math.floor(h * duelLayout.boardEnd) - duelLayout.top - 4)','menuBtn.Position = UDim2.new(0.98, if compactCards then -96 else -112, 0, 2)','info.Size = guidanceSize','adviceTag.Position = info.Position','adviceTag.Size = guidanceSize','adviceTag.BackgroundTransparency = if opts.cardOnly then 0.28 else 0','adviceTag.Visible = false','seconds or 7','adviceToken == mine and adviceTag.Parent and info.Parent','focusShade.Visible = not opts.cardOnly','control.Parent = scorePlate','CardArt/ui_mare_score_rival','CardArt/ui_mare_score_allied']) assert.ok(cards.includes(token),token);
-  assert.match(cards,/adviceTag\.Text = text\s+info\.Visible = false\s+adviceTag\.Visible = true/);
-  assert.match(cards,/adviceTag\.Visible = false\s+info\.Visible = true/);
+  for(const token of ['local laneTop = ({ 0, 0.221, 0.558, 0.779 })[k]','rf.Size = UDim2.fromScale(1, 0.218)','duelLayout.boardH = math.max(110, math.floor(h * duelLayout.boardEnd) - duelLayout.top - 4)','tag.Visible = not opts.cardOnly','CardDropCandidate','duelLayout.tryDrop','HandCardSlot','RivalHandCount','AlliedHandCount','BC.HAND_MAX','CardArt/ui_card_back_decks','CardArt/ui_mare_pass_round','CardArt/ui_mare_score_rival','CardArt/ui_mare_score_allied','control.Parent = scorePlate','focusShade.Visible = not opts.cardOnly','adviceToken == mine and adviceTag.Parent and info.Parent']) assert.ok(cards.includes(token),token);
+  assert.doesNotMatch(cards,/RowScoreBadge/);
+  assert.match(cards,/adviceTag\.Visible = false\s+info\.Visible = not opts\.cardOnly/);
   const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
   for(const [width,height] of [[320,240],[320,540],[360,780],[520,280],[667,320],[832,384],[720,480],[1280,720],[1560,720]]) {
     const compact=width<720 || width<height || height<480;
-    const boardEnd=compact?clamp(1-Math.max(106,height*0.354)/height,0.56,0.68):0.735;
-    const top=clamp(Math.round(height*0.061),15,46), handY=Math.floor(height*boardEnd);
-    const boardH=Math.max(110,handY-top-4), left=clamp(Math.round(width*0.116),52,170), right=clamp(Math.round(width*0.112),55,160);
-    const detailW=clamp(Math.round(width*0.204),103,310), handX=detailW+10;
+    const boardEnd=compact?clamp(1-Math.max(96,height*0.315)/height,0.58,0.725):0.755;
+    const top=clamp(Math.round(height*0.049),14,42), handY=Math.floor(height*boardEnd);
+    const boardH=Math.max(110,handY-top-4), left=clamp(Math.round(width*0.111),51,165), right=clamp(Math.round(width*(width>=height?0.145:0.198)),68,225);
+    const handX=left+4, handW=Math.max(101,width-handX-right-clamp(Math.round(width*0.037),25,57));
     const lanes=[0,0.221,0.558,0.779];
     for(let i=0;i<4;i++) {
       assert.ok(top+boardH*(lanes[i]+0.218) < handY);
       if(i+1<4) assert.ok(lanes[i]+0.218<=lanes[i+1]);
     }
-    assert.ok(left<handX && 5+detailW-8 < handX && handY+22+32 <= height);
-    const cardLaneW=width-left-right-(compact?71:113);
-    assert.ok(cardLaneW>0 && width-right-handX>=105);
-    const score=clamp(Math.floor(Math.min(boardH*0.212,right-16)),28,93), pass=clamp(Math.round(boardH*0.205),44,Math.min(right-6,90));
-    const tight=boardH<172, radiusSum=Math.ceil((score+pass)/2);
-    const enemyY=Math.max(47+Math.floor(score/2),top+Math.round(boardH*0.212));
-    const passY=Math.max(enemyY+radiusSum+(tight?4:15),top+Math.round(boardH*0.507));
-    const ownY=Math.max(passY+radiusSum+4,top+Math.round(boardH*0.825));
-    assert.ok(enemyY-score/2>46 && enemyY+score/2<passY-pass/2 && passY+pass/2<ownY-score/2);
-    if(!tight) {
-      const confirmY=Math.max(handY+4,ownY+Math.floor(score/2)+17);
-      assert.ok(confirmY+44<=height-50);
-    }
+    assert.ok(width-left-right-8>0 && handX+handW<width-right);
+    const scoreW=Math.floor(Math.min(right-14,height*0.29)), scoreH=Math.floor(scoreW*296/560);
+    const pass=clamp(Math.round(height*0.176),44,Math.min(right-10,128)), radiusSum=Math.ceil((scoreH+pass)/2);
+    const enemyY=Math.round(height*(compact?0.268:0.239));
+    const passY=Math.max(enemyY+radiusSum+5,Math.round(height*0.45));
+    const ownY=Math.max(passY+radiusSum+5,Math.round(height*0.643));
+    const pileH=Math.round(clamp(Math.round(height*0.103),24,Math.min(74,right-25))/0.7);
+    const topPileY=Math.max(pileH/2+4,enemyY-scoreH/2-pileH/2-6);
+    const bottomPileY=Math.min(height-pileH/2-7,Math.max(Math.round(height*0.84),ownY+scoreH/2+pileH/2+7));
+    assert.ok(enemyY+scoreH/2<passY-pass/2 && passY+pass/2<ownY-scoreH/2);
+    assert.ok(topPileY+pileH/2<enemyY-scoreH/2 && ownY+scoreH/2<bottomPileY-pileH/2);
   }
 });
 
