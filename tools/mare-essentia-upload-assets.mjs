@@ -2640,6 +2640,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     if (image ? !['.png', '.jpg', '.jpeg'].includes(ext) : ext !== '.glb' && ext !== '.fbx') continue;
     // [원본 증빙] Cargo와 Naval 모델은 파일별 라이선스·해시 증빙을 등록 파이프라인에서 확인한다.
     const ownerFieldDerivatives = {
+      "field_salisbury_plain.glb": {"digest":"38d40bcd73e587863efa651f837d53e9662836914b85a3c333e5ed5ff92cd527","original":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","originalDigest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"},
       "field_brittany_stones.glb": {
         "digest": "3f4fde7393de870f5e1cee8e6d3f38e49f08b7679d7801776a26b4df59da6370",
         "original": "roblox-games/mare-essentia/assets/terrain/field_london_fields.glb",
