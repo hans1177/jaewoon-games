@@ -253,6 +253,10 @@ return function(D, S)
 	-- 동료 전용 퀘스트는 호감도가 모자라면 아직 보이지 않는다
 	local function visible(state, quest)
 		if quest.cardAcquisitionPaused then return false,"정확한 현장과 이야기 연결을 준비하고 있어요" end
+		local authored=quest.cardAcquisitionRegion and D.Quests.CardAcquisition.ByQuest[quest.id]
+		if authored and authored.authoredLocal and not D.PortEras.isOpen(authored.port,S.State.year(state)) then
+			return false,string.format("이 이야기는 %d년부터 열려요",D.PortEras.openYear(authored.port))
+		end
 		if quest.cardAcquisitionLegacy and not state.quests.active[quest.id] and not state.quests.done[quest.id] then
 			return false,"같은 카드의 새 이야기를 확인해 주세요"
 		end
@@ -409,8 +413,10 @@ return function(D, S)
 			or not visible(state, quest) then return nil end
 		local a = state.quests.active[id]
 		local required = acq.step(route, step)
-		local port=if expectedPort=="finish" then acq.finishPort(route,route.choiceEventId and state.story[route.choiceEventId]) elseif expectedPort=="ground" then acq.groundPort(route) elseif expectedPort then route[expectedPort] else nil
-		if not a or required==nil or acq.progress(route,a)~=required or (port and state.portId~=port) then return nil end
+		local choice=route.choiceEventId and state.story[route.choiceEventId]
+		local port=if expectedPort=="finish" then acq.finishPort(route,choice) elseif expectedPort=="ground" then acq.groundPort(route) elseif expectedPort=="cargo" then acq.cargoPort(route,choice) elseif expectedPort then route[expectedPort] else nil
+		if expectedPort=="finish" and route.choiceEventId and not (choice and route.choicePorts and route.choicePorts[choice]) then return nil end
+		if not a or required==nil or acq.progress(route,a)~=required or (expectedPort and (not port or state.portId~=port)) then return nil end
 		return route, a
 	end
 
@@ -436,13 +442,13 @@ return function(D, S)
 	end
 
 	function handlers.CardAcquisitionDeliver(state, p)
-		local route,a=cardStep(state,p.questId,"Cargo","relay")
+		local route,a=cardStep(state,p.questId,"Cargo","cargo")
 		if not route then
 			local id=type(p.questId)=="string" and p.questId
 			local q=id and D.Quests.ById[id]
 			local acquisition=D.Quests.CardAcquisition
 			local candidate=q and acquisition.ByQuest[id]
-			if candidate and not state.quests.active[id] and candidate.port==state.portId and candidate.relay==state.portId
+			if candidate and not state.quests.active[id] and candidate.port==state.portId and acquisition.cargoPort(candidate,nil)==state.portId
 				and acquisition.step(candidate,"Cargo")==0 and readyForAction(state,q,"card-first") then
 				if (state.cargo[candidate.good] or 0)<candidate.qty then return false,"지정한 화물이 모자라요" end
 				a=beginAction(state,q,"card-first")

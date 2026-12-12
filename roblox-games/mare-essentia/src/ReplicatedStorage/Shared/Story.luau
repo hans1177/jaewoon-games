@@ -2393,17 +2393,14 @@ end
 
 local ById: { [string]: Event } = {}
 -- 들어갈 실제 항구/앞 단계는 기존 Story 서비스가 다시 검증한다.
-for _,route in (require(script.Parent.RegionalBattleEastAsia)::any) do
-	if route.decision then table.insert(Events,route.decision::Event) end
-end
-for _,route in (require(script.Parent.RegionalBattleStories)::any) do
+for _,route in (require(script.Parent.RegionalBattleData)::any) do
 	if route.decision then
-		table.insert(Events,route.decision::Event)
-		ReferenceCard[route.decision.id]=route.observation
+		local decision=table.clone(route.decision)::Event
+		decision.loreCardId=route.observation
+		table.insert(Events,decision)
+		ReferenceCard[decision.id]=route.observation
 	end
 end
-ReferenceCard.story_busan_fan_promise="relic_fan"
-ReferenceCard.story_amoy_ledger_correction="geo_south_china_sea"
 
 for _, e in Events do
 	ById[e.id] = e

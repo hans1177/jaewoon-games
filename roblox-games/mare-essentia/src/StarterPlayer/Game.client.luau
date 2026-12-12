@@ -5146,14 +5146,14 @@ do
 				end
 				if routes.PendingExactProof[id] then return {text="정확한 현지 이야기 연결 준비 중"} end
 				if route then
-					return { text = "확정 항로 · " .. route.name,
+					return { text = (if route.authoredLocal then "확정 이야기 · " else "확정 항로 · ") .. route.name,
 						jump = function() H.openCardAcquisition(route.displayRegion or route.region,nil,nil,route.id) end }
 				end
 				for bossId, reward in CBk.BOSS_CARD do
 					if reward == id then
 						local boss = require(Shared:WaitForChild("Bosses")).ById[bossId]
 						if boss then return {text="전설 후일담 편찬 · "..boss.name,
-							jump=function() H.openCardAcquisition("lost",nil,nil,"bosses") end} end
+							jump=function() H.openSeaLegend(bossId) end} end
 					end
 				end
 				return {text="소장 획득처 미확인"}

@@ -162,15 +162,18 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 	local finishName=ctx.Ports.Ports[finishPort].name
 	local opensGround=A.groundPort(route)
 	local observation=route.observation and ctx.knowledgeDef(route.observation)
-	local good = ctx.Ports.Goods[route.good].name
+	local cargoPort=A.cargoPort(route,row.choice)
+	local cargoName=cargoPort and ctx.Ports.Ports[cargoPort].name or relay
+	local listing=route.good and ctx.Ports.Goods[route.good]
+	local good=listing and listing.name or ""
 	local site = ctx.site(route.site,row.questId)
 	local leader = ctx.BC.Leaders[route.leader]
 	local featured=if not row.goal and route.story=="Don Quixote" then A.FeaturedStory.DonQuixote elseif not row.goal and route.authoredLocal then route else nil
 	local descriptions = {
 		Voyage = { "항해", origin .. "에서 " .. relay .. "까지 항해" },
-		Cargo = { "교역", string.format("%s에 %s %d개 납품", relay, good, route.qty) },
+		Cargo = { "교역", string.format("%s에 %s %d개 납품", cargoName, good, route.qty or 0) },
 		Ground={"지상 탐험",(site and site.name or ctx.Ports.Ports[opensGround].name).." · "..(if observation then observation.name.." 기록 확인" else "탐험 후 귀환")},
-		Naval = { "해전", route.enemy .. (route.hunt == "smuggler" and " 나포" or "") },
+		Naval = { "해전", (route.enemy or "정본 해상 조우") .. (route.hunt == "smuggler" and " 나포" or "") },
 		Duel = { "진영 대결", finishName .. " · " .. (leader and leader.name or "") .. " 덱에 1승" },
 		Choice={"이야기 속 선택",route.Choice or "남은 기록을 누구에게 건넬지 결정한다."},
 	}
@@ -179,7 +182,8 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 		if new then ctx.motionUsed=true end
 		connect(map,mapPoints[i],mapPoints[i+1],if progress>=i then GOOD else EDGE,new)
 	end
-	local visual=(featured and ctx.cardArt(featured.artCard)) or ctx.leaderArt(route.leader) or (chart and ctx.AssetIds["CardArt/event_chart_"..chart])
+	local visual=(route.openingArt and ctx.AssetIds[route.openingArt]) or (featured and featured.artCard and ctx.cardArt(featured.artCard))
+		or (if route.authoredLocal then chart and ctx.AssetIds["CardArt/event_chart_"..chart] else ctx.leaderArt(route.leader) or (chart and ctx.AssetIds["CardArt/event_chart_"..chart]))
 	if visual then
 		art(rights,visual,UDim2.new(1,-47,0,4),UDim2.fromOffset(43,if compact then 38 else 52))
 	end
@@ -243,8 +247,9 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 					caption,actionFn="대결 시작",function() ctx.onDuel(row.questId,row.region,i) end
 				else go(finishPort) end
 			elseif stage=="Ground" and here~=opensGround then go(opensGround)
-			elseif stage~="Ground" and here~=route.relay then go(route.relay)
-			elseif stage == "Cargo" then
+			elseif stage=="Cargo" and cargoPort and here~=cargoPort then go(cargoPort)
+			elseif stage~="Ground" and stage~="Cargo" and here~=route.relay then go(route.relay)
+			elseif stage == "Cargo" and cargoPort then
 				caption, actionFn = "납품하기", function() ctx.onRouteAction("CardAcquisitionDeliver", row, i) end
 			elseif stage == "Ground" then
 				local info = site and site.cardAcquisition
@@ -1251,7 +1256,7 @@ function Window.mount(root: any, ctx: any)
 					local route = story.route
 					local origin = route and ctx.Ports.Ports[route.port]
 					local relay = route and ctx.Ports.Ports[route.relay]
-					local where = if origin and relay then origin.name .. " → " .. relay.name
+					local where = if origin and relay then (if origin.id==relay.id then origin.name else origin.name .. " → " .. relay.name)
 						elseif story.origin and A.RegionNames[story.origin] then A.RegionNames[story.origin] else ""
 					local location = label(child,where,UDim2.fromOffset(7,21),UDim2.new(1,-14,0,15),11,false,PALE)
 					local teaser = label(child,story.teaser or "",UDim2.fromOffset(7,37),UDim2.new(1,-14,0,27),12,false,INK)

@@ -36,11 +36,8 @@ A.Challenges = {
 	{ key = "lost_macbeth", displayRegion = "neutral", story = "Macbeth", region = "europe", duelFaction = "europe", port = "antwerp", leader = "charlemagne", reward = "lo_48", name = "맥베스",
 		relay = "edinburgh", good = "glass", site = "edinburgh_highlands", hunt = "pirate", enemy = "스코틀랜드 연안 해적선", qty = 2 },
 }
-local regionalStories=require(script.Parent.RegionalBattleStories)
-for _,route in require(script.Parent.RegionalBattleEastAsia) do
-	table.insert(regionalStories,route)
-end
-for _,route in regionalStories do
+for _,raw in require(script.Parent.RegionalBattleData) do
+	local route=table.clone(raw)
 	route.authoredLocal=true
 	route.story=route.story or route.key
 	table.insert(A.Challenges,route)
@@ -51,6 +48,11 @@ function A.finishPort(route: any,choice: any?): string?
 end
 function A.groundPort(route: any): string?
 	return route and (route.groundPort or route.relay) or nil
+end
+function A.cargoPort(route: any, choice: any?): string?
+	if not route then return nil end
+	if route.branchCargo then return route.choicePorts and route.choicePorts[choice or 0] end
+	return route.relay
 end
 function A.questId(key)
 	return "q_card_continent_" .. key
