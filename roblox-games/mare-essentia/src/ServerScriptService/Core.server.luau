@@ -594,6 +594,8 @@ local function loadSession(player)
 	end
 	if sessions[player] ~= session or session.closing or player.Parent ~= Players then return end
 	session.ready = true
+	-- 기존 자격을 가진 선장도 재접속 첫 우편함에서 서버 발신 서신을 볼 수 있게 한다.
+	if session.state and session.canSave and S.Facility.courtInviteNew(session.state, {}) then session.dirty = true end
 	-- [자산 우선순위] 검증된 저장 항구만 서버 전용 속성으로 전달한다.
 	script:SetAttribute("MareAssetPort_" .. player.UserId, session.state and session.state.portId or nil)
 	ReplicatedStorage:SetAttribute("MareCoreStartStage", "session-ready")
@@ -906,6 +908,7 @@ local function onInvoke(player, action, payload)
 	if action == "FieldCheckpoint" then
 		-- 같은 단계의 재전송은 기존 서버 기록을 확인할 뿐, 추가 저장을 예약하지 않는다.
 		if success and state.stats.fieldCheckpoint ~= previousCheckpoint then session.dirty = true end
+		if success and fieldRunId == true then session.dirty = true end -- 왕궁 의뢰는 검증된 첫 현장 행동에서만 일지에 생성한다.
 		return { ok = success, message = message or "" } -- 기존 자동저장만 사용, 보상/세계 틱을 단계마다 실행하지 않음
 	end
 	if success then
@@ -927,6 +930,7 @@ local function onInvoke(player, action, payload)
 		-- A genuine successful action may complete eligible progress; requests
 		-- that only display content do not create quest state or rewards.
 		S.Quest.autoReport(state,extra,action,questEvidence)
+		if action ~= "FieldPracticeBegin" then S.Facility.courtInviteNew(state, extra) end -- eligibility notice, not a reward or an accepted quest
 		if #extra > 0 then
 			message = (message and message ~= "" and (message .. "\n") or "") .. table.concat(extra, "\n")
 		end

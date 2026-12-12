@@ -235,14 +235,15 @@ local Events: { Event } = {
 		},
 	},
 	{
-		id = "royal_1", chapter = "왕궁의 의뢰", title = "해협 측량 의뢰", portId = "copenhagen", art = "palace", npc = "왕실 서기관", minFame = 60,
+		id = "royal_1", chapter = "왕궁의 의뢰", title = "해협 측량 의뢰", portId = "copenhagen", art = "palace", npc = "왕실 서기관", minFame = 60, loreCardId = "geo_sound_survey",
 		lines = {
 			"덴마크 왕궁의 회랑. 서기관이 양피지 두루마리를 펼친다.",
 			"\"이 좁은 해협은 나라의 목줄이오. 수심과 암초를 정확히 재어 주면 왕께서 크게 치하하시겠소.\"",
 		},
 		choices = {
-			{ text = "측량을 맡아 해도를 만든다", effect = { cardId = "geo_sound_survey", fame = 10, coins = 300 }, result = "며칠에 걸쳐 측량을 마쳤다. 왕실이 후한 포상을 내렸다." },
-			{ text = "측량은 사양하고 자문만 한다", effect = { fame = 3, coins = 50 }, result = "의견만 남기고 물러났다." },
+			-- 기존 선택 번호·서술은 보존한다. 지급은 실제 왕궁 퀘스트 보고에서만 이뤄진다.
+			{ text = "측량을 맡아 해도를 만든다", effect = {}, result = "며칠에 걸쳐 측량을 마쳤다. 왕실이 후한 포상을 내렸다." },
+			{ text = "측량은 사양하고 자문만 한다", effect = {}, result = "의견만 남기고 물러났다." },
 		},
 	},
 	{

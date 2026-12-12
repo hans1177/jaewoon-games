@@ -9,6 +9,8 @@ return function(D, S)
 		if state.story[e.id] then
 			return "이미 본 이야기"
 		end
+		-- 이전 완료 저장은 유지하되, 미완료의 옛 대사 보상은 임무 완료로 이전했다.
+		if e.id=="royal_1" then return "코펜하겐 왕궁의 봉인 서신에서 확인해 주세요" end
 		if e.cardRouteChoice and (not S.Quest.cardChoiceReady or not S.Quest.cardChoiceReady(state,e.id)) then
 			return "이야기에 필요한 현장 확인을 먼저 끝내세요."
 		end

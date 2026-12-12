@@ -685,6 +685,7 @@ return function(D, S)
 
 		-- 탐험 지점
 		view.sites = {}
+		local court = S.Facility.courtCurrent(state, true)
 		for _, site in D.Sites.Sites do
 			if site.portId == port.id then
 				local blocked = S.Discovery.siteBlockReason(state, site)
@@ -737,6 +738,10 @@ return function(D, S)
 					locked = blocked,
 					unlocked = blocked == nil,
 				})
+				-- The letter opens its known site without starting the quest or changing ordinary field rewards.
+				if court and S.Quest.courtGround(state, court.id, site.id, true) then
+					view.sites[#view.sites].courtSurvey = { id = court.id, locked = S.Discovery.siteBaseBlockReason(state, site), observation = D.Quests.ById[court.id].courtLetter.observation }
+				end
 				-- 일반 발견을 완료한 기존 선장도 현장 의뢰일 때만 기존 지상맵을 다시 방문한다.
 				local eligibleGround=table.clone(state.quests.active)
 				local acquisition=D.Quests.CardAcquisition
@@ -1654,6 +1659,8 @@ return function(D, S)
 			local royalTier = math.max(1, math.min(cityTier, math.floor(cityTier * (0.72 + prosperity * 0.28) + 0.5)))
 			view.palace = {
 				name = D.Facilities.palaceName(port.id),
+				courtTitle = if table.find(view.facilities, "palace") then S.Facility.courtTitle(state) else nil,
+				courtLetter = if table.find(view.facilities, "palace") then S.Facility.courtCurrent(state, true) else nil,
 				grant = grant,
 				royalTier = royalTier,
 				cityTier = cityTier,

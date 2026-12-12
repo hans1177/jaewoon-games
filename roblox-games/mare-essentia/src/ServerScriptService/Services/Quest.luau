@@ -124,6 +124,8 @@ return function(D, S)
 			return state.stats.tradeFun and state.stats.tradeFun.profit or 0
 		elseif quest.kind == "discover" then
 			return S.State.countDiscovered(state)
+		elseif quest.kind == "court_survey" then
+			return if (a.delivered or 0) >= quest.amount then quest.amount else 0
 		elseif quest.kind=="discover_card" then
 			if quest.portId and (quest.chapter or quest.exploreSite) and state.portId~=quest.portId then return 0 end
 			if quest.exploreSite and quest.cardId and D.Quests.CardAcquisition.isLinkedQuest(quest) and not (a.delivered and a.delivered>=1) then
@@ -252,6 +254,9 @@ return function(D, S)
 
 	-- 동료 전용 퀘스트는 호감도가 모자라면 아직 보이지 않는다
 	local function visible(state, quest)
+		if quest.courtLetter and not state.quests.active[quest.id] and not state.quests.done[quest.id] then
+			return false,"왕궁 서신의 지정 현장에서 첫 행동을 진행해 주세요"
+		end
 		if quest.cardAcquisitionPaused then return false,"정확한 현장과 이야기 연결을 준비하고 있어요" end
 		local authored=quest.cardAcquisitionRegion and D.Quests.CardAcquisition.ByQuest[quest.id]
 		if authored and authored.authoredLocal and not D.PortEras.isOpen(authored.port,S.State.year(state)) then
@@ -563,6 +568,7 @@ return function(D, S)
 	local function payout(state: any, quest: any, label: string, msgs: {string})
 		state.quests.active[quest.id] = nil
 		state.quests.done[quest.id] = true
+		if quest.courtLetter then state.story[quest.courtLetter.legacyId] = 1 end
 		state.coins += quest.rewardCoins
 		state.fame += quest.rewardFame
 		table.insert(msgs, string.format("%s: %s (+%d코인, 명성 +%d)", label, quest.name, quest.rewardCoins, quest.rewardFame))
@@ -672,9 +678,15 @@ return function(D, S)
 		end
 	end
 
-	function handlers.Claim(state, p)
+	local function claim(state, p, fromCourt)
 		local quest = type(p.questId) == "string" and D.Quests.ById[p.questId]
 		if not quest or state.quests.done[quest.id] then return false,"이미 끝났거나 존재하지 않는 이야기예요" end
+		if quest.courtLetter then
+			local offer = if fromCourt then S.Facility.courtLetter(state, quest, true) else nil
+			if not offer or offer.phase ~= "report" then return false, "실제 현장 귀환을 확인한 뒤 왕궁에서 보고해 주세요" end
+		elseif fromCourt then
+			return false, "왕궁 서신 의뢰가 아니에요"
+		end
 		local allowed,reason=visible(state,quest)
 		if not allowed then return false,reason end
 		if quest.portId and quest.portId~=state.portId and not quest.cardAcquisitionRegion and (quest.kind=="deliver" or quest.exploreSite) then
@@ -694,6 +706,37 @@ return function(D, S)
 		local msgs={}
 		payout(state,quest,"퀘스트 완료",msgs)
 		return true, table.concat(msgs, "\n")
+	end
+
+	function handlers.Claim(state, p) return claim(state, p, false) end
+	function handlers.CourtReport(state, p) return claim(state, p, true) end
+
+	local function courtGround(state, id, siteId, allowNew)
+		local quest = type(id) == "string" and D.Quests.ById[id]
+		if not quest or not quest.courtLetter or state.quests.done[id] or state.portId ~= quest.portId or quest.exploreSite ~= siteId then return false end
+		local a = state.quests.active[id]
+		if a then return a.delivered < quest.amount end
+		if not allowNew then return false end
+		-- 희귀 왕궁 의뢰는 일반 의뢰 한도와 분리하되 동시에 하나의 실제 현장만 진행한다.
+		for activeId in state.quests.active do
+			local active = D.Quests.ById[activeId]
+			if active and active.courtLetter then return false end
+		end
+		local letter = S.Facility.courtLetter(state, quest, true)
+		return letter ~= nil and letter.phase == "letter"
+	end
+
+	local function startCourtGround(state, id, siteId)
+		if not courtGround(state, id, siteId, true) then return false, false end
+		if state.quests.active[id] then return true, false end
+		acceptRecord(state, D.Quests.ById[id]) -- 실제 첫 현장 체크포인트를 통과한 뒤에만 일지를 만든다.
+		return true, true
+	end
+
+	local function recordCourtGround(state, id, siteId)
+		if not courtGround(state, id, siteId) then return false end
+		state.quests.active[id].delivered = D.Quests.ById[id].amount
+		return true
 	end
 
 	local ACTIONS = {
@@ -728,7 +771,7 @@ return function(D, S)
 		if not kinds then return nil end
 		local evidence={}
 		for _,quest in D.Quests.Quests do
-			if kinds[quest.kind] and not quest.cardAcquisitionRegion and not state.quests.done[quest.id] and visible(state,quest)
+			if kinds[quest.kind] and not quest.courtLetter and not quest.cardAcquisitionRegion and not state.quests.done[quest.id] and visible(state,quest)
 				and (not quest.portId or quest.portId==state.portId or action=="Sail" and quest.kind=="visit") then
 				evidence[quest.id]=progressAny(state,quest)
 			end
@@ -743,7 +786,7 @@ return function(D, S)
 		local reported=0
 		for _,quest in D.Quests.Quests do
 			local old=before[quest.id]
-			if old~=nil and not state.quests.done[quest.id] and visible(state,quest)
+			if old~=nil and not quest.courtLetter and not state.quests.done[quest.id] and visible(state,quest)
 				and (not quest.portId or quest.portId==state.portId)
 				and progressAny(state,quest)>=quest.amount and progressAny(state,quest)>old then
 				payout(state,quest,if isAuto(quest) then "일지 기록 완료" else "의뢰 완료",msgs)
@@ -759,7 +802,7 @@ return function(D, S)
 		local pick = nil
 		for _, quest in D.Quests.Quests do
 			if not state.quests.done[quest.id] and not state.quests.active[quest.id] and not quest.starterGiver and not D.Quests.CardAcquisition.isPortRequest(quest) and not (state.storySeen or {})["quest_lead:"..quest.id] and not isAuto(quest) and visible(state,quest)
-				and (quest.kind ~= "deliver" or quest.portId == state.portId) then
+				and not quest.courtLetter and (quest.kind ~= "deliver" or quest.portId == state.portId) then
 				if quest.companionId then
 					if quest.companionId == personId then
 						pick = quest
@@ -906,5 +949,6 @@ return function(D, S)
 
 	return { handlers = handlers, readyForAction=readyForAction, beginAction=beginAction, actionEvidence=actionEvidence, prepareCardVoyage=prepareCardVoyage, recordCompanionField=recordCompanionField, queueStoryBattleReward=queuedStoryBattleReward, cardGoalOffer=cardGoalOffer, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
 		recordCardVoyage = recordCardVoyage, cardGroundRoute = cardGroundRoute, recordCardGround = recordCardGround,
+		courtGround=courtGround,startCourtGround=startCourtGround,recordCourtGround=recordCourtGround,
 		cardChoiceReady=cardChoiceReady,recordCardChoice=recordCardChoice,cardNavalRoute = cardNavalRoute, recordCardNaval = recordCardNaval, storyOf = storyOf, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny, confirmFirstStation = confirmFirstStation }
 end
