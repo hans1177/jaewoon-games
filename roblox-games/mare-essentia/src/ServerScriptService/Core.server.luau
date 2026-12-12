@@ -294,7 +294,8 @@ local function applyCaptainAppearance(player, character)
 	local portrait = state and state.captain and state.captain.portrait
 	if not character or character ~= player.Character or not character.Parent then return end
 	local old = character:FindFirstChild("CaptainOutfit")
-	if type(portrait) ~= "string" or portrait == "" then
+	local hasPortrait = type(portrait) == "string" and portrait ~= ""
+	if not state or not state.nationId then
 		if old then old:Destroy() end
 		for _, slot in CAPTAIN_SEPARATE_SLOTS do
 			local piece = character:FindFirstChild(slot.name)
@@ -307,7 +308,9 @@ local function applyCaptainAppearance(player, character)
 	local chest, waist, head = character:FindFirstChild("UpperTorso"), character:FindFirstChild("LowerTorso"), character:FindFirstChild("Head")
 	if not human or human.RigType ~= Enum.HumanoidRigType.R15 or not chest or not waist or not head then return end
 	applyCaptainSeparateSlots(character, human, state.nationId)
-	if old and old:GetAttribute("PortraitId") == portrait and old:GetAttribute("CaptainWholeGarment") and old:IsA("Accessory") then return end
+	local wantedGarment = "outfit_captain_" .. state.nationId
+	if old and old:GetAttribute("PortraitId") == portrait
+		and old:GetAttribute("CaptainWholeGarment") == wantedGarment and old:IsA("Accessory") then return end
 	local completeGarment = fitCompleteCaptainGarment(character, human, state.nationId, portrait, (state.captain and state.captain.gender) or character:GetAttribute("AppearanceGender"))
 	if completeGarment then
 		if old then old:Destroy() end
@@ -316,6 +319,12 @@ local function applyCaptainAppearance(player, character)
 		return
 	end
 	character:SetAttribute("CaptainWearableStatus", "whole_garment_pending")
+	-- A portrait choice is not required for registered national clothes, only for the portrait-specific fallback.
+	if not hasPortrait then
+		if old and old:GetAttribute("CaptainWholeGarment") ~= wantedGarment then old:Destroy() end
+		character:SetAttribute("CaptainPortraitLook", nil)
+		return
+	end
 	if old and old:GetAttribute("PortraitId") == portrait and not old:GetAttribute("CaptainWholeGarment") then return end
 	if old then old:Destroy() end
 	-- 개별 초상 hv2:국가:번호와 기존 저장 형식은 모두 읽는다.

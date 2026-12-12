@@ -14677,7 +14677,7 @@ function PortScene.build(info, onFacility)
 	-- 발전도별 대체 모델과 원본 부품은 미배치만으로 실패/승인 처리하지 않는다.
 	-- 이 증거는 장면 구성 확인이며 화면 품질·충돌·모바일 성능 승인과 별개다.
 	if RunService:IsStudio() then
-		local registered, placed, unplaced, sourcePending = {}, {}, {}, {}
+		local registered, placed, unplaced, sourcePending, otherTiers = {}, {}, {}, {}, {}
 		local underscore = "Town/" .. info.portId .. "_"
 		local hyphen = "Town/" .. info.portId .. "-"
 		for assetKey in AssetIds do
@@ -14711,8 +14711,16 @@ function PortScene.build(info, onFacility)
 			print("[QA] ASSET_SOURCE_DEMAND Town/" .. name)
 		end
 		for assetKey in registered do
+			local variant = assetKey:match("^Town/" .. info.portId .. "_([a-z]+)_[123]$")
+			local tab = if variant == "trade" then "trade" elseif variant == "tavern" then "board"
+				elseif variant == "harbor" then "route" elseif variant == "bank" then "harbor"
+				elseif variant == "guild" then "market" elseif variant == "scholar" then "tech"
+				elseif variant == "battle" or variant == "diplomacy" then variant else nil
+			local expected = tab and folder:GetAttribute("CityPortExpectedFacility_" .. tab)
 			if observed[assetKey] then
 				table.insert(placed, assetKey)
+			elseif type(expected) == "string" and assetKey ~= "Town/" .. expected then
+				table.insert(otherTiers, assetKey)
 			elseif assetKey:sub(-7) == "-source" then
 				table.insert(sourcePending, assetKey)
 			else
@@ -14722,14 +14730,16 @@ function PortScene.build(info, onFacility)
 		table.sort(placed)
 		table.sort(unplaced)
 		table.sort(sourcePending)
+		table.sort(otherTiers)
+		folder:SetAttribute("PortAssetOtherTierKeys", table.concat(otherTiers, ";"))
 		folder:SetAttribute("PortAssetPlacedKeys", table.concat(placed, ";"))
 		folder:SetAttribute("PortAssetUnplacedKeys", table.concat(unplaced, ";"))
 		folder:SetAttribute("PortAssetUnplacedSourceKeys", table.concat(sourcePending, ";"))
-		folder:SetAttribute("PortAssetRegisteredCount", #placed + #unplaced + #sourcePending)
+		folder:SetAttribute("PortAssetRegisteredCount", #placed + #unplaced + #sourcePending + #otherTiers)
 		folder:SetAttribute("PortAssetPlacedCount", #placed)
 		folder:SetAttribute("PortAssetAuditScope", "STUDIO_SCENE_CONSTRUCTION_ONLY")
-		print(("[QA] PORT_ASSET_PLACEMENT port=%s level=%d registered=%d placed=%d unplaced=%d unplacedSource=%d"):format(
-			info.portId, sceneLevel, #placed + #unplaced + #sourcePending, #placed, #unplaced, #sourcePending))
+		print(("[QA] PORT_ASSET_PLACEMENT port=%s level=%d registered=%d placed=%d unplaced=%d unplacedSource=%d otherTiers=%d"):format(
+			info.portId, sceneLevel, #placed + #unplaced + #sourcePending + #otherTiers, #placed, #unplaced, #sourcePending, #otherTiers))
 	end
 	local spanText = {}
 	for _, row in spans do table.insert(spanText, row.ms .. "ms@" .. row.at) end
