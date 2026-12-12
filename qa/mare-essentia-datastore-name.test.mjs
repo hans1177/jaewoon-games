@@ -3955,7 +3955,7 @@ test('대항해시대 교역 원화·백과·선박 전시장과 공통 버튼 �
   assert.match(tradeArt,/for id, brand in chains\.BrandById do[\s\S]*?RESTRICTED_CARGO_ICON\[chains\.goodId\(recipe\)\]/,'지역 브랜드도 원 가공품 표현 기준을 상속');
   assert.match(tradeArt,/p_aged_beer = "beer"[\s\S]*?p_vintage_wine = "wine"/,'누락된 숙성 가공품도 중립 표시');
   assert.match(tradeArt,/function H\.tradeGoodVisual\(id, localSpecial\)[\s\S]*?if neutral then[\s\S]*?then neutral else \{ "Menu", "trade" \}[\s\S]*?if AssetIds\["Goods\/" \.\. id\] then return \{ "Goods", id \} end/);
-  assert.match(tradeArt,/function H\.tradeGoodArtId\(id, localSpecial\)\s+local neutral = RESTRICTED_CARGO_ICON\[id\]\s+if neutral then\s+local key = H\.tradeCaskKey\(neutral, localSpecial or H\.restrictedCaskBrands\[id\]\)\s+return key and AssetIds\["Goods\/" \.\. key\]\s+end\s+return AssetIds\["Goods\/" \.\. id\]/,'규제 품목의 ID로 그림을 조회하지 않고 승인된 중립 저장 용기만 선택한다');
+  assert.match(tradeArt,/function H\.tradeGoodArtId\(id, localSpecial\)\s+local neutral = RESTRICTED_CARGO_ICON\[id\]\s+if neutral then\s+local key = H\.tradeCaskKey\(neutral, localSpecial or H\.restrictedCaskBrands\[id\], id, localSpecial\)\s+return key and AssetIds\["Goods\/" \.\. key\]\s+end\s+return AssetIds\["Goods\/" \.\. id\]/,'규제 품목의 ID로 그림을 조회하지 않고 승인된 중립 저장 용기만 선택한다');
   assert.match(source,/local imageId = H\.tradeGoodArtId\(item\.id, marketSpecial\[item\.id\]\) or AssetIds\["Menu\/trade"\]/);
   assert.match(source,/local productId = H\.tradeGoodArtId\(goodId, marketSpecial\[goodId\]\) or AssetIds\["Menu\/trade"\]/);
   assert.match(source,/local artId = H\.tradeGoodArtId\(item\.id\)[\s\S]*?local visual = H\.tradeGoodVisual\(item\.id\)/);

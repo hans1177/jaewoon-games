@@ -518,9 +518,27 @@ for id, spec in {
 	GOOD_ICON[id] = spec
 end
 -- 승인된 닫힌 원재료 저장 용기만 선택한다. 특산 그림이 없으면 같은 재료의 일반 통을 쓴다.
-function H.tradeCaskKey(neutral, special)
+H.restrictedCaskArtByBrand = {
+	b_bordeaux_vintage_wine = "oak_cask_grape_reserve",
+	b_hamburg_aged_beer = "oak_cask_barley_reserve",
+	b_osaka_sake = "oak_cask_rice_reserve",
+	b_havana_sugar_rum = "oak_cask_cane_reserve",
+	b_bridgetown_sugar_rum = "oak_cask_cane_rope_reserve",
+	b_lisbon_sugar_rum = "oak_cask_cane_handles_reserve",
+}
+H.restrictedCaskRumArtByMarket = {
+	havana = "oak_cask_cane_reserve",
+	bridgetown = "oak_cask_cane_rope_reserve",
+	lisbon = "oak_cask_cane_handles_reserve",
+}
+function H.tradeCaskKey(neutral, special, id, localSpecial)
 	if special then
-		local reserve = neutral.art .. "_reserve"
+		local reserve = H.restrictedCaskArtByBrand[id]
+		if not reserve and localSpecial and neutral.art == "oak_cask_cane" then
+			local portId = view and view.player and view.player.portId
+			reserve = portId and H.restrictedCaskRumArtByMarket[portId]
+		end
+		reserve = reserve or neutral.art .. "_reserve"
 		if AssetIds["Goods/" .. reserve] then return reserve end
 	end
 	return if AssetIds["Goods/" .. neutral.art] then neutral.art else nil
@@ -530,7 +548,7 @@ end
 function H.tradeGoodVisual(id, localSpecial)
 	local neutral = RESTRICTED_CARGO_ICON[id]
 	if neutral then
-		local key = H.tradeCaskKey(neutral, localSpecial or H.restrictedCaskBrands[id])
+		local key = H.tradeCaskKey(neutral, localSpecial or H.restrictedCaskBrands[id], id, localSpecial)
 		if key then return { "Goods", key } end
 		-- Registered stave-and-hoop barrel: use the original wood finish, not the old tinted prop.
 		if AssetIds["Town/london-wood-barrel-source"] then
@@ -548,7 +566,7 @@ end
 function H.tradeGoodArtId(id, localSpecial)
 	local neutral = RESTRICTED_CARGO_ICON[id]
 	if neutral then
-		local key = H.tradeCaskKey(neutral, localSpecial or H.restrictedCaskBrands[id])
+		local key = H.tradeCaskKey(neutral, localSpecial or H.restrictedCaskBrands[id], id, localSpecial)
 		return key and AssetIds["Goods/" .. key]
 	end
 	return AssetIds["Goods/" .. id]
