@@ -7112,7 +7112,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					s0 = 0.65, s1 = 0.06, life = 0.44, v0 = 18, v1 = 33,
 					spread = 150, glow = 0.9, n = if MOBILE_VFX then 5 else 13 },
 			})
-			Sfx.play("sfx_naval_ram", if MOBILE_VFX then 0.48 else 0.67, 1.13, "sfx_cannon")
+			Sfx.play("sfx_naval_cannon", if MOBILE_VFX then 0.48 else 0.67, 0.82, "sfx_cannon")
 			popText("기뢰 명중! 추가 피해 +6", Color3.fromRGB(255, 192, 119))
 		end
 		-- [2초 철벽] 실시간 해전 중 선체·선원 피해를 일시 차단. 서버 결과 신고에도 실제 남은 HP를 전달한다.
@@ -7162,7 +7162,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if rt.hits % 3 == 1 then CH.flash("cannon") end
 		end
 		dmgPop(toPlayer, math.max(1, math.floor(amount + 0.5)))
-		Sfx.play(if toPlayer then "sfx_hit" else "sfx_naval_hull_hit", 0.7, 0.9 + math.random() * 0.2, "sfx_hit")
+		-- 아군 포탄은 shoot의 실제 착탄에서 이미 재생했다. 적의 범위 공격만 피해 확정 시 재생한다.
+		local impactPitch = 0.9 + math.random() * 0.2
+		if toPlayer then
+			Sfx.play("sfx_naval_hull_hit", 0.7, impactPitch, "sfx_hit")
+			Sfx.play("sfx_naval_wood", 0.32, impactPitch, "sfx_creak")
+		end
 		if rt.foeHull <= 0 then
 			rt.foeHull = 0
 			rtFinish("a", "sunk")
@@ -7725,12 +7730,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					melIdx += 1
 					local e = meleeQueue[melIdx]
 					shake = 1.4
-					-- 칼날 부딪히는 소리: 효과음 한 가지를 높낮이를 바꿔 겹쳐 백병전 소리로 쓴다
-					Sfx.play("sfx_hit", 0.9, 1.25 + math.random() * 0.35)
+					-- 백병전은 승인된 칼 휘두름과 금속 접촉음을 구분한다.
+					Sfx.play("sfx_boarding_slash", 0.64, 1.08 + math.random() * 0.16, "sfx_card_swing")
 					local timer = task.delay(0.14, function()
 						FX.effectTimers[coroutine.running()] = nil
 						if not finished then
-							Sfx.play("sfx_hit", 0.7, 1.55 + math.random() * 0.4)
+							Sfx.play("sfx_metal_clash", 0.53, 0.96 + math.random() * 0.18, "sfx_card_blade")
 						end
 					end)
 					FX.effectTimers[timer] = timer
