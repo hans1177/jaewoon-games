@@ -157,4 +157,21 @@ function TradeMath.stairDiscount(s: any): number
 	return 0
 end
 
+-- A deterministic skill reel. The ordered good reaches the line once in the scoring window.
+TradeMath.REEL_DURATION = 3.65
+TradeMath.REEL_INPUT_START = 2.35
+local REEL_TARGET = 3.0
+function TradeMath.reelPosition(elapsed: number): number
+	if elapsed <= REEL_TARGET then
+		local t = math.clamp(elapsed / REEL_TARGET, 0, 1)
+		return 24 * (1 - (1 - t) ^ 3) + 6 * t * t * (t - 1)
+	end
+	return 24 + math.min(elapsed - REEL_TARGET, TradeMath.REEL_DURATION - REEL_TARGET) * 2
+end
+function TradeMath.reelGrade(elapsed: number): number
+	if elapsed < TradeMath.REEL_INPUT_START or elapsed > TradeMath.REEL_DURATION then return 0 end
+	local errorFromLine = math.abs(TradeMath.reelPosition(elapsed) - 24)
+	return if errorFromLine <= 0.23 then 12 elseif errorFromLine <= 0.47 then 8 elseif errorFromLine <= 0.78 then 4 else 0
+end
+
 return TradeMath
