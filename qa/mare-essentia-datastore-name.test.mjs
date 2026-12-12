@@ -5118,7 +5118,9 @@ test('Mare limits only distant idle and chase joint sampling under frame pressur
   assert.ok(moveWrite>=0 && moveWrite<loop.indexOf('local constrainedVisual'));
   assert.match(loop,/if targetRot ~= rot then\s+rot = rot:Lerp\(/);
   assert.match(loop,/local nextPivot = CFrame\.new\(nextPos\) \* rot\s+if nextPivot ~= pv then\s+e\.model:PivotTo\(nextPivot\)/);
-  assert.ok(loop.includes('e.model:PivotTo(e.model:GetPivot() + lunge)'));
+  const attackGround = loop.indexOf('local floor = FieldScene.enemyDriveGround(');
+  assert.ok(attackGround>=0 && attackGround<moveWrite,'타격 전진은 지면 검사 후 본체 이동에서 한 번만 반영');
+  assert.doesNotMatch(visual,/e\.model:PivotTo\(/,'관절 샘플러는 타격 위치를 중복 이동하지 않는다');
   assert.ok(loop.includes('e.model:PivotTo(e.model:GetPivot() + e.kbVel'));
   for(const token of ['not e.boss','e.ac.state == "idle" or e.ac.state == "chase"','e.hurtAt','e.knockUntil','e.riseUntil','e.guardUntil','e.parryUntil','e.dodgeUntil','not farVisual or visualChanged','math.min(0.15','e.visualElapsed = 0']) assert.ok(visual.includes(token),token);
   assert.ok(loop.includes('FM.actor(e.fm, st, ph, visualDt, e.boss'));

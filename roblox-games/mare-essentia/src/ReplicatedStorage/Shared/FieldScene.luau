@@ -139,6 +139,31 @@ end
 
 local FieldScene = {}
 
+-- 서버/전투 타이머는 유지하고 실제 전진 경로를 벽, 물, 경사, 구역 끝에서 잘라 낸다.
+function FieldScene.enemyDriveGround(e, character, groundRay, origin, half, pivot, delta)
+	local point = pivot.Position + delta
+	if math.abs(point.X - origin.X) >= half - 8 or math.abs(point.Z - origin.Z) >= half - 8 then return nil end
+	if not e.driveObstacle then
+		e.driveObstacle = RaycastParams.new()
+		e.driveObstacle.FilterType = Enum.RaycastFilterType.Exclude
+		e.driveObstacle.RespectCanCollide = true
+	end
+	e.driveObstacle.FilterDescendantsInstances = { e.model, character }
+	if workspace:Raycast(e.root.Position, delta.Unit * (delta.Magnitude + 0.85), e.driveObstacle) then return nil end
+	local offset = e.groundOffset or 0
+	local base = pivot.Position.Y - offset
+	local ground = workspace:Raycast(Vector3.new(point.X, base + 4, point.Z), Vector3.new(0, -8, 0), groundRay)
+	if not ground or ground.Material == Enum.Material.Water or ground.Normal.Y < 0.55
+		or math.abs(ground.Position.Y - base) > 2.5 then return nil end
+	return ground.Position.Y + offset
+end
+
+-- 가속한 뒤 발을 내리며 멈춘다. 위상을 이용하므로 프레임 수만큼 더 밀리지 않는다.
+function FieldScene.enemyStepPhase(phase)
+	local t = math.clamp(phase, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
 -- [무기 외형] 등록된 실제 3D 메시만 사용한다. 늦게 도착한 모델도 기존 장착 함수로 갱신한다.
 -- 기존 무기·동료 데이터와 무관한 클라이언트 연출만 교체한다. 전투 수치·저장키는 수정하지 않는다.
 -- [실물 장비] 주인공/동료/적이 같은 검증된 Relics 메시를 공유한다. 오른손 무기, 왼손 실제 방패.
@@ -11966,6 +11991,12 @@ function FieldScene.start(opts)
 			if event == "telegraph" then
 				-- [공격 결과 초기화] 이전 헛손질은 새 공격에 이어지지 않는다.
 				e.model:SetAttribute("FieldAttackMissed", false)
+				e.chargeTarget, e.attackLine, e.attackSpan, e.attackCovered = nil, nil, 0, 0
+				if not e.ac.def.keepAway and not e.ac.def.aoe and flat.Magnitude > 0.1 then
+					e.attackLine = flat.Unit -- 경고를 본 뒤 옆으로 피하면 뒤늦게 방향을 꺾지 않는다.
+					e.attackSpan = math.min(math.max(0, flat.Magnitude - 2.8), e.ac.def.speed * e.ac.def.active * 1.35,
+						if e.ac.kind == "shield" then 2.5 else 3.7)
+				end
 				-- [적 무기 연속 동작] 공격 차례에 따라 기존 공용 무기 1~3타를 순환한다. 피해·판정은 동일.
 				if e.fm then e.fm.weaponBeat = ((e.fm.weaponBeat or 0) % 3) + 1 end
 				attackers += 1
@@ -12112,32 +12143,49 @@ function FieldScene.start(opts)
 						elseif e.weapon and e.weapon.motion == "CROSSBOW" then 4.0 else 4.6
 					hit = hit and offset.Magnitude <= tolerance
 				end
-				if e.ac.def.charge then
-					-- [돌진 모션] 공격 판정 시각·범위는 유지하되 시각 모델은 목표로 1프레임 순간이동하지 않는다.
-					-- 매 프레임 일정 거리만 전진해 PC·모바일 프레임 지연에도 돌진이 눈에 보인다.
-					local to = Vector3.new(hrp.Position.X - e.root.Position.X, 0, hrp.Position.Z - e.root.Position.Z)
-					if to.Magnitude > 4 then
-						local reach = math.min(to.Magnitude - 3, e.ac.def.range * STUD)
-						e.chargeTarget = e.model:GetPivot().Position + to.Unit * reach
-						burst(e.root.Position + Vector3.new(0, 2, 0), 18, false)
-					end
+				if e.attackLine and flat.Magnitude > 1.4 then
+					-- 기존 사거리와 타격 시각에 방향만 더한다. 광역/원거리와 보스 고유기는 그대로 둔다.
+					hit = hit and flat.Unit:Dot(e.attackLine) >= (if e.ac.def.charge then 0.60 else 0.35)
+				end
+				if e.ac.def.charge and e.attackLine then
+					local reach = math.min(math.max(0, flat:Dot(e.attackLine) - 2.8), e.ac.def.range * STUD)
+					if reach > 0.1 then e.chargeTarget = e.model:GetPivot().Position + e.attackLine * reach end
 				end
 				do
 					local ep, ered = e.root.Position, Color3.fromRGB(255, 90, 70)
 					local gy = ep - Vector3.new(0, e.root.Size.Y * 0.5 + 2.2, 0)
+					local reducedFX = game:GetService("GuiService").ReducedMotionEnabled
+					local contactHit = hit and not AC.isInvulnerable(pl, now)
 					if e.ac.def.aoe then
 						shockRing(gy, e.ac.def.range * STUD, ered, 0.5)
 						shockRing(gy, e.ac.def.range * STUD * 0.6, Color3.fromRGB(255, 190, 90), 0.4)
-						shards(ep, 26, ered, 13)
-						shakeUntil, shakeAmp = os.clock() + 0.35, 1.8
+						shards(gy, if reducedFX then 4 elseif visualMobile then 10 else 18, ered, 13)
+						if not reducedFX then shakeUntil, shakeAmp = os.clock() + 0.30, if visualMobile then 0.70 else 1.35 end
 					elseif e.ac.def.charge then
-						shockRing(e.root.Position - Vector3.new(0, e.root.Size.Y * 0.5 + 2.2, 0), 8, ered, 0.35)
-						shards(e.root.Position, 10, Color3.fromRGB(255, 200, 140), 5)
+						local forward = e.attackLine or e.root.CFrame.LookVector
+						local dust = Color3.fromRGB(220, 169, 101)
+						shockRing(gy + forward * 2.5, 7, dust, 0.32)
+						shards(gy + forward * 3.5, if reducedFX then 3 elseif visualMobile then 7 else 12, dust, 5)
+					elseif e.ac.kind == "shield" then
+						local forward = e.attackLine or e.root.CFrame.LookVector
+						local contact = ep + forward * 2
+						local steel = Color3.fromRGB(168, 219, 255)
+						shards(contact, if reducedFX then 3 elseif visualMobile then 6 else 10, steel, 4)
+						if contactHit and not reducedFX then
+							pulseAt("IMPACT_FLASH", CFrame.lookAt(contact, contact + forward), steel,
+								Color3.fromRGB(244, 248, 255), 3.4, if visualMobile then 2 else 4)
+						end
+						if contactHit then sfx("sfx_metal_clash", 0.22, 1.1) end
 					elseif e.ac.def.keepAway then
 						shards(ep + Vector3.new(0, 1.5, 0), 5, Color3.fromRGB(255, 225, 160), 3)
 					else
-						shockRing(gy, 5, ered, 0.28)
-						shards(ep + Vector3.new(0, 1.5, 0), 6, ered, 4)
+						local forward = e.attackLine or e.root.CFrame.LookVector
+						if contactHit then
+							shards(ep + forward * 2 + Vector3.new(0, 1.2, 0), if reducedFX then 2 elseif visualMobile then 4 else 7,
+								Color3.fromRGB(248, 194, 112), 4)
+						else
+							shockRing(gy + forward * 1.7, 3, Color3.fromRGB(196, 162, 118), 0.22)
+						end
 					end
 				end
 				if e.ac.def.keepAway then
@@ -12392,14 +12440,18 @@ function FieldScene.start(opts)
 			local wish = if frozen then 0 else AC.moveWish(e.ac, dist)
 			local beforeMove = e.root.Position
 			if frozen or e.ac.state == "stagger" then
-				e.chargeTarget = nil
+				e.attackLine, e.chargeTarget = nil, nil
 				e.dodgeUntil = 0
 			end
+			if e.ac.state ~= "active" then e.chargeTarget = nil end
+			if e.ac.state == "chase" or e.ac.state == "idle" then e.attackLine = nil end
 			local pv = e.model:GetPivot()
 			local desired = Vector3.zero
 			local facing = if flat.Magnitude > 0.1 then flat.Unit else nil
 			local evading = (e.dodgeUntil or 0) > now
 			local charging = e.chargeTarget ~= nil
+			local strikingStep = not frozen and e.ac.state == "active" and e.attackLine ~= nil and not e.ac.def.charge
+			if e.attackLine and not evading then facing = e.attackLine end
 			if evading then
 				desired = (e.dodgeDir or Vector3.zero) * (if e.boss then 15 else 19)
 			elseif charging then
@@ -12410,6 +12462,11 @@ function FieldScene.start(opts)
 					desired = remaining.Unit * math.min(48, remaining.Magnitude / math.max(dtc, 0.016))
 					facing = remaining.Unit
 				end
+			elseif strikingStep then
+				local phase = (e.ac.t + enemyDt) / math.max(e.ac.def.active, 0.05)
+				local advance = e.attackSpan * FieldScene.enemyStepPhase(phase) - e.attackCovered
+				local room = math.max(0, flat:Dot(e.attackLine) - 2.8)
+				desired = e.attackLine * (math.max(0, math.min(advance, room)) / math.max(enemyDt, 0.001))
 			elseif found == 1 and e.model:GetAttribute("FieldPursuitTarget") and not frozen
 				and (e.ac.state == "idle" or e.ac.state == "chase") and flat.Magnitude < 65 then
 				-- [추적 이동] 기존 적의 이동/접지 루프에서 기록 구역까지 도주한다. 도착하면 원래 전투로 복귀한다.
@@ -12503,7 +12560,9 @@ function FieldScene.start(opts)
 			end
 			local response = if evading then 22 elseif charging then 17 elseif desired.Magnitude > 0 then 9 else 13
 			-- [스키 이동 방지] 공격 준비·타격·후딜에 잔여 속도를 끊고 발을 접지한다.
-			if not charging and not evading and (frozen or e.ac.state == "windup" or e.ac.state == "active" or e.ac.state == "recover") then
+			if strikingStep and not evading then
+				e.moveVel = desired
+			elseif not charging and not evading and (frozen or e.ac.state == "windup" or e.ac.state == "active" or e.ac.state == "recover") then
 				e.moveVel = Vector3.zero
 			else
 				e.moveVel = (e.moveVel or Vector3.zero):Lerp(desired, 1 - math.exp(-response * enemyDt))
@@ -12518,6 +12577,19 @@ function FieldScene.start(opts)
 				end
 			elseif not evading and wish > 0 and delta.Magnitude > flat.Magnitude then
 				delta = if e.navDirection then delta.Unit * flat.Magnitude else flat
+			end
+			e.attackStep = 0
+			if (charging or strikingStep) and not evading and delta.Magnitude > 0.001 then
+				local floor = FieldScene.enemyDriveGround(e, char, groundRay, ORIGIN, half, pv, delta)
+				if floor then
+					e.groundY = floor
+					e.nextGroundAt = now + 0.12
+					e.attackStep = math.clamp(delta.Magnitude / math.max(enemyDt * e.ac.def.speed * 1.8, 0.01) * 0.275, 0, 0.275)
+					if strikingStep then e.attackCovered += delta.Magnitude end
+				else
+					delta, e.moveVel, e.chargeTarget = Vector3.zero, Vector3.zero, nil
+					if strikingStep then e.attackCovered = e.attackSpan end
+				end
 			end
 			if delta.Magnitude > 0.001 or (facing and e.ac.state ~= "idle") then
 				local rot = pv.Rotation
@@ -12623,14 +12695,6 @@ function FieldScene.start(opts)
 					lean = -0.1
 				elseif st == "GETUP" then
 					lean = 0.18 * (1 - ph)
-				end
-				-- [근접 돌진 접지] 기존 공격 이동거리와 사거리·판정은 그대로 두되,
-				-- 실제 전진한 거리만 발 디딤 포즈로 전달해 공중에서 미끄러지는 느낌을 막는다.
-				e.attackStep = 0
-				if st == "ATTACK" and not def0.keepAway and def0.range <= 12 and flat.Magnitude > 2.5 then
-					local lunge = flat.Unit * math.min(def0.speed * 1.8 * enemyDt, flat.Magnitude - 2.5)
-					e.model:PivotTo(e.model:GetPivot() + lunge)
-					e.attackStep = lunge.Magnitude
 				end
 				-- 숨쉬기·체중 이동(대기), 달릴 때 위아래 출렁임과 앞으로 숙임으로 가만히 있어도 살아 보이게 한다
 				local bob, roll = 0, 0
