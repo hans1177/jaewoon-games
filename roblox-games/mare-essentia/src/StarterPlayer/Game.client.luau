@@ -26695,6 +26695,13 @@ function H.goAdvice(tab, step)
 			end
 		end
 	end
+	-- 주점 배치 의뢰는 중간 명단을 거치지 않고 기존 선장실 직책판을 직접 연다.
+	if tab == "crew" and step and step.page == "station" and step.quest
+		and (step.quest.kind == "starter_station" or step.quest.kind == "starter_support") then
+		openTab("crew", nil, nil, "station", true)
+		H.openCabin()
+		return
+	end
 	if step and tab == "gwent" and (step.deck or step.cardBattle) and H.openDeck then
 		openTab("gwent")
 		H.openDeck(true, if step.deck then "deck" else "battle")
