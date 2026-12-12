@@ -294,7 +294,7 @@ function DeckBuilder.build(parent, ctx)
 	bl.Parent = bottom
 	local practicePanel
 	local management
-	local tavernBtn = button(bottom, "카드 상자·보상", Color3.fromRGB(176, 136, 52), 16, function() ctx.act("CardTavern") end)
+	local tavernBtn = button(bottom, "물품 상자·보상", Color3.fromRGB(176, 136, 52), 16, function() ctx.act("CardTavern") end)
 	tavernBtn.LayoutOrder = 6
 	bl.SortOrder = Enum.SortOrder.LayoutOrder
 
