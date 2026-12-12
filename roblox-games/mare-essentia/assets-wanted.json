@@ -2811,11 +2811,13 @@
      "Terrain/field_boyne_valley",
      "Terrain/field_brittany_stones",
      "Terrain/field_dublin_potatoes",
+     "Terrain/field_dublin_stones",
      "Terrain/field_giants_causeway",
      "Terrain/field_gibraltar_rock",
      "Terrain/field_london_chalk",
      "Terrain/field_london_fields",
      "Terrain/field_salisbury_plain",
+     "Terrain/field_seville_cathedral",
      "Terrain/field_seville_groves",
      "Terrain/ground-pathbend",
      "Terrain/haunted-gravestone-broken",
@@ -3233,13 +3235,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 29,
-    "RESOLVE_DYNAMIC_SLOT": 1892,
+    "RESOLVE_DYNAMIC_SLOT": 1894,
     "STATIC_REFERENCE_FOUND": 642
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1892,
+   "dynamicPrefixCandidateCount": 1894,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3332,7 +3334,7 @@
      "unresolvedReferenceCount": 0
     },
     "Terrain": {
-     "dynamicPrefixCandidateCount": 104,
+     "dynamicPrefixCandidateCount": 106,
      "literalOrPlacementReferenceCount": 149,
      "unresolvedReferenceCount": 0
     },
@@ -3380,8 +3382,8 @@
  },
  "registry": {
   "used": 386,
-  "registered": 2563,
-  "unused": 2177
+  "registered": 2565,
+  "unused": 2179
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -3615,7 +3617,7 @@
    },
    "sfx_anchor_lower": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:3885",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:3881",
     "explicitDemand": false
    },
    "sfx_bell": {
@@ -3655,7 +3657,7 @@
    },
    "sfx_cannon_reload": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1754",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1755",
     "explicitDemand": false
    },
    "sfx_card_armor": {
@@ -3725,7 +3727,7 @@
    },
    "sfx_cargo_drop": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1760",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1761",
     "explicitDemand": false
    },
    "sfx_cargo_fabric": {
@@ -3840,27 +3842,27 @@
    },
    "sfx_naval_hull_hit": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2711",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2712",
     "explicitDemand": false
    },
    "sfx_naval_ram": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2390",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2391",
     "explicitDemand": false
    },
    "sfx_naval_sink": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:5897",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:5889",
     "explicitDemand": false
    },
    "sfx_naval_splash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2388",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2389",
     "explicitDemand": false
    },
    "sfx_naval_wood": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2385",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2386",
     "explicitDemand": false
    },
    "sfx_quest_accept": {
@@ -3875,7 +3877,7 @@
    },
    "sfx_quest_reward": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:5896",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:5888",
     "explicitDemand": false
    },
    "sfx_rope_pull": {
@@ -3890,7 +3892,7 @@
    },
    "sfx_sail": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2387",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2388",
     "explicitDemand": false
    },
    "sfx_sail_fabric": {
@@ -3905,7 +3907,7 @@
    },
    "sfx_ship_cabin_door": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2736",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2737",
     "explicitDemand": false
    },
    "sfx_skill_evade": {
@@ -3915,7 +3917,7 @@
    },
    "sfx_skill_rapid": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2381",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2382",
     "explicitDemand": false
    },
    "sfx_splash": {
@@ -3985,7 +3987,7 @@
    },
    "sfx_workshop_chop": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1757",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:1758",
     "explicitDemand": false
    }
   },
@@ -114942,9 +114944,9 @@
    "siteCount": 592,
    "questBriefCount": 37,
    "planned": 673,
-   "registeredModelRights": 55,
+   "registeredModelRights": 57,
    "heldUnverified": 71,
-   "missingOriginal": 547,
+   "missingOriginal": 545,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
    "seas": [
@@ -117756,9 +117758,9 @@
     {
      "siteId": "dublin_stones",
      "assetKey": "Terrain/field_dublin_stones",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "dunkirk_flats",
@@ -119185,9 +119187,9 @@
     {
      "siteId": "seville_cathedral",
      "assetKey": "Terrain/field_seville_cathedral",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "seville_groves",
