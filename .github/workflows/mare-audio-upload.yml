@@ -81,22 +81,34 @@ jobs:
           const manifest=JSON.parse(fs.readFileSync(base+'manifest.json','utf8'));
           const receipts=JSON.parse(fs.readFileSync(base+'uploaded.json','utf8'));
           const universe=process.env.MARE_UNIVERSE_ID;
+          const ids=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AudioIds.luau','utf8');
+          const approved=manifest.tracks.filter(track=>{
+            const receipt=receipts[track.name];
+            return receipt?.granted===true&&receipt.grantedUniverseId===universe
+              &&/^[1-9][0-9]*$/.test(String(receipt.assetId||''));
+          });
+          const approvedNames=new Set(approved.map(track=>track.name));
           for(const track of manifest.tracks){
             const receipt=receipts[track.name];
-            if(!receipt?.granted||receipt.grantedUniverseId!==universe
-              ||!/^[1-9][0-9]*$/.test(String(receipt.assetId||'')))
-              throw Error('AUDIO_LIVE_UNIVERSE_PERMISSION_NOT_VERIFIED '+track.name);
+            const idLine=' '+track.name+'="rbxassetid://'+receipt?.assetId+'",';
+            if(approvedNames.has(track.name)){
+              if(!ids.includes(idLine))throw Error('AUDIO_APPROVED_ID_MISSING '+track.name);
+            }else{
+              if(ids.includes(' '+track.name+'="rbxassetid://'))throw Error('AUDIO_UNAPPROVED_ID_PRESENT '+track.name);
+              console.log('AUDIO_PENDING '+track.name);
+            }
           }
-          console.log('AUDIO_LIVE_UNIVERSE_PERMISSIONS_VERIFIED '+manifest.tracks.length+' universe='+universe);
+          console.log('AUDIO_LIVE_UNIVERSE_PERMISSIONS_VERIFIED '+approved.length+' universe='+universe+' pending='+(manifest.tracks.length-approved.length));
           const paths=[];
-          for(const track of manifest.tracks.filter(track=>track.license==='CC0-1.0')){
+          // 미승인 발급 영수증도 보존해야 다음 실행에서 같은 음원을 다시 발급하지 않는다.
+          for(const track of manifest.tracks.filter(track=>track.license==='CC0-1.0'&&receipts[track.name]?.assetId)){
             const file=base+track.file;
             if(!fs.existsSync(file))throw Error('AUDIO_BINARY_MISSING '+track.name);
             const bytes=fs.readFileSync(file);
             if(bytes.subarray(0,4).toString()!=='OggS')throw Error('AUDIO_BINARY_NOT_OGG '+track.name);
             const sha=crypto.createHash('sha256').update(bytes).digest('hex');
             const receipt=receipts[track.name];
-            if(!receipt?.granted || receipt.sha256!==sha || !/^[1-9][0-9]*$/.test(String(receipt.assetId||'')))
+            if(receipt.sha256!==sha || !/^[1-9][0-9]*$/.test(String(receipt.assetId||'')))
               throw Error('AUDIO_BINARY_UPLOAD_RECEIPT_MISMATCH '+track.name);
             paths.push(file);
           }
