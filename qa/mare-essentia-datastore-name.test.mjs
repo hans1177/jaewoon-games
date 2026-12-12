@@ -5439,19 +5439,34 @@ test('Mare naval fleet wake shares weather and alternation without changing part
 test('Mare card guidance and temporary advice share a reserved non-overlapping slot',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const cards=naval.slice(naval.indexOf('local function startBoarding('),naval.indexOf('-- 적 포탄 낙하 경고'));
-  for(const token of ['local guidanceSize = if opts.cardOnly then UDim2.new(if landscapeCards then 0.70 else 0.64, 0, duelLayout.boardEnd * 0.08, -math.round((duelLayout.top + 4) * 0.08))','duelLayout.boardEnd * 0.459','local laneTop = ({ 0, 0.222, 0.558, 0.780 })[k]','rf.Size = UDim2.fromScale(1, 0.218)','top = 48, boardEnd = if opts.cardOnly then 0.625 else 0.690','top = 48, boardEnd = if opts.cardOnly then 0.615 else 0.720','summary.Size = UDim2.new(0.92, if compactCards then -100 else -116, 1, 0)','menuBtn.Position = UDim2.new(0.98, if compactCards then -96 else -112, 0, 2)','info.Size = guidanceSize','adviceTag.Position = info.Position','adviceTag.Size = guidanceSize','adviceTag.BackgroundTransparency = 0','adviceTag.Visible = false','seconds or 7','adviceToken == mine and adviceTag.Parent and info.Parent']) assert.ok(cards.includes(token),token);
+  for(const token of ['local guidanceSize = if opts.cardOnly then UDim2.fromOffset(duelLayout.detailW - 8, 32)','UDim2.fromOffset(5, duelLayout.handTop + 22)','local laneTop = ({ 0, 0.221, 0.558, 0.779 })[k]','rf.Size = UDim2.fromScale(1, 0.218)','duelLayout.boardH = math.max(110, math.floor(h * duelLayout.boardEnd) - duelLayout.top - 4)','menuBtn.Position = UDim2.new(0.98, if compactCards then -96 else -112, 0, 2)','info.Size = guidanceSize','adviceTag.Position = info.Position','adviceTag.Size = guidanceSize','adviceTag.BackgroundTransparency = if opts.cardOnly then 0.28 else 0','adviceTag.Visible = false','seconds or 7','adviceToken == mine and adviceTag.Parent and info.Parent','focusShade.Visible = not opts.cardOnly','control.Parent = scorePlate','CardArt/ui_mare_score_rival','CardArt/ui_mare_score_allied']) assert.ok(cards.includes(token),token);
   assert.match(cards,/adviceTag\.Text = text\s+info\.Visible = false\s+adviceTag\.Visible = true/);
   assert.match(cards,/adviceTag\.Visible = false\s+info\.Visible = true/);
-  for(const [width,height] of [[320,540],[360,780],[520,280],[667,320],[832,384],[720,480],[1280,720]]) {
+  const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+  for(const [width,height] of [[320,240],[320,540],[360,780],[520,280],[667,320],[832,384],[720,480],[1280,720],[1560,720]]) {
     const compact=width<720 || width<height || height<480;
-    const button=compact?96:112, boardEnd=compact?0.625:0.615, top=48;
-    const right=width*0.02+width*0.96-(button+4), menuLeft=width*0.98-button;
-    assert.ok(right<menuLeft && right>width*0.02);
-    assert.ok(2+44<=top);
-    const boardHeight=height*boardEnd-top-4;
-    const guidanceTop=height*boardEnd*0.459+top-Math.round((top+4)*0.459);
-    const guidanceHeight=height*boardEnd*0.08-Math.round((top+4)*0.08);
-    assert.ok(guidanceHeight>0 && guidanceTop>=top+boardHeight*0.440 && guidanceTop+guidanceHeight<=top+boardHeight*0.558);
+    const boardEnd=compact?clamp(1-Math.max(106,height*0.354)/height,0.56,0.68):0.735;
+    const top=clamp(Math.round(height*0.061),15,46), handY=Math.floor(height*boardEnd);
+    const boardH=Math.max(110,handY-top-4), left=clamp(Math.round(width*0.116),52,170), right=clamp(Math.round(width*0.112),55,160);
+    const detailW=clamp(Math.round(width*0.204),103,310), handX=detailW+10;
+    const lanes=[0,0.221,0.558,0.779];
+    for(let i=0;i<4;i++) {
+      assert.ok(top+boardH*(lanes[i]+0.218) < handY);
+      if(i+1<4) assert.ok(lanes[i]+0.218<=lanes[i+1]);
+    }
+    assert.ok(left<handX && 5+detailW-8 < handX && handY+22+32 <= height);
+    const cardLaneW=width-left-right-(compact?71:113);
+    assert.ok(cardLaneW>0 && width-right-handX>=105);
+    const score=clamp(Math.floor(Math.min(boardH*0.212,right-16)),28,93), pass=clamp(Math.round(boardH*0.205),44,Math.min(right-6,90));
+    const tight=boardH<172, radiusSum=Math.ceil((score+pass)/2);
+    const enemyY=Math.max(47+Math.floor(score/2),top+Math.round(boardH*0.212));
+    const passY=Math.max(enemyY+radiusSum+(tight?4:15),top+Math.round(boardH*0.507));
+    const ownY=Math.max(passY+radiusSum+4,top+Math.round(boardH*0.825));
+    assert.ok(enemyY-score/2>46 && enemyY+score/2<passY-pass/2 && passY+pass/2<ownY-score/2);
+    if(!tight) {
+      const confirmY=Math.max(handY+4,ownY+Math.floor(score/2)+17);
+      assert.ok(confirmY+44<=height-50);
+    }
   }
 });
 
