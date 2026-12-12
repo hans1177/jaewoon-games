@@ -9892,6 +9892,14 @@ function RENDERERS.status()
 			row.Name = "CaptainCardEntry"
 			return row
 		end)
+		-- 카드전에서 분리한 수집·작전실 기능은 기존 선장실 카드 구역에 둔다.
+		add(function()
+			return mkRow(content, "카드 기록과 보급", "지도자와 덱 현황 · 소장 원화 · 기본 카드 상자", {
+				{ text = "작전실", color = COLORS.blue, onClick = function() H.openDeck(true, "hub") end },
+				{ text = "원화 도감", color = COLORS.paper, onClick = function() openTab("encyclopedia") end },
+				{ text = "카드 상자", color = COLORS.gold, onClick = function() H.openCardAcquisition(nil,nil,"box") end },
+			}, 86)
+		end)
 	end
 	if page == "fleet" then
 		local sh = ship
@@ -24057,65 +24065,47 @@ function RENDERERS.quest()
 	end
 end
 
--- 주점의 지식 카드 배틀: 카드 덱을 짜고 연습전·오늘의 퍼즐로 카드 대결을 즐긴다 (해상전과는 별개).
+-- 카드전은 대결과 수령만 담당하고 편성·수집은 선장실의 내 카드로 연결한다.
 function RENDERERS.gwent()
-	local BC = require(Shared:WaitForChild("BoardingCards"))
-	local bk = view and view.cardbook
-	local fac = view and view.deck and BC.Factions[view.deck.faction or ""]
-	local cnt = { melee = 0, ranged = 0, cannon = 0, special = 0 }
-	for _, id in (bk and bk.ids) or {} do
-		local d = BC.Units[id] or BC.Specials[id]
-		if d then
-			if d.special then cnt.special += 1 else cnt[d.row] += 1 end
-		end
-	end
-	local total = cnt.melee + cnt.ranged + cnt.cannon + cnt.special
-	local ledger = bk and bk.routine or {}
-	local duelLeft = ledger.duelLeft or 0
+	local book = view.cardbook or {}
+	local ledger = book.routine or {}
+	local rewardReady = ledger.practiceCredit or (ledger.duelCredits or 0) > 0
 	add(function()
-		local row = mkRow(content, "갑판 접현 카드 대결", string.format("%s 진영 · 판승 %d/%d · 오늘 보상 %d회 남음",
-			fac and fac.name or "기본", ledger.rounds or 0, ledger.roundsPerCard or 3, duelLeft), {
+		local row = mkRow(content, "카드 대결", string.format("판승 %d/%d · 오늘 보상 %d회 남음",
+			ledger.rounds or 0, ledger.roundsPerCard or 3, ledger.duelLeft or 0), {
 			{ text = "대결 시작", color = COLORS.gold, onClick = function()
-				if H.openDeck then H.openDeck(true) end
+				H.openDeck(true, "battle")
 				task.defer(function() if H.devCards and H.devCards.duel then H.devCards.duel() end end)
 			end },
-		}, 100)
+		}, 86)
 		row.Name = "CardHubPrimaryDuel"
+		withIcon(row, "Menu", "gwent", nil, 44)
 		return row
 	end)
 	add(function()
-		return mkRow(content, "기본 카드 상자와 보상", "첫 연습 승리·실전 판승 보상 또는 180코인 구매 상자", {
-			{ text = "카드 상자", color = COLORS.gold, onClick = function() H.openCardAcquisition(nil,nil,"box") end },
-			{ text = "승리 보상", color = COLORS.green,
-				enabled = ledger.practiceCredit or (ledger.duelCredits or 0) > 0,
-				onClick = function()
-					if H.openDeck then H.openDeck(true) end
-					if H.openCardRoutine then H.openCardRoutine(if ledger.practiceCredit then "practice" else "duel") end
-				end },
-		}, 72)
-	end)
-	H.statStrip({
-		{ "덱 진영", fac and fac.name or "기본", tone = "key" },
-		{ "편성 덱", string.format("%d장", total), tone = "key" },
-		{ "전열", string.format("%d장", cnt.melee), current = cnt.melee, maximum = total, tone = "key" },
-		{ "후열", string.format("%d장", cnt.ranged + cnt.cannon), current = cnt.ranged + cnt.cannon, maximum = total, tone = "key" },
-		{ "전술", string.format("%d장", cnt.special), current = cnt.special, maximum = total, tone = "key" },
-	})
-	add(function()
-		return H.tileGrid({
-			{ icon = "route", title = "해상 작전실", sub = "지도자와 덱 상태 확인", btn = "열기", color = COLORS.blue, onClick = function() if H.openDeck then H.openDeck(true, "hub") end end },
-			{ icon = "codex", title = "카드 편성", sub = "카드를 골라 덱 구성", btn = "열기", color = COLORS.blue, onClick = function() if H.openDeck then H.openDeck(true, "deck") end end },
-			{ icon = "battle", title = "출항 준비", sub = "대결 방식 선택", btn = "열기", color = COLORS.gold, onClick = function() if H.openDeck then H.openDeck(true, "battle") end end },
-			{ icon = "cc0_shield", title = "연습전", sub = "기본 카드로 규칙 배우기", btn = "시작", color = COLORS.green, onClick = function()
-				if H.openDeck then H.openDeck(true) end
+		local row = mkRow(content, "연습전", "기본 카드로 연습 · 한 판 5장 · 3판 2선승", {
+			{ text = "연습 시작", color = COLORS.green, onClick = function()
+				H.openDeck(true, "battle")
 				task.defer(function() if H.devCards and H.devCards.practice then H.devCards.practice() end end)
 			end },
-			{ kind = "FacilityArt", icon = "reward", title = "이야기와 물품 상자", sub = "대륙 이야기 · 백과 발견 · 전투 카드", btn = "열기", color = COLORS.gold, onClick = function() H.openCardAcquisition() end },
-			{ kind = "FacilityArt", icon = "codex", title = "카드 원화 도감", sub = "발견·소장 기록 보기", btn = "열기", color = COLORS.blue, onClick = function() openTab("encyclopedia") end },
-		}, content, 176, 150)
+		}, 86)
+		withIcon(row, "Menu", "cc0_shield", nil, 44)
+		return row
 	end)
+	if rewardReady then
+		add(function()
+			return mkRow(content, "승리 보상", if ledger.practiceCredit then "첫 연습 승리 보상" else string.format("받을 수 있는 실전 보상 %d회", ledger.duelCredits), {
+				{ text = "받기", color = COLORS.gold, onClick = function()
+					H.openDeck(true)
+					if H.openCardRoutine then H.openCardRoutine(if ledger.practiceCredit then "practice" else "duel") end
+				end },
+			}, 86)
+		end)
+	end
 	add(function()
-		return mkLabel(content, "한 판 5장 · 3판 2선승 · 학문 카드를 모을수록 같은 계열 줄이 강해져요.", 14, COLORS.muted, false)
+		return mkRow(content, "내 카드", string.format("편성 %d장 · 수집과 강화", #(book.deck or {})), {
+			{ text = "카드 관리", color = COLORS.blue, onClick = function() openTab("status", nil, nil, "cards", true) end },
+		}, 86)
 	end)
 end
 
@@ -24476,25 +24466,28 @@ function RENDERERS.war()
 		if #(view.wars or {}) == 0 or (filter == "ready" and readyCount == 0) or (filter == "recent" and recentCount == 0) then
 			add(function() return mkLabel(content, "현재 선택할 작전이 없어요.", 16, INK_SOFT, false) end)
 		else
-			add(function()
-				local tiles = {}
-				for _, c in view.wars or {} do
-					if filter == "ready" and (c.blocked ~= nil or w ~= nil) then continue end
-					if filter == "recent" and ((c.cooldownRemaining or 0) <= 0 or (w and w.id == c.id)) then continue end
-					local summary = string.format("%d차수 · Lv.%d\n보상 %s코인", c.waves, c.minLevel, H.commas(c.coins))
+			-- 작전별 한 행. 상세에서 복귀할 때 기존 필터와 스크롤 위치를 유지한다.
+			for _, c in view.wars or {} do
+				if filter == "ready" and (c.blocked ~= nil or w ~= nil) then continue end
+				if filter == "recent" and ((c.cooldownRemaining or 0) <= 0 or (w and w.id == c.id)) then continue end
+				add(function()
+					local summary = string.format("%d차수 · 레벨 %d · 보상 %s코인", c.waves, c.minLevel, H.commas(c.coins))
 					if w and w.id == c.id then
-						summary ..= string.format("\n진행 %d/%d 완료", completed, c.waves)
+						summary ..= string.format("\n진행 중 · %d/%d 완료", completed, c.waves)
 					elseif (c.cooldownRemaining or 0) > 0 then
 						summary ..= "\n최근 완료 · 보상 지급됨"
 					end
 					if c.blocked then summary ..= "\n" .. c.blocked end
-					table.insert(tiles, { icon = "cc0_shield", title = c.name, sub = summary, btn = "상세", color = COLORS.leather, onClick = function()
-						H.warListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
-						H.warDetailId = c.id; content.CanvasPosition = Vector2.zero; render()
-					end })
-				end
-				return H.tileGrid(tiles, content)
-			end)
+					local row = mkRow(content, c.name, summary, {
+						{ text = "상세", color = COLORS.paper, onClick = function()
+							H.warListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
+							H.warDetailId = c.id; content.CanvasPosition = Vector2.zero; render()
+						end },
+					}, 86)
+					withIcon(row, "Menu", "cc0_shield", nil, 44)
+					return row
+				end)
+			end
 		end
 	end
 end
@@ -24508,7 +24501,7 @@ function RENDERERS.battle()
 	})
 	if view.ship.hull < view.ship.maxHull * 0.5 then
 		add(function()
-			return mkRow(content, "내구도 절반 이하", "출격 전 선체 수리 권장 · 출격 제한은 기존 규칙 유지", {
+			return mkRow(content, "내구도 절반 이하", "선체가 30% 미만이면 수리 후 출격할 수 있어.", {
 				{ text = "조선소 정비", color = COLORS.gold, onClick = function() openTab("yard") end },
 			}, 82)
 		end)
@@ -24559,6 +24552,37 @@ function RENDERERS.battle()
 		return bar
 	end)
 	if page == "sortie" then
+		-- 탐험과 같은 단일 목록. 출격 조건은 한 번만 표시하고 각 행에 행동을 둔다.
+		local canHunt = not view.war and view.ship.hull >= view.ship.maxHull * 0.3
+		local sortieStatus = if view.war then "함대전 진행 중" elseif not canHunt then "선체 30% 미만 · 수리 필요" else "출격 가능"
+		add(function() return mkHeader(content, if view.war then "출격 대상" else "출격 대상 · " .. sortieStatus) end)
+		if view.war then
+			add(function()
+				return mkRow(content, "함대전 진행 중", "작전을 마친 뒤 일반 출격을 할 수 있어.", {
+					{ text = "작전 확인", color = COLORS.gold, onClick = function() openTab("war") end },
+				}, 82)
+			end)
+		end
+		for _, target in {
+			{ "privateer", "사략선 사냥", "일반 해전", "cc0_sword" },
+			{ "pirate", "해적 습격선", "접근 기동 · 백병 특화", "battle" },
+			{ "smuggler", "무장 밀수선", "빠른 기동 · 사슬탄", "route" },
+			{ "supply", "적 무장 보급선", "느린 기동 · 응급 수리", "trade" },
+			{ "warship", "적 해군 전열함", "원거리 기동 · 강한 포격", "war" },
+			{ "fort", "해안 요새 포격", "고정 포대 · 포격으로만 파괴", "war" },
+			{ "escort", "상선 호위", "상선 내구가 소진되기 전 해적 격퇴", "trade" },
+		} do
+			add(function()
+				local row = mkRow(content, target[2], target[3] .. " · 1일", {
+					{ text = "출격", color = COLORS.red, enabled = canHunt, onClick = function()
+						if view.war or view.ship.hull < view.ship.maxHull * 0.3 then return end
+						if target[1] == "privateer" then call("Hunt") else call("Hunt", { kind = target[1] }) end
+					end },
+				}, 86)
+				withIcon(row, "Menu", target[4], nil, 44)
+				return row
+			end)
+		end
 		-- 서버 전투 계산의 기존 결과를 그대로 사용한다. 실제 피해량·승률로 오인시키지 않는다.
 		local readiness = view.navalReadiness
 		local minHull = math.ceil(view.ship.maxHull * 0.3)
@@ -24580,30 +24604,6 @@ function RENDERERS.battle()
 		if view.ship.steam then
 			add(function() return mkRow(content, "증기선 연료", string.format("보유 석탄 %d · 증기 스킬 발동 시 소모", view.ship.coal), nil, 78) end)
 		end
-		add(function() return mkHeader(content, "출격 대상") end)
-		if view.war then
-			add(function()
-				return mkRow(content, "함대전 진행 중", "일반 출격은 진행 중인 작전을 종료해요. 기존 작전을 이어가세요.", {
-					{ text = "작전 확인", color = COLORS.gold, onClick = function() openTab("war") end },
-				}, 82)
-			end)
-		end
-		add(function()
-		local canHunt = not view.war and view.ship.hull >= view.ship.maxHull * 0.3
-		local sortieStatus = if view.war then "함대전 진행 중" elseif not canHunt then "선체 30% 미만 · 수리 필요" else "출격 가능"
-		local tiles = { { icon = "cc0_sword", title = "사략선 사냥", sub = sortieStatus .. "\n기존 일반 해전 · 1일", btn = "출격", color = COLORS.red, enabled = canHunt, onClick = function() if not view.war then call("Hunt") end end } }
-		for _, target in {
-			{ "pirate", "해적 습격선", "접근 기동 · 백병 특화", "battle" },
-			{ "smuggler", "무장 밀수선", "빠른 기동 · 사슬탄", "route" },
-			{ "supply", "적 무장 보급선", "느린 기동 · 응급 수리", "trade" },
-			{ "warship", "적 해군 전열함", "원거리 기동 · 강한 포격", "war" },
-			{ "fort", "해안 요새 포격", "고정 포대 · 포격으로만 파괴", "war" },
-			{ "escort", "상선 호위", "상선 내구가 소진되기 전 해적 격퇴", "trade" },
-		} do
-			table.insert(tiles, { icon = target[4], title = target[2], sub = sortieStatus .. "\n" .. target[3] .. " · 1일", btn = "출격", color = COLORS.red, enabled = canHunt, onClick = function() if not view.war then call("Hunt", { kind = target[1] }) end end })
-		end
-		return H.tileGrid(tiles, content)
-		end)
 		return
 	elseif page == "log" then
 		if view.lastBattle then
