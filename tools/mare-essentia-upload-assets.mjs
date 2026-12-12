@@ -3921,7 +3921,7 @@ async function registerPlannedItem(item) {
         || (item.kind === 'Goods' && CLOSED_STORAGE_ICONS.has(item.name + item.ext))
         || id === 'CardArt/ui_frame_power_europe' || id === 'CardArt/ui_card_trigger_deploy'
         || id === 'CardArt/ui_card_symbols_clear' || id === 'CardArt/ui_card_tactics_clear' || id === 'CardArt/ui_card_trigger_family'
-        || id === 'CardArt/ui_mare_pass_round' || id === 'CardArt/ui_mare_score_allied' || id === 'CardArt/ui_mare_score_rival' || id === 'CardArt/ui_item_box_gear'
+        || id === 'CardArt/ui_mare_pass_round' || id === 'CardArt/ui_mare_score_allied' || id === 'CardArt/ui_mare_score_rival' || id === 'CardArt/ui_item_box_gear' || id === 'CardArt/relic_lostchart'
         || (item.kind === 'Naval' && ['galleon-silhouette-v1', 'manila_galleon-silhouette-v1'].includes(item.name))) ? {expectedPrice: 0} : {})},
     }));
     form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : 'model/fbx'}), item.name + uploadExt);
