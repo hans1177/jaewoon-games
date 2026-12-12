@@ -1,14 +1,14 @@
 --!nonstrict
--- 내 카드와 함대 편성: 넓은 원화 목록을 쓰고, 누른 카드의 상세만 기존 모달로 연다.
+-- 내 카드와 카드 편성: 큰 실제 원화, 세로 목록 및 한 덱 드롭 영역.
 -- 규칙·저장은 CardBook/서버가 그대로 맡고, 여기서는 보여 주고 누르는 일만 한다 (ctx 로 동작을 받는다).
---   탭 = 상세 · 길게 눌러 끌기 = 추가/교체/같은 열 순서 변경 · 덱 저장 = 서버 검증 유지.
+--   탭 = 상세 · 길게 눌러 끌기 = 추가/교체/덱 순서 변경 · 덱 저장 = 서버 검증 유지.
 local TweenService = game:GetService("TweenService")
 local GuiService = game:GetService("GuiService")
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local CardTheme = require(script.Parent:WaitForChild("CardTheme"))
-local CardSymbols = require(script.Parent:WaitForChild("CardSymbols"))
 local Gallery = require(script.Parent:WaitForChild("CardGallery"))
 local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
 
 local DeckBuilder = {}
 
@@ -22,22 +22,17 @@ local SEPIA = CardTheme.ink
 local ADD = CardTheme.confirm
 local REMOVE = CardTheme.danger
 local SAVE = Color3.fromRGB(32, 44, 78)
-local TIER_COLOR = { Color3.fromRGB(176, 112, 62), Color3.fromRGB(196, 202, 212), Color3.fromRGB(238, 196, 84) }
-local ROW_COLOR = { melee = Color3.fromRGB(190, 84, 62), ranged = Color3.fromRGB(96, 150, 84), cannon = Color3.fromRGB(84, 124, 176) }
-local ROW_SHORT = { melee = "근", ranged = "사", cannon = "포" }
-local FELT = CardTheme.allied
-local FORMATION = { { "melee", "전열" }, { "ranged", "후열" }, { "special", "전술" } }
--- [카드 원화] 지역별 박물관 테두리는 카드 ID만 읽으며 카드 수치와 저장에는 관여하지 않는다.
-local REGION_FRAME = CardTheme.regionFrames
-local FILTERS = {
-	{ id = "owned", text = "보유" }, { id = "all", text = "전체" }, { id = "combo", text = "대표 조합" },
-	{ id = "melee", text = "전열" }, { id = "ranged", text = "후열" }, { id = "special", text = "전술" },
-	{ id = "lo", text = "중립" }, { id = "hero", text = "영웅" },
-	{ id = "eu", text = "유럽" }, { id = "ea", text = "동아시아" }, { id = "me", text = "중동" }, { id = "nw", text = "신대륙" },
-	{ id = "af", text = "아프리카" }, { id = "sa", text = "동남아" },
-	{ id = "crew", text = "동료" },
+local VAULT_GROUPS = {
+	{ key = "culture", title = "문화권", options = { { "", "전체" }, { "eu", "유럽" }, { "ea", "동아시아" },
+		{ "me", "중동" }, { "af", "아프리카" }, { "nw", "신대륙" }, { "sa", "동남아" }, { "lo", "미지의 땅" } } },
+	{ key = "kind", title = "카드 종류", options = { { "", "전체" }, { "unit", "유닛" }, { "tactic", "전술" }, { "leader", "지도자" } } },
+	{ key = "lane", title = "배치 줄", options = { { "", "전체" }, { "melee", "전열" }, { "ranged", "후열" } } },
 }
-local PAGE = 60
+local PAGE = 24
+
+local function newFilter()
+	return { culture = "", kind = "", lane = "" }
+end
 
 local function corner(o, r)
 	local c = Instance.new("UICorner")
@@ -81,8 +76,8 @@ local function button(parent, str, color, size, fn)
 end
 
 -- One drag owner per editor; ordinary finger movement remains native scrolling.
-local function createFormationDrag(root, targets, commit, invalid)
-	local held, ghost, scroller, oldScrolling
+local function createFormationDrag(root, targets, commit, invalid, scrollDropList)
+	local held, ghost, scroller, oldScrolling, cursor
 	local suppressed = setmetatable({}, { __mode = "k" })
 	local outlines = {}
 	local function clearOutlines()
@@ -141,7 +136,7 @@ local function createFormationDrag(root, targets, commit, invalid)
 		if ghost then ghost:Destroy(); ghost = nil end
 		clearOutlines()
 		if scroller and scroller.Parent then scroller.ScrollingEnabled = oldScrolling end
-		scroller, held = nil, nil
+		scroller, held, cursor = nil, nil, nil
 		if dragged then
 			suppressed[previous.widget] = os.clock() + 0.35
 			if target then commit(previous.data, target) elseif v then invalid() end
@@ -177,6 +172,7 @@ local function createFormationDrag(root, targets, commit, invalid)
 			border.Thickness = 2
 			border.Parent = ghost
 		end
+		cursor = v
 		local relative = v - root.AbsolutePosition
 		ghost.Position = UDim2.fromOffset(relative.X, relative.Y)
 		findAt(v, true)
@@ -186,11 +182,15 @@ local function createFormationDrag(root, targets, commit, invalid)
 		finish(if input.UserInputState == Enum.UserInputState.Cancel then nil else Vector2.new(input.Position.X, input.Position.Y))
 	end)
 	local focusConn = UIS.WindowFocusReleased:Connect(function() finish(nil) end)
+	local scrollConn = RunService.RenderStepped:Connect(function(dt)
+		if ghost and held and cursor and scrollDropList(cursor, dt) then findAt(cursor, true) end
+	end)
 	root.Destroying:Connect(function()
 		finish(nil)
 		moveConn:Disconnect()
 		upConn:Disconnect()
 		focusConn:Disconnect()
+		scrollConn:Disconnect()
 	end)
 	return {
 		bind = function(widget, data, image)
@@ -208,23 +208,14 @@ local function createFormationDrag(root, targets, commit, invalid)
 	}
 end
 
-local function inFilter(ctx, id, d, f, owned)
-	if f == "owned" then return owned > 0 end
-	if f == "all" then return true end
-	if f == "hero" then return d.hero == true end
-	if f == "special" then return ctx.BC.Specials[id] ~= nil end
-	if f == "melee" or f == "ranged" then return not d.special and d.row ~= nil and ctx.BC.lane(d) == f end
-	if f == "combo" then
-		local opening = ctx.BC.PracticeOpening[ctx.getBook().faction]
-		return opening ~= nil and table.find(opening, id) ~= nil
-	end
-	return ctx.BC.cardRegionPrefix(id) == f
-end
-
 -- parent(창) 전체를 쓰는 화면을 만든다. 반환: { refresh = 다시 그리기 }
 function DeckBuilder.build(parent, ctx)
 	local CB, BC = ctx.CB, ctx.BC
-	local state = { filter = "owned", page = 1 }
+	local selections = { collection = newFilter(), deck = newFilter() }
+	local selectedTab = ctx.initialTab or "hub"
+	local auxView, replaceSeat, comboOnly
+	local renderCollection, filterOpen, layoutPicker
+	ctx.galleryCtx.leaderArtKey = ctx.leaderArtKey
 	local cur = { ids = {}, okDeck = false, slots = {}, saveMode = false, leaderStep = nil, power = { melee = 0, ranged = 0 }, savedPower = { melee = 0, ranged = 0 } }
 	local recPop -- 추천 덱 선택 창 (아래에서 만든다)
 	local root = Instance.new("Frame")
@@ -256,67 +247,17 @@ function DeckBuilder.build(parent, ctx)
 	top.ZIndex = 2
 	top.Parent = root
 
-	local barId = ctx.AssetIds["CardArt/ui_ops_status_bar"]
-	local plateId = ctx.AssetIds["CardArt/ui_ops_status_plate"]
-	local function statusArt(parent, assetId, slice, layer)
-		local art = Instance.new("ImageLabel")
-		art.Size = UDim2.fromScale(1, 1)
-		art.BackgroundTransparency = 1
-		art.Image = "rbxassetid://" .. tostring(assetId)
-		art.ScaleType = Enum.ScaleType.Slice
-		art.SliceCenter = slice
-		art.SliceScale = 0.14
-		art.ZIndex = layer
-		art.Parent = parent
-	end
-
-	if barId then
-		statusArt(top, barId, Rect.new(84, 16, 2068, 123), 2)
-	else
-		top.BackgroundColor3 = SAVE
-		top.BackgroundTransparency = 0.15
-		corner(top, 8)
-	end
-
 	local title = text(top, "해상 작전실", 21, INK, true)
-	title.Font = Enum.Font.Antique
-	title.ZIndex = 4
-	local plates = {}
-	for index = 1, 3 do
-		local plate = Instance.new("Frame")
-		plate.BackgroundColor3 = PANEL2
-		plate.BackgroundTransparency = if plateId then 1 else 0
-		plate.BorderSizePixel = 0
-		plate.ZIndex = 3
-		plate.Parent = top
-		if plateId then
-			statusArt(plate, plateId, Rect.new(180, 26, 1908, 322), 3)
-		else
-			corner(plate, 6)
-		end
-		plates[index] = plate
-	end
-	local collect = text(plates[1], "", 15, INK, true)
-	local provBack = Instance.new("Frame")
-	provBack.Position = UDim2.fromScale(0.06, 0.17)
-	provBack.Size = UDim2.fromScale(0.88, 0.66)
-	provBack.BackgroundTransparency = 1
-	provBack.ClipsDescendants = true
-	provBack.ZIndex = 4
-	provBack.Parent = plates[2]
-	local provFill = Instance.new("Frame")
-	provFill.Size = UDim2.fromScale(0, 1)
-	provFill.BackgroundColor3 = Color3.fromRGB(110, 180, 110)
-	provFill.BackgroundTransparency = 0.28
-	provFill.BorderSizePixel = 0
-	provFill.ZIndex = 4
-	provFill.Parent = provBack
-	local provText = text(plates[2], "", 15, INK, true)
-	local countPill = text(plates[3], "", 15, INK, true)
-	for _, label in { collect, provText, countPill } do
-		label.Size = UDim2.fromScale(1, 1)
-		label.ZIndex = 5
-	end
+	title.Font, title.TextXAlignment, title.ZIndex = Enum.Font.Antique, Enum.TextXAlignment.Left, 4
+	local topDivider = Instance.new("Frame")
+	topDivider.BorderSizePixel, topDivider.BackgroundTransparency = 0, 0.45
+	topDivider.BackgroundColor3 = BINDING
+	topDivider.Position, topDivider.Size = UDim2.new(0, 7, 1, -1), UDim2.new(1, -14, 0, 1)
+	topDivider.Visible, topDivider.ZIndex, topDivider.Parent = false, 2, top
+	local collectionCount = text(top, "", 13, GOLD, true)
+	collectionCount.AnchorPoint, collectionCount.Position = Vector2.new(1, 0), UDim2.new(1, -85, 0, 8)
+	collectionCount.Size, collectionCount.ZIndex = UDim2.fromOffset(95, 36), 4
+	collectionCount.TextXAlignment, collectionCount.Visible = Enum.TextXAlignment.Right, false
 	local closeBtn = button(top, "←", SAVE, 20)
 	closeBtn.ZIndex = 5
 	closeBtn.AnchorPoint = Vector2.new(1, 0)
@@ -325,25 +266,16 @@ function DeckBuilder.build(parent, ctx)
 	local function layoutHeader()
 		local width = top.AbsoluteSize.X
 		if width <= 0 then return end
-		local compact = width < 440
-		local usable = math.max(1, width - 66)
-		local titleWidth = if compact then usable else math.floor(usable * 0.29)
-		local statsLeft = if compact then 8 else 8 + titleWidth
-		local plateWidth = math.max(1, math.floor((usable - (if compact then 0 else titleWidth) - 8) / 3))
-		top.Size = UDim2.new(1, -16, 0, if compact then 64 else 52)
-		title.Position = UDim2.fromOffset(8, 4)
-		title.Size = UDim2.fromOffset(titleWidth, if compact then 26 else 44)
-		for index, plate in plates do
-			plate.Position = UDim2.fromOffset(statsLeft + (index - 1) * (plateWidth + 4), if compact then 34 else 8)
-			plate.Size = UDim2.fromOffset(plateWidth, if compact then 24 else 36)
-		end
-		for _, label in { title, collect, provText, countPill } do
-			label.TextScaled = true
-			local limit = label:FindFirstChildOfClass("UITextSizeConstraint") or Instance.new("UITextSizeConstraint")
-			limit.MinTextSize = 9
-			limit.MaxTextSize = if compact then math.min(label.TextSize, 14) else label.TextSize
-			limit.Parent = label
-		end
+		local edited = selectedTab == "collection" or selectedTab == "deck"
+		top.Size = UDim2.new(1, -16, 0, if edited then 52 else 38)
+		title.Position = UDim2.fromOffset(8, 0)
+		title.Size = UDim2.new(1, -100, 1, 0)
+		local home = selectedTab == "hub"
+		title.TextSize = if edited then (if width < 520 then 19 else 27) else 15
+		title.TextXAlignment = if home then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
+		if home then title.Size = UDim2.new(1, -16, 1, 0) end
+		closeBtn.Size = UDim2.fromOffset(if edited then 70 else 44, 44)
+		closeBtn.Position = UDim2.new(1, -7, 0, if edited then 4 else 0)
 	end
 	top:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutHeader)
 	layoutHeader()
@@ -479,7 +411,7 @@ function DeckBuilder.build(parent, ctx)
 			safeTop = math.max(0, core.Min.Y - current.Min.Y)
 		end
 		top.Position = UDim2.fromOffset(8, safeTop + 2)
-		local contentTop = safeTop + top.Size.Y.Offset + 6
+		local contentTop = safeTop + top.Size.Y.Offset + (if selectedTab == "hub" then 2 else 6)
 		body.Position = UDim2.fromOffset(8, contentTop)
 		body.Size = UDim2.new(1, -16, 1, -contentTop - (if bottom.Visible then 56 else 8))
 	end
@@ -506,13 +438,6 @@ function DeckBuilder.build(parent, ctx)
 	corner(right, 10)
 
 	-- [작전실] 현재 덱을 보고 출항하거나 목적에 맞는 화면으로 이동한다.
-	local selectedTab = ctx.initialTab or "hub"
-	local addingToFormation = false
-	local formationLane = "melee"
-	local replaceId, replaceSeat
-	local openPicker
-	local pickerLane = nil
-	local layoutPicker
 	local hub = Instance.new("Frame")
 	hub.Name = "OperationsRoom"
 	hub.BackgroundTransparency = 1
@@ -570,12 +495,10 @@ function DeckBuilder.build(parent, ctx)
 	coverNameLimit.Parent = coverName
 
 	local deckSummary = text(hub, "", 15, INK, true)
-	deckSummary.BackgroundColor3 = SAVE
-	deckSummary.BackgroundTransparency = 0
-	corner(deckSummary, 6)
+	deckSummary.Visible = false
 	-- [작전실 정리] 가운데 칸(지도자·덱 요약·출항)은 양옆 버튼(0.025~0.275, 0.725~0.975)과 겹치지 않게 0.30~0.70 안에 둔다.
-	deckSummary.Position = UDim2.fromScale(0.34, 0.63)
-	deckSummary.Size = UDim2.fromScale(0.32, 0.09)
+	deckSummary.Position = UDim2.fromScale(0.31, 0.962)
+	deckSummary.Size = UDim2.fromScale(0.38, 0.035)
 	local chartId = ctx.AssetIds["CardArt/ui_ops_chart"]
 	local albumId = ctx.AssetIds["CardArt/ui_card_vault_album"]
 	local tableId = ctx.AssetIds["CardArt/ui_fleet_table"]
@@ -678,50 +601,61 @@ function DeckBuilder.build(parent, ctx)
 	end
 
 	local function layoutBody()
+		local collection = selectedTab == "collection"
+		local formation = selectedTab == "deck"
 		hub.Visible = selectedTab == "hub"
-		local vault = selectedTab == "collection" and not addingToFormation
-		local surface = if vault then albumId elseif selectedTab == "deck" or selectedTab == "battle" then tableId
-			elseif hub.Visible or addingToFormation then chartId else nil
-		chart.ScaleType = if vault then Enum.ScaleType.Stretch else Enum.ScaleType.Crop
+		local surface = if collection or formation then albumId elseif selectedTab == "battle" then tableId elseif hub.Visible then chartId else nil
+		chart.ScaleType = if collection or formation then Enum.ScaleType.Stretch else Enum.ScaleType.Crop
 		chart.Visible = surface ~= nil
 		chart.Image = if surface then "rbxassetid://" .. tostring(surface) else ""
-		left.Visible = selectedTab == "collection"
-		right.Visible = selectedTab == "deck"
+		left.Visible = collection or formation
+		right.Visible = formation
 		if management then management.Visible = false end
-		right.BackgroundColor3 = FELT
-		right.BackgroundTransparency = if tableId then 1 else 0
 		battle.Visible = selectedTab == "battle"
 		if battle.Visible then updateDeparture() end
-		bottom.Visible = selectedTab == "deck"
-		title.Text = if hub.Visible then "해상 작전실" elseif left.Visible then "내 카드"
-			elseif right.Visible then "함대 편성" else "출항 준비"
-		if addingToFormation then title.Text = ({ melee = "전열", ranged = "후열", special = "전술" })[pickerLane]
-			.. (if replaceId then " 카드 교체" else " 카드 추가") end
+		bottom.Visible = formation
+		topDivider.Visible = collection or formation
+		collectionCount.Visible = collection and auxView ~= "crew"
+		title.Text = if hub.Visible then "해상 작전실" elseif collection then (if auxView == "crew" then "동료·발견" else "내 카드")
+			elseif formation then "카드 편성" else "출항 준비"
+		closeBtn.Text = if collection or formation then "닫기" else "←"
+		if layoutHeader then layoutHeader() end
 		if layoutPicker then layoutPicker() end
-		closeBtn.Text = "←"
 		if recPop then recPop.Visible = false end
 	end
 	closeBtn.Activated:Connect(function()
+		if filterOpen then filterOpen(false); return end
 		if management and management.Visible then management.Visible = false; return end
 		if selectedTab == "hub" then
 			ctx.onClose()
 		else
-			selectedTab = if addingToFormation then "deck" else "hub"
-			addingToFormation = false
-			replaceId = nil
+			selectedTab = if auxView then "deck" else "hub"
+			auxView, replaceSeat, comboOnly = nil, nil, false
 			practicePanel.Visible = false
 			layoutBody()
+			if renderCollection then renderCollection() end
 		end
 	end)
+	local closeArt = buttonArt(closeBtn, "ui_button_grey")
+	captionAboveArt(closeBtn, closeArt)
+	closeBtn:GetPropertyChangedSignal("Text"):Connect(function()
+		local face = ctx.AssetIds[if closeBtn.Text == "←" then "CardArt/ui_formation_round" else "CardArt/ui_button_grey"]
+		if closeArt and face then closeArt.Image = "rbxassetid://" .. tostring(face) end
+	end)
+	if closeArt and ctx.AssetIds["CardArt/ui_formation_round"] and closeBtn.Text == "←" then
+		closeArt.Image = "rbxassetid://" .. tostring(ctx.AssetIds["CardArt/ui_formation_round"])
+	end
 	for _, action in {
-		{ "함대 편성", "deck", 0.025, 0.45, 0.25, "ui_ops_formation", 420 / 311 },
+		{ "카드 편성", "deck", 0.025, 0.45, 0.25, "ui_ops_formation", 420 / 311 },
 		{ "내 카드", "collection", 0.725, 0.45, 0.25, "ui_ops_vault", 420 / 311 },
 		{ "출항", "battle", 0.32, 0.96, 0.36, "ui_ops_depart", 550 / 202 },
 	} do
 		local control = button(hub, action[1], SAVE, if action[2] == "battle" then 21 else 16, function()
 			selectedTab = action[2]
+			auxView, replaceSeat, comboOnly = nil, nil, false
 			Sfx.play("sfx_card_page", 0.5, 1, "sfx_book_turn")
 			layoutBody()
+			if renderCollection then renderCollection() end
 		end)
 		control.Size = UDim2.new(action[5], 0, 0, 44)
 		local art = buttonArt(control, action[6])
@@ -751,55 +685,41 @@ function DeckBuilder.build(parent, ctx)
 	layoutBody()
 
 
-	-- 왼쪽: 필터 칩 + 격자
-	local chips = Instance.new("ScrollingFrame")
-	chips.BackgroundTransparency = 1
-	chips.BorderSizePixel = 0
-	chips.Position = UDim2.fromOffset(6, 6)
-	chips.Size = UDim2.new(1, -12, 0, 48)
-	chips.ScrollingDirection = Enum.ScrollingDirection.X
-	chips.AutomaticCanvasSize = Enum.AutomaticSize.X
-	chips.CanvasSize = UDim2.new()
-	chips.ScrollBarThickness = 0
-	chips.Parent = left
-	local cl = Instance.new("UIListLayout")
-	cl.FillDirection = Enum.FillDirection.Horizontal
-	cl.Padding = UDim.new(0, 6)
-	cl.Parent = chips
 	local gridScroll = Instance.new("ScrollingFrame")
 	gridScroll.Name = "CollectionVerticalScroll"
 	gridScroll.BackgroundTransparency = 1
 	gridScroll.BorderSizePixel = 0
-	gridScroll.Position = UDim2.fromOffset(6, 50)
-	gridScroll.Size = UDim2.new(1, -12, 1, -56)
 	gridScroll.ScrollingDirection = Enum.ScrollingDirection.Y
 	gridScroll.ScrollBarThickness = 5
+	gridScroll.ScrollBarImageColor3 = BINDING
 	gridScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	gridScroll.CanvasSize = UDim2.new()
 	gridScroll.Parent = left
 	local gl = Instance.new("UIGridLayout")
-	gl.CellSize = UDim2.fromOffset(100, 143)
-	gl.CellPadding = UDim2.fromOffset(8, 12)
 	gl.SortOrder = Enum.SortOrder.LayoutOrder
 	gl.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	gl.Parent = gridScroll
+	local gridPadding = Instance.new("UIPadding")
+	gridPadding.PaddingTop, gridPadding.PaddingBottom = UDim.new(0, 6), UDim.new(0, 10)
+	gridPadding.Parent = gridScroll
 	local function layoutCardGrid()
-		local width = math.max(1, gridScroll.AbsoluteSize.X - gridScroll.ScrollBarThickness)
-		local columns = CardTheme.collectionColumns(width, true)
-		local availableHeight = gridScroll.AbsoluteSize.Y
-		local rowFit = if availableHeight > 110 then (availableHeight - 8) * CardTheme.cardRatio else 236
-		local cell = math.max(1, math.floor(math.min(236, rowFit, (width - (columns - 1) * 8) / columns)))
-		gl.FillDirectionMaxCells = columns
-		gl.CellSize = UDim2.fromOffset(cell, math.floor(cell / CardTheme.cardRatio))
+		local width = math.max(1, gridScroll.AbsoluteWindowSize.X - gridScroll.ScrollBarThickness - 12)
+		local height = gridScroll.AbsoluteWindowSize.Y
+		local columns = if selectedTab == "deck" then (if width >= 355 then 3 elseif width >= 185 then 2 else 1)
+			elseif width >= 1040 then 5 elseif width >= 655 then 4 elseif width >= 390 then 3 elseif width >= 190 then 2 else 1
+		local gap = if width >= 520 then 14 else 7
+		local maxCardWidth = if selectedTab == "deck" then 205 else 256
+		local cardWidth = math.min(math.floor((width - gap * (columns - 1)) / columns), maxCardWidth)
+		if height >= 120 then cardWidth = math.min(cardWidth, math.floor((height - 40) * CardTheme.cardRatio)) end
+		cardWidth = math.max(1, cardWidth)
+		gl.CellSize = UDim2.fromOffset(cardWidth, math.ceil(cardWidth / CardTheme.cardRatio) + 38)
+		gl.CellPadding = UDim2.fromOffset(gap, if selectedTab == "deck" then 14 else 20)
 	end
-	gridScroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutCardGrid)
-	layoutCardGrid()
+	gridScroll:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(layoutCardGrid)
 
-	local extra = Instance.new("ScrollingFrame") -- 동료 카드 칸 (필터 '동료')
+	local extra = Instance.new("ScrollingFrame")
 	extra.BackgroundTransparency = 1
 	extra.BorderSizePixel = 0
-	extra.Position = gridScroll.Position
-	extra.Size = gridScroll.Size
 	extra.ScrollingDirection = Enum.ScrollingDirection.Y
 	extra.ScrollBarThickness = 5
 	extra.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -807,187 +727,21 @@ function DeckBuilder.build(parent, ctx)
 	extra.Visible = false
 	extra.Parent = left
 
-	-- [지도자 카드] 일반 카드와 동일한 100×138 도판·이름 띠. 별도 얼굴 아이콘은 사용하지 않는다.
 	local leaderBox = Instance.new("Frame")
-	leaderBox.Position = UDim2.fromOffset(6, 6)
-	leaderBox.Size = UDim2.new(1, -12, 0, 150)
-	leaderBox.BackgroundColor3 = CardTheme.panel
-	leaderBox.BorderSizePixel = 0
-	leaderBox.Parent = right
-	corner(leaderBox, 8)
-	local leaderCard = button(leaderBox, "", Color3.fromRGB(58, 44, 32), 14, nil)
-	leaderCard.Name = "FullBodyLeaderCard"
-	leaderCard.Size = UDim2.fromOffset(100, 143)
-	leaderCard.Position = UDim2.fromOffset(6, 6)
-	local leaderImage = Instance.new("ImageLabel")
-	leaderImage.Name = "LeaderPainting"
-	leaderImage.Position = UDim2.fromOffset(4, 4)
-	leaderImage.Size = UDim2.new(1, -8, 0.7, -4)
-	leaderImage.BackgroundColor3 = Color3.fromRGB(88, 67, 46)
-	leaderImage.BorderSizePixel = 0
-	leaderImage.ScaleType = Enum.ScaleType.Fit -- 전신 절단 방지
-	leaderImage.Parent = leaderCard
-	corner(leaderImage, 6)
-	local formationLeaderFrame = ctx.AssetIds["CardArt/ui_ops_leader_frame"]
-	if formationLeaderFrame then
-		local art = Instance.new("ImageLabel")
-		art.Size = UDim2.fromScale(1, 1)
-		art.BackgroundTransparency = 1
-		art.Image = "rbxassetid://" .. tostring(formationLeaderFrame)
-		art.ZIndex = 2
-		art.Parent = leaderCard
-		leaderImage.BackgroundTransparency = 1
-	end
-	local leaderCardName = text(leaderCard, "", 13, INK, true)
-	leaderCardName.ZIndex = 3
-	leaderCardName.Position = UDim2.new(0, 3, 0.72, 0)
-	leaderCardName.Size = UDim2.new(1, -6, 0.28, 0)
-	leaderCardName.TextScaled = true
-	leaderCardName.Font = Enum.Font.Antique
-	local leaderCardNameLimit = Instance.new("UITextSizeConstraint")
-	leaderCardNameLimit.MaxTextSize = 15
-	leaderCardNameLimit.MinTextSize = 9
-	leaderCardNameLimit.Parent = leaderCardName
+	leaderBox.Name, leaderBox.BackgroundTransparency, leaderBox.Parent = "FormationLeader", 1, right
+	local leaderCard = button(leaderBox, "", CardTheme.inset, 14, nil)
+	leaderCard.Name, leaderCard.ClipsDescendants = "FormationLeaderFace", true
+	local leaderFace = Instance.new("Frame")
+	leaderFace.BackgroundTransparency, leaderFace.Size, leaderFace.Parent = 1, UDim2.fromScale(1, 1), leaderCard
 	local leaderName = text(leaderBox, "", 16, GOLD, true)
-	leaderName.Position = UDim2.fromOffset(114, 7)
-	leaderName.Size = UDim2.new(1, -120, 0, 30)
-	leaderName.TextXAlignment = Enum.TextXAlignment.Left
-	leaderName.Font = Enum.Font.Antique
-	local leaderText = text(leaderBox, "", 12, INK, false)
-	leaderText.Position = UDim2.fromOffset(114, 40)
-	leaderText.Size = UDim2.new(1, -120, 0, 62)
-	leaderText.TextXAlignment = Enum.TextXAlignment.Left
-	leaderText.TextYAlignment = Enum.TextYAlignment.Top
-	local prevLeader = button(leaderBox, "◀", Color3.fromRGB(90, 72, 52), 16, function() if cur.leaderStep then cur.leaderStep(-1) end end)
-	prevLeader.Position = UDim2.fromOffset(114, 108)
-	prevLeader.Size = UDim2.fromOffset(36, 34)
-	local nextLeader = button(leaderBox, "▶", Color3.fromRGB(90, 72, 52), 16, function() if cur.leaderStep then cur.leaderStep(1) end end)
-	nextLeader.AnchorPoint = Vector2.new(1, 0)
-	nextLeader.Position = UDim2.new(1, -6, 0, 108)
-	nextLeader.Size = UDim2.fromOffset(36, 34)
-	for _, nav in { prevLeader, nextLeader } do
-		local art = buttonArt(nav, "ui_formation_round")
-		if art then
-			local arrow = text(art, nav.Text, 17, INK, true)
-			arrow.Size = UDim2.fromScale(1, 1)
-			arrow.ZIndex = art.ZIndex + 1
-			nav.TextTransparency = 1
-		end
-	end
-
-	-- [전신 확대] 작은 모바일 화면에서도 기존 카드 비율과 원화 전체를 확인한다.
-	local leaderPreview = Instance.new("TextButton")
-	leaderPreview.Name = "LeaderCardDetail"
-	leaderPreview.Size = UDim2.fromScale(1, 1)
-	leaderPreview.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-	leaderPreview.BackgroundTransparency = 0.3
-	leaderPreview.Text = ""
-	leaderPreview.AutoButtonColor = false
-	leaderPreview.Visible = false
-	leaderPreview.ZIndex = 40
-	leaderPreview.Parent = root
-	leaderPreview.Activated:Connect(function() leaderPreview.Visible = false end)
-	local leaderFull = Instance.new("TextButton")
-	leaderFull.Name = "EnlargedLeaderCard"
-	leaderFull.AnchorPoint = Vector2.new(0.5, 0.5)
-	leaderFull.Position = UDim2.fromScale(0.5, 0.5)
-	leaderFull.BackgroundColor3 = CardTheme.leather
-	leaderFull.BorderSizePixel = 0
-	leaderFull.Text = ""
-	leaderFull.ZIndex = 41
-	leaderFull.Parent = leaderPreview
-	corner(leaderFull, 8)
-	local leaderFullImage = Instance.new("ImageLabel")
-	leaderFullImage.Position = UDim2.fromScale(0.03, 0.03)
-	leaderFullImage.Size = UDim2.fromScale(0.94, 0.68)
-	leaderFullImage.BackgroundTransparency = 1
-	leaderFullImage.ScaleType = Enum.ScaleType.Fit
-	leaderFullImage.ZIndex = 42
-	leaderFullImage.Parent = leaderFull
-	local leaderFullName = text(leaderFull, "", 20, GOLD, true)
-	leaderFullName.Position = UDim2.fromScale(0.04, 0.72)
-	leaderFullName.Size = UDim2.fromScale(0.92, 0.09)
-	leaderFullName.Font = Enum.Font.Antique
-	leaderFullName.TextScaled = true
-	leaderFullName.ZIndex = 42
-	local leaderFullText = text(leaderFull, "", 14, INK, false)
-	leaderFullText.Position = UDim2.fromScale(0.05, 0.82)
-	leaderFullText.Size = UDim2.fromScale(0.90, 0.16)
-	leaderFullText.TextScaled = true
-	leaderFullText.ZIndex = 42
-	local leaderFullQuote = text(leaderFull, "", 13, Color3.fromRGB(204, 174, 127), false)
-	leaderFullQuote.Name = "LeaderFocusSpokenLine"
-	leaderFullQuote.RichText = true
-	leaderFullQuote.Position = UDim2.fromScale(0.05, 0.91)
-	leaderFullQuote.Size = UDim2.fromScale(0.90, 0.08)
-	leaderFullQuote.TextScaled = true
-	leaderFullQuote.ZIndex = 42
-	leaderFullQuote.Visible = false
-	local quoteLimit = Instance.new("UITextSizeConstraint")
-	quoteLimit.MinTextSize, quoteLimit.MaxTextSize = 10, 14
-	quoteLimit.Parent = leaderFullQuote
-	for _, spec in { { "◀", -1 }, { "▶", 1 } } do
-		local step = button(leaderFull, spec[1], SAVE, 18, function()
-			if cur.leaderStep then cur.leaderStep(spec[2]) end
-		end)
-		step.AnchorPoint = Vector2.new(if spec[2] < 0 then 0 else 1, 1)
-		step.Position = UDim2.new(if spec[2] < 0 then 0 else 1, if spec[2] < 0 then 4 else -4, 0.72, -6)
-		step.Size = UDim2.fromOffset(44, 44)
-		step.ZIndex = 44
-	end
-	local leaderClose = button(leaderFull, "×", REMOVE, 20, function() leaderPreview.Visible = false end)
-	leaderClose.AnchorPoint = Vector2.new(1, 0)
-	leaderClose.Position = UDim2.new(1, -5, 0, 5)
-	leaderClose.Size = UDim2.fromOffset(34, 34)
-	leaderClose.ZIndex = 43
-	local function layoutLeaderPreview()
-		local size = root.AbsoluteSize
-		local height = math.floor(math.max(156, math.min(size.Y * 0.81, size.X * 0.78 / 0.69, 480)))
-		leaderFull.Size = UDim2.fromOffset(math.floor(height * 0.69), height)
-	end
-	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutLeaderPreview)
-	layoutLeaderPreview()
-	leaderCard.Activated:Connect(function()
+	leaderName.TextTruncate, leaderName.TextWrapped = Enum.TextTruncate.AtEnd, false
+	local leaderCurrent, leaderInfo, leaderCulture
+	local function showFormationLeader()
+		if not leaderCurrent or not leaderInfo then return end
 		Sfx.play("sfx_card_page", 0.5, 1, "sfx_book_turn")
-		leaderPreview.Visible = true
-	end)
-
-	local balance = Instance.new("Frame") -- 전열·후열·전술·중립 요약
-	balance.Position = UDim2.fromOffset(6, 56)
-	balance.Size = UDim2.new(1, -12, 0, 20)
-	balance.BackgroundTransparency = 1
-	balance.Parent = right
-	local balLayout = Instance.new("UIListLayout")
-	balLayout.FillDirection = Enum.FillDirection.Horizontal
-	balLayout.Padding = UDim.new(0, 6)
-	balLayout.HorizontalFlex = Enum.UIFlexAlignment.Fill
-	balLayout.Parent = balance
-	local balLabels = {}
-	local rebuildDeckList
-	for index, group in FORMATION do
-		local row = group[1]
-		local l = button(balance, group[2], ROW_COLOR[row] or PANEL2, 14, function()
-			formationLane = row
-			replaceId = nil
-			if layoutPicker then layoutPicker() end
-			if rebuildDeckList then rebuildDeckList() end
-		end)
-		l.LayoutOrder = index
-		l.BackgroundTransparency = 0
-		l.TextTransparency = 1
-		l.Size = UDim2.new(0, 42, 1, 0)
-		-- 원화 등록 여부와 관계없이 동일한 글자 영역을 사용한다.
-		local label = text(l, group[2], 14, INK, true)
-		label.Name = "FormationTabLabel"
-		label.Position = UDim2.fromOffset(4, 0)
-		label.Size = UDim2.new(1, -8, 1, 0)
-		label.TextScaled = true
-		label.ZIndex = l.ZIndex + 2
-		local limit = Instance.new("UITextSizeConstraint")
-		limit.MaxTextSize = 13
-		limit.Parent = label
-		balLabels[row] = l
+		Gallery.showDetail(ctx.galleryCtx, leaderCurrent, true, { leader = { def = leaderInfo, culture = leaderCulture } })
 	end
+	leaderCard.Activated:Connect(showFormationLeader)
 
 	local comboButton = button(right, "", PANEL2, 13)
 	comboButton.Size = UDim2.new(1, -12, 0, 23)
@@ -996,7 +750,6 @@ function DeckBuilder.build(parent, ctx)
 	comboInset.PaddingLeft = UDim.new(0, 6)
 	comboInset.Parent = comboButton
 
-	local formationPanelId = ctx.AssetIds["CardArt/ui_formation_panel"]
 
 	local deckScroll = Instance.new("Frame")
 	deckScroll.BackgroundTransparency = 1
@@ -1017,7 +770,7 @@ function DeckBuilder.build(parent, ctx)
 	statusLine.TextWrapped = false
 	statusLine.TextXAlignment = Enum.TextXAlignment.Left
 	statusLine.TextYAlignment = Enum.TextYAlignment.Top
-	local saveBtn = button(bottom, "덱 저장", SAVE, 15, function()
+	local saveBtn = button(bottom, "편성 저장", SAVE, 15, function()
 		if cur.okDeck then
 			Sfx.play("sfx_ui_confirm", 0.5, 1, "sfx_click")
 			ctx.act("CardSetDeck", { ids = cur.ids })
@@ -1034,24 +787,25 @@ function DeckBuilder.build(parent, ctx)
 		management.Visible = false
 		recPop.Visible = not recPop.Visible
 	end)
-	local addLaneBtn = button(bottom, "＋ 전열 카드 추가", ADD, 15, function()
-		if openPicker then openPicker(formationLane) end
-	end)
-	addLaneBtn.Name = "FormationAddCard"
-	addLaneBtn.LayoutOrder = 1
 	saveBtn.LayoutOrder = 2
 	local manageBtn = button(bottom, "덱 관리", PANEL2, 15, function()
 		if recPop then recPop.Visible = false end
 		management.Visible = not management.Visible
 	end)
 	manageBtn.LayoutOrder = 3
-	for _, b in { saveBtn, addLaneBtn, manageBtn } do b.Size = UDim2.new(0, 0, 1, 0) end
-	local saveArt = buttonArt(saveBtn, if ctx.AssetIds["CardArt/ui_button_gold"] then "ui_button_gold" else "ui_button_ink")
-	buttonArt(manageBtn, "ui_button_ink")
+	for _, b in { saveBtn, manageBtn } do b.Size = UDim2.new(0, 0, 1, 0) end
+	local saveArt = buttonArt(saveBtn, "ui_button_green")
+	captionAboveArt(saveBtn, saveArt)
+	captionAboveArt(manageBtn, buttonArt(manageBtn, "ui_button_ink"))
+	bl:Destroy() -- editor controls occupy only their own corners, not the whole footer
 	local function layoutFooter()
 		local compact = bottom.AbsoluteSize.X < 490
-		bl.Padding = UDim.new(0, if compact then 4 else 8)
-		for _, b in { saveBtn, addLaneBtn, manageBtn } do b.TextSize = if compact then 12 else 15 end
+		manageBtn.Position = UDim2.fromOffset(0, 0)
+		manageBtn.Size = UDim2.fromOffset(if compact then 95 else 117, 44)
+		saveBtn.AnchorPoint = Vector2.new(1, 0)
+		saveBtn.Position = UDim2.fromScale(1, 0)
+		saveBtn.Size = UDim2.fromOffset(if compact then 124 else 177, 44)
+		for _, b in { saveBtn, manageBtn } do b.TextSize = if compact then 13 else 16 end
 	end
 	bottom:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutFooter)
 	layoutFooter()
@@ -1119,11 +873,20 @@ function DeckBuilder.build(parent, ctx)
 	manageFlow.Padding = UDim.new(0, 5)
 	manageFlow.SortOrder = Enum.SortOrder.LayoutOrder
 	manageFlow.Parent = manageActions
+	local crewShortcut = button(manageActions, "동료·발견", PANEL2, 14, function()
+		selectedTab, auxView = "collection", "crew"
+		layoutBody()
+		if renderCollection then renderCollection() end
+	end)
 	local leaderShortcut = button(manageActions, "지도자", PANEL2, 14, function()
 		management.Visible = false
-		leaderPreview.Visible = true
+		showFormationLeader()
 	end)
-	for i, b in { autoBtn, recBtn, tavernBtn, comboButton, leaderShortcut } do
+	local leaderCycle = button(manageActions, "지도자 변경", PANEL2, 14, function()
+		if cur.leaderStep then cur.leaderStep(1) end
+	end)
+	captionAboveArt(leaderCycle, buttonArt(leaderCycle, "ui_button_ink"))
+	for i, b in { autoBtn, recBtn, tavernBtn, comboButton, leaderShortcut, leaderCycle, crewShortcut } do
 		b.Parent = manageActions
 		b.Size = UDim2.fromOffset(if b == comboButton then 166 else 102, 44)
 		b.LayoutOrder = i
@@ -1189,45 +952,6 @@ function DeckBuilder.build(parent, ctx)
 		cur.saveMode = not cur.saveMode
 		refresh(true)
 	end)
-	local chipBtns = {}
-	local rebuildGrid, rebuildDropSlots
-	local vaultQuery, pickerQuery = "", ""
-	local search = Instance.new("TextBox")
-	search.Name = "CollectionSearch"
-	search.Position = UDim2.fromOffset(6, 58)
-	search.Size = UDim2.new(1, -12, 0, 44)
-	search.BackgroundColor3 = CardTheme.inset
-	search.TextColor3 = INK
-	search.PlaceholderColor3 = Color3.fromRGB(183, 173, 152)
-	search.PlaceholderText = "카드 이름 검색"
-	search.Text = ""
-	search.Font = Enum.Font.Gotham
-	search.TextSize = 15
-	search.ClearTextOnFocus = false
-	search.Parent = left
-	corner(search, 6)
-	-- [보관함] 기존 반응형 상단 상태판은 그대로 두고 검색줄에 덱 이동 버튼을 배치한다.
-	local vaultDeckButton = button(left, "내 덱", CardTheme.panel, 13, function()
-		selectedTab = "deck"
-		addingToFormation = false
-		replaceId = nil
-		Sfx.play("sfx_card_page", 0.5, 1, "sfx_book_turn")
-		layoutBody()
-	end)
-	vaultDeckButton.Name = "CollectionDeckShortcut"
-	vaultDeckButton.Visible = false
-	vaultDeckButton.ZIndex = 3
-	captionAboveArt(vaultDeckButton, buttonArt(vaultDeckButton, "ui_frame_collection_tab"))
-	search.ZIndex = 3
-	-- Keep the native input and placeholder above decorative panel art.
-	search:GetPropertyChangedSignal("Text"):Connect(function()
-		if selectedTab ~= "collection" or not rebuildGrid then return end
-		if addingToFormation then pickerQuery = search.Text else vaultQuery = search.Text end
-		state.page = 1
-		rebuildGrid()
-		gridScroll.CanvasPosition = Vector2.zero
-	end)
-
 	local order = table.clone(ctx.getBook().ids or {})
 	local savedOrderKey = table.concat(order, "|")
 	local function wantIds()
@@ -1252,25 +976,31 @@ function DeckBuilder.build(parent, ctx)
 		return table.clone(ids)
 	end
 
-	local function laneOf(id)
-		if not id then return nil end
-		local card = CB.def(id)
-		if not card then return nil end
-		return if BC.Specials[id] then "special" else BC.lane(card)
+	local function laneOf(d)
+		return if d and d.row and not d.special then BC.lane(d) else nil
 	end
-
+	local function availableLeader(id)
+		local fac = BC.Factions[ctx.getBook().faction or ""]
+		return fac and fac.leaders and table.find(fac.leaders, id) ~= nil
+	end
+	local function battleCatalogCard(d)
+		return d and not d.knowledge and not d.archiveOnly
+	end
 	local function canPick(id)
+		local book = ctx.getBook()
 		local d = CB.def(id)
-		local owned, used = ctx.getBook().owned[id] or 0, ctx.getWant()[id] or 0
-		return d and id ~= replaceId and not d.archiveOnly and owned > used
-			and used < (d.maxCopies or CB.MAX_COPIES) and laneOf(id) == pickerLane
+		local owned, used = book.owned[id] or 0, ctx.getWant()[id] or 0
+		local fac = BC.Factions[book.faction or ""]
+		local own = CB.continentOf((fac and fac.roster[1]) or "")
+		local continent = CB.continentOf(id)
+		return battleCatalogCard(d) and owned > used and used < (d.maxCopies or CB.MAX_COPIES)
+			and (not continent or not own or continent == own or continent == "lost")
 	end
-
-	local function candidate(id, seat)
+	local function candidate(id, seat, current)
 		if not canPick(id) then return nil end
-		local ids = wantIds()
+		local ids = if current then table.clone(current) else wantIds()
 		if seat then
-			if not ids[seat] or ids[seat] == id or laneOf(ids[seat]) ~= pickerLane then return nil end
+			if not ids[seat] or ids[seat] == id then return nil end
 			ids[seat] = id
 		else
 			table.insert(ids, id)
@@ -1279,10 +1009,15 @@ function DeckBuilder.build(parent, ctx)
 		if #ids >= CB.MIN_DECK then
 			if not CB.validateDeck(book, ids) then return nil end
 		else
-			-- Build-up drafts may be below minimum, but all other existing limits still apply.
-			local own = CB.continentOf((BC.Factions[book.faction or ""] and BC.Factions[book.faction].roster[1]) or "")
-			local hero, special, lost = 0, 0, 0
+			-- CardBook reports the minimum first; incomplete drafts still enforce all other existing rules.
+			local fac = BC.Factions[book.faction or ""]
+			local own = CB.continentOf((fac and fac.roster[1]) or "")
+			local hero, special, lost, used = 0, 0, 0, {}
 			for _, existing in ids do
+				local def = CB.def(existing)
+				if not def or def.archiveOnly then return nil end
+				used[existing] = (used[existing] or 0) + 1
+				if used[existing] > math.min(book.owned[existing] or 0, def.maxCopies or CB.MAX_COPIES) then return nil end
 				local continent = CB.continentOf(existing)
 				if continent and continent ~= "lost" and own and continent ~= own then return nil end
 				if continent == "lost" then lost += 1 end
@@ -1295,676 +1030,545 @@ function DeckBuilder.build(parent, ctx)
 		return ids
 	end
 
-	local pickerStatus = text(left, "", 12, GOLD, true)
-	pickerStatus.Name = "FormationDragHint"
-	pickerStatus.Position = UDim2.fromOffset(8, 52)
-	pickerStatus.Size = UDim2.new(1, -16, 0, 16)
-	pickerStatus.TextXAlignment = Enum.TextXAlignment.Left
-	pickerStatus.TextWrapped = false
-	pickerStatus.TextTruncate = Enum.TextTruncate.AtEnd
-	local slotTray = Instance.new("Frame")
-	slotTray.Name = "FormationDropTray"
-	slotTray.BackgroundColor3 = CardTheme.inset
-	slotTray.BorderSizePixel = 0
-	slotTray.Position = UDim2.fromOffset(6, 70)
-	slotTray.Size = UDim2.new(1, -12, 0, 50)
-	slotTray.Parent = left
-	corner(slotTray, 6)
-	local slotScroll = Instance.new("ScrollingFrame")
-	slotScroll.Name = "FormationOccupiedTargets"
-	slotScroll.BackgroundTransparency = 1
-	slotScroll.BorderSizePixel = 0
-	slotScroll.Position = UDim2.fromOffset(4, 2)
-	slotScroll.Size = UDim2.new(1, -97, 1, -3)
-	slotScroll.ScrollingDirection = Enum.ScrollingDirection.X
-	slotScroll.AutomaticCanvasSize = Enum.AutomaticSize.X
-	slotScroll.CanvasSize = UDim2.new()
-	slotScroll.ScrollBarThickness = 3
-	slotScroll.Parent = slotTray
-	local slotLayout = Instance.new("UIListLayout")
-	slotLayout.FillDirection = Enum.FillDirection.Horizontal
-	slotLayout.Padding = UDim.new(0, 5)
-	slotLayout.SortOrder = Enum.SortOrder.LayoutOrder
-	slotLayout.Parent = slotScroll
-	local freeSlot = button(slotTray, "＋ 빈칸", ADD, 14, nil)
-	freeSlot.Name = "FormationEmptyTarget"
-	freeSlot.AnchorPoint = Vector2.new(1, 0)
-	freeSlot.Position = UDim2.new(1, -3, 0, 3)
-	freeSlot.Size = UDim2.fromOffset(87, 44)
-	local pickerTargets, laneTargets = {}, {}
-	local targetVersion, bridgeData, bridgeVersion, legalTargets = 0, nil, -1, {}
-	local function hint(clear)
-		if not addingToFormation then return end
-		pickerStatus.Text = if clear then "길게 눌러 끌기 · 빈칸 추가 / 기존 카드 교체" else "유효하지 않은 슬롯 · 기존 편성 유지"
-	end
-	hint(true)
+	local deckHeading = text(right, "내 덱", 23, INK, true)
+	deckHeading.TextXAlignment = Enum.TextXAlignment.Left
+	local factionName = text(top, "", 15, GOLD, false)
+	factionName.Visible = false
+	factionName.Position, factionName.Size = UDim2.fromOffset(122, 6), UDim2.fromOffset(140, 40)
+	factionName.TextXAlignment = Enum.TextXAlignment.Left
+	factionName.ZIndex = 5
+	local deckCount = text(right, "", 15, INK, true)
+	local deckSupply = text(right, "", 13, GOLD, false)
+	deckCount.TextXAlignment, deckSupply.TextXAlignment = Enum.TextXAlignment.Right, Enum.TextXAlignment.Right
+	local supplyBar = Instance.new("Frame")
+	supplyBar.BackgroundColor3 = CardTheme.inset
+	supplyBar.BorderSizePixel = 0
+	supplyBar.Parent = right
+	corner(supplyBar, 3)
+	local supplyFill = Instance.new("Frame")
+	supplyFill.BackgroundColor3 = Color3.fromRGB(126, 180, 137)
+	supplyFill.BorderSizePixel = 0
+	supplyFill.Parent = supplyBar
+	corner(supplyFill, 3)
 
-	local function pickCard(id, seat)
-		local ids = candidate(id, seat)
-		if not ids then Sfx.play("sfx_error", 0.4, 1); hint(false); return end
-		order = ids
-		if seat then
-			selectedTab, addingToFormation, replaceId, replaceSeat = "deck", false, nil, nil
-			layoutBody()
+	local poolHeading = text(left, "보유 카드", 23, INK, true)
+	poolHeading.TextXAlignment = Enum.TextXAlignment.Left
+	local search = Instance.new("TextBox")
+	search.Name = "CollectionSearch"
+	search.BackgroundColor3 = CardTheme.inset
+	search.TextColor3 = INK
+	search.PlaceholderColor3 = Color3.fromRGB(183, 173, 152)
+	search.PlaceholderText = "카드 이름 검색"
+	search.Text, search.ClearTextOnFocus = "", false
+	search.Font, search.TextSize = Enum.Font.Gotham, 15
+	search.TextXAlignment = Enum.TextXAlignment.Left
+	search.ZIndex, search.Parent = 3, left
+	corner(search, 6)
+	local searchPadding = Instance.new("UIPadding")
+	searchPadding.PaddingLeft, searchPadding.PaddingRight = UDim.new(0, 12), UDim.new(0, 9)
+	searchPadding.Parent = search
+	local filterButton = button(left, "필터", ADD, 15, function() filterOpen(true) end)
+	filterButton.Name = "OpenCardFilters"
+	filterButton.ZIndex = 4
+	captionAboveArt(filterButton, buttonArt(filterButton, "ui_button_gold"))
+
+	local filterShade = Instance.new("TextButton")
+	filterShade.Name, filterShade.Text = "CardFilterBackdrop", ""
+	filterShade.BackgroundColor3, filterShade.BackgroundTransparency = Color3.fromRGB(0, 0, 0), 0.37
+	filterShade.AutoButtonColor, filterShade.Visible = false, false
+	filterShade.Size, filterShade.ZIndex, filterShade.Parent = UDim2.fromScale(1, 1), 30, root
+	filterShade.Activated:Connect(function() filterOpen(false) end)
+	local filters = Instance.new("Frame")
+	filters.Name, filters.Active = "CardFilterDialog", true
+	filters.BackgroundColor3, filters.BorderSizePixel = CardTheme.leather, 0
+	filters.ZIndex, filters.Parent = 31, filterShade
+	corner(filters, 10)
+	local filterTitle = text(filters, "필터", 22, INK, true)
+	filterTitle.TextXAlignment, filterTitle.ZIndex = Enum.TextXAlignment.Left, 32
+	filterTitle.Position, filterTitle.Size = UDim2.fromOffset(13, 5), UDim2.new(1, -76, 0, 39)
+	local filterClose = button(filters, "×", PANEL2, 21, function() filterOpen(false) end)
+	filterClose.Position, filterClose.Size = UDim2.new(1, -49, 0, 4), UDim2.fromOffset(44, 40)
+	filterClose.ZIndex = 33
+	captionAboveArt(filterClose, buttonArt(filterClose, "ui_button_grey"))
+	local filterScroll = Instance.new("ScrollingFrame")
+	filterScroll.BackgroundTransparency, filterScroll.BorderSizePixel = 1, 0
+	filterScroll.AutomaticCanvasSize, filterScroll.ScrollingDirection = Enum.AutomaticSize.Y, Enum.ScrollingDirection.Y
+	filterScroll.CanvasSize, filterScroll.ScrollBarThickness = UDim2.new(), 4
+	filterScroll.Position, filterScroll.Size = UDim2.fromOffset(9, 47), UDim2.new(1, -18, 1, -102)
+	filterScroll.ZIndex, filterScroll.Parent = 32, filters
+	local filterFlow = Instance.new("UIListLayout")
+	filterFlow.Padding, filterFlow.SortOrder, filterFlow.Parent = UDim.new(0, 5), Enum.SortOrder.LayoutOrder, filterScroll
+	local draft, moreCultures = newFilter(), false
+	local filterRows = {}
+	local paintFilter, resizeFilter
+	local function filterGrid(frame, count, showMore, grid, caption)
+		local width = frame.AbsoluteSize.X
+		local labelsInRow = width > 420
+		local gutter = if labelsInRow then 91 else 0
+		local top = if labelsInRow then 3 else 26
+		caption.Size = UDim2.fromOffset(if labelsInRow then 88 else 130, 24)
+		caption.Position = UDim2.fromOffset(0, if labelsInRow then 10 else 0)
+		local columns = if width - gutter >= 255 then 4 else 3
+		local rows = math.max(1, math.ceil(count / columns))
+		local chipsHeight = rows * 37 - 3
+		grid.Position, grid.Size = UDim2.fromOffset(gutter, top), UDim2.new(1, -gutter - 2, 0, chipsHeight)
+		grid.UIGridLayout.CellSize = UDim2.new(1 / columns, -5, 0, 34)
+		frame.Size = UDim2.new(1, -8, 0, top + chipsHeight + (if showMore then 4 else 0))
+	end
+	for index, spec in VAULT_GROUPS do
+		local r = Instance.new("Frame")
+		r.BackgroundTransparency, r.LayoutOrder, r.ZIndex, r.Parent = 1, index, 32, filterScroll
+		local l = text(r, spec.title, 15, INK, true)
+		l.TextXAlignment, l.ZIndex = Enum.TextXAlignment.Left, 33
+		local ct = Instance.new("Frame")
+		ct.BackgroundTransparency, ct.ZIndex, ct.Parent = 1, 33, r
+		local grid = Instance.new("UIGridLayout")
+		grid.CellPadding, grid.SortOrder, grid.Parent = UDim2.fromOffset(5, 3), Enum.SortOrder.LayoutOrder, ct
+		local controls = {}
+		for i, option in spec.options do
+			local c = button(ct, option[2], PANEL2, 14, function()
+				draft[spec.key] = option[1]
+				paintFilter()
+			end)
+			c.ZIndex, c.LayoutOrder = 34, i
+			local art = buttonArt(c, "ui_frame_tab_off")
+			captionAboveArt(c, art)
+			controls[i] = { c, art, option[1] }
 		end
+		local more
+		if spec.key == "culture" then
+			more = button(ct, "더 보기", PANEL2, 14, function() moreCultures = not moreCultures; resizeFilter() end)
+			more.ZIndex = 34
+			captionAboveArt(more, buttonArt(more, "ui_frame_tab_off"))
+		end
+		local entry = { r = r, l = l, ct = ct, controls = controls, more = more, key = spec.key }
+		filterRows[index] = entry
+		r:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+			if filterShade.Visible then
+				local total = 0
+				for _, c in entry.controls do if c[1].Visible then total += 1 end end
+				filterGrid(r, total + (if more and more.Visible then 1 else 0), moreCultures, ct, l)
+			end
+		end)
+	end
+	paintFilter = function()
+		for _, item in filterRows do
+			local total = 0
+			for i, fill in item.controls do
+				local c, art, v = fill[1], fill[2], fill[3]
+				local on = v == draft[item.key]
+				c.Visible = (item.key ~= "culture" or moreCultures or i <= 3) and not (item.key == "kind" and v == "leader" and selectedTab == "deck")
+				if c.Visible then total += 1 end
+				local asset = ctx.AssetIds[if on then "CardArt/ui_frame_tab_on" else "CardArt/ui_frame_tab_off"]
+				if art and asset then art.Image = "rbxassetid://" .. tostring(asset)
+				else c.BackgroundColor3 = if on then ADD else PANEL2 end
+			end
+			if item.more then
+				item.more.Text, item.more.LayoutOrder = if moreCultures then "접기" else "더 보기", if moreCultures then #item.controls + 1 else 4
+				total += 1
+			end
+			filterGrid(item.r, total, moreCultures, item.ct, item.l)
+		end
+	end
+	local resetFilter = button(filters, "초기화", PANEL2, 15, function() draft, moreCultures = newFilter(), false; resizeFilter() end)
+	resetFilter.ZIndex = 33
+	resetFilter.Size, resetFilter.Position = UDim2.new(0.42, -9, 0, 44), UDim2.new(0.1, 0, 1, -51)
+	captionAboveArt(resetFilter, buttonArt(resetFilter, "ui_button_grey"))
+	local applyFilter = button(filters, "적용", ADD, 15, function()
+		selections[selectedTab] = table.clone(draft)
+		comboOnly = false
+		filterOpen(false)
+		gridScroll.CanvasPosition = Vector2.zero
+		renderCollection()
+	end)
+	applyFilter.ZIndex = 33
+	applyFilter.Size, applyFilter.Position = UDim2.new(0.42, -9, 0, 44), UDim2.new(0.52, 0, 1, -51)
+	captionAboveArt(applyFilter, buttonArt(applyFilter, "ui_button_green"))
+	resizeFilter = function()
+		local size = root.AbsoluteSize
+		local w, h = math.min(size.X - 16, 670), math.min(size.Y - 18, if moreCultures then 420 else 335)
+		filters.Size = UDim2.fromOffset(math.max(1, w), math.max(1, h))
+		filters.Position = UDim2.fromOffset(if selectedTab == "deck" then math.max(8, size.X - w - 11) else 8,
+			math.max(8, math.min(top.Position.Y.Offset + top.Size.Y.Offset + 5, size.Y - h - 8)))
+		if filterShade.Visible then paintFilter() end
+	end
+	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizeFilter)
+	filterOpen = function(open)
+		filterShade.Visible = open
+		if open then
+			draft = table.clone(selections[selectedTab] or newFilter())
+			moreCultures = draft.culture ~= "" and draft.culture ~= "eu" and draft.culture ~= "ea"
+			filterScroll.CanvasPosition = Vector2.zero
+			resizeFilter()
+		end
+	end
+
+	local freeSlot = button(deckScroll, "", Color3.fromRGB(39, 71, 59), 17)
+	local addBadge = text(freeSlot, "＋", 27, INK, true)
+	addBadge.AnchorPoint, addBadge.Position, addBadge.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.42), UDim2.fromOffset(28, 28)
+	local iconPlate = ctx.AssetIds["CardArt/ui_formation_round"]
+	if iconPlate then
+		local circle = Instance.new("ImageLabel")
+		circle.BackgroundTransparency, circle.ScaleType = 1, Enum.ScaleType.Fit
+		circle.AnchorPoint, circle.Position = addBadge.AnchorPoint, addBadge.Position
+		circle.Size, circle.Image = UDim2.fromOffset(36, 36), "rbxassetid://" .. tostring(iconPlate)
+		circle.Parent = freeSlot
+		addBadge.ZIndex = circle.ZIndex + 1
+	end
+	local addCaption = text(freeSlot, "덱에 추가", 15, INK, true)
+	addCaption.Position, addCaption.Size = UDim2.fromScale(0.06, 0.64), UDim2.fromScale(0.88, 0.26)
+	freeSlot.Name = "DeckAddDropTarget"
+	local freeOutline = freeSlot:FindFirstChildOfClass("UIStroke")
+	if freeOutline then freeOutline.Color, freeOutline.Thickness = Color3.fromRGB(193, 203, 145), 2 end
+	local deckStrip = Instance.new("ScrollingFrame")
+	deckStrip.Name = "ContinuousDeckDropStrip"
+	deckStrip.BackgroundTransparency, deckStrip.BorderSizePixel = 1, 0
+	deckStrip.ScrollingDirection = Enum.ScrollingDirection.X
+	deckStrip.ScrollBarThickness, deckStrip.ScrollBarImageColor3 = 5, BINDING
+	deckStrip.Parent = deckScroll
+	local deckFlow = Instance.new("UIListLayout")
+	deckFlow.FillDirection, deckFlow.SortOrder = Enum.FillDirection.Horizontal, Enum.SortOrder.LayoutOrder
+	deckFlow.Parent = deckStrip
+	local deckTargets, deckTiles = {}, {}
+	local targetVersion, prevData, prevVersion, legal = 0, nil, -1, {}
+	local function invalidDrop()
+		statusLine.Text = "이곳에는 놓을 수 없습니다."
+		statusLine.TextColor3 = Color3.fromRGB(235, 161, 125)
+		Sfx.play("sfx_error", 0.4, 1)
+	end
+	local function pickCard(id, target)
+		local ids = candidate(id, target)
+		if not ids then invalidDrop(); return end
+		order, replaceSeat = ids, nil
 		Sfx.play("sfx_card_place", 0.5, 1.1, "sfx_click")
 		ctx.onReplace(ids)
-		hint(true)
 	end
-
-	rebuildDropSlots = function()
-		if not addingToFormation then return end
-		targetVersion += 1
-		table.clear(pickerTargets)
-		for _, child in slotScroll:GetChildren() do
-			if child:IsA("GuiButton") then child:Destroy() end
-		end
-		if not replaceId then table.insert(pickerTargets, { widget = freeSlot }) end
-		freeSlot.Visible = not replaceId
-		for seat, id in wantIds() do
-			if laneOf(id) == pickerLane and (not replaceSeat or replaceSeat == seat) then
-				local d = CB.def(id)
-				local target = button(slotScroll, d.name, PANEL2, 12, nil)
-				target.Size = UDim2.fromOffset(108, 44)
-				target.LayoutOrder = seat
-				target.Name = "FormationSwapTarget"
-				local artId = ctx.AssetIds[ctx.artKey(d)]
-				if artId then
-					local art = Instance.new("ImageLabel")
-					art.BackgroundTransparency = 1
-					art.Position = UDim2.fromOffset(2, 1)
-					art.Size = UDim2.fromOffset(28, 41)
-					art.Image = "rbxassetid://" .. tostring(artId)
-					art.ScaleType = Enum.ScaleType.Fit
-					art.Parent = target
-					target.Text = ""
-					local caption = text(target, d.name, 12, INK, true)
-					caption.Position = UDim2.fromOffset(30, 2)
-					caption.Size = UDim2.new(1, -33, 1, -4)
-					caption.TextTruncate = Enum.TextTruncate.AtEnd
-				end
-				table.insert(pickerTargets, { widget = target, seat = seat })
-			end
-		end
-	end
-
 	local editorDrag = createFormationDrag(root, function(data)
-		if data.pool and addingToFormation then
-			if bridgeData ~= data or bridgeVersion ~= targetVersion then
-				bridgeData, bridgeVersion = data, targetVersion
-				table.clear(legalTargets)
-				for _, drop in pickerTargets do
-					if candidate(data.id, drop.seat) then table.insert(legalTargets, drop) end
+		if selectedTab ~= "deck" then return {} end
+		if prevData ~= data or prevVersion ~= targetVersion then
+			prevData, prevVersion = data, targetVersion
+			table.clear(legal)
+			local current = wantIds()
+			if data.pool then
+				for _, drop in deckTargets do
+					if candidate(data.id, drop.seat, current) then table.insert(legal, drop) end
+				end
+			elseif current[data.seat] == data.id then
+				for _, drop in deckTargets do
+					if data.seat ~= drop.seat then table.insert(legal, drop) end
 				end
 			end
-			return legalTargets
-		elseif not data.pool and selectedTab == "deck" then
-			local legal = {}
-			for _, drop in laneTargets do
-				if data.seat ~= drop.seat then table.insert(legal, drop) end
-			end
-			return legal
 		end
-		return {}
-	end, function(data, target)
-		if data.pool then pickCard(data.id, target.seat); return end
+		return legal
+	end, function(data, drop)
+		if data.pool then pickCard(data.id, drop.seat); return end
 		local ids = wantIds()
-		if ids[data.seat] ~= data.id or laneOf(ids[target.seat]) ~= laneOf(data.id) then return end
-		local indexes, cards, from, to = {}, {}, nil, nil
-		for i, id in ids do
-			if laneOf(id) == laneOf(data.id) then
-				table.insert(indexes, i)
-				table.insert(cards, id)
-				if i == data.seat then from = #indexes elseif i == target.seat then to = #indexes end
-			end
-		end
-		if from and to then
-			table.insert(cards, to, table.remove(cards, from))
-			for i, global in indexes do ids[global] = cards[i] end
-			order = ids
-			Sfx.play("sfx_card_place", 0.5, 1.1, "sfx_click")
-			refresh(true)
-		end
-	end, function()
-		if addingToFormation then hint(false)
-		else statusLine.Text = "같은 열만 이동 가능 · 기존 순서 유지" end
-		Sfx.play("sfx_error", 0.4, 1)
+		if ids[data.seat] ~= data.id then return end
+		local finish = drop.seat or #ids
+		if finish == data.seat then return end
+		table.insert(ids, finish, table.remove(ids, data.seat))
+		order, replaceSeat = ids, nil
+		Sfx.play("sfx_card_place", 0.5, 1.1, "sfx_click")
+		refresh(true)
+	end, invalidDrop, function(v, dt)
+		local pos, view = deckStrip.AbsolutePosition, deckStrip.AbsoluteWindowSize
+		if selectedTab ~= "deck" or v.Y < pos.Y or v.Y > pos.Y + view.Y
+			or v.X < pos.X or v.X > pos.X + view.X then return false end
+		local x, edge = v.X - pos.X, math.min(24, view.X * 0.24)
+		local dir = if x < edge then -1 elseif x > view.X - edge then 1 else 0
+		if dir == 0 then return false end
+		local current = deckStrip.CanvasPosition.X
+		local target = math.clamp(current + 260 * math.min(dt, 0.05) * dir, 0, math.max(0, deckStrip.AbsoluteCanvasSize.X - view.X))
+		if current == target then return false end
+		deckStrip.CanvasPosition = Vector2.new(target, 0)
+		return true
 	end)
+
+	local vaultQuery = ""
+	local function showCrew()
+		if auxView == "crew" then
+			for _, node in extra:GetChildren() do node:Destroy() end
+			ctx.buildExtra(extra)
+		end
+	end
+	local function divider(parent)
+		local line = Instance.new("Frame")
+		line.BackgroundColor3, line.BackgroundTransparency = BINDING, 0.46
+		line.BorderSizePixel, line.Parent = 0, parent
+		return line
+	end
+	local deckLine, poolLine, leaderLine = divider(right), divider(left), divider(right)
+	local leaderHeading = text(leaderBox, "지도자", 15, GOLD, true)
+	local function layoutDeckCards()
+		local avail = deckScroll.AbsoluteSize
+		if avail.X < 10 or avail.Y < 10 then return end
+		local w = math.max(35, math.min(math.floor((avail.Y - 38) * CardTheme.cardRatio), math.floor(avail.X * 0.33), 158))
+		local h = math.ceil(w / CardTheme.cardRatio)
+		local top = math.max(1, math.min(18, math.floor((avail.Y - h - 30) * 0.22)))
+		for _, tile in deckTiles do tile.Size = UDim2.fromOffset(w, h + 38) end
+		local gap = if avail.X >= 420 then 14 else 7
+		deckFlow.Padding = UDim.new(0, gap)
+		freeSlot.Position, freeSlot.Size = UDim2.new(1, -w - 4, 0, top), UDim2.fromOffset(w, h)
+		deckStrip.Position, deckStrip.Size = UDim2.fromOffset(3, top), UDim2.new(1, -w - 12, 0, math.min(h + 43, avail.Y - top))
+		deckStrip.CanvasSize = UDim2.fromOffset(#deckTiles * (w + gap), 0)
+	end
+	deckScroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutDeckCards)
 
 	layoutPicker = function()
 		local viewport = body.AbsoluteSize
-		local formation = selectedTab == "deck"
-		local vault = selectedTab == "collection" and not addingToFormation
-		local showAlbum = vault and albumId ~= nil
-		left.BackgroundColor3 = CardTheme.leather
-		left.BackgroundTransparency = if showAlbum then 0.18 else 0
-		local edge = left:FindFirstChildOfClass("UIStroke")
-		if edge then edge.Enabled = not showAlbum end
-		search.Visible = selectedTab == "collection" and state.filter ~= "crew"
-		if search.Visible then
-			local query = if addingToFormation then pickerQuery else vaultQuery
-			if search.Text ~= query then search.Text = query end
+		local formation, vault = selectedTab == "deck", selectedTab == "collection"
+		left.BackgroundColor3, right.BackgroundColor3 = Color3.fromRGB(20, 35, 38), Color3.fromRGB(24, 39, 41)
+		left.BackgroundTransparency, right.BackgroundTransparency = 0.04, 0.06
+		local sideBySide = viewport.X >= 510
+		if formation and sideBySide then
+			right.Position, right.Size = UDim2.fromOffset(0, 0), UDim2.new(0.51, -4, 1, 0)
+			left.Position, left.Size = UDim2.new(0.51, 4, 0, 0), UDim2.new(0.49, -4, 1, 0)
+		elseif formation then
+			right.Position, right.Size = UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0.49, -4)
+			left.Position, left.Size = UDim2.new(0, 0, 0.49, 4), UDim2.new(1, 0, 0.51, -4)
+		else
+			left.Position, left.Size = UDim2.fromOffset(0, 0), UDim2.fromScale(1, 1)
 		end
-		vaultDeckButton.Visible = vault and search.Visible
-		local wideFilters = viewport.X >= 550 and search.Visible
-		local filterHeight = 42
-		local shortcutW = if vaultDeckButton.Visible then 80 else 0
-		local searchW = math.clamp(math.floor(viewport.X * 0.24), 152, 224)
-		local inputY = if wideFilters then 5 else 51
-		local filterGutter = if wideFilters then searchW + shortcutW + 10 else 0
-		chips.Size = UDim2.new(1, -12 - filterGutter, 0, filterHeight)
-		search.Position = if wideFilters then UDim2.new(1, -searchW - shortcutW - 7, 0, inputY) else UDim2.fromOffset(6, inputY)
-		search.Size = if wideFilters then UDim2.fromOffset(searchW, 44) else UDim2.new(1, -12 - shortcutW, 0, 44)
-		vaultDeckButton.Position = UDim2.new(1, -80, 0, inputY)
-		vaultDeckButton.Size = UDim2.fromOffset(74, 44)
-		local controlsEnd = if not search.Visible or wideFilters then 54 else 101
-		pickerStatus.Visible, slotTray.Visible = addingToFormation, addingToFormation
-		pickerStatus.Position = UDim2.fromOffset(8, controlsEnd)
-		slotTray.Position = UDim2.fromOffset(6, controlsEnd + 19)
-		local gridTop = controlsEnd + (if addingToFormation then 74 else 0)
-		gridScroll.Position = UDim2.fromOffset(6, gridTop)
-		gridScroll.Size = UDim2.new(1, -12, 1, -gridTop - 5)
+		right.AnchorPoint = Vector2.zero
+		poolHeading.Visible, poolLine.Visible, factionName.Visible = formation, formation, formation and viewport.X >= 500
+		poolHeading.Position, poolHeading.Size = UDim2.fromOffset(12, 2), UDim2.new(1, -104, 0, 42)
+		poolLine.Position, poolLine.Size = UDim2.fromOffset(12, 48), UDim2.new(1, -24, 0, 1)
+		local crew = vault and auxView == "crew"
+		search.Visible, filterButton.Visible = vault and not crew, (vault and not crew) or formation
+		filterButton.Position = if formation then UDim2.new(1, -95, 0, 4) else UDim2.fromOffset(11, 4)
+		filterButton.Size = UDim2.fromOffset(84, 42)
+		search.Position, search.Size = UDim2.fromOffset(104, 5), UDim2.new(0.43, -27, 0, 40)
+		if viewport.X < 650 then search.Size = UDim2.new(1, -115, 0, 40) end
+		local gridTop = if formation or vault and not crew then 53 else 4
+		gridScroll.Position, gridScroll.Size = UDim2.fromOffset(8, gridTop), UDim2.new(1, -16, 1, -gridTop - 7)
+		gridScroll.Visible, extra.Visible = (vault and not crew) or formation, crew
 		extra.Position, extra.Size = gridScroll.Position, gridScroll.Size
+		layoutCardGrid()
 
-		-- 함대의 카드 구역은 1행 탐색만 오버레이하지 않고, 전열·후열·전술은 고정된다.
-		local inlineLeader = viewport.X >= 550
-		local leaderWidth = if inlineLeader then math.clamp(math.floor(viewport.X * 0.27), 155, 262) else 0
-		leaderBox.Visible = formation and inlineLeader
-		leaderBox.Position = UDim2.new(1, -leaderWidth - 6, 0, 3)
-		leaderBox.Size = UDim2.fromOffset(leaderWidth, 46)
-		leaderCard.Position = UDim2.fromOffset(4, 3)
-		leaderCard.Size = UDim2.fromOffset(31, 40)
-		leaderCardName.Visible = false
-		leaderName.Visible = true
-		leaderName.Position = UDim2.fromOffset(42, 3)
-		leaderName.Size = UDim2.new(1, -137, 0, 20)
-		leaderName.TextTruncate = Enum.TextTruncate.AtEnd
-		leaderText.Position = UDim2.fromOffset(42, 23)
-		leaderText.Size = UDim2.new(1, -137, 0, 18)
-		leaderText.TextTruncate = Enum.TextTruncate.AtEnd
-		prevLeader.Position = UDim2.new(1, -96, 0, 1)
-		nextLeader.Position = UDim2.new(1, -3, 0, 1)
-		prevLeader.Size, nextLeader.Size = UDim2.fromOffset(44, 44), UDim2.fromOffset(44, 44)
-		balance.Position = UDim2.fromOffset(6, 4)
-		balance.Size = UDim2.new(1, -12 - (if inlineLeader then leaderWidth + 7 else 0), 0, 44)
-		deckScroll.Position = UDim2.fromOffset(6, 54)
-		deckScroll.Size = UDim2.new(1, -12, 1, -80)
+		local deckWidth, deckHeight = right.AbsoluteSize.X, right.AbsoluteSize.Y
+		local compact = deckWidth < 340
+		local headerLine = if compact then 51 else 64
+		deckHeading.Position, deckHeading.Size = UDim2.fromOffset(12, 2), UDim2.new(0.40, 0, 0, 37)
+		deckCount.Position, deckCount.Size = UDim2.new(0.40, 0, 0, 4), UDim2.new(0.60, -12, 0, 20)
+		deckSupply.Position, deckSupply.Size = UDim2.new(0.40, 0, 0, 25), UDim2.new(0.60, -12, 0, 18)
+		supplyBar.Position, supplyBar.Size = UDim2.new(1, -113, 0, if compact then 45 else 50), UDim2.fromOffset(100, 4)
+		deckLine.Position, deckLine.Size = UDim2.fromOffset(12, headerLine), UDim2.new(1, -24, 0, 1)
+		local leaderWidth = math.max(64, math.min(math.floor(deckWidth * 0.25), 142))
+		leaderBox.Position, leaderBox.Size = UDim2.fromOffset(8, headerLine + 4), UDim2.new(0, leaderWidth, 1, -headerLine - 8)
+		leaderBox.BackgroundTransparency = 1
+		local leaderEdge = leaderBox:FindFirstChildOfClass("UIStroke")
+		if leaderEdge then leaderEdge.Enabled = false end
+		leaderHeading.Size = UDim2.new(1, 0, 0, 24)
+		local leaderW = math.max(25, math.min(leaderWidth - 13, math.floor(math.max(deckHeight - headerLine - 72, 43) * CardTheme.cardRatio), 110))
+		local leaderH = math.ceil(leaderW / CardTheme.cardRatio)
+		leaderCard.AnchorPoint, leaderCard.Position = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 26)
+		leaderCard.Size = UDim2.fromOffset(leaderW, leaderH)
+		leaderName.Position, leaderName.Size = UDim2.new(0, 1, 0, 29 + leaderH), UDim2.new(1, -2, 0, 22)
+		leaderName.TextXAlignment, leaderName.TextScaled = Enum.TextXAlignment.Center, true
+		leaderLine.Position, leaderLine.Size = UDim2.fromOffset(leaderWidth + 13, headerLine + 9), UDim2.new(0, 1, 1, -headerLine - 35)
+		deckScroll.Position, deckScroll.Size = UDim2.fromOffset(leaderWidth + 18, headerLine + 12), UDim2.new(1, -leaderWidth - 23, 1, -headerLine - 39)
+		tools.Position, tools.Size = UDim2.new(0, 12, 1, -4), UDim2.new(1, -24, 0, 17)
+		layoutDeckCards()
 	end
 	body:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutPicker)
-	layoutPicker()
+	right:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutPicker)
 
-	local function makeTile(id, order)
-		local book, want = ctx.getBook(), ctx.getWant()
-		local d = CB.def(id)
-		local owned = book.owned[id] or 0
-		local tier = book.tier[id] or 1
-		local tile = Instance.new("TextButton")
-		tile.Text = ""
-		tile.AutoButtonColor = false
-		tile.LayoutOrder = order
-		tile.BackgroundColor3 = CardTheme.inset
-		tile.BorderSizePixel = 0
-		tile.Parent = gridScroll
-		corner(tile, 8)
-		local st = Instance.new("UIStroke")
-		st.Color = if owned > 0 then TIER_COLOR[tier] else Color3.fromRGB(80, 74, 70)
-		st.Thickness = if owned > 0 and tier == 3 then 3 else 2
-		st.Parent = tile
-		local img = Instance.new("ImageLabel")
-		img.Position = UDim2.fromOffset(4, 4)
-		img.Size = UDim2.new(1, -8, 0.81, -4)
-		img.BackgroundColor3 = Color3.fromRGB(88, 67, 46)
-		img.ScaleType = if CardTheme.useApertureCrop(id) then Enum.ScaleType.Crop else Enum.ScaleType.Fit
-		local key = ctx.artKey(d)
-		local original = ctx.AssetIds[key]
-		local fallback = ctx.AssetIds["CardArt/ui_card_back_decks"] or ctx.AssetIds["CardArt/battle_card_back"]
-		img.Image = if original or fallback then "rbxassetid://" .. tostring(original or fallback) else ""
-		if not original then
-			local pending = text(img, if owned > 0 then "원화 준비 중" else "미획득", 13, INK, true)
-			pending.Size = UDim2.fromScale(1, 1)
-			pending.ZIndex = 4
+	local function createPaintedTile(host, name, painting, culture, tier, power, copies)
+		local tile = Instance.new("Frame")
+		tile.BackgroundTransparency, tile.Parent = 1, host
+		local face = button(tile, "", CardTheme.inset, 14, nil)
+		face.Name = "OriginalCardFace"
+		face.Size, face.ClipsDescendants = UDim2.new(1, 0, 1, -38), true
+		local art = CardTheme.addOriginalFace(face, ctx.AssetIds, painting, culture, tier, power, 2)
+		if not painting then
+			local pending = text(face, "원화 준비 중", 13, INK, true)
+			pending.Size, pending.ZIndex = UDim2.fromScale(1, 1), 6
 		end
-		img.ImageColor3 = if owned > 0 then Color3.new(1, 1, 1) else Color3.fromRGB(55, 55, 65)
-		img.Parent = tile
-		corner(img, 6)
-		-- [6대륙 카드 테두리] 보유 카드 원화 위에 투명 프레임만 얹는다.
-		local tierRim = CardTheme.applyTierFrame(tile, ctx.AssetIds, if owned > 0 then tier else nil, 2)
-		local regionPrefix = ctx.BC.cardRegionPrefix(id)
-		local collectionFrameKey = regionPrefix and CardTheme.collectionFrames[regionPrefix]
-		local frameId = (collectionFrameKey and ctx.AssetIds[collectionFrameKey])
-			or (regionPrefix and REGION_FRAME[regionPrefix] and ctx.AssetIds[REGION_FRAME[regionPrefix]]) or ctx.AssetIds["CardArt/ui_frame_card"]
-		if frameId then
-			local borderArt = Instance.new("ImageLabel")
-			borderArt.Name = "RegionCardFrame"
-			local inset = if tierRim then 0.018 else 0
-			borderArt.Position = UDim2.fromScale(inset, inset)
-			borderArt.Size = UDim2.fromScale(1 - inset * 2, 1 - inset * 2)
-			borderArt.BackgroundTransparency = 1
-			borderArt.Image = "rbxassetid://" .. tostring(frameId)
-			borderArt.ScaleType = Enum.ScaleType.Stretch
-			borderArt.ZIndex = 3
-			borderArt.Parent = tile
+		local titleLabel = text(tile, name, 16, INK, true)
+		titleLabel.Position, titleLabel.Size = UDim2.new(0, 1, 1, -37), UDim2.new(1, -2, 0, 20)
+		titleLabel.TextTruncate, titleLabel.TextWrapped = Enum.TextTruncate.AtEnd, false
+		if copies then
+			local qty = text(tile, copies, 13, GOLD, false)
+			qty.Position, qty.Size = UDim2.new(0, 0, 1, -17), UDim2.new(1, 0, 0, 16)
 		end
-		local nm = text(tile, if owned > 0 then d.name else "???", 16, Color3.fromRGB(255, 237, 188), true)
-		nm.Position = UDim2.new(0, 7, 0.77, 0)
-		nm.Size = UDim2.new(1, -14, 0.115, 0)
-		nm.BackgroundColor3 = CardTheme.inset
-		nm.BackgroundTransparency = 0.32
-		nm.TextStrokeTransparency = 0.35
-		nm.ZIndex = 5
-		nm.TextScaled = true
-		local lim = Instance.new("UITextSizeConstraint")
-		lim.MaxTextSize = 18
-		lim.MinTextSize = 12
-		lim.Parent = nm
-		local ability = BC.cardAbilitySymbol(d)
-		if owned > 0 and ability then
-			local abilityMark = text(tile, ability, 13, Color3.fromRGB(255, 239, 204), true)
-			abilityMark.AnchorPoint = Vector2.new(0.5, 1)
-			abilityMark.Position = UDim2.new(0.5, 0, 1, -6)
-			abilityMark.Size = UDim2.new(0.28, 0, 0.105, 0)
-			abilityMark.BackgroundColor3 = Color3.fromRGB(32, 24, 18)
-			abilityMark.BackgroundTransparency = 0.15
-			abilityMark.ZIndex = 5
-			corner(abilityMark, 5)
-			buttonArt(abilityMark, "ui_frame_ability")
-			CardSymbols.apply(abilityMark, ability)
+		return tile, face, art
+	end
+	local function makeTile(entry, index)
+		local id, leader = entry.id, entry.leader
+		local book, d = ctx.getBook(), entry.def
+		local leaderFac = BC.Factions[book.faction or ""]
+		local culture = if leader then BC.cardRegionPrefix(leaderFac and leaderFac.roster[1] or "") else BC.cardRegionPrefix(id)
+		local sourceKey = if leader then (ctx.leaderArtKey and ctx.leaderArtKey(id) or "CardArt/leader_" .. id) else ctx.artKey(d)
+		local artId = ctx.AssetIds[sourceKey]
+		local copies = if leader then "지도자" else "보유 " .. tostring(book.owned[id] or 0)
+		local power = if leader then nil else CardTheme.displayedPower(BC, book, id, d)
+		local tile, face, art = createPaintedTile(gridScroll, d.name, artId, culture, if leader then nil else book.tier[id] or 1, power, copies)
+		tile.LayoutOrder = index
+		if selectedTab == "deck" and not leader then
+			editorDrag.bind(face, { pool = true, id = id }, art.Image)
 		end
-		if owned > 0 then
-			local preview = BC.playerDeck(nil, BC.seeded(1), book.faction, { ids = { id }, tier = book.tier, leader = book.leader })
-			local card = preview[1]
-			local knowledge = if card and not card.hero and not card.special then ((book.bonus or {})[card.row] or 0) else 0
-			local badge = text(tile, tostring(if BC.Specials[id] then "★" else (card and card.power or 0) + knowledge), 17, Color3.fromRGB(255, 232, 170), true)
-			badge.Name = "CardPowerBadge"
-			badge.Position = UDim2.fromOffset(5, 5)
-			badge.Size = UDim2.fromOffset(27, 27)
-			badge.TextScaled = true
-			badge.ZIndex = 6
-			badge.BackgroundColor3 = CardTheme.inset
-			local badgeFrame = ctx.AssetIds["CardArt/ui_frame_row_score"]
-			if badgeFrame then
-				local rim = Instance.new("ImageLabel")
-				rim.Name = "PowerBadgeArtwork"
-				rim.Position, rim.Size = badge.Position, badge.Size
-				rim.BackgroundTransparency = 1
-				rim.Image = "rbxassetid://" .. tostring(badgeFrame)
-				rim.ScaleType = Enum.ScaleType.Fit
-				rim.ZIndex = 5
-				rim.Parent = tile
-			else
-				badge.BackgroundTransparency = 0
-				corner(badge, 14)
-				local rim = Instance.new("UIStroke")
-				rim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-				rim.Color = CardTheme.brass
-				rim.Parent = badge
-			end
-			if d.row and ROW_SHORT[d.row] then
-				local rowTag = text(tile, ROW_SHORT[d.row], 13, Color3.new(1, 1, 1), true)
-				rowTag.AnchorPoint = Vector2.new(0, 1)
-				rowTag.Position = UDim2.new(0, 6, 1, -6)
-				rowTag.Size = UDim2.fromOffset(18, 18)
-				rowTag.ZIndex = 5
-				rowTag.BackgroundTransparency = 0
-				rowTag.BackgroundColor3 = ROW_COLOR[d.row]
-				corner(rowTag, 11)
-			end
-			local own = text(tile, "×" .. owned, 13, Color3.fromRGB(250, 240, 215), true)
-			own.AnchorPoint = Vector2.new(1, 1)
-			own.Position = UDim2.new(1, -6, 1, -6)
-			own.Size = UDim2.fromOffset(24, 18)
-			own.ZIndex = 5
-			own.BackgroundTransparency = 0.15
-			own.BackgroundColor3 = Color3.fromRGB(32, 24, 18)
-			corner(own, 6)
-			local deckCopies = want[id] or 0
-			if deckCopies > 0 then
-				local deckCount = text(tile, "편성 " .. deckCopies, 12, CardTheme.cream, true)
-				deckCount.AnchorPoint = Vector2.new(1, 0)
-				deckCount.Position = UDim2.new(1, -5, 0, 5)
-				deckCount.Size = UDim2.fromOffset(52, 20)
-				deckCount.BackgroundTransparency = 0.42
-				deckCount.TextStrokeTransparency = 0.42
-				deckCount.BackgroundColor3 = CardTheme.allied
-				deckCount.ZIndex = 5
-				corner(deckCount, 5)
-			end
-			if tier == 3 then
-				local shine = Instance.new("UIGradient")
-				shine.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255))
-				shine.Transparency = NumberSequence.new({
-					NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 1),
-					NumberSequenceKeypoint.new(0.5, 0.7), NumberSequenceKeypoint.new(0.55, 1), NumberSequenceKeypoint.new(1, 1),
-				})
-				shine.Rotation = 25
-				shine.Offset = Vector2.new(-1, 0)
-				shine.Parent = img
-				TweenService:Create(shine, TweenInfo.new(2.6, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1, false, 1.2), { Offset = Vector2.new(1, 0) }):Play()
-			end
-		end
-		if addingToFormation and canPick(id) then editorDrag.bind(tile, { pool = true, id = id }, img.Image) end
-		if addingToFormation and canPick(id) and not replaceId then
-			local add = button(tile, "+", ADD, 20, function() pickCard(id) end)
-			add.Name = "QuickAdd"
-			add.AnchorPoint = Vector2.new(1, 1)
-			add.Position = UDim2.new(1, -4, 0.75, -4)
-			add.Size = UDim2.fromOffset(44, 44)
-			add.ZIndex = 7
-		end
-		tile.Activated:Connect(function()
-			if editorDrag.suppresses(tile) then return end
+		face.Activated:Connect(function()
+			if editorDrag.suppresses(face) then return end
 			Sfx.play("sfx_ui_select", 0.5, 1, "sfx_click")
-			if addingToFormation and canPick(id) then
-				local seat = replaceSeat
-				local route = { enabled = candidate(id, seat) ~= nil, run = function() pickCard(id, seat) end }
-				if seat then
-					Gallery.showDetail(ctx.galleryCtx, id, false, { add = { enabled = false }, extra = {
-						{ label = "이 카드로 교체", color = ADD, enabled = route.enabled, run = route.run },
-					} })
-				else
-					Gallery.showDetail(ctx.galleryCtx, id, false, { add = route })
-				end
+			if leader then
+				Gallery.showDetail(ctx.galleryCtx, id, true, { leader = { def = d, culture = culture } })
+			elseif selectedTab == "deck" then
+				local target = replaceSeat
+				local valid = candidate(id, target) ~= nil
+				local route = { enabled = valid, run = function() pickCard(id, target) end }
+				local edit = if target then { quick = true, add = { enabled = false }, extra = {
+					{ label = "이 카드로 교체", color = ADD, enabled = valid, run = route.run },
+				} } else { quick = true, add = route }
+				Gallery.showDetail(ctx.galleryCtx, id, false, edit)
 			else
-				Gallery.showDetail(ctx.galleryCtx, id)
+				Gallery.showDetail(ctx.galleryCtx, id, false, { add = { enabled = candidate(id, nil) ~= nil,
+					run = function() pickCard(id, nil) end } })
 			end
 		end)
-		return tile
 	end
 
-	rebuildGrid = function()
-		local lastY = gridScroll.CanvasPosition.Y
-		if addingToFormation then rebuildDropSlots() end
-		for _, ch in gridScroll:GetChildren() do
-			if not ch:IsA("UIGridLayout") then ch:Destroy() end
+	local entries, rendered, rendering = {}, 0, false
+	local lastView, scrollMemo = nil, {}
+	local emptyGrid = text(left, "", 16, GOLD, false)
+	emptyGrid.Position, emptyGrid.Size = UDim2.fromOffset(0, 59), UDim2.new(1, 0, 0, 52)
+	emptyGrid.Visible = false
+	local function appendPage()
+		if rendering then return end
+		rendering = true
+		local limit = math.min(rendered + PAGE, #entries)
+		for i = rendered + 1, limit do makeTile(entries[i], i) end
+		rendered, rendering = limit, false
+	end
+	gridScroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+		if gridScroll.Visible and rendered < #entries and gridScroll.CanvasPosition.Y + gridScroll.AbsoluteWindowSize.Y >= gridScroll.AbsoluteCanvasSize.Y - 120 then
+			appendPage()
 		end
-		local isCrew = state.filter == "crew"
-		gridScroll.Visible = not isCrew
-		extra.Visible = isCrew
-		if isCrew then
-			for _, ch in extra:GetChildren() do ch:Destroy() end
-			ctx.buildExtra(extra)
-			return
+	end)
+	renderCollection = function()
+		if selectedTab ~= "deck" and selectedTab ~= "collection" then return end
+		if auxView == "crew" then showCrew(); return end
+		local oldPos = gridScroll.CanvasPosition
+		if selectedTab ~= lastView then
+			if lastView then scrollMemo[lastView] = oldPos end
+			lastView, oldPos = selectedTab, scrollMemo[selectedTab] or Vector2.zero
 		end
+		rendering = true
+		for _, child in gridScroll:GetChildren() do if child:IsA("Frame") then child:Destroy() end end
+		entries, rendered = {}, 0
 		local book = ctx.getBook()
-		local query = if search.Visible then string.lower((search.Text:match("^%s*(.-)%s*$") or "")) else ""
-		local shown, n = 0, 0
+		local f = selections[selectedTab]
+		local query = if selectedTab == "collection" then string.lower((vaultQuery:match("^%s*(.-)%s*$") or "")) else ""
+		local inDeck = selectedTab == "deck"
+		local function add(id, d, leader, region)
+			if not d or not d.name then return end
+			local kind = if leader then "leader" elseif d.special then "tactic" else "unit"
+			if f.kind ~= "" and f.kind ~= kind or f.culture ~= "" and f.culture ~= region
+				or f.lane ~= "" and f.lane ~= laneOf(d) then return end
+			if query ~= "" and not string.find(string.lower(d.name), query, 1, true)
+				and not string.find(string.lower(d.nameEn or ""), query, 1, true) then return end
+			table.insert(entries, { id = id, def = d, leader = leader })
+		end
+		local current = if inDeck then wantIds() else nil
 		for _, id in ctx.catalog do
 			local d = CB.def(id)
-			local owned = book.owned[id] or 0
-			local matches = query == "" or (d and
-				(string.find(string.lower(d.name), query, 1, true) or string.find(string.lower(d.nameEn or ""), query, 1, true)))
-			if d and matches and inFilter(ctx, id, d, state.filter, owned) and (not addingToFormation or canPick(id)) then
-				n += 1
-				if n <= state.page * PAGE then
-					shown += 1
-					makeTile(id, shown)
+			local opening = comboOnly and BC.PracticeOpening[book.faction]
+			if battleCatalogCard(d) and (not comboOnly or opening and table.find(opening, id)) and (book.owned[id] or 0) > 0 then
+				local eligible = not inDeck
+				if inDeck and canPick(id) then
+					eligible = candidate(id, replaceSeat, current) ~= nil
+					if not eligible and not replaceSeat then
+						for seat in current do
+							if candidate(id, seat, current) then eligible = true; break end
+						end
+					end
 				end
+				if eligible then add(id, d, false, BC.cardRegionPrefix(id)) end
 			end
 		end
-		if n > state.page * PAGE then
-			local more = button(gridScroll, string.format("더 보기 (%d장)", n - state.page * PAGE), Color3.fromRGB(60, 80, 100), 15, function()
-				state.page += 1
-				rebuildGrid()
-			end)
-			more.LayoutOrder = 100000
-		elseif n == 0 then
-			local e = text(gridScroll, if query ~= "" then "검색 결과 없음" elseif addingToFormation then "편성 가능 카드 없음" else "분류에 해당하는 카드 없음", 15, INK, false)
-			e.Size = UDim2.fromOffset(240, 30)
+		local fac = BC.Factions[book.faction or ""]
+		if not inDeck and not comboOnly and fac and fac.leaders then
+			local prefix = BC.cardRegionPrefix(fac.roster[1] or "")
+			for _, id in fac.leaders do if availableLeader(id) then add(id, BC.Leaders[id], true, prefix) end end
 		end
-		gridScroll.CanvasPosition = Vector2.new(0, lastY)
+		emptyGrid.Text = if query ~= "" then "검색 결과 없음" elseif inDeck then "편성 가능한 보유 카드 없음" else "해당하는 보유 카드 없음"
+		emptyGrid.Visible = #entries == 0
+		local rowHeight = math.max(1, gl.CellSize.Y.Offset + gl.CellPadding.Y.Offset)
+		local widthFit = math.max(1, math.floor(gridScroll.AbsoluteWindowSize.X / math.max(1, gl.CellSize.X.Offset + gl.CellPadding.X.Offset)))
+		local desired = math.min(#entries, math.max(PAGE, (math.ceil((oldPos.Y + gridScroll.AbsoluteWindowSize.Y) / rowHeight) + 1) * widthFit))
+		for i = 1, desired do makeTile(entries[i], i) end
+		rendered, rendering = desired, false
+		gridScroll.CanvasPosition = oldPos
 	end
-
-	local function paintChips()
-		for fid, b in chipBtns do
-			b.BackgroundColor3 = if fid == state.filter then PAPER else PANEL2
-			local art = b:FindFirstChild("ButtonArtwork")
-			b.TextColor3 = if not art and fid == state.filter then Color3.fromRGB(40, 28, 18) else INK
-			if art then art.ImageColor3 = if fid == state.filter then Color3.new(1, 1, 1) else Color3.fromRGB(160, 166, 169) end
-		end
-	end
-	for i, f in FILTERS do
-		local b = button(chips, f.text, Color3.fromRGB(70, 60, 66), 15, function()
-			Sfx.play("sfx_card_page", 0.5, 1, "sfx_book_turn")
-			if addingToFormation and f.id ~= pickerLane and f.id ~= "lo" and f.id ~= "owned" then return end
-			state.filter, state.page = f.id, 1
-			layoutPicker()
-			paintChips()
-			rebuildGrid()
+	local queryGeneration = 0
+	search:GetPropertyChangedSignal("Text"):Connect(function()
+		vaultQuery = search.Text
+		queryGeneration += 1
+		local item = queryGeneration
+		task.delay(0.14, function()
+			if item ~= queryGeneration or selectedTab ~= "collection" or not search.Parent then return end
 			gridScroll.CanvasPosition = Vector2.zero
+			renderCollection()
 		end)
-		b.Size = UDim2.new(0, 16 * utf8.len(f.text) + 28, 1, -4)
-		b.LayoutOrder = i
-		b.ZIndex = 3
-		captionAboveArt(b, buttonArt(b, "ui_frame_collection_filter"))
-		chipBtns[f.id] = b
-	end
-
-	comboButton.Activated:Connect(function()
-		selectedTab = "collection"
-		addingToFormation = false
-		state.filter, state.page = "combo", 1
-		layoutBody()
-		paintChips()
-		rebuildGrid()
 	end)
 
-	openPicker = function(lane, sourceCard, sourceSeat)
-		selectedTab, addingToFormation, pickerLane, replaceId, replaceSeat = "collection", true, lane, sourceCard, sourceSeat
-		hint(true)
-		pickerQuery = ""
-		state.filter, state.page = lane, 1
+	comboButton.Activated:Connect(function()
+		selectedTab, replaceSeat, auxView, comboOnly = "collection", nil, nil, true
+		selections.collection = newFilter()
 		layoutBody()
-		paintChips()
-		rebuildGrid()
 		gridScroll.CanvasPosition = Vector2.zero
-	end
-
-	-- 함대의 선택한 열만 가로로 넘긴다. 카드 원화 클릭은 공통 상세를 연다.
-	local laneScrollX = {}
-	local lastLaneTab
-	rebuildDeckList = function()
-		table.clear(laneTargets)
-		local previous = deckScroll:FindFirstChild("FormationLane")
-		local oldStrip = previous and previous:FindFirstChild("FormationCardStrip")
-		if oldStrip and lastLaneTab then laneScrollX[lastLaneTab] = oldStrip.CanvasPosition.X end
-		if previous then previous:Destroy() end
-		local lane = formationLane
-		lastLaneTab = lane
-		local oldX = laneScrollX[lane] or 0
-		local name = ""
-		for _, group in FORMATION do
-			local active = group[1] == lane
-			local tab = balLabels[group[1]]
-			tab.BackgroundColor3 = if active then (ROW_COLOR[group[1]] or BINDING) else PANEL2
-			local art = tab:FindFirstChild("FormationTabArt")
-			local tabId = ctx.AssetIds[if active then "CardArt/ui_frame_tab_on" else "CardArt/ui_frame_tab_off"]
-			if tabId then
-				if not art then
-					art = Instance.new("ImageLabel")
-					art.Name = "FormationTabArt"
-					art.BackgroundTransparency = 1
-					art.Size = UDim2.fromScale(1, 1)
-					art.ZIndex = tab.ZIndex + 1
-					art.Parent = tab
+		renderCollection()
+	end)
+	local function rebuildDeckList()
+		targetVersion += 1
+		table.clear(deckTargets)
+		table.clear(deckTiles)
+		local old = deckStrip.CanvasPosition
+		for _, child in deckStrip:GetChildren() do if child:IsA("Frame") then child:Destroy() end end
+		local book = ctx.getBook()
+		local ordered = wantIds()
+		if replaceSeat and not ordered[replaceSeat] then replaceSeat = nil end
+		addCaption.Text = if replaceSeat then "선택 해제" else "덱에 추가"
+		poolHeading.Text = if replaceSeat then "교체할 카드" else "보유 카드"
+		for seat, id in ordered do
+			local d = CB.def(id)
+			if d then
+				local artId = ctx.AssetIds[ctx.artKey(d)]
+				local tile, face, image = createPaintedTile(deckStrip, d.name, artId, BC.cardRegionPrefix(id),
+					book.tier[id] or 1, CardTheme.displayedPower(BC, book, id, d), nil)
+				tile.LayoutOrder = seat
+				table.insert(deckTiles, tile)
+				table.insert(deckTargets, { seat = seat, widget = face })
+				if replaceSeat == seat then
+					local border = face:FindFirstChildOfClass("UIStroke")
+					if border then border.Color, border.Thickness = Color3.fromRGB(160, 218, 169), 3 end
 				end
-				art.Image = "rbxassetid://" .. tostring(tabId)
-				art.Visible = true
-			elseif art then
-				art.Visible = false
-			end
-			local power, savedPower = cur.power[group[1]], cur.savedPower[group[1]]
-			local label = tab:FindFirstChild("FormationTabLabel")
-			label.Size = UDim2.new(1, -8, 1, if power ~= nil then -9 else 0)
-			label.Text = tab.Text
-			if power ~= nil then
-				local maximum = math.max(1, cur.power.melee, cur.power.ranged, cur.savedPower.melee, cur.savedPower.ranged)
-				for i, value in { savedPower, power } do
-					local trackName = if i == 1 then "SavedDeckPower" else "EditedDeckPower"
-					local track = tab:FindFirstChild(trackName)
-					if not track then
-						track = Instance.new("Frame")
-						track.Name = trackName
-						track.Position = UDim2.new(0, 6, 1, -12 + (i - 1) * 5)
-						track.Size = UDim2.new(1, -12, 0, 4)
-						track.BackgroundColor3 = Color3.fromRGB(65, 59, 52)
-						track.BorderSizePixel = 0
-						track.ZIndex = tab.ZIndex + 2
-						track.Parent = tab
-						local fill = Instance.new("Frame")
-						fill.Name = "Fill"
-						fill.BorderSizePixel = 0
-						fill.ZIndex = track.ZIndex + 1
-						fill.Parent = track
-					end
-					track.Fill.Size = UDim2.fromScale(math.clamp(value / maximum, 0, 1), 1)
-					track.Fill.BackgroundColor3 = if i == 1 then BINDING else (if power < savedPower then REMOVE else ADD)
-				end
-			end
-			if active then name = group[2] end
-		end
-		addLaneBtn.Text = "＋ " .. name .. " 카드 추가"
-		local list = {}
-		for seat, id in wantIds() do
-			if laneOf(id) == lane then
-				table.insert(list, { id = id, card = CB.def(id), seat = seat })
+				editorDrag.bind(face, { seat = seat, id = id }, image.Image)
+				face.Activated:Connect(function()
+					if editorDrag.suppresses(face) then return end
+					Sfx.play("sfx_ui_select", 0.5, 1, "sfx_click")
+					Gallery.showDetail(ctx.galleryCtx, id, false, { quick = true, extra = {
+						{ label = if replaceSeat == seat then "교체 취소" else "교체할 카드 선택", color = ADD, run = function()
+							replaceSeat = if replaceSeat == seat then nil else seat
+							gridScroll.CanvasPosition = Vector2.zero
+							refresh(false)
+						end },
+					} })
+				end)
 			end
 		end
-
-		local panel = Instance.new("Frame")
-		panel.Name = "FormationLane"
-		panel:SetAttribute("Lane", lane)
-		panel.BackgroundTransparency = 1
-		panel.Size = UDim2.fromScale(1, 1)
-		panel.Parent = deckScroll
-		-- The existing artwork borders only the card viewport, not the selector or add action.
-		local frame = Instance.new("ImageLabel")
-		frame.Name = "FormationPanel"
-		frame.BackgroundTransparency = 1
-		frame.ZIndex = 1
-		frame.Image = if formationPanelId then "rbxassetid://" .. tostring(formationPanelId) else ""
-		frame.Parent = panel
-		local strip = Instance.new("ScrollingFrame")
-		strip.Name = "FormationCardStrip"
-		strip.ZIndex = 2
-		strip.BackgroundTransparency = 1
-		strip.BorderSizePixel = 0
-		strip.ScrollingDirection = Enum.ScrollingDirection.X
-		strip.Position = UDim2.fromOffset(2, 0)
-		strip.Size = UDim2.new(1, -4, 1, -58)
-		strip.ScrollBarThickness = 5
-		strip.Parent = panel
-		local trackId = ctx.AssetIds["CardArt/ui_formation_scroll_track"]
-		local thumbId = ctx.AssetIds["CardArt/ui_formation_scroll_thumb"]
-		local track = Instance.new("ImageLabel")
-		track.BackgroundTransparency = 1
-		track.Size = UDim2.new(1, -8, 0, 8)
-		track.Position = UDim2.new(0, 7, 1, -7)
-		track.Image = if trackId then "rbxassetid://" .. tostring(trackId) else ""
-		track.Visible = false
-		track.Parent = panel
-		local thumb = Instance.new("ImageLabel")
-		thumb.BackgroundTransparency = 1
-		thumb.Image = if thumbId then "rbxassetid://" .. tostring(thumbId) else ""
-		thumb.ZIndex = 2
-		thumb.Parent = track
-		if trackId and thumbId then strip.ScrollBarThickness = 0 end
-		local function updateScroll()
-			local content, visible = strip.AbsoluteCanvasSize.X, strip.AbsoluteWindowSize.X
-			local travel = content - visible
-			track.Visible = trackId ~= nil and thumbId ~= nil and travel > 0 and visible > 0
-			if not track.Visible then return end
-			local ratio = math.clamp(visible / content, 0.08, 1)
-			thumb.Size = UDim2.fromScale(ratio, 1)
-			thumb.Position = UDim2.fromScale(math.clamp(strip.CanvasPosition.X / travel, 0, 1) * (1 - ratio), 0)
-		end
-		strip:GetPropertyChangedSignal("CanvasPosition"):Connect(updateScroll)
-		strip:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(updateScroll)
-		strip:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(updateScroll)
-
-		local cards = {}
-		for index, e in list do
-			local tile = button(strip, "", PANEL2, 14, nil)
-			tile.Activated:Connect(function()
-				if editorDrag.suppresses(tile) then return end
-				Sfx.play("sfx_ui_select", 0.5, 1, "sfx_click")
-				Gallery.showDetail(ctx.galleryCtx, e.id, false, { extra = {
-					{ label = "같은 열 카드로 교체", color = ADD, run = function() openPicker(lane, e.id, e.seat) end },
-				} })
-			end)
-			cards[index] = tile
-			local artId = ctx.AssetIds[ctx.artKey(e.card)]
-			local image = Instance.new("ImageLabel")
-			image.BackgroundTransparency = 1
-			image.Position = UDim2.fromScale(0.04, 0.03)
-			image.Size = UDim2.fromScale(0.92, 0.78)
-			local fallback = ctx.AssetIds["CardArt/ui_card_back_decks"] or ctx.AssetIds["CardArt/battle_card_back"]
-			image.Image = if artId or fallback then "rbxassetid://" .. tostring(artId or fallback) else ""
-			image.ScaleType = if CardTheme.useApertureCrop(e.id) then Enum.ScaleType.Crop else Enum.ScaleType.Fit
-			image.Parent = tile
-			if not artId then
-				local pending = text(image, "원화 준비 중", 12, INK, true)
-				pending.Size = UDim2.fromScale(1, 1)
-				pending.ZIndex = 4
-			end
-			editorDrag.bind(tile, { id = e.id, seat = e.seat }, image.Image)
-			table.insert(laneTargets, { seat = e.seat, widget = tile })
-			local tier = ctx.getBook().tier[e.id] or 1
-			local tierRim = CardTheme.applyTierFrame(tile, ctx.AssetIds, tier, 2)
-			local edge = tile:FindFirstChildOfClass("UIStroke")
-			if edge then
-				edge.Color = TIER_COLOR[tier]
-				edge.Thickness = if tier == 3 then 2.5 else 1.5
-			end
-			local prefix = BC.cardRegionPrefix(e.id)
-			local collectionFrame = prefix and CardTheme.collectionFrames[prefix]
-			local fieldFrame = prefix and REGION_FRAME[prefix]
-			local frameId = (collectionFrame and ctx.AssetIds[collectionFrame])
-				or (fieldFrame and ctx.AssetIds[fieldFrame]) or ctx.AssetIds["CardArt/ui_frame_card"]
-			if frameId then
-				local frame = Instance.new("ImageLabel")
-				frame.BackgroundTransparency = 1
-				local inset = if tierRim then 0.018 else 0
-				frame.Position = UDim2.fromScale(inset, inset)
-				frame.Size = UDim2.fromScale(1 - inset * 2, 1 - inset * 2)
-				frame.Image = "rbxassetid://" .. tostring(frameId)
-				frame.ZIndex = 3
-				frame.Parent = tile
-			end
-			local caption = text(tile, e.card.name, 16, INK, true)
-			caption.Position = UDim2.fromScale(0.04, 0.79)
-			caption.Size = UDim2.fromScale(0.92, 0.105)
-			caption.TextScaled = true
-			caption.ZIndex = 4
-			local line = text(tile, CardTheme.cardLine(e.card, lane, e.card.power), 12, CardTheme.cream, true)
-			line.Position = UDim2.fromScale(0.04, 0.90)
-			line.Size = UDim2.fromScale(0.92, 0.085)
-			line.TextScaled = true
-			line.ZIndex = 4
-		end
-		if #list == 0 then
-			local empty = text(strip, "편성 카드 없음", 14, INK, true)
-			empty.Size = UDim2.fromScale(1, 1)
-		end
-		frame.Position = UDim2.fromOffset(1, 0)
-		frame.Size = UDim2.new(1, -2, 1, 0)
-		strip.Position = UDim2.fromOffset(5, 4)
-		strip.Size = UDim2.new(1, -10, 1, -13)
-		track.ZIndex = 3
-		track.Size = UDim2.new(1, -14, 0, 5)
-		local function layoutStrip()
-			local height = math.max(1, math.min(300, strip.AbsoluteSize.Y - 6))
-			local width = math.max(1, math.floor(height * CardTheme.cardRatio))
-			for index, tile in cards do
-				tile.Position = UDim2.fromOffset((index - 1) * (width + 7) + 2, 2)
-				tile.Size = UDim2.fromOffset(width, height)
-			end
-			strip.CanvasSize = UDim2.fromOffset(#cards * (width + 7), 0)
-			updateScroll()
-		end
-		strip:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutStrip)
-		layoutStrip()
-		strip.CanvasPosition = Vector2.new(oldX, 0)
+		table.insert(deckTargets, { widget = freeSlot })
+		layoutDeckCards()
+		deckStrip.CanvasPosition = old
 	end
+	freeSlot.Activated:Connect(function()
+		if replaceSeat then
+			replaceSeat = nil
+			refresh(false)
+		end
+		gridScroll.CanvasPosition = Vector2.zero
+		statusLine.Text = "보유 카드에서 추가할 카드를 선택하세요."
+		statusLine.TextColor3 = GOLD
+	end)
 
 	-- 전체 다시 그리기. keepGrid=true 면 격자는 그대로 두고 숫자·덱만 갱신한다 (스크롤 위치 보존)
 	refresh = function(keepGrid)
@@ -1993,20 +1597,17 @@ function DeckBuilder.build(parent, ctx)
 		end
 		local have, total = 0, 0
 		for _, id in ctx.catalog do
-			total += 1
-			if (book.owned[id] or 0) > 0 then have += 1 end
+			if battleCatalogCard(CB.def(id)) then
+				total += 1
+				if (book.owned[id] or 0) > 0 then have += 1 end
+			end
 		end
-		collect.Text = string.format("수집 %d/%d", have, total)
+		collectionCount.Text = string.format("보유 %d / %d", have, total)
 		local cost, limit = CB.deckCost(ids), CB.provisionLimit(book.faction, book.leader)
-		provFill.Size = UDim2.fromScale(math.clamp(cost / math.max(1, limit), 0, 1), 1)
-		provFill.BackgroundColor3 = if cost > limit then Color3.fromRGB(200, 90, 70) else Color3.fromRGB(110, 180, 110)
-		provText.Text = string.format("보급 %d/%d", cost, limit)
-		countPill.Text = string.format("덱 %d/%d", #ids, CB.MAX_DECK)
-		local countOk = #ids >= CB.MIN_DECK and #ids <= CB.MAX_DECK
-		countPill.TextColor3 = if countOk then INK else Color3.fromRGB(255, 184, 137)
-		balLabels.melee.Text = string.format("전열 %d장 · %d점", summary.melee, cur.power.melee)
-		balLabels.ranged.Text = string.format("후열 %d장 · %d점", summary.ranged, cur.power.ranged)
-		balLabels.special.Text = "전술 " .. summary.special .. "/" .. CB.MAX_SPECIALS
+		deckCount.Text = string.format("카드 %d장", #ids)
+		deckSupply.Text = string.format("보급  %d / %d", cost, limit)
+		supplyFill.Size = UDim2.fromScale(math.clamp(cost / math.max(1, limit), 0, 1), 1)
+		supplyFill.BackgroundColor3 = if cost > limit then Color3.fromRGB(200, 90, 70) else Color3.fromRGB(126, 180, 137)
 		comboButton.Visible = summary.comboTotal > 0
 		comboButton.Text = string.format("대표 조합 %d/%d · 카드 보기", summary.combo, summary.comboTotal)
 		comboButton.TextColor3 = if summary.combo == summary.comboTotal then Color3.fromRGB(158, 231, 175) else GOLD
@@ -2016,8 +1617,9 @@ function DeckBuilder.build(parent, ctx)
 
 		saveBtn.BackgroundTransparency = if saveArt then 1 elseif okDeck then 0 else 0.6
 		if saveArt then saveArt.ImageTransparency = if okDeck then 0 else 0.55 end
-		saveBtn.Text = if okDeck and not dirty then "저장됨" else "덱 저장"
+		saveBtn.Text = if okDeck and not dirty then "저장됨" else "편성 저장"
 		saveBtn.Active = okDeck
+		saveBtn.Interactable = okDeck
 		saveBtn.AutoButtonColor = okDeck
 		local view = ctx.getView()
 
@@ -2026,28 +1628,24 @@ function DeckBuilder.build(parent, ctx)
 		if fac and fac.leaders then
 			local curLeader = book.leader or fac.leader
 			local cd = BC.Leaders[curLeader]
-			leaderName.Text = "지도자 · " .. (cd and cd.name or "?")
-			leaderText.Text = string.format("%s%s · 보급 +%d", if cd then (BC.cardAbilitySymbol(cd) or "◆") .. " " else "", cd and cd.text or "", cd and cd.provision or 0)
-			leaderCardName.Text = cd and cd.name or "지도자"
-			leaderFullName.Text = leaderName.Text
-			leaderFullText.Text = leaderText.Text
-			local line = BC.CardLines[curLeader]
-			local spoken = line and line[1]
-			leaderFullQuote.Visible = spoken ~= nil and spoken ~= ""
-			leaderFullQuote.Text = if leaderFullQuote.Visible
-				then "<i>“" .. spoken:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;") .. "”</i>" else ""
-			leaderFullText.Size = UDim2.fromScale(0.90, if leaderFullQuote.Visible then 0.08 else 0.16)
-			-- 등록된 지도자 전신 원화를 절단하지 않고 일반 카드의 70% 그림 영역에 표시한다.
-			local artId = ctx.leaderArtKey and ctx.AssetIds[ctx.leaderArtKey(curLeader)] or ctx.AssetIds["CardArt/leader_" .. curLeader]
+			factionName.Text = fac.name
+			leaderName.Text = cd and cd.name or "지도자"
+			local artKey = (ctx.leaderArtKey and ctx.leaderArtKey(curLeader)) or ("CardArt/leader_" .. curLeader)
+			local artId = ctx.AssetIds[artKey]
 			local coverId = artId or ctx.AssetIds["CardArt/ui_card_back_decks"] or ctx.AssetIds["CardArt/battle_card_back"]
 			deckCover.Image = if coverId then "rbxassetid://" .. tostring(coverId) else ""
-			leaderImage.Image = deckCover.Image
-			leaderFullImage.Image = deckCover.Image
+			if leaderCurrent ~= curLeader or not leaderFace:FindFirstChild("ExactCardArtwork") then
+				for _, layer in leaderFace:GetChildren() do layer:Destroy() end
+				leaderCulture = BC.cardRegionPrefix(fac.roster[1] or "")
+				CardTheme.addOriginalFace(leaderFace, ctx.AssetIds, artId, leaderCulture, nil, nil, 2)
+			end
+			leaderCurrent, leaderInfo = curLeader, cd
 			local label = string.format("%s · %d장 · 기초 %d점", cd and cd.name or "지도자", #saved, cur.savedPower.melee + cur.savedPower.ranged)
 			coverCard.Active = #fac.leaders > 1
 			coverCard.Selectable = coverCard.Active
 			coverName.Text = (if cd then cd.name else "지도자") .. (if coverCard.Active then "\n지도자 변경" else "")
-			deckSummary.Text = if dirty then "저장 전" elseif okDeck then "출항 가능" else "편성 필요"
+			deckSummary.Visible = dirty or not okDeck
+			deckSummary.Text = if dirty then "대결 전 편성 저장" else "편성 확인"
 			deckLabel = label
 			local idx = table.find(fac.leaders, curLeader) or 1
 			cur.leaderStep = function(delta)
@@ -2055,8 +1653,7 @@ function DeckBuilder.build(parent, ctx)
 				Sfx.play("sfx_card_page", 0.5, 1, "sfx_book_turn")
 				ctx.act("CardSetLeader", { id = nxt })
 			end
-			prevLeader.Visible = #fac.leaders > 1
-			nextLeader.Visible = #fac.leaders > 1
+			leaderCycle.Visible = #fac.leaders > 1
 		end
 
 		-- 저장 칸
@@ -2073,11 +1670,11 @@ function DeckBuilder.build(parent, ctx)
 		slotSaveBtn.BackgroundColor3 = if cur.saveMode then Color3.fromRGB(176, 120, 52) else Color3.fromRGB(52, 100, 70)
 		if cur.saveMode then statusLine.Text = "저장할 칸을 누르세요"; statusLine.TextColor3 = GOLD end
 
-		if not keepGrid then rebuildGrid() end
 		rebuildDeckList()
+		if not keepGrid or selectedTab == "deck" then renderCollection() end
 	end
 
-	paintChips()
+	layoutPicker()
 	refresh(false)
 	return { refresh = refresh, root = root }
 end

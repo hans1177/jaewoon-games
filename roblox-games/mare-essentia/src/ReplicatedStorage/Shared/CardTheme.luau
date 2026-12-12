@@ -42,7 +42,133 @@ local function applyTierFrame(parent: GuiObject, ids: any, tier: number?, z: num
 	return true
 end
 
+-- Use registered portrait art and one current power value. Names and owner quantities are outside the artwork.
+local function addOriginalFace(parent: GuiObject, ids: any, artId: number?, prefix: string?, tier: number?, power: number?, z: number)
+	local art = Instance.new("ImageLabel")
+	art.Name = "ExactCardArtwork"
+	art.Size, art.Position = UDim2.fromScale(0.974, 0.976), UDim2.fromScale(0.013, 0.012)
+	art.BackgroundTransparency = 1
+	local fallback = ids["CardArt/ui_card_back_decks"] or ids["CardArt/battle_card_back"]
+	local original = artId or fallback
+	art.Image = if original then "rbxassetid://" .. tostring(original) else ""
+	art.ScaleType = if artId then Enum.ScaleType.Crop else Enum.ScaleType.Fit
+	art.ZIndex, art.Parent = z, parent
+	local hasTier = applyTierFrame(parent, ids, tier, z + 1)
+	local cultures: {[string]: string} = {
+		eu = "europe", ea = "east_asia", me = "middle_east", af = "africa", nw = "new_world", sa = "southeast_asia", lo = "legend",
+	}
+	local culture = prefix and cultures[prefix] or nil
+	local renderPowerFrame = power ~= nil and culture and ids["CardArt/ui_frame_power_" .. culture]
+	local borderId = renderPowerFrame or (culture and ids[if culture == "legend" then "CardArt/ui_frame_legend" else "CardArt/ui_frame_collection_" .. culture])
+		or (culture and ids["CardArt/ui_frame_" .. culture]) or ids["CardArt/ui_frame_card"]
+	local inset = if hasTier then 0.018 else 0
+	if borderId then
+		local frame = Instance.new("ImageLabel")
+		frame.Name = "RegisteredCultureFrame"
+		frame.Size, frame.Position = UDim2.fromScale(1 - inset * 2, 1 - inset * 2), UDim2.fromScale(inset, inset)
+		frame.BackgroundTransparency = 1
+		frame.ScaleType = Enum.ScaleType.Stretch
+		frame.Image = "rbxassetid://" .. tostring(borderId)
+		frame.ZIndex, frame.Parent = z + 2, parent
+	end
+	if power ~= nil then
+		local badge = Instance.new("TextLabel")
+		badge.Name = "CurrentUnitPower"
+		badge.AnchorPoint = Vector2.new(0.5, 0.5)
+		badge.Position = if renderPowerFrame then UDim2.fromScale(0.106 + inset * 0.78, 0.058 + inset * 0.88)
+			else UDim2.fromScale(0.114, 0.074)
+		badge.Size = UDim2.fromScale(if renderPowerFrame then 0.143 else 0.15, if renderPowerFrame then 0.095 else 0.107)
+		badge.BackgroundColor3 = Color3.fromRGB(29, 37, 39)
+		badge.BackgroundTransparency = if renderPowerFrame then 1 else 0
+		badge.BorderSizePixel = 0
+		badge.Font, badge.TextScaled = Enum.Font.Antique, true
+		badge.Text = tostring(power)
+		badge.TextColor3 = Color3.fromRGB(255, 237, 194)
+		badge.TextStrokeColor3, badge.TextStrokeTransparency = Color3.fromRGB(30, 19, 15), 0.33
+		badge.ZIndex, badge.Parent = z + 3, parent
+		if not renderPowerFrame then
+			local round = Instance.new("UICorner")
+			round.CornerRadius, round.Parent = UDim.new(1, 0), badge
+			local line = Instance.new("UIStroke")
+			line.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			line.Color, line.Thickness, line.Parent = Color3.fromRGB(190, 148, 86), 1, badge
+		end
+	end
+	return art
+end
+
+local function displayedPower(bc: any, book: any, id: string, def: any): number?
+	if not def.power or def.special then return nil end
+	local deck = bc.playerDeck(nil, bc.seeded(1), book.faction, { ids = { id }, tier = book.tier, leader = book.leader })
+	local card = deck[1]
+	if not card or not card.power then return nil end
+	return card.power + (if not card.hero then ((book.bonus or {})[card.row] or 0) else 0)
+end
+
+-- Same semantic sprite cells as the existing battle inspection, used with CardBattleInspect.describe.
+local inspectSprite: {[string]: number} = {
+	move = 0, sword = 1, shield = 2, clean = 3, lock = 4, pin = 5, no = 6, pig = 7,
+	returnCard = 8, wait = 9, up = 10, down = 11,
+	chain = 100, draw = 101, recall = 102, fire = 103, weather = 104,
+}
+local timingSprite: {[string]: number} = { hold = 0, turn = 1, react = 2, tactic = 3, manual = 4 }
+local specificGlyph: {[string]: string} = {
+	deploy = "CardArt/ui_card_trigger_deploy", turn = "CardArt/ui_icon_hourglass", wait = "CardArt/ui_icon_hourglass",
+	shield = "CardArt/ui_icon_shield", horn = "CardArt/ui_card_effect_horn", heal = "CardArt/ui_card_effect_heal",
+	steal = "CardArt/ui_card_effect_steal",
+}
+local function addDetailGlyph(parent: GuiObject, ids: any, key: string?, size: number, z: number): GuiObject?
+	if not key then return nil end
+	if key == "target" then
+		local mark = Instance.new("Frame")
+		mark.Name, mark.BackgroundTransparency, mark.Size = "InspectTargetReticle", 1, UDim2.fromOffset(size, size)
+		mark.ZIndex, mark.Parent = z, parent
+		local ring = Instance.new("Frame")
+		ring.AnchorPoint, ring.Position, ring.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.57, 0.57)
+		ring.BackgroundTransparency, ring.ZIndex, ring.Parent = 1, z + 1, mark
+		local corners = Instance.new("UICorner")
+		corners.CornerRadius, corners.Parent = UDim.new(1, 0), ring
+		local outline = Instance.new("UIStroke")
+		outline.Color, outline.Thickness, outline.Parent = Color3.fromRGB(216, 167, 108), 1, ring
+		for _, p in { { 0.5, 0.11, 0.05, 0.23 }, { 0.5, 0.89, 0.05, 0.23 }, { 0.11, 0.5, 0.23, 0.05 }, { 0.89, 0.5, 0.23, 0.05 } } do
+			local tick = Instance.new("Frame")
+			tick.AnchorPoint, tick.Position, tick.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(p[1], p[2]), UDim2.fromScale(p[3], p[4])
+			tick.BorderSizePixel, tick.BackgroundColor3, tick.ZIndex, tick.Parent = 0, outline.Color, z + 1, mark
+		end
+		return mark
+	end
+	local cell: number? = timingSprite[key]
+	local cols, assetId = 5, if cell ~= nil then ids["CardArt/ui_card_trigger_family"] else nil
+	if not assetId then
+		cell = inspectSprite[key]
+		if cell ~= nil then
+			if cell >= 100 then
+				cell, cols, assetId = cell - 100, 3, ids["CardArt/ui_card_tactics_clear"] or ids["CardArt/ui_card_tactics"]
+			else
+				cols, assetId = 4, ids["CardArt/ui_card_symbols_clear"] or ids["CardArt/ui_card_symbols"]
+			end
+		end
+	end
+	if not assetId then
+		cell = nil
+		local idKey = specificGlyph[key]
+		assetId = idKey and ids[idKey]
+	end
+	if not assetId then return nil end
+	local icon = Instance.new("ImageLabel")
+	icon.Name, icon.BackgroundTransparency, icon.ScaleType = "CardRuleGlyph_" .. key, 1, Enum.ScaleType.Fit
+	icon.Size, icon.Image, icon.ZIndex = UDim2.fromOffset(size, size), "rbxassetid://" .. tostring(assetId), z
+	if cell ~= nil then
+		icon.ImageRectSize, icon.ImageRectOffset = Vector2.new(128, 128), Vector2.new((cell % cols) * 128, math.floor(cell / cols) * 128)
+	end
+	icon.Parent = parent
+	return icon
+end
+
 return {
+	addDetailGlyph = addDetailGlyph,
+	addOriginalFace = addOriginalFace,
+	displayedPower = displayedPower,
 	cardLine = cardLine,
 	applyTierFrame = applyTierFrame,
 	collectionColumns = collectionColumns,
