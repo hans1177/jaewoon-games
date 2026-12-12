@@ -1,19 +1,19 @@
 {
-  "runId": "48925594953",
+  "runId": "48927046268",
   "kind": "deep",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "6706b1cbe7cb48a8528cd23ef1837a7f28b9a367",
+  "sourceRevision": "ee915808761e166a4eea58779daa625ab998fad7",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-48925594953",
+    "name": "studio-frames-48927046268",
     "retentionDays": 1,
-    "runId": "48925594953"
+    "runId": "48927046268"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "7d362ca76e01cc5892f8c3e8728e8aa5399be7e2",
+  "mainShaAtArchive": "bfa0caeaa8e43c10b96ba662af8d3dc5d3c04d12",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
@@ -49,7 +49,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "6706b1cbe7cb48a8528cd23ef1837a7f28b9a367",
+    "sourceRevision": "ee915808761e166a4eea58779daa625ab998fad7",
     "exactScript": true,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -278,10 +278,10 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
-        "documentBlob": "9380a6e345fe4200472c1897672e04c14cd852b4",
+        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
         "requirement": "지상 전투 버튼 화면 경계",
         "marker": "FIELD_EXT_TOUCH_LAYOUT_PASS",
-        "status": "CHECK_NOT_RUN",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
         "steps": [
           {
             "step": 261,
@@ -295,10 +295,10 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
-        "documentBlob": "9380a6e345fe4200472c1897672e04c14cd852b4",
+        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
         "requirement": "지상 전투 버튼 좌표 검증",
         "marker": "FIELD_EXT_POINTER_HITBOX_PASS",
-        "status": "CHECK_NOT_RUN",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
         "steps": [
           {
             "step": 264,
@@ -312,10 +312,10 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
-        "documentBlob": "9380a6e345fe4200472c1897672e04c14cd852b4",
+        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
         "requirement": "지상 조사 프롬프트 조건부 검사",
         "marker": "FIELD_SURVEY_RUNTIME_PASS",
-        "status": "CHECK_NOT_RUN",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
         "steps": [
           {
             "step": 246,
@@ -9646,20 +9646,20 @@
     {
       "name": "c00_start-0.jpg",
       "sha256": "dd43637714cda0e4ecfa6fd9f289272261e3e2b3797a7d28096e8b18428a8cc4",
-      "comparison": "CHANGED_BYTES",
+      "comparison": "SAME_BYTES",
       "width": 1311,
       "height": 490,
       "baseline": {
-        "runId": "48924480260",
+        "runId": "48926917388",
         "name": "c00_start-0.jpg",
-        "sha256": "5437a9157ba28f243849cfe4ddbfabbef075291286f51f5d55e7cefec53014bb",
+        "sha256": "dd43637714cda0e4ecfa6fd9f289272261e3e2b3797a7d28096e8b18428a8cc4",
         "width": 1311,
         "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48924480260"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48926917388"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48925594953"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48927046268"
     }
   ],
   "screenshotFrameAudit": {
@@ -9680,5 +9680,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "48924480260"
+  "previousRunId": "48926917388"
 }
