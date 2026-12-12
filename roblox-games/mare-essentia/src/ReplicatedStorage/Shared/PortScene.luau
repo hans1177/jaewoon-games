@@ -1028,7 +1028,11 @@ do
 			local portSlot = scenePortId and string.sub(name, 1, #scenePortId + 1) == scenePortId .. "_"
 			local cultureSlot = not portSlot and string.sub(name, 1, #tostring(currentKey) + 1) == tostring(currentKey) .. "_"
 			if m and kind == "Town" and (portSlot or cultureSlot) then
-				Overrides.avoidOverlap(m)
+				-- 건축 본체는 필지 예약·출입구·주민 동선 확정 뒤 개별 이동하지 않는다.
+				-- 자동 소품 보정은 독립적인 비충돌 장식에만 한정한다.
+				local decorativeSlot = name:match("_lamp[_%d]*$") or name:match("_lantern[_%d]*$")
+					or name:match("_bench[_%d]*$") or name:match("_barrel[_%d]*$") or name:match("_crate[_%d]*$")
+				if solid == false and decorativeSlot then Overrides.avoidOverlap(m) end
 				if cultureSlot and scenePortId then Overrides.regionTint(m, scenePortId) end
 			end
 			return m
@@ -5316,6 +5320,93 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		end
 		return false
 	end
+	-- [후속 산업·학술 시설] 주택을 짓기 전에 기존 필지 예약에서 독립 구획을 확보한다.
+	-- 뒤에서 고정 좌표로 겹쳐 짓던 시설도 동일한 도로·광장·왕궁·랜드마크·주거 규칙을 사용한다.
+	do
+		local plots = { tech = {}, industry = {} }
+		info.lateBuildingPlots = plots
+		local techModels = { crop_rotation = true, guild_accounting = true, navigation_charts = true,
+			public_schools = true, glassmaking = true, quarantine = true, merchant_banking = true,
+			steam_pumping = true, scientific_farming = true, civic_hospitals = true,
+			industrial_metallurgy = true, international_banking = true }
+		local techCount, seenTech, industryCount = 0, 0, 0
+		local rows = info.sim and info.sim.technology and info.sim.technology.rows or {}
+		for index = #rows, 1, -1 do
+			local row = rows[index]
+			if row.status == "adopted" and (techModels[row.id] or row.id == "dry_dock") then
+				if seenTech >= 8 then break end
+				seenTech += 1
+				if row.id ~= "dry_dock" then techCount += 1 end
+			end
+		end
+		for _, industry in ipairs(info.sim and info.sim.industries or {}) do
+			if (tonumber(industry.stage) or 0) >= 2 then industryCount += 1 end
+		end
+		industryCount = math.min(industryCount, if game:GetService("UserInputService").TouchEnabled then 3 else 6)
+		local expansionRows = {}
+		local expansionRoads = {}
+		local extensionStart = math.max(448, laneCenters[pairsN] + laneWidth + 18)
+		for _, group in { { "tech", techCount, 29 }, { "industry", industryCount, 25 } } do
+			for index = 1, group[2] do
+				local half = group[3]
+				local found
+				-- 외곽의 기존 지면 안에서만 선택한다. 같은 시드·단계는 같은 후보 순서를 유지한다.
+				for _, z in { -192, 192, -260, 260, -330, 330, -398, 398 } do
+					if found then break end
+					for _, x in { -92, -158, -224, -290, -356, -422 } do
+						if x - half < -475 or math.abs(z) + half > 440 or onStreet(x, half) then continue end
+						local road = false
+						for _, lane in laneCenters do
+							if math.abs(math.abs(z) - lane) < half + laneWidth * 0.5 + 2 then road = true; break end
+						end
+						if not road and not reserved(x, z, half, half) then
+							found = Vector3.new(x, 0, z)
+							table.insert(placedLots, { X = x, Z = z, H = half, HX = half, HZ = half, kind = group[1] })
+							break
+						end
+					end
+				end
+				-- 기존 구역에 빈 필지가 없으면 북·남쪽 확장 블록을 순서대로 연다.
+				-- 최대 14개 기존 표시 예산은 2개 행 × 2개 방향 × 4필지 안에 들어간다.
+				if not found then
+					for ring = 1, 2 do
+						if found then break end
+						for _, side in { -1, 1 } do
+							if found then break end
+							local roadZ = extensionStart + (ring - 1) * 80
+							local z = side * (roadZ + 38)
+							for _, x in { -58, -132, -292, -366 } do
+								if reserved(x, z, half, half) then continue end
+								found = Vector3.new(x, 0, z)
+								table.insert(placedLots, { X = x, Z = z, H = half, HX = half, HZ = half, kind = group[1] })
+								local rowKey = tostring(side) .. ":" .. tostring(ring)
+								if not expansionRows[rowKey] then
+									expansionRows[rowKey] = true
+									-- 기존 도로 생성 함수로 확장 블록 전면과 해안 쪽 연결축을 함께 연다.
+									strip(folder, style, -202, side * roadZ, 380, 10)
+									table.insert(placedLots, { X = -202, Z = side * roadZ, H = 5, HX = 190, HZ = 5, kind = "district_access" })
+								end
+								expansionRoads[side] = math.max(expansionRoads[side] or 0, roadZ)
+								plots.expandedHalfZ = math.max(plots.expandedHalfZ or 0, math.abs(z) + half + 12)
+								break
+							end
+						end
+					end
+				end
+				plots[group[1]][index] = found or false
+			end
+		end
+		for _, side in { -1, 1 } do
+			local edge = expansionRoads[side]
+			if edge then
+				local start = laneCenters[pairsN]
+				-- 기존 가장 바깥 골목에서 확장 가로까지 한 축으로 연결한다.
+				strip(folder, style, -12, side * (start + edge) * 0.5, 10, edge - start + 10)
+				table.insert(placedLots, { X = -12, Z = side * (start + edge) * 0.5,
+					H = 5, HX = 5, HZ = (edge - start) * 0.5 + 5, kind = "district_access" })
+			end
+		end
+	end
 	-- [실물경제 마을] 기존 생산·시설 저장값으로 실제 공개형 작업장/실내를 만든다.
 	-- 신규 도형이나 독립 경제를 만들지 않고 승인된 Kenney 건축 메시와 가구만 배치한다.
 	do
@@ -5588,8 +5679,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							end
 							prompt(siteParent, at + Vector3.new(0, 3, face * 7), c[2], "시설 이용", c[8], onFacility)
 							local bounds, ext = siteParent:GetBoundingBox()
-							local hx = math.max(18, math.abs(bounds.Position.X - x) + ext.X * 0.5 + 2)
-							local hz = math.max(18, math.abs(bounds.Position.Z - z) + ext.Z * 0.5 + 2)
+							local hx = math.max(18, math.abs(bounds.Position.X - x) + (math.abs(bounds.RightVector.X) * ext.X
+								+ math.abs(bounds.UpVector.X) * ext.Y + math.abs(bounds.LookVector.X) * ext.Z) * 0.5 + 3)
+							local hz = math.max(18, math.abs(bounds.Position.Z - z) + (math.abs(bounds.RightVector.Z) * ext.X
+								+ math.abs(bounds.UpVector.Z) * ext.Y + math.abs(bounds.LookVector.Z) * ext.Z) * 0.5 + 3)
 							local safe = (if old then not reserved(x, z, hx, hz, old.lot) else not reserved(x, z, hx, hz))
 								and not onStreet(x, hx) and (not live or (math.abs(root.Position.X - x) >= hx + 8 or math.abs(root.Position.Z - z) >= hz + 8))
 							if old and ((not portWorkshop and not portBuilding and visualLevel >= 3 and not roof)
@@ -5598,7 +5691,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								local params = OverlapParams.new()
 								params.FilterType = Enum.RaycastFilterType.Include
 								params.FilterDescendantsInstances = { folder }
-								for _, hit in workspace:GetPartBoundsInBox(CFrame.new(x, 5, z), Vector3.new(hx * 2, 9, hz * 2), params) do
+								for _, hit in workspace:GetPartBoundsInBox(CFrame.new(x, bounds.Position.Y, z), Vector3.new(hx * 2, math.max(9, ext.Y + 6), hz * 2), params) do
 									local own = false
 									if old then
 										for _, node in old.nodes do
@@ -6013,8 +6106,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								local params = OverlapParams.new()
 								params.FilterType = Enum.RaycastFilterType.Include
 								params.FilterDescendantsInstances = { folder }
-								for _, hit in workspace:GetPartBoundsInBox(CFrame.new(at.X, 5, at.Z),
-									Vector3.new(actualHalfX * 2, 9, actualHalfZ * 2), params) do
+								for _, hit in workspace:GetPartBoundsInBox(CFrame.new(at.X, bounds.Position.Y, at.Z),
+									Vector3.new(actualHalfX * 2, math.max(9, dimensions.Y + 4), actualHalfZ * 2), params) do
 									if hit.CanCollide and hit.Transparency < 0.9 and hit.Size.Y > 1
 										and hit.Name ~= "Ground" and hit.Name ~= "TownFloor" and not hit:GetAttribute("RoadStrip") then
 										chosenShift = nil; break
@@ -6648,6 +6741,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		local townLeft = if isRoyalCity then -635 else math.min(-475, X_END - 32)
 		local townRight = 35 -- 기존 항구 해안선과 접한 동쪽 가장자리를 유지한다.
 		local townHalfZ = math.min(360 + lvl * 80 + 14, math.max(442, outerEdgeZ + 52))
+		-- 새로 확보한 외곽 시설과 연결 도로가 실제 지면 밖으로 잘리지 않게 한다.
+		townHalfZ = math.max(townHalfZ, info.lateBuildingPlots and info.lateBuildingPlots.expandedHalfZ or 0)
 		local fullLeft, fullHalfZ = townLeft, townHalfZ
 		local clippedRoads = {}
 		-- [빈 땅 줄이기 · 2026-11-28 오너: "이스탄불 등 넓은 맨땅에 집이 띄엄띄엄"]
@@ -7483,8 +7578,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				end
 				if body then
 					local bounds, ext = staged:GetBoundingBox()
-					local hx = math.max(27, math.abs(bounds.Position.X - chosen.X) + ext.X * 0.5 + 2)
-					local hz = math.max(27, math.abs(bounds.Position.Z - chosen.Z) + ext.Z * 0.5 + 2)
+					local hx = math.max(27, math.abs(bounds.Position.X - chosen.X) + (math.abs(bounds.RightVector.X) * ext.X
+						+ math.abs(bounds.UpVector.X) * ext.Y + math.abs(bounds.LookVector.X) * ext.Z) * 0.5 + 3)
+					local hz = math.max(27, math.abs(bounds.Position.Z - chosen.Z) + (math.abs(bounds.RightVector.Z) * ext.X
+						+ math.abs(bounds.UpVector.Z) * ext.Y + math.abs(bounds.LookVector.Z) * ext.Z) * 0.5 + 3)
 					-- [실측 재탐색] 처음 선택한 위치에 지붕·별채가 걸려도 나머지 항구 후보를 모두 재검사한다.
 					-- 건물은 한 번만 생성하고 임시 모델만 이동해 비용 증가 없이 안전한 곳을 찾는다.
 					local safeSite
@@ -8787,7 +8884,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	-- 7) 외곽: 도시의 실제 발전 구획 바깥으로 성벽과 숲을 이동한다.
 	-- 예전 -204, ±150 고정 성벽이 확장 도로·주택을 가로막던 문제를 직접 수정한다.
 	local wallStep = if lvl >= 4 then 20 else 16
-	local WZ = math.ceil((LANE_BASE + math.abs(laneOffset) + pairsN * laneL + 55) / wallStep) * wallStep
+	local WZ = math.ceil(math.max(LANE_BASE + math.abs(laneOffset) + pairsN * laneL + 55,
+		(info.lateBuildingPlots and info.lateBuildingPlots.expandedHalfZ or 0)) / wallStep) * wallStep
 	local WX = math.floor(math.min(X_END - 58, if isRoyalCity then -615 else -470) / wallStep) * wallStep
 	local walled = lvl >= 3
 	local wallSize = wallStep + 0.4
@@ -9471,6 +9569,21 @@ function PortScene.build(info, onFacility)
 	end
 	-- [이동·농촌 안전 범위] 바다의 충돌벽과 농촌 안전망은 기존 좌표를 유지하고, 실제 보이는 마을 땅만 따로 축소한다.
 	local CITY_LIMIT_Z = 360 + sceneLevel * 80
+	-- 발전 시설의 최대 기존 표시 수를 수용할 수 있는 안전 경계를 먼저 확보한다.
+	-- 실제 마을 지면은 배치가 필요한 만큼만 densify에서 확장한다.
+	do
+		local sim = info.sim
+		local needsDistrict = false
+		for _, node in ipairs(sim and sim.technology and sim.technology.rows or {}) do
+			if node.status == "adopted" and node.id ~= "dry_dock" then needsDistrict = true; break end
+		end
+		if not needsDistrict then
+			for _, industry in ipairs(sim and sim.industries or {}) do
+				if (tonumber(industry.stage) or 0) >= 2 then needsDistrict = true; break end
+			end
+		end
+		if needsDistrict then CITY_LIMIT_Z = math.max(CITY_LIMIT_Z, 650) end
+	end
 	currentKey = styleKeyOf(style)
 	currentYear = year
 	local fac = {}
@@ -12872,16 +12985,20 @@ function PortScene.build(info, onFacility)
 			industrial_metallurgy = { "Town", "watermill", 28 },
 			international_banking = { "Town", "house", 24 },
 		}
-		local shown = 0
+		local shown, reservedTech = 0, 0
 		for idx = #techRows, 1, -1 do
 			local node = techRows[idx]
 			if node.status == "adopted" and models[node.id] and shown < 8 then
 				local model = models[node.id]
-				local col = shown % 4
-				local row = math.floor(shown / 4)
-				local at = Vector3.new(-232 - row * 31, 0, -111 + col * 74)
-				-- 건선거는 기존 부둣가 바깥에 놓고, 다른 기술은 서쪽 산업지구에서 발전시킨다.
-				if node.id == "dry_dock" then at = Vector3.new(72, 0, -137) end
+				local at
+				if node.id == "dry_dock" then
+					-- 건선거는 기존 부두 전용 자리 유지.
+					at = Vector3.new(72, 0, -137)
+				else
+					reservedTech += 1
+					at = info.lateBuildingPlots and info.lateBuildingPlots.tech[reservedTech]
+					if not at then shown += 1; continue end
+				end
 				local body
 				if node.id == "civic_hospitals" and culture == REGION[info.portId] and sceneLevel >= 3 then
 					-- 기존 의료 기술 필지에서 4단계 대병원을 우선하고, 없으면 3단계 의원을 유지한다.
@@ -12932,8 +13049,8 @@ function PortScene.build(info, onFacility)
 	for _, industry in ipairs((info.sim and info.sim.industries) or {}) do
 		if (tonumber(industry.stage) or 0) >= 2 and industryLot < industryBudget then
 			industryLot += 1
-			local row, col = math.floor((industryLot - 1) / 4), (industryLot - 1) % 4
-			local at = Vector3.new(-175 + col * 35, 0, -280 - row * 40)
+			local at = info.lateBuildingPlots and info.lateBuildingPlots.industry[industryLot]
+			if not at then continue end
 			local materialClass = Chains.ClassOf[industry.source]
 			local brand = Chains.BrandById[industry.id]
 			local recipe = brand and Chains.ById[brand.recipe]
