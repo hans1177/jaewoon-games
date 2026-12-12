@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
+import {readRecoveredMareAudio} from './mare-audio-recovery-evidence.mjs';
 import {introspectRobloxApiKey} from './company-roblox-dedicated-experience.mjs';
 
 const dir='roblox-games/mare-essentia/audio';
@@ -16,6 +17,7 @@ const idsPath='roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AudioIds.
 // [실제 게시 게임 고정] 이전 초기 테스트 Universe가 아니라 기존 canonical 게시 Universe에만 오디오 사용 권한을 준다.
 const universeId=process.env.MARE_UNIVERSE_ID||'10775310508';
 if(universeId!=='10775310508')throw Error('AUDIO_UNIVERSE_MUST_MATCH_MARE_LIVE');
+const recovered=readRecoveredMareAudio(dir,meta.tracks,preservedReceipts,universeId);
 if(meta.source!=='OWNER_REQUESTED_ORIGINAL_SYNTH_SCORE'||meta.license!=='OWNER_CREATED_AUDIO')throw Error('AUDIO_PROVENANCE_INVALID');
 // [제재 음원] 삭제된 자산은 기존 등록 작업으로 복구하거나 재등록하지 않는다.
 if(meta.tracks.some(t=>t.name==='music_region_w_africa'||t.file==='out/music_region_w_africa.ogg')
@@ -194,7 +196,7 @@ function prepareVerifiedCC0(track){
 
 // API 키 없이 원본 권리/해시/파생 음원의 디코더까지 검사하는 수동 검증 모드.
 if(process.env.AUDIO_CC0_PREFLIGHT==='1'){
-  const tracks=meta.tracks.filter(t=>t.license==='CC0-1.0');
+  const tracks=meta.tracks.filter(t=>t.license==='CC0-1.0'&&!recovered.has(t.name));
   let passed=0,unavailable=0;
   for(const t of tracks){
     try{
@@ -277,6 +279,11 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let failures=0;
 
 for(const t of meta.tracks){
+  // These IDs were already registered and granted; never create a duplicate for archival recovery.
+  if(recovered.has(t.name)){
+    console.log('AUDIO_REGISTERED_ARCHIVE_PENDING '+t.name+'='+recovered.get(t.name));
+    continue;
+  }
   try{
     const provenance=t.license==='CC0-1.0'?prepareVerifiedCC0(t):null;
     let bytes=fs.readFileSync(dir+'/'+t.file);
@@ -376,9 +383,9 @@ for(const t of meta.tracks){
     }
   }
 }
-const lines=meta.tracks.filter(t=>receipts[t.name]?.granted===true&&receipts[t.name]?.grantedUniverseId===universeId
-  &&/^[1-9]\d*$/.test(String(receipts[t.name]?.assetId||'')))
-  .map(t=>' '+t.name+'="rbxassetid://'+receipts[t.name].assetId+'",');
+const lines=meta.tracks.filter(t=>(receipts[t.name]?.granted===true&&receipts[t.name]?.grantedUniverseId===universeId
+  &&/^[1-9]\d*$/.test(String(receipts[t.name]?.assetId||'')))||recovered.has(t.name))
+  .map(t=>' '+t.name+'="rbxassetid://'+(receipts[t.name]?.assetId||recovered.get(t.name))+'",');
 fs.writeFileSync(idsPath,
   '-- 업로드 워크플로(mare-audio-upload)가 기록한 음악·효과음 ID. 등록과 권한 승인이 끝난 것만 들어간다. 없으면 소리 없이 지나간다.\nreturn {\n'+lines.join('\n')+'\n}\n');
 console.log('AUDIO_IDS_WRITTEN count='+lines.length+' live_universe='+universeId+' failures='+failures);

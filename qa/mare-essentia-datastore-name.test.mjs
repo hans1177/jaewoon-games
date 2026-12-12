@@ -923,7 +923,7 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
     'group.Volume = 1',
     'local broken: { [string]: number } = {}',
     'broken[name] = os.clock() + 20',
-    'task.delay(math.max(34, s.TimeLength + 1)',
+    'cleanupTimeout = task.delay(math.max(34, s.TimeLength / math.max(0.1, s.PlaybackSpeed) + 2)',
     's.Ended:Once(',
     'if currentName == name and currentMusic and currentMusic.Parent',
     'currentName = nil', 'Sfx.music(name)',
@@ -933,12 +933,13 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
     's.Loaded:Once(function()',
     'group:SetAttribute("AudioLastFailed", name)',
     'group:SetAttribute("AudioLastLoaded", name)',
-    'if s.Parent and sfxOn and not s.Playing then s:Play() end',
+    'if expired or not sfxOn then s:Destroy(); return end',
+    'lateTimeout = task.delay(0.8, function()',
     'if s.Parent and ambientKey == key and not s.Playing then s:Play() end',
   ]) assert.ok(audio.includes(snippet),'음향 복원 경로 누락: '+snippet);
   // [첫 모바일 터치] 지연 효과음을 12초에 잘라버리지 않고, 로딩 중인 복제본만 제한한다.
   assert.match(audio,/local loadingEffects = \{\}/,'미로딩 효과음 관리 누락');
-  assert.ok(audio.includes('if waiting and waiting.Parent and not waiting.IsLoaded then return end'),'미로딩 효과음 중복 생성 방지 누락');
+  assert.match(audio,/if waiting and waiting\.Parent and not waiting\.IsLoaded then[\s\S]*?if backup and backup ~= name then Sfx\.play\(backup, volume, speed, false\) end\s+return\s+end/,'미로딩 중에는 원본 객체를 중복 생성하지 않는다');
   assert.ok(audio.includes('if loadingEffects[name] == s then loadingEffects[name] = nil end'),'효과음 종료·로딩 후 상태 해제 누락');
   assert.doesNotMatch(audio,/task\.delay\(math\.max\(12, s\.TimeLength \+ 1\)/,'모바일 첫 효과음 12초 조기 삭제 금지');
   // 12초 로딩 실패 → 20초 유예 중 22초 재요청이 버려져 영구 무음이 되던 문제 방지.
@@ -969,8 +970,33 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
   // 오너가 제거를 요청한 제재 음원만 제외하고 나머지 99종을 모두 검증한다.
   const activeTracks=JSON.parse(readText('roblox-games/mare-essentia/audio/manifest.json')).tracks;
   assert.ok(Object.keys(receipts).length >= 99,'제재 음원 제외 기존 오디오 99종 영수증 보존');
-  // 신규 등록 대기곡은 실제 승인 영수증 및 ID가 생기기 전까지 활성 등록으로 간주하지 않는다.
-  const pendingTracks=activeTracks.filter(track=>!Object.hasOwn(receipts,track.name));
+  // 최초 OGG 보존은 아직 복구되지 않았지만 Roblox 업로드와 대상 권한이 확인된 복구 기록만 별도로 인정한다.
+  const recovered=JSON.parse(readText('roblox-games/mare-essentia/audio/recovered-live-ids.json'));
+  assert.equal(recovered.status,'ROBLOX_ID_AND_GAME_PERMISSION_VERIFIED_ORIGINAL_UPLOAD_BINARY_NOT_RECOVERED');
+  assert.equal(recovered.runId,48922977536);
+  assert.equal(recovered.jobId,150466435464);
+  const recoveredNames=new Set();
+  const recoveredIds=new Set();
+  for(const row of recovered.records){
+    const track=activeTracks.find(t=>t.name===row.name);
+    assert.ok(track?.registeredAssetRecovery,'원래 등록 실행과 연결하지 않은 후보 ID 차단');
+    assert.equal(track.registeredAssetRecovery.runId,recovered.runId);
+    assert.equal(track.registeredAssetRecovery.assetId,row.assetId);
+    assert.equal(track.license,'CC0-1.0');
+    assert.match(row.sourceSha256,/^[a-f0-9]{64}$/);
+    assert.equal(track.sourceSha256,row.sourceSha256);
+    assert.equal(track.sourceUrl,row.sourceUrl);
+    assert.equal(row.assetType,'Audio');
+    assert.equal(row.grantedUniverseId,'10775310508');
+    assert.match(row.assetId,/^[1-9][0-9]*$/);
+    assert.ok(!recoveredNames.has(row.name) && !recoveredIds.has(row.assetId),'복구 기록 중복 차단');
+    assert.ok(!Object.hasOwn(receipts,row.name) || receipts[row.name].assetId===row.assetId,'기존 등록 ID와 충돌 차단');
+    assert.ok(audioIds.includes(row.name+'="rbxassetid://'+row.assetId+'"'),'검증된 복구 ID 일치');
+    recoveredNames.add(row.name);
+    recoveredIds.add(row.assetId);
+  }
+  // 실제 승인 기록을 찾지 못한 트랙은 계속 연결을 금지한다.
+  const pendingTracks=activeTracks.filter(track=>!Object.hasOwn(receipts,track.name) && !recoveredNames.has(track.name));
   for(const track of pendingTracks){
     assert.match(track.name,/^music_(?:nation|market_nation|market_region)_[a-z_]+$/);
     assert.equal(track.status,'PENDING_UPLOAD_AND_NATIVE_RUNTIME_QA');
@@ -5092,7 +5118,9 @@ test('Mare limits only distant idle and chase joint sampling under frame pressur
   assert.ok(moveWrite>=0 && moveWrite<loop.indexOf('local constrainedVisual'));
   assert.match(loop,/if targetRot ~= rot then\s+rot = rot:Lerp\(/);
   assert.match(loop,/local nextPivot = CFrame\.new\(nextPos\) \* rot\s+if nextPivot ~= pv then\s+e\.model:PivotTo\(nextPivot\)/);
-  assert.ok(loop.includes('e.model:PivotTo(e.model:GetPivot() + lunge)'));
+  const attackGround = loop.indexOf('local floor = FieldScene.enemyDriveGround(');
+  assert.ok(attackGround>=0 && attackGround<moveWrite,'타격 전진은 지면 검사 후 본체 이동에서 한 번만 반영');
+  assert.doesNotMatch(visual,/e\.model:PivotTo\(/,'관절 샘플러는 타격 위치를 중복 이동하지 않는다');
   assert.ok(loop.includes('e.model:PivotTo(e.model:GetPivot() + e.kbVel'));
   for(const token of ['not e.boss','e.ac.state == "idle" or e.ac.state == "chase"','e.hurtAt','e.knockUntil','e.riseUntil','e.guardUntil','e.parryUntil','e.dodgeUntil','not farVisual or visualChanged','math.min(0.15','e.visualElapsed = 0']) assert.ok(visual.includes(token),token);
   assert.ok(loop.includes('FM.actor(e.fm, st, ph, visualDt, e.boss'));
