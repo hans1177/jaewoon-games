@@ -25,7 +25,7 @@ return function(D, S)
 		end
 	end
 
-	-- 상태에 수집책이 없으면 만든다 (처음 쓸 때 문화권 기본 덱을 그대로 가진다)
+	-- 열람 시 빈 수집책만 만든다. 소장 획득·과거 미수령 선택은 별도 서버 액션이다.
 	function C.get(state)
 		if not state.cardbook then
 			state.cardbook = CB.new(D.BoardingCards.factionOf(state.nationId))
@@ -39,11 +39,6 @@ return function(D, S)
 				local lv = state.codexLevel and state.codexLevel[id] or 0
 				book.tier[id] = if lv >= 3 then 3 elseif lv >= 2 then 2 else nil
 			end
-		end
-		-- 이전 저장의 미수령 전리품은 기존 자동 수령 우선순위(첫 후보)로 한 번만 정산한다.
-		if book.pick then
-			local ok = CB.choose(book, 1)
-			if ok then markDiscovered(state, book.lastGranted, "card") end
 		end
 		return book
 	end
@@ -145,8 +140,11 @@ return function(D, S)
 
 	function C.offer(state, source, msgs, rng, field, extra)
 		local book = C.get(state)
+		-- 새로 이긴 두목/해전 보상 형식은 유지하되, 기존 미수령 선택을 덮어쓰지 않는다.
+		local pending = book.pick
 		CB.offer(book, source, rng or math.random, field, extra)
 		local ok, msg = CB.choose(book, 1)
+		book.pick = pending
 		if ok then
 			markDiscovered(state, book.lastGranted, "card")
 			if msgs then table.insert(msgs, msg) end
@@ -157,7 +155,9 @@ return function(D, S)
 		local i = type(p) == "table" and tonumber(p.index)
 		if not i then return false, "잘못된 요청" end
 		local book = C.get(state)
-		local ok, msg = CB.choose(book, math.floor(i))
+		local index = math.floor(i)
+		if p.id ~= nil and (not book.pick or book.pick.ids[index] ~= p.id) then return false, "후보를 다시 확인해 주세요" end
+		local ok, msg = CB.choose(book, index)
 		if ok then markDiscovered(state, book.lastGranted, "card") end
 		return ok, msg
 	end
@@ -241,6 +241,13 @@ return function(D, S)
 		return true, "연습전 첫 승리! 내 카드에서 기본 카드 한 장을 고르세요"
 	end
 
+	function handlers.CardStarterLoanReview(state)
+		local active = state.quests.active.intro_card_1
+		if not active or state.quests.done.intro_card_1 then return false, "입문 의뢰를 먼저 수락해 주세요" end
+		active.delivered = 1 -- 대여 안내 확인만 기록한다. 소장·편성·보상 카드는 없다.
+		return true, "입문 대여 덱을 확인했어요. 연습전부터 시작해 보세요"
+	end
+
 	-- 시작 때 양쪽 덱과 무작위 시드를 고정한다. 현재 편성으로 이후 재검증하지 않는다.
 	function handlers.CardDuelStart(state, p, ctx)
 		local questId = type(p) == "table" and type(p.questId) == "string" and p.questId or nil
@@ -249,13 +256,21 @@ return function(D, S)
 		if quest and quest.cardAcquisitionRegion and (not foe or not S.Quest.visible(state, quest)) then
 			return false, "해당 항구에서 카드 도전을 수락한 뒤 시작해 주세요"
 		end
-		local spec = C.deckSpec(state)
+		local spec, book = C.deckSpec(state), C.get(state)
+		local introLoan = not questId and state.quests.active.intro_card_3 ~= nil and not state.quests.done.intro_card_3
+			and state.quests.done.intro_card_2 == true
+		local loaned = not CB.validateDeck(book, spec.ids)
+		if loaned then
+			if not foe and not introLoan then return false, "일반 대결은 소장 덱이 필요해요. 이야기와 연습에서 카드를 모아 주세요" end
+			local lesson = C.practiceBook(state)
+			spec = { ids = lesson.ids, tier = {}, bonus = {}, faction = lesson.faction, leader = book.leader, loaned = true }
+		end
 		spec.ids, spec.tier, spec.bonus = table.clone(spec.ids), table.clone(spec.tier), table.clone(spec.bonus)
-		local extra = table.clone(S.Battle.deckCache[state] or {})
-		local sequence = CB.routineState(C.get(state))
+		local extra = if loaned then {} else table.clone(S.Battle.deckCache[state] or {})
+		local sequence = CB.routineState(book)
 		sequence.duelOrder += 1
 		local randomSeed = math.floor(rngOf(ctx)() * 1000000) + 1
-		activeDuels[state] = { id = sequence.duelOrder, seed = randomSeed, book = spec, extra = extra, foe = foe }
+		activeDuels[state] = { id = sequence.duelOrder, seed = randomSeed, book = spec, extra = extra, foe = foe, introLoan = loaned and introLoan }
 		finishedDuels[state] = nil
 		return true, ""
 	end
@@ -283,6 +298,11 @@ return function(D, S)
 			end
 			if r.winner == "me" then D.Quests.Kit.recordDuelWin(state, duel.foe.leader) end
 			return true, if r.winner == "me" then "이야기 대결 승리!" elseif r.winner == "draw" then "비겼어요" else "졌어요"
+		end
+		if duel.introLoan then
+			local active = state.quests.active.intro_card_3
+			if active and r.winner == "me" then active.delivered = 1 end
+			return true, if r.winner == "me" then "입문 대여 대결 승리!" elseif r.winner == "draw" then "입문 대여 대결 무승부" else "입문 대여 대결 패배"
 		end
 		local book = C.get(state)
 		local progress = CB.routineState(book)
@@ -365,10 +385,12 @@ return function(D, S)
 		local ok, msg = CB.setLeader(book, faction, id)
 		if not ok then return false, msg end
 		-- 지도자를 바꾸면 보급 한도가 달라지므로, 지금 덱이 넘치면 되돌린다
-		local valid, why = CB.validateDeck(book, CB.deckIds(book, faction))
-		if not valid then
-			book.leader = prev
-			return false, "이 지도자로는 지금 덱의 보급이 모자라요: " .. tostring(why)
+		if book.deck then
+			local valid, why = CB.validateDeck(book, book.deck)
+			if not valid then
+				book.leader = prev
+				return false, "이 지도자로는 지금 덱의 보급이 모자라요: " .. tostring(why)
+			end
 		end
 		return true, msg
 	end
