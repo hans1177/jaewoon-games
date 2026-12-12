@@ -99,4 +99,12 @@ return {
  sfx_skill_rapid="rbxassetid://128097574946188",
  sfx_skill_evade="rbxassetid://87150096567078",
  sfx_naval_wood="rbxassetid://82158063186682",
+ -- Existing Roblox audio verified against upload and Universe grant receipts (see audio/recovered-live-ids.json).
+ music_nation_scotland="rbxassetid://84542793206434",
+ music_nation_malabar="rbxassetid://127832664080165",
+ music_nation_ottoman="rbxassetid://132622988578777",
+ music_nation_new_spain="rbxassetid://99791945513775",
+ music_nation_brazil="rbxassetid://99833630793539",
+ music_nation_swahili="rbxassetid://117679046952855",
+ music_nation_japan="rbxassetid://91154378256966",
 }
