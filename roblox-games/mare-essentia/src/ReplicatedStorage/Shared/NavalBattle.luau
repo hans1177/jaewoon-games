@@ -260,6 +260,12 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 	local lib = ReplicatedStorage:FindFirstChild("MareAssets")
 	local group = lib and lib:FindFirstChild(assetGroup or "Naval")
 	local tpl = group and group:FindFirstChild(asset)
+	local silhouetteShipId = if not assetGroup then asset:match("^(.-)%-silhouette%-v1$") else nil
+	if silhouetteShipId and ShipDefs.silhouetteModelName(silhouetteShipId, AssetIds, group, false) ~= asset then
+		asset = silhouetteShipId .. "-v5"
+		tpl = group and group:FindFirstChild(asset)
+		silhouetteShipId = nil
+	end
 	-- [등록된 36척 V5] 원본 로딩이 지연되면 이전 실제 선체를 사용하고, 흰 도형 임시배로 바꾸지 않는다.
 	local refitShipId = string.match(asset:gsub("%-mobile$", ""), "^([%w_]+)%-refit%-[%w_]+%-p[0-3]$")
 	local v5ShipId = string.match(asset, "^(.-)%-v5%-mobile$") or string.match(asset, "^(.-)%-v5$") or refitShipId
@@ -377,7 +383,7 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 				end
 				local low = math.min(d.Color.R, d.Color.G, d.Color.B)
 				local high = math.max(d.Color.R, d.Color.G, d.Color.B)
-				if not selectedRefit and not textured and d.Transparency < 0.95 and low >= 0.35 and high - low <= 0.10
+				if not silhouetteShipId and not selectedRefit and not textured and d.Transparency < 0.95 and low >= 0.35 and high - low <= 0.10
 					and (d.Material == Enum.Material.Plastic or d.Material == Enum.Material.SmoothPlastic) then
 					local role = d.Name:lower()
 					local sourceName = role
@@ -442,6 +448,7 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 			return m
 		end
 		m:Destroy()
+		if silhouetteShipId then return placeShip(parent, silhouetteShipId .. "-v5", at, length, yaw, tint, assetGroup) end
 	end
 	if assetGroup then
 		-- 요새와 괴물은 등록 원본만 사용한다. 로딩 실패를 가짜 배/도형으로 숨기지 않는다.
@@ -1251,7 +1258,9 @@ function NavalBattle.play(opts)
 			if lightRegistered and (Pose.visualTier() <= 2 or not fullRegistered) then
 				asset = light
 			elseif fullRegistered then
-				asset = full
+				local library = ReplicatedStorage:FindFirstChild("MareAssets")
+				asset = ShipDefs.silhouetteModelName(shipId, AssetIds,
+					library and library:FindFirstChild("Naval"), Pose.visualTier() <= 2) or full
 			end
 		end
 		if shipId and refit and not assetGroup then
