@@ -537772,11 +537772,155 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_21008fb391c9773e91af8828",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18790",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "dfa30e5553994f08c8e1b541508dc580daee3987",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18790,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-two-regional-chart-originals-20261212",
+        "baseSha": "dfa30e5553994f08c8e1b541508dc580daee3987",
+        "headSha": "c1c4cdee5b4ddaf84a89b32e247fefd849bf20c0",
+        "mergeCommitSha": "e7f5479eb0cfb412f0fac0e33725d56810472a32",
+        "mergedAt": "2026-12-12T12:56:45Z",
+        "authorLogin": "hans1177",
+        "titleHash": "59d214f0e085dd499a78a857324d564fab1b46826aa40cd21c75a79ecf707ff3",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-two-regional-chart-originals-20261212",
+        "candidateSha": "c1c4cdee5b4ddaf84a89b32e247fefd849bf20c0"
+      },
+      "changeStats": {
+        "changedFileCount": 20,
+        "codingRelevantFileCount": 10,
+        "addedLineCount": 972,
+        "deletedLineCount": 74,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/cardart/event_chart_north_america.jpg",
+          "roblox-games/mare-essentia/assets/cardart/event_chart_oceania.jpg",
+          "roblox-games/mare-essentia/assets/cardart/regional-chart-projection.json",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_cliffs.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_cliffs.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_fjord.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_fjord.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_ice_edge.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_ice_edge.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_stockholm_skerries.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_stockholm_skerries.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_stockholm_woods.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_stockholm_woods.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_uppsala_mounds.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_uppsala_mounds.glb.license.json",
+          "roblox-games/mare-essentia/docs/RULES.md",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/regional-chart-projection.json",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_cliffs.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_fjord.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_bergen_ice_edge.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_stockholm_skerries.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_stockholm_woods.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_uppsala_mounds.glb.license.json",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18790",
+        "merge-commit:e7f5479eb0cfb412f0fac0e33725d56810472a32",
+        "base-main:dfa30e5553994f08c8e1b541508dc580daee3987"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3973
+    "total": 3974
   }
 }
