@@ -6267,7 +6267,10 @@ test('지상 두목 기술 순환은 단계와 재사용 제한 및 기존 기�
  const motion=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldMotion.luau');
  const table=field.split('local BOSS_SKILLS = {')[1].split('local function bossFeet')[0];
  const roles=[...table.matchAll(/(\w+) = \{([\s\S]*?)\n\t\t\t\},/g)].map(m=>[m[1],[...m[2].matchAll(/id = "(\w+)", phase = (\d)/g)].map(v=>({id:v[1],phase:Number(v[2])}))]);
- assert.equal(roles.length,9);
+ const baseline=['bandit','caravan','giant','hunter','looter','mine','mountain','pirate','warden'];
+ const contentRoles=[['ash_colossus',['wave','rupture','roar','crossfire']],['mangrove_crocodile',['charge','sweep','ambush','frenzy']]];
+ for(const [role,ids] of contentRoles){if(field.includes('SetAttribute("FieldBossRole", "'+role+'")')){baseline.push(role);assert.deepEqual(roles.find(([key])=>key===role)?.[1].map(v=>v.id),ids);}}
+ assert.deepEqual(roles.map(([role])=>role).sort(),baseline.sort());
  const pose=motion.split('-- [두목 기술별 예고]')[1].split('-- [지연 회전]')[0];
  for(const [,p] of roles){assert.equal(p.length,4);for(const v of p)assert.ok(pose.includes('skill == "'+v.id+'"'),v.id);}
  for(const token of ['candidate.id ~= e.lastBossSkill and candidate.phase <= phase','now >= (e.skillReady[candidate.id] or 0)','candidate.phase == phase and not e.skillReady[candidate.id]','e.lastBossSkill = sk.id','e.skillReady[sk.id] = now + sk.cd','if e.bossCast and st == "ANTICIPATION" then e.bossCast.id','elseif st == "ATTACK" and now < (e.bossImpactUntil or 0)'])assert.ok(field.includes(token),token);

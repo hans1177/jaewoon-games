@@ -1211,7 +1211,8 @@ function FieldScene.start(opts)
 			canton_tea = "farm",
 			calicut_pepper = "farm",
 			mocha_coffee = "farm",
-			zanzibar_spice = "farm",
+			zanzibar_mangrove = "swamp",
+	zanzibar_spice = "farm",
 			sao_tome_cocoa = "farm",
 			-- 북해·발트해 지점별 지시서: 항만, 갯벌, 피오르, 거석 유적, 학술지.
 			antwerp_cabinet = "archive",
@@ -4962,7 +4963,7 @@ function FieldScene.start(opts)
 		-- 기존 R15 피격 프록시를 유지하고, 승인된 조우만 검증된 뼈대 원본으로 표시한다.
 		if isBoss then model:SetAttribute("FieldBossRole", bossRole) end
 		local creatureName = if isBoss and i == enemyCount + 1
-			then MonsterVisual.pick(bossRole, folder:GetAttribute("FieldQuestTerrainTheme"), opts.portId, targetCard, danger0, isWildlife) else nil
+			then MonsterVisual.pick(bossRole, folder:GetAttribute("FieldQuestTerrainTheme"), opts.portId, targetCard, danger0, isWildlife, opts.siteId) else nil
 		-- [모바일 최적화] 가까운 선발대·정예·두목 우선으로 메시 복식을 적용한다.
 		-- 멀리 있는 일반 적의 원본 R15·무기는 변경하지 않는다.
 		if isBoss or not visualMobile or i <= 28 or i % 6 == 0 then
@@ -4981,6 +4982,7 @@ function FieldScene.start(opts)
 		bb.AlwaysOnTop = true
 		bb.MaxDistance = if isBoss then 90 else 52
 		bb.Parent = root
+		if creature and creatureName == "boss_g42" then model:SetAttribute("FieldBossRole", "mangrove_crocodile") end
 		local nameColor = if isBoss then Color3.fromRGB(255, 204, 105)
 			elseif throwAsset then Color3.fromRGB(255, 178, 103)
 			elseif ac.kind == "archer" then Color3.fromRGB(138, 229, 172)
@@ -10474,6 +10476,12 @@ function FieldScene.start(opts)
 				{ id = "roar", phase = 3, name = "포효", warn = 0.7, cd = 11 },
 				{ id = "frenzy", phase = 4, name = "광폭 연타", warn = 0.5, cd = 14 },
 			},
+			mangrove_crocodile = {
+				{ id = "charge", phase = 1, name = "턱 덮치기", warn = 1.0, cd = 9 },
+				{ id = "sweep", phase = 2, name = "꼬리 쓸기", warn = 1.2, cd = 10 },
+				{ id = "ambush", phase = 3, name = "물가 매복", warn = 1.1, cd = 12 },
+				{ id = "frenzy", phase = 4, name = "몸통 회전", warn = 0.9, cd = 14 },
+			},
 			bandit = {
 				{ id = "ambush", phase = 1, name = "매복 기습", warn = 0.85, cd = 8 },
 				{ id = "charge", phase = 2, name = "길목 돌격", warn = 1, cd = 9 },
@@ -10531,6 +10539,7 @@ function FieldScene.start(opts)
 			local phase = AC.bossPhase(e.ac.hp, e.maxHp)
 			local role = e.model:GetAttribute("FieldBossRole")
 			local accent = if role == "hunter" then Color3.fromRGB(113, 218, 114)
+				elseif role == "mangrove_crocodile" then Color3.fromRGB(118, 209, 191)
 				elseif role == "mountain" then Color3.fromRGB(143, 214, 255)
 				elseif role == "pirate" then Color3.fromRGB(255, 174, 72)
 				elseif role == "looter" then Color3.fromRGB(202, 157, 255)
@@ -12727,7 +12736,9 @@ function FieldScene.start(opts)
 					math.clamp(traveled / math.max(dtc, 0.016) / math.max(e.ac.def.speed, 1), 0.18, 1.25),
 					math.clamp(e.root.CFrame.RightVector:Dot(e.moveVel) / math.max(e.ac.def.speed, 1), -1, 1),
 					e.attackStep)
-				MonsterVisual.step(e.originalCreature, st, ph, visualDt, e.fm.canon)
+				MonsterVisual.step(e.originalCreature, st, ph, visualDt, e.fm.canon,
+					if e.bossCast then e.bossCast.id
+					elseif now < (e.bossImpactUntil or 0) then e.model:GetAttribute("FieldBossImpactSkill") else nil)
 				end
 			elseif hurtProgress >= 0 and hurtProgress < 1 then
 				Pose.makeR15Action(e.model, "hurt", hurtProgress, now - e.spawnT)
