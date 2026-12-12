@@ -1,21 +1,21 @@
 {
-  "runId": "48978201539",
+  "runId": "48979869788",
   "kind": "deep",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+  "scriptSha256": "712e185cdcc15f480b705d41223629ce228a0538e29fdd94bd765d7f55f432b3",
   "portBatch": null,
-  "sourceRevision": "2c32cf39d5ba4175173465a416180718abb2ab4d",
+  "sourceRevision": "0be4fe819ae40afd204b8a6083bb53e1ad3e1ade",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-48978201539",
+    "name": "studio-frames-48979869788",
     "retentionDays": 1,
-    "runId": "48978201539"
+    "runId": "48979869788"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "8232eec2f7f935fd031fef57296744fb5de2abb7",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "ef1595de0922d217137286464f875e7f8b15b771",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
     "plannedSteps": 1302,
     "completedSteps": 7,
@@ -49,7 +49,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "2c32cf39d5ba4175173465a416180718abb2ab4d",
+    "sourceRevision": "0be4fe819ae40afd204b8a6083bb53e1ad3e1ade",
     "exactScript": true,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -9659,7 +9659,7 @@
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48978201539"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48979869788"
     }
   ],
   "screenshotFrameAudit": {
