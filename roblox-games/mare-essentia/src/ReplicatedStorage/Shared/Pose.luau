@@ -95,13 +95,13 @@ local r15RetryAt = 0 -- 일시적인 아바타 생성 실패 후 재시도. 영�
 local rigMotors = setmetatable({}, { __mode = "k" })
 -- R15 모션 전환: 게임 데이터에 저장하지 않는 NPC별 관절 보간 상태.
 local r15ActionBlends = setmetatable({}, { __mode = "k" })
--- [주민 원본 스킨] 실제 GLB 팔·다리 뼈대와 기존 R15 표시 관절의 대응만 보관한다.
-local residentSkinBones = setmetatable({}, { __mode = "k" })
 -- [공통 실측 그래픽 예산] 기존 Pose 생명주기에서 렌더 프레임을 한 번만 수집.
 -- 2초 표본, 하향 1회 / 상향 3회 연속으로 품질 왕복을 억제한다.
 local mobileDetailFps = 48
 local visualTier = if UserInputService.TouchEnabled then 2 else 3
 local stableSamples = 0
+-- [주민 원본 스킨] 실제 GLB 팔·다리 뼈대와 기존 R15 표시 관절의 대응만 보관한다.
+local residentSkinBones = setmetatable({}, { __mode = "k" })
 local RunService = game:GetService("RunService")
 function Pose.nextVisualTier(tier, fps, stable)
 	local down = if tier == 4 then 50 elseif tier == 3 then 40 elseif tier == 2 then 27 else 0
