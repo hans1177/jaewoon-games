@@ -196,10 +196,13 @@ return function(D, S)
 	end
 
 	local function exactStorySite(state,quest,site)
-		return quest and quest.kind=="discover_card" and D.Quests.CardAcquisition.isPortRequest(quest)
-			and state.quests.active[quest.id]~=nil and not state.quests.done[quest.id] and S.Quest.visible(state,quest)
+		local acquisition=D.Quests.CardAcquisition
+		local intro=acquisition.isDiscoveryIntro(quest)
+		return quest and quest.kind=="discover_card" and (intro or (acquisition.isPortRequest(quest) and state.quests.active[quest.id]~=nil))
+			and not state.quests.done[quest.id] and S.Quest.visible(state,quest)
 			and quest.portId==state.portId and quest.exploreSite==site.id and quest.cardId
-			and table.find(site.pool,quest.cardId)~=nil and not state.discovered[quest.cardId]
+			and table.find(site.pool,quest.cardId)~=nil
+			and (not state.discovered[quest.cardId] or acquisition.CompanionJoinByQuest[quest.id]~=nil)
 			and not cardBlockReason(state,D.Cards.ById[quest.cardId])
 	end
 
@@ -220,9 +223,12 @@ return function(D, S)
 		if acquisition~=nil and not route then return false,"카드 항로의 현재 지상 단계가 아니에요" end
 		local observation=route and (route.observation or site.pool[1])
 		if route and not table.find(site.pool,observation) then return false,"이 현장에 이야기 기록이 없어요" end
-		local blocked = if acquisition then siteBaseBlockReason(state, site) else siteBlockReason(state, site)
-		if blocked then return false, blocked end
 		local storyId,clueId=p.storyQuestId,p.storyClueId
+		local candidate=type(storyId)=="string" and D.Quests.ById[storyId]
+		local companionArchive=candidate and D.Quests.CardAcquisition.CompanionJoinByQuest[storyId]
+			and state.discovered[candidate.cardId]==true and exactStorySite(state,candidate,site)
+		local blocked = if acquisition or companionArchive then siteBaseBlockReason(state, site) else siteBlockReason(state, site)
+		if blocked then return false, blocked end
 		local story,clue
 		if storyId~=nil then
 			story=type(storyId)=="string" and D.Quests.ById[storyId]
@@ -233,7 +239,7 @@ return function(D, S)
 			if acquisition or story or not exactClueSite(state,clue,site) then return false,"현재 현장의 이야기 단서가 아니에요" end
 		end
 		local target=if story then story.cardId elseif clue then clue.discoveryClue.cardId else nil
-		local cp=if acquisition then nil else checkpointOf(state,site)
+		local cp=if acquisition or companionArchive then nil else checkpointOf(state,site)
 		if cp and target and cp.cardId~=target then cp=nil end
 		nextFieldRunId += 1
 		-- [서버 편성] 클라이언트가 보낸 위험도·적 수·최대 체력은 읽지 않는다.
@@ -241,7 +247,7 @@ return function(D, S)
 		local encounter={enemyCount=enemyCount,bossCount=bossCount,bossMaxHp=D.ActionCombat.fieldEnemyMaxHp("boss"),
 			storyGuard=story and story.fieldGuard}
 		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = if cp then cp.stage else 0, cardId=if acquisition then observation elseif target then target elseif cp then cp.cardId else nil,
-			cardAcquisitionId=acquisition,storyQuestId=story and story.id,storyClueId=clue and clue.id,encounter=encounter }
+			cardAcquisitionId=acquisition,storyQuestId=story and story.id,storyClueId=clue and clue.id,encounter=encounter,companionArchive=companionArchive==true }
 		-- 편성만 확정한다. 현장 위치·공격 판정은 아직 서버에 이관하지 않았다.
 		return true, "", nextFieldRunId, table.clone(encounter)
 	end
@@ -255,8 +261,10 @@ return function(D, S)
 			return false, "탐험 기록을 확인할 수 없어요"
 		end
 		local stage, cardId = p.stage, p.observedCardId
-		if run.cardAcquisitionId then
-			if not S.Quest.cardGroundRoute(state, run.cardAcquisitionId, site.id) or siteBaseBlockReason(state, site)
+		if run.cardAcquisitionId or run.companionArchive then
+			local valid=if run.companionArchive then exactStorySite(state,D.Quests.ById[run.storyQuestId],site)
+				else S.Quest.cardGroundRoute(state, run.cardAcquisitionId, site.id)
+			if not valid or siteBaseBlockReason(state, site)
 				or cardId ~= run.cardId or type(stage) ~= "number" or stage < 1 or stage > math.clamp(site.days, 1, 3)
 				or stage ~= math.floor(stage :: number) then return false, "카드 항로의 현장 기록이 달라요" end
 			if stage == run.stage then return true, "" end
@@ -292,7 +300,7 @@ return function(D, S)
 		-- 이전 장면의 지연 응답이나 다른 항구에서의 정산이 현재 탐험을 변경하지 못하게 한다.
 		if not run or run.id ~= p.runId or run.committed or not site or site.id ~= run.siteId
 			or site.portId ~= state.portId or type(p.hits) ~= "table" then return false, "숙련 정산 요청이 올바르지 않아요" end
-		if run.cardAcquisitionId then
+		if run.cardAcquisitionId or run.companionArchive then
 			run.committed = true
 			return true, "" -- 반복 항로로 기존 무기 경험치·랜덤 발견 보상을 복제하지 않는다.
 		end
@@ -345,6 +353,10 @@ return function(D, S)
 			local q=D.Quests.ById[run.storyClueId]
 			return if exactClueSite(state,q,site) and checkpoint.cardId==q.discoveryClue.cardId then q.id else nil
 		end
+		if run and run.storyQuestId then
+			local q=D.Quests.ById[run.storyQuestId]
+			return if exactStorySite(state,q,site) and checkpoint.cardId==q.cardId then q.id else nil
+		end
 		local expected=STORY_EVIDENCE[site.id]
 		local selected
 		for id in state.quests.active do
@@ -367,6 +379,19 @@ return function(D, S)
 			return false, "이 항구의 탐험 지점이 아니에요"
 		end
 		local routeRun = fieldRuns[state]
+		if routeRun and routeRun.companionArchive then
+			local blocked=siteBaseBlockReason(state,site)
+			if blocked then return false,blocked end
+			if p.fieldCheckpoint~=true or routeRun.id~=p.runId or routeRun.siteId~=site.id
+				or routeRun.stage~=math.clamp(site.days,1,3)
+				or not S.Quest.recordCompanionField(state,routeRun.storyQuestId,site.id,routeRun.cardId) then
+				return false,"동료 현장의 마지막 구역을 확인하고 귀환해 주세요"
+			end
+			fieldRuns[state]=nil
+			state.ship.supplies-=D.Voyage.suppliesPerDay(S.State.totalCrew(state))*site.days
+			S.State.advanceDays(state,site.days)
+			return true,site.name.." · 이미 가진 지식은 다시 주지 않고 현지 증거만 기록했다."
+		end
 		if routeRun and routeRun.cardAcquisitionId then
 			local blocked = siteBaseBlockReason(state, site)
 			if blocked then return false, blocked end
@@ -445,6 +470,9 @@ return function(D, S)
 		if evidenceQuestId or discoveryRoll < chance then
 			if grantCard(state, cardId, msgs, { method = "explore", siteId = site.id, questId = evidenceQuestId, storyEvidence = evidenceQuestId ~= nil }) then
 				receipt.discovery = { id = cardId, name = D.Cards.ById[cardId].name }
+				if evidenceQuestId and D.Quests.CardAcquisition.CompanionJoinByQuest[evidenceQuestId] then
+					S.Quest.recordCompanionField(state,evidenceQuestId,site.id,cardId)
+				end
 			end
 		else
 			table.insert(msgs, "이번에는 아무것도 찾지 못했다")

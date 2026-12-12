@@ -27,16 +27,16 @@ A.Challenges = {
 		relay = "osaka", good = "silk", site = "osaka_castle", hunt = "fort", enemy = "오사카 연안 요새 포대", qty = 3 },
 	{ key = "new_world_amazon", story = "Amazon Wildlife", region = "new_world", port = "praia", finishPort = "belem", leader = "pachacuti", reward = "nw_37", name = "아마존 동물",
 		relay = "belem", good = "salt", site = "belem_amazon", observation="am_anaconda", hunt = "escort", enemy = "아마존 하구 상선 호위", qty = 2 },
-	{ key = "africa_anansi", displayRegion = "neutral", story = "Tales of Anansi", region = "africa", port = "valletta", finishPort = "elmina", leader = "hannibal", reward = "af_37", name = "아난시 설화",
+	{ key = "africa_anansi", displayRegion = "neutral", story = "Tales of Anansi", region = "africa", port = "valletta", finishPort = "elmina", leader = "hannibal", reward = "af_37", name = "아난시 설화", proofPending = true,
 		relay = "elmina", good = "cloth", site = "elmina_goldfields", observation="relic_gold_weights", hunt = "supply", enemy = "황금 해안 무장 보급선", qty = 2 },
-	{ key = "middle_east_gilgamesh", displayRegion = "neutral", story = "Gilgamesh", region = "middle_east", port = "goa", finishPort = "basra", leader = "suleiman", reward = "me_40", name = "길가메시",
+	{ key = "middle_east_gilgamesh", displayRegion = "neutral", story = "Gilgamesh", region = "middle_east", port = "goa", finishPort = "basra", leader = "suleiman", reward = "me_40", name = "길가메시", proofPending = true,
 		relay = "basra", good = "rice", site = "basra_marsh", observation="bot_lotus", hunt = "smuggler", enemy = "샤트알아랍의 무장 밀수선", qty = 3 },
-	{ key = "southeast_asia_mactan", story = "Mactan", region = "southeast_asia", port = "macau", finishPort = "manila", leader = "tranhungdao", reward = "sa_37", name = "막탄 전투",
+	{ key = "southeast_asia_mactan", story = "Mactan", region = "southeast_asia", port = "macau", finishPort = "manila", leader = "tranhungdao", reward = "sa_37", name = "막탄 전투", proofPending = true,
 		relay = "manila", good = "silk", site = "manila_galleon", observation="relic_compass_old", hunt = "warship", enemy = "마닐라 해역 적 전열함", qty = 3 },
 	{ key = "lost_macbeth", displayRegion = "neutral", story = "Macbeth", region = "europe", duelFaction = "europe", port = "antwerp", leader = "charlemagne", reward = "lo_48", name = "맥베스",
 		relay = "edinburgh", good = "glass", site = "edinburgh_highlands", hunt = "pirate", enemy = "스코틀랜드 연안 해적선", qty = 2 },
 }
-A.ByRegion,A.ByQuest,A.ByStory={},{},{}
+A.ByRegion,A.ByQuest,A.ByStory,A.PendingExactProof={},{},{},{}
 function A.finishPort(route: any): string?
 	return route and (route.finishPort or route.port) or nil
 end
@@ -49,6 +49,7 @@ end
 for _, r in A.Challenges do
 	r.id = A.questId(r.key or r.region)
 	A.ByQuest[r.id] = r
+	if r.proofPending then A.PendingExactProof[r.reward]=true end
 	if r.story then A.ByStory[r.story] = r else A.ByRegion[r.region] = r end
 end
 A.Voyage, A.Cargo, A.Ground, A.Naval, A.Duel = 0, 1, 2, 3, 4
@@ -130,7 +131,7 @@ function A.buildTargets(bc: any, cb: any): { [string]: any }
 				route.steps = if naval then seaProof else landProof
 				route.qty = math.max(2, route.qty - 1)
 			end
-			if (neutral and not named) or (not named and not A.ByRegion[knownOrigin or ""]) then
+			if route.proofPending or (neutral and not named) or (not named and not A.ByRegion[knownOrigin or ""]) then
 				A.PausedTargets[id]=route -- original progress only; no award at an unrelated origin
 			else A.ByQuest[route.id],A.Targets[id]=route,route end
 			used[id]=true
@@ -149,7 +150,7 @@ A.Prefix = { europe = "eu", east_asia = "ea", new_world = "nw", middle_east = "m
 
 local STORY_TEASERS = {
 	["Bach Dang"] = "저녁 물이 빠지자 박당강 한복판에서 나무 끝이 줄지어 드러났다. 쩐흥다오는 배의 등불을 하나씩 껐다.",
-	["Mactan"] = "마카오를 떠난 배 안에서 선원이 마닐라의 얕은 여울을 가리켰다. 라푸라푸는 물가에 닿지도 않은 배를 바라보고 있었다.",
+	["Mactan"] = "마닐라의 서기가 오래된 항로 기록 한 장을 펴 놓았다. 지도 속 만과 라푸라푸가 지킨 막탄의 물가는 서로 다른 곳이다.",
 	["Majapahit"] = "갈라진 제도의 항구마다 낯선 깃발이 나타나고 하나의 선단이 바다를 잇는다.",
 	["Red Cliffs"] = "강 위의 배들이 쇠사슬로 묶이고, 바람이 화공의 방향을 바꾼다.",
 	["Sekigahara"] = "에도 부두에서 이에야스가 오사카로 향하는 돛을 세었다. 봉인한 비단 상자 위에 미쓰나리의 깃발 그림이 놓여 있었다.",
@@ -215,7 +216,9 @@ function A.stories(bc, cb, region)
 		local theatre=if A.isNeutralBattle(bc,cb,id) then "neutral" else authored
 		if theatre == region and not used[story[2]] then
 			used[story[2]] = true
-			table.insert(out,{name=story[1],key=story[2],series=story,route=A.ByStory[story[2]],teaser=STORY_TEASERS[story[2]],origin=(A.ByStory[story[2]] and A.ByStory[story[2]].region) or (if authored=="lost" or authored=="neutral" then nil else authored)})
+			local route=A.ByStory[story[2]]
+			table.insert(out,{name=story[1],key=story[2],series=story,route=if route and not route.proofPending then route else nil,
+				teaser=STORY_TEASERS[story[2]],origin=(route and route.region) or (if authored=="lost" or authored=="neutral" then nil else authored)})
 		end
 	end
 	table.sort(out, function(a, b) return a.key < b.key end)
@@ -233,10 +236,15 @@ local KNOWLEDGE_SINGLE: {[string]: {region:string,teaser:string?,clueScene:strin
 		clueScene="부두에서 본 조선소 문양은 장부 속 인장과 닮아 있었다. 이제 서기에게 돌아가 두 이름을 보여 주자."},
 	q_story_banks = {region="new_world"}, q_story_ternate = {region="southeast_asia"},
 	q_story_stars = {region="pacific",track="pacific",stage=6},
+	q_willow_field={region="europe",track="willow",stage=1,teaser="안트베르펜 수도원에서 물이 번진 약초 장부를 발견했다. 잎 모양만으론 어떤 나무였는지 확실하지 않았다.",
+		clueScene="약초원에서 본 표본의 메모와 젖은 장부를 나란히 편다. 강변을 먼저 찾아보기로 했다."},
+	q_willow_notes={region="europe",track="willow",stage=2},
+	q_willow_medicine={region="europe",track="willow",stage=3},
 }
 local EXACT_EVIDENCE = {
 	kilwa_ruins = "relic_swahili_door", banda_nutmeg = "bot_nutmeg_tree", stjohns_banks = "geo_newfoundland_banks",
 	ternate_volcano = "geo_spice_islands", auckland_star_wayfinding = "nav_star_compass", venice_arsenal = "relic_arsenal",
+	antwerp_willow_river="bot_willow", antwerp_monastery_herbs="bot_willow_notes", antwerp_apothecary="med_willow_bark",
 }
 local function firstLine(story)
 	if type(story) ~= "string" then return "" end
@@ -260,7 +268,7 @@ function A.knowledgeStories(quests: any): ({any}, {[string]: any})
 		local key = "discovery:" .. (track or q.id)
 		local story = storySets[key]
 		if not story then
-			story = {key=key,name=if track=="pacific" then "별이 가려진 항로" elseif single then q.name else q.routeName or q.name,region=realm,origin=realm,
+			story = {key=key,name=if track=="pacific" then "별이 가려진 항로" elseif track=="willow" then "장부에 남은 버드나무" elseif single then q.name else q.routeName or q.name,region=realm,origin=realm,
 				knowledge=true,steps={},clue=q.discoveryClue,clueScene=single and single.clueScene,
 				teaser=(single and single.teaser) or firstLine(q.story) }
 			storySets[key] = story
@@ -396,13 +404,63 @@ for _, r in A.ScholarStories do
 	A.ScholarByTarget[r.middle]=r; A.ScholarByTarget[r.final]=r
 end
 
+A.CompanionStories={
+	{ id="h_portugal",region="europe",home="lisbon",scene="h_portugal_1",quest="cq_h_portugal",
+		join={name="지워진 항차 한 줄",site="auto_relic_lisbon_low",card="relic_ship_log",
+			hint="리스본 기록실에서 실제 항해 일지를 대조",beat="이네스는 먹 번진 줄을 다시 쓰면 아버지의 항로가 틀릴까 두려웠다. 실제 선박 일지를 보고 날짜와 계류선을 나누어 표시하자.",
+			ending="날짜는 읽혔지만 항구 이름은 끝내 알아보지 못했다. 이네스는 모르는 부분을 비워 둔 새 항해 장부를 품에 넣었다."},
+		name="끊긴 일지의 다음 쪽", opening="리스본에서 이네스가 천으로 감싼 낡은 일지를 열었다. 마지막 페이지에서는 빗물이 계류선 이름을 반쯤 지워 놓았다.",
+		aboard="이네스가 닳은 일지를 품에 넣었다. 아직 남은 페이지에는 아버지 대신 자기 글씨로 항구를 적겠다고 했다." },
+	{ id="h_japan",region="east_asia",home="nagasaki",scene="h_japan_1",quest="cq_h_japan",
+		join={name="젖지 않는 표본함",good="lacquer",amount=1,
+			hint="나가사키에서 칠기 1개 전달",beat="하루카는 종이를 두 겹으로 접어도 바닷물이 배어든다고 했다. 나가사키의 칠기로 표본을 싸서 살아 돌아오는 연구를 먼저 준비하자.",
+			ending="하루카는 칠기 안에 말린 잎을 넣었다. 모르던 것을 다시 확인할 수 있도록 상자 안쪽에 빈 이름표도 묶었다."},
+		name="바다 너머의 책장", opening="나가사키 부두에서 하루카가 눅눅해진 표본을 종이 두 장 사이에 새로 눌렀다. 책에 실린 이름과 이 잎의 모양이 서로 맞지 않았다.",
+		aboard="하루카는 겉보기만으로 붙였던 이름을 떼었다. 배에서 처음 보는 식물을 함께 기록하고, 확실한 특징과 모르는 것을 나누어 적자고 했다." },
+	{ id="h_swahili",region="africa",home="zanzibar",scene="h_swahili_1",quest="cq_h_swahili",
+		join={name="한 바람의 두 이름",site="zanzibar_mangrove",card="geo_monsoon",
+			hint="잔지바르 맹그로브 물길에서 계절풍 관측",beat="같은 이름을 들었는데 한 선장은 출항했고 다른 선장은 돛을 내렸다. 아민과 물길에서 바람이 바뀌는 방향을 기록하자.",
+			ending="아민은 두 이름을 지우지 않았다. 화살표와 실제 계절을 나란히 그려, 두 선장 모두 언제 그 말을 썼는지 남겼다."},
+		name="바람의 이름을 찾아서", opening="잔지바르에서 아민은 선창의 두 선장에게 같은 바람의 이름을 들었다. 그런데 하나는 출항하자 했고, 다른 하나는 바다를 피하라 했다.",
+		aboard="아민이 선창벽에 적어 둔 바람표 한 조각을 가져왔다. 다른 항구의 선장이 언제 돛을 거두는지, 말이 아니라 실제 항로와 함께 남기고 싶어 했다." },
+	{ id="h_ottoman",region="middle_east",home="istanbul",scene="h_ottoman_1",quest="cq_h_ottoman",
+		join={name="기울어진 저울 고치기",good="iron",amount=2,
+			hint="이스탄불에서 철 2개 전달",beat="레일라는 빚 장부를 닫고 저울에 쌀 한 줌을 올렸다. 빈 접시도 기울었다. 가게를 다시 열려면 향신료보다 맞는 저울을 먼저 마련해야 한다.",
+			ending="레일라는 새 철로 저울대를 고치고 빈 그릇 두 개를 걸었다. 두 접시가 처음으로 같은 높이에서 멈췄다."},
+		name="끊긴 향기의 길", opening="이스탄불에서 레일라가 가족 가게의 저울을 천장에서 내려놓았다. 밀린 주문 종이는 남았는데 저울 위에는 올릴 후추 한 줌이 없었다.",
+		aboard="레일라는 직접 물건을 싣고 돌아오면 저울의 낡은 추부터 바꾸겠다고 했다. 향신료 냄새가 먼저 돌아와야 가게 문을 다시 열 수 있다." },
+	{ id="h_malabar",region="southeast_asia",home="calicut",scene="h_malabar_1",quest="cq_h_malabar",
+		join={name="자루의 농가 표식",site="calicut_pepper",card="bot_pepper_vine",
+			hint="캘리컷 후추밭에서 덩굴과 생산지 확인",beat="상인은 자루에 어느 밭의 후추인지 쓰지 않으려 했다. 라마를 따라 덩굴이 자라는 밭과 실제 수확 기록을 확인하자.",
+			ending="농가의 표식이 자루에 남았다. 라마는 다음 값을 정할 때 누가 기른 후추인지 말할 수 있게 됐다."},
+		name="제값을 받는 길", opening="캘리컷에서 라마가 후추 자루의 농가 표식을 가리켰다. 장사꾼은 같은 자루를 보고도 밭에서 받는 값과 바다 건너의 값을 다르게 불렀다.",
+		aboard="라마는 후추 자루에 숫자만 쓰지 않았다. 이름까지 남겨 암스테르담의 납품 장부에서 그 농가의 자루를 알아보고 싶었다." },
+	{ id="h_new_spain",region="new_world",home="veracruz",scene="h_new_spain_1",quest="cq_h_new_spain",
+		join={name="은 상자 안쪽의 이름",good="silver",amount=1,
+			hint="베라크루스에서 실제 현지 은 1개 전달",beat="페르난도는 첫 상자만이라도 광산 마을의 이름으로 기록하고 싶어 했다. 베라크루스에서 은 한 단위를 떼어 수량을 공개 장부와 대조하자.",
+			ending="은의 무게는 달라지지 않았다. 다만 같은 숫자 옆에 마을 이름을 적었고, 받아 간 쪽의 서명도 지워지지 않았다."},
+		name="마을로 돌아가는 은", opening="베라크루스 부두의 은 상자마다 도장이 찍혔다. 페르난도가 보여 준 광산 마을의 장부에는 일한 사람들의 이름만 비어 있었다.",
+		aboard="페르난도는 상자가 사라지기 전에 거래의 숫자를 두 번 옮겼다. 세비야에 도착할 때 마을의 몫을 물을 수 있는 기록이 남아야 한다." },
+}
+A.CompanionById,A.CompanionByQuest,A.CompanionJoinByQuest={},{},{}
+for _, arc in A.CompanionStories do
+	arc.joinQuest="q_join_"..arc.id
+	A.CompanionById[arc.id]=arc
+	A.CompanionByQuest[arc.quest]=arc
+	A.CompanionJoinByQuest[arc.joinQuest]=arc
+end
+
 function A.isLinkedQuest(q: any): boolean
-	return q~=nil and not q.cardAcquisitionPaused and (q.id=="q_lost_chart_house" or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or KNOWLEDGE_SINGLE[q.id]~=nil
+	return q~=nil and not q.cardAcquisitionPaused and (q.id=="q_lost_chart_house" or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or A.CompanionJoinByQuest[q.id]~=nil or KNOWLEDGE_SINGLE[q.id]~=nil
 		or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId]~=nil) or q.id=="q_first_discovery") == true
 end
 
+function A.isDiscoveryIntro(q: any): boolean
+	return q~=nil and q.id=="q_willow_field"
+end
+
 function A.isPortRequest(q: any): boolean
-	return A.isLinkedQuest(q) and q.portId~=nil and (q.exploreSite~=nil or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil)
+	return A.isLinkedQuest(q) and not A.isDiscoveryIntro(q) and q.portId~=nil and (q.exploreSite~=nil or q.cardAcquisitionRegion~=nil or A.CompanionJoinByQuest[q.id]~=nil or A.mainChapterOf(q)~=nil)
 end
 
 -- Narrative beats do not alter action validation or establish additional objectives.
@@ -420,6 +478,10 @@ A.FeaturedStory={
 
 function A.resolveLink(quests: any, view: any, kind: string, id: string)
 	if kind=="quest" then
+		local companion=A.CompanionByQuest[id] or A.CompanionJoinByQuest[id]
+		if companion and view.companionStories and view.companionStories[companion.id] then
+			return {kind=kind,id=id,region=companion.region,arc="companion:"..companion.id}
+		end
 		local q=quests.ById[id]
 		if not A.isLinkedQuest(q) then return nil end
 		if id=="q_lost_chart_house" then return {kind=kind,id=id,region="europe",arc="lost-chart"} end
@@ -452,6 +514,7 @@ function A.questStatus(view, id, quest)
 			if quest.id == id then return key, quest end
 		end
 	end
+	if A.isDiscoveryIntro(quest) and view.player.portId==quest.portId then return "available",nil end
 	return "locked", nil
 end
 
@@ -482,7 +545,7 @@ function A.catalog(ctx, view)
 	local playerLeader = (view.cardbook or {}).leader
 	local byReward, bossByCard, chance = {}, {}, {}
 	for _, q in quests.Quests do
-		if q.cardAcquisitionRegion and q.battleCardRewardId then byReward[q.battleCardRewardId] = q end
+		if q.cardAcquisitionRegion and q.battleCardRewardId and not q.cardAcquisitionPaused then byReward[q.battleCardRewardId] = q end
 	end
 	for cardId, route in A.Targets do
 		local quest = quests.ById[route.id]
@@ -512,11 +575,13 @@ function A.catalog(ctx, view)
 				origin, note = "quest", fixed.name
 			elseif boss then
 				origin, note = "boss", boss.name .. " 이야기 · 서재 후일담"
-			elseif A.isNeutralBattle(bc,cb,id) then
+			elseif A.PendingExactProof[id] then
+				origin,note="unresolved","확인된 현지 이야기와 정확한 자료를 연결하는 중"
+			elseif A.isNeutralBattle(bc,cb,id) or A.PausedTargets[id] then
 				local paused=A.PausedTargets[id]
 				local goals=view.cardAcquisition and view.cardAcquisition.goals
 				local previous=paused and goals and goals[paused.id]
-				origin,note="unresolved",if previous and previous.status=="paused" then "중립 · 이전 목표는 보존, 새 이야기 준비 중" else "중립 · 정확한 이야기 획득처 준비 중"
+				origin,note="unresolved",if previous and previous.status=="paused" then "이전 목표 보존 · 정확한 이야기 준비 중" else "정확한 이야기 획득처 준비 중"
 			elseif chance[id] then
 				origin, note = "chance", chance[id]
 			end

@@ -58,6 +58,7 @@ local function art(parent, id, pos, size, fit)
 	image.BackgroundTransparency, image.Image = 1, "rbxassetid://" .. tostring(id)
 	image.ScaleType, image.Parent = if fit then Enum.ScaleType.Fit else Enum.ScaleType.Crop, parent
 	round(image, 5)
+	return image
 end
 local function clear(parent)
 	for _, x in parent:GetChildren() do x:Destroy() end
@@ -410,7 +411,7 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 				doAction=function() ctx.onPortRequest(q.id,region,i) end
 			elseif expected and expected.unlocked and (expected.left or 0)>0 and (states[i]=="active" or states[i]=="available" or story.first) then
 				caption="현장 조사"
-				doAction=function() ctx.onDiscover(q,expected,region,i,states[i]=="available" and not story.first and not A.isPortRequest(q)) end
+				doAction=function() ctx.onDiscover(q,expected,region,i,states[i]=="available" and not story.first and not A.isPortRequest(q) and not A.isDiscoveryIntro(q)) end
 			elseif expected and expected.locked then
 				reward.Text=expected.locked
 			elseif states[i]=="locked" and not story.first then
@@ -906,6 +907,105 @@ local function scholarStoryPath(list,story,view,ctx,accent,picker,compact)
 	end
 end
 
+local function companionPath(list,story,view,ctx,accent,picker,compact)
+	local record=view.companionStories and view.companionStories[story.id]
+	if not record then return end
+	local pre=record.pre
+	local step=if record.done then 5 elseif record.joined or record.active then 4 elseif pre.done or pre.legacy then 3 elseif record.played then 2 else 1
+	local pane=block(list,"CrewStory_"..story.id,UDim2.new(),UDim2.new(1,-5,0,275),PANEL)
+	pane.LayoutOrder=-5; round(pane,8)
+	local map=block(pane,"CompanionStoryMap",UDim2.fromOffset(3,3),if compact then UDim2.new(1,-6,0,126) else UDim2.new(0.73,-6,0,126),BACK)
+	round(map,6)
+	local chart=CHART[story.region]
+	if chart then art(map,ctx.AssetIds["CardArt/event_chart_"..chart],UDim2.new(),UDim2.fromScale(1,1)) end
+	block(map,"MapTint",UDim2.new(),UDim2.fromScale(1,1),BACK).BackgroundTransparency=0.53
+	if not compact then
+		local header=block(pane,"UpperRightStoryHeaderArt",UDim2.new(0.73,3,0,3),UDim2.new(0.27,-6,0,126),BACK)
+		round(header,6)
+		local id,offset,size=ctx.companionArt(story.id)
+		local picture=art(header,id,UDim2.new(),UDim2.fromScale(1,1))
+		if picture and offset and size then picture.ImageRectOffset,picture.ImageRectSize=offset,size end
+	end
+	picker(map)
+	local nodes={{0.13,0.68},{0.38,0.68},{0.63,0.68},{0.88,0.68}}
+	for i=1,3 do
+		local new=ctx.companionMotion and ctx.companionMotion.id==story.id and ctx.companionMotion.stage==i and step>i
+		connect(map,nodes[i],nodes[i+1],if step>i then GOOD else EDGE,new)
+	end
+	local intent=label(pane,"",UDim2.fromOffset(8,130),UDim2.new(1,-17,0,69),15,true)
+	local status=label(pane,"",UDim2.fromOffset(8,205),UDim2.new(1,-131,0,62),13,false,PALE)
+	local action,callback
+	local function pick(index)
+		callback=nil
+		local title=""
+		status.Text=""
+		if index>step then intent.Text="먼저 앞 장에서 실제로 만나야 해요."
+		elseif index==1 then
+			intent.Text=story.opening
+			if step>1 then status.Text="첫 만남 기록 완료"
+			elseif record.sceneReady then title="원래 장면 보기"; callback=function() ctx.onCompanionScene(story.id) end
+			elseif not record.atHome then
+				title="항해 지도"; callback=function() ctx.onCompanionMap(story.id,record.home) end
+			else status.Text=record.sceneBlocked or "항구에서 사연을 들을 조건을 확인해요" end
+		elseif index==2 then
+			intent.Text=if pre.done then story.join.ending else story.join.beat
+			if pre.legacy and not pre.done then status.Text="이전 정상 합류 기록 보존"
+			elseif pre.done or record.joined then status.Text="만남의 현장 기록 완료"
+			elseif not record.atHome then
+				title="항해 지도"; callback=function() ctx.onCompanionMap(story.id,record.home) end
+				status.Text=story.join.hint
+			elseif pre.active and pre.progress>=pre.amount then
+				title="의뢰 마무리"; callback=function() return ctx.onCompanionAction(story.id,"PreClaim") end
+			elseif pre.canDeliver then
+				title="실제 납품"; callback=function() return ctx.onCompanionAction(story.id,"PreTurnIn") end
+				status.Text=story.join.hint
+			elseif pre.active and pre.site and pre.site.ready then
+				title=if pre.site.archive then "현장 재확인" else "현장 조사"
+				callback=function() ctx.onCompanionField(story.id) end
+			elseif not pre.active and pre.available then
+				title="항구 의뢰 보기"; callback=function() ctx.onPortRequest(story.joinQuest,story.region,2) end
+				status.Text=story.join.hint
+			else status.Text=if pre.site and pre.site.blocked then pre.site.blocked else story.join.hint end
+		elseif index==3 then
+			intent.Text=story.aboard
+			if step>3 then status.Text="함께 항해하는 동료"
+			elseif record.canRecruit then
+				status.Text=string.format("이 동료의 기존 영입비 %d코인",record.fee)
+				title="주점에서 영입"; callback=function() ctx.onCompanionRecruit(story.id) end
+			else status.Text=record.recruitBlock or "기존 영입 조건을 충족해 주세요" end
+		else
+			intent.Text=if record.done then record.ending else story.aboard
+			if not record.done then
+				status.Text=string.format("%s · %d/%d",record.goal,math.min(record.progress,record.amount),record.amount)
+				if record.active then
+					if record.progress>=record.amount then title="결말 기록"; callback=function() return ctx.onCompanionAction(story.id,"Claim") end
+					elseif record.canDeliver then title="실제 화물 납품"; callback=function() return ctx.onCompanionAction(story.id,"TurnIn") end
+					elseif record.kind=="deliver" and record.goalPort then title="목적지 지도"; callback=function() ctx.onCompanionMap(story.id,record.goalPort) end
+					elseif record.kind=="field" then title="탐험 열기"; callback=function() ctx.onCompanionActivity(story.id,"explore") end
+					else title="항해 지도"; callback=function() ctx.onCompanionMap(story.id,nil) end end
+				elseif record.canAccept then title="동료의 의뢰 받기"; callback=function() return ctx.onCompanionAction(story.id,"Accept") end
+				else status.Text=string.format("실제 동료 인연 %d/%d · 함께 항해하며 가까워지기",record.affinity,record.needAffinity) end
+			else status.Text="동료의 이야기 기록 완료" end
+		end
+		action.Text,action.Visible=title,callback~=nil
+	end
+	for i,pos in nodes do
+		local n=button(map,"CompanionStoryNode_"..tostring(i),"",UDim2.fromScale(pos[1],pos[2]),UDim2.fromOffset(40,40),
+			if i<step then Color3.fromRGB(43,80,60) elseif i==step then accent else EDGE,function() pick(i) end)
+		n.AnchorPoint=Vector2.new(0.5,0.5); round(n,21)
+		ctx.activityIcon(n,if i==2 then (if story.join.site then "explore" else "tradeg")
+			elseif i==4 and record.kind=="deliver" then "tradeg" elseif i==4 and record.kind=="field" then "explore"
+			elseif i==4 then "nav" else "log")
+		local badge=label(n,if i<step then "✓" elseif i==step then "•" else "–",UDim2.new(1,-13,1,-13),UDim2.fromOffset(15,15),11,true)
+		badge.TextXAlignment,badge.BackgroundTransparency,badge.BackgroundColor3=Enum.TextXAlignment.Center,0,BACK; round(badge,7)
+	end
+	action=button(pane,"ContinueCompanionStory","",UDim2.new(1,-121,0,211),UDim2.fromOffset(112,45),accent,function()
+		local err=if callback then callback() else nil
+		if err and status.Parent then status.Text=err end
+	end)
+	pick(math.min(4,step))
+end
+
 local function historicalStories(list, view, ctx, accent)
 	local history=view.history or {}
 	local pending=history.pending
@@ -977,7 +1077,8 @@ function Window.mount(root: any, ctx: any)
 	local campaign=ctx.initialQuest and chapterByQuest[ctx.initialQuest]
 	local storyKey=if ctx.initialEvent=="lost-chart" or ctx.initialQuest=="q_lost_chart_house" then "lost-chart"
 		elseif ctx.initialLegend then "legend:"..ctx.initialLegend
-		elseif ctx.initialScholar then "study:"..ctx.initialScholar else initialRoute and initialRoute.story or (initialKnowledge and initialKnowledge.key) or (campaign and campaign.key)
+		elseif ctx.initialScholar then "study:"..ctx.initialScholar
+		elseif ctx.initialEvent and string.sub(ctx.initialEvent,1,10)=="companion:" then ctx.initialEvent else initialRoute and initialRoute.story or (initialKnowledge and initialKnowledge.key) or (campaign and campaign.key)
 	local firstDiscovery = knowledgeByQuest.q_first_discovery
 	if not (ctx.initialQuest or ctx.initialRegion or ctx.initialTab) and firstDiscovery and A.questStatus(view,"q_first_discovery")~="done" then
 		storyKey=firstDiscovery.key
@@ -1043,6 +1144,13 @@ function Window.mount(root: any, ctx: any)
 		end
 		local route = A.ByRegion[region]
 		local choices, series = {}, nil
+		for _, arc in A.CompanionStories do
+			if arc.region==region and view.companionStories and view.companionStories[arc.id] then
+				local choice={key="companion:"..arc.id,name=arc.name,teaser=arc.opening,origin=arc.region,companion=arc}
+				table.insert(choices,choice)
+				if storyKey==choice.key then series=choice end
+			end
+		end
 		if region=="europe" and view.lostChartArc then
 			local chart={key="lost-chart",name="잃어버린 해도",teaser="왕립학회의 밀사가 문을 닫았다. 대서양 너머로 이어진 항로를 본 사람은 한 장의 해도를 셋으로 나눴다고 했다.",lostChart=true}
 			table.insert(choices,chart)
@@ -1160,6 +1268,10 @@ function Window.mount(root: any, ctx: any)
 		elseif series and series.lostChart then
 			filters.Visible=false
 			lostChartPath(list,view,ctx,accent,picker,width<520)
+			return
+		elseif series and series.companion then
+			filters.Visible=false
+			companionPath(list,series.companion,view,ctx,accent,picker,width<520)
 			return
 		elseif series and series.study then
 			filters.Visible=false
