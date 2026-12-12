@@ -3219,3 +3219,4 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `portraits/` | comp_h_portugal.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_h_portugal.png |
 | `portraits/` | comp_t_master_gunner.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_t_master_gunner.png |
 | `portraits/` | comp_t_mate.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_t_mate.png |
+| `monsters/` | siren.glb | Jaewoon Games (ChatGPT direct original) · PROJECT_ORIGINAL_ART | owner-directed-original-monster |

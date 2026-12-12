@@ -2040,10 +2040,16 @@
      "Menu/vfx_smoke",
      "Menu/vfx_spark",
      "Menu/view",
+     "Monsters/boss_g27",
+     "Monsters/boss_g32",
      "Monsters/boss_g47",
      "Monsters/boss_g48",
      "Monsters/demon",
      "Monsters/ghost",
+     "Monsters/giant_chief",
+     "Monsters/jungle_beast",
+     "Monsters/ruin_guardian",
+     "Monsters/siren",
      "Monsters/skeleton-mage",
      "Monsters/skeleton-warrior",
      "Monsters/umibozu_apparition",
@@ -3177,13 +3183,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 31,
-    "RESOLVE_DYNAMIC_SLOT": 1834,
+    "RESOLVE_DYNAMIC_SLOT": 1840,
     "STATIC_REFERENCE_FOUND": 624
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1834,
+   "dynamicPrefixCandidateCount": 1840,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3250,7 +3256,7 @@
      "unresolvedReferenceCount": 0
     },
     "Monsters": {
-     "dynamicPrefixCandidateCount": 7,
+     "dynamicPrefixCandidateCount": 13,
      "literalOrPlacementReferenceCount": 0,
      "unresolvedReferenceCount": 0
     },
@@ -3325,20 +3331,14 @@
  },
  "registry": {
   "used": 382,
-  "registered": 2489,
-  "unused": 2107
+  "registered": 2495,
+  "unused": 2113
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_panda.glb",
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_seagull.glb",
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_whale.glb",
-  "roblox-games/mare-essentia/assets/inbox/Monsters/boss_g27.glb",
-  "roblox-games/mare-essentia/assets/inbox/Monsters/boss_g32.glb",
-  "roblox-games/mare-essentia/assets/inbox/Monsters/giant_chief.glb",
-  "roblox-games/mare-essentia/assets/inbox/Monsters/jungle_beast.glb",
-  "roblox-games/mare-essentia/assets/inbox/Monsters/ruin_guardian.glb",
-  "roblox-games/mare-essentia/assets/inbox/Monsters/siren.glb",
   "roblox-games/mare-essentia/assets/inbox/ShipArt/.gitkeep",
   "roblox-games/mare-essentia/assets/inbox/Town/quaternius-building1-small.glb",
   "roblox-games/mare-essentia/assets/inbox/Town/quaternius-building2-large.glb",
@@ -5066,22 +5066,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "71cfc16731d14e4c258216cc7d298a949c20143646f983dd1286672617e2f1b5",
-       "bytes": 241317
+       "sha256": "219524fcd12b67e2f3403b31ff3b0d01813f4e695704914f973c437b980f55b9",
+       "bytes": 241401
       },
       {
        "name": "rear.png",
-       "sha256": "881b02d70ee84a54ff03323998bde613fb8f0b820aef22d9b47a1dcc699bdaca",
-       "bytes": 240396
+       "sha256": "d66f72e5f4c6fef8e9293af4c38c01713de2b92747678dffdf2309c0abe8b7a2",
+       "bytes": 240486
       },
       {
        "name": "side.png",
-       "sha256": "2c0ac4282b091e2b6c67ceb64c105f71c287ff2730b02e20a5a53c5c00265b68",
-       "bytes": 240275
+       "sha256": "33ce2296f92d125e4598056dde67dbe5ff3b7dc035f5fffdd9d38252a2e7f692",
+       "bytes": 240364
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48907159187",
+     "runId": "48911951303",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5089,49 +5089,13 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "3872ba6a39c9e918bca642e741f13c9b0225db22",
+     "sourceRevision": "8e2876d76414858f00c8e2a541ad0a74ed568164",
      "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "failureReason": "FREE_QUOTA_LIMIT"
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "15ca99527b87af6d-15ca99527b87af6d",
-     "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
-     "triangles": 390,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "1dc3cbf2e77fe9aba12a8fbe04ceb04b504142198df41609e055848c5d280868",
-       "bytes": 241317
-      },
-      {
-       "name": "rear.png",
-       "sha256": "0a96d37655e7dfc48b3a6f01dbaf6befc66a07fcd1ede762ab0bd5286944680a",
-       "bytes": 240396
-      },
-      {
-       "name": "side.png",
-       "sha256": "ba08fafd8184b42da40895f1a7602624fca6e07499a0894d73783e4da848759f",
-       "bytes": 240275
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "sourceVisualLastAttempt": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "3872ba6a39c9e918bca642e741f13c9b0225db22",
-     "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "frigatebird",
@@ -5314,22 +5278,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "9fc1692750f1a6f8735f42d515f70403e62d8ead85bbe26e3ef6771042a35624",
-       "bytes": 245569
+       "sha256": "1829d31d34f410dad6d849896203295f03012bbe8811822ac32a816639b2244b",
+       "bytes": 245616
       },
       {
        "name": "rear.png",
-       "sha256": "0a72651bfcdafb334a2206a2cd04f01f25c212bd66df18a57995a98c6ce84bc1",
-       "bytes": 239321
+       "sha256": "d6949bd44d4a83f1f94558f8c0999836664a837fa62a807323d4f16337e8a231",
+       "bytes": 239317
       },
       {
        "name": "side.png",
-       "sha256": "eb1135faf5a3703986009516ec6cfe42c9c222fb66fec45b831dddfaf751a840",
-       "bytes": 239464
+       "sha256": "3ae7e05ce47df1b2450bf679ce9c837cbfa938d2b19843681d590d45f962a7db",
+       "bytes": 239532
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48907159187",
+     "runId": "48911951303",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5345,22 +5309,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "f581bd3da895103c880d904e70eb3c811cc218673169cb6737c22cb8cee49a43",
-       "bytes": 259582
+       "sha256": "e38a03576a8e25060e8bc3c66c2bcc0ab71d816c8fd5ee83771ca7a0680fa8a6",
+       "bytes": 259642
       },
       {
        "name": "rear.png",
-       "sha256": "9c264cd81ea0fa03bac080f98ff45ac2f7220e40349ab6683b760edc6f0e1bd3",
-       "bytes": 250733
+       "sha256": "851f4cc8bd497c6a01550a1fd9a63dc1f5bed9c5fed0e81d40b2bf6dc831671e",
+       "bytes": 250792
       },
       {
        "name": "side.png",
-       "sha256": "fd722224a1147844decf94fd268a96f51cc5e3444e8c3fdad3ab32f3bdf03e00",
-       "bytes": 249364
+       "sha256": "5a4ec9cab757110ddd63bbe524b92574e531453ef17f7f0c8344c3d4b8b3f2f9",
+       "bytes": 249441
       }
      ],
      "originalPreserved": true,
-     "runId": "48907159187",
+     "runId": "48911951303",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5388,7 +5352,7 @@
     },
     "lastQualityComparison": {
      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-     "sourceRevision": "60340d4836ec9fa8dcbf92154fe83bbda896db64",
+     "sourceRevision": "8e2876d76414858f00c8e2a541ad0a74ed568164",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
      "registrationApproved": false,
@@ -5399,92 +5363,7 @@
       429
      ]
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "51f7399bb76ea517-51f7399bb76ea517",
-     "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
-     "triangles": 396,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "65661d8d69b717a743e4f8e3ab0fb46d193b84bf350e75e7f8cde43c4241208e",
-       "bytes": 245569
-      },
-      {
-       "name": "rear.png",
-       "sha256": "0fcfe53c0d2ccbc5ecd758e65fc4896a8cd44c50618881a7eada9b88789fc8a9",
-       "bytes": 239321
-      },
-      {
-       "name": "side.png",
-       "sha256": "c2da69eefd3e697bf8cc65f105baa337f068a5ff90deaf5ae067f918b3a8c279",
-       "bytes": 239464
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON",
-     "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "sha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
-     "bytes": 211780,
-     "method": "CATMULL_CLARK_BUDGETED_ONE_LEVEL",
-     "trianglesBefore": 396,
-     "trianglesAfter": 2376,
-     "jointCount": 16,
-     "animationCount": 4,
-     "artifactDirectory": "51f7399bb76ea517-51f7399bb76ea517/quality",
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "18b4b0313213ff0d19cd525733283fb6bae9bd6e99f107a48e989a837d015ca8",
-       "bytes": 259582
-      },
-      {
-       "name": "rear.png",
-       "sha256": "fae2315b4bc24f50ec1ec14749f4109ff07dc6a1f7a8225fa5b5724f70e65af0",
-       "bytes": 250733
-      },
-      {
-       "name": "side.png",
-       "sha256": "de007a416496455ff49d88ceec47506b8783ef8339e6557020551dbc22a9cc8e",
-       "bytes": 249364
-      }
-     ],
-     "comparison": {
-      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-      "sourceRevision": "3872ba6a39c9e918bca642e741f13c9b0225db22",
-      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
-      "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
-      "registrationApproved": false,
-      "visualQualityApproved": false,
-      "nativeRuntimeVerified": false,
-      "failureReason": "FREE_QUOTA_LIMIT",
-      "httpStatuses": [
-       429
-      ]
-     }
-    },
-    "sourceVisualLastAttempt": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "3872ba6a39c9e918bca642e741f13c9b0225db22",
-     "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429
-     ]
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "hummingbird",
@@ -6842,22 +6721,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "45633c70d0e400f779ce5e9fe7a745071695e4f5b22e89928373cce57acc640d",
-       "bytes": 240039
+       "sha256": "f185138f639fbaef5d4a5a9c7da11ee88476d55f5eee5767fd26c51f6b3ee1c6",
+       "bytes": 240107
       },
       {
        "name": "rear.png",
-       "sha256": "b6bd86bf2ffd0f4a5ff0055f9825c5678dace6a96f0a9392b1d89dff2fc5515a",
-       "bytes": 247562
+       "sha256": "0e740525527bf821a0dd23be768a6decce4207950d73466baf8e2a22e894a8e3",
+       "bytes": 247597
       },
       {
        "name": "side.png",
-       "sha256": "93b6330abce0636b5d112ad03dad6515f8d1b767738e7c0813ce54be21f8f935",
-       "bytes": 240841
+       "sha256": "fe5e9e553ce893a713249df9d4bc74af5d31c4acb4d8efa651f0af7170a52d86",
+       "bytes": 240950
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48907159187",
+     "runId": "48911951303",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6865,49 +6744,13 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "3872ba6a39c9e918bca642e741f13c9b0225db22",
+     "sourceRevision": "8e2876d76414858f00c8e2a541ad0a74ed568164",
      "sourceMemberSha256": "41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "failureReason": "FREE_QUOTA_LIMIT"
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "41e008751c798c66-41e008751c798c66",
-     "sourceMemberSha256": "41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c",
-     "triangles": 732,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "8d0d0b2f62585ec9ffa9cdbea85325521427293b1f44598c65d1809c2e8913b0",
-       "bytes": 240039
-      },
-      {
-       "name": "rear.png",
-       "sha256": "eaf4d57177d9fc67c9caf82db96476ce6fed099f7cc5fef9ae4064c43f0b2c2f",
-       "bytes": 247562
-      },
-      {
-       "name": "side.png",
-       "sha256": "6c37077b6ee656ec7fcdc3a9d5092114e898db9b12f02ad73325b8bd07ec2f96",
-       "bytes": 240841
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "sourceVisualLastAttempt": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "3872ba6a39c9e918bca642e741f13c9b0225db22",
-     "sourceMemberSha256": "41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "narwhal",
@@ -7383,14 +7226,7 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-    "sourcePreview": {
-     "state": "DEFERRED_TEXTURE_ALTERNATE",
-     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
    },
    {
     "name": "oryx",
@@ -7575,17 +7411,17 @@
   "archiveInventoryState": "AVAILABLE",
   "restoredOriginals": [],
   "newOriginals": [],
-  "downloadAttempts": 2,
-  "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
+  "downloadAttempts": 0,
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
    "motionImplementation": {
-    "speciesCount": 128,
-    "plannedAnimalSlots": 1408,
+    "speciesCount": 134,
+    "plannedAnimalSlots": 1474,
     "states": {
-     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 26,
-     "MISSING_ORIGINAL": 1283,
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 68,
+     "MISSING_ORIGINAL": 1307,
      "SOURCE_INSPECTION_PENDING": 99
     },
     "residentWorkTargets": [
@@ -8200,6 +8036,142 @@
        {
         "assetKey": "Motion/blue_whale_death",
         "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "boss_g27",
+      "sources": [
+       {
+        "assetKey": "Monsters/boss_g27",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "attack",
+         "attack_heavy",
+         "death",
+         "enrage",
+         "hit",
+         "idle",
+         "idle_look",
+         "roar",
+         "run",
+         "walk"
+        ],
+        "jointCount": 31
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/boss_g27_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g27_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g27_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g27_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g27_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g27_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g27_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g27_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g27_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g27_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g27_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "boss_g32",
+      "sources": [
+       {
+        "assetKey": "Monsters/boss_g32",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "attack",
+         "attack_heavy",
+         "charge",
+         "death",
+         "enrage",
+         "hit",
+         "idle",
+         "roar",
+         "run",
+         "walk"
+        ],
+        "jointCount": 31
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/boss_g32_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g32_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g32_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g32_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g32_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g32_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g32_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g32_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/boss_g32_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g32_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/boss_g32_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
      },
@@ -10061,6 +10033,74 @@
       ]
      },
      {
+      "species": "giant_chief",
+      "sources": [
+       {
+        "assetKey": "Monsters/giant_chief",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "attack",
+         "attack_heavy",
+         "charge",
+         "death",
+         "enrage",
+         "hit",
+         "idle",
+         "roar",
+         "run",
+         "walk"
+        ],
+        "jointCount": 16
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/giant_chief_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giant_chief_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giant_chief_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_chief_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giant_chief_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giant_chief_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_chief_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_chief_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_chief_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giant_chief_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giant_chief_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
       "species": "giant_clam",
       "sources": [],
       "assets": [
@@ -10714,6 +10754,74 @@
        {
         "assetKey": "Motion/jaguar_death",
         "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "jungle_beast",
+      "sources": [
+       {
+        "assetKey": "Monsters/jungle_beast",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "attack",
+         "attack_heavy",
+         "death",
+         "enrage",
+         "hit",
+         "idle",
+         "idle_look",
+         "roar",
+         "run",
+         "walk"
+        ],
+        "jointCount": 31
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/jungle_beast_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/jungle_beast_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
      },
@@ -12749,6 +12857,72 @@
       ]
      },
      {
+      "species": "ruin_guardian",
+      "sources": [
+       {
+        "assetKey": "Monsters/ruin_guardian",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "attack",
+         "attack_heavy",
+         "death",
+         "enrage",
+         "hit",
+         "idle",
+         "stagger",
+         "walk"
+        ],
+        "jointCount": 16
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/ruin_guardian_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/ruin_guardian_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
       "species": "salmon",
       "sources": [],
       "assets": [
@@ -13252,6 +13426,72 @@
        {
         "assetKey": "Motion/sheep_death",
         "state": "SOURCE_INSPECTION_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "siren",
+      "sources": [
+       {
+        "assetKey": "Monsters/siren",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "attack",
+         "death",
+         "dive",
+         "hit",
+         "idle",
+         "sing",
+         "surface",
+         "walk"
+        ],
+        "jointCount": 28
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/siren_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/siren_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/siren_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/siren_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/siren_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/siren_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/siren_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/siren_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/siren_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/siren_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/siren_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
      },
@@ -113243,9 +113483,9 @@
      },
      {
       "assetKey": "Monsters/siren",
-      "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+      "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
       "nativeRuntimeVerified": false,
-      "state": "HELD_UNVERIFIED"
+      "state": "REGISTERED_MODEL_RIGHTS"
      }
     ],
     "candidateKeysUnconfirmed": 75,
@@ -113849,11 +114089,11 @@
       "family": "인어·조각형/전용 리그",
       "candidate": "Monsters/siren.glb",
       "feature": "인간형·물고기 꼬리",
-      "state": "HELD_UNVERIFIED",
+      "state": "REGISTERED_MODEL_RIGHTS",
       "runtimeVerified": false,
       "candidateAssetKey": "Monsters/siren",
       "assetKey": "Monsters/siren",
-      "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+      "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
       "nativeRuntimeVerified": false
      },
      {
@@ -119547,32 +119787,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
-  "studioSourcePriority": {
-   "runId": "48888523362",
-   "sourceRevision": "585bd09f22edeb1368ee98eda28a246849126afc",
-   "missingLandmarkKeys": [
-    "Town/istanbul_landmark_base"
-   ],
-   "missingAssetKeys": [
-    "Town/istanbul_bld_bakery",
-    "Town/istanbul_bld_dock_shed",
-    "Town/istanbul_bld_lighthouse",
-    "Town/istanbul_bld_market_stalls",
-    "Town/istanbul_bld_school",
-    "Town/istanbul_bld_temple",
-    "Town/istanbul_bld_warehouse",
-    "Town/istanbul_house_1",
-    "Town/istanbul_house_2",
-    "Town/istanbul_landmark_base",
-    "Town/istanbul_plaza_center",
-    "Town/istanbul_stall_silk",
-    "Town/istanbul_street_lamp",
-    "Town/istanbul_workshop_silk"
-   ],
-   "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
-   "nativeRuntimeVerified": false
-  },
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -124353,285 +124568,21 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    }
   ],
-  "officialSceneSources": {
-   "kenney_fantasy-town-kit_2.0.zip": {
-    "state": "EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED",
-    "source": "assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip",
-    "sourceSha256": "1a7530c09f4d2fa2cdee259876f089334f8b1f27fa86a0c4f54ef86cdd8676ef",
-    "bytes": 3854691,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://opengameart.org/content/fantasy-town-kit",
-    "licenseEvidenceUrl": "https://opengameart.org/content/fantasy-town-kit",
-    "modelMemberCount": 501,
-    "candidateTargetIds": [
-     "Town/amsterdam_house_1",
-     "Town/amsterdam_plaza_center",
-     "Town/amsterdam_signature_1",
-     "Town/amsterdam_signature_2",
-     "Town/amsterdam_signature_3",
-     "Town/amsterdam_workshop_cheese",
-     "Town/amsterdam_workshop_porcelain",
-     "Town/amsterdam_workshop_spice",
-     "Town/amsterdam_workshop_tea",
-     "Town/busan_house_1",
-     "Town/busan_house_2",
-     "Town/busan_house_3"
-    ],
-    "regionalAdaptationRequired": true,
-    "registrationApproved": false,
-    "visualQualityApproved": false,
-    "actualRobloxRuntimeVerified": false
-   },
-   "kenney-castles.zip": {
-    "state": "EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED",
-    "source": "assets/external/simple-rpg/priority-v1/kenney-castles.zip",
-    "sourceSha256": "921f3f73927bb23106cae34bc21d5ab4b033a9fc120475e96f714a406e3169df",
-    "bytes": 2232589,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://opengameart.org/sites/default/files/kenney_castle-kit.zip",
-    "licenseEvidenceUrl": "https://opengameart.org/content/castle-kit",
-    "modelMemberCount": 228,
-    "candidateTargetIds": [
-     "Town/amsterdam_landmark_base",
-     "Town/amsterdam_landmark_full",
-     "Town/calicut_landmark_base",
-     "Town/calicut_landmark_full",
-     "Town/canton_landmark_base",
-     "Town/copenhagen_landmark_base",
-     "Town/gothenburg_landmark_base",
-     "Town/gothenburg_landmark_full",
-     "Town/istanbul_landmark_base",
-     "Town/istanbul_landmark_full",
-     "Town/lisbon_landmark_base",
-     "Town/nagasaki_landmark_base"
-    ],
-    "regionalAdaptationRequired": true,
-    "registrationApproved": false,
-    "visualQualityApproved": false,
-    "actualRobloxRuntimeVerified": false
-   },
-   "medieval-village-modular.zip": {
-    "state": "EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED",
-    "source": "assets/external/simple-rpg/priority-v1/medieval-village-modular.zip",
-    "sourceSha256": "cb1141480a79a6f5a58cb356667c976235542a40087ac5453a849d486702ad95",
-    "bytes": 648523,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://opengameart.org/sites/default/files/modular_village_collection.zip",
-    "licenseEvidenceUrl": "https://opengameart.org/content/modular-village",
-    "modelMemberCount": 142,
-    "candidateTargetIds": [
-     "Town/amsterdam_house_1",
-     "Town/amsterdam_signature_1",
-     "Town/amsterdam_signature_2",
-     "Town/amsterdam_signature_3",
-     "Town/amsterdam_workshop_cheese",
-     "Town/amsterdam_workshop_porcelain",
-     "Town/amsterdam_workshop_spice",
-     "Town/amsterdam_workshop_tea",
-     "Town/busan_house_1",
-     "Town/busan_house_2",
-     "Town/busan_house_3",
-     "Town/busan_signature_1"
-    ],
-    "regionalAdaptationRequired": true,
-    "registrationApproved": false,
-    "visualQualityApproved": false,
-    "actualRobloxRuntimeVerified": false
-   },
-   "3dassets-balance-scale": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/3dassets-balance-scale.glb",
-    "sourceSha256": "04f3e049f59c170c3cb38e5600c6e10fadec43834f975cb2479e15a5d6e5f61e",
-    "candidateTargetIds": [
-     "Town/veracruz_trade_1",
-     "Town/veracruz_workshop_silver"
-    ],
-    "registrationApproved": false
-   },
-   "3dassets-prickly-pear": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/3dassets-prickly-pear.glb",
-    "sourceSha256": "ce2ac21db5e39c7e4b004449168cdc79e2f48210d7036fdd6e80185ff0f876e5",
-    "candidateTargetIds": [
-     "Town/veracruz_workshop_cochineal"
-    ],
-    "registrationApproved": false
-   },
-   "ambientCG": {
-    "state": "EXISTING_SOURCE_MAPS_VERIFIED",
-    "id": "Wood062",
-    "maps": {
-     "color": {
-      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_Color.png",
-      "sha256": "c22f7ed9e81741d335c5c868d6a7e0927819d1bf14326d95359fe9faba77e5eb",
-      "bytes": 2297414,
-      "dimensions": [
-       1024,
-       1024
-      ],
-      "mode": "RGB",
-      "colorSpace": "SRGB",
-      "sourceArchiveEntry": "Wood062_1K-PNG_Color.png"
-     },
-     "normal": {
-      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_NormalGL.png",
-      "sha256": "cf1ac8e2915543dc9717d28048ec27ab64c1d715fdc1759b6434c3f6e14d7682",
-      "bytes": 5971402,
-      "dimensions": [
-       1024,
-       1024
-      ],
-      "mode": "RGB",
-      "colorSpace": "LINEAR",
-      "sourceArchiveEntry": "Wood062_1K-PNG_NormalGL.png"
-     },
-     "roughness": {
-      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_Roughness.png",
-      "sha256": "3f61dc4f8799a8fc140a5467b04146f7cc75a1567d13a05c12e76182d252fde4",
-      "bytes": 642709,
-      "dimensions": [
-       1024,
-       1024
-      ],
-      "mode": "L",
-      "colorSpace": "LINEAR",
-      "sourceArchiveEntry": "Wood062_1K-PNG_Roughness.png"
-     }
-    },
-    "candidateTargetIds": [
-     "Town/acapulco_bld_warehouse",
-     "Town/acre_bld_warehouse",
-     "Town/aden_bld_warehouse",
-     "Town/agadir_bld_warehouse",
-     "Town/ajaccio_bld_warehouse",
-     "Town/alexandria_bld_market_stalls",
-     "Town/alexandria_bld_warehouse",
-     "Town/algiers_bld_warehouse",
-     "Town/ambon_bld_warehouse",
-     "Town/amoy_bld_warehouse",
-     "Town/amsterdam_bld_market_stalls",
-     "Town/amsterdam_bld_warehouse"
-    ],
-    "registrationApproved": false,
-    "nativeRuntimeVerified": false
-   },
-   "desert_castle": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-desert_castle.zip",
-    "sourceSha256": "5b61de6221357e75656772f91d078dfea9d9bc3a3cad19673ce8f1dbe2f34355",
-    "candidateTargetIds": [
-     "Town/aden_bld_fort_wall",
-     "Town/aden_bld_watchtower",
-     "Town/algiers_bld_fort_wall",
-     "Town/algiers_bld_watchtower",
-     "Town/basra_bld_fort_wall",
-     "Town/basra_bld_watchtower",
-     "Town/jeddah_bld_fort_wall",
-     "Town/jeddah_bld_watchtower",
-     "Town/mocha_bld_fort_wall",
-     "Town/mocha_bld_watchtower",
-     "Town/muscat_bld_fort_wall",
-     "Town/muscat_bld_watchtower",
-     "Town/tripoli_bld_fort_wall",
-     "Town/tripoli_bld_watchtower",
-     "Town/tunis_bld_fort_wall",
-     "Town/tunis_bld_watchtower"
-    ],
-    "registrationApproved": false
-   },
-   "lowpoly_desert_props": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-lowpoly_desert_props.zip",
-    "sourceSha256": "c8f03ca611e7c4c69205688eb50a2df60601d4acb4132d11398f5dbeffe268f7",
-    "candidateTargetIds": [
-     "Town/desert_house_1",
-     "Town/desert_house_2",
-     "Town/desert_house_3"
-    ],
-    "registrationApproved": false
-   },
-   "medieval_village_pack": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-medieval_village_pack.zip",
-    "sourceSha256": "c38d8632c3c883043809a5db9b2f47b7033e298ab4bd073bb5c29ad323df60fc",
-    "candidateTargetIds": [
-     "Town/amsterdam_house_1",
-     "Town/france_house_1",
-     "Town/france_house_2",
-     "Town/france_house_3",
-     "Town/hanse_house_1",
-     "Town/hanse_house_2",
-     "Town/hanse_house_3",
-     "Town/rouen_house_1",
-     "Town/rouen_house_2",
-     "Town/rouen_house_3"
-    ],
-    "registrationApproved": false
-   },
-   "viking_home": {
-    "state": "SOURCE_RETRY_OR_UNVERIFIED",
-    "registrationApproved": false
-   },
-   "modular_temple": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-modular_temple.zip",
-    "sourceSha256": "93abe0df8d11aa7d5d230817dbc9ab7aea543b1a27c5024389cb7bb90f8db85a",
-    "candidateTargetIds": [
-     "Terrain/field_bangkok_temples",
-     "Terrain/field_madras_temple",
-     "Terrain/field_ningbo_temple"
-    ],
-    "registrationApproved": false
-   },
-   "harbour_pack": {
-    "state": "SOURCE_RETRY_OR_UNVERIFIED",
-    "registrationApproved": false
-   }
-  },
-  "officialSourceDedupe": {
-   "knownSourceUrls": 14,
-   "knownSourceHashes": 1634
-  },
-  "sceneDatasetSources": {
-   "italy_house_1": "NO_CC0_DATASET_MATCH",
-   "france_house_1": "NO_CC0_DATASET_MATCH",
-   "hanse_house_1": "NO_CC0_DATASET_MATCH"
-  },
-  "publisherExactNameCandidates": 0,
-  "scenePublisherExactNameCandidates": 0,
-  "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "48908084853",
+   "runId": "48911951303",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
-    "runId": "48888523362",
-    "sourceRevision": "585bd09f22edeb1368ee98eda28a246849126afc",
-    "missingLandmarkKeys": [
-     "Town/istanbul_landmark_base"
-    ],
-    "missingAssetKeys": [
-     "Town/istanbul_bld_bakery",
-     "Town/istanbul_bld_dock_shed",
-     "Town/istanbul_bld_lighthouse",
-     "Town/istanbul_bld_market_stalls",
-     "Town/istanbul_bld_school",
-     "Town/istanbul_bld_temple",
-     "Town/istanbul_bld_warehouse",
-     "Town/istanbul_house_1",
-     "Town/istanbul_house_2",
-     "Town/istanbul_landmark_base",
-     "Town/istanbul_plaza_center",
-     "Town/istanbul_stall_silk",
-     "Town/istanbul_street_lamp",
-     "Town/istanbul_workshop_silk"
-    ],
+    "runId": "48910036433",
+    "sourceRevision": "3daf2d19b0954b049ce9e9bcc12ed0c33642109c",
+    "missingLandmarkKeys": [],
+    "missingAssetKeys": [],
     "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "italy_house_1": "NO_CC0_DATASET_MATCH",
-    "france_house_1": "NO_CC0_DATASET_MATCH",
-    "hanse_house_1": "NO_CC0_DATASET_MATCH"
+    "hanse_house_1": "NO_CC0_DATASET_MATCH",
+    "nordic_house_1": "NO_CC0_DATASET_MATCH",
+    "stone_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
@@ -124657,7 +124608,6 @@
    "localVisionState": "MODEL_NOT_CONFIGURED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
