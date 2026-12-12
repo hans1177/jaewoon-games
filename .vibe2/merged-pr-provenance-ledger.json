@@ -540805,11 +540805,161 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_6b4955b27c1a74018377fed4",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18834",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "2ebf2dc237e28177ae7e92ba7f1d0317fc5d88e4",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18834,
+        "baseBranch": "main",
+        "headBranch": "mare/port-hud-clean-20261212",
+        "baseSha": "2ebf2dc237e28177ae7e92ba7f1d0317fc5d88e4",
+        "headSha": "b3bdf9124e8f18ea0e09fffeeb8327da1839b98c",
+        "mergeCommitSha": "91b4b8c871eeae43542fa4d5910bc8865e12d524",
+        "mergedAt": "2026-12-12T15:16:51Z",
+        "authorLogin": "hans1177",
+        "titleHash": "1c20bd30b4536114121af9a9796ea8997e22b7172593a2124eea5b0fff65899d",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/port-hud-clean-20261212",
+        "candidateSha": "b3bdf9124e8f18ea0e09fffeeb8327da1839b98c"
+      },
+      "changeStats": {
+        "changedFileCount": 21,
+        "codingRelevantFileCount": 15,
+        "addedLineCount": 814,
+        "deletedLineCount": 440,
+        "changedFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/terrain/field_dunkirk_flats.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_dunkirk_flats.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_gdansk_harbor.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_gdansk_harbor.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_norman_orchards.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_norman_orchards.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_rouen_cathedral.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_rouen_cathedral.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_rouen_coast.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_rouen_coast.glb.license.json",
+          "roblox-games/mare-essentia/docs/RULES.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldSupportBodyVFX.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalSupportShipVFX.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/terrain/field_dunkirk_flats.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_gdansk_harbor.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_norman_orchards.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_rouen_cathedral.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_rouen_coast.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldSupportBodyVFX.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalSupportShipVFX.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18834",
+        "merge-commit:91b4b8c871eeae43542fa4d5910bc8865e12d524",
+        "base-main:2ebf2dc237e28177ae7e92ba7f1d0317fc5d88e4"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3993
+    "total": 3994
   }
 }
