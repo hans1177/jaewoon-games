@@ -9775,7 +9775,28 @@ function PortScene.build(info, onFacility)
 				else (if warmShore then 19 else 23), false)
 			if seaRock then
 				seaRock.Name = if highRelief then "DistantCliff_" .. i else "DistantCoast_" .. i
-				if highRelief then coastRelief += 1 end
+				if highRelief then
+					coastRelief += 1
+					-- 리스본의 완성형 고유 랜드마크와 별개인 외곽 경관.
+					-- 기존 비충돌 절벽을 기초로 승인된 성곽·돌계단을 결합한다.
+					if info.portId == "lisbon" and sceneLevel >= 4 and i == 5
+						and AssetIds["Castle/fortress"] then
+						local cliffBox, cliffSize = seaRock:GetBoundingBox()
+						local summit = cliffBox.Position + Vector3.new(0, cliffSize.Y * 0.43, 0)
+						local keepWidth = math.min(36, math.min(cliffSize.X, cliffSize.Z) * 0.65)
+						if keepWidth >= 12 then
+							local keep = importedModel(folder, "Castle", "fortress", summit, keepWidth, false)
+							if keep then
+								keep.Name = "HarborDistantCoastalFort"
+								keep:SetAttribute("PortDepthLayer", "FAR")
+								-- 절벽 상단의 작은 석재 테라스. 실제 보행 계단·도시 건설 단계로 계산하지 않는다.
+								local terraceAt = summit + Vector3.new(math.min(keepWidth * 0.48, cliffSize.X * 0.22), -cliffSize.Y * 0.16, 0)
+								local terrace = importedModel(folder, "Castle", "stairs-stone", terraceAt, math.min(keepWidth * 0.44, 12), false)
+								if terrace then terrace.Name = "HarborDistantStoneTerrace" end
+							end
+						end
+					end
+				end
 			end
 		end
 	end
@@ -9833,9 +9854,8 @@ function PortScene.build(info, onFacility)
 			local lamp = lantern(folder, Vector3.new(x, 2, -4.5), 2.6)
 			if lamp then lamp.Name = "HarborQuayLantern" end
 		end
-		importedModel(folder, "Relics", "rope-bundle-a", Vector3.new(28, 2, -3.8), 1.5, false)
-		importedModel(folder, "Naval", "detail-crate-ropes", Vector3.new(74, 2, -3.8), 1.8, false)
-		importedModel(folder, "Naval", "barrel", Vector3.new(77, 2, -3.8), 1.8, false)
+		-- 하역 화물 슬롯과 겹치지 않도록 밧줄은 기존 끝단 장식 위치에만 둔다.
+		importedModel(folder, "Relics", "rope-bundle-a", Vector3.new(80, 2, -3.8), 1.5, false)
 	end
 	-- 바다 쪽 보이지 않는 벽: 해안선과 부두 옆·끝을 막아 바닷속으로 떨어지지 않게 한다
 	do
@@ -12844,7 +12864,24 @@ function PortScene.build(info, onFacility)
 					if spec[1] ~= "Cargo" or not live or barrelCount < 6 then
 						local staged = if live and i >= 21 then Instance.new("Model") else nil
 						if staged then staged.Name = "PortScene" end
-						model = importedModel(staged or folder, spec[1], spec[2], spec[3], spec[4], spec[5] == true)
+						if (i == 11 or i == 12) and AssetIds["Naval/mast-ropes"] then
+							-- 기존 도르래 슬롯 자체에 등록 목재 돛대·밧줄·도르래를 묶는다.
+							-- 새 건물/충돌체 없이 같은 슬롯에서 건설·철거·로딩 재시도를 관리한다.
+							model = importedModel(staged or folder, "Naval", "mast-ropes", spec[3], 3.4, false)
+							if model then
+								local _, mastSize = model:GetBoundingBox()
+								local raised = spec[3] + Vector3.new(0, math.clamp(mastSize.Y * 0.65, 2.8, 8), 0)
+								local pulley = importedModel(model, spec[1], spec[2], raised, 2.4, false)
+								if pulley then
+									model.Name = "HarborCargoHoist"
+								else
+									model:Destroy()
+									model = nil
+								end
+							end
+						else
+							model = importedModel(staged or folder, spec[1], spec[2], spec[3], spec[4], spec[5] == true)
+						end
 						if staged then
 							if towerOccupied(i) then staged:Destroy(); deferred = true; continue end
 							if model then model.Parent = folder end
