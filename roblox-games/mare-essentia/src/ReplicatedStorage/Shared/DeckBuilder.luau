@@ -340,9 +340,16 @@ function DeckBuilder.build(parent, ctx)
 	body.Parent = root
 	local screen = root:FindFirstAncestorOfClass("ScreenGui")
 	local function layoutBodyBounds()
-		local safeTop = if screen then math.max(0, GuiService.TopbarInset.Max.Y - root.AbsolutePosition.Y) else 0
-		top.Position = UDim2.fromOffset(8, 6 + safeTop)
-		local contentTop = 10 + safeTop + top.Size.Y.Offset
+		-- Compare both inset rectangles in the same coordinate space. Keep the full-width
+		-- strip directly below Roblox controls without adding the device inset twice.
+		local safeTop = 0
+		if screen then
+			local core = GuiService:GetInsetArea(Enum.ScreenInsets.CoreUISafeInsets)
+			local current = GuiService:GetInsetArea(screen.ScreenInsets)
+			safeTop = math.max(0, core.Min.Y - current.Min.Y)
+		end
+		top.Position = UDim2.fromOffset(8, safeTop + 2)
+		local contentTop = safeTop + top.Size.Y.Offset + 6
 		body.Position = UDim2.fromOffset(8, contentTop)
 		body.Size = UDim2.new(1, -16, 1, -contentTop - (if bottom.Visible then 56 else 8))
 	end
