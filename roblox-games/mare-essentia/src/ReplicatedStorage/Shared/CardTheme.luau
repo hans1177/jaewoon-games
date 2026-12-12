@@ -17,7 +17,11 @@ local function cardLine(card: any, lane: string?, power: number?, english: boole
 	if power == nil then return row end
 	return row .. " · " .. tostring(power) .. (if english then " pts" else "점")
 end
-local function collectionColumns(width: number): number
+local function collectionColumns(width: number, large: boolean?): number
+	if large then
+		if width >= 700 then return 4 elseif width >= 440 then return 3 elseif width >= 230 then return 2 end
+		return 1
+	end
 	if width >= 452 then return 4 elseif width >= 330 then return 3 elseif width >= 220 then return 2 end
 	return 1
 end
