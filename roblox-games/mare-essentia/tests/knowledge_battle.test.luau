@@ -553,10 +553,13 @@ do
 	check("주점: 술을 사면 코인이 줄고 제안 또는 전설 의뢰가 생긴다", ok == true and st.coins == 4970 - 0 and (st.tavernQ.offer ~= nil or st.tavernQ.active ~= nil))
 	if st.tavernQ.offer then
 		check("주점: 일반 제안은 2개 이하", #st.tavernQ.offer.ids <= 2 and #st.tavernQ.offer.ids >= 1)
-		local picked = Registry.handlers.TavernPick(st, { index = 1 }, ctx)
-		check("주점: 하나를 고르면 맡은 의뢰가 된다", picked == true and st.tavernQ.active ~= nil and st.tavernQ.offer == nil)
-		local fame0 = st.fame
-		check("주점: 일반 의뢰 포기는 명성이 그대로", Registry.handlers.TavernAbandon(st, {}, ctx) == true and st.fame == fame0 and st.tavernQ.active == nil)
+		local first=st.tavernQ.offer.ids[1]
+		local picked=Registry.handlers.TavernPick(st,{index=1},ctx)
+		check("주점: 읽거나 고른 것만으로 시작하지 않는다",not picked and not st.tavernQ.active and st.tavernQ.offer.ids[1]==first)
+		local fame0=st.fame
+		-- Saved old ordinary jobs can still be abandoned without penalty.
+		st.tavernQ.active={id=first,src="job",due=st.day+25}
+		check("주점: 이전 일반 의뢰 포기는 명성이 그대로",Registry.handlers.TavernAbandon(st,{},ctx) and st.fame==fame0 and not st.tavernQ.active)
 	end
 	-- 수상한 손님: 수락 후 포기하면 명성이 떨어진다
 	local sh = S.State.new("england", 1700)
@@ -571,12 +574,14 @@ do
 		end
 	end
 	check("주점: 며칠 사이에 수상한 손님이 나타난다", found)
-	local okS = Registry.handlers.TavernStranger(sh, {}, ctx)
+	local shadyCtx={rng=function() return 0.4 end,market=ctx.market}
+	local okS=Registry.handlers.TavernStranger(sh,{},shadyCtx)
 	check("주점: 수상한 손님은 의뢰 2개를 내민다", okS == true and sh.tavernQ.offer and sh.tavernQ.offer.kind == "shady" and #sh.tavernQ.offer.ids == 2)
-	Registry.handlers.TavernPick(sh, { index = 1 }, ctx)
-	check("주점: 수상한 의뢰를 맡았다", sh.tavernQ.active and sh.tavernQ.active.src == "shady")
-	Registry.handlers.TavernAbandon(sh, {}, ctx)
-	check("주점: 수상한 의뢰를 접으면 명성이 떨어진다", sh.fame < 100)
+	local sailed=Registry.handlers.TavernJob(sh,{id="shady_traitor"},shadyCtx)
+	check("주점: 수상한 의뢰는 실제 출격한 뒤에만 시작",sailed and sh.pendingBattle and sh.pendingBattle.job=="shady_traitor" and sh.tavernQ.active and sh.tavernQ.active.src=="shady")
+	if sh.pendingBattle then sh.pendingBattle.winner,sh.pendingBattle.reason="b","sunk" end
+	Registry.handlers.ResolveBattle(sh,{},shadyCtx)
+	check("주점: 전투 패배 시 수상한 의뢰의 기존 명성 벌칙",sh.fame<100 and not sh.tavernQ.active)
 	-- 소문은 무료
 	local c0 = st.coins
 	check("주점: 소문 듣기는 무료", Registry.handlers.TavernRumor(st, {}, ctx) == true and st.coins == c0)
@@ -591,7 +596,7 @@ do
 	local gr = S.State.new("england", 1666)
 	gr.portId = "london"
 	local gv = S.View.build(gr, ctx).tavernQ
-	check("주점: 큰 사건은 자동 발동", gv.active ~= nil and gv.active.src == "grand")
+	check("주점: 큰 사건은 열리지만 조회로 시작되진 않는다",gv.grandOffer and not gv.active and not gr.tavernQ.active)
 end
 
 do
@@ -1155,8 +1160,9 @@ do
 	st.portId=Q.ch2_3.portId
 	st.stats.warClears={war_ch2=1}
 	check("이야기 전용 함대전은 이전 승리로 자동 완료되지 않는다", S.Quest.progressAny(st, Q.ch2_3) == 0 and not S.Quest.isAuto(Q.ch2_3))
-	local accepted = Registry.handlers.Accept(st, { questId = "ch2_3" })
-	check("이야기 함대전 수락 시 기존 승수 제외", accepted and S.Quest.progress(st, Q.ch2_3) == 0)
+	st.careers.battle.level=math.max(10,st.careers.battle.level)
+	local entered=Registry.handlers.WarStart(st,{id="war_ch2",questId="ch2_3"},ctx)
+	check("이야기 함대전 시작 시 기존 승수 제외",entered and S.Quest.progress(st,Q.ch2_3)==0)
 	D.Quests.Kit.recordWar(st, { id = "war_ch2", region = "europe" })
 	check("이야기 함대전 실제 새 승리만 진행", S.Quest.progress(st, Q.ch2_3) == 1)
 	local sd = S.State.new("england", 1700)
@@ -1164,8 +1170,8 @@ do
 	sd.quests.done.ch3_2=true
 	sd.portId=Q.ch3_3.portId
 	sd.stats.duelWins={rajaraja=3}
-	local duelAccepted = Registry.handlers.Accept(sd, { questId = "ch3_3" })
-	check("이야기 대결 수락 시 기존 승수 제외", duelAccepted and S.Quest.progress(sd, Q.ch3_3) == 0)
+	local duelEntered=Registry.handlers.CardDuelStart(sd,{questId="ch3_3"},ctx)
+	check("이야기 대결 시작 시 기존 승수 제외",duelEntered and S.Quest.progress(sd,Q.ch3_3)==0)
 	D.Quests.Kit.recordDuelWin(sd, "rajaraja")
 	check("이야기 대결 새 승리만 진행", S.Quest.progress(sd, Q.ch3_3) == 1)
 	local sb = S.State.new("england", 1700)
@@ -1453,28 +1459,29 @@ do
 	end
 	for _, q in D.Quests.Quests do
 		if q.starterGiver then
-			check("입문 의뢰 수락 필요 " .. q.id, not S.Quest.isAuto(q) and D.Cards.ById[q.loreCardId] ~= nil)
+			check("입문 의뢰 실제 행동 필요 " .. q.id, not S.Quest.isAuto(q) and D.Cards.ById[q.loreCardId] ~= nil)
 		end
 	end
 	check("입문 선행 잠금", not S.Quest.visible(st, Q.intro_yard_1))
 	st.quests.done.intro_admiral_2 = true
 	check("해전 뒤 조선소 의뢰 해금", S.Quest.visible(st, Q.intro_yard_1))
-	check("조선소 의뢰 수락", H.Accept(st, { questId = "intro_yard_1" }) == true)
+	check("조선소 의뢰는 조건 충족 시 바로 열림",S.Quest.visible(st,Q.intro_yard_1) and not st.quests.active.intro_yard_1)
 	local hull = S.State.shipDef(st).hull
 	st.ship.hull = hull - 1
-	check("손상 선체 정비 전 미완료", S.Quest.progress(st, Q.intro_yard_1) == 0)
-	st.ship.hull = hull
-	check("정비 후 실제 조건 충족", S.Quest.progress(st, Q.intro_yard_1) == 1)
+	check("손상 선체 정비 전 미완료",S.Quest.progressAny(st,Q.intro_yard_1)==0)
+	local beforeRepair=S.Quest.actionEvidence(st,"Repair")
+	check("정비 후 실제 조건 충족",H.Repair(st,{amount=1}) and S.Quest.progressAny(st,Q.intro_yard_1)==1)
+	S.Quest.autoReport(st,{},"Repair",beforeRepair)
 	local restored = S.State.sanitize(S.State.serialize(st))
-	check("입문 의뢰 저장 복원", restored and restored.quests.active.intro_yard_1 ~= nil and restored.quests.done.intro_admiral_2 == true)
+	check("입문 의뢰 저장 복원", restored and restored.quests.done.intro_yard_1 and restored.quests.done.intro_admiral_2)
 	check("카드 배틀 연습전 선행", Q.intro_card_2.after == "intro_card_1" and Q.intro_card_3.after == "intro_card_2")
 	st.quests.done.intro_card_1 = true
-	check("카드 연습전 수락", H.Accept(st, { questId = "intro_card_2" }) == true)
+	check("카드 연습전 조건 후 열림",S.Quest.visible(st,Q.intro_card_2) and not st.quests.active.intro_card_2)
 	st.cardbook = st.cardbook or {}
 	st.cardbook.practiceDone = false
-	check("연습전 미승리", S.Quest.progress(st, Q.intro_card_2) == 0)
+	check("연습전 미승리", S.Quest.progressAny(st,Q.intro_card_2) == 0)
 	st.cardbook.practiceDone = true
-	check("연습전 승리 판정", S.Quest.progress(st, Q.intro_card_2) == 1)
+	check("연습전 승리 판정", S.Quest.progressAny(st,Q.intro_card_2) == 1)
 end
 
 -- 동료 직책 패시브: 정확한 직책, 숙련 경계, 상한, 기존 저장 호환.
@@ -1666,27 +1673,29 @@ do
 		local q = Q[id]
 		check("심화 의뢰 선행 잠금 " .. id, not S.Quest.visible(st, q))
 		st.quests.done[q.after] = true
-		check("심화 의뢰 수락 " .. id, H.Accept(st, { questId = id }) == true)
+		check("심화 의뢰 조건 열림 "..id,S.Quest.visible(st,q) and not st.quests.active[id])
 		check("심화 의뢰 초기 미완료 " .. id, S.Quest.progress(st, q) == 0)
 	end
 	st.ship.plating = 1
-	check("선체 보강 실제 상태", S.Quest.progress(st, Q.intro_yard_3) == 1)
+	check("선체 보강 실제 상태", S.Quest.progressAny(st,Q.intro_yard_3) == 1)
 	st.ship.cannon = "culverin"
-	check("함포 교체 실제 상태", S.Quest.progress(st, Q.intro_cannon_1) == 1)
+	check("함포 교체 실제 상태", S.Quest.progressAny(st,Q.intro_cannon_1) == 1)
 	table.insert(st.gear.owned, "sextant")
-	check("장비 보유만으로 완료 금지", S.Quest.progress(st, Q.intro_gear_1) == 0)
-	check("장비 실제 장착", H.ToggleGear(st, { gearId = "sextant" }) == true and S.Quest.progress(st, Q.intro_gear_1) == 1)
+	check("장비 보유만으로 완료 금지", S.Quest.progressAny(st,Q.intro_gear_1) == 0)
+	local beforeGear=S.Quest.actionEvidence(st,"ToggleGear")
+	check("장비 실제 장착",H.ToggleGear(st,{gearId="sextant"})==true and S.Quest.progressAny(st,Q.intro_gear_1)==1)
+	S.Quest.autoReport(st,{},"ToggleGear",beforeGear)
 	table.insert(st.companions, "c_halley")
-	check("동료 영입만으로 완료 금지", S.Quest.progress(st, Q.intro_support_1) == 0)
+	check("동료 영입만으로 완료 금지", S.Quest.progressAny(st,Q.intro_support_1) == 0)
 	st.stations.gunner = "c_halley"
-	check("동료 다른 직책 배치 미완료", S.Quest.progress(st, Q.intro_support_1) == 0)
+	check("동료 다른 직책 배치 미완료", S.Quest.progressAny(st,Q.intro_support_1) == 0)
 	st.stations.gunner = nil
 	st.stations.helm = "c_halley"
-	check("동료 추천 직책 실제 배치", S.Quest.progress(st, Q.intro_support_1) == 1)
+	check("동료 추천 직책 실제 배치", S.Quest.progressAny(st,Q.intro_support_1) == 1)
 	st.weaponPractice["sword"] = 1
-	check("무기 숙련 실제 경험치", S.Quest.progress(st, Q.intro_mastery_1) == 1)
+	check("무기 숙련 실제 경험치", S.Quest.progressAny(st,Q.intro_mastery_1) == 1)
 	local restored = S.State.sanitize(S.State.serialize(st))
-	check("심화 의뢰 저장 복원", restored and restored.quests.active.intro_gear_1 ~= nil and restored.quests.done.intro_guild_2 == true)
+	check("심화 의뢰 저장 복원", restored and restored.quests.done.intro_gear_1 and restored.quests.done.intro_guild_2)
 end
 
 -- [입문 의뢰 자동 정산] 실제 서버 서비스 경로의 회귀시험 (Studio 실플레이 아님).
@@ -1697,23 +1706,23 @@ do
 	if not table.find(st.companions, "c_halley") then table.insert(st.companions, "c_halley") end
 	for station in st.stations do st.stations[station] = nil end
 	S.Quest.autoReport(st, {})
-	check("입문 자동 정산: 수락 전 지급 금지", not st.quests.done[first.id])
-	check("입문 자동 정산: 선행 잠금", H.Accept(st, { questId = second.id }) == false)
-	local coins = st.coins
-	check("입문 자동 정산: 첫 수락", H.Accept(st, { questId = first.id }) == true)
-	S.Quest.autoReport(st, {})
+	check("입문 자동 정산: 화면 열람 시 지급 금지",not st.quests.done[first.id])
+	check("입문 자동 정산: 선행 잠금",not S.Quest.visible(st,second))
+	local coins=st.coins
+	check("입문 정산: 이미 함께하는 실제 동료 확인",H.Claim(st,{questId=first.id})==true)
 	local receipt = st._questRewards and st._questRewards[first.id]
 	check("입문 자동 정산: 완료와 지급", st.quests.done[first.id] == true and st.quests.active[first.id] == nil
 		and receipt and receipt.coins == first.rewardCoins and receipt.fame == first.rewardFame and st.coins >= coins + first.rewardCoins)
 	coins = st.coins
 	check("입문 자동 정산: 수동 재청구 차단", H.Claim(st, { questId = first.id }) == false and st.coins == coins)
 	check("입문 자동 정산: 재수락 차단", H.Accept(st, { questId = first.id }) == false and st.coins == coins)
-	check("입문 자동 정산: 다음 수락", H.Accept(st, { questId = second.id }) == true)
-	S.Quest.autoReport(st, {})
-	check("입문 자동 정산: 직책 미배치 상태 유지", not st.quests.done[second.id] and st.quests.active[second.id] ~= nil)
-	coins = st.coins
-	check("입문 자동 정산: 실제 직책 요청", H.Station(st, { companionId = "c_halley", station = "helm" }) == true)
-	S.Quest.autoReport(st, {})
+	check("입문 정산: 앞 장 완료로 배치가 열림",S.Quest.visible(st,second) and not st.quests.active[second.id])
+	S.Quest.autoReport(st,{})
+	check("입문 정산: 직책 미배치 상태 유지",not st.quests.done[second.id] and not st.quests.active[second.id])
+	coins=st.coins
+	local beforeStation=S.Quest.actionEvidence(st,"Station")
+	check("입문 정산: 실제 직책 요청",H.Station(st,{companionId="c_halley",station="helm"})==true)
+	S.Quest.autoReport(st,{},"Station",beforeStation)
 	local nextReceipt = st._questRewards and st._questRewards[second.id]
 	check("입문 자동 정산: 직책 목표와 보상", st.quests.done[second.id] == true and st.quests.active[second.id] == nil
 		and nextReceipt and nextReceipt.coins == second.rewardCoins and st.coins >= coins + second.rewardCoins)

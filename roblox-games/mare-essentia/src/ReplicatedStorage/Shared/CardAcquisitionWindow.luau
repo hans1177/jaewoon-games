@@ -88,9 +88,9 @@ local function routeLine(row, view, ports)
 		if row.goal and row.owned > 0 then prefix ..= " · 소장 완료"
 		elseif row.questStatus == "done" then prefix ..= " · 퀘스트 완료"
 		elseif row.questStatus == "active" then prefix ..= string.format(" · 진행 %d/%d", row.progress or 0, row.amount or 1)
-		elseif row.questStatus == "available" then prefix ..= " · 수락 가능"
+		elseif row.questStatus == "available" then prefix ..= " · 이야기 열림"
 		elseif view.player and row.portId ~= view.player.portId then prefix ..= " · 지정 항구 필요"
-		else prefix ..= " · 서막 이후 수락" end
+		else prefix ..= " · 서막 이후 열림" end
 		return prefix, row.note .. port
 	end
 	return prefix, row.note .. port
@@ -150,7 +150,10 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 	local done, active = row.questStatus == "done", row.questStatus == "active"
 	local steps = A.steps(route)
 	local finish = #steps
-	local mapPoints = if finish == 3 then SHORT_POINTS else LONG_POINTS
+	local mapPoints=if finish==3 then SHORT_POINTS elseif finish==5 then LONG_POINTS else table.create(finish)
+	if finish~=3 and finish~=5 then
+		for i=1,finish do mapPoints[i]={(i-0.48)/finish,if i%2==1 then 0.68 else 0.34} end
+	end
 	local progress = if done then finish else if active then (row.progress or 0) else 0
 	local origin,relay=ctx.Ports.Ports[route.port].name,ctx.Ports.Ports[route.relay].name
 	local finishPort=A.finishPort(route)
@@ -166,7 +169,7 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 		Cargo = { "교역", string.format("%s에 %s %d개 납품", relay, good, route.qty) },
 		Ground={"지상 탐험",(site and site.name or ctx.Ports.Ports[opensGround].name).." · "..(if observation then observation.name.." 기록 확인" else "탐험 후 귀환")},
 		Naval = { "해전", route.enemy .. (route.hunt == "smuggler" and " 나포" or "") },
-		Duel = { "진영 대결", finishName .. " · " .. leader.name .. " 덱에 1승" },
+		Duel = { "진영 대결", finishName .. " · " .. (leader and leader.name or "") .. " 덱에 1승" },
 	}
 	for i=1,finish-1 do
 		local new=ctx.motion and not ctx.motionUsed and ctx.motion.id==row.questId and ctx.motion.step==i and progress>=i
@@ -201,7 +204,7 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 		local stage = steps[i]
 		local current = (not done and i == math.min(progress + 1, finish))
 		status.Text = if done and i == finish then "획득 완료" elseif progress >= i or (row.doneSteps and row.doneSteps[stage]) then "완료" elseif current then "지금 할 일" else "앞 단계 필요"
-		details.Text = if i==finish and done and not row.goal then ((featured and featured.ending) or A.routeEnding(route) or descriptions[stage][2])
+		details.Text=if i==finish and done and not row.goal then ((featured and featured.ending) or A.routeEnding(route) or descriptions[stage][2])
 			elseif featured then (if i==1 then featured.opening else featured[stage] or descriptions[stage][2])
 			elseif i==1 and progress==0 then A.routeOpening(route) else descriptions[stage][2]
 		actionFn = nil
@@ -211,7 +214,10 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 			actionFn = function() ctx.onNavigate(id, row.region, i, row.questId) end
 		end
 		if current then
-			if progress==finish then
+			if not active and row.questStatus~="available" and stage~="Voyage" then
+				if here~=route.port then go(route.port)
+				else status.Text=(view.cardAcquisition and view.cardAcquisition.gates and view.cardAcquisition.gates[row.questId]) or "앞 이야기 필요" end
+			elseif progress==finish then
 				if here~=finishPort then go(finishPort)
 				else caption,actionFn="이야기 마무리",function() ctx.onRouteAction("Claim",row,i) end end
 			elseif stage == "Voyage" then
@@ -222,7 +228,7 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 						caption,actionFn="목표로 지정",function() ctx.onTrackGoal(row.questId,row.region,i) end
 					elseif here~=route.port then go(route.port)
 					elseif row.questStatus=="available" then
-						caption,actionFn="항구 의뢰 보기",function() ctx.onPortRequest(row.questId,row.region,i) end
+						go(route.relay)
 					else
 						status.Text=(a and a.gates and a.gates[row.questId]) or "시작 국가 서막 필요"
 					end
@@ -242,8 +248,8 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 				elseif info and info.id == row.questId then
 					caption, actionFn = "지상맵 입장", function() ctx.onGround(site, row.region, i) end
 				end
-			elseif stage == "Naval" then
-				caption, actionFn = "해상맵 출격", function() ctx.onRouteAction("Hunt", row, i) end
+			elseif stage=="Naval" then
+				caption,actionFn="해상맵 출격",function() ctx.onRouteAction("Hunt",row,i) end
 			end
 		end
 		if i==finish and progress==finish and not done then status.Text=if here==finishPort then "보상 수령 가능" else finishName.."의 장부에서 수령" end
@@ -406,12 +412,9 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 			if port and here~=port.id then
 				caption=port.name.." 방향"
 				doAction=function() ctx.onNavigate(port.id,region,i,q.id) end
-			elseif states[i]=="available" and A.isPortRequest(q) then
-				caption="항구 의뢰 보기"
-				doAction=function() ctx.onPortRequest(q.id,region,i) end
-			elseif expected and expected.unlocked and (expected.left or 0)>0 and (states[i]=="active" or states[i]=="available" or story.first) then
+ 			elseif expected and expected.unlocked and (expected.left or 0)>0 and (states[i]=="active" or states[i]=="available" or story.first) then
 				caption="현장 조사"
-				doAction=function() ctx.onDiscover(q,expected,region,i,states[i]=="available" and not story.first and not A.isPortRequest(q) and not A.isDiscoveryIntro(q)) end
+				doAction=function() ctx.onDiscover(q,expected,region,i) end
 			elseif expected and expected.locked then
 				reward.Text=expected.locked
 			elseif states[i]=="locked" and not story.first then
@@ -512,9 +515,7 @@ local function campaignPath(list,story,view,ctx,accent,picker,compact)
 		if p and view.player.portId~=p.id and (s=="active" or s=="locked" and prereq and (not q.afterPrologue or prologue)) then
 			info.Text=p.name
 			action("CampaignNavigate",p.name.." 방향",function() ctx.onNavigate(p.id,"campaign",nil,q.id) end)
-		elseif s=="available" and A.isPortRequest(q) then
-			action("CampaignPortRequest","항구 의뢰 보기",function() ctx.onPortRequest(q.id,"campaign",nil) end)
-		elseif s=="active" then
+		elseif s=="active" or s=="available" then
 			if live and (live.progress or 0)>=(q.amount or math.huge) then
 				action("CampaignClaim","결과 확인",function() ctx.onCampaign("Claim",q) end)
 			elseif q.kind=="deliver" then
@@ -674,9 +675,7 @@ local function lostChartPath(list,view,ctx,accent,picker,compact)
 			elseif s.kind=="house" then
 				local state=A.questStatus(view,q.id,q)
 				local site=ctx.site(q.exploreSite,q.id)
-				if state=="available" then
-					caption="항구 의뢰 보기"; perform=function() ctx.onPortRequest(q.id,"europe",i) end
-				elseif state=="active" and site and site.unlocked and (site.left or 0)>0 then
+				if (state=="available" or state=="active") and site and site.unlocked and (site.left or 0)>0 then
 					caption="서재 현장 조사"; perform=function() ctx.onDiscover(q,site,"europe",i,false) end
 				elseif state=="active" and ctx.ownsKnowledge(q.cardId) then
 					caption="이전 기록 확인"; perform=function() ctx.onLostChartClaim(q.id) end
@@ -810,7 +809,7 @@ end
 local function scholarStoryPath(list,story,view,ctx,accent,picker,compact)
 	local r=view.scholarStories and view.scholarStories[story.id]
 	if not r then return end
-	local step=if r.final.found then 4 elseif r.started and r.middle.reported then 3 elseif r.started then 2 else 1
+	local step=if r.final.found then 4 elseif r.eligible and r.middle.reported then 3 elseif r.eligible then 2 else 1
 	local strip=block(list,"ScholarPath_"..story.id,UDim2.new(),UDim2.new(1,-5,0,329),PANEL)
 	strip.LayoutOrder=-5; round(strip,8)
 	local map=block(strip,"ScholarStoryMap",UDim2.fromOffset(3,3),if compact then UDim2.new(1,-6,0,120) else UDim2.new(0.73,-6,0,120),BACK)
@@ -856,9 +855,6 @@ local function scholarStoryPath(list,story,view,ctx,accent,picker,compact)
 				caption,choice=story.answers[1],story.answers[2]
 				actionFn=function() return ctx.onStudy("inspect",story.id,1) end
 				extraFn=function() return ctx.onStudy("inspect",story.id,2) end
-			elseif i==1 and data.reported and not r.started then
-				status.Text="이미 보고한 자료 · 연구는 직접 받아 시작해요."
-				if r.eligible then caption="연구 의뢰 받기"; actionFn=function() return ctx.onStudy("start",story.id) end end
 			elseif (i==1 or i==2) and data.canReport then
 				status.Text=(name and name.name or "발견 자료").." · 서재 보고"
 				caption="한 번에 보고"; actionFn=function() return ctx.onStudy("report",story.id,data.id) end
@@ -959,12 +955,9 @@ local function companionPath(list,story,view,ctx,accent,picker,compact)
 			elseif pre.canDeliver then
 				title="실제 납품"; callback=function() return ctx.onCompanionAction(story.id,"PreTurnIn") end
 				status.Text=story.join.hint
-			elseif pre.active and pre.site and pre.site.ready then
+			elseif (pre.active or pre.available) and pre.site and pre.site.ready then
 				title=if pre.site.archive then "현장 재확인" else "현장 조사"
 				callback=function() ctx.onCompanionField(story.id) end
-			elseif not pre.active and pre.available then
-				title="항구 의뢰 보기"; callback=function() ctx.onPortRequest(story.joinQuest,story.region,2) end
-				status.Text=story.join.hint
 			else status.Text=if pre.site and pre.site.blocked then pre.site.blocked else story.join.hint end
 		elseif index==3 then
 			intent.Text=story.aboard
@@ -977,13 +970,12 @@ local function companionPath(list,story,view,ctx,accent,picker,compact)
 			intent.Text=if record.done then record.ending else story.aboard
 			if not record.done then
 				status.Text=string.format("%s · %d/%d",record.goal,math.min(record.progress,record.amount),record.amount)
-				if record.active then
-					if record.progress>=record.amount then title="결말 기록"; callback=function() return ctx.onCompanionAction(story.id,"Claim") end
+				if record.active or record.available then
+					if record.active and record.progress>=record.amount then title="결말 기록"; callback=function() return ctx.onCompanionAction(story.id,"Claim") end
 					elseif record.canDeliver then title="실제 화물 납품"; callback=function() return ctx.onCompanionAction(story.id,"TurnIn") end
 					elseif record.kind=="deliver" and record.goalPort then title="목적지 지도"; callback=function() ctx.onCompanionMap(story.id,record.goalPort) end
 					elseif record.kind=="field" then title="탐험 열기"; callback=function() ctx.onCompanionActivity(story.id,"explore") end
 					else title="항해 지도"; callback=function() ctx.onCompanionMap(story.id,nil) end end
-				elseif record.canAccept then title="동료의 의뢰 받기"; callback=function() return ctx.onCompanionAction(story.id,"Accept") end
 				else status.Text=string.format("실제 동료 인연 %d/%d · 함께 항해하며 가까워지기",record.affinity,record.needAffinity) end
 			else status.Text="동료의 이야기 기록 완료" end
 		end

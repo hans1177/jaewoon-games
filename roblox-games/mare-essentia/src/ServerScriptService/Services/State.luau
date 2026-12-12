@@ -32,7 +32,7 @@ return function(D)
 			auto = { supplies = false, crew = false },
 			morale = 80,
 			maps = {},
-			bounty = { taken = {}, done = {} },
+			bounty = { taken = {}, done = {}, fieldWins = {} },
 			escorts = 0,
 			fleet = {},
 			rep = {},
@@ -446,7 +446,7 @@ return function(D)
 							delivered = math.max(delivered, existing.delivered)
 							baseWins = math.max(baseWins, existing.baseWins)
 						end
-						local record: any = { delivered = delivered, baseWins = baseWins }
+						local record: any = { delivered = delivered, baseWins = baseWins, directMode = q.directMode==true }
 						if def.cardAcquisitionRegion then
 							local rules = D.Quests.CardAcquisition
 							local route=rules.ByQuest[currentId] or (def.cardAcquisitionPaused and rules.PausedTargets[def.battleCardRewardId])
@@ -573,6 +573,11 @@ return function(D)
 					if type(id) == "string" and #id < 40 and type(v) == "number" then
 						s.bounty.taken[id] = math.floor(num(v, 0, 0, 1e9))
 					end
+				end
+			end
+			if type(saved.bounty.fieldWins)=="table" then
+				for id,wins in saved.bounty.fieldWins do
+					if type(id)=="string" and s.bounty.taken[id]~=nil then s.bounty.fieldWins[id]=math.floor(num(wins,0,0,20)) end
 				end
 			end
 			if type(saved.bounty.done) == "table" then
@@ -1102,7 +1107,7 @@ return function(D)
 			for id,r in saved.stats.scholarStories do
 				local arc=type(id)=="string" and D.Quests.CardAcquisition.ScholarById[id]
 				if arc and type(r)=="table" and r.proof==arc.entry and s.reported[arc.entry] then
-					controlled.scholarStories[id]={proof=arc.entry,source=if r.source=="accepted" then "accepted" elseif r.source=="report" then "report" else "earlier-report",
+					controlled.scholarStories[id]={proof=arc.entry,source=if r.source=="study" then "study" elseif r.source=="accepted" then "accepted" elseif r.source=="report" then "report" else "earlier-report",
 						applied=r.applied==true and s.discovered[arc.final]==true and s.reported[arc.middle]==true}
 				end
 			end

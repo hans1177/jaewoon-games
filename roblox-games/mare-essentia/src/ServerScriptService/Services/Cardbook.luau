@@ -242,8 +242,8 @@ return function(D, S)
 	end
 
 	function handlers.CardStarterLoanReview(state)
-		local active = state.quests.active.intro_card_1
-		if not active or state.quests.done.intro_card_1 then return false, "입문 의뢰를 먼저 수락해 주세요" end
+		local active,why=S.Quest.beginAction(state,D.Quests.ById.intro_card_1,"starter")
+		if not active then return false,why end
 		active.delivered = 1 -- 대여 안내 확인만 기록한다. 소장·편성·보상 카드는 없다.
 		return true, "입문 대여 덱을 확인했어요. 연습전부터 시작해 보세요"
 	end
@@ -251,15 +251,22 @@ return function(D, S)
 	-- 시작 때 양쪽 덱과 무작위 시드를 고정한다. 현재 편성으로 이후 재검증하지 않는다.
 	function handlers.CardDuelStart(state, p, ctx)
 		local questId = type(p) == "table" and type(p.questId) == "string" and p.questId or nil
-		local quest = questId and D.Quests.ById[questId]
-		local foe = D.Quests.Kit.duelFoe(D, state, questId)
+		local quest=questId and D.Quests.ById[questId]
+		if questId and (not quest or quest.kind~="duel_leader") then return false,"이어갈 이야기 대결이 아니에요" end
+		if quest and not quest.cardAcquisitionRegion then
+			local leader=D.BoardingCards.Leaders[quest.leaderId]
+			local faction=quest.duelFaction or (leader and leader.faction)
+			if not leader or not faction or faction=="lost" or not D.BoardingCards.Factions[faction]
+				or not S.Quest.beginAction(state,quest,"duel") then return false,"이야기의 앞 단계와 대결 장소를 먼저 확인해 주세요" end
+		end
+		local foe=D.Quests.Kit.duelFoe(D,state,questId)
 		if foe and foe.faction == "lost" then return false, "미지의 땅 진영은 아직 사용할 수 없어요" end
 		if quest and quest.cardAcquisitionRegion and (not foe or not S.Quest.visible(state, quest)) then
-			return false, "해당 항구에서 카드 도전을 수락한 뒤 시작해 주세요"
+			return false, "해당 항구에서 카드 이야기의 앞 단계를 먼저 끝내 주세요"
 		end
 		local spec, book = C.deckSpec(state), C.get(state)
-		local introLoan = not questId and state.quests.active.intro_card_3 ~= nil and not state.quests.done.intro_card_3
-			and state.quests.done.intro_card_2 == true
+		local introQuest=D.Quests.ById.intro_card_3
+		local introLoan=not questId and S.Quest.readyForAction(state,introQuest,"starter")
 		local loaned = not CB.validateDeck(book, spec.ids)
 		if loaned then
 			if not foe and not introLoan then return false, "일반 대결은 소장 덱이 필요해요. 이야기와 연습에서 카드를 모아 주세요" end
@@ -271,6 +278,7 @@ return function(D, S)
 		local sequence = CB.routineState(book)
 		sequence.duelOrder += 1
 		local randomSeed = math.floor(rngOf(ctx)() * 1000000) + 1
+		if introLoan then S.Quest.beginAction(state,introQuest,"starter") end
 		activeDuels[state] = { id = sequence.duelOrder, seed = randomSeed, book = spec, extra = extra, foe = foe, introLoan = loaned and introLoan }
 		finishedDuels[state] = nil
 		return true, ""
@@ -293,7 +301,7 @@ return function(D, S)
 			local quest = duel.foe.questId and D.Quests.ById[duel.foe.questId]
 			if quest and quest.cardAcquisitionRegion then
 				if r.winner == "me" and not S.Quest.recordCardAcquisitionWin(state, duel.foe) then
-					return false, "수락한 현지 카드 도전 기록에만 승리를 올릴 수 있어요"
+					return false, "지정 항구에서 시작한 이야기 대결만 기록할 수 있어요"
 				end
 				return true, if r.winner == "me" then "대륙 카드 도전 승리!" elseif r.winner == "draw" then "비겼어요" else "졌어요"
 			end
