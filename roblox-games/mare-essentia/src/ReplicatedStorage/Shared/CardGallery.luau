@@ -86,10 +86,8 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	if not d then return end
 	local owned = book.owned[id] or 0
 	local tier = book.tier[id] or 1
-	local albumId = ctx.AssetIds["CardArt/ui_card_vault_album"]
 	local hasActions = owned > 0 and not readOnly
 	local extraActions = hasActions and deckActions and deckActions.extra or nil
-	local extraFooter = if extraActions and #extraActions > 0 then 49 else 0
 
 	local shade = Instance.new("TextButton")
 	shade.Name = "CardDetail"
@@ -98,45 +96,22 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	shade.AutoLocalize = true
 	shade.Size = UDim2.fromScale(1, 1)
 	shade.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-	shade.BackgroundTransparency = 0.35
+	shade.BackgroundTransparency = 0.27
 	shade.BorderSizePixel = 0
 	shade.ZIndex = 50
 	shade.Parent = ctx.overlay
 	shade.Activated:Connect(function() showDetail(ctx, nil) end)
 
 	local card = Instance.new("Frame")
-	card.AnchorPoint = Vector2.new(0.5, 0.5)
-	card.Position = UDim2.fromScale(0.5, 0.5)
-	card.Size = UDim2.fromScale(0.94, 0.88)
-	card.BackgroundColor3 = CardTheme.leather
+	card.Name = "CardFocusSurface"
+	card.Size = UDim2.fromScale(1, 1)
+	card.BackgroundTransparency = 1
 	card.BorderSizePixel = 0
 	card.ZIndex = 51
 	card.Parent = shade
-	corner(card, 12)
-	local lim = Instance.new("UISizeConstraint")
-	lim.MaxSize = Vector2.new(740, 650)
-	lim.Parent = card
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = Color3.fromRGB(158, 112, 88)
-	stroke.Thickness = 3
-	stroke.Parent = card
-	local album = Instance.new("ImageLabel")
-	album.Name = "CardDetailAlbum"
-	album.BackgroundTransparency = 1
-	album.Size = UDim2.fromScale(1, 1)
-	album.ScaleType = Enum.ScaleType.Stretch
-	album.Image = if albumId then "rbxassetid://" .. tostring(albumId) else ""
-	album.Visible = false
-	album.ZIndex = 51
-	album.Parent = card
-	local sink = Instance.new("TextButton") -- 카드 안을 눌러도 닫히지 않게
-	sink.Text = ""
-	sink.BackgroundTransparency = 1
-	sink.Size = UDim2.fromScale(1, 1)
-	sink.ZIndex = 51
-	sink.Parent = card
-
 	local frame = Instance.new("Frame")
+	frame.Name = "CenteredCardArtwork"
+	frame.Active = true
 	frame.BackgroundTransparency = 0
 	frame.BackgroundColor3 = CardTheme.inset
 	frame.ClipsDescendants = true
@@ -169,7 +144,7 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	nameplate.BackgroundTransparency = 0.12
 	nameplate.TextScaled = true
 	nameplate.ZIndex = 54
-	nameplate.Visible = false
+	nameplate.Visible = true
 	local nameLimit = Instance.new("UITextSizeConstraint")
 	nameLimit.MaxTextSize = 19
 	nameLimit.Parent = nameplate
@@ -177,6 +152,7 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	local collectionFrameKey = regionPrefix and CardTheme.collectionFrames[regionPrefix]
 	local frameId = (collectionFrameKey and ctx.AssetIds[collectionFrameKey])
 		or (regionPrefix and REGION_FRAME[regionPrefix] and ctx.AssetIds[REGION_FRAME[regionPrefix]])
+		or ctx.AssetIds["CardArt/ui_frame_card"]
 	if frameId then
 		local borderArt = Instance.new("ImageLabel")
 		borderArt.Name = "CardDetailRegionFrame"
@@ -188,50 +164,75 @@ local function showDetail(ctx, id, readOnly, deckActions)
 		borderArt.Parent = frame
 	end
 
+	local sink = Instance.new("TextButton") -- the artwork itself is not a backdrop close target
+	sink.Name = "ArtworkClickShield"
+	sink.BackgroundTransparency = 1
+	sink.Text = ""
+	sink.AutoButtonColor = false
+	sink.ZIndex = 54
+	sink.Size = UDim2.fromScale(1, 1)
+	sink.Parent = frame
+
+	-- Same rules and acquisitions as before, but a user-opened lower drawer instead of a side panel.
 	local right = Instance.new("ScrollingFrame")
+	right.Name = "CardFocusRules"
+	right.Active = true
 	right.BorderSizePixel = 0
-	right.ScrollBarThickness = 4
+	right.ScrollBarThickness = 5
 	right.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	right.CanvasSize = UDim2.new()
-	right.BackgroundTransparency = 1
+	right.BackgroundColor3 = CardTheme.leather
+	right.BackgroundTransparency = 0.03
 	right.ScrollingDirection = Enum.ScrollingDirection.Y
-	right.ZIndex = 52
+	right.ZIndex = 55
+	right.Visible = false
 	right.Parent = card
+	corner(right, 8)
+	local rulePadding = Instance.new("UIPadding")
+	rulePadding.PaddingLeft, rulePadding.PaddingRight = UDim.new(0, 14), UDim.new(0, 12)
+	rulePadding.PaddingTop, rulePadding.PaddingBottom = UDim.new(0, 8), UDim.new(0, 8)
+	rulePadding.Parent = right
+	local ruleOutline = Instance.new("UIStroke")
+	ruleOutline.Color = CardTheme.brass
+	ruleOutline.Thickness = 1.5
+	ruleOutline.Parent = right
+
+	local row = Instance.new("Frame")
+	row.Name = "CardFocusControls"
+	row.BackgroundTransparency = 1
+	row.AnchorPoint = Vector2.new(0.5, 1)
+	row.Position = UDim2.new(0.5, 0, 1, -8)
+	row.Size = UDim2.new(1, -24, 0, 44)
+	row.ZIndex = 55
+	row.Parent = card
+	local rl = Instance.new("UIListLayout")
+	rl.FillDirection = Enum.FillDirection.Horizontal
+	rl.Padding = UDim.new(0, 6)
+	rl.HorizontalFlex = Enum.UIFlexAlignment.Fill
+	rl.SortOrder = Enum.SortOrder.LayoutOrder
+	rl.Parent = row
 	local function layoutDetail()
 		local viewport = shade.AbsoluteSize
-		local landscape = viewport.X >= 520 and viewport.X > viewport.Y and albumId ~= nil
-		card.Size = if landscape then UDim2.fromScale(1, 1) else UDim2.fromScale(0.94, 0.88)
-		lim.MaxSize = if landscape then Vector2.new(10000, 10000) else Vector2.new(740, 650)
-		album.Visible = landscape
-		stroke.Enabled = not landscape
-		nameplate.Visible = landscape
-		-- Keep the original book screen and its parchment name; the real painting stays above it.
+		if viewport.X <= 0 or viewport.Y <= 0 then return end
+		local footer = 57
+		local available = math.max(1, viewport.Y - footer - 16)
+		local height = math.min(available, (viewport.X - 24) / CardTheme.cardRatio, 730)
+		local width = math.max(1, math.floor(height * CardTheme.cardRatio))
+		frame.Size = UDim2.fromOffset(width, math.max(1, math.floor(height)))
+		frame.Position = UDim2.new(0.5, -width / 2, 0, math.max(8, math.floor((available - height) / 2 + 8)))
 		local aperture = CardTheme.artHeight - 0.065
-		art.Position = UDim2.fromScale(0.5, if landscape then 0.05 + aperture / 2 else 0.5)
-		art.Size = UDim2.fromScale(0.90, if landscape then aperture else 0.93)
-		art.ScaleType = if landscape and CardTheme.useApertureCrop(id) then Enum.ScaleType.Crop else Enum.ScaleType.Fit
-		local size = if landscape then viewport else card.AbsoluteSize
-		if landscape then
-			local available = math.max(1, size.Y - 104 - extraFooter)
-			local width = math.min(size.X * 0.52, available * CardTheme.cardRatio)
-			frame.Size = UDim2.fromOffset(width, width / CardTheme.cardRatio)
-			frame.Position = UDim2.new(0.315, -width / 2, 0, 48)
-			right.Position = UDim2.new(0.65, 0, 0, 47)
-			right.Size = UDim2.new(0.32, 0, 1, -105 - extraFooter)
-			return
-		end
-		local stacked = size.X < 520 and size.Y > size.X
-		local footer = if hasActions then 58 + extraFooter else 12
-		local areaWidth = math.max(1, if stacked then size.X - 24 else size.X * 0.47 - 18)
-		local areaHeight = math.max(1, if stacked then size.Y * 0.45 - 44 else size.Y - 44 - footer)
-		local cardWidth = math.min(areaWidth, areaHeight * CardTheme.cardRatio)
-		frame.Position = UDim2.fromOffset(12 + (areaWidth - cardWidth) / 2, 44)
-		frame.Size = UDim2.fromOffset(cardWidth, cardWidth / CardTheme.cardRatio)
-		right.Position = if stacked then UDim2.new(0, 12, 0.45, 8) else UDim2.new(0.47, 0, 0, 44)
-		right.Size = if stacked then UDim2.new(1, -24, 0.55, -footer - 8) else UDim2.new(0.53, -12, 1, -44 - footer)
+		art.Position = UDim2.fromScale(0.5, 0.05 + aperture / 2)
+		art.Size = UDim2.fromScale(0.90, aperture)
+		art.ScaleType = if CardTheme.useApertureCrop(id) then Enum.ScaleType.Crop else Enum.ScaleType.Fit
+		local controlsWidth = math.max(1, math.min(viewport.X - 16, if hasActions then 640 else 175))
+		local drawerWidth = math.max(1, math.min(viewport.X - 16, 640))
+		local drawerHeight = math.max(1, math.min(math.floor(viewport.Y * 0.55), 280, viewport.Y - footer - 6))
+		row.Size = UDim2.fromOffset(controlsWidth, 44)
+		right.AnchorPoint = Vector2.new(0.5, 1)
+		right.Position = UDim2.new(0.5, 0, 1, -footer)
+		right.Size = UDim2.fromOffset(drawerWidth, drawerHeight)
 	end
 	shade:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutDetail)
-	card:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutDetail)
 	layoutDetail()
 
 	local heading = newLabel(card, "카드 상세", 19, Color3.fromRGB(241, 221, 187), true)
@@ -249,13 +250,13 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	title.Size = UDim2.new(1, -8, 0, 28)
 	title.AutomaticSize = Enum.AutomaticSize.Y
 	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.ZIndex = 52
+	title.ZIndex = 56
 	title.LayoutOrder = 1
 	local kind = if ctx.BC.Specials[id] then "특수 카드" elseif d.hero then "영웅" elseif d.row and d.power then string.format("%s 줄 · 점수 %d", ctx.BC.ROW_NAME[d.row] or d.row, d.power + tier - 1) else "카드"
 	local info = newLabel(right, kind .. (if d.category then " · " .. d.category else "") .. string.format("\n보유 %d장 · 덱 %d장", owned, want[id] or 0), 14, Color3.fromRGB(235, 220, 185))
 	info.Size = UDim2.new(1, 0, 0, 40)
 	info.TextXAlignment = Enum.TextXAlignment.Left
-	info.ZIndex = 52
+	info.ZIndex = 56
 	info.LayoutOrder = 2
 	local src = newLabel(right, Gallery.sourceText(ctx, id), 13, Color3.fromRGB(180, 200, 220))
 	src.Size = UDim2.new(1, -6, 0, 0)
@@ -280,11 +281,11 @@ local function showDetail(ctx, id, readOnly, deckActions)
 		effectHeading.Size = UDim2.new(1, -6, 0, 22)
 		effectHeading.TextXAlignment = Enum.TextXAlignment.Left
 		effectHeading.LayoutOrder = 3
-		effectHeading.ZIndex = 52
+		effectHeading.ZIndex = 56
 		if symbol then
 			local mark = newLabel(effectHeading, "", 15, effectHeading.TextColor3)
 			mark.Size = UDim2.fromOffset(36, 22)
-			mark.ZIndex = 53
+			mark.ZIndex = 57
 			if CardSymbols.apply(mark, symbol) then
 				local padding = Instance.new("UIPadding")
 				padding.PaddingLeft = UDim.new(0, 39)
@@ -299,7 +300,7 @@ local function showDetail(ctx, id, readOnly, deckActions)
 		rule.Size = UDim2.new(1, -6, 0, 0)
 		rule.AutomaticSize = Enum.AutomaticSize.Y
 		rule.TextXAlignment = Enum.TextXAlignment.Left
-		rule.ZIndex = 52
+		rule.ZIndex = 56
 		rule.LayoutOrder = 4
 	end
 	if line then
@@ -308,57 +309,60 @@ local function showDetail(ctx, id, readOnly, deckActions)
 		quote.Size = UDim2.new(1, -6, 0, 0)
 		quote.AutomaticSize = Enum.AutomaticSize.Y
 		quote.TextXAlignment = Enum.TextXAlignment.Left
-		quote.ZIndex = 52
+		quote.ZIndex = 56
 		quote.LayoutOrder = 5
 	end
 	src.TextXAlignment = Enum.TextXAlignment.Left
 	src.TextYAlignment = Enum.TextYAlignment.Top
-	src.ZIndex = 52
+	src.ZIndex = 56
 	src.LayoutOrder = 6
 	local up = ctx.CB.upgradeInfo(book, id)
 	if up and owned > 0 and not readOnly then
 		local u = newLabel(right, string.format("강화 → %s: 같은 카드 %d장+1 보유, %d코인", ctx.CB.TIER_NAME[tier + 1], up.copies, up.coins), 13, Color3.fromRGB(240, 210, 130))
 		u.Size = UDim2.new(1, 0, 0, 36)
 		u.TextXAlignment = Enum.TextXAlignment.Left
-		u.ZIndex = 52
+		u.ZIndex = 56
 		u.LayoutOrder = 7
 	end
+	local actionIndex = 0
+	local function btn(label, color, enabled, fn)
+		local b = Instance.new("TextButton")
+		b.Text = label
+		b.Size = UDim2.new(0, 0, 1, 0)
+		b.TextWrapped = true
+		b.TextScaled = true
+		b.Active = enabled
+		b.Interactable = enabled
+		b.AutoButtonColor = enabled
+		b.BackgroundColor3 = color
+		b.BackgroundTransparency = if enabled then 0 else 0.6
+		b.TextColor3 = Color3.fromRGB(250, 240, 215)
+		b.Font = Enum.Font.GothamBold
+		b.TextSize = 15
+		b.BorderSizePixel = 0
+		b.ZIndex = 56
+		actionIndex += 1
+		b.LayoutOrder = actionIndex
+		b.Parent = row
+		corner(b, 6)
+		local edge = Instance.new("UIStroke")
+		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		edge.Color = CardTheme.brass
+		edge.Transparency = if enabled then 0.2 else 0.65
+		edge.Parent = b
+		local fitText = Instance.new("UITextSizeConstraint")
+		fitText.MinTextSize, fitText.MaxTextSize = 10, 15
+		fitText.Parent = b
+		if enabled then b.Activated:Connect(fn) end
+		return b
+	end
+	local rulesToggle
+	rulesToggle = btn("효과·획득", CardTheme.panel, true, function()
+		right.Visible = not right.Visible
+		rulesToggle.Text = if right.Visible then "설명 닫기" else "효과·획득"
+	end)
+	rulesToggle.Name = "CardFocusRulesToggle"
 	if hasActions then
-		local row = Instance.new("Frame")
-		row.BackgroundTransparency = 1
-		row.AnchorPoint = Vector2.new(1, 1)
-		row.Position = UDim2.new(1, -12, 1, -8)
-		row.Size = UDim2.new(1, -24, 0, 44)
-		row.ZIndex = 52
-		row.Parent = card
-		local rl = Instance.new("UIListLayout")
-		rl.FillDirection = Enum.FillDirection.Horizontal
-		rl.Padding = UDim.new(0, 6)
-		rl.HorizontalFlex = Enum.UIFlexAlignment.Fill
-		rl.Parent = row
-		local function btn(text, color, enabled, fn, container)
-			local b = Instance.new("TextButton")
-			b.Text = text
-			b.Size = UDim2.new(0, 0, 1, 0)
-			b.TextWrapped = true
-			b.Active = enabled
-			b.AutoButtonColor = enabled
-			b.BackgroundColor3 = color
-			b.BackgroundTransparency = if enabled then 0 else 0.6
-			b.TextColor3 = Color3.fromRGB(250, 240, 215)
-			b.Font = Enum.Font.GothamBold
-			b.TextSize = 15
-			b.BorderSizePixel = 0
-			b.ZIndex = 53
-			b.Parent = container or row
-			corner(b, 6)
-			local edge = Instance.new("UIStroke")
-			edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-			edge.Color = Color3.fromRGB(158, 112, 88)
-			edge.Transparency = if enabled then 0.2 else 0.65
-			edge.Parent = b
-			if enabled then b.Activated:Connect(fn) end
-		end
 		local routedAdd = deckActions and deckActions.add
 		local canAdd = if routedAdd then routedAdd.enabled ~= false else not d.archiveOnly and (want[id] or 0) < owned
 		btn("+ 덱에 넣기", Color3.fromRGB(45, 86, 64), canAdd, function()
@@ -376,26 +380,11 @@ local function showDetail(ctx, id, readOnly, deckActions)
 			ctx.onUpgrade(id)
 			showDetail(ctx, nil)
 		end)
-		if extraFooter > 0 then
-			local more = Instance.new("Frame")
-			more.Name = "CardDetailFormationActions"
-			more.BackgroundTransparency = 1
-			more.AnchorPoint = Vector2.new(1, 1)
-			more.Position = UDim2.new(1, -12, 1, -57)
-			more.Size = UDim2.new(1, -24, 0, 44)
-			more.ZIndex = 52
-			more.Parent = card
-			local actions = Instance.new("UIListLayout")
-			actions.FillDirection = Enum.FillDirection.Horizontal
-			actions.HorizontalFlex = Enum.UIFlexAlignment.Fill
-			actions.Padding = UDim.new(0, 6)
-			actions.Parent = more
-			for _, action in extraActions do
-				btn(action.label, action.color, action.enabled ~= false, function()
-					showDetail(ctx, nil)
-					action.run()
-				end, more)
-			end
+		for _, action in extraActions or {} do
+			btn(action.label, action.color, action.enabled ~= false, function()
+				showDetail(ctx, nil)
+				action.run()
+			end)
 		end
 	end
 	local close = Instance.new("TextButton")
@@ -407,7 +396,7 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	close.TextColor3 = Color3.fromRGB(250, 236, 200)
 	close.TextSize = 20
 	close.Font = Enum.Font.GothamBold
-	close.ZIndex = 54
+	close.ZIndex = 58
 	close.Parent = card
 	close.Activated:Connect(function() showDetail(ctx, nil) end)
 end
