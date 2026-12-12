@@ -25,7 +25,7 @@ ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-ProductionChains")
 local Chains = require(script.Parent:WaitForChild("ProductionChains"))
 
 local PortScene = {}
-PortScene.buildingFinish = require(script.Parent:WaitForChild("PortBuildingFinish"))
+PortScene.buildingFinish = require(script.Parent:WaitForChild("PortBuildingFinish")).create(Color3.fromRGB, Enum.Material)
 
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-PortCultures")
 local Cultures = require(script.Parent:WaitForChild("PortCultures"))
