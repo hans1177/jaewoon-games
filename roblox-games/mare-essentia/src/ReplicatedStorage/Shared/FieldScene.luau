@@ -776,6 +776,7 @@ local function placeModel(parent, kind, asset, bottom, desired, solid, tintOverr
 			d.Anchored = true
 			d.CanCollide = solid == true
 			d.CanTouch = false
+			if solid == true then d.CanQuery = true end
 			-- [저폴리 자산 권한 보호] RenderFidelity는 실제 게임 클라이언트에서 쓰기 권한이 없다.
 			-- 원경은 승인된 저폴리 모델 자체를 선택하고, 등록 메시의 정밀도·PBR은 그대로 보존한다.
 			-- [무제한 경관 경량화] 전투 오브젝트 타격은 fieldObjects가 직접 판정하므로
@@ -2358,7 +2359,19 @@ function FieldScene.start(opts)
 			local distance = (Vector3.new(pos.X, spawn.Y, pos.Z) - spawn).Magnitude
 			entry.band = if entry.horizon or distance >= 400 then "far" elseif distance >= 120 then "mid" else "near"
 		end
-		local m = placeModel(folder, entry[1], entry[2], pos, entry[3], entry[6], entry.tint, entry.band)
+		-- [건축물 관통 방지] 전장 안쪽의 독립 건축물만 실제 충돌을 사용한다.
+		-- 원경·수면·식생·통로 장식은 기존 비충돌 배치를 유지한다.
+		local assetName = entry[2]:lower()
+		local structural = not entry.horizon and entry.landmark == true and not not (
+			(entry[1] == "Town" and (assetName:find("house", 1, true) or assetName:find("temple", 1, true)
+				or assetName:find("church", 1, true) or assetName:find("tower", 1, true)
+				or assetName:find("mill", 1, true) or assetName:find("wall", 1, true)))
+			or (entry[1] == "Castle" and (assetName:find("wall", 1, true) or assetName:find("tower", 1, true)))
+			or (entry[1] == "Terrain" and (assetName:find("ruins-wall", 1, true)
+				or assetName:find("ruins_wall", 1, true) or assetName:find("bridge-", 1, true)
+				or assetName:find("column", 1, true))))
+		local solid = entry[6] == true or structural
+		local m = placeModel(folder, entry[1], entry[2], pos, entry[3], solid, entry.tint, entry.band)
 		if not m then return nil end
 		-- [Studio 근·중·원경 확인] 등록 모델이 실제 배치됐을 때만 세며, 지연 로드도 같은 수치에 포함한다.
 		if entry.band then
@@ -2407,7 +2420,7 @@ function FieldScene.start(opts)
 		end
 		-- 독립 건축물과 전용 원경은 전체 바닥의 높낮이를 비교해 평탄한 접지 위치를 선택한다.
 		-- 항구 실루엣의 층별 조립물은 기존 공통 기준 높이를 그대로 유지한다.
-		if entry.briefBackdrop or ((entry.landmark or entry.horizonStandalone) and (entry[1] == "Town" or entry[1] == "Castle")) then
+		if entry.briefBackdrop or structural or ((entry.landmark or entry.horizonStandalone) and (entry[1] == "Town" or entry[1] == "Castle")) then
 			local box, size = m:GetBoundingBox()
 			local extentX = (math.abs(box.RightVector.X) * size.X + math.abs(box.UpVector.X) * size.Y + math.abs(box.LookVector.X) * size.Z) * 0.5
 			local extentZ = (math.abs(box.RightVector.Z) * size.X + math.abs(box.UpVector.Z) * size.Y + math.abs(box.LookVector.Z) * size.Z) * 0.5
@@ -2476,7 +2489,10 @@ function FieldScene.start(opts)
 			m:SetAttribute("FieldObjectHits", 0)
 			table.insert(fieldObjects, { model = m, pos = center.Position,
 				radius = math.clamp(math.max(extent.X, extent.Z) * 0.24, 1.4, 7.5),
-				origin = m:GetPivot(), lastHit = -100 })
+				origin = m:GetPivot(), lastHit = -100,
+				fixed = solid or entry.landmark == true or entry.depth == true
+					or (entry[1] == "Terrain" and (assetName:find("ground", 1, true) ~= nil
+						or assetName:find("cliff", 1, true) ~= nil or assetName:find("field_", 1, true) ~= nil)) })
 		end
 		-- 대표 건축물은 지연 로드돼도 지명 표지판을 놓친 채 끝나지 않게 한다.
 		if entry.title and not folder:GetAttribute("FieldNamedLandmarkTitle") then
@@ -10516,14 +10532,15 @@ function FieldScene.start(opts)
 					effect.FillTransparency = 0.82
 					effect.OutlineTransparency = 0.48
 					effect.Parent = obj.model
-					-- 등록 실물 메시 자체를 잠깐 기울였다가 원위치로 돌려 놓는다.
-					if obj.radius <= 5 and number % 2 == 0 then
+					-- 고정 지형·건축·충돌체는 절대로 기울이거나 이동하지 않는다.
+					-- 기존 타격 섬광은 유지하고, 비충돌 소품만 잠깐 움직인다.
+					if not obj.fixed and obj.radius <= 5 and number % 2 == 0 then
 						local tilt = if number % 4 == 0 then -1 else 1
 						obj.model:PivotTo(obj.origin * CFrame.Angles(0, 0, math.rad(tilt * (if moveId == "heavy" then 5 else 2.5))))
 					end
 					task.delay(0.18, function()
 						if effect.Parent then effect:Destroy() end
-						if obj.model.Parent and obj.lastHit == nowHit then obj.model:PivotTo(obj.origin) end
+						if not obj.fixed and obj.model.Parent and obj.lastHit == nowHit then obj.model:PivotTo(obj.origin) end
 					end)
 				end
 			end
