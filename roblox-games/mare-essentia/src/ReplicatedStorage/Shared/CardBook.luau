@@ -157,13 +157,7 @@ local function starterCards(factionId: string?, receive: (string, boolean) -> ()
 end
 
 function CB.new(factionId: string?): any
-	local book = { owned = {}, tier = {}, deck = nil, faction = factionId }
-	starterCards(factionId, function(id, regional)
-		if CB.isBasicReward(id) then
-			book.owned[id] = if regional then math.min(3, (book.owned[id] or 0) + 1) else 1
-		end
-	end)
-	return book
+	return { owned = {}, tier = {}, deck = nil, faction = factionId }
 end
 
 -- 연습전의 확정 덱은 대여 전용. 이 임시 책은 저장하거나 지급하지 않는다.
@@ -172,7 +166,8 @@ function CB.practiceDeckIds(factionId: string?): { string }
 	starterCards(factionId, function(id, regional)
 		loan.owned[id] = if regional then math.min(3, (loan.owned[id] or 0) + 1) else 1
 	end)
-	return CB.deckIds(loan, factionId, false)
+	local ids = CB.deckIds(loan, factionId, false)
+	return if #ids > 0 then ids else table.clone(CB.STARTER)
 end
 
 function CB.grant(book: any, id: string, n: number?)
@@ -433,8 +428,8 @@ function CB.autoDeck(book: any, preferStory: boolean?): { string }
 	local starter = STARTER_DECKS[book.faction]
 	if starter and CB.validateDeck(book, starter) then return table.clone(starter) end
 	local ids = CB.recommend(book, "balance")
-	if ids then return ids end
-	return table.clone(CB.STARTER)
+	if ids and CB.validateDeck(book, ids) then return ids end
+	return {}
 end
 
 -- 편집 중인 덱의 전장 배치, 중립 편입과 대표 조합을 같은 규칙으로 읽는다.
@@ -464,22 +459,19 @@ end
 -- 저장 데이터 정리 (불러올 때): 모르는 카드·이상한 값은 버린다
 function CB.sanitize(saved: any, factionId: string?): any
 	local book = CB.new(factionId)
-	local own = CB.continentOf((BC.Factions[factionId or ""] and BC.Factions[factionId].roster[1]) or "")
 	if type(saved) ~= "table" then return book end
 	if type(saved.owned) == "table" then
 		book.owned = {}
 		for id, n in saved.owned do
 			local d = type(id) == "string" and def(id)
 			local cont = type(id) == "string" and CB.continentOf(id) or nil
-			local continentOk = cont ~= nil and (cont == "lost" or cont == own)
+			-- 소장 기록은 진영을 넘어도 보존한다. 현재 덱 편입 조건은 validateDeck에서 따로 적용한다.
+			local continentOk = cont ~= nil
 			if d and (d.knowledge or string.sub(id, 1, 5) == "boss_" or continentOk) and type(n) == "number" and n >= 0 then
 				book.owned[id] = math.min(9, math.floor(n))
 			end
 		end
 	end
-	starterCards(factionId, function(id)
-		if CB.isBasicReward(id) then book.owned[id] = math.max(1, book.owned[id] or 0) end
-	end)
 	if type(saved.tier) == "table" then
 		for id, t in saved.tier do
 			if type(id) == "string" and def(id) and type(t) == "number" then

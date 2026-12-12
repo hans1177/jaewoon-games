@@ -134,6 +134,7 @@ local d2 = BC.Units[sample] or BC.Specials[sample]
 check("지식=전투: 능력이 결정적", d1.power == d2.power and d1.row == d2.row)
 -- 보상은 지식 카드이고, 가진 카드는 되도록 피한다
 local book = CB.new("europe")
+for _, id in CB.practiceDeckIds("europe") do CB.grant(book, id, 1) end -- 이미 소장한 계정 시험 자료
 local seed = 1
 local function r() seed = (seed * 1103515245 + 12345) % 2147483648 return seed / 2147483648 end
 local newOnes = 0
@@ -149,8 +150,9 @@ check("지식=전투: 3장 중 고르기", #ids == 3 and BC.Units[ids[1]] ~= nil
 -- 해전 카드 지원: 덱의 지식 카드가 자동으로 거든다
 do
 	local stN = S.State.new("england", 1700)
+	for _, id in CB.practiceDeckIds("europe") do CB.grant(S.Cardbook.get(stN), id, 1) end
 	local sup = S.Cardbook.navalSupport(stN)
-	check("해전 카드 지원: 시작 덱도 효과가 있다", sup.meleeMult > 0 and sup.cannonMult > 0 and #sup.lines >= 2)
+	check("해전 카드 지원: 실제 소장 덱의 효과", sup.meleeMult > 0 and sup.cannonMult > 0 and #sup.lines >= 2)
 	local f0 = S.Battle.playerFighter(stN)
 	check("해전 카드 지원: 전투 능력에 반영", f0.meleeMult >= 1 + sup.meleeMult - 1e-9 and f0.cannonMult >= 1 + sup.cannonMult - 1e-9 and f0.cardSupport ~= nil)
 	local cb = S.Cardbook.get(stN)
@@ -217,10 +219,13 @@ end
 -- 주점 카드 대결: 시드를 받고, 엉터리 기록은 거부된다
 do
 	local stD = S.State.new("england", 1700)
+	local noGift = S.Cardbook.get(stD)
+	local rankedAllowed = Registry.handlers.CardDuelStart(stD, {}, ctx)
+	for _, id in CB.practiceDeckIds("europe") do CB.grant(noGift, id, 1) end
 	S.View.build(stD, ctx)
 	local okS = Registry.handlers.CardDuelStart(stD, {}, ctx)
 	local first = S.View.build(stD, ctx).cardbook
-	check("카드 대결: 시작하면 시드가 생긴다", okS and type(first.duelSeed) == "number" and type(first.duelId) == "number")
+	check("카드 대결: 시작하면 시드가 생긴다", not rankedAllowed and okS and type(first.duelSeed) == "number" and type(first.duelId) == "number")
 	local empty = { duelId = first.duelId, seed = first.duelSeed, actions = {} }
 	local okE = Registry.handlers.CardDuelEnd(stD, empty, ctx)
 	check("카드 대결: 빈 기록은 거부", okE == false)
