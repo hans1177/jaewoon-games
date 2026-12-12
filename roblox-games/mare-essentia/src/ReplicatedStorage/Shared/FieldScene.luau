@@ -144,10 +144,14 @@ local FieldScene = {}
 -- [실물 장비] 주인공/동료/적이 같은 검증된 Relics 메시를 공유한다. 오른손 무기, 왼손 실제 방패.
 function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset: string?, masteryRank: number?)
 	if not character or not weapon then return end
-	local prev = character:FindFirstChild("FieldWeapon") or character:FindFirstChild("FieldSword")
-	if prev then prev:Destroy() end
-	local previousShield = character:FindFirstChild("FieldShield")
-	if previousShield then previousShield:Destroy() end
+	-- 지연 로드나 재장착 시 기존 장비가 두 겹으로 남지 않게 한다.
+	for _, previous in character:GetChildren() do
+		if previous.Name == "FieldWeapon" or previous.Name == "FieldSword" or previous.Name == "FieldShield" then
+			previous:Destroy()
+		end
+	end
+	-- 이미 파괴된 적 방패는 실물 자산 도착 이벤트로 되살리지 않는다.
+	if character:GetAttribute("EnemyWeaponId") and character:GetAttribute("FieldShieldBroken") then shieldModel = nil end
 	local visualGrade = Weapons.masteryVisualGrade(masteryRank)
 	character:SetAttribute("WeaponMasteryVisualGrade", visualGrade)
 	character:SetAttribute("WeaponMasteryDecorationCount", 0)
@@ -269,11 +273,11 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 						end
 					elseif stringPart then
 						material, tint, reflectance = Enum.Material.Fabric, Color3.fromRGB(186, 167, 131), 0
-					elseif shaft or stock or (woodTone and not guard and not iron) then
+					elseif shaft or stock or (woodTone and not guard and not iron and (not enemyWeapon or (not edge and not handle))) then
 						material, tint, reflectance = Enum.Material.Wood, Color3.fromRGB(116, 84, 52), 0
 					elseif handle then
 						material, tint, reflectance = Enum.Material.Leather, Color3.fromRGB(77, 55, 38), 0
-					elseif guard or (brassTone and not stock and not edge) then
+					elseif guard or (brassTone and not stock and not edge and (not enemyWeapon or not iron)) then
 						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(142, 121, 80), 0.032
 					elseif edge then
 						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(172, 182, 187), 0.055
@@ -4946,11 +4950,13 @@ function FieldScene.start(opts)
 			elseif throwAsset == "bomb" then "bombard"
 			elseif weapon.id == "ship_pistol" or weapon.id == "cutlass" then (if styleN % 2 == 0 then "pirate_female" else "pirate")
 			elseif ac.kind == "shield" then "knight"
-			elseif style[2] == "Barbarian" then "brute"
-			elseif style[2] == "Rogue_Hooded" then "rogue"
 			elseif ac.kind == "archer" then "ranger"
-			else "pirate"
-		local mobHat = if not isBoss and (mobProfile == "pirate" or mobProfile == "pirate_female") then "tricorn" else nil
+			elseif style[2] == "Barbarian" then "brute"
+			elseif style[2] == "Knight" then "knight"
+			else "rogue"
+		-- 기존 실제 해적 무장에만 삼각모를 사용하고 등장 시대를 지킨다.
+		local mobHat = if not isBoss and (mobProfile == "pirate" or mobProfile == "pirate_female")
+			and type(opts.year) == "number" and opts.year >= 1680 and opts.year < 1800 then "tricorn" else nil
 		-- [생성 중단 보호] 공식 R15 로딩이 지연되는 동안 철수해도 콜백 오류가 전파되지 않는다.
 		local mobFloor = workspace:Raycast(Vector3.new(pos.X, ORIGIN.Y + 100, pos.Z), Vector3.new(0, -140, 0), groundRay)
 		if mobFloor then pos = Vector3.new(pos.X, mobFloor.Position.Y, pos.Z) end
