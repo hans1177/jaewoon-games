@@ -915,6 +915,17 @@ function DeckBuilder.build(parent, ctx)
 	leaderFullText.Size = UDim2.fromScale(0.90, 0.16)
 	leaderFullText.TextScaled = true
 	leaderFullText.ZIndex = 42
+	local leaderFullQuote = text(leaderFull, "", 13, GOLD, false)
+	leaderFullQuote.Name = "LeaderFocusSpokenLine"
+	leaderFullQuote.Font = Enum.Font.Antique
+	leaderFullQuote.Position = UDim2.fromScale(0.05, 0.91)
+	leaderFullQuote.Size = UDim2.fromScale(0.90, 0.08)
+	leaderFullQuote.TextScaled = true
+	leaderFullQuote.ZIndex = 42
+	leaderFullQuote.Visible = false
+	local quoteLimit = Instance.new("UITextSizeConstraint")
+	quoteLimit.MinTextSize, quoteLimit.MaxTextSize = 10, 14
+	quoteLimit.Parent = leaderFullQuote
 	for _, spec in { { "◀", -1 }, { "▶", 1 } } do
 		local step = button(leaderFull, spec[1], SAVE, 18, function()
 			if cur.leaderStep then cur.leaderStep(spec[2]) end
@@ -2020,6 +2031,10 @@ function DeckBuilder.build(parent, ctx)
 			leaderCardName.Text = cd and cd.name or "지도자"
 			leaderFullName.Text = leaderName.Text
 			leaderFullText.Text = leaderText.Text
+			local quote = BC.CardLines[curLeader]
+			leaderFullQuote.Visible = quote ~= nil and quote[1] ~= nil and quote[1] ~= ""
+			leaderFullQuote.Text = if leaderFullQuote.Visible then "「" .. quote[1] .. "」" else ""
+			leaderFullText.Size = UDim2.fromScale(0.90, if leaderFullQuote.Visible then 0.08 else 0.16)
 			-- 등록된 지도자 전신 원화를 절단하지 않고 일반 카드의 70% 그림 영역에 표시한다.
 			local artId = ctx.leaderArtKey and ctx.AssetIds[ctx.leaderArtKey(curLeader)] or ctx.AssetIds["CardArt/leader_" .. curLeader]
 			local coverId = artId or ctx.AssetIds["CardArt/ui_card_back_decks"] or ctx.AssetIds["CardArt/battle_card_back"]

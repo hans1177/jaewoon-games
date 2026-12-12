@@ -275,6 +275,7 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	abilityFlow.Padding = UDim.new(0, 2)
 	abilityFlow.Parent = ability
 	local abilityName, trigger, ruleText, placement, symbol = combatRule(ctx, id, d)
+	local documentedLine = ctx.BC.CardLines[id]
 	local lead = newLabel(ability, abilityName .. (if trigger ~= "" then " · " .. trigger else ""), 15, CardTheme.gold, true)
 	lead.Name = "CardFocusAbilityName"
 	lead.Size = UDim2.new(1, -6, 0, 22)
@@ -319,7 +320,16 @@ local function showDetail(ctx, id, readOnly, deckActions)
 		local place = newLabel(ability, placement, 13, Color3.fromRGB(185, 210, 222))
 		place.Size = UDim2.new(1, -4, 0, 18)
 		place.TextXAlignment = Enum.TextXAlignment.Left
-		place.ZIndex, place.LayoutOrder = 55, 3
+		place.ZIndex, place.LayoutOrder = 55, 4
+	end
+	if documentedLine and documentedLine[1] and documentedLine[1] ~= "" then
+		local quote = newLabel(ability, "「" .. documentedLine[1] .. "」", 14, CardTheme.gold)
+		quote.Name = "CardFocusSpokenLine"
+		quote.Font = Enum.Font.Antique
+		quote.Size = UDim2.new(1, -5, 0, 0)
+		quote.AutomaticSize = Enum.AutomaticSize.Y
+		quote.TextXAlignment = Enum.TextXAlignment.Left
+		quote.ZIndex, quote.LayoutOrder = 55, 3
 	end
 
 	local row = Instance.new("Frame")
@@ -343,8 +353,9 @@ local function showDetail(ctx, id, readOnly, deckActions)
 		local rail = viewport.X >= 525 and viewport.X >= viewport.Y * 1.12
 		local railW = if rail then math.clamp(math.floor(viewport.X * 0.27), 195, 300)
 			else math.max(1, math.min(viewport.X - 16, 460))
-		local railH = if rail then math.min(160, viewport.Y - footer - 16)
-			else math.clamp(math.floor(viewport.Y * 0.19), 90, 142)
+		local railH = if rail then math.min(if documentedLine then 183 else 160, viewport.Y - footer - 16)
+			else math.clamp(math.floor(viewport.Y * (if documentedLine then 0.22 else 0.19)),
+				if documentedLine then 118 else 90, if documentedLine then 174 else 142)
 		local available = math.max(1, viewport.Y - footer - 19 - (if rail then 0 else railH + 8))
 		local availableWidth = math.max(1, viewport.X - 24 - (if rail then railW + 14 else 0))
 		local height = math.min(available, availableWidth / CardTheme.cardRatio, 730)
@@ -405,16 +416,6 @@ local function showDetail(ctx, id, readOnly, deckActions)
 		history.AutomaticSize = Enum.AutomaticSize.Y
 		history.TextXAlignment = Enum.TextXAlignment.Left
 		history.LayoutOrder, history.ZIndex = 4, 56
-	end
-	local line = ctx.BC.CardLines[id]
-	if line then
-		local quote = newLabel(right, "「" .. line[1] .. "」", 14, CardTheme.gold)
-		quote.Font = Enum.Font.Antique
-		quote.Size = UDim2.new(1, -6, 0, 0)
-		quote.AutomaticSize = Enum.AutomaticSize.Y
-		quote.TextXAlignment = Enum.TextXAlignment.Left
-		quote.ZIndex = 56
-		quote.LayoutOrder = 5
 	end
 	src.TextXAlignment = Enum.TextXAlignment.Left
 	src.TextYAlignment = Enum.TextYAlignment.Top
