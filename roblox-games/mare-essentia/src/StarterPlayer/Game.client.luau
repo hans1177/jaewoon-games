@@ -825,8 +825,29 @@ function H.hasIconArt(key)
 	return H.facilityIconAtlas ~= nil and H.facilityIconCells[key] ~= nil
 end
 local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, portraitOffset, shipRefit, deferPreview)
-	local refitName = if kind == "Naval" and shipRefit then ShipsData.refitModelName(shipRefit.id, shipRefit.cannonId, shipRefit.plating, AssetIds) else nil
-	if refitName then asset, tint = refitName, nil end
+	local touchPreview = kind == "Naval" and shipRefit and (game:GetService("UserInputService").TouchEnabled or px < 144)
+	local compareRefit = kind == "Naval" and shipRefit and shipRefit.partSlot
+	local refitName = if kind == "Naval" and shipRefit then ShipsData.refitModelName(shipRefit.id, shipRefit.cannonId, shipRefit.plating, AssetIds, touchPreview == true) else nil
+	local donorName, simpleDonorName
+	if compareRefit then
+		donorName = refitName
+		-- The armor and cannon mesh sets are independently authored; use a single-part donor
+		-- when the exact whole-ship combination has not been registered yet.
+		simpleDonorName = ShipsData.refitModelName(shipRefit.id,
+			if compareRefit == "armor" then "basic" else shipRefit.cannonId,
+			if compareRefit == "armor" then shipRefit.plating else 0,
+			AssetIds, touchPreview == true)
+		refitName = ShipsData.refitModelName(shipRefit.id, shipRefit.baseCannon, shipRefit.basePlating, AssetIds, touchPreview == true)
+	end
+	if refitName then
+		asset, tint = refitName, nil
+	elseif compareRefit then
+		local full, mobile = shipRefit.id .. "-v5", shipRefit.id .. "-v5-mobile"
+		local exactBase = if touchPreview and AssetIds["Naval/" .. mobile] then mobile
+			elseif AssetIds["Naval/" .. full] then full
+			elseif AssetIds["Naval/" .. mobile] then mobile else nil
+		if exactBase then asset, tint = exactBase, nil end
+	end
 	local reserve = if kind == "FacilityArt" then H.reserveIconCells[asset] else nil
 	local reserveAtlas = reserve and H.reserveIconAtlas[reserve[1]]
 	local atlas = if reserveAtlas then reserveAtlas else H.facilityIconAtlas
@@ -946,6 +967,9 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 	local lib = ReplicatedStorage:FindFirstChild("MareAssets")
 	local group = kind and lib and lib:FindFirstChild(kind)
 	local currentModel, readyConnection, fallback = nil, nil, nil
+	if compareRefit then
+		vf:SetAttribute("RefitPartStatus", if donorName or simpleDonorName then "WAITING" else "UNAVAILABLE")
+	end
 	local queued = false
 	local lazy = deferPreview and px < 144 and not shipRefit and (kind == "Cargo" or kind == "Naval")
 
@@ -990,7 +1014,11 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		end
 		if kind == "Naval" and shipRefit then
 			if refitName and template.Name == refitName then model:SetAttribute("MareShipRefitModel", refitName) end
-			ShipsData.applyRefitAppearance(model, shipRefit.id, shipRefit.cannonId, shipRefit.plating, Color3.fromRGB)
+			if compareRefit then
+				ShipsData.applyRefitAppearance(model, shipRefit.id, shipRefit.baseCannon, shipRefit.basePlating, Color3.fromRGB)
+			else
+				ShipsData.applyRefitAppearance(model, shipRefit.id, shipRefit.cannonId, shipRefit.plating, Color3.fromRGB)
+			end
 		end
 		local cam = Instance.new("Camera")
 		cam.FieldOfView = 35
@@ -998,6 +1026,45 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		world.Name = "Display"
 		model.Parent = world
 		local cf, size = model:GetBoundingBox()
+		if compareRefit and group and (donorName or simpleDonorName) then
+			local visuals = require(ReplicatedStorage.Shared.ShipRefitVisual)
+			local donorConnection
+			local function previewPart()
+				local seen = {}
+				local waiting = false
+				for _, name in { donorName, simpleDonorName } do
+					if not name or seen[name] then continue end
+					seen[name] = true
+					if name == template.Name then
+						vf:SetAttribute("RefitPartStatus", "UNCHANGED")
+						return true
+					end
+					if (name:match("%-mobile$") ~= nil) ~= (template.Name:match("%-mobile$") ~= nil) then continue end
+					local donor = group:FindFirstChild(name)
+					waiting = waiting or donor == nil
+					if donor and donor:IsA("Model") then
+						local swapped = visuals.swap(model, donor, shipRefit.id, shipRefit.partSlot, Instance.new)
+						if swapped then
+							visuals.mark(model, model, shipRefit.id, shipRefit.partSlot, swapped, game:GetService("GuiService").ReducedMotionEnabled, {
+								create = Instance.new, vector = Vector3.new, color = Color3.fromRGB, delay = task.delay,
+							})
+							vf:SetAttribute("RefitPartStatus", "SWAPPED")
+							return true
+						end
+					end
+				end
+				vf:SetAttribute("RefitPartStatus", if waiting then "WAITING" else "INCOMPATIBLE")
+				return false
+			end
+			if not previewPart() then
+				donorConnection = group.ChildAdded:Connect(function(child)
+					if (child.Name == donorName or child.Name == simpleDonorName) and previewPart() then
+						donorConnection:Disconnect()
+					end
+				end)
+				vf.Destroying:Connect(function() donorConnection:Disconnect() end)
+			end
+		end
 		local radius = math.max(size.Magnitude * 0.5, 0.1)
 		local reach = radius / math.sin(math.rad(cam.FieldOfView * 0.5)) * 1.08
 		if kind == "People" then
@@ -4525,6 +4592,7 @@ local function call(action, payload, harborFieldSite)
 	end
 	-- [기존 보상 장부] 서버 요청 이전 후보를 기록해 이번에 발생한 보상만 연결한다.
 	local oldPick = view and view.cardbook and view.cardbook.pick
+	local oldRefit = if (action == "BuyCannon" or action == "BuyPlating") and view then view.ship else nil
 	local pickBefore = if type(oldPick) == "table" and #oldPick > 0 then table.concat(oldPick, ",") else nil
 	busy = true
 	local done, ok, result = false, false, nil
@@ -4649,6 +4717,19 @@ local function call(action, payload, harborFieldSite)
 	end
 	if result.view then
 		view = result.view
+		if result.ok == true and oldRefit and view.ship and oldRefit.id == view.ship.id and view.refit then
+			local after = view.ship
+			if action == "BuyCannon" and oldRefit.cannonId ~= after.cannonId then
+				H.yardRefitResult = { id = after.id, cannon = after.cannonId, plating = after.plating,
+					text = string.format("함포 장착: %s · 포격 +%.0f%% · 화물 %d → %d",
+						view.refit.cannonName, view.refit.cannonMult * 100, oldRefit.cargoCapacity, after.cargoCapacity) }
+			elseif action == "BuyPlating" and oldRefit.plating ~= after.plating then
+				H.yardRefitResult = { id = after.id, cannon = after.cannonId, plating = after.plating,
+					text = string.format("보강 %d단계 장착 · 최대 내구 %d → %d · 속도 %.1f → %.1f · 화물 %d → %d",
+						after.plating, oldRefit.maxHull, after.maxHull, oldRefit.speed, after.speed,
+						oldRefit.cargoCapacity, after.cargoCapacity) }
+			end
+		end
 		if currentTab ~= "battle" then
 			equipped = nil
 		end
@@ -11113,16 +11194,38 @@ local function renderYard(page)
 		end
 		local upgradeHeader = add(function() return mkHeader(content, string.format("대포 · 선체 개조 (등급 %d · %s)", rf.class, rf.className)) end)
 		upgradeHeader.Name = "YardSectionRefit"
+		local applied = H.yardRefitResult
+		if applied and applied.id == sh.id and applied.cannon == sh.cannonId and applied.plating == sh.plating then
+			add(function() return mkLabel(content, applied.text, 16, COLORS.green, true) end)
+		end
 		add(function()
 			local icon = SHIP_ICON[sh.id]
 			local chosen = ShipsData.CannonById[selectedRefit.cannonId or "basic"] or ShipsData.CannonById.basic
 			local row = mkRow(content, if selectedRefit == sh then "현재 장착 외형" else "구매 전 외형 비교",
-				string.format("%s · 보강 %d단계\n등록 모델의 기존 부위 색상 비교. 개별 포신·장갑판 형상은 별도 모델 필요.", chosen.name, selectedRefit.plating or 0),
+				string.format("%s · 보강 %d단계\n현재 선체를 유지하고 선택한 부품만 비교", chosen.name, selectedRefit.plating or 0),
 				if selectedRefit ~= sh then {{ text = "현재 외형", color = COLORS.paper, onClick = function()
 					H.yardRefitPreview = nil
 					if tradeHallRefresh then tradeHallRefresh() else render() end
 				end }} else nil, 155)
-			if icon then withIcon(row, icon[1], icon[2], icon[3], 128, nil, selectedRefit) end
+			if icon then
+				withIcon(row, icon[1], icon[2], icon[3], 128, nil, selectedRefit)
+			end
+			local visual = row:FindFirstChild("RowIcon")
+			local textArea = row:FindFirstChild("RowText")
+			if selectedRefit.partSlot and textArea then
+				local partName = if selectedRefit.partSlot == "armor" then "선체 보강판" else "함포"
+				local status = mkLabel(textArea, "", 14, COLORS.muted, false)
+				local function updatePartStatus()
+					local state = visual and visual:GetAttribute("RefitPartStatus")
+					status.Text = partName .. (if state == "SWAPPED" then " 교체 미리보기 · 금색 테두리"
+						elseif state == "UNCHANGED" then " 이미 장착 중"
+						elseif state == "WAITING" then " 장착용 외형 대기 중 · 아래 효과는 예상치"
+						elseif state == "INCOMPATIBLE" then " 기존 외형 유지 · 아래 효과는 예상치"
+						else " 장착용 외형 미등록 · 아래 효과는 예상치")
+				end
+				updatePartStatus()
+				if visual then visual:GetAttributeChangedSignal("RefitPartStatus"):Connect(updatePartStatus) end
+			end
 			-- 선택한 개조의 서버 예상치만 비교한다. 실제 구매와 모델 판정은 기존 흐름 유지.
 			local box = row:FindFirstChild("RowText")
 			if box and selectedRefit ~= sh then
@@ -11183,7 +11286,7 @@ local function renderYard(page)
 						enabled = yard.available and not c.owned and not c.locked and c.canCarry and view.player.coins >= c.netCost,
 						onClick = function() call("BuyCannon", { cannonId = c.id }) end },
 					{ text = "외형 보기", color = COLORS.paper, onClick = function()
-						H.yardRefitPreview = { id = sh.id, cannonId = c.id, plating = sh.plating, baseCannon = sh.cannonId, basePlating = sh.plating }
+						H.yardRefitPreview = { id = sh.id, cannonId = c.id, plating = sh.plating, baseCannon = sh.cannonId, basePlating = sh.plating, partSlot = "cannons" }
 						if tradeHallRefresh then tradeHallRefresh() else render() end
 					end },
 				}, 144)
@@ -11221,7 +11324,7 @@ local function renderYard(page)
 						enabled = yard.available and not np.locked and np.canCarry and view.player.coins >= np.price,
 						onClick = function() call("BuyPlating", {}) end },
 					{ text = "외형 보기", color = COLORS.paper, onClick = function()
-						H.yardRefitPreview = { id = sh.id, cannonId = sh.cannonId, plating = (sh.plating or 0) + 1, baseCannon = sh.cannonId, basePlating = sh.plating }
+						H.yardRefitPreview = { id = sh.id, cannonId = sh.cannonId, plating = (sh.plating or 0) + 1, baseCannon = sh.cannonId, basePlating = sh.plating, partSlot = "armor" }
 						if tradeHallRefresh then tradeHallRefresh() else render() end
 					end },
 				}, 135)

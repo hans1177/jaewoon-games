@@ -1852,9 +1852,10 @@ local function buildShip(parent, shipId, at, refit, visualQuality, exactVariant)
 	-- [5차 선박 원본] 기존 자산 업로더가 승인·등록한 실제 GLB만 사용한다.
 	-- 실측 품질에 맞춰 경량판을 선택한다. 미등록·로딩 지연 시 기존 수입본을 보존한다.
 	local fullName, mobileName = shipId .. "-v5", shipId .. "-v5-mobile"
-	local hasMobile = (visualQuality or Pose.visualTier()) <= 2 and AssetIds["Naval/" .. mobileName] ~= nil
+	local preferMobile = (visualQuality or Pose.visualTier()) <= 2
+	local hasMobile = preferMobile and AssetIds["Naval/" .. mobileName] ~= nil
 	local preferredName = if hasMobile then mobileName elseif AssetIds["Naval/" .. fullName] then fullName else nil
-	local refitName = if refit then ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds) else nil
+	local refitName = if refit then ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds, preferMobile) else nil
 	local baseName = preferredName
 	preferredName = refitName or preferredName
 	local upgraded = if preferredName then importedModel(parent, "Naval", preferredName, bottom, V5_SHIP_LENGTH[shipId] or modelLength, false) else nil
@@ -14485,15 +14486,16 @@ function PortScene.build(info, onFacility)
 			local camera = workspace.CurrentCamera
 			local current = ship:GetAttribute("MareShipV5Model")
 			local full, light = info.shipId .. "-v5", info.shipId .. "-v5-mobile"
-			local refitName = if info.shipRefit then ShipDefs.refitModelName(info.shipId, info.shipRefit.cannonId, info.shipRefit.plating, AssetIds) else nil
+			local distance = if camera then (camera.CFrame.Position - shipBase.Position).Magnitude else 0
+			local tier = Pose.visualTier()
+			local preferLight = tier <= 2 or distance > 180
+				or (current ~= nil and current:match("%-mobile$") ~= nil and distance >= 140)
+			local refitName = if info.shipRefit then ShipDefs.refitModelName(info.shipId, info.shipRefit.cannonId, info.shipRefit.plating, AssetIds, preferLight) else nil
 			local currentRefit = ship:GetAttribute("MareShipRefitModel")
 			if camera and (AssetIds["Naval/" .. full] or AssetIds["Naval/" .. light] or refitName)
 				and not (camera.CameraSubject and camera.CameraSubject:IsDescendantOf(ship)) then
-				local distance = (camera.CFrame.Position - shipBase.Position).Magnitude
-				local tier = Pose.visualTier()
 				local library = ReplicatedStorage:FindFirstChild("MareAssets")
 				local naval = library and library:FindFirstChild("Naval")
-				local preferLight = tier <= 2 or distance > 180
 				local target = if refitName then refitName
 					elseif preferLight then light elseif distance < 140 or currentRefit or not current then full else current
 				local source = target and naval and AssetIds["Naval/" .. target] and naval:FindFirstChild(target)
@@ -14514,7 +14516,7 @@ function PortScene.build(info, onFacility)
 					-- 새 선체는 월드 밖에서 완성한다. 제작 실패·입출항 시 기존 선체만 남긴다.
 					local staging = Instance.new("Folder")
 					local refit = info.shipRefit
-					local ok, replacement = pcall(buildShip, staging, info.shipId, Vector3.new(50, 1.2, 16), if target == refitName then refit else nil, if target == light then 2 else 4, true)
+					local ok, replacement = pcall(buildShip, staging, info.shipId, Vector3.new(50, 1.2, 16), if target == refitName then refit else nil, if target:match("%-mobile$") then 2 else 4, true)
 					if ok and replacement and refit and target ~= refitName then
 						ok = pcall(function()
 							ShipDefs.applyRefitAppearance(replacement, info.shipId, refit.cannonId, refit.plating, Color3.fromRGB)
@@ -14523,7 +14525,7 @@ function PortScene.build(info, onFacility)
 					end
 					if ok and replacement and info.shipRefit and info.shipRefit ~= refit then
 						local latest = info.shipRefit
-						local latestName = ShipDefs.refitModelName(info.shipId, latest.cannonId, latest.plating, AssetIds)
+						local latestName = ShipDefs.refitModelName(info.shipId, latest.cannonId, latest.plating, AssetIds, preferLight)
 						ok = latestName == refitName and pcall(function()
 							ShipDefs.applyRefitAppearance(replacement, info.shipId, latest.cannonId, latest.plating, Color3.fromRGB)
 							require(script.Parent.Flags).applySailDesign(replacement, info.shipId, latest.sailDesign, ShipDefs, AssetIds)

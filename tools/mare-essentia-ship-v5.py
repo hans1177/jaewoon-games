@@ -308,6 +308,7 @@ class Builder:
    stage=self.refit[1]; B=self.B
    # 소형 노선·갈대배는 기존 선형을 살린 결구 보강.
    if self.form in ('reed','outrigger','low') or stage==1:
+    self.role='armor'
     for side in (-1,1):
      for lev in (2,3):
       offset=.005 if self.id=='kobaya' else .015
@@ -1520,3 +1521,4 @@ if __name__=='__main__':
    proof.write_text(json.dumps(meta,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
    published+=1
  print('MARE_V5_SOURCE_MATCHED_MODELS='+str(published),flush=True)
+
