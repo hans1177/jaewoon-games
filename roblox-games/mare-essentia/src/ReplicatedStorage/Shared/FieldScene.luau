@@ -6326,6 +6326,9 @@ function FieldScene.start(opts)
 		pl.masteryRank = initialPractice and initialPractice.rank or 1
 		refreshAutoHitPips()
 		weaponRankLabel.Text = string.format("무기 숙련 %d단", initialPractice and initialPractice.rank or 1)
+		local design = Weapons.actionDesign(wpn)
+		attackBtn:SetAttribute("AutomaticHeavyName", design.heavy)
+		attackBtn:SetAttribute("AutomaticSweepName", design.sweep)
 		attackBtn:SetAttribute("WeaponMasteryRank", initialPractice and initialPractice.rank or 1)
 		attackBtn:SetAttribute("WeaponMasteryExperience", initialPractice and initialPractice.xp or 0)
 	end
@@ -8355,7 +8358,8 @@ function FieldScene.start(opts)
 	end))
 	-- [연타 성공 시네마] 원본 5타 간격 축하를 유지하되, 자동 강타 성공 때는 중복 축하 대신 무기별 1회 필살 연출로 통합.
 	-- 기존 피격/쿨타임/무기 숙련의 판정에는 관여하지 않으며, 모바일에는 최소한의 기존 공용 VFX만 쓴다.
-	local function comboCinema(n: number, isRecord: boolean, autoHeavy: boolean?)
+	local function comboCinema(n: number, isRecord: boolean, autoSkill: string?)
+		local autoHeavy = autoSkill ~= nil
 		local _, h0 = char3()
 		local precision = if streakAttempts > 0 then streakLanded / streakAttempts else 1
 		local qualified = if n >= 200 then precision >= 0.95 elseif n >= 100 then precision >= 0.90
@@ -8379,7 +8383,7 @@ function FieldScene.start(opts)
 			elseif n >= 50 then Color3.fromRGB(255, 218, 107)
 			elseif n >= 25 then Color3.fromRGB(187, 150, 255)
 			else Color3.fromRGB(112, 214, 255)
-		showCombo(if autoHeavy then string.format("%d연타 · %s 필살!%s", n, wpn.name, if isRecord then " · 신기록" else "")
+		showCombo(if autoHeavy then string.format("%d연타 · %s!%s", n, autoSkill, if isRecord then " · 신기록" else "")
 			else string.format("%d연타 · %s%s!", n, title, if isRecord then " · 역대 신기록" else ""), true, color)
 		if n >= 10 or autoHeavy then
 			screenFlash(color, if visualMobile then (if autoHeavy then 0.88 else 0.90)
@@ -8859,7 +8863,7 @@ function FieldScene.start(opts)
 					and (pl.cd.heavy or -100) <= hitAt and pl.hp > 0
 				if autoHeavyReady then
 					pl.autoHeavyRecord = isRecord -- 저장되지 않는 장면 임시 표시. 25타 등 최고 기록 축하를 자동 강타까지 전달.
-					showCombo(string.format("숙련 %d단 · %s 발동!", pl.masteryRank or 2, if pl.autoSkillKind == "sweep" then "회전 베기" else "강타"), false, Color3.fromRGB(255, 226, 156))
+					showCombo(string.format("숙련 %d단 · %s", pl.masteryRank or 2, Weapons.actionDesign(wpn).basic), false, Color3.fromRGB(255, 226, 156))
 				elseif streakN % 5 == 0 then
 					comboCinema(streakN, isRecord)
 				elseif miracle and not isRecord then
@@ -11205,6 +11209,11 @@ function FieldScene.start(opts)
 			swingKind, swingCombo, slashIdx = nil, nil, 0
 			swingBridge.rootFrom, swingBridge.rootLast = nil, nil
 			wpn, reserveWeapon = reserveWeapon, wpn
+			do
+				local design = Weapons.actionDesign(wpn)
+				attackBtn:SetAttribute("AutomaticHeavyName", design.heavy)
+				attackBtn:SetAttribute("AutomaticSweepName", design.sweep)
+			end
 			-- [교체 성공 피드백] 회전 광륜 1개 + 짧은 섬광 1개만 재사용한다. 모바일 신규 파티클 방출 0개.
 			-- [해상·지상 통일] 링은 아이콘 안쪽(0.80→0.94)에서만 돌고, 흰 원 섬광 대신 아이콘이 톡 커졌다 돌아온다.
 			swapHalo.Size = UDim2.fromScale(0.80, 0.80)
@@ -11497,10 +11506,12 @@ function FieldScene.start(opts)
 					local autoKind = pl.autoSkillKind or "heavy"
 					if autoKind == "sweep" and (pl.cd.sweep or -100) > os.clock() then autoKind = "heavy" end
 					local swept = autoKind == "sweep" and useMove("sweep")
-					if swept then comboCinema(streakN, record, true) end
+					if swept then
+						comboCinema(streakN, record, Weapons.actionDesign(wpn).sweepName)
+					end
 					if not swept then
 					if useMove("heavy") then
-						comboCinema(streakN, record, true)
+						comboCinema(streakN, record, Weapons.actionDesign(wpn).heavyName)
 					else
 						-- 중간에 시전 조건이 바뀌었으면 기존 5타 축하는 복원한다.
 						comboCinema(streakN, record)
