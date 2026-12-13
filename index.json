@@ -58,6 +58,33 @@
       "path": "runs/49119461813"
     },
     {
+      "runId": "49120107240",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-13T14:18:13.349Z",
+      "sourceRevision": "7d994142614938a38aa816e97f3ef54352c82cee",
+      "captureArtifact": {
+        "name": "studio-frames-49120107240",
+        "retentionDays": 1,
+        "runId": "49120107240"
+      },
+      "result": "FAIL",
+      "frames": 12,
+      "changedFrames": 9,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 54,
+        "plannedClicks": 14,
+        "successfulClicks": 6,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 12,
+        "abortedEarly": true
+      },
+      "path": "runs/49120107240"
+    },
+    {
       "runId": "49117940554",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -110,33 +137,6 @@
         "abortedEarly": true
       },
       "path": "runs/49119062499"
-    },
-    {
-      "runId": "49118646848",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-13T14:04:21.886Z",
-      "sourceRevision": "581cec8c84228fe5f3a0f090e1c2ce224b865187",
-      "captureArtifact": {
-        "name": "studio-frames-49118646848",
-        "retentionDays": 1,
-        "runId": "49118646848"
-      },
-      "result": "FAIL",
-      "frames": 12,
-      "changedFrames": 8,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 54,
-        "plannedClicks": 14,
-        "successfulClicks": 6,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 12,
-        "abortedEarly": true
-      },
-      "path": "runs/49118646848"
     },
     {
       "runId": "49109690095",
