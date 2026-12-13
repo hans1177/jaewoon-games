@@ -53,6 +53,16 @@ on:
         required: false
         default: '0'
         type: string
+      port_error_only:
+        description: '항구 전수 진단만: 이상 화면만 보관, 일반 촬영 승인·자동 연결과 분리'
+        required: false
+        default: false
+        type: boolean
+      port_fixture:
+        description: '오류 전용 동일 SHA 수동 재검사 대상 (예: london 또는 london_tier_5); 비우면 회차 전체'
+        required: false
+        default: ''
+        type: string
       port_chain:
         description: 촬영 성공 후 다음 회차 자동 연결
         required: false
@@ -345,6 +355,9 @@ jobs:
           PORT_BATCH_IN: ${{ inputs.port_batch || '0' }}
           PORT_REVISION_IN: ${{ inputs.port_revision || '' }}
           PORT_CHAIN_END_IN: ${{ inputs.port_chain_end || '525' }}
+          PORT_ERROR_ONLY_IN: ${{ inputs.port_error_only || false }}
+          PORT_FIXTURE_IN: ${{ inputs.port_fixture || '' }}
+          PORT_VIDEO_ONLY_IN: ${{ inputs.video_only || false }}
         run: |
           $g = $env:GAME_IN
           $candidateRef = [string]$env:DESIGN_CANDIDATE_IN
@@ -404,6 +417,10 @@ jobs:
           if (-not (Test-Path "main/roblox-games/$g/default.project.json")) { throw "no project for $g" }
           $sc = $env:SCRIPT_IN
           $atom = [string]$env:MOTION_ATOM_IN
+          $portErrors = $env:PORT_ERROR_ONLY_IN -ceq 'true'
+          $portFixture = [string]$env:PORT_FIXTURE_IN
+          if ($portFixture -ne '' -and (-not $portErrors -or $portFixture -cnotmatch '^[a-z0-9_]{1,70}$' -or $env:PORT_REVISION_IN -cnotmatch '^[a-f0-9]{40}$')) { throw 'STUDIO_PORT_DIAGNOSTIC_FIXTURE_SCOPE_INVALID' }
+          if ($portErrors -and ($env:GITHUB_EVENT_NAME -cne 'workflow_dispatch' -or $env:GITHUB_REF -cne 'refs/heads/main' -or $g -cne 'mare-essentia' -or $candidateRef -ne '' -or $atom -ne '' -or $env:PORT_VIDEO_ONLY_IN -ceq 'true')) { throw 'STUDIO_PORT_DIAGNOSTIC_SCOPE_INVALID' }
           if ($atom -ne '') {
             if ($env:GITHUB_REF -cne 'refs/heads/main' -or $atom -cnotmatch '^[A-Z0-9_]+$' -or $candidateRef -ne '' -or $env:PORT_BATCH_IN -ne '0' -or ($env:GITHUB_EVENT_NAME -ne 'push' -and $sc -ne '')) { throw 'STUDIO_MOTION_EXPORT_SCOPE_INVALID' }
             $catalog = Get-Content -LiteralPath 'main/assets/roblox/common-motion-v1/catalog.json' -Encoding UTF8 -Raw | ConvertFrom-Json
@@ -435,6 +452,7 @@ jobs:
           if ($env:PORT_BATCH_IN -notmatch '^(0|[1-9][0-9]{0,2})$') { throw 'STUDIO_PORT_BATCH_INVALID' }
           $portBatch = [int]$env:PORT_BATCH_IN
           if ($portBatch -gt 525) { throw 'STUDIO_PORT_BATCH_INVALID' }
+          if ($portErrors -and -not (($portBatch -ge 1 -and $portBatch -le 19) -or ($portBatch -ge 147 -and $portBatch -le 327))) { throw 'STUDIO_PORT_DIAGNOSTIC_BATCH_INVALID' }
           if ($env:PORT_CHAIN_END_IN -notmatch '^[1-9][0-9]{0,2}$') { throw 'STUDIO_PORT_CHAIN_END_INVALID' }
           $portChainEnd = [int]$env:PORT_CHAIN_END_IN
           if ($portChainEnd -gt 525 -or ($portBatch -gt 0 -and $portChainEnd -lt $portBatch)) { throw 'STUDIO_PORT_CHAIN_END_INVALID' }
@@ -447,8 +465,14 @@ jobs:
             $generated = Join-Path $env:RUNNER_TEMP 'mare-port-survey.json'
             # Pass the UTF-8 source file directly: Windows PowerShell corrupts Korean when piping code to Node.
             $surveyTools = Join-Path $env:GITHUB_WORKSPACE "main/roblox-games/$g/tools/devloop"
-            & node (Join-Path $surveyTools 'generate_studio_survey.cjs') (Join-Path $surveyTools 'studio-scripts') $generated $portBatch
+            $surveyOptions = @()
+            if ($portErrors) {
+              $surveyOptions += '--errors-only'
+              if ($portFixture -ne '') { $surveyOptions += "--fixture=$portFixture" }
+            }
+            & node (Join-Path $surveyTools 'generate_studio_survey.cjs') (Join-Path $surveyTools 'studio-scripts') $generated $portBatch @surveyOptions
             if ($LASTEXITCODE -ne 0) { throw 'STUDIO_PORT_SURVEY_GENERATION_FAILED' }
+            if ($portErrors) { "STUDIO_PORT_ERROR_ONLY=YES" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append }
             "CAP_SCRIPT_FILE=$generated" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
             "STUDIO_PORT_REVISION=$revision" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           }
@@ -949,6 +973,17 @@ jobs:
             }
             if ([IO.File]::ReadAllText($manifestFile) -cne $manifestText) { throw 'STUDIO_MOTION_MYBOX_MANIFEST_MISMATCH' }
             Write-Host "STUDIO_MOTION_MYBOX=LOCAL_HASH_VERIFIED_CLOUD_UNVERIFIED:$($row.atomId):$nativeHash"
+            exit 0
+          }
+          # [오류 전용] 정규 사진·화면 승인·갤러리·자동 연결에 사용하지 않는다.
+          if ($env:STUDIO_PORT_ERROR_ONLY -ceq 'YES') {
+            $d = Get-Content -LiteralPath $reportFile -Raw -Encoding UTF8 | ConvertFrom-Json
+            $diag = $d.portDiagnostic
+            if ($studioNodeExitCode -ne 0 -or $d.sourceRevision -cne $sourceSha -or $diag.mode -cne 'PORT_ERROR_ONLY_NOT_VISUAL_EVIDENCE' -or [int]$diag.batch -ne [int]$env:STUDIO_PORT_BATCH) { throw 'STUDIO_PORT_DIAGNOSTIC_NO_VERIFIED_REPORT' }
+            $remoteHead = [string](& git -C main ls-remote origin refs/heads/main | Select-Object -First 1)
+            if ($LASTEXITCODE -ne 0 -or $remoteHead -cnotmatch '^[a-f0-9]{40}\s+refs/heads/main$' -or ($remoteHead -split '\s+')[0] -cne $sourceSha) { throw 'STUDIO_PORT_DIAGNOSTIC_SOURCE_CHANGED' }
+            Write-Host ("STUDIO_PORT_DIAGNOSTIC_RESULT=" + $diag.status + " attempted=" + $diag.attempted + "/" + $diag.planned)
+            if ($diag.status -cne 'DIAGNOSTIC_CLEAR' -or @($d.errors).Count -ne 0 -or $d.consoleCapture.captured -ne $true -or [int]$d.consoleCapture.errorCount -gt 0) { throw 'STUDIO_PORT_DIAGNOSTIC_ISSUES_OR_INCOMPLETE' }
             exit 0
           }
           # Windows PowerShell only consumes fields needed for routing. Keep the full UTF-8 evidence intact.
@@ -1842,9 +1877,21 @@ jobs:
             ${{ runner.temp }}/mare-frames/*.rbxm
           retention-days: 1
           if-no-files-found: error
+      - name: Upload isolated port failure diagnostics
+        if: ${{ !cancelled() && env.STUDIO_CAPTURE_ATTEMPTED == 'YES' && env.STUDIO_PORT_ERROR_ONLY == 'YES' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-port-errors-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/mare-frames/report.json
+            ${{ runner.temp }}/mare-frames/port_error_*.jpg
+            ${{ runner.temp }}/mare-frames/port_error_*.jpeg
+            ${{ runner.temp }}/mare-frames/port_error_*.png
+          retention-days: 1
+          if-no-files-found: error
       - name: Upload actual Studio screenshots for one day
         id: studio_photo_artifact
-        if: ${{ !inputs.video_only && !cancelled() && env.STUDIO_CAPTURE_ATTEMPTED == 'YES' && env.STUDIO_MOTION_ATOM == '' }}
+        if: ${{ !inputs.video_only && !cancelled() && env.STUDIO_CAPTURE_ATTEMPTED == 'YES' && env.STUDIO_MOTION_ATOM == '' && env.STUDIO_PORT_ERROR_ONLY != 'YES' }}
         uses: actions/upload-artifact@v4
         with:
           name: studio-frames-${{ github.run_id }}
@@ -1860,7 +1907,7 @@ jobs:
       # [영상] 검증된 실물 녹화의 최신 1개만 기존 QA 저장 경로에 보존한다.
       - name: Verify full-session Studio video evidence
         id: studio_video
-        if: ${{ !cancelled() && env.STUDIO_CAPTURE_ATTEMPTED == 'YES' && env.STUDIO_MOTION_ATOM == '' && env.STUDIO_CANDIDATE_REF == '' }}
+        if: ${{ !cancelled() && env.STUDIO_CAPTURE_ATTEMPTED == 'YES' && env.STUDIO_MOTION_ATOM == '' && env.STUDIO_CANDIDATE_REF == '' && env.STUDIO_PORT_ERROR_ONLY != 'YES' }}
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
           $ErrorActionPreference = 'Stop'
@@ -2146,7 +2193,7 @@ jobs:
             Write-Host "STUDIO_E_DRIVE_FREE_MB_AFTER_ARCHIVE=$([math]::Round(([IO.DriveInfo]::new('E:\')).AvailableFreeSpace/1MB,2))"
           }
       - name: Continue exact-revision world survey
-        if: ${{ success() && steps.studio_photo_artifact.outcome == 'success' && inputs.port_chain && inputs.port_batch != '0' }}
+        if: ${{ success() && steps.studio_photo_artifact.outcome == 'success' && inputs.port_chain && inputs.port_batch != '0' && env.STUDIO_PORT_ERROR_ONLY != 'YES' }}
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         env:
           GH_TOKEN: ${{ github.token }}
