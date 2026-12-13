@@ -35,7 +35,7 @@ E.STAGE_NAMES = { "촌락", "마을", "읍", "도시", "대도시", "메가시�
 
 -- [문명 기술 트리] 기존 6대 경제 기술과 57개 학문의 연구 성과를 도시별 발명에 연결한다.
 -- 채택 여부는 기존 세계경제 상태에만 저장하며 플레이어 카드·보상·저장 키는 변경하지 않는다.
--- 기술은 역사적 등장 시기 이후에도 도시 규모·선행 기술·자원·연구·국고를 갖춰야 실용화된다.
+-- since는 역사 참고용이다. 도시 규모·선행 기술·자원·연구·국고를 먼저 갖춘 항구가 실용화한다.
 E.CIVIL_TECH = {
 	{ id = "crop_rotation", name = "윤작 농법", since = 1600, disc = "agronomy", field = "agri", level = 1.12, stage = 2, cost = 120, facility = "farm", buildingDemand = 0.025, effects = { food = 0.02 } },
 	{ id = "guild_accounting", name = "길드 장부", since = 1600, disc = "commerce", field = "commerce", level = 1.12, stage = 2, cost = 150, facility = "market", buildingDemand = 0.025, effects = { trade = 0.02 } },
@@ -54,10 +54,9 @@ E.CIVIL_TECH = {
 E.CIVIL_TECH_BY_ID = {}
 for _, node in ipairs(E.CIVIL_TECH) do E.CIVIL_TECH_BY_ID[node.id] = node end
 
--- [기술 상태] 시대와 연구는 연구 가능 여부만 정한다. 자원과 국고가 없으면 채택되지 않는다.
-function E.technologyStatus(t, node, year)
+-- [기술 상태] 역사 연도는 경쟁을 막지 않는다. 기존 실용화 조건은 모두 필요하다.
+function E.technologyStatus(t, node)
 	if t.civTech[node.id] then return "adopted" end
-	if year < node.since then return "future" end
 	if t.stage < node.stage then return "city" end
 	for _, prereq in ipairs(node.requires or {}) do
 		if not t.civTech[prereq] then return "prerequisite" end
@@ -69,10 +68,10 @@ function E.technologyStatus(t, node, year)
 end
 
 -- [기술 확산·채택] 학문 보고와 교역으로 상승한 기존 t.tech 점수를 실제 시설 기술로 전환한다.
-function E.adoptTechnologies(t, year)
+function E.adoptTechnologies(t)
 	local adopted = 0
 	for _, node in ipairs(E.CIVIL_TECH) do
-		if E.technologyStatus(t, node, year) == "ready" then
+		if E.technologyStatus(t, node) == "ready" then
 			t.treasury -= node.cost
 			t.civTech[node.id] = true
 			for key, boost in pairs(node.effects) do
@@ -84,11 +83,11 @@ function E.adoptTechnologies(t, year)
 	return adopted
 end
 
--- [백과사전 연결] 카드와 중복 보상 없이 해당 항구의 시대별 기술 트리를 조회한다.
+-- [백과사전 연결] 현재 연도와 역사 연대는 참고값으로 남기고, 도입 상태는 항구 조건만 조회한다.
 function E.technologyView(t, year)
 	local rows, count = {}, 0
 	for _, node in ipairs(E.CIVIL_TECH) do
-		local status = E.technologyStatus(t, node, year)
+		local status = E.technologyStatus(t, node)
 		if status == "adopted" then count += 1 end
 		table.insert(rows, {
 			id = node.id, name = node.name, discipline = node.disc, since = node.since,
@@ -860,7 +859,7 @@ function E.stepCivilization(w, t, gdp, grainProd, grainCons)
 		elseif f == "sea" then focus = t.shipyard and 1.5 or 1 end
 		t.tech[f] += base * focus / (t.tech[f] ^ 0.6)
 	end
-	E.adoptTechnologies(t, E.year(w))
+	E.adoptTechnologies(t)
 	t.civ = E.civScore(t)
 end
 
