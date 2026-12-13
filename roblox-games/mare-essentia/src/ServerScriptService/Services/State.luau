@@ -1122,6 +1122,17 @@ return function(D)
 				end
 			end
 		end
+		if type(saved.stats)=="table" and type(saved.stats.cardShopTradeRep)=="table" then
+			local countries={}
+			for _,port in D.Ports.Ports do countries[port.country]=true end
+			local restored={}
+			for country,value in saved.stats.cardShopTradeRep do
+				if type(country)=="string" and countries[country] then
+					restored[country]=math.floor(num(value,0,0,100))
+				end
+			end
+			(s.stats :: any).cardShopTradeRep=restored
+		end
 		if type(saved.stats)=="table" and type(saved.stats.tavernTierBox)=="table" and s.cardbook then
 			local ledger=D.CardBook.routineState(s.cardbook)
 			local restored=D.Quests.BattleChest.restoreShop(D,saved.stats.tavernTierBox,ledger.tavernOrder)

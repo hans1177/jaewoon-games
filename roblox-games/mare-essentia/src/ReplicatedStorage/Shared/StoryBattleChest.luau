@@ -6,8 +6,7 @@ M.Names = {"일반", "고급", "희귀", "영웅", "전설"}
 M.Art = {"common", "uncommon", "rare", "epic", "legend"}
 M.ShopRegions={"europe","east_asia","new_world","middle_east","southeast_asia","africa","neutral"}
 M.ShopPrices={180,450,1100,2600,6000}
-M.ShopFriendship={0,0,25,40,60}
-M.ShopContribution={0,0,300,1000,3000}
+M.ShopTradeRequired={0,0,25,40,60}
 local CultureShop={north_sea="europe",atlantic_europe="europe",mediterranean="europe",
 	east_asia="east_asia",southeast_asia="southeast_asia",south_asia="southeast_asia",
 	red_sea="middle_east",west_africa="africa",east_africa="africa",americas="new_world"}

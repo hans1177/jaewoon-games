@@ -477,6 +477,16 @@ return function(D: any, S: any)
 				if math.floor(state.rep[country] / 25) > math.floor(before / 25) then
 					table.insert(msgs, "이 나라와의 우호도가 올랐다 (관세 우대 확대)")
 				end
+				-- 카드 상인은 실제 교역소 판매만 인정한다. 입항, 투자, 외교 선물과 별개다.
+				state.stats.cardShopTradeRep=state.stats.cardShopTradeRep or {}
+				local shopRep=state.stats.cardShopTradeRep
+				local beforeShop=shopRep[country] or 0
+				shopRep[country]=math.min(100,beforeShop+gain)
+				for _, threshold in D.Quests.BattleChest.ShopTradeRequired do
+					if beforeShop<threshold and shopRep[country]>=threshold then
+						table.insert(msgs,string.format("카드 상인: 이 나라 교역 실적 %d에 도달",threshold))
+					end
+				end
 			end
 		end
 		state.harborTrade = state.harborTrade or {}

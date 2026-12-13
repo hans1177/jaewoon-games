@@ -145,31 +145,12 @@ return function(D, S)
 		end
 		local regional=chest.shopRegion(D,port)
 		local regions=if regional then {regional,"neutral"} else {"neutral"}
-		local powers=D.Specialties.CountryPower
-		local here=powers[port.country]
-		local mine=D.Specialties.NationPower[state.nationId] or state.nationId
 		local allowed,reasons={},{}
-		local useContribution=not here or here==mine
-		local friendship=state.diplo and state.diplo.rep and state.diplo.rep[here or port.country] or 0
-		local investment=0
-		if useContribution then
-			for place,coins in state.harborPaid or {} do
-				local invested=D.Ports.Ports[place]
-				if invested and (invested.country==port.country or (here and powers[invested.country]==here)) then
-					investment+=coins
-				end
-			end
-		end
+		local credit=state.stats.cardShopTradeRep and state.stats.cardShopTradeRep[port.country] or 0
 		for tier=1,5 do
-			if useContribution then
-				local need=chest.ShopContribution[tier]
-				allowed[tier]=investment>=need
-				reasons[tier]=if allowed[tier] then "" else string.format("국가 기여 %d / %d · 이 나라 항구에 투자",investment,need)
-			else
-				local need=chest.ShopFriendship[tier]
-				allowed[tier]=tier<=2 or friendship>=need
-				reasons[tier]=if allowed[tier] then "" else string.format("국가 우호도 %d / %d",friendship,need)
-			end
+			local need=chest.ShopTradeRequired[tier]
+			allowed[tier]=credit>=need
+			reasons[tier]=if allowed[tier] then "" else string.format("이 나라 교역 실적 %d / %d · 교역소에 판매",credit,need)
 		end
 		return regions,allowed,reasons
 	end

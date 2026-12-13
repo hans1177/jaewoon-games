@@ -1501,7 +1501,9 @@ local function extraTests()
 				not act(rewardState,"CardTavern",{order=buyOrder,tier=1,region="east_asia"})
 				and not act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"})
 				and rewardState.coins==chest.ShopPrices[5]+10)
-			rewardState.harborPaid[rewardState.portId]=chest.ShopContribution[5]
+			rewardState.harborPaid[rewardState.portId]=10000
+			check("투자만으로 전설 상자를 열 수 없다",not act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"}))
+			rewardState.stats.cardShopTradeRep={[D.Ports.Ports[rewardState.portId].country]=chest.ShopTradeRequired[5]}
 			rewardState.coins=cash
 			check("전설 상자 구매: 잔액 부족이면 코인 차감 없음",
 				not act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"}) and rewardState.coins==cash)
