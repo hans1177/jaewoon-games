@@ -418,7 +418,7 @@ return function(D, S)
 		view.gear = { slots = D.Gear.SLOTS, list = {}, itemBox = state.gear.itemBox }
 		for _, g in D.Gear.Items do
 			table.insert(view.gear.list, {
-				id = g.id, name = g.name, price = g.price, summary = g.summary, minFame = g.minFame,
+				id = g.id, name = g.name, grade = g.grade, price = g.price, summary = g.summary, minFame = g.minFame,
 				owned = table.find(state.gear.owned, g.id) ~= nil, equipped = table.find(state.gear.equipped, g.id) ~= nil,
 			})
 		end
