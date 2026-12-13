@@ -189,13 +189,16 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 	end
 	local status = label(rights, "", UDim2.fromOffset(7,3), UDim2.new(1,-(if visual then 58 else 14),0,21),14,true,GOOD)
 	local details = label(rights, "", UDim2.fromOffset(7,25), UDim2.new(1,-(if visual then 58 else 14),0,if compact then 24 else 62),14,true)
-	label(strip,"확정 보상 · "..row.name,UDim2.new(0,8,1,-29),UDim2.new(1,-138,0,27),13,false,PALE)
 	local chests=view.cardAcquisition and view.cardAcquisition.battleChests
-	if done and chests and chests[row.questId]==row.id then
+	local sealed=chests and chests[row.questId]
+	local difficulty=route.difficulty or 4
+	local tier=if sealed then sealed.tier elseif difficulty>=5 and #A.steps(route)>=6 then 5 else ctx.Quests.BattleChest.grade(difficulty)
+	label(strip,"보상 · "..ctx.Quests.BattleChest.Names[tier].." 배틀 카드 상자",UDim2.new(0,8,1,-29),UDim2.new(1,-138,0,27),13,false,PALE)
+	if done and sealed then
 		local chest=button(strip,"EarnedStoryBattleChest","상자 열기",UDim2.new(1,-128,1,-37),UDim2.fromOffset(121,34),accent,function()
 			ctx.onBattleChest(row.questId,row.region)
 		end)
-		local key=({high="rare",hero="epic",legend="legend"})[row.grade] or "common"
+		local key=ctx.Quests.BattleChest.Art[tier]
 		art(chest,ctx.AssetIds["CardArt/ui_chest_"..key],UDim2.fromOffset(5,3),UDim2.fromOffset(30,27))
 	elseif done and row.owned>0 then
 		local reward=button(strip,"ReadExactBattleReward","전투 카드 보기",UDim2.new(1,-111,1,-31),UDim2.fromOffset(104,28),accent,function()

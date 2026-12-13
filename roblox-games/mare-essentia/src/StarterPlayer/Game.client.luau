@@ -4229,24 +4229,17 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 		end,
 		onBattleChest=function(source,storyRegion,legend,keepJournal)
 			local sealed=view.cardAcquisition and view.cardAcquisition.battleChests
-			local id=sealed and sealed[source]
-			if busy or not id then return end
-			local old=view.cardbook.owned[id] or 0
+			if busy or not (sealed and sealed[source]) then return end
 			local result=H.call("OpenStoryBattleReward",{source=source})
-			if not (result and result.ok and (view.cardbook.owned[id] or 0)>0) then return end
-			close()
-			if keepJournal then H.openCardAcquisition(storyRegion,nil,nil,source,nil,nil,true,nil,nil,nil,nil,keepJournal)
-			elseif legend then H.openSeaLegend(legend)
-			else H.openCardAcquisition(storyRegion,nil,nil,source,nil,nil,true) end
-			if (view.cardbook.owned[id] or 0)>old then
-				local card=cb.def(id)
-				if card then
-					local boss=false
-					for _, reward in cb.BOSS_CARD do if reward==id then boss=true; break end end
-					H.showCardGain({id=id,name=card.name,rarity=if boss then "Legendary" else card.rarity or (if card.hero then "Epic" else "Common"),
-						gainType="combat",isHero=card.hero==true,isSpecial=cb.isSpecial(id),storyReveal="combat",stageArt=card.stage and card.stage.art})
-				end
-			else H.openStoryRewardCard(id,true) end
+			if not (result and result.ok and view.cardAcquisition.battleChests[source]) then return end
+			H.mountItemBox(layer,"story",{
+				storySource=source, onChoice=function()
+					close()
+					if keepJournal then H.openCardAcquisition(storyRegion,nil,nil,source,nil,nil,true,nil,nil,nil,nil,keepJournal)
+					elseif legend then H.openSeaLegend(legend)
+					else H.openCardAcquisition(storyRegion,nil,nil,source,nil,nil,true) end
+				end,
+			})
 		end,
 		ownsKnowledge=function(id)
 			for _, card in (view.codex and view.codex.cards) or {} do if card.id==id and card.found then return true end end
@@ -4585,7 +4578,8 @@ do
 		if not view or newGameMode or inField or H.titleMenuOpen or H.openingPending or sceneHold
 			or (view.captain and view.captain.step ~= "done") or not parent or not parent.Parent then return end
 		options = options or {}
-		local cardOnly, embedded = options.cardOnly == true, options.embedded == true
+		local storySource = options.storySource
+		local cardOnly, embedded = options.cardOnly == true or storySource ~= nil, options.embedded == true
 		local CBk = require(Shared:WaitForChild("CardBook"))
 		local function bookOf() return (view and view.cardbook) or {} end
 		local panel = Instance.new("Frame")
@@ -4594,7 +4588,7 @@ do
 		panel.Size = if embedded then UDim2.fromScale(1, 1) else UDim2.fromScale(0.91, 0.93)
 		panel.BackgroundColor3, panel.BorderSizePixel, panel.Active, panel.ZIndex = NAVY, 0, true, 70
 		panel.Parent = parent
-		local source, selected, busy = if cardOnly then "tavern" else (initialSource or "tavern"), nil, false
+		local source, selected, busy = if storySource then "story" elseif cardOnly then "tavern" else (initialSource or "tavern"), nil, false
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
 		local draw
 		local function request(action, payload)
@@ -4672,9 +4666,10 @@ do
 			local ledger = book.routine or {}
 			local legacy = book.pick
 			local pendingLegacy = type(legacy) == "table" and #legacy > 0
-			local offer = if source == "legacy" and pendingLegacy then { ids = legacy } else ledger[source]
+			local storyChest=storySource and view.cardAcquisition and view.cardAcquisition.battleChests[storySource]
+			local offer = if storySource then storyChest elseif source == "legacy" and pendingLegacy then { ids = legacy } else ledger[source]
 			local onGear, onWardrobe = source == "gear", source == "wardrobe"
-			local head = mkLabel(panel, if cardOnly then "기본 카드 상자" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
+			local head = mkLabel(panel, if storyChest then require(Shared:WaitForChild("StoryBattleChest")).Names[storyChest.tier].." 배틀 카드 상자" elseif cardOnly then "기본 카드 상자" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
 			head.Position, head.Size = UDim2.fromScale(0.04, 0.015), UDim2.fromScale(0.51, 0.115)
 			head.TextScaled, head.ZIndex = true, 72
 			local balance = view and view.player and view.player.coins or 0
@@ -4832,7 +4827,7 @@ do
 				tab.Position, tab.TextScaled = UDim2.fromScale(0.045 + (index - 1) * strip, 0.253), true
 			end
 			local info = if source == "legacy" then (if offer then "이미 얻은 전리품이에요. 후보에서 한 장을 골라 주세요" else "미수령 전리품이 없어요")
-				elseif offer then string.format("기본 카드 %d장 중 한 장만 선택 · 나머지는 받지 않아요", #offer.ids)
+				elseif offer then string.format("후보 %d장 중 한 장만 선택", #offer.ids)
 				elseif source == "duel" then string.format("실제 판승 %d / %d · 오늘 남은 보상 %d회",
 					ledger.rounds or 0, ledger.roundsPerCard or 3, ledger.duelLeft or 0)
 				elseif source == "practice" then (if bookOf().practiceDone and not ledger.practiceCredit then "첫 승리 보상을 이미 받았어요" else "첫 승리 한 번만 기본 카드 한 장을 선택해요")
@@ -4878,7 +4873,8 @@ do
 				local valid = selectedId and table.find(offer.ids, selectedId) ~= nil
 				local confirm = mkButton(panel, "이 카드 한 장 선택", COLORS.green, UDim2.fromScale(0.50, 0.135), function()
 					if not valid then return end
-					local result = if source == "legacy" then request("CardPick", { index = table.find(offer.ids, selectedId), id = selectedId })
+					local result = if storySource then request("OpenStoryBattleReward",{source=storySource,id=selectedId})
+						elseif source == "legacy" then request("CardPick", { index = table.find(offer.ids, selectedId), id = selectedId })
 						else request("CardRoutineClaim", { source = source, token = offer.token, id = selectedId })
 					if not panel.Parent or not result then return end
 					if result.ok then
@@ -4914,7 +4910,7 @@ do
 				retry.Position, retry.TextScaled = UDim2.fromScale(0.25, 0.843), true
 			end
 		end
-		draw()
+		draw(nil,storySource~=nil)
 		return panel
 	end
 	function H.openDeck(onlyOpen: boolean?, initialTab: string?)
@@ -5525,7 +5521,7 @@ local function call(action, payload, harborFieldSite)
 	local oldPick = view and view.cardbook and view.cardbook.pick
 	local oldStudy = action=="ReportKnowledge" and view and view.scholarStories or nil
 	local oldChestId=if action=="OpenStoryBattleReward" and type(payload)=="table" and view and view.cardAcquisition and view.cardAcquisition.battleChests
-		then view.cardAcquisition.battleChests[payload.source] else nil
+		then payload.id else nil
 	local reportInStory = action=="ReportKnowledge" and player.PlayerGui:FindFirstChild("CardAcquisitionWindow")~=nil
 	local oldRefit = if (action == "BuyCannon" or action == "BuyPlating") and view then view.ship else nil
 	local pickBefore = if type(oldPick) == "table" and #oldPick > 0 then table.concat(oldPick, ",") else nil
@@ -15099,7 +15095,9 @@ function H.showCardDetail(card, fromStoryReward)
 				mkLabel(body, article.history, 15, ink, false, 10)
 			end
 		end
-		if article then
+		if article and article.sources and #article.sources>0 then
+			mkLabel(body, "본문 참고  " .. table.concat(article.sources,"\n"), 12, brown, false, 11)
+		elseif article and article.topic and article.topic~="" then
 			local topic = article.topic:gsub("_", " "):gsub("%%27", "'")
 			mkLabel(body, "본문 참고  위키백과 · " .. topic, 12, brown, false, 11)
 		end
@@ -23117,16 +23115,20 @@ function RENDERERS.encyclopedia()
 			.. (if first.reason then "\n얻은 이유: " .. first.reason else "")
 			else "이전에 획득한 지식 · 자세한 발견 위치는 기록되지 않았어.", 16, false)
 		line("자료·저작권", 19, true)
-		line(if article and article.topic then "본문 참고: 위키백과 · " .. string.gsub(article.topic, "_", " ")
+		local directSource=article and article.sources and article.sources[1]
+		local wikiTopic=article and article.topic and article.topic~="" and article.topic
+		line(if directSource then "본문 참고: " .. table.concat(article.sources,"\n")
+			elseif wikiTopic then "본문 참고: 위키백과 · " .. string.gsub(wikiTopic, "_", " ")
 			.. "\n해설은 게임에 편집·수록된 자료야. 실시간 연동은 아니야."
 			else "본문: 게임 지식카드 · 외부 참고 자료 확인 대기", 15, false, INK_SOFT)
 		-- [외부 참고 주소] Roblox 안에서 외부 페이지를 강제로 띄우지 않는다.
 		-- 승인된 상세 원고는 위키백과 원문 주소를, 그 외는 검색 주소를 구별하여 표시한다.
 		if not current.combatArt and current.evidenceId ~= "fiction" then
-			local referenceUrl = if article and article.topic and article.topic ~= ""
-				then "https://en.wikipedia.org/wiki/" .. article.topic
+			local directLink=type(directSource)=="string" and string.match(directSource,"^https://")~=nil
+			local referenceUrl = if directLink then directSource
+				elseif wikiTopic then "https://en.wikipedia.org/wiki/" .. wikiTopic
 				else "https://ko.wikipedia.org/w/index.php?search=" .. game:GetService("HttpService"):UrlEncode(current.name)
-			line(if article and article.topic then "참고 원문 주소" else "위키백과 검색 주소 · 내용 미검증", 18, true)
+			line(if directLink or wikiTopic then "참고 원문 주소" else "위키백과 검색 주소 · 내용 미검증", 18, true)
 			local reference = Instance.new("TextBox")
 			reference.Name = "EncyclopediaReferenceUrl"
 			reference.Size = UDim2.new(1, -12, 0, 55)

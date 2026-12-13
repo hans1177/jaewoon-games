@@ -861,8 +861,9 @@ return function(D, S)
 			if choice and route.choicePorts and route.choicePorts[choice] then view.cardAcquisition.storyChoices[route.id]=choice end
 		end
 		view.cardAcquisition.battleChests={}
-		for source,cardId in state.stats.storyBattleRewards or {} do
-			if D.CardBook.def(cardId) then view.cardAcquisition.battleChests[source]=cardId end
+		for source,record in state.stats.storyBattleRewards or {} do
+			local model=if type(record)=="table" then record else D.Quests.BattleChest.restore(D,state,source,record)
+			if model then view.cardAcquisition.battleChests[source]={tier=model.tier,ids=model.ids} end
 		end
 		local finalCard="nav_star_compass"
 		local reportNode=D.KnowledgeTree.ById[finalCard]
