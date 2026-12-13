@@ -561211,11 +561211,163 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_116b21864a9661ffd041ec33",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19164",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "aee52cda10863d8c95009ca0fd2c660e93b00f2b",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19164,
+        "baseBranch": "main",
+        "headBranch": "fix/mare-headwear-slot-overlap",
+        "baseSha": "aee52cda10863d8c95009ca0fd2c660e93b00f2b",
+        "headSha": "7357d512c07d43e730df11e7d464b0844fbf3b68",
+        "mergeCommitSha": "cd7c8bd7249eb9ed36710135581f79a5fc727954",
+        "mergedAt": "2026-12-13T17:03:33Z",
+        "authorLogin": "hans1177",
+        "titleHash": "4e3486c301dc2e166b12f0a982d92ccb6d660075fbd069c9282e9ed7ece6c773",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "fix/mare-headwear-slot-overlap",
+        "candidateSha": "7357d512c07d43e730df11e7d464b0844fbf3b68"
+      },
+      "changeStats": {
+        "changedFileCount": 24,
+        "codingRelevantFileCount": 14,
+        "addedLineCount": 242,
+        "deletedLineCount": 503,
+        "changedFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/cardart/am_manatee_carib.png",
+          "roblox-games/mare-essentia/assets/cardart/am_manatee_carib.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_moose.png",
+          "roblox-games/mare-essentia/assets/cardart/am_moose.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/pac_birdwing.png",
+          "roblox-games/mare-essentia/assets/cardart/pac_birdwing.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/pac_emu.png",
+          "roblox-games/mare-essentia/assets/cardart/pac_emu.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/pac_giant_tortoise.png",
+          "roblox-games/mare-essentia/assets/cardart/pac_giant_tortoise.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/pac_great_barrier_fish.png",
+          "roblox-games/mare-essentia/assets/cardart/pac_great_barrier_fish.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/pac_marine_iguana.png",
+          "roblox-games/mare-essentia/assets/cardart/pac_marine_iguana.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/pac_moa_bones.png",
+          "roblox-games/mare-essentia/assets/cardart/pac_moa_bones.png.license.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortBuildingFinish.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau"
+        ],
+        "codingRelevantFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/cardart/am_manatee_carib.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_moose.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/pac_birdwing.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/pac_emu.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/pac_giant_tortoise.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/pac_great_barrier_fish.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/pac_marine_iguana.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/pac_moa_bones.png.license.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortBuildingFinish.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19164",
+        "merge-commit:cd7c8bd7249eb9ed36710135581f79a5fc727954",
+        "base-main:aee52cda10863d8c95009ca0fd2c660e93b00f2b"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4116
+    "total": 4117
   }
 }
