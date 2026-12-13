@@ -58,6 +58,33 @@
       "path": "runs/49143935898"
     },
     {
+      "runId": "49149622376",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-13T18:58:34.245Z",
+      "sourceRevision": "5c9be3b36aab1c56b4de58a2042565f67f195266",
+      "captureArtifact": {
+        "name": "studio-frames-49149622376",
+        "retentionDays": 1,
+        "runId": "49149622376"
+      },
+      "result": "FAIL",
+      "frames": 18,
+      "changedFrames": 13,
+      "summary": {
+        "plannedSteps": 1304,
+        "completedSteps": 82,
+        "plannedClicks": 15,
+        "successfulClicks": 8,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 18,
+        "abortedEarly": true
+      },
+      "path": "runs/49149622376"
+    },
+    {
       "runId": "49144469693",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/49142564996"
-    },
-    {
-      "runId": "49141857562",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-13T17:49:40.355Z",
-      "sourceRevision": "9dcbe2737a60b79d896776f1a015bfbd6a33b655",
-      "captureArtifact": {
-        "name": "studio-frames-49141857562",
-        "retentionDays": 1,
-        "runId": "49141857562"
-      },
-      "result": "FAIL",
-      "frames": 20,
-      "changedFrames": 14,
-      "summary": {
-        "plannedSteps": 1304,
-        "completedSteps": 84,
-        "plannedClicks": 15,
-        "successfulClicks": 8,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 19,
-        "abortedEarly": true
-      },
-      "path": "runs/49141857562"
     },
     {
       "runId": "49138007914",
