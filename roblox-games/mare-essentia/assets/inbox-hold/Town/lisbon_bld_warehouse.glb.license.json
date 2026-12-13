@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "author": "Kenney; Tiny Treats; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "havana_bld_warehouse.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/havana_bld_warehouse.glb",
+      "sha256": "b9a5bf8019ab7476bcebca57ba585bcfddf625e19028f9e03bed767ae2f85ea6",
+      "gitBlobSha1": "914b4a0984d6e8253ce6c4e0a1a3bafe7b0cc75b",
+      "assetId": "101424060362811",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Tiny Treats; Jaewoon Games (registered-source architectural adaptation)",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "kenney_roof_point_red_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_roof_point_red_01.glb",
+      "sha256": "4c6c541235cfbc6de6e9289b87392dabad8d6642b7d909c91ced0fc8e7f3dd87",
+      "gitBlobSha1": "1a39c72cf9de8b4171706f14b0a6dfc46e00f960",
+      "assetId": "125101959526203",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "originalComponentProvenance": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_warehouse.glb",
+      "sha256": "17022f4d61023c4ab51b382a1faf2f6c844e577e7cfaf0368b8df3b56f293e28",
+      "gitBlobSha1": "920fd9a8490abff47821854f99baecc86c3bbdcd",
+      "assetId": "77014392495689",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney and Tiny Treats (original); Jaewoon Games (assembly)"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/roof-gable.glb",
+      "sha256": "fe0a9301d73ef81c5834376636822b1a0802a935c02e31e9751beb748177fd3a",
+      "gitBlobSha1": "9279512118b469e19a310cdd7f55e869235903a1",
+      "assetId": "92399449110327",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Adapted registered stone warehouse: replaced gable with separately scaled red hip roof donor, opened original cart double doors to 75 degrees, rearranged four exterior cargo crates off central route, scaled assembly 18%, retained hoist beam and suspended crate. Warm plaster/ochre tint and ground-centered pivot. Source geometry and UV/texture buffers retained.",
+  "sha256": "ceac1f6e528262e0fb9c502416e3c7703936e0c8bfdb5429b78e8aaf45acf3a1",
+  "sourceSha256": "ceac1f6e528262e0fb9c502416e3c7703936e0c8bfdb5429b78e8aaf45acf3a1",
+  "sourceGitBlobSha1": "0d4cd288d1443b34e7288de1f06f4f0d7cd9ef6b",
+  "bytes": 199552,
+  "sourceSizeBytes": 199552,
+  "triangles": 2296,
+  "sceneTriangles": 2296,
+  "staticBounds": {
+    "min": [
+      -5.604999828391392,
+      0,
+      -6.761459305483626
+    ],
+    "max": [
+      5.604999828391392,
+      7.528401034923162,
+      6.761459305483626
+    ]
+  },
+  "doorLeafAabbClearance": 3.126037334290606,
+  "portId": "lisbon",
+  "modelRole": "warehouse",
+  "stage": 3,
+  "sourceRevision": "835cf44392190e7ad0e1078c54308ffaa24cdfb3",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "SOURCE_SHA256_REGISTERED_PERMISSION_GLB_INDEX_BUFFER_BOUNDS_GROUND_PIVOT_ROOF_DECK_AABB_COVERAGE_DOOR_LEAF_CLEARANCE_CARGO_AABB_SEPARATION_CHECKED",
+  "missingRequiredDetails": [
+    "Portuguese tile relief, azulejo panels, iron window grilles, actual cart route and loading hoist clearance/interaction, roof-wall contact, full PBR and regional/native/mobile visual review"
+  ]
+}
