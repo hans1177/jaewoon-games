@@ -10593,6 +10593,7 @@ function PortScene.build(info, onFacility)
 					tab = f.tab, parent = facilityParent, position = f.pos, width = f.w * grow, depth = f.d * grow,
 					floors = visualFloors, style = style, front = direction, wall = tone, roof = culturalRoof,
 					mobile = touchFacility, part = part, wedge = wedge,
+					platform = { Instance = Instance, Vector3 = Vector3, CFrame = CFrame, Color3 = Color3, Enum = Enum },
 					regionalRoof = if style.kit == "eastasia" then function(parent, pos, span)
 						local roofSpan = if culture == "china" then 1.16 elseif culture == "japan" then 1.02 else 1.08
 						return importedModel(parent, "Town", "eastasia-roof", pos, span * roofSpan, false, culturalRoof)

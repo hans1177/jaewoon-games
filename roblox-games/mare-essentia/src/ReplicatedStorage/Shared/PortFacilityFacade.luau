@@ -38,6 +38,10 @@ end
 -- Use the existing region palette and material. Standard Roblox surfaces remain lightweight.
 -- Context parts create the actual shell; imported roofs (where appropriate) replace only their counterpart.
 function Facade.build(context)
+	-- Engine constructors are supplied by the live scene, like other presentation helpers.
+	local platform = context.platform
+	local Instance, Vector3, CFrame = platform.Instance, platform.Vector3, platform.CFrame
+	local Color3, Enum = platform.Color3, platform.Enum
 	local p = Facade.plan(context.tab, context.width, context.depth, context.floors, context.style)
 	if not p then return nil end
 	local root = Instance.new("Model")
