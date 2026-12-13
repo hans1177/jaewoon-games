@@ -24181,6 +24181,13 @@ end
 function RENDERERS.board()
 	H.walletBar("tavern")
 	local q = view.tavernQ or {}
+	add(function()
+		local merchant=mkRow(content,"카드 상인","이 지역·중립 배틀카드 상자 · 게임 코인",{
+			{ text="상점 열기", color=COLORS.gold, onClick=function() H.openCardAcquisition(nil,nil,"box",nil,"tavern") end },
+		},64)
+		merchant.Name="TavernCardMerchant"
+		return merchant
+	end)
 	if view.ship and view.companions then
 		add(function()
 			return mkRow(content, "선내 동료 배치", "의뢰를 나가기 전에 동료 직책을 정할 수 있어.", {
@@ -24338,7 +24345,7 @@ function RENDERERS.board()
 			{ icon = "quest", title = "일반 소문 듣기", sub = "무료 · 무작위 소식", btn = "듣기", color = COLORS.blue, onClick = function() call("TavernRumor") end },
 			{ icon = "cc0_goldcoins", title = "술 사 주기", sub = string.format("%d코인 · 일감 2택", q.drinkCost or 30), btn = "술 사기", color = COLORS.gold, enabled = q.active == nil, onClick = function() call("TavernDrink") end },
 			{ icon = "cc0_helmet", title = "동료와 대화", sub = "호감도 · 이야기", btn = "대화", color = COLORS.blue, onClick = function() call("TavernTalk") end },
-			{ icon = "journal", title = "이야기와 물품 상자", sub = "기존 이야기·백과 기록·전투 카드와 상자", btn = "이야기", color = COLORS.gold,
+			{ icon = "journal", title = "이야기 장부", sub = "이야기와 백과 기록", btn = "이야기", color = COLORS.gold,
 				onClick = function() H.openCardAcquisition() end },
 			if q.stranger
 				then { icon = "status", title = "수상한 손님", sub = "어렵지만 보상 큼", btn = "말 걸기", color = COLORS.red, enabled = q.active == nil, onClick = function() call("TavernStranger") end }

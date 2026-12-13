@@ -140,7 +140,8 @@ return function(D, S)
 
 	local function shopAccess(state)
 		local port=D.Ports.Ports[state.portId]
-		if not port or not D.Facilities.has("tavern",state.portId,S.Harbor.level(state)) then
+		-- The existing dock menu exposes an ordinary tavern at each open port; specialized interiors are optional.
+		if not port or not D.PortEras.isOpen(state.portId,S.State.year(state)) then
 			return {},{},{"항구의 주점에서 구매할 수 있어요","항구의 주점에서 구매할 수 있어요","항구의 주점에서 구매할 수 있어요","항구의 주점에서 구매할 수 있어요","항구의 주점에서 구매할 수 있어요"}
 		end
 		local regional=chest.shopRegion(D,port)
