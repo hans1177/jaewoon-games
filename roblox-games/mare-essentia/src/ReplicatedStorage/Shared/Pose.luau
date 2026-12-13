@@ -1622,8 +1622,9 @@ local RESIDENT_BACK_HAIR_YAW = {
 }
 
 local function residentOuterLayer(assetName)
-	-- 공용·문화권·성별 재단은 모두 한 상의 슬롯이다. 경비복/기본 전신복은 별도 유지한다.
-	for _, category in { "vest", "coat" } do
+	-- 공용·문화권·성별 재단의 겉조끼·외투·경비복은 한 상의 슬롯이다.
+	-- 기본 전신복과 실제 어깨 갑옷은 별도 유지한다.
+	for _, category in { "vest", "coat", "guard" } do
 		if assetName == "outfit_" .. category
 			or string.match(assetName, "^outfit_[%w]+_" .. category .. "$")
 			or string.match(assetName, "^outfit_[%w]+_" .. category .. "_male$")
@@ -1647,19 +1648,17 @@ function Pose.residentJointAttachment(part, joint, other)
 end
 
 function Pose.residentNamedBone(parent, name, recursive)
-	local exact = parent:FindFirstChild(name, recursive)
-	if exact and exact:IsA("Bone") then return exact end
 	local found = nil
 	for _, item in (if recursive then parent:GetDescendants() else parent:GetChildren()) do
 		if item:IsA("Bone") and item.Name:lower() == name then
-			if found then return nil end
+			if found then return nil, true end -- 정확한 이름도 중복이면 임의 선택하지 않는다.
 			found = item
 		end
 	end
-	return found
+	return found, false
 end
 
-function Pose.residentSectionFit(skin, model, section)
+function Pose.residentSectionFit(skin, model, section, registeredId)
 	local arms = section == "arms"
 	if not arms and section ~= "legs" then return nil, "modular section unknown" end
 	local leftName, rightName = if arms then "upperarm_l" else "thigh_l", if arms then "upperarm_r" else "thigh_r"
@@ -1678,6 +1677,11 @@ function Pose.residentSectionFit(skin, model, section)
 		return nil, "modular " .. section .. " R15 span invalid"
 	end
 	local foundPair = false
+	-- 등록 원본 소매 4종만 동일 골격이 여러 MeshPart로 나뉜 경우를 검사한다.
+	-- 원본 관절, 직접 연결된 팔꿈치, 공통 골격 위치와 방향이 모두 일치해야 한다.
+	local splitSleeve = arms and (registeredId == 119141427587574 or registeredId == 123093022773623
+		or registeredId == 118468524438785 or registeredId == 106530919132699)
+	local splitLeft, splitRight = {}, {}
 	for _, mesh in skin:GetDescendants() do
 		if mesh:IsA("MeshPart") and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then
 			local source = {}
@@ -1689,19 +1693,43 @@ function Pose.residentSectionFit(skin, model, section)
 				end
 			end
 			local a, b = source[leftName], source[rightName]
+			local pelvis, spine, root = source.pelvis, source.spine_03, source.root
+			-- 소매는 같은 스킨의 척추, 바지는 골반과 루트로 원본 위쪽을 정한다.
+			-- 쓰지 않는 반대 부위가 수입에서 빠져도 상관없고, 근거 없는 축을 새로 만들지 않는다.
+			local up = if pelvis and spine then spine.WorldPosition - pelvis.WorldPosition
+				elseif pelvis and root then pelvis.WorldPosition - root.WorldPosition else Vector3.zero
 			if a and b then
 				foundPair = true
 				local axis = b.WorldPosition - a.WorldPosition
-				local pelvis, spine, root = source.pelvis, source.spine_03, source.root
-				-- 소매는 같은 스킨의 척추, 바지는 골반과 루트로 원본 위쪽을 정한다.
-				-- 쓰지 않는 반대 부위가 수입에서 빠져도 상관없고, 근거 없는 축을 새로 만들지 않는다.
-				local up = if pelvis and spine then spine.WorldPosition - pelvis.WorldPosition
-					elseif pelvis and root then pelvis.WorldPosition - root.WorldPosition else Vector3.zero
 				if axis.Magnitude >= 0.0001 and up.Magnitude >= 0.001 and axis.Unit:Cross(up.Unit).Magnitude >= 0.001 then
 					return { left = a, right = b, up = up.Unit, targetLeft = left, targetRight = right,
 						targetUp = torso.CFrame.UpVector, ratio = targetSpan.Magnitude / axis.Magnitude }
 				end
+			elseif splitSleeve and pelvis and spine and up.Magnitude >= 0.001 then
+				-- 뼈 이름만 맞는 관계없는 메시를 합치지 않는다. 말단은 이후 기존 바인딩에서도 확인한다.
+				if a and source[rightName] == nil and source.lowerarm_l and source.lowerarm_l.Parent == a then
+					table.insert(splitLeft, { shoulder = a, pelvis = pelvis, spine = spine })
+				elseif b and source[leftName] == nil and source.lowerarm_r and source.lowerarm_r.Parent == b then
+					table.insert(splitRight, { shoulder = b, pelvis = pelvis, spine = spine })
+				end
 			end
+		end
+	end
+	if not foundPair and #splitLeft == 1 and #splitRight == 1 then
+		local l, r = splitLeft[1], splitRight[1]
+		local up = l.spine.WorldPosition - l.pelvis.WorldPosition
+		local axis = r.shoulder.WorldPosition - l.shoulder.WorldPosition
+		local tolerance = math.max(0.00001, up.Magnitude * 0.001)
+		local sameRig = (l.pelvis.WorldPosition - r.pelvis.WorldPosition).Magnitude <= tolerance
+			and (l.spine.WorldPosition - r.spine.WorldPosition).Magnitude <= tolerance
+			and l.pelvis.WorldCFrame.UpVector:Dot(r.pelvis.WorldCFrame.UpVector) >= 0.999
+			and l.pelvis.WorldCFrame.RightVector:Dot(r.pelvis.WorldCFrame.RightVector) >= 0.999
+			and l.spine.WorldCFrame.UpVector:Dot(r.spine.WorldCFrame.UpVector) >= 0.999
+			and l.spine.WorldCFrame.RightVector:Dot(r.spine.WorldCFrame.RightVector) >= 0.999
+		if sameRig and axis.Magnitude >= 0.0001 and up.Magnitude >= 0.001
+			and axis.Unit:Cross(up.Unit).Magnitude >= 0.001 then
+			return { left = l.shoulder, right = r.shoulder, up = up.Unit, targetLeft = left, targetRight = right,
+				targetUp = torso.CFrame.UpVector, ratio = targetSpan.Magnitude / axis.Magnitude }
 		end
 	end
 	return nil, "modular " .. section .. (if foundPair then " source orientation invalid" else " source joint pair missing")
@@ -1711,13 +1739,32 @@ end
 -- 원본의 좌우 foot 오프셋은 모두 calf 로컬 +Y다. 수입에서 쓰지 않는 foot만
 -- 빠진 경우에 한해, 실제 thigh→calf 방향과도 맞는 동일한 축을 사용한다.
 function Pose.residentPantsRestDirection(assetId, bone, child)
+	local approved = assetId == 107749500660440 or assetId == 120661924560347
+		or assetId == 100287722552216 or assetId == 108485734659615
+	if not bone or not bone:IsA("Bone") then return nil end
+	-- 등록 바지의 실제 같은 쪽 하위 관절을 사용한다. 중간 Bone이 남은 수입본도
+	-- 실재하는 후손의 월드 휴식 좌표를 상위 Bone 로컬 좌표로 변환한다.
+	local name = bone.Name:lower()
+	local thighSide, calfSide = name:match("^thigh_([lr])$"), name:match("^calf_([lr])$")
+	if approved and (thighSide or calfSide) then
+		local endpointName = if thighSide then "calf_" .. thighSide else "foot_" .. calfSide
+		local endpoint, ambiguous = Pose.residentNamedBone(bone, endpointName, true)
+		if ambiguous then return nil end
+		if endpoint then
+			local owner = endpoint.Parent
+			while owner and owner ~= bone and owner:IsA("Bone") do owner = owner.Parent end
+			if owner ~= bone then return nil end
+			local offset = bone.WorldCFrame:PointToObjectSpace(endpoint.WorldPosition)
+			return if offset.Magnitude > 0.0001 then offset.Unit else nil
+		end
+		-- 실제 말단 이름이 하나도 없을 때만 기존 원본 축 보정을 검토한다.
+		child = nil
+	end
 	if child then
 		return if child:IsA("Bone") and child.CFrame.Position.Magnitude > 0.0001 then child.CFrame.Position.Unit else nil
 	end
-	if assetId ~= 107749500660440 and assetId ~= 120661924560347
-		and assetId ~= 100287722552216 and assetId ~= 108485734659615 then return nil end
-	if not bone or not bone:IsA("Bone") then return nil end
-	local side = bone.Name:lower():match("^calf_([lr])$")
+	if not approved then return nil end
+	local side = calfSide
 	local parent = bone.Parent
 	if not (side and parent and parent:IsA("Bone") and parent.Name:lower() == "thigh_" .. side) then return nil end
 	local shin = bone.WorldPosition - parent.WorldPosition
@@ -2008,6 +2055,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		if detailLimit == 3 then
 			if string.find(profile, "citizen_guard_", 1, true) == 1 then
 				mobileEssentials = { outfit_guard = true, outfit_boot = true, outfit_cuff = true }
+			elseif string.find(profile, "citizen_worker_", 1, true) == 1 then
+				-- 원거리에서도 작업복의 앞치마를 우선 보존한다. 지역 상의는 아래 기존 경로에서 추가 허용한다.
+				mobileEssentials = { outfit_apron = true, outfit_belt = true, outfit_cuff = true }
 			elseif string.find(profile, "citizen_official_", 1, true) == 1 then
 				mobileEssentials = { outfit_coat = true, outfit_cuff = true, outfit_belt = true }
 			elseif string.find(profile, "citizen_sailor_", 1, true) == 1 then
@@ -2571,7 +2621,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				elseif modular and assetName:match("_legs$") then "legs" else nil
 			local sectionFit, sectionError
 			if section then
-				sectionFit, sectionError = Pose.residentSectionFit(skin, model, section)
+				sectionFit, sectionError = Pose.residentSectionFit(skin, model, section, registeredId)
 				if not sectionFit then error(sectionError) end
 			end
 			local sourceLeft = modular and skin:FindFirstChild("upperarm_l", true)
@@ -2690,23 +2740,39 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			elseif residentHeadFit then
 				local offset = Pose.ResidentHeadwear.offset(residentHeadFit, target.Size, ext)
 				skin:PivotTo(target.CFrame * CFrame.new(offset) * bounds:ToObjectSpace(skin:GetPivot()))
+			elseif foot and boot and assetName ~= "outfit_boot" then
+				-- 좌우 전용 신발은 종아리가 아닌 실제 발의 회전축에 맞춘다.
+				skin:PivotTo(foot.CFrame * bounds:ToObjectSpace(skin:GetPivot()))
 			else
 				skin:PivotTo((target.CFrame * CFrame.new(target.Size.X * (spec[7] or 0),
 					target.Size.Y * (if cuff then -0.36 elseif boot then -0.15 elseif beard then (if assetName == "hair_beard" then beardFit[4] else beardFit[4] - ext.Y * 0.5 / target.Size.Y) else hairOffsetY),
 					target.Size.Z * (if beard then beardFit[5] else hairOffsetZ))
 					* CFrame.Angles(0, hairYaw, 0) * CFrame.Angles(math.rad(spec[9] or 0), 0, 0)) * bounds:ToObjectSpace(skin:GetPivot()))
 			end
-			-- 등록 장화의 종아리 기준 배율은 유지하되 중심 높이를 실제 발바닥에 맞춘다.
+			-- 등록 장화의 배율·원본은 유지하고 발 좌표계의 실제 보이는 메시 경계를 사용한다.
 			if foot and boot then
-				local shoeBounds, shoeSize = skin:GetBoundingBox()
-				local shoeBottom = foot.CFrame:PointToObjectSpace(shoeBounds.Position).Y - shoeSize.Y * 0.5
-				local offset = -foot.Size.Y * 0.5 - shoeBottom
-				local shift = foot.CFrame.UpVector * offset
-				if assetName ~= "outfit_boot" then
-					local center = foot.CFrame:PointToObjectSpace(shoeBounds.Position)
-					shift += foot.CFrame:VectorToWorldSpace(Vector3.new(-center.X, 0, -center.Z))
+				local minX, minY, minZ = math.huge, math.huge, math.huge
+				local maxX, maxZ = -math.huge, -math.huge
+				for _, piece in parts do
+					if piece.Transparency < 0.95 and piece.LocalTransparencyModifier < 0.95 then
+						local localCF = foot.CFrame:ToObjectSpace(piece.CFrame)
+						local center, half = localCF.Position, piece.Size * 0.5
+						local x, y, z = localCF.RightVector, localCF.UpVector, localCF.LookVector
+						local hx = math.abs(x.X) * half.X + math.abs(y.X) * half.Y + math.abs(z.X) * half.Z
+						local hy = math.abs(x.Y) * half.X + math.abs(y.Y) * half.Y + math.abs(z.Y) * half.Z
+						local hz = math.abs(x.Z) * half.X + math.abs(y.Z) * half.Y + math.abs(z.Z) * half.Z
+						minX, maxX = math.min(minX, center.X - hx), math.max(maxX, center.X + hx)
+						minY = math.min(minY, center.Y - hy)
+						minZ, maxZ = math.min(minZ, center.Z - hz), math.max(maxZ, center.Z + hz)
+					end
 				end
-				skin:PivotTo(skin:GetPivot() + shift)
+				if minY == math.huge then error("invisible footwear") end
+				local offset = -foot.Size.Y * 0.5 - minY
+				local shift = Vector3.new(0, offset, 0)
+				if assetName ~= "outfit_boot" then
+					shift = Vector3.new(-(minX + maxX) * 0.5, offset, -(minZ + maxZ) * 0.5)
+				end
+				skin:PivotTo(skin:GetPivot() + foot.CFrame:VectorToWorldSpace(shift))
 			end
 			-- 같은 스킨의 모든 부위는 어깨·골반 기준 좌표계로 맞춰 팔과 바지가 몸통 중앙에 몰리지 않게 한다.
 			if rigFit and not sectionFit then
@@ -2757,37 +2823,34 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					math.abs(localSkin.XVector.Y) * skinHalf.X + math.abs(localSkin.YVector.Y) * skinHalf.Y + math.abs(localSkin.ZVector.Y) * skinHalf.Z,
 					math.abs(localSkin.XVector.Z) * skinHalf.X + math.abs(localSkin.YVector.Z) * skinHalf.Y + math.abs(localSkin.ZVector.Z) * skinHalf.Z)
 				local center = localSkin.Position
-				-- 머리핀/리본은 옆면, 허리 소품은 원래 위치의 우세 방향을 유지한다.
-				local axisX = boneName == "Head" or math.abs(center.X) / target.Size.X >= math.abs(center.Z) / target.Size.Z
+				-- 머리핀은 옆면, 뒤쪽 리본은 원래 후두부 방향을 유지한다.
+				local axisX = assetName == "acc_pearl_hairpin"
+					or math.abs(center.X) / target.Size.X >= math.abs(center.Z) / target.Size.Z
 				local direction = if (if axisX then center.X else center.Z) < 0 then -1 else 1
 				local displacement = 0
 				for _, layer in model:GetChildren() do
-					local eligible = layer:IsA("Model") and (if boneName == "Head"
+					local eligible = (layer:IsA("Model") or layer:IsA("Accessory")) and (if boneName == "Head"
 						then string.match(layer.Name, "^R15Asset_hair_.+_Head$") ~= nil and not NPC_BEARD_FIT[string.match(layer.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""]
 						else string.match(layer.Name, "^R15Asset_outfit_.+_LowerTorso$") ~= nil)
 					if not eligible then continue end
-					local visible = false
+					-- 숨은 루트나 떨어진 다른 머리 가닥을 포함한 전체 경계 대신
+					-- 장식과 실제로 겹치는 개별 가시 부품만 관절 좌표에서 비교한다.
 					for _, mesh in layer:GetDescendants() do
-						if mesh:IsA("BasePart") and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then
-							visible = true
-							break
+						if not mesh:IsA("BasePart") or mesh.Transparency >= 0.95 or mesh.LocalTransparencyModifier >= 0.95 then continue end
+						local localLayer = target.CFrame:ToObjectSpace(mesh.CFrame)
+						local half = mesh.Size * 0.5
+						local extent = Vector3.new(
+							math.abs(localLayer.XVector.X) * half.X + math.abs(localLayer.YVector.X) * half.Y + math.abs(localLayer.ZVector.X) * half.Z,
+							math.abs(localLayer.XVector.Y) * half.X + math.abs(localLayer.YVector.Y) * half.Y + math.abs(localLayer.ZVector.Y) * half.Z,
+							math.abs(localLayer.XVector.Z) * half.X + math.abs(localLayer.YVector.Z) * half.Y + math.abs(localLayer.ZVector.Z) * half.Z)
+						local delta = center - localLayer.Position
+						if math.abs(delta.X) < skinExtent.X + extent.X and math.abs(delta.Y) < skinExtent.Y + extent.Y
+							and math.abs(delta.Z) < skinExtent.Z + extent.Z then
+							local penetration = if axisX then skinExtent.X + extent.X - delta.X * direction
+								else skinExtent.Z + extent.Z - delta.Z * direction
+							-- 기존 이동 상한은 그대로. 실제 메시 관통이 아닌 경계 교차의 보정이다.
+							displacement = math.max(displacement, penetration + 0.02)
 						end
-					end
-					if not visible then continue end
-					local layerCf, layerSize = layer:GetBoundingBox()
-					local localLayer = target.CFrame:ToObjectSpace(layerCf)
-					local half = layerSize * 0.5
-					local extent = Vector3.new(
-						math.abs(localLayer.XVector.X) * half.X + math.abs(localLayer.YVector.X) * half.Y + math.abs(localLayer.ZVector.X) * half.Z,
-						math.abs(localLayer.XVector.Y) * half.X + math.abs(localLayer.YVector.Y) * half.Y + math.abs(localLayer.ZVector.Y) * half.Z,
-						math.abs(localLayer.XVector.Z) * half.X + math.abs(localLayer.YVector.Z) * half.Y + math.abs(localLayer.ZVector.Z) * half.Z)
-					local delta = center - localLayer.Position
-					if math.abs(delta.X) < skinExtent.X + extent.X and math.abs(delta.Y) < skinExtent.Y + extent.Y
-						and math.abs(delta.Z) < skinExtent.Z + extent.Z then
-						local penetration = if axisX then skinExtent.X + extent.X - delta.X * direction
-							else skinExtent.Z + extent.Z - delta.Z * direction
-						-- 장착 부위에서 분리되지 않도록 이동 상한을 둔다. 경계 교차는 실제 메시 관통 확정이 아니다.
-						displacement = math.max(displacement, penetration + 0.02)
 					end
 				end
 				local axisSize = if axisX then target.Size.X else target.Size.Z
@@ -3372,6 +3435,25 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			for _, worn in model:GetChildren() do
 				local key = string.match(worn.Name, "^R15Asset_(outfit_[%w_]+)_UpperTorso$")
 				if (worn:IsA("Model") or worn:IsA("Accessory")) and worn.Name ~= wanted and key and residentOuterLayer(key) then
+					worn:Destroy()
+					merged += 1
+				end
+			end
+		end
+	end
+	-- [직업 표시 복식] 앞치마·허리천의 지역 원본과 공용 원본은 같은 종류끼리만 교체한다.
+	-- 허리띠·상의·도구는 별도 부위로 유지하고 새 실물이 보이지 않으면 기존 것을 보존한다.
+	if citizenResident then
+		for _, spec in specs do
+			local category = cultureSlots[spec[1]] or spec[1]
+			if spec[2] ~= "LowerTorso" or (category ~= "outfit_apron" and category ~= "outfit_sash") then continue end
+			local wantedSlot = "R15Asset_" .. spec[1] .. "_LowerTorso"
+			if not residentWearableReady(model:FindFirstChild(wantedSlot)) then continue end
+			local suffix = if category == "outfit_apron" then "apron" else "sash"
+			for _, worn in model:GetChildren() do
+				if worn.Name == wantedSlot or not (worn:IsA("Model") or worn:IsA("Accessory")) then continue end
+				local key = worn.Name:match("^R15Asset_(outfit_[%w_]+)_LowerTorso$")
+				if key and (key == category or key:match("^outfit_[%w]+_" .. suffix .. "$")) then
 					worn:Destroy()
 					merged += 1
 				end

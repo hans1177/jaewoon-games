@@ -1,6 +1,12 @@
 --!strict
 -- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)
 return {
+	["am_anaconda"] = { assetId = 110595250260352, kind = "zoologyOriginal" },
+	["am_beaver"] = { assetId = 131567510819240, kind = "zoologyOriginal" },
+	["am_bison"] = { assetId = 103092486011918, kind = "zoologyOriginal" },
+	["am_cod_grand"] = { assetId = 131674122645887, kind = "zoologyOriginal" },
+	["am_condor"] = { assetId = 72401900003320, kind = "zoologyOriginal" },
+	["am_flamingo_carib"] = { assetId = 87665771169109, kind = "zoologyOriginal" },
 	["zoo_barracuda"] = { assetId = 78102734516043, kind = "zoologyOriginal" },
 	["zoo_bird_paradise"] = { assetId = 101869651302876, kind = "zoologyOriginal" },
 	["zoo_blue_whale"] = { assetId = 105673359680742, kind = "zoologyOriginal" },
