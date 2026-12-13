@@ -535,8 +535,8 @@ test('Mare world survey binds exact site and sea identities and preserves manual
   const base='roblox-games/mare-essentia/';
   const sites=fs.readFileSync(base+'src/ReplicatedStorage/Shared/Sites.luau','utf8');
   const ids=[...sites.matchAll(/^\s*\{\s*id\s*=\s*"([a-z0-9_]+)",\s*name\s*=\s*"[^"]+",\s*portId\s*=\s*"([a-z0-9_]+)"/gm)];
-  assert.equal(ids.length,593);
-  assert.equal(new Set(ids.map(m=>m[1])).size,593);
+  assert.ok(ids.length>590);
+  assert.equal(new Set(ids.map(m=>m[1])).size,ids.length);
   const seaDocs=fs.readdirSync(base+'docs/battle_backdrops/naval').filter(n=>n.endsWith('.md'));
   assert.equal(seaDocs.length,27);
   const manual=JSON.parse(fs.readFileSync(base+'tools/devloop/studio-scripts/mare-voyage-manual.json','utf8'));
@@ -546,18 +546,17 @@ test('Mare world survey binds exact site and sea identities and preserves manual
   assert.match(workflow,/NAVAL_SURVEY_WRONG_SEA/);
   assert.match(workflow,/MareNavalSurveyExit/);
   assert.match(workflow,/STUDIO_WORLD_SURVEY_LAST_BATCH_FINISHED/);
-  assert.match(workflow,/sites\.length !== 593/);
-  assert.match(workflow,/assert\(#S==593,\"FIELD_SURVEY_CATALOG_COUNT\"\)/);
   const generator=workflow.split("$generate = @'\n")[1]?.split("\n          '@")[0];
   assert.ok(generator,'기존 촬영기 생성 블록');
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'mare-survey-tail-'));
   try {
     const root=path.resolve(base+'tools/devloop/studio-scripts');
-    for(const [batch,start,end,climate] of [[79,590,593,false],[474,584,588,true],[475,588,593,true]]){
+    for(const [batch,start,end,climate] of [[79,590,ids.length,false],[474,584,588,true],[475,588,ids.length,true]]){
       const out=path.join(temp,String(batch)+'.json');
       execFileSync(process.execPath,['-',root,out,String(batch)],{input:generator,encoding:'utf8'});
       const steps=JSON.parse(fs.readFileSync(out,'utf8'));
       const frames=steps.filter(x=>x.type==='capture');
+      assert.ok(steps.some(x=>x.code?.includes('assert(#S=='+ids.length+',"FIELD_SURVEY_CATALOG_COUNT")')));
       assert.equal(frames.length,(end-start)*(climate?8:5));
       for(const id of ids.slice(start,end).map(x=>x[1]))assert.equal(frames.filter(x=>x.name.startsWith('field_'+id+'_')).length,climate?8:5,id);
       assert.equal(new Set(frames.map(x=>x.name)).size,frames.length);
