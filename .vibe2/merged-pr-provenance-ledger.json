@@ -547934,11 +547934,148 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_10eaadc90e275cc90d95707c",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18964",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "47eff96411965f9ff1f732bbf0992ee321ee1bf9",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18964,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-rio-sugarloaf-origin-20261213",
+        "baseSha": "47eff96411965f9ff1f732bbf0992ee321ee1bf9",
+        "headSha": "677ad35561c815439d03cff3a40d95cc384b976e",
+        "mergeCommitSha": "b12a0c8afcd971af67744b612f7b2ce3e9deddff",
+        "mergedAt": "2026-12-13T08:50:24Z",
+        "authorLogin": "hans1177",
+        "titleHash": "84cd60662eb361b66c9423c0dae2f657c089a4ad2343ad168dd7aae885834536",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-rio-sugarloaf-origin-20261213",
+        "candidateSha": "677ad35561c815439d03cff3a40d95cc384b976e"
+      },
+      "changeStats": {
+        "changedFileCount": 15,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 677,
+        "deletedLineCount": 558,
+        "changedFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_colombo_gems.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_colombo_gems.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_kilwa_ruins.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_kilwa_ruins.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_rio_sugarloaf.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_rio_sugarloaf.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb.license.json",
+          "roblox-games/mare-essentia/docs/battle_backdrops/WORK_PRODUCTION_BRIEF.md",
+          "roblox-games/mare-essentia/docs/battle_backdrops/field/calicut.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalPanel.luau"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_colombo_gems.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_kilwa_ruins.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_rio_sugarloaf.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalPanel.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18964",
+        "merge-commit:b12a0c8afcd971af67744b612f7b2ce3e9deddff",
+        "base-main:47eff96411965f9ff1f732bbf0992ee321ee1bf9"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4040
+    "total": 4041
   }
 }
