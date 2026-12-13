@@ -136,6 +136,7 @@ local function articulate(model, state, t)
 				hand.complete[index] = nil
 				model:SetAttribute("NpcFingerRigReady", false)
 				model:SetAttribute("NpcFingerControlFailed", true)
+				model:SetAttribute("NpcAdvanced52Ready", false)
 			end
 		end
 	end
@@ -935,19 +936,30 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	for _ in channels do channelCount += 1 end
 	model:SetAttribute("NpcJointChannels", channelCount)
 	model:SetAttribute("NpcJointReady", channelCount == 15)
-	-- 공식 22관절 매핑에 포함되는 7개 선택 관절의 실제 연결 여부도 따로 기록한다.
-	local bodyRig = model:FindFirstChildWhichIsA("HumanoidRigDescription", true)
-	local extraBodyJoints = 0
-	if bodyRig then
-		for _, name in { "Spine", "Chest", "HeadBase", "LeftClavicle", "RightClavicle", "LeftToeBase", "RightToeBase" } do
-			local joint = bodyRig[name]
-			if joint and joint:IsDescendantOf(model) and (joint:IsA("Bone") or joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) then
-				extraBodyJoints += 1
+	-- [52관절 실측] 공식 매핑에서 서로 다른 실제 관절만 센다. 복수 MeshPart의 매핑도 합친다.
+	local mapped, used = {}, {}
+	local function validJoint(joint)
+		return joint and joint:IsDescendantOf(model)
+			and ((joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) and joint.Part0 ~= nil and joint.Part1 ~= nil
+				or joint:IsA("Bone") and joint.Parent ~= nil)
+	end
+	local extraBodyJoints, mappedBodyJoints = 0, 0
+	for _, rig in model:GetDescendants() do
+		if rig:IsA("HumanoidRigDescription") then
+			for _, name in rig:GetJointNames() do
+				local joint = rig:GetJointFromName(name)
+				if validJoint(joint) and not mapped[name] and not used[joint] then
+					mapped[name], used[joint] = joint, true
+					mappedBodyJoints += 1
+				end
 			end
 		end
 	end
+	for _, name in { "Spine", "Chest", "HeadBase", "LeftClavicle", "RightClavicle", "LeftToeBase", "RightToeBase" } do
+		if mapped[name] then extraBodyJoints += 1 end
+	end
 	model:SetAttribute("NpcExtraBodyJointCount", extraBodyJoints)
-	-- [고급 관절] 아바타 원본에서 생성된 실제 손가락 매핑을 검증한 뒤 기존 모델에 연결한다.
+	model:SetAttribute("NpcMappedBodyJointCount", mappedBodyJoints)
 	local hands, fingerCount, fingerJoints = {}, 0, 0
 	local seenSides = {}
 	for _, rig in model:GetDescendants() do
@@ -957,7 +969,8 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 				local count = 0
 				for segment = 1, 3 do
 					local joint = rig[digit .. segment]
-					if joint and joint:IsDescendantOf(model) and (joint:IsA("Bone") or joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) then
+					if validJoint(joint) and not used[joint] then
+						used[joint] = true
 						count += 1
 					end
 				end
@@ -968,6 +981,8 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			table.insert(hands, { rig = rig, complete = complete })
 		end
 	end
+	model:SetAttribute("NpcMappedJointCount", mappedBodyJoints + fingerJoints)
+	model:SetAttribute("NpcAdvanced52Ready", mappedBodyJoints == 22 and extraBodyJoints == 7 and fingerJoints == 30 and fingerCount == 10)
 	local face = if faceHead and faceHead:GetAttribute("NpcFaceMode") == "native_dynamic"
 		then faceHead:FindFirstChildWhichIsA("FaceControls", true) else nil
 	model:SetAttribute("NpcFingerJointCount", fingerJoints)
