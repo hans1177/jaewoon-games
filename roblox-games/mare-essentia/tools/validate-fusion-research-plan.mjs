@@ -132,7 +132,8 @@ export function validatePlan(plan, catalog) {
   }
   assert(diverse.size === catalog.domains.length, "proofs do not exercise all broad fields");
   return { ...count, coveredDomains: diverse.size, actualGoods: seenGoods.size, distinctTechnologyIds: foundTech.size,
-    gameplayChanges: 0, globalPlayerTree: false };
+    gameplayChanges: 0, globalPlayerTree: false,
+    worldTechnologyUsesCalendarGate: catalog.calendarBlocksWorldTechnology ?? "not_recorded_in_older_export" };
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
