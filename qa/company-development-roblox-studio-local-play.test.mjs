@@ -3884,7 +3884,7 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   const gen=fs.readFileSync('tools/gen-qa-click-scripts.py','utf8');
   const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
   assert.ok(gen.includes('("mare-cardbattle", "mare-voyage", "mare-battle")'));
-  assert.equal(steps.length,1302);
+  assert.equal(steps.length,1303);
   assert.equal(steps.filter(step=>step.code?.includes('NPC_ROUTE_AUDIT_PASS checked=')).length,1);
   const slowIntro=steps.filter(step=>step.code?.includes('FIELD_QA_INTRO_MODAL_NOT_FINISHED'));
   assert.equal(slowIntro.length,1);
@@ -3899,11 +3899,22 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   assert.deepEqual(steps.filter(step=>step.timeoutMs!==undefined).map(step=>step.timeoutMs).sort((a,b)=>a-b),[65000,85000,85000,90000]);
   // 실제 화면 입력의 추가·누락·순서 변경을 모두 검증한다.
   assert.deepEqual(steps.filter(step=>step.type==='click_from_luau').map(step=>step.label),[
-    'title01','titleNationNext','title02','titleOriginNext','title03',
+    'titleNationNext','title02','titleOriginNext','title03','qa_close_intro_reward',
     'qa_tab_trade_to_harbor','qa_tab_route_to_map','qa_close_full_sailing_chart',
     'qa_tab_status_to_tech','qa_tab_status_to_crew','yard_compare_tab','yard_book_close',
     'card_practice_menu_open','card_practice_exit','field_entry'
   ]);
+  const introResultIndex=steps.findIndex(step=>step.code?.includes('INTRO_RUNTIME_STATE_PASS'));
+  const closeIntroReward=steps.findIndex(step=>step.label==='qa_close_intro_reward');
+  assert.equal(closeIntroReward,introResultIndex+2);
+  assert.match(steps[introResultIndex+1].code,/return 'TEXTS: '/);
+  assert.equal(steps.filter(step=>step.type==='luau'&&step.code.includes("return 'TEXTS: '")).length,12);
+  assert.equal(steps[closeIntroReward].optional,true);
+  assert.match(steps[closeIntroReward].code,/os\.clock\(\)\+1\.2[\s\S]*while not overlay[\s\S]*QuestRewardConfirm/);
+  assert.match(steps[closeIntroReward].code,/GetGuiObjectsAtPosition\(x,y\)/);
+  assert.doesNotMatch(steps[closeIntroReward].code,/Destroy|QuestClaim|InvokeServer|SetAttribute/);
+  assert.match(steps[closeIntroReward+1].code,/settle=os\.clock\(\)\+4,0\.8[\s\S]*INTRO_REWARD_CONFIRM_DID_NOT_CLOSE[\s\S]*DevCall","Tab_harbor/);
+  assert.doesNotMatch(steps[closeIntroReward+1].code,/Destroy|QuestClaim|InvokeServer/);
   assert.equal(steps.filter(step=>step.type==='capture').length,184);
   // [장면 생명주기] 카드판 스킵은 실제 입력으로 종료하고 전투 잠금이 해제된 뒤 항해/지상맵을 실행한다.
   const cardExitIndex=steps.findIndex(step=>step.label==='card_practice_exit');
