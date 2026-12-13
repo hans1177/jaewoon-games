@@ -66,6 +66,115 @@ local function check(name, ok)
 	if ok then pass += 1 else fail += 1 print("FAIL: " .. name) end
 end
 
+
+-- [팔룬 안전 진입] 기존 서버 예보가 생성한 세계 날짜를 사용한다.
+-- 공유 응답은 진짜 경제 스냅샷으로 만들고, 수위·침수 판정을 직접 주입하지 않는다.
+do
+	local function checkMineHydrology()
+		local E, H = D.Economy, Registry.handlers
+		local Mine = require("./Shared/MineHydrology")
+		local w = E.newWorld({ seed = 20308, year = 1650 })
+		local wetEdge, clearEdge, prior
+		for day = 1, 47 do
+			E.step(w)
+			local v = E.mineHydrologyView(w, "falun_mine")
+			if day == 30 then check("광산: 처음 30일은 기존 경로 그대로", v == nil) end
+			if day == 42 then prior = E.snapshot(w) end
+			if not wetEdge and v and v.status == "closed" then wetEdge = E.snapshot(w) end
+			if not clearEdge and v and v.status == "reopened" then clearEdge = E.snapshot(w) end
+		end
+		check("광산: 기존 스톡홀름 예보에서 실제 첫 진입 제한과 수위 회복이 발생",
+			wetEdge and wetEdge.day == 43 and clearEdge and clearEdge.day == 46
+				and D.Voyage.weather(42, "stockholm").id == "storm" and D.Voyage.weather(43, "stockholm").id == "rain")
+		if not prior or not wetEdge or not clearEdge then return end
+		local predicted = Mine.advance(wetEdge.mineHydrology, wetEdge.day)
+		check("광산: 같은 날 재생은 같은 수위, 대상 외 스톡홀름 철광은 범위 밖",
+			predicted.index == wetEdge.mineHydrology.index and predicted.started == wetEdge.mineHydrology.started
+				and E.mineHydrologyView(wetEdge, "stockholm_mine") == nil)
+		local old = table.clone(wetEdge)
+		old.mineHydrology = nil
+		local oldLoaded = E.restoreWorld(old)
+		check("광산: 이전 세계 저장은 과거 침수를 소급하지 않고 열린 채 관측 시작",
+			oldLoaded and oldLoaded.mineHydrology.baseline == old.day and E.mineHydrologyView(oldLoaded, "falun_mine") == nil)
+		local damaged = table.clone(wetEdge)
+		damaged.mineHydrology = table.clone(wetEdge.mineHydrology)
+		damaged.mineHydrology.index = 100000
+		check("광산: 비정상 수위 스냅샷은 진입 금지로 복원되지 않음",
+			E.mineHydrologyView(E.restoreWorld(damaged), "falun_mine") == nil)
+		check("광산: 팔룬의 발견 기록을 스톡홀름 구리 생산으로 합성하지 않음",
+			w.towns.stockholm.produces.copper == nil and w.towns.stockholm.produces.iron == true
+				and table.find(D.Ports.Ports.stockholm.demands, "copper") ~= nil)
+		local row = E.CIVIL_TECH_BY_ID.steam_pumping
+		local pumpTown = E.restoreWorld(prior).towns.edinburgh
+		pumpTown.stage, pumpTown.treasury, pumpTown.tech.craft, pumpTown.civTech.glassmaking = 3, 800, 1.5, true
+		local fuelBefore = pumpTown.stock.coal
+		check("광산: 기존 도시 증기기관 채택은 장부 공예이며 연료 가동·수위를 만들지 않음",
+			row.since == 1712 and E.adoptTechnologies(pumpTown, nil, "steam_pumping") == 1
+				and pumpTown.stock.coal == fuelBefore and E.mineHydrologyView(wetEdge, "falun_mine").status == "closed")
+		local originalAssets = D.AssetIds
+		D.AssetIds = require("./Shared/AssetIds")
+		local econ = S.Econ
+		local function captain()
+			local st = S.State.new("sweden", 1650)
+			st.portId, st.ship.supplies, st.careers.adventure.level = "stockholm", 150, 5
+			return st
+		end
+		local continuing, visitor = captain(), captain()
+		local shared
+		local store = { GetAsync = function() return shared end }
+		local function committed(snapshot, revision)
+			shared = table.clone(snapshot)
+			shared.revision = revision
+			econ.reset()
+			econ.bindStore(store, "native-mine-check")
+			econ.town(visitor, "stockholm")
+		end
+		committed(prior, 1)
+		local ok, _, entry = H.FieldPracticeBegin(continuing, { siteId = "falun_mine" }, ctx)
+		check("광산: 최초 비침수 날짜에 일반 탐험 등록 성공", ok and type(entry) == "number")
+		committed(wetEdge, 2)
+		local retained, _, retry = H.FieldPracticeBegin(continuing, { siteId = "falun_mine" }, ctx)
+		local allowed, reason = H.FieldPracticeBegin(visitor, { siteId = "falun_mine" }, ctx)
+		local quickAllowed = H.Explore(visitor, { siteId = "falun_mine" }, ctx)
+		local find
+		for _, v in S.View.build(visitor, ctx).sites do if v.id == "falun_mine" then find = v; break end end
+		check("광산: 접수된 기존 탐험 재요청은 같은 입장 ID, 신규 클릭과 대체 탐험 요청은 차단",
+			retained and retry == entry and not allowed and reason:find("잠시", 1, true) and not quickAllowed
+				and find and not find.unlocked and find.floodState == "closed")
+		local evidence = "min_falun_copper"
+		local checked = H.FieldCheckpoint(continuing, { siteId = "falun_mine", runId = entry, stage = 1, observedCardId = evidence })
+		local restored = S.State.sanitize(S.State.serialize(continuing))
+		local resumed, _, resumedId = H.FieldPracticeBegin(restored, { siteId = "falun_mine" }, ctx)
+		local finished = resumed and H.FieldCheckpoint(restored, { siteId = "falun_mine", runId = resumedId, stage = 2, observedCardId = evidence })
+			and H.FieldCheckpoint(restored, { siteId = "falun_mine", runId = resumedId, stage = 3, observedCardId = evidence })
+			and H.FieldPracticeCommit(restored, { siteId = "falun_mine", runId = resumedId, hits = {} }, ctx)
+			and H.Explore(restored, { siteId = "falun_mine", runId = resumedId, fieldCheckpoint = true },
+				{ rng = function() return 0 end, market = ctx.market })
+		check("광산: 침수 중 재접속해도 서버가 이미 받은 첫 구역 이어받아 정상 귀환·1회 발견",
+			checked and finished and restored.discovered[evidence] and restored.stats.explored == 1)
+		check("광산: 다른 스톡홀름 철광 탐험은 같은 날에도 이용 가능",
+			H.FieldPracticeBegin(captain(), { siteId = "stockholm_mine" }, ctx))
+		D.AssetIds = {}
+		check("광산: 해당 모델을 확인할 수 없는 빌드는 기존 입장 유지",
+			H.FieldPracticeBegin(captain(), { siteId = "falun_mine" }, ctx))
+		D.AssetIds = require("./Shared/AssetIds")
+		committed(clearEdge, 3)
+		local openRows = S.View.build(visitor, ctx).sites
+		local opened
+		for _, viewRow in openRows do if viewRow.id == "falun_mine" then opened = viewRow end end
+		check("광산: 실제 수위 회복을 공유 저장에서 다시 불러오면 기존 일반 탐험 재개",
+			opened and opened.unlocked and opened.floodState == "reopened"
+				and H.FieldPracticeBegin(visitor, { siteId = "falun_mine" }, ctx))
+		econ.reset()
+		econ.bindStore(nil)
+		check("광산: 공유 저장을 확인하지 못한 모드에서 원래 탐험은 막지 않음",
+			econ.mineHydrology("falun_mine") == nil
+				and H.FieldPracticeBegin(captain(), { siteId = "falun_mine" }, ctx))
+		D.AssetIds = originalAssets
+	end
+	checkMineHydrology()
+end
+
 -- [탐험 저장] 기존 서비스의 실제 시작·단계 접수·세이브 복원·최종 보상을 연결한다.
 do
 	local st = S.State.new("england", 1700)

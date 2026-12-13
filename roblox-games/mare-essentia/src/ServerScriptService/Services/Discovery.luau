@@ -225,6 +225,25 @@ return function(D, S)
 			and not cardBlockReason(state,D.Cards.ById[quest.cardId])
 	end
 
+
+	local function mineEntryBlock(site)
+		if site.id ~= "falun_mine" then return nil end
+		local status = S.Econ and S.Econ.mineHydrology and S.Econ.mineHydrology(site.id)
+		if status and status.status == "closed" then
+			return "팔룬 광산의 낮은 통로에 물이 차 새 입장을 잠시 멈췄어요. 수위가 내려가면 다시 열려요."
+		end
+		return nil
+	end
+
+	local function siteEntryBlockReason(state, site)
+		local original = siteBlockReason(state, site)
+		if original or site.id ~= "falun_mine" then return original end
+		-- A prior accepted checkpoint is a genuine continuation, including after rejoin.
+		local run = fieldRuns[state]
+		if (run and run.siteId == site.id and not run.committed) or checkpointOf(state, site) then return nil end
+		return mineEntryBlock(site)
+	end
+
 	local function exactClueSite(state,quest,site)
 		local clue=quest and quest.discoveryClue
 		return clue and quest.portId==state.portId and clue.siteId==site.id
@@ -276,6 +295,9 @@ return function(D, S)
 			and active.companionArchive == (companionArchive == true) then
 			return true, "", active.id, table.clone(active.encounter)
 		end
+		-- The verified replay above and a saved checkpoint retain their access.
+		local mineBlock = if cp then nil else mineEntryBlock(site)
+		if mineBlock then return false, mineBlock end
 		nextFieldRunId += 1
 		-- [서버 편성] 클라이언트가 보낸 위험도·적 수·최대 체력은 읽지 않는다.
 		local enemyCount, bossCount = D.ActionCombat.fieldEnemyCounts(site.minLevel)
@@ -490,6 +512,9 @@ return function(D, S)
 				return false,"지정 단서의 마지막 조사 기록이 필요해요"
 			end
 			p.observedCardId = checkpoint.cardId
+		else
+			local mineBlock = mineEntryBlock(site)
+			if mineBlock then return false, mineBlock end
 		end
 
 		local remaining = {}
@@ -708,5 +733,5 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
-	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf }
+	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf }
 end

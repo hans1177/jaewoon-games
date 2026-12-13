@@ -20,9 +20,18 @@ return function(D, S)
 	local pendingOps = {}
 	local QANAT = E and E.QANAT_STUDY
 	local pendingQanat = false
+	local confirmedMine, confirmedMineAt = nil, 0
+
+	local function reconcileMine(snapshot, now)
+		confirmedMine = if type(snapshot) == "table" and snapshot.schema == E.WORLD_SCHEMA
+			and type(snapshot.towns) == "table" and type(snapshot.revision) == "number" and snapshot.revision >= 1
+			then E.mineHydrologyView(snapshot, "falun_mine") else nil
+		confirmedMineAt = if confirmedMine then now else 0
+	end
 
 	-- [영구 세계] Store 인스턴스는 서버 진입점에서 전달하며, 플레이어 DataStore와 절대 섞지 않는다.
 	function X.bindStore(store, owner)
+		if store ~= worldStore then confirmedMine, confirmedMineAt = nil, 0 end
 		worldStore, worldOwner = store, owner or "server"
 	end
 
@@ -43,6 +52,7 @@ return function(D, S)
 					worldRevision = snapshot.revision or 0
 				end
 				lastRead = os.time()
+				reconcileMine(snapshot, lastRead)
 			end
 			if not world then
 				world = E.newWorld({ seed = 20260 + (state.startYear or 1650), year = state.startYear or 1650 })
@@ -61,6 +71,15 @@ return function(D, S)
 		for _ = 1, n do E.step(w) end
 		if n > 0 then worldDirty = true end
 		return n
+	end
+
+	-- 송신 전 추정 상태가 아니라 같은 날짜의 실제 공용 장부 확인본만 전달한다.
+	function X.mineHydrology(siteId)
+		if siteId ~= "falun_mine" or not worldStore or not world or not confirmedMine
+			or confirmedMine.day ~= world.day or os.time() - confirmedMineAt > WRITE_SECONDS + PULL_SECONDS then return nil end
+		local id = D.AssetIds and D.AssetIds["Terrain/field_falun_mine"]
+		if type(id) ~= "number" or not (id > 0) then return nil end
+		return table.clone(confirmedMine)
 	end
 
 	-- 항구 주인 나라의 지도자·군사·발견·문화권 요약 (표시 전용). 실패해도 경제 화면은 그대로 나온다.
@@ -460,6 +479,7 @@ return function(D, S)
 			end)
 			if ok and type(saved) == "table" and saved.writer == worldOwner
 				and saved.revision == candidate.revision then
+				reconcileMine(saved, now)
 				worldRevision = candidate.revision
 				local filedQanat = sentQanat and saved.towns and saved.towns[QANAT.portId]
 					and saved.towns[QANAT.portId].qanatDossier == true
@@ -478,6 +498,7 @@ return function(D, S)
 					-- [서버 간 경제] 다른 서버의 새 판본이 먼저 저장되어도
 					-- 이 서버에서 이미 경과한 경제 일수를 버리지 않고 최신 판본에서 재계산한다.
 					-- 최대 45일만 반영해 기존 CPU·저장 예산 상한을 보존한다.
+					reconcileMine(conflict, now)
 					local daysToRebase = math.clamp(w.day - latest.day, 0, MAX_CATCHUP)
 					for _ = 1, daysToRebase do E.step(latest) end
 					world, worldRevision = latest, conflict.revision
@@ -499,6 +520,7 @@ return function(D, S)
 					lastRead = now
 				end
 			end
+			if not ok or not conflict then reconcileMine(nil, now) end
 			-- 저장 요청 제한은 유지한다. 경합 때는 2분 후 다시 시도해
 			-- 활동 중인 여러 서버가 5분씩 계속 기회를 놓치는 일을 줄인다.
 			lastWrite = if conflict then now - WRITE_SECONDS + PULL_SECONDS else now
@@ -507,13 +529,15 @@ return function(D, S)
 		if not worldDirty and now - lastRead >= PULL_SECONDS then
 			local ok, snapshot = pcall(function() return worldStore:GetAsync(WORLD_KEY) end)
 			lastRead = now
-			if not ok then return false end
-			if type(snapshot) == "table" and type(snapshot.revision) == "number"
-				and snapshot.revision > worldRevision then
-				local latest = E.restoreWorld(snapshot)
-				if not latest then return false end
-				world, worldRevision = latest, snapshot.revision
-			end
+			if not ok then reconcileMine(nil, now); return false end
+			if type(snapshot) == "table" and type(snapshot.revision) == "number" then
+				if snapshot.revision > worldRevision then
+					local latest = E.restoreWorld(snapshot)
+					if not latest then reconcileMine(nil, now); return false end
+					world, worldRevision = latest, snapshot.revision
+				end
+				reconcileMine(if snapshot.revision == worldRevision then snapshot else nil, now)
+			else reconcileMine(nil, now) end
 		end
 		return true
 	end
@@ -522,6 +546,7 @@ return function(D, S)
 		world, worldRevision, worldDirty = nil, 0, false
 		lastRead, lastWrite, pendingOps = 0, 0, {}
 		pendingQanat = false
+		confirmedMine, confirmedMineAt = nil, 0
 	end
 	return X
 end

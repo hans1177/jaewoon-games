@@ -15,6 +15,7 @@
 local Data = require(script.Parent.Ports)
 local Chains = require(script.Parent.ProductionChains)
 local Regions = require(script.Parent.Regions)
+local MineHydrology = require(script.Parent.MineHydrology)
 local Nations = require(script.Parent.Nations)
 local StartingInfrastructure = require(script.Parent.StartingInfrastructure)
 local WorldExpo = require(script.Parent.WorldExpo)
@@ -564,6 +565,7 @@ local function newWorld(opts, freshInfrastructure)
 	E.START_YEAR_HINT = opts.year or 1650
 	local w = {
 		seed = opts.seed or 12345, day = 0, startYear = opts.year or 1650,
+		mineHydrology = MineHydrology.fresh(0),
 		towns = {}, order = {}, shocks = {}, fired = {}, log = {},
 		cycle = { x = 0, v = 0, lvl = {}, reg = {} },
 	}
@@ -777,6 +779,7 @@ end
 
 function E.step(w)
 	w.day += 1
+	w.mineHydrology = MineHydrology.advance(w.mineHydrology, w.day)
 	-- 연도 사건
 	local y = math.floor(E.year(w))
 	for _, h in ipairs(E.History) do
@@ -1035,6 +1038,7 @@ function E.snapshot(w)
 	local snap = {
 		schema = E.WORLD_SCHEMA, seed = w.seed, day = w.day, startYear = w.startYear,
 		alternateHistory = AlternateHistory.snapshot(w, AlternateHistoryEvents),
+		mineHydrology = MineHydrology.restore(w.mineHydrology, w.day),
 		cycle = w.cycle, shocks = w.shocks, fired = w.fired, towns = {},
 		nations = Nations.snapshot(w.nations), worldExpo = WorldExpo.snapshot(w),
 		veniceLensProof = if w.veniceLensProof == true then true else nil,
@@ -1062,6 +1066,8 @@ function E.restoreWorld(snap: any)
 	local w = newWorld({ seed = snap.seed, year = snap.startYear }, false)
 	w.day = math.floor(snap.day)
 	w.seed = math.floor(snap.seed)
+	-- 이전 세계에는 수위 이력이 없다. 과거 재계산으로 입장 제한을 만들지 않는다.
+	w.mineHydrology = MineHydrology.restore(snap.mineHydrology, w.day) or MineHydrology.fresh(w.day)
 	if type(snap.cycle) == "table" then
 		for _, key in { "x", "v" } do
 			if worldNumber(snap.cycle[key]) then w.cycle[key] = snap.cycle[key] end
@@ -1152,6 +1158,11 @@ end
 
 
 -- ───────── 조회 ─────────
+function E.mineHydrologyView(snap, siteId)
+	if type(snap) ~= "table" then return nil end
+	return MineHydrology.view(snap.mineHydrology, snap.day, siteId)
+end
+
 function E.alternateHistoryView(w: any, portId: string): {AlternateHistory.NewsRow}
 	return AlternateHistory.view(w, AlternateHistoryEvents, portId)
 end
