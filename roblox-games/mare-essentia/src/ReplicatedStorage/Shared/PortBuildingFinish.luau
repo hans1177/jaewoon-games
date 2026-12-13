@@ -389,6 +389,16 @@ function BuildingFinish.create(C, Material)
 		return name:gsub("(%l)(%u)", "%1_%2"):lower():gsub("[^%w]+", "_"):gsub("^_+", ""):gsub("_+$", "")
 	end
 
+	-- The registered Tudor palace's nine exterior roofs share a map-free GLB Slate tile
+	-- material. These exact node families are not the brick facade or lead windows.
+	local londonPalaceSlate = C(83, 98, 108) -- GLB linear [0.086, 0.121, 0.151] converted to sRGB.
+	local londonPalaceRoofNodes = {
+		steep_slate_gable = true,
+		tudor_turret_lead_octagonal_roof = true,
+		gatehouse_black_slate_roof = true,
+		slate_tile = true, -- importer may expose the shared material name instead of its node.
+	}
+
 	local function contains(name, tokens)
 		for _, token in tokens do
 			if name:find(token, 1, true) then return true end
@@ -570,6 +580,14 @@ function BuildingFinish.create(C, Material)
 		local pinned = kind == "Town" and sourceId ~= nil and sourceId == registeredAssetId
 		local profile = if kind == "Town" and (not sourceId or pinned) then sourceProfiles[asset] else nil
 		local role, original, exact = resolve(model, p, asset, profile, if pinned then rawSourceProfiles[asset] else nil)
+		-- Match the existing registered source and exact normalized node (including numbered copies).
+		-- Never infer roof color for the palace's unrelated geometry or an unverified replacement.
+		local exactPalaceRoof = kind == "Town" and asset == "london_palace" and registeredAssetId == 92453315683909
+			and londonPalaceRoofNodes[normalName(p.Name):gsub("_node$", ""):gsub("_%d+$", "")] == true
+		if exactPalaceRoof then
+			if not neutral(p.Color) then return false end -- leave intact authored color and material untouched.
+			role, original, exact = "roof", londonPalaceSlate, true
+		end
 		-- An existing authored PBR map wins, including texture slots baked by the importer.
 		local panel = if kind == "Town" and not surface then kitRole(asset, p.Name) else nil
 		if panel then
@@ -599,7 +617,7 @@ function BuildingFinish.create(C, Material)
 			if material == Material.Metal and role ~= "metal" then return false end
 		end
 		local paint, material = finishStyle(role, original, wall, roof, climate, p.Material)
-		if pinned and exact and original then paint = original end
+		if (pinned or exactPalaceRoof) and exact and original then paint = original end
 		p.Color = paint
 		p.Reflectance = if material == Material.Glass then 0.035 elseif material == Material.Metal then 0.018 else 0
 		if surface then
