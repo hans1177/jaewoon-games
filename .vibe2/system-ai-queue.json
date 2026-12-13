@@ -344488,6 +344488,42 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-e1cdfdd0abdc9b960834a9de",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "chess-battle",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/chess-battle-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "web-games/chess-battle/index.html"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/chess-battle-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:20937859aefadddc76c9ffa44f103134dfc1155a",
+        "qa-auto-source-head:81f8aa3cdd684b03aa02d3d7be76357794883cd3",
+        "qa-auto-source-blob:f678371073bc0a44a94060967a9f6635cfa6a1ef:web-games/chess-battle/index.html"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:chess-battle"
     }
   ],
   "qaAssignmentReceipts": [
@@ -346815,6 +346851,16 @@
       "runId": "49106066841",
       "head": "12b5dc8be1ce588e778dabce4d0787152c8dd923",
       "createdAt": "2026-12-13T11:51:24.000Z"
+    },
+    {
+      "runId": "49108610953",
+      "head": "be6db832005f34470fa960d4e905d7c7ef935145",
+      "createdAt": "2026-12-13T12:18:39.000Z"
+    },
+    {
+      "runId": "49109438154",
+      "head": "81f8aa3cdd684b03aa02d3d7be76357794883cd3",
+      "createdAt": "2026-12-13T12:27:18.000Z"
     },
     {
       "runId": "49112143536",
