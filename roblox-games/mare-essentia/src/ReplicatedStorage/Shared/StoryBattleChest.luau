@@ -1,0 +1,104 @@
+--!nonstrict
+-- The table rolls the highest offered grade once, never once per candidate.
+local M = {}
+M.Names = {"일반", "고급", "희귀", "영웅", "전설"}
+M.Art = {"common", "uncommon", "rare", "epic", "legend"}
+M.Weights = {{70,25,5,0,0},{20,65,14,1,0},{0,30,60,9,1},{0,0,35,62,3},{0,0,0,90,10}}
+local Grade = {Common=1,Uncommon=2,Rare=3,Epic=4,Legendary=5}
+function M.grade(difficulty)
+	return math.clamp((difficulty or 3)-1, 1, 5)
+end
+function M.highest(tier,rng)
+	local roll=math.clamp(math.floor(rng()*100)+1,1,100)
+	for grade,weight in M.Weights[tier] do
+		roll-=weight
+		if roll<=0 then return grade end
+	end
+end
+function M.pool(D, region)
+	local BC=D.BoardingCards
+	local out,neutral={},{}
+	local function add(id)
+		local def=BC.Units[id] or BC.Specials[id]
+		if not def or def.knowledge or def.journey or (D.Cards and D.Cards.ById[id]) then return end
+		local name=BC.collectionRarity and BC.collectionRarity(id) or def.rarity
+		out[id]=Grade[name] or (if def.hero then 4 else 1)
+	end
+	local fac=region~="lost" and BC.Factions[region]
+	for _,id in fac and fac.roster or {} do add(id) end
+	for _,id in BC.NeutralRoster do
+		add(id)
+		if out[id] then neutral[id]=true end
+	end
+	return out,neutral
+end
+function M.draw(pool, tier, rng, neutral)
+	local highest=M.highest(tier,rng)
+	local top, lower, lowNeutral={},{},{}
+	for id,grade in pool do
+		if grade==highest then table.insert(top,id)
+		elseif grade<highest then table.insert(lower,id) end
+		if tier==1 and neutral and neutral[id] and grade<=math.min(highest,2) then table.insert(lowNeutral,id) end
+	end
+	if #top==0 or #top+#lower<3 then return nil end
+	table.sort(top)
+	table.sort(lower)
+	local function take(list)
+		return table.remove(list,math.clamp(math.floor(rng()*#list)+1,1,#list))
+	end
+	local ids={take(top)}
+	if tier==1 and not (neutral and neutral[ids[1]] and pool[ids[1]]<=2) and #lowNeutral>0 then
+		table.sort(lowNeutral)
+		local id=take(lowNeutral)
+		table.insert(ids,id)
+		local list=if pool[id]==highest then top else lower
+		local at=table.find(list,id)
+		if at then table.remove(list,at) end
+	end
+	while #ids<3 do table.insert(ids,take(if #lower>0 then lower else top)) end
+	for i=#ids,2,-1 do
+		local j=math.clamp(math.floor(rng()*i)+1,1,i)
+		ids[i],ids[j]=ids[j],ids[i]
+	end
+	return ids
+end
+function M.spec(D,state,source,legacy,recovery)
+	local q=D.Quests.ById[source]
+	if q and state.quests.done[source] and q.cardAcquisitionRegion and not q.cardAcquisitionPaused
+		and (not q.cardAcquisitionGoal or recovery) and q.cardAcquisitionRegion~="lost"
+		and (legacy==nil or legacy==q.battleCardRewardId) then
+		local route=D.Quests.CardAcquisition.ByQuest[source]
+		local difficulty=q.difficulty or (route and route.difficulty) or 4
+		local longFinal=difficulty>=5 and (q.amount or 0)>=6
+		return q.cardAcquisitionRegion, if longFinal then 5 else M.grade(difficulty)
+	end
+	local bossId=string.match(source,"^sea%-study:([%w_]+)$")
+	local boss=bossId and D.Bosses.ById[bossId]
+	local rec=bossId and state.bosses[bossId]
+	local id=bossId and D.CardBook.BOSS_CARD[bossId]
+	if boss and rec and rec.defeated>0 and rec.legend and rec.legend.studyDone
+		and state.reported[boss.cardId] and (legacy==nil or legacy==id) then
+		local region=D.CardBook.continentOf(id) or "neutral"
+		return if region=="lost" then "neutral" else region, 4
+	end
+	return nil
+end
+function M.restore(D,state,source,value)
+	if type(source)~="string" or #source>96 then return nil end
+	local legacy=if type(value)=="string" then value else nil
+	if not legacy and type(value)~="table" then return nil end
+	local region,tier=M.spec(D,state,source,legacy,true)
+	if not region then return nil end
+	if not legacy and value.region==region and type(value.tier)=="number"
+		and value.tier>=1 and value.tier<=5 and value.tier==math.floor(value.tier) then tier=value.tier end
+	local ids={}
+	if not legacy and type(value.ids)=="table" then
+		local pool=M.pool(D,region)
+		for _,id in value.ids do
+			if #ids>=3 then break end
+			if type(id)=="string" and pool[id] and not table.find(ids,id) then table.insert(ids,id) end
+		end
+	end
+	return {region=region,tier=tier,ids=if #ids==3 then ids else nil}
+end
+return M

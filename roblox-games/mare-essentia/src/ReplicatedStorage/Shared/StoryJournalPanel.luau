@@ -440,7 +440,7 @@ function P.using(rt)
 			end)
 			elseif monochrome and artworkAction then rightButton("ReadStoryBattleCard","배틀 카드 자세히 · 미보유",artworkAction) end
 			if chosen.chest and ctx.onBattleChest then
-				rightButton("ClaimExistingStoryBattleChest","확정 배틀 카드 상자",function()
+				rightButton("ClaimExistingStoryBattleChest",(ctx.Quests.BattleChest.Names[chosen.chestTier] or "배틀 카드").." 상자 열기",function()
 					ctx.onBattleChest(chosen.chest,row.storyRegion or row.region,if row.openKind=="legend" then row.id else nil,
 						{key=host.key,variant=row.key,node=chosen.id,status="done"})
 				end)
