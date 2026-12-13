@@ -676,6 +676,8 @@ return function(D, S)
 			state.stats.scholarStories[ownArc.id]={proof=ownArc.entry,source="study"}
 		end
 		if ownArc and S.ScholarResearch then S.ScholarResearch.settle(state,ownArc.id,selected.id,msgs) end
+		-- 똑같은 카드가 이미 있거나 다른 경로로 획득한 경우 이 기록을 만들 수 없다.
+		if D.FirstTechnologyResearch then D.FirstTechnologyResearch.queue(state, selected) end
 		return true, table.concat(msgs, "\n")
 	end
 

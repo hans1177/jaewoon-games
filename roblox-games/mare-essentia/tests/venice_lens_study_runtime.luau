@@ -155,6 +155,32 @@ return function(D: any, check: (string, any, any?) -> ())
 	check("렌즈 검증: 일일 재고가 있어도 기존 지역 수요 비축 뒤에만 시판 물량이 생김",
 		legalSupply == 0 and saleStock < localMarket.dem.p_fine_glass * 5)
 
+	-- Same real player proof, two ready technologies after a single optical
+	-- report. The scoped action may select only glassmaking, but the verified
+	-- adoption enters the same world ledger after the city save commits.
+	local contest = E.newWorld({ year = 1517, seed = 411 })
+	local shop = contest.towns.venice
+	local guild = E.CIVIL_TECH_BY_ID.guild_accounting
+	shop.tech.craft, shop.tech.commerce = glass.level - 0.004, guild.level
+	shop.treasury = glass.cost + guild.cost + 10
+	saved = E.snapshot(contest)
+	saved.revision = 18
+	S.Econ.reset()
+	S.Econ.bindStore(store, "lens-first-contest")
+	local filed = action.StudyKnowledgeCard(state, station)
+	local unconfirmed = S.Econ.worldFirstNews(state)
+	local written = S.Econ.sync(state, true)
+	local firstRecord = written and saved.firstTechnologyAdoptions.rows.glassmaking
+	local installed = E.restoreWorld(saved).towns.venice
+	check("렌즈 검증: 공예가 충족되면 국고와 채택을 저장한 뒤 유리 공방만 세계 최초",
+		filed and #unconfirmed == 0 and firstRecord and firstRecord.portId == "venice"
+		and installed.civTech.glassmaking == true and not installed.civTech.guild_accounting
+		and installed.treasury == shop.treasury - glass.cost and saved.veniceLensProof == true)
+	check("렌즈 검증: 같은 지역 증거 재시도는 추가 지출 또는 새 최초 기록 없음",
+		not action.StudyKnowledgeCard(state, station)
+		and saved.firstTechnologyAdoptions.rows.glassmaking.portId == "venice"
+		and not saved.firstTechnologyAdoptions.rows.guild_accounting)
+
 	-- Funds deliberately insufficient *only* for this negative fixture;
 	-- a valid experiment can contribute research without spending the missing money.
 	local poor = E.newWorld({ year = 1517, seed = 411 })

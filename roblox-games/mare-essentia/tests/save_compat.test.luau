@@ -2,6 +2,7 @@
 -- save_compat.test.luau · 저장 호환(바이브 엔진 v5): 2026-11-29 형식 표본을 새 코드가 불러와도 핵심 값이 그대로인지.
 local D: { [string]: any } = {
 	Ports = require("./Shared/Ports"),
+	FirstTechnologyResearch = require("./Shared/FirstTechnologyResearch"),
 	PortEras = require("./Shared/PortEras"),
 	SeaCards = require("./Shared/SeaCards"),
 	Ships = require("./Shared/Ships"),
@@ -135,6 +136,75 @@ do
 	local fresh = size(S.State.serialize(S.State.new("england", 1700)))
 	check("새 게임 저장이 200KB 아래", fresh < 200 * 1024, fresh)
 end
+
+-- [세계 최초 연구] 실제 서재 동작만 미결 증거를 만든다. 발견/보고와 개인 영수증은 별개다.
+do
+	local R = D.FirstTechnologyResearch
+	local Study = S.Discovery.handlers.StudyKnowledgeCard
+	local campaign = "b44d2117-ef4d-40b0-8555-5cf71a81129e"
+	local function ready(port, days)
+		local state = S.State.new("england", 1517)
+		state.campaignId, state.portId, state.day = campaign, port, days
+		state.harbor[port] = 99999
+		return state
+	end
+	local function receipts(state, id)
+		local key, receipt = R.pending(state,id)
+		return if key then receipt else nil
+	end
+	local p = ready("venice", 0)
+	local pacioli = "study_pacioli_journal_ledger"
+	local charts = "study_waghenaer_coastal_profile"
+	p.discovered.finance_bill_exchange, p.discovered.lang_ledger = true, true
+	p.reported.finance_bill_exchange = true
+	check("1517년 베네치아: 두 증거 중 하나라도 보고하지 않으면 최초 등록 대상 아님",
+		not Study(p,{cardId=pacioli}) and not receipts(p,"guild_accounting"))
+	p.reported.lang_ledger = true
+	p.portId="amsterdam"
+	check("근거를 갖춰도 다른 서재에서 최초 기록 불가", not Study(p,{cardId=pacioli}) and not receipts(p,"guild_accounting"))
+	p.portId="venice"
+	local coins, fame = p.coins, p.fame
+	check("1517년 베네치아 실서재 연구만 길드 장부 미결 기록", Study(p,{cardId=pacioli})
+		and p.discovered[pacioli] and receipts(p,"guild_accounting") ~= nil and not receipts(p,"navigation_charts"))
+	check("새 세계 후원 전까지 원래 발견 보상만 지급", p.coins==coins+45 and p.fame==fame+15)
+	check("이미 완료한 연구 재요청으로 새 영수증/코인 생성 불가", not Study(p,{cardId=pacioli}) and p.coins==coins+45)
+	local checkpoint = S.State.serialize(p)
+	local resumed = S.State.sanitize(checkpoint)
+	check("실제 세이브 복원에 미결 연구/같은 캠페인/기존 코인 보존",
+		resumed and receipts(resumed,"guild_accounting") and resumed.coins==p.coins and resumed.campaignId==campaign)
+	local freshPaid = S.State.serialize(resumed)
+	freshPaid.researchFirst.guild_accounting.status="paid"
+	freshPaid.coins+=45
+	local grant = { techId = "guild_accounting", status = "paid" }
+	check("최초 후원은 선행 증거가 같은 캠페인의 장부에 실제로 있을 때만 기록",
+		R.writeDecision(checkpoint,freshPaid,grant)=="write"
+		and R.writeDecision(nil,freshPaid,grant)=="stale")
+	check("동일 후원 재저장과 오래된 저장 덮어쓰기 차단",
+		R.writeDecision(freshPaid,freshPaid,grant)=="replay"
+		and R.writeDecision(freshPaid,checkpoint,nil)=="stale")
+	local recovered = S.State.sanitize(freshPaid)
+	check("첫 후원 지급 영수증과 코인은 세이브 왕복, 자동 추가 지급 없음", recovered
+		and recovered.coins==coins+90 and recovered.fame==fame+15 and recovered.researchFirst.guild_accounting.status=="paid")
+	local journal = R.journal(recovered,D.Ports.Ports,{guild_accounting={name="길드 장부"}})
+	check("개인 저널에는 확인된 첫 연구·항구·후원금만 있고 내부 식별자 없다",
+		#journal==1 and journal[1].year==1517 and journal[1].coins==45
+		and journal[1].campaignId==nil and journal[1].userId==nil and journal[1].studyId==nil)
+
+	local w=ready("amsterdam",0)
+	w.discovered.nav_lead_line,w.reported.nav_lead_line=true,true
+	check("바헤나르 원문 연대는 유지: 1517년에 정밀 해도 첫 기록 불가",
+		not Study(w,{cardId=charts}) and not receipts(w,"navigation_charts"))
+	w.day=(1584-1517)*365
+	check("1584년 암스테르담 실서재 연구가 정밀 해도 미결 기록 1개만 생성",
+		Study(w,{cardId=charts}) and w.discovered[charts] and receipts(w,"navigation_charts") and not receipts(w,"guild_accounting"))
+	local held=ready("venice",0)
+	held.discovered[pacioli]=true
+	held.cardOrigins[pacioli]={method="research",portId="venice",day=0}
+	check("과거 소유한 자료는 공부 버튼 재호출·옛 세이브로 새 최초권 등록 불가",
+		not Study(held,{cardId=pacioli}) and not receipts(S.State.sanitize(S.State.serialize(held)),"guild_accounting"))
+end
+
+require("./player_snapshot_receipts")(D, S.State, check)
 
 print(string.format("저장 호환 테스트: 통과 %d, 실패 %d", passed, failed))
 if failed > 0 then error("저장 호환 테스트 실패") end
