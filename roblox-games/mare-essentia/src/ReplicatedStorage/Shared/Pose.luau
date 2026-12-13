@@ -218,7 +218,11 @@ local function drawFace(head, nativeFace)
 	-- [기본 얼굴] 빈 HumanoidDescription 리그에서 온 미확인 데칼의 검은 영역을 피한다.
 	-- 주민 기본 얼굴은 내장 텍스처만 사용한다. 신규 외부 자산·표정 변경 없음.
 	local captainTexture = head:GetAttribute("NpcCaptainFaceTexture")
-	decal.Texture = if type(captainTexture) == "string" and captainTexture ~= "" then captainTexture else "rbxasset://textures/face.png"
+	if type(captainTexture) == "string" and captainTexture ~= "" then
+		decal.Texture = captainTexture
+	else
+		decal.Texture = "rbxasset://textures/face.png"
+	end
 	decal.Color3 = Color3.new(1, 1, 1)
 	decal.Transparency = 0
 	head:SetAttribute("NpcFaceMode", "classic_decal")
@@ -4604,8 +4608,9 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead, nat
 			if not animator then animator = Instance.new("Animator"); animator.Parent = humanoid end
 			local animation = Instance.new("Animation")
 			animation.AnimationId = id
+			animation.Parent = animator
 			local ok, loaded = pcall(animator.LoadAnimation, animator, animation)
-			animation:Destroy()
+			if not ok then animation:Destroy() end
 			track = if ok then loaded else false
 			blend.nativeTracks[id] = track
 			if track then
@@ -4617,6 +4622,7 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead, nat
 			if blend.nativeTrack ~= track then
 				if blend.nativeTrack then blend.nativeTrack:Stop(0.12) end
 				blend.nativeTrack = track
+				blend.nativeSpeed = nil
 				track:Play(0.12)
 				model:SetAttribute("NpcCaptainPlayingAnimation", id)
 			end
