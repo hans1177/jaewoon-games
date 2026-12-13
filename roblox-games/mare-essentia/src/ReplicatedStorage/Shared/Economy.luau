@@ -965,8 +965,8 @@ function E.restoreWorld(snap)
 		for _, h in ipairs(E.History) do if snap.fired[h.id] == true then w.fired[h.id] = true end end
 	end
 	-- 국가 시뮬 복원 (이전 스냅샷에는 없으므로 새로 시작한 상태로 이어간다)
-	if type(snap.nations) == "table" then
-		Nations.restore(w, snap.nations)
+	if not (type(snap.nations) == "table" and Nations.restore(w, snap.nations, snap.towns)) then
+		Nations.seedTradeCharts(w, snap.towns)
 	end
 	if w.nations then w.nations.day = w.day end
 	if type(snap.shocks) == "table" then
