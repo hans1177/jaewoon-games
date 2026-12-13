@@ -4844,15 +4844,22 @@ do
 			status.TextScaled, status.ZIndex = true, 72
 			if offer then
 				local cardArt = NavalBattle or require(Shared:WaitForChild("NavalBattle"))
+				local function storyChoiceCapped(id)
+					if not storySource then return false end
+					local def=CBk.def(id)
+					local owned=(view.cardbook and view.cardbook.owned) or {}
+					return not def or (owned[id] or 0)>=(if def.maxCopies==1 then 1 else 9)
+				end
 				local count = #offer.ids
 				for index, id in offer.ids do
 					local data = CBk.def(id)
 					local name = data and data.name or id
 					local key = data and cardArt.cardArtworkKey(data)
 					local artId = key and AssetIds[key]
-					local isSelected = selected == id
-					local pick = mkButton(panel, "", if isSelected then COLORS.gold else COLORS.leather,
-						UDim2.fromScale(0.275, 0.387), function() if not busy then selected = id; draw() end end, true, isSelected)
+					local capped=storyChoiceCapped(id)
+					local isSelected = selected == id and not capped
+					local pick = mkButton(panel, "", if isSelected then COLORS.gold elseif capped then COLORS.grey else COLORS.leather,
+						UDim2.fromScale(0.275, 0.387), function() if not busy and not storyChoiceCapped(id) then selected = id; draw() end end, not capped, isSelected)
 					pick.Position = UDim2.fromScale(0.5 + (index - (count + 1) * 0.5) * 0.305 - 0.1375, 0.436)
 					if artId then
 						local art = Instance.new("ImageLabel")
@@ -4861,7 +4868,7 @@ do
 						art.Image, art.ScaleType = "rbxassetid://" .. tostring(artId), Enum.ScaleType.Fit
 						art.Parent = pick
 					end
-					local nameLabel = mkLabel(pick, (if isSelected then "✓ " else "") .. name, 16,
+					local nameLabel = mkLabel(pick, (if isSelected then "✓ " else "") .. name .. (if capped then " · 한도" else ""), 16,
 						if isSelected then INK else Color3.fromRGB(255, 238, 204), true)
 					nameLabel.AutomaticSize = Enum.AutomaticSize.None
 				nameLabel.Size, nameLabel.Position = UDim2.fromScale(0.93, if artId then 0.23 else 0.65),
@@ -4877,7 +4884,7 @@ do
 					end
 				end
 				local selectedId = selected
-				local valid = selectedId and table.find(offer.ids, selectedId) ~= nil
+				local valid = selectedId and table.find(offer.ids, selectedId) ~= nil and not storyChoiceCapped(selectedId)
 				local confirm = mkButton(panel, "이 카드 한 장 선택", COLORS.green, UDim2.fromScale(0.50, 0.135), function()
 					if not valid then return end
 					local result = if storySource then request("OpenStoryBattleReward",{source=storySource,id=selectedId})
