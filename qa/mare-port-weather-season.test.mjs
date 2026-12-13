@@ -435,3 +435,11 @@ test('주거 성장 단계는 고정 행과 기존 주택을 보존한다', () =
   assert.ok(scene.includes('houseSizeBands[visualLevel][sizeClass]'));
   assert.ok(scene.includes('house(staged, pos, ww, dd, fl, style, rng, nil, visualLevel)'));
 });
+
+// 실제 경제 수요는 기존 시설을 철거하거나 재생성하지 않고 이름표에 표시한다.
+test('경제시설 수요 변화는 기존 간판만 갱신한다', () => {
+  const start = scene.indexOf('info.refreshCivicSites = function(nextSim)');
+  const region = scene.slice(start, scene.indexOf('info.refreshCivicSites(info.sim)', start));
+  for (const token of ['nextSim.buildingDemand', 'slot.ground:SetAttribute("BuildSectorDemand", status)', 'ground:SetAttribute("BuildSectorDemand", status)', 'slot.sign:FindFirstChildOfClass("Frame")', 'label.Text ~= text', 'sign = siteSign']) assert.ok(region.includes(token), token);
+  assert.ok(region.indexOf('label.Text ~= text') < region.indexOf('local appearanceStamp'));
+});

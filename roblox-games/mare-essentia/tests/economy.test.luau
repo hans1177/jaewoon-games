@@ -460,7 +460,13 @@ do
 	local buildingDemand = town.construction
 	check("서비스: 실제 건설 수요·지출 전달", buildingDemand ~= nil and type(buildingDemand.active) == "boolean"
 		and buildingDemand.spending >= 0 and buildingDemand.house >= 0 and buildingDemand.workshop >= 0)
-	local againBuild = Econ.town(st, "london").construction
+	local againTown = Econ.town(st, "london")
+	for _, b in ipairs(Eco.BUILDINGS) do
+		local demand = town.buildingDemand[b.id]
+		check("시설 수요 판정 조회 " .. b.id, (demand == "surplus" or demand == "shortage" or demand == "balanced")
+			and againTown.buildingDemand[b.id] == demand)
+	end
+	local againBuild = againTown.construction
 	check("서비스: 건축 조회 순수성", againBuild.spending == buildingDemand.spending
 		and againBuild.house == buildingDemand.house and againBuild.workshop == buildingDemand.workshop)
 	do

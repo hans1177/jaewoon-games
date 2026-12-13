@@ -382,6 +382,10 @@ function E.jobsCap(t)
 	return j
 end
 
+-- 기존 방치 판정의 공통 기준: 경제 계산과 조회가 같은 수치를 사용한다.
+E.BUILDING_SURPLUS_RATIO = 1.25
+E.BUILDING_SURPLUS_MARGIN = 0.5
+
 -- 하루 건설: 예산 안에서 모자란 시설부터(주거→생산→서비스) 짓고, 남아도는 시설은 서서히 방치된다.
 function E.stepBuildings(t, budget)
 	local tg = E.buildingTargets(t)
@@ -391,7 +395,7 @@ function E.stepBuildings(t, budget)
 		if have < want then
 			local n = math.min(want - have, math.max(0, budget - spent) / b.cost, math.max(0.05, want * 0.01))
 			if n > 0 then t.bld[b.id] = have + n; spent += n * b.cost end
-		elseif have > want * 1.25 + 0.5 then
+		elseif have > want * E.BUILDING_SURPLUS_RATIO + E.BUILDING_SURPLUS_MARGIN then
 			t.bld[b.id] = have - have * 0.002
 		end
 		-- 서비스 보급률 (시설/필요): 1 이상이면 충분
