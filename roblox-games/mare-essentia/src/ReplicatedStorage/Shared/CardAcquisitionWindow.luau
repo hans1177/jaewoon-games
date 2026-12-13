@@ -1116,18 +1116,22 @@ function Window.mount(root: any, ctx: any)
 	end
 	local function drawTabs()
 		clear(tabs)
-		button(tabs, "QuestTab", "이야기", UDim2.new(), UDim2.new(0.48, 0, 1, 0), if tab == "quests" then GOLD else PANEL, function()
+		local tabWidth = if ctx.onJournalArchive then 1/3 else 1/2
+		button(tabs, "QuestTab", "이야기", UDim2.new(), UDim2.new(tabWidth, -4, 1, 0), if tab == "quests" then GOLD else PANEL, function()
 			if tab ~= "quests" or not journal then tab,journal = "quests",true; draw() end
 		end)
-		button(tabs, "CardBoxTab", "물품 상자", UDim2.fromScale(0.49, 0), UDim2.new(0.51, 0, 1, 0), if tab == "box" then GOLD else PANEL, function()
+		button(tabs, "CardBoxTab", "물품 상자", UDim2.fromScale(tabWidth, 0), UDim2.new(tabWidth, -4, 1, 0), if tab == "box" then GOLD else PANEL, function()
 			if tab ~= "box" then tab = "box"; draw() end
 		end)
+		if ctx.onJournalArchive then
+			button(tabs, "JournalArchiveTab", "항해 기록", UDim2.fromScale(2*tabWidth, 0), UDim2.new(tabWidth, 0, 1, 0), PANEL, ctx.onJournalArchive)
+		end
 	end
 	draw = function()
 		if not root.Parent then return end
 		drawTabs()
 		clear(pane)
-		headerTitle.Text=if tab=="quests" and journal then "이야기 항해록" else "이야기와 물품 상자"
+		headerTitle.Text=if tab=="quests" then "내 저널" else "물품 상자"
 		if tab == "box" then
 			label(pane, "카드 · 개인물품 · 의상", UDim2.fromOffset(9, 0), UDim2.new(1, -18, 0, 44), 15, true)
 			local box = block(pane, "CardBoxMount", UDim2.fromOffset(0, 46), UDim2.new(1, 0, 1, -46), BACK)
