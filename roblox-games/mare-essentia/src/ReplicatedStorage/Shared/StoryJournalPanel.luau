@@ -545,7 +545,7 @@ function P.using(rt)
 				end
 			end
 			-- Opening a known existing path only changes this window's reading state, never an action remote.
-			if selectedVisible and openExisting and row.openKind~="localActivity" then
+			if selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" then
 				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
 			end
 		end

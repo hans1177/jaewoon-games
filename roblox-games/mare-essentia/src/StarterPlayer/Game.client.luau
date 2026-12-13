@@ -4215,7 +4215,6 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			if not label then return end
 			local tab=({explore="explore",naval="battle",fleet="war",cards="gwent"})[mode]
 			if not tab then return end
-			H.journalActivityLink={id=id,mode=mode,portId=view.player.portId}
 			if mode=="explore" then H.exploreSiteId=nil end
 			close()
 			openTab(tab,nil,nil,if mode=="naval" then "sortie" else nil,true)
@@ -13958,7 +13957,7 @@ function H.addCompanionStoryBreadcrumb()
 	},70) end)
 end
 
--- Canonical journal selects the exact server-issued activity; the activity menu never lists quests again.
+-- Current-port activity shortcuts share the journal's quest identity and progress.
 function H.journalActivityFor(id)
 	if type(id)~="string" or not view then return nil end
 	for _,pair in {{"explore","지상 탐험 열기"},{"naval","해상전 열기"},{"fleet","함대전 열기"},{"cards","카드전 열기"}} do
@@ -13977,22 +13976,22 @@ function H.renderLocalStoryActions(mode)
 		fleet = {"전장으로","war"}, cards = {"대결 시작","gwent"},
 	})[mode]
 	if not spec then return end
-	local link=H.journalActivityLink
-	local row
-	if link and link.mode==mode and link.portId==view.player.portId then
-		for _,candidate in rows do if candidate.id==link.id then row=candidate; break end end
+	local portId=view.player.portId
+	local progress={}
+	for _,list in {view.quests and view.quests.available or {},view.quests and view.quests.active or {}} do
+		for _,q in list do progress[q.id]=q end
 	end
-	if not row then
-		add(function() return mkRow(content,"저널 목표와 연결된 활동","이야기와 진행도는 내 저널에서 확인해.",
-			{{text="내 저널",color=COLORS.leather,onClick=function() H.openCardAcquisition() end}},58) end)
-		return
-	end
-	do
+	add(function() return mkHeader(content, "이 항구에서 진행 가능한 퀘스트") end)
+	for _,row in rows do
 		add(function()
-			local line = mkRow(content, "저널 연결 · "..row.name, if row.active then "진행 중인 목표" else "저널에서 선택한 목표", {{text=spec[1],color=COLORS.gold,onClick=function()
-				-- A still-visible callback may outlive an arrival, menu refresh, or new journal selection.
-				if busy or inField or H.sceneBusy or H.journalActivityLink~=link
-					or view.player.portId~=link.portId then return end
+			local q=progress[row.id]
+			local status=if row.active then "진행 중" else "새로 열림"
+			if q and type(q.progress)=="number" and type(q.amount)=="number" and q.amount>0 then
+				status ..= string.format(" · %d / %d",q.progress,q.amount)
+			end
+			local line = mkRow(content, row.name, status, {{text=spec[1],color=COLORS.gold,onClick=function()
+				-- Recheck the same port and exact ID after asynchronous UI refreshes.
+				if busy or inField or H.sceneBusy or view.player.portId~=portId then return end
 				local current
 				for _, nextRow in (view.portStoryActions and view.portStoryActions[mode]) or {} do
 					if nextRow.id==row.id then current=nextRow; break end
