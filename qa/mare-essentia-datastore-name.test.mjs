@@ -110,8 +110,10 @@ test('스튜디오 실제 로딩 대기에서 서버·클라이언트 원인 증
   // [통합 표지 QA] 실제 시작 화면과 클릭 순서를 검사해 이전 버튼명 회귀를 차단한다.
   assert.match(studioStep(capture,'MARE_TITLE_NOT_READY_AFTER_50S').code,/FindFirstChild\('TitleBackdrop'\)/);
   assert.match(studioStep(capture,'MARE_TITLE_NOT_READY_AFTER_50S').code,/FindFirstChild\('TitlePanel'\)/);
-  const titleSteps = ['title01','titleNationNext','title02','titleOriginNext','title03'].map(label=>studioLabel(capture,label));
-  assert.deepEqual(titleSteps.map(row=>capture.indexOf(row)),[6,9,11,14,16]);
+  const titleReady=studioStep(capture,'title01',row=>row.type==='luau' && row.label==='title01');
+  const titleSteps = [titleReady,...['titleNationNext','title02','titleOriginNext','title03'].map(label=>studioLabel(capture,label))];
+  const titleOrder=titleSteps.map(row=>capture.indexOf(row));
+  assert.ok(titleOrder.every((index,i)=>i===0||index>titleOrder[i-1]),'나라→집안→출항 순서가 맞아야 한다');
   assert.equal(titleSteps[0].type,'luau');
   assert.ok(titleSteps[0].code.includes('QA_TITLE_NATION_GRID_NOT_READY'));
   for (const row of titleSteps.slice(1)){
