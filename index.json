@@ -58,6 +58,33 @@
       "path": "runs/49093987084"
     },
     {
+      "runId": "49095165677",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-13T10:00:16.414Z",
+      "sourceRevision": "c61ce1781c81c9cc0fec10e31ff97a383f4b8e27",
+      "captureArtifact": {
+        "name": "studio-frames-49095165677",
+        "retentionDays": 1,
+        "runId": "49095165677"
+      },
+      "result": "FAIL",
+      "frames": 12,
+      "changedFrames": 9,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 54,
+        "plannedClicks": 14,
+        "successfulClicks": 6,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 12,
+        "abortedEarly": true
+      },
+      "path": "runs/49095165677"
+    },
+    {
       "runId": "49094897396",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -110,33 +137,6 @@
         "abortedEarly": true
       },
       "path": "runs/49092988866"
-    },
-    {
-      "runId": "49093634419",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-13T09:41:47.663Z",
-      "sourceRevision": "282dec81138c7b00264c0d1bfca89762aeb0bb5d",
-      "captureArtifact": {
-        "name": "studio-frames-49093634419",
-        "retentionDays": 1,
-        "runId": "49093634419"
-      },
-      "result": "FAIL",
-      "frames": 12,
-      "changedFrames": 8,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 54,
-        "plannedClicks": 14,
-        "successfulClicks": 6,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 12,
-        "abortedEarly": true
-      },
-      "path": "runs/49093634419"
     },
     {
       "runId": "49091883467",
