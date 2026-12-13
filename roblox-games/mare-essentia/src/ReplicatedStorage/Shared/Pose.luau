@@ -1567,7 +1567,7 @@ local RESIDENT_SOURCE_COLORS = {
 
 -- 등록 번호와 복제 셸만으로는 착용 준비가 끝난 것이 아니다.
 local function residentWearableReady(candidate)
-	if not candidate or not candidate:IsA("Model") then return false end
+	if not candidate or not (candidate:IsA("Model") or candidate:IsA("Accessory")) then return false end
 	local count, visible = 0, false
 	for _, part in candidate:GetDescendants() do
 		if part:IsA("BasePart") then
@@ -1579,6 +1579,11 @@ local function residentWearableReady(candidate)
 	if not visible then return false end
 	-- 등록 자산의 빈 경계·비정상 배율은 선택 전에 제외한다. 기존 문화권/성별 공용 복식이
 	-- 살아 있는 경우 그대로 유지되고 불량 후보로 교체하지 않는다.
+	if candidate:IsA("Accessory") then
+		local handle = candidate:FindFirstChild("Handle")
+		return handle ~= nil and handle:IsA("BasePart") and count == 1
+			and handle.Size.X >= 0.01 and handle.Size.Y >= 0.01 and handle.Size.Z >= 0.01
+	end
 	local _, ext = candidate:GetBoundingBox()
 	local scale = candidate:GetScale()
 	return ext.X >= 0.01 and ext.Y >= 0.01 and ext.Z >= 0.01
@@ -1858,7 +1863,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			elseif string.find(profile, "citizen_official_", 1, true) == 1 then
 				mobileEssentials = { outfit_coat = true, outfit_cuff = true, outfit_belt = true }
 			elseif string.find(profile, "citizen_sailor_", 1, true) == 1 then
-				mobileEssentials = { outfit_sash = true, outfit_boot = true, outfit_cuff = true }
+				mobileEssentials = { outfit_sash = true, outfit_boot = true, outfit_cuff = true, outfit_vest = true }
 			elseif string.find(profile, "citizen_artisan_", 1, true) == 1 then
 				-- [거리 LOD] 여름에는 기존 필수 조끼, 겨울에는 같은 슬롯의 승인 외투만 표시한다.
 				if winterCoat then
@@ -2164,7 +2169,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		-- [입체 복식 거리 제어] 근접 시 추가 메시를 장착하고 멀어지면 보이는 부품만 숨긴다.
 		-- 이미 생성된 원본은 재복제하지 않으므로 LOD 왕복 시 메시/메모리가 중복되지 않는다.
 		if string.sub(assetName, 1, 7) == "outfit_" then
-			local allowed = ((detailAllowed or cultureSlots[assetName] ~= nil) and (residentBoot or not mobileEssentials or mobileEssentials[baseSlot] == true))
+			local allowed = ((detailAllowed or cultureSlots[assetName] ~= nil) and (residentBoot or not mobileEssentials or mobileEssentials[baseSlot] == true
+				or (citizenResident and boneName == "UpperTorso" and cultureSlots[assetName] ~= nil and residentOuterLayer(assetName))))
 				or (bossSpecs ~= nil and type(year) == "number" and year >= 1500 and year < 1800)
 			if allowed and not residentBoot and not detailOrder[assetName] then
 				detailKinds += 1
@@ -2320,6 +2326,67 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end
 		-- [착용 실패 원인 보존] 외형만 실패해도 NPC 전체를 끊지 않고 원인을 OutfitMissing에 남긴다.
 		local ok, fitError = pcall(function()
+			-- [Roblox 공식 착용] 등록 원본이 Accessory 규격일 때만 네이티브 장착을 사용한다.
+			-- 기존 GLB 모델에 가짜 케이지나 장착점을 만들지 않는다.
+			local native = npcOutfit and not jobProp and skin:FindFirstChildWhichIsA("Accessory", true)
+			if native then
+				local handle = native:FindFirstChild("Handle")
+				local humanoid = model:FindFirstChildOfClass("Humanoid")
+				if not humanoid or not handle or not handle:IsA("BasePart") or #parts ~= 1
+					or parts[1] ~= handle then error("invalid native accessory") end
+				local attachment, bodyAttachment
+				for _, point in handle:GetChildren() do
+					if point:IsA("Attachment") then
+						local match = target:FindFirstChild(point.Name)
+						if match and match:IsA("Attachment") then attachment, bodyAttachment = point, match; break end
+					end
+				end
+				if not attachment or not bodyAttachment then error("native attachment missing") end
+				local layer = handle:FindFirstChildOfClass("WrapLayer")
+				if layer then
+					if not handle:IsA("MeshPart") or not layer.Enabled or not target:FindFirstChildOfClass("WrapTarget") then
+						error("native cage missing")
+					end
+					-- 의상은 R15 몸의 케이지 전체가 준비된 경우에만 사용한다.
+					for _, name in { "UpperTorso", "LowerTorso", "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm",
+						"LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg" } do
+						local limb = model:FindFirstChild(name)
+						if not limb or not limb:FindFirstChildOfClass("WrapTarget") then error("native body cage missing") end
+					end
+				end
+				-- 원본 장착점·케이지·재질을 보존하고, 원본에 남은 이전 연결만 제거한다.
+				for _, joint in handle:GetChildren() do
+					if joint:IsA("JointInstance") then joint:Destroy() end
+				end
+				handle.Anchored, handle.CanCollide, handle.CanTouch, handle.CanQuery = false, false, false, false
+				handle.Massless = true
+				native.Parent = nil
+				skin:Destroy()
+				skin = native
+				skin.Name = slotName
+				humanoid:AddAccessory(native)
+				-- 클라이언트 생성 주민에서 AddAccessory가 용접을 만들지 못할 수 있다.
+				-- 공식 Attachment 좌표로 동일한 연결만 만든다(메시 크기·피벗 추측 없음).
+				local weld = handle:FindFirstChild("AccessoryWeld")
+				if weld and (not weld:IsA("Weld") or weld.Part0 ~= handle or weld.Part1 ~= target) then
+					weld:Destroy()
+					weld = nil
+				end
+				if not weld then
+					handle.CFrame = bodyAttachment.WorldCFrame * attachment.CFrame:Inverse()
+					weld = Instance.new("Weld")
+					weld.Name = "AccessoryWeld"
+					weld.Part0, weld.Part1 = handle, target
+					weld.C0, weld.C1 = attachment.CFrame, bodyAttachment.CFrame
+					weld.Parent = handle
+				end
+				if native.Parent ~= model then error("native attachment failed") end
+				skin:SetAttribute("NpcNativeWearMode", if layer then "layered" else "rigid")
+				if residentHeadFit then skin:SetAttribute("NpcResidentHeadFit", Pose.ResidentHeadwear.fitVersion) end
+				if beardFit then skin:SetAttribute("NpcBeardFitVersion", 1) end
+				if assetName == regionalHeadwear and boneName == "Head" then skin:SetAttribute("ResidentRegionalHeadwear", true) end
+				return
+			end
 			local bounds, ext = skin:GetBoundingBox()
 			if ext.X < 0.01 or ext.Y < 0.01 or ext.Z < 0.01 then error("empty mesh") end
 			-- [소매·장화 실물 맞춤] 흰 띠처럼 과대 출력되던 커프/장화의 R15 관절 대비 높이를 줄인다.
@@ -2945,7 +3012,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				local slot = assetName:match("^%a+_peasant_(%a+)$") or assetName:match("^%a+_ranger_(%a+)$")
 				if slot == "body" or slot == "arms" or slot == "legs" then
 					for _, worn in model:GetChildren() do
-						if worn ~= skin and worn:IsA("Model") and (worn.Name:match("^R15Asset_%a+_peasant_" .. slot .. "_UpperTorso$")
+						if worn ~= skin and (worn:IsA("Model") or worn:IsA("Accessory")) and (worn.Name:match("^R15Asset_%a+_peasant_" .. slot .. "_UpperTorso$")
 							or worn.Name:match("^R15Asset_%a+_ranger_" .. slot .. "_UpperTorso$")) then
 							worn:Destroy()
 							merged += 1
@@ -2976,7 +3043,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				-- [교체 헤어 정리] 새 머리 장착을 확인한 뒤에만 기존 실물 헤어 슬롯을 제거한다.
 				-- 로드 실패 시 기존 머리를 보존한다.
 				for _, previous in model:GetChildren() do
-					if previous:IsA("Model") and string.sub(previous.Name, 1, 14) == "R15Asset_hair_"
+					if (previous:IsA("Model") or previous:IsA("Accessory")) and string.sub(previous.Name, 1, 14) == "R15Asset_hair_"
 						and string.find(previous.Name, "hair_beard", 1, true) == nil
 						and not NPC_BEARD_FIT[string.match(previous.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""] and previous.Name ~= slotName then previous:Destroy() end
 				end
@@ -2984,7 +3051,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			elseif npcOutfit and beardFit then
 				-- 새 수염의 실제 장착 성공 후에만 기존 수염 슬롯을 정리한다.
 				for _, previous in model:GetChildren() do
-					if previous:IsA("Model") and previous.Name ~= slotName
+					if (previous:IsA("Model") or previous:IsA("Accessory")) and previous.Name ~= slotName
 						and NPC_BEARD_FIT[string.match(previous.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""] then previous:Destroy() end
 				end
 				model:SetAttribute("NpcVisibleBeardMesh", assetName)
@@ -3007,7 +3074,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	if npcOutfit and model:GetAttribute("NpcHairStyle") then
 		local wornHair = nil
 		for _, worn in model:GetChildren() do
-			if worn:IsA("Model") and string.sub(worn.Name, 1, 14) == "R15Asset_hair_"
+			if (worn:IsA("Model") or worn:IsA("Accessory")) and string.sub(worn.Name, 1, 14) == "R15Asset_hair_"
 				and not string.find(worn.Name, "hair_beard", 1, true)
 				and not NPC_BEARD_FIT[string.match(worn.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""] then
 				for _, mesh in worn:GetDescendants() do
@@ -3040,7 +3107,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		if wornHair then
 			local head = model:FindFirstChild("Head")
 			if head and head:IsA("BasePart") then
-				local _, hairBounds = wornHair:GetBoundingBox()
+				local hairBounds = if wornHair:IsA("Accessory") then wornHair:FindFirstChild("Handle").Size else wornHair:GetExtentsSize()
 				fullCrown = hairBounds.X >= head.Size.X * 0.82
 					and hairBounds.Z >= head.Size.Z * 0.68
 			end
@@ -3074,7 +3141,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		if wanted and residentWearableReady(model:FindFirstChild(wanted)) then
 			for _, worn in model:GetChildren() do
 				local key = string.match(worn.Name, "^R15Asset_(outfit_[%w_]+)_UpperTorso$")
-				if worn:IsA("Model") and worn.Name ~= wanted and key and residentOuterLayer(key) then
+				if (worn:IsA("Model") or worn:IsA("Accessory")) and worn.Name ~= wanted and key and residentOuterLayer(key) then
 					worn:Destroy()
 					merged += 1
 				end
@@ -3089,7 +3156,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		for _, worn in model:GetChildren() do
 			local bone = string.match(worn.Name, "^R15Asset_acc_.+_(%w+)$")
 				or string.match(worn.Name, "^R15Asset_cc0_.+_(%w+)$")
-			if worn:IsA("Model") and worn.Name ~= selectedSlot and bone == candidate[2]
+			if (worn:IsA("Model") or worn:IsA("Accessory")) and worn.Name ~= selectedSlot and bone == candidate[2]
 				and not (UserInputService.TouchEnabled and detailLimit == 3 and string.sub(worn.Name, 1, 13) == "R15Asset_cc0_") then
 				worn:Destroy()
 				merged += 1
@@ -3102,7 +3169,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	end
 	if npcOutfit and UserInputService.TouchEnabled and detailLimit == 3 then
 		for _, worn in model:GetChildren() do
-			if worn:IsA("Model") and string.sub(worn.Name, 1, 13) == "R15Asset_cc0_" then
+			if (worn:IsA("Model") or worn:IsA("Accessory")) and string.sub(worn.Name, 1, 13) == "R15Asset_cc0_" then
 				for _, mesh in worn:GetDescendants() do
 					if mesh:IsA("BasePart") then mesh.LocalTransparencyModifier = 1 end
 				end
@@ -3114,7 +3181,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	if npcOutfit then
 		if suppressHeadwear then
 			for _, worn in model:GetChildren() do
-				if worn:IsA("Model") and (string.match(worn.Name, "^R15Asset_acc_.+_Head$")
+				if (worn:IsA("Model") or worn:IsA("Accessory")) and (string.match(worn.Name, "^R15Asset_acc_.+_Head$")
 					or string.match(worn.Name, "^R15Asset_cc0_.+_Head$")) then worn:Destroy() end
 			end
 		end
@@ -3152,7 +3219,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- Only a visible registered replacement can clear old overlapping hats.
 			-- Do not remove the resident's hair, beard or body-worn accessories.
 			for _, previous in model:GetChildren() do
-				if previous:IsA("Model") and previous ~= regionalHat and (previous:GetAttribute("ResidentRegionalHeadwear") == true
+				if (previous:IsA("Model") or previous:IsA("Accessory")) and previous ~= regionalHat and (previous:GetAttribute("ResidentRegionalHeadwear") == true
 					or previous.Name == "R15Asset_acc_feather_hat_Head" or previous.Name == "R15Asset_acc_sailor_headband_Head") then
 					previous:Destroy()
 				end
@@ -3197,7 +3264,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local selectedSlot = accessory and ("R15Asset_" .. accessory[1] .. "_" .. accessory[2])
 		local preferredVisible = false
 		for _, worn in model:GetChildren() do
-			if worn:IsA("Model") then
+			if (worn:IsA("Model") or worn:IsA("Accessory")) then
 				local wornAsset = string.match(worn.Name, "^R15Asset_(.+)_[^_]+$")
 				local isAccessory = wornAsset and (string.sub(wornAsset, 1, 4) == "acc_"
 					or string.sub(wornAsset, 1, 4) == "cc0_")
