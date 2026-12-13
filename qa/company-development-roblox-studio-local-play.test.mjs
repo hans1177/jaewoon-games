@@ -5653,3 +5653,29 @@ test('Studio live progress reuses one owner-thread bot comment without exporting
   await assert.rejects(run({}),/IDENTITY_UNVERIFIED/);
   assert.equal(calls.at(-1).method,'GET');
 });
+
+
+test('Mare complete dock atlas observation records errors and continues existing capture',()=>{
+  const script=fs.readFileSync('tools/company-development-roblox-studio-local-play.mjs','utf8');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decide=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return {collectAndContinue,independentRuntime};');
+  const index=steps.findIndex(row=>(row.code||'').startsWith('-- [메뉴 전체 실측 2/2]'));
+  const row=steps[index];
+  assert.ok(index>=0);
+  assert.equal(steps[index+1].name,'ui_battle_unified');
+  assert.ok(row.code.includes('if assets["CardArt/ui_menu_icons_4"] then'));
+  assert.ok(row.code.includes('expected.ShipyardButton={"CardArt/ui_menu_icons_4",1,192,192,"shipyard"}'));
+  for(const marker of ['BUTTON_MISSING','ART_MISSING','ATLAS_MISSING','ATLAS_INVALID','CELL_INVALID','ART_MEANING']){
+    const msg='AssistantCommand:27: FACILITY_'+marker+':ShipyardButton';
+    assert.equal(decide(msg,steps,index,row,true,false,true).independentRuntime,true);
+    assert.equal(decide(msg,steps,index,row,true,false,true).collectAndContinue,true);
+    for(const bad of [msg+' MCP timeout: tools/call',msg+' Target is not reachable','AssistantCommand:27: NPC_GROUND_SCENE_CHANGED']){
+      assert.equal(decide(bad,steps,index,row,true,false,true).collectAndContinue,false);
+    }
+    assert.equal(decide(msg,steps,index,{...row,code:row.code+' workspace:Destroy()'},true,false,true).collectAndContinue,false);
+    assert.equal(decide(msg,steps,index,row,true,false,false).collectAndContinue,false);
+  }
+  assert.ok(script.includes('report.errors.push('));
+  assert.ok(script.includes('STUDIO_SCRIPT_COLLECTED_FAILURE='));
+});
