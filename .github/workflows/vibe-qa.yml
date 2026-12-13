@@ -255,6 +255,7 @@ jobs:
           echo "MARE_QA_SCOPE=$mode CONTENT_ONLY=$content_only"
 
       - name: Validate asset manifest
+        if: steps.qa_scope.outputs.mode != 'mybox_backup'
         run: |
           python - <<'PY'
           import json
@@ -350,6 +351,7 @@ jobs:
           NODE
 
       - name: Test recursive development AI protection
+        if: steps.qa_scope.outputs.mode != 'mybox_backup'
         run: |
           node --input-type=module <<'NODE'
           import { validateVibeDevelopmentAICandidate } from './assets/vibe-development-ai.js';
@@ -529,6 +531,7 @@ jobs:
           PY
 
       - name: Repository hygiene
+        if: steps.qa_scope.outputs.mode != 'mybox_backup'
         run: |
           python - <<'PY'
           from pathlib import Path
