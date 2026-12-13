@@ -9,7 +9,7 @@ local Art: { [string]: Art } = {
 	-- bot_oak = { image = "rbxassetid://0", credit = "작가 / 출처 URL", license = "Public Domain" },
 }
 
--- 자동 수집·등록된 카드 그림(AssetIds 의 CardArt/<카드id>)과 출처(CardArtCredits)를 합친다.
+-- 자동 수집·등록된 Image 카드 그림(AssetIds 의 CardArt/<카드id>)과 출처(CardArtCredits)를 합친다.
 local AssetIds = (require(script.Parent.AssetIds) :: any) :: { [string]: number }
 local Credits = require(script.Parent.CardArtCredits)
 -- [유럽 전투카드 원화 품질] 실제 세로 7:10 RGB 원본·동일 컬러 회화 검수와 등록 해시·권한이
@@ -82,7 +82,9 @@ for key, assetId in AssetIds do
 		local originalRegional = (region == "eu" or region == "ea" or region == "me" or region == "nw" or region == "af" or region == "sa")
 			and cardNumber ~= nil and cardNumber >= 1 and cardNumber <= 30
 		Art[cardId] = {
-			image = "rbxthumb://type=Asset&id=" .. tostring(assetId) .. "&w=420&h=420",
+			-- 등록된 Image는 사용 권한이 부여된 게임에서 직접 읽는다. 공개 썸네일은
+			-- 비공개 원화에 공통 자리 이미지를 반환하므로 원본 로딩에 쓰지 않는다.
+			image = "rbxassetid://" .. tostring(assetId),
 			credit = if OriginalQuestArt[cardId] or ApprovedRecentEuropeanOriginal[cardId] then "Mare Essentia 프로젝트 자체 제작 원화"
 				elseif c then c.credit .. " (" .. c.license .. ")"
 				elseif originalRegional then "Mare Essentia 자체 제작 5대륙 카드 원화"
