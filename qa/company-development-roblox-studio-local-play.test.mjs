@@ -3884,7 +3884,7 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   const gen=fs.readFileSync('tools/gen-qa-click-scripts.py','utf8');
   const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
   assert.ok(gen.includes('("mare-cardbattle", "mare-voyage", "mare-battle")'));
-  assert.equal(steps.length,1302);
+  assert.equal(steps.length,1304);
   assert.equal(steps.filter(step=>step.code?.includes('NPC_ROUTE_AUDIT_PASS checked=')).length,1);
   const slowIntro=steps.filter(step=>step.code?.includes('FIELD_QA_INTRO_MODAL_NOT_FINISHED'));
   assert.equal(slowIntro.length,1);
@@ -3896,10 +3896,10 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   assert.match(slowIntro[0].code,/stable>=3/);
   assert.doesNotMatch(slowIntro[0].code,/for attempt=1,120 do/);
   assert.doesNotMatch(slowIntro[0].code,/InvokeServer\("Intro(?:Name|Companion|Portrait)"/);
-  assert.deepEqual(steps.filter(step=>step.timeoutMs!==undefined).map(step=>step.timeoutMs).sort((a,b)=>a-b),[65000,85000,85000,90000]);
+  assert.deepEqual(steps.filter(step=>step.timeoutMs!==undefined).map(step=>step.timeoutMs).sort((a,b)=>a-b),[65000,65000,85000,85000,90000,90000,90000]);
   // 실제 화면 입력의 추가·누락·순서 변경을 모두 검증한다.
   assert.deepEqual(steps.filter(step=>step.type==='click_from_luau').map(step=>step.label),[
-    'title01','titleNationNext','title02','titleOriginNext','title03',
+    'titleNationNext','title02','titleOriginNext','title03','qa_confirm_intro_reward',
     'qa_tab_trade_to_harbor','qa_tab_route_to_map','qa_close_full_sailing_chart',
     'qa_tab_status_to_tech','qa_tab_status_to_crew','yard_compare_tab','yard_book_close',
     'card_practice_menu_open','card_practice_exit','field_entry'
@@ -3915,6 +3915,25 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   assert.match(naval,/if opts\.cardOnly then\s+skip\.Parent = g/);
   assert.match(naval,/skip\.ZIndex = 30/);
   assert.match(naval,/skip\.Visible = true/);
+  // 현재 아이콘형 메뉴의 실제 44x44 터치 영역과 입력 가림 검사.
+  const cardMenu=steps.find(step=>step.label==='card_practice_menu_open');
+  assert.match(naval,/menuBtn\.Name = "CardBattleMenu"/);
+  assert.match(naval,/menuBtn\.Size = UDim2\.fromOffset\(44, 44\)/);
+  assert.match(cardMenu.code,/FindFirstChild\("CardBattleMenu"\)/);
+  assert.match(cardMenu.code,/AbsoluteSize\.X>=44 and btn\.AbsoluteSize\.Y>=44/);
+  assert.match(cardMenu.code,/GetGuiObjectsAtPosition/);
+  assert.match(steps[cardExitIndex+1].code,/CardBattleBackdrop/);
+  const voyageFinish=steps.findIndex(step=>step.code?.includes('VOYAGE_TRANSITION_PASS'));
+  const navalStart=steps.findIndex(step=>step.code?.includes('NAVAL_QA_PREVIOUS_SCENE_BUSY'));
+  const portStart=steps.findIndex(step=>step.code?.includes('PORT_QA_PREVIOUS_SCENE_BUSY'));
+  const fieldStart=steps.findIndex(step=>step.code?.includes('FIELD_QA_PREVIOUS_SCENE_BUSY'));
+  assert.ok(cardExitIndex<voyageFinish&&voyageFinish<navalStart&&navalStart<portStart&&portStart<fieldStart);
+  assert.match(steps[voyageFinish].code,/VOYAGE_EXIT_NOT_CLEANED/);
+  assert.match(steps[navalStart].code,/onDone=function\(\) workspace:SetAttribute\('VoyageActive',nil\) end/);
+  assert.match(steps[portStart].code,/PORT_QA_BUILD_FAILED/);
+  assert.doesNotMatch(steps[portStart].code,/SetAttribute\(["']VoyageActive["'],nil\)/);
+  assert.match(steps[fieldStart].code,/SetAttribute\("R15MotionProbe",false\)/);
+  assert.ok(steps.slice(portStart,fieldStart).some(step=>step.code?.includes('HARBOR_NPC_STAGE_PAIR_NOT_FOUND')));
   for(const [from,to] of [['trade','harbor'],['route','map'],['status','tech'],['status','crew']]){
     assert.ok(steps.some(step=>step.type==='click_from_luau'&&step.label==='qa_tab_'+from+'_to_'+to&&step.code.includes('QA_NAV_TARGET_NOT_CLICKABLE')));
     assert.ok(steps.some(step=>step.code?.includes('QA_REAL_TAB_CLICK_PASS:'+from+'_TO_'+to)));
