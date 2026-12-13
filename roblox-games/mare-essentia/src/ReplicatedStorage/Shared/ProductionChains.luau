@@ -82,6 +82,16 @@ local recipes: { Recipe } = {
 
 P.Recipes = recipes
 
+-- [수공 인쇄] 기존 광역 자동 공정에 넣지 않는다. 실제 등록된 소재를 한 번에 소비하는 작업대다.
+-- 게임의 r_resin과 같은 검 바탕을 현장에서 조제한다. 별도 중간 교역품을 무료로 내주지 않는다.
+local printWorkshop = {
+	id = "r_woodcut_proof", inputs = { "linen", "gum_arabic" }, output = "식물 목판 시험인쇄본",
+	building = "안트베르펀 학자의 서재 작업대", disc = "art", portId = "antwerp", minLevel = 2,
+	artReport = "art_woodcut", craftReports = { "good_porcelain", "relic_lacquer_box", "relic_ming_vase" },
+	sampleCard = "bot_herbarium", tableKey = "Interior/tablecloth", supplierPort = "agadir",
+}
+P.PrintWorkshop = printWorkshop
+
 P.ById = {}
 for _, r in P.Recipes do
 	P.ById[r.id] = r
@@ -92,8 +102,9 @@ function P.goodId(r)
 	return "p_" .. string.sub(r.id, 3)
 end
 
-function P.processedGoods(goods: any)
-	local out = {}
+type ProcessedGood = { id: string, name: string, basePrice: number, recipe: string, discipline: string, workshopOnly: boolean?, knowledgeId: string? }
+function P.processedGoods(goods: any): { ProcessedGood }
+	local out: { ProcessedGood } = {}
 	for _, r in P.Recipes do
 		local sum, n = 0, 0
 		for _, inp in r.inputs do
@@ -104,15 +115,26 @@ function P.processedGoods(goods: any)
 			end
 		end
 		if n > 0 then
-			table.insert(out, { id = P.goodId(r), name = r.output, basePrice = math.floor(sum / n * r.valueMult + 0.5), recipe = r.id })
+			table.insert(out, { id = P.goodId(r), name = r.output, basePrice = math.floor(sum / n * r.valueMult + 0.5),
+				recipe = r.id, discipline = r.disc })
 		end
 	end
+	-- 시험본은 원료 기준가 합만 쓴다. 보너스 가격·일반 산업 등록은 없다.
+	local total = 0
+	for _, id in ipairs(printWorkshop.inputs) do
+		if not goods[id] then return out end
+		total += goods[id].basePrice
+	end
+	table.insert(out, { id = P.goodId(printWorkshop), name = printWorkshop.output, basePrice = total,
+		recipe = printWorkshop.id, discipline = printWorkshop.disc, workshopOnly = true, knowledgeId = printWorkshop.artReport })
 	return out
 end
 
 -- [지역 명품] 원료 → 기존 레시피 가공품 → 원산지 브랜드 → 국제 시장.
 -- 고유 교역 ID는 항구와 레시피로 고정해 저장 호환성과 도감/시장 가격 ID를 보존한다.
-P.ByGood = {}
+-- Manual origin is factual catalogue metadata; never populate Recipes, ById, or the passive producer list.
+P.ManualByGood = table.freeze({ [P.goodId(printWorkshop)] = printWorkshop })
+P.ByGood = table.clone(P.ManualByGood) :: { [string]: any }
 for _, recipe in ipairs(P.Recipes) do P.ByGood[P.goodId(recipe)] = recipe end
 P.Brands = {
 	{ port = "london", recipe = "r_cloth_wool", source = "wool", name = "런던 왕립 모직", destinations = { "amsterdam", "lisbon", "venice", "goa" } },

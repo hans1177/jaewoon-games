@@ -723,10 +723,9 @@ local function extraTests()
 	for gid in D.Ports.Goods do
 		local covered = goodCover[gid]
 		if not covered and string.sub(gid, 1, 2) == "p_" then
-			for _, r in D.ProductionChains.Recipes do
-				if D.ProductionChains.goodId(r) == gid then
-					for _, inp in r.inputs do if goodCover[inp] then covered = true end end
-				end
+			local recipe = D.ProductionChains.ByGood[gid]
+			for _, inputId in (recipe and recipe.inputs or {}) do
+				if goodCover[inputId] then covered = true end
 			end
 		end
 		if not covered and string.sub(gid, 1, 2) == "b_" then
@@ -1125,17 +1124,28 @@ local function extraTests()
 		check("자원 분류: 기본 상품과 가공품 총 16종 하위 영역", #D.Ports.ResourceKinds == 16)
 		local groups = {}
 		for _, group in D.Ports.ResourceKinds do groups[group.id] = true end
-		local rawCount, processedCount, brandCount, brokenGood = 0, 0, 0, nil
+		local rawCount, processedCount, brandCount, manualCount, brokenGood = 0, 0, 0, 0, nil
 		for id, good in D.Ports.Goods do
 			if not groups[good.resourceKind] or not D.Cards.ById[good.knowledgeId] then
 				brokenGood = id
 			end
-			if string.sub(id, 1, 2) == "p_" then processedCount += 1
+			if string.sub(id, 1, 2) == "p_" then
+				local manual = D.ProductionChains.ManualByGood[id]
+				if good.workshopOnly or manual then
+					manualCount += 1
+					if not manual or not good.workshopOnly or good.knowledgeId ~= manual.artReport
+						or D.ProductionChains.ByGood[id] ~= manual or D.ProductionChains.ById[manual.id] then
+						brokenGood = id
+					end
+				else processedCount += 1 end
 			elseif string.sub(id, 1, 2) == "b_" then brandCount += 1
 			else rawCount += 1 end
 		end
+		local definedManual = 0
+		for _ in D.ProductionChains.ManualByGood do definedManual += 1 end
 		check("자원 분류: 기본 원자재·상품 69종 전부 연결", rawCount == 69 and brokenGood == nil, brokenGood)
 		check("자원 분류: 기존 제작 가공품 전체 분류 자동 연결", processedCount == #D.ProductionChains.Recipes)
+		check("자원 분류: 수동 공방품의 실제 원산지와 연구를 별도 분류", manualCount == definedManual and definedManual == 1)
 		check("지역 브랜드 15종 백과·교역품 데이터 등록", brandCount == #D.ProductionChains.Brands and brandCount == 15)
 
 		check("지식 분류: 기존 57개 유지 + 약용식물학 융합만 추가", #tree.Disciplines == 58 and tree.DisciplineById.medicinal_botany ~= nil)
@@ -1721,8 +1731,17 @@ do
 			check("no good both produced and demanded at " .. portId .. "/" .. g, not table.find(port.produces, g))
 		end
 	end
-	for goodId in D.Ports.Goods do
-		check("good produced somewhere " .. goodId, produced[goodId] == true)
+	for goodId, good in D.Ports.Goods do
+		local manual = D.ProductionChains.ManualByGood[goodId]
+		if manual then
+			local origin = D.Ports.Ports[manual.portId]
+			local active = true
+			for _, inputId in manual.inputs do
+				if not D.Ports.Goods[inputId] then active = false end
+			end
+			check("manual workshop has a real origin and no passive production " .. goodId,
+				good.workshopOnly and not produced[goodId] and active and origin and table.find(origin.demands, goodId))
+		else check("good produced somewhere " .. goodId, produced[goodId] == true) end
 		check("good demanded somewhere " .. goodId, demanded[goodId] == true)
 	end
 	for id, n in D.Ports.Nations do

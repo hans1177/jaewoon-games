@@ -5,6 +5,7 @@ export type Good = {
 	resourceKind: string?, -- 원자재/자원/상품의 실제 세계 분류(가공품은 별도 지정)
 	knowledgeId: string?, -- 관련 지식카드(동일 물건이 아니어도 연계 학문 기록)
 	discipline: string?, -- 가공법의 기존 학문/예정 학문(21개 중 가장 가까운 부모 학문에 연결)
+	workshopOnly: boolean?, -- 수공 실물 전용, 임의 희귀 화물·외항 무재고 거래 금지
 	id: string,
 	name: string,
 	basePrice: number,
@@ -937,10 +938,12 @@ do
 	local PC = require(script.Parent.ProductionChains)
 	local MAX_PROCESSED_PER_PORT = 2
 	for _, g in PC.processedGoods(Goods) do
-		-- [가공품 지식] 원본 제작법의 첫 원자재 지식을 계승한다. 새 제작법 추가 시 분류가 자동 연결된다.
+		-- [가공품 지식] 수공예는 실제 선행 연구를 참조하고, 일반 제조품은 첫 원자재 지식을 계승한다.
 		local recipe = PC.ById[g.recipe]
 		local source = recipe and Goods[recipe.inputs[1]]
-		Goods[g.id] = { id = g.id, name = g.name, basePrice = g.basePrice, resourceKind = "manufactured", knowledgeId = source and source.knowledgeId or nil, discipline = recipe and recipe.disc or nil }
+		Goods[g.id] = { id = g.id, name = g.name, basePrice = g.basePrice, resourceKind = "manufactured",
+			knowledgeId = g.knowledgeId or (source and source.knowledgeId), discipline = g.discipline,
+			workshopOnly = g.workshopOnly }
 	end
 	local ids = {}
 	for id in Ports do
@@ -1010,6 +1013,12 @@ do
 			end
 		end
 	end
+	local workshop = PC.PrintWorkshop
+	local proofId = PC.goodId(workshop)
+	-- 실물 거래는 출발 재고 0인 이 항구 정규 시장으로만 들어간다. 자동 생산 목록에는 없는 상품이다.
+	if Goods[proofId] and Ports[workshop.portId] then
+		table.insert(Ports[workshop.portId].demands, proofId)
+	end
 end
 
 
@@ -1028,10 +1037,11 @@ do
 					if not recipe.newIndustry then PC.AddedForBrands[brand.port] = (PC.AddedForBrands[brand.port] or 0) + 1 end
 				end
 				local id = PC.brandId(brand)
+				-- 브랜드가 가공한 실물 품목의 분류만 계승한다. 수동 공방은 이 목록에 없다.
 				Goods[id] = {
 					id = id, name = brand.name, basePrice = math.floor(processed.basePrice * 1.55 + 0.5),
 					resourceKind = "manufactured", knowledgeId = Goods[brand.source].knowledgeId,
-					discipline = recipe.disc,
+					discipline = processed.discipline,
 				}
 				table.insert(port.produces, id)
 				-- 해외 항구의 수요를 기존 가격·재고·중력무역 계산에 연결한다.
