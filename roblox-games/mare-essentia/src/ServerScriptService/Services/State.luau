@@ -2,6 +2,8 @@
 -- 플레이어 상태와 계산 도우미. Roblox API를 쓰지 않는 순수 모듈이라 서버 밖에서도 테스트할 수 있다.
 -- 사용: local State = require(State)(D)  (D = 공용 데이터 모듈 묶음)
 
+local InductionWorkshop = require(script.Parent.InductionWorkshop)
+
 return function(D)
 	local State = {}
 
@@ -1105,6 +1107,8 @@ return function(D)
 				end
 			end
 		end
+		local restored: any = s
+		restored.inductionWorkshop = InductionWorkshop.record(saved.inductionWorkshop, s.day)
 		if type(saved.stats)=="table" and type(saved.stats.knowledgeChestTaken)=="table" then
 			local restore:any=s.stats
 			restore.knowledgeChestTaken={}
@@ -1231,6 +1235,7 @@ return function(D)
 			quests = state.quests,
 			stats = state.stats,
 			reported = state.reported,
+			inductionWorkshop = InductionWorkshop.record(state.inductionWorkshop, state.day),
 			scholarMail = state.scholarMail,
 			academy = state.academy,
 			portTech = state.portTech,

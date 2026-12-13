@@ -1658,6 +1658,8 @@ return function(D, S)
 			end
 		end
 
+		view.inductionWorkshop = S.InductionWorkshop and S.InductionWorkshop.viewOf(state, view.harbor.sim) or nil
+
 		do
 			S.Facility.accrue(state)
 			S.Facility.contractExpired(state)
