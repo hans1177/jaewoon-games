@@ -223,6 +223,8 @@ return function(D, S)
 				purpose = "증기선 연료 · 가공 산업 자원"
 			elseif goodId == "timber" then
 				purpose = "조선·건축 및 목재 가공"
+			elseif good.workshopOnly then
+				purpose = "안트베르펀 서재에서 실제 재료로 찍은 인쇄본 · 현지 교역소 판매"
 			elseif D.ProductionChains.BrandById[goodId] then
 				purpose = "원산지 명품 · 국제 수출 브랜드"
 			elseif D.ProductionChains.ByGood[goodId] then
@@ -244,7 +246,7 @@ return function(D, S)
 			local role = D.Harbor.role(port, rid0, yr0, lv0, goodId, S.Knowledge.disciplineOpens(state, port.id, goodId))
 			if role == "produce" then
 				tag = "특산"
-			elseif role == "demand" then
+			elseif role == "demand" or (good.workshopOnly and (stockLimit.absorb or 0) > 0 and lv0 >= D.ProductionChains.PrintWorkshop.minLevel) then
 				tag = "수요"
 			end
 			local expoOrigin = shownAtExpo[goodId]
@@ -255,6 +257,7 @@ return function(D, S)
 			table.insert(view.goods, {
 				id = goodId,
 				name = good.name,
+				workshopOnly = good.workshopOnly,
 				category = kindNames[good.resourceKind or ""] or "일반 교역품",
 				purpose = purpose, basePrice = good.basePrice, basis = state.basis[goodId] or 0,
 				tag = tag,
