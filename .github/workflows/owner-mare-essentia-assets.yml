@@ -187,7 +187,7 @@ jobs:
       # 자동 검사(이름·형식·크기·256색 금지·중복)만 통과하면 기존 register_asset.py 로 정식 폴더에 넣는다.
       # main 직접 쓰기 금지 규칙: 후보 브랜치 → PR → 기존 3개 검사(gates·qa·discover-and-verify) 통과 후에만 병합.
       # 다음 정기 실행이 통과한 후보 PR 을 병합하고, 봇 병합은 push 를 일으키지 않으므로 기존 등록기를 main 에서 다시 부른다.
-      # 열린 후보 PR 이 있으면 새로 가져오지 않는다(충돌 방지). 본판 변경·정기·드롭박스 알림·기존 정기 복구 실행에서 돈다.
+      # 병합 가능한 후보나 검사 중인 후보가 있으면 기다린다. 충돌이 확인된 이전 PR은 원본 보존 상태로 두고 새 main 반입을 막지 않는다.
       # [인증] 전용 앱은 현재 저장소 후보 PR 작성에만 쓰고, 검사 통과 후 병합·등록은 기존 토큰 경로를 유지한다.
       - name: Create scoped Dropbox intake app token
         id: dropbox_intake_app
@@ -220,9 +220,25 @@ jobs:
             [[ "$event_head" =~ ^[a-f0-9]{40}$ ]] || exit 1
           fi
           open_prs="$(gh api --paginate "repos/$repo/pulls?state=open&base=main&per_page=100" | jq -r --arg repo "$repo" --arg event_head "$event_head" '.[] | select(.head.repo.full_name == $repo and (.head.ref | test("^mare-dropbox-inbox-[0-9]+$")) and ($event_head == "" or .head.sha == $event_head)) | "\(.number) \(.head.sha)"')"
+          candidate_waiting=false
           if [[ -n "$open_prs" ]]; then
             while read -r num sha; do
               [[ "$num" =~ ^[0-9]+$ && "$sha" =~ ^[a-f0-9]{40}$ ]] || continue
+              # Uncomputed mergeability or an API error must not unblock a competing intake.
+              candidate="$(gh api "repos/$repo/pulls/$num")"
+              if ! jq -e --arg repo "$repo" --arg sha "$sha" '
+                .state == "open" and .head.repo.full_name == $repo and .head.sha == $sha
+                and .base.ref == "main"
+              ' <<< "$candidate" >/dev/null; then
+                echo "DROPBOX_INBOX_CANDIDATE_CHANGED $num $sha"
+                candidate_waiting=true
+                continue
+              fi
+              if jq -e '.mergeable == false and .mergeable_state == "dirty"' <<< "$candidate" >/dev/null; then
+                echo "DROPBOX_INBOX_CANDIDATE_CONFLICT $num $sha"
+                continue
+              fi
+              candidate_waiting=true
               checks="$(gh api --paginate "repos/$repo/commits/$sha/check-runs?filter=latest&per_page=100" | jq -s '[.[].check_runs[]]')"
               states="$(jq -r --arg sha "$sha" '[.[] | select(.head_sha == $sha and .app.slug == "github-actions" and (.name == "gates" or .name == "qa" or .name == "discover-and-verify"))] | group_by(.name) | map({name: .[0].name, pass: all(.[]; .status == "completed" and .conclusion == "success")}) | if length == 3 and all(.[]; .pass) then "success" else "pending_or_failed" end' <<< "$checks")"
               echo "DROPBOX_INBOX_CANDIDATE $num $states"
@@ -230,8 +246,11 @@ jobs:
                 gh api -X PUT "repos/$repo/pulls/$num/merge" -f merge_method=squash -f sha="$sha" --silent
                 gh workflow run owner-mare-essentia-assets.yml --repo "$repo" --ref main -f scheduled_recovery=true
                 echo "DROPBOX_INBOX_MERGED_REGISTRATION_REQUESTED $num"
+                exit 0
               fi
             done <<< "$open_prs"
+          fi
+          if [[ "$candidate_waiting" == "true" ]]; then
             echo "DROPBOX_INBOX_WAITING_FOR_CANDIDATE"
             exit 0
           fi
