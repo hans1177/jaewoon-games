@@ -413,7 +413,7 @@ local CompanionRegionName: { [string]: string } = {
 }
 
 -- Runtime roster extensions are authored data; the quest table validates the actual site chain before it opens.
-local companionExpansions: {any} = if script then require(script.Parent.CompanionExpansions) else require("./CompanionExpansions")
+local companionExpansions = require(script.Parent.CompanionExpansions) :: any
 local CompanionExpansionById: { [string]: any } = {}
 local CompanionExpansionRecruitChapter: { [string]: string } = {}
 local existingIds: { [string]: boolean } = {}
