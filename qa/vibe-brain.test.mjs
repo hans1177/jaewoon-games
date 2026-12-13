@@ -537,8 +537,12 @@ test('Mare world survey binds exact site and sea identities and preserves manual
   const ids=[...sites.matchAll(/^\s*\{\s*id\s*=\s*"([a-z0-9_]+)",\s*name\s*=\s*"[^"]+",\s*portId\s*=\s*"([a-z0-9_]+)"/gm)];
   assert.ok(ids.length>590);
   assert.equal(new Set(ids.map(m=>m[1])).size,ids.length);
-  const seaDocs=fs.readdirSync(base+'docs/battle_backdrops/naval').filter(n=>n.endsWith('.md'));
-  assert.equal(seaDocs.length,27);
+  const seaDocs=fs.readdirSync(base+'docs/battle_backdrops/naval').filter(n=>n.endsWith('.md') && n!=='WORK_MID_FAR_BRIEF.md').map(n=>n.slice(0,-3)).sort();
+  const seaSource=fs.readFileSync(base+'src/ReplicatedStorage/Shared/SeaAreas.luau','utf8');
+  const seaBlock=seaSource.match(/SeaAreas\.PORTS = \{([\s\S]*?)\n\s*\}/)?.[1] || '';
+  const seaIds=[...seaBlock.matchAll(/^\s*([a-z_]+) = "[a-z0-9_ ]+",/gm)].map(m=>m[1]).sort();
+  assert.equal(seaIds.length,27);
+  assert.deepEqual(seaDocs,seaIds);
   const manual=JSON.parse(fs.readFileSync(base+'tools/devloop/studio-scripts/mare-voyage-manual.json','utf8'));
   assert.ok(manual.some(row=>row.code?.includes('rings=true,firstVisit=true')));
   assert.ok(manual.some(row=>row.code?.includes('MANUAL_MODE_WRONG')));
