@@ -1684,6 +1684,24 @@ function Pose.residentSectionFit(skin, model, section)
 	return nil, "modular " .. section .. (if foundPair then " source orientation invalid" else " source joint pair missing")
 end
 
+-- [등록 원본 확인] 이 네 바지의 calf에는 실제 가중치가 있지만 foot에는 없다.
+-- 원본의 좌우 foot 오프셋은 모두 calf 로컬 +Y다. 수입에서 쓰지 않는 foot만
+-- 빠진 경우에 한해, 실제 thigh→calf 방향과도 맞는 동일한 축을 사용한다.
+function Pose.residentPantsRestDirection(assetId, bone, child)
+	if child then
+		return if child:IsA("Bone") and child.CFrame.Position.Magnitude > 0.0001 then child.CFrame.Position.Unit else nil
+	end
+	if assetId ~= 107749500660440 and assetId ~= 120661924560347
+		and assetId ~= 100287722552216 and assetId ~= 108485734659615 then return nil end
+	if not bone or not bone:IsA("Bone") then return nil end
+	local side = bone.Name:lower():match("^calf_([lr])$")
+	local parent = bone.Parent
+	if not (side and parent and parent:IsA("Bone") and parent.Name:lower() == "thigh_" .. side) then return nil end
+	local shin = bone.WorldPosition - parent.WorldPosition
+	if shin.Magnitude < 0.0001 or shin.Unit:Dot(bone.WorldCFrame.UpVector) < 0.9 then return nil end
+	return Vector3.yAxis
+end
+
 function Pose.residentSectionFrame(left, right, up)
 	local x = (right - left).Unit
 	local z = x:Cross(up).Unit
@@ -3109,8 +3127,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 						local bone = if sectionFit then Pose.residentNamedBone(mesh, names[1], true) else mesh:FindFirstChild(names[1], true)
 						local child = bone and (if sectionFit then Pose.residentNamedBone(bone, names[2], false) else bone:FindFirstChild(names[2]))
 						local limb = model:FindFirstChild(names[3])
-						if bone and bone:IsA("Bone") and child and child:IsA("Bone")
-							and limb and limb:IsA("BasePart") and child.CFrame.Position.Magnitude > 0.0001
+						local direction = if sectionFit and section == "legs" then Pose.residentPantsRestDirection(registeredId, bone, child)
+							elseif child and child:IsA("Bone") and child.CFrame.Position.Magnitude > 0.0001 then child.CFrame.Position.Unit else nil
+						if bone and bone:IsA("Bone") and direction and limb and limb:IsA("BasePart")
 							and (bone.Parent:IsA("Bone") or bone.Parent:IsA("BasePart")) then
 							local attachment = limb:FindFirstChild(names[4] .. "RigAttachment")
 							local endpoint = names[5] and limb:FindFirstChild(names[5] .. "RigAttachment")
@@ -3128,7 +3147,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 								if mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then bound[names[3]] = true end
 							end
 							-- 위치 이동은 실제 어깨/골반 맞춤을 완료한 원본에만 적용한다.
-							table.insert(bindings, { bone, limb, child.CFrame.Position.Unit,
+							table.insert(bindings, { bone, limb, direction,
 								if (sectionFit or rigFit) and attachment and attachment:IsA("Attachment") then attachment else nil,
 								if endpoint and endpoint:IsA("Attachment") then endpoint else nil,
 								names[6] or -Vector3.yAxis, mesh })
