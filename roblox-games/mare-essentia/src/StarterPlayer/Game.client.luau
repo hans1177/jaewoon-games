@@ -14332,7 +14332,7 @@ function RENDERERS.explore()
 		end)
 		add(function()
 			local site = selected
-			local reason = if site.left == 0 then "모두 조사했어요" elseif not site.unlocked then site.locked or "연구 조건 필요" elseif site.fieldCheckpoint then "이어하기 가능" else "탐험 가능"
+			local reason = if site.left == 0 then "모두 조사했어요" elseif not site.unlocked then site.locked or "연구 조건 필요" elseif site.fieldCheckpoint then "이어하기 가능" elseif site.floodState == "reopened" then "수위가 내려 입장 재개" else "탐험 가능"
 			local metrics = string.format("난이도 %d/5단 · 남은 발견 %d · %d일", math.clamp(site.minLevel or 1, 1, 5), site.left, site.days)
 			local total = siteTotals[site.id]
 			local countKnown = total ~= nil and total > 0 and site.left >= 0 and site.left <= total
@@ -14410,7 +14410,7 @@ function RENDERERS.explore()
 			if filter ~= "all" and filter ~= state then continue end
 			shown += 1
 			add(function()
-				local caption = if state == "done" then "조사 완료" elseif state == "locked" then "조건 잠김 · " .. (site.locked or "연구 조건 필요") else (if site.fieldCheckpoint then "이어하기 가능" else "탐험 가능") .. string.format(" · 남은 발견 %d · %d일", site.left, site.days)
+				local caption = if state == "done" then "조사 완료" elseif state == "locked" then "조건 잠김 · " .. (site.locked or "연구 조건 필요") else (if site.fieldCheckpoint then "이어하기 가능" elseif site.floodState == "reopened" then "수위가 내려 입장 재개" else "탐험 가능") .. string.format(" · 남은 발견 %d · %d일", site.left, site.days)
 				local total = siteTotals[site.id]
 				if total and total > 0 and site.left >= 0 and site.left <= total then
 					local found = total - site.left
