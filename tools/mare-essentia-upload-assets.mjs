@@ -2356,7 +2356,90 @@ const planFailures = [];
 const residentRepairHolds = new Map();
 // [모델 원화 제작 분리·자동 인입] 생성 모델의 단일 완성 PNG만 바이브의 실제 시각 검수 뒤 기존 승인 통로로 승격한다.
 // SVG·파츠·시트·미리보기로 등록하지 않으며 검수 증빙/원본 해시가 다르면 업로드 전에 중단한다.
+// New regional Dropbox art carries a single-card review receipt alongside its exact original.
+// The review still comes from the trusted pending entry; a sibling approval never blocks it.
+// Existing-art replacement keeps its old ID/hash guard and uploader rollback. The shared ledger is not rewritten.
+async function applyDropboxCardReceipts(document) {
+  const sources = new Map();
+  const pending = document.dropboxPending;
+  if (!pending || typeof pending !== 'object' || Array.isArray(pending)) return sources;
+  const registry = JSON.parse(await fs.readFile(JSON_OUT, 'utf8')).assets;
+  const checks = ['subjectMatch','historicalContext','houseStyle','singleFinishedScene',
+    'noPartsOrSprites','robloxSafety','commercialRights'];
+  for (const [id, candidate] of Object.entries(pending)) {
+    const idMatch = /^CardArt\/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9]))$/.exec(id);
+    if (!idMatch) continue;
+    const name = idMatch[1];
+    const relative = 'assets/cardart/src/' + name + '-original.png';
+    const review = candidate?.review;
+    const digest = review?.sourceSha256;
+    if (!/^[a-f0-9]{64}$/.test(digest || '')) continue;
+    const replacing = 'replacesSha256' in review || 'replacesAssetId' in review;
+    if (!replacing && (document.approved?.[id] !== undefined || document.modelOriginals?.[id] !== undefined)) continue;
+    if (replacing && (!/^[a-f0-9]{64}$/.test(review.replacesSha256 || '')
+        || !/^[1-9][0-9]*$/.test(String(review.replacesAssetId || ''))
+        || digest === review.replacesSha256 || document.approved?.[id] !== review.replacesSha256)) continue;
+    const src = path.join(ROOT, 'assets/cardart/src/reviewed-dropbox',name,digest+'.png');
+    const proofPath = src + '.review.json';
+    try {
+      const proofStat = await fs.lstat(proofPath);
+      if (!proofStat.isFile() || proofStat.isSymbolicLink() || proofStat.size > 32768)
+        throw new Error('RECEIPT_FILE_INVALID');
+      const read = JSON.parse(await fs.readFile(proofPath, 'utf8'));
+      if (!review || review.sourceFile !== relative || review.sourceType !== 'IMAGE_GENERATION_MODEL'
+        || review.reviewer !== 'VIBE_AGENT_VISUAL_REVIEW' || review.license !== 'PROJECT_ORIGINAL_ART'
+        || !/^\d{4}-\d{2}-\d{2}$/.test(review.reviewedAt || '')
+        || !checks.every(k => review[k] === true)
+        || !isDeepStrictEqual(read, {card:id,bytes:candidate.bytes,width:candidate.width,height:candidate.height,review}))
+        throw new Error('OWN_REVIEW_MISMATCH');
+      const srcStat = await fs.lstat(src);
+      if (!srcStat.isFile() || srcStat.isSymbolicLink() || srcStat.size !== candidate.bytes
+        || srcStat.size < 50000 || srcStat.size > 20 * 1024 * 1024) throw new Error('SOURCE_SIZE_OR_PATH_INVALID');
+      const bytes = await fs.readFile(src);
+      const hash = crypto.createHash('sha256').update(bytes).digest('hex');
+      if (hash !== digest || blockedHashes.has(hash) || blockedPaths.has(src)
+        || !bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
+        || bytes.toString('ascii',12,16) !== 'IHDR' || bytes[24] !== 8 || ![2,6].includes(bytes[25]))
+        throw new Error('SOURCE_HASH_OR_FORMAT_INVALID');
+      const w = bytes.readUInt32BE(16), h = bytes.readUInt32BE(20);
+      if (w !== candidate.width || h !== candidate.height || w < 1049 || h < 1499 || w > 4096 || h > 4096
+        || Math.abs(w * 10 - h * 7) > h * 0.05) throw new Error('SOURCE_DIMENSIONS_INVALID');
+      const installed = registry[id];
+      const active = path.join(ROOT, 'assets/cardart', name + '.png');
+      if (blockedPaths.has(active) || existsSync(path.join(ROOT,'assets/cardart',name+'.jpg'))
+        || existsSync(path.join(ROOT,'assets/cardart',name+'.jpeg'))) throw new Error('SOURCE_NAME_CONFLICT');
+      const installedExact = installed && /^[1-9][0-9]*$/.test(String(installed.assetId || ''))
+        && installed.assetType === 'Image' && installed.usePermissionGranted === true && installed.source === active;
+      const alreadyRegistered = installedExact && installed.sourceSha256 === hash;
+      if ((!replacing && installed && !alreadyRegistered) || (replacing && (!installedExact
+          || (!alreadyRegistered && (installed.sourceSha256 !== review.replacesSha256
+            || String(installed.assetId) !== String(review.replacesAssetId))))))
+        throw new Error('EXISTING_ID_PRESERVED');
+      try {
+        const activeStat = await fs.lstat(active);
+        const expectedActive = replacing && !alreadyRegistered ? review.replacesSha256 : hash;
+        if (!activeStat.isFile() || activeStat.isSymbolicLink() || activeStat.size > 20*1024*1024
+          || crypto.createHash('sha256').update(await fs.readFile(active)).digest('hex') !== expectedActive)
+          throw new Error('ACTIVE_SOURCE_PRESERVED');
+      } catch (error) {
+        if (error?.code !== 'ENOENT' || replacing || alreadyRegistered) throw error;
+      }
+      sources.set(id,src);
+      document.approved ||= {};
+      document.modelOriginals ||= {};
+      document.approved[id] = hash;
+      document.modelOriginals[id] = review;
+      console.log('CARD_DROPBOX_RECEIPT_VERIFIED', id, hash, alreadyRegistered ? 'registered' : replacing ? 'replacing' : 'new');
+    } catch (error) {
+      // Most entries are merely waiting; one malformed/stale proof cannot block another approved image.
+      if (error?.code !== 'ENOENT') console.warn('CARD_DROPBOX_RECEIPT_HELD',id,String(error?.message || 'invalid').slice(0,100));
+    }
+  }
+  return sources;
+}
+
 const cardApprovalDocument = modelsOnly ? {} : JSON.parse(await fs.readFile(ROOT + '/assets/APPROVED_IMAGES.json', 'utf8'));
+const reviewedDropboxSources = !studioRegrantPath && !modelsOnly ? await applyDropboxCardReceipts(cardApprovalDocument) : new Map();
 const modelOriginals = cardApprovalDocument.modelOriginals || {};
 const transparentKnowledge = cardApprovalDocument.transparentKnowledgeReplacements || {};
 const dropboxZooIds = modelsOnly ? new Set() : zoologyCardIds(await fs.readFile(ROOT + '/docs/encyclopedia_articles_needed.csv','utf8'));
@@ -2375,7 +2458,7 @@ if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries
     && (review.replacesSha256 !== undefined || review.replacesAssetId !== undefined);
   const replacingExisting = replacingPortrait || replacingOriginal;
   const relativeSource = replacingPortrait ? portraitSource : originalSource;
-  const sourcePath = path.join(ROOT, relativeSource);
+  const sourcePath = reviewedDropboxSources.get(id) || path.join(ROOT, relativeSource);
   const targetPath = path.join(ROOT, 'assets/cardart', name + '.png');
   const reviewChecks = ['subjectMatch','historicalContext','houseStyle','singleFinishedScene',
     'noPartsOrSprites','robloxSafety','commercialRights'];
