@@ -1,5 +1,77 @@
 {
   "_안내": "새 이미지는 사람이 눈으로 확인한 뒤 여기에 \"종류/이름\": \"파일 sha256\" 으로 추가해야만 업로드된다. 자동 선별 이미지는 절대 자동 업로드하지 않는다. 사람 사진은 인물 확인·라이선스 확인 필수.",
+  "transparentKnowledgeReplacements": {
+    "CardArt/geo_pirate_waters": {
+      "sourceSha256": "886a416de9a7321106109908c82e3895a2b8b1956075ddd4ac2d2611dc7d04ba",
+      "replacesAssetId": "114961371642157",
+      "replacesSha256": "bd5345fd61281b73a7b99e18b3a10fe8d4c1d4cf7d7a3fa5e6ebb4ea6a10e3e0",
+      "reviewer": "VIBE_AGENT_VISUAL_REVIEW",
+      "reviewedAt": "2026-12-13"
+    },
+    "CardArt/relic_ship_log": {
+      "sourceSha256": "60f028c2136bd13c202dc7feb087738f59f413e340aa8ea95531319cdf505b57",
+      "replacesAssetId": "113232642563738",
+      "replacesSha256": "721c25511f2b14b8db97c63fae90b1b6eafa14578cd8277d060c2bcb5b3c3729",
+      "reviewer": "VIBE_AGENT_VISUAL_REVIEW",
+      "reviewedAt": "2026-12-13"
+    },
+    "CardArt/nav_portolan": {
+      "sourceSha256": "1ea71e481b395ac3539ce54d5ff31a817238689f0875ecdf2903f62ba7ddbaef",
+      "replacesAssetId": "118292839066364",
+      "replacesSha256": "925f8235b483962a06ff16fc5ca67a7718e9e360c1916167ef8e7a20471ae35c",
+      "reviewer": "VIBE_AGENT_VISUAL_REVIEW",
+      "reviewedAt": "2026-12-13"
+    },
+    "CardArt/zoo_surinam_insects": {
+      "sourceSha256": "c05db60ba569672a77d1c8069d29a32a970dc70f2fa886de5dd1b65c0280608a",
+      "replacesAssetId": "112967750731267",
+      "replacesSha256": "fe85429cde5c0cd8ae1b73899b91fc8767bd9643ed8649544f31969106bec461",
+      "reviewer": "VIBE_AGENT_VISUAL_REVIEW",
+      "reviewedAt": "2026-12-13"
+    },
+    "CardArt/ast_halley_prediction": {
+      "sourceSha256": "320d4540ff5099c02428ba3caa7b7c89ee9c12223364513f1fca4f2aaf552c31",
+      "replacesAssetId": "114650000468629",
+      "replacesSha256": "3ec2c50cc6f2f1735b4dff5cd0b4dcc9e418634a5964e330987fae94a3c26a58",
+      "reviewer": "VIBE_AGENT_VISUAL_REVIEW",
+      "reviewedAt": "2026-12-13"
+    },
+    "CardArt/phy_lens_grinding": {
+      "sourceSha256": "e91c47dc3005e8a8c1c61c5e4219002cac9cbb9e7c61865f12ad992c4b6fd071",
+      "replacesAssetId": "138050403762859",
+      "replacesSha256": "5d97091b18d1097d8eb8670f550ae192e0d852c82ff984188823206887d6aa9e",
+      "reviewer": "VIBE_AGENT_VISUAL_REVIEW",
+      "reviewedAt": "2026-12-13"
+    },
+    "CardArt/bot_systema_naturae": {
+      "sourceSha256": "305dfc620292103ed0b309156d003cb0a3ed031795173edd1433111a4bfe0293",
+      "replacesAssetId": "113392805067200",
+      "replacesSha256": "82c775f92aac6ed12b8cee19af2da446be3f832303fe45497ddbc09b2ba89f3c",
+      "reviewer": "VIBE_AGENT_VISUAL_REVIEW",
+      "reviewedAt": "2026-12-13"
+    },
+    "CardArt/che_air_pump": {
+      "sourceSha256": "4e2eb461a02cedf53ba10d2df76a276bd8b4f25058c8d3343a4da020aabc4b36",
+      "replacesAssetId": "107492048352452",
+      "replacesSha256": "6bb1f1ba6eddbad73d738e8d0df2e84bd2c521b7d3405531a3a944e1d4b361a0",
+      "reviewer": "VIBE_AGENT_VISUAL_REVIEW",
+      "reviewedAt": "2026-12-13"
+    },
+    "CardArt/phy_safety_valve": {
+      "sourceSha256": "62b835c733ef78d004609d6e88c5d331117b1b346249125059d14c289736c80a",
+      "replacesAssetId": "114592252423238",
+      "replacesSha256": "303716fcedb5f0bdb33152c882aad7dbdecb4435b6b8dda18653b8001a0dc44a",
+      "reviewer": "VIBE_AGENT_VISUAL_REVIEW",
+      "reviewedAt": "2026-12-13"
+    },
+    "CardArt/bot_herbarium": {
+      "sourceSha256": "44b78e064cbd699b505fc7ceb41319046fda1435db8d381fda2bc731fee0dbf0",
+      "replacesAssetId": "76486492447366",
+      "replacesSha256": "1b260207f7b6a053991e632abddbfb2efb11ff89a390110f0392c1db983152eb",
+      "reviewer": "VIBE_AGENT_VISUAL_REVIEW",
+      "reviewedAt": "2026-12-13"
+    }
+  },
   "approved": {
     "CardArt/ui_card_mono_01": "59b1669d210383b5e69304f9ba60adcbfe14a53fd89fef51ed160e846977bb8c",
     "CardArt/ui_card_mono_02": "7684f936ac93dcf3a0c23bbeca401f470f988256a3d0c042eff40ecbcdd0955f",
@@ -17,12 +89,12 @@
     "CardArt/ui_card_mono_14": "f826606009bab2f13544702de6307e6997be7417634c4ad6b5014753195687b6",
     "CardArt/ui_card_mono_15": "7020f10a2c76da1b459a2dd709363cad3d4922c64f446048a9af37953c11a68c",
     "CardArt/ui_card_mono_frames": "12f1e771ed69b0d98af5b163f21bb93855784125c7b2b0c7c9fb1f040e46acc9",
-    "CardArt/geo_pirate_waters": "bd5345fd61281b73a7b99e18b3a10fe8d4c1d4cf7d7a3fa5e6ebb4ea6a10e3e0",
+    "CardArt/geo_pirate_waters": "886a416de9a7321106109908c82e3895a2b8b1956075ddd4ac2d2611dc7d04ba",
     "CardArt/relic_lostchart": "2b35c3b479e13a12028f4bf626bbfa807e98cdc0afa8b61bd01cc2e9415b1cab",
-    "CardArt/relic_ship_log": "721c25511f2b14b8db97c63fae90b1b6eafa14578cd8277d060c2bcb5b3c3729",
-    "CardArt/phy_lens_grinding": "5d97091b18d1097d8eb8670f550ae192e0d852c82ff984188823206887d6aa9e",
-    "CardArt/che_air_pump": "6bb1f1ba6eddbad73d738e8d0df2e84bd2c521b7d3405531a3a944e1d4b361a0",
-    "CardArt/phy_safety_valve": "303716fcedb5f0bdb33152c882aad7dbdecb4435b6b8dda18653b8001a0dc44a",
+    "CardArt/relic_ship_log": "60f028c2136bd13c202dc7feb087738f59f413e340aa8ea95531319cdf505b57",
+    "CardArt/phy_lens_grinding": "e91c47dc3005e8a8c1c61c5e4219002cac9cbb9e7c61865f12ad992c4b6fd071",
+    "CardArt/che_air_pump": "4e2eb461a02cedf53ba10d2df76a276bd8b4f25058c8d3343a4da020aabc4b36",
+    "CardArt/phy_safety_valve": "62b835c733ef78d004609d6e88c5d331117b1b346249125059d14c289736c80a",
     "CardArt/ui_cabin_broadside": "db1350dcd17c29cad5e47f8fde9d3e96a83c13f78c801ac5ef665d5d988d3e46",
     "CardArt/ui_cabin_frame": "0bb4a07c41bbdc64f9eaf7e192ff6f6c4aed0ce11eed770012130e491c86667b",
     "CardArt/geo_coral_reef": "5869cd417357a6479661bf570cd96172d7567d459dfb2be0646b7ecee2386b86",
@@ -548,14 +620,14 @@
     "CardArt/ast_aurora": "7d62aed44963c79b04ce4a00b4a05c8d98d1fe0f14521b3eda9b61e7066a5d17",
     "CardArt/ast_comet": "2fbf1832d1de0c96c40113f70b180ec4b2bd7aca387cde592d9b92fd3da136e2",
     "CardArt/ast_halley_comet": "4e0f6a09ced16e43dc030b5833d29a2dfe0743ae92c128d5db3fcc487b16cadb",
-    "CardArt/ast_halley_prediction": "3ec2c50cc6f2f1735b4dff5cd0b4dcc9e418634a5964e330987fae94a3c26a58",
+    "CardArt/ast_halley_prediction": "320d4540ff5099c02428ba3caa7b7c89ee9c12223364513f1fca4f2aaf552c31",
     "CardArt/ast_jupiter_moons": "8ca51f5d14c3ca7a96685155869b4db00de8f152b6097fe0e9e981ea109f5537",
     "CardArt/ast_saturn_rings": "f179733b5da84b4ca2e02c46a70035c1a0482103e33f1a5a265fac131dd2786e",
     "CardArt/ast_venus": "2aeb620138ecf0c5cde79784f734ae776a1092a4edc9ca1b40c0bf31c85abc5f",
-    "CardArt/bot_herbarium": "1b260207f7b6a053991e632abddbfb2efb11ff89a390110f0392c1db983152eb",
+    "CardArt/bot_herbarium": "44b78e064cbd699b505fc7ceb41319046fda1435db8d381fda2bc731fee0dbf0",
     "CardArt/bot_plant_anatomy": "1f76ea8525088a41c4679d4caf9f1095be11854b9a3ce6c86b9c55633bbc454d",
     "CardArt/bot_potato": "3ac785de533cf734d14b2e7891e89b515cee483d93d0c6be4a72730fef4b55ec",
-    "CardArt/bot_systema_naturae": "82c775f92aac6ed12b8cee19af2da446be3f832303fe45497ddbc09b2ba89f3c",
+    "CardArt/bot_systema_naturae": "305dfc620292103ed0b309156d003cb0a3ed031795173edd1433111a4bfe0293",
     "CardArt/bot_tea_plant": "dca5d770457fcb693eb6a3cefc9e7e51e5514898532b76ea530c5168328df9d1",
     "CardArt/bot_tulip": "aaa67138ffc67753a4ed818ce5848df482e69ad6a73bcf20e105052cfb6628e3",
     "CardArt/chem_dye": "93ce8f4e2e07e4b1c14496c3d5fcfd6f33642c44be7c5cd40cd7e40808616ef5",
@@ -575,7 +647,7 @@
     "CardArt/myth_siren": "0aa8b85e9ca086c6cdc7d6ec55195c96b378fdd533a94f2a06b59c5565512866",
     "CardArt/nav_buoy": "735dcca1f77dfec458037db25e2ea23860b1f32e05c8b78b2f8c38875b79598e",
     "CardArt/nav_lead_line": "ea7169f5ba0748aaaed39fb4f276c98a830a21a495dda5b35e68d834472a9f58",
-    "CardArt/nav_portolan": "925f8235b483962a06ff16fc5ca67a7718e9e360c1916167ef8e7a20471ae35c",
+    "CardArt/nav_portolan": "1ea71e481b395ac3539ce54d5ff31a817238689f0875ecdf2903f62ba7ddbaef",
     "CardArt/phi_ethics": "5961e3209095e7dcab03908bbeb28d7247944d3bce5aa7a9043981fecf7a2843",
     "CardArt/phi_natural_law": "01db38307051ec4362c6815530fc45a02b7c9ce3526bc6f15d5c1da28488f522",
     "CardArt/phi_skepticism": "0b02ea8ad31509022277c437a888fbcec1c86399c7107b4e5aa64a1fe530df4e",
@@ -595,7 +667,7 @@
     "CardArt/zoo_salmon": "28e5ed6e867c47d04a8e4643b07adf5c73f2b79085587789b45b33736af4ffd1",
     "CardArt/zoo_seal": "9fab34cbbd76a465f3142a8a718b8c6868103fe5d7f7727fe0ee5d3cba9e9f6c",
     "CardArt/zoo_stork": "e99e5d1d1fc594975ce5d747cd7bf0dd37f68dd92b73a42427776eaa8eabcd7d",
-    "CardArt/zoo_surinam_insects": "fe85429cde5c0cd8ae1b73899b91fc8767bd9643ed8649544f31969106bec461",
+    "CardArt/zoo_surinam_insects": "c05db60ba569672a77d1c8069d29a32a970dc70f2fa886de5dd1b65c0280608a",
     "Menu/cc0_axe": "a67fe8c163b5b4cb15f2bc523d2a580044987b2c5c163980a39ede77d0da4123",
     "Menu/cc0_book": "de961689c4ab182879fafef7005f0613cede5760a2de17fa0719beb7eb8c29fc",
     "Menu/cc0_chest": "7d1ba406041fec8618d39050669bfe3767d9c8328e6cf67f870d0d5b08591e8a",

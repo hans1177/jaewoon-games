@@ -88,7 +88,9 @@ function Fx.state(button, state, caption, ratio, top)
 		bar.ZIndex = badge.ZIndex + 1
 		bar.Parent = badge
 	end
-	local fieldMedal = button.Name == "FieldAttack" or button.Name == "FieldDodge" or button.Name == "FieldWeapon"
+	local iconOnly = button:GetAttribute("CombatIconOnly") == true
+	badge.Visible = not iconOnly
+	local fieldMedal = iconOnly or button.Name == "FieldAttack" or button.Name == "FieldDodge" or button.Name == "FieldWeapon"
 	local ready = state == "ready"
 	local charge = state == "charging"
 	local active = state == "active"
