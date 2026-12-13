@@ -105,7 +105,7 @@ return function(D, S)
 		if not id or not rec or rec.defeated < 1 then return nil end
 		local owned=state.cardbook and state.cardbook.owned
 		local source="sea-study:"..boss.id
-		local pending=state.stats.storyBattleRewards and state.stats.storyBattleRewards[source]==id
+		local pending=state.stats.storyBattleRewards and state.stats.storyBattleRewards[source]~=nil
 		local done=not pending and ((owned and (owned[id] or 0)>0) or (rec.legend and rec.legend.studyDone==true))
 		local reported = state.reported and state.reported[boss.cardId] == true or false
 		local atScholar=D.Facilities.has("scholar",state.portId,S.Harbor.level(state))
@@ -130,12 +130,13 @@ return function(D, S)
 		if not study.reported then return false, "보스에게서 발견한 지식을 실제 서재에 먼저 보고하세요" end
 		if not study.withinRegion then return false,"전설이 시작된 해역의 서재에서 후일담을 편찬하세요" end
 		if not study.atScholar then return false,"항구 서재에서 후일담을 편찬하세요" end
-		if not S.Quest.queueStoryBattleReward(state,"sea-study:"..boss.id,study.cardId) then
-			return false,"후일담을 편찬할 수 없어요"
-		end
 		rec.legend = rec.legend or {}
 		rec.legend.studyDone = true
-		return true,"후일담을 편찬했다. 이야기의 확정 보상 상자를 열 수 있어요."
+		if not S.Quest.queueStoryBattleReward(state,"sea-study:"..boss.id) then
+			rec.legend.studyDone = nil
+			return false,"후일담을 편찬할 수 없어요"
+		end
+		return true,"후일담을 편찬했다. 이야기 창에서 배틀 카드 상자를 열 수 있어요."
 	end
 
 	local function storyView(state)

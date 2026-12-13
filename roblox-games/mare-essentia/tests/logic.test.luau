@@ -1452,16 +1452,23 @@ local function extraTests()
 				leftPending and chosen and not staleOk and book.pick == nil and book.owned[id] == before + 1
 				and S.Cardbook.get(rewardState).owned[id] == before + 1)
 			local quest=D.Quests.ById.q_card_continent_europe
-			local fixed=quest.battleCardRewardId
-			rewardState.quests.done[quest.id]=true -- the known completed story's entitled reward
-			local queued=S.Quest.queueStoryBattleReward(rewardState,quest.id,fixed)
-			check("이야기 확정 전리품: 정본 상자 예약은 소장에 넣지 않는다",
-				queued and rewardState.stats.storyBattleRewards[quest.id]==fixed
-				and (book.owned[fixed] or 0)==0 and not book.pick)
+			rewardState.quests.done[quest.id]=true
+			local queued=S.Quest.queueStoryBattleReward(rewardState,quest.id)
+			local record=rewardState.stats.storyBattleRewards[quest.id]
+			check("이야기 상자: 퀘스트 완료는 상자만 지급",queued and record and not record.ids)
+			local early=act(rewardState,"OpenStoryBattleReward",{source=quest.id,id=quest.battleCardRewardId})
 			local opened=act(rewardState,"OpenStoryBattleReward",{source=quest.id})
-			check("이야기 확정 전리품: 정확한 상자에서 한 장만 받으며 기존 전리품은 보존",
-				opened and book.owned[fixed]==1 and book.owned[id]==before+1
-				and not act(rewardState,"OpenStoryBattleReward",{source=quest.id}))
+			local candidates=record.ids
+			local reopened=act(rewardState,"OpenStoryBattleReward",{source=quest.id})
+			local selected=candidates and candidates[1]
+			local prior=selected and (book.owned[selected] or 0) or 0
+			local claimed=selected and act(rewardState,"OpenStoryBattleReward",{source=quest.id,id=selected})
+			check("이야기 상자: 고정된 서로 다른 후보 3장 중 1장만 수령",not early and opened and reopened
+				and candidates and #candidates==3 and record.ids==candidates and claimed and book.owned[selected]==prior+1
+				and not act(rewardState,"OpenStoryBattleReward",{source=quest.id,id=selected}))
+			local chest=D.Quests.BattleChest
+			check("최고 후보 등급 1회: 전설 상자의 영웅 90%·전설 10%",
+				chest.highest(5,function() return .899 end)==4 and chest.highest(5,function() return .900 end)==5)
 		end
 		-- [무형 연구 5계열 회귀] 발견 → 선행 보고 → 문헌 연구 → 보고 → 비교 연구.
 		for _, chain in {
