@@ -9507,6 +9507,84 @@
       "webPublishedSourceTreeSha": "bd1cd06ff49b156e284f3d5946e8f9d368819175",
       "ownerWebIntakeEngine": "HTML_CSS_JAVASCRIPT",
       "web3dRedevelopmentRequired": true
+    },
+    {
+      "id": "draw-rpg",
+      "name": "그림 전사",
+      "description": "직접 그린 아군과 레이어, 능력치 배분, 랜덤 스킬로 싸우는 입체 턴제 게임",
+      "genre": [
+        "RPG",
+        "턴제",
+        "그림"
+      ],
+      "image": "assets/pwa-icon-512.png",
+      "webPath": "web-games/draw-rpg",
+      "hasWebArchive": true,
+      "homepageWebPlayable": false,
+      "homepageOfficialCard": false,
+      "homepageTestCandidate": false,
+      "lifecycleState": "ACTIVE",
+      "productionClass": "DEVELOPMENT_CONFIRMED",
+      "productionClassSource": "OWNER_DIRECT_GAME_BUILD",
+      "homepageCategory": "development-confirmed",
+      "ownerDirectWebUpload": true,
+      "ownerWebSourceState": "WEB_SOURCE_DEVELOPMENT_PENDING_QA",
+      "ownerWebEntryFile": "web-games/draw-rpg/index.html",
+      "productionTarget": "WEB",
+      "selectedPlatform": "WEB",
+      "homepageStage": "웹 개발 중 · 게시 후 검증 대기",
+      "canonical": {
+        "schemaVersion": 1,
+        "catalogOrder": 46,
+        "authority": "OWNER_DIRECT_GAME_BUILD",
+        "identity": {
+          "gameId": "draw-rpg",
+          "name": "그림 전사",
+          "description": "직접 그린 아군과 레이어, 능력치 배분, 랜덤 스킬로 싸우는 입체 턴제 게임",
+          "genres": [
+            "RPG",
+            "턴제",
+            "그림"
+          ],
+          "image": "assets/pwa-icon-512.png",
+          "aliases": []
+        },
+        "lifecycle": {
+          "state": "ACTIVE",
+          "reason": "OWNER_DIRECT_GAME_BUILD",
+          "ownerExistingGame": false
+        },
+        "production": {
+          "class": "DEVELOPMENT_CONFIRMED",
+          "classSource": "OWNER_DIRECT_GAME_BUILD",
+          "target": "WEB",
+          "selectedPlatform": "WEB",
+          "stage": "웹 개발 중 · 게시 후 검증 대기"
+        },
+        "sources": {
+          "web": {
+            "path": "web-games/draw-rpg",
+            "archive": true,
+            "playable": false,
+            "state": "WEB_SOURCE_DEVELOPMENT_PENDING_QA",
+            "purpose": "PUBLIC_PLAYABLE_COMPANION"
+          }
+        },
+        "publication": {
+          "web": {
+            "route": "web-games/draw-rpg/"
+          }
+        },
+        "homepage": {
+          "featured": false,
+          "category": "development-confirmed",
+          "stage": "웹 개발 중 · 게시 후 검증 대기",
+          "runtime": {
+            "authority": "company-runtime"
+          }
+        }
+      },
+      "catalogOrder": 46
     }
   ],
   "runtimeAuthority": "company-runtime",
@@ -9516,9 +9594,9 @@
     "UNITY"
   ],
   "runtimeCounts": {
-    "canonicalGames": 45,
+    "canonicalGames": 46,
     "homepageInfo": 41,
-    "normalizedGames": 45,
+    "normalizedGames": 46,
     "ownerWebAdded": 0,
     "ownerWebUpdated": 0,
     "ownerWebDisabled": 0
