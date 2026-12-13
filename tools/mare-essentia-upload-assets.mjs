@@ -2742,7 +2742,9 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     const name = compressedGlb ? path.basename(f, '.glb.gz') : path.basename(f, ext);
     const sourceFileName = compressedGlb ? f.slice(0, -3) : f;
     // Leave the old JPEG in the repository; plan only the reviewed replacement for opted-in knowledge IDs.
-    if (kind === 'CardArt' && transparentKnowledge['CardArt/' + name] && ext !== '.png') continue;
+    if (kind === 'CardArt' && transparentKnowledge['CardArt/' + name] && ext !== '.png'
+      && (!transparentKnowledge['CardArt/' + name].zoologyReplacement
+        || cardApprovalDocument.approved?.['CardArt/' + name] === transparentKnowledge['CardArt/' + name].sourceSha256)) continue;
     const ownerApprovedMonsterHashes = {
       "boss_g42.glb": "475c752998ed6b5ee82a7875b2bd69c4f60192d0209ffc44269087be0a62c25f",
       "boss_g16.glb": "d98ba40a4ecb94e3576c68fc21c6d61faf2a209d5b4a121fe2253d820baf83e7",
@@ -3769,9 +3771,15 @@ async function registerPlannedItem(item) {
     return;
   }
   // Reviewed transparent encyclopedia originals only. On upload/permission failure restore the prior registry row.
-  const transparentReview = item.kind === 'CardArt' && transparentKnowledge[id];
+  const transparentReview = item.kind === 'CardArt' && transparentKnowledge[id]
+    && !(transparentKnowledge[id].zoologyReplacement === true && item.ext === '.jpg'
+      && approvedImages[id] === transparentKnowledge[id].replacesSha256) && transparentKnowledge[id];
   if (transparentReview) {
-    if (!/^(?:geo_pirate_waters|relic_ship_log|nav_portolan|zoo_surinam_insects|ast_halley_prediction|phy_lens_grinding|bot_systema_naturae|che_air_pump|phy_safety_valve|bot_herbarium|relic_lostchart)$/.test(item.name)
+    if (!(/^(?:geo_pirate_waters|relic_ship_log|nav_portolan|zoo_surinam_insects|ast_halley_prediction|phy_lens_grinding|bot_systema_naturae|che_air_pump|phy_safety_valve|bot_herbarium|relic_lostchart)$/.test(item.name)
+      || (transparentReview.zoologyReplacement === true && dropboxZooIds.has(item.name)
+        && dropboxImageLedger['/Vibe2Transfer/inbox/CardArt/' + item.name + '.png']?.reviewed_zoology_replacement === true
+        && dropboxImageLedger['/Vibe2Transfer/inbox/CardArt/' + item.name + '.png']?.sha256 === sourceSha256
+        && isZoologyPng(originalBytes)))
       || item.ext !== '.png' || originalBytes.length < 33
       || !originalBytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
       || originalBytes.toString('ascii',12,16) !== 'IHDR' || originalBytes[24] !== 8 || originalBytes[25] !== 6

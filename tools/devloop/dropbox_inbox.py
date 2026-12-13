@@ -736,11 +736,16 @@ def main():
         prev = state["files"].get(path)
         if prev and prev.get("content_hash") == e.get("content_hash") and prev.get("status") not in ("recheck", "pending_batch_conflict") and (
                 not model or (prev.get("status") in ("accepted", "already_approved") and prev.get("proof_hash") == proof_hash)):
-            if prev.get("status") != "pending_review":
-                continue
-            card = "CardArt/" + os.path.splitext(fn)[0]
-            if (approved_doc.get("approved", {}).get(card) != prev.get("sha256")
-                    or (fn != "ency_tab_sheet.png" and approved_doc.get("modelOriginals", {}).get(card, {}).get("sourceSha256") != prev.get("sha256"))):
+            if prev.get("status") == "pending_zoology_replacement" and zoo_key:
+                review = approved_doc.get("transparentKnowledgeReplacements", {}).get(zoo_key, {})
+                if review.get("zoologyReplacement") is not True or review.get("sourceSha256") != prev.get("sha256"):
+                    continue
+            elif prev.get("status") == "pending_review":
+                card = "CardArt/" + os.path.splitext(fn)[0]
+                if (approved_doc.get("approved", {}).get(card) != prev.get("sha256")
+                        or (fn != "ency_tab_sheet.png" and approved_doc.get("modelOriginals", {}).get(card, {}).get("sourceSha256") != prev.get("sha256"))):
+                    continue
+            else:
                 continue
         rec = {"content_hash": e.get("content_hash"), "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "kind": kind}
         why, result, raw_proof, proof_path = None, None, None, None
@@ -786,11 +791,32 @@ def main():
                 if (registry.get(zoo_key, {}).get("assetId") or zoo_key in approved_doc.get("approved", {})
                         or any(os.path.lexists(os.path.join(GAME, "assets", "cardart", stem + ext))
                                for ext in (".png", ".jpg", ".jpeg", ".png.license.json"))):
-                    rec.update(status="pending_zoology_replacement", file=out_name, sha256=digest,
-                               reason="ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED")
-                    state["files"][path] = rec
-                    log("DROPBOX_INBOX_ZOOLOGY_REPLACEMENT_HELD", zoo_key)
-                    continue
+                    review = approved_doc.get("transparentKnowledgeReplacements", {}).get(zoo_key, {})
+                    old = registry.get(zoo_key, {})
+                    old_path = os.path.join(GAME, "assets", "cardart", stem + ".jpg")
+                    target = os.path.join(GAME, "assets", "cardart", stem + ".png")
+                    reviewed = (review.get("zoologyReplacement") is True
+                                and review.get("reviewer") == "VIBE_AGENT_VISUAL_REVIEW"
+                                and review.get("sourceSha256") == digest
+                                and old.get("assetType") == "Image"
+                                and old.get("usePermissionGranted") is True
+                                and bool(old.get("assetId"))
+                                and str(old.get("assetId")) == str(review.get("replacesAssetId"))
+                                and old.get("sourceSha256") == review.get("replacesSha256")
+                                and approved_doc.get("approved", {}).get(zoo_key) == old.get("sourceSha256")
+                                and old.get("source") == os.path.relpath(old_path, REPO).replace(os.sep, "/")
+                                and os.path.isfile(old_path) and not os.path.islink(old_path)
+                                and not os.path.lexists(target) and not os.path.lexists(target + ".license.json"))
+                    if reviewed:
+                        with open(old_path, "rb") as old_file:
+                            reviewed = hashlib.sha256(old_file.read()).hexdigest() == review.get("replacesSha256")
+                    if not reviewed:
+                        rec.update(status="pending_zoology_replacement", file=out_name, sha256=digest,
+                                   reason="ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED")
+                        state["files"][path] = rec
+                        log("DROPBOX_INBOX_ZOOLOGY_REPLACEMENT_HELD", zoo_key)
+                        continue
+                    rec["reviewed_zoology_replacement"] = True
             if model:
                 registered = registry.get(kind + "/" + out_name[:-4], {})
                 if registered.get("assetId") and registered.get("usePermissionGranted") is True and registered.get("sourceSha256") == digest and blob_sha(data) in known:
@@ -1004,9 +1030,15 @@ def main():
                         os.remove(os.path.join(d, f))
             continue
         if kind == "CardArt" and os.path.splitext(name)[0] in zoology:
-            # Staging proves exact bytes/format/rights, not subject or visual approval.
-            state["files"][path].update(status="pending_zoology_review", reason="ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED")
-            log("DROPBOX_INBOX_ZOOLOGY_REVIEW_PENDING", name, digest)
+            if state["files"][path].get("reviewed_zoology_replacement") is True:
+                # Exact reviewed replacement was staged beside the unchanged registered JPEG.
+                approved_doc.setdefault("approved", {})["CardArt/" + os.path.splitext(name)[0]] = digest
+                state["files"][path].update(status="accepted", reason="ZOOLOGY_REVIEWED_REPLACEMENT_STAGED")
+                log("DROPBOX_INBOX_ZOOLOGY_REPLACEMENT_STAGED", name, digest)
+            else:
+                # Staging proves exact bytes/format/rights, not subject or visual approval.
+                state["files"][path].update(status="pending_zoology_review", reason="ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED")
+                log("DROPBOX_INBOX_ZOOLOGY_REVIEW_PENDING", name, digest)
         elif kind == "CardArt":
             approved_doc.setdefault("approved", {})["CardArt/" + os.path.splitext(name)[0]] = digest
         if src.move(path, path.replace(ROOT_FOLDER + "/", ROOT_FOLDER + "/_done/", 1)) and proof_path:
