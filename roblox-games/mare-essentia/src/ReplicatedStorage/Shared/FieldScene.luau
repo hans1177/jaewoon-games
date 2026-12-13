@@ -2428,6 +2428,11 @@ function FieldScene.start(opts)
 			local box, size = m:GetBoundingBox()
 			local extentX = (math.abs(box.RightVector.X) * size.X + math.abs(box.UpVector.X) * size.Y + math.abs(box.LookVector.X) * size.Z) * 0.5
 			local extentZ = (math.abs(box.RightVector.Z) * size.X + math.abs(box.UpVector.Z) * size.Y + math.abs(box.LookVector.Z) * size.Z) * 0.5
+			-- [회전 건축물 접지] 수직 모델은 실제 회전된 바닥 모서리를 검사한다.
+			-- 기울어진 원본은 보수적인 월드 경계로 지지 여부를 검사한다.
+			local upright = math.abs(box.UpVector.Y) > 0.999
+			local footprintX = if upright then Vector3.new(box.RightVector.X, 0, box.RightVector.Z) * size.X * 0.5 else Vector3.new(extentX, 0, 0)
+			local footprintZ = if upright then Vector3.new(box.LookVector.X, 0, box.LookVector.Z) * size.Z * 0.5 else Vector3.new(0, 0, extentZ)
 			local step = math.clamp(math.max(extentX, extentZ) * 0.75, 6, 20)
 			local bestOffset, bestY, bestScore = Vector3.zero, pos.Y, math.huge
 			-- 중앙과 외곽 8곳 모두 실제 지면이 있는 위치만 후보로 삼는다.
@@ -2454,7 +2459,8 @@ function FieldScene.start(opts)
 					local supported = true
 					for _, ix in { -1, 0, 1 } do
 						for _, iz in { -1, 0, 1 } do
-							local point = Vector3.new(center.X + ix * extentX, ORIGIN.Y + 100, center.Z + iz * extentZ)
+							local sample = center + footprintX * ix + footprintZ * iz
+							local point = Vector3.new(sample.X, ORIGIN.Y + 100, sample.Z)
 							local hit = workspace:Raycast(point, Vector3.new(0, -140, 0), groundRay)
 							if not hit then supported = false; break end
 							lowY, highY = math.min(lowY, hit.Position.Y), math.max(highY, hit.Position.Y)
@@ -2462,7 +2468,8 @@ function FieldScene.start(opts)
 						if not supported then break end
 					end
 					if supported then
-						local score = (highY - lowY) + shift.Magnitude * 0.035
+						-- 건축물은 이동 거리보다 기초 전체의 평탄도를 우선한다.
+						local score = (highY - lowY) * (if structural then 2 else 1) + shift.Magnitude * 0.035
 						if score < bestScore then
 							bestOffset, bestY, bestScore = shift, highY, score
 						end
@@ -2494,7 +2501,7 @@ function FieldScene.start(opts)
 			table.insert(fieldObjects, { model = m, pos = center.Position,
 				radius = math.clamp(math.max(extent.X, extent.Z) * 0.24, 1.4, 7.5),
 				origin = m:GetPivot(), lastHit = -100,
-				fixed = solid or entry.landmark == true or entry.depth == true
+				fixed = entry[6] == true or entry.landmark == true or entry.depth == true
 					or (entry[1] == "Terrain" and (assetName:find("ground", 1, true) ~= nil
 						or assetName:find("cliff", 1, true) ~= nil or assetName:find("field_", 1, true) ~= nil)) })
 		end
