@@ -310,6 +310,20 @@ function J.collect(ctx,view)
 	end
 	historical(history.pending,true)
 	for _, event in history.chronicle or {} do if event.known then historical(event,false) end end
+	local tavern=view.tavernQ or {}
+	local function tavernStory(job,status)
+		if not (job and job.id and job.name) then return end
+		local id="tavern:"..job.id
+		local n=node(id,1,job.name,if job==tavern.active and not job.here then nil else normalPort(ctx,here),status,job.text)
+		n.goal=if job.kind=="deliver" and job.good then string.format("%s %d개 납품",job.good,job.amount or 0)
+			elseif job.kind=="hunt" then "상대 확인 · "..tostring(job.enemy or job.name) else "상황을 살피고 선택하기"
+		add({key=id,name=job.name,region="shared",category=if job.kind=="hunt" then "battle" else "main",
+			nodes={n},teaser=job.text,openKind="tavern",tavernJob=job,tavernActive=job==tavern.active})
+	end
+	tavernStory(tavern.active,"active")
+	tavernStory(tavern.rumorEvent,"available")
+	tavernStory(tavern.grandOffer,"available")
+	for _, offer in tavern.offer or {} do tavernStory(offer,"available") end
 	-- Keep a story once in the list. Its exact authored card paths are choices inside that same right panel.
 	local stories,byKey,grouped={}, {}, {}
 	for _,row in out do byKey[row.key]=row end
