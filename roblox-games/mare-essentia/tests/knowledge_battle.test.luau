@@ -382,58 +382,129 @@ do
 	end
 	check("연습전: 기본 덱은 25장 이상 유효한 카드", allKnowledge)
 	local B = D.BoardingCards
-	-- [연습전 회귀] 고정 시드와 실제 서버 판정은 그대로 두고, 추천 수만 내는 방식과
-	-- 기존 전투 엔진의 지휘관·패스 판단을 모두 합법적인 행동 기록으로 검증한다.
-	local verified, won, winActions = true, false, nil
-	for strategy = 1, 4 do
-		local m = B.build("boarding", 51, { faction = B.factionOf(stQ.nationId), book = pb }, {})
-		local acts, guard = {}, 0
-		while not m.over and guard < 400 do
-			guard += 1
-			if m.turn == "foe" then
-				B.ai(m, "foe")
-			elseif (strategy == 3 or strategy == 4) and not m.leaderUsed.me and not m.passed.foe then
-				local ok, _, _, action = B.useLeader(m, "me")
-				if ok and action then table.insert(acts, action) end
-			elseif strategy == 2 or strategy == 3 then
-				local ok, _, _, action = B.ai(m, "me")
-				if ok and action then table.insert(acts, action) end
-			elseif m.passed.foe and B.total(m, "me") > B.total(m, "foe") then
-				table.insert(acts, { "s" })
-				B.pass(m, "me")
-			else
-				local best = select(2, B.hint(m, "me"))
-				if best then table.insert(acts, { "p", best }) B.play(m, "me", best)
-				else table.insert(acts, { "s" }) B.pass(m, "me") end
-			end
-		end
-		local replay = B.replay("boarding", 51, { faction = B.factionOf(stQ.nationId), book = pb }, {}, acts)
-		verified = verified and replay ~= nil and replay.winner == m.winner
-		if replay and replay.winner == "me" then
-			won = Registry.handlers.CardPractice(stQ, { actions = acts }, ctx) == true
-			if won then winActions = acts; break end
-		end
+	-- All identifiers and UTC times here are synthetic test fixtures, never live
+	-- game values. Build the same served round the existing practice button sees.
+	local serial, wantedSeed = 0, 51
+	local now = math.floor(os.time() / 86400) * 86400 + 3600
+	local proofCtx = table.clone(ctx)
+	proofCtx.practiceTime = function() return now end
+	proofCtx.practiceMatchId = function()
+		serial += 1
+		return string.format("f0000000-0000-4000-8000-%012d", serial)
 	end
+	proofCtx.rng = function() return (wantedSeed - 0.5) / 2147483645 end
+	local function issue(state)
+		local ok, why = Registry.handlers.CardPracticeStart(state, {}, proofCtx)
+		assert(ok, why)
+		local served = S.Cardbook.practiceView(state, proofCtx)
+		assert(served and served.book and served.seed == wantedSeed, "issue did not expose the server loaner")
+		return served
+	end
+	local function victoryFor(round)
+		local same = true
+		for strategy = 1, 4 do
+			local config = { faction = round.book.faction, book = round.book }
+			local m = B.build("boarding", round.seed, config, {})
+			local moves, guard = {}, 0
+			while not m.over and guard < 400 do
+				guard += 1
+				if m.turn == "foe" then
+					B.ai(m, "foe")
+				elseif (strategy == 3 or strategy == 4) and not m.leaderUsed.me and not m.passed.foe then
+					local ok, _, _, action = B.useLeader(m, "me")
+					if ok and action then table.insert(moves, action) end
+				elseif strategy == 2 or strategy == 3 then
+					local ok, _, _, action = B.ai(m, "me")
+					if ok and action then table.insert(moves, action) end
+				elseif m.passed.foe and B.total(m, "me") > B.total(m, "foe") then
+					table.insert(moves, { "s" })
+					B.pass(m, "me")
+				else
+					local best = select(2, B.hint(m, "me"))
+					if best then table.insert(moves, { "p", best }) B.play(m, "me", best)
+					else table.insert(moves, { "s" }) B.pass(m, "me") end
+				end
+			end
+			local replay = B.replay("boarding", round.seed, config, {}, moves)
+			same = same and replay ~= nil and replay.winner == m.winner
+			if replay and replay.winner == "me" then return moves, same end
+		end
+		return nil, same
+	end
+	local round = issue(stQ)
+	local sameRound = issue(stQ)
+	local shown = S.View.build(stQ, proofCtx).cardbook.practiceMatch
+	check("연습전: 기존 버튼이 받을 서버 발급 경기와 덱, 재요청해도 같은 시작",
+		shown and shown.id == round.id and shown.seed == round.seed and sameRound.id == round.id and serial == 1)
+	local winActions, verified = victoryFor(round)
 	check("연습전: 서버 판정이 시뮬레이션과 일치", verified)
-	check("연습전: 기본 덱으로 이길 수 있다", won)
-	if not winActions then error("검증된 승리 기록이 없음") end
-
+	assert(winActions, "검증된 승리 기록이 없음")
+	local unrelated = S.State.new("england", 1700)
+	check("연습전: 발급 실패와 다른 참가자 기록은 서버 보상이 없음",
+		not Registry.handlers.CardPracticeStart(unrelated, {}, { practiceMatchId = function() error("unavailable") end })
+		and not Registry.handlers.CardPractice(unrelated, { matchId = round.id, actions = winActions }, proofCtx))
+	local ownRound = issue(unrelated)
+	check("연습전: 다른 참가자의 증서로 제출해도 내 경기·보상은 그대로",
+		not Registry.handlers.CardPractice(unrelated, { matchId = round.id, actions = winActions }, proofCtx)
+		and S.Cardbook.practiceView(unrelated, proofCtx).id == ownRound.id
+		and CB.routineState(S.Cardbook.get(unrelated)).practiceChests == 0)
+	-- Let genuine engine turns resolve against only passes in a separate contest.
+	local loss = B.build("boarding", ownRound.seed, { book = ownRound.book, faction = ownRound.book.faction }, {})
+	local passes = {}
+	for _ = 1, 400 do
+		if loss.over then break end
+		if loss.turn == "foe" then B.ai(loss, "foe")
+		else table.insert(passes, { "s" }); B.pass(loss, "me") end
+	end
+	local lost = Registry.handlers.CardPractice(unrelated, { matchId = ownRound.id, actions = passes }, proofCtx)
+	local _, lostVerdict = S.Cardbook.practiceView(unrelated, proofCtx)
+	check("연습전: 실제 패배는 표시되지만 상자·입문 완료는 없음",
+		not lost and lostVerdict and lostVerdict.winner == "foe" and CB.routineState(unrelated.cardbook).practiceChests == 0
+		and not unrelated.cardbook.practiceDone)
+	check("연습전: 경기 증서 없이 기록만 보내도 진행·보상이 없음",
+		not Registry.handlers.CardPractice(stQ, { actions = winActions }, proofCtx)
+		and not S.Cardbook.get(stQ).practiceDone and S.Cardbook.practiceView(stQ, proofCtx).id == round.id)
+	local won = Registry.handlers.CardPractice(stQ, { matchId = round.id, actions = winActions }, proofCtx)
 	local cardbook = S.Cardbook.get(stQ)
 	local daily = CB.routineState(cardbook)
-	check("연습전: 승리는 카드 대신 봉인 상자 하나만 지급", daily.practiceChests == 1 and daily.practice == nil and next(cardbook.owned) == nil)
-	Registry.handlers.CardPractice(stQ, { actions = winActions }, ctx)
-	check("연습전: 같은 날 두 번째 지급 없음", daily.practiceChests == 1)
+	local active, result = S.Cardbook.practiceView(stQ, proofCtx)
+	check("연습전: 정본 대여 덱의 서버 승리와 봉인 상자 한 개만 확인",
+		won and not active and result.winner == "me" and cardbook.practiceDone
+		and daily.practiceChests == 1 and daily.practice == nil and next(cardbook.owned) == nil)
+	check("연습전: 이미 소비된 경기 재전송 금지",
+		not Registry.handlers.CardPractice(stQ, { matchId = round.id, actions = winActions }, proofCtx) and daily.practiceChests == 1)
+
 	local rejoined = S.State.sanitize(S.State.serialize(stQ))
 	local persisted = S.Cardbook.get(rejoined)
 	local ledger = CB.routineState(persisted)
 	check("연습전: 저장 후 같은 날 중복 방지", ledger.practiceChests == 1 and S.Cardbook.routineView(rejoined, persisted).practiceEarnedToday)
-	Registry.handlers.CardPractice(rejoined, { actions = winActions }, ctx)
-	check("연습전: 재접속해도 두 번째 지급 없음", ledger.practiceChests == 1)
-	ledger.practiceDay -= 1
-	local bad = Registry.handlers.CardPractice(rejoined, { actions = {} }, ctx)
-	check("연습전: 불완전한 판은 지급 없음", bad == false and ledger.practiceChests == 1)
-	Registry.handlers.CardPractice(rejoined, { actions = winActions }, ctx)
-	check("연습전: 다음 날 첫 승리로 미개봉 상자 누적", ledger.practiceChests == 2 and ledger.practice == nil)
+	check("연습전: 재접속에 지난 경기 발급 증서는 이어지지 않음",
+		not Registry.handlers.CardPractice(rejoined, { matchId = round.id, actions = winActions }, proofCtx) and ledger.practiceChests == 1)
+	local twice = issue(rejoined)
+	check("연습전: 같은 날 다른 개별 경기에서 다시 이겨도 추가 없음",
+		Registry.handlers.CardPractice(rejoined, { matchId = twice.id, actions = winActions }, proofCtx) and ledger.practiceChests == 1)
+	local yesterday = issue(rejoined)
+	now += 86400
+	check("연습전: 실제 UTC 자정을 넘긴 기록은 새 날짜 보상으로 이어지지 않음",
+		not S.Cardbook.practiceView(rejoined, proofCtx)
+		and not Registry.handlers.CardPractice(rejoined, { matchId = yesterday.id, actions = winActions }, proofCtx)
+		and ledger.practiceChests == 1)
+	wantedSeed = 52
+	local bad = issue(rejoined)
+	check("연습전: 미완료 기록은 일회 증서를 소비하되 상자를 주지 않음",
+		not Registry.handlers.CardPractice(rejoined, { matchId = bad.id, actions = {} }, proofCtx)
+		and not S.Cardbook.practiceView(rejoined, proofCtx) and ledger.practiceChests == 1)
+	local malformed = issue(rejoined)
+	check("연습전: 기록 형식이 맞지 않으면 검증 실패이며 새 상자가 없음",
+		not Registry.handlers.CardPractice(rejoined, { matchId = malformed.id, actions = { { "p", 0 }, { "s" } } }, proofCtx)
+		and not S.Cardbook.practiceView(rejoined, proofCtx) and ledger.practiceChests == 1)
+	local fresh = issue(rejoined)
+	local freshActions = victoryFor(fresh)
+	assert(freshActions, "다음 날의 실제 대여 덱 승리 기록이 없음")
+	check("연습전: 다음 날 새 경기 승리로 미개봉 상자 누적",
+		fresh.id ~= yesterday.id and fresh.seed ~= yesterday.seed
+		and Registry.handlers.CardPractice(rejoined, { matchId = fresh.id, actions = freshActions }, proofCtx)
+		and ledger.practiceChests == 2 and ledger.practice == nil)
 	local opened = Registry.handlers.CardRoutineOffer(rejoined, { source = "practice" }, ctx)
 	local offer = ledger.practice
 	local battleOnly = opened and offer and #offer.ids == 3 and next(persisted.owned) == nil

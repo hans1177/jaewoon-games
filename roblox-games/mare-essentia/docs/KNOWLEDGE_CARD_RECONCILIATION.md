@@ -62,7 +62,7 @@
 ## 상자·저장 안전
 
 - 백과 ID, 획득 상태, 보고 상태, 기존 등급과 상자의 영수증을 보존한다. 승급·강등은 [획득 모험 XP](../src/ServerScriptService/Services/Discovery.luau), [도감 강화 비용](../src/ServerScriptService/Services/Codex.luau#L58-L60), [이전 지식 전투 자료 계산](../src/ReplicatedStorage/Shared/KnowledgeBattle.luau#L37-L52)과 [전 세계 등급별 한 번 수집 상태](../src/ReplicatedStorage/Shared/StoryBattleChest.luau#L135-L174)에 영향을 줄 수 있다. 기존 재고·미수령 상자를 다시 돌리는 방식으로 조정하지 않는다.
-- **기록과 구현의 구분:** [계속 이어지는 이야기 지시서](ONGOING_STORY_AND_COLLECTION.md)는 보고 5장을 설명한다. 현재 `collectionProgress`와 [실제 수령 핸들러](../src/ServerScriptService/Services/Quest.luau#L549-L571)는 서재의 존재, 같은 등급의 서로 다른 주학문 5장 및 보유/발견·사용 영수증을 확인하며 `reported`를 요구하지 않는다. 실제 함수에 보고가 0인 발견 카드 5장을 넣어 집계되는 것을 확인했다. 사용자 확정 규칙을 추정해서 강화하지 않았다.
+- **수집 상자와 개별 보고의 구분:** [계속 이어지는 이야기 지시서](ONGOING_STORY_AND_COLLECTION.md)와 현재 `collectionProgress` 및 [실제 수령 핸들러](../src/ServerScriptService/Services/Quest.luau#L549-L571)는 같은 규칙을 설명한다. 수집 상자는 학자의 서재에서 같은 등급의 보유·발견 카드 5장(주학문은 모두 달라야 함)과 사용 영수증을 확인한다. `reported`는 수집 상자의 조건이 아니다. 기존 Luau 대조에서 개별 보고가 0인 발견 카드 5장이 집계되는 것을 확인했다. 별도 학자 보고·연구와 기존 저장·영수증 조건은 바꾸지 않는다.
 - 현재 지급 상태는 `stats.knowledgeChestTaken["knowledge:<1–5>"]`에 이전에 사용한 ID/종전 수령 표시와 함께 남고, 확정된 3후보는 `stats.storyBattleRewards`에 보존된다. 지역 원장 재조정으로 기존 지급·후보 또는 "서로 다른 주학문" 집계를 다시 쓰지 않는다.
 
 ## 원장 사용법
