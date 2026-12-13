@@ -58,6 +58,33 @@
       "path": "runs/49150155341"
     },
     {
+      "runId": "49174498921",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-13T23:36:40.510Z",
+      "sourceRevision": "7a76d52f2fcad91b888178f8d5a0374cab19698c",
+      "captureArtifact": {
+        "name": "studio-frames-49174498921",
+        "retentionDays": 1,
+        "runId": "49174498921"
+      },
+      "result": "FAIL",
+      "frames": 210,
+      "changedFrames": 14,
+      "summary": {
+        "plannedSteps": 1304,
+        "completedSteps": 1304,
+        "plannedClicks": 15,
+        "successfulClicks": 12,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 184,
+        "abortedEarly": false
+      },
+      "path": "runs/49174498921"
+    },
+    {
       "runId": "49169100222",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -110,33 +137,6 @@
         "abortedEarly": false
       },
       "path": "runs/49161224541"
-    },
-    {
-      "runId": "49157628006",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-13T20:55:01.354Z",
-      "sourceRevision": "6629ca28ad79ef5e57f323485f8ba3398f61b6fe",
-      "captureArtifact": {
-        "name": "studio-frames-49157628006",
-        "retentionDays": 1,
-        "runId": "49157628006"
-      },
-      "result": "FAIL",
-      "frames": 213,
-      "changedFrames": 14,
-      "summary": {
-        "plannedSteps": 1304,
-        "completedSteps": 1304,
-        "plannedClicks": 15,
-        "successfulClicks": 12,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 184,
-        "abortedEarly": false
-      },
-      "path": "runs/49157628006"
     },
     {
       "runId": "49143337699",
