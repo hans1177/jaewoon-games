@@ -341987,6 +341987,78 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-2fffd2743e6c35c1b125d8b3",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/card-art-register-log.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/mare-essentia-upload-assets.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/card-art-register-log.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:d7aecc0815bba65852872c00d9e086263d57db16",
+        "qa-auto-source-head:c60413270e0188a912e6cbe71624f27bab133890",
+        "qa-auto-source-blob:8c0f3c461042f2c8643745bcd9d0b84cb96fc5e7:tools/mare-essentia-upload-assets.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/card-art-register-log.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-642d324bf582d31c33bb331e",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:c60413270e0188a912e6cbe71624f27bab133890",
+        "qa-auto-source-head:f791310c7e4cc0efe4c057ca32235c495e4063be",
+        "qa-auto-source-blob:f80ae561f18e68936f540b9d92481a7924a74b6a:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -344024,6 +344096,16 @@
       "runId": "49069994411",
       "head": "3624307df55160db94daf6ef717b9ad6c8108080",
       "createdAt": "2026-12-13T05:07:03.000Z"
+    },
+    {
+      "runId": "49071616241",
+      "head": "c60413270e0188a912e6cbe71624f27bab133890",
+      "createdAt": "2026-12-13T05:26:23.000Z"
+    },
+    {
+      "runId": "49071747149",
+      "head": "f791310c7e4cc0efe4c057ca32235c495e4063be",
+      "createdAt": "2026-12-13T05:28:03.000Z"
     }
   ],
   "updatedAt": "2026-12-13T03:01:07.892Z"
