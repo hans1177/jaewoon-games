@@ -26,6 +26,7 @@
 
 ### 원본 가공 허용 (오너 지시 2026-11-23)
 - **2026-12-14 오너 명시 지시 — 공식 고급 R15 원형 한정:** 오너가 제공한 Roblox Corporation의 공식 `Mannequin-HigherFidelity.zip` 중 원본 `Mannequin/R15+_Mannequin.rbxm`만 `People/rig_r15_advanced`로 기존 무료 Open Cloud 모델 등록기에 연결한다. ZIP SHA-256 `f7f339bb46d8a5a373efd62ad659fc650a392992af1e828836ab7599c00775e8`, RBXM SHA-256 `5ece02d801e41f9bc4ad080ed4a6fec6cb88077faf79c98a9e0cf5f94ab8f4bd`의 정확한 원본에 한하며 `ROBLOX_PLATFORM_TEMPLATE`로 기록한다. CC0·자체 창작으로 표시하지 않고 Roblox 서비스 내에서만 사용한다. 원본 관절·스킨·얼굴·레이어드 의상 케이지를 보존하며, 공개 재배포나 유료 전환, 다른 외부 자산에 대한 예외 확대는 금지한다. 등록번호·사용권·실제 실행 성공은 기존 결과가 확인될 때만 기록한다. 신규 검사·워크플로는 추가하지 않는다.
+- **2026-12-14 오너 추가 지시 — 공식 원본 14팩:** 기존 MYBOX 입고 기록 49169095372의 고정 해시 원본 14팩을 기존 무료 등록기로 연결한다. Combined Templates 및 Fitting Maps는 제작용 원본 참조 전용이며 직접 임포트하지 않는다. 나머지 실제 공식 FBX/RBXM/RBXMX 모델은 원본 해시 및 실제 번호·Universe 사용권 확인 후 기록한다. 공식 문서 https://create.roblox.com/docs/avatar/resources 및 약관 https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use 에 따른 로블록스 내 사용만 허용. 원본 바이너리 공개 Git 저장·Marketplace 재배포 금지. 모션·복장 장착·게임 실행 및 기존 보안/승격은 별도 증거 필요.
 
 - **승인된 원본 에셋(CC0·등록 완료)을 가공해 쓰는 것은 허용**한다. 도구는 상관없다(ChatGPT 등 AI 도구 포함): 재질·색·텍스처 변경, 부품 조합, 형태 수정, 크기·단계별 변형.
 - 가공품은 `<asset_id>.license.json` 에 **원본 에셋 이름·원본 URL·라이선스와 "가공(derived)" 표시, 가공 내용**을 기록한다. 원본 해시와 가공품 해시를 함께 남긴다.
