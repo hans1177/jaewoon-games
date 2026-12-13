@@ -96,6 +96,62 @@ do
 	check("인구가 늘면 집을 더 짓는다", tx.bld.house > h0, tx.bld.house .. "/" .. h0)
 	check("건설 기록", tx.buildSpend >= 0)
 end
+-- 출발 기반시설: 실제 새 세계에서 한정된 예산을 재배분하되, 기존 발전 한도·저장에는 영향이 없다.
+do
+	local Infra = require("./Shared/StartingInfrastructure")
+	local Ports = require("./Shared/Ports")
+	local first = Eco.newWorld({seed=119,year=1650})
+	local repeatWorld = Eco.newWorld({seed=119,year=1650})
+	local function cost(bld)
+		local sum = 0
+		for _, def in ipairs(Eco.BUILDINGS) do sum += bld[def.id] * def.cost end
+		return sum
+	end
+	local function specialized(id, role, facility)
+		local town = first.towns[id]
+		return Infra.profile(Ports.Ports[id], Ports.Goods) == role
+			and town.bld[facility] > Eco.buildingTargets(town)[facility]
+	end
+	check("새 도시 특화: 베네치아 부두, 오사카 농장·창고, 코펜하겐 학교, 베르겐 어업 부두",
+		specialized("venice","harbor","dock") and specialized("osaka","grain","farm")
+		and specialized("osaka","grain","warehouse") and specialized("copenhagen","scholar","school")
+		and specialized("bergen","fishery","dock"))
+	local valid = true
+	for _, id in ipairs(first.order) do
+		local t, twice = first.towns[id], repeatWorld.towns[id]
+		local base = Eco.buildingTargets(t)
+		valid = valid and math.abs(cost(t.bld)-cost(base)) < 1e-7 and t.stage == Eco.stageOfPop(t.pop)
+			and t.infra==t.pop*0.5 and t.infraRef==0.5 and t.bld.house==base.house and t.bld.guard==base.guard
+		for _, def in ipairs(Eco.BUILDINGS) do
+			local n, target = t.bld[def.id], base[def.id]
+			valid = valid and n == twice.bld[def.id]
+				and n >= target * 0.90 - 1e-9 and n <= target * 1.15 + 1e-9
+		end
+	end
+	check("전 도시: 예산과 기존 인구 단계 그대로, 시설 범위 90–115%, 결정적", valid)
+	-- 아직 등록된 모든 장소는 실제 Ports 목록의 해안·수운 항구다. 미래 내륙 표식은 fixture에서만 확인.
+	local inland = { id = "fixture_inland", produces = { "rice" }, demands = {}, lat = 45, lon = 20, country = "england", name = "검사", coastal = false, shipyard = true }
+	Ports.Ports[inland.id] = inland
+	local sample = Eco.newWorld({seed=119,year=1650}).towns[inland.id]
+	Ports.Ports[inland.id] = nil
+	check("내륙 표식만 부두·조선소 제외, 현재 수운 도시는 보존", sample and not sample.coastal and not sample.shipyard and sample.bld.dock==0
+		and first.towns.basra.coastal and first.towns.basra.bld.dock>0)
+
+	local snap = Eco.snapshot(first)
+	local city = snap.towns.venice
+	local base = Eco.buildingTargets(first.towns.venice)
+	city.bld = table.clone(city.bld)
+	city.bld.dock, city.bld.school, city.infra, city.treasury = 1, 0, 17, 777
+	local reopen = Eco.restoreWorld(snap)
+	local saved = reopen and reopen.towns.venice
+	check("도시 저장: 기존 시설·기반자본·국고가 새 역할 초기값에 덮이지 않음",
+		saved and saved.bld.dock==1 and saved.bld.school==0 and saved.infra==17 and saved.treasury==777)
+	city.bld = nil
+	reopen = Eco.restoreWorld(snap)
+	check("부분 저장: 없는 시설 데이터는 신규 특화 대신 예전 기본값만 사용",
+		reopen and reopen.towns.venice.bld.dock==base.dock)
+end
+
 -- 100만 도시: 숫자로만 돈다. 보이는 주민은 표본 60명 이하
 do
 	local x = Eco.newWorld({ seed = 4, year = 1650 })
