@@ -31,7 +31,7 @@
 - 선정: Roblox Corporation의 공식 Mannequin-HigherFidelity, [공식 자료](https://create.roblox.com/docs/avatar/character-bodies/project-files), [원본 ZIP](https://prod.docsiteassets.roblox.com/assets/art/reference-files/Mannequin-HigherFidelity.zip).
 - 목표: 주인공·주민·인간형 몬스터 공용 52관절(몸체 22, 양손 30), 입체 얼굴, 기존 직업별 복장 유지. 로블록스 서비스 내 사용으로 제한하며 CC0로 간주하지 않는다.
 - 기존 자산 등록 경로에 별도 키 `People/rig_r15_advanced`로 연결하는 것을 목표로 한다. 원본의 스킨 가중치·내부 관절·부착점·얼굴·복장 케이지를 제거하지 않는다. 공식 스튜디오에서 고급 R15 가져오기와 적응형 애니메이션 연결이 필요하며 기존 등록 흐름만 사용한다.
-- 현 상태: 공식 출처 선정, 원본 다운로드 실패, 실제 모델 파일·해시·등록번호·게임 사용 권한 미확보. 등록 완료나 52관절 구현 완료로 기록하지 않는다. 별도 신규 검사·등록기·유료 도구를 추가하지 않는다.
+- 현 상태: 오너가 제공한 공식 ZIP 56,298,896바이트와 배포본 SHA-256 `f7f339bb46d8a5a373efd62ad659fc650a392992af1e828836ab7599c00775e8` 일치. 내부 `Mannequin/R15+_Mannequin.rbxm` 311,487바이트, SHA-256 `5ece02d801e41f9bc4ad080ed4a6fec6cb88077faf79c98a9e0cf5f94ab8f4bd`. 실제 원형에는 AnimationConstraint 15개, Bone 37개, HumanoidRigDescription 1개, DigitsRigDescription 2개, FaceControls 1개가 들어 있다. 기존 등록기에 원본 그대로 연결하고 등록된 원형을 기존 Pose에서 재사용한다. 등록번호·Universe 사용권·주인공 적용·실제 실행은 미확인. 별도 신규 검사·등록기·유료 도구를 추가하지 않는다.
 
 ## 층 구성 (R15)
 
