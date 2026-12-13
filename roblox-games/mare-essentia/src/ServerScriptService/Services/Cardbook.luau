@@ -373,21 +373,90 @@ return function(D, S)
 		return true, (if source == "practice" and offer.battleBox then "배틀카드 획득: " else "기본 카드 획득: ") .. CB.def(p.id).name
 	end
 
-	-- 연습 덱은 기존 대여 덱. UTC 날짜별 첫 서버 확인 승리는 봉인된 상자만 지급한다.
-	local PRACTICE_SEED = 51
+	-- A practice contest belongs to this live server session, never to the save or
+	-- the ordinary duel loop. Only the existing UTC reward ledger persists.
+	local activePractice = setmetatable({}, { __mode = "k" })
+	local practiceVerdict = setmetatable({}, { __mode = "k" })
+	local function practiceDay(ctx)
+		local clock = ctx and ctx.practiceTime
+		local timestamp = if type(clock) == "function" then clock() else os.time()
+		if type(timestamp) ~= "number" or not (timestamp >= 0 and timestamp <= 86400 * 1000000000) then return nil end
+		return math.floor(timestamp / 86400)
+	end
+
 	function C.practiceBook(state)
 		local faction = D.BoardingCards.factionOf(state.nationId)
 		return { ids = CB.practiceDeckIds(faction), tier = {}, bonus = {}, faction = faction, practice = true }
 	end
 
-	function handlers.CardPractice(state, p)
-		local actions = type(p) == "table" and p.actions
-		if type(actions) ~= "table" or #actions > 200 then return false, "잘못된 요청" end
-		local r = D.BoardingCards.replay("boarding", PRACTICE_SEED, { faction = D.BoardingCards.factionOf(state.nationId), book = C.practiceBook(state) }, {}, actions)
-		if not r or r.winner ~= "me" then return false, "아직 이기지 못했어요. 다시 도전!" end
+	function C.practiceView(state, ctx)
+		local round, today = activePractice[state], practiceDay(ctx)
+		local public = nil
+		if round and round.day == today then
+			-- Do not share the authoritative loaner deck with other service consumers.
+			local book = round.book
+			public = { id = round.id, seed = round.seed,
+				book = { ids = table.clone(book.ids), tier = {}, bonus = {}, faction = book.faction, practice = true } }
+		end
+		local result = practiceVerdict[state]
+		return public, if result and result.day == today then { id = result.id, winner = result.winner } else nil
+	end
+
+	function handlers.CardPracticeStart(state, _p, ctx)
+		local today = practiceDay(ctx)
+		local previous = activePractice[state]
+		if today ~= nil and previous and previous.day == today then return true, "" end
+		activePractice[state], practiceVerdict[state] = nil, nil
+		local issue = ctx and ctx.practiceMatchId
+		if today == nil or type(issue) ~= "function" then return false, "오늘 연습전의 서버 확인을 시작할 수 없어요." end
+		local issued, id = pcall(issue)
+		if not issued or type(id) ~= "string" or #id ~= 36 or not string.match(id, "^[%x%-]+$") then
+			return false, "오늘 연습전의 서버 확인을 시작할 수 없어요."
+		end
+		local seed = math.floor(math.clamp(rngOf(ctx)(), 0, 1) * 2147483645) + 1
+		activePractice[state] = { id = id, seed = seed, day = today, book = C.practiceBook(state) }
+		return true, ""
+	end
+
+	-- NavalBattle records only these finite, bounded tuples. The actual legal
+	-- moves, turn order and win are still determined solely by engine replay.
+	local function practiceEvidence(actions)
+		if type(actions) ~= "table" or #actions < 1 or #actions > 200 then return false end
+		local count, limit = 0, #actions
+		for n, move in pairs(actions) do
+			count += 1
+			if count > limit or type(n) ~= "number" or n % 1 ~= 0 or n < 1 or n > limit
+				or type(move) ~= "table" then return false end
+			local command = move[1]
+			local fields = 1
+			if command == "p" or command == "m" then
+				local index = move[2]
+				if type(index) ~= "number" or not (index >= 1 and index <= 200) or index % 1 ~= 0 then return false end
+				fields = if command == "m" and move[3] == "opening" then 3 else 2
+			elseif command ~= "s" and command ~= "l" then
+				return false
+			end
+			for k in pairs(move) do
+				if type(k) ~= "number" or k % 1 ~= 0 or k < 1 or k > fields then return false end
+			end
+		end
+		return count == limit
+	end
+
+	function handlers.CardPractice(state, p, ctx)
+		local round = activePractice[state]
+		if not round or type(p) ~= "table" or p.matchId ~= round.id then return false, "서버에서 확인한 연습전을 먼저 시작해 주세요." end
+		activePractice[state] = nil -- a matched token is spent even for incomplete or losing evidence
+		local today = practiceDay(ctx)
+		if today ~= round.day then return false, "날짜가 바뀌었어요. 오늘 연습전을 새로 시작해 주세요." end
+		if not practiceEvidence(p.actions) then return false, "연습전 기록을 확인하지 못했어요." end
+		local match = D.BoardingCards.replay("boarding", round.seed, { faction = round.book.faction, book = round.book }, {}, p.actions)
+		if not match then return false, "연습전 기록이 규칙에 맞지 않아요." end
+		practiceVerdict[state] = { id = round.id, day = today, winner = match.winner }
+		if match.winner ~= "me" then return false, "아직 이기지 못했어요. 다시 도전!" end
 		local book = C.get(state)
 		book.practiceDone = true -- 입문 의뢰 조건과 일일 상자는 별개다.
-		local progress, today = CB.routineState(book), utcDay()
+		local progress = CB.routineState(book)
 		if (progress.practiceDay or 0) >= today then return true, "연습전 승리! 오늘 상자는 이미 받았어요" end
 		progress.practiceDay = today
 		progress.practiceChests += 1
