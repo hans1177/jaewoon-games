@@ -68,6 +68,7 @@ local D = {
 	Economy = require(Shared:WaitForChild("Economy")),
 	FirstTechnologyResearch = require(Shared:WaitForChild("FirstTechnologyResearch")),
 	FirstSupplyTransfer = require(Shared:WaitForChild("FirstSupplyTransfer")),
+	PlayerSnapshotGuard = require(ServicesFolder:WaitForChild("PlayerSnapshotGuard")),
 }
 
 ReplicatedStorage:SetAttribute("MareCoreStartStage", "require-services")
@@ -615,20 +616,9 @@ end
 local function writePlayerSnapshot(player, session, data, claim, research, reservation)
 	local decision
 	local stored = store:UpdateAsync(keyFor(player), function(previous)
-		decision = S.State.royalWriteDecision(previous, session.savedCampaign, data, claim)
+		decision = D.PlayerSnapshotGuard.decide(D, S.State, previous, session.savedCampaign, data, claim, research, reservation)
 		if decision == "stale" then return nil end
 		if decision == "replay" then return previous end
-		decision = D.FirstTechnologyResearch.writeDecision(previous, data, research)
-		if decision == "stale" then return nil end
-		if decision == "replay" then return previous end
-		if reservation then
-			decision = D.FirstSupplyTransfer.reserveDecision(previous, data, reservation.expected, D.Ports)
-			if decision == "stale" then return nil end
-			if decision == "replay" then return previous end
-		elseif not D.FirstSupplyTransfer.regularWrite(previous, data, D.Ports) then
-			decision = "stale"
-			return nil
-		end
 		return data
 	end)
 	if stored then
@@ -645,16 +635,14 @@ local function saveSession(player, final)
 	if not session or not session.state or not session.canSave or not store or session.saveSuperseded then
 		return
 	end
-	if session.supplyBusy or session.pendingSupplyStart or session.state._firstSupplyInvalid
-		or (session.state.municipalSale and session.state.municipalSale.stage == "reserved") then return end
-	if not final and (session.pendingRoyalGrant or session.pendingFirstResearchSettlement) then return end
+	if not final and (session.pendingRoyalGrant or D.PlayerSnapshotGuard.hasUnfinishedReceipt(session)) then return end
 	if final then
 		session.closing = true
 		while session.saving and sessions[player] == session do
 			task.wait()
 		end
-		-- 마지막 후원 응답이 모호하면 이전 잔액을 쓰지 않는다. 완료 전 연구 증거는 이미 저장되었다.
-		if sessions[player] ~= session or session.saveSuperseded or session.pendingFirstResearchSettlement
+		-- 진행 중인 저장이 멈춘 뒤 재확인한다. 확답이 없는 영수증에 이전 잔액을 쓰지 않는다.
+		if sessions[player] ~= session or session.saveSuperseded or D.PlayerSnapshotGuard.hasUnfinishedReceipt(session)
 			or (session.finalSaved and not session.dirty) then return end
 	elseif session.saving or session.closing or session.state.pendingBattle then
 		return -- 진행 중인 해전을 확정하지 않고 dirty를 유지한다. 기존 주기에 다시 저장한다.

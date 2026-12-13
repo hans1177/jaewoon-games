@@ -204,5 +204,7 @@ do
 		not Study(held,{cardId=pacioli}) and not receipts(S.State.sanitize(S.State.serialize(held)),"guild_accounting"))
 end
 
+require("./player_snapshot_receipts")(D, S.State, check)
+
 print(string.format("저장 호환 테스트: 통과 %d, 실패 %d", passed, failed))
 if failed > 0 then error("저장 호환 테스트 실패") end
