@@ -547159,11 +547159,141 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_978481204b03a0e8ac0383e2",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18953",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "213bd804fa80e6391be8bf4544afdb92cf23a5a8",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18953,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-quest-calicut-source-20261213",
+        "baseSha": "213bd804fa80e6391be8bf4544afdb92cf23a5a8",
+        "headSha": "16b4906e73d37ad65b69d7881bc75f86f628f0fc",
+        "mergeCommitSha": "2f4095cf1279fa38240c092d5011d44b7265ec4c",
+        "mergedAt": "2026-12-13T08:42:50Z",
+        "authorLogin": "hans1177",
+        "titleHash": "12a1239059e6fc7bea0f3c011b105c19c63f43216241c0f90c8a0e622942ad6a",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-quest-calicut-source-20261213",
+        "candidateSha": "16b4906e73d37ad65b69d7881bc75f86f628f0fc"
+      },
+      "changeStats": {
+        "changedFileCount": 11,
+        "codingRelevantFileCount": 5,
+        "addedLineCount": 349,
+        "deletedLineCount": 139,
+        "changedFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb.license.json",
+          "roblox-games/mare-essentia/docs/COMPANION_PORTRAITS_37_BRIEF.md",
+          "roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md",
+          "roblox-games/mare-essentia/docs/battle_backdrops/WORK_PRODUCTION_BRIEF.md",
+          "roblox-games/mare-essentia/docs/battle_backdrops/field/calicut.md",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json"
+        ],
+        "codingRelevantFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb.license.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18953",
+        "merge-commit:2f4095cf1279fa38240c092d5011d44b7265ec4c",
+        "base-main:213bd804fa80e6391be8bf4544afdb92cf23a5a8"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4034
+    "total": 4035
   }
 }
