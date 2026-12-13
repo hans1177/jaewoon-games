@@ -71,6 +71,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GAME_IN: ${{ inputs.game }}
+          MYBOX_DEDICATED: ${{ vars.MYBOX_DEDICATED_RUNNER }}
         run: |
           set -euo pipefail
           game="${GAME_IN:-mare-essentia}"
@@ -103,6 +104,22 @@ jobs:
                 fi
               fi
             fi
+          fi
+          # [독립 러너] 등록과 N: 접근 확인 후에만 저장소 변수로 활성화한다.
+          if [ "$MYBOX_DEDICATED" = true ]; then
+            active_backup=$(jq -r '[.workflow_runs[] | select((.display_title // "") | startswith("MYBOX Official Originals · mare-essentia · "))] | length' <<< "$active_runs")
+            if [ "$active_backup" -eq 0 ]; then
+              if gh workflow run devloop-studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f "game=$game" -f backup_only=true; then
+                echo 'MYBOX_DEDICATED_DISPATCH_ACCEPTED'
+              else
+                echo 'MYBOX_DEDICATED_DISPATCH_FAILED'
+                if [ "$backup_only" = true ]; then exit 1; fi
+              fi
+            else
+              echo 'MYBOX_DEDICATED_ALREADY_ACTIVE'
+            fi
+            if [ "$backup_only" = true ]; then exit 0; fi
+            active_runs=$(jq '{workflow_runs: [.workflow_runs[] | select(((.display_title // "") | startswith("MYBOX Official Originals · ")) | not)]}' <<< "$active_runs")
           fi
           # [오너 지시: 자산 입고 우선] 이미 접수된 원본 보관을 일반 마레 정밀 촬영보다 우선한다.
           # 입고 요청 자체, 후보·공용 모션·다른 실행기는 취소하지 않는다. 취소는 성공으로 기록하지 않는다.
@@ -215,7 +232,7 @@ jobs:
             done <<< "$stale_mare"
             active_runs=$(for state in queued pending requested waiting in_progress; do
               gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/devloop-studio.yml/runs?status=$state&per_page=100" --jq '.workflow_runs[]' || exit 1
-            done | jq -s '{workflow_runs: unique_by(.id)}')
+            done | jq -s --arg dedicated "$MYBOX_DEDICATED" '{workflow_runs: (unique_by(.id) | map(select($dedicated != "true" or (((.display_title // "") | startswith("MYBOX Official Originals · ")) | not))))}')
           fi
           # [공용 실행기 대기 보호] GitHub 동시성 그룹은 대기 작업을 새 호출로 교체할 수 있다.
           # 일반 게임뿐 아니라 공용 모션·후보·수동 촬영의 배정 순서도 보존한다.
@@ -386,7 +403,7 @@ jobs:
           fi
           # [최종 대기 확인] 범위 선택 중 들어온 수동·후보 작업도 교체하지 않는다.
           shared_waiting=$(for state in queued pending requested waiting; do
-            gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/devloop-studio.yml/runs?status=$state&per_page=100" --jq '.workflow_runs[] | "\(.id):\(.status):\(.head_sha)"' || exit 1
+            gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/devloop-studio.yml/runs?status=$state&per_page=100" --jq '.workflow_runs[]' | jq -r --arg dedicated "$MYBOX_DEDICATED" 'select($dedicated != "true" or (((.display_title // "") | startswith("MYBOX Official Originals · ")) | not)) | "\(.id):\(.status):\(.head_sha)"' || exit 1
           done)
           if [ -n "$shared_waiting" ]; then
             printf 'STUDIO_SHARED_QUEUE_RETAINED=%s\n' "$shared_waiting"
