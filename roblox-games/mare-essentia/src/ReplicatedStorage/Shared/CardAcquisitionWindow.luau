@@ -304,13 +304,25 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 	local joinPrompt=expanded and expanded.done and not expanded.joined
 	local strip=block(list,"ExistingFieldStory_"..story.key,UDim2.new(),UDim2.new(1,-5,0,if joinPrompt then 293 else 237),PANEL)
 	strip.LayoutOrder=-5; round(strip,8)
-	local map=block(strip,"DiscoveryActivities",UDim2.fromOffset(3,3),if compact then UDim2.new(1,-6,0,129) else UDim2.new(0.73,-6,0,129),BACK)
-	round(map,6)
+	local first=story.steps[1] and story.steps[1].q
+	local entry=first and A.questStatus(view,first.id,first)
+	local portraitId,portraitOffset,portraitSize
+	if expanded and ctx.companionArt and (expanded.joined or entry=="active" or entry=="done") then
+		portraitId,portraitOffset,portraitSize=ctx.companionArt(story.expandedCompanionId)
+	end
 	local chart=story.region and CHART[story.region]
-	if chart and not compact then
+	local showArt=portraitId~=nil or (chart~=nil and not compact)
+	local map=block(strip,"DiscoveryActivities",UDim2.fromOffset(3,3),if showArt then UDim2.new(0.73,-6,0,129) else UDim2.new(1,-6,0,129),BACK)
+	round(map,6)
+	if showArt then
 		local panel=block(strip,"UpperRightStoryHeaderArt",UDim2.new(0.73,3,0,3),UDim2.new(0.27,-6,0,129),BACK)
 		round(panel,6)
-		art(panel,ctx.AssetIds["CardArt/event_chart_"..chart],UDim2.new(),UDim2.fromScale(1,1))
+		if portraitId then
+			local picture=art(panel,portraitId,UDim2.new(),UDim2.fromScale(1,1),true)
+			if picture and portraitOffset and portraitSize then picture.ImageRectOffset,picture.ImageRectSize=portraitOffset,portraitSize end
+		elseif chart then
+			art(panel,ctx.AssetIds["CardArt/event_chart_"..chart],UDim2.new(),UDim2.fromScale(1,1))
+		end
 	end
 	if chart then
 		art(map,ctx.AssetIds["CardArt/event_chart_"..chart],UDim2.new(),UDim2.fromScale(1,1))
