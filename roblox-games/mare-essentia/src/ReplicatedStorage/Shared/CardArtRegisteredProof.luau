@@ -19,4 +19,10 @@ return {
 	["zoo_ostrich"] = { assetId = 80807993388512, kind = "zoologyOriginal" },
 	["zoo_parrot"] = { assetId = 136055386461236, kind = "zoologyOriginal" },
 	["zoo_peacock"] = { assetId = 130154766961634, kind = "zoologyOriginal" },
+	["zoo_pearl_oyster"] = { assetId = 125695695856435, kind = "zoologyOriginal" },
+	["zoo_pelican"] = { assetId = 108540986276929, kind = "zoologyOriginal" },
+	["zoo_penguin"] = { assetId = 95155422724882, kind = "zoologyOriginal" },
+	["zoo_sea_cucumber"] = { assetId = 111414559168803, kind = "zoologyOriginal" },
+	["zoo_sea_lion"] = { assetId = 85235445518806, kind = "zoologyOriginal" },
+	["zoo_sea_snake"] = { assetId = 82009874844571, kind = "zoologyOriginal" },
 }

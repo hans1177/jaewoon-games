@@ -63,7 +63,7 @@ return function(D, S)
 			return false, "코인이 부족해요"
 		end
 		local fx=choice.effect
-		if e.cardRouteChoice and (choice.cost or next(fx)~=nil) then return false,"이 선택에는 직접 보상을 넣을 수 없어요." end
+		if (e.cardRouteChoice or e.journalOnly) and (choice.cost or next(fx)~=nil) then return false,"이 선택에는 직접 보상을 넣을 수 없어요." end
 		local msgs={choice.result}
 		if choice.cost then
 			state.coins -= choice.cost
@@ -114,7 +114,7 @@ return function(D, S)
 			return
 		end
 		for _, e in D.Story.Events do
-			if not e.cardRouteChoice and not blockReason(state,e) then
+			if not e.cardRouteChoice and not e.journalOnly and not blockReason(state,e) then
 				state.autoStory = e.id
 				table.insert(msgs, string.format("[%s] %s이(가) 당신을 찾는다", e.title, e.npc))
 				return
@@ -123,5 +123,9 @@ return function(D, S)
 	end
 
 
-	return {handlers=handlers,blockReason=blockReason,autoTrigger=autoTrigger}
+	local function courtroomBooksView(state)
+		local case = D.Story.CourtroomBooks
+		return case and case.viewOf(state,blockReason) or nil
+	end
+	return {handlers=handlers,blockReason=blockReason,autoTrigger=autoTrigger,courtroomBooksView=courtroomBooksView}
 end

@@ -17,6 +17,7 @@ local Chains = require(script.Parent.ProductionChains)
 local Regions = require(script.Parent.Regions)
 local Nations = require(script.Parent.Nations)
 local StartingInfrastructure = require(script.Parent.StartingInfrastructure)
+local WorldExpo = require(script.Parent.WorldExpo)
 local AlternateHistory = require(script.Parent.AlternateHistory)
 local BaseEvents = require(script.Parent.AlternateHistoryEvents)
 local FieldEvents = require(script.Parent.AlternateHistoryFieldEvents)
@@ -698,6 +699,33 @@ function E.stepSupplyChains(w)
 	end
 end
 
+-- Query and simulation share the exact same approved brands and market stock.
+-- Start after module initialization so the callbacks reuse the existing economy definitions.
+local expoRuntime
+local function expoRules()
+	if not expoRuntime then
+		expoRuntime = {
+			brands = Chains.Brands, brandById = Chains.BrandById, goods = Data.Goods, fields = E.TECH_FIELDS,
+			industry = E.industryStage, distance = distKm, supply = E.tradeSupply,
+			culture = function(w, portId)
+				local n = w.nations
+				local owner = n and Nations.portOwner(n, w, portId)
+				local nation = owner and n.states[owner]
+				if not nation then return nil, nil end
+				return nation.culture and nation.culture.level, nation.dev and nation.dev.culture
+			end,
+		}
+	end
+	return expoRuntime
+end
+function E.worldExpoView(w, portId)
+	return WorldExpo.view(w, expoRules(), portId)
+end
+
+function E.stepWorldExpo(w)
+	WorldExpo.step(w, expoRules())
+end
+
 function E.step(w)
 	w.day += 1
 	-- 연도 사건
@@ -837,6 +865,7 @@ function E.step(w)
 	AlternateHistory.step(w, AlternateHistoryEvents, historySources())
 	-- 30일마다 국가 지도자·정치·외교를 갱신한다 (판단과 기록만, 경제 수치 불변)
 	Nations.step(w)
+	E.stepWorldExpo(w)
 end
 
 -- 마을 하루치 문명·제도: 세금·투자·안정도·기술·부문별 GDP·봉기
@@ -957,7 +986,7 @@ function E.snapshot(w)
 		schema = E.WORLD_SCHEMA, seed = w.seed, day = w.day, startYear = w.startYear,
 		alternateHistory = AlternateHistory.snapshot(w, AlternateHistoryEvents),
 		cycle = w.cycle, shocks = w.shocks, fired = w.fired, towns = {},
-		nations = Nations.snapshot(w.nations),
+		nations = Nations.snapshot(w.nations), worldExpo = WorldExpo.snapshot(w),
 	}
 	for _, id in ipairs(w.order) do
 		local t = w.towns[id]
@@ -1057,6 +1086,7 @@ function E.restoreWorld(snap: any)
 			end
 		end
 	end
+	w.worldExpo = WorldExpo.restore(w, expoRules(), snap.worldExpo)
 	return w
 end
 

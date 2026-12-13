@@ -199,6 +199,13 @@ return function(D, S)
 			}
 		end
 		view.goods = {}
+		view.worldExpo = if S.Econ and S.Econ.worldExpo then S.Econ.worldExpo(state, port.id) else nil
+		local shownAtExpo = {}
+		if view.worldExpo and view.worldExpo.state == "open" and view.worldExpo.atHost then
+			for _, lot in ipairs(view.worldExpo.offers) do
+				if lot.arrived and lot.supply > 0 then shownAtExpo[lot.id] = lot.origin end
+			end
+		end
 		-- [교역품 분류] 원본 자원 계열과 기존 가공 레시피를 사용한다.
 		local kindNames = {
 			food = "식량", drink = "음료", textile = "직물·섬유", animal = "피혁·동물", ore = "금속·광물",
@@ -239,6 +246,11 @@ return function(D, S)
 				tag = "특산"
 			elseif role == "demand" then
 				tag = "수요"
+			end
+			local expoOrigin = shownAtExpo[goodId]
+			if expoOrigin and (stockLimit.supply or 0) > 0 then
+				if tag == "" then tag = "박람회" end
+				purpose = "세계 박람회 출품 · 산지 " .. expoOrigin .. " · " .. purpose
 			end
 			table.insert(view.goods, {
 				id = goodId,
@@ -827,7 +839,7 @@ return function(D, S)
 		end
 
 		-- 퀘스트
-		view.quests = { active = {}, available = {}, doneCount = 0, otherPortDeliver = 0, done = {} }
+		view.quests = { active = {}, available = {}, doneCount = 0, otherPortDeliver = 0, done = {}, localOpen = {} }
 		local goals = {}
 		local clues,storyRewards,portStories,storyGates={}, {}, {}, {}
 		local tracked=state.quests.cardTarget
@@ -933,6 +945,12 @@ return function(D, S)
 		-- [이야기책] 내가 고른 이야기 선택(작은 표). 저널의 소설처럼 읽기에서 "나의 선택"으로 보여 준다.
 		view.quests.choices = (state.stats and state.stats.storyChoices) or {}
 		for _, q in D.Quests.Quests do
+			-- The main journal is not subject to the tavern board's four-delivery display limit.
+			-- Combat readiness and linked routes come from the exact existing portStoryActions gates.
+			if q.portId==state.portId and not state.quests.done[q.id] and not q.cardAcquisitionRegion
+				and q.kind~="win" and q.kind~="war_clear" and q.kind~="duel_leader" and S.Quest.visible(state,q) then
+				table.insert(view.quests.localOpen,{id=q.id,active=state.quests.active[q.id]~=nil})
+			end
 			if state.quests.active[q.id] then
 				-- 지정 현장이 없는 카드 의뢰의 실제 발견 후보. 현재 항구/기존 항로만 사용한다.
 				local discoveryDestination
@@ -1063,6 +1081,15 @@ return function(D, S)
 				end
 				table.insert(view.quests.available, { id = q.id, name = q.name, starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage, speaker = q.speaker, summary = q.summary .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, goodId=q.goodId, exploreSite=q.exploreSite, cardId=q.cardId, leaderId=q.leaderId,
 					choices=q.choices, warId = q.warId, regionId = q.regionId, portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil, progress = S.Quest.progressAny(state, q), amount = q.amount })
+			end
+		end
+
+		-- An unpinned active discovery is local only when the existing destination resolver
+		-- found an eligible real site in this port.
+		for _, q in view.quests.active do
+			local target=q.discoveryDestination
+			if not q.portId and target and target.portId==state.portId and not target.blocked then
+				table.insert(view.quests.localOpen,{id=q.id,active=true})
 			end
 		end
 
@@ -1689,7 +1716,7 @@ return function(D, S)
 			}
 			view.story = {}
 			for _, e in D.Story.Events do
-				if e.portId == port.id then
+				if e.portId == port.id and not e.journalOnly then
 					local reason = S.Story.blockReason(state, e)
 					if not reason then
 						table.insert(view.story, {
@@ -1705,6 +1732,7 @@ return function(D, S)
 					end
 				end
 			end
+			if S.Story.courtroomBooksView then view.courtroomBooks = S.Story.courtroomBooksView(state) end
 		end
 
 		do
