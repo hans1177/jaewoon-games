@@ -12,6 +12,12 @@
 - company-learning/company-architecture-map.json
 - company-learning/security-immune-system.json
 
+### 전사 오너 정책 — 신규 검사 추가 금지 (2026-12-14)
+
+- 모든 게임·라이브러리·자산 입고·백업·도구 개발에서 신규 검사, 테스트 파일, 검사 단계, 승인 관문, 검사 전용 워크플로 추가를 금지한다. 기존 검사 수를 늘리지 않는다.
+- 모든 수정·병합에 공통 적용: 중앙정책 또는 실제 변경 책임이 요구하지 않는 병합 전 검사·중복 검사·전체 게임 재검사는 전면 제거 대상으로 한다. 이미 유효한 결과는 재사용하며 기존 배포 단계의 검사를 병합 선행 조건으로 중복 실행하지 않는다. 중앙 잠금 F0~F9 및 기존 필수 보안·권한·저장·출시 조건은 유지하고 실패를 성공으로 처리하지 않는다.
+- 작업 확인은 기존 실행 결과와 기존 검사로만 한다. 검사를 새로 만들어 작업을 지연하지 않는다. 새 검사 추가가 아니라 실제 책임 코드 수정이 우선이다.
+
 ### 중앙 사전점검(preflight)이 뜻하는 것 — "검증기에 연결 못 해서 수정 보류"로 멈추지 않는다 (2026-11-28 오너 지시)
 - **사전점검 = 최신 main에서 위 4종을 읽고, 읽은 main 커밋 SHA(또는 각 파일 blob SHA)를 작업 기록·PR 본문에 적는 것**이다. 이것으로 `startupSync.documentHashesRequired`를 채운다.
 - `tools/company-shared-context.mjs` 같은 **중앙 검증기는 작업자가 직접 돌리는 것이 아니다.** 중앙문서·AGENTS.md가 바뀌는 PR에서 GitHub Actions `company-central-policy-contract-qa`가 실행한다. 게임 소스 PR은 기존 PR 검사(`devloop-gates`·`vibe-qa`·`discover-and-verify` 등)가 검증한다.
@@ -63,6 +69,7 @@
 10. `roblox-games/mare-essentia/docs/discoveries/ANIMAL_RIG_MOTION.md` — 동물 표준 뼈대·애니메이션 이름·리액션 규칙·몬스터 재사용(변형 층)
 11. `roblox-games/mare-essentia/docs/AUTO_PLACEMENT.md` + `auto_placement_needed.csv` — 항구·지상·해전·항해 자동 배치 슬롯과 만들 파일 이름 전체 목록(드롭박스 자동 인입과 연결)
 12. **드롭박스 분류:** 모든 그림·모델은 `/Vibe2Transfer/inbox/<종류>/<이름>` 으로 올린다 — 종류·이름 표는 `roblox-games/mare-essentia/docs/READ_FIRST.md` 3-2절. 각 지시서 맨 위에도 '드롭박스 올리는 곳'이 있다.
+- **2026-12-14 오너 지시 — 원본 보관 검사 최소화:** 개인 MYBOX N: 원본 다운로드·백업·중복 제거만 하는 작업은 게임 코드·등록·배포 작업이 아니다. 기존 백업 단계의 실행 본문만 변경된 정확한 PR은 기존 보안/정책 검사와 기존 실행 과정의 파일 해시·용량·중복·저장 결과만 확인한다. 별도 구문 검사도 추가하지 않는다. 무관한 Luau 전체 로직·항구 품질·게임 촬영 검사를 요구하지 않는다. 다른 단계, 권한, 게임 소스, 등록, 배포, 혼합·불명 변경은 기존 범위 검사와 F0~F9를 그대로 유지한다. 보관이 실제 등록·사용권·출시 검증을 뜻하지 않는다.
 
 작업 후 `roblox-games/mare-essentia/tests/run.sh` 통과(최상위 local 여유 검사 포함)와 Studio 촬영 확인 전에는 완료로 보고하지 않는다.
 
