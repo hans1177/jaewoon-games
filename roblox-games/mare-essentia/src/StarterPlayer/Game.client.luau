@@ -9568,8 +9568,8 @@ function RENDERERS.crew()
 		for _, c in (if selected then { selected } else members) do
 			local tier = ({ "낯선 사이", "믿는 사이", "오랜 벗" })[c.tier]
 			local tile: any = {
-				title = c.name .. (if c.rankName then " · "..c.rankName else "") .. (if c.joined then " (합류)" elseif c.role then " · " .. c.role else ""),
-				sub = (if c.joined then (if currentSeats[c.id] then currentSeats[c.id].name .. (if currentSeats[c.id].matched then " · 적합" else " · 부적합") else "미배치")
+				title = c.name .. (if c.rankName then " · "..c.rankName else "") .. (if c.joined then " (합류)" else ""),
+				sub = (if c.occupation or c.role then (c.occupation or c.role).."\n" else "") .. (if c.joined then (if currentSeats[c.id] then currentSeats[c.id].name .. (if currentSeats[c.id].matched then " · 적합" else " · 부적합") else "미배치")
 					elseif c.blocked then "잠김 · "..c.blocked else "영입 가능 · "..H.commas(c.fee).."코인") .. string.format("\n추천 %s · 호감도 %d (%s)", c.bestSeat, c.affinity, tier),
 				desc = if selected then c.summary else nil,
 				icon = "status", affinity = c.affinity, selected = selected ~= nil,

@@ -83,7 +83,7 @@ function Detail.describe(c, ctx)
 	local landState=if not c.joined then "영입 후 탐험 편성에 들면 사용" elseif current and current<=2 then "현재 탐험 지원 편성" else "현재 탐험 편성 밖"
 	local landHint=landState.." · 앞선 승선 동료 2명 · 적중·방어로 지원 게이지 35 이상일 때 자동 판단"
 	local out={
-		name=c.name, role=if present(c.role) then c.role elseif present(def.scholarId) then "학자" else nil,
+		name=c.name, role=if present(c.occupation) then c.occupation elseif present(c.role) then c.role elseif present(def.scholarId) then (if disciplines[1] then disciplines[1].." 연구자" else "학자") else nil,
 		joined=c.joined==true, locked=not c.joined and present(c.blocked),
 		blocked=if not c.joined then c.blocked else nil, fee=if not c.joined then c.fee else nil,
 		seat=c.bestSeat, rankName=c.rankName, meetingRegionName=c.meetingRegionName, meetingPort=c.meetingPort, sections={},

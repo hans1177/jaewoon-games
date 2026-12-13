@@ -1554,12 +1554,15 @@ return function(D, S)
 			local meetingPort = meetingId and D.Ports.Ports[meetingId]
 			local meetingRegion = D.Specialties.companionRegion(meetingPort and meetingPort.country)
 			local rank = D.Specialties.companionGrade(c)
+			local occupation = c.role
+			if not occupation and c.scholarId~="" then occupation=if researchNames[1] then researchNames[1].." 연구자" else "학자" end
 			table.insert(view.companions.list, {
 				id = c.id,
 				name = c.name,
 				summary = c.summary .. " · 연구 보조: " .. table.concat(researchNames, "·"),
 				disciplines = table.clone(c.disciplines or {}),
 				role = c.role,
+				occupation = occupation,
 				bestSeat = D.Specialties.StationById[D.Specialties.CompanionStation[c.id] or "boatswain"].name,
 				fee = c.fee,
 				joined = table.find(state.companions, c.id) ~= nil,
