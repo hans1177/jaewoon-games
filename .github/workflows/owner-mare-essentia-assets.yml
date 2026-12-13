@@ -226,6 +226,13 @@ jobs:
               [[ "$num" =~ ^[0-9]+$ && "$sha" =~ ^[a-f0-9]{40}$ ]] || continue
               # Uncomputed mergeability or an API error must not unblock a competing intake.
               candidate="$(gh api "repos/$repo/pulls/$num")"
+              # GitHub starts the mergeability calculation on the first GET. A
+              # bounded repeat distinguishes a real conflict from a pending computation.
+              for probe in 1 2 3; do
+                if ! jq -e '.mergeable == null or .mergeable_state == "unknown"' <<< "$candidate" >/dev/null; then break; fi
+                sleep "$probe"
+                candidate="$(gh api "repos/$repo/pulls/$num")"
+              done
               if ! jq -e --arg repo "$repo" --arg sha "$sha" '
                 .state == "open" and .head.repo.full_name == $repo and .head.sha == $sha
                 and .base.ref == "main"
