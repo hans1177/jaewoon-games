@@ -135,7 +135,8 @@ local function witnessed(flow, day, strong)
 		and flow.inDays >= n and flow.outDays >= n and flow.inbound >= volume and flow.outbound >= volume
 end
 
-local function evidence(w, st, cfg, town, A, route, day, ownerOf, strong, expectedAuthority)
+type Evidence = { partner: string, untilDay: number, score: number, expires: number, authority: string }
+local function evidence(w, st, cfg, town, A, route, day, ownerOf, strong, expectedAuthority): Evidence?
 	if not route or not A or not readiness(w, town, st.ports[town.id], strong) then return nil end
 	local R = w.towns[route]
 	local data = st.regionalCharters
@@ -145,8 +146,8 @@ local function evidence(w, st, cfg, town, A, route, day, ownerOf, strong, expect
 	local rn, B = government(st, R, ownerOf)
 	if rn ~= flow.partner or not partnerOpen(cfg, rn, worldYear(w, day)) then return nil end
 	local untilDay, authority = agreement(A, B, day, strong)
-	if not untilDay or (expectedAuthority and authority ~= expectedAuthority) or (strong and not alliance(A, B)) then return nil end
-	return rn, untilDay, math.min(flow.inbound, flow.outbound), flow.first + TREND_DAYS, authority
+	if not untilDay or not authority or (expectedAuthority and authority ~= expectedAuthority) or (strong and not alliance(A, B)) then return nil end
+	return { partner = rn, untilDay = untilDay, score = math.min(flow.inbound, flow.outbound), expires = flow.first + TREND_DAYS, authority = authority }
 end
 
 -- 기존 국가 시뮬레이션이 확정한 전후의 관할만 관찰한다.
@@ -217,9 +218,11 @@ local function sidesAtWar(st, a, b)
 	return A and B and A.war and B.war and A.war.foe == b and B.war.foe == a
 end
 
-local function observeNativeWar(w, st, town, row, logEvent)
+local function observeNativeWar(w, st, town, row, ownerOf, logEvent)
 	if not row or (row.stage ~= "rebellion" and row.stage ~= "revolution") or not row.opponent
 		or row.since >= w.day or not sidesAtWar(st, row.localId, row.opponent) then return end
+	local control = ownerOf(st, town.id, town)
+	if control ~= row.localId and control ~= row.opponent then return end
 	for _, event in ipairs(st.log) do
 		if event.kind == "war" and event.day == w.day and (event.id == row.localId or event.id == row.opponent) then
 			row.stage, row.since, row.warDay = "war", w.day, w.day
@@ -237,7 +240,8 @@ function P.conflictView(w, st, portId, ownerOf)
 	if not town or not row then return nil end
 	local active
 	if row.stage == "war" then
-		active = sidesAtWar(st, row.localId, row.opponent) == true
+		local here = ownerOf(st, portId, town)
+		active = (here == row.localId or here == row.opponent) and sidesAtWar(st, row.localId, row.opponent) == true
 	elseif row.stage == "resistance" then
 		local here = ownerOf(st, portId, town)
 		active = here == row.authority and row.lastUnrest + 30 >= w.day
@@ -270,7 +274,7 @@ function P.step(w, st, ownerOf, prior, logEvent)
 	for _, cfg in ipairs(Catalog) do
 		local town = region(w, cfg, day)
 		if not town then continue end
-		observeNativeWar(w, st, town, data.conflicts[town.id], logEvent)
+		observeNativeWar(w, st, town, data.conflicts[town.id], ownerOf, logEvent)
 		local localId, A = government(st, town, ownerOf)
 		local row = data.cases[town.id]
 		local old = prior and prior[town.id]
@@ -290,17 +294,17 @@ function P.step(w, st, ownerOf, prior, logEvent)
 		end
 		if row and (row.kind == "independent" or row.kind == "reasserted") and day - row.since < LOCAL_REVIEW then continue end
 		if row and DISCOUNT[row.kind] then
-			local partner, validUntil, _, evidenceUntil = evidence(w, st, cfg, town, A, row.remotePort, day, ownerOf, false, row.authority)
-			if partner ~= row.partner then
+			local proof = evidence(w, st, cfg, town, A, row.remotePort, day, ownerOf, false, row.authority)
+			if not proof or proof.partner ~= row.partner then
 				transition(cfg, "reasserted", "상호 근거가 끊겨 협약을 닫았어요. 소유는 그대로예요.")
 				data.traffic[town.id] = nil
 			else
 				local protected = evidence(w, st, cfg, town, A, row.remotePort, day, ownerOf, true, row.authority)
-				local kind = if protected == partner and (day - row.since >= 60 or row.kind == "protection")
+				local kind = if protected and protected.partner == proof.partner and (day - row.since >= 60 or row.kind == "protection")
 					then "protection" else "trade_post"
 				local reason = if kind == "protection" then "교역과 기존 동맹 확인. 현지 행정권은 그대로예요."
 					elseif row.kind == "protection" then "보호 합의는 끝났고 기존 무역 협약만 유지해요." else row.reason
-				transition(cfg, kind, reason, partner, row.remotePort, math.min(validUntil, evidenceUntil, day + 90), row.authority)
+				transition(cfg, kind, reason, proof.partner, row.remotePort, math.min(proof.untilDay, proof.expires, day + 90), row.authority)
 			end
 			continue
 		end
@@ -311,9 +315,9 @@ function P.step(w, st, ownerOf, prior, logEvent)
 		end
 		local best, bestNation, bestScore, bestEnds, bestAuthority
 		for route in pairs(data.traffic[town.id] or {}) do
-			local partner, untilDay, score, evidenceUntil, authority = evidence(w, st, cfg, town, A, route, day, ownerOf, false)
-			if partner and (not best or score > bestScore or (score == bestScore and route < best)) then
-				best, bestNation, bestScore, bestEnds, bestAuthority = route, partner, score, math.min(untilDay, evidenceUntil, day + 90), authority
+			local proof = evidence(w, st, cfg, town, A, route, day, ownerOf, false)
+			if proof and (not best or proof.score > bestScore or (proof.score == bestScore and route < best)) then
+				best, bestNation, bestScore, bestEnds, bestAuthority = route, proof.partner, proof.score, math.min(proof.untilDay, proof.expires, day + 90), proof.authority
 			end
 		end
 		if best then
@@ -335,12 +339,12 @@ function P.view(w, st, portId, ownerOf)
 	if localId ~= cfg.localCountry or not A or st.liege[cfg.localCountry] then return nil end
 	local kind, partner, remaining = row.kind, row.partner, nil
 	if DISCOUNT[kind] then
-		local _, untilDay, _, evidenceUntil = evidence(w, st, cfg, town, A, row.remotePort, w.day, ownerOf, kind == "protection", row.authority)
-		if not untilDay or not row.ends or row.ends <= w.day then
+		local proof = evidence(w, st, cfg, town, A, row.remotePort, w.day, ownerOf, kind == "protection", row.authority)
+		if not proof or not row.ends or row.ends <= w.day then
 			return { portId = portId, portName = town.name, label = "협약 중지", kind = "suspended", owner = localId,
 				councilLabel = cfg.councilLabel, reason = "현지 주권은 유지됐지만 기존 협약 조건을 다시 확인해야 해요." }
 		end
-		remaining = math.max(0, math.min(row.ends, untilDay, evidenceUntil) - w.day)
+		remaining = math.max(0, math.min(row.ends, proof.untilDay, proof.expires) - w.day)
 	end
 	return { portId = portId, portName = town.name, label = TITLES[kind], kind = kind, owner = localId, partner = partner,
 		councilLabel = cfg.councilLabel, reason = row.reason, remaining = remaining, authority = row.authority,

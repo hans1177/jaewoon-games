@@ -222,6 +222,9 @@ do
 	check(record and record.stage == "war" and record.nativeEventDay == 60, "native conflict evidence is retained in existing world snapshot")
 	nat.states.gold_coast.war, nat.states.portugal.war = nil, nil
 	check(not Charter.conflictView(clash,nat,"elmina",owner).active, "cleared war stops live status without inventing peace negotiations")
+	nat.states.gold_coast.war, nat.states.portugal.war = { foe = "portugal" }, { foe = "gold_coast" }
+	nat.owner.elmina = "spain"
+	check(not Charter.conflictView(clash,nat,"elmina",owner).active, "the same parties' existing war cannot authorize combat in third-party control")
 end
 do
 	local clash = E.newWorld({ seed = 31, year = 1650 })
