@@ -420,9 +420,24 @@ local EUROPEAN_DETAIL_CULTURES = {
 }
 -- outfit 추가 필드: age("child"|"adult"|"elder"), hair("short"|"bun"|"long"), hairColor, skirt(Color3), skirtLong
 function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height, outfit)
-	if not r15Template then
+	local captain = Players.LocalPlayer and Players.LocalPlayer.Character
+	local captainHumanoid = captain and captain:FindFirstChildOfClass("Humanoid")
+	local captainReady = captainHumanoid and captainHumanoid.RigType == Enum.HumanoidRigType.R15
+	if not r15Template or (captainReady and not Pose.captainTemplateReady and os.clock() >= r15RetryAt) then
 		if os.clock() < r15RetryAt then return nil end
 		local description = Instance.new("HumanoidDescription")
+		local copiedCaptain = false
+		if captainReady then
+			local ok, original = pcall(captainHumanoid.GetAppliedDescription, captainHumanoid)
+			if ok and original then
+				for _, field in { "Head", "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg",
+					"BodyTypeScale", "ProportionScale", "DepthScale", "HeightScale", "WidthScale", "HeadScale" } do
+					description[field] = original[field]
+				end
+				original:Destroy()
+				copiedCaptain = true
+			end
+		end
 		local ok, result = pcall(function()
 			return Players:CreateHumanoidModelFromDescriptionAsync(description, Enum.HumanoidRigType.R15)
 		end)
@@ -472,7 +487,9 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			r15RetryAt = os.clock() + 8
 			return nil
 		end
+		if r15Template then r15Template:Destroy() end
 		r15Template = result
+		Pose.captainTemplateReady = copiedCaptain
 	end
 
 	local model = r15Template:Clone()
@@ -3508,6 +3525,57 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	return fullyMounted
 end
 
+local captainBaseTracks = setmetatable({}, { __mode = "k" })
+
+-- 주인공 Animate 설정에서 기본 클립만 가져와 각 인물의 R15 관절에서 별도로 재생한다.
+function Pose.playCaptainBaseMotion(model, state, speed)
+	local info = captainBaseTracks[model]
+	if not state then
+		if info and info.active then info.active:Stop(0); info.active = nil end
+		return false
+	end
+	local captain = Players.LocalPlayer and Players.LocalPlayer.Character
+	local captainHumanoid = captain and captain:FindFirstChildOfClass("Humanoid")
+	local animate = captain and captain:FindFirstChild("Animate")
+	local slot = animate and animate:FindFirstChild(state)
+	local motion = slot and (if slot:IsA("Animation") then slot else slot:FindFirstChildWhichIsA("Animation", true))
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	if not motion or motion.AnimationId == "" or not captainHumanoid or captainHumanoid.RigType ~= Enum.HumanoidRigType.R15
+		or not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R15 or not model:IsDescendantOf(workspace) then
+		if info and info.active then info.active:Stop(0); info.active = nil end
+		return false
+	end
+	if not info then
+		info = { tracks = {} }
+		captainBaseTracks[model] = info
+	end
+	local cached = info.tracks[state]
+	if not cached or cached.id ~= motion.AnimationId then
+		if cached and cached.track then
+			if info.active == cached.track then info.active = nil end
+			cached.track:Destroy()
+		end
+		local animator = humanoid:FindFirstChildOfClass("Animator")
+		if not animator then animator = Instance.new("Animator"); animator.Parent = humanoid end
+		local ok, result = pcall(animator.LoadAnimation, animator, motion)
+		cached = { id = motion.AnimationId, track = if ok then result else nil }
+		info.tracks[state] = cached
+	end
+	local track = cached.track
+	if info.active ~= track then
+		if info.active then info.active:Stop(0.1) end
+		info.active = track
+		if track then
+			track.Looped = true
+			track.Priority = if state == "idle" then Enum.AnimationPriority.Idle else Enum.AnimationPriority.Movement
+			track:Play(0.12, 1, speed or 1)
+		end
+	end
+	if not track or track.Length <= 0 then return false end
+	track:AdjustSpeed(speed or 1)
+	return true
+end
+
 function Pose.walkR15(model, phase, moving)
 	local motors = rigMotors[model]
 	if not motors then return end
@@ -3526,6 +3594,7 @@ local workSmooth = setmetatable({}, { __mode = "k" }) -- NPC 모델이 사라지
 function Pose.work(model, kind, t, moving)
 	local m = rigMotors[model]
 	if not m then return end
+	Pose.playCaptainBaseMotion(model, nil)
 	if UserInputService.TouchEnabled and model:GetAttribute("NpcAssetProfile") then
 		Pose.applyRegisteredMobOutfit(model, true)
 	end
@@ -4357,6 +4426,14 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead)
 		and state ~= "hurt" and state ~= "cheer" and state ~= "talk" then
 		return false
 	end
+	local basic = state == "idle" or state == "walk" or state == "run"
+	local work = workSmooth[model]
+	if basic and (not work or os.clock() - work.at > 0.24) then
+		local speed = if state == "idle" then 1 else math.clamp(tonumber(moveEffort) or 1, 0.35, 1.35)
+		if Pose.playCaptainBaseMotion(model, state, speed) then return true end
+	else
+		Pose.playCaptainBaseMotion(model, nil)
+	end
 	local p = math.clamp(tonumber(progress) or 0, 0, 1)
 	local time = tonumber(t) or 0
 	local motionStyle = model:GetAttribute("MotionStyle") or "civilian"
@@ -4660,6 +4737,7 @@ end
 -- [사망 3종 R15 관절] 후방 주저앉기·전방 붕괴·측면 구르기. 메시/시체 오브젝트를 새로 만들지 않는다.
 -- 임팩트→무릎 붕괴→바닥 착지→마지막 짧은 페이드 순서로 연결하며 피통/전리품 판정은 호출자 소유다.
 function Pose.dieR15(model, alpha, variant)
+	Pose.playCaptainBaseMotion(model, nil)
 	local a = math.clamp(alpha, 0, 1)
 	local style = math.clamp(math.floor(tonumber(variant) or 1), 1, 3)
 	local fall = math.clamp((a - 0.04) / 0.54, 0, 1)
