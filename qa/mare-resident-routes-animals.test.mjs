@@ -233,7 +233,12 @@ test('일과형 주민은 승인된 다음 모퉁이만 미리 바라보고 왕�
   assert.ok(pose.includes('track:Play(0.12)'));
   assert.ok(pose.includes('if nativeOnly then return false end'));
   assert.ok(pose.includes('rig:IsA("DigitsRigDescription")'));
-  assert.ok(pose.includes('hand.rig:SetFingerControl(index, Vector3.new(extension, 0, 0))'));
+  assert.ok(pose.includes('pcall(hand.rig.SetFingerControl, hand.rig, index, Vector3.new(extension, 0, 0))'));
+  assert.ok(pose.includes('joint.Part0 == result:FindFirstChild(link[2])'));
+  assert.ok(pose.includes('joint.Part1 == result:FindFirstChild(link[3])'));
+  assert.ok(pose.includes('joints < 15 and humanoid and not hasNativeConstraints'));
+  assert.ok(pose.includes('model:SetAttribute("NpcExtraBodyJointCount", extraBodyJoints)'));
+  assert.ok(pose.includes('model:SetAttribute("NpcFingerControlFailed", true)'));
   assert.ok(pose.includes('model:SetAttribute("NpcFingerRigReady", fingerCount == 10)'));
   assert.ok(pose.includes('model:SetAttribute("NpcDynamicFaceReady", face ~= nil)'));
   assert.ok(pose.includes('face.LeftEyeClosed'));
