@@ -15112,7 +15112,9 @@ function H.showCardDetail(card, fromStoryReward)
 				mkLabel(body, article.history, 15, ink, false, 10)
 			end
 		end
-		if article then
+		if article and article.sources and #article.sources>0 then
+			mkLabel(body, "본문 참고  " .. table.concat(article.sources,"\n"), 12, brown, false, 11)
+		elseif article and article.topic and article.topic~="" then
 			local topic = article.topic:gsub("_", " "):gsub("%%27", "'")
 			mkLabel(body, "본문 참고  위키백과 · " .. topic, 12, brown, false, 11)
 		end
@@ -23130,16 +23132,20 @@ function RENDERERS.encyclopedia()
 			.. (if first.reason then "\n얻은 이유: " .. first.reason else "")
 			else "이전에 획득한 지식 · 자세한 발견 위치는 기록되지 않았어.", 16, false)
 		line("자료·저작권", 19, true)
-		line(if article and article.topic then "본문 참고: 위키백과 · " .. string.gsub(article.topic, "_", " ")
+		local directSource=article and article.sources and article.sources[1]
+		local wikiTopic=article and article.topic and article.topic~="" and article.topic
+		line(if directSource then "본문 참고: " .. table.concat(article.sources,"\n")
+			elseif wikiTopic then "본문 참고: 위키백과 · " .. string.gsub(wikiTopic, "_", " ")
 			.. "\n해설은 게임에 편집·수록된 자료야. 실시간 연동은 아니야."
 			else "본문: 게임 지식카드 · 외부 참고 자료 확인 대기", 15, false, INK_SOFT)
 		-- [외부 참고 주소] Roblox 안에서 외부 페이지를 강제로 띄우지 않는다.
 		-- 승인된 상세 원고는 위키백과 원문 주소를, 그 외는 검색 주소를 구별하여 표시한다.
 		if not current.combatArt and current.evidenceId ~= "fiction" then
-			local referenceUrl = if article and article.topic and article.topic ~= ""
-				then "https://en.wikipedia.org/wiki/" .. article.topic
+			local directLink=type(directSource)=="string" and string.match(directSource,"^https://")~=nil
+			local referenceUrl = if directLink then directSource
+				elseif wikiTopic then "https://en.wikipedia.org/wiki/" .. wikiTopic
 				else "https://ko.wikipedia.org/w/index.php?search=" .. game:GetService("HttpService"):UrlEncode(current.name)
-			line(if article and article.topic then "참고 원문 주소" else "위키백과 검색 주소 · 내용 미검증", 18, true)
+			line(if directLink or wikiTopic then "참고 원문 주소" else "위키백과 검색 주소 · 내용 미검증", 18, true)
 			local reference = Instance.new("TextBox")
 			reference.Name = "EncyclopediaReferenceUrl"
 			reference.Size = UDim2.new(1, -12, 0, 55)
