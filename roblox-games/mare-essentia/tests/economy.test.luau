@@ -1033,6 +1033,8 @@ end
 require("./alternate_history_runtime")(Eco :: any, check)
 check("가상 사건 기본 12종 정의 검수", require("./alternate_history_events.test") > 0)
 check("가상 사건 현장 12종 정의 검수", require("./alternate_history_field_events.test") > 0)
+require("./world_first_technology_runtime")(Eco :: any, check)
+check("도시 첫 채택 전용 조달 검수", require("./first_adoption_supply.test") > 0)
 
 print(string.format("economy: %d passed, %d failed", passed, failed))
 if failed > 0 then error("economy tests failed") end
