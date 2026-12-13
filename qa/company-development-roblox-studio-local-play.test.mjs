@@ -3762,17 +3762,25 @@ test('Mare first-click QA verifies actual selection screen and never confirms de
 });
 
 // [실행 환경 복구] 동일 소스 최초 시간 초과·시작 실패만 기존 회차로 재시도한다.
-test('Studio watchdog retries only the latest exact first infrastructure failure',()=>{
+test('Studio watchdog advances independent checks without rerunning a failed or busy session',()=>{
   const workflow=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
-  const begin=workflow.indexOf('retry_run=$(printf');
-  const end=workflow.indexOf('            checked=',begin);
+  const begin=workflow.indexOf('if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then');
+  const end=workflow.indexOf('elif [ "$pending" -ge 1 ]; then',begin);
   assert.ok(begin>=0&&end>begin);
   const section=workflow.slice(begin,end);
-  for(const token of ['.head_sha == $head','.head_branch == "main"','.event == "workflow_dispatch"','("Devloop Studio Capture · " + $game + " · " + $head)','sort_by(.id) | last','.status == "completed"','.run_attempt == 1','.conclusion == "timed_out" or .conclusion == "startup_failure"','gh run rerun "$retry_run" --failed','STUDIO_WATCHDOG_SKIP=MAIN_CHANGED'])assert.ok(section.includes(token),token);
-  assert.ok(!section.includes('.conclusion == "failure"'));
-  assert.ok(!section.includes('.conclusion == "cancelled"'));
-  assert.ok(workflow.indexOf('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY')<begin);
-  assert.ok(section.indexOf('current_head=')<section.indexOf('gh run rerun'));
+  assert.ok(section.includes('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY'));
+  assert.ok(section.includes('head_sha=$head&per_page=100'));
+  assert.ok(section.includes('select(.status == "completed" and .head_branch == "main" and .event == "workflow_dispatch")'));
+  assert.ok(section.includes('STUDIO_WATCHDOG_ROTATION_CURSOR'));
+  assert.ok(!section.includes('select(.conclusion'));
+  assert.ok(!workflow.includes('gh run rerun'));
+  assert.ok(workflow.indexOf('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY')<workflow.indexOf('STUDIO_WATCHDOG_ROTATION_CURSOR'));
+  const next=workflow.indexOf('STUDIO_WATCHDOG_ROTATION_NEXT');
+  const dispatch=workflow.indexOf('gh workflow run devloop-studio.yml');
+  const rotation=workflow.slice(next,dispatch);
+  assert.ok(next>=0&&dispatch>next);
+  assert.ok(rotation.includes('STUDIO_WATCHDOG_SKIP=MAIN_CHANGED'));
+  assert.ok(rotation.includes('STUDIO_SHARED_QUEUE_RETAINED'));
 });
 
 test('Studio queue recognizes exact script-qualified ordinary captures without matching candidate or batch titles',()=>{
@@ -3786,7 +3794,9 @@ test('Studio queue recognizes exact script-qualified ordinary captures without m
   if(result.error?.code==='ENOENT')return;
   assert.equal(result.status,0,result.stderr);
   assert.deepEqual(JSON.parse(result.stdout),titles.slice(0,3));
-  assert.equal(source.split('as $prefix |').length-1,3);
+  const selectors=[...source.matchAll(/\("Devloop Studio Capture · " \+ \$game \+ " · " \+ \.head_sha\) as \$prefix \|\s+\(\.display_title \/\/ ""\) as \$title \|\s+select\(\$title == \$prefix[^\n]+\)/g)];
+  assert.ok(selectors.length>=2,'stale and pending queues both qualify exact titles');
+  for(const match of selectors)assert.equal(match[0],predicate[0]);
   assert.ok(source.includes('index($0,title " · ") == 1'));
 });
 
@@ -3804,7 +3814,8 @@ test('Studio Auto QA dispatches only Mare and cancels older Forest-only captures
   assert.ok(workflow.includes('default: mare-essentia'));
   // 현재 버전 중복 요청 및 구버전 대기 작업 보호를 함께 검증한다.
   assert.ok(workflow.includes('select(.head_sha == $head or .status != "in_progress")'));
-  assert.ok(workflow.includes('select(.head_sha == $head and .head_branch == "main" and .event == "workflow_dispatch")'));
+  assert.ok(workflow.includes('select(.head_branch == "main" and .event == "workflow_dispatch")'));
+  assert.ok(workflow.includes('runs?head_sha=$head&per_page=100'));
   assert.ok(workflow.includes('STUDIO_STALE_QUEUED_CANCEL_REQUESTED='));
   // 오래된 게임 소스만으로는 대기 순서를 잃지 않는다. 실행기 버전 확인 실패도 보존한다.
   const replacement=workflow.slice(workflow.indexOf('current_capture_blob='),workflow.indexOf('done <<< "$stale_mare"'));
@@ -4783,7 +4794,13 @@ test('Mare goods/menu asset replacement requires verified Image uploads with ato
   assert.match(uploader,/MARE_SHARED_VFX_RECEIPT_INVALID/);
   assert.match(uploader,/receipt\.importedSourceHash !== sourceSha256/);
   assert.match(uploader,/MARE_SHARED_VFX_PERMISSION_PENDING/);
-  assert.ok(uploader.includes("|| /^Menu\\/vfx_(?:smoke|light)$/.test(k)) || v.usePermissionGranted === true"));
+  const liveRegistryFilter=uploader.match(/const lines = Object\.entries\(registry\.assets\)\.filter\(\(\[k, v\]\) =>\s*([\s\S]*?)\n\)\.sort\(\)\.map/);
+  assert.ok(liveRegistryFilter,'actual runtime asset table filter');
+  const permit=new Function('k','v','portAssetNames','return ('+liveRegistryFilter[1]+')');
+  for(const key of ['Menu/vfx_smoke','Menu/vfx_light']){
+    assert.equal(permit(key,{usePermissionGranted:false},new Set()),false,key);
+    assert.equal(permit(key,{usePermissionGranted:true},new Set()),true,key);
+  }
   assert.match(uploader,/current\?\.usePermissionGranted !== true/);
   assert.match(uploader,/expectedType === 'Model' && current\.sourceSha256 === previous\.sourceSha256/);
   assert.match(uploader,/if \(failures\.length && previousTypeAssets\.size\)/);
@@ -4868,8 +4885,9 @@ test('Mare 36 designed ships have source-verified registered models and seven-co
     assert.ok(audit.code.includes('ship:GetAttribute("MareShipV5Model")==expected'));
     // 실제 적응 품질 단계와 반대 단계의 원본까지 검증한다.
     assert.ok(audit.code.includes('local tier=Pose.visualTier()'));
-    assert.ok(audit.code.includes('local expected=if tier<=2 then mobile else full'));
+    assert.match(audit.code,/local expected=if tier<=2 then mobile else \(ships\.silhouetteModelName\(bp\.id,ids,naval,false\) or full\)/);
     assert.ok(audit.code.includes('local otherTier=if tier<=2 then 3 else 2'));
+    assert.match(audit.code,/local otherName=if otherTier<=2 then mobile else \(ships\.silhouetteModelName\(bp\.id,ids,naval,false\) or full\)/);
     assert.ok(audit.code.includes('PS.makeShip(folder,bp.id,pos,nil,otherTier,true)'));
     assert.ok(audit.code.includes('other:GetAttribute("MareShipV5Model")==otherName'));
     assert.ok(audit.code.includes('SHIP_EXACT_VARIANT_LENGTH:'));
@@ -5484,7 +5502,9 @@ test('Studio watchdog rotates existing independent checks without treating prior
   assert.ok(workflow.includes('qa-log/STOP'));
   assert.ok(workflow.includes('STUDIO_WATCHDOG_CURSOR_RESTORED'));
   assert.ok(workflow.indexOf('STUDIO_WATCHDOG_DISPATCHED_NEXT=$(((')>workflow.indexOf('gh workflow run devloop-studio.yml'));
-  assert.ok(workflow.includes('mare-essentia/docs/**'));
+  assert.ok(workflow.includes('roblox-games/mare-essentia/src/**'));
+  assert.ok(workflow.includes('roblox-games/mare-essentia/tools/devloop/studio-scripts/*.json'));
+  assert.ok(!workflow.includes('mare-essentia/docs/**'),'documentation-only changes must not enqueue runtime captures');
   assert.ok(workflow.includes('GUIDE) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-nextstep-top.json'));
   assert.ok(workflow.indexOf('STUDIO_WATCHDOG_ROTATION_NEXT')<workflow.indexOf('gh workflow run devloop-studio.yml'));
 });
