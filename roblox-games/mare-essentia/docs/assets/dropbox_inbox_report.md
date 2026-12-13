@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-13 17:48 UTC
+갱신: 2026-12-13 18:20 UTC
 
 ## 전체 대기·재검사
 
@@ -23,6 +23,17 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/geo_azores_high.png` | 후보 반입 |  |
+| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/geo_bahama_banks.png` | 후보 반입 |  |
+| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/finance_bill_exchange.png` | 후보 반입 |  |
+| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/finance_marine_insurance.png` | 후보 반입 |  |
+| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/food_sourdough.png` | 후보 반입 |  |
+| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/zoo_reindeer.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
+| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/zoo_arctic_fox.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
+| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/zoo_flamingo.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
+| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/zoo_albatross.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
+| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/zoo_hippo.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
+| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/zoo_bengal_tiger.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
 | 2026-12-13T17:48Z | `/Vibe2Transfer/inbox/CardArt/geo_aleutians.png` | 후보 반입 |  |
 | 2026-12-13T17:48Z | `/Vibe2Transfer/inbox/CardArt/geo_amazon_mouth.png` | 후보 반입 |  |
 | 2026-12-13T17:48Z | `/Vibe2Transfer/inbox/CardArt/geo_andes.png` | 후보 반입 |  |
@@ -92,14 +103,3 @@
 | 2026-12-13T09:41Z | `/Vibe2Transfer/inbox/CardArt/zoo_lagoon_birds.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T09:41Z | `/Vibe2Transfer/inbox/CardArt/zoo_mahi.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T09:41Z | `/Vibe2Transfer/inbox/CardArt/zoo_manatee.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T09:41Z | `/Vibe2Transfer/inbox/CardArt/zoo_metamorphosis.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T09:38Z | `/Vibe2Transfer/inbox/Naval/sea_brazil_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-13T09:38Z | `/Vibe2Transfer/inbox/Naval/sea_cape_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-13T09:38Z | `/Vibe2Transfer/inbox/Naval/sea_caribbean_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-13T09:38Z | `/Vibe2Transfer/inbox/Naval/sea_channel_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-13T09:38Z | `/Vibe2Transfer/inbox/Naval/sea_east_china_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-13T09:38Z | `/Vibe2Transfer/inbox/Naval/sea_gulf_mexico_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-13T09:38Z | `/Vibe2Transfer/inbox/Naval/sea_iberian_atlantic_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-13T09:38Z | `/Vibe2Transfer/inbox/Naval/sea_japan_sea_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-13T09:38Z | `/Vibe2Transfer/inbox/Naval/sea_malabar_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-13T09:38Z | `/Vibe2Transfer/inbox/Naval/sea_malacca_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
