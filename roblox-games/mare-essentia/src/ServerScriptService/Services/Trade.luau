@@ -460,9 +460,10 @@ return function(D: any, S: any)
 		state.coins += revenue
 		S.State.removeCargo(state, goodId, amount)
 		ctx.market:set(state.portId, goodId, mult)
-		if lim then S.Econ.give(state, state.portId, goodId, amount) end
+		local cases = if lim then S.Econ.give(state, state.portId, goodId, amount) else nil
 
 		local msgs = { string.format("%s %d개 판매 (+%d)%s", D.Ports.Goods[goodId].name, amount, revenue, if tariff > 0 then string.format(" · 관세 -%d", tariff) else "") }
+		for _, headline in ipairs(cases or {}) do table.insert(msgs, "도시 소식 · " .. headline) end
 		if fun then
 			for _, line in fun.lines do table.insert(msgs, line) end
 			local up = TF.commitSell(state, fun, profit, goodId, amount)
