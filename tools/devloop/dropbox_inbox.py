@@ -684,6 +684,14 @@ def export_produced_models(src, entries, registry):
     return mirrored
 
 
+def knowledge_zoology_ids():
+    """Use exact existing encyclopedia card IDs; do not approve by zoo_ prefix."""
+    path = os.path.join(GAME, "docs", "encyclopedia_articles_needed.csv")
+    with open(path, encoding="utf-8-sig", newline="") as handle:
+        return {row["card_id"] for row in csv.DictReader(handle)
+                if row["field"] == "Zoology" and re.fullmatch(r"[a-z0-9_]+", row["card_id"])}
+
+
 def main():
     dry = "--dry-run" in sys.argv
     local = next((sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == "--local"), None)
@@ -696,10 +704,10 @@ def main():
     os.makedirs(tmpdir, exist_ok=True)
     entries = src.list()
     mirrored = set()
-    registry = {}
+    zoology = knowledge_zoology_ids()
+    with open(os.path.join(GAME, "assets-registered.json"), encoding="utf-8") as handle:
+        registry = json.load(handle)["assets"]
     if not local and not dry:
-        with open(os.path.join(GAME, "assets-registered.json"), encoding="utf-8") as handle:
-            registry = json.load(handle)["assets"]
         try:
             mirrored = export_produced_models(src, entries, registry)
         except (OSError, RuntimeError, subprocess.SubprocessError) as err:
@@ -713,6 +721,8 @@ def main():
         if "/" not in rel or rel.startswith("_"):
             continue
         kind, fn = rel.split("/", 1)
+        stem = os.path.splitext(fn)[0]
+        zoo_key = "CardArt/" + stem if kind == "CardArt" and stem in zoology else None
         if kind in MODEL_KINDS and re.fullmatch(r"[a-z0-9][a-z0-9_\-]{1,60}(?:\.glb)?\.license\.json", fn):
             continue
         model = kind in MODEL_KINDS and fn.endswith(".glb") and NAME.fullmatch(fn)
@@ -741,6 +751,10 @@ def main():
             why = f"모르는 종류 폴더 '{kind}'"
         elif "/" in fn or not NAME.match(fn):
             why = "이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb)"
+        elif kind == "CardArt" and stem.startswith("zoo_") and not zoo_key:
+            why = "ZOOLOGY_UNKNOWN_CARD_ID"
+        elif zoo_key and not fn.endswith(".png"):
+            why = "ZOOLOGY_ORIGINAL_PNG_REQUIRED"
         elif kind in IMAGE_KINDS and not fn.endswith((".png", ".jpg", ".jpeg")):
             why = "그림 폴더에는 png/jpg 만"
         elif kind in MODEL_KINDS and not fn.endswith(".glb"):
@@ -759,6 +773,24 @@ def main():
         if result and not why:
             out_name, data = result
             digest = hashlib.sha256(data).hexdigest()
+            if zoo_key:
+                # check_image already validates the canonical 7:10 RGBA original with live alpha.
+                # A JPEG conversion must never stand in for a submitted animal PNG.
+                if out_name != fn or not data.startswith(b"\x89PNG\r\n\x1a\n") or data[24:26] != b"\x08\x06":
+                    why = "ZOOLOGY_ORIGINAL_RGBA_REQUIRED"
+                    rec.update(status="rejected", reason=why)
+                    rejected.append((path, why))
+                    state["files"][path] = rec
+                    continue
+                # New originals only. Preserve every existing file and registered/approved identity.
+                if (registry.get(zoo_key, {}).get("assetId") or zoo_key in approved_doc.get("approved", {})
+                        or any(os.path.lexists(os.path.join(GAME, "assets", "cardart", stem + ext))
+                               for ext in (".png", ".jpg", ".jpeg", ".png.license.json"))):
+                    rec.update(status="pending_zoology_replacement", file=out_name, sha256=digest,
+                               reason="ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED")
+                    state["files"][path] = rec
+                    log("DROPBOX_INBOX_ZOOLOGY_REPLACEMENT_HELD", zoo_key)
+                    continue
             if model:
                 registered = registry.get(kind + "/" + out_name[:-4], {})
                 if registered.get("assetId") and registered.get("usePermissionGranted") is True and registered.get("sourceSha256") == digest and blob_sha(data) in known:
@@ -971,7 +1003,11 @@ def main():
                     if os.path.exists(os.path.join(d, f)):
                         os.remove(os.path.join(d, f))
             continue
-        if kind == "CardArt":
+        if kind == "CardArt" and os.path.splitext(name)[0] in zoology:
+            # Staging proves exact bytes/format/rights, not subject or visual approval.
+            state["files"][path].update(status="pending_zoology_review", reason="ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED")
+            log("DROPBOX_INBOX_ZOOLOGY_REVIEW_PENDING", name, digest)
+        elif kind == "CardArt":
             approved_doc.setdefault("approved", {})["CardArt/" + os.path.splitext(name)[0]] = digest
         if src.move(path, path.replace(ROOT_FOLDER + "/", ROOT_FOLDER + "/_done/", 1)) and proof_path:
             src.move(proof_path, proof_path.replace(ROOT_FOLDER + "/", ROOT_FOLDER + "/_done/", 1))
@@ -983,7 +1019,8 @@ def main():
     report = os.path.join(GAME, "docs", "assets", "dropbox_inbox_report.md")
     lines = ["# 드롭박스 자동 인입 최근 결과", "", f"갱신: {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%M} UTC", ""]
     groups = {}
-    pending = {"pending_review", "pending_model_proof", "pending_batch_conflict", "recheck"}
+    pending = {"pending_review", "pending_model_proof", "pending_batch_conflict",
+               "pending_zoology_review", "pending_zoology_replacement", "recheck"}
     for rec in state["files"].values():
         status, kind = rec.get("status"), rec.get("kind")
         if status not in pending or kind not in IMAGE_KINDS | MODEL_KINDS:
@@ -997,7 +1034,7 @@ def main():
         lines += ["", "## 최근 인입 항목", ""]
     rows = sorted(state["files"].items(), key=lambda kv: kv[1].get("at", ""), reverse=True)[:80]
     lines += ["| 시각 | 파일 | 결과 | 이유 |", "|---|---|---|---|"]
-    labels = {"accepted": "후보 반입", "rejected": "거부", "pending_review": "검수 대기", "pending_model_proof": "모델 증빙·검수 대기", "pending_batch_conflict": "일괄 충돌 검수 대기", "already_approved": "동일 원본 보존", "recheck": "재검사"}
+    labels = {"accepted": "후보 반입", "rejected": "거부", "pending_review": "검수 대기", "pending_model_proof": "모델 증빙·검수 대기", "pending_batch_conflict": "일괄 충돌 검수 대기", "pending_zoology_review": "동물 원화 시각 검수 대기", "pending_zoology_replacement": "동물 원화 교체 보류", "already_approved": "동일 원본 보존", "recheck": "재검사"}
     for p, r in rows:
         lines.append(f"| {r.get('at','')} | `{p}` | {labels.get(r.get('status'), '미확인')} | {r.get('reason','')} |")
     # 내용 변화 없는 정기 회차는 기존 갱신 시각과 파일 바이트를 보존한다.
