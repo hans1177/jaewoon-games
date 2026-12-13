@@ -89,6 +89,12 @@ return function(D, S)
 			state.story[e.id]=nil
 			return false,"현장 기록을 다시 확인해 주세요."
 		end
+		-- Havana is an early scenario fallback, never a verified Veracruz archive visit.
+		if e.id=="npc_veracruz_clerk" and state.nationId=="new_spain" and state.portId=="veracruz"
+			and D.PortEras.isOpen("veracruz",S.State.year(state)) then
+			state.storySeen=state.storySeen or {}
+			state.storySeen["veracruz:independence_archive"]=true
+		end
 		if e.id=="lc_1" and state.story.lc_1==1 then state.stats.lostChartVersion=2 end
 		local related = D.Cards.ById[fx.cardId or e.loreCardId or ""]
 		if related then

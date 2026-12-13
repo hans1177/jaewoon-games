@@ -905,6 +905,14 @@ table.insert(Quests, { id="q_side_calicut_drain_1", name="뿌리까지 젖은 �
 table.insert(Quests, { id="q_side_calicut_drain_2", name="같은 비를 맞은 두 밭", routeName="비가 그친 뒤의 젖은 밭", leadSource="캘리컷 학자의 현장 메모", difficulty=2, kind="discover_card", portId="calicut", exploreSite="calicut_vasco", cardId="geo_monsoon", amount=1, strand="history", summary="캘리컷 해안에서 몬순을 확인하고 물이 오래 남은 이유를 비교", story="아미나는 위아래 밭이 같은 비를 맞았다고 한다. 캘리컷 해안에서 몬순 바람과 우기 기록을 확인하자. 비만 원인이라면 바람을 맞은 두 밭에서 왜 물이 빠지는 시각이 달랐을까?", result="계절풍은 비가 오는 때를 설명하지만 아래 밭만 젖은 것까지 설명하지 못한다. 해안 기록을 들고 돌아온 아미나가 옛 배수로가 짐길 아래로 이어졌던 걸 떠올렸다. 길을 넓히면서 돌로 막은 자리를 찾을 차례다.", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_calicut_drain_1" } :: Quest)
 table.insert(Quests, { id="q_side_calicut_drain_3", name="베지 않고 남겨 둔 나무", routeName="비가 그친 뒤의 젖은 밭", leadSource="캘리컷 학자의 현장 메모", difficulty=3, kind="discover_card", portId="calicut", exploreSite="calicut_pepper", cardId="bot_coconut", amount=1, strand="history", summary="후추밭에서 코코넛나무의 역할과 막힌 배수로를 확인", story="코코넛나무 아래로 이어진 젖은 자국을 따라간다. 덩굴이 나무에 기대 자라는 자리와 물이 고이기 시작하는 자리를 구분해 기록하자. 막힌 곳은 나무뿌리 쪽인지, 새 짐길을 받치는 돌 아래인지 확인해야 한다.", result="물은 새로 놓은 짐길의 돌턱에서 멈췄다. 밭 주인은 나무에 친 벌목 표시를 지우고, 일꾼들과 돌턱 옆으로 물이 빠질 틈을 냈다. 아미나는 빈 바구니를 어깨에 걸고 웃었다. 아직 익지 않았는데 팔라고 재촉하는 사람이 오늘은 없었다.", rewardCoins=300, rewardFame=12, rewardCareer="adventure", rewardXp=60, after="q_side_calicut_drain_2" } :: Quest)
 
+-- [베라크루스 역사 갈래] 내 저널 하나로 이어지며, 공용 세계에서 확인한 독립만 기록한다.
+table.insert(Quests, { id="q_new_spain_independence", name="베라크루스에서 온 청원", kind="independence_chain",
+	portId="veracruz", nation="new_spain", strand="history", amount=3,
+	summary="지역 기록을 살피고, 실제 현지 정세가 열리면 스페인과의 종속 관계를 끝낼 청원을 낸다.",
+	story="베라크루스의 서기는 오래된 지역 기록과 오늘 항구의 청원을 다른 서랍에 둔다. 무엇을 기억할지와 누가 항구를 다스릴지는 같은 질문이 아니다.",
+	result="세계 기록에서 베라크루스와 누에바에스파냐가 더 이상 스페인의 지배 아래 있지 않음을 확인했다.",
+	rewardCoins=0, rewardFame=0, rewardXp=0 } :: Quest)
+
 local ById: { [string]: Quest } = {}
 for _, q in Quests do
 	ById[q.id] = q

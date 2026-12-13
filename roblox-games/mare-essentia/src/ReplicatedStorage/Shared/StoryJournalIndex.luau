@@ -329,6 +329,46 @@ function J.collect(ctx,view)
 	end
 	historical(history.pending,true)
 	for _, event in history.chronicle or {} do if event.known then historical(event,false) end end
+
+	local case=view.quests and view.quests.newSpainIndependence
+	local q=ctx.Quests.ById.q_new_spain_independence
+	if case and q then
+		local port=normalPort(ctx,q.portId)
+		local clue=node(q.id..":archive",1,"서기의 서랍",port,if case.archive then "done" elseif case.here then "available" else "clue",
+			"베라크루스 서기의 지역 기록을 읽는다. 옛 유물 기록은 오늘의 정치적 동의를 대신하지 않는다.")
+		clue.goal="베라크루스 서기의 기록 확인"
+		local politicsText="현지 정세에 실제 변화가 있는지 살핀다."
+		local nextGoal="현지와 스페인의 정세 확인"
+		local stepPort=port
+		if case.archive then
+			if case.native then politicsText="청원을 내기 전에 이미 종속 관계가 끝났다는 사실을 세계 기록에서 확인했다."
+			elseif case.verified then
+				politicsText=if case.charter then "스페인 왕실이 두 도시의 요청을 심사해 독립을 인정했다." else "공용 세계에서 종속 관계가 끝났음을 확인했다."
+			elseif case.action=="petition" then
+				politicsText="현지의 실제 불안과 종주국의 약화가 확인됐다. 현지 청원을 공용 세계에서 심사한다."
+				nextGoal="현지의 청원 제출"
+			elseif case.comparisonOpen and not case.compared then
+				politicsText="베라크루스의 자료만으로 두 도시를 대신할 수 없다. 캄페체의 교역 이야기를 듣고 장부 내용을 대조한다."
+				nextGoal="캄페체에서 교역 기록 확인"
+				stepPort=normalPort(ctx,"campeche")
+			elseif case.compared and case.nextPort=="veracruz" then
+				politicsText="캄페체 자료를 대조했다. 두 기록을 베라크루스로 가져가 왕실의 현재 입장을 확인한다."
+				nextGoal="베라크루스로 돌아가 협상 조건 확인"
+			elseif case.action=="charter_petition" then
+				politicsText="두 도시의 자료와 현재 교역·통치 조건을 확인했다. 베라크루스에서 스페인 왕실에 자발적 인정을 요청할 수 있다."
+				nextGoal="협상을 통한 독립 인준 요청"
+			elseif case.politics=="pending" or case.charterStatus=="pending" then
+				politicsText="세계 기록을 확인 중이다. 다시 확인하기 전에는 어떤 독립도 확정되지 않는다."
+			elseif type(case.notes)=="table" and #case.notes>0 then politicsText=table.concat(case.notes," ") end
+		end
+		local petition=node(q.id..":petition",2,"두 도시의 청원",stepPort,if case.verified then "done" elseif case.archive then "active" else "clue",politicsText)
+		petition.goal=nextGoal
+		local record=node(q.id..":record",3,"독립의 기록",port,if case.done then "done" elseif case.verified then "active" else "clue",
+			if case.verified then (if case.native then "세계에서 이미 일어난 독립의 경위를 기록한다." elseif case.charter then "왕실이 협상을 통해 인정한 독립을 내 저널에 남긴다." else "공용 세계에서 확인한 독립을 내 저널에 남긴다.") else "세계 기록으로 확인하기 전에는 결과를 알 수 없다.")
+		record.goal="공용 세계의 결과를 내 저널에 기록"
+		clue.questId,petition.questId,record.questId=q.id,q.id,q.id
+		add({key="independence:"..q.id,id=q.id,name=q.name,region="new_world",category="history",nodes={clue,petition,record},teaser=q.story,openKind="independence"})
+	end
 	-- Some older local activities were only shown in an activity menu. Surface the same
 	-- live server quest in the journal once, without inventing quests or changing a state.
 	local indexed={}
