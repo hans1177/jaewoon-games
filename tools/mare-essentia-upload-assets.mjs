@@ -76,10 +76,12 @@ function isZoologyPng(bytes) {
 // [드롭박스 원화] 기존 승인 장부에 미등록 초상화·아이콘·동물 원화의 실제 로컬 시각 검수 결과만 기록한다.
 // 기존 번호, 기존 승인, 외부 전송, 원본 변경 및 즉시 업로드 금지.
 if (process.argv.includes('--dropbox-image-visual-review')) {
+  const probeZoo=process.argv.includes('--dropbox-zoology-review-needed');
+  const zooOnly=probeZoo || process.argv.includes('--dropbox-zoology-only');
   const policy=contentSafety.autonomousVibeReview;
   const model=String(process.env.VIBE2_VISION_MODEL||'').trim();
   const ownerApproved=process.env.VIBE2_LOCAL_AI_OWNER_APPROVED==='true';
-  if(policy?.enabled!==true || !ownerApproved || !model){
+  if(policy?.enabled!==true || !ownerApproved || (!probeZoo && !model)){
     console.log('MARE_DROPBOX_IMAGE_REVIEW_LOCAL_UNAVAILABLE',
       policy?.enabled!==true?'POLICY_DISABLED':!ownerApproved?'LOCAL_RUNTIME_NOT_AUTHORIZED':'VISION_MODEL_NOT_CONFIGURED');
     process.exit(0);
@@ -106,6 +108,7 @@ if (process.argv.includes('--dropbox-image-visual-review')) {
   for(const [remote,row] of Object.entries(ledger).sort(([a],[b])=>a.localeCompare(b))){
     if(attempted>=6)break;
     const zoo = isZoologyPending(remote,row,zoology);
+    if(zooOnly && !zoo)continue;
     const kind=zoo?['CardArt','cardart']:kinds[row.kind];
     if(!kind||(!zoo&&row.status!=='accepted')||!/^([a-z0-9_-]+)\.png$/.test(row.file||'')||
        remote!=='/Vibe2Transfer/inbox/'+row.kind+'/'+row.file)continue;
@@ -133,6 +136,11 @@ if (process.argv.includes('--dropbox-image-visual-review')) {
     }catch{
       console.log('MARE_DROPBOX_IMAGE_SOURCE_UNVERIFIED',key);
       continue;
+    }
+    if(probeZoo){
+      // Reached only after canonical key, source, rights, duplicate and byte checks.
+      console.log('MARE_DROPBOX_ZOOLOGY_REVIEW_NEEDED=yes');
+      process.exit(0);
     }
     attempted++;
     const target=brief.split('\n').find(line=>line.includes('`'+name+'`'))||name;
@@ -169,6 +177,7 @@ if (process.argv.includes('--dropbox-image-visual-review')) {
       break;
     }
   }
+  if(probeZoo)process.exit(0);
   if(changed){
     doc.dropboxVisualReviews=reviews;
     await fs.writeFile(manifest,JSON.stringify(doc,null,2)+'\n');
