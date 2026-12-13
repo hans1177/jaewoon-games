@@ -1121,13 +1121,16 @@ function outfitSlots(m)
 		if asset:find("boot", 1, true) or asset:find("shoe", 1, true) then
 			return if (mount or ""):sub(1,4) == "Left" then "leftShoe" elseif (mount or ""):sub(1,5) == "Right" then "rightShoe" else "shoe"
 		end
-		if asset:sub(1,5) == "hair_" and not asset:find("beard",1,true) then return "hair" end
+		if asset:sub(1,5) == "hair_" then
+			if asset:find("beard", 1, true) or asset == "hair_mustache" or asset == "hair_goatee" then return "beard" end
+			return "hair"
+		end
 		if asset:sub(1,13) == "regional_hair" then return "hair" end
 		if asset:find("hat", 1, true) or asset:find("bonnet", 1, true) or asset:find("headwear", 1, true)
 			or asset:find("turban", 1, true) or asset:find("hood", 1, true) or asset:find("helmet", 1, true)
 			or asset:find("cap_", 1, true) or asset:find("crown", 1, true)
 			or asset:find("sailor_headband", 1, true) then return "headwear" end
-		if asset:sub(1,4) == "acc_" or asset:sub(1,4) == "cc0_" or asset:find("beard", 1, true) then return "accessory" end
+		if asset:sub(1,4) == "acc_" or asset:sub(1,4) == "cc0_" then return "accessory" end
 		if asset:sub(1,7) == "outfit_" or asset:sub(1,14) == "regional_upper" or asset:find("peasant_",1,true)
 			or asset:find("ranger_",1,true) then return "garment" end
 		return nil
@@ -1152,6 +1155,7 @@ function outfitSlots(m)
 		return worn and hasExterior(worn)
 	end
 	if visibleNamed("NpcVisibleHairMesh","Head") then slots.hair = "registered" end
+	if visibleNamed("NpcVisibleBeardMesh","Head") then slots.beard = "registered" end
 	for failure in tostring(m:GetAttribute("OutfitMissing") or ""):gmatch("[^,]+") do
 		local asset = failure:match("^([^:]+):") or ""
 		local class = group(asset)
@@ -1165,7 +1169,7 @@ end
 -- Freeze one roster for all pages. Stable sorted keys and byte limits are shared with the same-round motion results.
 local portOutfitCache = setmetatable({}, {__mode="k"})
 local portJobMotion = setmetatable({}, {__mode="k"})
-local outfitColumns = {"garment","hair","headwear","accessory","leftShoe","rightShoe"}
+local outfitColumns = {"garment","hair","headwear","accessory","leftShoe","rightShoe","beard"}
 local function outfitKey(m, f)
 	return table.concat({
 		tostring(m:GetAttribute("Job") or m:GetAttribute("AppearanceProfession") or "unspecified"),
