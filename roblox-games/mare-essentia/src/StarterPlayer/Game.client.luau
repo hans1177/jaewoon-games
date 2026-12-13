@@ -4217,6 +4217,19 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 	H.companionStoryCue=nil
 	win.mount(layer, {
 		initialJournalFocus=journalFocus,
+		journalActivity=function(id)
+			return H.journalActivityFor(id)
+		end,
+		onOpenJournalActivity=function(id)
+			if busy or inField or H.sceneBusy then return end
+			local label,mode=H.journalActivityFor(id)
+			if not label then return end
+			local tab=({explore="explore",naval="battle",fleet="war",cards="gwent"})[mode]
+			if not tab then return end
+			if mode=="explore" then H.exploreSiteId=nil end
+			close()
+			openTab(tab,nil,nil,if mode=="naval" then "sortie" else nil,true)
+		end,
 		companionMotion=crewCue, companionArt=function(id) return H.portraitFor({key="comp:"..id},true) end,
 		CB = cb, BC = bc, Ports = PortData, Quests = quests, Bosses = require(Shared:WaitForChild("Bosses")),
 		AssetIds=AssetIds,initialRegion=region,initialNode=node,initialTab=tab,initialQuest=questId,
@@ -8889,6 +8902,35 @@ function RENDERERS.harbor()
 		add(function()
 			return mkLabel(content, table.concat(h.sim.nation.lines, "\n"), 15, COLORS.text, true)
 		end)
+	end
+	-- [도시 생산 병목] 교역소의 정상 판매만 기존 도시 실물 재고에 반영한다.
+	local bottlenecks = h.sim and h.sim.infrastructureBottlenecks
+	if bottlenecks and #bottlenecks > 0 then
+		add(function() return mkHeader(content, "도시 시설 · 필요한 물자") end)
+		for _, needs in ipairs(bottlenecks) do
+			add(function()
+				local description
+				if needs.status == "short" then
+					description = string.format("%s %d개 부족", needs.good, needs.need)
+					if needs.coverage then description ..= string.format(" · 창고 보급률 %d%%", needs.coverage) end
+					description ..= if needs.canSell then "\n교역소에서 판매하면 도시 재고에 반영돼요." else "\n현재 정식 판매 불가"
+				elseif needs.status == "partial" then
+					description = string.format("목재 일부 확보 · 추가 %s %d개 필요 · 보급률 %d%%", needs.good, needs.need, needs.coverage)
+				elseif needs.id == "warehouse" then
+					description = if needs.status == "completed" then "현재 필요한 창고 규모 확보"
+						else string.format("목재 확보 · 국고 예산으로 확장 (보급률 %d%%)", needs.coverage)
+				else
+					description = if needs.status == "completed" then "도시가 건선거 기술 채택 완료"
+						else "목재 확보 · 도시에서 기술 채택 가능"
+				end
+				local actions = if needs.canSell then { { text = "교역소", color = COLORS.gold,
+					onClick = function() openTab("trade") end } } else {}
+				local row = mkRow(content, needs.name, description, actions, if needs.status == "short" then 90 else 64)
+				row.Name = "PortInfrastructureNeed"
+				row:SetAttribute("NeedId", needs.id)
+				return row
+			end)
+		end
 	end
 	-- [항구별 특산 산업] 실물경제 시뮬의 품목별 생산·재고·가격·기술 발전을 표시한다.
 	if h.sim and h.sim.specialties and #h.sim.specialties > 0 then
@@ -14011,7 +14053,17 @@ function H.addCompanionStoryBreadcrumb()
 	},70) end)
 end
 
--- The journal owns the full story. Activity tabs consume the server's playable local rows.
+-- Current-port activity shortcuts share the journal's quest identity and progress.
+function H.journalActivityFor(id)
+	if type(id)~="string" or not view then return nil end
+	for _,pair in {{"explore","지상 탐험 열기"},{"naval","해상전 열기"},{"fleet","함대전 열기"},{"cards","카드전 열기"}} do
+		for _,row in (view.portStoryActions and view.portStoryActions[pair[1]]) or {} do
+			if row.id==id then return pair[2],pair[1] end
+		end
+	end
+	return nil
+end
+
 function H.renderLocalStoryActions(mode)
 	local rows = view.portStoryActions and view.portStoryActions[mode]
 	if not rows or #rows == 0 then return end
@@ -14020,11 +14072,22 @@ function H.renderLocalStoryActions(mode)
 		fleet = {"전장으로","war"}, cards = {"대결 시작","gwent"},
 	})[mode]
 	if not spec then return end
-	add(function() return mkHeader(content, "이야기 진행") end)
-	for _, row in rows do
+	local portId=view.player.portId
+	local progress={}
+	for _,list in {view.quests and view.quests.available or {},view.quests and view.quests.active or {}} do
+		for _,q in list do progress[q.id]=q end
+	end
+	add(function() return mkHeader(content, "이 항구에서 진행 가능한 퀘스트") end)
+	for _,row in rows do
 		add(function()
-			local line = mkRow(content, row.name, "", {{text=spec[1],color=COLORS.gold,onClick=function()
-				if busy or inField or H.sceneBusy then return end
+			local q=progress[row.id]
+			local status=if row.active then "진행 중" else "새로 열림"
+			if q and type(q.progress)=="number" and type(q.amount)=="number" and q.amount>0 then
+				status ..= string.format(" · %d / %d",q.progress,q.amount)
+			end
+			local line = mkRow(content, row.name, status, {{text=spec[1],color=COLORS.gold,onClick=function()
+				-- Recheck the same port and exact ID after asynchronous UI refreshes.
+				if busy or inField or H.sceneBusy or view.player.portId~=portId then return end
 				local current
 				for _, nextRow in (view.portStoryActions and view.portStoryActions[mode]) or {} do
 					if nextRow.id==row.id then current=nextRow; break end
@@ -17206,17 +17269,32 @@ do
 			if starterOffer and core[starterOffer.id] and localStoryOffer then break end
 		end
 		if not questId and captain and not H.tutorialHidden and (captain.step ~= "done" or (not sailed and not starterOffer and not hasStarter and not localStoryOffer and #active == 0)) then
-			if captain.step == "name" then return { text = "상인 길드 서기에게 이름 올리기", why = "선장 등록을 해야 교역을 할 수 있어", tab = "trade" } end
-			if captain.step == "companion" then return { text = "주점에서 첫 동료 맞이하기", why = "혼자서는 배를 몰 수 없어", tab = "board" } end
-			if captain.step ~= "done" then return { text = "떠돌이 화가에게 초상 받기", why = "선장 증명서에 쓸 초상이 필요해", tab = "status" } end
+			if captain.step == "name" then
+				return { text = "길드 서기에게 선장 이름 등록하기", why = "이름을 적고 ‘장부에 올린다’를 눌러.", tab = "trade", introStage = "name" }
+			end
+			if captain.step == "companion" then
+				local who = captain.companion
+				return { text = "주점에서 첫 동료 만나기",
+					why = if not who then "첫 동료를 주점에서 확인해." elseif who.full then "빈자리가 없다면 ‘주점에서 나중에 만나기’를 눌러." else "동료의 이야기를 읽고 ‘함께 가자’를 눌러.",
+					tab = "board", introStage = if who then "companion" else nil }
+			end
+			if captain.step == "portrait" then
+				return { text = "떠돌이 화가에게 초상 받기", why = "그림을 골라 ‘이 얼굴로 그려 주세요’를 눌러. 준비된 그림이 없다면 ‘초상화 없이 계속’이 보여.", tab = "status", introStage = "portrait" }
+			end
 			if (ship.cargoUsed or 0) == 0 then return { text = "교역소에서 이 항구 특산품 사기", why = "싸게 사서 다른 항구에 비싸게 파는 게 돈 버는 첫걸음", tab = "trade" } end
 			return { text = "항만청에서 다른 항구로 출항하기", why = "산 물건은 다른 항구에서 비싸게 팔려", tab = "route" }
+		end
+		-- 이야기 진행 장소는 항상 기존 내 저널. 실제 전투·탐험의 시작 버튼은 별도 기능에 둔다.
+		local function journalStep(q, completed, detail)
+			return { text = if not q then "내 저널에서 열린 이야기 확인" elseif completed then "내 저널에서 완료 기록 확인 · " .. q.name else "내 저널에서 이어갈 이야기 확인 · " .. q.name,
+				tab = "quest", storyJournal = true, quest = q,
+				why = if completed then "보상과 기록은 내 저널에서 확인해." else detail or (q and q.summary),
+				progress = q and string.format("진행 %d/%d", math.min(q.progress or 0, q.amount or 0), q.amount or 0) or nil }
 		end
 		-- [통합 길잡이] 완료 보상과 실제 정비 조건을 먼저 확인한다.
 		for _, q in active do
 			if (not questId or q.id == questId) and (q.progress or 0) >= (q.amount or math.huge) then
-				local reward = if (q.rewardCoins or 0) > 0 then " · " .. tostring(q.rewardCoins) .. "코인" else ""
-				return { text = "의뢰 보상 받기 · " .. q.name, tab = "quest", quest = q, progress = "완료 조건 충족" .. reward }
+				return journalStep(q, true)
 			end
 		end
 		local yard = view.shipyard or {}
@@ -17238,9 +17316,7 @@ do
 				if pick and core[pick.id] then break end
 			end
 			if (not pick or (not core[pick.id] and starterOffer and core[starterOffer.id])) and starterOffer and not H.tutorialHidden and #active < 5 then
-				local target = starterOffer.starterGiver
-				if target == "diplomacy" and table.find(view.facilities or {}, "palace") then target = "harbor" end
-				return { text=(starterOffer.speaker or "담당자").." · 열린 입문 이야기",why=starterOffer.summary,tab=target }
+				return journalStep(starterOffer, false)
 			end
 			if not pick then
 				for _, q in active do
@@ -17248,21 +17324,7 @@ do
 				end
 			end
 			pick = pick or active[1]
-			if not pick and localStoryOffer then
-				local quest = localStoryOffer
-				local why = quest.summary or ""
-				if (quest.rewardCoins or 0) > 0 then why ..= " · " .. tostring(quest.rewardCoins) .. "코인" end
-				-- 기존 일지의 지상/해상/자동 목표 분류와 주점 메뉴를 쓴다. 여기서 수락·완료시키지 않는다.
-				if quest.exploreSite then
-					return { text = "이 항구의 탐험 의뢰 · " .. quest.name, why = why, tab = "quest", page = "field" }
-				elseif quest.kind == "war_clear" or quest.kind == "win" then
-					return { text = "이 항구의 해상 의뢰 · " .. quest.name, why = why, tab = "quest", page = "sea" }
-				elseif quest.auto then
-					return { text = "이 항구의 이야기 · " .. quest.name, why = why, tab = "quest", page = "auto" }
-				else
-					return { text = "이 항구의 이야기 · " .. quest.name, why = why, tab = "board" }
-				end
-			end
+			if not pick and localStoryOffer then return journalStep(localStoryOffer, false) end
 		end
 		-- [지식 순환 길잡이] 서버 판정과 실제 의뢰 대상만 사용한다.
 		local knowledgeStep
@@ -17421,7 +17483,7 @@ do
 			local done = (pick.progress or 0) >= (pick.amount or math.huge)
 			local progress = string.format("진행 %d/%d", math.min(pick.progress or 0, pick.amount or 0), pick.amount or 0)
 			-- 납품 진행도는 이미 넘긴 수량이며 전체 화물 또는 현재 보유량과 다르다.
-			if done then return { text = "의뢰 보상 받기 · " .. tostring(pick.name or ""), why = why, tab = "quest", quest = pick, progress = progress } end
+			if done then return journalStep(pick, true) end
 			step = { text = tostring(pick.summary or pick.name or "의뢰 진행하기"), why = why, tab = pick.starterTab or KIND_TAB[pick.kind] or "quest", quest = pick, progress = progress, page = pick.starterPage }
 			if pick.id == "intro_tavern_2" then
 				step.text = "선내 배치창 열기"
@@ -17682,11 +17744,16 @@ do
 				end
 			end
 			end
+			if pick then return journalStep(pick, false, step.block or step.why) end
+			if step.tab == "battle" or step.tab == "war" or step.tab == "explore" or step.tab == "gwent" then return journalStep(nil, false) end
 			return step
 		end
 		local counsel = view.counsel and view.counsel[1]
-		if counsel and counsel.tab then return { text = tostring(counsel.text), tab = counsel.tab, page = if counsel.id == "g_scholar_mail" then "mail" else nil } end
-		return { text = "주점에서 열린 이야기 보기", why = "의뢰가 다음 이야기와 돈벌이를 이어 줘", tab = "board" }
+		if counsel and counsel.tab == "quest" then return journalStep(nil, false, tostring(counsel.text)) end
+		if counsel and counsel.tab and counsel.tab ~= "battle" and counsel.tab ~= "war" and counsel.tab ~= "explore" and counsel.tab ~= "gwent" then
+			return { text = tostring(counsel.text), tab = counsel.tab, page = if counsel.id == "g_scholar_mail" then "mail" else nil }
+		end
+		return journalStep(nil, false)
 	end
 
 	-- 3D 항구 건물 표시: 금빛 테두리 + '여기' 화살표(부품 도형 대신 UI 표시만)
@@ -27392,7 +27459,17 @@ renderTitle = function()
 	-- ① 나라
 	local chooseNation = H.titleOriginReady ~= true
 	local confirming = not chooseNation and (H.titleFirstConfirm or H.titleConfirmRestart)
+	-- 길잡이 문구와 실제 고정 버튼이 같은 다음 행동을 가리키게 한다.
+	local primaryCaption = if chooseNation then "다음 · 집안 선택"
+		elseif view and H.titleConfirmRestart then "기존 기록 교체 · 출항 확인"
+		elseif H.titleFirstConfirm then "출항하기" else "다음 · 출항 확인"
 	local stepTitle = tLabel(titleScroll, if chooseNation then "① 국가 선택" elseif H.titleFirstConfirm or H.titleConfirmRestart then "출항 확인" else "집안 선택", 22, INK, true, nxt())
+	local guideText = if chooseNation then "국가 카드를 누르면 집안 선택으로 넘어가요. 현재 국가라면 ‘" .. primaryCaption .. "’을 누르세요."
+		elseif view and H.titleConfirmRestart then "기존 항해를 바꿀 때만 ‘" .. primaryCaption .. "’을 누르세요."
+		elseif confirming then "시작 항구를 확인하고 ‘" .. primaryCaption .. "’를 누르세요. 항구 이야기가 열리면 ‘항해를 시작한다’를 누르세요."
+		else "집안 특성을 비교해 고른 뒤 ‘" .. primaryCaption .. "’을 누르세요."
+	local voyageGuide = tLabel(titleScroll, guideText, 15, INK_SOFT, false, nxt())
+	voyageGuide.Name = "TitleVoyageGuide"
 	if not chooseNation then
 		local back = mkButton(titleScroll, if H.titleFirstConfirm or H.titleConfirmRestart then "‹ 집안 선택" else "‹ 국가 다시 선택",
 			COLORS.paper, UDim2.new(1, 0, 0, 44), function()
@@ -27794,10 +27871,7 @@ renderTitle = function()
 	selectedSummary.TextWrapped = false
 	selectedSummary.TextTruncate = Enum.TextTruncate.AtEnd
 	selectedSummary.ZIndex = 15
-	local go = mkButton(footer,
-		if chooseNation then "다음 · 집안 선택"
-			elseif view and H.titleConfirmRestart then "기존 기록 교체 · 출항 확인"
-			elseif H.titleFirstConfirm then "출항하기" else "다음 · 출항 확인",
+	local go = mkButton(footer, primaryCaption,
 		if view and H.titleConfirmRestart then COLORS.red else COLORS.gold,
 		UDim2.new(1, -16, 0, 48), function()
 			if chooseNation then
@@ -29193,6 +29267,10 @@ end
 -- 길잡이는 목적지만 아니라 다음에 열릴 조작 화면을 버튼에 표시한다.
 function H.guideActionLabel(step)
 	local tab, quest = step.tab, step.quest
+	if step.introStage == "name" then return "이름 등록 창 열기" end
+	if step.introStage == "companion" then return "첫 동료 만남 열기" end
+	if step.introStage == "portrait" then return "초상화 선택 창 열기" end
+	if step.storyJournal then return "내 저널 열기" end
 	if quest then
 		if (quest.progress or 0) >= (quest.amount or math.huge) then return "보상 화면 열기" end
 		if quest.id == "intro_tavern_2" then return "선내 배치창 열기" end
@@ -29210,6 +29288,15 @@ end
 function H.openGuideDestination(tab, step)
 	H.hideBubble()
 	menuToggle.Visible = false
+	-- 첫 항구의 길잡이는 기존 현재 단계 대화만 표출한다. 클릭만으로 응답·수락·저장을 하지 않는다.
+	if step and step.introStage then
+		if H.reopenIntroGuide then H.reopenIntroGuide(step.introStage) end
+		return
+	end
+	if step and step.storyJournal then
+		H.openCardAcquisition(nil, nil, "quests", nil, nil, nil, true, nil, nil, nil, nil, { questId = step.quest and step.quest.id })
+		return
+	end
 	if tab == "scholar" and step and step.knowledgeCardId then
 		for _, card in (view and view.codex and view.codex.cards) or {} do
 			if card.id == step.knowledgeCardId and not card.found then
@@ -30525,6 +30612,15 @@ end
 					return r and r.ok, r and r.message
 				end)
 		end
+	end
+
+	-- 기존 첫 항구 대화를 직접 다시 연다. 자동 원격 호출이 있는 동료 부재 경로는 버튼으로 실행하지 않는다.
+	function H.reopenIntroGuide(step)
+		local c = view and view.captain
+		if not c or c.step ~= step or dlg or newGameMode or H.titleMenuOpen or H.openingPending or sceneHold then return false end
+		if step ~= "name" and step ~= "portrait" and not (step == "companion" and c.companion) then return false end
+		runStep(step)
+		return dlg ~= nil
 	end
 
 	-- 오프닝 이벤트 장면: 시작 항구에 닿자마자 3인칭 서술로 이야기를 열고, 곧바로 이름·동료·초상 안내로 이어진다

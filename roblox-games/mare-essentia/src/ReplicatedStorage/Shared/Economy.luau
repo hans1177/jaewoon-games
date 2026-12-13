@@ -384,14 +384,26 @@ function E.jobsCap(t)
 	return j
 end
 
+-- 기존 곡물 생산지 가운데 시장에 목재 재고가 있는 도시의 창고 확장만 목재를 사용한다.
+-- 시설은 연속 개수로 계산하므로 그날 완성한 분량의 목재만 빠진다.
+local WAREHOUSE_TIMBER = 1 -- 시설 경제 단위당 목재 1
+local function warehouseUsesTimber(t)
+	return (t.produces.rice or t.produces.maize) and t.stock ~= nil and t.stock.timber ~= nil
+end
+
 -- 하루 건설: 예산 안에서 모자란 시설부터(주거→생산→서비스) 짓고, 남아도는 시설은 서서히 방치된다.
 function E.stepBuildings(t, budget)
 	local tg = E.buildingTargets(t)
 	local spent = 0
+	local warehouseTimber = warehouseUsesTimber(t)
 	for _, b in ipairs(E.BUILDINGS) do
 		local have, want = t.bld[b.id], tg[b.id] or 0
 		if have < want then
 			local n = math.min(want - have, math.max(0, budget - spent) / b.cost, math.max(0.05, want * 0.01))
+			if b.id == "warehouse" and warehouseTimber then
+				n = math.min(n, math.max(0, t.stock.timber) / WAREHOUSE_TIMBER)
+				if n > 0 then t.stock.timber = math.max(0, t.stock.timber - n * WAREHOUSE_TIMBER) end
+			end
 			if n > 0 then t.bld[b.id] = have + n; spent += n * b.cost end
 		elseif have > want * 1.25 + 0.5 then
 			t.bld[b.id] = have - have * 0.002
@@ -975,8 +987,8 @@ function E.restoreWorld(snap)
 		for _, h in ipairs(E.History) do if snap.fired[h.id] == true then w.fired[h.id] = true end end
 	end
 	-- 국가 시뮬 복원 (이전 스냅샷에는 없으므로 새로 시작한 상태로 이어간다)
-	if type(snap.nations) == "table" then
-		Nations.restore(w, snap.nations)
+	if not (type(snap.nations) == "table" and Nations.restore(w, snap.nations, snap.towns)) then
+		Nations.seedTradeCharts(w, snap.towns)
 	end
 	if w.nations then w.nations.day = w.day end
 	if type(snap.shocks) == "table" then
@@ -1153,5 +1165,37 @@ end
 -- 실제 거래: 산 만큼 마을 재고가 줄고, 판 만큼 늘어난다 (가격은 다음 시뮬 날에 반응).
 function E.tradeTake(t, g, n) if t.stock[g] then t.stock[g] = math.max(0, t.stock[g] - n) end end
 function E.tradeGive(t, g, n) if t.stock[g] then t.stock[g] += n end end
+
+-- 기존 도시 재고·단계·기술·건설표에서만 상태를 읽는다. 별도의 의뢰나 완료 저장은 없다.
+function E.infrastructureBottlenecks(t)
+	local rows = {}
+	local timber = t.stock.timber
+	if timber == nil then return rows end
+	local node = E.CIVIL_TECH_BY_ID.dry_dock
+	if t.shipyard and not t.produces.timber then
+		local status = E.technologyStatus(t, node)
+		local progress = if status == "adopted" then "completed"
+			elseif status == "ready" then "supplied"
+			elseif status == "resource" and t.treasury >= node.cost then "short" else nil
+		if progress then
+			table.insert(rows, { id = node.id, name = node.name, goodId = node.resource, good = Data.Goods[node.resource].name,
+				status = progress, need = if progress == "short" then math.max(1, math.ceil(1 - timber)) else 0 })
+		end
+	end
+	if warehouseUsesTimber(t) then
+		local want = E.buildingTargets(t).warehouse or 0
+		local have = t.bld.warehouse or 0
+		if want > 0 then
+			local gap = math.max(0, want - have)
+			local missing = math.max(0, gap * WAREHOUSE_TIMBER - math.max(0, timber))
+			local progress = if gap <= 1e-6 then "completed" elseif timber <= 0 then "short"
+				elseif missing > 1e-6 then "partial" else "supplied"
+			table.insert(rows, { id = "warehouse", name = "곡물 창고", goodId = "timber", good = Data.Goods.timber.name,
+				status = progress, need = if missing > 1e-6 then math.ceil(missing) else 0,
+				coverage = math.floor(math.clamp(have / want, 0, 1) * 100) })
+		end
+	end
+	return rows
+end
 
 return E
