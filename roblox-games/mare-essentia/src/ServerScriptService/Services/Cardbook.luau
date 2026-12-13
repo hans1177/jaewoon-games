@@ -178,7 +178,7 @@ return function(D, S)
 		local offer = r[source]
 		if not offer or offer.token ~= p.token or offer.faction ~= book.faction
 			or not table.find(offer.ids, p.id) then return false, "이미 처리되었거나 다른 카드 선택이에요" end
-		if not CB.routineEligible(book, p.id) then return false, "이 카드의 보유 한도에 도달했어요. 다른 후보를 골라 주세요" end
+		if not CB.routineEligible(book, p.id, source) then return false, "이 카드의 보유 한도에 도달했어요. 다른 후보를 골라 주세요" end
 		if not CB.grant(book, p.id, 1) then return false, "이 카드는 받을 수 없어요" end
 		book.lastGranted, r[source] = p.id, nil
 		if source == "practice" then
