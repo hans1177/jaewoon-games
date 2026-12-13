@@ -567,7 +567,7 @@ return function(D, S)
 				state.stats.knowledgeChestTaken=taken
 				state.stats.storyBattleRewards=state.stats.storyBattleRewards or {}
 				state.stats.storyBattleRewards[source]={region=collectionRegion,tier=collectionTier,ids=ids}
-				taken[source]=true
+				taken[source]=table.clone(progress.ids)
 			end
 		end
 		local rewards=state.stats.storyBattleRewards

@@ -74,8 +74,12 @@ function M.collectionFaction(D,state)
 	return if faction~="lost" and D.BoardingCards.Factions[faction] then faction else "neutral"
 end
 function M.collectionProgress(D,state)
-	local found={}
+	local found,used={},{}
+	for _,receipt in state.stats.knowledgeChestTaken or {} do
+		if type(receipt)=="table" then for _,id in receipt do used[id]=true end end
+	end
 	for id,owned in state.discovered do
+		if used[id] then continue end
 		local card=owned==true and D.Cards.ById[id]
 		if not card or card.field=="Lost" or card.field=="Military" or id=="relic_lostchart" then continue end
 		local origin=state.cardOrigins and state.cardOrigins[id]
@@ -102,7 +106,7 @@ end
 function M.spec(D,state,source,legacy,recovery)
 	local collectionTier=M.collectionTier(source)
 	if collectionTier then
-		if legacy==nil and state.stats.knowledgeChestTaken and state.stats.knowledgeChestTaken[source]==true then
+		if legacy==nil and state.stats.knowledgeChestTaken and state.stats.knowledgeChestTaken[source]~=nil then
 			return M.collectionFaction(D,state),collectionTier
 		end
 		return nil

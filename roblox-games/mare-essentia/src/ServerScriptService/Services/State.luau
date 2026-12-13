@@ -1109,7 +1109,17 @@ return function(D)
 			local restore:any=s.stats
 			restore.knowledgeChestTaken={}
 			for key,value in saved.stats.knowledgeChestTaken do
-				if value==true and D.Quests.BattleChest.collectionTier(key) then restore.knowledgeChestTaken[key]=true end
+				if D.Quests.BattleChest.collectionTier(key) then
+					if value==true then restore.knowledgeChestTaken[key]=true
+					elseif type(value)=="table" then
+						local used={}
+						for _,id in value do
+							if #used>=5 then break end
+							if type(id)=="string" and D.Cards.ById[id] and s.discovered[id] and not table.find(used,id) then table.insert(used,id) end
+						end
+						restore.knowledgeChestTaken[key]=used
+					end
+				end
 			end
 		end
 		if type(saved.stats)=="table" and type(saved.stats.storyBattleRewards)=="table" then

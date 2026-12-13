@@ -1165,12 +1165,12 @@ function Window.mount(root: any, ctx: any)
 				local row=block(contents,"KnowledgeCollectionGrade_"..tier,UDim2.new(),UDim2.new(1,-5,0,68),PANEL)
 				row.LayoutOrder=tier
 				local item=(ledger.progress or {})[key]
-				local count=math.min(item and item.count or 0,5)
 				local pending=(view.cardAcquisition.battleChests or {})[key]
 				local taken=(ledger.taken or {})[key]
+				local count=if taken then 5 else math.min(item and item.count or 0,5)
 				label(row,name.." 상자 · "..count.."/5",UDim2.fromOffset(8,3),UDim2.new(1,-115,0,26),16,true)
 				local names={}
-				for _,id in item and item.ids or {} do
+				for _,id in (if type(taken)=="table" then taken else item and item.ids or {}) do
 					local def=ctx.knowledgeDef(id)
 					if def then table.insert(names,def.name) end
 				end
