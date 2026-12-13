@@ -1,0 +1,648 @@
+{
+ "sourceRevision": "76dfdad1b5223cedb1e555df776a536af7c04e37",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "VILLAGER_TRACKED_CAMERA_READY\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "built true nil\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "villager=1 pick=-660, 3.3717029094696045, 4.5\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:body\ntext"
+  },
+  {
+   "step": 7,
+   "capture": "vil_1_0",
+   "files": 1
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "VILLAGER_FACE_DIAGNOSTIC profile=citizen_worker_female hair=hair_buns accessory=acc_europe_bonnet faceMode=classic_decal decal=rbxasset://textures/face.png headTexture=https://assetdelivery.roblox.com/v1/asset/?id=111092388570647 surface=false headTorsoDot=0.975 headSlots=R15Asset_acc_europe_bonnet_Head,R15Asset_hair_buns_Head garmentSlots=R15Asset_outfit_apron_LowerTorso,R15Asset_outfit_belt_LowerTorso,R15Asset_outfit_boot_LeftLowerLeg,R15Asset_outfit_boot_RightLowerLeg,R15Asset_outfit_cuff_LeftLowerArm,R15Asset_outfit_cuff_RightLowerArm missing=outfit_brick_vest_female:pending,female_peasant_arms:not_loaded,female_peasant_legs:not_loaded,regional_hair_brick:pending,regional_upper_brick:pending\nVILLAGER_NATIVE_OUTFIT_TOPOLOGY male_peasant_arms@118468524438785=not_loaded;female_peasant_arms@119141427587574=not_loaded\ntext"
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 11,
+   "capture": "vil_1_1",
+   "files": 1
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "VILLAGER_FACE_DECAL_ISOLATED\ntext"
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 15,
+   "capture": "vil_1_decal_off",
+   "files": 1
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "VILLAGER_FACE_DECAL_RESTORED\ntext"
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "VILLAGER_HAIR_ONLY_ISOLATED:4\ntext"
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 20,
+   "capture": "vil_1_hair_only",
+   "files": 1
+  },
+  {
+   "step": 21,
+   "ctx": "Client",
+   "out": "VILLAGER_ISOLATION_RESTORED\ntext"
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "VILLAGER_HEAD_ONLY_ISOLATED:5\ntext"
+  },
+  {
+   "step": 24,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 25,
+   "capture": "vil_1_head_only",
+   "files": 1
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "VILLAGER_ISOLATION_RESTORED\ntext"
+  },
+  {
+   "step": 27,
+   "ctx": "Client",
+   "out": "VILLAGER_SIDE_CAMERA\ntext"
+  },
+  {
+   "step": 29,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:side\ntext"
+  },
+  {
+   "step": 30,
+   "capture": "vil_1_2",
+   "files": 1
+  },
+  {
+   "step": 31,
+   "ctx": "Client",
+   "out": "VILLAGER_BACK_CAMERA\ntext"
+  },
+  {
+   "step": 33,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:back\ntext"
+  },
+  {
+   "step": 34,
+   "capture": "vil_1_back",
+   "files": 1
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:30\ntext"
+  }
+ ],
+ "errors": [
+  "step37:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략]  sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:201: VILLAGER_CAPTURE_ANGLE_MISMATCH:30 | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 37,
+   "type": "luau",
+   "context": "Client",
+   "signature": "VILLAGER_CAPTURE_ANGLE_MISMATCH",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:201: VILLAGER_CAPTURE_ANGLE_MISMATCH:30 | text",
+   "nextScreenshot": "vil_1_yaw_30",
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35011
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 136
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 23697
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 9000
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 628
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 1207
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 1515
+  },
+  {
+   "step": 7,
+   "type": "capture",
+   "elapsedMs": 2669
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 1512
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 906
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 2036
+  },
+  {
+   "step": 11,
+   "type": "capture",
+   "elapsedMs": 3786
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 2575
+  },
+  {
+   "step": 13,
+   "type": "wait",
+   "elapsedMs": 715
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 2236
+  },
+  {
+   "step": 15,
+   "type": "capture",
+   "elapsedMs": 5011
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 642
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 461
+  },
+  {
+   "step": 18,
+   "type": "wait",
+   "elapsedMs": 507
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 543
+  },
+  {
+   "step": 20,
+   "type": "capture",
+   "elapsedMs": 2225
+  },
+  {
+   "step": 21,
+   "type": "luau",
+   "elapsedMs": 779
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 657
+  },
+  {
+   "step": 23,
+   "type": "wait",
+   "elapsedMs": 507
+  },
+  {
+   "step": 24,
+   "type": "luau",
+   "elapsedMs": 533
+  },
+  {
+   "step": 25,
+   "type": "capture",
+   "elapsedMs": 1685
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 365
+  },
+  {
+   "step": 27,
+   "type": "luau",
+   "elapsedMs": 322
+  },
+  {
+   "step": 28,
+   "type": "wait",
+   "elapsedMs": 910
+  },
+  {
+   "step": 29,
+   "type": "luau",
+   "elapsedMs": 614
+  },
+  {
+   "step": 30,
+   "type": "capture",
+   "elapsedMs": 1838
+  },
+  {
+   "step": 31,
+   "type": "luau",
+   "elapsedMs": 359
+  },
+  {
+   "step": 32,
+   "type": "wait",
+   "elapsedMs": 901
+  },
+  {
+   "step": 33,
+   "type": "luau",
+   "elapsedMs": 370
+  },
+  {
+   "step": 34,
+   "type": "capture",
+   "elapsedMs": 1577
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 309
+  },
+  {
+   "step": 36,
+   "type": "wait",
+   "elapsedMs": 510
+  },
+  {
+   "step": 37,
+   "type": "luau",
+   "elapsedMs": 1089
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 410,
+  "completedSteps": 38,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 96,
+  "capturedFrames": 7,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 37,
+  "type": "luau",
+  "elapsedMs": 378,
+  "context": "Client",
+  "lastScreenshot": "vil_1_back",
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-2516",
+  "sourceRevision": "76dfdad1b5223cedb1e555df776a536af7c04e37",
+  "startedAt": "2026-12-13T16:32:06.526Z",
+  "endedAt": "2026-12-13T16:33:57.601Z",
+  "durationSeconds": 111,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "2200/111",
+  "bytes": 10028741,
+  "sha256": "163440dffc2cd42a8032137f31d99c4d314e318d706dd6ab0ab2550f9b5fa561",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.727
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.738
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.874
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 59.571
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 68.571
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 69.199
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 70.406
+   },
+   {
+    "step": 7,
+    "type": "capture",
+    "name": "vil_1_0",
+    "seconds": 71.921
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 74.594
+   },
+   {
+    "step": 9,
+    "type": "wait",
+    "name": "",
+    "seconds": 76.106
+   },
+   {
+    "step": 10,
+    "type": "luau",
+    "name": "",
+    "seconds": 77.012
+   },
+   {
+    "step": 11,
+    "type": "capture",
+    "name": "vil_1_1",
+    "seconds": 79.048
+   },
+   {
+    "step": 12,
+    "type": "luau",
+    "name": "",
+    "seconds": 82.834
+   },
+   {
+    "step": 13,
+    "type": "wait",
+    "name": "",
+    "seconds": 85.409
+   },
+   {
+    "step": 14,
+    "type": "luau",
+    "name": "",
+    "seconds": 86.124
+   },
+   {
+    "step": 15,
+    "type": "capture",
+    "name": "vil_1_decal_off",
+    "seconds": 88.36
+   },
+   {
+    "step": 16,
+    "type": "luau",
+    "name": "",
+    "seconds": 93.371
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 94.013
+   },
+   {
+    "step": 18,
+    "type": "wait",
+    "name": "",
+    "seconds": 94.474
+   },
+   {
+    "step": 19,
+    "type": "luau",
+    "name": "",
+    "seconds": 94.981
+   },
+   {
+    "step": 20,
+    "type": "capture",
+    "name": "vil_1_hair_only",
+    "seconds": 95.524
+   },
+   {
+    "step": 21,
+    "type": "luau",
+    "name": "",
+    "seconds": 97.749
+   },
+   {
+    "step": 22,
+    "type": "luau",
+    "name": "",
+    "seconds": 98.528
+   },
+   {
+    "step": 23,
+    "type": "wait",
+    "name": "",
+    "seconds": 99.185
+   },
+   {
+    "step": 24,
+    "type": "luau",
+    "name": "",
+    "seconds": 99.692
+   },
+   {
+    "step": 25,
+    "type": "capture",
+    "name": "vil_1_head_only",
+    "seconds": 100.225
+   },
+   {
+    "step": 26,
+    "type": "luau",
+    "name": "",
+    "seconds": 101.91
+   },
+   {
+    "step": 27,
+    "type": "luau",
+    "name": "",
+    "seconds": 102.275
+   },
+   {
+    "step": 28,
+    "type": "wait",
+    "name": "",
+    "seconds": 102.597
+   },
+   {
+    "step": 29,
+    "type": "luau",
+    "name": "",
+    "seconds": 103.507
+   },
+   {
+    "step": 30,
+    "type": "capture",
+    "name": "vil_1_2",
+    "seconds": 104.121
+   },
+   {
+    "step": 31,
+    "type": "luau",
+    "name": "",
+    "seconds": 105.959
+   },
+   {
+    "step": 32,
+    "type": "wait",
+    "name": "",
+    "seconds": 106.318
+   },
+   {
+    "step": 33,
+    "type": "luau",
+    "name": "",
+    "seconds": 107.219
+   },
+   {
+    "step": 34,
+    "type": "capture",
+    "name": "vil_1_back",
+    "seconds": 107.589
+   },
+   {
+    "step": 35,
+    "type": "luau",
+    "name": "",
+    "seconds": 109.166
+   },
+   {
+    "step": 36,
+    "type": "wait",
+    "name": "",
+    "seconds": 109.475
+   },
+   {
+    "step": 37,
+    "type": "luau",
+    "name": "",
+    "seconds": 109.985
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "VILLAGER_CAPTURE_ANGLE_MISMATCH",
+    "count": 1,
+    "steps": [
+     37
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 372,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
