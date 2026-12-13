@@ -58,6 +58,33 @@
       "path": "runs/49130672186"
     },
     {
+      "runId": "49131173118",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-13T16:04:00.263Z",
+      "sourceRevision": "d115c73cf159655260a162dd2affbb05fcb63c95",
+      "captureArtifact": {
+        "name": "studio-frames-49131173118",
+        "retentionDays": 1,
+        "runId": "49131173118"
+      },
+      "result": "FAIL",
+      "frames": 12,
+      "changedFrames": 8,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 54,
+        "plannedClicks": 14,
+        "successfulClicks": 6,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 12,
+        "abortedEarly": true
+      },
+      "path": "runs/49131173118"
+    },
+    {
       "runId": "49129552225",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-menus.json",
@@ -218,33 +245,6 @@
         "abortedEarly": false
       },
       "path": "runs/49126188142"
-    },
-    {
-      "runId": "49125332605",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-13T15:09:29.224Z",
-      "sourceRevision": "c14e860b31830c122bfdd489660d7b935cf67906",
-      "captureArtifact": {
-        "name": "studio-frames-49125332605",
-        "retentionDays": 1,
-        "runId": "49125332605"
-      },
-      "result": "FAIL",
-      "frames": 12,
-      "changedFrames": 9,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 54,
-        "plannedClicks": 14,
-        "successfulClicks": 6,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 12,
-        "abortedEarly": true
-      },
-      "path": "runs/49125332605"
     },
     {
       "runId": "49125842509",
