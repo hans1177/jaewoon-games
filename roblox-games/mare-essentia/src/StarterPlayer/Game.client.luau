@@ -14448,6 +14448,19 @@ function RENDERERS.explore()
 		H.renderScholarQuiz()
 		return
 	end
+	if scholarPage == "all" or scholarPage == "academy" then
+		for _, study in ipairs(view.civicStudies or {}) do
+			add(function()
+				local summary = string.format("학문 보고 %d/%d · %s", study.complete, study.total, study.detail)
+					.. "\n" .. (study.blocked or "렌즈 검증을 시청의 유리 가공 연구에 보탤 수 있어요.")
+					.. (study.nextCondition and " " .. study.nextCondition or "")
+				return mkRow(content, study.name, summary, {{
+					text = "렌즈 검증", color = COLORS.gold, enabled = study.blocked == nil,
+					onClick = function() call("StudyKnowledgeCard", { technologyStudyId = study.id }) end,
+				}}, 126)
+			end)
+		end
+	end
 	if scholarPage == "all" or scholarPage == "report" then
 	-- [지식 보고 장부] 탐험 통계 대신 현재 실제 학자·보고 기회를 먼저 표시한다.
 	local readyScholars, reportable, metScholars = 0, 0, 0
@@ -14683,6 +14696,17 @@ function RENDERERS.explore()
 					add(function()
 						return mkLabel(content, string.format("이 항구의 학문: %s. 항구에 투자할수록 학자들의 연구가 늘어 관련 교역품이 싸져요 (교역소 %d단계). 지금까지 발표 %d회 · 박람회 %d회.", table.concat(ac.disciplines, ", "), ac.harborLevel, ac.presented, ac.expos), 12, COLORS.muted, false)
 					end)
+					if ac.theatre then
+						add(function()
+							local entry = ac.theatre
+							local buttons = {}
+							if entry.action then
+								table.insert(buttons, { text = if entry.fee then "공연 " .. tostring(entry.fee) .. "코인" else "초청 공연", color = COLORS.gold,
+									onClick = function() call("TheatreExchange", { kind = entry.action }) end })
+							end
+							return mkRow(content, entry.title, entry.text, buttons, 76)
+						end)
+					end
 					add(function() return mkHeader(content, "학회 발표 · 공동 연구") end)
 					local orderedPresent = table.clone(ac.present)
 					local originalOrder = {}

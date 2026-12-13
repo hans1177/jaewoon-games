@@ -1,0 +1,310 @@
+# 마레 중요 기술·국가 운영 장부: 220종
+
+[기존 학문→기술→교역 원장과 시작 15개국](KNOWLEDGE_TECH_TRADE_CROSSWALK.md)에서 이어지는 내부 개발용 목록이다. 플레이어에게 전체 표를 노출하지 않는다. **11분야 × 20종. 기존 도시 기술 13종 별칭이 아니라 원래 ID 그대로, 신규 후보 207종은 미활성.** 국가 연구·개인 기술은 별도 집계한다. 이 표를 기준으로 새 국가 시설이나 선거가 현재 게임에서 열린다는 뜻이 아니다.
+
+## 운영은 단순하게
+
+- 플레이어에게는 **필수 실제 지식 보고 → 해금 시설 → 바뀌는 결과**만 보여준다. 여러 학문이 필요하면 각각 정본 증빙이 있어야 한다. 발견만·퀴즈·관련 태그·도시의 합산 기술 점수로 개인 증빙을 대신하지 않는다.
+- 도시가 연구를 곧바로 구현하는 것이 아니다. 기존 우선 경로는 같은 건설·국고·실재 재고·가공으로 처리한다. 새 시스템은 기존 규칙으로 의미 있는 동작을 못 만들 때만 검토한다.
+- 학문 기반 선행과 물리 시설 기반 선행은 별개다. 예: **저수조·수문 → 수력발전소 → 발전량을 전력망에 투입 → 전동 공방에서 소비**. 발전 시설이나 입력이 없으면 생산 효과가 없다. 가뭄 배분은 나중에 국가 운영에 의미 있을 때만 확장한다.
+- 정치학·법학은 독립된 분야다. **도시 헌장 → 실제 위임된 예산 권한**, **헌정·대표 구역 → 법적으로 시행된 선거권 → 유효한 투표**를 구분한다. 독립이나 공공 학당에서 자동 선거는 금지. 기존 법학 보고는 통치·상업 연구 기여일 뿐 자동 법 개정이 아니다.
+- 역사 자료는 비교 근거이지 모든 발명을 한 나라가 최초로 했다는 단정이 아니다. 다섯 단계는 구현 우선순위·복합도다. 현재 도시 기술에 연도 제한을 되살리지 않고, 기존 인물·카드·사건의 시대 규칙은 유지한다. 현대 기술과 달 탐사는 래퍼 이름만으로 시작 게임에 나타나지 않는다.
+- 연구·시설·생산 또는 시행된 법이 **실제 코드/권한/자원/게임 화면**에서 확인될 때 해당 소비 경로만 승격한다. 기존 13종의 열에는 연결할 학문 후보가 있어도 그 AND 조건을 강제하지 않는다. 새 자산이나 틀의 FAQ가 아니라 실제 기존 권한·모델·NPC·시설을 확인한다.
+
+### 정치 설계: 이념·체제·조직·정책은 별개
+
+- **이념**은 자유주의·보수주의·사회주의처럼 정책에 대한 지향이다. 연구·논쟁에 쓰되 그 자체로 법을 바꾸지 않는다.
+- **정치 체제**는 군주정·의회민주정·일당제처럼 통치 기관이 어떻게 구성·교체되는지에 관한 제도다. 헌정·대표권·선거법이 실제 채택되지 않았으면 투표 기능이 없다.
+- **정당**은 자유당·공산당 등 조직이다. 법적으로 결성할 수 있는가, 어느 정책을 지지하는가, 선거에 참여하거나 집권했는가를 분리한다. 조직이 등록됐다고 정권이 바뀌지 않는다.
+- **경제 운영 정책**은 국영·민간·공동 소유, 세금, 국고, 복지 같은 실제 권한이다. 특정 이념이나 정당의 이름만으로 생산이나 주민 권리가 자동으로 달라지지 않고, 실제 채택된 법의 집행 결과만 표시한다.
+
+## 외부 비교와 대표 소장 자료
+
+- [2K/Firaxis Civilization VI 공식 매뉴얼](https://steamcdn-a.akamaihd.net/steam/apps/289070/manuals/CIV_VI_25TH_ONLINE_MANUAL_ENG.pdf): 기술과 사회 제도를 구분하고 선행을 연결하는 방식. 마레는 플레이어 현장 조사와 도시 실용화를 별도로 둔다.
+- [Paradox Victoria 3 개발 일지 #70](https://www.paradoxinteractive.com/games/victoria-3/news/victoria-3-dev-diary-70-feature-game-jam-pt2): 기술이 박물관의 생산 방식·수장 슬롯으로 이어지는 실제 사례. 마레는 시설·예산·재고의 운영 결과를 중요하게 본다.
+- [UNESCO 페르시아 카나트](https://whc.unesco.org/en/list/1506/), [FAO 밀파](https://www.fao.org/giahs/giahs-around-the-world/mexico-ich-kool-mayan-milpa-system/en), [FAO 중국 논·물고기 농업](https://www.fao.org/giahs/giahs-around-the-world/china-rice-fish-culture/en): 농업이 하나의 유럽 중심 도식이 아님을 보여준다.
+- [BnF 직지](https://www.bnf.fr/en/jikji-treasure-world-printing), [Smithsonian 인쇄 소장본](https://pulverer.si.edu/node/1186), [미 의회도서관 전신 소장 자료](https://www.loc.gov/collections/samuel-morse-papers/articles-and-essays/invention-of-the-telegraph/): 기록과 통신의 시대별 실제 증거.
+- [영국 기록원 적하·관세 장부](https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/merchant-trade-records-port-books-1565-1799/), [영란은행 헌장·초기 장부](https://www.bankofengland.co.uk/museum/online-collections/archive-gallery/founding-documents): 장부와 뒷받침하는 기관을 분리하는 근거.
+- [UNESCO 킨더르데이크 수리시설](https://whc.unesco.org/en/list/818/), [UNESCO 미디 운하](https://whc.unesco.org/en/list/770/), [국가유산청 대목장](https://www.heritage.go.kr/heri/html/HtmlPage.do?pg=%2Funesco%2FCulHeritage%2FCulHeritage_10.jsp): 건축 기술·실물·수로 운영을 나누는 근거.
+- [WHO 공중보건 이정표](https://www.who.int/campaigns/75-years-of-improving-public-health/milestones), [UNESCO 동의보감](https://www.unesco.org/en/memory-world/donguibogam-principles-and-practice-eastern-medicine?hub=1081), [알람브라 공공 병원 자료](https://www.alhambra-patronato.es/en/disfrutar/the-maristan-building-and-use-as-a-hospital-in-the-nasrid-era): 공공 시설 및 기록 발전의 예. 의학 트리는 실제 병원체 취급·시술 지침을 포함하지 않는다.
+- [Computer History Museum 네트워크 연대표](https://www.computerhistory.org/timeline/networking-the-web/), [NASA Apollo 비행 컴퓨터 기록](https://ntrs.nasa.gov/citations/19750004273): 계산·관측·협력 후반 프로젝트의 대표 근거.
+- [노르웨이 의회 연합 협상 기록](https://www.stortinget.no/no/Stortinget-og-demokratiet/Historikk/stortinget-og-unionen-med-sverige/ut-av-unionen/forhandlinger-i-karlstad/), [바베이도스 독립 법령 원문](https://www.legislation.gov.uk/ukpga/1966/37/england/enacted/data.htm): 주권 조건과 법적 인계가 시설 생산과는 다른 제도라는 비교 사례. 마레의 국가 시작 시점을 이 문헌의 날짜로 고정하지 않는다.
+
+## 11개 분야
+
+아래 ‘기존’은 정확한 기존 도시 기술 ID가 있다는 뜻이다. 기존 효과가 새 자산 생산을 보장한다는 뜻이 아니다. 모든 새 행의 자원·건물·제도는 개발 후보이며 필요한 증거와 소비 경로를 개별 확인한다. [기계 판독용 원장](technology_facility_ledger.json)에는 운영 범위와 확인 대상 대표 원료, 핵심 선행 기술도 기록했다.
+
+### 농업·식품 · 20종
+
+| 기술 | 필수 학문 보고 설계 | 건물·시설 | 생산 또는 운영 변화 |
+|---|---|---|---|
+| 1 계단식 논둑 (`terraced_rice`) | `agronomy` + `civil_engineering` | 논 계단 필지 | 경사면 호우 경작 손실 완화 |
+| 1 밀파 혼작 (`milpa`) | `agronomy` + `ecology` | 혼작 밭 | 여러 작물로 흉작 위험 분산 |
+| 1 지역 종자 보존 (`seed_conservation`) | `agronomy` + `botany` | 종자 보관함 | 파종용 재고 분리 |
+| 1 고도별 작물 배치 (`altitude_crops`) | `agronomy` + `geography` | 고도대 밭 | 적합 품종 식재 |
+| 2 차례제 수리권 (`rotating_water_rights`) | `law` + `civil_engineering` | 관개 장부 | 시간별 물 사용권 |
+| 2 카나트 지하 수로 (`qanat`) | `geology` + `civil_engineering` | 지하 농업수로 | 건조 농지 관개 |
+| 2 치남파 수로밭 (`chinampa`) | `agronomy` + `architecture` | 수로밭 | 조건을 갖춘 수변 경작 |
+| 2 논 양어 겸작 (`rice_fish`) | `agronomy` + `ecology` | 논 양어 구획 | 농지와 물고기 출하 |
+| 3 윤작 농법 (`crop_rotation`) · 기존 | `agronomy` + `ecology` | 농장 | 기존 도시 식량 계수 |
+| 3 추뇨 저장품 (`chuno`) | `botany` + `agronomy` | 고지 건조시설 | 실제 감자 장기 저장품 |
+| 3 어물 바람 건조 (`dried_fish`) | `zoology` + `meteorology` | 바람 건조대 | 생선 보급품 |
+| 3 크베브리 숙성 (`qvevri`) | `brewing` + `crafts` | 매립 항아리 저장고 | 숙성 지역 음료 |
+| 4 올리브 압착 (`olive_press`) | `botany` + `mechanics` + `crafts` | 올리브 공방 | 올리브유 가공 |
+| 4 개량 농업 (`scientific_farming`) · 기존 | `agronomy` + `botany` | 농장 | 기존 도시 식량 계수 |
+| 4 차 배치 검수 (`tea_batch_review`) | `botany` + `crafts` + `trade_craft` | 차 검수대 | 선별 납품 가능 |
+| 4 카카오 건조 선별 (`cocoa_drying`) | `botany` + `meteorology` + `trade_craft` | 건조마당 | 합격 카카오 출고 |
+| 5 흉년 마을곡간 (`public_grain_relief`) | `agronomy` + `economics` + `political_science` | 구호 배급소 | 실재 곡물의 구호 배급 |
+| 5 간격 파종기 (`precision_seeding`) | `agronomy` + `mechanics` + `mathematics` | 파종기 공방 | 종자 소모 감소 |
+| 5 계절 목초 협약 (`transhumance`) | `zoology` + `geography` + `law` | 목초 인수대 | 실제 가축 사료비 절감 |
+| 5 키함바 다층정원 (`kihamba`) | `forestry` + `agronomy` + `ecology` | 다층정원 | 건기 작물 위험 분산 |
+
+### 의학·공중보건 · 20종
+
+| 기술 | 필수 학문 보고 설계 | 건물·시설 | 생산 또는 운영 변화 |
+|---|---|---|---|
+| 1 공공 식수 배분 수로 (`public_aqueduct`) | `public_health` + `civil_engineering` | 급수 배분점 | 연결된 구역 급수 |
+| 1 공동 목욕탕 운영 (`public_baths`) | `public_health` + `architecture` | 공동 목욕탕 | 물·연료를 쓰는 이용 슬롯 |
+| 1 골목 공공 배수 관리 (`street_health_drainage`) | `public_health` + `civil_engineering` | 시설관리소 | 취약 거리 폭우 복구 |
+| 1 공중 변소 정비 (`public_latrine_maintenance`) | `public_health` + `architecture` | 시장 공중 변소 | 인력 청소를 갖춘 장터 위생 |
+| 2 병동 침구 보급 (`hospital_textiles`) | `public_health` + `textiles` | 병동 보급소 | 직물 재고로 병상 정비 |
+| 2 약초 표본 표찰 (`herbal_specimen_index`) | `medicinal_botany` + `botany` | 약초 표본장 | 산지 확인 조달 목록 |
+| 2 약방 표준 저울 (`apothecary_balance`) | `pharmacology` + `mechanics` | 약방 계량대 | 단위 검수와 조달 대조 |
+| 2 의서 판본 비교 (`medical_edition_review`) | `medicine` + `philology` | 서재 대출대 | 치료 지시 없이 출처 비교 |
+| 3 공공 진료 예약 몫 (`civic_clinic_slots`) | `public_health` + `economics` + `political_science` | 공공 진료소 | 국고로 이용 슬롯 확보 |
+| 3 도시 병원 (`civic_hospitals`) · 기존 | `medicine` + `public_health` + `architecture` | 도시 의료 시설 | 기존 도시 보건 계수 |
+| 3 병동 인력 교대표 (`ward_staff_shifts`) | `medicine` + `public_health` + `ethics` | 당직실 | 근무 공백 보완 |
+| 3 진료 물자 장부 (`clinic_supply_ledger`) | `medicine` + `trade_craft` + `historiography` | 진료 행정실 | 집계와 구매량 비교 |
+| 4 장거리 신선 식량 보급 (`long_voyage_provisions`) | `medicine` + `navigation` + `agronomy` | 선박 보급창 | 실제 식량의 장거리 보급 |
+| 4 항구 검역 (`quarantine`) · 기존 | `public_health` + `law` + `navigation` | 항구 검역 창구 | 기존 도시 보건 계수 |
+| 4 민간 환자 이송 (`civil_patient_transport`) | `medicine` + `mechanics` + `crafts` | 이송 대기소 | 구호 뒤 진료 이동 연결 |
+| 4 도시 건강 집계 공보 (`municipal_health_bulletin`) | `public_health` + `mathematics` + `historiography` | 시청 공보판 | 개인정보 없는 건강 추세 |
+| 5 비감염 자료 확대 관찰 (`safe_magnification`) | `optics` + `biology` + `medicine` | 서재 관찰대 | 도판과 재료 표기 대조 |
+| 5 인체도 도판 교정 (`medical_illustration_review`) | `biology` + `medicine` + `painting` | 교육 도판실 | 교재 오류 정정 |
+| 5 의료인 자격 명부 (`medical_workforce_register`) | `medicine` + `law` + `ethics` | 인력 등록대 | 검증한 인력 기존 공공시설 배치 |
+| 5 공중보건 관측 비교 기록 (`comparative_public_health_records`) | `medicine` + `mathematics` + `ethics` | 학술 보고실 | 관측 기록의 출처 대조 |
+
+### 건축·재료 · 20종
+
+| 기술 | 필수 학문 보고 설계 | 건물·시설 | 생산 또는 운영 변화 |
+|---|---|---|---|
+| 1 구조 목재 이음 (`timber_joinery`) | `architecture` + `forestry` | 건축 공방 | 문화권 구조 부재 |
+| 1 석회 모르타르 줄눈 (`lime_masonry_bed`) | `chemistry` + `architecture` | 벽체 공방 | 석조 벽 수리 |
+| 1 지붕 빗물 유도 (`gravity_roof_runoff`) | `architecture` + `geometry` | 작업장 지붕 | 출입구 빗물 배출 |
+| 1 건조 목재 분급 (`seasoned_timber_grading`) | `forestry` + `crafts` | 목재 건조장 | 구조재 합격 등급 |
+| 2 가새·대들보 공방 칸 (`braced_workshop_bay`) | `architecture` + `mechanics` | 공방 골조 | 넓은 작업 칸 |
+| 2 겹기와 지붕 (`lapped_clay_roof`) | `architecture` + `crafts` | 지붕 공방 | 지역 기와 모듈 |
+| 2 경사 돌 배수로 (`graded_street_drain`) | `civil_engineering` + `geometry` | 노면 배수로 | 우천 보행 접근 유지 |
+| 2 가마 벽돌 분급 (`fired_brick_grading`) | `chemistry` + `crafts` | 벽돌 가마 | 건설용 합격 벽돌 |
+| 3 높인 창고 저장면 (`raised_warehouse_floor`) | `architecture` + `agronomy` | 곡물창고 | 침수 때 저장 손실 완화 |
+| 3 완만한 벽돌 아치 (`segmental_brick_arch`) | `architecture` + `geometry` | 창고 출입구 | 넓은 수레 출입 |
+| 3 배수구 역류 수문 (`outfall_sluice`) | `civil_engineering` + `oceanography` | 배수 수문 | 물길 역류 제어 |
+| 3 계단 하중검증 (`stairwell_load`) | `architecture` + `mechanics` | 다층 작업장 | 상층 짐 운반 가능 |
+| 4 시장 대경간 트러스 (`clear_span_market_truss`) | `architecture` + `mechanics` | 시장 지붕 | 건식 판매 칸 |
+| 4 수변 석회 재료 검사 (`hydraulic_lime_spec`) | `chemistry` + `civil_engineering` | 부두 보수 공방 | 습윤 수변 보수재 |
+| 4 풍차 배수소 (`wind_drainage_mill`) | `mechanics` + `civil_engineering` | 배수 풍차 | 저지대 배수 |
+| 4 조수 저수형 제분 (`tide_reservoir_grist`) | `mechanics` + `oceanography` | 조수 제분소 | 조수에 맞춘 제분 |
+| 5 주철 기둥 공장 (`cast_iron_mill_frame`) | `metallurgy` + `architecture` | 철제 공방 | 제작 공장 공간 확장 |
+| 5 조간대 안벽 보수 (`tidal_quay_masonry`) | `civil_engineering` + `oceanography` | 안벽 | 침수 부두 사용 복구 |
+| 5 제방과 저수로 연동 (`ring_dike_water_cells`) | `civil_engineering` + `ecology` | 저지대 제방 구획 | 인접 침수 노출 관리 |
+| 5 공용 동력축 (`shared_mill_drive`) | `mechanics` + `crafts` | 다중 맷돌 공방 | 제한된 동력 분배 |
+
+### 동력·전력·공업 · 20종
+
+| 기술 | 필수 학문 보고 설계 | 건물·시설 | 생산 또는 운영 변화 |
+|---|---|---|---|
+| 1 수차 동력 (`waterwheel`) | `mechanics` + `civil_engineering` | 수차 공방 | 유량에 따른 기계 동력 |
+| 1 풍차 동력 (`windmill`) | `mechanics` + `meteorology` | 풍차 | 풍황에 따른 제분 |
+| 1 송풍 가마 (`furnace_bellows`) | `metallurgy` + `mechanics` | 제련 공방 | 제련 처리량 |
+| 1 수동 직조틀 (`hand_loom`) | `textiles` + `mechanics` | 직조 공방 | 직물 가공 |
+| 2 개량 유리 공방 (`glassmaking`) · 기존 | `chemistry` + `optics` | 작업장 | 기존 공예 계수 |
+| 2 금속선 가공 (`wire_drawing`) | `metallurgy` + `crafts` | 신선 공방 | 동·철 선재 |
+| 2 정밀 시계 장치 (`precision_clockwork`) | `mechanics` + `mathematics` + `crafts` | 시계 공방 | 복수 시설용 정밀 시계 |
+| 2 한계 게이지 (`interchangeable_gauges`) | `geometry` + `mechanics` + `crafts` | 계측실 | 부품 규격 검사 |
+| 3 광산 배수 증기기관 (`steam_pumping`) · 기존 | `mechanics` + `mining` + `physics` | 광산 작업장 | 기존 공예 계수·후속 배수 후보 |
+| 3 동력 직기 (`power_loom`) | `textiles` + `mechanics` + `commerce` | 섬유 공장 | 동력 투입 직물 생산 |
+| 3 산업 야금 (`industrial_metallurgy`) · 기존 | `metallurgy` + `mineralogy` + `mechanics` | 금속 작업장 | 기존 공예 계수 |
+| 3 공작기계 (`industrial_machining`) | `mechanics` + `geometry` + `metallurgy` | 기계 공장 | 표준 민간 부품 |
+| 4 발전기 (`electric_generator`) | `physics` + `mechanics` + `metallurgy` | 발전소 | 동력을 전력 재고로 전환 |
+| 4 산업 전동기 (`electric_motor`) | `physics` + `mechanics` | 전동 공방 | 전기 구동 생산 방식 |
+| 4 전력망 (`power_grid`) | `physics` + `civil_engineering` + `economics` | 변전소·배전망 | 시설별 실제 전력 공급 |
+| 4 수력발전 (`civil_hydropower`) | `physics` + `civil_engineering` + `meteorology` | 댐·수력발전소 | 유량에 따라 전력 생산 |
+| 5 표준 조립라인 (`assembly_line`) | `mechanics` + `economics` + `crafts` | 조립 공장 | 부품 재고만큼 처리 |
+| 5 산업 공정 제어 (`civil_process_control`) | `physics` + `mathematics` + `mechanics` | 공정 제어실 | 불량 감시·공정 기록 |
+| 5 태양광 발전 (`solar_power`) | `physics` + `chemistry` + `meteorology` | 태양광 발전소 | 일조 기반 전력 공급 |
+| 5 전력망 저장 (`grid_storage`) | `physics` + `chemistry` + `economics` | 전력 저장 시설 | 잉여 전력 보관 |
+
+### 운송·물류 · 20종
+
+| 기술 | 필수 학문 보고 설계 | 건물·시설 | 생산 또는 운영 변화 |
+|---|---|---|---|
+| 1 납추 수심 측량 (`lead_line_soundings`) | `navigation` + `oceanography` | 측심 지점 | 흘수 여유 표시 |
+| 1 화물 밧줄 운반 (`cargo_sling_plan`) | `sailing_craft` + `mechanics` | 부두 하역점 | 포장별 단일 짐 취급 |
+| 1 수레길 경사 측량 (`cart_road_survey`) | `geometry` + `cartography` | 검증 수레길 | 수레 통행 여부 |
+| 1 화주 표식 (`merchant_cargo_marks`) | `trade_craft` + `commerce` | 창고 인수대 | 소유자 대조 |
+| 2 항구 입구 표지 정렬 (`harbor_leading_marks`) | `cartography` + `navigation` | 항구 입구 | 방향 안내 |
+| 2 인력 회전 권양기 (`treadwheel_cargo_crane`) | `mechanics` + `civil_engineering` | 항구 권양기 | 제한된 하역 작업 |
+| 2 육로 역참 인계 (`road_post_relays`) | `geography` + `commerce` | 역참 | 운송 교대 |
+| 2 적하 장부와 실물 대조 (`manifest_reconciliation`) | `commerce` + `trade_craft` | 부두 검사대 | 선적 불일치 확인 |
+| 3 조석 출입 시각표 (`tidal_berth_windows`) | `oceanography` + `mathematics` | 부두 시각표 | 안전 입항 시간 |
+| 3 얕은 부두 환적 (`lighter_transfer_berth`) | `shipbuilding` + `navigation` | 바지선 정박소 | 깊고 얕은 부두 연결 |
+| 3 운하 예인로 (`horse_towpath`) | `civil_engineering` + `geography` | 운하 예인로 | 벌크 수로 운송 |
+| 3 봉인 화물 인수 확인 (`sealed_cargo_handoffs`) | `law` + `trade_craft` | 화물 인계대 | 실물 대조 영수증 |
+| 4 야간 입항 등화표 (`charted_lighthouse_approach`) | `optics` + `navigation` | 등대 | 해당 항구 야간 입항 |
+| 4 목궤도 광산 운반 (`wooden_mine_waggonway`) | `mining` + `mechanics` | 광산 목궤도 | 지정 구간 광석 운송 |
+| 4 수위차 갑문 통과 (`pound_lock_passage`) | `civil_engineering` + `mechanics` | 운하 갑문 | 실제 수량으로 갑문 통과 |
+| 4 소량 화물 합적 (`consolidated_coastal_load`) | `commerce` + `economics` | 부두 집하장 | 선적 용량 공동사용 |
+| 5 근대 건선거 (`dry_dock`) · 기존 | `shipbuilding` + `architecture` + `mechanics` | 건선거 | 기존 교역·공예 계수 |
+| 5 광산과 나루 연속 환적 (`mine_wharf_throughtransfer`) | `civil_engineering` + `trade_craft` | 나루 환적대 | 실제 재고 단일 인계 |
+| 5 수로교 연결 운하 (`aqueduct_linked_canal`) | `civil_engineering` + `geometry` | 운하 수로교 | 연결 수로 운송 |
+| 5 회항 화물 약정 (`paired_return_cargo`) | `economics` + `trade_craft` | 운송 계약창구 | 왕복 주문 기반 매칭 |
+
+### 측량·관측·우주 · 20종
+
+| 기술 | 필수 학문 보고 설계 | 건물·시설 | 생산 또는 운영 변화 |
+|---|---|---|---|
+| 1 삼각측량 (`triangulation`) | `geometry` + `cartography` | 측량소 | 거리와 고도 기록 |
+| 1 천문력 편찬 (`calendar_calculation`) | `astronomy` + `mathematics` | 관측소 | 표준 날짜표 |
+| 1 항성목록 (`star_atlas`) | `astronomy` + `historiography` | 관측소 | 대조용 별 기록 |
+| 1 아스트롤라베 (`astrolabe`) | `astronomy` + `mechanics` | 기구 공방 | 고도 관측기 |
+| 2 정밀 해도 (`navigation_charts`) · 기존 | `cartography` + `navigation` + `astronomy` | 부두 | 기존 도시 교역 계수 |
+| 2 렌즈 연마 (`lens_polishing`) | `optics` + `chemistry` + `crafts` | 유리 공방 | 관측용 렌즈 |
+| 2 굴절 망원경 (`refractor`) | `optics` + `astronomy` + `crafts` | 천문대 | 먼 천체 관측 기록 |
+| 2 항해 크로노미터 (`marine_chronometer`) | `mechanics` + `astronomy` + `trigonometry` | 시계 공방 | 공용 경도 비교 자료 |
+| 3 반사 망원경 (`reflector`) | `optics` + `mechanics` + `astronomy` | 천문대 | 광학 관측 정밀도 |
+| 3 분광 관측 (`spectroscopy`) | `optics` + `physics` + `chemistry` | 분광 관측실 | 빛을 이용한 물질 분류 기록 |
+| 3 천체 사진술 (`astrophoto`) | `optics` + `chemistry` + `astronomy` | 관측 암실 | 장시간 관측 보존 |
+| 3 측지 기준망 (`geodetic_network`) | `geometry` + `cartography` + `civil_engineering` | 측지망 | 도시 공통 좌표 |
+| 4 전파천문 (`radio_astronomy`) | `physics` + `astronomy` + `mathematics` | 전파천문대 | 광학과 별개 천체 기록 |
+| 4 기상 위성 (`weather_satellite`) | `meteorology` + `optics` + `physics` | 기상 관측센터 | 광역 예보 자료 |
+| 4 지구 원격탐사 (`earth_observation`) | `geography` + `optics` + `ecology` | 원격탐사센터 | 산림과 연안 변화 기록 |
+| 4 위성 항법 (`satellite_navigation`) | `navigation` + `physics` + `mathematics` | 민간 관제센터 | 운송 위치 정확도 |
+| 5 궤도 관측소 (`orbital_observatory`) | `astronomy` + `mechanics` + `physics` | 궤도 관측소 | 장기 공동 관측 |
+| 5 원거리 우주 관측망 (`space_tracking_grid`) | `astronomy` + `mathematics` + `optics` | 추적 관측국 | 다기관 위치 대조 |
+| 5 달 표본 분석 (`lunar_sample_lab`) | `geology` + `mineralogy` + `historiography` | 표본 보존 연구소 | 달 표본 지식 |
+| 5 달 탐사 계획 (`lunar_science`) | `astronomy` + `geology` + `mechanics` + `mathematics` | 국제 관측·연구시설 | 다국가 과학 탐사 |
+
+### 계산·통신·정보 · 20종
+
+| 기술 | 필수 학문 보고 설계 | 건물·시설 | 생산 또는 운영 변화 |
+|---|---|---|---|
+| 1 자리값 수 표기 (`place_value`) | `mathematics` + `linguistics` | 서재 | 서로 다른 거래량 계산 |
+| 1 삼각표 (`trig_tables`) | `mathematics` + `trigonometry` | 학당 | 공유 측량 계산표 |
+| 1 주판과 산판 (`abacus`) | `mathematics` + `trade_craft` | 상회 | 거래와 손익 집계 |
+| 1 표준 단위 장부 (`standard_measures`) | `mathematics` + `law` + `trade_craft` | 도량형 검사소 | 교역 단위 호환 |
+| 2 로그표 (`log_tables`) | `mathematics` + `astronomy` | 관측소 | 천문·측량 계산표 |
+| 2 기계식 계산기 (`mechanical_calculator`) | `mechanics` + `mathematics` | 계산 기구 공방 | 세입·보험 계산 장치 |
+| 2 광학 전신 (`optical_telegraph`) | `optics` + `geography` + `civil_engineering` | 민간 신호소 | 도시 간 시야 신호 |
+| 2 공공 기록 분류 체계 (`coded_record`) | `mathematics` + `linguistics` + `law` | 기록실 | 정형 문서 교환 |
+| 3 전기 전신 (`electric_telegraph`) | `physics` + `linguistics` + `metallurgy` | 전신국 | 시장 재고 원격 통보 |
+| 3 전화 교환망 (`telephone_exchange`) | `physics` + `linguistics` + `civil_engineering` | 전화국 | 민간 시설 간 연락 |
+| 3 민간 무선방송 (`radio_broadcast`) | `physics` + `linguistics` + `art` | 지역 방송국 | 공공 경보 전달 |
+| 3 전기기계식 집계 (`electromechanical_tabulation`) | `mathematics` + `mechanics` + `law` | 통계 집계소 | 인구와 예산 대량 집계 |
+| 4 범용 디지털 계산 (`digital_computing`) | `mathematics` + `physics` + `mechanics` | 전산실 | 재정과 배분 계산 |
+| 4 반도체 소자 (`semiconductor_switches`) | `physics` + `chemistry` + `mathematics` | 전자 부품 공장 | 민간 전자 부품 |
+| 4 집적회로 (`integrated_circuit`) | `physics` + `chemistry` + `mathematics` | 집적회로 공장 | 민간 관측 계산 장치 |
+| 4 패킷 통신 (`packet_networking`) | `mathematics` + `physics` + `linguistics` | 통신망 | 연결된 도시 간 데이터 유통 |
+| 5 광섬유 통신 (`fiber_communications`) | `optics` + `physics` + `chemistry` | 광통신 교환소 | 대용량 연구자료 전송 |
+| 5 관계형 전산 기록 (`relational_archives`) | `mathematics` + `linguistics` + `historiography` | 전산 기록관 | 문서 교차 조회 |
+| 5 공개 웹 문서 (`world_wide_web`) | `linguistics` + `mathematics` + `law` | 공공 데이터 게시소 | 타 도시 문헌 열람 |
+| 5 공개 연구 자료 교환 (`open_science_exchange`) | `mathematics` + `ethics` + `historiography` | 공동 자료 보관소 | 출처 포함 지식 공유 |
+
+### 환경·자원·재난 · 20종
+
+| 기술 | 필수 학문 보고 설계 | 건물·시설 | 생산 또는 운영 변화 |
+|---|---|---|---|
+| 1 관리 산림과 벌채 구획 (`managed_woodlots`) | `forestry` + `ecology` | 산림 관리소 | 재생량에 따른 목재 공급 |
+| 1 빗물 저수조 (`rain_cistern`) | `civil_engineering` + `meteorology` | 저수조 | 가뭄 완충 식수 재고 |
+| 1 하천 제방 (`flood_levees`) | `civil_engineering` + `geology` | 제방 | 구획별 홍수 위험 감소 |
+| 1 토양 조사도 (`soil_mapping`) | `agronomy` + `geology` + `cartography` | 농지 조사소 | 토질별 생산 후보 표시 |
+| 2 유역 자원 장부 (`watershed_inventory`) | `geography` + `ecology` + `civil_engineering` | 유역 관리소 | 상·하류 물 배분 기록 |
+| 2 묘목 양묘 (`tree_nursery`) | `forestry` + `botany` + `ecology` | 양묘장 | 재조림 묘목 공급 |
+| 2 도시 폐기물 수거 (`urban_refuse`) | `public_health` + `civil_engineering` + `commerce` | 폐기물 집하장 | 수거 기반 위생 |
+| 2 폭풍 조위 관측 (`tide_monitor`) | `oceanography` + `meteorology` + `mechanics` | 조위 관측소 | 해안 침수 경보 |
+| 3 기상 관측망 (`weather_network`) | `meteorology` + `mathematics` + `geography` | 지역 기상국 | 복수 도시 폭풍 예보 |
+| 3 공업 배출 측정 (`emissions_monitoring`) | `chemistry` + `ecology` + `physics` | 환경 측정소 | 공장 배출 기록 |
+| 3 자연 보호구역 (`nature_reserves`) | `ecology` + `cartography` + `law` | 보호구역 관리소 | 이용 구획과 보존 구획 구분 |
+| 3 수산 자원 조사 (`fish_stock_survey`) | `oceanography` + `zoology` + `ecology` | 수산 조사소 | 실제 개체군에 따른 어획 제한 |
+| 4 재난 경보 체계 (`emergency_alerts`) | `meteorology` + `physics` + `public_health` | 재난상황실 | 시민 구역 경보 배정 |
+| 4 재활용 선별 (`recycling_sort`) | `chemistry` + `ecology` + `commerce` | 재활용 선별소 | 회수된 재료의 재고 복귀 |
+| 4 환경영향 평가 (`impact_assessment`) | `ecology` + `law` + `civil_engineering` | 도시 심의국 | 사업 부지·자원 영향 검토 |
+| 4 연안 완충지 복원 (`coastal_restoration`) | `ecology` + `oceanography` + `civil_engineering` | 복원 관리구역 | 침수 대응과 서식지 회복 |
+| 5 도시 용수 재이용 (`water_reuse`) | `chemistry` + `civil_engineering` + `ecology` | 재이용처리장 | 비식수용 공급 분리 |
+| 5 지역 탄소 회계 (`carbon_accounting`) | `chemistry` + `economics` + `ecology` | 환경 회계국 | 생산과 수입 발자국 분리 |
+| 5 도시 폭염 대응 (`heat_response`) | `public_health` + `meteorology` + `civil_engineering` | 냉방 쉼터 | 취약 지역 운영 시간 확대 |
+| 5 기후 위험 지도 (`climate_risk_atlas`) | `meteorology` + `cartography` + `ecology` | 기후 분석소 | 시설 이전과 노선 재배치 검토 |
+
+### 문화·교육 · 20종
+
+| 기술 | 필수 학문 보고 설계 | 건물·시설 | 생산 또는 운영 변화 |
+|---|---|---|---|
+| 1 필사본 권차 대조 (`foliation_proof`) | `philology` + `history` | 필사실 | 본문 개정 이력 |
+| 1 상인용 산술 교본 (`merchant_arithmetic_primer`) | `mathematics` + `trade_craft` | 상업 학당 | 거래 계산 교재 |
+| 1 목판 선판 제작 (`woodblock_key_outline`) | `art` + `crafts` | 목판 공방 | 단색 배포판 |
+| 1 구전 화자 표기 (`oral_source_notation`) | `anthropology` + `linguistics` | 구술 기록실 | 증언의 출처를 기록 |
+| 2 활자 조판·교정쇄 (`movable_type_composition`) | `linguistics` + `crafts` + `philology` | 인쇄 공방 | 재사용 활자와 교정쇄 |
+| 2 문답식 강독 교안 (`dialogue_teaching_outline`) | `philosophy` + `ethics` | 강독실 | 질문과 반례 교재 |
+| 2 금속판 판각 교정 인출 (`engraved_plate_proofs`) | `art` + `metallurgy` | 판화 공방 | 금속판 인쇄 증쇄 |
+| 2 대역 번역본 (`parallel_text_translation`) | `linguistics` + `philology` | 번역실 | 두 언어 대조 저널 |
+| 3 다색 목판 맞춤 (`multicolor_register_print`) | `painting` + `crafts` + `chemistry` | 다색 인쇄 공방 | 채색 출판 |
+| 3 공공 학당 (`public_schools`) · 기존 | `linguistics` + `political_science` + `mathematics` | 학당 | 기존 도시 연구 계수 |
+| 3 극장 큐북 (`theater_cue_book`) | `art` + `linguistics` | 극장 | 여러 등장인물의 공연 진행 |
+| 3 비평판 이문 표기 (`critical_edition_variants`) | `philology` + `historiography` + `ethics` | 편집실 | 상충 기록의 비교판 |
+| 4 인쇄 공고 회람 (`printed_broadsheet_distribution`) | `linguistics` + `political_science` + `commerce` | 공공 인쇄소 | 공공 공고 발행 |
+| 4 학회 비교 실험 시연 (`comparative_science_demonstration`) | `physics` + `optics` + `philosophy` | 시연실 | 공동발표에서 비교 증거 |
+| 4 박물관 수장번호·출처표 (`museum_accession_labels`) | `archaeology` + `history` + `anthropology` | 박물관 수장고 | 유물 출처 확인 |
+| 4 학자 서신 대조부 (`scholar_correspondence_register`) | `linguistics` + `history` + `philosophy` | 서신고 | 편지의 발수신 기록 |
+| 5 용례 인용 사전 (`usage_citation_dictionary`) | `linguistics` + `philology` + `history` | 사전 편찬실 | 용례 비교 검색 |
+| 5 학술 전시 출품 목록 (`academy_exhibition_program`) | `art` + `painting` + `commerce` | 개인 학술전시관 | 실제 전시품 배치 |
+| 5 세계 박람회 다언어 목록 (`cross_cultural_catalog_translation`) | `anthropology` + `linguistics` + `art` | 세계 박람회 전시관 | 실제 도착품 다언어 열람 |
+| 5 연속 간행 관찰 학술지 (`serialized_observation_journal`) | `physics` + `philosophy` + `philology` | 학회 인쇄관 | 관측의 시계열과 재현 비교 |
+
+### 행정·교역·금융 · 20종
+
+| 기술 | 필수 학문 보고 설계 | 건물·시설 | 생산 또는 운영 변화 |
+|---|---|---|---|
+| 1 시장 도량형 검사 (`market_weights_and_measures`) | `commerce` + `mathematics` | 장터 검사소 | 실물 단위 검증 |
+| 1 상인 일기 장부 (`merchant_daybook`) | `trade_craft` + `mathematics` | 상인 길드 | 수입과 비용 비교 |
+| 1 부두 적하 기록 (`quay_cargo_entry`) | `navigation` + `commerce` | 부두 기록소 | 입출항 품목과 수량 대조 |
+| 1 공증 부본 대조 (`notarial_duplicate_contract`) | `law` + `philology` | 공증소 | 계약 무단 수정 확인 |
+| 2 길드 장부 (`guild_accounting`) · 기존 | `mathematics` + `commerce` + `economics` | 시장 | 기존 도시 교역 계수 |
+| 2 현지 관세표 공시 (`commodity_duty_schedule`) | `law` + `economics` + `political_science` | 세관 | 실제 관세 비교 |
+| 2 직물 검사 봉인 (`sealed_textile_inspection`) | `textiles` + `trade_craft` + `crafts` | 직물 검사소 | 공인 직물 산지 표시 |
+| 2 시정 의결록 (`municipal_deliberation_minutes`) | `political_science` + `law` + `historiography` | 시청 | 기존과 신규 의결 구별 |
+| 3 환어음과 현금 상환 (`bill_of_exchange_comparison`) | `commerce` + `law` + `mathematics` | 상환소 | 환전·상환 조건의 비교 |
+| 3 선박 면허 대장 (`numbered_port_license`) | `law` + `navigation` + `political_science` | 항만청 | 면허 적용 범위 확인 |
+| 3 창고 인수증 관리 (`warehouse_receipt_stock`) | `commerce` + `trade_craft` + `civil_engineering` | 세관 창고 | 예약과 가용 재고 분리 |
+| 3 상사 분쟁 장부 (`commercial_dispute_docket`) | `law` + `commerce` + `ethics` | 상사 법정 | 쌍방 자료 열람 |
+| 4 해상 보험 증권 (`marine_indemnity_certificate`) | `navigation` + `law` + `economics` | 보험 길드 | 기존 보호 범위 비교 |
+| 4 상호 통상 만료 증서 (`reciprocal_market_clause`) | `law` + `political_science` + `economics` | 통상국 | 조약·만료와 적용 항구 표시 |
+| 4 지역 브랜드 원산지 추적 (`regional_brand_origin_chain`) | `commerce` + `geography` + `crafts` | 원산지 심사소 | 원료 및 승인 가공 경로 |
+| 4 관비·후원 감사 (`treasury_and_grant_register`) | `political_science` + `economics` + `historiography` | 왕궁 회계실 | 실제 공공 지급 근거 |
+| 5 상업 금융 (`merchant_banking`) · 기존 | `economics` + `law` + `commerce` | 창고·금융 창구 | 기존 도시 교역 계수 |
+| 5 조약 통행증 만료대장 (`treaty_transit_register`) | `law` + `geography` + `political_science` | 통행국 | 기존 허가 범위 확인 |
+| 5 국제 금융 (`international_banking`) · 기존 | `economics` + `law` + `political_science` | 국제 시장 | 기존 교역·연구 계수 |
+| 5 도시 기술 예산 심사 (`civic_appropriation_audit`) | `economics` + `political_science` + `mathematics` | 예산 심의실 | 국고·시설 조건 분리 |
+
+### 정치·제도 · 20종
+
+| 기술 | 필수 학문 보고 설계 | 건물·시설 | 생산 또는 운영 변화 |
+|---|---|---|---|
+| 1 관습법 성문화 (`codified_local_custom`) | `law` + `history` + `anthropology` | 지방 문서청 | 기존 관습과 성문 규칙의 충돌 표시 |
+| 1 관할권 등록 (`jurisdiction_roll`) | `law` + `geography` + `political_science` | 지방 행정청 | 권한을 행사하는 기관과 지역 표시 |
+| 1 공식 청원 제도 (`petition_channels`) | `law` + `political_science` + `linguistics` | 청원 창구 | 누구나 현지 문제를 접수할 경로 |
+| 1 공직 권한 규정 (`office_duties`) | `ethics` + `law` + `political_science` | 시청 | 공직자 명령 범위 제한 |
+| 2 도시 헌장 (`urban_charter`) | `law` + `political_science` + `historiography` | 시청 | 시설·시장 운영 위임 범위 |
+| 2 입법 평의회 (`legislative_council`) | `political_science` + `law` + `ethics` | 평의회당 | 법을 채택하는 별도 기관 |
+| 2 문관 선발 시험 (`civil_service_exams`) | `political_science` + `linguistics` + `ethics` | 문관 선발소 | 정해진 자격으로 행정 인력 선발 |
+| 2 상급 심사와 항고 (`appeals_jurisdiction`) | `law` + `political_science` + `philosophy` | 상급 심사청 | 기존 결정을 별도 기관이 다시 심사 |
+| 3 지방 의결 권한 (`municipal_decision_rights`) | `political_science` + `law` + `economics` | 지방 평의회 | 지역 지출 항목의 독립 결재 |
+| 3 성문 헌정 규칙 (`constitutional_rules`) | `law` + `political_science` + `history` | 헌정 기록관 | 서로 다른 권한의 범위와 한계 |
+| 3 예산 의결 제도 (`budget_consent`) | `economics` + `law` + `political_science` | 예산위원회 | 집행과 예산 승인 분리 |
+| 3 내각 책임 규정 (`cabinet_accountability`) | `political_science` + `ethics` + `law` | 내각 회의실 | 정책 실패의 책임과 교체 절차 |
+| 4 대표 구역제 (`representation_districts`) | `political_science` + `geography` + `law` | 대표 구획청 | 대표권 구역과 의석 배분 |
+| 4 선거권과 등록법 (`voter_eligibility_law`) | `law` + `political_science` + `ethics` | 선거 등록소 | 누가 투표할 수 있는지 확정 |
+| 4 비밀투표 절차 (`secret_ballot`) | `law` + `political_science` + `ethics` | 투표소 | 실제 유효 선거의 독립 투표 |
+| 4 정권 인계 규칙 (`peaceful_transfer`) | `law` + `political_science` + `historiography` | 정부 기록관 | 유효 선거 후 권한 인수인계 |
+| 5 합헌 심사 (`judicial_review`) | `law` + `philosophy` + `political_science` | 헌법 심사기관 | 헌정에 어긋난 명령의 효력 판단 |
+| 5 시민권 보장 규정 (`civil_rights_standard`) | `law` + `ethics` + `political_science` | 권리 심사실 | 집행 가능한 기본 권리 기준 |
+| 5 권한의 연방 배분 (`federal_distribution`) | `law` + `political_science` + `geography` | 연방 조정기관 | 지역·중앙의 정책과 지출 분리 |
+| 5 독립 감사 제도 (`independent_audit`) | `ethics` + `economics` + `law` | 독립 감사원 | 운영자의 지출·계약 기록을 외부 검증 |

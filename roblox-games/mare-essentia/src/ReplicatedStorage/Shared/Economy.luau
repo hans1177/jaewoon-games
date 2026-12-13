@@ -79,10 +79,10 @@ function E.technologyStatus(t, node)
 end
 
 -- [기술 확산·채택] 학문 보고와 교역으로 상승한 기존 t.tech 점수를 실제 시설 기술로 전환한다.
-function E.adoptTechnologies(t)
+function E.adoptTechnologies(t, _world: any?, onlyId: string?)
 	local adopted = 0
 	for _, node in ipairs(E.CIVIL_TECH) do
-		if E.technologyStatus(t, node) == "ready" then
+		if (not onlyId or onlyId == node.id) and E.technologyStatus(t, node) == "ready" then
 			t.treasury -= node.cost
 			t.civTech[node.id] = true
 			for key, boost in pairs(node.effects) do
@@ -987,6 +987,7 @@ function E.snapshot(w)
 		alternateHistory = AlternateHistory.snapshot(w, AlternateHistoryEvents),
 		cycle = w.cycle, shocks = w.shocks, fired = w.fired, towns = {},
 		nations = Nations.snapshot(w.nations), worldExpo = WorldExpo.snapshot(w),
+		veniceLensProof = if w.veniceLensProof == true then true else nil,
 	}
 	for _, id in ipairs(w.order) do
 		local t = w.towns[id]
@@ -1087,6 +1088,7 @@ function E.restoreWorld(snap: any)
 		end
 	end
 	w.worldExpo = WorldExpo.restore(w, expoRules(), snap.worldExpo)
+	w.veniceLensProof = if snap.veniceLensProof == true then true else nil
 	return w
 end
 

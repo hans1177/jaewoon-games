@@ -6663,6 +6663,8 @@ do
 	check("scholar has cited review for all original questions", facts >= 63)
 end
 
+require("./venice_lens_study_runtime")(D, check)
+
 print(string.format("\n통과 %d, 실패 %d", passed, failed))
 if failed > 0 then
 	error("tests failed")
