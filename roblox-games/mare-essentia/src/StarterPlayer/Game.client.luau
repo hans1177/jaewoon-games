@@ -24219,6 +24219,13 @@ function RENDERERS.board()
 		for _, offer in q.offer or {} do addLead(offer) end
 		if #leads == 0 then
 			add(function() return mkLabel(content, "지금 이 항구에서 들을 수 있는 단서가 없어요.", 16, INK_SOFT, false) end)
+			add(function()
+				return mkButton(content, "주점 활동으로", COLORS.gold, UDim2.new(1, -6, 0, 48), function()
+					H.tavernMenuPage = "visit"
+					content.CanvasPosition = Vector2.zero
+					render()
+				end, true)
+			end)
 		end
 		for _, lead in leads do
 			add(function()
