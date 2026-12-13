@@ -551,6 +551,10 @@ return function(D, S)
 		if selected.visitPort ~= state.portId then
 			return false, "이 항구에서는 해당 문헌을 연구할 수 없어요"
 		end
+		if D.Cards.RegionalResearchIds and D.Cards.RegionalResearchIds[selected.id]
+			and not D.Facilities.has("scholar",state.portId,S.Harbor.level(state)) then
+			return false,"이 문헌은 실제 서재 시설에서 연구할 수 있어요"
+		end
 		if state.discovered[selected.id] then
 			return false, "이미 연구해 도감에 등록했어요"
 		end
