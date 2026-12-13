@@ -109,8 +109,12 @@ jobs:
           if [ "$MYBOX_DEDICATED" = true ]; then
             active_backup=$(jq -r '[.workflow_runs[] | select((.display_title // "") | startswith("MYBOX Official Originals · mare-essentia · "))] | length' <<< "$active_runs")
             if [ "$active_backup" -eq 0 ]; then
-              gh workflow run devloop-studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f "game=$game" -f backup_only=true
-              echo 'MYBOX_DEDICATED_DISPATCH_ACCEPTED'
+              if gh workflow run devloop-studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f "game=$game" -f backup_only=true; then
+                echo 'MYBOX_DEDICATED_DISPATCH_ACCEPTED'
+              else
+                echo 'MYBOX_DEDICATED_DISPATCH_FAILED'
+                if [ "$backup_only" = true ]; then exit 1; fi
+              fi
             else
               echo 'MYBOX_DEDICATED_ALREADY_ACTIVE'
             fi
