@@ -4,6 +4,14 @@
 
 return function(D, S)
 	local View = {}
+	local localStoryActions = require(script.Parent.PortStoryActivities).using(D,S)
+	local function sharedHarborLeads()
+		local rs = game:GetService("ReplicatedStorage")
+		local shared = rs:FindFirstChild("Shared")
+		local module = shared and shared:FindFirstChild("HarborStoryLeads")
+		return if module then require(module) else {}
+	end
+	local harborLeads=sharedHarborLeads()
 	-- Display-only first-discovery captions. No quest reward or save changes.
 	local DISCOVERY_PROFILES = {
 		explore = { "현장 기록", "현장 조사에서 확인한 대상을 도감에 기록했다." },
@@ -1840,6 +1848,27 @@ return function(D, S)
 			end
 		end
 
+		local openingLeads = {}
+		for _, lead in harborLeads do
+			local q=D.Quests.ById[lead.quest]
+			if not q or lead.port~=state.portId or q.portId~=state.portId or q.cardAcquisitionPaused
+				or (q.nation and q.nation~=state.nationId) or (q.after and not state.quests.done[q.after])
+				or state.quests.done[q.id] or state.quests.active[q.id] then continue end
+			local minimum=D.Facilities.visitMinimum(lead.facility,state.portId)
+			local developed=minimum and minimum>1 and S.Village.portDev(state,state.portId)
+			if not D.Facilities.has(lead.facility,state.portId,S.Harbor.level(state),developed and developed.level) then continue end
+			for _, site in view.sites or {} do
+				if site.id==lead.site and site.portId==lead.port and (not site.fromYear or year>=site.fromYear) then
+					local ready=S.Quest.visible(state,q)
+					local stillClue=q.discoveryClue and not S.Quest.discoveryClueMet(state,q)
+					table.insert(openingLeads,{id=q.id,facility=lead.facility,title=lead.title,line=lead.line,key=lead.journal,
+						node=if stillClue then q.id..":clue" else q.id,status=if ready then "available" else "clue"})
+					break
+				end
+			end
+		end
+		view.cardAcquisition.openingLeads=openingLeads
+		view.portStoryActions = localStoryActions(state,view)
 		view.lastBattle = state.lastBattle
 		view.voyageEvent = state.voyageEvent
 		view.visitedPorts = state.stats.visited
