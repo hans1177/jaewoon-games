@@ -4888,6 +4888,10 @@ do
 				end, valid == true)
 				confirm.Position, confirm.TextScaled = UDim2.fromScale(0.25, 0.843), true
 			elseif source == "tavern" then
+				local listed=ledger.regions or {}
+				if not table.find(listed,shopRegion) then shopRegion=listed[1] end
+				local allowed=ledger.shopAllowed and ledger.shopAllowed[shopTier]==true
+				local reason=ledger.shopReasons and ledger.shopReasons[shopTier]
 				local cost=(ledger.prices or shop.ShopPrices)[shopTier]
 				local chest = AssetIds["CardArt/ui_chest_"..shop.Art[shopTier]] or AssetIds["CardArt/ui_chest_common"]
 				if chest then
@@ -4904,26 +4908,28 @@ do
 					pick.Name="ShopChestTier_"..tier
 					pick.Position,pick.TextScaled=UDim2.fromScale(0.295+(tier-1)*0.133,0.44),true
 				end
-				for index,key in ledger.regions or shop.ShopRegions do
-					local col=(index-1)%4
-					local row=math.floor((index-1)/4)
+				for index,key in listed do
 					local pick=mkButton(panel,shopNames[key],if key==shopRegion then COLORS.gold else COLORS.leather,
-						UDim2.fromScale(0.155,0.085),function() if not busy then shopRegion=key; draw() end end,true,key==shopRegion)
+						UDim2.fromScale(0.282,0.09),function() if not busy then shopRegion=key; draw() end end,true,key==shopRegion)
 					pick.Name="ShopChestRegion_"..key
-					pick.Position,pick.TextScaled=UDim2.fromScale(0.295+col*0.164,0.55+row*0.095),true
+					pick.Position,pick.TextScaled=UDim2.fromScale(0.295+(index-1)*0.296,0.55),true
+				end
+				if not allowed and reason and reason~="" then
+					local gate=mkLabel(panel,reason,13,Color3.fromRGB(247,188,126),true)
+					gate.Position,gate.Size,gate.TextScaled,gate.ZIndex=UDim2.fromScale(0.295,0.668),UDim2.fromScale(0.65,0.068),true,74
 				end
 				if shopTier==5 then
 					local odds=mkLabel(panel,"최고 후보 등급 · 영웅 90% / 전설 10%",13,Color3.fromRGB(235,217,177),true)
 					odds.Position,odds.Size,odds.TextScaled,odds.ZIndex=UDim2.fromScale(0.295,0.753),UDim2.fromScale(0.65,0.066),true,74
 				end
-				local buy = mkButton(panel, H.commas(cost).."코인으로 구매", COLORS.gold,
+				local buy=mkButton(panel,if allowed then H.commas(cost).."코인으로 구매" else "구매 조건 미충족", COLORS.gold,
 					UDim2.fromScale(0.50, 0.135), function()
 						local result = request("CardTavern", { order=ledger.nextOrder, tier=shopTier, region=shopRegion })
 						if not result or not panel.Parent then return end
 						selected = nil
 						if result.ok and result.cardBoxOpenedToken then unseal(result.cardBoxOpenedToken)
 						else draw(if result.ok then nil else result.message) end
-					end, ledger.nextOrder ~= nil and balance >= cost)
+					end, allowed and shopRegion~=nil and ledger.nextOrder~=nil and balance>=cost)
 				buy.Position, buy.TextScaled = UDim2.fromScale(0.25, 0.843), true
 			elseif (source == "practice" and ledger.practiceCredit) or (source == "duel" and (ledger.duelCredits or 0) > 0) then
 				local retry = mkButton(panel, "받을 후보 확인", COLORS.gold, UDim2.fromScale(0.50, 0.135), function()

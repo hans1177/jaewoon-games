@@ -5,6 +5,20 @@ M.Names = {"일반", "고급", "희귀", "영웅", "전설"}
 M.Art = {"common", "uncommon", "rare", "epic", "legend"}
 M.ShopRegions={"europe","east_asia","new_world","middle_east","southeast_asia","africa","neutral"}
 M.ShopPrices={180,450,1100,2600,6000}
+M.ShopFriendship={0,0,25,40,60}
+M.ShopContribution={0,0,300,1000,3000}
+local CultureShop={north_sea="europe",atlantic_europe="europe",mediterranean="europe",
+	east_asia="east_asia",southeast_asia="southeast_asia",south_asia="southeast_asia",
+	red_sea="middle_east",west_africa="africa",east_africa="africa",americas="new_world"}
+local RegionalOverride={ottoman="middle_east",levant="middle_east",cyprus="middle_east",egypt="africa",
+	morocco="africa",algeria="africa",tripoli="africa",tunisia="africa",mauritius="africa",
+	canary="africa",st_helena="africa",russian_america="new_world",new_guinea=false,marianas=false,
+	fiji=false,polynesia=false,hawaii=false,new_zealand=false,australia=false,tasmania=false}
+function M.shopRegion(D,port)
+	local fixed=RegionalOverride[port.country]
+	if fixed~=nil then return if fixed then fixed else nil end
+	return CultureShop[D.CultureRegions.ofPort(D.Ports.Ports,port.id)]
+end
 M.Weights = {{70,25,5,0,0},{20,65,14,1,0},{0,30,60,9,1},{0,0,35,62,3},{0,0,0,90,10}}
 local Grade = {Common=1,Uncommon=2,Rare=3,Epic=4,Legendary=5}
 function M.grade(difficulty)

@@ -1471,6 +1471,13 @@ local function extraTests()
 				chest.highest(5,function() return .899 end)==4 and chest.highest(5,function() return .900 end)==5)
 			local cash=rewardState.coins
 			local buyOrder=D.CardBook.routineState(book).tavernOrder+1
+			rewardState.coins=chest.ShopPrices[5]+10
+			check("지역 상점: 다른 대륙 상자와 우호도 부족 상자는 잠김",
+				not act(rewardState,"CardTavern",{order=buyOrder,tier=1,region="east_asia"})
+				and not act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"})
+				and rewardState.coins==chest.ShopPrices[5]+10)
+			rewardState.harborPaid[rewardState.portId]=chest.ShopContribution[5]
+			rewardState.coins=cash
 			check("전설 상자 구매: 잔액 부족이면 코인 차감 없음",
 				not act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"}) and rewardState.coins==cash)
 			rewardState.coins=chest.ShopPrices[5]+10

@@ -138,10 +138,47 @@ return function(D, S)
 	local function utcDay() return math.floor(os.time() / 86400) end
 	local function rngOf(ctx) return (ctx and ctx.rng) or math.random end
 
+	local function shopAccess(state)
+		local port=D.Ports.Ports[state.portId]
+		if not port or not D.Facilities.has("tavern",state.portId,S.Harbor.level(state)) then
+			return {},{},{"항구의 주점에서 구매할 수 있어요","항구의 주점에서 구매할 수 있어요","항구의 주점에서 구매할 수 있어요","항구의 주점에서 구매할 수 있어요","항구의 주점에서 구매할 수 있어요"}
+		end
+		local regional=chest.shopRegion(D,port)
+		local regions=if regional then {regional,"neutral"} else {"neutral"}
+		local powers=D.Specialties.CountryPower
+		local here=powers[port.country]
+		local mine=D.Specialties.NationPower[state.nationId] or state.nationId
+		local allowed,reasons={},{}
+		local useContribution=not here or here==mine
+		local friendship=state.diplo and state.diplo.rep and state.diplo.rep[here or port.country] or 0
+		local investment=0
+		if useContribution then
+			for place,coins in state.harborPaid or {} do
+				local invested=D.Ports.Ports[place]
+				if invested and (invested.country==port.country or (here and powers[invested.country]==here)) then
+					investment+=coins
+				end
+			end
+		end
+		for tier=1,5 do
+			if useContribution then
+				local need=chest.ShopContribution[tier]
+				allowed[tier]=investment>=need
+				reasons[tier]=if allowed[tier] then "" else string.format("국가 기여 %d / %d · 이 나라 항구에 투자",investment,need)
+			else
+				local need=chest.ShopFriendship[tier]
+				allowed[tier]=tier<=2 or friendship>=need
+				reasons[tier]=if allowed[tier] then "" else string.format("국가 우호도 %d / %d",friendship,need)
+			end
+		end
+		return regions,allowed,reasons
+	end
+
 	function C.routineView(state, book)
 		local r = CB.routineState(book)
 		local rounds, issued = CB.routineDaily(book, utcDay())
 		local duel = activeDuels[state]
+		local shopRegions,shopAllowed,shopReasons=shopAccess(state)
 		local function read(offer)
 			return offer and { token = offer.token, ids = offer.ids, order = offer.order, tier=offer.tier,region=offer.region } or nil
 		end
@@ -150,7 +187,7 @@ return function(D, S)
 			practiceCredit = r.practiceCredit == true, duelCredits = r.duelCredits,
 			rounds = rounds, roundsPerCard = CB.DUEL_ROUNDS_PER_CARD,
 			duelLeft = math.max(0, CB.DUEL_DAILY_LIMIT - issued),
-			price = CB.TAVERN_CARD_PRICE, prices=chest.ShopPrices, regions=chest.ShopRegions, nextOrder = r.tavernOrder + 1,
+			price = CB.TAVERN_CARD_PRICE, prices=chest.ShopPrices, regions=shopRegions, shopAllowed=shopAllowed, shopReasons=shopReasons, nextOrder = r.tavernOrder + 1,
 		}, duel, finishedDuels[state]
 	end
 
@@ -334,9 +371,13 @@ return function(D, S)
 		end
 		if order~=r.tavernOrder+1 then return false,"이미 처리된 구매예요. 상점을 다시 열어 주세요" end
 		local tier=if p.tier==nil then 1 else p.tier
-		local region=if p.region==nil then book.faction else p.region
+		local regions,allowed,reasons=shopAccess(state)
+		local region=if p.region==nil then regions[1] else p.region
 		local price=type(tier)=="number" and chest.ShopPrices[tier]
-		if not price or type(region)~="string" or not table.find(chest.ShopRegions,region) then return false,"상자 등급과 진영을 확인해 주세요" end
+		if not price then return false,"상자 등급을 확인해 주세요" end
+		if #regions==0 then return false,"항구의 주점에서 구매할 수 있어요" end
+		if type(region)~="string" or not table.find(regions,region) then return false,"그 진영 상자는 해당 지역 항구에서 살 수 있어요" end
+		if not allowed[tier] then return false,reasons[tier] end
 		if state.coins<price then return false,"코인이 부족해요" end
 		local pool,neutral=chest.pool(D,region,true)
 		local ids=chest.draw(pool,tier,rngOf(ctx),neutral,book.owned)
