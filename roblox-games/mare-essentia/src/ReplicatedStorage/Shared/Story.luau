@@ -19,6 +19,7 @@ export type Event = {
 	requires: { { id: string, choice: number? } }?,
 	requiresCards: { string }?,
 	loreCardId: string?, -- 카드 지급이 없는 사건의 참고 지식(판정과 무관)
+	cardRouteChoice: boolean?,
 	nation: string?, -- 이 나라 주인공만 볼 수 있다
 }
 
@@ -2392,6 +2393,16 @@ for _, e in Events do
 end
 
 local ById: { [string]: Event } = {}
+-- 들어갈 실제 항구/앞 단계는 기존 Story 서비스가 다시 검증한다.
+for _,route in (require(script.Parent.RegionalBattleData)::any) do
+	if route.decision then
+		local decision=table.clone(route.decision)::Event
+		decision.loreCardId=route.observation
+		table.insert(Events,decision)
+		ReferenceCard[decision.id]=route.observation
+	end
+end
+
 for _, e in Events do
 	ById[e.id] = e
 end
