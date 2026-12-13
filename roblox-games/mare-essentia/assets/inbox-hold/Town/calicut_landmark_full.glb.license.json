@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a",
+      "assetId": "119102859443632",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/pillar-stone.glb",
+      "sha256": "2c8ff4f8f2e0e14162b8bc615c1812050ed7b311d50037310cb38e2c8febb2ee",
+      "gitBlobSha1": "20a3e9551686da074c2f37a895df7156c42630bc",
+      "assetId": "132917137281795",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_wood_wall_cross_01.glb",
+      "sha256": "147b0866863e4dbbfed454d58598990112fd2b0250fa4c0b49b07783608dc1da",
+      "gitBlobSha1": "0c47f6b4928ae029fd4cd41236113fd70a20f039",
+      "assetId": "109538227335942",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_roof_point_red_01.glb",
+      "sha256": "4c6c541235cfbc6de6e9289b87392dabad8d6642b7d909c91ced0fc8e7f3dd87",
+      "gitBlobSha1": "1a39c72cf9de8b4171706f14b0a6dfc46e00f960",
+      "assetId": "125101959526203",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Stage-four Kerala-inspired temple gateway candidate. Reuse four registered original meshes and existing UVs, two laterite-tinted side wings, four carved columns, two stone lintels, six timber cross-braced upper wall panels, two deep-eaved sloping terracotta roofs. Preserve 3.6 local-unit central passage below lintels by static bounds. No historical replica or completed detailed regional ornament claim.",
+  "sha256": "02a09625a13ca4a1f0c0e2f3f653f755238d0d27bcbcfbde73f06034f0a59591",
+  "sourceSha256": "02a09625a13ca4a1f0c0e2f3f653f755238d0d27bcbcfbde73f06034f0a59591",
+  "sourceGitBlobSha1": "e9b5e52c806fa298f64a7f8ec2e69665082e983c",
+  "bytes": 55952,
+  "sourceSizeBytes": 55952,
+  "triangles": 1316,
+  "sceneTriangles": 1316,
+  "staticBounds": {
+    "min": [
+      -5.85,
+      0,
+      -3.6000000000000005
+    ],
+    "max": [
+      5.85,
+      9.899999999999999,
+      3.6000000000000005
+    ]
+  },
+  "portId": "calicut",
+  "modelRole": "landmark_full",
+  "stage": 4,
+  "sourceRevision": "eb8e2550b425dfb96499560b01151011d960bcb5",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "historicalReplicaClaim": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "PINNED_GIT_BLOB_SOURCE_SHA256_REGISTRY_PERMISSION_GLB_BUFFER_ACCESSOR_INDEX_FINITE_POSITION_PASSAGE_AABB_GROUND_PIVOT_ROOF_LEVEL_CHECKED",
+  "missingRequiredDetails": [
+    "Historical Kerala temple gateway fit, detailed carved timber lattice and tile relief, laterite actual texture and PBR, roof-to-upper-wall junction and concealed intersecting faces, lintel support, interior access, collision, visual/mobile QA and registration."
+  ]
+}
