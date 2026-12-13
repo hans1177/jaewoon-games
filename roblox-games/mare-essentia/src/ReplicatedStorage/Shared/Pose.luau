@@ -2290,7 +2290,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local sourceGroup = if jobProp then shelf and shelf:FindFirstChild(propGroup) else people
 		local source = registeredId and sourceGroup and sourceGroup:FindFirstChild(if jobProp then propName else assetName)
 		local target = model:FindFirstChild(boneName)
-		if not (source and source:IsA("Model") and target and target:IsA("BasePart")) then
+		local acceptableSource = source and (source:IsA("Model") or (npcOutfit and not jobProp and source:IsA("Accessory")))
+		if not (acceptableSource and target and target:IsA("BasePart")) then
 			table.insert(missing, assetName .. ":" .. (if not registeredId then "unregistered"
 				elseif not source then "not_loaded" elseif not target then "no_bone" else "bad_source"))
 			continue
@@ -2328,7 +2329,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local ok, fitError = pcall(function()
 			-- [Roblox 공식 착용] 등록 원본이 Accessory 규격일 때만 네이티브 장착을 사용한다.
 			-- 기존 GLB 모델에 가짜 케이지나 장착점을 만들지 않는다.
-			local native = npcOutfit and not jobProp and skin:FindFirstChildWhichIsA("Accessory", true)
+			local native = npcOutfit and not jobProp and (if skin:IsA("Accessory") then skin else skin:FindFirstChildWhichIsA("Accessory", true))
 			if native then
 				local handle = native:FindFirstChild("Handle")
 				local humanoid = model:FindFirstChildOfClass("Humanoid")
@@ -2341,17 +2342,38 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 						if match and match:IsA("Attachment") then attachment, bodyAttachment = point, match; break end
 					end
 				end
+				-- The legacy GLB shoe slot is on the shin; official shoes use the same-side foot.
+				-- Never search accessories or the opposite limb for a coincident attachment name.
+				local mountPart = target
+				if not attachment and residentBoot then
+					local footName = if boneName == "LeftLowerLeg" then "LeftFoot"
+						elseif boneName == "RightLowerLeg" then "RightFoot" else nil
+					local foot = footName and model:FindFirstChild(footName)
+					if foot and foot:IsA("BasePart") then
+						for _, point in handle:GetChildren() do
+							if point:IsA("Attachment") then
+								local match = foot:FindFirstChild(point.Name)
+								if match and match:IsA("Attachment") then
+									attachment, bodyAttachment, mountPart = point, match, foot
+									break
+								end
+							end
+						end
+					end
+				end
 				if not attachment or not bodyAttachment then error("native attachment missing") end
 				local layer = handle:FindFirstChildOfClass("WrapLayer")
 				if layer then
-					if not handle:IsA("MeshPart") or not layer.Enabled or not target:FindFirstChildOfClass("WrapTarget") then
+					if not handle:IsA("MeshPart") or not layer.Enabled or not mountPart:FindFirstChildOfClass("WrapTarget") then
 						error("native cage missing")
 					end
-					-- 의상은 R15 몸의 케이지 전체가 준비된 경우에만 사용한다.
-					for _, name in { "UpperTorso", "LowerTorso", "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm",
-						"LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg" } do
-						local limb = model:FindFirstChild(name)
-						if not limb or not limb:FindFirstChildOfClass("WrapTarget") then error("native body cage missing") end
+					-- 신발은 부착되는 발의 케이지가 필요하다. 전신복은 기존 몸 케이지 확인을 유지한다.
+					if not residentBoot then
+						for _, name in { "UpperTorso", "LowerTorso", "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm",
+							"LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg" } do
+							local limb = model:FindFirstChild(name)
+							if not limb or not limb:FindFirstChildOfClass("WrapTarget") then error("native body cage missing") end
+						end
 					end
 				end
 				-- 원본 장착점·케이지·재질을 보존하고, 원본에 남은 이전 연결만 제거한다.
@@ -2360,15 +2382,17 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				end
 				handle.Anchored, handle.CanCollide, handle.CanTouch, handle.CanQuery = false, false, false, false
 				handle.Massless = true
-				native.Parent = nil
-				skin:Destroy()
-				skin = native
+				if native ~= skin then
+					native.Parent = nil
+					skin:Destroy()
+					skin = native
+				end
 				skin.Name = slotName
 				humanoid:AddAccessory(native)
 				-- 클라이언트 생성 주민에서 AddAccessory가 용접을 만들지 못할 수 있다.
 				-- 공식 Attachment 좌표로 동일한 연결만 만든다(메시 크기·피벗 추측 없음).
 				local weld = handle:FindFirstChild("AccessoryWeld")
-				if weld and (not weld:IsA("Weld") or weld.Part0 ~= handle or weld.Part1 ~= target) then
+				if weld and (not weld:IsA("Weld") or weld.Part0 ~= handle or weld.Part1 ~= mountPart) then
 					weld:Destroy()
 					weld = nil
 				end
@@ -2376,7 +2400,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					handle.CFrame = bodyAttachment.WorldCFrame * attachment.CFrame:Inverse()
 					weld = Instance.new("Weld")
 					weld.Name = "AccessoryWeld"
-					weld.Part0, weld.Part1 = handle, target
+					weld.Part0, weld.Part1 = handle, mountPart
 					weld.C0, weld.C1 = attachment.CFrame, bodyAttachment.CFrame
 					weld.Parent = handle
 				end
