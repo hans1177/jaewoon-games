@@ -13990,7 +13990,9 @@ function H.renderLocalStoryActions(mode)
 	do
 		add(function()
 			local line = mkRow(content, "저널 연결 · "..row.name, if row.active then "진행 중인 목표" else "저널에서 선택한 목표", {{text=spec[1],color=COLORS.gold,onClick=function()
-				if busy or inField or H.sceneBusy then return end
+				-- A still-visible callback may outlive an arrival, menu refresh, or new journal selection.
+				if busy or inField or H.sceneBusy or H.journalActivityLink~=link
+					or view.player.portId~=link.portId then return end
 				local current
 				for _, nextRow in (view.portStoryActions and view.portStoryActions[mode]) or {} do
 					if nextRow.id==row.id then current=nextRow; break end
