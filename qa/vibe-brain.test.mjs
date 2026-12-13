@@ -682,7 +682,9 @@ test('병합기 경량 QA: 정확한 단독 변경만 허용하고 보호 검사
       const head=git('rev-parse','HEAD');
       fs.writeFileSync(output,'');
       execFileSync('bash',['-c',script],{cwd:root,env:{...process.env,GITHUB_EVENT_NAME:event,PR_HEAD:event==='pull_request'?candidate:'',PR_BASE:invalid?'0'.repeat(40):base,PUSH_BEFORE:invalid?'0'.repeat(40):base,EVENT_SHA:head,RUNNER_TEMP:temp,GITHUB_OUTPUT:output},stdio:'pipe'});
-      assert.equal(fs.readFileSync(output,'utf8').trim(),'mode='+expected);
+      const actual=Object.fromEntries(fs.readFileSync(output,'utf8').trim().split('\n').map(line=>line.split('=')));
+      assert.equal(actual.mode,expected);
+      assert.equal(actual.content_only,'false');
     }
     verify({[known]:'changed\n'},'maintenance');
     verify({[known]:'changed\n','qa/vibe-brain.test.mjs':'changed\n'},'maintenance',false,'pull_request');
