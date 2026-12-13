@@ -4002,18 +4002,22 @@ do
 	S.Perk.addAffinity(a, 10)
 	check("no affinity without companion", a.affinity.c_halley == Sp.MAX_AFFINITY)
 
-	-- 해전 승리로 호감도가 오른다
+	-- 출격만으로는 호감도가 오르지 않고, 같은 해전의 승리 정산 때 오른다.
 	local b = newState("england")
 	b.companions = { "c_papin" }
 	b.careers.battle.level = 15
 	b.ship.id = "galleon"
 	local d = S.State.shipDef(b)
 	b.ship.hull, b.ship.crew = d.hull, d.crew
-	for _ = 1, 10 do
-		b.ship.hull, b.ship.crew = d.hull, d.crew
-		act(b, "Hunt", {})
-	end
-	check("battle wins raise affinity", (b.affinity.c_papin or 0) >= 2)
+	local beforeAffinity = b.affinity.c_papin or 0
+	local started = act(b, "Hunt", {})
+	local sim = b.pendingBattle and b.pendingBattle.sim
+	local reported = started and sim and act(b, "NavalResult", {
+		winner = "a", reason = "sunk", elapsed = 600, meHull = sim.me.hull, foeHull = 0,
+		meCrew = sim.me.crew, foeCrew = sim.foe.crew,
+	})
+	check("battle wins raise affinity", reported and (b.affinity.c_papin or 0) == beforeAffinity
+		and act(b, "ResolveBattle") and b.pendingBattle == nil and (b.affinity.c_papin or 0) == beforeAffinity + 2)
 
 	-- 저장 왕복과 변조 방어
 	local saved = S.State.serialize(st)
