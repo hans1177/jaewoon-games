@@ -1,0 +1,4171 @@
+{
+ "sourceRevision": "4ff3e06c84887f1914d52c20b29d3fb6a248dedc",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "VILLAGER_TRACKED_CAMERA_READY\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "built true nil\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "villager=1 pick=-660, 3.3717029094696045, 4.5\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:body\ntext"
+  },
+  {
+   "step": 7,
+   "capture": "vil_1_0",
+   "files": 1
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "VILLAGER_FACE_DIAGNOSTIC profile=citizen_worker_female hair=hair_brick_female accessory=acc_europe_bonnet faceMode=classic_decal decal=rbxasset://textures/face.png headTexture=https://assetdelivery.roblox.com/v1/asset/?id=111092388570647 surface=false headTorsoDot=1.000 headSlots=R15Asset_acc_europe_bonnet_Head,R15Asset_hair_brick_female_Head garmentSlots=R15Asset_outfit_apron_LowerTorso,R15Asset_outfit_belt_LowerTorso,R15Asset_outfit_boot_LeftLowerLeg,R15Asset_outfit_boot_RightLowerLeg,R15Asset_outfit_cuff_LeftLowerArm,R15Asset_outfit_cuff_RightLowerArm missing=outfit_brick_vest_female:pending,regional_upper_brick:pending\nVILLAGER_NATIVE_OUTFIT_TOPOLOGY male_peasant_arms@118468524438785=Male_Peasant_Arms2[0:]|Male_Peasant_Arms[0:];female_peasant_arms@119141427587574=Female_Peasant_Arms[51:clavicle_l>spine_03,clavicle_r>spine_03,hand_l>lowerarm_l,hand_r>lowerarm_r,lowerarm_l>upperarm_l,lowerarm_r>upperarm_r,pelvis>root,root>Female_Peasant_Arms,spine_01>pelvis,spine_02>spine_01,spine_03>spine_02,upperarm_l>clavicle_l,upperarm_r>clavicle_r]\ntext"
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 11,
+   "capture": "vil_1_1",
+   "files": 1
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "VILLAGER_FACE_DECAL_ISOLATED\ntext"
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 15,
+   "capture": "vil_1_decal_off",
+   "files": 1
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "VILLAGER_FACE_DECAL_RESTORED\ntext"
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "VILLAGER_HAIR_ONLY_ISOLATED:4\ntext"
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 20,
+   "capture": "vil_1_hair_only",
+   "files": 1
+  },
+  {
+   "step": 21,
+   "ctx": "Client",
+   "out": "VILLAGER_ISOLATION_RESTORED\ntext"
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "VILLAGER_HEAD_ONLY_ISOLATED:5\ntext"
+  },
+  {
+   "step": 24,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 25,
+   "capture": "vil_1_head_only",
+   "files": 1
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "VILLAGER_ISOLATION_RESTORED\ntext"
+  },
+  {
+   "step": 27,
+   "ctx": "Client",
+   "out": "VILLAGER_SIDE_CAMERA\ntext"
+  },
+  {
+   "step": 29,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:side\ntext"
+  },
+  {
+   "step": 30,
+   "capture": "vil_1_2",
+   "files": 1
+  },
+  {
+   "step": 31,
+   "ctx": "Client",
+   "out": "VILLAGER_BACK_CAMERA\ntext"
+  },
+  {
+   "step": 33,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:back\ntext"
+  },
+  {
+   "step": 34,
+   "capture": "vil_1_back",
+   "files": 1
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:30\ntext"
+  },
+  {
+   "step": 37,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:30\ntext"
+  },
+  {
+   "step": 38,
+   "capture": "vil_1_yaw_30",
+   "files": 1
+  },
+  {
+   "step": 39,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:60\ntext"
+  },
+  {
+   "step": 41,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:60\ntext"
+  },
+  {
+   "step": 42,
+   "capture": "vil_1_yaw_60",
+   "files": 1
+  },
+  {
+   "step": 43,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:120\ntext"
+  },
+  {
+   "step": 45,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:120\ntext"
+  },
+  {
+   "step": 46,
+   "capture": "vil_1_yaw_120",
+   "files": 1
+  },
+  {
+   "step": 47,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:150\ntext"
+  },
+  {
+   "step": 49,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:150\ntext"
+  },
+  {
+   "step": 50,
+   "capture": "vil_1_yaw_150",
+   "files": 1
+  },
+  {
+   "step": 51,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:210\ntext"
+  },
+  {
+   "step": 53,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:210\ntext"
+  },
+  {
+   "step": 54,
+   "capture": "vil_1_yaw_210",
+   "files": 1
+  },
+  {
+   "step": 55,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:240\ntext"
+  },
+  {
+   "step": 57,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:240\ntext"
+  },
+  {
+   "step": 58,
+   "capture": "vil_1_yaw_240",
+   "files": 1
+  },
+  {
+   "step": 59,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:270\ntext"
+  },
+  {
+   "step": 61,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:270\ntext"
+  },
+  {
+   "step": 62,
+   "capture": "vil_1_yaw_270",
+   "files": 1
+  },
+  {
+   "step": 63,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:300\ntext"
+  },
+  {
+   "step": 65,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:300\ntext"
+  },
+  {
+   "step": 66,
+   "capture": "vil_1_yaw_300",
+   "files": 1
+  },
+  {
+   "step": 67,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:330\ntext"
+  },
+  {
+   "step": 69,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:330\ntext"
+  },
+  {
+   "step": 70,
+   "capture": "vil_1_yaw_330",
+   "files": 1
+  },
+  {
+   "step": 71,
+   "ctx": "Client",
+   "out": "villager=2 pick=-165.41217041015625, 3.4699325561523438, 103.67691802978516\ntext"
+  },
+  {
+   "step": 73,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:body\ntext"
+  },
+  {
+   "step": 74,
+   "capture": "vil_2_0",
+   "files": 1
+  },
+  {
+   "step": 75,
+   "ctx": "Client",
+   "out": "VILLAGER_FACE_DIAGNOSTIC profile=citizen_sailor_female hair=hair_brick_female accessory=acc_sailor_headband faceMode=classic_decal decal=rbxasset://textures/face.png headTexture=https://assetdelivery.roblox.com/v1/asset/?id=111092388570647 surface=false headTorsoDot=0.984 headSlots=R15Asset_acc_sailor_headband_Head,R15Asset_hair_brick_female_Head garmentSlots=R15Asset_outfit_belt_LowerTorso,R15Asset_outfit_boot_LeftLowerLeg,R15Asset_outfit_boot_RightLowerLeg,R15Asset_outfit_brick_vest_female_UpperTorso,R15Asset_outfit_cuff_LeftLowerArm,R15Asset_outfit_cuff_RightLowerArm,R15Asset_outfit_sash_LowerTorso missing=female_ranger_arms:fit_failed:modular arms source joint pair missing,female_ranger_legs:fit_failed:modular legs unbound LeftUpperLeg\nVILLAGER_NATIVE_OUTFIT_TOPOLOGY male_ranger_arms@106530919132699=Male_Ranger_Arms2[0:]|Male_Ranger_Arms[0:];female_ranger_arms@123093022773623=Female_Ranger_Arms2[0:]|Female_Ranger_Arms[0:]|Female_Ranger_Arms_Bracer[0:]\ntext"
+  },
+  {
+   "step": 77,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 78,
+   "capture": "vil_2_1",
+   "files": 1
+  },
+  {
+   "step": 79,
+   "ctx": "Client",
+   "out": "VILLAGER_FACE_DECAL_ISOLATED\ntext"
+  },
+  {
+   "step": 81,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 82,
+   "capture": "vil_2_decal_off",
+   "files": 1
+  },
+  {
+   "step": 83,
+   "ctx": "Client",
+   "out": "VILLAGER_FACE_DECAL_RESTORED\ntext"
+  },
+  {
+   "step": 84,
+   "ctx": "Client",
+   "out": "VILLAGER_HAIR_ONLY_ISOLATED:7\ntext"
+  },
+  {
+   "step": 86,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 87,
+   "capture": "vil_2_hair_only",
+   "files": 1
+  },
+  {
+   "step": 88,
+   "ctx": "Client",
+   "out": "VILLAGER_ISOLATION_RESTORED\ntext"
+  },
+  {
+   "step": 89,
+   "ctx": "Client",
+   "out": "VILLAGER_HEAD_ONLY_ISOLATED:8\ntext"
+  },
+  {
+   "step": 91,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 92,
+   "capture": "vil_2_head_only",
+   "files": 1
+  },
+  {
+   "step": 93,
+   "ctx": "Client",
+   "out": "VILLAGER_ISOLATION_RESTORED\ntext"
+  },
+  {
+   "step": 94,
+   "ctx": "Client",
+   "out": "VILLAGER_SIDE_CAMERA\ntext"
+  },
+  {
+   "step": 96,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:side\ntext"
+  },
+  {
+   "step": 97,
+   "capture": "vil_2_2",
+   "files": 1
+  },
+  {
+   "step": 98,
+   "ctx": "Client",
+   "out": "VILLAGER_BACK_CAMERA\ntext"
+  },
+  {
+   "step": 100,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:back\ntext"
+  },
+  {
+   "step": 101,
+   "capture": "vil_2_back",
+   "files": 1
+  },
+  {
+   "step": 102,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:30\ntext"
+  },
+  {
+   "step": 104,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:30\ntext"
+  },
+  {
+   "step": 105,
+   "capture": "vil_2_yaw_30",
+   "files": 1
+  },
+  {
+   "step": 106,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:60\ntext"
+  },
+  {
+   "step": 108,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:60\ntext"
+  },
+  {
+   "step": 109,
+   "capture": "vil_2_yaw_60",
+   "files": 1
+  },
+  {
+   "step": 110,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:120\ntext"
+  },
+  {
+   "step": 112,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:120\ntext"
+  },
+  {
+   "step": 113,
+   "capture": "vil_2_yaw_120",
+   "files": 1
+  },
+  {
+   "step": 114,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:150\ntext"
+  },
+  {
+   "step": 116,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:150\ntext"
+  },
+  {
+   "step": 117,
+   "capture": "vil_2_yaw_150",
+   "files": 1
+  },
+  {
+   "step": 118,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:210\ntext"
+  },
+  {
+   "step": 120,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:210\ntext"
+  },
+  {
+   "step": 121,
+   "capture": "vil_2_yaw_210",
+   "files": 1
+  },
+  {
+   "step": 122,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:240\ntext"
+  },
+  {
+   "step": 124,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:240\ntext"
+  },
+  {
+   "step": 125,
+   "capture": "vil_2_yaw_240",
+   "files": 1
+  },
+  {
+   "step": 126,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:270\ntext"
+  },
+  {
+   "step": 128,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:270\ntext"
+  },
+  {
+   "step": 129,
+   "capture": "vil_2_yaw_270",
+   "files": 1
+  },
+  {
+   "step": 130,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:300\ntext"
+  },
+  {
+   "step": 132,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:300\ntext"
+  },
+  {
+   "step": 133,
+   "capture": "vil_2_yaw_300",
+   "files": 1
+  },
+  {
+   "step": 134,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:330\ntext"
+  },
+  {
+   "step": 136,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:330\ntext"
+  },
+  {
+   "step": 137,
+   "capture": "vil_2_yaw_330",
+   "files": 1
+  },
+  {
+   "step": 138,
+   "ctx": "Client",
+   "out": "villager=3 pick=-89, 3.475644826889038, 89.55851745605469\ntext"
+  },
+  {
+   "step": 140,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:body\ntext"
+  },
+  {
+   "step": 141,
+   "capture": "vil_3_0",
+   "files": 1
+  },
+  {
+   "step": 142,
+   "ctx": "Client",
+   "out": "VILLAGER_FACE_DIAGNOSTIC profile=citizen_worker_female hair=hair_brick_female accessory=acc_europe_bonnet faceMode=classic_decal decal=rbxasset://textures/face.png headTexture=https://assetdelivery.roblox.com/v1/asset/?id=111092388570647 surface=false headTorsoDot=0.953 headSlots=R15Asset_acc_europe_bonnet_Head,R15Asset_hair_brick_female_Head garmentSlots=R15Asset_outfit_apron_LowerTorso,R15Asset_outfit_belt_LowerTorso,R15Asset_outfit_boot_LeftLowerLeg,R15Asset_outfit_boot_RightLowerLeg,R15Asset_outfit_brick_vest_female_UpperTorso,R15Asset_outfit_cuff_LeftLowerArm,R15Asset_outfit_cuff_RightLowerArm missing=nil\nVILLAGER_NATIVE_OUTFIT_TOPOLOGY male_peasant_legs@107749500660440=Male_Peasant_Legs[8:calf_l>thigh_l,calf_r>thigh_r,pelvis>root,root>Male_Peasant_Legs,spine_01>pelvis,spine_02>spine_01,thigh_l>pelvis,thigh_r>pelvis];female_peasant_legs@120661924560347=Female_Peasant_Legs[8:calf_l>thigh_l,calf_r>thigh_r,pelvis>root,root>Female_Peasant_Legs,spine_01>pelvis,spine_02>spine_01,thigh_l>pelvis,thigh_r>pelvis]\ntext"
+  },
+  {
+   "step": 144,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 145,
+   "capture": "vil_3_1",
+   "files": 1
+  },
+  {
+   "step": 146,
+   "ctx": "Client",
+   "out": "VILLAGER_FACE_DECAL_ISOLATED\ntext"
+  },
+  {
+   "step": 148,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 149,
+   "capture": "vil_3_decal_off",
+   "files": 1
+  },
+  {
+   "step": 150,
+   "ctx": "Client",
+   "out": "VILLAGER_FACE_DECAL_RESTORED\ntext"
+  },
+  {
+   "step": 151,
+   "ctx": "Client",
+   "out": "VILLAGER_HAIR_ONLY_ISOLATED:4\ntext"
+  },
+  {
+   "step": 153,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 154,
+   "capture": "vil_3_hair_only",
+   "files": 1
+  },
+  {
+   "step": 155,
+   "ctx": "Client",
+   "out": "VILLAGER_ISOLATION_RESTORED\ntext"
+  },
+  {
+   "step": 156,
+   "ctx": "Client",
+   "out": "VILLAGER_HEAD_ONLY_ISOLATED:5\ntext"
+  },
+  {
+   "step": 158,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 159,
+   "capture": "vil_3_head_only",
+   "files": 1
+  },
+  {
+   "step": 160,
+   "ctx": "Client",
+   "out": "VILLAGER_ISOLATION_RESTORED\ntext"
+  },
+  {
+   "step": 161,
+   "ctx": "Client",
+   "out": "VILLAGER_SIDE_CAMERA\ntext"
+  },
+  {
+   "step": 163,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:side\ntext"
+  },
+  {
+   "step": 164,
+   "capture": "vil_3_2",
+   "files": 1
+  },
+  {
+   "step": 165,
+   "ctx": "Client",
+   "out": "VILLAGER_BACK_CAMERA\ntext"
+  },
+  {
+   "step": 167,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:back\ntext"
+  },
+  {
+   "step": 168,
+   "capture": "vil_3_back",
+   "files": 1
+  },
+  {
+   "step": 169,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:30\ntext"
+  },
+  {
+   "step": 171,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:30\ntext"
+  },
+  {
+   "step": 172,
+   "capture": "vil_3_yaw_30",
+   "files": 1
+  },
+  {
+   "step": 173,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:60\ntext"
+  },
+  {
+   "step": 175,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:60\ntext"
+  },
+  {
+   "step": 176,
+   "capture": "vil_3_yaw_60",
+   "files": 1
+  },
+  {
+   "step": 177,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:120\ntext"
+  },
+  {
+   "step": 179,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:120\ntext"
+  },
+  {
+   "step": 180,
+   "capture": "vil_3_yaw_120",
+   "files": 1
+  },
+  {
+   "step": 181,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:150\ntext"
+  },
+  {
+   "step": 183,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:150\ntext"
+  },
+  {
+   "step": 184,
+   "capture": "vil_3_yaw_150",
+   "files": 1
+  },
+  {
+   "step": 185,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:210\ntext"
+  },
+  {
+   "step": 187,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:210\ntext"
+  },
+  {
+   "step": 188,
+   "capture": "vil_3_yaw_210",
+   "files": 1
+  },
+  {
+   "step": 189,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:240\ntext"
+  },
+  {
+   "step": 191,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:240\ntext"
+  },
+  {
+   "step": 192,
+   "capture": "vil_3_yaw_240",
+   "files": 1
+  },
+  {
+   "step": 193,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:270\ntext"
+  },
+  {
+   "step": 195,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:270\ntext"
+  },
+  {
+   "step": 196,
+   "capture": "vil_3_yaw_270",
+   "files": 1
+  },
+  {
+   "step": 197,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:300\ntext"
+  },
+  {
+   "step": 199,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:300\ntext"
+  },
+  {
+   "step": 200,
+   "capture": "vil_3_yaw_300",
+   "files": 1
+  },
+  {
+   "step": 201,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:330\ntext"
+  },
+  {
+   "step": 203,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:330\ntext"
+  },
+  {
+   "step": 204,
+   "capture": "vil_3_yaw_330",
+   "files": 1
+  },
+  {
+   "step": 205,
+   "ctx": "Client",
+   "out": "villager=4 pick=-61, 3.657024383544922, 8.836679458618164\ntext"
+  },
+  {
+   "step": 207,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:body\ntext"
+  },
+  {
+   "step": 208,
+   "capture": "vil_4_0",
+   "files": 1
+  },
+  {
+   "step": 209,
+   "ctx": "Client",
+   "out": "VILLAGER_FACE_DIAGNOSTIC profile=citizen_male hair=hair_brick_male accessory=nil faceMode=classic_decal decal=rbxasset://textures/face.png headTexture=https://assetdelivery.roblox.com/v1/asset/?id=111092388570647 surface=false headTorsoDot=0.974 headSlots=R15Asset_hair_brick_male_Head,R15Asset_hair_goatee_Head garmentSlots=R15Asset_outfit_belt_LowerTorso,R15Asset_outfit_boot_LeftLowerLeg,R15Asset_outfit_boot_RightLowerLeg,R15Asset_outfit_brick_vest_male_UpperTorso,R15Asset_outfit_cuff_LeftLowerArm,R15Asset_outfit_cuff_RightLowerArm missing=male_peasant_arms:fit_failed:modular arms source joint pair missing\nVILLAGER_NATIVE_OUTFIT_TOPOLOGY male_ranger_legs@100287722552216=Male_Ranger_Legs[7:calf_l>thigh_l,calf_r>thigh_r,pelvis>root,root>Male_Ranger_Legs,spine_01>pelvis,thigh_l>pelvis,thigh_r>pelvis];female_ranger_legs@108485734659615=Female_Ranger_Legs[4:pelvis>root,root>Female_Ranger_Legs,thigh_l>pelvis,thigh_r>pelvis]\ntext"
+  },
+  {
+   "step": 211,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 212,
+   "capture": "vil_4_1",
+   "files": 1
+  },
+  {
+   "step": 213,
+   "ctx": "Client",
+   "out": "VILLAGER_FACE_DECAL_ISOLATED\ntext"
+  },
+  {
+   "step": 215,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 216,
+   "capture": "vil_4_decal_off",
+   "files": 1
+  },
+  {
+   "step": 217,
+   "ctx": "Client",
+   "out": "VILLAGER_FACE_DECAL_RESTORED\ntext"
+  },
+  {
+   "step": 218,
+   "ctx": "Client",
+   "out": "VILLAGER_HAIR_ONLY_ISOLATED:3\ntext"
+  },
+  {
+   "step": 220,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 221,
+   "capture": "vil_4_hair_only",
+   "files": 1
+  },
+  {
+   "step": 222,
+   "ctx": "Client",
+   "out": "VILLAGER_ISOLATION_RESTORED\ntext"
+  },
+  {
+   "step": 223,
+   "ctx": "Client",
+   "out": "VILLAGER_HEAD_ONLY_ISOLATED:4\ntext"
+  },
+  {
+   "step": 225,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:front\ntext"
+  },
+  {
+   "step": 226,
+   "capture": "vil_4_head_only",
+   "files": 1
+  },
+  {
+   "step": 227,
+   "ctx": "Client",
+   "out": "VILLAGER_ISOLATION_RESTORED\ntext"
+  },
+  {
+   "step": 228,
+   "ctx": "Client",
+   "out": "VILLAGER_SIDE_CAMERA\ntext"
+  },
+  {
+   "step": 230,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:side\ntext"
+  },
+  {
+   "step": 231,
+   "capture": "vil_4_2",
+   "files": 1
+  },
+  {
+   "step": 232,
+   "ctx": "Client",
+   "out": "VILLAGER_BACK_CAMERA\ntext"
+  },
+  {
+   "step": 234,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:back\ntext"
+  },
+  {
+   "step": 235,
+   "capture": "vil_4_back",
+   "files": 1
+  },
+  {
+   "step": 236,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:30\ntext"
+  },
+  {
+   "step": 238,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:30\ntext"
+  },
+  {
+   "step": 239,
+   "capture": "vil_4_yaw_30",
+   "files": 1
+  },
+  {
+   "step": 240,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:60\ntext"
+  },
+  {
+   "step": 242,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:60\ntext"
+  },
+  {
+   "step": 243,
+   "capture": "vil_4_yaw_60",
+   "files": 1
+  },
+  {
+   "step": 244,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:120\ntext"
+  },
+  {
+   "step": 246,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:120\ntext"
+  },
+  {
+   "step": 247,
+   "capture": "vil_4_yaw_120",
+   "files": 1
+  },
+  {
+   "step": 248,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:150\ntext"
+  },
+  {
+   "step": 250,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:150\ntext"
+  },
+  {
+   "step": 251,
+   "capture": "vil_4_yaw_150",
+   "files": 1
+  },
+  {
+   "step": 252,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:210\ntext"
+  },
+  {
+   "step": 254,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:210\ntext"
+  },
+  {
+   "step": 255,
+   "capture": "vil_4_yaw_210",
+   "files": 1
+  },
+  {
+   "step": 256,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:240\ntext"
+  },
+  {
+   "step": 258,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:240\ntext"
+  },
+  {
+   "step": 259,
+   "capture": "vil_4_yaw_240",
+   "files": 1
+  },
+  {
+   "step": 260,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:270\ntext"
+  },
+  {
+   "step": 262,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:270\ntext"
+  },
+  {
+   "step": 263,
+   "capture": "vil_4_yaw_270",
+   "files": 1
+  },
+  {
+   "step": 264,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:300\ntext"
+  },
+  {
+   "step": 266,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:300\ntext"
+  },
+  {
+   "step": 267,
+   "capture": "vil_4_yaw_300",
+   "files": 1
+  },
+  {
+   "step": 268,
+   "ctx": "Client",
+   "out": "VILLAGER_CAMERA_YAW:330\ntext"
+  },
+  {
+   "step": 270,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:angle:330\ntext"
+  },
+  {
+   "step": 271,
+   "capture": "vil_4_yaw_330",
+   "files": 1
+  },
+  {
+   "step": 272,
+   "ctx": "Client",
+   "out": "villager=5 pick=-32, 3.125357151031494, 11\ntext"
+  }
+ ],
+ "errors": [
+  "step274:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] l:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:22: VILLAGER_CAPTURE_BODY_CLIPPED | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 274,
+   "type": "luau",
+   "context": "Client",
+   "signature": "VILLAGER_CAPTURE_BODY_CLIPPED",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:22: VILLAGER_CAPTURE_BODY_CLIPPED | text",
+   "nextScreenshot": "vil_5_0",
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35016
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 137
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 11779
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 9014
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 606
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 1206
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 1445
+  },
+  {
+   "step": 7,
+   "type": "capture",
+   "elapsedMs": 2889
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 1464
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 914
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 3012
+  },
+  {
+   "step": 11,
+   "type": "capture",
+   "elapsedMs": 3772
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 1083
+  },
+  {
+   "step": 13,
+   "type": "wait",
+   "elapsedMs": 704
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 1841
+  },
+  {
+   "step": 15,
+   "type": "capture",
+   "elapsedMs": 2949
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 1010
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 1004
+  },
+  {
+   "step": 18,
+   "type": "wait",
+   "elapsedMs": 507
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 1317
+  },
+  {
+   "step": 20,
+   "type": "capture",
+   "elapsedMs": 3309
+  },
+  {
+   "step": 21,
+   "type": "luau",
+   "elapsedMs": 443
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 1121
+  },
+  {
+   "step": 23,
+   "type": "wait",
+   "elapsedMs": 511
+  },
+  {
+   "step": 24,
+   "type": "luau",
+   "elapsedMs": 1080
+  },
+  {
+   "step": 25,
+   "type": "capture",
+   "elapsedMs": 2015
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 709
+  },
+  {
+   "step": 27,
+   "type": "luau",
+   "elapsedMs": 388
+  },
+  {
+   "step": 28,
+   "type": "wait",
+   "elapsedMs": 907
+  },
+  {
+   "step": 29,
+   "type": "luau",
+   "elapsedMs": 1100
+  },
+  {
+   "step": 30,
+   "type": "capture",
+   "elapsedMs": 1768
+  },
+  {
+   "step": 31,
+   "type": "luau",
+   "elapsedMs": 362
+  },
+  {
+   "step": 32,
+   "type": "wait",
+   "elapsedMs": 916
+  },
+  {
+   "step": 33,
+   "type": "luau",
+   "elapsedMs": 721
+  },
+  {
+   "step": 34,
+   "type": "capture",
+   "elapsedMs": 1769
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 358
+  },
+  {
+   "step": 36,
+   "type": "wait",
+   "elapsedMs": 506
+  },
+  {
+   "step": 37,
+   "type": "luau",
+   "elapsedMs": 792
+  },
+  {
+   "step": 38,
+   "type": "capture",
+   "elapsedMs": 1687
+  },
+  {
+   "step": 39,
+   "type": "luau",
+   "elapsedMs": 355
+  },
+  {
+   "step": 40,
+   "type": "wait",
+   "elapsedMs": 513
+  },
+  {
+   "step": 41,
+   "type": "luau",
+   "elapsedMs": 758
+  },
+  {
+   "step": 42,
+   "type": "capture",
+   "elapsedMs": 1650
+  },
+  {
+   "step": 43,
+   "type": "luau",
+   "elapsedMs": 326
+  },
+  {
+   "step": 44,
+   "type": "wait",
+   "elapsedMs": 509
+  },
+  {
+   "step": 45,
+   "type": "luau",
+   "elapsedMs": 758
+  },
+  {
+   "step": 46,
+   "type": "capture",
+   "elapsedMs": 1394
+  },
+  {
+   "step": 47,
+   "type": "luau",
+   "elapsedMs": 323
+  },
+  {
+   "step": 48,
+   "type": "wait",
+   "elapsedMs": 503
+  },
+  {
+   "step": 49,
+   "type": "luau",
+   "elapsedMs": 748
+  },
+  {
+   "step": 50,
+   "type": "capture",
+   "elapsedMs": 1547
+  },
+  {
+   "step": 51,
+   "type": "luau",
+   "elapsedMs": 346
+  },
+  {
+   "step": 52,
+   "type": "wait",
+   "elapsedMs": 512
+  },
+  {
+   "step": 53,
+   "type": "luau",
+   "elapsedMs": 881
+  },
+  {
+   "step": 54,
+   "type": "capture",
+   "elapsedMs": 1471
+  },
+  {
+   "step": 55,
+   "type": "luau",
+   "elapsedMs": 304
+  },
+  {
+   "step": 56,
+   "type": "wait",
+   "elapsedMs": 504
+  },
+  {
+   "step": 57,
+   "type": "luau",
+   "elapsedMs": 502
+  },
+  {
+   "step": 58,
+   "type": "capture",
+   "elapsedMs": 1133
+  },
+  {
+   "step": 59,
+   "type": "luau",
+   "elapsedMs": 204
+  },
+  {
+   "step": 60,
+   "type": "wait",
+   "elapsedMs": 512
+  },
+  {
+   "step": 61,
+   "type": "luau",
+   "elapsedMs": 409
+  },
+  {
+   "step": 62,
+   "type": "capture",
+   "elapsedMs": 916
+  },
+  {
+   "step": 63,
+   "type": "luau",
+   "elapsedMs": 170
+  },
+  {
+   "step": 64,
+   "type": "wait",
+   "elapsedMs": 501
+  },
+  {
+   "step": 65,
+   "type": "luau",
+   "elapsedMs": 333
+  },
+  {
+   "step": 66,
+   "type": "capture",
+   "elapsedMs": 850
+  },
+  {
+   "step": 67,
+   "type": "luau",
+   "elapsedMs": 166
+  },
+  {
+   "step": 68,
+   "type": "wait",
+   "elapsedMs": 515
+  },
+  {
+   "step": 69,
+   "type": "luau",
+   "elapsedMs": 372
+  },
+  {
+   "step": 70,
+   "type": "capture",
+   "elapsedMs": 860
+  },
+  {
+   "step": 71,
+   "type": "luau",
+   "elapsedMs": 157
+  },
+  {
+   "step": 72,
+   "type": "wait",
+   "elapsedMs": 1210
+  },
+  {
+   "step": 73,
+   "type": "luau",
+   "elapsedMs": 398
+  },
+  {
+   "step": 74,
+   "type": "capture",
+   "elapsedMs": 1060
+  },
+  {
+   "step": 75,
+   "type": "luau",
+   "elapsedMs": 201
+  },
+  {
+   "step": 76,
+   "type": "wait",
+   "elapsedMs": 911
+  },
+  {
+   "step": 77,
+   "type": "luau",
+   "elapsedMs": 512
+  },
+  {
+   "step": 78,
+   "type": "capture",
+   "elapsedMs": 1084
+  },
+  {
+   "step": 79,
+   "type": "luau",
+   "elapsedMs": 213
+  },
+  {
+   "step": 80,
+   "type": "wait",
+   "elapsedMs": 701
+  },
+  {
+   "step": 81,
+   "type": "luau",
+   "elapsedMs": 359
+  },
+  {
+   "step": 82,
+   "type": "capture",
+   "elapsedMs": 1292
+  },
+  {
+   "step": 83,
+   "type": "luau",
+   "elapsedMs": 190
+  },
+  {
+   "step": 84,
+   "type": "luau",
+   "elapsedMs": 198
+  },
+  {
+   "step": 85,
+   "type": "wait",
+   "elapsedMs": 506
+  },
+  {
+   "step": 86,
+   "type": "luau",
+   "elapsedMs": 403
+  },
+  {
+   "step": 87,
+   "type": "capture",
+   "elapsedMs": 1080
+  },
+  {
+   "step": 88,
+   "type": "luau",
+   "elapsedMs": 216
+  },
+  {
+   "step": 89,
+   "type": "luau",
+   "elapsedMs": 224
+  },
+  {
+   "step": 90,
+   "type": "wait",
+   "elapsedMs": 509
+  },
+  {
+   "step": 91,
+   "type": "luau",
+   "elapsedMs": 398
+  },
+  {
+   "step": 92,
+   "type": "capture",
+   "elapsedMs": 1096
+  },
+  {
+   "step": 93,
+   "type": "luau",
+   "elapsedMs": 214
+  },
+  {
+   "step": 94,
+   "type": "luau",
+   "elapsedMs": 207
+  },
+  {
+   "step": 95,
+   "type": "wait",
+   "elapsedMs": 907
+  },
+  {
+   "step": 96,
+   "type": "luau",
+   "elapsedMs": 526
+  },
+  {
+   "step": 97,
+   "type": "capture",
+   "elapsedMs": 1160
+  },
+  {
+   "step": 98,
+   "type": "luau",
+   "elapsedMs": 203
+  },
+  {
+   "step": 99,
+   "type": "wait",
+   "elapsedMs": 903
+  },
+  {
+   "step": 100,
+   "type": "luau",
+   "elapsedMs": 442
+  },
+  {
+   "step": 101,
+   "type": "capture",
+   "elapsedMs": 1299
+  },
+  {
+   "step": 102,
+   "type": "luau",
+   "elapsedMs": 213
+  },
+  {
+   "step": 103,
+   "type": "wait",
+   "elapsedMs": 515
+  },
+  {
+   "step": 104,
+   "type": "luau",
+   "elapsedMs": 476
+  },
+  {
+   "step": 105,
+   "type": "capture",
+   "elapsedMs": 1324
+  },
+  {
+   "step": 106,
+   "type": "luau",
+   "elapsedMs": 202
+  },
+  {
+   "step": 107,
+   "type": "wait",
+   "elapsedMs": 504
+  },
+  {
+   "step": 108,
+   "type": "luau",
+   "elapsedMs": 420
+  },
+  {
+   "step": 109,
+   "type": "capture",
+   "elapsedMs": 1425
+  },
+  {
+   "step": 110,
+   "type": "luau",
+   "elapsedMs": 216
+  },
+  {
+   "step": 111,
+   "type": "wait",
+   "elapsedMs": 502
+  },
+  {
+   "step": 112,
+   "type": "luau",
+   "elapsedMs": 456
+  },
+  {
+   "step": 113,
+   "type": "capture",
+   "elapsedMs": 1419
+  },
+  {
+   "step": 114,
+   "type": "luau",
+   "elapsedMs": 256
+  },
+  {
+   "step": 115,
+   "type": "wait",
+   "elapsedMs": 508
+  },
+  {
+   "step": 116,
+   "type": "luau",
+   "elapsedMs": 699
+  },
+  {
+   "step": 117,
+   "type": "capture",
+   "elapsedMs": 1459
+  },
+  {
+   "step": 118,
+   "type": "luau",
+   "elapsedMs": 226
+  },
+  {
+   "step": 119,
+   "type": "wait",
+   "elapsedMs": 505
+  },
+  {
+   "step": 120,
+   "type": "luau",
+   "elapsedMs": 502
+  },
+  {
+   "step": 121,
+   "type": "capture",
+   "elapsedMs": 1536
+  },
+  {
+   "step": 122,
+   "type": "luau",
+   "elapsedMs": 250
+  },
+  {
+   "step": 123,
+   "type": "wait",
+   "elapsedMs": 511
+  },
+  {
+   "step": 124,
+   "type": "luau",
+   "elapsedMs": 595
+  },
+  {
+   "step": 125,
+   "type": "capture",
+   "elapsedMs": 1233
+  },
+  {
+   "step": 126,
+   "type": "luau",
+   "elapsedMs": 105
+  },
+  {
+   "step": 127,
+   "type": "wait",
+   "elapsedMs": 514
+  },
+  {
+   "step": 128,
+   "type": "luau",
+   "elapsedMs": 231
+  },
+  {
+   "step": 129,
+   "type": "capture",
+   "elapsedMs": 1054
+  },
+  {
+   "step": 130,
+   "type": "luau",
+   "elapsedMs": 108
+  },
+  {
+   "step": 131,
+   "type": "wait",
+   "elapsedMs": 513
+  },
+  {
+   "step": 132,
+   "type": "luau",
+   "elapsedMs": 228
+  },
+  {
+   "step": 133,
+   "type": "capture",
+   "elapsedMs": 1236
+  },
+  {
+   "step": 134,
+   "type": "luau",
+   "elapsedMs": 112
+  },
+  {
+   "step": 135,
+   "type": "wait",
+   "elapsedMs": 512
+  },
+  {
+   "step": 136,
+   "type": "luau",
+   "elapsedMs": 246
+  },
+  {
+   "step": 137,
+   "type": "capture",
+   "elapsedMs": 1006
+  },
+  {
+   "step": 138,
+   "type": "luau",
+   "elapsedMs": 131
+  },
+  {
+   "step": 139,
+   "type": "wait",
+   "elapsedMs": 1213
+  },
+  {
+   "step": 140,
+   "type": "luau",
+   "elapsedMs": 639
+  },
+  {
+   "step": 141,
+   "type": "capture",
+   "elapsedMs": 1564
+  },
+  {
+   "step": 142,
+   "type": "luau",
+   "elapsedMs": 247
+  },
+  {
+   "step": 143,
+   "type": "wait",
+   "elapsedMs": 906
+  },
+  {
+   "step": 144,
+   "type": "luau",
+   "elapsedMs": 584
+  },
+  {
+   "step": 145,
+   "type": "capture",
+   "elapsedMs": 1505
+  },
+  {
+   "step": 146,
+   "type": "luau",
+   "elapsedMs": 280
+  },
+  {
+   "step": 147,
+   "type": "wait",
+   "elapsedMs": 709
+  },
+  {
+   "step": 148,
+   "type": "luau",
+   "elapsedMs": 542
+  },
+  {
+   "step": 149,
+   "type": "capture",
+   "elapsedMs": 1590
+  },
+  {
+   "step": 150,
+   "type": "luau",
+   "elapsedMs": 362
+  },
+  {
+   "step": 151,
+   "type": "luau",
+   "elapsedMs": 559
+  },
+  {
+   "step": 152,
+   "type": "wait",
+   "elapsedMs": 504
+  },
+  {
+   "step": 153,
+   "type": "luau",
+   "elapsedMs": 559
+  },
+  {
+   "step": 154,
+   "type": "capture",
+   "elapsedMs": 1376
+  },
+  {
+   "step": 155,
+   "type": "luau",
+   "elapsedMs": 256
+  },
+  {
+   "step": 156,
+   "type": "luau",
+   "elapsedMs": 263
+  },
+  {
+   "step": 157,
+   "type": "wait",
+   "elapsedMs": 512
+  },
+  {
+   "step": 158,
+   "type": "luau",
+   "elapsedMs": 676
+  },
+  {
+   "step": 159,
+   "type": "capture",
+   "elapsedMs": 1347
+  },
+  {
+   "step": 160,
+   "type": "luau",
+   "elapsedMs": 249
+  },
+  {
+   "step": 161,
+   "type": "luau",
+   "elapsedMs": 276
+  },
+  {
+   "step": 162,
+   "type": "wait",
+   "elapsedMs": 903
+  },
+  {
+   "step": 163,
+   "type": "luau",
+   "elapsedMs": 778
+  },
+  {
+   "step": 164,
+   "type": "capture",
+   "elapsedMs": 1374
+  },
+  {
+   "step": 165,
+   "type": "luau",
+   "elapsedMs": 245
+  },
+  {
+   "step": 166,
+   "type": "wait",
+   "elapsedMs": 902
+  },
+  {
+   "step": 167,
+   "type": "luau",
+   "elapsedMs": 646
+  },
+  {
+   "step": 168,
+   "type": "capture",
+   "elapsedMs": 1261
+  },
+  {
+   "step": 169,
+   "type": "luau",
+   "elapsedMs": 229
+  },
+  {
+   "step": 170,
+   "type": "wait",
+   "elapsedMs": 506
+  },
+  {
+   "step": 171,
+   "type": "luau",
+   "elapsedMs": 607
+  },
+  {
+   "step": 172,
+   "type": "capture",
+   "elapsedMs": 1246
+  },
+  {
+   "step": 173,
+   "type": "luau",
+   "elapsedMs": 235
+  },
+  {
+   "step": 174,
+   "type": "wait",
+   "elapsedMs": 506
+  },
+  {
+   "step": 175,
+   "type": "luau",
+   "elapsedMs": 444
+  },
+  {
+   "step": 176,
+   "type": "capture",
+   "elapsedMs": 802
+  },
+  {
+   "step": 177,
+   "type": "luau",
+   "elapsedMs": 90
+  },
+  {
+   "step": 178,
+   "type": "wait",
+   "elapsedMs": 509
+  },
+  {
+   "step": 179,
+   "type": "luau",
+   "elapsedMs": 610
+  },
+  {
+   "step": 180,
+   "type": "capture",
+   "elapsedMs": 1313
+  },
+  {
+   "step": 181,
+   "type": "luau",
+   "elapsedMs": 226
+  },
+  {
+   "step": 182,
+   "type": "wait",
+   "elapsedMs": 503
+  },
+  {
+   "step": 183,
+   "type": "luau",
+   "elapsedMs": 574
+  },
+  {
+   "step": 184,
+   "type": "capture",
+   "elapsedMs": 1282
+  },
+  {
+   "step": 185,
+   "type": "luau",
+   "elapsedMs": 215
+  },
+  {
+   "step": 186,
+   "type": "wait",
+   "elapsedMs": 506
+  },
+  {
+   "step": 187,
+   "type": "luau",
+   "elapsedMs": 568
+  },
+  {
+   "step": 188,
+   "type": "capture",
+   "elapsedMs": 1092
+  },
+  {
+   "step": 189,
+   "type": "luau",
+   "elapsedMs": 361
+  },
+  {
+   "step": 190,
+   "type": "wait",
+   "elapsedMs": 505
+  },
+  {
+   "step": 191,
+   "type": "luau",
+   "elapsedMs": 557
+  },
+  {
+   "step": 192,
+   "type": "capture",
+   "elapsedMs": 1094
+  },
+  {
+   "step": 193,
+   "type": "luau",
+   "elapsedMs": 369
+  },
+  {
+   "step": 194,
+   "type": "wait",
+   "elapsedMs": 510
+  },
+  {
+   "step": 195,
+   "type": "luau",
+   "elapsedMs": 547
+  },
+  {
+   "step": 196,
+   "type": "capture",
+   "elapsedMs": 1248
+  },
+  {
+   "step": 197,
+   "type": "luau",
+   "elapsedMs": 221
+  },
+  {
+   "step": 198,
+   "type": "wait",
+   "elapsedMs": 513
+  },
+  {
+   "step": 199,
+   "type": "luau",
+   "elapsedMs": 546
+  },
+  {
+   "step": 200,
+   "type": "capture",
+   "elapsedMs": 1112
+  },
+  {
+   "step": 201,
+   "type": "luau",
+   "elapsedMs": 376
+  },
+  {
+   "step": 202,
+   "type": "wait",
+   "elapsedMs": 505
+  },
+  {
+   "step": 203,
+   "type": "luau",
+   "elapsedMs": 582
+  },
+  {
+   "step": 204,
+   "type": "capture",
+   "elapsedMs": 1158
+  },
+  {
+   "step": 205,
+   "type": "luau",
+   "elapsedMs": 383
+  },
+  {
+   "step": 206,
+   "type": "wait",
+   "elapsedMs": 1206
+  },
+  {
+   "step": 207,
+   "type": "luau",
+   "elapsedMs": 540
+  },
+  {
+   "step": 208,
+   "type": "capture",
+   "elapsedMs": 1315
+  },
+  {
+   "step": 209,
+   "type": "luau",
+   "elapsedMs": 252
+  },
+  {
+   "step": 210,
+   "type": "wait",
+   "elapsedMs": 906
+  },
+  {
+   "step": 211,
+   "type": "luau",
+   "elapsedMs": 619
+  },
+  {
+   "step": 212,
+   "type": "capture",
+   "elapsedMs": 1376
+  },
+  {
+   "step": 213,
+   "type": "luau",
+   "elapsedMs": 253
+  },
+  {
+   "step": 214,
+   "type": "wait",
+   "elapsedMs": 714
+  },
+  {
+   "step": 215,
+   "type": "luau",
+   "elapsedMs": 646
+  },
+  {
+   "step": 216,
+   "type": "capture",
+   "elapsedMs": 1338
+  },
+  {
+   "step": 217,
+   "type": "luau",
+   "elapsedMs": 247
+  },
+  {
+   "step": 218,
+   "type": "luau",
+   "elapsedMs": 252
+  },
+  {
+   "step": 219,
+   "type": "wait",
+   "elapsedMs": 513
+  },
+  {
+   "step": 220,
+   "type": "luau",
+   "elapsedMs": 614
+  },
+  {
+   "step": 221,
+   "type": "capture",
+   "elapsedMs": 1636
+  },
+  {
+   "step": 222,
+   "type": "luau",
+   "elapsedMs": 266
+  },
+  {
+   "step": 223,
+   "type": "luau",
+   "elapsedMs": 267
+  },
+  {
+   "step": 224,
+   "type": "wait",
+   "elapsedMs": 510
+  },
+  {
+   "step": 225,
+   "type": "luau",
+   "elapsedMs": 679
+  },
+  {
+   "step": 226,
+   "type": "capture",
+   "elapsedMs": 1408
+  },
+  {
+   "step": 227,
+   "type": "luau",
+   "elapsedMs": 264
+  },
+  {
+   "step": 228,
+   "type": "luau",
+   "elapsedMs": 273
+  },
+  {
+   "step": 229,
+   "type": "wait",
+   "elapsedMs": 905
+  },
+  {
+   "step": 230,
+   "type": "luau",
+   "elapsedMs": 515
+  },
+  {
+   "step": 231,
+   "type": "capture",
+   "elapsedMs": 1488
+  },
+  {
+   "step": 232,
+   "type": "luau",
+   "elapsedMs": 271
+  },
+  {
+   "step": 233,
+   "type": "wait",
+   "elapsedMs": 902
+  },
+  {
+   "step": 234,
+   "type": "luau",
+   "elapsedMs": 591
+  },
+  {
+   "step": 235,
+   "type": "capture",
+   "elapsedMs": 1503
+  },
+  {
+   "step": 236,
+   "type": "luau",
+   "elapsedMs": 503
+  },
+  {
+   "step": 237,
+   "type": "wait",
+   "elapsedMs": 510
+  },
+  {
+   "step": 238,
+   "type": "luau",
+   "elapsedMs": 655
+  },
+  {
+   "step": 239,
+   "type": "capture",
+   "elapsedMs": 1567
+  },
+  {
+   "step": 240,
+   "type": "luau",
+   "elapsedMs": 463
+  },
+  {
+   "step": 241,
+   "type": "wait",
+   "elapsedMs": 515
+  },
+  {
+   "step": 242,
+   "type": "luau",
+   "elapsedMs": 620
+  },
+  {
+   "step": 243,
+   "type": "capture",
+   "elapsedMs": 1638
+  },
+  {
+   "step": 244,
+   "type": "luau",
+   "elapsedMs": 303
+  },
+  {
+   "step": 245,
+   "type": "wait",
+   "elapsedMs": 511
+  },
+  {
+   "step": 246,
+   "type": "luau",
+   "elapsedMs": 776
+  },
+  {
+   "step": 247,
+   "type": "capture",
+   "elapsedMs": 1391
+  },
+  {
+   "step": 248,
+   "type": "luau",
+   "elapsedMs": 273
+  },
+  {
+   "step": 249,
+   "type": "wait",
+   "elapsedMs": 508
+  },
+  {
+   "step": 250,
+   "type": "luau",
+   "elapsedMs": 533
+  },
+  {
+   "step": 251,
+   "type": "capture",
+   "elapsedMs": 1526
+  },
+  {
+   "step": 252,
+   "type": "luau",
+   "elapsedMs": 256
+  },
+  {
+   "step": 253,
+   "type": "wait",
+   "elapsedMs": 511
+  },
+  {
+   "step": 254,
+   "type": "luau",
+   "elapsedMs": 530
+  },
+  {
+   "step": 255,
+   "type": "capture",
+   "elapsedMs": 1422
+  },
+  {
+   "step": 256,
+   "type": "luau",
+   "elapsedMs": 296
+  },
+  {
+   "step": 257,
+   "type": "wait",
+   "elapsedMs": 512
+  },
+  {
+   "step": 258,
+   "type": "luau",
+   "elapsedMs": 480
+  },
+  {
+   "step": 259,
+   "type": "capture",
+   "elapsedMs": 1415
+  },
+  {
+   "step": 260,
+   "type": "luau",
+   "elapsedMs": 260
+  },
+  {
+   "step": 261,
+   "type": "wait",
+   "elapsedMs": 508
+  },
+  {
+   "step": 262,
+   "type": "luau",
+   "elapsedMs": 472
+  },
+  {
+   "step": 263,
+   "type": "capture",
+   "elapsedMs": 1183
+  },
+  {
+   "step": 264,
+   "type": "luau",
+   "elapsedMs": 238
+  },
+  {
+   "step": 265,
+   "type": "wait",
+   "elapsedMs": 506
+  },
+  {
+   "step": 266,
+   "type": "luau",
+   "elapsedMs": 800
+  },
+  {
+   "step": 267,
+   "type": "capture",
+   "elapsedMs": 1485
+  },
+  {
+   "step": 268,
+   "type": "luau",
+   "elapsedMs": 291
+  },
+  {
+   "step": 269,
+   "type": "wait",
+   "elapsedMs": 512
+  },
+  {
+   "step": 270,
+   "type": "luau",
+   "elapsedMs": 859
+  },
+  {
+   "step": 271,
+   "type": "capture",
+   "elapsedMs": 1403
+  },
+  {
+   "step": 272,
+   "type": "luau",
+   "elapsedMs": 239
+  },
+  {
+   "step": 273,
+   "type": "wait",
+   "elapsedMs": 1204
+  },
+  {
+   "step": 274,
+   "type": "luau",
+   "elapsedMs": 989
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "contexts": [
+   "Client",
+   "Server"
+  ],
+  "errorCount": 1,
+  "warningCount": 0,
+  "errors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+   }
+  ]
+ },
+ "summary": {
+  "plannedSteps": 410,
+  "completedSteps": 275,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 96,
+  "capturedFrames": 64,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 274,
+  "type": "luau",
+  "elapsedMs": 501,
+  "context": "Client",
+  "lastScreenshot": "vil_4_yaw_330",
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-6324",
+  "sourceRevision": "4ff3e06c84887f1914d52c20b29d3fb6a248dedc",
+  "startedAt": "2026-12-13T10:06:45.921Z",
+  "endedAt": "2026-12-13T10:11:06.774Z",
+  "durationSeconds": 260.75,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "20856/1043",
+  "bytes": 62425278,
+  "sha256": "1f053db2400b33f493d3254309f2b11b118479311c83fb4f6e84c0e04a790e57",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.737
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.753
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.89
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 47.669
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 56.683
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 57.289
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 58.495
+   },
+   {
+    "step": 7,
+    "type": "capture",
+    "name": "vil_1_0",
+    "seconds": 59.94
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 62.832
+   },
+   {
+    "step": 9,
+    "type": "wait",
+    "name": "",
+    "seconds": 64.296
+   },
+   {
+    "step": 10,
+    "type": "luau",
+    "name": "",
+    "seconds": 65.21
+   },
+   {
+    "step": 11,
+    "type": "capture",
+    "name": "vil_1_1",
+    "seconds": 68.222
+   },
+   {
+    "step": 12,
+    "type": "luau",
+    "name": "",
+    "seconds": 71.994
+   },
+   {
+    "step": 13,
+    "type": "wait",
+    "name": "",
+    "seconds": 73.077
+   },
+   {
+    "step": 14,
+    "type": "luau",
+    "name": "",
+    "seconds": 73.781
+   },
+   {
+    "step": 15,
+    "type": "capture",
+    "name": "vil_1_decal_off",
+    "seconds": 75.622
+   },
+   {
+    "step": 16,
+    "type": "luau",
+    "name": "",
+    "seconds": 78.571
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 79.581
+   },
+   {
+    "step": 18,
+    "type": "wait",
+    "name": "",
+    "seconds": 80.585
+   },
+   {
+    "step": 19,
+    "type": "luau",
+    "name": "",
+    "seconds": 81.092
+   },
+   {
+    "step": 20,
+    "type": "capture",
+    "name": "vil_1_hair_only",
+    "seconds": 82.409
+   },
+   {
+    "step": 21,
+    "type": "luau",
+    "name": "",
+    "seconds": 85.718
+   },
+   {
+    "step": 22,
+    "type": "luau",
+    "name": "",
+    "seconds": 86.161
+   },
+   {
+    "step": 23,
+    "type": "wait",
+    "name": "",
+    "seconds": 87.282
+   },
+   {
+    "step": 24,
+    "type": "luau",
+    "name": "",
+    "seconds": 87.793
+   },
+   {
+    "step": 25,
+    "type": "capture",
+    "name": "vil_1_head_only",
+    "seconds": 88.873
+   },
+   {
+    "step": 26,
+    "type": "luau",
+    "name": "",
+    "seconds": 90.888
+   },
+   {
+    "step": 27,
+    "type": "luau",
+    "name": "",
+    "seconds": 91.597
+   },
+   {
+    "step": 28,
+    "type": "wait",
+    "name": "",
+    "seconds": 91.985
+   },
+   {
+    "step": 29,
+    "type": "luau",
+    "name": "",
+    "seconds": 92.892
+   },
+   {
+    "step": 30,
+    "type": "capture",
+    "name": "vil_1_2",
+    "seconds": 93.992
+   },
+   {
+    "step": 31,
+    "type": "luau",
+    "name": "",
+    "seconds": 95.76
+   },
+   {
+    "step": 32,
+    "type": "wait",
+    "name": "",
+    "seconds": 96.122
+   },
+   {
+    "step": 33,
+    "type": "luau",
+    "name": "",
+    "seconds": 97.038
+   },
+   {
+    "step": 34,
+    "type": "capture",
+    "name": "vil_1_back",
+    "seconds": 97.759
+   },
+   {
+    "step": 35,
+    "type": "luau",
+    "name": "",
+    "seconds": 99.528
+   },
+   {
+    "step": 36,
+    "type": "wait",
+    "name": "",
+    "seconds": 99.886
+   },
+   {
+    "step": 37,
+    "type": "luau",
+    "name": "",
+    "seconds": 100.392
+   },
+   {
+    "step": 38,
+    "type": "capture",
+    "name": "vil_1_yaw_30",
+    "seconds": 101.184
+   },
+   {
+    "step": 39,
+    "type": "luau",
+    "name": "",
+    "seconds": 102.871
+   },
+   {
+    "step": 40,
+    "type": "wait",
+    "name": "",
+    "seconds": 103.226
+   },
+   {
+    "step": 41,
+    "type": "luau",
+    "name": "",
+    "seconds": 103.739
+   },
+   {
+    "step": 42,
+    "type": "capture",
+    "name": "vil_1_yaw_60",
+    "seconds": 104.497
+   },
+   {
+    "step": 43,
+    "type": "luau",
+    "name": "",
+    "seconds": 106.147
+   },
+   {
+    "step": 44,
+    "type": "wait",
+    "name": "",
+    "seconds": 106.473
+   },
+   {
+    "step": 45,
+    "type": "luau",
+    "name": "",
+    "seconds": 106.982
+   },
+   {
+    "step": 46,
+    "type": "capture",
+    "name": "vil_1_yaw_120",
+    "seconds": 107.74
+   },
+   {
+    "step": 47,
+    "type": "luau",
+    "name": "",
+    "seconds": 109.134
+   },
+   {
+    "step": 48,
+    "type": "wait",
+    "name": "",
+    "seconds": 109.457
+   },
+   {
+    "step": 49,
+    "type": "luau",
+    "name": "",
+    "seconds": 109.96
+   },
+   {
+    "step": 50,
+    "type": "capture",
+    "name": "vil_1_yaw_150",
+    "seconds": 110.708
+   },
+   {
+    "step": 51,
+    "type": "luau",
+    "name": "",
+    "seconds": 112.255
+   },
+   {
+    "step": 52,
+    "type": "wait",
+    "name": "",
+    "seconds": 112.601
+   },
+   {
+    "step": 53,
+    "type": "luau",
+    "name": "",
+    "seconds": 113.113
+   },
+   {
+    "step": 54,
+    "type": "capture",
+    "name": "vil_1_yaw_210",
+    "seconds": 113.994
+   },
+   {
+    "step": 55,
+    "type": "luau",
+    "name": "",
+    "seconds": 115.465
+   },
+   {
+    "step": 56,
+    "type": "wait",
+    "name": "",
+    "seconds": 115.769
+   },
+   {
+    "step": 57,
+    "type": "luau",
+    "name": "",
+    "seconds": 116.273
+   },
+   {
+    "step": 58,
+    "type": "capture",
+    "name": "vil_1_yaw_240",
+    "seconds": 116.775
+   },
+   {
+    "step": 59,
+    "type": "luau",
+    "name": "",
+    "seconds": 117.908
+   },
+   {
+    "step": 60,
+    "type": "wait",
+    "name": "",
+    "seconds": 118.112
+   },
+   {
+    "step": 61,
+    "type": "luau",
+    "name": "",
+    "seconds": 118.624
+   },
+   {
+    "step": 62,
+    "type": "capture",
+    "name": "vil_1_yaw_270",
+    "seconds": 119.033
+   },
+   {
+    "step": 63,
+    "type": "luau",
+    "name": "",
+    "seconds": 119.949
+   },
+   {
+    "step": 64,
+    "type": "wait",
+    "name": "",
+    "seconds": 120.119
+   },
+   {
+    "step": 65,
+    "type": "luau",
+    "name": "",
+    "seconds": 120.62
+   },
+   {
+    "step": 66,
+    "type": "capture",
+    "name": "vil_1_yaw_300",
+    "seconds": 120.953
+   },
+   {
+    "step": 67,
+    "type": "luau",
+    "name": "",
+    "seconds": 121.803
+   },
+   {
+    "step": 68,
+    "type": "wait",
+    "name": "",
+    "seconds": 121.969
+   },
+   {
+    "step": 69,
+    "type": "luau",
+    "name": "",
+    "seconds": 122.484
+   },
+   {
+    "step": 70,
+    "type": "capture",
+    "name": "vil_1_yaw_330",
+    "seconds": 122.856
+   },
+   {
+    "step": 71,
+    "type": "luau",
+    "name": "",
+    "seconds": 123.716
+   },
+   {
+    "step": 72,
+    "type": "wait",
+    "name": "",
+    "seconds": 123.873
+   },
+   {
+    "step": 73,
+    "type": "luau",
+    "name": "",
+    "seconds": 125.083
+   },
+   {
+    "step": 74,
+    "type": "capture",
+    "name": "vil_2_0",
+    "seconds": 125.481
+   },
+   {
+    "step": 75,
+    "type": "luau",
+    "name": "",
+    "seconds": 126.541
+   },
+   {
+    "step": 76,
+    "type": "wait",
+    "name": "",
+    "seconds": 126.742
+   },
+   {
+    "step": 77,
+    "type": "luau",
+    "name": "",
+    "seconds": 127.653
+   },
+   {
+    "step": 78,
+    "type": "capture",
+    "name": "vil_2_1",
+    "seconds": 128.165
+   },
+   {
+    "step": 79,
+    "type": "luau",
+    "name": "",
+    "seconds": 129.249
+   },
+   {
+    "step": 80,
+    "type": "wait",
+    "name": "",
+    "seconds": 129.462
+   },
+   {
+    "step": 81,
+    "type": "luau",
+    "name": "",
+    "seconds": 130.163
+   },
+   {
+    "step": 82,
+    "type": "capture",
+    "name": "vil_2_decal_off",
+    "seconds": 130.522
+   },
+   {
+    "step": 83,
+    "type": "luau",
+    "name": "",
+    "seconds": 131.814
+   },
+   {
+    "step": 84,
+    "type": "luau",
+    "name": "",
+    "seconds": 132.004
+   },
+   {
+    "step": 85,
+    "type": "wait",
+    "name": "",
+    "seconds": 132.202
+   },
+   {
+    "step": 86,
+    "type": "luau",
+    "name": "",
+    "seconds": 132.708
+   },
+   {
+    "step": 87,
+    "type": "capture",
+    "name": "vil_2_hair_only",
+    "seconds": 133.111
+   },
+   {
+    "step": 88,
+    "type": "luau",
+    "name": "",
+    "seconds": 134.191
+   },
+   {
+    "step": 89,
+    "type": "luau",
+    "name": "",
+    "seconds": 134.407
+   },
+   {
+    "step": 90,
+    "type": "wait",
+    "name": "",
+    "seconds": 134.631
+   },
+   {
+    "step": 91,
+    "type": "luau",
+    "name": "",
+    "seconds": 135.14
+   },
+   {
+    "step": 92,
+    "type": "capture",
+    "name": "vil_2_head_only",
+    "seconds": 135.538
+   },
+   {
+    "step": 93,
+    "type": "luau",
+    "name": "",
+    "seconds": 136.634
+   },
+   {
+    "step": 94,
+    "type": "luau",
+    "name": "",
+    "seconds": 136.848
+   },
+   {
+    "step": 95,
+    "type": "wait",
+    "name": "",
+    "seconds": 137.055
+   },
+   {
+    "step": 96,
+    "type": "luau",
+    "name": "",
+    "seconds": 137.962
+   },
+   {
+    "step": 97,
+    "type": "capture",
+    "name": "vil_2_2",
+    "seconds": 138.488
+   },
+   {
+    "step": 98,
+    "type": "luau",
+    "name": "",
+    "seconds": 139.648
+   },
+   {
+    "step": 99,
+    "type": "wait",
+    "name": "",
+    "seconds": 139.851
+   },
+   {
+    "step": 100,
+    "type": "luau",
+    "name": "",
+    "seconds": 140.754
+   },
+   {
+    "step": 101,
+    "type": "capture",
+    "name": "vil_2_back",
+    "seconds": 141.196
+   },
+   {
+    "step": 102,
+    "type": "luau",
+    "name": "",
+    "seconds": 142.495
+   },
+   {
+    "step": 103,
+    "type": "wait",
+    "name": "",
+    "seconds": 142.708
+   },
+   {
+    "step": 104,
+    "type": "luau",
+    "name": "",
+    "seconds": 143.223
+   },
+   {
+    "step": 105,
+    "type": "capture",
+    "name": "vil_2_yaw_30",
+    "seconds": 143.699
+   },
+   {
+    "step": 106,
+    "type": "luau",
+    "name": "",
+    "seconds": 145.023
+   },
+   {
+    "step": 107,
+    "type": "wait",
+    "name": "",
+    "seconds": 145.225
+   },
+   {
+    "step": 108,
+    "type": "luau",
+    "name": "",
+    "seconds": 145.729
+   },
+   {
+    "step": 109,
+    "type": "capture",
+    "name": "vil_2_yaw_60",
+    "seconds": 146.149
+   },
+   {
+    "step": 110,
+    "type": "luau",
+    "name": "",
+    "seconds": 147.574
+   },
+   {
+    "step": 111,
+    "type": "wait",
+    "name": "",
+    "seconds": 147.79
+   },
+   {
+    "step": 112,
+    "type": "luau",
+    "name": "",
+    "seconds": 148.292
+   },
+   {
+    "step": 113,
+    "type": "capture",
+    "name": "vil_2_yaw_120",
+    "seconds": 148.748
+   },
+   {
+    "step": 114,
+    "type": "luau",
+    "name": "",
+    "seconds": 150.167
+   },
+   {
+    "step": 115,
+    "type": "wait",
+    "name": "",
+    "seconds": 150.423
+   },
+   {
+    "step": 116,
+    "type": "luau",
+    "name": "",
+    "seconds": 150.931
+   },
+   {
+    "step": 117,
+    "type": "capture",
+    "name": "vil_2_yaw_150",
+    "seconds": 151.63
+   },
+   {
+    "step": 118,
+    "type": "luau",
+    "name": "",
+    "seconds": 153.089
+   },
+   {
+    "step": 119,
+    "type": "wait",
+    "name": "",
+    "seconds": 153.315
+   },
+   {
+    "step": 120,
+    "type": "luau",
+    "name": "",
+    "seconds": 153.82
+   },
+   {
+    "step": 121,
+    "type": "capture",
+    "name": "vil_2_yaw_210",
+    "seconds": 154.322
+   },
+   {
+    "step": 122,
+    "type": "luau",
+    "name": "",
+    "seconds": 155.858
+   },
+   {
+    "step": 123,
+    "type": "wait",
+    "name": "",
+    "seconds": 156.108
+   },
+   {
+    "step": 124,
+    "type": "luau",
+    "name": "",
+    "seconds": 156.619
+   },
+   {
+    "step": 125,
+    "type": "capture",
+    "name": "vil_2_yaw_240",
+    "seconds": 157.214
+   },
+   {
+    "step": 126,
+    "type": "luau",
+    "name": "",
+    "seconds": 158.447
+   },
+   {
+    "step": 127,
+    "type": "wait",
+    "name": "",
+    "seconds": 158.552
+   },
+   {
+    "step": 128,
+    "type": "luau",
+    "name": "",
+    "seconds": 159.066
+   },
+   {
+    "step": 129,
+    "type": "capture",
+    "name": "vil_2_yaw_270",
+    "seconds": 159.297
+   },
+   {
+    "step": 130,
+    "type": "luau",
+    "name": "",
+    "seconds": 160.351
+   },
+   {
+    "step": 131,
+    "type": "wait",
+    "name": "",
+    "seconds": 160.459
+   },
+   {
+    "step": 132,
+    "type": "luau",
+    "name": "",
+    "seconds": 160.972
+   },
+   {
+    "step": 133,
+    "type": "capture",
+    "name": "vil_2_yaw_300",
+    "seconds": 161.2
+   },
+   {
+    "step": 134,
+    "type": "luau",
+    "name": "",
+    "seconds": 162.436
+   },
+   {
+    "step": 135,
+    "type": "wait",
+    "name": "",
+    "seconds": 162.548
+   },
+   {
+    "step": 136,
+    "type": "luau",
+    "name": "",
+    "seconds": 163.06
+   },
+   {
+    "step": 137,
+    "type": "capture",
+    "name": "vil_2_yaw_330",
+    "seconds": 163.306
+   },
+   {
+    "step": 138,
+    "type": "luau",
+    "name": "",
+    "seconds": 164.312
+   },
+   {
+    "step": 139,
+    "type": "wait",
+    "name": "",
+    "seconds": 164.443
+   },
+   {
+    "step": 140,
+    "type": "luau",
+    "name": "",
+    "seconds": 165.656
+   },
+   {
+    "step": 141,
+    "type": "capture",
+    "name": "vil_3_0",
+    "seconds": 166.295
+   },
+   {
+    "step": 142,
+    "type": "luau",
+    "name": "",
+    "seconds": 167.859
+   },
+   {
+    "step": 143,
+    "type": "wait",
+    "name": "",
+    "seconds": 168.106
+   },
+   {
+    "step": 144,
+    "type": "luau",
+    "name": "",
+    "seconds": 169.012
+   },
+   {
+    "step": 145,
+    "type": "capture",
+    "name": "vil_3_1",
+    "seconds": 169.596
+   },
+   {
+    "step": 146,
+    "type": "luau",
+    "name": "",
+    "seconds": 171.101
+   },
+   {
+    "step": 147,
+    "type": "wait",
+    "name": "",
+    "seconds": 171.381
+   },
+   {
+    "step": 148,
+    "type": "luau",
+    "name": "",
+    "seconds": 172.09
+   },
+   {
+    "step": 149,
+    "type": "capture",
+    "name": "vil_3_decal_off",
+    "seconds": 172.632
+   },
+   {
+    "step": 150,
+    "type": "luau",
+    "name": "",
+    "seconds": 174.222
+   },
+   {
+    "step": 151,
+    "type": "luau",
+    "name": "",
+    "seconds": 174.584
+   },
+   {
+    "step": 152,
+    "type": "wait",
+    "name": "",
+    "seconds": 175.143
+   },
+   {
+    "step": 153,
+    "type": "luau",
+    "name": "",
+    "seconds": 175.647
+   },
+   {
+    "step": 154,
+    "type": "capture",
+    "name": "vil_3_hair_only",
+    "seconds": 176.206
+   },
+   {
+    "step": 155,
+    "type": "luau",
+    "name": "",
+    "seconds": 177.582
+   },
+   {
+    "step": 156,
+    "type": "luau",
+    "name": "",
+    "seconds": 177.838
+   },
+   {
+    "step": 157,
+    "type": "wait",
+    "name": "",
+    "seconds": 178.101
+   },
+   {
+    "step": 158,
+    "type": "luau",
+    "name": "",
+    "seconds": 178.613
+   },
+   {
+    "step": 159,
+    "type": "capture",
+    "name": "vil_3_head_only",
+    "seconds": 179.289
+   },
+   {
+    "step": 160,
+    "type": "luau",
+    "name": "",
+    "seconds": 180.636
+   },
+   {
+    "step": 161,
+    "type": "luau",
+    "name": "",
+    "seconds": 180.885
+   },
+   {
+    "step": 162,
+    "type": "wait",
+    "name": "",
+    "seconds": 181.161
+   },
+   {
+    "step": 163,
+    "type": "luau",
+    "name": "",
+    "seconds": 182.064
+   },
+   {
+    "step": 164,
+    "type": "capture",
+    "name": "vil_3_2",
+    "seconds": 182.842
+   },
+   {
+    "step": 165,
+    "type": "luau",
+    "name": "",
+    "seconds": 184.216
+   },
+   {
+    "step": 166,
+    "type": "wait",
+    "name": "",
+    "seconds": 184.461
+   },
+   {
+    "step": 167,
+    "type": "luau",
+    "name": "",
+    "seconds": 185.363
+   },
+   {
+    "step": 168,
+    "type": "capture",
+    "name": "vil_3_back",
+    "seconds": 186.009
+   },
+   {
+    "step": 169,
+    "type": "luau",
+    "name": "",
+    "seconds": 187.27
+   },
+   {
+    "step": 170,
+    "type": "wait",
+    "name": "",
+    "seconds": 187.499
+   },
+   {
+    "step": 171,
+    "type": "luau",
+    "name": "",
+    "seconds": 188.005
+   },
+   {
+    "step": 172,
+    "type": "capture",
+    "name": "vil_3_yaw_30",
+    "seconds": 188.612
+   },
+   {
+    "step": 173,
+    "type": "luau",
+    "name": "",
+    "seconds": 189.858
+   },
+   {
+    "step": 174,
+    "type": "wait",
+    "name": "",
+    "seconds": 190.093
+   },
+   {
+    "step": 175,
+    "type": "luau",
+    "name": "",
+    "seconds": 190.599
+   },
+   {
+    "step": 176,
+    "type": "capture",
+    "name": "vil_3_yaw_60",
+    "seconds": 191.043
+   },
+   {
+    "step": 177,
+    "type": "luau",
+    "name": "",
+    "seconds": 191.845
+   },
+   {
+    "step": 178,
+    "type": "wait",
+    "name": "",
+    "seconds": 191.935
+   },
+   {
+    "step": 179,
+    "type": "luau",
+    "name": "",
+    "seconds": 192.444
+   },
+   {
+    "step": 180,
+    "type": "capture",
+    "name": "vil_3_yaw_120",
+    "seconds": 193.054
+   },
+   {
+    "step": 181,
+    "type": "luau",
+    "name": "",
+    "seconds": 194.367
+   },
+   {
+    "step": 182,
+    "type": "wait",
+    "name": "",
+    "seconds": 194.593
+   },
+   {
+    "step": 183,
+    "type": "luau",
+    "name": "",
+    "seconds": 195.096
+   },
+   {
+    "step": 184,
+    "type": "capture",
+    "name": "vil_3_yaw_150",
+    "seconds": 195.67
+   },
+   {
+    "step": 185,
+    "type": "luau",
+    "name": "",
+    "seconds": 196.952
+   },
+   {
+    "step": 186,
+    "type": "wait",
+    "name": "",
+    "seconds": 197.167
+   },
+   {
+    "step": 187,
+    "type": "luau",
+    "name": "",
+    "seconds": 197.673
+   },
+   {
+    "step": 188,
+    "type": "capture",
+    "name": "vil_3_yaw_210",
+    "seconds": 198.241
+   },
+   {
+    "step": 189,
+    "type": "luau",
+    "name": "",
+    "seconds": 199.333
+   },
+   {
+    "step": 190,
+    "type": "wait",
+    "name": "",
+    "seconds": 199.694
+   },
+   {
+    "step": 191,
+    "type": "luau",
+    "name": "",
+    "seconds": 200.199
+   },
+   {
+    "step": 192,
+    "type": "capture",
+    "name": "vil_3_yaw_240",
+    "seconds": 200.756
+   },
+   {
+    "step": 193,
+    "type": "luau",
+    "name": "",
+    "seconds": 201.85
+   },
+   {
+    "step": 194,
+    "type": "wait",
+    "name": "",
+    "seconds": 202.219
+   },
+   {
+    "step": 195,
+    "type": "luau",
+    "name": "",
+    "seconds": 202.729
+   },
+   {
+    "step": 196,
+    "type": "capture",
+    "name": "vil_3_yaw_270",
+    "seconds": 203.276
+   },
+   {
+    "step": 197,
+    "type": "luau",
+    "name": "",
+    "seconds": 204.524
+   },
+   {
+    "step": 198,
+    "type": "wait",
+    "name": "",
+    "seconds": 204.745
+   },
+   {
+    "step": 199,
+    "type": "luau",
+    "name": "",
+    "seconds": 205.258
+   },
+   {
+    "step": 200,
+    "type": "capture",
+    "name": "vil_3_yaw_300",
+    "seconds": 205.804
+   },
+   {
+    "step": 201,
+    "type": "luau",
+    "name": "",
+    "seconds": 206.916
+   },
+   {
+    "step": 202,
+    "type": "wait",
+    "name": "",
+    "seconds": 207.292
+   },
+   {
+    "step": 203,
+    "type": "luau",
+    "name": "",
+    "seconds": 207.797
+   },
+   {
+    "step": 204,
+    "type": "capture",
+    "name": "vil_3_yaw_330",
+    "seconds": 208.379
+   },
+   {
+    "step": 205,
+    "type": "luau",
+    "name": "",
+    "seconds": 209.537
+   },
+   {
+    "step": 206,
+    "type": "wait",
+    "name": "",
+    "seconds": 209.92
+   },
+   {
+    "step": 207,
+    "type": "luau",
+    "name": "",
+    "seconds": 211.126
+   },
+   {
+    "step": 208,
+    "type": "capture",
+    "name": "vil_4_0",
+    "seconds": 211.666
+   },
+   {
+    "step": 209,
+    "type": "luau",
+    "name": "",
+    "seconds": 212.981
+   },
+   {
+    "step": 210,
+    "type": "wait",
+    "name": "",
+    "seconds": 213.233
+   },
+   {
+    "step": 211,
+    "type": "luau",
+    "name": "",
+    "seconds": 214.139
+   },
+   {
+    "step": 212,
+    "type": "capture",
+    "name": "vil_4_1",
+    "seconds": 214.758
+   },
+   {
+    "step": 213,
+    "type": "luau",
+    "name": "",
+    "seconds": 216.134
+   },
+   {
+    "step": 214,
+    "type": "wait",
+    "name": "",
+    "seconds": 216.387
+   },
+   {
+    "step": 215,
+    "type": "luau",
+    "name": "",
+    "seconds": 217.101
+   },
+   {
+    "step": 216,
+    "type": "capture",
+    "name": "vil_4_decal_off",
+    "seconds": 217.747
+   },
+   {
+    "step": 217,
+    "type": "luau",
+    "name": "",
+    "seconds": 219.085
+   },
+   {
+    "step": 218,
+    "type": "luau",
+    "name": "",
+    "seconds": 219.332
+   },
+   {
+    "step": 219,
+    "type": "wait",
+    "name": "",
+    "seconds": 219.584
+   },
+   {
+    "step": 220,
+    "type": "luau",
+    "name": "",
+    "seconds": 220.097
+   },
+   {
+    "step": 221,
+    "type": "capture",
+    "name": "vil_4_hair_only",
+    "seconds": 220.711
+   },
+   {
+    "step": 222,
+    "type": "luau",
+    "name": "",
+    "seconds": 222.347
+   },
+   {
+    "step": 223,
+    "type": "luau",
+    "name": "",
+    "seconds": 222.613
+   },
+   {
+    "step": 224,
+    "type": "wait",
+    "name": "",
+    "seconds": 222.88
+   },
+   {
+    "step": 225,
+    "type": "luau",
+    "name": "",
+    "seconds": 223.39
+   },
+   {
+    "step": 226,
+    "type": "capture",
+    "name": "vil_4_head_only",
+    "seconds": 224.069
+   },
+   {
+    "step": 227,
+    "type": "luau",
+    "name": "",
+    "seconds": 225.477
+   },
+   {
+    "step": 228,
+    "type": "luau",
+    "name": "",
+    "seconds": 225.741
+   },
+   {
+    "step": 229,
+    "type": "wait",
+    "name": "",
+    "seconds": 226.014
+   },
+   {
+    "step": 230,
+    "type": "luau",
+    "name": "",
+    "seconds": 226.919
+   },
+   {
+    "step": 231,
+    "type": "capture",
+    "name": "vil_4_2",
+    "seconds": 227.434
+   },
+   {
+    "step": 232,
+    "type": "luau",
+    "name": "",
+    "seconds": 228.922
+   },
+   {
+    "step": 233,
+    "type": "wait",
+    "name": "",
+    "seconds": 229.193
+   },
+   {
+    "step": 234,
+    "type": "luau",
+    "name": "",
+    "seconds": 230.095
+   },
+   {
+    "step": 235,
+    "type": "capture",
+    "name": "vil_4_back",
+    "seconds": 230.686
+   },
+   {
+    "step": 236,
+    "type": "luau",
+    "name": "",
+    "seconds": 232.189
+   },
+   {
+    "step": 237,
+    "type": "wait",
+    "name": "",
+    "seconds": 232.692
+   },
+   {
+    "step": 238,
+    "type": "luau",
+    "name": "",
+    "seconds": 233.202
+   },
+   {
+    "step": 239,
+    "type": "capture",
+    "name": "vil_4_yaw_30",
+    "seconds": 233.857
+   },
+   {
+    "step": 240,
+    "type": "luau",
+    "name": "",
+    "seconds": 235.424
+   },
+   {
+    "step": 241,
+    "type": "wait",
+    "name": "",
+    "seconds": 235.887
+   },
+   {
+    "step": 242,
+    "type": "luau",
+    "name": "",
+    "seconds": 236.402
+   },
+   {
+    "step": 243,
+    "type": "capture",
+    "name": "vil_4_yaw_60",
+    "seconds": 237.022
+   },
+   {
+    "step": 244,
+    "type": "luau",
+    "name": "",
+    "seconds": 238.66
+   },
+   {
+    "step": 245,
+    "type": "wait",
+    "name": "",
+    "seconds": 238.963
+   },
+   {
+    "step": 246,
+    "type": "luau",
+    "name": "",
+    "seconds": 239.474
+   },
+   {
+    "step": 247,
+    "type": "capture",
+    "name": "vil_4_yaw_120",
+    "seconds": 240.25
+   },
+   {
+    "step": 248,
+    "type": "luau",
+    "name": "",
+    "seconds": 241.641
+   },
+   {
+    "step": 249,
+    "type": "wait",
+    "name": "",
+    "seconds": 241.914
+   },
+   {
+    "step": 250,
+    "type": "luau",
+    "name": "",
+    "seconds": 242.422
+   },
+   {
+    "step": 251,
+    "type": "capture",
+    "name": "vil_4_yaw_150",
+    "seconds": 242.955
+   },
+   {
+    "step": 252,
+    "type": "luau",
+    "name": "",
+    "seconds": 244.481
+   },
+   {
+    "step": 253,
+    "type": "wait",
+    "name": "",
+    "seconds": 244.737
+   },
+   {
+    "step": 254,
+    "type": "luau",
+    "name": "",
+    "seconds": 245.248
+   },
+   {
+    "step": 255,
+    "type": "capture",
+    "name": "vil_4_yaw_210",
+    "seconds": 245.778
+   },
+   {
+    "step": 256,
+    "type": "luau",
+    "name": "",
+    "seconds": 247.2
+   },
+   {
+    "step": 257,
+    "type": "wait",
+    "name": "",
+    "seconds": 247.496
+   },
+   {
+    "step": 258,
+    "type": "luau",
+    "name": "",
+    "seconds": 248.008
+   },
+   {
+    "step": 259,
+    "type": "capture",
+    "name": "vil_4_yaw_240",
+    "seconds": 248.488
+   },
+   {
+    "step": 260,
+    "type": "luau",
+    "name": "",
+    "seconds": 249.903
+   },
+   {
+    "step": 261,
+    "type": "wait",
+    "name": "",
+    "seconds": 250.163
+   },
+   {
+    "step": 262,
+    "type": "luau",
+    "name": "",
+    "seconds": 250.671
+   },
+   {
+    "step": 263,
+    "type": "capture",
+    "name": "vil_4_yaw_270",
+    "seconds": 251.143
+   },
+   {
+    "step": 264,
+    "type": "luau",
+    "name": "",
+    "seconds": 252.326
+   },
+   {
+    "step": 265,
+    "type": "wait",
+    "name": "",
+    "seconds": 252.564
+   },
+   {
+    "step": 266,
+    "type": "luau",
+    "name": "",
+    "seconds": 253.07
+   },
+   {
+    "step": 267,
+    "type": "capture",
+    "name": "vil_4_yaw_300",
+    "seconds": 253.87
+   },
+   {
+    "step": 268,
+    "type": "luau",
+    "name": "",
+    "seconds": 255.355
+   },
+   {
+    "step": 269,
+    "type": "wait",
+    "name": "",
+    "seconds": 255.646
+   },
+   {
+    "step": 270,
+    "type": "luau",
+    "name": "",
+    "seconds": 256.158
+   },
+   {
+    "step": 271,
+    "type": "capture",
+    "name": "vil_4_yaw_330",
+    "seconds": 257.017
+   },
+   {
+    "step": 272,
+    "type": "luau",
+    "name": "",
+    "seconds": 258.42
+   },
+   {
+    "step": 273,
+    "type": "wait",
+    "name": "",
+    "seconds": 258.659
+   },
+   {
+    "step": 274,
+    "type": "luau",
+    "name": "",
+    "seconds": 259.863
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "VILLAGER_CAPTURE_BODY_CLIPPED",
+    "count": 1,
+    "steps": [
+     274
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 135,
+  "consoleErrors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+   }
+  ],
+  "otherErrors": []
+ }
+}

@@ -58,6 +58,33 @@
       "path": "runs/49095224434"
     },
     {
+      "runId": "49095340736",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json",
+      "portBatch": null,
+      "at": "2026-12-13T10:12:12.712Z",
+      "sourceRevision": "4ff3e06c84887f1914d52c20b29d3fb6a248dedc",
+      "captureArtifact": {
+        "name": "studio-frames-49095340736",
+        "retentionDays": 1,
+        "runId": "49095340736"
+      },
+      "result": "FAIL",
+      "frames": 64,
+      "changedFrames": 64,
+      "summary": {
+        "plannedSteps": 410,
+        "completedSteps": 275,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 96,
+        "capturedFrames": 64,
+        "abortedEarly": true
+      },
+      "path": "runs/49095340736"
+    },
+    {
       "runId": "49093987084",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -272,33 +299,6 @@
         "abortedEarly": true
       },
       "path": "runs/49085842061"
-    },
-    {
-      "runId": "49074680470",
-      "kind": "autopilot",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
-      "portBatch": null,
-      "at": "2026-12-13T06:06:02.656Z",
-      "sourceRevision": "6f6382fdeeb657a92535ea419c4211569104d80c",
-      "captureArtifact": {
-        "name": "studio-frames-49074680470",
-        "retentionDays": 1,
-        "runId": "49074680470"
-      },
-      "result": "PASS",
-      "frames": 1,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 5,
-        "completedSteps": 5,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 1,
-        "capturedFrames": 1,
-        "abortedEarly": false
-      },
-      "path": "runs/49074680470"
     }
   ]
 }
