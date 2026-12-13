@@ -1887,11 +1887,13 @@ return function(D, S)
 			view.buildCelebrate = D.PortBuildings.Projects.recentDone(state, state.portId)
 			local cardbook = S.Cardbook.get(state)
 			local routine, duel, duelResult = S.Cardbook.routineView(state, cardbook)
+			local practiceMatch, practiceResult = S.Cardbook.practiceView(state, ctx)
 			view.cardbook = {
 				faction = faction, leader = spec.leader, bonus = spec.bonus,
 				knowledgeCount = select(2, D.CardBook.knowledgeBonus(state.discovered, D.Cards.ById)),
 				owned = cardbook.owned, tier = spec.tier, deck = cardbook.deck, ids = spec.ids, slots = cardbook.slots,
 				pick = cardbook.pick and cardbook.pick.ids, practiceIds = S.Cardbook.practiceBook(state).ids,
+				practiceMatch = practiceMatch, practiceResult = practiceResult,
 				starterLoanReview = S.Quest.readyForAction(state,D.Quests.ById.intro_card_1,"starter"),
 				introLoanDuel = S.Quest.readyForAction(state,D.Quests.ById.intro_card_3,"starter"),
 				practiceDone = cardbook.practiceDone == true, day = math.floor(os.time() / 86400),
