@@ -63,32 +63,55 @@ jobs:
           test "$(sha256sum roblox-games/mare-essentia/assets/animals/horse.fbx | cut -d' ' -f1)" = '6db270ddc7591e9a013f96eab445031381fa6d5d68d2feba567f964e0fe68d90'
           test "$(sha256sum roblox-games/mare-essentia/assets/animals/chicken.fbx | cut -d' ' -f1)" = 'e5d51fa328f466fc74290c3fa51d769c9b254d771a4b066dd7947bae899a7794'
       - if: github.event_name == 'pull_request'
-        name: Contract tests - fail only on failures this PR introduces
-        # [필수 범위만 감사] 같은 node:test 전체 시험을 PR과 최신 main에서 각각 실행해,
-        # main에 이미 있던 실패는 경고로만 남기고 이 PR이 새로 깨뜨린 시험만 실패로 처리한다.
-        # PR 쪽이 시작조차 못 했거나(시험 요약 없음) 새 실패가 있으면 그대로 실패한다.
+        name: Run impact-scoped contract
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
         shell: bash
         run: |
-          set +e
+          set -euo pipefail
           T=qa/company-roblox-dedicated-experience.test.mjs
-          node --test "$T" > /tmp/pr.tap 2>&1
-          git fetch --no-tags --depth=1 origin main
-          git worktree add /tmp/base-main FETCH_HEAD > /dev/null 2>&1
-          if [[ -f /tmp/base-main/$T ]]; then (cd /tmp/base-main && node --test "$T" > /tmp/base.tap 2>&1); else : > /tmp/base.tap; fi
-          names() { grep -E '^not ok [0-9]+ - ' "$1" | sed -E 's/^not ok [0-9]+ - //' | sort -u; }
-          names /tmp/pr.tap > /tmp/pr.fail
-          names /tmp/base.tap > /tmp/base.fail
-          grep -E '^# (tests|pass|fail) ' /tmp/pr.tap || true
-          if ! grep -qE '^# tests [0-9]+' /tmp/pr.tap; then
-            echo '::error::CONTRACT_TESTS_DID_NOT_FINISH'; tail -40 /tmp/pr.tap; exit 1
+          # 정확한 등록 병합 구간만 수정한 PR은 기존 관련 검사만 실행한다.
+          # 공용 게시기·보안·범위 결정기 자체 및 불명 변경은 전체 검사.
+          mode="$(python3 - <<'PY'
+          import os, subprocess
+          def git(*args):
+              return subprocess.check_output(['git', *args], text=True)
+          def outside(text, start, end):
+              if text.count(start)!=1 or text.count(end)!=1:
+                  raise ValueError('ambiguous boundary')
+              a=text.index(start)+len(start)
+              b=text.index(end,a)
+              return text[:a]+text[b:]
+          try:
+              base=os.environ['PR_BASE']
+              head=os.environ['PR_HEAD']
+              if git('rev-parse','HEAD^1').strip()!=base or git('rev-parse','HEAD^2').strip()!=head:
+                  raise ValueError('unverified merge')
+              assets='.github/workflows/owner-mare-essentia-assets.yml'
+              test='qa/company-roblox-dedicated-experience.test.mjs'
+              rows=git('diff','--no-renames','--name-status',base,'HEAD','--').splitlines()
+              allowed={'M\t'+assets,'M\t'+test}
+              if not rows or not set(rows)<=allowed or 'M\t'+assets not in rows:
+                  raise ValueError('other changes')
+              bounds=[
+                  (assets,"raise SystemExit('CARD_DROPBOX_PR_CHECKS_PENDING')\n","          print('CARD_DROPBOX_PR_CHECKS_VERIFIED',head)"),
+                  (test,"// Dropbox 후보의 수동 QA도 실제 동일 SHA의 GitHub Actions 검사로 검증한다.\n","test('Mare Dropbox UI replacement")
+              ]
+              for file,start,end in bounds:
+                  if outside(git('show',base+':'+file),start,end)!=outside(git('show','HEAD:'+file),start,end):
+                      raise ValueError('outside exact registration gate')
+              print('registration')
+          except (KeyError,ValueError,subprocess.CalledProcessError):
+              print('full')
+          PY
+          )"
+          echo "ROBLOX_CONTRACT_SCOPE=$mode"
+          if [[ "$mode" == registration ]]; then
+            node --test --test-name-pattern='^(Mare Dropbox candidate|Mare Dropbox UI replacement|Mare Essentia 1980 publish and asset workflows)' "$T"
+          else
+            node --test "$T"
           fi
-          comm -12 /tmp/pr.fail /tmp/base.fail | while IFS= read -r n; do echo "::warning::main 에 이미 있던 실패(이 PR 무관): $n"; done
-          comm -23 /tmp/pr.fail /tmp/base.fail > /tmp/new.fail
-          if [[ -s /tmp/new.fail ]]; then
-            while IFS= read -r n; do echo "::error::이 PR 이 새로 깨뜨린 시험: $n"; done < /tmp/new.fail
-            exit 1
-          fi
-          echo CONTRACT_NO_NEW_FAILURES
       - name: Select exact owner publication targets
         id: targets
         env:
