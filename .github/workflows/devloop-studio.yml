@@ -1887,6 +1887,7 @@ jobs:
           $video | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $out 'video.json') -Encoding UTF8
           'ready=YES' | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
       - name: Upload the verified Studio game-window recording for review
+        id: studio_video_artifact
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.studio_video.outputs.ready == 'YES' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1900,12 +1901,20 @@ jobs:
 
       - name: Save latest Studio QA video to N drive
         if: ${{ !cancelled() && steps.studio_video.outputs.ready == 'YES' }}
+        env:
+          STUDIO_VIDEO_ARTIFACT_OUTCOME: ${{ steps.studio_video_artifact.outcome }}
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
           $ErrorActionPreference = 'Stop'
           $out = Join-Path $env:RUNNER_TEMP 'mare-frames'
           $video = Get-Content -LiteralPath (Join-Path $out 'video.json') -Raw -Encoding UTF8 | ConvertFrom-Json
           $file = Join-Path $out 'studio-review.mp4'
+          # MYBOX is a per-session drive; never resolve its path before checking availability.
+          if (-not (Test-Path -LiteralPath 'N:\' -PathType Container -ErrorAction SilentlyContinue)) {
+            Write-Warning 'STUDIO_LATEST_VIDEO_N_DRIVE=UNVERIFIED_DRIVE_OFFLINE'
+            if ($env:STUDIO_VIDEO_ARTIFACT_OUTCOME -ne 'success') { throw 'STUDIO_VIDEO_NO_VERIFIED_ARCHIVE' }
+            return
+          }
           $root = Join-Path (Join-Path (Join-Path 'N:\' (-join ([char]0xAC1C, [char]0xC778))) 'Jaewoon3D') 'mare-essentia-qa'
           if (-not (Test-Path -LiteralPath $root -PathType Container)) { throw 'STUDIO_VIDEO_EXISTING_QA_STORE_UNAVAILABLE' }
           if ((Get-Item -LiteralPath $root).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'STUDIO_VIDEO_QA_STORE_UNSAFE' }
@@ -1931,6 +1940,8 @@ jobs:
 
       - name: Clean local Studio screenshots after upload
         if: ${{ !cancelled() && (steps.studio_photo_artifact.outcome == 'success' || steps.studio_motion_artifact.outcome == 'success') }}
+        env:
+          STUDIO_VIDEO_ARTIFACT_OUTCOME: ${{ steps.studio_video_artifact.outcome }}
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
           # [검사 디스크 자동 정리] 스크린샷·임시 Git 아카이브는 1일 결과물 업로드 성공 뒤에만 로컬에서 지운다.
@@ -1965,7 +1976,6 @@ jobs:
             if ($env:STUDIO_MOTION_ATOM) { return }
             $localCleanCount = 0
             $localCleanBytes = [long]0
-            $qaParent = Join-Path (Join-Path (Join-Path 'N:\' (-join ([char]0xAC1C, [char]0xC778))) 'Jaewoon3D') 'mare-essentia-qa'
             $galleryProgram = @'
           // Existing QA archive destination; no network service, no new execution lane.
           const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
@@ -2101,9 +2111,10 @@ jobs:
           '@
             # Reuse the existing private MYBOX destination. Do not publish photos to Git.
             try {
-              if (-not (Test-Path -LiteralPath 'N:\' -PathType Container) -or ([IO.DriveInfo]::new('N:\')).AvailableFreeSpace -le 2GB -or ([IO.DriveInfo]::new('C:\')).AvailableFreeSpace -le 1GB) {
+              if (-not (Test-Path -LiteralPath 'N:\' -PathType Container -ErrorAction SilentlyContinue) -or ([IO.DriveInfo]::new('N:\')).AvailableFreeSpace -le 2GB -or ([IO.DriveInfo]::new('C:\')).AvailableFreeSpace -le 1GB) {
                 throw 'STUDIO_LATEST_GALLERY_MYBOX_UNAVAILABLE'
               }
+              $qaParent = Join-Path (Join-Path (Join-Path 'N:\' (-join ([char]0xAC1C, [char]0xC778))) 'Jaewoon3D') 'mare-essentia-qa'
               $parent = Split-Path -Parent $qaParent
               if (-not (Test-Path -LiteralPath $parent -PathType Container)) { throw 'STUDIO_LATEST_GALLERY_PARENT_MISSING' }
               if (-not (Test-Path -LiteralPath $qaParent -PathType Container)) { New-Item -ItemType Directory -Path $qaParent -ErrorAction Stop | Out-Null }
@@ -2125,6 +2136,11 @@ jobs:
             foreach ($name in @('mare-frames','mare-first-attempt','mare-publish','mare-autopilot-publish','mare-baseline-photos')) {
               $folder = Join-Path $cleanRoot $name
               if (-not (Test-Path -LiteralPath $folder -PathType Container)) { continue }
+              # An unarchived video must not be erased by the screenshot cleanup.
+              if ($name -eq 'mare-frames' -and $env:STUDIO_VIDEO_ARTIFACT_OUTCOME -ne 'success' -and (Test-Path -LiteralPath (Join-Path $folder 'studio-review.mp4') -PathType Leaf)) {
+                Write-Warning 'STUDIO_LOCAL_EVIDENCE_CLEAN_SKIP=VIDEO_ARCHIVE_UNVERIFIED'
+                continue
+              }
               $item = Get-Item -LiteralPath $folder -Force -ErrorAction SilentlyContinue
               if (-not $item -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
                 Write-Warning "STUDIO_LOCAL_EVIDENCE_CLEAN_SKIP=REPARSE_POINT:$name"
