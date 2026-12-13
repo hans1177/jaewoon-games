@@ -5582,6 +5582,32 @@ test('Mare independent per-port data assertions continue without additional scre
   assert.ok(script.includes('if(collectAndContinue&&(independentRuntime||reviewedMenuDiagnostic||recoverableMotion||fieldControllerReleased))'));
 });
 
+test('Mare resident ground and read-only LOD failures keep independent captures running',()=>{
+  const script=fs.readFileSync('tools/company-development-roblox-studio-local-play.mjs','utf8');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json','utf8'));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decide=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return {collectAndContinue,independentRuntime};');
+  const ground=['NPC_GROUND_SURFACE_MISSING','NPC_GROUND_R15_SAMPLE_MISSING','NPC_GROUND_INPUT_INVALID','NPC_GROUND_MOVEMENT_EVIDENCE_MISSING','NPC_GAIT_STALL','NPC_FOOT_CONTACT_ERROR'];
+  const lod=['NPC_LOD_SAMPLE_MISSING','NPC_LOD_TORSO_MISSING'];
+  let count=0;
+  for(const [i,row] of steps.entries()){
+    const markers=(row.code||'').startsWith('-- [실제 주민 보행·접지]')?ground:(row.code||'').includes("return 'NPC_LOD_OBSERVATION '")?lod:[];
+    for(const marker of markers){
+      const msg='AssistantCommand:78: '+marker;
+      assert.equal(decide(msg,steps,i,row,true,false,true).independentRuntime,true,marker);
+      assert.equal(decide(msg,steps,i,row,true,false,true).collectAndContinue,true,marker);
+      for(const bad of [msg+' MCP timeout: tools/call',msg+' Target is not reachable','AssistantCommand:78: NPC_GROUND_SCENE_CHANGED','AssistantCommand:78: NPC_RESIDENT_SCENE_MISSING']){
+        assert.equal(decide(bad,steps,i,row,true,false,true).collectAndContinue,false,bad);
+      }
+      assert.equal(decide(msg,steps,i,{...row,code:row.code+' workspace:Destroy()'},true,false,true).collectAndContinue,false);
+      assert.equal(decide(msg,steps,i,row,true,false,false).collectAndContinue,false);
+      count++;
+    }
+  }
+  assert.equal(count,20);
+  assert.equal(steps.length,102);
+});
+
 test('Studio live progress reuses one owner-thread bot comment without exporting raw logs or granting QA pass',async()=>{
   const revision='a'.repeat(40),env={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:'hans1177/jaewoon-games',
     GITHUB_WORKFLOW:'Devloop Studio Capture',GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_REF:'refs/heads/main',
@@ -5626,4 +5652,60 @@ test('Studio live progress reuses one owner-thread bot comment without exporting
   rows.push({id:12,user:bot,body:marker+'\nsecond'});
   await assert.rejects(run({}),/IDENTITY_UNVERIFIED/);
   assert.equal(calls.at(-1).method,'GET');
+});
+
+
+test('Mare complete dock atlas observation records errors and continues existing capture',()=>{
+  const script=fs.readFileSync('tools/company-development-roblox-studio-local-play.mjs','utf8');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decide=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return {collectAndContinue,independentRuntime};');
+  const index=steps.findIndex(row=>(row.code||'').startsWith('-- [메뉴 전체 실측 2/2]'));
+  const row=steps[index];
+  assert.ok(index>=0);
+  assert.equal(steps[index+1].name,'ui_battle_unified');
+  assert.ok(row.code.includes('if assets["CardArt/ui_menu_icons_4"] then'));
+  assert.ok(row.code.includes('expected.ShipyardButton={"CardArt/ui_menu_icons_4",1,192,192,"shipyard"}'));
+  for(const marker of ['BUTTON_MISSING','ART_MISSING','ATLAS_MISSING','ATLAS_INVALID','CELL_INVALID','ART_MEANING']){
+    const msg='AssistantCommand:27: FACILITY_'+marker+':ShipyardButton';
+    assert.equal(decide(msg,steps,index,row,true,false,true).independentRuntime,true);
+    assert.equal(decide(msg,steps,index,row,true,false,true).collectAndContinue,true);
+    for(const bad of [msg+' MCP timeout: tools/call',msg+' Target is not reachable','AssistantCommand:27: NPC_GROUND_SCENE_CHANGED']){
+      assert.equal(decide(bad,steps,index,row,true,false,true).collectAndContinue,false);
+    }
+    assert.equal(decide(msg,steps,index,{...row,code:row.code+' workspace:Destroy()'},true,false,true).collectAndContinue,false);
+    assert.equal(decide(msg,steps,index,row,true,false,false).collectAndContinue,false);
+  }
+  assert.ok(script.includes('report.errors.push('));
+  assert.ok(script.includes('STUDIO_SCRIPT_COLLECTED_FAILURE='));
+});
+
+
+test('Mare capture attempts every planned step after any recoverable Play failure without false pass',async()=>{
+  const script=fs.readFileSync('tools/company-development-roblox-studio-local-play.mjs','utf8');
+  const start=script.indexOf("        if(started&&mareScript&&!motionExport&&['luau','click_text'");
+  const end=script.indexOf('          if(collectAndContinue){',start);
+  assert.ok(start>=0&&end>start);
+  const check=new Function('started','mareScript','motionExport','st','client','luau','failureRecord','n','fillRequired','setStudioId','studioId','collectImages','outDir','path','report','clean','collectAndContinue','return (async()=>{'+script.slice(start,end)+'} return collectAndContinue;})()');
+  for(const type of ['luau','click_text','click_from_luau','capture','wait','save_rejoin','motion_export','unknown']){
+    for(const mode of ['alive','client-dead','server-dead','timeout']){
+      const client={timeoutMs:9000},record={failureScreenshot:'already-saved'};
+      const live=async ctx=>{
+        if(mode==='timeout')throw Error('MCP timeout: tools/call');
+        if(mode===ctx.toLowerCase()+'-dead')return 'wrong-context';
+        return 'STUDIO_CAPTURE_SESSION_'+ctx.toUpperCase();
+      };
+      const result=await check(true,true,false,{type},client,live,record,1,null,null,null,null,'',null,{},String,false);
+      assert.equal(result,mode==='alive'&&!['motion_export','unknown'].includes(type),type+':'+mode);
+      assert.equal(client.timeoutMs,9000);
+      if(result)assert.equal(record.continuation,'FAILED_STEP_SESSION_CONFIRMED');
+    }
+  }
+  for(const flags of [[false,true,false],[true,false,false],[true,true,true]]){
+    let called=false;
+    const result=await check(...flags,{type:'luau'},{timeoutMs:9000},async()=>{called=true;return '';},{},1,null,null,null,null,'',null,{},String,false);
+    assert.equal(result,false);assert.equal(called,false);
+  }
+  assert.ok(script.indexOf("report.errors.push('step'+n")<start);
+  assert.ok(script.includes("console.log('STUDIO_SCRIPT_RESULT='+(!report.errors.length?'PASS':'FAIL')"));
 });
