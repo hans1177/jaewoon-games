@@ -225,7 +225,13 @@ test('기존 수레는 전체 왕복 회전 폭과 지면 검사를 통과한 �
 test('일과형 주민은 승인된 다음 모퉁이만 미리 바라보고 왕복 및 보행 접지를 보존한다',()=>{
   const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
   for(const pin of ['local cornerDistance = if reverse then remaining else len - remaining','local nextPoint = if reverse then plan.points[i - 1] else plan.points[i + 2]','cornerDistance < 2.5','gazeRoute = nextPoint - (if reverse then first else second)','gazeWeight = near * near * (3 - 2 * near)','if gazeRoute and not yielding then','math.atan2(cross, dot)','moveEffort, gazeLead','if fullMotion or (motionEye - where).Magnitude < motionRange then']) assert.ok(scene.includes(pin),pin);
-  for(const pin of ['function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead)','state == "walk" and model.Name == "Villager"','math.clamp(tonumber(gazeLead) or 0, -0.45, 0.45)','lead * 0.25','local groundJoint = locomotion']) assert.ok(pose.includes(pin),pin);
+  for(const pin of ['function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead, nativeOnly)','state == "walk" and model.Name == "Villager"','math.clamp(tonumber(gazeLead) or 0, -0.45, 0.45)','lead * 0.25','local groundJoint = locomotion']) assert.ok(pose.includes(pin),pin);
+  // 주인공의 실제 원본 ID와 Animator 재생 연결은 기존 관절 검사와 함께 유지한다.
+  assert.ok(pose.includes('captain:FindFirstChild("Animate")'));
+  assert.ok(pose.includes('model:GetAttribute("NpcCaptainAnimation_" .. state)'));
+  assert.ok(pose.includes('pcall(animator.LoadAnimation, animator, animation)'));
+  assert.ok(pose.includes('track:Play(0.12)'));
+  assert.ok(pose.includes('if nativeOnly then return false end'));
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   let cases=0;
   for(const reverse of [false,true])for(const segment of [0,1,2,3])for(const corner of [-Math.PI,-Math.PI/2,-Math.PI/4,0,Math.PI/4,Math.PI/2,Math.PI])for(const distance of [0,.1,.5,1,1.5,2,2.5,3,5])for(const speed of [.12,.5,1]){
