@@ -2,6 +2,7 @@
 -- 전투 카드 수집책 서비스: 카드 획득(퀘스트·발견·탐험·상자·두목), 강화(동·은·금), 덱 구성
 return function(D, S)
 	local CB = D.CardBook
+	local chest=D.Quests.BattleChest
 	local handlers = {}
 	local C = { handlers = handlers }
 
@@ -137,19 +138,56 @@ return function(D, S)
 	local function utcDay() return math.floor(os.time() / 86400) end
 	local function rngOf(ctx) return (ctx and ctx.rng) or math.random end
 
+	local function shopAccess(state)
+		local port=D.Ports.Ports[state.portId]
+		if not port or not D.Facilities.has("tavern",state.portId,S.Harbor.level(state)) then
+			return {},{},{"항구의 주점에서 구매할 수 있어요","항구의 주점에서 구매할 수 있어요","항구의 주점에서 구매할 수 있어요","항구의 주점에서 구매할 수 있어요","항구의 주점에서 구매할 수 있어요"}
+		end
+		local regional=chest.shopRegion(D,port)
+		local regions=if regional then {regional,"neutral"} else {"neutral"}
+		local powers=D.Specialties.CountryPower
+		local here=powers[port.country]
+		local mine=D.Specialties.NationPower[state.nationId] or state.nationId
+		local allowed,reasons={},{}
+		local useContribution=not here or here==mine
+		local friendship=state.diplo and state.diplo.rep and state.diplo.rep[here or port.country] or 0
+		local investment=0
+		if useContribution then
+			for place,coins in state.harborPaid or {} do
+				local invested=D.Ports.Ports[place]
+				if invested and (invested.country==port.country or (here and powers[invested.country]==here)) then
+					investment+=coins
+				end
+			end
+		end
+		for tier=1,5 do
+			if useContribution then
+				local need=chest.ShopContribution[tier]
+				allowed[tier]=investment>=need
+				reasons[tier]=if allowed[tier] then "" else string.format("국가 기여 %d / %d · 이 나라 항구에 투자",investment,need)
+			else
+				local need=chest.ShopFriendship[tier]
+				allowed[tier]=tier<=2 or friendship>=need
+				reasons[tier]=if allowed[tier] then "" else string.format("국가 우호도 %d / %d",friendship,need)
+			end
+		end
+		return regions,allowed,reasons
+	end
+
 	function C.routineView(state, book)
 		local r = CB.routineState(book)
 		local rounds, issued = CB.routineDaily(book, utcDay())
 		local duel = activeDuels[state]
+		local shopRegions,shopAllowed,shopReasons=shopAccess(state)
 		local function read(offer)
-			return offer and { token = offer.token, ids = offer.ids, order = offer.order } or nil
+			return offer and { token = offer.token, ids = offer.ids, order = offer.order, tier=offer.tier,region=offer.region } or nil
 		end
 		return {
-			practice = read(r.practice), duel = read(r.duel), tavern = read(r.tavern),
+			practice = read(r.practice), duel = read(r.duel), tavern = read(state.stats.tavernTierBox or r.tavern),
 			practiceCredit = r.practiceCredit == true, duelCredits = r.duelCredits,
 			rounds = rounds, roundsPerCard = CB.DUEL_ROUNDS_PER_CARD,
 			duelLeft = math.max(0, CB.DUEL_DAILY_LIMIT - issued),
-			price = CB.TAVERN_CARD_PRICE, nextOrder = r.tavernOrder + 1,
+			price = CB.TAVERN_CARD_PRICE, prices=chest.ShopPrices, regions=shopRegions, shopAllowed=shopAllowed, shopReasons=shopReasons, nextOrder = r.tavernOrder + 1,
 		}, duel, finishedDuels[state]
 	end
 
@@ -175,6 +213,16 @@ return function(D, S)
 		end
 		local book = C.get(state)
 		local r, source = CB.routineState(book), p.source
+		local shop=source=="tavern" and state.stats.tavernTierBox
+		if shop then
+			if shop.token~=p.token or not table.find(shop.ids,p.id) or not chest.pool(D,shop.region,true)[p.id] then
+				return false,"이미 처리되었거나 상자에 없는 후보예요"
+			end
+			if not CB.grant(book,p.id,1) then return false,"이 카드를 선택할 수 없어요" end
+			book.lastGranted=p.id
+			state.stats.tavernTierBox=nil
+			return true,"배틀 카드 획득: "..CB.def(p.id).name
+		end
 		local offer = r[source]
 		if not offer or offer.token ~= p.token or offer.faction ~= book.faction
 			or not table.find(offer.ids, p.id) then return false, "이미 처리되었거나 다른 카드 선택이에요" end
@@ -311,23 +359,34 @@ return function(D, S)
 			CB.DUEL_ROUNDS_PER_CARD, if progress.duelCredits > 0 then " · 내 카드에서 보상 선택" else "")
 	end
 
-	-- 구매를 누르면 180 게임 코인과 후보들이 같은 저장 상태에 기록된다.
-	-- 상자를 닫거나 이전 결제번호를 재전송해도 추첨/결제가 반복되지 않는다.
+	-- 기존 주점과 선장실은 같은 카드 상인, 같은 저장 장부와 게임 코인을 사용한다.
 	function handlers.CardTavern(state, p, ctx)
-		local order = type(p) == "table" and p.order
-		if type(order) ~= "number" or order < 1 or order % 1 ~= 0 then return false, "상자 구매를 확인해 주세요" end
-		local book = C.get(state)
-		local r = CB.routineState(book)
-		if r.tavern then
-			return if r.tavern.order == order then true else false, "이미 산 카드 상자에서 한 장을 고르세요"
+		local order=type(p)=="table" and p.order
+		if type(order)~="number" or order<1 or order%1~=0 then return false,"상자 구매를 확인해 주세요" end
+		local book=C.get(state)
+		local r=CB.routineState(book)
+		local pending=state.stats.tavernTierBox or r.tavern
+		if pending then
+			return pending.order==order,"이미 산 상자에서 한 장을 골라 주세요"
 		end
-		if order ~= r.tavernOrder + 1 then return false, "이미 처리된 구매예요. 카드 상자를 다시 열어 주세요" end
-		if state.coins < CB.TAVERN_CARD_PRICE then return false, "코인이 부족해요" end
-		local offer = CB.routineOffer(book, "tavern", rngOf(ctx))
-		if not offer then return false, "현재 얻을 수 있는 기본 카드가 없어요. 코인은 쓰지 않았어요" end
-		r.tavernOrder, offer.order = order, order
-		state.coins -= CB.TAVERN_CARD_PRICE
-		return true, "기본 카드 상자를 샀어요. 후보 중 한 장을 고르세요", offer.token
+		if order~=r.tavernOrder+1 then return false,"이미 처리된 구매예요. 상점을 다시 열어 주세요" end
+		local tier=if p.tier==nil then 1 else p.tier
+		local regions,allowed,reasons=shopAccess(state)
+		local region=if p.region==nil then regions[1] else p.region
+		local price=type(tier)=="number" and chest.ShopPrices[tier]
+		if not price then return false,"상자 등급을 확인해 주세요" end
+		if #regions==0 then return false,"항구의 주점에서 구매할 수 있어요" end
+		if type(region)~="string" or not table.find(regions,region) then return false,"그 진영 상자는 해당 지역 항구에서 살 수 있어요" end
+		if not allowed[tier] then return false,reasons[tier] end
+		if state.coins<price then return false,"코인이 부족해요" end
+		local pool,neutral=chest.pool(D,region,true)
+		local ids=chest.draw(pool,tier,rngOf(ctx),neutral,book.owned)
+		if not ids then return false,"후보를 구성할 수 없어 코인은 사용하지 않았어요" end
+		r.sequence+=1
+		r.tavernOrder=order
+		state.coins-=price
+		state.stats.tavernTierBox={token=r.sequence,order=order,ids=ids,tier=tier,region=region}
+		return true,chest.Names[tier].." 상자를 샀어요. 세 후보 중 한 장을 골라 주세요",r.sequence
 	end
 
 	function handlers.CardUpgrade(state, p)
