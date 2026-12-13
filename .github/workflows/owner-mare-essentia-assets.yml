@@ -1045,6 +1045,54 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node tools/mare-essentia-upload-assets.mjs --animal-source-preflight
 
+      # [동물 도감 원화] 정확한 새 동물 원화 큐가 있을 때만 기존 무료 CPU 시각 모델을 준비한다.
+      - name: Detect validated pending Dropbox zoology images
+        id: dropbox_zoology_vision_needed
+        if: ${{ !cancelled() && steps.source_checkout.outcome == 'success' && env.MARE_CARD_ART_FAST != 'true' && inputs.studio_reregister != true && vars.VIBE2_LOCAL_AI_OWNER_APPROVED == 'true' && vars.VIBE2_VISION_MODEL == '' }}
+        continue-on-error: true
+        shell: bash
+        env:
+          VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
+        run: |
+          set -euo pipefail
+          tool=tools/mare-essentia-upload-assets.mjs
+          # 별도 입고 PR이 병합되기 전에는 구형 등록기로 새 플래그를 전달하지 않는다.
+          grep -Fq -- '--dropbox-zoology-review-needed' "$tool" || exit 0
+          result="$(node "$tool" --dropbox-image-visual-review --dropbox-zoology-review-needed)"
+          if grep -Fxq -- 'MARE_DROPBOX_ZOOLOGY_REVIEW_NEEDED=yes' <<< "$result"; then
+            echo 'needed=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Prepare existing free local Dropbox zoology vision model
+        id: dropbox_zoology_vision
+        if: ${{ !cancelled() && steps.dropbox_zoology_vision_needed.outputs.needed == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: ./.github/actions/prepare-ollama
+        env:
+          OLLAMA_HOST: 127.0.0.1:11434
+          OLLAMA_NO_CLOUD: '1'
+        with:
+          model: 'qwen3-vl:2b-instruct'
+          cache-model: 'true'
+          pull-model: 'true'
+          preload-model: 'false'
+
+      - name: Confirm local Dropbox zoology vision readiness
+        id: dropbox_zoology_vision_ready
+        if: ${{ !cancelled() && steps.dropbox_zoology_vision.outcome == 'success' }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --noproxy '*' -fsS --max-time 5 http://127.0.0.1:11434/api/tags \
+            | jq -e 'any(.models[]?; .name == "qwen3-vl:2b-instruct")' >/dev/null
+          curl --noproxy '*' -fsS --max-time 5 -H 'Content-Type: application/json' \
+            --data '{"model":"qwen3-vl:2b-instruct"}' http://127.0.0.1:11434/api/show \
+            | jq -e '(.capabilities | index("vision")) != null' >/dev/null
+          echo 'model=qwen3-vl:2b-instruct' >> "$GITHUB_OUTPUT"
+          echo 'MARE_DROPBOX_ZOOLOGY_LOCAL_VISION_READY=qwen3-vl:2b-instruct'
+
       # [이미지 검수] 기존 승인 장부를 등록 후보 탐지 전에 갱신하여 같은 실행에서 실제 등록까지 이어간다.
       - name: Review Dropbox images before Blender
         id: dropbox_image_review
@@ -1054,11 +1102,17 @@ jobs:
         env:
           VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL }}
           VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
+          MARE_DROPBOX_ZOOLOGY_LOCAL_MODEL: ${{ steps.dropbox_zoology_vision_ready.outputs.model }}
         shell: bash
         run: |
           set -euo pipefail
           node tools/company-shared-context.mjs
-          node tools/mare-essentia-upload-assets.mjs --dropbox-image-visual-review
+          review=(node tools/mare-essentia-upload-assets.mjs --dropbox-image-visual-review)
+          if [[ -z "$VIBE2_VISION_MODEL" && "$MARE_DROPBOX_ZOOLOGY_LOCAL_MODEL" == qwen3-vl:2b-instruct ]]; then
+            VIBE2_VISION_MODEL="$MARE_DROPBOX_ZOOLOGY_LOCAL_MODEL" "${review[@]}" --dropbox-zoology-only
+          else
+            "${review[@]}"
+          fi
 
       # [원화 등록 복구] 메인에 승인된 실물 원화가 등록표보다 새로우면 정기 실행도 기존 전체 등록기를 사용한다.
       - name: Select existing full registration for pending approved card originals
