@@ -738,6 +738,22 @@ return function(D, S)
 					locked = blocked,
 					unlocked = blocked == nil,
 				})
+				-- A known card can be investigated again only for the exact open companion chapter.
+				-- General site availability and ordinary rewards remain unchanged.
+				local expansionProofs
+				for _, expedition in D.Quests.CompanionExpeditions do
+					for _, step in expedition.steps do
+						if not state.quests.done[step.id] then
+							if step.exploreSite==site.id and S.Quest.visible(state,step) then
+								expansionProofs=expansionProofs or {}
+								local denied=S.Discovery.siteBaseBlockReason(state,site) or S.Discovery.cardBlockReason(state,D.Cards.ById[step.cardId])
+								expansionProofs[step.id]={locked=denied}
+							end
+							break
+						end
+					end
+				end
+				view.sites[#view.sites].companionExpeditions=expansionProofs
 				-- The letter opens its known site without starting the quest or changing ordinary field rewards.
 				if court and S.Quest.courtGround(state, court.id, site.id, true) then
 					view.sites[#view.sites].courtSurvey = { id = court.id, locked = S.Discovery.siteBaseBlockReason(state, site), observation = D.Quests.ById[court.id].courtLetter.observation }
@@ -1496,6 +1512,8 @@ return function(D, S)
 				matched = c ~= nil and D.Specialties.CompanionStation[who] == st.id,
 			})
 		end
+		local scholarMeeting = {}
+		for _, scholar in D.Scholars.Scholars do scholarMeeting[scholar.id] = scholar.portId end
 		for _, c in D.Specialties.Companions do
 			-- 영입 완료한 동료는 현재 국적과 무관하게 목록·항구·탐험 소환에 항상 포함한다.
 			if not c.nation or c.nation == state.nationId or table.find(state.companions, c.id) ~= nil then
@@ -1530,8 +1548,12 @@ return function(D, S)
 					if d then table.insert(researchNames, d.name) end
 				end
 			local recruitment = S.Perk.recruitmentInfo(state, c)
-			local assigned = D.Specialties.CompanionRecruitment[c.id]
-			local rank = if c.nation then "ordinary" elseif assigned then assigned.rank else nil
+			local nation = c.nation and D.Ports.Nations[c.nation]
+			local startPort = if nation then D.PortEras.startPortFor(nation, state.startYear) else nil
+			local meetingId = c.homePort or startPort or scholarMeeting[c.scholarId]
+			local meetingPort = meetingId and D.Ports.Ports[meetingId]
+			local meetingRegion = D.Specialties.companionRegion(meetingPort and meetingPort.country)
+			local rank = D.Specialties.companionGrade(c)
 			table.insert(view.companions.list, {
 				id = c.id,
 				name = c.name,
@@ -1546,7 +1568,10 @@ return function(D, S)
 				standingPassive = { active = joined, fit = fit, affinity = affinity, lines = passiveLines },
 				navalDuty = S.Perk.dutyInfo(state, c.id),
 				rank = rank,
-				rankName = rank and D.Specialties.CompanionRankName[rank],
+				rankName = D.Specialties.CompanionRankName[rank],
+				meetingRegion = meetingRegion,
+				meetingRegionName = if meetingRegion ~= "unassigned" then D.Specialties.CompanionRegionName[meetingRegion] else nil,
+				meetingPort = meetingPort and meetingPort.name,
 				recruitment = recruitment,
 				blocked = S.Perk.recruitBlock(state, c),
 			})
@@ -1876,6 +1901,15 @@ return function(D, S)
 				progress=progress,amount=q.amount,goal=q.summary,goalPort=q.portId,kind=q.kind,
 				canDeliver=(active~=nil or joined and allowed) and q.kind=="deliver" and state.portId==q.portId and (state.cargo[q.goodId] or 0)>0 and progress<q.amount,
 				ending=q.loreText or q.result or q.summary,fee=companion.fee}
+		end
+		for id, path in D.Quests.CompanionExpeditions do
+			local c = D.Specialties.CompanionById[id]
+			local joined = table.find(state.companions,id)~=nil
+			local completed = state.quests.done[path.final]==true
+			local reason = S.Perk.recruitBlock(state,c)
+			view.companionStories[id]={name=c.name,region=path.region,expanded=true,home=path.home,
+				joined=joined,done=completed,atHome=state.portId==path.home,
+				canRecruit=not joined and completed and reason==nil,recruitBlock=reason}
 		end
 		view.scholarStories={}
 		for _, arc in D.Quests.CardAcquisition.ScholarStories do

@@ -55,7 +55,7 @@ return function(D, S)
 		if not a then
 			return 0
 		end
-		if D.Quests.CardAcquisition.CompanionJoinByQuest[quest.id] and quest.exploreSite then return a.delivered or 0 end
+		if quest.expandedCompanionId or (D.Quests.CardAcquisition.CompanionJoinByQuest[quest.id] and quest.exploreSite) then return a.delivered or 0 end
 		if quest.cardAcquisitionRegion then
 			local rules = D.Quests.CardAcquisition
 			local route = rules.ByQuest[quest.id]
@@ -254,6 +254,15 @@ return function(D, S)
 
 	-- 동료 전용 퀘스트는 호감도가 모자라면 아직 보이지 않는다
 	local function visible(state, quest)
+		if quest.expandedCompanionId then
+			local expedition = D.Quests.CompanionExpeditions[quest.expandedCompanionId]
+			local companion = D.Specialties.CompanionById[quest.expandedCompanionId]
+			if not expedition or not companion then return false,"이 동료의 현장 기록을 준비하고 있어요" end
+			local year = S.State.year(state)
+			if not D.PortEras.isOpen(quest.portId,year) then return false,string.format("%d년부터 열리는 장소예요",D.PortEras.openYear(quest.portId)) end
+			local fame = math.max(1,math.floor(companion.minFame*0.65))
+			if state.fame < fame then return false,string.format("이야기를 만나려면 명성 %d 이상이 필요해요",fame) end
+		end
 		if quest.courtLetter and not state.quests.active[quest.id] and not state.quests.done[quest.id] then
 			return false,"왕궁 서신의 지정 현장에서 첫 행동을 진행해 주세요"
 		end

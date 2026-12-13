@@ -19,6 +19,9 @@ export type Quest = {
 	fieldId: string?, -- kind "field": 이 분야의 도감 카드 수
 	disc: string?, -- kind "understand": 이 학문(astronomy/physics/chemistry/art)에서 이해한 지식 수 (없으면 전체)
 	cardId: string?, -- kind "understand_card": 이 지식을 이해해야 달성
+	expandedCompanionId: string?, -- exact local evidence in a pre-recruit chapter
+	expandedCompanionRegion: string?,
+	expandedCompanionStage: number?,
 	companionId: string?, -- 이 동료와 호감도가 minAffinity 이상일 때만 나타난다
 	nation: string?, -- 이 시작 국가로 시작한 플레이어에게만 보인다 (서막 메인 퀘스트)
 	minAffinity: number?,
@@ -845,6 +848,57 @@ end
 
 -- [대륙 카드 획득] 일반 퀘스트·서막 자동 지급에 섞지 않는 현지 도전.
 local CardAcquisition = require(script.Parent.CardAcquisition) :: any
+local CompatSp = require(script.Parent.Specialties) :: any
+local ExpeditionPorts = require(script.Parent.Ports) :: any
+local ExpeditionCards = require(script.Parent.KnowledgeCards) :: any
+local ExpeditionSites = require(script.Parent.Sites) :: any
+local CompanionExpeditions: { [string]: any } = {}
+local function registerCompanionExpeditions()
+	local sites: { [string]: any } = {}
+	local ids: { [string]: boolean } = {}
+	for _, site in ExpeditionSites.Sites do sites[site.id] = site end
+	for _, original in Quests do ids[original.id] = true end
+	for _, member in CompatSp.Companions do
+		local row = CompatSp.CompanionExpansionById[member.id]
+		local home = row and ExpeditionPorts.Ports[row.homePort]
+		if not home then continue end
+		local region = CompatSp.companionRegion(home.country)
+		if region == "unassigned" then continue end
+		local valid, pending, seenEvidence = true, {} :: {Quest}, {} :: {[string]:boolean}
+		local previous: string? = nil
+		local joinAfter=CompatSp.CompanionExpansionRecruitChapter[row.id]
+		local foundJoin=false
+		for idx, chapter in row.chapters do
+			local site = sites[chapter.site]
+			local card = ExpeditionCards.ById[chapter.card]
+			local port = site and ExpeditionPorts.Ports[site.portId]
+			local key = (chapter.site or "") .. ":" .. (chapter.card or "")
+			if not (type(chapter.id)=="string" and string.match(chapter.id,"^q_"..row.id.."_[%w_]+$")
+				and type(chapter.story)=="string" and chapter.story~="" and type(chapter.consequence)=="string" and chapter.consequence~=""
+				and not ids[chapter.id] and not seenEvidence[key] and not seenEvidence[chapter.id] and port and card and table.find(site.pool, chapter.card)
+				and CompatSp.companionRegion(port.country)==region and (idx~=1 or port.id==home.id)) then
+				valid=false
+				break
+			end
+			seenEvidence[key],seenEvidence[chapter.id] = true,true
+			foundJoin = foundJoin or chapter.id==joinAfter
+			table.insert(pending, {
+				id=chapter.id, name=chapter.name, summary=site.name.." · "..card.name, kind="discover_card",
+				portId=port.id, exploreSite=site.id, cardId=chapter.card, after=previous, amount=1,
+				difficulty=if row.rank=="legendary" then 5 elseif row.rank=="hero" then 4 elseif row.rank=="rare" then 3 elseif row.rank=="advanced" then 2 else 1,
+				strand="companion", speaker=row.name, story=chapter.story, result=chapter.consequence,
+				expandedCompanionId=row.id, expandedCompanionRegion=region, expandedCompanionStage=idx,
+				rewardCoins=0, rewardFame=0, rewardXp=0,
+			})
+			previous=chapter.id
+		end
+		if valid and previous and foundJoin then
+			for _, chapter in pending do ids[chapter.id] = true; table.insert(Quests, chapter) end
+			CompanionExpeditions[row.id] = { home=home.id, region=region, steps=pending, first=pending[1].id, final=joinAfter }
+		end
+	end
+end
+registerCompanionExpeditions()
 for _, arc in CardAcquisition.CompanionStories do
 	local join=arc.join
 	table.insert(Quests,{
@@ -1224,6 +1278,7 @@ return {
 	Quests = Quests,
 	ById = ById,
 	CardAcquisition = CardAcquisition,
+	CompanionExpeditions = CompanionExpeditions,
 	Grade = Grade,
 	Story = Story,
 	NextOf = NEXT_OF, -- 기존 단일 후속 참조 호환

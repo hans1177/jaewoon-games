@@ -300,7 +300,9 @@ local function pathBlock(list: any, row: any, view: any, ctx: any, accent: any, 
 end
 
 local function discoveryPath(list: any, story: any, view: any, ctx: any, accent: any, picker: any, region: string, compact: boolean)
-	local strip=block(list,"ExistingFieldStory_"..story.key,UDim2.new(),UDim2.new(1,-5,0,237),PANEL)
+	local expanded=story.expandedCompanionId and view.companionStories and view.companionStories[story.expandedCompanionId]
+	local joinPrompt=expanded and expanded.done and not expanded.joined
+	local strip=block(list,"ExistingFieldStory_"..story.key,UDim2.new(),UDim2.new(1,-5,0,if joinPrompt then 293 else 237),PANEL)
 	strip.LayoutOrder=-5; round(strip,8)
 	local map=block(strip,"DiscoveryActivities",UDim2.fromOffset(3,3),if compact then UDim2.new(1,-6,0,129) else UDim2.new(0.73,-6,0,129),BACK)
 	round(map,6)
@@ -403,6 +405,7 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 		end
 		local fieldId=if mission.firstClue then clue.siteId else q.exploreSite
 		local expected=fieldId and ctx.site(fieldId,q.id) or ctx.localDiscovery()
+		if q.expandedCompanionId then expected=ctx.Quests.CardAcquisition.companionExpeditionSite(expected,q) end
 		local port=q.portId and ctx.Ports.Ports[q.portId]
 		local here=view.player and view.player.portId
 		local id=if mission.firstClue then clue.cardId else q.cardId
@@ -415,6 +418,10 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 			else (if story.first then story.teaser else q.story or story.teaser or q.name)
 		reward.Text=if states[i]=="done" and def then def.name
 			elseif expected then expected.name elseif port then port.name else q.name
+		if expanded and ready and i>ready then
+			details.Text="앞 장을 마치면 다음 기록이 열려요."
+			reward.Text=""
+		end
 		if def and states[i]=="done" then
 			displayedReward=button(strip,"ReadExactKnowledgeReward","백과 자세히",UDim2.new(1,-135,0,184),UDim2.fromOffset(126,44),accent,function()
 				ctx.onReward(id,false)
@@ -449,12 +456,26 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 		local badge=label(node,if states[i]=="done" then "✓" elseif i==ready then "•" else "–",UDim2.new(1,-13,1,-13),UDim2.fromOffset(15,15),11,true)
 		badge.TextXAlignment,badge.BackgroundTransparency,badge.BackgroundColor3=Enum.TextXAlignment.Center,0,BACK
 		round(badge,7)
-		local caption=label(map,if mission.firstClue then "첫 발견" else mission.q.name,UDim2.new((i-1)*dx,2,0,108),UDim2.new(dx,-4,0,18),12,true)
+		local caption=label(map,if mission.firstClue then "첫 발견" elseif expanded and ready and i>ready then "다음 장" else mission.q.name,UDim2.new((i-1)*dx,2,0,108),UDim2.new(dx,-4,0,18),12,true)
 		caption.TextXAlignment=Enum.TextXAlignment.Center
 	end
 	buttonAction=button(strip,"ExploreExistingQuest","",UDim2.new(1,-135,0,184),UDim2.fromOffset(126,44),accent,function()
 		if doAction then doAction() end
 	end)
+	if joinPrompt then
+		local home=ctx.Ports.Ports[expanded.home]
+		local note=if expanded.canRecruit then expanded.name.."의 이야기를 끝냈어요." else expanded.recruitBlock or "조우한 마을에서 영입을 이어가세요."
+		label(strip,note,UDim2.fromOffset(8,236),UDim2.new(1,-142,0,46),14,false,PALE)
+		if expanded.canRecruit then
+			button(strip,"CompanionExpeditionRecruit","동료 영입",UDim2.new(1,-135,0,236),UDim2.fromOffset(126,44),accent,function()
+				ctx.onCompanionRecruit(story.expandedCompanionId)
+			end)
+		elseif home and not expanded.atHome then
+			button(strip,"CompanionExpeditionReturn",home.name.." 방향",UDim2.new(1,-135,0,236),UDim2.fromOffset(126,44),accent,function()
+				ctx.onNavigate(expanded.home,region,count,nil)
+			end)
+		end
+	end
 	local exact=if ctx.exactLink and ctx.initialQuest then indexes[ctx.initialQuest] else nil
 	pick(exact or ready or math.clamp(tonumber(ctx.initialNode) or count,1,count))
 end
