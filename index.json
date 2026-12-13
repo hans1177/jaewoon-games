@@ -58,6 +58,33 @@
       "path": "runs/49086071087"
     },
     {
+      "runId": "49089823046",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-13T09:00:37.574Z",
+      "sourceRevision": "d67185dde39b3dc4bc77f1783167685592d4c4c7",
+      "captureArtifact": {
+        "name": "studio-frames-49089823046",
+        "retentionDays": 1,
+        "runId": "49089823046"
+      },
+      "result": "FAIL",
+      "frames": 12,
+      "changedFrames": 9,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 54,
+        "plannedClicks": 14,
+        "successfulClicks": 6,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 12,
+        "abortedEarly": true
+      },
+      "path": "runs/49089823046"
+    },
+    {
       "runId": "49088575798",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -191,33 +218,6 @@
         "abortedEarly": true
       },
       "path": "runs/49085842061"
-    },
-    {
-      "runId": "49082537862",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-13T07:38:31.250Z",
-      "sourceRevision": "d8eb6fc62af9d5e2e426daf81c3f058ab7f227c5",
-      "captureArtifact": {
-        "name": "studio-frames-49082537862",
-        "retentionDays": 1,
-        "runId": "49082537862"
-      },
-      "result": "FAIL",
-      "frames": 1,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 7,
-        "plannedClicks": 15,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 1,
-        "abortedEarly": true
-      },
-      "path": "runs/49082537862"
     },
     {
       "runId": "49074680470",
