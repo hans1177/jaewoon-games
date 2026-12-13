@@ -2372,69 +2372,130 @@ jobs:
             $officialFailed = 0
             $officialDeadline = (Get-Date).AddMinutes($(if ($backupOnly) { 25 } else { 5 }))
             $officialFolder = Join-Path $destinationRoot 'official-originals'
+            # 동일 Windows 로그인 세션의 런스페이스를 사용한다. N: 연결과 기존 단일 러너 직렬화는 유지.
+            # 입고 전용은 최대 4개 파일을 병렬 다운로드·저장하고, 일반 촬영의 시간 예산과 순차 백업은 보존한다.
+            $parallelism = if ($backupOnly) { 4 } else { 1 }
+            $officialWorker = {
+              param($source, $folder, $deadline, $tempRoot)
+              $ErrorActionPreference = 'Stop'
+              $name = [IO.Path]::GetFileName($source.path)
+              $target = Join-Path $folder $name
+              $url = 'https://prod.docsiteassets.roblox.com/assets/' + $source.path
+              $expected = $source.sha256
+              $temporary = $null
+              $pending = $null
+              try {
+                if (Test-Path -LiteralPath $target -PathType Leaf) {
+                  if ((Get-Item -LiteralPath $target).Length -ne $source.bytes -or
+                      (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
+                    throw 'MYBOX_OFFICIAL_EXISTING_HASH_MISMATCH'
+                  }
+                  $status = 'existing'
+                } else {
+                  if ((Get-Date) -gt $deadline) {
+                    return [pscustomobject]@{ Name = $name; Status = 'deferred'; Error = 'DEADLINE' }
+                  }
+                  if (([IO.DriveInfo]::new('N:\')).AvailableFreeSpace -lt (2GB + $source.bytes) -or
+                      ([IO.DriveInfo]::new('C:\')).AvailableFreeSpace -lt (1GB + $source.bytes) -or
+                      ([IO.DriveInfo]::new([IO.Path]::GetPathRoot($tempRoot))).AvailableFreeSpace -lt (1GB + $source.bytes)) {
+                    throw 'MYBOX_OFFICIAL_SPACE_LOW'
+                  }
+                  $temporary = Join-Path $tempRoot ('mare-official-' + [guid]::NewGuid().ToString('N') + '.tmp')
+                  # 기존 공식 HTTPS 호스트와 동일한 해시·크기 조건만 허용한다. 압축 해제·실행 금지.
+                  $timeout = [int][Math]::Max(1,[Math]::Min(90,($deadline - (Get-Date)).TotalSeconds))
+                  Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $temporary -MaximumRedirection 0 -TimeoutSec $timeout -ErrorAction Stop | Out-Null
+                  if ((Get-Item -LiteralPath $temporary).Length -ne $source.bytes -or
+                      (Get-FileHash -LiteralPath $temporary -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
+                    throw 'MYBOX_OFFICIAL_SOURCE_HASH_MISMATCH'
+                  }
+                  $pending = $target + '.upload-' + [guid]::NewGuid().ToString('N')
+                  Copy-Item -LiteralPath $temporary -Destination $pending -ErrorAction Stop
+                  if ((Get-Item -LiteralPath $pending).Length -ne $source.bytes -or
+                      (Get-FileHash -LiteralPath $pending -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
+                    throw 'MYBOX_OFFICIAL_TRANSFER_HASH_MISMATCH'
+                  }
+                  Move-Item -LiteralPath $pending -Destination $target -ErrorAction Stop
+                  if ((Get-Item -LiteralPath $target).Length -ne $source.bytes -or
+                      (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
+                    throw 'MYBOX_OFFICIAL_FINAL_HASH_MISMATCH'
+                  }
+                  $status = 'copied'
+                }
+                $receipt = @{ source = $url; author = 'Roblox Corporation'; sha256 = $expected; bytes = $source.bytes;
+                  sourceStatus = 'OFFICIAL_SOURCE_ARCHIVE_ONLY'; registrationStatus = 'NOT_APPROVED_BY_BACKUP';
+                  cloudSync = 'UNVERIFIED' } | ConvertTo-Json
+                $receiptPath = $target + '.source.json'
+                if (-not (Test-Path -LiteralPath $receiptPath)) {
+                  [IO.File]::WriteAllText($receiptPath,$receipt)
+                }
+                return [pscustomobject]@{ Name = $name; Status = $status; Error = '' }
+              } catch {
+                return [pscustomobject]@{ Name = $name; Status = 'failed'; Error = "$($_.Exception.GetType().Name):$($_.Exception.Message)" }
+              } finally {
+                if ($temporary) { Remove-Item -LiteralPath $temporary -Force -ErrorAction SilentlyContinue }
+                if ($pending) { Remove-Item -LiteralPath $pending -Force -ErrorAction SilentlyContinue }
+              }
+            }
+            $pool = $null
             try {
               New-Item -ItemType Directory -Path $officialFolder -Force -ErrorAction Stop | Out-Null
-              foreach ($source in $officialSources) {
-                $name = [IO.Path]::GetFileName($source.path)
-                $target = Join-Path $officialFolder $name
-                $url = 'https://prod.docsiteassets.roblox.com/assets/' + $source.path
-                $expected = $source.sha256
-                $temporary = $null
-                $pending = $null
-                try {
-                  if (Test-Path -LiteralPath $target -PathType Leaf) {
-                    if ((Get-Item -LiteralPath $target).Length -ne $source.bytes -or
-                        (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
-                      throw 'MYBOX_OFFICIAL_EXISTING_HASH_MISMATCH'
-                    }
-                    $officialExisting++
-                  } else {
-                    if ((Get-Date) -gt $officialDeadline) { continue }
-                    # 가상 N:과 시스템 캐시 및 실제 임시 디스크에 충분한 여유가 있을 때만 수신한다.
-                    if (([IO.DriveInfo]::new('N:\')).AvailableFreeSpace -lt (2GB + $source.bytes) -or
-                        ([IO.DriveInfo]::new('C:\')).AvailableFreeSpace -lt (1GB + $source.bytes) -or
-                        ([IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:RUNNER_TEMP))).AvailableFreeSpace -lt (1GB + $source.bytes)) {
-                      throw 'MYBOX_OFFICIAL_SPACE_LOW'
-                    }
-                    $temporary = Join-Path $env:RUNNER_TEMP ('mare-official-' + [guid]::NewGuid().ToString('N') + '.tmp')
-                    # 지정된 공식 HTTPS 호스트만 사용한다. 파일을 실행하거나 압축 해제하지 않는다.
-                    $timeout = [int][Math]::Max(1,[Math]::Min(90,($officialDeadline - (Get-Date)).TotalSeconds))
-                    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $temporary -MaximumRedirection 0 -TimeoutSec $timeout -ErrorAction Stop
-                    if ((Get-Item -LiteralPath $temporary).Length -ne $source.bytes -or
-                        (Get-FileHash -LiteralPath $temporary -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
-                      throw 'MYBOX_OFFICIAL_SOURCE_HASH_MISMATCH'
-                    }
-                    $pending = $target + '.upload-' + [guid]::NewGuid().ToString('N')
-                    Copy-Item -LiteralPath $temporary -Destination $pending -ErrorAction Stop
-                    if ((Get-Item -LiteralPath $pending).Length -ne $source.bytes -or
-                        (Get-FileHash -LiteralPath $pending -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
-                      throw 'MYBOX_OFFICIAL_TRANSFER_HASH_MISMATCH'
-                    }
-                    Move-Item -LiteralPath $pending -Destination $target -ErrorAction Stop
-                    if ((Get-Item -LiteralPath $target).Length -ne $source.bytes -or
-                        (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
-                      throw 'MYBOX_OFFICIAL_FINAL_HASH_MISMATCH'
-                    }
-                    $officialCopied++
+              $pool = [runspacefactory]::CreateRunspacePool(1, $parallelism)
+              $pool.Open()
+              Write-Host "MYBOX_OFFICIAL_PARALLELISM=$parallelism"
+              $offset = 0
+              while ($offset -lt $officialSources.Count) {
+                $count = [Math]::Min($parallelism, $officialSources.Count - $offset)
+                # 병렬 합산 예약 용량이 부족하면 동시 처리 수를 줄인다. 기존 파일은 예약 용량에서 제외한다.
+                while ($count -gt 1) {
+                  $reserved = [long]0
+                  foreach ($source in $officialSources[$offset..($offset+$count-1)]) {
+                    $candidate = Join-Path $officialFolder ([IO.Path]::GetFileName($source.path))
+                    if (-not (Test-Path -LiteralPath $candidate -PathType Leaf)) { $reserved += [long]$source.bytes }
                   }
-                  $receipt = @{ source = $url; author = 'Roblox Corporation'; sha256 = $expected; bytes = $source.bytes;
-                    sourceStatus = 'OFFICIAL_SOURCE_ARCHIVE_ONLY'; registrationStatus = 'NOT_APPROVED_BY_BACKUP';
-                    cloudSync = 'UNVERIFIED' } | ConvertTo-Json
-                  $receiptPath = $target + '.source.json'
-                  if (-not (Test-Path -LiteralPath $receiptPath)) {
-                    [IO.File]::WriteAllText($receiptPath,$receipt)
-                  }
-                  Write-Host "MYBOX_OFFICIAL_LOCAL_HASH_VERIFIED=$name"
-                } catch {
-                  $officialFailed++
-                  Write-Warning "MYBOX_OFFICIAL_ITEM_FAILED=${name}:$($_.Exception.GetType().Name):$($_.Exception.Message)"
-                } finally {
-                  if ($temporary) { Remove-Item -LiteralPath $temporary -Force -ErrorAction SilentlyContinue }
-                  if ($pending) { Remove-Item -LiteralPath $pending -Force -ErrorAction SilentlyContinue }
+                  if (([IO.DriveInfo]::new('N:\')).AvailableFreeSpace -ge (2GB + $reserved) -and
+                      ([IO.DriveInfo]::new('C:\')).AvailableFreeSpace -ge (1GB + $reserved) -and
+                      ([IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:RUNNER_TEMP))).AvailableFreeSpace -ge (1GB + $reserved)) { break }
+                  $count--
                 }
+                $active = @()
+                try {
+                  foreach ($source in $officialSources[$offset..($offset+$count-1)]) {
+                    $ps = [powershell]::Create()
+                    try {
+                      $ps.RunspacePool = $pool
+                      [void]$ps.AddScript($officialWorker.ToString()).AddArgument($source).AddArgument($officialFolder).AddArgument($officialDeadline).AddArgument($env:RUNNER_TEMP)
+                      $handle = $ps.BeginInvoke()
+                      $active += [pscustomobject]@{ PS = $ps; Handle = $handle; Name = [IO.Path]::GetFileName($source.path) }
+                    } catch {
+                      $ps.Dispose()
+                      $officialFailed++
+                      Write-Warning "MYBOX_OFFICIAL_ITEM_FAILED=$($source.path):$($_.Exception.Message)"
+                    }
+                  }
+                  foreach ($task in $active) {
+                    try {
+                      $result = @($task.PS.EndInvoke($task.Handle))
+                      if ($task.PS.HadErrors -or $result.Count -ne 1) { throw 'MYBOX_OFFICIAL_WORKER_RESULT_INVALID' }
+                      switch ($result[0].Status) {
+                        'copied' { $officialCopied++; Write-Host "MYBOX_OFFICIAL_LOCAL_HASH_VERIFIED=$($task.Name)" }
+                        'existing' { $officialExisting++; Write-Host "MYBOX_OFFICIAL_LOCAL_HASH_VERIFIED=$($task.Name)" }
+                        'deferred' { Write-Warning "MYBOX_OFFICIAL_DEFERRED=$($task.Name):DEADLINE" }
+                        default { $officialFailed++; Write-Warning "MYBOX_OFFICIAL_ITEM_FAILED=$($task.Name):$($result[0].Error)" }
+                      }
+                    } catch {
+                      $officialFailed++
+                      Write-Warning "MYBOX_OFFICIAL_ITEM_FAILED=$($task.Name):$($_.Exception.Message)"
+                    }
+                  }
+                } finally {
+                  foreach ($task in $active) { $task.PS.Dispose() }
+                }
+                $offset += $count
               }
             } catch {
               Write-Warning "MYBOX_OFFICIAL_BACKUP_UNVERIFIED=$($_.Exception.GetType().Name)"
+            } finally {
+              if ($pool) { $pool.Dispose() }
             }
             Write-Host "MYBOX_OFFICIAL_COPIED=$officialCopied EXISTING=$officialExisting FAILED=$officialFailed TOTAL=$($officialSources.Count) CLOUD_UNVERIFIED"
             if ($backupOnly) {
