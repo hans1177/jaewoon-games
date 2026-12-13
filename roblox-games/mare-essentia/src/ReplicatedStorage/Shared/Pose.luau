@@ -3378,11 +3378,18 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local function removeSupersededAccessory(candidate)
 		if not (candidate and AssetIds["People/" .. candidate[1]]) then return end
 		local selectedSlot = "R15Asset_" .. candidate[1] .. "_" .. candidate[2]
-		if not residentWearableReady(model:FindFirstChild(selectedSlot)) then return end
+		local selected = model:FindFirstChild(selectedSlot)
+		if not residentWearableReady(selected) then return end
+		local function coversHead(item)
+			return item:GetAttribute("ResidentRegionalHeadwear") == true
+				or item.Name == "R15Asset_acc_feather_hat_Head" or item.Name == "R15Asset_acc_sailor_headband_Head"
+				or item.Name == "R15Asset_cc0_crown_Head" or item.Name == "R15Asset_cc0_crown_ornate_Head"
+		end
 		for _, worn in model:GetChildren() do
 			local bone = string.match(worn.Name, "^R15Asset_acc_.+_(%w+)$")
 				or string.match(worn.Name, "^R15Asset_cc0_.+_(%w+)$")
 			if (worn:IsA("Model") or worn:IsA("Accessory")) and worn.Name ~= selectedSlot and bone == candidate[2]
+				and (bone ~= "Head" or coversHead(worn) == coversHead(selected))
 				and not (UserInputService.TouchEnabled and detailLimit == 3 and string.sub(worn.Name, 1, 13) == "R15Asset_cc0_") then
 				worn:Destroy()
 				merged += 1
@@ -3474,10 +3481,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if crownVisible then break end
 		end
 		local registeredCover = crownVisible or regionalVisible or featherVisible
+		local headbandVisible = residentWearableReady(model:FindFirstChild("R15Asset_acc_sailor_headband_Head"))
 		local backupCover = false
 		for _, piece in model:GetChildren() do
 			if piece:IsA("BasePart") and piece.Name == "Hat" then
-				piece.Transparency = if registeredCover or suppressHeadwear then 1 else 0
+				piece.Transparency = if registeredCover or headbandVisible or suppressHeadwear then 1 else 0
 				backupCover = backupCover or piece.Transparency < 0.95
 			end
 		end
