@@ -903,13 +903,51 @@ local function portResidents(f)
 	return roster
 end
 
+
+local function portTownSource(rs, key)
+	local town = rs:FindFirstChild("MareAssets")
+	town = town and town:FindFirstChild("Town")
+	local name = key and (key:match("^Town/(.+)$") or key)
+	local model = name and town and town:FindFirstChild(name)
+	return model and model:FindFirstChildWhichIsA("BasePart",true) ~= nil or false
+end
+
+-- Poll the exact open-port registered targets, never all game assets. Still report "pending" honestly on a slow runner.
+function C.portReadiness(id, result)
+	local f = portScope(id)
+	assert(result.folder == f, "PORT_READINESS_SCENE_MISMATCH")
+	local rs = game:GetService("ReplicatedStorage")
+	local ids = require(rs.Shared.AssetIds)
+	local expected = {}
+	for attr, key in f:GetAttributes() do
+		if attr:sub(1,25) == "CityPortExpectedFacility_" and type(key) == "string" and ids["Town/"..key]
+			and f:GetAttribute("CityPortFacilityEraMismatch_"..(attr:sub(26))) == nil then expected[key]=true end
+	end
+	local landmark = f:GetAttribute("CityPortMissingLandmark")
+	if type(landmark) == "string" and ids["Town/"..landmark] then expected[landmark]=true end
+	local count, loaded = 0, 0
+	for _ in expected do count += 1 end
+	local deadline = os.clock()+6
+	repeat
+		loaded = 0
+		for key in expected do if portTownSource(rs,key) then loaded += 1 end end
+		if loaded == count or rs:GetAttribute("MareAssetsSettled") == true or os.clock() >= deadline then break end
+		task.wait(0.28)
+		assert(portScope(id)==f,"PORT_READINESS_SCENE_CHANGED")
+	until false
+	-- Use the same active-scene refresh as Game.client; re-apply only genuinely loaded templates once.
+	if loaded > 0 and result.controls and result.controls.refreshFacilities then result.controls.refreshFacilities(nil) end
+	return ("PORT_TEMPLATES port=%s registeredTargets=%d replicatedWithGeometry=%d"):format(id,count,loaded)
+end
+
 function C.portInventory(id, level, scenario)
 	local f = portScope(id)
 	local rs = game:GetService("ReplicatedStorage")
 	local F = require(rs.Shared.Facilities)
 	local p = assert(require(rs.Shared.Ports).Ports[id], "PORT_CENSUS_UNKNOWN_PORT")
 	local ids = require(rs.Shared.AssetIds)
-	local towns, prompts, nearBodies, residentStatus = {}, {}, {}, {}
+	local towns, prompts, nearBodies, residentStatus, placedKeys = {}, {}, {}, {}, {}
+	local settled = rs:GetAttribute("MareAssetsSettled") == true
 	local features = {roof=0, window=0, door=0, surface=0, colorMap=0, colorMapRestricted=0, materialVariant=0}
 	local function feature(n, key)
 		return n:find(key, 1, true) ~= nil
@@ -940,6 +978,10 @@ function C.portInventory(id, level, scenario)
 		end
 	end
 	for _, obj in f:GetDescendants() do
+		if obj:IsA("Model") then
+			local placedKey = obj:GetAttribute("PortPlacedAssetKey")
+			if type(placedKey) == "string" and ids[placedKey] and hasExterior(obj) then placedKeys[placedKey] = true end
+		end
 		if obj:IsA("ProximityPrompt") and obj.Enabled then
 			prompts[obj.ObjectText] = true
 		elseif renderablePart(obj) then
@@ -967,13 +1009,15 @@ function C.portInventory(id, level, scenario)
 		end
 	end
 	local exteriorRows = {}
-	local open, seen, originalSeen, review = 0, 0, 0, 0
+	local open, seen, originalSeen, review, pending = 0, 0, 0, 0, 0
 	for _, slot in expected do
 		local key, title, enabled = table.unpack(slot)
 		local prefix = "CityPort"
 		local want = f:GetAttribute(prefix .. "ExpectedFacility_" .. key)
 		local applied = f:GetAttribute(prefix .. "AppliedFacility_" .. key)
 		local eraHold = f:GetAttribute(prefix .. "FacilityEraMismatch_" .. key)
+		local registered = type(want) == "string" and ids["Town/"..want] ~= nil
+		local template = registered and portTownSource(rs,want)
 		local body = false
 		if enabled then
 			open += 1
@@ -1006,19 +1050,22 @@ function C.portInventory(id, level, scenario)
 		elseif key == "palace" then
 			local palace = f:FindFirstChild("RoyalPalace")
 			applied = palace and palace:GetAttribute("RoyalOriginalAsset")
-			status = if applied then "original" else "existing_fallback"
+			status = if applied and placedKeys[applied] then "original" elseif applied then "template_loaded_not_placed" else "existing_fallback"
 		elseif eraHold then status = "era_excluded"
-		elseif want and applied == want then status = "original"
-		elseif applied then status = "older_original"
-		elseif want and ids["Town/" .. want] then status = "registered_not_rendered"
+		elseif want and applied == want and placedKeys["Town/"..want] then status = "original"
+		elseif applied and placedKeys["Town/"..applied] then status = "older_original"
+		elseif template then status = "template_loaded_not_placed"
+		elseif registered then status = if settled then "registered_not_replicated" else "registered_pending"
 		elseif want then status = "unregistered_original"
 		else status = "existing_fallback" end
 		if enabled and entry and body then seen += 1 end
 		if status == "original" then originalSeen += 1 end
+		if enabled and not eraHold and registered and not template and not settled then pending += 1 end
 		if status ~= "original" and status ~= "locked" and status ~= "existing_fallback" and status ~= "era_excluded" then
 			review += 1
 		end
-		table.insert(exteriorRows, {key, status, want or "", applied or ""})
+		table.insert(exteriorRows, {key, status, want or "", applied or "", registered, template==true,
+			applied and placedKeys[if applied:sub(1,5)=="Town/" then applied else "Town/"..applied] == true or false})
 	end
 	local residents = portResidents(f)
 	local required, visible, lod, bootPairs, hair, withoutSlots, missingSlots = 0, 0, 0, 0, 0, 0, 0
@@ -1037,8 +1084,7 @@ function C.portInventory(id, level, scenario)
 		if m:GetAttribute("NpcVisibleBootPair") then bootPairs += 1 end
 		if m:GetAttribute("NpcVisibleHairMesh") then hair += 1 end
 	end
-	local settled = rs:GetAttribute("MareAssetsSettled") == true
-	local status = if not settled then "ASSETS_PENDING"
+	local status = if pending > 0 then "PORT_TEMPLATES_PENDING"
 		elseif #residents == 0 or townTotal == 0 or emptyTown > 0 or review > 0 or missingSlots > 0 then "NEEDS_REVIEW"
 		else "OBSERVED"
 	return ("PORT_INVENTORY %s %s residents=%d outfit=%d/%d lodHidden=%d missing=%d unlisted=%d hair=%d boots=%d exterior=%d/%d originals=%d review=%d buildings=%d empty=%d\n"):format(
@@ -1046,7 +1092,8 @@ function C.portInventory(id, level, scenario)
 		seen, open, originalSeen, review, townTotal, emptyTown)
 		.. game:GetService("HttpService"):JSONEncode({facilities=exteriorRows, buildings=towns, outfitMissing=residentStatus,
 			landmark=f:GetAttribute("CityPortAppliedLandmarkStage") or "", missingLandmark=f:GetAttribute("CityPortMissingLandmark") or "",
-			culture=f:GetAttribute("CityPortVisualCulture"), wallRGB=tostring(f:GetAttribute("CityPortWallRGB")),
+			facilityColumns={"slot","result","expectedKey","appliedKey","registered","replicatedTemplate","actuallyPlaced"},
+			loaderSettled=settled, culturalHardwareNeedsVisualReview=true, culture=f:GetAttribute("CityPortVisualCulture"), wallRGB=tostring(f:GetAttribute("CityPortWallRGB")),
 			roofRGB=tostring(f:GetAttribute("CityPortRoofRGB")), namedFeatures=features, fusedMeshFeatures="VISUAL_REVIEW_ONLY"})
 end
 
