@@ -1,0 +1,895 @@
+{
+  "schema": "mare-companion-original-hold-v1",
+  "scope": "29 individual mainland portraits from the 37-new-companions request; Oceania handled separately",
+  "date": "2026-12-13",
+  "stage": "HOLD_DO_NOT_INGEST",
+  "roi": "No Roblox registration, asset number, runtime link or live visual claim. Source art is outside assets/inbox intentionally.",
+  "generation": {
+    "tool": "OpenAI ImageGen",
+    "method": "One independently generated standalone bust per fictional adult. No sheet extraction, third-party reproduction, legacy artwork or old Roblox IDs.",
+    "authoringDirection": "A character's appearance does not fix a profession. Culturally and historically inspired everyday local cloth and individualized face, age, expression and silhouette only. No job props, uniforms or insignia."
+  },
+  "preparation": {
+    "method": "Non-destructive center crop using the full source height, reduced once with area resampling. Entire originals retained separately and unchanged. No enlargement, padding, color grading or palette quantization.",
+    "width": 512,
+    "height": 672,
+    "png": "8 bits per channel, 24-bit truecolour RGB tagged sRGB",
+    "rights": "New project-generated production art; intake provenance sidecar and lawful use/permission checks not asserted yet."
+  },
+  "visualReview": {
+    "status": "internal contact sheet review only; not gameplay observation",
+    "observations": "The 29 faces are distinct, period-styled, and communicate no locked job. Source/binary SHA-256 and unique PNG blobs checked. All candidates remain held: crowns/hairlines or turban tops are frequently close to frame, and canonical minimum 8% top space and eyes near 38% are not certified. Reframe individual originals to add headroom; do not crop in tighter. Regional accuracy should be cross-checked at final review."
+  },
+  "entries": [
+    {
+      "companionId": "xcrew_ea_ari",
+      "displayName": "한아리",
+      "region": "East Asia",
+      "plannedAssetKey": "Portraits/comp_xcrew_ea_ari",
+      "subject": "Han Ari, Korean woman from Busan in her early adulthood, simple dark teal everyday Joseon jeogori and swept hair, candid face.",
+      "original": {
+        "path": "originals/comp_xcrew_ea_ari.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "99fe954de40cc9801ba1cf52c8eeba9a59165056af9fbfe3800278c13605a227",
+        "gitBlob": "2351a128ca7ab5cf1987488172a6d2bcbb4f05ba"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_ea_ari.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "46b31ea5e2d89d5cb70134f4b5cfb4a78f4828f25b85bd56d651bbfbf0de9b4e",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_ea_mei",
+      "displayName": "린메이",
+      "region": "East Asia",
+      "plannedAssetKey": "Portraits/comp_xcrew_ea_mei",
+      "subject": "Lin Mei, Chinese Guangzhou woman, terracotta-red pleated-collar cotton jacket and hair tucked back, thoughtful, mature square cheekbones.",
+      "original": {
+        "path": "originals/comp_xcrew_ea_mei.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "a5a50ae56344d9468faedb27d3b25bac26d7d248e0ba653727743afa2e31a10a",
+        "gitBlob": "c18826561b2fc8bbc1f2f3563b637336498eea48"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_ea_mei.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "d0163a4e1b0b4c502a9ea647fc06c14bf21147ede28ec77cfa42bf04f179c159",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_ea_sayo",
+      "displayName": "미즈노 사요",
+      "region": "East Asia",
+      "plannedAssetKey": "Portraits/comp_xcrew_ea_sayo",
+      "subject": "Mizuno Sayo, Japanese Nagasaki woman with Edo-period restrained purple grey woven kosode, simply pinned black hair, questioning expression.",
+      "original": {
+        "path": "originals/comp_xcrew_ea_sayo.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "8d54993da684cc090e9a12769138229e8a4eaeb5f4d527048e4b45be5c4c97e4",
+        "gitBlob": "4de8e9d528c835a4a762c1f3022d605a8fb315c9"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_ea_sayo.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "7c72f28021600eeb7b0370f2becfff9d9c9a4c4de13dc95eac855b143bd2740b",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_ea_shuren",
+      "displayName": "천수런",
+      "region": "East Asia",
+      "plannedAssetKey": "Portraits/comp_xcrew_ea_shuren",
+      "subject": "Chen Shuren, Chinese Guangzhou man with restrained green-gray Qing era cotton jacket, prominent nose and watchful eyes.",
+      "original": {
+        "path": "originals/comp_xcrew_ea_shuren.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "9a27546a10a5489424ba0188ab372a12110a96fad1fcdfab5ffecac9092e660b",
+        "gitBlob": "ab627279ad0041fe0c362312d4c5b84eb159ca9a"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_ea_shuren.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "17616354dc4d4572bac8038053e12f974b0b79aeab3bf78866170e007cc4fd1c",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_ea_dabin",
+      "displayName": "서다빈",
+      "region": "East Asia",
+      "plannedAssetKey": "Portraits/comp_xcrew_ea_dabin",
+      "subject": "Seo Dabin, elderly Korean man with dusky indigo everyday Joseon outer robe and tied hair, neatly trimmed gray beard, dignified gentle eyes.",
+      "original": {
+        "path": "originals/comp_xcrew_ea_dabin.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "bae6cc1cb02f6949ae461ea30290158c202b64f70febdd9f55a32532178a2d81",
+        "gitBlob": "e78ea34be0f2975289cae2ba0f4d501db63f48ee"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_ea_dabin.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "7ec228dcd49e86de6dbb72e3f987b6af07128250b82ca6f1ee3f0791a93df03e",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_sa_pavi",
+      "displayName": "파비",
+      "region": "South and Southeast Asia",
+      "plannedAssetKey": "Portraits/comp_xcrew_sa_pavi",
+      "subject": "Pavi, quiet young Calicut Malabar/Tamil woman in unadorned sandstone cotton and dark pulled-back hair.",
+      "original": {
+        "path": "originals/comp_xcrew_sa_pavi.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "4959be7d5f98c102b750e38cbba4f1e925bbe5fbffc7a9e1e200a2d34dd62598",
+        "gitBlob": "7c1938537e052ea97e7488068c536bbc6be801ca"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_sa_pavi.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "8ee07a4ebcd2e4c0c95592b521167596f52673b04428ab79907bbb5a4c915894",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_sa_lien",
+      "displayName": "리엔",
+      "region": "South and Southeast Asia",
+      "plannedAssetKey": "Portraits/comp_xcrew_sa_lien",
+      "subject": "Lien, mature Hoi An Vietnamese woman in muted forest close collar and black tied hair, discerning eyes.",
+      "original": {
+        "path": "originals/comp_xcrew_sa_lien.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "879bba5b519a8381e6442ae5d3ff98e18407d0bd02665fc0705c384bc5a35b8c",
+        "gitBlob": "2ffc48c5b4a161ec21572261cfe288f6164476ee"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_sa_lien.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "44878af40683da39d005f1212fdaeebc0720926173e416ceb41500da906acae6",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_sa_dara",
+      "displayName": "다라",
+      "region": "South and Southeast Asia",
+      "plannedAssetKey": "Portraits/comp_xcrew_sa_dara",
+      "subject": "Dara, young adult Khmer/Siamese man in early Bangkok, simple terracotta wrap and modest hairstyle, open confident expression.",
+      "original": {
+        "path": "originals/comp_xcrew_sa_dara.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "bab503ed9ba5b1299124982942e2d358ff7cf702191f3e513ee6745aaf83cbe2",
+        "gitBlob": "38738c63ca4eff372798a9d5a144548e22bf0190"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_sa_dara.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "4f2872811e69c7daea5fc559e0967219ea6fbd2280871bb1c3c976be212ac106",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_sa_raka",
+      "displayName": "라카",
+      "region": "South and Southeast Asia",
+      "plannedAssetKey": "Portraits/comp_xcrew_sa_raka",
+      "subject": "Raka, Banda islander man, calmly expressive rounded adult face, slate-blue practical cotton layers.",
+      "original": {
+        "path": "originals/comp_xcrew_sa_raka.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "f8e3c080df2e5f0092a41a9b19bd4522b78ac2e29c102a0379ffa7752c07fd5a",
+        "gitBlob": "5a642f5a99dd38e9b0bb99b415cde4a63b501db7"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_sa_raka.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "b818c42b75697fc8b63ab5bdefffe33bdbe7e13a89318d80c6120122fef23c55",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_sa_intan",
+      "displayName": "인탄",
+      "region": "South and Southeast Asia",
+      "plannedAssetKey": "Portraits/comp_xcrew_sa_intan",
+      "subject": "Intan, dignified Malacca Malay woman, restrained deep rust cotton with period shoulder drape, warm but firm gaze.",
+      "original": {
+        "path": "originals/comp_xcrew_sa_intan.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "a743b93ef8c8587e22380f9f43e890e2b85a713fe0668525c4ffaf3f1de46576",
+        "gitBlob": "7b3398e24825d37995a3258b6318a5b6bb41a5c8"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_sa_intan.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "873862f497d8a5048c90963af2c0093691b84a75252cf9f68c4f1c81cbaa4707",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_sa_suri",
+      "displayName": "수리",
+      "region": "South and Southeast Asia",
+      "plannedAssetKey": "Portraits/comp_xcrew_sa_suri",
+      "subject": "Suri, older Javanese woman, elderly alert face, muted locally woven cinnamon/blue wrapping cloth and graying hair.",
+      "original": {
+        "path": "originals/comp_xcrew_sa_suri.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "ea9a66c38aac88861e824487eecc7a1699f64059f8e294929049513f19e7ec24",
+        "gitBlob": "1b897f9ce104b4523159bbe7d3018759e8d105f3"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_sa_suri.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "36c19e744a862d5364421882007039caafd7ec6a940ec8cde8443984f5199e05",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_me_amina",
+      "displayName": "아미나",
+      "region": "Middle East",
+      "plannedAssetKey": "Portraits/comp_xcrew_me_amina",
+      "subject": "Amina, Basra Iraqi woman, adult, loose ice-blue cotton layers and subtle ochre hair covering.",
+      "original": {
+        "path": "originals/comp_xcrew_me_amina.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "d36cb01c656b473f79adfcd2cf0d79c8754c672b119415a04577024d25b10e95",
+        "gitBlob": "9d0d3dad960a08dc086a3ddd901ed0f1ba92e1f4"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_me_amina.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "5dc60d37a0245500c0fcd0c2346eb8161790483d151d3ae792e5da494c37559f",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_me_yusuf",
+      "displayName": "유수프",
+      "region": "Middle East",
+      "plannedAssetKey": "Portraits/comp_xcrew_me_yusuf",
+      "subject": "Yusuf, Muscat Omani man, adult, modest unadorned ivory folded turban and charcoal cotton collar, distinctive narrow brow.",
+      "original": {
+        "path": "originals/comp_xcrew_me_yusuf.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "e3f40226c267a4e2c9ae95a71773388c30714e688beaac66edbf17559d884545",
+        "gitBlob": "717782b04fdb85eaa2af32deb2bbebc696d0e257"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_me_yusuf.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "0975ff01a7455e48f680164eb10b3d821ada5c2506c8249a8eced220b9bb13d9",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_me_maryam",
+      "displayName": "마리암",
+      "region": "Middle East",
+      "plannedAssetKey": "Portraits/comp_xcrew_me_maryam",
+      "subject": "Maryam, Bandar Abbas Persian woman, mature, muted indigo everyday dress, relieved guarded expression and dark loose scarf.",
+      "original": {
+        "path": "originals/comp_xcrew_me_maryam.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "d43eab11741e87d1ceac644a9edbcf054f14c6419769bc1f3fb6f66b0909883b",
+        "gitBlob": "5d19e662c8ec3537ef6faa9344c55955055f5de4"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_me_maryam.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "c7706f16999b563ad55d060db82cd54f341e52cf4297a53772db21e97e935384",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_me_salih",
+      "displayName": "살리흐",
+      "region": "Middle East",
+      "plannedAssetKey": "Portraits/comp_xcrew_me_salih",
+      "subject": "Salih, Aden Yemeni man, adult, unadorned slightly patterned warm cotton layers and short well-kept beard.",
+      "original": {
+        "path": "originals/comp_xcrew_me_salih.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "06a923f6ec85efc56296d3437431abd990f7389ad275657340df429373d5342e",
+        "gitBlob": "fbc27386bcb3d765496199fde45cb70a8c6bb80d"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_me_salih.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "a5a63be5fbf90236776b16c5cfb833c2ec86121026265504e6815fd8a3d511e0",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_me_leila",
+      "displayName": "레일라",
+      "region": "Middle East",
+      "plannedAssetKey": "Portraits/comp_xcrew_me_leila",
+      "subject": "Leila, Istanbul Ottoman woman, adult, understated maroon historical clothes and soft grey headcovering reflecting Ottoman urban period, curious sardonic gaze.",
+      "original": {
+        "path": "originals/comp_xcrew_me_leila.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "95b874c6872c613624688407d8bdc9ab37aaa158d77fe69ba7c9cc188fab7d60",
+        "gitBlob": "b0c4040a9c335daa66d8c225d1d419ed993f8d84"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_me_leila.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "783bcbb6c7be0130bcf69381a76d62ad6a0135aeaa87975cd815b471dd7a34d7",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_me_nasim",
+      "displayName": "나심",
+      "region": "Middle East",
+      "plannedAssetKey": "Portraits/comp_xcrew_me_nasim",
+      "subject": "Nasim, elderly Bandar Abbas Persian man with flowing silver stubble and restrained green-gray Persian fabrics, pursed thoughtful expression.",
+      "original": {
+        "path": "originals/comp_xcrew_me_nasim.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "49b763c0cd7eb810ab58b7117d7f9bed6d208908c229ca89ab3552abb7ffd71b",
+        "gitBlob": "b445fce7c81a8e1a4c4bdfd6e22d366f924606d3"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_me_nasim.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "501841b97eeae9e48f3469ef841fa380136a2a9013da2ddf2370951abf276ec6",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_af_awa",
+      "displayName": "아와",
+      "region": "Africa",
+      "plannedAssetKey": "Portraits/comp_xcrew_af_awa",
+      "subject": "Awa, Dakar Senegalese woman with plain muted indigo cotton cloth and wrapped hair, serious expression.",
+      "original": {
+        "path": "originals/comp_xcrew_af_awa.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "72877f17edafe8698da5c1c7e1a4c5327d4618873c735b7ed15b899bb79d3d63",
+        "gitBlob": "bde1e2ea761dd3d621e3463f76f3a15d8734b082"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_af_awa.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "ec9c8b0d6b7c68de8e49a0cb2ba9c852f3293b463eb9df81545f980f8e6e01f3",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_af_juma",
+      "displayName": "주마",
+      "region": "Africa",
+      "plannedAssetKey": "Portraits/comp_xcrew_af_juma",
+      "subject": "Juma, Kilwa Swahili man with simple pale blue cotton layers, tight-curled hair and an adult thoughtful face.",
+      "original": {
+        "path": "originals/comp_xcrew_af_juma.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "74b9a6a6dbb0a5c2e5464ef21062aff68758401acd014a6b7ec106bc2da6348a",
+        "gitBlob": "bbfbf6629fe734d77d3478da353303472fc06019"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_af_juma.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "9ae75e9a28e44962b798317f86f4deef751acd61077a709045d54b8c257f7fa9",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_af_abena",
+      "displayName": "아베나",
+      "region": "Africa",
+      "plannedAssetKey": "Portraits/comp_xcrew_af_abena",
+      "subject": "Abena, Elmina Akan woman, mature tactful face with strong brow, everyday historic Akan muted russet patterned cotton without royal regalia.",
+      "original": {
+        "path": "originals/comp_xcrew_af_abena.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "708f4043ce1bfc4ca740f36c5773570395ea9658efedd8edfd2bc51eeb6ca7d1",
+        "gitBlob": "d4e57f434ea280900cff8e0dadfe5d5f1b617a99"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_af_abena.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "d8011866d408340a634122f03300fdd494edddff6e07d8e040f8a9c6508ea40b",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_af_hawa",
+      "displayName": "하와",
+      "region": "Africa",
+      "plannedAssetKey": "Portraits/comp_xcrew_af_hawa",
+      "subject": "Hawa, Mombasa Swahili woman in slate-blue period everyday layers and lightly covered hair, determined eyes.",
+      "original": {
+        "path": "originals/comp_xcrew_af_hawa.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "d485b72c39c372e4e12fbdf1cb70d7838a0e5684baaaa2ac100406dad6479a87",
+        "gitBlob": "cad10aee13ae4be53dffc4edbce2738e36012be4"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_af_hawa.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "989fece91c39ebc95f5a14a1e21fb34722becae0b95d1914ed72a0f595dc95dd",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_af_nandi",
+      "displayName": "난디",
+      "region": "Africa",
+      "plannedAssetKey": "Portraits/comp_xcrew_af_nandi",
+      "subject": "Nandi, southern African woman near the Cape, distinct individual, restrained earth-color period clothing and side lit silhouette, wry half smile.",
+      "original": {
+        "path": "originals/comp_xcrew_af_nandi.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "fdd358ff29994ef9b96ecc65f968b04e1d7b4a9a45338e91c0acd26086db633e",
+        "gitBlob": "b0c2f48bf47feb3ee502857a314919a3bda84493"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_af_nandi.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "2e80b52a3ef6b1b868b955d541c30627fb38304ada90119a79a77bd42fc4786a",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_af_binta",
+      "displayName": "빈타",
+      "region": "Africa",
+      "plannedAssetKey": "Portraits/comp_xcrew_af_binta",
+      "subject": "Binta, elderly Dakar Senegalese woman with weathered strong face and understated indigo cotton with maroon foreground edge, warm direct gaze.",
+      "original": {
+        "path": "originals/comp_xcrew_af_binta.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "45a7830c25640a96c64594287258930a18053b2af128889a3407d76bbcf0c4d2",
+        "gitBlob": "0114b8f8ca5d8198fd40e1a66c25175f921a4018"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_af_binta.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "1542b665cf27dfbb49f81bd2abf89641d83b295e8a84fa74fd03c7290bd6240e",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_am_nina",
+      "displayName": "니나",
+      "region": "Americas",
+      "plannedAssetKey": "Portraits/comp_xcrew_am_nina",
+      "subject": "Nina, Indigenous Amazon woman of the Belém region, modest everyday locally woven cloth, tousled dark straight hair, gently suspicious expression.",
+      "original": {
+        "path": "originals/comp_xcrew_am_nina.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "d07955a8caf0ca63dcb6ff070ab0a20777eebce2f7b08a32120657c70abaa24c",
+        "gitBlob": "8e4c5cc13a228cd8ce43dec1bad3fa41d4433d35"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_am_nina.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "fb7b9193a39f6d2490a2091dc04306497a2ada30d50d169b71b5985431f31e23",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_am_mateo",
+      "displayName": "마테오 카날",
+      "region": "Americas",
+      "plannedAssetKey": "Portraits/comp_xcrew_am_mateo",
+      "subject": "Mateo, Veracruz Mexican man, historical unadorned brown cotton layers, dark curly hair, rounded adult face.",
+      "original": {
+        "path": "originals/comp_xcrew_am_mateo.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "cba7e7b988639ffdecc1e2d994125bd32727fb5163ed4dec2a660bceb9438fa4",
+        "gitBlob": "90c6c186f28523e97482fc1d2b730c55cc4e70bb"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_am_mateo.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "a67418a93bec99aecd965dbadbcd7b35cbd53f68731b1c4d74edf7076256d9c1",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_am_yax",
+      "displayName": "얏슈",
+      "region": "Americas",
+      "plannedAssetKey": "Portraits/comp_xcrew_am_yax",
+      "subject": "Yax, Campeche Maya woman, independently dressed in restrained Maya woven cotton textile with muted red accents, quietly defiant sharp eyes.",
+      "original": {
+        "path": "originals/comp_xcrew_am_yax.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "129659a83ac5ea37062d9a83ca392d68afdaf2bcb553f8685845bcd8c7b98425",
+        "gitBlob": "a3fb32346a7c8b0423e2edafbffae79cdd7e2289"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_am_yax.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "03ea39d138625153c7a944caa84aa533f2356c073c8aafe5e9f187e9c7821aa5",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_am_elise",
+      "displayName": "엘리즈",
+      "region": "Americas",
+      "plannedAssetKey": "Portraits/comp_xcrew_am_elise",
+      "subject": "Elise, Québec adult woman settler, unadorned preindustrial linen and layered teal-grey cloth, fair freckled complexion, wary smile.",
+      "original": {
+        "path": "originals/comp_xcrew_am_elise.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "35c10a46bd4a73c61389710ec433a553ddc743f8aff6bf2a08579576aaae3020",
+        "gitBlob": "7b4d46b0192ad318192eb9754501b2b547e75a6a"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_am_elise.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "ce9c62108849235118381c27ac3fffedd3ebc5158645812a90d29a5e15755979",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_am_rosa",
+      "displayName": "로사",
+      "region": "Americas",
+      "plannedAssetKey": "Portraits/comp_xcrew_am_rosa",
+      "subject": "Rosa, Valparaíso Chilean woman, simple period ochre/burgundy jacket and loose-braided dark hair, self-confident composed look.",
+      "original": {
+        "path": "originals/comp_xcrew_am_rosa.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "fdff16a2011a36bbcd09c5400ac0cca85c70004a27da2a4fd20716889c469754",
+        "gitBlob": "810bf65307eb67945e1248b2b7ba0d0010652116"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_am_rosa.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "20eb980fcb21b68933f1e57b873324a0168e55f01835efd6811887c3f0616642",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    },
+    {
+      "companionId": "xcrew_am_illa",
+      "displayName": "이야",
+      "region": "Americas",
+      "plannedAssetKey": "Portraits/comp_xcrew_am_illa",
+      "subject": "Illa, elderly Andean Quechua woman, individual practical woven muted bands and dark headwrap, aged discerning face.",
+      "original": {
+        "path": "originals/comp_xcrew_am_illa.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "54238925be6c5cd0c35a00965cbdc4a73e450bb06f9c0d137cebe32a835b7737",
+        "gitBlob": "36a2bb66224078b42f697a448d5080db117110fe"
+      },
+      "prepared": {
+        "path": "prepared/comp_xcrew_am_illa.png",
+        "width": 512,
+        "height": 672,
+        "color": "RGB/sRGB",
+        "sourceCrop": [
+          149,
+          0,
+          955,
+          1254
+        ],
+        "sha256": "4aba59b18962b45716fa142785fea34f4c0a235582ddf278c7a18bce4eb5782d",
+        "sizeBytes": 1033020
+      },
+      "approval": "HOLD",
+      "robloxAssetId": null
+    }
+  ]
+}
