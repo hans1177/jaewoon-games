@@ -3572,6 +3572,200 @@ if (!refinedPlan && !studioRegrantPath && !registry.assets[officialRigKey]?.useP
       author:'Roblox Corporation',source:officialRigSource,sourceSha256:officialRigHash,
       archiveSha256:officialRigArchiveHash,sourceSizeBytes:311487,ownerDirective:'2026-12-14'}});
 }
+
+// [공식 원본] 오너 승인 MYBOX 14팩. 공개 Git에는 메타데이터만 남긴다.
+const officialPacks = [
+  {
+    "id": "clothing_examples",
+    "kind": "People",
+    "mode": "accessory",
+    "path": "accessories/reference-files/Additional-FBX-assets.zip",
+    "bytes": 24712270,
+    "sha256": "caa8e1d1f4b0f0acab9f07d2d12413f52f2765f9380b568505c48aac4607fc1e"
+  },
+  {
+    "id": "caging_examples",
+    "kind": "People",
+    "mode": "accessory",
+    "path": "accessories/reference-files/Caging-examples.zip",
+    "bytes": 8937314,
+    "sha256": "b86a711fb0a91a3c41264fc8027812fd6c0dd3720bf3bd577db9d1f0c8064f37"
+  },
+  {
+    "id": "combined_templates",
+    "kind": "People",
+    "mode": "reference",
+    "path": "modeling/meshes/reference-files/Combined_Templates.zip",
+    "bytes": 6084730,
+    "sha256": "14bb469916d34cb68abc75b4c08eed54f826e4ba8af6e4bc4808fbeb3250d3bc"
+  },
+  {
+    "id": "creature",
+    "kind": "Monsters",
+    "mode": "model",
+    "path": "modeling/skinned-meshes/CreatureModel.fbx",
+    "bytes": 4825184,
+    "sha256": "1e549fc365f75523685459a6b28b56fbea3721f3147f7983d21050e6797277a0"
+  },
+  {
+    "id": "fish_person",
+    "kind": "Monsters",
+    "mode": "character",
+    "path": "avatar/dynamic-heads/reference-files/Fish-Person.zip",
+    "bytes": 6285844,
+    "sha256": "ee71219663b8c965b2c997fff8b54054bd318eaeab80ec7798c9a7302542dcf8"
+  },
+  {
+    "id": "fitting_maps",
+    "kind": "People",
+    "mode": "reference",
+    "path": "modeling/meshes/reference-files/Fitting-Maps-Template.zip",
+    "bytes": 286582501,
+    "sha256": "9af87b51d531ef9b9a7982742db4244ff5de4d248785c0b449ecb2318d5f28fe"
+  },
+  {
+    "id": "goblin",
+    "kind": "Monsters",
+    "mode": "character",
+    "path": "avatar/dynamic-heads/reference-files/GoblinCharacter.zip",
+    "bytes": 6959426,
+    "sha256": "65642c668b69a15bcab36af96f86f6513fa368bd78c83e7a67899415f5024a49"
+  },
+  {
+    "id": "hip_to_be_square",
+    "kind": "People",
+    "mode": "character",
+    "path": "art/reference-files/HipToBeSquare-HigherFidelity.zip",
+    "bytes": 961265,
+    "sha256": "659373d72d4ef2486daaee4b0ebdda4421b57acf0fd3134b0ec65ab00a61a25f"
+  },
+  {
+    "id": "maple_leaf_tree",
+    "kind": "Terrain",
+    "mode": "model",
+    "path": "modeling/skinned-meshes/MapleLeafTree_S3.zip",
+    "bytes": 9399196,
+    "sha256": "21047ab33692fd62100c68f9e74f0b92e1753accf398b05d5dfc176ea897c007"
+  },
+  {
+    "id": "nature_archer",
+    "kind": "People",
+    "mode": "character",
+    "path": "art/reference-files/NatureArcherGirl.zip",
+    "bytes": 259988601,
+    "sha256": "581c16738feda7baff0fce45aaadfc86feb004d1f38795d037471aa5cf2ba384"
+  },
+  {
+    "id": "robuta",
+    "kind": "People",
+    "mode": "character",
+    "path": "art/reference-files/Robuta-HigherFidelity.zip",
+    "bytes": 98318738,
+    "sha256": "da80d20e8003d1e27500f8e6e637bd4dfc938b2325d61dd3afdbb93b45a0156a"
+  },
+  {
+    "id": "roxie",
+    "kind": "People",
+    "mode": "character",
+    "path": "art/reference-files/Roxie-HigherFidelity.zip",
+    "bytes": 6556216,
+    "sha256": "b8ba540e57f847beeec931efe316177e3aac2e407ea02c528d0a5a51f5293688"
+  },
+  {
+    "id": "stylish_male",
+    "kind": "People",
+    "mode": "character",
+    "path": "art/reference-files/StylizedMaleWithClothing.zip",
+    "bytes": 189362776,
+    "sha256": "389286ea7045d74aab928e535fb74674c47a18033cd4d1a8a05a87c522bd1929"
+  },
+  {
+    "id": "shoebot",
+    "kind": "Monsters",
+    "mode": "model",
+    "path": "modeling/meshes/reference-files/shoebot-base-model.fbx",
+    "bytes": 321980,
+    "sha256": "6869726d2b4f0408899001340348daa8d8ceb93d2a7db546ecfb2c84f0e4e72c"
+  }
+];
+const officialPackTerms='https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use';
+if (!refinedPlan && !studioRegrantPath && process.env.GITHUB_ACTIONS==='true'
+    && process.env.GITHUB_REPOSITORY==='hans1177/jaewoon-games'
+    && process.env.GITHUB_REF==='refs/heads/main' && UNIVERSE_ID==='10775310508') {
+  const policy=JSON.parse(await fs.readFile('company-learning/platform-release-roadmap.json','utf8')).ownerCanonicalRules.rule5.ownerRobloxOfficialSourceException;
+  if (policy?.enabled!==true || policy.freeOnly!==true || policy.authorizedPrivateAcquisition!==true
+      || policy.publicGitHubRestrictedSourceOrDerivativeBinaryForbidden!==true
+      || policy.scope?.officialPublisher!=='Roblox Corporation' || policy.scope?.platform!=='ROBLOX')
+    throw Error('MARE_OFFICIAL_PACK_POLICY_REQUIRED');
+  registry.officialSourcePacks ||= {};
+  const hashes=new Map(Object.entries(registry.assets).filter(([,v])=>v.assetType==='Model' && v.assetId &&
+    v.usePermissionGranted===true && v.sourceSha256).map(([k,v])=>[v.sourceSha256,k]));
+  for (const pack of officialPacks) {
+    const url='https://prod.docsiteassets.roblox.com/assets/'+pack.path;
+    const prior=registry.officialSourcePacks[pack.id];
+    if (prior && prior.archiveSha256!==pack.sha256) { planFailures.push('OFFICIAL_PACK_PIN_CHANGED:'+pack.id);continue; }
+    const base={source:url,archiveSha256:pack.sha256,bytes:pack.bytes,author:'Roblox Corporation',
+      license:'ROBLOX_PLATFORM_TEMPLATE',licenseEvidenceUrl:officialPackTerms,
+      sourceEvidenceUrl:pack.path.includes('modeling/skinned-meshes/')?'https://github.com/Roblox/creator-docs/tree/main/content/en-us/assets/modeling/skinned-meshes':'https://create.roblox.com/docs/avatar/resources',
+      platform:'ROBLOX_ONLY',privateArchive:'MYBOX:mare-essentia/official-originals',archiveEvidenceRun:'49169095372',nativeRuntimeVerified:false};
+    if (blockedHashes.has(pack.sha256)||blockedPaths.has(url)) {planFailures.push('OFFICIAL_PACK_SOURCE_BLOCKED:'+pack.id);continue;}
+    if (pack.mode==='reference') {
+      registry.officialSourcePacks[pack.id]={...base,status:'REFERENCE_SOURCE_CATALOGED',members:[]};continue;
+    }
+    if (prior?.status==='NATIVE_REGISTRATION_CONFIRMED' && prior.members?.length &&
+        prior.members.every(m=>registry.assets[m.key]?.usePermissionGranted===true&&registry.assets[m.key]?.sourceSha256===m.sha256)) continue;
+    try {
+      const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(240000)});
+      if(!response.ok)throw Error('OFFICIAL_PACK_HTTP_'+response.status);
+      const bytes=Buffer.from(await response.arrayBuffer());
+      if(bytes.length!==pack.bytes||crypto.createHash('sha256').update(bytes).digest('hex')!==pack.sha256)throw Error('OFFICIAL_PACK_ARCHIVE_HASH_MISMATCH');
+      let members;
+      if(pack.path.endsWith('.fbx'))members=[{name:path.basename(pack.path),data:bytes.toString('base64')}];
+      else {
+        const py=[
+          'import sys,io,zipfile,json,base64,re',
+          'z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()))',
+          'valid=[i for i in z.infolist() if not i.is_dir() and not i.filename.startswith(("/", "__MACOSX/")) and chr(92) not in i.filename and ".." not in i.filename.split("/") and not any(ord(c)<32 for c in i.filename) and re.search(r"[.](rbxm|rbxmx|fbx)$",i.filename,re.I)]',
+          'valid=sorted(valid,key=lambda i:i.filename)',
+          'native=[i for i in valid if re.search(r"[.]rbxmx?$",i.filename,re.I)]',
+          'if sys.argv[1]=="character" and native: valid=native',
+          'if len(valid)>40: raise ValueError("OFFICIAL_PACK_MEMBER_LIMIT")',
+          'eligible=[i for i in valid if 0<i.file_size<=20000000]',
+          'if sum(i.file_size for i in eligible)>120000000: raise ValueError("OFFICIAL_PACK_MEMBER_BYTES_LIMIT")',
+          'out=[{"name":i.filename,"data":base64.b64encode(z.read(i)).decode("ascii")} for i in eligible]',
+          'out += [{"name":i.filename,"hold":"API_SIZE_LIMIT"} for i in valid if i not in eligible]',
+          'print(json.dumps(out))'
+        ].join('\n');
+        members=JSON.parse(execFileSync('python3',['-c',py,pack.mode],{input:bytes,maxBuffer:170000000,timeout:90000}).toString('utf8'));
+      }
+      const records=[],held=[];
+      for(const member of members){
+        if(member.hold){held.push({member:member.name,reason:member.hold});continue;}
+        const data=Buffer.from(member.data,'base64'),digest=crypto.createHash('sha256').update(data).digest('hex'),ext=path.extname(member.name).toLowerCase();
+        if(!['.rbxm','.rbxmx','.fbx'].includes(ext)||!data.length||data.length>20000000||blockedHashes.has(digest)){
+          held.push({member:member.name,reason:'FORMAT_SIZE_OR_SOURCE_BLOCKED'});continue;
+        }
+        const stem=path.basename(member.name,path.extname(member.name)).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,26)||'model';
+        const name='official_'+pack.id+'_'+stem+'_'+crypto.createHash('sha256').update(member.name).digest('hex').slice(0,8);
+        const key=pack.kind+'/'+name,source=url+'#'+member.name,alias=hashes.get(digest),old=registry.assets[key];
+        if(alias&&alias!==key){records.push({key:alias,member:member.name,sha256:digest});continue;}
+        if(old?.assetId&&(old.sourceSha256!==digest||old.source!==source||old.license!=='ROBLOX_PLATFORM_TEMPLATE'||old.assetType!=='Model')){
+          held.push({member:member.name,reason:'EXISTING_ID_SOURCE_CONFLICT'});continue;
+        }
+        records.push({key,member:member.name,sha256:digest});hashes.set(digest,key);
+        if(old?.assetId&&old.usePermissionGranted===true)continue;
+        plan.unshift({kind:pack.kind,name,file:source,ext,assetType:'Model',license:'ROBLOX_PLATFORM_TEMPLATE',
+          officialPackMember:true,officialBytes:data,sourceLicense:{license:'ROBLOX_PLATFORM_TEMPLATE',author:'Roblox Corporation',source,sourceSha256:digest,archiveSha256:pack.sha256,sourceMember:member.name,sourceSizeBytes:data.length,licenseEvidenceUrl:officialPackTerms}});
+      }
+      registry.officialSourcePacks[pack.id]={...base,members:records,held,status:records.length?'NATIVE_REGISTRATION_PENDING':'NATIVE_IMPORT_REQUIRED'};
+      console.log('MARE_OFFICIAL_PACK_PLAN',pack.id,records.length,'HELD',held.length);
+    }catch(error){
+      registry.officialSourcePacks[pack.id]={...base,members:prior?.members||[],status:'SOURCE_OR_IMPORT_PENDING',error:String(error.message).slice(0,160)};
+      console.error('MARE_OFFICIAL_PACK_PENDING',pack.id,String(error.message).slice(0,160));
+    }
+  }
+}
+
 // 등록표 또는 실제 등록 계획에 존재하는 키의 오류는 단순 제작 보류가 아니다.
 let residentRepairHoldCount = 0;
 for (const [id, failure] of residentRepairHolds) {
@@ -3765,6 +3959,9 @@ async function registerPlannedItem(item) {
       console.error('OFFICIAL_R15_SOURCE_UNAVAILABLE',id,String(error.message).slice(0,200));
       return;
     }
+  } else if (item.officialPackMember) {
+    storedBytes = item.officialBytes;
+    if (!Buffer.isBuffer(storedBytes) || storedBytes.length !== item.sourceLicense.sourceSizeBytes) { failures.push(id+': OFFICIAL_PACK_BYTES_INVALID'); return; }
   } else storedBytes = await fs.readFile(item.file);
   const originalBytes = item.compressed ? gunzipSync(storedBytes) : storedBytes;
   const sourceSha256 = crypto.createHash('sha256').update(originalBytes).digest('hex');
@@ -4130,11 +4327,12 @@ async function registerPlannedItem(item) {
           : item.kind === 'Menu' && item.name.startsWith('vfx_') ? 'CC0 particle sprite (OpenGameArt Particle Pack, 80 sprites); same source as company common VFX; see assets/SOURCES.md'
           : item.license === 'CC0-1.0' ? 'Tiny Speck Glitch / CC0, vector conversion by Bart; see assets/SOURCES.md'
           : 'Icons by Lorc, Delapouite, Lord Berandas, Skoll / game-icons.net / CC BY 3.0. Color edit and PNG export for Mare Essentia; see assets/SOURCES.md'
+        : item.officialPackMember ? 'Roblox Corporation official reference model; Roblox experiences only, not for resale; source and SHA-256 in project records'
         : item.officialNativeRig ? 'Roblox Corporation official advanced R15 mannequin; unmodified Studio model, use limited to Roblox experiences; original source and SHA-256 recorded in project'
         : item.assetType === 'Model' && item.license === 'PROJECT_ORIGINAL_ART'
         ? item.captainSource ? 'Original Mare Essentia game visual source, not an avatar wearable; exact source recorded in project manifest' : 'Original 3D model for Mare Essentia; source, license, and SHA-256 in assets/' + item.kind.toLowerCase() + '/' + item.name + item.ext + '.license.json'
         : 'CC0 model for Mare Essentia (' + item.kind + '); see assets/SOURCES.md',
-      creationContext: {creator: {userId: Number(creatorId)}, ...((item.officialNativeRig || item.captainSource || item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload
+      creationContext: {creator: {userId: Number(creatorId)}, ...((item.officialNativeRig || item.officialPackMember || item.captainSource || item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload
         || (item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance')
         || (item.kind === 'Goods' && CLOSED_STORAGE_ICONS.has(item.name + item.ext))
         || id === 'CardArt/ui_frame_power_europe' || id === 'CardArt/ui_card_trigger_deploy'
@@ -4145,7 +4343,7 @@ async function registerPlannedItem(item) {
         || id === 'CardArt/event_chart_cape_indian_ocean'
         || (item.kind === 'Naval' && ['galleon-silhouette-v1', 'manila_galleon-silhouette-v1'].includes(item.name))) ? {expectedPrice: 0} : {})},
     }));
-    form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : uploadExt === '.rbxm' ? 'model/x-rbxm' : 'model/fbx'}), item.name + uploadExt);
+    form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : ['.rbxm','.rbxmx'].includes(uploadExt) ? 'model/x-rbxm' : 'model/fbx'}), item.name + uploadExt);
     if (item.refined && !item.resume) {
       if (sourceSha256!==item.sourceSha256 || blockedHashes.has(sourceSha256) ||
           registry.assets[id] || Object.values(registry.assets).some(row=>row.sourceSha256===sourceSha256))
@@ -4218,6 +4416,7 @@ async function registerPlannedItem(item) {
     } else registry.assets[id] = {assetId, source: item.file, license: item.license, assetType: item.assetType, usePermissionGranted: false,
       ...(item.officialNativeRig ? {nativeRuntimeVerified:false,sourceArchiveSha256:officialRigArchiveHash,
         sourceMember:officialRigMember,sourceAuthor:'Roblox Corporation'} : {}),
+      ...(item.officialPackMember ? {nativeRuntimeVerified:false,sourceArchiveSha256:item.sourceLicense.archiveSha256,sourceMember:item.sourceLicense.sourceMember,sourceAuthor:'Roblox Corporation',licenseEvidenceUrl:item.sourceLicense.licenseEvidenceUrl} : {}),
       ...(item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance'
         ? {nativeRuntimeVerified: item.sourceLicense.r15FitQa === 'PASS'} : {}),
       ...((item.kind === 'Goods' && item.assetType === 'Image') || regionalCardArt
@@ -4384,6 +4583,14 @@ if (studioReregister) for (const [id, previous] of previousTypeAssets) {
   const proof = previous.cardArtRuntimeProof, row = registry.assets[id];
   if (row && cardArtProofMatches(id, previous, proof) && row.sourceSha256 === previous.sourceSha256)
     await persistCardArtProof(id, row, {...proof, assetId: String(row.assetId)});
+}
+// [공식 팩] 실제 번호 및 사용권만 등록 성공으로 집계.
+for(const [key,pack] of Object.entries(registry.officialSourcePacks||{})){
+  if(!pack.members?.length || pack.status==='SOURCE_OR_IMPORT_PENDING')continue;
+  const confirmed=pack.members.filter(m=>registry.assets[m.key]?.assetId&&registry.assets[m.key]?.usePermissionGranted===true&&registry.assets[m.key]?.sourceSha256===m.sha256).length;
+  pack.registeredMembers=confirmed;
+  pack.status=confirmed===pack.members.length&&!(pack.held?.length)?'NATIVE_REGISTRATION_CONFIRMED':'NATIVE_REGISTRATION_PARTIAL';
+  console.log('MARE_OFFICIAL_PACK_REGISTERED',key,confirmed,pack.members.length,'HELD',pack.held?.length||0);
 }
 // [장부 변경 감지] 등록 내용이 동일하면 시각만 갱신하지 않는다.
 if (JSON.stringify(registry) !== registryBefore) {
