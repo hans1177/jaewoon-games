@@ -13095,20 +13095,23 @@ function FieldScene.start(opts)
 						e.fm.footTargetL, e.fm.footTargetR = Vector3.zero, Vector3.zero
 					end
 				end
-				-- [공통 주인공 보행] 비인간형 원본과 전투 전용 상태는 기존 FM을 유지한다.
+				-- [공통 주인공 보행] 후퇴·측면 이동과 전투 전용 상태는 기존 FM을 유지한다.
+				local retreatMotion = (kindId == "archer" or e.throwAsset ~= nil) and wish < 0
+				local strafeMotion = math.clamp(e.root.CFrame.RightVector:Dot(e.moveVel) / math.max(e.ac.def.speed, 1), -1, 1)
+				local allowNative = not e.fm.r6 and not retreatMotion and math.abs(strafeMotion) < 0.1
 				local nativeState = if st == "IDLE" then "idle" elseif st == "RUN" then "run"
 					elseif st == "HIT" or st == "KNOCKDOWN" or st == "GETUP" then "hurt"
 					elseif st == "BLOCK" or st == "PARRY" then "guard" else "attack"
 				local nativeMotion = not e.originalCreature and Pose.makeR15Action(e.model, nativeState, ph, now,
-					math.clamp(traveled / math.max(dtc, 0.016) / math.max(e.ac.def.speed, 1), 0.18, 1.25), nil, true)
+					math.clamp(traveled / math.max(dtc, 0.016) / math.max(e.ac.def.speed, 1), 0.18, 1.25), nil, true, allowNative)
 				if not nativeMotion then
 				FM.actor(e.fm, st, ph, visualDt, e.boss, if e.boss then 1.45 else 1.35, CFrame.new(0, bob, 0) * CFrame.Angles(lean, 0, roll),
-					(kindId == "archer" or e.throwAsset ~= nil) and wish < 0,
+					retreatMotion,
 					if e.bossCast and st == "ANTICIPATION" then e.bossCast.id
 					elseif st == "ATTACK" and now < (e.bossImpactUntil or 0) then e.model:GetAttribute("FieldBossImpactSkill") else nil,
 					if e.throwAsset then nil else (e.weapon and e.weapon.motion),
 					math.clamp(traveled / math.max(dtc, 0.016) / math.max(e.ac.def.speed, 1), 0.18, 1.25),
-					math.clamp(e.root.CFrame.RightVector:Dot(e.moveVel) / math.max(e.ac.def.speed, 1), -1, 1),
+					strafeMotion,
 					e.attackStep)
 				MonsterVisual.step(e.originalCreature, st, ph, visualDt, e.fm.canon,
 					if e.bossCast then e.bossCast.id
