@@ -318,7 +318,7 @@ return function(D, S)
 					t.tech[f] += TEACH_STEP * (points or 1) * wt * share / (t.tech[f] ^ 0.3)
 				end
 				-- 학자의 연구가 마지막 채택 조건을 채웠다면 그 도시에서 곧바로 실용화한다.
-				E.adoptTechnologies(t, E.year(w))
+				E.adoptTechnologies(t)
 			end
 		end
 		worldDirty = true
