@@ -413,6 +413,7 @@ return {
 	["CardArt/nav_portolan"] = 129475409706317,
 	["CardArt/nav_star_compass"] = 136213780119337,
 	["CardArt/nw_03"] = 135694153365819,
+	["CardArt/nw_13"] = 71468454959360,
 	["CardArt/org_hanseatic_league"] = 89518290837033,
 	["CardArt/phi_ethics"] = 116652031609557,
 	["CardArt/phi_natural_law"] = 113749780639732,
