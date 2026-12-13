@@ -4201,7 +4201,11 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 	local layer = overlayGui("CardAcquisitionWindow", 63)
 	layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	local function close()
-		if layer.Parent then layer:Destroy() end
+		if layer.Parent then
+			layer:Destroy()
+			-- 열린 저널 때문에 감춰졌을 수 있는 기존 길잡이를 현재 화면에서 다시 판정한다.
+			if H.refreshNextStep then task.defer(H.refreshNextStep) end
+		end
 	end
 	local function closeDeck()
 		if pg:FindFirstChild("DeckWindow") and H.openDeck then H.openDeck() end
@@ -18050,8 +18054,6 @@ do
 				end
 				step = current
 				Sfx.play("sfx_click", 0.4)
-				H.hideBubble()
-				menuToggle.Visible = false
 				H.goAdvice(step.tab, step)
 			end)
 			H.nextStepChip = chip
@@ -29680,16 +29682,18 @@ end
 -- [방문 단일화] 조언 바로가기도 주점과 같은 시설 책을 연다.
 function H.openGuideDestination(tab, step)
 	H.hideBubble()
-	menuToggle.Visible = false
 	-- 첫 항구의 길잡이는 기존 현재 단계 대화만 표출한다. 클릭만으로 응답·수락·저장을 하지 않는다.
 	if step and step.introStage then
+		menuToggle.Visible = false
 		if H.reopenIntroGuide then H.reopenIntroGuide(step.introStage) end
 		return
 	end
+	-- 저널은 독립 전체 화면이다. 아래 항구 HUD나 시설 메뉴의 표시 상태를 바꾸지 않는다.
 	if step and step.storyJournal then
 		H.openCardAcquisition(nil, nil, "quests", nil, nil, nil, true, nil, nil, nil, nil, { questId = step.quest and step.quest.id })
 		return
 	end
+	menuToggle.Visible = false
 	if tab == "scholar" and step and step.knowledgeCardId then
 		for _, card in (view and view.codex and view.codex.cards) or {} do
 			if card.id == step.knowledgeCardId and not card.found then
