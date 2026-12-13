@@ -560,26 +560,50 @@ jobs:
               row=api('repos/'+repo+'/contents/'+path+'?ref='+ref)
               blob=api('repos/'+repo+'/git/blobs/'+row['sha'])
               return base64.b64decode(blob['content'])
-          current=json.loads(contents(manifest,'main'))
+          main_revision=api('repos/'+repo+'/git/ref/heads/main')['object']['sha']
+          if len(main_revision)!=40 or any(c not in '0123456789abcdef' for c in main_revision):
+              raise SystemExit('CARD_DROPBOX_MAIN_REF_INVALID')
+          current=json.loads(contents(manifest,main_revision))
           candidate=current.get('dropboxPending',{}).get(card)
           if not candidate:
               raise SystemExit('CARD_DROPBOX_PENDING_REVIEW_CHANGED')
           review=candidate['review']
-          live=json.loads(contents('roblox-games/mare-essentia/assets-registered.json','main'))['assets']
+          live=json.loads(contents('roblox-games/mare-essentia/assets-registered.json',main_revision))['assets']
           old=live.get(card,{})
           if not ui and 'replacesSha256' not in review and 'replacesAssetId' not in review:
               if card in live or card in current['approved'] or card in current.get('modelOriginals',{}):
                   raise SystemExit('CARD_DROPBOX_NEW_SOURCE_CONFLICT:'+card)
-              active=api('repos/'+repo+'/contents/'+root+'cardart?ref=main')
-              sources=api('repos/'+repo+'/contents/'+root+'cardart/src?ref=main')
-              if len(active)>=1000 or len(sources)>=1000 or any(row['name'] in (name+'.png',name+'.jpg',name+'.jpeg') for row in active) or any(row['name']==name+'-original.png' for row in sources):
+              # Contents directory responses are capped at 1,000 entries. Read the exact
+              # revision's non-recursive Git trees; any unverifiable tree stays fail-closed.
+              def complete_tree(sha):
+                  result=api('repos/'+repo+'/git/trees/'+sha)
+                  rows=result.get('tree')
+                  if result.get('truncated') is not False or not isinstance(rows,list):
+                      raise SystemExit('CARD_DROPBOX_SOURCE_TREE_UNVERIFIED:'+card)
+                  names={row['path']:row for row in rows}
+                  if len(names)!=len(rows):
+                      raise SystemExit('CARD_DROPBOX_SOURCE_TREE_UNVERIFIED:'+card)
+                  return names
+              tree_sha=api('repos/'+repo+'/git/commits/'+main_revision)['tree']['sha']
+              for component in ('roblox-games','mare-essentia','assets','cardart'):
+                  entry=complete_tree(tree_sha).get(component)
+                  if not entry or entry.get('type')!='tree' or entry.get('mode')!='040000':
+                      raise SystemExit('CARD_DROPBOX_SOURCE_TREE_UNVERIFIED:'+card)
+                  tree_sha=entry['sha']
+              active=complete_tree(tree_sha)
+              existing={name+'.png',name+'.jpg',name+'.jpeg'}
+              source_directory=active.get('src')
+              if source_directory and (source_directory.get('type')!='tree' or source_directory.get('mode')!='040000'):
+                  raise SystemExit('CARD_DROPBOX_SOURCE_TREE_UNVERIFIED:'+card)
+              sources=complete_tree(source_directory['sha']) if source_directory else {}
+              if not existing.isdisjoint(active) or name+'-original.png' in sources:
                   raise SystemExit('CARD_DROPBOX_NEW_SOURCE_CONFLICT:'+card)
           elif not ui:
               active_original=root+'cardart/'+name+'.png'
-              if old.get('assetType')!='Image' or old.get('usePermissionGranted') is not True or old.get('sourceSha256')!=review.get('replacesSha256') or str(old.get('assetId'))!=str(review.get('replacesAssetId')) or current['approved'].get(card)!=review.get('replacesSha256') or hashlib.sha256(contents(active_original,'main')).hexdigest()!=review.get('replacesSha256'):
+              if old.get('assetType')!='Image' or old.get('usePermissionGranted') is not True or old.get('sourceSha256')!=review.get('replacesSha256') or str(old.get('assetId'))!=str(review.get('replacesAssetId')) or current['approved'].get(card)!=review.get('replacesSha256') or hashlib.sha256(contents(active_original,main_revision)).hexdigest()!=review.get('replacesSha256'):
                   raise SystemExit('CARD_DROPBOX_REPLACEMENT_STALE:'+card)
           if ui:
-              old_raw=contents(original,'main')
+              old_raw=contents(original,main_revision)
               if old.get('source')!=original or old.get('assetType')!='Image' or old.get('usePermissionGranted') is not True or old.get('sourceSha256')!=review.get('replacesSha256') or str(old.get('assetId'))!=str(review.get('replacesAssetId')) or current['approved'].get(card)!=review.get('replacesSha256') or hashlib.sha256(old_raw).hexdigest()!=review.get('replacesSha256') or len(old_raw)<26 or old_raw[:8]!=b'\x89PNG\r\n\x1a\n' or old_raw[25]!=3:
                   raise SystemExit('CARD_DROPBOX_UI_REGISTERED_INDEXED_REQUIRED:'+card)
           current['approved'][card]=review['sourceSha256']
