@@ -4186,6 +4186,9 @@ function H.scholarReportReceipt(report,arcId)
 	task.delay(if arcId then 7 else 1.35,function() if gui.Parent then gui:Destroy() end end)
 end
 
+function H.equipmentGradeLabel(grade)
+	return ({ "일반", "고급", "희귀", "영웅", "전설" })[grade or 0]
+end
 function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLink,legendId,legendMotion,scholarId,studyMotion,journalFocus)
 	if not (view and view.cardbook) or newGameMode or H.titleMenuOpen or H.openingPending or sceneHold or inField
 		or (view.captain and view.captain.step ~= "done") then return end
@@ -4858,7 +4861,7 @@ do
 				for i, item in offered do
 					local offset = if artAtlas then artCoordinates[item.id] else nil
 					local artId = if offset then artAtlas else AssetIds["CardArt/item_box_" .. item.id]
-					offerCard(i, #offered, item.id, item.name, string.format("%s코인 · 명성 %d\n%s", H.commas(item.price), item.minFame, item.summary),
+					offerCard(i, #offered, item.id, item.name, string.format("%s · %s코인 · 명성 %d\n%s", H.equipmentGradeLabel(item.grade) or "일반", H.commas(item.price), item.minFame, item.summary),
 						artId, offset, Vector2.new(336, 336))
 					if selected == item.id then target = item end
 				end
@@ -10159,7 +10162,8 @@ function RENDERERS.status()
 			local thresholds = Weapons.MasteryXp
 			local rank = Weapons.masteryRank(xp)
 			local nextXp = Weapons.MasteryXp[rank + 1]
-			local row = mkRow(content, weapon.name .. " · 숙련 " .. rank .. "단", string.format("경험치 %d%s · %s", xp, if nextXp then "/" .. nextXp else " · 최고", weapon.note), nil, 194)
+			local grade = H.equipmentGradeLabel(Weapons.itemGrade(id))
+			local row = mkRow(content, weapon.name .. (if grade then " · "..grade else "") .. " · 숙련 " .. rank .. "단", string.format("경험치 %d%s · %s", xp, if nextXp then "/" .. nextXp else " · 최고", weapon.note), nil, 194)
 			row.Name = "WeaponMasteryTree_" .. id
 			row:SetAttribute("WeaponMasteryRank", rank)
 			row:SetAttribute("WeaponMasteryExperience", xp)
@@ -10573,7 +10577,7 @@ function RENDERERS.status()
 				end
 				if #effects > 0 then decision ..= "\n" .. table.concat(effects, " · ") end
 			end
-			local grow = mkRow(content, g.name .. " · " .. status, if expanded then decision .. "\n" .. g.summary else decision,
+			local grow = mkRow(content, g.name .. " · " .. (H.equipmentGradeLabel(g.grade) or "일반") .. " · " .. status, if expanded then decision .. "\n" .. g.summary else decision,
 				if expanded then { { text = "접기", color = COLORS.grey, onClick = function() H.gearSelectedId = nil; render() end }, btn } else { { text = "상세", color = COLORS.paper, onClick = function() H.gearSelectedId = g.id; render() end } }, 88)
 			if expanded and gearDefs[g.id] then
 				local box = grow:FindFirstChild("RowText")

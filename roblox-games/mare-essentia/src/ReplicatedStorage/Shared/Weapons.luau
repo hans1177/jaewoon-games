@@ -102,6 +102,22 @@ for _, v in regionalDefs do
 	end
 end
 
+-- Regional variants and base weapons keep their existing combat numbers. Grade is a catalogue property.
+local distinctiveWeaponGrades: { [string]: number } = {
+	katana = 3,
+	korean_gakgung = 3,
+	ottoman_composite = 3,
+	wheellock_pistol = 3,
+	dueling_pistol = 3,
+	english_longbow = 3,
+	flintlock_musket = 3,
+}
+function Weapons.itemGrade(id: string?): number?
+	local item = if id then byId[id] else nil
+	if not item or item.id == "fist" or item.id == "bomb" then return nil end
+	return distinctiveWeaponGrades[item.id] or (if item.region then 2 else 1)
+end
+
 -- [화약 투척병] 해적용 CC0 실물 폭탄. 기존 플레이어 무기 순환·무기 숙련·저장 키에 추가하지 않는다.
 -- 모델은 원본 등록/로블록스 권한 확인 후에만 적 생성 명세에서 사용한다.
 local bomb: Weapon = {
