@@ -1,0 +1,371 @@
+{
+ "sourceRevision": "149e3b948772b2d277d24f08ebdcbee3253b1ab2",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "PORTCOMPARE_BEGIN manual_native_scene London and Istanbul / same L3 and 1700\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "PORTCOMPARE_BUILD_OBSERVED london stamp=london\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "PORTCOMPARE_FACILITIES london settled=false trade:london_trade_2:prompt:-:-:- | board:london_tavern_2:prompt:-:-:- | route:london_harbor_2:prompt:-:-:- | harbor:london_bank_1:prompt:-:-:- | market:london_guild_1:prompt:-:-:- | tech:london_scholar_2:prompt:-:-:- | codex:london_bld_library:prompt:-:-:-\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "PORTCOMPARE_VIEW london/trade model prompt\ntext"
+  },
+  {
+   "step": 7,
+   "capture": "london_L3_trade_facade",
+   "files": 1
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "PORTCOMPARE_VIEW london/board model prompt\ntext"
+  },
+  {
+   "step": 10,
+   "capture": "london_L3_board_facade",
+   "files": 1
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "PORTCOMPARE_BUILD_OBSERVED istanbul stamp=istanbul\ntext"
+  },
+  {
+   "step": 13,
+   "ctx": "Client",
+   "out": "PORTCOMPARE_FACILITIES istanbul settled=false trade:istanbul_trade_2:prompt:-:-:- | board:inn:prompt:terraced:steep:shuttered:1 | route:harbor_office:prompt:terraced:lookout:signal:1 | harbor:bank:prompt:terraced:pediment:tall:1 | market:guild:prompt:terraced:cross:gallery:1 | tech:study:prompt:terraced:lantern:narrow:1 | codex:library:prompt:terraced:clerestory:reading:1\ntext"
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "PORTCOMPARE_VIEW istanbul/trade model prompt\ntext"
+  },
+  {
+   "step": 16,
+   "capture": "istanbul_L3_trade_facade",
+   "files": 1
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "PORTCOMPARE_VIEW istanbul/board model prompt\ntext"
+  },
+  {
+   "step": 19,
+   "capture": "istanbul_L3_board_facade",
+   "files": 1
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "PORTCOMPARE_END manual visual review only\ntext"
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 30011
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 456
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 11530
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 4806
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 762
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 520
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 763
+  },
+  {
+   "step": 7,
+   "type": "capture",
+   "elapsedMs": 2532
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 523
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 756
+  },
+  {
+   "step": 10,
+   "type": "capture",
+   "elapsedMs": 2639
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 20369
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 4802
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 988
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 410
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 760
+  },
+  {
+   "step": 16,
+   "type": "capture",
+   "elapsedMs": 2849
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 415
+  },
+  {
+   "step": 18,
+   "type": "wait",
+   "elapsedMs": 753
+  },
+  {
+   "step": 19,
+   "type": "capture",
+   "elapsedMs": 2430
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 445
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 21,
+  "completedSteps": 21,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 4,
+  "capturedFrames": 4,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-1964",
+  "sourceRevision": "149e3b948772b2d277d24f08ebdcbee3253b1ab2",
+  "startedAt": "2026-12-13T10:32:43.426Z",
+  "endedAt": "2026-12-13T10:34:13.669Z",
+  "durationSeconds": 90.45,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "20/1",
+  "bytes": 9462017,
+  "sha256": "7545e00bb75e97c34765813218f51c33ebaa38946277cd0e7be81f0f5eaef3d5",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.72
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 30.731
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 31.187
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 42.717
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 47.523
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 48.285
+   },
+   {
+    "step": 6,
+    "type": "wait",
+    "name": "",
+    "seconds": 48.805
+   },
+   {
+    "step": 7,
+    "type": "capture",
+    "name": "london_L3_trade_facade",
+    "seconds": 49.568
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 52.103
+   },
+   {
+    "step": 9,
+    "type": "wait",
+    "name": "",
+    "seconds": 52.626
+   },
+   {
+    "step": 10,
+    "type": "capture",
+    "name": "london_L3_board_facade",
+    "seconds": 53.382
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 56.021
+   },
+   {
+    "step": 12,
+    "type": "wait",
+    "name": "",
+    "seconds": 76.39
+   },
+   {
+    "step": 13,
+    "type": "luau",
+    "name": "",
+    "seconds": 81.192
+   },
+   {
+    "step": 14,
+    "type": "luau",
+    "name": "",
+    "seconds": 82.18
+   },
+   {
+    "step": 15,
+    "type": "wait",
+    "name": "",
+    "seconds": 82.59
+   },
+   {
+    "step": 16,
+    "type": "capture",
+    "name": "istanbul_L3_trade_facade",
+    "seconds": 83.35
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 86.199
+   },
+   {
+    "step": 18,
+    "type": "wait",
+    "name": "",
+    "seconds": 86.614
+   },
+   {
+    "step": 19,
+    "type": "capture",
+    "name": "istanbul_L3_board_facade",
+    "seconds": 87.367
+   },
+   {
+    "step": 20,
+    "type": "luau",
+    "name": "",
+    "seconds": 89.797
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_dock_shed",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_well",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_2",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_plaza_center",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_stall_silk",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_street_lamp",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_workshop_silk",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=istanbul level=3 unique=140 sceneryExpected=10 sceneryFailed=0 missingLandmark=istanbul_landmark_base",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=london level=3 unique=108 sceneryExpected=nil sceneryFailed=nil missingLandmark=nil"
+ ],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
