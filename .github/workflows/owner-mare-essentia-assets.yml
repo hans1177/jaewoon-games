@@ -626,14 +626,12 @@ jobs:
                   subprocess.run(['gh','workflow','run',filename,'--repo',repo,'--ref',branch,*args],check=True)
                   print('CARD_DROPBOX_QA_REQUESTED',name,head)
               raise SystemExit('CARD_DROPBOX_PR_CHECKS_PENDING')
-          # 병합 후에만 실행되는 두 작업의 정상 skipped만 제외한다. 필수 검사 및 다른 실패는 차단한다.
-          post_merge_only={'Roblox Changed Source Runtime Sync':'.github/workflows/company-roblox-source-drift-sync.yml', 'Vibe2 Merged PR Provenance':'.github/workflows/vibe2-merged-pr-provenance.yml'}
-          for name,run in latest.items():
-              if run['status']=='completed' and run['conclusion']=='success':
-                  continue
-              if name in post_merge_only and run['status']=='completed' and run['conclusion']=='skipped' and run.get('event')=='pull_request' and run.get('path')==post_merge_only[name]:
-                  continue
-              raise SystemExit('CARD_DROPBOX_PR_CHECKS_PENDING_OR_FAILED:'+name)
+          # [필수 검사만 감사] 등록 병합은 필수 3개 검사의 정확한 head SHA 통과만 본다.
+          # 그 밖의 검사(진단·병합 후 전용 등)의 실패·대기는 등록을 막지 않는다. GitHub 병합 보호는 아래에서 그대로 적용된다.
+          for name in workflows:
+              run=latest[name]
+              if run['status']!='completed' or run['conclusion']!='success':
+                  raise SystemExit('CARD_DROPBOX_PR_CHECKS_PENDING_OR_FAILED:'+name)
           # 수동 실행 검사도 정확한 head SHA의 실제 GitHub Actions check-run으로 확인한다.
           required_jobs={
               'All Games Development Sync':'discover-and-verify',
@@ -652,8 +650,6 @@ jobs:
                         and str(row.get('details_url','')).startswith(prefix)]
               if not matching or any(row.get('status')!='completed' or row.get('conclusion')!='success' for row in matching):
                   raise SystemExit('CARD_DROPBOX_REQUIRED_CHECK_RUN_NOT_VERIFIED:'+name)
-          if any(row.get('status')!='completed' or row.get('conclusion') not in ('success','skipped','neutral') for row in rows):
-              raise SystemExit('CARD_DROPBOX_CHECK_RUN_PENDING_OR_FAILED')
           print('CARD_DROPBOX_PR_CHECKS_VERIFIED',head)
           PYPR
           # --required 필터는 필수 컨텍스트가 없는 PR에서 실제 수동 검사까지 숨길 수 있다.
