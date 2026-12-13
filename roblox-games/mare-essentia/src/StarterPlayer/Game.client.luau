@@ -14406,7 +14406,8 @@ function RENDERERS.explore()
 		grid.CellPadding = UDim2.fromOffset(4, 4)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = bar
-		for i, spec in { { "all", "전체" }, { "report", "지식 보고" }, { "paper", "연구 논문" }, { "academy", "학회·박람회" } } do
+			local sections = { { "all", "전체" }, { "quiz", "지식 퀴즈" }, { "report", "지식 보고" }, { "paper", "연구 논문" }, { "academy", "학회·박람회" } }
+		for i, spec in sections do
 			local selected = scholarPage == spec[1]
 			local button = mkButton(bar, spec[2], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(120, 48), function()
 				if selected then return end
@@ -14421,16 +14422,20 @@ function RENDERERS.explore()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 or width == lastWidth then return end
 			lastWidth = width
-			local cols = math.clamp(math.floor((width + 4) / 112), 1, 4)
+			local cols = math.clamp(math.floor((width + 4) / 112), 1, #sections)
 			grid.FillDirectionMaxCells = cols
 			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 48)
-			local rows = math.ceil(4 / cols)
+			local rows = math.ceil(#sections / cols)
 			bar.Size = UDim2.new(1, -6, 0, rows * 48 + (rows - 1) * 4)
 		end
 		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitScholarIndex)
 		task.defer(fitScholarIndex)
 		return bar
 	end)
+	if scholarPage == "quiz" then
+		H.renderScholarQuiz()
+		return
+	end
 	if scholarPage == "all" or scholarPage == "report" then
 	-- [지식 보고 장부] 탐험 통계 대신 현재 실제 학자·보고 기회를 먼저 표시한다.
 	local readyScholars, reportable, metScholars = 0, 0, 0
@@ -15357,7 +15362,7 @@ function H.showCardDetail(card, fromStoryReward)
 					submit.LayoutOrder = order
 				end
 			end
-			mkLabel(body, "해설 참고  위키백과 · " .. wiki.topic:gsub("_", " ") .. " (CC BY-SA 4.0)", 12, brown, false, 60)
+			mkLabel(body, "해설 참고  " .. (wiki.quizSource or ("위키백과 · " .. wiki.topic:gsub("_", " ") .. " (CC BY-SA 4.0)")), 12, brown, false, 60)
 		end
 		-- [이야기 카드] 이 카드가 등장한 이야기를 끝내면 한 단락씩 열린다(가상의 이야기).
 		for li, lore in card.lore or {} do
@@ -23529,8 +23534,186 @@ function RENDERERS.encyclopedia()
 		jump.TextSize = 15
 	end
 end
+-- [학자의 서재] 발견 카드의 기존 읽기 퀴즈를 서재 안에서 푼다.
+function H.renderScholarQuiz()
+	local Quiz = require(Shared:WaitForChild("ScholarQuiz"))
+	local Wiki = require(Shared:WaitForChild("KnowledgeWiki"))
+	local model = Quiz.catalog((view.codex and view.codex.cards) or {}, Wiki.Wiki)
+	local state = H.scholarQuizState
+	local card = state and model.byId[state.id]
+	local function refresh(top)
+		if currentTab ~= "scholar" or H.scholarPage ~= "quiz" then return end
+		local y = if top then 0 else content.CanvasPosition.Y
+		render()
+		content.CanvasPosition = Vector2.new(0, y)
+	end
+	local function button(text, name, action, enabled, selected)
+		return add(function()
+			local b = mkButton(content, text, if selected then COLORS.gold else COLORS.leather,
+				UDim2.new(1, -6, 0, 48), action, enabled, selected)
+			b.Name = name
+			b.TextWrapped = true
+			return b
+		end)
+	end
+	add(function() return mkHeader(content, "지식 퀴즈") end)
+	if not card then
+		if state then H.scholarQuizState = nil end
+		local subject = H.scholarQuizSubject
+		local subjectPresent = not subject
+		for _, group in model.subjects do if group.title == subject then subjectPresent = true; break end end
+		if not subjectPresent then
+			subject = nil
+			H.scholarQuizSubject = nil
+		end
+		add(function()
+			return mkLabel(content, string.format("발견한 퀴즈 %d개 · 완료 %d개 · 미발견 %d개\n지식 카드를 발견하면 해당 주제의 4지선다 세 문제가 열려요.",
+				#model.rows, model.solved, model.locked), 15, INK_SOFT, false)
+		end)
+		if #model.rows == 0 then
+			add(function() return mkLabel(content, "아직 풀 수 있는 퀴즈가 없어요. 탐험이나 이야기에서 지식을 발견하고 다시 와 보세요.", 15, INK_SOFT, true) end)
+			return
+		end
+		add(function()
+			local filters = Instance.new("ScrollingFrame")
+			filters.Name = "ScholarQuizSubjects"
+			filters.Size = UDim2.new(1, -6, 0, 50)
+			filters.BackgroundTransparency = 1
+			filters.BorderSizePixel = 0
+			filters.ScrollingDirection = Enum.ScrollingDirection.X
+			filters.AutomaticCanvasSize = Enum.AutomaticSize.X
+			filters.CanvasSize = UDim2.fromOffset(0, 0)
+			filters.ScrollBarThickness = if #model.subjects >= 2 then 3 else 0
+			local layout = Instance.new("UIListLayout")
+			layout.FillDirection = Enum.FillDirection.Horizontal
+			layout.SortOrder = Enum.SortOrder.LayoutOrder
+			layout.Padding = UDim.new(0, 4)
+			layout.Parent = filters
+			local function chip(name, title, key, order)
+				local active = subject == key
+				local b = mkButton(filters, title, if active then COLORS.gold else COLORS.leather,
+					UDim2.fromOffset(136, 44), function()
+						H.scholarQuizSubject = key
+						refresh(false)
+					end, true, active)
+				b.Name = name
+				b.LayoutOrder = order
+				b.TextWrapped = true
+			end
+			chip("ScholarQuizSubject_all", "전체", nil, 0)
+			for i, group in model.subjects do
+				chip("ScholarQuizSubject_" .. i, string.format("%s · %d", group.title, group.count), group.title, i)
+			end
+			return filters
+		end)
+		for _, row in model.rows do
+			if subject and subject ~= row.subject then continue end
+			add(function()
+				local cardRow = mkRow(content, row.title, string.format("분야 %s · 난이도 %s · %d문제%s", row.subject, row.tier, row.count,
+					if row.done then " · 보상 수령 완료" else ""), {{
+					name = "ScholarQuizOpen_" .. row.id,
+					text = if row.done then "해설 보기" else "풀기", color = COLORS.gold,
+					onClick = function()
+						H.scholarQuizState = { id = row.id, index = 1, picks = {}, review = row.done }
+						refresh(true)
+					end,
+				}}, 76)
+				cardRow.Name = "ScholarQuizCard_" .. row.id
+				return cardRow
+			end)
+		end
+		return
+	end
+
+	local entry = Wiki.Wiki[card.id]
+	local questions = Quiz.questions(entry)
+	button("목록으로", "ScholarQuizBack", function()
+		H.scholarQuizState = nil
+		refresh(true)
+	end, not state.busy, false)
+	add(function() return mkHeader(content, card.title) end)
+	local chosen = 0
+	for i in questions do if state.picks[i] then chosen += 1 end end
+	local reward = Wiki.QuizReward
+	add(function()
+		return mkLabel(content, string.format("분야 %s · 난이도 %s · %d문제%s", card.subject, card.tier, #questions,
+			if card.done then " · 보상 수령 완료" else string.format(" · 전부 맞히면 +%d코인, 명성 +%d (카드당 한 번)", reward.coins, reward.fame)),
+			15, INK_SOFT, false)
+	end)
+	if state.feedback then add(function()
+		local label = mkLabel(content, state.feedback, 15, if state.passed then COLORS.green else INK_SOFT, true)
+		label.Name = "ScholarQuizFeedback"
+		return label
+	end) end
+	if state.review or card.done then
+		for i, question in questions do
+			local section, quote = Quiz.excerpt(card.id, entry, i)
+			if section and quote then
+				add(function()
+					return mkLabel(content, string.format("%d. %s\n%s", i, question.text, quote), 15, INK_SOFT, false)
+				end)
+			end
+		end
+		local source = if type(entry.quizSource) == "string" and entry.quizSource ~= "" then entry.quizSource
+			else "백과 " .. entry.topic:gsub("_", " ") .. " (CC BY-SA 4.0)"
+		add(function() return mkLabel(content, "해설 참고 · " .. source, 12, COLORS.muted, false) end)
+		if not card.done and not state.passed then
+			button("퀴즈로 돌아가기", "ScholarQuizTryAgain", function()
+				state.review = false
+				refresh(true)
+			end, not state.busy, false)
+		end
+		return
+	end
+	local index = math.clamp(state.index, 1, #questions)
+	local question = questions[index]
+	add(function() return mkHeader(content, string.format("문제 %d / %d · 난이도 %s · 답 선택 %d개", index, #questions, question.tier, chosen)) end)
+	add(function() return mkLabel(content, question.text, 17, INK_SOFT, true) end)
+	for i, option in question.options do
+		button(string.format("%d. %s", i, option), "ScholarQuizOption_" .. i, function()
+			if state.busy then return end
+			if Quiz.select(state.picks, questions, index, i) then refresh(false) end
+		end, not state.busy, state.picks[index] == i)
+	end
+	add(function()
+		local nav = Instance.new("Frame")
+		nav.Name = "ScholarQuizQuestionNavigation"
+		nav.BackgroundTransparency = 1
+		nav.Size = UDim2.new(1, -6, 0, 48)
+		local function move(delta)
+			if state.busy then return end
+			state.index = math.clamp(index + delta, 1, #questions)
+			refresh(false)
+		end
+		local prev = mkButton(nav, "이전 문제", COLORS.leather, UDim2.new(0.5, -3, 0, 46),
+			function() move(-1) end, index > 1 and not state.busy)
+		prev.Name = "ScholarQuizPrevious"
+		local nextQuestion = mkButton(nav, "다음 문제", COLORS.leather, UDim2.new(0.5, -3, 0, 46),
+			function() move(1) end, index < #questions and not state.busy)
+		nextQuestion.Name = "ScholarQuizNext"
+		nextQuestion.Position = UDim2.new(0.5, 3, 0, 0)
+		return nav
+	end)
+	local ready = Quiz.submission(card, state.picks, questions) ~= nil
+	button(if state.busy then "제출 중…" elseif ready then "정답 제출" else "모든 문제에 답을 골라 주세요",
+		"ScholarQuizSubmit", function()
+			if state.busy then return end
+			local current = Quiz.catalog((view.codex and view.codex.cards) or {}, Wiki.Wiki).byId[state.id]
+			local payload = Quiz.submission(current, state.picks, questions)
+			if not payload then return end
+			state.busy = true
+			local ok, result = pcall(call, "WikiQuiz", payload)
+			state.busy = false
+			state.passed = ok and result and result.ok == true
+			state.feedback = (ok and result and result.message) or "제출하지 못했어요. 선택한 답은 그대로예요."
+			-- 채점·지급은 기존 서버 응답만 사용한다. 해설은 기존 백과의 근거 문장을 읽는다.
+			state.review = ok and result ~= nil
+			if H.scholarQuizState == state then refresh(true) end
+		end, ready and not state.busy, ready)
+end
+
 function RENDERERS.scholar()
-	H.renderHarborOpeningLeads("scholar")
+	if H.scholarPage ~= "quiz" then H.renderHarborOpeningLeads("scholar") end
 	H.exploreScholarView = true
 	local ok, err = pcall(RENDERERS.explore)
 	H.exploreScholarView = nil
