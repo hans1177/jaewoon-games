@@ -62,6 +62,7 @@
 10. `roblox-games/mare-essentia/docs/discoveries/ANIMAL_RIG_MOTION.md` — 동물 표준 뼈대·애니메이션 이름·리액션 규칙·몬스터 재사용(변형 층)
 11. `roblox-games/mare-essentia/docs/AUTO_PLACEMENT.md` + `auto_placement_needed.csv` — 항구·지상·해전·항해 자동 배치 슬롯과 만들 파일 이름 전체 목록(드롭박스 자동 인입과 연결)
 12. **드롭박스 분류:** 모든 그림·모델은 `/Vibe2Transfer/inbox/<종류>/<이름>` 으로 올린다 — 종류·이름 표는 `roblox-games/mare-essentia/docs/READ_FIRST.md` 3-2절. 각 지시서 맨 위에도 '드롭박스 올리는 곳'이 있다.
+- **2026-12-14 오너 지시 — 원본 보관 검사 최소화:** 개인 MYBOX N: 원본 다운로드·백업·중복 제거만 하는 작업은 게임 코드·등록·배포 작업이 아니다. 기존 백업 단계의 실행 본문만 변경된 정확한 PR은 스크립트 구문·기존 보안/정책 검사와 실제 파일 해시·용량·중복·저장 결과만 확인한다. 무관한 Luau 전체 로직·항구 품질·게임 촬영 검사를 요구하지 않는다. 다른 단계, 권한, 게임 소스, 등록, 배포, 혼합·불명 변경은 기존 범위 검사와 F0~F9를 그대로 유지한다. 보관이 실제 등록·사용권·출시 검증을 뜻하지 않는다.
 
 작업 후 `roblox-games/mare-essentia/tests/run.sh` 통과(최상위 local 여유 검사 포함)와 Studio 촬영 확인 전에는 완료로 보고하지 않는다.
 
