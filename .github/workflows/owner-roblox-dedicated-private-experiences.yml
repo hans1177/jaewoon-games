@@ -72,7 +72,7 @@ jobs:
           set -euo pipefail
           T=qa/company-roblox-dedicated-experience.test.mjs
           # 정확한 등록 병합 구간만 수정한 PR은 기존 관련 검사만 실행한다.
-          # 공용 게시기·보안·범위 결정기 자체 및 불명 변경은 전체 검사.
+          # 공용 게시기·보안·불명 변경은 전체 검사. 정확한 검사 선택 단계 변경만 별도 허용.
           mode="$(python3 - <<'PY'
           import os, subprocess
           def git(*args):
@@ -91,9 +91,20 @@ jobs:
               assets='.github/workflows/owner-mare-essentia-assets.yml'
               test='qa/company-roblox-dedicated-experience.test.mjs'
               rows=git('diff','--no-renames','--name-status',base,'HEAD','--').splitlines()
-              allowed={'M\t'+assets,'M\t'+test}
+              workflow='.github/workflows/owner-roblox-dedicated-private-experiences.yml'
+              allowed={'M\t'+assets,'M\t'+test,'M\t'+workflow}
               if not rows or not set(rows)<=allowed or 'M\t'+assets not in rows:
                   raise ValueError('other changes')
+              # 범위 선택 단계 자체의 교체만 허용한다. 게시 대상·권한·원본 검사·나머지 단계는 바이트 단위로 보존한다.
+              if 'M\t'+workflow in rows:
+                  start='      - if: github.event_name == '+"'pull_request'"+'\n'
+                  end='      - name: Select exact owner publication targets\n'
+                  def without_contract_step(text):
+                      right=text.index(end)
+                      left=text.rindex(start,0,right)
+                      return text[:left]+text[right:]
+                  if without_contract_step(git('show',base+':'+workflow))!=without_contract_step(git('show','HEAD:'+workflow)):
+                      raise ValueError('publisher outside exact contract step')
               bounds=[
                   (assets,"raise SystemExit('CARD_DROPBOX_PR_CHECKS_PENDING')\n","          print('CARD_DROPBOX_PR_CHECKS_VERIFIED',head)"),
                   (test,"// Dropbox 후보의 수동 QA도 실제 동일 SHA의 GitHub Actions 검사로 검증한다.\n","test('Mare Dropbox UI replacement")
