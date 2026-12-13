@@ -1,5 +1,6 @@
 --!nonstrict
 -- The table rolls the highest offered grade once, never once per candidate.
+local Taxonomy=require(script.Parent.KnowledgeTaxonomy)
 local M = {}
 M.Names = {"일반", "고급", "희귀", "영웅", "전설"}
 M.Art = {"common", "uncommon", "rare", "epic", "legend"}
@@ -102,7 +103,7 @@ function M.collectionProgress(D,state)
 		end
 		local region=regionOf(D,source)
 		local tier=Grade[card.rarity]
-		local discipline=meta.discipline or card.field
+		local discipline=meta.discipline or Taxonomy.DisciplineOfField[card.field]
 		if region and tier and type(discipline)=="string" then
 			local key=M.collectionKey(region,tier)
 			local fields=found[key] or {}
