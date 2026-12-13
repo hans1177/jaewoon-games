@@ -2757,37 +2757,34 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					math.abs(localSkin.XVector.Y) * skinHalf.X + math.abs(localSkin.YVector.Y) * skinHalf.Y + math.abs(localSkin.ZVector.Y) * skinHalf.Z,
 					math.abs(localSkin.XVector.Z) * skinHalf.X + math.abs(localSkin.YVector.Z) * skinHalf.Y + math.abs(localSkin.ZVector.Z) * skinHalf.Z)
 				local center = localSkin.Position
-				-- 머리핀/리본은 옆면, 허리 소품은 원래 위치의 우세 방향을 유지한다.
-				local axisX = boneName == "Head" or math.abs(center.X) / target.Size.X >= math.abs(center.Z) / target.Size.Z
+				-- 머리핀은 옆면, 뒤쪽 리본은 원래 후두부 방향을 유지한다.
+				local axisX = assetName == "acc_pearl_hairpin"
+					or math.abs(center.X) / target.Size.X >= math.abs(center.Z) / target.Size.Z
 				local direction = if (if axisX then center.X else center.Z) < 0 then -1 else 1
 				local displacement = 0
 				for _, layer in model:GetChildren() do
-					local eligible = layer:IsA("Model") and (if boneName == "Head"
+					local eligible = (layer:IsA("Model") or layer:IsA("Accessory")) and (if boneName == "Head"
 						then string.match(layer.Name, "^R15Asset_hair_.+_Head$") ~= nil and not NPC_BEARD_FIT[string.match(layer.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""]
 						else string.match(layer.Name, "^R15Asset_outfit_.+_LowerTorso$") ~= nil)
 					if not eligible then continue end
-					local visible = false
+					-- 숨은 루트나 떨어진 다른 머리 가닥을 포함한 전체 경계 대신
+					-- 장식과 실제로 겹치는 개별 가시 부품만 관절 좌표에서 비교한다.
 					for _, mesh in layer:GetDescendants() do
-						if mesh:IsA("BasePart") and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then
-							visible = true
-							break
+						if not mesh:IsA("BasePart") or mesh.Transparency >= 0.95 or mesh.LocalTransparencyModifier >= 0.95 then continue end
+						local localLayer = target.CFrame:ToObjectSpace(mesh.CFrame)
+						local half = mesh.Size * 0.5
+						local extent = Vector3.new(
+							math.abs(localLayer.XVector.X) * half.X + math.abs(localLayer.YVector.X) * half.Y + math.abs(localLayer.ZVector.X) * half.Z,
+							math.abs(localLayer.XVector.Y) * half.X + math.abs(localLayer.YVector.Y) * half.Y + math.abs(localLayer.ZVector.Y) * half.Z,
+							math.abs(localLayer.XVector.Z) * half.X + math.abs(localLayer.YVector.Z) * half.Y + math.abs(localLayer.ZVector.Z) * half.Z)
+						local delta = center - localLayer.Position
+						if math.abs(delta.X) < skinExtent.X + extent.X and math.abs(delta.Y) < skinExtent.Y + extent.Y
+							and math.abs(delta.Z) < skinExtent.Z + extent.Z then
+							local penetration = if axisX then skinExtent.X + extent.X - delta.X * direction
+								else skinExtent.Z + extent.Z - delta.Z * direction
+							-- 기존 이동 상한은 그대로. 실제 메시 관통이 아닌 경계 교차의 보정이다.
+							displacement = math.max(displacement, penetration + 0.02)
 						end
-					end
-					if not visible then continue end
-					local layerCf, layerSize = layer:GetBoundingBox()
-					local localLayer = target.CFrame:ToObjectSpace(layerCf)
-					local half = layerSize * 0.5
-					local extent = Vector3.new(
-						math.abs(localLayer.XVector.X) * half.X + math.abs(localLayer.YVector.X) * half.Y + math.abs(localLayer.ZVector.X) * half.Z,
-						math.abs(localLayer.XVector.Y) * half.X + math.abs(localLayer.YVector.Y) * half.Y + math.abs(localLayer.ZVector.Y) * half.Z,
-						math.abs(localLayer.XVector.Z) * half.X + math.abs(localLayer.YVector.Z) * half.Y + math.abs(localLayer.ZVector.Z) * half.Z)
-					local delta = center - localLayer.Position
-					if math.abs(delta.X) < skinExtent.X + extent.X and math.abs(delta.Y) < skinExtent.Y + extent.Y
-						and math.abs(delta.Z) < skinExtent.Z + extent.Z then
-						local penetration = if axisX then skinExtent.X + extent.X - delta.X * direction
-							else skinExtent.Z + extent.Z - delta.Z * direction
-						-- 장착 부위에서 분리되지 않도록 이동 상한을 둔다. 경계 교차는 실제 메시 관통 확정이 아니다.
-						displacement = math.max(displacement, penetration + 0.02)
 					end
 				end
 				local axisSize = if axisX then target.Size.X else target.Size.Z
