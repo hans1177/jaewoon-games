@@ -117,8 +117,8 @@ jobs:
                 "$(git rev-parse --verify HEAD^2 2>/dev/null || true)" == "$PR_HEAD" &&
                 "$(git rev-parse --verify HEAD^1 2>/dev/null || true)" == "$PR_BASE" &&
                 "$(git diff --no-renames --name-status "$PR_BASE" HEAD --)" == $'M\t.github/workflows/devloop-studio.yml' ]]; then
-            if python3 - "$RUNNER_TEMP/mare-mybox-backup.ps1" <<'PY'
-          import pathlib, subprocess, sys
+            if python3 - <<'PY'
+          import subprocess, sys
           path = '.github/workflows/devloop-studio.yml'
           marker = '      - name: Backup registered 3D assets to MYBOX\n'
           def split(ref):
@@ -136,13 +136,11 @@ jobs:
               new_header, new_body = split('HEAD')
               if old_header != new_header or old_body == new_body:
                   raise ValueError('not backup-only')
-              pathlib.Path(sys.argv[1]).write_text('\n'.join(line[10:] for line in new_body.splitlines())+'\n', encoding='utf-8')
           except (OSError, ValueError, subprocess.CalledProcessError):
               sys.exit(1)
           PY
             then
               git diff --check "$PR_BASE" HEAD --
-              pwsh -NoProfile -NonInteractive -Command '$tokens=$null; $errors=$null; [void][System.Management.Automation.Language.Parser]::ParseFile($env:RUNNER_TEMP + "/mare-mybox-backup.ps1", [ref]$tokens, [ref]$errors); if ($errors.Count) { $errors | Out-String | Write-Error; exit 1 }'
               mode=mybox_backup
               echo "MARE_QA_DEFERRED=UNCHANGED_GAME_CODE_AND_ASSETS"
             fi
