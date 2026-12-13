@@ -6,7 +6,22 @@ M.Names = {"일반", "고급", "희귀", "영웅", "전설"}
 M.Art = {"common", "uncommon", "rare", "epic", "legend"}
 M.ShopRegions={"europe","east_asia","new_world","middle_east","southeast_asia","africa","neutral"}
 M.ShopPrices={180,450,1100,2600,6000}
-M.ShopTradeRequired={0,0,25,40,60}
+M.ShopTradeRequired={0,0,5000,15000,30000}
+function M.creditTrade(state,country,profit)
+	if type(country)~="string" or type(profit)~="number" or profit~=profit or math.abs(profit)==math.huge then return {} end
+	state.stats.cardShopTradeProfit=state.stats.cardShopTradeProfit or {}
+	local records=state.stats.cardShopTradeProfit
+	local current=records[country] or { net=0, peak=0 }
+	local previous=current.peak
+	current.net=math.clamp(current.net+profit,-1000000000,1000000000)
+	current.peak=math.max(current.peak,current.net,0)
+	records[country]=current
+	local unlocked={}
+	for _,threshold in M.ShopTradeRequired do 
+		if previous<threshold and current.peak>=threshold then table.insert(unlocked,threshold) end
+	end
+	return unlocked
+end
 local CultureShop={north_sea="europe",atlantic_europe="europe",mediterranean="europe",
 	east_asia="east_asia",southeast_asia="southeast_asia",south_asia="southeast_asia",
 	red_sea="middle_east",west_africa="africa",east_africa="africa",americas="new_world"}

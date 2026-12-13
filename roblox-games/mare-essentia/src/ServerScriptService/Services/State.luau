@@ -1122,16 +1122,17 @@ return function(D)
 				end
 			end
 		end
-		if type(saved.stats)=="table" and type(saved.stats.cardShopTradeRep)=="table" then
+		if type(saved.stats)=="table" and type(saved.stats.cardShopTradeProfit)=="table" then
 			local countries={}
 			for _,port in D.Ports.Ports do countries[port.country]=true end
 			local restored={}
-			for country,value in saved.stats.cardShopTradeRep do
-				if type(country)=="string" and countries[country] then
-					restored[country]=math.floor(num(value,0,0,100))
+			for country,value in saved.stats.cardShopTradeProfit do
+				if type(country)=="string" and countries[country] and type(value)=="table" then
+					local net=num(value.net,0,-1e9,1e9)
+					restored[country]={net=net,peak=math.max(net,num(value.peak,0,0,1e9))}
 				end
 			end
-			(s.stats :: any).cardShopTradeRep=restored
+			(s.stats :: any).cardShopTradeProfit=restored
 		end
 		if type(saved.stats)=="table" and type(saved.stats.tavernTierBox)=="table" and s.cardbook then
 			local ledger=D.CardBook.routineState(s.cardbook)

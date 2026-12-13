@@ -1505,7 +1505,15 @@ local function extraTests()
 					and rewardState.coins==chest.ShopPrices[5]+10)
 				rewardState.harborPaid[rewardState.portId]=10000
 				check("투자만으로 전설 상자를 열 수 없다",not act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"}))
-				rewardState.stats.cardShopTradeRep={[D.Ports.Ports[rewardState.portId].country]=chest.ShopTradeRequired[5]}
+				local marketCountry=D.Ports.Ports[rewardState.portId].country
+				local t1=chest.creditTrade(rewardState,marketCountry,4999)
+				local t2=chest.creditTrade(rewardState,marketCountry,1)
+				local t3=chest.creditTrade(rewardState,marketCountry,25000)
+				chest.creditTrade(rewardState,marketCountry,-25001)
+				local marketBook=rewardState.stats.cardShopTradeProfit[marketCountry]
+				check("누적 순이익 5000·15000·30000 해금, 후속 손실은 순이익만 차감",
+					#t1==0 and #t2==1 and t2[1]==5000 and #t3==2 and t3[2]==30000
+					and marketBook.net==4999 and marketBook.peak==30000)
 				rewardState.coins=cash
 				check("전설 상자 구매: 잔액 부족이면 코인 차감 없음",
 					not act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"}) and rewardState.coins==cash)

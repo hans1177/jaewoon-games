@@ -151,11 +151,12 @@ return function(D, S)
 		local regional=chest.shopRegion(D,port)
 		local regions=if regional then {regional,"neutral"} else {"neutral"}
 		local allowed,reasons={},{}
-		local credit=state.stats.cardShopTradeRep and state.stats.cardShopTradeRep[port.country] or 0
+		local performance=state.stats.cardShopTradeProfit and state.stats.cardShopTradeProfit[port.country]
+		local net,peak=math.floor(performance and performance.net or 0),performance and performance.peak or 0
 		for tier=1,5 do
 			local need=chest.ShopTradeRequired[tier]
-			allowed[tier]=credit>=need
-			reasons[tier]=if allowed[tier] then "" else string.format("이 나라 교역 실적 %d / %d · 교역소에 판매",credit,need)
+			allowed[tier]=peak>=need
+			reasons[tier]=if allowed[tier] then "" else string.format("이 나라 누적 교역 순이익 %d / %d코인",net,need)
 		end
 		return regions,allowed,reasons
 	end
