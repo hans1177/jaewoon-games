@@ -409,7 +409,12 @@ test('선장실 직책판은 실제 직책·적합 후보와 지상 지원 순�
  test('주점과 조선소의 기능 분리는 기존 행동과 구매 조건을 보존한다',()=>{
  const tavern=game.split('function RENDERERS.board()')[1].split('function RENDERERS.war()')[0];
  assert.ok(tavern.includes('TavernSectionIndex'));
- for(const action of ['TavernJob','TavernAbandon','TavernPick','TavernDecline','TavernRumor','TavernDrink','TavernTalk','TavernStranger']) assert.ok(tavern.includes('call("'+action+'"'));
+ for(const action of ['TavernRumor','TavernDrink','TavernTalk','TavernStranger']) assert.ok(tavern.includes('call("'+action+'"'));
+ const journal=game.split('onTavernAction = function')[1].split('onJournal = function')[0];
+ for(const action of ['TavernJob','TavernAbandon']) {
+  assert.ok(journal.includes('H.call("'+action+'"'),action);
+  assert.ok(!tavern.includes('call("'+action+'"'),action);
+ }
  assert.ok(tavern.includes('playStory(ev)'));
  assert.ok(tavern.includes('H.tavernOfferKey ~= offerKey'));
  const yard=game.split('local function renderYard(page)')[1].split('H.yardHall = openYardHall')[0];
@@ -1090,7 +1095,10 @@ test('은행 금액·외교 중복·주점 빈 장부의 다음 행동을 명확
  const diplo=game.split('function RENDERERS.diplomacy()')[1].split('function RENDERERS.map()')[0];
  assert.ok(!diplo.includes('국가 관계 — 우리는')); assert.ok(diplo.includes('else "자유 항구"'));
  const tavern=game.split('function RENDERERS.board()')[1].split('function RENDERERS.war()')[0];
- assert.ok(tavern.includes('if not q.active and #(q.offer or {}) == 0 then')); assert.ok(tavern.includes('"주점 활동으로", COLORS.gold, UDim2.new(1, -6, 0, 48)'));
+ const emptyClues=tavern.split('if #leads == 0 then')[1].split('for _, lead in leads do')[0];
+ assert.ok(emptyClues.includes('지금 이 항구에서 들을 수 있는 단서가 없어요.'));
+ assert.ok(emptyClues.includes('"주점 활동으로", COLORS.gold, UDim2.new(1, -6, 0, 48)'));
+ assert.ok(emptyClues.includes('H.tavernMenuPage = "visit"'));
  for(const width of [120,160,220,280,320,375,568,832,1024]) {
   const cols=Math.min(3,Math.max(1,Math.floor((width+4)/96))), height=Math.ceil(3/cols)*52;
   for(let n=0;n<3;n++){const x=(n%cols)*width/cols+2,y=2+Math.floor(n/cols)*52;assert.ok(width/cols-4>=44&&x+width/cols-4<=width&&y+48<=height);}
@@ -2226,9 +2234,12 @@ test('공통 메뉴의 설명 요약은 전체 상세 정보와 핵심 판단 �
 test('주점 의뢰와 함대전 목록은 판단 수치와 상세 원문을 분리하고 기존 행동을 보존한다',()=>{
  const board=game.split('function RENDERERS.board()')[1].split('function RENDERERS.war()')[0];
  const war=game.split('function RENDERERS.war()')[1].split('function RENDERERS.battle()')[0];
- for(const token of ["local target = detail(j)","H.showFullText(row, j.name","tostring(j.text or \"\")","j.failFame or 0","if j.blocked then sub","call(\"TavernJob\", { id = j.id })","call(\"TavernPick\", { index = i })","call(\"TavernAbandon\")","enabled = q.active == nil"]) assert.ok(board.includes(token),token);
+ const clues=board.split('if page == "jobs" then')[1].split('if page == "visit" then')[0];
+ for(const key of ['q.active.here','q.rumorEvent','q.grandOffer','q.offer','key="tavern:"..lead.id']) assert.ok(clues.includes(key),key);
+ const journal=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalPanel.luau','utf8');
+ for(const key of ['job.left','job.blocked','choice.locked','job.coins','job.failFame','ctx.onTavernAction(job,i)']) assert.ok(journal.includes(key),key);
  for(const token of ["local summary = string.format(\"%d차수 · Lv.%d\\n보상 %s코인\"","H.commas(c.coins)","if c.blocked then summary","c.blocked == nil and w == nil","H.warListReturn"]) assert.ok(war.includes(token),token);
- assert.equal([...board.matchAll(/H\.showFullText\(row, j\.name/g)].length,2);
+ assert.ok(!clues.includes("H.showFullText"));
  assert.equal(mobile.TouchMin,44);
 });
 

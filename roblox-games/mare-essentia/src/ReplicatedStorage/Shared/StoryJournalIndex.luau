@@ -131,6 +131,21 @@ function J.collect(ctx,view)
 		table.insert(out,row)
 	end
 
+	local tavern=view.tavernQ or {}
+	local function tavernStory(job,status)
+		if not (job and job.id and job.name) then return end
+		local id="tavern:"..job.id
+		local n=node(id,1,job.name,if job==tavern.active and not job.here then nil else normalPort(ctx,here),status,job.text)
+		n.goal=if job.kind=="deliver" and job.good then string.format("%s %d개 납품",job.good,job.amount or 0)
+			elseif job.kind=="hunt" then "상대 확인 · "..tostring(job.enemy or job.name) else "상황을 살피고 선택하기"
+		add({key=id,name=job.name,region="shared",category=if job.kind=="hunt" then "battle" else "main",
+			nodes={n},teaser=job.text,openKind="tavern",tavernJob=job,tavernActive=job==tavern.active})
+	end
+	tavernStory(tavern.active,"active")
+	tavernStory(tavern.rumorEvent,"available")
+	tavernStory(tavern.grandOffer,"available")
+	for _, offer in tavern.offer or {} do tavernStory(offer,"available") end
+
 	for _, chapter in A.authoredChapters(ctx.Quests) do
 		local ns={}
 		for i,q in chapter.steps do
