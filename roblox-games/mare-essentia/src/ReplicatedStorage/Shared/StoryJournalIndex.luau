@@ -344,6 +344,20 @@ function J.collect(ctx,view)
 	end
 	for _, entry in questView.done or {} do journalQuest(entry,"done","done") end
 
+	local tavern=view.tavernQ or {}
+	local function tavernQuest(entry,status)
+		if not (entry and entry.id and entry.name) then return end
+		local id="tavern:"..tostring(entry.id)
+		local n=node(id,1,entry.name,normalPort(ctx,entry.portId),status,entry.text)
+		add({key=id,name=entry.name,region="shared",category=categoryByKind[entry.kind] or "quest",
+			nodes={n},teaser=entry.text,openKind="journal",journalSection="tavern"})
+	end
+	tavernQuest(tavern.active,"active")
+	tavernQuest(tavern.grandOffer,"available")
+	for _, entry in tavern.offer or {} do
+		tavernQuest(entry,if entry.blocked then "clue" else "available")
+	end
+
 	-- Keep a story once in the list. Its exact authored card paths are choices inside that same right panel.
 	local stories,byKey,grouped={}, {}, {}
 	for _,row in out do byKey[row.key]=row end
