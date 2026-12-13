@@ -4390,6 +4390,17 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			H.startField(site,nil,{id=q.id,region=storyRegion,node=selectedNode or 1,clueStage=true})
 			if not inField then H.openCardAcquisition(storyRegion,selectedNode or 1,nil,q.id) end
 		end,
+		onTavernAction = function(job, choice, abandon)
+			if busy then return end
+			if abandon then return H.call("TavernAbandon") end
+			local hunt = job.kind == "hunt"
+			if hunt then close(); closeDeck() end
+			local result = H.call("TavernJob", {id=job.id, choice=choice})
+			if hunt and not (result and result.ok) then
+				H.openCardAcquisition(nil,nil,nil,nil,nil,nil,true,nil,nil,nil,nil,{key="tavern:"..job.id})
+			end
+			return result
+		end,
 		onJournal = function(section, id)
 			close(); closeDeck()
 			openTab("quest",nil,nil,section,true)
@@ -24149,7 +24160,7 @@ function RENDERERS.board()
 	elseif #(q.offer or {}) == 0 then H.tavernOfferKey = nil end
 	H.tavernShownOffers = q.offer
 	local rumorKey = q.rumorEvent and q.rumorEvent.id
-	if rumorKey and rumorKey ~= H.tavernRumorKey then page = "stories"; H.tavernMenuPage = page end
+	if rumorKey and rumorKey ~= H.tavernRumorKey then page = "jobs"; H.tavernMenuPage = page end
 	H.tavernRumorKey = rumorKey
 	H.statStrip({
 		{ "맡은 의뢰", if q.active then "1건" else "없음", tone = "key" },
@@ -24162,7 +24173,7 @@ function RENDERERS.board()
 		bar.BackgroundTransparency = 1
 		bar.Size = UDim2.new(1, -6, 0, 52)
 		local buttons = {}
-		for n, spec in {{ "visit", "주점 활동" }, { "jobs", "의뢰 장부" }, { "stories", "소문·이야기" }} do
+		for n, spec in {{ "visit", "주점 활동" }, { "jobs", "항구 단서" }, { "stories", "항구 이야기" }} do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.new(1/3, -4, 0, 48), function()
 				if page == spec[1] then return end
 				H.tavernMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
@@ -24190,97 +24201,33 @@ function RENDERERS.board()
 		task.defer(fitSectionIndex)
 		return bar
 	end)
-	local KIND = { hunt = "전투", deliver = "납품", event = "선택" }
-	local function money(j)
-		if j.kind == "event" then return "" end
-		return string.format("\n보상 %d코인 · 명성 +%d%s", j.coins or 0, j.fame or 0, if j.shady then string.format("  (실패·포기 시 명성 -%d)", j.failFame or 0) else "")
-	end
-	local function detail(j)
-		local sub = ""
-		if j.kind == "hunt" then sub = "상대: " .. tostring(j.enemy) end
-		if j.kind == "deliver" and j.good then sub = string.format("%s %d개 납품", j.good, j.amount or 0) end
-		return sub
-	end
 	if q.note then
 		add(function() return mkRow(content, "알림", q.note, nil, 64) end)
 	end
 	if page == "jobs" then
-	-- 1) 지금 맡은 의뢰
-	add(function() return mkHeader(content,"진행 중인 이야기") end)
-	if q.active then
-		local j = q.active
-		add(function()
-			local tagText = if j.shady then "수상한 손님" elseif j.src == "grand" then "큰 사건" elseif j.src == "legend" then "전설" else "의뢰"
-			local sub = string.format("기한 %d일 남음", j.left or 0)
-			if j.blocked then sub ..= "\n" .. j.blocked end
-			sub ..= money(j)
-			local target = detail(j)
-			if target ~= "" then sub ..= "\n" .. target end
-			local row
-			local buttons = {
-				{ text = "상세", color = COLORS.leather, onClick = function()
-					if row then H.showFullText(row, j.name .. "\n\n" .. tostring(j.text or "") .. "\n\n" .. sub .. (if j.shady then "\n포기 시 명성 감소" else "\n포기 불이익 없음")) end
-				end },
-			}
-			if j.kind ~= "event" then
-				table.insert(buttons, { text = if j.kind == "hunt" then "출격" else "납품", color = COLORS.red, enabled = j.blocked == nil, onClick = function() call("TavernJob", { id = j.id }) end })
-			end
-			table.insert(buttons, { text = "포기", color = COLORS.grey, onClick = function() call("TavernAbandon") end })
-			local note = if j.shady then (if j.kind == "event" then "\n포기 시 명성 감소" else "") else "\n포기 불이익 없음"
-			row = mkRow(content, string.format("[%s·%s] %s", tagText, j.tag or KIND[j.kind] or "", j.name), sub .. note, buttons, 78)
-			return row
-		end)
-		if j.kind == "event" then
-			for i, c in j.choices or {} do
-				add(function()
-					return mkRow(content, c.label, c.hint, { { text = "선택", color = COLORS.red, enabled = not c.locked, onClick = function() call("TavernJob", { id = j.id, choice = i }) end } }, 56)
-				end)
+		local leads = {}
+		local seen = {}
+		local function addLead(lead)
+			if lead and not seen[lead.id] and (not q.active or q.active.id == lead.id or lead == q.rumorEvent) then
+				seen[lead.id] = true
+				table.insert(leads, lead)
 			end
 		end
-	else
-		add(function() return mkLabel(content, "진행 중인 이야기가 없어요. 주점에서 소문을 들어 보세요.", 17, INK_SOFT, true) end)
-	end
-	if not q.active and not q.grandOffer and #(q.offer or {})==0 then
-		add(function()
-			return mkButton(content, "주점 활동으로", COLORS.gold, UDim2.new(1, -6, 0, 48), function()
-				H.tavernMenuPage = "visit"; content.CanvasPosition = Vector2.zero; render()
-			end, true)
-		end)
-	end
-	-- Opening an available scene is informational. Only the actual activity
-	-- can consume its opportunity and enter its original reward/expiry flow.
-	local openStories=table.clone(q.offer or {})
-	if q.grandOffer then table.insert(openStories,1,q.grandOffer) end
-	if #openStories>0 then
-		local who=if q.offerKind=="shady" then "구석자리에서 들은 이야기"
-			elseif q.offerKind=="legend" then "주인이 낮춘 목소리" else "지금 이어갈 이야기"
-		add(function() return mkHeader(content,who) end)
-		for _,j in openStories do
+		if q.active and q.active.here then addLead(q.active) end
+		addLead(q.rumorEvent)
+		addLead(q.grandOffer)
+		for _, offer in q.offer or {} do addLead(offer) end
+		if #leads == 0 then
+			add(function() return mkLabel(content, "지금 이 항구에서 들을 수 있는 단서가 없어요.", 16, INK_SOFT, false) end)
+		end
+		for _, lead in leads do
 			add(function()
-				local sub=string.gsub(money(j),"^\n","")
-				local target=detail(j)
-				if target~="" then sub..=(if sub~="" then "\n" else "")..target end
-				if j.blocked then sub..=(if sub~="" then "\n" else "")..j.blocked end
-				local row
-				local buttons={{text="이야기 보기",color=COLORS.leather,onClick=function()
-					if row then H.showFullText(row,j.name.."\n\n"..tostring(j.text or "")..(if sub~="" then "\n\n"..sub else "")) end
-				end}}
-				if j.kind~="event" then
-					table.insert(buttons,{text=if j.kind=="hunt" then "출격" else "납품",color=if j.shady then COLORS.red else COLORS.green,
-						enabled=not q.active and not j.blocked,onClick=function() call("TavernJob",{id=j.id}) end})
-				end
-				row=mkRow(content,string.format("[%s] %s",j.tag or KIND[j.kind] or "",j.name),sub,buttons,78)
-				return row
+				return mkButton(content, lead.name, COLORS.leather, UDim2.new(1, -6, 0, 44), function()
+					H.openCardAcquisition(nil,nil,nil,nil,nil,nil,true,nil,nil,nil,nil,{key="tavern:"..lead.id})
+				end, true)
 			end)
-			if j.kind=="event" then
-				for i,option in j.choices or {} do add(function()
-					return mkRow(content,option.label,option.hint,{{text="선택",color=COLORS.red,enabled=not option.locked,
-						onClick=function() call("TavernJob",{id=j.id,choice=i}) end}},56)
-				end) end
-			end
 		end
-	end
-	return
+		return
 	end
 	if page == "visit" then
 	-- 3) 주점에서 할 수 있는 일
@@ -24288,7 +24235,7 @@ function RENDERERS.board()
 	add(function()
 		return H.tileGrid({
 			{ icon = "quest", title = "일반 소문 듣기", sub = "무료 · 무작위 소식", btn = "듣기", color = COLORS.blue, onClick = function() call("TavernRumor") end },
-			{ icon = "cc0_goldcoins", title = "술 사 주기", sub = string.format("%d코인 · 일감 2택", q.drinkCost or 30), btn = "술 사기", color = COLORS.gold, enabled = q.active == nil, onClick = function() call("TavernDrink") end },
+			{ icon = "cc0_goldcoins", title = "술 사 주기", sub = string.format("%d코인 · 이 항구의 단서 2건", q.drinkCost or 30), btn = "술 사기", color = COLORS.gold, enabled = q.active == nil, onClick = function() call("TavernDrink") end },
 			{ icon = "cc0_helmet", title = "동료와 대화", sub = "호감도 · 이야기", btn = "대화", color = COLORS.blue, onClick = function() call("TavernTalk") end },
 			{ icon = "journal", title = "이야기와 물품 상자", sub = "기존 이야기·백과 기록·전투 카드와 상자", btn = "이야기", color = COLORS.gold,
 				onClick = function() H.openCardAcquisition() end },
@@ -24327,21 +24274,8 @@ function RENDERERS.board()
 	end)
 	return
 	end
-	-- 4) 소문에서 나온 선택 사건
-	if q.rumorEvent then
-		local j = q.rumorEvent
-		add(function() return mkHeader(content, "소문의 사건") end)
-		add(function()
-			return mkRow(content, string.format("[%s] %s", j.tag or "", j.name), j.text, nil, 90)
-		end)
-		for i, c in j.choices or {} do
-			add(function()
-				return mkRow(content, c.label, c.hint, { { text = "선택", color = COLORS.red, enabled = not c.locked, onClick = function() call("TavernJob", { id = j.id, choice = i }) end } }, 56)
-			end)
-		end
-	end
 	-- 5) 이 항구의 이야기 (수상한 손님이 광장에 서 있던 시절의 이야기도 이곳에서 들어요)
-	if not q.rumorEvent and #(view.story or {}) == 0 then
+	if #(view.story or {}) == 0 then
 		add(function() return mkLabel(content, "현재 들을 수 있는 이야기가 없어요.", 16, INK_SOFT, false) end)
 	end
 	if view.story and #view.story > 0 then
