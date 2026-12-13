@@ -48,6 +48,12 @@ return function(D, S)
 		return RARITY_PATH[card.rarity] or "현장 조사"
 	end
 
+	local function fusionForCard(state, card)
+		local tree = D.KnowledgeTree
+		local node = tree and tree.ById and tree.ById[card.id]
+		return node and tree.fusionProgress(state, node.disc) or nil
+	end
+
 	-- [2/3 연계 연구] 기존 도감·연구·동료·퀘스트 저장만 읽는다.
 	local function cardBlockReason(state, card)
 		if not card then return "존재하지 않는 카드예요" end
@@ -55,7 +61,11 @@ return function(D, S)
 		if card.fromYear and year < card.fromYear then
 			return string.format("%d년 이후 연구할 수 있는 지식이에요", card.fromYear)
 		end
-		if card.visitPort==state.portId and D.Cards.RegionalResearchIds and D.Cards.RegionalResearchIds[card.id] then
+		local fusion = fusionForCard(state, card)
+		if fusion and not fusion.open then
+			return "모든 선행 학문 보고 필요: " .. D.KnowledgeTree.fusionChecklist(fusion)
+		end
+		if card.visitPort == state.portId and (fusion or (D.Cards.RegionalResearchIds and D.Cards.RegionalResearchIds[card.id])) then
 			local minimum=D.Facilities.visitMinimum("scholar",state.portId)
 			local dev=if minimum and minimum>1 then S.Village.portDev(state,state.portId) else nil
 			if not D.Facilities.has("scholar",state.portId,S.Harbor.level(state),dev and dev.level) then
@@ -127,6 +137,10 @@ return function(D, S)
 		if not card or state.discovered[cardId] then
 			return false
 		end
+		-- 융합 지식은 일반 방문이나 보상 경로가 아닌 실제 서재 문헌 연구를 통과해야 한다.
+		local fusion = fusionForCard(state, card)
+		if fusion and (type(origin) ~= "table" or origin.method ~= "research"
+			or card.visitPort ~= state.portId or cardBlockReason(state, card)) then return false end
 		state.discovered[cardId] = true
 		-- [개인 탐험 백과] 서버가 판정한 최초 획득 경위만 저장한다.
 		-- 기존 획득 수량·보상·드롭 확률은 변경하지 않는다.
@@ -249,12 +263,22 @@ return function(D, S)
 		if survey and not table.find(site.pool,target) then return false,"이 현장에 왕궁이 확인할 기록이 없어요" end
 		local cp=if survey or acquisition or companionArchive then nil else checkpointOf(state,site)
 		if cp and target and cp.cardId~=target then cp=nil end
+		local stageAtEntry = if cp then cp.stage else 0
+		local active = fieldRuns[state]
+		-- The same validated entry or a retry of its response must not replace the active run.
+		-- Keep normal return (committed), different destinations and distinct quest routes separate.
+		if active and not active.committed and active.siteId == site.id and active.stage == stageAtEntry
+			and active.cardAcquisitionId == acquisition and active.courtSurveyId == survey
+			and active.storyQuestId == (story and story.id) and active.storyClueId == (clue and clue.id)
+			and active.companionArchive == (companionArchive == true) then
+			return true, "", active.id, table.clone(active.encounter)
+		end
 		nextFieldRunId += 1
 		-- [서버 편성] 클라이언트가 보낸 위험도·적 수·최대 체력은 읽지 않는다.
 		local enemyCount, bossCount = D.ActionCombat.fieldEnemyCounts(site.minLevel)
 		local encounter={enemyCount=enemyCount,bossCount=bossCount,bossMaxHp=D.ActionCombat.fieldEnemyMaxHp("boss"),
 			storyGuard=story and story.fieldGuard}
-		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = if cp then cp.stage else 0, cardId=if acquisition then observation elseif target then target elseif cp then cp.cardId else nil,
+		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = stageAtEntry, cardId=if acquisition then observation elseif target then target elseif cp then cp.cardId else nil,
 			cardAcquisitionId=acquisition,courtSurveyId=survey,storyQuestId=story and story.id,storyClueId=clue and clue.id,encounter=encounter,companionArchive=companionArchive==true }
 		-- 편성만 확정한다. 현장 위치·공격 판정은 아직 서버에 이관하지 않았다.
 		return true, "", nextFieldRunId, table.clone(encounter)

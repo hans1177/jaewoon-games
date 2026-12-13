@@ -173,6 +173,14 @@ return function(D, S)
 			needed += construction[id]
 		end
 		construction.active = construction.spending > 0.01 and needed > 0.01
+		local bottlenecks = E.infrastructureBottlenecks(t)
+		if #bottlenecks > 0 then
+			local policy = X.tariffPolicy(state, portId)
+			for _, row in ipairs(bottlenecks) do
+				row.canSell = row.need > 0 and not (policy and policy.closed)
+					and (E.tradeAbsorb(t, row.goodId) or 0) > 0
+			end
+		end
 		return {
 			pop = math.floor(t.pop), stage = t.stage, stageName = v.name, residents = v.residents, buildingScale = v.buildingScale,
 			houses = v.houses, perNpc = v.perNpc, districts = v.districts, mood = v.mood, jobs = jobs, facilities = E.facilities(t),
@@ -184,7 +192,7 @@ return function(D, S)
 			day = w.day, year = math.floor(E.year(w)), technology = technology, specialties = specialties, industries = industries,
 			buildings = bld, housing = { cap = math.floor(E.housingCap(t)), ratio = math.floor(t.housingRatio * 100 + 0.5) },
 			work = { jobs = math.floor(E.jobsCap(t)), unemployment = math.floor(t.unemp * 100 + 0.5) },
-			service = svc, construction = construction,
+			service = svc, construction = construction, infrastructureBottlenecks = bottlenecks,
 			nation = X.nationSummary(state, w, portId),
 			nationLink = X.portNation(state, w, portId),
 		}
@@ -275,14 +283,16 @@ return function(D, S)
 	end
 
 	-- 지식카드(학문) → 마을 경제 기술 분야. 한 학문이 여러 분야에 가중치로 퍼진다.
+	-- 두 학문 모두 이미 있는 의학 기술에만 기여한다. 선행 지식은 다시 가르치지 않는다.
+	local medicineTechnology = { medicine = 1 }
 	local DISC_TECH = {
 		botany = { agri = 1 }, zoology = { agri = 0.6 }, chemistry = { agri = 0.4, craft = 0.6 },
 		architecture = { craft = 1 }, mineralogy = { craft = 0.8 }, physics = { craft = 0.7 }, art = { craft = 0.4, gov = 0.3 },
 		commerce = { commerce = 1 }, linguistics = { commerce = 0.5, gov = 0.5 }, philosophy = { gov = 0.5, commerce = 0.2 },
 		geography = { sea = 0.7 }, navigation = { sea = 1 }, astronomy = { sea = 0.5 }, meteorology = { sea = 0.6, agri = 0.3 }, shipbuilding = { sea = 0.8, craft = 0.3 },
-		medicine = { medicine = 1 },
+		medicine = medicineTechnology, medicinal_botany = medicineTechnology,
 		history = { gov = 0.8 }, archaeology = { gov = 0.4 }, mythology = { gov = 0.2 },
-		-- [승격 학문] 57개 학문 각각이 기존 6대 문명 기술에 직접 기여한다.
+		-- [승격 학문] 활성 학문 각각이 기존 6대 문명 기술에 기여한다.
 		mystery = { gov = 0.15, sea = 0.15 }, lostland = { sea = 0.4 },
 		philology = { commerce = 0.25, gov = 0.35 }, ethics = { gov = 0.5 },
 		religious_studies = { gov = 0.45 }, law = { gov = 1, commerce = 0.2 },
@@ -318,7 +328,7 @@ return function(D, S)
 					t.tech[f] += TEACH_STEP * (points or 1) * wt * share / (t.tech[f] ^ 0.3)
 				end
 				-- 학자의 연구가 마지막 채택 조건을 채웠다면 그 도시에서 곧바로 실용화한다.
-				E.adoptTechnologies(t, E.year(w))
+				E.adoptTechnologies(t)
 			end
 		end
 		worldDirty = true

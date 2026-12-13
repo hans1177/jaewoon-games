@@ -19,6 +19,7 @@ export type Port = {
 	produces: { string }, -- 싸게 파는 품목
 	demands: { string }, -- 비싸게 사는 품목
 	shipyard: boolean,
+	coastal: boolean?, -- nil은 종전의 해안·수운 항구; false는 실제로 확인된 내륙 도시만
 }
 
 export type Nation = {

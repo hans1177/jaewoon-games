@@ -98,7 +98,8 @@ function H.placeCharacterOnSpawn(character)
 	local root = character:WaitForChild("HumanoidRootPart", 10)
 	if not root then return end
 	-- [탐험·항해 보호] 다른 실제 장면이 캐릭터를 관리할 때는 항구로 돌려놓지 않는다.
-	if workspace:FindFirstChild("FieldScene") or workspace:GetAttribute("VoyageActive") then return end
+	if workspace:FindFirstChild("FieldScene") or workspace:GetAttribute("VoyageActive")
+		or (H.facilityRoom and H.facilityRoom.character == character) then return end
 	-- [항구 스폰] 바닥이 생기기 전에는 보이지 않게 고정하고, 준비되면 실제 항구 위치로 이동한다.
 	root.Anchored = true
 	if sceneSpawn then
@@ -4844,15 +4845,22 @@ do
 			status.TextScaled, status.ZIndex = true, 72
 			if offer then
 				local cardArt = NavalBattle or require(Shared:WaitForChild("NavalBattle"))
+				local function storyChoiceCapped(id)
+					if not storySource then return false end
+					local def=CBk.def(id)
+					local owned=(view.cardbook and view.cardbook.owned) or {}
+					return not def or (owned[id] or 0)>=(if def.maxCopies==1 then 1 else 9)
+				end
 				local count = #offer.ids
 				for index, id in offer.ids do
 					local data = CBk.def(id)
 					local name = data and data.name or id
 					local key = data and cardArt.cardArtworkKey(data)
 					local artId = key and AssetIds[key]
-					local isSelected = selected == id
-					local pick = mkButton(panel, "", if isSelected then COLORS.gold else COLORS.leather,
-						UDim2.fromScale(0.275, 0.387), function() if not busy then selected = id; draw() end end, true, isSelected)
+					local capped=storyChoiceCapped(id)
+					local isSelected = selected == id and not capped
+					local pick = mkButton(panel, "", if isSelected then COLORS.gold elseif capped then COLORS.grey else COLORS.leather,
+						UDim2.fromScale(0.275, 0.387), function() if not busy and not storyChoiceCapped(id) then selected = id; draw() end end, not capped, isSelected)
 					pick.Position = UDim2.fromScale(0.5 + (index - (count + 1) * 0.5) * 0.305 - 0.1375, 0.436)
 					if artId then
 						local art = Instance.new("ImageLabel")
@@ -4861,7 +4869,7 @@ do
 						art.Image, art.ScaleType = "rbxassetid://" .. tostring(artId), Enum.ScaleType.Fit
 						art.Parent = pick
 					end
-					local nameLabel = mkLabel(pick, (if isSelected then "✓ " else "") .. name, 16,
+					local nameLabel = mkLabel(pick, (if isSelected then "✓ " else "") .. name .. (if capped then " · 한도" else ""), 16,
 						if isSelected then INK else Color3.fromRGB(255, 238, 204), true)
 					nameLabel.AutomaticSize = Enum.AutomaticSize.None
 				nameLabel.Size, nameLabel.Position = UDim2.fromScale(0.93, if artId then 0.23 else 0.65),
@@ -4877,7 +4885,7 @@ do
 					end
 				end
 				local selectedId = selected
-				local valid = selectedId and table.find(offer.ids, selectedId) ~= nil
+				local valid = selectedId and table.find(offer.ids, selectedId) ~= nil and not storyChoiceCapped(selectedId)
 				local confirm = mkButton(panel, "이 카드 한 장 선택", COLORS.green, UDim2.fromScale(0.50, 0.135), function()
 					if not valid then return end
 					local result = if storySource then request("OpenStoryBattleReward",{source=storySource,id=selectedId})
@@ -5047,6 +5055,7 @@ do
 
 		local function playCardOnly(title, action, payload, cardCfg)
 			if inField then return end
+			if H.facilityRoom then H.facilityRoom.leave("transition") end
 			local earnedSource
 			inField = true
 			if open then
@@ -5779,6 +5788,7 @@ local function call(action, payload, harborFieldSite)
             return result
         end
         NavalBattle = loaded
+		if H.facilityRoom then H.facilityRoom.leave("transition") end
 		local lb = view.lastBattle
 		local resolved = false
 		inField = true
@@ -6160,6 +6170,7 @@ local epilogueMessage = nil
 
 local function sail(portId)
 	if sailingNow or sceneHold or inField or not (view and view.player and view.ship) then return end
+	if H.facilityRoom then H.facilityRoom.leave("transition") end
 	-- 항구 모델이 준비되기 전에는 서버의 출항 판정을 발생시키지 않는다.
 	if not PortScene then
 		message, messageOk = "항구 장면을 불러오는 중이야. 잠시 후 다시 눌러 줘.", false
@@ -8868,6 +8879,35 @@ function RENDERERS.harbor()
 		add(function()
 			return mkLabel(content, table.concat(h.sim.nation.lines, "\n"), 15, COLORS.text, true)
 		end)
+	end
+	-- [도시 생산 병목] 교역소의 정상 판매만 기존 도시 실물 재고에 반영한다.
+	local bottlenecks = h.sim and h.sim.infrastructureBottlenecks
+	if bottlenecks and #bottlenecks > 0 then
+		add(function() return mkHeader(content, "도시 시설 · 필요한 물자") end)
+		for _, needs in ipairs(bottlenecks) do
+			add(function()
+				local description
+				if needs.status == "short" then
+					description = string.format("%s %d개 부족", needs.good, needs.need)
+					if needs.coverage then description ..= string.format(" · 창고 보급률 %d%%", needs.coverage) end
+					description ..= if needs.canSell then "\n교역소에서 판매하면 도시 재고에 반영돼요." else "\n현재 정식 판매 불가"
+				elseif needs.status == "partial" then
+					description = string.format("목재 일부 확보 · 추가 %s %d개 필요 · 보급률 %d%%", needs.good, needs.need, needs.coverage)
+				elseif needs.id == "warehouse" then
+					description = if needs.status == "completed" then "현재 필요한 창고 규모 확보"
+						else string.format("목재 확보 · 국고 예산으로 확장 (보급률 %d%%)", needs.coverage)
+				else
+					description = if needs.status == "completed" then "도시가 건선거 기술 채택 완료"
+						else "목재 확보 · 도시에서 기술 채택 가능"
+				end
+				local actions = if needs.canSell then { { text = "교역소", color = COLORS.gold,
+					onClick = function() openTab("trade") end } } else {}
+				local row = mkRow(content, needs.name, description, actions, if needs.status == "short" then 90 else 64)
+				row.Name = "PortInfrastructureNeed"
+				row:SetAttribute("NeedId", needs.id)
+				return row
+			end)
+		end
 	end
 	-- [항구별 특산 산업] 실물경제 시뮬의 품목별 생산·재고·가격·기술 발전을 표시한다.
 	if h.sim and h.sim.specialties and #h.sim.specialties > 0 then
@@ -13606,11 +13646,14 @@ function H.startField(s, acquisition, storyReturn, court)
 		return
 	end
 	workspace:SetAttribute("FieldEntryFailure", nil)
+    -- require may yield on the first visit: guard the shared slot before loading.
+    inField = true
     -- [지상 탐험 진입] 최초 탐험 때만 기존 필드 정본을 로드한다.
     local sceneOk, loaded = pcall(function()
         return FieldScene or require(Shared:WaitForChild("FieldScene"))
     end)
     if not sceneOk then
+        inField = false
         workspace:SetAttribute("FieldEntryFailure", "FIELD_MODULE_UNAVAILABLE")
         warn("[MareEssentia] 지상 탐험 모듈 로드 실패", loaded)
         message, messageOk = "지상 탐험을 준비하지 못했어.", false
@@ -13618,6 +13661,7 @@ function H.startField(s, acquisition, storyReturn, court)
         return
     end
     FieldScene = loaded
+	if H.facilityRoom then H.facilityRoom.leave("transition") end
 	-- 필드 생성 오류가 나더라도 항구 시점·조작·기존 캐릭터 상태를 되돌릴 수 있게 보관한다.
 	local returnCharacter = player.Character
 	local returnCFrame = returnCharacter and returnCharacter:GetPivot()
@@ -13628,7 +13672,6 @@ function H.startField(s, acquisition, storyReturn, court)
 	local returnLighting = { FogColor = lighting.FogColor, FogStart = lighting.FogStart, FogEnd = lighting.FogEnd, ClockTime = lighting.ClockTime }
 	local oldFieldGui = player:FindFirstChildOfClass("PlayerGui") and player.PlayerGui:FindFirstChild("FieldGui")
 	if oldFieldGui then oldFieldGui:Destroy() end
-	inField = true
 	-- 모바일에서 큰 지상맵을 구성하는 동안 빈 화면으로 보이지 않게 현재 탐험 화면에 안내를 유지한다.
 	message = "지상맵을 여는 중..."
 	messageOk = true
@@ -14435,16 +14478,33 @@ function RENDERERS.explore()
 		end
 	end
 	-- [보고 이후] 서버가 해금한 후속 문헌 연구와 기술만 표시. 자동 구매·연구 금지.
-	local nextStudy
+	local nextStudy, nextFusion
 	for _, card in (view.codex and view.codex.cards) or {} do
-		if card.studyReady and not card.found then nextStudy = card; break end
+		if not card.found then
+			if not nextFusion and card.fusionChecklist and card.studyPortId == view.player.portId then
+				nextFusion = card
+			elseif not nextStudy and card.studyReady and not card.fusionChecklist then
+				nextStudy = card
+			end
+		end
 	end
 	local nextTech
 	for _, tech in view.tech or {} do
 		if not tech.owned and not tech.blocked then nextTech = tech; break end
 	end
-	if nextStudy or nextTech then
+	if nextStudy or nextTech or nextFusion then
 		add(function() return mkHeader(content, "다음 연구") end)
+		if nextFusion then
+			add(function()
+				local ready = nextFusion.studyReady == true
+				local note = if ready then "선행 학문 보고 완료 · 문헌 연구 가능" else nextFusion.studyLocked or nextFusion.fusionChecklist
+				local row = mkRow(content, nextFusion.discipline .. " 연구", note, if ready then {
+					{ name = "ScholarFusedStudy", text = "문헌 보기", color = COLORS.green, onClick = function() H.showCardDetail(nextFusion) end },
+				} else {}, 90)
+				row.Name = "ScholarNextFusedResearch"
+				return row
+			end)
+		end
 		if nextStudy then
 			add(function() return mkRow(content, "문헌 해독·비교 연구", nextStudy.source or "선행 지식 보고 완료", {
 				{ text = "연구 보기", color = COLORS.green, onClick = function() H.showCardDetail(nextStudy) end }
@@ -20577,18 +20637,18 @@ local function renderCodexOverview()
 		if tech and tech.rows then
 			add(function()
 				return mkRow(content, string.format("현지 문명 기술 · %d / %d", tech.adopted, tech.total),
-					string.format("%d년 · 학문·자원·교역·건축이 연결된 기술 계통", tech.year), {
+					"도시 규모·연구·선행 기술·자원·국고에 따라 도입", {
 						{ text = if H.civilTechOpen then "접기" else "열기", color = COLORS.blue, onClick = function() H.civilTechOpen = not H.civilTechOpen; render() end },
 					}, 62)
 			end)
 			if H.civilTechOpen then
 				local techNames = {}
 				for _, node in ipairs(tech.rows) do techNames[node.id] = node.name end
-				add(function() return mkHeader(content, "기술 실용화 · 시대와 지역마다 다르게 발전") end)
+				add(function() return mkHeader(content, "기술 실용화 · 항구마다 다른 발전") end)
 				for _, node in ipairs(tech.rows) do
 					add(function()
 						local status = ({
-							adopted = "실용화", future = "역사적 등장 전", city = "도시 규모 부족",
+							adopted = "실용화", city = "도시 규모 부족",
 							prerequisite = "선행 발명 필요", research = "학문 연구 진행",
 							resource = "지역 자원 부족", capital = "건설 자본 부족", ready = "도입 가능",
 						})[node.status] or "준비 중"
@@ -20596,7 +20656,7 @@ local function renderCodexOverview()
 						for _, id in ipairs(node.requires or {}) do
 							table.insert(prereq, techNames[id] or id)
 						end
-						local detail = string.format("%d년부터 · %s · %s", node.since, node.disciplineName or node.discipline, status)
+						local detail = string.format("%s · %s", node.disciplineName or node.discipline, status)
 						if #prereq > 0 then detail ..= " · 선행 " .. table.concat(prereq, ", ") end
 						if node.resource then
 							detail ..= " · 자원 " .. (({ coal = "석탄", iron = "철", timber = "목재" })[node.resource] or node.resource)
@@ -21284,6 +21344,12 @@ if string.sub(codexField, 1, 2) == "k:" then
 	add(function()
 		return mkLabel(content, string.format("지금 효과: 항해 속도 +%d%% · 포격 +%d%%", math.floor(kv.speedBonus * 100 + 0.5), math.floor(kv.cannonBonus * 100 + 0.5)), 12, COLORS.green, false)
 	end)
+	do
+		local civic = require(Shared:WaitForChild("KnowledgeCivicLinks")).lines(disc, view)
+		for _, line in civic do
+			add(function() return mkLabel(content, line.text, 13, if line.record then COLORS.muted else COLORS.text, false) end)
+		end
+	end
 	if (disc.hidden or 0) > 0 then
 		add(function() return mkLabel(content, string.format("아직 발견하지 못한 지식 %d개는 발견하면 이곳에 나타나요.", disc.hidden), 12, COLORS.muted, false) end)
 	end
@@ -26260,7 +26326,7 @@ do
 		local function update()
 			if not (view and view.player and view.player.portId == portId) or not scene.Parent then layer:Destroy(); return end
 			layer.Enabled = hud.Visible and not main.Visible and not sailingNow and not inField and not newGameMode
-				and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen and not pg:FindFirstChild("TradeHallGui")
+				and not H.facilityRoom and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen and not pg:FindFirstChild("TradeHallGui")
 				and not pg:FindFirstChild("SailingChartFull")
 		end
 		local elapsed = 0
@@ -26271,6 +26337,56 @@ do
 		layer.Destroying:Connect(function() conn:Disconnect() end)
 		update()
 	end
+end
+
+-- The physical entrance is scoped to the current private port scene; the service callback still uses openTab.
+function H.enterFacilityRoom(tab, label, visit, openService)
+	if H.facilityRoom then return true end
+	local function canReturn()
+		return visit.scene == workspace:FindFirstChild("PortScene") and visit.door.Parent == visit.scene
+			and visit.scene:GetAttribute("PortSceneActive") == true
+			and visit.scene:GetAttribute("CityPortVisualIdentity") == visit.port
+	end
+	local function isCurrent()
+		return canReturn() and view and view.player and view.player.portId == visit.port
+			and not newGameMode and not inField and not sailingNow and not sceneHold and not H.titleMenuOpen
+	end
+	if not isCurrent() then return true end -- an obsolete exterior must not open a service in a different port
+	local module = Shared:FindFirstChild("PortVisitRoom")
+	if not module then return false end
+	local previousOverview = overview
+	local ok, room, reason = pcall(function()
+		return require(module).open({
+			role=tab,label=label,port=visit.port,culture=visit.culture,door=visit.door,isCurrent=isCurrent,canReturn=canReturn,
+			player=player,workspace=workspace,run=RunService,storage=game:GetService("ReplicatedStorage"),assetIds=AssetIds,
+			engine={Instance=Instance,Vector3=Vector3,CFrame=CFrame,Enum=Enum,Color3=Color3},
+			onService=openService,
+			onExit=function(closed, why, returned)
+				if H.facilityRoom ~= closed then return end
+				H.facilityRoom = nil
+				overview = previousOverview
+				if why == "door" then
+					main.Visible, menuToggle.Visible = false, true
+				end
+				if not returned and not inField and not sailingNow then
+					local scene = workspace:FindFirstChild("PortScene")
+					if sceneSpawn and scene and view and view.player and scene:GetAttribute("PortSceneActive")
+						and scene:GetAttribute("CityPortVisualIdentity") == view.player.portId then applyView() end
+				end
+			end,
+		})
+	end)
+	if not ok then warn("[Mare] 시설 내부 로드 실패:",room); return false end
+	if not room then
+		if reason == "REGISTERED_TEMPLATE_UNAVAILABLE" or reason == "ROOM_BUILD_UNAVAILABLE" then
+			message, messageOk = "시설 내부를 준비하지 못했어요. 시설 메뉴는 바로 이용할 수 있어요.", false
+		end
+		return false
+	end
+	H.facilityRoom = room
+	overview = false
+	main.Visible, menuToggle.Visible = false, true
+	return true
 end
 
 -- 3D 항구 장면: 항구나 배가 바뀔 때만 다시 만든다
@@ -26447,6 +26563,7 @@ syncScene = function()
 		if sceneCtl.setDay then sceneCtl.setDay(p.day) end
 		return
 	end
+	if H.facilityRoom then H.facilityRoom.leave("transition") end
 	H.portBuilding = true
 	H.portBuildPending = false
 	-- [상태 갱신과 장면 생성 분리] 분할 생성(약 6.5초)을 호출한 쪽이 끝까지 기다리면 State 갱신·탭 전환 같은
@@ -26498,14 +26615,17 @@ syncScene = function()
 			end
 			if syncScene then syncScene() end
 		end,
-	}, function(tab, facility)
-		-- [방문 단일화] 건물·HUD 이동은 동일한 탭 함수를 사용한다. 건물명만 UI에 전달한다.
-		local court = view and view.palace
-		if tab == "harbor" and court and facility == court.name then
-			openTab(tab, nil, facility, "court", true)
-		elseif TAB_NAME[tab] then
-			openTab(tab, nil, facility)
+	}, function(tab, facility, visit)
+		local function openService()
+			local court = view and view.palace
+			if tab == "harbor" and court and facility == court.name then
+				openTab(tab, nil, facility, "court", true)
+			elseif TAB_NAME[tab] then
+				openTab(tab, nil, facility)
+			end
 		end
+		if visit and H.enterFacilityRoom(tab, facility, visit, openService) then return end
+		openService()
 	end)
 	H.portBuilding = false
 	timing.buildEnd = os.clock()
@@ -26579,6 +26699,7 @@ end
 do
 	local camBase = CFrame.lookAt(Vector3.new(72, 20, 54), Vector3.new(-28, 9, -4))
 	applyView = function()
+		if H.facilityRoom then return end
 		if inField then
 			return -- 지상 탐험 중에는 항구 전경이 캐릭터를 고정하거나 카메라를 빼앗지 못한다
 		end
@@ -26625,7 +26746,7 @@ do
 			task.wait(0.4)
 			local char = player.Character
 			local root = char and char:FindFirstChild("HumanoidRootPart")
-			if root and sceneSpawn and not inField and not workspace:GetAttribute("VoyageActive") then
+			if root and sceneSpawn and not H.facilityRoom and not inField and not workspace:GetAttribute("VoyageActive") then
 				local p = root.Position
 				if p.Y < -3 and p.X < 400 and p.X > -900 then
 					root.AssemblyLinearVelocity = Vector3.zero
@@ -27890,6 +28011,7 @@ function H.layoutTitlePanel()
 end
 titleGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(H.layoutTitlePanel)
 function H.setTitleMode(on)
+	if (on or H.titleMenuOpen) and H.facilityRoom then H.facilityRoom.leave("transition") end
 	-- [공중 캐릭터 방지] 서버 스냅샷만 왔다고 3D 항구가 준비된 것은 아니다.
 	local waitingPort = view ~= nil and not inField and sceneSpawn == nil and not on and not H.titleMenuOpen
 	local titleVisible = on or H.titleMenuOpen

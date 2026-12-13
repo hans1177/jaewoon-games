@@ -1110,7 +1110,7 @@ local function extraTests()
 	check("세계: 다른 지역에선 구호 못 함", select(1, act(stWf, "WorldAid", { index = 1 })) == false)
 	local backW = S.State.sanitize(S.State.serialize(stWd))
 	check("세계: 저장/불러오기", backW.world ~= nil and backW.world.rng == stWd.world.rng and #backW.world.log == #stWd.world.log and backW.world.nextDay == stWd.world.nextDay)
-	-- [지구 백과/확장 학문] 3획득 방식·42소재·활성 학문 57개, 기존 배/설계와 연구 저장 보존
+	-- [지구 백과/확장 학문] 3획득 방식·42소재·활성 학문 명록, 기존 배/설계와 연구 저장 보존
 	do
 		local collection = D.Cards
 		local tree = D.KnowledgeTree
@@ -1138,7 +1138,7 @@ local function extraTests()
 		check("자원 분류: 기존 제작 가공품 전체 분류 자동 연결", processedCount == #D.ProductionChains.Recipes)
 		check("지역 브랜드 15종 백과·교역품 데이터 등록", brandCount == #D.ProductionChains.Brands and brandCount == 15)
 
-		check("지식 분류: 기존 21개 + 세부 학문 36개 활성", #tree.Disciplines == 57)
+		check("지식 분류: 기존 57개 유지 + 약용식물학 융합만 추가", #tree.Disciplines == 58 and tree.DisciplineById.medicinal_botany ~= nil)
 		local promotedCount, promotedLinked, duplicateAcademy = 0, 0, nil
 		local namesSeen = {}
 		for _, d in tree.Disciplines do
@@ -1153,7 +1153,7 @@ local function extraTests()
 			promotedLinked += 1
 			check("세부 학문: 기존 카드 참조 유효 " .. id, collection.ById[id] ~= nil and tree.ById[id] ~= nil and #discIds >= 1)
 		end
-		check("학문 확장: 기존 31개 유지 + 무형 학문 5개 활성, 기존 카드 73장 이상 연결", promotedCount == 36 and promotedLinked >= 73 and duplicateAcademy == nil)
+		check("학문 확장: 기존 36개 유지 + 약용식물학 융합만 활성, 기존 카드 73장 이상 연결", promotedCount == 37 and tree.Promoted.medicinal_botany and promotedLinked >= 73 and duplicateAcademy == nil)
 
 		-- [학문 보고 경로] 활성 학문은 직접 담당 학자가 있거나 기존 승격 학문의 상위 학자를 통해 보고 가능해야 한다.
 		local scholarsForDiscipline = {}
@@ -1174,8 +1174,8 @@ local function extraTests()
 			end
 			if not reachable then table.insert(unreportable, discipline.id) end
 		end
-		check("백과→학문: 활성 57학문 모두 학자 보고 경로 존재",
-			#tree.Disciplines == 57 and #unreportable == 0, table.concat(unreportable, ", "))
+		check("백과→학문: 기존 및 융합 활성 학문 모두 학자 보고 경로 존재",
+			#tree.Disciplines == 58 and #unreportable == 0, table.concat(unreportable, ", "))
 		-- [실제 보고] 미보고 금융·전승·잃어버린 대륙학도 기존 reported 키를 사용한다.
 		local tradingScholar = newState("england")
 		tradingScholar.portId = "hamburg"
@@ -1347,7 +1347,15 @@ local function extraTests()
 		check("습득 경로: 캐러벨은 발견·버드나무 연구는 연구", S.Discovery.methodOf(vessel) == "discover" and S.Discovery.methodOf(collection.ById.med_willow_bark) == "research")
 		check("습득 경로: 기존 탐험 지도·유적은 탐험으로 분류", S.Discovery.methodOf(collection.ById.site_bryggen) == "explore")
 		local v = S.View.build(st, ctx)
-		check("도감: 세 방식과 57개 학문이 화면 데이터에 담김", v.codex.disciplineCount == 57 and v.codex.methods.discover > 0 and v.codex.methods.research > 0 and v.codex.methods.explore > 0)
+		local viewDisciplines = {}
+		for _, d in v.knowledge.disciplines do viewDisciplines[d.id] = (viewDisciplines[d.id] or 0) + 1 end
+		local missingViewDisc
+		for _, d in tree.Disciplines do
+			if viewDisciplines[d.id] ~= 1 then missingViewDisc = d.id break end
+		end
+		check("도감: 세 획득 방식과 누락·중복 없는 전체 활성 학문이 화면 데이터에 담김",
+			v.codex.disciplineCount == #tree.Disciplines and #v.knowledge.disciplines == #tree.Disciplines and missingViewDisc == nil
+			and v.codex.methods.discover > 0 and v.codex.methods.research > 0 and v.codex.methods.explore > 0, missingViewDisc)
 		check("도감: 원료·가공품·지역 브랜드가 실제 상품 데이터에서 자동 표시", #v.codex.resources == rawCount + processedCount + brandCount and #v.codex.worldGroups == 7)
 		local brandedResource = nil
 		for _, resource in ipairs(v.codex.resources) do
@@ -1378,7 +1386,7 @@ local function extraTests()
 			end
 			if not hasCard then missing = d.id break end
 		end
-		check("도감: 활성 57개 학문에 각각 연구 카드가 존재", missing == nil, missing)
+		check("도감: 모든 활성 학문에 연구 카드가 연결됨", missing == nil, missing)
 		local riverView = cardById.geo_scheldt_estuary
 		check("백과 개체: 탐험 장소/항구에 정확히 연결", riverView.kind == "terrain" and riverView.entityType == "실존 장소")
 		local sample = collection.ById.ship_galleon
@@ -6458,6 +6466,75 @@ do
 	local blocked
 	for id, p in D.Ports.Ports do if not p.shipyard then blocked = id; break end end
 	if blocked then st.portId = blocked; check("돛: 조선소 밖 저장 거부", act(st,"SetSailDesign",{shipId="caravel",design=design}) == false) end
+end
+
+-- [융합 학문] UI의 완료 표시와 실제 연구·보고 권한은 같은 기존 보고 기록에서 나온다.
+do
+	local tree = D.KnowledgeTree
+	local cardId, specialty = "med_dodoens_herbal_comparison", "medicinal_botany"
+	local research = newState("england")
+	research.portId, research.startYear = "antwerp", 1554
+	local report = research.reported
+	local req = { cardId = cardId }
+	local p = tree.fusionProgress(research, specialty)
+	check("융합 시작: 두 학문 미완료, 지식 문헌 잠김", p and #p.branches == 2 and not p.open and p.complete == 0)
+	for _, id in { "bot_willow", "bot_willow_notes", "med_herb_garden", "med_willow_bark" } do research.discovered[id] = true end
+	check("융합은 발견만으로 통과하지 않음", not tree.disciplineOpen(research, specialty))
+	report.bot_willow, report.bot_willow_notes, report.med_herb_garden = true, true, true
+	p = tree.fusionProgress(research, specialty)
+	check("융합: 식물 완료라도 의학 1/2면 잠김", not p.open and p.branches[1].done and not p.branches[2].done and p.branches[2].reported == 1)
+	local reason = S.Discovery.cardBlockReason(research, D.Cards.ById[cardId]) or ""
+	check("융합: 남은 학문 체크리스트가 실제 서버 이유", reason:find("식물학 완료 2/2",1,true) ~= nil and reason:find("의학 미완료 1/2",1,true) ~= nil)
+	check("융합: 선행 하나 부족할 때 연구나 직접 지급 불가", not act(research, "StudyKnowledgeCard", req)
+		and not S.Discovery.grantCard(research, cardId, {}, {method = "research"}) and research.discovered[cardId] ~= true)
+	local lockedView = S.View.build(research, ctx)
+	local lockedCard
+	for _, card in lockedView.codex.cards do
+		if card.id == cardId then lockedCard = card; break end
+	end
+	check("융합: 서재에 전달된 문헌 잠금·관측 상태", lockedCard and lockedCard.studyPortId == "antwerp"
+		and not lockedCard.studyReady and lockedCard.name == "???" and lockedCard.discipline == "약용식물학"
+		and lockedCard.fusionChecklist:find("의학 미완료 1/2",1,true) ~= nil)
+	research.discovered[cardId] = true
+	check("융합: 사전 발견 상태여도 선행 보고 누락 시 이해 처리 불가", tree.status(research, tree.ById[cardId]) == "closed"
+		and not act(research, "ReportKnowledge", { scholarId = "port_report", cardId = cardId }) and not report[cardId])
+	research.discovered[cardId] = nil
+	report.med_willow_bark = true
+	check("융합: 식물학과 의학을 모두 보고하면 열린다", tree.disciplineOpen(research, specialty))
+	research.startYear = 1553
+	check("융합: 전부 보고해도 실제 초판 연도 전은 막힌다", not act(research, "StudyKnowledgeCard", req))
+	research.startYear = 1554
+	research.portId = "london"
+	check("융합: 다른 항구에서 같은 연구 시작 불가", not act(research, "StudyKnowledgeCard", req))
+	research.portId = "antwerp"
+	check("융합: 연구만 등록 가능, 방문·일반 보상은 불가",
+		not S.Discovery.grantCard(research, cardId, {}, {method = "visit"}) and not research.discovered[cardId])
+	local proof = act(research, "StudyKnowledgeCard", req)
+	check("융합: 실제 기존 StudyKnowledgeCard로 등록하고 중복 거부", proof and research.discovered[cardId]
+		and not act(research, "StudyKnowledgeCard", req))
+	local preReportFacilities = S.Village.discFacilities(research, 2)
+	check("융합 시설: 연구 자료만 얻어서는 열리지 않음", not table.find(preReportFacilities, "약초서 대조실"))
+	local reportOK = act(research, "ReportKnowledge", { scholarId = "port_report", cardId = cardId })
+	check("융합: 기존 서재 보고로만 이해 처리", reportOK and report[cardId] and tree.status(research, tree.ById[cardId]) == "done")
+	local cityFacilities, cityJobs, cityDisciplines = S.Village.discFacilities(research, 2)
+	local medicinalFacilities = 0
+	for _, d in cityDisciplines do
+		if d.id == specialty and d.tier == 1 and d.facility == "약초서 대조실" then medicinalFacilities += 1 end
+	end
+	check("융합 시설: 첫 보고와 기존 항구 크기 조건으로 대조실·기록가 1단계만 열림", medicinalFacilities == 1
+		and table.find(cityFacilities, "약초서 대조실") ~= nil and table.find(cityJobs, "약초 기록가") ~= nil
+		and table.find(cityFacilities, "약초 표본실") == nil and not table.find(S.Village.discFacilities(research, 1), "약초서 대조실"))
+	local four = {
+		{ discipline = "astronomy", cards = { "ast_polaris" } }, { discipline = "physics", cards = { "phy_refraction" } },
+		{ discipline = "philosophy", cards = { "phi_skepticism" } }, { discipline = "medicine", cards = { "med_herb_garden" } },
+	}
+	local mock = { reported = { ast_polaris = true, phy_refraction = true, phi_skepticism = true } }
+	check("융합 일반화: 네 학문 중 세 학문은 통과하지 않음", not tree.fusionReadiness(mock, four).open)
+	mock.reported.med_herb_garden = true
+	check("융합 일반화: 네 학문 전부 보고해야 통과", tree.fusionReadiness(mock, four).open)
+	local repeated = { four[1], four[1] }
+	check("융합 잘못된 정의: 같은 학문이나 카드 반복으로는 통과 불가", not tree.fusionReadiness(mock, repeated).open)
+	check("기존 단일 부모 학문: 이전의 완료 기록 보존", tree.disciplineOpen({reported={geo_tides=true}}, "geography"))
 end
 
 -- 학자의 서재 읽기 퀴즈도 같은 발견·1회 보상 경로를 쓴다.
