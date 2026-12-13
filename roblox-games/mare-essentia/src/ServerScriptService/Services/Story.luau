@@ -37,7 +37,7 @@ return function(D, S)
 		end
 		for _, cardId in e.requiresCards or {} do
 			if not state.discovered[cardId] then
-				return "필요한 카드가 없어요"
+				return e.requiresCardHint or "필요한 카드가 없어요"
 			end
 		end
 		return nil
