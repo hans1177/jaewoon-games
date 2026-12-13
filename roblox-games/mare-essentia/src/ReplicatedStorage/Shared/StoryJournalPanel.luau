@@ -462,7 +462,35 @@ function P.using(rt)
 				end
 			end
 			-- Opening a known existing path only changes this window's reading state, never an action remote.
-			if selectedVisible and openExisting then
+			if row.tavernJob and ctx.onTavernAction then
+				local job=row.tavernJob
+				if job.left then right("TavernDeadline",string.format("기한 %d일 남음",job.left),24,14,true,PALE) end
+				if job.blocked then
+					right("TavernBlocked",job.blocked,32,14,false,PALE)
+				elseif job.kind=="event" then
+					for i, choice in job.choices or {} do
+						if not choice.locked then
+							rightButton("TavernChoice_"..i,choice.label,function()
+								ctx.onTavernAction(job,i)
+								update(function() end)
+							end)
+						end
+					end
+				else
+					right("TavernReward",string.format("보상 %d코인 · 명성 +%d",job.coins or 0,job.fame or 0),25,14,true,GOLD)
+					rightButton("ContinueTavernStory",if job.kind=="hunt" then "출격" else "납품",function()
+						ctx.onTavernAction(job)
+						update(function() end)
+					end)
+				end
+				if row.tavernActive then
+					local caption=if job.shady then string.format("포기 · 명성 -%d",job.failFame or 0) else "포기"
+					rightButton("AbandonTavernStory",caption,function()
+						ctx.onTavernAction(job,nil,true)
+						update(function() end)
+					end)
+				end
+			elseif selectedVisible and openExisting then
 				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
 			end
 		end
