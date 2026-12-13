@@ -174,6 +174,11 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
+	-- 제출자·예산·관할은 요청 데이터로 받지 않는다.
+	function handlers.RequestUrbanCharter(state, _payload)
+		return S.Econ.requestUrbanCharter(state)
+	end
+
 	-- 항구의 학문별 기술 점수(공동 발표로 쌓임) → 기술 수준 0~4
 	local TECH_STEPS = { 6, 16, 32, 60 }
 	local function techPoints(state, portId, disc)

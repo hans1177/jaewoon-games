@@ -8914,6 +8914,26 @@ function RENDERERS.harbor()
 		{ "항구 발전", tostring(h.level) .. "단계", tone = "key" },
 	}) end
 
+	if page == "build" and h.sim and h.sim.urbanCharter then
+		add(function()
+			local c = h.sim.urbanCharter
+			local detail = c.message or string.format("시 국고 %.2f 지출 · 창고 서비스 수용 규모 %d → %d명", c.cost, c.capacity, c.after)
+			if c.status == "applied" and c.cost then
+				detail = string.format("증축 집행 · 시 국고 %.2f 지출\n현재 창고 서비스 수용 규모 %d명", c.cost, c.capacity)
+			elseif c.status ~= "applied" then
+				local checks = {}
+				for _, e in ipairs(c.evidence or {}) do
+					table.insert(checks, string.format("%s: %s (%s)", e.discipline, e.name, if e.done then "보고 완료" else "미보고"))
+				end
+				detail ..= "\n" .. table.concat(checks, "\n")
+			end
+			local row = mkRow(content, "도시 특허 · 베네치아 비축 창고", detail, if c.status == "ready" then {{
+				text = "시정에 제안", color = COLORS.gold, onClick = function() call("RequestUrbanCharter", {}) end,
+			}} else nil, if c.status == "applied" then 86 else 132)
+			row.Name = "UrbanCharterWarehouse"
+			return row
+		end)
+	end
 	if page == "overview" then
 	add(function() return mkHeader(content, view.player.portName .. " · " .. h.name .. " (" .. h.level .. "단계)") end)
 	add(function()

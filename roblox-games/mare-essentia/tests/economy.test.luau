@@ -1029,5 +1029,155 @@ do
 		and tick.worldExpo and Eco.worldExpoView(tick, "lisbon").hostId == "lisbon")
 end
 
+-- 도시 특허: 두 독립한 권위 있는 보고 → NPC의 제한적 집행 → 실제 창고/시 국고 및 충돌 재적용.
+do
+	local D = { Economy = Eco, Ports = require("./Shared/Ports"), Facilities = require("./Shared/Facilities"),
+		KnowledgeTree = require("./Shared/KnowledgeTree"), Cards = require("./Shared/KnowledgeCards") }
+	local Econ = require("./Services/Econ")
+	local Knowledge = require("./Services/Knowledge")
+	local function simulate(w)
+		local doc = Eco.snapshot(w)
+		doc.revision = 1
+		local ds = {}
+		function ds:GetAsync(_key) return doc end
+		function ds:UpdateAsync(_key, update)
+			local nextDoc = update(doc)
+			if nextDoc then doc = nextDoc end
+			return nextDoc
+		end
+		local function connect(writer)
+			local services = { Harbor = { level = function() return 2 end },
+				Village = { portDev = function(state, _portId) return { level = state.visitLevel or 2 } end },
+				Pace = { RARITY_DAYS = { Common = 1 }, addMsg = function() end },
+				Perk = { addAffinity = function() end } }
+			services.Econ = Econ(D, services)
+			services.Econ.bindStore(ds, writer)
+			return services.Econ, Knowledge(D, services).handlers
+		end
+		return connect, ds
+	end
+	local function scenario()
+		local w = Eco.newWorld({ seed = 48, year = 1517 })
+		local t = w.towns.venice
+		t.stage, t.treasury = 3, 100
+		t.bld.warehouse = math.max(0, Eco.buildingTargets(t).warehouse - 2)
+		return w, t
+	end
+	local function known()
+		return { portId = "venice", nationId = "france", startYear = 1517, day = 0, coins = 1, fame = 0,
+			discovered = {}, reported = { law_treaty_discovery = true, pol_assembly_observation = true } }
+	end
+	local law, politics = "law_treaty_discovery", "pol_assembly_observation"
+	local cityWorld, t = scenario()
+	local before = t.bld.warehouse
+	local connect, ds = simulate(cityWorld)
+	local first, client = connect("first")
+	local player = known()
+	player.reported = {}
+	player.discovered[law], player.discovered[politics] = true, true
+	check("도시 특허: 실제 세계의 원래 저장에는 허가·증축 영수증 없음", ds:GetAsync("world").urbanCharter == nil)
+	check("도시 특허: 발견 또는 위조 권한만으로 지출 불가",
+		not client.RequestUrbanCharter(player, { owner = "venice", amount = 900, reports = { law, politics } })
+			and first.town(player, "venice").urbanCharter.status == "reports")
+	player.portId = "lisbon"
+	check("도시 특허: 실제 리스본 서재 보고가 법학 증빙", client.ReportKnowledge(player, { scholarId = "port_report", cardId = law })
+		and player.reported[law] == true and D.KnowledgeTree.ById[law].disc == "law")
+	check("도시 특허: 다른 도시에서 요청 불가", not client.RequestUrbanCharter(player, { portId = "venice" }))
+	player.portId = "venice"
+	check("도시 특허: 법학만 보고하면 아직 잠김", not client.RequestUrbanCharter(player, {})
+		and first.town(player, "venice").urbanCharter.evidence[1].done
+		and not first.town(player, "venice").urbanCharter.evidence[2].done)
+	player.portId = "london"
+	check("도시 특허: 실제 런던 서재 보고가 별도 정치학 증빙", client.ReportKnowledge(player, { scholarId = "port_report", cardId = politics })
+		and player.reported[politics] == true and D.KnowledgeTree.ById[politics].disc == "political_science")
+	player.portId, player.visitLevel = "venice", 1
+	check("도시 특허: 아직 방문할 수 없는 서재에서는 집행 불가", not client.RequestUrbanCharter(player, {})
+		and first.town(player, "venice").urbanCharter.status == "scholar")
+	player.visitLevel, player.pendingBattle = 2, {}
+	check("도시 특허: 전투 중 무단 요청 불가", not client.RequestUrbanCharter(player, {})
+		and first.town(player, "venice").urbanCharter.status == "ashore")
+	player.pendingBattle = nil
+	local purse, fame = player.coins, player.fame
+	local candidate = first.town(player, "venice").urbanCharter
+	check("도시 특허: 일반 타국 보고자에게 유효한 시정 심사", candidate.status == "ready"
+		and candidate.after > candidate.capacity and candidate.cost > 0)
+	check("도시 특허: 제출로 실물 창고를 시 국고에서 증축", client.RequestUrbanCharter(player, {})
+		and first.town(player, "venice").urbanCharter.capacity == candidate.after and player.coins == purse and player.fame == fame)
+	check("도시 특허: 같은 서버에서 중복 지출 불가", not client.RequestUrbanCharter(player, {}))
+	check("도시 특허: 기존 세계 저장 경로로 지급 증빙 저장", first.sync(player, true))
+	local saved = ds:GetAsync("world")
+	local built = saved.towns.venice
+	check("도시 특허: 기존 건설과 동일한 시설당 비용을 정확하게 한 번 차감", math.abs(built.bld.warehouse - before - candidate.amount) < 1e-9
+		and math.abs(built.treasury - (100 - candidate.cost)) < 1e-9 and built.cov.warehouse > 0)
+	local reset = assert(Eco.restoreWorld(saved))
+	check("도시 특허: 재접속에도 실물 효과 영수증 유지, 지급은 재개되지 않음", reset.urbanCharter ~= nil
+		and not Eco.applyUrbanCharter(reset, "venice") and not Eco.applyUrbanCharter(reset, "london")
+		and reset.towns.venice.treasury == built.treasury)
+	local invalid = Eco.snapshot(reset)
+	invalid.urbanCharter = { cost = -1 }
+	local invalidLoaded = assert(Eco.restoreWorld(invalid))
+	check("도시 특허: 손상된 영수증을 성공으로 보이거나 다시 잔액을 차감하지 않음",
+		Eco.urbanCharterView(invalidLoaded, "venice").status == "record_unavailable" and not Eco.applyUrbanCharter(invalidLoaded, "venice"))
+	local _, reload = connect("reload")
+	check("도시 특허: 로드 이후 다른 플레이어도 중복 승인 불가", not reload.RequestUrbanCharter(known(), {}))
+
+	local blocked, poor = scenario()
+	poor.treasury = 0
+	local poorServer = simulate(blocked)
+	local checkPoor, poorActions = poorServer("poor")
+	check("도시 특허: 국고 부족하면 재료·기록·예산 변화 없음", not poorActions.RequestUrbanCharter(known(), {})
+		and checkPoor.town(known(), "venice").urbanCharter.status == "treasury" and not blocked.urbanCharter)
+	poor.treasury, poor.stage = 100, 1
+	check("도시 특허: 창고 운영 도시 단계 필요", Eco.urbanCharterView(blocked, "venice").status == "stage")
+	poor.stage = 3
+	local ordinary = Eco.buildingTargets(poor).warehouse
+	poor.bld.warehouse = ordinary
+	local reserve = Eco.urbanCharterView(blocked, "venice")
+	check("도시 특허: 일상 수요 충족 뒤에도 별도 비축분 1회 제안 가능", reserve.status == "ready"
+		and reserve.amount <= math.max(0.05, ordinary * 0.01) and reserve.after > reserve.capacity)
+	poor.bld.warehouse = ordinary * 1.02 + 0.1
+	check("도시 특허: 비축량까지 충분하면 추가 건축 불가", Eco.urbanCharterView(blocked, "venice").status == "sufficient")
+	poor.bld.warehouse = poor.bld.warehouse - 2
+	blocked.nations.owner.venice = "france"
+	check("도시 특허: 점령 발생 시 기존 시정의 법적 허가 불가", Eco.urbanCharterView(blocked, "venice").status == "authority")
+	blocked.nations.owner.venice = nil
+	blocked.nations.states.venice.regime = "parliament"
+	check("도시 특허: 통치 제도 변경 이후 이전 시정 권한 가정 금지", Eco.urbanCharterView(blocked, "venice").status == "authority")
+
+	local concurrent = scenario()
+	local concurrentConnect, concurrentDS = simulate(concurrent)
+	local x, one = concurrentConnect("one")
+	local y, two = concurrentConnect("two")
+	local reporter = known()
+	check("도시 특허: 서버 두 곳의 같은 이전 판본에서 재생성 가능한 경쟁", one.RequestUrbanCharter(reporter, {})
+		and two.RequestUrbanCharter(reporter, {}))
+	check("도시 특허: 경합 후 기존 UpdateAsync 리베이스가 지출을 중복 적용하지 않음",
+		x.sync(reporter, true) and not y.sync(reporter, true) and y.sync(reporter, true))
+	local final = concurrentDS:GetAsync("world")
+	check("도시 특허: 공유 판본에 동일 도시 창고와 시 국고 한 번만 집행", math.abs(final.towns.venice.bld.warehouse - built.bld.warehouse) < 1e-9
+		and math.abs(final.towns.venice.treasury - built.treasury) < 1e-9 and final.urbanCharter.cost == saved.urbanCharter.cost)
+
+	-- 데이터 조작 없이 시뮬레이션을 진행한 오래된 도시에서도 기존 100% 수요와 별도로 비축 증축 가능.
+	local mature = Eco.newWorld({ seed = 21777, year = 1517 })
+	Eco.run(mature, 45)
+	local oldTown = mature.towns.venice
+	local priorTarget = Eco.buildingTargets(oldTown).warehouse
+	local maturePlan = Eco.urbanCharterView(mature, "venice")
+	check("도시 특허: 보통 시뮬레이션 45일 뒤 베네치아에서 건설 목표는 유지하고 유료 비축 증축",
+		maturePlan.status == "ready" and Eco.applyUrbanCharter(mature, "venice")
+			and oldTown.bld.warehouse > priorTarget and Eco.buildingTargets(oldTown).warehouse == priorTarget)
+
+	local rebase = scenario()
+	local rebaseConnect, rebaseDS = simulate(rebase)
+	local main = rebaseConnect("unrelated")
+	local queued, request = rebaseConnect("queued")
+	check("도시 특허: 다른 거래와 동시에 기존 시정 작업 제출", request.RequestUrbanCharter(reporter, {}))
+	main.give(reporter, "lisbon", "timber", 2)
+	check("도시 특허: 다른 도시 거래가 먼저 저장되어도 유효한 안건은 1회 적용",
+		main.sync(reporter, true) and not queued.sync(reporter, true) and queued.sync(reporter, true)
+		and rebaseDS:GetAsync("world").urbanCharter ~= nil
+		and rebaseDS:GetAsync("world").towns.venice.treasury == built.treasury)
+end
+
 print(string.format("economy: %d passed, %d failed", passed, failed))
 if failed > 0 then error("economy tests failed") end

@@ -132,6 +132,68 @@ return function(D, S)
 		return nil
 	end
 
+	-- 학문은 제안서의 근거일 뿐, 제안자에게 관직·국고 권한을 주지 않는다.
+	local urbanReports = {
+		{ id = "law_treaty_discovery", disc = "law" },
+		{ id = "pol_assembly_observation", disc = "political_science" },
+	}
+	local urbanMessages = {
+		reports = "법학·정치학 두 자료를 먼저 서재에 보고해 주세요.",
+		scholar = "베네치아 서재가 열려야 시정에 제안할 수 있어요.",
+		ashore = "항해와 전투를 마친 뒤 베네치아에서 제출해 주세요.",
+		authority = "현재 관할·통치 제도에서는 이 시정 허가를 집행할 수 없어요.",
+		stage = "도시가 아직 창고를 운영할 단계가 아니에요.",
+		sufficient = "지금은 비축용 창고 공간까지 이미 갖췄어요.",
+		materials = "창고 증축에 필요한 목재가 부족해요.",
+		treasury = "시 국고에 창고 증축비가 부족해요.",
+		applied = "베네치아 시정 당국이 시 국고로 창고 증축을 집행했어요.",
+		record_unavailable = "기존 시정 집행 기록을 확인할 수 없어 재지출할 수 없어요.",
+	}
+
+	local function urbanCharterView(state: any, w: any, portId: string): any
+		if state.portId ~= portId then return nil end
+		local row = E.urbanCharterView(w, portId)
+		if not row then return nil end
+		local evidence, ready = {}, true
+		local K = D.KnowledgeTree
+		for _, need in ipairs(urbanReports) do
+			local card, node, disc = D.Cards.ById[need.id], K.ById[need.id], K.DisciplineById[need.disc]
+			local done = card ~= nil and node ~= nil and node.disc == need.disc and K.understood(state, need.id)
+			ready = ready and done
+			table.insert(evidence, { name = card and card.name or need.id, discipline = disc and disc.name or need.disc, done = done })
+		end
+		if row.status ~= "applied" and row.status ~= "record_unavailable" then
+			if state.pendingBattle or state.voyageBonusDays ~= nil then row.status = "ashore"
+			elseif not ready then row.status = "reports"
+			else
+				local development = S.Village.portDev(state, portId)
+				if not development or not D.Facilities.has("scholar", portId, S.Harbor.level(state), development.level) then
+					row.status = "scholar"
+				end
+			end
+		end
+		row.message, row.evidence = urbanMessages[row.status], evidence
+		return row
+	end
+
+	local function applyUrbanCharter(w: any, portId: string): boolean
+		if not E.applyUrbanCharter(w, portId) then return false end
+		worldDirty = true
+		table.insert(pendingOps, { kind = "urban_charter", portId = portId })
+		return true
+	end
+
+	function X.requestUrbanCharter(state: any): (boolean, string)
+		local portId = state.portId
+		if portId ~= E.URBAN_CHARTER_PORT then return false, "베네치아에서만 제안할 수 있어요." end
+		local w = ensure(state)
+		local row = urbanCharterView(state, w, portId)
+		if not row then return false, "도시의 시정 기록을 확인할 수 없어요." end
+		if row.status ~= "ready" then return false, row.message or "지금은 제안할 수 없어요." end
+		if not applyUrbanCharter(w, portId) then return false, "시 국고를 다시 확인해 주세요." end
+		return true, urbanMessages.applied
+	end
+
 	-- 항구 하나의 경제 요약 (View 와 마을 장면이 쓴다). 시뮬이 없으면 nil.
 	function X.town(state, portId)
 		local w = ensure(state)
@@ -193,6 +255,7 @@ return function(D, S)
 			buildings = bld, housing = { cap = math.floor(E.housingCap(t)), ratio = math.floor(t.housingRatio * 100 + 0.5) },
 			work = { jobs = math.floor(E.jobsCap(t)), unemployment = math.floor(t.unemp * 100 + 0.5) },
 			service = svc, construction = construction, infrastructureBottlenecks = bottlenecks,
+			urbanCharter = urbanCharterView(state, w, portId),
 			nation = X.nationSummary(state, w, portId),
 			nationLink = X.portNation(state, w, portId),
 		}
@@ -391,6 +454,9 @@ return function(D, S)
 						if op.kind == "take" then X.take(state, op.portId, op.goodId, op.count)
 						elseif op.kind == "give" then X.give(state, op.portId, op.goodId, op.count)
 						elseif op.kind == "teach" then X.teach(state, op.portId, op.discipline, op.points)
+						elseif op.kind == "urban_charter" then
+							-- 제출 시 서버가 보고를 확인했다. 재적용은 같은 현재 관할·비용·필요량을 다시 심사한다.
+							applyUrbanCharter(world, op.portId)
 						elseif op.kind == "shock" then X.shock(state, op.event, op.regionId) end
 					end
 					lastRead = now
