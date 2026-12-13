@@ -860,7 +860,7 @@ for _, route in CardAcquisition.Challenges do
 		id = route.id, name = route.name, summary = route.summary or "항해 · 교역 · 지상 탐험 · 해전 · 진영 대결",
 		story = CardAcquisition.routeOpening(route), result = CardAcquisition.routeEnding(route),
 		kind = "duel_leader", amount = #CardAcquisition.steps(route), portId = route.port, leaderId = route.leader, duelFaction = route.duelFaction or region,
-		cardAcquisitionRegion = region, battleCardRewardId = route.reward, cardAcquisitionPaused = route.proofPending==true, afterPrologue = true, difficulty = route.difficulty or 4,
+		cardAcquisitionRegion = region, battleCardRewardId = route.reward, cardAcquisitionPaused = route.proofPending==true, afterPrologue = route.earlyNeutral~=true, difficulty = route.difficulty or 4,
 		rewardCoins = 0, rewardFame = 0, rewardXp = 0,
 	} :: Quest)
 end
