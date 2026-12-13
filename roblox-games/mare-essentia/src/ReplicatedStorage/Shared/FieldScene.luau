@@ -13096,7 +13096,9 @@ function FieldScene.start(opts)
 					end
 				end
 				-- [공통 주인공 보행] 비인간형 원본과 전투 전용 상태는 기존 FM을 유지한다.
-				local nativeState = if st == "IDLE" then "idle" elseif st == "RUN" then "run" else "attack"
+				local nativeState = if st == "IDLE" then "idle" elseif st == "RUN" then "run"
+					elseif st == "HIT" or st == "KNOCKDOWN" or st == "GETUP" then "hurt"
+					elseif st == "BLOCK" or st == "PARRY" then "guard" else "attack"
 				local nativeMotion = not e.originalCreature and Pose.makeR15Action(e.model, nativeState, ph, now,
 					math.clamp(traveled / math.max(dtc, 0.016) / math.max(e.ac.def.speed, 1), 0.18, 1.25), nil, true)
 				if not nativeMotion then
