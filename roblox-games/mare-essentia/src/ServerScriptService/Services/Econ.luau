@@ -320,6 +320,9 @@ return function(D, S)
 	}
 	X.DISC_TECH = DISC_TECH
 	local TEACH_STEP = 0.02 -- 카드 1점당 기술 상승 (희귀도가 점수)
+	local function researchGain(level: number, points: number, weight: number, share: number): number
+		return TEACH_STEP * points * weight * share / (level ^ 0.3)
+	end
 	-- 항구에서 지식카드를 보고하면 그 마을 기술이 오르고, 같은 나라(25%)와 같은 해역(10%) 마을로 번진다.
 	function X.teach(state, portId, discId, points)
 		local w = ensure(state)
@@ -330,7 +333,7 @@ return function(D, S)
 			local share = if t == town then 1 elseif t.country == town.country then 0.25 elseif t.region == town.region then 0.1 else 0
 			if share > 0 then
 				for f, wt in pairs(map) do
-					t.tech[f] += TEACH_STEP * (points or 1) * wt * share / (t.tech[f] ^ 0.3)
+					t.tech[f] += researchGain(t.tech[f], points or 1, wt, share)
 				end
 				-- 학자의 연구가 마지막 채택 조건을 채웠다면 그 도시에서 곧바로 실용화한다.
 				E.adoptTechnologies(t)
@@ -341,28 +344,37 @@ return function(D, S)
 		return town
 	end
 
-	-- 서재 실험은 가산점을 만드는 대신, 이미 모든 조건이 맞는 해당 도시의
-	-- 기존 실용화만 요청한다. 정해진 기술 하나만 처리하며 다른 분야는 자동 시뮬에 둔다.
-	local function applyCivicStudy(w: any, study: any): string
-		local t = w and w.towns[study.portId]
-		local node = E and E.CIVIL_TECH_BY_ID[study.technologyId]
-		if not t or not node then return "unavailable" end
-		local status = E.technologyStatus(t, node)
-		if status ~= "ready" then return status end
-		if E.adoptTechnologies(t, w, node.id) ~= 1 then return "unavailable" end
+	-- 렌즈 실험은 베네치아에만 한 번, 기존 광학 일반 보고의 공예 몫만 낸다.
+	-- 학자 증거가 없는 타 도시·일반 거래·개인 보상에는 이 기록을 쓰지 않는다.
+	local function civicStudyPlan(w: any, study: any): (string, string?)
+		if not w or study.id ~= "lens_proof" or study.portId ~= "venice"
+			or study.technologyId ~= "glassmaking" then return "unavailable", nil end
+		local t, node = w.towns.venice, E.CIVIL_TECH_BY_ID.glassmaking
+		if not t or not node or type(t.tech.craft) ~= "number" or t.tech.craft <= 0 then return "unavailable", nil end
+		local nextCondition = E.technologyStatus(t, node)
+		if nextCondition == "adopted" then return "adopted", nextCondition end
+		if w.veniceLensProof == true then return "recorded", nextCondition end
+		return "ready", nextCondition
+	end
+
+	local function applyCivicStudy(w: any, study: any): (string, string?)
+		local status, nextCondition = civicStudyPlan(w, study)
+		if status ~= "ready" then return status, nextCondition end
+		local t, node = w.towns.venice, E.CIVIL_TECH_BY_ID.glassmaking
+		t.tech.craft += researchGain(t.tech.craft, 1, DISC_TECH.optics.craft, 1)
+		w.veniceLensProof = true
+		-- 연구가 다 끝난 뒤에도 도시의 규모·선행·자원·시청 국고 등은 기존 채택 함수가 판정한다.
+		E.adoptTechnologies(t, w, node.id)
 		worldDirty = true
 		table.insert(pendingOps, { kind = "civic_study", studyId = study.id })
-		return "applied"
+		return "applied", E.technologyStatus(t, node)
 	end
 
-	function X.civicStudyStatus(state: any, study: any): string
-		local w = ensure(state)
-		local t = w and w.towns[study.portId]
-		local node = E and E.CIVIL_TECH_BY_ID[study.technologyId]
-		return if t and node then E.technologyStatus(t, node) else "unavailable"
+	function X.civicStudyStatus(state: any, study: any): (string, string?)
+		return civicStudyPlan(ensure(state), study)
 	end
 
-	function X.adoptCivicStudy(state: any, studyId: string): string
+	function X.adoptCivicStudy(state: any, studyId: string): (string, string?)
 		local K = D.KnowledgeTree
 		local study = K and K.TechnologyStudies[studyId]
 		local progress = study and K.technologyStudyProgress(state, studyId)

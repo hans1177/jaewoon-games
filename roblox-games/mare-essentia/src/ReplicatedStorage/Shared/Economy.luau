@@ -975,6 +975,7 @@ function E.snapshot(w)
 		schema = E.WORLD_SCHEMA, seed = w.seed, day = w.day, startYear = w.startYear,
 		cycle = w.cycle, shocks = w.shocks, fired = w.fired, towns = {},
 		nations = Nations.snapshot(w.nations), worldExpo = WorldExpo.snapshot(w),
+		veniceLensProof = if w.veniceLensProof == true then true else nil,
 	}
 	for _, id in ipairs(w.order) do
 		local t = w.towns[id]
@@ -1064,6 +1065,7 @@ function E.restoreWorld(snap)
 		end
 	end
 	w.worldExpo = WorldExpo.restore(w, expoRules(), snap.worldExpo)
+	w.veniceLensProof = if snap.veniceLensProof == true then true else nil
 	return w
 end
 
