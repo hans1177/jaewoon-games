@@ -12,6 +12,7 @@ on:
     paths:
       # [자동 재검증] Studio 실행기 또는 게임별 점검 스크립트 변경 시 기존 QA를 즉시 재실행한다.
       - '.github/workflows/devloop-studio.yml'
+      - '.github/workflows/studio-autoqa.yml'
       # [무료 디자인 재검증] 실행기와 무료 모델 정책 변경도 기존 공식 Studio QA에 연결한다.
       - 'tools/company-nemotron-design-review.mjs'
       - 'company-learning/external-ai-distillation-policy.json'
@@ -79,6 +80,63 @@ jobs:
           active_runs=$(for state in queued pending requested waiting in_progress; do
             gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/devloop-studio.yml/runs?status=$state&per_page=100" --jq '.workflow_runs[]' || exit 1
           done | jq -s '{workflow_runs: unique_by(.id)}')
+          # [원본 입고 경로] 입고 실행기 본문 또는 이 요청기의 단독 변경은 게임 촬영을 시작하지 않는다.
+          backup_only=false
+          extra_args=()
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            changed=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq '.files[].filename')
+            if [ "$changed" = '.github/workflows/studio-autoqa.yml' ]; then
+              backup_only=true
+            elif [ "$changed" = '.github/workflows/devloop-studio.yml' ]; then
+              before=$(jq -er '.before | select(test("^[a-f0-9]{40}$"))' "$GITHUB_EVENT_PATH")
+              old=$(gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows/devloop-studio.yml?ref=$before" --jq .content | base64 -d)
+              new=$(gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows/devloop-studio.yml?ref=$GITHUB_SHA" --jq .content | base64 -d)
+              backup_marker='      - name: Backup registered 3D assets to MYBOX'
+              if [[ $(grep -Fxc "$backup_marker" <<< "$old") == 1 && $(grep -Fxc "$backup_marker" <<< "$new") == 1 ]]; then
+                # 기존 마지막 백업 단계의 본문만 바뀐 경우에만 원본 입고로 분류한다.
+                old_prefix=$(awk -v marker="$backup_marker" '$0==marker {seen=1} {print} seen && $0=="        run: |" {exit}' <<< "$old")
+                new_prefix=$(awk -v marker="$backup_marker" '$0==marker {seen=1} {print} seen && $0=="        run: |" {exit}' <<< "$new")
+                if [[ "$old_prefix" == "$new_prefix" && "$old" != "$new" && "$new_prefix" == *'        run: |' ]]; then
+                  backup_only=true
+                fi
+              fi
+            fi
+          fi
+          if [ "$backup_only" = true ]; then
+            # 기존 공유 러너의 최대 대기열에 추가한다. 촬영 취소·교체 및 별도 러너 사용 금지.
+            head=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')
+            [[ "$head" =~ ^[a-f0-9]{40}$ ]]
+            if [ "$head" != "$GITHUB_SHA" ]; then
+              # 다른 게임 변경이 먼저 들어와도 현재 메인의 동일한 입고 실행기를 사용한다.
+              echo "MYBOX_REQUEST_CURRENT_MAIN=$head"
+            fi
+            workflow=$(gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows/devloop-studio.yml?ref=$head" --jq .content | base64 -d)
+            if ! grep -Fxq '  queue: max' <<< "$workflow" || ! grep -Fxq '      backup_only:' <<< "$workflow"; then
+              echo 'MYBOX_REQUEST_NOT_DISPATCHED=SHARED_QUEUE_OR_INPUT_UNAVAILABLE'
+              exit 1
+            fi
+            active_backup=$(jq -r '[.workflow_runs[] | select((.display_title // "") | startswith("MYBOX Official Originals · mare-essentia · "))] | length' <<< "$active_runs")
+            if [ "$active_backup" -gt 0 ]; then
+              echo 'MYBOX_REQUEST_ALREADY_ACTIVE'
+              exit 0
+            fi
+            # 동일 실행기 버전의 성공 기록은 재사용한다. 이전 실패는 이번 명시적 변경에서만 재요청한다.
+            archive_blob=$(gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows/devloop-studio.yml?ref=$head" --jq .sha)
+            since=$(gh api -X GET "repos/$GITHUB_REPOSITORY/commits" -f "sha=$head" -f 'path=.github/workflows/devloop-studio.yml' -F per_page=1 --jq '.[0].commit.committer.date')
+            [[ "$archive_blob" =~ ^[a-f0-9]{40}$ && "$since" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]
+            done_heads=$(gh api --paginate -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/devloop-studio.yml/runs" -f event=workflow_dispatch -f status=success -f "created=>=$since" -F per_page=100 --jq '.workflow_runs[] | select(.head_branch=="main" and ((.display_title // "") | startswith("MYBOX Official Originals · mare-essentia · "))) | .head_sha')
+            while IFS= read -r previous; do
+              if ! [[ "$previous" =~ ^[a-f0-9]{40}$ ]]; then continue; fi
+              saved_blob=$(gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows/devloop-studio.yml?ref=$previous" --jq .sha)
+              if [ "$saved_blob" = "$archive_blob" ]; then
+                echo "MYBOX_REQUEST_ALREADY_SAVED=$previous"
+                exit 0
+              fi
+            done <<< "$done_heads"
+            script=''
+            extra_args=(-f 'backup_only=true')
+            echo "MYBOX_REQUEST_QUEUED_BEHIND_EXISTING=$head"
+          else
           # 기존 마력숲 전용 검사 취소 정책 유지.
           stale=$(printf '%s' "$active_runs" | jq -r '.workflow_runs[] | select((.display_title // "") | contains(" · fantasy-survival ·")) | .id')
           while IFS= read -r id; do
@@ -304,8 +362,13 @@ jobs:
             printf 'STUDIO_SHARED_QUEUE_RETAINED=%s\n' "$shared_waiting"
             exit 0
           fi
-          # [단일 Studio 검사] 각 실행 이벤트당 기존 공식 캡처 워크플로를 한 번만 호출한다.
-          gh workflow run devloop-studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f "game=$game" -f "script=$script"
+          fi
+          # [단일 기존 실행] 입고와 촬영 모두 같은 공식 워크플로를 한 번만 호출한다.
+          gh workflow run devloop-studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f "game=$game" -f "script=$script" "${extra_args[@]}"
+          if [ "$backup_only" = true ]; then
+            echo "MYBOX_REQUEST_DISPATCH_ACCEPTED=$head"
+            exit 0
+          fi
           echo "dispatched $game $script"
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
             echo "STUDIO_WATCHDOG_DISPATCHED_NEXT=$(((checked + 1) % 17))"
