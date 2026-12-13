@@ -5582,6 +5582,32 @@ test('Mare independent per-port data assertions continue without additional scre
   assert.ok(script.includes('if(collectAndContinue&&(independentRuntime||reviewedMenuDiagnostic||recoverableMotion||fieldControllerReleased))'));
 });
 
+test('Mare resident ground and read-only LOD failures keep independent captures running',()=>{
+  const script=fs.readFileSync('tools/company-development-roblox-studio-local-play.mjs','utf8');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json','utf8'));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decide=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return {collectAndContinue,independentRuntime};');
+  const ground=['NPC_GROUND_SURFACE_MISSING','NPC_GROUND_R15_SAMPLE_MISSING','NPC_GROUND_INPUT_INVALID','NPC_GROUND_MOVEMENT_EVIDENCE_MISSING','NPC_GAIT_STALL','NPC_FOOT_CONTACT_ERROR'];
+  const lod=['NPC_LOD_SAMPLE_MISSING','NPC_LOD_TORSO_MISSING'];
+  let count=0;
+  for(const [i,row] of steps.entries()){
+    const markers=(row.code||'').startsWith('-- [실제 주민 보행·접지]')?ground:(row.code||'').includes("return 'NPC_LOD_OBSERVATION '")?lod:[];
+    for(const marker of markers){
+      const msg='AssistantCommand:78: '+marker;
+      assert.equal(decide(msg,steps,i,row,true,false,true).independentRuntime,true,marker);
+      assert.equal(decide(msg,steps,i,row,true,false,true).collectAndContinue,true,marker);
+      for(const bad of [msg+' MCP timeout: tools/call',msg+' Target is not reachable','AssistantCommand:78: NPC_GROUND_SCENE_CHANGED','AssistantCommand:78: NPC_RESIDENT_SCENE_MISSING']){
+        assert.equal(decide(bad,steps,i,row,true,false,true).collectAndContinue,false,bad);
+      }
+      assert.equal(decide(msg,steps,i,{...row,code:row.code+' workspace:Destroy()'},true,false,true).collectAndContinue,false);
+      assert.equal(decide(msg,steps,i,row,true,false,false).collectAndContinue,false);
+      count++;
+    }
+  }
+  assert.equal(count,20);
+  assert.equal(steps.length,102);
+});
+
 test('Studio live progress reuses one owner-thread bot comment without exporting raw logs or granting QA pass',async()=>{
   const revision='a'.repeat(40),env={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:'hans1177/jaewoon-games',
     GITHUB_WORKFLOW:'Devloop Studio Capture',GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_REF:'refs/heads/main',
