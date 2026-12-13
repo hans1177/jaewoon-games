@@ -422,7 +422,7 @@ local allowedChapterCount: { [string]: number } = { ordinary=3, advanced=3, rare
 for _, c in companionExpansions do
 	if type(c.id) ~= "string" or not string.match(c.id,"^xcrew_[%w_]+$") or existingIds[c.id]
 		or type(c.chapters)~="table" or not allowedChapterCount[c.rank] or #c.chapters < allowedChapterCount[c.rank]
-		or type(c.fee)~="number" or c.fee<=0 or type(c.minFame)~="number" or c.minFame<=0 then continue end
+		or type(c.fee)~="number" or c.fee<=0 or type(c.minFame)~="number" or c.minFame<0 or (c.rank~="ordinary" and c.minFame==0) then continue end
 	local member: Companion = {
 		id=c.id, name=c.name, role=c.role, scholarId="", homePort=c.homePort,
 		disciplines=c.disciplines, perk=c.perk, fee=c.fee, minFame=c.minFame,

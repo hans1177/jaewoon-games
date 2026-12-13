@@ -260,7 +260,7 @@ return function(D, S)
 			if not expedition or not companion then return false,"이 동료의 현장 기록을 준비하고 있어요" end
 			local year = S.State.year(state)
 			if not D.PortEras.isOpen(quest.portId,year) then return false,string.format("%d년부터 열리는 장소예요",D.PortEras.openYear(quest.portId)) end
-			local fame = math.max(1,math.floor(companion.minFame*0.65))
+			local fame = math.floor(companion.minFame*0.65)
 			if state.fame < fame then return false,string.format("이야기를 만나려면 명성 %d 이상이 필요해요",fame) end
 		end
 		if quest.courtLetter and not state.quests.active[quest.id] and not state.quests.done[quest.id] then
