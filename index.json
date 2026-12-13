@@ -58,6 +58,33 @@
       "path": "runs/49100927489"
     },
     {
+      "runId": "49105031802",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-13T11:44:27.876Z",
+      "sourceRevision": "be0ff2f508ac8d8acbfd7953063af97b5b13d9d4",
+      "captureArtifact": {
+        "name": "studio-frames-49105031802",
+        "retentionDays": 1,
+        "runId": "49105031802"
+      },
+      "result": "FAIL",
+      "frames": 12,
+      "changedFrames": 9,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 54,
+        "plannedClicks": 14,
+        "successfulClicks": 6,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 12,
+        "abortedEarly": true
+      },
+      "path": "runs/49105031802"
+    },
+    {
       "runId": "49104120647",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/49102937638"
-    },
-    {
-      "runId": "49102533328",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-13T11:20:06.598Z",
-      "sourceRevision": "54c09c2801db24b32be03b581a9870d2ff2fd654",
-      "captureArtifact": {
-        "name": "studio-frames-49102533328",
-        "retentionDays": 1,
-        "runId": "49102533328"
-      },
-      "result": "FAIL",
-      "frames": 12,
-      "changedFrames": 9,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 54,
-        "plannedClicks": 14,
-        "successfulClicks": 6,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 12,
-        "abortedEarly": true
-      },
-      "path": "runs/49102533328"
     },
     {
       "runId": "49097230220",
