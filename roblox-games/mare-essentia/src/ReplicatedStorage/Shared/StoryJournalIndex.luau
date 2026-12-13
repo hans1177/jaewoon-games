@@ -329,6 +329,25 @@ function J.collect(ctx,view)
 	end
 	historical(history.pending,true)
 	for _, event in history.chronicle or {} do if event.known then historical(event,false) end end
+	-- Some older local activities were only shown in an activity menu. Surface the same
+	-- live server quest in the journal once, without inventing quests or changing a state.
+	local indexed={}
+	for _, row in out do
+		for _, n in row.nodes do if n.questId then indexed[n.questId]=true end end
+	end
+	for _, mode in {"explore","naval","fleet","cards"} do
+		for _, activity in (view.portStoryActions and view.portStoryActions[mode]) or {} do
+			local q=ctx.Quests.ById[activity.id]
+			if q and not indexed[q.id] then
+				local n=questNode(ctx,A,view,q,1)
+				if n.status=="clue" then n.status=if activity.active then "active" else "available" end
+				n.portId=n.portId or normalPort(ctx,here)
+				add({key="local:"..q.id,name=q.name,region="shared",
+					category=if mode=="explore" then "explore" else "battle",nodes={n},teaser=q.summary,openKind="localActivity"})
+				indexed[q.id]=true
+			end
+		end
+	end
 	-- Keep a story once in the list. Its exact authored card paths are choices inside that same right panel.
 	local stories,byKey,grouped={}, {}, {}
 	for _,row in out do byKey[row.key]=row end

@@ -503,6 +503,10 @@ function P.using(rt)
 			end
 			if selectedVisible and chosen.id==row.next.id and row.status~="done" then
 				right("ActualNextObjective","지금 할 일 · "..(chosen.goal or chosen.title),25,15,false,PAPER_INK)
+				local activity=chosen.questId and ctx.journalActivity and ctx.journalActivity(chosen.questId)
+				if activity and ctx.onOpenJournalActivity then
+					rightButton("OpenLinkedJournalActivity",activity,function() ctx.onOpenJournalActivity(chosen.questId) end)
+				end
 			end
 			if chosen.knowledge then
 				local k=ctx.knowledgeDef(chosen.knowledge)
@@ -541,7 +545,7 @@ function P.using(rt)
 				end
 			end
 			-- Opening a known existing path only changes this window's reading state, never an action remote.
-			if selectedVisible and openExisting then
+			if selectedVisible and openExisting and row.openKind~="localActivity" then
 				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
 			end
 		end

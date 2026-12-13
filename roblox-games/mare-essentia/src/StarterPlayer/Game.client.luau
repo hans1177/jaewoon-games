@@ -4206,6 +4206,20 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 	H.companionStoryCue=nil
 	win.mount(layer, {
 		initialJournalFocus=journalFocus,
+		journalActivity=function(id)
+			return H.journalActivityFor(id)
+		end,
+		onOpenJournalActivity=function(id)
+			if busy or inField or H.sceneBusy then return end
+			local label,mode=H.journalActivityFor(id)
+			if not label then return end
+			local tab=({explore="explore",naval="battle",fleet="war",cards="gwent"})[mode]
+			if not tab then return end
+			H.journalActivityLink={id=id,mode=mode,portId=view.player.portId}
+			if mode=="explore" then H.exploreSiteId=nil end
+			close()
+			openTab(tab,nil,nil,if mode=="naval" then "sortie" else nil,true)
+		end,
 		companionMotion=crewCue, companionArt=function(id) return H.portraitFor({key="comp:"..id},true) end,
 		CB = cb, BC = bc, Ports = PortData, Quests = quests, Bosses = require(Shared:WaitForChild("Bosses")),
 		AssetIds=AssetIds,initialRegion=region,initialNode=node,initialTab=tab,initialQuest=questId,
@@ -13944,7 +13958,17 @@ function H.addCompanionStoryBreadcrumb()
 	},70) end)
 end
 
--- The journal owns the full story. Activity tabs consume the server's playable local rows.
+-- Canonical journal selects the exact server-issued activity; the activity menu never lists quests again.
+function H.journalActivityFor(id)
+	if type(id)~="string" or not view then return nil end
+	for _,pair in {{"explore","지상 탐험 열기"},{"naval","해상전 열기"},{"fleet","함대전 열기"},{"cards","카드전 열기"}} do
+		for _,row in (view.portStoryActions and view.portStoryActions[pair[1]]) or {} do
+			if row.id==id then return pair[2],pair[1] end
+		end
+	end
+	return nil
+end
+
 function H.renderLocalStoryActions(mode)
 	local rows = view.portStoryActions and view.portStoryActions[mode]
 	if not rows or #rows == 0 then return end
@@ -13953,10 +13977,19 @@ function H.renderLocalStoryActions(mode)
 		fleet = {"전장으로","war"}, cards = {"대결 시작","gwent"},
 	})[mode]
 	if not spec then return end
-	add(function() return mkHeader(content, "이야기 진행") end)
-	for _, row in rows do
+	local link=H.journalActivityLink
+	local row
+	if link and link.mode==mode and link.portId==view.player.portId then
+		for _,candidate in rows do if candidate.id==link.id then row=candidate; break end end
+	end
+	if not row then
+		add(function() return mkRow(content,"저널 목표와 연결된 활동","이야기와 진행도는 내 저널에서 확인해.",
+			{{text="내 저널",color=COLORS.leather,onClick=function() H.openCardAcquisition() end}},58) end)
+		return
+	end
+	do
 		add(function()
-			local line = mkRow(content, row.name, "", {{text=spec[1],color=COLORS.gold,onClick=function()
+			local line = mkRow(content, "저널 연결 · "..row.name, if row.active then "진행 중인 목표" else "저널에서 선택한 목표", {{text=spec[1],color=COLORS.gold,onClick=function()
 				if busy or inField or H.sceneBusy then return end
 				local current
 				for _, nextRow in (view.portStoryActions and view.portStoryActions[mode]) or {} do
