@@ -3012,19 +3012,45 @@ test('Mare standalone card duel board respects four rendered rows, zoom and appr
   assert.match(source,/boardWash.Name = "BattleBoardContrast"/);
   assert.match(source,/boardShade.Parent = boardWash/);
   assert.match(source,/handTray.Name = "NavalCardHandTray"/);
-    // 카드 전용 화면·일반 해전의 좌표를 둘 다 유지하는지 검사한다.
-  assert.match(source,/handFrame.Position = if compactCards then UDim2.fromScale\(0\.018, 0\.709\) else UDim2.fromScale\(if opts\.cardOnly then 0\.025 else 0\.02, if opts\.cardOnly then 0\.769 else 0\.72\)/);
-  assert.match(source,/boardFrame.Position = if opts\.cardOnly then UDim2.fromScale\(0\.14, 0\.085\) else UDim2.fromScale\(0\.2, 0\.14\)/);
-  assert.match(source,/boardFrame.Size = if opts\.cardOnly then UDim2.fromScale\(0\.64, if compactCards then 0\.605 else 0\.665\) else UDim2.fromScale\(0\.78, 0\.56\)/);
-  assert.ok(0.085 + 0.665 < 0.769 && 0.14 + 0.64 <= 1,'approved board leaves the hand area separate');
-  assert.match(source,/handFrame.Size = if compactCards then UDim2.fromScale\(0\.764, 0\.279\)/);
-  assert.match(source,/b.Position = UDim2.new\(0\.8, 0, 0\.99, -\(if lower then touchHeight else 2 \* touchHeight \+ 4\)\)/);
-  assert.ok(0.085 + 0.605 < 0.709 && 0.709 + 0.279 <= 1 && 0.018 + 0.764 < 0.8,'compact hand, board and action rail remain separated');
-  for (const h of [320,360,402,475]) {
-    const touchHeight=Math.max(44,Math.floor(h*0.128));
-    const handHeight=h*0.279-10;
-    assert.ok(handHeight*0.7>=44 && touchHeight>=44,'compact card and action touch targets remain usable');
-    assert.ok(h*0.99-2*touchHeight-4>=0 && h*0.99<=h,'action buttons remain inside safe screen');
+  // 실제 픽셀 배치와 손패 패딩을 검증한다. 일반 해전의 기존 좌표는 유지한다.
+  assert.match(source,/boardFrame\.Position = if opts\.cardOnly then UDim2\.fromOffset\(duelLayout\.left, duelLayout\.top\) else UDim2\.fromScale\(0\.2, 0\.14\)/);
+  assert.match(source,/boardFrame\.Size = if opts\.cardOnly then UDim2\.fromOffset\(duelLayout\.boardW, duelLayout\.boardH\)\s*else UDim2\.fromScale\(0\.78, 0\.56\)/);
+  assert.match(source,/handFrame\.Position = UDim2\.fromOffset\(duelLayout\.handX, duelLayout\.handTop - duelLayout\.handLift\)/);
+  assert.match(source,/handFrame\.Size = UDim2\.new\(0, duelLayout\.handWidth, 1 - duelLayout\.boardEnd, duelLayout\.handLift - 3\)/);
+  assert.match(source,/handPadding\.PaddingTop = UDim\.new\(0, if opts\.cardOnly then duelLayout\.handLift else 10\)/);
+  assert.match(source,/duelLayout\.top = math\.clamp\(math\.round\(h \* 0\.046\), 13, 40\)/);
+  const endRule=source.match(/duelLayout\.boardEnd = if compactCards then math\.clamp\(1 - math\.max\(96, h \* ([\d.]+)\) \/ h, ([\d.]+), ([\d.]+)\) else ([\d.]+)/);
+  assert.ok(endRule,'actual responsive board reservation required');
+  const [,handFraction,minEnd,maxEnd,desktopEnd]=endRule.map(Number);
+  assert.match(source,/duelLayout\.boardH = math\.max\(110, math\.floor\(h \* duelLayout\.boardEnd\) - duelLayout\.top - 4\)/);
+  assert.match(source,/duelLayout\.handTop = math\.floor\(h \* duelLayout\.boardEnd\)/);
+  assert.match(source,/duelLayout\.left = math\.clamp\(math\.round\(w \* 0\.111\), 51, 165\)/);
+  assert.match(source,/duelLayout\.right = math\.clamp\(math\.round\(w \* \(if landscapeCards then 0\.145 else 0\.198\)\), 68, 225\)/);
+  assert.match(source,/duelLayout\.boardW = w - duelLayout\.left - duelLayout\.right/);
+  assert.match(source,/duelLayout\.handX = duelLayout\.left \+ 4/);
+  assert.match(source,/duelLayout\.handWidth = math\.max\(101, w - duelLayout\.handX - duelLayout\.right - math\.clamp\(math\.round\(w \* 0\.037\), 25, 57\)\)/);
+  assert.match(source,/duelLayout\.handLift = math\.clamp\(math\.round\(h \* 0\.07\), 16, 51\)/);
+  assert.match(source,/local portraitCardRatio = 7 \/ 10/);
+  assert.match(source,/local handHeight = math\.max\(69, math\.floor\(trayHeight - handInset - \(if opts\.cardOnly then 0 else 4\)\)\)/);
+  assert.match(source,/local fittedWidth = math\.max\(48, math\.min\(190, math\.floor\(handHeight \* portraitCardRatio\)\)\)/);
+  assert.match(source,/b\.Position = UDim2\.new\(0\.8, 0, 0\.99, -\(if lower then touchHeight else 2 \* touchHeight \+ 4\)\)/);
+  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+  for(const [w,h] of [[568,320],[640,360],[832,384],[874,402],[915,475],[320,568],[390,844],[1024,768]]){
+    const compact=w<720||w<h||h<480, landscape=w>=h;
+    const end=compact?clamp(1-Math.max(96,h*handFraction)/h,minEnd,maxEnd):desktopEnd;
+    const top=clamp(Math.round(h*.046),13,40), handTop=Math.floor(h*end);
+    const boardH=Math.max(110,handTop-top-4);
+    const left=clamp(Math.round(w*.111),51,165),right=clamp(Math.round(w*(landscape?.145:.198)),68,225);
+    const boardW=w-left-right, handX=left+4;
+    const handWidth=Math.max(101,w-handX-right-clamp(Math.round(w*.037),25,57));
+    const lift=clamp(Math.round(h*.07),16,51);
+    const handFrameTop=handTop-lift, handFrameHeight=h*(1-end)+lift-3;
+    const handHeight=Math.floor(handFrameHeight-lift-1-(landscape?2:5));
+    assert.ok(top+boardH<handFrameTop+lift,'board and padded hand must remain separated '+w+'x'+h);
+    assert.ok(left+boardW<=w-right&&handX+handWidth<=w-right,'board/hand stay out of action rail');
+    assert.ok(handFrameTop+handFrameHeight<=h&&handHeight>=69&&Math.floor(handHeight*.7)>=44,'hand remains visible with usable touch targets');
+    const touchHeight=Math.max(44,Math.floor(h*.128));
+    assert.ok(h*.99-2*touchHeight-4>=0&&h*.99<=h&&touchHeight>=44,'action buttons stay inside screen');
   }
   assert.match(source,/local order = \{ \{ "foe", "ranged" \}, \{ "foe", "melee" \}, \{ "me", "melee" \}, \{ "me", "ranged" \} \}/);
   assert.match(source,/laneAccent.Name = "SideLaneAccent"/);
@@ -3076,10 +3102,16 @@ test('Mare card art retains full source frame during battle animation and codex 
   for (const token of ['painting.ScaleType = Enum.ScaleType.Fit',
     'focusImage.ScaleType = Enum.ScaleType.Fit',
     'image.ScaleType = Enum.ScaleType.Fit',
-    'painting.Size = UDim2.fromScale(0.92, 0.92)',
+    'painting.Size = if opts.cardOnly then UDim2.fromScale(0.99, 0.99) else UDim2.fromScale(0.92, 0.92)',
     'local artZoom = 0.91 + (if focused then 0.005 else 0) + 0.01 * impact',
     'math.clamp(0.5 + (if opts.cardOnly then 0.012 * wind else pan - 0.045 * lunge + 0.02 * recoil), 0.486, 0.514)',
   ]) assert.ok(battle.includes(token), 'card image cropping regression: '+token);
+  assert.match(battle,/painting\.AnchorPoint = Vector2\.new\(0\.5, 0\.5\)/);
+  assert.match(battle,/painting\.Position = UDim2\.fromScale\(0\.5, 0\.5\)/);
+  // 최대 이동/확대/회전에서도 세로 7:10 원화가 카드 밖으로 잘리지 않아야 한다.
+  const maxZoom=.91+.005+.01, maxShift=.014, angle=1.2*Math.PI/180;
+  assert.ok(maxShift+maxZoom/2*(Math.cos(angle)+Math.sin(angle)/.7)<=.5);
+  assert.ok(maxShift+maxZoom/2*(Math.cos(angle)+Math.sin(angle)*.7)<=.5);
   assert.doesNotMatch(battle, /(?:painting|focusImage|image)\.ScaleType = if opts\.cardOnly.*Enum\.ScaleType\.Crop/);
   assert.match(battle,/boardArt.ScaleType = if showDeckBoard then Enum.ScaleType.Stretch else Enum.ScaleType.Crop/,'approved deck background can stretch; individual card art retains Fit');
   assert.match(deck,/art.ScaleType = Enum.ScaleType.Fit\n\s*local asset = ctx.AssetIds\["CardArt\/" \.. option\[3\]\]/);
@@ -3105,7 +3137,29 @@ test('Mare European card art hides unverified ratios and styles without deleting
   assert.deepEqual(exposed,permitted,'only portrait-verified European art may render');
   assert.match(art,/not string\.match\(cardId, "\^eu_%d%d\$"\) or ApprovedEuropeanArt\[cardId\]/);
   assert.match(battle,/string\.match\(card\.id, "\^eu_%d%d\$"\) and not CardArt\[card\.id\]/);
-  assert.match(battle,/if string\.match\(card\.id, "\^eu_%d%d\$"\) and not CardArt\[card\.id\] then\s*return nil/);
+  assert.match(battle,/if string\.match\(card\.id, "\^eu_%d%d\$"\) and not CardArt\[card\.id\] then\s*if practice and APPROVED_PRACTICE_ART\[card\.id\] and AssetIds\["CardArt\/" \.\. card\.id\] then\s*return "CardArt\/" \.\. card\.id\s*end\s*return nil/);
+  assert.match(battle,/local practiceArt = opts\.cardOnly and cfg and cfg\.book and cfg\.book\.practice == true/);
+  const practiceBlock = battle.match(/local APPROVED_PRACTICE_ART = \{([\s\S]*?)\n\}/);
+  assert.ok(practiceBlock);
+  const practiceIds = [...practiceBlock[1].matchAll(/(eu_\d\d)\s*=\s*true/g)].map(m=>m[1]).sort();
+  assert.deepEqual(practiceIds,Array.from({length:45},(_,i)=>'eu_'+String(i+1).padStart(2,'0')).filter(id=>!permitted.includes(id)));
+  const practiceSafety=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8')).livingMotionVisualQualityContract.assetAdaptation.contentSafety;
+  assert.equal(practiceSafety.enabled,true);
+  for(const id of practiceIds){
+    const key='CardArt/'+id;
+    const asset=registered.assets[key];
+    assert.equal(asset.assetType,'Image',key);
+    assert.equal(asset.usePermissionGranted,true,key);
+    assert.equal(asset.sourceSha256,approved.approved[key],key+' approved registered original');
+    assert.equal(createHash('sha256').update(fs.readFileSync(asset.source)).digest('hex'),asset.sourceSha256,key+' source bytes');
+    for(const blocked of practiceSafety.blockedAssets){
+      assert.ok(!(blocked.sha256||[]).includes(asset.sourceSha256),key);
+      assert.ok(!(blocked.assetIds||[]).map(String).includes(String(asset.assetId)),key);
+      assert.ok(!(blocked.sourcePaths||[]).includes(asset.source),key);
+    }
+  }
+  assert.equal([...battle.matchAll(/cardArtworkKey\(c, practiceArt\)/g)].length,2);
+  assert.match(battle,/else cardArtworkKey\(card, practiceArt\)/);
   const reward = client.match(/function H\.rewardCardImage\(card\)([\s\S]*?)\nend/);
   assert.ok(reward, 'shared reward image resolver required');
   assert.match(reward[1], /local approved = require\(Shared:WaitForChild\("CardArt"\)\)\.Art\[cardId\][\s\S]*?if approved then return approved\.image end\s*(?:--[^\r\n]*\s*)?if string\.match\(cardId, "\^eu_%d%d\$"\) then return "" end[\s\S]*?if type\(card\.image\) == "string"/);

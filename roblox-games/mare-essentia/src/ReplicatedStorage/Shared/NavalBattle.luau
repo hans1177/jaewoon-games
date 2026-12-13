@@ -98,11 +98,33 @@ local CARD_STAGE = {
 }
 
 -- [지역별 오브젝트 도판] 등록·승인된 개별 카드 그림을 우선하고, 없는 카드는 기존 도판을 보존한다.
-local function cardArtworkKey(card)
+-- [연습전 원화] 기존 승인 해시·등록 ID·사용 권한이 확인된 원본만 복원한다.
+-- 세로 원화 검수 및 다른 화면의 공개 기준은 그대로 유지한다.
+local APPROVED_PRACTICE_ART = {
+	eu_02 = true,
+	eu_03 = true,
+	eu_24 = true,
+	eu_25 = true,
+	eu_26 = true,
+	eu_27 = true,
+	eu_34 = true,
+	eu_35 = true,
+	eu_36 = true,
+	eu_37 = true,
+	eu_38 = true,
+	eu_39 = true,
+	eu_40 = true,
+	eu_41 = true,
+	eu_42 = true,
+	eu_44 = true,
+	eu_45 = true,
+}
+local function cardArtworkKey(card, practice)
 	if type(card.id) == "string" then
-		-- [유럽 45장 원화] 규격·화풍 검수 미통과 그림은 손패·전투판·확대창에서 모두 감춘다.
-		-- 카드 자체와 능력·저장값은 유지하며, 다른 배경 이미지로 바꾸지 않는다.
 		if string.match(card.id, "^eu_%d%d$") and not CardArt[card.id] then
+			if practice and APPROVED_PRACTICE_ART[card.id] and AssetIds["CardArt/" .. card.id] then
+				return "CardArt/" .. card.id
+			end
 			return nil
 		end
 		local individualArt = "CardArt/" .. card.id
@@ -2807,7 +2829,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		if opts.cardOnly then g.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets end
 		g.Parent = player:WaitForChild("PlayerGui")
 		-- [카드배틀 모바일] 전투 계산은 그대로 두고 표시 구역만 화면 폭에 맞춘다.
+		local practiceArt = opts.cardOnly and cfg and cfg.book and cfg.book.practice == true
 		local portraitCardRatio = 7 / 10 -- [카드배틀 카드] 세로 7:10 표준
+		local boardLaneHeight = 0.242
 		local boardCardWidth = math.round(battleViewport.X * 0.082)
 		local handCardWidth = math.clamp(math.round(battleViewport.X * 0.16), 96, 180)
 		local boardPowerTextSize = math.max(11, math.round(battleViewport.Y * 0.033))
@@ -3023,11 +3047,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				and (m.played.me or 0) == 0 and (m.played.foe or 0) == 0
 			local w, h = math.max(320, cardViewport.X), math.max(240, cardViewport.Y)
 			duelLayout.top = math.clamp(math.round(h * 0.046), 13, 40)
-			duelLayout.boardEnd = if compactCards then math.clamp(1 - math.max(96, h * 0.315) / h, 0.58, 0.725) else 0.755
+			duelLayout.boardEnd = if compactCards then math.clamp(1 - math.max(96, h * 0.25) / h, 0.60, 0.75) else 0.79
 			duelLayout.left = math.clamp(math.round(w * 0.111), 51, 165)
 			duelLayout.right = math.clamp(math.round(w * (if landscapeCards then 0.145 else 0.198)), 68, 225)
 			duelLayout.boardH = math.max(110, math.floor(h * duelLayout.boardEnd) - duelLayout.top - 4)
 			duelLayout.boardW = w - duelLayout.left - duelLayout.right
+			boardCardWidth = math.floor(math.min(duelLayout.boardW - 8, (duelLayout.boardH * boardLaneHeight - 4) * portraitCardRatio))
 			duelLayout.handTop = math.floor(h * duelLayout.boardEnd)
 			duelLayout.detailW = math.clamp(math.round(w * 0.204), 103, 310)
 			duelLayout.handX = duelLayout.left + 4
@@ -4282,7 +4307,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local f = Instance.new("TextButton")
 			f.Text = ""
 			f.AutoButtonColor = false
-			f.Size = UDim2.new(0, if opts.cardOnly then boardCardWidth else w, 1, 0)
+			f.Size = if opts.cardOnly then UDim2.fromOffset(boardCardWidth, math.floor(boardCardWidth / portraitCardRatio)) else UDim2.new(0, w, 1, 0)
 			f.BackgroundColor3 = if c.hero then Color3.fromRGB(121, 76, 41) else Color3.fromRGB(61, 45, 31)
 			f.BorderSizePixel = 0
 			if opts.cardOnly then
@@ -4311,7 +4336,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			painting.BackgroundTransparency = 1
 			painting.ScaleType = Enum.ScaleType.Fit
 			painting.ImageColor3 = if type(c.id) == "string" and AssetIds["CardArt/" .. c.id] then Color3.new(1, 1, 1) else Color3.fromRGB(236, 211, 165)
-			local artKey = cardArtworkKey(c)
+			local artKey = cardArtworkKey(c, practiceArt)
 			painting.Image = if AssetIds[artKey] then "rbxassetid://" .. tostring(AssetIds[artKey]) else ""
 			painting.Parent = plate
 			local frameArtId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
@@ -5218,7 +5243,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				focusTween = TweenService:Create(focusScale, TweenInfo.new(0.26, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = 1 })
 				focusTween:Play()
 			end
-			local artKey = if leaderProfile then NavalBattle.leaderArtworkKey(card.leaderId) else cardArtworkKey(card)
+			local artKey = if leaderProfile then NavalBattle.leaderArtworkKey(card.leaderId) else cardArtworkKey(card, practiceArt)
 			focusImage.Image = if artKey and AssetIds[artKey] then "rbxassetid://" .. tostring(AssetIds[artKey]) else ""
 			focusImage.ImageColor3 = if leaderProfile or (type(card.id) == "string" and AssetIds["CardArt/" .. card.id]) then Color3.new(1, 1, 1) else Color3.fromRGB(239, 214, 174)
 			-- [등록 원화] 전투판·손패·확대창에서 정사각형과 7:10 원화를 전부 보이고 자르지 않는다.
@@ -5721,9 +5746,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local rf = Instance.new("Frame")
 				if opts.cardOnly then
 					-- 전열 사이에는 양쪽 진영을 구분하는 중앙 통로를 둔다.
-					local laneTop = ({ 0, 0.235, 0.527, 0.765 })[k]
+					local laneTop = ({ 0, 0.246, 0.510, 0.756 })[k]
 					rf.Position = UDim2.fromScale(0, laneTop)
-					rf.Size = UDim2.fromScale(1, 0.231)
+					rf.Size = UDim2.fromScale(1, boardLaneHeight)
 				else
 					rf.Position = UDim2.fromScale(0, (k - 1) / 4)
 					rf.Size = UDim2.fromScale(1, 1 / 4 - 0.016)
@@ -5812,7 +5837,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					-- A stable leading edge makes new cards and overflow readable in the same order.
 					lay.SortOrder = Enum.SortOrder.LayoutOrder
 					local space = duelLayout.boardW - 8
-					local fitted = math.min(boardCardWidth, duelLayout.boardH * 0.231 * portraitCardRatio)
+					local fitted = boardCardWidth
 					lay.HorizontalAlignment = if #m.rows[side][row] * (fitted + 5) <= space then Enum.HorizontalAlignment.Center else Enum.HorizontalAlignment.Left
 					lay.VerticalAlignment = Enum.VerticalAlignment.Center
 				end
@@ -5953,7 +5978,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				image.Size = UDim2.fromScale(0.92, 0.92)
 				image.BackgroundTransparency = 1
 				image.ScaleType = Enum.ScaleType.Fit
-				local artKey = cardArtworkKey(c)
+				local artKey = cardArtworkKey(c, practiceArt)
 				image.Image = if AssetIds[artKey] then "rbxassetid://" .. tostring(AssetIds[artKey]) else ""
 				image.ImageColor3 = if type(c.id) == "string" and AssetIds["CardArt/" .. c.id] then Color3.new(1, 1, 1) else Color3.fromRGB(236, 214, 175)
 				image.Parent = art
