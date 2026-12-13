@@ -860,6 +860,11 @@ return function(D, S)
 			local choice=state.story[eventId]
 			if choice and route.choicePorts and route.choicePorts[choice] then view.cardAcquisition.storyChoices[route.id]=choice end
 		end
+		view.cardAcquisition.knowledgeCollection={
+			progress=D.Quests.BattleChest.collectionProgress(D,state),
+			taken=state.stats.knowledgeChestTaken or {},
+			atScholar=D.Facilities.has("scholar",state.portId,S.Harbor.level(state)),
+		}
 		view.cardAcquisition.battleChests={}
 		for source,record in state.stats.storyBattleRewards or {} do
 			local model=if type(record)=="table" then record else D.Quests.BattleChest.restore(D,state,source,record)

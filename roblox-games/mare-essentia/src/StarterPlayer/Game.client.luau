@@ -4229,13 +4229,15 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 		end,
 		onBattleChest=function(source,storyRegion,legend,keepJournal)
 			local sealed=view.cardAcquisition and view.cardAcquisition.battleChests
-			if busy or not (sealed and sealed[source]) then return end
+			local knowledgeCollection=quests.BattleChest.collectionParts(source)~=nil
+			if busy or (not knowledgeCollection and not (sealed and sealed[source])) then return end
 			local result=H.call("OpenStoryBattleReward",{source=source})
 			if not (result and result.ok and view.cardAcquisition.battleChests[source]) then return end
 			H.mountItemBox(layer,"story",{
 				storySource=source, onChoice=function()
 					close()
-					if keepJournal then H.openCardAcquisition(storyRegion,nil,nil,source,nil,nil,true,nil,nil,nil,nil,keepJournal)
+					if knowledgeCollection then H.openCardAcquisition(storyRegion,nil,"knowledge",nil,nil,nil,true)
+					elseif keepJournal then H.openCardAcquisition(storyRegion,nil,nil,source,nil,nil,true,nil,nil,nil,nil,keepJournal)
 					elseif legend then H.openSeaLegend(legend)
 					else H.openCardAcquisition(storyRegion,nil,nil,source,nil,nil,true) end
 				end,

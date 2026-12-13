@@ -62,7 +62,71 @@ function M.draw(pool, tier, rng, neutral)
 	end
 	return ids
 end
+M.CollectionRegions={"europe","east_asia","new_world","middle_east","southeast_asia","africa"}
+local WorldRegion = {atlantic_europe="europe",mediterranean="europe",north_sea="europe",
+	red_sea="middle_east",west_africa="africa",east_africa="africa",americas="new_world",
+	east_asia="east_asia",south_asia="southeast_asia",southeast_asia="southeast_asia"}
+local LocalRegion={levant="middle_east",cyprus="middle_east",egypt="africa",morocco="africa",
+	algeria="africa",tunisia="africa",tripoli="africa",mauritius="africa",canary="africa",
+	st_helena="africa",russian_america="new_world",new_guinea=false,marianas=false,fiji=false,
+	polynesia=false,hawaii=false,new_zealand=false,australia=false,tasmania=false}
+local Physical={discover=true,explore=true,visit=true}
+local function regionOf(D,id)
+	local port=id and D.Ports.Ports[id]
+	if not port then return nil end
+	local manual=LocalRegion[port.country]
+	if manual~=nil then return if manual then manual else nil end
+	if port.country=="ottoman" then return "middle_east" end
+	return WorldRegion[D.CultureRegions.ofPort(D.Ports.Ports,id)]
+end
+function M.collectionKey(region,tier) return ("knowledge:%s:%d"):format(region,tier) end
+function M.collectionParts(source)
+	if type(source)~="string" then return nil end
+	local region,tier=source:match("^knowledge:([a-z_]+):([1-5])$")
+	if not region or not table.find(M.CollectionRegions,region) then return nil end
+	return region,tonumber(tier)
+end
+function M.collectionProgress(D,state)
+	local found={}
+	for id,owned in state.discovered do
+		local card=owned==true and D.Cards.ById[id]
+		if not card or card.field=="Lost" or card.field=="Military" then continue end
+		local origin=state.cardOrigins and state.cardOrigins[id]
+		if origin and origin.method=="card" then continue end
+		local meta=card.meta or {}
+		local source=meta.region or card.visitPort
+		if not source and origin and Physical[origin.method] then source=origin.portId end
+		if not source and origin and origin.method=="quest" then
+			local q=origin.questId and D.Quests.ById[origin.questId]
+			if q and state.quests.done[q.id] and (q.rewardCardId==id or q.cardId==id) then source=q.portId end
+		end
+		local region=regionOf(D,source)
+		local tier=Grade[card.rarity]
+		local discipline=meta.discipline or card.field
+		if region and tier and type(discipline)=="string" then
+			local key=M.collectionKey(region,tier)
+			local fields=found[key] or {}
+			if not fields[discipline] or id<fields[discipline] then fields[discipline]=id end
+			found[key]=fields
+		end
+	end
+	local out={}
+	for key,fields in found do
+		local ids={}
+		for _,id in fields do table.insert(ids,id) end
+		table.sort(ids)
+		out[key]={count=#ids, ids={ids[1],ids[2],ids[3],ids[4],ids[5]}}
+	end
+	return out
+end
 function M.spec(D,state,source,legacy,recovery)
+	local collectionRegion,collectionTier=M.collectionParts(source)
+	if collectionRegion then
+		if legacy==nil and state.stats.knowledgeChestTaken and state.stats.knowledgeChestTaken[source]==true then
+			return collectionRegion,collectionTier
+		end
+		return nil
+	end
 	local q=D.Quests.ById[source]
 	if q and state.quests.done[source] and q.cardAcquisitionRegion and not q.cardAcquisitionPaused
 		and (not q.cardAcquisitionGoal or recovery) and q.cardAcquisitionRegion~="lost"

@@ -549,6 +549,24 @@ return function(D, S)
 	function handlers.OpenStoryBattleReward(state,p,ctx)
 		if type(p)~="table" or type(p.source)~="string" then return false,"열 수 있는 이야기 상자가 없어요" end
 		local source=p.source
+		local collectionRegion,collectionTier=Chest.collectionParts(source)
+		if collectionRegion and p.id==nil then
+			local taken=state.stats.knowledgeChestTaken or {}
+			if not taken[source] then
+				if not D.Facilities.has("scholar",state.portId,S.Harbor.level(state)) then
+					return false,"서재에서 지식카드 기록을 보고하세요"
+				end
+				local progress=Chest.collectionProgress(D,state)[source]
+				if not progress or progress.count<5 then return false,"같은 대륙·같은 등급에서 다른 분야 5장이 필요해요" end
+				local pool,neutral=Chest.pool(D,collectionRegion)
+				local ids=Chest.draw(pool,collectionTier,(ctx and ctx.rng) or math.random,neutral)
+				if not ids then return false,"상자 후보를 아직 구성할 수 없어요" end
+				state.stats.knowledgeChestTaken=taken
+				state.stats.storyBattleRewards=state.stats.storyBattleRewards or {}
+				state.stats.storyBattleRewards[source]={region=collectionRegion,tier=collectionTier,ids=ids}
+				taken[source]=true
+			end
+		end
 		local rewards=state.stats.storyBattleRewards
 		local saved=rewards and rewards[source]
 		local region,tier=Chest.spec(D,state,source,if type(saved)=="string" then saved else nil,true)

@@ -1467,6 +1467,32 @@ local function extraTests()
 				and candidates and #candidates==3 and record.ids==candidates and claimed and book.owned[selected]==prior+1
 				and not act(rewardState,"OpenStoryBattleReward",{source=quest.id,id=selected}))
 			local chest=D.Quests.BattleChest
+			local sample={discovered={},cardOrigins={},stats={},quests={done={}}}
+			local defs={}
+			local fixture={
+				Cards={ById=defs},
+				Ports={Ports={london={country="england"},canton={country="china"}}},
+				CultureRegions={ofPort=function(_,port) return if port=="london" then "north_sea" else "east_asia" end},
+				Quests={ById={}},
+			}
+			local function discover(id,field,rarity,port,method)
+				defs[id]={field=field,rarity=rarity,visitPort=port}
+				sample.discovered[id]=true
+				if method then sample.cardOrigins[id]={portId=port,method=method} end
+			end
+			for i,field in {"Botany","Relic","Medicine","Navigation"} do discover("g"..i,field,"Legendary","london") end
+			discover("repeat","Botany","Legendary","london")
+			discover("other","Astronomy","Legendary","canton")
+			discover("otherGrade","Astronomy","Rare","london")
+			discover("battle","Astronomy","Legendary","london","card")
+			local key=chest.collectionKey("europe",5)
+			check("지식 수집은 같은 대륙·등급에서 다른 분야만 센다",
+				chest.collectionProgress(fixture,sample)[key].count==4)
+			discover("fifth","Astronomy","Legendary","london")
+			local progress=chest.collectionProgress(fixture,sample)[key]
+			check("전설 지식 다섯 분야에만 전설 상자 조건 충족",
+				progress.count==5 and #progress.ids==5 and chest.collectionParts("knowledge:lost:5")==nil)
+
 			check("최고 후보 등급 1회: 전설 상자의 영웅 90%·전설 10%",
 				chest.highest(5,function() return .899 end)==4 and chest.highest(5,function() return .900 end)==5)
 		end

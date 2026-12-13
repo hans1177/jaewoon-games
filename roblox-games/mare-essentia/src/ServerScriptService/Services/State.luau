@@ -1105,6 +1105,13 @@ return function(D)
 				end
 			end
 		end
+		if type(saved.stats)=="table" and type(saved.stats.knowledgeChestTaken)=="table" then
+			local restore:any=s.stats
+			restore.knowledgeChestTaken={}
+			for key,value in saved.stats.knowledgeChestTaken do
+				if value==true and D.Quests.BattleChest.collectionParts(key) then restore.knowledgeChestTaken[key]=true end
+			end
+		end
 		if type(saved.stats)=="table" and type(saved.stats.storyBattleRewards)=="table" then
 			local restore: any=s.stats
 			restore.storyBattleRewards={}
