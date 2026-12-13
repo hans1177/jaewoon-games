@@ -1715,7 +1715,7 @@ return function(D, S)
 			}
 			view.story = {}
 			for _, e in D.Story.Events do
-				if e.portId == port.id then
+				if e.portId == port.id and not e.journalOnly then
 					local reason = S.Story.blockReason(state, e)
 					if not reason then
 						table.insert(view.story, {
@@ -1731,6 +1731,7 @@ return function(D, S)
 					end
 				end
 			end
+			if S.Story.courtroomBooksView then view.courtroomBooks = S.Story.courtroomBooksView(state) end
 		end
 
 		do
