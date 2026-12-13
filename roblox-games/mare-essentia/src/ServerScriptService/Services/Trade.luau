@@ -426,7 +426,45 @@ return function(D: any, S: any)
 			.. string.format("\n상인: 좋소. 이번 견적은 %d%% 낮춰 드리죠. · 결제 전", pct)
 	end
 
+
+	-- 최초 채택 도시 계약은 전용 화물 예약·세계 증서의 준비 단계에서만 이 견적을 사용한다.
+	-- 기존 교역의 시세·수량별 슬리피지·관세를 따르되, 추가 보너스나 상품 재화를 만들지 않는다.
+	local function firstSupplyQuote(state, p, ctx)
+		if type(p) ~= "table" or type(p.firstSupplyId) ~= "string" or #p.firstSupplyId > 96
+			or not (S.Econ and S.Econ.firstSupplyLimit) then return nil, "조달 계약을 확인할 수 없어요" end
+		local goodId, amount = p.goodId, parseAmount(p.amount, state)
+		local port = D.Ports.Ports[state.portId]
+		if type(goodId) ~= "string" or not D.Ports.Goods[goodId] or not amount or amount ~= p.amount or not port then
+			return nil, "계약 상품과 수량을 확인해 주세요"
+		end
+		if (state.cargo[goodId] or 0) < amount then return nil, "가진 수량이 부족해요" end
+		if embargoed(state) then return nil, "정식 거래가 막힌 항구의 조달 계약에는 참여할 수 없어요" end
+		local normal = limits(state, goodId)
+		if not normal then return nil, "시장의 실물 재고를 확인할 수 없어요" end
+
+		local rate = sellRateFor(state)
+		local mult = ctx.market:get(state.portId, goodId)
+		local ev = ctx.market:eventMult(state.portId, goodId) * S.History.mult(state, state.portId, goodId)
+			* (if S.Econ.marketFactor then S.Econ.marketFactor(state, state.portId, goodId) else 1)
+		local gross = 0
+		for _ = 1, amount do
+			gross += T.sellPrice(state.portId, goodId, mult, rate * S.Knowledge.goodsMult(state, goodId), ev)
+			mult = T.nextStockMult(mult, 1, false)
+		end
+		local TF = D.TradeFun
+		local tariff = math.floor(gross * tariffRate(state) * (if TF then TF.tariffMult(state) else 1))
+		local paid = gross - tariff
+		if paid <= 0 or gross ~= gross or gross >= 1e12 then return nil, "거래 가격을 확인할 수 없어요" end
+		local available = S.Econ.firstSupplyLimit(state, state.portId, goodId, p.firstSupplyId, gross)
+		if type(available) ~= "number" or amount > available then
+			return nil, "계약 기한·조달 잔량·도시 재정을 다시 확인해 주세요"
+		end
+		return { contractId = p.firstSupplyId, portId = state.portId, goodId = goodId,
+			amount = amount, paid = paid, cost = gross, tariff = tariff }
+	end
+
 	function handlers.Sell(state, p, ctx)
+		if p.firstSupplyId ~= nil then return false, "조달 계약은 별도의 정산 경로로 진행해 주세요" end
 		local goodId, amount = p.goodId, parseAmount(p.amount, state)
 		if type(goodId) ~= "string" or not D.Ports.Goods[goodId] or not amount then
 			return false, "잘못된 요청"
@@ -549,5 +587,6 @@ return function(D: any, S: any)
 	end
 
 	return { handlers = handlers,
-		harborCreditChance = harborCreditChance, sellRateFor = sellRateFor, repBonus = repBonus, tariffRate = tariffRate, lockOf = lockOf }
+		harborCreditChance = harborCreditChance, sellRateFor = sellRateFor, repBonus = repBonus, tariffRate = tariffRate,
+		lockOf = lockOf, firstSupplyQuote = firstSupplyQuote }
 end
