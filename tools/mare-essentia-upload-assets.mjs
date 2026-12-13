@@ -38,6 +38,7 @@ if (!portAssetNames.size) throw new Error('MARE_PORT_SLOTS_EMPTY');
 const JSON_OUT = ROOT + '/assets-registered.json';
 const refinedLedgerPath = ROOT + '/assets-refined-pending.json';
 const LUAU_OUT = ROOT + '/src/ReplicatedStorage/Shared/AssetIds.luau';
+const CARD_ART_PROOF_OUT = ROOT + '/src/ReplicatedStorage/Shared/CardArtRegisteredProof.luau';
 const refinedRegisterArg = process.argv.find(arg => arg.startsWith('--refined-register='));
 const refinedRegisterPath = refinedRegisterArg?.slice('--refined-register='.length);
 const modelsOnly = process.env.MARE_MODELS_ONLY === 'true' || Boolean(refinedRegisterArg);
@@ -4284,6 +4285,64 @@ for (const item of plan) {
     row.source = inbox;
   } catch {} // 이미 정식 경로에 존재하는 식생의 기존 원본 경로는 그대로 유지한다.
 }
+// [카드 화면 연결 증빙] 새 원본의 실제 등록·사용권 및 롤백 확인 뒤에만 번호를 증빙한다.
+const isPositiveAssetId = value => /^[1-9][0-9]*$/.test(String(value || '')) && Number.isSafeInteger(Number(value));
+const sha256LooksValid = value => /^[a-f0-9]{64}$/.test(String(value || ''));
+function cardArtProofMatches(id, row, proof) {
+  const name = /^CardArt\/([a-z0-9_]+)$/.exec(id)?.[1];
+  if (!name || !row || !proof || row.assetType !== 'Image' || row.license !== 'PROJECT_ORIGINAL_ART'
+    || row.usePermissionGranted !== true || !isPositiveAssetId(row.assetId)
+    || !sha256LooksValid(row.sourceSha256) || blockedHashes.has(row.sourceSha256)
+    || String(row.assetId) !== String(proof.assetId) || blockedIds.has(String(row.assetId))
+    || row.source !== ROOT + '/assets/cardart/' + name + '.png' || blockedPaths.has(row.source)
+    || row.sourceSha256 !== proof.sourceSha256) return false;
+  if (proof.kind === 'europeReplacement') {
+    return /^eu_(?:0[1-9]|[1-4][0-9])$/.test(name)
+      && isPositiveAssetId(proof.replacesAssetId) && String(proof.replacesAssetId) !== String(row.assetId)
+      && sha256LooksValid(proof.replacesSha256) && proof.replacesSha256 !== row.sourceSha256;
+  }
+  return proof.kind === 'zoologyOriginal';
+}
+async function persistCardArtProof(id, row, proof) {
+  if (!cardArtProofMatches(id, row, proof)) return;
+  try {
+    if (await fs.realpath(row.source) !== path.resolve(row.source)) return;
+    const bytes = await fs.readFile(row.source);
+    if (proof.kind === 'zoologyOriginal' && !isZoologyPng(bytes)) return;
+    if (crypto.createHash('sha256').update(bytes).digest('hex') !== proof.sourceSha256) return;
+    row.cardArtRuntimeProof = proof;
+    console.log('CARD_ART_RUNTIME_BINDING_PROOF', id, proof.kind, row.assetId);
+  } catch {} // Exact local source missing: keep existing eligible bindings, but do not mint new proof.
+}
+for (const id of reviewedDropboxSources.keys()) {
+  if (!id.startsWith('CardArt/eu_')) continue;
+  // reviewedDropboxSources only contains a verified versioned source and matching seven-check receipt.
+  const review = modelOriginals[id];
+  const row = registry.assets[id];
+  if (!review || !row || approvedImages[id] !== review.sourceSha256) continue;
+  await persistCardArtProof(id, row, {
+    kind: 'europeReplacement', assetId: String(row.assetId),
+    sourceSha256: review.sourceSha256, replacesAssetId: String(review.replacesAssetId || ''),
+    replacesSha256: review.replacesSha256 || '',
+  });
+}
+for (const item of plan) {
+  if (!item.dropboxZoo || item.kind !== 'CardArt') continue;
+  const id = item.kind + '/' + item.name;
+  const review = cardApprovalDocument.dropboxVisualReviews?.[id];
+  const row = registry.assets[id];
+  if (review?.zoologyOriginal !== true || review.registrationApproved !== true || !row
+    || approvedImages[id] !== review.sourceSha256 || item.sourceLicense?.sourceSha256 !== review.sourceSha256) continue;
+  await persistCardArtProof(id, row, {
+    kind: 'zoologyOriginal', assetId: String(row.assetId), sourceSha256: review.sourceSha256,
+  });
+}
+if (studioReregister) for (const [id, previous] of previousTypeAssets) {
+  // Its existing native-evidence lane permits replacing the ID only with the same reviewed bytes.
+  const proof = previous.cardArtRuntimeProof, row = registry.assets[id];
+  if (row && cardArtProofMatches(id, previous, proof) && row.sourceSha256 === previous.sourceSha256)
+    await persistCardArtProof(id, row, {...proof, assetId: String(row.assetId)});
+}
 // [장부 변경 감지] 등록 내용이 동일하면 시각만 갱신하지 않는다.
 if (JSON.stringify(registry) !== registryBefore) {
   if (failures.length === 0) registry.updatedAt = new Date().toISOString();
@@ -4292,9 +4351,15 @@ if (JSON.stringify(registry) !== registryBefore) {
   console.log('MARE_ASSET_REGISTRY_UNCHANGED');
 }
 const lines = Object.entries(registry.assets).filter(([k, v]) =>
-  !(k.startsWith('Terrain/veg_') || k.startsWith('Town/london_') || (k.startsWith('Town/') && portAssetNames.has(k.slice(5))) || /^Town\/busan_(?:landmark_base|landmark_full|palace)$/.test(k) || /^Menu\/vfx_(?:smoke|light)$/.test(k) || (k.startsWith('People/') && v.nativeRuntimeVerified === false)) || v.usePermissionGranted === true
+  !(k.startsWith('CardArt/') || k.startsWith('Terrain/veg_') || k.startsWith('Town/london_') || (k.startsWith('Town/') && portAssetNames.has(k.slice(5))) || /^Town\/busan_(?:landmark_base|landmark_full|palace)$/.test(k) || /^Menu\/vfx_(?:smoke|light)$/.test(k) || (k.startsWith('People/') && v.nativeRuntimeVerified === false)) || v.usePermissionGranted === true
 ).sort().map(([k, v]) => `\t["${k}"] = ${v.assetId},`);
 await fs.writeFile(LUAU_OUT, '-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n' + lines.join('\n') + (lines.length ? '\n' : '') + '}\n');
+const cardArtProofLines = Object.entries(registry.assets).filter(([id, row]) =>
+  cardArtProofMatches(id, row, row.cardArtRuntimeProof))
+  .sort().map(([id, row]) =>
+    `\t["${id.slice(8)}"] = { assetId = ${row.assetId}, kind = "${row.cardArtRuntimeProof.kind}" },`);
+await fs.writeFile(CARD_ART_PROOF_OUT, '--!strict\n-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n'
+  + (cardArtProofLines.length ? cardArtProofLines.join('\n') + '\n' : '') + '}\n');
 console.log('REGISTERED_COUNT=' + Object.keys(registry.assets).length + ' FAILED_COUNT=' + failures.length
   + ' RESIDENT_REPAIR_HOLD_COUNT=' + residentRepairHoldCount);
 // [카드 그림 미등록 기록 · 2026-12-08] 승인됐고 파일도 있는데 등록 장부에 없는 카드를 매번 이름으로 남긴다(읽기만).

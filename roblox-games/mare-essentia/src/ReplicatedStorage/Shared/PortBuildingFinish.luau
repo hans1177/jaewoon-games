@@ -153,6 +153,238 @@ function BuildingFinish.create(C, Material)
 	})
 
 
+	-- Source-only colors for these exact registered IDs. Derived from verified GLB
+	-- baseColorFactor (linear to sRGB); existing color maps and unmatched pieces are not recolored.
+	local sourcePaletteAssetIds = { london_tavern_1 = 105398512266281, london_trade_1 = 70855575740504, london_harbor_1 = 70918483742064, london_harbor_2 = 99578335921430, london_tavern_2 = 133265815778453, london_trade_2 = 115190185676292, london_harbor_3 = 117113228599561, london_bank_1 = 70489328137391, london_bank_2 = 140517016700704, london_bank_3 = 108243230108686, london_scholar_1 = 80241691845534, london_scholar_2 = 119570363369935, london_tavern_3 = 117483752321624, istanbul_trade_1 = 84573694444514, istanbul_trade_2 = 133647370731115, istanbul_trade_3 = 78978426094712 }
+	local original = {
+		timber_98_66_38 = { "timber", C(98, 66, 38) },
+		roof_96_40_29 = { "roof", C(96, 40, 29) },
+		plaster_158_154_119 = { "plaster", C(158, 154, 119) },
+		window_47_47_47 = { "window", C(47, 47, 47) },
+		timber_127_86_50 = { "timber", C(127, 86, 50) },
+		stone_99_107_118 = { "stone", C(99, 107, 118) },
+		stone_117_127_132 = { "stone", C(117, 127, 132) },
+		timber_151_131_89 = { "timber", C(151, 131, 89) },
+		roof_33_88_96 = { "roof", C(33, 88, 96) },
+		stone_79_81_87 = { "stone", C(79, 81, 87) },
+		timber_243_204_168 = { "timber", C(243, 204, 168) },
+		plaster_143_134_114 = { "plaster", C(143, 134, 114) },
+		stone_177_170_158 = { "stone", C(177, 170, 158) },
+		timber_121_81_50 = { "timber", C(121, 81, 50) },
+		plaster_222_208_182 = { "plaster", C(222, 208, 182) },
+		roof_182_96_65 = { "roof", C(182, 96, 65) },
+		roof_158_74_49 = { "roof", C(158, 74, 49) },
+		fabric_216_181_129 = { "fabric", C(216, 181, 129) },
+		fabric_188_118_89 = { "fabric", C(188, 118, 89) },
+		foundation_177_170_158 = { "foundation", C(177, 170, 158) },
+	}
+	local rawSourceProfiles = {}
+	sourceProfiles.london_tavern_1 = { wood = original.timber_98_66_38, roof_tiles_red = original.roof_96_40_29, rooftiles_red = original.roof_96_40_29, plaster = original.plaster_158_154_119, windows = original.window_47_47_47, wood_light = original.timber_127_86_50, stone_dark = original.stone_99_107_118, stone_light = original.stone_117_127_132 }
+	sourceProfiles.london_trade_1 = { wood = original.timber_98_66_38, wood_side = original.timber_151_131_89, plaster = original.plaster_158_154_119, wood_light = original.timber_127_86_50, windows = original.window_47_47_47, roof_tiles = original.roof_33_88_96, rooftiles = original.roof_33_88_96, stone_light = original.stone_117_127_132, stone_dark = original.stone_99_107_118, stone = original.stone_79_81_87, roof_tiles_red = original.roof_96_40_29, rooftiles_red = original.roof_96_40_29, beige = original.plaster_158_154_119 }
+	sourceProfiles.london_harbor_1 = { stone_light = original.stone_117_127_132, stone_dark = original.stone_99_107_118, stone = original.stone_79_81_87, wood = original.timber_98_66_38, wood_side = original.timber_151_131_89 }
+	sourceProfiles.london_harbor_2 = { stone_dark = original.stone_99_107_118, wood = original.timber_98_66_38, beige = original.plaster_158_154_119, wood_light = original.timber_127_86_50, windows = original.window_47_47_47, roof_tiles = original.roof_33_88_96, rooftiles = original.roof_33_88_96, wood_side = original.timber_151_131_89, stone = original.stone_79_81_87, stone_light = original.stone_117_127_132 }
+	sourceProfiles.london_tavern_2 = { wood = original.timber_98_66_38, roof_tiles_red = original.roof_96_40_29, rooftiles_red = original.roof_96_40_29, plaster = original.plaster_158_154_119, windows = original.window_47_47_47, wood_light = original.timber_127_86_50, stone_dark = original.stone_99_107_118, stone_light = original.stone_117_127_132, wood_side = original.timber_151_131_89, roof_tiles = original.roof_33_88_96, rooftiles = original.roof_33_88_96, beige = original.plaster_158_154_119 }
+	sourceProfiles.london_trade_2 = { roof_tiles_red = original.roof_96_40_29, rooftiles_red = original.roof_96_40_29, wood = original.timber_98_66_38, beige = original.plaster_158_154_119, wood_side = original.timber_151_131_89 }
+	sourceProfiles.london_harbor_3 = { wood = original.timber_98_66_38, wood_side = original.timber_151_131_89, plaster = original.plaster_158_154_119, wood_light = original.timber_127_86_50, windows = original.window_47_47_47, roof_tiles = original.roof_33_88_96, rooftiles = original.roof_33_88_96, stone_light = original.stone_117_127_132, stone_dark = original.stone_99_107_118, stone = original.stone_79_81_87, roof_tiles_red = original.roof_96_40_29, rooftiles_red = original.roof_96_40_29 }
+	sourceProfiles.london_bank_1 = { stone_dark = original.stone_99_107_118, stone = original.stone_79_81_87, wood_side = original.timber_151_131_89, wood_light = original.timber_127_86_50, stone_light = original.stone_117_127_132, roof_tiles_red = original.roof_96_40_29, rooftiles_red = original.roof_96_40_29 }
+	sourceProfiles.london_bank_2 = { stone_dark = original.stone_99_107_118, stone = original.stone_79_81_87, wood_side = original.timber_151_131_89, wood_light = original.timber_127_86_50, stone_light = original.stone_117_127_132, roof_tiles_red = original.roof_96_40_29, rooftiles_red = original.roof_96_40_29 }
+	sourceProfiles.london_bank_3 = { stone_dark = original.stone_99_107_118, beige = original.plaster_158_154_119, wood_light = original.timber_127_86_50, windows = original.window_47_47_47, roof_tiles = original.roof_33_88_96, rooftiles = original.roof_33_88_96, wood_side = original.timber_151_131_89, stone = original.stone_79_81_87, stone_light = original.stone_117_127_132, roof_tiles_red = original.roof_96_40_29, rooftiles_red = original.roof_96_40_29 }
+	sourceProfiles.london_scholar_1 = { stone_light = original.stone_117_127_132, stone_dark = original.stone_99_107_118, stone = original.stone_79_81_87, wood_side = original.timber_151_131_89, roof_tiles_red = original.roof_96_40_29, rooftiles_red = original.roof_96_40_29, beige = original.plaster_143_134_114 }
+	sourceProfiles.london_scholar_2 = { stone_dark = original.stone_99_107_118, wood_light = original.timber_127_86_50, windows = original.window_47_47_47, roof_tiles = original.roof_33_88_96, rooftiles = original.roof_33_88_96, wood_side = original.timber_151_131_89, stone = original.stone_79_81_87, stone_light = original.stone_117_127_132, roof_tiles_red = original.roof_96_40_29, rooftiles_red = original.roof_96_40_29 }
+	sourceProfiles.london_tavern_3 = { wood = original.timber_98_66_38, roof_tiles_red = original.roof_96_40_29, rooftiles_red = original.roof_96_40_29, plaster = original.plaster_158_154_119, windows = original.window_47_47_47, wood_light = original.timber_127_86_50, stone_dark = original.stone_99_107_118, stone_light = original.stone_117_127_132 }
+	rawSourceProfiles.istanbul_trade_1 = {
+		["따뜻한 회색 석조"] = original.stone_177_170_158,
+		["짙은 호두나무"] = original.timber_121_81_50,
+		["옅은 석회 마감"] = original.plaster_222_208_182,
+		["붉은 테라코타"] = original.roof_182_96_65,
+		["구운 기와 그늘"] = original.roof_158_74_49,
+		["바랜 황갈색 차양"] = original.fabric_216_181_129,
+		["붉은 천 차양 띠"] = original.fabric_188_118_89,
+		["석조 기단"] = original.foundation_177_170_158,
+		["석조 뒷벽"] = original.stone_177_170_158,
+		["석조 하부 측벽"] = original.stone_177_170_158,
+		["측벽 장식 띠"] = original.timber_121_81_50,
+		["목조 격자 창벽"] = original.plaster_222_208_182,
+		["입구 석조 기둥"] = original.stone_177_170_158,
+		["입구 석조 기둥.001"] = original.stone_177_170_158,
+		["입구 석조 기둥.002"] = original.stone_177_170_158,
+		["석조 하부 측벽.001"] = original.stone_177_170_158,
+		["측벽 장식 띠.001"] = original.timber_121_81_50,
+		["목조 격자 창벽.001"] = original.plaster_222_208_182,
+		["입구 석조 기둥.003"] = original.stone_177_170_158,
+		["입구 석조 기둥.004"] = original.stone_177_170_158,
+		["입구 석조 기둥.005"] = original.stone_177_170_158,
+		["전면의 목조 인방"] = original.timber_121_81_50,
+		["붉은 기와 지붕 단면"] = original.roof_182_96_65,
+		["붉은 기와 지붕 단면.001"] = original.roof_158_74_49,
+		["붉은 기와 지붕 단면.002"] = original.roof_182_96_65,
+		["붉은 기와 지붕 단면.003"] = original.roof_158_74_49,
+		["붉은 기와 지붕 단면.004"] = original.roof_158_74_49,
+		["붉은 기와 지붕 단면.005"] = original.roof_182_96_65,
+		["붉은 기와 지붕 단면.006"] = original.roof_158_74_49,
+		["붉은 기와 지붕 단면.007"] = original.roof_182_96_65,
+		["목조 용마루"] = original.timber_121_81_50,
+		["직조 천 차양"] = original.fabric_216_181_129,
+		["직조 천 차양.001"] = original.fabric_188_118_89,
+		["직조 천 차양.002"] = original.fabric_216_181_129,
+		["직조 천 차양.003"] = original.fabric_188_118_89,
+		["직조 천 차양.004"] = original.fabric_216_181_129,
+		["직조 천 차양.005"] = original.fabric_188_118_89,
+		["직조 천 차양.006"] = original.fabric_216_181_129,
+		["직조 천 차양.007"] = original.fabric_188_118_89,
+		["직물 견본 판매대"] = original.timber_243_204_168,
+		["직물 견본 판매대.001"] = original.timber_243_204_168,
+		["직물 견본 판매대.002"] = original.timber_243_204_168,
+		["직물 견본 판매대.003"] = original.timber_243_204_168,
+		["시장 안쪽 석조 상인 업무대"] = original.plaster_222_208_182,
+	}
+	rawSourceProfiles.istanbul_trade_2 = {
+		["따뜻한 회색 석조"] = original.stone_177_170_158,
+		["짙은 호두나무"] = original.timber_121_81_50,
+		["옅은 석회 마감"] = original.plaster_222_208_182,
+		["붉은 테라코타"] = original.roof_182_96_65,
+		["구운 기와 그늘"] = original.roof_158_74_49,
+		["바랜 황갈색 차양"] = original.fabric_216_181_129,
+		["붉은 천 차양 띠"] = original.fabric_188_118_89,
+		["석조 기단"] = original.foundation_177_170_158,
+		["석조 뒷벽"] = original.stone_177_170_158,
+		["석조 하부 측벽"] = original.stone_177_170_158,
+		["측벽 장식 띠"] = original.timber_121_81_50,
+		["목조 격자 창벽"] = original.plaster_222_208_182,
+		["입구 석조 기둥"] = original.stone_177_170_158,
+		["입구 석조 기둥.001"] = original.stone_177_170_158,
+		["입구 석조 기둥.002"] = original.stone_177_170_158,
+		["돌출 상층 목조 격자창"] = original.timber_121_81_50,
+		["상층 격자 세로살"] = original.plaster_222_208_182,
+		["상층 격자 세로살.001"] = original.plaster_222_208_182,
+		["상층 격자 세로살.002"] = original.plaster_222_208_182,
+		["상층 격자 세로살.003"] = original.plaster_222_208_182,
+		["상층 격자 세로살.004"] = original.plaster_222_208_182,
+		["상층 격자 세로살.005"] = original.plaster_222_208_182,
+		["상층 격자 세로살.006"] = original.plaster_222_208_182,
+		["상층 격자 세로살.007"] = original.plaster_222_208_182,
+		["상층 격자 가로살"] = original.plaster_222_208_182,
+		["상층 격자 가로살.001"] = original.plaster_222_208_182,
+		["상층 격자 가로살.002"] = original.plaster_222_208_182,
+		["창 밑의 돌출 받침"] = original.plaster_222_208_182,
+		["석조 하부 측벽.001"] = original.stone_177_170_158,
+		["측벽 장식 띠.001"] = original.timber_121_81_50,
+		["목조 격자 창벽.001"] = original.plaster_222_208_182,
+		["입구 석조 기둥.003"] = original.stone_177_170_158,
+		["입구 석조 기둥.004"] = original.stone_177_170_158,
+		["입구 석조 기둥.005"] = original.stone_177_170_158,
+		["돌출 상층 목조 격자창.001"] = original.timber_121_81_50,
+		["상층 격자 세로살.008"] = original.plaster_222_208_182,
+		["상층 격자 세로살.009"] = original.plaster_222_208_182,
+		["상층 격자 세로살.010"] = original.plaster_222_208_182,
+		["상층 격자 세로살.011"] = original.plaster_222_208_182,
+		["상층 격자 세로살.012"] = original.plaster_222_208_182,
+		["상층 격자 세로살.013"] = original.plaster_222_208_182,
+		["상층 격자 세로살.014"] = original.plaster_222_208_182,
+		["상층 격자 세로살.015"] = original.plaster_222_208_182,
+		["상층 격자 가로살.003"] = original.plaster_222_208_182,
+		["상층 격자 가로살.004"] = original.plaster_222_208_182,
+		["상층 격자 가로살.005"] = original.plaster_222_208_182,
+		["창 밑의 돌출 받침.001"] = original.plaster_222_208_182,
+		["전면의 목조 인방"] = original.timber_121_81_50,
+		["붉은 기와 지붕 단면"] = original.roof_182_96_65,
+		["붉은 기와 지붕 단면.001"] = original.roof_158_74_49,
+		["붉은 기와 지붕 단면.002"] = original.roof_182_96_65,
+		["붉은 기와 지붕 단면.003"] = original.roof_158_74_49,
+		["붉은 기와 지붕 단면.004"] = original.roof_158_74_49,
+		["붉은 기와 지붕 단면.005"] = original.roof_182_96_65,
+		["붉은 기와 지붕 단면.006"] = original.roof_158_74_49,
+		["붉은 기와 지붕 단면.007"] = original.roof_182_96_65,
+		["목조 용마루"] = original.timber_121_81_50,
+		["직조 천 차양"] = original.fabric_216_181_129,
+		["직조 천 차양.001"] = original.fabric_188_118_89,
+		["직조 천 차양.002"] = original.fabric_216_181_129,
+		["직조 천 차양.003"] = original.fabric_188_118_89,
+		["직조 천 차양.004"] = original.fabric_216_181_129,
+		["직조 천 차양.005"] = original.fabric_188_118_89,
+		["직조 천 차양.006"] = original.fabric_216_181_129,
+		["직조 천 차양.007"] = original.fabric_188_118_89,
+		["직물 견본 판매대"] = original.timber_243_204_168,
+		["직물 견본 판매대.001"] = original.timber_243_204_168,
+		["직물 견본 판매대.002"] = original.timber_243_204_168,
+		["직물 견본 판매대.003"] = original.timber_243_204_168,
+		["시장 안쪽 석조 상인 업무대"] = original.plaster_222_208_182,
+	}
+	rawSourceProfiles.istanbul_trade_3 = {
+		["따뜻한 회색 석조"] = original.stone_177_170_158,
+		["짙은 호두나무"] = original.timber_121_81_50,
+		["옅은 석회 마감"] = original.plaster_222_208_182,
+		["붉은 테라코타"] = original.roof_182_96_65,
+		["구운 기와 그늘"] = original.roof_158_74_49,
+		["바랜 황갈색 차양"] = original.fabric_216_181_129,
+		["붉은 천 차양 띠"] = original.fabric_188_118_89,
+		["석조 기단"] = original.foundation_177_170_158,
+		["석조 뒷벽"] = original.stone_177_170_158,
+		["석조 하부 측벽"] = original.stone_177_170_158,
+		["측벽 장식 띠"] = original.timber_121_81_50,
+		["목조 격자 창벽"] = original.plaster_222_208_182,
+		["입구 석조 기둥"] = original.stone_177_170_158,
+		["입구 석조 기둥.001"] = original.stone_177_170_158,
+		["입구 석조 기둥.002"] = original.stone_177_170_158,
+		["돌출 상층 목조 격자창"] = original.timber_121_81_50,
+		["상층 격자 세로살"] = original.plaster_222_208_182,
+		["상층 격자 세로살.001"] = original.plaster_222_208_182,
+		["상층 격자 세로살.002"] = original.plaster_222_208_182,
+		["상층 격자 세로살.003"] = original.plaster_222_208_182,
+		["상층 격자 세로살.004"] = original.plaster_222_208_182,
+		["상층 격자 세로살.005"] = original.plaster_222_208_182,
+		["상층 격자 세로살.006"] = original.plaster_222_208_182,
+		["상층 격자 세로살.007"] = original.plaster_222_208_182,
+		["상층 격자 가로살"] = original.plaster_222_208_182,
+		["상층 격자 가로살.001"] = original.plaster_222_208_182,
+		["상층 격자 가로살.002"] = original.plaster_222_208_182,
+		["창 밑의 돌출 받침"] = original.plaster_222_208_182,
+		["석조 하부 측벽.001"] = original.stone_177_170_158,
+		["측벽 장식 띠.001"] = original.timber_121_81_50,
+		["목조 격자 창벽.001"] = original.plaster_222_208_182,
+		["입구 석조 기둥.003"] = original.stone_177_170_158,
+		["입구 석조 기둥.004"] = original.stone_177_170_158,
+		["입구 석조 기둥.005"] = original.stone_177_170_158,
+		["돌출 상층 목조 격자창.001"] = original.timber_121_81_50,
+		["상층 격자 세로살.008"] = original.plaster_222_208_182,
+		["상층 격자 세로살.009"] = original.plaster_222_208_182,
+		["상층 격자 세로살.010"] = original.plaster_222_208_182,
+		["상층 격자 세로살.011"] = original.plaster_222_208_182,
+		["상층 격자 세로살.012"] = original.plaster_222_208_182,
+		["상층 격자 세로살.013"] = original.plaster_222_208_182,
+		["상층 격자 세로살.014"] = original.plaster_222_208_182,
+		["상층 격자 세로살.015"] = original.plaster_222_208_182,
+		["상층 격자 가로살.003"] = original.plaster_222_208_182,
+		["상층 격자 가로살.004"] = original.plaster_222_208_182,
+		["상층 격자 가로살.005"] = original.plaster_222_208_182,
+		["창 밑의 돌출 받침.001"] = original.plaster_222_208_182,
+		["전면의 목조 인방"] = original.timber_121_81_50,
+		["붉은 기와 지붕 단면"] = original.roof_182_96_65,
+		["붉은 기와 지붕 단면.001"] = original.roof_158_74_49,
+		["붉은 기와 지붕 단면.002"] = original.roof_182_96_65,
+		["붉은 기와 지붕 단면.003"] = original.roof_158_74_49,
+		["붉은 기와 지붕 단면.004"] = original.roof_158_74_49,
+		["붉은 기와 지붕 단면.005"] = original.roof_182_96_65,
+		["붉은 기와 지붕 단면.006"] = original.roof_158_74_49,
+		["붉은 기와 지붕 단면.007"] = original.roof_182_96_65,
+		["목조 용마루"] = original.timber_121_81_50,
+		["직조 천 차양"] = original.fabric_216_181_129,
+		["직조 천 차양.001"] = original.fabric_188_118_89,
+		["직조 천 차양.002"] = original.fabric_216_181_129,
+		["직조 천 차양.003"] = original.fabric_188_118_89,
+		["직조 천 차양.004"] = original.fabric_216_181_129,
+		["직조 천 차양.005"] = original.fabric_188_118_89,
+		["직조 천 차양.006"] = original.fabric_216_181_129,
+		["직조 천 차양.007"] = original.fabric_188_118_89,
+		["넓은 홀의 안쪽 열주"] = original.plaster_222_208_182,
+		["넓은 홀의 안쪽 열주.001"] = original.plaster_222_208_182,
+		["직물 견본 판매대"] = original.timber_243_204_168,
+		["직물 견본 판매대.001"] = original.timber_243_204_168,
+		["직물 견본 판매대.002"] = original.timber_243_204_168,
+		["직물 견본 판매대.003"] = original.timber_243_204_168,
+		["시장 안쪽 석조 상인 업무대"] = original.plaster_222_208_182,
+	}
+
 	local function normalName(name)
 		return name:gsub("(%l)(%u)", "%1_%2"):lower():gsub("[^%w]+", "_"):gsub("^_+", ""):gsub("_+$", "")
 	end
@@ -224,11 +456,18 @@ function BuildingFinish.create(C, Material)
 		return found
 	end
 
-	local function resolve(model, p, asset, profile)
+	local function resolve(model, p, asset, profile, rawProfile)
 		local name = normalName(p.Name)
 		local base = name:gsub("_%d+$", "")
 		local annotated = roleFor(base)
 		local entry = profile and exactEntry(profile, name)
+		if rawProfile then
+			entry = rawProfile[p.Name] or rawProfile[p.Name:gsub("_Node$", "")] or entry
+			local owner = p.Parent
+			if not entry and owner and owner ~= model and #owner:GetChildren() == 1 then
+				entry = rawProfile[owner.Name] or rawProfile[owner.Name:gsub("_Node$", "")]
+			end
+		end
 		if entry then
 			-- Explicit shape names override the surface's role, e.g. oak used by a door leaf.
 			return annotated or entry[1], entry[2], true
@@ -319,7 +558,7 @@ function BuildingFinish.create(C, Material)
 		return original or wall, material
 	end
 
-	function Finish.apply(model, p, kind, asset, wall, roof, climate, assemblyTint)
+	function Finish.apply(model, p, kind, asset, wall, roof, climate, assemblyTint, registeredAssetId)
 		if p.Transparency >= 0.95 or p.Material == Material.Neon or p.MaterialVariant ~= "" then return false end
 		if p:IsA("MeshPart") and p.TextureID ~= "" then return false end
 		for _, child in p:GetChildren() do
@@ -327,7 +566,10 @@ function BuildingFinish.create(C, Material)
 				or ((child:IsA("Decal") or child:IsA("Texture")) and child.Texture ~= "") then return false end
 		end
 		local surface = p:FindFirstChildOfClass("SurfaceAppearance")
-		local role, original, exact = resolve(model, p, asset, if kind == "Town" then sourceProfiles[asset] else nil)
+		local sourceId = sourcePaletteAssetIds[asset]
+		local pinned = kind == "Town" and sourceId ~= nil and sourceId == registeredAssetId
+		local profile = if kind == "Town" and (not sourceId or pinned) then sourceProfiles[asset] else nil
+		local role, original, exact = resolve(model, p, asset, profile, if pinned then rawSourceProfiles[asset] else nil)
 		-- An existing authored PBR map wins, including texture slots baked by the importer.
 		local panel = if kind == "Town" and not surface then kitRole(asset, p.Name) else nil
 		if panel then
@@ -357,6 +599,7 @@ function BuildingFinish.create(C, Material)
 			if material == Material.Metal and role ~= "metal" then return false end
 		end
 		local paint, material = finishStyle(role, original, wall, roof, climate, p.Material)
+		if pinned and exact and original then paint = original end
 		p.Color = paint
 		p.Reflectance = if material == Material.Glass then 0.035 elseif material == Material.Metal then 0.018 else 0
 		if surface then
