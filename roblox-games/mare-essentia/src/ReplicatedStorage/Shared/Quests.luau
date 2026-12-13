@@ -1230,5 +1230,6 @@ return {
 	Followups = FOLLOWUPS, -- 분기 및 합류 포함 전체 후속 관계
 	ChapterEnd = CHAPTER_END,
 	Chapters = Chapters.Chapters,
+	BattleChest = require(script.Parent.StoryBattleChest),
 	Kit = Kit, -- [이야기 퀘스트 시스템] 선택 분기·지도자 대결·이야기 함대전·카드 이야기·인물 말풍선
 }

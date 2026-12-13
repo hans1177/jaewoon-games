@@ -55,6 +55,13 @@ return function(D, S)
 		if card.fromYear and year < card.fromYear then
 			return string.format("%d년 이후 연구할 수 있는 지식이에요", card.fromYear)
 		end
+		if card.visitPort==state.portId and D.Cards.RegionalResearchIds and D.Cards.RegionalResearchIds[card.id] then
+			local minimum=D.Facilities.visitMinimum("scholar",state.portId)
+			local dev=if minimum and minimum>1 then S.Village.portDev(state,state.portId) else nil
+			if not D.Facilities.has("scholar",state.portId,S.Harbor.level(state),dev and dev.level) then
+				return "이 문헌은 실제 서재가 열린 뒤 연구할 수 있어요"
+			end
+		end
 		local research = card.research
 		if not research then return nil end
 		for _, needId in research.found or {} do
