@@ -58,6 +58,33 @@
       "path": "runs/49143935898"
     },
     {
+      "runId": "49144469693",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-13T18:09:32.833Z",
+      "sourceRevision": "ee1165adbd970b9174bea251d920f0583d41ba98",
+      "captureArtifact": {
+        "name": "studio-frames-49144469693",
+        "retentionDays": 1,
+        "runId": "49144469693"
+      },
+      "result": "FAIL",
+      "frames": 18,
+      "changedFrames": 14,
+      "summary": {
+        "plannedSteps": 1304,
+        "completedSteps": 82,
+        "plannedClicks": 15,
+        "successfulClicks": 8,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 18,
+        "abortedEarly": true
+      },
+      "path": "runs/49144469693"
+    },
+    {
       "runId": "49143337699",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/49141857562"
-    },
-    {
-      "runId": "49141332742",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-13T17:44:58.867Z",
-      "sourceRevision": "b0d1709a635dbca5af37a83b22391bec18589161",
-      "captureArtifact": {
-        "name": "studio-frames-49141332742",
-        "retentionDays": 1,
-        "runId": "49141332742"
-      },
-      "result": "FAIL",
-      "frames": 20,
-      "changedFrames": 15,
-      "summary": {
-        "plannedSteps": 1304,
-        "completedSteps": 84,
-        "plannedClicks": 15,
-        "successfulClicks": 8,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 19,
-        "abortedEarly": true
-      },
-      "path": "runs/49141332742"
     },
     {
       "runId": "49138007914",
