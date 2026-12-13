@@ -1893,6 +1893,7 @@ test('주거·항만·공방·행정·시장 장식은 실제 신규 단계에�
 // [마을 시설 건물 정체성] 학자·주점·서고 등 동일 주택 외형 회귀를 차단한다.
 test('마을 7개 시설은 승인된 건축물과 업종별 실물 구조로 구분한다',()=>{
  const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const facade=read('ReplicatedStorage/Shared/PortFacilityFacade.luau');
  const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
  const client=read('StarterPlayer/Game.client.luau');
  const start=scene.indexOf('-- 시설 건물: { 이름, 탭, 위치, 크기, 벽색 }');
@@ -1907,10 +1908,19 @@ test('마을 7개 시설은 승인된 건축물과 업종별 실물 구조로 �
   assert.ok(client.includes('{ id = "'+tab+'", name = '),name+' 연결 탭이 실제 메뉴에 존재해야 함');
   assert.ok(facilities.includes('f.name == "'+name+'"'),name+' 독립된 건축 외관');
  }
- assert.match(facilities,/signatureAsset = if localArchitecture then nil/);
- assert.match(facilities,/signature:SetAttribute\("FacilityIdentity", f.tab\)/);
- assert.match(facilities,/local body = \(signature and signature:FindFirstChildWhichIsA\("BasePart", true\)\)/);
- assert.match(facilities,/or house\(facilityParent, f.pos, f.w \* grow, f.d \* grow, visualFloors, style, rng, tone\)/);
+ assert.match(facilities,/local readyTemplate = originalFacility and townAssets and townAssets:FindFirstChild\(originalFacility\)/);
+ assert.match(facilities,/and \(not readyTemplate or old\.attemptedTemplate == readyTemplate\)/);
+ assert.match(facilities,/local signatureAsset = originalFacility/);
+ assert.match(facilities,/signature:SetAttribute\("FacilityIdentity", f\.tab\)/);
+ assert.match(facilities,/local body = signature and signature:FindFirstChildWhichIsA\("BasePart", true\)/);
+ const choice=facilities.slice(facilities.indexOf('local body = signature'),facilities.indexOf('currentFacilityGrowth[f.name] = facilityTier',facilities.indexOf('local body = signature')));
+ assert.match(choice,/if not body and \(f\.tab == "battle" or f\.tab == "diplomacy"\) then[\s\S]*?body = house\(facilityParent,[^\n]+\)\s+end/);
+ assert.equal((choice.match(/\bhouse\(/g)||[]).length,1);
+ assert.match(choice,/if not body then\s+local _, culturalRoof[^\n]+\s+body, localFacade, entryOffset, facadeHalfDepth = PortScene\.facilityFacade\.build\(\{\s+tab = f\.tab,/);
+ assert.match(choice,/front = direction, wall = tone, roof = culturalRoof,\s+mobile = touchFacility/);
+ for(const [tab,role] of [['trade','exchange'],['board','inn'],['route','harbor_office'],['harbor','bank'],['market','guild'],['tech','study'],['codex','library']])
+  assert.match(facade,new RegExp('\\b'+tab+' = \\{ "'+role+'"'));
+ assert.match(facade,/return slab, root, doorX, d \* 0\.5/);
  assert.match(facilities,/for _, node in nodes do node.Parent = folder end/);
  assert.match(facilities,/style.kit == "eastasia"/);
  assert.match(facilities,/localArchitecture/);
@@ -1921,8 +1931,13 @@ test('마을 7개 시설은 승인된 건축물과 업종별 실물 구조로 �
   ['Town','quaternius_wall_entrance_bricks'],['Interior','bookcaseclosed'],
   ['Interior','bookcaseopenlow'],['Relics','journal-open'],['Relics','magnifying-glass']
  ])assert.ok(ids.includes('["'+group+'/'+asset+'"]'),group+'/'+asset+' 기존 등록 자산');
- assert.match(facilities,/prompt\(folder, Vector3.new\(f.pos.X, 3, doorZ\), f.name, "들어가기", f.tab, onFacility\)/);
- assert.match(facilities,/villager\(folder, Vector3.new\(f.pos.X \+ 3, 0, doorZ\)/);
+ assert.match(facilities,/local doorHalfDepth = facadeHalfDepth or f\.d \* grow \/ 2/);
+ assert.match(facilities,/local doorX = f\.pos\.X \+ \(entryOffset or 0\)/);
+ assert.match(facilities,/local doorZ = f\.pos\.Z \+ direction \* \(doorHalfDepth \+ 2\)/);
+ assert.match(facilities,/entryPrompt\.CFrame = CFrame\.new\(doorX, 3, doorZ\)/);
+ assert.match(facilities,/prompt\(folder, Vector3\.new\(doorX, 3, doorZ\), f\.name, "들어가기", f\.tab, onFacility\)/);
+ assert.match(facilities,/keeper:PivotTo\(pivot \+ Vector3\.new\(doorX \+ 3 - pivot\.Position\.X, 0, doorZ - pivot\.Position\.Z\)\)/);
+ assert.match(facilities,/villager\(folder, Vector3\.new\(doorX \+ 3, 0, doorZ\)/);
  assert.doesNotMatch(facilities,/Instance\.new\("(?:Part|MeshPart|WedgePart)"\)/);
 });
 
@@ -1963,7 +1978,7 @@ test('마을 7개 시설은 실제 건설 수량·번영도·항구 발전도에
  assert.doesNotMatch(client,/math\.floor\(math\.sqrt\(math\.max\(0, bld\.tavern or 0\)\)\)/);
  assert.match(client,/sceneCtl\.refreshFacilities\(sim\)/);
  assert.match(client,/if \(tonumber\(sim and sim\.prosperity\) or 100\) >= 90 then "P1" else "P0"/);
- assert.match(facilities,/prompt\(folder, Vector3\.new\(f\.pos\.X, 3, doorZ\), f\.name, "들어가기", f\.tab, onFacility\)/);
+ assert.match(facilities,/prompt\(folder, Vector3\.new\(doorX, 3, doorZ\), f\.name, "들어가기", f\.tab, onFacility\)/);
  assert.doesNotMatch(facilities,/Instance\.new\("(?:Part|MeshPart|WedgePart)"\)/);
 });
 
@@ -1998,7 +2013,7 @@ test('경제 시설 증축 연출은 발전 시에만 실행되고 재입항과 
  assert.match(region,/folder:SetAttribute\("FacilityUpgradeMode", "ECONOMY_VISUAL_ONLY"\)/);
  assert.match(region,/if f\.key == "bank" then\s+if facilityTier >= 3 then/);
  assert.match(region,/if facilityTier >= 5 then/);
- assert.match(region,/prompt\(folder, Vector3\.new\(f\.pos\.X, 3, doorZ\), f\.name, "들어가기", f\.tab, onFacility\)/);
+ assert.match(region,/prompt\(folder, Vector3\.new\(doorX, 3, doorZ\), f\.name, "들어가기", f\.tab, onFacility\)/);
  assert.doesNotMatch(region,/Instance\.new\("(?:Part|MeshPart|WedgePart)"\)/);
 });
 
@@ -6981,7 +6996,8 @@ test('등록 세관은 4단계 현지 항만청 슬롯에만 적용하고 기존
  assert.match(block,/not customsTemplate or old.attemptedCustoms == customsTemplate/);
  assert.match(block,/if x > 10 or z > 7 then customs:Destroy\(\); customs = nil end/);
  assert.match(block,/local signature = customs or \(signatureAsset and importedModel/);
- assert.match(block,/entryPrompt = prompt\(folder, Vector3.new\(f.pos.X, 3, doorZ\), f.name, "들어가기", f.tab, onFacility\)/);
+ assert.match(block,/local doorX = f\.pos\.X \+ \(entryOffset or 0\)/);
+ assert.match(block,/entryPrompt = prompt\(folder, Vector3\.new\(doorX, 3, doorZ\), f\.name, "들어가기", f\.tab, onFacility\)/);
 });
 
 

@@ -10582,6 +10582,11 @@ function PortScene.build(info, onFacility)
 			local body = signature and signature:FindFirstChildWhichIsA("BasePart", true)
 			local localFacade, entryOffset, facadeHalfDepth
 			local direction = if f.pos.Z > 0 then -1 else 1
+			if not body and (f.tab == "battle" or f.tab == "diplomacy") then
+				-- These two extra destinations are outside the seven dedicated facade profiles.
+				-- Keep their prior physical entrance until their own approved original loads.
+				body = house(facilityParent, f.pos, f.w * grow, f.d * grow, visualFloors, style, rng, tone)
+			end
 			if not body then
 				local _, culturalRoof = PortIdentity.appearance(info.portId, style.walls[1], style.roofs[1], style.street, Color3)
 				body, localFacade, entryOffset, facadeHalfDepth = PortScene.facilityFacade.build({
