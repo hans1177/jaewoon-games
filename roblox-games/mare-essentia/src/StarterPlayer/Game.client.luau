@@ -14444,16 +14444,33 @@ function RENDERERS.explore()
 		end
 	end
 	-- [보고 이후] 서버가 해금한 후속 문헌 연구와 기술만 표시. 자동 구매·연구 금지.
-	local nextStudy
+	local nextStudy, nextFusion
 	for _, card in (view.codex and view.codex.cards) or {} do
-		if card.studyReady and not card.found then nextStudy = card; break end
+		if not card.found then
+			if not nextFusion and card.fusionChecklist and card.studyPortId == view.player.portId then
+				nextFusion = card
+			elseif not nextStudy and card.studyReady and not card.fusionChecklist then
+				nextStudy = card
+			end
+		end
 	end
 	local nextTech
 	for _, tech in view.tech or {} do
 		if not tech.owned and not tech.blocked then nextTech = tech; break end
 	end
-	if nextStudy or nextTech then
+	if nextStudy or nextTech or nextFusion then
 		add(function() return mkHeader(content, "다음 연구") end)
+		if nextFusion then
+			add(function()
+				local ready = nextFusion.studyReady == true
+				local note = if ready then "선행 학문 보고 완료 · 문헌 연구 가능" else nextFusion.studyLocked or nextFusion.fusionChecklist
+				local row = mkRow(content, nextFusion.discipline .. " 연구", note, if ready then {
+					{ name = "ScholarFusedStudy", text = "문헌 보기", color = COLORS.green, onClick = function() H.showCardDetail(nextFusion) end },
+				} else {}, 90)
+				row.Name = "ScholarNextFusedResearch"
+				return row
+			end)
+		end
 		if nextStudy then
 			add(function() return mkRow(content, "문헌 해독·비교 연구", nextStudy.source or "선행 지식 보고 완료", {
 				{ text = "연구 보기", color = COLORS.green, onClick = function() H.showCardDetail(nextStudy) end }
