@@ -3473,6 +3473,16 @@ do
 			end
 		end
 		-- [메뉴 조언 단일화] 비서의 긴급·진행 권고는 저널에서만 보여 준다.
+		local forest = view.forestBell
+		if forest then
+			local count = if forest.phase == "done" then 2 elseif forest.phase == "field" then 0 else 1
+			local card = goal(forest.title .. " · " .. count .. "/2", forest.locked or forest.detail, count / 2, COLORS.green)
+			if (forest.phase == "field" and not forest.locked) or forest.phase == "witness" then
+				local button = mkButton(card, if forest.phase == "field" then "숲길에서 종의 흔적 찾기" else "항구에서 장작꾼 만나기",
+					COLORS.green, UDim2.new(1, 0, 0, 48), function() close(); H.advanceForestBell() end, true)
+				button.LayoutOrder = 4
+			end
+		end
 		head("추가 안내")
 		local todo = 0
 		local nextStep = featured and featured.alternative
@@ -13595,7 +13605,25 @@ function openYardHall()
 end
 H.yardHall = openYardHall
 
-function H.startField(s, acquisition, storyReturn, court)
+function H.advanceForestBell()
+	local forest = view and view.forestBell
+	if not forest then return end
+	if forest.phase == "field" and not forest.locked then
+		for _, site in view.sites or {} do
+			if site.id == forest.siteId then H.startField(site, nil, nil, nil, true); return end
+		end
+	elseif forest.phase == "witness" and forest.witness then
+		local event = table.clone(forest.witness)
+		event.submit = function(choice)
+			local r = call("RecordForestBellWitness", { eventId = event.id, choice = choice })
+			if r and r.forestBell then view.forestBell = r.forestBell end
+			return r
+		end
+		playStory(event)
+	end
+end
+
+function H.startField(s, acquisition, storyReturn, court, forestBell)
 	local returnToStory = acquisition or storyReturn
 	-- [입장 추적] 입력 전달 여부와 실제 지상맵 생성 단계를 별도로 검증한다(저장/보상과 무관).
 	workspace:SetAttribute("FieldEntryAttempt", tostring(s.id))
@@ -13610,7 +13638,7 @@ function H.startField(s, acquisition, storyReturn, court)
 		render()
 		return
 	end
-	if not acquisition and not court and (not s.unlocked or (s.left or 0) <= 0) then
+	if not acquisition and not court and not forestBell and (not s.unlocked or (s.left or 0) <= 0) then
 		message = if (s.left or 0) <= 0 then "이미 조사를 마친 탐험지예요" else string.format("모험 Lv.%d부터 입장할 수 있어요", s.minLevel)
 		messageOk = false
 		render()
@@ -13636,6 +13664,8 @@ function H.startField(s, acquisition, storyReturn, court)
 	-- 필드 생성 오류가 나더라도 항구 시점·조작·기존 캐릭터 상태를 되돌릴 수 있게 보관한다.
 	local returnCharacter = player.Character
 	local returnCFrame = returnCharacter and returnCharacter:GetPivot()
+	local returnRoot = forestBell and returnCharacter and returnCharacter:FindFirstChild("HumanoidRootPart")
+	local returnAnchored = returnRoot and returnRoot:IsA("BasePart") and returnRoot.Anchored
 	local returnHumanoid = returnCharacter and returnCharacter:FindFirstChildOfClass("Humanoid")
 	local returnSpeed = returnHumanoid and returnHumanoid.WalkSpeed
 	local returnJumpPower = returnHumanoid and returnHumanoid.JumpPower
@@ -13704,7 +13734,8 @@ function H.startField(s, acquisition, storyReturn, court)
 			exactQuest=q
 		end
 	end
-	local beginResult=if court then call("FieldPracticeBegin",{siteId=s.id,courtSurveyId=court.id})
+	local beginResult=if forestBell then call("BeginForestBell", { siteId = s.id })
+		elseif court then call("FieldPracticeBegin",{siteId=s.id,courtSurveyId=court.id})
 		else call("FieldPracticeBegin",{siteId=s.id,cardAcquisitionId=acquisition and acquisition.id,storyQuestId=exactQuest and exactQuest.id,storyClueId=exactClue and exactClue.id})
 	local fieldRunId = beginResult and beginResult.fieldRunId
 	local practiceAllowed = beginResult ~= nil and beginResult.ok == true and type(fieldRunId) == "number"
@@ -13748,7 +13779,7 @@ function H.startField(s, acquisition, storyReturn, court)
 		for i, site in sites do
 			if site.id == s.id then index = i; break end
 		end
-		if index and not returnToStory and not court then
+		if index and not returnToStory and not court and not forestBell then
 			for _, direction in { -1, 1 } do
 				local i = index + direction
 				while i >= 1 and i <= #sites do
@@ -13792,6 +13823,11 @@ function H.startField(s, acquisition, storyReturn, court)
 		fieldCheckpoint = s.fieldCheckpoint,
 		fieldLinks = fieldLinks, -- 기존 완료창에서만 실제 다른 탐험지로 이어진다.
 		fieldEncounter = beginResult.fieldEncounter, -- 서버가 검증한 탐험지 편성
+		onForestBell = if forestBell then function()
+			local r = call("RecordForestBellField", { siteId = s.id, runId = fieldRunId })
+			if r and r.forestBell then view.forestBell = r.forestBell end
+			return r and r.ok == true, r and r.message
+		end else nil,
 		onCheckpoint = function(stage, cardId)
 			local response = call("FieldCheckpoint", { siteId = s.id, stage = stage, observedCardId = cardId, runId = fieldRunId })
 			return response ~= nil and response.ok == true
@@ -13800,6 +13836,23 @@ function H.startField(s, acquisition, storyReturn, court)
 		danger = s.minLevel,
 		seed = #s.id * 31 + s.days,
 		onFinish = function(result, observedCardId, gainedPractice, streakRecord, linkedSiteId)
+			if forestBell then
+				if returnCharacter and returnCharacter.Parent and returnCFrame then
+					returnCharacter:PivotTo(returnCFrame)
+					if returnRoot and returnRoot.Parent and returnRoot:IsA("BasePart") then returnRoot.Anchored = returnAnchored == true end
+					if returnHumanoid then returnHumanoid.WalkSpeed, returnHumanoid.JumpPower = returnSpeed, returnJumpPower end
+				end
+				inField = false
+				H.setFieldHudIsolation(false)
+				applyView()
+				main.Visible = true
+				if result == "forest_unavailable" then
+					message, messageOk = "승인된 숲의 원본이나 조사 지점이 준비되지 않았어요. 기존 기록은 그대로예요.", false
+					render()
+				end
+				task.defer(H.openJournal)
+				return
+			end
 			inField = false
 			H.setFieldHudIsolation(false)
 			applyView()
@@ -13887,8 +13940,8 @@ function H.startField(s, acquisition, storyReturn, court)
 			local fieldGui = player.PlayerGui:FindFirstChild("FieldGui")
 			local char = player.Character
 			local root = char and char:FindFirstChild("HumanoidRootPart")
-			local combat = workspace:GetAttribute("FieldCombatReady") == true
-			if ground and fieldGui and root and combat then
+			local readyScene = if forestBell then field and field:GetAttribute("ForestBellReady") == true else workspace:GetAttribute("FieldCombatReady") == true
+			if ground and fieldGui and root and readyScene then
 				if root.Position.X <= 2500 and attempt == 1 and type(startResult) == "table" and typeof(startResult.spawn) == "CFrame" then
 					char:PivotTo(startResult.spawn)
 					root.Anchored = false

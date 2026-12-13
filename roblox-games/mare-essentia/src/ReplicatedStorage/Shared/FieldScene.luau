@@ -4431,6 +4431,78 @@ function FieldScene.start(opts)
 		end
 	end
 
+	-- This personal investigation reuses the forest, but neither starts combat nor settles ordinary discoveries.
+	if type(opts.onForestBell) == "function" then
+		local F = require(script.Parent:WaitForChild("ForestBellCase"))
+		if opts.siteId ~= F.siteId or opts.portId ~= F.portId then error("FOREST_BELL_SITE_MISMATCH") end
+		for _ = 1, 40 do
+			if finished or not folder.Parent then return { cancelled = true } end
+			if folder:GetAttribute("FieldBriefBackdropPlaced") == F.backdrop then break end
+			task.wait(0.2)
+		end
+		local hit = workspace:Raycast(Vector3.new(F.x, ORIGIN.Y + 40, F.z), Vector3.new(0, -60, 0), groundRay)
+		if folder:GetAttribute("FieldBriefBackdropPlaced") ~= F.backdrop or not hit then
+			finish("forest_unavailable")
+			return { cancelled = true }
+		end
+		for _, layer in { gui, pl.topHud } do
+			for _, child in layer:GetChildren() do
+				if child:IsA("GuiObject") then child.Visible = false end
+			end
+		end
+		local status = label(pl.topHud, "서스웨덴 숲 · 길 가운데서 ‘종끈 흔적’ 표식을 찾아보세요.", 16)
+		status.Name = "ForestBellInstructions"
+		status.Size = UDim2.new(0.73, -6, 0, 48)
+		status.Position = UDim2.fromOffset(8, 6)
+		status.TextWrapped = true
+		status.BackgroundTransparency = 0.14
+		status.BackgroundColor3 = Color3.fromRGB(32, 38, 31)
+		status.TextColor3 = Color3.fromRGB(255, 244, 207)
+		local leave = btn(pl.topHud, "저널로 복귀", Color3.fromRGB(68, 63, 47),
+			UDim2.new(0.25, -6, 0, 44), UDim2.new(0.74, 0, 0, 6), Vector2.zero)
+		leave.Activated:Connect(function() finish("forest_leave") end)
+		local point = Instance.new("Attachment")
+		point.Name = "ForestBellSuspensionMark"
+		point.Parent = ground
+		point.WorldPosition = hit.Position + Vector3.new(0, 2.8, 0)
+		local sign = Instance.new("BillboardGui")
+		sign.Name = "ForestBellVisibleMark"
+		sign.AlwaysOnTop = true
+		sign.Adornee = point
+		sign.MaxDistance = 50
+		sign.Size = UDim2.fromOffset(150, 34)
+		sign.StudsOffset = Vector3.new(0, 2, 0)
+		sign.Parent = point
+		local lettering = label(sign, "종끈 흔적", 17)
+		lettering.Size, lettering.BackgroundTransparency = UDim2.fromScale(1, 1), 0.12
+		lettering.BackgroundColor3, lettering.TextColor3 = Color3.fromRGB(35, 39, 30), Color3.fromRGB(255, 245, 213)
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name, prompt.ObjectText, prompt.ActionText = "ForestBellObserve", "종끈이 닳은 나무 홈", "위치 기록"
+		prompt.KeyboardKeyCode, prompt.HoldDuration = Enum.KeyCode.T, 0.5
+		prompt.MaxActivationDistance, prompt.RequiresLineOfSight = 10, false
+		prompt.Parent = point
+		prompt.Triggered:Connect(function(activator)
+			if activator ~= player or finished or not prompt.Enabled then return end
+			prompt.Enabled = false
+			local ok, recorded, why = pcall(opts.onForestBell)
+			if finished then return end
+			if ok and recorded then
+				finish("forest_recorded")
+			else
+				status.Text = if ok and why then why else "위치를 기록하지 못했어요. 가까이에서 다시 조사해 보세요."
+				prompt.Enabled = true
+			end
+		end)
+		-- Reuse native walking and touch controls rather than booting the battle controls.
+		pcall(function()
+			local scripts = player:FindFirstChild("PlayerScripts")
+			local playerModule = scripts and scripts:FindFirstChild("PlayerModule")
+			if playerModule then require(playerModule):GetControls():Enable() end
+		end)
+		folder:SetAttribute("ForestBellReady", true)
+		return { finish = finish, spawn = CFrame.new(spawn) }
+	end
+
 	-- [전투 중 강제 귀환 방지] 발견물을 전부 조사해도 자동으로 항구로 나가지 않는다.
 	-- 실제 탐험 완료 버튼을 선택했을 때만 기존 Explore 보상 서버 액션이 실행된다.
 	-- [탐험 완료 연출] 발견물 조사 후에만 나타나는 확인 팝업. 클릭 전에는 기존 Explore 보상을 처리하지 않는다.

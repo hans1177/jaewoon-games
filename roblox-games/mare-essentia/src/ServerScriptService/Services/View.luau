@@ -109,6 +109,7 @@ return function(D, S)
 			hasShipyard = port.shipyard,
 		}
 
+		view.forestBell = S.ForestBell and S.ForestBell.view(state)
 		view.captain = S.Intro.viewOf(state)
 		if D.MareWardrobe then view.wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe) end
 		local og = state.origin and D.Specialties.OriginById[state.origin]

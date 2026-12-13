@@ -31,6 +31,7 @@ local D: { [string]: any } = {
 	CardArt = require("./Shared/CardArt"),
 	Facilities = require("./Shared/Facilities"),
 	Story = require("./Shared/Story"),
+	ForestBellCase = require("./Shared/ForestBellCase"),
 	Harbor = require("./Shared/Harbor"),
 	SeaRoutes = require("./Shared/SeaRoutes"),
 	Regions = require("./Shared/Regions"),
@@ -6535,6 +6536,77 @@ do
 	local repeated = { four[1], four[1] }
 	check("융합 잘못된 정의: 같은 학문이나 카드 반복으로는 통과 불가", not tree.fusionReadiness(mock, repeated).open)
 	check("기존 단일 부모 학문: 이전의 완료 기록 보존", tree.disciplineOpen({reported={geo_tides=true}}, "geography"))
+end
+
+-- The personal forest has two separately validated actions, not a generic discovery or world event.
+do
+	local F = D.ForestBellCase
+	local H = S.ForestBell.handlers
+	local st = newState("sweden")
+	st.portId, st.startYear, st.day = F.portId, 1600, 0
+	local field = { siteId = F.siteId }
+	local witness = { eventId = F.witness.id, choice = 1 }
+	local time, fieldPosition, assetReady, harborPosition = 30, true, true, true
+	local forestCtx = { now = function() return time end, originalReady = function() return assetReady end,
+		atForestBell = function() return fieldPosition and F.near(F.x, 4, F.z) end,
+		atHarbor = function() return harborPosition end }
+	check("숲길: 1621년 이전 현장과 저널 숨김", not H.BeginForestBell(st, field, forestCtx) and S.ForestBell.view(st) == nil)
+	st.startYear = 1621
+	check("숲길: 일반 수집 기록과 단순 열람은 증거가 아님", (function()
+		st.discovered.bot_oak, st.discovered.zoo_reindeer = true, true
+		st.cardOrigins.bot_oak = { siteId = F.siteId, portId = F.portId, day = st.day, method = "explore" }
+		return S.ForestBell.view(st).phase == "field" and S.ForestBell.view(st).phase == "field"
+			and not H.RecordForestBellWitness(st, witness, forestCtx) and st.stats.forestBell == nil
+	end)())
+	local registeredSite = false
+	for _, site in D.Sites.Sites do
+		if site.id == F.siteId and site.portId == F.portId then registeredSite = true; break end
+	end
+	check("숲길: 등록 승인 숲과 실제 현장 설정 연결", D.AssetIds["Terrain/" .. F.backdrop] ~= nil and registeredSite)
+	local savedAssets = D.AssetIds["Terrain/" .. F.backdrop]
+	D.AssetIds["Terrain/" .. F.backdrop] = nil
+	check("숲길: 등록 원본 없으면 입장 거절", not H.BeginForestBell(st, field, forestCtx))
+	D.AssetIds["Terrain/" .. F.backdrop] = savedAssets
+	check("숲길: 다른 탐험지 등록 거절", not H.BeginForestBell(st, { siteId = "veracruz_road" }, forestCtx))
+	local began, _, token = H.BeginForestBell(st, field, forestCtx)
+	local peer = newState("sweden")
+	peer.portId, peer.startYear = F.portId, st.startYear
+	local receipt = { siteId = F.siteId, runId = token }
+	check("숲길: 입장은 기록을 저장하지 않으며 다른 플레이어는 토큰을 쓸 수 없음", began and st.stats.forestBell == nil and not H.RecordForestBellField(peer, receipt, forestCtx))
+	check("숲길: 원본이 아직 로드되지 않으면 접수하지 않음", (function() assetReady = false; local ok = H.RecordForestBellField(st, receipt, forestCtx); assetReady = true; return not ok end)())
+	check("숲길: 숲 입구·다른 좌표를 표식으로 인정하지 않음", (function()
+		fieldPosition = false
+		local ok = H.RecordForestBellField(st, receipt, forestCtx)
+		fieldPosition = true
+		return not ok and not F.near(0, 4, 0) and not F.near(F.x, 100, F.z)
+	end)())
+	check("숲길: 다른 지도·이전 현장 기록 거절", not H.RecordForestBellField(st, { siteId = "veracruz_road", runId = token }, forestCtx))
+	time += 481
+	check("숲길: 기한이 지난 조사 거절", not H.RecordForestBellField(st, receipt, forestCtx))
+	local again, _, newToken = H.BeginForestBell(st, field, forestCtx)
+	local coins, fame, supplies, explored = st.coins, st.fame, st.ship.supplies, st.stats.explored
+	check("숲길: 현재 접수 시에만 사유지 현장 증거 1건 생성", again and token ~= newToken
+		and H.RecordForestBellField(st, { siteId = F.siteId, runId = newToken }, forestCtx)
+		and st.stats.forestBell.fieldDay == 0 and st.stats.forestBell.witnessDay == nil and S.ForestBell.view(st).phase == "witness")
+	check("숲길: 재전송과 전투 정산으로 현장 또는 증언을 복제하지 않음", not H.RecordForestBellField(st, receipt, forestCtx)
+		and not handlers.FieldPracticeCommit(st, { siteId = F.siteId, runId = newToken, hits = {} }, ctx))
+	local mid = S.State.sanitize(S.State.serialize(st))
+	check("숲길: 현장 기록만 먼저 저장·복원", mid.stats.forestBell.siteId == F.siteId and S.ForestBell.view(mid).phase == "witness")
+	harborPosition = false
+	check("숲길: 숲 안에서 증언을 대리 확정할 수 없음", not H.RecordForestBellWitness(st, witness, forestCtx))
+	harborPosition = true
+	st.portId = "london"
+	check("숲길: 목격자 대화는 현지 귀환 뒤 별도", not H.RecordForestBellWitness(st, witness, forestCtx) and S.ForestBell.view(st).phase == "travel")
+	st.portId = F.portId
+	check("숲길: 다른 대화와 선택 거절", not H.RecordForestBellWitness(st, { eventId = F.witness.id, choice = 1.1 }, forestCtx))
+	check("숲길: 실제 대화 선택 후 두 번째 개인 기록, 중복 불가", H.RecordForestBellWitness(st, witness, forestCtx)
+		and S.ForestBell.view(st).phase == "done" and not H.RecordForestBellWitness(st, witness, forestCtx))
+	local done = S.State.sanitize(S.State.serialize(st))
+	check("숲길: 완료 기록 저장·복원과 기존 보상·재고 불변", S.ForestBell.view(done).phase == "done"
+		and st.coins == coins and st.fame == fame and st.ship.supplies == supplies and st.stats.explored == explored
+		and st.discovered.bot_oak and st.discovered.zoo_reindeer and st.story[F.witness.id] == nil)
+	check("숲길: 역순/다른 출처의 저장 증거 거절", F.restore({ version = 1, siteId = F.siteId, fieldDay = 2, witnessDay = 1 }, 2).witnessDay == nil
+		and F.restore({ version = 1, siteId = "veracruz_road", fieldDay = 0 }, 2) == nil)
 end
 
 print(string.format("\n통과 %d, 실패 %d", passed, failed))
