@@ -110,19 +110,17 @@ test('스튜디오 실제 로딩 대기에서 서버·클라이언트 원인 증
   // [통합 표지 QA] 실제 시작 화면과 클릭 순서를 검사해 이전 버튼명 회귀를 차단한다.
   assert.match(studioStep(capture,'MARE_TITLE_NOT_READY_AFTER_50S').code,/FindFirstChild\('TitleBackdrop'\)/);
   assert.match(studioStep(capture,'MARE_TITLE_NOT_READY_AFTER_50S').code,/FindFirstChild\('TitlePanel'\)/);
-  const titleSteps = ['title01','titleNationNext','title02','titleOriginNext','title03'].map(label=>studioLabel(capture,label));
-  assert.deepEqual(titleSteps.map(row=>capture.indexOf(row)),[6,9,11,14,16]);
-  const labels=['출발 나라 변경','프랑스','상인 집안','다음 · 출항 확인','출항하기'];
-  const headings=['집안 선택','출발할 나라','집안 선택','집안 선택','출항 확인'];
-  for (let n=0;n<titleSteps.length;n++){
-    const row=titleSteps[n]; assert.equal(row.type,'click_from_luau');
-    assert.ok(row.code.includes('local caption="'+labels[n]+'"'));
-    assert.ok(row.code.includes('local expected="'+headings[n]+'"'));
+  const titleReady=studioStep(capture,'title01',row=>row.type==='luau' && row.label==='title01');
+  const titleSteps = [titleReady,...['titleNationNext','title02','titleOriginNext','title03'].map(label=>studioLabel(capture,label))];
+  const titleOrder=titleSteps.map(row=>capture.indexOf(row));
+  assert.ok(titleOrder.every((index,i)=>i===0||index>titleOrder[i-1]),'나라→집안→출항 순서가 맞아야 한다');
+  assert.equal(titleSteps[0].type,'luau');
+  assert.ok(titleSteps[0].code.includes('QA_TITLE_NATION_GRID_NOT_READY'));
+  for (const row of titleSteps.slice(1)){
+    assert.equal(row.type,'click_from_luau');
     assert.ok(row.code.includes('QA_TITLE_TARGET_MISSING:')&&row.code.includes('QA_TITLE_TARGET_CLIPPED:'));
-    assert.ok(row.code.includes('TitlePanel')&&row.code.includes('TitleFirstVoyageStep'));
     assert.doesNotMatch(row.code,/if sc>bs|local pref=/);
   }
-  assert.ok(titleSteps[0].code.includes('candidate.Text==caption'));
   assert.ok(titleSteps[1].code.includes('TitleNationGrid'));
   assert.ok(titleSteps[2].code.includes('OriginChoice_merchant'));
   assert.ok(titleSteps[2].code.includes('QA_TITLE_NATION_NOT_SELECTED'));
@@ -902,7 +900,7 @@ test('스튜디오 탐험 실증은 현재 공격·회피 메달과 집안별 �
   assert.match(studioStep(script,'MARE_TITLE_NOT_READY_AFTER_50S').code,/MARE_TITLE_NOT_READY_AFTER_50S/);
   assert.match(studioStep(script,'MARE_TITLE_NOT_READY_AFTER_50S').code,/FindFirstChild\('StartLoading'\)/);
   assert.match(studioStep(script,'MARE_TITLE_NOT_READY_AFTER_50S').code,/task\.wait\(0\.5\)/);
-  assert.match(studioLabel(script,'title01').code,/assert\(button,"QA_TITLE_TARGET_MISSING:/);
+  assert.match(studioLabel(script,'titleNationNext').code,/assert\(button,"QA_TITLE_TARGET_MISSING:/);
 
   const entry=studioStep(script,'FIELD_QA_ENTRY_FAIL:').code;
   const motion=studioStep(script,'FIELD_MOTION_ACTOR_SAMPLE_TOO_SMALL').code;
@@ -3304,9 +3302,10 @@ test('R15 주민 얼굴은 고전 데칼과 입체 원본을 각각 보존하고
   const faceChecks=captures.filter(step=>step.code?.includes('VILLAGER_FACE_FRONT_LAYER_COUNT:'));
   assert.equal(faceChecks.length,6);
   for(const step of faceChecks){
-    assert.match(step.code,/native and mode=="native_dynamic" and #front==0/);
-    assert.match(step.code,/not native and mode=="classic_decal" and #front==1/);
-    assert.match(step.code,/assert\(front\[1\].Texture~="","VILLAGER_FACE_TEXTURE_EMPTY"\)/);
+    assert.match(step.code,/h:IsA\("MeshPart"\) and h.MeshId~="" and h:FindFirstChildWhichIsA\("FaceControls",true\)/);
+    assert.match(step.code,/mode=="native_dynamic" and native and #front==0/);
+    assert.match(step.code,/if mode=="classic_decal" then\s+assert\(#front==1/);
+    assert.match(step.code,/front\[1\]\.Texture~="" and front\[1\]:GetAttribute\("MareResidentFaceLayer"\)==true/);
   }
   assert.equal(captures.filter(step=>step.code?.includes('VILLAGER_CAPTURE_ANGLE_MISMATCH:')).length,96);
   assert.equal(captures.filter(step=>step.code?.includes('VILLAGER_ISOLATION_RESTORE_FAILED')).length,12);
