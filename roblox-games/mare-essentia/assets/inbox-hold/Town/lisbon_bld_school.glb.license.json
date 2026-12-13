@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "veracruz_bld_school.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_school.glb",
+      "sha256": "0cce6b090977e3c510076439edc45703490cdef7e517735a8f20e8377e6adcc0",
+      "gitBlobSha1": "bbbe751656db10dec57287e4c2ec2d4fcaccf887",
+      "assetId": "107525386782263",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney and Quaternius (approved originals); Jaewoon Games (architectural adaptation)",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "kenney_roof_point_red_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_roof_point_red_01.glb",
+      "sha256": "4c6c541235cfbc6de6e9289b87392dabad8d6642b7d909c91ced0fc8e7f3dd87",
+      "gitBlobSha1": "1a39c72cf9de8b4171706f14b0a6dfc46e00f960",
+      "assetId": "125101959526203",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "originalComponentProvenance": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a",
+      "assetId": "119102859443632",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-door.glb",
+      "sha256": "5798bc660cacc637fa428429bd3f32cc80bca64fd07ae01fd76dd17c5651fbbb",
+      "gitBlobSha1": "1cc940cfa77bf38b56386ea5b17f3c58d0767b97",
+      "assetId": "75188170325302",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-window-shutters.glb",
+      "sha256": "248064b8fdd73ad564b25b820c5f639702bda18adff00cd983e6fa7b728e886c",
+      "gitBlobSha1": "5d528f7a4902089974e84ef8bcd40ea5c53401f3",
+      "assetId": "113578382896433",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-bell-tower.glb",
+      "sha256": "44a78a23ea0a70d3fdcc216fe6d95189214fe7077a106c7571daa324c2cbf6b0",
+      "gitBlobSha1": "8b3941789f75e5a8e9a960f57b921fe1f7935950",
+      "assetId": "78089201967913",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "license": "CC0-1.0",
+      "author": "Quaternius"
+    }
+  ],
+  "modification": "Adapted registered U-shaped schoolhouse with three separately scaled red hip roof modules, preserved open courtyard, five open classroom door assemblies, original bronze bell and canopy. Warm plaster/ochre tint and ground pivot adjustment. Original geometry, UV and textures retained. No placeholder geometry.",
+  "sha256": "eea99c3af860862bcfbd864076be796c2e620de270084b7a4671b0341889ea12",
+  "sourceSha256": "eea99c3af860862bcfbd864076be796c2e620de270084b7a4671b0341889ea12",
+  "sourceGitBlobSha1": "d21829178f52543183c88c5362195308a2965b64",
+  "bytes": 829560,
+  "sourceSizeBytes": 829560,
+  "triangles": 6609,
+  "sceneTriangles": 6609,
+  "staticBounds": {
+    "min": [
+      -9.399999911210534,
+      0,
+      -7.975000527354155
+    ],
+    "max": [
+      9.399999911210534,
+      11.025000000000002,
+      7.975000527354155
+    ]
+  },
+  "bellRoofClearance": 0.47499957235323453,
+  "courtyardRoofClearance": 7.200000177578934,
+  "portId": "lisbon",
+  "modelRole": "school",
+  "stage": 3,
+  "sourceRevision": "d9962917e555945e4e76566b42a60bca2e7bf05a",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "SOURCE_SHA256_REGISTERED_PERMISSION_GLB_INDEX_BUFFER_BOUNDS_GROUND_PIVOT_ROOF_PAIR_NONOVERLAP_BELL_AND_COURTYARD_CLEARANCE_CHECKED",
+  "missingRequiredDetails": [
+    "Portuguese tile relief, azulejo panels, iron window grilles, roof/parapet contact, actual classroom access/collision, local history, PBR maps and native visual/mobile QA"
+  ]
+}
