@@ -193,6 +193,12 @@ local function drawFace(head, nativeFace)
 		head:SetAttribute("NpcFaceMode", "native_dynamic")
 		return
 	end
+	-- 고전 얼굴을 실제로 선택한 주민만 빈 머리 메시로 정리한다.
+	-- FaceControls가 있어도 이 경로에서는 원본 이미지와 정면 표정을 겹치지 않는다.
+	if residentFace and head:IsA("MeshPart") then
+		head.TextureID = ""
+		head.DoubleSided = false
+	end
 	-- [얼굴 단일 레이어] 머리의 임의 데칼을 정면으로 돌리지 않는다.
 	local decal = nil
 	for _, child in head:GetChildren() do
@@ -542,12 +548,6 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			if descendant == root then
 				descendant.Transparency = 1
 			elseif n == "Head" then
-				-- [주민 얼굴 단일 표현] 기본 머리 텍스처와 정면 데칼의 중첩을 방지한다.
-				-- 주민 기본 머리만 대상으로 하며 미리보기·전투 리그·등록 복식은 보존한다.
-				if citizenCloth and not parent:IsA("WorldModel") and descendant:IsA("MeshPart")
-					and not descendant:FindFirstChildWhichIsA("FaceControls", true) then
-					descendant.TextureID = ""
-				end
 				descendant.Color = skin
 				if resident then
 					descendant.Transparency, descendant.LocalTransparencyModifier = 0, 0
