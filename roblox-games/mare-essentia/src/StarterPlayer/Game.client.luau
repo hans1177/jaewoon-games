@@ -5240,10 +5240,10 @@ do
 	function H.openCardBox() H.openCardAcquisition(nil,nil,"box") end
 	deckBtn.Activated:Connect(function()
 		Sfx.play("sfx_click")
-		-- 내 카드 아이콘은 선장실 카드 구역만 연다. 수집책·덱은 구역 안의 기존 버튼에서 선택한다.
+		-- 내 카드 아이콘은 선장실 메인으로 들어간다. 수집책·덱은 선장실 내 카드에서 선택한다.
 		if not view or newGameMode or H.titleMenuOpen or H.openingPending or sceneHold
 			or (view.captain and view.captain.step ~= "done") then return end
-		openTab("status", nil, nil, "cards", true)
+		openTab("status", nil, nil, "captain", true)
 	end)
 end
 
