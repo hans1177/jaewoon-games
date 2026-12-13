@@ -3359,6 +3359,26 @@ do
 			end, true)
 			story.Position = UDim2.new(0.5, 4, 0, 0)
 		end
+		do
+			local case = view.courtroomBooks
+			if case then
+				local count = (if case.ledger then 1 else 0) + (if case.receipt then 1 else 0)
+				local detail = case.docket .. " · " .. case.place
+				if case.done then detail ..= "\n" .. case.result
+				else
+					detail ..= "\n독립 기록 " .. count .. "/2 확인"
+					if not case.atPlace then detail ..= " · 기록실에서 이어서 조사" end
+				end
+				local card = goal(case.title, detail, if case.done then nil else count / 2, COLORS.green)
+				card.Name = "JournalCourtroomBooks"
+				for i, scene in ipairs(case.scenes or {}) do
+					local openCase = mkButton(card, scene.title, COLORS.brown, UDim2.new(1, 0, 0, 44), function()
+						if H.openCourtroomBooksScene and H.openCourtroomBooksScene(scene.id) then close() end
+					end, true)
+					openCase.Name, openCase.LayoutOrder = "CourtroomBooksScene_" .. scene.id, 4 + i
+				end
+			end
+		end
 		local featured = H.nextStep and H.nextStep()
 		if featured then
 			local grid = Instance.new("Frame")
@@ -8226,6 +8246,19 @@ function H.openLostChartEvent(id,node)
 		if not ok then warn("[MareEssentia] 해도 장면을 열지 못했어요",err) end
 		local saved=view and view.lostChartArc and view.lostChartArc.events[id]
 		H.openLostChart(if saved and saved.done then nil else node)
+	end)
+	return true
+end
+
+function H.openCourtroomBooksScene(id)
+	if busy or inField or sceneHold or H.sceneBusy or not (view and view.courtroomBooks) then return false end
+	local exact
+	for _, scene in view.courtroomBooks.scenes or {} do if scene.id==id then exact=scene; break end end
+	if not exact then return false end
+	task.defer(function()
+		local ok, err = pcall(playStory,exact)
+		if not ok then warn("[Mare] 법정 장부 장면:",err) end
+		H.openJournal()
 	end)
 	return true
 end

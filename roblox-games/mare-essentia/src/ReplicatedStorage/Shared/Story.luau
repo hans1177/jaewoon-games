@@ -20,6 +20,7 @@ export type Event = {
 	requiresCards: { string }?,
 	loreCardId: string?, -- 카드 지급이 없는 사건의 참고 지식(판정과 무관)
 	cardRouteChoice: boolean?,
+	journalOnly: boolean?, -- 개인 저널에서만 시작하는 보상 없는 현장 장면
 	nation: string?, -- 이 나라 주인공만 볼 수 있다
 }
 
@@ -2392,6 +2393,9 @@ for _, e in Events do
 	e.loreCardId = ReferenceCard[e.id]
 end
 
+local CourtroomBooks = require(script.Parent.CourtroomBooksStory)
+for _, event in CourtroomBooks.Events do table.insert(Events, event :: Event) end
+
 local ById: { [string]: Event } = {}
 -- 들어갈 실제 항구/앞 단계는 기존 Story 서비스가 다시 검증한다.
 for _,route in (require(script.Parent.RegionalBattleData)::any) do
@@ -2410,4 +2414,5 @@ end
 return {
 	Events = Events,
 	ById = ById,
+	CourtroomBooks = CourtroomBooks,
 }
