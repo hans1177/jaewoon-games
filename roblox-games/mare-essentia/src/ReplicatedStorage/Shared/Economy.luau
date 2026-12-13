@@ -683,6 +683,7 @@ function E.stepSupplyChains(w)
 						supplier.tradeOut += value
 						buyer.tradeIn += value * (1 + cost)
 						buyer.imports[raw] = (buyer.imports[raw] or 0) + amount * 0.97
+						Nations.noteRegionalTransfer(w, supplier, buyer, amount * 0.97)
 					end
 				end
 			end
@@ -813,6 +814,7 @@ function E.step(w)
 							local v = q * pa
 							a.tradeOut += v
 							b.tradeIn += v
+							Nations.noteRegionalTransfer(w, a, b, q * 0.97)
 						end
 					end
 				end
@@ -846,6 +848,7 @@ function E.step(w)
 							a.tradeOut += value
 							b.tradeIn += value
 							a.exports[g] = (a.exports[g] or 0) + q
+							Nations.noteRegionalTransfer(w, a, b, q * 0.97)
 						end
 					end
 				end
