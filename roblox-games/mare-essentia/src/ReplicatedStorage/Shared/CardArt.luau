@@ -12,6 +12,8 @@ local Art: { [string]: Art } = {
 -- 자동 수집·등록된 Image 카드 그림(AssetIds 의 CardArt/<카드id>)과 출처(CardArtCredits)를 합친다.
 local AssetIds = (require(script.Parent.AssetIds) :: any) :: { [string]: number }
 local Credits = require(script.Parent.CardArtCredits)
+type RegistrationProof = { assetId: number, kind: string }
+local RegisteredProof = (require(script.Parent.CardArtRegisteredProof) :: any) :: { [string]: RegistrationProof }
 -- [유럽 전투카드 원화 품질] 실제 세로 7:10 RGB 원본·동일 컬러 회화 검수와 등록 해시·권한이
 -- 모두 확인된 카드만 화면에 연결한다. 나머지 원본·등록번호·저장된 카드 소유권은 보존한다.
 local ApprovedEuropeanArt: { [string]: boolean } = {
@@ -74,7 +76,11 @@ local OriginalQuestArt: { [string]: boolean } = {
 }
 for key, assetId in AssetIds do
 	local cardId = string.match(key, "^CardArt/(.+)$")
-	if cardId and not Art[cardId] and (not string.match(cardId, "^eu_%d%d$") or ApprovedEuropeanArt[cardId] or ApprovedRecentEuropeanOriginal[cardId]) then
+	local proof = cardId and RegisteredProof[cardId] or nil
+	local proofKind = if proof and proof.assetId == assetId then proof.kind else nil
+	local reviewedReplacement = proofKind == "europeReplacement"
+	if cardId and not Art[cardId] and (not string.match(cardId, "^eu_%d%d$") or ApprovedEuropeanArt[cardId] or ApprovedRecentEuropeanOriginal[cardId] or reviewedReplacement) then
+		local exactProjectProof = reviewedReplacement or proofKind == "zoologyOriginal"
 		local c = Credits[cardId]
 		-- [5대륙 카드 원화] 기존 원본 SVG에서 제작·승인된 이미지에 위키백과 출처를 잘못 붙이지 않는다.
 		local region, digits = string.match(cardId, "^(%a%a)_(%d%d)$")
@@ -85,11 +91,11 @@ for key, assetId in AssetIds do
 			-- 등록된 Image는 사용 권한이 부여된 게임에서 직접 읽는다. 공개 썸네일은
 			-- 비공개 원화에 공통 자리 이미지를 반환하므로 원본 로딩에 쓰지 않는다.
 			image = "rbxassetid://" .. tostring(assetId),
-			credit = if OriginalQuestArt[cardId] or ApprovedRecentEuropeanOriginal[cardId] then "Mare Essentia 프로젝트 자체 제작 원화"
+			credit = if exactProjectProof or OriginalQuestArt[cardId] or ApprovedRecentEuropeanOriginal[cardId] then "Mare Essentia 프로젝트 자체 제작 원화"
 				elseif c then c.credit .. " (" .. c.license .. ")"
 				elseif originalRegional then "Mare Essentia 자체 제작 5대륙 카드 원화"
 				else "위키백과 (수정함)",
-			license = if OriginalQuestArt[cardId] or ApprovedRecentEuropeanOriginal[cardId] or (originalRegional and not c) then "PROJECT_ORIGINAL_ART" elseif c then c.license else "see credit",
+			license = if exactProjectProof or OriginalQuestArt[cardId] or ApprovedRecentEuropeanOriginal[cardId] or (originalRegional and not c) then "PROJECT_ORIGINAL_ART" elseif c then c.license else "see credit",
 		}
 	end
 end
