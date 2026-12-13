@@ -58,6 +58,33 @@
       "path": "runs/49112158768"
     },
     {
+      "runId": "49113652368",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-13T13:14:32.104Z",
+      "sourceRevision": "8f85ff77c374e8f4faf7e526e0f6e3089af5d4e5",
+      "captureArtifact": {
+        "name": "studio-frames-49113652368",
+        "retentionDays": 1,
+        "runId": "49113652368"
+      },
+      "result": "FAIL",
+      "frames": 12,
+      "changedFrames": 9,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 54,
+        "plannedClicks": 14,
+        "successfulClicks": 6,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 12,
+        "abortedEarly": true
+      },
+      "path": "runs/49113652368"
+    },
+    {
       "runId": "49109690095",
       "kind": "autopilot",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/49106961214"
-    },
-    {
-      "runId": "49108309057",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-13T12:19:40.967Z",
-      "sourceRevision": "8cde7d2bcc45f566eebbe8fbbfe2cb48f00fb43b",
-      "captureArtifact": {
-        "name": "studio-frames-49108309057",
-        "retentionDays": 1,
-        "runId": "49108309057"
-      },
-      "result": "FAIL",
-      "frames": 12,
-      "changedFrames": 9,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 54,
-        "plannedClicks": 14,
-        "successfulClicks": 6,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 12,
-        "abortedEarly": true
-      },
-      "path": "runs/49108309057"
     },
     {
       "runId": "49103400772",
