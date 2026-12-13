@@ -126,7 +126,16 @@ return function(D, S)
 		if not i then return false, "잘못된 요청" end
 		local book = C.get(state)
 		local index = math.floor(i)
-		if p.id ~= nil and (not book.pick or book.pick.ids[index] ~= p.id) then return false, "후보를 다시 확인해 주세요" end
+		local id = book.pick and book.pick.ids[index]
+		if p.id ~= nil and id ~= p.id then return false, "후보를 다시 확인해 주세요" end
+		if id then
+			local card = CB.def(id)
+			if not card then return false, "이 전리품의 후보를 다시 확인해 주세요" end
+			-- 과거 전리품은 실제 한 장을 더 담을 수 있을 때만 소비한다.
+			if (book.owned[id] or 0) >= (if card.maxCopies==1 then 1 else 9) then
+				return false, "보유 한도에 도달했어요. 이 전리품은 아직 받지 않았어요"
+			end
+		end
 		local ok, msg = CB.choose(book, index)
 		if ok then markDiscovered(state, book.lastGranted, "card") end
 		return ok, msg
@@ -161,6 +170,21 @@ return function(D, S)
 		return regions,allowed,reasons
 	end
 
+	-- 보상은 남아 있어도 다른 정상 획득으로 이전 후보가 모두 한도에 닿을 수 있다.
+	-- 아직 고를 수 있는 후보가 있으면 저장된 선택권과 토큰을 그대로 보존한다.
+	local function canTakeEarnedChoice(book, source, offer, id)
+		return if source == "practice" and offer.battleBox then CB.practiceRewardEligible(book, id)
+			else CB.routineEligible(book, id)
+	end
+
+	local function canUseStoredOffer(book, source, offer)
+		if not offer or offer.faction ~= book.faction then return false end
+		for _, id in offer.ids do
+			if canTakeEarnedChoice(book, source, offer, id) then return true end
+		end
+		return false
+	end
+
 	function C.routineView(state, book)
 		local r = CB.routineState(book)
 		local today = utcDay()
@@ -170,7 +194,9 @@ return function(D, S)
 			return offer and { token = offer.token, ids = offer.ids, order = offer.order, tier=offer.tier,region=offer.region } or nil
 		end
 		return {
-			practice = read(r.practice), duel = read(r.duel), tavern = read(state.stats.tavernTierBox or r.tavern),
+			practice = if r.practiceChests > 0 and canUseStoredOffer(book, "practice", r.practice) then read(r.practice) else nil,
+			duel = if r.duelCredits > 0 and canUseStoredOffer(book, "duel", r.duel) then read(r.duel) else nil,
+			tavern = read(state.stats.tavernTierBox or r.tavern),
 			practiceCredit = r.practiceChests > 0, practiceChests = r.practiceChests,
 			practiceEarnedToday = (r.practiceDay or 0) >= today, duelCredits = r.duelCredits,
 			rounds = 0, roundsPerCard = CB.DUEL_ROUNDS_PER_CARD, duelLeft = 0,
@@ -178,33 +204,93 @@ return function(D, S)
 		}, duel, finishedDuels[state]
 	end
 
+	-- 원래 일반 연습 보상은 현재 일일 상자와 별개다. 예전 선택권은 여전히 기본 카드만 낸다.
+	local function drawLegacyPractice(book, reserved, rng)
+		local fresh, owned = {}, {}
+		for id in D.BoardingCards.Units do
+			if CB.routineEligible(book, id) and not (reserved[id] and (book.owned[id] or 0)+reserved[id] >= (if CB.def(id).maxCopies==1 then 1 else 9)) then
+				table.insert(if (book.owned[id] or 0)==0 then fresh else owned, id)
+			end
+		end
+		table.sort(fresh)
+		table.sort(owned)
+		local ids={}
+		while #ids<3 do
+			local list=if #fresh>0 then fresh else owned
+			if #list==0 then break end
+			table.insert(ids,table.remove(list,math.clamp(math.floor(rng()*#list)+1,1,#list)))
+		end
+		return if #ids>0 then ids else nil
+	end
+
+	local function sameGradeRoll(grade, rng)
+		local previousWeight=0
+		for index,weight in chest.Weights[1] do
+			if index==grade and weight>0 then
+				local first=true
+				return function()
+					if first then
+						first=false
+						return (previousWeight+0.5)/100
+					end
+					return rng()
+				end
+			end
+			previousWeight+=weight
+		end
+		return nil
+	end
+
 	local function openEarned(book, source, rng)
 		local r = CB.routineState(book)
 		if source == "duel" and r.duelCredits > 0 then
-			return CB.routineOffer(book, source, rng)
+			local previous = r.duel
+			if not previous or canUseStoredOffer(book, source, previous) then return CB.routineOffer(book, source, rng) end
+			r.duel = nil
+			local fresh = CB.routineOffer(book, source, rng)
+			if not fresh then r.duel = previous end -- 새 후보를 못 만들면 기존 미수령 상태도 보존한다.
+			return fresh
 		end
 		if source ~= "practice" or r.practiceChests <= 0 then return nil end
-		if r.practice then return r.practice end
-		local chest = D.Quests.BattleChest
+		local previous = r.practice
+		if canUseStoredOffer(book, source, previous) then return previous end
 		if not chest or not D.BoardingCards.collectionRarity then return nil end
 		local pool, neutral = chest.pool(D, book.faction)
-		local reserved, grades, lowNeutral = {}, {}, false
+		local reserved, grades = {}, {}
 		for _, other in { "tavern", "duel" } do
 			local pending = r[other]
 			for _, id in pending and pending.ids or {} do reserved[id] = (reserved[id] or 0) + 1 end
 		end
-		for id, grade in pool do
-			if CB.practiceRewardEligible(book, id, reserved[id]) then
-				grades[grade] = (grades[grade] or 0) + 1
-				if grade == 1 and neutral[id] then lowNeutral = true end
-			else pool[id] = nil end
+		local legacy=previous~=nil and previous.battleBox~=true
+		local roll=rng
+		local ids
+		if legacy then
+			ids=drawLegacyPractice(book,reserved,rng)
+		else
+			-- 예전 당일 상자는 저장된 세 후보의 최고 등급을 유지한다. 새 등급 추첨은 하지 않는다.
+			local fixedGrade=nil
+			if previous then
+				for _,id in previous.ids do fixedGrade=math.max(fixedGrade or 0,pool[id] or 0) end
+				roll=if fixedGrade and fixedGrade>0 then sameGradeRoll(fixedGrade,rng) else nil
+				if not roll then return nil end
+			end
+			local eligible,lowNeutral=0,false
+			local maxLow=if fixedGrade then math.min(2,fixedGrade) else 1
+			for id, grade in pool do
+				if CB.practiceRewardEligible(book, id, reserved[id]) then
+					grades[grade]=(grades[grade] or 0)+1
+					if not fixedGrade or grade<=fixedGrade then eligible+=1 end
+					if grade<=maxLow and neutral[id] then lowNeutral=true end
+				else pool[id]=nil end
+			end
+			-- 동일 등급으로 다시 열 수 없으면 상자와 예전 후보를 그대로 보존한다.
+			if not lowNeutral or (if fixedGrade then eligible<3 or not grades[fixedGrade]
+				else (grades[1] or 0)<3 or not grades[2] or not grades[3]) then return nil end
+			ids=chest.draw(pool,1,roll,neutral)
 		end
-		-- 등급에 따라 열기 성공 여부가 달라져 재시도로 확률을 바꾸지 않게 난수보다 먼저 검사한다.
-		if (grades[1] or 0) < 3 or not grades[2] or not grades[3] or not lowNeutral then return nil end
-		local ids = chest.draw(pool, 1, rng, neutral)
 		if not ids then return nil end
 		r.sequence += 1
-		r.practice = { token = r.sequence, ids = ids, faction = book.faction, battleBox = true }
+		r.practice = { token = r.sequence, ids = ids, faction = book.faction, battleBox = if legacy then nil else true }
 		return r.practice
 	end
 
@@ -242,10 +328,14 @@ return function(D, S)
 		end
 		local offer = r[source]
 		if not offer or offer.token ~= p.token or offer.faction ~= book.faction
-			or not table.find(offer.ids, p.id) then return false, "이미 처리되었거나 다른 카드 선택이에요" end
-		local permitted = if source == "practice" and offer.battleBox then CB.practiceRewardEligible(book, p.id)
-			else CB.routineEligible(book, p.id)
-		if not permitted then return false, "이 카드의 보유 한도에 도달했어요. 다른 후보를 골라 주세요" end
+			or not table.find(offer.ids, p.id) or (source == "practice" and r.practiceChests <= 0)
+			or (source == "duel" and r.duelCredits <= 0) then return false, "이미 처리되었거나 다른 카드 선택이에요" end
+		if not canTakeEarnedChoice(book, source, offer, p.id) then
+			if (source == "practice" or source == "duel") and not canUseStoredOffer(book, source, offer) then
+				return false, "이전 후보가 모두 보유 한도예요. 보상은 그대로이니 다시 열어 주세요"
+			end
+			return false, "이 카드의 보유 한도에 도달했어요. 다른 후보를 골라 주세요"
+		end
 		if not CB.grant(book, p.id, 1) then return false, "이 카드는 받을 수 없어요" end
 		book.lastGranted, r[source] = p.id, nil
 		if source == "practice" then
