@@ -46,6 +46,7 @@ local D = {
 	CardArt = require(Shared:WaitForChild("CardArt")),
 	Facilities = require(Shared:WaitForChild("Facilities")),
 	Story = require(Shared:WaitForChild("Story")),
+	ForestBellCase = require(Shared:WaitForChild("ForestBellCase")),
 	Harbor = require(Shared:WaitForChild("Harbor")),
 	SeaRoutes = require(Shared:WaitForChild("SeaRoutes")),
 	Regions = require(Shared:WaitForChild("Regions")),
@@ -854,6 +855,32 @@ local function onInvoke(player, action, payload)
 	end
 	if action == "State" then
 		return reply(state, true, "")
+	end
+
+	-- Personal story receipts stay off the market, quest, reward and world hooks.
+	local forestAction = S.ForestBell.handlers[action]
+	if forestAction then
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		local body = character and character:FindFirstChildOfClass("Humanoid")
+		local position = if root and root:IsA("BasePart") and body and body.Health > 0 then root.Position else nil
+		local ok, success, message, runId = pcall(forestAction, state, payload, {
+			originalReady = function()
+				local library = ReplicatedStorage:FindFirstChild("MareAssets")
+				local terrain = library and library:FindFirstChild("Terrain")
+				local original = terrain and terrain:FindFirstChild(D.ForestBellCase.backdrop)
+				return original ~= nil and original:IsA("Model") and original:FindFirstChildWhichIsA("BasePart", true) ~= nil
+			end,
+			now = ctx.now,
+			atForestBell = function() return position ~= nil and D.ForestBellCase.near(position.X, position.Y, position.Z) end,
+			atHarbor = function() return position ~= nil and position.X < 2500 end,
+		})
+		if not ok then
+			warn("[Core] forest receipt error:", action, success)
+			return { ok = false, message = "숲길 기록을 처리하지 못했어요." }
+		end
+		if success and action ~= "BeginForestBell" then session.dirty = true end
+		return { ok = success, message = message, fieldRunId = runId, forestBell = S.ForestBell.view(state) }
 	end
 
 	if Social[action] then
