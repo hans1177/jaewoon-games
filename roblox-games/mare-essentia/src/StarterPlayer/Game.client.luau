@@ -20,6 +20,7 @@ local gui = Instance.new("ScreenGui")
 gui.Name = "MareEssentiaGui"
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
 gui.Parent = player:WaitForChild("PlayerGui")
 -- [시작 진단] 로딩 지연 위치를 실제 스튜디오에서 확인한다. 저장·게임 상태에는 영향이 없다.
 gui:SetAttribute("StartupStage", "cover-created")
