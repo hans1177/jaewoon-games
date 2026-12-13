@@ -73,10 +73,18 @@ function ScholarQuiz.questions(entry)
 	return result
 end
 
+local function optionIndex(value: unknown, optionCount: number): number?
+	if type(value) ~= "number" then return nil end
+	if value >= 1 and value <= optionCount and value % 1 == 0 then return value end
+	return nil
+end
+
 function ScholarQuiz.select(picks, questions, index, option)
 	local question = questions[index]
-	if not question or type(option) ~= "number" or option ~= math.floor(option) or option < 1 or option > #question.options then return false end
-	picks[index] = option
+	if not question then return false end
+	local chosen = optionIndex(option, #question.options)
+	if not chosen then return false end
+	picks[index] = chosen
 	return true
 end
 
@@ -84,9 +92,9 @@ function ScholarQuiz.submission(card, picks, questions)
 	if not card or card.done or #questions == 0 or card.count ~= #questions then return nil end
 	local answers = {}
 	for i, question in questions do
-		local a = picks[i]
-		if type(a) ~= "number" or a ~= math.floor(a) or a < 1 or a > #question.options then return nil end
-		answers[i] = a
+		local chosen = optionIndex(picks[i], #question.options)
+		if not chosen then return nil end
+		answers[i] = chosen
 	end
 	return { id = card.id, answers = answers }
 end
