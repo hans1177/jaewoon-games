@@ -58,6 +58,33 @@
       "path": "runs/49090145200"
     },
     {
+      "runId": "49090744326",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-13T09:10:34.480Z",
+      "sourceRevision": "dba04929d6183733ba55c876d5e95eb88c9edf1e",
+      "captureArtifact": {
+        "name": "studio-frames-49090744326",
+        "retentionDays": 1,
+        "runId": "49090744326"
+      },
+      "result": "FAIL",
+      "frames": 12,
+      "changedFrames": 9,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 54,
+        "plannedClicks": 14,
+        "successfulClicks": 6,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 12,
+        "abortedEarly": true
+      },
+      "path": "runs/49090744326"
+    },
+    {
       "runId": "49086071087",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -110,33 +137,6 @@
         "abortedEarly": true
       },
       "path": "runs/49089823046"
-    },
-    {
-      "runId": "49088575798",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-13T08:49:24.053Z",
-      "sourceRevision": "2f4095cf1279fa38240c092d5011d44b7265ec4c",
-      "captureArtifact": {
-        "name": "studio-frames-49088575798",
-        "retentionDays": 1,
-        "runId": "49088575798"
-      },
-      "result": "FAIL",
-      "frames": 12,
-      "changedFrames": 9,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 54,
-        "plannedClicks": 14,
-        "successfulClicks": 6,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 12,
-        "abortedEarly": true
-      },
-      "path": "runs/49088575798"
     },
     {
       "runId": "49088036611",
