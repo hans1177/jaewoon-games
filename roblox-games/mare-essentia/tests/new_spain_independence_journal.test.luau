@@ -240,3 +240,5 @@ do
 	assert(S.Econ.newSpainPower(exact, "havana") == nil)
 end
 print("PASS New Spain fresh world early legal exception")
+
+return true

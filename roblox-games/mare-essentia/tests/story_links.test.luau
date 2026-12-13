@@ -117,3 +117,6 @@ end
 
 print(string.format("이야기 연결 테스트: 통과 %d, 실패 %d (퀘스트 %d · 장 %d · 인물 %d)", passed, failed, #SC.Quests, #SC.Chapters, #list))
 if failed > 0 then error("이야기 연결 테스트 실패") end
+
+-- Keep the campaign fixture in the existing story regression group.
+assert(require("./new_spain_independence_journal.test"))
