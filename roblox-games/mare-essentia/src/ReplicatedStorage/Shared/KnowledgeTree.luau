@@ -5,6 +5,7 @@
 -- 새 학문·지식은 표에 줄만 더하면 된다. 카드 id 는 KnowledgeCards 에 있어야 한다 (테스트가 검사).
 
 local K = {}
+K.MuseumConservation = require(script.Parent.MuseumConservation)
 
 -- 학문 계통도: parent 는 그 학문이 갈라져 나온 뿌리. openAt 이 있으면 parent 학문에서 지식을 그만큼 이해해야 열린다
 -- (없으면 처음부터 열려 있다). 인류가 발전하며 학문이 갈라지는 과정을 그대로 따른다.

@@ -5,6 +5,7 @@
 
 return function(D, S)
 	local K = D.KnowledgeTree
+	local conservation = K.MuseumConservation
 
 	-- 교역품 값 보너스: 지식(최대 +40%)에 기록한 인물의 인연(최대 +8%)을 곱한다
 	local function goodsMult(state, goodId)
@@ -629,11 +630,13 @@ return function(D, S)
 		a.shown = a.shown or {}
 		local score = quote.totalScore
 		local lines = {}
+		local museum = K.hasLandmark(state,state.portId,"museum")
 		for _, pc in pieces do
 			a.shown[pc.id] = true
+			if conservation and museum then conservation.recordExhibit(state,a.last,pc.id,museum) end
 			table.insert(lines, string.format("· %s (%s%s)", pc.name, pc.kind, if pc.first then ", 첫 전시 +50%" else ""))
 		end
-		if K.hasLandmark(state, state.portId, "museum") then
+		if museum then
 			table.insert(lines, "· 박물관의 상설 전시 덕분에 점수 +15%")
 		end
 		local medal = quote.medal
@@ -659,12 +662,27 @@ return function(D, S)
 	end
 
 	-- 화면용 요약
+
+	local function conservationView(state,hasMuseum,hasStudyFacility)
+		if not conservation or state.portId~=conservation.Case.port then return nil end
+		return conservation.progress(state,hasMuseum,findScholar(conservation.Case.scholar),S.State.year(state),hasStudyFacility)
+	end
+
+	function handlers.MuseumConservation(state,p)
+		if not conservation or type(p)~="table" or state.portId~=conservation.Case.port then return false,"이곳에서는 보존 연구를 할 수 없어요." end
+		local hasMuseum=K.hasLandmark(state,state.portId,"museum")
+		local studyFacility=D.Facilities.has("scholar",state.portId,S.Harbor.level(state))
+		return conservation.apply(state,ensureAcademy(state).last,p.phase,hasMuseum,
+			findScholar(conservation.Case.scholar),S.State.year(state),studyFacility)
+	end
+
 	local function viewOf(state)
 		local out = { disciplines = {}, speedBonus = K.speedBonus(state), cannonBonus = K.cannonBonus(state), upgrades = {} }
 		-- [보고 안내] 기존 서버 판정만 사용. 미발견 카드 및 저장 상태는 변경하지 않는다.
 		local guide = { localCount = 0, readyCount = 0, blockedCount = 0, ready = {}, blocked = {}, destinations = {} }
 		local readyByDisc, localSeen = {}, {}
 		guide.studyAvailable = D.Ports.Ports[state.portId] ~= nil and D.Facilities.has("scholar", state.portId, S.Harbor.level(state))
+		out.museumConservation=conservationView(state,K.hasLandmark(state,state.portId,"museum"),guide.studyAvailable)
 		guide.studyCount = 0
 		-- 목표 카드 자체뿐 아니라 아직 이해하지 않은 선행 지식의 보고도 해당 의뢰에 연결한다.
 		-- 기존 트리/문헌 조건만 순회하며, 같은 노드는 목표별 한 번만 처리한다.
