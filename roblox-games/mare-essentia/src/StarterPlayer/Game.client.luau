@@ -21288,6 +21288,12 @@ if string.sub(codexField, 1, 2) == "k:" then
 	add(function()
 		return mkLabel(content, string.format("지금 효과: 항해 속도 +%d%% · 포격 +%d%%", math.floor(kv.speedBonus * 100 + 0.5), math.floor(kv.cannonBonus * 100 + 0.5)), 12, COLORS.green, false)
 	end)
+	do
+		local civic = require(Shared:WaitForChild("KnowledgeCivicLinks")).lines(disc, view)
+		for _, line in civic do
+			add(function() return mkLabel(content, line.text, 13, if line.record then COLORS.muted else COLORS.text, false) end)
+		end
+	end
 	if (disc.hidden or 0) > 0 then
 		add(function() return mkLabel(content, string.format("아직 발견하지 못한 지식 %d개는 발견하면 이곳에 나타나요.", disc.hidden), 12, COLORS.muted, false) end)
 	end

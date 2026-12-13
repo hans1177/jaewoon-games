@@ -756,10 +756,13 @@ return function(D, S)
 		out.reportGuide = guide
 		for _, d in K.Disciplines do
 			local nodes, done, total, hidden = {}, 0, 0, 0
+			local primaryReady = false
+			local teaching = S.Econ and S.Econ.DISC_TECH and S.Econ.DISC_TECH[d.id]
 			for _, node in K.Nodes do
 				if K.belongsToDiscipline(node, d.id) then
 					total += 1
 					local st, missing = K.status(state, node)
+					if node.disc == d.id and st == "ready" then primaryReady = true end
 					if st == "done" then
 						done += 1
 					end
@@ -793,6 +796,7 @@ return function(D, S)
 			local parent = d.parent and K.DisciplineById[d.parent]
 			table.insert(out.disciplines, {
 				id = d.id, name = d.name, summary = d.summary, done = done, total = total, nodes = nodes, hidden = hidden,
+				governanceReportReady = primaryReady and teaching ~= nil and (teaching.gov or 0) > 0,
 				era = d.era, parentName = parent and parent.name or nil, open = isOpen, openAt = d.openAt, parentDone = parentDone or 0,
 				mastery = mastery,
 			})
