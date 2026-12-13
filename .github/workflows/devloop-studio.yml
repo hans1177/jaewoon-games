@@ -2390,6 +2390,7 @@ jobs:
             $officialWorker = {
               param($source, $folder, $deadline, $tempRoot)
               $ErrorActionPreference = 'Stop'
+              $ProgressPreference = 'SilentlyContinue'
               $name = [IO.Path]::GetFileName($source.path)
               $target = Join-Path $folder $name
               $url = 'https://prod.docsiteassets.roblox.com/assets/' + $source.path
@@ -2414,8 +2415,18 @@ jobs:
                   }
                   $temporary = Join-Path $tempRoot ('mare-official-' + [guid]::NewGuid().ToString('N') + '.tmp')
                   # 기존 공식 HTTPS 호스트와 동일한 해시·크기 조건만 허용한다. 압축 해제·실행 금지.
-                  $timeout = [int][Math]::Max(1,[Math]::Min(90,($deadline - (Get-Date)).TotalSeconds))
-                  Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $temporary -MaximumRedirection 0 -TimeoutSec $timeout -ErrorAction Stop | Out-Null
+                  # 대용량 원본의 90초 제한을 완화하고 네트워크 오류만 시간 예산 내 한 번 재시도한다.
+                  for ($attempt = 1; $attempt -le 2; $attempt++) {
+                    $timeout = [int][Math]::Max(1,[Math]::Min(300,($deadline - (Get-Date)).TotalSeconds))
+                    try {
+                      Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $temporary -MaximumRedirection 0 -TimeoutSec $timeout -ErrorAction Stop | Out-Null
+                      break
+                    } catch {
+                      if ($attempt -eq 2 -or (Get-Date).AddSeconds(5) -ge $deadline) { throw }
+                      Remove-Item -LiteralPath $temporary -Force -ErrorAction SilentlyContinue
+                      Start-Sleep -Seconds 3
+                    }
+                  }
                   if ((Get-Item -LiteralPath $temporary).Length -ne $source.bytes -or
                       (Get-FileHash -LiteralPath $temporary -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
                     throw 'MYBOX_OFFICIAL_SOURCE_HASH_MISMATCH'
@@ -2487,7 +2498,15 @@ jobs:
                   foreach ($task in $active) {
                     try {
                       $result = @($task.PS.EndInvoke($task.Handle))
-                      if ($task.PS.HadErrors -or $result.Count -ne 1) { throw 'MYBOX_OFFICIAL_WORKER_RESULT_INVALID' }
+                      # catch가 반환한 실제 실패 원인을 HadErrors로 덮어쓰지 않는다.
+                      if ($result.Count -ne 1 -or $result[0].Name -ne $task.Name -or $result[0].Status -notin @('copied','existing','deferred','failed')) {
+                        $details = @($task.PS.Streams.Error | ForEach-Object { $_.Exception.Message }) -join ' | '
+                        throw "MYBOX_OFFICIAL_WORKER_RESULT_INVALID:$details"
+                      }
+                      if ($task.PS.HadErrors -and $result[0].Status -in @('copied','existing')) {
+                        # 재시도 후의 결과는 작업자 안에서 원본과 최종 해시까지 확인한 경우에만 성공이다.
+                        Write-Host "MYBOX_OFFICIAL_RECOVERED=$($task.Name)"
+                      }
                       switch ($result[0].Status) {
                         'copied' { $officialCopied++; Write-Host "MYBOX_OFFICIAL_LOCAL_HASH_VERIFIED=$($task.Name)" }
                         'existing' { $officialExisting++; Write-Host "MYBOX_OFFICIAL_LOCAL_HASH_VERIFIED=$($task.Name)" }
@@ -2511,12 +2530,14 @@ jobs:
             }
             Write-Host "MYBOX_OFFICIAL_COPIED=$officialCopied EXISTING=$officialExisting FAILED=$officialFailed TOTAL=$($officialSources.Count) CLOUD_UNVERIFIED"
             if ($backupOnly) {
-              # 입고 전용은 등록 장부·게임 원본을 읽거나 복사하지 않는다. 실제 N: 파일 결과만 보고한다.
+              # 입고 전용의 공식 원본 결과를 먼저 기록한다. 전용 러너에서는 등록 원본도 독립 진행한다.
               if ($env:GITHUB_STEP_SUMMARY) {
                 @('### MYBOX official originals', "- Saved: $officialCopied / Existing: $officialExisting / Failed: $officialFailed / Total: $($officialSources.Count)", '- Cloud sync: unverified') | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding UTF8
               }
-              if ($officialFailed -gt 0 -or ($officialCopied + $officialExisting) -ne $officialSources.Count) { throw 'MYBOX_OFFICIAL_ARCHIVE_INCOMPLETE' }
-              if (-not $dedicated) { return }
+              if (-not $dedicated) {
+                if ($officialFailed -gt 0 -or ($officialCopied + $officialExisting) -ne $officialSources.Count) { throw 'MYBOX_OFFICIAL_ARCHIVE_INCOMPLETE' }
+                return
+              }
             }
             # 기존 등록 원본 백업 시간 예산은 그대로 유지한다.
             $deadline = (Get-Date).AddSeconds(100)
@@ -2588,6 +2609,10 @@ jobs:
             elseif ($copied -gt 0) { Write-Host 'MYBOX_BACKUP=LOCAL_HASH_VERIFIED_CLOUD_UNVERIFIED' }
             elseif ($existing -gt 0) { Write-Host 'MYBOX_BACKUP=EXISTING_LOCAL_HASH_VERIFIED_CLOUD_UNVERIFIED' }
             else { Write-Host 'MYBOX_BACKUP=SKIPPED_NO_ELIGIBLE_LOCAL_MODELS' }
+            if ($dedicated -and ($officialFailed -gt 0 -or ($officialCopied + $officialExisting) -ne $officialSources.Count -or $failed -gt 0)) {
+              Write-Warning "MYBOX_BACKUP_COPIED=$copied EXISTING=$existing SKIPPED=$skipped FAILED=$failed"
+              throw 'MYBOX_ARCHIVE_INCOMPLETE'
+            }
           } catch {
             # [독립 보호] N: 접속 불안정이 Roblox Studio QA 결과를 가리지 않게 한다.
             Write-Warning "MYBOX_BACKUP=UNVERIFIED:$($_.Exception.GetType().Name)"
