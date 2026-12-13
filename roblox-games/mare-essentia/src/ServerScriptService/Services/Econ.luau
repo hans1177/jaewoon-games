@@ -259,10 +259,24 @@ return function(D, S)
 		local w = ensure(state)
 		local t = w and w.towns[portId]
 		if t then
+			local before = t.stock[goodId]
+			local cases = nil
 			E.tradeGive(t, goodId, n)
+			-- 실제로 창고에 들어간 교역품만 당일 사건을 바꿀 수 있다.
+			if before and t.stock[goodId] > before and E.alternateHistorySupply then
+				cases = E.alternateHistorySupply(w, portId, goodId)
+			end
 			worldDirty = true
 			table.insert(pendingOps, { kind = "give", portId = portId, goodId = goodId, count = n })
+			return cases
 		end
+		return nil
+	end
+
+	-- 개인 의뢰와 분리된 세계 시뮬레이션 소식; 읽어도 상태가 바뀌지 않는다.
+	function X.alternateHistory(state)
+		local w = ensure(state)
+		return if w and E.alternateHistoryView then E.alternateHistoryView(w, state.portId) else nil
 	end
 
 	-- 해역·나라·세계 집계 (신문·거시 화면용)

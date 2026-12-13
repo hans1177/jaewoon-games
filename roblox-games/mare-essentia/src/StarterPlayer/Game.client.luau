@@ -3341,6 +3341,17 @@ do
 			card.Parent = body
 			return card
 		end
+		-- 도시 소식은 별개 의뢰가 아니다. 현재 도시 소식을 실제 내 저널에서 바로 연다.
+		for _, item in ipairs(view.alternateHistory or {}) do
+			if item.here then
+				local news = mkButton(body, "도시 소식", COLORS.brown, UDim2.new(1, -8, 0, 42), function()
+					close()
+					openTab("quest", nil, nil, "cityNews", true)
+				end, true)
+				news.LayoutOrder = nxt()
+				break
+			end
+		end
 		-- 퀘스트 확인과 소설 읽기를 스크롤 첫 화면에서 바로 고른다.
 		do
 			local strip = Instance.new("Frame")
@@ -11835,6 +11846,7 @@ function RENDERERS.market()
 
 	-- [교역 재미] 상회 등급·축제 예고·라이벌 상단·희귀 화물·신상품 열풍
 	if page == "news" then
+		if H.renderAlternateHistoryNews then H.renderAlternateHistoryNews(false) end
 	add(function()
 		return mkRow(content, "현지 교역 시세", "특산·수요·재고·실제 매입가와 판매가는 교역소에서 확인해요.", {
 			{ text = "교역소", color = COLORS.gold, onClick = function() openTab("trade") end },
@@ -20505,6 +20517,35 @@ local function tierRows(list: { any }, scope: string, labelFmt: string)
 	end
 end
 
+function H.renderAlternateHistoryNews(hereOnly)
+	local rows = view.alternateHistory or {}
+	local hasRows = false
+	for _, item in ipairs(rows) do if not hereOnly or item.here then hasRows = true; break end end
+	if not hasRows then return end
+	add(function() return mkHeader(content, if hereOnly then "이 도시에서 벌어진 일" else "지금 달라지는 세계") end)
+	for _, item in ipairs(rows) do
+		if not hereOnly or item.here then
+			add(function()
+				local city = PortData.Ports[item.portId]
+				local place = (city and city.name or item.portId) .. (if item.subject then " · " .. item.subject else "")
+				local status = if item.active then string.format("진행 중 · %d일 남음", item.left)
+					elseif item.expired then "기한 종료" else "결과 기록"
+				local sub = place .. " · " .. status .. "\n" .. item.reason .. "\n" .. item.summary
+				local buttons = {}
+				if item.here and item.active and item.hint then
+					sub ..= "\n" .. item.hint
+					if item.route == "trade" then
+						table.insert(buttons, { text = "교역소", color = COLORS.gold, onClick = function() openTab("trade") end })
+					elseif item.route == "scholar" then
+						table.insert(buttons, { text = "학자", color = COLORS.blue, onClick = function() openTab("scholar") end })
+					end
+				end
+				return mkRow(content, item.title, sub, buttons, if item.hint then 142 else 124)
+			end)
+		end
+	end
+end
+
 local function renderCodexOverview()
 	local cx = view.codex
 	add(function()
@@ -23890,6 +23931,25 @@ function RENDERERS.quest()
 	if section == "tavern" then
 		RENDERERS.board()
 		return
+	end
+	-- 도시 소식은 이 일지에서도 읽을 수 있다. 수락·완료·보상 상태를 만들지 않는다.
+	if section == "cityNews" then
+		H.renderAlternateHistoryNews(true)
+		return
+	end
+	if section == "active" then
+		for _, item in ipairs(view.alternateHistory or {}) do
+			if item.here then
+				add(function()
+					return mkRow(content, "도시 소식", "이곳의 일과 실제로 달라진 결과를 봅니다.", {
+						{ text = "소식 보기", color = COLORS.blue, onClick = function()
+							H.questSection = "cityNews"; content.CanvasPosition = Vector2.zero; render()
+						end },
+					}, 58)
+				end)
+				break
+			end
+		end
 	end
 	-- 일지: 모든 퀘스트가 여기 기록된다. 소문을 듣거나 사람을 만나 이야기하면 저절로 올라오고, 조건을 채우면 저절로 보상이 들어온다.
 	local STRAND = { main = "서막", companion = "동료 이야기", history = "역사의 현장", person = "인물과 연구" }
@@ -29357,7 +29417,7 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 		H.harborPage = sectionPage
 		if view and view.player then H.harborPagePort = view.player.portId end
 		content.CanvasPosition = Vector2.zero
-	elseif tabId == "quest" and table.find({ "active", "auto", "field", "sea", "done", "tavern", "starter", "acquisition" }, sectionPage) then
+	elseif tabId == "quest" and table.find({ "active", "auto", "field", "sea", "done", "tavern", "starter", "acquisition", "cityNews" }, sectionPage) then
 		H.questSection = sectionPage
 		H.questDetailId = nil
 		H.questListReturn = nil

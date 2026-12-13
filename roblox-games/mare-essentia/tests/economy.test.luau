@@ -842,5 +842,10 @@ do
 	check("신용·이해관계 없는 제3국에는 협정/관세/선전포고 없음", next(noPartner.nations.marketResponses) == nil
 		and not noPartner.nations.states[ar].pacts[bp] and not noPartner.nations.states[ar].war)
 end
+-- Keep the same native economy gate; the isolated fixture bounds test inference.
+require("./alternate_history_runtime")(Eco :: any, check)
+check("가상 사건 기본 12종 정의 검수", require("./alternate_history_events.test") > 0)
+check("가상 사건 현장 12종 정의 검수", require("./alternate_history_field_events.test") > 0)
+
 print(string.format("economy: %d passed, %d failed", passed, failed))
 if failed > 0 then error("economy tests failed") end

@@ -17,9 +17,18 @@ local Chains = require(script.Parent.ProductionChains)
 local Regions = require(script.Parent.Regions)
 local Nations = require(script.Parent.Nations)
 local StartingInfrastructure = require(script.Parent.StartingInfrastructure)
+local AlternateHistory = require(script.Parent.AlternateHistory)
+local BaseEvents = require(script.Parent.AlternateHistoryEvents)
+local FieldEvents = require(script.Parent.AlternateHistoryFieldEvents)
+local AlternateHistoryEvents: {AlternateHistory.Definition} = table.clone(BaseEvents) :: any
+for _, def in ipairs(FieldEvents :: any) do table.insert(AlternateHistoryEvents, def) end
 
 local E = {}
 E.Nations = Nations -- 서버가 국가 요약을 부를 때 쓴다
+
+local function historySources(): AlternateHistory.Sources
+	return { worldExpoView = (E :: any).worldExpoView, infrastructureBottlenecks = (E :: any).infrastructureBottlenecks }
+end
 
 E.START_YEAR_HINT = 1650
 E.TECH_FIELDS = { "agri", "craft", "commerce", "sea", "medicine", "gov" }
@@ -824,6 +833,8 @@ function E.step(w)
 			end
 		end
 	end
+	-- 날짜가 아니라 실제 재고·시설·정세로 도시 사건을 연다. 기존 역사 사건과 별도다.
+	AlternateHistory.step(w, AlternateHistoryEvents, historySources())
 	-- 30일마다 국가 지도자·정치·외교를 갱신한다 (판단과 기록만, 경제 수치 불변)
 	Nations.step(w)
 end
@@ -944,6 +955,7 @@ end
 function E.snapshot(w)
 	local snap = {
 		schema = E.WORLD_SCHEMA, seed = w.seed, day = w.day, startYear = w.startYear,
+		alternateHistory = AlternateHistory.snapshot(w, AlternateHistoryEvents),
 		cycle = w.cycle, shocks = w.shocks, fired = w.fired, towns = {},
 		nations = Nations.snapshot(w.nations),
 	}
@@ -958,7 +970,8 @@ function E.snapshot(w)
 	return snap
 end
 
-function E.restoreWorld(snap)
+-- DataStore의 비정형 입력은 여기서 검사하고 게임 상태로 복원한다.
+function E.restoreWorld(snap: any)
 	if type(snap) ~= "table" or snap.schema ~= E.WORLD_SCHEMA or not worldNumber(snap.day)
 		or not worldNumber(snap.seed) or not worldNumber(snap.startYear) or type(snap.towns) ~= "table" then
 		return nil
@@ -991,6 +1004,8 @@ function E.restoreWorld(snap)
 		Nations.seedTradeCharts(w, snap.towns)
 	end
 	if w.nations then w.nations.day = w.day end
+	-- 옛 스냅샷에는 이 항목이 없다. 기존 fired/저장 키는 그대로 유지한다.
+	w.alternateHistory = AlternateHistory.restore(w, snap.alternateHistory, AlternateHistoryEvents)
 	if type(snap.shocks) == "table" then
 		w.shocks = {}
 		for i, shock in ipairs(snap.shocks) do
@@ -1009,8 +1024,16 @@ function E.restoreWorld(snap)
 			for _, field in ipairs(WORLD_MAPS) do
 				local data = row[field]
 				if type(data) == "table" then
-					for key in pairs(t[field]) do
-						if worldNumber(data[key]) then t[field][key] = data[key] end
+					if field == "dem" or field == "out" then
+						-- 첫 경제일 전에는 이 두 맵이 비어 있다. 저장된 실수요·생산을
+						-- 허용 상품만 복원해야 당일 판매 원장 재생 결과가 일관된다.
+						for _, good in ipairs(t.goods) do
+							if worldNumber(data[good]) and data[good] >= 0 then t[field][good] = data[good] end
+						end
+					else
+						for key in pairs(t[field]) do
+							if worldNumber(data[key]) then t[field][key] = data[key] end
+						end
 					end
 				end
 			end
@@ -1039,6 +1062,14 @@ end
 
 
 -- ───────── 조회 ─────────
+function E.alternateHistoryView(w: any, portId: string): {AlternateHistory.NewsRow}
+	return AlternateHistory.view(w, AlternateHistoryEvents, portId)
+end
+
+function E.alternateHistorySupply(w: any, portId: string, goodId: string): {string}?
+	return AlternateHistory.afterSupply(w, AlternateHistoryEvents, portId, goodId, historySources())
+end
+
 -- 마을 NPC 직업 인원 (인구 → 직업별 명수)
 function E.jobs(t)
 	local sh = jobShares(t.stage, t)
