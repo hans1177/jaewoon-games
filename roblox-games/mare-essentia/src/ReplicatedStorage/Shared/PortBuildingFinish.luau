@@ -587,7 +587,7 @@ function BuildingFinish.create(C, Material)
 		-- Match the existing registered source and exact normalized node (including numbered copies).
 		-- Never infer roof color for the palace's unrelated geometry or an unverified replacement.
 		local exactPalaceRoof = kind == "Town" and asset == "london_palace" and registeredAssetId == 92453315683909
-			and londonPalaceRoofNodes[normalName(p.Name):gsub("_node$", ""):gsub("_%d+$", "")] == true
+			and londonPalaceRoofNodes[normalName(p.Name):gsub("_%d+$", ""):gsub("_node$", ""):gsub("_%d+$", "")] == true
 		if exactPalaceRoof then
 			if not neutral(p.Color) then return false end -- leave intact authored color and material untouched.
 			role, original, exact = "roof", londonPalaceSlate, true
