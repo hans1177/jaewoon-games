@@ -13,7 +13,7 @@ function P.using(rt)
 	local BRASS=Color3.fromRGB(153,111,62)
 	local MUTED=Color3.fromRGB(114,139,133)
 	local STATUS={{"active","진행 중"},{"available","새로 열림"},{"clue","단서"},{"done","완료"}}
-	local GROUPS={{false,"모든 이야기"},{"main","본편"},{"battle","배틀"},{"companion","동료"},{"research","연구"},{"history","역사"},{"legend","전설"},{"explore","탐험"}}
+	local GROUPS={{false,"모든 이야기"},{"main","본편"},{"battle","전투"},{"trade","교역"},{"guide","길잡이"},{"quest","의뢰"},{"companion","동료"},{"research","연구"},{"history","역사"},{"legend","전설"},{"explore","탐험"}}
 	local AREAS={{false,"모든 대륙"},{"europe","유럽"},{"east_asia","동아시아"},{"new_world","신대륙"},{"middle_east","중동"},
 		{"southeast_asia","남·동남아"},{"africa","아프리카"},{"pacific","오세아니아"},{"shared","공통 해역"}}
 	local function block(parent,name,position,size,color)
@@ -463,7 +463,7 @@ function P.using(rt)
 			end
 			-- Opening a known existing path only changes this window's reading state, never an action remote.
 			if selectedVisible and openExisting then
-				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
+				rightButton("ReadExactExistingStoryPath",if row.openKind=="journal" then "의뢰 상세 보기" else "이야기 경로 보기",function() openExisting(row,chosen) end)
 			end
 		end
 		local wasWide

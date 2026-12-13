@@ -1100,6 +1100,10 @@ function Window.mount(root: any, ctx: any)
 	local pane = block(shell, "CardAcquisitionBody", UDim2.fromOffset(8, 105), UDim2.new(1, -16, 1, -112), BACK)
 	local draw
 	local function readExistingPath(row, selected)
+		if row.openKind=="journal" then
+			if ctx.onJournal then ctx.onJournal(row.journalSection,selected.questId) end
+			return
+		end
 		-- This changes only the current reading view. No navigation, acceptance or advance is performed.
 		journal, page, targetQuest = false, 1, nil
 		ctx.initialNode, ctx.initialQuest,ctx.initialEvent = selected.index,selected.questId,nil
