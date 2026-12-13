@@ -3762,17 +3762,25 @@ test('Mare first-click QA verifies actual selection screen and never confirms de
 });
 
 // [실행 환경 복구] 동일 소스 최초 시간 초과·시작 실패만 기존 회차로 재시도한다.
-test('Studio watchdog retries only the latest exact first infrastructure failure',()=>{
+test('Studio watchdog advances independent checks without rerunning a failed or busy session',()=>{
   const workflow=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
-  const begin=workflow.indexOf('retry_run=$(printf');
-  const end=workflow.indexOf('            checked=',begin);
+  const begin=workflow.indexOf('if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then');
+  const end=workflow.indexOf('elif [ "$pending" -ge 1 ]; then',begin);
   assert.ok(begin>=0&&end>begin);
   const section=workflow.slice(begin,end);
-  for(const token of ['.head_sha == $head','.head_branch == "main"','.event == "workflow_dispatch"','("Devloop Studio Capture · " + $game + " · " + $head)','sort_by(.id) | last','.status == "completed"','.run_attempt == 1','.conclusion == "timed_out" or .conclusion == "startup_failure"','gh run rerun "$retry_run" --failed','STUDIO_WATCHDOG_SKIP=MAIN_CHANGED'])assert.ok(section.includes(token),token);
-  assert.ok(!section.includes('.conclusion == "failure"'));
-  assert.ok(!section.includes('.conclusion == "cancelled"'));
-  assert.ok(workflow.indexOf('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY')<begin);
-  assert.ok(section.indexOf('current_head=')<section.indexOf('gh run rerun'));
+  assert.ok(section.includes('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY'));
+  assert.ok(section.includes('head_sha=$head&per_page=100'));
+  assert.ok(section.includes('select(.status == "completed" and .head_branch == "main" and .event == "workflow_dispatch")'));
+  assert.ok(section.includes('STUDIO_WATCHDOG_ROTATION_CURSOR'));
+  assert.ok(!section.includes('select(.conclusion'));
+  assert.ok(!workflow.includes('gh run rerun'));
+  assert.ok(workflow.indexOf('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY')<workflow.indexOf('STUDIO_WATCHDOG_ROTATION_CURSOR'));
+  const next=workflow.indexOf('STUDIO_WATCHDOG_ROTATION_NEXT');
+  const dispatch=workflow.indexOf('gh workflow run devloop-studio.yml');
+  const rotation=workflow.slice(next,dispatch);
+  assert.ok(next>=0&&dispatch>next);
+  assert.ok(rotation.includes('STUDIO_WATCHDOG_SKIP=MAIN_CHANGED'));
+  assert.ok(rotation.includes('STUDIO_SHARED_QUEUE_RETAINED'));
 });
 
 test('Studio queue recognizes exact script-qualified ordinary captures without matching candidate or batch titles',()=>{
@@ -3786,7 +3794,9 @@ test('Studio queue recognizes exact script-qualified ordinary captures without m
   if(result.error?.code==='ENOENT')return;
   assert.equal(result.status,0,result.stderr);
   assert.deepEqual(JSON.parse(result.stdout),titles.slice(0,3));
-  assert.equal(source.split('as $prefix |').length-1,3);
+  const selectors=[...source.matchAll(/\("Devloop Studio Capture · " \+ \$game \+ " · " \+ \.head_sha\) as \$prefix \|\s+\(\.display_title \/\/ ""\) as \$title \|\s+select\(\$title == \$prefix[^\n]+\)/g)];
+  assert.ok(selectors.length>=2,'stale and pending queues both qualify exact titles');
+  for(const match of selectors)assert.equal(match[0],predicate[0]);
   assert.ok(source.includes('index($0,title " · ") == 1'));
 });
 
@@ -3804,7 +3814,8 @@ test('Studio Auto QA dispatches only Mare and cancels older Forest-only captures
   assert.ok(workflow.includes('default: mare-essentia'));
   // 현재 버전 중복 요청 및 구버전 대기 작업 보호를 함께 검증한다.
   assert.ok(workflow.includes('select(.head_sha == $head or .status != "in_progress")'));
-  assert.ok(workflow.includes('select(.head_sha == $head and .head_branch == "main" and .event == "workflow_dispatch")'));
+  assert.ok(workflow.includes('select(.head_branch == "main" and .event == "workflow_dispatch")'));
+  assert.ok(workflow.includes('runs?head_sha=$head&per_page=100'));
   assert.ok(workflow.includes('STUDIO_STALE_QUEUED_CANCEL_REQUESTED='));
   // 오래된 게임 소스만으로는 대기 순서를 잃지 않는다. 실행기 버전 확인 실패도 보존한다.
   const replacement=workflow.slice(workflow.indexOf('current_capture_blob='),workflow.indexOf('done <<< "$stale_mare"'));
@@ -3884,7 +3895,7 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   const gen=fs.readFileSync('tools/gen-qa-click-scripts.py','utf8');
   const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
   assert.ok(gen.includes('("mare-cardbattle", "mare-voyage", "mare-battle")'));
-  assert.equal(steps.length,1302);
+  assert.equal(steps.length,1304);
   assert.equal(steps.filter(step=>step.code?.includes('NPC_ROUTE_AUDIT_PASS checked=')).length,1);
   const slowIntro=steps.filter(step=>step.code?.includes('FIELD_QA_INTRO_MODAL_NOT_FINISHED'));
   assert.equal(slowIntro.length,1);
@@ -3899,7 +3910,7 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   assert.deepEqual(steps.filter(step=>step.timeoutMs!==undefined).map(step=>step.timeoutMs).sort((a,b)=>a-b),[65000,85000,85000,90000]);
   // 실제 화면 입력의 추가·누락·순서 변경을 모두 검증한다.
   assert.deepEqual(steps.filter(step=>step.type==='click_from_luau').map(step=>step.label),[
-    'title01','titleNationNext','title02','titleOriginNext','title03',
+    'titleNationNext','title02','titleOriginNext','title03','qa_confirm_intro_reward',
     'qa_tab_trade_to_harbor','qa_tab_route_to_map','qa_close_full_sailing_chart',
     'qa_tab_status_to_tech','qa_tab_status_to_crew','yard_compare_tab','yard_book_close',
     'card_practice_menu_open','card_practice_exit','field_entry'
@@ -4054,7 +4065,10 @@ test('Mare exploration quests cover ten routes and fifty real site card goals',(
   assert.ok(block.includes('after = prev')&&block.includes('difficulty = stage')&&block.includes('kind = "discover_card"'));
   // 지역 의뢰는 지정 항구로 제한하고 장별 의뢰는 별도 진행 조건을 보존한다.
   assert.ok(service.includes('if quest.exploreSite and not quest.chapter and quest.portId ~= state.portId then return false, "지정 항구에서 의뢰를 확인해 주세요" end'));
-  assert.ok(service.includes('if quest.chapter and quest.portId and state.portId ~= quest.portId then return 0 end'));
+  // Progress can be displayed from anywhere; the actual action and reward remain port-scoped.
+  const entry=service.slice(service.indexOf('local function readyForAction('),service.indexOf('local function readyForAction(')+2400);
+  assert.match(entry,/if quest\.portId and quest\.portId~=state\.portId then[\s\S]*?if not \(mode=="card-voyage" and state\.quests\.active\[quest\.id\]\) then[\s\S]*?return false,/);
+  assert.ok(service.includes('if quest.portId and quest.portId~=state.portId and not quest.cardAcquisitionRegion and (quest.kind=="deliver" or quest.exploreSite) then'));
   assert.ok(view.includes('fieldQuest = fieldQuest')&&view.includes('view.quests.fieldRoutes = {}'));
   assert.ok(client.includes('현장 의뢰: ')&&client.includes('세계 탐험 · %d대 항로')&&client.includes('view.quests.routeCount or 10')&&view.includes('for _ in routeIds do view.quests.routeCount += 1 end'));
 });
@@ -4097,11 +4111,11 @@ test('Mare solo field enemies have grounded speed responsive R15 locomotion',()=
   assert.ok(motion.includes('local side = math.clamp(strafe or 0')&&motion.includes('local heel = math.cos('));
   assert.ok(motion.includes('bend("FootL", 0.24 * slip')&&motion.includes('bend("FootR", -0.18 * slip'),
     'dodges must plant a foot and recover stance');
-  assert.ok(motion.includes('실제 타격 발동작')&&motion.includes('bend("ShinL", -0.24 * step'),
+  assert.ok(motion.includes('실제 타격 발동작')&&motion.includes('bend("Shin" .. lead, -0.24 * step * weight - 0.13 * landed * weight')&&motion.includes('local lead, back = if rightLead then "R" else "L", if rightLead then "L" else "R"'),
     'melee attacks must include leg load and landing');
   assert.ok(motion.includes('bend("Spine", 0, -lag * 0.16'),
     'turns must follow through hips and torso');
-  assert.ok(field.includes('e.attackStep = lunge.Magnitude') &&
+  assert.ok(field.includes('e.attackStep = math.clamp(delta.Magnitude / math.max(enemyDt * e.ac.def.speed * 1.8, 0.01) * 0.275, 0, 0.275)') && field.includes('local floor = FieldScene.enemyDriveGround(e, char, groundRay, ORIGIN, half, pv, delta)') &&
     field.includes('e.attackStep)') &&
     motion.includes('attackAdvance: number?') &&
     motion.includes('local advance = math.clamp((attackAdvance or 0) * 2'),
@@ -4166,7 +4180,7 @@ test('Mare enemy weapon motion transition and foot contact are continuous',()=>{
     'attack end and recovery start must share follow-through');
   assert.ok(motion.includes('local rangedGrip = weaponMotion == "BOW"')&&
     motion.includes('local landed = release * release * (3 - 2 * release)')&&
-    motion.includes('bend("ShinL", -0.13 * land * weight'),
+    motion.includes('bend("Shin" .. lead, -0.13 * land * weight')&&motion.includes('bend("Foot" .. lead, 0.16 * land * weight')&&motion.includes('bend("Foot" .. back, -0.07 * land * weight'),
     'melee, ranged, enemy and companion foot plant must persist through recovery');
   assert.ok(motion.includes('h.sideEffort = (h.sideEffort or side)')&&
     motion.includes('local inertia = if axe or blunt then 1'),
@@ -4279,13 +4293,16 @@ test('Mare two-button HUD, owner-only five-hit automatic heavy and seven profess
   const mobileUI=fs.readFileSync(base+'MobileUI.luau','utf8');
   const attackSize=Number(mobileUI.match(/\bAttackCompact\s*=\s*(\d+)/)?.[1]);
   const dodgeSize=Number(mobileUI.match(/\bDodgeCompact\s*=\s*(\d+)/)?.[1]);
-  const attackY=Number(scene.match(/1,\s*if compactTouch then (-\d+) elseif visualMobile/)?.[1]);
-  const dodgeY=Number(scene.match(/if compactTouch then UDim2\.new\(1, -\d+, 1, (-\d+)\)\s+elseif visualMobile/)?.[1]);
+  const arcStart=scene.indexOf('function FieldScene.rightActionArc(');
+  const arcEnd=scene.indexOf('function FieldScene.shortNoticeLayout(',arcStart);
+  assert.ok(arcStart>=0&&arcEnd>arcStart);
+  const arc=scene.slice(arcStart,arcEnd);
   assert.ok(scene.includes('workspace.CurrentCamera.ViewportSize.X < 520')&&
     scene.includes('workspace.CurrentCamera.ViewportSize.X <= workspace.CurrentCamera.ViewportSize.Y')&&
-    scene.includes('UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal')&&
-    scene.includes('UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal')&&
-    scene.includes('else UDim2.new(1, attackBtn.Position.X.Offset - 146, 1, attackBtn.Position.Y.Offset - 66)')&&
+    scene.includes('UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 60 else MobileUI.AttackNormal)')&&
+    arc.includes('if compactTouch then MobileUI.DodgeCompact elseif visualMobile then (if short then 52 else MobileUI.DodgeNormal)')&&
+    scene.includes('pl.actionArc = FieldScene.rightActionArc(workspace.CurrentCamera.ViewportSize, attackBtn.Position, attackBtn.Size.X.Offset, visualMobile, compactTouch)')&&
+    scene.includes('pl.actionArc.dodge.size, pl.actionArc.dodge.position')&&
     scene.includes('combatBtns.dodge = { btn = b, label = "회피" }'),
     'combat HUD must preserve portrait/landscape routing and use shared button sizes');
   assert.ok(attackSize>=44&&dodgeSize>=44,'portrait attack and dodge must each retain a 44px touch target');
@@ -4303,8 +4320,11 @@ test('Mare two-button HUD, owner-only five-hit automatic heavy and seven profess
     assert.ok(Number(mobileUI.match(new RegExp('\\b'+key+'\\s*=\\s*(\\d+)'))?.[1])>=44,
       'mobile combat control must retain at least 44px: '+key);
   }
-  assert.ok(attackY>dodgeY&&attackY-dodgeY>(attackSize+dodgeSize)/2,
-    'portrait dodge must sit above attack with a positive gap between touch targets');
+  assert.ok(arc.includes('local hitRadius = (attackSize + 20) * 0.5')&&
+    arc.includes('local yDodge = -math.ceil(hitRadius + dodge * 0.5 + 8)')&&
+    arc.includes('dodge = slot(dodge, xDodge, yDodge)'));
+  const dodgeGap=Math.ceil((attackSize+20)*0.5+dodgeSize*0.5+8)-(attackSize+dodgeSize)/2;
+  assert.ok(dodgeGap>=8,'portrait dodge must sit above attack with a positive gap between touch targets');
   assert.ok(scene.includes('button.Name == "FieldAttack" or button.Name == "FieldDodge"')&&
     scene.includes('attackCaption.Name = "FieldAttackCaption"')&&
     scene.includes('dodgeCaption.Name = "FieldDodgeCaption"')&&
@@ -4321,11 +4341,11 @@ test('Mare two-button HUD, owner-only five-hit automatic heavy and seven profess
     'mobile combat controls must use owner-approved attack/dodge/swap original artwork without changing combat authority');
   assert.ok(scene.includes('comboLabel.Font = Enum.Font.Bangers')&&
     scene.includes('comboLabel.TextStrokeColor3 = Color3.fromRGB(22, 22, 37)')&&
-    scene.includes('elseif milestone then (if visualMobile then 40 else 52)')&&
-    scene.includes('else (if visualMobile then 32 else 44)')&&
+    scene.includes('elseif milestone then (if visualMobile then 63 else 76)')&&
+    scene.includes('else (if visualMobile then 51 else 60)')&&
     scene.includes('comboLabel.TextSize = targetSize')&&
-    scene.includes('comboLabel.Rotation = 0')&&scene.includes('comboPopScale.Scale = if milestone then 1.20 else 1.13')&&
-    scene.includes('comboInfo.Font = Enum.Font.GothamBlack')&&
+    scene.includes('local targetSize = math.min(size, math.max(12, math.floor(viewport.X * 0.80 / math.max(1, utf8.len(text) or #text))))')&&scene.includes('comboPopScale.Scale = if milestone then 1.20 else 1.13')&&
+    scene.includes('comboLabel.TextTransparency, comboLabel.TextStrokeTransparency = 0, 0.15')&&
     scene.includes('초당 %.1f타'),
     'large high-contrast combo lettering and speed HUD must preserve real hit-count logic');
   assert.ok(!scene.includes('local comboGaugeCorner =')&&!scene.includes('local comboFillCorner =')&&
@@ -4394,7 +4414,7 @@ test('Mare nine weapon families have distinct authored normal and skill R15 game
   assert.ok(field.includes('local party = if type(opts.allies) == "table" then opts.allies else {}')
     && field.includes('status:SetAttribute("CompanionId", member.id)')
     && field.includes('status:SetAttribute("CombatEnabled", false)')
-    && field.includes('FieldAllyPortrait')&&field.includes('local companionRows: { any } = {}')
+    && field.includes('FieldAllyPortrait')&&field.includes('local companionRows: { any } = if type(opts.allies) == "table" then opts.allies else {}')
     && !field.includes('a.nextSkill')&&!field.includes('a.skillCd[sid]')&&!field.includes('castEffect(sid, a.name')&&!field.includes('activeHealers'),
     'party IDs and portraits are preserved but party combat and healing must stay disabled');
   assert.ok(field.includes('not fieldStreakResult.credited[creditedSeq]')
@@ -4566,7 +4586,8 @@ test('Mare official Studio QA records complete registered media, model loading a
   assert.ok(qa.includes('string.find(key, "Materials/", 1, true)'));
   assert.ok(qa.includes('string.find(it.key, ".Materials/", 1, true)'));
   assert.ok(script.includes('Goods|Menu|Portraits|CardArt|Materials'),'client media audit must include registered materials');
-  const originals=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets/APPROVED_IMAGES.json','utf8')).approved;
+  const approvalDocument=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets/APPROVED_IMAGES.json','utf8'));
+  const originals=approvalDocument.approved;
   const cardKeys=Object.keys(registered).filter(key=>key.startsWith('CardArt/'));
   assert.ok(cardKeys.length>=17,'Mare approved discovery/event illustrations must be registered');
   for(const [key,row] of Object.entries(registered)){
@@ -4576,7 +4597,40 @@ test('Mare official Studio QA records complete registered media, model loading a
     if(kind==='CardArt'){
       assert.equal(row.usePermissionGranted,true,'CardArt usage permission missing: '+key);
       const actualSha=crypto.createHash('sha256').update(fs.readFileSync(row.source)).digest('hex');
-      assert.equal(actualSha,originals[key],'CardArt original differs from approved SHA256: '+key);
+      if(originals[key]!==undefined){
+        assert.equal(actualSha,originals[key],'CardArt original differs from approved SHA256: '+key);
+      }else{
+        // The independent reviewed-source lane deliberately leaves the shared approval map unchanged.
+        // Require the exact canonical pending review, on-main receipt and both actual PNG byte hashes.
+        const candidate=approvalDocument.dropboxPending?.[key];
+        const review=candidate?.review;
+        const name=key.slice('CardArt/'.length);
+        assert.match(name,/^(?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9])$/);
+        assert.ok(review,'missing canonical review: '+key);
+        assert.equal(review.sourceFile,'assets/cardart/src/'+name+'-original.png');
+        assert.equal(review.sourceType,'IMAGE_GENERATION_MODEL');
+        assert.equal(review.reviewer,'VIBE_AGENT_VISUAL_REVIEW');
+        assert.equal(review.license,'PROJECT_ORIGINAL_ART');
+        assert.match(review.reviewedAt,/^\d{4}-\d{2}-\d{2}$/);
+        for(const check of ['subjectMatch','historicalContext','houseStyle','singleFinishedScene','noPartsOrSprites','robloxSafety','commercialRights'])
+          assert.equal(review[check],true,key+':'+check);
+        assert.match(review.sourceSha256,/^[a-f0-9]{64}$/);
+        const source='roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/'+name+'/'+review.sourceSha256+'.png';
+        const receipt=JSON.parse(fs.readFileSync(source+'.review.json','utf8'));
+        assert.deepEqual(receipt,{card:key,bytes:candidate.bytes,width:candidate.width,height:candidate.height,review});
+        const bytes=fs.readFileSync(source);
+        assert.equal(bytes.length,candidate.bytes,key);
+        assert.ok(bytes.length>=50000&&bytes.length<=20*1024*1024,key);
+        assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a',key);
+        assert.equal(bytes.toString('ascii',12,16),'IHDR',key);
+        assert.ok(bytes[24]===8&&[2,6].includes(bytes[25]),key);
+        assert.equal(bytes.readUInt32BE(16),candidate.width,key);
+        assert.equal(bytes.readUInt32BE(20),candidate.height,key);
+        assert.ok(candidate.width>=1049&&candidate.height>=1499&&candidate.width<=4096&&candidate.height<=4096&&Math.abs(candidate.width*10-candidate.height*7)<=candidate.height*0.05,key);
+        assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),review.sourceSha256,key);
+        assert.equal(actualSha,review.sourceSha256,'registered original differs from exact reviewed source: '+key);
+        assert.equal(row.sourceSha256,review.sourceSha256,'registry source identity mismatch: '+key);
+      }
     }
   }
   for(const [key,row] of Object.entries(registered)){
@@ -4721,15 +4775,14 @@ test('Mare server media timeout requires full official Client image and sound Is
   // [도감 이미지 실증] 모델에서 제외된 CardArt도 동일한 공식 Client IsLoaded 감사로 검증한다.
   assert.ok(script.includes('Goods|Menu|Portraits|CardArt'),'CardArt must receive the same real Client image proof');
   const registry=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets-registered.json','utf8')).assets;
-  const originals=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets/APPROVED_IMAGES.json','utf8')).approved;
+  // Exact approved/reviewed original byte identity is already checked by the registered-media test above.
   const cards=Object.entries(registry).filter(([key])=>key.startsWith('CardArt/'));
   assert.ok(cards.length>=19,'registered discovery/event images required');
   for(const [key,asset] of cards){
     assert.equal(asset.assetType,'Image','CardArt must be a Roblox image: '+key);
     assert.equal(asset.usePermissionGranted,true,'CardArt requires verified usage grant: '+key);
     assert.match(String(asset.assetId),/^[1-9][0-9]*$/);
-    const actualSha=crypto.createHash('sha256').update(fs.readFileSync(asset.source)).digest('hex');
-    assert.equal(actualSha,originals[key],'CardArt must match the approved source: '+key);
+    assert.match(String(asset.sourceSha256),/^[a-f0-9]{64}$/,'CardArt source identity is required: '+key);
   }
   // [원본 계약] 이미지 전 종류는 승인·등록·사용권한을 확인하고, 음원도 기존 AudioIds 전체를 검사한다.
   assert.match(script,/const failed=media\.failedMedia/);
@@ -4783,7 +4836,13 @@ test('Mare goods/menu asset replacement requires verified Image uploads with ato
   assert.match(uploader,/MARE_SHARED_VFX_RECEIPT_INVALID/);
   assert.match(uploader,/receipt\.importedSourceHash !== sourceSha256/);
   assert.match(uploader,/MARE_SHARED_VFX_PERMISSION_PENDING/);
-  assert.ok(uploader.includes("|| /^Menu\\/vfx_(?:smoke|light)$/.test(k)) || v.usePermissionGranted === true"));
+  const liveRegistryFilter=uploader.match(/const lines = Object\.entries\(registry\.assets\)\.filter\(\(\[k, v\]\) =>\s*([\s\S]*?)\n\)\.sort\(\)\.map/);
+  assert.ok(liveRegistryFilter,'actual runtime asset table filter');
+  const permit=new Function('k','v','portAssetNames','return ('+liveRegistryFilter[1]+')');
+  for(const key of ['Menu/vfx_smoke','Menu/vfx_light']){
+    assert.equal(permit(key,{usePermissionGranted:false},new Set()),false,key);
+    assert.equal(permit(key,{usePermissionGranted:true},new Set()),true,key);
+  }
   assert.match(uploader,/current\?\.usePermissionGranted !== true/);
   assert.match(uploader,/expectedType === 'Model' && current\.sourceSha256 === previous\.sourceSha256/);
   assert.match(uploader,/if \(failures\.length && previousTypeAssets\.size\)/);
@@ -4868,8 +4927,9 @@ test('Mare 36 designed ships have source-verified registered models and seven-co
     assert.ok(audit.code.includes('ship:GetAttribute("MareShipV5Model")==expected'));
     // 실제 적응 품질 단계와 반대 단계의 원본까지 검증한다.
     assert.ok(audit.code.includes('local tier=Pose.visualTier()'));
-    assert.ok(audit.code.includes('local expected=if tier<=2 then mobile else full'));
+    assert.match(audit.code,/local expected=if tier<=2 then mobile else \(ships\.silhouetteModelName\(bp\.id,ids,naval,false\) or full\)/);
     assert.ok(audit.code.includes('local otherTier=if tier<=2 then 3 else 2'));
+    assert.match(audit.code,/local otherName=if otherTier<=2 then mobile else \(ships\.silhouetteModelName\(bp\.id,ids,naval,false\) or full\)/);
     assert.ok(audit.code.includes('PS.makeShip(folder,bp.id,pos,nil,otherTier,true)'));
     assert.ok(audit.code.includes('other:GetAttribute("MareShipV5Model")==otherName'));
     assert.ok(audit.code.includes('SHIP_EXACT_VARIANT_LENGTH:'));
@@ -5484,7 +5544,9 @@ test('Studio watchdog rotates existing independent checks without treating prior
   assert.ok(workflow.includes('qa-log/STOP'));
   assert.ok(workflow.includes('STUDIO_WATCHDOG_CURSOR_RESTORED'));
   assert.ok(workflow.indexOf('STUDIO_WATCHDOG_DISPATCHED_NEXT=$(((')>workflow.indexOf('gh workflow run devloop-studio.yml'));
-  assert.ok(workflow.includes('mare-essentia/docs/**'));
+  assert.ok(workflow.includes('roblox-games/mare-essentia/src/**'));
+  assert.ok(workflow.includes('roblox-games/mare-essentia/tools/devloop/studio-scripts/*.json'));
+  assert.ok(!workflow.includes('mare-essentia/docs/**'),'documentation-only changes must not enqueue runtime captures');
   assert.ok(workflow.includes('GUIDE) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-nextstep-top.json'));
   assert.ok(workflow.indexOf('STUDIO_WATCHDOG_ROTATION_NEXT')<workflow.indexOf('gh workflow run devloop-studio.yml'));
 });
@@ -5580,6 +5642,36 @@ test('Mare independent per-port data assertions continue without additional scre
   assert.ok(assertions>=724);
   assert.ok(script.includes('report.errors.push('));
   assert.ok(script.includes('if(collectAndContinue&&(independentRuntime||reviewedMenuDiagnostic||recoverableMotion||fieldControllerReleased))'));
+});
+
+test('Mare spawned resident and town observation failures retain evidence and continue independent captures',()=>{
+  const script=fs.readFileSync('tools/company-development-roblox-studio-local-play.mjs','utf8');
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decide=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return collectAndContinue;');
+  const base='roblox-games/mare-essentia/tools/devloop/studio-scripts/';
+  for(const [file,anchor,markers] of [
+    ['mare-resident-life.json','NPC_GROUND_MOVEMENT_EVIDENCE_MISSING',['NPC_GROUND_MOVEMENT_EVIDENCE_MISSING','NPC_GAIT_STALL','NPC_FOOT_CONTACT_ERROR']],
+    ['mare-town.json','TOWN_LIVE_SPACING_PASS',['TOWN_ECONOMY_LOT_OVERLAP','TOWN_NPC_BELOW_GROUND','TOWN_CENTRAL_PLAZA_PART']],
+    ['mare-qa-click.json','QA_MENU_ICONS_VISIBLE_FOR_CAPTURE',['DOCK_BUTTON_COUNT','DOCK_LAYOUT_INVALID']]
+  ]){
+    const steps=JSON.parse(fs.readFileSync(base+file,'utf8'));
+    const i=steps.findIndex(row=>row.code?.includes(anchor));
+    assert.ok(i>=0,anchor);
+    const row=steps[i];
+    for(const marker of markers){
+      const message='AssistantCommand:78: '+marker;
+      assert.equal(decide(message,steps,i,row,true,false,true),true,marker);
+      assert.equal(decide(message+' MCP timeout: tools/call',steps,i,row,true,false,true),false);
+      assert.equal(decide(message,steps,i,{...row,code:row.code+'\nworkspace:Destroy()'},true,false,true),false);
+      assert.equal(decide(message,steps,i,row,false,false,true),false);
+    }
+    if(file==='mare-resident-life.json')assert.equal(decide('AssistantCommand:78: NPC_GROUND_SCENE_CHANGED',steps,i,row,true,false,true),false);
+    if(file==='mare-town.json')assert.equal(decide('AssistantCommand:78: TOWN_SCENE_MISSING',steps,i,row,true,false,true),false);
+    if(file==='mare-qa-click.json'){
+      const broken=steps.slice();broken[i+3]={type:'wait',ms:1};
+      assert.equal(decide('AssistantCommand:78: DOCK_BUTTON_COUNT',broken,i,row,true,false,true),false);
+    }
+  }
 });
 
 test('Studio live progress reuses one owner-thread bot comment without exporting raw logs or granting QA pass',async()=>{

@@ -7,6 +7,7 @@ import {spawn,spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 import {ownerDevelopmentHeld} from './vibe2-queue-control.mjs';
 import {validateRobloxMultiplayerSourceContract} from './company-development-roblox-runtime-foundation.mjs';
+import {planPortErrorOnly,readPortProbe,reviewedPortLocalFailure,claimPortFailureImage,summarizePortDiagnostic} from './company-studio-port-error-only.mjs';
 
 const clean=v=>String(v??'').trim();
 const bool=v=>String(v??'').toLowerCase()==='true';
@@ -2980,7 +2981,9 @@ async function stopStudioQaVideo(client,studioId,session,outDir,sourceRevision){
   }finally{fs.rmSync(temp,{force:true});if(session.recorder)fs.rmSync(session.input,{force:true});}
 }
 
-export async function runStudioScript({mcpCommand='',expectedStudioName='',outDir='',steps=[],sourceRevision=''}={}){
+export async function runStudioScript({mcpCommand='',expectedStudioName='',outDir='',steps=[],sourceRevision='',portErrorOnly=false}={}){
+  const portPlan=planPortErrorOnly(steps,portErrorOnly);
+  const portObservations=new Map(),portFailureImages=new Set(),blockedOutfitPages=new Set();
   // [메인] 대기 중인 공식 MCP 요청을 조기에 실패로 기록해 기존 Studio 세션 재시도를 허용한다.
   const client=new McpStdioClient({...mcpCommandArgs(mcpCommand),timeoutMs:45000});
   fs.mkdirSync(outDir,{recursive:true});
@@ -3021,7 +3024,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     }
   };
   let studioId='',started=false,videoSession=null;
-  const videoEnabled=!motionExport&&studioQaVideoPolicy();
+  const videoEnabled=!portPlan&&!motionExport&&studioQaVideoPolicy();
   const liveEnabled=studioLiveProgressEnabled(process.env,report.sourceRevision);
   const liveMemo={id:0};
   const liveState={phase:'CONNECTING',step:0,type:'',lastProgress:Date.now()};
@@ -3037,6 +3040,29 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     const t=client.tool('execute_luau');
     const r=await client.call('execute_luau',executeLuauArgs(t.inputSchema||{},studioId,code,ctx));
     return flattenText(r,[]).join('\n');
+  };
+  const savePortProgress=()=>{
+    if(!portPlan)return;
+    report.portDiagnostic=summarizePortDiagnostic(portPlan,portObservations,report.summary.abortedEarly,report.consoleCapture);
+    fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
+  };
+  const recordPortImage=async(n,probe,row)=>{
+    if(!claimPortFailureImage(portFailureImages,probe))return;
+    const timeout=client.timeoutMs;
+    client.timeoutMs=Math.min(timeout,5000);
+    try{
+      const tool=client.tool('screen_capture');
+      const args={};setStudioId(args,tool.inputSchema||{},studioId);
+      const response=await client.call('screen_capture',fillRequired(args,tool.inputSchema||{}));
+      const name='port_error_'+n;
+      const images=collectImages(response,[],outDir,name);
+      if(!images.length)throw Error('PORT_DIAG_FAILURE_IMAGE_MISSING');
+      row.screenshotFiles=images.map(img=>path.basename(img.path));
+      report.log.push({step:n,capture:name,files:images.length,failureEvidence:true});
+    }catch(e){
+      row.screenshotError=clean(e?.message||e).slice(0,350);
+      if(/Target is not reachable|MCP timeout:|MCP process exited|transport disconnected/i.test(row.screenshotError))throw e;
+    }finally{client.timeoutMs=timeout;}
   };
   try{
     await client.connect();
@@ -3072,7 +3098,13 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     }
     for(let n=0;n<steps.length;n++){
       const st=steps[n];
+      const portProbe=portPlan?.byStep.get(n);
       const stepStarted=Date.now();
+      if(portProbe?.kind==='outfit'&&blockedOutfitPages.has(portProbe.fixture)){
+        portObservations.set(n,{state:'NOT_RUN',signature:'PORT_OUTFIT_EARLIER_PAGE_FAILED'});
+        report.summary.completedSteps=n+1;
+        continue;
+      }
       if(videoSession)videoSession.markers.push({step:n,type:st.type,name:clean(st.name),seconds:(stepStarted-videoSession.startMs)/1000});
       liveState.phase='PLAYING';liveState.step=n+1;liveState.type=st.type;liveState.lastProgress=stepStarted;
       console.log('STUDIO_SCRIPT_PROGRESS='+n+'/'+steps.length+':'+st.type);
@@ -3208,7 +3240,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
             // [플레이 클라이언트 일시 무응답] 같은 Studio 세션에서 클라이언트가 다시 응답하는지 확인한 뒤
             // 이 Luau 단계만 한 번 다시 실행한다. 클릭 단계는 중복 클릭 위험이 있어 재시도하지 않는다.
             // 클라이언트가 돌아오지 않으면 원래 오류로 실패 처리하고 증거를 보존한다.
-            if(!/Target is not reachable/.test(String(error?.message||error))||(st.ctx||'Client')!=='Client')throw error;
+            if(portPlan||!/Target is not reachable/.test(String(error?.message||error))||(st.ctx||'Client')!=='Client')throw error;
             // 한 회차에서 2번을 넘으면 일시 장애가 아니라 구조적 문제로 보고 더 재시도하지 않는다.
             if((report.recoveries||[]).length>=2)throw error;
             const recovery={step:n,kind:'STUDIO_MCP_PLAYCLIENT_UNREACHABLE',reconnected:false,retry:'NOT_RUN',waitedMs:0};
@@ -3230,9 +3262,26 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
             finally{console.log('STUDIO_MCP_PLAYCLIENT_RETRY='+recovery.retry+':step'+n);}
           }
           finally{client.timeoutMs=originalTimeoutMs;}
-          report.log.push({step:n,ctx:st.ctx||'Client',out:out.slice(0,6000),...(report.recoveries?.at(-1)?.step===n?{recoveredAfterPlayClientUnreachable:true}:{})});
-          // [검증 증거] 스크립트가 돌려준 값(수치)을 Actions 로그에도 남긴다. 예전엔 report.json 에만 있어 확인 불가였다.
-          console.log('STUDIO_STEP_OUT='+n+':'+out.replace(/\s+/g,' ').slice(0,400));
+          if(portPlan){
+            if(portProbe){
+              const row=readPortProbe(portProbe,out);
+              portObservations.set(n,row);
+              if(row.state!=='OBSERVED'){
+                report.errors.push('step'+n+':'+row.signature+':'+portProbe.fixture);
+                if(row.state==='ISSUE')await recordPortImage(n,portProbe,row);
+              }
+              savePortProgress();
+            }else{
+              const expected=n===1?'PORT_DIAG_APP_READY':n===2?'PORT_SURVEY_RUNTIME_CATALOG=181':
+                n===3?'PORT_SURVEY_PRIORITY_FREE':n===steps.length-1?'PORT_SURVEY_PRIORITY_RESTORED':'';
+              if(expected&&!out.split(/\r?\n/).some(line=>line.trim()===expected||line.trim()===expected+' text'))
+                throw Error('PORT_DIAG_BOUNDARY_ACK_MISSING:'+expected);
+            }
+          }else{
+            report.log.push({step:n,ctx:st.ctx||'Client',out:out.slice(0,6000),...(report.recoveries?.at(-1)?.step===n?{recoveredAfterPlayClientUnreachable:true}:{})});
+            // [검증 증거] 스크립트가 돌려준 값(수치)을 Actions 로그에도 남긴다.
+            console.log('STUDIO_STEP_OUT='+n+':'+out.replace(/\s+/g,' ').slice(0,400));
+          }
         }else if(st.type==='click_text'||st.type==='click_from_luau'){
           const code=st.type==='click_text'
             ?'local p=game:GetService("Players").LocalPlayer.PlayerGui local out="NONE" local bestY=nil for _,d in ipairs(p:GetDescendants()) do if d:IsA("TextButton") and d.Text==\''+String(st.text).replace(/'/g,"")+'\' and d.Visible and d.AbsoluteSize.X>0 and (bestY==nil or d.AbsolutePosition.Y<bestY) then bestY=d.AbsolutePosition.Y out=string.format("%d,%d",math.floor(d.AbsolutePosition.X+d.AbsoluteSize.X/2),math.floor(d.AbsolutePosition.Y+d.AbsoluteSize.Y/2)) end end return out'
@@ -3351,6 +3400,36 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
         report.errors.push('step'+n+':'+(failureText.length>300
           ?failureText.slice(0,110)+' [중간 생략] '+failureText.slice(-165):failureText));
         report.summary.completedSteps=n+1;
+        if(portPlan){
+          const localMarker=reviewedPortLocalFailure(portProbe,st.code,failureText);
+          const previous=portObservations.get(n);
+          const row={...previous,state:'FAILED',signature:localMarker||previous?.signature||'PORT_DIAG_ABORT_REQUIRED',detail:previous?.detail||failureText.slice(-900)};
+          if(portProbe)portObservations.set(n,row);
+          const failureRecord={step:n,type:st.type,context:st.ctx||null,signature:row.signature,
+            detail:failureText.slice(-900),continuation:'ABORT_REQUIRED'};
+          if(portProbe&&localMarker){
+            try{
+              if(portProbe.kind==='outfit')blockedOutfitPages.add(portProbe.fixture);
+              else await recordPortImage(n,portProbe,row);
+              failureRecord.continuation='INDEPENDENT_PORT_LOCAL_OBSERVATION';
+            }catch(e){failureText+=' | '+clean(e?.message||e);}
+          }
+          if(row.screenshotFiles?.length)failureRecord.screenshotFiles=row.screenshotFiles;
+          if(row.screenshotError)failureRecord.screenshotError=row.screenshotError;
+          report.stepFailures.push(failureRecord);
+          if(failureRecord.continuation==='INDEPENDENT_PORT_LOCAL_OBSERVATION'){
+            console.log('STUDIO_PORT_DIAG_COLLECTED_FAILURE='+n+':'+localMarker+':'+portProbe.fixture);
+            savePortProgress();
+            continue;
+          }
+          report.summary.abortedEarly=true;
+          report.abortDiagnostics={step:n,type:st.type,context:st.ctx||null,fixture:portProbe?.fixture||null,
+            transportUnavailable:/Target is not reachable|MCP timeout:|MCP process exited|transport disconnected/i.test(failureText)};
+          console.log('STUDIO_SCRIPT_ABORT_STEP='+n+':'+st.type);
+          console.log('STUDIO_SCRIPT_FAILURE_DETAIL='+n+':'+failureText.slice(-520));
+          savePortProgress();
+          break;
+        }
         // [종합 검사] 검증된 읽기 전용 메뉴 단언만 사진 촬영 뒤 독립 메뉴 진입까지 계속한다.
         // 상태 변경, 클릭, 통신 장애, 시작/전투/저장 및 복구 경계가 없는 단계는 기존 중단을 유지한다.
         const assertionMarker=/AssistantCommand:\d+:\s*([A-Z][A-Z0-9_]{3,100})/.exec(failureText)?.[1]||'';
@@ -3380,12 +3459,25 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
         const mapProbeNil=Boolean(!assertionMarker&&/AssistantCommand:\d+:\s*attempt to index nil with ['"]Parent['"]/.test(failureText)
           &&st.code?.includes('ROUTE_CHART_CONTENT_MISSING')&&st.code?.includes('FACILITY_TAB_RUNTIME_PASS:map')
           &&nextCapture?.name==='tab_map');
-        const reviewedMenuDiagnostic=Boolean(mareScript&&reviewedMenuReadOnly(st)&&reviewedResetAhead
+        // [도크 실측] 정확한 기존 임시 화면 설정과 후속 원복이 모두 있는 경우에만 독립 촬영을 계속한다.
+        const dockCaptureSetup="local pg=game:GetService('Players').LocalPlayer.PlayerGui local main=assert(pg:FindFirstChild('MareEssentiaGui'):FindFirstChild('Main',true)) local hud=assert(pg:FindFirstChild('MareEssentiaGui'):FindFirstChild('Hud',true)) local top=assert(pg:FindFirstChild('MareEssentiaHudTop')) workspace:SetAttribute('QAIconMainVisible',main.Visible) workspace:SetAttribute('QAIconHudVisible',hud.Visible) workspace:SetAttribute('QAIconTopEnabled',top.Enabled) main.Visible=false hud.Visible=true top.Enabled=true local dock=assert(top:FindFirstChild(\"Dock\",true))";
+        const dockCaptureRestore="local pg=game:GetService('Players').LocalPlayer.PlayerGui local main=assert(pg:FindFirstChild('MareEssentiaGui'):FindFirstChild('Main',true)) local hud=assert(pg:FindFirstChild('MareEssentiaGui'):FindFirstChild('Hud',true)) local top=assert(pg:FindFirstChild('MareEssentiaHudTop')) main.Visible=workspace:GetAttribute('QAIconMainVisible')==true hud.Visible=workspace:GetAttribute('QAIconHudVisible')==true top.Enabled=workspace:GetAttribute('QAIconTopEnabled')==true return 'QA_MENU_ICONS_CAPTURE_RESTORED'";
+        const reviewedDockCapture=Boolean(st.type==='luau'&&(st.ctx||'Client')==='Client'
+          &&st.code?.startsWith(dockCaptureSetup+'\n')&&st.code.endsWith('return "QA_MENU_ICONS_VISIBLE_FOR_CAPTURE"')
+          &&/^DOCK_(?:LAYOUT_INVALID|CELL_PADDING|CELL_SIZE|5X2_SIZE|BUTTON_COUNT|BUTTON_MISSING|BUTTON_ORDER|BUTTON_DIMENSIONS)$/.test(assertionMarker)
+          &&st.code.includes('"'+assertionMarker)
+          &&steps[n+1]?.type==='wait'&&steps[n+2]?.type==='capture'&&steps[n+2]?.name==='ui_main_menu_icons'
+          &&steps[n+3]?.type==='luau'&&(steps[n+3].ctx||'Client')==='Client'&&steps[n+3].code===dockCaptureRestore
+          &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone|PivotTo|MoveTo)\s*\(|\bInstance\.new\s*\(|\b(?:Pose|FM)\.\w+\s*\(|\.(?:CFrame|Enabled|Parent|Anchored|Health|AssemblyLinearVelocity)\s*=(?!=)/.test(st.code.slice(dockCaptureSetup.length)));
+        const reviewedMenuDiagnostic=Boolean(mareScript&&((reviewedMenuReadOnly(st)&&reviewedResetAhead)
           &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText)
           &&(mapProbeNil||(assertionMarker&&/^(?:FACILITY_|ROUTE_|TRADE_|DOCK_|TAB_ATLAS_)/.test(assertionMarker)
-            &&(st.code.includes('"'+assertionMarker)||st.code.includes("'"+assertionMarker)))));
+            &&(st.code.includes('"'+assertionMarker)||st.code.includes("'"+assertionMarker))))||reviewedDockCapture)
+          &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText));
         // [독립 런타임 관측] 실제로 검토한 읽기 전용 검사만 실패를 수집한다.
         const observationRules=[
+          [/^-- \[실제 주민 보행·접지\]/,/^NPC_(?:GROUND_(?:SURFACE_MISSING|R15_SAMPLE_MISSING|INPUT_INVALID|MOVEMENT_EVIDENCE_MISSING)|GAIT_STALL|FOOT_CONTACT_ERROR)$/],
+          [/-- \[마을 실물 검증\]/,/^TOWN_(?:NPC_ROUTE_PREFLIGHT_MISSING|ECONOMY_LOT_OVERLAP|NPC_FACE_REVERSED|NPC_BELOW_GROUND|NPC_FACE_AUDIT_NO_VISIBLE_RESIDENTS|CENTRAL_PLAZA_RESERVATION_MISSING|CENTRAL_PLAZA_PART|CENTRAL_PLAZA_AUDIT_EMPTY)$/],
           [/^-- \[함대전 실증\]/,/^NAVAL_BATTLE_(?:ACTIVE_GUI_COUNT|SCENE_MISSING|SCENE_EMPTY)$/],
           [/^-- \[마을 동선 검증\]/,/^(?:NPC_ROUTE_(?:AUDIT_FAILED|INSPECTION_EMPTY|METRICS_MISSING)|PORT_COAST_CLIFF_RENDER_MISSING)$/],
           [/^-- \[탐험 HUD·실제 동작\]/,/^FIELD_(?:WEAPON_(?:QUICKSWAP_MISSING|CHOICES_NOT_TWO)|DODGE_(?:HUD_MISSING|ICON_MISSING|ICON_UNAPPROVED|TOUCH_ICON_BAD)|ATTACK_(?:HUD_MISSING|ICON_MISSING|WEAPON_ICON_UNAPPROVED|TOUCH_PRIORITY_BAD)|MOTION_ACTOR_SAMPLE_TOO_SMALL|ACTOR_BLINK)$/],
@@ -3909,6 +4001,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     }
   }catch(e){
     report.errors.push(clean(e?.message||e).slice(0,400));
+    if(portPlan)report.summary.abortedEarly=true;
     fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
   }
   finally{
@@ -3971,6 +4064,10 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     if(started&&studioId){try{const t=client.tool('start_stop_play');await client.call('start_stop_play',startStopArgs(t.inputSchema||{},studioId,false));}catch(e){report.errors.push('stop:'+clean(e?.message||e).slice(0,200));}}
     client.close();
   }
+  if(portPlan){
+    savePortProgress();
+    console.log('STUDIO_PORT_ERROR_ONLY='+report.portDiagnostic.status+':'+JSON.stringify(report.portDiagnostic.counts));
+  }
   // [종합 오류표] 동일 단언은 한 항목으로 모으고 실제 사진 여부와 미실행 단계는 구분한다.
   const failureGroups=new Map();
   for(const row of report.stepFailures){
@@ -3987,13 +4084,13 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     failureGroups.set(key,group);
   }
   report.compositeErrors={groups:[...failureGroups.values()],failedSteps:report.stepFailures.length,
-    continuedFailures:report.stepFailures.filter(row=>row.continuation==='INDEPENDENT_MENU_RESET'||row.continuation==='INDEPENDENT_RUNTIME_OBSERVATION'||row.continuation==='INDEPENDENT_MOTION_RECOVERED'||row.continuation==='INDEPENDENT_FIELD_CONTROLLER_RELEASED').length,
+    continuedFailures:report.stepFailures.filter(row=>row.continuation==='INDEPENDENT_MENU_RESET'||row.continuation==='INDEPENDENT_RUNTIME_OBSERVATION'||row.continuation==='INDEPENDENT_MOTION_RECOVERED'||row.continuation==='INDEPENDENT_FIELD_CONTROLLER_RELEASED'||row.continuation==='INDEPENDENT_PORT_LOCAL_OBSERVATION').length,
     remainingSteps:Math.max(0,report.summary.plannedSteps-report.summary.completedSteps),
     consoleErrors:report.consoleCapture.errors||[],otherErrors:report.errors.filter(value=>!/^step\d+:/.test(value))};
   console.log('STUDIO_SCRIPT_COMPOSITE_ERRORS='+JSON.stringify({failedSteps:report.compositeErrors.failedSteps,
     distinct:failureGroups.size,continued:report.compositeErrors.continuedFailures,remaining:report.compositeErrors.remainingSteps}));
   fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
-  console.log('STUDIO_SCRIPT_RESULT='+(!report.errors.length?'PASS':'FAIL')+':steps='+report.summary.completedSteps+'/'+report.summary.plannedSteps+':clicks='+report.summary.successfulClicks+'/'+report.summary.plannedClicks+':frames='+report.summary.capturedFrames);
+  if(!portPlan)console.log('STUDIO_SCRIPT_RESULT='+(!report.errors.length?'PASS':'FAIL')+':steps='+report.summary.completedSteps+'/'+report.summary.plannedSteps+':clicks='+report.summary.successfulClicks+'/'+report.summary.plannedClicks+':frames='+report.summary.capturedFrames);
   if(liveTimer)clearInterval(liveTimer);
   if(liveEnabled){
     if(liveTask)await liveTask;
@@ -5646,7 +5743,7 @@ async function main(){
     if(recordedBuildSha&&(!studioQaVideoPolicy()||recordedBuildSha!==clean(process.env.STUDIO_VIDEO_ONLY_SOURCE)
       ||!/^[a-f0-9]{40}$/.test(recordedBuildSha)||!Array.isArray(steps)||steps.length!==1||steps[0]?.type!=='wait'||!Number.isSafeInteger(steps[0]?.ms)||steps[0].ms<60000||steps[0].ms>600000||String(steps[0].ms)!==clean(process.env.STUDIO_VIDEO_ONLY_MS)))
       throw Error('STUDIO_VIDEO_ONLY_INPUT_INVALID');
-    const rep=await runStudioScript({mcpCommand:clean(a['mcp-command']),expectedStudioName:clean(a['studio-name']),outDir:clean(a['out-dir']),steps,sourceRevision:recordedBuildSha||headGuard.checkoutSha});
+    const rep=await runStudioScript({mcpCommand:clean(a['mcp-command']),expectedStudioName:clean(a['studio-name']),outDir:clean(a['out-dir']),steps,sourceRevision:recordedBuildSha||headGuard.checkoutSha,portErrorOnly:process.env.STUDIO_PORT_ERROR_ONLY==='YES'});
     console.log('STUDIO_SCRIPT_ERRORS='+rep.errors.length+' LOG='+rep.log.length);
     if(steps.some(st=>st.type==='motion_export')&&rep.errors.length)process.exitCode=1;
     return;

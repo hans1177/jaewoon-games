@@ -1,7 +1,14 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const [root, out, rawBatch] = process.argv.slice(2);
+const [root, out, rawBatch, ...options] = process.argv.slice(2);
 const batch = Number(rawBatch);
+const errorOnly = options.includes('--errors-only');
+const picks = options.filter(arg => arg.startsWith('--fixture='));
+const fixturePick = picks[0]?.slice('--fixture='.length) || '';
+if (options.some(arg => arg !== '--errors-only' && !arg.startsWith('--fixture=')) ||
+    options.length !== Number(errorOnly) + picks.length || picks.length > 1 ||
+    (picks.length && (!errorOnly || !/^[a-z0-9_]{1,70}$/.test(fixturePick))))
+  throw Error('STUDIO_PORT_DIAGNOSTIC_OPTION_INVALID');
 const scenarios = ["mare-town","mare-regions","mare-field","mare-fieldcombat","mare-discovery-forms","mare-voyage-manual","mare-voyage-manual-helm","mare-voyage","mare-helm","mare-depart","mare-events","mare-navalrt","mare-navalfleet","mare-naval2","mare-navalcards","mare-questscene-live","mare-questscene-tradefun","mare-questscene-probe","mare-cardbattle","mare-cardgallery","mare-cardflow","mare-cardgain","mare-facilities","mare-tradehall","mare-menus","mare-ships","mare-villagers","mare-zoo","mare-knowledge","mare-title","mare-ui","mare-ui2","mare-palaces","mare-tavern","mare-recruit","mare-trade","mare-wallet","mare-weapons","mare-repair","mare-cards"];
 const variantStart = 107 + scenarios.length;
 const climateStart = variantStart + 181;
@@ -9,6 +16,8 @@ const voyageStart = climateStart + Math.ceil(592 / 4);
 const storyStart = voyageStart + 27;
 const maxBatch = storyStart + Math.ceil(228 / 10) - 1;
 if (!Number.isInteger(batch) || batch < 1 || batch > maxBatch) throw Error('STUDIO_SURVEY_BATCH_INVALID');
+if (errorOnly && !(batch <= 19 || (batch >= variantStart && batch < climateStart)))
+  throw Error('STUDIO_PORT_DIAGNOSTIC_SCOPE_INVALID');
 const gameRoot = path.resolve(root, '../../..');
 const shared = path.join(gameRoot, 'src/ReplicatedStorage/Shared');
 // [해상 기상] 기존 해역 지시서와 항로 정본에서 대표 항로를 선택한다. 실제 폭풍·해무 사건만 재생한다.
@@ -164,6 +173,8 @@ const conditions = variant ? [
   ...['rain','storm'].map(weather=>({key:'weather_'+weather,level:3,season:3,year:1700,weather})),
   ...[1517,1800].map(year=>({key:'era_'+year,level:3,season:3,year,weather:'clear'}))
 ] : [{key:'',level:1,season:0,year:1700,weather:'clear'}];
+const allFixtures = selected.flatMap(id => conditions.map(c => id + (c.key ? '_'+c.key : '')));
+if (fixturePick && !allFixtures.includes(fixturePick)) throw Error('STUDIO_PORT_DIAGNOSTIC_FIXTURE_INVALID');
 // The ordinary Tier 1 survey checks actual outfits first; the source plans for
 // the dedicated variant and general feature batches remain unchanged.
 const names = variant ? ['01_top','03_street','11_npc_front','12_npc_hair'] : ['11_npc_front','12_npc_hair','01_top','02_plaza','03_street','04_dock','05_aerial','06_backstreet','07_wall','09_rural'];
@@ -183,7 +194,14 @@ if (!bind) throw Error('STUDIO_PORT_CAMERA_BIND_MISSING');
 // [항구 실측] 기본 19회에 기존 마을 상세 검증을 그대로 재사용한다.
 const townAudit = town.find(row => row.type === 'luau' && row.code.includes('TOWN_LIVE_SPACING_PASS') && row.code.includes('GRAPHIC_AUDIT') && row.code.includes('OUTFIT_AUDIT'));
 if (!variant && !townAudit) throw Error('STUDIO_PORT_TOWN_AUDIT_MISSING');
-const steps = [town[0], town[1], {type:'luau',ctx:'Client',code:
+const diagnosticBoot = {type:'luau',ctx:'Client',timeoutMs:50000,code:
+  'local r=game:GetService("RunService") assert(r:IsStudio() and r:IsClient(),"PORT_DIAG_START_CONTEXT") '+ 
+  'local rs=game:GetService("ReplicatedStorage") local p=game:GetService("Players").LocalPlayer '+
+  'for i=1,100 do local stage=rs:GetAttribute("MareCoreStartStage") local remote=rs:FindFirstChild("GameAction") '+
+  'if p and p:FindFirstChild("PlayerGui") and remote and remote:IsA("RemoteFunction") and (stage=="remote-ready" or stage=="session-ready") and rs:GetAttribute("MareAssetsReady")==true then return "PORT_DIAG_APP_READY" end task.wait(0.25) end '+
+  'error("PORT_DIAG_APP_STARTUP_INCOMPLETE:"..tostring(rs:GetAttribute("MareCoreStartStage"))) '};
+const steps = [errorOnly ? {...town[0], portDiagnostic:{version:1,batch,fixture:fixturePick,allFixtures}} : town[0],
+  errorOnly ? diagnosticBoot : town[1], {type:'luau',ctx:'Client',code:
   'local P=require(game:GetService("ReplicatedStorage").Shared.Ports).Ports local expected=' +
   '{' + ports.map(id => '"' + id + '"').join(',') + '}' +
   ' local n=0 for id,p in P do n+=1 end assert(n==#expected,"PORT_SURVEY_RUNTIME_COUNT") for _,id in expected do assert(P[id] and P[id].id==id,"PORT_SURVEY_RUNTIME_ID:"..id) end return "PORT_SURVEY_RUNTIME_CATALOG=181"'}];
@@ -197,13 +215,15 @@ const portPriority = 'local R=game:GetService("RunService") assert(R:IsStudio() 
 steps.push({type:'luau',ctx:'Server',code:portPriority+'assert(core:GetAttribute(key)==nil,"PORT_SURVEY_PRIORITY_IN_USE") return "PORT_SURVEY_PRIORITY_FREE"'});
 for (const id of selected) for (const condition of conditions) {
   const tag = id + (condition.key ? '_'+condition.key : '');
-  if (condition === conditions[0]) steps.push({type:'luau',ctx:'Server',code:portPriority+
+  if (fixturePick && tag !== fixturePick) continue;
+  const mark = (kind, page) => errorOnly ? {portProbe:{fixture:tag,port:id,kind,...(page ? {page} : {})}} : {};
+  if (condition === conditions[0] || (errorOnly && fixturePick)) steps.push({type:'luau',ctx:'Server',code:portPriority+
     'local id="'+id+'" assert(require(game:GetService("ReplicatedStorage").Shared.Ports).Ports[id],"PORT_SURVEY_PRIORITY_PORT") core:SetAttribute(key,id) assert(core:GetAttribute(key)==id,"PORT_SURVEY_PRIORITY_NOT_SET") return "PORT_SURVEY_PRIORITY="..id'});
   const level = condition.level, season = condition.season, year = condition.year, weather = condition.weather;
   const verify = 'assert(scene:GetAttribute("CityPortVisualIdentity")==id,"PORT_SURVEY_WRONG_SCENE:"..id) ' +
     'assert(scene:GetAttribute("CityDisplayTier")=='+level+',"PORT_SURVEY_WRONG_TIER:"..id) ' +
     (variant ? 'assert(scene:GetAttribute("CitySourceLevel")=='+level+',"PORT_SURVEY_SOURCE_TIER:"..id) assert(scene:GetAttribute("CitySeasonIndex")=='+season+',"PORT_SURVEY_WRONG_SEASON:"..id) assert(scene:GetAttribute("PortVisualWeather")=="'+weather+'","PORT_SURVEY_WRONG_WEATHER:"..id) ' : '');
-  steps.push({type:'luau',ctx:'Client',timeoutMs:90000,code:
+  steps.push({type:'luau',ctx:'Client',timeoutMs:90000,...mark('launch'),code:
     'local RS=game:GetService("ReplicatedStorage") local P=require(RS.Shared.Ports).Ports local id="' + id + '" local p=assert(P[id],"PORT_SURVEY_ID") ' +
     'for _,g in game.Players.LocalPlayer.PlayerGui:GetChildren() do if g:IsA("ScreenGui") then g.Enabled=false end end ' +
     'workspace:SetAttribute("ShotCF",nil) local day=0 local V=require(RS.Shared.Voyage) ' +
@@ -214,25 +234,33 @@ for (const id of selected) for (const condition of conditions) {
     'local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild("HumanoidRootPart") then c.HumanoidRootPart.Anchored=true c:PivotTo(result.spawn) end ' +
     'return "PORT_SURVEY_SCENE="..id.." "..require(RS.Shared.DevChecks).portReadiness(id,result)'});
   steps.push({type:'wait',ms:8000}, bind);
+  if (errorOnly) {
+    const [street, settle] = cameras[names.indexOf('03_street')];
+    steps.push(street,settle); // exact existing inspection viewpoint for actionable screenshots
+  }
   const auditPrefix = 'local id="'+id+'" local scene=assert(workspace:FindFirstChild("PortScene"),"PORT_SURVEY_AUDIT_SCENE") '+verify+
     'local D=require(game:GetService("ReplicatedStorage").Shared.DevChecks) ';
   if (!variant || condition.key.startsWith('tier_')) steps.push({
-    type:'luau',ctx:'Client',timeoutMs:45000,label:'port_'+tag+'_inventory',
+    type:'luau',ctx:'Client',timeoutMs:45000,label:'port_'+tag+'_inventory',...mark('inventory'),
     code:auditPrefix+'return D.portInventory(id,'+level+',"'+tag+'")'});
   if (!variant || condition.key === 'tier_5') steps.push({
-    type:'luau',ctx:'Client',timeoutMs:45000,label:'port_'+tag+'_motion',
+    type:'luau',ctx:'Client',timeoutMs:45000,label:'port_'+tag+'_motion',...mark('motion'),
     code:auditPrefix+'return D.portMotion(id)'});
   if (!variant || condition.key.startsWith('tier_')) {
     const outfitPages = 10; // Same frozen roster, bounded output per step; remaining pages return END.
     for (let page=1;page<=outfitPages;page++) steps.push({
-      type:'luau',ctx:'Client',timeoutMs:30000,label:'port_'+tag+'_job_outfits_'+page,
+      type:'luau',ctx:'Client',timeoutMs:30000,label:'port_'+tag+'_job_outfits_'+page,...mark('outfit',page),
       code:auditPrefix+'return D.portOutfits(id,"'+tag+'",'+page+','+outfitPages+')'});
   }
   for (const [camera, wait, capture] of cameras) {
-    steps.push({...camera,code:'local id="'+id+'" local scene=assert(workspace:FindFirstChild("PortScene"),"PORT_SURVEY_CAMERA_SCENE") '+verify+camera.code},wait,{...capture,name:'port_'+tag+'_'+capture.name});
-    if (!variant && capture.name === '07_wall') steps.push({...townAudit,label:'port_'+tag+'_audit',code:'local id="'+id+'" local scene=assert(workspace:FindFirstChild("PortScene"),"PORT_SURVEY_AUDIT_SCENE") '+verify+townAudit.code});
+    const cameraStep = {...camera,code:'local id="'+id+'" local scene=assert(workspace:FindFirstChild("PortScene"),"PORT_SURVEY_CAMERA_SCENE") '+verify+camera.code};
+    if (!errorOnly) steps.push(cameraStep,wait,{...capture,name:'port_'+tag+'_'+capture.name});
+    if (!variant && capture.name === '07_wall') {
+      if (errorOnly) steps.push(cameraStep,wait);
+      steps.push({...townAudit,label:'port_'+tag+'_audit',...mark('town'),code:'local id="'+id+'" local scene=assert(workspace:FindFirstChild("PortScene"),"PORT_SURVEY_AUDIT_SCENE") '+verify+townAudit.code});
+    }
   }
-  if (!variant) {
+  if (!variant && !errorOnly) {
     if (expectsEconomyCamera(condition)) {
       const [camera, wait, capture] = economyCamera;
       // Preserve failure on a genuinely eligible empty or unbuilt site. The
@@ -255,7 +283,7 @@ for (const id of selected) for (const condition of conditions) {
   }
 }
 steps.push({type:'luau',ctx:'Server',code:portPriority+'core:SetAttribute(key,nil) assert(core:GetAttribute(key)==nil,"PORT_SURVEY_PRIORITY_NOT_RESTORED") return "PORT_SURVEY_PRIORITY_RESTORED"'});
-const planned = selected.length * conditions.reduce((n, condition) => n + names.length + Number(expectsEconomyCamera(condition)), 0);
+const planned = errorOnly ? 0 : selected.length * conditions.reduce((n, condition) => n + names.length + Number(expectsEconomyCamera(condition)), 0);
 if (steps.filter(row => row.type === 'capture').length !== planned) throw Error('STUDIO_PORT_CAPTURE_COUNT_MISMATCH');
 fs.writeFileSync(out, JSON.stringify(steps));
-console.log('STUDIO_PORT_BATCH=' + batch + ' PORTS=' + selected.join(',') + ' CONDITIONS='+conditions.length+' PLANNED_FRAMES=' + planned);
+console.log('STUDIO_PORT_BATCH=' + batch + ' PORTS=' + selected.join(',') + ' CONDITIONS='+conditions.length+' PLANNED_FRAMES=' + planned + (errorOnly ? ' MODE=ERROR_ONLY FIXTURE='+(fixturePick||'ALL') : ''));
