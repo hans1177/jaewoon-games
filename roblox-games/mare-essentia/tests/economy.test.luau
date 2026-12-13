@@ -110,46 +110,84 @@ do
 	check("구역 인구 합 ≈ 인구", math.abs(sum - t.pop) / t.pop < 0.02 and #v.districts == 6, sum)
 	check("집 10만 채 규모를 숫자로", t.bld.house > 50000, t.bld.house)
 end
--- 문명 기술 트리: 연도·선행 연구·지역 자원·도시 규모·국고가 실제 채택을 결정한다.
+-- 문명 기술 트리: 역사 연도는 정보이며 도시·연구·선행 기술·자원·국고만 실용화를 판정한다.
 do
 	local branchIds = {}
+	local function readyTown(node)
+		local town = { civTech = {}, stage = node.stage, tech = { [node.field] = node.level }, produces = {}, stock = {}, treasury = node.cost }
+		for _, dependency in ipairs(node.requires or {}) do town.civTech[dependency] = true end
+		if node.resource then town.stock[node.resource] = 1 end
+		return town
+	end
+	local function rowAt(town, id, year)
+		for _, row in ipairs(Eco.technologyView(town, year).rows) do
+			if row.id == id then return row end
+		end
+	end
 	for _, node in ipairs(Eco.CIVIL_TECH) do
 		check("발명 고유 식별자 " .. node.id, not branchIds[node.id] and Eco.CIVIL_TECH_BY_ID[node.id] == node)
 		branchIds[node.id] = true
+		local t = readyTown(node)
+		local early = rowAt(t, node.id, 1500)
+		local late = rowAt(t, node.id, 1800)
+		check("모든 도시 기술의 경쟁 조건은 역사 연대와 무관 " .. node.id,
+			early and late and early.status == "ready" and late.status == "ready" and early.since == node.since)
+		t.stage = node.stage - 1
+		check("이른 해에도 도시 규모 필요 " .. node.id, rowAt(t, node.id, 1500).status == "city")
+		t.stage = node.stage
+		t.tech[node.field] = node.level - 0.01
+		check("이른 해에도 학문 연구 필요 " .. node.id, rowAt(t, node.id, 1500).status == "research")
+		t.tech[node.field] = node.level
+		t.treasury = node.cost - 1
+		check("이른 해에도 국고 필요 " .. node.id, rowAt(t, node.id, 1500).status == "capital")
+		t.treasury = node.cost
 		for _, dep in ipairs(node.requires or {}) do
 			check("선행 발명이 먼저 존재 " .. node.id, branchIds[dep] == true, dep)
+			t.civTech[dep] = nil
+			check("이른 해에도 선행 발명 필요 " .. node.id, rowAt(t, node.id, 1500).status == "prerequisite")
+			t.civTech[dep] = true
+		end
+		if node.resource then
+			t.stock[node.resource] = 0.99
+			check("이른 해에도 자원 유무 확인 " .. node.id, rowAt(t, node.id, 1500).status == "resource")
+			t.stock[node.resource], t.produces[node.resource] = nil, true
+			check("기존 현지 생산이면 재고 없이도 자원 조건 충족 " .. node.id, rowAt(t, node.id, 1500).status == "ready")
 		end
 	end
+
 	local c = Eco.newWorld({ seed = 19, year = 1650 })
 	local t = c.towns.london
+	local steam = Eco.CIVIL_TECH_BY_ID.steam_pumping
+	local metallurgy = Eco.CIVIL_TECH_BY_ID.industrial_metallurgy
 	t.stage = 3
 	t.tech.agri, t.tech.commerce, t.tech.sea = 2, 2, 2
 	t.tech.craft, t.tech.medicine, t.tech.gov = 2, 2, 2
 	t.treasury = 20000
-	local count = Eco.adoptTechnologies(t, 1700)
-	check("마을 연구 성과 → 기술 자동 실용화", count > 0 and t.civTech.crop_rotation and t.civTech.guild_accounting and t.civTech.merchant_banking, count)
-	check("1712년 전 증기기관 도입 차단", not t.civTech.steam_pumping and Eco.technologyStatus(t, Eco.CIVIL_TECH_BY_ID.steam_pumping, 1700) == "future")
-	local treasury = t.treasury
-	local second = Eco.adoptTechnologies(t, 1700)
-	check("기술 재채택 비용·효과 중복 없음", second == 0 and t.treasury == treasury, second)
 	t.produces.coal, t.stock.coal = nil, nil
-	Eco.adoptTechnologies(t, 1712)
-	check("광산 증기기관은 자원 없으면 미실용화", Eco.technologyStatus(t, Eco.CIVIL_TECH_BY_ID.steam_pumping, 1712) == "resource")
-	t.stock.coal = 10
-	Eco.adoptTechnologies(t, 1712)
-	check("석탄 공급 후 증기기관 확산", t.civTech.steam_pumping and t.civBonus.craft > 1)
-	local view = Eco.technologyView(t, 1712)
-	check("도시 백과 기술 트리 조회", view.total == #Eco.CIVIL_TECH and view.adopted > 0 and #view.rows == view.total and view.year == 1712)
-	local other = c.towns.amsterdam
-	check("마을별 기술 채택은 독립", other.civTech.steam_pumping ~= true)
+	local count = Eco.adoptTechnologies(t)
+	check("마을 연구 성과 → 기술 자동 실용화", count > 0 and t.civTech.crop_rotation and t.civTech.guild_accounting and t.civTech.merchant_banking, count)
+	check("1650년 증기기관은 연도가 아니라 석탄 부족으로 미실용화",
+		not t.civTech.steam_pumping and rowAt(t, steam.id, Eco.year(c)).status == "resource")
+	t.stock.coal = 1
+	t.civBonus.craft = 1.19
+	local treasury = t.treasury
+	check("1650년 런던은 조건을 갖추면 광산 증기기관 실용화", Eco.adoptTechnologies(t) == 1 and t.civTech.steam_pumping)
+	check("기존 채택 비용과 효과 상한 보존", t.treasury == treasury - steam.cost and t.civBonus.craft == 1.2 and t.stock.coal == 1)
+	local second = Eco.adoptTechnologies(t)
+	check("기술 재채택 비용·효과 중복 없음", second == 0 and t.treasury == treasury - steam.cost and t.civBonus.craft == 1.2, second)
+	local view = Eco.technologyView(t, Eco.year(c))
+	check("항구 기술 조회는 현재 연도와 역사 참고값을 함께 보존",
+		view.total == #Eco.CIVIL_TECH and view.adopted > 0 and #view.rows == view.total and view.year == 1650
+		and rowAt(t, steam.id, view.year).since == 1712 and rowAt(t, steam.id, view.year).status == "adopted")
+	check("다른 항구는 자기 조건이 없으면 늦게 실용화", not c.towns.amsterdam.civTech.steam_pumping)
 	t.stage = 4
-	t.stock.iron = nil
-	t.produces.iron = nil
-	Eco.adoptTechnologies(t, 1770)
-	check("산업 야금은 철 공급을 확인", Eco.technologyStatus(t, Eco.CIVIL_TECH_BY_ID.industrial_metallurgy, 1770) == "resource")
-	t.stock.iron = 10
-	Eco.adoptTechnologies(t, 1770)
-	check("후기 산업 발명 선행 기술 연결", t.civTech.industrial_metallurgy and t.civBonus.craft > 1.06)
+	t.stock.iron, t.produces.iron = nil, nil
+	Eco.adoptTechnologies(t)
+	check("산업 야금은 철 공급을 확인", rowAt(t, metallurgy.id, view.year).status == "resource")
+	t.stock.iron = 1
+	treasury = t.treasury
+	check("1650년에도 후기 야금의 기존 선행·철·국고 충족 후 실용화",
+		Eco.adoptTechnologies(t) == 1 and t.civTech.industrial_metallurgy and t.treasury == treasury - metallurgy.cost)
 end
 
 -- [공통 세계 지속성] 서버 재기동과 다른 서버에서도 같은 도시 발전·가격·발명을 이어받는다.
@@ -508,5 +546,31 @@ do
 	end
 	check("서비스: 시뮬 없으면 nil", require("./Services/Econ")({}, {}).town(st, "london") == nil)
 end
+-- 실제 지식 보고 서비스가 1650년의 요건 준비된 항구에 마지막 공예 연구치를 넣으면 즉시 채택한다.
+do
+	local c = Eco.newWorld({ seed = 8, year = 1650 })
+	local london = c.towns.london
+	local steam = Eco.CIVIL_TECH_BY_ID.steam_pumping
+	london.stage, london.treasury = steam.stage, steam.cost
+	for _, field in ipairs(Eco.TECH_FIELDS) do london.tech[field] = 0.7 end
+	london.tech.craft = steam.level - 0.01
+	london.civTech.glassmaking = true
+	london.stock.coal = 1
+	local snapshot = Eco.snapshot(c)
+	local Econ = require("./Services/Econ")({ Economy = Eco }, {})
+	Econ.bindStore({ GetAsync = function() return snapshot end }, "test")
+	local state = { startYear = 1650, day = 0 }
+	local taught = Econ.teach(state, "london", "mechanics", 1)
+	local client = Econ.town(state, "london").technology
+	local row
+	for _, candidate in ipairs(client.rows) do if candidate.id == steam.id then row = candidate break end end
+	check("지식 보고 서비스가 게임 연도보다 이르게 도시 발명을 실용화",
+		taught and taught.civTech[steam.id] and taught.treasury == 0 and taught.tech.craft >= steam.level
+		and client.year == 1650 and row and row.status == "adopted" and row.since == steam.since)
+	local repeated = Econ.teach(state, "london", "mechanics", 1)
+	check("지식 추가 보고가 도시 기술 비용과 효과를 재적용하지 않음",
+		repeated and repeated.treasury == 0 and math.abs(repeated.civBonus.craft - 1.06) < 1e-9)
+end
+
 print(string.format("economy: %d passed, %d failed", passed, failed))
 if failed > 0 then error("economy tests failed") end

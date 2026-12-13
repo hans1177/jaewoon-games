@@ -7,4 +7,10 @@ return {
 	["zoo_koi"] = { assetId = 126477451848423, kind = "zoologyOriginal" },
 	["zoo_komodo"] = { assetId = 105726929714554, kind = "zoologyOriginal" },
 	["zoo_lagoon_birds"] = { assetId = 80490073243925, kind = "zoologyOriginal" },
+	["zoo_mahi"] = { assetId = 98994319454540, kind = "zoologyOriginal" },
+	["zoo_manatee"] = { assetId = 83823756440136, kind = "zoologyOriginal" },
+	["zoo_metamorphosis"] = { assetId = 71775763132641, kind = "zoologyOriginal" },
+	["zoo_nautilus"] = { assetId = 113459498783505, kind = "zoologyOriginal" },
+	["zoo_ostrich"] = { assetId = 80807993388512, kind = "zoologyOriginal" },
+	["zoo_parrot"] = { assetId = 136055386461236, kind = "zoologyOriginal" },
 }
