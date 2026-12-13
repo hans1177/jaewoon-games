@@ -242,4 +242,41 @@ do
 	at(clash,90)
 	check(Charter.conflictView(clash,nat,"calicut",owner).stage == "revolution", "independent later war is not attributed to domestic regime change")
 end
+-- Native state mutations, not injected event labels or player input. Seed fixtures merely exercise existing predicates.
+do
+	local actual = E.newWorld({ seed = 3, year = 1650 })
+	local s, t = actual.nations, actual.towns.elmina
+	s.owner.elmina, t.stability = "portugal", 0.41
+	s.ports.elmina = { fam = "west_africa", assim = 0.3, unrest = 0.99 }
+	actual.day, s.day = 30, 30
+	Charter.observeResistance(actual,s,owner,log)
+	check(Charter.conflictView(actual,s,"elmina",owner).stage == "resistance", "native uprising fixture starts only from measured unrest")
+	actual.day = 60
+	N.step(actual)
+	local revolt = Charter.conflictView(actual,s,"elmina",owner)
+	check(revolt and revolt.stage == "rebellion" and revolt.nativeEventDay == 60 and s.owner.elmina == nil,
+		"native stepPorts performed a real revolt and supplied source proof")
+	s.seed, actual.day = 31, 420
+	s.states.portugal.rel.gold_coast, s.states.gold_coast.rel.portugal = -95, -85
+	s.states.portugal.stab = 0.90
+	N.step(actual)
+	local war = Charter.conflictView(actual,s,"elmina",owner)
+	check(war and war.stage == "war" and war.warDay == 420 and s.states.portugal.war.foe == "gold_coast",
+		"native diplomacy declared the actual matching war; observer never triggered it")
+end
+do
+	local actual = E.newWorld({ seed = 13, year = 1650 })
+	local s, t = actual.nations, actual.towns.calicut
+	local A = s.states.malabar
+	s.ports.calicut = { fam = "indian", assim = 0.4, unrest = 0.99 }
+	t.stability, A.stab, A.soc.unrest = 0.34, 0.10, 0.90
+	actual.day, s.day = 30, 30
+	Charter.observeResistance(actual,s,owner,log)
+	local old = A.regime
+	actual.day = 60
+	N.step(actual)
+	local revolt = Charter.conflictView(actual,s,"calicut",owner)
+	check(old ~= A.regime and revolt and revolt.stage == "revolution" and revolt.nativeEventDay == 60,
+		"native stepState actually changed government; no election observed or created")
+end
 print(string.format("regional charter politics: %d checks passed", checks))
