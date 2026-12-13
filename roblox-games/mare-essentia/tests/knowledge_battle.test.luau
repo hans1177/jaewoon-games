@@ -348,6 +348,72 @@ do
 		and not reloadedOpen.cardbook.owned[offer.ids[2]] and not reloadedOpen.cardbook.owned[offer.ids[3]])
 	local migrated = CB.sanitize({ practiceDone = true, routine = { practiceCredit = true } }, persisted.faction)
 	check("연습전: 기존 미수령 선택권 보존", migrated.practiceDone and CB.routineState(migrated).practiceChests == 1)
+	-- 다른 정상 획득으로 기존 후보의 보유 한도가 찼을 때만 다시 고를 수 있어야 한다.
+	local recovered=S.State.sanitize(S.State.serialize(rejoined))
+	local recoveredBook=S.Cardbook.get(recovered)
+	local recoveredLedger=CB.routineState(recoveredBook)
+	local stale=recoveredLedger.practice
+	local pool=D.Quests.BattleChest.pool(D,recoveredBook.faction)
+	local function highestChoice(offer)
+		local grade=0
+		for _,id in offer and offer.ids or {} do grade=math.max(grade,pool[id] or 0) end
+		return grade
+	end
+	recoveredBook.owned[stale.ids[1]]=9
+	check("연습 상자: 유효한 후보가 한 장이라도 남으면 같은 토큰 보존",
+		Registry.handlers.CardRoutineOffer(recovered,{source="practice"},ctx) and recoveredLedger.practice==stale)
+	for _,id in stale.ids do recoveredBook.owned[id]=9 end
+	local before=recoveredLedger.practiceChests
+	local view=S.Cardbook.routineView(recovered,recoveredBook)
+	check("연습 상자: 모두 한도라면 불가능한 카드 대신 정당한 미개봉 상자만 표시",not view.practice and view.practiceCredit)
+	local openedAgain=Registry.handlers.CardRoutineOffer(recovered,{source="practice"},ctx)
+	local replacement=recoveredLedger.practice
+	check("연습 상자: 전부 한도일 때만 같은 최고 등급으로 재구성",
+		openedAgain and replacement and replacement.token~=stale.token and highestChoice(replacement)==highestChoice(stale)
+			and recoveredLedger.practiceChests==before)
+	check("연습 상자: 이전 토큰으로 청구할 수 없다",
+		not Registry.handlers.CardRoutineClaim(recovered,{source="practice",token=stale.token,id=stale.ids[1]},ctx))
+	if replacement then
+		local id=replacement.ids[1]
+		local copies=recoveredBook.owned[id] or 0
+		local claimAgain={source="practice",token=replacement.token,id=id}
+		check("연습 상자: 새 유효 후보는 실물 한 장·정당한 상자 한 개만 처리",
+			Registry.handlers.CardRoutineClaim(recovered,claimAgain,ctx)
+				and not Registry.handlers.CardRoutineClaim(recovered,claimAgain,ctx)
+				and recoveredLedger.practiceChests==before-1 and recoveredBook.owned[id]==copies+1)
+	end
+	local rarePractice=S.State.new("england",1700)
+	local rareBook=S.Cardbook.get(rarePractice)
+	local rareLedger=CB.routineState(rareBook)
+	rareLedger.practiceChests=1
+	local highRng={rng=function() return 0.99 end}
+	local lowRng={rng=function() return 0 end}
+	local highOpened=Registry.handlers.CardRoutineOffer(rarePractice,{source="practice"},highRng)
+	local rareOffer=rareLedger.practice
+	check("연습 상자: 실제 유럽 카드풀에서 전용 희귀 후보 생성",highOpened and highestChoice(rareOffer)==3)
+	if rareOffer then
+		for _,id in rareOffer.ids do rareBook.owned[id]=9 end
+		local rerolled=Registry.handlers.CardRoutineOffer(rarePractice,{source="practice"},lowRng)
+		local kept=rareLedger.practice
+		check("연습 상자: 처음 희귀가 나온 상자는 다음 난수가 일반이어도 희귀 유지",
+			rerolled and kept.token~=rareOffer.token and highestChoice(kept)==3 and rareLedger.practiceChests==1)
+		for id,grade in pool do if grade==3 then rareBook.owned[id]=9 end end
+		for _,id in kept.ids do rareBook.owned[id]=9 end
+		check("연습 상자: 희귀 후보 부족 시 등급을 내리거나 상자를 소모하지 않음",
+			not Registry.handlers.CardRoutineOffer(rarePractice,{source="practice"},lowRng)
+				and rareLedger.practice==kept and rareLedger.practiceChests==1)
+	end
+	local historicState=S.State.new("england",1700)
+	historicState.cardbook=CB.sanitize({routine={duelCredits=1}},"europe")
+	local historic=CB.routineState(historicState.cardbook)
+	local oldDuel=Registry.handlers.CardRoutineOffer(historicState,{source="duel"},ctx) and historic.duel
+	check("이전 대결: 미수령 기록에서만 선택권이 열림",oldDuel~=nil)
+	if oldDuel then
+		for _,id in oldDuel.ids do historicState.cardbook.owned[id]=9 end
+		local retry=Registry.handlers.CardRoutineOffer(historicState,{source="duel"},ctx)
+		check("이전 대결: 전부 한도인 선택권을 다시 열어도 새 대결 보상은 생기지 않음",
+			retry and historic.duel.token~=oldDuel.token and historic.duelCredits==1)
+	end
 end
 
 -- 실시간 해전: 클라이언트가 직접 싸운 결과를 서버가 가능한 범위인지 확인한다
