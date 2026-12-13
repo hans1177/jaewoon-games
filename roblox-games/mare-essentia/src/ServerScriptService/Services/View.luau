@@ -2,6 +2,16 @@
 -- View.luau · 지구 백과/확장 학문/관계 그래프 스냅샷, 기존 게임 저장·효과 보존
 -- 클라이언트에 보낼 화면용 스냅샷. 모든 계산은 서버가 하고 클라이언트는 표시만 한다.
 
+-- Small, authored leads only. Sources never issue quests or rewards.
+local localOpeningLeads = {
+	{ facility = "tavern", quest = "pr_denmark_1", journal = "opening:denmark", title = "소문 · 문 앞의 표식", line = "주점 주인: 저 집 문 앞 표식은 숲에서 본 것과 같더군. 자작나무 숲 가장자리를 직접 살펴봐요." },
+	{ facility = "guild", quest = "pr_sweden_1", journal = "opening:sweden", title = "길드 서기 · 오래된 못 자국", line = "길드 서기: 에리크 아버지의 수리 표식이라면 목재 견학 기록에 있을 거요. 의자를 가져가기 전에 나뭇결부터 맞춰 봅시다." },
+	{ facility = "scholar", quest = "pr_venice_1", journal = "opening:venice", title = "학자의 관찰 · 새가 피한 자리", line = "학자: 마르코가 말한 물 높이가 맞는지 알려면 물에 잠긴 턱을 봐야 해요. 석호에서 새들이 어디에 앉는지 기록해 봐요." },
+	{ facility = "scholar", quest = "q_willow_field", journal = "discovery:willow", title = "약초원의 메모 · 번진 이름", line = "학자: 물에 번진 장부엔 버드나무라는 이름만 남았어요. 안트베르펜 강변에서 잎과 껍질을 같이 확인해 주세요." },
+	{ facility = "guild", quest = "q_story_arsenal", journal = "discovery:q_story_arsenal", title = "길드 서기 · 똑같은 인장", line = "길드 서기: 이름은 다른데 인장이 똑같소. 베네치아 건축 답사에서 실제 표식을 먼저 찾아보고 조선소 기록과 비교합시다." },
+	{ facility = "tavern", quest = "q_story_ternate", journal = "discovery:q_story_ternate", title = "소문 · 향신료 자루의 글씨", line = "주점 손님: 여기선 정향하고 육두구를 한 이름으로 부르지 않아요. 테르나테 화산 기슭에서 그 자루에 적힌 산지부터 알아보세요." },
+}
+
 return function(D, S)
 	local View = {}
 	-- Display-only first-discovery captions. No quest reward or save changes.
@@ -829,6 +839,24 @@ return function(D, S)
 		local clues,storyRewards,portStories,storyGates={}, {}, {}, {}
 		local tracked=state.quests.cardTarget
 		view.cardAcquisition = {goals=goals,clues=clues,rewards=storyRewards,portStories=portStories,gates=storyGates,tracked=tracked,prologue=state.quests.done["pr_" .. tostring(state.nationId) .. "_4"]==true}
+		local openingLeads = {}
+		for _, lead in localOpeningLeads do
+			local q = D.Quests.ById[lead.quest]
+			if not q or q.portId ~= port.id or (q.nation and q.nation ~= state.nationId)
+				or state.quests.done[q.id] or state.quests.active[q.id]
+				or not D.Facilities.has(lead.facility, state.portId, S.Harbor.level(state)) then continue end
+			local siteId = if q.discoveryClue then q.discoveryClue.siteId else q.exploreSite
+			for _, site in D.Sites.Sites do
+				if site.portId == port.id and site.id == siteId and (not site.fromYear or year >= site.fromYear) then
+					local allowed = S.Quest.visible(state,q)
+					table.insert(openingLeads,{facility=lead.facility,title=lead.title,line=lead.line,
+						key=lead.journal,node=if q.discoveryClue and not S.Quest.discoveryClueMet(state,q) then q.id..":clue" else q.id,
+						status=if allowed then "available" else "clue"})
+					break
+				end
+			end
+		end
+		view.cardAcquisition.openingLeads=openingLeads
 		local function addPortStory(quest)
 			if quest and not quest.cardAcquisitionPaused and quest.portId==port.id and D.Quests.CardAcquisition.isPortRequest(quest) then
 				local allow,reason
