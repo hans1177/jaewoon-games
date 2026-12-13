@@ -1618,6 +1618,7 @@ return {
 	["People/outfit_vest"] = 93557922330032,
 	["People/outfit_wafrica_vest_female"] = 109050996688909,
 	["People/outfit_wafrica_vest_male"] = 88787564164976,
+	["People/rig_r15_advanced"] = 125964317338292,
 	["Portraits/academics_01"] = 77677984399690,
 	["Portraits/academics_02"] = 132278236615407,
 	["Portraits/academics_03"] = 97202434551772,
