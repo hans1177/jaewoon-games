@@ -562,7 +562,7 @@ return function(D, S)
 				local progress=Chest.collectionProgress(D,state)[source]
 				if not progress or progress.count<5 then return false,"같은 등급에서 서로 다른 분야 5장이 필요해요" end
 				local pool,neutral=Chest.pool(D,collectionRegion)
-				local ids=Chest.draw(pool,collectionTier,(ctx and ctx.rng) or math.random,neutral)
+				local ids=Chest.draw(pool,collectionTier,(ctx and ctx.rng) or math.random,neutral,S.Cardbook.get(state).owned)
 				if not ids then return false,"상자 후보를 아직 구성할 수 없어요" end
 				state.stats.knowledgeChestTaken=taken
 				state.stats.storyBattleRewards=state.stats.storyBattleRewards or {}
@@ -578,17 +578,35 @@ return function(D, S)
 			saved={region=region,tier=tier}
 			rewards[source]=saved
 		end
+		local book=S.Cardbook.get(state)
+		local pool,neutral=Chest.pool(D,region)
+		local function canAdd(id)
+			local card=pool[id] and D.CardBook.def(id)
+			return card and (book.owned[id] or 0)<(if card.maxCopies==1 then 1 else 9)
+		end
 		if p.id==nil then
-			if not saved.ids then
-				local pool,neutral=Chest.pool(D,region)
-				saved.ids=Chest.draw(pool,saved.tier or tier,(ctx and ctx.rng) or math.random,neutral)
+			local rng=(ctx and ctx.rng) or math.random
+			if not saved.ids then saved.ids=Chest.draw(pool,saved.tier or tier,rng,neutral,book.owned) end
+			if not saved.ids then return false,"이 상자의 후보를 아직 구성할 수 없어요" end
+			local highest=0
+			for _,id in saved.ids do
+				if canAdd(id) then return true,"후보 중 보유 한도에 여유 있는 카드 1장을 선택하세요" end
+				highest=math.max(highest,pool[id] or 0)
 			end
-			return saved.ids~=nil, if saved.ids then "후보 3장 중 1장을 선택하세요" else "이 상자의 후보를 아직 구성할 수 없어요"
+			-- Rebuild only when **every** saved choice is unusable; keep the original highest grade.
+			local eligible={}
+			for id,grade in pool do if canAdd(id) then eligible[id]=grade end end
+			local replacement=if highest>0 then Chest.draw(eligible,saved.tier or tier,rng,neutral,book.owned,highest) else nil
+			if replacement then saved.ids=replacement; return true,"받을 수 있는 후보를 다시 구성했어요" end
+			return false,"받을 수 있는 후보가 없어요. 상자는 그대로 보관했어요"
 		end
 		if type(p.id)~="string" or not saved.ids or not table.find(saved.ids,p.id) then return false,"이 상자에 없는 후보예요" end
-		local book=S.Cardbook.get(state)
+		if not canAdd(p.id) then return false,"이미 이 카드의 보유 한도예요. 상자는 그대로 보관했어요" end
 		local card=D.CardBook.def(p.id)
-		if not card or not Chest.pool(D,region)[p.id] or not D.CardBook.grant(book,p.id,1) then return false,"이 카드로 선택할 수 없어요" end
+		local before=book.owned[p.id] or 0
+		if not D.CardBook.grant(book,p.id,1) or (book.owned[p.id] or 0)~=before+1 then
+			return false,"카드를 지급하지 못했어요. 상자는 그대로 보관했어요"
+		end
 		book.lastGranted=p.id
 		rewards[source]=nil
 		return true,"배틀 카드 획득: "..card.name
