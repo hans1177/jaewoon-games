@@ -91,6 +91,7 @@ local UserInputService = game:GetService("UserInputService")
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
 Pose.ResidentHeadwear = require(script.Parent:WaitForChild("ResidentHeadwear"))(Vector3, Color3, Enum.Material.Fabric)
 local r15Template = nil
+local r15TemplateCaptain = nil -- 실제 주인공 원본의 캐릭터 생명주기와 동기화
 local r15RetryAt = 0 -- 일시적인 아바타 생성 실패 후 재시도. 영구적으로 모든 동료를 숨기지 않는다.
 local rigMotors = setmetatable({}, { __mode = "k" })
 -- R15 모션 전환: 게임 데이터에 저장하지 않는 NPC별 관절 보간 상태.
@@ -177,9 +178,9 @@ local function drawFace(head, nativeFace)
 		head.Transparency = 0
 		head.LocalTransparencyModifier = 0
 	end
-	-- A FaceControls object on the blank resident template is a rig capability, not visible art.
-	-- Keep a single visible native Roblox face on residents/guards even when those controls exist.
-	nativeFace = nativeFace and not residentFace
+	-- 빈 기본 머리의 FaceControls만으로 입체 얼굴을 인정하지 않는다.
+	-- 실제 주인공의 입체 머리 원본이 생성된 경우에는 주민·인간형 적도 같은 얼굴 리그를 사용한다.
+	nativeFace = head:GetAttribute("NpcCaptainDynamicHead") == true or (nativeFace and not residentFace)
 	if nativeFace and not (head:IsA("MeshPart") and head.MeshId ~= "") then
 		error("RESIDENT_NATIVE_FACE_MESH_INVALID")
 	end
@@ -216,7 +217,9 @@ local function drawFace(head, nativeFace)
 	decal.Face = Enum.NormalId.Front
 	-- [기본 얼굴] 빈 HumanoidDescription 리그에서 온 미확인 데칼의 검은 영역을 피한다.
 	-- 주민 기본 얼굴은 내장 텍스처만 사용한다. 신규 외부 자산·표정 변경 없음.
-	decal.Texture = "rbxasset://textures/face.png"
+	if head:GetAttribute("NpcCaptainFaceAsset") ~= true or decal.Texture == "" then
+		decal.Texture = "rbxasset://textures/face.png"
+	end
 	decal.Color3 = Color3.new(1, 1, 1)
 	decal.Transparency = 0
 	head:SetAttribute("NpcFaceMode", "classic_decal")
@@ -426,9 +429,34 @@ local EUROPEAN_DETAIL_CULTURES = {
 }
 -- outfit 추가 필드: age("child"|"adult"|"elder"), hair("short"|"bun"|"long"), hairColor, skirt(Color3), skirtLong
 function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height, outfit)
-	if not r15Template then
+	-- [주인공 공통 원형] 손·발 메시를 개별 교체하지 않고 플랫폼이 동일 몸체와 관절을 함께 구성한다.
+	-- 옷·장비·피부색·게임 스크립트·체력·공격 판정은 복사하지 않는다.
+	local captain = Players.LocalPlayer and Players.LocalPlayer.Character
+	local captainHumanoid = captain and captain:FindFirstChildOfClass("Humanoid")
+	local captainReady = captainHumanoid and captainHumanoid.RigType == Enum.HumanoidRigType.R15
+		and captain:FindFirstChild("Head") and captain:FindFirstChild("LeftHand")
+		and captain:FindFirstChild("RightHand") and captain:FindFirstChild("LeftFoot") and captain:FindFirstChild("RightFoot")
+	if not r15Template or (captainReady and r15TemplateCaptain ~= captain and os.clock() >= r15RetryAt) then
 		if os.clock() < r15RetryAt then return nil end
 		local description = Instance.new("HumanoidDescription")
+		local sourced = false
+		local dynamicHead = false
+		local classicFace = false
+		if captainReady then
+			local readOk, applied = pcall(captainHumanoid.GetAppliedDescription, captainHumanoid)
+			if readOk and applied then
+				-- R15 부위 원본 ID와 비율만 전달한다. 직업별 외형은 아래 기존 생성 흐름에서 적용한다.
+				for _, property in { "Head", "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg", "Face",
+					"BodyTypeScale", "ProportionScale", "HeadScale", "HeightScale", "WidthScale", "DepthScale" } do
+					description[property] = applied[property]
+				end
+				local captainHead = captain:FindFirstChild("Head")
+				dynamicHead = applied.Head > 0 and captainHead:FindFirstChildWhichIsA("FaceControls", true) ~= nil
+				classicFace = applied.Face > 0 and not dynamicHead
+				sourced = true
+				applied:Destroy()
+			end
+		end
 		local ok, result = pcall(function()
 			return Players:CreateHumanoidModelFromDescriptionAsync(description, Enum.HumanoidRigType.R15)
 		end)
@@ -478,36 +506,41 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			r15RetryAt = os.clock() + 8
 			return nil
 		end
+		-- [실제 메시 비교] 원본 설명을 읽었다는 것만으로 동일 외형 성공을 기록하지 않는다.
+		local bodyMatches, limbMatches = 0, 0
+		if sourced then
+			for _, name in { "Head", "UpperTorso", "LowerTorso",
+				"LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand",
+				"LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot" } do
+				local source = captain:FindFirstChild(name)
+				local target = result:FindFirstChild(name)
+				if source and target and source:IsA("MeshPart") and target:IsA("MeshPart")
+					and source.MeshId ~= "" and source.MeshId == target.MeshId then
+					bodyMatches += 1
+					if name:find("Hand") or name:find("Foot") then limbMatches += 1 end
+				end
+			end
+		end
+		result:SetAttribute("NpcCaptainRigSource", if sourced then "captain_description" else "default_pending")
+		result:SetAttribute("NpcCaptainBodyMeshCount", bodyMatches)
+		result:SetAttribute("NpcCaptainLimbMeshCount", limbMatches)
+		local sourceHead = result:FindFirstChild("Head")
+		if sourceHead then
+			sourceHead:SetAttribute("NpcCaptainDynamicHead", dynamicHead and sourceHead:IsA("MeshPart")
+				and sourceHead.MeshId ~= "" and sourceHead:FindFirstChildWhichIsA("FaceControls", true) ~= nil)
+			sourceHead:SetAttribute("NpcCaptainFaceAsset", classicFace)
+		end
+		if r15Template then r15Template:Destroy() end
 		r15Template = result
+		r15TemplateCaptain = if sourced then captain else nil
+		-- 주인공이 아직 준비되지 않은 시작 시점에는 기존 기본 리그를 유지하고 다음 생성에서 다시 확인한다.
+		r15RetryAt = if sourced then 0 else os.clock() + 8
 	end
 
 	local model = r15Template:Clone()
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	local root = model:FindFirstChild("HumanoidRootPart")
 	if not humanoid or not root then model:Destroy(); return nil end
-	-- 주인공의 실제 손·발 메시만 복사한다. 기존 주민 크기와 손목·발목 관절은 그대로 쓴다.
-	local captain = Players.LocalPlayer and Players.LocalPlayer.Character
-	local captainHumanoid = captain and captain:FindFirstChildOfClass("Humanoid")
-	if captainHumanoid and captainHumanoid.RigType == Enum.HumanoidRigType.R15 then
-		local copied = 0
-		for _, name in { "LeftHand", "RightHand", "LeftFoot", "RightFoot" } do
-			local source = captain:FindFirstChild(name)
-			local target = model:FindFirstChild(name)
-			if source and source:IsA("MeshPart") and source.MeshId ~= ""
-				and target and target:IsA("MeshPart") and target.Transparency < 0.95
-				and not source:FindFirstChildWhichIsA("Bone", true) then
-				local originalSize = target.Size
-				local originalTexture = target.TextureContent
-				local applied = pcall(target.ApplyMesh, target, source)
-				if applied then
-					target.Size = originalSize
-					target.TextureContent = originalTexture
-					copied += 1
-				end
-			end
-		end
-		model:SetAttribute("NpcCaptainLimbMeshCount", copied)
-	end
 	local skins = { Color3.fromRGB(242, 205, 170), Color3.fromRGB(214, 165, 125), Color3.fromRGB(176, 125, 90), Color3.fromRGB(128, 88, 62) }
 	local skin = skins[rng:NextInteger(1, #skins)]
 	local trousers = (outfit and outfit.trousers) or Color3.fromRGB(rng:NextInteger(70, 120), rng:NextInteger(62, 105), rng:NextInteger(55, 95))
@@ -763,6 +796,7 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	-- Motor6D.C1/AnimationConstraint.Attachment는 변경하지 않고 기존 목 Transform에 한 번 보정한다.
 	local faceHead, faceTorso = model:FindFirstChild("Head"), model:FindFirstChild("UpperTorso")
 	local visibleResidentFace = faceHead and faceHead:GetAttribute("MareResidentFaceLayer") == true
+		and faceHead:GetAttribute("NpcFaceMode") ~= "native_dynamic"
 	if not visibleResidentFace then
 		model:SetAttribute("NpcFaceReversed", faceHead ~= nil and faceTorso ~= nil
 			and faceHead.CFrame.LookVector:Dot(faceTorso.CFrame.LookVector) < -0.35)
