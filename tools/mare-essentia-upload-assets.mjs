@@ -2327,6 +2327,7 @@ const residentRepairHolds = new Map();
 // SVG·파츠·시트·미리보기로 등록하지 않으며 검수 증빙/원본 해시가 다르면 업로드 전에 중단한다.
 const cardApprovalDocument = modelsOnly ? {} : JSON.parse(await fs.readFile(ROOT + '/assets/APPROVED_IMAGES.json', 'utf8'));
 const modelOriginals = cardApprovalDocument.modelOriginals || {};
+const transparentKnowledge = cardApprovalDocument.transparentKnowledgeReplacements || {};
 if (typeof modelOriginals !== 'object' || Array.isArray(modelOriginals)) throw new Error('MODEL_ORIGINAL_REVIEW_MAP_INVALID');
 if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries(modelOriginals)) {
   const match = /^CardArt\/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9]))$/.exec(id);
@@ -2623,6 +2624,8 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     const ext = compressedGlb ? '.glb' : path.extname(f).toLowerCase();
     const name = compressedGlb ? path.basename(f, '.glb.gz') : path.basename(f, ext);
     const sourceFileName = compressedGlb ? f.slice(0, -3) : f;
+    // Leave the old JPEG in the repository; plan only the reviewed replacement for opted-in knowledge IDs.
+    if (kind === 'CardArt' && transparentKnowledge['CardArt/' + name] && ext !== '.png') continue;
     const ownerApprovedMonsterHashes = {
       "boss_g42.glb": "475c752998ed6b5ee82a7875b2bd69c4f60192d0209ffc44269087be0a62c25f",
       "boss_g16.glb": "d98ba40a4ecb94e3576c68fc21c6d61faf2a209d5b4a121fe2253d820baf83e7",
@@ -2656,12 +2659,15 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       "field_bergen_ice_edge.glb": {"digest":"658fdfee4f6d6dda03b629494494ed4e3791123a2bc2e7ddfe05a656f1f51a68","originals":[{"path":"roblox-games/mare-essentia/assets/naval/sea_baltic_near.glb","digest":"a485f55f86841610e276fe4e748e8d5978491c763a284d16a270651137601329","blob":"1953ccd564d5f2547f58c2357f442bb0230ef1a4","license":"PROJECT_ORIGINAL_ART"}]},
       "field_uppsala_mounds.glb": {"digest":"689370a8e8a7983123137fc662059d54ac5023ebe2309c4b5f2964ea80a5a232","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_boyne_valley.glb","digest":"eff9785008c689e762b5b81a9492f253e4bc1798fc89526bf8db6af92ee4a3e1","blob":"21131d33c37731a3db0247e6f457a1b68405413f","license":"PROJECT_ORIGINAL_ART"}]},
       "field_stockholm_woods.glb": {"digest":"37b24e3298b622b4d8d46d3e095823dbfb18ea15e6cbf378f11960c8fa77772b","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_boyne_valley.glb","digest":"eff9785008c689e762b5b81a9492f253e4bc1798fc89526bf8db6af92ee4a3e1","blob":"21131d33c37731a3db0247e6f457a1b68405413f","license":"PROJECT_ORIGINAL_ART"},{"path":"roblox-games/mare-essentia/assets/naval/sea_baltic_near.glb","digest":"a485f55f86841610e276fe4e748e8d5978491c763a284d16a270651137601329","blob":"1953ccd564d5f2547f58c2357f442bb0230ef1a4","license":"PROJECT_ORIGINAL_ART"},{"path":"roblox-games/mare-essentia/assets/terrain/veg_alpine_conifer.glb","digest":"644ed53c87460daed0b704f3d9605bdae3eaa1dbb71607b54f690a262e6e856c","blob":"406daa78977ef9d5e00f14ff164f71b9a6b32b78","license":"CC0-1.0"}]},
+      "field_antwerp_monastery_herbs.glb": {"digest":"935ac5a36a91c1ba311579f75e19ccf3c7b1d69f06e95765d66e19a51ede4caa","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_amsterdam_garden.glb","digest":"3fa24a477272ee2fd316e11d56b847ba2bb778ec47d1db0a149b07a38240b652","blob":"ac88ad2b9f02acd7c6ceabb269f3499c08f8611e","license":"PROJECT_ORIGINAL_ART"}]},
+      "field_antwerp_flax_fields.glb": {"digest":"175de7f5099a47726d044f1c7946a5b01b5141a926c841a076014b84b75a9083","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_amsterdam_polder.glb","digest":"012a087d241188ed347ac3c8bf8b84a4f1404f41557325bbb799ebf74962e555","blob":"95708105a05debf7059ac432a705ea4af10ea73f","license":"PROJECT_ORIGINAL_ART"}]},
+      "field_rouen_powder.glb": {"digest":"d2246515b665460721a61b14f1744a8700ed54eba263aaa26e5e248c32253caa","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","digest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8","blob":"c508f2adcbe59b0d8af17a9b0098577db13205ac","license":"PROJECT_ORIGINAL_ART"}]},
+      "field_rouen_mont_saint_michel.glb": {"digest":"4876f93c070ddd59234d102ec510536d2c7c414ff809069653f2f62e4585102e","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_amsterdam_flats.glb","digest":"5555613eeb1b84e3b5db5c03e9ec6787ed748ea53af75266412aa41aa7a2d635","blob":"090f96e459d3989017fa5ab480d4e2da4f99e7f8","license":"PROJECT_ORIGINAL_ART"}]},
       "field_amsterdam_garden.glb": {"digest":"3fa24a477272ee2fd316e11d56b847ba2bb778ec47d1db0a149b07a38240b652","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","digest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8","blob":"c508f2adcbe59b0d8af17a9b0098577db13205ac","license":"PROJECT_ORIGINAL_ART"},{"path":"roblox-games/mare-essentia/assets/terrain/veg_garden_hedge.glb","digest":"751f43bfb4b86d153a18a7a83db95e613e63f7ed74c9c8c9235dbc381f0e816a","blob":"0db62934855dd611a071aebcb41bb9cfafe7f838","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/terrain/veg_wildflower_purple.glb","digest":"66ca75e6bb2edeb77c6cada6b4a46c191fd4109f50d38c286f9769349bec462d","blob":"e1d88b2d85d32024dbe5bb325327522379d84bd2","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/terrain/veg_nature_plant_2.glb","digest":"6e4a0a55b49bc21822238f357792bb1f4fb321feca0cc77d823cc45b915d008d","blob":"b693392dc53c654d80c7b9f11a50264a1e64c1d2","license":"CC0-1.0"}]},
       "field_amsterdam_telescope.glb": {"digest":"55ecc9b7bd24fa20cde82b1d8277a64ea28261673b23fe7dc2a68d73c73bb2f5","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","digest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8","blob":"c508f2adcbe59b0d8af17a9b0098577db13205ac","license":"PROJECT_ORIGINAL_ART"},{"path":"roblox-games/mare-essentia/assets/town/observatory-dome-source.glb","digest":"549f4d814e9de41896583bd62496a138845ed58dc4c31aa6f8b4d5c1a99792ec","blob":"a4be7364e5074f13b779950e5e854531a6650091","license":"CC0-1.0"}]},
       "field_amsterdam_herring_quay.glb": {"digest":"bec125a7ab2c0f5dc923307c25bcf1b4db7bfa58438056c9c6a1ddc19280460d","originals":[{"path":"roblox-games/mare-essentia/assets/naval/sea_north_sea_far.glb","digest":"d0f6450811adf493c1975a0c48ca6f471cf98dd1981889f5c832120800697edb","blob":"25f0cf33410fce84f09890304ed1ccf56465bb89","license":"PROJECT_ORIGINAL_ART"},{"path":"roblox-games/mare-essentia/assets/naval/dock-side.glb","digest":"769893a4f572a1c9725f303de8499915777aeffecaa693df6d7cfeedbc0b03dc","blob":"1109c1345533f13194670817290cf8f3a43d82f8","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/naval/fishing-net.glb","digest":"38c920022d16d20ddc11f55e6a4d5a60048a42087e785b38d4e7cc5ad36426d2","blob":"dc7f83ff06e8dcc2e7f7e64834c7f3a339e30fc5","license":"CC0-1.0"}]},
       "field_amsterdam_canals.glb": {"digest":"8d96d587c396aefa4c1d47e57bf7ab8d59d226add3b303c88a1cb165ccb026ab","originals":[{"path":"roblox-games/mare-essentia/assets/town/amsterdam_house_2.glb","digest":"54ccb03ac51dce55ea0439d2fc17e904f8b62554ec51a5f1676b3ed6ce08b619","blob":"f3ab4854ac0e61d908a6b6f7628e95c92e0486a2","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/naval/dock-side.glb","digest":"769893a4f572a1c9725f303de8499915777aeffecaa693df6d7cfeedbc0b03dc","blob":"1109c1345533f13194670817290cf8f3a43d82f8","license":"CC0-1.0"}]},
       "field_amsterdam_dogger.glb": {"digest":"4b548bd61704d7e40ea329a46474b51bd31999b9fbeeb38f4a8f40208603fbd0","originals":[{"path":"roblox-games/mare-essentia/assets/naval/boat-sail-a.glb","digest":"ad23ca05a64804ee3f9be2bd2c2ad9f0bc5e865f0416303e39fa3d6e10dee233","blob":"635f1dd7ec4464c9b1c40fe7e1742cbcc5ed836b","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/naval/sea_north_sea_near.glb","digest":"b63c2439bcef4d49f2dbbd6062b7a90671898e2f9ca433c76d5ee64f7a5b645c","blob":"6e5f5531084fbf7a368b067cac37b38738795729","license":"PROJECT_ORIGINAL_ART"}]},
-      "field_antwerp_flax_fields.glb": {"digest":"175de7f5099a47726d044f1c7946a5b01b5141a926c841a076014b84b75a9083","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_amsterdam_polder.glb","digest":"012a087d241188ed347ac3c8bf8b84a4f1404f41557325bbb799ebf74962e555","blob":"95708105a05debf7059ac432a705ea4af10ea73f","license":"PROJECT_ORIGINAL_ART"}]},
       "field_amsterdam_polder.glb": {"digest":"012a087d241188ed347ac3c8bf8b84a4f1404f41557325bbb799ebf74962e555","original":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","originalDigest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"},
       "field_amsterdam_gardens.glb": {"digest":"1dc9bfb128c8ae859607425d528d3a71bf0673f1546ab63d312c9e39aa903475","original":"roblox-games/mare-essentia/assets/terrain/field_london_fields.glb","originalDigest":"f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8"},
       "field_amsterdam_flats.glb": {"digest":"5555613eeb1b84e3b5db5c03e9ec6787ed748ea53af75266412aa41aa7a2d635","original":"roblox-games/mare-essentia/assets/terrain/field_london_chalk.glb","originalDigest":"70eab22c79ce1d6ab45f110401d2c52151f3b449b1e5167e7199158285a8e296"},
@@ -3632,6 +3638,32 @@ async function registerPlannedItem(item) {
       previousTypeAssets.set(id, {...old});
       delete registry.assets[id];
       console.log('GOODS_APPROVED_SOURCE_CHANGED_REUPLOAD', id);
+    }
+  }
+  // Reviewed transparent encyclopedia originals only. On upload/permission failure restore the prior registry row.
+  const transparentReview = item.kind === 'CardArt' && transparentKnowledge[id];
+  if (transparentReview) {
+    if (!/^(?:geo_pirate_waters|relic_ship_log|nav_portolan|zoo_surinam_insects|ast_halley_prediction|phy_lens_grinding|bot_systema_naturae|che_air_pump|phy_safety_valve|bot_herbarium|relic_lostchart)$/.test(item.name)
+      || item.ext !== '.png' || originalBytes.length < 33
+      || !originalBytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
+      || originalBytes.toString('ascii',12,16) !== 'IHDR' || originalBytes[24] !== 8 || originalBytes[25] !== 6
+      || originalBytes.readUInt32BE(16) * 10 !== originalBytes.readUInt32BE(20) * 7
+      || transparentReview.sourceSha256 !== sourceSha256 || approvedImages[id] !== sourceSha256
+      || transparentReview.reviewer !== 'VIBE_AGENT_VISUAL_REVIEW') {
+      failures.push(id + ': TRANSPARENT_KNOWLEDGE_REVIEW_INVALID');
+      return;
+    }
+    const old = registry.assets[id];
+    if (old?.assetId && old.sourceSha256 !== sourceSha256) {
+      if (old.assetType !== 'Image' || old.usePermissionGranted !== true
+        || String(old.assetId) !== String(transparentReview.replacesAssetId)
+        || !old.sourceSha256 || old.sourceSha256 !== transparentReview.replacesSha256) {
+        failures.push(id + ': TRANSPARENT_KNOWLEDGE_PREVIOUS_ID_MISMATCH');
+        return;
+      }
+      previousTypeAssets.set(id, {...old});
+      delete registry.assets[id];
+      console.log('APPROVED_TRANSPARENT_KNOWLEDGE_REUPLOAD', id);
     }
   }
   // [카드 원화 해시] 카드 ID는 그대로 유지하며, 승인받은 지역 원화만 교체한다. 미승인 이미지는 기존 등록 ID를 보존한다.

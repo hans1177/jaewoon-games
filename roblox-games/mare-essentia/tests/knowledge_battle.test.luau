@@ -1222,12 +1222,17 @@ do
 	check("완료 의뢰의 카드 이야기만 열림", lore ~= nil and #lore == 1 and lore[1].text == q.loreText)
 end
 
--- 모든 항구 선택 사건은 기존 카드의 실제 선택 결과로 색인한다.
+-- 기존 항구 사건과 새 이야기 분기 모두 선택 결과를 정확한 지식 기록으로 색인한다.
 do
 	local missing = {}
-	local count = 0
+	local ordinary = 0
+	local storyChoices={}
+	for id,_ in D.Quests.CardAcquisition.ChoiceByEvent do storyChoices[id]=true end
 	for _, e in D.Story.Events do
-		count += 1
+		if e.cardRouteChoice then
+			if not storyChoices[e.id] then table.insert(missing,e.id..":unbound route") end
+			storyChoices[e.id]=nil
+		else ordinary+=1 end
 		for i, c in e.choices do
 			local id = c.effect.cardId or e.loreCardId
 			local found = false
@@ -1237,7 +1242,8 @@ do
 			if not id or not D.Cards.ById[id] or not found then table.insert(missing, e.id .. ":" .. i) end
 		end
 	end
-	check("항구 선택 사건 228개 전체 카드 연결: " .. table.concat(missing, ","), count == 228 and #missing == 0)
+	check("기존 항구 선택 사건과 모든 정본 이야기 분기의 카드 연결: " .. table.concat(missing, ","),
+		ordinary==228 and next(storyChoices)==nil and #missing==0)
 	local st = S.State.new("england", 1700)
 	local e = D.Story.ById.lc_1
 	local id = e.loreCardId

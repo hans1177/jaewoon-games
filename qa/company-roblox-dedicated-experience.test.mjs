@@ -3957,7 +3957,7 @@ test('Mare Dropbox candidate recognizes exact successful check runs without weak
   assert.ok(block.includes("row.get('app',{}).get('slug')=='github-actions'"));
   assert.ok(block.includes("str(row.get('details_url','')).startswith(prefix)"));
   assert.ok(block.includes('CARD_DROPBOX_REQUIRED_CHECK_RUN_NOT_VERIFIED:'));
-  assert.ok(block.includes('CARD_DROPBOX_CHECK_RUN_PENDING_OR_FAILED'));
+  assert.ok(!block.includes('CARD_DROPBOX_CHECK_RUN_PENDING_OR_FAILED'),'non-required check runs no longer block registration');
   assert.ok(block.includes('gh pr checks "$pr" --repo "$GITHUB_REPOSITORY" --required'));
   assert.ok(block.includes("no checks reported on the '$CARD_BRANCH' branch"));
   assert.ok(block.includes("no required checks reported on the '$CARD_BRANCH' branch"));
@@ -3973,9 +3973,9 @@ test('Mare Dropbox candidate recognizes exact successful check runs without weak
   assert.ok(block.indexOf('CARD_DROPBOX_PR_CHECKS_VERIFIED')<block.indexOf('gh pr merge'));
 });
 
-test('Mare Dropbox candidate allows only exact post-merge skipped workflows while required checks stay fail closed',()=>{
+test('Mare Dropbox candidate gates only on the three required checks; other workflows never block',()=>{
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
-  const start=workflow.indexOf('          post_merge_only=');
+  const start=workflow.indexOf('          # [필수 검사만 감사]');
   const end=workflow.indexOf('          # 수동 실행 검사도',start);
   assert.ok(start>=0&&end>start);
   const gate=workflow.slice(start,end).split('\n').map(line=>line.slice(10)).join('\n');
@@ -3986,15 +3986,15 @@ test('Mare Dropbox candidate allows only exact post-merge skipped workflows whil
   const prov={...skipped,path:'.github/workflows/vibe2-merged-pr-provenance.yml'};
   const required={'All Games Development Sync':success,'Vibe QA':success,'Devloop Gates (Mare Essentia)':success};
   const cases=[
+    [{...required},true],
     [{...required,[sync]:good,[provenance]:prov},true],
+    [{...required,[sync]:{...good,conclusion:'failure'}},true],
+    [{...required,'unknown failing check':{...skipped,conclusion:'failure'}},true],
     [{...required,'Vibe QA':skipped},false],
-    [{...required,[sync]:{...good,conclusion:'failure'}},false],
-    [{...required,[sync]:{...good,status:'in_progress'}},false],
-    [{...required,[sync]:{...good,path:'.github/workflows/other.yml'}},false],
-    [{...required,[sync]:{...good,event:'workflow_dispatch'}},false],
-    [{...required,'unknown skipped check':skipped},false],
+    [{...required,'Vibe QA':{...success,status:'in_progress'}},false],
+    [{...required,'Devloop Gates (Mare Essentia)':{...success,conclusion:'failure'}},false],
   ];
-  const program='import json,sys\ncases=json.loads(sys.argv[1])\nfor latest,expected in cases:\n    try:\n'+gate.split('\n').filter(Boolean).map(line=>'        '+line).join('\n')+'\n    except SystemExit:\n        assert not expected\n    else:\n        assert expected\n';
+  const program='import json,sys\ncases=json.loads(sys.argv[1])\nworkflows={"All Games Development Sync":1,"Vibe QA":1,"Devloop Gates (Mare Essentia)":1}\nfor latest,expected in cases:\n    try:\n'+gate.split('\n').filter(Boolean).map(line=>'        '+line).join('\n')+'\n    except SystemExit:\n        assert not expected\n    else:\n        assert expected\n';
   execFileSync('python3',['-c',program,JSON.stringify(cases)],{encoding:'utf8',timeout:10000});
 });
 

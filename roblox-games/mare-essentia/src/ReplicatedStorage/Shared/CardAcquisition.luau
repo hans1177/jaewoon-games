@@ -36,12 +36,23 @@ A.Challenges = {
 	{ key = "lost_macbeth", displayRegion = "neutral", story = "Macbeth", region = "europe", duelFaction = "europe", port = "antwerp", leader = "charlemagne", reward = "lo_48", name = "맥베스",
 		relay = "edinburgh", good = "glass", site = "edinburgh_highlands", hunt = "pirate", enemy = "스코틀랜드 연안 해적선", qty = 2 },
 }
-A.ByRegion,A.ByQuest,A.ByStory,A.PendingExactProof={},{},{},{}
-function A.finishPort(route: any): string?
-	return route and (route.finishPort or route.port) or nil
+for _,raw in require(script.Parent.RegionalBattleData) do
+	local route=table.clone(raw)
+	route.authoredLocal=true
+	route.story=route.story or route.key
+	table.insert(A.Challenges,route)
+end
+A.ByRegion,A.ByQuest,A.ByStory,A.PendingExactProof,A.ChoiceByEvent={},{},{},{},{}
+function A.finishPort(route: any,choice: any?): string?
+	return route and (route.choicePorts and route.choicePorts[choice or 0] or route.finishPort or route.port) or nil
 end
 function A.groundPort(route: any): string?
 	return route and (route.groundPort or route.relay) or nil
+end
+function A.cargoPort(route: any, choice: any?): string?
+	if not route then return nil end
+	if route.branchCargo then return route.choicePorts and route.choicePorts[choice or 0] end
+	return route.relay
 end
 function A.questId(key)
 	return "q_card_continent_" .. key
@@ -50,7 +61,8 @@ for _, r in A.Challenges do
 	r.id = A.questId(r.key or r.region)
 	A.ByQuest[r.id] = r
 	if r.proofPending then A.PendingExactProof[r.reward]=true end
-	if r.story then A.ByStory[r.story] = r else A.ByRegion[r.region] = r end
+	if r.choiceEventId then A.ChoiceByEvent[r.choiceEventId]=r end
+	if r.story then A.ByStory[r.story]=r else A.ByRegion[r.region]=r end
 end
 A.Voyage, A.Cargo, A.Ground, A.Naval, A.Duel = 0, 1, 2, 3, 4
 A.Completed = 5
@@ -90,7 +102,7 @@ function A.recordStep(route: any, record: any, key: string): boolean
 end
 
 -- The eligible table is the real released faction roster only. Opponent/loan and legacy-only definitions never enter it.
-A.PausedTargets={}
+A.PausedTargets,A.LegacyTargets={},{} 
 function A.isNeutralBattle(bc: any,cb: any,id: string): boolean
 	local def=cb.def(id)
 	if not def or def.knowledge then return false end
@@ -98,8 +110,10 @@ function A.isNeutralBattle(bc: any,cb: any,id: string): boolean
 end
 
 function A.buildTargets(bc: any, cb: any): { [string]: any }
-	local used = {}
-	for _, route in A.Challenges do used[route.reward] = true end
+	local used,authored={},{}
+	for _,route in A.Challenges do
+		if route.authoredLocal then authored[route.reward]=route else used[route.reward]=true end
+	end
 	for _, id in cb.BOSS_CARD do used[id] = true end
 	local owners={}
 	for _, region in bc.PlayableFactionOrder or bc.FactionOrder do
@@ -133,6 +147,9 @@ function A.buildTargets(bc: any, cb: any): { [string]: any }
 			end
 			if route.proofPending or (neutral and not named) or (not named and not A.ByRegion[knownOrigin or ""]) then
 				A.PausedTargets[id]=route -- original progress only; no award at an unrelated origin
+			elseif authored[id] then
+				-- Preserve only actually started older generic routes as legacy.
+				A.ByQuest[route.id],A.LegacyTargets[id]=route,route
 			else A.ByQuest[route.id],A.Targets[id]=route,route end
 			used[id]=true
 		end
@@ -141,9 +158,9 @@ function A.buildTargets(bc: any, cb: any): { [string]: any }
 end
 
 A.Bands = {
-	{ "all", "전체" }, { "basic", "일반" }, { "high", "고급" }, { "hero", "영웅" }, { "legend", "전설" }, { "leader", "지도자" },
+	{ "all", "전체" }, { "basic", "일반" }, { "high", "고급" }, { "rare", "희귀" }, { "hero", "영웅" }, { "legend", "전설" }, { "leader", "지도자" },
 }
-A.BandNames = { high = "고급", hero = "영웅", legend = "전설", leader = "지도자" }
+A.BandNames = { high = "고급", rare = "희귀", hero = "영웅", legend = "전설", leader = "지도자" }
 A.BandNames.basic = "일반"
 A.RegionNames = { europe = "유럽", east_asia = "동아시아", new_world = "신대륙", middle_east = "중동", southeast_asia = "남·동남아", africa = "아프리카", lost = "미지의 땅", neutral = "중립 이야기", shared = "공통", history = "역사 이야기", campaign = "두 줄 파도", sea_legend = "바다 전설", pacific = "태평양 탐험", scholar_story = "학자의 이야기" }
 A.Prefix = { europe = "eu", east_asia = "ea", new_world = "nw", middle_east = "me", southeast_asia = "sa", africa = "af", lost = "lo" }
@@ -201,10 +218,10 @@ local ROUTE_ENDINGS = {
 	Macbeth="에든버러의 고지에서 확인한 뒤에도 유리에는 그림자가 남았다. 안트베르펜의 장부는 본 장면과 세 마녀의 예언을 따로 적었다.",
 }
 function A.routeOpening(route: any): string
-	return (route.story and STORY_TEASERS[route.story]) or A.RouteTeasers[route.region] or route.name
+	return route.opening or (route.story and STORY_TEASERS[route.story]) or A.RouteTeasers[route.region] or route.name
 end
 function A.routeEnding(route: any): string?
-	return (route.story and ROUTE_ENDINGS[route.story]) or ROUTE_ENDINGS[route.region]
+	return route.ending or (route.story and ROUTE_ENDINGS[route.story]) or ROUTE_ENDINGS[route.region]
 end
 
 function A.stories(bc, cb, region)
@@ -221,7 +238,14 @@ function A.stories(bc, cb, region)
 				teaser=STORY_TEASERS[story[2]],origin=(route and route.region) or (if authored=="lost" or authored=="neutral" then nil else authored)})
 		end
 	end
-	table.sort(out, function(a, b) return a.key < b.key end)
+	for _,route in A.Challenges do
+		if route.authoredLocal and (route.displayRegion or route.region)==region and not used[route.story] then
+			used[route.story]=true
+			table.insert(out,{name=route.name,key=route.story,series={route.name,route.story,route.reward},
+				route=route,teaser=A.routeOpening(route),origin=route.region})
+		end
+	end
+	table.sort(out,function(a,b) return a.key<b.key end)
 	return out
 end
 
@@ -518,13 +542,10 @@ function A.questStatus(view, id, quest)
 	return "locked", nil
 end
 
-function A.grade(d, boss)
-	if boss or d.rarity == "Legendary" then return "legend" end
-	if d.hero or d.rarity == "Epic" then return "hero" end
-	-- CB.isBasicReward includes Common and Uncommon. Do not call starter cards 고급 here.
-	if d.rarity == "Rare" then return "high" end
-	if d.rarity == "Common" or d.rarity == "Uncommon" then return "basic" end
-	return nil
+local CollectionBand = {Common="basic", Uncommon="high", Rare="rare", Epic="hero", Legendary="legend"}
+function A.grade(d, boss, collectionRarity)
+	if boss then return "legend" end
+	return CollectionBand[collectionRarity or d.rarity] or (if d.hero then "hero" else nil)
 end
 
 local function regionFor(id,d,bc,cb,fixed,boss)
@@ -563,7 +584,7 @@ function A.catalog(ctx, view)
 		for id, d in group do
 			if d.knowledge then continue end
 			local fixed, boss = byReward[id], bossByCard[id]
-			local grade = A.grade(d, boss) or (cb.isBasicReward(id) and "basic")
+			local grade = A.grade(d, boss, bc.collectionRarity and bc.collectionRarity(id)) or (cb.isBasicReward(id) and "basic")
 			if not grade or indexes[id] then continue end
 			local count = tonumber(owned[id]) or 0
 			local status, questView
@@ -590,6 +611,7 @@ function A.catalog(ctx, view)
 				id = id, name = d.name, grade = grade, region = regionFor(id,d,bc,cb,fixed,boss),
 				owned = count, source = origin, note = note, questId = origin == "quest" and fixed.id or nil,
 				questStatus = status, progress = questView and questView.progress, doneSteps = questView and questView.cardSteps,
+				choice=fixed and view.cardAcquisition and (view.cardAcquisition.storyChoices or {})[fixed.id],
 				amount = fixed and fixed.amount, portId = fixed and fixed.portId or (boss and boss.portIds[1]),
 				route = fixed and A.ByQuest[fixed.id],
 				bossId = boss and boss.id, goal = fixed and fixed.cardAcquisitionGoal == true,

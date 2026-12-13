@@ -102,7 +102,10 @@ function K.duelFoe(D: any, state: any, questId: any): any
 	end
 	local acq = quest.cardAcquisitionRegion and D.Quests.CardAcquisition
 	local route = acq and acq.ByQuest[quest.id]
-	if acq and (not route or state.quests.done[quest.id] or state.portId~=acq.finishPort(route)
+	local choice = route and route.choiceEventId and state.story[route.choiceEventId]
+	if acq and (not route or state.quests.done[quest.id]
+		or (route.choiceEventId and not (choice and route.choicePorts and route.choicePorts[choice]))
+		or state.portId~=acq.finishPort(route,choice)
 		or acq.progress(route,state.quests.active[quest.id]) ~= acq.step(route,"Duel")) then
 		return nil
 	end
