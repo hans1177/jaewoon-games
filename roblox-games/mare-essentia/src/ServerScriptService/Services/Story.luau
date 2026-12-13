@@ -35,9 +35,14 @@ return function(D, S)
 		if e.id=="lc_4" and state.stats.lostChartVersion==2 and not state.quests.done.q_lost_chart_house then
 			return "먼저 폼페이 발굴지의 서재 기록을 확인해 주세요"
 		end
-		for _, cardId in e.requiresCards or {} do
-			if not state.discovered[cardId] then
-				return "필요한 카드가 없어요"
+		-- Existing era redirects can open the encounter before its later field site exists.
+		-- Preserve that prologue and its existing fame/era condition; do not require a later port's card.
+		local redirectedLocalClue = e.requiresCardHint and state.portId ~= e.portId
+		if not redirectedLocalClue then
+			for _, cardId in e.requiresCards or {} do
+				if not state.discovered[cardId] then
+					return e.requiresCardHint or "필요한 카드가 없어요"
+				end
 			end
 		end
 		return nil
