@@ -104,8 +104,36 @@ jobs:
               fi
             fi
           fi
+          # [오너 지시: 자산 입고 우선] 이미 접수된 원본 보관을 일반 마레 정밀 촬영보다 우선한다.
+          # 입고 요청 자체, 후보·공용 모션·다른 실행기는 취소하지 않는다. 취소는 성공으로 기록하지 않는다.
+          priority=$(jq -r '[.workflow_runs[] | select(.head_branch == "main" and .event == "workflow_dispatch" and ((.display_title // "") == ("MYBOX Official Originals · mare-essentia · " + .head_sha)))] | sort_by(.created_at) | .[0] // {} | [.id // "", .created_at // "", .status // ""] | @tsv' <<< "$active_runs")
+          if [ -n "$priority" ]; then
+            IFS=$'\t' read -r backup_id backup_created backup_state <<< "$priority"
+            if [[ "$backup_id" =~ ^[0-9]+$ && "$backup_created" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]; then
+              if [[ "$backup_state" =~ ^(queued|pending|requested|waiting)$ ]]; then
+                # 대기 촬영부터 취소하고 실행 중 촬영은 마지막에 취소하여 배정 경합을 방지한다.
+                blockers=$(jq -r --arg created "$backup_created" '[.workflow_runs[] | select(.head_branch == "main" and .event == "workflow_dispatch" and .created_at < $created and ((.display_title // "") == ("Devloop Studio Capture · mare-essentia · " + .head_sha + " · roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json")))] | sort_by(.status == "in_progress", .created_at) | .[].id' <<< "$active_runs")
+                while IFS= read -r id; do
+                  [[ "$id" =~ ^[0-9]+$ ]] || continue
+                  current=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$backup_id" --jq .status)
+                  [[ "$current" =~ ^(queued|pending|requested|waiting)$ ]] || break
+                  state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq .status)
+                  if [[ "$state" =~ ^(queued|pending|requested|waiting|in_progress)$ ]]; then
+                    if gh run cancel "$id" --repo "$GITHUB_REPOSITORY"; then
+                      echo "MYBOX_PRIORITY_CAPTURE_CANCEL_REQUESTED=$id backup=$backup_id"
+                    else
+                      echo "MYBOX_PRIORITY_CAPTURE_CANCEL_FAILED=$id backup=$backup_id"
+                      exit 1
+                    fi
+                  fi
+                done <<< "$blockers"
+              fi
+              echo "MYBOX_PRIORITY_ACTIVE=$backup_id:$backup_state"
+              exit 0
+            fi
+          fi
           if [ "$backup_only" = true ]; then
-            # 기존 공유 러너의 최대 대기열에 추가한다. 촬영 취소·교체 및 별도 러너 사용 금지.
+            # 기존 공유 러너의 최대 대기열에 입고만 추가한다. 별도 러너 사용 금지.
             head=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')
             [[ "$head" =~ ^[a-f0-9]{40}$ ]]
             if [ "$head" != "$GITHUB_SHA" ]; then
