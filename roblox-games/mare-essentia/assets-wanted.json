@@ -1158,48 +1158,6 @@
    "noNewPipeline": true
   },
   {
-   "id": "auto-slot-sea_brazil_far",
-   "kind": "Naval",
-   "purpose": "해전 자동 배치 · brazil · 해전 배경 먼 해안선 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "Quaternius (CC0)",
-    "Kenney (CC0)",
-    "Poly Pizza CC0 모델",
-    "오너 드롭박스 업로드"
-   ],
-   "inboxPath": "assets/inbox/Naval/sea_brazil_far.glb",
-   "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
-  },
-  {
-   "id": "auto-slot-sea_cape_far",
-   "kind": "Naval",
-   "purpose": "해전 자동 배치 · cape · 해전 배경 먼 해안선 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "Quaternius (CC0)",
-    "Kenney (CC0)",
-    "Poly Pizza CC0 모델",
-    "오너 드롭박스 업로드"
-   ],
-   "inboxPath": "assets/inbox/Naval/sea_cape_far.glb",
-   "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
-  },
-  {
-   "id": "auto-slot-sea_caribbean_far",
-   "kind": "Naval",
-   "purpose": "해전 자동 배치 · caribbean · 해전 배경 먼 해안선 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "Quaternius (CC0)",
-    "Kenney (CC0)",
-    "Poly Pizza CC0 모델",
-    "오너 드롭박스 업로드"
-   ],
-   "inboxPath": "assets/inbox/Naval/sea_caribbean_far.glb",
-   "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
-  },
-  {
    "id": "auto-slot-alexandria_landmark_full",
    "kind": "Town",
    "purpose": "항구 자동 배치 · alexandria 알렉산드리아 · 대표 경관 완성형(4단계 이상) · 필요 슬롯 1개",
@@ -1253,6 +1211,48 @@
     "오너 드롭박스 업로드"
    ],
    "inboxPath": "assets/inbox/Town/calicut_landmark_full.glb",
+   "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
+  },
+  {
+   "id": "auto-slot-goa_landmark_full",
+   "kind": "Town",
+   "purpose": "항구 자동 배치 · goa 고아 · 대표 경관 완성형(4단계 이상) · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "Quaternius (CC0)",
+    "Kenney (CC0)",
+    "Poly Pizza CC0 모델",
+    "오너 드롭박스 업로드"
+   ],
+   "inboxPath": "assets/inbox/Town/goa_landmark_full.glb",
+   "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
+  },
+  {
+   "id": "auto-slot-istanbul_landmark_full",
+   "kind": "Town",
+   "purpose": "항구 자동 배치 · istanbul 이스탄불 · 대표 경관 완성형(4단계 이상) · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "Quaternius (CC0)",
+    "Kenney (CC0)",
+    "Poly Pizza CC0 모델",
+    "오너 드롭박스 업로드"
+   ],
+   "inboxPath": "assets/inbox/Town/istanbul_landmark_full.glb",
+   "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
+  },
+  {
+   "id": "auto-slot-malacca_landmark_full",
+   "kind": "Town",
+   "purpose": "항구 자동 배치 · malacca 말라카 · 대표 경관 완성형(4단계 이상) · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "Quaternius (CC0)",
+    "Kenney (CC0)",
+    "Poly Pizza CC0 모델",
+    "오너 드롭박스 업로드"
+   ],
+   "inboxPath": "assets/inbox/Town/malacca_landmark_full.glb",
    "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
   },
   {
@@ -1697,6 +1697,12 @@
      "CardArt/world_45",
      "CardArt/world_46",
      "CardArt/zoo_cod",
+     "CardArt/zoo_frigatebird",
+     "CardArt/zoo_giant_clam",
+     "CardArt/zoo_indian_elephant",
+     "CardArt/zoo_koi",
+     "CardArt/zoo_komodo",
+     "CardArt/zoo_lagoon_birds",
      "CardArt/zoo_redi_experiment",
      "CardArt/zoo_salmon",
      "CardArt/zoo_seal",
@@ -3119,13 +3125,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 29,
-    "RESOLVE_DYNAMIC_SLOT": 1778,
+    "RESOLVE_DYNAMIC_SLOT": 1784,
     "STATIC_REFERENCE_FOUND": 826
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1778,
+   "dynamicPrefixCandidateCount": 1784,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3161,7 +3167,7 @@
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
-     "dynamicPrefixCandidateCount": 355,
+     "dynamicPrefixCandidateCount": 361,
      "literalOrPlacementReferenceCount": 273,
      "unresolvedReferenceCount": 0
     },
@@ -3269,8 +3275,8 @@
  },
  "registry": {
   "used": 390,
-  "registered": 2633,
-  "unused": 2243
+  "registered": 2639,
+  "unused": 2249
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -114982,7 +114988,7 @@
        "assetKey": "Naval/sea_brazil_far",
        "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "REGISTERED_MODEL_RIGHTS"
       }
      }
@@ -115007,7 +115013,7 @@
        "assetKey": "Naval/sea_cape_far",
        "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "REGISTERED_MODEL_RIGHTS"
       }
      }
@@ -115032,7 +115038,7 @@
        "assetKey": "Naval/sea_caribbean_far",
        "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "REGISTERED_MODEL_RIGHTS"
       }
      }
@@ -115057,7 +115063,7 @@
        "assetKey": "Naval/sea_channel_far",
        "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "REGISTERED_MODEL_RIGHTS"
       }
      }
@@ -115082,7 +115088,7 @@
        "assetKey": "Naval/sea_east_china_far",
        "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "HELD_UNVERIFIED"
       }
      }
@@ -115107,7 +115113,7 @@
        "assetKey": "Naval/sea_gulf_mexico_far",
        "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "REGISTERED_MODEL_RIGHTS"
       }
      }
@@ -115132,7 +115138,7 @@
        "assetKey": "Naval/sea_iberian_atlantic_far",
        "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "HELD_UNVERIFIED"
       }
      }
@@ -115157,7 +115163,7 @@
        "assetKey": "Naval/sea_japan_sea_far",
        "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "HELD_UNVERIFIED"
       }
      }
@@ -115182,7 +115188,7 @@
        "assetKey": "Naval/sea_malabar_far",
        "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "HELD_UNVERIFIED"
       }
      }
@@ -115207,7 +115213,7 @@
        "assetKey": "Naval/sea_malacca_far",
        "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "REGISTERED_MODEL_RIGHTS"
       }
      }
@@ -115232,7 +115238,7 @@
        "assetKey": "Naval/sea_med_east_far",
        "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "REGISTERED_MODEL_RIGHTS"
       }
      }
@@ -115257,7 +115263,7 @@
        "assetKey": "Naval/sea_med_west_far",
        "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "REGISTERED_MODEL_RIGHTS"
       }
      }
@@ -115282,7 +115288,7 @@
        "assetKey": "Naval/sea_north_atlantic_america_far",
        "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "HELD_UNVERIFIED"
       }
      }
@@ -115307,7 +115313,7 @@
        "assetKey": "Naval/sea_north_pacific_far",
        "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "REGISTERED_MODEL_RIGHTS"
       }
      }
@@ -115332,7 +115338,7 @@
        "assetKey": "Naval/sea_north_sea_far",
        "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "REGISTERED_MODEL_RIGHTS"
       }
      }
@@ -115357,7 +115363,7 @@
        "assetKey": "Naval/sea_pacific_south_america_far",
        "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "REGISTERED_MODEL_RIGHTS"
       }
      }
@@ -115382,7 +115388,7 @@
        "assetKey": "Naval/sea_red_sea_far",
        "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "REGISTERED_MODEL_RIGHTS"
       }
      }
@@ -115407,7 +115413,7 @@
        "assetKey": "Naval/sea_south_china_far",
        "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "REGISTERED_MODEL_RIGHTS"
       }
      }
@@ -115432,7 +115438,7 @@
        "assetKey": "Naval/sea_south_pacific_far",
        "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "intakeReason": "MODEL_PROOF_INVALID",
+       "intakeReason": "MODEL_TRUSTED_REVIEW_REQUIRED",
        "state": "REGISTERED_MODEL_RIGHTS"
       }
      }
