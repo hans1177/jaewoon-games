@@ -4,6 +4,16 @@
 local State = require("./mockstate")
 local PortScene = require("./PortScene")
 local Cultures = require("./PortCultures")
+local FacilityFacade = require("./PortFacilityFacade")
+-- Istanbul stage-3 trade occupies the -46 lot. Its registered -Z portico must face the +Z prompt.
+assert(FacilityFacade.originalNeedsHalfTurn("istanbul", "istanbul_trade_2", -46))
+assert(not FacilityFacade.originalNeedsHalfTurn("istanbul", "istanbul_trade_2", 46))
+for _, unchanged in { "istanbul_trade_1", "istanbul_trade_3", "istanbul_harbor_2", "istanbul_tavern_2" } do
+	assert(not FacilityFacade.originalNeedsHalfTurn("istanbul", unchanged, -46))
+end
+assert(not FacilityFacade.originalNeedsHalfTurn("lisbon", "istanbul_trade_2", -46))
+assert(FacilityFacade.originalNeedsHalfTurn("london", "london_tavern_2", -46))
+assert(not FacilityFacade.originalNeedsHalfTurn("london", "london_harbor_2", 46))
 -- 실제 Pose의 품질 단계와 렌더 표본을 검증한다. 기존 항구 전수 검사 전 기본 품질로 복귀한다.
 local Pose = require("./Pose")
 assert(Pose.visualTier() == 2 and Pose.visualScale() == 0.65, "항구 기본 터치 품질 연결 실패")
