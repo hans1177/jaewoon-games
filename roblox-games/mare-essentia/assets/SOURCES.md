@@ -3260,3 +3260,25 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 등록은 기존 이미지 해시 승인·기존 Roblox 권한 등록 경로를 사용하며 신규 업로드 요청의 `expectedPrice`는 0이다. 자산 번호·체험 권한·실제 사용 여부는 별도 기록한다.
 
 별도 보강: `CardArt/event_chart_cape_indian_ocean` (1920×1080, `085243dcaf5a3ce493d31359d47a5f9e0d8a2ab4b8888d87554a1773b7d705d9`)는 희망봉부터 남서 인도양까지의 실제 지형 전용이다. 동일 Natural Earth v5.1.2 1:50m 공개 도메인 자료·투영 원장·해시 승인 및 정확한 `expectedPrice=0`을 사용한다. 케이프타운·모잠비크·킬와·잔지바르·몸바사·모가디슈·포트루이 7항구 좌표를 대조했으며, 서아프리카·기존 인도양 해도를 교체하지 않는다.
+| `cardart/` | am_bald_eagle.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/am_bald_eagle.png |
+| `cardart/` | zoo_albatross.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_albatross.png |
+| `cardart/` | zoo_arctic_fox.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_arctic_fox.png |
+| `cardart/` | zoo_barbary_ape.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_barbary_ape.png |
+| `cardart/` | zoo_beaver.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_beaver.png |
+| `cardart/` | zoo_bengal_tiger.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_bengal_tiger.png |
+| `cardart/` | zoo_camel.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_camel.png |
+| `cardart/` | zoo_crab_hermit.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_crab_hermit.png |
+| `cardart/` | zoo_crane.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_crane.png |
+| `cardart/` | zoo_cuttlefish.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_cuttlefish.png |
+| `cardart/` | zoo_dugong.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_dugong.png |
+| `cardart/` | zoo_elephant.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_elephant.png |
+| `cardart/` | zoo_flamingo.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_flamingo.png |
+| `cardart/` | zoo_flamingo_lake.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_flamingo_lake.png |
+| `cardart/` | zoo_flying_fish.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_flying_fish.png |
+| `cardart/` | zoo_hippo.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_hippo.png |
+| `cardart/` | zoo_manta.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_manta.png |
+| `cardart/` | zoo_octopus.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_octopus.png |
+| `cardart/` | zoo_sea_turtle.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_sea_turtle.png |
+| `cardart/` | zoo_seahorse.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_seahorse.png |
+| `cardart/` | zoo_skate.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_skate.png |
+| `cardart/` | zoo_whale_shark.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_whale_shark.png |
