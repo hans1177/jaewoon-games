@@ -58,6 +58,33 @@
       "path": "runs/49100927489"
     },
     {
+      "runId": "49103400772",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-weapons.json",
+      "portBatch": null,
+      "at": "2026-12-13T11:26:42.603Z",
+      "sourceRevision": "37425878cf8c07b189468630ca923c99b711274e",
+      "captureArtifact": {
+        "name": "studio-frames-49103400772",
+        "retentionDays": 1,
+        "runId": "49103400772"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 138,
+        "completedSteps": 5,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 27,
+        "capturedFrames": 0,
+        "abortedEarly": true
+      },
+      "path": "runs/49103400772"
+    },
+    {
       "runId": "49102937638",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-weapons.json",
@@ -272,33 +299,6 @@
         "abortedEarly": true
       },
       "path": "runs/49095340736"
-    },
-    {
-      "runId": "49091883467",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json",
-      "portBatch": null,
-      "at": "2026-12-13T09:28:39.822Z",
-      "sourceRevision": "dde5b325bb373d0b5aeb366efd3491cf1332a51c",
-      "captureArtifact": {
-        "name": "studio-frames-49091883467",
-        "retentionDays": 1,
-        "runId": "49091883467"
-      },
-      "result": "FAIL",
-      "frames": 96,
-      "changedFrames": 96,
-      "summary": {
-        "plannedSteps": 410,
-        "completedSteps": 408,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 96,
-        "capturedFrames": 96,
-        "abortedEarly": true
-      },
-      "path": "runs/49091883467"
     }
   ]
 }
