@@ -1,5 +1,6 @@
 --!nonstrict
--- Short, client-only support cues tied to the captain's actual moving ship.
+-- 파일명: NavalSupportShipVFX.luau
+-- 실제 동료 지원에 연결되는 선체 추적 시각 효과.
 -- The caller supplies confirmed combat/settlement or pickup events; no simulation state is written here.
 local F = {}
 
@@ -14,7 +15,7 @@ function F.new(RunService, Vector3, CFrame, Color3, Enum, Instance)
 	end
 	local function style(rgb, bright, length, interval, drift, draws)
 		return { fill = Color3.fromRGB(table.unpack(rgb)), accent = Color3.fromRGB(table.unpack(bright)),
-			length = length, interval = interval, drift = drift, draws = draws }
+			length = length * 1.8, interval = interval, drift = drift, draws = draws }
 	end
 	local designs = {
 		energy = style({83, 230, 221}, {219, 255, 255}, 0.78, 0, Vector3.new(0, 0.45, -0.18), {
@@ -69,10 +70,10 @@ function F.new(RunService, Vector3, CFrame, Color3, Enum, Instance)
 		local along = size.X >= size.Z
 		local bow = if along then bounds.RightVector else bounds.LookVector
 		if bow:Dot(Vector3.new(math.cos(ship.theta), 0, math.sin(ship.theta))) < 0 then bow = -bow end
-		local deckPoint = (bounds * CFrame.new(0, -size.Y * 0.20 + 0.85, 0)).Position
+		local deckPoint = (bounds * CFrame.new(0, -size.Y * 0.08 + 1.5, 0)).Position
 		local localDeck = model:GetPivot():ToObjectSpace(CFrame.lookAt(deckPoint, deckPoint + bow, bounds.UpVector))
 		local axes = Vector3.new(math.clamp((if along then size.Z else size.X) * 0.48, 3, 15),
-			math.clamp(size.Y * 0.14, 2.1, 5.5), math.clamp(ship.length * 0.44, 9, 24))
+			math.clamp(size.Y * 0.25, 4, 9), math.clamp(ship.length * 0.44, 9, 24))
 		while #state.effects >= 2 do table.remove(state.effects, 1):Destroy() end
 		local fx = Instance.new("Folder")
 		fx.Name, fx.Parent = "NavalSupportShip_" .. field, arena
@@ -81,13 +82,14 @@ function F.new(RunService, Vector3, CFrame, Color3, Enum, Instance)
 		for i = 1, math.min(#p.draws, if mobile then 4 else 5) do
 			local def = p.draws[i]
 			local a = def.a * axes
-			local form, shape, size0 = CFrame.new(a), Enum.PartType.Ball, Vector3.new(def.width, def.width, def.width)
+			local width = def.width * (if mobile then 2.7 else 3.2)
+			local form, shape, size0 = CFrame.new(a), Enum.PartType.Ball, Vector3.new(width, width, width)
 			if def.b then
 				local b = def.b * axes
 				local dir = b - a
 				local up = if math.abs(dir.Unit.Y) > 0.92 then Vector3.zAxis else Vector3.yAxis
 				form = CFrame.lookAt((a + b) / 2, b, up) * CFrame.Angles(math.pi / 2, 0, 0)
-				shape, size0 = Enum.PartType.Block, Vector3.new(def.width, dir.Magnitude, def.width)
+				shape, size0 = Enum.PartType.Block, Vector3.new(width, dir.Magnitude, width)
 			end
 			local prop = Instance.new("Part")
 			prop.Name, prop.Shape, prop.Material = "DeckCue", shape, Enum.Material.Neon
@@ -96,6 +98,32 @@ function F.new(RunService, Vector3, CFrame, Color3, Enum, Instance)
 			prop.Parent = fx
 			shapes[i] = { part = prop, form = form, delay = def.delay }
 		end
+		-- 동일한 지원 이벤트에서만 갑판 위로 직책별 색상의 광휘를 한 번 방출한다.
+		local anchor = Instance.new("Part")
+		anchor.Name = "SupportBurstAnchor"
+		anchor.Size = Vector3.new(1, 1, 1)
+		anchor.Transparency = 1
+		anchor.Anchored, anchor.CanCollide, anchor.CanQuery, anchor.CanTouch, anchor.CastShadow = true, false, false, false, false
+		anchor.CFrame = model:GetPivot() * localDeck * CFrame.new(0, axes.Y, 0)
+		anchor.Parent = fx
+		local sparks = Instance.new("ParticleEmitter")
+		sparks.Name = "DutySupportSparks"
+		sparks.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		sparks.Color = ColorSequence.new(p.accent, p.fill)
+		sparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.8), NumberSequenceKeypoint.new(0.35, 1.15), NumberSequenceKeypoint.new(1, 0) })
+		sparks.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(0.65, 0.15), NumberSequenceKeypoint.new(1, 1) })
+		sparks.LightEmission = 1
+		sparks.Lifetime = NumberRange.new(0.65, 1.1)
+		sparks.Speed = NumberRange.new(12, 25)
+		sparks.SpreadAngle = Vector2.new(85, 85)
+		sparks.Acceleration = Vector3.new(0, -7, 0)
+		sparks.Rate = 0
+		sparks.Parent = anchor
+		sparks:Emit(if mobile then 16 else 30)
+		local light = Instance.new("PointLight")
+		light.Color, light.Range, light.Brightness = p.fill, if mobile then 18 else 28, 2.5
+		light.Shadows = false
+		light.Parent = anchor
 		local connection
 		fx.Destroying:Connect(function()
 			if connection then connection:Disconnect() end
@@ -108,9 +136,11 @@ function F.new(RunService, Vector3, CFrame, Color3, Enum, Instance)
 			if elapsed >= p.length or not model.Parent or not arena.Parent then fx:Destroy(); return end
 			local t = elapsed / p.length
 			local deck = model:GetPivot() * localDeck * CFrame.new((p.drift * axes) * (1 - (1 - t) ^ 2))
+			anchor.CFrame = deck * CFrame.new(0, axes.Y, 0)
+			light.Brightness = 2.5 * (1 - t)
 			for _, item in ipairs(shapes) do
 				local progress = math.clamp((t - item.delay) / (1 - item.delay), 0, 1)
-				item.part.Transparency = 1 - math.sin(math.pi * progress) ^ 0.75 * (if mobile then 0.75 else 0.86)
+				item.part.Transparency = 1 - math.sin(math.pi * progress) ^ 0.55 * (if mobile then 0.92 else 0.98)
 				item.part.CFrame = deck * item.form
 			end
 		end)
