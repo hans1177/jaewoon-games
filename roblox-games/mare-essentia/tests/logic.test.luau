@@ -1469,6 +1469,24 @@ local function extraTests()
 			local chest=D.Quests.BattleChest
 			check("최고 후보 등급 1회: 전설 상자의 영웅 90%·전설 10%",
 				chest.highest(5,function() return .899 end)==4 and chest.highest(5,function() return .900 end)==5)
+			local cash=rewardState.coins
+			local buyOrder=D.CardBook.routineState(book).tavernOrder+1
+			check("전설 상자 구매: 잔액 부족이면 코인 차감 없음",
+				not act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"}) and rewardState.coins==cash)
+			rewardState.coins=chest.ShopPrices[5]+10
+			local purchased=act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"})
+			local paid=rewardState.stats.tavernTierBox
+			local repeated=act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"})
+			check("전설 상자 구매: 코인 한 번 차감·동일 후보 보존·중립 대표 전설 포함",
+				purchased and paid and #paid.ids==3 and repeated and rewardState.coins==10
+				and paid==rewardState.stats.tavernTierBox and chest.pool(D,"neutral",true).lo_54==5)
+			if paid then
+				local candidate=paid.ids[1]
+				local accepted=act(rewardState,"CardRoutineClaim",{source="tavern",token=paid.token,id=candidate})
+				check("상점 후보 한 장만 수령·같은 주문 재사용 불가",
+					accepted and not act(rewardState,"CardRoutineClaim",{source="tavern",token=paid.token,id=candidate})
+					and not act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"}))
+			end
 		end
 		-- [무형 연구 5계열 회귀] 발견 → 선행 보고 → 문헌 연구 → 보고 → 비교 연구.
 		for _, chain in {

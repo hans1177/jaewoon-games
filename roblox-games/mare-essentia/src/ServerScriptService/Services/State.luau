@@ -1105,6 +1105,14 @@ return function(D)
 				end
 			end
 		end
+		if type(saved.stats)=="table" and type(saved.stats.tavernTierBox)=="table" and s.cardbook then
+			local ledger=D.CardBook.routineState(s.cardbook)
+			local restored=D.Quests.BattleChest.restoreShop(D,saved.stats.tavernTierBox,ledger.tavernOrder)
+			if restored and not ledger.tavern then
+				(s.stats :: any).tavernTierBox=restored
+				ledger.sequence=math.max(ledger.sequence,restored.token)
+			end
+		end
 		if type(saved.stats)=="table" and type(saved.stats.storyBattleRewards)=="table" then
 			local restore: any=s.stats
 			restore.storyBattleRewards={}
