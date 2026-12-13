@@ -8,9 +8,10 @@ local TREND_DAYS, RECENT_DAYS, MAX_ROUTES = 120, 60, 16
 local LOCAL_REVIEW = 120
 local LEVELS = { autonomy = true, trade_post = true, protection = true, reasserted = true, independent = true }
 local TITLES = {
-	autonomy = "지역 자치 운용", trade_post = "교역소 상호협약", protection = "상호 보호 협약",
+	autonomy = "현지 자치 유지", trade_post = "교역소 협정", protection = "상호 보호 협정",
 	reasserted = "지역 권한 재확인", independent = "독립 확인",
 }
+local CONFLICT_TITLES = { resistance = "현지 저항", rebellion = "항구 반란", revolution = "체제 혁명", war = "교전 확인" }
 local DISCOUNT = { trade_post = 0.92, protection = 0.88 }
 local byPort = {}
 for _, row in ipairs(Catalog) do byPort[row.portId] = row end
@@ -46,7 +47,7 @@ local function government(st, town, ownerOf)
 end
 
 local function ledger(st)
-	if not st.regionalCharters then st.regionalCharters = { cases = {}, traffic = {} } end
+	if not st.regionalCharters then st.regionalCharters = { cases = {}, traffic = {}, conflicts = {} } end
 	return st.regionalCharters
 end
 
@@ -119,10 +120,11 @@ local function alliance(A, B)
 	return A.allies and B.allies and A.allies[B.id] == true and B.allies[A.id] == true
 end
 
-local function readiness(town, cityRow, strong)
+local function readiness(w, town, cityRow, strong)
+	local coverage = if w.regionalMarketCoverage then w.regionalMarketCoverage(town) else nil
 	local stage = if strong then 3 else 2
 	return num(town.stage) and town.stage >= stage and num(town.stability) and town.stability >= (if strong then 0.68 else 0.55)
-		and town.cov and num(town.cov.market) and town.cov.market >= (if strong then 0.92 else 0.78)
+		and num(coverage) and coverage >= (if strong then 0.92 else 0.78)
 		and cityRow and num(cityRow.unrest) and cityRow.unrest <= (if strong then 0.34 else 0.54)
 end
 
@@ -134,7 +136,7 @@ local function witnessed(flow, day, strong)
 end
 
 local function evidence(w, st, cfg, town, A, route, day, ownerOf, strong, expectedAuthority)
-	if not route or not A or not readiness(town, st.ports[town.id], strong) then return nil end
+	if not route or not A or not readiness(w, town, st.ports[town.id], strong) then return nil end
 	local R = w.towns[route]
 	local data = st.regionalCharters
 	local rows = data and data.traffic[town.id]
@@ -159,6 +161,95 @@ function P.capture(w, st, ownerOf)
 	return prev
 end
 
+
+-- 저항은 도시 불만과 현지 치안의 실제 동시 신호다. 평화적 협정과는 다른 기록이며 전투를 시작하지 않는다.
+function P.observeResistance(w, st, ownerOf, logEvent)
+	local day = w.day
+	if not dayOf(day) then return end
+	local data = ledger(st)
+	for _, cfg in ipairs(Catalog) do
+		local town = region(w, cfg, day)
+		if not town then continue end
+		local authority, A = government(st, town, ownerOf)
+		local city = st.ports[town.id]
+		local row = data.conflicts[town.id]
+		local foreign = authority ~= cfg.localCountry
+		local visibleUnrest = city and num(city.unrest) and city.unrest >= 0.68 and num(town.stability) and town.stability <= 0.52
+		local domesticCrisis = A and num(A.stab) and A.stab <= 0.34 and A.soc and num(A.soc.unrest) and A.soc.unrest >= 0.45
+		if A and visibleUnrest and (foreign or domesticCrisis) then
+			if not row or row.stage == "resistance" and row.authority ~= authority then
+				data.conflicts[town.id] = { stage = "resistance", localId = cfg.localCountry, authority = authority,
+					started = day, since = day, lastUnrest = day }
+				logEvent(st, authority, "regional_resistance", string.format("%s · 현지 저항 신호 확인", town.name or town.id))
+			elseif row.stage == "resistance" and row.authority == authority then
+				row.lastUnrest = day
+			end
+		elseif row and row.stage == "resistance" and row.lastUnrest + TREND_DAYS <= day then
+			data.conflicts[town.id] = nil
+		end
+	end
+end
+
+-- 호출자는 기존 항구 반란 로직에서 실제 점유 종료가 기록된 줄만 사용한다.
+function P.noteRebellion(w, st, portId, priorAuthority, currentAuthority)
+	local data = st.regionalCharters
+	local row = data and data.conflicts[portId]
+	if not row or row.stage ~= "resistance" or row.started >= w.day or row.authority ~= priorAuthority
+		or row.localId == priorAuthority or not currentAuthority or currentAuthority == priorAuthority then return false end
+	row.stage, row.since, row.nativeEventDay = "rebellion", w.day, w.day
+	row.opponent = priorAuthority
+	return true
+end
+
+-- 국가의 기존 혁명 분기에서 체제가 실제 교체된 경우만 인정한다. 정권 선거·투표는 제공하지 않는다.
+function P.noteRevolution(st, actor, oldRegime, newRegime)
+	local data = st.regionalCharters
+	if not data or not oldRegime or not newRegime or oldRegime == newRegime then return end
+	for _, row in pairs(data.conflicts) do
+		if row.stage == "resistance" and row.localId == actor and row.authority == actor and row.started < st.day then
+			row.stage, row.since, row.nativeEventDay = "revolution", st.day, st.day
+		end
+	end
+end
+
+local function sidesAtWar(st, a, b)
+	local A, B = st.states[a], st.states[b]
+	return A and B and A.war and B.war and A.war.foe == b and B.war.foe == a
+end
+
+local function observeNativeWar(w, st, town, row, logEvent)
+	if not row or (row.stage ~= "rebellion" and row.stage ~= "revolution") or not row.opponent
+		or row.since >= w.day or not sidesAtWar(st, row.localId, row.opponent) then return end
+	for _, event in ipairs(st.log) do
+		if event.kind == "war" and event.day == w.day and (event.id == row.localId or event.id == row.opponent) then
+			row.stage, row.since, row.warDay = "war", w.day, w.day
+			logEvent(st, row.localId, "regional_native_war", string.format("%s · 기존 교전 확인", town.name or town.id))
+			return
+		end
+	end
+end
+
+function P.conflictView(w, st, portId, ownerOf)
+	local cfg = byPort[portId]
+	local town = cfg and region(w, cfg, w.day)
+	local data = st.regionalCharters
+	local row = data and data.conflicts[portId]
+	if not town or not row then return nil end
+	local active
+	if row.stage == "war" then
+		active = sidesAtWar(st, row.localId, row.opponent) == true
+	elseif row.stage == "resistance" then
+		local here = ownerOf(st, portId, town)
+		active = here == row.authority and row.lastUnrest + 30 >= w.day
+	else
+		-- 반란·혁명은 이미 일어난 기록이다. 플레이어 전투 가능 여부가 아니다.
+		active = false
+	end
+	return { stage = row.stage, label = CONFLICT_TITLES[row.stage], active = active, localId = row.localId,
+		authority = row.authority, started = row.started, since = row.since, opponent = row.opponent,
+		nativeEventDay = row.nativeEventDay, warDay = row.warDay }
+end
+
 function P.step(w, st, ownerOf, prior, logEvent)
 	local day = w.day
 	if not dayOf(day) or (st.regionalCharters and st.regionalCharters.lastReview == day) then return end
@@ -179,6 +270,7 @@ function P.step(w, st, ownerOf, prior, logEvent)
 	for _, cfg in ipairs(Catalog) do
 		local town = region(w, cfg, day)
 		if not town then continue end
+		observeNativeWar(w, st, town, data.conflicts[town.id], logEvent)
 		local localId, A = government(st, town, ownerOf)
 		local row = data.cases[town.id]
 		local old = prior and prior[town.id]
@@ -212,7 +304,7 @@ function P.step(w, st, ownerOf, prior, logEvent)
 			end
 			continue
 		end
-		if not readiness(town, st.ports[town.id], false) then continue end
+		if not readiness(w, town, st.ports[town.id], false) then continue end
 		if not row or row.kind ~= "autonomy" then
 			transition(cfg, "autonomy", "현지 관할과 시장이 확인됐어요. 소유는 그대로예요.")
 			continue
@@ -274,6 +366,18 @@ function P.overview(w, st, ownerOf)
 	return rows
 end
 
+function P.conflictOverview(w, st, ownerOf)
+	local rows = {}
+	for _, cfg in ipairs(Catalog) do
+		local row = P.conflictView(w, st, cfg.portId, ownerOf)
+		if row then
+			row.portId, row.portName = cfg.portId, w.towns[cfg.portId].name
+			table.insert(rows, row)
+		end
+	end
+	return rows
+end
+
 function P.snapshot(st)
 	return st.regionalCharters
 end
@@ -282,12 +386,24 @@ function P.restore(w, st, raw)
 	st.regionalCharters = nil
 	if type(raw) ~= "table" or type(raw.cases) ~= "table" or type(raw.traffic) ~= "table"
 		or not dayOf(w.day) or (raw.lastReview ~= nil and (not dayOf(raw.lastReview) or raw.lastReview > w.day)) then return end
-	local out = { cases = {}, traffic = {}, lastReview = raw.lastReview }
+	local out = { cases = {}, traffic = {}, conflicts = {}, lastReview = raw.lastReview }
 	local year = worldYear(w, w.day)
 	for _, cfg in ipairs(Catalog) do
 		local town = region(w, cfg, w.day)
 		if not town then continue end
 		local id = town.id
+		local clash = type(raw.conflicts) == "table" and raw.conflicts[id]
+		if type(clash) == "table" and CONFLICT_TITLES[clash.stage] and clash.localId == cfg.localCountry
+			and type(clash.authority) == "string" and st.states[clash.authority]
+			and dayOf(clash.started) and dayOf(clash.since) and clash.started <= clash.since and clash.since <= w.day
+			and dayOf(clash.lastUnrest) and clash.started <= clash.lastUnrest and clash.lastUnrest <= w.day
+			and (clash.stage == "resistance" or (dayOf(clash.nativeEventDay) and clash.nativeEventDay > clash.started and clash.nativeEventDay <= clash.since))
+			and (clash.stage ~= "war" or (dayOf(clash.warDay) and clash.warDay == clash.since and clash.warDay > clash.nativeEventDay
+				and type(clash.opponent) == "string" and clash.opponent == clash.authority and clash.opponent ~= cfg.localCountry)) then
+			out.conflicts[id] = { stage = clash.stage, localId = clash.localId, authority = clash.authority, started = clash.started,
+				since = clash.since, lastUnrest = clash.lastUnrest, nativeEventDay = clash.nativeEventDay, warDay = clash.warDay,
+				opponent = if clash.opponent == clash.authority and clash.opponent ~= cfg.localCountry then clash.opponent else nil }
+		end
 		local row = raw.cases[id]
 		if type(row) == "table" and LEVELS[row.kind] and dayOf(row.since) and row.since <= w.day and type(row.reason) == "string" then
 			if not DISCOUNT[row.kind] then

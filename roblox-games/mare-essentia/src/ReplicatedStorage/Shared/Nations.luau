@@ -644,6 +644,7 @@ local function stepPorts(st, w)
 				st.owner[id] = nil
 				row.unrest, row.assim = 0.3, 1
 				logEvent(st, ownerId, "port_rebel", string.format("%s 항구 반란: %s 지배 종식", t.name or id, ownerId))
+				RegionalCharters.noteRebellion(w, st, id, ownerId, ownerOf(st, id, t))
 			end
 		end
 	end
@@ -1057,12 +1058,13 @@ local function stepState(st, S)
 	S.culture.level = level
 	-- 개혁·혁명
 	if S.stab < 0.25 and roll(st, S.id .. ":revolt") < 0.04 then
-		local old = reg.name
+		local old, oldRegime = reg.name, S.regime
 		S.regime = chooseRegimeAfter(st, S)
 		S.ruler = generatedRuler(st, S.id, groupOf(S.id), "혁명")
 		S.legit, S.stab = 0.5, 0.5
 		S.civilUntil = 0
 		logEvent(st, S.id, "revolution", string.format("%s 혁명: %s → %s", S.id, old, N.REGIMES[S.regime].name))
+		RegionalCharters.noteRevolution(st, S.id, oldRegime, S.regime)
 	elseif S.dev.learn > 55 and S.dev.admin > 50 and (S.regime == "absolute" or S.regime == "sultanate")
 		and roll(st, S.id .. ":reform") < 0.006 then
 		local old = reg.name
@@ -1490,13 +1492,14 @@ function N.step(w)
 	st.day = w.day
 	if st.day % N.STEP_DAYS ~= 0 then return end
 	aggregate(st, w)
+	RegionalCharters.observeResistance(w, st, ownerOf, logEvent)
+	local beforeCharters = RegionalCharters.capture(w, st, ownerOf)
 	local ids = {}
 	for id in pairs(st.states) do table.insert(ids, id) end
 	table.sort(ids)
 	for _, id in ipairs(ids) do
 		if st.states[id] then stepState(st, st.states[id]) end
 	end
-	local beforeCharters = RegionalCharters.capture(w, st, ownerOf)
 	stepDiplomacy(st, w)
 	stepVassals(st, w)
 	for _, id in ipairs(ids) do
@@ -1639,6 +1642,7 @@ function N.portView(st, w, portId)
 		culture = fam.name, language = fam.lang, faith = fam.faith, assimilation = row.assim, unrest = row.unrest,
 		pop = t.pop or 0, stage = t.stage or 1, tech = if techN > 0 then techSum / techN else 1, produces = produces,
 		regionalCharter = RegionalCharters.view(w, st, portId, ownerOf),
+		regionalConflict = RegionalCharters.conflictView(w, st, portId, ownerOf),
 	}
 end
 
@@ -1701,6 +1705,15 @@ function N.summary(st, w, portId, homeNation)
 			table.insert(lines, string.format("입장: %s · 관세 %d%%%s", STANCE_NAME[tf.stance] or tf.stance, math.floor(tf.rate * 100 + 0.5), if tf.closed then " · 금수" else ""))
 		end
 	end
+	local localConflict = pv.regionalConflict
+	if localConflict then
+		table.insert(lines, string.format("지역 사건: %s (%s)", localConflict.label, if localConflict.active then "진행" else "기록"))
+	end
+	for _, clash in ipairs(RegionalCharters.conflictOverview(w, st, ownerOf)) do
+		if clash.portId ~= portId then
+			table.insert(lines, string.format("%s · %s (%s)", clash.portName or clash.portId, clash.label, if clash.active then "진행" else "기록"))
+		end
+	end
 	local localCase = pv.regionalCharter
 	if localCase then
 		table.insert(lines, string.format("%s · %s%s", localCase.councilLabel, localCase.label,
@@ -1710,7 +1723,7 @@ function N.summary(st, w, portId, homeNation)
 	for _, charter in ipairs(RegionalCharters.overview(w, st, ownerOf)) do
 		if charter.portId ~= portId then table.insert(lines, (charter.portName or charter.portId) .. " · " .. charter.label) end
 	end
-	return { owner = ownerId, lines = lines, regionalCharter = localCase }
+	return { owner = ownerId, lines = lines, regionalCharter = localCase, regionalConflict = localConflict }
 end
 
 -- 세계 정세 표: 국력 순위 상위 limit 개 (표시 전용)

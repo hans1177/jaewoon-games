@@ -501,12 +501,19 @@ function E.stepIndustries(t)
 	return batches
 end
 
+-- 지역 협정은 저장 후 비어 있는 보급률 캐시 대신 실제 저장 시설과 정본 수요로 검증한다.
+local function regionalMarketCoverage(t)
+	local want = E.buildingTargets(t).market or 0
+	return if want > 0 then math.min(1.5, (t.bld.market or 0) / want) else 0
+end
+
 local function newWorld(opts, freshInfrastructure)
 	opts = opts or {}
 	E.START_YEAR_HINT = opts.year or 1650
 	local w = {
 		seed = opts.seed or 12345, day = 0, startYear = opts.year or 1650,
 		towns = {}, order = {}, shocks = {}, fired = {}, log = {},
+		regionalMarketCoverage = regionalMarketCoverage,
 		cycle = { x = 0, v = 0, lvl = {}, reg = {} },
 	}
 	for _, r in ipairs(Regions.List) do w.cycle.reg[r.id] = { x = 0, v = 0 } end

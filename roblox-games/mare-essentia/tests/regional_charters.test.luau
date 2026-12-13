@@ -9,8 +9,8 @@ local function check(ok, why)
 	checks += 1
 end
 
-local function owner(st, w, id)
-	return N.portOwner(st, w, id)
+local function owner(st, id, town)
+	return N.portOwner(st, { towns = { [id] = town } }, id)
 end
 local function log(st, actor, kind, line)
 	table.insert(st.log, { actor = actor, kind = kind, text = line })
@@ -22,6 +22,7 @@ end
 local function ready(w, id)
 	local t = w.towns[id]
 	t.stability, t.stage, t.cov.market = 0.85, 3, 1
+	t.bld.market = E.buildingTargets(t).market
 	w.nations.ports[id] = w.nations.ports[id] or { fam = "latin", assim = 1, unrest = 0.1 }
 	w.nations.ports[id].unrest = 0.15
 	return t
@@ -47,11 +48,11 @@ end
 local w = E.newWorld({ seed = 17, year = 1650 })
 local st = w.nations
 for _, cfg in ipairs(Catalog) do
-	check(owner(st,w,cfg.portId) == cfg.localCountry and st.liege[cfg.localCountry] == nil and st.owner[cfg.portId] == nil,
+	check(N.portOwner(st,w,cfg.portId) == cfg.localCountry and st.liege[cfg.localCountry] == nil and st.owner[cfg.portId] == nil,
 		"unchanged initial authority: " .. cfg.portId)
 	check(N.portView(st, w, cfg.portId).regionalCharter == nil, "no starting agreement: " .. cfg.portId)
 end
-check(owner(st,w,"goa") == "portugal" and owner(st,w,"sao_tome") == "portugal" and owner(st,w,"ternate") == "netherlands",
+check(N.portOwner(st,w,"goa") == "portugal" and N.portOwner(st,w,"sao_tome") == "portugal" and N.portOwner(st,w,"ternate") == "netherlands",
 	"existing separate jurisdictions can serve routes")
 ready(w, "elmina")
 ready(w, "calicut")
@@ -115,7 +116,7 @@ check(not Charter.view(w,st,"elmina",owner), "foreign controller suppresses any 
 local before = Charter.capture(w,st,owner)
 st.owner.elmina = nil -- existing N.stepPorts may already have ended occupation before the observer runs.
 at(w, 210, before)
-check(Charter.view(w,st,"elmina",owner).kind == "reasserted" and owner(st,w,"elmina") == "gold_coast",
+check(Charter.view(w,st,"elmina",owner).kind == "reasserted" and N.portOwner(st,w,"elmina") == "gold_coast",
 	"actual port return is not national independence when there was no liege change")
 st.liege.gold_coast = "portugal"
 before = Charter.capture(w,st,owner)
@@ -191,5 +192,54 @@ do
 	check(Charter.view(alt,nat,"makassar",owner).authority == "native:passage"
 		and A.pacts.netherlands.kind == "passage" and B.pacts.celebes.kind == "passage",
 		"valid reciprocal passage proves authority without replacing the existing native pact")
+end
+do
+	local clash = E.newWorld({ seed = 13, year = 1650 })
+	local nat = clash.nations
+	local city = ready(clash, "elmina")
+	nat.owner.elmina = "portugal"
+	city.stability, nat.ports.elmina.unrest = 0.41, 0.77
+	clash.day, nat.day = 30, 30
+	Charter.observeResistance(clash,nat,owner,log)
+	local observed = Charter.conflictView(clash,nat,"elmina",owner)
+	check(observed and observed.stage == "resistance" and observed.active, "real simultaneously measured local unrest and foreign authority open the resistance record")
+	check(not nat.states.portugal.war and nat.owner.elmina == "portugal", "resistance does not start war or change occupation")
+	check(not Charter.noteRebellion(clash,nat,"elmina","portugal","gold_coast"), "no fabricated same-day escalation")
+	clash.day, nat.day = 60, 60
+	nat.owner.elmina = nil -- native verified port revolt's result supplied to observer hook in production
+	check(Charter.noteRebellion(clash,nat,"elmina","portugal","gold_coast"), "only an exact native uprising with prior resistance advances")
+	at(clash,60)
+	check(Charter.conflictView(clash,nat,"elmina",owner).stage == "rebellion" and not nat.states.gold_coast.war, "verified local rebellion alone is not a national war")
+	nat.states.gold_coast.war, nat.states.portugal.war = { foe = "portugal" }, { foe = "gold_coast" }
+	at(clash,90)
+	check(Charter.conflictView(clash,nat,"elmina",owner).stage == "rebellion", "war pointers without a new sourced native declaration do not extend this case")
+	table.insert(nat.log,{ day = 120, kind = "war", id = "portugal", text = "기존 선언 확인" })
+	at(clash,120)
+	local war = Charter.conflictView(clash,nat,"elmina",owner)
+	check(war.stage == "war" and war.active and war.opponent == "portugal" and war.nativeEventDay == 60, "already-declared matching native mutual war can be observed")
+	local recovered = assert(E.restoreWorld(E.snapshot(clash)))
+	local record = Charter.conflictView(recovered,recovered.nations,"elmina",owner)
+	check(record and record.stage == "war" and record.nativeEventDay == 60, "native conflict evidence is retained in existing world snapshot")
+	nat.states.gold_coast.war, nat.states.portugal.war = nil, nil
+	check(not Charter.conflictView(clash,nat,"elmina",owner).active, "cleared war stops live status without inventing peace negotiations")
+end
+do
+	local clash = E.newWorld({ seed = 31, year = 1650 })
+	local nat = clash.nations
+	local city = ready(clash, "calicut")
+	city.stability, nat.ports.calicut.unrest = 0.38, 0.77
+	local A = nat.states.malabar
+	A.stab, A.soc.unrest = 0.22, 0.76
+	clash.day, nat.day = 30, 30
+	Charter.observeResistance(clash,nat,owner,log)
+	clash.day, nat.day = 60, 60
+	Charter.noteRevolution(nat, "malabar", "absolute", "absolute")
+	check(Charter.conflictView(clash,nat,"calicut",owner).stage == "resistance", "same regime is not proof of revolution")
+	Charter.noteRevolution(nat, "malabar", "absolute", "parliament")
+	check(Charter.conflictView(clash,nat,"calicut",owner).stage == "revolution", "existing revolution with actual regime change can be observed")
+	nat.states.malabar.war, nat.states.portugal.war = { foe = "portugal" }, { foe = "malabar" }
+	table.insert(nat.log,{ day = 90, kind = "war", id = "malabar", text = "다른 전쟁" })
+	at(clash,90)
+	check(Charter.conflictView(clash,nat,"calicut",owner).stage == "revolution", "independent later war is not attributed to domestic regime change")
 end
 print(string.format("regional charter politics: %d checks passed", checks))
