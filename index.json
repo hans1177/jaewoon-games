@@ -58,6 +58,33 @@
       "path": "runs/49136679688"
     },
     {
+      "runId": "49137822906",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-13T17:06:51.960Z",
+      "sourceRevision": "13afb95363dd118339b55e2b51044c87d92c1ad5",
+      "captureArtifact": {
+        "name": "studio-frames-49137822906",
+        "retentionDays": 1,
+        "runId": "49137822906"
+      },
+      "result": "FAIL",
+      "frames": 20,
+      "changedFrames": 15,
+      "summary": {
+        "plannedSteps": 1304,
+        "completedSteps": 84,
+        "plannedClicks": 15,
+        "successfulClicks": 8,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 19,
+        "abortedEarly": true
+      },
+      "path": "runs/49137822906"
+    },
+    {
       "runId": "49135080967",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/49132898536"
-    },
-    {
-      "runId": "49132503358",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-13T16:15:25.543Z",
-      "sourceRevision": "1d8be2f734c9be2d27760516bf164d8a89475f6c",
-      "captureArtifact": {
-        "name": "studio-frames-49132503358",
-        "retentionDays": 1,
-        "runId": "49132503358"
-      },
-      "result": "FAIL",
-      "frames": 5,
-      "changedFrames": 2,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 23,
-        "plannedClicks": 14,
-        "successfulClicks": 4,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 5,
-        "abortedEarly": true
-      },
-      "path": "runs/49132503358"
     },
     {
       "runId": "49129552225",
