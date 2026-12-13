@@ -10646,6 +10646,25 @@ function PortScene.build(info, onFacility)
 				local cf, size = signature:GetBoundingBox()
 				doorHalfDepth = (math.abs(cf.RightVector.Z) * size.X + math.abs(cf.UpVector.Z) * size.Y
 					+ math.abs(cf.LookVector.Z) * size.Z) * 0.5
+				-- 지붕 돌출부가 아닌 문 앞 통로와 보행 높이에 걸리는 실제 부품의 앞쪽 경계.
+				-- 투명해도 충돌하는 부품은 통로 장애물이므로 포함한다.
+				if originalFacility then
+					local front = -math.huge
+					local entryCenter = f.pos.X + (entryOffset or 0)
+					for _, piece in signature:GetDescendants() do
+						if not piece:IsA("BasePart") or (piece.Transparency >= 0.98 and not piece.CanCollide) then continue end
+						local pose, half = piece.CFrame, piece.Size * 0.5
+						local hx = math.abs(pose.RightVector.X) * half.X + math.abs(pose.UpVector.X) * half.Y + math.abs(pose.LookVector.X) * half.Z
+						local hy = math.abs(pose.RightVector.Y) * half.X + math.abs(pose.UpVector.Y) * half.Y + math.abs(pose.LookVector.Y) * half.Z
+						local hz = math.abs(pose.RightVector.Z) * half.X + math.abs(pose.UpVector.Z) * half.Y + math.abs(pose.LookVector.Z) * half.Z
+						if math.abs(pose.Position.X - entryCenter) <= hx + 2
+							and pose.Position.Y + hy > f.pos.Y + 0.15 and pose.Position.Y - hy < f.pos.Y + 5 then
+							front = math.max(front, (pose.Position.Z - f.pos.Z) * direction + hz)
+						end
+					end
+					-- 앞면 경계를 확인하지 못하면 기존 보수적 외곽을 유지한다.
+					if front > 0 and front < math.huge then doorHalfDepth = front end
+				end
 			end
 			local doorX = f.pos.X + (entryOffset or 0)
 			local doorZ = f.pos.Z + direction * (doorHalfDepth + 2)
