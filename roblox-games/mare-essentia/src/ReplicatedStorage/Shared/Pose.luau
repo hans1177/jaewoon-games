@@ -3719,6 +3719,18 @@ function Pose.work(model, kind, t, moving)
 		set(m.rightArm, A(-1.05 + beat * 0.28, 0, -0.18))
 		set(m.leftElbow, A(-0.9, 0, 0)); set(m.rightElbow, A(-0.9, 0, 0))
 		set(m.neck, A(0.2, 0, 0))
+	elseif kind == "knit" then
+		-- [뜨개·실 작업] 받치는 손과 실을 거는 손이 엇갈려 움직인다. 기존 R15 관절과 보간만 사용한다.
+		local phase = t * 3.15
+		local stitch, tension = math.sin(phase), math.cos(phase)
+		set(m.leftArm, A(0.83 + stitch * 0.07, -0.10, 0.20))
+		set(m.rightArm, A(0.96 - stitch * 0.09, 0.09, -0.23))
+		set(m.leftElbow, A(-1.10 - stitch * 0.08, 0.025 * tension, 0))
+		set(m.rightElbow, A(-1.18 + stitch * 0.14, -0.035 * tension, 0))
+		set(m.leftWrist, A(0.035 + tension * 0.065, 0.055 * stitch, -0.07))
+		set(m.rightWrist, A(-0.025 - tension * 0.10, -0.07 * stitch, 0.10))
+		set(m.waist, A(0.11 + stitch * 0.025, 0, 0))
+		set(m.neck, A(0.29, tension * 0.045, 0))
 	elseif kind == "sew" then
 		-- 재단사: 천을 잡고 바늘을 내미는 손과 고개가 함께 움직인다.
 		local beat = math.sin(t * 3.4)
