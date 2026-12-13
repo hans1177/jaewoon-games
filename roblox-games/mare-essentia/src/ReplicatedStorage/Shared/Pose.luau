@@ -1647,16 +1647,14 @@ function Pose.residentJointAttachment(part, joint, other)
 end
 
 function Pose.residentNamedBone(parent, name, recursive)
-	local exact = parent:FindFirstChild(name, recursive)
-	if exact and exact:IsA("Bone") then return exact end
 	local found = nil
 	for _, item in (if recursive then parent:GetDescendants() else parent:GetChildren()) do
 		if item:IsA("Bone") and item.Name:lower() == name then
-			if found then return nil end
+			if found then return nil, true end -- 정확한 이름도 중복이면 임의 선택하지 않는다.
 			found = item
 		end
 	end
-	return found
+	return found, false
 end
 
 function Pose.residentSectionFit(skin, model, section, registeredId)
@@ -1740,13 +1738,32 @@ end
 -- 원본의 좌우 foot 오프셋은 모두 calf 로컬 +Y다. 수입에서 쓰지 않는 foot만
 -- 빠진 경우에 한해, 실제 thigh→calf 방향과도 맞는 동일한 축을 사용한다.
 function Pose.residentPantsRestDirection(assetId, bone, child)
+	local approved = assetId == 107749500660440 or assetId == 120661924560347
+		or assetId == 100287722552216 or assetId == 108485734659615
+	if not bone or not bone:IsA("Bone") then return nil end
+	-- 등록 바지의 실제 같은 쪽 하위 관절을 사용한다. 중간 Bone이 남은 수입본도
+	-- 실재하는 후손의 월드 휴식 좌표를 상위 Bone 로컬 좌표로 변환한다.
+	local name = bone.Name:lower()
+	local thighSide, calfSide = name:match("^thigh_([lr])$"), name:match("^calf_([lr])$")
+	if approved and (thighSide or calfSide) then
+		local endpointName = if thighSide then "calf_" .. thighSide else "foot_" .. calfSide
+		local endpoint, ambiguous = Pose.residentNamedBone(bone, endpointName, true)
+		if ambiguous then return nil end
+		if endpoint then
+			local owner = endpoint.Parent
+			while owner and owner ~= bone and owner:IsA("Bone") do owner = owner.Parent end
+			if owner ~= bone then return nil end
+			local offset = bone.WorldCFrame:PointToObjectSpace(endpoint.WorldPosition)
+			return if offset.Magnitude > 0.0001 then offset.Unit else nil
+		end
+		-- 실제 말단 이름이 하나도 없을 때만 기존 원본 축 보정을 검토한다.
+		child = nil
+	end
 	if child then
 		return if child:IsA("Bone") and child.CFrame.Position.Magnitude > 0.0001 then child.CFrame.Position.Unit else nil
 	end
-	if assetId ~= 107749500660440 and assetId ~= 120661924560347
-		and assetId ~= 100287722552216 and assetId ~= 108485734659615 then return nil end
-	if not bone or not bone:IsA("Bone") then return nil end
-	local side = bone.Name:lower():match("^calf_([lr])$")
+	if not approved then return nil end
+	local side = calfSide
 	local parent = bone.Parent
 	if not (side and parent and parent:IsA("Bone") and parent.Name:lower() == "thigh_" .. side) then return nil end
 	local shin = bone.WorldPosition - parent.WorldPosition
