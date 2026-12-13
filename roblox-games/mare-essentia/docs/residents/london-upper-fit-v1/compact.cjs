@@ -172,7 +172,7 @@ if (require.main === module) {
   const fs = require('node:fs');
   const path = require('node:path');
   const crypto = require('node:crypto');
-  const root = path.resolve(__dirname,'../..');
+  const root = path.resolve(__dirname,'../../..');
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname,'source-proof.json'),'utf8'));
   const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
   for (const row of manifest.rows) {
