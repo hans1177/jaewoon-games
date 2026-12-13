@@ -11624,6 +11624,18 @@ function H.renderSystemMail(documents)
 	end
 end
 
+function H.addLocalStoryLeads(facility)
+	for _, lead in (view.cardAcquisition and view.cardAcquisition.openingLeads) or {} do
+		if lead.facility ~= facility then continue end
+		add(function()
+			return mkRow(content,lead.title,lead.line,{{text="단서 위치",color=COLORS.blue,onClick=function()
+				H.openCardAcquisition(nil,nil,nil,nil,nil,nil,true,nil,nil,nil,nil,
+					{key=lead.key,node=lead.node,status=lead.status})
+			end}},98)
+		end)
+	end
+end
+
 function RENDERERS.market()
 	if H.campaignTradeReturn then
 		local id=H.campaignTradeReturn
@@ -11641,6 +11653,7 @@ function RENDERERS.market()
 	end
 	local hasGuild = view.guild and table.find(view.facilities or {}, "guild") ~= nil
 	local page = H.marketPage or (if hasGuild then "guild" else "board")
+	if page=="guild" and hasGuild then H.addLocalStoryLeads("guild") end
 	add(function()
 		local bar = Instance.new("Frame")
 		bar.Name = "MarketSectionIndex"
@@ -23239,6 +23252,7 @@ function RENDERERS.encyclopedia()
 	end
 end
 function RENDERERS.scholar()
+	H.addLocalStoryLeads("scholar")
 	H.exploreScholarView = true
 	local ok, err = pcall(RENDERERS.explore)
 	H.exploreScholarView = nil
@@ -24132,6 +24146,7 @@ end
 -- 전투 본부의 대규모 해전 의뢰: 여러 파도로 이어지는 작전
 function RENDERERS.board()
 	H.walletBar("tavern")
+	H.addLocalStoryLeads("tavern")
 	local q = view.tavernQ or {}
 	if view.ship and view.companions then
 		add(function()
