@@ -547796,11 +547796,149 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_a36dc037a7ec5260226b2124",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18963",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "4500e716eeb06ad0167e9fc3972f4ab36f3de84b",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18963,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-kilwa-ruins-origin-20261213",
+        "baseSha": "4500e716eeb06ad0167e9fc3972f4ab36f3de84b",
+        "headSha": "358db29c8eeb7cd6be84e15c538e1ea69a7eebb1",
+        "mergeCommitSha": "4dc81130bff8a884e5034ea2753a792b639d03ee",
+        "mergedAt": "2026-12-13T08:50:18Z",
+        "authorLogin": "hans1177",
+        "titleHash": "5a2a34f17919464e04d4dc3053c60d87911f10d0315dd682bcaf450ee62777be",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-kilwa-ruins-origin-20261213",
+        "candidateSha": "358db29c8eeb7cd6be84e15c538e1ea69a7eebb1"
+      },
+      "changeStats": {
+        "changedFileCount": 15,
+        "codingRelevantFileCount": 9,
+        "addedLineCount": 608,
+        "deletedLineCount": 550,
+        "changedFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_colombo_gems.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_colombo_gems.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_kilwa_ruins.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_kilwa_ruins.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb.license.json",
+          "roblox-games/mare-essentia/docs/battle_backdrops/WORK_PRODUCTION_BRIEF.md",
+          "roblox-games/mare-essentia/docs/battle_backdrops/field/calicut.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalPanel.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_colombo_gems.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_kilwa_ruins.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalPanel.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18963",
+        "merge-commit:4dc81130bff8a884e5034ea2753a792b639d03ee",
+        "base-main:4500e716eeb06ad0167e9fc3972f4ab36f3de84b"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4039
+    "total": 4040
   }
 }
