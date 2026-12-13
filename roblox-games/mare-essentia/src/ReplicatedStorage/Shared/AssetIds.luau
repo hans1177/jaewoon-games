@@ -1988,6 +1988,7 @@ return {
 	["Terrain/field_amsterdam_polder"] = 117941586324382,
 	["Terrain/field_amsterdam_telescope"] = 80683876074545,
 	["Terrain/field_angkor_jungle"] = 136733526108815,
+	["Terrain/field_antwerp_monastery_herbs"] = 127637708977982,
 	["Terrain/field_athens_parthenon"] = 118477403001196,
 	["Terrain/field_bergen_cliffs"] = 83307708192068,
 	["Terrain/field_bergen_fjord"] = 74608772177126,
