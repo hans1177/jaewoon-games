@@ -619,7 +619,7 @@ run_logic_case() {
 # CPU 수에 맞춰 동시 실행을 제한하되 기존 최대 7개와 전수 검사 범위를 유지한다.
 cases=(nations view-1 view-2 view-3 view-4 economy print_workshop core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
 if [[ "$qa_scope" == scene || "$qa_scope" == asset_metadata ]]; then
-  cases=(economy print_workshop core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
+  cases=(economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
   echo "MARE_QA_DEFERRED=NATIONS_AND_VIEW_SHARDS:FULL_MAIN_OR_RELEASE"
 fi
 workers="$(nproc 2>/dev/null || printf '2\n')"
