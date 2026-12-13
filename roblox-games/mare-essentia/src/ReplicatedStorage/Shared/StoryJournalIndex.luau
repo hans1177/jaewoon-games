@@ -106,10 +106,11 @@ function J.collect(ctx,view)
 			if n.status=="done" then
 				n.knowledge=if n.knowledge and known[n.knowledge] then n.knowledge else nil
 				local sealed=n.chest and chests[n.chest]
-				n.chest=if sealed and ctx.CB.def(sealed) then n.chest else nil
-				local battle=sealed or n.battle
-				n.battle=if battle and ctx.CB.def(battle) and (sealed==battle or (owned[battle] or 0)>0) then battle else nil
-				n.battleOwned=n.battle~=nil and (owned[n.battle] or 0)>0
+				n.chest=if type(sealed)=="table" then n.chest else nil
+				n.chestTier=if n.chest then sealed.tier else nil
+				local battle=n.battle
+				n.battle=if battle and ctx.CB.def(battle) and (owned[battle] or 0)>0 then battle else nil
+				n.battleOwned=n.battle~=nil
 			else n.knowledge,n.battle,n.chest=nil,nil,nil end
 		end
 		local nDone,total=0,0

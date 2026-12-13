@@ -534,35 +534,42 @@ return function(D, S)
 		return D.Quests.Story(quest, good and good.name, port and port.name)
 	end
 
-	-- Chapter proof is checked before writing this server-only entitlement. Opening a chest
-	-- only dispatches that persisted ID; no roll, paid chest, or repeat payout is involved.
-	local function queuedStoryBattleReward(state, source, cardId)
-		if type(source)~="string" or not D.CardBook.def(cardId) then return false end
-		local owned=state.cardbook and state.cardbook.owned
-		if owned and (owned[cardId] or 0)>0 then return true end
+	local Chest=D.Quests.BattleChest
+	local function queuedStoryBattleReward(state,source,cardId)
+		if type(source)~="string" then return false end
+		local region,tier=Chest.spec(D,state,source,cardId,false)
+		if not region then return false end
 		state.stats.storyBattleRewards=state.stats.storyBattleRewards or {}
-		state.stats.storyBattleRewards[source]=cardId
+		if not state.stats.storyBattleRewards[source] then
+			state.stats.storyBattleRewards[source]={region=region,tier=tier}
+		end
 		return true
 	end
 
-	function handlers.OpenStoryBattleReward(state,p)
+	function handlers.OpenStoryBattleReward(state,p,ctx)
 		if type(p)~="table" or type(p.source)~="string" then return false,"열 수 있는 이야기 상자가 없어요" end
-		local source: string=p.source
-		local reward=state.stats.storyBattleRewards and state.stats.storyBattleRewards[source]
-		if not reward or not D.CardBook.def(reward) then return false,"열 수 있는 이야기 상자가 없어요" end
-		local quest=D.Quests.ById[source]
-		local bossId=string.match(source,"^sea%-study:([%w_]+)$")
-		local boss=bossId and D.Bosses.ById[bossId]
-		local rec=bossId and state.bosses[bossId]
-		local legitimate=(quest and state.quests.done[source] and quest.cardAcquisitionRegion and quest.battleCardRewardId==reward)
-			or (boss and rec and rec.defeated>0 and rec.legend and rec.legend.studyDone
-				and state.reported[boss.cardId] and D.CardBook.BOSS_CARD[bossId]==reward)
-		if not legitimate then return false,"완료한 이야기의 원래 보상만 열 수 있어요" end
-		local msgs={}
-		local ok=S.Cardbook.rewardStory(state,reward,msgs)
-		if not ok then return false,"이야기 보상을 수령할 수 없어요" end
-		state.stats.storyBattleRewards[source]=nil
-		return true,table.concat(msgs,"\n")
+		local source=p.source
+		local rewards=state.stats.storyBattleRewards
+		local saved=rewards and rewards[source]
+		local region,tier=Chest.spec(D,state,source,if type(saved)=="string" then saved else nil,true)
+		if not saved or not region then return false,"열 수 있는 이야기 상자가 없어요" end
+		if type(saved)=="string" then
+			saved={region=region,tier=tier}
+			rewards[source]=saved
+		end
+		if p.id==nil then
+			if not saved.ids then
+				saved.ids=Chest.draw(Chest.pool(D,region),tier,(ctx and ctx.rng) or math.random)
+			end
+			return saved.ids~=nil, if saved.ids then "후보 3장 중 1장을 선택하세요" else "이 상자의 후보를 아직 구성할 수 없어요"
+		end
+		if type(p.id)~="string" or not saved.ids or not table.find(saved.ids,p.id) then return false,"이 상자에 없는 후보예요" end
+		local book=S.Cardbook.get(state)
+		local card=D.CardBook.def(p.id)
+		if not card or not Chest.pool(D,region)[p.id] or not D.CardBook.grant(book,p.id,1) then return false,"이 카드로 선택할 수 없어요" end
+		book.lastGranted=p.id
+		rewards[source]=nil
+		return true,"배틀 카드 획득: "..card.name
 	end
 
 	local function payout(state: any, quest: any, label: string, msgs: {string})
@@ -665,12 +672,11 @@ return function(D, S)
 			if newlyGranted then receipt.permit = { name = port and port.name or quest.rewardPermit } end
 			table.insert(msgs, string.format("📜 %s 길드 허가증을 받았다! 이제 특산품·명품을 살 수 있어요", port and port.name or quest.rewardPermit))
 		end
-		-- Only an authored battle reward can leave a fixed sealed entitlement.
-		-- Ordinary quest completion keeps its authored knowledge, goods and progression rewards.
-		if quest.cardAcquisitionRegion and quest.battleCardRewardId
-			and queuedStoryBattleReward(state,quest.id,quest.battleCardRewardId)
+		-- Authored side stories award a regional chest tier, not a named card.
+		if quest.cardAcquisitionRegion and not quest.cardAcquisitionGoal
+			and queuedStoryBattleReward(state,quest.id)
 			and state.stats.storyBattleRewards and state.stats.storyBattleRewards[quest.id] then
-			table.insert(msgs,"이야기 창에서 확정 보상 상자를 열 수 있어요.")
+			table.insert(msgs,"이야기 창에서 배틀 카드 상자를 열 수 있어요.")
 		end
 		-- 어려운 기술 퀘스트(연속 퀘스트·지식 이해)를 해내면 역사가 앞당겨진다
 		if quest.after or quest.kind == "understand_card" or quest.kind == "understand" then
