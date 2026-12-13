@@ -573,7 +573,62 @@ return function(D, S)
 		return true,table.concat(msgs,"\n")
 	end
 
+	local STUDY_CITY_REASON = {
+		city = "도시 규모가 공방 실용화 기준에 못 미쳐요.",
+		research = "도시 공예 연구가 기준에 못 미쳐요.",
+		capital = "시청 국고가 공방 비용에 부족해요.",
+		resource = "도시에 필요한 원료가 부족해요.",
+		prerequisite = "먼저 필요한 도시 기술을 도입해야 해요.",
+		adopted = "이 도시는 이미 개량 유리 공방을 운영해요.",
+		unavailable = "도시 시뮬레이션을 확인할 수 없어요.",
+	}
+
+	local function civicStudyBlock(state, study)
+		if state.portId ~= study.portId then return "베네치아 서재에서 검증할 수 있어요." end
+		local dev = S.Village.portDev(state, study.portId)
+		if not dev or not D.Facilities.has("scholar", study.portId, S.Harbor.level(state), dev.level) then
+			return "실제로 서재가 열린 뒤 렌즈를 검증할 수 있어요."
+		end
+		local proof = D.KnowledgeTree.technologyStudyProgress(state, study.id)
+		if not proof or not proof.open then
+			local missing = {}
+			for _, section in ipairs(study.requirements) do
+				for _, id in ipairs(section.cards) do
+					if not (state.discovered[id] and state.reported[id]) then
+						table.insert(missing, D.Cards.ById[id].name)
+					end
+				end
+			end
+			return "먼저 조사하고 보고할 자료: " .. table.concat(missing, " · ")
+		end
+		local status = S.Econ and S.Econ.civicStudyStatus and S.Econ.civicStudyStatus(state, study) or "unavailable"
+		if status == "ready" then return nil end
+		return STUDY_CITY_REASON[status] or STUDY_CITY_REASON.unavailable
+	end
+
+	local function civicStudies(state)
+		local rows = {}
+		for _, study in pairs(D.KnowledgeTree.TechnologyStudies) do
+			if study.portId == state.portId then
+				local blocked = civicStudyBlock(state, study)
+				local proof = D.KnowledgeTree.technologyStudyProgress(state, study.id)
+				table.insert(rows, { id = study.id, name = study.name, detail = study.detail, blocked = blocked,
+					complete = proof.complete, total = proof.total })
+			end
+		end
+		return rows
+	end
+
 	function handlers.StudyKnowledgeCard(state, p)
+		if type(p) == "table" and p.technologyStudyId ~= nil then
+			local rule = type(p.technologyStudyId) == "string" and D.KnowledgeTree.TechnologyStudies[p.technologyStudyId]
+			if not rule or p.cardId ~= nil then return false, "알 수 없는 도시 실험이에요." end
+			local why = civicStudyBlock(state, rule)
+			if why then return false, why end
+			local outcome = S.Econ.adoptCivicStudy(state, rule.id)
+			if outcome ~= "applied" then return false, STUDY_CITY_REASON[outcome] or STUDY_CITY_REASON.unavailable end
+			return true, "세 보고를 대조해 베네치아 시청에 개량 유리 공방 실용화를 제안했어요."
+		end
 		local cardId = type(p) == "table" and type(p.cardId) == "string" and p.cardId
 		local selected = cardId and D.Cards.ById[cardId]
 		if not selected or not selected.visitPort or not selected.research or not selected.research.reported then
@@ -644,5 +699,5 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
-	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, siteBlockReason = siteBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf }
+	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf }
 end

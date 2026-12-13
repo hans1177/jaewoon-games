@@ -341,6 +341,37 @@ return function(D, S)
 		return town
 	end
 
+	-- 서재 실험은 가산점을 만드는 대신, 이미 모든 조건이 맞는 해당 도시의
+	-- 기존 실용화만 요청한다. 정해진 기술 하나만 처리하며 다른 분야는 자동 시뮬에 둔다.
+	local function applyCivicStudy(w: any, study: any): string
+		local t = w and w.towns[study.portId]
+		local node = E and E.CIVIL_TECH_BY_ID[study.technologyId]
+		if not t or not node then return "unavailable" end
+		local status = E.technologyStatus(t, node)
+		if status ~= "ready" then return status end
+		if E.adoptTechnologies(t, w, node.id) ~= 1 then return "unavailable" end
+		worldDirty = true
+		table.insert(pendingOps, { kind = "civic_study", studyId = study.id })
+		return "applied"
+	end
+
+	function X.civicStudyStatus(state: any, study: any): string
+		local w = ensure(state)
+		local t = w and w.towns[study.portId]
+		local node = E and E.CIVIL_TECH_BY_ID[study.technologyId]
+		return if t and node then E.technologyStatus(t, node) else "unavailable"
+	end
+
+	function X.adoptCivicStudy(state: any, studyId: string): string
+		local K = D.KnowledgeTree
+		local study = K and K.TechnologyStudies[studyId]
+		local progress = study and K.technologyStudyProgress(state, studyId)
+		if not study or not progress or not progress.open or state.portId ~= study.portId then return "unavailable" end
+		local dev = S.Village.portDev(state, study.portId)
+		if not dev or not D.Facilities.has("scholar", study.portId, S.Harbor.level(state), dev.level) then return "unavailable" end
+		return applyCivicStudy(ensure(state), study)
+	end
+
 	-- [서버 간 공유] 일정 주기로만 UpdateAsync를 써서 요청량을 제한한다.
 	-- 더 새 기록이 들어온 충돌에서는 뒤처진 세계로 덮지 않고, 미반영 교역·연구 사건만 최신 세계에 재적용한다.
 	function X.sync(state, force)
@@ -391,6 +422,9 @@ return function(D, S)
 						if op.kind == "take" then X.take(state, op.portId, op.goodId, op.count)
 						elseif op.kind == "give" then X.give(state, op.portId, op.goodId, op.count)
 						elseif op.kind == "teach" then X.teach(state, op.portId, op.discipline, op.points)
+						elseif op.kind == "civic_study" then
+							local study = D.KnowledgeTree and D.KnowledgeTree.TechnologyStudies[op.studyId]
+							if study then applyCivicStudy(world, study) end
 						elseif op.kind == "shock" then X.shock(state, op.event, op.regionId) end
 					end
 					lastRead = now

@@ -820,6 +820,7 @@ return function(D, S)
 		view.mailDocuments = S.MailDocuments and S.MailDocuments(state) or {}
 
 		-- 학자
+		view.civicStudies = S.Discovery.civicStudies and S.Discovery.civicStudies(state) or nil
 		view.scholars = {}
 		for _, sc in D.Scholars.Scholars do
 			if sc.portId == port.id then
