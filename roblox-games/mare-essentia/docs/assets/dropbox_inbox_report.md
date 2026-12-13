@@ -1,13 +1,13 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-13 15:25 UTC
+갱신: 2026-12-13 15:46 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
-| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 36 |
+| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 43 |
 | CardArt | pending_review | 180 |
 | Icons | pending_review | 3 |
 | Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 13 |
@@ -23,6 +23,13 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-13T15:46Z | `/Vibe2Transfer/inbox/CardArt/am_sloth.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:46Z | `/Vibe2Transfer/inbox/CardArt/am_llama.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:46Z | `/Vibe2Transfer/inbox/CardArt/am_condor.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:46Z | `/Vibe2Transfer/inbox/CardArt/am_hummingbird.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:46Z | `/Vibe2Transfer/inbox/CardArt/am_turtle_green.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:46Z | `/Vibe2Transfer/inbox/CardArt/am_manowar_jelly.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:46Z | `/Vibe2Transfer/inbox/CardArt/am_lobster_spiny.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_beaver.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_bison.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_iguana.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
@@ -96,10 +103,3 @@
 | 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_hanse_female.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
 | 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_brick_male.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
 | 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_brick_female.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_colonial_male.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_beard_curly.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_mustache.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_goatee.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_beard_long.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_beard_split.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_beard_coiled.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
