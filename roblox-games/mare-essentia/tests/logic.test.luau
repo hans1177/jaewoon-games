@@ -6537,6 +6537,54 @@ do
 	check("기존 단일 부모 학문: 이전의 완료 기록 보존", tree.disciplineOpen({reported={geo_tides=true}}, "geography"))
 end
 
+-- 학자의 서재 읽기 퀴즈도 같은 발견·1회 보상 경로를 쓴다.
+do
+	local Quiz = require("./Shared/ScholarQuiz")
+	local Wiki = require("./Shared/KnowledgeWiki")
+	local id, other = "phy_microscope", "min_amber"
+	local state = { discovered = { [id] = true }, coins = 10, fame = 2 }
+	local cards = {
+		{ id = id, name = "현미경", discipline = "물리학", found = true },
+		{ id = other, name = "호박", discipline = "광물학", found = false },
+		{ id = "unknown", name = "퀴즈 없는 카드", discipline = "물리학", found = true },
+	}
+	local catalog = Quiz.catalog(cards, Wiki.Wiki)
+	check("scholar quiz only lists discovered real quiz rows", #catalog.rows == 1 and catalog.byId[id] ~= nil and not catalog.byId[other] and catalog.locked == 1)
+	check("scholar quiz uses real discipline and defaults to basic", catalog.subjects[1].title == "물리학" and catalog.rows[1].tier == "기초")
+	local entry = Wiki.Wiki[id]
+	local questions = Quiz.questions(entry)
+	local picks = {}
+	check("scholar quiz shows four choices but no key", #questions == 3 and #questions[1].options == 4 and questions[1].answer == nil)
+	check("scholar quiz rejects impossible choice and incomplete submission", not Quiz.select(picks, questions, 1, 5) and Quiz.submission(catalog.byId[id], picks, questions) == nil)
+	for i, q in entry.quiz do Quiz.select(picks, questions, i, if i == 1 then q.answer % 4 + 1 else q.answer) end
+	local wrong = Quiz.submission(catalog.byId[id], picks, questions)
+	check("scholar wrong answer cannot pay", wrong ~= nil and not Wiki.Grade(state, wrong) and state.coins == 10 and state.fame == 2)
+	Quiz.select(picks, questions, 1, entry.quiz[1].answer)
+	local payload = Quiz.submission(catalog.byId[id], picks, questions)
+	check("scholar reaches canonical discovery reward", payload ~= nil and Wiki.Grade(state, payload) and state.coins == 10 + Wiki.QuizReward.coins and state.fame == 2 + Wiki.QuizReward.fame)
+	check("scholar and existing detail cannot pay twice", not Wiki.Grade(state, payload) and state.coins == 10 + Wiki.QuizReward.coins)
+	cards[1].quizDone = true
+	catalog = Quiz.catalog(cards, Wiki.Wiki)
+	check("scholar completed card allows review only", catalog.rows[1].done and Quiz.submission(catalog.rows[1], picks, questions) == nil)
+	local subject, reason = Quiz.excerpt("nav_compass_rose", Wiki.Wiki.nav_compass_rose, 1)
+	check("scholar quiz evidence preserves decimals", subject ~= nil and reason ~= nil and string.find(reason, "11.25도", 1, true) ~= nil)
+	local fixture = { sections = { { title = "절", body = "첫 문장.\t두 번째는 11.25도.\n마지막 문장." } } }
+	local section, sentence = Quiz.excerpt("nav_dead_reckoning", fixture, 1)
+	check("scholar quiz quote skips whitespace and keeps sentence punctuation", section == "절" and sentence == "두 번째는 11.25도.")
+	fixture.sections[1].body = "첫 문장."
+	check("scholar quiz quote gives no substitute when a cited second sentence is gone", Quiz.excerpt("nav_dead_reckoning", fixture, 1) == nil)
+	local facts = 0
+	for cid, study in Wiki.Wiki do
+		if study.quiz and not study.quizSource then
+			for i, _ in study.quiz do
+				local name, sentence = Quiz.excerpt(cid, study, i)
+				if name and sentence then facts += 1 end
+			end
+		end
+	end
+	check("scholar has cited review for all original questions", facts >= 63)
+end
+
 print(string.format("\n통과 %d, 실패 %d", passed, failed))
 if failed > 0 then
 	error("tests failed")
