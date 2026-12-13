@@ -3,8 +3,11 @@
 -- 지식 트리 서비스: 발견한 카드를 학자에게 보고해 "이해"로 바꾼다. 따로 수락할 필요는 없다.
 -- 선행 지식을 이해해야 다음 지식을 보고할 수 있고, 이해한 지식은 항해·화력·교역품 값에 효과를 준다.
 
+local TheatreExchange = require(script.Parent.TheatreExchange)
+
 return function(D, S)
 	local K = D.KnowledgeTree
+	local theatre = TheatreExchange.create(D, S)
 
 	-- 교역품 값 보너스: 지식(최대 +40%)에 기록한 인물의 인연(최대 +8%)을 곱한다
 	local function goodsMult(state, goodId)
@@ -658,6 +661,10 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
+	function handlers.TheatreExchange(state, payload)
+		return theatre.play(state, payload)
+	end
+
 	-- 화면용 요약
 	local function viewOf(state)
 		local out = { disciplines = {}, speedBonus = K.speedBonus(state), cannonBonus = K.cannonBonus(state), upgrades = {} }
@@ -887,6 +894,7 @@ return function(D, S)
 			end
 			local lastExpo = a.last["expo:" .. state.portId]
 			out.academy = {
+				theatre = theatre.view(state),
 				research = math.floor(r * 100 + 0.5), harborLevel = lvl, disciplines = names, present = pres,
 				presentMin = PRESENT_MIN, presented = a.presented, expos = a.expos, joint = a.joint or 0,
 			buildings = (function()

@@ -3390,6 +3390,13 @@ do
 				end
 			end
 		end
+		if view.myFirstResearch and #view.myFirstResearch > 0 then
+			head("최초 연구 기록")
+			for _, research in view.myFirstResearch do
+				local result = if research.status == "paid" then string.format("최초 등록 · 연구 후원금 +%d코인", research.coins) else "최초 여부와 후원금을 확인 중이에요."
+				goal(research.name, string.format("%d년 · %s\n%s", research.year, research.port, result))
+			end
+		end
 		local featured = H.nextStep and H.nextStep()
 		if featured then
 			local grid = Instance.new("Frame")
@@ -5115,6 +5122,7 @@ do
 				card = cardCfg or { prebuilt = nil, title = title },
 				deck = view and view.deck,
 				onCards = function(acts)
+					if action == "CardPractice" and not payload.matchId then return "unverified" end
 					payload.actions = acts
 					local before = table.clone(bookOf().owned)
 					local routineSource = if action == "CardPractice" then "practice" elseif action == "CardDuelEnd" then "duel" else nil
@@ -5122,8 +5130,13 @@ do
 					local oldOffer = routineSource and ledger[routineSource]
 					local r = H.call(action, payload)
 					if not r then return if action == "CardPractice" then "unverified" else "b" end
-					if not r.ok then return "b" end
 					local current = bookOf()
+					if not r.ok then
+						if action ~= "CardPractice" then return "b" end
+						local result = current.practiceResult
+						if not result or result.id ~= payload.matchId then return "unverified" end
+						return if result.winner == "draw" then "draw" elseif result.winner == "foe" then "b" else "unverified"
+					end
 					local newLedger = current.routine or {}
 					local newOffer = routineSource and newLedger[routineSource]
 					if routineSource == "practice" and (newLedger.practiceChests or 0) > (ledger.practiceChests or 0) then
@@ -5159,8 +5172,24 @@ do
 		local startingDuel = false
 		local function startPractice()
 			if open ~= layer or inField or startingDuel then return end
+			startingDuel = true
+			local r = H.call("CardPracticeStart")
+			startingDuel = false
+			if open ~= layer or inField then return end
 			local bk = bookOf()
-			playCardOnly("연습전", "CardPractice", {}, { kind = "boarding", seed = 51, my = {}, foe = {}, book = { ids = bk.practiceIds, tier = {}, bonus = {}, practice = true } })
+			local round = r and r.ok and bk.practiceMatch
+			if round and round.id and round.seed and round.book then
+				local spec, seed = round.book, round.seed
+				playCardOnly("연습전", "CardPractice", { matchId = round.id }, {
+					kind = "boarding", seed = seed, book = spec,
+					prebuilt = function() return BC.build("boarding", seed, { faction = spec.faction, book = spec }, {}) end,
+				})
+			else
+				-- Local practice remains playable when the server cannot issue a contest.
+				-- Its result is never sent to the daily-chest authority.
+				playCardOnly("연습전", "CardPractice", {}, { kind = "boarding", seed = 51,
+					my = {}, foe = {}, book = { ids = bk.practiceIds, tier = {}, bonus = {}, practice = true } })
+			end
 		end
 		local function startDuel(questId: string?)
 			-- [이야기 카드 대결] questId 를 주면 서버가 정한 지도자 덱(duelFoe)과 겨룬다.
@@ -11893,6 +11922,44 @@ function RENDERERS.market()
 	-- [교역 재미] 상회 등급·축제 예고·라이벌 상단·희귀 화물·신상품 열풍
 	if page == "news" then
 		if H.renderAlternateHistoryNews then H.renderAlternateHistoryNews(false) end
+		if view.firstTechnologySupply and #view.firstTechnologySupply > 0 then
+			add(function() return mkHeader(content, "도시의 한시 조달") end)
+			for _, offer in ipairs(view.firstTechnologySupply) do
+				add(function()
+					local good = PortData.Goods[offer.goodId]
+					local label = good and good.name or offer.goodId
+					local details = if offer.amount > 0 then string.format("%d개 · %d코인 · %d일 남음", offer.amount, offer.paid, offer.left)
+						else string.format("%d개 필요 · %d일 남음 · 화물이 없어요", offer.quantity, offer.left)
+					local buttons = if offer.amount > 0 then {{
+						text = "납품", color = COLORS.gold, onClick = function()
+							H.firstSupplyRequests = H.firstSupplyRequests or {}
+							local old = H.firstSupplyRequests[offer.id]
+							if not old then
+								old = { id = game:GetService("HttpService"):GenerateGUID(false), amount = offer.amount }
+								H.firstSupplyRequests[offer.id] = old
+							end
+							local result = call("Sell", { firstSupplyId = offer.id, firstSupplyRequestId = old.id,
+								goodId = offer.goodId, amount = old.amount })
+							if result and (result.ok or result.supplyTerminal == true) then H.firstSupplyRequests[offer.id] = nil end
+						end,
+					}} else {}
+					return mkRow(content, label .. " · 도시 조달", details, buttons, 68)
+				end)
+			end
+		end
+		if view.worldFirstTechnology and #view.worldFirstTechnology > 0 then
+			add(function() return mkHeader(content, "세계 첫 연구와 실용화") end)
+			for _, record in ipairs(view.worldFirstTechnology) do
+				add(function()
+					local city = PortData.Ports[record.portId]
+					local nation = record.nationId and PortData.Nations[record.nationId]
+					local badge = if record.kind == "discovery" then "세계 첫 연구" else "세계 첫 실용화"
+					local place = city and city.name or record.portId
+					local detail = if nation then place .. " · " .. nation.name else place
+					return mkRow(content, record.name .. " · " .. badge, detail, {}, 62)
+				end)
+			end
+		end
 	add(function()
 		return mkRow(content, "현지 교역 시세", "특산·수요·재고·실제 매입가와 판매가는 교역소에서 확인해요.", {
 			{ text = "교역소", color = COLORS.gold, onClick = function() openTab("trade") end },
@@ -14448,6 +14515,34 @@ function RENDERERS.explore()
 		H.renderScholarQuiz()
 		return
 	end
+	if scholarPage == "all" or scholarPage == "academy" then
+		for _, study in ipairs(view.civicStudies or {}) do
+			add(function()
+				local summary = string.format("학문 보고 %d/%d · %s", study.complete, study.total, study.detail)
+					.. "\n" .. (study.blocked or "렌즈 검증을 시청의 유리 가공 연구에 보탤 수 있어요.")
+					.. (study.nextCondition and " " .. study.nextCondition or "")
+				return mkRow(content, study.name, summary, {{
+					text = "렌즈 검증", color = COLORS.gold, enabled = study.blocked == nil,
+					onClick = function() call("StudyKnowledgeCard", { technologyStudyId = study.id }) end,
+				}}, 126)
+			end)
+		end
+	end
+	if (scholarPage == "all" or scholarPage == "academy") and view.inductionWorkshop then
+		local workshop = view.inductionWorkshop
+		add(function()
+			return mkLabel(content, string.format("런던 연구 공방   ·   동선 %d타래   ·   유도 고리 실험 장치 %d개",
+				workshop.copperWire, workshop.inductionRing), 13, COLORS.muted, true)
+		end)
+		for _, job in ipairs(workshop.jobs) do
+			add(function()
+				return mkRow(content, job.title, job.description .. (job.blocked and ("\n" .. job.blocked) or ""), {{
+					text = job.title, color = COLORS.gold, enabled = job.blocked == nil,
+					onClick = function() call("CraftInductionApparatus", { job = job.id }) end,
+				}}, 110)
+			end)
+		end
+	end
 	if scholarPage == "all" or scholarPage == "report" then
 	-- [지식 보고 장부] 탐험 통계 대신 현재 실제 학자·보고 기회를 먼저 표시한다.
 	local readyScholars, reportable, metScholars = 0, 0, 0
@@ -14683,6 +14778,17 @@ function RENDERERS.explore()
 					add(function()
 						return mkLabel(content, string.format("이 항구의 학문: %s. 항구에 투자할수록 학자들의 연구가 늘어 관련 교역품이 싸져요 (교역소 %d단계). 지금까지 발표 %d회 · 박람회 %d회.", table.concat(ac.disciplines, ", "), ac.harborLevel, ac.presented, ac.expos), 12, COLORS.muted, false)
 					end)
+					if ac.theatre then
+						add(function()
+							local entry = ac.theatre
+							local buttons = {}
+							if entry.action then
+								table.insert(buttons, { text = if entry.fee then "공연 " .. tostring(entry.fee) .. "코인" else "초청 공연", color = COLORS.gold,
+									onClick = function() call("TheatreExchange", { kind = entry.action }) end })
+							end
+							return mkRow(content, entry.title, entry.text, buttons, 76)
+						end)
+					end
 					add(function() return mkHeader(content, "학회 발표 · 공동 연구") end)
 					local orderedPresent = table.clone(ac.present)
 					local originalOrder = {}
@@ -17932,7 +18038,17 @@ do
 			why.Parent = chip
 			chip.Activated:Connect(function()
 				local step = H.currentStep
-				if not step then return end
+				local pg = gui.Parent
+				if not step or not chip.Visible or not pg or H.openingPending or sceneHold
+					or pg:FindFirstChild("IntroDialog") or pg:FindFirstChild("PortraitReveal") or pg:FindFirstChild("CardAcquisitionWindow") then return end
+				local current = H.nextStep()
+				if not current or current.introStage ~= step.introStage or current.storyJournal ~= step.storyJournal
+					or current.tab ~= step.tab or current.text ~= step.text
+					or (current.quest and current.quest.id) ~= (step.quest and step.quest.id) then
+					H.refreshNextStep()
+					return
+				end
+				step = current
 				Sfx.play("sfx_click", 0.4)
 				H.hideBubble()
 				menuToggle.Visible = false
@@ -17941,8 +18057,10 @@ do
 			H.nextStepChip = chip
 		end
 		local inMenu = main.Visible and not newGameMode and not H.titleMenuOpen
+		local pg = gui.Parent
 		local show = gui.Enabled and view ~= nil and (inMenu or hud.Visible) and not newGameMode and not inField and not sailingNow
-			and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen
+			and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen and not H.openingPending and not sceneHold
+			and pg and not (pg:FindFirstChild("IntroDialog") or pg:FindFirstChild("PortraitReveal") or pg:FindFirstChild("CardAcquisitionWindow"))
 		local step = if show then H.nextStep() else nil
 		H.currentStep = step
 		local parent = if inMenu then mainInner else gui
@@ -20785,13 +20903,34 @@ local function renderCodexOverview()
 					}, 62)
 			end)
 			if H.civilTechOpen then
+				local study=tech.qanatStudy
+				if study then
+					add(function()
+						local detail=({
+							report="입력: 페르시아 만 카드를 발견해 학자에게 보고하세요.",
+							study="결과 지식: 현지 서재에서 페르시아 카나트 수로를 연구하세요.",
+							ready="카나트 수로 연구 완료 · 원하면 도시 장부에 전달할 수 있어요.",
+							pending="공유 도시 기록에 전달 중이에요. 아직 실용화되지 않았어요.",
+							filed="도시가 접수했어요. 기존 농장, 철 재고, 연구·국고는 도시가 따로 판단해요.",
+							offline="연구는 완료됐어요. 공용 도시 기록을 읽을 수 있을 때 다시 전달해 주세요.",
+							adopted="도시 실용화 완료 · 기존 농장의 작물 산출 계수 +0.02.",
+						})[study.status] or "연구 기록을 확인하는 중이에요."
+						local buttons={}
+						if study.canFile then
+							table.insert(buttons,{text="도시에 전달",color=COLORS.gold,onClick=function() call("FileQanatStudy") end})
+						end
+						local row=mkRow(content,"카나트 수로 · 지식에서 관개 기술로",detail,buttons,91)
+						row.Name="QanatCityKnowledgeDossier"
+						return row
+					end)
+				end
 				local techNames = {}
 				for _, node in ipairs(tech.rows) do techNames[node.id] = node.name end
 				add(function() return mkHeader(content, "기술 실용화 · 항구마다 다른 발전") end)
 				for _, node in ipairs(tech.rows) do
 					add(function()
 						local status = ({
-							adopted = "실용화", city = "도시 규모 부족",
+							adopted = "실용화", city = "도시 규모 부족", dossier = "검증 자료 대기", facility = "기존 농장 부족",
 							prerequisite = "선행 발명 필요", research = "학문 연구 진행",
 							resource = "지역 자원 부족", capital = "건설 자본 부족", ready = "도입 가능",
 						})[node.status] or "준비 중"
@@ -30950,11 +31089,14 @@ end
 				if want and last ~= c.step then
 					last = c.step
 					task.wait(0.4)
-					if view and view.captain and view.captain.step == c.step and not dlg then
+					if view and view.captain and view.captain.step == c.step and not dlg and main.Visible
+						and not newGameMode and not H.titleMenuOpen and not H.openingPending and not sceneHold then
 						local ok, err = pcall(runStep, c.step)
 						if not ok then
 							warn("[Game] 시작 안내 오류:", err)
 						end
+					else
+						last = nil
 					end
 				elseif not want then
 					last = nil

@@ -940,7 +940,8 @@ function C.portReadiness(id, result)
 	return ("PORT_TEMPLATES port=%s registeredTargets=%d replicatedWithGeometry=%d"):format(id,count,loaded)
 end
 
-function C.portInventory(id, level, scenario)
+local outfitSlots -- shared with the existing paged census below
+function C.portInventory(id, level, scenario, inspectMounted)
 	local f = portScope(id)
 	local rs = game:GetService("ReplicatedStorage")
 	local F = require(rs.Shared.Facilities)
@@ -1069,6 +1070,7 @@ function C.portInventory(id, level, scenario)
 	end
 	local residents = portResidents(f)
 	local required, visible, lod, bootPairs, hair, withoutSlots, missingSlots = 0, 0, 0, 0, 0, 0, 0
+	local visibleMounts, villagersWithMounts, countedVisible, actualGarments, actualHair, actualBoots = 0, 0, 0, 0, 0, 0
 	for _, m in residents do
 		local need = m:GetAttribute("OutfitRequiredCount")
 		if type(need) == "number" then
@@ -1083,6 +1085,17 @@ function C.portInventory(id, level, scenario)
 		else withoutSlots += 1 end
 		if m:GetAttribute("NpcVisibleBootPair") then bootPairs += 1 end
 		if m:GetAttribute("NpcVisibleHairMesh") then hair += 1 end
+		if inspectMounted == true and type(need) == "number" and need > 0 and (m:GetAttribute("OutfitVisibleCount") or 0) > 0 then
+			countedVisible += 1
+			local pieces = 0
+			local slots = outfitSlots(m)
+			for _, state in slots do if state == "registered" then pieces += 1 end end
+			if pieces > 0 then villagersWithMounts += 1 end
+			if slots.garment == "registered" then actualGarments += 1 end
+			if slots.hair == "registered" then actualHair += 1 end
+			if slots.leftShoe == "registered" and slots.rightShoe == "registered" then actualBoots += 1 end
+			visibleMounts += pieces
+		end
 	end
 	local status = if pending > 0 then "PORT_TEMPLATES_PENDING"
 		elseif #residents == 0 or townTotal == 0 or emptyTown > 0 or review > 0 or missingSlots > 0 then "NEEDS_REVIEW"
@@ -1094,25 +1107,30 @@ function C.portInventory(id, level, scenario)
 			landmark=f:GetAttribute("CityPortAppliedLandmarkStage") or "", missingLandmark=f:GetAttribute("CityPortMissingLandmark") or "",
 			facilityColumns={"slot","result","expectedKey","appliedKey","registered","replicatedTemplate","actuallyPlaced"},
 			loaderSettled=settled, culturalHardwareNeedsVisualReview=true, culture=f:GetAttribute("CityPortVisualCulture"), wallRGB=tostring(f:GetAttribute("CityPortWallRGB")),
-			roofRGB=tostring(f:GetAttribute("CityPortRoofRGB")), namedFeatures=features, fusedMeshFeatures="VISUAL_REVIEW_ONLY"})
+			roofRGB=tostring(f:GetAttribute("CityPortRoofRGB")), namedFeatures=features, fusedMeshFeatures="VISUAL_REVIEW_ONLY",
+			mountedObservation=if inspectMounted == true then {visible=visibleMounts, residents=villagersWithMounts,
+				expectedVisibleResidents=countedVisible, garmentResidents=actualGarments, hairResidents=actualHair, shoePairs=actualBoots} else nil})
 end
 
 
 -- Distinct observed occupation x culture x gender x profile entries. No duplicate actor screenshots.
-local function outfitSlots(m)
+function outfitSlots(m)
 	local slots, missing = {}, {}
 	local function group(key, mount)
 		local asset = key:lower()
 		if asset:find("boot", 1, true) or asset:find("shoe", 1, true) then
 			return if (mount or ""):sub(1,4) == "Left" then "leftShoe" elseif (mount or ""):sub(1,5) == "Right" then "rightShoe" else "shoe"
 		end
-		if asset:sub(1,5) == "hair_" and not asset:find("beard",1,true) then return "hair" end
+		if asset:sub(1,5) == "hair_" then
+			if asset:find("beard", 1, true) or asset == "hair_mustache" or asset == "hair_goatee" then return "beard" end
+			return "hair"
+		end
 		if asset:sub(1,13) == "regional_hair" then return "hair" end
 		if asset:find("hat", 1, true) or asset:find("bonnet", 1, true) or asset:find("headwear", 1, true)
 			or asset:find("turban", 1, true) or asset:find("hood", 1, true) or asset:find("helmet", 1, true)
 			or asset:find("cap_", 1, true) or asset:find("crown", 1, true)
 			or asset:find("sailor_headband", 1, true) then return "headwear" end
-		if asset:sub(1,4) == "acc_" or asset:sub(1,4) == "cc0_" or asset:find("beard", 1, true) then return "accessory" end
+		if asset:sub(1,4) == "acc_" or asset:sub(1,4) == "cc0_" then return "accessory" end
 		if asset:sub(1,7) == "outfit_" or asset:sub(1,14) == "regional_upper" or asset:find("peasant_",1,true)
 			or asset:find("ranger_",1,true) then return "garment" end
 		return nil
@@ -1137,6 +1155,7 @@ local function outfitSlots(m)
 		return worn and hasExterior(worn)
 	end
 	if visibleNamed("NpcVisibleHairMesh","Head") then slots.hair = "registered" end
+	if visibleNamed("NpcVisibleBeardMesh","Head") then slots.beard = "registered" end
 	for failure in tostring(m:GetAttribute("OutfitMissing") or ""):gmatch("[^,]+") do
 		local asset = failure:match("^([^:]+):") or ""
 		local class = group(asset)
@@ -1150,7 +1169,7 @@ end
 -- Freeze one roster for all pages. Stable sorted keys and byte limits are shared with the same-round motion results.
 local portOutfitCache = setmetatable({}, {__mode="k"})
 local portJobMotion = setmetatable({}, {__mode="k"})
-local outfitColumns = {"garment","hair","headwear","accessory","leftShoe","rightShoe"}
+local outfitColumns = {"garment","hair","headwear","accessory","leftShoe","rightShoe","beard"}
 local function outfitKey(m, f)
 	return table.concat({
 		tostring(m:GetAttribute("Job") or m:GetAttribute("AppearanceProfession") or "unspecified"),
@@ -1263,7 +1282,7 @@ local function portMotionDelta(now, before, dt)
 	return moving, moving and legs, turn, profession and arms, idle and (arms or spine)
 end
 
-function C.portMotion(id)
+function C.portMotion(id, passive)
 	local f = portScope(id)
 	local rows, roles = {}, {}
 	local noRig, detached, wardrobeRigid, wardrobeLayered, changedRoster = 0, 0, 0, 0, 0
@@ -1304,16 +1323,19 @@ function C.portMotion(id)
 			rightArm=rel(r.ra), torso=rel(r.torso), activity=r.m:GetAttribute("Activity"), routine=r.m:GetAttribute("DailyRoutine")}
 	end
 	local samplePairs = 0
-	local priorClock = workspace:GetAttribute("PortClockHour")
+	local readOnly = passive == true
+	local priorClock = if readOnly then nil else workspace:GetAttribute("PortClockHour")
 	local ok, err = pcall(function()
-		for _, hour in {8.6, 13.4, 19.2} do
-			workspace:SetAttribute("PortClockHour", hour) -- existing lighting clock; no forced motion or invented production state
-			task.wait(0.32)
-			assert(math.abs(game:GetService("Lighting").ClockTime - hour) < 0.05, "PORT_MOTION_CLOCK_NOT_APPLIED")
+		for _, hour in (if readOnly then {false} else {8.6, 13.4, 19.2}) do
+			if not readOnly then
+				workspace:SetAttribute("PortClockHour", hour) -- existing controlled Studio fixture only
+				task.wait(0.32)
+				assert(math.abs(game:GetService("Lighting").ClockTime - hour) < 0.05, "PORT_MOTION_CLOCK_NOT_APPLIED")
+			end
 			local previous = {}
 			for _, r in rows do if r.m:IsDescendantOf(f) then previous[r] = observe(r) end end
 			local beforeTime = os.clock()
-			for _ = 1, 5 do
+			for _ = 1, (if readOnly then 14 else 5) do
 				task.wait(0.17)
 				assert(portScope(id) == f, "PORT_MOTION_SCENE_REPLACED")
 				local nowTime = os.clock()
@@ -1352,7 +1374,7 @@ function C.portMotion(id)
 			end
 		end
 	end)
-	workspace:SetAttribute("PortClockHour", priorClock)
+	if not readOnly then workspace:SetAttribute("PortClockHour", priorClock) end
 	if not ok then
 		if tostring(err):find("PORT_MOTION_CLOCK_NOT_APPLIED", 1, true) then
 			return "PORT_MOTION " .. id .. " NOT_EXERCISED CLOCK_NOT_APPLIED"
@@ -1394,7 +1416,7 @@ function C.portMotion(id)
 	return ("PORT_MOTION %s %s rigs=%d/%d sampledPairs=%d moved=%d gait=%d turn=%d job=%d idle=%d noRig=%d stalled=%d notExercised=%d replaced=%d nativeTrack=%d rigidFollow=%d drift=%d wrapLayerSlots=%d\n"):format(
 		id,status,#rows,#roster,samplePairs,moved,walked,turn,work,idle,noRig,stalled,notExercised,changedRoster,native,wardrobeRigid,detached,wardrobeLayered)
 		.. game:GetService("HttpService"):JSONEncode({roleColumns={"rigs","gait","turn","job","idle"},roles=roles, actions=workActions,
-			layeredFit="VISUAL_REVIEW_ONLY", scope="Studio port fixtures, observed motion only; absent native track can be scripted motion"})
+			layeredFit="VISUAL_REVIEW_ONLY", scope=if readOnly then "Studio passive observations; clock unchanged" else "Studio port fixtures, observed motion only; absent native track can be scripted motion"})
 end
 
 return C

@@ -54,6 +54,39 @@ local Rows = {
 		{ kind = "law", topic = "governance", entityType = "concept", discipline = "ethics", evidence = "documented", era = "1625년", region = "lisbon",
 			relatedDisciplines = { "law", "political_science", "philosophy" }, relations = { { type = "requires", target = "law_treaty_discovery" } } } },
 
+
+	-- Civilian electricity is a research chapter only: no generator material, machinery, or city power state.
+	{ "study_bockler_watermill_drive", "뵈클러의 수차 동력 도해", "Physics", "Uncommon",
+		"뵈클러의 1661년 기계 도해와 수차 방앗간 기록을 대조한다. 물의 움직임이 바퀴와 축을 통해 작업에 전달되는 원리를 기록한다.",
+		"안트베르펀 서재: 수차 방앗간 보고 뒤 회전 동력 비교", 15, 45, 1661,
+		{ found = { "industry_watermill" }, reported = { "industry_watermill" }, studyOnly = true }, "antwerp",
+		{ kind = "archive", topic = "industry", entityType = "work", discipline = "mechanics", evidence = "documented",
+			era = "1661년 초판", region = "antwerp", relations = { { type = "requires", target = "industry_watermill" } } } },
+	{ "study_faraday_induction_ring", "패러데이의 유도 고리 기록", "Physics", "Uncommon",
+		"1831년 패러데이의 유도 고리 실험은 한쪽의 전류가 변할 때 다른 쪽에서 잠깐 전류가 나타남을 보여 주었다.",
+		"런던 서재: 자기와 지구 보고 뒤 유도 고리 기록 비교", 15, 45, 1831,
+		{ found = { "phy_magnetism" }, reported = { "phy_magnetism" }, studyOnly = true }, "london",
+		{ kind = "archive", topic = "industry", entityType = "work", discipline = "physics", evidence = "documented",
+			era = "1831년", region = "london", relations = { { type = "requires", target = "phy_magnetism" } } } },
+	{ "study_electric_generator_principle", "발전기의 원리", "Physics", "Rare",
+		"패러데이의 사례에서 자기장 속 도체의 움직임으로 전류를 얻었다. 회전 동력과 유도 기록을 함께 읽으면 운동을 전기 에너지로 바꾼다는 뜻을 알 수 있다.",
+		"런던 서재: 물리학·역학의 비교 연구를 모두 보고한 뒤 융합 연구", 40, 110, 1831,
+		{ found = { "study_faraday_induction_ring", "study_bockler_watermill_drive" },
+			reported = { "study_faraday_induction_ring", "study_bockler_watermill_drive" }, studyOnly = true }, "london",
+		{ kind = "science", topic = "industry", entityType = "concept", discipline = "physics", evidence = "documented",
+			era = "1831년 실험", region = "london", relatedDisciplines = { "mechanics" }, tags = { "전자기 유도", "융합 연구" },
+			relations = { { type = "requires", target = "study_faraday_induction_ring" }, { type = "requires", target = "study_bockler_watermill_drive" } } } },
+
+	-- Playable evidence/report step for comparative_public_health_records. Municipal operation remains separate.
+	{ "study_graunt_health_records", "런던 보건 장부 비교", "Medicine", "Rare",
+		"존 그론트는 런던의 사망 장부를 모아 여러 해와 지역의 집계가 어떻게 다른지 살폈다. 집계 기준이 다르면 숫자를 그대로 견줄 수 없다.",
+		"런던 서재: 의학·수학·윤리학의 개별 보고를 대조", 40, 110, 1662,
+		{ found = { "med_circulation", "math_place_value", "study_grotius_promise_obligation" },
+			reported = { "med_circulation", "math_place_value", "study_grotius_promise_obligation" }, studyOnly = true }, "london",
+		{ kind = "archive", topic = "health", entityType = "work", discipline = "medicine", evidence = "documented",
+			era = "1662년 런던 초판", region = "london", relatedDisciplines = { "public_health", "mathematics", "ethics" },
+			tags = { "공중보건", "기록 비교" }, relations = { { type = "requires", target = "med_circulation" },
+				{ type = "requires", target = "math_place_value" }, { type = "requires", target = "study_grotius_promise_obligation" } } } },
 }
 local Articles = {
 	ea_hunminjeongeum_haerye = { topic = "", summary = "1446년 간행된 해례본은 새 문자의 글자 모양과 발음 원리, 쓰는 예를 함께 설명한다.", details = "글자를 보고 소리를 짐작할 수 있을까? 해례의 자음과 모음 배열을 견주며, 문자를 만든 기준을 읽는다.", context = "부산의 서재는 연구 시작점이며 해례본의 간행지가 아니다.", sources = { "https://www.unesco.org/en/memory-world/hunminjeongum-manuscript" } },
@@ -113,6 +146,35 @@ local Articles = {
 		sources = { "케임브리지대학교 출판부 그로티우스 제2권 제11장 원문 번역 · https://www.cambridge.org/core/books/abs/hugo-grotius-on-the-law-of-war-and-peace/on-promises/4B3C555406C4300B2F5BA86D304CDB8F" },
 	},
 
+
+	study_bockler_watermill_drive = {
+		topic = "", summary = "수차는 물의 움직임을 회전 운동으로 바꾼다.",
+		details = "도해에서 바퀴를 돌리는 힘과 그 움직임이 전달되는 곳을 따로 찾아보자. 동력을 전달한다는 것과 전기를 만든다는 것은 다른 일이다.",
+		context = "뵈클러의 기계 도해서는 1661년에 뉘른베르크에서 처음 출판되었다. 안트베르펀은 게임 안에서 도해를 읽는 곳으로, 이 책의 출판지가 아니다.",
+		sources = { "함부르크 미술공예박물관 1661년 초판 · https://www.mkg-hamburg.de/en/sammlung/objekt/georg-andreas-bockler-theatrum-machinarum-novum/BZV1988.3407/mkg-e00157982",
+			"뉴욕공공도서관 물레방아 도해 소장본 · https://old-digitalcollections.nypl.org/collections/theatrum-machinarum-novum" },
+	},
+	study_faraday_induction_ring = {
+		topic = "", summary = "유도 고리는 전류가 변하는 순간 다른 쪽에서 짧은 전류가 생기는 것을 보여 준다.",
+		details = "나침반을 움직이는 자석에 관한 기존 기록과 비교한다. 이 실험에서 중요한 것은 자석이나 전선의 존재 자체가 아니라 자기 효과의 변화와 전류가 나타나는 순간의 관계다.",
+		context = "1831년 런던 왕립연구소에서 실시한 실험이다. 게임의 런던 서재에서 기록을 읽으며, 장치 자체를 지급하거나 조작하는 단계는 아니다.",
+		sources = { "왕립연구소 패러데이 유도 고리 원본 · https://www.rigb.org/explore-science/explore/collection/michael-faradays-ring-coil-apparatus" },
+	},
+	study_electric_generator_principle = {
+		topic = "", summary = "회전 운동을 가하는 기계와 전류가 생기는 현상을 하나의 설명으로 이었다.",
+		details = "수차 도해에서 축에 전달되는 운동을 먼저 확인하고, 유도 고리 기록과 패러데이의 회전 원판 사례를 비교한다. 전기를 얻으려면 운동을 공급해야 한다는 점이 핵심이다.",
+		context = "수차 도해는 동력을 설명하는 독립 비교 자료이며 패러데이가 이를 사용했다는 뜻은 아니다. 이 카드는 원리의 이해만 기록한다. 실제 발전기 제조·거래, 시의 발전소 설치·가동과 배전은 별도다.",
+		sources = { "패러데이의 실험 연구 원문 1권 · https://museufaraday.tecnico.ulisboa.pt/Books/Experimental%20Researches%20in%20Electricity%2C%20Volume%201%2C%20by%20Michael%20Faraday.html",
+			"스미스소니언 1831년 발전기의 전시 모형 · https://www.si.edu/object/model-faradays-dynamo-1831%3Anmah_709848" },
+	},
+
+	study_graunt_health_records = {
+		topic = "", summary = "1662년 런던에서 존 그론트는 교구별 사망 집계를 모아 해와 지역에 따른 차이를 비교했다.",
+		details = "어떤 장부는 포함하는 구역이나 기록 기준이 달랐다. 서재에서는 이름이 아니라 구역별 총계를 대조하고, 적힌 분류가 실제로 무엇을 뜻하는지 확인한다.",
+		context = "의학·수학·윤리학 보고는 플레이어가 함께 읽는 별개의 증거다. 그론트가 게임 속 세 자료를 참조했다는 뜻은 아니다. 관측과 기록의 연구이며 급수 시설·병원 운영 또는 치료 지침이 아니다.",
+		sources = { "웰컴 컬렉션 1662년 런던 판본 · https://wellcomecollection.org/works/ear22f7e",
+			"폴저 셰익스피어 도서관 1662년 판본 목록 · https://catalog.folger.edu/record/477459" },
+	},
 }
 local ById = {}
 for _, row in Rows do ById[row[1]] = true end

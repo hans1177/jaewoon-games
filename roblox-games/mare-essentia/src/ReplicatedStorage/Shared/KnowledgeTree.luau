@@ -767,6 +767,33 @@ function K.fusionReadiness(state, requirements)
 	return { open = valid and complete == #branches, complete = complete, total = #branches, branches = branches }
 end
 
+-- 기술별 융합 실험은 나라·연대가 아니라 실제로 보고한 서로 다른 증거를 요구한다.
+-- 기존 천문 관측 카드나 학문의 해금 조건을 바꾸지 않는다.
+K.TechnologyStudies = {
+	lens_proof = {
+		id = "lens_proof", portId = "venice", technologyId = "glassmaking", name = "베네치아 렌즈 검증",
+		detail = "무라노 유리 표본과 굴절 기록을 대조하고, 달이 차고 기우는 관측을 기준으로 렌즈를 검증합니다.",
+		requirements = {
+			{ discipline = "physics", cards = { "phy_refraction" } },
+			{ discipline = "chemistry", cards = { "chem_glass" } },
+			{ discipline = "astronomy", cards = { "ast_moon_phases" } },
+		},
+	},
+}
+
+function K.technologyStudyProgress(state: any, studyId: string): any
+	local study = K.TechnologyStudies[studyId]
+	if not study then return nil end
+	local check = K.fusionReadiness(state, study.requirements)
+	-- 보고 번호만 저장한 낡은/불완전 장부는 실험 증거로 인정하지 않는다.
+	for _, branch in ipairs(study.requirements) do
+		for _, id in ipairs(branch.cards) do
+			if not (state.discovered and state.discovered[id] == true) then check.open = false end
+		end
+	end
+	return check
+end
+
 function K.fusionProgress(state, discId)
 	local rule = K.FusedDisciplines[discId]
 	if not rule then return nil end

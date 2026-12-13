@@ -161,7 +161,7 @@ if (batch >= 107 && batch < variantStart) {
 const town = JSON.parse(fs.readFileSync(path.join(root, 'mare-town.json'), 'utf8'));
 const qa = JSON.parse(fs.readFileSync(path.join(root, 'mare-qa-click.json'), 'utf8'));
 const ports = qa.map(row => row.code?.match(/^-- \[항구 위치\] ([a-z0-9_]+)/)?.[1]).filter(Boolean);
-// Keep the canonical batch/SHA and photo quotas. Build only the real unlocked exteriors for each fixture tier.
+// Keep canonical batch/port identity. Count only cameras applicable to the real fixture tier.
 if (ports.length !== 181 || new Set(ports).size !== 181 || (batch > 19 && batch < variantStart))
   throw Error('STUDIO_PORT_SURVEY_CATALOG_MISMATCH');
 const variant = batch >= variantStart;
@@ -175,12 +175,20 @@ const conditions = variant ? [
 ] : [{key:'',level:1,season:0,year:1700,weather:'clear'}];
 const allFixtures = selected.flatMap(id => conditions.map(c => id + (c.key ? '_'+c.key : '')));
 if (fixturePick && !allFixtures.includes(fixturePick)) throw Error('STUDIO_PORT_DIAGNOSTIC_FIXTURE_INVALID');
-const names = variant ? ['01_top','03_street','11_npc_front','12_npc_hair'] : ['01_top','02_plaza','03_street','04_dock','05_aerial','06_backstreet','07_wall','09_rural','10_economy','11_npc_front','12_npc_hair'];
-const cameras = names.map(name => {
+// The ordinary Tier 1 survey checks actual outfits first; the source plans for
+// the dedicated variant and general feature batches remain unchanged.
+const names = variant ? ['01_top','03_street','11_npc_front','12_npc_hair'] : ['11_npc_front','12_npc_hair','01_top','02_plaza','03_street','04_dock','05_aerial','06_backstreet','07_wall','09_rural'];
+function townCamera(name) {
   const i = town.findIndex(row => row.type === 'capture' && row.name === name);
   if (i < 2 || town[i-2].type !== 'luau' || town[i-1].type !== 'wait') throw Error('STUDIO_PORT_CAMERA_MISSING:' + name);
   return [town[i-2], town[i-1], town[i]];
-});
+}
+const cameras = names.map(townCamera);
+// PortScene's economic building specs (including specialty facilities) all
+// start at level 2. A generated Tier 1 fixture has no sim override.
+const minimumEconomyTier = 2;
+const expectsEconomyCamera = condition => !variant && condition.level >= minimumEconomyTier;
+const economyCamera = conditions.some(expectsEconomyCamera) ? townCamera('10_economy') : null;
 const bind = town.find(row => row.type === 'luau' && row.code.includes('BindToRenderStep("MareShot"'));
 if (!bind) throw Error('STUDIO_PORT_CAMERA_BIND_MISSING');
 // [항구 실측] 기본 19회에 기존 마을 상세 검증을 그대로 재사용한다.
@@ -252,9 +260,30 @@ for (const id of selected) for (const condition of conditions) {
       steps.push({...townAudit,label:'port_'+tag+'_audit',...mark('town'),code:'local id="'+id+'" local scene=assert(workspace:FindFirstChild("PortScene"),"PORT_SURVEY_AUDIT_SCENE") '+verify+townAudit.code});
     }
   }
+  if (!variant && !errorOnly) {
+    if (expectsEconomyCamera(condition)) {
+      const [camera, wait, capture] = economyCamera;
+      // Preserve failure on a genuinely eligible empty or unbuilt site. The
+      // stock lens consumes the same filtered local 'sites' array used to aim it.
+      const predicate = 'local sites={} for _,m in scene:GetChildren() do if m:IsA("Model") and m.Name:sub(1,12)=="EconomySite_" '+
+        'and m:GetAttribute("PortId")==id and m:GetAttribute("DevelopmentTier")=='+level+' and m:GetAttribute("BuildState")=="complete" then '+
+        'for _,p in m:GetDescendants() do if p:IsA("BasePart") and p.Transparency<0.95 and p.LocalTransparencyModifier<0.95 '+
+        'and (not p:IsA("MeshPart") or p.MeshId~="") then table.insert(sites,m) break end end end end ';
+      const lensStart = camera.code.indexOf('assert(#sites>0,"TOWN_ECONOMY_CAPTURE_MISSING")');
+      if (lensStart < 0) throw Error('STUDIO_PORT_ECONOMY_CAMERA_ANCHOR');
+      steps.push({...camera,label:'port_'+tag+'_economy',code:auditPrefix+predicate+camera.code.slice(lensStart)},wait,{...capture,name:'port_'+tag+'_'+capture.name});
+    } else {
+      // This is applicability, not a passing image. Also fail on an
+      // unexpectedly present/malformed economy fixture rather than hiding it.
+      steps.push({type:'luau',ctx:'Client',label:'port_'+tag+'_economy',code:auditPrefix+
+        'assert(scene:GetAttribute("CityEconomicSiteCount")==0,"PORT_SURVEY_ECONOMY_LOCK_STATE:"..id) '+
+        'for _,m in scene:GetChildren() do assert(not (m:IsA("Model") and m.Name:sub(1,12)=="EconomySite_"),"PORT_SURVEY_ECONOMY_LOCK_MODEL:"..id) end '+
+        'return "PORT_SURVEY_ECONOMY "..id.." NOT_RUN locked_at_tier_'+level+'"'});
+    }
+  }
 }
 steps.push({type:'luau',ctx:'Server',code:portPriority+'core:SetAttribute(key,nil) assert(core:GetAttribute(key)==nil,"PORT_SURVEY_PRIORITY_NOT_RESTORED") return "PORT_SURVEY_PRIORITY_RESTORED"'});
-const plannedFrames = errorOnly ? 0 : selected.length * conditions.length * names.length;
-if (steps.filter(row => row.type === 'capture').length !== plannedFrames) throw Error('STUDIO_PORT_CAPTURE_COUNT_MISMATCH');
+const planned = errorOnly ? 0 : selected.length * conditions.reduce((n, condition) => n + names.length + Number(expectsEconomyCamera(condition)), 0);
+if (steps.filter(row => row.type === 'capture').length !== planned) throw Error('STUDIO_PORT_CAPTURE_COUNT_MISMATCH');
 fs.writeFileSync(out, JSON.stringify(steps));
-console.log('STUDIO_PORT_BATCH=' + batch + ' PORTS=' + selected.join(',') + ' CONDITIONS='+conditions.length+' PLANNED_FRAMES=' + plannedFrames + (errorOnly ? ' MODE=ERROR_ONLY FIXTURE='+(fixturePick||'ALL') : ''));
+console.log('STUDIO_PORT_BATCH=' + batch + ' PORTS=' + selected.join(',') + ' CONDITIONS='+conditions.length+' PLANNED_FRAMES=' + planned + (errorOnly ? ' MODE=ERROR_ONLY FIXTURE='+(fixturePick||'ALL') : ''));

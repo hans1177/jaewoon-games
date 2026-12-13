@@ -26,8 +26,9 @@ function generate(batch,...options){
 }
 test('normal harbor survey preserves photo and assertion counts; diagnostics boot the ports without menu clicks',()=>{
   const normal=generate(1);
-  assert.equal(normal.length,505);
-  assert.equal(normal.filter(x=>x.type==='capture').length,110);
+  assert.equal(normal.length,485);
+  assert.equal(normal.filter(x=>x.type==='capture').length,100);
+  assert.equal(normal.filter(x=>x.code?.includes('PORT_SURVEY_ECONOMY_LOCK_STATE')).length,10);
   assert.equal(planPortErrorOnly(normal),null);
   const error=generate(1,'--errors-only');
   const plan=planPortErrorOnly(error,true);

@@ -1,13 +1,13 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-13 10:49 UTC
+갱신: 2026-12-13 17:00 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
-| CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 3 |
-| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 24 |
+| CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
+| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 59 |
 | CardArt | pending_review | 180 |
 | Icons | pending_review | 3 |
 | Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 13 |
@@ -23,6 +23,44 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-13T16:59Z | `/Vibe2Transfer/inbox/CardArt/am_flamingo_carib.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/pac_birdwing.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/pac_emu.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/pac_giant_tortoise.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/pac_marine_iguana.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/pac_moa_bones.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/pac_great_barrier_fish.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/am_moose.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/am_manatee_carib.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T16:10Z | `/Vibe2Transfer/inbox/CardArt/pac_kangaroo.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T16:10Z | `/Vibe2Transfer/inbox/CardArt/pac_koala.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T16:10Z | `/Vibe2Transfer/inbox/CardArt/pac_kiwi.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T16:10Z | `/Vibe2Transfer/inbox/CardArt/pac_humpback.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T16:10Z | `/Vibe2Transfer/inbox/CardArt/pac_sea_otter.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T16:10Z | `/Vibe2Transfer/inbox/CardArt/pac_platypus.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T16:10Z | `/Vibe2Transfer/inbox/CardArt/pac_tasmanian_devil.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:46Z | `/Vibe2Transfer/inbox/CardArt/am_sloth.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:46Z | `/Vibe2Transfer/inbox/CardArt/am_llama.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:46Z | `/Vibe2Transfer/inbox/CardArt/am_condor.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:46Z | `/Vibe2Transfer/inbox/CardArt/am_hummingbird.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:46Z | `/Vibe2Transfer/inbox/CardArt/am_turtle_green.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:46Z | `/Vibe2Transfer/inbox/CardArt/am_manowar_jelly.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:46Z | `/Vibe2Transfer/inbox/CardArt/am_lobster_spiny.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_beaver.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_bison.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_iguana.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_jaguar.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_toucan.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_macaw.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_anaconda.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_piranha.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:24Z | `/Vibe2Transfer/inbox/CardArt/am_cod_grand.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T14:43Z | `/Vibe2Transfer/inbox/CardArt/zoo_stork.png` | 동물 원화 교체 보류 | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED |
+| 2026-12-13T14:43Z | `/Vibe2Transfer/inbox/CardArt/zoo_surinam_insects.png` | 동물 원화 교체 보류 | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED |
+| 2026-12-13T14:43Z | `/Vibe2Transfer/inbox/CardArt/zoo_swordfish.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T14:43Z | `/Vibe2Transfer/inbox/CardArt/zoo_tern.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T14:14Z | `/Vibe2Transfer/inbox/CardArt/zoo_lobster_blue.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T14:14Z | `/Vibe2Transfer/inbox/CardArt/zoo_salmon.png` | 동물 원화 교체 보류 | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED |
 | 2026-12-13T10:49Z | `/Vibe2Transfer/inbox/CardArt/zoo_chameleon.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T10:49Z | `/Vibe2Transfer/inbox/CardArt/zoo_cod.png` | 동물 원화 교체 보류 | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED |
 | 2026-12-13T10:49Z | `/Vibe2Transfer/inbox/CardArt/zoo_cormorant.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
@@ -65,41 +103,3 @@
 | 2026-12-13T09:38Z | `/Vibe2Transfer/inbox/Naval/sea_north_atlantic_america_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-13T09:38Z | `/Vibe2Transfer/inbox/Naval/sea_north_pacific_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-13T09:38Z | `/Vibe2Transfer/inbox/Naval/sea_north_sea_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-13T09:38Z | `/Vibe2Transfer/inbox/Naval/sea_pacific_south_america_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-13T09:38Z | `/Vibe2Transfer/inbox/Naval/sea_red_sea_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-13T09:38Z | `/Vibe2Transfer/inbox/Naval/sea_south_china_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-13T09:38Z | `/Vibe2Transfer/inbox/Naval/sea_south_pacific_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_seasia_male.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_seasia_female.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_swahili_female.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_wafrica_male.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_wafrica_female.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_korea_male.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_med_female.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_swahili_male.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_hanse_male.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_hanse_female.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_brick_male.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_brick_female.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_colonial_male.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_beard_curly.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_mustache.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_goatee.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_beard_long.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_beard_split.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_beard_coiled.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_korea_gat.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_korea_sakkat.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_japan_kasa.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_china_guanmao.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_ottoman_turban.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_desert_headscarf.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_europe_bonnet.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_europe_tricorn.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_swahili_kofia.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_wafrica_gele.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_malabar_turban.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_seasia_headcloth.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_nordic_furhat.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_stone_kokoshnik.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:36Z | `/Vibe2Transfer/inbox/People/outfit_hanse_vest_male.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
