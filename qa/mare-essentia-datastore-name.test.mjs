@@ -3292,9 +3292,13 @@ test('R15 주민 얼굴은 고전 데칼과 입체 원본을 각각 보존하고
   assert.doesNotMatch(face,/decal:Destroy\(\)/);
   assert.match(face,/child:IsA\("Decal"\) and child.Face == Enum.NormalId.Front/);
   assert.match(face,/child ~= decal and child:IsA\("Decal"\) and child.Face == Enum.NormalId.Front then\s+child.Transparency = 1/);
-  assert.doesNotMatch(face,/head\.TextureID\s*=/);
   const generated=source.slice(source.indexOf("function Pose.createR15("),source.indexOf("local headPart = model:FindFirstChild"));
-  assert.match(generated,/if citizenCloth and not parent:IsA\("WorldModel"\) and descendant:IsA\("MeshPart"\)\s+and not descendant:FindFirstChildWhichIsA\("FaceControls", true\) then\s+descendant.TextureID = ""\s+end\s+descendant.Color = skin/);
+  assert.doesNotMatch(generated,/descendant\.TextureID\s*=/, '생성 단계에서 원본 머리 텍스처를 미리 지우지 않는다');
+  assert.match(face,/local residentFace = head:GetAttribute\("MareResidentFaceLayer"\) == true/);
+  assert.match(source,/if citizenCloth and not outfit\.companion then headPart:SetAttribute\("MareResidentFaceLayer", true\) end/);
+  assert.match(face,/if residentFace and head:IsA\("MeshPart"\) then\s+head\.TextureID = ""\s+head\.DoubleSided = false\s+end/, '주민 고전 얼굴 분기에 한해 중복 투영 제거');
+  assert.equal((face.match(/head\.TextureID\s*=/g)||[]).length,1);
+  assert.equal((face.match(/head\.DoubleSided\s*=/g)||[]).length,1);
   // 기존 흰 얼굴 방지 기준은 평면 분기에 그대로 적용하고 입체 머리는 원본 맵과 단일 표현을 강제한다.
   // 실제 주민 머리의 표시 상태와 입체 메시 유효성을 먼저 확인한다.
   assert.match(face,/if residentFace then\s+if head:IsA\("MeshPart"\) and head.MeshId == "" then error\("RESIDENT_HEAD_MESH_EMPTY"\) end\s+head.Transparency = 0\s+head.LocalTransparencyModifier = 0\s+end/);
@@ -3302,7 +3306,7 @@ test('R15 주민 얼굴은 고전 데칼과 입체 원본을 각각 보존하고
   assert.ok(face.indexOf('RESIDENT_NATIVE_FACE_MESH_INVALID') < face.indexOf('if nativeFace then'));
   assert.match(source,/local faceOk = pcall\(drawFace,[^\n]+\)\s+if not faceOk then[\s\S]*?headPart:SetAttribute\("NpcFaceMode", "face_repair_required"\)/);
   const dynamicStart=face.indexOf('if nativeFace then');
-  const classicStart=face.indexOf('local decal = nil');
+  const classicStart=face.indexOf('if residentFace and head:IsA("MeshPart") then');
   assert.ok(dynamicStart>=0 && classicStart>dynamicStart);
   const dynamic=face.slice(dynamicStart,classicStart);
   const classic=face.slice(classicStart);
@@ -3332,7 +3336,9 @@ test('R15 주민 얼굴은 고전 데칼과 입체 원본을 각각 보존하고
   }
   assert.equal(captures.filter(step=>step.code?.includes('VILLAGER_CAPTURE_ANGLE_MISMATCH:')).length,96);
   assert.equal(captures.filter(step=>step.code?.includes('VILLAGER_ISOLATION_RESTORE_FAILED')).length,12);
-  assert.equal((generated.match(/descendant\.TextureID = ""/g)||[]).length,1);
+  assert.equal((generated.match(/descendant\.TextureID = ""/g)||[]).length,0);
+  assert.match(classic,/if residentFace and head:IsA\("MeshPart"\) then\s+head\.TextureID = ""\s+head\.DoubleSided = false\s+end/);
+  assert.doesNotMatch(classic,/SurfaceAppearance|\.ColorMap\s*=|\.NormalMap\s*=|\.RoughnessMap\s*=|\.MetalnessMap\s*=/, '원본 PBR 맵 보호');
   assert.match(source,/hairStyle == "short" and crownY - ext.Y \/ target.Size.Y < 0.20/);
   assert.match(source,/hairOffsetZ \+= math.clamp\(frontOverlap, 0, 0.18\)/);
   const shift=(style, height, depth, original=0)=>style==='short'&&0.65-height<0.20
