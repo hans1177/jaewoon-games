@@ -58,6 +58,11 @@ on:
         required: false
         default: true
         type: boolean
+      port_chain_end:
+        description: 자동 연결 마지막 회차 (항구만 19, 기존 전체 전수 525)
+        required: false
+        default: '525'
+        type: string
       port_revision:
         description: 전수 촬영의 시작 main SHA (후속 회차용)
         required: false
@@ -339,6 +344,7 @@ jobs:
           BRAIN_MERGE_ON: ${{ vars.VIBE_BRAIN_MERGE }}
           PORT_BATCH_IN: ${{ inputs.port_batch || '0' }}
           PORT_REVISION_IN: ${{ inputs.port_revision || '' }}
+          PORT_CHAIN_END_IN: ${{ inputs.port_chain_end || '525' }}
         run: |
           $g = $env:GAME_IN
           $candidateRef = [string]$env:DESIGN_CANDIDATE_IN
@@ -429,6 +435,10 @@ jobs:
           if ($env:PORT_BATCH_IN -notmatch '^(0|[1-9][0-9]{0,2})$') { throw 'STUDIO_PORT_BATCH_INVALID' }
           $portBatch = [int]$env:PORT_BATCH_IN
           if ($portBatch -gt 525) { throw 'STUDIO_PORT_BATCH_INVALID' }
+          if ($env:PORT_CHAIN_END_IN -notmatch '^[1-9][0-9]{0,2}$') { throw 'STUDIO_PORT_CHAIN_END_INVALID' }
+          $portChainEnd = [int]$env:PORT_CHAIN_END_IN
+          if ($portChainEnd -gt 525 -or ($portBatch -gt 0 -and $portChainEnd -lt $portBatch)) { throw 'STUDIO_PORT_CHAIN_END_INVALID' }
+          "STUDIO_PORT_CHAIN_END=$portChainEnd" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           if ($portBatch -gt 0) {
             if ($g -ne 'mare-essentia' -or $candidateRef -ne '' -or [string]$env:SCRIPT_IN -ne '') { throw 'STUDIO_PORT_BATCH_SCOPE_INVALID' }
             $revision = (& git -C main rev-parse HEAD).Trim()
@@ -590,6 +600,7 @@ jobs:
           const town = JSON.parse(fs.readFileSync(path.join(root, 'mare-town.json'), 'utf8'));
           const qa = JSON.parse(fs.readFileSync(path.join(root, 'mare-qa-click.json'), 'utf8'));
           const ports = qa.map(row => row.code?.match(/^-- \[항구 위치\] ([a-z0-9_]+)/)?.[1]).filter(Boolean);
+          // Keep the canonical batch/SHA and photo quotas. Build only the real unlocked exteriors for each fixture tier.
           if (ports.length !== 181 || new Set(ports).size !== 181 || (batch > 19 && batch < variantStart))
             throw Error('STUDIO_PORT_SURVEY_CATALOG_MISMATCH');
           const variant = batch >= variantStart;
@@ -616,8 +627,14 @@ jobs:
             'local P=require(game:GetService("ReplicatedStorage").Shared.Ports).Ports local expected=' +
             '{' + ports.map(id => '"' + id + '"').join(',') + '}' +
             ' local n=0 for id,p in P do n+=1 end assert(n==#expected,"PORT_SURVEY_RUNTIME_COUNT") for _,id in expected do assert(P[id] and P[id].id==id,"PORT_SURVEY_RUNTIME_ID:"..id) end return "PORT_SURVEY_RUNTIME_CATALOG=181"'}];
+          const portPriority = 'local R=game:GetService("RunService") assert(R:IsStudio() and R:IsServer(),"PORT_SURVEY_SERVER_ONLY") '+
+            'local core=assert(game:GetService("ServerScriptService"):FindFirstChild("Core"),"PORT_SURVEY_PRIORITY_CORE") '+
+            'local key="MareAssetPort_StudioSurvey" ';
+          steps.push({type:'luau',ctx:'Server',code:portPriority+'assert(core:GetAttribute(key)==nil,"PORT_SURVEY_PRIORITY_IN_USE") return "PORT_SURVEY_PRIORITY_FREE"'});
           for (const id of selected) for (const condition of conditions) {
             const tag = id + (condition.key ? '_'+condition.key : '');
+            if (condition === conditions[0]) steps.push({type:'luau',ctx:'Server',code:portPriority+
+              'local id="'+id+'" assert(require(game:GetService("ReplicatedStorage").Shared.Ports).Ports[id],"PORT_SURVEY_PRIORITY_PORT") core:SetAttribute(key,id) return "PORT_SURVEY_PRIORITY="..id'});
             const level = condition.level, season = condition.season, year = condition.year, weather = condition.weather;
             const verify = 'assert(scene:GetAttribute("CityPortVisualIdentity")==id,"PORT_SURVEY_WRONG_SCENE:"..id) ' +
               'assert(scene:GetAttribute("CityDisplayTier")=='+level+',"PORT_SURVEY_WRONG_TIER:"..id) ' +
@@ -627,15 +644,32 @@ jobs:
               'for _,g in game.Players.LocalPlayer.PlayerGui:GetChildren() do if g:IsA("ScreenGui") then g.Enabled=false end end ' +
               'workspace:SetAttribute("ShotCF",nil) local day=0 local V=require(RS.Shared.Voyage) ' +
               (variant ? 'for _,d in {0,91,182,273} do if V.season(d,p.lat)=='+season+' then day=d break end end assert(V.season(day,p.lat)=='+season+',"PORT_SURVEY_SEASON_DAY") ' : '') +
-              'local result=require(RS.Shared.PortScene).build({portId=id,portName=p.name,shipId="galleon",hasShipyard=p.shipyard,facilities={"bank","guild","harbormaster","palace"},storyCount=0,level='+level+',development={level='+level+'},year='+year+',day=day,weather="'+weather+'"},function() end) ' +
+              'local F=require(RS.Shared.Facilities) local facilities={} for _,kind in {"bank","guild","palace","harbormaster","scholar","battle","diplomacy"} do if F.has(kind,id,'+level+','+level+') then table.insert(facilities,kind) end end ' +
+              'local result=require(RS.Shared.PortScene).build({portId=id,portName=p.name,shipId="galleon",hasShipyard=p.shipyard,facilities=facilities,palaceName=F.palaceName(id),storyCount=0,level='+level+',development={level='+level+'},year='+year+',day=day,weather="'+weather+'"},function() end) ' +
               'local scene=assert(result.folder,"PORT_SURVEY_SCENE_MISSING") assert(scene.Parent==workspace,"PORT_SURVEY_PARENT") '+verify +
-              'local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild("HumanoidRootPart") then c.HumanoidRootPart.Anchored=true c:PivotTo(result.spawn) end return "PORT_SURVEY_SCENE="..id'});
+              'local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild("HumanoidRootPart") then c.HumanoidRootPart.Anchored=true c:PivotTo(result.spawn) end ' +
+              'return "PORT_SURVEY_SCENE="..id.." "..require(RS.Shared.DevChecks).portReadiness(id,result)'});
             steps.push({type:'wait',ms:8000}, bind);
+            const auditPrefix = 'local id="'+id+'" local scene=assert(workspace:FindFirstChild("PortScene"),"PORT_SURVEY_AUDIT_SCENE") '+verify+
+              'local D=require(game:GetService("ReplicatedStorage").Shared.DevChecks) ';
+            if (!variant || condition.key.startsWith('tier_')) steps.push({
+              type:'luau',ctx:'Client',timeoutMs:45000,label:'port_'+tag+'_inventory',
+              code:auditPrefix+'return D.portInventory(id,'+level+',"'+tag+'")'});
+            if (!variant || condition.key === 'tier_5') steps.push({
+              type:'luau',ctx:'Client',timeoutMs:45000,label:'port_'+tag+'_motion',
+              code:auditPrefix+'return D.portMotion(id)'});
+            if (!variant || condition.key.startsWith('tier_')) {
+              const outfitPages = 10; // Same frozen roster, bounded output per step; remaining pages return END.
+              for (let page=1;page<=outfitPages;page++) steps.push({
+                type:'luau',ctx:'Client',timeoutMs:30000,label:'port_'+tag+'_job_outfits_'+page,
+                code:auditPrefix+'return D.portOutfits(id,"'+tag+'",'+page+','+outfitPages+')'});
+            }
             for (const [camera, wait, capture] of cameras) {
               steps.push({...camera,code:'local id="'+id+'" local scene=assert(workspace:FindFirstChild("PortScene"),"PORT_SURVEY_CAMERA_SCENE") '+verify+camera.code},wait,{...capture,name:'port_'+tag+'_'+capture.name});
               if (!variant && capture.name === '07_wall') steps.push({...townAudit,label:'port_'+tag+'_audit',code:'local id="'+id+'" local scene=assert(workspace:FindFirstChild("PortScene"),"PORT_SURVEY_AUDIT_SCENE") '+verify+townAudit.code});
             }
           }
+          steps.push({type:'luau',ctx:'Server',code:portPriority+'core:SetAttribute(key,nil) return "PORT_SURVEY_PRIORITY_RESTORED"'});
           if (steps.filter(row => row.type === 'capture').length !== selected.length * conditions.length * names.length) throw Error('STUDIO_PORT_CAPTURE_COUNT_MISMATCH');
           fs.writeFileSync(out, JSON.stringify(steps));
           console.log('STUDIO_PORT_BATCH=' + batch + ' PORTS=' + selected.join(',') + ' CONDITIONS='+conditions.length+' PLANNED_FRAMES=' + selected.length * conditions.length * names.length);
@@ -2347,10 +2381,12 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $batch = [int]$env:STUDIO_PORT_BATCH
           if ($batch -lt 1 -or $batch -gt 525) { throw 'STUDIO_PORT_BATCH_INVALID' }
-          if ($batch -eq 525) { Write-Host 'STUDIO_WORLD_SURVEY_LAST_BATCH_FINISHED=525'; exit 0 }
+          $end = [int]$env:STUDIO_PORT_CHAIN_END
+          if ($end -lt $batch -or $end -gt 525) { throw 'STUDIO_PORT_CHAIN_END_INVALID' }
+          if ($batch -eq $end) { Write-Host "STUDIO_WORLD_SURVEY_LAST_BATCH_FINISHED=$end"; exit 0 }
           $mainSha = (& gh api "repos/$env:GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha').Trim()
           if ($LASTEXITCODE -ne 0 -or $mainSha -ne $env:STUDIO_PORT_REVISION) { throw 'STUDIO_PORT_SURVEY_MAIN_CHANGED_RESTART_REQUIRED' }
-          & gh workflow run devloop-studio.yml --repo $env:GITHUB_REPOSITORY --ref main -f game=mare-essentia -f "port_batch=$($batch + 1)" -f port_chain=true -f "port_revision=$mainSha"
+          & gh workflow run devloop-studio.yml --repo $env:GITHUB_REPOSITORY --ref main -f game=mare-essentia -f "port_batch=$($batch + 1)" -f port_chain=true -f "port_chain_end=$end" -f "port_revision=$mainSha"
           if ($LASTEXITCODE -ne 0) { throw 'STUDIO_PORT_SURVEY_NEXT_DISPATCH_FAILED' }
           Write-Host "STUDIO_PORT_SURVEY_NEXT_BATCH=$($batch + 1)"
       - name: Backup registered 3D assets to MYBOX
