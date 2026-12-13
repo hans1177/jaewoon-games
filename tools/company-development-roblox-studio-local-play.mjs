@@ -3386,6 +3386,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
             &&(st.code.includes('"'+assertionMarker)||st.code.includes("'"+assertionMarker)))));
         // [독립 런타임 관측] 실제로 검토한 읽기 전용 검사만 실패를 수집한다.
         const observationRules=[
+          [/^-- \[메뉴 전체 실측 2\/2\]/,/^FACILITY_(?:BUTTON_MISSING|ART_MISSING|ATLAS_MISSING|ATLAS_INVALID|CELL_INVALID|ART_MEANING)$/],
           [/^-- \[함대전 실증\]/,/^NAVAL_BATTLE_(?:ACTIVE_GUI_COUNT|SCENE_MISSING|SCENE_EMPTY)$/],
           [/^-- \[마을 동선 검증\]/,/^(?:NPC_ROUTE_(?:AUDIT_FAILED|INSPECTION_EMPTY|METRICS_MISSING)|PORT_COAST_CLIFF_RENDER_MISSING)$/],
           [/^-- \[실제 주민 보행·접지\]/,/^(?:NPC_GROUND_(?:SURFACE_MISSING|R15_SAMPLE_MISSING|INPUT_INVALID|MOVEMENT_EVIDENCE_MISSING)|NPC_GAIT_STALL|NPC_FOOT_CONTACT_ERROR)$/],
