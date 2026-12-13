@@ -812,6 +812,32 @@ return function(D, S)
 		view.portBuildings = S.Build.viewOf(state)
 		view.pace = S.Pace.viewOf(state)
 		view.world = S.World.viewOf(state)
+		view.worldFirstTechnology = S.Econ and S.Econ.worldFirstNews and S.Econ.worldFirstNews(state) or nil
+		-- Only show funded, locally legal offers once the durable player reservation
+		-- path is available. World receipts and private request IDs never go here.
+		if state._firstSupplyReady == true and S.Econ and S.Econ.firstSupplyOffers and S.Trade and S.Trade.firstSupplyQuote then
+			view.firstTechnologySupply = {}
+			for _, offer in ipairs(S.Econ.firstSupplyOffers(state)) do
+				local owned = state.cargo and state.cargo[offer.goodId] or 0
+				local amount = math.min(owned, offer.quantity, S.Econ.orderCap(state))
+				local quote = nil
+				if amount > 0 then
+					quote = S.Trade.firstSupplyQuote(state, { firstSupplyId = offer.id, goodId = offer.goodId, amount = amount }, ctx)
+					if not quote and amount > 1 then
+						quote = S.Trade.firstSupplyQuote(state, { firstSupplyId = offer.id, goodId = offer.goodId, amount = 1 }, ctx)
+					end
+				end
+				-- Captains without the material can see the funded need, not a buy button.
+				local canSupplyLater = amount == 0 and S.Trade.firstSupplyQuote(
+					state, { firstSupplyId = offer.id, goodId = offer.goodId, amount = 1 }, ctx, true)
+				if quote or canSupplyLater then
+					table.insert(view.firstTechnologySupply, {
+						id = offer.id, goodId = offer.goodId, amount = quote and quote.amount or 0,
+						paid = quote and quote.paid, quantity = offer.quantity, left = offer.left,
+					})
+				end
+			end
+		end
 		view.diplo = S.Diplomacy.viewOf(state)
 		view.worldNations = S.Econ and S.Econ.worldSummary and S.Econ.worldSummary(state) or nil
 		view.autoStory = state.autoStory
@@ -1597,6 +1623,9 @@ return function(D, S)
 		view.tavern = S.Tavern.view(state)
 		view.tavernQ = S.Tavern.questView(state)
 		view.chron = S.Chronicle.view(state)
+		if D.FirstTechnologyResearch then
+			view.myFirstResearch = D.FirstTechnologyResearch.journal(state, D.Ports.Ports, D.Economy and D.Economy.CIVIL_TECH_BY_ID)
+		end
 		view.village = S.Village.view(state)
 		view.scenes = state._scenes -- 이번에 새로 생긴 퀘스트 이야기 장면 (한 번만 보낸다)
 		state._scenes = nil
