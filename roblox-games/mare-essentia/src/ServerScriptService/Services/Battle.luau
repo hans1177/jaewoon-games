@@ -553,8 +553,8 @@ return function(D, S)
 		local names={}
 		for _, region in D.Regions.List do names[region.id]=region.name end
 		for _, w in WARS do
-			if w.questOnly and not state.quests.active[w.questOnly] then
-				continue -- 이야기 전용 함대전은 해당 이야기 진행 중에만 보인다
+			if w.questOnly and not S.Quest.readyForAction(state,D.Quests.ById[w.questOnly],"war") then
+				continue -- 시작 가능한 현지 이야기만 표시한다(명시 수락 없음).
 			end
 			-- [작전 시각화] 목표와 보상은 실제 전투 정본에서만 읽는다.
 			local stages = {}
@@ -565,6 +565,7 @@ return function(D, S)
 			local cooldownRemaining = if last then math.max(0, w.cooldown - (state.day - last)) else 0
 			table.insert(list, { id = w.id, name = w.name, summary = w.summary, waves = #w.waves, coins = w.coins, fame = w.fame, xp = w.xp, stages = stages, cooldownRemaining = cooldownRemaining, minLevel = w.minLevel, region = w.region, portId = w.portId, regionName = names[w.region],
 				atPort = (not w.portId or w.portId==state.portId) and (not w.region or (here and here.id==w.region))==true,
+				questOnly = w.questOnly,
 				blocked = warBlock(state, w) })
 		end
 		local war = state.war
