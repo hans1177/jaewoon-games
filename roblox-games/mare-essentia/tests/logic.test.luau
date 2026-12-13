@@ -1522,6 +1522,12 @@ local function extraTests()
 					check("상점 후보 한 장만 수령·같은 주문 재사용 불가",
 						accepted and not act(rewardState,"CardRoutineClaim",{source="tavern",token=paid.token,id=candidate})
 						and not act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"}))
+					local capPool=chest.pool(D,"neutral",true)
+					for id in capPool do book.owned[id]=9 end
+					rewardState.coins=chest.ShopPrices[1]
+					check("상자 후보가 전부 보유 한도면 구매·코인 차감 없음",
+						not act(rewardState,"CardTavern",{order=buyOrder+1,tier=1,region="neutral"})
+						and rewardState.coins==chest.ShopPrices[1])
 				end
 				end)()
 			end

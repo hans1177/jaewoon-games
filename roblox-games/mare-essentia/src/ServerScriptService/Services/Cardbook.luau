@@ -138,6 +138,10 @@ return function(D, S)
 	local function utcDay() return math.floor(os.time() / 86400) end
 	local function rngOf(ctx) return (ctx and ctx.rng) or math.random end
 
+	local function shopClaimable(book,id)
+		local d=CB.def(id)
+		return d~=nil and (book.owned[id] or 0)<(if d.maxCopies==1 then 1 else 9)
+	end
 	local function shopAccess(state)
 		local port=D.Ports.Ports[state.portId]
 		-- The existing dock menu exposes an ordinary tavern at each open port; specialized interiors are optional.
@@ -221,6 +225,14 @@ return function(D, S)
 		if shop then
 			if shop.token~=p.token or not table.find(shop.ids,p.id) or not chest.pool(D,shop.region,true)[p.id] then
 				return false,"이미 처리되었거나 상자에 없는 후보예요"
+			end
+			if not shopClaimable(book,p.id) then
+				for _,id in shop.ids do
+					if shopClaimable(book,id) then return false,"이 카드는 보유 한도에 도달했어요. 다른 후보를 고르세요" end
+				end
+				state.stats.tavernTierBox=nil
+				state.coins+=chest.ShopPrices[shop.tier]
+				return true,"후보가 모두 보유 한도에 도달해 코인을 돌려받았어요"
 			end
 			if not CB.grant(book,p.id,1) then return false,"이 카드를 선택할 수 없어요" end
 			book.lastGranted=p.id
@@ -364,6 +376,8 @@ return function(D, S)
 		if not allowed[tier] then return false,reasons[tier] end
 		if state.coins<price then return false,"코인이 부족해요" end
 		local pool,neutral=chest.pool(D,region,true)
+		for id in pool do if not shopClaimable(book,id) then pool[id]=nil end end
+		if not chest.canBuy(pool,tier,neutral) then return false,"이 등급의 받을 수 있는 후보가 부족해요. 코인은 쓰지 않았어요" end
 		local ids=chest.draw(pool,tier,rngOf(ctx),neutral,book.owned)
 		if not ids then return false,"후보를 구성할 수 없어 코인은 사용하지 않았어요" end
 		r.sequence+=1

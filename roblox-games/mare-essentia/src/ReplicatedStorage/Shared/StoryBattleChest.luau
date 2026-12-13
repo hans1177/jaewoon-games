@@ -48,6 +48,20 @@ function M.pool(D, region, includeJourney)
 	end
 	return out,neutral
 end
+function M.canBuy(pool,tier,neutral)
+	for highest,weight in M.Weights[tier] do
+		if weight>0 then
+			local exact,eligible,lowNeutral=false,0,false
+			for id,grade in pool do
+				if grade<=highest then eligible+=1 end
+				if grade==highest then exact=true end
+				if neutral[id] and grade<=math.min(highest,2) then lowNeutral=true end
+			end
+			if not exact or eligible<3 or (tier==1 and not lowNeutral) then return false end
+		end
+	end
+	return true
+end
 function M.draw(pool, tier, rng, neutral,owned)
 	local highest=M.highest(tier,rng)
 	local top, lower, lowNeutral={},{},{}
