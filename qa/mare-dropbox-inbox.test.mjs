@@ -31,16 +31,59 @@ test('자동 검사 규칙', () => {
   assert.ok(!/print\([^)]*DROPBOX_(APP|REFRESH)/.test(py), '비밀값 출력 금지');
 });
 
-test('지시서 소형 UI 6종만 정확한 규격을 허용한다', () => {
-  for (const name of ['ui_frame_tab_on','ui_frame_tab_off','ui_button_gold','ui_button_green','ui_button_grey']) {
-    assert.ok(py.includes('"' + name + '.png": (256, 96)'), name);
-  }
-  assert.ok(py.includes('"ui_haggle_needle.png": (64, 256)'));
-  assert.match(py, /if \(w, h\) != ui_size:/);
-  assert.match(py, /raw\[24:26\] != b"\\x08\\x06"/);
-  assert.match(py, /im\.getchannel\("A"\)\.getextrema\(\)\[0\] != 0/);
-  assert.match(py, /elif max\(w, h\) > 4096 or min\(w, h\) < 128:/);
-  assert.match(py, /why = color_problem\(tmp\)/);
+test('지시서 소형 UI 6종은 실제 투명 RGBA 규격만 허용하고 팔레트·감색은 막는다', () => {
+  // The test uses the real format/color gates with a deterministic image decoder boundary.
+  const code=String.raw`
+import io,struct,sys,types
+from pathlib import Path
+sys.path.insert(0,str(Path("tools/devloop").resolve()))
+import dropbox_inbox as scan
+images={}
+class Raster:
+    def __init__(self,w,h,mode,alpha,ncolors):
+        self.size,self.mode,self.alpha,self.ncolors=(w,h),mode,alpha,ncolors
+    def __enter__(self): return self
+    def __exit__(self,*exc): pass
+    def getchannel(self,key):
+        assert key=="A"
+        return types.SimpleNamespace(getextrema=lambda:self.alpha)
+    def convert(self,mode):
+        assert mode=="RGB"
+        return self
+    def getcolors(self,maxcolors):
+        assert maxcolors==256
+        return self.ncolors
+def open_image(stream):
+    assert isinstance(stream, io.BytesIO), "inspect the submitted bytes without a shared scratch path"
+    return images[stream.read()]
+sys.modules["PIL"]=types.SimpleNamespace(Image=types.SimpleNamespace(open=open_image))
+def raster(w,h,depth=8,kind=6,mode="RGBA",alpha=(0,255),ncolors=None):
+    data=b"\x89PNG\r\n\x1a\n"+b"\x00\x00\x00\rIHDR"+struct.pack(">IIBBBBB",w,h,depth,kind,0,0,0)
+    data+=bytes([len(images)])+b"fixture pixels"
+    images[data]=Raster(w,h,mode,alpha,ncolors)
+    return data
+slots={
+    **{name:(256,96) for name in ("ui_frame_tab_on","ui_frame_tab_off","ui_button_gold","ui_button_green","ui_button_grey")},
+    "ui_haggle_needle":(64,256),
+}
+for name,(w,h) in slots.items():
+    fn=name+".png"
+    raw=raster(w,h)
+    assert scan.check_image("CardArt",fn,raw)==((fn,raw),None),fn
+    assert scan.check_image("CardArt",fn,raster(w,h+1))[1].startswith("UI 크기"),fn
+    assert scan.check_image("CardArt",fn,raster(w,h,alpha=(255,255)))[1].startswith("소형 UI"),fn
+    assert scan.check_image("CardArt",fn,raster(w,h,depth=16))[1].startswith("소형 UI"),fn
+    assert scan.check_image("CardArt",fn,raster(w,h,kind=2,mode="RGB"))[1].startswith("소형 UI"),fn
+    assert "256색 팔레트" in scan.check_image("CardArt",fn,raster(w,h,kind=3,mode="P"))[1],fn
+    assert "실제 색이 256개 이하" in scan.check_image("CardArt",fn,raster(w,h,ncolors=[(w*h,(1,2,3))]))[1],fn
+assert scan.check_image("CardArt","ui_unlisted.png",raster(256,96))[1].startswith("크기")
+assert scan.check_image("Goods","ui_button_gold.png",raster(256,96))[1].startswith("크기")
+assert scan.check_image("Goods","too_wide.png",raster(4097,128))[1].startswith("크기")
+print("MARE_UI_RASTER_RULES=6")
+`;
+  const result=spawnSync('python3',['-c',code],{encoding:'utf8',timeout:10000});
+  assert.equal(result.status,0,result.stderr);
+  assert.match(result.stdout,/MARE_UI_RASTER_RULES=6/);
 });
 test('일반 인입 후보 검사 완료 이벤트는 정확한 SHA 및 필수 검사 3종을 확인한다', () => {
   assert.ok(wf.includes("branches: ['mare-dropbox-card-*', 'mare-dropbox-inbox-*']"));
@@ -448,12 +491,62 @@ test('기존 드롭박스 인입기는 본판 제작물만 전송하고 원본�
   for(const pin of ['files/upload','"mode": "add"','"autorename": False','DROPBOX_UPLOAD_RECEIPT_MISMATCH',
     'export_produced_models(src, entries, registry)','origin/main','check_model_proof(kind, fn, data, raw, transfer_only=True)',
     'payloads = [(path + ".license.json", raw), (path, data)]','DROPBOX_EXPORT_REMOTE_CONFLICT',
-    'if not local and not dry:', 'if path.lower() in mirrored: continue']) assert.ok(py.includes(pin),pin);
+    'if not local and not dry:']) assert.ok(py.includes(pin),pin);
   assert.ok(wf.includes('python3 tools/devloop/dropbox_inbox.py'));
   assert.ok(py.includes('DROPBOX_WRITE_SCOPE_REQUIRED'));
   assert.ok(py.includes('DROPBOX_ACCESS_TOKEN_REAUTH_REQUIRED'));
   assert.ok(py.includes('missing = [(p,b) for p,b in payloads if p.lower() not in remote]'));
   assert.ok(!py.includes('if (path[:-4] + ".license.json").lower() in remote: continue'));
+});
+
+test('인입기는 전송한 모델과 실제 인입 경로 밖 파일을 다시 읽지 않는다',()=>{
+  const code=String.raw`
+import json,struct,sys,tempfile,types
+from pathlib import Path
+sys.path.insert(0,str(Path("tools/devloop").resolve()))
+import dropbox_inbox as scan
+prefix=scan.ROOT_FOLDER
+mirrored=prefix.upper()+"/Terrain/exported.glb"
+outside="/"+("x"*(len(prefix)-1))+"/Terrain/outside.glb"
+incoming=prefix+"/Terrain/incoming.glb"
+body=b'{"asset":{"version":"2.0"}}'
+body+=b" "*((-len(body))%4)
+raw=struct.pack("<4sIII4s",b"glTF",2,20+len(body),len(body),b"JSON")+body
+entries=[{"path_display":p,"size":len(raw),"content_hash":scan.dropbox_hash(raw)} for p in (mirrored,outside,incoming)]
+calls=[]
+class Client:
+    def list(self):
+        calls.append("list")
+        return entries
+    def download(self,key,limit):
+        calls.append(key)
+        return raw
+    def move(self,*args): raise AssertionError("nothing was approved for move")
+def export(src,listed,registry):
+    assert isinstance(src,Client) and listed==entries and registry=={}
+    calls.append("export")
+    return {mirrored.lower()}
+with tempfile.TemporaryDirectory() as tmp:
+    root=Path(tmp)
+    game=root/"game"; (game/"docs/assets").mkdir(parents=True)
+    (game/"assets-registered.json").write_text('{"assets":{}}')
+    (game/"docs/encyclopedia_articles_needed.csv").write_text("card_id,field\n")
+    approved=root/"approved.json"; approved.write_text("{}")
+    state=root/"state.json"
+    scan.GAME=str(game); scan.REPO=str(root); scan.STATE=str(state); scan.APPROVED=str(approved)
+    scan.Dropbox=Client; scan.repo_hashes=lambda:{}; scan.export_produced_models=export
+    sys.modules["glb_tool"]=types.SimpleNamespace(np=None)  # Existing optional mesh inspector is not part of this routing test.
+    sys.argv=["dropbox_inbox.py"]
+    scan.main()
+    assert calls==["list","export","list",incoming],calls
+    ledger=json.loads(state.read_text())["files"]
+    assert set(ledger)=={incoming},ledger
+    assert ledger[incoming]["status"]=="pending_model_proof",ledger
+print("MARE_MIRROR_INTAKE_PARITY_PASS")
+`;
+  const result=spawnSync('python3',['-c',code],{encoding:'utf8',timeout:10000});
+  assert.equal(result.status,0,result.stderr);
+  assert.match(result.stdout,/MARE_MIRROR_INTAKE_PARITY_PASS/);
 });
 
 test('문화권 공용 건축은 정본의 22개 문화권과 8개 슬롯만 자동 송신 대상으로 인식한다',()=>{

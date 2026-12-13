@@ -4454,15 +4454,49 @@ test('Mare Dropbox model proof keeps verified CC0 derivation and rejects missing
 
 test('Mare Dropbox dry-run holds duplicate bytes and normalized destination conflicts before registration',()=>{
   const script=String.raw`
-import hashlib,io,json,re,struct,sys,tempfile,threading,types
+import hashlib,io,json,struct,sys,tempfile,threading,types
 from pathlib import Path
-from PIL import Image
 sys.path.insert(0,str(Path("tools/devloop").resolve()))
 import dropbox_inbox as scan
 sys.modules["glb_tool"]=types.SimpleNamespace(np=None)
 prefix=scan.ROOT_FOLDER
 caller=threading.get_ident()
+try:
+    from PIL import Image
+    decoder="native"
+except ModuleNotFoundError as error:
+    if error.name != "PIL": raise
+    # Contract runs also exercise scheduling, hashing and the single writer without wheels.
+    # Substitute only the image decoder; the intake, color policy and ledger are production code.
+    decoder="fixture"
+    images={}
+    class Raster:
+        mode="RGB"
+        def __init__(self,raw,size): self.raw,self.size=raw,size
+        def __enter__(self): return self
+        def __exit__(self,*exc): pass
+        def convert(self,mode):
+            assert mode=="RGB"
+            return self
+        def getcolors(self,maxcolors):
+            assert maxcolors==256
+            return None
+        def save(self,out,fmt,**kwargs):
+            assert fmt=="JPEG"
+            out.write(b"\xff\xd8\xff"+self.raw)
+    def open_raster(source):
+        raw=source.read()
+        if raw not in images: raise OSError("bad image fixture")
+        return Raster(raw,images[raw])
+    Image=types.SimpleNamespace(open=open_raster,DecompressionBombError=type("DecompressionBombError",(Exception,),{}))
+    sys.modules["PIL"]=types.SimpleNamespace(Image=Image)
 def picture(seed,fmt="PNG",size=(128,128)):
+    if decoder=="fixture":
+        sig=b"\x89PNG\r\n\x1a\n"+b"\x00\x00\x00\rIHDR"+struct.pack(">IIBBBBB",*size,8,2,0,0,0)
+        if fmt=="JPEG": sig=b"\xff\xd8\xff"+sig
+        raw=sig+bytes([seed])+b"fixture pixels"
+        images[raw]=size
+        return raw
     im=Image.new("RGB",size)
     im.putdata([((x+seed)%256,(y+seed)%256,(x*y+seed)%256)
                 for y in range(size[1]) for x in range(size[0])])
@@ -4571,7 +4605,7 @@ with tempfile.TemporaryDirectory() as tmp:
     root=Path(tmp)
     assert run(root/"dry-serial",True,True)==run(root/"dry-parallel",False,True)
     assert run(root/"write-serial",True,False)==run(root/"write-parallel",False,False)
-print("MARE_DROPBOX_BATCH_PREFLIGHT_PASS workers=2 serial_parallel_same=1 dry_and_single_writer=1")
+print("MARE_DROPBOX_BATCH_PREFLIGHT_PASS workers=2 serial_parallel_same=1 dry_and_single_writer=1 decoder="+decoder)
 `;
   assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:15000}),/MARE_DROPBOX_BATCH_PREFLIGHT_PASS workers=2 serial_parallel_same=1 dry_and_single_writer=1/);
 });
