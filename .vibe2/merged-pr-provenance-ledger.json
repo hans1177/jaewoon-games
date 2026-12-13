@@ -561763,11 +561763,150 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_c224adea9f14e7609463e182",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19184",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "ee1165adbd970b9174bea251d920f0583d41ba98",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19184,
+        "baseBranch": "main",
+        "headBranch": "fix/studio-mybox-offline-cleanup",
+        "baseSha": "ee1165adbd970b9174bea251d920f0583d41ba98",
+        "headSha": "cb04529a154788a43768dbaefe588cc9aa2bb06f",
+        "mergeCommitSha": "784631616d1c2a4259dd98aa061ea69294cf4720",
+        "mergedAt": "2026-12-13T18:18:36Z",
+        "authorLogin": "hans1177",
+        "titleHash": "8cdb62d446a1b32391cac13156b79ce17651cfbbc78e4c0609277c87671bb832",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "fix/studio-mybox-offline-cleanup",
+        "candidateSha": "cb04529a154788a43768dbaefe588cc9aa2bb06f"
+      },
+      "changeStats": {
+        "changedFileCount": 16,
+        "codingRelevantFileCount": 9,
+        "addedLineCount": 198,
+        "deletedLineCount": 198,
+        "changedFiles": [
+          ".github/workflows/devloop-studio.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/cardart/geo_aleutians.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_aleutians.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_amazon_mouth.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_amazon_mouth.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_andes.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_andes.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_atoll.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_atoll.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_aurora.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_aurora.jpg.license.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-studio.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_aleutians.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_amazon_mouth.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_andes.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_atoll.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_aurora.jpg.license.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19184",
+        "merge-commit:784631616d1c2a4259dd98aa061ea69294cf4720",
+        "base-main:ee1165adbd970b9174bea251d920f0583d41ba98"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4120
+    "total": 4121
   }
 }
