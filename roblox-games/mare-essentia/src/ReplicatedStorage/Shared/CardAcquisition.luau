@@ -254,7 +254,22 @@ local KNOWLEDGE_ROUTE_REGION = {
 	west_africa = "africa", east_africa = "africa", south_asia = "southeast_asia",
 	southeast_asia = "southeast_asia", east_asia = "east_asia", americas = "new_world", pacific = "pacific",
 }
-local KNOWLEDGE_SINGLE: {[string]: {region:string,teaser:string?,clueScene:string?,track:string?,stage:number?}} = {
+local KNOWLEDGE_SINGLE: {[string]: {region:string,teaser:string?,clueScene:string?,track:string?,stage:number?,title:string?}} = {
+	q_side_korea_1 = {region="east_asia",track="local_korea",stage=1,title="부채에 그린 낮은 길"},
+	q_side_korea_2 = {region="east_asia",track="local_korea",stage=2,title="부채에 그린 낮은 길"},
+	q_side_korea_3 = {region="east_asia",track="local_korea",stage=3,title="부채에 그린 낮은 길"},
+	q_side_japan_1 = {region="east_asia",track="local_japan",stage=1,title="산에서 내려온 글자",clueScene="데지마 교류 기록을 먼저 확인한다."},
+	q_side_japan_2 = {region="east_asia",track="local_japan",stage=2,title="산에서 내려온 글자"},
+	q_side_japan_3 = {region="east_asia",track="local_japan",stage=3,title="산에서 내려온 글자"},
+	q_side_malabar_1 = {region="southeast_asia",track="local_malabar",stage=1,title="시장의 붉은 추",clueScene="캘리컷 일대에서 붉은 석류석 표본을 확인한다."},
+	q_side_malabar_2 = {region="southeast_asia",track="local_malabar",stage=2,title="시장의 붉은 추"},
+	q_side_malabar_3 = {region="southeast_asia",track="local_malabar",stage=3,title="시장의 붉은 추"},
+	q_side_swahili_1 = {region="africa",track="local_swahili",stage=1,title="손님을 기다리는 문",clueScene="스톤 타운의 골목과 문을 기록한다."},
+	q_side_swahili_2 = {region="africa",track="local_swahili",stage=2,title="손님을 기다리는 문"},
+	q_side_swahili_3 = {region="africa",track="local_swahili",stage=3,title="손님을 기다리는 문"},
+	q_side_new_spain_1 = {region="new_world",track="local_new_spain",stage=1,title="탕 소리가 두 번 나는 우물",clueScene="베라크루스 내륙 광산에서 자연 구리 표본을 확인한다."},
+	q_side_new_spain_2 = {region="new_world",track="local_new_spain",stage=2,title="탕 소리가 두 번 나는 우물"},
+	q_side_new_spain_3 = {region="new_world",track="local_new_spain",stage=3,title="탕 소리가 두 번 나는 우물"},
 	q_story_arsenal = {region="europe",
 		teaser="두 배의 이름 아래 같은 인장이 찍혀 있었다. 한 줄을 지우려던 서기가 붓을 멈췄다.",
 		clueScene="부두에서 본 조선소 문양은 장부 속 인장과 닮아 있었다. 이제 서기에게 돌아가 두 이름을 보여 주자."},
@@ -286,19 +301,20 @@ function A.knowledgeStories(quests: any): ({any}, {[string]: any})
 	for _, q in quests.Quests do
 		local single = KNOWLEDGE_SINGLE[q.id]
 		if q.kind ~= "discover_card" or not q.exploreSite or not q.cardId then continue end
-		local realm = (single and single.region) or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId])
+		local homeOpening = A.isLocalCompanionOpening(q) and q.nation
+		local realm = (if homeOpening then "europe" else nil) or (single and single.region) or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId])
 		if not realm then continue end
 		local track = (single and single.track) or q.routeId
-		local key = "discovery:" .. (track or q.id)
+		local key = if homeOpening then "opening:" .. homeOpening else "discovery:" .. (track or q.id)
 		local story = storySets[key]
 		if not story then
-			story = {key=key,name=if track=="pacific" then "별이 가려진 항로" elseif track=="willow" then "장부에 남은 버드나무" elseif single then q.name else q.routeName or q.name,region=realm,origin=realm,
-				knowledge=true,steps={},clue=q.discoveryClue,clueScene=single and single.clueScene,
+			story = {key=key,name=if track=="pacific" then "별이 가려진 항로" elseif track=="willow" then "장부에 남은 버드나무" elseif single then single.title or q.name else q.routeName or q.name,region=realm,origin=realm,
+				knowledge=true,startNation=homeOpening,steps={},clue=q.discoveryClue,clueScene=single and single.clueScene,
 				teaser=(single and single.teaser) or firstLine(q.story) }
 			storySets[key] = story
 			table.insert(out, story)
 		end
-		table.insert(story.steps,{q=q,stage=(single and single.stage) or q.difficulty or 1,exact=EXACT_EVIDENCE[q.exploreSite]==q.cardId})
+		table.insert(story.steps,{q=q,stage=(if homeOpening then tonumber(string.match(q.id,"_(%d)$")) else nil) or (single and single.stage) or q.difficulty or 1,exact=not not homeOpening or EXACT_EVIDENCE[q.exploreSite]==q.cardId})
 		byQuest[q.id] = story
 	end
 	for _, story in out do
@@ -431,9 +447,9 @@ end
 A.CompanionStories={
 	{ id="h_portugal",region="europe",home="lisbon",scene="h_portugal_1",quest="cq_h_portugal",
 		join={name="지워진 항차 한 줄",site="auto_relic_lisbon_low",card="relic_ship_log",
-			hint="리스본 기록실에서 실제 항해 일지를 대조",beat="이네스는 먹 번진 줄을 다시 쓰면 아버지의 항로가 틀릴까 두려웠다. 실제 선박 일지를 보고 날짜와 계류선을 나누어 표시하자.",
-			ending="날짜는 읽혔지만 항구 이름은 끝내 알아보지 못했다. 이네스는 모르는 부분을 비워 둔 새 항해 장부를 품에 넣었다."},
-		name="끊긴 일지의 다음 쪽", opening="리스본에서 이네스가 천으로 감싼 낡은 일지를 열었다. 마지막 페이지에서는 빗물이 계류선 이름을 반쯤 지워 놓았다.",
+			hint="리스본 기록실에서 실제 항해 일지를 대조",beat="길드에서 같은 가마의 견본이라 부르던 두 조각에 다른 인수 표시가 나왔다. 이네스가 알아본 표시는 아버지 일지에서 지워진 항차와 닮았다. 선박 일지의 날짜와 계류선 기록을 먼저 대조하자.",
+			ending="같은 가마라는 말은 물품을 받는 과정에서 생긴 착오였다. 이네스는 읽어 낸 날짜로 누명을 벗기고도, 알 수 없는 아버지 항차의 마지막 항구는 빈칸으로 두었다."},
+		name="끊긴 일지의 다음 쪽", opening="두 견본에 다른 인수 표시가 찍혀 있었다. 길드 서기가 이네스에게 선박 일지를 펼쳐 달라고 했다. 마지막 장에는 빗물이 계류선 이름을 반쯤 지워 놓았다.",
 		aboard="이네스가 닳은 일지를 품에 넣었다. 아직 남은 페이지에는 아버지 대신 자기 글씨로 항구를 적겠다고 했다." },
 	{ id="h_japan",region="east_asia",home="nagasaki",scene="h_japan_1",quest="cq_h_japan",
 		join={name="젖지 않는 표본함",good="lacquer",amount=1,
@@ -474,8 +490,14 @@ for _, arc in A.CompanionStories do
 	A.CompanionJoinByQuest[arc.joinQuest]=arc
 end
 
+local localOpeningNations: {[string]: boolean} = {denmark=true,sweden=true,venice=true}
+function A.isLocalCompanionOpening(q: any): boolean
+	return q~=nil and localOpeningNations[q.nation]==true
+		and string.match(q.id, "^pr_"..q.nation.."_[1-4]$")~=nil
+end
+
 function A.isLinkedQuest(q: any): boolean
-	return q~=nil and not q.cardAcquisitionPaused and (q.id=="q_lost_chart_house" or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or A.CompanionJoinByQuest[q.id]~=nil or KNOWLEDGE_SINGLE[q.id]~=nil
+	return q~=nil and not q.cardAcquisitionPaused and (q.id=="q_lost_chart_house" or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or A.CompanionJoinByQuest[q.id]~=nil or A.isLocalCompanionOpening(q) or KNOWLEDGE_SINGLE[q.id]~=nil
 		or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId]~=nil) or q.id=="q_first_discovery") == true
 end
 
