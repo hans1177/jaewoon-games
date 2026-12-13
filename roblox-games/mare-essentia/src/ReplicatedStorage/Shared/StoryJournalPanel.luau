@@ -289,6 +289,11 @@ function P.using(rt)
 			for _, child in mounted:GetChildren() do child:Destroy() end
 			local view=ctx.view()
 			local gathered=Index.collect(ctx,view)
+			if state.questId then
+				local focus=Index.focusQuest(gathered,state.questId)
+				state.questId=nil
+				if focus then state.key,state.variant,state.node,state.showMap=focus.key,focus.variant,focus.node,false end
+			end
 			local rows=Index.filtered(gathered,state)
 			local host
 			for _, r in rows do if r.key==state.key then host=r;break end end
