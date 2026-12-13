@@ -1042,6 +1042,83 @@ def rename_bones(src, out, to="r15"):
     return done, left
 
 
+def texture_workload(paths):
+    """Estimate source texture work for one explicitly listed batch, not a Roblox request quota."""
+    from PIL import Image
+
+    if not paths or any(not p.lower().endswith(".glb") or not os.path.isfile(p) for p in paths):
+        raise ValueError("텍스처 계획에는 실제 GLB 파일을 명시해야 함(폴더·누락 금지)")
+    unique_images, all_sets, reports = {}, set(), []
+    for file in dict.fromkeys(paths):
+        g = Glb.load(file)
+        images, tex = g.j.get("images", []), g.j.get("textures", [])
+        cache, unresolved, sets, used = {}, set(), set(), set()
+        reference_count = 0
+
+        def texture_refs(obj, prefix=""):
+            if not isinstance(obj, dict):
+                return
+            for name, value in obj.items():
+                slot = f"{prefix}.{name}" if prefix else name
+                if name.endswith("Texture") and isinstance(value, dict) and "index" in value:
+                    yield slot, value["index"]
+                elif name != "extras" and isinstance(value, dict):
+                    yield from texture_refs(value, slot)
+
+        for material in g.j.get("materials", []):
+            signature = []
+            for slot, index in texture_refs(material):
+                reference_count += 1
+                if type(index) is not int or not 0 <= index < len(tex):
+                    unresolved.add(slot)
+                    continue
+                texture = tex[index]
+                # Alternate encoder extensions can select a different source. Do not guess.
+                if texture.get("extensions") or type(texture.get("source")) is not int:
+                    unresolved.add(slot)
+                    continue
+                source = texture["source"]
+                if source not in cache:
+                    cache[source] = None
+                    if 0 <= source < len(images):
+                        image = images[source]
+                        vi = image.get("bufferView")
+                        views = g.j.get("bufferViews", [])
+                        if (type(vi) is int and 0 <= vi < len(views)
+                                and views[vi].get("buffer", 0) == 0 and "uri" not in image):
+                            data = g.view_bytes(vi)
+                            try:
+                                with Image.open(io.BytesIO(data)) as im:
+                                    w, h = im.size
+                                digest = hashlib.sha256(data).hexdigest()
+                                unique_images[digest] = (len(data), (w * h * 16 + 2) // 3)
+                                cache[source] = digest
+                            except (OSError, ValueError):
+                                pass
+                digest = cache[source]
+                if digest is None:
+                    unresolved.add(slot)
+                    continue
+                used.add(digest)
+                signature.append((slot, digest))
+            if signature:
+                sets.add(tuple(sorted(signature)))
+        all_sets.update(sets)
+        reports.append({
+            "file": file, "mapReferences": reference_count,
+            "uniqueEmbeddedImages": len(used), "distinctKnownMapSets": len(sets),
+            "unresolvedSlots": sorted(unresolved),
+        })
+    return {
+        "files": reports, "uniqueEmbeddedImages": len(unique_images),
+        "uniqueEncodedBytes": sum(v[0] for v in unique_images.values()),
+        "estimatedRgbaMipBytes": sum(v[1] for v in unique_images.values()),
+        "distinctKnownMapSets": len(all_sets),
+        "incomplete": any(r["unresolvedSlots"] for r in reports),
+        "robloxQuota": "not_measured",
+    }
+
+
 def budget(paths, resident=False):
     rows = {}
     files = []
@@ -4758,6 +4835,14 @@ def main(argv):
             print("정밀 가공 보류:", e, file=sys.stderr)
             return 1
     if cmd == "budget":
+        if len(argv) > 1 and argv[1] == "--texture-plan":
+            try:
+                report = texture_workload(argv[2:])
+                print(json.dumps(report, ensure_ascii=False, indent=2))
+                return 1 if report["incomplete"] else 0
+            except (ValueError, OSError, ImportError) as e:
+                print("텍스처 계획 보류:", e, file=sys.stderr)
+                return 1
         resident = len(argv) > 1 and argv[1] == "--resident"
         try:
             if len(argv) > 1 and argv[1] == "--resident-profiles":
