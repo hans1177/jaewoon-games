@@ -1659,7 +1659,7 @@ function Pose.residentNamedBone(parent, name, recursive)
 	return found
 end
 
-function Pose.residentSectionFit(skin, model, section)
+function Pose.residentSectionFit(skin, model, section, registeredId)
 	local arms = section == "arms"
 	if not arms and section ~= "legs" then return nil, "modular section unknown" end
 	local leftName, rightName = if arms then "upperarm_l" else "thigh_l", if arms then "upperarm_r" else "thigh_r"
@@ -1678,6 +1678,11 @@ function Pose.residentSectionFit(skin, model, section)
 		return nil, "modular " .. section .. " R15 span invalid"
 	end
 	local foundPair = false
+	-- 등록 원본 소매 4종만 동일 골격이 여러 MeshPart로 나뉜 경우를 검사한다.
+	-- 원본 관절, 직접 연결된 팔꿈치, 공통 골격 위치와 방향이 모두 일치해야 한다.
+	local splitSleeve = arms and (registeredId == 119141427587574 or registeredId == 123093022773623
+		or registeredId == 118468524438785 or registeredId == 106530919132699)
+	local splitLeft, splitRight = {}, {}
 	for _, mesh in skin:GetDescendants() do
 		if mesh:IsA("MeshPart") and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then
 			local source = {}
@@ -1689,19 +1694,43 @@ function Pose.residentSectionFit(skin, model, section)
 				end
 			end
 			local a, b = source[leftName], source[rightName]
+			local pelvis, spine, root = source.pelvis, source.spine_03, source.root
+			-- 소매는 같은 스킨의 척추, 바지는 골반과 루트로 원본 위쪽을 정한다.
+			-- 쓰지 않는 반대 부위가 수입에서 빠져도 상관없고, 근거 없는 축을 새로 만들지 않는다.
+			local up = if pelvis and spine then spine.WorldPosition - pelvis.WorldPosition
+				elseif pelvis and root then pelvis.WorldPosition - root.WorldPosition else Vector3.zero
 			if a and b then
 				foundPair = true
 				local axis = b.WorldPosition - a.WorldPosition
-				local pelvis, spine, root = source.pelvis, source.spine_03, source.root
-				-- 소매는 같은 스킨의 척추, 바지는 골반과 루트로 원본 위쪽을 정한다.
-				-- 쓰지 않는 반대 부위가 수입에서 빠져도 상관없고, 근거 없는 축을 새로 만들지 않는다.
-				local up = if pelvis and spine then spine.WorldPosition - pelvis.WorldPosition
-					elseif pelvis and root then pelvis.WorldPosition - root.WorldPosition else Vector3.zero
 				if axis.Magnitude >= 0.0001 and up.Magnitude >= 0.001 and axis.Unit:Cross(up.Unit).Magnitude >= 0.001 then
 					return { left = a, right = b, up = up.Unit, targetLeft = left, targetRight = right,
 						targetUp = torso.CFrame.UpVector, ratio = targetSpan.Magnitude / axis.Magnitude }
 				end
+			elseif splitSleeve and pelvis and spine and up.Magnitude >= 0.001 then
+				-- 뼈 이름만 맞는 관계없는 메시를 합치지 않는다. 말단은 이후 기존 바인딩에서도 확인한다.
+				if a and source[rightName] == nil and source.lowerarm_l and source.lowerarm_l.Parent == a then
+					table.insert(splitLeft, { shoulder = a, pelvis = pelvis, spine = spine })
+				elseif b and source[leftName] == nil and source.lowerarm_r and source.lowerarm_r.Parent == b then
+					table.insert(splitRight, { shoulder = b, pelvis = pelvis, spine = spine })
+				end
 			end
+		end
+	end
+	if not foundPair and #splitLeft == 1 and #splitRight == 1 then
+		local l, r = splitLeft[1], splitRight[1]
+		local up = l.spine.WorldPosition - l.pelvis.WorldPosition
+		local axis = r.shoulder.WorldPosition - l.shoulder.WorldPosition
+		local tolerance = math.max(0.00001, up.Magnitude * 0.001)
+		local sameRig = (l.pelvis.WorldPosition - r.pelvis.WorldPosition).Magnitude <= tolerance
+			and (l.spine.WorldPosition - r.spine.WorldPosition).Magnitude <= tolerance
+			and l.pelvis.WorldCFrame.UpVector:Dot(r.pelvis.WorldCFrame.UpVector) >= 0.999
+			and l.pelvis.WorldCFrame.RightVector:Dot(r.pelvis.WorldCFrame.RightVector) >= 0.999
+			and l.spine.WorldCFrame.UpVector:Dot(r.spine.WorldCFrame.UpVector) >= 0.999
+			and l.spine.WorldCFrame.RightVector:Dot(r.spine.WorldCFrame.RightVector) >= 0.999
+		if sameRig and axis.Magnitude >= 0.0001 and up.Magnitude >= 0.001
+			and axis.Unit:Cross(up.Unit).Magnitude >= 0.001 then
+			return { left = l.shoulder, right = r.shoulder, up = up.Unit, targetLeft = left, targetRight = right,
+				targetUp = torso.CFrame.UpVector, ratio = targetSpan.Magnitude / axis.Magnitude }
 		end
 	end
 	return nil, "modular " .. section .. (if foundPair then " source orientation invalid" else " source joint pair missing")
@@ -2571,7 +2600,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				elseif modular and assetName:match("_legs$") then "legs" else nil
 			local sectionFit, sectionError
 			if section then
-				sectionFit, sectionError = Pose.residentSectionFit(skin, model, section)
+				sectionFit, sectionError = Pose.residentSectionFit(skin, model, section, registeredId)
 				if not sectionFit then error(sectionError) end
 			end
 			local sourceLeft = modular and skin:FindFirstChild("upperarm_l", true)
