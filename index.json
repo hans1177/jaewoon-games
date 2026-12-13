@@ -58,6 +58,33 @@
       "path": "runs/49100927489"
     },
     {
+      "runId": "49105373865",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-13T11:48:41.180Z",
+      "sourceRevision": "31c0bc68ae5d3d5346c07a060bab8c2fa588593b",
+      "captureArtifact": {
+        "name": "studio-frames-49105373865",
+        "retentionDays": 1,
+        "runId": "49105373865"
+      },
+      "result": "FAIL",
+      "frames": 12,
+      "changedFrames": 9,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 54,
+        "plannedClicks": 14,
+        "successfulClicks": 6,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 12,
+        "abortedEarly": true
+      },
+      "path": "runs/49105373865"
+    },
+    {
       "runId": "49105031802",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -110,33 +137,6 @@
         "abortedEarly": true
       },
       "path": "runs/49104120647"
-    },
-    {
-      "runId": "49103567493",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-13T11:30:56.050Z",
-      "sourceRevision": "29c421ba88948411d173f7e001f0f1efb6f538ca",
-      "captureArtifact": {
-        "name": "studio-frames-49103567493",
-        "retentionDays": 1,
-        "runId": "49103567493"
-      },
-      "result": "FAIL",
-      "frames": 12,
-      "changedFrames": 9,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 54,
-        "plannedClicks": 14,
-        "successfulClicks": 6,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 12,
-        "abortedEarly": true
-      },
-      "path": "runs/49103567493"
     },
     {
       "runId": "49103400772",
