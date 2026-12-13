@@ -1,13 +1,13 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-13 14:14 UTC
+갱신: 2026-12-13 14:43 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
-| CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 4 |
-| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 25 |
+| CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
+| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 27 |
 | CardArt | pending_review | 180 |
 | Icons | pending_review | 3 |
 | Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 13 |
@@ -23,6 +23,10 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-13T14:43Z | `/Vibe2Transfer/inbox/CardArt/zoo_stork.png` | 동물 원화 교체 보류 | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED |
+| 2026-12-13T14:43Z | `/Vibe2Transfer/inbox/CardArt/zoo_surinam_insects.png` | 동물 원화 교체 보류 | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED |
+| 2026-12-13T14:43Z | `/Vibe2Transfer/inbox/CardArt/zoo_swordfish.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T14:43Z | `/Vibe2Transfer/inbox/CardArt/zoo_tern.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T14:14Z | `/Vibe2Transfer/inbox/CardArt/zoo_lobster_blue.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T14:14Z | `/Vibe2Transfer/inbox/CardArt/zoo_salmon.png` | 동물 원화 교체 보류 | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED |
 | 2026-12-13T10:49Z | `/Vibe2Transfer/inbox/CardArt/zoo_chameleon.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
@@ -99,7 +103,3 @@
 | 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_europe_bonnet.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
 | 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_europe_tricorn.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
 | 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_swahili_kofia.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_wafrica_gele.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_malabar_turban.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_seasia_headcloth.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_nordic_furhat.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
