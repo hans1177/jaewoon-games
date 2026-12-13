@@ -1156,20 +1156,12 @@ function Window.mount(root: any, ctx: any)
 			headerTitle.Text="지식 수집 보상"
 			local chest=ctx.Quests.BattleChest
 			local ledger=view.cardAcquisition.knowledgeCollection or {}
-			local selected=if table.find(chest.CollectionRegions,region) then region else "europe"
-			local picks=scroll(pane,"KnowledgeCollectionRegions",UDim2.new(),UDim2.new(0,104,1,0))
-			layout(picks,4)
-			for i,key in chest.CollectionRegions do
-				local choice=button(picks,"KnowledgeCollectionRegion_"..key,A.RegionNames[key],UDim2.new(),UDim2.new(1,-6,0,42),
-					if key==selected then GOLD else PANEL,function() region=key; draw() end)
-				choice.LayoutOrder=i
-			end
-			local contents=scroll(pane,"KnowledgeCollectionGrades",UDim2.fromOffset(110,0),UDim2.new(1,-110,1,0))
+			local contents=scroll(pane,"KnowledgeCollectionGrades",UDim2.new(),UDim2.fromScale(1,1))
 			layout(contents,5)
-			local line=label(contents,"같은 대륙·등급에서 서로 다른 분야 5장\n서재에 보고하면 같은 등급 상자 · 카드는 그대로",UDim2.new(),UDim2.new(1,-5,0,56),14,true)
+			local line=label(contents,"어느 지역이든 같은 등급 · 서로 다른 분야 5장\n서재에 보고하면 같은 등급 상자 · 카드는 그대로",UDim2.new(),UDim2.new(1,-5,0,56),14,true)
 			line.LayoutOrder=0
 			for tier,name in chest.Names do
-				local key=chest.collectionKey(selected,tier)
+				local key=chest.collectionKey(tier)
 				local row=block(contents,"KnowledgeCollectionGrade_"..tier,UDim2.new(),UDim2.new(1,-5,0,68),PANEL)
 				row.LayoutOrder=tier
 				local item=(ledger.progress or {})[key]
@@ -1187,7 +1179,7 @@ function Window.mount(root: any, ctx: any)
 				detail.TextWrapped=true
 				if pending or (not taken and count==5 and ledger.atScholar) then
 					button(row,"OpenKnowledgeCollectionChest",if pending then "상자 열기" else "학자에게 보고",UDim2.new(1,-108,0,4),UDim2.fromOffset(101,28),
-						GOLD,function() ctx.onBattleChest(key,selected) end)
+						GOLD,function() ctx.onBattleChest(key,region) end)
 				elseif taken or count==5 then
 					label(row,if taken then "수령 완료" else "서재에서 보고",UDim2.new(1,-108,0,4),UDim2.fromOffset(101,28),13,true,PALE)
 				end

@@ -860,10 +860,12 @@ return function(D, S)
 			local choice=state.story[eventId]
 			if choice and route.choicePorts and route.choicePorts[choice] then view.cardAcquisition.storyChoices[route.id]=choice end
 		end
+		local scholarMinimum=D.Facilities.visitMinimum("scholar",state.portId)
+		local scholarDevelopment=if scholarMinimum and scholarMinimum>1 then S.Village.portDev(state,state.portId) else nil
 		view.cardAcquisition.knowledgeCollection={
 			progress=D.Quests.BattleChest.collectionProgress(D,state),
 			taken=state.stats.knowledgeChestTaken or {},
-			atScholar=D.Facilities.has("scholar",state.portId,S.Harbor.level(state)),
+			atScholar=D.Facilities.has("scholar",state.portId,S.Harbor.level(state),scholarDevelopment and scholarDevelopment.level),
 		}
 		view.cardAcquisition.battleChests={}
 		for source,record in state.stats.storyBattleRewards or {} do

@@ -4229,7 +4229,7 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 		end,
 		onBattleChest=function(source,storyRegion,legend,keepJournal)
 			local sealed=view.cardAcquisition and view.cardAcquisition.battleChests
-			local knowledgeCollection=quests.BattleChest.collectionParts(source)~=nil
+			local knowledgeCollection=quests.BattleChest.collectionTier(source)~=nil
 			if busy or (not knowledgeCollection and not (sealed and sealed[source])) then return end
 			local result=H.call("OpenStoryBattleReward",{source=source})
 			if not (result and result.ok and view.cardAcquisition.battleChests[source]) then return end
