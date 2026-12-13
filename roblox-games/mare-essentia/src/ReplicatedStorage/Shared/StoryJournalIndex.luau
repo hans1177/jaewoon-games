@@ -132,6 +132,23 @@ function J.collect(ctx,view)
 		table.insert(out,row)
 	end
 
+	-- A personal opening is shown only for the player's selected start nation.
+	for _, start in {
+		{"denmark","copenhagen","닫힌 문 앞의 별","닐스는 입대 때 받은 목제 표식을 대문에 걸어 둔다. 올해는 그 아래에 오래 연락하지 않은 형의 이름을 새겼다."},
+		{"sweden","gothenburg","아버지가 남긴 흠집","에리크는 누가 보면 부끄러워하겠다며, 아버지가 만든 의자의 손잡이에 박힌 못을 가린다."},
+		{"venice","venice","물이 기억한 높이","마르코가 빈 공방에 물컵을 내려놓는다. 주인이 돌아오지 않아도 매일 컵을 채우는 사람이 있다."},
+	} do
+		local nation=ctx.Ports.Nations and ctx.Ports.Nations[start[1]]
+		if not nation or not view.player or nation.name~=view.player.nation then continue end
+		local ns={}
+		for i=1,4 do
+			local q=ctx.Quests.ById["pr_"..start[1].."_"..i]
+			if q then table.insert(ns,questNode(ctx,A,view,q,i)) end
+		end
+		add({key="opening:"..start[1],name=start[3],region="europe",category="main",nodes=ns,
+			teaser=start[4],openKind="quest"})
+	end
+
 	for _, chapter in A.authoredChapters(ctx.Quests) do
 		local ns={}
 		for i,q in chapter.steps do
