@@ -525,7 +525,14 @@ if command -v "$COMPILE" >/dev/null 2>&1 || [ -x "$COMPILE" ]; then
 fi
 echo "== 256색 자산 금지 =="
 # 2026-11-24 오너 지시: 256색(팔레트·감색) 원화·UI 자산 등록 금지. 옛 자산은 docs/assets/legacy_256color.txt 교체 대상.
-if [[ "$qa_scope" == scene ]]; then
+if [[ "${GITHUB_EVENT_NAME:-}" == pull_request && -n "${GITHUB_SHA:-}" &&
+      "$(git -C "$ROOT" rev-parse HEAD)" == "$GITHUB_SHA" ]] &&
+   git -C "$ROOT" rev-parse --verify 'HEAD^2' >/dev/null 2>&1 &&
+   git -C "$ROOT" diff --quiet HEAD^1 HEAD -- \
+     ':(top,glob,icase)**/*.png' ':(top,glob,icase)**/*.jpg' ':(top,glob,icase)**/*.jpeg' \
+     ':(top)roblox-games/mare-essentia/assets-registered.json' \
+     ':(top)roblox-games/mare-essentia/docs/assets/legacy_256color.txt' \
+     ':(top)tools/devloop/asset_color_check.py'; then
   echo "MARE_QA_DEFERRED=UNCHANGED_ASSET_COLOR:FULL_MAIN_OR_RELEASE"
 elif python3 -c "import PIL" >/dev/null 2>&1; then
   python3 "$ROOT/../../tools/devloop/asset_color_check.py" "$ROOT"

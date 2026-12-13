@@ -351,11 +351,14 @@ try:
 except Exception:
     if scoped_derived:
         raise
-def sha(p): return hashlib.sha256(open(p, "rb").read()).hexdigest()
-known = {}
-for f in glob.glob(os.path.join(root, "assets", "*", "*")):
-    if os.path.isfile(f) and os.path.splitext(f)[1].lower() in EXT and "/inbox/" not in f:
-        known[sha(f)] = f
+def sha(p):
+    with open(p, "rb") as f:
+        digest = hashlib.sha256()
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
+        return digest.hexdigest()
+# 등록 가능한 후보가 있을 때만 전체 기존 자산 중복 인덱스를 한 번 만든다.
+known = None
 inbox = os.path.join(root, "assets", "inbox")
 done, bad = [], []
 for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(inbox, d))):
@@ -381,6 +384,8 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
                 if m.get("license") not in OK: why = f"허용되지 않은 라이선스: {m.get('license')}"
                 elif not str(m.get("source", "")).startswith("http") and m.get("license") != "PROJECT_ORIGINAL_ART": why = "출처 URL 없음"
                 elif not m.get("author"): why = "제작자(author) 없음"
+        if why:
+            bad.append((p, why)); continue
         h = sha(p)
         # [오너 자체 외형] 복장·헤어·착용 장신구만 자체 원본 예외로 승격한다.
         if not why and m.get("source") == "owner-directed-original-resident-appearance":
@@ -415,7 +420,13 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
             elif m["sourceSha256"] != h:
                 why = "CC0_MATERIAL_SOURCE_HASH_MISMATCH"
         if not why and h in blocked: why = "차단된 해시"
-        if not why and h in known: why = f"중복(이미 {known[h]})"
+        if not why:
+            if known is None:
+                known = {}
+                for f in glob.glob(os.path.join(root, "assets", "*", "*")):
+                    if os.path.isfile(f) and os.path.splitext(f)[1].lower() in EXT and "/inbox/" not in f:
+                        known[sha(f)] = f
+            if h in known: why = f"중복(이미 {known[h]})"
         if not why and fn.lower().endswith((".png", ".jpg", ".jpeg")):
             # [256색 금지] 팔레트·감색 그림은 카드 원화·UI 모두 등록 거부
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
