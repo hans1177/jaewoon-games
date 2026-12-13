@@ -131,12 +131,15 @@ return function(D, S)
 	end
 
 
+	-- 새로 지정한 문헌 카드는 실제 서재 액션만 지급한다. 출처 문자열을 완료 증빙으로 쓰지 않는다.
+	local studyReceipt = {}
 	-- 카드 발견 처리. 새로 발견했으면 true.
-	local function grantCard(state, cardId, msgs, origin)
+	local function grantCard(state, cardId, msgs, origin, receipt: any?)
 		local card = D.Cards.ById[cardId]
 		if not card or state.discovered[cardId] then
 			return false
 		end
+		if card.research and card.research.studyOnly and receipt ~= studyReceipt then return false end
 		-- 융합 지식은 일반 방문이나 보상 경로가 아닌 실제 서재 문헌 연구를 통과해야 한다.
 		local fusion = fusionForCard(state, card)
 		if fusion and (type(origin) ~= "table" or origin.method ~= "research"
@@ -604,7 +607,7 @@ return function(D, S)
 			end
 		end
 		local msgs={selected.name.." 연구를 완료했다."}
-		if not grantCard(state,selected.id,msgs,{method="research",storyEvidence=ownArc~=nil,scholarStory=ownArc and ownArc.id}) then
+		if not grantCard(state,selected.id,msgs,{method="research",storyEvidence=ownArc~=nil,scholarStory=ownArc and ownArc.id},studyReceipt) then
 			return false, "이미 등록된 지식이에요"
 		end
 		if beginArc and ownArc then
