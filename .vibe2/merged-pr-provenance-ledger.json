@@ -545920,11 +545920,158 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_5fe89ec604c55982ad5c84e3",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18941",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "d41972a9aed949451a90a4eef5a6a0c1e4877e1a",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18941,
+        "baseBranch": "main",
+        "headBranch": "owner/draw-rpg",
+        "baseSha": "d41972a9aed949451a90a4eef5a6a0c1e4877e1a",
+        "headSha": "881390c9e76a47653fcb49b4510124f481d445f9",
+        "mergeCommitSha": "ae4aab08c300c77b7e7b5b8283ffb2df9ce0af86",
+        "mergedAt": "2026-12-13T07:48:22Z",
+        "authorLogin": "hans1177",
+        "titleHash": "7e8bc50f3dec14b54c4bfc3ac667a917bfd24fea7ace095b74b422298b7d67b6",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "owner/draw-rpg",
+        "candidateSha": "881390c9e76a47653fcb49b4510124f481d445f9"
+      },
+      "changeStats": {
+        "changedFileCount": 18,
+        "codingRelevantFileCount": 15,
+        "addedLineCount": 1546,
+        "deletedLineCount": 176,
+        "changedFiles": [
+          "qa/draw-rpg.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/KNOWLEDGE_REGIONAL_GRADE_LEDGER.md",
+          "roblox-games/mare-essentia/docs/KNOWLEDGE_TAXONOMY.md",
+          "roblox-games/mare-essentia/docs/knowledge_card_regional_provenance.tsv",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisition.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisitionWindow.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/HarborStoryLeads.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Narrative.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PrologueQuests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/QuestStories.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Quests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Battle.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/PortStoryActivities.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "web-games/draw-rpg/index.html"
+        ],
+        "codingRelevantFiles": [
+          "qa/draw-rpg.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisition.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisitionWindow.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/HarborStoryLeads.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Narrative.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PrologueQuests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/QuestStories.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Quests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Battle.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/PortStoryActivities.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "web-games/draw-rpg/index.html"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18941",
+        "merge-commit:ae4aab08c300c77b7e7b5b8283ffb2df9ce0af86",
+        "base-main:d41972a9aed949451a90a4eef5a6a0c1e4877e1a"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4029
+    "total": 4030
   }
 }
