@@ -10545,7 +10545,8 @@ function PortScene.build(info, onFacility)
 			-- Imported GLBs can have an off-centre pivot or a roof much wider than the planned lot.
 			-- Fit the actual silhouette before committing any replacement to the live scene.
 			if signature and signature:FindFirstChildWhichIsA("BasePart", true) then
-				if not customs and originalFacility and info.portId == "london" and f.pos.Z < 0 then
+				if not customs and originalFacility
+					and PortScene.facilityFacade.originalNeedsHalfTurn(info.portId, originalFacility, f.pos.Z) then
 					rotateAround(signature, f.pos, math.pi)
 				end
 				local function groundBounds()
