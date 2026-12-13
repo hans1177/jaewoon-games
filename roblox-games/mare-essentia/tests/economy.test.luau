@@ -469,10 +469,13 @@ do
 		local mapped = 0
 		for _, disc in ipairs(K.Disciplines) do
 			local m = Econ.DISC_TECH[disc.id]
-			check("57개 활성 학문 경제 연결 " .. disc.id, m ~= nil)
-			if m then mapped += 1 end
+			local valid = m ~= nil and next(m) ~= nil
+			check("활성 학문 경제 연결 " .. disc.id, valid)
+			if valid then mapped += 1 end
 		end
-		check("활성 학문 전체 경제 매핑", mapped == #K.Disciplines and #K.Disciplines == 57, mapped)
+		check("명록의 모든 활성 학문에 경제 기술 기여가 있다", mapped == #K.Disciplines, mapped)
+		check("약용식물학은 기존 의학 경제 기술만 공유한다", Econ.DISC_TECH.medicinal_botany == Econ.DISC_TECH.medicine
+			and Econ.DISC_TECH.medicine.medicine == 1 and next(Econ.DISC_TECH.medicine, "medicine") == nil)
 		check("백과 기술 상태를 항구 조회에서 노출", Econ.town(st, "london").technology.total == #Eco.CIVIL_TECH)
 		check("항구 브랜드 산업 단계를 기존 경제 화면으로 전달", #Econ.town(st, "london").industries > 0)
 		local before = Econ.town(st, "london").tech

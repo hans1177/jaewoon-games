@@ -1110,7 +1110,7 @@ local function extraTests()
 	check("세계: 다른 지역에선 구호 못 함", select(1, act(stWf, "WorldAid", { index = 1 })) == false)
 	local backW = S.State.sanitize(S.State.serialize(stWd))
 	check("세계: 저장/불러오기", backW.world ~= nil and backW.world.rng == stWd.world.rng and #backW.world.log == #stWd.world.log and backW.world.nextDay == stWd.world.nextDay)
-	-- [지구 백과/확장 학문] 3획득 방식·42소재·활성 학문 57개, 기존 배/설계와 연구 저장 보존
+	-- [지구 백과/확장 학문] 3획득 방식·42소재·활성 학문 명록, 기존 배/설계와 연구 저장 보존
 	do
 		local collection = D.Cards
 		local tree = D.KnowledgeTree
@@ -1347,7 +1347,15 @@ local function extraTests()
 		check("습득 경로: 캐러벨은 발견·버드나무 연구는 연구", S.Discovery.methodOf(vessel) == "discover" and S.Discovery.methodOf(collection.ById.med_willow_bark) == "research")
 		check("습득 경로: 기존 탐험 지도·유적은 탐험으로 분류", S.Discovery.methodOf(collection.ById.site_bryggen) == "explore")
 		local v = S.View.build(st, ctx)
-		check("도감: 세 방식과 57개 학문이 화면 데이터에 담김", v.codex.disciplineCount == 57 and v.codex.methods.discover > 0 and v.codex.methods.research > 0 and v.codex.methods.explore > 0)
+		local viewDisciplines = {}
+		for _, d in v.knowledge.disciplines do viewDisciplines[d.id] = (viewDisciplines[d.id] or 0) + 1 end
+		local missingViewDisc
+		for _, d in tree.Disciplines do
+			if viewDisciplines[d.id] ~= 1 then missingViewDisc = d.id break end
+		end
+		check("도감: 세 획득 방식과 누락·중복 없는 전체 활성 학문이 화면 데이터에 담김",
+			v.codex.disciplineCount == #tree.Disciplines and #v.knowledge.disciplines == #tree.Disciplines and missingViewDisc == nil
+			and v.codex.methods.discover > 0 and v.codex.methods.research > 0 and v.codex.methods.explore > 0, missingViewDisc)
 		check("도감: 원료·가공품·지역 브랜드가 실제 상품 데이터에서 자동 표시", #v.codex.resources == rawCount + processedCount + brandCount and #v.codex.worldGroups == 7)
 		local brandedResource = nil
 		for _, resource in ipairs(v.codex.resources) do
@@ -1378,7 +1386,7 @@ local function extraTests()
 			end
 			if not hasCard then missing = d.id break end
 		end
-		check("도감: 활성 57개 학문에 각각 연구 카드가 존재", missing == nil, missing)
+		check("도감: 모든 활성 학문에 연구 카드가 연결됨", missing == nil, missing)
 		local riverView = cardById.geo_scheldt_estuary
 		check("백과 개체: 탐험 장소/항구에 정확히 연결", riverView.kind == "terrain" and riverView.entityType == "실존 장소")
 		local sample = collection.ById.ship_galleon
@@ -6504,8 +6512,18 @@ do
 	local proof = act(research, "StudyKnowledgeCard", req)
 	check("융합: 실제 기존 StudyKnowledgeCard로 등록하고 중복 거부", proof and research.discovered[cardId]
 		and not act(research, "StudyKnowledgeCard", req))
+	local preReportFacilities = S.Village.discFacilities(research, 2)
+	check("융합 시설: 연구 자료만 얻어서는 열리지 않음", not table.find(preReportFacilities, "약초서 대조실"))
 	local reportOK = act(research, "ReportKnowledge", { scholarId = "port_report", cardId = cardId })
 	check("융합: 기존 서재 보고로만 이해 처리", reportOK and report[cardId] and tree.status(research, tree.ById[cardId]) == "done")
+	local cityFacilities, cityJobs, cityDisciplines = S.Village.discFacilities(research, 2)
+	local medicinalFacilities = 0
+	for _, d in cityDisciplines do
+		if d.id == specialty and d.tier == 1 and d.facility == "약초서 대조실" then medicinalFacilities += 1 end
+	end
+	check("융합 시설: 첫 보고와 기존 항구 크기 조건으로 대조실·기록가 1단계만 열림", medicinalFacilities == 1
+		and table.find(cityFacilities, "약초서 대조실") ~= nil and table.find(cityJobs, "약초 기록가") ~= nil
+		and table.find(cityFacilities, "약초 표본실") == nil and not table.find(S.Village.discFacilities(research, 1), "약초서 대조실"))
 	local four = {
 		{ discipline = "astronomy", cards = { "ast_polaris" } }, { discipline = "physics", cards = { "phy_refraction" } },
 		{ discipline = "philosophy", cards = { "phi_skepticism" } }, { discipline = "medicine", cards = { "med_herb_garden" } },
