@@ -250,11 +250,20 @@ function A.stories(bc, cb, region)
 end
 
 local KNOWLEDGE_ROUTE_REGION = {
+	local_korea = "east_asia",
+	local_japan = "east_asia",
+	local_malabar = "southeast_asia",
+	local_swahili = "africa",
+	local_new_spain = "new_world",
 	north_sea = "europe", baltic = "europe", red_sea = "middle_east",
 	west_africa = "africa", east_africa = "africa", south_asia = "southeast_asia",
 	southeast_asia = "southeast_asia", east_asia = "east_asia", americas = "new_world", pacific = "pacific",
 }
 local KNOWLEDGE_SINGLE: {[string]: {region:string,teaser:string?,clueScene:string?,track:string?,stage:number?}} = {
+		q_side_japan_1 = {region="east_asia",track="local_japan",clueScene="데지마 교류 기록을 먼저 확인한다."},
+	q_side_malabar_1 = {region="southeast_asia",track="local_malabar",clueScene="캘리컷 일대에서 붉은 석류석 표본을 확인한다."},
+	q_side_swahili_1 = {region="africa",track="local_swahili",clueScene="스톤 타운의 골목과 문을 기록한다."},
+	q_side_new_spain_1 = {region="new_world",track="local_new_spain",clueScene="베라크루스 내륙 광산에서 자연 구리 표본을 확인한다."},
 	q_story_arsenal = {region="europe",
 		teaser="두 배의 이름 아래 같은 인장이 찍혀 있었다. 한 줄을 지우려던 서기가 붓을 멈췄다.",
 		clueScene="부두에서 본 조선소 문양은 장부 속 인장과 닮아 있었다. 이제 서기에게 돌아가 두 이름을 보여 주자."},
