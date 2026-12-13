@@ -154,7 +154,7 @@ function TF.rareLot(Ports, Regions, portId: string, day: number)
 	-- 비싼 상품 중 이 항구 특산이 아닌 것
 	local goods = {}
 	for id, g in Ports.Goods do
-		if g.basePrice >= 100 and not table.find(port.produces, id) then table.insert(goods, id) end
+		if not g.workshopOnly and g.basePrice >= 100 and not table.find(port.produces, id) then table.insert(goods, id) end
 	end
 	table.sort(goods)
 	if #goods == 0 then return nil end
@@ -181,6 +181,8 @@ end
 
 -- 판매 보너스 계산(상태 변경 없음). revenue 는 관세 뺀 기본 판매액.
 function TF.sellBonus(state, Ports, Regions, portId: string, goodId: string, amount: number, revenue: number)
+	local good = Ports.Goods and Ports.Goods[goodId]
+	if good and good.workshopOnly then return nil end
 	local t = TF.get(state)
 	local day = state.day or 0
 	local port = Ports.Ports[portId]

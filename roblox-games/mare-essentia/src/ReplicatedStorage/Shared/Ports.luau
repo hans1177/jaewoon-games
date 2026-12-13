@@ -5,6 +5,7 @@ export type Good = {
 	resourceKind: string?, -- 원자재/자원/상품의 실제 세계 분류(가공품은 별도 지정)
 	knowledgeId: string?, -- 관련 지식카드(동일 물건이 아니어도 연계 학문 기록)
 	discipline: string?, -- 가공법의 기존 학문/예정 학문(21개 중 가장 가까운 부모 학문에 연결)
+	workshopOnly: boolean?, -- 수공 실물 전용, 임의 희귀 화물·외항 무재고 거래 금지
 	id: string,
 	name: string,
 	basePrice: number,
@@ -940,7 +941,9 @@ do
 		-- [가공품 지식] 원본 제작법의 첫 원자재 지식을 계승한다. 새 제작법 추가 시 분류가 자동 연결된다.
 		local recipe = PC.ById[g.recipe]
 		local source = recipe and Goods[recipe.inputs[1]]
-		Goods[g.id] = { id = g.id, name = g.name, basePrice = g.basePrice, resourceKind = "manufactured", knowledgeId = source and source.knowledgeId or nil, discipline = recipe and recipe.disc or nil }
+		Goods[g.id] = { id = g.id, name = g.name, basePrice = g.basePrice, resourceKind = "manufactured",
+			knowledgeId = not g.workshopOnly and source and source.knowledgeId or nil, discipline = recipe and recipe.disc or nil,
+			workshopOnly = g.workshopOnly }
 	end
 	local ids = {}
 	for id in Ports do
@@ -1009,6 +1012,12 @@ do
 				end
 			end
 		end
+	end
+	local workshop = PC.PrintWorkshop
+	local proofId = PC.goodId(workshop)
+	-- 실물 거래는 출발 재고 0인 이 항구 정규 시장으로만 들어간다. 자동 생산 목록에는 없는 상품이다.
+	if Goods[proofId] and Ports[workshop.portId] then
+		table.insert(Ports[workshop.portId].demands, proofId)
 	end
 end
 
