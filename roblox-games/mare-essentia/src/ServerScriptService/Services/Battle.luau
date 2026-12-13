@@ -394,7 +394,7 @@ return function(D, S)
 		end
 		if kind ~= nil and (type(kind) ~= "string" or not HUNT_TYPES[kind]) then return false, "알 수 없는 출격 대상이에요" end
 		if state.pendingBattle then
-			resolve(state, ctx, false)
+			return false, "진행 중인 해전을 먼저 마치세요"
 		end
 		state.war = nil -- 따로 출격하면 대규모 해전 작전은 접는다
 		local def = S.State.shipDef(state)
@@ -505,7 +505,7 @@ return function(D, S)
 			return false, "알 수 없는 의뢰예요"
 		end
 		if state.pendingBattle then
-			resolve(state, ctx, false)
+			return false, "진행 중인 해전을 먼저 마치세요"
 		end
 		if state.war then
 			return false, "이미 작전 중이에요"

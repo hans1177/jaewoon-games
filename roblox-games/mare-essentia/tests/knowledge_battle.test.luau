@@ -472,6 +472,56 @@ do
 	check("실시간 해전: 같은 해전을 두 번 보고할 수 없다", again2 == false)
 end
 
+-- 같은 출격/작전 버튼을 다시 눌러도 이전 해전의 정산이나 새 시작이 일어나지 않는다.
+do
+	local H = Registry.handlers
+	local function ready()
+		local st = S.State.new("england", 1700)
+		st.careers.battle.level = 10
+		st.ship.id = "galleon"
+		local ship = S.State.shipDef(st)
+		st.ship.hull, st.ship.crew = ship.hull, ship.crew
+		return st
+	end
+	local function reportWin(st)
+		local sim = assert(st.pendingBattle and st.pendingBattle.sim)
+		return H.NavalResult(st, {
+			winner = "a", reason = "sunk", elapsed = 600, meHull = sim.me.hull, foeHull = 0,
+			meCrew = sim.me.crew, foeCrew = sim.foe.crew,
+		})
+	end
+	local sortie = ready()
+	check("해전 출격: 정상 출격", H.Hunt(sortie, { kind = "pirate" }, ctx) == true)
+	local first = assert(sortie.pendingBattle)
+	local journal, day, coins, fame = sortie.lastBattle, sortie.day, sortie.coins, sortie.fame
+	check("해전 출격: 같은 출격 버튼과 함대전 시작은 보류와 보상을 건드리지 않음",
+		not H.Hunt(sortie, { kind = "pirate" }, ctx) and not H.WarStart(sortie, { id = "blockade" }, ctx)
+		and sortie.pendingBattle == first and sortie.lastBattle == journal
+		and sortie.day == day and sortie.coins == coins and sortie.fame == fame)
+	check("해전 출격: 정상 승리 보고를 한 번만 받음", reportWin(sortie) and not reportWin(sortie))
+	check("해전 출격: 승리 보고만으로 자동 정산하지 않음", sortie.pendingBattle == first and sortie.coins == coins)
+	check("해전 출격: 명시적인 정산은 기존 승리 보상 한 번만 지급",
+		H.ResolveBattle(sortie, {}, ctx) and not H.ResolveBattle(sortie, {}, ctx)
+		and sortie.pendingBattle == nil and sortie.coins == coins + first.reward.coins
+		and sortie.fame == fame + first.reward.fame and sortie.stats.battlesWon == 1)
+	check("해전 출격: 정상 정산 후 새 출격 가능",
+		H.Hunt(sortie, { kind = "pirate" }, ctx) and sortie.pendingBattle ~= first and sortie.day == day + 1)
+
+	local war = ready()
+	check("함대전 시작: 첫 파도만 시작", H.WarStart(war, { id = "blockade" }, ctx) == true)
+	local firstWave = assert(war.pendingBattle)
+	local warDay, warCoins = war.day, war.coins
+	check("함대전 시작: 출격·시작·다음 요청이 첫 파도를 가로채지 않음",
+		not H.Hunt(war, { kind = "pirate" }, ctx) and not H.WarStart(war, { id = "blockade" }, ctx)
+		and not H.WarNext(war, {}, ctx) and war.pendingBattle == firstWave
+		and war.war.wave == 1 and not war.war.next and war.day == warDay and war.coins == warCoins)
+	check("함대전 시작: 실제 첫 파도 승리 정산 후에만 다음 파도 진행",
+		reportWin(war) and H.ResolveBattle(war, {}, ctx) and war.war.wave == 2 and war.war.next
+		and H.WarNext(war, {}, ctx) and not H.WarNext(war, {}, ctx)
+		and war.pendingBattle ~= nil and war.pendingBattle ~= firstWave
+		and war.day == warDay and war.coins == warCoins + firstWave.reward.coins)
+end
+
 -- 보스전도 실시간: 도전하면 정산이 보류되고, 보고가 확인되면 그 결과로 정산한다
 do
 	local stB = S.State.new("england", 1700)
