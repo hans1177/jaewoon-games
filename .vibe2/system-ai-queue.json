@@ -341757,19 +341757,239 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-71e6ed280e550ea1ba2daf21",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeCards.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeRegionalResearch.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:9b6139561e02e591f15701ea1b244f496e621775",
+        "qa-auto-source-head:66385ed91dfd77bc74fb1cf2ebfbbc5f8c416795",
+        "qa-auto-source-blob:caa522dc386815574ae80e945dff977bc10283d1:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeCards.luau",
+        "qa-auto-source-blob:9a22f97da1490374503c46b4b0d452403a77414c:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeRegionalResearch.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-8504f48abdae18d777be12ff",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/Discovery.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:9b6139561e02e591f15701ea1b244f496e621775",
+        "qa-auto-source-head:66385ed91dfd77bc74fb1cf2ebfbbc5f8c416795",
+        "qa-auto-source-blob:19a7efda85c79b2c0b51d46678ea1e725b25f28b:roblox-games/mare-essentia/src/ServerScriptService/Services/Discovery.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-a08bbe7bca40ab5c0d3f7b66",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisitionWindow.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryBattleChest.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalPanel.luau",
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/Boss.luau",
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/Quest.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:66385ed91dfd77bc74fb1cf2ebfbbc5f8c416795",
+        "qa-auto-source-head:3624307df55160db94daf6ef717b9ad6c8108080",
+        "qa-auto-source-blob:b757e3875126730da1f73bf42d9c1517df4b2fe5:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisitionWindow.luau",
+        "qa-auto-source-blob:1ea274bbc6c084f6669195e0df9987514b7f61a9:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryBattleChest.luau",
+        "qa-auto-source-blob:e5643ffbb77a697ce780b674d98d68a9a08cd0c5:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau",
+        "qa-auto-source-blob:59b1653bd58e47e2b9c5809581e1856276bb59e6:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalPanel.luau",
+        "qa-auto-source-blob:6b95c8580650a7ebd6b84a32510881154437bf47:roblox-games/mare-essentia/src/ServerScriptService/Services/Boss.luau",
+        "qa-auto-source-blob:19f329fbdff1274b144c35eb426ce519ac60172d:roblox-games/mare-essentia/src/ServerScriptService/Services/Quest.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-a6aee00b6dd505613980b302",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-development-roblox-studio-local-play.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Quests.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-development-roblox-studio-local-play.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:66385ed91dfd77bc74fb1cf2ebfbbc5f8c416795",
+        "qa-auto-source-head:3624307df55160db94daf6ef717b9ad6c8108080",
+        "qa-auto-source-blob:014d2a6f67b85f798de416ba42d12b145ba01e26:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Quests.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-177a010eeaed46ae24357e20",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:66385ed91dfd77bc74fb1cf2ebfbbc5f8c416795",
+        "qa-auto-source-head:3624307df55160db94daf6ef717b9ad6c8108080",
+        "qa-auto-source-blob:7ef76e43b157f12de21c718eaecd119ff6c8009a:roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-6963455bf7eb4b95bb879375",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau",
+        "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:66385ed91dfd77bc74fb1cf2ebfbbc5f8c416795",
+        "qa-auto-source-head:3624307df55160db94daf6ef717b9ad6c8108080",
+        "qa-auto-source-blob:b60e6c91a287db46f95de75ae9480280ee24538c:roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau",
+        "qa-auto-source-blob:c270c060cb639ba4510c4320ec661efac25f8be4:roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "47611118618",
-      "head": "4b95e7edc6a5502b0c8ce0e6b571e1cef4f15229",
-      "createdAt": "2026-12-06T05:02:43.000Z"
-    },
-    {
-      "runId": "47611126623",
-      "head": "9790bb9a846002a2220dc18f78e2dd83eb39091d",
-      "createdAt": "2026-12-06T05:02:49.000Z"
-    },
     {
       "runId": "47662890703",
       "head": "3c9a8249addfa45fa7323d87c19f58994723c3f8",
@@ -343794,6 +344014,16 @@
       "runId": "49068649225",
       "head": "3ebbc63c43970bde663fff27ea600e6bb8b1bb03",
       "createdAt": "2026-12-13T04:50:54.000Z"
+    },
+    {
+      "runId": "49069790601",
+      "head": "66385ed91dfd77bc74fb1cf2ebfbbc5f8c416795",
+      "createdAt": "2026-12-13T05:04:40.000Z"
+    },
+    {
+      "runId": "49069994411",
+      "head": "3624307df55160db94daf6ef717b9ad6c8108080",
+      "createdAt": "2026-12-13T05:07:03.000Z"
     }
   ],
   "updatedAt": "2026-12-13T03:01:07.892Z"
