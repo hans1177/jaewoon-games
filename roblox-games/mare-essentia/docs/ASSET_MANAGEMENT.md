@@ -89,7 +89,7 @@
 
 | # | 무엇 | 어디 | 사람이 할 일 |
 |---|---|---|---|
-| 1 | **오늘 만들 것 10개** (항구 4·해전 3·백과 2·지상 1, 많이 보이는 것부터) | `docs/assets/auto_fill_board.md` | 맨 위부터 이름 그대로 만들어 드롭박스에 올리기 |
+| 1 | **오늘 만들 것 10개** (항구 4·해전 3·백과 2·지상 1, 항구는 같은 항구의 부족 원본을 우선 묶고 동점이면 남은 원본이 적은 항구부터) | `docs/assets/auto_fill_board.md` | 맨 위부터 이름 그대로 만들어 드롭박스에 올리기 |
 | 2 | **무료 원본(CC0) 자동 찾기** — 오늘 목록이 기존 부족 자산 장부에 `auto-slot-…` 로 들어감 | `assets-wanted.auto.json` → `tools/devloop/assets_wanted.py` | 없음 |
 | 3 | **문화권 공통 대체** — `<항구>_<슬롯>` 이 없으면 `<문화권>_<슬롯>` (예: `iberia_house_1`) 하나로 그 문화권 항구 전부 채움. **대표 경관(landmark)은 제외**(다른 곳 것 사칭 금지) | `PortScene.cultureSlot` | 문화권 키: britain, china, colonial, creole, desert, france, hanse, iberia, italy, japan, korea, malabar, med, nordic, north, ottoman, pacific, seasia, stone, swahili, tropic, wafrica |
 | 4 | **크기·바닥·방향 맞춤** — 배치 함수가 크기를 자리 크기에 맞추고 바닥에 붙임. 예외만 보정표에 `scale`·`yaw`·`y` | `Shared/PlacementOverrides.luau` | 원본은 정면이 -Z, 바닥이 원점 |
@@ -100,7 +100,7 @@
 | 9 | **안 쓰는 자산 찾기** | `docs/assets/unused_assets.md` | **지우기 전 오너 확인** |
 | 10 | **채움 현황판** — 장면별 채움 % | `docs/assets/auto_fill_board.md` 위쪽 | 없음 |
 
-- 갱신: `python3 tools/devloop/auto_placement_status.py` (드롭박스 인입 단계에서도 실행).
+- 갱신: `python3 tools/devloop/auto_placement_status.py` (드롭박스 인입 단계에서도 실행). 항구별 슬롯 수와 고유 수급 키는 분리한다. 기존 `PortCultures` 및 `cultureSlot` 경로가 지원하는 동일 문화권의 주택·시설·같은 특산품 공방/가판대만 묶는다. 전용 경관, 시대별 문화권 전환 항구, 기존 등록·보류 원본을 보존하며 공용 후보는 가공·고증·검수 전 등록 완료로 판단하지 않는다.
 - 보정표 AUTO 구역은 도구가 다시 쓴다. 사람이 고칠 항목은 AUTO 구역 **밖**에 넣는다.
 
 ### 5-1. 부족 원본 자동 충원 — 로블록스 전용 (2026-12-03 오너 지시)
