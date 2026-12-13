@@ -330,6 +330,11 @@
       "n": 1,
       "lastAt": 1797155352721,
       "last": "REJECTED"
+    },
+    "mare-essentia:visual:efbba3e79c4526722055ff7f7e42a13e761aefcf84971785fde0866736dc6819": {
+      "n": 1,
+      "lastAt": 1797155673891,
+      "last": "REJECTED"
     }
   },
   "merged": [
@@ -383,9 +388,9 @@
     },
     "gemini:gemini-3.8-flash": {
       "ok": 0,
-      "fail": 36,
+      "fail": 38,
       "quotaUntil": 1795980731105,
-      "lastAt": 1797155352721
+      "lastAt": 1797155673891
     },
     "gemini:gemini-3.7-flash": {
       "ok": 0,
@@ -395,16 +400,17 @@
     },
     "gemini:gemini-3.6-flash": {
       "ok": 29,
-      "fail": 77,
-      "lastAt": 1797155352721,
-      "quotaUntil": 1795980731105
+      "fail": 78,
+      "lastAt": 1797155673891,
+      "quotaUntil": 1797156573891
     }
   },
   "visualCoverage": {
     "sourceRevision": "7854adc1aeb9e667e938624d81fb4d1d57b81416",
     "labels": [
       "tab_harbor",
-      "qa_click_trade_to_harbor"
+      "qa_click_trade_to_harbor",
+      "tab_trade"
     ]
   },
   "localVisual": {
