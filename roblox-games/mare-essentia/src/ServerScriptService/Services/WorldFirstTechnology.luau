@@ -5,6 +5,7 @@
 local F = {}
 F.SCHEMA = 1
 F.DISCOVERY_KEY = "technology_first_discovery_v1"
+F.COLLABORATION_KEY = "named_first_collaboration_v1"
 
 local MAX_DAY = 365000
 

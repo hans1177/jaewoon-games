@@ -24,6 +24,8 @@ return function(D, S)
 	local firstAdoptions: any = nil
 	local firstDiscoveries: any = nil
 	local lastFirstRead = -math.huge
+	local firstCollaborations: any = nil
+	local lastCollaborationRead = -math.huge
 
 	local function knownAdoptions(raw: any)
 		if not (D.Ports and E.CIVIL_TECH_BY_ID) then return nil end
@@ -65,8 +67,10 @@ return function(D, S)
 	-- the authenticated player's own key. It never writes player currency.
 	function X.worldFirstDiscovery(state: any, studyId: string, techId: string, userId: number, campaignId: string): string
 		local routes = D.FirstTechnologyResearch
-		local definition = routes and routes.ByStudy[studyId]
-		if not definition or definition.techId ~= techId or not (E and E.CIVIL_TECH_BY_ID[techId])
+		local named = routes and routes.ProjectByStudy[studyId]
+		local domain = routes and (if named then routes.ProjectByStudy else routes.ByStudy)
+		local definition = domain and domain[studyId]
+		if not definition or definition.techId ~= techId or not (named or (E and E.CIVIL_TECH_BY_ID[techId]))
 			or not (D.Ports and D.Ports.Nations[state.nationId]) or state.campaignId ~= campaignId then
 			return "ineligible"
 		end
@@ -76,22 +80,43 @@ return function(D, S)
 		end
 		local w = ensure(state)
 		if not w or not worldStore then return "pending" end
-		local previous = firstDiscoveries and firstDiscoveries.rows[techId]
+		local memory = if named then firstCollaborations else firstDiscoveries
+		local previous = memory and memory.rows[techId]
 		if previous then return WorldFirst.status(previous, userId, campaignId) end
 		local attempt = {
 			studyId = studyId, techId = techId, portId = proof.portId, nationId = state.nationId,
 			day = w.day, userId = userId, campaignId = campaignId,
 		}
+		-- Reuse the same CAS and verified receipt, isolating the two strict allowlists.
+		local key = if named then WorldFirst.COLLABORATION_KEY else WorldFirst.DISCOVERY_KEY
 		local ok, saved = pcall(function()
-			return worldStore:UpdateAsync(WorldFirst.DISCOVERY_KEY, function(raw)
-				return WorldFirst.discover(raw, attempt, routes.ByStudy, D.Ports.Nations)
+			return worldStore:UpdateAsync(key, function(raw)
+				return WorldFirst.discover(raw, attempt, domain, D.Ports.Nations)
 			end)
 		end)
 		if not ok then return "pending" end
-		local ledger = WorldFirst.readDiscoveries(saved, routes.ByStudy, D.Ports.Nations)
+		local ledger = WorldFirst.readDiscoveries(saved, domain, D.Ports.Nations)
 		if not ledger then return "pending" end
-		firstDiscoveries, lastFirstRead = ledger, os.time()
+		if named then firstCollaborations, lastCollaborationRead = ledger, os.time()
+		else firstDiscoveries, lastFirstRead = ledger, os.time() end
 		return WorldFirst.status(ledger.rows[techId], userId, campaignId)
+	end
+
+	-- Public credit exposes a game nation, not an account or campaign identifier.
+	function X.firstCollaboration(state: any, projectId: string): any
+		local routes = D.FirstTechnologyResearch
+		if not routes or not routes.ProjectByStudy[projectId] or not ensure(state) then return nil end
+		local now = os.time()
+		if worldStore and now - lastCollaborationRead >= PULL_SECONDS then
+			lastCollaborationRead = now
+			local ok, snap = pcall(function() return worldStore:GetAsync(WorldFirst.COLLABORATION_KEY) end)
+			if ok then
+				local clean = WorldFirst.readDiscoveries(snap, routes.ProjectByStudy, D.Ports.Nations)
+				if clean then firstCollaborations = clean end
+			end
+		end
+		local record = firstCollaborations and firstCollaborations.rows[projectId]
+		return if record then { nationId = record.nationId, recorded = true } else nil
 	end
 
 	function X.worldFirstNews(state: any): {any}
@@ -106,7 +131,11 @@ return function(D, S)
 				if validated then firstDiscoveries = validated end
 			end
 		end
-		return WorldFirst.publicView(firstAdoptions, firstDiscoveries, E.CIVIL_TECH_BY_ID, D.Ports.Ports)
+		local visible = WorldFirst.publicView(firstAdoptions, firstDiscoveries, E.CIVIL_TECH_BY_ID, D.Ports.Ports)
+		local p = routes and routes.Project
+		local c = p and X.firstCollaboration(state, p.id)
+		if c then table.insert(visible, { kind = "collaboration", name = p.name, portId = p.portId, nationId = c.nationId }) end
+		return visible
 	end
 
 	local function supplyAt(ledger: any, portId: string, goodId: string, contractId: string): any
@@ -591,6 +620,7 @@ return function(D, S)
 		world, worldRevision, worldDirty = nil, 0, false
 		lastRead, lastWrite, pendingOps = 0, 0, {}
 		firstAdoptions, firstDiscoveries, lastFirstRead = nil, nil, -math.huge
+		firstCollaborations, lastCollaborationRead = nil, -math.huge
 	end
 	return X
 end

@@ -770,7 +770,10 @@ local function settleFirstTechnologyResearch(player, session, state, preferred, 
 	local awaiting = session.pendingFirstResearchSettlement
 	local techId, receipt = R.pending(state, awaiting and awaiting.techId or preferred)
 	if not techId then return state, "" end
-	local queued = if preferred or awaiting then "연구는 완료됐어요. 최초 기록과 후원금은 장부에서 확인 중이에요." else ""
+	local named = R.ByTech[techId].project ~= nil
+	local queued = if not (preferred or awaiting) then ""
+		elseif named then "공동 발표 완료. 세계 첫 협업 기록은 확인 중이에요."
+		else "연구는 완료됐어요. 최초 기록과 후원금은 장부에서 확인 중이에요."
 	if not store or not session.canSave or not S.Econ.worldFirstDiscovery or session.saving or session.closing
 		or session.pendingRoyalGrant or session.firstResearchBusy or session.saveSuperseded or state.pendingBattle
 		or session.supplyBusy or session.pendingSupplyStart or state._firstSupplyInvalid
@@ -819,6 +822,10 @@ local function settleFirstTechnologyResearch(player, session, state, preferred, 
 		end
 		session.pendingFirstResearchSettlement = nil
 		session.dirty = false
+		if named then
+			return state, if awaiting.status == "paid" then "세계 첫 협업으로 기록됐어요."
+				elseif preferred then "공동 발표는 내 저널에 남아요. 세계 첫 기록은 앞선 협업자가 갖고 있어요." else ""
+		end
 		if awaiting.amount == 0 then return state, if preferred then "이 기술의 최초 연구는 이미 세계 연대기에 기록됐어요." else "" end
 		local technology = D.Economy.CIVIL_TECH_BY_ID[techId]
 		return state, string.format("%s 최초 연구 · 후원금 +%d코인을 받았어요.", technology.name, awaiting.amount)
@@ -1154,13 +1161,13 @@ local function onInvoke(player, action, payload)
 		-- that only display content do not create quest state or rewards.
 		S.Quest.autoReport(state,extra,action,questEvidence)
 		if action ~= "FieldPracticeBegin" then S.Facility.courtInviteNew(state, extra) end -- eligibility notice, not a reward or an accepted quest
-		if action == "StudyKnowledgeCard" then
-			local link = D.FirstTechnologyResearch.ByStudy[payload.cardId]
-			if link then
-				local note
-				state, note = settleFirstTechnologyResearch(player, session, state, link.techId, true)
-				if note ~= "" then table.insert(extra, note) end
-			end
+		local R = D.FirstTechnologyResearch
+		local link = if action == "StudyKnowledgeCard" then R.ByStudy[payload.cardId]
+			elseif action == "JointPresent" then R.ProjectByStudy[payload.projectId] else nil
+		if link then
+			local note
+			state, note = settleFirstTechnologyResearch(player, session, state, link.techId, true)
+			if note ~= "" then table.insert(extra, note) end
 		end
 		if #extra > 0 then
 			message = (message and message ~= "" and (message .. "\n") or "") .. table.concat(extra, "\n")

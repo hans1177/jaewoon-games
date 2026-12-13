@@ -366,10 +366,6 @@ return function(D)
 				end
 			end
 		end
-		-- 최초 연구는 확정 지급과 미결 증거를 각각 보존한다. 이전 세이브에는 만들지 않는다.
-		if D.FirstTechnologyResearch then
-			(s :: any).researchFirst = D.FirstTechnologyResearch.read({ researchFirst = saved.researchFirst, discovered = s.discovered, cardOrigins = s.cardOrigins })
-		end
 		-- [백과 읽기 퀴즈] 보상 받은 카드 id. 기본 상태 타입을 키우지 않으려고 any 로 다룬다.
 		local quizDone: { [string]: boolean } = {}
 		if type(saved.wikiQuiz) == "table" then
@@ -1175,6 +1171,12 @@ return function(D)
 					s.scholarsMet[tostring(id)] = true
 				end
 			end
+		end
+		-- 공동 발표의 미결 증거는 정제한 만남·보고·학술원 장부가 모두 필요하다.
+		if D.FirstTechnologyResearch then
+			local proof: any = s
+			proof.researchFirst = saved.researchFirst
+			proof.researchFirst = D.FirstTechnologyResearch.read(proof)
 		end
 		if type(saved.origin) == "string" and D.Specialties.OriginById[saved.origin] then
 			s.origin = saved.origin
