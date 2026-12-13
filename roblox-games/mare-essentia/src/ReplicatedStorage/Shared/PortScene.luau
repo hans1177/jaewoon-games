@@ -26,6 +26,7 @@ local Chains = require(script.Parent:WaitForChild("ProductionChains"))
 
 local PortScene = {}
 PortScene.buildingFinish = require(script.Parent:WaitForChild("PortBuildingFinish")).create(Color3.fromRGB, Enum.Material)
+PortScene.facilityFacade = require(script.Parent:WaitForChild("PortFacilityFacade"))
 
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-PortCultures")
 local Cultures = require(script.Parent:WaitForChild("PortCultures"))
@@ -10459,8 +10460,8 @@ function PortScene.build(info, onFacility)
 			local visualFloors = math.min(3, f.floors + (if facilityTier >= 4 then 1 else 0))
 			local tone = f.color:Lerp(style.walls[1], 0.5):Lerp(Color3.fromRGB(90, 80, 70),
 				if facilityTier <= 1 then 0.18 else 0):Lerp(Color3.new(1, 1, 1), 0.05 * (facilityTier - 1))
-			-- [시설 고유 건축] 서재=학문탑, 도서관=열주 학술관.
-			-- 지역 양식을 지켜야 할 한옥·중정·고상식 건물은 기존 현지 주택을 쓰고 주변 실물 부속으로 차별화한다.
+			-- 시설 원본이 없을 때도 주거 공용 모델이 아닌 별도 실루엣·개구부로 역할을 구분한다.
+			-- 지역 기와·평지붕·고상식은 기존 포트의 양식 구분을 유지한다.
 			local form = (style.house or {}).form
 			local localArchitecture = style.kit == "eastasia" or form == "flat" or form == "courtyard"
 				or form == "carved" or form == "stilt" or form == "coastal"
@@ -10514,11 +10515,7 @@ function PortScene.build(info, onFacility)
 			end
 			local facilityParent = Instance.new("Folder")
 			facilityParent.Name = "PortScene"
-			local signatureAsset = if localArchitecture then nil
-				elseif f.name == "학자의 서재" then "quaternius_large_square_tower"
-				elseif f.name == "도서관 (도감)" then "temple-stone"
-				else nil
-			if originalFacility then signatureAsset = originalFacility end
+			local signatureAsset = originalFacility
 			local customs
 			if customsTemplate then
 				customs = importedModel(facilityParent, "Town", customsAsset, f.pos, 12, true)
@@ -10582,8 +10579,27 @@ function PortScene.build(info, onFacility)
 					folder:SetAttribute("CityPortAppliedFacility_" .. f.tab, originalFacility)
 				end
 			end
-			local body = (signature and signature:FindFirstChildWhichIsA("BasePart", true))
-				or house(facilityParent, f.pos, f.w * grow, f.d * grow, visualFloors, style, rng, tone)
+			local body = signature and signature:FindFirstChildWhichIsA("BasePart", true)
+			local localFacade, entryOffset, facadeHalfDepth
+			local direction = if f.pos.Z > 0 then -1 else 1
+			if not body and (f.tab == "battle" or f.tab == "diplomacy") then
+				-- These two extra destinations are outside the seven dedicated facade profiles.
+				-- Keep their prior physical entrance until their own approved original loads.
+				body = house(facilityParent, f.pos, f.w * grow, f.d * grow, visualFloors, style, rng, tone)
+			end
+			if not body then
+				local _, culturalRoof = PortIdentity.appearance(info.portId, style.walls[1], style.roofs[1], style.street, Color3)
+				body, localFacade, entryOffset, facadeHalfDepth = PortScene.facilityFacade.build({
+					tab = f.tab, parent = facilityParent, position = f.pos, width = f.w * grow, depth = f.d * grow,
+					floors = visualFloors, style = style, front = direction, wall = tone, roof = culturalRoof,
+					mobile = touchFacility, part = part, wedge = wedge,
+					platform = { Instance = Instance, Vector3 = Vector3, CFrame = CFrame, Color3 = Color3, Enum = Enum },
+					regionalRoof = if style.kit == "eastasia" then function(parent, pos, span)
+						local roofSpan = if culture == "china" then 1.16 elseif culture == "japan" then 1.02 else 1.08
+						return importedModel(parent, "Town", "eastasia-roof", pos, span * roofSpan, false, culturalRoof)
+					end else nil,
+				})
+			end
 			if not body then
 				facilityParent:Destroy()
 				if old then currentFacilityGrowth[f.name] = old.tier end
@@ -10603,17 +10619,21 @@ function PortScene.build(info, onFacility)
 				signature:SetAttribute("FacilityEconomicCount", count or 0)
 			end
 			-- 문이 광장(가운데 길) 쪽을 보도록: 위쪽 줄은 -Z, 아래쪽 줄은 +Z 방향 입구
-			local doorHalfDepth = f.d * grow / 2
+			local doorHalfDepth = facadeHalfDepth or f.d * grow / 2
 			if signature then
 				local cf, size = signature:GetBoundingBox()
 				doorHalfDepth = (math.abs(cf.RightVector.Z) * size.X + math.abs(cf.UpVector.Z) * size.Y
 					+ math.abs(cf.LookVector.Z) * size.Z) * 0.5
 			end
-			local doorZ = f.pos.Z + (if f.pos.Z > 0 then -1 else 1) * (doorHalfDepth + 2)
+			local doorX = f.pos.X + (entryOffset or 0)
+			local doorZ = f.pos.Z + direction * (doorHalfDepth + 2)
 			local signHeight = (visualFloors * 3 + 6) * grow
 			if signature then
 				local _, ext = signature:GetBoundingBox()
 				signHeight = math.max(signHeight, ext.Y * 0.64)
+			elseif localFacade then
+				local cf, ext = localFacade:GetBoundingBox()
+				signHeight = cf.Position.Y + ext.Y * 0.5 - body.Position.Y + 1.25
 			end
 			sign(facilityParent, body, f.name, nil, signHeight)
 			do
@@ -10726,13 +10746,15 @@ function PortScene.build(info, onFacility)
 						and importedModel(facilityParent, "Town", awningSource, at(0, 3), 10.5, false)) then
 						importedModel(facilityParent, "Town", "overhang", at(0, 3), 10.5, false, style.roofs[1])
 					end
-					importedModel(facilityParent, "Town", "chimney", f.pos + Vector3.new(-3.6, visualFloors * 6.8 * grow, 0), 4.8, false)
+					if not localFacade and not signature then
+						importedModel(facilityParent, "Town", "chimney", f.pos + Vector3.new(-3.6, visualFloors * 6.8 * grow, 0), 4.8, false)
+					end
 					importedModel(facilityParent, "Cargo", "barrel", at(-8, 1), 2.7, false)
 					importedModel(facilityParent, "Town", "bench_A", at(8, 2), 4.2, false)
 					if lv >= 2 then lantern(facilityParent, at(-5, 0), 3) end
 					if lv >= 3 then
 						importedModel(facilityParent, "Town", "stall-red", at(10, 4), 5.5, false)
-						if not localArchitecture then
+						if not localArchitecture and not localFacade and not signature then
 							importedModel(facilityParent, "Town", "roof-high-window",
 								f.pos + Vector3.new(0, visualFloors * 5.8 * grow, 0), 5.5, false, style.roofs[1])
 						end
@@ -10777,7 +10799,7 @@ function PortScene.build(info, onFacility)
 					importedModel(facilityParent, "Interior", "bookcaseopenlow", at(-9, 1.8), 4.3, false)
 					importedModel(facilityParent, "Interior", "bookcaseclosed", at(9, 1.8), 4.3, false)
 					if lv >= 2 then lantern(facilityParent, at(-5, 0), 3) end
-					if lv >= 3 and not localArchitecture then
+					if lv >= 3 and not localArchitecture and not localFacade and not signature then
 						importedModel(facilityParent, "Town", "kenney_grey_window_round_01",
 							f.pos + Vector3.new(-5, visualFloors * 2.5, -1), 5, false)
 					end
@@ -10822,15 +10844,15 @@ function PortScene.build(info, onFacility)
 			for _, node in nodes do node.Parent = folder end
 			facilityParent:Destroy()
 			if entryPrompt and entryPrompt.Parent then
-				entryPrompt.CFrame = CFrame.new(f.pos.X, 3, doorZ)
+				entryPrompt.CFrame = CFrame.new(doorX, 3, doorZ)
 			else
-				entryPrompt = prompt(folder, Vector3.new(f.pos.X, 3, doorZ), f.name, "들어가기", f.tab, onFacility)
+				entryPrompt = prompt(folder, Vector3.new(doorX, 3, doorZ), f.name, "들어가기", f.tab, onFacility)
 			end
 			if keeper and keeper.Parent then
 				local pivot = keeper:GetPivot()
-				keeper:PivotTo(pivot + Vector3.new(f.pos.X + 3 - pivot.Position.X, 0, doorZ - pivot.Position.Z))
+				keeper:PivotTo(pivot + Vector3.new(doorX + 3 - pivot.Position.X, 0, doorZ - pivot.Position.Z))
 			else
-				keeper = villager(folder, Vector3.new(f.pos.X + 3, 0, doorZ), if f.pos.Z > 0 then 0 else math.pi, Color3.fromRGB(rng:NextInteger(60, 160), rng:NextInteger(50, 120), rng:NextInteger(40, 110)), rng, KEEPER_ROLE[f.name] or "Knight")
+				keeper = villager(folder, Vector3.new(doorX + 3, 0, doorZ), if f.pos.Z > 0 then 0 else math.pi, Color3.fromRGB(rng:NextInteger(60, 160), rng:NextInteger(50, 120), rng:NextInteger(40, 110)), rng, KEEPER_ROLE[f.name] or "Knight")
 			end
 			facilityEntries[f.tab] = { tier = facilityTier, settled = settled, attemptedTemplate = readyTemplate,
 				attemptedCustoms = customsTemplate, body = body, signature = signature, nodes = nodes, prompt = entryPrompt, keeper = keeper }
