@@ -5679,3 +5679,33 @@ test('Mare complete dock atlas observation records errors and continues existing
   assert.ok(script.includes('report.errors.push('));
   assert.ok(script.includes('STUDIO_SCRIPT_COLLECTED_FAILURE='));
 });
+
+
+test('Mare capture attempts every planned step after any recoverable Play failure without false pass',async()=>{
+  const script=fs.readFileSync('tools/company-development-roblox-studio-local-play.mjs','utf8');
+  const start=script.indexOf("        if(started&&mareScript&&!motionExport&&['luau','click_text'");
+  const end=script.indexOf('          if(collectAndContinue){',start);
+  assert.ok(start>=0&&end>start);
+  const check=new Function('started','mareScript','motionExport','st','client','luau','failureRecord','n','fillRequired','setStudioId','studioId','collectImages','outDir','path','report','clean','collectAndContinue','return (async()=>{'+script.slice(start,end)+'} return collectAndContinue;})()');
+  for(const type of ['luau','click_text','click_from_luau','capture','wait','save_rejoin','motion_export','unknown']){
+    for(const mode of ['alive','client-dead','server-dead','timeout']){
+      const client={timeoutMs:9000},record={failureScreenshot:'already-saved'};
+      const live=async ctx=>{
+        if(mode==='timeout')throw Error('MCP timeout: tools/call');
+        if(mode===ctx.toLowerCase()+'-dead')return 'wrong-context';
+        return 'STUDIO_CAPTURE_SESSION_'+ctx.toUpperCase();
+      };
+      const result=await check(true,true,false,{type},client,live,record,1,null,null,null,null,'',null,{},String,false);
+      assert.equal(result,mode==='alive'&&!['motion_export','unknown'].includes(type),type+':'+mode);
+      assert.equal(client.timeoutMs,9000);
+      if(result)assert.equal(record.continuation,'FAILED_STEP_SESSION_CONFIRMED');
+    }
+  }
+  for(const flags of [[false,true,false],[true,false,false],[true,true,true]]){
+    let called=false;
+    const result=await check(...flags,{type:'luau'},{timeoutMs:9000},async()=>{called=true;return '';},{},1,null,null,null,null,'',null,{},String,false);
+    assert.equal(result,false);assert.equal(called,false);
+  }
+  assert.ok(script.indexOf("report.errors.push('step'+n")<start);
+  assert.ok(script.includes("console.log('STUDIO_SCRIPT_RESULT='+(!report.errors.length?'PASS':'FAIL')"));
+});
