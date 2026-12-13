@@ -388,8 +388,14 @@ local function prompt(parent, at, objectText, actionText, tab, onFacility)
 	pp.RequiresLineOfSight = false
 	pp.Parent = anchor
 	pp.Triggered:Connect(function()
-		-- [방문 경로] 건물 이름은 화면 표시용으로만 전달한다. 실제 이동은 기존 탭 함수가 처리한다.
-		onFacility(tab, objectText)
+		-- Only the exact visit-facility prompt supplies a physical entry. Other prompts retain the same menu route.
+		local culture = anchor:GetAttribute("MareVisitRoomCulture")
+		local port = if type(culture) == "string" then parent:GetAttribute("CityPortVisualIdentity") else nil
+		if type(port) == "string" then
+			onFacility(tab, objectText, {scene=parent,door=anchor,port=port,culture=culture})
+		else
+			onFacility(tab, objectText)
+		end
 	end)
 	return anchor
 end
@@ -10847,6 +10853,9 @@ function PortScene.build(info, onFacility)
 				entryPrompt.CFrame = CFrame.new(doorX, 3, doorZ)
 			else
 				entryPrompt = prompt(folder, Vector3.new(doorX, 3, doorZ), f.name, "들어가기", f.tab, onFacility)
+				if f.tab ~= "battle" and f.tab ~= "diplomacy" and culture then
+					entryPrompt:SetAttribute("MareVisitRoomCulture", culture)
+				end
 			end
 			if keeper and keeper.Parent then
 				local pivot = keeper:GetPivot()

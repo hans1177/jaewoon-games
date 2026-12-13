@@ -98,7 +98,8 @@ function H.placeCharacterOnSpawn(character)
 	local root = character:WaitForChild("HumanoidRootPart", 10)
 	if not root then return end
 	-- [탐험·항해 보호] 다른 실제 장면이 캐릭터를 관리할 때는 항구로 돌려놓지 않는다.
-	if workspace:FindFirstChild("FieldScene") or workspace:GetAttribute("VoyageActive") then return end
+	if workspace:FindFirstChild("FieldScene") or workspace:GetAttribute("VoyageActive")
+		or (H.facilityRoom and H.facilityRoom.character == character) then return end
 	-- [항구 스폰] 바닥이 생기기 전에는 보이지 않게 고정하고, 준비되면 실제 항구 위치로 이동한다.
 	root.Anchored = true
 	if sceneSpawn then
@@ -5054,6 +5055,7 @@ do
 
 		local function playCardOnly(title, action, payload, cardCfg)
 			if inField then return end
+			if H.facilityRoom then H.facilityRoom.leave("transition") end
 			local earnedSource
 			inField = true
 			if open then
@@ -5786,6 +5788,7 @@ local function call(action, payload, harborFieldSite)
             return result
         end
         NavalBattle = loaded
+		if H.facilityRoom then H.facilityRoom.leave("transition") end
 		local lb = view.lastBattle
 		local resolved = false
 		inField = true
@@ -6167,6 +6170,7 @@ local epilogueMessage = nil
 
 local function sail(portId)
 	if sailingNow or sceneHold or inField or not (view and view.player and view.ship) then return end
+	if H.facilityRoom then H.facilityRoom.leave("transition") end
 	-- 항구 모델이 준비되기 전에는 서버의 출항 판정을 발생시키지 않는다.
 	if not PortScene then
 		message, messageOk = "항구 장면을 불러오는 중이야. 잠시 후 다시 눌러 줘.", false
@@ -13628,6 +13632,7 @@ function H.startField(s, acquisition, storyReturn, court)
         return
     end
     FieldScene = loaded
+	if H.facilityRoom then H.facilityRoom.leave("transition") end
 	-- 필드 생성 오류가 나더라도 항구 시점·조작·기존 캐릭터 상태를 되돌릴 수 있게 보관한다.
 	local returnCharacter = player.Character
 	local returnCFrame = returnCharacter and returnCharacter:GetPivot()
@@ -26092,7 +26097,7 @@ do
 		local function update()
 			if not (view and view.player and view.player.portId == portId) or not scene.Parent then layer:Destroy(); return end
 			layer.Enabled = hud.Visible and not main.Visible and not sailingNow and not inField and not newGameMode
-				and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen and not pg:FindFirstChild("TradeHallGui")
+				and not H.facilityRoom and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen and not pg:FindFirstChild("TradeHallGui")
 				and not pg:FindFirstChild("SailingChartFull")
 		end
 		local elapsed = 0
@@ -26103,6 +26108,56 @@ do
 		layer.Destroying:Connect(function() conn:Disconnect() end)
 		update()
 	end
+end
+
+-- The physical entrance is scoped to the current private port scene; the service callback still uses openTab.
+function H.enterFacilityRoom(tab, label, visit, openService)
+	if H.facilityRoom then return true end
+	local function canReturn()
+		return visit.scene == workspace:FindFirstChild("PortScene") and visit.door.Parent == visit.scene
+			and visit.scene:GetAttribute("PortSceneActive") == true
+			and visit.scene:GetAttribute("CityPortVisualIdentity") == visit.port
+	end
+	local function isCurrent()
+		return canReturn() and view and view.player and view.player.portId == visit.port
+			and not newGameMode and not inField and not sailingNow and not sceneHold and not H.titleMenuOpen
+	end
+	if not isCurrent() then return true end -- an obsolete exterior must not open a service in a different port
+	local module = Shared:FindFirstChild("PortVisitRoom")
+	if not module then return false end
+	local previousOverview = overview
+	local ok, room, reason = pcall(function()
+		return require(module).open({
+			role=tab,label=label,port=visit.port,culture=visit.culture,door=visit.door,isCurrent=isCurrent,canReturn=canReturn,
+			player=player,workspace=workspace,run=RunService,storage=game:GetService("ReplicatedStorage"),assetIds=AssetIds,
+			engine={Instance=Instance,Vector3=Vector3,CFrame=CFrame,Enum=Enum,Color3=Color3},
+			onService=openService,
+			onExit=function(closed, why, returned)
+				if H.facilityRoom ~= closed then return end
+				H.facilityRoom = nil
+				overview = previousOverview
+				if why == "door" then
+					main.Visible, menuToggle.Visible = false, true
+				end
+				if not returned and not inField and not sailingNow then
+					local scene = workspace:FindFirstChild("PortScene")
+					if sceneSpawn and scene and view and view.player and scene:GetAttribute("PortSceneActive")
+						and scene:GetAttribute("CityPortVisualIdentity") == view.player.portId then applyView() end
+				end
+			end,
+		})
+	end)
+	if not ok then warn("[Mare] 시설 내부 로드 실패:",room); return false end
+	if not room then
+		if reason == "REGISTERED_TEMPLATE_UNAVAILABLE" or reason == "ROOM_BUILD_UNAVAILABLE" then
+			message, messageOk = "시설 내부를 준비하지 못했어요. 시설 메뉴는 바로 이용할 수 있어요.", false
+		end
+		return false
+	end
+	H.facilityRoom = room
+	overview = false
+	main.Visible, menuToggle.Visible = false, true
+	return true
 end
 
 -- 3D 항구 장면: 항구나 배가 바뀔 때만 다시 만든다
@@ -26279,6 +26334,7 @@ syncScene = function()
 		if sceneCtl.setDay then sceneCtl.setDay(p.day) end
 		return
 	end
+	if H.facilityRoom then H.facilityRoom.leave("transition") end
 	H.portBuilding = true
 	H.portBuildPending = false
 	-- [상태 갱신과 장면 생성 분리] 분할 생성(약 6.5초)을 호출한 쪽이 끝까지 기다리면 State 갱신·탭 전환 같은
@@ -26330,14 +26386,17 @@ syncScene = function()
 			end
 			if syncScene then syncScene() end
 		end,
-	}, function(tab, facility)
-		-- [방문 단일화] 건물·HUD 이동은 동일한 탭 함수를 사용한다. 건물명만 UI에 전달한다.
-		local court = view and view.palace
-		if tab == "harbor" and court and facility == court.name then
-			openTab(tab, nil, facility, "court", true)
-		elseif TAB_NAME[tab] then
-			openTab(tab, nil, facility)
+	}, function(tab, facility, visit)
+		local function openService()
+			local court = view and view.palace
+			if tab == "harbor" and court and facility == court.name then
+				openTab(tab, nil, facility, "court", true)
+			elseif TAB_NAME[tab] then
+				openTab(tab, nil, facility)
+			end
 		end
+		if visit and H.enterFacilityRoom(tab, facility, visit, openService) then return end
+		openService()
 	end)
 	H.portBuilding = false
 	timing.buildEnd = os.clock()
@@ -26411,6 +26470,7 @@ end
 do
 	local camBase = CFrame.lookAt(Vector3.new(72, 20, 54), Vector3.new(-28, 9, -4))
 	applyView = function()
+		if H.facilityRoom then return end
 		if inField then
 			return -- 지상 탐험 중에는 항구 전경이 캐릭터를 고정하거나 카메라를 빼앗지 못한다
 		end
@@ -26457,7 +26517,7 @@ do
 			task.wait(0.4)
 			local char = player.Character
 			local root = char and char:FindFirstChild("HumanoidRootPart")
-			if root and sceneSpawn and not inField and not workspace:GetAttribute("VoyageActive") then
+			if root and sceneSpawn and not H.facilityRoom and not inField and not workspace:GetAttribute("VoyageActive") then
 				local p = root.Position
 				if p.Y < -3 and p.X < 400 and p.X > -900 then
 					root.AssemblyLinearVelocity = Vector3.zero
@@ -27722,6 +27782,7 @@ function H.layoutTitlePanel()
 end
 titleGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(H.layoutTitlePanel)
 function H.setTitleMode(on)
+	if (on or H.titleMenuOpen) and H.facilityRoom then H.facilityRoom.leave("transition") end
 	-- [공중 캐릭터 방지] 서버 스냅샷만 왔다고 3D 항구가 준비된 것은 아니다.
 	local waitingPort = view ~= nil and not inField and sceneSpawn == nil and not on and not H.titleMenuOpen
 	local titleVisible = on or H.titleMenuOpen
