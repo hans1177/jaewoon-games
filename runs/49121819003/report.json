@@ -1,0 +1,485 @@
+{
+ "sourceRevision": "83817c0fc6f3dd7f6468264f6847e30c115a935c",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "ready=true Animals:2,Cargo:129,Castle:0,Interior:0,Monsters:7,Naval:242,People:73,Relics:42,Ships:0,Terrain:7,Town:331\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "PORT_SURVEY_RUNTIME_CATALOG=181\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Server",
+   "out": "PORT_SURVEY_PRIORITY_FREE\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Server",
+   "out": "PORT_SURVEY_PRIORITY=london\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "PORT_SURVEY_SCENE=london PORT_TEMPLATES port=london registeredTargets=5 replicatedWithGeometry=5\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "bound\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "PORT_INVENTORY london NEEDS_REVIEW residents=46 outfit=452/534 lodHidden=0 missing=123 unlisted=0 hair=43 boots=41 exterior=6/6 originals=6 review=0 buildings=264 empty=1\n{\"culture\":\"britain\",\"fusedMeshFeatures\":\"VISUAL_REVIEW_ONLY\",\"wallRGB\":\"121, 90, 84\",\"facilities\":[[\"trade\",\"original\",\"london_trade_1\",\"london_trade_1\",true,true,true],[\"board\",\"original\",\"london_tavern_1\",\"london_tavern_1\",true,true,true],[\"codex\",\"original\",\"london_bld_library\",\"london_bld_library\",true,true,true],[\"route\",\"original\",\"london_harbor_1\",\"london_harbor_1\",true,true,true],[\"harbor\",\"locked\",\"\",\"\",false,false,false],[\"market\",\"locked\",\"\",\"\",false,false,false],[\"tech\",\"locked\",\"\",\"\",false,false,false],[\"battle\",\"locked\",\"\",\"\",false,false,false],[\"diplomacy\",\"locked\",\"\",\"\",false,false,false],[\"yard\",\"original\",\"london_yard_1\",\"london_yard_1\",true,true,true],[\"palace\",\"original\",\"\",\"Town/london_palace\",false,false,true]],\"outfitMissing\":{\"pending\":41,\"not_loaded\":82},\"landmark\":\"\",\"namedFeatures\":{\"colorMap\":0,\"roof\":20,\"materialVariant\":0,\"surface\":0,\"window\":18,\"colorMapRestricted\":0,\"door\":2},\"buildings\":{\"housing\":1,\"quay\":2,\"farm\":2,\"palace\":1,\"shipyard\":2,\"town_original\":256},\"missingLandmark\":\"\",\"roofRGB\":\"69, 74, 82\",\"loaderSettled\":false,\"culturalHardwareNeedsVisualReview\":true,\"facilityColumns\":[\"slot\",\"result\",\"expectedKey\",\"appliedKey\",\"registered\",\"replicatedTemplate\",\"actuallyPlaced\"]}\ntext"
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "PORT_MOTION london NEEDS_REVIEW rigs=46/46 sampledPairs=598 moved=13 gait=13 turn=3 job=7 idle=4 noRig=0 stalled=0 notExercised=30 replaced=0 nativeTrack=0 rigidFollow=16 drift=0 wrapLayerSlots=0\n{\"roleColumns\":[\"rigs\",\"gait\",\"turn\",\"job\",\"idle\"],\"roles\":{\"merchant\":[5,1,1,1,1],\"craftsman\":[4,1,0,2,1],\"Rogue\":[2,1,0,0,0],\"clergy\":[3,0,0,0,0],\"fish\":[1,0,1,0,0],\"sailor\":[2,1,0,0,1],\"guard\":[2,1,0,1,0],\"Barbarian\":[4,2,1,0,0],\"stir\":[1,0,0,0,0],\"Rogue_Hooded\":[1,1,0,0,0],\"Mage\":[2,1,0,0,0],\"fisher\":[2,1,0,1,0],\"hoe\":[1,0,0,0,0],\"royal_light_cavalry\":[2,0,0,0,0],\"royal_servant\":[1,0,0,0,0],\"docker\":[1,1,0,0,0],\"farmer\":[6,1,0,2,1],\"royal_guard\":[1,0,0,0,0],\"talk\":[1,0,0,0,0],\"laborer\":[1,0,0,0,0],\"Knight\":[3,1,0,0,0]},\"scope\":\"Studio port fixtures, observed motion only; absent native track can be scripted motion\",\"actions\":{\"pack\":3,\"gossip\":1,\"sweep\":1,\"inspect\":1,\"plane_wood\":1,\"sow\":1},\"layeredFit\":\"VISUAL_REVIEW_ONLY\"}\ntext"
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "PORT_OUTFITS london COMPLETE page=1/1 groups=36 scheduledRows=36 rows=36\n{\"keyColumns\":\"job/culture/gender/profile/in-world-job-name\",\"work\":\"observed actions; empty means not seen, false means not sampled\",\"slots\":[\"garment\",\"hair\",\"headwear\",\"accessory\",\"leftShoe\",\"rightShoe\"],\"slotColumns\":\"registered/fallback/expectedMissing/suppressed/notObservedOrUnspecified\"}\n[[\"Barbarian/britain/female/citizen_female/\",1,\"1/0/1/0/0 1/0/0/0/0 1/0/0/0/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"Barbarian/britain/male/citizen_male/\",3,\"3/0/3/0/0 3/0/0/0/0 0/3/0/0/0 0/0/0/0/3 3/0/0/0/0 3/0/0/0/0\",\"\"],[\"Knight/britain/female/citizen_female/\",2,\"2/0/2/0/0 2/0/0/0/0 2/0/0/0/0 0/0/0/0/2 2/0/0/0/0 2/0/0/0/0\",\"\"],[\"Knight/britain/male/citizen_male/\",1,\"1/0/1/0/0 1/0/0/0/0 0/0/0/0/1 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"Mage/britain/female/citizen_female/\",1,\"1/0/1/0/0 1/0/0/0/0 1/0/0/0/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"Mage/britain/male/citizen_male/\",1,\"1/0/1/0/0 1/0/0/0/0 0/1/0/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"Rogue/britain/female/citizen_female/\",1,\"1/0/1/0/0 1/0/0/0/0 1/0/0/0/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"Rogue/britain/male/citizen_male/\",1,\"1/0/1/0/0 1/0/0/0/0 0/1/0/0/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"Rogue_Hooded/britain/male/citizen_male/\",1,\"1/0/1/0/0 1/0/0/0/0 0/0/0/0/1 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"clergy/britain/female/companion_clergy_female/\",2,\"2/0/0/0/0 0/0/0/0/2 2/0/0/2/0 2/0/0/0/0 2/0/0/0/0 2/0/0/0/0\",\"\"],[\"clergy/britain/male/companion_clergy_male/\",1,\"1/0/0/0/0 0/0/0/0/1 1/0/0/1/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"craftsman/britain/female/citizen_artisan_female/\",1,\"1/0/1/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"craftsman/britain/female/citizen_artisan_female/대장장이\",1,\"1/0/1/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0\",\"pack\"],[\"craftsman/britain/male/citizen_artisan_male/\",2,\"2/0/2/0/0 2/0/0/0/0 0/2/0/0/0 2/0/0/0/0 2/0/0/0/0 2/0/0/0/0\",\"plane_wood\"],[\"docker/britain/female/citizen_worker_female/\",1,\"1/0/1/0/0 1/0/0/0/0 0/0/0/1/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"farmer/britain/female/citizen_worker_female/\",1,\"1/0/1/0/0 1/0/0/0/0 1/0/0/0/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"farmer/britain/male/citizen_worker_male/\",4,\"4/0/4/0/0 4/0/0/0/0 0/4/0/0/0 2/0/0/0/2 4/0/0/0/0 4/0/0/0/0\",\"pack,sow\"],[\"farmer/britain/male/citizen_worker_male/농부\",1,\"1/0/1/0/0 1/0/0/0/0 0/1/0/0/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"pack\"],[\"fish/britain/female/citizen_female/\",1,\"1/0/1/0/0 1/0/0/0/0 1/0/0/0/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"fisher/britain/female/citizen_sailor_female/\",1,\"1/0/1/0/0 1/0/0/0/0 1/0/0/0/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"fisher/britain/male/citizen_sailor_male/어부\",1,\"1/0/1/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0\",\"sweep\"],[\"guard/britain/female/citizen_guard_female/\",1,\"1/0/1/0/0 1/0/0/0/0 0/0/0/1/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"guard/britain/male/citizen_guard_male/파수꾼\",1,\"1/0/1/0/0 1/0/0/0/0 1/0/0/0/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"gossip\"],[\"hoe/britain/male/citizen_male/\",1,\"1/0/1/0/0 1/0/0/0/0 0/1/0/0/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"laborer/britain/male/citizen_worker_male/\",1,\"1/0/1/0/0 1/0/0/0/0 0/1/0/0/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"merchant/britain/female/citizen_official_female/\",1,\"1/0/1/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"merchant/britain/male/citizen_official_male/\",3,\"3/0/3/0/0 3/0/0/0/0 3/0/0/0/0 3/0/0/0/0 3/0/0/0/0 3/0/0/0/0\",\"\"],[\"merchant/britain/male/citizen_official_male/잡화상\",1,\"1/0/1/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0\",\"inspect\"],[\"royal_guard/britain/female/citizen_guard_female/\",1,\"1/0/1/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"royal_light_cavalry/britain/female/companion_female/\",1,\"1/0/0/0/0 1/0/0/0/0 0/0/0/1/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"royal_light_cavalry/britain/male/companion_male/\",1,\"1/0/0/0/0 1/0/0/0/0 0/0/0/1/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"royal_servant/britain/male/citizen_official_male/\",1,\"1/0/1/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"sailor/britain/female/citizen_sailor_female/\",1,\"1/0/1/0/0 1/0/0/0/0 1/0/0/0/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"sailor/britain/male/citizen_sailor_male/갑판원\",1,\"1/0/1/0/0 1/0/0/0/0 1/0/0/0/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"stir/britain/female/citizen_female/\",1,\"1/0/1/0/0 1/0/0/0/0 0/0/0/1/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"],[\"talk/britain/female/citizen_female/\",1,\"1/0/1/0/0 1/0/0/0/0 0/0/0/1/0 0/0/0/0/1 1/0/0/0/0 1/0/0/0/0\",\"\"]]\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "PORT_OUTFITS london COMPLETE page=2/1 groups=36 scheduledRows=36 rows=0 END\ntext"
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "PORT_OUTFITS london COMPLETE page=3/1 groups=36 scheduledRows=36 rows=0 END\ntext"
+  },
+  {
+   "step": 13,
+   "ctx": "Client",
+   "out": "PORT_OUTFITS london COMPLETE page=4/1 groups=36 scheduledRows=36 rows=0 END\ntext"
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "PORT_OUTFITS london COMPLETE page=5/1 groups=36 scheduledRows=36 rows=0 END\ntext"
+  },
+  {
+   "step": 15,
+   "ctx": "Client",
+   "out": "PORT_OUTFITS london COMPLETE page=6/1 groups=36 scheduledRows=36 rows=0 END\ntext"
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "PORT_OUTFITS london COMPLETE page=7/1 groups=36 scheduledRows=36 rows=0 END\ntext"
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "PORT_OUTFITS london COMPLETE page=8/1 groups=36 scheduledRows=36 rows=0 END\ntext"
+  },
+  {
+   "step": 18,
+   "ctx": "Client",
+   "out": "PORT_OUTFITS london COMPLETE page=9/1 groups=36 scheduledRows=36 rows=0 END\ntext"
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "PORT_OUTFITS london COMPLETE page=10/1 groups=36 scheduledRows=36 rows=0 END\ntext"
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "ok\ntext"
+  },
+  {
+   "step": 22,
+   "capture": "port_london_01_top",
+   "files": 1
+  },
+  {
+   "step": 23,
+   "ctx": "Client",
+   "out": "ok\ntext"
+  },
+  {
+   "step": 25,
+   "capture": "port_london_02_plaza",
+   "files": 1
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "ok\ntext"
+  },
+  {
+   "step": 28,
+   "capture": "port_london_03_street",
+   "files": 1
+  },
+  {
+   "step": 29,
+   "ctx": "Client",
+   "out": "ok\ntext"
+  },
+  {
+   "step": 31,
+   "capture": "port_london_04_dock",
+   "files": 1
+  },
+  {
+   "step": 32,
+   "ctx": "Client",
+   "out": "ok\ntext"
+  },
+  {
+   "step": 34,
+   "capture": "port_london_05_aerial",
+   "files": 1
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "ok\ntext"
+  },
+  {
+   "step": 37,
+   "capture": "port_london_06_backstreet",
+   "files": 1
+  },
+  {
+   "step": 38,
+   "ctx": "Client",
+   "out": "ok\ntext"
+  },
+  {
+   "step": 40,
+   "capture": "port_london_07_wall",
+   "files": 1
+  },
+  {
+   "step": 41,
+   "ctx": "Client",
+   "out": "TOWN_LIVE_SPACING_PASS relocated=6 stopped=1 industry_sites=0 npc_faces=24 reversed_rigs=0 plaza_structures=0 inspected=333 GRAPHIC_AUDIT floating=11 [DistantCoast_1@127,-128+10.5;DistantCoast_3@181,-165+10.5;DistantCoast_2@154,146+10.5;LondonShipyard@-4,-48+9.8;LondonFacility_codex@-93,26+9.6;LondonFacility_trade@-17,-29+9.0] houseOverlap=0 [] OUTFIT_AUDIT models=46 states=[partial=41;ready=5] visible=506/538 lodHidden=0 hairMesh=43 missing=[female_ranger_arms:fit_failed:modular arms source joint pair missingx4;female_ranger_legs:fit_failed:modular legs unbound LeftUpperLegx4;male_peasant_arms:fit_failed:modular arms source joint pair missingx21;male_ranger_arms:fit_failed:modular arms source joint pair missingx3;regional_upper_britain:pendingx41] CITY_TIER source=1 display=1 scene=1 DISTRIBUTION all=[11,57,56,56,25,128] houses=[0,0,0,1,0,0] edges=40/80/120/170/240\ntext"
+  },
+  {
+   "step": 42,
+   "ctx": "Client",
+   "out": "TOWN_RURAL_CAPTURE\ntext"
+  },
+  {
+   "step": 44,
+   "capture": "port_london_09_rural",
+   "files": 1
+  }
+ ],
+ "errors": [
+  "step45:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:1: TOWN_ECONOMY_CAPTURE_MISSING | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 45,
+   "type": "luau",
+   "context": "Client",
+   "signature": "TOWN_ECONOMY_CAPTURE_MISSING",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:1: TOWN_ECONOMY_CAPTURE_MISSING | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35006
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 103
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 266
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 301
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 7945
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 8006
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 236
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 643
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 7268
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 1176
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 1091
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 1639
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 1323
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 875
+  },
+  {
+   "step": 15,
+   "type": "luau",
+   "elapsedMs": 720
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 464
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 618
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 339
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 354
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 382
+  },
+  {
+   "step": 21,
+   "type": "wait",
+   "elapsedMs": 2504
+  },
+  {
+   "step": 22,
+   "type": "capture",
+   "elapsedMs": 1905
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 324
+  },
+  {
+   "step": 24,
+   "type": "wait",
+   "elapsedMs": 2500
+  },
+  {
+   "step": 25,
+   "type": "capture",
+   "elapsedMs": 1239
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 298
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 2508
+  },
+  {
+   "step": 28,
+   "type": "capture",
+   "elapsedMs": 1413
+  },
+  {
+   "step": 29,
+   "type": "luau",
+   "elapsedMs": 293
+  },
+  {
+   "step": 30,
+   "type": "wait",
+   "elapsedMs": 2506
+  },
+  {
+   "step": 31,
+   "type": "capture",
+   "elapsedMs": 1151
+  },
+  {
+   "step": 32,
+   "type": "luau",
+   "elapsedMs": 289
+  },
+  {
+   "step": 33,
+   "type": "wait",
+   "elapsedMs": 2511
+  },
+  {
+   "step": 34,
+   "type": "capture",
+   "elapsedMs": 892
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 302
+  },
+  {
+   "step": 36,
+   "type": "wait",
+   "elapsedMs": 2502
+  },
+  {
+   "step": 37,
+   "type": "capture",
+   "elapsedMs": 1352
+  },
+  {
+   "step": 38,
+   "type": "luau",
+   "elapsedMs": 264
+  },
+  {
+   "step": 39,
+   "type": "wait",
+   "elapsedMs": 2514
+  },
+  {
+   "step": 40,
+   "type": "capture",
+   "elapsedMs": 1266
+  },
+  {
+   "step": 41,
+   "type": "luau",
+   "elapsedMs": 284
+  },
+  {
+   "step": 42,
+   "type": "luau",
+   "elapsedMs": 280
+  },
+  {
+   "step": 43,
+   "type": "wait",
+   "elapsedMs": 2501
+  },
+  {
+   "step": 44,
+   "type": "capture",
+   "elapsedMs": 1006
+  },
+  {
+   "step": 45,
+   "type": "luau",
+   "elapsedMs": 780
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 505,
+  "completedSteps": 46,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 110,
+  "capturedFrames": 8,
+  "abortedEarly": true
+ },
+ "video": {
+  "status": "START_FAILED",
+  "error": "STUDIO_FALLBACK_PROCESS_UNVERIFIED"
+ },
+ "abortDiagnostics": {
+  "step": 45,
+  "type": "luau",
+  "elapsedMs": 282,
+  "context": "Client",
+  "lastScreenshot": "port_london_09_rural",
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "TOWN_ECONOMY_CAPTURE_MISSING",
+    "count": 1,
+    "steps": [
+     45
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 459,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}

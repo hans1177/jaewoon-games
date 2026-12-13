@@ -1,41 +1,41 @@
 {
-  "runId": "49109203790",
+  "runId": "49121819003",
   "kind": "port-survey",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": 1,
-  "sourceRevision": "20937859aefadddc76c9ffa44f103134dfc1155a",
+  "sourceRevision": "83817c0fc6f3dd7f6468264f6847e30c115a935c",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-49109203790",
+    "name": "studio-frames-49121819003",
     "retentionDays": 1,
-    "runId": "49109203790"
+    "runId": "49121819003"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "20937859aefadddc76c9ffa44f103134dfc1155a",
+  "mainShaAtArchive": "83817c0fc6f3dd7f6468264f6847e30c115a935c",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
     "plannedSteps": 505,
-    "completedSteps": 4,
+    "completedSteps": 46,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
     "plannedFrames": 110,
-    "capturedFrames": 0,
+    "capturedFrames": 8,
     "abortedEarly": true
   },
   "errors": [
-    "step3:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:1: PORT_SURVEY_PRIORITY_CORE | text"
+    "step45:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:1: TOWN_ECONOMY_CAPTURE_MISSING | text"
   ],
   "compositeErrors": {
     "groups": [
       {
-        "signature": "PORT_SURVEY_PRIORITY_CORE",
+        "signature": "TOWN_ECONOMY_CAPTURE_MISSING",
         "count": 1,
         "steps": [
-          3
+          45
         ],
         "screenshots": [],
         "screenshotFiles": [],
@@ -44,12 +44,12 @@
     ],
     "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 501,
+    "remainingSteps": 459,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "20937859aefadddc76c9ffa44f103134dfc1155a",
+    "sourceRevision": "83817c0fc6f3dd7f6468264f6847e30c115a935c",
     "exactScript": false,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -424,305 +424,321 @@
       "step": 3,
       "type": "luau",
       "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 4,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 5,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
       "type": "luau",
       "name": "port_london_inventory",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
       "type": "luau",
       "name": "port_london_motion",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
       "type": "luau",
       "name": "port_london_job_outfits_1",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 11,
       "type": "luau",
       "name": "port_london_job_outfits_2",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
       "type": "luau",
       "name": "port_london_job_outfits_3",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
       "type": "luau",
       "name": "port_london_job_outfits_4",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 14,
       "type": "luau",
       "name": "port_london_job_outfits_5",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 15,
       "type": "luau",
       "name": "port_london_job_outfits_6",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 16,
       "type": "luau",
       "name": "port_london_job_outfits_7",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 17,
       "type": "luau",
       "name": "port_london_job_outfits_8",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 18,
       "type": "luau",
       "name": "port_london_job_outfits_9",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 19,
       "type": "luau",
       "name": "port_london_job_outfits_10",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 20,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 21,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 22,
       "type": "capture",
       "name": "port_london_01_top",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "PASS",
+      "screenshots": [
+        "port_london_01_top-0.jpg"
+      ]
     },
     {
       "step": 23,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 24,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 25,
       "type": "capture",
       "name": "port_london_02_plaza",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "PASS",
+      "screenshots": [
+        "port_london_02_plaza-0.jpg"
+      ]
     },
     {
       "step": 26,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 27,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 28,
       "type": "capture",
       "name": "port_london_03_street",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "PASS",
+      "screenshots": [
+        "port_london_03_street-0.jpg"
+      ]
     },
     {
       "step": 29,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 30,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 31,
       "type": "capture",
       "name": "port_london_04_dock",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "PASS",
+      "screenshots": [
+        "port_london_04_dock-0.jpg"
+      ]
     },
     {
       "step": 32,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 33,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 34,
       "type": "capture",
       "name": "port_london_05_aerial",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "PASS",
+      "screenshots": [
+        "port_london_05_aerial-0.jpg"
+      ]
     },
     {
       "step": 35,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 36,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 37,
       "type": "capture",
       "name": "port_london_06_backstreet",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "PASS",
+      "screenshots": [
+        "port_london_06_backstreet-0.jpg"
+      ]
     },
     {
       "step": 38,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 39,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 40,
       "type": "capture",
       "name": "port_london_07_wall",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "PASS",
+      "screenshots": [
+        "port_london_07_wall-0.jpg"
+      ]
     },
     {
       "step": 41,
       "type": "luau",
       "name": "port_london_audit",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 42,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 43,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 44,
       "type": "capture",
       "name": "port_london_09_rural",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "PASS",
+      "screenshots": [
+        "port_london_09_rural-0.jpg"
+      ]
     },
     {
       "step": 45,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 46,
@@ -3938,16 +3954,162 @@
       "screenshots": []
     }
   ],
-  "screenshotComparison": [],
+  "screenshotComparison": [
+    {
+      "name": "port_london_01_top-0.jpg",
+      "sha256": "051500126740e58771fc3e2174df82375b27af3c669cdb53e43b2973da64d998",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49121819003"
+    },
+    {
+      "name": "port_london_02_plaza-0.jpg",
+      "sha256": "89838998d461c71612b3da32080fff3a08319c9a347325555df8d75368daa06d",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49121819003"
+    },
+    {
+      "name": "port_london_03_street-0.jpg",
+      "sha256": "799ec80295a113011bb60464ba60663f7e0f59b73bdbb53c2670f2896382c6c2",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49121819003"
+    },
+    {
+      "name": "port_london_04_dock-0.jpg",
+      "sha256": "4de339d0ef355a7d99bdbcc9fd028d5cacb880072530d655955d83b385e5e6ac",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49121819003"
+    },
+    {
+      "name": "port_london_05_aerial-0.jpg",
+      "sha256": "79f04cd8728f14f5cc09b7f43fcb0e61d23cbdbf4a47b7fd799287b2e2b66ac8",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49121819003"
+    },
+    {
+      "name": "port_london_06_backstreet-0.jpg",
+      "sha256": "aceea5cc12cd8c9ee33e5674272a4641172fbcc502299d3df8744101341cc92a",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49121819003"
+    },
+    {
+      "name": "port_london_07_wall-0.jpg",
+      "sha256": "062d15d0b190a25447831dd620b0de40411293eadbe5ba9065408fda6f698a0a",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49121819003"
+    },
+    {
+      "name": "port_london_09_rural-0.jpg",
+      "sha256": "29246849f6eda7091ca8a6d3e15689a93d3b3e03c067410f60cfb6b79a9521ab",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49121819003"
+    }
+  ],
   "screenshotFrameAudit": {
-    "checked": 0,
+    "checked": 8,
     "invalid": 0,
-    "uniqueImages": 0,
+    "uniqueImages": 8,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [],
+    "images": [
+      {
+        "name": "port_london_01_top-0.jpg",
+        "bytes": 81108,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "port_london_02_plaza-0.jpg",
+        "bytes": 202909,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "port_london_03_street-0.jpg",
+        "bytes": 175708,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "port_london_04_dock-0.jpg",
+        "bytes": 162285,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "port_london_05_aerial-0.jpg",
+        "bytes": 161196,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "port_london_06_backstreet-0.jpg",
+        "bytes": 157836,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "port_london_07_wall-0.jpg",
+        "bytes": 178306,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "port_london_09_rural-0.jpg",
+        "bytes": 83347,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      }
+    ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "49109203790"
 }
