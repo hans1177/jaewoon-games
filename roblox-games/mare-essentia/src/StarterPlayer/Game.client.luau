@@ -14448,6 +14448,19 @@ function RENDERERS.explore()
 		H.renderScholarQuiz()
 		return
 	end
+	if scholarPage == "all" or scholarPage == "academy" then
+		for _, study in ipairs(view.civicStudies or {}) do
+			add(function()
+				local summary = string.format("학문 보고 %d/%d · %s", study.complete, study.total, study.detail)
+					.. "\n" .. (study.blocked or "렌즈 검증을 시청의 유리 가공 연구에 보탤 수 있어요.")
+					.. (study.nextCondition and " " .. study.nextCondition or "")
+				return mkRow(content, study.name, summary, {{
+					text = "렌즈 검증", color = COLORS.gold, enabled = study.blocked == nil,
+					onClick = function() call("StudyKnowledgeCard", { technologyStudyId = study.id }) end,
+				}}, 126)
+			end)
+		end
+	end
 	if scholarPage == "all" or scholarPage == "report" then
 	-- [지식 보고 장부] 탐험 통계 대신 현재 실제 학자·보고 기회를 먼저 표시한다.
 	local readyScholars, reportable, metScholars = 0, 0, 0
