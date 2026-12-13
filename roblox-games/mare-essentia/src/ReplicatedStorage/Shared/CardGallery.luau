@@ -389,7 +389,10 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	title.ZIndex = 56
 	title.LayoutOrder = 1
-	local kind = if leader then "지도자" elseif ctx.BC.Specials[id] then "전술" elseif d.hero then "영웅" else "유닛"
+	local kind = if leader then "지도자" elseif ctx.BC.Specials[id] then "전술" else "유닛"
+	local rarity = if not leader and ctx.BC.collectionRarity then ctx.BC.collectionRarity(id) or d.rarity else nil
+	local grade = rarity and ctx.BC.CollectionRarityNames[rarity]
+	if grade then kind = grade .. " · " .. kind end
 	local info = newLabel(right, kind .. (if d.category then " · " .. d.category else "") .. (if leader then string.format("\n보급 +%d", d.provision or 0) else string.format("\n보유 %d장 · 덱 %d장", owned, want[id] or 0)), 14, Color3.fromRGB(235, 220, 185))
 	info.Size = UDim2.new(1, 0, 0, 40)
 	info.TextXAlignment = Enum.TextXAlignment.Left
