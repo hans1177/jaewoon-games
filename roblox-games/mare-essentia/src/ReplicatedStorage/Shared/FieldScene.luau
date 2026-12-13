@@ -776,6 +776,7 @@ local function placeModel(parent, kind, asset, bottom, desired, solid, tintOverr
 			d.Anchored = true
 			d.CanCollide = solid == true
 			d.CanTouch = false
+			if solid == true then d.CanQuery = true end
 			-- [저폴리 자산 권한 보호] RenderFidelity는 실제 게임 클라이언트에서 쓰기 권한이 없다.
 			-- 원경은 승인된 저폴리 모델 자체를 선택하고, 등록 메시의 정밀도·PBR은 그대로 보존한다.
 			-- [무제한 경관 경량화] 전투 오브젝트 타격은 fieldObjects가 직접 판정하므로
@@ -2358,6 +2359,22 @@ function FieldScene.start(opts)
 			local distance = (Vector3.new(pos.X, spawn.Y, pos.Z) - spawn).Magnitude
 			entry.band = if entry.horizon or distance >= 400 then "far" elseif distance >= 120 then "mid" else "near"
 		end
+		-- [건축물 관통 방지] 전장 안쪽의 독립 건축물만 실제 충돌을 사용한다.
+		-- 원경·수면·식생·통로 장식은 기존 비충돌 배치를 유지한다.
+		local assetName = entry[2]:lower()
+		local structural = not entry.horizon and entry.landmark == true and not not (
+			(entry[1] == "Town" and (assetName:find("house", 1, true) or assetName:find("temple", 1, true)
+				or assetName:find("church", 1, true) or assetName:find("tower", 1, true)
+				or assetName:find("mill", 1, true) or assetName:find("wall", 1, true)))
+			or (entry[1] == "Castle" and (assetName:find("wall", 1, true) or assetName:find("tower", 1, true)))
+			or (entry[1] == "Terrain" and (assetName:find("ruins-wall", 1, true)
+				or assetName:find("ruins_wall", 1, true) or assetName:find("bridge-", 1, true)
+				or assetName:find("column", 1, true))))
+		-- 공유 배치 원본은 보존하고 이 장면의 구조물에만 충돌을 지정한다.
+		if structural and entry[6] ~= true then
+			entry = table.clone(entry)
+			entry[6] = true
+		end
 		local m = placeModel(folder, entry[1], entry[2], pos, entry[3], entry[6], entry.tint, entry.band)
 		if not m then return nil end
 		-- [Studio 근·중·원경 확인] 등록 모델이 실제 배치됐을 때만 세며, 지연 로드도 같은 수치에 포함한다.
@@ -2407,7 +2424,7 @@ function FieldScene.start(opts)
 		end
 		-- 독립 건축물과 전용 원경은 전체 바닥의 높낮이를 비교해 평탄한 접지 위치를 선택한다.
 		-- 항구 실루엣의 층별 조립물은 기존 공통 기준 높이를 그대로 유지한다.
-		if entry.briefBackdrop or ((entry.landmark or entry.horizonStandalone) and (entry[1] == "Town" or entry[1] == "Castle")) then
+		if entry.briefBackdrop or structural or ((entry.landmark or entry.horizonStandalone) and (entry[1] == "Town" or entry[1] == "Castle")) then
 			local box, size = m:GetBoundingBox()
 			local extentX = (math.abs(box.RightVector.X) * size.X + math.abs(box.UpVector.X) * size.Y + math.abs(box.LookVector.X) * size.Z) * 0.5
 			local extentZ = (math.abs(box.RightVector.Z) * size.X + math.abs(box.UpVector.Z) * size.Y + math.abs(box.LookVector.Z) * size.Z) * 0.5
@@ -2476,7 +2493,10 @@ function FieldScene.start(opts)
 			m:SetAttribute("FieldObjectHits", 0)
 			table.insert(fieldObjects, { model = m, pos = center.Position,
 				radius = math.clamp(math.max(extent.X, extent.Z) * 0.24, 1.4, 7.5),
-				origin = m:GetPivot(), lastHit = -100 })
+				origin = m:GetPivot(), lastHit = -100,
+				fixed = solid or entry.landmark == true or entry.depth == true
+					or (entry[1] == "Terrain" and (assetName:find("ground", 1, true) ~= nil
+						or assetName:find("cliff", 1, true) ~= nil or assetName:find("field_", 1, true) ~= nil)) })
 		end
 		-- 대표 건축물은 지연 로드돼도 지명 표지판을 놓친 채 끝나지 않게 한다.
 		if entry.title and not folder:GetAttribute("FieldNamedLandmarkTitle") then
@@ -4099,32 +4119,22 @@ function FieldScene.start(opts)
 	-- [탐험 파티 HUD] 기존 선장실 초상 시트 좌표를 그대로 표시하고 체력·기력·마력을 한 카드에 모은다.
 	local heroPanel = Instance.new("Frame")
 	heroPanel.Name = "FieldHeroStatus"
-	heroPanel.Size = UDim2.fromOffset(202, 82)
+	heroPanel.Size = UDim2.fromOffset(212, 91)
 	heroPanel.Position = UDim2.fromOffset(MobileUI.BattleEdge, 8)
-	heroPanel.BackgroundColor3 = Color3.fromRGB(23, 32, 47)
-	heroPanel.BackgroundTransparency = 0.12
+	heroPanel.BackgroundTransparency = 1
 	heroPanel.BorderSizePixel = 0
 	heroPanel.Parent = gui
 	-- [모바일 정보창 축소] 전투 수치와 입력은 유지하고 카드 표시만 줄인다.
 	do
 		local scale = Instance.new("UIScale")
-		scale.Scale = if visualMobile then 0.78 else 0.84
+		scale.Scale = if workspace.CurrentCamera.ViewportSize.Y < 500 then 0.76 else 0.82
 		scale.Parent = heroPanel
-	end
-	do -- [Luau 지역변수 한도] 주인공 HUD 테두리 초기화 지역화
-		local heroCorner = Instance.new("UICorner")
-		heroCorner.CornerRadius = UDim.new(0, 10)
-		heroCorner.Parent = heroPanel
-		local heroStroke = Instance.new("UIStroke")
-		heroStroke.Color = Color3.fromRGB(210, 170, 99)
-		heroStroke.Thickness = MobileUI.BattleStroke
-		heroStroke.Parent = heroPanel
 	end
 	local heroFace = Instance.new("ImageLabel")
 	heroFace.Name = "FieldHeroPortrait"
-	heroFace.Size = UDim2.fromOffset(44, 56)
-	heroFace.Position = UDim2.fromOffset(7, 10)
-	heroFace.BackgroundColor3 = Color3.fromRGB(56, 66, 75)
+	heroFace.Size = UDim2.fromOffset(56, 80)
+	heroFace.Position = UDim2.fromOffset(7, 8)
+	heroFace.BackgroundTransparency = 1
 	heroFace.BorderSizePixel = 0
 	heroFace.ScaleType = Enum.ScaleType.Crop
 	if type(opts.heroPortrait) == "table" and opts.heroPortrait.id then
@@ -4132,32 +4142,36 @@ function FieldScene.start(opts)
 		heroFace.ImageRectOffset = opts.heroPortrait.offset or Vector2.zero
 		heroFace.ImageRectSize = opts.heroPortrait.size or Vector2.zero
 	end
+	heroFace.Visible = heroFace.Image ~= ""
 	heroFace.Parent = heroPanel
 	do -- [Luau 지역변수 한도] 주인공 초상화 장식 지역화
 		local faceCorner = Instance.new("UICorner")
-		faceCorner.CornerRadius = UDim.new(0, 7)
+		faceCorner.CornerRadius = UDim.new(0, 2)
 		faceCorner.Parent = heroFace
+		local edge = Instance.new("UIStroke")
+		edge.Color, edge.Thickness, edge.Parent = Color3.fromRGB(226, 182, 92), 2, heroFace
 	end
 	local heroName = label(heroPanel, tostring(opts.heroName or player.DisplayName), 14)
 	heroName.Name = "FieldHeroName"
+	heroName.Visible = false
 	heroName.Size = UDim2.fromOffset(136, 20)
 	heroName.Position = UDim2.fromOffset(58, 5)
 	heroName.TextXAlignment = Enum.TextXAlignment.Left
 	heroName.TextTruncate = Enum.TextTruncate.AtEnd
 	hpBack.Parent = heroPanel
 	hpBack.AnchorPoint = Vector2.zero
-	hpBack.Position = UDim2.fromOffset(58, 29)
+	hpBack.Position = UDim2.fromOffset(72, 22)
 	hpBack.Size = UDim2.fromOffset(133, 11)
 	local healthNumber = label(heroPanel, "", 11, Color3.fromRGB(233, 255, 234))
 	healthNumber.Name = "FieldHeroHealthText"
-	healthNumber.Position = UDim2.fromOffset(58, 29)
+	healthNumber.Position = UDim2.fromOffset(72, 22)
 	healthNumber.Size = UDim2.fromOffset(133, 11)
 	healthNumber.ZIndex = 6
 	-- [상태이상 HUD] 초상화 아래에 간결하게 표시해 기존 기력·마력 진행선과 겹치지 않는다.
 	local debuffLabel = label(heroPanel, "", 10, Color3.fromRGB(151, 210, 249))
 	debuffLabel.Name = "FieldHeroDebuff"
-	debuffLabel.Position = UDim2.fromOffset(5, 67)
-	debuffLabel.Size = UDim2.fromOffset(52, 13)
+	debuffLabel.Position = UDim2.fromOffset(72, 75)
+	debuffLabel.Size = UDim2.fromOffset(133, 13)
 	debuffLabel.TextScaled = true
 	debuffLabel.ZIndex = 7
 	local magicUser = opts.heroUsesMana == true
@@ -4166,7 +4180,7 @@ function FieldScene.start(opts)
 		local magicBack = Instance.new("Frame")
 		magicBack.Name = "FieldHeroMana"
 		magicBack.Size = UDim2.fromOffset(133, 7)
-		magicBack.Position = UDim2.fromOffset(58, 66)
+		magicBack.Position = UDim2.fromOffset(72, 62)
 		magicBack.BackgroundColor3 = Color3.fromRGB(34, 40, 65)
 		magicBack.BorderSizePixel = 0
 		magicBack.Parent = heroPanel
@@ -4178,7 +4192,7 @@ function FieldScene.start(opts)
 		magicFill.Parent = magicBack
 		magicAmount = label(heroPanel, "마력 100", 10, Color3.fromRGB(194, 222, 255))
 		magicAmount.Size = UDim2.fromOffset(127, 12)
-		magicAmount.Position = UDim2.fromOffset(58, 68)
+		magicAmount.Position = UDim2.fromOffset(72, 62)
 		magicAmount.TextXAlignment = Enum.TextXAlignment.Right
 		magicAmount.ZIndex = 6
 	end
@@ -6331,28 +6345,29 @@ function FieldScene.start(opts)
 			dialogueFrame.Name = "FieldCompanionDialogue"
 			dialogueFrame.AnchorPoint = Vector2.zero
 			dialogueFrame.Size = UDim2.fromOffset(190, 64)
-			dialogueFrame.BackgroundColor3 = Color3.fromRGB(29, 35, 47)
-			dialogueFrame.BackgroundTransparency = 0.13
+			dialogueFrame.BackgroundColor3 = Color3.fromRGB(250, 241, 222)
+			dialogueFrame.BackgroundTransparency = 0.04
 			dialogueFrame.BorderSizePixel = 0
 			dialogueFrame.Active = false
 			dialogueFrame.ZIndex = 10
 			dialogueFrame.Visible = false
 			dialogueFrame.Parent = gui
 			local rounded = Instance.new("UICorner")
-			rounded.CornerRadius = UDim.new(0, 10)
+			rounded.CornerRadius = UDim.new(0, 14)
 			rounded.Parent = dialogueFrame
 			local border = Instance.new("UIStroke")
-			border.Color = Color3.fromRGB(222, 184, 112)
-			border.Thickness = 1.7
+			border.Color = Color3.fromRGB(150, 110, 60)
+			border.Thickness = 1.5
 			border.Parent = dialogueFrame
-			speakerLabel = label(dialogueFrame, "", 15, Color3.fromRGB(255, 220, 143))
+			speakerLabel = label(dialogueFrame, "", 15, Color3.fromRGB(120, 76, 30))
 			speakerLabel.Name = "FieldCompanionSpeaker"
 			speakerLabel.Position = UDim2.fromOffset(12, 5)
 			speakerLabel.Size = UDim2.new(1, -24, 0, 21)
 			speakerLabel.TextXAlignment = Enum.TextXAlignment.Left
 			speakerLabel.TextTruncate = Enum.TextTruncate.AtEnd
 			speakerLabel.ZIndex = 11
-			speechLabel = label(dialogueFrame, "", if visualMobile then 12 else 15, Color3.fromRGB(252, 245, 223))
+			speechLabel = label(dialogueFrame, "", if visualMobile then 13 else 16, Color3.fromRGB(48, 34, 22))
+			speechLabel.Font = Enum.Font.Gotham
 			speechLabel.Name = "FieldCompanionLine"
 			speechLabel.Position = UDim2.fromOffset(12, 27)
 			speechLabel.Size = UDim2.new(1, -24, 1, -31)
@@ -6363,7 +6378,7 @@ function FieldScene.start(opts)
 			speechLabel.ZIndex = 11
 			pl.companionDialogue = function(id, name, kind, text, isSupport)
 				if dialogueFrame.Visible and dialogueFrame:GetAttribute("FieldSupportLine") and not isSupport then return end
-				local right, bottom = heroPanel.Position.X.Offset, heroPanel.Position.Y.Offset + heroPanel.AbsoluteSize.Y
+				local right, bottom = heroPanel.Position.X.Offset + heroFace.AbsoluteSize.X, heroPanel.Position.Y.Offset + heroPanel.AbsoluteSize.Y
 				local sourceX = heroPanel.Position.X.Offset
 				for _, card in gui:GetChildren() do
 					if card:IsA("GuiObject") and string.sub(card.Name, 1, 15) == "FieldAllyStatus" then
@@ -7008,7 +7023,9 @@ function FieldScene.start(opts)
 						-- [활·권총 공중 연사] 낮은 측면 슬라이드→공중 옆돌기→역방향 발구름→높은 백덤블링.
 						-- 석궁·장총은 견착과 무게를 유지하는 슬라이드·피벗 중심. 실제 사거리·탄환·피해는 불변.
 						local agile = not crossbow and not longGun
-						local rollP = math.clamp((p - 0.08) / 0.75, 0, 1)
+						local shotPhase = math.clamp(0.14 / math.max(swingDur, 0.05), 0.15, 0.65)
+						-- 곡예는 격발 뒤에 실행해 발사 순간의 목표선을 유지한다.
+						local rollP = math.clamp((p - shotPhase) / math.max(0.1, 1 - shotPhase), 0, 1)
 						local roll = rollP * rollP * (3 - 2 * rollP) * math.pi * 2
 						local catch = math.sin(math.clamp((p - 0.64) / 0.36, 0, 1) * math.pi)
 						if slashIdx == 5 then
@@ -7028,7 +7045,7 @@ function FieldScene.start(opts)
 								* CFrame.Angles(-0.17 * kick, side * 0.22 * kick, -side * roll)
 						end
 						-- [원거리 시네마틱 10박] 활·권총은 마지막에 완전 회전 후 목표선으로 복귀, 석궁·장총은 견착 유지.
-						local eased = p * p * (3 - 2 * p)
+						local eased = rollP * rollP * (3 - 2 * rollP)
 						local landing = math.sin(math.clamp((p - 0.62) / 0.38, 0, 1) * math.pi)
 						local yaw = if finale == 1 and not (crossbow or longGun) then -side * eased * math.pi * 2
 							else -side * (0.52 + phase * 0.095 + finale * 0.45) * kick
@@ -7404,7 +7421,7 @@ function FieldScene.start(opts)
 			if swingKind and swingCombo then
 				local p = math.clamp((os.clock() - swingT0) / swingDur, 0, 1)
 				local impulse = math.sin(p * math.pi)
-				local settle = math.sin(math.clamp((p - 0.57) / 0.43, 0, 1) * math.pi)
+				local settle = math.sin(math.clamp((p - 0.57) / 0.43, 0, 1) * math.pi) ^ 2
 				local id = CFrame.identity
 				local family = wpn.family
 				local thrust = family == "spear" or family == "dagger"
@@ -7522,7 +7539,7 @@ function FieldScene.start(opts)
 			-- [R15 원거리 견착] 원본 공용 콤보 뒤에 실제 무기별 팔·가슴·손목 정렬만 보정한다.
 			-- 석궁은 두 손으로 수평 지지, 활은 한 팔로 밀고 한 팔로 당기며, 화기는 개머리판을 견착한다.
 			-- 이동 중에는 어깨를 내려 걷기 모션을 보존한다. 타격·발사 시각·사거리는 기존 전투 함수가 소유한다.
-			if wpn.ranged then
+			if wpn.ranged and (not swingKind or swingKind == "slash" or swingKind == "heavy" or swingKind == "spin") then
 				local hum = ch:FindFirstChildOfClass("Humanoid")
 				local traveling = hum and hum.MoveDirection.Magnitude > 0.08
 				local actionPose = swingKind == "slash" or swingKind == "heavy" or swingKind == "spin"
@@ -7537,7 +7554,7 @@ function FieldScene.start(opts)
 				local id = CFrame.identity
 				local crossbow = wpn.motion == "CROSSBOW"
 				local bow = wpn.family == "bow"
-				local longGun = wpn.motion == "RIFLE"
+				local longGun = wpn.motion == "RIFLE" or wpn.motion == "SHOTGUN"
 				local pistol = wpn.motion == "PISTOL"
 				-- [기본 사격 팔 역전 보정] FM.sample이 이미 원거리 조준 팔을 만든 뒤 같은 어깨에
 				-- 음수 피치를 곱하던 중복 누적이 활/석궁의 팔을 등 뒤로 돌렸다.
@@ -7546,9 +7563,9 @@ function FieldScene.start(opts)
 				if crossbow then
 					local gripBlend = if firing then 1 else (if traveling then 0.38 else 0.68)
 					canon.UpperArmR = (canon.UpperArmR or id):Lerp(
-						CFrame.Angles(-0.79 * poseWeight + 0.16 * recoil - 0.06 * recover, 0.04, 0.10), gripBlend)
+						CFrame.Angles(-1.30 * poseWeight - 0.12 * recoil + 0.06 * recover, 0.04, 0.10), gripBlend)
 					canon.UpperArmL = (canon.UpperArmL or id):Lerp(
-						CFrame.Angles(-0.88 * poseWeight, -0.11, -0.14), gripBlend)
+						CFrame.Angles(-1.36 * poseWeight, -0.11, -0.14), gripBlend)
 					canon.ForearmR = (canon.ForearmR or id):Lerp(
 						CFrame.Angles(-0.44 * poseWeight + 0.18 * recoil, 0, 0), gripBlend)
 					canon.ForearmL = (canon.ForearmL or id):Lerp(
@@ -7562,27 +7579,32 @@ function FieldScene.start(opts)
 					-- 공용 W:BOW_RELEASE 원자와 같은 전방 피치를 사용하되 두 번 회전시키지 않는다.
 					local gripBlend = if firing then 1 else (if traveling then 0.38 else 0.70)
 					canon.UpperArmL = (canon.UpperArmL or id):Lerp(
-						CFrame.Angles(-1.01 * poseWeight + 0.06 * recover, -0.12, -0.20), gripBlend)
+						CFrame.Angles(-1.50 * poseWeight + 0.06 * recover, -0.12, -0.20), gripBlend)
 					canon.ForearmL = (canon.ForearmL or id):Lerp(
 						CFrame.Angles(-0.14 * poseWeight, 0, 0), gripBlend)
 					canon.HandL = (canon.HandL or id):Lerp(CFrame.Angles(-0.12 * poseWeight, 0, 0), gripBlend)
 					canon.UpperArmR = (canon.UpperArmR or id):Lerp(
-						CFrame.Angles(-0.70 * poseWeight - 0.19 * press + 0.22 * recoil, 0.27 * poseWeight, 0.24), gripBlend)
+						CFrame.Angles(-0.92 * poseWeight - 0.28 * press + 0.22 * recoil, 0.35 * poseWeight, 0.33), gripBlend)
 					canon.ForearmR = (canon.ForearmR or id):Lerp(
-						CFrame.Angles(-0.66 * poseWeight - 0.14 * press + 0.33 * recoil + 0.08 * recover, 0.08, 0), gripBlend)
+						CFrame.Angles(-1.22 * poseWeight - 0.40 * press + 0.42 * recoil + 0.08 * recover, 0, 0), gripBlend)
 					canon.HandR = (canon.HandR or id):Lerp(
 						CFrame.Angles(-0.12 * press + 0.26 * recoil + 0.11 * recover, 0.08, 0), gripBlend)
 					canon.Chest = (canon.Chest or id) * CFrame.Angles(0, 0.08 * poseWeight, 0)
 					canon.Head = (canon.Head or id) * CFrame.Angles(-0.04 * poseWeight, -0.07 * poseWeight, 0)
 				elseif longGun then
-					canon.UpperArmL = (canon.UpperArmL or id) * CFrame.Angles(-0.65 * poseWeight, 0, -0.18)
-					canon.UpperArmR = (canon.UpperArmR or id) * CFrame.Angles(-0.69 * poseWeight + 0.21 * recoil - 0.08 * recover, 0, 0.13)
-					canon.ForearmL = (canon.ForearmL or id) * CFrame.Angles(-0.42 * poseWeight + 0.10 * recover, 0, 0)
-					canon.ForearmR = (canon.ForearmR or id) * CFrame.Angles(-0.42 * poseWeight + 0.24 * recoil - 0.11 * recover, 0, 0)
+					local gripBlend = if firing then 1 elseif traveling then 0.38 else 0.70
+					canon.UpperArmL = (canon.UpperArmL or id):Lerp(CFrame.Angles(-1.25 * poseWeight, -0.12, -0.18), gripBlend)
+					canon.UpperArmR = (canon.UpperArmR or id):Lerp(CFrame.Angles(-1.30 * poseWeight - 0.22 * recoil + 0.08 * recover, 0.06, 0.13), gripBlend)
+					canon.ForearmL = (canon.ForearmL or id):Lerp(CFrame.Angles(-0.78 * poseWeight + 0.10 * recover, 0, 0), gripBlend)
+					canon.ForearmR = (canon.ForearmR or id):Lerp(CFrame.Angles(-0.72 * poseWeight - 0.14 * recoil + 0.11 * recover, 0, 0), gripBlend)
+					canon.HandL = (canon.HandL or id):Lerp(CFrame.Angles(-0.08, 0, 0), gripBlend)
+					canon.HandR = (canon.HandR or id):Lerp(CFrame.Angles(0.10 * recoil, 0, 0), gripBlend)
 				elseif pistol or wpn.family == "firearm" then
-					canon.UpperArmR = (canon.UpperArmR or id) * CFrame.Angles(-0.80 * poseWeight + 0.25 * recoil - 0.10 * recover, 0, 0.08)
-					canon.ForearmR = (canon.ForearmR or id) * CFrame.Angles(-0.48 * poseWeight + 0.30 * recoil - 0.13 * recover, 0, 0)
-					canon.UpperArmL = (canon.UpperArmL or id) * CFrame.Angles(-0.21 * poseWeight - 0.11 * recoil + 0.09 * recover, 0, -0.12)
+					local gripBlend = if firing then 1 elseif traveling then 0.38 else 0.70
+					canon.UpperArmR = (canon.UpperArmR or id):Lerp(CFrame.Angles(-1.52 * poseWeight - 0.24 * recoil + 0.10 * recover, 0.03, 0.08), gripBlend)
+					canon.ForearmR = (canon.ForearmR or id):Lerp(CFrame.Angles(-0.18 * poseWeight - 0.12 * recoil + 0.08 * recover, 0, 0), gripBlend)
+					canon.UpperArmL = (canon.UpperArmL or id):Lerp(CFrame.Angles(-0.35 * poseWeight, 0, -0.12), gripBlend)
+					canon.HandR = (canon.HandR or id):Lerp(CFrame.Angles(0.14 * recoil, 0, 0), gripBlend)
 				end
 				canon.Head = (canon.Head or id) * CFrame.Angles(-0.06 * poseWeight + 0.06 * recoil - 0.04 * recover, 0, 0)
 				canon.Chest = (canon.Chest or id) * CFrame.Angles(-0.08 * poseWeight + 0.11 * recoil - 0.07 * recover, 0, 0)
@@ -7606,7 +7628,7 @@ function FieldScene.start(opts)
 				local finish = math.sin(math.clamp((p - 0.29) / 0.54, 0, 1) * math.pi)
 				-- [4·7·10박 강조] 어깨·팔꿈치·발의 지연 반응으로 끊기지 않는 검무/연사 연결.
 				local accent = if slashIdx == 4 then 0.24 elseif slashIdx == 7 then 0.38 elseif slashIdx == 10 then 0.52 else 0
-				if accent > 0 then
+				if accent > 0 and not wpn.ranged then
 					local push = math.sin(math.clamp((p - 0.05) / 0.60, 0, 1) * math.pi)
 					local recover = math.sin(math.clamp((p - 0.43) / 0.55, 0, 1) * math.pi)
 					canon.Chest = (canon.Chest or id) * CFrame.Angles(-accent * 0.54 * push, side * accent * 0.70 * recover, 0)
@@ -7740,7 +7762,10 @@ function FieldScene.start(opts)
 					local plant = math.sin(math.clamp(p / 0.58, 0, 1) * math.pi)
 					local shoulder = math.sin(math.clamp((p - 0.08) / 0.72, 0, 1) * math.pi)
 					local trigger = math.sin(math.clamp((p - 0.26) / 0.55, 0, 1) * math.pi)
-					canon.Spine = (canon.Spine or id) * CFrame.Angles(-0.32 * drop * plant, side * 0.52 * plant, -side * 0.24 * plant)
+					-- 전신 발놀림은 유지하고 견착 이후 손·어깨 보조 파형만 제한한다.
+					shoulder *= 0.20
+					trigger *= 0.35
+					canon.Spine = (canon.Spine or id) * CFrame.Angles(-0.20 * drop * plant, side * 0.12 * plant, -side * 0.12 * plant)
 					canon.Chest = (canon.Chest or id) * CFrame.Angles(-0.21 * shoulder, -side * 0.56 * shoulder, side * 0.26 * shoulder)
 					-- 고개는 허리가 돌아가도 목표 방향을 더 늦게 따라가고, 사격 직후에 회수한다.
 					canon.Head = (canon.Head or id) * CFrame.Angles(0.12 * trigger, side * (0.39 * shoulder - 0.15 * trigger), 0)
@@ -7759,13 +7784,13 @@ function FieldScene.start(opts)
 						canon.ThighL = (canon.ThighL or id) * CFrame.Angles(-0.79 * plant + 0.27 * trigger, 0, -side * 0.18 * plant)
 						canon.ThighR = (canon.ThighR or id) * CFrame.Angles(-0.41 * plant + 0.28 * trigger, 0, side * 0.19 * plant)
 						canon.ShinL = (canon.ShinL or id) * CFrame.Angles(0.82 * plant - 0.34 * trigger, 0, 0)
-						canon.UpperArmL = (canon.UpperArmL or id) * CFrame.Angles(-0.30 * plant + 0.24 * trigger, 0, -side * 0.30 * plant)
+						canon.UpperArmL = (canon.UpperArmL or id) * CFrame.Angles(-0.05 * plant + 0.06 * trigger, 0, -side * 0.04 * plant)
 					end
 					if slashIdx >= 4 then
 						-- [4~10회 연사] 골반과 어깨를 반대로 열고 반대손을 목표선으로 빠르게 복귀.
 						local turn = if slashIdx % 2 == 0 then 1 else -1
 						local finalWeight = if slashIdx == 10 then 1.65 else 1
-						canon.Spine = (canon.Spine or id) * CFrame.Angles(-0.24 * plant, turn * 0.39 * plant, turn * 0.22 * plant)
+						canon.Spine = (canon.Spine or id) * CFrame.Angles(-0.14 * plant, turn * 0.12 * plant, turn * 0.10 * plant)
 						canon.Chest = (canon.Chest or id) * CFrame.Angles(-0.19 * shoulder, -turn * 0.42 * shoulder, -turn * 0.15 * shoulder)
 						canon.ThighR = (canon.ThighR or id) * CFrame.Angles(-0.41 * finalWeight * plant, 0, turn * 0.20 * plant)
 						canon.ShinR = (canon.ShinR or id) * CFrame.Angles(0.46 * finalWeight * plant, 0, 0)
@@ -7812,9 +7837,9 @@ function FieldScene.start(opts)
 				FM.heroFinish(canon, swingKind, wpn.family, (os.clock() - swingT0) / math.max(swingDur, 0.01), slashIdx)
 			end
 			-- [모션 일관성] 관절 배율은 교량과 캐시 이전에 한 번만 적용한다.
-			-- [거대한 회피] 성직자·학자 2.0배, 기타 직업 1.70배. 무기 공격 원래 자세는 1.45배 그대로.
+			-- [거대한 회피] 회피 진폭 유지. 원거리 견착은 이미 목표각이므로 재증폭하지 않는다.
 			FM.scale(canon, if swingKind == "dash" then
-				(if ch:GetAttribute("FieldDodgeStyle") == "clergy" or ch:GetAttribute("FieldDodgeStyle") == "scholar" then 2.0 else 1.70) else 1.45)
+				(if ch:GetAttribute("FieldDodgeStyle") == "clergy" or ch:GetAttribute("FieldDodgeStyle") == "scholar" then 2.0 else 1.70) elseif wpn.ranged then 1 elseif swingCombo then 1.22 else 1.45)
 			-- [관절 교량] 실제 적용한 관절 배율을 맞춰 직전 타의 마지막 프레임에서 다음 타로 자연스럽게 연결한다.
 			if swingKind and swingBridge.from then
 				local weight = math.clamp((os.clock() - swingBridge.at) / swingBridge.duration, 0, 1)
@@ -8375,7 +8400,7 @@ function FieldScene.start(opts)
 		local style = if thrust then "pierce" elseif dagger then "dagger"
 			elseif wpn.family == "axe" then "cleave" elseif wpn.family == "blunt" then "hammer"
 			elseif wpn.family == "fist" then "fist" else "blade"
-		local span = math.min(reach, if thrust then 9 elseif dagger then 6.5 else 12)
+		local span = math.min(reach * (if thrust then 1.10 elseif dagger then 1.16 else 1.28), if thrust then 11 elseif dagger then 8 else 15)
 		local orientation = tilt + arc * (if thrust then 0.12 elseif weighted then 0.19 else 0.25)
 		local base = hrp.CFrame
 		pcall(CommonVFX.Create, "SHAPE_BURST", {
@@ -8384,8 +8409,8 @@ function FieldScene.start(opts)
 			rotation = orientation, hideRing = not weighted, count = if visualMobile then 1 else (if weighted then 4 else 2),
 			distance = if thrust then 1.5 else 2.8,
 			startSize = math.max(0.85, span * (if thrust then 0.14 elseif dagger then 0.22 else 0.32)),
-			endSize = span * (if thrust then 0.82 elseif dagger then 0.96 else 1.30),
-			duration = if dagger then 0.14 elseif weighted then 0.25 else 0.19,
+			endSize = span * (if thrust then 0.95 elseif dagger then 1.10 else 1.48),
+			duration = if dagger then 0.18 elseif weighted then 0.31 else 0.25,
 		})
 		-- [검날 이중 잔흔] PC에서만 회전베기 끝에 얇은 후속 광선을 겹쳐 속도감과 소멸 차이를 준다.
 		if not visualMobile and not weighted and not wpn.ranged and math.abs(arc) > 70 then
@@ -8447,12 +8472,12 @@ function FieldScene.start(opts)
 				else
 					axis = if foot or family == "fist" then Vector3.new(1, 0, 0) else Vector3.new(0, 1, 0)
 				end
-				local width = if weaponPart then (if thrust then 0.25 elseif quick then 0.38 elseif heavy then 0.92 else 0.63)
+				local width = if weaponPart then (if thrust then 0.42 elseif quick then 0.55 elseif heavy then 1.0 else 0.88)
 					elseif foot then 0.28 elseif wpn.ranged then 0.30 elseif quick then 0.38 else 0.53
-				local length = if weaponPart then math.min(4, len or part.Size.Y * 1.5)
+				local length = if weaponPart then math.min(7, len or part.Size.Y * 1.5)
 					else math.max(0.55, (len or part.Size.Y * 1.4) * (if quick then 0.77 elseif heavy then 1.10 else 1))
 				local ok, trail, ctl = pcall(CommonVFX.AttachShortTrail, part, {
-					lifetime = math.min(life, if quick then 0.25 else 0.43),
+					lifetime = math.min(life * 1.3, if quick then 0.29 else 0.45),
 					width = width, axis = axis, length = length, color = color,
 				})
 				if ok and trail and ctl then
@@ -9255,11 +9280,11 @@ function FieldScene.start(opts)
 					style = style, rotation = angle,
 					duration = if family == "dagger" then 0.13 elseif heavy then 0.27 else 0.19,
 					startSize = if sharp then 0.40 else 0.55,
-					endSize = size + (if epic then 1.6 elseif beat == 5 then 0.65 else 0),
+					endSize = size * (if visualMobile then 1.24 else 1.40) + (if epic then 2.6 elseif beat == 5 then 0.95 else 0),
 					startDiameter = if heavy then 1.1 else 0.55,
-					endDiameter = if heavy then (if epic then 7 else 5.2) else 2.2,
+					endDiameter = if heavy then (if epic then 9 else 6.8) else 2.2,
 					hideRing = not heavy, count = if visualMobile then 2 elseif heavy then 6 else 3,
-					distance = if heavy then 3.8 elseif thrust then 1.2 else 2.1,
+					distance = if heavy then 5.0 elseif thrust then 1.7 else 2.9,
 					mist = not visualMobile and heavy and beat >= 7,
 				})
 				-- [4·7·10타 실명중 단면] 무기별 교차 섬광·미세 파편. 기존 VFX 풀만 재사용하며 모바일은 단일 효과 유지.
@@ -10064,7 +10089,7 @@ function FieldScene.start(opts)
 						task.delay(0.14, function()
 							if finished or not hrp.Parent or swingKind ~= "slash" or slashIdx ~= fxBeat
 								or swingBridge.basicAt ~= fxAt or wpn.id ~= fxWeapon then return end
-							if visualMobile and fxBeat < 10 and fxBeat % 2 == 0 then return end
+							if visualMobile and fxBeat < 10 and fxBeat % 2 == 0 then return end -- 실명중 효과는 별도로 유지
 							local bow = wpn.family == "bow"
 							local crossbow = wpn.motion == "CROSSBOW"
 							local rifle = wpn.motion == "RIFLE"
@@ -10155,7 +10180,7 @@ function FieldScene.start(opts)
 						elseif wpn.family == "fist" then { "RightHand", "LeftHand", "RightLowerLeg", "LeftLowerLeg" }
 						else { "RightHand", "RightLowerArm", "LeftHand", "RightLowerLeg" }
 					trailsOn(ch0, strikeTrail, trailColor, if basicBeat == 10 then 0.44
-						elseif wpn.family == "dagger" or wpn.family == "fist" then 0.19 else 0.27,
+						elseif wpn.family == "dagger" or wpn.family == "fist" then 0.23 else 0.34,
 						if basicBeat == 10 then 0.52 else 0.38)
 					-- [4·7박 검무 궤적] 기존 검광 에셋을 교차 각도로 사용. 피해·타격 횟수는 원본 그대로.
 					if basicBeat == 4 or basicBeat == 7 then
@@ -10172,7 +10197,7 @@ function FieldScene.start(opts)
 						task.delay(0.14, function()
 							if finished or not hrp.Parent or swingKind ~= "slash" or slashIdx ~= fxBeat
 								or swingBridge.basicAt ~= fxAt or wpn.id ~= fxWeapon then return end
-							if visualMobile and fxBeat % 2 == 0 then return end
+							if visualMobile and fxBeat % 2 == 0 then return end -- 실명중 효과는 별도로 유지
 							local side = if fxBeat % 2 == 0 then -1 else 1
 							local thrust = fxFamily == "spear" or fxMotion == "RAPIER"
 							local heavy = fxFamily == "axe" or fxFamily == "blunt"
@@ -10245,7 +10270,7 @@ function FieldScene.start(opts)
 						else Color3.fromRGB(205, 224, 255)
 					trailsOn(ch0, if wpn.family == "fist" then { "RightHand", "RightLowerArm", "RightLowerLeg" }
 						elseif wpn.family == "dagger" or wpn.family == "spear" then { "RightHand", "LeftHand", "RightLowerArm" }
-						else { "RightHand", "RightLowerArm" }, firstColor, 0.19, 0.33)
+						else { "RightHand", "RightLowerArm" }, firstColor, 0.27, 0.40)
 					local fxAt, fxWeapon = swingBridge.basicAt, wpn.id
 					task.delay(0.14, function()
 						if finished or not hrp.Parent or swingKind ~= "slash" or slashIdx ~= 1
@@ -10516,14 +10541,15 @@ function FieldScene.start(opts)
 					effect.FillTransparency = 0.82
 					effect.OutlineTransparency = 0.48
 					effect.Parent = obj.model
-					-- 등록 실물 메시 자체를 잠깐 기울였다가 원위치로 돌려 놓는다.
-					if obj.radius <= 5 and number % 2 == 0 then
+					-- 고정 지형·건축·충돌체는 절대로 기울이거나 이동하지 않는다.
+					-- 기존 타격 섬광은 유지하고, 비충돌 소품만 잠깐 움직인다.
+					if not obj.fixed and obj.radius <= 5 and number % 2 == 0 then
 						local tilt = if number % 4 == 0 then -1 else 1
 						obj.model:PivotTo(obj.origin * CFrame.Angles(0, 0, math.rad(tilt * (if moveId == "heavy" then 5 else 2.5))))
 					end
 					task.delay(0.18, function()
 						if effect.Parent then effect:Destroy() end
-						if obj.model.Parent and obj.lastHit == nowHit then obj.model:PivotTo(obj.origin) end
+						if not obj.fixed and obj.model.Parent and obj.lastHit == nowHit then obj.model:PivotTo(obj.origin) end
 					end)
 				end
 			end
@@ -11581,10 +11607,10 @@ function FieldScene.start(opts)
 	staminaBack.Parent = heroPanel
 	staminaBack.AnchorPoint = Vector2.zero
 	staminaBack.Size = UDim2.fromOffset(133, 8)
-	staminaBack.Position = UDim2.fromOffset(58, 48)
+	staminaBack.Position = UDim2.fromOffset(72, 43)
 	local staminaNumber = label(heroPanel, "", 11, Color3.fromRGB(255, 237, 178))
 	staminaNumber.Name = "FieldHeroStaminaText"
-	staminaNumber.Position = UDim2.fromOffset(58, 47)
+	staminaNumber.Position = UDim2.fromOffset(72, 42)
 	staminaNumber.Size = UDim2.fromOffset(133, 11)
 	staminaNumber.ZIndex = 6
 	local combatBtns = {}
@@ -11623,7 +11649,7 @@ function FieldScene.start(opts)
 		if sk == "heal" then
 			local before = pl.hp
 			pl.hp = math.min(pl.maxHp, pl.hp + pl.maxHp * 0.25)
-			say(name .. ": 체력 회복" .. (if supportRole then string.format(" +%d", math.floor(pl.hp - before + 0.5)) else ""))
+			if not supportRole then say(name .. ": 체력 회복" .. (if supportRole then string.format(" +%d", math.floor(pl.hp - before + 0.5)) else "")) end
 			sfx("sfx_card_magic", 0.7, 1)
 			burst(pos, 20, false)
 			auraOn(ch, Color3.fromRGB(110, 230, 140), Color3.fromRGB(230, 255, 230), 1.1)
@@ -11632,7 +11658,7 @@ function FieldScene.start(opts)
 			return pl.hp - before
 		elseif sk == "ward" or sk == "armor" then
 			pl.ward = true
-			say(name .. ": 보호막 (다음 공격 1회 무효)")
+			if not supportRole then say(name .. ": 보호막 (다음 공격 1회 무효)") end
 			sfx("sfx_card_armor", 0.7, 1.1)
 			burst(pos, 26, true)
 			auraOn(ch, Color3.fromRGB(100, 170, 255), Color3.fromRGB(235, 245, 255), 1.4)
@@ -11674,7 +11700,7 @@ function FieldScene.start(opts)
 			if not supportRole and ch == player.Character and hitLanded == 0 then endStreak("헛손질") end
 			trailsOn(ch, { "RightHand", "RightLowerArm", "LeftHand", "LeftLowerArm" }, spellColor,
 				if sk == "snipe" then 0.42 else 0.25, if sk == "snipe" then 0.8 else 0.54)
-			say(name .. (if hitN > 0 then ": 원거리 공격!" else ": 맞힐 적이 없다"))
+			if not supportRole then say(name .. (if hitN > 0 then ": 원거리 공격!" else ": 맞힐 적이 없다")) end
 			if motion == "CROSSBOW" then
 				sfx("sfx_card_volley", 0.42, if sk == "snipe" then 1.21 else 1.46)
 			elseif motion == "BOW" or motion == "LONGBOW" then
@@ -11687,7 +11713,7 @@ function FieldScene.start(opts)
 			return hitLanded
 		elseif sk == "rally" then
 			pl.buffUntil = now + 8
-			say(name .. ": 8초간 공격력 +30%")
+			if not supportRole then say(name .. ": 8초간 공격력 +30%") end
 			sfx("sfx_horn", 0.5, 1.3)
 			burst(pos, 26, true)
 			auraOn(ch, Color3.fromRGB(255, 190, 80), Color3.fromRGB(255, 240, 180), 1.6)
@@ -11697,7 +11723,7 @@ function FieldScene.start(opts)
 			local beforeHp, beforeStamina = pl.hp, pl.stamina
 			pl.stamina = AC.STAMINA_MAX
 			pl.hp = math.min(pl.maxHp, pl.hp + pl.maxHp * 0.1)
-			say(name .. ": 행운! 기력 가득")
+			if not supportRole then say(name .. ": 행운! 기력 가득") end
 			sfx("sfx_coin", 0.7, 1.2)
 			burst(pos, 24, true)
 			pulseAt("UPGRADE_BURST", hp0.CFrame * CFrame.new(0, -2.3, 0), Color3.fromRGB(255, 225, 120), Color3.fromRGB(255, 255, 220), 10, 14)
@@ -11715,7 +11741,7 @@ function FieldScene.start(opts)
 				if not landed and not supportRole and ch == player.Character then endStreak("헛손질") end
 				if landed and supportRole and near.root.Parent then pulseAt("CRITICAL_BURST", near.root.CFrame, Color3.fromRGB(245, 154, 133), Color3.fromRGB(255, 235, 205), 7, if visualMobile then 4 else 8) end
 			elseif not supportRole and ch == player.Character then endStreak("헛손질") end
-			say(name .. (if near then ": 강타!" else ": 맞힐 적이 없다"))
+			if not supportRole then say(name .. (if near then ": 강타!" else ": 맞힐 적이 없다")) end
 			sfx("sfx_card_blade", 0.7, 0.9)
 			burst(pos, 22, true)
 			return if landed then 1 else 0
@@ -11727,7 +11753,7 @@ function FieldScene.start(opts)
 					n += 1
 				end
 			end
-			say(name .. (if n > 0 then ": 적의 움직임을 읽었다!" else ": 주변에 적이 없다"))
+			if not supportRole then say(name .. (if n > 0 then ": 적의 움직임을 읽었다!" else ": 주변에 적이 없다")) end
 			sfx("sfx_card_spell", 0.7, 1)
 			burst(pos, 22, false)
 			if n > 0 and supportRole then pulseAt("SHAPE_BURST", hp0.CFrame, Color3.fromRGB(179, 172, 244), Color3.fromRGB(240, 225, 255), 10, if visualMobile then 4 else 8) end
@@ -13249,31 +13275,21 @@ function FieldScene.start(opts)
 					local row = count - 1
 					local function layout()
 						local top = heroPanel.Position.Y.Offset + heroPanel.AbsoluteSize.Y + MobileUI.Gap
-						local x = heroPanel.Position.X.Offset + (if visualMobile then 5 else 0)
-						status.Position = if visualMobile
-							then UDim2.fromOffset(x + row * (MobileUI.CompanionPortraitWidth + MobileUI.Gap), top)
-							else UDim2.fromOffset(x, top + row * MobileUI.CompanionRow)
+						local x = heroPanel.Position.X.Offset + math.round(7 * heroPanel.AbsoluteSize.X / 212)
+						status.Size = UDim2.fromOffset(heroFace.AbsoluteSize.X, heroFace.AbsoluteSize.Y)
+						status.Position = UDim2.fromOffset(x + row * (heroFace.AbsoluteSize.X + MobileUI.Gap), top)
 					end
 					layout()
 					table.insert(conns, heroPanel:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
 				end
-				status.Size = UDim2.fromOffset(if visualMobile then MobileUI.CompanionPortraitWidth else MobileUI.CompanionCardWidth, MobileUI.CompanionPortraitHeight)
-				status.BackgroundColor3 = Color3.fromRGB(24, 33, 49)
-				status.BackgroundTransparency = 0.12
+				status.BackgroundTransparency = 1
 				status.BorderSizePixel = 0
 				status.Parent = gui
-				ui.rounded = Instance.new("UICorner")
-				ui.rounded.CornerRadius = UDim.new(0, 9)
-				ui.rounded.Parent = status
-				ui.outline = Instance.new("UIStroke")
-				ui.outline.Color = if count == 1 then Color3.fromRGB(105, 200, 223) else Color3.fromRGB(222, 181, 103)
-				ui.outline.Thickness = 1.1
-				ui.outline.Parent = status
-				ui.face = Instance.new(if visualMobile then "ImageButton" else "ImageLabel")
+				ui.face = Instance.new("ImageButton")
 				ui.face.Name = "FieldAllyPortrait"
-				ui.face.Size = UDim2.fromOffset(MobileUI.CompanionPortraitWidth, MobileUI.CompanionPortraitHeight)
+				ui.face.Size = UDim2.fromScale(1, 1)
 				ui.face.Position = UDim2.fromOffset(0, 0)
-				ui.face.BackgroundColor3 = Color3.fromRGB(56, 70, 82)
+				ui.face.BackgroundTransparency = 1
 				ui.face.BorderSizePixel = 0
 				ui.face.ScaleType = Enum.ScaleType.Crop
 				ui.portrait = opts.allyPortraits and opts.allyPortraits[member.id]
@@ -13282,9 +13298,12 @@ function FieldScene.start(opts)
 					ui.face.ImageRectOffset = ui.portrait.offset or Vector2.zero
 					ui.face.ImageRectSize = ui.portrait.size or Vector2.zero
 				end
+				ui.face.Visible = ui.face.Image ~= ""
 				ui.face.Parent = status
+				ui.outline = Instance.new("UIStroke")
+				ui.outline.Color, ui.outline.Thickness, ui.outline.Parent = Color3.fromRGB(226, 182, 92), 2, ui.face
 				if ui.face:IsA("ImageButton") then
-					ui.face.AutoButtonColor = false
+					ui.face.AutoButtonColor, ui.face.Selectable = false, false
 					ui.face.Activated:Connect(function()
 						if pl.companionDialogue and not finished and not status:GetAttribute("FieldSupportVisualActive") then
 							local ready = status:GetAttribute("SupportReady") == true
@@ -13297,14 +13316,14 @@ function FieldScene.start(opts)
 					end)
 				end
 				ui.faceRounded = Instance.new("UICorner")
-				ui.faceRounded.CornerRadius = UDim.new(0, 7)
+				ui.faceRounded.CornerRadius = UDim.new(0, 2)
 				ui.faceRounded.Parent = ui.face
 				ui.pulse = Instance.new("UIScale")
 				ui.pulse.Name = "FieldSupportPortraitPulse"
 				ui.pulse.Parent = ui.face
 				ui.nameText = label(status, member.name, if visualMobile then 12 else 13)
 				ui.nameText.Name = "FieldAllyName"
-				ui.nameText.Visible = not visualMobile
+				ui.nameText.Visible = false
 				ui.nameText.Position = UDim2.fromOffset(MobileUI.CompanionPortraitWidth + MobileUI.Gap, 4)
 				ui.nameText.Size = UDim2.new(1, -MobileUI.CompanionPortraitWidth - MobileUI.Gap * 2, 0, 18)
 				ui.nameText.TextXAlignment = Enum.TextXAlignment.Left
@@ -13312,7 +13331,7 @@ function FieldScene.start(opts)
 				ui.role = if type(member.role) == "string" and member.role ~= "" then member.role else "동료"
 				ui.statusText = label(status, ui.role .. " · 자동 지원", if visualMobile then 10 else 11, Color3.fromRGB(168, 210, 190))
 				ui.statusText.Name = "FieldAllyPartyRole"
-				ui.statusText.Visible = not visualMobile
+				ui.statusText.Visible = false
 				ui.statusText.Position = UDim2.fromOffset(MobileUI.CompanionPortraitWidth + MobileUI.Gap, 23)
 				ui.statusText.Size = UDim2.new(1, -MobileUI.CompanionPortraitWidth - MobileUI.Gap * 2, 0, 18)
 				ui.statusText.TextSize = if visualMobile then 11 else 12

@@ -2327,6 +2327,7 @@ const residentRepairHolds = new Map();
 // SVG·파츠·시트·미리보기로 등록하지 않으며 검수 증빙/원본 해시가 다르면 업로드 전에 중단한다.
 const cardApprovalDocument = modelsOnly ? {} : JSON.parse(await fs.readFile(ROOT + '/assets/APPROVED_IMAGES.json', 'utf8'));
 const modelOriginals = cardApprovalDocument.modelOriginals || {};
+const transparentKnowledge = cardApprovalDocument.transparentKnowledgeReplacements || {};
 if (typeof modelOriginals !== 'object' || Array.isArray(modelOriginals)) throw new Error('MODEL_ORIGINAL_REVIEW_MAP_INVALID');
 if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries(modelOriginals)) {
   const match = /^CardArt\/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9]))$/.exec(id);
@@ -2623,6 +2624,8 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     const ext = compressedGlb ? '.glb' : path.extname(f).toLowerCase();
     const name = compressedGlb ? path.basename(f, '.glb.gz') : path.basename(f, ext);
     const sourceFileName = compressedGlb ? f.slice(0, -3) : f;
+    // Leave the old JPEG in the repository; plan only the reviewed replacement for opted-in knowledge IDs.
+    if (kind === 'CardArt' && transparentKnowledge['CardArt/' + name] && ext !== '.png') continue;
     const ownerApprovedMonsterHashes = {
       "boss_g42.glb": "475c752998ed6b5ee82a7875b2bd69c4f60192d0209ffc44269087be0a62c25f",
       "boss_g16.glb": "d98ba40a4ecb94e3576c68fc21c6d61faf2a209d5b4a121fe2253d820baf83e7",
@@ -2640,6 +2643,8 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     if (image ? !['.png', '.jpg', '.jpeg'].includes(ext) : ext !== '.glb' && ext !== '.fbx') continue;
     // [원본 증빙] Cargo와 Naval 모델은 파일별 라이선스·해시 증빙을 등록 파이프라인에서 확인한다.
     const ownerFieldDerivatives = {
+      "field_rouen_cathedral.glb": {"digest":"e088ea684e5d4180e501c238dd93d42837335a033ed0135b3b46ba2fd7986897","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_seville_cathedral.glb","digest":"73bdfe9fcf2c0d840ec34d2bdb6b297efcc53f27daae6072ec5e9d1e9e5d5b3c","blob":"c30c4c9e27c594c508599b6af4abab132b362b6c","license":"PROJECT_ORIGINAL_ART"}]},
+      "field_dunkirk_flats.glb": {"digest":"f6bf2044f3d3d66b769605e142ecbd040759314806b5efb964831d7dc7766ab3","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_amsterdam_flats.glb","digest":"5555613eeb1b84e3b5db5c03e9ec6787ed748ea53af75266412aa41aa7a2d635","blob":"090f96e459d3989017fa5ab480d4e2da4f99e7f8","license":"PROJECT_ORIGINAL_ART"}]},
       "field_gdansk_harbor.glb": {"digest":"d24338f679d4144d3d82bf3a992583815ce5444220727bcd65dd962b1aec77b9","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_amsterdam_herring_quay.glb","digest":"bec125a7ab2c0f5dc923307c25bcf1b4db7bfa58438056c9c6a1ddc19280460d","blob":"06e1da35f5bc2c8f4f594fc17e73b0477ee7ace6","license":"PROJECT_ORIGINAL_ART"}]},
       "field_norman_orchards.glb": {"digest":"1a1ba9b04323c825d9b47efc0f81638436aee508025f8e03e5f1f0fad1a9596d","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_stockholm_woods.glb","digest":"37b24e3298b622b4d8d46d3e095823dbfb18ea15e6cbf378f11960c8fa77772b","blob":"3de18a9610743da47588b48263f6165a90e3d12e","license":"PROJECT_ORIGINAL_ART"},{"path":"roblox-games/mare-essentia/assets/terrain/veg_orchard_apple.glb","digest":"f0bb5c2db8072a206fa3a249d1fc721a40fd30d7cb65be8d3033736899c522f2","blob":"b9ef43cceb91c896a24bfeacd75725d586ec7d02","license":"CC0-1.0"}]},
       "field_rouen_coast.glb": {"digest":"6b25c187468ca83ee0e4f33a14f312dc80992b397f2cbeda7f51d9f6f3c761a6","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_london_chalk.glb","digest":"70eab22c79ce1d6ab45f110401d2c52151f3b449b1e5167e7199158285a8e296","blob":"356eae66368c66f3e170b44fe31de3b551904048","license":"PROJECT_ORIGINAL_ART"}]},
@@ -3629,6 +3634,32 @@ async function registerPlannedItem(item) {
       previousTypeAssets.set(id, {...old});
       delete registry.assets[id];
       console.log('GOODS_APPROVED_SOURCE_CHANGED_REUPLOAD', id);
+    }
+  }
+  // Reviewed transparent encyclopedia originals only. On upload/permission failure restore the prior registry row.
+  const transparentReview = item.kind === 'CardArt' && transparentKnowledge[id];
+  if (transparentReview) {
+    if (!/^(?:geo_pirate_waters|relic_ship_log|nav_portolan|zoo_surinam_insects|ast_halley_prediction|phy_lens_grinding|bot_systema_naturae|che_air_pump|phy_safety_valve|bot_herbarium|relic_lostchart)$/.test(item.name)
+      || item.ext !== '.png' || originalBytes.length < 33
+      || !originalBytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
+      || originalBytes.toString('ascii',12,16) !== 'IHDR' || originalBytes[24] !== 8 || originalBytes[25] !== 6
+      || originalBytes.readUInt32BE(16) * 10 !== originalBytes.readUInt32BE(20) * 7
+      || transparentReview.sourceSha256 !== sourceSha256 || approvedImages[id] !== sourceSha256
+      || transparentReview.reviewer !== 'VIBE_AGENT_VISUAL_REVIEW') {
+      failures.push(id + ': TRANSPARENT_KNOWLEDGE_REVIEW_INVALID');
+      return;
+    }
+    const old = registry.assets[id];
+    if (old?.assetId && old.sourceSha256 !== sourceSha256) {
+      if (old.assetType !== 'Image' || old.usePermissionGranted !== true
+        || String(old.assetId) !== String(transparentReview.replacesAssetId)
+        || !old.sourceSha256 || old.sourceSha256 !== transparentReview.replacesSha256) {
+        failures.push(id + ': TRANSPARENT_KNOWLEDGE_PREVIOUS_ID_MISMATCH');
+        return;
+      }
+      previousTypeAssets.set(id, {...old});
+      delete registry.assets[id];
+      console.log('APPROVED_TRANSPARENT_KNOWLEDGE_REUPLOAD', id);
     }
   }
   // [카드 원화 해시] 카드 ID는 그대로 유지하며, 승인받은 지역 원화만 교체한다. 미승인 이미지는 기존 등록 ID를 보존한다.

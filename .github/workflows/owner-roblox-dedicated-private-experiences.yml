@@ -63,8 +63,70 @@ jobs:
           test "$(sha256sum roblox-games/mare-essentia/assets/animals/horse.fbx | cut -d' ' -f1)" = '6db270ddc7591e9a013f96eab445031381fa6d5d68d2feba567f964e0fe68d90'
           test "$(sha256sum roblox-games/mare-essentia/assets/animals/chicken.fbx | cut -d' ' -f1)" = 'e5d51fa328f466fc74290c3fa51d769c9b254d771a4b066dd7947bae899a7794'
       - if: github.event_name == 'pull_request'
-        # [강제 종료 진단] 동일 node:test 전체 시험을 직접 실행해 시작 기록을 즉시 출력한다.
-        run: node qa/company-roblox-dedicated-experience.test.mjs
+        name: Run impact-scoped contract
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          T=qa/company-roblox-dedicated-experience.test.mjs
+          # 정확한 등록 병합 구간만 수정한 PR은 기존 관련 검사만 실행한다.
+          # 공용 게시기·보안·불명 변경은 전체 검사. 정확한 검사 선택 단계 변경만 별도 허용.
+          mode="$(python3 - <<'PY'
+          import os, subprocess, sys
+          def git(*args):
+              return subprocess.check_output(['git', *args], text=True)
+          def outside(text, start, end):
+              if text.count(start)!=1 or text.count(end)!=1:
+                  raise ValueError('ambiguous boundary')
+              a=text.index(start)+len(start)
+              b=text.index(end,a)
+              return text[:a]+text[b:]
+          try:
+              head=os.environ['PR_HEAD']
+              # 이벤트의 base SHA는 대기 중 갱신되기 전 값일 수 있다.
+              # Actions가 체크아웃한 합성 병합의 실제 첫 부모와 비교한다.
+              if git('rev-parse','HEAD').strip()!=os.environ['GITHUB_SHA'] or git('rev-parse','HEAD^2').strip()!=head:
+                  raise ValueError('unverified merge')
+              base=git('rev-parse','HEAD^1').strip()
+              if base==head:
+                  raise ValueError('invalid merge parents')
+              assets='.github/workflows/owner-mare-essentia-assets.yml'
+              test='qa/company-roblox-dedicated-experience.test.mjs'
+              rows=git('diff','--no-renames','--name-status',base,'HEAD','--').splitlines()
+              workflow='.github/workflows/owner-roblox-dedicated-private-experiences.yml'
+              allowed={'M\t'+assets,'M\t'+test,'M\t'+workflow}
+              if not rows or not set(rows)<=allowed or 'M\t'+assets not in rows:
+                  raise ValueError('other changes')
+              # 범위 선택 단계 자체의 교체만 허용한다. 게시 대상·권한·원본 검사·나머지 단계는 바이트 단위로 보존한다.
+              if 'M\t'+workflow in rows:
+                  start='      - if: github.event_name == '+"'pull_request'"+'\n'
+                  end='      - name: Select exact owner publication targets\n'
+                  def without_contract_step(text):
+                      right=text.index(end)
+                      left=text.rindex(start,0,right)
+                      return text[:left]+text[right:]
+                  if without_contract_step(git('show',base+':'+workflow))!=without_contract_step(git('show','HEAD:'+workflow)):
+                      raise ValueError('publisher outside exact contract step')
+              bounds=[
+                  (assets,"raise SystemExit('CARD_DROPBOX_PR_CHECKS_PENDING')\n","          print('CARD_DROPBOX_PR_CHECKS_VERIFIED',head)"),
+                  (test,"// Dropbox 후보의 수동 QA도 실제 동일 SHA의 GitHub Actions 검사로 검증한다.\n","test('Mare Dropbox UI replacement")
+              ]
+              for file,start,end in bounds:
+                  if outside(git('show',base+':'+file),start,end)!=outside(git('show','HEAD:'+file),start,end):
+                      raise ValueError('outside exact registration gate')
+              print('registration')
+          except (KeyError,ValueError,subprocess.CalledProcessError) as exc:
+              print(f'ROBLOX_CONTRACT_FULL_REASON={exc}', file=sys.stderr)
+              print('full')
+          PY
+          )"
+          echo "ROBLOX_CONTRACT_SCOPE=$mode"
+          if [[ "$mode" == registration ]]; then
+            node --test --test-name-pattern='^(Mare Dropbox candidate|Mare Dropbox UI replacement|Mare Essentia 1980 publish and asset workflows)' "$T"
+          else
+            node --test --test-reporter=dot "$T"
+          fi
       - name: Select exact owner publication targets
         id: targets
         env:

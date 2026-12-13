@@ -112,8 +112,8 @@ test('스튜디오 실제 로딩 대기에서 서버·클라이언트 원인 증
   assert.match(studioStep(capture,'MARE_TITLE_NOT_READY_AFTER_50S').code,/FindFirstChild\('TitlePanel'\)/);
   const titleSteps = ['title01','titleNationNext','title02','titleOriginNext','title03'].map(label=>studioLabel(capture,label));
   assert.deepEqual(titleSteps.map(row=>capture.indexOf(row)),[6,9,11,14,16]);
-  const labels=['프랑스','다음 · 집안 선택','상인 집안','다음 · 출항 확인','출항하기'];
-  const headings=['① 출발할 나라','① 출발할 나라','② 집안 선택','② 집안 선택','③ 출항 확인'];
+  const labels=['출발 나라 변경','프랑스','상인 집안','다음 · 출항 확인','출항하기'];
+  const headings=['집안 선택','출발할 나라','집안 선택','집안 선택','출항 확인'];
   for (let n=0;n<titleSteps.length;n++){
     const row=titleSteps[n]; assert.equal(row.type,'click_from_luau');
     assert.ok(row.code.includes('local caption="'+labels[n]+'"'));
@@ -122,9 +122,11 @@ test('스튜디오 실제 로딩 대기에서 서버·클라이언트 원인 증
     assert.ok(row.code.includes('TitlePanel')&&row.code.includes('TitleFirstVoyageStep'));
     assert.doesNotMatch(row.code,/if sc>bs|local pref=/);
   }
-  assert.ok(titleSteps[0].code.includes('TitleNationGrid'));
+  assert.ok(titleSteps[0].code.includes('candidate.Text==caption'));
+  assert.ok(titleSteps[1].code.includes('TitleNationGrid'));
   assert.ok(titleSteps[2].code.includes('OriginChoice_merchant'));
-  for(const n of [1,3,4]) assert.ok(titleSteps[n].code.includes('TitlePrimaryAction')&&titleSteps[n].code.includes('candidate.Text==caption')&&titleSteps[n].code.includes('QA_TITLE_NATION_NOT_SELECTED'));
+  assert.ok(titleSteps[2].code.includes('QA_TITLE_NATION_NOT_SELECTED'));
+  for(const n of [3,4]) assert.ok(titleSteps[n].code.includes('TitlePrimaryAction')&&titleSteps[n].code.includes('candidate.Text==caption')&&titleSteps[n].code.includes('QA_TITLE_NATION_NOT_SELECTED'));
   // [모바일 기능판] 실제 본문과 도크·레일의 겹침 및 모든 탭 접근을 검사한다.
   assert.match(studioStep(capture,'MENU_RAIL_BODY_OVERLAP').code,/MENU_RAIL_BODY_OVERLAP/);
   assert.match(studioStep(capture,'MENU_RAIL_BODY_OVERLAP').code,/MENU_RAIL_BODY_OVERLAP/);
@@ -495,8 +497,9 @@ test('탐험 고정 공격과 우측 반원형 버튼은 실제 터치와 무기
   assert.ok(field.includes('comboLabel.Font = Enum.Font.Bangers'));
   assert.ok(field.includes('UDim2.fromScale(0.5, centerY - 0.045)'));
   assert.doesNotMatch(field,/FieldStreakRecord|FieldStreakTimer/);
-  assert.ok(field.includes('status.Size = UDim2.fromOffset(if visualMobile then MobileUI.CompanionPortraitWidth else MobileUI.CompanionCardWidth, MobileUI.CompanionPortraitHeight)'));
-  assert.ok(field.includes('then UDim2.fromOffset(x + row * (MobileUI.CompanionPortraitWidth + MobileUI.Gap), top)'));
+  assert.ok(field.includes('status.Size = UDim2.fromOffset(heroFace.AbsoluteSize.X, heroFace.AbsoluteSize.Y)'));
+  assert.ok(field.includes('heroFace.BackgroundTransparency = 1'));
+  assert.ok(field.includes('status.Position = UDim2.fromOffset(x + row * (heroFace.AbsoluteSize.X + MobileUI.Gap), top)'));
   const press=field.split('local function bindPress')[1].split('bindPress(attackBtn')[0];
   assert.ok(press.includes('b.InputBegan:Connect(function(input)'));
   assert.match(press,/if input\.UserInputType == Enum\.UserInputType\.Touch then\s+go\(\)/);
@@ -2400,12 +2403,12 @@ test('실물 재단복 9종은 실제 GLB 메시와 무료 원본·문화권 R15
   // [실물 스크린샷 회귀] 얼굴·치마·허리띠·중첩 상의가 다시 원통/흰 갑옷으로 돌아가지 않도록 고정.
   assert.doesNotMatch(pose,/MareFaceSurface/);
   assert.match(pose,/scalp\.Name = "HairScalp"/);
-  // [모자 원본 교체] 헤어는 예비 장식을 숨기고, 깃털모자는 기존 윗면만 남겨 정수리 구멍을 막는다.
+  // [모자 원본 교체] 등록 깃털모자에는 닫힌 상부 메시가 있어 예비 원통을 함께 드러내지 않는다.
   assert.match(pose,/if piece:IsA\("BasePart"\) and piece\.Name == "Hat" then/, '깃털모자 원형만 교체');
-  assert.match(pose,/piece\.Transparency = if piece:GetAttribute\("NpcHatCrown"\) == true then 0 else 1/, '모자 정수리 보존');
+  assert.match(pose,/local registeredCover = crownVisible or regionalVisible or featherVisible/, '실물 모자 상부를 그대로 사용');
   assert.match(pose,/hairOffsetY = math\.max\(hairOffsetY, 0\.30 \+ ext\.Y \* 0\.5 \/ target\.Size\.Y\)/, "머리띠 아래 경계가 이마 위에 위치");
   assert.match(pose,/local featherHat = model:FindFirstChild\("R15Asset_acc_feather_hat_Head"\)/);
-  assert.match(pose,/if featherVisible then\s+piece\.Transparency = if piece:GetAttribute\("NpcHatCrown"\) == true then 0 else 1\s+else\s+piece\.Transparency = 0/, "실물 모자가 숨겨지거나 교체되면 기존 모자 복원");
+  assert.match(pose,/piece\.Transparency = if registeredCover or suppressHeadwear then 1 else 0/, "실물 모자와 예비 모자를 겹치지 않고 실물이 안 보일 때 허용된 예비 모자만 복원");
   for (const height of [0.1, 0.2, 0.4, 0.8]) {
     const center = Math.max(0.14, 0.30 + height * 0.5);
     assert.ok(center - height * 0.5 >= 0.30 - 1e-9);
@@ -4186,7 +4189,7 @@ test('주민 장신구의 원본 색과 금속 가죽 깃털을 보존하고 확
 test('주민 계절 외투와 개별 비옷은 현재 착용 목록을 기준으로 교체한다',()=>{
   const pose=read('ReplicatedStorage/Shared/Pose.luau');
   const from=pose.indexOf('-- [계절·날씨 상의 정리]');
-  const to=pose.indexOf('-- [한 주민 한 장신구]',from);
+  const to=pose.indexOf('-- 같은 장착 부위에서만',from);
   assert.ok(from>=0 && to>from,'기존 상의 교체 책임 구간');
   const cleanup=pose.slice(from,to);
   assert.ok(cleanup.includes('for _, spec in specs do'),'날씨·겨울 선택이 끝난 현재 specs만 사용');
@@ -4288,12 +4291,12 @@ test('R15 모발 장착은 길이 있는 헤어를 두상 높이에 억지로 �
   assert.ok(pose.includes('R15Asset_male_ranger_head_hood_Head') && pose.includes('R15Asset_female_ranger_head_hood_Head'), '원본 등록 두건 메시만 확인');
   assert.ok(pose.includes('mesh.LocalTransparencyModifier < 0.95'), '두건이 로드되지 않았거나 숨겨졌을 때 예비 머리를 유지');
   assert.ok(pose.includes('and not string.find(worn.Name, "hair_beard", 1, true)'), '수염 머리카락과 분리 보존');
-  // [모자 정수리] 실물 깃털모자가 기존 머리 보조를 모두 지우면서 뚫린 윗면을 드러내지 않도록 한다.
-  assert.ok(pose.includes('crown:SetAttribute("NpcHatCrown", true)'));
-  assert.ok(pose.includes('piece:GetAttribute("NpcHatCrown") == true'));
+  // [모자 정수리] 실제 가시 깃털모자가 있으면 그 메시가 정수리를 덮고 인조 보조 두피는 겹치지 않는다.
+  assert.match(pose,/if registeredCover or backupCover then[\s\S]{0,480}?piece\.Name == "HairScalp"[\s\S]{0,170}?piece\.Transparency = 1/);
+  assert.doesNotMatch(pose,/piece:GetAttribute\("NpcHatCrown"\)/, '예비 원통이 실물 깃털모자 위로 나오지 않는다');
   assert.ok(pose.includes('local featherHat = model:FindFirstChild("R15Asset_acc_feather_hat_Head")'), '실제 깃털모자 슬롯으로 판정');
   const accessoryCleanup=pose.slice(pose.indexOf('local selectedSlot = "R15Asset_"'),pose.indexOf('if npcOutfit and UserInputService.TouchEnabled and detailLimit == 3 then',pose.indexOf('local selectedSlot = "R15Asset_"')));
-  assert.ok(accessoryCleanup.includes('mesh.Transparency < 0.95') && accessoryCleanup.includes('mesh.LocalTransparencyModifier < 0.95'));
+  assert.ok(accessoryCleanup.includes('residentWearableReady(model:FindFirstChild(selectedSlot))') && accessoryCleanup.includes('bone == candidate[2]'));
   assert.ok(accessoryCleanup.indexOf('if selectedVisible then') < accessoryCleanup.indexOf('worn:Destroy()'));
   assert.match(pose,/if npcOutfit then\s+local wanted = nil\s+for _, spec in specs do/);
   assert.match(pose,/if featherHat then\s+for _, mesh in featherHat:GetDescendants\(\) do\s+if mesh:IsA\("BasePart"\) and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then\s+featherVisible = true/, '실물 모자의 가시성 확인 후 중첩을 정리');
@@ -5657,7 +5660,10 @@ test('메뉴 글꼴과 실제 화물 막대 및 화면 비율별 탭 폭을 검�
       assert.ok(start>=offset && end<=offset+viewport);
     }
   }
-  assert.match(source,/H\.menuCargoFill\.Size = UDim2\.fromScale\(cargoRatio, 1\)/);
+  assert.match(source,/H\.menuCargoCount\.Text = string\.format\("%d\/%d", ship\.cargoUsed, ship\.cargoCapacity\)/);
+  assert.match(source,/H\.menuCoinsCount\.Text = H\.commas\(p\.coins\)/);
+  assert.match(source,/H\.menuStatusLabel\.BackgroundTransparency = 1/);
+  assert.doesNotMatch(source,/MenuCargoTrack/);
   assert.doesNotMatch(source,/보급 %d개 · 석탄 %d개 · 해금된 항로 확인/);
 });
 
@@ -6579,7 +6585,41 @@ test('마레 반입 및 장부 경량화는 정확한 파일 집합만 허용한
     const source=readText(runner),flow=readText('.github/workflows/devloop-gates.yml');
     assert.match(source,/python3 "\$ROOT\/tools\/devloop\/asset_check\.py"/);
     assert.match(source,/if \[\[ "\$qa_scope" != scene \]\]; then\n[ \t]*echo "== 런던 GLB 등록 검사 회귀 =="/);
-    assert.match(source,/if \[\[ "\$qa_scope" == scene \]\]; then\n  echo "MARE_QA_DEFERRED=UNCHANGED_ASSET_COLOR/);
+    const colorStep=source.split('echo "== 256색 자산 금지 =="\n')[1].split('\necho "== 타입 검사 =="')[0];
+    const root=path.join(temp,'roblox-games/mare-essentia');
+    fs.mkdirSync(root,{recursive:true});
+    const git=(...args)=>{
+      const result=spawnSync('git',args,{cwd:temp,encoding:'utf8'});
+      assert.equal(result.status,0,result.stderr);
+      return result.stdout.trim();
+    };
+    git('init','-q','-b','main');
+    git('config','user.name','QA');
+    git('config','user.email','qa@example.test');
+    git('commit','-qm','base','--allow-empty');
+    const base=git('rev-parse','HEAD');
+    for(const [changed,deferred] of [
+      ['tools/devloop/register_asset.py',true],
+      ['roblox-games/mare-essentia/assets/cardart/new.PNG',false],
+      ['roblox-games/mare-essentia/assets-registered.json',false],
+      ['tools/devloop/asset_color_check.py',false],
+    ]){
+      git('checkout','-q','--detach',base);
+      const file=path.join(temp,changed);
+      fs.mkdirSync(path.dirname(file),{recursive:true});
+      fs.writeFileSync(file,'changed\n');
+      git('add',changed);
+      git('commit','-qm','candidate');
+      const candidate=git('rev-parse','HEAD');
+      git('checkout','-q','--detach',base);
+      git('merge','-q','--no-ff','--no-edit',candidate);
+      const result=spawnSync('bash',['-c','python3() { [[ "$1" == -c ]] || echo COLOR_CHECK_EXECUTED; }\n'+colorStep],{cwd:temp,encoding:'utf8',env:{
+        ...process.env,ROOT:root,GITHUB_EVENT_NAME:'pull_request',GITHUB_SHA:git('rev-parse','HEAD'),
+      }});
+      assert.equal(result.status,0,result.stderr);
+      assert.equal(result.stdout.includes('MARE_QA_DEFERRED=UNCHANGED_ASSET_COLOR'),deferred,changed);
+      assert.equal(result.stdout.includes('COLOR_CHECK_EXECUTED'),!deferred,changed);
+    }
     assert.match(flow,/MARE_RESIDENT_GENERATION_DEFERRED=UNCHANGED_ORIGINAL_AND_PRODUCER/);
     assert.ok(flow.includes('== "$PR_BASE"')&&flow.includes('== "$PUSH_BEFORE"')&&flow.includes('git diff --no-renames --name-status'));
   }finally{fs.rmSync(temp,{recursive:true,force:true});}
