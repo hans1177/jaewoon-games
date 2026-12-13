@@ -199,6 +199,13 @@ return function(D, S)
 			}
 		end
 		view.goods = {}
+		view.worldExpo = if S.Econ and S.Econ.worldExpo then S.Econ.worldExpo(state, port.id) else nil
+		local shownAtExpo = {}
+		if view.worldExpo and view.worldExpo.state == "open" and view.worldExpo.atHost then
+			for _, lot in ipairs(view.worldExpo.offers) do
+				if lot.arrived and lot.supply > 0 then shownAtExpo[lot.id] = lot.origin end
+			end
+		end
 		-- [교역품 분류] 원본 자원 계열과 기존 가공 레시피를 사용한다.
 		local kindNames = {
 			food = "식량", drink = "음료", textile = "직물·섬유", animal = "피혁·동물", ore = "금속·광물",
@@ -239,6 +246,11 @@ return function(D, S)
 				tag = "특산"
 			elseif role == "demand" then
 				tag = "수요"
+			end
+			local expoOrigin = shownAtExpo[goodId]
+			if expoOrigin and (stockLimit.supply or 0) > 0 then
+				if tag == "" then tag = "박람회" end
+				purpose = "세계 박람회 출품 · 산지 " .. expoOrigin .. " · " .. purpose
 			end
 			table.insert(view.goods, {
 				id = goodId,
