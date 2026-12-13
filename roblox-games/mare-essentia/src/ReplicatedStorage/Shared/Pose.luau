@@ -108,6 +108,9 @@ local function articulate(model, state, t)
 	local talking = state == "talk" or state == "stall"
 	local hurt = state == "hurt" or state == "die"
 	local fighting = state == "attack" or state == "shoot" or state == "guard" or state == "reload"
+	local nativeLocomotion = state == "idle" or state == "walk" or state == "run"
+	local active = r15ActionBlends[model]
+	local nativeFingers = nativeLocomotion and active and active.nativeTrack and active.nativeTrack.IsPlaying
 	local grip = fighting or state == "carry" or state == "hammer" or state == "hoe" or state == "fish"
 		or state == "sweep" or state == "stir" or state == "push_cart" or state == "bell"
 	local time = tonumber(t) or now
@@ -122,6 +125,8 @@ local function articulate(model, state, t)
 		face.LeftBrowLowerer = if fighting or hurt then 0.55 else 0
 		face.RightBrowLowerer = face.LeftBrowLowerer
 	end
+	-- 공식 기본 애니메이션의 손가락 동작은 원본 Animator에 맡긴다.
+	if nativeFingers then return end
 	for _, hand in data.hands do
 		for index, digit in digitNames do
 			if not hand.complete[index] then continue end
@@ -523,7 +528,47 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 				applied:Destroy()
 			end
 		end
+		-- [공식 고급 R15 원본] 실제 스킨된 Bone/HRD/DRD를 설명으로 재조립하지 않는다.
+		local originalRig = captainReady and captain:FindFirstChildWhichIsA("HumanoidRigDescription", true)
+		local advancedOriginal = false
+		if originalRig then
+			for _, name in { "Spine", "Chest", "HeadBase", "LeftClavicle", "RightClavicle", "LeftToeBase", "RightToeBase" } do
+				if originalRig:GetJointFromName(name) then advancedOriginal = true; break end
+			end
+		end
+		if captainReady and captain:FindFirstChildWhichIsA("DigitsRigDescription", true) then
+			advancedOriginal = true
+		end
 		local ok, result = pcall(function()
+			if advancedOriginal then
+				local archivable = captain.Archivable
+				captain.Archivable = true
+				local clonedOk, clone = pcall(captain.Clone, captain)
+				captain.Archivable = archivable
+				if not clonedOk or not clone then error("CAPTAIN_ADVANCED_RIG_CLONE_FAILED") end
+				-- 플레이어의 복장·도구·게임 스크립트 및 상태는 상속하지 않는다.
+				for _, child in clone:GetChildren() do
+					if not (child:IsA("BasePart") or child:IsA("Humanoid")
+						or child:IsA("HumanoidRigDescription") or child:IsA("DigitsRigDescription")) then child:Destroy() end
+				end
+				for _, child in clone:GetDescendants() do
+					if child:IsA("LuaSourceContainer") or child:IsA("Tool") or child:IsA("Accessory")
+						or child:IsA("Animator") or child:IsA("IKControl") then
+						child:Destroy()
+					elseif child:IsA("Bone") or child:IsA("Motor6D") or child:IsA("AnimationConstraint") then
+						child.Transform = CFrame.identity
+						if child:IsA("AnimationConstraint") then child.IsKinematic = true end
+					end
+				end
+				for key in clone:GetAttributes() do clone:SetAttribute(key, nil) end
+				local h = clone:FindFirstChildOfClass("Humanoid")
+				if h then
+					for key in h:GetAttributes() do h:SetAttribute(key, nil) end
+					h.MaxHealth, h.Health = 100, 100
+					h.Sit, h.PlatformStand = false, false
+				end
+				return clone
+			end
 			return Players:CreateHumanoidModelFromDescriptionAsync(description, Enum.HumanoidRigType.R15)
 		end)
 		description:Destroy()
@@ -576,7 +621,16 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			end
 			joints = countJoints()
 		end
-		if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R15 or joints < 12 or not result:FindFirstChild("HumanoidRootPart") then
+		-- 고급 원형의 내부 Bone 연결은 공식 매핑으로 판정한다.
+		local bodyRig = result:FindFirstChildWhichIsA("HumanoidRigDescription", true)
+		local mappedStandard = 0
+		if bodyRig then
+			for _, name in bodyRig:GetR15JointNames() do
+				local joint = bodyRig:GetJointFromName(name)
+				if joint and joint:IsDescendantOf(result) then mappedStandard += 1 end
+			end
+		end
+		if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R15 or (joints < 12 and mappedStandard ~= 15) or not result:FindFirstChild("HumanoidRootPart") then
 			warn("[MareEssentia] 불완전한 R15 리그", joints)
 			result:Destroy()
 			r15RetryAt = os.clock() + 8
@@ -597,7 +651,7 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 				end
 			end
 		end
-		result:SetAttribute("NpcCaptainRigSource", if sourced then "captain_description" else "default_pending")
+		result:SetAttribute("NpcCaptainRigSource", if advancedOriginal then "captain_advanced_original" elseif sourced then "captain_description" else "default_pending")
 		result:SetAttribute("NpcCaptainBodyMeshCount", bodyMatches)
 		result:SetAttribute("NpcCaptainLimbMeshCount", limbMatches)
 		local sourceHead = result:FindFirstChild("Head")
@@ -910,6 +964,15 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			and joint.Part0 ~= nil and joint.Part1 ~= nil
 			and (not channels[key] or joint:IsA("AnimationConstraint")) then
 			channels[key] = joint
+		end
+	end
+	local mappedRig = model:FindFirstChildWhichIsA("HumanoidRigDescription", true)
+	if mappedRig then
+		for name, key in jointKeys do
+			local joint = mappedRig:GetJointFromName(name)
+			if joint and joint:IsDescendantOf(model) and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) then
+				channels[key] = joint
+			end
 		end
 	end
 	-- A just-parented R15 rig has not necessarily settled. Use actual neutral Neck attachment
