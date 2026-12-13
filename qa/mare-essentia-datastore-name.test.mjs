@@ -6582,7 +6582,41 @@ test('마레 반입 및 장부 경량화는 정확한 파일 집합만 허용한
     const source=readText(runner),flow=readText('.github/workflows/devloop-gates.yml');
     assert.match(source,/python3 "\$ROOT\/tools\/devloop\/asset_check\.py"/);
     assert.match(source,/if \[\[ "\$qa_scope" != scene \]\]; then\n[ \t]*echo "== 런던 GLB 등록 검사 회귀 =="/);
-    assert.match(source,/if \[\[ "\$qa_scope" == scene \]\]; then\n  echo "MARE_QA_DEFERRED=UNCHANGED_ASSET_COLOR/);
+    const colorStep=source.split('echo "== 256색 자산 금지 =="\n')[1].split('\necho "== 타입 검사 =="')[0];
+    const root=path.join(temp,'roblox-games/mare-essentia');
+    fs.mkdirSync(root,{recursive:true});
+    const git=(...args)=>{
+      const result=spawnSync('git',args,{cwd:temp,encoding:'utf8'});
+      assert.equal(result.status,0,result.stderr);
+      return result.stdout.trim();
+    };
+    git('init','-q','-b','main');
+    git('config','user.name','QA');
+    git('config','user.email','qa@example.test');
+    git('commit','-qm','base','--allow-empty');
+    const base=git('rev-parse','HEAD');
+    for(const [changed,deferred] of [
+      ['tools/devloop/register_asset.py',true],
+      ['roblox-games/mare-essentia/assets/cardart/new.PNG',false],
+      ['roblox-games/mare-essentia/assets-registered.json',false],
+      ['tools/devloop/asset_color_check.py',false],
+    ]){
+      git('checkout','-q','--detach',base);
+      const file=path.join(temp,changed);
+      fs.mkdirSync(path.dirname(file),{recursive:true});
+      fs.writeFileSync(file,'changed\n');
+      git('add',changed);
+      git('commit','-qm','candidate');
+      const candidate=git('rev-parse','HEAD');
+      git('checkout','-q','--detach',base);
+      git('merge','-q','--no-ff','--no-edit',candidate);
+      const result=spawnSync('bash',['-c','python3() { [[ "$1" == -c ]] || echo COLOR_CHECK_EXECUTED; }\n'+colorStep],{cwd:temp,encoding:'utf8',env:{
+        ...process.env,ROOT:root,GITHUB_EVENT_NAME:'pull_request',GITHUB_SHA:git('rev-parse','HEAD'),
+      }});
+      assert.equal(result.status,0,result.stderr);
+      assert.equal(result.stdout.includes('MARE_QA_DEFERRED=UNCHANGED_ASSET_COLOR'),deferred,changed);
+      assert.equal(result.stdout.includes('COLOR_CHECK_EXECUTED'),!deferred,changed);
+    }
     assert.match(flow,/MARE_RESIDENT_GENERATION_DEFERRED=UNCHANGED_ORIGINAL_AND_PRODUCER/);
     assert.ok(flow.includes('== "$PR_BASE"')&&flow.includes('== "$PUSH_BEFORE"')&&flow.includes('git diff --no-renames --name-status'));
   }finally{fs.rmSync(temp,{recursive:true,force:true});}

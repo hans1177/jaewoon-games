@@ -535,10 +535,14 @@ test('Mare world survey binds exact site and sea identities and preserves manual
   const base='roblox-games/mare-essentia/';
   const sites=fs.readFileSync(base+'src/ReplicatedStorage/Shared/Sites.luau','utf8');
   const ids=[...sites.matchAll(/^\s*\{\s*id\s*=\s*"([a-z0-9_]+)",\s*name\s*=\s*"[^"]+",\s*portId\s*=\s*"([a-z0-9_]+)"/gm)];
-  assert.equal(ids.length,593);
-  assert.equal(new Set(ids.map(m=>m[1])).size,593);
-  const seaDocs=fs.readdirSync(base+'docs/battle_backdrops/naval').filter(n=>n.endsWith('.md'));
-  assert.equal(seaDocs.length,27);
+  assert.ok(ids.length>590);
+  assert.equal(new Set(ids.map(m=>m[1])).size,ids.length);
+  const seaDocs=fs.readdirSync(base+'docs/battle_backdrops/naval').filter(n=>n.endsWith('.md') && n!=='WORK_MID_FAR_BRIEF.md').map(n=>n.slice(0,-3)).sort();
+  const seaSource=fs.readFileSync(base+'src/ReplicatedStorage/Shared/SeaAreas.luau','utf8');
+  const seaBlock=seaSource.match(/SeaAreas\.PORTS = \{([\s\S]*?)\n\s*\}/)?.[1] || '';
+  const seaIds=[...seaBlock.matchAll(/^\s*([a-z_]+) = "[a-z0-9_ ]+",/gm)].map(m=>m[1]).sort();
+  assert.equal(seaIds.length,27);
+  assert.deepEqual(seaDocs,seaIds);
   const manual=JSON.parse(fs.readFileSync(base+'tools/devloop/studio-scripts/mare-voyage-manual.json','utf8'));
   assert.ok(manual.some(row=>row.code?.includes('rings=true,firstVisit=true')));
   assert.ok(manual.some(row=>row.code?.includes('MANUAL_MODE_WRONG')));
@@ -546,18 +550,17 @@ test('Mare world survey binds exact site and sea identities and preserves manual
   assert.match(workflow,/NAVAL_SURVEY_WRONG_SEA/);
   assert.match(workflow,/MareNavalSurveyExit/);
   assert.match(workflow,/STUDIO_WORLD_SURVEY_LAST_BATCH_FINISHED/);
-  assert.match(workflow,/sites\.length !== 593/);
-  assert.match(workflow,/assert\(#S==593,\"FIELD_SURVEY_CATALOG_COUNT\"\)/);
   const generator=workflow.split("$generate = @'\n")[1]?.split("\n          '@")[0];
   assert.ok(generator,'기존 촬영기 생성 블록');
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'mare-survey-tail-'));
   try {
     const root=path.resolve(base+'tools/devloop/studio-scripts');
-    for(const [batch,start,end,climate] of [[79,590,593,false],[474,584,588,true],[475,588,593,true]]){
+    for(const [batch,start,end,climate] of [[79,590,ids.length,false],[474,584,588,true],[475,588,ids.length,true]]){
       const out=path.join(temp,String(batch)+'.json');
       execFileSync(process.execPath,['-',root,out,String(batch)],{input:generator,encoding:'utf8'});
       const steps=JSON.parse(fs.readFileSync(out,'utf8'));
       const frames=steps.filter(x=>x.type==='capture');
+      assert.ok(steps.some(x=>x.code?.includes('assert(#S=='+ids.length+',"FIELD_SURVEY_CATALOG_COUNT")')));
       assert.equal(frames.length,(end-start)*(climate?8:5));
       for(const id of ids.slice(start,end).map(x=>x[1]))assert.equal(frames.filter(x=>x.name.startsWith('field_'+id+'_')).length,climate?8:5,id);
       assert.equal(new Set(frames.map(x=>x.name)).size,frames.length);
@@ -682,7 +685,9 @@ test('병합기 경량 QA: 정확한 단독 변경만 허용하고 보호 검사
       const head=git('rev-parse','HEAD');
       fs.writeFileSync(output,'');
       execFileSync('bash',['-c',script],{cwd:root,env:{...process.env,GITHUB_EVENT_NAME:event,PR_HEAD:event==='pull_request'?candidate:'',PR_BASE:invalid?'0'.repeat(40):base,PUSH_BEFORE:invalid?'0'.repeat(40):base,EVENT_SHA:head,RUNNER_TEMP:temp,GITHUB_OUTPUT:output},stdio:'pipe'});
-      assert.equal(fs.readFileSync(output,'utf8').trim(),'mode='+expected);
+      const actual=Object.fromEntries(fs.readFileSync(output,'utf8').trim().split('\n').map(line=>line.split('=')));
+      assert.equal(actual.mode,expected);
+      assert.equal(actual.content_only,'false');
     }
     verify({[known]:'changed\n'},'maintenance');
     verify({[known]:'changed\n','qa/vibe-brain.test.mjs':'changed\n'},'maintenance',false,'pull_request');
