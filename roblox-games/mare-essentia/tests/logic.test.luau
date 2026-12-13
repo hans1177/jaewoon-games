@@ -1466,9 +1466,79 @@ local function extraTests()
 			check("이야기 상자: 고정된 서로 다른 후보 3장 중 1장만 수령",not early and opened and reopened
 				and candidates and #candidates==3 and record.ids==candidates and claimed and book.owned[selected]==prior+1
 				and not act(rewardState,"OpenStoryBattleReward",{source=quest.id,id=selected}))
-			local chest=D.Quests.BattleChest
-			check("최고 후보 등급 1회: 전설 상자의 영웅 90%·전설 10%",
-				chest.highest(5,function() return .899 end)==4 and chest.highest(5,function() return .900 end)==5)
+			do
+				(function()
+				local chest=D.Quests.BattleChest
+				local sample={discovered={},cardOrigins={},stats={},quests={done={}}}
+				local defs={}
+				local fixture={
+					Cards={ById=defs},
+					Ports={Ports={london={country="england"},canton={country="china"}}},
+					CultureRegions={ofPort=function(_,port) return if port=="london" then "north_sea" else "east_asia" end},
+					Quests={ById={}},
+				}
+				local function discover(id,field,rarity,port,method)
+					defs[id]={field=field,rarity=rarity,visitPort=port}
+					sample.discovered[id]=true
+					if method then sample.cardOrigins[id]={portId=port,method=method} end
+				end
+				for i,field in {"Botany","Relic","Medicine","Navigation"} do discover("g"..i,field,"Legendary","london") end
+				discover("repeat","Botany","Legendary","london")
+				discover("otherGrade","Astronomy","Rare","london")
+				discover("battle","Astronomy","Legendary","london","card")
+				local key=chest.collectionKey(5)
+				check("지식 수집은 같은 등급에서 다른 분야만 센다",
+					chest.collectionProgress(fixture,sample)[key].count==4)
+				discover("fifth","Astronomy","Legendary","canton")
+				local progress=chest.collectionProgress(fixture,sample)[key]
+				check("지역이 달라도 전설 다섯 분야에서 한 상자 조건 충족",
+					progress.count==5 and #progress.ids==5 and chest.collectionTier("knowledge:lost:5")==nil)
+	
+				check("최고 후보 등급 1회: 전설 상자의 영웅 90%·전설 10%",
+					chest.highest(5,function() return .899 end)==4 and chest.highest(5,function() return .900 end)==5)
+				local cash=rewardState.coins
+				local buyOrder=D.CardBook.routineState(book).tavernOrder+1
+				rewardState.coins=chest.ShopPrices[5]+10
+				check("지역 상점: 다른 대륙 상자와 우호도 부족 상자는 잠김",
+					not act(rewardState,"CardTavern",{order=buyOrder,tier=1,region="east_asia"})
+					and not act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"})
+					and rewardState.coins==chest.ShopPrices[5]+10)
+				rewardState.harborPaid[rewardState.portId]=10000
+				check("투자만으로 전설 상자를 열 수 없다",not act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"}))
+				local marketCountry=D.Ports.Ports[rewardState.portId].country
+				local t1=chest.creditTrade(rewardState,marketCountry,4999)
+				local t2=chest.creditTrade(rewardState,marketCountry,1)
+				local t3=chest.creditTrade(rewardState,marketCountry,25000)
+				chest.creditTrade(rewardState,marketCountry,-25001)
+				local marketBook=rewardState.stats.cardShopTradeProfit[marketCountry]
+				check("누적 순이익 5000·15000·30000 해금, 후속 손실은 순이익만 차감",
+					#t1==0 and #t2==1 and t2[1]==5000 and #t3==2 and t3[2]==30000
+					and marketBook.net==4999 and marketBook.peak==30000)
+				rewardState.coins=cash
+				check("전설 상자 구매: 잔액 부족이면 코인 차감 없음",
+					not act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"}) and rewardState.coins==cash)
+				rewardState.coins=chest.ShopPrices[5]+10
+				local purchased=act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"})
+				local paid=rewardState.stats.tavernTierBox
+				local repeated=act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"})
+				check("전설 상자 구매: 코인 한 번 차감·동일 후보 보존·중립 대표 전설 포함",
+					purchased and paid and #paid.ids==3 and repeated and rewardState.coins==10
+					and paid==rewardState.stats.tavernTierBox and chest.pool(D,"neutral",true).lo_54==5)
+				if paid then
+					local candidate=paid.ids[1]
+					local accepted=act(rewardState,"CardRoutineClaim",{source="tavern",token=paid.token,id=candidate})
+					check("상점 후보 한 장만 수령·같은 주문 재사용 불가",
+						accepted and not act(rewardState,"CardRoutineClaim",{source="tavern",token=paid.token,id=candidate})
+						and not act(rewardState,"CardTavern",{order=buyOrder,tier=5,region="neutral"}))
+					local capPool=chest.pool(D,"neutral",true)
+					for id in capPool do book.owned[id]=9 end
+					rewardState.coins=chest.ShopPrices[1]
+					check("상자 후보가 전부 보유 한도면 구매·코인 차감 없음",
+						not act(rewardState,"CardTavern",{order=buyOrder+1,tier=1,region="neutral"})
+						and rewardState.coins==chest.ShopPrices[1])
+				end
+				end)()
+			end
 		end
 		-- [무형 연구 5계열 회귀] 발견 → 선행 보고 → 문헌 연구 → 보고 → 비교 연구.
 		for _, chain in {

@@ -1105,6 +1105,43 @@ return function(D)
 				end
 			end
 		end
+		if type(saved.stats)=="table" and type(saved.stats.knowledgeChestTaken)=="table" then
+			local restore:any=s.stats
+			restore.knowledgeChestTaken={}
+			for key,value in saved.stats.knowledgeChestTaken do
+				if D.Quests.BattleChest.collectionTier(key) then
+					if value==true then restore.knowledgeChestTaken[key]=true
+					elseif type(value)=="table" then
+						local used={}
+						for _,id in value do
+							if #used>=5 then break end
+							if type(id)=="string" and D.Cards.ById[id] and s.discovered[id] and not table.find(used,id) then table.insert(used,id) end
+						end
+						restore.knowledgeChestTaken[key]=used
+					end
+				end
+			end
+		end
+		if type(saved.stats)=="table" and type(saved.stats.cardShopTradeProfit)=="table" then
+			local countries={}
+			for _,port in D.Ports.Ports do countries[port.country]=true end
+			local restored={}
+			for country,value in saved.stats.cardShopTradeProfit do
+				if type(country)=="string" and countries[country] and type(value)=="table" then
+					local net=num(value.net,0,-1e9,1e9)
+					restored[country]={net=net,peak=math.max(net,num(value.peak,0,0,1e9))}
+				end
+			end
+			(s.stats :: any).cardShopTradeProfit=restored
+		end
+		if type(saved.stats)=="table" and type(saved.stats.tavernTierBox)=="table" and s.cardbook then
+			local ledger=D.CardBook.routineState(s.cardbook)
+			local restored=D.Quests.BattleChest.restoreShop(D,saved.stats.tavernTierBox,ledger.tavernOrder)
+			if restored and not ledger.tavern then
+				(s.stats :: any).tavernTierBox=restored
+				ledger.sequence=math.max(ledger.sequence,restored.token)
+			end
+		end
 		if type(saved.stats)=="table" and type(saved.stats.storyBattleRewards)=="table" then
 			local restore: any=s.stats
 			restore.storyBattleRewards={}
