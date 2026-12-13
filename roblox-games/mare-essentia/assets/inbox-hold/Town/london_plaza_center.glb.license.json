@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "author": "Quaternius; Tim Steer / The Base Mesh; Kenney; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://quaternius.com/packs/medievalvillage.html",
+  "sourcePage": "https://quaternius.com/packs/medievalvillage.html",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-well-cc0.glb",
+      "sha256": "8e5158984421cfd8ec5040a318a2627911a6dcd7e4b43172bdd7d36f367ad3db",
+      "gitBlobSha1": "80996c09cdb0680e5f62b62535cdb8bbebba700b",
+      "assetId": "82747656087238",
+      "originalUrl": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/Well.glb",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-curved-stone-bench-source.glb",
+      "sha256": "674c40aceefba5ddaf4dc9966139ebf45e821e833af8c02eafa0ee9861bbbed1",
+      "gitBlobSha1": "01320ece5a488a2fbb2174cbc20f9f290395f442",
+      "assetId": "94614315058712",
+      "originalUrl": "https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/models/curved_stone_bench/curved_stone_bench.glb",
+      "author": "Tim Steer / The Base Mesh; glTF conversion M3-org",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_street_lamp.glb",
+      "sha256": "1ad1248f07297907392596958a78da23c70c46c860a794984a552caded6acf71",
+      "gitBlobSha1": "58b34926b31883c8abe32097eda13fc73ade637f",
+      "assetId": "90565046530511",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Compact civic market-square decoration: approved roofed stone well, two curved stone seats facing the well, and existing London oil-lantern post. Original geometry and texture buffers preserved; seats get rough warm-grey stone material. Four component conservative horizontal bounding boxes do not overlap. Not a replacement for the reserved central walking plaza.",
+  "sha256": "5f06687b3c664a23031bdd41ad833ef6a6c8cbab661397535c114761e78b487a",
+  "sourceSha256": "5f06687b3c664a23031bdd41ad833ef6a6c8cbab661397535c114761e78b487a",
+  "sourceGitBlobSha1": "4862e5a768d11e724fc1b768cc09bdca8d4e236a",
+  "bytes": 174840,
+  "sourceSizeBytes": 174840,
+  "triangles": 3646,
+  "sceneTriangles": 3646,
+  "portId": "london",
+  "modelRole": "plaza_center",
+  "stage": 2,
+  "sourceRevision": "6ab78054e5a72ac69565b99fc28f036b011022e5",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Native visual and historical review, exact component scale and approach clearance, full PBR review, collision and mobile runtime"
+  ],
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -2.2346499711275105,
+      0,
+      -1.5225753477383512
+    ],
+    "max": [
+      2.2346499711275105,
+      3.751343322421941,
+      1.5225753477383512
+    ]
+  },
+  "validation": "REGISTERED_SOURCE_RIGHTS_SHA256_GLB_HEADER_HIERARCHY_AND_COMPONENT_FOOTPRINT_BOUNDS_VERIFIED"
+}
