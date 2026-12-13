@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-13 18:20 UTC
+갱신: 2026-12-13 18:45 UTC
 
 ## 전체 대기·재검사
 
@@ -23,6 +23,14 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-13T18:45Z | `/Vibe2Transfer/inbox/CardArt/zoo_flamingo_lake.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
+| 2026-12-13T18:45Z | `/Vibe2Transfer/inbox/CardArt/zoo_camel.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
+| 2026-12-13T18:45Z | `/Vibe2Transfer/inbox/CardArt/zoo_octopus.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
+| 2026-12-13T18:45Z | `/Vibe2Transfer/inbox/CardArt/zoo_elephant.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
+| 2026-12-13T18:45Z | `/Vibe2Transfer/inbox/CardArt/zoo_manta.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
+| 2026-12-13T18:45Z | `/Vibe2Transfer/inbox/CardArt/zoo_sea_turtle.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
+| 2026-12-13T18:45Z | `/Vibe2Transfer/inbox/CardArt/zoo_whale_shark.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
+| 2026-12-13T18:45Z | `/Vibe2Transfer/inbox/CardArt/zoo_seahorse.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
 | 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/geo_azores_high.png` | 후보 반입 |  |
 | 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/geo_bahama_banks.png` | 후보 반입 |  |
 | 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/finance_bill_exchange.png` | 후보 반입 |  |
@@ -95,11 +103,3 @@
 | 2026-12-13T10:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_redi_experiment.png` | 동물 원화 교체 보류 | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED |
 | 2026-12-13T10:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_sea_cucumber.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T09:41Z | `/Vibe2Transfer/inbox/CardArt/zoo_seal.png` | 동물 원화 교체 보류 | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED |
-| 2026-12-13T09:41Z | `/Vibe2Transfer/inbox/CardArt/zoo_frigatebird.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T09:41Z | `/Vibe2Transfer/inbox/CardArt/zoo_giant_clam.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T09:41Z | `/Vibe2Transfer/inbox/CardArt/zoo_indian_elephant.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T09:41Z | `/Vibe2Transfer/inbox/CardArt/zoo_koi.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T09:41Z | `/Vibe2Transfer/inbox/CardArt/zoo_komodo.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T09:41Z | `/Vibe2Transfer/inbox/CardArt/zoo_lagoon_birds.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T09:41Z | `/Vibe2Transfer/inbox/CardArt/zoo_mahi.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T09:41Z | `/Vibe2Transfer/inbox/CardArt/zoo_manatee.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
