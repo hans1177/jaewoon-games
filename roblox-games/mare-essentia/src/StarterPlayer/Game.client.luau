@@ -954,10 +954,10 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		if useAtlas then
 			local k = sheetK(asset)
 			portrait.ImageRectOffset = portraitOffset * k
-			-- 정사각 칸에 세로로 긴 초상(256x336)을 넣으면 위아래가 잘려 머리가 잘린다: 위쪽 정사각(머리~어깨)만 쓴다.
-			portrait.ImageRectSize = Vector2.new(256, 256) * k
+			-- 선택한 한 칸만 유지하고 세로 원화 전체를 보여 준다.
+			portrait.ImageRectSize = Vector2.new(256, 336) * k
 		end
-		portrait.ScaleType = if useAtlas then Enum.ScaleType.Crop else Enum.ScaleType.Fit
+		portrait.ScaleType = Enum.ScaleType.Fit
 		H.iconPaper(portrait, px)
 		portrait.Parent = parent
 		return portrait
@@ -2300,7 +2300,7 @@ local function setPortrait(groupName)
 	portraitImage.Image = if imageId then "rbxassetid://" .. tostring(imageId) else ""
 	portraitImage.ImageRectOffset = offset or Vector2.zero
 	portraitImage.ImageRectSize = heroSize or regionalSize or (if offset then PORTRAIT_SIZE else Vector2.zero)
-	portraitImage.ScaleType = if portraitImage.ImageRectSize == Vector2.zero then Enum.ScaleType.Fit else Enum.ScaleType.Crop
+	portraitImage.ScaleType = Enum.ScaleType.Fit
 	-- 이미지 전환 시 이전 3D 모델까지 정리해 불필요한 뷰포트 객체가 남지 않도록 한다.
 	for _, c in portraitFrame:GetChildren() do
 		if c:IsA("Model") then
@@ -18067,7 +18067,7 @@ do
 				face.Image = "rbxassetid://" .. tostring(img)
 				face.ImageRectOffset = off or Vector2.zero
 				face.ImageRectSize = size or Vector2.zero
-				face.ScaleType = Enum.ScaleType.Crop
+				face.ScaleType = Enum.ScaleType.Fit
 				face.Parent = box
 				corner(face, 10)
 				local who = mkLabel(box, tostring(talk.name) .. (if talk.role and talk.role ~= "" then " · " .. tostring(talk.role) else ""), 18, Color3.fromRGB(110, 80, 40), true, 13)
@@ -19914,7 +19914,7 @@ do
 		face.Size = UDim2.fromOffset(math.floor(faceHeight * 0.76), faceHeight)
 		face.BackgroundColor3 = Color3.fromRGB(40, 30, 22)
 		face.BorderSizePixel = 0
-		face.ScaleType = Enum.ScaleType.Crop
+		face.ScaleType = Enum.ScaleType.Fit
 		face.ZIndex = 5
 		face.Parent = g
 		corner(face, 12)
@@ -29460,7 +29460,7 @@ end
 		im.BackgroundColor3 = Color3.fromRGB(30, 42, 62)
 		im.BackgroundTransparency = if paper then 1 else 0
 		im.BorderSizePixel = 0
-		im.ScaleType = Enum.ScaleType.Crop
+		im.ScaleType = Enum.ScaleType.Fit
 		im.Image = "rbxassetid://" .. tostring(atlas)
 		im.ImageRectOffset = off
 		im.ImageRectSize = size
@@ -29661,7 +29661,7 @@ end
 				face.BorderSizePixel = 0
 				face.ImageRectOffset = offset or Vector2.zero
 				face.ImageRectSize = size or Vector2.zero
-				face.ScaleType = if face.ImageRectSize == Vector2.zero then Enum.ScaleType.Fit else Enum.ScaleType.Crop
+				face.ScaleType = Enum.ScaleType.Fit
 				face.ZIndex = portraitSlot.ZIndex + 1
 				face.Visible = true
 				face.Image = "rbxassetid://" .. tostring(id)
@@ -30544,7 +30544,7 @@ end)()
 	face.Position = UDim2.fromOffset(0, 0)
 	face.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
 	face.BorderSizePixel = 0
-	face.ScaleType = Enum.ScaleType.Crop
+	face.ScaleType = Enum.ScaleType.Fit
 	face.ZIndex = 41
 	face.Parent = root
 	do
@@ -30768,7 +30768,7 @@ end)()
 		button.AutoButtonColor, button.Selectable = false, false
 		button.BackgroundTransparency = 1 -- Display the original portrait without a backing tile.
 		button.BorderSizePixel = 0
-		button.ScaleType = Enum.ScaleType.Crop
+		button.ScaleType = Enum.ScaleType.Fit
 		button.Visible = false
 		button.Parent = crewStrip
 		corner(button, 2)
