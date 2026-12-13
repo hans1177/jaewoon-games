@@ -2818,20 +2818,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = false, false, false, false
 				part.Massless = true
 				local surface = part:FindFirstChildOfClass("SurfaceAppearance")
-				if npcOutfit and boneName == "UpperTorso" and string.find(profile, "citizen_", 1, true) == 1
-					and (assetName == "male_peasant_body" or assetName == "female_peasant_body") then
-					local dye = RESIDENT_SHARED_CLOTH_COLORS[culture]
-					local meshName = part.Name:lower()
-					if dye and not meshName:find("skin", 1, true) and not meshName:find("metal", 1, true)
-						and not meshName:find("leather", 1, true) and part.Material ~= Enum.Material.Metal
-						and part.Material ~= Enum.Material.Leather then
-						if surface and surfaceHasColorMap(surface) then
-							surface.Color = surface.Color:Lerp(dye:Lerp(Color3.new(1, 1, 1), 0.35), 0.65)
-						else
-							part.Color = part.Color:Lerp(dye, 0.48)
-						end
-					end
-				end
 				local textured = surfaceHasMaps(surface) or part.MaterialVariant ~= ""
 					or (part:IsA("MeshPart") and part.TextureID ~= "")
 				-- 원본 특수 메시·데칼·텍스처도 무텍스처 복원 대상에서 제외한다.
@@ -3174,6 +3160,24 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					part.Color = sourceColor
 				elseif residentHeadFit and defaultImportGray then
 					Pose.ResidentHeadwear.restoreUnmapped(residentHeadFit, part)
+				end
+				-- 원본 재질과 기본 회색을 먼저 판별한 뒤 천에만 지역·개인별 색을 섞는다.
+				if npcOutfit and boneName == "UpperTorso" and string.find(profile, "citizen_", 1, true) == 1
+					and (assetName == "male_peasant_body" or assetName == "female_peasant_body") then
+					local regionalDye = RESIDENT_SHARED_CLOTH_COLORS[culture]
+					local dye = if regionalDye and typeof(npcClothTint) == "Color3"
+						then regionalDye:Lerp(npcClothTint, 0.28) else regionalDye
+					local meshName = part.Name:lower()
+					if dye and not meshName:find("skin", 1, true) and not meshName:find("metal", 1, true)
+						and not meshName:find("leather", 1, true) and not meshName:find("buckle", 1, true)
+						and not meshName:find("button", 1, true) and part.Material ~= Enum.Material.Metal
+						and part.Material ~= Enum.Material.Leather then
+						if surface and surfaceHasColorMap(surface) then
+							surface.Color = surface.Color:Lerp(dye:Lerp(Color3.new(1, 1, 1), 0.35), 0.65)
+						else
+							part.Color = part.Color:Lerp(dye, 0.48)
+						end
+					end
 				end
 				local weld = Instance.new("WeldConstraint")
 				if foot then

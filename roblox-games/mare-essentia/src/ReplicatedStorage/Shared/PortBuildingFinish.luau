@@ -428,6 +428,10 @@ function BuildingFinish.create(C, Material)
 		end
 		-- Stone architraves/entry lintels are not wooden doors.
 		if name:find("foundation", 1, true) or name:find("plinth", 1, true) then return "foundation" end
+		-- 지붕과 외벽에 붙은 목조 구조재는 기와나 회벽과 구분한다.
+		if name:find("rafter", 1, true) or name:find("joist", 1, true) or name:find("half_timber", 1, true) then
+			return "timber"
+		end
 		if contains(name, roofNames) and not contains(name, timberNames) then return "roof" end
 		if contains(name, plasterNames) then return "plaster" end
 		if contains(name, brickNames) then return "brick" end
