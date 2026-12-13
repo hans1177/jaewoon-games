@@ -17,7 +17,7 @@ function M.highest(tier,rng)
 end
 function M.pool(D, region)
 	local BC=D.BoardingCards
-	local out={}
+	local out,neutral={},{}
 	local function add(id)
 		local def=BC.Units[id] or BC.Specials[id]
 		if not def or def.knowledge or def.journey or (D.Cards and D.Cards.ById[id]) then return end
@@ -26,15 +26,19 @@ function M.pool(D, region)
 	end
 	local fac=region~="lost" and BC.Factions[region]
 	for _,id in fac and fac.roster or {} do add(id) end
-	for _,id in BC.NeutralRoster do add(id) end
-	return out
+	for _,id in BC.NeutralRoster do
+		add(id)
+		if out[id] then neutral[id]=true end
+	end
+	return out,neutral
 end
-function M.draw(pool, tier, rng)
+function M.draw(pool, tier, rng, neutral)
 	local highest=M.highest(tier,rng)
-	local top, lower={},{}
+	local top, lower, lowNeutral={},{},{}
 	for id,grade in pool do
 		if grade==highest then table.insert(top,id)
 		elseif grade<highest then table.insert(lower,id) end
+		if tier==1 and neutral and neutral[id] and grade<=math.min(highest,2) then table.insert(lowNeutral,id) end
 	end
 	if #top==0 or #top+#lower<3 then return nil end
 	table.sort(top)
@@ -43,6 +47,14 @@ function M.draw(pool, tier, rng)
 		return table.remove(list,math.clamp(math.floor(rng()*#list)+1,1,#list))
 	end
 	local ids={take(top)}
+	if tier==1 and not (neutral and neutral[ids[1]] and pool[ids[1]]<=2) and #lowNeutral>0 then
+		table.sort(lowNeutral)
+		local id=take(lowNeutral)
+		table.insert(ids,id)
+		local list=if pool[id]==highest then top else lower
+		local at=table.find(list,id)
+		if at then table.remove(list,at) end
+	end
 	while #ids<3 do table.insert(ids,take(if #lower>0 then lower else top)) end
 	for i=#ids,2,-1 do
 		local j=math.clamp(math.floor(rng()*i)+1,1,i)
@@ -77,6 +89,8 @@ function M.restore(D,state,source,value)
 	if not legacy and type(value)~="table" then return nil end
 	local region,tier=M.spec(D,state,source,legacy,true)
 	if not region then return nil end
+	if not legacy and value.region==region and type(value.tier)=="number"
+		and value.tier>=1 and value.tier<=5 and value.tier==math.floor(value.tier) then tier=value.tier end
 	local ids={}
 	if not legacy and type(value.ids)=="table" then
 		local pool=M.pool(D,region)

@@ -559,7 +559,8 @@ return function(D, S)
 		end
 		if p.id==nil then
 			if not saved.ids then
-				saved.ids=Chest.draw(Chest.pool(D,region),tier,(ctx and ctx.rng) or math.random)
+				local pool,neutral=Chest.pool(D,region)
+				saved.ids=Chest.draw(pool,saved.tier or tier,(ctx and ctx.rng) or math.random,neutral)
 			end
 			return saved.ids~=nil, if saved.ids then "후보 3장 중 1장을 선택하세요" else "이 상자의 후보를 아직 구성할 수 없어요"
 		end
