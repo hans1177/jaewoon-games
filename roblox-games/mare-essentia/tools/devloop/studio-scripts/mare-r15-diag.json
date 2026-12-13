@@ -1,1 +1,34 @@
-[{"type": "wait", "ms": 30000}, {"type": "luau", "ctx": "Client", "code": "local P=game:GetService('Players') local m=P:CreateHumanoidModelFromDescriptionAsync(Instance.new('HumanoidDescription'),Enum.HumanoidRigType.R15) local out={} for _,n in {'HumanoidRootPart','LowerTorso','UpperTorso','LeftUpperArm'} do local p=m:FindFirstChild(n) local a={} if p then for _,c in p:GetChildren() do a[#a+1]=c.Name..':'..c.ClassName end end out[#out+1]=n..'=['..table.concat(a,',')..']' end local RS=game:GetService('ReplicatedStorage') local src=require(RS.Shared.Pose) local hasFn=tostring(src.createR15) local PoseSrc=RS.Shared.Pose.Source return table.concat(out,' ')..' hasBuild='..tostring(string.find(PoseSrc,'LINKS',1,true))"}]
+[
+  {
+    "type": "wait",
+    "ms": 30000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local P=game:GetService(\"Players\") local RS=game:GetService(\"ReplicatedStorage\") local c=assert(P.LocalPlayer.Character,\"CAPTAIN_MISSING\") local h=assert(c:FindFirstChildOfClass(\"Humanoid\")) assert(h.RigType==Enum.HumanoidRigType.R15,\"CAPTAIN_NOT_R15\") local Pose=require(RS.Shared.Pose) local root=assert(c:FindFirstChild(\"HumanoidRootPart\")) local f=Instance.new(\"Folder\") f.Name=\"R15OriginalComparison\" f.Parent=workspace local m=Pose.createR15(f,root.Position+Vector3.new(7,-3,0),0,Color3.fromRGB(120,100,80),Random.new(7),\"Knight\",5.8,{gender=\"male\",profession=\"guard\"}) assert(m,\"NPC_RIG_MISSING\") local joints=m:GetAttribute(\"NpcJointChannels\") local fingers=m:GetAttribute(\"NpcArticulatedFingerCount\") local extra=m:GetAttribute(\"NpcExtraBodyJointCount\") local face=m:GetAttribute(\"NpcDynamicFaceReady\") assert(joints==15,\"R15_STANDARD_JOINTS:\"..tostring(joints)) local count=m:GetAttribute(\"NpcCaptainBodyMeshCount\") local src=m:GetAttribute(\"NpcCaptainRigSource\") Pose.makeR15Action(m,\"idle\",0,0) _G.R15CompareModel=m _G.R15CompareFolder=f return \"R15_ORIGINAL source=\"..tostring(src)..\" meshes=\"..tostring(count)..\" base=\"..tostring(joints)..\" extra=\"..tostring(extra)..\" fingers=\"..tostring(fingers)..\" dynamicFace=\"..tostring(face)"
+  },
+  {
+    "type": "wait",
+    "ms": 1000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.R15CompareModel) local Pose=require(game:GetService(\"ReplicatedStorage\").Shared.Pose) Pose.makeR15Action(m,\"walk\",0,0,1) return \"R15_WALK asset=\"..tostring(m:GetAttribute(\"NpcCaptainPlayingAnimation\"))..\" expected=\"..tostring(m:GetAttribute(\"NpcCaptainAnimation_walk\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 1000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.R15CompareModel) local Pose=require(game:GetService(\"ReplicatedStorage\").Shared.Pose) Pose.makeR15Action(m,\"attack\",0.5,1) local n=0 for _,r in m:GetDescendants() do if r:IsA(\"DigitsRigDescription\") then for i=1,5 do local ok,v=pcall(r.GetFingerControl,r,i) if ok and typeof(v)==\"Vector3\" and v.X<0.6 then n+=1 end end end end return \"R15_FINGER_GRIP readback=\"..n..\" expected=\"..tostring(m:GetAttribute(\"NpcArticulatedFingerCount\"))..\" failed=\"..tostring(m:GetAttribute(\"NpcFingerControlFailed\"))"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=_G.R15CompareFolder if f then f:Destroy() end _G.R15CompareModel=nil _G.R15CompareFolder=nil return \"R15_COMPARISON_CLEANUP\""
+  }
+]
