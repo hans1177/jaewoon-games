@@ -1,0 +1,123 @@
+{
+ "sourceRevision": "6f6382fdeeb657a92535ea419c4211569104d80c",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "HEALTH_ERR n=0 first=\nHEALTH_ASSET fail=0 total=11 ids=\nHEALTH_WORLD mobs=0 mobhp=0 parts=18\nHEALTH_UI 퀘스트=0 항해=6 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
+  },
+  {
+   "step": 2,
+   "capture": "ap_game",
+   "files": 1
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "HEALTH_ERR n=0 first=\nHEALTH_ASSET fail=0 total=11 ids=\nHEALTH_WORLD mobs=0 mobhp=0 parts=18\nHEALTH_UI 퀘스트=0 항해=6 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35011
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 1411
+  },
+  {
+   "step": 2,
+   "type": "capture",
+   "elapsedMs": 1209
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 20010
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 875
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 5,
+  "completedSteps": 5,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 1,
+  "capturedFrames": 1,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-1316",
+  "sourceRevision": "6f6382fdeeb657a92535ea419c4211569104d80c",
+  "startedAt": "2026-12-13T06:04:49.236Z",
+  "endedAt": "2026-12-13T06:05:48.484Z",
+  "durationSeconds": 59.15,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "20/1",
+  "bytes": 1344292,
+  "sha256": "d90cac0bdc79b100607f83ad12153e77c423583d71b7ee8203dab08c0f801bb5",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.732
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.743
+   },
+   {
+    "step": 2,
+    "type": "capture",
+    "name": "ap_game",
+    "seconds": 37.154
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 38.363
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 58.373
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
