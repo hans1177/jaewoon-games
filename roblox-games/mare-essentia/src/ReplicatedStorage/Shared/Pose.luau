@@ -2736,23 +2736,39 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			elseif residentHeadFit then
 				local offset = Pose.ResidentHeadwear.offset(residentHeadFit, target.Size, ext)
 				skin:PivotTo(target.CFrame * CFrame.new(offset) * bounds:ToObjectSpace(skin:GetPivot()))
+			elseif foot and boot and assetName ~= "outfit_boot" then
+				-- 좌우 전용 신발은 종아리가 아닌 실제 발의 회전축에 맞춘다.
+				skin:PivotTo(foot.CFrame * bounds:ToObjectSpace(skin:GetPivot()))
 			else
 				skin:PivotTo((target.CFrame * CFrame.new(target.Size.X * (spec[7] or 0),
 					target.Size.Y * (if cuff then -0.36 elseif boot then -0.15 elseif beard then (if assetName == "hair_beard" then beardFit[4] else beardFit[4] - ext.Y * 0.5 / target.Size.Y) else hairOffsetY),
 					target.Size.Z * (if beard then beardFit[5] else hairOffsetZ))
 					* CFrame.Angles(0, hairYaw, 0) * CFrame.Angles(math.rad(spec[9] or 0), 0, 0)) * bounds:ToObjectSpace(skin:GetPivot()))
 			end
-			-- 등록 장화의 종아리 기준 배율은 유지하되 중심 높이를 실제 발바닥에 맞춘다.
+			-- 등록 장화의 배율·원본은 유지하고 발 좌표계의 실제 보이는 메시 경계를 사용한다.
 			if foot and boot then
-				local shoeBounds, shoeSize = skin:GetBoundingBox()
-				local shoeBottom = foot.CFrame:PointToObjectSpace(shoeBounds.Position).Y - shoeSize.Y * 0.5
-				local offset = -foot.Size.Y * 0.5 - shoeBottom
-				local shift = foot.CFrame.UpVector * offset
-				if assetName ~= "outfit_boot" then
-					local center = foot.CFrame:PointToObjectSpace(shoeBounds.Position)
-					shift += foot.CFrame:VectorToWorldSpace(Vector3.new(-center.X, 0, -center.Z))
+				local minX, minY, minZ = math.huge, math.huge, math.huge
+				local maxX, maxZ = -math.huge, -math.huge
+				for _, piece in parts do
+					if piece.Transparency < 0.95 and piece.LocalTransparencyModifier < 0.95 then
+						local localCF = foot.CFrame:ToObjectSpace(piece.CFrame)
+						local center, half = localCF.Position, piece.Size * 0.5
+						local x, y, z = localCF.RightVector, localCF.UpVector, localCF.LookVector
+						local hx = math.abs(x.X) * half.X + math.abs(y.X) * half.Y + math.abs(z.X) * half.Z
+						local hy = math.abs(x.Y) * half.X + math.abs(y.Y) * half.Y + math.abs(z.Y) * half.Z
+						local hz = math.abs(x.Z) * half.X + math.abs(y.Z) * half.Y + math.abs(z.Z) * half.Z
+						minX, maxX = math.min(minX, center.X - hx), math.max(maxX, center.X + hx)
+						minY = math.min(minY, center.Y - hy)
+						minZ, maxZ = math.min(minZ, center.Z - hz), math.max(maxZ, center.Z + hz)
+					end
 				end
-				skin:PivotTo(skin:GetPivot() + shift)
+				if minY == math.huge then error("invisible footwear") end
+				local offset = -foot.Size.Y * 0.5 - minY
+				local shift = Vector3.new(0, offset, 0)
+				if assetName ~= "outfit_boot" then
+					shift = Vector3.new(-(minX + maxX) * 0.5, offset, -(minZ + maxZ) * 0.5)
+				end
+				skin:PivotTo(skin:GetPivot() + foot.CFrame:VectorToWorldSpace(shift))
 			end
 			-- 같은 스킨의 모든 부위는 어깨·골반 기준 좌표계로 맞춰 팔과 바지가 몸통 중앙에 몰리지 않게 한다.
 			if rigFit and not sectionFit then
