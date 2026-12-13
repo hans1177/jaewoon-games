@@ -2330,6 +2330,97 @@ jobs:
               } catch {}
               throw
             }
+            # [오너 원본 보관 2026-12-14] 공식 배포 원본 15개를 개인 MYBOX에만 보관한다.
+            # 첨부 원본과 정확히 일치하는 바이트만 허용. 다운로드·보관은 등록/사용권 승인과 별개이며 공개 재배포하지 않는다.
+            $officialSources = @(
+              @{ path = 'accessories/reference-files/Additional-FBX-assets.zip'; bytes = [long]24712270; sha256 = 'caa8e1d1f4b0f0acab9f07d2d12413f52f2765f9380b568505c48aac4607fc1e' }
+              @{ path = 'accessories/reference-files/Caging-examples.zip'; bytes = [long]8937314; sha256 = 'b86a711fb0a91a3c41264fc8027812fd6c0dd3720bf3bd577db9d1f0c8064f37' }
+              @{ path = 'modeling/meshes/reference-files/Combined_Templates.zip'; bytes = [long]6084730; sha256 = '14bb469916d34cb68abc75b4c08eed54f826e4ba8af6e4bc4808fbeb3250d3bc' }
+              @{ path = 'modeling/skinned-meshes/CreatureModel.fbx'; bytes = [long]4825184; sha256 = '1e549fc365f75523685459a6b28b56fbea3721f3147f7983d21050e6797277a0' }
+              @{ path = 'avatar/dynamic-heads/reference-files/Fish-Person.zip'; bytes = [long]6285844; sha256 = 'ee71219663b8c965b2c997fff8b54054bd318eaeab80ec7798c9a7302542dcf8' }
+              @{ path = 'modeling/meshes/reference-files/Fitting-Maps-Template.zip'; bytes = [long]286582501; sha256 = '9af87b51d531ef9b9a7982742db4244ff5de4d248785c0b449ecb2318d5f28fe' }
+              @{ path = 'avatar/dynamic-heads/reference-files/GoblinCharacter.zip'; bytes = [long]6959426; sha256 = '65642c668b69a15bcab36af96f86f6513fa368bd78c83e7a67899415f5024a49' }
+              @{ path = 'art/reference-files/HipToBeSquare-HigherFidelity.zip'; bytes = [long]961265; sha256 = '659373d72d4ef2486daaee4b0ebdda4421b57acf0fd3134b0ec65ab00a61a25f' }
+              @{ path = 'art/reference-files/Mannequin-HigherFidelity.zip'; bytes = [long]56298896; sha256 = 'f7f339bb46d8a5a373efd62ad659fc650a392992af1e828836ab7599c00775e8' }
+              @{ path = 'modeling/skinned-meshes/MapleLeafTree_S3.zip'; bytes = [long]9399196; sha256 = '21047ab33692fd62100c68f9e74f0b92e1753accf398b05d5dfc176ea897c007' }
+              @{ path = 'art/reference-files/NatureArcherGirl.zip'; bytes = [long]259988601; sha256 = '581c16738feda7baff0fce45aaadfc86feb004d1f38795d037471aa5cf2ba384' }
+              @{ path = 'art/reference-files/Robuta-HigherFidelity.zip'; bytes = [long]98318738; sha256 = 'da80d20e8003d1e27500f8e6e637bd4dfc938b2325d61dd3afdbb93b45a0156a' }
+              @{ path = 'art/reference-files/Roxie-HigherFidelity.zip'; bytes = [long]6556216; sha256 = 'b8ba540e57f847beeec931efe316177e3aac2e407ea02c528d0a5a51f5293688' }
+              @{ path = 'art/reference-files/StylizedMaleWithClothing.zip'; bytes = [long]189362776; sha256 = '389286ea7045d74aab928e535fb74674c47a18033cd4d1a8a05a87c522bd1929' }
+              @{ path = 'modeling/meshes/reference-files/shoebot-base-model.fbx'; bytes = [long]321980; sha256 = '6869726d2b4f0408899001340348daa8d8ceb93d2a7db546ecfb2c84f0e4e72c' }
+            )
+            $officialCopied = 0
+            $officialExisting = 0
+            $officialFailed = 0
+            $officialDeadline = (Get-Date).AddMinutes(5)
+            $officialFolder = Join-Path $destinationRoot 'official-originals'
+            try {
+              New-Item -ItemType Directory -Path $officialFolder -Force -ErrorAction Stop | Out-Null
+              foreach ($source in $officialSources) {
+                $name = [IO.Path]::GetFileName($source.path)
+                $target = Join-Path $officialFolder $name
+                $url = 'https://prod.docsiteassets.roblox.com/assets/' + $source.path
+                $expected = $source.sha256
+                $temporary = $null
+                $pending = $null
+                try {
+                  if (Test-Path -LiteralPath $target -PathType Leaf) {
+                    if ((Get-Item -LiteralPath $target).Length -ne $source.bytes -or
+                        (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
+                      throw 'MYBOX_OFFICIAL_EXISTING_HASH_MISMATCH'
+                    }
+                    $officialExisting++
+                  } else {
+                    if ((Get-Date) -gt $officialDeadline) { continue }
+                    # 가상 N:과 시스템 캐시 및 실제 임시 디스크에 충분한 여유가 있을 때만 수신한다.
+                    if (([IO.DriveInfo]::new('N:\')).AvailableFreeSpace -lt (2GB + $source.bytes) -or
+                        ([IO.DriveInfo]::new('C:\')).AvailableFreeSpace -lt (1GB + $source.bytes) -or
+                        ([IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:RUNNER_TEMP))).AvailableFreeSpace -lt (1GB + $source.bytes)) {
+                      throw 'MYBOX_OFFICIAL_SPACE_LOW'
+                    }
+                    $temporary = Join-Path $env:RUNNER_TEMP ('mare-official-' + [guid]::NewGuid().ToString('N') + '.tmp')
+                    # 지정된 공식 HTTPS 호스트만 사용한다. 파일을 실행하거나 압축 해제하지 않는다.
+                    $timeout = [int][Math]::Max(1,[Math]::Min(90,($officialDeadline - (Get-Date)).TotalSeconds))
+                    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $temporary -MaximumRedirection 0 -TimeoutSec $timeout -ErrorAction Stop
+                    if ((Get-Item -LiteralPath $temporary).Length -ne $source.bytes -or
+                        (Get-FileHash -LiteralPath $temporary -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
+                      throw 'MYBOX_OFFICIAL_SOURCE_HASH_MISMATCH'
+                    }
+                    $pending = $target + '.upload-' + [guid]::NewGuid().ToString('N')
+                    Copy-Item -LiteralPath $temporary -Destination $pending -ErrorAction Stop
+                    if ((Get-Item -LiteralPath $pending).Length -ne $source.bytes -or
+                        (Get-FileHash -LiteralPath $pending -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
+                      throw 'MYBOX_OFFICIAL_TRANSFER_HASH_MISMATCH'
+                    }
+                    Move-Item -LiteralPath $pending -Destination $target -ErrorAction Stop
+                    if ((Get-Item -LiteralPath $target).Length -ne $source.bytes -or
+                        (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
+                      throw 'MYBOX_OFFICIAL_FINAL_HASH_MISMATCH'
+                    }
+                    $officialCopied++
+                  }
+                  $receipt = @{ source = $url; author = 'Roblox Corporation'; sha256 = $expected; bytes = $source.bytes;
+                    sourceStatus = 'OFFICIAL_SOURCE_ARCHIVE_ONLY'; registrationStatus = 'NOT_APPROVED_BY_BACKUP';
+                    cloudSync = 'UNVERIFIED' } | ConvertTo-Json
+                  $receiptPath = $target + '.source.json'
+                  if (-not (Test-Path -LiteralPath $receiptPath)) {
+                    [IO.File]::WriteAllText($receiptPath,$receipt)
+                  }
+                  Write-Host "MYBOX_OFFICIAL_LOCAL_HASH_VERIFIED=$name"
+                } catch {
+                  $officialFailed++
+                  Write-Warning "MYBOX_OFFICIAL_ITEM_FAILED=${name}:$($_.Exception.GetType().Name):$($_.Exception.Message)"
+                } finally {
+                  if ($temporary) { Remove-Item -LiteralPath $temporary -Force -ErrorAction SilentlyContinue }
+                  if ($pending) { Remove-Item -LiteralPath $pending -Force -ErrorAction SilentlyContinue }
+                }
+              }
+            } catch {
+              Write-Warning "MYBOX_OFFICIAL_BACKUP_UNVERIFIED=$($_.Exception.GetType().Name)"
+            }
+            Write-Host "MYBOX_OFFICIAL_COPIED=$officialCopied EXISTING=$officialExisting FAILED=$officialFailed TOTAL=$($officialSources.Count) CLOUD_UNVERIFIED"
+            # 기존 등록 원본 백업 시간 예산은 그대로 유지한다.
+            $deadline = (Get-Date).AddSeconds(100)
             # [라이선스 추적] 원본 파일과 사용권한·출처·해시 메타데이터를 함께 보관한다.
             Copy-Item -LiteralPath $registryFile -Destination (Join-Path $destinationRoot 'assets-registered.json') -Force -ErrorAction Stop
             $sourcesFile = Join-Path $repo 'roblox-games\mare-essentia\assets\SOURCES.md'
