@@ -1,6 +1,24 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-11 02:10 UTC
+갱신: 2026-12-11 03:03 UTC
+
+## 전체 대기·재검사
+
+| 종류 | 차단 사유 | 건수 |
+|---|---|---:|
+| CardArt | pending_review | 182 |
+| Icons | pending_review | 3 |
+| Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 13 |
+| Naval | MODEL_PARENT_RIGHTS | 3 |
+| Naval | MODEL_PROOF_INVALID | 19 |
+| Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 32 |
+| People | MODEL_RESIDENT_REVIEW_REQUIRED | 100 |
+| Terrain | MODEL_TRUSTED_REVIEW_REQUIRED | 1 |
+| Town | MODEL_PROOF_INVALID | 1 |
+| Town | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING | 44 |
+| Town | MODEL_TRUSTED_REVIEW_REQUIRED | 8 |
+
+## 최근 인입 항목
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
