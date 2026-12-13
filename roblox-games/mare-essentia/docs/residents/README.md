@@ -24,7 +24,7 @@
 - 주민·인간형 적은 기존 `Pose.createR15`에서 실제 주인공의 R15 몸체 ID와 비율로 생성한다. 손·발·머리·관절을 별도 도형 또는 부분 메시 교체로 만들지 않는다.
 - 주인공의 외형 데이터가 아직 준비되지 않으면 기존 기본 리그를 유지하되 `default_pending`으로 기록하고 다음 생성에서 원본을 다시 확인한다. 실제 메시 일치 수와 15관절 연결을 Studio에서 대조한다.
 - 직업별 의상·신발·머리·장식·신체색과 전투·저장·비인간형 몬스터의 기존 구조는 보존한다. 실제 입체 얼굴 원본을 우선하고, 고전 얼굴은 중복 레이어 없이 유지한다.
-- 공식 [아바타 외형](https://create.roblox.com/docs/characters/appearance), [애니메이션 재생](https://create.roblox.com/docs/animation/using), [캐릭터 관절](https://create.roblox.com/docs/characters)을 기준으로 실제 주인공의 대기·걷기·달리기 애니메이션 ID를 기존 Pose 생성/재생 함수에서 전달한다. 지상전 인간형 적도 같은 기본 모션을 사용한다. 직업 작업 및 전투 전용 모션의 판정은 보존한다. 개별 손가락 관절과 표정·전투 동작 일치, 실제 재생 및 모바일 성능은 Studio 검증 전까지 미완료다.
+- 공식 [아바타 외형](https://create.roblox.com/docs/characters/appearance), [애니메이션 재생](https://create.roblox.com/docs/animation/using), [캐릭터 관절](https://create.roblox.com/docs/characters)을 기준으로 실제 주인공의 대기·걷기·달리기 애니메이션 ID를 기존 Pose 생성/재생 함수에서 전달한다. 지상전 인간형 적도 같은 기본 모션을 사용한다. 직업 작업 및 전투 전용 모션의 판정은 보존한다. 공식 DigitsRigDescription의 실제 30개 손가락 관절(손마다 15개)을 검사하고 손가락별 SetFingerControl로 파지·펴기·대화 제스처를 구동한다. 실제 입체 머리의 FaceControls로 눈 깜빡임·입·미소·눈썹·피격 표정을 구동한다. 없는 관절은 임의로 추가하지 않고 미지원으로 기록한다. 실제 손가락 변형·표정·전투 동작 일치 및 모바일 성능은 Studio 검증 전까지 미완료다.
 
 ## 층 구성 (R15)
 
