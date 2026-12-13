@@ -14584,6 +14584,23 @@ function RENDERERS.explore()
 		end
 	end
 	end -- 보고 탭
+	local conservation=view.knowledge and view.knowledge.museumConservation
+	if conservation and (scholarPage=="all" or scholarPage=="report" or scholarPage=="academy") then
+		add(function()
+			local buttons=nil
+			local action=conservation.action
+			if action=="preserve" or action=="study" then
+				buttons={{text=if action=="preserve" then "보존 기록 작성" else "올레 보름과 대조",color=COLORS.gold,onClick=function()
+					call("MuseumConservation",{phase=action})
+				end}}
+			end
+			local detail=conservation.message
+			if conservation.reference then detail ..= "\n"..conservation.reference end
+			local row=mkRow(content,"박물관 · "..conservation.label,detail,buttons,110)
+			row.Name="ScholarMuseumConservation"
+			return row
+		end)
+	end
 	if scholarPage == "report" then return end
 	-- 연구 논문: 관찰 노트 -> 초안 -> 학회 발표 -> 출판 (플레이어도 학자처럼 단계별로 올라간다)
 	if scholarPage ~= "academy" and view.chron then

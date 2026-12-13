@@ -1990,5 +1990,57 @@ do
 	check("비항해 백과 12학문 이상, 검증된 4지선다 36문제 이상", entries >= 12 and count >= 12 and questions >= 36)
 end
 
+
+-- The Copenhagen museum receipt comes from the actual Expo settlement, not old shown flags.
+do
+	local C: any = D.KnowledgeTree.MuseumConservation.Case
+	local award: any = Registry.handlers
+	local function player(year: number,port: string,built: boolean): any
+		local st=S.State.new("denmark",year)
+		st.portId=port
+		st.harbor[port]=10000
+		st.fame=50
+		st.discovered[C.card]=true
+		if built then st.landmarks[port]={museum=true} end
+		return st
+	end
+	local function phase(st: any): any
+		local r=S.Knowledge.viewOf(st).museumConservation
+		return r and r.phase
+	end
+	local function complete(st: any,op: string): boolean
+		return award.MuseumConservation(st,{phase=op,cardId=C.card,ownerId=99,portId=C.port})
+	end
+	local port=player(1650,C.port,true)
+	port.academy.shown[C.card]=true
+	check("보존: 예전 장소 불명 전시나 카드 보유로는 인증하지 않음", phase(port)=="need_exhibit" and not complete(port,"preserve"))
+	local absent=player(1650,C.port,true)
+	absent.discovered[C.card]=nil
+	check("보존: 승인된 소장품 없는 출품이 기록을 만들지 않음", not award.Expo(absent,{form="specimen",cardId=C.card}) and phase(absent)=="need_card")
+	check("보존: 기존 코펜하겐 박람회에서 실제로 고른 룬석만 기록", award.Expo(port,{form="specimen"}) and phase(port)=="preserve" and port.discovered[C.card])
+	local away=player(1650,"hamburg",true)
+	check("보존: 다른 박물관 전시·원격 신청으로 통과하지 못함", award.Expo(away,{form="specimen"}) and away.academy.last[C.exhibit]==nil and phase(away)==nil and not complete(away,"preserve"))
+	local noMuseum=player(1650,C.port,false)
+	check("보존: 일반 박람회는 그대로이나 박물관이 없으면 보존증명 없음", award.Expo(noMuseum,{form="specimen"}) and phase(noMuseum)=="need_museum" and noMuseum.academy.last[C.exhibit]==nil)
+	local coins,fame,day=port.coins,port.fame,port.day
+	check("보존: 실제 원본을 소비하지 않고 보존 뒤 먼저 학자 방문 필요", complete(port,"preserve") and phase(port)=="meet_scholar" and not complete(port,"study")
+		and port.discovered[C.card] and port.coins==coins and port.fame==fame and port.day==day)
+	-- Existing Visit validates this named scholar, age/port and the player's fame.
+	check("보존: 기존 실제 올레 보름 방문에서만 문헌 대조 진행", award.Visit(port,{scholarId=C.scholar}) and phase(port)=="study")
+	port=S.State.sanitize(S.State.serialize(port))
+	check("보존: 전시 및 보존 기록이 실제 개인 저장 경로에 남음", port~=nil and phase(port)=="study")
+	coins,fame,day=port.coins,port.fame,port.day
+	check("보존: 대조 연구는 1회 개인 기록, 보상이나 세계 자원 변경 없음", complete(port,"study") and phase(port)=="done"
+		and not complete(port,"study") and port.discovered[C.card] and port.coins==coins and port.fame==fame and port.day==day)
+	port=S.State.sanitize(S.State.serialize(port))
+	check("보존: 완료 후에도 재입장·재요청으로 새 연구/보상 없음", phase(port)=="done" and not complete(port,"study"))
+	local early=player(1640,C.port,true)
+	check("보존: 실제 출판 전에는 현지 학자라도 연구를 마칠 수 없음", award.Visit(early,{scholarId=C.scholar}) and award.Expo(early,{form="specimen"})
+		and complete(early,"preserve") and phase(early)=="before_publication" and not complete(early,"study"))
+	local late=player(1655,C.port,true)
+	check("보존: 활동기에 없는 학자나 과거 만남을 소환하지 않음", award.Expo(late,{form="specimen"})
+		and complete(late,"preserve") and phase(late)=="scholar_unavailable" and not award.Visit(late,{scholarId=C.scholar}) and not complete(late,"study"))
+end
+
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
 if fail > 0 then error("지식=전투 테스트 실패") end
