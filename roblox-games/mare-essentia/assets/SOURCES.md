@@ -3260,3 +3260,12 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 등록은 기존 이미지 해시 승인·기존 Roblox 권한 등록 경로를 사용하며 신규 업로드 요청의 `expectedPrice`는 0이다. 자산 번호·체험 권한·실제 사용 여부는 별도 기록한다.
 
 별도 보강: `CardArt/event_chart_cape_indian_ocean` (1920×1080, `085243dcaf5a3ce493d31359d47a5f9e0d8a2ab4b8888d87554a1773b7d705d9`)는 희망봉부터 남서 인도양까지의 실제 지형 전용이다. 동일 Natural Earth v5.1.2 1:50m 공개 도메인 자료·투영 원장·해시 승인 및 정확한 `expectedPrice=0`을 사용한다. 케이프타운·모잠비크·킬와·잔지바르·몸바사·모가디슈·포트루이 7항구 좌표를 대조했으며, 서아프리카·기존 인도양 해도를 교체하지 않는다.
+| `cardart/` | zoo_frigatebird.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_frigatebird.png |
+| `cardart/` | zoo_giant_clam.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_giant_clam.png |
+| `cardart/` | zoo_indian_elephant.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_indian_elephant.png |
+| `cardart/` | zoo_koi.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_koi.png |
+| `cardart/` | zoo_komodo.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_komodo.png |
+| `cardart/` | zoo_lagoon_birds.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_lagoon_birds.png |
+| `cardart/` | zoo_mahi.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_mahi.png |
+| `cardart/` | zoo_manatee.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_manatee.png |
+| `cardart/` | zoo_metamorphosis.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_metamorphosis.png |
