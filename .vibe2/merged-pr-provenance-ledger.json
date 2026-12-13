@@ -560645,11 +560645,160 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_4af948888856420dec7dcb98",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19148",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "09a33281ae12bac62e67fe59ad05df41c06f9444",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19148,
+        "baseBranch": "main",
+        "headBranch": "fix/mare-guide-intro-transition",
+        "baseSha": "09a33281ae12bac62e67fe59ad05df41c06f9444",
+        "headSha": "8025dbf9400e5e909fabfcf170dceb50cf5c809d",
+        "mergeCommitSha": "482b5f7b86b13ddba8258d3c22a33447f229bf4c",
+        "mergedAt": "2026-12-13T15:44:01Z",
+        "authorLogin": "hans1177",
+        "titleHash": "79be538661a56b79463a68c8c2d7de7aaa2923a241a5909befff456cc77dc311",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "fix/mare-guide-intro-transition",
+        "candidateSha": "8025dbf9400e5e909fabfcf170dceb50cf5c809d"
+      },
+      "changeStats": {
+        "changedFileCount": 23,
+        "codingRelevantFileCount": 12,
+        "addedLineCount": 215,
+        "deletedLineCount": 467,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/cardart/am_anaconda.png",
+          "roblox-games/mare-essentia/assets/cardart/am_anaconda.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_beaver.png",
+          "roblox-games/mare-essentia/assets/cardart/am_beaver.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_bison.png",
+          "roblox-games/mare-essentia/assets/cardart/am_bison.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_cod_grand.png",
+          "roblox-games/mare-essentia/assets/cardart/am_cod_grand.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_iguana.png",
+          "roblox-games/mare-essentia/assets/cardart/am_iguana.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_jaguar.png",
+          "roblox-games/mare-essentia/assets/cardart/am_jaguar.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_macaw.png",
+          "roblox-games/mare-essentia/assets/cardart/am_macaw.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_piranha.png",
+          "roblox-games/mare-essentia/assets/cardart/am_piranha.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_toucan.png",
+          "roblox-games/mare-essentia/assets/cardart/am_toucan.png.license.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/cardart/am_anaconda.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_beaver.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_bison.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_cod_grand.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_iguana.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_jaguar.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_macaw.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_piranha.png.license.json",
+          "roblox-games/mare-essentia/assets/cardart/am_toucan.png.license.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19148",
+        "merge-commit:482b5f7b86b13ddba8258d3c22a33447f229bf4c",
+        "base-main:09a33281ae12bac62e67fe59ad05df41c06f9444"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4112
+    "total": 4113
   }
 }
