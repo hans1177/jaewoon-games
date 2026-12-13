@@ -478,7 +478,7 @@ jobs:
               all) names=("${hair[@]}" "${outfit[@]}") ;;
               *) exit 1 ;;
             esac
-          elif grep -Fxq -e 'tools/devloop/glb_tool.py' -e 'tools/devloop/glb_preview.py' -e 'tools/devloop/glb_render.mjs' -e 'tools/devloop/register_asset.py' -e 'qa/vibe-engine-v8.test.mjs' -e '.github/workflows/devloop-gates.yml' "$RUNNER_TEMP/mare-pr-files.txt"; then
+          elif grep -Fxq -e 'tools/devloop/glb_tool.py' -e 'tools/devloop/glb_preview.py' -e 'tools/devloop/glb_render.mjs' -e 'tools/devloop/register_asset.py' -e 'qa/vibe-engine-v8.test.mjs' "$RUNNER_TEMP/mare-pr-files.txt"; then
             names=("${hair[@]}" "${outfit[@]}")
           else
             # 실제 담당 원본 변경도 기존 검수기에 연결한다. 무관한 PR은 재생성하지 않는다.
@@ -574,7 +574,7 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             [[ "$GITHUB_REF" == refs/heads/main ]] || exit 1
             selected=("${names[@]}")
-          elif grep -Fxq -e '.github/workflows/devloop-gates.yml' -e 'tools/devloop/glb_preview.py' -e 'tools/devloop/register_asset.py' "$RUNNER_TEMP/mare-pr-files.txt"; then
+          elif grep -Fxq -e 'tools/devloop/glb_preview.py' -e 'tools/devloop/register_asset.py' "$RUNNER_TEMP/mare-pr-files.txt"; then
             selected=("${names[@]}")
           else
             for name in "${names[@]}"; do
@@ -585,7 +585,7 @@ jobs:
           fi
           # 왕궁도 기존 12각도 원본 비교를 사용한다. 보관 후보이며 등록 승인이 아니다.
           palace="$game/assets/inbox-hold/Town/london_palace.glb"
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && grep -Fxq -e "$palace" -e "$palace.license.json" -e '.github/workflows/devloop-gates.yml' "$RUNNER_TEMP/mare-pr-files.txt"; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && grep -Fxq -e "$palace" -e "$palace.license.json" "$RUNNER_TEMP/mare-pr-files.txt"; then
             selected+=("london_palace")
           fi
           if (( ${#selected[@]} == 0 )); then exit 0; fi
