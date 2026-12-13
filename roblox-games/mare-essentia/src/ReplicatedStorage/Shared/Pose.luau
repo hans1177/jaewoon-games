@@ -479,6 +479,29 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	local root = model:FindFirstChild("HumanoidRootPart")
 	if not humanoid or not root then model:Destroy(); return nil end
+	-- 주인공의 실제 손·발 메시만 복사한다. 기존 주민 크기와 손목·발목 관절은 그대로 쓴다.
+	local captain = Players.LocalPlayer and Players.LocalPlayer.Character
+	local captainHumanoid = captain and captain:FindFirstChildOfClass("Humanoid")
+	if captainHumanoid and captainHumanoid.RigType == Enum.HumanoidRigType.R15 then
+		local copied = 0
+		for _, name in { "LeftHand", "RightHand", "LeftFoot", "RightFoot" } do
+			local source = captain:FindFirstChild(name)
+			local target = model:FindFirstChild(name)
+			if source and source:IsA("MeshPart") and source.MeshId ~= ""
+				and target and target:IsA("MeshPart") and target.Transparency < 0.95
+				and not source:FindFirstChildWhichIsA("Bone", true) then
+				local originalSize = target.Size
+				local originalTexture = target.TextureContent
+				local applied = pcall(target.ApplyMesh, target, source)
+				if applied then
+					target.Size = originalSize
+					target.TextureContent = originalTexture
+					copied += 1
+				end
+			end
+		end
+		model:SetAttribute("NpcCaptainLimbMeshCount", copied)
+	end
 	local skins = { Color3.fromRGB(242, 205, 170), Color3.fromRGB(214, 165, 125), Color3.fromRGB(176, 125, 90), Color3.fromRGB(128, 88, 62) }
 	local skin = skins[rng:NextInteger(1, #skins)]
 	local trousers = (outfit and outfit.trousers) or Color3.fromRGB(rng:NextInteger(70, 120), rng:NextInteger(62, 105), rng:NextInteger(55, 95))
