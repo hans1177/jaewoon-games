@@ -632,7 +632,7 @@ return function(D, S)
 		-- [첫 카드] '첫 발견' 보상·일지는 유지하지만 자동 퀘스트 컷신을 재생하지 않는다.
 		-- [도시 자동 이벤트] 자동 달성 퀘스트는 같은 방문에서 한 편만 연출한다.
 		-- 플레이어가 수동으로 수행한 일반 의뢰 완료 장면은 종전처럼 모두 재생한다.
-		local showScene = not quest.cardAcquisitionGoal and quest.id ~= "q_first_discovery" and (quest.starterGiver ~= nil or not AUTO_KINDS[quest.kind]
+		local showScene = not quest.cardAcquisitionGoal and quest.id ~= "q_first_discovery" and (quest.expandedCompanionId ~= nil or quest.starterGiver ~= nil or not AUTO_KINDS[quest.kind]
 			or (state._autoEventPort ~= state.portId and not (state.history and state.history.pending)))
 		if showScene then
 			state._scenes = state._scenes or {}
@@ -689,7 +689,7 @@ return function(D, S)
 			table.insert(msgs,"이야기 창에서 배틀 카드 상자를 열 수 있어요.")
 		end
 		-- 어려운 기술 퀘스트(연속 퀘스트·지식 이해)를 해내면 역사가 앞당겨진다
-		if quest.after or quest.kind == "understand_card" or quest.kind == "understand" then
+		if not quest.expandedCompanionId and (quest.after or quest.kind == "understand_card" or quest.kind == "understand") then
 			S.Pace.addMsg(state, 5 + math.floor(quest.rewardFame / 10), msgs, "퀘스트 완수")
 		end
 	end
