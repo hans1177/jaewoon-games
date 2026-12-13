@@ -329,15 +329,60 @@ return function(D, S)
 		return if K.hasLandmark(state, state.portId, "hall") then K.LandmarkById.hall.jointFast else JOINT_COOLDOWN
 	end
 
+	local function namedProject(state)
+		local R = D.FirstTechnologyResearch
+		local p = R and R.Project
+		if not p or p.portId ~= state.portId then return nil end
+		local year = S.State.year(state)
+		if year < p.fromYear or year > p.throughYear then return nil end
+		local receipt = R.read(state)[p.id]
+		local met, missing = R.projectEvidence(state)
+		local dev = S.Village.portDev(state, p.portId)
+		local open = dev and D.Facilities.has("scholar", p.portId, S.Harbor.level(state), dev.level)
+		local last = state.academy and state.academy.last["joint:" .. p.portId .. ":" .. p.discipline]
+		local waiting = if last then math.max(0, jointCooldown(state) - (state.day - last)) else 0
+		if receipt or (state.academy and state.academy.last[p.record] ~= nil) then
+			return p, if receipt and receipt.status == "paid" then "내가 세계 첫 협업자"
+				elseif receipt and receipt.status == "pending" then "공동 발표 완료 · 최초 기록 확인 중"
+				else "내 공동 발표 완료"
+		end
+		if not open then return p, "암스테르담 서재가 열린 뒤 참여할 수 있어요." end
+		if not met then return p, "학자 화면에서 렘브란트를 먼저 만나세요." end
+		if #missing > 0 then
+			local names = {}
+			for _, id in missing do table.insert(names, cardName(id)) end
+			return p, "아직 보고할 지식: " .. table.concat(names, " · ")
+		end
+		return p, if waiting > 0 then string.format("기존 공동 발표 대기 %d일", waiting) else nil
+	end
+
+	local function namedProjectView(state)
+		local p, blocked = namedProject(state)
+		if not p then return nil end
+		local credit = S.Econ and S.Econ.firstCollaboration and S.Econ.firstCollaboration(state, p.id)
+		local nation = credit and D.Ports.Nations[credit.nationId]
+		return { id = p.id, name = p.name, discipline = p.discipline, blocked = blocked, firstNation = nation and nation.name }
+	end
+
 	-- 공동 발표: 학자와 함께 연구를 발표한다. 내가 이해한 지식·가져온 수집품(관련 교역품)·완료한 지식 퀘스트가 기여로 인정되고,
 	-- 그만큼 이 항구의 그 학문 기술이 발전한다. 기술이 오르면 항구의 연구 성과와 관련 교역품 공급이 커진다.
 	function handlers.JointPresent(state, p)
+		if type(p) ~= "table" then return false, "잘못된 요청" end
+		local project
+		if p.projectId ~= nil then
+			local candidate, blocked = namedProject(state)
+			if not candidate or p.projectId ~= candidate.id or p.disc ~= candidate.discipline then
+				return false, "지금 여기에서 진행할 수 없는 공동 발표예요."
+			end
+			if blocked then return false, blocked end
+			project = candidate
+		end
 		local disc = type(p.disc) == "string" and K.DisciplineById[p.disc]
 		if not disc then
 			return false, "잘못된 요청"
 		end
 		local sc = jointScholar(state, disc.id)
-		if not sc then
+		if not sc or (project and sc.id ~= project.scholarId) then
 			return false, "지금 이 항구에는 그 학문의 학자가 없어요"
 		end
 		local n = understoodIn(state, disc.id)
@@ -408,6 +453,11 @@ return function(D, S)
 		table.insert(msgs, string.format("학계의 평가: 명성 +%d, 연구 지원금 +%d코인", fame, coins))
 		S.Perk.addAffinity(state, 2, msgs)
 		S.Perk.gainSpec(state, disc.field, 10, msgs)
+		if project then
+			a.last[project.record] = state.day
+			D.FirstTechnologyResearch.queueProject(state)
+			table.insert(msgs, "〈야경〉의 빛과 인물 동작을 대조해 구도에 관한 공동 발표를 마쳤어요.")
+		end
 		return true, table.concat(msgs, "\n")
 	end
 
@@ -889,6 +939,7 @@ return function(D, S)
 			out.academy = {
 				research = math.floor(r * 100 + 0.5), harborLevel = lvl, disciplines = names, present = pres,
 				presentMin = PRESENT_MIN, presented = a.presented, expos = a.expos, joint = a.joint or 0,
+				namedProject = namedProjectView(state),
 			buildings = (function()
 				local rows = {}
 				for _, lm in K.Landmarks do

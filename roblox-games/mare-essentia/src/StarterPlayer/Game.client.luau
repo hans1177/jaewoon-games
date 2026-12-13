@@ -3382,7 +3382,11 @@ do
 		if view.myFirstResearch and #view.myFirstResearch > 0 then
 			head("최초 연구 기록")
 			for _, research in view.myFirstResearch do
-				local result = if research.status == "paid" then string.format("최초 등록 · 연구 후원금 +%d코인", research.coins) else "최초 여부와 후원금을 확인 중이에요."
+				local result = if research.collaboration then
+					(if research.status == "paid" then "세계 첫 협업 · 공동 발표 완료"
+						elseif research.status == "pending" then "공동 발표 완료 · 최초 기록 확인 중" else "내 공동 발표 완료")
+					elseif research.status == "paid" then string.format("최초 등록 · 연구 후원금 +%d코인", research.coins)
+					else "최초 여부와 후원금을 확인 중이에요."
 				goal(research.name, string.format("%d년 · %s\n%s", research.year, research.port, result))
 			end
 		end
@@ -11914,12 +11918,13 @@ function RENDERERS.market()
 			end
 		end
 		if view.worldFirstTechnology and #view.worldFirstTechnology > 0 then
-			add(function() return mkHeader(content, "세계 첫 연구와 실용화") end)
+			add(function() return mkHeader(content, "세계 첫 연구·협업·실용화") end)
 			for _, record in ipairs(view.worldFirstTechnology) do
 				add(function()
 					local city = PortData.Ports[record.portId]
 					local nation = record.nationId and PortData.Nations[record.nationId]
-					local badge = if record.kind == "discovery" then "세계 첫 연구" else "세계 첫 실용화"
+					local badge = if record.kind == "collaboration" then "세계 첫 협업"
+						elseif record.kind == "discovery" then "세계 첫 연구" else "세계 첫 실용화"
 					local place = city and city.name or record.portId
 					local detail = if nation then place .. " · " .. nation.name else place
 					return mkRow(content, record.name .. " · " .. badge, detail, {}, 62)
@@ -14647,6 +14652,20 @@ function RENDERERS.explore()
 	if scholarPage == "paper" then
 		if not view.chron then add(function() return mkLabel(content, "현재 연구 논문 정보가 없어요.", 15, INK_SOFT, false) end) end
 		return
+	end
+	if scholarPage == "academy" or scholarPage == "all" then
+		local p = view.knowledge and view.knowledge.academy and view.knowledge.academy.namedProject
+		if p then
+			add(function()
+				local detail = "1642년 〈야경〉의 빛과 움직임이 시선을 이끄는 방식을 비교해요."
+					.. "\n" .. (p.blocked or "렘브란트와 구도 공동 발표 가능")
+				if p.firstNation then detail ..= "\n세계 첫 협업 기록 · " .. p.firstNation end
+				return mkRow(content, p.name, detail, {{
+					text = "구도 공동 발표", enabled = p.blocked == nil, color = COLORS.gold,
+					onClick = function() call("JointPresent", { disc = p.discipline, projectId = p.id }) end,
+				}}, 112)
+			end)
+		end
 	end
 	-- [세계 박람회] 개인 출품/상금과 별개. 실물 상품은 기존 교역소로만 이동한다.
 	local expo = view.worldExpo
