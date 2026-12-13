@@ -58,6 +58,33 @@
       "path": "runs/49100927489"
     },
     {
+      "runId": "49103567493",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-13T11:30:56.050Z",
+      "sourceRevision": "29c421ba88948411d173f7e001f0f1efb6f538ca",
+      "captureArtifact": {
+        "name": "studio-frames-49103567493",
+        "retentionDays": 1,
+        "runId": "49103567493"
+      },
+      "result": "FAIL",
+      "frames": 12,
+      "changedFrames": 9,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 54,
+        "plannedClicks": 14,
+        "successfulClicks": 6,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 12,
+        "abortedEarly": true
+      },
+      "path": "runs/49103567493"
+    },
+    {
       "runId": "49103400772",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-weapons.json",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/49102081274"
-    },
-    {
-      "runId": "49101242449",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-13T11:09:42.355Z",
-      "sourceRevision": "e3525e22f06309626301e22b3111be2fb991d042",
-      "captureArtifact": {
-        "name": "studio-frames-49101242449",
-        "retentionDays": 1,
-        "runId": "49101242449"
-      },
-      "result": "FAIL",
-      "frames": 12,
-      "changedFrames": 9,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 54,
-        "plannedClicks": 14,
-        "successfulClicks": 6,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 12,
-        "abortedEarly": true
-      },
-      "path": "runs/49101242449"
     },
     {
       "runId": "49097230220",
