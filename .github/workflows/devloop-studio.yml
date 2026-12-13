@@ -78,26 +78,35 @@ permissions:
   pull-requests: write
   actions: write
 concurrency:
-  group: roblox-studio-shared-host
+  group: ${{ inputs.backup_only && vars.MYBOX_DEDICATED_RUNNER == 'true' && 'roblox-mybox-archive-host' || 'roblox-studio-shared-host' }}
   cancel-in-progress: false
   queue: max
 jobs:
   capture:
     if: github.repository == 'hans1177/jaewoon-games' && (github.event_name == 'push' || inputs.game == 'mare-essentia') && (!inputs.backup_only || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.candidate_ref == '' && inputs.motion_atom == '' && !inputs.video_only && inputs.script == '' && (inputs.port_batch == '0' || inputs.port_batch == '')))
-    runs-on: [self-hosted, Windows, X64, roblox-studio-authenticated]
+    runs-on: [self-hosted, Windows, X64, "${{ inputs.backup_only && vars.MYBOX_DEDICATED_RUNNER == 'true' && 'roblox-mybox-dedicated' || 'roblox-studio-authenticated' }}"]
     timeout-minutes: 50
     steps:
       - name: Free runner E drive space
-        if: ${{ !inputs.backup_only }}
+        if: ${{ !inputs.backup_only || vars.MYBOX_DEDICATED_RUNNER == 'true' }}
         id: studio_disk
         env:
           VIDEO_ONLY_IN: ${{ inputs.video_only || false }}
           MOTION_CHECKOUT: ${{ github.event_name == 'push' || inputs.motion_atom != '' }}
+          MYBOX_DEDICATED: ${{ inputs.backup_only && vars.MYBOX_DEDICATED_RUNNER == 'true' }}
         # [E: 실행기 보존] 등록정보·실행기·게임 원본·현재 작업은 건드리지 않는다.
         # [지난 작업 정리] 1시간이 지난 QA 캡처·임시 빌드만 정리하고 실제 삭제 성공 용량을 기록한다.
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
           $ErrorActionPreference = 'Stop'
+          # [입고 전용] 촬영 실행기 작업폴더는 건드리지 않고 등록 모델만 수신한다.
+          if ($env:MYBOX_DEDICATED -eq 'true') {
+            $paths = @('/*','!/*/','/roblox-games/mare-essentia/assets-registered.json','/roblox-games/mare-essentia/assets/SOURCES.md','/roblox-games/mare-essentia/assets/**/*.glb','/roblox-games/mare-essentia/assets/**/*.fbx','/roblox-games/mare-essentia/assets/**/*.blend')
+            (@('paths<<STUDIO_SPARSE_END') + $paths + @('STUDIO_SPARSE_END')) | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+            if (([IO.DriveInfo]::new('E:\')).AvailableFreeSpace -lt 2GB) { throw 'MYBOX_RUNNER_E_SPACE_LOW' }
+            Write-Host 'STUDIO_CHECKOUT_SCOPE=MYBOX_REGISTERED_MODELS_ONLY'
+            return
+          }
           # [N: 고정 보관] 공용 모션은 원본·검증기·기존 실행기와 place 제작 소스만 받는다.
           # Git 객체, 러너 인증정보, 게임 저장은 로컬에 유지한다.
           $motionOnly = $env:MOTION_CHECKOUT -eq 'true'
@@ -298,7 +307,7 @@ jobs:
             throw 'ROBLOX_STUDIO_E_DRIVE_FREE_SPACE_REQUIRED'
           }
       - uses: actions/checkout@v4
-        if: ${{ !inputs.backup_only }}
+        if: ${{ !inputs.backup_only || vars.MYBOX_DEDICATED_RUNNER == 'true' }}
         with:
           path: main
           ref: ${{ inputs.candidate_ref || github.sha }}
@@ -311,7 +320,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: ${{ steps.studio_disk.outputs.paths }}
       - name: Verify E drive after Studio checkout
-        if: ${{ !inputs.backup_only }}
+        if: ${{ !inputs.backup_only || vars.MYBOX_DEDICATED_RUNNER == 'true' }}
         # [운영 복구] 스파스 체크아웃의 실제 Git 팩 크기와 남은 용량을 기록해 0GB 재발을 탐지한다.
         # [실패 차단] 작업 폴더나 Git 객체를 임의 삭제하지 않는다. 로컬 공간 부족이면 빌드 전에 중단한다.
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
@@ -2193,19 +2202,21 @@ jobs:
         # [백업 전용] 무료 네이버 MYBOX N:이 연결된 경우에만 기존 등록 원본을 증분 복사한다.
         # [게임 보호] QA 스크린샷, .git, 게임 저장 파일, 미검증 바이너리, 러너 등록정보는 백업하지 않는다.
         # [승인 분리] 원본 해시/사용권한 확인은 백업 자격일 뿐 실제 게임 품질 승인 또는 출시 PASS가 아니다.
-        if: ${{ !inputs.video_only && !cancelled() && env.STUDIO_MOTION_ATOM == '' }}
+        if: ${{ !inputs.video_only && !cancelled() && env.STUDIO_MOTION_ATOM == '' && (inputs.backup_only || vars.MYBOX_DEDICATED_RUNNER != 'true') }}
         env:
           MYBOX_BACKUP_ONLY: ${{ inputs.backup_only || false }}
+          MYBOX_DEDICATED: ${{ inputs.backup_only && vars.MYBOX_DEDICATED_RUNNER == 'true' }}
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
           $ErrorActionPreference = 'Stop'
           $backupOnly = $env:MYBOX_BACKUP_ONLY -eq 'true'
+          $dedicated = $env:MYBOX_DEDICATED -eq 'true'
           # [러너 자체 진단] Claude 앱 연결 없이 현재 GitHub Actions 러너 계정·세션·정확한 실행기 개수를 확인한다.
           $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
           $session = (Get-Process -Id $PID).SessionId
           Write-Host "MYBOX_RUNNER_ACCOUNT=$($identity.Name)"
           Write-Host "MYBOX_RUNNER_SESSION=$session"
-          $listenerPath = [IO.Path]::GetFullPath('E:\JaewoonRobloxStudioRunner\bin\Runner.Listener.exe')
+          $listenerPath = if ($dedicated) { Join-Path (Split-Path (Split-Path $env:RUNNER_TEMP -Parent) -Parent) 'bin\Runner.Listener.exe' } else { [IO.Path]::GetFullPath('E:\JaewoonRobloxStudioRunner\bin\Runner.Listener.exe') }
           $listeners = @(Get-CimInstance Win32_Process -Filter "Name='Runner.Listener.exe'" -ErrorAction SilentlyContinue |
             Where-Object { $_.ExecutablePath -and [string]::Equals([IO.Path]::GetFullPath($_.ExecutablePath),$listenerPath,[StringComparison]::OrdinalIgnoreCase) })
           Write-Host "MYBOX_RUNNER_LISTENER_COUNT=$($listeners.Count)"
@@ -2245,7 +2256,8 @@ jobs:
           }
           $repo = Join-Path $env:GITHUB_WORKSPACE 'main'
           $registryFile = Join-Path $repo 'roblox-games\mare-essentia\assets-registered.json'
-          if (-not $backupOnly -and -not (Test-Path -LiteralPath $registryFile -PathType Leaf)) {
+          if ((-not $backupOnly -or $dedicated) -and -not (Test-Path -LiteralPath $registryFile -PathType Leaf)) {
+            if ($dedicated) { throw 'MYBOX_REGISTERED_SOURCE_CHECKOUT_MISSING' }
             Write-Host 'MYBOX_BACKUP=SKIPPED_SOURCE_CHECKOUT_MISSING'
             return
           }
@@ -2289,7 +2301,7 @@ jobs:
           $maxFiles = 32
           $deadline = (Get-Date).AddSeconds(100)
           try {
-            if (-not $backupOnly) {
+            if (-not $backupOnly -or $dedicated) {
               $registry = Get-Content -LiteralPath $registryFile -Raw -Encoding UTF8 | ConvertFrom-Json
               if (-not $registry.assets) { throw 'MYBOX_REGISTRY_ASSETS_MISSING' }
             }
@@ -2372,7 +2384,7 @@ jobs:
             $officialFailed = 0
             $officialDeadline = (Get-Date).AddMinutes($(if ($backupOnly) { 25 } else { 5 }))
             $officialFolder = Join-Path $destinationRoot 'official-originals'
-            # 동일 Windows 로그인 세션의 런스페이스를 사용한다. N: 연결과 기존 단일 러너 직렬화는 유지.
+            # 동일 Windows 로그인 세션의 런스페이스를 사용한다. 입고 전용 그룹은 동일 보관 대상의 동시 쓰기를 방지한다.
             # 입고 전용은 최대 4개 파일을 병렬 다운로드·저장하고, 일반 촬영의 시간 예산과 순차 백업은 보존한다.
             $parallelism = if ($backupOnly) { 4 } else { 1 }
             $officialWorker = {
@@ -2504,7 +2516,7 @@ jobs:
                 @('### MYBOX official originals', "- Saved: $officialCopied / Existing: $officialExisting / Failed: $officialFailed / Total: $($officialSources.Count)", '- Cloud sync: unverified') | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding UTF8
               }
               if ($officialFailed -gt 0 -or ($officialCopied + $officialExisting) -ne $officialSources.Count) { throw 'MYBOX_OFFICIAL_ARCHIVE_INCOMPLETE' }
-              return
+              if (-not $dedicated) { return }
             }
             # 기존 등록 원본 백업 시간 예산은 그대로 유지한다.
             $deadline = (Get-Date).AddSeconds(100)
