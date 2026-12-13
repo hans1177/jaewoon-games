@@ -84,7 +84,7 @@ jobs:
           backup_only=false
           extra_args=()
           if [ "$GITHUB_EVENT_NAME" = push ]; then
-            changed=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq '.files[].filename')
+            changed=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq '.files[].filename' 2>/dev/null || true)
             if [ "$changed" = '.github/workflows/studio-autoqa.yml' ]; then
               backup_only=true
             elif [ "$changed" = '.github/workflows/devloop-studio.yml' ]; then
@@ -96,7 +96,9 @@ jobs:
                 # 기존 마지막 백업 단계의 본문만 바뀐 경우에만 원본 입고로 분류한다.
                 old_prefix=$(awk -v marker="$backup_marker" '$0==marker {seen=1} {print} seen && $0=="        run: |" {exit}' <<< "$old")
                 new_prefix=$(awk -v marker="$backup_marker" '$0==marker {seen=1} {print} seen && $0=="        run: |" {exit}' <<< "$new")
-                if [[ "$old_prefix" == "$new_prefix" && "$old" != "$new" && "$new_prefix" == *'        run: |' ]]; then
+                if [[ "$old_prefix" == "$new_prefix" && "$old" != "$new" && "$new_prefix" == *'        run: |' ]] &&
+                   awk -v marker="$backup_marker" '$0==marker {seen=1} seen && $0=="        run: |" {body=1; next} body && NF && $0 !~ /^          / {bad=1} END {exit !(body && !bad)}' <<< "$old" &&
+                   awk -v marker="$backup_marker" '$0==marker {seen=1} seen && $0=="        run: |" {body=1; next} body && NF && $0 !~ /^          / {bad=1} END {exit !(body && !bad)}' <<< "$new"; then
                   backup_only=true
                 fi
               fi
@@ -135,7 +137,7 @@ jobs:
             done <<< "$done_heads"
             script=''
             extra_args=(-f 'backup_only=true')
-            echo "MYBOX_REQUEST_QUEUED_BEHIND_EXISTING=$head"
+            echo "MYBOX_REQUEST_DISPATCHING=$head"
           else
           # 기존 마력숲 전용 검사 취소 정책 유지.
           stale=$(printf '%s' "$active_runs" | jq -r '.workflow_runs[] | select((.display_title // "") | contains(" · fantasy-survival ·")) | .id')
