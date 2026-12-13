@@ -350,6 +350,26 @@ function J.collect(ctx,view)
 	return stories
 end
 
+-- Guides focus an already collected exact story key; unknown/legacy IDs leave the normal list.
+function J.focusQuest(stories, id)
+	if type(id)~="string" or id=="" then return nil end
+	local match,best= nil, math.huge
+	for _,host in stories do
+		for _,path in host.variants or {host} do
+			for _,n in path.nodes do
+				if n.questId==id or n.id==id then
+					local order=rank[n.status] or math.huge
+					if order<best then
+						best=order
+						match={key=host.key,variant=path.key,node=n.id}
+					end
+				end
+			end
+		end
+	end
+	return match
+end
+
 function J.filtered(stories,filter)
 	local out={}
 	for _, r in stories do
