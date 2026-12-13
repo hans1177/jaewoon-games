@@ -406,7 +406,9 @@ jobs:
           import urllib.request, urllib.parse, urllib.error
           root = pathlib.Path('roblox-games/mare-essentia')
           manifest = root/'assets/APPROVED_IMAGES.json'
-          doc = json.loads(manifest.read_text(encoding='utf-8'))
+          manifest_bytes = manifest.read_bytes()
+          doc = json.loads(manifest_bytes)
+          approval_base = hashlib.sha256(manifest_bytes).hexdigest()[:12]
           pending = doc.get('dropboxPending', {})
           if not pending:
               print('CARD_DROPBOX_NO_REVIEWED_CANDIDATE')
@@ -471,7 +473,10 @@ jobs:
               # 화면 원화는 실제 등록 중인 256색 PNG의 교체만 허용한다.
               if ui and (previous.get('source')!=str(target) or old_raw[:8]!=b'\x89PNG\r\n\x1a\n' or len(old_raw)<26 or old_raw[12:16]!=b'IHDR' or old_raw[25]!=3):
                   raise SystemExit('CARD_DROPBOX_UI_REGISTERED_INDEXED_REQUIRED:'+card)
-              branch = 'mare-dropbox-card-'+name+'-'+digest[:12]
+              # The same art may be waiting while unrelated approvals change. Key the
+              # exact candidate to both its art and the current approval ledger state.
+              # Leave old branches and reviews intact; never force-update a candidate.
+              branch = 'mare-dropbox-card-'+name+'-'+digest[:12]+'-'+approval_base
               remote = subprocess.run(['git','ls-remote','--exit-code','--heads','origin','refs/heads/'+branch],capture_output=True,env=safe_env)
               if remote.returncode == 0:
                   print('CARD_DROPBOX_CANDIDATE_EXISTS',card,branch)
@@ -542,7 +547,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$CARD_BRANCH" =~ ^mare-dropbox-card-((eu|ea|me|nw|af|sa)_[0-9]{2}|ui_[a-z0-9_]+)-[a-f0-9]{12}$ ]]
+          [[ "$CARD_BRANCH" =~ ^mare-dropbox-card-((eu|ea|me|nw|af|sa)_[0-9]{2}|ui_[a-z0-9_]+)-[a-f0-9]{12}(-[a-f0-9]{12})?$ ]]
           card="$(printf '%s' "$CARD_BRANCH" | cut -d- -f4)"
           pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --head "$CARD_BRANCH" --json number --jq '.[0].number // empty')"
           if [[ -z "$pr" ]]; then
@@ -582,11 +587,18 @@ jobs:
           main_revision=api('repos/'+repo+'/git/ref/heads/main')['object']['sha']
           if len(main_revision)!=40 or any(c not in '0123456789abcdef' for c in main_revision):
               raise SystemExit('CARD_DROPBOX_MAIN_REF_INVALID')
-          current=json.loads(contents(manifest,main_revision))
+          current_bytes=contents(manifest,main_revision)
+          current=json.loads(current_bytes)
           candidate=current.get('dropboxPending',{}).get(card)
           if not candidate:
               raise SystemExit('CARD_DROPBOX_PENDING_REVIEW_CHANGED')
           review=candidate['review']
+          source_ref='mare-dropbox-card-'+name+'-'+review['sourceSha256'][:12]
+          pinned_ref=source_ref+'-'+hashlib.sha256(current_bytes).hexdigest()[:12]
+          # Legacy candidates still undergo full current-ledger equality below.
+          # A stale new candidate is left unmerged and the existing schedule stages the reviewed art again.
+          if os.environ['CARD_BRANCH'] not in (source_ref,pinned_ref):
+              raise SystemExit('CARD_DROPBOX_REVIEW_BASE_CHANGED:'+card)
           live=json.loads(contents('roblox-games/mare-essentia/assets-registered.json',main_revision))['assets']
           old=live.get(card,{})
           if not ui and 'replacesSha256' not in review and 'replacesAssetId' not in review:
