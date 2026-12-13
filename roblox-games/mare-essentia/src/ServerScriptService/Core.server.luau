@@ -784,6 +784,9 @@ local function settleMunicipalSupply(player, session, payload)
 		if not transfer.isId(payload.firstSupplyRequestId) or state.pendingBattle then
 			return { ok = false, message = "현재 이 조달 계약을 진행할 수 없어요." }
 		end
+		if current and current.stage == "refunded" and current.requestId == payload.firstSupplyRequestId then
+			return { ok = false, message = "그 계약의 예약 화물은 이미 반환됐어요.", view = S.View.build(state, ctx) }
+		end
 		local old = current and current.paidRequests[payload.firstSupplyRequestId]
 		if old then
 			local match = transfer.matchesRequest(old, payload)
