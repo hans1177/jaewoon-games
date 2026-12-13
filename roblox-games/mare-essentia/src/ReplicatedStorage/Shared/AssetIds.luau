@@ -415,6 +415,7 @@ return {
 	["CardArt/nw_03"] = 135694153365819,
 	["CardArt/nw_13"] = 71468454959360,
 	["CardArt/nw_32"] = 91212967674222,
+	["CardArt/nw_33"] = 117091072551618,
 	["CardArt/org_hanseatic_league"] = 89518290837033,
 	["CardArt/phi_ethics"] = 116652031609557,
 	["CardArt/phi_natural_law"] = 113749780639732,
