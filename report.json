@@ -1,5 +1,5 @@
 {
- "sourceRevision": "1d8be2f734c9be2d27760516bf164d8a89475f6c",
+ "sourceRevision": "9d5cfb4d02a19365746db283dc78019ba8fbda9c",
  "log": [
   {
    "step": 1,
@@ -121,19 +121,172 @@
    "step": 20,
    "capture": "intro_center_next",
    "files": 1
+  },
+  {
+   "step": 22,
+   "capture": "intro_center_late",
+   "files": 1
+  },
+  {
+   "step": 24,
+   "capture": "t03",
+   "files": 1
+  },
+  {
+   "step": 25,
+   "ctx": "Client",
+   "out": "INTRO_OK\ntext"
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "INTRO_CENTER_SIZE_UNIFIED_PASS stages=3 |길드 서기|대상 상인 카심|떠돌이 화가\ntext"
+  },
+  {
+   "step": 28,
+   "capture": "intro_done",
+   "files": 1
+  },
+  {
+   "step": 29,
+   "ctx": "Client",
+   "out": "INTRO_RUNTIME_STATE_PASS:INTRO_RUNTIME_STATE_PASS_NO_DECK_POPUP\ntext"
+  },
+  {
+   "step": 30,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 선장실 | 성장 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 선장실 | 동료 | 학자 | 연구\ntext"
+  },
+  {
+   "step": 31,
+   "ctx": "Client",
+   "out": "tab harbor\ntext"
+  },
+  {
+   "step": 33,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:harbor\ntext"
+  },
+  {
+   "step": 34,
+   "capture": "tab_harbor",
+   "files": 1
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 교역소 | 교역 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 교역 | 거래소 | 항구 정보 | 항구 시설 지도 · 시설 선택\ntext"
+  },
+  {
+   "step": 36,
+   "ctx": "Client",
+   "out": "tab trade\ntext"
+  },
+  {
+   "step": 38,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:trade\ntext"
+  },
+  {
+   "step": 39,
+   "ctx": "Client",
+   "out": "TRADE_MENU_CONTEXT_PRICE_UI_PASS\ntext"
+  },
+  {
+   "step": 40,
+   "capture": "tab_trade",
+   "files": 1
+  },
+  {
+   "step": 41,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 교역소 | 교역 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 교역 | 거래소 | 항구 정보 | 다음\ntext"
+  },
+  {
+   "step": 42,
+   "click": "qa_tab_trade_to_harbor",
+   "at": "105,187",
+   "out": "105,187 CLICK=FACILITY_TAB_trade_TO_harbor\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 187
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 45,
+   "capture": "qa_click_trade_to_harbor",
+   "files": 1
+  },
+  {
+   "step": 46,
+   "ctx": "Client",
+   "out": "tab route\ntext"
+  },
+  {
+   "step": 48,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:route\ntext"
+  },
+  {
+   "step": 49,
+   "capture": "tab_route",
+   "files": 1
+  },
+  {
+   "step": 50,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 항만청 | 항해 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 항해 | 외교 | 항로 | 해도\ntext"
+  },
+  {
+   "step": 51,
+   "click": "qa_tab_route_to_map",
+   "at": "590,95",
+   "out": "590,95 CLICK=FACILITY_TAB_route_TO_map\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 590,
+      "y": 95
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
   }
  ],
  "errors": [
-  "step22:ROBLOX_STUDIO_MCP_TOOL_ERROR:screen_capture:Network action ScreenCaptureTool.CaptureScreen sent to DMN_RSRVD_FOCUSED failed - Target is not reachable (ScreenCaptureTool.CaptureScreen, DMN_RSRVD_FOCUSED). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
+  "step44:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] 101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:6: QA_NAV_AFTER_TARGET_NOT_SELECTED | text",
+  "step53:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] :101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:29: ROUTE_FULLSCREEN_CHART_MISSING | text"
  ],
  "stepFailures": [
   {
-   "step": 22,
-   "type": "capture",
-   "context": null,
-   "signature": "UNCLASSIFIED_STEP_FAILURE",
-   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:screen_capture:Network action ScreenCaptureTool.CaptureScreen sent to DMN_RSRVD_FOCUSED failed - Target is not reachable (ScreenCaptureTool.CaptureScreen, DMN_RSRVD_FOCUSED). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text",
-   "nextScreenshot": null,
+   "step": 44,
+   "type": "luau",
+   "context": "Client",
+   "signature": "QA_NAV_AFTER_TARGET_NOT_SELECTED",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:6: QA_NAV_AFTER_TARGET_NOT_SELECTED | text",
+   "nextScreenshot": "qa_click_trade_to_harbor",
+   "continuation": "INDEPENDENT_MENU_RESET"
+  },
+  {
+   "step": 53,
+   "type": "luau",
+   "context": "Client",
+   "signature": "ROUTE_FULLSCREEN_CHART_MISSING",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:29: ROUTE_FULLSCREEN_CHART_MISSING | text",
+   "nextScreenshot": "qa_click_route_to_map",
    "continuation": "ABORT_REQUIRED"
   }
  ],
@@ -141,117 +294,272 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 28013
+   "elapsedMs": 28001
   },
   {
    "step": 1,
    "type": "capture",
-   "elapsedMs": 4093
+   "elapsedMs": 4977
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 333
+   "elapsedMs": 1018
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 332
+   "elapsedMs": 1015
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 352
+   "elapsedMs": 1004
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 404
+   "elapsedMs": 402
   },
   {
    "step": 6,
    "type": "luau",
-   "elapsedMs": 277
+   "elapsedMs": 709
   },
   {
    "step": 7,
    "type": "wait",
-   "elapsedMs": 2005
+   "elapsedMs": 2012
   },
   {
    "step": 8,
    "type": "capture",
-   "elapsedMs": 1609
+   "elapsedMs": 2770
   },
   {
    "step": 9,
    "type": "click_from_luau",
-   "elapsedMs": 2310
+   "elapsedMs": 2565
   },
   {
    "step": 10,
    "type": "wait",
-   "elapsedMs": 414
+   "elapsedMs": 402
   },
   {
    "step": 11,
    "type": "click_from_luau",
-   "elapsedMs": 1593
+   "elapsedMs": 2182
   },
   {
    "step": 12,
    "type": "wait",
-   "elapsedMs": 2007
+   "elapsedMs": 2001
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 1100
+   "elapsedMs": 1940
   },
   {
    "step": 14,
    "type": "click_from_luau",
-   "elapsedMs": 1740
+   "elapsedMs": 2513
   },
   {
    "step": 15,
    "type": "wait",
-   "elapsedMs": 412
+   "elapsedMs": 400
   },
   {
    "step": 16,
    "type": "click_from_luau",
-   "elapsedMs": 1607
+   "elapsedMs": 1863
   },
   {
    "step": 17,
    "type": "wait",
-   "elapsedMs": 1711
+   "elapsedMs": 1715
   },
   {
    "step": 18,
    "type": "capture",
-   "elapsedMs": 2557
+   "elapsedMs": 1787
   },
   {
    "step": 19,
    "type": "wait",
-   "elapsedMs": 1800
+   "elapsedMs": 1815
   },
   {
    "step": 20,
    "type": "capture",
-   "elapsedMs": 6343
+   "elapsedMs": 4524
   },
   {
    "step": 21,
    "type": "wait",
-   "elapsedMs": 1811
+   "elapsedMs": 1812
   },
   {
    "step": 22,
    "type": "capture",
-   "elapsedMs": 18593
+   "elapsedMs": 12744
+  },
+  {
+   "step": 23,
+   "type": "wait",
+   "elapsedMs": 3702
+  },
+  {
+   "step": 24,
+   "type": "capture",
+   "elapsedMs": 5292
+  },
+  {
+   "step": 25,
+   "type": "luau",
+   "elapsedMs": 5331
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 1104
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 2507
+  },
+  {
+   "step": 28,
+   "type": "capture",
+   "elapsedMs": 2119
+  },
+  {
+   "step": 29,
+   "type": "luau",
+   "elapsedMs": 2741
+  },
+  {
+   "step": 30,
+   "type": "luau",
+   "elapsedMs": 524
+  },
+  {
+   "step": 31,
+   "type": "luau",
+   "elapsedMs": 466
+  },
+  {
+   "step": 32,
+   "type": "wait",
+   "elapsedMs": 2515
+  },
+  {
+   "step": 33,
+   "type": "luau",
+   "elapsedMs": 438
+  },
+  {
+   "step": 34,
+   "type": "capture",
+   "elapsedMs": 1879
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 491
+  },
+  {
+   "step": 36,
+   "type": "luau",
+   "elapsedMs": 495
+  },
+  {
+   "step": 37,
+   "type": "wait",
+   "elapsedMs": 2512
+  },
+  {
+   "step": 38,
+   "type": "luau",
+   "elapsedMs": 976
+  },
+  {
+   "step": 39,
+   "type": "luau",
+   "elapsedMs": 527
+  },
+  {
+   "step": 40,
+   "type": "capture",
+   "elapsedMs": 1528
+  },
+  {
+   "step": 41,
+   "type": "luau",
+   "elapsedMs": 506
+  },
+  {
+   "step": 42,
+   "type": "click_from_luau",
+   "elapsedMs": 2001
+  },
+  {
+   "step": 43,
+   "type": "wait",
+   "elapsedMs": 857
+  },
+  {
+   "step": 44,
+   "type": "luau",
+   "elapsedMs": 606
+  },
+  {
+   "step": 45,
+   "type": "capture",
+   "elapsedMs": 2083
+  },
+  {
+   "step": 46,
+   "type": "luau",
+   "elapsedMs": 502
+  },
+  {
+   "step": 47,
+   "type": "wait",
+   "elapsedMs": 2514
+  },
+  {
+   "step": 48,
+   "type": "luau",
+   "elapsedMs": 913
+  },
+  {
+   "step": 49,
+   "type": "capture",
+   "elapsedMs": 2152
+  },
+  {
+   "step": 50,
+   "type": "luau",
+   "elapsedMs": 539
+  },
+  {
+   "step": 51,
+   "type": "click_from_luau",
+   "elapsedMs": 2701
+  },
+  {
+   "step": 52,
+   "type": "wait",
+   "elapsedMs": 862
+  },
+  {
+   "step": 53,
+   "type": "luau",
+   "elapsedMs": 1907
   }
  ],
  "consoleCapture": {
@@ -262,12 +570,12 @@
  },
  "summary": {
   "plannedSteps": 1302,
-  "completedSteps": 23,
+  "completedSteps": 54,
   "plannedClicks": 14,
-  "successfulClicks": 4,
+  "successfulClicks": 6,
   "skippedOptionalClicks": 0,
   "plannedFrames": 184,
-  "capturedFrames": 5,
+  "capturedFrames": 12,
   "abortedEarly": true
  },
  "visualSamples": [
@@ -338,7 +646,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 166949,
+      "bytes": 166879,
       "width": 0,
       "height": 0,
       "pass": true
@@ -362,7 +670,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 177791,
+      "bytes": 139524,
       "width": 0,
       "height": 0,
       "pass": true
@@ -379,179 +687,488 @@
     "voyageScene": false,
     "voyageHud": false
    }
+  },
+  {
+   "name": "intro_center_late",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 96604,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "t03",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 122278,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 2.0425102710723877,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "intro_done",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 127740,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기"
+  },
+  {
+   "name": "tab_harbor",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 124341,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기"
+  },
+  {
+   "name": "tab_trade",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 125354,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기"
+  },
+  {
+   "name": "qa_click_trade_to_harbor",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 123835,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FACILITY_TAB_trade_TO_harbor"
+  },
+  {
+   "name": "tab_route",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 117044,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FACILITY_TAB_trade_TO_harbor"
   }
  ],
  "abortDiagnostics": {
-  "step": 22,
-  "type": "capture",
-  "elapsedMs": 8547,
-  "context": null,
-  "lastScreenshot": "intro_center_next",
-  "lastClick": "title03",
+  "step": 53,
+  "type": "luau",
+  "elapsedMs": 739,
+  "context": "Client",
+  "lastScreenshot": "tab_route",
+  "lastClick": "qa_tab_route_to_map",
   "probes": {
    "Client": {
-    "reachable": false,
-    "error": "MCP timeout: tools/call"
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
    },
    "Server": {
-    "reachable": false,
-    "error": "MCP timeout: tools/call"
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
    }
   },
   "transportUnavailable": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-15152",
-  "sourceRevision": "1d8be2f734c9be2d27760516bf164d8a89475f6c",
-  "startedAt": "2026-12-13T16:13:46.299Z",
-  "endedAt": "2026-12-13T16:15:08.453Z",
-  "durationSeconds": 82.2,
+  "recordingId": "studio-window-13304",
+  "sourceRevision": "9d5cfb4d02a19365746db283dc78019ba8fbda9c",
+  "startedAt": "2026-12-13T16:17:04.124Z",
+  "endedAt": "2026-12-13T16:19:18.327Z",
+  "durationSeconds": 134.15,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "8065/411",
-  "bytes": 3941747,
-  "sha256": "fd759ab88739f5926f2d32c1b71ab9c0cac0a0a5ccf2e64a406567626ef08dec",
+  "frameRate": "53360/2683",
+  "bytes": 5398537,
+  "sha256": "71194d50acdab2f0a097989c1e1399706e00441a7dd89f51490eacd266009ca5",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.734
+    "seconds": 0.737
    },
    {
     "step": 1,
     "type": "capture",
     "name": "c00_start",
-    "seconds": 28.747
+    "seconds": 28.738
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 32.84
+    "seconds": 33.715
    },
    {
     "step": 3,
     "type": "luau",
     "name": "",
-    "seconds": 33.173
+    "seconds": 34.733
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 33.505
+    "seconds": 35.748
    },
    {
     "step": 5,
     "type": "wait",
     "name": "",
-    "seconds": 33.857
+    "seconds": 36.752
    },
    {
     "step": 6,
     "type": "luau",
     "name": "",
-    "seconds": 34.261
+    "seconds": 37.154
    },
    {
     "step": 7,
     "type": "wait",
     "name": "",
-    "seconds": 34.538
+    "seconds": 37.863
    },
    {
     "step": 8,
     "type": "capture",
     "name": "t01",
-    "seconds": 36.546
+    "seconds": 39.879
    },
    {
     "step": 9,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 38.155
+    "seconds": 42.649
    },
    {
     "step": 10,
     "type": "wait",
     "name": "",
-    "seconds": 40.465
+    "seconds": 45.214
    },
    {
     "step": 11,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 40.879
+    "seconds": 45.616
    },
    {
     "step": 12,
     "type": "wait",
     "name": "",
-    "seconds": 42.472
+    "seconds": 47.798
    },
    {
     "step": 13,
     "type": "capture",
     "name": "t02",
-    "seconds": 44.479
+    "seconds": 49.799
    },
    {
     "step": 14,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 45.579
+    "seconds": 51.739
    },
    {
     "step": 15,
     "type": "wait",
     "name": "",
-    "seconds": 47.319
+    "seconds": 54.252
    },
    {
     "step": 16,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 47.731
+    "seconds": 54.652
    },
    {
     "step": 17,
     "type": "wait",
     "name": "",
-    "seconds": 49.338
+    "seconds": 56.515
    },
    {
     "step": 18,
     "type": "capture",
     "name": "intro_center_early",
-    "seconds": 51.049
+    "seconds": 58.23
    },
    {
     "step": 19,
     "type": "wait",
     "name": "",
-    "seconds": 53.606
+    "seconds": 60.017
    },
    {
     "step": 20,
     "type": "capture",
     "name": "intro_center_next",
-    "seconds": 55.406
+    "seconds": 61.832
    },
    {
     "step": 21,
     "type": "wait",
     "name": "",
-    "seconds": 61.749
+    "seconds": 66.356
    },
    {
     "step": 22,
     "type": "capture",
     "name": "intro_center_late",
-    "seconds": 63.56
+    "seconds": 68.168
+   },
+   {
+    "step": 23,
+    "type": "wait",
+    "name": "",
+    "seconds": 80.912
+   },
+   {
+    "step": 24,
+    "type": "capture",
+    "name": "t03",
+    "seconds": 84.614
+   },
+   {
+    "step": 25,
+    "type": "luau",
+    "name": "",
+    "seconds": 89.906
+   },
+   {
+    "step": 26,
+    "type": "luau",
+    "name": "",
+    "seconds": 95.237
+   },
+   {
+    "step": 27,
+    "type": "wait",
+    "name": "",
+    "seconds": 96.341
+   },
+   {
+    "step": 28,
+    "type": "capture",
+    "name": "intro_done",
+    "seconds": 98.848
+   },
+   {
+    "step": 29,
+    "type": "luau",
+    "name": "",
+    "seconds": 100.967
+   },
+   {
+    "step": 30,
+    "type": "luau",
+    "name": "",
+    "seconds": 103.708
+   },
+   {
+    "step": 31,
+    "type": "luau",
+    "name": "",
+    "seconds": 104.232
+   },
+   {
+    "step": 32,
+    "type": "wait",
+    "name": "",
+    "seconds": 104.698
+   },
+   {
+    "step": 33,
+    "type": "luau",
+    "name": "",
+    "seconds": 107.213
+   },
+   {
+    "step": 34,
+    "type": "capture",
+    "name": "tab_harbor",
+    "seconds": 107.651
+   },
+   {
+    "step": 35,
+    "type": "luau",
+    "name": "",
+    "seconds": 109.53
+   },
+   {
+    "step": 36,
+    "type": "luau",
+    "name": "",
+    "seconds": 110.021
+   },
+   {
+    "step": 37,
+    "type": "wait",
+    "name": "",
+    "seconds": 110.516
+   },
+   {
+    "step": 38,
+    "type": "luau",
+    "name": "",
+    "seconds": 113.028
+   },
+   {
+    "step": 39,
+    "type": "luau",
+    "name": "",
+    "seconds": 114.004
+   },
+   {
+    "step": 40,
+    "type": "capture",
+    "name": "tab_trade",
+    "seconds": 114.531
+   },
+   {
+    "step": 41,
+    "type": "luau",
+    "name": "",
+    "seconds": 116.059
+   },
+   {
+    "step": 42,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 116.565
+   },
+   {
+    "step": 43,
+    "type": "wait",
+    "name": "",
+    "seconds": 118.566
+   },
+   {
+    "step": 44,
+    "type": "luau",
+    "name": "",
+    "seconds": 119.423
+   },
+   {
+    "step": 45,
+    "type": "capture",
+    "name": "qa_click_trade_to_harbor",
+    "seconds": 120.029
+   },
+   {
+    "step": 46,
+    "type": "luau",
+    "name": "",
+    "seconds": 122.112
+   },
+   {
+    "step": 47,
+    "type": "wait",
+    "name": "",
+    "seconds": 122.614
+   },
+   {
+    "step": 48,
+    "type": "luau",
+    "name": "",
+    "seconds": 125.128
+   },
+   {
+    "step": 49,
+    "type": "capture",
+    "name": "tab_route",
+    "seconds": 126.041
+   },
+   {
+    "step": 50,
+    "type": "luau",
+    "name": "",
+    "seconds": 128.193
+   },
+   {
+    "step": 51,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 128.732
+   },
+   {
+    "step": 52,
+    "type": "wait",
+    "name": "",
+    "seconds": 131.433
+   },
+   {
+    "step": 53,
+    "type": "luau",
+    "name": "",
+    "seconds": 132.295
    }
   ],
   "backend": "studio-window-only",
@@ -559,7 +1176,7 @@
  },
  "assetDemandObservations": [],
  "visualEvidence": {
-  "framesChecked": 5,
+  "framesChecked": 12,
   "framesWithInvalidSize": 0,
   "voyageSceneObserved": false,
   "departureObserved": false,
@@ -569,19 +1186,31 @@
  "compositeErrors": {
   "groups": [
    {
-    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "signature": "QA_NAV_AFTER_TARGET_NOT_SELECTED",
     "count": 1,
     "steps": [
-     22
+     44
+    ],
+    "screenshots": [
+     "qa_click_trade_to_harbor"
+    ],
+    "screenshotFiles": [],
+    "recoveries": []
+   },
+   {
+    "signature": "ROUTE_FULLSCREEN_CHART_MISSING",
+    "count": 1,
+    "steps": [
+     53
     ],
     "screenshots": [],
     "screenshotFiles": [],
     "recoveries": []
    }
   ],
-  "failedSteps": 1,
-  "continuedFailures": 0,
-  "remainingSteps": 1279,
+  "failedSteps": 2,
+  "continuedFailures": 1,
+  "remainingSteps": 1248,
   "consoleErrors": [],
   "otherErrors": []
  }
