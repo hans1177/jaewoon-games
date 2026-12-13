@@ -252,9 +252,12 @@ do
 			end
 		end
 	end
+	local coinsBefore = stD.coins
 	local okW = Registry.handlers.CardDuelEnd(stD, { duelId = duel.duelId, seed = duel.duelSeed, actions = acts }, ctx)
 	local result = S.View.build(stD, ctx).cardbook.duelResult
 	check("카드 대결: 기록 검증 결과가 승패와 일치", okW and result and result.winner == m.winner)
+	local r = CB.routineState(noGift)
+	check("카드 대결: 새 보상은 보류", r.duelCredits == 0 and not r.duel and r.rounds == 0 and stD.coins == coinsBefore)
 end
 
 
@@ -271,7 +274,7 @@ do
 	local B = D.BoardingCards
 	-- [연습전 회귀] 고정 시드와 실제 서버 판정은 그대로 두고, 추천 수만 내는 방식과
 	-- 기존 전투 엔진의 지휘관·패스 판단을 모두 합법적인 행동 기록으로 검증한다.
-	local verified, won = true, false
+	local verified, won, winActions = true, false, nil
 	for strategy = 1, 4 do
 		local m = B.build("boarding", 51, { faction = B.factionOf(stQ.nationId), book = pb }, {})
 		local acts, guard = {}, 0
@@ -298,11 +301,50 @@ do
 		verified = verified and replay ~= nil and replay.winner == m.winner
 		if replay and replay.winner == "me" then
 			won = Registry.handlers.CardPractice(stQ, { actions = acts }, ctx) == true
-			if won then break end
+			if won then winActions = acts; break end
 		end
 	end
 	check("연습전: 서버 판정이 시뮬레이션과 일치", verified)
 	check("연습전: 기본 덱으로 이길 수 있다", won)
+	if not winActions then error("검증된 승리 기록이 없음") end
+
+	local cardbook = S.Cardbook.get(stQ)
+	local daily = CB.routineState(cardbook)
+	check("연습전: 승리는 카드 대신 봉인 상자 하나만 지급", daily.practiceChests == 1 and daily.practice == nil and next(cardbook.owned) == nil)
+	Registry.handlers.CardPractice(stQ, { actions = winActions }, ctx)
+	check("연습전: 같은 날 두 번째 지급 없음", daily.practiceChests == 1)
+	local rejoined = S.State.sanitize(S.State.serialize(stQ))
+	local persisted = S.Cardbook.get(rejoined)
+	local ledger = CB.routineState(persisted)
+	check("연습전: 저장 후 같은 날 중복 방지", ledger.practiceChests == 1 and S.Cardbook.routineView(rejoined, persisted).practiceEarnedToday)
+	Registry.handlers.CardPractice(rejoined, { actions = winActions }, ctx)
+	check("연습전: 재접속해도 두 번째 지급 없음", ledger.practiceChests == 1)
+	ledger.practiceDay -= 1
+	local bad = Registry.handlers.CardPractice(rejoined, { actions = {} }, ctx)
+	check("연습전: 불완전한 판은 지급 없음", bad == false and ledger.practiceChests == 1)
+	Registry.handlers.CardPractice(rejoined, { actions = winActions }, ctx)
+	check("연습전: 다음 날 첫 승리로 미개봉 상자 누적", ledger.practiceChests == 2 and ledger.practice == nil)
+	local opened = Registry.handlers.CardRoutineOffer(rejoined, { source = "practice" }, ctx)
+	local offer = ledger.practice
+	local battleOnly = opened and offer and #offer.ids == 3 and next(persisted.owned) == nil
+	for _, id in (offer and offer.ids) or {} do
+		battleOnly = battleOnly and CB.def(id) and not CB.def(id).knowledge
+	end
+	check("연습전: 배틀 카드 후보만 세 장", battleOnly == true)
+	if not offer then error("연습전 상자를 열 수 없음") end
+	local reloadedOpen = S.State.sanitize(S.State.serialize(rejoined))
+	local openedLedger = CB.routineState(S.Cardbook.get(reloadedOpen))
+	local reopened = Registry.handlers.CardRoutineOffer(reloadedOpen, { source = "practice" }, ctx)
+	check("연습전: 열린 상자는 재접속·재요청으로 바뀌지 않음", reopened and openedLedger.practice.token == offer.token
+		and table.concat(openedLedger.practice.ids, ",") == table.concat(offer.ids, ","))
+	local claim = { source = "practice", token = offer.token, id = offer.ids[1] }
+	local took = Registry.handlers.CardRoutineClaim(reloadedOpen, claim, ctx)
+	local repeated = Registry.handlers.CardRoutineClaim(reloadedOpen, claim, ctx)
+	check("연습전: 선택한 한 장만 지급되고 상자 한 개 소모", took and not repeated and openedLedger.practiceChests == 1
+		and openedLedger.practice == nil and reloadedOpen.cardbook.owned[offer.ids[1]] == 1
+		and not reloadedOpen.cardbook.owned[offer.ids[2]] and not reloadedOpen.cardbook.owned[offer.ids[3]])
+	local migrated = CB.sanitize({ practiceDone = true, routine = { practiceCredit = true } }, persisted.faction)
+	check("연습전: 기존 미수령 선택권 보존", migrated.practiceDone and CB.routineState(migrated).practiceChests == 1)
 end
 
 -- 실시간 해전: 클라이언트가 직접 싸운 결과를 서버가 가능한 범위인지 확인한다

@@ -79,7 +79,7 @@ function CB.isBasicReward(id: string): boolean
 		and (d.rarity == nil or d.rarity == "Common" or d.rarity == "Uncommon")
 end
 
--- 연습전, 실제 주점 대결, 유료(게임 코인) 상자의 선택은 기존 전리품 pick과 별개 장부다.
+-- 연습전 상자, 기존 대결 미수령분, 구매 상자는 전리품 pick과 별개 장부다.
 CB.TAVERN_CARD_PRICE = 180
 CB.DUEL_ROUNDS_PER_CARD = 3
 CB.DUEL_DAILY_LIMIT = 3
@@ -105,7 +105,7 @@ end
 
 function CB.routineState(book: any): any
 	if not book.routine then
-		book.routine = { sequence = 0, tavernOrder = 0, duelOrder = 0, duelCredits = 0, rounds = 0, issued = 0 }
+		book.routine = { sequence = 0, tavernOrder = 0, duelOrder = 0, duelCredits = 0, rounds = 0, issued = 0, practiceChests = 0 }
 	end
 	return book.routine
 end
@@ -130,7 +130,8 @@ function CB.routineOffer(book: any, source: string, rng: () -> number): any?
 		end
 	end
 	for id in BC.Units do
-		if CB.routineEligible(book, id) and (book.owned[id] or 0) + (reserved[id] or 0) < routineCap(id) then
+		if (source ~= "practice" or not BC.Units[id].knowledge)
+			and CB.routineEligible(book, id) and (book.owned[id] or 0) + (reserved[id] or 0) < routineCap(id) then
 			table.insert(if (book.owned[id] or 0) == 0 then fresh else owned, id)
 		end
 	end
@@ -143,7 +144,7 @@ function CB.routineOffer(book: any, source: string, rng: () -> number): any?
 		local at = math.clamp(math.floor(rng() * #pool) + 1, 1, #pool)
 		table.insert(ids, table.remove(pool, at))
 	end
-	if #ids == 0 then return nil end
+	if #ids == 0 or (source == "practice" and #ids ~= 3) then return nil end
 	r.sequence += 1
 	r[source] = { token = r.sequence, ids = ids, faction = book.faction }
 	return r[source]
@@ -488,7 +489,9 @@ function CB.sanitize(saved: any, factionId: string?): any
 		r.tavernOrder = integer(old.tavernOrder, 1000000000)
 		r.duelOrder = integer(old.duelOrder, 1000000000)
 		r.duelCredits = integer(old.duelCredits, 1000000)
-		r.practiceCredit = old.practiceCredit == true and book.practiceDone == true
+		r.practiceDay = integer(old.practiceDay, 1000000000)
+		r.practiceChests = integer(old.practiceChests, 1000000)
+		if old.practiceCredit == true and book.practiceDone == true then r.practiceChests = math.max(1, r.practiceChests) end
 		r.day = integer(old.day, 1000000000)
 		r.rounds = integer(old.rounds, CB.DUEL_ROUNDS_PER_CARD - 1)
 		r.issued = integer(old.issued, CB.DUEL_DAILY_LIMIT)
@@ -509,7 +512,9 @@ function CB.sanitize(saved: any, factionId: string?): any
 				end
 			end
 		end
-		if r.practice then r.practiceCredit, book.practiceDone = true, true end
+		if r.practice then
+			r.practiceChests, book.practiceDone = math.max(1, r.practiceChests), true
+		end
 		if r.duel then r.duelCredits = math.max(1, r.duelCredits) end
 	end
 	if type(saved.deck) == "table" then

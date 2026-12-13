@@ -4606,13 +4606,13 @@ do
 		end
 		local function unseal(token, personal)
 			if not panel.Parent then return end
-			local offer = if personal then (view and view.gear and view.gear.itemBox) else (bookOf().routine and bookOf().routine.tavern)
+			local offer = if personal then (view and view.gear and view.gear.itemBox) else (bookOf().routine and bookOf().routine[source])
 			local chestId = if personal then (AssetIds["CardArt/ui_chest_personal"] or AssetIds["CardArt/ui_chest_common"]) else AssetIds["CardArt/ui_chest_common"]
 			if not offer or offer.token ~= token or not chestId or reduced then draw(); return end
 			busy = true
 			panel:ClearAllChildren()
 			corner(panel, 11)
-			local headline = mkLabel(panel, if personal then "개인물품 상자를 엽니다" else "기본 카드 상자를 엽니다", 22, Color3.fromRGB(248, 224, 162), true, nil, 16)
+			local headline = mkLabel(panel, if personal then "개인물품 상자를 엽니다" elseif source == "practice" then "연습전 카드 상자를 엽니다" else "기본 카드 상자를 엽니다", 22, Color3.fromRGB(248, 224, 162), true, nil, 16)
 			headline.Position, headline.Size, headline.ZIndex, headline.TextScaled =
 				UDim2.fromScale(0.12, 0.075), UDim2.fromScale(0.76, 0.13), 72, true
 			if not embedded then
@@ -4674,7 +4674,7 @@ do
 			local pendingLegacy = type(legacy) == "table" and #legacy > 0
 			local offer = if source == "legacy" and pendingLegacy then { ids = legacy } else ledger[source]
 			local onGear, onWardrobe = source == "gear", source == "wardrobe"
-			local head = mkLabel(panel, if cardOnly then "기본 카드 상자" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
+			local head = mkLabel(panel, if cardOnly then "기본 카드 상자" elseif source == "practice" then "연습전 상자" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
 			head.Position, head.Size = UDim2.fromScale(0.04, 0.015), UDim2.fromScale(0.51, 0.115)
 			head.TextScaled, head.ZIndex = true, 72
 			local balance = view and view.player and view.player.coins or 0
@@ -4818,9 +4818,10 @@ do
 				end, can == true)
 				return
 			end
-			local rewardTabs = if cardOnly then {} else { { "tavern", "기본 상자" }, { "practice", "연습 보상" }, { "duel", "대결 보상" } }
+			local rewardTabs = if cardOnly then {} else { { "tavern", "기본 상자" }, { "practice", "연습 상자" } }
+			if not cardOnly and ((ledger.duelCredits or 0) > 0 or source == "duel") then table.insert(rewardTabs, { "duel", "지난 대결 보상" }) end
 			if not cardOnly and (pendingLegacy or source == "legacy") then table.insert(rewardTabs, { "legacy", "미수령 전리품" }) end
-			local strip = if #rewardTabs == 4 then 0.2275 else 0.305
+			local strip = 0.91 / math.max(1, #rewardTabs)
 			for index, spec in rewardTabs do
 				local here = spec[1]
 				local tab = mkButton(panel, spec[2], if source == here then COLORS.gold else COLORS.leather,
@@ -4833,9 +4834,9 @@ do
 			end
 			local info = if source == "legacy" then (if offer then "이미 얻은 전리품이에요. 후보에서 한 장을 골라 주세요" else "미수령 전리품이 없어요")
 				elseif offer then string.format("기본 카드 %d장 중 한 장만 선택 · 나머지는 받지 않아요", #offer.ids)
-				elseif source == "duel" then string.format("실제 판승 %d / %d · 오늘 남은 보상 %d회",
-					ledger.rounds or 0, ledger.roundsPerCard or 3, ledger.duelLeft or 0)
-				elseif source == "practice" then (if bookOf().practiceDone and not ledger.practiceCredit then "첫 승리 보상을 이미 받았어요" else "첫 승리 한 번만 기본 카드 한 장을 선택해요")
+				elseif source == "duel" then string.format("미수령 대결 보상 %d회 · 신규 보상 보류", ledger.duelCredits or 0)
+				elseif source == "practice" then (if ledger.practiceCredit then string.format("보유 %d개 · 무작위 후보 3장 중 1장 선택", ledger.practiceChests or 1)
+					elseif ledger.practiceEarnedToday then "오늘 상자는 이미 받았어요" else "오늘 연습전 첫 승리 시 상자 1개")
 				else string.format("%d코인 · 기본 카드 최대 3장 중 한 장 선택", ledger.price or 180)
 			local status = mkLabel(panel, note or info, 16, Color3.fromRGB(235, 217, 177), true, nil, 16)
 			status.Position, status.Size = UDim2.fromScale(0.04, if cardOnly then 0.18 else 0.34), UDim2.fromScale(0.92, 0.087)
@@ -4887,7 +4888,8 @@ do
 					else draw(result.message) end
 				end, valid == true)
 				confirm.Position, confirm.TextScaled = UDim2.fromScale(0.25, 0.843), true
-			elseif source == "tavern" then
+			elseif source == "tavern" or (source == "practice" and ledger.practiceCredit) then
+				local buying = source == "tavern"
 				local chest = AssetIds["CardArt/ui_chest_common"]
 				if chest then
 					local art = Instance.new("ImageLabel")
@@ -4897,16 +4899,18 @@ do
 					art.ImageRectOffset, art.ImageRectSize = Vector2.new(0, 268), Vector2.new(256, 256)
 					art.Parent = panel
 				end
-				local buy = mkButton(panel, string.format("%d코인으로 구매", ledger.price or 180), COLORS.gold,
+				local buy = mkButton(panel, if buying then string.format("%d코인으로 구매", ledger.price or 180) else "상자 열기", COLORS.gold,
 					UDim2.fromScale(0.50, 0.135), function()
-						local result = request("CardTavern", { order = ledger.nextOrder })
+						local result = if buying then request("CardTavern", { order = ledger.nextOrder })
+							else request("CardRoutineOffer", { source = "practice" })
 						if not result or not panel.Parent then return end
 						selected = nil
-						if result.ok and result.cardBoxOpenedToken then unseal(result.cardBoxOpenedToken)
+						local opened = if buying then result.cardBoxOpenedToken else ((bookOf().routine or {}).practice or {}).token
+						if result.ok and opened then unseal(opened)
 						else draw(if result.ok then nil else result.message) end
-					end, ledger.nextOrder ~= nil and balance >= (ledger.price or 180))
+					end, not buying or (ledger.nextOrder ~= nil and balance >= (ledger.price or 180)))
 				buy.Position, buy.TextScaled = UDim2.fromScale(0.25, 0.843), true
-			elseif (source == "practice" and ledger.practiceCredit) or (source == "duel" and (ledger.duelCredits or 0) > 0) then
+			elseif source == "duel" and (ledger.duelCredits or 0) > 0 then
 				local retry = mkButton(panel, "받을 후보 확인", COLORS.gold, UDim2.fromScale(0.50, 0.135), function()
 					local result = request("CardRoutineOffer", { source = source })
 					if result then draw(if result.ok then nil else result.message) end
@@ -4979,8 +4983,10 @@ do
 		local openRoutine
 		local function act(action, payload)
 			if action == "CardTavern" then
-				local pending = bookOf().pick
-				if openRoutine and type(pending) == "table" and #pending > 0 then openRoutine("legacy")
+				local pending, reward = bookOf().pick, bookOf().routine or {}
+				if openRoutine and reward.practiceCredit then openRoutine("practice")
+				elseif openRoutine and (reward.duelCredits or 0) > 0 then openRoutine("duel")
+				elseif openRoutine and type(pending) == "table" and #pending > 0 then openRoutine("legacy")
 				else H.openCardAcquisition(nil,nil,"box") end
 				return
 			end
@@ -5026,13 +5032,16 @@ do
 					payload.actions = acts
 					local before = table.clone(bookOf().owned)
 					local routineSource = if action == "CardPractice" then "practice" elseif action == "CardDuelEnd" then "duel" else nil
-					local ledger = bookOf().routine
-					local oldOffer = routineSource and ledger and ledger[routineSource]
+					local ledger = bookOf().routine or {}
+					local oldOffer = routineSource and ledger[routineSource]
 					local r = call(action, payload)
 					if not r or not r.ok then return "b" end
 					local current = bookOf()
-					local newOffer = routineSource and current.routine and current.routine[routineSource]
-					if newOffer and (not oldOffer or newOffer.token ~= oldOffer.token) then earnedSource = routineSource end
+					local newLedger = current.routine or {}
+					local newOffer = routineSource and newLedger[routineSource]
+					if routineSource == "practice" and (newLedger.practiceChests or 0) > (ledger.practiceChests or 0) then
+						earnedSource = "practice"
+					elseif newOffer and (not oldOffer or newOffer.token ~= oldOffer.token) then earnedSource = routineSource end
 					if action == "CardDuelEnd" and current.duelResult and current.duelResult.winner ~= "me" then
 						return if current.duelResult.winner == "draw" then "draw" else "b"
 					end
@@ -12482,7 +12491,7 @@ function H.counselRows(n)
 		elseif currentTab == "explore" then
 			adviceText = "탐험 지점의 위험·보상·발견물을 비교하고 준비 상태를 확인해."
 		elseif currentTab == "gwent" then
-			adviceText = "연습전에서 익히고 대결에 도전해. 승리 보상은 이곳에서 받아."
+			adviceText = "연습전에서 하루 첫 승리를 하면 카드 상자 1개를 받아."
 		elseif currentTab == "tech" then
 			local ready = 0
 			for _, t in (view.tech or {}) do
@@ -24091,8 +24100,7 @@ function RENDERERS.gwent()
 	local ledger = book.routine or {}
 	local rewardReady = ledger.practiceCredit or (ledger.duelCredits or 0) > 0
 	add(function()
-		local row = mkRow(content, "카드 대결", string.format("판승 %d/%d · 오늘 보상 %d회 남음",
-			ledger.rounds or 0, ledger.roundsPerCard or 3, ledger.duelLeft or 0), {
+		local row = mkRow(content, "카드 대결", "대결 보상은 준비 중", {
 			{ text = "대결 시작", color = COLORS.gold, onClick = function()
 				H.openDeck(true, "battle")
 				task.defer(function() if H.devCards and H.devCards.duel then H.devCards.duel() end end)
@@ -24103,7 +24111,7 @@ function RENDERERS.gwent()
 		return row
 	end)
 	add(function()
-		local row = mkRow(content, "연습전", "기본 카드로 연습 · 한 판 5장 · 3판 2선승", {
+		local row = mkRow(content, "연습전", if ledger.practiceEarnedToday then "오늘 상자 획득 완료" else "오늘 첫 승리 · 카드 상자 1개", {
 			{ text = "연습 시작", color = COLORS.green, onClick = function()
 				H.openDeck(true, "battle")
 				task.defer(function() if H.devCards and H.devCards.practice then H.devCards.practice() end end)
@@ -24114,7 +24122,8 @@ function RENDERERS.gwent()
 	end)
 	if rewardReady then
 		add(function()
-			return mkRow(content, "승리 보상", if ledger.practiceCredit then "첫 연습 승리 보상" else string.format("받을 수 있는 실전 보상 %d회", ledger.duelCredits), {
+			return mkRow(content, if ledger.practiceCredit then "연습전 상자" else "지난 대결 보상",
+				if ledger.practiceCredit then string.format("열 수 있는 상자 %d개", ledger.practiceChests or 1) else string.format("미수령 %d회", ledger.duelCredits), {
 				{ text = "받기", color = COLORS.gold, onClick = function()
 					H.openDeck(true)
 					if H.openCardRoutine then H.openCardRoutine(if ledger.practiceCredit then "practice" else "duel") end
