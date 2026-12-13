@@ -675,8 +675,13 @@ return function(D, S)
 			return false, "함께하고 있지 않아요"
 		end
 		local tier = Sp.affinityTier(affinityOf(state, id))
-		local pool = D.CompanionTalk.Talk[id][tier]
-		local line = pool[math.min(#pool, math.floor(ctx.rng() * #pool) + 1)]
+		local authoredTalk = D.CompanionTalk.Talk[id]
+		local pool = authoredTalk and authoredTalk[tier]
+		local expansion = Sp.CompanionExpansionById[id]
+		local scene = expansion and expansion.chapters[math.min(tier,#expansion.chapters)]
+		-- New companions draw on their own authored scenes, not another character's speech or a gift.
+		local line = if pool and #pool>0 then pool[math.min(#pool, math.floor(ctx.rng() * #pool) + 1)]
+			elseif scene then scene.consequence else c.winLine
 		local msgs = {}
 		local fresh = state.talked[id] ~= state.day
 		if fresh then
