@@ -362,6 +362,10 @@ return function(D)
 				end
 			end
 		end
+		-- 최초 연구는 확정 지급과 미결 증거를 각각 보존한다. 이전 세이브에는 만들지 않는다.
+		if D.FirstTechnologyResearch then
+			(s :: any).researchFirst = D.FirstTechnologyResearch.read({ researchFirst = saved.researchFirst, discovered = s.discovered, cardOrigins = s.cardOrigins })
+		end
 		-- [백과 읽기 퀴즈] 보상 받은 카드 id. 기본 상태 타입을 키우지 않으려고 any 로 다룬다.
 		local quizDone: { [string]: boolean } = {}
 		if type(saved.wikiQuiz) == "table" then
@@ -1213,6 +1217,7 @@ return function(D)
 			coins = state.coins,
 			campaignId = state.campaignId,
 			royalGrant = state.royalGrant,
+			researchFirst = if D.FirstTechnologyResearch then D.FirstTechnologyResearch.read(state) else nil,
 			fame = state.fame,
 			day = state.day,
 			startYear = state.startYear,

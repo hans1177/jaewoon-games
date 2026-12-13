@@ -1583,6 +1583,9 @@ return function(D, S)
 		view.tavern = S.Tavern.view(state)
 		view.tavernQ = S.Tavern.questView(state)
 		view.chron = S.Chronicle.view(state)
+		if D.FirstTechnologyResearch then
+			view.myFirstResearch = D.FirstTechnologyResearch.journal(state, D.Ports.Ports, D.Economy and D.Economy.CIVIL_TECH_BY_ID)
+		end
 		view.village = S.Village.view(state)
 		view.scenes = state._scenes -- 이번에 새로 생긴 퀘스트 이야기 장면 (한 번만 보낸다)
 		state._scenes = nil

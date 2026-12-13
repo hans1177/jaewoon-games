@@ -3359,6 +3359,13 @@ do
 			end, true)
 			story.Position = UDim2.new(0.5, 4, 0, 0)
 		end
+		if view.myFirstResearch and #view.myFirstResearch > 0 then
+			head("최초 연구 기록")
+			for _, research in view.myFirstResearch do
+				local result = if research.status == "paid" then string.format("최초 등록 · 연구 후원금 +%d코인", research.coins) else "최초 여부와 후원금을 확인 중이에요."
+				goal(research.name, string.format("%d년 · %s\n%s", research.year, research.port, result))
+			end
+		end
 		local featured = H.nextStep and H.nextStep()
 		if featured then
 			local grid = Instance.new("Frame")

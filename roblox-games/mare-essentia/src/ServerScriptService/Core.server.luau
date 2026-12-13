@@ -66,6 +66,7 @@ local D = {
 	PortBuildings = require(Shared:WaitForChild("PortBuildings")),
 	TradeFun = require(Shared:WaitForChild("TradeFun")),
 	Economy = require(Shared:WaitForChild("Economy")),
+	FirstTechnologyResearch = require(Shared:WaitForChild("FirstTechnologyResearch")),
 }
 
 ReplicatedStorage:SetAttribute("MareCoreStartStage", "require-services")
@@ -579,6 +580,7 @@ local function loadSession(player)
 				if okS and st ~= nil then
 					session.state = st
 					session.savedCampaign = st.campaignId
+					session.savedResearchFirst = D.FirstTechnologyResearch.read(st)
 				else
 					session.canSave = false
 					warn("[Core] sanitize failed:", st)
@@ -603,15 +605,21 @@ local function loadSession(player)
 end
 
 -- 수령 증서·코인과 다른 플레이 진행을 기존 한 레코드에 원자적으로 기록한다.
-local function writePlayerSnapshot(player, session, data, claim)
+local function writePlayerSnapshot(player, session, data, claim, research)
 	local decision
 	local stored = store:UpdateAsync(keyFor(player), function(previous)
 		decision = S.State.royalWriteDecision(previous, session.savedCampaign, data, claim)
 		if decision == "stale" then return nil end
 		if decision == "replay" then return previous end
+		decision = D.FirstTechnologyResearch.writeDecision(previous, data, research)
+		if decision == "stale" then return nil end
+		if decision == "replay" then return previous end
 		return data
 	end)
-	if stored then session.savedCampaign = S.State.campaignKey(stored) end
+	if stored then
+		session.savedCampaign = S.State.campaignKey(stored)
+		session.savedResearchFirst = D.FirstTechnologyResearch.read(stored)
+	end
 	return stored, decision
 end
 
@@ -622,13 +630,15 @@ local function saveSession(player, final)
 	if not session or not session.state or not session.canSave or not store or session.saveSuperseded then
 		return
 	end
-	if not final and session.pendingRoyalGrant then return end
+	if not final and (session.pendingRoyalGrant or session.pendingFirstResearchSettlement) then return end
 	if final then
 		session.closing = true
 		while session.saving and sessions[player] == session do
 			task.wait()
 		end
-		if sessions[player] ~= session or session.saveSuperseded or (session.finalSaved and not session.dirty) then return end
+		-- 마지막 후원 응답이 모호하면 이전 잔액을 쓰지 않는다. 완료 전 연구 증거는 이미 저장되었다.
+		if sessions[player] ~= session or session.saveSuperseded or session.pendingFirstResearchSettlement
+			or (session.finalSaved and not session.dirty) then return end
 	elseif session.saving or session.closing or session.state.pendingBattle then
 		return -- 진행 중인 해전을 확정하지 않고 dirty를 유지한다. 기존 주기에 다시 저장한다.
 	end
@@ -748,6 +758,80 @@ local function claimRoyalGrant(player, session, state, expectedYear)
 	}
 end
 
+-- 최소 두 저장소를 지나므로 서버가 연구 증거를 먼저 개인 장부에 기록한다.
+-- 세계 최초권을 받았더라도 코인과 지급 영수증의 같은 UpdateAsync가 확인되기 전에는 입금하지 않는다.
+local function settleFirstTechnologyResearch(player, session, state, preferred, insideAction)
+	local R = D.FirstTechnologyResearch
+	local awaiting = session.pendingFirstResearchSettlement
+	local techId, receipt = R.pending(state, awaiting and awaiting.techId or preferred)
+	if not techId then return state, "" end
+	local queued = if preferred or awaiting then "연구는 완료됐어요. 최초 기록과 후원금은 장부에서 확인 중이에요." else ""
+	if not store or not session.canSave or not S.Econ.worldFirstDiscovery or session.saving or session.closing
+		or session.pendingRoyalGrant or session.firstResearchBusy or session.saveSuperseded or state.pendingBattle
+		or (session.firstResearchActiveCalls or 0) > (if insideAction then 1 else 0) then return state, queued end
+	local now = os.clock()
+	session.firstResearchRetry = session.firstResearchRetry or {}
+	if now < (session.firstResearchRetry[techId] or 0) then return state, queued end
+	session.firstResearchRetry[techId] = now + AUTOSAVE_INTERVAL
+	session.firstResearchBusy, session.saving = true, true
+	local ok, nextState, result = pcall(function()
+		if not S.State.campaignKey(state) then state.campaignId = HttpService:GenerateGUID(false) end
+		if not awaiting then
+			local durable = session.savedCampaign == state.campaignId and session.savedResearchFirst and session.savedResearchFirst[techId]
+			if not (durable and durable.status == "pending" and R.sameEvidence(durable, receipt)) then
+				local stored = writePlayerSnapshot(player, session, S.State.serialize(state))
+				if not stored then session.saveSuperseded = true; return state, "다른 접속에서 장부가 바뀌었어요. 재접속해 확인해 주세요." end
+				durable = session.savedResearchFirst and session.savedResearchFirst[techId]
+				if not (durable and durable.status == "pending" and R.sameEvidence(durable, receipt)) then return state, queued end
+			end
+			local outcome = S.Econ.worldFirstDiscovery(state, receipt.studyId, techId, player.UserId, state.campaignId)
+			if outcome ~= "owned" and outcome ~= "other" then return state, queued end
+			local amount = if outcome == "owned" then R.ByTech[techId].coins else 0
+			if state.coins + amount > 1e9 then return state, queued end -- 지갑 제한 때문에 확인된 후원금을 버리지 않는다.
+			local status = if outcome == "owned" then "paid" else "other"
+			local snapshot = S.State.serialize(state)
+			snapshot.researchFirst[techId].status = status
+			snapshot.coins += amount
+			-- 응답이 사라지면 이미 지불됐을 수 있다. 같은 영수증/스냅샷으로만 재시도한다.
+			awaiting = { techId = techId, status = status, amount = amount, snapshot = snapshot }
+			session.pendingFirstResearchSettlement = awaiting
+		end
+		local stored, decision = writePlayerSnapshot(player, session, awaiting.snapshot, nil, awaiting)
+		local written = session.savedResearchFirst and session.savedResearchFirst[techId]
+		if not stored or not (written and written.status == awaiting.status and R.sameEvidence(written, receipt)) then
+			session.saveSuperseded = true
+			session.pendingFirstResearchSettlement = nil
+			return state, "다른 접속에서 장부가 바뀌었어요. 재접속해 확인해 주세요."
+		end
+		if decision == "replay" then
+			local recovered = S.State.sanitize(stored)
+			if recovered then state = recovered; session.state = recovered else error("research receipt recovery failed") end
+		else
+			state.coins = stored.coins
+			state.researchFirst = session.savedResearchFirst
+		end
+		session.pendingFirstResearchSettlement = nil
+		session.dirty = false
+		if awaiting.amount == 0 then return state, if preferred then "이 기술의 최초 연구는 이미 세계 연대기에 기록됐어요." else "" end
+		local technology = D.Economy.CIVIL_TECH_BY_ID[techId]
+		return state, string.format("%s 최초 연구 · 후원금 +%d코인을 받았어요.", technology.name, awaiting.amount)
+	end)
+	session.firstResearchBusy, session.saving = false, false
+	if not ok then
+		session.dirty = true
+		warn("[Core] first technology research save pending")
+		return state, queued
+	end
+	return nextState, result
+end
+
+local function firstResearchNotice(session, message)
+	local notice = session.firstResearchNotice
+	session.firstResearchNotice = nil
+	if not notice then return message end
+	return (if type(message) == "string" and message ~= "" then message .. "\n" else "") .. notice
+end
+
 local function onInvoke(player, action, payload)
 	local session = sessions[player]
 	if session and session.closing then
@@ -772,6 +856,9 @@ local function onInvoke(player, action, payload)
 	end
 	if session.pendingRoyalGrant and action ~= "RoyalGrantClaim" then
 		return { ok = false, message = "왕실 장부 정산 중이에요. 후원금 받기를 다시 누르면 확인할 수 있어요." }
+	end
+	if session.firstResearchBusy or (session.pendingFirstResearchSettlement and action ~= "State") then
+		return { ok = false, message = "연구 후원 장부를 확인 중이에요. 입금이 확인되면 이어서 플레이할 수 있어요." }
 	end
 
 	local now = os.clock()
@@ -853,7 +940,9 @@ local function onInvoke(player, action, payload)
 		return claimRoyalGrant(player, session, state, payload.year)
 	end
 	if action == "State" then
-		return reply(state, true, "")
+		local updated, note = settleFirstTechnologyResearch(player, session, state, nil, true)
+		if session.pendingFirstResearchSettlement then return { ok = true, message = note } end
+		return reply(updated, true, firstResearchNotice(session, note))
 	end
 
 	if Social[action] then
@@ -931,11 +1020,21 @@ local function onInvoke(player, action, payload)
 		-- that only display content do not create quest state or rewards.
 		S.Quest.autoReport(state,extra,action,questEvidence)
 		if action ~= "FieldPracticeBegin" then S.Facility.courtInviteNew(state, extra) end -- eligibility notice, not a reward or an accepted quest
+		if action == "StudyKnowledgeCard" then
+			local link = D.FirstTechnologyResearch.ByStudy[payload.cardId]
+			if link then
+				local note
+				state, note = settleFirstTechnologyResearch(player, session, state, link.techId, true)
+				if note ~= "" then table.insert(extra, note) end
+			end
+		end
 		if #extra > 0 then
 			message = (message and message ~= "" and (message .. "\n") or "") .. table.concat(extra, "\n")
 		end
 	end
-	local response = reply(state, success, message)
+	-- 저장 응답이 모호할 때는 다음 장부 확인 전까지 틱이 지갑/진도를 바꾸지 않는다.
+	local response = if session.pendingFirstResearchSettlement then { ok = success, message = message or "" }
+		else reply(state, success, firstResearchNotice(session, message))
 	if action == "FieldPracticeBegin" and success then
 		response.fieldRunId = fieldRunId
 		response.fieldEncounter = fieldEncounter
@@ -947,7 +1046,17 @@ local function onInvoke(player, action, payload)
 	end
 	return response
 end
-remote.OnServerInvoke = onInvoke
+-- 이미 시작된 액션이 진행 중일 때 후원 저장 스냅샷을 고정하지 않는다.
+local function invokeTracked(player, action, payload)
+	local session = sessions[player]
+	if not session then return onInvoke(player, action, payload) end
+	session.firstResearchActiveCalls = (session.firstResearchActiveCalls or 0) + 1
+	local ok, result = pcall(onInvoke, player, action, payload)
+	session.firstResearchActiveCalls -= 1
+	if not ok then error(result, 0) end
+	return result
+end
+remote.OnServerInvoke = invokeTracked
 ReplicatedStorage:SetAttribute("MareCoreStartStage", "remote-ready")
 
 -- Studio 전용: 자동 점검(StudioQA)이 같은 서버 함수를 호출할 수 있게 하는 통로. 라이브 서버에는 만들지 않는다.
@@ -983,7 +1092,7 @@ if game:GetService("RunService"):IsStudio() then
 				return { ok = true, message = "granted" }
 			end
 		end
-		return onInvoke(player, action, payload)
+		return invokeTracked(player, action, payload)
 	end
 	qa.Parent = game:GetService("ServerStorage")
 end
@@ -1066,8 +1175,21 @@ task.spawn(function()
 	while true do
 		task.wait(AUTOSAVE_INTERVAL)
 		for player, session in sessions do
-			if session.state and session.state._scholarMailDirty then session.dirty = true end
-			if session.dirty and not session.saving and not session.closing then
+			local state = session.state
+			if state and state._scholarMailDirty then session.dirty = true end
+			local awaiting = session.pendingFirstResearchSettlement
+			local techId = state and D.FirstTechnologyResearch.pending(state, awaiting and awaiting.techId)
+			local retryAt = techId and session.firstResearchRetry and session.firstResearchRetry[techId] or 0
+			if techId and store and S.Econ.worldFirstDiscovery and session.canSave and not session.saveSuperseded and not session.pendingRoyalGrant
+				and not state.pendingBattle and not session.saving and not session.closing
+				and (session.firstResearchActiveCalls or 0) == 0 and os.clock() >= retryAt then
+				task.spawn(function()
+					local updated, note = settleFirstTechnologyResearch(player, session, state)
+					if note ~= "" and not D.FirstTechnologyResearch.pending(updated, techId) and not session.saveSuperseded then
+						session.firstResearchNotice = note
+					end
+				end)
+			elseif session.dirty and not session.saving and not session.closing then
 				task.spawn(saveSession, player)
 			end
 		end
