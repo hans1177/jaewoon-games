@@ -1,0 +1,542 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney; Quaternius (원본); 재운게임즈 (가공)",
+  "source": "https://opengameart.org/content/lowpoly-medieval-buildings",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "quaternius_wall_bricks.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_wall_bricks.glb",
+      "assetId": "87968906388569",
+      "sha256": "d3839af65dcca6e457da620998cfc80ea0d5b3d690045f3d27cf60bcdda11d7b",
+      "gitBlobSha1": "03dc442cdc6a109611d1252265690a929af83efd",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "quaternius_wall_entrance_bricks.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_wall_entrance_bricks.glb",
+      "assetId": "130336326154995",
+      "sha256": "0ce7b82bf50efa6dc324ba0ad1c3b076099973452cca7ecb6b0d685ced2c44bd",
+      "gitBlobSha1": "5e8216e3bd5ab6d1e508930db47367dd8d73545d",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "roof-gable.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/roof-gable.glb",
+      "assetId": "92399449110327",
+      "sha256": "fe0a9301d73ef81c5834376636822b1a0802a935c02e31e9751beb748177fd3a",
+      "gitBlobSha1": "9279512118b469e19a310cdd7f55e869235903a1",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "kenney_wood_window_square_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_wood_window_square_01.glb",
+      "assetId": "117197430436887",
+      "sha256": "e97eca2dd43c6fa85f537d855e657c2bc2519717590f516b82f404d475e345f5",
+      "gitBlobSha1": "c6c20c45dde7073e34bcab8edc753dba3ba9b029",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "bell-tower.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/bell-tower.glb",
+      "assetId": "87124330677335",
+      "sha256": "50fe46695378d8e233ac8e8b02044e0f21927f331be17dcf638e8681336dc558",
+      "gitBlobSha1": "cb21c1134c157428b6e6289db3d1af6e623cdaf9",
+      "originalUrl": "https://poly.pizza/m/ux44tbeQvj",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "selectedPrimitive": "Bell material only; tower geometry excluded"
+    }
+  ],
+  "placements": [
+    {
+      "part": "Rear wall",
+      "source": "brick",
+      "translation": [
+        0.009736362526941622,
+        -0.05615807494679379,
+        5.62966502565399
+      ],
+      "rotation": [
+        0,
+        1,
+        0,
+        6.123233995736766e-17
+      ],
+      "scale": [
+        5.533598372899456,
+        4.259572750990454,
+        0.8047018971119071
+      ]
+    },
+    {
+      "part": "West wall",
+      "source": "brick",
+      "translation": [
+        -4.229665025653991,
+        -0.05615807494679379,
+        0.012829089447264252
+      ],
+      "rotation": [
+        0,
+        0.7071067811865475,
+        0,
+        0.7071067811865476
+      ],
+      "scale": [
+        7.291329620761635,
+        4.259572750990454,
+        0.8047018971119071
+      ]
+    },
+    {
+      "part": "East wall",
+      "source": "brick",
+      "translation": [
+        4.229665025653991,
+        -0.05615807494679379,
+        -0.012829089447264266
+      ],
+      "rotation": [
+        0,
+        -0.7071067811865475,
+        0,
+        0.7071067811865476
+      ],
+      "scale": [
+        7.291329620761635,
+        4.259572750990454,
+        0.8047018971119071
+      ]
+    },
+    {
+      "part": "Front west pier",
+      "source": "brick",
+      "translation": [
+        -3.1026918178750957,
+        -0.05615807494679379,
+        -5.62966502565399
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1.529877197213379,
+        4.259572750990454,
+        0.8047018971119071
+      ]
+    },
+    {
+      "part": "Front east pier",
+      "source": "brick",
+      "translation": [
+        3.0973081821249044,
+        -0.05615807494679379,
+        -5.62966502565399
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1.529877197213379,
+        4.259572750990454,
+        0.8047018971119071
+      ]
+    },
+    {
+      "part": "Arched chapel entry",
+      "source": "entry",
+      "translation": [
+        -0.0038830229881070097,
+        0.006614772012270554,
+        -5.464479135041803
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        2.5714974107695876,
+        3.4851049822723557,
+        1.1623472466625293
+      ]
+    },
+    {
+      "part": "Entry upper masonry",
+      "source": "brick",
+      "translation": [
+        -0.00452454493899052,
+        5.389789440918765,
+        -5.62966502565399
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        2.571495714465041,
+        0.7744677729073554,
+        0.8047018971119071
+      ]
+    },
+    {
+      "part": "Nave roof",
+      "source": "roof",
+      "translation": [
+        0,
+        6.5000000000000036,
+        0
+      ],
+      "rotation": [
+        0,
+        0.7071067811865475,
+        0,
+        0.7071067811865476
+      ],
+      "scale": [
+        10.727272494765359,
+        5.95748466621604,
+        8.49902812050896
+      ]
+    },
+    {
+      "part": "Front stepped gable lower",
+      "source": "brick",
+      "translation": [
+        -0.009850907968435055,
+        6.589789440918764,
+        -5.632961139615545
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        5.598699530227684,
+        0.7744677729073554,
+        0.89411321901323
+      ]
+    },
+    {
+      "part": "Front stepped gable mid",
+      "source": "brick",
+      "translation": [
+        -0.007101817372592716,
+        7.7897894409187645,
+        -5.632961139615545
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        4.036271754350191,
+        0.7744677729073554,
+        0.89411321901323
+      ]
+    },
+    {
+      "part": "Front stepped gable upper",
+      "source": "brick",
+      "translation": [
+        -0.0044672722182438045,
+        8.990640320842202,
+        -5.632961139615545
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        2.5389451358009265,
+        0.7099287918317425,
+        0.89411321901323
+      ]
+    },
+    {
+      "part": "Rear stepped gable lower",
+      "source": "brick",
+      "translation": [
+        0.009850907968435052,
+        6.589789440918764,
+        5.632961139615545
+      ],
+      "rotation": [
+        0,
+        1,
+        0,
+        6.123233995736766e-17
+      ],
+      "scale": [
+        5.598699530227684,
+        0.7744677729073554,
+        0.89411321901323
+      ]
+    },
+    {
+      "part": "Rear stepped gable mid",
+      "source": "brick",
+      "translation": [
+        0.006529090165125556,
+        7.7897894409187645,
+        5.632961139615545
+      ],
+      "rotation": [
+        0,
+        1,
+        0,
+        6.123233995736766e-17
+      ],
+      "scale": [
+        3.7107659677090465,
+        0.7744677729073554,
+        0.89411321901323
+      ]
+    },
+    {
+      "part": "Rear stepped gable upper",
+      "source": "brick",
+      "translation": [
+        0.0034363632448029227,
+        8.990640320842202,
+        5.632961139615545
+      ],
+      "rotation": [
+        0,
+        1,
+        0,
+        6.123233995736766e-17
+      ],
+      "scale": [
+        1.9530347198468665,
+        0.7099287918317425,
+        0.89411321901323
+      ]
+    },
+    {
+      "part": "Bell frame left",
+      "source": "brick",
+      "translation": [
+        -1.3508590908112008,
+        10.078728001914094,
+        -5.602737823384873
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.4882586799617166,
+        1.6134745268903237,
+        1.430581150421168
+      ]
+    },
+    {
+      "part": "Bell frame right",
+      "source": "brick",
+      "translation": [
+        1.3491409091887994,
+        10.078728001914094,
+        -5.602737823384873
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.4882586799617166,
+        1.6134745268903237,
+        1.430581150421168
+      ]
+    },
+    {
+      "part": "Bell frame crown",
+      "source": "brick",
+      "translation": [
+        -0.0040090904522700815,
+        12.594043840535946,
+        -5.606033937346427
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        2.278540506488011,
+        0.4517728675292906,
+        1.5199924723224911
+      ]
+    },
+    {
+      "part": "Bronze bell",
+      "source": "bell",
+      "translation": [
+        -0.019946231027274358,
+        2.226408876089824,
+        -5.550036559855781
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        2.6850082410504497,
+        2.935101590433897,
+        2.2901541663434495
+      ]
+    },
+    {
+      "part": "West nave sash A",
+      "source": "window",
+      "translation": [
+        -4.585,
+        2.5,
+        -1.875000152721201
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.5,
+        1.1363632508525192,
+        0.5166665463408733
+      ]
+    },
+    {
+      "part": "West nave sash B",
+      "source": "window",
+      "translation": [
+        -4.585,
+        2.5,
+        3.424999847278799
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.5,
+        1.1363632508525192,
+        0.5166665463408733
+      ]
+    },
+    {
+      "part": "East nave sash A",
+      "source": "window",
+      "translation": [
+        4.585,
+        2.5,
+        -3.424999847278799
+      ],
+      "rotation": [
+        0,
+        1,
+        0,
+        6.123233995736766e-17
+      ],
+      "scale": [
+        0.5,
+        1.1363632508525192,
+        0.5166665463408733
+      ]
+    },
+    {
+      "part": "East nave sash B",
+      "source": "window",
+      "translation": [
+        4.585,
+        2.5,
+        1.875000152721201
+      ],
+      "rotation": [
+        0,
+        1,
+        0,
+        6.123233995736766e-17
+      ],
+      "scale": [
+        0.5,
+        1.1363632508525192,
+        0.5166665463408733
+      ]
+    },
+    {
+      "part": "Front attic sash",
+      "source": "window",
+      "translation": [
+        0.6499998719112505,
+        7.15,
+        -5.795
+      ],
+      "rotation": [
+        0,
+        0.7071067811865475,
+        0,
+        0.7071067811865476
+      ],
+      "scale": [
+        0.5,
+        0.6590906854944611,
+        0.43333323241492594
+      ]
+    }
+  ],
+  "modification": "암스테르담 1단계 예배당. 네덜란드 적갈색 벽돌, 아치형 출입구, 앞뒤 계단 박공, 경사지붕, 흰 창틀, 원본 종탑에서 청동종 메시만 분리하여 열린 종루에 설치. 원본 UV 보존.",
+  "sha256": "2290f7445c9c7a0630fb77fdaa2212f536ed2923f3dccf80d541fad2c07ab116",
+  "bytes": 612240,
+  "triangles": 4211,
+  "bounds": {
+    "min": [
+      -4.585,
+      0,
+      -6.2749999999999995
+    ],
+    "max": [
+      4.585,
+      13.299999999999999,
+      5.900000000000001
+    ]
+  },
+  "modelUnits": "studs",
+  "facing": "glTF -Z",
+  "productionVerified": false,
+  "visualQualityApproved": false,
+  "validation": "APPROVED_SOURCE_SHA256_BLOB_PERMISSION_GLB_INDEX_FINITE_TRANSFORM_8000_TRIANGLE_BUDGET_CHECKED; STUDIO_UNVERIFIED"
+}
