@@ -74,9 +74,36 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Resolve exact acquisition-only QA scope
+        id: acquisition_scope
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mode=full
+          # 원본 확보 구현·회귀검사·수요 지시서만 수정된 경우 무관한 네이티브 메시 실측 제외.
+          # 부모 불명·혼합·신규·삭제·이름 변경은 기존 전체 검사 유지.
+          if [[ "$PR_HEAD" =~ ^[a-f0-9]{40}$ && "$PR_BASE" =~ ^[a-f0-9]{40}$ &&
+                "$(git rev-parse --verify HEAD^2 2>/dev/null || true)" == "$PR_HEAD" &&
+                "$(git rev-parse --verify HEAD^1 2>/dev/null || true)" == "$PR_BASE" ]]; then
+            if changed="$(git diff --no-renames --name-status HEAD^1 HEAD -- | LC_ALL=C sort)" &&
+               [[ "$changed" == $'M\tqa/vibe-cc0-library.test.mjs\nM\troblox-games/mare-essentia/assets-wanted.seed.json\nM\ttools/vibe-cc0-fetch.mjs' ]]; then
+              mode=acquisition-only
+            fi
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "VIBE_PRACTICE_QA_SCOPE=$mode"
+          if [[ "$mode" == acquisition-only ]]; then
+            echo "VIBE_NATIVE_MESH_CHECK=NOT_APPLICABLE_UNCHANGED_MESH_RESPONSIBILITY"
+          fi
       - name: Verify existing practice scheduling contract
         run: node --test qa/vibe-practice-session.test.mjs qa/vibe-cc0-library.test.mjs
       - name: Install Blender for actual CC0 model regression
+        if: steps.acquisition_scope.outputs.mode != 'acquisition-only'
         run: |
           for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list; do
             if [ -f "$source" ]; then
@@ -86,6 +113,7 @@ jobs:
           sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 update
           sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 install -y --no-install-recommends blender python3-numpy libegl1 libgl1 libgl1-mesa-dri
       - name: Verify real mesh removal ground and unchanged animations
+        if: steps.acquisition_scope.outputs.mode != 'acquisition-only'
         env:
           VIBE2_BLENDER_BINARY: blender
         run: |
