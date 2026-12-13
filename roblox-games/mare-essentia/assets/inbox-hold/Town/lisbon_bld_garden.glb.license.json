@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Frakassets (Pixor); Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/nature-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "london_bld_garden.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_bld_garden.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney; Quaternius; Frakassets (Pixor)",
+      "license": "CC0-1.0",
+      "sha256": "01f7c8665236ca9331b12092749d23e336e662ab5f0872e15c44ac25c73143b4",
+      "gitBlobSha1": "513330ec8c4783747871d8264e198d383aece2a4",
+      "registeredAssetId": "117762323825810",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/london_bld_garden.glb.license.json"
+    }
+  ],
+  "modification": "Rebuilt approved garden source scene layout from its twelve existing meshes: two long vegetable beds, sixteen carrots and sixteen turnips, eight perimeter fence sections, original eight-part scarecrow facing approach, clear central path. No duplicate external imports. Original materials preserved, source degenerate triangles removed.",
+  "sha256": "aa01d632f5e558a70dcf079624bfaf43b0b3afe51e1a0f5a88c8fdc21b20b780",
+  "sourceSha256": "aa01d632f5e558a70dcf079624bfaf43b0b3afe51e1a0f5a88c8fdc21b20b780",
+  "sourceGitBlobSha1": "35d96dae876b36e127bc61b1df450b0b0908dac7",
+  "bytes": 86960,
+  "sourceSizeBytes": 86960,
+  "triangles": 7542,
+  "sceneTriangles": 7542,
+  "portId": "lisbon",
+  "modelRole": "garden",
+  "stage": 1,
+  "modelUnits": "studs",
+  "facing": "glTF -Z entrance",
+  "sourceRevision": "79cb4cc0e652ace8c4650fe39cf6e2898e5eefe4",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Regional garden historical fit, soil appearance and fence joins, visual, collision and mobile runtime review, PBR maps"
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -4.344008283584844,
+      -1.4901161138336505e-9,
+      -3.5440082835848443
+    ],
+    "max": [
+      4.344008283584844,
+      1.9295475840568543,
+      3.5440082835848443
+    ]
+  },
+  "removedDegenerateSourceTriangles": 8,
+  "validation": "SOURCE_REGISTRY_SHA256_FINITE_REFERENCED_POSITIONS_INDEX_RANGE_NONDEGENERATE_TRIANGLES_BUDGET_CROP_SPACING_BED_CONTAINMENT_AND_CENTRAL_ACCESS"
+}
