@@ -376,7 +376,7 @@ local function sign(parent, adornee, text, color, height, compact, iconModel)
 	return bb
 end
 
-local function prompt(parent, at, objectText, actionText, tab, onFacility, visit)
+local function prompt(parent, at, objectText, actionText, tab, onFacility)
 	local anchor = part(parent, Vector3.new(2, 2, 2), CFrame.new(at), Color3.new(1, 1, 1))
 	anchor.Transparency = 1
 	anchor.CanCollide = false
@@ -389,8 +389,13 @@ local function prompt(parent, at, objectText, actionText, tab, onFacility, visit
 	pp.Parent = anchor
 	pp.Triggered:Connect(function()
 		-- Only the exact visit-facility prompt supplies a physical entry. Other prompts retain the same menu route.
-		if visit then onFacility(tab, objectText, {scene=parent,door=anchor,port=visit.port,culture=visit.culture})
-		else onFacility(tab, objectText) end
+		local culture = anchor:GetAttribute("MareVisitRoomCulture")
+		local port = if type(culture) == "string" then parent:GetAttribute("CityPortVisualIdentity") else nil
+		if type(port) == "string" then
+			onFacility(tab, objectText, {scene=parent,door=anchor,port=port,culture=culture})
+		else
+			onFacility(tab, objectText)
+		end
 	end)
 	return anchor
 end
@@ -10847,8 +10852,10 @@ function PortScene.build(info, onFacility)
 			if entryPrompt and entryPrompt.Parent then
 				entryPrompt.CFrame = CFrame.new(doorX, 3, doorZ)
 			else
-				entryPrompt = prompt(folder, Vector3.new(doorX, 3, doorZ), f.name, "들어가기", f.tab, onFacility,
-					if f.tab ~= "battle" and f.tab ~= "diplomacy" then {port=info.portId,culture=culture} else nil)
+				entryPrompt = prompt(folder, Vector3.new(doorX, 3, doorZ), f.name, "들어가기", f.tab, onFacility)
+				if f.tab ~= "battle" and f.tab ~= "diplomacy" and culture then
+					entryPrompt:SetAttribute("MareVisitRoomCulture", culture)
+				end
 			end
 			if keeper and keeper.Parent then
 				local pivot = keeper:GetPivot()
