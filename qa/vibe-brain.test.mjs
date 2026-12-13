@@ -508,6 +508,7 @@ test('Studio screenshot artifact expires in one day and visual review verifies e
 // [항구 촬영] 정본 181곳을 10개씩 나누고 11개 구도를 모두 기록한다.
 test('Mare port survey covers 181 unique ports without replacing primary QA reports', () => {
   const workflow = fs.readFileSync('.github/workflows/devloop-studio.yml', 'utf8');
+  const generator = fs.readFileSync('roblox-games/mare-essentia/tools/devloop/generate_studio_survey.cjs','utf8');
   const root = 'roblox-games/mare-essentia/tools/devloop/studio-scripts/';
   const qa = JSON.parse(fs.readFileSync(root + 'mare-qa-click.json', 'utf8'));
   const town = JSON.parse(fs.readFileSync(root + 'mare-town.json', 'utf8'));
@@ -521,8 +522,8 @@ test('Mare port survey covers 181 unique ports without replacing primary QA repo
     assert.equal(town[i-2].type, 'luau');
     assert.equal(town[i-1].type, 'wait');
   }
-  assert.match(workflow, /ports\.slice\(\(batch - 1\) \* 10, batch \* 10\)/);
-  assert.match(workflow, /CityPortVisualIdentity/);
+  assert.match(generator, /ports\.slice\(\(batch - 1\) \* 10, batch \* 10\)/);
+  assert.match(generator, /CityPortVisualIdentity/);
   assert.match(workflow, /if \(!portBatch && !staleSource\) \{/);
   assert.match(workflow, /latest: \(portBatch \|\| staleSource\) \? \(prior\.latest \|\| null\) : record/);
   assert.match(workflow, /STUDIO_PORT_SURVEY_MAIN_CHANGED_RESTART_REQUIRED/);
@@ -532,6 +533,7 @@ test('Mare port survey covers 181 unique ports without replacing primary QA repo
 // [전체 지형] 원본 593 탐험과 27 해역을 기존 실제 장면으로 촬영한다.
 test('Mare world survey binds exact site and sea identities and preserves manual controls', () => {
   const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  const generator = fs.readFileSync('roblox-games/mare-essentia/tools/devloop/generate_studio_survey.cjs','utf8');
   const base='roblox-games/mare-essentia/';
   const sites=fs.readFileSync(base+'src/ReplicatedStorage/Shared/Sites.luau','utf8');
   const ids=[...sites.matchAll(/^\s*\{\s*id\s*=\s*"([a-z0-9_]+)",\s*name\s*=\s*"[^"]+",\s*portId\s*=\s*"([a-z0-9_]+)"/gm)];
@@ -546,18 +548,17 @@ test('Mare world survey binds exact site and sea identities and preserves manual
   const manual=JSON.parse(fs.readFileSync(base+'tools/devloop/studio-scripts/mare-voyage-manual.json','utf8'));
   assert.ok(manual.some(row=>row.code?.includes('rings=true,firstVisit=true')));
   assert.ok(manual.some(row=>row.code?.includes('MANUAL_MODE_WRONG')));
-  assert.match(workflow,/FIELD_SURVEY_WRONG_SCENE/);
-  assert.match(workflow,/NAVAL_SURVEY_WRONG_SEA/);
-  assert.match(workflow,/MareNavalSurveyExit/);
+  assert.match(generator,/FIELD_SURVEY_WRONG_SCENE/);
+  assert.match(generator,/NAVAL_SURVEY_WRONG_SEA/);
+  assert.match(generator,/MareNavalSurveyExit/);
   assert.match(workflow,/STUDIO_WORLD_SURVEY_LAST_BATCH_FINISHED/);
-  const generator=workflow.split("$generate = @'\n")[1]?.split("\n          '@")[0];
-  assert.ok(generator,'기존 촬영기 생성 블록');
+  assert.match(workflow,/generate_studio_survey\.cjs/);
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'mare-survey-tail-'));
   try {
     const root=path.resolve(base+'tools/devloop/studio-scripts');
     for(const [batch,start,end,climate] of [[79,590,ids.length,false],[474,584,588,true],[475,588,ids.length,true]]){
       const out=path.join(temp,String(batch)+'.json');
-      execFileSync(process.execPath,['-',root,out,String(batch)],{input:generator,encoding:'utf8'});
+      execFileSync(process.execPath,[path.resolve('roblox-games/mare-essentia/tools/devloop/generate_studio_survey.cjs'),root,out,String(batch)],{encoding:'utf8'});
       const steps=JSON.parse(fs.readFileSync(out,'utf8'));
       const frames=steps.filter(x=>x.type==='capture');
       assert.ok(steps.some(x=>x.code?.includes('assert(#S=='+ids.length+',"FIELD_SURVEY_CATALOG_COUNT")')));
@@ -571,17 +572,20 @@ test('Mare world survey binds exact site and sea identities and preserves manual
 // [항구 변형 촬영] 게임 정본의 발전 단계와 반구별 계절을 실제 장면 속성으로 검증한다.
 test('Mare port variant survey checks display tier, season and weather without changing saves', () => {
   const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
-  assert.match(workflow,/const variantStart = 107 \+ scenarios\.length/);
-  assert.match(workflow,/Array\.from\(\{length:6\}/);
-  assert.match(workflow,/PORT_SURVEY_SOURCE_TIER/);
-  assert.match(workflow,/PORT_SURVEY_WRONG_SEASON/);
-  assert.match(workflow,/PORT_SURVEY_WRONG_WEATHER/);
-  assert.match(workflow,/PORT_SURVEY_SEASON_DAY/);
-  assert.match(workflow,/STUDIO_WORLD_SURVEY_LAST_BATCH_FINISHED=525/);
+  const generator = fs.readFileSync('roblox-games/mare-essentia/tools/devloop/generate_studio_survey.cjs','utf8');
+  assert.match(generator,/const variantStart = 107 \+ scenarios\.length/);
+  assert.match(generator,/Array\.from\(\{length:6\}/);
+  assert.match(generator,/PORT_SURVEY_SOURCE_TIER/);
+  assert.match(generator,/PORT_SURVEY_WRONG_SEASON/);
+  assert.match(generator,/PORT_SURVEY_WRONG_WEATHER/);
+  assert.match(generator,/PORT_SURVEY_SEASON_DAY/);
+  assert.match(workflow,/\$batch -eq \$end[\s\S]*STUDIO_WORLD_SURVEY_LAST_BATCH_FINISHED=\$end/);
+  assert.match(workflow, /default: '525'/);
 });
 
 test('Mare field climate survey uses real seasonal weather and lighting in Studio only', () => {
   const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  const generator = fs.readFileSync('roblox-games/mare-essentia/tools/devloop/generate_studio_survey.cjs','utf8');
   const field=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau','utf8');
   assert.match(field,/local month = os\.date\("!\*t"\)\.month/);
   assert.match(field,/RunService:IsStudio\(\) and type\(opts\.studioCaptureMonth\)/);
@@ -589,14 +593,15 @@ test('Mare field climate survey uses real seasonal weather and lighting in Studi
   assert.match(field,/table\.find\(weatherOptions, wanted\)/);
   assert.match(field,/biome\.clock = opts\.studioCaptureHour/);
   assert.match(field,/local clock = \(biome\.clock \+ \(now - clockStart\)/);
-  assert.match(workflow,/FIELD_SURVEY_WRONG_MONTH/);
-  assert.match(workflow,/FIELD_SURVEY_WRONG_PHASE/);
-  assert.match(workflow,/FIELD_SURVEY_PRECIPITATION_WRONG/);
-  assert.match(workflow,/FIELD_SURVEY_CLOCK_MISMATCH/);
+  assert.match(generator,/FIELD_SURVEY_WRONG_MONTH/);
+  assert.match(generator,/FIELD_SURVEY_WRONG_PHASE/);
+  assert.match(generator,/FIELD_SURVEY_PRECIPITATION_WRONG/);
+  assert.match(generator,/FIELD_SURVEY_CLOCK_MISMATCH/);
 });
 
 test('Mare voyage weather and story survey use existing scenes without choosing or rewarding', () => {
   const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  const generator = fs.readFileSync('roblox-games/mare-essentia/tools/devloop/generate_studio_survey.cjs','utf8');
   const base='roblox-games/mare-essentia/src/';
   const game=fs.readFileSync(base+'StarterPlayer/Game.client.luau','utf8');
   const voyage=fs.readFileSync(base+'ReplicatedStorage/Shared/VoyageScene.luau','utf8');
@@ -604,9 +609,9 @@ test('Mare voyage weather and story survey use existing scenes without choosing 
   assert.match(game,/preview\.submit = function\(\)/);
   assert.match(game,/StudioStoryChoices/);
   assert.match(voyage,/precip\.Name = "VoyagePrecipitation"/);
-  assert.match(workflow,/VOYAGE_SURVEY_WEATHER_NOT_RENDERED/);
-  assert.match(workflow,/STORY_SURVEY_RUNTIME_COUNT/);
-  assert.match(workflow,/STORY_SURVEY_CLOSED_NO_CHOICE/);
+  assert.match(generator,/VOYAGE_SURVEY_WEATHER_NOT_RENDERED/);
+  assert.match(generator,/STORY_SURVEY_RUNTIME_COUNT/);
+  assert.match(generator,/STORY_SURVEY_CLOSED_NO_CHOICE/);
 });
 
 test('병합 후 실제 재검사 기록이 없으면 시간이 지나도 실패 학습하지 않는다', () => {
