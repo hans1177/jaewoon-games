@@ -380,7 +380,7 @@ local CompanionRegionByCountry: { [string]: string } = {
 	england = "europe", netherlands = "europe", france = "europe", denmark = "europe",
 	sweden = "europe", venice = "europe", portugal = "europe", spain = "europe",
 	china = "east_asia", korea = "east_asia", japan = "east_asia", formosa = "east_asia", macau = "east_asia",
-	malabar = "southeast_asia", bengal = "southeast_asia", ceylon = "southeast_asia", malacca = "southeast_asia",
+	malabar = "southeast_asia", bengal = "southeast_asia", ceylon = "southeast_asia", malay = "southeast_asia",
 	borneo = "southeast_asia", moluccas = "southeast_asia", philippines = "southeast_asia", siam = "southeast_asia", vietnam = "southeast_asia",
 	ottoman = "middle_east", persia = "middle_east", hejaz = "middle_east", yemen = "middle_east",
 	mesopotamia = "middle_east", oman = "middle_east", levant = "middle_east",
