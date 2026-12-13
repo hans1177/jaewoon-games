@@ -82,6 +82,73 @@ do
 	local s = Eco.shockFromEvent({ id = "famine", tag = "기근", title = "흉작", days = 70 }, "europe")
 	check("기근 이벤트 → 식량 충격", s.food < 1 and s.days == 70)
 end
+-- 실제 시장 판매가 도시 목재 재고에 반영되고, 기존 채택·창고 확장의 병목을 해소한다.
+do
+	local Ports = require("./Shared/Ports")
+	local TradeMath = require("./Shared/TradeMath")
+	local Server = require("./Services/Econ")
+	local Trade = require("./Services/Trade")
+	local w = Eco.newWorld({seed=55,year=1517})
+	local dock, silo = w.towns.lisbon, w.towns.goa
+	dock.stock.timber, dock.tech.sea, dock.treasury = 0, 1.5, 10000
+	dock.civTech.navigation_charts = true
+	local need = Eco.buildingTargets(silo).warehouse
+	silo.stock.timber, silo.bld.warehouse, silo.treasury = 0, math.max(0, need-1), 10000
+	local oldWarehouse = silo.bld.warehouse
+	Eco.stepBuildings(silo, 1000)
+	check("곡물 창고: 국고가 있어도 목재 0이면 기존 건설이 멈춤", silo.bld.warehouse == oldWarehouse)
+	local function row(rows, id)
+		for _, x in ipairs(rows) do if x.id == id then return x end end
+		return nil
+	end
+	local store = Eco.snapshot(w)
+	store.revision = 1
+	local econ = Server({Economy=Eco,Ports=Ports},{})
+	econ.bindStore({
+		GetAsync=function(_, key) assert(key=="world"); return store end,
+		UpdateAsync=function(_, key, update) assert(key=="world"); store=update(store); return store end,
+	}, "native-economy-bottleneck-test")
+	local none = function() return 0 end
+	local actor = {nationId="portugal",portId="lisbon",day=0,coins=0,cargo={timber=20},basis={},rep={},careers={trade={level=1}}}
+	local trade = Trade({
+		Ports=Ports,TradeMath=TradeMath,Careers={sellBonus=none},
+		Quests={BattleChest={creditTrade=function() return {} end}},
+	},{
+		Econ=econ,Harbor={sellBonus=none},Order={sellBonus=none},Facility={titleBonus=none},Build={sellBonus=none},
+		History={mult=function() return 1 end},Knowledge={goodsMult=function() return 1 end},
+		Perk={sellBonus=none,gainSpec=none},State={gainXp=none,shipDef=function() return {trait={}} end,
+			removeCargo=function(st,id,n) st.cargo[id]-=n end},
+	}).handlers
+	local market = {get=function() return 1 end,eventMult=function() return 1 end,set=function() end}
+	local ctx = {market=market}
+	local before = row(econ.town(actor,"lisbon").infrastructureBottlenecks,"dry_dock")
+	check("건선거: 도시 준비 완성·목재만 부족한 경우에 실제 교역 안내", before and before.status=="short" and before.need==1 and before.canSell)
+	local blocked = trade.Sell(actor,{goodId="timber",amount=21},ctx)
+	check("병목: 정상 주문 한도·화물을 우회하지 않음", not blocked and actor.cargo.timber==20)
+	local sold = trade.Sell(actor,{goodId="timber",amount=20},ctx)
+	local after = row(econ.town(actor,"lisbon").infrastructureBottlenecks,"dry_dock")
+	check("건선거: 실제 기존 판매에서 화물 차감, 목재 병목이 채택 가능으로 전환",
+		sold and actor.cargo.timber==0 and actor.coins>0 and after and after.status=="supplied" and not after.canSell)
+	check("건선거 실제 시장: 기존 저장 스냅샷에 목재 20", econ.sync(actor,true) and store.towns.lisbon.stock.timber==20)
+	local resumed = Eco.restoreWorld(store)
+	Eco.step(resumed)
+	check("건선거: 납품한 목재로 세계 경제의 실제 기술 채택", resumed.towns.lisbon.civTech.dry_dock == true)
+
+	actor.portId, actor.cargo.timber = "goa", 2 -- 포르투갈 출신 선장이 일반 교역으로 목재 전달
+	local empty = row(econ.town(actor,"goa").infrastructureBottlenecks,"warehouse")
+	local supply = trade.Sell(actor,{goodId="timber",amount=2},ctx)
+	local supplied = row(econ.town(actor,"goa").infrastructureBottlenecks,"warehouse")
+	check("곡물 창고: 실제 목재 판매가 같은 세계 재고와 시장 표시를 해소",
+		empty and empty.status=="short" and empty.canSell and supply and supplied and supplied.status=="supplied"
+		and econ.sync(actor,true) and store.towns.goa.stock.timber==2)
+	resumed = Eco.restoreWorld(store)
+	silo = resumed.towns.goa
+	Eco.stepBuildings(silo, 0)
+	check("곡물 창고: 목재만으로 국고 규칙을 우회하지 않음", silo.bld.warehouse==oldWarehouse and silo.stock.timber==2)
+	local spend = Eco.stepBuildings(silo,1000)
+	check("곡물 창고: 기존 시설 증가·목재 실제 소모·정상 공사비", silo.bld.warehouse>oldWarehouse and silo.stock.timber<2 and spend>0)
+end
+
 -- 건축물: 주거·생산·서비스가 인구를 따라간다
 do
 	local t = w.towns.amsterdam
@@ -631,5 +698,149 @@ do
 		repeated and repeated.treasury == 0 and math.abs(repeated.civBonus.craft - 1.06) < 1e-9)
 end
 
+-- [국가의 경제 경쟁] 실제 도시 채택과 기존 판매/관세·협정·스냅샷 연결.
+do
+	local N = Eco.Nations
+	local P = require("./Shared/Ports")
+	type PolicyService = { tariffPolicy: (state: any, portId: string) -> any }
+	type SaleOrder = { goodId: string, amount: number }
+	type SaleService = {
+		tariffRate: (state: any) -> number,
+		handlers: { [string]: (state: any, order: SaleOrder, ctx: any) -> (boolean, string) },
+	}
+	-- 기존 서비스의 D/S 주입 형식과 이 픽스처가 호출하는 API 경계를 명시한다.
+	local CoreEcon: (any, any) -> PolicyService = require("./Services/Econ")
+	local CoreTrade: (any, any) -> SaleService = require("./Services/Trade")
+	local TM = require("./Shared/TradeMath")
+	local function fresh(political)
+		local world = Eco.newWorld({ seed = 19, year = 1650 })
+		local towns = {}
+		for _, id in ipairs({ "amsterdam", "copenhagen", "london", "lisbon" }) do
+			local t = assert(world.towns[id], id)
+			towns[id] = t
+			t.stage, t.stability, t.civTech, t.neighbors = 2, 0.75, {}, {}
+		end
+		world.order, world.towns = { "amsterdam", "copenhagen", "lisbon", "london" }, towns
+		towns.london.neighbors = {{ id = "amsterdam", d = 390 }}
+		towns.amsterdam.neighbors = {{ id = "london", d = 390 }, { id = "copenhagen", d = 625 }}
+		towns.copenhagen.neighbors = {{ id = "amsterdam", d = 625 }}
+		world.nations = N.init(world)
+		local st = world.nations
+		local home, rival, partner = towns.london.country, towns.amsterdam.country, towns.copenhagen.country
+		st.states[home].rel[rival], st.states[rival].rel[home] = 0, 0
+		if political then
+			local s = st.states[rival]
+			s.regime = "parliament"
+			for _, f in ipairs(N.FIELDS) do s.focus[f] = if f == "trade" then 0.13 else 0.87 / 6 end
+		end
+		st.states[rival].rel[partner], st.states[partner].rel[rival] = 32, 22
+		return world, home, rival, partner
+	end
+	local function adopt(world, port)
+		local t = world.towns[port]
+		t.tech.sea, t.treasury = 1.25, 500
+		local before = t.treasury
+		Eco.adoptTechnologies(t)
+		check("정밀 해도 실채택: 기존 기술·도시·국고 판정으로 비용 차감", t.civTech.navigation_charts and t.treasury < before)
+	end
+	local function step(world, day)
+		world.day = day
+		N.step(world)
+	end
+	local function policy(world, port, home)
+		return N.tariffPolicy(world.nations, world, port, home)
+	end
+	local function settlement(world, port, home)
+		local worldE = setmetatable({ newWorld = function() return world end }, { __index = Eco })
+		local defs: { [string]: any } = { Ports = P, Economy = worldE, Specialties = { NationPower = { [home] = home } },
+			TradeMath = TM, Careers = { sellBonus = function() return 0 end },
+			Quests = { BattleChest = { creditTrade = function() return {} end } } }
+		local S: { [string]: any } = {
+			Econ = { tariffPolicy = CoreEcon(defs, {}).tariffPolicy },
+			State = { shipDef = function() return { trait = {} } end, gainXp = function() end,
+				removeCargo = function(state, good, amount) state.cargo[good] -= amount end },
+			History = { mult = function() return 1 end },
+			Perk = { sellBonus = function() return 0 end, gainSpec = function() end },
+			Harbor = { sellBonus = function() return 0 end },
+			Order = { sellBonus = function() return 0 end }, Facility = { titleBonus = function() return 0 end },
+			Build = { sellBonus = function() return 0 end }, Knowledge = { goodsMult = function() return 1 end },
+		}
+		local service: SaleService = CoreTrade(defs, S)
+		local state = { startYear = 1650, day = world.day, nationId = home, portId = port, rep = {},
+			coins = 0, cargo = { silk = 20 }, basis = { silk = 0 }, careers = { trade = { level = 1 } } }
+		local market = { get = function() return 1 end, eventMult = function() return 1 end, set = function() end }
+		local rate = service.tariffRate(state)
+		local ok, msgs = service.handlers.Sell(state, { goodId = "silk", amount = 20 }, { market = market })
+		check("교역소 실제 판매 경로", ok and state.cargo.silk == 0, msgs)
+		return state.coins, rate, msgs
+	end
+
+	local world, home, rival, partner = fresh(false)
+	step(world, 30)
+	check("미채택 도시에는 대응·할인 없음", not world.nations.tradeChartSeen.london and not policy(world, "amsterdam", home).market)
+	local base, rate0 = settlement(world, "amsterdam", home)
+	adopt(world, "london")
+	check("기술 채택만으로 월간 판정 이전 관세는 불변", not policy(world, "amsterdam", home).market)
+	step(world, 60)
+	local market = policy(world, "amsterdam", home).market
+	check("통상형 이웃: 시장 하나에 120일 임시 인하", market and market.kind == "tariff" and market.origin == "london"
+		and market.untilDay == 180 and world.nations.states[rival].marketResponseUntil == 240)
+	check("항구 해당 판매에만 적용, 자국·다른 항구에는 없음", not policy(world, "copenhagen", home).market and not policy(world, "amsterdam", rival).market)
+	local gained, rate1 = settlement(world, "amsterdam", home)
+	check("실제 순정산이 달라지고 기초세율 대비 80%", gained > base and math.abs(rate1 - rate0 * 0.80) < 1e-9)
+	local shown = N.summary(world.nations, world, "amsterdam", home)
+	check("기존 국가 요약에 실제 적용 원인과 기간", shown and string.find(table.concat(shown.lines, " "), "판매 관세를 평소의 80%만", 1, true) ~= nil)
+	step(world, 60)
+	check("동일 날짜 다시 계산해도 새 대응 없음", policy(world, "amsterdam", home).market == market)
+	world.towns.lisbon.neighbors = {{ id = "amsterdam", d = 850 }}
+	adopt(world, "lisbon")
+	step(world, 90)
+	check("다른 채택도 관세 경쟁 대기 중이면 덮어쓰지 않음", world.nations.tradeChartSeen.lisbon and policy(world, "amsterdam", home).market == market)
+	local snap = Eco.snapshot(world)
+	local restored = Eco.restoreWorld(snap)
+	local after = restored and policy(restored, "amsterdam", home).market
+	check("기존 세계 저장 왕복 시 취지·만기·관세 유지", after and after.origin == "london" and after.untilDay == 180
+		and restored.nations.tradeChartSeen.london and restored.nations.tradeChartSeen.lisbon)
+	step(world, 180)
+	check("120일 만기 직후 판매 관세 복구", not policy(world, "amsterdam", home).market and world.nations.marketResponses[rival] == nil)
+	step(world, 270)
+	check("대기 종료 뒤 예전 채택 소급 재실행 없음", next(world.nations.marketResponses) == nil)
+
+	local old = Eco.snapshot(world)
+	old.nations.tradeChartSeen, old.nations.marketResponses = nil, nil
+	local legacy = Eco.restoreWorld(old)
+	step(legacy, 300)
+	check("구버전 기존 해도는 복원 직후 새 경제 경쟁 없음", legacy.nations.tradeChartSeen.london
+		and next(legacy.nations.marketResponses) == nil)
+	old.nations = nil
+	local preNation = Eco.restoreWorld(old)
+	step(preNation, 300)
+	check("국가 필드 없는 세계 저장도 기존 해도 재실행 없음", preNation.nations.tradeChartSeen.london
+		and next(preNation.nations.marketResponses) == nil)
+
+	local pactWorld, lead, a, b = fresh(true)
+	adopt(pactWorld, "london")
+	step(pactWorld, 30)
+	local pact = policy(pactWorld, "amsterdam", b).market
+	check("정치형 이웃: 상호 신용 있는 다른 교역항과 실제 한시 협정", pact and pact.kind == "pact" and pact.partner == b
+		and pact.partnerPort == "copenhagen" and pactWorld.nations.states[a].pacts[b].kind == "trade"
+		and pactWorld.nations.states[b].pacts[a].untilDay == 150)
+	check("협정 양방향 정산 적용, 원기술 국가엔 할인 없음", policy(pactWorld, "copenhagen", a).market == pact
+		and not policy(pactWorld, "amsterdam", lead).market)
+	local activePact = Eco.restoreWorld(Eco.snapshot(pactWorld))
+	check("한시 협정 저장 왕복과 실제 파트너 확인", activePact and policy(activePact, "amsterdam", b).market
+		and policy(activePact, "copenhagen", a).market)
+	pactWorld.nations.states[b].pacts[a] = nil
+	check("파기된 협정은 양방향 할인 없음", not policy(pactWorld, "amsterdam", b).market and not policy(pactWorld, "copenhagen", a).market)
+	step(activePact, 150)
+	check("협정 만기 직후 상호 할인과 신규 유형 제거", not policy(activePact, "amsterdam", b).market
+		and not policy(activePact, "copenhagen", a).market)
+	local noPartner, _, ar, bp = fresh(true)
+	noPartner.nations.states[ar].rel[bp], noPartner.nations.states[bp].rel[ar] = 0, 0
+	adopt(noPartner, "london")
+	step(noPartner, 30)
+	check("신용·이해관계 없는 제3국에는 협정/관세/선전포고 없음", next(noPartner.nations.marketResponses) == nil
+		and not noPartner.nations.states[ar].pacts[bp] and not noPartner.nations.states[ar].war)
+end
 print(string.format("economy: %d passed, %d failed", passed, failed))
 if failed > 0 then error("economy tests failed") end

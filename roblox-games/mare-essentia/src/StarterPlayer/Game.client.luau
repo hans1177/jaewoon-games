@@ -8913,6 +8913,35 @@ function RENDERERS.harbor()
 			return mkLabel(content, table.concat(h.sim.nation.lines, "\n"), 15, COLORS.text, true)
 		end)
 	end
+	-- [도시 생산 병목] 교역소의 정상 판매만 기존 도시 실물 재고에 반영한다.
+	local bottlenecks = h.sim and h.sim.infrastructureBottlenecks
+	if bottlenecks and #bottlenecks > 0 then
+		add(function() return mkHeader(content, "도시 시설 · 필요한 물자") end)
+		for _, needs in ipairs(bottlenecks) do
+			add(function()
+				local description
+				if needs.status == "short" then
+					description = string.format("%s %d개 부족", needs.good, needs.need)
+					if needs.coverage then description ..= string.format(" · 창고 보급률 %d%%", needs.coverage) end
+					description ..= if needs.canSell then "\n교역소에서 판매하면 도시 재고에 반영돼요." else "\n현재 정식 판매 불가"
+				elseif needs.status == "partial" then
+					description = string.format("목재 일부 확보 · 추가 %s %d개 필요 · 보급률 %d%%", needs.good, needs.need, needs.coverage)
+				elseif needs.id == "warehouse" then
+					description = if needs.status == "completed" then "현재 필요한 창고 규모 확보"
+						else string.format("목재 확보 · 국고 예산으로 확장 (보급률 %d%%)", needs.coverage)
+				else
+					description = if needs.status == "completed" then "도시가 건선거 기술 채택 완료"
+						else "목재 확보 · 도시에서 기술 채택 가능"
+				end
+				local actions = if needs.canSell then { { text = "교역소", color = COLORS.gold,
+					onClick = function() openTab("trade") end } } else {}
+				local row = mkRow(content, needs.name, description, actions, if needs.status == "short" then 90 else 64)
+				row.Name = "PortInfrastructureNeed"
+				row:SetAttribute("NeedId", needs.id)
+				return row
+			end)
+		end
+	end
 	-- [항구별 특산 산업] 실물경제 시뮬의 품목별 생산·재고·가격·기술 발전을 표시한다.
 	if h.sim and h.sim.specialties and #h.sim.specialties > 0 then
 		add(function() return mkHeader(content, "지역 특산품 · 산업 발전") end)
