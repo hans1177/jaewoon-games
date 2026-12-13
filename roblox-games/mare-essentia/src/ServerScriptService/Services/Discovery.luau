@@ -249,12 +249,22 @@ return function(D, S)
 		if survey and not table.find(site.pool,target) then return false,"이 현장에 왕궁이 확인할 기록이 없어요" end
 		local cp=if survey or acquisition or companionArchive then nil else checkpointOf(state,site)
 		if cp and target and cp.cardId~=target then cp=nil end
+		local stageAtEntry = if cp then cp.stage else 0
+		local active = fieldRuns[state]
+		-- The same validated entry or a retry of its response must not replace the active run.
+		-- Keep normal return (committed), different destinations and distinct quest routes separate.
+		if active and not active.committed and active.siteId == site.id and active.stage == stageAtEntry
+			and active.cardAcquisitionId == acquisition and active.courtSurveyId == survey
+			and active.storyQuestId == (story and story.id) and active.storyClueId == (clue and clue.id)
+			and active.companionArchive == (companionArchive == true) then
+			return true, "", active.id, table.clone(active.encounter)
+		end
 		nextFieldRunId += 1
 		-- [서버 편성] 클라이언트가 보낸 위험도·적 수·최대 체력은 읽지 않는다.
 		local enemyCount, bossCount = D.ActionCombat.fieldEnemyCounts(site.minLevel)
 		local encounter={enemyCount=enemyCount,bossCount=bossCount,bossMaxHp=D.ActionCombat.fieldEnemyMaxHp("boss"),
 			storyGuard=story and story.fieldGuard}
-		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = if cp then cp.stage else 0, cardId=if acquisition then observation elseif target then target elseif cp then cp.cardId else nil,
+		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = stageAtEntry, cardId=if acquisition then observation elseif target then target elseif cp then cp.cardId else nil,
 			cardAcquisitionId=acquisition,courtSurveyId=survey,storyQuestId=story and story.id,storyClueId=clue and clue.id,encounter=encounter,companionArchive=companionArchive==true }
 		-- 편성만 확정한다. 현장 위치·공격 판정은 아직 서버에 이관하지 않았다.
 		return true, "", nextFieldRunId, table.clone(encounter)

@@ -13613,11 +13613,14 @@ function H.startField(s, acquisition, storyReturn, court)
 		return
 	end
 	workspace:SetAttribute("FieldEntryFailure", nil)
+    -- require may yield on the first visit: guard the shared slot before loading.
+    inField = true
     -- [지상 탐험 진입] 최초 탐험 때만 기존 필드 정본을 로드한다.
     local sceneOk, loaded = pcall(function()
         return FieldScene or require(Shared:WaitForChild("FieldScene"))
     end)
     if not sceneOk then
+        inField = false
         workspace:SetAttribute("FieldEntryFailure", "FIELD_MODULE_UNAVAILABLE")
         warn("[MareEssentia] 지상 탐험 모듈 로드 실패", loaded)
         message, messageOk = "지상 탐험을 준비하지 못했어.", false
@@ -13635,7 +13638,6 @@ function H.startField(s, acquisition, storyReturn, court)
 	local returnLighting = { FogColor = lighting.FogColor, FogStart = lighting.FogStart, FogEnd = lighting.FogEnd, ClockTime = lighting.ClockTime }
 	local oldFieldGui = player:FindFirstChildOfClass("PlayerGui") and player.PlayerGui:FindFirstChild("FieldGui")
 	if oldFieldGui then oldFieldGui:Destroy() end
-	inField = true
 	-- 모바일에서 큰 지상맵을 구성하는 동안 빈 화면으로 보이지 않게 현재 탐험 화면에 안내를 유지한다.
 	message = "지상맵을 여는 중..."
 	messageOk = true
