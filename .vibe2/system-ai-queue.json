@@ -342591,6 +342591,42 @@
       "learningCandidate": true,
       "createdAt": "2026-12-13T07:32:16.572Z",
       "updatedAt": "2026-12-13T07:32:16.572Z"
+    },
+    {
+      "id": "sys-qa-source-sync-c37f8024cf8334a88409a0e5",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "draw-rpg",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/draw-rpg.test.mjs"
+      ],
+      "contextFiles": [
+        "web-games/draw-rpg/index.html"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/draw-rpg.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:979bb7ae3a22f5cf656f9f285a97d24edf69edf1",
+        "qa-auto-source-head:ae4aab08c300c77b7e7b5b8283ffb2df9ce0af86",
+        "qa-auto-source-blob:e47af486161f66da8ec6657876eb33b013f80dce:web-games/draw-rpg/index.html"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:draw-rpg"
     }
   ],
   "qaAssignmentReceipts": [
@@ -344658,6 +344694,11 @@
       "runId": "49081535248",
       "head": "59ac913aee8acff4e01e533051d1cabde6515ce1",
       "createdAt": "2026-12-13T07:23:26.000Z"
+    },
+    {
+      "runId": "49083707143",
+      "head": "ae4aab08c300c77b7e7b5b8283ffb2df9ce0af86",
+      "createdAt": "2026-12-13T07:48:26.000Z"
     }
   ],
   "updatedAt": "2026-12-13T03:01:07.892Z"
