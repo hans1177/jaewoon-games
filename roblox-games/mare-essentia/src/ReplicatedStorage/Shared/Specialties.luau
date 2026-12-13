@@ -333,6 +333,76 @@ local CompanionRecruitment: { [string]: { questId: string, rank: string } } = {
 	h_malabar = { questId = "q_join_h_malabar", rank = "advanced" },
 	h_new_spain = { questId = "q_join_h_new_spain", rank = "ordinary" },
 }
+-- Authored role grades, not unlock flags and not direct stat multipliers.
+local CompanionGradeById: { [string]: string } = {
+	t_priest = "ordinary",
+	t_nun = "ordinary",
+	t_monk = "ordinary",
+	t_bhikkhuni = "ordinary",
+	t_pilgrim = "ordinary",
+	t_purser = "ordinary",
+	h_ottoman = "ordinary",
+	h_japan = "ordinary",
+	h_new_spain = "ordinary",
+	t_scribe = "advanced",
+	t_navigator = "advanced",
+	t_gunner = "advanced",
+	t_mate = "advanced",
+	t_boatswain = "advanced",
+	h_england = "advanced",
+	h_netherlands = "advanced",
+	h_france = "advanced",
+	h_swahili = "advanced",
+	h_malabar = "advanced",
+	h_portugal = "advanced",
+	t_surgeon = "rare",
+	t_helmsman = "rare",
+	c_lind = "rare",
+	c_papin = "rare",
+	c_wren = "rare",
+	c_huygens = "rare",
+	c_boyle = "rare",
+	t_master_gunner = "hero",
+	c_harrison = "hero",
+	c_banks = "hero",
+	c_halley = "hero",
+	c_merian = "hero",
+	c_franklin = "hero",
+	c_newton = "legendary",
+	c_galileo = "legendary",
+	c_linnaeus = "legendary",
+	c_leeuwenhoek = "legendary",
+}
+
+-- Home regions come from authored meeting ports, not the character's name, origin or ruling power.
+-- An itinerant companion without a local encounter stays unassigned instead of filling a quota.
+local CompanionRegionByCountry: { [string]: string } = {
+	england = "europe", netherlands = "europe", france = "europe", denmark = "europe",
+	sweden = "europe", venice = "europe", portugal = "europe", spain = "europe",
+	china = "east_asia", korea = "east_asia", japan = "east_asia", formosa = "east_asia", macau = "east_asia",
+	malabar = "southeast_asia", bengal = "southeast_asia", ceylon = "southeast_asia", malay = "southeast_asia",
+	borneo = "southeast_asia", moluccas = "southeast_asia", philippines = "southeast_asia", siam = "southeast_asia", vietnam = "southeast_asia",
+	ottoman = "middle_east", persia = "middle_east", hejaz = "middle_east", yemen = "middle_east",
+	mesopotamia = "middle_east", oman = "middle_east", levant = "middle_east",
+	swahili = "africa", benin = "africa", egypt = "africa", somalia = "africa", mozambique = "africa",
+	new_spain = "new_world", brazil = "new_world", peru = "new_world", chile = "new_world",
+	australia = "pacific", tasmania = "pacific", new_zealand = "pacific", new_guinea = "pacific",
+	fiji = "pacific", polynesia = "pacific", hawaii = "pacific", marianas = "pacific",
+}
+local CompanionRegionName: { [string]: string } = {
+	europe = "유럽", east_asia = "동아시아", southeast_asia = "남·동남아", middle_east = "중동",
+	africa = "아프리카", new_world = "신대륙", pacific = "오세아니아", unassigned = "지역 미지정",
+}
+
+local function companionGrade(c: Companion): string
+	local authored = CompanionRecruitment[c.id]
+	return if c.nation then "ordinary" elseif authored then authored.rank else CompanionGradeById[c.id] or "ordinary"
+end
+
+local function companionRegion(country: string?): string
+	return if country then CompanionRegionByCountry[country] or "unassigned" else "unassigned"
+end
+
 local CompanionRankName: { [string]: string } = {
 	ordinary = "일반", advanced = "고급", rare = "희귀", hero = "영웅", legendary = "전설",
 }
@@ -484,6 +554,9 @@ return {
 	CompanionById = CompanionById,
 	OriginCompanionByNation = OriginCompanionByNation,
 	CompanionRecruitment = CompanionRecruitment,
+	CompanionRegionName = CompanionRegionName,
+	companionGrade = companionGrade,
+	companionRegion = companionRegion,
 	CompanionRankName = CompanionRankName,
 	Stations = Stations,
 	StationById = StationById,
