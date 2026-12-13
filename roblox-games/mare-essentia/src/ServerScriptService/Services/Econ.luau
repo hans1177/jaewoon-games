@@ -234,6 +234,11 @@ return function(D, S)
 		local starting = good.basePrice * (if t.produces[goodId] then 0.8 elseif t.demands[goodId] then 1.2 else 1)
 		return math.clamp(t.price[goodId] / starting, 0.9, 1.1)
 	end
+	-- 세계 박람회는 서버 경제 스냅샷에서만 읽는다. 개인 Expo/거래 계산은 그대로.
+	function X.worldExpo(state, portId)
+		local w = ensure(state)
+		return w and E.worldExpoView(w, portId) or nil
+	end
 	function X.orderCap(state)
 		if not E then return 20 end
 		return E.orderCap(state.careers and state.careers.trade and state.careers.trade.level or 1)
