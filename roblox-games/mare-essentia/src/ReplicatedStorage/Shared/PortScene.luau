@@ -9786,7 +9786,9 @@ function PortScene.build(info, onFacility)
 		}
 		-- 도시는 돌길, 목장·밭은 자연 토지로 명확히 분리하여 농촌을 포장도로로 덮지 않는다.
 		-- [항구 정체성] 정체성 표가 있는 항구는 마을 바닥을 '길 밖 땅'으로 두고, 길은 strip 으로만 포장한다.
-		local floor = part(folder, Vector3.new(650, 0.3, 2 * (CITY_LIMIT_Z + 14)), CFrame.new(-290, 0.02, 0),
+		-- TownFloor top 0.12: separate it from the canal and rural tops (0.17), and road top (0.20).
+		-- Keep the original thickness, footprint, and collision; baseplate remains at Y=0.
+		local floor = part(folder, Vector3.new(650, 0.3, 2 * (CITY_LIMIT_Z + 14)), CFrame.new(-290, -0.03, 0),
 			if identityGround then style.ground:Lerp(identityGround[2], 0.55) else style.ground:Lerp(lvlColor[sceneLevel], if sceneLevel <= 1 then 0.8 else 0.65),
 			if identityGround then identityGround[1] else roadMat())
 		floor.Name = "TownFloor"
@@ -10646,6 +10648,25 @@ function PortScene.build(info, onFacility)
 				local cf, size = signature:GetBoundingBox()
 				doorHalfDepth = (math.abs(cf.RightVector.Z) * size.X + math.abs(cf.UpVector.Z) * size.Y
 					+ math.abs(cf.LookVector.Z) * size.Z) * 0.5
+				-- 지붕 돌출부가 아닌 문 앞 통로와 보행 높이에 걸리는 실제 부품의 앞쪽 경계.
+				-- 투명해도 충돌하는 부품은 통로 장애물이므로 포함한다.
+				if originalFacility then
+					local front = -math.huge
+					local entryCenter = f.pos.X + (entryOffset or 0)
+					for _, piece in signature:GetDescendants() do
+						if not piece:IsA("BasePart") or (piece.Transparency >= 0.98 and not piece.CanCollide) then continue end
+						local pose, half = piece.CFrame, piece.Size * 0.5
+						local hx = math.abs(pose.RightVector.X) * half.X + math.abs(pose.UpVector.X) * half.Y + math.abs(pose.LookVector.X) * half.Z
+						local hy = math.abs(pose.RightVector.Y) * half.X + math.abs(pose.UpVector.Y) * half.Y + math.abs(pose.LookVector.Y) * half.Z
+						local hz = math.abs(pose.RightVector.Z) * half.X + math.abs(pose.UpVector.Z) * half.Y + math.abs(pose.LookVector.Z) * half.Z
+						if math.abs(pose.Position.X - entryCenter) <= hx + 2
+							and pose.Position.Y + hy > f.pos.Y + 0.15 and pose.Position.Y - hy < f.pos.Y + 5 then
+							front = math.max(front, (pose.Position.Z - f.pos.Z) * direction + hz)
+						end
+					end
+					-- 앞면 경계를 확인하지 못하면 기존 보수적 외곽을 유지한다.
+					if front > 0 and front < math.huge then doorHalfDepth = front end
+				end
 			end
 			local doorX = f.pos.X + (entryOffset or 0)
 			local doorZ = f.pos.Z + direction * (doorHalfDepth + 2)
