@@ -1944,5 +1944,51 @@ do
 		and restored.quests.done[second.id] == true and restored.stations.helm == "c_halley")
 end
 
+
+-- [학자 읽기 문제] 카드 원본, 백과에서 실제 선택하는 데이터와 기존 보상 판정 경로를 같이 확인한다.
+do
+	local bank = require("./Shared/KnowledgeQuizExpansion")
+	local taxonomy = require("./Shared/KnowledgeTaxonomy")
+	local old = assert(KC.Wiki.nav_portolan)
+	check("기존 항해 읽기 문제 보존", #old.quiz == 3 and old.quiz[1].answer == 2)
+	local entries, questions, primary = 0, 0, {}
+	local prompts = {}
+	for id, row in bank do
+		entries += 1
+		local card, resolved = KC.ById[id], KC.Wiki[id]
+		assert(card and resolved == row, "백과 퀴즈에 연결되지 않은 카드: " .. id)
+		local discipline = assert(taxonomy.path(id).discipline, "주학문 없음: " .. id)
+		assert(discipline ~= "navigation", "비항해 문제 묶음에 항해술 카드가 들어옴: " .. id)
+		primary[discipline] = true
+		assert(type(row.quizSource) == "string" and #row.quizSource > 0 and #row.sections >= 2, "읽을 근거 없음: " .. id)
+		assert(row.quizSources and #row.quizSources > 0, "원전 출처 없음: " .. id)
+		for _, source in row.quizSources do assert(#source.label > 0 and source.url:sub(1,8) == "https://", id) end
+		local answers, tiers = {}, { "basic", "applied", "advanced" }
+		assert(row.quiz and #row.quiz == #tiers, "카드당 3개 검증 문항: " .. id)
+		for i, item in row.quiz do
+			questions += 1
+			assert(item.tier == tiers[i] and item.explanation and #item.explanation > 0, id)
+			assert(#item.options == 4 and item.options[item.answer] ~= nil and #item.q > 0 and not prompts[item.q], id)
+			prompts[item.q] = true
+			local unique = {}
+			for _, choice in item.options do assert(#choice > 0 and not unique[choice], id); unique[choice] = true end
+			answers[i] = item.answer
+		end
+		local state = { discovered = {}, coins = 10, fame = 2 }
+		assert(KC.GradeQuiz(state,{id=id,answers=answers}) == false and state.coins == 10, id)
+		state.discovered[id] = true
+		assert(KC.GradeQuiz(state,{id=id,answers={}}) == false and not state.wikiQuiz[id], id)
+		local wrong = table.clone(answers)
+		wrong[2] = wrong[2] % 4 + 1
+		assert(KC.GradeQuiz(state,{id=id,answers=wrong}) == false and not state.wikiQuiz[id] and state.fame == 2, id)
+		assert(KC.GradeQuiz(state,{id=id,answers=answers}) == true and state.wikiQuiz[id], id)
+		assert(state.coins == 10 + KC.QuizReward.coins and state.fame == 2 + KC.QuizReward.fame, id)
+		assert(KC.GradeQuiz(state,{id=id,answers=answers}) == false and state.coins == 10 + KC.QuizReward.coins, id)
+	end
+	local count = 0
+	for _ in primary do count += 1 end
+	check("비항해 백과 12학문 이상, 검증된 4지선다 36문제 이상", entries >= 12 and count >= 12 and questions >= 36)
+end
+
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
 if fail > 0 then error("지식=전투 테스트 실패") end
