@@ -163,7 +163,9 @@ jobs:
           fi
 
           if [ "$freshness_required" = true ]; then
-            latest_main="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')"
+            # 공개 저장소의 ref는 표준 Git 조회로 확인하고 REST 요청은 작업 조회·제어에 남긴다.
+            latest_main="$(timeout --kill-after=5s 30s git ls-remote --exit-code "${GITHUB_SERVER_URL:-https://github.com}/$GITHUB_REPOSITORY.git" refs/heads/main | awk '$2=="refs/heads/main"{print $1}')"
+            [[ "$latest_main" =~ ^[a-f0-9]{40}$ ]] || { echo 'VIBE2_RESERVE_WAKE_MAIN_REF_UNVERIFIED' >&2; exit 1; }
             echo "VIBE2_RESERVE_WAKE_EVENT_SHA=$GITHUB_SHA"
             echo "VIBE2_RESERVE_WAKE_LATEST_SHA=$latest_main"
             if [[ "$GITHUB_SHA" != "$latest_main" ]]; then

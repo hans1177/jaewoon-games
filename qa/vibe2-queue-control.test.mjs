@@ -2462,20 +2462,29 @@ test('continuous core rebases stale main pushes, drops duplicate refill wakes, a
   const script=block.slice(block.indexOf('run: |')+'run: |'.length).replace(/^ {10}/gm,'');
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'refill-main-drift-'));
   try{
-    const gh=path.join(temp,'gh'),output=path.join(temp,'output');
+    const gh=path.join(temp,'gh'),git=path.join(temp,'git'),output=path.join(temp,'output');
+    fs.writeFileSync(git,`#!/bin/sh
+case "$*" in
+  *"ls-remote --exit-code "*"refs/heads/main"*) printf '%s\\trefs/heads/main\\n' "$TEST_LATEST_MAIN" ;;
+  *) exit 1 ;;
+esac
+`,{mode:0o755});
+    assert.match(block,/git ls-remote --exit-code/);
+    assert.doesNotMatch(block,/gh api[^\n]*commits\/main/);
     // 유틸: main SHA 조회와 리필 실행 목록을 구분하는 기존 테스트용 GitHub 응답.
     fs.writeFileSync(gh,`#!/bin/sh
 case "$*" in
   *"/actions/runs/"*"/jobs?per_page=100"*) printf '%s\\n' '{"jobs":[{"name":"reserve","status":"in_progress"}]}' ;;
   *"/actions/workflows/vibe2-continuous-core.yml/runs?event=repository_dispatch&per_page=100"*) printf '%s\\n' "$TEST_RUNS_JSON" ;;
-  *) printf '%s\\n' "$TEST_LATEST_MAIN" ;;
+  *"/commits/main"*) exit 1 ;;
+  *) printf '%s\\n' '0' ;;
 esac
 `,{mode:0o755});
     for(const [event,action,eventSha,latestSha,expected,marker] of [
-      ['repository_dispatch','vibe2-fanin-refill','old-owner-main','new-owner-main','true','VIBE2_FANIN_WAKE_REBASED_TO_LATEST'],
-      ['push','','old-owner-main','new-owner-main','true','VIBE2_MAIN_PUSH_WAKE_REBASED_TO_LATEST'],
-      ['repository_dispatch','vibe2-fanin-refill','same-main','same-main','true','VIBE2_RESERVE_WAKE_FRESH'],
-      ['repository_dispatch','vibe2-neuron-complete','old-owner-main','new-owner-main','true','NEURON_CALLBACK_ALWAYS_INGEST']
+      ['repository_dispatch','vibe2-fanin-refill','1111111111111111111111111111111111111111','2222222222222222222222222222222222222222','true','VIBE2_FANIN_WAKE_REBASED_TO_LATEST'],
+      ['push','','1111111111111111111111111111111111111111','2222222222222222222222222222222222222222','true','VIBE2_MAIN_PUSH_WAKE_REBASED_TO_LATEST'],
+      ['repository_dispatch','vibe2-fanin-refill','3333333333333333333333333333333333333333','3333333333333333333333333333333333333333','true','VIBE2_RESERVE_WAKE_FRESH'],
+      ['repository_dispatch','vibe2-neuron-complete','1111111111111111111111111111111111111111','2222222222222222222222222222222222222222','true','NEURON_CALLBACK_ALWAYS_INGEST']
     ]){
       fs.writeFileSync(output,'');
       const log=execFileSync('bash',['-euo','pipefail','-c',script],{encoding:'utf8',env:{...process.env,PATH:temp+path.delimiter+process.env.PATH,GITHUB_EVENT_NAME:event,GITHUB_REF_NAME:'main',VIBE2_DISPATCH_ACTION:action,GITHUB_SHA:eventSha,TEST_LATEST_MAIN:latestSha,GITHUB_REPOSITORY:'test/repo',GITHUB_RUN_ID:'5000',VIBE2_EXECUTION_LANE:'game-primary',TEST_RUNS_JSON:JSON.stringify({workflow_runs:[]}),GITHUB_OUTPUT:output}});
@@ -2483,12 +2492,12 @@ esac
       assert.ok(log.includes(marker));
     }
     // 메인: 먼저 도착한 같은 SHA·레인은 중복 예약을 생략하지만, 완료·다른 레인·새 요청은 보존한다.
-    const base={id:4000,status:'queued',event:'repository_dispatch',head_branch:'main',head_sha:'same-main',display_title:'Vibe2 Continuous Core · vibe2-fanin-refill · game-primary'};
+    const base={id:4000,status:'queued',event:'repository_dispatch',head_branch:'main',head_sha:'3333333333333333333333333333333333333333',display_title:'Vibe2 Continuous Core · vibe2-fanin-refill · game-primary'};
     for(const [overrides,expected,marker] of [
       [{},'false','VIBE2_FANIN_WAKE_DUPLICATE_DROPPED'],
       [{status:'in_progress'},'false','VIBE2_FANIN_WAKE_DUPLICATE_DROPPED'],
       [{status:'completed'},'true','VIBE2_FANIN_WAKE_ADMITTED'],
-      [{head_sha:'old-main'},'true','VIBE2_FANIN_WAKE_ADMITTED'],
+      [{head_sha:'4444444444444444444444444444444444444444'},'true','VIBE2_FANIN_WAKE_ADMITTED'],
       [{display_title:'Vibe2 Continuous Core · vibe2-fanin-refill · asset-development'},'true','VIBE2_FANIN_WAKE_ADMITTED'],
       [{id:6000},'true','VIBE2_FANIN_WAKE_ADMITTED'],
       [{event:'workflow_dispatch'},'true','VIBE2_FANIN_WAKE_ADMITTED']
@@ -2496,8 +2505,8 @@ esac
       fs.writeFileSync(output,'');
       const log=execFileSync('bash',['-euo','pipefail','-c',script],{encoding:'utf8',env:{
         ...process.env,PATH:temp+path.delimiter+process.env.PATH,GITHUB_EVENT_NAME:'repository_dispatch',
-        GITHUB_REF_NAME:'main',VIBE2_DISPATCH_ACTION:'vibe2-fanin-refill',GITHUB_SHA:'same-main',
-        TEST_LATEST_MAIN:'same-main',GITHUB_REPOSITORY:'test/repo',GITHUB_RUN_ID:'5000',
+        GITHUB_REF_NAME:'main',VIBE2_DISPATCH_ACTION:'vibe2-fanin-refill',GITHUB_SHA:'3333333333333333333333333333333333333333',
+        TEST_LATEST_MAIN:'3333333333333333333333333333333333333333',GITHUB_REPOSITORY:'test/repo',GITHUB_RUN_ID:'5000',
         VIBE2_EXECUTION_LANE:'game-primary',TEST_RUNS_JSON:JSON.stringify({workflow_runs:[{...base,...overrides}]}),GITHUB_OUTPUT:output
       }});
       assert.deepEqual(fs.readFileSync(output,'utf8').trim().split('\n'),['proceed='+expected,'focus_reconcile=false']);
@@ -2505,7 +2514,7 @@ esac
     }
     const contract=workflow.slice(workflow.indexOf('- name: Prepare latest main machine contract'),workflow.indexOf('- name: Fast scheduler preflight'));
     assert.match(contract,/if \[ "\$dispatch_type" = 'vibe2-neuron-complete' \]/);
-    assert.match(contract,/git fetch --depth=1 --no-tags origin main --quiet/);
+    assert.match(contract,/git .*fetch --depth=1 --no-tags --progress origin "\$contract_ref"/);
     assert.match(contract,/contract_sha="\$\(git rev-parse FETCH_HEAD\)"/);
     assert.doesNotMatch(workflow,/vibe2-refill-reserve-/);
   }finally{fs.rmSync(temp,{recursive:true,force:true});}
