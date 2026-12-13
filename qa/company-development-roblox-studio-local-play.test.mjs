@@ -5644,6 +5644,36 @@ test('Mare independent per-port data assertions continue without additional scre
   assert.ok(script.includes('if(collectAndContinue&&(independentRuntime||reviewedMenuDiagnostic||recoverableMotion||fieldControllerReleased))'));
 });
 
+test('Mare spawned resident and town observation failures retain evidence and continue independent captures',()=>{
+  const script=fs.readFileSync('tools/company-development-roblox-studio-local-play.mjs','utf8');
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decide=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return collectAndContinue;');
+  const base='roblox-games/mare-essentia/tools/devloop/studio-scripts/';
+  for(const [file,anchor,markers] of [
+    ['mare-resident-life.json','NPC_GROUND_MOVEMENT_EVIDENCE_MISSING',['NPC_GROUND_MOVEMENT_EVIDENCE_MISSING','NPC_GAIT_STALL','NPC_FOOT_CONTACT_ERROR']],
+    ['mare-town.json','TOWN_LIVE_SPACING_PASS',['TOWN_ECONOMY_LOT_OVERLAP','TOWN_NPC_BELOW_GROUND','TOWN_CENTRAL_PLAZA_PART']],
+    ['mare-qa-click.json','QA_MENU_ICONS_VISIBLE_FOR_CAPTURE',['DOCK_BUTTON_COUNT','DOCK_LAYOUT_INVALID']]
+  ]){
+    const steps=JSON.parse(fs.readFileSync(base+file,'utf8'));
+    const i=steps.findIndex(row=>row.code?.includes(anchor));
+    assert.ok(i>=0,anchor);
+    const row=steps[i];
+    for(const marker of markers){
+      const message='AssistantCommand:78: '+marker;
+      assert.equal(decide(message,steps,i,row,true,false,true),true,marker);
+      assert.equal(decide(message+' MCP timeout: tools/call',steps,i,row,true,false,true),false);
+      assert.equal(decide(message,steps,i,{...row,code:row.code+'\nworkspace:Destroy()'},true,false,true),false);
+      assert.equal(decide(message,steps,i,row,false,false,true),false);
+    }
+    if(file==='mare-resident-life.json')assert.equal(decide('AssistantCommand:78: NPC_GROUND_SCENE_CHANGED',steps,i,row,true,false,true),false);
+    if(file==='mare-town.json')assert.equal(decide('AssistantCommand:78: TOWN_SCENE_MISSING',steps,i,row,true,false,true),false);
+    if(file==='mare-qa-click.json'){
+      const broken=steps.slice();broken[i+3]={type:'wait',ms:1};
+      assert.equal(decide('AssistantCommand:78: DOCK_BUTTON_COUNT',broken,i,row,true,false,true),false);
+    }
+  }
+});
+
 test('Studio live progress reuses one owner-thread bot comment without exporting raw logs or granting QA pass',async()=>{
   const revision='a'.repeat(40),env={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:'hans1177/jaewoon-games',
     GITHUB_WORKFLOW:'Devloop Studio Capture',GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_REF:'refs/heads/main',

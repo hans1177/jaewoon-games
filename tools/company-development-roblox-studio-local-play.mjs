@@ -3459,12 +3459,25 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
         const mapProbeNil=Boolean(!assertionMarker&&/AssistantCommand:\d+:\s*attempt to index nil with ['"]Parent['"]/.test(failureText)
           &&st.code?.includes('ROUTE_CHART_CONTENT_MISSING')&&st.code?.includes('FACILITY_TAB_RUNTIME_PASS:map')
           &&nextCapture?.name==='tab_map');
-        const reviewedMenuDiagnostic=Boolean(mareScript&&reviewedMenuReadOnly(st)&&reviewedResetAhead
+        // [도크 실측] 정확한 기존 임시 화면 설정과 후속 원복이 모두 있는 경우에만 독립 촬영을 계속한다.
+        const dockCaptureSetup="local pg=game:GetService('Players').LocalPlayer.PlayerGui local main=assert(pg:FindFirstChild('MareEssentiaGui'):FindFirstChild('Main',true)) local hud=assert(pg:FindFirstChild('MareEssentiaGui'):FindFirstChild('Hud',true)) local top=assert(pg:FindFirstChild('MareEssentiaHudTop')) workspace:SetAttribute('QAIconMainVisible',main.Visible) workspace:SetAttribute('QAIconHudVisible',hud.Visible) workspace:SetAttribute('QAIconTopEnabled',top.Enabled) main.Visible=false hud.Visible=true top.Enabled=true local dock=assert(top:FindFirstChild(\"Dock\",true))";
+        const dockCaptureRestore="local pg=game:GetService('Players').LocalPlayer.PlayerGui local main=assert(pg:FindFirstChild('MareEssentiaGui'):FindFirstChild('Main',true)) local hud=assert(pg:FindFirstChild('MareEssentiaGui'):FindFirstChild('Hud',true)) local top=assert(pg:FindFirstChild('MareEssentiaHudTop')) main.Visible=workspace:GetAttribute('QAIconMainVisible')==true hud.Visible=workspace:GetAttribute('QAIconHudVisible')==true top.Enabled=workspace:GetAttribute('QAIconTopEnabled')==true return 'QA_MENU_ICONS_CAPTURE_RESTORED'";
+        const reviewedDockCapture=Boolean(st.type==='luau'&&(st.ctx||'Client')==='Client'
+          &&st.code?.startsWith(dockCaptureSetup+'\n')&&st.code.endsWith('return "QA_MENU_ICONS_VISIBLE_FOR_CAPTURE"')
+          &&/^DOCK_(?:LAYOUT_INVALID|CELL_PADDING|CELL_SIZE|5X2_SIZE|BUTTON_COUNT|BUTTON_MISSING|BUTTON_ORDER|BUTTON_DIMENSIONS)$/.test(assertionMarker)
+          &&st.code.includes('"'+assertionMarker)
+          &&steps[n+1]?.type==='wait'&&steps[n+2]?.type==='capture'&&steps[n+2]?.name==='ui_main_menu_icons'
+          &&steps[n+3]?.type==='luau'&&(steps[n+3].ctx||'Client')==='Client'&&steps[n+3].code===dockCaptureRestore
+          &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone|PivotTo|MoveTo)\s*\(|\bInstance\.new\s*\(|\b(?:Pose|FM)\.\w+\s*\(|\.(?:CFrame|Enabled|Parent|Anchored|Health|AssemblyLinearVelocity)\s*=(?!=)/.test(st.code.slice(dockCaptureSetup.length)));
+        const reviewedMenuDiagnostic=Boolean(mareScript&&((reviewedMenuReadOnly(st)&&reviewedResetAhead)
           &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText)
           &&(mapProbeNil||(assertionMarker&&/^(?:FACILITY_|ROUTE_|TRADE_|DOCK_|TAB_ATLAS_)/.test(assertionMarker)
-            &&(st.code.includes('"'+assertionMarker)||st.code.includes("'"+assertionMarker)))));
+            &&(st.code.includes('"'+assertionMarker)||st.code.includes("'"+assertionMarker))))||reviewedDockCapture)
+          &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText));
         // [독립 런타임 관측] 실제로 검토한 읽기 전용 검사만 실패를 수집한다.
         const observationRules=[
+          [/^-- \[실제 주민 보행·접지\]/,/^NPC_(?:GROUND_(?:SURFACE_MISSING|R15_SAMPLE_MISSING|INPUT_INVALID|MOVEMENT_EVIDENCE_MISSING)|GAIT_STALL|FOOT_CONTACT_ERROR)$/],
+          [/-- \[마을 실물 검증\]/,/^TOWN_(?:NPC_ROUTE_PREFLIGHT_MISSING|ECONOMY_LOT_OVERLAP|NPC_FACE_REVERSED|NPC_BELOW_GROUND|NPC_FACE_AUDIT_NO_VISIBLE_RESIDENTS|CENTRAL_PLAZA_RESERVATION_MISSING|CENTRAL_PLAZA_PART|CENTRAL_PLAZA_AUDIT_EMPTY)$/],
           [/^-- \[함대전 실증\]/,/^NAVAL_BATTLE_(?:ACTIVE_GUI_COUNT|SCENE_MISSING|SCENE_EMPTY)$/],
           [/^-- \[마을 동선 검증\]/,/^(?:NPC_ROUTE_(?:AUDIT_FAILED|INSPECTION_EMPTY|METRICS_MISSING)|PORT_COAST_CLIFF_RENDER_MISSING)$/],
           [/^-- \[탐험 HUD·실제 동작\]/,/^FIELD_(?:WEAPON_(?:QUICKSWAP_MISSING|CHOICES_NOT_TWO)|DODGE_(?:HUD_MISSING|ICON_MISSING|ICON_UNAPPROVED|TOUCH_ICON_BAD)|ATTACK_(?:HUD_MISSING|ICON_MISSING|WEAPON_ICON_UNAPPROVED|TOUCH_PRIORITY_BAD)|MOTION_ACTOR_SAMPLE_TOO_SMALL|ACTOR_BLINK)$/],
