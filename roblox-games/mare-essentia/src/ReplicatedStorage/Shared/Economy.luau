@@ -16,6 +16,7 @@ local Data = require(script.Parent.Ports)
 local Chains = require(script.Parent.ProductionChains)
 local Regions = require(script.Parent.Regions)
 local Nations = require(script.Parent.Nations)
+local StartingInfrastructure = require(script.Parent.StartingInfrastructure)
 
 local E = {}
 E.Nations = Nations -- 서버가 국가 요약을 부를 때 쓴다
@@ -265,11 +266,13 @@ local function newTown(p, w)
 		if Chains.BrandById[g] or (recipe and recipe.newIndustry) then nGoods -= 1 end
 	end
 	nGoods -= Chains.AddedForBrands[p.id] or 0
-	local pop0 = 900 + 650 * nGoods + (p.shipyard and 2200 or 0) + math.floor(1800 * h)
+	local coastal = p.coastal ~= false
+	local shipyard = coastal and p.shipyard
+	local pop0 = 900 + 650 * nGoods + (shipyard and 2200 or 0) + math.floor(1800 * h)
 	local t = {
 		id = p.id, name = p.name, country = p.country, region = Regions.of(p).id, baseProduceCount = nGoods,
-		lat = p.lat, lon = p.lon, shipyard = p.shipyard,
-		coastal = true, fert = fert,
+		lat = p.lat, lon = p.lon, shipyard = shipyard,
+		coastal = coastal, fert = fert,
 		pop = pop0, land = pop0 * 0.62 * fert * 1.25, -- 농지가 먹여 살리는 농민 수
 		stage = E.stageOfPop(pop0), prosperity = 1, refGdp = 0,
 		grain = 0, stock = {}, price = {}, out = {}, dem = {}, exports = {}, imports = {},
@@ -486,7 +489,7 @@ function E.stepIndustries(t)
 	return batches
 end
 
-function E.newWorld(opts)
+local function newWorld(opts, freshInfrastructure)
 	opts = opts or {}
 	E.START_YEAR_HINT = opts.year or 1650
 	local w = {
@@ -533,6 +536,8 @@ function E.newWorld(opts)
 		t.refGdp = math.max(1, real0 / t.pop)
 		t.wageRef = t.refGdp / (E.GRAIN_PRICE)
 		t.treasury = gdp * 20
+		-- 기존 시장·재고·국고 출발값을 계산한 뒤, 같은 가치의 실제 시설만 역할대로 배분한다.
+		if freshInfrastructure then StartingInfrastructure.seed(Data.Ports[id], Data.Goods, t.bld, E.BUILD_BY_ID) end
 	end
 	for _, h in ipairs(E.History) do
 		if h.year <= w.startYear and w.startYear < h.year + h.years then E.addShock(w, E.shockFromHistory(h, (h.year + h.years - w.startYear) * 365)); w.fired[h.id] = true end
@@ -540,6 +545,10 @@ function E.newWorld(opts)
 	-- [국가 시뮬] 국가별 지도자·정치 체제. 자체 해시 난수만 쓰고 이 단계에서는 경제 수치에 영향을 주지 않는다.
 	w.nations = Nations.init(w)
 	return w
+end
+
+function E.newWorld(opts)
+	return newWorld(opts, true)
 end
 
 -- ───────── 충격 ─────────
@@ -944,7 +953,8 @@ function E.restoreWorld(snap)
 		return nil
 	end
 	if snap.day < 0 or snap.day > 365000 or snap.startYear < 1000 or snap.startYear > 2300 then return nil end
-	local w = E.newWorld({ seed = snap.seed, year = snap.startYear })
+	-- 과거·부분 저장에서 빠진 시설도 원래의 기본값을 사용한다. 초기 시설 재배분은 복원에 적용하지 않는다.
+	local w = newWorld({ seed = snap.seed, year = snap.startYear }, false)
 	w.day = math.floor(snap.day)
 	w.seed = math.floor(snap.seed)
 	if type(snap.cycle) == "table" then
