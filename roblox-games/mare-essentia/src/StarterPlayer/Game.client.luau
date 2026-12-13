@@ -4207,6 +4207,19 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 	H.companionStoryCue=nil
 	win.mount(layer, {
 		initialJournalFocus=journalFocus,
+		journalActivity=function(id)
+			return H.journalActivityFor(id)
+		end,
+		onOpenJournalActivity=function(id)
+			if busy or inField or H.sceneBusy then return end
+			local label,mode=H.journalActivityFor(id)
+			if not label then return end
+			local tab=({explore="explore",naval="battle",fleet="war",cards="gwent"})[mode]
+			if not tab then return end
+			if mode=="explore" then H.exploreSiteId=nil end
+			close()
+			openTab(tab,nil,nil,if mode=="naval" then "sortie" else nil,true)
+		end,
 		companionMotion=crewCue, companionArt=function(id) return H.portraitFor({key="comp:"..id},true) end,
 		CB = cb, BC = bc, Ports = PortData, Quests = quests, Bosses = require(Shared:WaitForChild("Bosses")),
 		AssetIds=AssetIds,initialRegion=region,initialNode=node,initialTab=tab,initialQuest=questId,
@@ -13987,7 +14000,17 @@ function H.addCompanionStoryBreadcrumb()
 	},70) end)
 end
 
--- The journal owns the full story. Activity tabs consume the server's playable local rows.
+-- Current-port activity shortcuts share the journal's quest identity and progress.
+function H.journalActivityFor(id)
+	if type(id)~="string" or not view then return nil end
+	for _,pair in {{"explore","지상 탐험 열기"},{"naval","해상전 열기"},{"fleet","함대전 열기"},{"cards","카드전 열기"}} do
+		for _,row in (view.portStoryActions and view.portStoryActions[pair[1]]) or {} do
+			if row.id==id then return pair[2],pair[1] end
+		end
+	end
+	return nil
+end
+
 function H.renderLocalStoryActions(mode)
 	local rows = view.portStoryActions and view.portStoryActions[mode]
 	if not rows or #rows == 0 then return end
@@ -13996,11 +14019,22 @@ function H.renderLocalStoryActions(mode)
 		fleet = {"전장으로","war"}, cards = {"대결 시작","gwent"},
 	})[mode]
 	if not spec then return end
-	add(function() return mkHeader(content, "이야기 진행") end)
-	for _, row in rows do
+	local portId=view.player.portId
+	local progress={}
+	for _,list in {view.quests and view.quests.available or {},view.quests and view.quests.active or {}} do
+		for _,q in list do progress[q.id]=q end
+	end
+	add(function() return mkHeader(content, "이 항구에서 진행 가능한 퀘스트") end)
+	for _,row in rows do
 		add(function()
-			local line = mkRow(content, row.name, "", {{text=spec[1],color=COLORS.gold,onClick=function()
-				if busy or inField or H.sceneBusy then return end
+			local q=progress[row.id]
+			local status=if row.active then "진행 중" else "새로 열림"
+			if q and type(q.progress)=="number" and type(q.amount)=="number" and q.amount>0 then
+				status ..= string.format(" · %d / %d",q.progress,q.amount)
+			end
+			local line = mkRow(content, row.name, status, {{text=spec[1],color=COLORS.gold,onClick=function()
+				-- Recheck the same port and exact ID after asynchronous UI refreshes.
+				if busy or inField or H.sceneBusy or view.player.portId~=portId then return end
 				local current
 				for _, nextRow in (view.portStoryActions and view.portStoryActions[mode]) or {} do
 					if nextRow.id==row.id then current=nextRow; break end
