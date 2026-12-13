@@ -946,6 +946,9 @@ do
 	end
 end
 
+local RegionalResearch = require(script.Parent.KnowledgeRegionalResearch) :: any
+for _, row in RegionalResearch.Rows do table.insert(Rows,row) end
+
 local Cards: { Card } = {}
 for _, r in Rows do
 	table.insert(Cards, card(r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], r[12]))
@@ -1269,7 +1272,10 @@ local Articles: { [string]: { topic: string, details: string, context: string, h
 	body_human_heart = { topic = "", summary = "심장은 네 개의 방이 번갈아 열리고 닫히며 혈액을 폐와 온몸으로 보내는 근육 기관이다.", looks = "위쪽 두 방은 혈액을 받는 심방, 아래쪽 두 방은 혈액을 내보내는 심실이다. 방과 혈관 사이의 판막은 혈액이 흐르는 방향을 일정하게 유지한다.", details = "온몸에서 돌아온 피는 오른쪽 심장을 거쳐 폐로 간다. 폐에서 산소를 받은 피는 왼쪽 심장으로 돌아와 대동맥을 통해 온몸으로 나간다. 두 경로는 이어져 있지만 심장에서 맡는 역할은 다르다.", context = "구조를 보는 해부 기록과 혈액이 실제로 흐르는 방향을 설명하는 순환 연구는 서로 다른 질문에 답한다. 게임에서는 이 항목과 별도로 ‘혈액 순환 연구’에서 1628년의 설명을 다룬다.", sources = { "미국 국립심폐혈액연구소(NHLBI), How the Heart Works" } },
 }
 
+for id, article in RegionalResearch.Articles do Articles[id]=article end
+
 return {
+	RegionalResearchIds = RegionalResearch.ById,
 	Wiki = require(script.Parent.KnowledgeWiki).Wiki :: any, -- [백과 위키 해설] 추가 데이터. 읽기 퀴즈 포함(타입 검사 복잡도 한계 회피용 any)
 	QuizReward = require(script.Parent.KnowledgeWiki).QuizReward :: any,
 	GradeQuiz = require(script.Parent.KnowledgeWiki).Grade :: any,
