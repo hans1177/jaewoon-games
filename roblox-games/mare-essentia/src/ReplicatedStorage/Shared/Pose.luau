@@ -103,8 +103,8 @@ local function articulate(model, state, t)
 	local data = articulation[model]
 	if not data then return end
 	local now = os.clock()
-	if data.state == state and now - (data.at or 0) < 0.08 then return end
-	data.state, data.at = state, now
+	local updateFace = data.state ~= state or now - (data.at or 0) >= 0.05
+	if updateFace then data.state, data.at = state, now end
 	local talking = state == "talk" or state == "stall"
 	local hurt = state == "hurt" or state == "die"
 	local fighting = state == "attack" or state == "shoot" or state == "guard" or state == "reload"
@@ -113,7 +113,7 @@ local function articulate(model, state, t)
 	local time = tonumber(t) or now
 	local blink = math.max(0, 1 - math.abs((now + data.phase) % 4.7 - 4.5) / 0.12)
 	local face = data.face
-	if face then
+	if face and updateFace then
 		face.LeftEyeClosed = if state == "die" then 1 else math.max(blink, if hurt then 0.65 else 0)
 		face.RightEyeClosed = face.LeftEyeClosed
 		face.JawDrop = if talking then 0.12 + 0.23 * math.abs(math.sin(time * 7)) elseif hurt then 0.32 else 0
@@ -129,7 +129,14 @@ local function articulate(model, state, t)
 				elseif talking and index == 2 then 0.94
 				elseif state == "die" then 0.85 else 0.75
 			-- 공식 손가락 제어: 0은 굽힘, 1은 폄. 실제 원본의 3관절 체인을 사용한다.
-			hand.rig:SetFingerControl(index, Vector3.new(extension, 0, 0))
+			-- PreSimulation에서 매번 적용해 Animator가 새로 평가한 관절을 덮어쓰는 문제를 방지한다.
+			-- 실제 원본 제어가 실패하면 해당 손가락만 미지원으로 기록하고 반복 오류를 차단한다.
+			local ok = pcall(hand.rig.SetFingerControl, hand.rig, index, Vector3.new(extension, 0, 0))
+			if not ok then
+				hand.complete[index] = nil
+				model:SetAttribute("NpcFingerRigReady", false)
+				model:SetAttribute("NpcFingerControlFailed", true)
+			end
 		end
 	end
 end
@@ -525,30 +532,40 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			return nil
 		end
 		local humanoid = result:FindFirstChildOfClass("Humanoid")
+		local LINKS = {
+			{ "Root", "HumanoidRootPart", "LowerTorso" }, { "Waist", "LowerTorso", "UpperTorso" }, { "Neck", "UpperTorso", "Head" },
+			{ "LeftShoulder", "UpperTorso", "LeftUpperArm" }, { "LeftElbow", "LeftUpperArm", "LeftLowerArm" }, { "LeftWrist", "LeftLowerArm", "LeftHand" },
+			{ "RightShoulder", "UpperTorso", "RightUpperArm" }, { "RightElbow", "RightUpperArm", "RightLowerArm" }, { "RightWrist", "RightLowerArm", "RightHand" },
+			{ "LeftHip", "LowerTorso", "LeftUpperLeg" }, { "LeftKnee", "LeftUpperLeg", "LeftLowerLeg" }, { "LeftAnkle", "LeftLowerLeg", "LeftFoot" },
+			{ "RightHip", "LowerTorso", "RightUpperLeg" }, { "RightKnee", "RightUpperLeg", "RightLowerLeg" }, { "RightAnkle", "RightLowerLeg", "RightFoot" },
+		}
+		-- 공식 15개 연결만 센다. 손가락·장비·중복 제약은 기본 관절 누락을 가릴 수 없다.
 		local function countJoints()
-			local n = 0
-			for _, descendant in result:GetDescendants() do
-				if descendant:IsA("Motor6D") or descendant:IsA("AnimationConstraint") then n += 1 end
+			local connected, hasNativeConstraints = {}, false
+			for _, joint in result:GetDescendants() do
+				if joint:IsA("AnimationConstraint") then hasNativeConstraints = true end
+				if not (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) then continue end
+				if not joint.Part0 or not joint.Part1 then continue end
+				for _, link in LINKS do
+					if joint.Name == link[1] and joint.Part0 == result:FindFirstChild(link[2])
+						and joint.Part1 == result:FindFirstChild(link[3]) then
+						connected[link[1]] = true
+						break
+					end
+				end
 			end
-			return n
+			local n = 0
+			for _ in connected do n += 1 end
+			return n, connected, hasNativeConstraints
 		end
-		local joints = countJoints()
-		-- [R15 누락 관절 복구] 12~14개로 불완전한 리그도 표준 15관절을 확인해 빠진 연결만 보완한다.
-		-- 원래 Motor6D/AnimationConstraint가 있으면 재생성하지 않고 원본 애니메이션을 유지한다.
-		if joints < 15 and humanoid then
-			-- BuildRigFromAttachments 가 관절을 만들지 못하는 환경이 있어, R15 표준 관절표대로 직접 잇는다
-			local LINKS = {
-				{ "Root", "HumanoidRootPart", "LowerTorso" }, { "Waist", "LowerTorso", "UpperTorso" }, { "Neck", "UpperTorso", "Head" },
-				{ "LeftShoulder", "UpperTorso", "LeftUpperArm" }, { "LeftElbow", "LeftUpperArm", "LeftLowerArm" }, { "LeftWrist", "LeftLowerArm", "LeftHand" },
-				{ "RightShoulder", "UpperTorso", "RightUpperArm" }, { "RightElbow", "RightUpperArm", "RightLowerArm" }, { "RightWrist", "RightLowerArm", "RightHand" },
-				{ "LeftHip", "LowerTorso", "LeftUpperLeg" }, { "LeftKnee", "LeftUpperLeg", "LeftLowerLeg" }, { "LeftAnkle", "LeftLowerLeg", "LeftFoot" },
-				{ "RightHip", "LowerTorso", "RightUpperLeg" }, { "RightKnee", "RightUpperLeg", "RightLowerLeg" }, { "RightAnkle", "RightLowerLeg", "RightFoot" },
-			}
+		local joints, connected, hasNativeConstraints = countJoints()
+		-- 공식 업그레이드 관절은 원본을 보존한다. 기존 구형 리그의 누락 연결만 기존 방식으로 복구한다.
+		if joints < 15 and humanoid and not hasNativeConstraints then
 			for _, link in LINKS do
 				local p0, p1 = result:FindFirstChild(link[2]), result:FindFirstChild(link[3])
 				local a0 = p0 and p0:FindFirstChild(link[1] .. "RigAttachment")
 				local a1 = p1 and p1:FindFirstChild(link[1] .. "RigAttachment")
-				if p0 and p1 and a0 and a1 and not p1:FindFirstChild(link[1]) then
+				if p0 and p1 and a0 and a1 and not connected[link[1]] and not p1:FindFirstChild(link[1]) then
 					local m = Instance.new("Motor6D")
 					m.Name = link[1]
 					m.Part0, m.Part1 = p0, p1
@@ -918,6 +935,18 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	for _ in channels do channelCount += 1 end
 	model:SetAttribute("NpcJointChannels", channelCount)
 	model:SetAttribute("NpcJointReady", channelCount == 15)
+	-- 공식 22관절 매핑에 포함되는 7개 선택 관절의 실제 연결 여부도 따로 기록한다.
+	local bodyRig = model:FindFirstChildWhichIsA("HumanoidRigDescription", true)
+	local extraBodyJoints = 0
+	if bodyRig then
+		for _, name in { "Spine", "Chest", "HeadBase", "LeftClavicle", "RightClavicle", "LeftToeBase", "RightToeBase" } do
+			local joint = bodyRig[name]
+			if joint and joint:IsDescendantOf(model) and (joint:IsA("Bone") or joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) then
+				extraBodyJoints += 1
+			end
+		end
+	end
+	model:SetAttribute("NpcExtraBodyJointCount", extraBodyJoints)
 	-- [고급 관절] 아바타 원본에서 생성된 실제 손가락 매핑을 검증한 뒤 기존 모델에 연결한다.
 	local hands, fingerCount, fingerJoints = {}, 0, 0
 	local seenSides = {}
