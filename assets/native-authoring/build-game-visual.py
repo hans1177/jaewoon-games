@@ -1289,20 +1289,34 @@ bpy.ops.export_scene.gltf(filepath=str(master),export_format='GLB',use_selection
     export_materials='EXPORT',export_extras=True,export_yup=True)
 original_meshes=[obj.data for obj in ASSET_OBJECTS]
 mesh_cache={}
+reused_meshes=0
 for obj in ([] if ASSET_ARMATURES else ASSET_OBJECTS):
     mesh=obj.data
+    # 수치가 같은 기본 메시라도 표정, 정점 색상, 법선, 특수 속성이 다르면
+    # GLB 결과가 달라진다. 검증하지 않은 채널은 합치지 않고 원본을 유지한다.
+    if (mesh.shape_keys or mesh.has_custom_normals or len(mesh.color_attributes)
+            or len(obj.vertex_groups) or any(slot.link!='DATA' for slot in obj.material_slots)):
+        continue
+    uv_names={layer.name for layer in mesh.uv_layers}
+    if any(not attr.is_internal and attr.name not in uv_names
+           and attr.name not in {'position','sharp_edge','sharp_face','material_index'}
+           for attr in mesh.attributes):
+        continue
     signature=json.dumps({
         'vertices':[list(v.co) for v in mesh.vertices],
         'edges':[(list(e.vertices),e.use_edge_sharp) for e in mesh.edges],
         'polygons':[(list(f.vertices),f.material_index,f.use_smooth) for f in mesh.polygons],
-        'uv':[[list(v.uv) for v in layer.data] for layer in mesh.uv_layers],
+        'uv':[(layer.name,layer.active_render, [list(v.uv) for v in layer.data]) for layer in mesh.uv_layers],
+        'activeUv':mesh.uv_layers.active.name if mesh.uv_layers.active else None,
         'materials':[m.name if m else None for m in mesh.materials]
     },sort_keys=True,separators=(',',':'))
     key=hashlib.sha256(signature.encode()).hexdigest()
-    if key in mesh_cache: obj.data=mesh_cache[key]
+    if key in mesh_cache:
+        if mesh!=mesh_cache[key]:
+            obj.data=mesh_cache[key]
+            reused_meshes+=1
     else: mesh_cache[key]=mesh
 optimized_meshes=[obj.data for obj in ASSET_OBJECTS]
-reused_meshes=0 if ASSET_ARMATURES else len(original_meshes)-len(mesh_cache)
 glb=ARGS.output/'asset.glb'
 bpy.ops.export_scene.gltf(filepath=str(glb),export_format='GLB',use_selection=True,
     export_materials='EXPORT',export_extras=True,export_yup=True)
