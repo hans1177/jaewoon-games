@@ -12804,6 +12804,8 @@ function PortScene.build(info, onFacility)
 		if seasonIndex == index then return end
 		seasonIndex = index
 		season = seasons[index]
+		-- Make the new season visible to the outfit refresh and environmental art alike.
+		folder:SetAttribute("CitySeasonIndex", index)
 		-- [계절 경계] 겨울 의복만 바뀔 때 기존 NPC 재단복 장착 함수를 호출한다.
 		-- 날짜 변경은 드물며, 평소 프레임 루프에는 새 연산을 추가하지 않는다.
 		local winterCoat = cold and index == 1
@@ -12816,7 +12818,6 @@ function PortScene.build(info, onFacility)
 			end
 		end
 		-- [기존 계절 흐름] 항구 구역과 같은 계절 단계로 눈·거리·주택 연출이 동기화된다.
-		folder:SetAttribute("CitySeasonIndex", index)
 		folder:SetAttribute("CityWinterRoofTone", if cold and index == 1 then "SNOW" else "REGIONAL_MATERIAL")
 		if ground and ground:IsA("BasePart") then
 			local frosted = cold and index == 1
