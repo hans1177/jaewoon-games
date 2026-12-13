@@ -302,6 +302,48 @@ function J.collect(ctx,view)
 	end
 	historical(history.pending,true)
 	for _, event in history.chronicle or {} do if event.known then historical(event,false) end end
+	-- The story window also lists the server's regular quest journal. Authored
+	-- chapters keep their existing route, actions and rewards.
+	local questView=view.quests or {}
+	local represented={}
+	for _, row in out do
+		for _, n in row.nodes do represented[n.questId or n.id]=true end
+	end
+	local categoryByKind={
+		deliver="trade",stock="trade",dividend="trade",starter_cargo="trade",starter_profit="trade",starter_deposit="trade",
+		win="battle",war_clear="battle",order_patrol="battle",duel_leader="battle",starter_war="battle",starter_practice="battle",
+		research="research",port_tech="research",understand="research",understand_card="research",starter_research="research",
+		field="explore",discover="explore",discover_card="explore",landmark="explore",starter_explore="explore",
+	}
+	local function journalQuest(entry,status,section)
+		local id=entry.id
+		if not id or represented[id] then return end
+		local def=ctx.Quests.ById[id] or entry
+		local title=entry.name or def.name
+		if not title then return end
+		represented[id]=true
+		local portId=normalPort(ctx,entry.portId or def.portId)
+		local note=if status=="done" then entry.ending or def.story else entry.story or def.story
+		local goal=entry.summary or def.summary
+		local total=tonumber(entry.amount)
+		if total and total>0 and (status=="active" or entry.auto) then
+			goal=string.format("%s · %d/%d",goal or title,math.clamp(tonumber(entry.progress) or 0,0,total),total)
+		end
+		local n=node(id,1,title,portId,status,note or goal)
+		n.questId,n.goal=id,goal
+		add({key="journal:"..id,name=title,region=(portId and ctx.Ports.Ports[portId].region) or "shared",
+			category=categoryByKind[entry.kind or def.kind] or (section=="starter" and "guide" or "quest"),
+			nodes={n},teaser=note or goal,openKind="journal",journalSection=section})
+	end
+	for _, entry in (questView.starter or {}).entries or {} do
+		journalQuest(entry,stageStatus(entry.status),"starter")
+	end
+	for _, entry in questView.active or {} do journalQuest(entry,"active","active") end
+	for _, entry in questView.available or {} do
+		journalQuest(entry,if entry.auto and (entry.progress or 0)>0 then "active" else "available",if entry.auto then "auto" else "active")
+	end
+	for _, entry in questView.done or {} do journalQuest(entry,"done","done") end
+
 	-- Keep a story once in the list. Its exact authored card paths are choices inside that same right panel.
 	local stories,byKey,grouped={}, {}, {}
 	for _,row in out do byKey[row.key]=row end
