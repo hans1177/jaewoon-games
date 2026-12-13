@@ -86,7 +86,7 @@ function Detail.describe(c, ctx)
 		name=c.name, role=if present(c.role) then c.role elseif present(def.scholarId) then "학자" else nil,
 		joined=c.joined==true, locked=not c.joined and present(c.blocked),
 		blocked=if not c.joined then c.blocked else nil, fee=if not c.joined then c.fee else nil,
-		seat=c.bestSeat, sections={},
+		seat=c.bestSeat, rankName=c.rankName, sections={},
 	}
 	for _, spec in ORDER do
 		local items=sections[spec.id]
@@ -176,8 +176,9 @@ function Detail.mount(layer, opts, runtime)
 	end
 	local nm=txt(portrait,"CompanionName",data.name,24,Enum.Font.Garamond,cream)
 	nm.Position,nm.Size=UDim2.new(0,13,1,-90),UDim2.new(1,-26,0,52)
-	local job=txt(portrait,"CompanionJob",data.role or "",15,Enum.Font.GothamMedium,pale)
-	job.Position,job.Size,job.Visible=UDim2.new(0,13,1,-38),UDim2.new(1,-26,0,32),data.role~=nil
+	local roleText=if data.rankName and data.role then data.rankName.." · "..data.role else data.rankName or data.role
+	local job=txt(portrait,"CompanionJob",roleText or "",15,Enum.Font.GothamMedium,pale)
+	job.Position,job.Size,job.Visible=UDim2.new(0,13,1,-38),UDim2.new(1,-26,0,32),roleText~=nil
 	local right=frame(scroll,"CompanionAbilityColumn",ink)
 	right.BackgroundTransparency=1
 	local list=Instance.new("UIListLayout")
