@@ -30,25 +30,40 @@ local function route(w, rules, host, brand)
 	return origin
 end
 
-local function offersFor(w, rules, host)
+local function shipmentQuote(w, rules, host, brand, remaining)
+	local origin = route(w, rules, host, brand)
+	if not origin or remaining <= 0 or rules.industry(origin, brand) < 3 then return nil, 0, nil end
+	local pFrom, pTo = origin.price[brand.id], host.price[brand.id]
+	if not number(pFrom) or not number(pTo) or pFrom <= 0 or pTo <= 0 then return nil, 0, nil end
+	local dem, trade, aFx, bFx = origin.dem[brand.id], origin.civBonus.trade, origin.fx.trade, host.fx.trade
+	if not number(dem) or not number(trade) or not number(aFx) or not number(bFx) then return nil, 0, nil end
+	local distance = rules.distance(origin, host)
+	if not number(distance) or distance < 0 then return nil, 0, nil end
+	local gap = pTo / math.max(pFrom, 1) - 1 - (0.06 + distance / 45000)
+	local q = math.min(remaining, math.max(0, origin.stock[brand.id] - math.max(0, dem) * 6),
+		math.max(0, gap) * 0.6 * math.max(0, trade) * math.max(0, math.min(aFx, bFx)))
+	return origin, q, pFrom
+end
+
+local function offersFor(w, rules, host, requireShipment)
 	local offers = {}
 	for _, brand in ipairs(rules.brands) do
 		local origin = route(w, rules, host, brand)
 		if origin then
-			local dem = origin.dem[brand.id]
-			local surplus = math.max(0, origin.stock[brand.id] - (if number(dem) then math.max(0, dem) * 6 else 0))
-			table.insert(offers, { id = brand.id, origin = origin.id, surplus = surplus, mature = rules.industry(origin, brand) >= 3 })
+			local _, today = shipmentQuote(w, rules, host, brand, X.MAX_PER_OFFER)
+			if not requireShipment or today > 0.001 then
+				table.insert(offers, { id = brand.id, origin = origin.id, today = today })
+			end
 		end
 	end
 	table.sort(offers, function(a, b)
-		if a.mature ~= b.mature then return a.mature end
-		if a.surplus ~= b.surplus then return a.surplus > b.surplus end
+		if a.today ~= b.today then return a.today > b.today end
 		return a.id < b.id
 	end)
 	return offers
 end
 
-local function contender(w, rules, town)
+local function contender(w, rules, town, requireShipment)
 	if not town or not number(town.stage) or town.stage < X.MIN_CITY_STAGE
 		or not number(town.bld.market) or town.bld.market < 1 then return nil end
 	local cultureLevel, cultureDev = rules.culture(w, town.id)
@@ -62,7 +77,7 @@ local function contender(w, rules, town)
 	end
 	tech /= #rules.fields
 	if tech < X.MIN_CITY_TECH then return nil end
-	local available = offersFor(w, rules, town)
+	local available = offersFor(w, rules, town, requireShipment)
 	if #available == 0 then return nil end
 	-- 양쪽의 실측을 같은 범위로. 군사·해군·국력 순위·인구는 점수에 넣지 않는다.
 	local cultureIndex = math.clamp((cultureLevel - 1) / 3, 0, 1) * 0.5 + math.clamp(cultureDev / 100, 0, 1) * 0.5
@@ -73,7 +88,7 @@ end
 local function selectHost(w, rules)
 	local best
 	for _, id in ipairs(w.order) do
-		local contender_ = contender(w, rules, w.towns[id])
+		local contender_ = contender(w, rules, w.towns[id], true)
 		if contender_ and (not best or contender_.score > best.score
 			or (contender_.score == best.score and contender_.id < best.id)) then best = contender_ end
 	end
@@ -81,19 +96,8 @@ local function selectHost(w, rules)
 end
 
 local function transfer(w, rules, host, offer)
-	local brand = rules.brandById[offer.id]
-	local origin = route(w, rules, host, brand)
-	if not origin or offer.sent >= X.MAX_PER_OFFER or rules.industry(origin, brand) < 3 then return end
-	local pFrom, pTo = origin.price[offer.id], host.price[offer.id]
-	if not number(pFrom) or not number(pTo) or pFrom <= 0 or pTo <= 0 then return end
-	local dem, trade, aFx, bFx = origin.dem[offer.id], origin.civBonus.trade, origin.fx.trade, host.fx.trade
-	if not number(dem) or not number(trade) or not number(aFx) or not number(bFx) then return end
-	local landDistance = rules.distance(origin, host)
-	if not number(landDistance) or landDistance < 0 then return end
-	local gap = pTo / math.max(pFrom, 1) - 1 - (0.06 + landDistance / 45000)
-	local q = math.min(X.MAX_PER_OFFER - offer.sent, math.max(0, origin.stock[offer.id] - math.max(0, dem) * 6),
-		math.max(0, gap) * 0.6 * math.max(0, trade) * math.max(0, math.min(aFx, bFx)))
-	if q <= 0.001 then return end
+	local origin, q, pFrom = shipmentQuote(w, rules, host, rules.brandById[offer.id], X.MAX_PER_OFFER - offer.sent)
+	if not origin or q <= 0.001 then return end
 	-- 기존 운송비/가격차/산지 비축을 따르고 실물량을 보존한다. 플레이어 할인·추가 상품·코인은 없다.
 	origin.stock[offer.id] -= q
 	host.stock[offer.id] += q
@@ -107,7 +111,7 @@ end
 function X.step(w, rules)
 	local cycle, opening = schedule(w.day)
 	local event = w.worldExpo
-	-- 한 세계 경쟁 주기 안에서 한 번만 선정. 아무 도시도 적격이 아니면 그 해는 행사 없음.
+	-- 세계 경쟁 주기마다 한 번. 문화·기술이 높아도 실제 보낼 물량이 없으면 개최하지 않는다.
 	if w.day == opening and (not event or event.cycle ~= cycle) then
 		local winner = selectHost(w, rules)
 		event = { cycle = cycle, host = winner and winner.id or nil, offers = {}, lastDispatchDay = nil }

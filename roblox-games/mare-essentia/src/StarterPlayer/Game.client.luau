@@ -14487,7 +14487,7 @@ function RENDERERS.explore()
 			local title = "세계 박람회 · " .. (if expo.state == "open" then (expo.hostName or "개막") elseif expo.state == "eligible" then "개최 자격" elseif expo.state == "closed" then "폐막" else "개최 예정")
 			local detail = if expo.state == "open" then string.format("%d일 남음 · 등록된 해외 출품 브랜드를 실물 재고로 거래", expo.remaining or 0)
 				elseif expo.state == "eligible" then string.format("이 항구도 경쟁에 참가 · %d일 뒤 문화·기술로 개최지 선정", expo.nextIn or 0)
-				elseif expo.state == "no_host" then string.format("이번 해에는 적격 항구 없음 · 다음 선정까지 %d일", expo.nextIn or 0)
+				elseif expo.state == "no_host" then string.format("이번 해에는 적격 항구 또는 실물 출품 없음 · 다음 선정까지 %d일", expo.nextIn or 0)
 				elseif expo.state == "closed" then string.format("%s · 다음 선정까지 %d일", expo.hostName or "행사 종료", expo.nextIn or 0)
 				else string.format("기존 시장, 문화, 도시 기술 요건을 갖춘 항구만 참가 · 다음 선정까지 %d일", expo.nextIn or 0)
 			local buttons = {}

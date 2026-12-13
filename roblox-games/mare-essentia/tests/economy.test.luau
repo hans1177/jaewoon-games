@@ -721,6 +721,11 @@ do
 	Eco.stepWorldExpo(w)
 	check("적격 도시 없는 해는 안전하게 미개최", Eco.worldExpoView(w, host.id).state == "no_host" and w.worldExpo.host == nil)
 	qualify(rival, w.nations.states.japan, 90, 1.8)
+	local nextOrigin, nextGood = w.towns.venice, "b_venice_fine_glass"
+	nextOrigin.stage, nextOrigin.bld.market, nextOrigin.prosperity = 3, 0, 1
+	nextOrigin.tech.craft, nextOrigin.tech.commerce, nextOrigin.tech.sea = 1.5, 1.3, 1.1
+	nextOrigin.stock[nextGood], nextOrigin.dem[nextGood] = 100, 1
+	nextOrigin.price[nextGood], rival.price[nextGood] = Ports.Goods[nextGood].basePrice * 0.4, Ports.Goods[nextGood].basePrice * 3
 	w.day += 1
 	Eco.stepWorldExpo(w)
 	check("같은 해에 뒤늦게 두 번째 개최하지 않음", w.worldExpo.host == nil)
@@ -728,10 +733,25 @@ do
 	Eco.stepWorldExpo(w)
 	check("다음 회차는 같은 승자 고정 없이 새 문화·기술 조건으로 선정", Eco.worldExpoView(w, rival.id).hostId == rival.id)
 
+	-- 더 높은 점수라도 외국 출품이 하나도 없는 도시는 정식 개최가 열리지 않는다.
+	local empty = Eco.newWorld({ seed = 32, year = 1650 })
+	onlyCandidates(empty)
+	qualify(empty.towns.seville, empty.nations.states.spain, 98, 1.9)
+	empty.day = Expo.OPEN_DAY - 1
+	check("선정 전 도시 자격은 있어도 실제 출품이 없는 경우 구분", Eco.worldExpoView(empty, "seville").state == "eligible")
+	empty.day += 1
+	Eco.stepWorldExpo(empty)
+	check("문화와 기술 경쟁 점수가 높아도 실물 운송이 불가하면 행사 열지 않음", Eco.worldExpoView(empty, "seville").state == "no_host")
+
 	-- 공개 시뮬의 일일 진입점 자체에서도 선정 단계에 도달한다.
 	local tick = Eco.newWorld({ seed = 27, year = 1650 })
 	onlyCandidates(tick)
 	qualify(tick.towns.lisbon, tick.nations.states.portugal, 90, 1.8)
+	local supplier = tick.towns.busan
+	supplier.stage, supplier.bld.market, supplier.prosperity = 3, 0, 1
+	supplier.tech.craft, supplier.tech.commerce, supplier.tech.sea = 1.5, 1.3, 1.1
+	supplier.stock[good], supplier.dem[good], supplier.price[good] = 100, 2, Ports.Goods[good].basePrice * 0.4
+	tick.towns.lisbon.price[good] = Ports.Goods[good].basePrice * 3
 	tick.day = Expo.OPEN_DAY - 1
 	Eco.step(tick)
 	check("세계 일일 시뮬이 정해진 개막 날 실제 행사를 고름", tick.day == Expo.OPEN_DAY
