@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "author": "Kenney; Kay Lousberg; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_stall_wool.glb",
+      "sha256": "a4ae0b58a5b644700f19b51643b9da91b2926e56836aaf43e796736a7fdf5660",
+      "gitBlobSha1": "134e1c8407d6be2542622200a6c8bc164cbc351d",
+      "assetId": "118165380454607",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Kay Lousberg",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "stall-red.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/stall-red.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "a765d60d344266c3ba187791c39a78154c394804c3da93744198541d0869fa9f",
+      "gitBlobSha1": "4a7bbecec6985267879c8a927564db687341b863",
+      "registeredAssetId": "133256121997158"
+    },
+    {
+      "name": "stall-bench.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/stall-bench.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "cca3e1373a205cbcd3f0ae67700477d9fb719f1f8316e4f0a15ba69681b1359f",
+      "gitBlobSha1": "b6a9b20c0bdbc4689986df19ac9962a80c201a05",
+      "registeredAssetId": "129111022511912"
+    }
+  ],
+  "modification": "Registered stall canopy and wooden counter adapted to Lisbon ochre counter and 24 blue/white glazed tile panels. Sugar stock is deliberately not baked or recreated: existing registered Cargo/sugar is independently displayed by the current PortScene GOOD_MESH and specialty display path; actual stand-counter placement and runtime require review.",
+  "existingDisplayAsset": {
+    "assetKey": "Cargo/sugar",
+    "assetId": "110267926213740",
+    "source": "roblox-games/mare-essentia/assets/cargo/sugar.glb",
+    "sourceSha256": "5f9c8c03f574cf951b62606fd97cdab3b34d239bdaba148ad0a02c8355a19b90",
+    "license": "PROJECT_ORIGINAL_ART",
+    "usePermissionGranted": true,
+    "bakedIntoModel": false
+  },
+  "sha256": "3500fa7df4748ec24861675b1122347f8d443d57fe79d228e01c5a2985704fd2",
+  "sourceSha256": "3500fa7df4748ec24861675b1122347f8d443d57fe79d228e01c5a2985704fd2",
+  "sourceGitBlobSha1": "587cc29e684c3b88b5ec0498c9e8733a7a153ec9",
+  "bytes": 305936,
+  "sourceSizeBytes": 305936,
+  "triangles": 752,
+  "sceneTriangles": 752,
+  "portId": "lisbon",
+  "modelRole": "stall_sugar",
+  "stage": 2,
+  "modelUnits": "studs",
+  "facing": "glTF -Z",
+  "sourceRevision": "9e69705fbb479f3805711c9433ede6d6d9ff13b0",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Actual registered sugar stock placement at the counter in Studio, historical fit, PBR maps, native visual and collision review"
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -3.2,
+      0,
+      -1.4
+    ],
+    "max": [
+      3.2,
+      5.442724418640137,
+      2.4
+    ]
+  },
+  "validation": "DONOR_AND_EXISTING_CARGO_SHA256_APPROVED_REGISTRY_PARENT_GIT_BLOB_INDEX_BOUNDS_FINITE_GEOMETRY_STATIC_BOUNDS_VERIFIED",
+  "removedDegenerateSourceTriangles": 10
+}
