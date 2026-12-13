@@ -14506,6 +14506,21 @@ function RENDERERS.explore()
 			end)
 		end
 	end
+	if (scholarPage == "all" or scholarPage == "academy") and view.inductionWorkshop then
+		local workshop = view.inductionWorkshop
+		add(function()
+			return mkLabel(content, string.format("런던 연구 공방   ·   동선 %d타래   ·   유도 고리 실험 장치 %d개",
+				workshop.copperWire, workshop.inductionRing), 13, COLORS.muted, true)
+		end)
+		for _, job in ipairs(workshop.jobs) do
+			add(function()
+				return mkRow(content, job.title, job.description .. (job.blocked and ("\n" .. job.blocked) or ""), {{
+					text = job.title, color = COLORS.gold, enabled = job.blocked == nil,
+					onClick = function() call("CraftInductionApparatus", { job = job.id }) end,
+				}}, 110)
+			end)
+		end
+	end
 	if scholarPage == "all" or scholarPage == "report" then
 	-- [지식 보고 장부] 탐험 통계 대신 현재 실제 학자·보고 기회를 먼저 표시한다.
 	local readyScholars, reportable, metScholars = 0, 0, 0

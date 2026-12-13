@@ -28,6 +28,7 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 	S.Codex = require(script.Parent.Codex)(D, S) :: any -- 타입 검사 복잡도 한계 회피(서비스 반환 표만 any, 내부는 그대로 검사)
 	S.Research = require(script.Parent.Research)(D, S)
 	S.Knowledge = require(script.Parent.Knowledge)(D, S)
+	S.InductionWorkshop = require(script.Parent.InductionWorkshop).new(D, S)
 	S.ScholarMail = require(script.Parent.ScholarMail)(D, S)
 	S.ScholarResearch = require(script.Parent.ScholarResearch)(D, S)
 	S.History = require(script.Parent.History)(D, S)
@@ -53,7 +54,7 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 	S.View = require(script.Parent.View)(D, S)
 
 	local handlers: ActionMap = {}
-	for _, name in { "Advice", "Cardbook", "Trade", "Harbor", "Order", "Perk", "Shipyard", "Battle", "Boss", "Tavern", "Sailing", "Discovery", "Facility", "Story", "Codex", "Research", "Knowledge", "History", "Stock", "People", "World", "Diplomacy", "Pace", "Build", "Chronicle", "Quest", "Intro", "ScholarMail", "Econ" } do
+	for _, name in { "Advice", "Cardbook", "Trade", "Harbor", "Order", "Perk", "Shipyard", "Battle", "Boss", "Tavern", "Sailing", "Discovery", "InductionWorkshop", "Facility", "Story", "Codex", "Research", "Knowledge", "History", "Stock", "People", "World", "Diplomacy", "Pace", "Build", "Chronicle", "Quest", "Intro", "ScholarMail", "Econ" } do
 		for action, fn in S[name].handlers do
 			assert(handlers[action] == nil, "duplicate action: " .. action)
 			handlers[action] = fn
