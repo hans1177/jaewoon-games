@@ -31,6 +31,33 @@
   "lastDeepAt": "2026-12-13T12:23:51.908Z",
   "runs": [
     {
+      "runId": "49109203790",
+      "kind": "port-survey",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town.json",
+      "portBatch": 1,
+      "at": "2026-12-13T12:27:37.438Z",
+      "sourceRevision": "20937859aefadddc76c9ffa44f103134dfc1155a",
+      "captureArtifact": {
+        "name": "studio-frames-49109203790",
+        "retentionDays": 1,
+        "runId": "49109203790"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 505,
+        "completedSteps": 4,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 110,
+        "capturedFrames": 0,
+        "abortedEarly": true
+      },
+      "path": "runs/49109203790"
+    },
+    {
       "runId": "49108657242",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",

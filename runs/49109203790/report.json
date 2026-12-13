@@ -1,0 +1,110 @@
+{
+ "sourceRevision": "20937859aefadddc76c9ffa44f103134dfc1155a",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "ready=true Animals:2,Cargo:163,Castle:0,Interior:0,Monsters:7,Naval:242,People:73,Relics:42,Ships:0,Terrain:7,Town:331\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "PORT_SURVEY_RUNTIME_CATALOG=181\ntext"
+  }
+ ],
+ "errors": [
+  "step3:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:1: PORT_SURVEY_PRIORITY_CORE | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 3,
+   "type": "luau",
+   "context": "Server",
+   "signature": "PORT_SURVEY_PRIORITY_CORE",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:1: PORT_SURVEY_PRIORITY_CORE | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35012
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 256
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 250
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 800
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 505,
+  "completedSteps": 4,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 110,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "video": {
+  "status": "START_FAILED",
+  "error": "STUDIO_FALLBACK_PROCESS_UNVERIFIED"
+ },
+ "abortDiagnostics": {
+  "step": 3,
+  "type": "luau",
+  "elapsedMs": 266,
+  "context": "Server",
+  "lastScreenshot": null,
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "PORT_SURVEY_PRIORITY_CORE",
+    "count": 1,
+    "steps": [
+     3
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 501,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
