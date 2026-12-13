@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "veracruz_bld_library.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_library.glb",
+      "sha256": "d3bc9808b80ba3b5676d9bc07e698bb0dbca0adc5917a7dba140749edc0e831b",
+      "gitBlobSha1": "c9e5980de1ce0f26175edcf02d8b49c4e89e2af0",
+      "assetId": "114625357258966",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Quaternius; Jaewoon Games (architectural adaptation)",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "kenney_roof_point_red_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_roof_point_red_01.glb",
+      "sha256": "4c6c541235cfbc6de6e9289b87392dabad8d6642b7d909c91ced0fc8e7f3dd87",
+      "gitBlobSha1": "1a39c72cf9de8b4171706f14b0a6dfc46e00f960",
+      "assetId": "125101959526203",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "originalComponentProvenance": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_bld_library.glb",
+      "sha256": "e8c3adfec0454bf04eb4df1981a6791a9f14895a56836e74e4121bf5ffc64a50",
+      "gitBlobSha1": "eedd39c44d719e798936f60ebbe0c90f6ec7225d",
+      "assetId": "112954368819840",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Quaternius",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/london_bld_library.glb.license.json"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_arch_01.glb",
+      "sha256": "7a47b0bf94b4245b4b20ce537afe4dc26523a1c2c1cbbd27a0de71788232db35",
+      "gitBlobSha1": "8f35962e411373342b8f95564904ae129809cc59",
+      "assetId": "138841586331957",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Registered reading hall adapted with two red hip roofs over hall and entrance arcade; five parapets removed. Preserve eight arches, tall shuttered windows, four archive cases, two low shelves, two reading tables, stools and books. Move librarian desk off central aisle, align book bounds to tabletops; warm limewashed walls and dark wood tint. Ground-centered pivot. Source mesh, UV and texture buffers retained.",
+  "sha256": "0c1c2adc087beffe9e99780ab21bb0182ca39ba8c0af3ba77f15bfe8c8ef4bf8",
+  "sourceSha256": "0c1c2adc087beffe9e99780ab21bb0182ca39ba8c0af3ba77f15bfe8c8ef4bf8",
+  "sourceGitBlobSha1": "71f97098ab1cab61a153b90ec9df2a4fba6bf987",
+  "bytes": 295816,
+  "sourceSizeBytes": 295816,
+  "triangles": 6958,
+  "sceneTriangles": 6958,
+  "staticBounds": {
+    "min": [
+      -9.550000002012602,
+      0,
+      -7.737500630433023
+    ],
+    "max": [
+      9.550000002012602,
+      8.84000132891023,
+      7.737500630433023
+    ]
+  },
+  "readingTableAabbClearance": 5.2552712935,
+  "portId": "lisbon",
+  "modelRole": "library",
+  "stage": 4,
+  "sourceRevision": "8cb8090fd30d919552938b69e6d7e9cb5e121161",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "SOURCE_SHA256_REGISTERED_PERMISSION_GLB_INDEX_BUFFER_BOUNDS_GROUND_PIVOT_ROOF_AABB_AND_BOOK_TABLE_AABB_ALIGNMENT_CHECKED",
+  "missingRequiredDetails": [
+    "Portuguese tile relief, azulejo panels, iron window grilles, actual roof junction and porch coverage, actual furniture contact and walkability, historical fit, full PBR and native/mobile visual QA"
+  ]
+}
