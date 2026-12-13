@@ -95,12 +95,27 @@ local function routineCard(id: string, factionId: string?): boolean
 	return if mil then mil.region == "any" or mil.region == factionId else table.find(fac.roster, id) ~= nil
 end
 
+-- A small curated common/uncommon-equivalent pool, not all legacy nil-rarity neutral cards.
+-- Expanding the pool requires explicit IDs. No boss, legendary, knowledge, loan, or archive card can enter.
+local TAVERN_NEUTRAL_BASIC = {
+	eu_46 = true, eu_53 = true, eu_56 = true, eu_57 = true, eu_58 = true,
+	lo_24 = true, lo_53 = true, me_38 = true,
+}
+local function tavernNeutral(id: string, factionId: string?): boolean
+	local d = BC.Units[id]
+	return TAVERN_NEUTRAL_BASIC[id] == true and d ~= nil and d.row ~= nil
+		and factionId ~= nil and factionId ~= "lost" and BC.Factions[factionId] ~= nil
+		and BC.isNeutralCard(id) and not d.knowledge and not d.archiveOnly and not d.loanOnly
+		and CB.isBasicReward(id)
+end
+
 local function routineCap(id: string): number
 	return if BC.Units[id].maxCopies == 1 then 1 else 9
 end
 
-function CB.routineEligible(book: any, id: string): boolean
-	return routineCard(id, book.faction) and (book.owned[id] or 0) < routineCap(id)
+function CB.routineEligible(book: any, id: string, source: string?): boolean
+	return (routineCard(id, book.faction) or (source == "tavern" and tavernNeutral(id, book.faction)))
+		and (book.owned[id] or 0) < routineCap(id)
 end
 
 function CB.routineState(book: any): any
@@ -137,6 +152,17 @@ function CB.routineOffer(book: any, source: string, rng: () -> number): any?
 	table.sort(fresh)
 	table.sort(owned)
 	local ids = {}
+	if source == "tavern" then
+		local neutralFresh, neutralOwned = {}, {}
+		for id in TAVERN_NEUTRAL_BASIC do
+			if tavernNeutral(id, book.faction) and (book.owned[id] or 0) + (reserved[id] or 0) < routineCap(id) then
+				table.insert(if (book.owned[id] or 0) == 0 then neutralFresh else neutralOwned, id)
+			end
+		end
+		local pool = if #neutralFresh > 0 then neutralFresh else neutralOwned
+		table.sort(pool)
+		if #pool > 0 then table.insert(ids, pool[math.clamp(math.floor(rng() * #pool) + 1, 1, #pool)]) end
+	end
 	while #ids < 3 do
 		local pool = if #fresh > 0 then fresh else owned
 		if #pool == 0 then break end
@@ -496,9 +522,13 @@ function CB.sanitize(saved: any, factionId: string?): any
 			local offer = old[source]
 			if type(offer) == "table" and type(offer.ids) == "table" and offer.faction == factionId then
 				local token, ids, seen = integer(offer.token, 1000000000), {}, {}
+				local neutralUsed = false
 				for _, id in offer.ids do
 					if #ids >= 3 then break end
-					if type(id) == "string" and not seen[id] and routineCard(id, factionId) then
+					if type(id) ~= "string" or seen[id] then continue end
+					local neutral = source == "tavern" and not neutralUsed and tavernNeutral(id, factionId)
+					if routineCard(id, factionId) or neutral then
+						neutralUsed = neutralUsed or neutral
 						seen[id] = true
 						table.insert(ids, id)
 					end
