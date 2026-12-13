@@ -4766,7 +4766,7 @@ end
 -- 게임의 공격 판정·스킬 수치·저장 구조는 변경하지 않는다.
 -- state: idle, walk, run, attack, shoot, reload, guard, hurt, cheer, talk
 -- progress: 동작 진행률(0~1), t: 누적 시간(초)
-function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead, nativeOnly)
+function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead, nativeOnly, allowNative)
 	local m = rigMotors[model]
 	if not m then return false end
 	if UserInputService.TouchEnabled and model:GetAttribute("NpcAssetProfile") then
@@ -4794,7 +4794,7 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead, nat
 	end
 	-- [공식 Animator] 주인공과 같은 애니메이션 자산을 직접 재생한다. 작업·전투 전용 동작은 기존 처리로 복귀한다.
 	local id = model:GetAttribute("NpcCaptainAnimation_" .. state)
-	if type(id) == "string" and id ~= "" and model:IsDescendantOf(workspace) then
+	if allowNative ~= false and type(id) == "string" and id ~= "" and model:IsDescendantOf(workspace) then
 		blend.nativeTracks = blend.nativeTracks or {}
 		local track = blend.nativeTracks[id]
 		if track == nil then
@@ -4813,8 +4813,8 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead, nat
 			end
 		end
 		if track then
-			if blend.nativeTrack ~= track then
-				if blend.nativeTrack then blend.nativeTrack:Stop(0.12) end
+			if blend.nativeTrack ~= track or not track.IsPlaying then
+				if blend.nativeTrack and blend.nativeTrack ~= track then blend.nativeTrack:Stop(0.12) end
 				blend.nativeTrack = track
 				blend.nativeSpeed = nil
 				track:Play(0.12)
@@ -4823,7 +4823,8 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead, nat
 			local speed = if state == "idle" then 1 else math.clamp(tonumber(moveEffort) or 1, 0.18, 1.25)
 			if blend.nativeSpeed ~= speed then track:AdjustSpeed(speed); blend.nativeSpeed = speed end
 			blend.state, blend.lastPoseTime, blend.initialized = state, blendTime, false
-			return true
+			-- 아직 로드되지 않은 공식 클립은 기존 관절 모션으로 표시한다.
+			return not nativeOnly or track.Length > 0
 		end
 	end
 	if blend.nativeTrack then
