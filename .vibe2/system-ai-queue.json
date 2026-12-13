@@ -343133,6 +343133,78 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-c44d8ef742087cb015627bc3",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArt.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:526757e88ec4e4182af0f1e13eddf43d5530ad0b",
+        "qa-auto-source-head:7854adc1aeb9e667e938624d81fb4d1d57b81416",
+        "qa-auto-source-blob:f2acced578b90223bfb0bb2cdf01b1e9bfc79c12:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArt.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-bd834b998a610202ebec4b57",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/card-art-register-log.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/mare-essentia-upload-assets.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/card-art-register-log.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:526757e88ec4e4182af0f1e13eddf43d5530ad0b",
+        "qa-auto-source-head:7854adc1aeb9e667e938624d81fb4d1d57b81416",
+        "qa-auto-source-blob:d34796e2aa2e2f291f8f520b716b705492042496:tools/mare-essentia-upload-assets.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/card-art-register-log.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -345292,6 +345364,11 @@
       "createdAt": "2026-12-13T09:18:34.000Z"
     },
     {
+      "runId": "49091952170",
+      "head": "1abd85d631d7a65be448ff52f750873d9b51f468",
+      "createdAt": "2026-12-13T09:19:14.000Z"
+    },
+    {
       "runId": "49092366074",
       "head": "d219e13b214fb5deb028333dd40ac535c4a6a349",
       "createdAt": "2026-12-13T09:23:37.000Z"
@@ -345310,6 +345387,11 @@
       "runId": "49093749788",
       "head": "526757e88ec4e4182af0f1e13eddf43d5530ad0b",
       "createdAt": "2026-12-13T09:38:24.000Z"
+    },
+    {
+      "runId": "49093755112",
+      "head": "7854adc1aeb9e667e938624d81fb4d1d57b81416",
+      "createdAt": "2026-12-13T09:38:28.000Z"
     },
     {
       "runId": "49095082243",
