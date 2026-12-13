@@ -1,6 +1,9 @@
 --!strict
 -- Authored harbor leads are read-only. They point to existing field evidence and never accept or award a quest.
 return {
+	{facility="guild",port="nagasaki",quest="q_side_dejima_interpreter_1",journal="discovery:local_dejima_interpreter",category="history",site="nagasaki_dejima",card="site_dejima",
+		title="필사공의 인수표 · 거꾸로 찍힌 이름",
+		line="같은 구리 짐에 붙었다는 인수표 두 장인데 이름이 다릅니다. 지우기 전에 데지마에서 누가 어디서 기록했는지 먼저 확인해 주세요."},
 	{facility="guild",port="lisbon",quest="q_join_h_portugal",journal="companion:h_portugal",category="companion",site="auto_relic_lisbon_low",card="relic_ship_log",
 		title="길드 서기 · 가마 견본 두 조각",
 		line="같은 가마에서 나왔다던 두 견본 밑에 서로 다른 인수 표시가 있어요. 이네스가 보던 선박 일지를 리스본 유물 조사에서 대조해 보세요."},
