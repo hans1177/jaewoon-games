@@ -4,6 +4,45 @@
   "policy": "QUARANTINE_PRESERVE_REDACTED_EVIDENCE_VERIFY_RECOVERY_THEN_DISTILL",
   "incidents": [
     {
+      "id": "sec_review_2f61176eed18d61db173",
+      "status": "REVIEW_REQUIRED",
+      "disposition": "REVIEW",
+      "rule": "CENTRAL_AUTHORITY_MUTATION_REQUIRES_REVIEW",
+      "severity": "HIGH",
+      "category": "policy-integrity",
+      "file": "company-learning/platform-release-roadmap.json",
+      "line": 0,
+      "evidenceSha256": "bd8a20098e08732a9b94efd91574ab0f9871e2928c2cd7d29c3aec7ff4c8a841",
+      "snippet": "AGGREGATED_POLICY_REVIEW_FINDINGS",
+      "rawSecretStored": false,
+      "rawMalwareStored": false,
+      "detections": 1,
+      "reviewFindingCount": 3,
+      "reviewEvidenceSha256": [
+        "29cabdcc4f15c0789f13ff845e7c02a83cd61b1683fef4a09b09031b566e0850",
+        "d86ac01d3702fdb9571eb715f455bf5614fe081f5e88e04e2a9c5cdca37d729a",
+        "e431900e41cecdb3bff9bbcf56132b329c6da3f885de8ad134721190467f337f"
+      ],
+      "reviewLines": [
+        7857
+      ],
+      "legacyIncidentIds": [],
+      "securityRunId": 49156319576,
+      "securityArtifactId": 16692914606,
+      "firstDetectedAt": "2026-12-13T20:04:17.335Z",
+      "lastDetectedAt": "2026-12-13T20:04:17.335Z",
+      "containment": "AFFECTED_CHANGE_HELD_FOR_REVIEW",
+      "reviewUnit": "SECURITY_SCAN_AND_FILE",
+      "compactedPolicyReview": true,
+      "rootCause": null,
+      "remediation": null,
+      "verificationEvidence": [],
+      "primaryAiReview": "PENDING",
+      "learningPromotion": "PENDING",
+      "resolvedAt": null,
+      "verificationMode": null
+    },
+    {
       "id": "sec_review_968aeb586e410c39af7b",
       "status": "REVIEW_REQUIRED",
       "disposition": "REVIEW",
