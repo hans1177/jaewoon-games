@@ -3771,7 +3771,9 @@ async function registerPlannedItem(item) {
     return;
   }
   // Reviewed transparent encyclopedia originals only. On upload/permission failure restore the prior registry row.
-  const transparentReview = item.kind === 'CardArt' && transparentKnowledge[id];
+  const transparentReview = item.kind === 'CardArt' && transparentKnowledge[id]
+    && !(transparentKnowledge[id].zoologyReplacement === true && item.ext === '.jpg'
+      && approvedImages[id] === transparentKnowledge[id].replacesSha256) && transparentKnowledge[id];
   if (transparentReview) {
     if (!(/^(?:geo_pirate_waters|relic_ship_log|nav_portolan|zoo_surinam_insects|ast_halley_prediction|phy_lens_grinding|bot_systema_naturae|che_air_pump|phy_safety_valve|bot_herbarium|relic_lostchart)$/.test(item.name)
       || (transparentReview.zoologyReplacement === true && dropboxZooIds.has(item.name)
