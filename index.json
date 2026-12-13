@@ -58,6 +58,33 @@
       "path": "runs/49083841655"
     },
     {
+      "runId": "49085842061",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json",
+      "portBatch": null,
+      "at": "2026-12-13T08:15:38.978Z",
+      "sourceRevision": "5af078b0f1c78f2522c14ffb21bbfe8aec6b8df0",
+      "captureArtifact": {
+        "name": "studio-frames-49085842061",
+        "retentionDays": 1,
+        "runId": "49085842061"
+      },
+      "result": "FAIL",
+      "frames": 1,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 410,
+        "completedSteps": 9,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 96,
+        "capturedFrames": 1,
+        "abortedEarly": true
+      },
+      "path": "runs/49085842061"
+    },
+    {
       "runId": "49082537862",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -272,33 +299,6 @@
         "abortedEarly": false
       },
       "path": "runs/49040396901"
-    },
-    {
-      "runId": "48998741809",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json",
-      "portBatch": null,
-      "at": "2026-12-12T16:44:05.008Z",
-      "sourceRevision": "c9786ad217edfe3409e05b1879b1741c8162103f",
-      "captureArtifact": {
-        "name": "studio-frames-48998741809",
-        "retentionDays": 1,
-        "runId": "48998741809"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 410,
-        "completedSteps": 7,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 96,
-        "capturedFrames": 0,
-        "abortedEarly": true
-      },
-      "path": "runs/48998741809"
     }
   ]
 }

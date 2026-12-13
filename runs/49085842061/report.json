@@ -1,5 +1,5 @@
 {
- "sourceRevision": "c9786ad217edfe3409e05b1879b1741c8162103f",
+ "sourceRevision": "5af078b0f1c78f2522c14ffb21bbfe8aec6b8df0",
  "log": [
   {
    "step": 1,
@@ -14,20 +14,30 @@
   {
    "step": 4,
    "ctx": "Client",
-   "out": "villager=1 pick=-660, 3.3717029094696045, 4.5\ntext"
+   "out": "villager=1 pick=-660, 3.233405113220215, 4.5\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "VILLAGER_CAPTURE_FRAME_VERIFIED:body\ntext"
+  },
+  {
+   "step": 7,
+   "capture": "vil_1_0",
+   "files": 1
   }
  ],
  "errors": [
-  "step6:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] l:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:22: VILLAGER_CAPTURE_BODY_CLIPPED | text"
+  "step8:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] ssistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:10: VILLAGER_FACE_FRONT_LAYER_COUNT:classic_decal:1 | text"
  ],
  "stepFailures": [
   {
-   "step": 6,
+   "step": 8,
    "type": "luau",
    "context": "Client",
-   "signature": "VILLAGER_CAPTURE_BODY_CLIPPED",
-   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:22: VILLAGER_CAPTURE_BODY_CLIPPED | text",
-   "nextScreenshot": "vil_1_0",
+   "signature": "VILLAGER_FACE_FRONT_LAYER_COUNT",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:10: VILLAGER_FACE_FRONT_LAYER_COUNT:classic_decal:1 | text",
+   "nextScreenshot": null,
    "continuation": "ABORT_REQUIRED"
   }
  ],
@@ -35,37 +45,47 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35010
+   "elapsedMs": 35008
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 399
+   "elapsedMs": 355
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 19642
+   "elapsedMs": 12861
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 9002
+   "elapsedMs": 9011
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 1081
+   "elapsedMs": 421
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 1211
+   "elapsedMs": 1215
   },
   {
    "step": 6,
    "type": "luau",
-   "elapsedMs": 8642
+   "elapsedMs": 1603
+  },
+  {
+   "step": 7,
+   "type": "capture",
+   "elapsedMs": 1879
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 2633
   }
  ],
  "consoleCapture": {
@@ -76,20 +96,20 @@
  },
  "summary": {
   "plannedSteps": 410,
-  "completedSteps": 7,
+  "completedSteps": 9,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
   "plannedFrames": 96,
-  "capturedFrames": 0,
+  "capturedFrames": 1,
   "abortedEarly": true
  },
  "abortDiagnostics": {
-  "step": 6,
+  "step": 8,
   "type": "luau",
-  "elapsedMs": 2085,
+  "elapsedMs": 673,
   "context": "Client",
-  "lastScreenshot": null,
+  "lastScreenshot": "vil_1_0",
   "lastClick": null,
   "probes": {
    "Client": {
@@ -97,68 +117,80 @@
     "output": "STUDIO_CONTEXT_CLIENT\ntext"
    },
    "Server": {
-    "reachable": false,
-    "error": "MCP timeout: tools/call"
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
    }
   },
   "transportUnavailable": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-19188",
-  "sourceRevision": "c9786ad217edfe3409e05b1879b1741c8162103f",
-  "startedAt": "2026-12-12T16:42:31.285Z",
-  "endedAt": "2026-12-12T16:43:46.998Z",
-  "durationSeconds": 75.9,
+  "recordingId": "studio-window-13184",
+  "sourceRevision": "5af078b0f1c78f2522c14ffb21bbfe8aec6b8df0",
+  "startedAt": "2026-12-13T08:14:13.122Z",
+  "endedAt": "2026-12-13T08:15:18.857Z",
+  "durationSeconds": 65.65,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "15170/759",
-  "bytes": 2973618,
-  "sha256": "97521d690e8fd615a3e11a82cd0d717c40256083483808817d899cccbc02f9c1",
+  "frameRate": "20/1",
+  "bytes": 5111670,
+  "sha256": "45bce6e817435b0b4de62894ab73f43011172bc97088462c0a8681719dcf3ef8",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.726
+    "seconds": 0.745
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.736
+    "seconds": 35.753
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 36.135
+    "seconds": 36.108
    },
    {
     "step": 3,
     "type": "wait",
     "name": "",
-    "seconds": 55.777
+    "seconds": 48.969
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 64.779
+    "seconds": 57.98
    },
    {
     "step": 5,
     "type": "wait",
     "name": "",
-    "seconds": 65.86
+    "seconds": 58.401
    },
    {
     "step": 6,
     "type": "luau",
     "name": "",
-    "seconds": 67.071
+    "seconds": 59.616
+   },
+   {
+    "step": 7,
+    "type": "capture",
+    "name": "vil_1_0",
+    "seconds": 61.219
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 63.101
    }
   ],
   "backend": "studio-window-only",
@@ -180,15 +212,15 @@
   "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_stall_cheese",
   "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_street_lamp",
   "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_workshop_cheese",
-  "[QA] PORT_ASSET_IMPORT_OBSERVED port=amsterdam level=4 unique=113 sceneryExpected=4 sceneryFailed=1 missingLandmark=amsterdam_landmark_full"
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=amsterdam level=4 unique=94 sceneryExpected=4 sceneryFailed=1 missingLandmark=amsterdam_landmark_full"
  ],
  "compositeErrors": {
   "groups": [
    {
-    "signature": "VILLAGER_CAPTURE_BODY_CLIPPED",
+    "signature": "VILLAGER_FACE_FRONT_LAYER_COUNT",
     "count": 1,
     "steps": [
-     6
+     8
     ],
     "screenshots": [],
     "screenshotFiles": [],
@@ -197,7 +229,7 @@
   ],
   "failedSteps": 1,
   "continuedFailures": 0,
-  "remainingSteps": 403,
+  "remainingSteps": 401,
   "consoleErrors": [],
   "otherErrors": []
  }

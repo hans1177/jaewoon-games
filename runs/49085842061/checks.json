@@ -1,41 +1,41 @@
 {
-  "runId": "48998741809",
+  "runId": "49085842061",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json",
-  "scriptSha256": "8dada6ab0210d3b59467826ff7966a8d65211d1347ccdf8a9ff68630c15ff2f3",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "c9786ad217edfe3409e05b1879b1741c8162103f",
+  "sourceRevision": "5af078b0f1c78f2522c14ffb21bbfe8aec6b8df0",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-48998741809",
+    "name": "studio-frames-49085842061",
     "retentionDays": 1,
-    "runId": "48998741809"
+    "runId": "49085842061"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "1a0406731be2bd6d23fbc98f5566179b4be75bc0",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "4b22a1e4bb2eb99f34b19b757071ec15cfc04193",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
     "plannedSteps": 410,
-    "completedSteps": 7,
+    "completedSteps": 9,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
     "plannedFrames": 96,
-    "capturedFrames": 0,
+    "capturedFrames": 1,
     "abortedEarly": true
   },
   "errors": [
-    "step6:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] l:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:22: VILLAGER_CAPTURE_BODY_CLIPPED | text"
+    "step8:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] ssistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:10: VILLAGER_FACE_FRONT_LAYER_COUNT:classic_decal:1 | text"
   ],
   "compositeErrors": {
     "groups": [
       {
-        "signature": "VILLAGER_CAPTURE_BODY_CLIPPED",
+        "signature": "VILLAGER_FACE_FRONT_LAYER_COUNT",
         "count": 1,
         "steps": [
-          6
+          8
         ],
         "screenshots": [],
         "screenshotFiles": [],
@@ -44,12 +44,12 @@
     ],
     "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 403,
+    "remainingSteps": 401,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "c9786ad217edfe3409e05b1879b1741c8162103f",
+    "sourceRevision": "5af078b0f1c78f2522c14ffb21bbfe8aec6b8df0",
     "exactScript": false,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -445,25 +445,27 @@
       "step": 6,
       "type": "luau",
       "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 7,
       "type": "capture",
       "name": "vil_1_0",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "PASS",
+      "screenshots": [
+        "vil_1_0-0.jpg"
+      ]
     },
     {
       "step": 8,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 9,
@@ -3273,16 +3275,36 @@
       "screenshots": []
     }
   ],
-  "screenshotComparison": [],
+  "screenshotComparison": [
+    {
+      "name": "vil_1_0-0.jpg",
+      "sha256": "f43a2ffc246555bda9fbc9bf27d540bb26be9b7f0c646d087607452842a3009b",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49085842061"
+    }
+  ],
   "screenshotFrameAudit": {
-    "checked": 0,
+    "checked": 1,
     "invalid": 0,
-    "uniqueImages": 0,
+    "uniqueImages": 1,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [],
+    "images": [
+      {
+        "name": "vil_1_0-0.jpg",
+        "bytes": 143415,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      }
+    ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "48998389681"
+  "previousRunId": "48998741809"
 }
