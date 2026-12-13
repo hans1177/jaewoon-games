@@ -48,6 +48,12 @@ return function(D, S)
 		return RARITY_PATH[card.rarity] or "현장 조사"
 	end
 
+	local function fusionForCard(state, card)
+		local tree = D.KnowledgeTree
+		local node = tree and tree.ById and tree.ById[card.id]
+		return node and tree.fusionProgress(state, node.disc) or nil
+	end
+
 	-- [2/3 연계 연구] 기존 도감·연구·동료·퀘스트 저장만 읽는다.
 	local function cardBlockReason(state, card)
 		if not card then return "존재하지 않는 카드예요" end
@@ -55,7 +61,11 @@ return function(D, S)
 		if card.fromYear and year < card.fromYear then
 			return string.format("%d년 이후 연구할 수 있는 지식이에요", card.fromYear)
 		end
-		if card.visitPort==state.portId and D.Cards.RegionalResearchIds and D.Cards.RegionalResearchIds[card.id] then
+		local fusion = fusionForCard(state, card)
+		if fusion and not fusion.open then
+			return "모든 선행 학문 보고 필요: " .. D.KnowledgeTree.fusionChecklist(fusion)
+		end
+		if card.visitPort == state.portId and (fusion or (D.Cards.RegionalResearchIds and D.Cards.RegionalResearchIds[card.id])) then
 			local minimum=D.Facilities.visitMinimum("scholar",state.portId)
 			local dev=if minimum and minimum>1 then S.Village.portDev(state,state.portId) else nil
 			if not D.Facilities.has("scholar",state.portId,S.Harbor.level(state),dev and dev.level) then
@@ -127,6 +137,10 @@ return function(D, S)
 		if not card or state.discovered[cardId] then
 			return false
 		end
+		-- 융합 지식은 일반 방문이나 보상 경로가 아닌 실제 서재 문헌 연구를 통과해야 한다.
+		local fusion = fusionForCard(state, card)
+		if fusion and (type(origin) ~= "table" or origin.method ~= "research"
+			or card.visitPort ~= state.portId or cardBlockReason(state, card)) then return false end
 		state.discovered[cardId] = true
 		-- [개인 탐험 백과] 서버가 판정한 최초 획득 경위만 저장한다.
 		-- 기존 획득 수량·보상·드롭 확률은 변경하지 않는다.
