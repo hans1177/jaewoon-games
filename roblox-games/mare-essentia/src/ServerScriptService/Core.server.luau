@@ -775,7 +775,7 @@ local function settleMunicipalSupply(player, session, payload)
 		or not (S.Econ and S.Econ.settleFirstSupply and S.Econ.firstSupplyLimit) then
 		return { ok = false, message = "조달 계약의 저장 장부를 확인할 수 없어요." }
 	end
-	if session.saving or session.supplyBusy then
+	if session.saving or session.supplyBusy or (session.inFlight or 1) > 1 then
 		return { ok = false, message = "조달 장부를 확인 중이에요. 잠시 뒤 다시 눌러 주세요." }
 	end
 	local pending = session.pendingSupplyStart
@@ -848,13 +848,13 @@ local function settleMunicipalSupply(player, session, payload)
 	if not success or (outcome ~= "settled" and outcome ~= "replay" and outcome ~= "denied") then
 		return stop(false, "도시 장부의 정산을 확인 중이에요. 잠시 뒤 같은 거래를 확인해 주세요.", false)
 	end
-	local decision
+	local changed
 	local savedOk, stored = pcall(function()
 		return store:UpdateAsync(keyFor(player), function(previous)
 			if S.State.campaignKey(previous) ~= session.savedCampaign then return nil end
-			local nextSnapshot
-			nextSnapshot, decision = transfer.finish(previous, current.opId, outcome, receipt, D.Ports)
-			return nextSnapshot
+			local nextSnapshot, finalStatus
+			nextSnapshot, finalStatus, changed = transfer.finish(previous, current.opId, outcome, receipt, D.Ports)
+			return if finalStatus == "paid" or finalStatus == "refunded" then nextSnapshot else nil
 		end)
 	end)
 	if not savedOk or not stored then
@@ -866,7 +866,7 @@ local function settleMunicipalSupply(player, session, payload)
 		return stop(false, "다른 접속에서 장부가 바뀌었어요. 재접속해 주세요.", false)
 	end
 	-- Same transaction may have been finalized by a reconnected session before this reply.
-	local restored = install(stored, decision ~= rec.stage or stored.day ~= state.day)
+	local restored = install(stored, not changed)
 	if not restored then return stop(false, "지급 결과를 불러오지 못했어요. 재접속해 주세요.", false) end
 	return complete(restored)
 end
@@ -897,13 +897,17 @@ local function onInvoke(player, action, payload)
 		return { ok = false, message = "왕실 장부 정산 중이에요. 후원금 받기를 다시 누르면 확인할 수 있어요." }
 	end
 
+	if session.supplyBusy then return { ok = false, message = "조달 장부 정산 중이에요." } end
 	local now = os.clock()
 	-- 화면 갱신용 읽기 요청(State)은 속도 제한에서 뺀다: 이것이 직전 클릭을 "너무 빨라요"로 막던 원인
 	-- 시작 안내(Intro*)는 한 번만 되는 검증된 동작이라 제한에서 뺀다: 다른 요청과 겹쳐도 막히지 않게
 	if action ~= "State" and string.sub(action, 1, 5) ~= "Intro" then
 		if now - session.lastAction < RATE_LIMIT then
 			if action == "HaggleRhythmInput" or action == "HaggleCaptureInput" or action == "HaggleStairInput" or action == "HaggleBoardInput" then return { ok = false, message = "너무 빨라요" } end
-			if action == "RoyalGrantClaim" then return { ok = false, message = "잠시 뒤 다시 눌러 주세요." } end
+			if action == "RoyalGrantClaim" or session.pendingSupplyStart or (session.state and (session.state._firstSupplyInvalid
+				or (session.state.municipalSale and session.state.municipalSale.stage == "reserved"))) then
+				return { ok = false, message = "잠시 뒤 다시 눌러 주세요." }
+			end
 			return reply(session.state, false, "너무 빨라요")
 		end
 		session.lastAction = now
@@ -956,6 +960,8 @@ local function onInvoke(player, action, payload)
 	if not state then
 		return { ok = false, message = "먼저 나라를 선택하세요", needsNewGame = true, room = S.Room.publicInfo() }
 	end
+	state._firstSupplyReady = store ~= nil and session.canSave == true
+		and S.Econ.firstSupplyLimit ~= nil and S.Econ.settleFirstSupply ~= nil
 	if action == "EquipWardrobe" then
 		-- Own cosmetics only. Never call the normal action reward hook, the
 		-- market, gear, checkout or any entitlement grant from this route.
@@ -1081,7 +1087,16 @@ local function onInvoke(player, action, payload)
 	end
 	return response
 end
-remote.OnServerInvoke = onInvoke
+local function invokeTracked(player, action, payload)
+	local session = sessions[player]
+	if not session then return onInvoke(player, action, payload) end
+	session.inFlight = (session.inFlight or 0) + 1
+	local ok, result = pcall(onInvoke, player, action, payload)
+	session.inFlight -= 1
+	if not ok then error(result, 0) end
+	return result
+end
+remote.OnServerInvoke = invokeTracked
 ReplicatedStorage:SetAttribute("MareCoreStartStage", "remote-ready")
 
 -- Studio 전용: 자동 점검(StudioQA)이 같은 서버 함수를 호출할 수 있게 하는 통로. 라이브 서버에는 만들지 않는다.
