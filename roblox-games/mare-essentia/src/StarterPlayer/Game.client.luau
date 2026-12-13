@@ -14480,6 +14480,37 @@ function RENDERERS.explore()
 		if not view.chron then add(function() return mkLabel(content, "현재 연구 논문 정보가 없어요.", 15, INK_SOFT, false) end) end
 		return
 	end
+	-- [세계 박람회] 개인 출품/상금과 별개. 실물 상품은 기존 교역소로만 이동한다.
+	local expo = view.worldExpo
+	if expo and (scholarPage == "academy" or scholarPage == "all") then
+		add(function()
+			local title = "세계 박람회 · " .. (if expo.state == "open" then (expo.hostName or "개막") elseif expo.state == "eligible" then "개최 자격" elseif expo.state == "closed" then "폐막" else "개최 예정")
+			local detail = if expo.state == "open" then string.format("%d일 남음 · 등록된 해외 출품 브랜드를 실물 재고로 거래", expo.remaining or 0)
+				elseif expo.state == "eligible" then string.format("이 항구도 경쟁에 참가 · %d일 뒤 문화·기술로 개최지 선정", expo.nextIn or 0)
+				elseif expo.state == "no_host" then string.format("이번 해에는 적격 항구 없음 · 다음 선정까지 %d일", expo.nextIn or 0)
+				elseif expo.state == "closed" then string.format("%s · 다음 선정까지 %d일", expo.hostName or "행사 종료", expo.nextIn or 0)
+				else string.format("기존 시장, 문화, 도시 기술 요건을 갖춘 항구만 참가 · 다음 선정까지 %d일", expo.nextIn or 0)
+			local buttons = {}
+			if expo.state == "open" and not expo.atHost and expo.hostId then
+				local direct = false
+				for _, route in view.routes or {} do if route.id == expo.hostId then direct = true; break end end
+				table.insert(buttons, { text = "개최지 보기", color = COLORS.blue,
+					onClick = function() H.goAdvice(if direct then "route" else "map", { portId = expo.hostId }) end })
+			end
+			return mkRow(content, title, detail, buttons, 70)
+		end)
+		if expo.state == "open" and expo.atHost then
+			for _, lot in ipairs(expo.offers or {}) do
+				add(function()
+					local canBuy = lot.arrived and lot.supply > 0
+					local line = "원산지 " .. lot.origin .. " · " .. (if canBuy then "교역소 재고 확인" elseif lot.arrived then "거래 가능 재고 없음" else "산지 출품 물량 대기")
+					local buttons = if canBuy then { { text = "교역소", color = COLORS.blue,
+						onClick = function() H.goAdvice("trade", { goodId = lot.id }) end } } else {}
+					return mkRow(content, lot.name, line, buttons, 66)
+				end)
+			end
+		end
+	end
 				local ac = view.knowledge and view.knowledge.academy
 				if scholarPage == "academy" and (not ac or #ac.disciplines == 0) then
 					add(function() return mkLabel(content, "현재 항구에는 이용 가능한 학술 행사가 없어요.", 15, INK_SOFT, false) end)
@@ -14641,7 +14672,7 @@ function RENDERERS.explore()
 							}, 64)
 						end)
 					end
-					add(function() return mkHeader(content, "박람회 · 출품 방식 비교") end)
+					add(function() return mkHeader(content, "항구 박람회 · 출품 방식 비교") end)
 					add(function()
 						local sub = if not ac.expoOpen then "교역소 2단계 이상에서 열려요" elseif ac.expoWait > 0 then string.format("%d일 뒤 열려요", ac.expoWait) else string.format("출품 가능 방식 %d/3", readyExpo)
 						return mkRow(content, sub, string.format("전시 자리 %d개 · 개량 교역품 %d종 · 수상 %d회\n카드 점수는 교역품과 박물관 가산 전의 서버 미리보기예요.\n총점·순수익·명성은 세 방식의 동일 척도로 비교하며 실제 출품 시점에 확정돼요.", ac.expoSlots, goodsKinds, ac.medals), nil, 88)
