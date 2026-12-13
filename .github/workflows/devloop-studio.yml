@@ -648,12 +648,15 @@ jobs:
             if (!variant || condition.key.startsWith('tier_')) steps.push({
               type:'luau',ctx:'Client',timeoutMs:45000,label:'port_'+tag+'_inventory',
               code:auditPrefix+'return D.portInventory(id,'+level+',"'+tag+'")'});
-            if (!variant || condition.key.startsWith('tier_')) for (const page of [1,2]) steps.push({
-              type:'luau',ctx:'Client',timeoutMs:30000,label:'port_'+tag+'_job_outfits_'+page,
-              code:auditPrefix+'return D.portOutfits(id,"'+tag+'",'+page+',2)'});
             if (!variant || condition.key === 'tier_5') steps.push({
               type:'luau',ctx:'Client',timeoutMs:45000,label:'port_'+tag+'_motion',
               code:auditPrefix+'return D.portMotion(id)'});
+            if (!variant || condition.key.startsWith('tier_')) {
+              const outfitPages = 10; // Same frozen roster, bounded output per step; remaining pages return END.
+              for (let page=1;page<=outfitPages;page++) steps.push({
+                type:'luau',ctx:'Client',timeoutMs:30000,label:'port_'+tag+'_job_outfits_'+page,
+                code:auditPrefix+'return D.portOutfits(id,"'+tag+'",'+page+','+outfitPages+')'});
+            }
             for (const [camera, wait, capture] of cameras) {
               steps.push({...camera,code:'local id="'+id+'" local scene=assert(workspace:FindFirstChild("PortScene"),"PORT_SURVEY_CAMERA_SCENE") '+verify+camera.code},wait,{...capture,name:'port_'+tag+'_'+capture.name});
               if (!variant && capture.name === '07_wall') steps.push({...townAudit,label:'port_'+tag+'_audit',code:'local id="'+id+'" local scene=assert(workspace:FindFirstChild("PortScene"),"PORT_SURVEY_AUDIT_SCENE") '+verify+townAudit.code});

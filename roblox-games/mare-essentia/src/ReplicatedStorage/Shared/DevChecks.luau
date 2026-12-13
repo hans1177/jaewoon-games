@@ -930,9 +930,9 @@ function C.portInventory(id, level, scenario)
 		local asset = obj:GetAttribute("ImportedAsset")
 		local kind = if n == "HarborHouse" then "housing"
 			elseif n == "RoyalPalace" then "palace"
-			elseif n:find("^EconomySite_") then "production"
+			elseif n:sub(1,12) == "EconomySite_" then "production"
 			elseif obj:GetAttribute("BuildType") then tostring(obj:GetAttribute("BuildType"))
-			elseif type(asset) == "string" and asset:find("^Town/") then "town_original" else nil
+			elseif type(asset) == "string" and asset:sub(1,5) == "Town/" then "town_original" else nil
 		if kind then
 			townTotal += 1
 			emptyTown += if hasExterior(obj) then 0 else 1
@@ -1056,17 +1056,17 @@ local function outfitSlots(m)
 	local slots, missing = {}, {}
 	local function group(key, mount)
 		local asset = key:lower()
-		if asset:find("boots?", 1) or asset:find("shoe", 1, true) then
-			return if (mount or ""):find("^Left") then "leftShoe" elseif (mount or ""):find("^Right") then "rightShoe" else "shoe"
+		if asset:find("boot", 1, true) or asset:find("shoe", 1, true) then
+			return if (mount or ""):sub(1,4) == "Left" then "leftShoe" elseif (mount or ""):sub(1,5) == "Right" then "rightShoe" else "shoe"
 		end
-		if asset:find("^hair_") and not asset:find("beard",1,true) then return "hair" end
-		if asset:find("^regional_hair") then return "hair" end
+		if asset:sub(1,5) == "hair_" and not asset:find("beard",1,true) then return "hair" end
+		if asset:sub(1,13) == "regional_hair" then return "hair" end
 		if asset:find("hat", 1, true) or asset:find("bonnet", 1, true) or asset:find("headwear", 1, true)
 			or asset:find("turban", 1, true) or asset:find("hood", 1, true) or asset:find("helmet", 1, true)
 			or asset:find("cap_", 1, true) or asset:find("crown", 1, true)
 			or asset:find("sailor_headband", 1, true) then return "headwear" end
-		if asset:find("^acc_") or asset:find("^cc0_") or asset:find("beard", 1, true) then return "accessory" end
-		if asset:find("^outfit_") or asset:find("^regional_upper") or asset:find("peasant_",1,true)
+		if asset:sub(1,4) == "acc_" or asset:sub(1,4) == "cc0_" or asset:find("beard", 1, true) then return "accessory" end
+		if asset:sub(1,7) == "outfit_" or asset:sub(1,14) == "regional_upper" or asset:find("peasant_",1,true)
 			or asset:find("ranger_",1,true) then return "garment" end
 		return nil
 	end
@@ -1099,50 +1099,88 @@ local function outfitSlots(m)
 	return slots,missing
 end
 
-function C.portOutfits(id, scenario, page, parts)
-	local f = portScope(id)
-	local cells, keys = {}, {}
-	local columns = {"garment","hair","headwear","accessory","leftShoe","rightShoe"}
-	for _, m in portResidents(f) do
-		local key = table.concat({
-			tostring(m:GetAttribute("Job") or m:GetAttribute("AppearanceProfession") or "unspecified"),
-			tostring(m:GetAttribute("AppearanceCulture") or f:GetAttribute("CityPortVisualCulture") or "unknown"),
-			tostring(m:GetAttribute("AppearanceGender") or "unknown"), tostring(m:GetAttribute("NpcAssetProfile") or "unknown"),
-		},"/")
-		local cell = cells[key]
-		if not cell then cell={n=0, slots={}, labels={}}; cells[key]=cell; table.insert(keys,key) end
-		cell.n += 1
-		local label = m:GetAttribute("ResidentJob")
-		if type(label) == "string" and label ~= "" then cell.labels[label] = true end
-		local slots, missing = outfitSlots(m)
-		for _, col in columns do
-			local lengths = cell.slots[col] or {0,0,0,0,0}
-			local status = slots[col]
-			lengths[1] += if status == "registered" then 1 else 0
-			lengths[2] += if status == "fallback" then 1 else 0
-			lengths[3] += if missing[col] then 1 else 0
-			local suppressed = col == "headwear" and m:GetAttribute("NpcSuppressHeadwear") == true
-			lengths[4] += if suppressed then 1 else 0
-			lengths[5] += if not status and not suppressed and not missing[col] then 1 else 0
-			cell.slots[col] = lengths
+
+-- Freeze one roster for all pages. Stable sorted keys and byte limits are shared with the same-round motion results.
+local portOutfitCache = setmetatable({}, {__mode="k"})
+local portJobMotion = setmetatable({}, {__mode="k"})
+local outfitColumns = {"garment","hair","headwear","accessory","leftShoe","rightShoe"}
+local function outfitKey(m, f)
+	return table.concat({
+		tostring(m:GetAttribute("Job") or m:GetAttribute("AppearanceProfession") or "unspecified"),
+		tostring(m:GetAttribute("AppearanceCulture") or f:GetAttribute("CityPortVisualCulture") or "unknown"),
+		tostring(m:GetAttribute("AppearanceGender") or "unknown"), tostring(m:GetAttribute("NpcAssetProfile") or "unknown"),
+		tostring(m:GetAttribute("ResidentJob") or ""),
+	},"/")
+end
+
+local function outfitPages(rows, encode, limit)
+	local pages, body, used = {}, {}, 0
+	for _, row in rows do
+		local item = encode(row)
+		assert(#item < limit, "PORT_OUTFIT_ROW_OVER_BUDGET")
+		if #body > 0 and used + #item + 1 > limit then
+			table.insert(pages,body)
+			body, used = {}, 0
 		end
+		table.insert(body,item)
+		used += #item + 1
 	end
-	table.sort(keys)
-	local extent = math.max(1,math.ceil(#keys / parts))
-	local payload = {}
-	for n = (page-1)*extent+1, math.min(page*extent,#keys) do
-		local k, row = keys[n], cells[keys[n]]
-		local ls, counters = {}, {}
-		for label in row.labels do table.insert(ls,label) end
-		table.sort(ls)
-		for _, col in columns do table.insert(counters,table.concat(row.slots[col],"/")) end
-		table.insert(payload,{k,row.n,table.concat(ls,";"),table.concat(counters," ")})
+	if #body > 0 then table.insert(pages,body) end
+	return pages
+end
+
+function C.portOutfits(id, scenario, page, roundPages)
+	local f = portScope(id)
+	local http = game:GetService("HttpService")
+	local snapshot = portOutfitCache[f]
+	if page == 1 or not snapshot then
+		local cells, keys = {}, {}
+		for _, m in portResidents(f) do
+			local key = outfitKey(m,f)
+			local cell = cells[key]
+			if not cell then cell={n=0, slots={}}; cells[key]=cell; table.insert(keys,key) end
+			cell.n += 1
+			local slots, missing = outfitSlots(m)
+			for _, col in outfitColumns do
+				local counts = cell.slots[col] or {0,0,0,0,0}
+				local status = slots[col]
+				counts[1] += if status == "registered" then 1 else 0
+				counts[2] += if status == "fallback" then 1 else 0
+				counts[3] += if missing[col] then 1 else 0
+				local suppressed = col == "headwear" and m:GetAttribute("NpcSuppressHeadwear") == true
+				counts[4] += if suppressed then 1 else 0
+				counts[5] += if not status and not suppressed and not missing[col] then 1 else 0
+				cell.slots[col] = counts
+			end
+		end
+		table.sort(keys)
+		local rows = {}
+		local motions = portJobMotion[f]
+		for _, key in keys do
+			local row, counters = cells[key], {}
+			for _, col in outfitColumns do table.insert(counters,table.concat(row.slots[col],"/")) end
+			local motion = motions and motions[key]
+			local observed = {}
+			for action in motion or {} do table.insert(observed,action) end
+			table.sort(observed)
+			table.insert(rows,{key,row.n,table.concat(counters," "),if motion then table.concat(observed,",") else false})
+		end
+		snapshot = {scenario=scenario, count=#keys, pages=outfitPages(rows,function(v) return http:JSONEncode(v) end,4700)}
+		portOutfitCache[f] = snapshot
 	end
-	local body = game:GetService("HttpService"):JSONEncode({slots=columns,
-		slotColumns="registered/fallback/expectedMissing/suppressed/notObservedOrUnspecified", jobs=payload})
-	local header = ("PORT_OUTFITS %s page=%d/%d groups=%d returned=%d"):format(scenario,page,parts,#keys,#payload)
-	if #body + #header > 5400 then return header .. " UNVERIFIED_OUTPUT_LIMIT: inspect more pages with the same fixture" end
-	return header .. "\n" .. body
+	assert(snapshot.scenario == scenario, "PORT_OUTFIT_SCOPE_CHANGED")
+	local body = snapshot.pages[page]
+	local sent = 0
+	for i = 1, math.min(roundPages,#snapshot.pages) do sent += #snapshot.pages[i] end
+	local status = if snapshot.count == 0 then "EMPTY" elseif sent == snapshot.count then "COMPLETE" else "INCOMPLETE"
+	local header = ("PORT_OUTFITS %s %s page=%d/%d groups=%d scheduledRows=%d rows=%d"):format(
+		scenario,status,page,#snapshot.pages,snapshot.count,sent,if body then #body else 0)
+	if not body then return header .. " END" end
+	local meta = http:JSONEncode({slots=outfitColumns,
+		slotColumns="registered/fallback/expectedMissing/suppressed/notObservedOrUnspecified",
+		keyColumns="job/culture/gender/profile/in-world-job-name", work="observed actions; empty means not seen, false means not sampled"})
+	-- Exact byte budget, not an average row size; the report runner preserves 6,000 characters per step.
+	return header .. "\n" .. meta .. "\n[" .. table.concat(body,",") .. "]"
 end
 
 local function animateNative(animator)
@@ -1192,10 +1230,10 @@ function C.portMotion(id)
 		if not root or not lf or not rf then noRig += 1 continue end
 		local role = tostring(m:GetAttribute("Job") or m:GetAttribute("AppearanceProfession") or "unspecified")
 		local row = {m=m, root=root, lf=lf, rf=rf, la=part(m,"LeftLowerArm"), ra=part(m,"RightLowerArm"),
-			torso=part(m,"UpperTorso"), role=role, wear={}, walk=0, leg=0, turn=0, work=0, idle=0, detach=0,
+			torso=part(m,"UpperTorso"), role=role, outfit=outfitKey(m,f), wear={}, walk=0, leg=0, turn=0, work=0, idle=0, detach=0,
 			animator=m:FindFirstChildWhichIsA("Animator",true)}
 		for _, slot in m:GetChildren() do
-			if not (slot.Name:find("^R15Asset_") or slot:IsA("Accessory")) then continue end
+			if not (slot.Name:sub(1,9) == "R15Asset_" or slot:IsA("Accessory")) then continue end
 			local layered = slot:FindFirstChildWhichIsA("WrapLayer", true) ~= nil
 			if layered then wardrobeLayered += 1 continue end
 			-- Use the real attachment and follow its relative transform; do not equate a visible MeshPart with fit.
@@ -1268,10 +1306,17 @@ function C.portMotion(id)
 		end
 	end)
 	workspace:SetAttribute("PortClockHour", priorClock)
-	if not ok then error(err) end
+	if not ok then
+		if tostring(err):find("PORT_MOTION_CLOCK_NOT_APPLIED", 1, true) then
+			return "PORT_MOTION " .. id .. " NOT_EXERCISED CLOCK_NOT_APPLIED"
+		end
+		error(err)
+	end
 	local moved, walked, turn, work, idle, native, notExercised, stalled = 0, 0, 0, 0, 0, 0, 0, 0
-	local workActions = {}
+	local workActions, jobEvidence = {}, {}
 	for _, r in rows do
+		local observedActions = jobEvidence[r.outfit] or {}
+		jobEvidence[r.outfit] = observedActions
 		local w, t, j, i = r.leg >= 2, r.turn >= 2, r.work >= 2, r.idle >= 2
 		local ran = w or t or j or i
 		if r.walk >= 3 then moved += 1; if not w then stalled += 1 end end
@@ -1282,6 +1327,7 @@ function C.portMotion(id)
 			for action, count in r.actions or {} do
 				if count >= 2 then
 					workActions[action] = (workActions[action] or 0) + 1
+					observedActions[action] = true
 				end
 			end
 		end
@@ -1295,6 +1341,7 @@ function C.portMotion(id)
 		s[1] += 1; s[2] += if w then 1 else 0; s[3] += if t then 1 else 0; s[4] += if j then 1 else 0; s[5] += if i then 1 else 0
 		roles[r.role] = s
 	end
+	portJobMotion[f] = jobEvidence
 	local status = if samplePairs == 0 or walked + turn + work + idle == 0 then "NOT_EXERCISED"
 		elseif stalled > 0 or detached > 0 or changedRoster > 0 or notExercised > 0 or noRig > 0 then "NEEDS_REVIEW" else "OBSERVED"
 	return ("PORT_MOTION %s %s rigs=%d/%d sampledPairs=%d moved=%d gait=%d turn=%d job=%d idle=%d noRig=%d stalled=%d notExercised=%d replaced=%d nativeTrack=%d rigidFollow=%d drift=%d wrapLayerSlots=%d\n"):format(
