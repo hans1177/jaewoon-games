@@ -192,13 +192,24 @@ for _, id in ipairs(Tech.Order) do
 		unlocks = unlocks[id] or array(), tradePriceEffect = false, makesGoods = false,
 	})
 end
+-- Probe the actual readiness function on either side of a historical reference date.
+-- This keeps exports truthful while an older source branch and the no-calendar rollout coexist.
+local calendarNode = assert(E.CIVIL_TECH_BY_ID.industrial_metallurgy)
+local calendarTown = { civTech = { steam_pumping = true }, tech = { craft = calendarNode.level },
+	stage = calendarNode.stage, treasury = calendarNode.cost, stock = { iron = 1 }, produces = {} }
+local earlyStatus = E.technologyStatus(calendarTown, calendarNode, calendarNode.since - 1)
+check(E.technologyStatus(calendarTown, calendarNode, calendarNode.since) == "ready"
+	and (earlyStatus == "ready" or earlyStatus == "future"), "exact source world-technology calendar policy")
+local calendarBlocksWorldTechnology = earlyStatus == "future"
+
 for _, d in ipairs(E.CIVIL_TECH) do
 	check(K.DisciplineById[d.disc] ~= nil, "world-technology display discipline is active: " .. d.id)
 	check(E.BUILD_BY_ID[d.facility] ~= nil, "world-technology facility exists: " .. d.id)
 	gather(byDiscCivil, d.disc, d.id)
 	if d.resource then check(P.Goods[d.resource] ~= nil, "world-technology resource exists: " .. d.id) end
 	table.insert(worldTech, {
-		id = d.id, name = d.name, displayDiscipline = d.disc, worldYear = d.since,
+		id = d.id, name = d.name, displayDiscipline = d.disc, historicalReferenceYear = d.since,
+		minWorldYear = if calendarBlocksWorldTechnology then d.since else nil,
 		worldEconomyField = d.field, minFieldScore = d.level, minWorldCityStage = d.stage, treasuryCost = d.cost,
 		localResourceOrOneUnitStock = d.resource, needsAdopted = checkedLinks(d.requires, E.CIVIL_TECH_BY_ID, "world_technology_prerequisite_missing",d.id),
 		buildingDemand = { facility = d.facility, existingTargetIncreaseFraction = d.buildingDemand },
@@ -342,7 +353,8 @@ check(taughtTown and taughtTown.tech.agri > initialTown.tech.agri and near(taugh
 	"real world economy increments the matching field and does not change unrelated fields in the fixture")
 local town = { civTech = {}, tech = { craft = 1.6 }, stage = 4, treasury = 1100, stock = {}, produces = {}, civBonus = { craft = 1 } }
 local alloy = E.CIVIL_TECH_BY_ID.industrial_metallurgy
-check(E.technologyStatus(town,alloy,1759) == "future", "world year independently gates adoption")
+check(E.technologyStatus(town,alloy,1759) == (if calendarBlocksWorldTechnology then "future" else "prerequisite"),
+	"earlier year cannot bypass the observed world policy or the existing prior technology")
 check(E.technologyStatus(town,alloy,1760) == "prerequisite", "city branch needs its own predecessor")
 town.civTech.steam_pumping, town.civTech.glassmaking = true, true
 check(E.technologyStatus(town,alloy,1760) == "resource", "world tech needs a good already produced or stocked")
@@ -378,7 +390,7 @@ local summary = {
 }
 table.sort(issues, function(a,b) return a.kind .. ":" .. a.source .. ":" .. a.target < b.kind .. ":" .. b.source .. ":" .. b.target end)
 local out = {
-	schemaVersion = 1, summary = summary, domains = domains, disciplines = disciplines, knowledgeCards = nodes,
+	schemaVersion = 1, calendarBlocksWorldTechnology = calendarBlocksWorldTechnology, summary = summary, domains = domains, disciplines = disciplines, knowledgeCards = nodes,
 	playerResearch = personalTech, worldEconomyTechnologies = worldTech,
 	development = {
 		portInvestment = harborLevels, portMarketOrderLevels = array({H.unlockLevel(1),H.unlockLevel(2),H.unlockLevel(3),H.unlockLevel(4),H.unlockLevel(5)}),
@@ -395,7 +407,8 @@ for _, region in keys(K.RegionGates) do
 	out.development.regionEntryKnowledgeReports[region] = checkedLinks(K.RegionGates[region], K.ById, "region_gate_missing_report_node", region)
 end
 if outputMode == "summary" then
-	print(json({ summary = summary, unverifiedReferences = issues, assertions = tests }))
+	print(json({ summary = summary, calendarBlocksWorldTechnology = calendarBlocksWorldTechnology,
+		unverifiedReferences = issues, assertions = tests }))
 else
 	print(json(out))
 end
