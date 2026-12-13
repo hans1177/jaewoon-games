@@ -295,6 +295,10 @@ return function(D)
 		s.day = math.floor(num(saved.day, 0, 0, 1e6))
 		s.campaignId = State.campaignKey(saved)
 		s.royalGrant = State.royalClaimRecord(saved)
+		if saved.municipalSale ~= nil and D.FirstSupplyTransfer then
+			s.municipalSale = D.FirstSupplyTransfer.restore(saved.municipalSale, D.Ports)
+			s._firstSupplyInvalid = s.municipalSale == nil or nil -- 알 수 없는 예약은 저장하거나 환불하지 않는다.
+		end
 		if type(saved.portId) == "string" and D.Ports.Ports[saved.portId] then
 			s.portId = saved.portId
 		end
@@ -1213,6 +1217,7 @@ return function(D)
 			coins = state.coins,
 			campaignId = state.campaignId,
 			royalGrant = state.royalGrant,
+			municipalSale = state.municipalSale,
 			fame = state.fame,
 			day = state.day,
 			startYear = state.startYear,
