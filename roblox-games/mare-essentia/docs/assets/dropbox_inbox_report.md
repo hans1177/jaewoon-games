@@ -1,13 +1,13 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-13 09:41 UTC
+갱신: 2026-12-13 10:09 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
-| CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 1 |
-| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 9 |
+| CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 2 |
+| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 17 |
 | CardArt | pending_review | 180 |
 | Icons | pending_review | 3 |
 | Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 13 |
@@ -23,6 +23,15 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-13T10:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_nautilus.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T10:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_ostrich.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T10:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_parrot.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T10:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_peacock.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T10:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_pearl_oyster.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T10:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_pelican.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T10:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_penguin.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T10:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_redi_experiment.png` | 동물 원화 교체 보류 | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED |
+| 2026-12-13T10:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_sea_cucumber.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T09:41Z | `/Vibe2Transfer/inbox/CardArt/zoo_seal.png` | 동물 원화 교체 보류 | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED |
 | 2026-12-13T09:41Z | `/Vibe2Transfer/inbox/CardArt/zoo_frigatebird.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T09:41Z | `/Vibe2Transfer/inbox/CardArt/zoo_giant_clam.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
@@ -94,12 +103,3 @@
 | 2026-12-13T09:36Z | `/Vibe2Transfer/inbox/People/outfit_colonial_vest_female.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
 | 2026-12-13T09:36Z | `/Vibe2Transfer/inbox/People/outfit_colonial_vest_male.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
 | 2026-12-13T09:36Z | `/Vibe2Transfer/inbox/People/outfit_creole_vest_male.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:36Z | `/Vibe2Transfer/inbox/People/outfit_creole_vest_female.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:36Z | `/Vibe2Transfer/inbox/People/outfit_brick_vest_male.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:36Z | `/Vibe2Transfer/inbox/People/outfit_brick_vest_female.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:36Z | `/Vibe2Transfer/inbox/People/outfit_stone_vest_male.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:36Z | `/Vibe2Transfer/inbox/People/outfit_stone_vest_female.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:36Z | `/Vibe2Transfer/inbox/People/outfit_pacific_vest_male.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:36Z | `/Vibe2Transfer/inbox/People/outfit_pacific_vest_female.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:36Z | `/Vibe2Transfer/inbox/People/outfit_tropic_vest_male.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:36Z | `/Vibe2Transfer/inbox/People/outfit_tropic_vest_female.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
