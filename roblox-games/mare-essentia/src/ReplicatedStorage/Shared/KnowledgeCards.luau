@@ -565,7 +565,7 @@ local Rows: { { any } } = {
 	{ "geo_persian_gulf", "페르시아 만", "Geography", "Uncommon", "진주 어장과 뜨거운 햇볕의 얕은 바다.", "연안 항해", 15, 36 },
 	{ "geo_malacca_strait", "말라카 해협", "Geography", "Rare", "동서 바다를 잇는 좁은 물길. 향신료 교역의 목줄이다.", "해협 항해", 40, 110 },
 	{ "geo_ganges_delta", "갠지스 삼각주", "Geography", "Uncommon", "수많은 물길이 갈라지는 거대한 강어귀.", "연안 항해", 15, 36 },
-	{ "geo_maldives_atoll", "몰디브 환초", "Geography", "Rare", "고리 모양으로 이어진 산호섬.", "항해 기록", 40, 110 },
+	{ "geo_maldives_atoll", "몰디브 환초", "Geography", "Rare", "몰디브의 고리 모양 산호섬을 답사한 기록이다.", "콜롬보 출발 · 몰디브 환초 조사", 40, 110 },
 	{ "geo_coromandel_coast", "코로만델 해안", "Geography", "Common", "파도가 거센 모래 해안. 배가 직접 닿기 어렵다.", "연안 항해", 5, 12 },
 	{ "geo_mozambique_channel", "모잠비크 해협", "Geography", "Uncommon", "아프리카와 마다가스카르 사이의 긴 바다.", "연안 항해", 15, 36 },
 	{ "zoo_giant_panda", "대왕판다", "Zoology", "Rare", "대나무 숲 깊은 곳의 흑백 곰. 서양 사람은 오래도록 몰랐다.", "내륙 기록", 40, 110 },
