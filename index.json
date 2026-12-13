@@ -58,6 +58,33 @@
       "path": "runs/49075169317"
     },
     {
+      "runId": "49081408245",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-13T07:24:37.246Z",
+      "sourceRevision": "d09452bd554819d3fa1f444f53c4dec39e9d6485",
+      "captureArtifact": {
+        "name": "studio-frames-49081408245",
+        "retentionDays": 1,
+        "runId": "49081408245"
+      },
+      "result": "FAIL",
+      "frames": 1,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 7,
+        "plannedClicks": 15,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 1,
+        "abortedEarly": true
+      },
+      "path": "runs/49081408245"
+    },
+    {
       "runId": "49074680470",
       "kind": "autopilot",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
@@ -137,33 +164,6 @@
         "abortedEarly": true
       },
       "path": "runs/49072998166"
-    },
-    {
-      "runId": "49072762391",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-13T05:43:21.237Z",
-      "sourceRevision": "b4370a640348a64334793a71d2643ea1c6089081",
-      "captureArtifact": {
-        "name": "studio-frames-49072762391",
-        "retentionDays": 1,
-        "runId": "49072762391"
-      },
-      "result": "FAIL",
-      "frames": 1,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 7,
-        "plannedClicks": 15,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 1,
-        "abortedEarly": true
-      },
-      "path": "runs/49072762391"
     },
     {
       "runId": "49072154288",
