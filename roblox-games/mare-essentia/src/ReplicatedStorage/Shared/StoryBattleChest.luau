@@ -77,8 +77,9 @@ function M.canBuy(pool,tier,neutral)
 	end
 	return true
 end
-function M.draw(pool, tier, rng, neutral,owned)
-	local highest=M.highest(tier,rng)
+function M.draw(pool, tier, rng, neutral,owned,existingHighest)
+	-- Replacing wholly unusable choices must not roll the box's grade a second time.
+	local highest=existingHighest or M.highest(tier,rng)
 	local top, lower, lowNeutral={},{},{}
 	for id,grade in pool do
 		if grade==highest then table.insert(top,id)
