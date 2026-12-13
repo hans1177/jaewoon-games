@@ -1232,6 +1232,7 @@ return function(D, S)
 			local scholarArc=origin and origin.scholarStory and D.Quests.CardAcquisition.ScholarById[origin.scholarStory]
 			local originNames = { explore = "현장 탐험", learn = "인물 전수", quest = "퀘스트 완료", visit = "항구 발견", research = "문헌 연구", event = "이야기 사건", discover = "발견", card = "카드 보상" }
 			local personResearch = S.ScholarMail and S.ScholarMail.personResearchPath(c.id)
+			local fusion = cardNode and D.KnowledgeTree.fusionProgress(state, cardNode.disc)
 			table.insert(view.codex.cards, {
 				id = c.id,
 				field = c.field,
@@ -1288,6 +1289,7 @@ return function(D, S)
 					event = originEvent and originEvent.title or nil,
 				} else nil,
 				prerequisites = cardNode and cardNode.needs or {},
+				fusionChecklist = if fusion then D.KnowledgeTree.fusionChecklist(fusion) else nil,
 				domain = domain and D.KnowledgeTree.DomainById[domain] and D.KnowledgeTree.DomainById[domain].name or "기타",
 				rarityGuide = S.Discovery.rarityGuide(c),
 				found = found,
