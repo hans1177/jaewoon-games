@@ -217,9 +217,8 @@ local function drawFace(head, nativeFace)
 	decal.Face = Enum.NormalId.Front
 	-- [기본 얼굴] 빈 HumanoidDescription 리그에서 온 미확인 데칼의 검은 영역을 피한다.
 	-- 주민 기본 얼굴은 내장 텍스처만 사용한다. 신규 외부 자산·표정 변경 없음.
-	if head:GetAttribute("NpcCaptainFaceAsset") ~= true or decal.Texture == "" then
-		decal.Texture = "rbxasset://textures/face.png"
-	end
+	local captainTexture = head:GetAttribute("NpcCaptainFaceTexture")
+	decal.Texture = if type(captainTexture) == "string" and captainTexture ~= "" then captainTexture else "rbxasset://textures/face.png"
 	decal.Color3 = Color3.new(1, 1, 1)
 	decal.Transparency = 0
 	head:SetAttribute("NpcFaceMode", "classic_decal")
@@ -442,6 +441,8 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 		local sourced = false
 		local dynamicHead = false
 		local classicFace = false
+		local faceTexture = nil
+		local motionIds = {}
 		if captainReady then
 			local readOk, applied = pcall(captainHumanoid.GetAppliedDescription, captainHumanoid)
 			if readOk and applied then
@@ -452,7 +453,23 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 				end
 				local captainHead = captain:FindFirstChild("Head")
 				dynamicHead = applied.Head > 0 and captainHead:FindFirstChildWhichIsA("FaceControls", true) ~= nil
-				classicFace = applied.Face > 0 and not dynamicHead
+				classicFace = not dynamicHead
+				if classicFace then
+					for _, layer in captainHead:GetChildren() do
+						if layer:IsA("Decal") and layer.Face == Enum.NormalId.Front and layer.Transparency < 0.95 and layer.Texture ~= "" then
+							faceTexture = layer.Texture
+							break
+						end
+					end
+				end
+				-- 공식 Animate 구성의 실제 ID 우선, HumanoidDescription의 같은 ID는 구성 미노출 시 사용한다.
+				local animate = captain:FindFirstChild("Animate")
+				for state, property in { idle = "IdleAnimation", walk = "WalkAnimation", run = "RunAnimation" } do
+					local slot = animate and animate:FindFirstChild(state)
+					local clip = slot and (if slot:IsA("Animation") then slot else slot:FindFirstChildWhichIsA("Animation", true))
+					local id = if clip then clip.AnimationId elseif applied[property] > 0 then "rbxassetid://" .. tostring(applied[property]) else nil
+					if id and id ~= "" then motionIds[state] = id end
+				end
 				sourced = true
 				applied:Destroy()
 			end
@@ -528,8 +545,10 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 		if sourceHead then
 			sourceHead:SetAttribute("NpcCaptainDynamicHead", dynamicHead and sourceHead:IsA("MeshPart")
 				and sourceHead.MeshId ~= "" and sourceHead:FindFirstChildWhichIsA("FaceControls", true) ~= nil)
-			sourceHead:SetAttribute("NpcCaptainFaceAsset", classicFace)
+			sourceHead:SetAttribute("NpcCaptainFaceAsset", classicFace and faceTexture ~= nil)
+			sourceHead:SetAttribute("NpcCaptainFaceTexture", faceTexture)
 		end
+		for state, id in motionIds do result:SetAttribute("NpcCaptainAnimation_" .. state, id) end
 		if r15Template then r15Template:Destroy() end
 		r15Template = result
 		r15TemplateCaptain = if sourced then captain else nil
@@ -3736,6 +3755,15 @@ function Pose.work(model, kind, t, moving)
 	end
 	local interval = now - st.at
 	local actionBlend = r15ActionBlends[model]
+	if actionBlend and actionBlend.nativeTrack and not moving then
+		if kind == "idle" and actionBlend.state == "idle" then return end
+		-- 실제 작업은 기본 보행·대기 위에 기존 직업 포즈를 적용한다. 이동을 멈추면 달리기 트랙은 종료한다.
+		if actionBlend.state ~= "idle" then
+			actionBlend.nativeTrack:Stop(0.12)
+			actionBlend.nativeTrack, actionBlend.nativeSpeed = nil, nil
+			model:SetAttribute("NpcCaptainPlayingAnimation", nil)
+		end
+	end
 	local fromWalk = not moving and actionBlend and actionBlend.initialized and actionBlend.state == "walk" and model.Name == "Villager"
 	local changing = st.kind ~= kind or st.moving ~= (moving == true) or interval > 0.3 or fromWalk
 	-- 제자리 작업이 보행을 끝냈으면 같은 보행 상태로 돌아와도 이전 작업 자세에서 새로 전환한다.
@@ -4541,7 +4569,7 @@ end
 -- 게임의 공격 판정·스킬 수치·저장 구조는 변경하지 않는다.
 -- state: idle, walk, run, attack, shoot, reload, guard, hurt, cheer, talk
 -- progress: 동작 진행률(0~1), t: 누적 시간(초)
-function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead)
+function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead, nativeOnly)
 	local m = rigMotors[model]
 	if not m then return false end
 	if UserInputService.TouchEnabled and model:GetAttribute("NpcAssetProfile") then
@@ -4566,6 +4594,44 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead)
 		blend = { state = state, applied = {}, previous = {} }
 		r15ActionBlends[model] = blend
 	end
+	-- [공식 Animator] 주인공과 같은 애니메이션 자산을 직접 재생한다. 작업·전투 전용 동작은 기존 처리로 복귀한다.
+	local id = model:GetAttribute("NpcCaptainAnimation_" .. state)
+	if type(id) == "string" and id ~= "" and model:IsDescendantOf(workspace) then
+		blend.nativeTracks = blend.nativeTracks or {}
+		local track = blend.nativeTracks[id]
+		if track == nil then
+			local animator = humanoid:FindFirstChildOfClass("Animator")
+			if not animator then animator = Instance.new("Animator"); animator.Parent = humanoid end
+			local animation = Instance.new("Animation")
+			animation.AnimationId = id
+			local ok, loaded = pcall(animator.LoadAnimation, animator, animation)
+			animation:Destroy()
+			track = if ok then loaded else false
+			blend.nativeTracks[id] = track
+			if track then
+				track.Looped = true
+				track.Priority = if state == "idle" then Enum.AnimationPriority.Idle else Enum.AnimationPriority.Movement
+			end
+		end
+		if track then
+			if blend.nativeTrack ~= track then
+				if blend.nativeTrack then blend.nativeTrack:Stop(0.12) end
+				blend.nativeTrack = track
+				track:Play(0.12)
+				model:SetAttribute("NpcCaptainPlayingAnimation", id)
+			end
+			local speed = if state == "idle" then 1 else math.clamp(tonumber(moveEffort) or 1, 0.18, 1.25)
+			if blend.nativeSpeed ~= speed then track:AdjustSpeed(speed); blend.nativeSpeed = speed end
+			blend.state, blend.lastPoseTime, blend.initialized = state, blendTime, false
+			return true
+		end
+	end
+	if blend.nativeTrack then
+		blend.nativeTrack:Stop(0.12)
+		blend.nativeTrack, blend.nativeSpeed = nil, nil
+		model:SetAttribute("NpcCaptainPlayingAnimation", nil)
+	end
+	if nativeOnly then return false end
 	-- [주민/동료 실관절 연결] 작업 포즈가 방금 적용됐어도 실제 보이는 관절에서 이어받는다.
 	-- 프레임마다 테이블을 새로 만들지 않고 주민별 재사용 캐시에 현재 관절 상태를 기록한다.
 	local previousPose = blend.previous
@@ -4858,6 +4924,12 @@ end
 -- [사망 3종 R15 관절] 후방 주저앉기·전방 붕괴·측면 구르기. 메시/시체 오브젝트를 새로 만들지 않는다.
 -- 임팩트→무릎 붕괴→바닥 착지→마지막 짧은 페이드 순서로 연결하며 피통/전리품 판정은 호출자 소유다.
 function Pose.dieR15(model, alpha, variant)
+	local blend = r15ActionBlends[model]
+	if blend and blend.nativeTrack then
+		blend.nativeTrack:Stop(0)
+		blend.nativeTrack, blend.nativeSpeed = nil, nil
+		model:SetAttribute("NpcCaptainPlayingAnimation", nil)
+	end
 	local a = math.clamp(alpha, 0, 1)
 	local style = math.clamp(math.floor(tonumber(variant) or 1), 1, 3)
 	local fall = math.clamp((a - 0.04) / 0.54, 0, 1)
