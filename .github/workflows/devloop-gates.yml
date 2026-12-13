@@ -458,12 +458,35 @@ jobs:
             echo "MARE_RESIDENT_GENERATION_DEFERRED=UNCHANGED_ORIGINAL_AND_PRODUCER"
             exit 0
           fi
+          game=roblox-games/mare-essentia
+          # [보류 후보] 이미 등록된 동일 원본은 미등록 후보 제작기에 다시 넣지 않는다.
+          pending=()
+          for name in "${names[@]}"; do
+            source="$game/assets/people/$name.glb"
+            if jq -e --arg key "People/$name" '.assets | has($key)' "$game/assets-registered.json" >/dev/null; then
+              digest="$(sha256sum "$source" | cut -d' ' -f1)"
+              jq -e --arg key "People/$name" --arg source "$source" --arg digest "$digest" '
+                .assets[$key] | .source == $source and .sourceSha256 == $digest
+                  and .license == "PROJECT_ORIGINAL_ART" and .assetType == "Model"
+                  and .usePermissionGranted == true
+              ' "$game/assets-registered.json" >/dev/null || {
+                echo "::error::MARE_RESIDENT_REGISTERED_SOURCE_MISMATCH:$name"
+                exit 1
+              }
+              echo "MARE_RESIDENT_ALREADY_REGISTERED=$name"
+            else
+              pending+=("$name")
+            fi
+          done
+          names=("${pending[@]}")
+          if (( ${#names[@]} == 0 )); then
+            exit 0
+          fi
           echo "MARE_RESIDENT_REPAIR_SELECTED=${names[*]}"
           python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0 trimesh==4.11.1 scipy==1.16.3
           export MARE_THREE_DIR="$RUNNER_TEMP/mare-resident-render"
           npm install --no-audit --no-fund --no-save --prefix "$MARE_THREE_DIR" three@0.160.0 playwright@1.56.1
           "$MARE_THREE_DIR/node_modules/.bin/playwright" install --with-deps chromium
-          game=roblox-games/mare-essentia
           hold="$game/assets/inbox-hold/People/repair-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           mkdir -p "$hold"
           echo "path=$hold" >> "$GITHUB_OUTPUT"
