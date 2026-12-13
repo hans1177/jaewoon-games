@@ -3,6 +3,7 @@
 -- R15 Motor6D 에 얹는다. 기존 Animator 가 쓴 포즈 위에 섞으므로(followAnimator) 걷기 애니메이션과 함께 간다.
 -- 엔진 전용(Instance/Motor6D 사용)이라 로직 테스트에서는 불러오지 않는다.
 local CM = require(script.Parent:WaitForChild("CommonMotion"))
+local Pose = require(script.Parent:WaitForChild("Pose"))
 
 local FM = {}
 
@@ -137,6 +138,16 @@ end
 
 -- 사람형 적·동료: 상태(IDLE/RUN/ANTICIPATION/ATTACK/RECOVERY/HIT)와 위상(0~1)으로 자세를 만든다.
 function FM.actor(h, state: string, phase: number, dt: number, isBoss: boolean?, gain: number?, rootRot: CFrame?, retreat: boolean?, skill: string?, weaponMotion: string?, moveEffort: number?, strafe: number?, attackAdvance: number?)
+	if not h.r6 and not retreat and math.abs(tonumber(strafe) or 0) < 0.1
+		and (state == "IDLE" or state == "WALK" or state == "RUN") then
+		local speed = if state == "IDLE" then 1 else math.clamp(tonumber(moveEffort) or 1, 0.35, 1.35)
+		if Pose.playCaptainBaseMotion(h.model, string.lower(state), speed) then
+			h.lastActorState = state
+			return
+		end
+	else
+		Pose.playCaptainBaseMotion(h.model, nil)
+	end
 	-- [상태 전이] 이전 프레임의 실제 관절 자세를 보존해 급작스러운 팔·다리 교체를 방지한다.
 	if h.lastActorState and h.lastActorState ~= state then
 		h.transitionPose = table.clone(h.canon)
@@ -1165,6 +1176,7 @@ function FM.sample(combo, elapsed: number, out)
 end
 
 function FM.destroy(h)
+	Pose.playCaptainBaseMotion(h.model, nil)
 	pcall(function()
 		h.ctl.Destroy(false)
 	end)
