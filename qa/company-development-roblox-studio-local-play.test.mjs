@@ -3895,7 +3895,7 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   const gen=fs.readFileSync('tools/gen-qa-click-scripts.py','utf8');
   const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
   assert.ok(gen.includes('("mare-cardbattle", "mare-voyage", "mare-battle")'));
-  assert.equal(steps.length,1302);
+  assert.equal(steps.length,1304);
   assert.equal(steps.filter(step=>step.code?.includes('NPC_ROUTE_AUDIT_PASS checked=')).length,1);
   const slowIntro=steps.filter(step=>step.code?.includes('FIELD_QA_INTRO_MODAL_NOT_FINISHED'));
   assert.equal(slowIntro.length,1);
@@ -4115,7 +4115,7 @@ test('Mare solo field enemies have grounded speed responsive R15 locomotion',()=
     'melee attacks must include leg load and landing');
   assert.ok(motion.includes('bend("Spine", 0, -lag * 0.16'),
     'turns must follow through hips and torso');
-  assert.ok(field.includes('e.attackStep = lunge.Magnitude') &&
+  assert.ok(field.includes('e.attackStep = math.clamp(delta.Magnitude / math.max(enemyDt * e.ac.def.speed * 1.8, 0.01) * 0.275, 0, 0.275)') && field.includes('local floor = FieldScene.enemyDriveGround(e, char, groundRay, ORIGIN, half, pv, delta)') &&
     field.includes('e.attackStep)') &&
     motion.includes('attackAdvance: number?') &&
     motion.includes('local advance = math.clamp((attackAdvance or 0) * 2'),
@@ -4341,11 +4341,11 @@ test('Mare two-button HUD, owner-only five-hit automatic heavy and seven profess
     'mobile combat controls must use owner-approved attack/dodge/swap original artwork without changing combat authority');
   assert.ok(scene.includes('comboLabel.Font = Enum.Font.Bangers')&&
     scene.includes('comboLabel.TextStrokeColor3 = Color3.fromRGB(22, 22, 37)')&&
-    scene.includes('elseif milestone then (if visualMobile then 40 else 52)')&&
-    scene.includes('else (if visualMobile then 32 else 44)')&&
+    scene.includes('elseif milestone then (if visualMobile then 63 else 76)')&&
+    scene.includes('else (if visualMobile then 51 else 60)')&&
     scene.includes('comboLabel.TextSize = targetSize')&&
-    scene.includes('comboLabel.Rotation = 0')&&scene.includes('comboPopScale.Scale = if milestone then 1.20 else 1.13')&&
-    scene.includes('comboInfo.Font = Enum.Font.GothamBlack')&&
+    scene.includes('local targetSize = math.min(size, math.max(12, math.floor(viewport.X * 0.80 / math.max(1, utf8.len(text) or #text))))')&&scene.includes('comboPopScale.Scale = if milestone then 1.20 else 1.13')&&
+    scene.includes('comboLabel.TextTransparency, comboLabel.TextStrokeTransparency = 0, 0.15')&&
     scene.includes('초당 %.1f타'),
     'large high-contrast combo lettering and speed HUD must preserve real hit-count logic');
   assert.ok(!scene.includes('local comboGaugeCorner =')&&!scene.includes('local comboFillCorner =')&&
