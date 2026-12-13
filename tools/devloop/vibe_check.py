@@ -116,7 +116,12 @@ def main(argv):
     # 기존 검사 전 동일 내용으로 증명된 원본 이동의 시험 경로만 갱신한다.
     ok &= run("공통 QA 자동 동기화", ["node", "tools/game-development-qa-runner.mjs", "--sync-only", "--apply-sync", f"--sync-base={base}"], env=env)
     ok &= run("린트", [sys.executable, os.path.join(HERE, "lint_luau.py"), "roblox-games/mare-essentia", "--diff", base], env=env)
+    # 린터 R5가 동일 컴파일러로 검사한 게임 src 파일만 중복 컴파일 제외.
+    lint_compiler = shutil.which("luau-compile", path=env["PATH"])
+    same_compiler = lint_compiler and os.path.realpath(lint_compiler) == os.path.realpath(COMPILE)
     for f in luau:
+        if same_compiler and f.startswith("roblox-games/mare-essentia/src/"):
+            continue
         ok &= run(f"컴파일 {os.path.basename(f)}", [COMPILE, "--null", f])
     budget = os.path.join(GAME, "tools", "luau_local_budget.py")
     for f in luau:
