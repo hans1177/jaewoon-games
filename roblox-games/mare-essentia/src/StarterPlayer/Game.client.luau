@@ -20785,13 +20785,34 @@ local function renderCodexOverview()
 					}, 62)
 			end)
 			if H.civilTechOpen then
+				local study=tech.qanatStudy
+				if study then
+					add(function()
+						local detail=({
+							report="입력: 페르시아 만 카드를 발견해 학자에게 보고하세요.",
+							study="결과 지식: 현지 서재에서 페르시아 카나트 수로를 연구하세요.",
+							ready="카나트 수로 연구 완료 · 원하면 도시 장부에 전달할 수 있어요.",
+							pending="공유 도시 기록에 전달 중이에요. 아직 실용화되지 않았어요.",
+							filed="도시가 접수했어요. 기존 농장, 철 재고, 연구·국고는 도시가 따로 판단해요.",
+							offline="연구는 완료됐어요. 공용 도시 기록을 읽을 수 있을 때 다시 전달해 주세요.",
+							adopted="도시 실용화 완료 · 기존 농장의 작물 산출 계수 +0.02.",
+						})[study.status] or "연구 기록을 확인하는 중이에요."
+						local buttons={}
+						if study.canFile then
+							table.insert(buttons,{text="도시에 전달",color=COLORS.gold,onClick=function() call("FileQanatStudy") end})
+						end
+						local row=mkRow(content,"카나트 수로 · 지식에서 관개 기술로",detail,buttons,91)
+						row.Name="QanatCityKnowledgeDossier"
+						return row
+					end)
+				end
 				local techNames = {}
 				for _, node in ipairs(tech.rows) do techNames[node.id] = node.name end
 				add(function() return mkHeader(content, "기술 실용화 · 항구마다 다른 발전") end)
 				for _, node in ipairs(tech.rows) do
 					add(function()
 						local status = ({
-							adopted = "실용화", city = "도시 규모 부족",
+							adopted = "실용화", city = "도시 규모 부족", dossier = "검증 자료 대기", facility = "기존 농장 부족",
 							prerequisite = "선행 발명 필요", research = "학문 연구 진행",
 							resource = "지역 자원 부족", capital = "건설 자본 부족", ready = "도입 가능",
 						})[node.status] or "준비 중"

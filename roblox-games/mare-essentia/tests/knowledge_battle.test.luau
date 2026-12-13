@@ -1990,5 +1990,106 @@ do
 	check("비항해 백과 12학문 이상, 검증된 4지선다 36문제 이상", entries >= 12 and count >= 12 and questions >= 36)
 end
 
+
+-- One autonomous irrigation pilot: real existing discovery/report/study → opted-in city dossier.
+do
+	local eco: any = D.Economy
+	local project: any = eco.QANAT_STUDY
+	local node: any = eco.CIVIL_TECH_BY_ID[project.technology]
+	local actions: any = Registry.handlers
+	local econ: any = S.Econ
+	local state: any = S.State.new("ottoman",1650)
+	local fieldRng={rng=function() return 0 end}
+	state.portId=project.portId
+	state.careers.adventure.level=8
+	state.ship.supplies=200
+	for _,id in { "ast_polaris", "ast_moon_phases", "ast_orion" } do
+		state.discovered[id],state.reported[id]=true,true -- established prior reports keep the existing geography gate
+	end
+	local initial=eco.newWorld({seed=21910,year=1650})
+	local city=initial.towns[project.portId]
+	city.stage,city.pop,city.treasury=3,6000,10000
+	city.tech.craft,city.bld.farm,city.stock.iron=1.30,50,8
+	local persisted: any=eco.snapshot(initial)
+	persisted.revision=1
+	local calls=0
+	local failOnce=true
+	local store: any={}
+	function store:GetAsync() return persisted end
+	function store:UpdateAsync(_,update)
+		calls+=1
+		if failOnce then failOnce=false; error("timeout") end
+		local new=update(persisted)
+		if new then persisted=new end
+		return new
+	end
+	econ.reset()
+	econ.bindStore(store,"qanat-fixture")
+	local function display(): any return econ.town(state,project.portId).technology.qanatStudy end
+	check("관개: 기존 13종 보존, 추가 기술은 해당 도시만", #eco.CIVIL_TECH==13 and eco.technologyView(initial.towns.london,1650).total==13
+		and eco.technologyView(city,1650).total==14 and eco.technologyStatus(initial.towns.london,node)=="outside")
+	check("관개: 원본 항구에서 실제 탐험으로 지리 카드 획득", actions.Explore(state,{siteId="bandar_hormuz"},fieldRng)
+		and state.discovered[project.geography] and state.cardOrigins[project.geography].siteId=="bandar_hormuz")
+	check("관개: 카드 보유·가짜 제출 정보로는 연구/접수 불가", display().status=="report"
+		and not actions.StudyKnowledgeCard(state,{cardId=project.finding}) and not actions.FileQanatStudy(state,{approval=true}))
+	local branches: any=D.KnowledgeTree.ById
+	check("관개: 지리 보고와 토목공학 결과는 실제 다른 분야", branches[project.geography].disc=="geography" and branches[project.finding].disc=="civil_engineering")
+	check("관개: 원래 지리 보고만으로는 도시 세계 권한이나 결과가 생기지 않음",
+		actions.ReportKnowledge(state,{scholarId="port_report",cardId=project.geography})
+		and display().status=="study" and not actions.FileQanatStudy(state,{finding=project.finding}))
+	check("관개: 원래 현지 문헌 연구 후에 결과 지식과 제출만 열림",
+		actions.StudyKnowledgeCard(state,{cardId=project.finding}) and state.discovered[project.finding]
+		and state.cardOrigins[project.finding].method=="research"
+		and state.cardOrigins[project.finding].portId==project.portId and display().canFile and calls==0)
+	local personalCoins,personalFame=state.coins,state.fame
+	state.portId="london"
+	check("관개: 원격 제출과 다른 도시 화면에서 접수 불가", not actions.FileQanatStudy(state,{portId=project.portId})
+		and econ.town(state,"london").technology.qanatStudy==nil)
+	state.portId=project.portId
+	check("관개: 직접 제출은 접수 대기로만 표시, 반복 제출과 자원 변경 금지", actions.FileQanatStudy(state,{})
+		and display().status=="pending" and not actions.FileQanatStudy(state,{}) and not persisted.towns[project.portId].qanatDossier)
+	check("관개: 저장 실패는 정치 장부의 성공이나 실용화가 아님", not econ.sync(state,true)
+		and display().status=="pending" and not persisted.towns[project.portId].qanatDossier)
+	check("관개: 실제 공유 저장 후 접수, 개인·도시 보상/시설은 건드리지 않음", econ.sync(state,true)
+		and display().status=="filed" and persisted.towns[project.portId].qanatDossier==true
+		and not persisted.towns[project.portId].civTech[project.technology]
+		and state.coins==personalCoins and state.fame==personalFame)
+	local live: any=eco.restoreWorld(persisted)
+	local control: any=eco.restoreWorld(persisted)
+	local a,b=live.towns[project.portId],control.towns[project.portId]
+	b.qanatDossier=nil
+	a.stage=2
+	check("관개: 도시 발전 조건", eco.technologyStatus(a,node)=="city")
+	a.stage,a.bld.farm=3,0
+	check("관개: 기존 농장 조건", eco.technologyStatus(a,node)=="facility")
+	a.bld.farm,a.tech.craft=b.bld.farm,1.24
+	check("관개: 연구 점수 조건", eco.technologyStatus(a,node)=="research")
+	a.tech.craft,a.stock.iron=b.tech.craft,0
+	check("관개: 실제 현지 철 재고 조건", eco.technologyStatus(a,node)=="resource")
+	a.stock.iron,a.treasury=b.stock.iron,259
+	check("관개: 독립 도시 국고 조건", eco.technologyStatus(a,node)=="capital")
+	a.treasury=b.treasury
+	eco.adoptTechnologies(a)
+	eco.adoptTechnologies(b)
+	check("관개: 기존 보고 경로가 읽는 일반 채택 함수는 적용하지 않음", eco.technologyStatus(a,node)=="ready")
+	eco.stepCivilization(live,a,120,40,40)
+	eco.stepCivilization(control,b,120,40,40)
+	check("관개: 도시 하루가 조건 충족 때 국고 한 번 차감, 철 미차감, 식량 계수만 증가", eco.technologyStatus(a,node)=="adopted"
+		and math.abs(b.treasury-a.treasury-260)<1e-6 and a.stock.iron==b.stock.iron
+		and math.abs(a.civBonus.food-b.civBonus.food-0.02)<1e-6)
+	local resumed: any=eco.restoreWorld(eco.snapshot(live))
+	check("관개: 세계 다시 불러오기에서 승인·채택·적용 계수 유지", resumed.towns[project.portId].qanatDossier
+		and resumed.towns[project.portId].civTech[project.technology] and resumed.towns[project.portId].civBonus.food==a.civBonus.food)
+	local rc=resumed.towns[project.portId]
+	local noSecondApplication: any=eco.restoreWorld(eco.snapshot(live))
+	local clone=noSecondApplication.towns[project.portId]
+	clone.qanatDossier=nil -- compare identical restored worlds with or without the ability to invoke this action
+	eco.stepCivilization(noSecondApplication,clone,120,40,40)
+	eco.stepCivilization(resumed,rc,120,40,40)
+	check("관개: 동일한 저장을 다시 열어 다음 날도 재구매 없음", math.abs(clone.treasury-rc.treasury)<1e-6 and rc.civBonus.food==clone.civBonus.food)
+	econ.reset()
+	econ.bindStore(nil)
+end
+
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
 if fail > 0 then error("지식=전투 테스트 실패") end

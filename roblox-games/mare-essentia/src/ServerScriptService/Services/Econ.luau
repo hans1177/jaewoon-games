@@ -18,6 +18,8 @@ return function(D, S)
 	local lastRead, lastWrite = 0, 0
 	local WORLD_KEY, PULL_SECONDS, WRITE_SECONDS = "world", 120, 300
 	local pendingOps = {}
+	local QANAT = E and E.QANAT_STUDY
+	local pendingQanat = false
 
 	-- [영구 세계] Store 인스턴스는 서버 진입점에서 전달하며, 플레이어 DataStore와 절대 섞지 않는다.
 	function X.bindStore(store, owner)
@@ -133,6 +135,28 @@ return function(D, S)
 	end
 
 	-- 항구 하나의 경제 요약 (View 와 마을 장면이 쓴다). 시뮬이 없으면 nil.
+
+	-- Personal readiness comes from the originating, validated normal study.
+	-- No ranks, assets, personal coins, or permanent civic change are taken here.
+	local function qanatEvidence(state)
+		if not QANAT or state.portId ~= QANAT.portId then return nil end
+		if not ((state.discovered or {})[QANAT.geography] and (state.reported or {})[QANAT.geography]) then return "report" end
+		local origin = (state.cardOrigins or {})[QANAT.finding]
+		if not (state.discovered[QANAT.finding] and origin and origin.method == "research" and origin.portId == QANAT.portId) then return "study" end
+		return "ready"
+	end
+
+	function X.handlers.FileQanatStudy(state)
+		if qanatEvidence(state) ~= "ready" then return false,"반다르아바스에서 페르시아 만을 보고하고 기존 카나트 문헌 연구를 먼저 마쳐 주세요." end
+		local w = ensure(state)
+		local t = w and w.towns[QANAT.portId]
+		if not t or not worldStore then return false,"공용 도시 기록을 불러오지 못했어요. 나중에 다시 요청해 주세요." end
+		if t.qanatDossier then return false,"이 도시에는 같은 연구 기록이 이미 접수됐어요." end
+		if pendingQanat then return false,"이미 공용 도시 기록에 전달 중이에요." end
+		pendingQanat, worldDirty = true, true
+		return true,"도시로 연구 자료를 전달 중이에요. 공유 접수와 도시의 실용화는 별도로 확인해 주세요."
+	end
+
 	function X.town(state, portId)
 		local w = ensure(state)
 		if not w then return nil end
@@ -141,6 +165,14 @@ return function(D, S)
 		local v = E.visual(t)
 		local jobs = E.jobs(t)
 		local technology = E.technologyView(t, E.year(w))
+		if QANAT and portId == QANAT.portId and state.portId == portId then
+			local status = qanatEvidence(state)
+			if t.civTech[QANAT.technology] then status = "adopted"
+			elseif t.qanatDossier then status = "filed"
+			elseif pendingQanat then status = "pending"
+			elseif status == "ready" and not worldStore then status = "offline" end
+			technology.qanatStudy = { status = status, canFile = status == "ready" }
+		end
 		-- 학문명은 기존 백과사전의 활성 학문 이름을 그대로 사용한다.
 		if D.KnowledgeTree and D.KnowledgeTree.DisciplineById then
 			for _, node in ipairs(technology.rows) do
@@ -364,6 +396,8 @@ return function(D, S)
 		local now = os.time()
 		if worldDirty and (force == true or now - lastWrite >= WRITE_SECONDS) then
 			local candidate = E.snapshot(w)
+			local sentQanat = pendingQanat and QANAT and candidate.towns[QANAT.portId] ~= nil
+			if sentQanat then candidate.towns[QANAT.portId].qanatDossier = true end
 			candidate.revision = worldRevision + 1
 			candidate.writer = worldOwner
 			local conflict = nil
@@ -384,7 +418,13 @@ return function(D, S)
 			if ok and type(saved) == "table" and saved.writer == worldOwner
 				and saved.revision == candidate.revision then
 				worldRevision = candidate.revision
-				worldDirty = false
+				local filedQanat = sentQanat and saved.towns and saved.towns[QANAT.portId]
+					and saved.towns[QANAT.portId].qanatDossier == true
+				if filedQanat then
+					E.recordQanatDossier(w)
+					pendingQanat = false
+				end
+				worldDirty = pendingQanat == true
 				pendingOps = {}
 				lastWrite, lastRead = now, now
 				return true
@@ -398,6 +438,9 @@ return function(D, S)
 					local daysToRebase = math.clamp(w.day - latest.day, 0, MAX_CATCHUP)
 					for _ = 1, daysToRebase do E.step(latest) end
 					world, worldRevision = latest, conflict.revision
+					if pendingQanat and QANAT and latest.towns[QANAT.portId] and latest.towns[QANAT.portId].qanatDossier then
+						pendingQanat = false
+					end
 					local replay = pendingOps
 					pendingOps = {}
 					worldDirty = true
@@ -432,6 +475,7 @@ return function(D, S)
 	function X.reset()
 		world, worldRevision, worldDirty = nil, 0, false
 		lastRead, lastWrite, pendingOps = 0, 0, {}
+		pendingQanat = false
 	end
 	return X
 end
