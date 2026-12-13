@@ -1,48 +1,430 @@
 {
- "sourceRevision": "cb314923f7496e09dbe61cdb8c92ffece047d857",
+ "sourceRevision": "ab8d33b65b91d8339cff4b502f4ff5e7fd6bd2a2",
  "log": [
   {
    "step": 1,
-   "ctx": "Client",
-   "out": "bound\ntext"
+   "capture": "c00_start",
+   "files": 1
   },
   {
    "step": 2,
    "ctx": "Client",
-   "out": "BUILD london true table: 0x827066b0a8315d85\ntext"
+   "out": "QAAutoIntro on\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "INTRO_CENTER_QA_MONITOR_READY\ntext"
   },
   {
    "step": 4,
    "ctx": "Client",
-   "out": "BUILD london true table: 0x8249d7f5deb8828b\ntext"
+   "out": "MARE_TITLE_READY:TitleBackdrop:프랑스\ntext"
   },
   {
    "step": 6,
    "ctx": "Client",
-   "out": "LIFE n=11 bubbles=0 clock=8.8 | 제인/merchant/먹보 · 신앙심 깊음/work/stretch ; 마사/sailor/수줍음 · 아침형/work/sweep ; 엘리자베스/guard/수다쟁이 · 수줍음/work/inspect ; 헨리/craftsman/먹보 · 신앙심 깊음/work/sweep ; 윌리엄/farmer/게으름뱅이 · 수줍음/work/pack ; 토머스/fisher/먹보 · 신앙심 깊음/work/sweep ; 제인/official/먹보 · 아침형/work/inspect ; 앤/laborer/올빼미 · 수줍음/work/pack ; 마사/clergy/먹보 · 수다쟁이/work/pack ; 마사/merchant/올빼미 · 수줍음/commute/gossip ; 토머스/sailor/먹보 · 일벌레/recovery/stretch\ntext"
+   "out": "QA_TITLE_NATION_GRID_READY\ntext"
   },
   {
    "step": 8,
-   "ctx": "Client",
-   "out": "OVER\ntext"
+   "capture": "t01",
+   "files": 1
   },
   {
-   "step": 10,
-   "capture": "life_london_over",
+   "step": 9,
+   "click": "titleNationNext",
+   "at": "604,93",
+   "out": "604,93 CLICK=프랑스\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 604,
+      "y": 93
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 11,
+   "click": "title02",
+   "at": "191,121",
+   "out": "191,121 CLICK=상인 집안\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 191,
+      "y": 121
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 13,
+   "capture": "t02",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "click": "titleOriginNext",
+   "at": "524,295",
+   "out": "524,295 CLICK=다음 · 출항 확인\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 524,
+      "y": 295
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 16,
+   "click": "title03",
+   "at": "524,295",
+   "out": "524,295 CLICK=출항하기\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 524,
+      "y": 295
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 18,
+   "capture": "intro_center_early",
+   "files": 1
+  },
+  {
+   "step": 20,
+   "capture": "intro_center_next",
+   "files": 1
+  },
+  {
+   "step": 22,
+   "capture": "intro_center_late",
+   "files": 1
+  },
+  {
+   "step": 24,
+   "capture": "t03",
+   "files": 1
+  },
+  {
+   "step": 25,
+   "ctx": "Client",
+   "out": "INTRO_OK\ntext"
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "INTRO_CENTER_SIZE_UNIFIED_PASS stages=3 |길드 서기|대상 상인 카심|떠돌이 화가\ntext"
+  },
+  {
+   "step": 28,
+   "capture": "intro_done",
+   "files": 1
+  },
+  {
+   "step": 29,
+   "ctx": "Client",
+   "out": "INTRO_RUNTIME_STATE_PASS:INTRO_RUNTIME_STATE_PASS_NO_DECK_POPUP\ntext"
+  },
+  {
+   "step": 30,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 선장실 | 성장 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 선장실 | 동료 | 학자 | 연구\ntext"
+  },
+  {
+   "step": 31,
+   "ctx": "Client",
+   "out": "tab harbor\ntext"
+  },
+  {
+   "step": 33,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:harbor\ntext"
+  },
+  {
+   "step": 34,
+   "capture": "tab_harbor",
+   "files": 1
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 교역소 | 교역 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 교역 | 거래소 | 항구 정보 | 항구 시설 지도 · 시설 선택\ntext"
+  },
+  {
+   "step": 36,
+   "ctx": "Client",
+   "out": "tab trade\ntext"
+  },
+  {
+   "step": 38,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:trade\ntext"
+  },
+  {
+   "step": 39,
+   "ctx": "Client",
+   "out": "TRADE_MENU_CONTEXT_PRICE_UI_PASS\ntext"
+  },
+  {
+   "step": 40,
+   "capture": "tab_trade",
+   "files": 1
+  },
+  {
+   "step": 41,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 교역소 | 교역 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 교역 | 거래소 | 항구 정보 | 다음\ntext"
+  },
+  {
+   "step": 42,
+   "click": "qa_confirm_intro_reward",
+   "at": "524,263",
+   "out": "524,263 CLICK=starter_reward_confirm\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 524,
+      "y": 263
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 43,
+   "ctx": "Client",
+   "out": "QA_REWARD_POPUP_CLEARED\ntext"
+  },
+  {
+   "step": 44,
+   "click": "qa_tab_trade_to_harbor",
+   "at": "105,187",
+   "out": "105,187 CLICK=FACILITY_TAB_trade_TO_harbor\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 187
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 46,
+   "ctx": "Client",
+   "out": "QA_REAL_TAB_CLICK_PASS:trade_TO_harbor\ntext"
+  },
+  {
+   "step": 47,
+   "capture": "qa_click_trade_to_harbor",
+   "files": 1
+  },
+  {
+   "step": 48,
+   "ctx": "Client",
+   "out": "tab route\ntext"
+  },
+  {
+   "step": 50,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:route\ntext"
+  },
+  {
+   "step": 51,
+   "capture": "tab_route",
+   "files": 1
+  },
+  {
+   "step": 52,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 항만청 | 항해 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 항해 | 외교 | 항로 | 해도\ntext"
+  },
+  {
+   "step": 53,
+   "click": "qa_tab_route_to_map",
+   "at": "590,95",
+   "out": "590,95 CLICK=FACILITY_TAB_route_TO_map\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 590,
+      "y": 95
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 55,
+   "ctx": "Client",
+   "out": "QA_REAL_TAB_CLICK_PASS:route_TO_map\ntext"
+  },
+  {
+   "step": 56,
+   "capture": "qa_click_route_to_map",
+   "files": 1
+  },
+  {
+   "step": 57,
+   "click": "qa_close_full_sailing_chart",
+   "at": "935,-32",
+   "out": "935,-32 CLICK=FULL_SAILING_CHART_CLOSE\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 935,
+      "y": -32
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 59,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:map\ntext"
+  },
+  {
+   "step": 60,
+   "capture": "tab_map",
+   "files": 1
+  },
+  {
+   "step": 61,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 항만청 | 항해 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 항해 | 외교 | 항로 | 해도\ntext"
+  },
+  {
+   "step": 62,
+   "ctx": "Client",
+   "out": "tab yard\ntext"
+  },
+  {
+   "step": 64,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:yard\ntext"
+  },
+  {
+   "step": 65,
+   "capture": "tab_yard",
+   "files": 1
+  },
+  {
+   "step": 66,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 | 조선소 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 조선소 | 다음 | Label | Label\ntext"
+  },
+  {
+   "step": 67,
+   "ctx": "Client",
+   "out": "tab quest\ntext"
+  },
+  {
+   "step": 69,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:quest\ntext"
+  },
+  {
+   "step": 70,
+   "capture": "tab_quest",
+   "files": 1
+  },
+  {
+   "step": 71,
+   "ctx": "Client",
+   "out": "QUEST_CREW_INTEGRATED_MENU_PASS\ntext"
+  },
+  {
+   "step": 72,
+   "ctx": "Client",
+   "out": "tab explore\ntext"
+  },
+  {
+   "step": 74,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:explore\ntext"
+  },
+  {
+   "step": 75,
+   "capture": "tab_explore",
+   "files": 1
+  },
+  {
+   "step": 76,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 전투 본부 | 모험 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 일지 | 탐험 | 해적 | 함대전\ntext"
+  },
+  {
+   "step": 77,
+   "ctx": "Client",
+   "out": "tab battle\ntext"
+  },
+  {
+   "step": 79,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:battle\ntext"
+  },
+  {
+   "step": 80,
+   "capture": "tab_battle",
    "files": 1
   }
  ],
  "errors": [
-  "step11:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:78: NPC_GROUND_MOVEMENT_EVIDENCE_MISSING | text"
+  "step81:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] abuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:27: FACILITY_ATLAS_INVALID:ShipyardButton | text"
  ],
  "stepFailures": [
   {
-   "step": 11,
+   "step": 81,
    "type": "luau",
    "context": "Client",
-   "signature": "NPC_GROUND_MOVEMENT_EVIDENCE_MISSING",
-   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:78: NPC_GROUND_MOVEMENT_EVIDENCE_MISSING | text",
-   "nextScreenshot": null,
+   "signature": "FACILITY_ATLAS_INVALID",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:27: FACILITY_ATLAS_INVALID:ShipyardButton | text",
+   "nextScreenshot": "ui_battle_unified",
    "continuation": "ABORT_REQUIRED"
   }
  ],
@@ -50,62 +432,412 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35007
+   "elapsedMs": 28005
   },
   {
    "step": 1,
-   "type": "luau",
-   "elapsedMs": 498
+   "type": "capture",
+   "elapsedMs": 3769
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 16561
+   "elapsedMs": 860
   },
   {
    "step": 3,
-   "type": "wait",
-   "elapsedMs": 8014
+   "type": "luau",
+   "elapsedMs": 298
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 16105
+   "elapsedMs": 297
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 6015
+   "elapsedMs": 410
   },
   {
    "step": 6,
    "type": "luau",
-   "elapsedMs": 715
+   "elapsedMs": 234
   },
   {
    "step": 7,
    "type": "wait",
-   "elapsedMs": 1508
+   "elapsedMs": 2011
   },
   {
    "step": 8,
-   "type": "luau",
-   "elapsedMs": 372
+   "type": "capture",
+   "elapsedMs": 1921
   },
   {
    "step": 9,
-   "type": "wait",
-   "elapsedMs": 1002
+   "type": "click_from_luau",
+   "elapsedMs": 1738
   },
   {
    "step": 10,
-   "type": "capture",
-   "elapsedMs": 1564
+   "type": "wait",
+   "elapsedMs": 405
   },
   {
    "step": 11,
+   "type": "click_from_luau",
+   "elapsedMs": 2186
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 2002
+  },
+  {
+   "step": 13,
+   "type": "capture",
+   "elapsedMs": 1408
+  },
+  {
+   "step": 14,
+   "type": "click_from_luau",
+   "elapsedMs": 2162
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 401
+  },
+  {
+   "step": 16,
+   "type": "click_from_luau",
+   "elapsedMs": 1848
+  },
+  {
+   "step": 17,
+   "type": "wait",
+   "elapsedMs": 1712
+  },
+  {
+   "step": 18,
+   "type": "capture",
+   "elapsedMs": 2504
+  },
+  {
+   "step": 19,
+   "type": "wait",
+   "elapsedMs": 1811
+  },
+  {
+   "step": 20,
+   "type": "capture",
+   "elapsedMs": 7284
+  },
+  {
+   "step": 21,
+   "type": "wait",
+   "elapsedMs": 1806
+  },
+  {
+   "step": 22,
+   "type": "capture",
+   "elapsedMs": 5230
+  },
+  {
+   "step": 23,
+   "type": "wait",
+   "elapsedMs": 3708
+  },
+  {
+   "step": 24,
+   "type": "capture",
+   "elapsedMs": 5940
+  },
+  {
+   "step": 25,
    "type": "luau",
-   "elapsedMs": 6284
+   "elapsedMs": 4995
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 548
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 2506
+  },
+  {
+   "step": 28,
+   "type": "capture",
+   "elapsedMs": 1712
+  },
+  {
+   "step": 29,
+   "type": "luau",
+   "elapsedMs": 2359
+  },
+  {
+   "step": 30,
+   "type": "luau",
+   "elapsedMs": 902
+  },
+  {
+   "step": 31,
+   "type": "luau",
+   "elapsedMs": 470
+  },
+  {
+   "step": 32,
+   "type": "wait",
+   "elapsedMs": 2508
+  },
+  {
+   "step": 33,
+   "type": "luau",
+   "elapsedMs": 841
+  },
+  {
+   "step": 34,
+   "type": "capture",
+   "elapsedMs": 1402
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 465
+  },
+  {
+   "step": 36,
+   "type": "luau",
+   "elapsedMs": 504
+  },
+  {
+   "step": 37,
+   "type": "wait",
+   "elapsedMs": 2505
+  },
+  {
+   "step": 38,
+   "type": "luau",
+   "elapsedMs": 583
+  },
+  {
+   "step": 39,
+   "type": "luau",
+   "elapsedMs": 446
+  },
+  {
+   "step": 40,
+   "type": "capture",
+   "elapsedMs": 1800
+  },
+  {
+   "step": 41,
+   "type": "luau",
+   "elapsedMs": 471
+  },
+  {
+   "step": 42,
+   "type": "click_from_luau",
+   "elapsedMs": 1797
+  },
+  {
+   "step": 43,
+   "type": "luau",
+   "elapsedMs": 458
+  },
+  {
+   "step": 44,
+   "type": "click_from_luau",
+   "elapsedMs": 1905
+  },
+  {
+   "step": 45,
+   "type": "wait",
+   "elapsedMs": 851
+  },
+  {
+   "step": 46,
+   "type": "luau",
+   "elapsedMs": 246
+  },
+  {
+   "step": 47,
+   "type": "capture",
+   "elapsedMs": 1840
+  },
+  {
+   "step": 48,
+   "type": "luau",
+   "elapsedMs": 459
+  },
+  {
+   "step": 49,
+   "type": "wait",
+   "elapsedMs": 2515
+  },
+  {
+   "step": 50,
+   "type": "luau",
+   "elapsedMs": 555
+  },
+  {
+   "step": 51,
+   "type": "capture",
+   "elapsedMs": 1977
+  },
+  {
+   "step": 52,
+   "type": "luau",
+   "elapsedMs": 943
+  },
+  {
+   "step": 53,
+   "type": "click_from_luau",
+   "elapsedMs": 1962
+  },
+  {
+   "step": 54,
+   "type": "wait",
+   "elapsedMs": 863
+  },
+  {
+   "step": 55,
+   "type": "luau",
+   "elapsedMs": 555
+  },
+  {
+   "step": 56,
+   "type": "capture",
+   "elapsedMs": 2019
+  },
+  {
+   "step": 57,
+   "type": "click_from_luau",
+   "elapsedMs": 2374
+  },
+  {
+   "step": 58,
+   "type": "wait",
+   "elapsedMs": 2508
+  },
+  {
+   "step": 59,
+   "type": "luau",
+   "elapsedMs": 1164
+  },
+  {
+   "step": 60,
+   "type": "capture",
+   "elapsedMs": 2256
+  },
+  {
+   "step": 61,
+   "type": "luau",
+   "elapsedMs": 547
+  },
+  {
+   "step": 62,
+   "type": "luau",
+   "elapsedMs": 545
+  },
+  {
+   "step": 63,
+   "type": "wait",
+   "elapsedMs": 2509
+  },
+  {
+   "step": 64,
+   "type": "luau",
+   "elapsedMs": 172
+  },
+  {
+   "step": 65,
+   "type": "capture",
+   "elapsedMs": 2312
+  },
+  {
+   "step": 66,
+   "type": "luau",
+   "elapsedMs": 1076
+  },
+  {
+   "step": 67,
+   "type": "luau",
+   "elapsedMs": 557
+  },
+  {
+   "step": 68,
+   "type": "wait",
+   "elapsedMs": 2514
+  },
+  {
+   "step": 69,
+   "type": "luau",
+   "elapsedMs": 1157
+  },
+  {
+   "step": 70,
+   "type": "capture",
+   "elapsedMs": 1712
+  },
+  {
+   "step": 71,
+   "type": "luau",
+   "elapsedMs": 3772
+  },
+  {
+   "step": 72,
+   "type": "luau",
+   "elapsedMs": 335
+  },
+  {
+   "step": 73,
+   "type": "wait",
+   "elapsedMs": 2507
+  },
+  {
+   "step": 74,
+   "type": "luau",
+   "elapsedMs": 234
+  },
+  {
+   "step": 75,
+   "type": "capture",
+   "elapsedMs": 1227
+  },
+  {
+   "step": 76,
+   "type": "luau",
+   "elapsedMs": 703
+  },
+  {
+   "step": 77,
+   "type": "luau",
+   "elapsedMs": 246
+  },
+  {
+   "step": 78,
+   "type": "wait",
+   "elapsedMs": 2511
+  },
+  {
+   "step": 79,
+   "type": "luau",
+   "elapsedMs": 143
+  },
+  {
+   "step": 80,
+   "type": "capture",
+   "elapsedMs": 1200
+  },
+  {
+   "step": 81,
+   "type": "luau",
+   "elapsedMs": 886
   }
  ],
  "consoleCapture": {
@@ -115,22 +847,346 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 102,
-  "completedSteps": 12,
-  "plannedClicks": 0,
-  "successfulClicks": 0,
+  "plannedSteps": 1304,
+  "completedSteps": 82,
+  "plannedClicks": 15,
+  "successfulClicks": 8,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 24,
-  "capturedFrames": 1,
+  "plannedFrames": 184,
+  "capturedFrames": 18,
   "abortedEarly": true
  },
+ "visualSamples": [
+  {
+   "name": "c00_start",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 185899,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": false,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "t01",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 185899,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": false,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "t02",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 133891,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "상인 집안"
+  },
+  {
+   "name": "intro_center_early",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 83812,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": false,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "intro_center_next",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 177790,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "intro_center_late",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 97428,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "t03",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 122261,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 2.0368611812591553,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "intro_done",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 127087,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기"
+  },
+  {
+   "name": "tab_harbor",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 124905,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기"
+  },
+  {
+   "name": "tab_trade",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 124568,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기"
+  },
+  {
+   "name": "qa_click_trade_to_harbor",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 153979,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FACILITY_TAB_trade_TO_harbor"
+  },
+  {
+   "name": "tab_route",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 177156,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FACILITY_TAB_trade_TO_harbor"
+  },
+  {
+   "name": "qa_click_route_to_map",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 147368,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FACILITY_TAB_route_TO_map"
+  },
+  {
+   "name": "tab_map",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 201207,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FULL_SAILING_CHART_CLOSE"
+  },
+  {
+   "name": "tab_yard",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 163693,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FULL_SAILING_CHART_CLOSE"
+  },
+  {
+   "name": "tab_quest",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 210553,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FULL_SAILING_CHART_CLOSE"
+  },
+  {
+   "name": "tab_explore",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 177753,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FULL_SAILING_CHART_CLOSE"
+  },
+  {
+   "name": "tab_battle",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 190973,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FULL_SAILING_CHART_CLOSE"
+  }
+ ],
  "abortDiagnostics": {
-  "step": 11,
+  "step": 81,
   "type": "luau",
-  "elapsedMs": 5666,
+  "elapsedMs": 414,
   "context": "Client",
-  "lastScreenshot": "life_london_over",
-  "lastClick": null,
+  "lastScreenshot": "tab_battle",
+  "lastClick": "qa_close_full_sailing_chart",
   "probes": {
    "Client": {
     "reachable": true,
@@ -145,103 +1201,531 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-1560",
-  "sourceRevision": "cb314923f7496e09dbe61cdb8c92ffece047d857",
-  "startedAt": "2026-12-13T17:55:51.672Z",
-  "endedAt": "2026-12-13T17:57:26.046Z",
-  "durationSeconds": 94.45,
+  "recordingId": "studio-window-19464",
+  "sourceRevision": "ab8d33b65b91d8339cff4b502f4ff5e7fd6bd2a2",
+  "startedAt": "2026-12-13T18:01:33.687Z",
+  "endedAt": "2026-12-13T18:04:13.492Z",
+  "durationSeconds": 160.15,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "37760/1889",
-  "bytes": 3878757,
-  "sha256": "3692953495c35b84838fdc1e85df2b0fe02b12bc1aab32c4ed8bec60529b0f1b",
+  "frameRate": "20/1",
+  "bytes": 4823528,
+  "sha256": "c1c6bcfc873044c7bd299d9ccba31db4292d3213b3d5ab3372788b9c2be89f9b",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.726
+    "seconds": 0.723
    },
    {
     "step": 1,
-    "type": "luau",
-    "name": "",
-    "seconds": 35.733
+    "type": "capture",
+    "name": "c00_start",
+    "seconds": 28.728
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 36.231
+    "seconds": 32.497
    },
    {
     "step": 3,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 52.792
+    "seconds": 33.357
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 60.806
+    "seconds": 33.655
    },
    {
     "step": 5,
     "type": "wait",
     "name": "",
-    "seconds": 76.911
+    "seconds": 33.952
    },
    {
     "step": 6,
     "type": "luau",
     "name": "",
-    "seconds": 82.926
+    "seconds": 34.362
    },
    {
     "step": 7,
     "type": "wait",
     "name": "",
-    "seconds": 83.641
+    "seconds": 34.596
    },
    {
     "step": 8,
-    "type": "luau",
-    "name": "",
-    "seconds": 85.152
+    "type": "capture",
+    "name": "t01",
+    "seconds": 36.609
    },
    {
     "step": 9,
-    "type": "wait",
+    "type": "click_from_luau",
     "name": "",
-    "seconds": 85.524
+    "seconds": 38.53
    },
    {
     "step": 10,
-    "type": "capture",
-    "name": "life_london_over",
-    "seconds": 86.526
+    "type": "wait",
+    "name": "",
+    "seconds": 40.268
    },
    {
     "step": 11,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 40.673
+   },
+   {
+    "step": 12,
+    "type": "wait",
+    "name": "",
+    "seconds": 42.859
+   },
+   {
+    "step": 13,
+    "type": "capture",
+    "name": "t02",
+    "seconds": 44.861
+   },
+   {
+    "step": 14,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 46.269
+   },
+   {
+    "step": 15,
+    "type": "wait",
+    "name": "",
+    "seconds": 48.431
+   },
+   {
+    "step": 16,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 48.832
+   },
+   {
+    "step": 17,
+    "type": "wait",
+    "name": "",
+    "seconds": 50.68
+   },
+   {
+    "step": 18,
+    "type": "capture",
+    "name": "intro_center_early",
+    "seconds": 52.393
+   },
+   {
+    "step": 19,
+    "type": "wait",
+    "name": "",
+    "seconds": 54.897
+   },
+   {
+    "step": 20,
+    "type": "capture",
+    "name": "intro_center_next",
+    "seconds": 56.708
+   },
+   {
+    "step": 21,
+    "type": "wait",
+    "name": "",
+    "seconds": 63.992
+   },
+   {
+    "step": 22,
+    "type": "capture",
+    "name": "intro_center_late",
+    "seconds": 65.798
+   },
+   {
+    "step": 23,
+    "type": "wait",
+    "name": "",
+    "seconds": 71.028
+   },
+   {
+    "step": 24,
+    "type": "capture",
+    "name": "t03",
+    "seconds": 74.736
+   },
+   {
+    "step": 25,
     "type": "luau",
     "name": "",
-    "seconds": 88.09
+    "seconds": 80.676
+   },
+   {
+    "step": 26,
+    "type": "luau",
+    "name": "",
+    "seconds": 85.671
+   },
+   {
+    "step": 27,
+    "type": "wait",
+    "name": "",
+    "seconds": 86.219
+   },
+   {
+    "step": 28,
+    "type": "capture",
+    "name": "intro_done",
+    "seconds": 88.725
+   },
+   {
+    "step": 29,
+    "type": "luau",
+    "name": "",
+    "seconds": 90.437
+   },
+   {
+    "step": 30,
+    "type": "luau",
+    "name": "",
+    "seconds": 92.796
+   },
+   {
+    "step": 31,
+    "type": "luau",
+    "name": "",
+    "seconds": 93.698
+   },
+   {
+    "step": 32,
+    "type": "wait",
+    "name": "",
+    "seconds": 94.168
+   },
+   {
+    "step": 33,
+    "type": "luau",
+    "name": "",
+    "seconds": 96.676
+   },
+   {
+    "step": 34,
+    "type": "capture",
+    "name": "tab_harbor",
+    "seconds": 97.517
+   },
+   {
+    "step": 35,
+    "type": "luau",
+    "name": "",
+    "seconds": 98.919
+   },
+   {
+    "step": 36,
+    "type": "luau",
+    "name": "",
+    "seconds": 99.384
+   },
+   {
+    "step": 37,
+    "type": "wait",
+    "name": "",
+    "seconds": 99.888
+   },
+   {
+    "step": 38,
+    "type": "luau",
+    "name": "",
+    "seconds": 102.393
+   },
+   {
+    "step": 39,
+    "type": "luau",
+    "name": "",
+    "seconds": 102.976
+   },
+   {
+    "step": 40,
+    "type": "capture",
+    "name": "tab_trade",
+    "seconds": 103.422
+   },
+   {
+    "step": 41,
+    "type": "luau",
+    "name": "",
+    "seconds": 105.222
+   },
+   {
+    "step": 42,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 105.693
+   },
+   {
+    "step": 43,
+    "type": "luau",
+    "name": "",
+    "seconds": 107.49
+   },
+   {
+    "step": 44,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 107.948
+   },
+   {
+    "step": 45,
+    "type": "wait",
+    "name": "",
+    "seconds": 109.853
+   },
+   {
+    "step": 46,
+    "type": "luau",
+    "name": "",
+    "seconds": 110.704
+   },
+   {
+    "step": 47,
+    "type": "capture",
+    "name": "qa_click_trade_to_harbor",
+    "seconds": 110.95
+   },
+   {
+    "step": 48,
+    "type": "luau",
+    "name": "",
+    "seconds": 112.79
+   },
+   {
+    "step": 49,
+    "type": "wait",
+    "name": "",
+    "seconds": 113.249
+   },
+   {
+    "step": 50,
+    "type": "luau",
+    "name": "",
+    "seconds": 115.764
+   },
+   {
+    "step": 51,
+    "type": "capture",
+    "name": "tab_route",
+    "seconds": 116.319
+   },
+   {
+    "step": 52,
+    "type": "luau",
+    "name": "",
+    "seconds": 118.296
+   },
+   {
+    "step": 53,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 119.239
+   },
+   {
+    "step": 54,
+    "type": "wait",
+    "name": "",
+    "seconds": 121.201
+   },
+   {
+    "step": 55,
+    "type": "luau",
+    "name": "",
+    "seconds": 122.064
+   },
+   {
+    "step": 56,
+    "type": "capture",
+    "name": "qa_click_route_to_map",
+    "seconds": 122.619
+   },
+   {
+    "step": 57,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 124.638
+   },
+   {
+    "step": 58,
+    "type": "wait",
+    "name": "",
+    "seconds": 127.012
+   },
+   {
+    "step": 59,
+    "type": "luau",
+    "name": "",
+    "seconds": 129.52
+   },
+   {
+    "step": 60,
+    "type": "capture",
+    "name": "tab_map",
+    "seconds": 130.684
+   },
+   {
+    "step": 61,
+    "type": "luau",
+    "name": "",
+    "seconds": 132.94
+   },
+   {
+    "step": 62,
+    "type": "luau",
+    "name": "",
+    "seconds": 133.487
+   },
+   {
+    "step": 63,
+    "type": "wait",
+    "name": "",
+    "seconds": 134.032
+   },
+   {
+    "step": 64,
+    "type": "luau",
+    "name": "",
+    "seconds": 136.541
+   },
+   {
+    "step": 65,
+    "type": "capture",
+    "name": "tab_yard",
+    "seconds": 136.713
+   },
+   {
+    "step": 66,
+    "type": "luau",
+    "name": "",
+    "seconds": 139.025
+   },
+   {
+    "step": 67,
+    "type": "luau",
+    "name": "",
+    "seconds": 140.101
+   },
+   {
+    "step": 68,
+    "type": "wait",
+    "name": "",
+    "seconds": 140.658
+   },
+   {
+    "step": 69,
+    "type": "luau",
+    "name": "",
+    "seconds": 143.172
+   },
+   {
+    "step": 70,
+    "type": "capture",
+    "name": "tab_quest",
+    "seconds": 144.329
+   },
+   {
+    "step": 71,
+    "type": "luau",
+    "name": "",
+    "seconds": 146.041
+   },
+   {
+    "step": 72,
+    "type": "luau",
+    "name": "",
+    "seconds": 149.813
+   },
+   {
+    "step": 73,
+    "type": "wait",
+    "name": "",
+    "seconds": 150.148
+   },
+   {
+    "step": 74,
+    "type": "luau",
+    "name": "",
+    "seconds": 152.655
+   },
+   {
+    "step": 75,
+    "type": "capture",
+    "name": "tab_explore",
+    "seconds": 152.889
+   },
+   {
+    "step": 76,
+    "type": "luau",
+    "name": "",
+    "seconds": 154.116
+   },
+   {
+    "step": 77,
+    "type": "luau",
+    "name": "",
+    "seconds": 154.819
+   },
+   {
+    "step": 78,
+    "type": "wait",
+    "name": "",
+    "seconds": 155.065
+   },
+   {
+    "step": 79,
+    "type": "luau",
+    "name": "",
+    "seconds": 157.576
+   },
+   {
+    "step": 80,
+    "type": "capture",
+    "name": "tab_battle",
+    "seconds": 157.719
+   },
+   {
+    "step": 81,
+    "type": "luau",
+    "name": "",
+    "seconds": 158.919
    }
   ],
   "backend": "studio-window-only",
   "semanticReviewPassed": false
  },
  "assetDemandObservations": [],
+ "visualEvidence": {
+  "framesChecked": 18,
+  "framesWithInvalidSize": 0,
+  "voyageSceneObserved": false,
+  "departureObserved": false,
+  "voyageDiagnostics": [],
+  "graphicalQuality": "REVIEW_CAPTURED_FRAMES"
+ },
  "compositeErrors": {
   "groups": [
    {
-    "signature": "NPC_GROUND_MOVEMENT_EVIDENCE_MISSING",
+    "signature": "FACILITY_ATLAS_INVALID",
     "count": 1,
     "steps": [
-     11
+     81
     ],
     "screenshots": [],
     "screenshotFiles": [],
@@ -250,7 +1734,7 @@
   ],
   "failedSteps": 1,
   "continuedFailures": 0,
-  "remainingSteps": 90,
+  "remainingSteps": 1222,
   "consoleErrors": [],
   "otherErrors": []
  }
