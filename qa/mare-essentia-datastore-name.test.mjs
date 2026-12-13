@@ -3291,6 +3291,8 @@ test('R15 주민 얼굴은 고전 데칼과 입체 원본을 각각 보존하고
   assert.match(face,/decal\.Face\s*=\s*Enum\.NormalId\.Front/);
   assert.match(face,/decal\.Texture\s*=\s*"rbxasset:\/\/textures\/face\.png"/);
   assert.match(face,/decal\.Transparency\s*=\s*0/);
+  assert.match(face,/local captainTexture = head:GetAttribute\("NpcCaptainFaceTexture"\)/);
+  assert.match(face,/decal\.Texture = captainTexture/);
   assert.doesNotMatch(face,/decal:Destroy\(\)/);
   assert.match(face,/child:IsA\("Decal"\) and child.Face == Enum.NormalId.Front/);
   assert.match(face,/child ~= decal and child:IsA\("Decal"\) and child.Face == Enum.NormalId.Front then\s+child.Transparency = 1/);
@@ -3333,7 +3335,7 @@ test('R15 주민 얼굴은 고전 데칼과 입체 원본을 각각 보존하고
     assert.match(step.code,/mode=="native_dynamic" and native and #front==0/);
     assert.match(step.code,/if mode=="classic_decal" then\s+assert\(#front==1/);
     assert.match(step.code,/h:GetAttribute\("MareResidentFaceLayer"\)==true/);
-    assert.match(step.code,/front\[1\]\.ClassName=="Decal" and front\[1\]\.Texture=="rbxasset:\/\/textures\/face\.png"/);
+    assert.match(step.code,/front\[1\]\.ClassName=="Decal" and \(front\[1\]\.Texture=="rbxasset:\/\/textures\/face\.png" or \(h:GetAttribute\("NpcCaptainFaceAsset"\)==true and front\[1\]\.Texture==h:GetAttribute\("NpcCaptainFaceTexture"\)\)\)/);
     assert.doesNotMatch(step.code,/front\[1\]:GetAttribute\("MareResidentFaceLayer"\)/);
   }
   assert.equal(captures.filter(step=>step.code?.includes('VILLAGER_CAPTURE_ANGLE_MISMATCH:')).length,96);
