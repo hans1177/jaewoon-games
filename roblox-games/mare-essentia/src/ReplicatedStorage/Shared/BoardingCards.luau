@@ -1035,6 +1035,70 @@ end
 -- 기존 lo 45장과 이미 중립으로 취급한 설화 18장 모두의 소장·편성 소속.
 -- cardRegionPrefix는 그림/장식 분류를 유지하며 여기와 혼용하지 않는다.
 B.NeutralRoster = table.clone(B.Factions.lost.roster)
+-- Five collection grades by current faction/neutral roster. Roll tables, leader balance,
+-- battle hero/immunity, upgrades and legacy storage do not use these catalogue labels.
+local collectionByRegion = {
+	europe = {
+		Common = { "eu_01", "eu_05", "eu_08", "eu_11", "eu_12", "eu_13", "eu_14", "eu_16", "eu_20", "eu_23", "eu_28", "eu_31", "eu_32", "eu_33", "eu_34", "eu_35", "eu_44", "eu_45", "eu_47" },
+		Uncommon = { "eu_02", "eu_04", "eu_07", "eu_15", "eu_17", "eu_27", "eu_30", "eu_40", "eu_41", "eu_42", "eu_43", "eu_59", "eu_60" },
+		Rare = { "eu_03", "eu_09", "eu_19", "eu_21", "eu_22", "eu_25", "eu_26", "eu_29", "eu_37" },
+		Epic = { "eu_06", "eu_10", "eu_18", "eu_38", "eu_39" },
+		Legendary = { "eu_24", "eu_36" },
+	},
+	east_asia = {
+		Common = { "ea_01", "ea_05", "ea_08", "ea_11", "ea_12", "ea_13", "ea_14", "ea_16", "ea_20", "ea_23", "ea_28", "ea_32", "ea_34", "ea_37", "ea_38", "ea_44", "ea_45" },
+		Uncommon = { "ea_02", "ea_04", "ea_07", "ea_15", "ea_17", "ea_27", "ea_30", "ea_31", "ea_35", "ea_41", "ea_42", "ea_43" },
+		Rare = { "ea_03", "ea_09", "ea_19", "ea_22", "ea_25", "ea_26", "ea_29", "ea_33" },
+		Epic = { "ea_06", "ea_10", "ea_18", "ea_21" },
+		Legendary = { "ea_24", "ea_40" },
+	},
+	new_world = {
+		Common = { "nw_01", "nw_05", "nw_08", "nw_11", "nw_12", "nw_13", "nw_14", "nw_16", "nw_20", "nw_23", "nw_28", "nw_33", "nw_35", "nw_37", "nw_38", "nw_40", "nw_41" },
+		Uncommon = { "nw_02", "nw_04", "nw_07", "nw_15", "nw_17", "nw_27", "nw_30", "nw_31", "nw_32", "nw_36", "nw_39" },
+		Rare = { "nw_03", "nw_09", "nw_19", "nw_22", "nw_25", "nw_26", "nw_29" },
+		Epic = { "nw_06", "nw_10", "nw_18", "nw_21" },
+		Legendary = { "nw_24", "nw_34" },
+	},
+	middle_east = {
+		Common = { "me_01", "me_05", "me_08", "me_11", "me_12", "me_13", "me_14", "me_16", "me_17", "me_20", "me_23", "me_32", "me_34", "me_36", "me_42", "me_43", "me_44" },
+		Uncommon = { "me_02", "me_04", "me_07", "me_15", "me_27", "me_28", "me_30", "me_31", "me_35", "me_41", "me_45" },
+		Rare = { "me_03", "me_09", "me_19", "me_22", "me_25", "me_26", "me_29" },
+		Epic = { "me_06", "me_10", "me_18", "me_21" },
+		Legendary = { "me_24", "me_33" },
+	},
+	southeast_asia = {
+		Common = { "sa_01", "sa_06", "sa_10", "sa_11", "sa_12", "sa_13", "sa_15", "sa_21", "sa_24", "sa_26", "sa_28", "sa_31", "sa_32", "sa_34", "sa_35", "sa_38", "sa_40" },
+		Uncommon = { "sa_03", "sa_04", "sa_05", "sa_07", "sa_14", "sa_18", "sa_25", "sa_30", "sa_36", "sa_39", "sa_41" },
+		Rare = { "sa_02", "sa_08", "sa_17", "sa_20", "sa_23", "sa_29", "sa_33" },
+		Epic = { "sa_09", "sa_16", "sa_19", "sa_27" },
+		Legendary = { "sa_22", "sa_37" },
+	},
+	neutral = {
+		Common = { "af_37", "eu_46", "eu_48", "eu_49", "eu_51", "eu_52", "eu_53", "eu_55", "eu_56", "eu_57", "eu_58", "lo_07", "lo_11", "lo_18", "lo_22", "lo_24", "lo_46", "lo_48", "lo_49", "lo_50", "lo_51", "lo_52", "lo_53", "lo_56", "lo_57", "lo_58", "lo_60", "me_38" },
+		Uncommon = { "ea_36", "eu_50", "eu_54", "lo_05", "lo_08", "lo_09", "lo_12", "lo_13", "lo_25", "lo_26", "lo_27", "lo_28", "lo_29", "lo_30", "lo_47", "lo_59", "me_40" },
+		Rare = { "lo_04", "lo_06", "lo_10", "lo_17", "lo_19", "lo_20", "lo_21", "lo_23", "lo_55", "me_37", "me_39" },
+		Epic = { "lo_02", "lo_03", "lo_14", "lo_15", "lo_16" },
+		Legendary = { "lo_01", "lo_54" },
+	},
+	africa = {
+		Common = { "af_01", "af_05", "af_08", "af_11", "af_12", "af_13", "af_14", "af_16", "af_20", "af_23", "af_28", "af_32", "af_33", "af_35", "af_36", "af_39" },
+		Uncommon = { "af_02", "af_04", "af_07", "af_15", "af_17", "af_27", "af_29", "af_30", "af_31", "af_40", "af_41" },
+		Rare = { "af_03", "af_09", "af_19", "af_21", "af_22", "af_25", "af_26" },
+		Epic = { "af_06", "af_10", "af_18", "af_38" },
+		Legendary = { "af_24", "af_34" },
+	},
+}
+B.CollectionRarityNames = table.freeze({Common="일반", Uncommon="고급", Rare="희귀", Epic="영웅", Legendary="전설"})
+local collectionRarityById = {}
+for _, rows in collectionByRegion do
+	for grade, ids in rows do
+		for _, id in ids do collectionRarityById[id]=grade end
+	end
+end
+function B.collectionRarity(id: string?): string?
+	return if id then collectionRarityById[id] else nil
+end
+
 local neutralIdSet: {[string]: boolean} = {}
 for _, id in B.NeutralRoster do neutralIdSet[id] = true end
 function B.isNeutralCard(id: string?): boolean

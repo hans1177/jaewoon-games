@@ -158,9 +158,9 @@ function A.buildTargets(bc: any, cb: any): { [string]: any }
 end
 
 A.Bands = {
-	{ "all", "전체" }, { "basic", "일반" }, { "high", "고급" }, { "hero", "영웅" }, { "legend", "전설" }, { "leader", "지도자" },
+	{ "all", "전체" }, { "basic", "일반" }, { "high", "고급" }, { "rare", "희귀" }, { "hero", "영웅" }, { "legend", "전설" }, { "leader", "지도자" },
 }
-A.BandNames = { high = "고급", hero = "영웅", legend = "전설", leader = "지도자" }
+A.BandNames = { high = "고급", rare = "희귀", hero = "영웅", legend = "전설", leader = "지도자" }
 A.BandNames.basic = "일반"
 A.RegionNames = { europe = "유럽", east_asia = "동아시아", new_world = "신대륙", middle_east = "중동", southeast_asia = "남·동남아", africa = "아프리카", lost = "미지의 땅", neutral = "중립 이야기", shared = "공통", history = "역사 이야기", campaign = "두 줄 파도", sea_legend = "바다 전설", pacific = "태평양 탐험", scholar_story = "학자의 이야기" }
 A.Prefix = { europe = "eu", east_asia = "ea", new_world = "nw", middle_east = "me", southeast_asia = "sa", africa = "af", lost = "lo" }
@@ -542,13 +542,10 @@ function A.questStatus(view, id, quest)
 	return "locked", nil
 end
 
-function A.grade(d, boss)
-	if boss or d.rarity == "Legendary" then return "legend" end
-	if d.hero or d.rarity == "Epic" then return "hero" end
-	-- CB.isBasicReward includes Common and Uncommon. Do not call starter cards 고급 here.
-	if d.rarity == "Rare" then return "high" end
-	if d.rarity == "Common" or d.rarity == "Uncommon" then return "basic" end
-	return nil
+local CollectionBand = {Common="basic", Uncommon="high", Rare="rare", Epic="hero", Legendary="legend"}
+function A.grade(d, boss, collectionRarity)
+	if boss then return "legend" end
+	return CollectionBand[collectionRarity or d.rarity] or (if d.hero then "hero" else nil)
 end
 
 local function regionFor(id,d,bc,cb,fixed,boss)
@@ -587,7 +584,7 @@ function A.catalog(ctx, view)
 		for id, d in group do
 			if d.knowledge then continue end
 			local fixed, boss = byReward[id], bossByCard[id]
-			local grade = A.grade(d, boss) or (cb.isBasicReward(id) and "basic")
+			local grade = A.grade(d, boss, bc.collectionRarity and bc.collectionRarity(id)) or (cb.isBasicReward(id) and "basic")
 			if not grade or indexes[id] then continue end
 			local count = tonumber(owned[id]) or 0
 			local status, questView
