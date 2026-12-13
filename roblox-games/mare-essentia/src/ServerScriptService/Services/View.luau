@@ -807,6 +807,7 @@ return function(D, S)
 		-- 지식 트리(보고·이해·효과)
 		view.knowledge = S.Knowledge.viewOf(state)
 		view.history = S.History.viewOf(state)
+		view.alternateHistory = S.Econ and S.Econ.alternateHistory and S.Econ.alternateHistory(state) or nil
 		view.exchange = S.Stock.viewOf(state)
 		view.portBuildings = S.Build.viewOf(state)
 		view.pace = S.Pace.viewOf(state)
