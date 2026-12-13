@@ -1,0 +1,5228 @@
+{
+  "runId": "49088036611",
+  "kind": "studio",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json",
+  "scriptPath": null,
+  "scriptSha256": null,
+  "portBatch": null,
+  "sourceRevision": "47eff96411965f9ff1f732bbf0992ee321ee1bf9",
+  "result": "FAIL",
+  "captureArtifact": {
+    "name": "studio-frames-49088036611",
+    "retentionDays": 1,
+    "runId": "49088036611"
+  },
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "94b35a4c2dbdba93c2681b4fb26383b7e150a51a",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "summary": {
+    "plannedSteps": 410,
+    "completedSteps": 408,
+    "plannedClicks": 0,
+    "successfulClicks": 0,
+    "skippedOptionalClicks": 0,
+    "plannedFrames": 96,
+    "capturedFrames": 96,
+    "abortedEarly": true
+  },
+  "errors": [
+    "step407:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] HairOverlap=0 hoodMissing=0 visibleGarmentParts=2766 visibleAccessories=99 falseReady=0 overlap=0 whiteBoot=0 missing=84 falseReadyProfiles=[] hairFailures=[] | text"
+  ],
+  "compositeErrors": {
+    "groups": [
+      {
+        "signature": "VILLAGER_RUNTIME_NOT_READY",
+        "count": 1,
+        "steps": [
+          407
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
+    "continuedFailures": 0,
+    "remainingSteps": 2,
+    "consoleErrors": [
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "AssistantCommand:91: VILLAGER_RUNTIME_NOT_READY:VILLAGER_OUTFIT_RUNTIME_AUDIT checked=89 ready=5 baseBody=89 hairReady=84/84 hoodCovered=5 hoodHairOverlap=0 hoodMissing=0 visibleGarmentParts=2766 visibleAccessories=99 falseReady=0 overlap=0 whiteBoot=0 missing=84 falseReadyProfiles=[] hairFailures=[]"
+      }
+    ],
+    "otherErrors": []
+  },
+  "directiveCoverage": {
+    "sourceRevision": "47eff96411965f9ff1f732bbf0992ee321ee1bf9",
+    "exactScript": false,
+    "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
+    "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
+    "requirements": [
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "documentBlob": "a4791e197b76422156ca4a1509d2dde03e19ce3a",
+        "requirement": "게임 시작 상태",
+        "marker": "INTRO_RUNTIME_STATE_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
+        "documentBlob": "91921458a00f06052e9acfbdb4923fd34799ede6",
+        "requirement": "시설 메뉴 실제 전환",
+        "marker": "QA_REAL_TAB_CLICK_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
+        "documentBlob": "0cb122abb457596cf4bfc47e2799f64ac88ec6c3",
+        "requirement": "승인 아이콘 시트 및 투명 원화",
+        "marker": "DOCK_ICON_ATLAS_GLOW_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
+        "documentBlob": "91921458a00f06052e9acfbdb4923fd34799ede6",
+        "requirement": "메뉴 도크와 탭 도달성",
+        "marker": "UI_MOBILE_BOTTOM_DOCK_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "documentBlob": "a4791e197b76422156ca4a1509d2dde03e19ce3a",
+        "requirement": "교역 본문 표시 및 조건부 버튼 검사",
+        "marker": "TRADE_TAB_PRICES_AND_ACTIONS_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "documentBlob": "a4791e197b76422156ca4a1509d2dde03e19ce3a",
+        "requirement": "선박 비교 막대 표시",
+        "marker": "SHIP_INLINE_COMPARISON_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
+        "documentBlob": "b8918227e61f2844872d4353e71cc67adfc18257",
+        "requirement": "덱 상태와 창 표시",
+        "marker": "CARD_DECK_RUNTIME_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
+        "documentBlob": "b8918227e61f2844872d4353e71cc67adfc18257",
+        "requirement": "실전 보드 및 손패 표시",
+        "marker": "CARD_BOARD_RUNTIME_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/VILLAGE_LAYOUT_SPEC.md",
+        "documentBlob": "85b4341db77d9e54fdcf0610a45e1cb88361d840",
+        "requirement": "주민 동선 검사 결과 및 절벽 실물 수",
+        "marker": "NPC_ROUTE_AUDIT_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/README.md",
+        "documentBlob": "81c86c42b6de84c85e2ea4ffb57261b7fc49ec2c",
+        "requirement": "걷기 관절 및 전진 방향",
+        "marker": "MOTION_WALK_CONTRALATERAL_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/README.md",
+        "documentBlob": "81c86c42b6de84c85e2ea4ffb57261b7fc49ec2c",
+        "requirement": "달리기 관절 방향",
+        "marker": "MOTION_RUN_CONTRALATERAL_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "documentBlob": "a4791e197b76422156ca4a1509d2dde03e19ce3a",
+        "requirement": "함대전 장면과 조작 화면 생성",
+        "marker": "NAVAL_BATTLE_RUNTIME_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
+        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
+        "requirement": "지상 전투 버튼 화면 경계",
+        "marker": "FIELD_EXT_TOUCH_LAYOUT_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
+        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
+        "requirement": "지상 전투 버튼 좌표 검증",
+        "marker": "FIELD_EXT_POINTER_HITBOX_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
+        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
+        "requirement": "지상 조사 프롬프트 조건부 검사",
+        "marker": "FIELD_SURVEY_RUNTIME_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      }
+    ],
+    "inventory": [
+      {
+        "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/RULES.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/CARD_ART_PROMPTS.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/CARD_SIZE_UI_GUIDE.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/CARD_BATTLE_HANDOFF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/screens.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/effects.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/PORTRAITS.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/EVENT_SCENES.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ENCYCLOPEDIA_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/HAGGLE_MINIGAME_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/BOSS_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/VILLAGE_LAYOUT_SPEC.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/PORT_VILLAGE_PROMPTS.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ports/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/BUILDINGS_BY_REGION.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/AUTO_PLACEMENT.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/assets/auto_fill_board.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/OUTFIT_SPEC.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/README.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/jobs.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/discoveries/ANIMAL_RIG_MOTION.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/discoveries/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/discoveries/MISSING.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ships/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ships/grades.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/battle_backdrops/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/NAVAL_QUEST_EXPANSION_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_text.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/factions.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/STORY_CAUSALITY.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/STORY_QUEST_SYSTEM.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/battle_backdrops/quests.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/CODE_MAP.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      }
+    ],
+    "unmapped": [
+      "마을 건물 간격과 전 구획 실측",
+      "주민 복장·헤어·직업별 전체 모션",
+      "선박 부위·등급별 손상·재질",
+      "보스 단계·기술·재도전",
+      "퀘스트 인과관계 전체",
+      "실제 모바일 기기 및 저장 재접속",
+      "항구별·문화권별·선박별 개별 지시서",
+      "외형 품질 및 수정 전후 동일 카메라"
+    ],
+    "observed": 0,
+    "total": 15
+  },
+  "audits": {
+    "models": "NOT_RUN",
+    "registered": "NOT_RUN",
+    "features": "NOT_RUN",
+    "registry": "NOT_RUN"
+  },
+  "steps": [
+    {
+      "step": 0,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 1,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 2,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 3,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 4,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 5,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "capture",
+      "name": "vil_1_0",
+      "status": "PASS",
+      "screenshots": [
+        "vil_1_0-0.jpg"
+      ]
+    },
+    {
+      "step": 8,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 11,
+      "type": "capture",
+      "name": "vil_1_1",
+      "status": "PASS",
+      "screenshots": [
+        "vil_1_1-0.jpg"
+      ]
+    },
+    {
+      "step": 12,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "capture",
+      "name": "vil_1_decal_off",
+      "status": "PASS",
+      "screenshots": [
+        "vil_1_decal_off-0.jpg"
+      ]
+    },
+    {
+      "step": 16,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "capture",
+      "name": "vil_1_hair_only",
+      "status": "PASS",
+      "screenshots": [
+        "vil_1_hair_only-0.jpg"
+      ]
+    },
+    {
+      "step": 21,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "capture",
+      "name": "vil_1_head_only",
+      "status": "PASS",
+      "screenshots": [
+        "vil_1_head_only-0.jpg"
+      ]
+    },
+    {
+      "step": 26,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "capture",
+      "name": "vil_1_2",
+      "status": "PASS",
+      "screenshots": [
+        "vil_1_2-0.jpg"
+      ]
+    },
+    {
+      "step": 31,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 33,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "capture",
+      "name": "vil_1_back",
+      "status": "PASS",
+      "screenshots": [
+        "vil_1_back-0.jpg"
+      ]
+    },
+    {
+      "step": 35,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 36,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 37,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 38,
+      "type": "capture",
+      "name": "vil_1_yaw_30",
+      "status": "PASS",
+      "screenshots": [
+        "vil_1_yaw_30-0.jpg"
+      ]
+    },
+    {
+      "step": 39,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 40,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 41,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 42,
+      "type": "capture",
+      "name": "vil_1_yaw_60",
+      "status": "PASS",
+      "screenshots": [
+        "vil_1_yaw_60-0.jpg"
+      ]
+    },
+    {
+      "step": 43,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 44,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 45,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 46,
+      "type": "capture",
+      "name": "vil_1_yaw_120",
+      "status": "PASS",
+      "screenshots": [
+        "vil_1_yaw_120-0.jpg"
+      ]
+    },
+    {
+      "step": 47,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 48,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 49,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 50,
+      "type": "capture",
+      "name": "vil_1_yaw_150",
+      "status": "PASS",
+      "screenshots": [
+        "vil_1_yaw_150-0.jpg"
+      ]
+    },
+    {
+      "step": 51,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 52,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 53,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 54,
+      "type": "capture",
+      "name": "vil_1_yaw_210",
+      "status": "PASS",
+      "screenshots": [
+        "vil_1_yaw_210-0.jpg"
+      ]
+    },
+    {
+      "step": 55,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 56,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 57,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 58,
+      "type": "capture",
+      "name": "vil_1_yaw_240",
+      "status": "PASS",
+      "screenshots": [
+        "vil_1_yaw_240-0.jpg"
+      ]
+    },
+    {
+      "step": 59,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 60,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 61,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 62,
+      "type": "capture",
+      "name": "vil_1_yaw_270",
+      "status": "PASS",
+      "screenshots": [
+        "vil_1_yaw_270-0.jpg"
+      ]
+    },
+    {
+      "step": 63,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 64,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 65,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 66,
+      "type": "capture",
+      "name": "vil_1_yaw_300",
+      "status": "PASS",
+      "screenshots": [
+        "vil_1_yaw_300-0.jpg"
+      ]
+    },
+    {
+      "step": 67,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 68,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 69,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 70,
+      "type": "capture",
+      "name": "vil_1_yaw_330",
+      "status": "PASS",
+      "screenshots": [
+        "vil_1_yaw_330-0.jpg"
+      ]
+    },
+    {
+      "step": 71,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 72,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 73,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 74,
+      "type": "capture",
+      "name": "vil_2_0",
+      "status": "PASS",
+      "screenshots": [
+        "vil_2_0-0.jpg"
+      ]
+    },
+    {
+      "step": 75,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 76,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 77,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 78,
+      "type": "capture",
+      "name": "vil_2_1",
+      "status": "PASS",
+      "screenshots": [
+        "vil_2_1-0.jpg"
+      ]
+    },
+    {
+      "step": 79,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 80,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 81,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 82,
+      "type": "capture",
+      "name": "vil_2_decal_off",
+      "status": "PASS",
+      "screenshots": [
+        "vil_2_decal_off-0.jpg"
+      ]
+    },
+    {
+      "step": 83,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 84,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 85,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 86,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 87,
+      "type": "capture",
+      "name": "vil_2_hair_only",
+      "status": "PASS",
+      "screenshots": [
+        "vil_2_hair_only-0.jpg"
+      ]
+    },
+    {
+      "step": 88,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 89,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 90,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 91,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 92,
+      "type": "capture",
+      "name": "vil_2_head_only",
+      "status": "PASS",
+      "screenshots": [
+        "vil_2_head_only-0.jpg"
+      ]
+    },
+    {
+      "step": 93,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 94,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 95,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 96,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 97,
+      "type": "capture",
+      "name": "vil_2_2",
+      "status": "PASS",
+      "screenshots": [
+        "vil_2_2-0.jpg"
+      ]
+    },
+    {
+      "step": 98,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 99,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 100,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 101,
+      "type": "capture",
+      "name": "vil_2_back",
+      "status": "PASS",
+      "screenshots": [
+        "vil_2_back-0.jpg"
+      ]
+    },
+    {
+      "step": 102,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 103,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 104,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 105,
+      "type": "capture",
+      "name": "vil_2_yaw_30",
+      "status": "PASS",
+      "screenshots": [
+        "vil_2_yaw_30-0.jpg"
+      ]
+    },
+    {
+      "step": 106,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 107,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 108,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 109,
+      "type": "capture",
+      "name": "vil_2_yaw_60",
+      "status": "PASS",
+      "screenshots": [
+        "vil_2_yaw_60-0.jpg"
+      ]
+    },
+    {
+      "step": 110,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 111,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 112,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 113,
+      "type": "capture",
+      "name": "vil_2_yaw_120",
+      "status": "PASS",
+      "screenshots": [
+        "vil_2_yaw_120-0.jpg"
+      ]
+    },
+    {
+      "step": 114,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 115,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 116,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 117,
+      "type": "capture",
+      "name": "vil_2_yaw_150",
+      "status": "PASS",
+      "screenshots": [
+        "vil_2_yaw_150-0.jpg"
+      ]
+    },
+    {
+      "step": 118,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 119,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 120,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 121,
+      "type": "capture",
+      "name": "vil_2_yaw_210",
+      "status": "PASS",
+      "screenshots": [
+        "vil_2_yaw_210-0.jpg"
+      ]
+    },
+    {
+      "step": 122,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 123,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 124,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 125,
+      "type": "capture",
+      "name": "vil_2_yaw_240",
+      "status": "PASS",
+      "screenshots": [
+        "vil_2_yaw_240-0.jpg"
+      ]
+    },
+    {
+      "step": 126,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 127,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 128,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 129,
+      "type": "capture",
+      "name": "vil_2_yaw_270",
+      "status": "PASS",
+      "screenshots": [
+        "vil_2_yaw_270-0.jpg"
+      ]
+    },
+    {
+      "step": 130,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 131,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 132,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 133,
+      "type": "capture",
+      "name": "vil_2_yaw_300",
+      "status": "PASS",
+      "screenshots": [
+        "vil_2_yaw_300-0.jpg"
+      ]
+    },
+    {
+      "step": 134,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 135,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 136,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 137,
+      "type": "capture",
+      "name": "vil_2_yaw_330",
+      "status": "PASS",
+      "screenshots": [
+        "vil_2_yaw_330-0.jpg"
+      ]
+    },
+    {
+      "step": 138,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 139,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 140,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 141,
+      "type": "capture",
+      "name": "vil_3_0",
+      "status": "PASS",
+      "screenshots": [
+        "vil_3_0-0.jpg"
+      ]
+    },
+    {
+      "step": 142,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 143,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 144,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 145,
+      "type": "capture",
+      "name": "vil_3_1",
+      "status": "PASS",
+      "screenshots": [
+        "vil_3_1-0.jpg"
+      ]
+    },
+    {
+      "step": 146,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 147,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 148,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 149,
+      "type": "capture",
+      "name": "vil_3_decal_off",
+      "status": "PASS",
+      "screenshots": [
+        "vil_3_decal_off-0.jpg"
+      ]
+    },
+    {
+      "step": 150,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 151,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 152,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 153,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 154,
+      "type": "capture",
+      "name": "vil_3_hair_only",
+      "status": "PASS",
+      "screenshots": [
+        "vil_3_hair_only-0.jpg"
+      ]
+    },
+    {
+      "step": 155,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 156,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 157,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 158,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 159,
+      "type": "capture",
+      "name": "vil_3_head_only",
+      "status": "PASS",
+      "screenshots": [
+        "vil_3_head_only-0.jpg"
+      ]
+    },
+    {
+      "step": 160,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 161,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 162,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 163,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 164,
+      "type": "capture",
+      "name": "vil_3_2",
+      "status": "PASS",
+      "screenshots": [
+        "vil_3_2-0.jpg"
+      ]
+    },
+    {
+      "step": 165,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 166,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 167,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 168,
+      "type": "capture",
+      "name": "vil_3_back",
+      "status": "PASS",
+      "screenshots": [
+        "vil_3_back-0.jpg"
+      ]
+    },
+    {
+      "step": 169,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 170,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 171,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 172,
+      "type": "capture",
+      "name": "vil_3_yaw_30",
+      "status": "PASS",
+      "screenshots": [
+        "vil_3_yaw_30-0.jpg"
+      ]
+    },
+    {
+      "step": 173,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 174,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 175,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 176,
+      "type": "capture",
+      "name": "vil_3_yaw_60",
+      "status": "PASS",
+      "screenshots": [
+        "vil_3_yaw_60-0.jpg"
+      ]
+    },
+    {
+      "step": 177,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 178,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 179,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 180,
+      "type": "capture",
+      "name": "vil_3_yaw_120",
+      "status": "PASS",
+      "screenshots": [
+        "vil_3_yaw_120-0.jpg"
+      ]
+    },
+    {
+      "step": 181,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 182,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 183,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 184,
+      "type": "capture",
+      "name": "vil_3_yaw_150",
+      "status": "PASS",
+      "screenshots": [
+        "vil_3_yaw_150-0.jpg"
+      ]
+    },
+    {
+      "step": 185,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 186,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 187,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 188,
+      "type": "capture",
+      "name": "vil_3_yaw_210",
+      "status": "PASS",
+      "screenshots": [
+        "vil_3_yaw_210-0.jpg"
+      ]
+    },
+    {
+      "step": 189,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 190,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 191,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 192,
+      "type": "capture",
+      "name": "vil_3_yaw_240",
+      "status": "PASS",
+      "screenshots": [
+        "vil_3_yaw_240-0.jpg"
+      ]
+    },
+    {
+      "step": 193,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 194,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 195,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 196,
+      "type": "capture",
+      "name": "vil_3_yaw_270",
+      "status": "PASS",
+      "screenshots": [
+        "vil_3_yaw_270-0.jpg"
+      ]
+    },
+    {
+      "step": 197,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 198,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 199,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 200,
+      "type": "capture",
+      "name": "vil_3_yaw_300",
+      "status": "PASS",
+      "screenshots": [
+        "vil_3_yaw_300-0.jpg"
+      ]
+    },
+    {
+      "step": 201,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 202,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 203,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 204,
+      "type": "capture",
+      "name": "vil_3_yaw_330",
+      "status": "PASS",
+      "screenshots": [
+        "vil_3_yaw_330-0.jpg"
+      ]
+    },
+    {
+      "step": 205,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 206,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 207,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 208,
+      "type": "capture",
+      "name": "vil_4_0",
+      "status": "PASS",
+      "screenshots": [
+        "vil_4_0-0.jpg"
+      ]
+    },
+    {
+      "step": 209,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 210,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 211,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 212,
+      "type": "capture",
+      "name": "vil_4_1",
+      "status": "PASS",
+      "screenshots": [
+        "vil_4_1-0.jpg"
+      ]
+    },
+    {
+      "step": 213,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 214,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 215,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 216,
+      "type": "capture",
+      "name": "vil_4_decal_off",
+      "status": "PASS",
+      "screenshots": [
+        "vil_4_decal_off-0.jpg"
+      ]
+    },
+    {
+      "step": 217,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 218,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 219,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 220,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 221,
+      "type": "capture",
+      "name": "vil_4_hair_only",
+      "status": "PASS",
+      "screenshots": [
+        "vil_4_hair_only-0.jpg"
+      ]
+    },
+    {
+      "step": 222,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 223,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 224,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 225,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 226,
+      "type": "capture",
+      "name": "vil_4_head_only",
+      "status": "PASS",
+      "screenshots": [
+        "vil_4_head_only-0.jpg"
+      ]
+    },
+    {
+      "step": 227,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 228,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 229,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 230,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 231,
+      "type": "capture",
+      "name": "vil_4_2",
+      "status": "PASS",
+      "screenshots": [
+        "vil_4_2-0.jpg"
+      ]
+    },
+    {
+      "step": 232,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 233,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 234,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 235,
+      "type": "capture",
+      "name": "vil_4_back",
+      "status": "PASS",
+      "screenshots": [
+        "vil_4_back-0.jpg"
+      ]
+    },
+    {
+      "step": 236,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 237,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 238,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 239,
+      "type": "capture",
+      "name": "vil_4_yaw_30",
+      "status": "PASS",
+      "screenshots": [
+        "vil_4_yaw_30-0.jpg"
+      ]
+    },
+    {
+      "step": 240,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 241,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 242,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 243,
+      "type": "capture",
+      "name": "vil_4_yaw_60",
+      "status": "PASS",
+      "screenshots": [
+        "vil_4_yaw_60-0.jpg"
+      ]
+    },
+    {
+      "step": 244,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 245,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 246,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 247,
+      "type": "capture",
+      "name": "vil_4_yaw_120",
+      "status": "PASS",
+      "screenshots": [
+        "vil_4_yaw_120-0.jpg"
+      ]
+    },
+    {
+      "step": 248,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 249,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 250,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 251,
+      "type": "capture",
+      "name": "vil_4_yaw_150",
+      "status": "PASS",
+      "screenshots": [
+        "vil_4_yaw_150-0.jpg"
+      ]
+    },
+    {
+      "step": 252,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 253,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 254,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 255,
+      "type": "capture",
+      "name": "vil_4_yaw_210",
+      "status": "PASS",
+      "screenshots": [
+        "vil_4_yaw_210-0.jpg"
+      ]
+    },
+    {
+      "step": 256,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 257,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 258,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 259,
+      "type": "capture",
+      "name": "vil_4_yaw_240",
+      "status": "PASS",
+      "screenshots": [
+        "vil_4_yaw_240-0.jpg"
+      ]
+    },
+    {
+      "step": 260,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 261,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 262,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 263,
+      "type": "capture",
+      "name": "vil_4_yaw_270",
+      "status": "PASS",
+      "screenshots": [
+        "vil_4_yaw_270-0.jpg"
+      ]
+    },
+    {
+      "step": 264,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 265,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 266,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 267,
+      "type": "capture",
+      "name": "vil_4_yaw_300",
+      "status": "PASS",
+      "screenshots": [
+        "vil_4_yaw_300-0.jpg"
+      ]
+    },
+    {
+      "step": 268,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 269,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 270,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 271,
+      "type": "capture",
+      "name": "vil_4_yaw_330",
+      "status": "PASS",
+      "screenshots": [
+        "vil_4_yaw_330-0.jpg"
+      ]
+    },
+    {
+      "step": 272,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 273,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 274,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 275,
+      "type": "capture",
+      "name": "vil_5_0",
+      "status": "PASS",
+      "screenshots": [
+        "vil_5_0-0.jpg"
+      ]
+    },
+    {
+      "step": 276,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 277,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 278,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 279,
+      "type": "capture",
+      "name": "vil_5_1",
+      "status": "PASS",
+      "screenshots": [
+        "vil_5_1-0.jpg"
+      ]
+    },
+    {
+      "step": 280,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 281,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 282,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 283,
+      "type": "capture",
+      "name": "vil_5_decal_off",
+      "status": "PASS",
+      "screenshots": [
+        "vil_5_decal_off-0.jpg"
+      ]
+    },
+    {
+      "step": 284,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 285,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 286,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 287,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 288,
+      "type": "capture",
+      "name": "vil_5_hair_only",
+      "status": "PASS",
+      "screenshots": [
+        "vil_5_hair_only-0.jpg"
+      ]
+    },
+    {
+      "step": 289,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 290,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 291,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 292,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 293,
+      "type": "capture",
+      "name": "vil_5_head_only",
+      "status": "PASS",
+      "screenshots": [
+        "vil_5_head_only-0.jpg"
+      ]
+    },
+    {
+      "step": 294,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 295,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 296,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 297,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 298,
+      "type": "capture",
+      "name": "vil_5_2",
+      "status": "PASS",
+      "screenshots": [
+        "vil_5_2-0.jpg"
+      ]
+    },
+    {
+      "step": 299,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 300,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 301,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 302,
+      "type": "capture",
+      "name": "vil_5_back",
+      "status": "PASS",
+      "screenshots": [
+        "vil_5_back-0.jpg"
+      ]
+    },
+    {
+      "step": 303,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 304,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 305,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 306,
+      "type": "capture",
+      "name": "vil_5_yaw_30",
+      "status": "PASS",
+      "screenshots": [
+        "vil_5_yaw_30-0.jpg"
+      ]
+    },
+    {
+      "step": 307,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 308,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 309,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 310,
+      "type": "capture",
+      "name": "vil_5_yaw_60",
+      "status": "PASS",
+      "screenshots": [
+        "vil_5_yaw_60-0.jpg"
+      ]
+    },
+    {
+      "step": 311,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 312,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 313,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 314,
+      "type": "capture",
+      "name": "vil_5_yaw_120",
+      "status": "PASS",
+      "screenshots": [
+        "vil_5_yaw_120-0.jpg"
+      ]
+    },
+    {
+      "step": 315,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 316,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 317,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 318,
+      "type": "capture",
+      "name": "vil_5_yaw_150",
+      "status": "PASS",
+      "screenshots": [
+        "vil_5_yaw_150-0.jpg"
+      ]
+    },
+    {
+      "step": 319,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 320,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 321,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 322,
+      "type": "capture",
+      "name": "vil_5_yaw_210",
+      "status": "PASS",
+      "screenshots": [
+        "vil_5_yaw_210-0.jpg"
+      ]
+    },
+    {
+      "step": 323,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 324,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 325,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 326,
+      "type": "capture",
+      "name": "vil_5_yaw_240",
+      "status": "PASS",
+      "screenshots": [
+        "vil_5_yaw_240-0.jpg"
+      ]
+    },
+    {
+      "step": 327,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 328,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 329,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 330,
+      "type": "capture",
+      "name": "vil_5_yaw_270",
+      "status": "PASS",
+      "screenshots": [
+        "vil_5_yaw_270-0.jpg"
+      ]
+    },
+    {
+      "step": 331,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 332,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 333,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 334,
+      "type": "capture",
+      "name": "vil_5_yaw_300",
+      "status": "PASS",
+      "screenshots": [
+        "vil_5_yaw_300-0.jpg"
+      ]
+    },
+    {
+      "step": 335,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 336,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 337,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 338,
+      "type": "capture",
+      "name": "vil_5_yaw_330",
+      "status": "PASS",
+      "screenshots": [
+        "vil_5_yaw_330-0.jpg"
+      ]
+    },
+    {
+      "step": 339,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 340,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 341,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 342,
+      "type": "capture",
+      "name": "vil_6_0",
+      "status": "PASS",
+      "screenshots": [
+        "vil_6_0-0.jpg"
+      ]
+    },
+    {
+      "step": 343,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 344,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 345,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 346,
+      "type": "capture",
+      "name": "vil_6_1",
+      "status": "PASS",
+      "screenshots": [
+        "vil_6_1-0.jpg"
+      ]
+    },
+    {
+      "step": 347,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 348,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 349,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 350,
+      "type": "capture",
+      "name": "vil_6_decal_off",
+      "status": "PASS",
+      "screenshots": [
+        "vil_6_decal_off-0.jpg"
+      ]
+    },
+    {
+      "step": 351,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 352,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 353,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 354,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 355,
+      "type": "capture",
+      "name": "vil_6_hair_only",
+      "status": "PASS",
+      "screenshots": [
+        "vil_6_hair_only-0.jpg"
+      ]
+    },
+    {
+      "step": 356,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 357,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 358,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 359,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 360,
+      "type": "capture",
+      "name": "vil_6_head_only",
+      "status": "PASS",
+      "screenshots": [
+        "vil_6_head_only-0.jpg"
+      ]
+    },
+    {
+      "step": 361,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 362,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 363,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 364,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 365,
+      "type": "capture",
+      "name": "vil_6_2",
+      "status": "PASS",
+      "screenshots": [
+        "vil_6_2-0.jpg"
+      ]
+    },
+    {
+      "step": 366,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 367,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 368,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 369,
+      "type": "capture",
+      "name": "vil_6_back",
+      "status": "PASS",
+      "screenshots": [
+        "vil_6_back-0.jpg"
+      ]
+    },
+    {
+      "step": 370,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 371,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 372,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 373,
+      "type": "capture",
+      "name": "vil_6_yaw_30",
+      "status": "PASS",
+      "screenshots": [
+        "vil_6_yaw_30-0.jpg"
+      ]
+    },
+    {
+      "step": 374,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 375,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 376,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 377,
+      "type": "capture",
+      "name": "vil_6_yaw_60",
+      "status": "PASS",
+      "screenshots": [
+        "vil_6_yaw_60-0.jpg"
+      ]
+    },
+    {
+      "step": 378,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 379,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 380,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 381,
+      "type": "capture",
+      "name": "vil_6_yaw_120",
+      "status": "PASS",
+      "screenshots": [
+        "vil_6_yaw_120-0.jpg"
+      ]
+    },
+    {
+      "step": 382,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 383,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 384,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 385,
+      "type": "capture",
+      "name": "vil_6_yaw_150",
+      "status": "PASS",
+      "screenshots": [
+        "vil_6_yaw_150-0.jpg"
+      ]
+    },
+    {
+      "step": 386,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 387,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 388,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 389,
+      "type": "capture",
+      "name": "vil_6_yaw_210",
+      "status": "PASS",
+      "screenshots": [
+        "vil_6_yaw_210-0.jpg"
+      ]
+    },
+    {
+      "step": 390,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 391,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 392,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 393,
+      "type": "capture",
+      "name": "vil_6_yaw_240",
+      "status": "PASS",
+      "screenshots": [
+        "vil_6_yaw_240-0.jpg"
+      ]
+    },
+    {
+      "step": 394,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 395,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 396,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 397,
+      "type": "capture",
+      "name": "vil_6_yaw_270",
+      "status": "PASS",
+      "screenshots": [
+        "vil_6_yaw_270-0.jpg"
+      ]
+    },
+    {
+      "step": 398,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 399,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 400,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 401,
+      "type": "capture",
+      "name": "vil_6_yaw_300",
+      "status": "PASS",
+      "screenshots": [
+        "vil_6_yaw_300-0.jpg"
+      ]
+    },
+    {
+      "step": 402,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 403,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 404,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 405,
+      "type": "capture",
+      "name": "vil_6_yaw_330",
+      "status": "PASS",
+      "screenshots": [
+        "vil_6_yaw_330-0.jpg"
+      ]
+    },
+    {
+      "step": 406,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 407,
+      "type": "luau",
+      "name": "",
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
+    },
+    {
+      "step": 408,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 409,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    }
+  ],
+  "screenshotComparison": [
+    {
+      "name": "vil_1_0-0.jpg",
+      "sha256": "36a5e8070d82b0c688e8e8691c2a46816c14df35d110301e93ed81de3bf10ba3",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 490,
+      "baseline": {
+        "runId": "49086074153",
+        "name": "vil_1_0-0.jpg",
+        "sha256": "645873ab08f9c20996e54baca0d36b5cf40b7e1d3ef2a214f95d8e8ce6f2c587",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49086074153"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_1_1-0.jpg",
+      "sha256": "20882e61433d2f53f9a07f62d784b5473f51acf91a2abfdcfeba8bacb51468b5",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_1_2-0.jpg",
+      "sha256": "41339bffbf5fbf86929513644227a84f81216444e6336d157f83be34860af006",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_1_back-0.jpg",
+      "sha256": "f7e87b36b9417c90d90c86db10f0d6a797f52586e12c5338e739177ddb2277a4",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_1_decal_off-0.jpg",
+      "sha256": "80284785d5df5f883207ec3f5be66f6645e98ba321346685cce7462298934078",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_1_hair_only-0.jpg",
+      "sha256": "164c63651b234c90e642476649740d3c9853095ab1f628d2bd31b2706b2cebae",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_1_head_only-0.jpg",
+      "sha256": "4d55efcffb281c4fad39fdb2550d4e467ddc53aa17844fadab69598acefe8ab8",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_1_yaw_120-0.jpg",
+      "sha256": "0682106bc9055f49031dacb32c0d05f347d08058df38908856593bf3fb065c92",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_1_yaw_150-0.jpg",
+      "sha256": "3b3ce97f6355ee2fac1dd5514b76355f004ff2aecb6461989dd3096708952ed8",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_1_yaw_210-0.jpg",
+      "sha256": "5ff5346f18b1531bd2f77a84eb6199b9e0b189f67947270e8cdb7da246a005f3",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_1_yaw_240-0.jpg",
+      "sha256": "bc880384ff0be48fb351fc5cc1e8ec64589a7014a7e497ead3ea11d682e35991",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_1_yaw_270-0.jpg",
+      "sha256": "6ca05e45f47ccf1236b0e57a1a2ba5c7ff6a808f18380497877b1fa25c73c9c5",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_1_yaw_30-0.jpg",
+      "sha256": "9025ddfa156f3f5ca39162f97b8eef16fdd3f914e691909855afbf8ffaa4999f",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_1_yaw_300-0.jpg",
+      "sha256": "3a08a73c4ed867957371f90864d6a7c3e6438718ae1464046120a92d40b08671",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_1_yaw_330-0.jpg",
+      "sha256": "ce4cd6ace0d2a6402dc0fdb083ed72e829c8c3bb31be680eff75a9c2571d6f60",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_1_yaw_60-0.jpg",
+      "sha256": "8dea428faa67fe7a81bb67507bc653399222f92d10a221ce825403aee7273e3e",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_2_0-0.jpg",
+      "sha256": "f9524b5107d3e32d19aad79f41de5409457eeac67ae409b90111a465d2518297",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_2_1-0.jpg",
+      "sha256": "6ca7a5bc75b812213d594bac33f36d50740c414364c2e43f164311b9d5cf7118",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_2_2-0.jpg",
+      "sha256": "daa18e6f76b19272f293f8e3aa42f42f95b144668f73f81dfc1f1de9b4d85dbc",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_2_back-0.jpg",
+      "sha256": "8aa87fc90f24540cd628a8fda0776e5b010a8b0ca6a17b16fae19e8d9a1c1f1f",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_2_decal_off-0.jpg",
+      "sha256": "7d81f32f1202837862f315359eaa18cfab6aa627c22cbc2518b71af323bc197d",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_2_hair_only-0.jpg",
+      "sha256": "5b76e156d2ac82bb3000832106a0feef6e42146f901ce375a26332b2758c225f",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_2_head_only-0.jpg",
+      "sha256": "dda7dcf91296a611e90fca9ed84f0dd1c3a4367bc2edd6fb92780dc92e59f45e",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_2_yaw_120-0.jpg",
+      "sha256": "f497d9e920061a0726f3f14ab0cdea53ab501a3bfc046c90a4f42cd11bb52159",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_2_yaw_150-0.jpg",
+      "sha256": "fe1b5634b478dc7c084b48f86346f015091df383ebd82ca61887b1bade0a1379",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_2_yaw_210-0.jpg",
+      "sha256": "d1cde2fdb5892ca7b6adee1baaa7214e8d6a17b40dc80e25525106e8eb1a7007",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_2_yaw_240-0.jpg",
+      "sha256": "566197237ec172e3ad57c415ef1da82c189a45f3211e9fd0fb096e146272659a",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_2_yaw_270-0.jpg",
+      "sha256": "23b44cbf502066cd4042c3b3431c5ed333cec7a221d3e37eae46149d8bd117ab",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_2_yaw_30-0.jpg",
+      "sha256": "b25e91a20f1ff83a6e6bb09c9306c7ec42aa22252c44ab221c6ee3b13303a4aa",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_2_yaw_300-0.jpg",
+      "sha256": "09346d5d3fc1497c469dd435dee03043d99292564bacd18f88f9b64c365628e1",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_2_yaw_330-0.jpg",
+      "sha256": "435181caf1a036aba2302eceb92fd98e77e79ef75e9a60fd7f869cafe39717db",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_2_yaw_60-0.jpg",
+      "sha256": "767e4af6a4a2bd55f2bb7ff289da108775739021d7247e58eddeae44266e3d7f",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_3_0-0.jpg",
+      "sha256": "846fdbd386533af385feeec645ec4cdb87841c19d58a7273314a0e2d4ec42884",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_3_1-0.jpg",
+      "sha256": "c66759f259d273967481a8e584610fab194fca33b6f6ed311d7826403fa275ef",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_3_2-0.jpg",
+      "sha256": "447d7be7b642e9ac461fc960e5fecf0374b922743ba77bf220c5455b2281a927",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_3_back-0.jpg",
+      "sha256": "a165faf68fc744d2d9e45889c04c8cafe61e4005ce2a15f951bf82e0f99f082f",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_3_decal_off-0.jpg",
+      "sha256": "20b8de707af8aed1fa714cf98de2ae1eec6998352064d92d42b916aea3e1a8b5",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_3_hair_only-0.jpg",
+      "sha256": "6a5c68e3e56669550b51d7bfd47b57aa03c172e388622e6940af0a50089cd55f",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_3_head_only-0.jpg",
+      "sha256": "31ca17bc7e96c689ab4e2b29eda608c08877656588e8553e146f0fb522bd7aa0",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_3_yaw_120-0.jpg",
+      "sha256": "d301dfd73410781828d8d5744a5a8906818b0a2955ddbcd9d350557d884370c2",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_3_yaw_150-0.jpg",
+      "sha256": "579175fa67faacde9822c71041c31dccfc2ad020f723bb8f793174909dd76e4c",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_3_yaw_210-0.jpg",
+      "sha256": "bece9709c4b169460d04c7d26fe8b3a1143fa7f8463b191c34815d5b0eaf0845",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_3_yaw_240-0.jpg",
+      "sha256": "077df783e892a7ec4af689e2c753b44a73b591a2bc04f19a52395e230b75a67f",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_3_yaw_270-0.jpg",
+      "sha256": "446f92b110b271bbbc5dc2becc93fc73c316ca101855c809c6513e503e925467",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_3_yaw_30-0.jpg",
+      "sha256": "8ba209091eed2c41b32c9bb752d549c093ce4bd29171715ddab6e6dd17693ce8",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_3_yaw_300-0.jpg",
+      "sha256": "34c398dfbb8ea89c1060397ecf197ed83f36d3ad3c230652387ce31fa6b05e12",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_3_yaw_330-0.jpg",
+      "sha256": "b9f0920b789df821b9fe5c0e75a66e11f9cc01beaccf44efd921628c883540fc",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_3_yaw_60-0.jpg",
+      "sha256": "b2b02c46b74a76b6d3fccf954fce8c0993777f5a907a87ae88225b548123c9b2",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_4_0-0.jpg",
+      "sha256": "b8fa14057c20323d3a25e7d83774b40652427b13ef2dcbf0b3398e044dcfa731",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_4_1-0.jpg",
+      "sha256": "6321bc75cd776bcc75b74387804219a46efc37c6e7dcbf163ff29ef08d5831bd",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_4_2-0.jpg",
+      "sha256": "2d6a5b0ad51e45e399513f6d63e67c41aeea941bc0b260e797fcf18499204298",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_4_back-0.jpg",
+      "sha256": "b293a662326cc3380f311179565b9a41e6f487b79d2c8c59877944bf30bb4502",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_4_decal_off-0.jpg",
+      "sha256": "7a6f12f29d028c18e374e746bd640195d149a7113b482766ba2da9c5739bdeb7",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_4_hair_only-0.jpg",
+      "sha256": "0c2620bc3c7b0bcdb405daef98bbf7ea68b35c49a0dba1396acc7b181d267173",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_4_head_only-0.jpg",
+      "sha256": "6ccbc64b871564441abb8c4dca43e28105290d99a8cc7095c6dc941d81226225",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_4_yaw_120-0.jpg",
+      "sha256": "66770fb74b4444ae4085bd104d09f07b97c6074cb76d63eb2e9896d3e4017dd3",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_4_yaw_150-0.jpg",
+      "sha256": "c5e0f861b584711f8e8f74b2dd3efef8bc770fc64acacf2d1343b530bf926dea",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_4_yaw_210-0.jpg",
+      "sha256": "d63f3acc85bd5d68e1a8b2e1b1816bd80649064146dc75878247218092f5cccb",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_4_yaw_240-0.jpg",
+      "sha256": "5d08fb9372013567d6c6a008ea02c0f8356075307e37bc63e877cdc4f4ad0944",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_4_yaw_270-0.jpg",
+      "sha256": "7e263280ab4387e7a3a08ff717124ee3dadf78bb507fd0a654e88a8503e6d823",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_4_yaw_30-0.jpg",
+      "sha256": "379f7eef1ee9326f0b54388eef1a89dd21301854cb6f33447b7d70f7c225d711",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_4_yaw_300-0.jpg",
+      "sha256": "6522d15ba9b08d3d06dbebc612ceb414b5bd24a10159d63d59d7c13d23e94517",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_4_yaw_330-0.jpg",
+      "sha256": "ecbdf9b070669f4af098ff8ad16de0e3acdf5b78bd9c1dd2154322922bebb0da",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_4_yaw_60-0.jpg",
+      "sha256": "d094f0646b450de8d6a2fc6fd9f79851aa70a2065cd58efef82326a4ddcfb879",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_5_0-0.jpg",
+      "sha256": "cd8639cdb871492d2cf043cb570bafbab7c623c47e651ca9b9b574d4be37ac13",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_5_1-0.jpg",
+      "sha256": "7446313a77a69d8a06ed0d9a6299b08504855cf51cd88f27f82f93dc5f454365",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_5_2-0.jpg",
+      "sha256": "ec49e6637e66f371b17cf16f5a935ab4b874c0d00086998bb14a4295572ef8b6",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_5_back-0.jpg",
+      "sha256": "b67d3de5a11e14075195cb6518c179f83dc04341a7f180e7eadf408f71473dc8",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_5_decal_off-0.jpg",
+      "sha256": "b6621582c44f4edadfa1dd31c8836abf4e16da78a00cdb177a51e70609433039",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_5_hair_only-0.jpg",
+      "sha256": "b5f83410cd720b042bb7ee60b03daf320735ce518626016ccc7f08e5f9374afa",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_5_head_only-0.jpg",
+      "sha256": "394421d763a20519238ac81ca8fd2001a5cf5684e5e5e32269accd940154cd6f",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_5_yaw_120-0.jpg",
+      "sha256": "6e0a0c5e06aab9e3fbc0ba73643cc663b29b21aed3536e75076b3ab9e118fe20",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_5_yaw_150-0.jpg",
+      "sha256": "4739d1f6acf612de4b01b6d1306779eea8f7e90848f673f1e64fc3eddbe8fc04",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_5_yaw_210-0.jpg",
+      "sha256": "2c57465ede60bcb506448c0784af8b4110969356013b9e8b8b5ed197e068479c",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_5_yaw_240-0.jpg",
+      "sha256": "c1354f55ded89be6f66787d7ffcddc06520270196c643a125f5483addb02606a",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_5_yaw_270-0.jpg",
+      "sha256": "0b3d951f1d81ad60006743c343a560dfc49b80987fab9bee37c718c7a9304dc8",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_5_yaw_30-0.jpg",
+      "sha256": "ee319e62e4a38cc62c367740436c0746e4aa4c7fecbf9354989782414f6ba612",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_5_yaw_300-0.jpg",
+      "sha256": "1cd81859ea7c9f07127f1d7c934d79c2b108f12afdc27e8515ab6e9a27dd4edf",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_5_yaw_330-0.jpg",
+      "sha256": "aa34f06cf91ceafc0a704566ffa2562248f4a78769fc28fa313cf94c3982b279",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_5_yaw_60-0.jpg",
+      "sha256": "f45c7d2edfa48e7b4e0298efa9f89fce23b8135335f707bffa94657da945a68b",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_6_0-0.jpg",
+      "sha256": "37c05ef6fc0a0aae9946a444b8b6cd640c1c4e13150b73c0de19734c171659f1",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_6_1-0.jpg",
+      "sha256": "7286c483697a7c6f36148debbccd863779ca1d4ece4bee07751e80edcf4d2c59",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_6_2-0.jpg",
+      "sha256": "d36a59d429283457bdd551457e99d54833af2f2d2d24c3aeaf0ff0400fa7ecca",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_6_back-0.jpg",
+      "sha256": "1d90a3d8544724df5ff26cdd163cf9cc7134adf3ec71f9093495046f953fd73c",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_6_decal_off-0.jpg",
+      "sha256": "dc0c867dc1078a015db7b8f2ddcd32ec654eb467235f872f9050a868eb211f90",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_6_hair_only-0.jpg",
+      "sha256": "2f59d66dcdd3fdfd06f6a3f0de306dbdaf013045d26428fba617515efae3a7e9",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_6_head_only-0.jpg",
+      "sha256": "1a71f06304398a9f17f59935a628d0b5bdca39158e91b579d42fe41f5aa895f8",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_6_yaw_120-0.jpg",
+      "sha256": "1b89f4d00c4e89a39eea4894fe0c0808e9cbcd5827905b725c37751a02a8679d",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_6_yaw_150-0.jpg",
+      "sha256": "cd65cb103e13c350ccfd325c7c73326756eb11373a15be970d0594f183a31d92",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_6_yaw_210-0.jpg",
+      "sha256": "b7cdb2bd997b1065eec0807b85e12d1a530c3a9bc8beef2ec2726aec6b552ae2",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_6_yaw_240-0.jpg",
+      "sha256": "9f1fd5160cae45ad805ea89f2551030798b706fc014e857848d396dfad930e31",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_6_yaw_270-0.jpg",
+      "sha256": "33cb487213814f941200b265ef72e5b7a5e28cd547ec64a7a669606a34dc94c1",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_6_yaw_30-0.jpg",
+      "sha256": "5812a724d2c9c4002661106d1e3f7885c0223b68528b90be57915eac285c662c",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_6_yaw_300-0.jpg",
+      "sha256": "b1c9de676fdee96fae20a5de6417d7fb3b029d72b5eeccc560f187b20794fd2f",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_6_yaw_330-0.jpg",
+      "sha256": "b227b1c4b511e78a66df340616ad0333be32f394c134bbf2d8d4a9b4a22cc730",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    },
+    {
+      "name": "vil_6_yaw_60-0.jpg",
+      "sha256": "fdb529cb95c2c42b13d6234a6f0095d632920f7789d9ee2b6b72560017d49c66",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49088036611"
+    }
+  ],
+  "screenshotFrameAudit": {
+    "checked": 96,
+    "invalid": 0,
+    "uniqueImages": 96,
+    "duplicateSceneFrames": 0,
+    "duplicateGroups": [],
+    "images": [
+      {
+        "name": "vil_1_0-0.jpg",
+        "bytes": 143609,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_1_1-0.jpg",
+        "bytes": 148021,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_1_2-0.jpg",
+        "bytes": 147234,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_1_back-0.jpg",
+        "bytes": 148020,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_1_decal_off-0.jpg",
+        "bytes": 148499,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_1_hair_only-0.jpg",
+        "bytes": 149244,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_1_head_only-0.jpg",
+        "bytes": 150947,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_1_yaw_120-0.jpg",
+        "bytes": 149833,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_1_yaw_150-0.jpg",
+        "bytes": 150167,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_1_yaw_210-0.jpg",
+        "bytes": 149677,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_1_yaw_240-0.jpg",
+        "bytes": 150510,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_1_yaw_270-0.jpg",
+        "bytes": 149934,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_1_yaw_30-0.jpg",
+        "bytes": 149761,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_1_yaw_300-0.jpg",
+        "bytes": 150872,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_1_yaw_330-0.jpg",
+        "bytes": 151509,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_1_yaw_60-0.jpg",
+        "bytes": 149978,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_2_0-0.jpg",
+        "bytes": 324730,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_2_1-0.jpg",
+        "bytes": 331218,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_2_2-0.jpg",
+        "bytes": 322089,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_2_back-0.jpg",
+        "bytes": 322094,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_2_decal_off-0.jpg",
+        "bytes": 327918,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_2_hair_only-0.jpg",
+        "bytes": 322555,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_2_head_only-0.jpg",
+        "bytes": 321042,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_2_yaw_120-0.jpg",
+        "bytes": 322056,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_2_yaw_150-0.jpg",
+        "bytes": 326883,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_2_yaw_210-0.jpg",
+        "bytes": 330242,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_2_yaw_240-0.jpg",
+        "bytes": 321274,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_2_yaw_270-0.jpg",
+        "bytes": 298057,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_2_yaw_30-0.jpg",
+        "bytes": 320470,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_2_yaw_300-0.jpg",
+        "bytes": 311649,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_2_yaw_330-0.jpg",
+        "bytes": 318197,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_2_yaw_60-0.jpg",
+        "bytes": 316031,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_3_0-0.jpg",
+        "bytes": 306904,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_3_1-0.jpg",
+        "bytes": 310967,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_3_2-0.jpg",
+        "bytes": 313553,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_3_back-0.jpg",
+        "bytes": 308642,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_3_decal_off-0.jpg",
+        "bytes": 312097,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_3_hair_only-0.jpg",
+        "bytes": 321026,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_3_head_only-0.jpg",
+        "bytes": 314403,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_3_yaw_120-0.jpg",
+        "bytes": 304266,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_3_yaw_150-0.jpg",
+        "bytes": 303622,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_3_yaw_210-0.jpg",
+        "bytes": 308936,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_3_yaw_240-0.jpg",
+        "bytes": 284738,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_3_yaw_270-0.jpg",
+        "bytes": 313602,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_3_yaw_30-0.jpg",
+        "bytes": 308651,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_3_yaw_300-0.jpg",
+        "bytes": 308467,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_3_yaw_330-0.jpg",
+        "bytes": 296893,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_3_yaw_60-0.jpg",
+        "bytes": 309632,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_4_0-0.jpg",
+        "bytes": 297359,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_4_1-0.jpg",
+        "bytes": 302220,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_4_2-0.jpg",
+        "bytes": 306873,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_4_back-0.jpg",
+        "bytes": 259479,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_4_decal_off-0.jpg",
+        "bytes": 302017,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_4_hair_only-0.jpg",
+        "bytes": 299869,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_4_head_only-0.jpg",
+        "bytes": 305367,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_4_yaw_120-0.jpg",
+        "bytes": 285619,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_4_yaw_150-0.jpg",
+        "bytes": 262305,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_4_yaw_210-0.jpg",
+        "bytes": 257757,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_4_yaw_240-0.jpg",
+        "bytes": 278016,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_4_yaw_270-0.jpg",
+        "bytes": 280006,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_4_yaw_30-0.jpg",
+        "bytes": 260351,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_4_yaw_300-0.jpg",
+        "bytes": 278429,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_4_yaw_330-0.jpg",
+        "bytes": 236858,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_4_yaw_60-0.jpg",
+        "bytes": 254541,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_5_0-0.jpg",
+        "bytes": 265613,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_5_1-0.jpg",
+        "bytes": 271965,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_5_2-0.jpg",
+        "bytes": 221914,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_5_back-0.jpg",
+        "bytes": 215179,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_5_decal_off-0.jpg",
+        "bytes": 259894,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_5_hair_only-0.jpg",
+        "bytes": 244578,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_5_head_only-0.jpg",
+        "bytes": 231080,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_5_yaw_120-0.jpg",
+        "bytes": 206776,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_5_yaw_150-0.jpg",
+        "bytes": 206018,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_5_yaw_210-0.jpg",
+        "bytes": 207286,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_5_yaw_240-0.jpg",
+        "bytes": 208095,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_5_yaw_270-0.jpg",
+        "bytes": 206633,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_5_yaw_30-0.jpg",
+        "bytes": 212925,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_5_yaw_300-0.jpg",
+        "bytes": 205559,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_5_yaw_330-0.jpg",
+        "bytes": 212047,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_5_yaw_60-0.jpg",
+        "bytes": 209823,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_6_0-0.jpg",
+        "bytes": 198680,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_6_1-0.jpg",
+        "bytes": 210424,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_6_2-0.jpg",
+        "bytes": 210334,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_6_back-0.jpg",
+        "bytes": 215275,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_6_decal_off-0.jpg",
+        "bytes": 208127,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_6_hair_only-0.jpg",
+        "bytes": 211596,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_6_head_only-0.jpg",
+        "bytes": 211396,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_6_yaw_120-0.jpg",
+        "bytes": 215307,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_6_yaw_150-0.jpg",
+        "bytes": 213243,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_6_yaw_210-0.jpg",
+        "bytes": 208156,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_6_yaw_240-0.jpg",
+        "bytes": 210691,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_6_yaw_270-0.jpg",
+        "bytes": 210853,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_6_yaw_30-0.jpg",
+        "bytes": 215627,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_6_yaw_300-0.jpg",
+        "bytes": 210613,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_6_yaw_330-0.jpg",
+        "bytes": 208225,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "vil_6_yaw_60-0.jpg",
+        "bytes": 218153,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      }
+    ],
+    "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
+  },
+  "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
+  "previousRunId": "49086074153"
+}
