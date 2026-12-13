@@ -1,5 +1,6 @@
 --!nonstrict
 -- The table rolls the highest offered grade once, never once per candidate.
+local Taxonomy=require(script.Parent.KnowledgeTaxonomy)
 local M = {}
 M.Names = {"일반", "고급", "희귀", "영웅", "전설"}
 M.Art = {"common", "uncommon", "rare", "epic", "legend"}
@@ -62,7 +63,54 @@ function M.draw(pool, tier, rng, neutral)
 	end
 	return ids
 end
+function M.collectionKey(tier) return ("knowledge:%d"):format(tier) end
+function M.collectionTier(source)
+	if type(source)~="string" then return nil end
+	local tier=source:match("^knowledge:([1-5])$")
+	return tonumber(tier)
+end
+function M.collectionFaction(D,state)
+	local faction=D.BoardingCards.factionOf(state.nationId)
+	return if faction~="lost" and D.BoardingCards.Factions[faction] then faction else "neutral"
+end
+function M.collectionProgress(D,state)
+	local found,used={},{}
+	for _,receipt in state.stats.knowledgeChestTaken or {} do
+		if type(receipt)=="table" then for _,id in receipt do used[id]=true end end
+	end
+	for id,owned in state.discovered do
+		if used[id] then continue end
+		local card=owned==true and D.Cards.ById[id]
+		if not card or card.field=="Lost" or card.field=="Military" or id=="relic_lostchart" then continue end
+		local origin=state.cardOrigins and state.cardOrigins[id]
+		if origin and origin.method=="card" then continue end
+		local meta=card.meta or {}
+		local tier=Grade[card.rarity]
+		local discipline=meta.discipline or Taxonomy.DisciplineOfField[card.field]
+		if tier and type(discipline)=="string" then
+			local key=M.collectionKey(tier)
+			local fields=found[key] or {}
+			if not fields[discipline] or id<fields[discipline] then fields[discipline]=id end
+			found[key]=fields
+		end
+	end
+	local out={}
+	for key,fields in found do
+		local ids={}
+		for _,id in fields do table.insert(ids,id) end
+		table.sort(ids)
+		out[key]={count=#ids, ids={ids[1],ids[2],ids[3],ids[4],ids[5]}}
+	end
+	return out
+end
 function M.spec(D,state,source,legacy,recovery)
+	local collectionTier=M.collectionTier(source)
+	if collectionTier then
+		if legacy==nil and state.stats.knowledgeChestTaken and state.stats.knowledgeChestTaken[source]~=nil then
+			return M.collectionFaction(D,state),collectionTier
+		end
+		return nil
+	end
 	local q=D.Quests.ById[source]
 	if q and state.quests.done[source] and q.cardAcquisitionRegion and not q.cardAcquisitionPaused
 		and (not q.cardAcquisitionGoal or recovery) and q.cardAcquisitionRegion~="lost"
