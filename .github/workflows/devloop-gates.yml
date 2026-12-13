@@ -181,7 +181,7 @@ jobs:
                   if source.count(marker) != 1:
                       raise ValueError('ambiguous QA step')
                   left, right = source.split(marker)
-                  condition = re.match(r"        if: steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata)'(?: && steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata)')*\n", right)
+                  condition = re.match(r"        if: steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata|mybox_backup)'(?: && steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata|mybox_backup)')*\n", right)
                   if condition:
                       right = right[condition.end():]
                   # The exact card-only port shortcut is a test-scope guard, not a ship task change.
