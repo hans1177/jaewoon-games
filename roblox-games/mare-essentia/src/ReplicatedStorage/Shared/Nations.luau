@@ -12,6 +12,7 @@
 
 local Chains = require(script.Parent.ProductionChains)
 local PortEras = require(script.Parent.PortEras)
+local RegionalCharters = require(script.Parent.RegionalCharters)
 
 local N = {}
 
@@ -643,6 +644,7 @@ local function stepPorts(st, w)
 				st.owner[id] = nil
 				row.unrest, row.assim = 0.3, 1
 				logEvent(st, ownerId, "port_rebel", string.format("%s 항구 반란: %s 지배 종식", t.name or id, ownerId))
+				RegionalCharters.noteRebellion(w, st, id, ownerId, ownerOf(st, id, t))
 			end
 		end
 	end
@@ -1056,12 +1058,13 @@ local function stepState(st, S)
 	S.culture.level = level
 	-- 개혁·혁명
 	if S.stab < 0.25 and roll(st, S.id .. ":revolt") < 0.04 then
-		local old = reg.name
+		local old, oldRegime = reg.name, S.regime
 		S.regime = chooseRegimeAfter(st, S)
 		S.ruler = generatedRuler(st, S.id, groupOf(S.id), "혁명")
 		S.legit, S.stab = 0.5, 0.5
 		S.civilUntil = 0
 		logEvent(st, S.id, "revolution", string.format("%s 혁명: %s → %s", S.id, old, N.REGIMES[S.regime].name))
+		RegionalCharters.noteRevolution(st, S.id, oldRegime, S.regime)
 	elseif S.dev.learn > 55 and S.dev.admin > 50 and (S.regime == "absolute" or S.regime == "sultanate")
 		and roll(st, S.id .. ":reform") < 0.006 then
 		local old = reg.name
@@ -1479,12 +1482,18 @@ function N.rank(st)
 	return rows
 end
 
+function N.noteRegionalTransfer(w, from, to, delivered)
+	if w.nations then RegionalCharters.record(w, w.nations, from, to, delivered, ownerOf) end
+end
+
 function N.step(w)
 	local st = w.nations
 	if not st then return end
 	st.day = w.day
 	if st.day % N.STEP_DAYS ~= 0 then return end
 	aggregate(st, w)
+	RegionalCharters.observeResistance(w, st, ownerOf, logEvent)
+	local beforeCharters = RegionalCharters.capture(w, st, ownerOf)
 	local ids = {}
 	for id in pairs(st.states) do table.insert(ids, id) end
 	table.sort(ids)
@@ -1502,6 +1511,7 @@ function N.step(w)
 	end
 	stepPorts(st, w)
 	stepMarketCompetition(st, w)
+	RegionalCharters.step(w, st, ownerOf, beforeCharters, logEvent)
 	N.rank(st)
 end
 
@@ -1604,8 +1614,16 @@ function N.tariffPolicy(st, w, portId, homeNation)
 			market = reciprocal
 		end
 	end
-	return { mult = clamp(mult * (market and MARKET_MULT[market.kind] or 1), 0, 2.2), closed = tf.closed == true,
-		stance = tf.stance, colony = tf.colony, market = market }
+	local baseDiscount = market and MARKET_MULT[market.kind] or 1
+	local charterFactor, charter = nil, nil
+	if not tf.closed and not tf.colony and tf.stance ~= "home" and tf.stance ~= "hostile" and st.states[homeNation] then
+		charterFactor, charter = RegionalCharters.discount(w, st, portId, homeNation, ownerOf)
+	end
+	-- 같은 관세를 중복 할인하지 않는다. 기존 시장 대응이 더 유리하면 그대로 적용한다.
+	local charterApplied = charterFactor ~= nil and charterFactor < baseDiscount
+	local factor = if charterApplied then charterFactor else baseDiscount
+	return { mult = clamp(mult * factor, 0, 2.2), closed = tf.closed == true,
+		stance = tf.stance, colony = tf.colony, market = market, regionalCharter = charter, regionalApplied = charterApplied }
 end
 
 function N.portView(st, w, portId)
@@ -1623,6 +1641,8 @@ function N.portView(st, w, portId)
 		id = portId, owner = ownerId, colony = (st.owner[portId] ~= nil) or (st.liege[t.country] == ownerId),
 		culture = fam.name, language = fam.lang, faith = fam.faith, assimilation = row.assim, unrest = row.unrest,
 		pop = t.pop or 0, stage = t.stage or 1, tech = if techN > 0 then techSum / techN else 1, produces = produces,
+		regionalCharter = RegionalCharters.view(w, st, portId, ownerOf),
+		regionalConflict = RegionalCharters.conflictView(w, st, portId, ownerOf),
 	}
 end
 
@@ -1670,8 +1690,12 @@ function N.summary(st, w, portId, homeNation)
 		if pv.colony then " · 식민지" else "", math.floor(pv.assimilation * 100 + 0.5), math.floor(pv.unrest * 100 + 0.5)))
 	if homeNation and st.states[st.liege[homeNation] or homeNation] then
 		local tf = N.tariff(st, w, portId, homeNation)
-		local response = N.tariffPolicy(st, w, portId, homeNation).market
-		if response then
+		local policy = N.tariffPolicy(st, w, portId, homeNation)
+		local response = policy.market
+		if policy.regionalApplied then
+			local charter = policy.regionalCharter
+			table.insert(lines, string.format("입장: %s · %s 관세 우대 (%d일 남음)", STANCE_NAME[tf.stance] or tf.stance, charter.label, charter.remaining))
+		elseif response then
 			table.insert(lines, "입장: " .. (STANCE_NAME[tf.stance] or tf.stance))
 			local origin = w.towns[response.origin]
 			table.insert(lines, string.format("%s 정밀 해도 채택 대응 · %s: 판매 관세를 평소의 %d%%만 적용 (%d일 남음)",
@@ -1681,7 +1705,25 @@ function N.summary(st, w, portId, homeNation)
 			table.insert(lines, string.format("입장: %s · 관세 %d%%%s", STANCE_NAME[tf.stance] or tf.stance, math.floor(tf.rate * 100 + 0.5), if tf.closed then " · 금수" else ""))
 		end
 	end
-	return { owner = ownerId, lines = lines }
+	local localConflict = pv.regionalConflict
+	if localConflict then
+		table.insert(lines, string.format("지역 사건: %s (%s)", localConflict.label, if localConflict.active then "진행" else "기록"))
+	end
+	for _, clash in ipairs(RegionalCharters.conflictOverview(w, st, ownerOf)) do
+		if clash.portId ~= portId then
+			table.insert(lines, string.format("%s · %s (%s)", clash.portName or clash.portId, clash.label, if clash.active then "진행" else "기록"))
+		end
+	end
+	local localCase = pv.regionalCharter
+	if localCase then
+		table.insert(lines, string.format("%s · %s%s", localCase.councilLabel, localCase.label,
+			if localCase.partnerName then " · 상대: " .. localCase.partnerName else ""))
+		table.insert(lines, localCase.reason)
+	end
+	for _, charter in ipairs(RegionalCharters.overview(w, st, ownerOf)) do
+		if charter.portId ~= portId then table.insert(lines, (charter.portName or charter.portId) .. " · " .. charter.label) end
+	end
+	return { owner = ownerId, lines = lines, regionalCharter = localCase, regionalConflict = localConflict }
 end
 
 -- 세계 정세 표: 국력 순위 상위 limit 개 (표시 전용)
@@ -1742,6 +1784,7 @@ function N.snapshot(st)
 		schema = st.schema, seed = st.seed, day = st.day, startYear = st.startYear,
 		states = st.states, liege = st.liege, log = st.log, owner = st.owner, ports = st.ports, firsts = st.firsts, hegemon = st.hegemon,
 		tradeChartSeen = st.tradeChartSeen, marketResponses = st.marketResponses,
+		regionalCharters = RegionalCharters.snapshot(st),
 	}, 0)
 end
 
@@ -1904,6 +1947,7 @@ function N.restore(w, snap, savedTowns)
 			end
 		end
 	end
+	RegionalCharters.restore(w, st, data.regionalCharters)
 	if type(data.log) == "table" then
 		st.log = {}
 		for i, e in ipairs(data.log) do
