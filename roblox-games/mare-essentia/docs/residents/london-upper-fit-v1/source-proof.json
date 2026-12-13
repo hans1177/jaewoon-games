@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "stage": "SOURCE_ONLY_HOLD_FOR_NATIVE_STUDIO",
+  "sourceCommit": "83817c0fc6f3dd7f6468264f6847e30c115a935c",
+  "evidence": {
+    "studioRun": 49121819003,
+    "reportBranch": "mare-essentia-studio-frames",
+    "reportPath": "runs/49121819003/report.json"
+  },
+  "attachment": {
+    "engine": "Roblox",
+    "rig": "R15",
+    "rigPartsChanged": false,
+    "slot": "UpperTorso",
+    "motionType": "rigid_torso_mount",
+    "layeredClothing": false,
+    "skinAuthored": false,
+    "scope": "Britain adult resident vest, existing selector unchanged",
+    "nativeVerificationRequired": true
+  },
+  "license": "PROJECT_ORIGINAL_ART",
+  "sourceApprovalTransfersToCandidateId": false,
+  "rows": [
+    {
+      "gender": "male",
+      "input": "assets/people/outfit_britain_vest_male.glb",
+      "originalRegistryKey": "People/outfit_britain_vest_male",
+      "priorAssetId": "98269885612291",
+      "inputSha256": "6763d81de671eb8860b94bc9587438843a8dd718929372880a15788aac44fae3",
+      "output": "outfit_britain_vest_male_compact.glb",
+      "outputSha256": "c909635832af40dc53ceae455754dd5c18158c646a1766a8af3da0019682e0d7",
+      "sourceBytes": 984172,
+      "outputBytes": 984224,
+      "proof": {
+        "fromParts": 25,
+        "toParts": 5,
+        "triangles": 3036,
+        "pbrImages": 15
+      },
+      "materialNames": [
+        "undyed_linen",
+        "navy_wool",
+        "binding",
+        "aged_brass",
+        "linen_cord"
+      ],
+      "nativeRuntimeVerified": false,
+      "candidateAssetId": null
+    },
+    {
+      "gender": "female",
+      "input": "assets/people/outfit_britain_vest_female.glb",
+      "originalRegistryKey": "People/outfit_britain_vest_female",
+      "priorAssetId": "78463695918620",
+      "inputSha256": "c8c8427bae4bd1c6fe1cbefd7715bdd82d5fe5638fb2f5cbb8b0c320cfc848ea",
+      "output": "outfit_britain_vest_female_compact.glb",
+      "outputSha256": "e65539efeca40b7ec32e67e6edc043879cedba0d06e5aee0784d84f6bff3c68d",
+      "sourceBytes": 988960,
+      "outputBytes": 985204,
+      "proof": {
+        "fromParts": 24,
+        "toParts": 5,
+        "triangles": 3136,
+        "pbrImages": 15
+      },
+      "materialNames": [
+        "undyed_linen",
+        "russet_wool",
+        "binding",
+        "linen_cord",
+        "olive_wool"
+      ],
+      "nativeRuntimeVerified": false,
+      "candidateAssetId": null
+    }
+  ]
+}
