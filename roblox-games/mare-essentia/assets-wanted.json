@@ -1715,8 +1715,14 @@
      "CardArt/zoo_ostrich",
      "CardArt/zoo_parrot",
      "CardArt/zoo_peacock",
+     "CardArt/zoo_pearl_oyster",
+     "CardArt/zoo_pelican",
+     "CardArt/zoo_penguin",
      "CardArt/zoo_redi_experiment",
      "CardArt/zoo_salmon",
+     "CardArt/zoo_sea_cucumber",
+     "CardArt/zoo_sea_lion",
+     "CardArt/zoo_sea_snake",
      "CardArt/zoo_seal",
      "CardArt/zoo_stork",
      "CardArt/zoo_surinam_insects",
@@ -3137,13 +3143,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
-    "RESOLVE_DYNAMIC_SLOT": 1802,
+    "RESOLVE_DYNAMIC_SLOT": 1808,
     "STATIC_REFERENCE_FOUND": 832
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1802,
+   "dynamicPrefixCandidateCount": 1808,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3179,7 +3185,7 @@
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
-     "dynamicPrefixCandidateCount": 379,
+     "dynamicPrefixCandidateCount": 385,
      "literalOrPlacementReferenceCount": 273,
      "unresolvedReferenceCount": 0
     },
@@ -3281,8 +3287,8 @@
  },
  "registry": {
   "used": 390,
-  "registered": 2657,
-  "unused": 2267
+  "registered": 2663,
+  "unused": 2273
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
