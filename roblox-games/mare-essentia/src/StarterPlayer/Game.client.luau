@@ -3148,7 +3148,7 @@ end)
 
 -- 개인 저널 창: 지금 할 일(동료 조언)과 진행 목표(의뢰·직업·도감)를 한 화면에 모아 보여 준다 (오른쪽 위 버튼)
 do
-	local jBtn = H.hudShortcut(hudTop, "JournalButton", "journal", "저널", true)
+	local jBtn = H.hudShortcut(hudTop, "JournalButton", "journal", "내 저널", true)
 	jBtn.AnchorPoint = Vector2.new(1, 0)
 	jBtn.Position = UDim2.new(1, -232, 0, SYS_Y)
 	local open = nil
@@ -3288,7 +3288,7 @@ do
 		ws.Color = COLORS.brown
 		ws.Thickness = 3
 		ws.Parent = win
-		local title = mkLabel(win, "내 저널", 26, COLORS.ink, true)
+		local title = mkLabel(win, "항해 기록", 26, COLORS.ink, true)
 		title.AutomaticSize = Enum.AutomaticSize.None
 		title.Position = UDim2.fromOffset(16, 8)
 		title.Size = UDim2.new(1, -120, 0, 36)
@@ -3635,7 +3635,19 @@ do
 	end
 	jBtn.Activated:Connect(function()
 		Sfx.play("sfx_click")
-		H.openJournal()
+		if open then
+			H.openJournal()
+			return
+		end
+		local pg = player:FindFirstChildOfClass("PlayerGui")
+		local story = pg and pg:FindFirstChild("CardAcquisitionWindow")
+		if story then
+			story:Destroy()
+		elseif view and view.captain and view.captain.step ~= "done" then
+			H.openJournal()
+		else
+			H.openCardAcquisition()
+		end
 	end)
 
 	-- [이야기책] 끝낸 의뢰의 사연·내 선택·결말을 장별로 묶어 한 편의 소설처럼 보여 준다.
@@ -4206,6 +4218,7 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 	H.companionStoryCue=nil
 	win.mount(layer, {
 		initialJournalFocus=journalFocus,
+		onJournalArchive=function() close(); H.openJournal() end,
 		companionMotion=crewCue, companionArt=function(id) return H.portraitFor({key="comp:"..id},true) end,
 		CB = cb, BC = bc, Ports = PortData, Quests = quests, Bosses = require(Shared:WaitForChild("Bosses")),
 		AssetIds=AssetIds,initialRegion=region,initialNode=node,initialTab=tab,initialQuest=questId,
