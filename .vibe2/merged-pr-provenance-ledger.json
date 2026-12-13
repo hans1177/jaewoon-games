@@ -558317,11 +558317,166 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_5968cf1578e70333892ca6b0",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19092",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "d149d341cb1b7e4bca3f98aacaa95335c1c76e17",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19092,
+        "baseBranch": "main",
+        "headBranch": "mare/2026-12-13-civic-asset-trade-catalog",
+        "baseSha": "d149d341cb1b7e4bca3f98aacaa95335c1c76e17",
+        "headSha": "9af4e99d6705c3ef4872f7c5c6aa7b86b9a2fe09",
+        "mergeCommitSha": "d94a5457fe116591b19050376ecc847a9edfde41",
+        "mergedAt": "2026-12-13T14:06:00Z",
+        "authorLogin": "hans1177",
+        "titleHash": "47f9da37eb51b6148bfd0b79ed96336dfb9782daca1fd96b37363bb29d71bbc9",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/2026-12-13-civic-asset-trade-catalog",
+        "candidateSha": "9af4e99d6705c3ef4872f7c5c6aa7b86b9a2fe09"
+      },
+      "changeStats": {
+        "changedFileCount": 23,
+        "codingRelevantFileCount": 18,
+        "addedLineCount": 6656,
+        "deletedLineCount": 101,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/ALTERNATE_HISTORY.md",
+          "roblox-games/mare-essentia/docs/CIVIC_ASSET_TRADE_CROSSWALK.md",
+          "roblox-games/mare-essentia/docs/KNOWLEDGE_TECH_TRADE_CROSSWALK.md",
+          "roblox-games/mare-essentia/docs/TECHNOLOGY_FACILITY_LEDGER.md",
+          "roblox-games/mare-essentia/docs/WONDER_KNOWLEDGE_LEDGER.md",
+          "roblox-games/mare-essentia/docs/technology_facility_ledger.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AlternateHistory.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AlternateHistoryEvents.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AlternateHistoryFieldEvents.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Economy.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Econ.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Knowledge.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/TheatreExchange.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Trade.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/alternate_history_events.test.luau",
+          "roblox-games/mare-essentia/tests/alternate_history_field_events.test.luau",
+          "roblox-games/mare-essentia/tests/alternate_history_runtime.luau",
+          "roblox-games/mare-essentia/tests/economy.test.luau",
+          "roblox-games/mare-essentia/tools/civic-asset-trade-catalog.luau",
+          "roblox-games/mare-essentia/tools/civic-asset-trade-catalog.mjs"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/technology_facility_ledger.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AlternateHistory.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AlternateHistoryEvents.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AlternateHistoryFieldEvents.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Economy.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Econ.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Knowledge.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/TheatreExchange.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Trade.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/alternate_history_events.test.luau",
+          "roblox-games/mare-essentia/tests/alternate_history_field_events.test.luau",
+          "roblox-games/mare-essentia/tests/alternate_history_runtime.luau",
+          "roblox-games/mare-essentia/tests/economy.test.luau",
+          "roblox-games/mare-essentia/tools/civic-asset-trade-catalog.luau",
+          "roblox-games/mare-essentia/tools/civic-asset-trade-catalog.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19092",
+        "merge-commit:d94a5457fe116591b19050376ecc847a9edfde41",
+        "base-main:d149d341cb1b7e4bca3f98aacaa95335c1c76e17"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4096
+    "total": 4097
   }
 }
