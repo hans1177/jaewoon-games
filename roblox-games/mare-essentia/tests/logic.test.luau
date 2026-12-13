@@ -1366,7 +1366,21 @@ local function extraTests()
 		check("도감: 세 획득 방식과 누락·중복 없는 전체 활성 학문이 화면 데이터에 담김",
 			v.codex.disciplineCount == #tree.Disciplines and #v.knowledge.disciplines == #tree.Disciplines and missingViewDisc == nil
 			and v.codex.methods.discover > 0 and v.codex.methods.research > 0 and v.codex.methods.explore > 0, missingViewDisc)
-		check("도감: 원료·가공품·지역 브랜드가 실제 상품 데이터에서 자동 표시", #v.codex.resources == rawCount + processedCount + brandCount and #v.codex.worldGroups == 7)
+		check("도감: 원료·자동 가공품·지역 브랜드·수동 공방품이 실제 상품 데이터에서 자동 표시",
+			#v.codex.resources == rawCount + processedCount + brandCount + manualCount
+				and #v.codex.worldGroups == 7)
+		local printRecipe = D.ProductionChains.PrintWorkshop
+		local printGood = D.ProductionChains.goodId(printRecipe)
+		local manualResource, printRows = nil, 0
+		for _, resource in ipairs(v.codex.resources) do
+			if resource.id == printGood then manualResource = resource; printRows += 1 end
+		end
+		local originName = D.Ports.Ports[printRecipe.portId].name
+		check("도감: 수동 인쇄는 실제 공방 원산지·두 원료·선행 연구를 한 번만 표시",
+			printRows == 1 and manualResource and manualResource.chain and manualResource.origin == originName
+				and manualResource.chain.port == originName and #manualResource.chain.markets == 1
+				and manualResource.chain.markets[1] == originName and manualResource.cardId == printRecipe.artReport
+				and manualResource.chain.raw == D.Ports.Goods[printRecipe.inputs[1]].name .. " · " .. D.Ports.Goods[printRecipe.inputs[2]].name)
 		local brandedResource = nil
 		for _, resource in ipairs(v.codex.resources) do
 			if resource.id == D.ProductionChains.Brands[1].id then brandedResource = resource break end
