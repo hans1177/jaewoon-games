@@ -1115,7 +1115,7 @@ function Window.mount(root: any, ctx: any)
 			region,storyKey="sea_legend",row.key
 		elseif row.openKind=="scholar" then
 			region,storyKey="scholar_story",row.key
-		elseif row.openKind=="companion" then
+		elseif row.openKind=="companion" or row.openKind=="opening" then
 			region,storyKey=row.region,row.key
 		elseif row.route then
 			local def=A.ByQuest[row.route]
@@ -1250,6 +1250,8 @@ function Window.mount(root: any, ctx: any)
 			table.insert(choices,{key="journal",name="이어갈 이야기",teaser="선장의 장부에 끝내지 못한 이야기가 남아 있다."})
 		end
 		for _, story in knowledgeStories do
+			local nation=story.startNation and ctx.Ports.Nations[story.startNation]
+			if nation and (not view.player or view.player.nation~=nation.name) then continue end
 			if region~="campaign" and (story.first or story.region==region) then
 				table.insert(choices,story)
 				if storyKey==story.key then series=story end
