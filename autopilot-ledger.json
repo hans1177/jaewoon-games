@@ -11,9 +11,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:health": {
-      "lastAt": 1797165001183,
+      "lastAt": 1797174542517,
       "pending": true,
-      "lastSha": "091e55b34e1589c1a34c5d41dc730ae2159ab589",
+      "lastSha": "88d623dff77bf0bb55e536f6188d0b759baacc9d",
       "runs": 18,
       "ema": 0.999,
       "failStreak": 2,
@@ -196,7 +196,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:49120852470:d959a271a403779c91b12250cdac5f5bb435c84f"
+    "mare-essentia": "studio:49124498239:577623c42af9241f99928df0bd2eb0d519bc8ce8"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -317,8 +317,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1797172641110,
-      "seen": 55
+      "lastAt": 1797174542517,
+      "seen": 56
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -625,7 +625,6 @@
     }
   },
   "history": [
-    "mare-essentia:health",
     "mare-essentia:facilities",
     "mare-essentia:health",
     "mare-essentia:holes",
@@ -636,10 +635,11 @@
     "mare-essentia:health",
     "mare-essentia:weapons",
     "mare-essentia:health",
-    "mare-essentia:holes"
+    "mare-essentia:holes",
+    "mare-essentia:health"
   ],
-  "lastDispatchAt": 1797172641111,
-  "lastDecisionAt": 1797172641111,
+  "lastDispatchAt": 1797174542517,
+  "lastDecisionAt": 1797174542517,
   "syncRecoveries": {},
   "manualRequestId": 7579731910,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
