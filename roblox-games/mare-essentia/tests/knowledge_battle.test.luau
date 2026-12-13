@@ -403,6 +403,22 @@ do
 			not Registry.handlers.CardRoutineOffer(rarePractice,{source="practice"},lowRng)
 				and rareLedger.practice==kept and rareLedger.practiceChests==1)
 	end
+
+	local legacyLootState=S.State.new("england",1700)
+	local cappedBoss=D.CardBook.BOSS_CARD.kraken
+	local otherBoss=D.CardBook.BOSS_CARD.siren
+	local legacyBook=CB.sanitize({owned={[cappedBoss]=9},pick={source="boss",ids={cappedBoss,otherBoss}}},"europe")
+	legacyLootState.cardbook=legacyBook
+	local oldLoot=legacyBook.pick
+	check("과거 전리품: 9장 한도 후보는 획득 성공을 표시하거나 전리품을 소모하지 않음",
+		not Registry.handlers.CardPick(legacyLootState,{index=1,id=cappedBoss},ctx)
+			and legacyBook.pick==oldLoot and legacyBook.owned[cappedBoss]==9 and not legacyBook.owned[otherBoss])
+	check("과거 전리품: 잘못된 번호와 카드 조합은 계속 차단",
+		not Registry.handlers.CardPick(legacyLootState,{index=1,id=otherBoss},ctx) and legacyBook.pick==oldLoot)
+	local legacyClaim={index=2,id=otherBoss}
+	check("과거 전리품: 다른 실제 후보 한 장을 선택한 뒤에는 수령 반복 차단",
+		Registry.handlers.CardPick(legacyLootState,legacyClaim,ctx) and legacyBook.owned[otherBoss]==1 and legacyBook.pick==nil
+			and not Registry.handlers.CardPick(legacyLootState,legacyClaim,ctx))
 	local historicState=S.State.new("england",1700)
 	historicState.cardbook=CB.sanitize({routine={duelCredits=1}},"europe")
 	local historic=CB.routineState(historicState.cardbook)

@@ -126,7 +126,16 @@ return function(D, S)
 		if not i then return false, "잘못된 요청" end
 		local book = C.get(state)
 		local index = math.floor(i)
-		if p.id ~= nil and (not book.pick or book.pick.ids[index] ~= p.id) then return false, "후보를 다시 확인해 주세요" end
+		local id = book.pick and book.pick.ids[index]
+		if p.id ~= nil and id ~= p.id then return false, "후보를 다시 확인해 주세요" end
+		if id then
+			local card = CB.def(id)
+			if not card then return false, "이 전리품의 후보를 다시 확인해 주세요" end
+			-- 과거 전리품은 실제 한 장을 더 담을 수 있을 때만 소비한다.
+			if (book.owned[id] or 0) >= (if card.maxCopies==1 then 1 else 9) then
+				return false, "보유 한도에 도달했어요. 이 전리품은 아직 받지 않았어요"
+			end
+		end
 		local ok, msg = CB.choose(book, index)
 		if ok then markDiscovered(state, book.lastGranted, "card") end
 		return ok, msg
