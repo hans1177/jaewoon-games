@@ -895,6 +895,11 @@ table.insert(Quests, {
 	rewardCoins = 300, rewardFame = 10, rewardXp = 0, rewardCardId = "geo_sound_survey", loreCardId = "geo_sound_survey",
 })
 
+-- 독립 현장 이야기. 보상은 기존 지식 발견과 경험치·코인, 배틀 카드 직접 지급 없음.
+table.insert(Quests, { id="q_side_calicut_drain_1", name="뿌리까지 젖은 덩굴", routeName="비가 그친 뒤의 젖은 밭", leadSource="캘리컷 학자의 현장 메모", difficulty=1, kind="discover_card", portId="calicut", exploreSite="calicut_pepper", cardId="bot_pepper_vine", amount=1, strand="history", summary="캘리컷 후추밭에서 덩굴의 뿌리와 지지대를 확인", story="비가 그쳤는데 아미나의 후추밭 아래쪽만 계속 물에 잠겨 있다. 밭 주인은 늙은 지지나무가 물길을 눌렀다며 베자고 한다. 아미나의 일거리가 걸렸다. 후추 덩굴이 타고 오른 지지대와 줄기가 땅에 닿는 자리를 나란히 살피자.", result="덩굴은 나무에 기대어 올라갔고, 물에 잠긴 쪽에서도 나무에 묶인 줄은 그대로였다. 뿌리 주변 흙만 오랫동안 젖어 있다. 나무를 베기 전에 물이 어디서 오는지 확인하는 게 먼저다.", rewardCoins=100, rewardFame=5, rewardCareer="adventure", rewardXp=30 } :: Quest)
+table.insert(Quests, { id="q_side_calicut_drain_2", name="같은 비를 맞은 두 밭", routeName="비가 그친 뒤의 젖은 밭", leadSource="캘리컷 학자의 현장 메모", difficulty=2, kind="discover_card", portId="calicut", exploreSite="calicut_vasco", cardId="geo_monsoon", amount=1, strand="history", summary="캘리컷 해안에서 몬순을 확인하고 물이 오래 남은 이유를 비교", story="아미나는 위아래 밭이 같은 비를 맞았다고 한다. 캘리컷 해안에서 몬순 바람과 우기 기록을 확인하자. 비만 원인이라면 바람을 맞은 두 밭에서 왜 물이 빠지는 시각이 달랐을까?", result="계절풍은 비가 오는 때를 설명하지만 아래 밭만 젖은 것까지 설명하지 못한다. 해안 기록을 들고 돌아온 아미나가 옛 배수로가 짐길 아래로 이어졌던 걸 떠올렸다. 길을 넓히면서 돌로 막은 자리를 찾을 차례다.", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_calicut_drain_1" } :: Quest)
+table.insert(Quests, { id="q_side_calicut_drain_3", name="베지 않고 남겨 둔 나무", routeName="비가 그친 뒤의 젖은 밭", leadSource="캘리컷 학자의 현장 메모", difficulty=3, kind="discover_card", portId="calicut", exploreSite="calicut_pepper", cardId="bot_coconut", amount=1, strand="history", summary="후추밭에서 코코넛나무의 역할과 막힌 배수로를 확인", story="코코넛나무 아래로 이어진 젖은 자국을 따라간다. 덩굴이 나무에 기대 자라는 자리와 물이 고이기 시작하는 자리를 구분해 기록하자. 막힌 곳은 나무뿌리 쪽인지, 새 짐길을 받치는 돌 아래인지 확인해야 한다.", result="물은 새로 놓은 짐길의 돌턱에서 멈췄다. 밭 주인은 나무에 친 벌목 표시를 지우고, 일꾼들과 돌턱 옆으로 물이 빠질 틈을 냈다. 아미나는 빈 바구니를 어깨에 걸고 웃었다. 아직 익지 않았는데 팔라고 재촉하는 사람이 오늘은 없었다.", rewardCoins=300, rewardFame=12, rewardCareer="adventure", rewardXp=60, after="q_side_calicut_drain_2" } :: Quest)
+
 local ById: { [string]: Quest } = {}
 for _, q in Quests do
 	ById[q.id] = q
