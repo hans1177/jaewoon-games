@@ -341439,14 +341439,145 @@
       "learningCandidate": true,
       "createdAt": "2026-12-13T02:02:13.335Z",
       "updatedAt": "2026-12-13T02:02:13.335Z"
+    },
+    {
+      "id": "sys-qa-source-sync-90fdd870ac39f241d888021d",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisition.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisitionWindow.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalBattleData.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalBattleEastAsia.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalBattleNature.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalBattlePersia.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalBattleSouthAmerica.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalBattleSoutheastAsia.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalBattleStories.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Story.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryKit.luau",
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/Quest.luau",
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/Story.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:496ef96619b50e99d77dab4656084c74d4ae5926",
+        "qa-auto-source-head:13cf431fdf13780663071ad1c6a60748f355f123",
+        "qa-auto-source-blob:2087059558e6921523e1e38d2db7cb0c029a1bb4:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisition.luau",
+        "qa-auto-source-blob:edb52babd61ab2e129eb491b10dfe6d0df33817c:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisitionWindow.luau",
+        "qa-auto-source-blob:d7a1e3c8079fa83ea149f9a99eca2b8eb0b972c0:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalBattleData.luau",
+        "qa-auto-source-blob:fced204bb35c106b4b767c7a996b472c2e1d454b:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalBattleEastAsia.luau",
+        "qa-auto-source-blob:a7ffa48ea473abffb66b6120a646b7fcc83f76a0:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalBattleNature.luau",
+        "qa-auto-source-blob:964955bb727c21a9cf8084386c9ac11bb040c227:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalBattlePersia.luau",
+        "qa-auto-source-blob:da8ba5c87b8d6eb042c9a5b620182a4c55ccb6fb:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalBattleSouthAmerica.luau",
+        "qa-auto-source-blob:9486a72d2f5017b8b70abea62d9512179612dcca:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalBattleSoutheastAsia.luau",
+        "qa-auto-source-blob:5c2e5a36620b15a133ac5ab044c9356e4a7b0fe7:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalBattleStories.luau",
+        "qa-auto-source-blob:03bf265f93035db172e187652fbed8d8d5ea3789:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Story.luau",
+        "qa-auto-source-blob:04305be5f43375821c7d15f60b39edf3ec51a312:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau",
+        "qa-auto-source-blob:e0f8e111476db842e29bb058164277d9389f181f:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryKit.luau",
+        "qa-auto-source-blob:8df7f3ddf3c7536e062ef0b77e026cbd30ed1b4d:roblox-games/mare-essentia/src/ServerScriptService/Services/Quest.luau",
+        "qa-auto-source-blob:8e5f067c7f05e9329f1c57752176b09e09126625:roblox-games/mare-essentia/src/ServerScriptService/Services/Story.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-57dabf3cec88f2ddc71715b3",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-development-roblox-studio-local-play.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Quests.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-development-roblox-studio-local-play.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:496ef96619b50e99d77dab4656084c74d4ae5926",
+        "qa-auto-source-head:13cf431fdf13780663071ad1c6a60748f355f123",
+        "qa-auto-source-blob:0f664a65b81f25cbce59f80886d8f0fc6e439df9:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Quests.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-7c4d4df08dcfd5975bc67eae",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau",
+        "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:496ef96619b50e99d77dab4656084c74d4ae5926",
+        "qa-auto-source-head:13cf431fdf13780663071ad1c6a60748f355f123",
+        "qa-auto-source-blob:54e7f3e0b3b9d37f057e22eb3360d3092b3e0dff:roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau",
+        "qa-auto-source-blob:77a711aaa72c5e97b2409319ba18684ec1389ba6:roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "47596247323",
-      "head": "78ae10f623f69b8b996c7b5fc4c87af2cbe05f2f",
-      "createdAt": "2026-12-06T02:03:43.000Z"
-    },
     {
       "runId": "47605786911",
       "head": "2a96f7718b66664957da5e83fd72bd26e19c1bb4",
@@ -343501,6 +343632,11 @@
       "runId": "49053034608",
       "head": "33bdce51ef75f984b50018405b35ee3ab4aac953",
       "createdAt": "2026-12-13T01:48:32.000Z"
+    },
+    {
+      "runId": "49056853013",
+      "head": "13cf431fdf13780663071ad1c6a60748f355f123",
+      "createdAt": "2026-12-13T02:32:13.000Z"
     }
   ],
   "updatedAt": "2026-12-12T11:14:03.435Z"
