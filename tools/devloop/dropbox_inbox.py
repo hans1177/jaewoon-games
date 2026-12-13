@@ -15,9 +15,11 @@
 모델은 별도 출처 증빙을 보존하고 기존 검수·등록 조건을 만족해야 한다.
 처리 기록은 roblox-games/mare-essentia/assets/dropbox-imported.json (드롭박스 content_hash 기준, 같은 파일 재처리 안 함).
 비밀값은 환경변수(DROPBOX_APP_KEY / DROPBOX_APP_SECRET / DROPBOX_REFRESH_TOKEN)로만 받고 출력하지 않는다.
-사용: dropbox_inbox.py [--dry-run] [--local <폴더>]   (--local: 드롭박스 대신 로컬 폴더로 시험)
+사용: dropbox_inbox.py [--dry-run] [--local <폴더>] [--serial-preflight]   (--local: 로컬 시험, --serial-preflight: 비교·비상 복구)
 """
 import base64, csv, datetime, hashlib, io, json, os, re, struct, subprocess, sys, urllib.error, urllib.parse, urllib.request
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GAME = os.path.join(REPO, "roblox-games", "mare-essentia")
@@ -31,6 +33,7 @@ CONTINENT = re.compile(r"^(eu|ea|me|nw|af|sa)_(0[1-9]|[1-4][0-9])\.png$")
 MAX_MODEL = 20 * 1024 * 1024
 MAX_IMAGE = 25 * 1024 * 1024
 MAX_PROOF = 256 * 1024
+PREFLIGHT_WORKERS = 2
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from asset_color_check import color_problem  # noqa: E402
@@ -148,18 +151,21 @@ class Local:
 
 
 # ---------- 검사 ----------
-def check_image(kind, fn, raw, tmp):
+def check_image(kind, fn, raw, knowledge_card=False):
     from PIL import Image
     if fn.endswith(".png") and raw[:8] != b"\x89PNG\r\n\x1a\n":
         return None, "PNG 머리가 아님"
     if fn.endswith((".jpg", ".jpeg")) and raw[:3] != b"\xff\xd8\xff":
         return None, "JPG 머리가 아님"
-    open(tmp, "wb").write(raw)
-    why = color_problem(tmp)
-    if why:
-        return None, why
     im = Image.open(io.BytesIO(raw))
     w, h = im.size
+    # Enforce the existing upper bound before a full decode (two images may be checked at once).
+    if max(w, h) > 4096:
+        return None, f"크기 {w}×{h} (128~4096px)"
+    # Color validation accepts a PIL file-like object; no shared scratch filenames.
+    why = color_problem(io.BytesIO(raw))
+    if why:
+        return None, why
     # 백과사전 지시서: 정확한 네 파일의 PNG 원본과 투명 장식을 보존한다.
     encyclopedia_size = {
         "ency_bg_book": (1600, 1000),
@@ -211,15 +217,12 @@ def check_image(kind, fn, raw, tmp):
     elif kind == "CardArt" and fn.endswith(".png") and not fn.startswith("ui_"):
         # 오너 2026-12-12: 백과 개별 신규 원화는 세로 7:10, 투명 RGBA 원본 그대로 유지.
         # 정확한 기존 백과 카드 ID만 적용하며 기존 JPG 및 다른 종류의 원화는 보존한다.
-        if im.mode == "RGBA" and im.getchannel("A").getextrema()[0] == 0:
-            with open(os.path.join(GAME, "docs", "encyclopedia_articles_needed.csv"), encoding="utf-8-sig", newline="") as handle:
-                knowledge_ids = {row["card_id"] for row in csv.DictReader(handle)}
-            if os.path.splitext(fn)[0] in knowledge_ids:
-                if w < 1049 or h < 1499 or abs(w * 10 - h * 7) > h * 0.05:
-                    return None, f"백과 신규 투명 원화는 세로 7:10, 1049×1499 이상 (지금 {w}×{h})"
-                if len(raw) < 33 or raw[24:26] != b"\x08\x06" or im.getchannel("A").getextrema()[1] != 255:
-                    return None, "백과 신규 투명 원화는 8비트 RGBA 및 실제 그림·투명 배경 필수"
-                return (fn, raw), None
+        if knowledge_card and im.mode == "RGBA" and im.getchannel("A").getextrema()[0] == 0:
+            if w < 1049 or h < 1499 or abs(w * 10 - h * 7) > h * 0.05:
+                return None, f"백과 신규 투명 원화는 세로 7:10, 1049×1499 이상 (지금 {w}×{h})"
+            if len(raw) < 33 or raw[24:26] != b"\x08\x06" or im.getchannel("A").getextrema()[1] != 255:
+                return None, "백과 신규 투명 원화는 8비트 RGBA 및 실제 그림·투명 배경 필수"
+            return (fn, raw), None
         # 기존 일반 불투명 카드의 JPG 등록 경로 유지.
         buf = io.BytesIO()
         im.convert("RGB").save(buf, "JPEG", quality=92, optimize=True)
@@ -230,43 +233,53 @@ def check_image(kind, fn, raw, tmp):
 MODEL_NOTES = {}  # 파일 이름 → 경고 요약(보고서 '이유' 칸에 붙인다)
 
 
-def check_model(fn, raw, kind=None):
+def model_container_problem(fn, raw):
     if len(raw) > MAX_MODEL:
-        return None, f"모델 {len(raw)//1048576}MB (20MB 이하)"
+        return f"모델 {len(raw)//1048576}MB (20MB 이하)"
     if fn.endswith(".glb") and raw[:4] != b"glTF":
-        return None, "glTF(GLB) 머리가 아님"
+        return "glTF(GLB) 머리가 아님"
     if fn.endswith(".fbx") and not raw.startswith(b"Kaydara FBX Binary"):
-        return None, "바이너리 FBX 가 아님"
+        return "바이너리 FBX 가 아님"
     # GLB 컨테이너 검사는 선택적 고급 검사기와 독립적으로 항상 수행한다.
     if fn.endswith(".glb"):
         if len(raw) < 20 or int.from_bytes(raw[4:8], "little") != 2 or int.from_bytes(raw[8:12], "little") != len(raw):
-            return None, "GLB_HEADER_LENGTH_OR_VERSION_INVALID"
+            return "GLB_HEADER_LENGTH_OR_VERSION_INVALID"
         offset, json_seen, bin_seen = 12, False, False
         while offset < len(raw):
             if offset + 8 > len(raw):
-                return None, "GLB_CHUNK_HEADER_INVALID"
+                return "GLB_CHUNK_HEADER_INVALID"
             length = int.from_bytes(raw[offset:offset+4], "little")
             chunk_type = raw[offset+4:offset+8]
             end = offset + 8 + length
             if length % 4 or end > len(raw):
-                return None, "GLB_CHUNK_LENGTH_INVALID"
+                return "GLB_CHUNK_LENGTH_INVALID"
             if not json_seen:
                 if chunk_type != b"JSON":
-                    return None, "GLB_JSON_CHUNK_REQUIRED"
+                    return "GLB_JSON_CHUNK_REQUIRED"
                 try:
                     doc = json.loads(raw[offset+8:end].decode("utf-8"))
                     if not isinstance(doc, dict) or not isinstance(doc.get("asset"), dict) or doc["asset"].get("version") != "2.0":
-                        return None, "GLB_ASSET_VERSION_INVALID"
+                        return "GLB_ASSET_VERSION_INVALID"
                 except (ValueError, RecursionError):
-                    return None, "GLB_JSON_INVALID"
+                    return "GLB_JSON_INVALID"
                 json_seen = True
             elif chunk_type == b"JSON" or (chunk_type == b"BIN\x00" and bin_seen):
-                return None, "GLB_DUPLICATE_CORE_CHUNK"
+                return "GLB_DUPLICATE_CORE_CHUNK"
             if chunk_type == b"BIN\x00":
                 bin_seen = True
             offset = end
         if not json_seen:
-            return None, "GLB_JSON_CHUNK_REQUIRED"
+            return "GLB_JSON_CHUNK_REQUIRED"
+    return None
+
+
+def check_model(fn, raw, kind=None, *, container_checked=False):
+    # Independent calls still get the exact container gate. The writer receives the same bytes
+    # after worker preflight, so it need not parse them a second time before deep inspection.
+    if not container_checked:
+        reason = model_container_problem(fn, raw)
+        if reason:
+            return None, reason
     # (바이브 엔진 v8) GLB 입고 검사: 확실한 문제(읽을 수 없음·뼈에 안 묶인 점)만 거부,
     # 나머지(색 수 적은 텍스처·폴리곤 예산·원점·뒤집힌 면·뼈 이름·애니 예고 등)는 경고로 보고서에 남긴다. numpy 가 없으면 건너뜀.
     if fn.endswith(".glb"):
@@ -304,7 +317,9 @@ def repo_hashes():
 
 
 def blob_sha(data):
-    return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+    digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0")
+    digest.update(data)
+    return digest.hexdigest()
 
 
 # ---------- 모델 출처 증빙 ----------
@@ -684,12 +699,61 @@ def export_produced_models(src, entries, registry):
     return mirrored
 
 
-def knowledge_zoology_ids():
-    """Use exact existing encyclopedia card IDs; do not approve by zoo_ prefix."""
+def knowledge_card_fields():
     path = os.path.join(GAME, "docs", "encyclopedia_articles_needed.csv")
     with open(path, encoding="utf-8-sig", newline="") as handle:
-        return {row["card_id"] for row in csv.DictReader(handle)
-                if row["field"] == "Zoology" and re.fullmatch(r"[a-z0-9_]+", row["card_id"])}
+        return {row["card_id"]: row["field"] for row in csv.DictReader(handle)}
+
+
+def knowledge_zoology_ids(fields):
+    """Use exact existing encyclopedia card IDs; do not approve by zoo_ prefix."""
+    return {card for card, field in fields.items()
+            if field == "Zoology" and re.fullmatch(r"[a-z0-9_]+", card)}
+
+
+def local_preflight(kind, fn, raw, listed_size, listed_hash, local_source, knowledge_card=False):
+    """Validate an immutable download. No worker sees the repository ledger or the Dropbox client."""
+    if (type(listed_size) is not int or listed_size < 0
+            or not isinstance(listed_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", listed_hash)):
+        return None, "INBOX_SOURCE_RECEIPT_INVALID", None, None
+    if len(raw) != listed_size:
+        return None, "INBOX_SOURCE_CHANGED_AFTER_LIST", None, None
+    raw_hash = hashlib.sha256(raw).hexdigest()
+    if (raw_hash if local_source else dropbox_hash(raw)) != listed_hash:
+        return None, "INBOX_SOURCE_CHANGED_AFTER_LIST", None, None
+    if kind in IMAGE_KINDS:
+        from PIL import Image
+        try:
+            result, why = check_image(kind, fn, raw, knowledge_card)
+        except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+            return None, "IMAGE_DECODE_INVALID", None, None
+    else:
+        why = model_container_problem(fn, raw)
+        result = (fn, raw) if not why else None
+    if why:
+        return None, why, None, None
+    _, data = result
+    digest = raw_hash if data is raw else hashlib.sha256(data).hexdigest()
+    return result, None, digest, blob_sha(data)
+
+
+def ordered_preflight(inputs, workers):
+    """The caller thread fetches and consumes entries in order; only bytes checks run on workers."""
+    if workers == 1:
+        for context, job, why in inputs:
+            yield context, local_preflight(*job) if job is not None else (None, why, None, None)
+        return
+    # Bounded window: Executor.map would eagerly retain all downloaded image/model inputs.
+    pending = deque()
+    with ThreadPoolExecutor(max_workers=PREFLIGHT_WORKERS) as pool:
+        for context, job, why in inputs:
+            pending.append((context, pool.submit(local_preflight, *job) if job is not None else None, why))
+            if len(pending) == PREFLIGHT_WORKERS:
+                current, future, reason = pending.popleft()
+                yield current, future.result() if future is not None else (None, reason, None, None)
+        while pending:
+            current, future, reason = pending.popleft()
+            yield current, future.result() if future is not None else (None, reason, None, None)
 
 
 def main():
@@ -700,11 +764,10 @@ def main():
     known = repo_hashes()
     approved_doc = json.load(open(APPROVED, encoding="utf-8"))
     accepted, rejected = [], []
-    tmpdir = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "dropbox_inbox")
-    os.makedirs(tmpdir, exist_ok=True)
     entries = src.list()
     mirrored = set()
-    zoology = knowledge_zoology_ids()
+    card_fields = knowledge_card_fields()
+    zoology = knowledge_zoology_ids(card_fields)
     with open(os.path.join(GAME, "assets-registered.json"), encoding="utf-8") as handle:
         registry = json.load(handle)["assets"]
     if not local and not dry:
@@ -714,65 +777,79 @@ def main():
             log("DROPBOX_EXPORT_DEFERRED", type(err).__name__)
         entries = src.list()
     by_path = {e["path_display"].lower(): e for e in entries}
-    for e in entries:
-        path = e["path_display"]
-        if path.lower() in mirrored: continue
-        rel = path[len(ROOT_FOLDER) + 1:]
-        if "/" not in rel or rel.startswith("_"):
-            continue
-        kind, fn = rel.split("/", 1)
-        stem = os.path.splitext(fn)[0]
-        zoo_key = "CardArt/" + stem if kind == "CardArt" and stem in zoology else None
-        if kind in MODEL_KINDS and re.fullmatch(r"[a-z0-9][a-z0-9_\-]{1,60}(?:\.glb)?\.license\.json", fn):
-            continue
-        model = kind in MODEL_KINDS and fn.endswith(".glb") and NAME.fullmatch(fn)
-        proof_entries = []
-        if model:
-            for proof_name in (fn + ".license.json", fn[:-4] + ".license.json"):
-                candidate = by_path.get((ROOT_FOLDER + "/" + kind + "/" + proof_name).lower())
-                if candidate:
-                    proof_entries.append(candidate)
-        proof_hash = [item.get("content_hash") for item in proof_entries]
-        prev = state["files"].get(path)
-        if prev and prev.get("content_hash") == e.get("content_hash") and prev.get("status") not in ("recheck", "pending_batch_conflict") and (
-                not model or (prev.get("status") in ("accepted", "already_approved") and prev.get("proof_hash") == proof_hash)):
-            if prev.get("status") != "pending_review":
+    def inputs():
+        for e in entries:
+            path = e["path_display"]
+            if path.lower() in mirrored or not path.lower().startswith(ROOT_FOLDER.lower() + "/"):
                 continue
-            card = "CardArt/" + os.path.splitext(fn)[0]
-            if (approved_doc.get("approved", {}).get(card) != prev.get("sha256")
-                    or (fn != "ency_tab_sheet.png" and approved_doc.get("modelOriginals", {}).get(card, {}).get("sourceSha256") != prev.get("sha256"))):
+            rel = path[len(ROOT_FOLDER) + 1:]
+            if "/" not in rel or rel.startswith("_"):
                 continue
+            kind, fn = rel.split("/", 1)
+            stem = os.path.splitext(fn)[0]
+            zoo_key = "CardArt/" + stem if kind == "CardArt" and stem in zoology else None
+            if kind in MODEL_KINDS and re.fullmatch(r"[a-z0-9][a-z0-9_\-]{1,60}(?:\.glb)?\.license\.json", fn):
+                continue
+            model = kind in MODEL_KINDS and fn.endswith(".glb") and NAME.fullmatch(fn)
+            proof_entries = []
+            if model:
+                for proof_name in (fn + ".license.json", fn[:-4] + ".license.json"):
+                    candidate = by_path.get((ROOT_FOLDER + "/" + kind + "/" + proof_name).lower())
+                    if candidate:
+                        proof_entries.append(candidate)
+            proof_hash = [item.get("content_hash") for item in proof_entries]
+            prev = state["files"].get(path)
+            if prev and prev.get("content_hash") == e.get("content_hash") and prev.get("status") not in ("recheck", "pending_batch_conflict") and (
+                    not model or (prev.get("status") in ("accepted", "already_approved") and prev.get("proof_hash") == proof_hash)):
+                if prev.get("status") != "pending_review":
+                    continue
+                card = "CardArt/" + os.path.splitext(fn)[0]
+                if (approved_doc.get("approved", {}).get(card) != prev.get("sha256")
+                        or (fn != "ency_tab_sheet.png" and approved_doc.get("modelOriginals", {}).get(card, {}).get("sourceSha256") != prev.get("sha256"))):
+                    continue
+            why, raw = None, None
+            if kind not in IMAGE_KINDS | MODEL_KINDS:
+                why = f"모르는 종류 폴더 '{kind}'"
+            elif "/" in fn or not NAME.match(fn):
+                why = "이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb)"
+            elif kind == "CardArt" and stem.startswith("zoo_") and not zoo_key:
+                why = "ZOOLOGY_UNKNOWN_CARD_ID"
+            elif zoo_key and not fn.endswith(".png"):
+                why = "ZOOLOGY_ORIGINAL_PNG_REQUIRED"
+            elif kind in IMAGE_KINDS and not fn.endswith((".png", ".jpg", ".jpeg")):
+                why = "그림 폴더에는 png/jpg 만"
+            elif kind in MODEL_KINDS and not fn.endswith(".glb"):
+                why = "모델 폴더에는 glb 만(FBX 는 GLB 로 바꿔서)"
+            else:
+                try:
+                    raw = src.download(path, MAX_IMAGE if kind in IMAGE_KINDS else MAX_MODEL)
+                except RuntimeError as err:
+                    why = str(err)
+                except OSError:
+                    why = "INBOX_SOURCE_READ_FAILED"
+            is_knowledge_card = kind == "CardArt" and stem in card_fields
+            job = (kind, fn, raw, e.get("size"), e.get("content_hash"), bool(local), is_knowledge_card) if raw is not None else None
+            yield (e, path, kind, fn, stem, model, zoo_key, proof_entries, proof_hash, prev), job, why
+
+    workers = 1 if "--serial-preflight" in sys.argv else PREFLIGHT_WORKERS
+    for context, (result, why, digest, data_blob) in ordered_preflight(inputs(), workers):
+        e, path, kind, fn, stem, model, zoo_key, proof_entries, proof_hash, prev = context
         rec = {"content_hash": e.get("content_hash"), "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "kind": kind}
-        why, result, raw_proof, proof_path = None, None, None, None
-        existing_inbox = False
+        raw_proof, proof_path, existing_inbox = None, None, False
         if model:
             rec["proof_hash"] = proof_hash
-        if kind not in IMAGE_KINDS | MODEL_KINDS:
-            why = f"모르는 종류 폴더 '{kind}'"
-        elif "/" in fn or not NAME.match(fn):
-            why = "이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb)"
-        elif kind == "CardArt" and stem.startswith("zoo_") and not zoo_key:
-            why = "ZOOLOGY_UNKNOWN_CARD_ID"
-        elif zoo_key and not fn.endswith(".png"):
-            why = "ZOOLOGY_ORIGINAL_PNG_REQUIRED"
-        elif kind in IMAGE_KINDS and not fn.endswith((".png", ".jpg", ".jpeg")):
-            why = "그림 폴더에는 png/jpg 만"
-        elif kind in MODEL_KINDS and not fn.endswith(".glb"):
-            why = "모델 폴더에는 glb 만(FBX 는 GLB 로 바꿔서)"
-        else:
-            try:
-                raw = src.download(path, MAX_IMAGE if kind in IMAGE_KINDS else MAX_MODEL)
-            except RuntimeError as err:
-                why = str(err)
-                raw = None
-            if raw is not None:
-                if kind in IMAGE_KINDS:
-                    result, why = check_image(kind, fn, raw, os.path.join(tmpdir, fn))
-                else:
-                    result, why = check_model(fn, raw, kind)
+        if why in ("INBOX_SOURCE_RECEIPT_INVALID", "INBOX_SOURCE_CHANGED_AFTER_LIST", "INBOX_SOURCE_READ_FAILED"):
+            # Metadata no longer identifies these bytes. Retry; never move it to _rejected or stage it.
+            rec.update(status="recheck", reason=why)
+            if prev and all(prev.get(k) == rec.get(k) for k in ("content_hash", "proof_hash", "status", "reason")):
+                rec["at"] = prev.get("at", rec["at"])
+            state["files"][path] = rec
+            log("DROPBOX_INBOX_PREFLIGHT_RECHECK", path, why)
+            continue
+        if result and not why and model:
+            result, why = check_model(fn, result[1], kind, container_checked=True)
         if result and not why:
             out_name, data = result
-            digest = hashlib.sha256(data).hexdigest()
             if zoo_key:
                 # check_image already validates the canonical 7:10 RGBA original with live alpha.
                 # A JPEG conversion must never stand in for a submitted animal PNG.
@@ -793,7 +870,7 @@ def main():
                     continue
             if model:
                 registered = registry.get(kind + "/" + out_name[:-4], {})
-                if registered.get("assetId") and registered.get("usePermissionGranted") is True and registered.get("sourceSha256") == digest and blob_sha(data) in known:
+                if registered.get("assetId") and registered.get("usePermissionGranted") is True and registered.get("sourceSha256") == digest and data_blob in known:
                     rec.update(status="already_approved", file=out_name, sha256=digest, reason="동일 등록 원본 보존")
                     state["files"][path] = rec
                     continue
@@ -814,7 +891,7 @@ def main():
                                 and not checked_proof.get("registrationApproved")
                                 and not checked_proof.get("productionVerified")
                                 and not checked_proof.get("actualRobloxRuntimeVerified")
-                                and blob_sha(data) not in known):
+                                and data_blob not in known):
                             # 보류본은 실행·등록 대상이 아니다. 승인 증빙이나 기존 보류본을 덮어쓰지 않는다.
                             hold = os.path.join(GAME, "assets", "inbox-hold", kind)
                             candidate = os.path.join(hold, out_name)
@@ -876,7 +953,7 @@ def main():
                     state["files"][path] = rec
                     log("DROPBOX_INBOX_CARD_REVIEW_PENDING", card)
                     continue
-                if blob_sha(data) in known:
+                if data_blob in known:
                     rec.update(status="already_approved", file=out_name, sha256=digest, reason="동일 승인 원본 보존")
                     state["files"][path] = rec
                     continue
@@ -904,9 +981,9 @@ def main():
                     rec.update(status="pending_review", file=out_name, sha256=digest, reason="해전 원형 버튼 승인 해시 불일치")
                     state["files"][path] = rec
                     continue
-            if blob_sha(data) in known and not (existing_inbox and known[blob_sha(data)] ==
+            if data_blob in known and not (existing_inbox and known[data_blob] ==
                     os.path.relpath(os.path.join(GAME, "assets", "inbox", kind, out_name), REPO)):
-                why = f"중복(이미 {known[blob_sha(data)]})"
+                why = f"중복(이미 {known[data_blob]})"
             else:
                 rec.update(status="accepted", file=out_name, sha256=digest)
                 if MODEL_NOTES.get(fn):
