@@ -3303,3 +3303,10 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | am_turtle_green.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/am_turtle_green.png |
 | `cardart/` | am_manowar_jelly.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/am_manowar_jelly.png |
 | `cardart/` | am_lobster_spiny.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/am_lobster_spiny.png |
+| `cardart/` | pac_kangaroo.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/pac_kangaroo.png |
+| `cardart/` | pac_koala.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/pac_koala.png |
+| `cardart/` | pac_kiwi.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/pac_kiwi.png |
+| `cardart/` | pac_humpback.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/pac_humpback.png |
+| `cardart/` | pac_sea_otter.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/pac_sea_otter.png |
+| `cardart/` | pac_platypus.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/pac_platypus.png |
+| `cardart/` | pac_tasmanian_devil.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/pac_tasmanian_devil.png |
