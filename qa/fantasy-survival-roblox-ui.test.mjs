@@ -518,7 +518,10 @@ test('original village well matches human-scale medieval proportions and keeps c
   assert.ok(Math.abs(ring[0]*scale-6.16)<.08,'real original stone ring diameter');
   assert.ok(Math.abs(roof[0]*scale-8.99)<.08,'wide original pitched roof');
   assert.match(server,/local wellHeightStuds=12\.2/);
-  assert.match(server,/worldAsset\("villageWell",Vector3\.new\(0,3,-146\),wellHeightStuds\)/);
+  assert.match(server,/place\("villageWell","Well",Vector3\.zero,wellHeightStuds,false\)/);
+  assert.match(server,/local model=worldAsset\(key,center\+offset,height\)/);
+  assert.match(server,/for index,village in ipairs\(mushroomVillages\) do/);
+  assert.match(server,/if placed==expected and forgeReady and marketReady then townsReady\+=1 end/);
   assert.match(server,/mesh\.CanCollide=ring or post/);
   assert.match(server,/mesh\.CanQuery=ring or post/);
   // GLB has 6 tiny 64px palette PNGs; in-game clone substitutes real native textures.
