@@ -3305,7 +3305,9 @@ test('R15 주민 얼굴은 고전 데칼과 입체 원본을 각각 보존하고
     assert.match(step.code,/h:IsA\("MeshPart"\) and h.MeshId~="" and h:FindFirstChildWhichIsA\("FaceControls",true\)/);
     assert.match(step.code,/mode=="native_dynamic" and native and #front==0/);
     assert.match(step.code,/if mode=="classic_decal" then\s+assert\(#front==1/);
-    assert.match(step.code,/front\[1\]\.Texture~="" and front\[1\]:GetAttribute\("MareResidentFaceLayer"\)==true/);
+    assert.match(step.code,/h:GetAttribute\("MareResidentFaceLayer"\)==true/);
+    assert.match(step.code,/front\[1\]\.ClassName=="Decal" and front\[1\]\.Texture=="rbxasset:\/\/textures\/face\.png"/);
+    assert.doesNotMatch(step.code,/front\[1\]:GetAttribute\("MareResidentFaceLayer"\)/);
   }
   assert.equal(captures.filter(step=>step.code?.includes('VILLAGER_CAPTURE_ANGLE_MISMATCH:')).length,96);
   assert.equal(captures.filter(step=>step.code?.includes('VILLAGER_ISOLATION_RESTORE_FAILED')).length,12);
