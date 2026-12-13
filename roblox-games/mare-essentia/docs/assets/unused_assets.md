@@ -11,13 +11,7 @@
 - `Castle/wall-pillar`
 - `Castle/wall-to-narrow`
 - `Interior/beddouble`
-- `Interior/bookcaseclosedwide`
 - `Interior/coatrackstanding`
-- `Interior/lampwall`
-- `Interior/rugrectangle`
-- `Interior/sidetable`
-- `Interior/sidetabledrawers`
-- `Interior/tableround`
 - `Materials/london-dry-mud-field-001-source`
 - `Materials/mat_wall_plaster_beige_bc`
 - `Monsters/boss_g47`
@@ -26,4 +20,4 @@
 - `Monsters/skeleton-warrior`
 - `Monsters/umibozu_apparition`
 
-총 23개
+총 17개
