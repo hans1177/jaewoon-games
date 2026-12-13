@@ -1128,10 +1128,13 @@ function Window.mount(root: any, ctx: any)
 	end
 	local function drawTabs()
 		clear(tabs)
-		button(tabs, "QuestTab", "이야기", UDim2.new(), UDim2.new(0.48, 0, 1, 0), if tab == "quests" then GOLD else PANEL, function()
+		button(tabs, "QuestTab", "이야기", UDim2.new(), UDim2.new(0.32, 0, 1, 0), if tab == "quests" then GOLD else PANEL, function()
 			if tab ~= "quests" or not journal then tab,journal = "quests",true; draw() end
 		end)
-		button(tabs, "CardBoxTab", "물품 상자", UDim2.fromScale(0.49, 0), UDim2.new(0.51, 0, 1, 0), if tab == "box" then GOLD else PANEL, function()
+		button(tabs, "KnowledgeCollectionTab", "지식 수집 보상", UDim2.fromScale(0.34, 0), UDim2.fromScale(0.32, 1), if tab=="knowledge" then GOLD else PANEL, function()
+			if tab~="knowledge" then tab="knowledge"; draw() end
+		end)
+		button(tabs, "CardBoxTab", "물품 상자", UDim2.fromScale(0.68, 0), UDim2.new(0.32, 0, 1, 0), if tab == "box" then GOLD else PANEL, function()
 			if tab ~= "box" then tab = "box"; draw() end
 		end)
 	end
@@ -1149,6 +1152,40 @@ function Window.mount(root: any, ctx: any)
 			return
 		end
 		view = ctx.view()
+		if tab=="knowledge" then
+			headerTitle.Text="지식 수집 보상"
+			local chest=ctx.Quests.BattleChest
+			local ledger=view.cardAcquisition.knowledgeCollection or {}
+			local contents=scroll(pane,"KnowledgeCollectionGrades",UDim2.new(),UDim2.fromScale(1,1))
+			layout(contents,5)
+			local line=label(contents,"어느 지역이든 같은 등급 · 서로 다른 분야 5장\n서재에 보고하면 같은 등급 상자 · 카드는 그대로",UDim2.new(),UDim2.new(1,-5,0,56),14,true)
+			line.LayoutOrder=0
+			for tier,name in chest.Names do
+				local key=chest.collectionKey(tier)
+				local row=block(contents,"KnowledgeCollectionGrade_"..tier,UDim2.new(),UDim2.new(1,-5,0,68),PANEL)
+				row.LayoutOrder=tier
+				local item=(ledger.progress or {})[key]
+				local pending=(view.cardAcquisition.battleChests or {})[key]
+				local taken=(ledger.taken or {})[key]
+				local count=if taken then 5 else math.min(item and item.count or 0,5)
+				label(row,name.." 상자 · "..count.."/5",UDim2.fromOffset(8,3),UDim2.new(1,-115,0,26),16,true)
+				local names={}
+				for _,id in (if type(taken)=="table" then taken else item and item.ids or {}) do
+					local def=ctx.knowledgeDef(id)
+					if def then table.insert(names,def.name) end
+				end
+				local detail=label(row,if #names>0 then table.concat(names," · ") else "등급이 같은 지식카드가 필요해요",
+					UDim2.fromOffset(8,32),UDim2.new(1,-16,0,34),12,false,PALE)
+				detail.TextWrapped=true
+				if pending or (not taken and count==5 and ledger.atScholar) then
+					button(row,"OpenKnowledgeCollectionChest",if pending then "상자 열기" else "학자에게 보고",UDim2.new(1,-108,0,4),UDim2.fromOffset(101,28),
+						GOLD,function() ctx.onBattleChest(key,region) end)
+				elseif taken or count==5 then
+					label(row,if taken then "수령 완료" else "서재에서 보고",UDim2.new(1,-108,0,4),UDim2.fromOffset(101,28),13,true,PALE)
+				end
+			end
+			return
+		end
 		if journal then
 			mountJournal(pane,ctx,journalState,readExistingPath,{connect=connect})
 			return

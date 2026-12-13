@@ -578,12 +578,12 @@ function DeckBuilder.build(parent, ctx)
 		end
 		local ledger = book.routine or {}
 		modeHint.Text = if mode == "practice" then (if book.starterLoanReview then "대여 덱의 구성과 규칙을 먼저 확인하세요"
-			elseif ledger.practiceCredit then "첫 승리 보상 선택 가능"
-			elseif book.practiceDone then "연습전 보상 받음" else "첫 승리 한 번만 보상")
+			elseif (ledger.practiceChests or 0) > 0 then string.format("열 수 있는 연습 상자 %d개", ledger.practiceChests)
+			elseif ledger.practiceEarnedToday then "오늘 상자 획득 완료" else "오늘 첫 승리 · 카드 상자 1개")
 			elseif introLoan then "입문 의뢰 한정 대여 · 소장/일반 판승 보상 없음"
 			elseif cur.dirty then "덱을 저장한 뒤 대결할 수 있어요"
-			elseif not cur.okDeck then "일반 대결은 소장 덱이 필요해요 · 이야기에서 카드를 모으세요"
-			else string.format("판승 %d/%d · 오늘 %d회 남음", ledger.rounds or 0, ledger.roundsPerCard or 3, ledger.duelLeft or 0)
+			elseif not cur.okDeck then "일반 대결은 소장 덱이 필요해요 · 상자에서 카드를 모으세요"
+			else "대결 보상은 준비 중"
 		departureSummary.Text = if mode == "practice" then string.format("연습용 덱 · %d장", #(book.practiceIds or {}))
 			elseif introLoan then "입문 대여 덱" else "사용할 덱  |  " .. deckLabel
 		start.Active = not blocked

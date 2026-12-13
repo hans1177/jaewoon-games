@@ -479,6 +479,10 @@ return function(D: any, S: any)
 				end
 			end
 		end
+		-- Shop progression uses real post-tariff sale profit, not arrival, investments or gifts.
+		for _, threshold in D.Quests.BattleChest.creditTrade(state,D.Ports.Ports[state.portId].country,profit) do
+			table.insert(msgs,string.format("카드 상인: 누적 교역 순이익 %d코인 달성",threshold))
+		end
 		state.harborTrade = state.harborTrade or {}
 		state.harborTrade[state.portId] = (state.harborTrade[state.portId] or 0) + (tonumber(amount) or 0)
 		recordPortTrade(state, amount)
