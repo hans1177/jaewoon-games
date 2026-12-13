@@ -10560,7 +10560,22 @@ function PortScene.build(info, onFacility)
 				local scale = math.min(1, 40 / math.max(width, 0.01), 34 / math.max(depth, 0.01))
 				if scale < 1 then signature:ScaleTo(signature:GetScale() * scale) end
 				local center, _, height = groundBounds()
-				signature:PivotTo(signature:GetPivot() + Vector3.new(f.pos.X - center.X, f.pos.Y - center.Y + height * 0.5, f.pos.Z - center.Z))
+				-- 등록 시설의 최종 축소 후 투명 루트나 보조 경계가 아니라 보이는 기초를 필지 높이에 맞춘다.
+				-- 수평 외곽·필지·입구 계산은 기존 전체 경계를 유지한다.
+				local groundY = center.Y - height * 0.5
+				if originalFacility then
+					local visibleGroundY = math.huge
+					for _, piece in signature:GetDescendants() do
+						if piece:IsA("BasePart") and piece.Transparency < 0.98 then
+							local half, pose = piece.Size * 0.5, piece.CFrame
+							local lowY = pose.Position.Y - math.abs(pose.RightVector.Y) * half.X
+								- math.abs(pose.UpVector.Y) * half.Y - math.abs(pose.LookVector.Y) * half.Z
+							visibleGroundY = math.min(visibleGroundY, lowY)
+						end
+					end
+					if visibleGroundY < math.huge then groundY = visibleGroundY end
+				end
+				signature:PivotTo(signature:GetPivot() + Vector3.new(f.pos.X - center.X, f.pos.Y - groundY, f.pos.Z - center.Z))
 				signature:SetAttribute("FacilityFootprintFitScale", scale)
 			end
 			if originalFacility and (not signature or not signature:FindFirstChildWhichIsA("BasePart", true)) then
