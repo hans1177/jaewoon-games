@@ -12,7 +12,7 @@ export type Card = {
 	description: string,
 	source: string, -- 발견 방법 (표시용)
 	fromYear: number?, -- 실제 등장 시기 이전 연구/발견 방지(명시된 카드만)
-	research: { found: { string }?, reported: { string }?, quest: string?, assistDisc: string?, allowReported: string? }?, -- 단계형 연구 과정(신규 카드만)
+	research: { found: { string }?, reported: { string }?, quest: string?, assistDisc: string?, allowReported: string?, studyOnly: boolean? }?, -- 단계형 연구 과정(신규 카드만)
 	visitPort: string?, -- 단순 방문으로 등록되는 카드만 명시. 기존 지점의 드롭률은 바꾸지 않는다.
 	meta: {
 		kind: string?, -- 오인 분류 방지: 신규/애매한 개체는 명시 종류가 기존 이름 유추보다 우선한다.

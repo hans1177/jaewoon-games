@@ -2047,6 +2047,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	end
 	local regionalHeadwear = nil
 	local regionalHeadwearExpected = nil
+	local clearNordicFurHat = false
 	if npcOutfit and not suppressHeadwear and type(year) == "number" and year >= 1500 and year < 1800
 		and model:GetAttribute("Age") ~= "child" then
 		local adultMale = gender == "male"
@@ -2062,6 +2063,17 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local guard = string.find(profile, "citizen_guard_", 1, true) == 1 or NPC_PROFESSION_LOOK[profession] == "guard"
 		local variant = math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1)
 		local merchant = profession == "merchant" or profession == "banker"
+		local nordicFurHat = false
+		if culture == "nordic" then
+			local season = model.Parent:GetAttribute("CitySeasonIndex")
+			local weather = model.Parent:GetAttribute("PortVisualWeather")
+			-- NpcWeatherLayer is only a spawn snapshot; follow the live port for this hat.
+			local adverse = if citizenResident and (season ~= nil or weather ~= nil)
+				then weather == "snow" or weather == "rain" or weather == "storm"
+				else model:GetAttribute("NpcWeatherLayer") == "outer_coat"
+			nordicFurHat = season == 1 or adverse
+			clearNordicFurHat = citizenResident and not nordicFurHat
+		end
 		if culture == "korea" then
 			if worker or sailor then regionalHeadwear = "acc_korea_sakkat"
 			elseif adultMale and (official or merchant or variant % 3 == 0) then regionalHeadwear = "acc_korea_gat" end
@@ -2073,8 +2085,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		elseif culture == "wafrica" and adultFemale then regionalHeadwear = "acc_wafrica_gele"
 		elseif culture == "malabar" and adultMale and (worker or merchant) then regionalHeadwear = "acc_malabar_turban"
 		elseif culture == "seasia" and adultMale and (worker or sailor) then regionalHeadwear = "acc_seasia_headcloth"
-		elseif culture == "nordic" and (model:GetAttribute("NpcWeatherLayer") == "outer_coat"
-			or model.Parent:GetAttribute("CitySeasonIndex") == 1) then regionalHeadwear = "acc_nordic_furhat"
+		elseif nordicFurHat then regionalHeadwear = "acc_nordic_furhat"
 		elseif culture == "stone" and adultFemale and model:GetAttribute("AppearancePortId") == "st_petersburg"
 			and (official or merchant or variant % 3 == 0) then regionalHeadwear = "acc_stone_kokoshnik"
 		elseif accessoryAllowed then
@@ -3340,6 +3351,15 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			for _, worn in model:GetChildren() do
 				if (worn:IsA("Model") or worn:IsA("Accessory")) and (string.match(worn.Name, "^R15Asset_acc_.+_Head$")
 					or string.match(worn.Name, "^R15Asset_cc0_.+_Head$")) then worn:Destroy() end
+			end
+		end
+		-- In fair weather the fur hat is no longer selected, not an asset waiting to load.
+		-- Clear only this retired slot so generic regional recovery cannot rediscover it.
+		if clearNordicFurHat then
+			local oldFurHat = model:FindFirstChild("R15Asset_acc_nordic_furhat_Head")
+			if oldFurHat and (oldFurHat:IsA("Model") or oldFurHat:IsA("Accessory")) then
+				oldFurHat:Destroy()
+				merged += 1
 			end
 		end
 		local featherHat = model:FindFirstChild("R15Asset_acc_feather_hat_Head")

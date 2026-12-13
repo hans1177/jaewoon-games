@@ -16,6 +16,7 @@ local Data = require(script.Parent.Ports)
 local Chains = require(script.Parent.ProductionChains)
 local Regions = require(script.Parent.Regions)
 local Nations = require(script.Parent.Nations)
+local FirstAdoptionSupply = require(script.Parent.FirstAdoptionSupply)
 local StartingInfrastructure = require(script.Parent.StartingInfrastructure)
 local WorldExpo = require(script.Parent.WorldExpo)
 local AlternateHistory = require(script.Parent.AlternateHistory)
@@ -26,6 +27,7 @@ for _, def in ipairs(FieldEvents :: any) do table.insert(AlternateHistoryEvents,
 
 local E = {}
 E.Nations = Nations -- 서버가 국가 요약을 부를 때 쓴다
+E.FirstAdoptionSupply = FirstAdoptionSupply
 
 local function historySources(): AlternateHistory.Sources
 	return { worldExpoView = (E :: any).worldExpoView, infrastructureBottlenecks = (E :: any).infrastructureBottlenecks }
@@ -65,8 +67,48 @@ E.CIVIL_TECH = {
 E.CIVIL_TECH_BY_ID = {}
 for _, node in ipairs(E.CIVIL_TECH) do E.CIVIL_TECH_BY_ID[node.id] = node end
 
+-- Narrow, locally filed core technology. It is not one of the original 13
+-- autonomous research nodes and does not run on ordinary knowledge reporting.
+E.QANAT_STUDY = table.freeze({
+	portId = "bandar_abbas", geography = "geo_persian_gulf", finding = "me_persian_qanat",
+	technology = "qanat_water_management",
+})
+local QANAT = E.QANAT_STUDY
+local qanatNode = {
+	id = QANAT.technology, name = "관개 수로 관리", disc = "civil_engineering",
+	field = "craft", level = 1.25, stage = 3, facility = "farm", resource = "iron", cost = 260,
+	effects = { food = 0.02 },
+}
+E.CIVIL_TECH_BY_ID[qanatNode.id] = qanatNode
+
+local function qanatStatus(t)
+	if t.id ~= QANAT.portId then return "outside" end
+	if not t.qanatDossier then return "dossier" end
+	if t.civTech[qanatNode.id] then return "adopted" end
+	if t.stage < qanatNode.stage then return "city" end
+	if (t.bld.farm or 0) < 1 then return "facility" end
+	if (t.tech[qanatNode.field] or 0) < qanatNode.level then return "research" end
+	if (t.stock[qanatNode.resource] or 0) < 1 then return "resource" end -- availability of tools; not consumed
+	if t.treasury < qanatNode.cost then return "capital" end
+	return "ready"
+end
+
+-- Call only after the shared store has accepted the validated municipal dossier.
+function E.recordQanatDossier(w)
+	local town = w.towns[QANAT.portId]
+	if town then town.qanatDossier = true end
+end
+
+local function adoptQanat(t)
+	if qanatStatus(t) ~= "ready" then return end
+	t.treasury -= qanatNode.cost
+	t.civTech[qanatNode.id] = true
+	t.civBonus.food = math.min(1.2, t.civBonus.food + qanatNode.effects.food)
+end
+
 -- [기술 상태] 역사 연도는 경쟁을 막지 않는다. 기존 실용화 조건은 모두 필요하다.
 function E.technologyStatus(t, node)
+	if node.id == QANAT.technology then return qanatStatus(t) end
 	if t.civTech[node.id] then return "adopted" end
 	if t.stage < node.stage then return "city" end
 	for _, prereq in ipairs(node.requires or {}) do
@@ -79,12 +121,21 @@ function E.technologyStatus(t, node)
 end
 
 -- [기술 확산·채택] 학문 보고와 교역으로 상승한 기존 t.tech 점수를 실제 시설 기술로 전환한다.
-function E.adoptTechnologies(t, _world: any?, onlyId: string?)
+function E.adoptTechnologies(t: any, world: any?, onlyId: string?)
 	local adopted = 0
 	for _, node in ipairs(E.CIVIL_TECH) do
 		if (not onlyId or onlyId == node.id) and E.technologyStatus(t, node) == "ready" then
 			t.treasury -= node.cost
 			t.civTech[node.id] = true
+			if world then
+				local first = world.firstTechnologyAttempts
+				if not first then first = {}; world.firstTechnologyAttempts = first end
+				-- E.step visits the sorted cities, so same-day ties stay deterministic.
+				if not first[node.id] then
+					first[node.id] = { portId = t.id, day = world.day,
+						supply = FirstAdoptionSupply.open(node, t, world.day, E.tradeAbsorb) }
+				end
+			end
 			for key, boost in pairs(node.effects) do
 				t.civBonus[key] = math.min(1.2, (t.civBonus[key] or 1) + boost)
 			end
@@ -106,7 +157,16 @@ function E.technologyView(t, year)
 			resource = node.resource, facility = node.facility, status = status,
 		})
 	end
-	return { year = math.floor(year), adopted = count, total = #E.CIVIL_TECH, rows = rows }
+	if t.id == QANAT.portId then
+		local status = qanatStatus(t)
+		if status == "adopted" then count += 1 end
+		table.insert(rows, {
+			id = qanatNode.id, name = qanatNode.name, discipline = qanatNode.disc,
+			field = qanatNode.field, level = qanatNode.level, requires = {},
+			resource = qanatNode.resource, facility = qanatNode.facility, status = status,
+		})
+	end
+	return { year = math.floor(year), adopted = count, total = #rows, rows = rows }
 end
 
 
@@ -920,7 +980,8 @@ function E.stepCivilization(w, t, gdp, grainProd, grainCons)
 		elseif f == "sea" then focus = t.shipyard and 1.5 or 1 end
 		t.tech[f] += base * focus / (t.tech[f] ^ 0.6)
 	end
-	E.adoptTechnologies(t)
+	E.adoptTechnologies(t, w)
+	adoptQanat(t) -- daily city tick only, never a ReportKnowledge/filing side effect
 	t.civ = E.civScore(t)
 end
 
@@ -994,7 +1055,8 @@ function E.snapshot(w)
 		local row = {}
 		for _, field in ipairs(WORLD_SCALARS) do row[field] = t[field] end
 		for _, field in ipairs(WORLD_MAPS) do row[field] = t[field] end
-		row.civTech = t.civTech
+		row.civTech = table.clone(t.civTech)
+		if id == QANAT.portId and t.qanatDossier then row.qanatDossier = true end
 		snap.towns[id] = row
 	end
 	return snap
@@ -1083,6 +1145,13 @@ function E.restoreWorld(snap: any)
 					for key, boost in pairs(node.effects) do
 						t.civBonus[key] = math.min(1.2, t.civBonus[key] + boost)
 					end
+				end
+			end
+			if id == QANAT.portId and row.qanatDossier == true then
+				t.qanatDossier = true
+				if type(row.civTech) == "table" and row.civTech[QANAT.technology] == true then
+					t.civTech[QANAT.technology] = true
+					t.civBonus.food = math.min(1.2, t.civBonus.food + qanatNode.effects.food)
 				end
 			end
 		end

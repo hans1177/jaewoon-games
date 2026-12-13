@@ -6572,6 +6572,84 @@ do
 	check("기존 단일 부모 학문: 이전의 완료 기록 보존", tree.disciplineOpen({reported={geo_tides=true}}, "geography"))
 end
 
+-- [전자기학] 근거 두 가지는 기존 실제 탐험/입항에서 시작하고, 합친 결과는 지식카드만 얻는다.
+do
+	local E, K = D.Economy, D.KnowledgeTree
+	local ring, drive, result = "study_faraday_induction_ring", "study_bockler_watermill_drive", "study_electric_generator_principle"
+	local function study(st, id)
+		return act(st, "StudyKnowledgeCard", { cardId = id, complete = true, generatorInstalled = true })
+	end
+	local function report(st, id)
+		return act(st, "ReportKnowledge", { scholarId = "port_report", cardId = id })
+	end
+	local function year(st, year)
+		st.day = (year - st.startYear) * 365
+	end
+	local function cardFromView(st, id)
+		for _, card in S.View.build(st, ctx).codex.cards do if card.id == id then return card end end
+		return nil
+	end
+	local st = newState("england")
+	st.portId, st.startYear = "london", 1517
+	st.careers.adventure.level, st.ship.supplies, st.coins = 3, 500, 1500
+	check("전자기학 시작: 연구 입력 위조나 지역 섞기로 발전기 결과를 받지 못함", not study(st, result)
+		and not st.discovered[result] and not st.reported[result])
+	check("전자기학: 기존 런던 투자로 실제 서재 접근 열기", act(st, "Invest", { amount = 1000 })
+		and D.Facilities.has("scholar", "london", S.Harbor.level(st), S.Village.portDev(st, "london").level))
+	local okObserved = handlers.Explore(st, { siteId = "auto_physics_london_mid" }, { rng = function() return 0 end })
+	check("전자기학 물리 근거: 기존 런던 현장 탐험에서 자기와 지구 발견", okObserved and st.discovered.phy_magnetism
+		and K.ById.phy_magnetism.disc == "physics")
+	check("전자기학 물리 근거: 실제 자기와 지구 보고", report(st, "phy_magnetism") and st.reported.phy_magnetism)
+	year(st, 1830)
+	check("전자기학: 1831년 기록은 기존 보고가 있어도 1830년에는 해금되지 않음", not study(st, ring))
+	year(st, 1831)
+	check("전자기학: 런던에서 정상 문헌 연구로 유도 고리 기록, 아직 보고 미완료", study(st, ring)
+		and st.discovered[ring] and not st.reported[ring] and K.ById[ring].disc == "physics")
+	check("전자기학: 연구 후 단순 방문/다시 연구로 중복 획득 불가", not study(st, ring)
+		and not S.Discovery.grantCard(st, result, {}, { method = "visit" }))
+	check("전자기학: 물리 기록만 보고하면 여전히 융합 잠김", report(st, ring) and st.reported[ring]
+		and #K.ById[result].needs == 2 and not study(st, result))
+	local locked = cardFromView(st, result)
+	check("전자기학: 기존 도감은 확인되지 않은 역학 보고를 나열", locked and not locked.studyReady
+		and locked.studyLocked and locked.studyLocked:find("뵈클러", 1, true) ~= nil)
+
+	st.portId = "antwerp"
+	check("전자기학 역학 근거: 안트베르펀 입항의 기존 수차 방앗간 기록", S.Discovery.grantVisitCards(st, "antwerp", {}) >= 1
+		and st.discovered.industry_watermill and K.ById.industry_watermill.disc == "mechanics")
+	check("전자기학: 수차를 발견한 것만으로 도해 연구 불가", not study(st, drive))
+	check("전자기학: 수차 보고 뒤 기존 연구로 별개 역학 자료 확보", report(st, "industry_watermill") and study(st, drive)
+		and st.discovered[drive] and not st.reported[drive] and K.ById[drive].disc == "mechanics")
+	st.portId = "london"
+	check("전자기학: 두 연구가 발견되어도 역학 보고가 없으면 최종 문헌 잠김", not study(st, result)
+		and not st.reported[drive] and not st.discovered[result])
+	st.portId = "antwerp"
+	check("전자기학: 역학 보고건은 기존 서재에서 독립적으로 확인", report(st, drive) and st.reported[drive]
+		and st.reported[ring] and not study(st, result))
+
+	local withoutPhysics = S.State.sanitize(S.State.serialize(st))
+	withoutPhysics.portId, withoutPhysics.reported[ring] = "london", nil
+	check("전자기학: 역학만 보고하고 물리학을 빼면 서버에서 최종 연구 거절", not study(withoutPhysics, result)
+		and not withoutPhysics.discovered[result])
+	st = S.State.sanitize(S.State.serialize(st))
+	st.portId = "london"
+	local ready = cardFromView(st, result)
+	check("전자기학: 두 기존 보고가 저장·로드 후에도 실제 런던 연구 버튼을 엶", ready and ready.studyReady
+		and ready.studyPortId == "london" and st.reported[ring] and st.reported[drive])
+	check("전자기학: 보고 완료 뒤에도 방문이나 연구라고 붙인 문자열로 직접 지급 불가",
+		not S.Discovery.grantCard(st, result, {}, { method = "visit" })
+			and not S.Discovery.grantCard(st, result, {}, { method = "research" })
+			and not st.discovered[result])
+	local priorCargo = S.State.cargoUsed(st)
+	check("전자기학: 런던 융합 연구 지급은 진짜 발견 단 한 장만", study(st, result)
+		and st.discovered[result] and not st.reported[result] and not study(st, result))
+	check("전자기학: 최종 카드의 별도 기존 보고만 성공하며 중복 불가", report(st, result)
+		and st.reported[result] and K.status(st, K.ById[result]) == "done" and not report(st, result))
+	local roundtrip = S.State.sanitize(S.State.serialize(st))
+	check("전자기학: 기존 저장키로 발견·보고 유지, 발전기 상품이나 기존 13개 도시 기술 변화 없음",
+		roundtrip.discovered[result] and roundtrip.reported[result] and S.State.cargoUsed(roundtrip) == priorCargo
+		and D.Ports.Goods.electric_generator == nil and E.CIVIL_TECH_BY_ID.electric_generator == nil and #E.CIVIL_TECH == 13)
+end
+
 -- 학자의 서재 읽기 퀴즈도 같은 발견·1회 보상 경로를 쓴다.
 do
 	local Quiz = require("./Shared/ScholarQuiz")

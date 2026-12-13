@@ -403,7 +403,13 @@ test('탐험 자동저장과 종료 저장은 동일 세션에서 겹치지 않�
   const save = core.slice(core.indexOf('local function saveSession('), core.indexOf('local function reply('));
   assert.match(save,/if final and session\.state\.pendingBattle then\s+local settled, reason = S\.Battle\.resolve\(session\.state, ctx, false\)/);
   assert.match(save,/local written, stored = pcall\(writePlayerSnapshot, player, session, data\)\s+if not written and final then\s+task\.wait\(1\)\s+written, stored = pcall\(writePlayerSnapshot, player, session, data\)\s+end\s+if not written then error\(stored\) end/);
-  assert.match(core,/local stored = store:UpdateAsync\(keyFor\(player\), function\(previous\)\s+decision = S\.State\.royalWriteDecision\(previous, session\.savedCampaign, data, claim\)\s+if decision == "stale" then return nil end\s+if decision == "replay" then return previous end\s+return data/);
+  // The production guard combines royal, research and municipal receipts; its
+  // transition behavior is exercised by the existing native save_compat case.
+  assert.match(core,/local stored = store:UpdateAsync\(keyFor\(player\), function\(previous\)\s+decision = D\.PlayerSnapshotGuard\.decide\(D, S\.State, previous, session\.savedCampaign, data, claim, research, reservation\)\s+if decision == "stale" then return nil end\s+if decision == "replay" then return previous end\s+return data/);
+  assert.match(save,/if not final and \(session\.pendingRoyalGrant or D\.PlayerSnapshotGuard\.hasUnfinishedReceipt\(session\)\) then return end/);
+  const waitForCurrentSave = save.indexOf('while session.saving and sessions[player] == session do');
+  const checkUnfinishedAfterWaiting = save.indexOf('or D.PlayerSnapshotGuard.hasUnfinishedReceipt(session)\n', save.indexOf('if final then'));
+  assert.ok(waitForCurrentSave >= 0 && checkUnfinishedAfterWaiting > waitForCurrentSave, '종료 저장은 진행 중인 증서 쓰기를 먼저 기다린다');
   assert.match(save,/if ok and rankStore and fame ~= nil then/);
   assert.match(core,/session\.saving = true\s+session\.dirty = false/);
   assert.match(core,/if not ok then\s+session\.dirty = true/);

@@ -7,6 +7,7 @@ local KB = require("./Shared/KnowledgeBattle")
 
 local D: { [string]: any } = {
 	Ports = require("./Shared/Ports"),
+	AssetIds = require("./Shared/AssetIds"),
 	PortEras = require("./Shared/PortEras"),
 	SeaCards = require("./Shared/SeaCards"),
 	Ships = require("./Shared/Ships"),
@@ -1988,6 +1989,210 @@ do
 	local count = 0
 	for _ in primary do count += 1 end
 	check("비항해 백과 12학문 이상, 검증된 4지선다 36문제 이상", entries >= 12 and count >= 12 and questions >= 36)
+end
+
+
+-- One autonomous irrigation pilot: real existing discovery/report/study → opted-in city dossier.
+do
+	local eco: any = D.Economy
+	local project: any = eco.QANAT_STUDY
+	local node: any = eco.CIVIL_TECH_BY_ID[project.technology]
+	local actions: any = Registry.handlers
+	local econ: any = S.Econ
+	local state: any = S.State.new("ottoman",1650)
+	local fieldRng={rng=function() return 0 end}
+	state.portId=project.portId
+	state.careers.adventure.level=8
+	state.ship.supplies=200
+	for _,id in { "ast_polaris", "ast_moon_phases", "ast_orion" } do
+		state.discovered[id],state.reported[id]=true,true -- established prior reports keep the existing geography gate
+	end
+	local initial=eco.newWorld({seed=21910,year=1650})
+	local city=initial.towns[project.portId]
+	city.stage,city.pop,city.treasury=3,6000,10000
+	city.tech.craft,city.bld.farm,city.stock.iron=1.30,50,8
+	local persisted: any=eco.snapshot(initial)
+	persisted.revision=1
+	local calls=0
+	local failOnce=true
+	local store: any={}
+	function store:GetAsync() return persisted end
+	function store:UpdateAsync(_,update)
+		calls+=1
+		if failOnce then failOnce=false; error("timeout") end
+		local new=update(persisted)
+		if new then persisted=new end
+		return new
+	end
+	econ.reset()
+	econ.bindStore(store,"qanat-fixture")
+	local function display(): any return econ.town(state,project.portId).technology.qanatStudy end
+	check("관개: 기존 13종 보존, 추가 기술은 해당 도시만", #eco.CIVIL_TECH==13 and eco.technologyView(initial.towns.london,1650).total==13
+		and eco.technologyView(city,1650).total==14 and eco.technologyStatus(initial.towns.london,node)=="outside")
+	check("관개: 원본 항구에서 실제 탐험으로 지리 카드 획득", actions.Explore(state,{siteId="bandar_hormuz"},fieldRng)
+		and state.discovered[project.geography] and state.cardOrigins[project.geography].siteId=="bandar_hormuz")
+	check("관개: 카드 보유·가짜 제출 정보로는 연구/접수 불가", display().status=="report"
+		and not actions.StudyKnowledgeCard(state,{cardId=project.finding}) and not actions.FileQanatStudy(state,{approval=true}))
+	local branches: any=D.KnowledgeTree.ById
+	check("관개: 지리 보고와 토목공학 결과는 실제 다른 분야", branches[project.geography].disc=="geography" and branches[project.finding].disc=="civil_engineering")
+	check("관개: 원래 지리 보고만으로는 도시 세계 권한이나 결과가 생기지 않음",
+		actions.ReportKnowledge(state,{scholarId="port_report",cardId=project.geography})
+		and display().status=="study" and not actions.FileQanatStudy(state,{finding=project.finding}))
+	check("관개: 원래 현지 문헌 연구 후에 결과 지식과 제출만 열림",
+		actions.StudyKnowledgeCard(state,{cardId=project.finding}) and state.discovered[project.finding]
+		and state.cardOrigins[project.finding].method=="research"
+		and state.cardOrigins[project.finding].portId==project.portId and display().canFile and calls==0)
+	local personalCoins,personalFame=state.coins,state.fame
+	state.portId="london"
+	check("관개: 원격 제출과 다른 도시 화면에서 접수 불가", not actions.FileQanatStudy(state,{portId=project.portId})
+		and econ.town(state,"london").technology.qanatStudy==nil)
+	state.portId=project.portId
+	check("관개: 직접 제출은 접수 대기로만 표시, 반복 제출과 자원 변경 금지", actions.FileQanatStudy(state,{})
+		and display().status=="pending" and not actions.FileQanatStudy(state,{}) and not persisted.towns[project.portId].qanatDossier)
+	check("관개: 저장 실패는 정치 장부의 성공이나 실용화가 아님", not econ.sync(state,true)
+		and display().status=="pending" and not persisted.towns[project.portId].qanatDossier)
+	check("관개: 실제 공유 저장 후 접수, 개인·도시 보상/시설은 건드리지 않음", econ.sync(state,true)
+		and display().status=="filed" and persisted.towns[project.portId].qanatDossier==true
+		and not persisted.towns[project.portId].civTech[project.technology]
+		and state.coins==personalCoins and state.fame==personalFame)
+	local live: any=eco.restoreWorld(persisted)
+	local control: any=eco.restoreWorld(persisted)
+	local a,b=live.towns[project.portId],control.towns[project.portId]
+	b.qanatDossier=nil
+	a.stage=2
+	check("관개: 도시 발전 조건", eco.technologyStatus(a,node)=="city")
+	a.stage,a.bld.farm=3,0
+	check("관개: 기존 농장 조건", eco.technologyStatus(a,node)=="facility")
+	a.bld.farm,a.tech.craft=b.bld.farm,1.24
+	check("관개: 연구 점수 조건", eco.technologyStatus(a,node)=="research")
+	a.tech.craft,a.stock.iron=b.tech.craft,0
+	check("관개: 실제 현지 철 재고 조건", eco.technologyStatus(a,node)=="resource")
+	a.stock.iron,a.treasury=b.stock.iron,259
+	check("관개: 독립 도시 국고 조건", eco.technologyStatus(a,node)=="capital")
+	a.treasury=b.treasury
+	eco.adoptTechnologies(a)
+	eco.adoptTechnologies(b)
+	check("관개: 기존 보고 경로가 읽는 일반 채택 함수는 적용하지 않음", eco.technologyStatus(a,node)=="ready")
+	eco.stepCivilization(live,a,120,40,40)
+	eco.stepCivilization(control,b,120,40,40)
+	check("관개: 도시 하루가 조건 충족 때 국고 한 번 차감, 철 미차감, 식량 계수만 증가", eco.technologyStatus(a,node)=="adopted"
+		and math.abs(b.treasury-a.treasury-260)<1e-6 and a.stock.iron==b.stock.iron
+		and math.abs(a.civBonus.food-b.civBonus.food-0.02)<1e-6)
+	local resumed: any=eco.restoreWorld(eco.snapshot(live))
+	check("관개: 세계 다시 불러오기에서 승인·채택·적용 계수 유지", resumed.towns[project.portId].qanatDossier
+		and resumed.towns[project.portId].civTech[project.technology] and resumed.towns[project.portId].civBonus.food==a.civBonus.food)
+	local rc=resumed.towns[project.portId]
+	local noSecondApplication: any=eco.restoreWorld(eco.snapshot(live))
+	local clone=noSecondApplication.towns[project.portId]
+	clone.qanatDossier=nil -- compare identical restored worlds with or without the ability to invoke this action
+	eco.stepCivilization(noSecondApplication,clone,120,40,40)
+	eco.stepCivilization(resumed,rc,120,40,40)
+	check("관개: 동일한 저장을 다시 열어 다음 날도 재구매 없음", math.abs(clone.treasury-rc.treasury)<1e-6 and rc.civBonus.food==clone.civBonus.food)
+	econ.reset()
+	econ.bindStore(nil)
+end
+
+
+-- [런던 민간 공방] 실제 탐험·연구·보고·정규 매입 뒤만 동선을 만들고,
+-- 같은 개인 저장의 동선을 실제 소비해 별개 유도 장치로 바꾼다.
+do
+	local function runInductionWorkshop()
+		local H, W = Registry.handlers, S.InductionWorkshop
+		local qty = function(st, good) return st.cargo[good] or 0 end
+		local function step(st, job, extra)
+			return H.CraftInductionApparatus(st, if extra then extra else { job = job }, ctx)
+		end
+		local function research(st, id) return H.StudyKnowledgeCard(st, { cardId = id }, ctx) end
+		local function report(st, id) return H.ReportKnowledge(st, { scholarId = "port_report", cardId = id }, ctx) end
+		local function explore(st, site, pick) return H.Explore(st, { siteId = site }, { rng = function() return pick end, market = ctx.market }) end
+		local function workshop(st) return W.viewOf(st, S.Econ.town(st, "london")) end
+		local sr, br, fr, mr = "study_faraday_induction_ring", "study_bockler_watermill_drive",
+			"study_electric_generator_principle", "study_coalbrookdale_iron_records"
+		local st = S.State.new("england", 1517)
+		st.portId = "london"
+		st.coins, st.ship.supplies, st.careers.adventure.level = 12000, 500, 4
+		check("공방: 1517년 세이브에 원료 없이 장치·발전 정보를 강제로 생산할 수 없음",
+			not step(st, "assemble", { job = "assemble", quantity = 100, generator = true }) and not st.inductionWorkshop and not workshop(st))
+		check("공방: 런던 기존 투자와 등록 모델, 실제 세계 공방을 확인",
+			H.Invest(st, { amount = 1000 }, ctx) and D.AssetIds["Town/london_bld_smithy"] == 91912042400409
+				and (S.Econ.town(st, "london").buildings.workshop or 0) >= 1)
+		st.day = (1831 - st.startYear) * 365
+		check("공방: 현재 런던 현장·연구·보고로 물리학 사료를 확보",
+			explore(st, "auto_physics_london_mid", 0) and report(st, "phy_magnetism") and research(st, sr) and report(st, sr))
+		st.portId = "antwerp"
+		S.Discovery.grantVisitCards(st, "antwerp", {})
+		check("공방: 별개 안트베르펀 입항·연구·보고로 역학 사료를 확보",
+			report(st, "industry_watermill") and research(st, br) and report(st, br))
+		st.portId = "london"
+		check("공방: 두 실제 보고를 합친 연구, 결과의 미보고만으로는 가공 불가",
+			research(st, fr) and not step(st, "draw") and report(st, fr))
+		st.portId = "bordeaux"
+		check("공방: 기존 광물학 보고 조건을 정상 화학 연구로 연다",
+			explore(st, "auto_chemistry_bordeaux_low", 0) and report(st, "chem_distillation"))
+		st.portId = "london"
+		check("공방: 런던의 두 번째 화학 보고와 실제 광물학 개방",
+			explore(st, "auto_chemistry_london_low", 0) and report(st, "chem_acid_base")
+				and D.KnowledgeTree.disciplineOpen(st, "mineralogy"))
+		st.portId = "edinburgh"
+		check("공방: 로디언 탄광의 실제 표본과 기존 보고", explore(st, "edinburgh_colliery", 0) and report(st, "min_coal_seam"))
+		st.portId = "amsterdam"
+		check("공방: 암스테르담 현장의 실제 철광석과 기존 보고",
+			explore(st, "survey_01", .2) and st.discovered.min_iron_ore and report(st, "min_iron_ore"))
+		st.portId = "london"
+		check("공방: 별개 야금 기록의 기존 정상 연구와 보고", research(st, mr) and report(st, mr))
+		check("공방: 네 정식 근거만으로 실물·화물이 새로 생기지 않음", not st.inductionWorkshop and not step(st, "draw"))
+		local function buy(port, good, amount)
+			st.portId = port
+			return H.Invest(st, { amount = 1000 }, ctx) and H.Buy(st, { goodId = good, amount = amount }, ctx)
+		end
+		check("공방: 정규 교역의 구리·철·면화 실제 매입 경로",
+			buy("nagasaki", "copper", 2) and buy("gothenburg", "iron", 2) and buy("tunis", "cotton", 1))
+		check("공방: 타지·임의 출력은 권한도 화물 차감도 없음",
+			not step(st, "draw") and not step(st, "custom") and qty(st, "copper") == 2)
+		st.portId = "london"
+		local foreign = S.State.sanitize(S.State.serialize(st))
+		if foreign.cardOrigins[fr] then foreign.cardOrigins[fr].portId = "antwerp" end
+		check("공방: 단순 카드 보유·보고 문자열이나 잘못된 연구 출처로 가공 불가",
+			not step(foreign, "draw") and qty(foreign, "copper") == 2)
+		local originalAsset = D.AssetIds
+		D.AssetIds = {}
+		check("공방: 등록 공방 모델이 없으면 차감 없이 중지", not step(st, "draw") and qty(st, "copper") == 2)
+		D.AssetIds = originalAsset
+		local beforeCoins, beforeFame = st.coins, st.fame
+		local before = workshop(st)
+		check("공방: 실제 개인 행동 뷰 — 동선 작업만 열리고 조립은 동선 부족",
+			before and before.copperWire == 0 and before.inductionRing == 0 and not before.jobs[1].blocked and before.jobs[2].blocked ~= nil)
+		check("공방: 보낸 수량이 아니라 기존 실물 구리 화물 1개만 한 번 소비",
+			step(st, "draw", { job = "draw", quantity = 999, copper = 0 }) and qty(st, "copper") == 1
+				and st.inductionWorkshop.copperWire == 1 and st.inductionWorkshop.inductionRing == 0
+				and not step(st, "draw") and qty(st, "copper") == 1)
+		st = S.State.sanitize(S.State.serialize(st))
+		local restored = workshop(st)
+		check("공방: 동선 첫 결과는 저장 후 기존 개인 장부에 한 타래로 복원",
+			restored and restored.copperWire == 1 and not restored.jobs[2].blocked and not step(st, "draw"))
+		local missingCotton = S.State.sanitize(S.State.serialize(st))
+		missingCotton.cargo.cotton = nil
+		check("공방: 면화 하나라도 없으면 철과 동선을 포함하여 전부 보존",
+			not step(missingCotton, "assemble") and qty(missingCotton, "iron") == 2
+				and missingCotton.inductionWorkshop and missingCotton.inductionWorkshop.copperWire == 1)
+		check("공방: 동선 한 타래·순수 화물 철 원료·면화 차감과 실험 장치 한 개 확정",
+			step(st, "assemble") and qty(st, "copper") == 1 and qty(st, "iron") == 1 and qty(st, "cotton") == 0
+				and st.basis.cotton == nil and st.inductionWorkshop.copperWire == 0 and st.inductionWorkshop.inductionRing == 1)
+		local deep = S.State.sanitize(S.State.serialize(st))
+		local result = S.View.build(deep, ctx).inductionWorkshop
+		check("공방: 다시 접속해도 동일 실험 장치·준비 상태와 자원·코인·명성 보존",
+			result and result.copperWire == 0 and result.inductionRing == 1 and result.jobs[1].blocked and result.jobs[2].blocked
+				and not step(deep, "assemble") and not step(deep, "draw") and qty(deep, "copper") == 1 and qty(deep, "iron") == 1
+				and deep.coins == beforeCoins and deep.fame == beforeFame)
+		local forged = S.State.serialize(deep)
+		forged.inductionWorkshop = { version = 1, copperWire = 1, inductionRing = 1, wireDay = deep.day, ringDay = deep.day }
+		check("공방: 동선·장치 두 개를 동시에 위조한 비정상 저장은 실물로 복원하지 않음",
+			S.State.sanitize(forged).inductionWorkshop == nil)
+		check("공방: 별개 기술·시장·세계 전력을 몰래 활성화하지 않음", D.Ports.Goods.electric_generator == nil
+			and D.Ports.Goods.copper_wire == nil and D.Ports.Goods.induction_ring == nil
+			and D.Economy.CIVIL_TECH_BY_ID.electric_generator == nil and #D.Economy.CIVIL_TECH == 13)
+	end
+	runInductionWorkshop()
 end
 
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
