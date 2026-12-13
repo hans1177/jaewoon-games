@@ -1,29 +1,29 @@
 {
-  "runId": "49095405513",
+  "runId": "49122555258",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-portcompare.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "4ff3e06c84887f1914d52c20b29d3fb6a248dedc",
+  "sourceRevision": "320244ad4d21d20f449bbaaa945d3a028853248e",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-49095405513",
+    "name": "studio-frames-49122555258",
     "retentionDays": 1,
-    "runId": "49095405513"
+    "runId": "49122555258"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "149e3b948772b2d277d24f08ebdcbee3253b1ab2",
+  "mainShaAtArchive": "98a8293b6af26fcba1e1c36a4dbf984475696700",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
-    "plannedSteps": 21,
-    "completedSteps": 21,
+    "plannedSteps": 10,
+    "completedSteps": 10,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 4,
-    "capturedFrames": 4,
+    "plannedFrames": 2,
+    "capturedFrames": 2,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "4ff3e06c84887f1914d52c20b29d3fb6a248dedc",
+    "sourceRevision": "320244ad4d21d20f449bbaaa945d3a028853248e",
     "exactScript": false,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -416,10 +416,12 @@
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "holes_lisbon_port",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "holes_lisbon_port-0.jpg"
+      ]
     },
     {
       "step": 5,
@@ -437,105 +439,22 @@
     },
     {
       "step": 7,
-      "type": "capture",
-      "name": "london_L3_trade_facade",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "london_L3_trade_facade-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 8,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "holes_ground_scan",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "holes_ground_scan-0.jpg"
+      ]
     },
     {
       "step": 9,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 10,
-      "type": "capture",
-      "name": "london_L3_board_facade",
-      "status": "PASS",
-      "screenshots": [
-        "london_L3_board_facade-0.jpg"
-      ]
-    },
-    {
-      "step": 11,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 12,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 14,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "capture",
-      "name": "istanbul_L3_trade_facade",
-      "status": "PASS",
-      "screenshots": [
-        "istanbul_L3_trade_facade-0.jpg"
-      ]
-    },
-    {
-      "step": 17,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "capture",
-      "name": "istanbul_L3_board_facade",
-      "status": "PASS",
-      "screenshots": [
-        "istanbul_L3_board_facade-0.jpg"
-      ]
-    },
-    {
-      "step": 20,
       "type": "luau",
       "name": "",
       "status": "PASS",
@@ -544,81 +463,45 @@
   ],
   "screenshotComparison": [
     {
-      "name": "istanbul_L3_board_facade-0.jpg",
-      "sha256": "bca7538c607d68ffc867d26def8e26914d395b481dcb1744331df3d02ff7737b",
+      "name": "holes_ground_scan-0.jpg",
+      "sha256": "e3fa2e8225c748d4fd39ea683cc98f5e27125597399327b3ef990f868cd60768",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 490,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49095405513"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49122555258"
     },
     {
-      "name": "istanbul_L3_trade_facade-0.jpg",
-      "sha256": "4b631f75a2f9a8945824516853cdd19861501f76e79fcabbd0d4ddbe7826fcc9",
+      "name": "holes_lisbon_port-0.jpg",
+      "sha256": "90b573ce603410a9c71f3298e4cb4ac85414f09705f493342fb4d735d0f8c087",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 490,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49095405513"
-    },
-    {
-      "name": "london_L3_board_facade-0.jpg",
-      "sha256": "0c9672c6271de171c5fef6827a7bbdd932b787a647707c118cbc6a1afc3da3c7",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 490,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49095405513"
-    },
-    {
-      "name": "london_L3_trade_facade-0.jpg",
-      "sha256": "21686d371725fcb7dea7c585b5b56ca4ed22b9af332fe6ce0e58e11ea34965ef",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 490,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49095405513"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49122555258"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 4,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 4,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "istanbul_L3_board_facade-0.jpg",
-        "bytes": 279097,
+        "name": "holes_ground_scan-0.jpg",
+        "bytes": 153878,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
-        "name": "istanbul_L3_trade_facade-0.jpg",
-        "bytes": 290408,
-        "width": 1311,
-        "height": 490,
-        "status": "PASS"
-      },
-      {
-        "name": "london_L3_board_facade-0.jpg",
-        "bytes": 283244,
-        "width": 1311,
-        "height": 490,
-        "status": "PASS"
-      },
-      {
-        "name": "london_L3_trade_facade-0.jpg",
-        "bytes": 289000,
+        "name": "holes_lisbon_port-0.jpg",
+        "bytes": 260088,
         "width": 1311,
         "height": 490,
         "status": "PASS"
