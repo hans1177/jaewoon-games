@@ -1,0 +1,113 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius; geometry-preserving reimport normalization by Mare Essentia",
+  "source": "https://quaternius.com/packs/modularcharacteroutfitsfantasy.html",
+  "commercialUseAllowed": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/people/male_peasant_arms.glb",
+      "sourceRevision": "4ff3e06c84887f1914d52c20b29d3fb6a248dedc",
+      "gitBlobSha1": "c8125383d776d30a6b16a0f280b04b145949d38d",
+      "sha256": "2e56ad7b1474ad86ce3f9e9ee08ecb3d6cfd79a8a56ca46dd5e2a62eb06271f0",
+      "existingRegistryTarget": "People/male_peasant_arms",
+      "existingRegistryAssetId": "118468524438785",
+      "originalUrl": "https://quaternius.com/packs/modularcharacteroutfitsfantasy.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "one original primitive/material per skinned mesh node; original joint hierarchy, payload binary, geometry, weights and all material channels preserved",
+  "sourceSha256": "2fd050566aa3cf032f69623cae169bc9d1cec9d1378c508d2f0312d6515c2215",
+  "sourceGitBlobSha1": "c084196f65dbbd944019ec14d4c1353564d55016",
+  "bytes": 184728,
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "reviewState": "OFFLINE_BLENDER_PASS_NATIVE_NO_UPLOAD_NOT_RUN",
+  "targetAssetKey": "People/male_peasant_arms",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "approvalRequired": true,
+  "candidateUploadAllowed": false,
+  "currentRobloxNativeReadOnlyReport": "https://github.com/hans1177/jaewoon-games/actions/runs/49095340736",
+  "offlineCandidateProof": {
+    "file": "male_peasant_arms.glb",
+    "candidate": "male_peasant_arms.glb",
+    "sha256": "2fd050566aa3cf032f69623cae169bc9d1cec9d1378c508d2f0312d6515c2215",
+    "change": "one original primitive/material per skinned mesh node; original joint hierarchy, payload binary, geometry, weights and all material channels preserved",
+    "parts": [
+      [
+        "Male_Peasant_Arms",
+        1
+      ],
+      [
+        "Male_Peasant_Arms_material2",
+        1
+      ]
+    ]
+  },
+  "blenderReimport": {
+    "name": "male_peasant_arms",
+    "raw": {
+      "meshCount": 1,
+      "armatureCount": 1,
+      "bones": [
+        65
+      ],
+      "triangles": 5338,
+      "materials": [
+        "MI_Peasant",
+        "MI_Regular_Male"
+      ],
+      "landmarkInfluences": {
+        "upperarm_l": 364,
+        "upperarm_r": 382,
+        "lowerarm_l": 446,
+        "lowerarm_r": 469,
+        "hand_l": 339,
+        "hand_r": 339
+      }
+    },
+    "geometryPreservingGLBCandidate": {
+      "meshCount": 2,
+      "armatureCount": 1,
+      "bones": [
+        65
+      ],
+      "triangles": 5338,
+      "materials": [
+        "MI_Peasant",
+        "MI_Regular_Male"
+      ],
+      "landmarkInfluences": {
+        "upperarm_l": 364,
+        "upperarm_r": 382,
+        "lowerarm_l": 446,
+        "lowerarm_r": 469,
+        "hand_l": 339,
+        "hand_r": 339
+      }
+    },
+    "sourceFbxRoundTripComparison": {
+      "meshCount": 1,
+      "armatureCount": 1,
+      "bones": [
+        65
+      ],
+      "triangles": 5338,
+      "materials": [
+        "MI_Peasant",
+        "MI_Regular_Male"
+      ],
+      "landmarkInfluences": {
+        "upperarm_l": 364,
+        "upperarm_r": 382,
+        "lowerarm_l": 446,
+        "lowerarm_r": 469,
+        "hand_l": 339,
+        "hand_r": 339
+      }
+    }
+  },
+  "blenderComparisonFbxSha256": "5bb2b41199b1dd838b927622822bc627383c0bb30f9e0f5e3cb9448e12cf85de",
+  "nativeRequired": "Local Studio Importer Upload to Roblox off; real joint hierarchy and bilateral visible surface deformation; latest authorized registration proof remains a separate gate."
+}

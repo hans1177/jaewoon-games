@@ -1,0 +1,110 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius; geometry-preserving reimport normalization by Mare Essentia",
+  "source": "https://quaternius.com/packs/modularcharacteroutfitsfantasy.html",
+  "commercialUseAllowed": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/people/female_ranger_legs.glb",
+      "sourceRevision": "4ff3e06c84887f1914d52c20b29d3fb6a248dedc",
+      "gitBlobSha1": "582d74ebd64d1915e4fae59926fdd65f48aad931",
+      "sha256": "c11193cee22bd3dc4a8d5abf621f61e6e65f414c6485dfb9d5f3bce3b11a0bb6",
+      "existingRegistryTarget": "People/female_ranger_legs",
+      "existingRegistryAssetId": "108485734659615",
+      "originalUrl": "https://quaternius.com/packs/modularcharacteroutfitsfantasy.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "normalize original secondary influence at only affected vertices; no geometry, bind-pose or material bytes altered",
+  "sourceSha256": "f5c3893e5d6a9eafd62d630d2eb77c00fe42cc47de636050884257c03378572e",
+  "sourceGitBlobSha1": "7207038a3ed9afb7b8305a2919b1e9edbdbef2f6",
+  "bytes": 59492,
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "reviewState": "OFFLINE_BLENDER_PASS_NATIVE_NO_UPLOAD_NOT_RUN",
+  "targetAssetKey": "People/female_ranger_legs",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "approvalRequired": true,
+  "candidateUploadAllowed": false,
+  "currentRobloxNativeReadOnlyReport": "https://github.com/hans1177/jaewoon-games/actions/runs/49095340736",
+  "offlineCandidateProof": {
+    "file": "female_ranger_legs.glb",
+    "candidate": "female_ranger_legs.glb",
+    "sha256": "f5c3893e5d6a9eafd62d630d2eb77c00fe42cc47de636050884257c03378572e",
+    "change": "normalize original secondary influence at only affected vertices; no geometry, bind-pose or material bytes altered",
+    "affectedVertices": 6,
+    "maxDroppedWeightUnitsOf255": 4,
+    "criticalWeightedVertices": {
+      "calf_l": 194,
+      "calf_r": 177
+    },
+    "thighWeightedVerticesBeforeAfter": {
+      "thigh_l": [
+        379,
+        375
+      ],
+      "thigh_r": [
+        366,
+        364
+      ]
+    }
+  },
+  "blenderReimport": {
+    "name": "female_ranger_legs",
+    "raw": {
+      "meshCount": 1,
+      "armatureCount": 1,
+      "bones": [
+        65
+      ],
+      "triangles": 1204,
+      "materials": [
+        "MI_Ranger"
+      ],
+      "landmarkInfluences": {
+        "thigh_l": 379,
+        "thigh_r": 366,
+        "calf_l": 194,
+        "calf_r": 177
+      }
+    },
+    "geometryPreservingGLBCandidate": {
+      "meshCount": 1,
+      "armatureCount": 1,
+      "bones": [
+        65
+      ],
+      "triangles": 1204,
+      "materials": [
+        "MI_Ranger"
+      ],
+      "landmarkInfluences": {
+        "thigh_l": 375,
+        "thigh_r": 364,
+        "calf_l": 194,
+        "calf_r": 177
+      }
+    },
+    "sourceFbxRoundTripComparison": {
+      "meshCount": 1,
+      "armatureCount": 1,
+      "bones": [
+        65
+      ],
+      "triangles": 1204,
+      "materials": [
+        "MI_Ranger"
+      ],
+      "landmarkInfluences": {
+        "thigh_l": 379,
+        "thigh_r": 366,
+        "calf_l": 194,
+        "calf_r": 177
+      }
+    }
+  },
+  "blenderComparisonFbxSha256": "765d8bae3d97aca1fb03447efc14df3f96424e160f148be210c08c947f2d8b26",
+  "nativeRequired": "Local Studio Importer Upload to Roblox off; real joint hierarchy and bilateral visible surface deformation; latest authorized registration proof remains a separate gate."
+}

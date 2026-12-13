@@ -1,0 +1,113 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius; geometry-preserving reimport normalization by Mare Essentia",
+  "source": "https://quaternius.com/packs/modularcharacteroutfitsfantasy.html",
+  "commercialUseAllowed": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/people/male_ranger_arms.glb",
+      "sourceRevision": "4ff3e06c84887f1914d52c20b29d3fb6a248dedc",
+      "gitBlobSha1": "23a5b8761a64fc75412fdf53091b563a1ab113cc",
+      "sha256": "d4a15c8eb809c121936a140fc2d7bdb5d0a1f75522802f7b52960dc6c2c1882a",
+      "existingRegistryTarget": "People/male_ranger_arms",
+      "existingRegistryAssetId": "106530919132699",
+      "originalUrl": "https://quaternius.com/packs/modularcharacteroutfitsfantasy.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "one original primitive/material per skinned mesh node; original joint hierarchy, payload binary, geometry, weights and all material channels preserved",
+  "sourceSha256": "a872746dc9fcbe0c967a001b988a169f8bba39cd5f02dd3dada3c977a8eaac98",
+  "sourceGitBlobSha1": "890fc4918879633f3431affbf28d07930dbd0b65",
+  "bytes": 171348,
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "reviewState": "OFFLINE_BLENDER_PASS_NATIVE_NO_UPLOAD_NOT_RUN",
+  "targetAssetKey": "People/male_ranger_arms",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "approvalRequired": true,
+  "candidateUploadAllowed": false,
+  "currentRobloxNativeReadOnlyReport": "https://github.com/hans1177/jaewoon-games/actions/runs/49095340736",
+  "offlineCandidateProof": {
+    "file": "male_ranger_arms.glb",
+    "candidate": "male_ranger_arms.glb",
+    "sha256": "a872746dc9fcbe0c967a001b988a169f8bba39cd5f02dd3dada3c977a8eaac98",
+    "change": "one original primitive/material per skinned mesh node; original joint hierarchy, payload binary, geometry, weights and all material channels preserved",
+    "parts": [
+      [
+        "Male_Ranger_Arms",
+        1
+      ],
+      [
+        "Male_Ranger_Arms_material2",
+        1
+      ]
+    ]
+  },
+  "blenderReimport": {
+    "name": "male_ranger_arms",
+    "raw": {
+      "meshCount": 1,
+      "armatureCount": 1,
+      "bones": [
+        65
+      ],
+      "triangles": 4928,
+      "materials": [
+        "MI_Ranger",
+        "MI_Regular_Male"
+      ],
+      "landmarkInfluences": {
+        "upperarm_l": 235,
+        "upperarm_r": 235,
+        "lowerarm_l": 299,
+        "lowerarm_r": 299,
+        "hand_l": 354,
+        "hand_r": 354
+      }
+    },
+    "geometryPreservingGLBCandidate": {
+      "meshCount": 2,
+      "armatureCount": 1,
+      "bones": [
+        65
+      ],
+      "triangles": 4928,
+      "materials": [
+        "MI_Ranger",
+        "MI_Regular_Male"
+      ],
+      "landmarkInfluences": {
+        "upperarm_l": 235,
+        "upperarm_r": 235,
+        "lowerarm_l": 299,
+        "lowerarm_r": 299,
+        "hand_l": 354,
+        "hand_r": 354
+      }
+    },
+    "sourceFbxRoundTripComparison": {
+      "meshCount": 1,
+      "armatureCount": 1,
+      "bones": [
+        65
+      ],
+      "triangles": 4928,
+      "materials": [
+        "MI_Ranger",
+        "MI_Regular_Male"
+      ],
+      "landmarkInfluences": {
+        "upperarm_l": 235,
+        "upperarm_r": 235,
+        "lowerarm_l": 299,
+        "lowerarm_r": 299,
+        "hand_l": 354,
+        "hand_r": 354
+      }
+    }
+  },
+  "blenderComparisonFbxSha256": "3a4c39380412944d59f9ebe80627dbcfe83d9c9c56ef6e7881cf01b6b12b56dc",
+  "nativeRequired": "Local Studio Importer Upload to Roblox off; real joint hierarchy and bilateral visible surface deformation; latest authorized registration proof remains a separate gate."
+}

@@ -1,0 +1,117 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius; geometry-preserving reimport normalization by Mare Essentia",
+  "source": "https://quaternius.com/packs/modularcharacteroutfitsfantasy.html",
+  "commercialUseAllowed": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/people/female_ranger_arms.glb",
+      "sourceRevision": "4ff3e06c84887f1914d52c20b29d3fb6a248dedc",
+      "gitBlobSha1": "e00b92809ad661809d3d046e0e4ed83827136012",
+      "sha256": "07d9e8fece8512fcadf843f7e05dbcd3ca52c2acbb5d6d0cdd986de6f858124e",
+      "existingRegistryTarget": "People/female_ranger_arms",
+      "existingRegistryAssetId": "123093022773623",
+      "originalUrl": "https://quaternius.com/packs/modularcharacteroutfitsfantasy.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "one original primitive/material per skinned mesh node; original joint hierarchy, payload binary, geometry, weights and all material channels preserved",
+  "sourceSha256": "e86d8a14266c2da0b68639fb662b05774a0c9a2a9bfbe2450443717cdcddd4f0",
+  "sourceGitBlobSha1": "c9e32267634200dc8937dd9acad3477360eb5214",
+  "bytes": 356232,
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "reviewState": "OFFLINE_BLENDER_PASS_NATIVE_NO_UPLOAD_NOT_RUN",
+  "targetAssetKey": "People/female_ranger_arms",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "approvalRequired": true,
+  "candidateUploadAllowed": false,
+  "currentRobloxNativeReadOnlyReport": "https://github.com/hans1177/jaewoon-games/actions/runs/49095340736",
+  "offlineCandidateProof": {
+    "file": "female_ranger_arms.glb",
+    "candidate": "female_ranger_arms.glb",
+    "sha256": "e86d8a14266c2da0b68639fb662b05774a0c9a2a9bfbe2450443717cdcddd4f0",
+    "change": "one original primitive/material per skinned mesh node; original joint hierarchy, payload binary, geometry, weights and all material channels preserved",
+    "parts": [
+      [
+        "Female_Ranger_Arms",
+        1
+      ],
+      [
+        "Female_Ranger_Arms_material2",
+        1
+      ],
+      [
+        "Female_Ranger_Arms_Bracer",
+        1
+      ]
+    ]
+  },
+  "blenderReimport": {
+    "name": "female_ranger_arms",
+    "raw": {
+      "meshCount": 2,
+      "armatureCount": 1,
+      "bones": [
+        65
+      ],
+      "triangles": 8508,
+      "materials": [
+        "MI_Ranger",
+        "MI_Regular_Female"
+      ],
+      "landmarkInfluences": {
+        "upperarm_l": 263,
+        "upperarm_r": 263,
+        "lowerarm_l": 2327,
+        "lowerarm_r": 2327,
+        "hand_l": 287,
+        "hand_r": 287
+      }
+    },
+    "geometryPreservingGLBCandidate": {
+      "meshCount": 3,
+      "armatureCount": 1,
+      "bones": [
+        65
+      ],
+      "triangles": 8508,
+      "materials": [
+        "MI_Ranger",
+        "MI_Regular_Female"
+      ],
+      "landmarkInfluences": {
+        "upperarm_l": 263,
+        "upperarm_r": 263,
+        "lowerarm_l": 2327,
+        "lowerarm_r": 2327,
+        "hand_l": 287,
+        "hand_r": 287
+      }
+    },
+    "sourceFbxRoundTripComparison": {
+      "meshCount": 2,
+      "armatureCount": 1,
+      "bones": [
+        65
+      ],
+      "triangles": 8508,
+      "materials": [
+        "MI_Ranger",
+        "MI_Regular_Female"
+      ],
+      "landmarkInfluences": {
+        "upperarm_l": 263,
+        "upperarm_r": 263,
+        "lowerarm_l": 2327,
+        "lowerarm_r": 2327,
+        "hand_l": 287,
+        "hand_r": 287
+      }
+    }
+  },
+  "blenderComparisonFbxSha256": "ef88bb6ccdba95a2e3b1997ac2cd578b3d8e1b126719e053a2b03d7304ae8cdf",
+  "nativeRequired": "Local Studio Importer Upload to Roblox off; real joint hierarchy and bilateral visible surface deformation; latest authorized registration proof remains a separate gate."
+}
