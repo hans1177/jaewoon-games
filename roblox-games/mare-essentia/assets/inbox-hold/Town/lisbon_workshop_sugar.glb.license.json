@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "author": "Kenney; Tiny Treats; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "havana_bld_warehouse.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/havana_bld_warehouse.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Tiny Treats; Jaewoon Games",
+      "license": "CC0-1.0",
+      "sha256": "b9a5bf8019ab7476bcebca57ba585bcfddf625e19028f9e03bed767ae2f85ea6",
+      "gitBlobSha1": "914b4a0984d6e8253ce6c4e0a1a3bafe7b0cc75b",
+      "registeredAssetId": "101424060362811"
+    },
+    {
+      "name": "chimney-base.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/chimney-base.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "f4e8babd642d32e4dea26eb7763719caae5913014ab5586ab0a2e82edafaf023",
+      "gitBlobSha1": "f8c9b7e18cf0670092fe81dfb32898cdcef22b02",
+      "registeredAssetId": "107195315884209"
+    },
+    {
+      "name": "chimney-top.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/chimney-top.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "201acdebca8bcc3dc2ff32a3e07b7738d45993776306b495a887e22dcb34a2db",
+      "gitBlobSha1": "a885ae025ef2c786a3eaf99f75cf435e1fcf6d8e",
+      "registeredAssetId": "120602074971507"
+    },
+    {
+      "name": "stall-bench.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/stall-bench.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "cca3e1373a205cbcd3f0ae67700477d9fb719f1f8316e4f0a15ba69681b1359f",
+      "gitBlobSha1": "b6a9b20c0bdbc4689986df19ac9962a80c201a05",
+      "registeredAssetId": "129111022511912"
+    },
+    {
+      "name": "barrel-open.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/barrel-open.glb",
+      "originalUrl": "https://kenney.nl/assets/survival-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "15e8195b6edbca9a832f50a39d30db26608183e29c10fe9d0628a24612d2b0e9",
+      "gitBlobSha1": "10535836d704e0b42d3fdd8c42f980595225b733",
+      "registeredAssetId": "106472043362234"
+    }
+  ],
+  "modification": "Approved warehouse architectural shell reconfigured as open-front processing shed: removed cart doors, hoist, loading apron and outside shipping crates. Added exterior masonry chimney shaft and crown, two handling/packing benches, two wooden cooling tubs. Original textured geometry preserved. No generic substitute for cane crusher or boiling cauldron. Existing sugar remains independent.",
+  "existingDisplayAsset": {
+    "assetKey": "Cargo/sugar",
+    "assetId": "110267926213740",
+    "source": "roblox-games/mare-essentia/assets/cargo/sugar.glb",
+    "sourceSha256": "5f9c8c03f574cf951b62606fd97cdab3b34d239bdaba148ad0a02c8355a19b90",
+    "license": "PROJECT_ORIGINAL_ART",
+    "usePermissionGranted": true,
+    "bakedIntoModel": false
+  },
+  "sha256": "5bf42f7e057e4bb8012affa43a897023b6decae2869a106519022ba798bd45e2",
+  "sourceSha256": "5bf42f7e057e4bb8012affa43a897023b6decae2869a106519022ba798bd45e2",
+  "sourceGitBlobSha1": "d4495ad10d7754a4f41cf9e92b9a6ab8a2271364",
+  "bytes": 293120,
+  "sourceSizeBytes": 293120,
+  "triangles": 2257,
+  "sceneTriangles": 2257,
+  "portId": "lisbon",
+  "modelRole": "workshop_sugar",
+  "stage": 3,
+  "modelUnits": "studs",
+  "facing": "glTF -Z",
+  "sourceRevision": "e47c1601dc1e2d12de7cb2e139255032214d9b3a",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Verified cane crusher and boiling cauldron, actual sugar placement, Portuguese hipped tile roof and azulejo details, historical fit, PBR and native visual/collision/mobile review"
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -7.529784094139881,
+      0,
+      -6.9053237169981
+    ],
+    "max": [
+      7.529784094139881,
+      12.85,
+      6.9053237169981
+    ]
+  },
+  "validation": "APPROVED_REGISTRY_SOURCE_GIT_BLOB_SHA256_FINITE_REFERENCED_POSITIONS_INDEX_RANGE_NONDEGENERATE_TRIANGLES_STATIC_BOUNDS_VERIFIED",
+  "removedDegenerateSourceTriangles": 17
+}
