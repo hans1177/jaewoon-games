@@ -90,6 +90,8 @@ local market = S.MarketClass.new()
 local ctx = {
 	-- 흥정 시간: 실제 서버 시계는 서버 진입점에서 주입해 서비스의 CLI 검사를 유지한다.
 	now = function() return workspace:GetServerTimeNow() end,
+	-- Daily practice tokens originate here; clients only receive the one issued to their own session.
+	practiceMatchId = function() return HttpService:GenerateGUID(false) end,
 	rng = function()
 		return random:NextNumber()
 	end,

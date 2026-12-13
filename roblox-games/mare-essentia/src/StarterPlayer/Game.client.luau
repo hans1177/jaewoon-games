@@ -5122,6 +5122,7 @@ do
 				card = cardCfg or { prebuilt = nil, title = title },
 				deck = view and view.deck,
 				onCards = function(acts)
+					if action == "CardPractice" and not payload.matchId then return "unverified" end
 					payload.actions = acts
 					local before = table.clone(bookOf().owned)
 					local routineSource = if action == "CardPractice" then "practice" elseif action == "CardDuelEnd" then "duel" else nil
@@ -5129,8 +5130,13 @@ do
 					local oldOffer = routineSource and ledger[routineSource]
 					local r = H.call(action, payload)
 					if not r then return if action == "CardPractice" then "unverified" else "b" end
-					if not r.ok then return "b" end
 					local current = bookOf()
+					if not r.ok then
+						if action ~= "CardPractice" then return "b" end
+						local result = current.practiceResult
+						if not result or result.id ~= payload.matchId then return "unverified" end
+						return if result.winner == "draw" then "draw" elseif result.winner == "foe" then "b" else "unverified"
+					end
 					local newLedger = current.routine or {}
 					local newOffer = routineSource and newLedger[routineSource]
 					if routineSource == "practice" and (newLedger.practiceChests or 0) > (ledger.practiceChests or 0) then
@@ -5166,8 +5172,24 @@ do
 		local startingDuel = false
 		local function startPractice()
 			if open ~= layer or inField or startingDuel then return end
+			startingDuel = true
+			local r = H.call("CardPracticeStart")
+			startingDuel = false
+			if open ~= layer or inField then return end
 			local bk = bookOf()
-			playCardOnly("연습전", "CardPractice", {}, { kind = "boarding", seed = 51, my = {}, foe = {}, book = { ids = bk.practiceIds, tier = {}, bonus = {}, practice = true } })
+			local round = r and r.ok and bk.practiceMatch
+			if round and round.id and round.seed and round.book then
+				local spec, seed = round.book, round.seed
+				playCardOnly("연습전", "CardPractice", { matchId = round.id }, {
+					kind = "boarding", seed = seed, book = spec,
+					prebuilt = function() return BC.build("boarding", seed, { faction = spec.faction, book = spec }, {}) end,
+				})
+			else
+				-- Local practice remains playable when the server cannot issue a contest.
+				-- Its result is never sent to the daily-chest authority.
+				playCardOnly("연습전", "CardPractice", {}, { kind = "boarding", seed = 51,
+					my = {}, foe = {}, book = { ids = bk.practiceIds, tier = {}, bonus = {}, practice = true } })
+			end
 		end
 		local function startDuel(questId: string?)
 			-- [이야기 카드 대결] questId 를 주면 서버가 정한 지도자 덱(duelFoe)과 겨룬다.
