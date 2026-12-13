@@ -2563,7 +2563,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- 기존 메시·관절·피부/복장 색상과 직업별 착용 슬롯은 그대로 사용한다.
 			local belt = npcOutfit and baseSlot == "outfit_belt"
 			local cuff = npcOutfit and baseSlot == "outfit_cuff"
-			local boot = residentBoot or (npcOutfit and baseSlot == "outfit_boot")
+			local boot = npcOutfit and baseSlot == "outfit_boot" or residentBoot
 			local beard = npcOutfit and beardFit ~= nil
 			local modular = citizenResident and (string.match(assetName, "^%a+_peasant_") or string.match(assetName, "^%a+_ranger_"))
 				and (assetName:match("_body$") or assetName:match("_arms$") or assetName:match("_legs$") or assetName:match("_feet$") or assetName:match("_feet_boots$"))
@@ -2634,7 +2634,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- [주민 복식 절대 배율] 경계 크기로 구한 값은 현재 모델에 대한 상대 배율이다.
 			-- ScaleTo는 절대 배율이므로 기존 수입 배율을 반영해 소매·겉옷·헤어의 과대/과소 장착을 방지한다.
 			-- 전투 몬스터와 직업 도구의 기존 크기는 보존한다.
-			if (npcOutfit or residentBoot) and not jobProp then ratio *= skin:GetScale() end
+			if residentBoot and not npcOutfit then ratio *= skin:GetScale() end
+			if npcOutfit and not jobProp then ratio *= skin:GetScale() end
 			if ratio <= 0 or ratio ~= ratio or ratio > 100 then error("invalid scale") end
 			skin:ScaleTo(ratio)
 			-- [Roblox API] GetBoundingBox() 첫 반환값은 CFrame, 둘째 반환값이 Vector3 크기다.
@@ -3158,7 +3159,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					Pose.ResidentHeadwear.restoreUnmapped(residentHeadFit, part)
 				end
 				local weld = Instance.new("WeldConstraint")
-				weld.Part0, weld.Part1, weld.Parent = foot or target, part, part
+				if foot then
+					weld.Part0, weld.Part1, weld.Parent = foot, part, part
+				else
+					weld.Part0, weld.Part1, weld.Parent = target, part, part
+				end
 			end
 			if residentHeadFit then skin:SetAttribute("NpcResidentHeadFit", Pose.ResidentHeadwear.fitVersion) end
 			-- [수염 중복 방지] 부착 완료된 메시만 새 위치 버전을 기록한다.
