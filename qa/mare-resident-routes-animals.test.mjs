@@ -232,6 +232,12 @@ test('일과형 주민은 승인된 다음 모퉁이만 미리 바라보고 왕�
   assert.ok(pose.includes('pcall(animator.LoadAnimation, animator, animation)'));
   assert.ok(pose.includes('track:Play(0.12)'));
   assert.ok(pose.includes('if nativeOnly then return false end'));
+  assert.ok(pose.includes('rig:IsA("DigitsRigDescription")'));
+  assert.ok(pose.includes('hand.rig:SetFingerControl(index, Vector3.new(extension, 0, 0))'));
+  assert.ok(pose.includes('model:SetAttribute("NpcFingerRigReady", fingerCount == 10)'));
+  assert.ok(pose.includes('model:SetAttribute("NpcDynamicFaceReady", face ~= nil)'));
+  assert.ok(pose.includes('face.LeftEyeClosed'));
+  assert.ok(pose.includes('face.JawDrop'));
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   let cases=0;
   for(const reverse of [false,true])for(const segment of [0,1,2,3])for(const corner of [-Math.PI,-Math.PI/2,-Math.PI/4,0,Math.PI/4,Math.PI/2,Math.PI])for(const distance of [0,.1,.5,1,1.5,2,2.5,3,5])for(const speed of [.12,.5,1]){
@@ -346,7 +352,7 @@ test('주민 보행은 수평 이동 속도와 누적 위상 및 작업 자세 �
 
 test('주민 손 파지점과 직업 하중 및 중거리 모션 예산을 보존한다',()=>{
   const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
-  for(const pin of ['held:FindFirstChild("GripAttachment", true)','handPoint - placeCF:PointToWorldSpace(localGrip)','PropAutoFit", "authored-grip"','if longAxis == Vector3.yAxis then Vector3.xAxis else Vector3.yAxis','nearMotionRange = if UserInputService.TouchEnabled then 55 else 80','middleMotionInterval = if UserInputService.TouchEnabled then 0.05 else 1 / 30','w.lastPoseMoving ~= moving','w.lastPoseKind ~= kind'])assert.ok(scene.includes(pin),pin);
+  for(const pin of ['held:FindFirstChild("GripAttachment", true)','handPoint - placeCF:PointToWorldSpace(localGrip)','PropAutoFit", "authored-grip"','if longAxis == Vector3.yAxis then Vector3.xAxis else Vector3.yAxis','nearMotionRange = 35 + 45 * Pose.visualScale()','middleMotionInterval = if Pose.visualTier() <= 2 then 0.05 else 1 / 30','w.lastPoseMoving ~= moving','w.lastPoseKind ~= kind'])assert.ok(scene.includes(pin),pin);
   for(const pin of ['model:GetAttribute("LogisticsLoaded") == true','burden * 0.10','0.92 + persona * 0.04','0.82 + persona * 0.06'])assert.ok(pose.includes(pin),pin);
   for(const burden of [.45,.8,1])for(const moving of [false,true]){const waist=(moving?.10:.06)+burden*.10;assert.ok(waist>=.10&&waist<=.20);}
   for(const mobile of [false,true])for(const fps of [30,60,120]){
