@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (approved-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_house_mansion.glb",
+      "sha256": "20ddcf985e32b854d078905e26d9acb3b07d304189c32c540b0a2e2bedff2f6f",
+      "gitBlobSha1": "9fa75b78aa0a9b3605a97154225ced27e83e0c94",
+      "assetId": "114541191484083",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/roof-gable.glb",
+      "sha256": "fe0a9301d73ef81c5834376636822b1a0802a935c02e31e9751beb748177fd3a",
+      "gitBlobSha1": "9279512118b469e19a310cdd7f55e869235903a1",
+      "assetId": "92399449110327",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Stage-four detached walled mansion: replaced parapets with approved textured pitched roof, deepened veranda and installed side railings using approved fence meshes, moved original courtyard fountain toward entry, retained gate, garden wall, galleries and original shutters. Source binary mesh, UV and texture data preserved. Exact Caribbean hipped roof and timber facade not verified.",
+  "sha256": "bb7a8d20bd9b8853d2f256e357a95b0337ff16c5099d8fcd71e90098bfe6d299",
+  "sourceSha256": "bb7a8d20bd9b8853d2f256e357a95b0337ff16c5099d8fcd71e90098bfe6d299",
+  "sourceGitBlobSha1": "6c117609a459a97ebce8a3e03f1f64cf53366711",
+  "bytes": 184800,
+  "sourceSizeBytes": 184800,
+  "triangles": 2348,
+  "sceneTriangles": 2348,
+  "staticBounds": {
+    "min": [
+      -6.575000017881393,
+      0,
+      -7.064020937681199
+    ],
+    "max": [
+      6.575000017881393,
+      7.58920304298401,
+      7.064020937681199
+    ]
+  },
+  "portId": "havana",
+  "modelRole": "house_mansion",
+  "stage": 4,
+  "colourSlots": [
+    "Tint_Wall",
+    "Tint_Roof",
+    "Tint_Trim"
+  ],
+  "sourceRevision": "cf06a8791cf35fbff50029259f9d2b394be88b04",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_HIERARCHY_BOUNDS_TRIANGLE_COUNT_SOURCE_HASH_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Exact hipped roof, historic timber facade, veranda connection, courtyard circulation, PBR, collision, visual and mobile runtime review"
+  ]
+}
