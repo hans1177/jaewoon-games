@@ -1,13 +1,13 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-13 14:43 UTC
+갱신: 2026-12-13 15:25 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
-| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 27 |
+| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 36 |
 | CardArt | pending_review | 180 |
 | Icons | pending_review | 3 |
 | Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 13 |
@@ -23,6 +23,15 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_beaver.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_bison.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_iguana.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_jaguar.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_toucan.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_macaw.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_anaconda.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_piranha.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-13T15:24Z | `/Vibe2Transfer/inbox/CardArt/am_cod_grand.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T14:43Z | `/Vibe2Transfer/inbox/CardArt/zoo_stork.png` | 동물 원화 교체 보류 | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED |
 | 2026-12-13T14:43Z | `/Vibe2Transfer/inbox/CardArt/zoo_surinam_insects.png` | 동물 원화 교체 보류 | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED |
 | 2026-12-13T14:43Z | `/Vibe2Transfer/inbox/CardArt/zoo_swordfish.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
@@ -94,12 +103,3 @@
 | 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_beard_long.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
 | 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_beard_split.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
 | 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/hair_beard_coiled.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_korea_gat.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_korea_sakkat.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_japan_kasa.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_china_guanmao.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_ottoman_turban.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_desert_headscarf.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_europe_bonnet.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_europe_tricorn.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-13T09:37Z | `/Vibe2Transfer/inbox/People/acc_swahili_kofia.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
