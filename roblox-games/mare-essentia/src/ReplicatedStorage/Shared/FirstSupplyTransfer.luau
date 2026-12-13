@@ -120,8 +120,8 @@ end
 function M.finish(previous, op, result, receipt, ports)
 	local r = type(previous) == "table" and M.restore(previous.municipalSale, ports)
 	if not r or not M.isId(op) or r.opId ~= op then return nil, "stale" end
-	if r.stage ~= "reserved" then return previous, r.stage end
-	if (previous.cargo[r.goodId] or 0) ~= r.beforeOwned - r.amount or previous.portId ~= r.portId
+	if r.stage ~= "reserved" then return previous, r.stage, false end
+	if type(previous.cargo) ~= "table" or type(previous.basis) ~= "table" or (previous.cargo[r.goodId] or 0) ~= r.beforeOwned - r.amount or previous.portId ~= r.portId
 		or not int(previous.coins) or previous.coins + r.paid > MAX_COINS then return nil, "stale" end
 	if result ~= "denied" and not ((result == "settled" or result == "replay") and type(receipt) == "table"
 		and receipt.amount == r.amount and receipt.paid == r.paid and receipt.cost == r.cost) then return nil, "pending" end
@@ -136,7 +136,7 @@ function M.finish(previous, op, result, receipt, ports)
 		r.stage = "paid"
 		r.paidRequests[r.requestId] = { contractId = r.contractId, goodId = r.goodId, amount = r.amount, paid = r.paid }
 	end
-	return copy, r.stage
+	return copy, r.stage, true
 end
 
 return M
