@@ -20,4 +20,7 @@ return {
 		title="길드 서기 · 똑같은 인장",line="이름은 다른데 인장이 똑같소. 베네치아 건축 답사에서 실제 표식을 먼저 찾아보고 조선소 기록과 비교합시다."},
 	{facility="tavern",port="ternate",quest="q_story_ternate",journal="discovery:q_story_ternate",category="explore",site="ternate_volcano",card="geo_spice_islands",
 		title="주점 소문 · 향신료 자루의 글씨",line="여기서는 정향과 육두구를 한 이름으로 부르지 않아요. 테르나테 화산 기슭에서 자루에 적힌 산지부터 알아보세요."},
+	{facility="scholar",port="calicut",quest="q_side_calicut_drain_1",journal="discovery:local_calicut_drain",category="explore",site="calicut_pepper",card="bot_pepper_vine",
+		title="학자의 메모 · 비가 그친 뒤의 젖은 밭",
+		line="비가 그쳤는데 아래쪽 후추밭만 물에 잠겼대요. 지지나무를 베기 전에 덩굴이 묶인 자리와 물이 닿은 곳부터 확인해 주세요."},
 }
