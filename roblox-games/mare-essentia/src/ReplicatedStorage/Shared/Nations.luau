@@ -12,6 +12,7 @@
 
 local Chains = require(script.Parent.ProductionChains)
 local PortEras = require(script.Parent.PortEras)
+local PoliticalLayers = require(script.Parent.CivicPoliticalLayers)
 
 local N = {}
 
@@ -1515,6 +1516,7 @@ function N.view(st, id)
 	for _, k in ipairs(N.FIELDS) do focus[k] = S.focus[k] end
 	return {
 		id = owner, vassal = st.liege[id] ~= nil, ruler = S.ruler, regime = reg.name, regimeId = S.regime,
+		politics = PoliticalLayers.describe(S.regime, reg.name, reg.succ),
 		pros = reg.pros, cons = reg.cons, legit = S.legit, stab = S.stab, focus = focus, dev = S.dev,
 		cultureLevel = S.culture.level, cultureName = N.BRAND_NAMES[S.culture.level], war = S.war and S.war.foe or nil,
 		rank = st.ranks[owner], regent = st.day < S.regentUntil, civilWar = st.day < S.civilUntil,
@@ -1640,6 +1642,7 @@ function N.summary(st, w, portId, homeNation)
 	local lines = {}
 	table.insert(lines, string.format("%s · %s%s", N.leaderLine(st, ownerId) or ownerId, "국력 " .. tostring(v.rank) .. "위", if st.hegemon == ownerId then " · 패권국" else ""))
 	table.insert(lines, string.format("체제: %s — 강점 %s / 약점 %s", v.regime, v.pros or "-", v.cons or "-"))
+	table.insert(lines, PoliticalLayers.summary(v.regimeId, v.regime, N.REGIMES[v.regimeId].succ))
 	local F = S.forces
 	table.insert(lines, string.format("육군 보병 %s·기병 %s·포병 %s·민병 %s (천 명) · 교리 %s", fmt1(F.inf), fmt1(F.cav), fmt1(F.art), fmt1(F.militia), v.doctrine))
 	table.insert(lines, string.format("해군 전열함 %s·프리깃 %s·소형 %s·수송 %s (척)", fmt1(F.line), fmt1(F.frigate), fmt1(F.small), fmt1(F.transport)))

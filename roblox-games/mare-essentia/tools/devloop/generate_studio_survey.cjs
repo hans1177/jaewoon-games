@@ -179,14 +179,18 @@ const steps = [town[0], town[1], {type:'luau',ctx:'Client',code:
   'local P=require(game:GetService("ReplicatedStorage").Shared.Ports).Ports local expected=' +
   '{' + ports.map(id => '"' + id + '"').join(',') + '}' +
   ' local n=0 for id,p in P do n+=1 end assert(n==#expected,"PORT_SURVEY_RUNTIME_COUNT") for _,id in expected do assert(P[id] and P[id].id==id,"PORT_SURVEY_RUNTIME_ID:"..id) end return "PORT_SURVEY_RUNTIME_CATALOG=181"'}];
+// Rojo mounts the server sources inside Server. Resolve exactly the Core that
+// its sibling AssetLoader observes, never an unrelated top-level Core.
 const portPriority = 'local R=game:GetService("RunService") assert(R:IsStudio() and R:IsServer(),"PORT_SURVEY_SERVER_ONLY") '+
-  'local core=assert(game:GetService("ServerScriptService"):FindFirstChild("Core"),"PORT_SURVEY_PRIORITY_CORE") '+
+  'local server=assert(game:GetService("ServerScriptService"):FindFirstChild("Server"),"PORT_SURVEY_PRIORITY_SERVER_ROOT") '+
+  'local core=server:FindFirstChild("Core") assert(core and core:IsA("Script"),"PORT_SURVEY_PRIORITY_CORE") '+
+  'local loader=server:FindFirstChild("AssetLoader") assert(loader and loader:IsA("Script") and not loader.Disabled,"PORT_SURVEY_PRIORITY_LOADER") '+
   'local key="MareAssetPort_StudioSurvey" ';
 steps.push({type:'luau',ctx:'Server',code:portPriority+'assert(core:GetAttribute(key)==nil,"PORT_SURVEY_PRIORITY_IN_USE") return "PORT_SURVEY_PRIORITY_FREE"'});
 for (const id of selected) for (const condition of conditions) {
   const tag = id + (condition.key ? '_'+condition.key : '');
   if (condition === conditions[0]) steps.push({type:'luau',ctx:'Server',code:portPriority+
-    'local id="'+id+'" assert(require(game:GetService("ReplicatedStorage").Shared.Ports).Ports[id],"PORT_SURVEY_PRIORITY_PORT") core:SetAttribute(key,id) return "PORT_SURVEY_PRIORITY="..id'});
+    'local id="'+id+'" assert(require(game:GetService("ReplicatedStorage").Shared.Ports).Ports[id],"PORT_SURVEY_PRIORITY_PORT") core:SetAttribute(key,id) assert(core:GetAttribute(key)==id,"PORT_SURVEY_PRIORITY_NOT_SET") return "PORT_SURVEY_PRIORITY="..id'});
   const level = condition.level, season = condition.season, year = condition.year, weather = condition.weather;
   const verify = 'assert(scene:GetAttribute("CityPortVisualIdentity")==id,"PORT_SURVEY_WRONG_SCENE:"..id) ' +
     'assert(scene:GetAttribute("CityDisplayTier")=='+level+',"PORT_SURVEY_WRONG_TIER:"..id) ' +
@@ -221,7 +225,7 @@ for (const id of selected) for (const condition of conditions) {
     if (!variant && capture.name === '07_wall') steps.push({...townAudit,label:'port_'+tag+'_audit',code:'local id="'+id+'" local scene=assert(workspace:FindFirstChild("PortScene"),"PORT_SURVEY_AUDIT_SCENE") '+verify+townAudit.code});
   }
 }
-steps.push({type:'luau',ctx:'Server',code:portPriority+'core:SetAttribute(key,nil) return "PORT_SURVEY_PRIORITY_RESTORED"'});
+steps.push({type:'luau',ctx:'Server',code:portPriority+'core:SetAttribute(key,nil) assert(core:GetAttribute(key)==nil,"PORT_SURVEY_PRIORITY_NOT_RESTORED") return "PORT_SURVEY_PRIORITY_RESTORED"'});
 if (steps.filter(row => row.type === 'capture').length !== selected.length * conditions.length * names.length) throw Error('STUDIO_PORT_CAPTURE_COUNT_MISMATCH');
 fs.writeFileSync(out, JSON.stringify(steps));
 console.log('STUDIO_PORT_BATCH=' + batch + ' PORTS=' + selected.join(',') + ' CONDITIONS='+conditions.length+' PLANNED_FRAMES=' + selected.length * conditions.length * names.length);
