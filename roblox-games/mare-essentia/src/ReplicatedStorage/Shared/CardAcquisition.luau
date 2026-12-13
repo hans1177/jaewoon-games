@@ -474,8 +474,14 @@ for _, arc in A.CompanionStories do
 	A.CompanionJoinByQuest[arc.joinQuest]=arc
 end
 
+local localOpeningNations: {[string]: boolean} = {denmark=true,sweden=true,venice=true}
+function A.isLocalCompanionOpening(q: any): boolean
+	return q~=nil and localOpeningNations[q.nation]==true
+		and string.match(q.id, "^pr_"..q.nation.."_[1-4]$")~=nil
+end
+
 function A.isLinkedQuest(q: any): boolean
-	return q~=nil and not q.cardAcquisitionPaused and (q.id=="q_lost_chart_house" or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or A.CompanionJoinByQuest[q.id]~=nil or KNOWLEDGE_SINGLE[q.id]~=nil
+	return q~=nil and not q.cardAcquisitionPaused and (q.id=="q_lost_chart_house" or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or A.CompanionJoinByQuest[q.id]~=nil or A.isLocalCompanionOpening(q) or KNOWLEDGE_SINGLE[q.id]~=nil
 		or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId]~=nil) or q.id=="q_first_discovery") == true
 end
 
