@@ -1399,13 +1399,33 @@ do
 	check("완료 의뢰의 카드 이야기만 열림", lore ~= nil and #lore == 1 and lore[1].text == q.loreText)
 end
 
--- 기존 항구 사건과 새 이야기 분기 모두 선택 결과를 정확한 지식 기록으로 색인한다.
+-- 카드 관련 이야기 분기는 정확하게 색인한다. 두 문서를 대조하는 개인 법정 사건은 카드·보상 경로가 아니다.
 do
 	local missing = {}
 	local ordinary = 0
 	local storyChoices={}
 	for id,_ in D.Quests.CardAcquisition.ChoiceByEvent do storyChoices[id]=true end
+	local case = D.Story.CourtroomBooks
+	local caseIds = {
+		courtroom_books_creditor_ledger = 1,
+		courtroom_books_debtor_receipt = 1,
+		courtroom_books_personal_verdict = 2,
+	}
+	local caseEvents, caseSeen, caseFailures = {}, {}, {}
+	for _, e in (case and case.Events) or {} do caseEvents[e.id]=e end
 	for _, e in D.Story.Events do
+		-- The exact authored court table must own this event; a generic flag is not an exemption.
+		local choiceCount = caseIds[e.id]
+		if case and case.id=="courtroom_books" and choiceCount and caseEvents[e.id]==e then
+			if caseSeen[e.id] or not e.journalOnly or e.cardRouteChoice or e.loreCardId or #e.choices~=choiceCount then
+				table.insert(caseFailures,e.id)
+			end
+			caseSeen[e.id]=true
+			for _, choice in e.choices do
+				if choice.cost~=nil or next(choice.effect)~=nil then table.insert(caseFailures,e.id..":reward") end
+			end
+			continue
+		end
 		if e.cardRouteChoice then
 			if not storyChoices[e.id] then table.insert(missing,e.id..":unbound route") end
 			storyChoices[e.id]=nil
@@ -1421,6 +1441,14 @@ do
 	end
 	check("기존 항구 선택 사건과 모든 정본 이야기 분기의 카드 연결: " .. table.concat(missing, ","),
 		ordinary==228 and next(storyChoices)==nil and #missing==0)
+	for id in caseIds do if not caseSeen[id] then table.insert(caseFailures,id..":missing") end end
+	for _, rows in D.Quests.Kit.LORE do
+		for _, row in rows do
+			if row.eventId and caseIds[row.eventId] then table.insert(caseFailures,row.eventId..":lore") end
+		end
+	end
+	check("법정 장부 세 장면은 개인 선택이며 카드색인·보상에 섞이지 않는다: " .. table.concat(caseFailures,","),
+		#caseFailures==0)
 	local st = S.State.new("england", 1700)
 	local e = D.Story.ById.lc_1
 	local id = e.loreCardId

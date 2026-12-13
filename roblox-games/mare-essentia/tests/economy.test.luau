@@ -842,5 +842,192 @@ do
 	check("신용·이해관계 없는 제3국에는 협정/관세/선전포고 없음", next(noPartner.nations.marketResponses) == nil
 		and not noPartner.nations.states[ar].pacts[bp] and not noPartner.nations.states[ar].war)
 end
+
+-- 세계 박람회는 문화·도시 기술·진짜 등록 상품만 사용한다. 개인 전시 보상과 별개다.
+do
+	local Expo = require("./Shared/WorldExpo")
+	local Ports = require("./Shared/Ports")
+	local Chains = require("./Shared/ProductionChains")
+	local w = Eco.newWorld({ seed = 19, year = 1650 })
+	local origin, host, rival = w.towns.busan, w.towns.lisbon, w.towns.nagasaki
+	local good = "b_busan_ginseng_medicine"
+	local function onlyCandidates(world)
+		for _, city in pairs(world.towns) do city.stage = 1 end
+	end
+	local function qualify(city, nation, culture, tech)
+		city.stage, city.bld.market = 3, 1
+		nation.culture.level, nation.dev.culture = 2, culture
+		for _, field in ipairs(Eco.TECH_FIELDS) do city.tech[field] = tech end
+	end
+	onlyCandidates(w)
+	qualify(host, w.nations.states.portugal, 80, 1.65)
+	qualify(rival, w.nations.states.japan, 40, 1.30)
+	w.nations.states.japan.power = 1e9
+	w.nations.states.japan.armyPower = 1e9
+	w.nations.states.japan.navyPower = 1e9
+	origin.stage, origin.bld.market, origin.prosperity = 3, 0, 1
+	origin.tech.craft, origin.tech.commerce, origin.tech.sea = 1.4, 1.3, 1.1
+	origin.stock[good], origin.dem[good], host.stock[good], host.dem[good] = 100, 2, 0, 0.1
+	origin.price[good], host.price[good] = Ports.Goods[good].basePrice * 0.4, Ports.Goods[good].basePrice * 3
+	check("세계 박람회 산지·지정 수요·등록 상품 실제 확인", host.demands[good] and origin.produces[good]
+		and table.find(Chains.BrandById[good].destinations, host.id) ~= nil and origin.region ~= host.region)
+
+	w.day = Expo.OPEN_DAY - 1
+	check("세계 박람회 개막 전 개최 자격과 준비를 구분", Eco.worldExpoView(w, host.id).state == "eligible"
+		and Eco.worldExpoView(w, origin.id).state == "pending")
+	local beforeSource, beforeHost = origin.stock[good], host.stock[good]
+	local coinsWorld = host.treasury
+	w.day += 1
+	Eco.stepWorldExpo(w)
+	local v = Eco.worldExpoView(w, host.id)
+	check("세계 박람회는 군사력이 아닌 문화와 기술의 항구를 선택", v.state == "open" and v.hostId == host.id and v.atHost
+		and Eco.worldExpoView(w, rival.id).hostId == host.id and #Eco.worldExpoView(w, rival.id).offers == 0)
+	local arrival
+	for _, offer in ipairs(v.offers) do if offer.id == good then arrival = offer break end end
+	check("개막 시 실제 출품의 시장 재고가 생김", arrival and arrival.arrived and arrival.supply > 0 and arrival.originId == origin.id)
+	check("출품 재고 보존과 정상 교역 장부", host.stock[good] > beforeHost
+		and math.abs((origin.stock[good] + host.stock[good]) - (beforeSource + beforeHost)) < 1e-8
+		and origin.exports[good] > 0 and origin.tradeOut > 0 and host.tradeIn > 0 and host.treasury == coinsWorld)
+	local afterSource, afterHost, afterValue = origin.stock[good], host.stock[good], host.tradeIn
+	Eco.stepWorldExpo(w)
+	check("같은 날 재시도 무효", origin.stock[good] == afterSource and host.stock[good] == afterHost and host.tradeIn == afterValue)
+
+	local packed = Eco.snapshot(w)
+	local restoredA, restoredB = Eco.restoreWorld(packed), Eco.restoreWorld(packed)
+	check("현 세계 저장 형식과 호스트·도착·원산지 복원", packed.schema == Eco.WORLD_SCHEMA
+		and restoredA.worldExpo.host == host.id and restoredA.worldExpo.lastDispatchDay == w.day
+		and Eco.worldExpoView(restoredA, host.id).offers[1].originId == origin.id)
+	Eco.stepWorldExpo(restoredA)
+	check("복원한 같은 날에 전시 재고나 장부 재적용 안 함", restoredA.towns.lisbon.stock[good] == afterHost
+		and restoredA.towns.lisbon.tradeIn == afterValue)
+	restoredA.day += 1
+	restoredB.day += 1
+	Eco.stepWorldExpo(restoredA)
+	Eco.stepWorldExpo(restoredB)
+	check("서버 세계 재연산 시 같은 다음 날 결과", restoredA.towns.lisbon.stock[good] == restoredB.towns.lisbon.stock[good]
+		and restoredA.towns.busan.stock[good] == restoredB.towns.busan.stock[good])
+	local old = table.clone(packed)
+	old.worldExpo = nil
+	local previous = Eco.restoreWorld(old)
+	check("이전 형식도 복원하되 지나간 행사를 소급 개최하지 않음", previous and previous.worldExpo == nil
+		and previous.day == w.day and previous.towns.lisbon.stock[good] == afterHost)
+	previous.day += 1
+	Eco.stepWorldExpo(previous)
+	check("구형 저장에서 진행 중 세계 박람회 재생 안 함", previous.worldExpo == nil and previous.towns.lisbon.stock[good] == afterHost)
+	local forged = table.clone(packed)
+	forged.worldExpo = table.clone(packed.worldExpo)
+	forged.worldExpo.offers = { { id = good, origin = "london", sent = 1 } }
+	check("위조한 산지/경로 제안은 복구하지 않음", Eco.restoreWorld(forged).worldExpo == nil)
+
+	-- 실물 장부의 정상 구매. 새 Expo 지급이나 구매 엔드포인트는 없다.
+	local Econ = require("./Services/Econ")({ Economy = Eco, Ports = Ports, ProductionChains = Chains }, {})
+	Econ.bindStore({ GetAsync = function() return packed end }, "expo-fixture")
+	local T = require("./Shared/TradeMath")
+	local K = require("./Shared/KnowledgeTree")
+	local C = require("./Shared/KnowledgeCards")
+	local H = require("./Shared/Harbor")
+	local Pace = require("./Services/Pace")({}, {})
+	local pass = function() return 0 end
+	local services = {
+		Econ = Econ, Pace = Pace, People = { goodsBonus = function() return 1 end },
+		History = { mult = function() return 1 end }, Perk = { sellBonus = pass },
+		Harbor = { sellBonus = pass }, Order = { sellBonus = pass }, Facility = { titleBonus = pass }, Build = { sellBonus = pass },
+		State = { shipDef = function() return {} end, cargoCapacity = function() return 20 end, cargoUsed = function(st) return st.cargo[good] or 0 end },
+	}
+	local defs = { Ports = Ports, TradeMath = T, Careers = { sellBonus = pass }, KnowledgeTree = K, Cards = C, Harbor = H }
+	local Knowledge = require("./Services/Knowledge")(defs, services)
+	services.Knowledge = {
+		goodsMult = Knowledge.goodsMult, supplyMult = function() return 1 end,
+	}
+	local Trade = require("./Services/Trade")(defs, services)
+	local state = { portId = host.id, startYear = 1650, day = 0, nationId = "portugal", coins = 500000,
+		rep = {}, careers = { trade = { level = 1 } }, cargo = {}, basis = {} }
+	local market = { get = function() return 1 end, eventMult = function() return 1 end, set = function() end }
+	local openBefore = Econ.worldExpo(state, host.id)
+	local supplyBefore = Econ.limits(state, host.id, good).supply
+	local cost = T.getPrice(host.id, good, 1, Econ.marketFactor(state, host.id, good))
+	local startCoins = state.coins
+	local normalPolicy = Econ.tariffPolicy
+	Econ.tariffPolicy = function() return { closed = true } end
+	check("세계 박람회 출품에도 기존 금수와 코인·화물 보존", not Trade.handlers.Buy(state, { goodId = good, amount = 1 }, { market = market })
+		and state.coins == startCoins and state.cargo[good] == nil)
+	Econ.tariffPolicy = normalPolicy
+	local bought = Trade.handlers.Buy(state, { goodId = good, amount = 1, quotedTotal = cost }, { market = market })
+	check("박람회 실제 교역소 구매가 기존 가격과 재고를 사용", openBefore.atHost and supplyBefore > 0 and bought and state.cargo[good] == 1
+		and state.coins == startCoins - cost and Econ.limits(state, host.id, good).supply < supplyBefore)
+	check("박람회가 등록되지 않은 상품이나 산지 외 재고를 만들지 않음", state.cargo.unknown_expo_good == nil
+		and Econ.limits(state, "dublin", good).supply == 0)
+
+	local private = { portId = host.id, day = 0, coins = 10000, fame = 0, harbor = { [host.id] = H.THRESHOLDS[2] },
+		discovered = { bot_ginseng_root = true }, reported = {}, cargo = {}, worldExpo = openBefore }
+	check("개인 박람회 기존 표본 상금·명성·출품 수 동일", Knowledge.handlers.Expo(private, { form = "specimen" })
+		and private.coins == 10144 and private.fame == 12 and private.academy.expos == 1)
+	check("세계 박람회 열려도 개인 중복 보상을 열지 않음", not Knowledge.handlers.Expo(private, { form = "specimen" })
+		and private.coins == 10144 and private.academy.expos == 1)
+
+	origin.stock[good] = origin.dem[good] * 6
+	w.day += 1
+	Eco.stepWorldExpo(w)
+	check("산지 비축뿐이면 행사라도 새로 운송하지 않음", origin.stock[good] == 12 and host.stock[good] == afterHost)
+	origin.stock[good], host.price[good] = 100, origin.price[good]
+	w.day += 1
+	Eco.stepWorldExpo(w)
+	check("운송비를 감안한 시장 가격차가 없으면 강제로 운송하지 않음", origin.stock[good] == 100 and host.stock[good] == afterHost)
+	host.price[good] = Ports.Goods[good].basePrice * 3
+	for step = w.day + 1, Expo.OPEN_DAY + Expo.DURATION_DAYS - 1 do
+		w.day = step
+		Eco.stepWorldExpo(w)
+	end
+	local sent
+	for _, offer in ipairs(w.worldExpo.offers) do if offer.id == good then sent = offer.sent end end
+	check("여러 날 팔아도 세계 박람회 회차 물량 상한을 넘지 않음", sent == Expo.MAX_PER_OFFER and host.stock[good] <= Expo.MAX_PER_OFFER + 1e-8)
+	local closeStock, closeValue = host.stock[good], host.tradeIn
+	w.day = Expo.OPEN_DAY + Expo.DURATION_DAYS
+	Eco.stepWorldExpo(w)
+	check("폐막 후 새 운송·표시는 멈추고 이미 도착한 실물 재고는 보존", Eco.worldExpoView(w, host.id).state == "closed"
+		and #Eco.worldExpoView(w, host.id).offers == 0 and host.stock[good] == closeStock and host.tradeIn == closeValue)
+
+	onlyCandidates(w)
+	w.day = Expo.YEAR_DAYS + Expo.OPEN_DAY
+	Eco.stepWorldExpo(w)
+	check("적격 도시 없는 해는 안전하게 미개최", Eco.worldExpoView(w, host.id).state == "no_host" and w.worldExpo.host == nil)
+	qualify(rival, w.nations.states.japan, 90, 1.8)
+	local nextOrigin, nextGood = w.towns.venice, "b_venice_fine_glass"
+	nextOrigin.stage, nextOrigin.bld.market, nextOrigin.prosperity = 3, 0, 1
+	nextOrigin.tech.craft, nextOrigin.tech.commerce, nextOrigin.tech.sea = 1.5, 1.3, 1.1
+	nextOrigin.stock[nextGood], nextOrigin.dem[nextGood] = 100, 1
+	nextOrigin.price[nextGood], rival.price[nextGood] = Ports.Goods[nextGood].basePrice * 0.4, Ports.Goods[nextGood].basePrice * 3
+	w.day += 1
+	Eco.stepWorldExpo(w)
+	check("같은 해에 뒤늦게 두 번째 개최하지 않음", w.worldExpo.host == nil)
+	w.day = Expo.YEAR_DAYS * 2 + Expo.OPEN_DAY
+	Eco.stepWorldExpo(w)
+	check("다음 회차는 같은 승자 고정 없이 새 문화·기술 조건으로 선정", Eco.worldExpoView(w, rival.id).hostId == rival.id)
+
+	-- 더 높은 점수라도 외국 출품이 하나도 없는 도시는 정식 개최가 열리지 않는다.
+	local empty = Eco.newWorld({ seed = 32, year = 1650 })
+	onlyCandidates(empty)
+	qualify(empty.towns.seville, empty.nations.states.spain, 98, 1.9)
+	empty.day = Expo.OPEN_DAY - 1
+	check("선정 전 도시 자격은 있어도 실제 출품이 없는 경우 구분", Eco.worldExpoView(empty, "seville").state == "eligible")
+	empty.day += 1
+	Eco.stepWorldExpo(empty)
+	check("문화와 기술 경쟁 점수가 높아도 실물 운송이 불가하면 행사 열지 않음", Eco.worldExpoView(empty, "seville").state == "no_host")
+
+	-- 공개 시뮬의 일일 진입점 자체에서도 선정 단계에 도달한다.
+	local tick = Eco.newWorld({ seed = 27, year = 1650 })
+	onlyCandidates(tick)
+	qualify(tick.towns.lisbon, tick.nations.states.portugal, 90, 1.8)
+	local supplier = tick.towns.busan
+	supplier.stage, supplier.bld.market, supplier.prosperity = 3, 0, 1
+	supplier.tech.craft, supplier.tech.commerce, supplier.tech.sea = 1.5, 1.3, 1.1
+	supplier.stock[good], supplier.dem[good], supplier.price[good] = 100, 2, Ports.Goods[good].basePrice * 0.4
+	tick.towns.lisbon.price[good] = Ports.Goods[good].basePrice * 3
+	tick.day = Expo.OPEN_DAY - 1
+	Eco.step(tick)
+	check("세계 일일 시뮬이 정해진 개막 날 실제 행사를 고름", tick.day == Expo.OPEN_DAY
+		and tick.worldExpo and Eco.worldExpoView(tick, "lisbon").hostId == "lisbon")
+end
+
 print(string.format("economy: %d passed, %d failed", passed, failed))
 if failed > 0 then error("economy tests failed") end
