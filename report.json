@@ -1,49 +1,76 @@
 {
- "sourceRevision": "6f6382fdeeb657a92535ea419c4211569104d80c",
+ "sourceRevision": "2d95a3eb93ca24973da23cbd4dd84aaac2ddd255",
  "log": [
   {
    "step": 1,
-   "ctx": "Client",
-   "out": "HEALTH_ERR n=0 first=\nHEALTH_ASSET fail=0 total=11 ids=\nHEALTH_WORLD mobs=0 mobhp=0 parts=18\nHEALTH_UI 퀘스트=0 항해=6 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
+   "capture": "c00_start",
+   "files": 1
   },
   {
    "step": 2,
-   "capture": "ap_game",
-   "files": 1
+   "ctx": "Client",
+   "out": "QAAutoIntro on\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "INTRO_CENTER_QA_MONITOR_READY\ntext"
   },
   {
    "step": 4,
    "ctx": "Client",
-   "out": "HEALTH_ERR n=0 first=\nHEALTH_ASSET fail=0 total=11 ids=\nHEALTH_WORLD mobs=0 mobhp=0 parts=18\nHEALTH_UI 퀘스트=0 항해=6 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
+   "out": "MARE_TITLE_READY:TitleBackdrop:프랑스\ntext"
   }
  ],
- "errors": [],
- "stepFailures": [],
+ "errors": [
+  "step6:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] builtin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:31: QA_TITLE_TARGET_MISSING:집안 선택:출발 나라 변경 | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 6,
+   "type": "click_from_luau",
+   "context": "Client",
+   "signature": "QA_TITLE_TARGET_MISSING",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:31: QA_TITLE_TARGET_MISSING:집안 선택:출발 나라 변경 | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
  "stepTimings": [
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35011
+   "elapsedMs": 28008
   },
   {
    "step": 1,
-   "type": "luau",
-   "elapsedMs": 1411
+   "type": "capture",
+   "elapsedMs": 3574
   },
   {
    "step": 2,
-   "type": "capture",
-   "elapsedMs": 1209
+   "type": "luau",
+   "elapsedMs": 1057
   },
   {
    "step": 3,
-   "type": "wait",
-   "elapsedMs": 20010
+   "type": "luau",
+   "elapsedMs": 343
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 875
+   "elapsedMs": 317
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 412
+  },
+  {
+   "step": 6,
+   "type": "click_from_luau",
+   "elapsedMs": 6954
   }
  ],
  "consoleCapture": {
@@ -53,70 +80,145 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 5,
-  "completedSteps": 5,
-  "plannedClicks": 0,
+  "plannedSteps": 1302,
+  "completedSteps": 7,
+  "plannedClicks": 15,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 1,
+  "plannedFrames": 184,
   "capturedFrames": 1,
-  "abortedEarly": false
+  "abortedEarly": true
+ },
+ "visualSamples": [
+  {
+   "name": "c00_start",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 181552,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": false,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  }
+ ],
+ "abortDiagnostics": {
+  "step": 6,
+  "type": "click_from_luau",
+  "elapsedMs": 6322,
+  "context": "Client",
+  "lastScreenshot": "c00_start",
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-1316",
-  "sourceRevision": "6f6382fdeeb657a92535ea419c4211569104d80c",
-  "startedAt": "2026-12-13T06:04:49.236Z",
-  "endedAt": "2026-12-13T06:05:48.484Z",
-  "durationSeconds": 59.15,
+  "recordingId": "studio-window-19204",
+  "sourceRevision": "2d95a3eb93ca24973da23cbd4dd84aaac2ddd255",
+  "startedAt": "2026-12-13T06:10:36.651Z",
+  "endedAt": "2026-12-13T06:11:18.060Z",
+  "durationSeconds": 41.5,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "20/1",
-  "bytes": 1344292,
-  "sha256": "d90cac0bdc79b100607f83ad12153e77c423583d71b7ee8203dab08c0f801bb5",
+  "frameRate": "1658/83",
+  "bytes": 1128896,
+  "sha256": "67c62039027e803d23179744e17b261d47c7eaf86953639d67b5168553a00c49",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.732
+    "seconds": 0.743
    },
    {
     "step": 1,
-    "type": "luau",
-    "name": "",
-    "seconds": 35.743
+    "type": "capture",
+    "name": "c00_start",
+    "seconds": 28.751
    },
    {
     "step": 2,
-    "type": "capture",
-    "name": "ap_game",
-    "seconds": 37.154
+    "type": "luau",
+    "name": "",
+    "seconds": 32.325
    },
    {
     "step": 3,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 38.363
+    "seconds": 33.382
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 58.373
+    "seconds": 33.725
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 34.042
+   },
+   {
+    "step": 6,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 34.454
    }
   ],
   "backend": "studio-window-only",
   "semanticReviewPassed": false
  },
  "assetDemandObservations": [],
+ "visualEvidence": {
+  "framesChecked": 1,
+  "framesWithInvalidSize": 0,
+  "voyageSceneObserved": false,
+  "departureObserved": false,
+  "voyageDiagnostics": [],
+  "graphicalQuality": "REVIEW_CAPTURED_FRAMES"
+ },
  "compositeErrors": {
-  "groups": [],
-  "failedSteps": 0,
+  "groups": [
+   {
+    "signature": "QA_TITLE_TARGET_MISSING",
+    "count": 1,
+    "steps": [
+     6
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
   "continuedFailures": 0,
-  "remainingSteps": 0,
+  "remainingSteps": 1295,
   "consoleErrors": [],
   "otherErrors": []
  }
