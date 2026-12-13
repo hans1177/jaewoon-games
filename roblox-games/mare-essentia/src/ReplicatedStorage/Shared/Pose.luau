@@ -479,6 +479,29 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	local root = model:FindFirstChild("HumanoidRootPart")
 	if not humanoid or not root then model:Destroy(); return nil end
+	-- 주인공의 실제 손·발 메시만 복사한다. 기존 주민 크기와 손목·발목 관절은 그대로 쓴다.
+	local captain = Players.LocalPlayer and Players.LocalPlayer.Character
+	local captainHumanoid = captain and captain:FindFirstChildOfClass("Humanoid")
+	if captainHumanoid and captainHumanoid.RigType == Enum.HumanoidRigType.R15 then
+		local copied = 0
+		for _, name in { "LeftHand", "RightHand", "LeftFoot", "RightFoot" } do
+			local source = captain:FindFirstChild(name)
+			local target = model:FindFirstChild(name)
+			if source and source:IsA("MeshPart") and source.MeshId ~= ""
+				and target and target:IsA("MeshPart") and target.Transparency < 0.95
+				and not source:FindFirstChildWhichIsA("Bone", true) then
+				local originalSize = target.Size
+				local originalTexture = target.TextureContent
+				local applied = pcall(target.ApplyMesh, target, source)
+				if applied then
+					target.Size = originalSize
+					target.TextureContent = originalTexture
+					copied += 1
+				end
+			end
+		end
+		model:SetAttribute("NpcCaptainLimbMeshCount", copied)
+	end
 	local skins = { Color3.fromRGB(242, 205, 170), Color3.fromRGB(214, 165, 125), Color3.fromRGB(176, 125, 90), Color3.fromRGB(128, 88, 62) }
 	local skin = skins[rng:NextInteger(1, #skins)]
 	local trousers = (outfit and outfit.trousers) or Color3.fromRGB(rng:NextInteger(70, 120), rng:NextInteger(62, 105), rng:NextInteger(55, 95))
@@ -1932,6 +1955,34 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 		end
 	end
+	-- 등록 신발은 한 쌍이 준비된 경우에만 지역별 외형으로 교체한다.
+	if citizenResident or not npcOutfit then
+		local shoeNation = citizenResident and ({
+			britain = "england", france = "france", hanse = "netherlands", iberia = "spain",
+			italy = "venice", ottoman = "ottoman", malabar = "malabar", swahili = "swahili",
+			china = "china", korea = "korea", japan = "japan",
+		})[culture or ""]
+		local workBoots = citizenResident and (string.find(profile, "citizen_worker_", 1, true) == 1
+			or string.find(profile, "citizen_guard_", 1, true) == 1
+			or string.find(profile, "citizen_sailor_", 1, true) == 1)
+		local left = shoeNation and not workBoots and ("captain_source_captain_" .. shoeNation .. "_shoe_left")
+		local right = shoeNation and not workBoots and ("captain_source_captain_" .. shoeNation .. "_shoe_right")
+		local regionalPair = left and right and AssetIds["People/" .. left] and AssetIds["People/" .. right]
+			and residentWearableReady(peopleNow and peopleNow:FindFirstChild(left))
+			and residentWearableReady(peopleNow and peopleNow:FindFirstChild(right))
+		local rebuilt = {}
+		for _, spec in specs do
+			if (cultureSlots[spec[1]] or spec[1]) ~= "outfit_boot" then table.insert(rebuilt, spec) end
+		end
+		local leftAsset = if regionalPair then left else "outfit_boot"
+		local rightAsset = if regionalPair then right else "outfit_boot"
+		if regionalPair then
+			cultureSlots[leftAsset], cultureSlots[rightAsset] = "outfit_boot", "outfit_boot"
+		end
+		table.insert(rebuilt, { leftAsset, "LeftLowerLeg", 1.24, 1.36, 1.25, -0.04 })
+		table.insert(rebuilt, { rightAsset, "RightLowerLeg", 1.24, 1.36, 1.25, -0.04 })
+		specs = rebuilt
+	end
 	local mobileEssentials = nil
 	if UserInputService.TouchEnabled and (detailAllowed or next(cultureSlots) ~= nil) then
 		local camera, torso = workspace.CurrentCamera, model:FindFirstChild("UpperTorso")
@@ -2223,7 +2274,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- 숨긴 메시를 "표시됨"으로 세지 않고, 실패한 필수 복장은 이름과 원인을 남긴다.
 	local visibleCount, lodHidden, merged = 0, 0, 0
 	local garmentVisible, accessoryVisible = 0, 0
-	local residentBoots = if citizenResident then {} else nil
+	local residentBoots = if citizenResident or not npcOutfit then {} else nil
 	if citizenResident then
 		for _, spec in specs do
 			if (cultureSlots[spec[1]] or spec[1]) == "outfit_boot" and (detailAllowed or cultureSlots[spec[1]]) then
@@ -2277,7 +2328,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		-- [입체 복식 거리 제어] 근접 시 추가 메시를 장착하고 멀어지면 보이는 부품만 숨긴다.
 		-- 이미 생성된 원본은 재복제하지 않으므로 LOD 왕복 시 메시/메모리가 중복되지 않는다.
 		if string.sub(assetName, 1, 7) == "outfit_" then
-			local allowed = ((detailAllowed or cultureSlots[assetName] ~= nil) and (residentBoot or not mobileEssentials or mobileEssentials[baseSlot] == true
+			local allowed = residentBoot or ((detailAllowed or cultureSlots[assetName] ~= nil) and (residentBoot or not mobileEssentials or mobileEssentials[baseSlot] == true
 				or (citizenResident and boneName == "UpperTorso" and cultureSlots[assetName] ~= nil and residentOuterLayer(assetName))))
 				or (bossSpecs ~= nil and type(year) == "number" and year >= 1500 and year < 1800)
 			if allowed and not residentBoot and not detailOrder[assetName] then
@@ -2398,7 +2449,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local sourceGroup = if jobProp then shelf and shelf:FindFirstChild(propGroup) else people
 		local source = registeredId and sourceGroup and sourceGroup:FindFirstChild(if jobProp then propName else assetName)
 		local target = model:FindFirstChild(boneName)
-		local acceptableSource = source and (source:IsA("Model") or (npcOutfit and not jobProp and source:IsA("Accessory")))
+		local acceptableSource = source and (source:IsA("Model") or ((npcOutfit or residentBoot) and not jobProp and source:IsA("Accessory")))
 		if not (acceptableSource and target and target:IsA("BasePart")) then
 			table.insert(missing, assetName .. ":" .. (if not registeredId then "unregistered"
 				elseif not source then "not_loaded" elseif not target then "no_bone" else "bad_source"))
@@ -2437,36 +2488,23 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local ok, fitError = pcall(function()
 			-- [Roblox 공식 착용] 등록 원본이 Accessory 규격일 때만 네이티브 장착을 사용한다.
 			-- 기존 GLB 모델에 가짜 케이지나 장착점을 만들지 않는다.
-			local native = npcOutfit and not jobProp and (if skin:IsA("Accessory") then skin else skin:FindFirstChildWhichIsA("Accessory", true))
+			local footName = if residentBoot and boneName == "LeftLowerLeg" then "LeftFoot"
+				elseif residentBoot and boneName == "RightLowerLeg" then "RightFoot" else nil
+			local foot = footName and model:FindFirstChild(footName)
+			if foot and not foot:IsA("BasePart") then foot = nil end
+			local native = (npcOutfit or residentBoot) and not jobProp and (if skin:IsA("Accessory") then skin else skin:FindFirstChildWhichIsA("Accessory", true))
 			if native then
 				local handle = native:FindFirstChild("Handle")
 				local humanoid = model:FindFirstChildOfClass("Humanoid")
 				if not humanoid or not handle or not handle:IsA("BasePart") or #parts ~= 1
 					or parts[1] ~= handle then error("invalid native accessory") end
+				-- 등록 신발의 장착점은 같은 쪽 발에서 먼저 찾는다.
+				local mountPart = foot or target
 				local attachment, bodyAttachment
 				for _, point in handle:GetChildren() do
 					if point:IsA("Attachment") then
-						local match = target:FindFirstChild(point.Name)
+						local match = mountPart:FindFirstChild(point.Name)
 						if match and match:IsA("Attachment") then attachment, bodyAttachment = point, match; break end
-					end
-				end
-				-- The legacy GLB shoe slot is on the shin; official shoes use the same-side foot.
-				-- Never search accessories or the opposite limb for a coincident attachment name.
-				local mountPart = target
-				if not attachment and residentBoot then
-					local footName = if boneName == "LeftLowerLeg" then "LeftFoot"
-						elseif boneName == "RightLowerLeg" then "RightFoot" else nil
-					local foot = footName and model:FindFirstChild(footName)
-					if foot and foot:IsA("BasePart") then
-						for _, point in handle:GetChildren() do
-							if point:IsA("Attachment") then
-								local match = foot:FindFirstChild(point.Name)
-								if match and match:IsA("Attachment") then
-									attachment, bodyAttachment, mountPart = point, match, foot
-									break
-								end
-							end
-						end
 					end
 				end
 				if not attachment or not bodyAttachment then error("native attachment missing") end
@@ -2525,7 +2563,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- 기존 메시·관절·피부/복장 색상과 직업별 착용 슬롯은 그대로 사용한다.
 			local belt = npcOutfit and baseSlot == "outfit_belt"
 			local cuff = npcOutfit and baseSlot == "outfit_cuff"
-			local boot = npcOutfit and baseSlot == "outfit_boot"
+			local boot = npcOutfit and baseSlot == "outfit_boot" or residentBoot
 			local beard = npcOutfit and beardFit ~= nil
 			local modular = citizenResident and (string.match(assetName, "^%a+_peasant_") or string.match(assetName, "^%a+_ranger_"))
 				and (assetName:match("_body$") or assetName:match("_arms$") or assetName:match("_legs$") or assetName:match("_feet$") or assetName:match("_feet_boots$"))
@@ -2590,9 +2628,13 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if residentHeadFit and residentHeadFit.dimensions then
 				ratio = Pose.ResidentHeadwear.hatRatio(residentHeadFit, target.Size, ext)
 			end
+			if foot and boot and assetName ~= "outfit_boot" then
+				ratio = math.min(foot.Size.X * 1.12 / ext.X, foot.Size.Y * 1.25 / ext.Y, foot.Size.Z * 1.18 / ext.Z)
+			end
 			-- [주민 복식 절대 배율] 경계 크기로 구한 값은 현재 모델에 대한 상대 배율이다.
 			-- ScaleTo는 절대 배율이므로 기존 수입 배율을 반영해 소매·겉옷·헤어의 과대/과소 장착을 방지한다.
 			-- 전투 몬스터와 직업 도구의 기존 크기는 보존한다.
+			if residentBoot and not npcOutfit then ratio *= skin:GetScale() end
 			if npcOutfit and not jobProp then ratio *= skin:GetScale() end
 			if ratio <= 0 or ratio ~= ratio or ratio > 100 then error("invalid scale") end
 			skin:ScaleTo(ratio)
@@ -2653,6 +2695,18 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					target.Size.Y * (if cuff then -0.36 elseif boot then -0.15 elseif beard then (if assetName == "hair_beard" then beardFit[4] else beardFit[4] - ext.Y * 0.5 / target.Size.Y) else hairOffsetY),
 					target.Size.Z * (if beard then beardFit[5] else hairOffsetZ))
 					* CFrame.Angles(0, hairYaw, 0) * CFrame.Angles(math.rad(spec[9] or 0), 0, 0)) * bounds:ToObjectSpace(skin:GetPivot()))
+			end
+			-- 등록 장화의 종아리 기준 배율은 유지하되 중심 높이를 실제 발바닥에 맞춘다.
+			if foot and boot then
+				local shoeBounds, shoeSize = skin:GetBoundingBox()
+				local shoeBottom = foot.CFrame:PointToObjectSpace(shoeBounds.Position).Y - shoeSize.Y * 0.5
+				local offset = -foot.Size.Y * 0.5 - shoeBottom
+				local shift = foot.CFrame.UpVector * offset
+				if assetName ~= "outfit_boot" then
+					local center = foot.CFrame:PointToObjectSpace(shoeBounds.Position)
+					shift += foot.CFrame:VectorToWorldSpace(Vector3.new(-center.X, 0, -center.Z))
+				end
+				skin:PivotTo(skin:GetPivot() + shift)
 			end
 			-- 같은 스킨의 모든 부위는 어깨·골반 기준 좌표계로 맞춰 팔과 바지가 몸통 중앙에 몰리지 않게 한다.
 			if rigFit and not sectionFit then
@@ -3105,7 +3159,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					Pose.ResidentHeadwear.restoreUnmapped(residentHeadFit, part)
 				end
 				local weld = Instance.new("WeldConstraint")
-				weld.Part0, weld.Part1, weld.Parent = target, part, part
+				if foot then
+					weld.Part0, weld.Part1, weld.Parent = foot, part, part
+				else
+					weld.Part0, weld.Part1, weld.Parent = target, part, part
+				end
 			end
 			if residentHeadFit then skin:SetAttribute("NpcResidentHeadFit", Pose.ResidentHeadwear.fitVersion) end
 			-- [수염 중복 방지] 부착 완료된 메시만 새 위치 버전을 기록한다.
@@ -3468,7 +3526,19 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	model:SetAttribute("OutfitVisibleCount", visibleCount)
 	-- [실제 장착 판단] R15 기본 리그나 숨겨진 옷을 실물 의상으로 오보고하지 않는다.
 	model:SetAttribute("NpcR15GarmentVisible", garmentVisible)
-	if residentBoots then model:SetAttribute("NpcVisibleBootPair", residentBoots.LeftLowerLeg == true and residentBoots.RightLowerLeg == true) end
+	if residentBoots then
+		for _, spec in specs do
+			local asset, limb = spec[1], spec[2]
+			if (cultureSlots[asset] or asset) == "outfit_boot" and residentBoots[limb] then
+				local selected = "R15Asset_" .. asset .. "_" .. limb
+				for _, worn in model:GetChildren() do
+					local side = worn.Name:match("^R15Asset_captain_source_captain_[%w_]+_shoe_%a+_(%a+)$")
+					if side == limb and worn.Name ~= selected then worn:Destroy() end
+				end
+			end
+		end
+		model:SetAttribute("NpcVisibleBootPair", residentBoots.LeftLowerLeg == true and residentBoots.RightLowerLeg == true)
+	end
 	model:SetAttribute("NpcR15AccessoryVisible", accessoryVisible)
 	model:SetAttribute("OutfitLodHiddenCount", lodHidden)
 	model:SetAttribute("OutfitMergedCount", merged)
