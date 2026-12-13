@@ -23,6 +23,7 @@ function M.using(D, S)
 			if nextQuest.portId then return nextQuest.portId end
 			previous = nextQuest
 		end
+		return nil
 	end
 	for _, q in Q.Quests do
 		if q.kind == "win" or q.kind == "war_clear" or q.kind == "duel_leader" then

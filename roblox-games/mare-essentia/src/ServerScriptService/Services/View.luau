@@ -5,13 +5,7 @@
 return function(D, S)
 	local View = {}
 	local localStoryActions = require(script.Parent.PortStoryActivities).using(D,S)
-	local function sharedHarborLeads()
-		local rs = game:GetService("ReplicatedStorage")
-		local shared = rs:FindFirstChild("Shared")
-		local module = shared and shared:FindFirstChild("HarborStoryLeads")
-		return if module then require(module) else {}
-	end
-	local harborLeads=sharedHarborLeads()
+	local harborLeads=D.Quests.HarborStoryLeads or {}
 	-- Display-only first-discovery captions. No quest reward or save changes.
 	local DISCOVERY_PROFILES = {
 		explore = { "현장 기록", "현장 조사에서 확인한 대상을 도감에 기록했다." },
@@ -821,7 +815,7 @@ return function(D, S)
 				if state.scholarsMet[sc.id] then
 					status = "met"
 				elseif year < sc.fromYear then
-					status = string.format("%d년부터", sc.fromYear)
+					status = tostring(sc.fromYear) .. "년부터"
 				elseif year > sc.toYear then
 					status = "만날 수 없음"
 				elseif state.fame < sc.minFame then
