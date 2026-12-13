@@ -250,20 +250,27 @@ function A.stories(bc, cb, region)
 end
 
 local KNOWLEDGE_ROUTE_REGION = {
-	local_korea = "east_asia",
-	local_japan = "east_asia",
-	local_malabar = "southeast_asia",
-	local_swahili = "africa",
-	local_new_spain = "new_world",
 	north_sea = "europe", baltic = "europe", red_sea = "middle_east",
 	west_africa = "africa", east_africa = "africa", south_asia = "southeast_asia",
 	southeast_asia = "southeast_asia", east_asia = "east_asia", americas = "new_world", pacific = "pacific",
 }
-local KNOWLEDGE_SINGLE: {[string]: {region:string,teaser:string?,clueScene:string?,track:string?,stage:number?}} = {
+local KNOWLEDGE_SINGLE: {[string]: {region:string,teaser:string?,clueScene:string?,track:string?,stage:number?,title:string?}} = {
 		q_side_japan_1 = {region="east_asia",track="local_japan",clueScene="데지마 교류 기록을 먼저 확인한다."},
-	q_side_malabar_1 = {region="southeast_asia",track="local_malabar",clueScene="캘리컷 일대에서 붉은 석류석 표본을 확인한다."},
-	q_side_swahili_1 = {region="africa",track="local_swahili",clueScene="스톤 타운의 골목과 문을 기록한다."},
-	q_side_new_spain_1 = {region="new_world",track="local_new_spain",clueScene="베라크루스 내륙 광산에서 자연 구리 표본을 확인한다."},
+	q_side_korea_1 = {region="east_asia",track="local_korea",stage=1,title="부채에 그린 낮은 길"},
+	q_side_korea_2 = {region="east_asia",track="local_korea",stage=2,title="부채에 그린 낮은 길"},
+	q_side_korea_3 = {region="east_asia",track="local_korea",stage=3,title="부채에 그린 낮은 길"},
+	q_side_japan_1 = {region="east_asia",track="local_japan",stage=1,title="산에서 내려온 글자",clueScene="데지마 교류 기록을 먼저 확인한다."},
+	q_side_japan_2 = {region="east_asia",track="local_japan",stage=2,title="산에서 내려온 글자"},
+	q_side_japan_3 = {region="east_asia",track="local_japan",stage=3,title="산에서 내려온 글자"},
+	q_side_malabar_1 = {region="southeast_asia",track="local_malabar",stage=1,title="시장의 붉은 추",clueScene="캘리컷 일대에서 붉은 석류석 표본을 확인한다."},
+	q_side_malabar_2 = {region="southeast_asia",track="local_malabar",stage=2,title="시장의 붉은 추"},
+	q_side_malabar_3 = {region="southeast_asia",track="local_malabar",stage=3,title="시장의 붉은 추"},
+	q_side_swahili_1 = {region="africa",track="local_swahili",stage=1,title="손님을 기다리는 문",clueScene="스톤 타운의 골목과 문을 기록한다."},
+	q_side_swahili_2 = {region="africa",track="local_swahili",stage=2,title="손님을 기다리는 문"},
+	q_side_swahili_3 = {region="africa",track="local_swahili",stage=3,title="손님을 기다리는 문"},
+	q_side_new_spain_1 = {region="new_world",track="local_new_spain",stage=1,title="탕 소리가 두 번 나는 우물",clueScene="베라크루스 내륙 광산에서 자연 구리 표본을 확인한다."},
+	q_side_new_spain_2 = {region="new_world",track="local_new_spain",stage=2,title="탕 소리가 두 번 나는 우물"},
+	q_side_new_spain_3 = {region="new_world",track="local_new_spain",stage=3,title="탕 소리가 두 번 나는 우물"},
 	q_story_arsenal = {region="europe",
 		teaser="두 배의 이름 아래 같은 인장이 찍혀 있었다. 한 줄을 지우려던 서기가 붓을 멈췄다.",
 		clueScene="부두에서 본 조선소 문양은 장부 속 인장과 닮아 있었다. 이제 서기에게 돌아가 두 이름을 보여 주자."},
@@ -301,7 +308,7 @@ function A.knowledgeStories(quests: any): ({any}, {[string]: any})
 		local key = "discovery:" .. (track or q.id)
 		local story = storySets[key]
 		if not story then
-			story = {key=key,name=if track=="pacific" then "별이 가려진 항로" elseif track=="willow" then "장부에 남은 버드나무" elseif single then q.name else q.routeName or q.name,region=realm,origin=realm,
+			story = {key=key,name=if track=="pacific" then "별이 가려진 항로" elseif track=="willow" then "장부에 남은 버드나무" elseif single then single.title or q.name else q.routeName or q.name,region=realm,origin=realm,
 				knowledge=true,steps={},clue=q.discoveryClue,clueScene=single and single.clueScene,
 				teaser=(single and single.teaser) or firstLine(q.story) }
 			storySets[key] = story
