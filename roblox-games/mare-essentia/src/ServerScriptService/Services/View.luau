@@ -826,7 +826,7 @@ return function(D, S)
 		end
 
 		-- 퀘스트
-		view.quests = { active = {}, available = {}, doneCount = 0, otherPortDeliver = 0, done = {} }
+		view.quests = { active = {}, available = {}, doneCount = 0, otherPortDeliver = 0, done = {}, localOpen = {} }
 		local goals = {}
 		local clues,storyRewards,portStories,storyGates={}, {}, {}, {}
 		local tracked=state.quests.cardTarget
@@ -932,6 +932,12 @@ return function(D, S)
 		-- [이야기책] 내가 고른 이야기 선택(작은 표). 저널의 소설처럼 읽기에서 "나의 선택"으로 보여 준다.
 		view.quests.choices = (state.stats and state.stats.storyChoices) or {}
 		for _, q in D.Quests.Quests do
+			-- The main journal is not subject to the tavern board's four-delivery display limit.
+			-- Combat readiness and linked routes come from the exact existing portStoryActions gates.
+			if q.portId==state.portId and not state.quests.done[q.id] and not q.cardAcquisitionRegion
+				and q.kind~="win" and q.kind~="war_clear" and q.kind~="duel_leader" and S.Quest.visible(state,q) then
+				table.insert(view.quests.localOpen,{id=q.id,active=state.quests.active[q.id]~=nil})
+			end
 			if state.quests.active[q.id] then
 				-- 지정 현장이 없는 카드 의뢰의 실제 발견 후보. 현재 항구/기존 항로만 사용한다.
 				local discoveryDestination
@@ -1062,6 +1068,15 @@ return function(D, S)
 				end
 				table.insert(view.quests.available, { id = q.id, name = q.name, starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage, speaker = q.speaker, summary = q.summary .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, goodId=q.goodId, exploreSite=q.exploreSite, cardId=q.cardId, leaderId=q.leaderId,
 					choices=q.choices, warId = q.warId, regionId = q.regionId, portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil, progress = S.Quest.progressAny(state, q), amount = q.amount })
+			end
+		end
+
+		-- An unpinned active discovery is local only when the existing destination resolver
+		-- found an eligible real site in this port.
+		for _, q in view.quests.active do
+			local target=q.discoveryDestination
+			if not q.portId and target and target.portId==state.portId and not target.blocked then
+				table.insert(view.quests.localOpen,{id=q.id,active=true})
 			end
 		end
 
