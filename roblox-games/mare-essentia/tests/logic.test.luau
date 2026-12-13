@@ -6491,6 +6491,11 @@ do
 	check("scholar completed card allows review only", catalog.rows[1].done and Quiz.submission(catalog.rows[1], picks, questions) == nil)
 	local subject, reason = Quiz.excerpt("nav_compass_rose", Wiki.Wiki.nav_compass_rose, 1)
 	check("scholar quiz evidence preserves decimals", subject ~= nil and reason ~= nil and string.find(reason, "11.25도", 1, true) ~= nil)
+	local fixture = { sections = { { title = "절", body = "첫 문장.\t두 번째는 11.25도.\n마지막 문장." } } }
+	local section, sentence = Quiz.excerpt("nav_dead_reckoning", fixture, 1)
+	check("scholar quiz quote skips whitespace and keeps sentence punctuation", section == "절" and sentence == "두 번째는 11.25도.")
+	fixture.sections[1].body = "첫 문장."
+	check("scholar quiz quote gives no substitute when a cited second sentence is gone", Quiz.excerpt("nav_dead_reckoning", fixture, 1) == nil)
 	local facts = 0
 	for cid, study in Wiki.Wiki do
 		if study.quiz and not study.quizSource then

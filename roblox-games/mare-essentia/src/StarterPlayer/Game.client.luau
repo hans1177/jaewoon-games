@@ -15204,7 +15204,7 @@ function H.showCardDetail(card, fromStoryReward)
 					submit.LayoutOrder = order
 				end
 			end
-			mkLabel(body, "해설 참고  위키백과 · " .. wiki.topic:gsub("_", " ") .. " (CC BY-SA 4.0)", 12, brown, false, 60)
+			mkLabel(body, "해설 참고  " .. (wiki.quizSource or ("위키백과 · " .. wiki.topic:gsub("_", " ") .. " (CC BY-SA 4.0)")), 12, brown, false, 60)
 		end
 		-- [이야기 카드] 이 카드가 등장한 이야기를 끝내면 한 단락씩 열린다(가상의 이야기).
 		for li, lore in card.lore or {} do

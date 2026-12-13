@@ -91,6 +91,9 @@ function ScholarQuiz.submission(card, picks, questions)
 	return { id = card.id, answers = answers }
 end
 
+-- Position captures find the period and the next sentence without treating decimal points as sentence endings.
+local SENTENCE_BOUNDARY = "()%.%s+()"
+
 function ScholarQuiz.excerpt(id, entry, index)
 	local question = entry and entry.quiz and entry.quiz[index]
 	if question and type(question.explanation) == "string" and question.explanation ~= "" then
@@ -101,11 +104,11 @@ function ScholarQuiz.excerpt(id, entry, index)
 	if not section then return nil end
 	local cursor = 1
 	for _ = 2, choice[2] do
-		local _, last = section.body:find("%.%s+", cursor)
-		if not last then return nil end
-		cursor = last + 1
+		local _, nextStart = section.body:match(SENTENCE_BOUNDARY, cursor)
+		if not nextStart then return nil end
+		cursor = nextStart
 	end
-	local stop = section.body:find("%.%s+", cursor) or #section.body
+	local stop = section.body:match(SENTENCE_BOUNDARY, cursor) or #section.body
 	local quote = section.body:sub(cursor, stop)
 	return section.title, if quote ~= "" then quote else nil
 end
