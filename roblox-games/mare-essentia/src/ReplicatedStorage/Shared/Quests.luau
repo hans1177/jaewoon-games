@@ -1241,6 +1241,7 @@ return {
 	Quests = Quests,
 	ById = ById,
 	CardAcquisition = CardAcquisition,
+	HarborStoryLeads = require(script.Parent.HarborStoryLeads),
 	Grade = Grade,
 	Story = Story,
 	NextOf = NEXT_OF, -- 기존 단일 후속 참조 호환
