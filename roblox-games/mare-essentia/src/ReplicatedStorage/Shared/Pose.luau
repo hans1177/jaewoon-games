@@ -96,6 +96,43 @@ local r15RetryAt = 0 -- 일시적인 아바타 생성 실패 후 재시도. 영�
 local rigMotors = setmetatable({}, { __mode = "k" })
 -- R15 모션 전환: 게임 데이터에 저장하지 않는 NPC별 관절 보간 상태.
 local r15ActionBlends = setmetatable({}, { __mode = "k" })
+-- 공식 고급 R15 손가락 매핑과 입체 얼굴만 구동한다. 메시나 뼈가 없는 모델에 임의 관절을 추가하지 않는다.
+local articulation = setmetatable({}, { __mode = "k" })
+local digitNames = { "Thumb", "Index", "Middle", "Ring", "Pinky" }
+local function articulate(model, state, t)
+	local data = articulation[model]
+	if not data then return end
+	local now = os.clock()
+	if data.state == state and now - (data.at or 0) < 0.08 then return end
+	data.state, data.at = state, now
+	local talking = state == "talk" or state == "stall"
+	local hurt = state == "hurt" or state == "die"
+	local fighting = state == "attack" or state == "shoot" or state == "guard" or state == "reload"
+	local grip = fighting or state == "carry" or state == "hammer" or state == "hoe" or state == "fish"
+		or state == "sweep" or state == "stir" or state == "push_cart" or state == "bell"
+	local time = tonumber(t) or now
+	local blink = math.max(0, 1 - math.abs((now + data.phase) % 4.7 - 4.5) / 0.12)
+	local face = data.face
+	if face then
+		face.LeftEyeClosed = if state == "die" then 1 else math.max(blink, if hurt then 0.65 else 0)
+		face.RightEyeClosed = face.LeftEyeClosed
+		face.JawDrop = if talking then 0.12 + 0.23 * math.abs(math.sin(time * 7)) elseif hurt then 0.32 else 0
+		face.LeftLipCornerPuller = if talking or state == "cheer" then 0.35 else 0
+		face.RightLipCornerPuller = face.LeftLipCornerPuller
+		face.LeftBrowLowerer = if fighting or hurt then 0.55 else 0
+		face.RightBrowLowerer = face.LeftBrowLowerer
+	end
+	for _, hand in data.hands do
+		for index, digit in digitNames do
+			if not hand.complete[index] then continue end
+			local extension = if grip then (if digit == "Thumb" then 0.48 else 0.25)
+				elseif talking and index == 2 then 0.94
+				elseif state == "die" then 0.85 else 0.75
+			-- 공식 손가락 제어: 0은 굽힘, 1은 폄. 실제 원본의 3관절 체인을 사용한다.
+			hand.rig:SetFingerControl(index, Vector3.new(extension, 0, 0))
+		end
+	end
+end
 -- [공통 실측 그래픽 예산] 기존 Pose 생명주기에서 렌더 프레임을 한 번만 수집.
 -- 2초 표본, 하향 1회 / 상향 3회 연속으로 품질 왕복을 억제한다.
 local mobileDetailFps = 48
@@ -881,6 +918,36 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	for _ in channels do channelCount += 1 end
 	model:SetAttribute("NpcJointChannels", channelCount)
 	model:SetAttribute("NpcJointReady", channelCount == 15)
+	-- [고급 관절] 아바타 원본에서 생성된 실제 손가락 매핑을 검증한 뒤 기존 모델에 연결한다.
+	local hands, fingerCount, fingerJoints = {}, 0, 0
+	local seenSides = {}
+	for _, rig in model:GetDescendants() do
+		if rig:IsA("DigitsRigDescription") and rig.Side ~= Enum.DigitsRigDescriptionSide.None and not seenSides[rig.Side] then
+			local complete = {}
+			for index, digit in digitNames do
+				local count = 0
+				for segment = 1, 3 do
+					local joint = rig[digit .. segment]
+					if joint and joint:IsDescendantOf(model) and (joint:IsA("Bone") or joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) then
+						count += 1
+					end
+				end
+				fingerJoints += count
+				if count == 3 then complete[index] = true; fingerCount += 1 end
+			end
+			seenSides[rig.Side] = true
+			table.insert(hands, { rig = rig, complete = complete })
+		end
+	end
+	local face = if faceHead and faceHead:GetAttribute("NpcFaceMode") == "native_dynamic"
+		then faceHead:FindFirstChildWhichIsA("FaceControls", true) else nil
+	model:SetAttribute("NpcFingerJointCount", fingerJoints)
+	model:SetAttribute("NpcArticulatedFingerCount", fingerCount)
+	model:SetAttribute("NpcFingerRigReady", fingerCount == 10)
+	model:SetAttribute("NpcDynamicFaceReady", face ~= nil)
+	if fingerCount > 0 or face then
+		articulation[model] = { hands = hands, face = face, phase = personality * 1.3 }
+	end
 	-- [실제 R15 관절 보정] 몸의 전방(-Z)과 실제 어깨/골반/무릎의 부착 축을 비교해
 	-- 주민마다 회전 방향을 한 번만 결정한다. 기존 C0/C1/Attachment는 수정하지 않는다.
 	-- 양팔과 양다리는 서로 거울 축일 수 있으므로 고정 부호 보정보다 실제 축을 우선한다.
@@ -3747,6 +3814,7 @@ local workSmooth = setmetatable({}, { __mode = "k" }) -- NPC 모델이 사라지
 function Pose.work(model, kind, t, moving)
 	local m = rigMotors[model]
 	if not m then return end
+	articulate(model, kind, t)
 	if UserInputService.TouchEnabled and model:GetAttribute("NpcAssetProfile") then
 		Pose.applyRegisteredMobOutfit(model, true)
 	end
@@ -4587,6 +4655,7 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead, nat
 		and state ~= "hurt" and state ~= "cheer" and state ~= "talk" then
 		return false
 	end
+	articulate(model, state, t)
 	local p = math.clamp(tonumber(progress) or 0, 0, 1)
 	local time = tonumber(t) or 0
 	local motionStyle = model:GetAttribute("MotionStyle") or "civilian"
@@ -4930,6 +4999,7 @@ end
 -- [사망 3종 R15 관절] 후방 주저앉기·전방 붕괴·측면 구르기. 메시/시체 오브젝트를 새로 만들지 않는다.
 -- 임팩트→무릎 붕괴→바닥 착지→마지막 짧은 페이드 순서로 연결하며 피통/전리품 판정은 호출자 소유다.
 function Pose.dieR15(model, alpha, variant)
+	articulate(model, "die", alpha)
 	local blend = r15ActionBlends[model]
 	if blend and blend.nativeTrack then
 		blend.nativeTrack:Stop(0)
