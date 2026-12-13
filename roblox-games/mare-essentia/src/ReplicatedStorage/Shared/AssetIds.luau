@@ -429,6 +429,7 @@ return {
 	["CardArt/phy_safety_valve"] = 118976008141564,
 	["CardArt/relic_runestone"] = 118257011217239,
 	["CardArt/relic_ship_log"] = 85394944501787,
+	["CardArt/sa_37"] = 123890089766162,
 	["CardArt/site_belem_tower"] = 111230593930117,
 	["CardArt/site_hadrian_wall"] = 102642126217035,
 	["CardArt/site_newgrange"] = 139251134438066,
