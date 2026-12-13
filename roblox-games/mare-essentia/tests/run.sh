@@ -83,6 +83,12 @@ except (OSError, ValueError, subprocess.CalledProcessError):
     sys.exit(1)
 PY
   then qa_scope=map_ui; fi
+  # 등록기와 등록 지시서만 변경된 정확한 PR: 기존 등록기·보안 검증은 유지하고 게임 전체 로직은 반복하지 않는다.
+  if [[ "${GITHUB_EVENT_NAME:-}" == pull_request ]] &&
+     [[ "$wiki_changes" == $'roblox-games/mare-essentia/docs/RULES.md\ntools/mare-essentia-upload-assets.mjs' ||
+        "$wiki_changes" == 'tools/mare-essentia-upload-assets.mjs' ]]; then
+    qa_scope=asset_registration
+  fi
   # 기존 검수 실물 반입은 게임 코드와 원본을 변경하지 않는다. 정확한 세 파일 또는 수요 장부 단독만 허용.
   # 등록 회귀·색상·저장·타입·전투·주민·항구 스모크 검사는 유지한다.
   if [[ "$(cat "$scope_file")" == roblox-games/mare-essentia/assets-wanted.json ]]; then
@@ -127,6 +133,16 @@ if invalid or not catalog["total"]:
 print("MARE_ENCYCLOPEDIA_SOURCE_CONTRACT=PASS")
 PY
   echo "MARE_DEVELOPMENT_QA_SCOPE=encyclopedia_content"
+  exit 0
+fi
+
+# 등록 도구 변경은 기존 Vibe QA의 JavaScript 구문·등록기 회귀와 보안 검사 대상이다.
+# 이 실행기는 기존 자산 장부 검사만 수행하며 변경되지 않은 Luau 게임 로직은 실행하지 않는다.
+if [[ "$qa_scope" == asset_registration && "${1:-}" == "" ]]; then
+  echo "MARE_DEVELOPMENT_QA_SCOPE=asset_registration"
+  echo "== 에셋 등록 검사 =="
+  python3 "$ROOT/tools/devloop/asset_check.py" "$ROOT"
+  echo "MARE_QA_DEFERRED=UNCHANGED_GAME_LOGIC"
   exit 0
 fi
 
