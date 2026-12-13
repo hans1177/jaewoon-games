@@ -14671,6 +14671,17 @@ function RENDERERS.explore()
 					add(function()
 						return mkLabel(content, string.format("이 항구의 학문: %s. 항구에 투자할수록 학자들의 연구가 늘어 관련 교역품이 싸져요 (교역소 %d단계). 지금까지 발표 %d회 · 박람회 %d회.", table.concat(ac.disciplines, ", "), ac.harborLevel, ac.presented, ac.expos), 12, COLORS.muted, false)
 					end)
+					if ac.theatre then
+						add(function()
+							local entry = ac.theatre
+							local buttons = {}
+							if entry.action then
+								table.insert(buttons, { text = if entry.fee then "공연 " .. tostring(entry.fee) .. "코인" else "초청 공연", color = COLORS.gold,
+									onClick = function() call("TheatreExchange", { kind = entry.action }) end })
+							end
+							return mkRow(content, entry.title, entry.text, buttons, 76)
+						end)
+					end
 					add(function() return mkHeader(content, "학회 발표 · 공동 연구") end)
 					local orderedPresent = table.clone(ac.present)
 					local originalOrder = {}
