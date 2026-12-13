@@ -392,6 +392,59 @@ local function warehouseUsesTimber(t)
 	return (t.produces.rice or t.produces.maize) and t.stock ~= nil and t.stock.timber ~= nil
 end
 
+local function buildingWork(t, b, want, budget, timber)
+	local n = math.min(want - t.bld[b.id], math.max(0, budget) / b.cost, math.max(0.05, want * 0.01))
+	if b.id == "warehouse" and timber then n = math.min(n, math.max(0, t.stock.timber) / WAREHOUSE_TIMBER) end
+	return n
+end
+
+local function completeWork(t, b, n, timber)
+	t.bld[b.id] += n
+	if b.id == "warehouse" and timber then t.stock.timber = math.max(0, t.stock.timber - n * WAREHOUSE_TIMBER) end
+	return n * b.cost
+end
+
+-- 일회성 시정 예산 허가. 플레이어의 직책이나 국가의 통치 체제를 부여·변경하지 않는다.
+E.URBAN_CHARTER_PORT = "venice"
+function E.urbanCharterView(w: any, portId: string): any
+	local t = w and w.towns[portId]
+	if portId ~= E.URBAN_CHARTER_PORT or not t then return nil end
+	local b = E.BUILD_BY_ID.warehouse
+	local capacity = math.floor(t.bld.warehouse * b.serves)
+	if w.urbanCharter then
+		local cost = w.urbanCharter.cost
+		return { status = if cost then "applied" else "record_unavailable", cost = cost, capacity = capacity }
+	end
+	local owner = w.nations and Nations.portOwner(w.nations, w, portId)
+	local issuer = owner and w.nations.states[owner]
+	if owner ~= "venice" or not issuer or issuer.regime ~= "merchant_republic" then return { status = "authority" } end
+	if t.stage < b.minStage then return { status = "stage" } end
+	local ordinaryTarget = E.buildingTargets(t).warehouse
+	-- 일상 수요를 충족한 도시에서도 한 차례의 비축분을 둘 수 있다. 일일 공사 한도만큼만 허용하고
+	-- 평소 건축 목표를 변경하지 않아 추가 예산을 계속 소비하거나 시설을 무한히 쌓지 않는다.
+	local batchLimit = math.max(0.05, ordinaryTarget * 0.01)
+	local reserveTarget = ordinaryTarget + batchLimit
+	if reserveTarget - t.bld.warehouse < 0.01 then return { status = "sufficient" } end
+	local n = math.min(batchLimit, buildingWork(t, b, reserveTarget, math.huge, warehouseUsesTimber(t)))
+	if n < 0.01 then return { status = "materials" } end
+	local cost = n * b.cost
+	if t.treasury < cost then return { status = "treasury", cost = cost } end
+	return { status = "ready", amount = n, cost = cost, capacity = capacity,
+		after = math.floor((t.bld.warehouse + n) * b.serves) }
+end
+
+function E.applyUrbanCharter(w: any, portId: string): boolean
+	local plan = E.urbanCharterView(w, portId)
+	if not plan or plan.status ~= "ready" then return false end
+	local t = w.towns[portId]
+	local paid = completeWork(t, E.BUILD_BY_ID.warehouse, plan.amount, warehouseUsesTimber(t))
+	t.treasury -= paid
+	t.buildSpend = (t.buildSpend or 0) + paid
+	t.cov.warehouse = math.min(1.5, t.bld.warehouse / E.buildingTargets(t).warehouse)
+	w.urbanCharter = { day = w.day, amount = plan.amount, cost = paid }
+	return true
+end
+
 -- 하루 건설: 예산 안에서 모자란 시설부터(주거→생산→서비스) 짓고, 남아도는 시설은 서서히 방치된다.
 function E.stepBuildings(t, budget)
 	local tg = E.buildingTargets(t)
@@ -400,12 +453,8 @@ function E.stepBuildings(t, budget)
 	for _, b in ipairs(E.BUILDINGS) do
 		local have, want = t.bld[b.id], tg[b.id] or 0
 		if have < want then
-			local n = math.min(want - have, math.max(0, budget - spent) / b.cost, math.max(0.05, want * 0.01))
-			if b.id == "warehouse" and warehouseTimber then
-				n = math.min(n, math.max(0, t.stock.timber) / WAREHOUSE_TIMBER)
-				if n > 0 then t.stock.timber = math.max(0, t.stock.timber - n * WAREHOUSE_TIMBER) end
-			end
-			if n > 0 then t.bld[b.id] = have + n; spent += n * b.cost end
+			local n = buildingWork(t, b, want, budget - spent, warehouseTimber)
+			if n > 0 then spent += completeWork(t, b, n, warehouseTimber) end
 		elseif have > want * 1.25 + 0.5 then
 			t.bld[b.id] = have - have * 0.002
 		end
@@ -974,6 +1023,7 @@ function E.snapshot(w)
 	local snap = {
 		schema = E.WORLD_SCHEMA, seed = w.seed, day = w.day, startYear = w.startYear,
 		cycle = w.cycle, shocks = w.shocks, fired = w.fired, towns = {},
+		urbanCharter = w.urbanCharter and table.clone(w.urbanCharter) or nil,
 		nations = Nations.snapshot(w.nations), worldExpo = WorldExpo.snapshot(w),
 	}
 	for _, id in ipairs(w.order) do
@@ -1064,6 +1114,16 @@ function E.restoreWorld(snap)
 		end
 	end
 	w.worldExpo = WorldExpo.restore(w, expoRules(), snap.worldExpo)
+	local r = snap.urbanCharter
+	if r ~= nil then
+		-- 과거 스냅샷은 항목이 없다. 손상된 집행 영수증도 다시 지출할 수 없다.
+		if type(r) == "table" and worldNumber(r.day) and r.day >= 0 and r.day <= w.day and worldNumber(r.amount) and r.amount >= 0.01
+			and worldNumber(r.cost) and math.abs(r.cost - r.amount * E.BUILD_BY_ID.warehouse.cost) < 1e-7 then
+			w.urbanCharter = { day = r.day, amount = r.amount, cost = r.cost }
+		else
+			w.urbanCharter = {}
+		end
+	end
 	return w
 end
 
