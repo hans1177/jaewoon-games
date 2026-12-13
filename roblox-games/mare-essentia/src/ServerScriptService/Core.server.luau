@@ -66,6 +66,7 @@ local D = {
 	PortBuildings = require(Shared:WaitForChild("PortBuildings")),
 	TradeFun = require(Shared:WaitForChild("TradeFun")),
 	Economy = require(Shared:WaitForChild("Economy")),
+	FirstSupplyTransfer = require(Shared:WaitForChild("FirstSupplyTransfer")),
 }
 
 ReplicatedStorage:SetAttribute("MareCoreStartStage", "require-services")
@@ -595,7 +596,13 @@ local function loadSession(player)
 	if sessions[player] ~= session or session.closing or player.Parent ~= Players then return end
 	session.ready = true
 	-- 기존 자격을 가진 선장도 재접속 첫 우편함에서 서버 발신 서신을 볼 수 있게 한다.
-	if session.state and session.canSave and S.Facility.courtInviteNew(session.state, {}) then session.dirty = true end
+	if session.state then
+		local state = session.state
+		state._firstSupplyReady = store ~= nil and session.canSave == true and not state._firstSupplyInvalid
+			and S.Econ.firstSupplyLimit ~= nil and S.Econ.settleFirstSupply ~= nil
+		if session.canSave and not state._firstSupplyInvalid and not (state.municipalSale and state.municipalSale.stage == "reserved")
+			and S.Facility.courtInviteNew(state, {}) then session.dirty = true end
+	end
 	-- [자산 우선순위] 검증된 저장 항구만 서버 전용 속성으로 전달한다.
 	script:SetAttribute("MareAssetPort_" .. player.UserId, session.state and session.state.portId or nil)
 	ReplicatedStorage:SetAttribute("MareCoreStartStage", "session-ready")
@@ -603,12 +610,20 @@ local function loadSession(player)
 end
 
 -- 수령 증서·코인과 다른 플레이 진행을 기존 한 레코드에 원자적으로 기록한다.
-local function writePlayerSnapshot(player, session, data, claim)
+local function writePlayerSnapshot(player, session, data, claim, reservation)
 	local decision
 	local stored = store:UpdateAsync(keyFor(player), function(previous)
 		decision = S.State.royalWriteDecision(previous, session.savedCampaign, data, claim)
 		if decision == "stale" then return nil end
 		if decision == "replay" then return previous end
+		if reservation then
+			decision = D.FirstSupplyTransfer.reserveDecision(previous, data, reservation.expected, D.Ports)
+			if decision == "stale" then return nil end
+			if decision == "replay" then return previous end
+		elseif not D.FirstSupplyTransfer.regularWrite(previous, data, D.Ports) then
+			decision = "stale"
+			return nil
+		end
 		return data
 	end)
 	if stored then session.savedCampaign = S.State.campaignKey(stored) end
@@ -622,6 +637,8 @@ local function saveSession(player, final)
 	if not session or not session.state or not session.canSave or not store or session.saveSuperseded then
 		return
 	end
+	if session.supplyBusy or session.pendingSupplyStart or session.state._firstSupplyInvalid
+		or (session.state.municipalSale and session.state.municipalSale.stage == "reserved") then return end
 	if not final and session.pendingRoyalGrant then return end
 	if final then
 		session.closing = true
@@ -748,6 +765,112 @@ local function claimRoyalGrant(player, session, state, expectedYear)
 	}
 end
 
+
+-- 같은 플레이어의 화물 예약과 최종 지급/반환은 기존 개인 저장 키를 쓴다.
+-- 세계 원장과 개인 저장 결과 중 하나라도 불확실하면 같은 증서로만 재개한다.
+local function settleMunicipalSupply(player, session, payload)
+	local state = session.state
+	local transfer = D.FirstSupplyTransfer
+	if not state or state._firstSupplyInvalid or not store or not session.canSave
+		or not (S.Econ and S.Econ.settleFirstSupply and S.Econ.firstSupplyLimit) then
+		return { ok = false, message = "조달 계약의 저장 장부를 확인할 수 없어요." }
+	end
+	if session.saving or session.supplyBusy then
+		return { ok = false, message = "조달 장부를 확인 중이에요. 잠시 뒤 다시 눌러 주세요." }
+	end
+	local pending = session.pendingSupplyStart
+	local current = state.municipalSale
+	if not pending and not (current and current.stage == "reserved") then
+		if not transfer.isId(payload.firstSupplyRequestId) or state.pendingBattle then
+			return { ok = false, message = "현재 이 조달 계약을 진행할 수 없어요." }
+		end
+		local old = current and current.paidRequests[payload.firstSupplyRequestId]
+		if old then
+			local match = transfer.matchesRequest(old, payload)
+			return { ok = match == true, message = if match then "이미 정산한 조달 거래예요."
+				else "이미 사용한 조달 확인 번호예요.", view = S.View.build(state, ctx) }
+		end
+		local quote, why = S.Trade.firstSupplyQuote(state, payload, ctx)
+		if not quote then return { ok = false, message = why, view = S.View.build(state, ctx) } end
+		local snapshot, reason = transfer.reserve(S.State.serialize(state), quote, payload.firstSupplyRequestId, HttpService:GenerateGUID(false))
+		if not snapshot then
+			return { ok = false, message = if reason == "cargo" then "예약할 일반 화물 또는 받을 수 있는 잔고가 부족해요."
+				else "조달 화물 예약을 확인할 수 없어요.", view = S.View.build(state, ctx) }
+		end
+		pending = { snapshot = snapshot, expected = current }
+		session.pendingSupplyStart = pending
+	end
+
+	session.supplyBusy, session.saving = true, true
+	local function stop(ok, message, include)
+		session.supplyBusy, session.saving = false, false
+		return { ok = ok, message = message, view = if include and sessions[player] == session and not session.closing
+			then S.View.build(state, ctx) else nil }
+	end
+	local function install(stored, replaceState)
+		local rec = transfer.restore(stored and stored.municipalSale, D.Ports)
+		if not rec then return nil end
+		if replaceState then
+			local restored = S.State.sanitize(stored)
+			if not restored then return nil end
+			restored._firstSupplyReady = true
+			state, session.state = restored, restored
+		else
+			state.cargo, state.basis = table.clone(stored.cargo), table.clone(stored.basis)
+			state.coins, state.municipalSale = stored.coins, rec
+		end
+		session.savedCampaign = S.State.campaignKey(stored)
+		session.dirty = false
+		return rec
+	end
+	local function complete(rec)
+		return stop(rec.stage == "paid", if rec.stage == "paid"
+			then string.format("도시 조달 납품 %d개 정산 (+%d코인)", rec.amount, rec.paid)
+			else "조달 계약이 닫혀 예약한 화물을 돌려드렸어요.", true)
+	end
+	if pending then
+		local ok, stored, decision = pcall(writePlayerSnapshot, player, session, pending.snapshot, nil, pending)
+		if not ok then return stop(false, "화물 예약 확인 중이에요. 다시 눌러 같은 거래를 확인해 주세요.", false) end
+		local rec = type(stored) == "table" and transfer.restore(stored.municipalSale, D.Ports)
+		if not rec or rec.opId ~= pending.snapshot.municipalSale.opId then
+			session.saveSuperseded = true
+			return stop(false, "다른 접속에서 장부가 바뀌었어요. 재접속해 주세요.", false)
+		end
+		current = install(stored, decision == "replay")
+		if not current then return stop(false, "조달 예약을 불러오지 못했어요. 재접속해 주세요.", false) end
+		session.pendingSupplyStart = nil
+		if current.stage ~= "reserved" then return complete(current) end
+	end
+	if session.closing or sessions[player] ~= session then return stop(false, "화물은 예약됐어요. 재접속하면 정산을 이어가요.", false) end
+
+	-- UpdateAsync 내부에서만 세계의 실제 화물·기한·남은 수량과 도시 재정을 확정한다.
+	local success, outcome, receipt = pcall(S.Econ.settleFirstSupply, state, current)
+	if not success or (outcome ~= "settled" and outcome ~= "replay" and outcome ~= "denied") then
+		return stop(false, "도시 장부의 정산을 확인 중이에요. 잠시 뒤 같은 거래를 확인해 주세요.", false)
+	end
+	local decision
+	local savedOk, stored = pcall(function()
+		return store:UpdateAsync(keyFor(player), function(previous)
+			if S.State.campaignKey(previous) ~= session.savedCampaign then return nil end
+			local nextSnapshot
+			nextSnapshot, decision = transfer.finish(previous, current.opId, outcome, receipt, D.Ports)
+			return nextSnapshot
+		end)
+	end)
+	if not savedOk or not stored then
+		return stop(false, "화물과 대금의 최종 확인을 기다리고 있어요. 같은 증서로 다시 확인해 주세요.", false)
+	end
+	local rec = transfer.restore(stored.municipalSale, D.Ports)
+	if not rec or rec.opId ~= current.opId or rec.stage == "reserved" then
+		session.saveSuperseded = true
+		return stop(false, "다른 접속에서 장부가 바뀌었어요. 재접속해 주세요.", false)
+	end
+	-- Same transaction may have been finalized by a reconnected session before this reply.
+	local restored = install(stored, decision ~= rec.stage or stored.day ~= state.day)
+	if not restored then return stop(false, "지급 결과를 불러오지 못했어요. 재접속해 주세요.", false) end
+	return complete(restored)
+end
+
 local function onInvoke(player, action, payload)
 	local session = sessions[player]
 	if session and session.closing then
@@ -786,6 +909,15 @@ local function onInvoke(player, action, payload)
 		session.lastAction = now
 	end
 
+	local supplyState = session.state
+	if supplyState and supplyState._firstSupplyInvalid then
+		return { ok = false, message = "조달 예약 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요." }
+	end
+	if session.supplyBusy or session.pendingSupplyStart or (supplyState and supplyState.municipalSale
+		and supplyState.municipalSale.stage == "reserved") or (action == "Sell" and payload.firstSupplyId ~= nil) then
+		return settleMunicipalSupply(player, session, payload)
+	end
+
 	-- 새 게임: 나라와 시작 연도 선택
 	if action == "NewGame" then
 		if session.state and payload.restart ~= true then
@@ -811,6 +943,8 @@ local function onInvoke(player, action, payload)
 			end
 			S.Room.join(newState)
 		end
+		newState._firstSupplyReady = store ~= nil and session.canSave == true
+			and S.Econ.firstSupplyLimit ~= nil and S.Econ.settleFirstSupply ~= nil
 		session.state = newState
 		script:SetAttribute("MareAssetPort_" .. player.UserId, newState.portId)
 		task.defer(applyCaptainAppearance, player, player.Character)
