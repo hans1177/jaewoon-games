@@ -4,6 +4,7 @@ local P, PC, E = loadModule("Ports"), loadModule("ProductionChains"), loadModule
 local H, RG, F = loadModule("Harbor"), loadModule("Regions"), loadModule("Facilities")
 local Tech, Ships, Skill = loadModule("Tech"), loadModule("Ships"), loadModule("Skills")
 local Sc, TM = loadModule("Scholars"), loadModule("TradeMath")
+local FirstR, Supply = loadModule("FirstTechnologyResearch"), loadModule("FirstAdoptionSupply")
 local D = { KnowledgeTree = K, Cards = C, Ports = P, Harbor = H, Scholars = Sc, Facilities = F, Economy = E, Tech = Tech }
 local S = {
 	Build = { researchBonus = function() return 0 end },
@@ -216,6 +217,52 @@ for _, d in ipairs(E.CIVIL_TECH) do
 		economyEffectsAdded = d.effects, fixedGoodPriceEffect = false, directlyRequiresKnowledgeCard = false,
 	})
 end
+local localTech = array()
+local q = assert(E.QANAT_STUDY)
+local qn = assert(E.CIVIL_TECH_BY_ID[q.technology])
+local qanatTown = { id = q.portId, civTech = {}, bld = {farm = 1}, tech = {[qn.field] = qn.level},
+	stage = qn.stage, stock = {[qn.resource] = 1}, treasury = qn.cost }
+check(P.Ports[q.portId] ~= nil and K.ById[q.geography] ~= nil and C.ById[q.finding] ~= nil
+	and C.ById[q.finding].visitPort == q.portId, "local qanat cards and filing city are real")
+check(E.technologyStatus({id = "lisbon"}, qn) == "outside"
+	and E.technologyStatus(qanatTown, qn) == "dossier", "local qanat needs the authorized city's actual filing")
+E.recordQanatDossier({towns = {[q.portId] = qanatTown}})
+check(E.technologyStatus(qanatTown, qn) == "ready", "local qanat dossier and economic conditions")
+check(E.technologyView(qanatTown, 1517).total == #worldTech + 1
+	and E.technologyView({id = "lisbon",civTech = {},stage = 1},1517).total == #worldTech,
+	"local extension does not raise every city's catalogue")
+table.insert(localTech,{id = q.technology, port = q.portId, discovery = q.finding, priorReport = q.geography,
+	worldEconomyField = qn.field, minFieldScore = qn.level, minWorldCityStage = qn.stage,
+	facility = qn.facility, resource = qn.resource, treasuryCost = qn.cost, effect = qn.effects})
+
+local firstResearch, supplyCandidates = array(), array()
+for _, id in ipairs(keys(FirstR.ByTech)) do
+	local row = FirstR.ByTech[id]
+	local study = C.ById[row.studyId]
+	check(E.CIVIL_TECH_BY_ID[id] and study and study.research and study.visitPort == row.portId
+		and FirstR.ByStudy[row.studyId].techId == id, "first research maps a real original study: " .. id)
+	table.insert(firstResearch, {id = id, study = row.studyId, port = row.portId})
+end
+for _, node in ipairs(E.CIVIL_TECH) do
+	if not node.resource then continue end
+	local good = node.resource
+	local town = {id = "lisbon",civTech = {[node.id] = true},stock = {[good] = 0},
+		dem = {[good] = 3},price = {[good] = 10},treasury = 100}
+	local offer = Supply.open(node,town,4,function() return 20 end)
+	if offer then table.insert(supplyCandidates,{id = node.id, good = offer.goodId, duration = offer.expires - offer.opened}) end
+	town.treasury = 0
+	check(Supply.open(node,town,4,function() return 20 end) == nil, "funding cannot be bypassed: " .. node.id)
+end
+local runtimeCoverage = {
+	authority = "native_source",
+	baselineCityIds = array(),
+	localizedCity = localTech,
+	firstResearch = firstResearch,
+	firstAdoptionEligible = #worldTech,
+	supplyCandidates = supplyCandidates,
+}
+for _, row in ipairs(worldTech) do table.insert(runtimeCoverage.baselineCityIds,row.id) end
+
 for _, rec in ipairs(PC.Recipes) do
 	local output = PC.goodId(rec)
 	gather(byDiscRecipe, rec.disc, output)
@@ -362,7 +409,7 @@ town.stock.iron = 1
 town.treasury = 1099
 check(E.technologyStatus(town,alloy,1760) == "capital", "resource and research do not bypass treasury")
 town.treasury = 1100
-check(E.adoptTechnologies(town,1760) == 1 and town.civTech.industrial_metallurgy and town.treasury == 0
+check(E.adoptTechnologies(town,nil,alloy.id) == 1 and town.civTech.industrial_metallurgy and town.treasury == 0
 	and near(town.civBonus.craft,1.05), "world adoption deducts treasury and applies its actual craft effect")
 local captain = { discovered = { phy_papin_digester = true }, tech = {}, coins = 2500 }
 check(Player.blockReason(captain,Tech.Tech.steam_paddle) ~= nil, "player discovery alone cannot skip prerequisite tech")
@@ -384,6 +431,8 @@ local summary = {
 	reportCardsWithDirectEffects = reportDirect, reportCardsWithGoodsEffects = goodsEffectCount,
 	exactGoodsWithReportSaleBonus = #keys(recognizedSales), encyclopediaOnlyCards = #nodes - reportCount, encyclopediaOnlyByField = encyclopediaOnlyByField,
 	reportNodesWithoutDirectModifier = reportCount - reportDirect, worldEconomicFields = #fields, worldTech = #worldTech,
+	activeCityTechnologyIds = #worldTech + #localTech, localizedWorldTech = #localTech,
+	firstResearchRoutes = #firstResearch, firstSupplyRoutes = #supplyCandidates,
 	personalTech = #personalTech, portInvestmentLevels = #harborLevels, worldCityStages = #worldStages, localJointTechLevelsAboveZero = #jointSteps,
 	registeredTradeGoods = #goods, productionRecipes = #recipes, regionalBrandsRegistered = registeredBrandCount,
 	regionalBrandsDeclared = #brands, listedPorts = #ports, evidenceIssues = #issues, assertions = #tests,
@@ -391,7 +440,7 @@ local summary = {
 table.sort(issues, function(a,b) return a.kind .. ":" .. a.source .. ":" .. a.target < b.kind .. ":" .. b.source .. ":" .. b.target end)
 local out = {
 	schemaVersion = 1, calendarBlocksWorldTechnology = calendarBlocksWorldTechnology, summary = summary, domains = domains, disciplines = disciplines, knowledgeCards = nodes,
-	playerResearch = personalTech, worldEconomyTechnologies = worldTech,
+	playerResearch = personalTech, worldEconomyTechnologies = worldTech, runtimeCoverage = runtimeCoverage,
 	development = {
 		portInvestment = harborLevels, portMarketOrderLevels = array({H.unlockLevel(1),H.unlockLevel(2),H.unlockLevel(3),H.unlockLevel(4),H.unlockLevel(5)}),
 		cityPopulation = worldStages, localJointResearchPointThresholds = jointSteps, economicResearchFields = fields,
@@ -408,7 +457,7 @@ for _, region in keys(K.RegionGates) do
 end
 if outputMode == "summary" then
 	print(json({ summary = summary, calendarBlocksWorldTechnology = calendarBlocksWorldTechnology,
-		unverifiedReferences = issues, assertions = tests }))
+		unverifiedReferences = issues, assertions = tests, runtimeCoverage = runtimeCoverage }))
 else
 	print(json(out))
 end
