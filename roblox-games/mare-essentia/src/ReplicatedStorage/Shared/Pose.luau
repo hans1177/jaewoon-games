@@ -2437,36 +2437,23 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local ok, fitError = pcall(function()
 			-- [Roblox 공식 착용] 등록 원본이 Accessory 규격일 때만 네이티브 장착을 사용한다.
 			-- 기존 GLB 모델에 가짜 케이지나 장착점을 만들지 않는다.
+			local footName = if residentBoot and boneName == "LeftLowerLeg" then "LeftFoot"
+				elseif residentBoot and boneName == "RightLowerLeg" then "RightFoot" else nil
+			local foot = footName and model:FindFirstChild(footName)
+			if foot and not foot:IsA("BasePart") then foot = nil end
 			local native = npcOutfit and not jobProp and (if skin:IsA("Accessory") then skin else skin:FindFirstChildWhichIsA("Accessory", true))
 			if native then
 				local handle = native:FindFirstChild("Handle")
 				local humanoid = model:FindFirstChildOfClass("Humanoid")
 				if not humanoid or not handle or not handle:IsA("BasePart") or #parts ~= 1
 					or parts[1] ~= handle then error("invalid native accessory") end
+				-- 등록 신발의 장착점은 같은 쪽 발에서 먼저 찾는다.
+				local mountPart = foot or target
 				local attachment, bodyAttachment
 				for _, point in handle:GetChildren() do
 					if point:IsA("Attachment") then
-						local match = target:FindFirstChild(point.Name)
+						local match = mountPart:FindFirstChild(point.Name)
 						if match and match:IsA("Attachment") then attachment, bodyAttachment = point, match; break end
-					end
-				end
-				-- The legacy GLB shoe slot is on the shin; official shoes use the same-side foot.
-				-- Never search accessories or the opposite limb for a coincident attachment name.
-				local mountPart = target
-				if not attachment and residentBoot then
-					local footName = if boneName == "LeftLowerLeg" then "LeftFoot"
-						elseif boneName == "RightLowerLeg" then "RightFoot" else nil
-					local foot = footName and model:FindFirstChild(footName)
-					if foot and foot:IsA("BasePart") then
-						for _, point in handle:GetChildren() do
-							if point:IsA("Attachment") then
-								local match = foot:FindFirstChild(point.Name)
-								if match and match:IsA("Attachment") then
-									attachment, bodyAttachment, mountPart = point, match, foot
-									break
-								end
-							end
-						end
 					end
 				end
 				if not attachment or not bodyAttachment then error("native attachment missing") end
@@ -2653,6 +2640,13 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					target.Size.Y * (if cuff then -0.36 elseif boot then -0.15 elseif beard then (if assetName == "hair_beard" then beardFit[4] else beardFit[4] - ext.Y * 0.5 / target.Size.Y) else hairOffsetY),
 					target.Size.Z * (if beard then beardFit[5] else hairOffsetZ))
 					* CFrame.Angles(0, hairYaw, 0) * CFrame.Angles(math.rad(spec[9] or 0), 0, 0)) * bounds:ToObjectSpace(skin:GetPivot()))
+			end
+			-- 등록 장화의 종아리 기준 배율은 유지하되 중심 높이를 실제 발바닥에 맞춘다.
+			if foot and boot then
+				local shoeBounds, shoeSize = skin:GetBoundingBox()
+				local shoeBottom = foot.CFrame:PointToObjectSpace(shoeBounds.Position).Y - shoeSize.Y * 0.5
+				local offset = -foot.Size.Y * 0.5 - shoeBottom
+				skin:PivotTo(skin:GetPivot() + foot.CFrame.UpVector * offset)
 			end
 			-- 같은 스킨의 모든 부위는 어깨·골반 기준 좌표계로 맞춰 팔과 바지가 몸통 중앙에 몰리지 않게 한다.
 			if rigFit and not sectionFit then
@@ -3105,7 +3099,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					Pose.ResidentHeadwear.restoreUnmapped(residentHeadFit, part)
 				end
 				local weld = Instance.new("WeldConstraint")
-				weld.Part0, weld.Part1, weld.Parent = target, part, part
+				weld.Part0, weld.Part1, weld.Parent = foot or target, part, part
 			end
 			if residentHeadFit then skin:SetAttribute("NpcResidentHeadFit", Pose.ResidentHeadwear.fitVersion) end
 			-- [수염 중복 방지] 부착 완료된 메시만 새 위치 버전을 기록한다.
