@@ -8317,7 +8317,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							local okCards, res, rewardId = true, nil, nil
 							if opts.onCards then
 								okCards, res, rewardId = pcall(opts.onCards, acts) -- 서버 호출이 실패해도 장면이 멈추지 않게
-								if not okCards then res = nil end
+								if not okCards then
+									-- 연습전은 서버 판정이 없으면 현지 화면의 승리를 확정하지 않는다.
+									res = if opts.cardOnly and type(opts.card) == "table" and opts.card.book and opts.card.book.practice then "unverified" else nil
+								end
 							end
 							-- 서버 결과는 그대로 처리하되 종료된 장면에는 다시 접근하지 않는다.
 							if finished or not gui.Parent or not folder.Parent then return end
@@ -8340,7 +8343,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 								sea.Image = if seaId then "rbxassetid://" .. tostring(seaId) else ""
 								sea.Parent = result
 
-								local verdict = if w == "a" then (if korean then "승리" else "Victory")
+								local verdict = if w == "unverified" then (if korean then "결과 확인 실패" else "Result not verified")
+									elseif w == "a" then (if korean then "승리" else "Victory")
 									elseif w == "b" and m.winner ~= "draw" then (if korean then "패배" else "Defeat")
 									else (if korean then "무승부" else "Draw")
 								local title = label(result, verdict, 36)
@@ -8367,6 +8371,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 									score.Position = UDim2.fromScale(x, 0.68)
 									score.Size = UDim2.fromScale(0.31, 0.09)
 									score.TextScaled = true
+								end
+								if w == "unverified" then
+									local notice = label(result, if korean then "서버 응답을 확인하지 못했어요. 상자 장부를 확인하거나 다시 연습해 주세요."
+										else "No server confirmation. Check your chest ledger or try again.", 14)
+									notice.Name = "CardBattleSettlementNotice"
+									notice.Position, notice.Size = UDim2.fromScale(0.10, 0.775), UDim2.fromScale(0.80, 0.045)
+									notice.TextScaled = true
 								end
 								local rewardCard = if type(rewardId) == "string" then BC.Units[rewardId] or BC.Specials[rewardId] else nil
 								if rewardCard and w == "a" then
@@ -8396,7 +8407,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 										Sfx.play("sfx_card_deal", 0.6, 1, "sfx_book_turn")
 									end)
 								end
-								for i, caption in { if korean then "작전실로" else "Operations Room", if korean then "다시 출항" else "Sail Again" } do
+								local retryCaption = if w == "unverified" then (if korean then "다시 연습" else "Practice Again")
+									else (if korean then "다시 출항" else "Sail Again")
+								for i, caption in { if korean then "작전실로" else "Operations Room", retryCaption } do
 									local replay = i == 2
 									local action = Instance.new("TextButton")
 									action.Position = UDim2.fromScale(if replay then 0.52 else 0.18, 0.82)

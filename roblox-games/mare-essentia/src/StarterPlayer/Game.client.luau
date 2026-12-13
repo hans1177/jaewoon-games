@@ -4599,7 +4599,7 @@ do
 		local function request(action, payload)
 			if busy then return nil end
 			busy = true
-			local result = call(action, payload)
+			local result = H.call(action, payload)
 			busy = false
 			return result
 		end
@@ -5023,7 +5023,7 @@ do
 				else H.openCardAcquisition(nil,nil,"box") end
 				return
 			end
-			call(action, payload)
+			H.call(action, payload)
 			if open then
 				resetWant()
 				if ui then ui.refresh(false) end
@@ -5067,8 +5067,9 @@ do
 					local routineSource = if action == "CardPractice" then "practice" elseif action == "CardDuelEnd" then "duel" else nil
 					local ledger = bookOf().routine or {}
 					local oldOffer = routineSource and ledger[routineSource]
-					local r = call(action, payload)
-					if not r or not r.ok then return "b" end
+					local r = H.call(action, payload)
+					if not r then return if action == "CardPractice" then "unverified" else "b" end
+					if not r.ok then return "b" end
 					local current = bookOf()
 					local newLedger = current.routine or {}
 					local newOffer = routineSource and newLedger[routineSource]
@@ -5112,7 +5113,7 @@ do
 			-- [이야기 카드 대결] questId 를 주면 서버가 정한 지도자 덱(duelFoe)과 겨룬다.
 			if open ~= layer or inField or startingDuel then return end
 			startingDuel = true
-			local r = call("CardDuelStart", if questId then { questId = questId } else nil)
+			local r = H.call("CardDuelStart", if questId then { questId = questId } else nil)
 			startingDuel = false
 			if open ~= layer or inField then return end
 			local bk = bookOf()
