@@ -443,7 +443,7 @@ if 'MareModelGeometryAuditState' not in loader or 'MareModelGeometryAudit' not i
     raise SystemExit("MARE_MODEL_GEOMETRY_AUDIT_RESULT_MISSING")
 # [R15 보정] 기존 관절을 중복 생성하지 않으면서 부족한 관절과 180도 뒤집힌 팔을 복구한다.
 pose = (root / "src/ReplicatedStorage/Shared/Pose.luau").read_text(encoding="utf-8")
-if 'if joints < 15 and humanoid then' not in pose:
+if 'if joints < 15 and humanoid and not hasNativeConstraints then' not in pose:
     raise SystemExit("MARE_R15_INCOMPLETE_JOINT_REPAIR_REQUIRED")
 if 'and not p1:FindFirstChild(link[1]) then' not in pose:
     raise SystemExit("MARE_R15_EXISTING_JOINT_MUST_BE_PRESERVED")

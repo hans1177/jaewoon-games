@@ -13095,6 +13095,13 @@ function FieldScene.start(opts)
 						e.fm.footTargetL, e.fm.footTargetR = Vector3.zero, Vector3.zero
 					end
 				end
+				-- [공통 주인공 보행] 비인간형 원본과 전투 전용 상태는 기존 FM을 유지한다.
+				local nativeState = if st == "IDLE" then "idle" elseif st == "RUN" then "run"
+					elseif st == "HIT" or st == "KNOCKDOWN" or st == "GETUP" then "hurt"
+					elseif st == "BLOCK" or st == "PARRY" then "guard" else "attack"
+				local nativeMotion = not e.originalCreature and Pose.makeR15Action(e.model, nativeState, ph, now,
+					math.clamp(traveled / math.max(dtc, 0.016) / math.max(e.ac.def.speed, 1), 0.18, 1.25), nil, true)
+				if not nativeMotion then
 				FM.actor(e.fm, st, ph, visualDt, e.boss, if e.boss then 1.45 else 1.35, CFrame.new(0, bob, 0) * CFrame.Angles(lean, 0, roll),
 					(kindId == "archer" or e.throwAsset ~= nil) and wish < 0,
 					if e.bossCast and st == "ANTICIPATION" then e.bossCast.id
@@ -13106,6 +13113,7 @@ function FieldScene.start(opts)
 				MonsterVisual.step(e.originalCreature, st, ph, visualDt, e.fm.canon,
 					if e.bossCast then e.bossCast.id
 					elseif now < (e.bossImpactUntil or 0) then e.model:GetAttribute("FieldBossImpactSkill") else nil)
+				end
 				end
 			elseif hurtProgress >= 0 and hurtProgress < 1 then
 				Pose.makeR15Action(e.model, "hurt", hurtProgress, now - e.spawnT)

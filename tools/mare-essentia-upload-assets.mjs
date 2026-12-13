@@ -3556,6 +3556,22 @@ try { registry = JSON.parse(await fs.readFile(refinedPlan ? refinedLedgerPath : 
 if (refinedPlan && (registry.gameId!=='mare-essentia' || String(registry.universeId)!==UNIVERSE_ID ||
     !registry.assets || typeof registry.assets!=='object' || Array.isArray(registry.assets))) throw Error('REFINED_REGISTER_LEDGER_INVALID');
 const registryBefore = JSON.stringify(registry);
+// [오너 지급 공식 R15 원형] RBXM은 스킨·37 Bone·관절 설명을 보존하는 Studio 원본이다.
+// 일반 GLB 등록기나 CC0 분류로 변환하지 않고 동일 Open Cloud Model 등록 계획에 한 항목으로 넣는다.
+const officialRigKey = 'People/rig_r15_advanced';
+const officialRigArchive = 'https://prod.docsiteassets.roblox.com/assets/art/reference-files/Mannequin-HigherFidelity.zip';
+const officialRigMember = 'Mannequin/R15+_Mannequin.rbxm';
+const officialRigArchiveHash = 'f7f339bb46d8a5a373efd62ad659fc650a392992af1e828836ab7599c00775e8';
+const officialRigHash = '5ece02d801e41f9bc4ad080ed4a6fec6cb88077faf79c98a9e0cf5f94ab8f4bd';
+const officialRigSource = officialRigArchive + '#' + officialRigMember;
+if (!refinedPlan && !studioRegrantPath && !registry.assets[officialRigKey]?.usePermissionGranted
+    && !plan.some(item => item.kind + '/' + item.name === officialRigKey)
+    && !blockedHashes.has(officialRigHash) && !blockedHashes.has(officialRigArchiveHash)) {
+  plan.unshift({kind:'People',name:'rig_r15_advanced',file:officialRigSource,ext:'.rbxm',assetType:'Model',
+    license:'ROBLOX_PLATFORM_TEMPLATE',officialNativeRig:true,sourceLicense:{license:'ROBLOX_PLATFORM_TEMPLATE',
+      author:'Roblox Corporation',source:officialRigSource,sourceSha256:officialRigHash,
+      archiveSha256:officialRigArchiveHash,sourceSizeBytes:311487,ownerDirective:'2026-12-14'}});
+}
 // 등록표 또는 실제 등록 계획에 존재하는 키의 오류는 단순 제작 보류가 아니다.
 let residentRepairHoldCount = 0;
 for (const [id, failure] of residentRepairHolds) {
@@ -3726,7 +3742,30 @@ if (studioRegrantPath) {
 async function registerPlannedItem(item) {
   if (accountBlocked || (studioReregister && failures.length)) return;
   const id = item.kind + '/' + item.name;
-  const storedBytes = await fs.readFile(item.file);
+  let storedBytes;
+  if (item.officialNativeRig) {
+    try {
+      // 동일 공식 원본의 기존 등록번호를 유지한다. 이미 번호가 있으면 권한 재확인만 한다.
+      const old = registry.assets[id];
+      if (old?.assetId && old.sourceSha256 === officialRigHash && old.source === officialRigSource) {
+        if (old.usePermissionGranted !== true) pendingPermissions.push({id,assetId:old.assetId});
+        return;
+      }
+      const response = await fetch(officialRigArchive, {signal:AbortSignal.timeout(90000)});
+      if (!response.ok) throw Error('OFFICIAL_R15_SOURCE_HTTP_'+response.status);
+      const archive = Buffer.from(await response.arrayBuffer());
+      if (archive.length !== 56298896 || crypto.createHash('sha256').update(archive).digest('hex') !== officialRigArchiveHash)
+        throw Error('OFFICIAL_R15_ORIGINAL_ARCHIVE_MISMATCH');
+      storedBytes = execFileSync('python3',['-c',
+        'import sys,io,zipfile; z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())); sys.stdout.buffer.write(z.read(sys.argv[1]))',
+        officialRigMember],{input:archive,maxBuffer:1024*1024,timeout:30000});
+      // 기존 모델 SHA-256 및 업로드 처리에 그대로 전달한다.
+    } catch (error) {
+      failures.push(id+': '+String(error.message).slice(0,200));
+      console.error('OFFICIAL_R15_SOURCE_UNAVAILABLE',id,String(error.message).slice(0,200));
+      return;
+    }
+  } else storedBytes = await fs.readFile(item.file);
   const originalBytes = item.compressed ? gunzipSync(storedBytes) : storedBytes;
   const sourceSha256 = crypto.createHash('sha256').update(originalBytes).digest('hex');
   if (item.sourceLicense && ((item.stagedLondon || (item.kind === 'Terrain' && item.name.startsWith('veg_'))) ? item.sourceLicense.sha256 : item.sourceLicense.sourceSha256) !== sourceSha256) {
@@ -4091,10 +4130,11 @@ async function registerPlannedItem(item) {
           : item.kind === 'Menu' && item.name.startsWith('vfx_') ? 'CC0 particle sprite (OpenGameArt Particle Pack, 80 sprites); same source as company common VFX; see assets/SOURCES.md'
           : item.license === 'CC0-1.0' ? 'Tiny Speck Glitch / CC0, vector conversion by Bart; see assets/SOURCES.md'
           : 'Icons by Lorc, Delapouite, Lord Berandas, Skoll / game-icons.net / CC BY 3.0. Color edit and PNG export for Mare Essentia; see assets/SOURCES.md'
+        : item.officialNativeRig ? 'Roblox Corporation official advanced R15 mannequin; unmodified Studio model, use limited to Roblox experiences; original source and SHA-256 recorded in project'
         : item.assetType === 'Model' && item.license === 'PROJECT_ORIGINAL_ART'
         ? item.captainSource ? 'Original Mare Essentia game visual source, not an avatar wearable; exact source recorded in project manifest' : 'Original 3D model for Mare Essentia; source, license, and SHA-256 in assets/' + item.kind.toLowerCase() + '/' + item.name + item.ext + '.license.json'
         : 'CC0 model for Mare Essentia (' + item.kind + '); see assets/SOURCES.md',
-      creationContext: {creator: {userId: Number(creatorId)}, ...((item.captainSource || item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload
+      creationContext: {creator: {userId: Number(creatorId)}, ...((item.officialNativeRig || item.captainSource || item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload
         || (item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance')
         || (item.kind === 'Goods' && CLOSED_STORAGE_ICONS.has(item.name + item.ext))
         || id === 'CardArt/ui_frame_power_europe' || id === 'CardArt/ui_card_trigger_deploy'
@@ -4105,7 +4145,7 @@ async function registerPlannedItem(item) {
         || id === 'CardArt/event_chart_cape_indian_ocean'
         || (item.kind === 'Naval' && ['galleon-silhouette-v1', 'manila_galleon-silhouette-v1'].includes(item.name))) ? {expectedPrice: 0} : {})},
     }));
-    form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : 'model/fbx'}), item.name + uploadExt);
+    form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : uploadExt === '.rbxm' ? 'model/x-rbxm' : 'model/fbx'}), item.name + uploadExt);
     if (item.refined && !item.resume) {
       if (sourceSha256!==item.sourceSha256 || blockedHashes.has(sourceSha256) ||
           registry.assets[id] || Object.values(registry.assets).some(row=>row.sourceSha256===sourceSha256))
@@ -4176,6 +4216,8 @@ async function registerPlannedItem(item) {
       await persistRefinedLedger();
       if (collision) throw Error('REFINED_REGISTER_ASSET_ID_CONFLICT');
     } else registry.assets[id] = {assetId, source: item.file, license: item.license, assetType: item.assetType, usePermissionGranted: false,
+      ...(item.officialNativeRig ? {nativeRuntimeVerified:false,sourceArchiveSha256:officialRigArchiveHash,
+        sourceMember:officialRigMember,sourceAuthor:'Roblox Corporation'} : {}),
       ...(item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance'
         ? {nativeRuntimeVerified: item.sourceLicense.r15FitQa === 'PASS'} : {}),
       ...((item.kind === 'Goods' && item.assetType === 'Image') || regionalCardArt
