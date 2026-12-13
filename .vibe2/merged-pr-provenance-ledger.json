@@ -563460,11 +563460,141 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_3240a91e29c03925f86975db",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19187",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "5cb5afc4be5cfc6a20daecffdbe70a6acc8c2fd8",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19187,
+        "baseBranch": "main",
+        "headBranch": "fix/mare-guide-journal-hud",
+        "baseSha": "5cb5afc4be5cfc6a20daecffdbe70a6acc8c2fd8",
+        "headSha": "18da951c7b038e3805ab55f844e0c8b1ce2a620a",
+        "mergeCommitSha": "2e52b170aa87dd5f9373de722d2b64e7d75097a6",
+        "mergedAt": "2026-12-13T21:08:30Z",
+        "authorLogin": "hans1177",
+        "titleHash": "c77e02a00735ea86e2cb0409c334f0f2660b49e011b7553c904742679348ce9b",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "fix/mare-guide-journal-hud",
+        "candidateSha": "18da951c7b038e3805ab55f844e0c8b1ce2a620a"
+      },
+      "changeStats": {
+        "changedFileCount": 10,
+        "codingRelevantFileCount": 6,
+        "addedLineCount": 241,
+        "deletedLineCount": 80,
+        "changedFiles": [
+          ".github/workflows/devloop-gates.yml",
+          ".github/workflows/devloop-studio.yml",
+          "AGENTS.md",
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets/inbox-hold/CardArt/zoo_camel.png",
+          "roblox-games/mare-essentia/assets/inbox-hold/CardArt/zoo_camel.png.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/CardArt/zoo_sea_eagle.png",
+          "roblox-games/mare-essentia/assets/inbox-hold/CardArt/zoo_sea_eagle.png.license.json",
+          "roblox-games/mare-essentia/docs/assets/zoology_legacy_two_source_hold.md",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-gates.yml",
+          ".github/workflows/devloop-studio.yml",
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets/inbox-hold/CardArt/zoo_camel.png.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/CardArt/zoo_sea_eagle.png.license.json",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19187",
+        "merge-commit:2e52b170aa87dd5f9373de722d2b64e7d75097a6",
+        "base-main:5cb5afc4be5cfc6a20daecffdbe70a6acc8c2fd8"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4131
+    "total": 4132
   }
 }
