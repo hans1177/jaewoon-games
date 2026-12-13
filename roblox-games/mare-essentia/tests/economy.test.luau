@@ -82,6 +82,73 @@ do
 	local s = Eco.shockFromEvent({ id = "famine", tag = "기근", title = "흉작", days = 70 }, "europe")
 	check("기근 이벤트 → 식량 충격", s.food < 1 and s.days == 70)
 end
+-- 실제 시장 판매가 도시 목재 재고에 반영되고, 기존 채택·창고 확장의 병목을 해소한다.
+do
+	local Ports = require("./Shared/Ports")
+	local TradeMath = require("./Shared/TradeMath")
+	local Server = require("./Services/Econ")
+	local Trade = require("./Services/Trade")
+	local w = Eco.newWorld({seed=55,year=1517})
+	local dock, silo = w.towns.lisbon, w.towns.goa
+	dock.stock.timber, dock.tech.sea, dock.treasury = 0, 1.5, 10000
+	dock.civTech.navigation_charts = true
+	local need = Eco.buildingTargets(silo).warehouse
+	silo.stock.timber, silo.bld.warehouse, silo.treasury = 0, math.max(0, need-1), 10000
+	local oldWarehouse = silo.bld.warehouse
+	Eco.stepBuildings(silo, 1000)
+	check("곡물 창고: 국고가 있어도 목재 0이면 기존 건설이 멈춤", silo.bld.warehouse == oldWarehouse)
+	local function row(rows, id)
+		for _, x in ipairs(rows) do if x.id == id then return x end end
+		return nil
+	end
+	local store = Eco.snapshot(w)
+	store.revision = 1
+	local econ = Server({Economy=Eco,Ports=Ports},{})
+	econ.bindStore({
+		GetAsync=function(_, key) assert(key=="world"); return store end,
+		UpdateAsync=function(_, key, update) assert(key=="world"); store=update(store); return store end,
+	}, "native-economy-bottleneck-test")
+	local none = function() return 0 end
+	local actor = {nationId="portugal",portId="lisbon",day=0,coins=0,cargo={timber=20},basis={},rep={},careers={trade={level=1}}}
+	local trade = Trade({
+		Ports=Ports,TradeMath=TradeMath,Careers={sellBonus=none},
+		Quests={BattleChest={creditTrade=function() return {} end}},
+	},{
+		Econ=econ,Harbor={sellBonus=none},Order={sellBonus=none},Facility={titleBonus=none},Build={sellBonus=none},
+		History={mult=function() return 1 end},Knowledge={goodsMult=function() return 1 end},
+		Perk={sellBonus=none,gainSpec=none},State={gainXp=none,shipDef=function() return {trait={}} end,
+			removeCargo=function(st,id,n) st.cargo[id]-=n end},
+	}).handlers
+	local market = {get=function() return 1 end,eventMult=function() return 1 end,set=function() end}
+	local ctx = {market=market}
+	local before = row(econ.town(actor,"lisbon").infrastructureBottlenecks,"dry_dock")
+	check("건선거: 도시 준비 완성·목재만 부족한 경우에 실제 교역 안내", before and before.status=="short" and before.need==1 and before.canSell)
+	local blocked = trade.Sell(actor,{goodId="timber",amount=21},ctx)
+	check("병목: 정상 주문 한도·화물을 우회하지 않음", not blocked and actor.cargo.timber==20)
+	local sold = trade.Sell(actor,{goodId="timber",amount=20},ctx)
+	local after = row(econ.town(actor,"lisbon").infrastructureBottlenecks,"dry_dock")
+	check("건선거: 실제 기존 판매에서 화물 차감, 목재 병목이 채택 가능으로 전환",
+		sold and actor.cargo.timber==0 and actor.coins>0 and after and after.status=="supplied" and not after.canSell)
+	check("건선거 실제 시장: 기존 저장 스냅샷에 목재 20", econ.sync(actor,true) and store.towns.lisbon.stock.timber==20)
+	local resumed = Eco.restoreWorld(store)
+	Eco.step(resumed)
+	check("건선거: 납품한 목재로 세계 경제의 실제 기술 채택", resumed.towns.lisbon.civTech.dry_dock == true)
+
+	actor.portId, actor.cargo.timber = "goa", 2 -- 포르투갈 출신 선장이 일반 교역으로 목재 전달
+	local empty = row(econ.town(actor,"goa").infrastructureBottlenecks,"warehouse")
+	local supply = trade.Sell(actor,{goodId="timber",amount=2},ctx)
+	local supplied = row(econ.town(actor,"goa").infrastructureBottlenecks,"warehouse")
+	check("곡물 창고: 실제 목재 판매가 같은 세계 재고와 시장 표시를 해소",
+		empty and empty.status=="short" and empty.canSell and supply and supplied and supplied.status=="supplied"
+		and econ.sync(actor,true) and store.towns.goa.stock.timber==2)
+	resumed = Eco.restoreWorld(store)
+	silo = resumed.towns.goa
+	Eco.stepBuildings(silo, 0)
+	check("곡물 창고: 목재만으로 국고 규칙을 우회하지 않음", silo.bld.warehouse==oldWarehouse and silo.stock.timber==2)
+	local spend = Eco.stepBuildings(silo,1000)
+	check("곡물 창고: 기존 시설 증가·목재 실제 소모·정상 공사비", silo.bld.warehouse>oldWarehouse and silo.stock.timber<2 and spend>0)
+end
+
 -- 건축물: 주거·생산·서비스가 인구를 따라간다
 do
 	local t = w.towns.amsterdam
