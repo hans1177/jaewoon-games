@@ -2427,7 +2427,9 @@ test('실물 재단복 9종은 실제 GLB 메시와 무료 원본·문화권 R15
   assert.match(pose,/local registeredCover = crownVisible or regionalVisible or featherVisible/, '실물 모자 상부를 그대로 사용');
   assert.match(pose,/hairOffsetY = math\.max\(hairOffsetY, 0\.30 \+ ext\.Y \* 0\.5 \/ target\.Size\.Y\)/, "머리띠 아래 경계가 이마 위에 위치");
   assert.match(pose,/local featherHat = model:FindFirstChild\("R15Asset_acc_feather_hat_Head"\)/);
-  assert.match(pose,/piece\.Transparency = if registeredCover or suppressHeadwear then 1 else 0/, "실물 모자와 예비 모자를 겹치지 않고 실물이 안 보일 때 허용된 예비 모자만 복원");
+  assert.match(pose,/local headbandVisible = residentWearableReady\(model:FindFirstChild\("R15Asset_acc_sailor_headband_Head"\)\)/, "실제로 보이는 선원 머리띠만 예비 모자 억제");
+  assert.match(pose,/piece\.Transparency = if registeredCover or headbandVisible or suppressHeadwear then 1 else 0/, "실물 모자·머리띠와 예비 모자를 겹치지 않고 실물이 안 보일 때 허용된 예비 모자만 복원");
+  assert.match(pose,/if registeredCover or backupCover then/, "머리띠만 착용할 때 두피를 모자처럼 숨기지 않는다");
   for (const height of [0.1, 0.2, 0.4, 0.8]) {
     const center = Math.max(0.14, 0.30 + height * 0.5);
     assert.ok(center - height * 0.5 >= 0.30 - 1e-9);
@@ -4324,8 +4326,12 @@ test('R15 모발 장착은 길이 있는 헤어를 두상 높이에 억지로 �
   assert.doesNotMatch(pose,/piece:GetAttribute\("NpcHatCrown"\)/, '예비 원통이 실물 깃털모자 위로 나오지 않는다');
   assert.ok(pose.includes('local featherHat = model:FindFirstChild("R15Asset_acc_feather_hat_Head")'), '실제 깃털모자 슬롯으로 판정');
   const accessoryCleanup=pose.slice(pose.indexOf('local selectedSlot = "R15Asset_"'),pose.indexOf('if npcOutfit and UserInputService.TouchEnabled and detailLimit == 3 then',pose.indexOf('local selectedSlot = "R15Asset_"')));
-  assert.ok(accessoryCleanup.includes('residentWearableReady(model:FindFirstChild(selectedSlot))') && accessoryCleanup.includes('bone == candidate[2]'));
-  assert.ok(accessoryCleanup.indexOf('if selectedVisible then') < accessoryCleanup.indexOf('worn:Destroy()'));
+  assert.ok(accessoryCleanup.includes('local selected = model:FindFirstChild(selectedSlot)') && accessoryCleanup.includes('bone == candidate[2]'));
+  const readyGuard = accessoryCleanup.indexOf('if not residentWearableReady(selected) then return end');
+  const remove = accessoryCleanup.indexOf('worn:Destroy()');
+  assert.ok(readyGuard >= 0 && remove > readyGuard, '실제 보이는 교체본이 준비된 뒤에만 이전 장신구 제거');
+  assert.ok(accessoryCleanup.includes('bone ~= "Head" or coversHead(worn) == coversHead(selected)'), '머리 장식과 머리쓰개는 같은 종류끼리만 교체');
+  for (const cover of ['ResidentRegionalHeadwear','R15Asset_acc_feather_hat_Head','R15Asset_acc_sailor_headband_Head','R15Asset_cc0_crown_Head','R15Asset_cc0_crown_ornate_Head']) assert.ok(accessoryCleanup.includes(cover), '머리쓰개 분류 보존: '+cover);
   assert.match(pose,/if npcOutfit then\s+local wanted = nil\s+for _, spec in specs do/);
   assert.match(pose,/if featherHat then\s+for _, mesh in featherHat:GetDescendants\(\) do\s+if mesh:IsA\("BasePart"\) and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then\s+featherVisible = true/, '실물 모자의 가시성 확인 후 중첩을 정리');
   assert.ok(!pose.includes('local fittedUpperReady = false'), '기본복 삭제 조건 제거');
