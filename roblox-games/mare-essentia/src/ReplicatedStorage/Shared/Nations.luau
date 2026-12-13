@@ -1441,24 +1441,179 @@ local function stepDiplomacy(st, w)
 	end
 end
 
+local function vassalStability(w, subject)
+	local towns, stab = 0, 0
+	for _, id in ipairs(w.order) do
+		local t = w.towns[id]
+		if t.country == subject then towns += 1; stab += t.stability or 0.5 end
+	end
+	return if towns > 0 then stab / towns else nil
+end
+
+local function releaseVassal(st, subject, liege)
+	st.liege[subject] = nil
+	st.states[subject] = newState(st, subject, "absolute")
+	st.states[subject].ruler = generatedRuler(st, subject, groupOf(subject), "독립")
+	logEvent(st, subject, "independence", string.format("%s 가 %s 에서 독립", subject, liege))
+end
+
 local function stepVassals(st, w)
 	for c, liege in pairs(st.liege) do
 		local L = st.states[liege]
 		if L then
 			-- 본국이 불안정하고 식민지도 불안하면 독립
-			local towns, stab = 0, 0
-			for _, id in ipairs(w.order) do
-				local t = w.towns[id]
-				if t.country == c then towns += 1; stab += t.stability or 0.5 end
-			end
-			if towns > 0 and L.stab < 0.3 and stab / towns < 0.4 and roll(st, c .. ":indep") < 0.02 then
-				st.liege[c] = nil
-				st.states[c] = newState(st, c, "absolute")
-				st.states[c].ruler = generatedRuler(st, c, groupOf(c), "독립")
-				logEvent(st, c, "independence", string.format("%s 가 %s 에서 독립", c, liege))
+			local stab = vassalStability(w, c)
+			if stab and L.stab < 0.3 and stab < 0.4 and roll(st, c .. ":indep") < 0.02 then
+				releaseVassal(st, c, liege)
 			end
 		end
 	end
+end
+
+local NS_SUBJECT, NS_LIEGE, NS_PORT = "new_spain", "spain", "veracruz"
+-- China is an actual foreign tariff policy reached by existing NationPower
+-- routing (e.g. a Korean-origin captain), not a fabricated sale or trade lane.
+local NS_COMPARISON, NS_CROWN_PORT, NS_FOREIGN_MARKET = "campeche", "seville", "china"
+local NS_COMPARISON_OPEN_YEAR = 1540 -- actual Campeche settlement, scoped to these records only
+local NS_COUNCILS = { NS_PORT, NS_COMPARISON }
+
+local function validIndependenceReceipt(raw, day)
+	return type(raw) == "table" and raw.subject == NS_SUBJECT and raw.liege == NS_LIEGE and raw.portId == NS_PORT
+		and raw.source == "verified_journal" and (raw.basis == nil or raw.basis == "charter" or raw.basis == "resistance")
+		and finite(raw.day) and raw.day >= 0 and raw.day <= day
+		and raw.day == math.floor(raw.day)
+end
+
+-- A single optional world receipt. A later explicit occupation remains untouched and
+-- cannot masquerade as presently verified local sovereignty.
+function N.newSpainIndependenceView(w)
+	local st = w and w.nations
+	local t = w and w.towns[NS_PORT]
+	local function result(status: string, reasons: {string}, day: number?, source: string?)
+		return { status = status, reasons = reasons, portId = NS_PORT, day = day, source = source }
+	end
+	if not st or not t or t.country ~= NS_SUBJECT or not finite(st.day) or st.day < 0
+		or not finite(st.startYear) then
+		return result("pending", { "공유 세계의 정치 장부를 확인 중입니다." })
+	end
+	if not PortEras.isOpen(NS_PORT, year(st)) then
+		return result("outside", { "베라크루스가 실제로 열려야 이 기록을 진행할 수 있습니다." })
+	end
+	local currentOwner = ownerOf(st, NS_PORT, t)
+	if st.liege[NS_SUBJECT] == nil and st.states[NS_SUBJECT] and currentOwner == NS_SUBJECT then
+		local receipt = st.newSpainIndependence
+		if validIndependenceReceipt(receipt, st.day) then
+			local confirmed = result("confirmed", {}, receipt.day, receipt.source)
+			confirmed.basis = receipt.basis or "resistance"
+			return confirmed
+		end
+		local log = st.log
+		for i = #log, 1, -1 do
+			local entry = log[i]
+			if entry.id == NS_SUBJECT and entry.kind == "independence" and finite(entry.day)
+				and entry.day >= 0 and entry.day <= st.day then
+				return result("already_independent", {}, entry.day, "native")
+			end
+		end
+		return result("already_independent", {}, nil, "native")
+	end
+	if st.liege[NS_SUBJECT] ~= NS_LIEGE or currentOwner ~= NS_LIEGE or st.owner[NS_PORT] ~= nil
+		or st.states[NS_SUBJECT] ~= nil or not st.states[NS_LIEGE] then
+		return result("waiting", { "원래 종속 관계와 베라크루스 관할이 확인되지 않았습니다." })
+	end
+
+	local reasons = {}
+	local parent = st.states[NS_LIEGE]
+	local localStability = vassalStability(w, NS_SUBJECT)
+	local city = st.ports[NS_PORT]
+	-- Historical inspiration only: no forced 1821 switch and no claim of a war
+	-- before there are independently proven belligerents in the world model.
+	if not city or not finite(city.unrest) or city.unrest < 0.55 then
+		table.insert(reasons, "베라크루스에 실제 저항 여건이 형성되지 않았습니다.")
+	end
+	if not localStability or localStability >= 0.4 then
+		table.insert(reasons, "신스페인 도시들의 평균 안정이 아직 낮아지지 않았습니다.")
+	end
+	if not finite(parent.stab) or parent.stab >= 0.3 then
+		table.insert(reasons, "스페인 본국이 체제를 유지하고 있습니다.")
+	end
+	return result(if #reasons == 0 then "eligible" else "waiting", reasons)
+end
+
+-- A fictional, exceptional negotiated route, not an invented violent incident.
+-- Local ability and an actual differential in current foreign policy are observed;
+-- the sitting sovereign's consent follows this explicit in-game policy.
+function N.newSpainCharterView(w)
+	local st = w and w.nations
+	local function result(status: string, reasons: {string})
+		return { status = status, reasons = reasons, portId = NS_PORT }
+	end
+	if not st or not finite(st.day) or not finite(st.startYear) then
+		return result("pending", { "공유 세계의 계약 장부를 확인 중입니다." })
+	end
+	if year(st) < NS_COMPARISON_OPEN_YEAR or not PortEras.isOpen(NS_PORT, year(st)) then
+		return result("outside", { "두 도시의 기록을 실제로 비교할 수 있는 시기가 아닙니다." })
+	end
+	if N.newSpainIndependenceView(w).status == "eligible" then
+		return result("waiting", { "이미 현지 저항과 기존 독립 조건이 형성되어 현지 청원으로 진행해야 합니다." })
+	end
+	local crown = st.states[NS_LIEGE]
+	if st.liege[NS_SUBJECT] ~= NS_LIEGE or st.states[NS_SUBJECT] ~= nil or not crown then
+		return result("waiting", { "현재 권한으로는 원래 두 당사자의 분리 협의를 열 수 없습니다." })
+	end
+	if (crown.regime ~= "absolute" and crown.regime ~= "parliament") or crown.war
+		or crown.civilUntil > st.day or crown.regentUntil > st.day or not finite(crown.legit)
+		or crown.legit < 0.55 or not crown.ruler or not crown.ruler.skills
+		or not finite(crown.ruler.skills.diplo) or crown.ruler.skills.diplo < 5 then
+		return result("waiting", { "왕실은 전쟁·섭정·대표 권한 또는 외교 여건 때문에 이 협상을 받지 않습니다." })
+	end
+	local seat = w.towns[NS_CROWN_PORT]
+	if not seat or seat.country ~= NS_LIEGE or ownerOf(st, NS_CROWN_PORT, seat) ~= NS_LIEGE
+		or st.owner[NS_CROWN_PORT] or not st.states[NS_FOREIGN_MARKET] then
+		return result("waiting", { "비교할 본국 세관 또는 독립된 교역 상대를 확인하지 못했습니다." })
+	end
+	local mainland = N.tariff(st, w, NS_CROWN_PORT, NS_FOREIGN_MARKET)
+	for _, id in ipairs(NS_COUNCILS) do
+		local t = w.towns[id]
+		if not t or t.country ~= NS_SUBJECT or ownerOf(st, id, t) ~= NS_LIEGE or st.owner[id] then
+			return result("waiting", { "베라크루스와 캄페체 모두 원래 권역의 실제 관할이어야 합니다." })
+		end
+		local colonial = N.tariff(st, w, id, NS_FOREIGN_MARKET)
+		local policy = N.tariffPolicy(st, w, id, NS_FOREIGN_MARKET)
+		-- Nominal policy comparison only: do not claim a tax was charged to this captain.
+		if not colonial.colony or colonial.closed or mainland.closed or mainland.colony
+			or colonial.stance ~= mainland.stance or colonial.rate < mainland.rate + 0.055
+			or policy.mult <= 0 then
+			return result("waiting", { "두 도시에서 본국과 실제로 다른 식민지 통관 규정을 확인하지 못했습니다." })
+		end
+		if not finite(t.stage) or t.stage < 2 or not finite(t.stability) or t.stability < 0.55
+			or not finite(t.treasury) or t.treasury <= 0 or not t.bld or not finite(t.bld.market) or t.bld.market <= 0 then
+			return result("waiting", { "두 지역이 시장과 기본 행정을 자체로 유지할 여건이 필요합니다." })
+		end
+	end
+	return result("ready", {})
+end
+
+-- Only the authenticated Journal service, inside the canonical world UpdateAsync,
+-- calls this after verifying distinct witnessed records on the appropriate route.
+function N.confirmNewSpainIndependence(w, basis: string?)
+	local view = N.newSpainIndependenceView(w)
+	if basis == "charter" then
+		local lawful = N.newSpainCharterView(w)
+		if lawful.status ~= "ready" then
+			-- Definitive prior sovereignty remains observable on all interpretations.
+			if view.status == "confirmed" or view.status == "already_independent" then return view end
+			return lawful
+		end
+	elseif view.status ~= "eligible" then return view end
+	local st = w.nations
+	releaseVassal(st, NS_SUBJECT, NS_LIEGE)
+	st.newSpainIndependence = {
+		subject = NS_SUBJECT, liege = NS_LIEGE, portId = NS_PORT, day = st.day, source = "verified_journal",
+		basis = if basis == "charter" then "charter" else "resistance",
+	}
+	N.rank(st)
+	return N.newSpainIndependenceView(w)
 end
 
 function N.rank(st)
@@ -1742,6 +1897,7 @@ function N.snapshot(st)
 		schema = st.schema, seed = st.seed, day = st.day, startYear = st.startYear,
 		states = st.states, liege = st.liege, log = st.log, owner = st.owner, ports = st.ports, firsts = st.firsts, hegemon = st.hegemon,
 		tradeChartSeen = st.tradeChartSeen, marketResponses = st.marketResponses,
+		newSpainIndependence = st.newSpainIndependence,
 	}, 0)
 end
 
@@ -1854,6 +2010,11 @@ function N.restore(w, snap, savedTowns)
 		end
 	end
 	st.owner, st.ports, st.firsts = {}, {}, {}
+	st.newSpainIndependence = nil
+	if validIndependenceReceipt(data.newSpainIndependence, st.day) and st.liege[NS_SUBJECT] == nil
+		and type(data.states[NS_SUBJECT]) == "table" then
+		st.newSpainIndependence = data.newSpainIndependence
+	end
 	if type(data.hegemon) == "string" and data.states[data.hegemon] then st.hegemon = data.hegemon else st.hegemon = nil end
 	if type(data.firsts) == "table" then
 		for id, row in pairs(data.firsts) do

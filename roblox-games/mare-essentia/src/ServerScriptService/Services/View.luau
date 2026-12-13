@@ -839,6 +839,7 @@ return function(D, S)
 
 		-- 퀘스트
 		view.quests = { active = {}, available = {}, doneCount = 0, otherPortDeliver = 0, done = {}, localOpen = {} }
+		view.quests.newSpainIndependence=S.Quest.newSpainIndependenceJournal(state)
 		local goals = {}
 		local clues,storyRewards,portStories,storyGates={}, {}, {}, {}
 		local tracked=state.quests.cardTarget

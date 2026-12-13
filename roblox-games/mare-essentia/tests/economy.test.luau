@@ -1029,5 +1029,154 @@ do
 		and tick.worldExpo and Eco.worldExpoView(tick, "lisbon").hostId == "lisbon")
 end
 
+
+-- Shared New Spain sovereignty: exact current rights, no fake recognition,
+-- no reward, and the original world can still resolve without this quest.
+do
+	local N = Eco.Nations
+	local EService = require("./Services/Econ")
+	local Eras = require("./Shared/PortEras")
+	local function pressured(year)
+		local world = Eco.newWorld({ seed = 79, year = year or 1650 })
+		world.nations.states.spain.stab = 0.23
+		for _, town in pairs(world.towns) do
+			if town.country == "new_spain" then town.stability = 0.28 end
+		end
+		world.nations.ports.veracruz = { fam = "native", assim = 0.4, unrest = 0.64 }
+		world.day, world.nations.day = 60, 60
+		return world
+	end
+	local fresh = Eco.newWorld({ seed = 79, year = 1650 })
+	check("신스페인은 원래 스페인 종속이며 자동 독립하지 않음", fresh.nations.liege.new_spain == "spain"
+		and N.portOwner(fresh.nations, fresh, "veracruz") == "spain" and N.newSpainIndependenceView(fresh).status == "waiting")
+	check("닫힌 베라크루스의 대체 출항지로 독립할 수 없음", N.newSpainIndependenceView(pressured(1517)).status == "outside")
+	local occupied = pressured()
+	occupied.nations.owner.veracruz = "england"
+	check("실제 외국 점령은 독립 신청 불가, 원래 점령권 유지", N.confirmNewSpainIndependence(occupied).status == "waiting"
+		and N.portOwner(occupied.nations, occupied, "veracruz") == "england")
+	occupied.nations.owner.veracruz = "spain"
+	check("스페인 점령도 단순 종속과 구분, 점령 제거 안 함", N.confirmNewSpainIndependence(occupied).status == "waiting"
+		and occupied.nations.owner.veracruz == "spain")
+	local calm = pressured()
+	calm.nations.ports.veracruz.unrest = 0.1
+	check("본국·지방이 불안해도 실제 베라크루스 저항 없이는 진행 불가", N.confirmNewSpainIndependence(calm).status == "waiting")
+	calm = pressured()
+	calm.nations.states.spain.stab = 0.3
+	check("정확한 기존 본국 안정 임계값 유지", N.confirmNewSpainIndependence(calm).status == "waiting")
+	local direct = pressured()
+	direct.nations.owner.acapulco = "england"
+	local townGold, spain = direct.towns.veracruz.treasury, direct.nations.states.spain
+	check("실제 불안 및 지방 저항에서만 정식 세계 판정이 열림", N.newSpainIndependenceView(direct).status == "eligible")
+	local outcome = N.confirmNewSpainIndependence(direct)
+	check("원래 소유 계산에서 독립, 다른 도시 점령과 나라 유지", outcome.status == "confirmed" and outcome.day == 60
+		and direct.nations.liege.new_spain == nil and N.portOwner(direct.nations, direct, "veracruz") == "new_spain"
+		and N.portOwner(direct.nations, direct, "acapulco") == "england" and direct.nations.states.spain == spain
+		and direct.towns.veracruz.treasury == townGold and direct.nations.states.new_spain.regime == "absolute")
+	local saved = Eco.snapshot(direct)
+	local restored = Eco.restoreWorld(saved)
+	local logs = #restored.nations.log
+	check("스냅샷 재시작ㆍ재처리 후 같은 날·로그 유지", N.confirmNewSpainIndependence(restored).day == 60
+		and #restored.nations.log == logs and restored.nations.newSpainIndependence.source == "verified_journal")
+	restored.nations.owner.veracruz = "england"
+	check("뒤이어 실제 점령되면 새 완료는 허용하지 않음", N.newSpainIndependenceView(restored).status == "waiting")
+	saved.nations.newSpainIndependence.day = 9999
+	local legacy = Eco.restoreWorld(saved)
+	check("미래 영수증 거부, 옛 자연 독립으로만 복원", legacy.nations.newSpainIndependence == nil
+		and N.newSpainIndependenceView(legacy).status == "already_independent")
+
+	-- Canonical world save, not a simulated player reward. Receive a dropped
+	-- acknowledgment after the write; another server must observe the same result.
+	local snapshot = Eco.snapshot(pressured())
+	snapshot.revision = 5
+	local writes, drop = 0, false
+	local store = {}
+	function store:GetAsync(key)
+		assert(key == "world")
+		return snapshot
+	end
+	function store:UpdateAsync(key, mutate)
+		assert(key == "world")
+		local nextSnap = mutate(snapshot)
+		if not nextSnap then return nil end
+		writes += 1
+		snapshot = nextSnap
+		if drop then error("ack dropped after storage") end
+		return nextSnap
+	end
+	local function services()
+		local quest = {}
+		function quest.newSpainIndependenceProof(state, userId)
+			if not state.savedClerkProof then return nil end
+			return { questId = "q_new_spain_independence", portId = "veracruz", phase = "eligible_petition",
+				userId = userId, campaignId = "test_campaign" }
+		end
+		local svc = EService({ Economy = Eco, PortEras = Eras }, { Quest = quest })
+		svc.bindStore(store, "test:new-spain")
+		return svc, quest
+	end
+	local econ, quest = services()
+	local user = { nationId = "new_spain", startYear = 1650, day = 60, portId = "veracruz", savedClerkProof = true }
+	local proof = quest.newSpainIndependenceProof(user, 7192)
+	user.portId = "havana"
+	check("실제 서버 표본에서 아바나 대체 출항 불가", econ.confirmNewSpainIndependence(user, proof).status == "outside" and writes == 0)
+	user.portId, user.savedClerkProof = "veracruz", false
+	check("진짜 선행 기록 없는 전달 요청 거부", econ.confirmNewSpainIndependence(user, proof).status == "waiting" and writes == 0)
+	user.savedClerkProof = true
+	local forged = table.clone(proof)
+	forged.campaignId = "a_different_campaign"
+	check("다른 캠페인 증거를 얹어 권한을 바꾸지 않음", econ.confirmNewSpainIndependence(user, forged).status == "waiting" and writes == 0)
+	check("처음 읽은 공통 세계에서는 실제 대상이 적격", econ.newSpainIndependenceView(user).status == "eligible")
+	-- Another server changes occupation before the CAS. Cached eligibility is not enough.
+	local frozen = snapshot
+	snapshot = Eco.snapshot(pressured())
+	snapshot.nations.owner.veracruz, snapshot.revision = "england", 6
+	check("다른 서버의 새 점령이 먼저 오면 예전 적격으로 소유권 변경 불가",
+		econ.confirmNewSpainIndependence(user, proof).status == "waiting" and writes == 0)
+	snapshot, drop = table.clone(frozen), true
+	snapshot.revision = 7
+	local beforeTowns = snapshot.towns
+	local retryServer = services()
+	check("저장 응답 유실은 성공으로 표시하지 못함", retryServer.confirmNewSpainIndependence(user, proof).status == "pending"
+		and writes == 1 and snapshot.revision == 8 and snapshot.towns == beforeTowns)
+	drop = false
+	retryServer = services()
+	check("서버 재시작과 재요청은 같은 세계 독립만 확인", retryServer.newSpainIndependenceView(user).status == "confirmed"
+		and retryServer.confirmNewSpainIndependence(user, proof).day == 60 and writes == 1)
+	local studio = EService({ Economy = Eco, PortEras = Eras }, { Quest = quest })
+	check("DataStore 없는 실행은 독립으로 표시하지 않음", studio.newSpainIndependenceView(user).status == "pending")
+end
+
+
+-- A separate early negotiated exception is reachable in a normal world. It
+-- never represents a military win or overrides the sovereign's actual refusal.
+do
+	local N = Eco.Nations
+	local initial = Eco.newWorld({ seed = 20260 + 1650, year = 1650 })
+	check("초기 정본 세계에서 실제 두 지역 통관 차이와 자체 유지 여건을 확인",
+		N.newSpainIndependenceView(initial).status == "waiting" and N.newSpainCharterView(initial).status == "ready")
+	local parent = initial.nations.states.spain
+	parent.war = { foe = "england" }
+	check("기존 실제 전쟁 중에는 협상을 거부, 종속 관계가 그대로",
+		N.confirmNewSpainIndependence(initial, "charter").status == "waiting" and initial.nations.liege.new_spain == "spain")
+	parent.war, parent.regentUntil = nil, initial.day + 30
+	check("섭정기에는 별도 주권 인준 불가", N.newSpainCharterView(initial).status == "waiting")
+	parent.regentUntil = 0
+	initial.nations.owner.campeche = "france"
+	check("비교 지방이 점령되면 무관한 도시를 인준에 포함하지 않음", N.newSpainCharterView(initial).status == "waiting")
+	initial.nations.owner.campeche = nil
+	local market = initial.towns.campeche.bld.market
+	initial.towns.campeche.bld.market = 0
+	check("실제 지방 시장 유지 능력 없이 단순 기록으로 독립 불가", N.newSpainCharterView(initial).status == "waiting")
+	initial.towns.campeche.bld.market = market
+	local initialCoin = initial.towns.veracruz.treasury
+	local result = N.confirmNewSpainIndependence(initial, "charter")
+	check("명시적 인준의 별도 근거, 전쟁·선거·화폐·쿠바 소유권 변경 없음", result.status == "confirmed" and result.basis == "charter"
+		and not initial.nations.states.new_spain.war and initial.nations.states.new_spain.regime == "absolute"
+		and initial.towns.veracruz.treasury == initialCoin and N.portOwner(initial.nations, initial, "havana") == "spain")
+	check("협상 근거도 원래 공용 저장에 보존", N.newSpainIndependenceView(Eco.restoreWorld(Eco.snapshot(initial))).basis == "charter")
+	local early = Eco.newWorld({ seed = 20260 + 1517, year = 1517 })
+	check("실제 도시 자료 설정을 열기 전 협상 불가", N.newSpainCharterView(early).status == "outside")
+end
+
 print(string.format("economy: %d passed, %d failed", passed, failed))
 if failed > 0 then error("economy tests failed") end

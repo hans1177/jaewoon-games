@@ -4,6 +4,162 @@
 
 return function(D, S)
 	local handlers = {}
+
+	-- The single journal can follow an actual crisis or request negotiated recognition.
+	-- Cultural evidence in either city is never substituted for political consent.
+	local IND_ID = "q_new_spain_independence"
+	local IND_PORT = "veracruz"
+	local IND_EVENT = "npc_veracruz_clerk"
+	local IND_NATIVE = "new_spain_independence:native"
+	local IND_ARCHIVE = "veracruz:independence_archive"
+	local IND_COMPARE_PORT = "campeche"
+	local IND_COMPARE_EVENT = "npc_campeche_cutter"
+	local IND_COMPARISON = "campeche:independence_archive"
+	local IND_CHARTER = "new_spain_independence:charter"
+	local IND_COMPARISON_YEAR = 1540
+	local function newSpainAtPort(state)
+		return state.nationId=="new_spain" and state.portId==IND_PORT and D.PortEras.isOpen(IND_PORT,S.State.year(state))
+	end
+	local function newSpainComparisonOpen(state)
+		local year=S.State.year(state)
+		return state.nationId=="new_spain" and year>=IND_COMPARISON_YEAR and D.PortEras.isOpen(IND_COMPARE_PORT,year)
+	end
+	local function localStoryRecord(state,event,card)
+		local choice=(state.story or {})[event]
+		return (choice==1 or choice==2) and (state.discovered or {})[card]==true
+	end
+	local function clerkRecord(state)
+		return localStoryRecord(state,IND_EVENT,"am_aztec_calendar")
+	end
+	local function comparisonStory(state)
+		return localStoryRecord(state,IND_COMPARE_EVENT,"am_logwood_tree")
+	end
+	local function newSpainArchive(state)
+		if not clerkRecord(state) then return false end
+		if (state.storySeen or {})[IND_ARCHIVE]==true then return true end
+		local origin=(state.cardOrigins or {}).am_aztec_calendar
+		return origin~=nil and origin.portId==IND_PORT and origin.eventId==IND_EVENT and origin.method=="event"
+	end
+	local function newSpainCompared(state)
+		return newSpainComparisonOpen(state) and comparisonStory(state) and (state.storySeen or {})[IND_COMPARISON]==true
+	end
+	local function newSpainAuthority(state)
+		return if S.Econ and S.Econ.newSpainIndependenceView then S.Econ.newSpainIndependenceView(state) else nil
+	end
+	local function newSpainCharter(state)
+		return if S.Econ and S.Econ.newSpainCharterView then S.Econ.newSpainCharterView(state) else nil
+	end
+	local function newSpainIndependenceProof(state,userId,requested)
+		if not newSpainAtPort(state) or state.quests.done[IND_ID] or not newSpainArchive(state)
+			or type(userId)~="number" or userId<1 or userId%1~=0 then return nil end
+		local campaign=S.State.campaignKey(state)
+		if not campaign then return nil end
+		local phase=requested or "eligible_petition"
+		if phase=="charter_petition" then
+			if not newSpainCompared(state) then return nil end
+			local consensus=newSpainCharter(state)
+			if not consensus or consensus.status~="ready" then return nil end
+		elseif phase=="eligible_petition" then
+			local political=newSpainAuthority(state)
+			if not political or political.status~="eligible" then return nil end
+		else return nil end
+		return {questId=IND_ID,portId=IND_PORT,phase=phase,userId=userId,campaignId=campaign}
+	end
+	local function newSpainIndependenceJournal(state)
+		if state.nationId~="new_spain" or not D.PortEras.isOpen(IND_PORT,S.State.year(state)) then return nil end
+		local done=state.quests.done[IND_ID]==true
+		local archive=newSpainArchive(state)
+		local here=newSpainAtPort(state)
+		if not (archive or here or done) then return nil end
+		local p=if here and archive and not done then newSpainAuthority(state) else nil
+		local status=p and p.status or nil
+		local verified=status=="confirmed" or status=="already_independent"
+		local choices=(state.storySeen or {})
+		local native=(status=="already_independent") or (done and choices[IND_NATIVE]==true)
+		local charter=(p~=nil and p.basis=="charter" and verified) or (done and choices[IND_CHARTER]==true)
+		local comparisonOpen=newSpainComparisonOpen(state)
+		local compared=archive and newSpainCompared(state)
+		local c=nil
+		local nextPort,action=nil,nil
+		if not done and here and not archive and S.Story then
+			action=if clerkRecord(state) then "archive_record" else "archive"
+		elseif not done and archive then
+			local campaign=S.State.campaignKey(state)
+			if here and verified then action="record"
+			elseif here and status=="eligible" and campaign then action="petition"
+			elseif comparisonOpen and S.Econ and S.Econ.newSpainCharterView then
+				if not compared and state.portId==IND_COMPARE_PORT then
+					action=if comparisonStory(state) then "campeche_record" else "campeche_archive"
+				elseif not compared then nextPort,action=IND_COMPARE_PORT,"charter_travel"
+				elseif not here then nextPort,action=IND_PORT,"charter_travel"
+				else
+					c=newSpainCharter(state)
+					if c and c.status=="ready" and campaign then action="charter_petition" end
+				end
+			end
+		end
+		local reasons=if c then c.reasons else (if archive and p then p.reasons else nil)
+		return {archive=archive or done,here=here or state.portId==IND_COMPARE_PORT and archive and comparisonOpen,
+			done=done,native=native,politics=if archive then status else nil,
+			comparisonOpen=comparisonOpen,compared=compared,charter=charter,charterStatus=c and c.status,
+			nextPort=nextPort,verified=verified or done,action=action,notes=reasons}
+	end
+
+	function handlers.NewSpainIndependence(state,p,ctx)
+		if type(p)~="table" or state.nationId~="new_spain" or type(ctx)~="table"
+			or type(ctx.userId)~="number" or ctx.userId<1 or ctx.userId%1~=0 then
+			return false,"현지에서 실제 기록을 확인한 선장만 진행할 수 있어요."
+		end
+		if p.op=="charter_record" then
+			if state.quests.done[IND_ID] or state.portId~=IND_COMPARE_PORT or not newSpainComparisonOpen(state) or not newSpainArchive(state) then
+				return false,"베라크루스 기록을 살핀 뒤 실제 캄페체에서 두 자료를 대조해 주세요."
+			end
+			if not comparisonStory(state) then return false,"먼저 캄페체 벌목꾼의 교역 이야기를 들어 주세요." end
+			state.storySeen=state.storySeen or {}
+			state.storySeen[IND_COMPARISON]=true
+			return true,"캄페체의 교역 기록을 대조했어요. 베라크루스로 돌아가 왕실의 현재 답을 확인하세요."
+		end
+		if not newSpainAtPort(state) then return false,"베라크루스에서만 이 요청을 할 수 있어요." end
+		if state.quests.done[IND_ID] then return true,"이미 이 독립을 저널에 기록했어요." end
+		if p.op=="archive" then
+			if not clerkRecord(state) then return false,"먼저 이 항구 서기의 기록을 읽어 주세요." end
+			state.storySeen=state.storySeen or {}
+			state.storySeen[IND_ARCHIVE]=true
+			return true,"베라크루스에서 지역 기록을 확인했어요."
+		end
+		if not newSpainArchive(state) or not S.State.campaignKey(state) then
+			return false,"베라크루스의 지역 기록을 먼저 확인해 주세요."
+		end
+		local political=newSpainAuthority(state)
+		if not political then return false,"세계 기록을 아직 불러오지 못했어요. 잠시 후 다시 확인해 주세요." end
+		if p.op=="petition" or p.op=="charter_petition" then
+			if political.status=="confirmed" or political.status=="already_independent" then
+				return true,"공용 세계에서 확인된 소식이 있어요. 저널에서 결과를 확인하세요."
+			end
+			local phase=if p.op=="charter_petition" then "charter_petition" else "eligible_petition"
+			local proof=newSpainIndependenceProof(state,ctx.userId,phase)
+			if not proof or not S.Econ.confirmNewSpainIndependence then
+				return false,if phase=="charter_petition" then "두 도시 기록이나 왕실의 협상 여건이 아직 갖춰지지 않았어요." else "아직 베라크루스의 정세가 청원을 뒷받침하지 않아요."
+			end
+			local result=S.Econ.confirmNewSpainIndependence(state,proof)
+			if result and (result.status=="confirmed" or result.status=="already_independent") then
+				return true,"독립 여부를 세계 기록에서 확인했어요. 저널에서 결과를 기록하세요."
+			end
+			if result and result.status=="pending" then return false,"세계의 접수 여부를 확인 중이에요. 잠시 뒤 저널을 다시 확인해 주세요." end
+			return false,"현지 정세나 왕실의 입장이 달라져 요청을 처리하지 않았어요."
+		elseif p.op=="record" then
+			if political.status~="confirmed" and political.status~="already_independent" then
+				return false,"아직 공용 세계에서 독립을 확인하지 못했어요."
+			end
+			state.quests.active[IND_ID]=nil
+			state.quests.done[IND_ID]=true
+			state.storySeen=state.storySeen or {}
+			if political.status=="already_independent" then state.storySeen[IND_NATIVE]=true
+			elseif political.basis=="charter" then state.storySeen[IND_CHARTER]=true end
+			return true,"확인된 독립 소식을 내 저널에 기록했어요."
+		end
+		return false,"이 이야기에서 할 수 있는 행동이 아니에요."
+	end
 	-- Existing saves can retain any number of legitimately active quests.
 
 	-- 발견·방문·연구처럼 플레이어 상태만으로 진행도가 정해지는 퀘스트는 수락하지 않아도 자동으로 보고된다.
@@ -27,7 +183,7 @@ return function(D, S)
 	end
 
 	local function isAuto(quest)
-		if quest.starterGiver or D.Quests.CardAcquisition.isPortRequest(quest) then return false end -- 현지에서 명시적으로 수락한다.
+		if quest.id==IND_ID or quest.starterGiver or D.Quests.CardAcquisition.isPortRequest(quest) then return false end -- 현지에서 명시적으로 수락한다.
 		-- 이야기 전투는 현재 장의 작전·대결을 시작해야 진행된다.
 		if quest.chapter and (quest.kind == "war_clear" or quest.kind == "duel_leader") then return false end
 		return AUTO_KINDS[quest.kind] == true
@@ -254,6 +410,7 @@ return function(D, S)
 
 	-- 동료 전용 퀘스트는 호감도가 모자라면 아직 보이지 않는다
 	local function visible(state, quest)
+		if quest.id==IND_ID then return false,"내 저널에서만 이어가는 역사 갈래예요." end
 		if quest.courtLetter and not state.quests.active[quest.id] and not state.quests.done[quest.id] then
 			return false,"왕궁 서신의 지정 현장에서 첫 행동을 진행해 주세요"
 		end
@@ -727,6 +884,7 @@ return function(D, S)
 	local function claim(state, p, fromCourt)
 		local quest = type(p.questId) == "string" and D.Quests.ById[p.questId]
 		if not quest or state.quests.done[quest.id] then return false,"이미 끝났거나 존재하지 않는 이야기예요" end
+		if quest.id==IND_ID then return false,"독립 기록은 공용 세계의 정본 결과로만 확인해요." end
 		if quest.courtLetter then
 			local offer = if fromCourt then S.Facility.courtLetter(state, quest, true) else nil
 			if not offer or offer.phase ~= "report" then return false, "실제 현장 귀환을 확인한 뒤 왕궁에서 보고해 주세요" end
@@ -996,5 +1154,6 @@ return function(D, S)
 	return { handlers = handlers, readyForAction=readyForAction, beginAction=beginAction, actionEvidence=actionEvidence, prepareCardVoyage=prepareCardVoyage, recordCompanionField=recordCompanionField, queueStoryBattleReward=queuedStoryBattleReward, cardGoalOffer=cardGoalOffer, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
 		recordCardVoyage = recordCardVoyage, cardGroundRoute = cardGroundRoute, recordCardGround = recordCardGround,
 		courtGround=courtGround,startCourtGround=startCourtGround,recordCourtGround=recordCourtGround,
+		newSpainIndependenceJournal=newSpainIndependenceJournal,newSpainIndependenceProof=newSpainIndependenceProof,
 		cardChoiceReady=cardChoiceReady,recordCardChoice=recordCardChoice,cardNavalRoute = cardNavalRoute, recordCardNaval = recordCardNaval, storyOf = storyOf, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny, confirmFirstStation = confirmFirstStation }
 end

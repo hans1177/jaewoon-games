@@ -29,11 +29,17 @@ return function(D, S)
 		return state.startYear + state.day / 365
 	end
 	local function myPower(state)
-		return X.NationPower[state.nationId] or state.nationId
+		local actual = S.Econ and S.Econ.newSpainPower and S.Econ.newSpainPower(state)
+		return actual or X.NationPower[state.nationId] or state.nationId
 	end
-	local function powerOfPort(portId)
+	local function powerOfPort(state, portId)
+		local actual = S.Econ and S.Econ.newSpainPower and S.Econ.newSpainPower(state, portId)
+		if actual then return actual end
 		local p = D.Ports.Ports[portId]
 		return p and X.CountryPower[p.country] or nil
+	end
+	local function powerName(id)
+		return if id == "new_spain" then D.Ports.Nations.new_spain.name else (X.PowerName[id] or id)
 	end
 	local function isActive(w, y)
 		return y >= w.from and y < w.to
@@ -84,7 +90,7 @@ return function(D, S)
 		if not table.find(X.WarGoods, goodId) then
 			return 1
 		end
-		local power = powerOfPort(portId)
+		local power = powerOfPort(state, portId)
 		if not power then
 			return 1
 		end
@@ -128,10 +134,10 @@ return function(D, S)
 		local last = d.last
 		if last ~= state.portId then
 			d.last = state.portId
-			local power = powerOfPort(state.portId)
+			local power = powerOfPort(state, state.portId)
 			if last ~= nil and power and power ~= mine then
 				local rel = relation(mine, power, y)
-				local pname = X.PowerName[power]
+				local pname = powerName(power)
 				if rel == "war" then
 					if d.passUntil > state.day then
 						table.insert(msgs, string.format("[%s 항구] 통행 증서 덕에 무사히 입항했다", pname))
@@ -156,7 +162,7 @@ return function(D, S)
 
 	function handlers.DiploGift(state)
 		local d = dip(state)
-		local power = powerOfPort(state.portId)
+		local power = powerOfPort(state, state.portId)
 		if not power then
 			return false, "이 항구는 어느 나라에도 속하지 않아요"
 		end
@@ -171,7 +177,7 @@ return function(D, S)
 		end
 		state.coins -= GIFT_COST
 		d.rep[power] = math.min(100, (d.rep[power] or 0) + 12)
-		return true, string.format("%s 관리에게 선물을 건넸다. 호감 +12 (지금 %d)", X.PowerName[power], d.rep[power])
+		return true, string.format("%s 관리에게 선물을 건넸다. 호감 +12 (지금 %d)", powerName(power), d.rep[power])
 	end
 
 	-- 전쟁 개입: 이 항구 나라에 군수 납품·중재·용병 해군. 성공할 때만 코인을 쓴다.
@@ -192,7 +198,8 @@ return function(D, S)
 		if not (S.Econ and S.Econ.aid) then
 			return false, "지금은 개입할 수 없어요"
 		end
-		local ok, message = S.Econ.aid(state, kind, port.country, amount)
+		local actual = S.Econ.newSpainPower and S.Econ.newSpainPower(state, state.portId)
+		local ok, message = S.Econ.aid(state, kind, actual or port.country, amount)
 		if not ok then
 			return false, message
 		end
@@ -332,7 +339,7 @@ return function(D, S)
 		local d = dip(state)
 		local y = year(state)
 		local mine = myPower(state)
-		local out = { power = { id = mine, name = X.PowerName[mine] or mine }, wars = {}, rel = {}, voyagers = {}, sea = {}, giftCost = GIFT_COST, passCost = PASS_COST }
+		local out = { power = { id = mine, name = powerName(mine) }, wars = {}, rel = {}, voyagers = {}, sea = {}, giftCost = GIFT_COST, passCost = PASS_COST }
 		for _, w in X.Wars do
 			if isActive(w, y) then
 				table.insert(out.wars, { title = w.title, text = w.text, a = names(w.a), b = names(w.b), until_ = w.to, mine = (table.find(w.a, mine) or table.find(w.b, mine)) ~= nil })
@@ -356,8 +363,8 @@ return function(D, S)
 			end
 			return a.name < b.name
 		end)
-		local hp = powerOfPort(state.portId)
-		out.here = { power = hp and (X.PowerName[hp] or hp) or nil, status = if hp then statusOf(state, hp) else nil, passLeft = math.max(0, d.passUntil - state.day) }
+		local hp = powerOfPort(state, state.portId)
+		out.here = { power = hp and powerName(hp) or nil, status = if hp then statusOf(state, hp) else nil, passLeft = math.max(0, d.passUntil - state.day) }
 		out.here.canGift = hp ~= nil and hp ~= mine and out.here.status ~= "war"
 		for _, v in X.Voyagers do
 			if not (v.from and y < v.from) then

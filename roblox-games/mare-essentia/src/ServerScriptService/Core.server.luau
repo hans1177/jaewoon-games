@@ -887,7 +887,8 @@ local function onInvoke(player, action, payload)
 
 	local previousCheckpoint = if action == "FieldCheckpoint" then state.stats.fieldCheckpoint else nil
 	local questEvidence=S.Quest.actionEvidence(state,action)
-	local ok, success, message, fieldRunId, fieldEncounter = pcall(handler, state, payload, ctx)
+	local actionCtx = if action=="NewSpainIndependence" then {userId=player.UserId} else ctx
+	local ok, success, message, fieldRunId, fieldEncounter = pcall(handler, state, payload, actionCtx)
 	if not ok then
 		warn("[Core] handler error:", action, success)
 		return reply(state, false, "오류가 발생했어요")

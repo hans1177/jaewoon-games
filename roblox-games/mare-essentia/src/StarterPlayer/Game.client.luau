@@ -4234,6 +4234,36 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			if busy or inField or H.sceneBusy then return end
 			local label,mode=H.journalActivityFor(id)
 			if not label then return end
+			if mode=="independence" then
+				if sceneHold then return end
+				local current=view.quests and view.quests.newSpainIndependence
+				local action=current and current.action
+				if action=="charter_travel" then
+					local port=current.nextPort
+					if port~="campeche" and port~="veracruz" then return end
+					if not PortData.Ports[port] or view.player.portId==port then return end
+					close()
+					H.selectedMapPort,H.selectedChart,H.showChartPicker=port,nil,false
+					openTab("map",nil,nil,nil,true)
+				elseif action=="archive" or action=="campeche_archive" then
+					local target=if action=="archive" then "npc_veracruz_clerk" else "npc_campeche_cutter"
+					local exact
+					for _,event in view.story or {} do if event.id==target and not event.blocked then exact=event;break end end
+					if not exact then return end
+					close();closeDeck()
+					task.spawn(function()
+						local ok,err=pcall(playStory,exact)
+						if not ok then warn("[Mare] 독립 기록:",err) end
+						H.openCardAcquisition(nil,nil,nil,nil,nil,nil,true,nil,nil,nil,nil,{key="independence:"..id})
+					end)
+				elseif action=="archive_record" or action=="campeche_record" or action=="petition" or action=="charter_petition" or action=="record" then
+					close()
+					local op=if action=="archive_record" then "archive" elseif action=="campeche_record" then "charter_record" else action
+					H.call("NewSpainIndependence",{op=op})
+					H.openCardAcquisition(nil,nil,nil,nil,nil,nil,true,nil,nil,nil,nil,{key="independence:"..id})
+				end
+				return
+			end
 			local tab=({explore="explore",naval="battle",fleet="war",cards="gwent"})[mode]
 			if not tab then return end
 			if mode=="explore" then H.exploreSiteId=nil end
@@ -14036,6 +14066,19 @@ end
 -- Current-port activity shortcuts share the journal's quest identity and progress.
 function H.journalActivityFor(id)
 	if type(id)~="string" or not view then return nil end
+	if id=="q_new_spain_independence" then
+		local case=view.quests and view.quests.newSpainIndependence
+		local labels={archive="서기의 기록 읽기",archive_record="베라크루스에서 기록 대조",
+			campeche_archive="벌목꾼의 기록 읽기",campeche_record="캄페체 교역 기록 대조",
+			petition="현지 청원 제출",charter_petition="협상 통한 독립 인준 요청",record="독립 소식 기록"}
+		local label=case and labels[case.action]
+		if case and case.action=="charter_travel" then
+			local port=case.nextPort and PortData.Ports[case.nextPort]
+			if port then label=port.name.." 항로 보기" end
+		end
+		if label then return label,"independence" end
+		return nil
+	end
 	for _,pair in {{"explore","지상 탐험 열기"},{"naval","해상전 열기"},{"fleet","함대전 열기"},{"cards","카드전 열기"}} do
 		for _,row in (view.portStoryActions and view.portStoryActions[pair[1]]) or {} do
 			if row.id==id then return pair[2],pair[1] end

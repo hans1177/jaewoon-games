@@ -18,6 +18,14 @@ return function(D, S)
 	local lastRead, lastWrite = 0, 0
 	local WORLD_KEY, PULL_SECONDS, WRITE_SECONDS = "world", 120, 300
 	local pendingOps = {}
+	local confirmedSovereignty = nil
+
+	local function committedSovereignty(w)
+		local N = E and E.Nations
+		if not N or not N.newSpainIndependenceView then return nil end
+		if not w.nations or w.nations.liege.new_spain ~= nil or not w.nations.states.new_spain then return nil end
+		return N.newSpainIndependenceView(w)
+	end
 
 	-- [영구 세계] Store 인스턴스는 서버 진입점에서 전달하며, 플레이어 DataStore와 절대 섞지 않는다.
 	function X.bindStore(store, owner)
@@ -39,6 +47,7 @@ return function(D, S)
 					world = E.restoreWorld(snapshot)
 					if not world then return nil end
 					worldRevision = snapshot.revision or 0
+					confirmedSovereignty = committedSovereignty(world)
 				end
 				lastRead = os.time()
 			end
@@ -47,6 +56,30 @@ return function(D, S)
 			end
 		end
 		return world
+	end
+
+	-- Only this focused polity overrides the historical map, and only after a
+	-- sovereign state exists in the committed world. Original countries retain
+	-- their static tags and separately authored dated HistoryEvents.
+	local function newSpainPower(state, w, portId)
+		local st = w and w.nations
+		if not confirmedSovereignty or not st or st.liege.new_spain ~= nil or not st.states.new_spain then return nil end
+		if portId then
+			local town = w.towns[portId]
+			return if town and town.country == "new_spain" then E.Nations.portOwner(st, w, portId) else nil
+		end
+		return if state.nationId == "new_spain" then "new_spain" else nil
+	end
+	local function nationHome(state, w)
+		return newSpainPower(state, w) or (D.Specialties and D.Specialties.NationPower and D.Specialties.NationPower[state.nationId])
+	end
+	function X.newSpainPower(state, portId)
+		if not portId and state.nationId ~= "new_spain" then return nil end
+		if portId then
+			local p = D.Ports and D.Ports.Ports[portId]
+			if not p or p.country ~= "new_spain" then return nil end
+		end
+		return newSpainPower(state, ensure(state), portId)
 	end
 
 	-- 플레이어 날짜까지 세계를 진행한다 (일부만 따라잡고 남는 날은 다음 호출에서).
@@ -66,7 +99,7 @@ return function(D, S)
 		local ok, result = pcall(function()
 			if not w.nations then return nil end
 			local N = E.Nations
-			local home = D.Specialties and D.Specialties.NationPower and D.Specialties.NationPower[state.nationId] or nil
+			local home = nationHome(state, w)
 			return N.summary(w.nations, w, portId, home)
 		end)
 		if ok then return result end
@@ -99,7 +132,7 @@ return function(D, S)
 		local ok, success, text = pcall(function()
 			local w = ensure(state)
 			if not w or not w.nations then return false, "세계 정보가 아직 없어요" end
-			local home = D.Specialties and D.Specialties.NationPower and D.Specialties.NationPower[state.nationId] or nil
+			local home = nationHome(state, w)
 			local okA, msg = E.Nations.aid(w.nations, w, home, kind, targetNation, amount)
 			if okA then worldDirty = true end
 			return okA, msg
@@ -113,7 +146,7 @@ return function(D, S)
 		local ok, result = pcall(function()
 			local w = ensure(state)
 			if not w or not w.nations then return nil end
-			local home = D.Specialties and D.Specialties.NationPower and D.Specialties.NationPower[state.nationId] or nil
+			local home = nationHome(state, w)
 			if not home then return nil end
 			return E.Nations.tariffPolicy(w.nations, w, portId, home)
 		end)
@@ -350,6 +383,7 @@ return function(D, S)
 		local now = os.time()
 		if worldDirty and (force == true or now - lastWrite >= WRITE_SECONDS) then
 			local candidate = E.snapshot(w)
+			local sovereignty = committedSovereignty(w)
 			candidate.revision = worldRevision + 1
 			candidate.writer = worldOwner
 			local conflict = nil
@@ -370,6 +404,7 @@ return function(D, S)
 			if ok and type(saved) == "table" and saved.writer == worldOwner
 				and saved.revision == candidate.revision then
 				worldRevision = candidate.revision
+				confirmedSovereignty = sovereignty
 				worldDirty = false
 				pendingOps = {}
 				lastWrite, lastRead = now, now
@@ -378,6 +413,7 @@ return function(D, S)
 			if ok and conflict then
 				local latest = E.restoreWorld(conflict)
 				if latest then
+					confirmedSovereignty = committedSovereignty(latest)
 					-- [서버 간 경제] 다른 서버의 새 판본이 먼저 저장되어도
 					-- 이 서버에서 이미 경과한 경제 일수를 버리지 않고 최신 판본에서 재계산한다.
 					-- 최대 45일만 반영해 기존 CPU·저장 예산 상한을 보존한다.
@@ -410,14 +446,125 @@ return function(D, S)
 				local latest = E.restoreWorld(snapshot)
 				if not latest then return false end
 				world, worldRevision = latest, snapshot.revision
+				confirmedSovereignty = committedSovereignty(latest)
 			end
 		end
 		return true
 	end
 
+	local NS_PORT, NS_QUEST = "veracruz", "q_new_spain_independence"
+	local NS_SECOND = "campeche"
+	local function independenceResult(status, reason)
+		return { status = status, portId = NS_PORT, reasons = { reason } }
+	end
+	local function independenceAtPort(state)
+		return state.nationId == "new_spain" and state.portId == NS_PORT
+			and type(state.startYear) == "number" and type(state.day) == "number"
+			and D.PortEras.isOpen(NS_PORT, state.startYear + math.floor(state.day / 365))
+	end
+	local function independencePending()
+		return independenceResult("pending", "공유 세계의 확인을 기다리는 중입니다. 아직 독립이 기록되지 않았습니다.")
+	end
+
+	function X.newSpainIndependenceView(state)
+		if not independenceAtPort(state) then
+			return independenceResult("outside", "신스페인 출신으로 실제 베라크루스에 있어야 합니다.")
+		end
+		local w = ensure(state)
+		if not w or not worldStore then return independencePending() end
+		local v = E.Nations.newSpainIndependenceView(w)
+		if (v.status == "confirmed" or v.status == "already_independent") and (not confirmedSovereignty or (confirmedSovereignty.status ~= "confirmed" and confirmedSovereignty.status ~= "already_independent")) then
+			return independencePending() -- the local tick is not a saved political outcome
+		end
+		return v
+	end
+
+	function X.newSpainCharterView(state)
+		if state.nationId ~= "new_spain" or (state.portId ~= NS_PORT and state.portId ~= NS_SECOND)
+			or type(state.startYear) ~= "number" or type(state.day) ~= "number"
+			or state.startYear + math.floor(state.day / 365) < 1540 then
+			return independenceResult("outside", "두 도시의 열려 있는 실제 기록에서만 협상 자료를 모을 수 있습니다.")
+		end
+		local w = ensure(state)
+		if not w or not worldStore then return independencePending() end
+		return E.Nations.newSpainCharterView(w)
+	end
+
+	-- Server-only, from one Journal action. No portable client proof, direct
+	-- authority change, cash, cargo, or save migration is accepted here.
+	function X.confirmNewSpainIndependence(state, proof)
+		if not independenceAtPort(state) then return X.newSpainIndependenceView(state) end
+		if type(proof) ~= "table" or proof.questId ~= NS_QUEST or proof.portId ~= NS_PORT
+			or (proof.phase ~= "eligible_petition" and proof.phase ~= "charter_petition") or type(proof.userId) ~= "number" or proof.userId % 1 ~= 0
+			or proof.userId <= 0 or type(proof.campaignId) ~= "string" or not S.Quest
+			or type(S.Quest.newSpainIndependenceProof) ~= "function" then
+			return independenceResult("waiting", "저널의 확인된 선행 기록이 필요합니다.")
+		end
+		local charter = proof.phase == "charter_petition"
+		local cached = X.newSpainIndependenceView(state)
+		if cached.status == "confirmed" or cached.status == "already_independent" then return cached end
+		if charter then
+			local path = X.newSpainCharterView(state)
+			if path.status ~= "ready" then return path end
+		elseif cached.status ~= "eligible" then return cached end
+		local fresh = S.Quest.newSpainIndependenceProof(state, proof.userId, proof.phase)
+		if not fresh or fresh.questId ~= NS_QUEST or fresh.portId ~= NS_PORT or fresh.phase ~= proof.phase
+			or fresh.userId ~= proof.userId or fresh.campaignId ~= proof.campaignId then
+			return independenceResult("waiting", "저널의 확인된 선행 기록이 필요합니다.")
+		end
+		-- Do not discard ordinary trade/research writes to force this request.
+		-- The existing periodic world sync drains them; retries remain safe.
+		if worldDirty then return independencePending() end
+		local decision = independencePending()
+		local observed = nil
+		local ok, saved = pcall(function()
+			return worldStore:UpdateAsync(WORLD_KEY, function(current)
+				decision, observed = independencePending(), nil
+				if not independenceAtPort(state) or (S.State and S.State.campaignKey(state) ~= proof.campaignId) then return nil end
+				if type(current) ~= "table" or current.schema ~= E.WORLD_SCHEMA or type(current.revision) ~= "number"
+					or current.revision < worldRevision or current.revision % 1 ~= 0 or current.revision > 1e12
+					or type(current.nations) ~= "table" or current.nations.schema ~= E.Nations.SCHEMA
+					or type(current.nations.states) ~= "table" or type(current.nations.liege) ~= "table"
+					or type(current.nations.owner) ~= "table" or current.nations.day ~= current.day then return nil end
+				local latest = E.restoreWorld(current)
+				if not latest then return nil end
+				decision = E.Nations.newSpainIndependenceView(latest)
+				observed = current
+				if decision.status == "confirmed" or decision.status == "already_independent" then return nil end
+				if charter then
+					decision = E.Nations.newSpainCharterView(latest)
+					if decision.status ~= "ready" then return nil end
+				elseif decision.status ~= "eligible" then return nil end
+				decision = E.Nations.confirmNewSpainIndependence(latest, if charter then "charter" else "resistance")
+				if decision.status ~= "confirmed" then return nil end
+				local change = table.clone(current)
+				change.nations = E.Nations.snapshot(latest.nations)
+				change.revision = current.revision + 1
+				change.writer = worldOwner .. ":veracruz"
+				return change
+			end)
+		end)
+		if not ok then return independencePending() end
+		local authoritative = saved or observed
+		if type(authoritative) ~= "table" then return independencePending() end
+		local latest = E.restoreWorld(authoritative)
+		if not latest then return independencePending() end
+		-- Roblox may retry UpdateAsync; never use a mutation merely attempted in
+		-- a callback. The returned/read server revision must show the real polity.
+		local result = E.Nations.newSpainIndependenceView(latest)
+		if authoritative.revision < worldRevision then return X.newSpainIndependenceView(state) end
+		if not worldDirty then
+			world, worldRevision, lastRead = latest, authoritative.revision, os.time()
+			confirmedSovereignty = committedSovereignty(latest)
+		end
+		if decision.status == "confirmed" and result.status ~= "confirmed" then return independencePending() end
+		if charter and decision.status ~= "confirmed" and result.status ~= "already_independent" then return decision end
+		return result
+	end
+
 	function X.reset()
 		world, worldRevision, worldDirty = nil, 0, false
-		lastRead, lastWrite, pendingOps = 0, 0, {}
+		lastRead, lastWrite, pendingOps, confirmedSovereignty = 0, 0, {}, nil
 	end
 	return X
 end
