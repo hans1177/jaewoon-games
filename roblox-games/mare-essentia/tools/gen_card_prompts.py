@@ -20,7 +20,8 @@ HINT = {
 }
 STYLE = ("17세기 동판화 도판 느낌의 세피아 톤 그림, 가는 선 음영, 세로 7:10 (1400×2000픽셀), 32비트 RGBA PNG 실제 알파 투명 배경, 대상 하나의 전신 또는 전체 형태를 중앙에 배치하고 잘리지 않도록 여백 확보, 양피지·풍경·체크무늬 배경·글자·숫자·서명·워터마크·테두리 없음. "+
          "인물이 등장할 때 미남·미녀로 획일화하거나 미화하지 않는다. 나이·직업·생활환경에 맞는 얼굴형, 체형, 피부 결, 주름, 비대칭, 머리와 손, 자연스러운 표정과 자세를 사실적으로 묘사한다. 현대 모델 같은 외모·보정 피부·과장된 미형·문화권 고정관념을 피하고 인물마다 개성을 살린다. 기존 역사 고증·회화 화풍·실존 인물 얼굴 제한을 지키며 인물이 없는 소재에는 사람을 억지로 추가하지 않는다.")
+ZOO_STYLE = STYLE.replace("17세기 동판화 도판 느낌의 세피아 톤 그림, 가는 선 음영", "실사 수준의 자연색 동물 원화, 종 고유의 실제 색상·해부학·털·피부·깃털·비늘·눈·발톱·부리·뿔 질감과 자연스러운 입체 명암, 걷기·질주·도약·선회·유영·비행 등 종에 맞는 역동적인 자세, 세피아·갈색 단색 필터·동판화 금지")
 w = csv.writer(sys.stdout)
 w.writerow(["card_id", "name", "field", "prompt"])
 for cid, name, field, rarity, desc in rows:
-    w.writerow([cid, name, field, f"{name}. {desc} {HINT.get(field, '')}. {STYLE}"])
+    w.writerow([cid, name, field, f"{name}. {desc} {HINT.get(field, '')}. {ZOO_STYLE if field == 'Zoology' else STYLE}"])
