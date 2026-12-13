@@ -1,214 +1,565 @@
 {
- "sourceRevision": "adc220762780fee7f40236693a4760c194a9acc7",
+ "sourceRevision": "09a33281ae12bac62e67fe59ad05df41c06f9444",
  "log": [
   {
    "step": 1,
+   "capture": "c00_start",
+   "files": 1
+  },
+  {
+   "step": 2,
    "ctx": "Client",
-   "out": "NEWGAME ok=true\ntext"
+   "out": "QAAutoIntro on\ntext"
   },
   {
    "step": 3,
    "ctx": "Client",
-   "out": "DEV Deck\ntext"
+   "out": "INTRO_CENTER_QA_MONITOR_READY\ntext"
   },
   {
-   "step": 5,
-   "capture": "k0_deck",
-   "files": 1
+   "step": 4,
+   "ctx": "Client",
+   "out": "MARE_TITLE_READY:TitleBackdrop:프랑스\ntext"
   },
   {
    "step": 6,
    "ctx": "Client",
-   "out": "CHK deck view=1048x392 texts=146 issues=2 ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+   "out": "QA_TITLE_NATION_GRID_READY\ntext"
   },
   {
-   "step": 7,
-   "ctx": "Client",
-   "out": "DEV Practice\ntext"
+   "step": 8,
+   "capture": "t01",
+   "files": 1
   },
   {
    "step": 9,
-   "capture": "k1_practice",
-   "files": 1
-  },
-  {
-   "step": 10,
-   "ctx": "Client",
-   "out": "CHK practice view=1048x392 texts=146 issues=2 ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+   "click": "titleNationNext",
+   "at": "604,93",
+   "out": "604,93 CLICK=프랑스\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 604,
+      "y": 93
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
   },
   {
    "step": 11,
-   "ctx": "Client",
-   "out": "DEVRESULT Practice false Players.Anyanguy1980.PlayerScripts.Client.Game:31643: attempt to index nil with 'practice'\ntext"
-  },
-  {
-   "step": 12,
-   "ctx": "Client",
-   "out": "ERR Client count=3 ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\n  \"code\": \" ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\n  \"code\": \" ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\n  \"code\": \"\ntext"
+   "click": "title02",
+   "at": "191,121",
+   "out": "191,121 CLICK=상인 집안\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 191,
+      "y": 121
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
   },
   {
    "step": 13,
-   "ctx": "Server",
-   "out": "TAC_START ok=false\ntext"
-  },
-  {
-   "step": 14,
-   "ctx": "Client",
-   "out": "x\ntext"
-  },
-  {
-   "step": 16,
-   "ctx": "Client",
-   "out": "DEV Tactics\ntext"
-  },
-  {
-   "step": 18,
-   "capture": "k2_tactics_hand",
+   "capture": "t02",
    "files": 1
   },
   {
-   "step": 19,
-   "ctx": "Client",
-   "out": "CHK tactics view=1048x392 texts=146 issues=2 ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+   "step": 14,
+   "click": "titleOriginNext",
+   "at": "524,295",
+   "out": "524,295 CLICK=다음 · 출항 확인\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 524,
+      "y": 295
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 16,
+   "click": "title03",
+   "at": "524,295",
+   "out": "524,295 CLICK=출항하기\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 524,
+      "y": 295
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 18,
+   "capture": "intro_center_early",
+   "files": 1
   },
   {
    "step": 20,
-   "ctx": "Client",
-   "out": "HAND none\ntext"
+   "capture": "intro_center_next",
+   "files": 1
   },
   {
    "step": 22,
-   "ctx": "Client",
-   "out": "ERR Client count=112 ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\"errors\":[{\" ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textur ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textur ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\"errors\":[{\" ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textur ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\"errors\":[{\"\ntext"
+   "capture": "intro_center_late",
+   "files": 1
   },
   {
-   "step": 23,
-   "ctx": "Server",
-   "out": "ERR Server count=128 ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\"errors\":[{\" ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textur ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textur ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\"errors\":[{\" ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textur ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\"errors\":[{\"\ntext"
+   "step": 24,
+   "capture": "t03",
+   "files": 1
+  },
+  {
+   "step": 25,
+   "ctx": "Client",
+   "out": "INTRO_OK\ntext"
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "INTRO_CENTER_SIZE_UNIFIED_PASS stages=3 |길드 서기|대상 상인 카심|떠돌이 화가\ntext"
+  },
+  {
+   "step": 28,
+   "capture": "intro_done",
+   "files": 1
+  },
+  {
+   "step": 29,
+   "ctx": "Client",
+   "out": "INTRO_RUNTIME_STATE_PASS:INTRO_RUNTIME_STATE_PASS_NO_DECK_POPUP\ntext"
+  },
+  {
+   "step": 30,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 선장실 | 성장 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 선장실 | 동료 | 학자 | 연구\ntext"
+  },
+  {
+   "step": 31,
+   "ctx": "Client",
+   "out": "tab harbor\ntext"
+  },
+  {
+   "step": 33,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:harbor\ntext"
+  },
+  {
+   "step": 34,
+   "capture": "tab_harbor",
+   "files": 1
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 교역소 | 교역 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 교역 | 거래소 | 항구 정보 | 항구 시설 지도 · 시설 선택\ntext"
+  },
+  {
+   "step": 36,
+   "ctx": "Client",
+   "out": "tab trade\ntext"
+  },
+  {
+   "step": 38,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:trade\ntext"
+  },
+  {
+   "step": 39,
+   "ctx": "Client",
+   "out": "TRADE_MENU_CONTEXT_PRICE_UI_PASS\ntext"
+  },
+  {
+   "step": 40,
+   "capture": "tab_trade",
+   "files": 1
+  },
+  {
+   "step": 41,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 교역소 | 교역 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 교역 | 거래소 | 항구 정보 | 다음\ntext"
+  },
+  {
+   "step": 42,
+   "click": "qa_tab_trade_to_harbor",
+   "at": "105,187",
+   "out": "105,187 CLICK=FACILITY_TAB_trade_TO_harbor\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 187
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 45,
+   "capture": "qa_click_trade_to_harbor",
+   "files": 1
+  },
+  {
+   "step": 46,
+   "ctx": "Client",
+   "out": "tab route\ntext"
+  },
+  {
+   "step": 48,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:route\ntext"
+  },
+  {
+   "step": 49,
+   "capture": "tab_route",
+   "files": 1
+  },
+  {
+   "step": 50,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 항만청 | 항해 | 999997799 | 999,997,799 | 19/19 | ← 최근 메뉴 | 항해 | 외교 | 항로 | 해도\ntext"
+  },
+  {
+   "step": 51,
+   "click": "qa_tab_route_to_map",
+   "at": "590,95",
+   "out": "590,95 CLICK=FACILITY_TAB_route_TO_map\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 590,
+      "y": 95
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
   }
  ],
- "errors": [],
- "stepFailures": [],
+ "errors": [
+  "step44:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] 101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:6: QA_NAV_AFTER_TARGET_NOT_SELECTED | text",
+  "step53:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] :101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:29: ROUTE_FULLSCREEN_CHART_MISSING | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 44,
+   "type": "luau",
+   "context": "Client",
+   "signature": "QA_NAV_AFTER_TARGET_NOT_SELECTED",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:6: QA_NAV_AFTER_TARGET_NOT_SELECTED | text",
+   "nextScreenshot": "qa_click_trade_to_harbor",
+   "continuation": "INDEPENDENT_MENU_RESET"
+  },
+  {
+   "step": 53,
+   "type": "luau",
+   "context": "Client",
+   "signature": "ROUTE_FULLSCREEN_CHART_MISSING",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:29: ROUTE_FULLSCREEN_CHART_MISSING | text",
+   "nextScreenshot": "qa_click_route_to_map",
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
  "stepTimings": [
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35010
+   "elapsedMs": 28012
   },
   {
    "step": 1,
-   "type": "luau",
-   "elapsedMs": 3166
+   "type": "capture",
+   "elapsedMs": 3761
   },
   {
    "step": 2,
-   "type": "wait",
-   "elapsedMs": 4002
+   "type": "luau",
+   "elapsedMs": 319
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 617
+   "elapsedMs": 297
   },
   {
    "step": 4,
-   "type": "wait",
-   "elapsedMs": 3008
+   "type": "luau",
+   "elapsedMs": 300
   },
   {
    "step": 5,
-   "type": "capture",
-   "elapsedMs": 3034
+   "type": "wait",
+   "elapsedMs": 404
   },
   {
    "step": 6,
    "type": "luau",
-   "elapsedMs": 838
+   "elapsedMs": 214
   },
   {
    "step": 7,
-   "type": "luau",
-   "elapsedMs": 552
+   "type": "wait",
+   "elapsedMs": 2012
   },
   {
    "step": 8,
-   "type": "wait",
-   "elapsedMs": 9002
+   "type": "capture",
+   "elapsedMs": 1502
   },
   {
    "step": 9,
-   "type": "capture",
-   "elapsedMs": 1854
+   "type": "click_from_luau",
+   "elapsedMs": 1867
   },
   {
    "step": 10,
-   "type": "luau",
-   "elapsedMs": 749
+   "type": "wait",
+   "elapsedMs": 401
   },
   {
    "step": 11,
-   "type": "luau",
-   "elapsedMs": 1323
+   "type": "click_from_luau",
+   "elapsedMs": 2145
   },
   {
    "step": 12,
-   "type": "luau",
-   "elapsedMs": 574
+   "type": "wait",
+   "elapsedMs": 2007
   },
   {
    "step": 13,
-   "type": "luau",
-   "elapsedMs": 4494
+   "type": "capture",
+   "elapsedMs": 1012
   },
   {
    "step": 14,
-   "type": "luau",
-   "elapsedMs": 2568
+   "type": "click_from_luau",
+   "elapsedMs": 1752
   },
   {
    "step": 15,
    "type": "wait",
-   "elapsedMs": 3514
+   "elapsedMs": 413
   },
   {
    "step": 16,
-   "type": "luau",
-   "elapsedMs": 1231
+   "type": "click_from_luau",
+   "elapsedMs": 1371
   },
   {
    "step": 17,
    "type": "wait",
-   "elapsedMs": 3502
+   "elapsedMs": 1702
   },
   {
    "step": 18,
    "type": "capture",
-   "elapsedMs": 2269
+   "elapsedMs": 1397
   },
   {
    "step": 19,
-   "type": "luau",
-   "elapsedMs": 431
+   "type": "wait",
+   "elapsedMs": 1801
   },
   {
    "step": 20,
-   "type": "luau",
-   "elapsedMs": 1930
+   "type": "capture",
+   "elapsedMs": 3418
   },
   {
    "step": 21,
    "type": "wait",
-   "elapsedMs": 1511
+   "elapsedMs": 1807
   },
   {
    "step": 22,
-   "type": "luau",
-   "elapsedMs": 441
+   "type": "capture",
+   "elapsedMs": 5528
   },
   {
    "step": 23,
+   "type": "wait",
+   "elapsedMs": 3702
+  },
+  {
+   "step": 24,
+   "type": "capture",
+   "elapsedMs": 6032
+  },
+  {
+   "step": 25,
    "type": "luau",
-   "elapsedMs": 348
+   "elapsedMs": 4582
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 2270
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 2514
+  },
+  {
+   "step": 28,
+   "type": "capture",
+   "elapsedMs": 2838
+  },
+  {
+   "step": 29,
+   "type": "luau",
+   "elapsedMs": 3821
+  },
+  {
+   "step": 30,
+   "type": "luau",
+   "elapsedMs": 684
+  },
+  {
+   "step": 31,
+   "type": "luau",
+   "elapsedMs": 671
+  },
+  {
+   "step": 32,
+   "type": "wait",
+   "elapsedMs": 2504
+  },
+  {
+   "step": 33,
+   "type": "luau",
+   "elapsedMs": 203
+  },
+  {
+   "step": 34,
+   "type": "capture",
+   "elapsedMs": 3005
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 630
+  },
+  {
+   "step": 36,
+   "type": "luau",
+   "elapsedMs": 1112
+  },
+  {
+   "step": 37,
+   "type": "wait",
+   "elapsedMs": 2502
+  },
+  {
+   "step": 38,
+   "type": "luau",
+   "elapsedMs": 612
+  },
+  {
+   "step": 39,
+   "type": "luau",
+   "elapsedMs": 522
+  },
+  {
+   "step": 40,
+   "type": "capture",
+   "elapsedMs": 1599
+  },
+  {
+   "step": 41,
+   "type": "luau",
+   "elapsedMs": 536
+  },
+  {
+   "step": 42,
+   "type": "click_from_luau",
+   "elapsedMs": 1980
+  },
+  {
+   "step": 43,
+   "type": "wait",
+   "elapsedMs": 858
+  },
+  {
+   "step": 44,
+   "type": "luau",
+   "elapsedMs": 181
+  },
+  {
+   "step": 45,
+   "type": "capture",
+   "elapsedMs": 2088
+  },
+  {
+   "step": 46,
+   "type": "luau",
+   "elapsedMs": 515
+  },
+  {
+   "step": 47,
+   "type": "wait",
+   "elapsedMs": 2507
+  },
+  {
+   "step": 48,
+   "type": "luau",
+   "elapsedMs": 83
+  },
+  {
+   "step": 49,
+   "type": "capture",
+   "elapsedMs": 1958
+  },
+  {
+   "step": 50,
+   "type": "luau",
+   "elapsedMs": 488
+  },
+  {
+   "step": 51,
+   "type": "click_from_luau",
+   "elapsedMs": 2373
+  },
+  {
+   "step": 52,
+   "type": "wait",
+   "elapsedMs": 852
+  },
+  {
+   "step": 53,
+   "type": "luau",
+   "elapsedMs": 1462
   }
  ],
  "consoleCapture": {
@@ -218,184 +569,663 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 24,
-  "completedSteps": 24,
-  "plannedClicks": 0,
-  "successfulClicks": 0,
+  "plannedSteps": 1302,
+  "completedSteps": 54,
+  "plannedClicks": 14,
+  "successfulClicks": 6,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 3,
-  "capturedFrames": 3,
-  "abortedEarly": false
+  "plannedFrames": 184,
+  "capturedFrames": 12,
+  "abortedEarly": true
+ },
+ "visualSamples": [
+  {
+   "name": "c00_start",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 185899,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": false,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "t01",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 185899,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": false,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "t02",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 133891,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "상인 집안"
+  },
+  {
+   "name": "intro_center_early",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 166948,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": false,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "intro_center_next",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 139485,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "intro_center_late",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 111360,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "t03",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 122813,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 2.0319430828094482,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "intro_done",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 126655,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기"
+  },
+  {
+   "name": "tab_harbor",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 125071,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기"
+  },
+  {
+   "name": "tab_trade",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 125131,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기"
+  },
+  {
+   "name": "qa_click_trade_to_harbor",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 123819,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FACILITY_TAB_trade_TO_harbor"
+  },
+  {
+   "name": "tab_route",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 116504,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FACILITY_TAB_trade_TO_harbor"
+  }
+ ],
+ "abortDiagnostics": {
+  "step": 53,
+  "type": "luau",
+  "elapsedMs": 501,
+  "context": "Client",
+  "lastScreenshot": "tab_route",
+  "lastClick": "qa_tab_route_to_map",
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-4572",
-  "sourceRevision": "adc220762780fee7f40236693a4760c194a9acc7",
-  "startedAt": "2026-12-13T15:29:28.428Z",
-  "endedAt": "2026-12-13T15:30:55.125Z",
-  "durationSeconds": 86.9,
+  "recordingId": "studio-window-17672",
+  "sourceRevision": "09a33281ae12bac62e67fe59ad05df41c06f9444",
+  "startedAt": "2026-12-13T15:35:45.050Z",
+  "endedAt": "2026-12-13T15:37:44.917Z",
+  "durationSeconds": 119.75,
   "width": 1280,
   "height": 680,
   "codec": "h264",
   "frameRate": "20/1",
-  "bytes": 2179314,
-  "sha256": "007a568814f72a91fc7a6b426d9e8d4e2aa232c565d3e490ea9292cf7dcd98b3",
+  "bytes": 3140008,
+  "sha256": "bc2e3f74805040575ad973f23d522282acdab0491bb694becdb661ac0b29df7d",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.727
+    "seconds": 0.74
    },
    {
     "step": 1,
-    "type": "luau",
-    "name": "",
-    "seconds": 35.737
+    "type": "capture",
+    "name": "c00_start",
+    "seconds": 28.752
    },
    {
     "step": 2,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 38.903
+    "seconds": 32.513
    },
    {
     "step": 3,
     "type": "luau",
     "name": "",
-    "seconds": 42.905
+    "seconds": 32.832
    },
    {
     "step": 4,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 43.522
+    "seconds": 33.129
    },
    {
     "step": 5,
-    "type": "capture",
-    "name": "k0_deck",
-    "seconds": 46.53
+    "type": "wait",
+    "name": "",
+    "seconds": 33.429
    },
    {
     "step": 6,
     "type": "luau",
     "name": "",
-    "seconds": 49.564
+    "seconds": 33.833
    },
    {
     "step": 7,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 50.402
+    "seconds": 34.047
    },
    {
     "step": 8,
-    "type": "wait",
-    "name": "",
-    "seconds": 50.956
+    "type": "capture",
+    "name": "t01",
+    "seconds": 36.06
    },
    {
     "step": 9,
-    "type": "capture",
-    "name": "k1_practice",
-    "seconds": 59.958
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 37.562
    },
    {
     "step": 10,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 61.812
+    "seconds": 39.429
    },
    {
     "step": 11,
-    "type": "luau",
+    "type": "click_from_luau",
     "name": "",
-    "seconds": 62.561
+    "seconds": 39.83
    },
    {
     "step": 12,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 63.884
+    "seconds": 41.975
    },
    {
     "step": 13,
-    "type": "luau",
-    "name": "",
-    "seconds": 64.458
+    "type": "capture",
+    "name": "t02",
+    "seconds": 43.982
    },
    {
     "step": 14,
-    "type": "luau",
+    "type": "click_from_luau",
     "name": "",
-    "seconds": 68.952
+    "seconds": 44.994
    },
    {
     "step": 15,
     "type": "wait",
     "name": "",
-    "seconds": 71.52
+    "seconds": 46.746
    },
    {
     "step": 16,
-    "type": "luau",
+    "type": "click_from_luau",
     "name": "",
-    "seconds": 75.034
+    "seconds": 47.159
    },
    {
     "step": 17,
     "type": "wait",
     "name": "",
-    "seconds": 76.265
+    "seconds": 48.53
    },
    {
     "step": 18,
     "type": "capture",
-    "name": "k2_tactics_hand",
-    "seconds": 79.767
+    "name": "intro_center_early",
+    "seconds": 50.232
    },
    {
     "step": 19,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 82.036
+    "seconds": 51.629
    },
    {
     "step": 20,
-    "type": "luau",
-    "name": "",
-    "seconds": 82.467
+    "type": "capture",
+    "name": "intro_center_next",
+    "seconds": 53.43
    },
    {
     "step": 21,
     "type": "wait",
     "name": "",
-    "seconds": 84.397
+    "seconds": 56.848
    },
    {
     "step": 22,
-    "type": "luau",
-    "name": "",
-    "seconds": 85.908
+    "type": "capture",
+    "name": "intro_center_late",
+    "seconds": 58.655
    },
    {
     "step": 23,
+    "type": "wait",
+    "name": "",
+    "seconds": 64.183
+   },
+   {
+    "step": 24,
+    "type": "capture",
+    "name": "t03",
+    "seconds": 67.885
+   },
+   {
+    "step": 25,
     "type": "luau",
     "name": "",
-    "seconds": 86.349
+    "seconds": 73.917
+   },
+   {
+    "step": 26,
+    "type": "luau",
+    "name": "",
+    "seconds": 78.499
+   },
+   {
+    "step": 27,
+    "type": "wait",
+    "name": "",
+    "seconds": 80.769
+   },
+   {
+    "step": 28,
+    "type": "capture",
+    "name": "intro_done",
+    "seconds": 83.283
+   },
+   {
+    "step": 29,
+    "type": "luau",
+    "name": "",
+    "seconds": 86.121
+   },
+   {
+    "step": 30,
+    "type": "luau",
+    "name": "",
+    "seconds": 89.942
+   },
+   {
+    "step": 31,
+    "type": "luau",
+    "name": "",
+    "seconds": 90.626
+   },
+   {
+    "step": 32,
+    "type": "wait",
+    "name": "",
+    "seconds": 91.297
+   },
+   {
+    "step": 33,
+    "type": "luau",
+    "name": "",
+    "seconds": 93.801
+   },
+   {
+    "step": 34,
+    "type": "capture",
+    "name": "tab_harbor",
+    "seconds": 94.004
+   },
+   {
+    "step": 35,
+    "type": "luau",
+    "name": "",
+    "seconds": 97.009
+   },
+   {
+    "step": 36,
+    "type": "luau",
+    "name": "",
+    "seconds": 97.639
+   },
+   {
+    "step": 37,
+    "type": "wait",
+    "name": "",
+    "seconds": 98.751
+   },
+   {
+    "step": 38,
+    "type": "luau",
+    "name": "",
+    "seconds": 101.253
+   },
+   {
+    "step": 39,
+    "type": "luau",
+    "name": "",
+    "seconds": 101.865
+   },
+   {
+    "step": 40,
+    "type": "capture",
+    "name": "tab_trade",
+    "seconds": 102.387
+   },
+   {
+    "step": 41,
+    "type": "luau",
+    "name": "",
+    "seconds": 103.986
+   },
+   {
+    "step": 42,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 104.522
+   },
+   {
+    "step": 43,
+    "type": "wait",
+    "name": "",
+    "seconds": 106.502
+   },
+   {
+    "step": 44,
+    "type": "luau",
+    "name": "",
+    "seconds": 107.36
+   },
+   {
+    "step": 45,
+    "type": "capture",
+    "name": "qa_click_trade_to_harbor",
+    "seconds": 107.541
+   },
+   {
+    "step": 46,
+    "type": "luau",
+    "name": "",
+    "seconds": 109.629
+   },
+   {
+    "step": 47,
+    "type": "wait",
+    "name": "",
+    "seconds": 110.144
+   },
+   {
+    "step": 48,
+    "type": "luau",
+    "name": "",
+    "seconds": 112.651
+   },
+   {
+    "step": 49,
+    "type": "capture",
+    "name": "tab_route",
+    "seconds": 112.734
+   },
+   {
+    "step": 50,
+    "type": "luau",
+    "name": "",
+    "seconds": 114.692
+   },
+   {
+    "step": 51,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 115.18
+   },
+   {
+    "step": 52,
+    "type": "wait",
+    "name": "",
+    "seconds": 117.553
+   },
+   {
+    "step": 53,
+    "type": "luau",
+    "name": "",
+    "seconds": 118.405
    }
   ],
   "backend": "studio-window-only",
   "semanticReviewPassed": false
  },
- "assetDemandObservations": [],
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_dock_shed",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_2",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_plaza_center",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_stall_silk",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_street_lamp",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_workshop_silk",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=istanbul level=3 unique=138 sceneryExpected=10 sceneryFailed=0 missingLandmark=istanbul_landmark_base"
+ ],
+ "visualEvidence": {
+  "framesChecked": 12,
+  "framesWithInvalidSize": 0,
+  "voyageSceneObserved": false,
+  "departureObserved": false,
+  "voyageDiagnostics": [],
+  "graphicalQuality": "REVIEW_CAPTURED_FRAMES"
+ },
  "compositeErrors": {
-  "groups": [],
-  "failedSteps": 0,
-  "continuedFailures": 0,
-  "remainingSteps": 0,
+  "groups": [
+   {
+    "signature": "QA_NAV_AFTER_TARGET_NOT_SELECTED",
+    "count": 1,
+    "steps": [
+     44
+    ],
+    "screenshots": [
+     "qa_click_trade_to_harbor"
+    ],
+    "screenshotFiles": [],
+    "recoveries": []
+   },
+   {
+    "signature": "ROUTE_FULLSCREEN_CHART_MISSING",
+    "count": 1,
+    "steps": [
+     53
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 2,
+  "continuedFailures": 1,
+  "remainingSteps": 1248,
   "consoleErrors": [],
   "otherErrors": []
  }
