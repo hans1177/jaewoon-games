@@ -3899,11 +3899,18 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   assert.deepEqual(steps.filter(step=>step.timeoutMs!==undefined).map(step=>step.timeoutMs).sort((a,b)=>a-b),[65000,85000,85000,90000]);
   // 실제 화면 입력의 추가·누락·순서 변경을 모두 검증한다.
   assert.deepEqual(steps.filter(step=>step.type==='click_from_luau').map(step=>step.label),[
-    'title01','titleNationNext','title02','titleOriginNext','title03',
+    'titleNationNext','title02','titleOriginNext','title03','qa_close_intro_reward',
     'qa_tab_trade_to_harbor','qa_tab_route_to_map','qa_close_full_sailing_chart',
     'qa_tab_status_to_tech','qa_tab_status_to_crew','yard_compare_tab','yard_book_close',
     'card_practice_menu_open','card_practice_exit','field_entry'
   ]);
+  const closeIntroReward=steps.findIndex(step=>step.label==='qa_close_intro_reward');
+  assert.equal(closeIntroReward,steps.findIndex(step=>step.code?.includes('INTRO_RUNTIME_STATE_PASS'))+1);
+  assert.equal(steps[closeIntroReward].optional,true);
+  assert.match(steps[closeIntroReward].code,/QuestRewardConfirm/);
+  assert.match(steps[closeIntroReward].code,/GetGuiObjectsAtPosition\(x,y\)/);
+  assert.doesNotMatch(steps[closeIntroReward].code,/Destroy|QuestClaim|InvokeServer|SetAttribute/);
+  assert.match(steps[closeIntroReward+1].code,/INTRO_REWARD_CONFIRM_DID_NOT_CLOSE[\s\S]*DevCall","Tab_harbor/);
   assert.equal(steps.filter(step=>step.type==='capture').length,184);
   // [장면 생명주기] 카드판 스킵은 실제 입력으로 종료하고 전투 잠금이 해제된 뒤 항해/지상맵을 실행한다.
   const cardExitIndex=steps.findIndex(step=>step.label==='card_practice_exit');
