@@ -545642,11 +545642,146 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_d40c35f0ac5ffd531489e7e9",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18938",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "ed825dc4125c67b7eb47f0881f8a6a783f101e8e",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18938,
+        "baseBranch": "main",
+        "headBranch": "mare/natural-harbor-openings-side-stories-20261213",
+        "baseSha": "ed825dc4125c67b7eb47f0881f8a6a783f101e8e",
+        "headSha": "986d68c00cb5e48d93c029251fda822f92cfe0ec",
+        "mergeCommitSha": "e0aa02e2825d4c381130c98b37c6036645eaaccf",
+        "mergedAt": "2026-12-13T07:21:42Z",
+        "authorLogin": "hans1177",
+        "titleHash": "132f0485a9737fbe3a8942ac1f5558f17d06f17db6528450734b910e08334efc",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/natural-harbor-openings-side-stories-20261213",
+        "candidateSha": "986d68c00cb5e48d93c029251fda822f92cfe0ec"
+      },
+      "changeStats": {
+        "changedFileCount": 12,
+        "codingRelevantFileCount": 9,
+        "addedLineCount": 1196,
+        "deletedLineCount": 85,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/KNOWLEDGE_REGIONAL_GRADE_LEDGER.md",
+          "roblox-games/mare-essentia/docs/KNOWLEDGE_TAXONOMY.md",
+          "roblox-games/mare-essentia/docs/knowledge_card_regional_provenance.tsv",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisition.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisitionWindow.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/HarborStoryLeads.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Narrative.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PrologueQuests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/QuestStories.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Quests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisition.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisitionWindow.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/HarborStoryLeads.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Narrative.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PrologueQuests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/QuestStories.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Quests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18938",
+        "merge-commit:e0aa02e2825d4c381130c98b37c6036645eaaccf",
+        "base-main:ed825dc4125c67b7eb47f0881f8a6a783f101e8e"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4027
+    "total": 4028
   }
 }
