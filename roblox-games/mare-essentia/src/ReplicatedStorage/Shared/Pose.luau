@@ -1622,8 +1622,9 @@ local RESIDENT_BACK_HAIR_YAW = {
 }
 
 local function residentOuterLayer(assetName)
-	-- 공용·문화권·성별 재단은 모두 한 상의 슬롯이다. 경비복/기본 전신복은 별도 유지한다.
-	for _, category in { "vest", "coat" } do
+	-- 공용·문화권·성별 재단의 겉조끼·외투·경비복은 한 상의 슬롯이다.
+	-- 기본 전신복과 실제 어깨 갑옷은 별도 유지한다.
+	for _, category in { "vest", "coat", "guard" } do
 		if assetName == "outfit_" .. category
 			or string.match(assetName, "^outfit_[%w]+_" .. category .. "$")
 			or string.match(assetName, "^outfit_[%w]+_" .. category .. "_male$")
@@ -2054,6 +2055,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		if detailLimit == 3 then
 			if string.find(profile, "citizen_guard_", 1, true) == 1 then
 				mobileEssentials = { outfit_guard = true, outfit_boot = true, outfit_cuff = true }
+			elseif string.find(profile, "citizen_worker_", 1, true) == 1 then
+				-- 원거리에서도 작업복의 앞치마를 우선 보존한다. 지역 상의는 아래 기존 경로에서 추가 허용한다.
+				mobileEssentials = { outfit_apron = true, outfit_belt = true, outfit_cuff = true }
 			elseif string.find(profile, "citizen_official_", 1, true) == 1 then
 				mobileEssentials = { outfit_coat = true, outfit_cuff = true, outfit_belt = true }
 			elseif string.find(profile, "citizen_sailor_", 1, true) == 1 then
@@ -3434,6 +3438,25 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			for _, worn in model:GetChildren() do
 				local key = string.match(worn.Name, "^R15Asset_(outfit_[%w_]+)_UpperTorso$")
 				if (worn:IsA("Model") or worn:IsA("Accessory")) and worn.Name ~= wanted and key and residentOuterLayer(key) then
+					worn:Destroy()
+					merged += 1
+				end
+			end
+		end
+	end
+	-- [직업 표시 복식] 앞치마·허리천의 지역 원본과 공용 원본은 같은 종류끼리만 교체한다.
+	-- 허리띠·상의·도구는 별도 부위로 유지하고 새 실물이 보이지 않으면 기존 것을 보존한다.
+	if citizenResident then
+		for _, spec in specs do
+			local category = cultureSlots[spec[1]] or spec[1]
+			if spec[2] ~= "LowerTorso" or (category ~= "outfit_apron" and category ~= "outfit_sash") then continue end
+			local wantedSlot = "R15Asset_" .. spec[1] .. "_LowerTorso"
+			if not residentWearableReady(model:FindFirstChild(wantedSlot)) then continue end
+			local suffix = if category == "outfit_apron" then "apron" else "sash"
+			for _, worn in model:GetChildren() do
+				if worn.Name == wantedSlot or not (worn:IsA("Model") or worn:IsA("Accessory")) then continue end
+				local key = worn.Name:match("^R15Asset_(outfit_[%w_]+)_LowerTorso$")
+				if key and (key == category or key:match("^outfit_[%w]+_" .. suffix .. "$")) then
 					worn:Destroy()
 					merged += 1
 				end
