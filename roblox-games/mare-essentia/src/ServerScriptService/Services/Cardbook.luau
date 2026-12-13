@@ -155,10 +155,32 @@ return function(D, S)
 
 	local function openEarned(book, source, rng)
 		local r = CB.routineState(book)
-		if (source == "practice" and r.practiceChests > 0) or (source == "duel" and r.duelCredits > 0) then
+		if source == "duel" and r.duelCredits > 0 then
 			return CB.routineOffer(book, source, rng)
 		end
-		return nil
+		if source ~= "practice" or r.practiceChests <= 0 then return nil end
+		if r.practice then return r.practice end
+		local chest = D.Quests.BattleChest
+		if not chest or not D.BoardingCards.collectionRarity then return nil end
+		local pool, neutral = chest.pool(D, book.faction)
+		local reserved, grades, lowNeutral = {}, {}, false
+		for _, other in { "tavern", "duel" } do
+			local pending = r[other]
+			for _, id in pending and pending.ids or {} do reserved[id] = (reserved[id] or 0) + 1 end
+		end
+		for id, grade in pool do
+			if CB.practiceRewardEligible(book, id, reserved[id]) then
+				grades[grade] = (grades[grade] or 0) + 1
+				if grade == 1 and neutral[id] then lowNeutral = true end
+			else pool[id] = nil end
+		end
+		-- 등급에 따라 열기 성공 여부가 달라져 재시도로 확률을 바꾸지 않게 난수보다 먼저 검사한다.
+		if (grades[1] or 0) < 3 or not grades[2] or not grades[3] or not lowNeutral then return nil end
+		local ids = chest.draw(pool, 1, rng, neutral)
+		if not ids then return nil end
+		r.sequence += 1
+		r.practice = { token = r.sequence, ids = ids, faction = book.faction, battleBox = true }
+		return r.practice
 	end
 
 	function handlers.CardRoutineOffer(state, p, ctx)
@@ -178,7 +200,9 @@ return function(D, S)
 		local offer = r[source]
 		if not offer or offer.token ~= p.token or offer.faction ~= book.faction
 			or not table.find(offer.ids, p.id) then return false, "이미 처리되었거나 다른 카드 선택이에요" end
-		if not CB.routineEligible(book, p.id) then return false, "이 카드의 보유 한도에 도달했어요. 다른 후보를 골라 주세요" end
+		local permitted = if source == "practice" and offer.battleBox then CB.practiceRewardEligible(book, p.id)
+			else CB.routineEligible(book, p.id)
+		if not permitted then return false, "이 카드의 보유 한도에 도달했어요. 다른 후보를 골라 주세요" end
 		if not CB.grant(book, p.id, 1) then return false, "이 카드는 받을 수 없어요" end
 		book.lastGranted, r[source] = p.id, nil
 		if source == "practice" then
@@ -187,7 +211,7 @@ return function(D, S)
 			r.duelCredits = math.max(0, r.duelCredits - 1)
 			openEarned(book, "duel", rngOf(ctx))
 		end
-		return true, "기본 카드 획득: " .. CB.def(p.id).name
+		return true, (if source == "practice" and offer.battleBox then "배틀카드 획득: " else "기본 카드 획득: ") .. CB.def(p.id).name
 	end
 
 	-- 연습 덱은 기존 대여 덱. UTC 날짜별 첫 서버 확인 승리는 봉인된 상자만 지급한다.

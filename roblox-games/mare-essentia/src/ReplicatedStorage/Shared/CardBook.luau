@@ -103,6 +103,20 @@ function CB.routineEligible(book: any, id: string): boolean
 	return routineCard(id, book.faction) and (book.owned[id] or 0) < routineCap(id)
 end
 
+-- 일일 상자는 등급이 확정된 현재 지역·중립 배틀카드만 허용한다. 옛 연습전 선택권과 구분한다.
+local function practiceRewardCard(id: string, factionId: string?): boolean
+	local d, fac = def(id), BC.Factions[factionId or ""]
+	if not d or d.knowledge or d.journey or not fac or factionId == "lost" or not BC.collectionRarity then return false end
+	if not BC.isNeutralCard(id) and not table.find(fac.roster, id) then return false end
+	local grade = BC.collectionRarity(id)
+	return grade == "Common" or grade == "Uncommon" or grade == "Rare"
+end
+function CB.practiceRewardEligible(book: any, id: string, reserved: number?): boolean
+	if not practiceRewardCard(id, book.faction) then return false end
+	local cap = if def(id).maxCopies == 1 then 1 else 9
+	return (book.owned[id] or 0) + (reserved or 0) < cap
+end
+
 function CB.routineState(book: any): any
 	if not book.routine then
 		book.routine = { sequence = 0, tavernOrder = 0, duelOrder = 0, duelCredits = 0, rounds = 0, issued = 0, practiceChests = 0 }
@@ -118,7 +132,7 @@ function CB.routineDaily(book: any, day: number): (number, number)
 end
 
 function CB.routineOffer(book: any, source: string, rng: () -> number): any?
-	if not ROUTINE[source] then return nil end
+	if source == "practice" or not ROUTINE[source] then return nil end
 	local r = CB.routineState(book)
 	if r[source] then return r[source] end
 	local fresh, owned, reserved = {}, {}, {}
@@ -130,8 +144,7 @@ function CB.routineOffer(book: any, source: string, rng: () -> number): any?
 		end
 	end
 	for id in BC.Units do
-		if (source ~= "practice" or not BC.Units[id].knowledge)
-			and CB.routineEligible(book, id) and (book.owned[id] or 0) + (reserved[id] or 0) < routineCap(id) then
+		if CB.routineEligible(book, id) and (book.owned[id] or 0) + (reserved[id] or 0) < routineCap(id) then
 			table.insert(if (book.owned[id] or 0) == 0 then fresh else owned, id)
 		end
 	end
@@ -144,7 +157,7 @@ function CB.routineOffer(book: any, source: string, rng: () -> number): any?
 		local at = math.clamp(math.floor(rng() * #pool) + 1, 1, #pool)
 		table.insert(ids, table.remove(pool, at))
 	end
-	if #ids == 0 or (source == "practice" and #ids ~= 3) then return nil end
+	if #ids == 0 then return nil end
 	r.sequence += 1
 	r[source] = { token = r.sequence, ids = ids, faction = book.faction }
 	return r[source]
@@ -499,16 +512,20 @@ function CB.sanitize(saved: any, factionId: string?): any
 			local offer = old[source]
 			if type(offer) == "table" and type(offer.ids) == "table" and offer.faction == factionId then
 				local token, ids, seen = integer(offer.token, 1000000000), {}, {}
+				local battleBox = source == "practice" and offer.battleBox == true
 				for _, id in offer.ids do
 					if #ids >= 3 then break end
-					if type(id) == "string" and not seen[id] and routineCard(id, factionId) then
+					if type(id) == "string" and not seen[id]
+						and ((battleBox and practiceRewardCard(id, factionId)) or (not battleBox and routineCard(id, factionId))) then
 						seen[id] = true
 						table.insert(ids, id)
 					end
 				end
-				if token > 0 and #ids > 0 and (source ~= "tavern" or integer(offer.order, 1000000000) == r.tavernOrder) then
+				if token > 0 and #ids > 0 and (not battleBox or #ids == 3)
+					and (source ~= "tavern" or integer(offer.order, 1000000000) == r.tavernOrder) then
 					r.sequence = math.max(r.sequence, token)
-					r[source] = { token = token, ids = ids, faction = factionId, order = if source == "tavern" then r.tavernOrder else nil }
+					r[source] = { token = token, ids = ids, faction = factionId, battleBox = battleBox or nil,
+						order = if source == "tavern" then r.tavernOrder else nil }
 				end
 			end
 		end

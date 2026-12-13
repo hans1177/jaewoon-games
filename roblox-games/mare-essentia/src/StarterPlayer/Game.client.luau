@@ -4833,7 +4833,7 @@ do
 				tab.Position, tab.TextScaled = UDim2.fromScale(0.045 + (index - 1) * strip, 0.253), true
 			end
 			local info = if source == "legacy" then (if offer then "이미 얻은 전리품이에요. 후보에서 한 장을 골라 주세요" else "미수령 전리품이 없어요")
-				elseif offer then string.format("기본 카드 %d장 중 한 장만 선택 · 나머지는 받지 않아요", #offer.ids)
+				elseif offer then string.format("%s %d장 중 한 장 선택", if source == "practice" then "배틀카드" else "기본 카드", #offer.ids)
 				elseif source == "duel" then string.format("미수령 대결 보상 %d회 · 신규 보상 보류", ledger.duelCredits or 0)
 				elseif source == "practice" then (if ledger.practiceCredit then string.format("보유 %d개 · 무작위 후보 3장 중 1장 선택", ledger.practiceChests or 1)
 					elseif ledger.practiceEarnedToday then "오늘 상자는 이미 받았어요" else "오늘 연습전 첫 승리 시 상자 1개")

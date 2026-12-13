@@ -327,10 +327,13 @@ do
 	local opened = Registry.handlers.CardRoutineOffer(rejoined, { source = "practice" }, ctx)
 	local offer = ledger.practice
 	local battleOnly = opened and offer and #offer.ids == 3 and next(persisted.owned) == nil
+	local neutralLow = false
 	for _, id in (offer and offer.ids) or {} do
 		battleOnly = battleOnly and CB.def(id) and not CB.def(id).knowledge
+		local grade = B.collectionRarity(id)
+		neutralLow = neutralLow or (B.isNeutralCard(id) and (grade == "Common" or grade == "Uncommon"))
 	end
-	check("연습전: 배틀 카드 후보만 세 장", battleOnly == true)
+	check("연습전: 배틀 카드 후보만 세 장, 일반 상자는 낮은 중립 포함", battleOnly == true and neutralLow)
 	if not offer then error("연습전 상자를 열 수 없음") end
 	local reloadedOpen = S.State.sanitize(S.State.serialize(rejoined))
 	local openedLedger = CB.routineState(S.Cardbook.get(reloadedOpen))
