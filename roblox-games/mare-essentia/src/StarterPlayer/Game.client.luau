@@ -3379,6 +3379,13 @@ do
 				end
 			end
 		end
+		if view.myFirstResearch and #view.myFirstResearch > 0 then
+			head("최초 연구 기록")
+			for _, research in view.myFirstResearch do
+				local result = if research.status == "paid" then string.format("최초 등록 · 연구 후원금 +%d코인", research.coins) else "최초 여부와 후원금을 확인 중이에요."
+				goal(research.name, string.format("%d년 · %s\n%s", research.year, research.port, result))
+			end
+		end
 		local featured = H.nextStep and H.nextStep()
 		if featured then
 			local grid = Instance.new("Frame")
@@ -11881,6 +11888,44 @@ function RENDERERS.market()
 
 	-- [교역 재미] 상회 등급·축제 예고·라이벌 상단·희귀 화물·신상품 열풍
 	if page == "news" then
+		if view.firstTechnologySupply and #view.firstTechnologySupply > 0 then
+			add(function() return mkHeader(content, "도시의 한시 조달") end)
+			for _, offer in ipairs(view.firstTechnologySupply) do
+				add(function()
+					local good = PortData.Goods[offer.goodId]
+					local label = good and good.name or offer.goodId
+					local details = if offer.amount > 0 then string.format("%d개 · %d코인 · %d일 남음", offer.amount, offer.paid, offer.left)
+						else string.format("%d개 필요 · %d일 남음 · 화물이 없어요", offer.quantity, offer.left)
+					local buttons = if offer.amount > 0 then {{
+						text = "납품", color = COLORS.gold, onClick = function()
+							H.firstSupplyRequests = H.firstSupplyRequests or {}
+							local old = H.firstSupplyRequests[offer.id]
+							if not old then
+								old = { id = game:GetService("HttpService"):GenerateGUID(false), amount = offer.amount }
+								H.firstSupplyRequests[offer.id] = old
+							end
+							local result = call("Sell", { firstSupplyId = offer.id, firstSupplyRequestId = old.id,
+								goodId = offer.goodId, amount = old.amount })
+							if result and (result.ok or result.supplyTerminal == true) then H.firstSupplyRequests[offer.id] = nil end
+						end,
+					}} else {}
+					return mkRow(content, label .. " · 도시 조달", details, buttons, 68)
+				end)
+			end
+		end
+		if view.worldFirstTechnology and #view.worldFirstTechnology > 0 then
+			add(function() return mkHeader(content, "세계 첫 연구와 실용화") end)
+			for _, record in ipairs(view.worldFirstTechnology) do
+				add(function()
+					local city = PortData.Ports[record.portId]
+					local nation = record.nationId and PortData.Nations[record.nationId]
+					local badge = if record.kind == "discovery" then "세계 첫 연구" else "세계 첫 실용화"
+					local place = city and city.name or record.portId
+					local detail = if nation then place .. " · " .. nation.name else place
+					return mkRow(content, record.name .. " · " .. badge, detail, {}, 62)
+				end)
+			end
+		end
 	add(function()
 		return mkRow(content, "현지 교역 시세", "특산·수요·재고·실제 매입가와 판매가는 교역소에서 확인해요.", {
 			{ text = "교역소", color = COLORS.gold, onClick = function() openTab("trade") end },

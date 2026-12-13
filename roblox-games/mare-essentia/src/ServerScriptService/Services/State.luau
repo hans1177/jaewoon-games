@@ -295,6 +295,10 @@ return function(D)
 		s.day = math.floor(num(saved.day, 0, 0, 1e6))
 		s.campaignId = State.campaignKey(saved)
 		s.royalGrant = State.royalClaimRecord(saved)
+		if saved.municipalSale ~= nil and D.FirstSupplyTransfer then
+			s.municipalSale = D.FirstSupplyTransfer.restore(saved.municipalSale, D.Ports)
+			s._firstSupplyInvalid = s.municipalSale == nil or nil -- 알 수 없는 예약은 저장하거나 환불하지 않는다.
+		end
 		if type(saved.portId) == "string" and D.Ports.Ports[saved.portId] then
 			s.portId = saved.portId
 		end
@@ -361,6 +365,10 @@ return function(D)
 					}
 				end
 			end
+		end
+		-- 최초 연구는 확정 지급과 미결 증거를 각각 보존한다. 이전 세이브에는 만들지 않는다.
+		if D.FirstTechnologyResearch then
+			(s :: any).researchFirst = D.FirstTechnologyResearch.read({ researchFirst = saved.researchFirst, discovered = s.discovered, cardOrigins = s.cardOrigins })
 		end
 		-- [백과 읽기 퀴즈] 보상 받은 카드 id. 기본 상태 타입을 키우지 않으려고 any 로 다룬다.
 		local quizDone: { [string]: boolean } = {}
@@ -1213,6 +1221,8 @@ return function(D)
 			coins = state.coins,
 			campaignId = state.campaignId,
 			royalGrant = state.royalGrant,
+			municipalSale = state.municipalSale,
+			researchFirst = if D.FirstTechnologyResearch then D.FirstTechnologyResearch.read(state) else nil,
 			fame = state.fame,
 			day = state.day,
 			startYear = state.startYear,

@@ -1029,5 +1029,8 @@ do
 		and tick.worldExpo and Eco.worldExpoView(tick, "lisbon").hostId == "lisbon")
 end
 
+require("./world_first_technology_runtime")(Eco :: any, check)
+check("도시 첫 채택 전용 조달 검수", require("./first_adoption_supply.test") > 0)
+
 print(string.format("economy: %d passed, %d failed", passed, failed))
 if failed > 0 then error("economy tests failed") end

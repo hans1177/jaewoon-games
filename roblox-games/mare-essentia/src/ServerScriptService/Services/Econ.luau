@@ -4,8 +4,11 @@
 -- 세계는 서버에 하나다. 플레이어의 날짜(state.day)를 따라 한 번에 MAX_CATCHUP 일까지만 따라잡는다(끊김 방지).
 -- [세계 공유] 플레이어 저장과 별도인 세계 스냅샷을 선택적으로 연결한다. 통신 실패 시 저장 성공을 가장하지 않는다.
 
+local WorldFirst = require(script.Parent.WorldFirstTechnology)
+
 return function(D, S)
 	local E = D.Economy
+	local Supply = E and E.FirstAdoptionSupply
 	local X = { handlers = {} }
 	local MAX_CATCHUP = 45
 	-- [실시간 문명시계] 현실 30분당 게임 경제 1일. 기존 플레이어 날짜는 변경하지 않는다.
@@ -18,6 +21,14 @@ return function(D, S)
 	local lastRead, lastWrite = 0, 0
 	local WORLD_KEY, PULL_SECONDS, WRITE_SECONDS = "world", 120, 300
 	local pendingOps = {}
+	local firstAdoptions: any = nil
+	local firstDiscoveries: any = nil
+	local lastFirstRead = -math.huge
+
+	local function knownAdoptions(raw: any)
+		if not (D.Ports and E.CIVIL_TECH_BY_ID) then return nil end
+		return WorldFirst.commitAdoptions(raw, raw, {}, E.CIVIL_TECH_BY_ID, D.Ports.Ports, Supply)
+	end
 
 	-- [영구 세계] Store 인스턴스는 서버 진입점에서 전달하며, 플레이어 DataStore와 절대 섞지 않는다.
 	function X.bindStore(store, owner)
@@ -39,6 +50,7 @@ return function(D, S)
 					world = E.restoreWorld(snapshot)
 					if not world then return nil end
 					worldRevision = snapshot.revision or 0
+					firstAdoptions = knownAdoptions(snapshot)
 				end
 				lastRead = os.time()
 			end
@@ -47,6 +59,151 @@ return function(D, S)
 			end
 		end
 		return world
+	end
+
+	-- This is called only after Core commits a fresh, canonical research receipt to
+	-- the authenticated player's own key. It never writes player currency.
+	function X.worldFirstDiscovery(state: any, studyId: string, techId: string, userId: number, campaignId: string): string
+		local routes = D.FirstTechnologyResearch
+		local definition = routes and routes.ByStudy[studyId]
+		if not definition or definition.techId ~= techId or not (E and E.CIVIL_TECH_BY_ID[techId])
+			or not (D.Ports and D.Ports.Nations[state.nationId]) or state.campaignId ~= campaignId then
+			return "ineligible"
+		end
+		local pendingId, proof = routes.pending(state, techId)
+		if pendingId ~= techId or not proof or proof.studyId ~= studyId or proof.portId ~= definition.portId then
+			return "ineligible"
+		end
+		local w = ensure(state)
+		if not w or not worldStore then return "pending" end
+		local previous = firstDiscoveries and firstDiscoveries.rows[techId]
+		if previous then return WorldFirst.status(previous, userId, campaignId) end
+		local attempt = {
+			studyId = studyId, techId = techId, portId = proof.portId, nationId = state.nationId,
+			day = w.day, userId = userId, campaignId = campaignId,
+		}
+		local ok, saved = pcall(function()
+			return worldStore:UpdateAsync(WorldFirst.DISCOVERY_KEY, function(raw)
+				return WorldFirst.discover(raw, attempt, routes.ByStudy, D.Ports.Nations)
+			end)
+		end)
+		if not ok then return "pending" end
+		local ledger = WorldFirst.readDiscoveries(saved, routes.ByStudy, D.Ports.Nations)
+		if not ledger then return "pending" end
+		firstDiscoveries, lastFirstRead = ledger, os.time()
+		return WorldFirst.status(ledger.rows[techId], userId, campaignId)
+	end
+
+	function X.worldFirstNews(state: any): {any}
+		if not (D.Ports and E and E.CIVIL_TECH_BY_ID and ensure(state)) then return {} end
+		local routes = D.FirstTechnologyResearch
+		local now = os.time()
+		if worldStore and routes and now - lastFirstRead >= PULL_SECONDS then
+			lastFirstRead = now
+			local ok, snap = pcall(function() return worldStore:GetAsync(WorldFirst.DISCOVERY_KEY) end)
+			if ok then
+				local validated = WorldFirst.readDiscoveries(snap, routes.ByStudy, D.Ports.Nations)
+				if validated then firstDiscoveries = validated end
+			end
+		end
+		return WorldFirst.publicView(firstAdoptions, firstDiscoveries, E.CIVIL_TECH_BY_ID, D.Ports.Ports)
+	end
+
+	local function supplyAt(ledger: any, portId: string, goodId: string, contractId: string): any
+		if not ledger then return nil end
+		for _, entry in pairs(ledger.rows) do
+			local offer = entry.supply
+			if offer and offer.id == contractId and offer.portId == portId and offer.goodId == goodId then return offer end
+		end
+		return nil
+	end
+
+	function X.firstSupplyLimit(state: any, portId: string, goodId: string, contractId: string, cost: number): number
+		if not (Supply and worldStore and state._firstSupplyReady == true and state.portId == portId) then return 0 end
+		local w = ensure(state)
+		local offer = supplyAt(firstAdoptions, portId, goodId, contractId)
+		return if w and offer then Supply.available(offer, w.towns[portId], w.day, cost) else 0
+	end
+
+	function X.firstSupplyOffers(state: any): {any}
+		if not (Supply and worldStore and state._firstSupplyReady == true) then return {} end
+		local w = ensure(state)
+		if not w or not firstAdoptions then return {} end
+		local offers = {}
+		for _, entry in pairs(firstAdoptions.rows) do
+			local o = entry.supply
+			if o and o.portId == state.portId then
+				local t = w.towns[o.portId]
+				local price = t and t.price[o.goodId]
+				local n = if price and price > 0 then Supply.available(o, t, w.day, math.ceil(price)) else 0
+				if n > 0 then
+					table.insert(offers, { id = o.id, techId = o.techId, goodId = o.goodId, quantity = n, left = o.expires - w.day })
+				end
+			end
+		end
+		table.sort(offers, function(a, b) return a.id < b.id end)
+		return offers
+	end
+
+	-- Only Core calls this after durable personal cargo reservation. The current
+	-- authoritative world write commits its debit, receipt, and stock together.
+	function X.settleFirstSupply(state: any, order: any): (string, any?)
+		local escrow = state.municipalSale
+		if type(escrow) ~= "table" or escrow.stage ~= "reserved" or type(order) ~= "table" then return "denied" end
+		for _, key in ipairs({ "opId", "contractId", "portId", "goodId", "amount", "paid", "cost" }) do
+			if escrow[key] ~= order[key] then return "denied" end
+		end
+		if not (Supply and worldStore and D.Ports and D.Ports.Nations[state.nationId] and E.Nations) then return "pending" end
+		local decision = "pending"
+		local ok, saved = pcall(function()
+			return worldStore:UpdateAsync(WORLD_KEY, function(current)
+				decision = "pending"
+				if type(current) ~= "table" or current.schema ~= E.WORLD_SCHEMA
+					or type(current.revision) ~= "number" or type(current.day) ~= "number" or type(current.towns) ~= "table" then return nil end
+				local ledger = knownAdoptions(current)
+				local offer = supplyAt(ledger, order.portId, order.goodId, order.contractId)
+				-- A vanished or unreadable contract isn't evidence of a failed delivery;
+				-- don't refund goods already accepted by an interrupted prior write.
+				if not offer then return nil end
+				if offer.receipts[order.opId] then
+					decision = Supply.settle(offer, nil, current.day, order, E.tradeGive)
+					return if decision == "replay" then current else nil
+				end
+				local latest = E.restoreWorld(current)
+				if not latest or not latest.nations or not latest.towns[order.portId] then return nil end
+				local home = D.Specialties and D.Specialties.NationPower[state.nationId] or state.nationId
+				local policy = E.Nations.tariffPolicy(latest.nations, latest, order.portId, home)
+				if not policy then return nil end
+				if policy.closed == true then decision = "denied"; return nil end
+				local t = latest.towns[order.portId]
+				decision = Supply.settle(offer, t, current.day, order, E.tradeGive)
+				if decision ~= "settled" then return nil end
+				local nextSnap = table.clone(current)
+				nextSnap.towns = table.clone(current.towns)
+				local nextTown = table.clone(current.towns[order.portId])
+				nextTown.treasury, nextTown.stock = t.treasury, t.stock
+				nextSnap.towns[order.portId] = nextTown
+				nextSnap.firstTechnologyAdoptions = ledger
+				nextSnap.revision = current.revision + 1
+				nextSnap.writer = worldOwner .. ":municipal"
+				return nextSnap
+			end)
+		end)
+		if not ok then return "pending" end
+		if decision == "denied" then return "denied" end
+		if (decision ~= "settled" and decision ~= "replay") or type(saved) ~= "table" then return "pending" end
+		local committed = knownAdoptions(saved)
+		local found = supplyAt(committed, order.portId, order.goodId, order.contractId)
+		local receipt = found and found.receipts[order.opId]
+		if not receipt or receipt.amount ~= order.amount or receipt.paid ~= order.paid or receipt.cost ~= order.cost then
+			return "pending"
+		end
+		firstAdoptions = committed
+		if not worldDirty and saved.revision > worldRevision then
+			local refreshed = E.restoreWorld(saved)
+			if refreshed then world, worldRevision = refreshed, saved.revision end
+		end
+		return decision, receipt
 	end
 
 	-- 플레이어 날짜까지 세계를 진행한다 (일부만 따라잡고 남는 날은 다음 호출에서).
@@ -326,14 +483,15 @@ return function(D, S)
 		local map = DISC_TECH[discId]
 		local town = w and w.towns[portId]
 		if not map or not town then return nil end
-		for _, t in pairs(w.towns) do
+		for _, id in ipairs(w.order) do
+			local t = w.towns[id]
 			local share = if t == town then 1 elseif t.country == town.country then 0.25 elseif t.region == town.region then 0.1 else 0
 			if share > 0 then
 				for f, wt in pairs(map) do
 					t.tech[f] += TEACH_STEP * (points or 1) * wt * share / (t.tech[f] ^ 0.3)
 				end
 				-- 학자의 연구가 마지막 채택 조건을 채웠다면 그 도시에서 곧바로 실용화한다.
-				E.adoptTechnologies(t)
+				E.adoptTechnologies(t, w)
 			end
 		end
 		worldDirty = true
@@ -350,6 +508,7 @@ return function(D, S)
 		local now = os.time()
 		if worldDirty and (force == true or now - lastWrite >= WRITE_SECONDS) then
 			local candidate = E.snapshot(w)
+			local attempts = table.clone(w.firstTechnologyAttempts or {})
 			candidate.revision = worldRevision + 1
 			candidate.writer = worldOwner
 			local conflict = nil
@@ -363,6 +522,10 @@ return function(D, S)
 						conflict = current
 						return nil
 					end
+					if D.Ports and E.CIVIL_TECH_BY_ID then
+						candidate.firstTechnologyAdoptions = WorldFirst.commitAdoptions(
+							current, candidate, attempts, E.CIVIL_TECH_BY_ID, D.Ports.Ports, Supply)
+					end
 					candidate.revision = oldRevision + 1
 					return candidate
 				end)
@@ -370,7 +533,14 @@ return function(D, S)
 			if ok and type(saved) == "table" and saved.writer == worldOwner
 				and saved.revision == candidate.revision then
 				worldRevision = candidate.revision
+				firstAdoptions = knownAdoptions(saved)
 				worldDirty = false
+				if w.firstTechnologyAttempts then
+					for techId, record in pairs(attempts) do
+						if w.firstTechnologyAttempts[techId] == record then w.firstTechnologyAttempts[techId] = nil end
+					end
+					if next(w.firstTechnologyAttempts) then worldDirty = true end
+				end
 				pendingOps = {}
 				lastWrite, lastRead = now, now
 				return true
@@ -384,6 +554,7 @@ return function(D, S)
 					local daysToRebase = math.clamp(w.day - latest.day, 0, MAX_CATCHUP)
 					for _ = 1, daysToRebase do E.step(latest) end
 					world, worldRevision = latest, conflict.revision
+					firstAdoptions = knownAdoptions(conflict)
 					local replay = pendingOps
 					pendingOps = {}
 					worldDirty = true
@@ -410,6 +581,7 @@ return function(D, S)
 				local latest = E.restoreWorld(snapshot)
 				if not latest then return false end
 				world, worldRevision = latest, snapshot.revision
+				firstAdoptions = knownAdoptions(snapshot)
 			end
 		end
 		return true
@@ -418,6 +590,7 @@ return function(D, S)
 	function X.reset()
 		world, worldRevision, worldDirty = nil, 0, false
 		lastRead, lastWrite, pendingOps = 0, 0, {}
+		firstAdoptions, firstDiscoveries, lastFirstRead = nil, nil, -math.huge
 	end
 	return X
 end
