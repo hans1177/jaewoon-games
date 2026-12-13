@@ -178,9 +178,15 @@ function J.collect(ctx,view)
 		local written=live and live.cardSteps
 		local ns={}
 		local steps=A.steps(route)
-		local featured=route.story and A.FeaturedStory[(route.story:gsub(" ",""))]
+		local featured=if route.authoredLocal then route else route.story and A.FeaturedStory[(route.story:gsub(" ",""))]
+		local choice=(view.cardAcquisition and view.cardAcquisition.storyChoices or {})[route.id]
 		for i,k in steps do
-			local port=if k=="Voyage" or k=="Cargo" or k=="Naval" then route.relay elseif k=="Ground" then A.groundPort(route) else A.finishPort(route)
+			local port=if k=="Voyage" or k=="Naval" then route.relay
+				elseif k=="Cargo" then A.cargoPort(route,choice)
+				elseif k=="Ground" then A.groundPort(route)
+				elseif k=="Choice" then route.decision and route.decision.portId or route.relay
+				elseif route.choicePorts and not choice then nil
+				else A.finishPort(route,choice)
 			local ok=status=="done" or (written and written[k]==true) or (not written and i<=count)
 			local s=if ok then "done" elseif status=="active" and i==count+1 then "active" elseif status=="available" and i==1 then "available" else "clue"
 			local n=node(route.id..":"..k,i,ORDER[k] or q.name,normalPort(ctx,port),s,featured and featured[k])
@@ -194,7 +200,8 @@ function J.collect(ctx,view)
 			elseif k=="Cargo" and goodDef and at then n.goal=at.name.."에서 "..goodDef.name.." "..route.qty.."개 제출"
 			elseif k=="Ground" then n.goal=site and (site.name.." 현장 조사") or nil; n.place=site and site.name
 			elseif k=="Naval" then n.goal=route.enemy and (if route.hunt=="escort" then route.enemy.." 완료" else route.enemy.." 격파") or nil
-			elseif k=="Duel" and at then n.goal=at.name.."에서 진영 카드 대결 승리" end
+			elseif k=="Duel" and at then n.goal=at.name.."에서 진영 카드 대결 승리"
+			elseif k=="Choice" then n.goal=route.Choice end
 			if i==#steps then n.battle,n.chest=route.reward,route.id end
 			table.insert(ns,n)
 		end
@@ -218,7 +225,7 @@ function J.collect(ctx,view)
 			node(arc.scene,1,"동료의 사연",normalPort(ctx,r.home or arc.home),if r.played then "done" elseif r.sceneReady then "available" else "clue",arc.opening),
 			node(arc.joinQuest,2,"합류의 단서",normalPort(ctx,arc.home),if r.joined or pre.done or pre.legacy then "done" elseif pre.active then "active" elseif pre.available then "available" else "clue",r.recruitBlock),
 			node("recruit:"..arc.id,3,"주점에서 합류",normalPort(ctx,arc.home),if r.joined or r.done then "done" elseif r.canRecruit then "available" else "clue",arc.aboard),
-			node(arc.quest,4,"동료와 함께한 이야기",normalPort(ctx,r.goalPort or arc.home),if r.done then "done" elseif r.active then "active" elseif r.canAccept then "available" else "clue",if r.done then r.ending else r.goal),
+			node(arc.quest,4,"동료와 함께한 이야기",normalPort(ctx,r.goalPort or arc.home),if r.done then "done" elseif r.active then "active" elseif r.available then "available" else "clue",if r.done then r.ending else r.goal),
 		}
 		local q=ctx.Quests.ById[arc.quest]; if q then ns[4].knowledge=q.cardId or q.rewardCardId end
 		add({key="companion:"..arc.id,id=arc.id,name=arc.name,region=arc.region,category="companion",nodes=ns,teaser=arc.opening,openKind="companion",complete=r.done,artCompanion=arc.id})
@@ -230,9 +237,10 @@ function J.collect(ctx,view)
 		local ns={}
 		for i,key in {"entry","middle","final"} do
 			local s=r[key]
-			local done=s and (if key=="entry" then r.started elseif key=="middle" then r.started and s.reported else s.found)
-			local usable=if key=="entry" then s and (r.atScholar or r.eligible) elseif key=="middle" then r.started else r.started and r.middle and r.middle.reported
-			local state=if done then "done" elseif usable then (if r.started then "active" else "available") else "clue"
+			local done=s and (if key=="entry" then s.reported elseif key=="middle" then r.eligible and s.reported else s.found)
+			local usable=if key=="entry" then s and (s.canReport or r.eligible) elseif key=="middle" then r.eligible and r.atScholar
+				else r.eligible and r.atScholar and r.middle and r.middle.reported
+			local state=if done then "done" elseif usable then (if r.eligible then "active" else "available") else "clue"
 			local id=arc[key]
 			local card=ctx.knowledgeDef(id)
 			local n=node(id,i,card and card.name or "학자 연구",normalPort(ctx,arc.port),state,s and s.needs)
