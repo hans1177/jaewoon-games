@@ -865,4 +865,442 @@ function C.all(ignore)
 	return table.concat(out, " || ")
 end
 
+
+-- 기존 Studio 전수 회차만 쓰는 실물 관측. 저장/상호작용/출시 검사에는 관여하지 않는다.
+local function portScope(id)
+	assert(game:GetService("RunService"):IsStudio(), "PORT_CENSUS_STUDIO_ONLY")
+	local f = assert(scene(), "PORT_CENSUS_SCENE_MISSING")
+	assert(f:GetAttribute("CityPortVisualIdentity") == id and f:GetAttribute("PortSceneActive") == true,
+		"PORT_CENSUS_SCENE_MISMATCH:" .. id)
+	return f
+end
+
+local function renderablePart(part)
+	return part:IsA("BasePart") and part.Transparency < 0.95 and part.LocalTransparencyModifier < 0.95
+		and (not part:IsA("MeshPart") or part.MeshId ~= "")
+end
+
+local function hasExterior(obj)
+	if renderablePart(obj) then return true end
+	if obj:IsA("Model") or obj:IsA("Folder") then
+		for _, part in obj:GetDescendants() do if renderablePart(part) then return true end end
+	end
+	return false
+end
+
+local function portResidents(f)
+	local tagged, roster = {}, {}
+	for _, m in game:GetService("CollectionService"):GetTagged("MareResident") do
+		if m:IsDescendantOf(f) then tagged[m] = true end
+	end
+	for _, m in f:GetDescendants() do
+		-- Only real town figures. Do not turn combat, cruise passengers, livestock or mannequins into residents.
+		if m:IsA("Model") and not m:GetAttribute("AnimalSpecies") and (tagged[m]
+			or (m:GetAttribute("AppearanceProfession") and m:FindFirstChildOfClass("Humanoid"))) then
+			table.insert(roster, m)
+		end
+	end
+	return roster
+end
+
+function C.portInventory(id, level, scenario)
+	local f = portScope(id)
+	local rs = game:GetService("ReplicatedStorage")
+	local F = require(rs.Shared.Facilities)
+	local p = assert(require(rs.Shared.Ports).Ports[id], "PORT_CENSUS_UNKNOWN_PORT")
+	local ids = require(rs.Shared.AssetIds)
+	local towns, prompts, nearBodies, residentStatus = {}, {}, {}, {}
+	local features = {roof=0, window=0, door=0, surface=0, colorMap=0, colorMapRestricted=0, materialVariant=0}
+	local function feature(n, key)
+		return n:find(key, 1, true) ~= nil
+	end
+	local expected = {
+		{ "trade", "교역소", true }, { "board", "주점", true }, { "codex", "도서관 (도감)", true },
+		{ "route", F.NAMES.harbormaster, F.has("harbormaster", id, level, level) },
+		{ "harbor", F.NAMES.bank, F.has("bank", id, level, level) },
+		{ "market", F.NAMES.guild, F.has("guild", id, level, level) },
+		{ "tech", "학자의 서재", F.has("scholar", id, level, level) },
+		{ "battle", "전투 본부", F.has("battle", id, level, level) },
+		{ "diplomacy", "외교관 거처", F.has("diplomacy", id, level, level) },
+		{ "yard", "조선소", p.shipyard }, { "palace", F.palaceName(id), F.has("palace", id, level, level) },
+	}
+	local townTotal, emptyTown = 0, 0
+	for _, obj in f:GetChildren() do
+		local n = obj.Name
+		local asset = obj:GetAttribute("ImportedAsset")
+		local kind = if n == "HarborHouse" then "housing"
+			elseif n == "RoyalPalace" then "palace"
+			elseif n:find("^EconomySite_") then "production"
+			elseif obj:GetAttribute("BuildType") then tostring(obj:GetAttribute("BuildType"))
+			elseif type(asset) == "string" and asset:find("^Town/") then "town_original" else nil
+		if kind then
+			townTotal += 1
+			emptyTown += if hasExterior(obj) then 0 else 1
+			towns[kind] = (towns[kind] or 0) + 1
+		end
+	end
+	for _, obj in f:GetDescendants() do
+		if obj:IsA("ProximityPrompt") and obj.Enabled then
+			prompts[obj.ObjectText] = true
+		elseif renderablePart(obj) then
+			if obj:GetAttribute("FacilityVisualTier") then table.insert(nearBodies, obj) end
+			-- Only identify named visible structural parts; an inseparable GLB exterior stays visual-review-only.
+			if not obj:FindFirstAncestorWhichIsA("Accessory") and not obj:FindFirstAncestor("Villager") then
+				local name = (obj.Name .. " " .. tostring(obj:GetAttribute("ImportedAsset") or "")):lower()
+				local parent = obj.Parent
+				if parent and parent:IsA("Model") then name ..= " " .. tostring(parent:GetAttribute("ImportedAsset") or ""):lower() end
+				local structure = feature(name,"roof") or feature(name,"window") or feature(name,"door")
+				if feature(name,"roof") then features.roof += 1 end
+				if feature(name,"window") then features.window += 1 end
+				if feature(name,"door") then features.door += 1 end
+				if structure then
+					local surface = obj:FindFirstChildOfClass("SurfaceAppearance")
+					if surface then
+						features.surface += 1
+						local ok, color = pcall(function() return surface.ColorMap end)
+						if not ok then features.colorMapRestricted += 1
+						elseif color ~= "" then features.colorMap += 1 end
+					end
+					if obj.MaterialVariant ~= "" then features.materialVariant += 1 end
+				end
+			end
+		end
+	end
+	local exteriorRows = {}
+	local open, seen, originalSeen, review = 0, 0, 0, 0
+	for _, slot in expected do
+		local key, title, enabled = table.unpack(slot)
+		local prefix = "CityPort"
+		local want = f:GetAttribute(prefix .. "ExpectedFacility_" .. key)
+		local applied = f:GetAttribute(prefix .. "AppliedFacility_" .. key)
+		local eraHold = f:GetAttribute(prefix .. "FacilityEraMismatch_" .. key)
+		local body = false
+		if enabled then
+			open += 1
+			if key == "palace" then
+				local obj = f:FindFirstChild("RoyalPalace")
+				local originalCourt = f:FindFirstChild("BusanMagistrateCourt") or f:FindFirstChild("LondonTudorPalace") or f:FindFirstChild("PortGovernorCourt")
+				body = (obj ~= nil and hasExterior(obj)) or (originalCourt ~= nil and hasExterior(originalCourt))
+					or (obj ~= nil and (obj:GetAttribute("ModularHallPieces") or 0) > 0)
+			elseif key == "yard" then
+				local obj = f:FindFirstChild("PortShipyard") or f:FindFirstChild("LondonShipyard")
+				body = obj ~= nil and hasExterior(obj)
+				-- The existing fallback shed has no formal name. Its frame/ramp is separate evidence, not a proven shed.
+			else
+				local at = f:GetAttribute("CityFacilityPosition_" .. key)
+				if typeof(at) == "Vector3" then
+					for _, part in nearBodies do
+						local off = part.Position - at
+						if Vector3.new(off.X, 0, off.Z).Magnitude <= 24 then body = true break end
+					end
+				end
+			end
+		end
+		local entry = prompts[title] == true
+		local status
+		if not enabled then
+			status = if entry then "unexpected_open_entry" else "locked"
+		elseif not entry then status = "missing_entry"
+		elseif not body then
+			status = if key == "yard" and (f:GetAttribute("ShipyardFrameCount") or 0) > 0 then "yard_frame_only" else "missing_exterior"
+		elseif key == "palace" then
+			local palace = f:FindFirstChild("RoyalPalace")
+			applied = palace and palace:GetAttribute("RoyalOriginalAsset")
+			status = if applied then "original" else "existing_fallback"
+		elseif eraHold then status = "era_excluded"
+		elseif want and applied == want then status = "original"
+		elseif applied then status = "older_original"
+		elseif want and ids["Town/" .. want] then status = "registered_not_rendered"
+		elseif want then status = "unregistered_original"
+		else status = "existing_fallback" end
+		if enabled and entry and body then seen += 1 end
+		if status == "original" then originalSeen += 1 end
+		if status ~= "original" and status ~= "locked" and status ~= "existing_fallback" and status ~= "era_excluded" then
+			review += 1
+		end
+		table.insert(exteriorRows, {key, status, want or "", applied or ""})
+	end
+	local residents = portResidents(f)
+	local required, visible, lod, bootPairs, hair, withoutSlots, missingSlots = 0, 0, 0, 0, 0, 0, 0
+	for _, m in residents do
+		local need = m:GetAttribute("OutfitRequiredCount")
+		if type(need) == "number" then
+			required += need
+			visible += m:GetAttribute("OutfitVisibleCount") or 0
+			lod += m:GetAttribute("OutfitLodHiddenCount") or 0
+			for failure in tostring(m:GetAttribute("OutfitMissing") or ""):gmatch("[^,]+") do
+				local reason = failure:match("^[^:]+:(.+)$") or "unknown"
+				residentStatus[reason] = (residentStatus[reason] or 0) + 1
+				missingSlots += 1
+			end
+		else withoutSlots += 1 end
+		if m:GetAttribute("NpcVisibleBootPair") then bootPairs += 1 end
+		if m:GetAttribute("NpcVisibleHairMesh") then hair += 1 end
+	end
+	local settled = rs:GetAttribute("MareAssetsSettled") == true
+	local status = if not settled then "ASSETS_PENDING"
+		elseif #residents == 0 or townTotal == 0 or emptyTown > 0 or review > 0 or missingSlots > 0 then "NEEDS_REVIEW"
+		else "OBSERVED"
+	return ("PORT_INVENTORY %s %s residents=%d outfit=%d/%d lodHidden=%d missing=%d unlisted=%d hair=%d boots=%d exterior=%d/%d originals=%d review=%d buildings=%d empty=%d\n"):format(
+		scenario, status, #residents, visible, required, lod, missingSlots, withoutSlots, hair, bootPairs,
+		seen, open, originalSeen, review, townTotal, emptyTown)
+		.. game:GetService("HttpService"):JSONEncode({facilities=exteriorRows, buildings=towns, outfitMissing=residentStatus,
+			landmark=f:GetAttribute("CityPortAppliedLandmarkStage") or "", missingLandmark=f:GetAttribute("CityPortMissingLandmark") or "",
+			culture=f:GetAttribute("CityPortVisualCulture"), wallRGB=tostring(f:GetAttribute("CityPortWallRGB")),
+			roofRGB=tostring(f:GetAttribute("CityPortRoofRGB")), namedFeatures=features, fusedMeshFeatures="VISUAL_REVIEW_ONLY"})
+end
+
+
+-- Distinct observed occupation x culture x gender x profile entries. No duplicate actor screenshots.
+local function outfitSlots(m)
+	local slots, missing = {}, {}
+	local function group(key, mount)
+		local asset = key:lower()
+		if asset:find("boots?", 1) or asset:find("shoe", 1, true) then
+			return if (mount or ""):find("^Left") then "leftShoe" elseif (mount or ""):find("^Right") then "rightShoe" else "shoe"
+		end
+		if asset:find("^hair_") and not asset:find("beard",1,true) then return "hair" end
+		if asset:find("^regional_hair") then return "hair" end
+		if asset:find("hat", 1, true) or asset:find("bonnet", 1, true) or asset:find("headwear", 1, true)
+			or asset:find("turban", 1, true) or asset:find("hood", 1, true) or asset:find("helmet", 1, true)
+			or asset:find("cap_", 1, true) or asset:find("crown", 1, true)
+			or asset:find("sailor_headband", 1, true) then return "headwear" end
+		if asset:find("^acc_") or asset:find("^cc0_") or asset:find("beard", 1, true) then return "accessory" end
+		if asset:find("^outfit_") or asset:find("^regional_upper") or asset:find("peasant_",1,true)
+			or asset:find("ranger_",1,true) then return "garment" end
+		return nil
+	end
+	for _, child in m:GetChildren() do
+		local asset, mount = child.Name:match("^R15Asset_(.+)_([^_]+)$")
+		local class = asset and group(asset,mount)
+		if child:GetAttribute("ResidentRegionalHeadwear") == true then class = "headwear" end
+		if class and hasExterior(child) then slots[class] = "registered" end
+		if renderablePart(child) then
+			if child.Name == "Hat" and not slots.headwear then slots.headwear = "fallback" end
+			if child.Name == "Hair" or child.Name == "HairScalp" or child.Name == "HairScalpSide" then
+				if not slots.hair then slots.hair = "fallback" end
+			end
+		end
+	end
+	-- Actual native/staged accessory selection may not include an English literal in its asset key.
+	local function visibleNamed(key, mount)
+		local name = m:GetAttribute(key)
+		if type(name) ~= "string" then return false end
+		local worn = m:FindFirstChild("R15Asset_"..name.."_"..mount)
+		return worn and hasExterior(worn)
+	end
+	if visibleNamed("NpcVisibleHairMesh","Head") then slots.hair = "registered" end
+	for failure in tostring(m:GetAttribute("OutfitMissing") or ""):gmatch("[^,]+") do
+		local asset = failure:match("^([^:]+):") or ""
+		local class = group(asset)
+		if class == "shoe" then missing.leftShoe, missing.rightShoe = true, true
+		elseif class then missing[class] = true end
+	end
+	return slots,missing
+end
+
+function C.portOutfits(id, scenario, page, parts)
+	local f = portScope(id)
+	local cells, keys = {}, {}
+	local columns = {"garment","hair","headwear","accessory","leftShoe","rightShoe"}
+	for _, m in portResidents(f) do
+		local key = table.concat({
+			tostring(m:GetAttribute("Job") or m:GetAttribute("AppearanceProfession") or "unspecified"),
+			tostring(m:GetAttribute("AppearanceCulture") or f:GetAttribute("CityPortVisualCulture") or "unknown"),
+			tostring(m:GetAttribute("AppearanceGender") or "unknown"), tostring(m:GetAttribute("NpcAssetProfile") or "unknown"),
+		},"/")
+		local cell = cells[key]
+		if not cell then cell={n=0, slots={}, labels={}}; cells[key]=cell; table.insert(keys,key) end
+		cell.n += 1
+		local label = m:GetAttribute("ResidentJob")
+		if type(label) == "string" and label ~= "" then cell.labels[label] = true end
+		local slots, missing = outfitSlots(m)
+		for _, col in columns do
+			local lengths = cell.slots[col] or {0,0,0,0,0}
+			local status = slots[col]
+			lengths[1] += if status == "registered" then 1 else 0
+			lengths[2] += if status == "fallback" then 1 else 0
+			lengths[3] += if missing[col] then 1 else 0
+			local suppressed = col == "headwear" and m:GetAttribute("NpcSuppressHeadwear") == true
+			lengths[4] += if suppressed then 1 else 0
+			lengths[5] += if not status and not suppressed and not missing[col] then 1 else 0
+			cell.slots[col] = lengths
+		end
+	end
+	table.sort(keys)
+	local extent = math.max(1,math.ceil(#keys / parts))
+	local payload = {}
+	for n = (page-1)*extent+1, math.min(page*extent,#keys) do
+		local k, row = keys[n], cells[keys[n]]
+		local ls, counters = {}, {}
+		for label in row.labels do table.insert(ls,label) end
+		table.sort(ls)
+		for _, col in columns do table.insert(counters,table.concat(row.slots[col],"/")) end
+		table.insert(payload,{k,row.n,table.concat(ls,";"),table.concat(counters," ")})
+	end
+	local body = game:GetService("HttpService"):JSONEncode({slots=columns,
+		slotColumns="registered/fallback/expectedMissing/suppressed/notObservedOrUnspecified", jobs=payload})
+	local header = ("PORT_OUTFITS %s page=%d/%d groups=%d returned=%d"):format(scenario,page,parts,#keys,#payload)
+	if #body + #header > 5400 then return header .. " UNVERIFIED_OUTPUT_LIMIT: inspect more pages with the same fixture" end
+	return header .. "\n" .. body
+end
+
+local function animateNative(animator)
+	if not animator then return false end
+	for _, track in animator:GetPlayingAnimationTracks() do
+		if track.IsPlaying and track.WeightCurrent > 0.01 and track.Animation and track.Animation.AnimationId ~= "" then return true end
+	end
+	return false
+end
+
+local function change(a, b)
+	if not a or not b then return false end
+	return (a.Position - b.Position).Magnitude > 0.035 or a.LookVector:Dot(b.LookVector) < 0.997 or a.UpVector:Dot(b.UpVector) < 0.997
+end
+
+-- Movement requires measured world displacement and root-relative feet (attribute strings alone are not evidence).
+local function portMotionDelta(now, before, dt)
+	if dt <= 0 or dt > 0.45 then return false, false, false, false, false end
+	local v = now.root.Position - before.root.Position
+	local distance = Vector3.new(v.X, 0, v.Z).Magnitude
+	local moving = distance > 0.07 and distance < math.max(1.5, dt * 12)
+	local stayed = distance <= 0.07
+	local turn = (moving or stayed) and now.root.LookVector:Dot(before.root.LookVector) < 0.997
+	local legs = change(now.leftFoot, before.leftFoot) or change(now.rightFoot, before.rightFoot)
+	local arms = change(now.leftArm, before.leftArm) or change(now.rightArm, before.rightArm)
+	local spine = change(now.torso, before.torso)
+	local sameActivity = now.activity == before.activity and now.activity ~= nil
+	local routine = now.routine
+	local profession = stayed and sameActivity and (routine == "work" or routine == "trade" or routine == "market_day")
+		and not (now.activity == "walk" or now.activity == "idle" or now.activity == "look")
+	local idle = stayed and sameActivity and not profession and (now.activity == "idle" or now.activity == "look"
+		or routine == "rest" or routine == "leisure")
+	return moving, moving and legs, turn, profession and arms, idle and (arms or spine)
+end
+
+function C.portMotion(id)
+	local f = portScope(id)
+	local rows, roles = {}, {}
+	local noRig, detached, wardrobeRigid, wardrobeLayered, changedRoster = 0, 0, 0, 0, 0
+	local function part(m, name)
+		local p = m:FindFirstChild(name)
+		return p and p:IsA("BasePart") and p or nil
+	end
+	local roster = portResidents(f)
+	for _, m in roster do
+		local root, lf, rf = part(m, "HumanoidRootPart"), part(m, "LeftFoot"), part(m, "RightFoot")
+		if not root or not lf or not rf then noRig += 1 continue end
+		local role = tostring(m:GetAttribute("Job") or m:GetAttribute("AppearanceProfession") or "unspecified")
+		local row = {m=m, root=root, lf=lf, rf=rf, la=part(m,"LeftLowerArm"), ra=part(m,"RightLowerArm"),
+			torso=part(m,"UpperTorso"), role=role, wear={}, walk=0, leg=0, turn=0, work=0, idle=0, detach=0,
+			animator=m:FindFirstChildWhichIsA("Animator",true)}
+		for _, slot in m:GetChildren() do
+			if not (slot.Name:find("^R15Asset_") or slot:IsA("Accessory")) then continue end
+			local layered = slot:FindFirstChildWhichIsA("WrapLayer", true) ~= nil
+			if layered then wardrobeLayered += 1 continue end
+			-- Use the real attachment and follow its relative transform; do not equate a visible MeshPart with fit.
+			for _, joint in slot:GetDescendants() do
+				local a, b
+				if joint:IsA("WeldConstraint") and joint.Enabled then a,b=joint.Part0,joint.Part1
+				elseif joint:IsA("Weld") and joint.Enabled then a,b=joint.Part0,joint.Part1 end
+				if a and b and b:IsDescendantOf(slot) and a.Parent == m and renderablePart(b) then
+					table.insert(row.wear,{a=a,b=b,offset=a.CFrame:ToObjectSpace(b.CFrame)})
+				elseif a and b and a:IsDescendantOf(slot) and b.Parent == m and renderablePart(a) then
+					table.insert(row.wear,{a=b,b=a,offset=b.CFrame:ToObjectSpace(a.CFrame)})
+				end
+			end
+		end
+		table.insert(rows,row)
+	end
+	local function observe(r)
+		local cf = r.root.CFrame
+		local function rel(p) return p and cf:ToObjectSpace(p.CFrame) or nil end
+		return {root=cf, leftFoot=rel(r.lf), rightFoot=rel(r.rf), leftArm=rel(r.la),
+			rightArm=rel(r.ra), torso=rel(r.torso), activity=r.m:GetAttribute("Activity"), routine=r.m:GetAttribute("DailyRoutine")}
+	end
+	local samplePairs = 0
+	local priorClock = workspace:GetAttribute("PortClockHour")
+	local ok, err = pcall(function()
+		for _, hour in {8.6, 13.4, 19.2} do
+			workspace:SetAttribute("PortClockHour", hour) -- existing lighting clock; no forced motion or invented production state
+			task.wait(0.32)
+			assert(math.abs(game:GetService("Lighting").ClockTime - hour) < 0.05, "PORT_MOTION_CLOCK_NOT_APPLIED")
+			local previous = {}
+			for _, r in rows do if r.m:IsDescendantOf(f) then previous[r] = observe(r) end end
+			local beforeTime = os.clock()
+			for _ = 1, 5 do
+				task.wait(0.17)
+				assert(portScope(id) == f, "PORT_MOTION_SCENE_REPLACED")
+				local nowTime = os.clock()
+				local dt = nowTime - beforeTime
+				beforeTime = nowTime
+				for _, r in rows do
+					if not (r.m:IsDescendantOf(f) and r.root.Parent and r.lf.Parent and r.rf.Parent) then
+						r.changed = true
+						continue
+					end
+					local before, current = previous[r], observe(r)
+					previous[r] = current
+					if not before or dt > 0.45 then continue end
+					samplePairs += 1
+					local walk, step, turn, work, idle = portMotionDelta(current,before,dt)
+					r.walk += if walk then 1 else 0
+					r.leg += if step then 1 else 0
+					r.turn += if turn then 1 else 0
+					r.work += if work then 1 else 0
+					if work then
+						r.actions = r.actions or {}
+						r.actions[current.activity] = (r.actions[current.activity] or 0) + 1
+					end
+					r.idle += if idle then 1 else 0
+					r.native = r.native or animateNative(r.animator)
+					if step or turn or work or idle then
+						r.wearSampled = #r.wear > 0
+						for _, w in r.wear do
+							if not (w.a.Parent and w.b.Parent) then continue end -- late replacement isn't a detached joint
+							local now = w.a.CFrame:ToObjectSpace(w.b.CFrame)
+							if (w.offset.Position-now.Position).Magnitude > 0.30
+								or w.offset.LookVector:Dot(now.LookVector) < 0.96 then r.detach += 1 end
+						end
+					end
+				end
+			end
+		end
+	end)
+	workspace:SetAttribute("PortClockHour", priorClock)
+	if not ok then error(err) end
+	local moved, walked, turn, work, idle, native, notExercised, stalled = 0, 0, 0, 0, 0, 0, 0, 0
+	local workActions = {}
+	for _, r in rows do
+		local w, t, j, i = r.leg >= 2, r.turn >= 2, r.work >= 2, r.idle >= 2
+		local ran = w or t or j or i
+		if r.walk >= 3 then moved += 1; if not w then stalled += 1 end end
+		if w then walked += 1 end
+		if t then turn += 1 end
+		if j then
+			work += 1
+			for action, count in r.actions or {} do
+				if count >= 2 then
+					workActions[action] = (workActions[action] or 0) + 1
+				end
+			end
+		end
+		if i then idle += 1 end
+		if r.native then native += 1 end
+		if not ran then notExercised += 1 end
+		if r.changed then changedRoster += 1 end
+		if r.wearSampled then wardrobeRigid += 1 end
+		if r.detach >= 2 then detached += 1 end
+		local s = roles[r.role] or {0,0,0,0,0}
+		s[1] += 1; s[2] += if w then 1 else 0; s[3] += if t then 1 else 0; s[4] += if j then 1 else 0; s[5] += if i then 1 else 0
+		roles[r.role] = s
+	end
+	local status = if samplePairs == 0 or walked + turn + work + idle == 0 then "NOT_EXERCISED"
+		elseif stalled > 0 or detached > 0 or changedRoster > 0 or notExercised > 0 or noRig > 0 then "NEEDS_REVIEW" else "OBSERVED"
+	return ("PORT_MOTION %s %s rigs=%d/%d sampledPairs=%d moved=%d gait=%d turn=%d job=%d idle=%d noRig=%d stalled=%d notExercised=%d replaced=%d nativeTrack=%d rigidFollow=%d drift=%d wrapLayerSlots=%d\n"):format(
+		id,status,#rows,#roster,samplePairs,moved,walked,turn,work,idle,noRig,stalled,notExercised,changedRoster,native,wardrobeRigid,detached,wardrobeLayered)
+		.. game:GetService("HttpService"):JSONEncode({roleColumns={"rigs","gait","turn","job","idle"},roles=roles, actions=workActions,
+			layeredFit="VISUAL_REVIEW_ONLY", scope="Studio port fixtures, observed motion only; absent native track can be scripted motion"})
+end
+
 return C
