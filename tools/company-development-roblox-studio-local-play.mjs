@@ -3526,6 +3526,44 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
           continue;
         }
+        // [완주 촬영] 모든 게임 검사 실패를 기록하고 실제 동일 Play 세션이 살아 있으면 다음 단계로 간다.
+        // 기존 독립 복구를 우선 사용하며, 소실된 세션이나 편집 전용 모션·잘못된 스크립트는 통과시키지 않는다.
+        if(started&&mareScript&&!motionExport&&['luau','click_text','click_from_luau','capture','wait','save_rejoin'].includes(st.type)){
+          const continuationTimeout=client.timeoutMs;
+          client.timeoutMs=Math.min(continuationTimeout,5000);
+          try{
+            const sessionCode="local r=game:GetService('RunService') assert(r:IsStudio() and r:IsRunning(),'STUDIO_CAPTURE_SESSION_NOT_RUNNING') if r:IsClient() then assert(game:GetService('Players').LocalPlayer,'STUDIO_CAPTURE_PLAYER_MISSING') return 'STUDIO_CAPTURE_SESSION_CLIENT' end return 'STUDIO_CAPTURE_SESSION_SERVER'";
+            for(const context of ['Client','Server']){
+              const output=await luau(context,sessionCode);
+              if(!output.split(/\r?\n/).some(line=>line.trim()==='STUDIO_CAPTURE_SESSION_'+context.toUpperCase()))throw Error('STUDIO_CAPTURE_SESSION_UNVERIFIED:'+context);
+            }
+            failureRecord.continuation='FAILED_STEP_SESSION_CONFIRMED';
+            if(!failureRecord.failureScreenshot){
+              try{
+                const name='failure_step_'+n;
+                const tool=client.tool('screen_capture');
+                const args=fillRequired((()=>{const x={};setStudioId(x,tool.inputSchema||{},studioId);return x;})(),tool.inputSchema||{});
+                const response=await client.call('screen_capture',args);
+                const images=collectImages(response,[],outDir,name);
+                if(!images.length)throw Error('STUDIO_SCREEN_CAPTURE_EMPTY:'+name);
+                failureRecord.failureScreenshot=name;
+                failureRecord.screenshotFiles=images.map(image=>path.basename(image.path));
+                report.log.push({step:n,capture:name,files:images.length,failureEvidence:true});
+              }catch(captureError){
+                failureRecord.screenshotError=clean(captureError?.message||captureError).slice(-300);
+              }
+            }
+            collectAndContinue=true;
+          }catch(sessionError){
+            failureRecord.continuation='ABORT_REQUIRED';
+            failureRecord.sessionProbeError=clean(sessionError?.message||sessionError).slice(-300);
+          }finally{client.timeoutMs=continuationTimeout;}
+          if(collectAndContinue){
+            console.log('STUDIO_SCRIPT_COLLECTED_FAILURE='+n+':'+failureRecord.signature);
+            fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
+            continue;
+          }
+        }
         report.summary.abortedEarly=true;
         console.log('STUDIO_SCRIPT_ABORT_STEP='+n+':'+st.type);
         console.log('STUDIO_SCRIPT_FAILURE_DETAIL='+n+':'+failureText.slice(-520));
