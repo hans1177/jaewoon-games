@@ -18038,7 +18038,17 @@ do
 			why.Parent = chip
 			chip.Activated:Connect(function()
 				local step = H.currentStep
-				if not step then return end
+				local pg = gui.Parent
+				if not step or not chip.Visible or not pg or H.openingPending or sceneHold
+					or pg:FindFirstChild("IntroDialog") or pg:FindFirstChild("PortraitReveal") or pg:FindFirstChild("CardAcquisitionWindow") then return end
+				local current = H.nextStep()
+				if not current or current.introStage ~= step.introStage or current.storyJournal ~= step.storyJournal
+					or current.tab ~= step.tab or current.text ~= step.text
+					or (current.quest and current.quest.id) ~= (step.quest and step.quest.id) then
+					H.refreshNextStep()
+					return
+				end
+				step = current
 				Sfx.play("sfx_click", 0.4)
 				H.hideBubble()
 				menuToggle.Visible = false
@@ -18047,8 +18057,10 @@ do
 			H.nextStepChip = chip
 		end
 		local inMenu = main.Visible and not newGameMode and not H.titleMenuOpen
+		local pg = gui.Parent
 		local show = gui.Enabled and view ~= nil and (inMenu or hud.Visible) and not newGameMode and not inField and not sailingNow
-			and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen
+			and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen and not H.openingPending and not sceneHold
+			and pg and not (pg:FindFirstChild("IntroDialog") or pg:FindFirstChild("PortraitReveal") or pg:FindFirstChild("CardAcquisitionWindow"))
 		local step = if show then H.nextStep() else nil
 		H.currentStep = step
 		local parent = if inMenu then mainInner else gui
@@ -31077,11 +31089,14 @@ end
 				if want and last ~= c.step then
 					last = c.step
 					task.wait(0.4)
-					if view and view.captain and view.captain.step == c.step and not dlg then
+					if view and view.captain and view.captain.step == c.step and not dlg and main.Visible
+						and not newGameMode and not H.titleMenuOpen and not H.openingPending and not sceneHold then
 						local ok, err = pcall(runStep, c.step)
 						if not ok then
 							warn("[Game] 시작 안내 오류:", err)
 						end
+					else
+						last = nil
 					end
 				elseif not want then
 					last = nil
