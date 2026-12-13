@@ -11666,6 +11666,21 @@ function H.renderSystemMail(documents)
 	end
 end
 
+function H.renderHarborOpeningLeads(facility)
+	for _, lead in (view.cardAcquisition and view.cardAcquisition.openingLeads) or {} do
+		if lead.facility~=facility then continue end
+		add(function()
+			local row=mkRow(content,lead.title,lead.line,{{text="단서 보기",color=COLORS.blue,onClick=function()
+				if busy or H.sceneBusy then return end
+				H.openCardAcquisition(nil,nil,nil,nil,nil,nil,true,nil,nil,nil,nil,{key=lead.key,node=lead.node,status=lead.status})
+			end}},88)
+			row.Name="HarborOpeningClue"
+			row:SetAttribute("QuestId",lead.id)
+			return row
+		end)
+	end
+end
+
 function RENDERERS.market()
 	if H.campaignTradeReturn then
 		local id=H.campaignTradeReturn
@@ -11683,6 +11698,7 @@ function RENDERERS.market()
 	end
 	local hasGuild = view.guild and table.find(view.facilities or {}, "guild") ~= nil
 	local page = H.marketPage or (if hasGuild then "guild" else "board")
+	if page=="guild" and hasGuild then H.renderHarborOpeningLeads("guild") end
 	add(function()
 		local bar = Instance.new("Frame")
 		bar.Name = "MarketSectionIndex"
@@ -13927,9 +13943,67 @@ function H.addCompanionStoryBreadcrumb()
 	},70) end)
 end
 
+-- The journal owns the full story. Activity tabs consume the server's playable local rows.
+function H.renderLocalStoryActions(mode)
+	local rows = view.portStoryActions and view.portStoryActions[mode]
+	if not rows or #rows == 0 then return end
+	local spec = ({
+		explore = {"현장 조사","explore"}, naval = {"전장으로","battle"},
+		fleet = {"전장으로","war"}, cards = {"대결 시작","gwent"},
+	})[mode]
+	if not spec then return end
+	add(function() return mkHeader(content, "이야기 진행") end)
+	for _, row in rows do
+		add(function()
+			local line = mkRow(content, row.name, "", {{text=spec[1],color=COLORS.gold,onClick=function()
+				if busy or inField or H.sceneBusy then return end
+				local current
+				for _, nextRow in (view.portStoryActions and view.portStoryActions[mode]) or {} do
+					if nextRow.id==row.id then current=nextRow; break end
+				end
+				if not current then return end
+				if mode=="explore" then
+					for _, site in view.sites or {} do
+						if site.id~=current.siteId then continue end
+						if current.court then H.startField(site,nil,nil,site.courtSurvey)
+						elseif current.acquisition then H.startField(site,{id=current.id,region=current.region})
+						else H.startField(site,nil,{id=current.id}) end
+						break
+					end
+				elseif mode=="cards" then
+					H.cardAcquisitionRequest = {id=current.id,region=current.region}
+					H.openDeck(true,"battle")
+					task.defer(function()
+						if H.devCards and H.devCards.duel then H.devCards.duel(current.id) end
+					end)
+				elseif mode=="fleet" then
+					H.campaignBattleReturn=current.id
+					local result=H.call("WarStart",{id=current.opId,questId=current.id})
+					if not (result and result.ok and inField) then H.campaignBattleReturn=nil end
+				elseif current.hunt then
+					H.call("Hunt",{kind=current.hunt,cardAcquisitionId=current.id,cardAcquisitionRegion=current.region})
+				else
+					H.campaignBattleReturn=current.id
+					local result=H.call("Hunt",{questId=current.id})
+					if not (result and result.ok and inField) then H.campaignBattleReturn=nil end
+				end
+			end}},58)
+			line.Name="LocalStoryActivityRow"
+			line:SetAttribute("QuestId",row.id)
+			line:SetAttribute("ActivityMode",mode)
+			if H.hasIconArt(spec[2]) then withIcon(line,"FacilityArt",spec[2],nil,32) end
+			local textBox=line:FindFirstChild("RowText")
+			local heading=textBox and textBox:FindFirstChild("RowHeading")
+			if heading then heading.TextWrapped=false; heading.TextTruncate=Enum.TextTruncate.AtEnd end
+			return line
+		end)
+	end
+end
+
 function RENDERERS.explore()
 	H.addCompanionStoryBreadcrumb()
 	H.walletBar(if H.exploreScholarView then "tavern" else "battle")
+	if not H.exploreScholarView and not H.exploreSiteId then H.renderLocalStoryActions("explore") end
 	if not H.exploreScholarView then -- 탐험 통계는 지상 탐험 메뉴에만 표시한다
 	local availableSites, pendingSites, remain = 0, 0, 0
 	-- [발견률] 기존 서버 미발견 수와 동일한 공유 탐험 보상풀의 개수만 사용한다.
@@ -23287,6 +23361,7 @@ function RENDERERS.encyclopedia()
 	end
 end
 function RENDERERS.scholar()
+	H.renderHarborOpeningLeads("scholar")
 	H.exploreScholarView = true
 	local ok, err = pcall(RENDERERS.explore)
 	H.exploreScholarView = nil
@@ -24026,94 +24101,13 @@ function RENDERERS.quest()
 		add(function() return mkLabel(content, "기록된 탐험 항로 없음", 14, INK_SOFT, true) end)
 	end
 	elseif section == "sea" then
-	-- 지상 탐험 일지와 같은 전체 너비 한 줄. 실제 수락/출격 조건은 수정하지 않는다.
-	local groups, groupByKey, seen = {}, {}, {}
-	local here = view.player.portId
-	local function navalRow(q, active)
-		if seen[q.id] or (q.kind ~= "win" and q.kind ~= "war_clear") then return end
-		seen[q.id] = true
-		local done = math.min(q.progress or 0, q.amount or 1)
-		local total = math.max(1, q.amount or 1)
-		local w = view.war
-		local targetId = q.warId or (q.story2 and q.story2.warId)
-		if not targetId and q.regionId then targetId = "war_" .. q.regionId end
-		local operation
-		for _, candidate in view.wars or {} do
-			if targetId and candidate.id == targetId then operation = candidate; break end
-		end
-		local designatedPort=q.portId or (operation and operation.portId)
-		local designated=designatedPort and PortData.Ports[designatedPort]
-		local localPort=PortData.Ports[here]
-		local area=operation and operation.region
-		local isLocal=if designated then designatedPort==here else not area or operation.atPort
-		local locationKey=if designated then designatedPort elseif isLocal then here else "region:"..area
-		local locationName=if designated then designated.name elseif isLocal then (localPort and localPort.name or "현재 항구")
-			else (operation.regionName or area).." 항구"
-		local caption, enabled, action = "출격", true, nil
-		local detail = string.format("%d/%d · 난이도 %d/5", done, total, math.clamp(q.grade or 1, 1, 5))
-		if done >= total then
-			caption, enabled = "목표 달성", false
-		elseif q.portId and q.portId ~= view.player.portId then
-			caption, action = "항해 지도", function() openTab("map") end
-			detail ..= " · " .. (q.portName or "목적지")
-		elseif q.kind == "war_clear" then
-			if w then
-				if w.id == targetId then
-					if w.next and view.ship.hull < view.ship.maxHull * 0.25 then
-						caption, enabled, action = "선체 수리", true, function() openTab("yard", nil, nil, "maintenance") end
-					else
-						caption, enabled, action = "해전 이어하기", w.next == true, function() call("WarNext") end
-					end
-					detail ..= string.format(" · %d/%d파도", w.wave, w.total)
-				else
-					caption, enabled = "다른 작전 진행 중", false
-				end
-			elseif operation then
-				caption, enabled, action = "해상맵 입장", operation.blocked == nil, function() call("WarStart", { id = operation.id }) end
-				detail ..= if operation.blocked then " · " .. operation.blocked else string.format(" · %d파도", operation.waves)
-			else
-				caption, action = "작전 확인", function() openTab("war") end
-			end
-		elseif w then
-			-- Hunt는 진행 중인 함대전을 종료하므로 일지에서 실수로 포기하지 않게 한다.
-			caption, enabled = "함대전 진행 중", false
-		elseif view.ship.hull < view.ship.maxHull * 0.3 then
-			caption, enabled = "선체 수리 필요", false
-		else
-			caption, action = "해상맵 입장", function() call("Hunt",{questId=q.id}) end
-		end
-		local group=groupByKey[locationKey]
-		if not group then
-			group={key=locationKey,name=locationName,here=isLocal,rows={}}
-			groupByKey[locationKey]=group; table.insert(groups,group)
-		end
-		local actions={{text=caption,color=COLORS.red,enabled=enabled and action~=nil,onClick=action}}
-		if operation and operation.blocked and not w and done<total then
-			table.insert(actions,{text="해도",color=COLORS.blue,onClick=function() openTab("map") end})
-		end
-		table.insert(group.rows,{quest=q,detail=detail,actions=actions})
-	end
-	for _, q in view.quests.active do navalRow(q, true) end
-	for _, q in view.quests.available do navalRow(q, false) end
-	if #groups > 0 then
-		table.sort(groups,function(a,b)
-			if a.here~=b.here then return a.here==true end
-			return a.name==b.name and a.key<b.key or a.name<b.name
+		-- No second quest or reward list: the existing activity tabs launch local battles.
+		add(function()
+			return mkRow(content,"현재 항구의 해상 전투","다음 이야기와 보상은 내 저널에서 확인해요.",{
+				{text="해상전",color=COLORS.blue,onClick=function() openTab("battle") end},
+				{text="함대전",color=COLORS.blue,onClick=function() openTab("war") end},
+			},64)
 		end)
-		for _, group in groups do
-			add(function() return mkHeader(content,group.name.." · 해상 전투") end)
-			for _, item in group.rows do
-				add(function()
-					local row=mkRow(content,item.quest.name,item.detail,item.actions,88)
-					row.Name="NavalQuestRow"
-					row:SetAttribute("QuestId",item.quest.id)
-					return row
-				end)
-			end
-		end
-	else
-		add(function() return mkLabel(content, "진행 가능한 해상 전투 의뢰 없음", 14, INK_SOFT, true) end)
-	end
 	elseif section == "done" then
 	if #view.quests.done == 0 then
 		add(function() return mkLabel(content, "완료한 기록 없음", 14, INK_SOFT, true) end)
@@ -24135,6 +24129,7 @@ end
 
 -- 카드전은 대결과 수령만 담당하고 편성·수집은 선장실의 내 카드로 연결한다.
 function RENDERERS.gwent()
+	H.renderLocalStoryActions("cards")
 	local book = view.cardbook or {}
 	local ledger = book.routine or {}
 	local rewardReady = ledger.practiceCredit or (ledger.duelCredits or 0) > 0
@@ -24180,6 +24175,7 @@ end
 -- 전투 본부의 대규모 해전 의뢰: 여러 파도로 이어지는 작전
 function RENDERERS.board()
 	H.walletBar("tavern")
+	H.renderHarborOpeningLeads("tavern")
 	local q = view.tavernQ or {}
 	add(function()
 		local merchant=mkRow(content,"카드 상인","이 지역·중립 배틀카드 상자 · 게임 코인",{
@@ -24416,12 +24412,19 @@ end
 
 function RENDERERS.war()
 	H.walletBar("tavern")
+	local operations, linked = {}, {}
+	for _, row in (view.portStoryActions and view.portStoryActions.fleet) or {} do
+		linked[row.opId]=true
+	end
+	for _, op in view.wars or {} do
+		if not op.questOnly and not linked[op.id] and op.atPort and not op.blocked then table.insert(operations,op) end
+	end
 	local w = view.war
 	local completed = if w then math.clamp(w.completed or (w.wave - 1), 0, w.total) else 0
 	H.statStrip({
 		{ "선체", string.format("%d/%d", view.ship.hull, view.ship.maxHull), tone = if view.ship.hull < view.ship.maxHull * 0.5 then "bad" else "good" },
 		{ "함대전", if w then string.format("%d/%d 완료", completed, w.total) else "미진행", current = if w then completed else nil, maximum = if w then w.total else nil, tone = "key" },
-		{ "작전 후보", tostring(#(view.wars or {})) .. "개", tone = "key" },
+		{ "작전 후보", tostring(#operations) .. "개", tone = "key" },
 	})
 	if w then
 		add(function()
@@ -24447,10 +24450,11 @@ function RENDERERS.war()
 		end)
 	end
 	local selected
-	for _, c in view.wars or {} do
+	for _, c in operations do
 		if c.id == H.warDetailId then selected = c; break end
 	end
 	if not selected then H.warDetailId = nil; H.warListReturn = nil end
+	if not selected then H.renderLocalStoryActions("fleet") end
 	if selected then
 		local c = selected
 		add(function()
@@ -24501,7 +24505,7 @@ function RENDERERS.war()
 		add(function() return mkHeader(content, "작전 의뢰") end)
 		local filter = H.warFilter or "all"
 		local readyCount, recentCount = 0, 0
-		for _, c in view.wars or {} do
+		for _, c in operations do
 			if c.blocked == nil and w == nil then readyCount += 1 end
 			if (c.cooldownRemaining or 0) > 0 and not (w and w.id == c.id) then recentCount += 1 end
 		end
@@ -24514,7 +24518,7 @@ function RENDERERS.war()
 			grid.CellPadding = UDim2.fromOffset(4, 4)
 			grid.SortOrder = Enum.SortOrder.LayoutOrder
 			grid.Parent = bar
-			for i, item in { {"all", "전체 " .. #(view.wars or {})}, {"ready", "출격 가능 " .. readyCount}, {"recent", "최근 완료 " .. recentCount} } do
+			for i, item in { {"all", "전체 " .. #operations}, {"ready", "출격 가능 " .. readyCount}, {"recent", "최근 완료 " .. recentCount} } do
 				local selected = filter == item[1]
 				local button = mkButton(bar, item[2], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
 					if selected then return end
@@ -24538,11 +24542,11 @@ function RENDERERS.war()
 			task.defer(fitWarFilters)
 			return bar
 		end)
-		if #(view.wars or {}) == 0 or (filter == "ready" and readyCount == 0) or (filter == "recent" and recentCount == 0) then
+		if #operations == 0 or (filter == "ready" and readyCount == 0) or (filter == "recent" and recentCount == 0) then
 			add(function() return mkLabel(content, "현재 선택할 작전이 없어요.", 16, INK_SOFT, false) end)
 		else
 			-- 작전별 한 행. 상세에서 복귀할 때 기존 필터와 스크롤 위치를 유지한다.
-			for _, c in view.wars or {} do
+			for _, c in operations do
 				if filter == "ready" and (c.blocked ~= nil or w ~= nil) then continue end
 				if filter == "recent" and ((c.cooldownRemaining or 0) <= 0 or (w and w.id == c.id)) then continue end
 				add(function()
@@ -24627,6 +24631,7 @@ function RENDERERS.battle()
 		return bar
 	end)
 	if page == "sortie" then
+		H.renderLocalStoryActions("naval")
 		-- 탐험과 같은 단일 목록. 출격 조건은 한 번만 표시하고 각 행에 행동을 둔다.
 		local canHunt = not view.war and view.ship.hull >= view.ship.maxHull * 0.3
 		local sortieStatus = if view.war then "함대전 진행 중" elseif not canHunt then "선체 30% 미만 · 수리 필요" else "출격 가능"
