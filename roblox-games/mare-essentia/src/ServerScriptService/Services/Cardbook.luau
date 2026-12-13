@@ -147,9 +147,21 @@ return function(D, S)
 	local function utcDay() return math.floor(os.time() / 86400) end
 	local function rngOf(ctx) return (ctx and ctx.rng) or math.random end
 
-	local function shopClaimable(book,id)
+	local function shopClaimable(book,id,reserved)
 		local d=CB.def(id)
-		return d~=nil and (book.owned[id] or 0)<(if d.maxCopies==1 then 1 else 9)
+		return d~=nil and (book.owned[id] or 0)+(reserved or 0)<(if d.maxCopies==1 then 1 else 9)
+	end
+
+	local function paidReservations(state)
+		local pending = state.stats.tavernTierBox
+		local reserved = {}
+		if pending then
+			local pool = chest.pool(D,pending.region,true)
+			for _, id in pending.ids do
+				if pool[id] then reserved[id]=1 end
+			end
+		end
+		return reserved
 	end
 	local function shopAccess(state)
 		local port=D.Ports.Ports[state.portId]
@@ -172,9 +184,9 @@ return function(D, S)
 
 	-- 보상은 남아 있어도 다른 정상 획득으로 이전 후보가 모두 한도에 닿을 수 있다.
 	-- 아직 고를 수 있는 후보가 있으면 저장된 선택권과 토큰을 그대로 보존한다.
-	local function canTakeEarnedChoice(book, source, offer, id)
-		return if source == "practice" and offer.battleBox then CB.practiceRewardEligible(book, id)
-			else CB.routineEligible(book, id)
+	local function canTakeEarnedChoice(book, source, offer, id, reserved)
+		return if source == "practice" and offer.battleBox then CB.practiceRewardEligible(book, id, reserved)
+			else CB.routineEligible(book, id, reserved)
 	end
 
 	local function canUseStoredOffer(book, source, offer)
@@ -241,13 +253,14 @@ return function(D, S)
 		return nil
 	end
 
-	local function openEarned(book, source, rng)
+	local function openEarned(state, book, source, rng)
 		local r = CB.routineState(book)
+		local reserved = paidReservations(state)
 		if source == "duel" and r.duelCredits > 0 then
 			local previous = r.duel
-			if not previous or canUseStoredOffer(book, source, previous) then return CB.routineOffer(book, source, rng) end
+			if not previous or canUseStoredOffer(book, source, previous) then return CB.routineOffer(book, source, rng, reserved) end
 			r.duel = nil
-			local fresh = CB.routineOffer(book, source, rng)
+			local fresh = CB.routineOffer(book, source, rng, reserved)
 			if not fresh then r.duel = previous end -- 새 후보를 못 만들면 기존 미수령 상태도 보존한다.
 			return fresh
 		end
@@ -256,7 +269,7 @@ return function(D, S)
 		if canUseStoredOffer(book, source, previous) then return previous end
 		if not chest or not D.BoardingCards.collectionRarity then return nil end
 		local pool, neutral = chest.pool(D, book.faction)
-		local reserved, grades = {}, {}
+		local grades = {}
 		for _, other in { "tavern", "duel" } do
 			local pending = r[other]
 			for _, id in pending and pending.ids or {} do reserved[id] = (reserved[id] or 0) + 1 end
@@ -297,7 +310,7 @@ return function(D, S)
 	function handlers.CardRoutineOffer(state, p, ctx)
 		local source = type(p) == "table" and p.source
 		if source ~= "practice" and source ~= "duel" then return false, "고를 보상이 없어요" end
-		local offer = openEarned(C.get(state), source, rngOf(ctx))
+		local offer = openEarned(state, C.get(state), source, rngOf(ctx))
 		return if offer then true else false, if offer then "" elseif source == "practice" then "지금은 담을 수 있는 연습 카드 후보가 부족해요" else "현재 받을 수 있는 기본 카드가 없어요"
 	end
 
@@ -309,21 +322,28 @@ return function(D, S)
 		local book = C.get(state)
 		local r, source = CB.routineState(book), p.source
 		local shop=source=="tavern" and state.stats.tavernTierBox
-		if shop then
-			if shop.token~=p.token or not table.find(shop.ids,p.id) or not chest.pool(D,shop.region,true)[p.id] then
-				return false,"이미 처리되었거나 상자에 없는 후보예요"
-			end
-			if not shopClaimable(book,p.id) then
-				for _,id in shop.ids do
-					if shopClaimable(book,id) then return false,"이 카드는 보유 한도에 도달했어요. 다른 후보를 고르세요" end
-				end
+		if shop and shop.token==p.token then
+			if not table.find(shop.ids,p.id) then return false,"이미 처리되었거나 상자에 없는 후보예요" end
+			local pool=chest.pool(D,shop.region,true)
+			local function finish()
 				state.stats.tavernTierBox=nil
-				state.coins+=chest.ShopPrices[shop.tier]
-				return true,"후보가 모두 보유 한도에 도달해 코인을 돌려받았어요"
+				if r.tavern and (r.tavern.order==shop.order or r.tavern.token==shop.token) then r.tavern=nil end
+			end
+			if not pool[p.id] or not shopClaimable(book,p.id) then
+				for _,id in shop.ids do
+					if pool[id] and shopClaimable(book,id) then return false,"이 후보는 받을 수 없어요. 다른 후보를 고르세요" end
+				end
+				local amount=chest.shopPaidAmount(shop)
+				if not amount then return false,"이전 구매 금액을 확인할 수 없어 상자를 보관했어요. 코인은 추가 차감되지 않아요" end
+				-- Do not silently lose a partial refund to the existing save balance limit.
+				if state.coins>1000000000-amount then return false,"코인 보유 한도 때문에 환불을 미뤘어요. 상자는 그대로예요" end
+				finish()
+				state.coins+=amount
+				return true,string.format("받을 수 있는 후보가 없어 구매한 %d코인을 돌려받았어요",amount)
 			end
 			if not CB.grant(book,p.id,1) then return false,"이 카드를 선택할 수 없어요" end
 			book.lastGranted=p.id
-			state.stats.tavernTierBox=nil
+			finish()
 			return true,"배틀 카드 획득: "..CB.def(p.id).name
 		end
 		local offer = r[source]
@@ -336,13 +356,19 @@ return function(D, S)
 			end
 			return false, "이 카드의 보유 한도에 도달했어요. 다른 후보를 골라 주세요"
 		end
+		-- Old saves may already overlap at the last copy. Preserve the paid
+		-- options first, but never spend or reroll the blocked earned credit.
+		local paid = paidReservations(state)
+		if not canTakeEarnedChoice(book, source, offer, p.id, paid[p.id]) then
+			return false, "구매한 상자에 남겨 둔 카드예요. 구매 상자 먼저 처리하거나 다른 후보를 고르세요"
+		end
 		if not CB.grant(book, p.id, 1) then return false, "이 카드는 받을 수 없어요" end
 		book.lastGranted, r[source] = p.id, nil
 		if source == "practice" then
 			r.practiceChests = math.max(0, r.practiceChests - 1)
 		elseif source == "duel" then
 			r.duelCredits = math.max(0, r.duelCredits - 1)
-			openEarned(book, "duel", rngOf(ctx))
+			openEarned(state, book, "duel", rngOf(ctx))
 		end
 		return true, (if source == "practice" and offer.battleBox then "배틀카드 획득: " else "기본 카드 획득: ") .. CB.def(p.id).name
 	end
@@ -460,21 +486,32 @@ return function(D, S)
 		local tier=if p.tier==nil then 1 else p.tier
 		local regions,allowed,reasons=shopAccess(state)
 		local region=if p.region==nil then regions[1] else p.region
-		local price=type(tier)=="number" and chest.ShopPrices[tier]
+		local quote=chest.newShopPayment(tier,order,r.sequence+1)
+		local price=quote and quote.amount
 		if not price then return false,"상자 등급을 확인해 주세요" end
 		if #regions==0 then return false,"항구의 주점에서 구매할 수 있어요" end
 		if type(region)~="string" or not table.find(regions,region) then return false,"그 진영 상자는 해당 지역 항구에서 살 수 있어요" end
 		if not allowed[tier] then return false,reasons[tier] end
 		if state.coins<price then return false,"코인이 부족해요" end
 		local pool,neutral=chest.pool(D,region,true)
-		for id in pool do if not shopClaimable(book,id) then pool[id]=nil end end
+		local reserved={}
+		for _,source in {"practice","duel","tavern"} do
+			local offer=r[source]
+			if offer and offer.faction==book.faction and (source~="practice" or r.practiceChests>0)
+				and (source~="duel" or r.duelCredits>0) then
+				for _,id in offer.ids do
+					if canTakeEarnedChoice(book,source,offer,id) then reserved[id]=(reserved[id] or 0)+1 end
+				end
+			end
+		end
+		for id in pool do if not shopClaimable(book,id,reserved[id]) then pool[id]=nil end end
 		if not chest.canBuy(pool,tier,neutral) then return false,"이 등급의 받을 수 있는 후보가 부족해요. 코인은 쓰지 않았어요" end
 		local ids=chest.draw(pool,tier,rngOf(ctx),neutral,book.owned)
 		if not ids then return false,"후보를 구성할 수 없어 코인은 사용하지 않았어요" end
 		r.sequence+=1
 		r.tavernOrder=order
 		state.coins-=price
-		state.stats.tavernTierBox={token=r.sequence,order=order,ids=ids,tier=tier,region=region}
+		state.stats.tavernTierBox={token=r.sequence,order=order,ids=ids,tier=tier,region=region,payment=quote}
 		return true,chest.Names[tier].." 상자를 샀어요. 세 후보 중 한 장을 골라 주세요",r.sequence
 	end
 
