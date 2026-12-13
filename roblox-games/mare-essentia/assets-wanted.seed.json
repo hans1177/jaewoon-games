@@ -490,13 +490,16 @@
   {
     "id": "port-identity-sign",
     "kind": "Town",
-    "purpose": "항구별 그림 간판 세트 (15종, 시작 항구 15곳)",
+    "purpose": "항구별 목조·금속 실물 간판 세트 (15종, 시작 항구 15곳)",
     "status": "missing",
     "prompts": "docs/port_asset_prompts.csv (category=sign)",
     "candidates": [
-      "docs/port_asset_prompts.csv 의 prompt_en 으로 3D 생성(직접 제작물) 후 라이선스 파일 동봉",
-      "CC0 대체: Kenney Castle/Fantasy Town Kit 부품 조합"
+      "기존 승인 CC0 목조 간판·금속 브래킷 원본 우선 재사용. 문화권별 형태·재질 가공 후 원본 URL·라이선스·원본 및 파생 SHA256을 기록한다.",
+      "OpenGameArt 목조 간판(CC0, Overaction Game Studio): https://opengameart.org/content/wooden-sign ; 질감 있는 중세 목조 간판(CC0, allinonemovie): https://opengameart.org/content/textured-medieval-sign ; kernelCAD 목조·철제 걸이(CC0): https://kernelcad.com/catalog/props/hanging-sign/ ; 일본 상점 간판 틀(CC0): https://3dassets.dev/assets/feudal-japan-castle-town-shop-sign-frame-67e52f61 ; 원본 다운로드·해시·문화 및 시대 적합성 검증 전에는 후보 상태만 유지"
     ],
+    "placementGuidance": "런던·서유럽은 철제 걸이 목판, 북유럽은 도색 목판, 조선은 가로 목제 현판, 일본은 세로 목판, 중국은 가로 현판, 오스만·인도양은 시대에 맞는 목판·금속 장식으로 가공한다. 기존 출입구 기준에 부착하고 통행·문·건물 외관을 가리지 않는다. 공중 아이콘·주류 그림·임시 도형 금지. 동일 문화권 원본 재사용 우선.",
+    "replacementGate": "CC0_LICENSE_SOURCE_SHA256_DERIVATION_UNIVERSE_PERMISSION_NATIVE_VISUAL_QA",
+    "autoBindWithoutRuntimeProof": false,
     "inboxPath": "assets/inbox/Town/<asset_id>.glb",
     "assets": [
       "london_shop_sign",
