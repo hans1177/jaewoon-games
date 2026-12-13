@@ -139,33 +139,55 @@ return function(D, S)
 
 	function C.routineView(state, book)
 		local r = CB.routineState(book)
-		local rounds, issued = CB.routineDaily(book, utcDay())
+		local today = utcDay()
 		local duel = activeDuels[state]
 		local function read(offer)
 			return offer and { token = offer.token, ids = offer.ids, order = offer.order } or nil
 		end
 		return {
 			practice = read(r.practice), duel = read(r.duel), tavern = read(r.tavern),
-			practiceCredit = r.practiceCredit == true, duelCredits = r.duelCredits,
-			rounds = rounds, roundsPerCard = CB.DUEL_ROUNDS_PER_CARD,
-			duelLeft = math.max(0, CB.DUEL_DAILY_LIMIT - issued),
+			practiceCredit = r.practiceChests > 0, practiceChests = r.practiceChests,
+			practiceEarnedToday = (r.practiceDay or 0) >= today, duelCredits = r.duelCredits,
+			rounds = 0, roundsPerCard = CB.DUEL_ROUNDS_PER_CARD, duelLeft = 0,
 			price = CB.TAVERN_CARD_PRICE, nextOrder = r.tavernOrder + 1,
 		}, duel, finishedDuels[state]
 	end
 
 	local function openEarned(book, source, rng)
 		local r = CB.routineState(book)
-		if (source == "practice" and r.practiceCredit) or (source == "duel" and r.duelCredits > 0) then
+		if source == "duel" and r.duelCredits > 0 then
 			return CB.routineOffer(book, source, rng)
 		end
-		return nil
+		if source ~= "practice" or r.practiceChests <= 0 then return nil end
+		if r.practice then return r.practice end
+		local chest = D.Quests.BattleChest
+		if not chest or not D.BoardingCards.collectionRarity then return nil end
+		local pool, neutral = chest.pool(D, book.faction)
+		local reserved, grades, lowNeutral = {}, {}, false
+		for _, other in { "tavern", "duel" } do
+			local pending = r[other]
+			for _, id in pending and pending.ids or {} do reserved[id] = (reserved[id] or 0) + 1 end
+		end
+		for id, grade in pool do
+			if CB.practiceRewardEligible(book, id, reserved[id]) then
+				grades[grade] = (grades[grade] or 0) + 1
+				if grade == 1 and neutral[id] then lowNeutral = true end
+			else pool[id] = nil end
+		end
+		-- 등급에 따라 열기 성공 여부가 달라져 재시도로 확률을 바꾸지 않게 난수보다 먼저 검사한다.
+		if (grades[1] or 0) < 3 or not grades[2] or not grades[3] or not lowNeutral then return nil end
+		local ids = chest.draw(pool, 1, rng, neutral)
+		if not ids then return nil end
+		r.sequence += 1
+		r.practice = { token = r.sequence, ids = ids, faction = book.faction, battleBox = true }
+		return r.practice
 	end
 
 	function handlers.CardRoutineOffer(state, p, ctx)
 		local source = type(p) == "table" and p.source
 		if source ~= "practice" and source ~= "duel" then return false, "고를 보상이 없어요" end
 		local offer = openEarned(C.get(state), source, rngOf(ctx))
-		return if offer then true else false, if offer then "" else "현재 받을 수 있는 기본 카드가 없어요"
+		return if offer then true else false, if offer then "" elseif source == "practice" then "지금은 담을 수 있는 연습 카드 후보가 부족해요" else "현재 받을 수 있는 기본 카드가 없어요"
 	end
 
 	function handlers.CardRoutineClaim(state, p, ctx)
@@ -178,36 +200,39 @@ return function(D, S)
 		local offer = r[source]
 		if not offer or offer.token ~= p.token or offer.faction ~= book.faction
 			or not table.find(offer.ids, p.id) then return false, "이미 처리되었거나 다른 카드 선택이에요" end
-		if not CB.routineEligible(book, p.id) then return false, "이 카드의 보유 한도에 도달했어요. 다른 후보를 골라 주세요" end
+		local permitted = if source == "practice" and offer.battleBox then CB.practiceRewardEligible(book, p.id)
+			else CB.routineEligible(book, p.id)
+		if not permitted then return false, "이 카드의 보유 한도에 도달했어요. 다른 후보를 골라 주세요" end
 		if not CB.grant(book, p.id, 1) then return false, "이 카드는 받을 수 없어요" end
 		book.lastGranted, r[source] = p.id, nil
 		if source == "practice" then
-			r.practiceCredit = nil
+			r.practiceChests = math.max(0, r.practiceChests - 1)
 		elseif source == "duel" then
 			r.duelCredits = math.max(0, r.duelCredits - 1)
 			openEarned(book, "duel", rngOf(ctx))
 		end
-		return true, "기본 카드 획득: " .. CB.def(p.id).name
+		return true, (if source == "practice" and offer.battleBox then "배틀카드 획득: " else "기본 카드 획득: ") .. CB.def(p.id).name
 	end
 
-	-- 연습 덱은 기존 대여 덱. 첫 서버 확인 승리는 한 장 선택권만 만든다.
+	-- 연습 덱은 기존 대여 덱. UTC 날짜별 첫 서버 확인 승리는 봉인된 상자만 지급한다.
 	local PRACTICE_SEED = 51
 	function C.practiceBook(state)
 		local faction = D.BoardingCards.factionOf(state.nationId)
 		return { ids = CB.practiceDeckIds(faction), tier = {}, bonus = {}, faction = faction, practice = true }
 	end
 
-	function handlers.CardPractice(state, p, ctx)
+	function handlers.CardPractice(state, p)
 		local actions = type(p) == "table" and p.actions
 		if type(actions) ~= "table" or #actions > 200 then return false, "잘못된 요청" end
 		local r = D.BoardingCards.replay("boarding", PRACTICE_SEED, { faction = D.BoardingCards.factionOf(state.nationId), book = C.practiceBook(state) }, {}, actions)
 		if not r or r.winner ~= "me" then return false, "아직 이기지 못했어요. 다시 도전!" end
 		local book = C.get(state)
-		if book.practiceDone then return true, "연습전 승리! (보상은 처음 한 번만)" end
-		book.practiceDone = true
-		CB.routineState(book).practiceCredit = true
-		openEarned(book, "practice", rngOf(ctx))
-		return true, "연습전 첫 승리! 내 카드에서 기본 카드 한 장을 고르세요"
+		book.practiceDone = true -- 입문 의뢰 조건과 일일 상자는 별개다.
+		local progress, today = CB.routineState(book), utcDay()
+		if (progress.practiceDay or 0) >= today then return true, "연습전 승리! 오늘 상자는 이미 받았어요" end
+		progress.practiceDay = today
+		progress.practiceChests += 1
+		return true, "연습전 승리! 오늘의 카드 상자 1개 획득"
 	end
 
 	function handlers.CardStarterLoanReview(state)
@@ -238,7 +263,7 @@ return function(D, S)
 		local introLoan=not questId and S.Quest.readyForAction(state,introQuest,"starter")
 		local loaned = not CB.validateDeck(book, spec.ids)
 		if loaned then
-			if not foe and not introLoan then return false, "일반 대결은 소장 덱이 필요해요. 이야기와 연습에서 카드를 모아 주세요" end
+			if not foe and not introLoan then return false, "일반 대결은 소장 덱이 필요해요. 카드 상자에서 카드를 모아 주세요" end
 			local lesson = C.practiceBook(state)
 			spec = { ids = lesson.ids, tier = {}, bonus = {}, faction = lesson.faction, leader = book.leader, loaned = true }
 		end
@@ -253,7 +278,7 @@ return function(D, S)
 		return true, ""
 	end
 
-	function handlers.CardDuelEnd(state, p, ctx)
+	function handlers.CardDuelEnd(state, p)
 		local duel = activeDuels[state]
 		local actions = type(p) == "table" and p.actions
 		if not duel or type(actions) ~= "table" or #actions > 200 or p.duelId ~= duel.id or p.seed ~= duel.seed then
@@ -282,33 +307,10 @@ return function(D, S)
 			if active and r.winner == "me" then active.delivered = 1 end
 			return true, if r.winner == "me" then "입문 대여 대결 승리!" elseif r.winner == "draw" then "입문 대여 대결 무승부" else "입문 대여 대결 패배"
 		end
-		local book = C.get(state)
-		local progress = CB.routineState(book)
-		local today = utcDay()
-		local rounds, issued = CB.routineDaily(book, today)
-		local alreadyCapped = issued >= CB.DUEL_DAILY_LIMIT
-		if not alreadyCapped and wonRounds > 0 then
-			rounds += wonRounds
-			while rounds >= CB.DUEL_ROUNDS_PER_CARD and issued < CB.DUEL_DAILY_LIMIT do
-				rounds -= CB.DUEL_ROUNDS_PER_CARD
-				issued += 1
-				progress.duelCredits += 1
-			end
-			progress.day, progress.rounds, progress.issued = today, if issued >= CB.DUEL_DAILY_LIMIT then 0 else rounds, issued
-			openEarned(book, "duel", rngOf(ctx))
-		end
+		-- 일반 대결은 계속 할 수 있다. 신규 카드·코인 보상만 보류한다.
 		local intro = state.quests.active.intro_card_3
 		if intro and r.winner == "me" then intro.delivered = 1 end
-		local label = if r.winner == "me" then "카드 대결 승리!" elseif r.winner == "draw" then "비겼어요." else "카드 대결 패배."
-		if alreadyCapped and r.winner == "me" then
-			state.coins += 30
-			return true, label .. " 오늘 카드 보상은 끝났어요 (+30코인)"
-		end
-		if alreadyCapped or issued >= CB.DUEL_DAILY_LIMIT then
-			return true, label .. " 오늘 카드 보상은 최대 3회예요"
-		end
-		return true, string.format("%s 실제로 이긴 판 %d · 카드 진행 %d/%d%s", label, wonRounds, rounds,
-			CB.DUEL_ROUNDS_PER_CARD, if progress.duelCredits > 0 then " · 내 카드에서 보상 선택" else "")
+		return true, if r.winner == "me" then "카드 대결 승리!" elseif r.winner == "draw" then "비겼어요." else "카드 대결 패배."
 	end
 
 	-- 구매를 누르면 180 게임 코인과 후보들이 같은 저장 상태에 기록된다.
