@@ -1776,7 +1776,6 @@ return {
 	["Portraits/comp_xcrew_af_awa"] = 130876953750603,
 	["Portraits/comp_xcrew_af_binta"] = 80651494227694,
 	["Portraits/comp_xcrew_af_hawa"] = 129121096479195,
-	["Portraits/comp_xcrew_af_juma"] = 118076857067815,
 	["Portraits/comp_xcrew_af_nandi"] = 92729536636968,
 	["Portraits/companions_africa"] = 103226240679495,
 	["Portraits/companions_americas"] = 73587104340748,

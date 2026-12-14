@@ -49,6 +49,21 @@ if (contentSafety?.enabled !== true) throw new Error('IMAGE_CONTENT_SAFETY_POLIC
 const blockedPaths = new Set(contentSafety.blockedAssets.flatMap(row => row.sourcePaths || []));
 const blockedHashes = new Set(contentSafety.blockedAssets.flatMap(row => row.sha256 || []));
 const blockedIds = new Set(contentSafety.blockedAssets.flatMap(row => row.assetIds || []).map(String));
+// Mare owner-directed permanent portrait hold. Do not re-submit the same source under another name or key.
+const excludedCompanionPortrait = {
+  key: 'Portraits/comp_xcrew_af_juma',
+  source: ROOT + '/assets/portraits/comp_xcrew_af_juma.png',
+  assetId: '118076857067815',
+  sourceSha256: 'c606cf074992d4959de5888b6712251fa11a8e459ce01fb98ab90a94437ab8db',
+  holdReason: 'OWNER_MODERATION_HOLD_DO_NOT_RESUBMIT',
+};
+blockedPaths.add(excludedCompanionPortrait.source);
+blockedHashes.add(excludedCompanionPortrait.sourceSha256);
+blockedIds.add(excludedCompanionPortrait.assetId);
+function isExcludedCompanionPortrait(key, row) {
+  return key === excludedCompanionPortrait.key || String(row?.assetId || '') === excludedCompanionPortrait.assetId
+    || row?.source === excludedCompanionPortrait.source || row?.sourceSha256 === excludedCompanionPortrait.sourceSha256;
+}
 // Visually reviewed project-original illustration (not a copy of the historical blocked photo).
 // The exception is bound to these bytes on this path. Historical blocked hashes/IDs still win.
 const reviewedCardReplacementPath = ROOT + '/assets/cardart/nav_compass_rose.jpg';
@@ -131,7 +146,7 @@ if (process.argv.includes('--dropbox-image-visual-review')) {
     if(!kind||(!zoo&&row.status!=='accepted')||!/^([a-z0-9_-]+)\.png$/.test(row.file||'')||
        remote!=='/Vibe2Transfer/inbox/'+row.kind+'/'+row.file)continue;
     const name=row.file.slice(0,-4),key=kind[0]+'/'+name,digest=row.sha256;
-    if(!/^[a-f0-9]{64}$/.test(digest||'')||doc.approved[key]||registered[key]?.assetId||
+    if(isExcludedCompanionPortrait(key)||!/^[a-f0-9]{64}$/.test(digest||'')||doc.approved[key]||registered[key]?.assetId||
        blockedHashes.has(digest)||counts.get(digest)!==1||existingHashes.has(digest)||
        reviews[key]?.sourceSha256===digest)continue;
     const source=root+kind[1]+'/'+row.file,proofPath=source+'.license.json';
@@ -2761,6 +2776,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     const ext = compressedGlb ? '.glb' : path.extname(f).toLowerCase();
     const name = compressedGlb ? path.basename(f, '.glb.gz') : path.basename(f, ext);
     const sourceFileName = compressedGlb ? f.slice(0, -3) : f;
+    if (isExcludedCompanionPortrait(kind + '/' + name)) continue;
     // Leave the old JPEG in the repository; plan only the reviewed replacement for opted-in knowledge IDs.
     if (kind === 'CardArt' && transparentKnowledge['CardArt/' + name] && ext !== '.png') continue;
     const ownerApprovedMonsterHashes = {
@@ -3833,6 +3849,16 @@ for (const [id, failure] of residentRepairHolds) {
   }
 }
 for (const [name, row] of Object.entries(refinedPlan ? {} : registry.assets)) {
+  if (isExcludedCompanionPortrait(name, row)) {
+    // Preserve the exact historical receipt, but never as an active registered asset or a permission target.
+    if (name === excludedCompanionPortrait.key && String(row.assetId) === excludedCompanionPortrait.assetId
+        && row.source === excludedCompanionPortrait.source && row.sourceSha256 === excludedCompanionPortrait.sourceSha256) {
+      registry.excludedImageReceipts ||= {};
+      registry.excludedImageReceipts[name] ||= {...row, holdReason: excludedCompanionPortrait.holdReason};
+    }
+    delete registry.assets[name];
+    continue;
+  }
   if (blockedIds.has(String(row.assetId)) || blockedHashes.has(row.sourceSha256)
       || (blockedPaths.has(row.source) && !(name === 'CardArt/nav_compass_rose'
            && isReviewedCardReplacement(row.source, row.sourceSha256)))) delete registry.assets[name];
@@ -3991,6 +4017,7 @@ if (studioRegrantPath) {
 async function registerPlannedItem(item) {
   if (accountBlocked || (studioReregister && failures.length)) return;
   const id = item.kind + '/' + item.name;
+  if (isExcludedCompanionPortrait(id, {source: item.file})) return;
   let storedBytes;
   if (item.officialNativeRig) {
     try {
@@ -4561,8 +4588,9 @@ for (const item of plan) {
 }
 // 사용 권한: 공식 BatchGrantPermissionsRequest/Response로 25개씩 부여하고 실제 성공 목록만 기록한다.
 // HTTP 200이라도 일부 assetId가 오류면 그 항목은 승인되지 않은 것으로 유지한다.
-for (let offset = 0; !accountBlocked && offset < pendingPermissions.length; offset += 25) {
-  const batch = pendingPermissions.slice(offset, offset + 25);
+const grantablePermissions = pendingPermissions.filter(item => !isExcludedCompanionPortrait(item.id, item));
+for (let offset = 0; !accountBlocked && offset < grantablePermissions.length; offset += 25) {
+  const batch = grantablePermissions.slice(offset, offset + 25);
   try {
     const response = await request('https://apis.roblox.com/asset-permissions-api/v1/assets/permissions', {
       method: 'PATCH', headers: {'content-type': 'application/json'},
@@ -4696,7 +4724,9 @@ if (JSON.stringify(registry) !== registryBefore) {
 } else {
   console.log('MARE_ASSET_REGISTRY_UNCHANGED');
 }
-const lines = Object.entries(registry.assets).filter(([k, v]) =>
+const lines = Object.entries(registry.assets)
+  .filter(([key, row]) => !isExcludedCompanionPortrait(key, row))
+  .filter(([k, v]) =>
   !(k.startsWith('CardArt/') || k.startsWith('Terrain/veg_') || k.startsWith('Town/london_') || (k.startsWith('Town/') && portAssetNames.has(k.slice(5))) || /^Town\/busan_(?:landmark_base|landmark_full|palace)$/.test(k) || /^Menu\/vfx_(?:smoke|light)$/.test(k) || (k.startsWith('People/') && v.nativeRuntimeVerified === false)) || v.usePermissionGranted === true
 ).sort().map(([k, v]) => `\t["${k}"] = ${v.assetId},`);
 await fs.writeFile(LUAU_OUT, '-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n' + lines.join('\n') + (lines.length ? '\n' : '') + '}\n');
