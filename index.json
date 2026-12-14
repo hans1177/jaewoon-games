@@ -58,6 +58,33 @@
       "path": "runs/49203443607"
     },
     {
+      "runId": "49207760283",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-official-fit-review.json",
+      "portBatch": null,
+      "at": "2026-12-14T04:17:01.698Z",
+      "sourceRevision": "85ee64d19a0de9d1c57a25097412bacf6f01c087",
+      "captureArtifact": {
+        "name": "studio-frames-49207760283",
+        "retentionDays": 1,
+        "runId": "49207760283"
+      },
+      "result": "FAIL",
+      "frames": 6,
+      "changedFrames": 4,
+      "summary": {
+        "plannedSteps": 21,
+        "completedSteps": 21,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 6,
+        "capturedFrames": 6,
+        "abortedEarly": true
+      },
+      "path": "runs/49207760283"
+    },
+    {
       "runId": "49204195083",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
@@ -272,33 +299,6 @@
         "abortedEarly": true
       },
       "path": "runs/49142564996"
-    },
-    {
-      "runId": "49138007914",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json",
-      "portBatch": null,
-      "at": "2026-12-13T17:10:41.690Z",
-      "sourceRevision": "cd7c8bd7249eb9ed36710135581f79a5fc727954",
-      "captureArtifact": {
-        "name": "studio-frames-49138007914",
-        "retentionDays": 1,
-        "runId": "49138007914"
-      },
-      "result": "FAIL",
-      "frames": 7,
-      "changedFrames": 7,
-      "summary": {
-        "plannedSteps": 410,
-        "completedSteps": 38,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 96,
-        "capturedFrames": 7,
-        "abortedEarly": true
-      },
-      "path": "runs/49138007914"
     },
     {
       "runId": "49121819003",
