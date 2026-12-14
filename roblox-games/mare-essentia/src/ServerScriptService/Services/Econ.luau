@@ -23,6 +23,7 @@ return function(D, S)
 	local pendingOps = {}
 	local QANAT = E and E.QANAT_STUDY
 	local pendingQanat = false
+	local pendingIndustrial = {}
 	local firstAdoptions: any = nil
 	local firstDiscoveries: any = nil
 	local lastFirstRead = -math.huge
@@ -333,6 +334,44 @@ return function(D, S)
 		return true,"도시로 연구 자료를 전달 중이에요. 공유 접수와 도시의 실용화는 별도로 확인해 주세요."
 	end
 
+	local function industrialEvidence(state, node)
+		for _, id in ipairs(node.reports) do
+			if not (state.discovered and state.discovered[id] and state.reported and state.reported[id]) then
+				return false
+			end
+		end
+		return true
+	end
+
+	local function industrialSubmissionStatus(state, t, node)
+		if not E.hasIndustrialRecipe(t, node) then return "outside" end
+		if t.industrialDossiers and t.industrialDossiers[node.id] then return "filed" end
+		if pendingIndustrial[t.id] and pendingIndustrial[t.id][node.id] then return "pending" end
+		if not industrialEvidence(state, node) then return "reports" end
+		return if worldStore then "ready" else "offline"
+	end
+
+	function X.handlers.FileIndustryStudy(state, payload)
+		local techId = type(payload) == "table" and payload.techId
+		local node = type(techId) == "string" and E.CIVIL_TECH_BY_ID[techId]
+		if not node or not node.recipe then return false, "제출할 경제 기술을 확인할 수 없어요." end
+		local w = ensure(state)
+		local town = w and w.towns[state.portId]
+		local status = town and industrialSubmissionStatus(state, town, node)
+		if status == "pending" or status == "filed" then return false, "이 도시는 이미 같은 자료를 받았거나 접수 중이에요." end
+		if status == "offline" then return false, "공용 도시 기록을 지금 이용할 수 없어요." end
+		if status ~= "ready" then return false, "해당 가공이 있는 항구에서 지정 지식 두 장의 보고를 먼저 완료해 주세요." end
+		local dev = S.Village and S.Village.portDev(state, town.id)
+		if not dev or not D.Facilities or not S.Harbor
+			or not D.Facilities.has("scholar", town.id, S.Harbor.level(state), dev.level) then
+			return false, "지금 항구의 학자에게 제출할 수 없어요."
+		end
+		pendingIndustrial[town.id] = pendingIndustrial[town.id] or {}
+		pendingIndustrial[town.id][techId] = true
+		worldDirty = true
+		return true, "도시로 검증 자료를 전달 중이에요. 실제 도입은 공방·재고·연구·국고를 갖춘 뒤 도시가 판단해요."
+	end
+
 	function X.town(state, portId)
 		local w = ensure(state)
 		if not w then return nil end
@@ -352,6 +391,21 @@ return function(D, S)
 		-- 학문명은 기존 백과사전의 활성 학문 이름을 그대로 사용한다.
 		if D.KnowledgeTree and D.KnowledgeTree.DisciplineById then
 			for _, node in ipairs(technology.rows) do
+				if node.industrial then
+					local definition = E.CIVIL_TECH_BY_ID[node.id]
+					local reports = {}
+					for _, id in ipairs(definition.reports) do
+						local card = D.Cards and D.Cards.ById[id]
+						local kNode = D.KnowledgeTree.ById[id]
+						local discipline = kNode and D.KnowledgeTree.DisciplineById[kNode.disc]
+						table.insert(reports, { id = id, name = card and card.name or id,
+							discipline = discipline and discipline.name or nil,
+							reported = state.reported and state.reported[id] == true })
+					end
+					local good = D.Ports and D.Ports.Goods[node.output]
+					node.industryStudy = { reports = reports, product = good and good.name or node.output,
+						status = if state.portId == portId then industrialSubmissionStatus(state, t, definition) else "outside" }
+				end
 				local disc = D.KnowledgeTree.DisciplineById[node.discipline]
 				node.disciplineName = disc and disc.name or node.discipline
 			end
@@ -618,6 +672,15 @@ return function(D, S)
 			local candidate = E.snapshot(w)
 			local sentQanat = pendingQanat and QANAT and candidate.towns[QANAT.portId] ~= nil
 			if sentQanat then candidate.towns[QANAT.portId].qanatDossier = true end
+			local sentIndustrial = {}
+			for portId, dossiers in pairs(pendingIndustrial) do
+				local row = candidate.towns[portId]
+				if row then
+					sentIndustrial[portId] = table.clone(dossiers)
+					row.industrialDossiers = row.industrialDossiers or {}
+					for techId in pairs(dossiers) do row.industrialDossiers[techId] = true end
+				end
+			end
 			local attempts = table.clone(w.firstTechnologyAttempts or {})
 			candidate.revision = worldRevision + 1
 			candidate.writer = worldOwner
@@ -650,7 +713,19 @@ return function(D, S)
 					E.recordQanatDossier(w)
 					pendingQanat = false
 				end
-				worldDirty = pendingQanat == true
+				for portId, dossiers in pairs(sentIndustrial) do
+					local row = saved.towns and saved.towns[portId]
+					local town = w.towns[portId]
+					local queued = pendingIndustrial[portId]
+					for techId in pairs(dossiers) do
+						if row and row.industrialDossiers and row.industrialDossiers[techId] == true and town then
+							E.recordIndustrialDossier(town, techId)
+							if queued then queued[techId] = nil end
+						end
+					end
+					if queued and not next(queued) then pendingIndustrial[portId] = nil end
+				end
+				worldDirty = pendingQanat == true or next(pendingIndustrial) ~= nil
 				firstAdoptions = knownAdoptions(saved)
 				if w.firstTechnologyAttempts then
 					for techId, record in pairs(attempts) do
@@ -674,6 +749,15 @@ return function(D, S)
 					world, worldRevision = latest, conflict.revision
 					if pendingQanat and QANAT and latest.towns[QANAT.portId] and latest.towns[QANAT.portId].qanatDossier then
 						pendingQanat = false
+					end
+					for portId, dossiers in pairs(pendingIndustrial) do
+						local town = latest.towns[portId]
+						for techId in pairs(dossiers) do
+							if town and town.industrialDossiers and town.industrialDossiers[techId] then
+								dossiers[techId] = nil
+							end
+						end
+						if not next(dossiers) then pendingIndustrial[portId] = nil end
 					end
 					firstAdoptions = knownAdoptions(conflict)
 					local replay = pendingOps
@@ -718,6 +802,7 @@ return function(D, S)
 		world, worldRevision, worldDirty = nil, 0, false
 		lastRead, lastWrite, pendingOps = 0, 0, {}
 		pendingQanat = false
+		pendingIndustrial = {}
 		firstAdoptions, firstDiscoveries, lastFirstRead = nil, nil, -math.huge
 		confirmedMine, confirmedMineAt = nil, 0
 	end
