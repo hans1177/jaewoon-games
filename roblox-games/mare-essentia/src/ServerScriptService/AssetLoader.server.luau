@@ -325,10 +325,12 @@ end
 -- 최초 대기 대상과 실제 수입 순서를 일치시킨다. 기존 전체 큐·동시성은 유지한다.
 table.sort(queue, function(a, b)
 	if a.startup ~= b.startup then return a.startup end
-	local ap = if a.name == OfficialAdvancedRig.modelName then -2 elseif a.key == "Naval/ship-large" then -1 elseif a.key == "Naval/ship-medium" then 0 elseif earlyScenery[a.key] then 0.5
+	local ap = if a.name == OfficialAdvancedRig.modelName then -2
+		elseif a.kind == "People" and (a.name == OfficialAdvancedRig.woodlandTop or a.name == OfficialAdvancedRig.workBoots) then -1.5 elseif a.key == "Naval/ship-large" then -1 elseif a.key == "Naval/ship-medium" then 0 elseif earlyScenery[a.key] then 0.5
 		elseif a.kind == "Relics" and string.match(a.name, "^weapon%-") then 0.75
 		elseif earlyMobParts[a.key] then 0.8 elseif encounterOriginals[a.key] then 0.87 elseif a.captainGarment then 0.9 else order[a.kind] or 99
-	local bp = if b.name == OfficialAdvancedRig.modelName then -2 elseif b.key == "Naval/ship-large" then -1 elseif b.key == "Naval/ship-medium" then 0 elseif earlyScenery[b.key] then 0.5
+	local bp = if b.name == OfficialAdvancedRig.modelName then -2
+		elseif b.kind == "People" and (b.name == OfficialAdvancedRig.woodlandTop or b.name == OfficialAdvancedRig.workBoots) then -1.5 elseif b.key == "Naval/ship-large" then -1 elseif b.key == "Naval/ship-medium" then 0 elseif earlyScenery[b.key] then 0.5
 		elseif b.kind == "Relics" and string.match(b.name, "^weapon%-") then 0.75
 		elseif earlyMobParts[b.key] then 0.8 elseif encounterOriginals[b.key] then 0.87 elseif b.captainGarment then 0.9 else order[b.kind] or 99
 	if ap ~= bp then return ap < bp end
@@ -428,6 +430,7 @@ if core and #queue > 0 then
 			for index = cursor, #queue do
 				local item = queue[index]
 				item.priority = if item.startup then 0
+					elseif item.kind == "People" and (item.name == OfficialAdvancedRig.woodlandTop or item.name == OfficialAdvancedRig.workBoots) then 0.45
 					elseif not active then 1
 					elseif item.captainNation and activeNations[item.captainNation] and item.captainGarment then 0.5
 					elseif item.captainNation and activeNations[item.captainNation] then 1
