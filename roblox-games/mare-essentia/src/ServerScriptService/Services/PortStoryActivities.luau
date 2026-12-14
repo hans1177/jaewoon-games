@@ -54,7 +54,12 @@ function M.using(D, S)
 		for _, site in view.sites or {} do
 			if site.portId ~= state.portId then continue end
 			local localQuest = site.fieldStory
-			if site.unlocked and site.left > 0 and localQuest and table.find(site.observableCards or {},localQuest.cardId) then
+			local inquiry=site.storyInquiry
+			if inquiry and not inquiry.locked and not inquiry.recordReady then
+				add("explore",Q.ById[inquiry.questId],{siteId=site.id})
+			end
+			if site.unlocked and site.left > 0 and localQuest and (not inquiry or inquiry.questId~=localQuest.questId)
+				and table.find(site.observableCards or {},localQuest.cardId) then
 				local q=Q.ById[localQuest.questId]
 				if q and S.Quest.visible(state,q) then add("explore",q,{siteId=site.id}) end
 			end

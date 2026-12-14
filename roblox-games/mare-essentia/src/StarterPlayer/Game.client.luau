@@ -4535,8 +4535,8 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			close(); closeDeck()
 			local latest
 			for _, candidate in (view and view.sites) or {} do if candidate.id==site.id then latest=candidate; break end end
-			local room=latest and latest.storyBossRoom
-			if latest and ((room and room.questId==q.id and room.locked==nil and not room.recordReady) or (latest.unlocked and (latest.left or 0)>0)) then
+			local special=latest and (latest.storyBossRoom or latest.storyInquiry)
+			if latest and ((special and special.questId==q.id and special.locked==nil and not special.recordReady) or (latest.unlocked and (latest.left or 0)>0)) then
 				H.startField(latest,nil,{id=q.id,region=storyRegion,node=selectedNode})
 			end
 			if not inField then H.openCardAcquisition(storyRegion,selectedNode,nil,q.id) end
@@ -13840,10 +13840,10 @@ function H.startField(s, acquisition, storyReturn, court)
 		render()
 		return
 	end
-	local storyBoss=s.storyBossRoom
-	local bossRoute=storyReturn and not storyReturn.clueStage and not acquisition
-		and storyBoss and storyBoss.questId==storyReturn.id and storyBoss.locked==nil and not storyBoss.recordReady
-	if not acquisition and not court and not bossRoute and (not s.unlocked or (s.left or 0) <= 0) then
+	local special=s.storyBossRoom or s.storyInquiry
+	local explicitRoute=storyReturn and not storyReturn.clueStage and not acquisition
+		and special and special.questId==storyReturn.id and special.locked==nil and not special.recordReady
+	if not acquisition and not court and not explicitRoute and (not s.unlocked or (s.left or 0) <= 0) then
 		message = if (s.left or 0) <= 0 then "이미 조사를 마친 탐험지예요" else string.format("모험 Lv.%d부터 입장할 수 있어요", s.minLevel)
 		messageOk = false
 		render()
@@ -13933,7 +13933,7 @@ function H.startField(s, acquisition, storyReturn, court)
 		local quests=require(Shared:WaitForChild("Quests"))
 		local q=quests.ById[storyReturn.id]
 		if q and q.kind=="discover_card" and (quests.CardAcquisition.isPortRequest(q) or quests.CardAcquisition.isDiscoveryIntro(q))
-			and q.exploreSite==s.id and (bossRoute or table.find(s.observableCards or {},q.cardId)) then
+			and q.exploreSite==s.id and (explicitRoute or table.find(s.observableCards or {},q.cardId)) then
 			exactQuest=q
 		end
 	end
@@ -14030,6 +14030,10 @@ function H.startField(s, acquisition, storyReturn, court)
 		fieldEncounter = beginResult.fieldEncounter, -- 서버가 검증한 탐험지 편성
 		onBossRoom = function(roomId, cardId)
 			local response=call("FieldCheckpoint",{siteId=s.id,stage=1,observedCardId=cardId,runId=fieldRunId,bossRoom=roomId})
+			return response~=nil and response.ok==true
+		end,
+		onInquiry = function(recordId, cardId)
+			local response=call("FieldCheckpoint",{siteId=s.id,stage=1,observedCardId=cardId,runId=fieldRunId,inquiryRecord=recordId})
 			return response~=nil and response.ok==true
 		end,
 		onCheckpoint = function(stage, cardId)
