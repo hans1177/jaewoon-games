@@ -349,8 +349,9 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 	return copy
 end
 
-local function applyCaptainSeparateSlots(character, human, nationId, suppressHat, garment)
+local function applyCaptainSeparateSlots(character, human, nationId, suppressHat, garment, accessoryOnly)
 	for _, slot in CAPTAIN_SEPARATE_SLOTS do
+		if accessoryOnly and slot.suffix ~= "accessory" then continue end
 		local old = character:FindFirstChild(slot.name)
 		if old and old:GetAttribute("MareCaptainSlot") ~= true then continue end
 		if suppressHat and slot.suffix == "hat" then
@@ -1139,9 +1140,18 @@ local function onInvoke(player, action, payload)
 		if not payload.visible and not live then return accessoryReply(false, "등록 장신구의 장착을 확인한 뒤 다시 선택해 주세요.") end
 		state.wardrobe = state.wardrobe or { owned = {} }
 		if payload.visible then
+			local portrait = state.captain and state.captain.portrait
+			if type(portrait) ~= "string" or portrait == "" or not character:FindFirstChild("UpperTorso")
+				or not character:FindFirstChild("LowerTorso") or not character:FindFirstChild("Head") then
+				return accessoryReply(false, "선장이 나타난 뒤 다시 선택해 주세요.")
+			end
 			local previous = state.wardrobe.hiddenBundledNation
 			state.wardrobe.hiddenBundledNation = nil
-			local ok = pcall(applyCaptainAppearance, player, character, true)
+			character:SetAttribute("MareHiddenBundledAccessory", nil)
+			-- The current registered accessory can be ready before the chosen coat.
+			-- Fit only that slot over what is actually worn; do not replace other clothes.
+			local ok = pcall(applyCaptainSeparateSlots, character, humanoid, state.nationId, nil,
+				character:FindFirstChild("CaptainOutfit"), true)
 			if not ok or player.Character ~= character or not mounted() then
 				state.wardrobe.hiddenBundledNation = previous
 				if character.Parent then
