@@ -245,7 +245,8 @@ for _, node in ipairs(E.INDUSTRIAL_TECH) do
 	end
 	for _, id in ipairs(node.reports) do
 		local knowledge = K.ById[id]
-		table.insert(reports, {id = id, discipline = knowledge and knowledge.disc})
+		local discipline = (node.reportDisciplines and node.reportDisciplines[id]) or (knowledge and knowledge.disc)
+		table.insert(reports, {id = id, discipline = discipline})
 	end
 	table.insert(industrialTech, {id = node.id, eligiblePorts = eligiblePorts, reports = reports,
 		worldEconomyField = node.field, minFieldScore = node.level, minWorldCityStage = node.stage,
