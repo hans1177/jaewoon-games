@@ -11,9 +11,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:health": {
-      "lastAt": 1797232140664,
+      "lastAt": 1797260703234,
       "pending": true,
-      "lastSha": "326d23dc50d9fa618e05ab9746b5df7031fc1b08",
+      "lastSha": "805ca34feff55f9aa954e06b46db104bc6b9484c",
       "runs": 18,
       "ema": 0.999,
       "failStreak": 2,
@@ -200,7 +200,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:49269070808:d78eceb1706f249f5eeeb217edd771a8879fb688"
+    "mare-essentia": "studio:49315162602:457a698c6811756611446f058d785bf7a7e5e1fd"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -317,12 +317,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step4:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] builtin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Ut",
+      "text": "Studio 점검이 중간에 멈춤: step20:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] ISSING:official_clothing_examples_lcl_shoes_workboots_001_779c0829;docker:",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1797230940606,
-      "seen": 60
+      "lastAt": 1797260703234,
+      "seen": 61
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -664,7 +664,6 @@
     }
   },
   "history": [
-    "mare-essentia:health",
     "mare-essentia:holes",
     "mare-essentia:health",
     "mare-essentia:cards",
@@ -675,10 +674,11 @@
     "mare-essentia:health",
     "mare-essentia:combat",
     "mare-essentia:cards",
-    "mare-essentia:holes"
+    "mare-essentia:holes",
+    "mare-essentia:health"
   ],
-  "lastDispatchAt": 1797247733656,
-  "lastDecisionAt": 1797248037069,
+  "lastDispatchAt": 1797260703234,
+  "lastDecisionAt": 1797260703234,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
