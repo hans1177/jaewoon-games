@@ -459,6 +459,9 @@ return function(D)
 							baseWins = math.max(baseWins, existing.baseWins)
 						end
 						local record: any = { delivered = delivered, baseWins = baseWins, directMode = q.directMode==true }
+						if def.fieldWarRescue and (q.warRescued == def.fieldWarRescue.routeId or (existing and existing.warRescued == def.fieldWarRescue.routeId)) then
+							record.warRescued = def.fieldWarRescue.routeId
+						end
 						if def.cardAcquisitionRegion then
 							local rules = D.Quests.CardAcquisition
 							local route=rules.ByQuest[currentId] or (def.cardAcquisitionPaused and rules.PausedTargets[def.battleCardRewardId])

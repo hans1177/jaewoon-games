@@ -524,12 +524,7 @@ function NavalBattle.objectiveIntroName(action, payload, result)
 	return b.enemy
 end
 
-local function forward(theta)
-	return Vector3.new(math.cos(theta), 0, math.sin(theta))
-end
-
-local function navalFollowView(me, foe)
-	local f = forward(me.theta)
+local function navalFollowView(me, foe, f)
 	local sep = foe.pos - me.pos
 	local dist = sep.Magnitude
 	local focus = ORIGIN + me.pos + sep * 0.5 + Vector3.new(0, 4, 0)
@@ -572,7 +567,7 @@ local function playObjectiveIntro(scene, player, me, foe, title)
 	end
 	local function restore()
 		if scene.Parent ~= workspace or workspace.CurrentCamera ~= cam then return end
-		local eye, focus = navalFollowView(me, foe)
+		local eye, focus = navalFollowView(me, foe, Vector3.new(math.cos(me.theta), 0, math.sin(me.theta)))
 		cam.CameraType = Enum.CameraType.Scriptable
 		cam.CFrame = CFrame.lookAt(eye, focus)
 	end
@@ -7681,6 +7676,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		conns[conn] = conn
 	end
 
+	local function forward(theta)
+		return Vector3.new(math.cos(theta), 0, math.sin(theta))
+	end
 	-- sink: nil 또는 { k = 0~1 침몰 진행, side = ±1 기우는 쪽 }
 	local function poseShip(sh, t, sink, seaMood)
 		if sh.nightLamp and t >= (sh.nextNightAt or 0) then
@@ -9215,7 +9213,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			-- [입체 해전 카메라] 비전투 카드판은 유지하고 해전만 선체 크기·거리감이 읽히는 화각으로 좁힌다.
 			local cameraFov = (if opts.cardOnly then (if MOBILE_VFX then 73 else 75) else (if MOBILE_VFX then 69 else 71)) - kick * 0.6 + math.min(shake, 2.5) * 2 + (me.speed / myTop) * 5 + killZoom - FX.boardZoom * (17 + math.clamp(me.fx.stage or 2, 1, 6) * 0.6)
 			local sep = foe.pos - me.pos
-			local camPos, focus = navalFollowView(me, foe)
+			local camPos, focus = navalFollowView(me, foe, forward(me.theta))
 			if cardBusy then
 				local mid = (me.pos + foe.pos) / 2
 				local perp = Vector3.new(-sep.Z, 0, sep.X)
