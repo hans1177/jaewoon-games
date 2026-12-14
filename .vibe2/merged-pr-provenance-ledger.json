@@ -567623,11 +567623,164 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_cca51e96c73dfe73a4ad3a07",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19284",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "5bcd3eafcba01b78b93578c7facd4a7855eb161d",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19284,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-captain-outfit-avatar-joint-upgrade",
+        "baseSha": "5bcd3eafcba01b78b93578c7facd4a7855eb161d",
+        "headSha": "4a470bc7f7d029157542ca762fab8907ef7fe04f",
+        "mergeCommitSha": "efae519688c2e0b3159f0ff6b95cca4486dcad2c",
+        "mergedAt": "2026-12-14T04:59:14Z",
+        "authorLogin": "hans1177",
+        "titleHash": "f6c2149136bc39f97b3c6bacf004a4a34fd1dad5d2fb0a99fb06a72bf5c74035",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-captain-outfit-avatar-joint-upgrade",
+        "candidateSha": "4a470bc7f7d029157542ca762fab8907ef7fe04f"
+      },
+      "changeStats": {
+        "changedFileCount": 21,
+        "codingRelevantFileCount": 18,
+        "addedLineCount": 1970,
+        "deletedLineCount": 328,
+        "changedFiles": [
+          ".github/workflows/devloop-gates.yml",
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "qa/vibe-brain.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/KNOWLEDGE_TECH_TRADE_CROSSWALK.md",
+          "roblox-games/mare-essentia/docs/TECHNOLOGY_FACILITY_LEDGER.md",
+          "roblox-games/mare-essentia/docs/production/EUROPE_STUDIO_VIDEO.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Economy.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentHeadwear.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Econ.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/run.sh",
+          "roblox-games/mare-essentia/tools/devloop/europe-video-gallery.luau",
+          "roblox-games/mare-essentia/tools/devloop/europe-video-plan.json",
+          "roblox-games/mare-essentia/tools/devloop/generate_europe_video.cjs",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-europe-video-britain-first.json",
+          "roblox-games/mare-essentia/tools/knowledge-tech-trade-crosswalk.luau",
+          "roblox-games/mare-essentia/tools/knowledge-tech-trade-crosswalk.mjs",
+          "tools/devloop/merge_train.py"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-gates.yml",
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "qa/vibe-brain.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Economy.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentHeadwear.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Econ.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/run.sh",
+          "roblox-games/mare-essentia/tools/devloop/europe-video-gallery.luau",
+          "roblox-games/mare-essentia/tools/devloop/europe-video-plan.json",
+          "roblox-games/mare-essentia/tools/devloop/generate_europe_video.cjs",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-europe-video-britain-first.json",
+          "roblox-games/mare-essentia/tools/knowledge-tech-trade-crosswalk.luau",
+          "roblox-games/mare-essentia/tools/knowledge-tech-trade-crosswalk.mjs",
+          "tools/devloop/merge_train.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19284",
+        "merge-commit:efae519688c2e0b3159f0ff6b95cca4486dcad2c",
+        "base-main:5bcd3eafcba01b78b93578c7facd4a7855eb161d"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4162
+    "total": 4163
   }
 }
