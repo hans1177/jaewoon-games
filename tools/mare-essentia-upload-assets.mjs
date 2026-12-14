@@ -57,6 +57,64 @@ function isReviewedCardReplacement(file, digest) {
   return file === reviewedCardReplacementPath && digest === reviewedCardReplacementHash && !blockedHashes.has(digest);
 }
 
+
+const BACKDROP_KEY = /^(?:Terrain\/field_[a-z0-9_]+|Naval\/sea_[a-z0-9_]+_(?:near|mid|far))$/;
+const shared = ROOT+'/src/ReplicatedStorage/Shared/';
+const runtimeFieldSites = new Set(Array.from((await fs.readFile(shared+'Sites.luau','utf8'))
+  .matchAll(/^\s*\{\s*id\s*=\s*"([a-z0-9_]+)"[^\r\n]*\bportId\s*=/gm), m=>m[1]));
+const seaAreaBlock = (await fs.readFile(shared+'SeaAreas.luau','utf8')).match(/SeaAreas\.PORTS\s*=\s*\{([^}]+)\}/)?.[1] || '';
+const runtimeSeaAreas = new Set(Array.from(seaAreaBlock.matchAll(/^\s*([a-z0-9_]+)\s*=/gm), m=>m[1]));
+function backdropHasSlot(id) {
+  if (!BACKDROP_KEY.test(id)) return false;
+  return id.startsWith('Terrain/')
+    ? runtimeFieldSites.has(id.slice('Terrain/field_'.length))
+    : runtimeSeaAreas.has(/^Naval\/sea_(.+)_(?:near|mid|far)$/.exec(id)?.[1]);
+}
+function backdropCanBind(id, row) {
+  return backdropHasSlot(id) && row?.assetType === 'Model' && row.usePermissionGranted === true
+    && /^[1-9][0-9]*$/.test(String(row.assetId || '')) && Number.isSafeInteger(Number(row.assetId))
+    && /^[a-f0-9]{64}$/.test(row.sourceSha256 || '') && !blockedIds.has(String(row.assetId))
+    && !blockedPaths.has(row.source) && !blockedHashes.has(row.sourceSha256);
+}
+// This accepts only the output of the existing intake/review path after the source is canonical.
+// A filename in MYBOX or inbox-hold is never registration approval.
+async function acceptedBackdropProof(id, entry) {
+  const [kind, name] = id.split('/');
+  const filename = name+'.glb';
+  const file = ROOT+'/assets/'+kind.toLowerCase()+'/'+filename;
+  const proofFile = file+'.license.json', digest = entry?.sha256;
+  if (!backdropHasSlot(id) || entry?.status !== 'accepted' || entry.kind !== kind || entry.file !== filename
+      || !/^[a-f0-9]{64}$/.test(digest || '') || blockedHashes.has(digest)
+      || blockedPaths.has(file) || blockedPaths.has(proofFile)) return null;
+  try {
+    const [stat, proofStat] = await Promise.all([fs.lstat(file), fs.lstat(proofFile)]);
+    if (!stat.isFile() || !proofStat.isFile() || stat.size < 28 || stat.size > 20_000_000
+        || proofStat.size > 1_000_000 || await fs.realpath(file) !== path.resolve(file)
+        || await fs.realpath(proofFile) !== path.resolve(proofFile)) return null;
+    const proof = JSON.parse(await fs.readFile(proofFile,'utf8'));
+    if (proof?.license !== 'CC0-1.0' || !proof.author || !String(proof.source || '').startsWith('https://')
+        || (proof.bytes ?? proof.sourceSizeBytes) !== stat.size || proof.reviewedSha256 !== digest
+        || (proof.sourceSha256 || proof.sha256) !== digest || (proof.sha256 && proof.sha256 !== digest)
+        || proof.visualQualityApproved !== true || proof.historicalFitVerified !== true
+        || proof.requiredSubjectDetailsMissing === true || proof.registrationApproved === false
+        || (Array.isArray(proof.originalFiles) ? proof.originalFiles : []).some(parent=>!parent || blockedPaths.has(parent.repositoryPath)
+          || blockedHashes.has(parent.sha256) || blockedIds.has(String(parent.assetId || '')))
+        || /^(?:HOLD|BLOCKED|PENDING|REJECTED)(?:_|$)/.test(String(proof.registrationStatus || ''))
+        || /^PENDING_/.test(String(proof.registration || ''))) return null;
+    const bytes = await fs.readFile(file), actual = crypto.createHash('sha256').update(bytes).digest('hex');
+    if (bytes.length !== stat.size || bytes.toString('ascii',0,4) !== 'glTF' || bytes.readUInt32LE(4) !== 2
+        || bytes.readUInt32LE(8) !== bytes.length || actual !== digest) return null;
+    return {...proof, sourceSha256:digest};
+  } catch (error) {
+    if (error.code === 'ENOENT' || error instanceof SyntaxError) return null;
+    throw error;
+  }
+}
+let backdropInboxFiles;
+async function backdropIntakeFiles() {
+  return backdropInboxFiles ??= JSON.parse(await fs.readFile(ROOT+'/assets/dropbox-imported.json','utf8')).files || {};
+}
+
 function zoologyCardIds(csv) {
   // This canonical project CSV is generated from KnowledgeCards.luau, not Dropbox filenames.
   const rows = String(csv).matchAll(/^([a-z0-9_]+),(?:"(?:[^"\r\n]|"")*"|[^,"\r\n]+),Zoology,(?:Common|Uncommon|Rare|Epic|Legendary),/gm);
@@ -799,9 +857,10 @@ if (process.argv.includes('--animal-source-preflight')) {
   console.log('MARE_SCENE_APPROVED_PENDING',reviewedSceneModels.length);
   // [정기 배경 등록 복구] 기존 드롭박스 인입 검사를 통과하고 main에 반영된 실물도
   // 동물 후보가 없어도 기존 업로드 단계에 전달한다. 신규 승인·교체·원본 이동은 하지 않는다.
-  const inboxLedger = JSON.parse(await fs.readFile(ROOT+'/assets/dropbox-imported.json','utf8'));
+  const inboxFiles = await backdropIntakeFiles();
+  const runtimeIds = await fs.readFile(LUAU_OUT,'utf8');
   const sceneIntakePending = new Set();
-  for (const [source, entry] of Object.entries(inboxLedger.files || {})) {
+  for (const [source, entry] of Object.entries(inboxFiles)) {
     const match = /^\/Vibe2Transfer\/inbox\/(Town|Terrain|Naval|People)\/([a-z0-9][a-z0-9_-]*\.glb)$/.exec(source);
     if (!match || entry.kind !== match[1] || entry.file !== match[2]) continue;
     const [, kind, filename] = match;
@@ -814,6 +873,13 @@ if (process.argv.includes('--animal-source-preflight')) {
     if (resident && Object.hasOwn(privateResidentRows,id)) continue;
     const row = animalRegistry[id], digest = entry.sha256;
     if (!/^[a-f0-9]{64}$/.test(digest || '') || blockedHashes.has(digest) || blockedPaths.has(file)) continue;
+    if (BACKDROP_KEY.test(id)) {
+      if (row?.assetId && (row.assetType !== 'Model' || row.source !== file || row.sourceSha256 !== digest
+          || blockedIds.has(String(row.assetId)))) continue;
+      if (backdropCanBind(id,row) && runtimeIds.includes('\t["'+id+'"] = '+row.assetId+',')) continue;
+      if (await acceptedBackdropProof(id,entry)) sceneIntakePending.add(id);
+      continue;
+    }
     // 등록 완료·다른 해시·다른 타입의 기존 번호는 건드리지 않는다.
     if (row?.assetId && (row.assetType !== 'Model' || row.sourceSha256 !== digest
         || row.usePermissionGranted === true || blockedIds.has(String(row.assetId)))) continue;
@@ -2832,6 +2898,10 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       "field_stockholm_mine.glb": {"digest":"78643c0dfee8ed3aab27524fe4dcbbac2ec20a92aad7ea64d5ee289dd2c591db","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_boyne_valley.glb","digest":"eff9785008c689e762b5b81a9492f253e4bc1798fc89526bf8db6af92ee4a3e1","blob":"21131d33c37731a3db0247e6f457a1b68405413f","license":"PROJECT_ORIGINAL_ART"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_largeD.glb","digest":"e4fefd8d8d7deab42be61bd222bcd088330012f0025789146b81f25a46095ffd","blob":"0137c12d9b027702ec4a3c4ab089ce36e80d30cd","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_largeB.glb","digest":"caa8b025833d4dabf6d98fe2e96cf2fbd886693ac990df0db75f9d827194374b","blob":"52cdb4c8f63256a9756e9aced040808439c47e5b","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_tallE.glb","digest":"21f135fa85c5fde5f1136ceefe7f9c9103f292109a5b1d77a6675e97d7a782fb","blob":"4bf466f8c44efbd319dba1b2cd1ccbf86577a68b","license":"CC0-1.0"}]}
     };
     const approvedFieldDerivative = kind === 'Terrain' && Object.hasOwn(ownerFieldDerivatives, f) ? ownerFieldDerivatives[f] : null;
+    const backdropId = kind+'/'+name;
+    const isBackdrop = BACKDROP_KEY.test(backdropId);
+    if (isBackdrop && !backdropHasSlot(backdropId)) continue;
+    const pendingBackdrop = isBackdrop && !backdropCanBind(backdropId,animalRegistry[backdropId]);
     let sourceLicense = null;
     if (ownerOriginalBoss) {
       const source = path.join(ROOT, 'assets', dir, f);
@@ -3084,7 +3154,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         sourceLicense=candidate;
       }
     }
-    if (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || externalR15Item || portOriginalModel || townOriginal || discoveryBird || reviewedAnimal || harborAnimalOriginal || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative)))) {
+    if (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || externalR15Item || portOriginalModel || townOriginal || discoveryBird || reviewedAnimal || harborAnimalOriginal || pendingBackdrop || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative)))) {
       try { sourceLicense = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', dir, sourceFileName + '.license.json'), 'utf8')); }
       catch (error) { if (error.code !== 'ENOENT') throw error; }
       // [검증 대기 원본 보호] 3D 도시 파생 모델은 CC0 원본 기록만 있고 검수·등록이
@@ -3100,7 +3170,17 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       // Owner-approved project originals: exact near-sea keys only. No Studio precondition; two exact new gap assets use the same guard.
       const originalFieldBackdrop = kind === 'Terrain' && f === 'field_london_fields.glb';
       const originalNavalBackdrop = kind === 'Naval' && sourceLicense?.source === 'owner-directed-original-naval-scenery';
-      if (originalNavalBackdrop || originalFieldBackdrop || approvedFieldDerivative || (kind === 'Naval' && f === 'sea_north_sea_far.glb')) {
+      const existingOwnerBackdrop = originalNavalBackdrop || originalFieldBackdrop || approvedFieldDerivative || (kind === 'Naval' && f === 'sea_north_sea_far.glb');
+      if (pendingBackdrop && !existingOwnerBackdrop) {
+        const intake = (await backdropIntakeFiles())['/Vibe2Transfer/inbox/'+kind+'/'+sourceFileName];
+        const approved = !compressedGlb && ext === '.glb' && await acceptedBackdropProof(backdropId,intake);
+        if (!approved) {
+          console.log('MARE_BACKDROP_APPROVED_INTAKE_REQUIRED',backdropId);
+          continue;
+        }
+        sourceLicense = approved;
+      }
+      if (existingOwnerBackdrop) {
         const allowed = new Set(['sea_baltic_near.glb', 'sea_biscay_near.glb', 'sea_arabian_near.glb', 'sea_malacca_near.glb', 'sea_caribbean_near.glb', 'sea_japan_sea_near.glb', 'sea_malabar_near.glb', 'sea_north_atlantic_america_near.glb', 'sea_pacific_south_america_near.glb']);
         const ownerApprovedBackdropBatch = new Set(["sea_malacca_far.glb","sea_red_sea_far.glb","sea_brazil_far.glb","sea_brazil_mid.glb","sea_cape_far.glb","sea_cape_mid.glb","sea_caribbean_far.glb","sea_channel_far.glb","sea_gulf_mexico_far.glb","sea_med_east_far.glb","sea_med_east_mid.glb","sea_med_west_far.glb","sea_north_pacific_far.glb","sea_pacific_south_america_far.glb","sea_south_china_far.glb","sea_south_pacific_far.glb"]);
         // Exact owner-approved optimized naval originals; preserve immutable parent provenance.
@@ -3532,7 +3612,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       // [실제 Studio 검증] Goods/Menu/Portraits 모두 ImageLabel에서 사용한다. Decal 번호는 Client에서 로딩되지 않았다.
       // 실패 원본을 재업로드하지 않고 승인된 기존 PNG/JPG로 Image 자산을 발급한다.
       assetType: image ? 'Image' : 'Model',
-      license: (reviewedDropboxImage || ownerOriginalBoss) ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative)))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
+      license: (reviewedDropboxImage || ownerOriginalBoss) ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || pendingBackdrop || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative)))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && ['parchment_grain.png', 'leather_grain.png', 'naval_skill.png', 'naval_fire.png', 'naval_speed.png', 'field_attack.png', 'field_dodge.png', 'field_weapon.png', 'field_ultimate.png', 'ui_icon_card_battle_1.png', 'ui_icon_card_battle_2.png', 'ui_frame_leader.png'].includes(f) ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && f.startsWith('vfx_') ? 'CC0-1.0'
         : kind === 'Portraits' && f.startsWith('scholar_') ? 'PUBLIC-DOMAIN'
@@ -4036,6 +4116,18 @@ async function registerPlannedItem(item) {
     && registry.assets[id].sourceSha256!==sourceSha256) {
     failures.push(id+': ANIMAL_EXISTING_ID_SOURCE_CONFLICT');
     return;
+  }
+  if (BACKDROP_KEY.test(id)) {
+    const prior = registry.assets[id];
+    if (prior?.assetId && (prior.sourceSha256 !== sourceSha256 || prior.assetType !== 'Model'
+        || prior.source !== item.file || blockedIds.has(String(prior.assetId)))) {
+      console.log('MARE_BACKDROP_EXISTING_ID_SOURCE_HELD',id);
+      return;
+    }
+    if (!prior?.assetId && Object.entries(registry.assets).some(([other,row])=>other!==id && row.sourceSha256===sourceSha256)) {
+      console.log('MARE_BACKDROP_DUPLICATE_SOURCE_HELD',id);
+      return;
+    }
   }
   // [교역품 자동 연습→수정] 승인 SHA가 달라졌을 때만 기존 Image 업로드를 갱신한다.
   // 미승인 변경은 현재 ID를 유지하되 업로드·게임 갱신을 차단한다.
@@ -4698,7 +4790,8 @@ if (JSON.stringify(registry) !== registryBefore) {
 }
 const lines = Object.entries(registry.assets).filter(([k, v]) =>
   !(k.startsWith('CardArt/') || k.startsWith('Terrain/veg_') || k.startsWith('Town/london_') || (k.startsWith('Town/') && portAssetNames.has(k.slice(5))) || /^Town\/busan_(?:landmark_base|landmark_full|palace)$/.test(k) || /^Menu\/vfx_(?:smoke|light)$/.test(k) || (k.startsWith('People/') && v.nativeRuntimeVerified === false)) || v.usePermissionGranted === true
-).sort().map(([k, v]) => `\t["${k}"] = ${v.assetId},`);
+).filter(([k, v]) => !BACKDROP_KEY.test(k) || backdropCanBind(k,v))
+  .sort().map(([k, v]) => `\t["${k}"] = ${v.assetId},`);
 await fs.writeFile(LUAU_OUT, '-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n' + lines.join('\n') + (lines.length ? '\n' : '') + '}\n');
 const cardArtProofLines = Object.entries(registry.assets).filter(([id, row]) =>
   cardArtProofMatches(id, row, row.cardArtRuntimeProof))
