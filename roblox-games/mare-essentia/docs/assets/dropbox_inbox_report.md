@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-14 09:55 UTC
+갱신: 2026-12-14 10:09 UTC
 
 ## 전체 대기·재검사
 
@@ -10,11 +10,9 @@
 | CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 59 |
 | CardArt | pending_review | 180 |
 | Icons | pending_review | 3 |
-| Interior | DROPBOX_NETWORK_ERROR | 1 |
-| Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 12 |
-| Naval | DROPBOX_NETWORK_ERROR | 1 |
+| Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 13 |
 | Naval | MODEL_PARENT_RIGHTS | 3 |
-| Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 50 |
+| Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 51 |
 | People | MODEL_RESIDENT_REVIEW_REQUIRED | 8 |
 | Terrain | MODEL_TRUSTED_REVIEW_REQUIRED | 1 |
 | Town | MODEL_PROOF_INVALID | 1 |
@@ -25,8 +23,8 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
-| 2026-12-14T09:54Z | `/Vibe2Transfer/inbox/Interior/field_edo_castle_zone_1.glb` | 재검사 | DROPBOX_NETWORK_ERROR |
-| 2026-12-14T09:53Z | `/Vibe2Transfer/inbox/Naval/sea_malacca_mid.glb` | 재검사 | DROPBOX_NETWORK_ERROR |
+| 2026-12-14T10:09Z | `/Vibe2Transfer/inbox/Naval/sea_malacca_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-14T10:09Z | `/Vibe2Transfer/inbox/Interior/field_edo_castle_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-13T19:06Z | `/Vibe2Transfer/inbox/CardArt/zoo_skate.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
 | 2026-12-13T19:06Z | `/Vibe2Transfer/inbox/CardArt/zoo_crane.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
 | 2026-12-13T19:06Z | `/Vibe2Transfer/inbox/CardArt/zoo_cuttlefish.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
