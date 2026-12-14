@@ -127,6 +127,7 @@ export function generate(mode = "full") {
     // The design JSON remains descriptive and never drives simulation. Overlay exact runtime IDs in the export.
     const liveCityIds = new Set([
       ...verified.baselineCityIds, ...verified.localizedCity.map(t => t.id), ...verified.industrialCity.map(t => t.id),
+      ...verified.municipalFacility.map(t => t.id),
     ]);
     const cataloguedRuntimeIds = rows.filter(row => liveCityIds.has(row.id)).map(row => row.id).sort();
     return {

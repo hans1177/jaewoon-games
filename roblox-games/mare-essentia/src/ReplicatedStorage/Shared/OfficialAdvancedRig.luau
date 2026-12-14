@@ -77,34 +77,97 @@ end
 
 -- Official woodland shirt is a scoped fallback, never an override for regional or job clothes.
 -- Contract: real native cage and matching attachment; a catalog Model alone is insufficient.
+
+local function wrappedMesh(part)
+	if not part or not part:IsA("MeshPart") or part.MeshId == "" or part.Transparency >= 0.95 then return nil end
+	local layer = part:FindFirstChildOfClass("WrapLayer")
+	if layer and layer.Enabled and layer.CageMeshId ~= "" and layer.ReferenceMeshId ~= "" then return layer end
+	return nil
+end
+
+local function normalizedName(name)
+	return name:lower():gsub("[^a-z0-9]", "")
+end
+
+-- Studio Importer folds authored cages into WrapLayer and may convert _Att geometry into Attachment.
+-- Clone the exact imported mesh and existing cage maps rather than inventing cages or changing the library model.
+local function importedWrapAccessory(part, category, bodyPart, attachName, pointAliases, root, create)
+	local layer = wrappedMesh(part)
+	local target = bodyPart and bodyPart:FindFirstChildOfClass("WrapTarget")
+	local bodyPoint = bodyPart and bodyPart:FindFirstChild(attachName)
+	if not (layer and target and bodyPoint and bodyPoint:IsA("Attachment")) then return nil end
+	local authored = nil
+	for _, point in root:GetDescendants() do
+		if point:IsA("Attachment") and pointAliases[normalizedName(point.Name)] then
+			-- Prefer a direct authored attachment; never use an attachment owned by the other shoe.
+			local owner = point:FindFirstAncestorWhichIsA("MeshPart")
+			if owner == part or not owner then
+				if authored then return nil end
+				authored = point
+			end
+		end
+	end
+	local acc = create("Accessory")
+	local ok = pcall(function()
+		acc.AccessoryType = category
+		local handle = part:Clone()
+		handle.Name = "Handle"
+		handle.Parent = acc
+		for _, child in handle:GetChildren() do
+			if child:IsA("Attachment") and not child:IsA("Bone") then child:Destroy() end
+		end
+		local mount = create("Attachment")
+		mount.Name = attachName
+		-- No imported locator on the shirt: match the two existing cage origins,
+		-- then express the rig attachment in the garment's own reference frame.
+		mount.CFrame = if authored then part.CFrame:ToObjectSpace(authored.WorldCFrame)
+			else layer.ReferenceOrigin * target.CageOrigin:Inverse() * bodyPoint.CFrame
+		mount.Parent = handle
+	end)
+	if not ok then acc:Destroy(); return nil end
+	return acc
+end
+
 Official.woodlandTop = "official_nature_archer_naturearchergirl_shirt_97e5c748"
-function Official.tryWoodlandTop(model, people, createInstance)
+function Official.tryWoodlandTop(model, people, createInstance, shirtCategory)
 	if not people or model:GetAttribute("MareOfficialRigJoints") ~= 52 then return false end
 	local existing = model:FindFirstChild("MareOfficialWoodlandTop")
 	if existing then return existing:IsA("Accessory") end
 	local garment = people:FindFirstChild(Official.woodlandTop)
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	local source = garment and (if garment:IsA("Accessory") then garment else garment:FindFirstChildWhichIsA("Accessory", true))
-	local handle = source and source:FindFirstChild("Handle")
-	local cage = handle and handle:FindFirstChildOfClass("WrapLayer")
-	if not (humanoid and handle and handle:IsA("MeshPart") and handle.MeshId ~= "" and handle.Transparency < 0.95
-		and cage and cage.Enabled and cage.CageMeshId ~= "" and cage.ReferenceMeshId ~= "") then return false end
+	if not (humanoid and garment) then return false end
 	for _, partName in { "UpperTorso", "LowerTorso", "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm" } do
 		local part = model:FindFirstChild(partName)
 		if not part or not part:FindFirstChildOfClass("WrapTarget") then return false end
 	end
 	local torso = model:FindFirstChild("UpperTorso")
+	local clone
+	if source and wrappedMesh(source:FindFirstChild("Handle")) then
+		clone = source:Clone()
+	elseif not source then
+		local imported
+		for _, part in garment:GetDescendants() do
+			if wrappedMesh(part) then
+				if imported then return false end
+				imported = part
+			end
+		end
+		if imported and shirtCategory then
+			clone = importedWrapAccessory(imported, shirtCategory, torso, "BodyFrontAttachment",
+				{ bodyfrontattachment = true, bodyfrontatt = true }, garment, createInstance)
+		end
+	end
+	if not clone then return false end
+	local newHandle = clone:FindFirstChild("Handle")
 	local attach, matching
-	for _, point in handle:GetChildren() do
+	for _, point in newHandle:GetChildren() do
 		if point:IsA("Attachment") then
 			local match = torso:FindFirstChild(point.Name)
 			if match and match:IsA("Attachment") then attach, matching = point, match; break end
 		end
 	end
-	if not attach then return false end
-	local clone = source:Clone()
-	if not clone then return false end
-	local newHandle = clone:FindFirstChild("Handle")
+	if not attach then clone:Destroy(); return false end
 	for _, item in clone:GetDescendants() do
 		if item:IsA("LuaSourceContainer") or item:IsA("JointInstance") or item:IsA("WeldConstraint") then item:Destroy() end
 	end
@@ -139,7 +202,7 @@ local function findByName(model, name, class)
 	return match
 end
 
-local function bootSource(garment, side, category, create)
+local function bootSource(garment, foot, side, category, create)
 	local authored = nil
 	for _, node in garment:GetDescendants() do
 		if node:IsA("Accessory") and node.AccessoryType == category then
@@ -153,6 +216,13 @@ local function bootSource(garment, side, category, create)
 	local inner = findByName(garment, stem .. "innercage", "MeshPart")
 	local outer = findByName(garment, stem .. "outercage", "MeshPart")
 	local point = findByName(garment, side:lower() .. "footatt", "BasePart")
+	if wrappedMesh(shell) then
+		local shortPoint = side:lower() .. "footatt"
+		local fullPoint = side:lower() .. "footattachment"
+		local imported = importedWrapAccessory(shell, category, foot, side .. "FootAttachment",
+			{ [shortPoint] = true, [fullPoint] = true }, garment, create)
+		if imported then return imported end
+	end
 	if not (shell and inner and outer and point) then return nil, "AUTHORED_PARTS_MISSING" end
 	if shell.MeshId == "" or inner.MeshId == "" or outer.MeshId == "" then return nil, "MESH_IDS_MISSING" end
 	local acc = create("Accessory")
@@ -227,7 +297,7 @@ function Official.tryWorkBoots(model, people, create, accessoryType)
 	for _, side in { "Left", "Right" } do
 		local foot = model:FindFirstChild(side .. "Foot")
 		if not foot or not foot:FindFirstChildOfClass("WrapTarget") then return discard("FOOT_CAGE_MISSING") end
-		local item, reason = bootSource(garment, side, accessoryType[side .. "Shoe"], create)
+		local item, reason = bootSource(garment, foot, side, accessoryType[side .. "Shoe"], create)
 		if not item then return discard(reason) end
 		table.insert(staged, item)
 		local ok, mounted = pcall(mountBoot, item, model, foot, side, create)

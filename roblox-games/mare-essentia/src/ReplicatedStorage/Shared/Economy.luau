@@ -120,9 +120,20 @@ E.INDUSTRIAL_TECH = {
 		reports = { "zoo_cod", "wx_sea_breeze" },
 		recipe = "r_fish_cure", capacityBonus = 0.10 },
 }
-local industrialNodes = {}
-for _, node in ipairs(E.INDUSTRIAL_TECH) do
-	industrialNodes[node.id] = node
+-- Existing warehouse retrofit: voluntary local dossier, existing municipal and market stock.
+local raisedWarehouseFloor = {
+	id = "raised_warehouse_floor", name = "높인 창고 저장면", disc = "architecture", field = "craft",
+	level = 1.25, stage = 3, facility = "warehouse", resource = "timber", cost = 240, materialCost = 2,
+	portId = "amsterdam", reports = { "arch_canal_house", "bot_rye" }, reportDisciplines = { bot_rye = "agronomy" },
+	stockLossReduction = 0.50,
+	storageGoods = { [E.GRAIN] = true, rice = true },
+}
+E.MUNICIPAL_TECH = { raisedWarehouseFloor }
+local dossierTechnologies = table.clone(E.INDUSTRIAL_TECH)
+for _, node in ipairs(E.MUNICIPAL_TECH) do table.insert(dossierTechnologies, node) end
+E.DOSSIER_TECH_BY_ID = {}
+for _, node in ipairs(dossierTechnologies) do
+	E.DOSSIER_TECH_BY_ID[node.id] = node
 	E.CIVIL_TECH_BY_ID[node.id] = node
 end
 
@@ -133,33 +144,40 @@ function E.hasIndustrialRecipe(t, node)
 		and table.find(recipe.inputs, node.resource) ~= nil and t.produces[node.resource] == true
 end
 
-local function industrialStatus(t, node)
-	if not E.hasIndustrialRecipe(t, node) then return "outside" end
+function E.hasDossierProject(t, node)
+	if not node then return false end
+	if node.recipe then return E.hasIndustrialRecipe(t, node) end
+	return node.portId == t.id and t.stock ~= nil and t.stock[node.resource] ~= nil
+end
+
+local function dossierStatus(t, node)
+	if not E.hasDossierProject(t, node) then return "outside" end
 	if not (t.industrialDossiers and t.industrialDossiers[node.id] == true) then return "dossier" end
 	if t.civTech[node.id] then return "adopted" end
 	if t.stage < node.stage then return "city" end
 	if (t.bld[node.facility] or 0) < 1 then return "facility" end
 	if (t.tech[node.field] or 0) < node.level then return "research" end
 	local reserve = math.max(1, (t.dem[node.resource] or 0) * E.TARGET_DAYS)
-	if (t.stock[node.resource] or 0) < reserve + 1 then return "resource" end
+	if (t.stock[node.resource] or 0) < reserve + (node.materialCost or 1) then return "resource" end
 	if t.treasury < node.cost then return "capital" end
 	return "ready"
 end
 
 -- Only call after the shared world has acknowledged the validated dossiers.
 function E.recordIndustrialDossier(t, techId)
-	local node = industrialNodes[techId]
-	if not E.hasIndustrialRecipe(t, node) then return false end
+	local node = E.DOSSIER_TECH_BY_ID[techId]
+	if not E.hasDossierProject(t, node) then return false end
 	t.industrialDossiers = t.industrialDossiers or {}
 	t.industrialDossiers[techId] = true
 	return true
 end
 
-function E.adoptIndustrialTechnology(t)
+local function adoptDossierTechnologies(t, nodes)
 	local count = 0
-	for _, node in ipairs(E.INDUSTRIAL_TECH) do
-		if industrialStatus(t, node) == "ready" then
+	for _, node in ipairs(nodes) do
+		if dossierStatus(t, node) == "ready" then
 			t.treasury -= node.cost
+			if node.materialCost then t.stock[node.resource] -= node.materialCost end
 			t.civTech[node.id] = true
 			count += 1
 		end
@@ -167,10 +185,14 @@ function E.adoptIndustrialTechnology(t)
 	return count
 end
 
+function E.adoptIndustrialTechnology(t)
+	return adoptDossierTechnologies(t, E.INDUSTRIAL_TECH)
+end
+
 -- [기술 상태] 역사 연도는 경쟁을 막지 않는다. 기존 실용화 조건은 모두 필요하다.
 function E.technologyStatus(t, node)
 	if node.id == QANAT.technology then return qanatStatus(t) end
-	if industrialNodes[node.id] then return industrialStatus(t, node) end
+	if E.DOSSIER_TECH_BY_ID[node.id] then return dossierStatus(t, node) end
 	if t.civTech[node.id] then return "adopted" end
 	if t.stage < node.stage then return "city" end
 	for _, prereq in ipairs(node.requires or {}) do
@@ -228,14 +250,16 @@ function E.technologyView(t, year)
 			resource = qanatNode.resource, facility = qanatNode.facility, status = status,
 		})
 	end
-	for _, node in ipairs(E.INDUSTRIAL_TECH) do
-		local status = industrialStatus(t, node)
+	for _, node in ipairs(dossierTechnologies) do
+		local status = dossierStatus(t, node)
 		if status ~= "outside" then
 			if status == "adopted" then count += 1 end
+			local recipe = node.recipe and Chains.ById[node.recipe]
 			table.insert(rows, { id = node.id, name = node.name, discipline = node.disc, field = node.field,
 				level = node.level, requires = {}, resource = node.resource, facility = node.facility,
-				status = status, industrial = true, output = Chains.goodId(Chains.ById[node.recipe]),
-				capacityBonus = node.capacityBonus })
+				status = status, dossierProject = true, industrial = recipe ~= nil,
+				output = if recipe then Chains.goodId(recipe) else nil,
+				capacityBonus = node.capacityBonus, stockLossReduction = node.stockLossReduction })
 		end
 	end
 	return { year = math.floor(year), adopted = count, total = #rows, rows = rows }
@@ -896,6 +920,8 @@ function E.step(w)
 		local gdp, real = 0, 0
 		local grainProd, grainCons = 0, 0
 		local manufactured = E.stepIndustries(t)
+		local hasImprovedWarehouse = t.id == raisedWarehouseFloor.portId
+			and t.civTech[raisedWarehouseFloor.id] == true and t.bld.warehouse >= 1
 		for _, g in ipairs(t.goods) do
 			local p = t.price[g]
 			local prod = manufactured[g] or productionOf(t, g, p, w)
@@ -903,7 +929,11 @@ function E.step(w)
 			local have = t.stock[g] + prod
 			local sold = math.min(have, dem)
 			local stock = have - sold
-			stock = stock * (g == E.GRAIN and 0.998 or 0.9995) -- 부패/손실
+			local storageLoss = if g == E.GRAIN then 0.002 else 0.0005
+			if hasImprovedWarehouse and raisedWarehouseFloor.storageGoods[g] then
+				storageLoss *= 1 - raisedWarehouseFloor.stockLossReduction
+			end
+			stock *= 1 - storageLoss -- 기존 저장 손실만 완화: 수요·생산량·가격 규칙은 그대로
 			stock = math.min(stock, math.max(dem, prod) * 90)
 			t.stock[g] = stock
 			t.out[g], t.dem[g] = prod, dem
@@ -1063,6 +1093,7 @@ function E.stepCivilization(w, t, gdp, grainProd, grainCons)
 	E.adoptTechnologies(t, w)
 	adoptQanat(t) -- daily city tick only, never a ReportKnowledge/filing side effect
 	E.adoptIndustrialTechnology(t) -- confirmed dossiers compete for real city budget on its own day
+	adoptDossierTechnologies(t, E.MUNICIPAL_TECH)
 	t.civ = E.civScore(t)
 end
 
@@ -1233,7 +1264,7 @@ function E.restoreWorld(snap: any)
 				end
 			end
 			if type(row.industrialDossiers) == "table" then
-				for _, node in ipairs(E.INDUSTRIAL_TECH) do
+				for _, node in ipairs(dossierTechnologies) do
 					if row.industrialDossiers[node.id] == true and E.recordIndustrialDossier(t, node.id)
 						and type(row.civTech) == "table" and row.civTech[node.id] == true then
 						t.civTech[node.id] = true

@@ -651,7 +651,7 @@ test('visual repair preserves source scenario and reuses canonical Studio dispat
   assert.ok(dispatch.includes('STUDIO_RELEASE_REGRESSION=FULL'));
   const calls=dispatch.split('\n').filter(line=>line.includes('gh workflow run devloop-studio.yml'));
   assert.equal(calls.length,2);
-  assert.equal(calls.filter(line=>line.includes('"script=$script"')).length,1);
+  assert.equal(calls.filter(line=>line.includes('script=$script')).length,1);
   assert.equal(calls.filter(line=>line.includes('-f backup_only=true')).length,1);
 });
 
@@ -917,12 +917,12 @@ def simulate(scope,mode):
             assert fields=={"merge_method":"squash","sha":sha}
             calls.append("merge");return 0,{"merged":True,"sha":"c"*40}
         if path.endswith("/dispatches"):
-            assert ("owner-mare-essentia-assets.yml" if scope==resident else "studio-autoqa.yml") in path
+            assert scope==resident and "owner-mare-essentia-assets.yml" in path
             calls.append("dispatch");return 0,{}
         raise AssertionError(path)
     m.gh=gh
     assert m.maintenance_ready(repo)==0
-    assert calls==(["merge","dispatch"] if mode=="ok" else []),(scope,mode,calls)
+    assert calls==((["merge","dispatch"] if scope==resident else ["merge"]) if mode=="ok" else []),(scope,mode,calls)
 for scope in (light,resident):
     for mode in ("ok","extra","partial","missing","failed","pending"):simulate(scope,mode)
 `;

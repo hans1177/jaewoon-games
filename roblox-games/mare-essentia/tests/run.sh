@@ -487,6 +487,11 @@ beard_start = pose.index("local NPC_BEARD_FIT = {")
 beard_end = pose.index("local NPC_CULTURE_BEARD = {", beard_start)
 beard_fit = pose[beard_start:beard_end]
 prelude = '''
+-- Use the production headwear visibility rule in this isolated Pose excerpt.
+local Pose = {ResidentHeadwear = require("./Shared/ResidentHeadwear")(
+    {new = function(x, y, z) return {X = x, Y = y, Z = z} end},
+    {fromRGB = function(r, g, b) return {R = r / 255, G = g / 255, B = b / 255} end}
+)}
 local function slot(name, transparency, localTransparency)
     local part = {Transparency = transparency, LocalTransparencyModifier = localTransparency}
     function part:IsA(kind) return kind == "BasePart" end
