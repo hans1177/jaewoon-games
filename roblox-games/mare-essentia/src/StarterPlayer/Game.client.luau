@@ -4360,6 +4360,7 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 	end
 	local win = require(Shared:WaitForChild("CardAcquisitionWindow")).using({
 		Instance=Instance,Color3=Color3,Enum=Enum,UDim=UDim,UDim2=UDim2,Vector2=Vector2,task=task,TweenInfo=TweenInfo,TweenService=game:GetService("TweenService"),
+		GuiService=game:GetService("GuiService"),
 	})
 	local crewCue=H.companionStoryCue
 	H.companionStoryCue=nil

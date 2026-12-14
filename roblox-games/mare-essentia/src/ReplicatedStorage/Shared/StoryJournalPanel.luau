@@ -22,8 +22,8 @@ function P.using(rt)
 		clue=Color3.fromRGB(80,63,61),done=Color3.fromRGB(55,69,60),locked=Color3.fromRGB(53,59,55)}
 	local CATEGORY_LABEL={main="본편",companion="동료",research="연구",battle="독립",explore="독립",history="독립",legend="독립"}
 	local MUTED=Color3.fromRGB(114,139,133)
-	local STATUS={{"active","진행 중"},{"available","새로 열림"},{"clue","단서"},{"done","완료"}}
-	local GROUPS={{false,"모든 이야기"},{"main","본편"},{"battle","배틀"},{"companion","동료"},{"research","연구"},{"history","역사"},{"legend","전설"},{"explore","탐험"}}
+	local STATUS={{false,"모든 상태"},{"active","진행 중"},{"available","새로 열림"},{"clue","단서"},{"done","완료"}}
+	local GROUPS={{false,"모든 분야"},{"main","본편"},{"companion","동료"},{"research","연구"},{"history","역사"},{"legend","전설"}}
 	local AREAS={{false,"모든 대륙"},{"europe","유럽"},{"east_asia","동아시아"},{"new_world","신대륙"},{"middle_east","중동"},
 		{"southeast_asia","남·동남아"},{"africa","아프리카"},{"pacific","오세아니아"},{"shared","공통 해역"}}
 	local function block(parent,name,position,size,color)
@@ -72,10 +72,13 @@ function P.using(rt)
 		f.AnchorPoint,f.Rotation=Vector2.new(.5,.5),math.deg(math.atan2(y,x))
 		return f
 	end
-	local function setVal(options,value)
-		for i,v in options do if v[1]==value or (v[1]==false and value==nil) then return options[i%#options+1] end end
-		return options[1]
-	end
+	local FILTERS={
+		{"region","StoryContinentFilter","대륙",AREAS},
+		{"category","StoryCategoryFilter","분야",GROUPS},
+		{"status","StoryStatus_Filter","상태",STATUS},
+		{"localOnly","StoryCurrentPort","현재 항구",{{false,"모든 항구"},{true,"현재 항구만"}}},
+		{"sort","StoryContinueOrder","정렬",{{false,"이어갈 순서"},{"name","이름 순"}}},
+	}
 	local function titleFor(options,key)
 		for _,x in options do if x[1]==key or (x[1]==false and key==nil) then return x[2] end end
 		return options[1][2]
@@ -85,10 +88,11 @@ function P.using(rt)
 		-- Reuse the registered shared tab artwork. Map pins and the actual reward cards keep their own silhouettes.
 		local buttonIcons={StoryContinentFilter=2,StoryCategoryFilter=7,StoryCurrentPort=3,StoryContinueOrder=7,
 			ReadStoryKnowledge=5,ReadStoryBattleCard=8,ClaimExistingStoryBattleChest=0}
-		local function btn(parent,name,copy,pos,size,hot,action)
+		local function btn(parent,name,copy,pos,size,hot,action,compact)
 			local b=baseButton(parent,name,copy,pos,size,hot,action)
-			local filter=name:sub(1,12)=="StoryStatus_" or name=="StoryContinentFilter" or name=="StoryCategoryFilter"
-				or name=="StoryCurrentPort" or name=="StoryContinueOrder"
+			if compact then b.TextSize=12 end
+			local filter=name=="StoryAll" or name=="StoryStatus_Filter"
+				or name=="StoryContinentFilter" or name=="StoryCategoryFilter" or name=="StoryCurrentPort" or name=="StoryContinueOrder"
 			local isAction=parent.Name=="StoryJournalDetailBody" and copy~=""
 			if not (filter or isAction) then return b end
 			local ids=ctx.AssetIds
@@ -99,31 +103,114 @@ function P.using(rt)
 			skin.Active,skin.ZIndex=false,b.ZIndex+1
 			local cell=buttonIcons[name]
 			local atlas=ids["CardArt/ui_facility_icons"]
-			local hasIcon=cell~=nil and atlas~=nil
+			local hasIcon=cell~=nil and atlas~=nil and not compact
 			if hasIcon then
 				local icon=picture(b,"SharedJournalIcon",atlas,UDim2.new(0,9,0.5,-10),UDim2.fromOffset(20,20),true)
 				icon.ImageRectOffset=Vector2.new((cell%4)*128,math.floor(cell/4)*128)
 				icon.ImageRectSize=Vector2.new(128,128)
 				icon.ZIndex=b.ZIndex+2
 			end
-			local left=if hasIcon then 33 else 5
-			local words=txt(b,"SharedJournalCaption",copy,14,false,if hot then Color3.fromRGB(52,34,21) else INK,UDim2.fromOffset(left,0),UDim2.new(1,-left-6,1,0))
+			local left=if hasIcon then 33 elseif compact then 3 else 5
+			local words=txt(b,"SharedJournalCaption",copy,if compact then 12 else 14,false,if hot then Color3.fromRGB(52,34,21) else INK,
+				UDim2.fromOffset(left,0),UDim2.new(1,-left-(if compact then 3 else 6),1,0))
 			words.TextXAlignment=if hasIcon then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
 			words.Font,words.ZIndex=Enum.Font.GothamBold,b.ZIndex+3
 			b.TextTransparency=1
 			return b
 		end
 		local mounted=block(root,"StoryJournalExistingPane",UDim2.new(),UDim2.fromScale(1,1),NAVY)
-		local redraw
-		local function update(change)
+		mounted.ClipsDescendants=true
+		local redraw,wasWide,wasFilterMode
+		local shownList,shownDetail
+		local function update(change,transition)
+			if not mounted.Parent then return end
 			change()
-			if mounted.Parent then redraw() end
+			redraw(transition)
 		end
-		local function pick(n)
+		local motions={}
+		local function stopMotions(finish)
+			for target,motion in motions do
+				motions[target]=nil
+				motion.tween:Cancel()
+				if finish and target.Parent then
+					for key,value in motion.goal do target[key]=value end
+				end
+			end
+		end
+		local function playMotion(target,duration,start,goal)
+			if not (rt.GuiService and rt.TweenService and rt.TweenInfo) or rt.GuiService.ReducedMotionEnabled then return end
+			for key,value in start do target[key]=value end
+			local tween=rt.TweenService:Create(target,rt.TweenInfo.new(duration,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),goal)
+			local motion={tween=tween,goal=goal}
+			motions[target]=motion
+			tween.Completed:Once(function() if motions[target]==motion then motions[target]=nil end end)
+			tween:Play()
+		end
+		local function slide(target,pixels,speed)
+			local position=target.Position
+			playMotion(target,speed,{Position=position+UDim2.fromOffset(0,pixels)},{Position=position})
+		end
+		local motionSetting
+		if rt.GuiService then
+			motionSetting=rt.GuiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(function()
+				if rt.GuiService.ReducedMotionEnabled then stopMotions(true) end
+			end)
+		end
+		mounted.Destroying:Once(function()
+			if motionSetting then motionSetting:Disconnect() end
+			stopMotions(false)
+		end)
+
+		local function filterMode(w)
+			return if w>=700 then 4 elseif w>=430 then 3 elseif w>=300 then 2 else 1
+		end
+		local short={
+			region={southeast_asia="남동남아",pacific="대양주",shared="공통"},
+			status={active="진행 중",available="새로 열림"},
+		}
+		local function cycle(options,current)
+			for i,option in options do
+				if option[1]==(current or false) then return options[i%#options+1][1] or nil end
+			end
+			return options[1][1] or nil
+		end
+		local function drawControls(mode)
+			local rail=list(mounted,"StoryJournalFilters",UDim2.new(),UDim2.new(1,0,0,48),"x")
+			local width=if mode==4 then 104 elseif mode==3 then 65 elseif mode==2 then 54 else 52
+			local size=UDim2.fromOffset(width,44)
+			local compact=mode<4
+			local hasFilter=false
+			for i,f in FILTERS do
+				local key,current=f[1],state[f[1]]
+				hasFilter=hasFilter or current~=nil
+				local kind=if compact and key=="localOnly" then "항구" else f[3]
+				local name=titleFor(f[4],current)
+				if compact then
+					if key=="sort" then name=if current then "이름 순" else "이어갈 순"
+					elseif key=="localOnly" then name=if current then "현재만" else "전체"
+					elseif not current then name="전체"
+					else name=(short[key] and short[key][current]) or name end
+				end
+				-- Each button remains the only surface for its own value; a press advances it immediately.
+				btn(rail,f[2],kind.."\n"..name,UDim2.new(),size,current~=nil,function()
+					local next=cycle(f[4],state[key])
+					if next==state[key] then return end
+					update(function() state[key]=next end,"filter")
+				end,compact).LayoutOrder=i
+			end
+			if mode>=3 then
+				btn(rail,"StoryAll","전체\n초기화",UDim2.new(),size,not hasFilter,function()
+					if not hasFilter then return end
+					update(function() for _,f in FILTERS do state[f[1]]=nil end end,"filter")
+				end,compact).LayoutOrder=#FILTERS+1
+			end
+			return rail
+		end
+		local function pick(n,hostKey,branchKey)
 			if n.status=="clue" then return end
-			update(function() state.node=n.id;state.showMap=false end)
+			update(function() state.key,state.variant,state.node,state.showMap=hostKey,branchKey,n.id,false end,"detail")
 		end
-		local function placeMap(box,row,selected)
+		local function placeMap(box,row,selected,hostKey)
 			local world=ctx.AssetIds["CardArt/event_chart_world"]
 			local map=block(box,"StoryWorldChartViewport",UDim2.fromOffset(6,38),UDim2.new(1,-12,1,-94),Color3.fromRGB(36,51,56))
 			map.ClipsDescendants=true;border(map)
@@ -258,7 +345,7 @@ function P.using(rt)
 					if math.abs(at.x-at.ax)+math.abs(at.y-at.ay)>7 then line(map,"ExactPortStem",at.x,at.y,at.ax,at.ay,MUTED,1) end
 					local suffix=(row.shownBranches[p.n.index] or 0)>1 and p.n.suffix
 					local number=tostring(p.n.index)..(suffix and string.upper(suffix) or "")
-					local pin=btn(map,"StoryStagePin_"..p.n.id,number,UDim2.fromOffset(at.ax-22,at.ay-22),UDim2.fromOffset(44,44),current,function() pick(p.n) end)
+					local pin=btn(map,"StoryStagePin_"..p.n.id,number,UDim2.fromOffset(at.ax-22,at.ay-22),UDim2.fromOffset(44,44),current,function() pick(p.n,hostKey,row.key) end)
 					pin.TextSize=15;pin.ZIndex=4
 					pin:SetAttribute("QuestStageId",p.n.id)
 					pin:SetAttribute("QuestStageState",p.n.status)
@@ -273,19 +360,26 @@ function P.using(rt)
 			end
 			map:GetPropertyChangedSignal("AbsoluteSize"):Connect(drawChart)
 			task.defer(drawChart)
+			return map
 		end
 
-		redraw=function()
-			if not mounted.Parent then return end
+		redraw=function(transition)
+			local w=mounted.AbsoluteSize.X
+			if not mounted.Parent or w<=0 or mounted.AbsoluteSize.Y<=0 then return end
+			wasWide,wasFilterMode=w>=570,filterMode(w)
+			local entering=not state.journalPresented
+			state.journalPresented=true
 			local function scrollByName(name)
 				local old=mounted:FindFirstChild(name,true)
 				return if old and old:IsA("ScrollingFrame") then old.CanvasPosition else nil
 			end
-			local oldFilters,oldList,oldSteps,oldBody=scrollByName("StoryJournalFilters"),scrollByName("StoryRows"),
-				scrollByName("EveryActualStage"),scrollByName("StoryJournalMobileScroll")
+			local oldFilters=scrollByName("StoryJournalFilters")
+			local oldList,oldSteps,oldBody=scrollByName("StoryRows"),scrollByName("EveryActualStage"),scrollByName("StoryJournalMobileScroll")
+			local oldDetails=scrollByName("StoryJournalDetailBody")
 			local function restore(frame,pos)
 				if pos then task.defer(function() if frame.Parent then frame.CanvasPosition=pos end end) end
 			end
+			stopMotions(false)
 			for _, child in mounted:GetChildren() do child:Destroy() end
 			local view=ctx.view()
 			local gathered=Index.collect(ctx,view)
@@ -297,7 +391,10 @@ function P.using(rt)
 			local rows=Index.filtered(gathered,state)
 			local host
 			for _, r in rows do if r.key==state.key then host=r;break end end
-			host=host or rows[1];if host then state.key=host.key end
+			-- A temporary filter can hide the selected story without losing its exact reading position.
+			local retained=host~=nil or state.key==nil
+			host=host or rows[1]
+			if host and state.key==nil then state.key=host.key end
 			local function activeBranch(item,override)
 				local fallback
 				for _,variant in item.variants or {item} do
@@ -308,44 +405,37 @@ function P.using(rt)
 				end
 				return fallback or item
 			end
-			local row=host and activeBranch(host,state.variant)
-			local controls=list(mounted,"StoryJournalFilters",UDim2.fromOffset(0,0),UDim2.new(1,0,0,48),"x")
-			restore(controls,oldFilters)
-			local function clearSelection()
-				state.key,state.node,state.variant,state.showMap=nil,nil,nil,false
+			local row=host and activeBranch(host,if retained then state.variant else nil)
+			local recorded,branches={},{}
+			local listChanged=not shownList or #shownList~=#rows
+			for i,item in rows do
+				local branch=activeBranch(item,if item==host and retained then state.variant else nil)
+				branches[i]=branch
+				recorded[i]=item.key..":"..branch.key..":"..branch.status
+				if not listChanged and recorded[i]~=shownList[i] then listChanged=true end
 			end
-			btn(controls,"StoryAll","전체",UDim2.new(),UDim2.fromOffset(63,44),not (state.status or state.category or state.region),function()
-				update(function() state.category,state.region,state.status=nil,nil,nil;clearSelection() end)
-			end).LayoutOrder=1
-			btn(controls,"StoryContinentFilter",titleFor(AREAS,state.region).." ›",UDim2.new(),UDim2.fromOffset(112,44),state.region~=nil,function()
-				update(function() local t=setVal(AREAS,state.region);state.region=t[1] or nil;clearSelection() end)
-			end).LayoutOrder=2
-			local direct={{"companion","동료"},{"research","연구"},{"history","역사"},{"legend","전설"}}
-			for i, pair in direct do
-				btn(controls,"StoryCategory_"..pair[1],pair[2],UDim2.new(),UDim2.fromOffset(63,44),state.category==pair[1],function()
-					update(function() state.category=if state.category==pair[1] then nil else pair[1];clearSelection() end)
-				end).LayoutOrder=i+2
-			end
-			btn(controls,"StoryCurrentPort","현재 항구",UDim2.new(),UDim2.fromOffset(92,44),state.localOnly,function()
-				update(function() state.localOnly=not state.localOnly;clearSelection() end)
-			end).LayoutOrder=7
-			btn(controls,"StoryStatus_Filter",(state.status and titleFor(STATUS,state.status) or "모든 상태").." ›",UDim2.new(),UDim2.fromOffset(95,44),state.status~=nil,function()
-				update(function() state.status=if state.status=="done" then nil else setVal(STATUS,state.status)[1];clearSelection() end)
-			end).LayoutOrder=8
-			btn(controls,"StoryContinueOrder",if state.sort=="name" then "이름 순" else "이어갈 순서",UDim2.new(),UDim2.fromOffset(91,44),false,function()
-				update(function() state.sort=if state.sort=="name" then nil else "name" end)
-			end).LayoutOrder=9
+			shownList=recorded
+			restore(drawControls(wasFilterMode),oldFilters)
 			if not row then
-				txt(mounted,"EmptyActualStories","현재 조건에 맞는 이야기 기록이 없어요.",18,false,PALE,UDim2.fromOffset(13,58),UDim2.new(1,-26,0,48))
+				shownDetail=nil
+				local empty=txt(mounted,"EmptyActualStories","현재 조건에 맞는 이야기 기록이 없어요.",18,false,PALE,
+					UDim2.fromOffset(13,58),UDim2.new(1,-26,0,48))
+				if entering then slide(empty,4,.16)
+				elseif transition=="filter" and listChanged then playMotion(empty,.15,{TextTransparency=.33},{TextTransparency=0}) end
 				return
 			end
-			local w=math.max(0,mounted.AbsoluteSize.X)
-			local tall=w<570
-			local chosen=row.byId[state.node] or row.next
+			local tall=not wasWide
+			local chosen=(retained and row.byId[state.node]) or row.next
+			local showMap=retained and state.showMap and row.status~="clue"
+			local detailKey=host.key..":"..row.key..":"..chosen.id..":"..tostring(showMap==true)
+			local detailChanged=shownDetail~=detailKey
+			shownDetail=detailKey
+			local animateDetail=detailChanged and (transition=="detail" or transition=="filter")
 			local selectedVisible=chosen.status~="clue"
 			local contents
 			if tall then contents=list(mounted,"StoryJournalMobileScroll",UDim2.fromOffset(0,53),UDim2.new(1,0,1,-54),"y");restore(contents,oldBody)
 			else contents=block(mounted,"StoryJournalWidePanels",UDim2.fromOffset(0,53),UDim2.new(1,0,1,-54),NAVY) end
+			if entering then slide(contents,6,.18) end
 			local function area(name,pos,size,order)
 				local f=block(contents,name,if tall then UDim2.new() else pos, size,PANEL);f.LayoutOrder=order;border(f);return f
 			end
@@ -356,11 +446,16 @@ function P.using(rt)
 				txt(shelf,"StoryListHeader","이어갈 이야기  ·  "..tostring(#rows),19,true,INK,UDim2.fromOffset(9,3),UDim2.new(1,-18,0,34))
 				local sc=list(shelf,"StoryRows",UDim2.fromOffset(5,41),UDim2.new(1,-10,1,-45),"y")
 				restore(sc,oldList)
+				-- Bounded to the visible list around the retained scroll, not every recorded story.
+				local firstRow=math.floor((oldList and oldList.Y or 0)/55)+1
+				local visibleRows=math.ceil((if tall then 143 else math.max(0,mounted.AbsoluteSize.Y-100))/55)+1
+				local endRow=math.min(#rows,math.max(1,firstRow)+visibleRows-1)
+				if firstRow>endRow then firstRow=math.max(1,endRow-visibleRows+1) end
 				for i, item in rows do
-					local branch=activeBranch(item,if item==host then state.variant else nil)
+					local branch=branches[i]
 					local next=branch.next
 					local b=btn(sc,"StoryRow_"..item.key,"",UDim2.new(),UDim2.new(1,-5,0,49),item==host,function()
-						update(function() state.key,state.node,state.variant,state.showMap=item.key,nil,nil,false end)
+						update(function() state.key,state.node,state.variant,state.showMap=item.key,nil,nil,false end,"detail")
 					end)
 					b.LayoutOrder=i;b:SetAttribute("StoryUniqueKey",item.key)
 					b.BackgroundColor3=if item==host then ROW_PICKED else ROW
@@ -376,15 +471,20 @@ function P.using(rt)
 					local badgeCorner=Instance.new("UICorner");badgeCorner.CornerRadius,badgeCorner.Parent=UDim.new(0,6),badge
 					local badgeText=txt(badge,"StoryRowStatus",STATUS_LABEL[status] or "",12,false,INK)
 					badgeText.TextXAlignment=Enum.TextXAlignment.Center
+					if transition=="filter" and listChanged and i>=firstRow and i<=endRow then
+						playMotion(b,.15,{BackgroundTransparency=.27},{BackgroundTransparency=0})
+						playMotion(name,.15,{TextTransparency=.33},{TextTransparency=0})
+					end
 				end
 			end
-			if state.showMap and row.status~="clue" then
+			if showMap then
 			local map=area("StoryJournalMap",UDim2.fromScale(left,0),if tall then UDim2.new(1,-6,0,370) else UDim2.new(1-left,-1,1,-1),2)
 			btn(map,"ReturnToStoryDetail","기록 보기",UDim2.new(1,-90,0,4),UDim2.fromOffset(83,33),false,function()
-				update(function() state.showMap=false end)
+				update(function() state.showMap=false end,"detail")
 			end)
 			txt(map,"StoryMapTitle",if row.status=="done" then "이야기 지도  ·  완료" else "이야기 지도  ·  "..row.next.index.." / "..row.total.." 단계",19,true,INK,UDim2.fromOffset(9,3),UDim2.new(1,-96,0,33))
-			placeMap(map,row,chosen)
+			local viewport=placeMap(map,row,chosen,host.key)
+			if animateDetail then slide(viewport,3,.14) end
 			local stages=list(map,"EveryActualStage",UDim2.new(0,6,1,-50),UDim2.new(1,-12,0,45),"x")
 			restore(stages,oldSteps)
 			local mapWidth=if tall then w-6 else math.floor(w*(1-left))-6
@@ -399,7 +499,7 @@ function P.using(rt)
 				local port=n.portId and ctx.Ports.Ports[n.portId]
 				local suffix=actualBranches>1 and n.suffix
 				local text=tostring(n.index)..(suffix and string.upper(suffix) or "") .. (if n.status=="clue" then " · 잠김" elseif (n.place or port) then " "..(n.place or port.name) elseif n.status=="done" then " · 완료" else "")
-				local b=btn(stages,"StoryStage_"..n.id,text,UDim2.new(),UDim2.fromOffset(stepWidth,43),n.id==chosen.id,function() pick(n) end)
+				local b=btn(stages,"StoryStage_"..n.id,text,UDim2.new(),UDim2.fromOffset(stepWidth,43),n.id==chosen.id,function() pick(n,host.key,row.key) end)
 				b.LayoutOrder=i;b:SetAttribute("QuestStageId",n.id);b.Active=n.status~="clue"
 			end
 			return
@@ -407,6 +507,8 @@ function P.using(rt)
 			local details=area("StoryJournalRightDetail",UDim2.fromScale(left,0),if tall then UDim2.new(1,-6,0,414) else UDim2.new(1-left,-1,1,-1),3)
 			details.BackgroundColor3=PAPER
 			local sc=list(details,"StoryJournalDetailBody",UDim2.fromOffset(7,7),UDim2.new(1,-14,1,-13),"y")
+			if not detailChanged then restore(sc,oldDetails) end
+			if animateDetail then slide(sc,5,.14) end
 			local idx=0
 			local function right(name,copy,height,px,strong,color)
 				idx+=1
@@ -452,10 +554,7 @@ function P.using(rt)
 				if state.detailCue~=cueKey then
 					state.detailCue=cueKey
 					local seal=right("StoryNewRecordCue",if cue.clue then "새 단서가 기록됐어요" else "새 기록이 열렸어요",22,14,true,PAPER_META)
-					if rt.TweenService and rt.TweenInfo then
-						seal.TextTransparency=1
-						rt.TweenService:Create(seal,rt.TweenInfo.new(.25),{TextTransparency=0}):Play()
-					end
+					playMotion(seal,.25,{TextTransparency=1},{TextTransparency=0})
 				end
 			end
 			local track=list(sc,"StoryProgressChapters",UDim2.new(),UDim2.new(1,-7,0,46),"x")
@@ -465,13 +564,13 @@ function P.using(rt)
 				if not used[n.index] then
 					used[n.index]=true
 					local label=tostring(n.index).."장 · "..(if n.status=="clue" then "잠김" else (STATUS_LABEL[n.status] or "기록"))
-					local chapter=btn(track,"StoryChapterProgress_"..n.index,label,UDim2.new(),UDim2.fromOffset(92,42),n.id==chosen.id,function() pick(n) end)
+					local chapter=btn(track,"StoryChapterProgress_"..n.index,label,UDim2.new(),UDim2.fromOffset(92,42),n.id==chosen.id,function() pick(n,host.key,row.key) end)
 					chapter.Active=n.status~="clue"
 					chapter.LayoutOrder=n.index
 				end
 			end
 			rightButton("ShowStoryReadOnlyMap","현장 지도 보기",function()
-				update(function() state.showMap=true end)
+				update(function() state.key,state.variant,state.node,state.showMap=host.key,row.key,chosen.id,true end,"detail")
 			end)
 			local artworkId, artworkAction, monochrome
 			local artKnowledge=chosen.knowledge or (row.artKnowledge and ctx.ownsKnowledge(row.artKnowledge) and row.artKnowledge)
@@ -544,7 +643,7 @@ function P.using(rt)
 					for _,variant in visible do
 						local b=ctx.CB.def(variant.rewardCard)
 						if b then rightButton("ReadActualBattleBranch_"..variant.key,(if variant==row then "•  " else "")..b.name,function()
-							update(function() state.variant,state.node=variant.key,nil end)
+							update(function() state.key,state.variant,state.node=host.key,variant.key,nil end,"detail")
 						end) end
 					end
 				end
@@ -554,12 +653,18 @@ function P.using(rt)
 				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
 			end
 		end
-		local wasWide
-		mounted:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-			local wide=mounted.AbsoluteSize.X>=570
-			if wide~=wasWide then wasWide=wide;task.defer(redraw) end
-		end)
-		task.defer(redraw)
+		local queued=false
+		local function queueLayout()
+			if queued then return end
+			queued=true
+			task.defer(function()
+				queued=false
+				local w=mounted.AbsoluteSize.X
+				if mounted.Parent and ((w>=570)~=wasWide or filterMode(w)~=wasFilterMode) then redraw() end
+			end)
+		end
+		mounted:GetPropertyChangedSignal("AbsoluteSize"):Connect(queueLayout)
+		queueLayout()
 		return mounted
 	end
 end
