@@ -21,6 +21,18 @@ const modulePaths = {
   Ports: join(shared, "Ports.luau"),
   ProductionChains: join(shared, "ProductionChains.luau"),
   Economy: join(shared, "Economy.luau"),
+  MineHydrology: join(shared, "MineHydrology.luau"),
+  Voyage: join(shared, "Voyage.luau"),
+  StartingInfrastructure: join(shared, "StartingInfrastructure.luau"),
+  WorldExpo: join(shared, "WorldExpo.luau"),
+  AlternateHistory: join(shared, "AlternateHistory.luau"),
+  AlternateHistoryEvents: join(shared, "AlternateHistoryEvents.luau"),
+  AlternateHistoryFieldEvents: join(shared, "AlternateHistoryFieldEvents.luau"),
+  FirstAdoptionSupply: join(shared, "FirstAdoptionSupply.luau"),
+  FirstTechnologyResearch: join(shared, "FirstTechnologyResearch.luau"),
+  KnowledgeQuizExpansion: join(shared, "KnowledgeQuizExpansion.luau"),
+  PortEras: join(shared, "PortEras.luau"),
+  CivicPoliticalLayers: join(shared, "CivicPoliticalLayers.luau"),
   Nations: join(shared, "Nations.luau"),
   Regions: join(shared, "Regions.luau"),
   Harbor: join(shared, "Harbor.luau"),
@@ -31,8 +43,10 @@ const modulePaths = {
   Scholars: join(shared, "Scholars.luau"),
   TradeMath: join(shared, "TradeMath.luau"),
   Knowledge: join(services, "Knowledge.luau"),
+  TheatreExchange: join(services, "TheatreExchange.luau"),
   Econ: join(services, "Econ.luau"),
   Research: join(services, "Research.luau"),
+  WorldFirstTechnology: join(services, "WorldFirstTechnology.luau"),
   Pace: join(services, "Pace.luau"),
 };
 const sourcesPinnedOnly = [
@@ -86,6 +100,7 @@ export function generate(mode = "full") {
   }
   for (const [name, file] of Object.entries(modulePaths)) source[name] = read(file);
   for (const path of sourcesPinnedOnly) read(path);
+  const catalogue = JSON.parse(read(join(game, "docs", "technology_facility_ledger.json")));
   const kernel = read(join(folder, "knowledge-tech-trade-crosswalk.luau"));
   const scratch = mkdtempSync(join(tmpdir(), "mare-knowledge-audit-"));
   try {
@@ -97,7 +112,36 @@ export function generate(mode = "full") {
     if (result.status !== 0) throw new Error("Crosswalk assertions failed:\n" + result.stderr);
     const data = JSON.parse(result.stdout.trim());
     if (!data.summary || !Array.isArray(data.unverifiedReferences)) throw new Error("Crosswalk output is incomplete");
-    return { ...data, sourceSha256: hash };
+    const verified = data.runtimeCoverage;
+    const rows = catalogue.technologies;
+    if (catalogue.activeAtRuntime !== false || rows.length !== 220 ||
+        new Set(rows.map(r => r.id)).size !== rows.length || !verified) {
+      throw new Error("Design catalogue must remain distinct from production city technologies");
+    }
+    const baseline = rows.filter(r => r.implementation === "existing_city_tech_baseline").map(r => r.id).sort();
+    if (JSON.stringify(baseline) !== JSON.stringify([...verified.baselineCityIds].sort()) ||
+        rows.filter(r => r.implementation === "design_candidate_inactive").length !== 207 ||
+        verified.localizedCity.some(t => rows.some(r => r.id === t.id))) {
+      throw new Error("Design catalogue baseline or local technology scope does not match current game code");
+    }
+    // The design JSON remains descriptive and never drives simulation. Overlay exact runtime IDs in the export.
+    const liveCityIds = new Set([
+      ...verified.baselineCityIds, ...verified.localizedCity.map(t => t.id), ...verified.industrialCity.map(t => t.id),
+      ...verified.municipalFacility.map(t => t.id),
+    ]);
+    const cataloguedRuntimeIds = rows.filter(row => liveCityIds.has(row.id)).map(row => row.id).sort();
+    return {
+      ...data,
+      runtimeCoverage: {
+        ...verified,
+        catalogued: rows.length,
+        cataloguedRuntimeIds,
+        catalogueOnly: rows.length - cataloguedRuntimeIds.length,
+        studioObserved: null,
+        deploymentVerified: null,
+      },
+      sourceSha256: hash,
+    };
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
