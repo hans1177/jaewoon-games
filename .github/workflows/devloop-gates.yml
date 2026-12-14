@@ -184,6 +184,10 @@ jobs:
                   condition = re.match(r"        if: steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata|mybox_backup|asset_registration|card_original)'(?: && steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata|mybox_backup|asset_registration|card_original)')*\n", right)
                   if condition:
                       right = right[condition.end():]
+                  # 수동 점수표는 선박 생산과 관계없다. 이 정확한 줄 외 변경은 비교한다.
+                  manual_port = "        if: github.event_name == 'workflow_dispatch'\n"
+                  if name == "Port quality table" and right.startswith(manual_port):
+                      right = right[len(manual_port):]
                   # The exact card-only port shortcut is a test-scope guard, not a ship task change.
                   port_guard = (
                       "        env:\n"
