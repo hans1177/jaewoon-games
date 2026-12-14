@@ -18,8 +18,8 @@
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:no-mobs",
     "firstAt": 1794371928830,
-    "lastAt": 1796270311033,
-    "seen": 22
+    "lastAt": 1797233081980,
+    "seen": 23
   },
   {
     "id": "sky-missing",
@@ -29,19 +29,19 @@
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:sky-missing",
     "firstAt": 1794371928830,
-    "lastAt": 1796270311033,
-    "seen": 22
+    "lastAt": 1797233081980,
+    "seen": 23
   },
   {
     "id": "sparse-world",
     "kind": "background",
     "task": "background",
-    "text": "월드 부품이 적음(18)",
+    "text": "월드 부품이 적음(17)",
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:sparse-world",
     "firstAt": 1794371928830,
-    "lastAt": 1796270311033,
-    "seen": 22
+    "lastAt": 1797233081980,
+    "seen": 23
   },
   {
     "id": "ui-missing",
@@ -51,19 +51,19 @@
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:ui-missing",
     "firstAt": 1794456463187,
-    "lastAt": 1796270311033,
-    "seen": 17
+    "lastAt": 1797233081980,
+    "seen": 18
   },
   {
     "id": "console-errors",
     "kind": "error",
     "task": "health",
-    "text": "콘솔 오류 1건. 첫 오류: Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limi",
+    "text": "콘솔 오류 1건. 첫 오류: Failed to load sound rbxassetid://138956805378843: User is moderated",
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:console-errors",
     "firstAt": 1794456463187,
-    "lastAt": 1796874953078,
-    "seen": 6
+    "lastAt": 1797233081980,
+    "seen": 7
   },
   {
     "id": "card-ui-issues",
@@ -366,6 +366,30 @@
     "fingerprint": "mare-essentia:directive-gap-field-survey-runtime-pass",
     "firstAt": 1797072459743,
     "lastAt": 1797072459743,
+    "seen": 1
+  },
+  {
+    "id": "asset-fail",
+    "kind": "asset_link",
+    "task": "health",
+    "text": "화면 이미지 11/11 불러오기 실패. ID: 97523170504189,136896248426407,109740462973912,127777859653607,75474989167241,106003624028474,114348792839395,94351223562032",
+    "ids": [
+      "97523170504189",
+      "136896248426407",
+      "109740462973912",
+      "127777859653607",
+      "75474989167241",
+      "106003624028474",
+      "114348792839395",
+      "94351223562032",
+      "133042852755465",
+      "74400656121385",
+      "117479066297061"
+    ],
+    "game": "mare-essentia",
+    "fingerprint": "mare-essentia:asset-fail",
+    "firstAt": 1797233081980,
+    "lastAt": 1797233081980,
     "seen": 1
   }
 ]
