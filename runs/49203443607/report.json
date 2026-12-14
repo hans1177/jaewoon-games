@@ -1,0 +1,306 @@
+{
+ "sourceRevision": "61a3d7b428534507a92bc161f15a62589e2d7734",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "MARE_OFFICIAL_FIT_CAMERA_READY\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "MARE_OFFICIAL_FIT_SOURCE rig=READY_52 protagonist=nil rig_r15_advanced loaded=true mesh=15 wrap=0 native=0; official_nature_archer_naturearchergirl_shirt_97e5c748 loaded=false mesh=0 wrap=0 native=0; official_clothing_examples_lcl_shoes_workboots_001_779c0829 loaded=false mesh=0 wrap=0 native=0\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "REVIEW_NO_GROUND\ntext"
+  },
+  {
+   "step": 6,
+   "capture": "official_london_docker_boots_step_a",
+   "files": 1
+  },
+  {
+   "step": 8,
+   "capture": "official_london_docker_boots_step_b",
+   "files": 1
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "REVIEW_NO_GROUND\ntext"
+  },
+  {
+   "step": 11,
+   "capture": "official_london_forester_top_step_a",
+   "files": 1
+  },
+  {
+   "step": 13,
+   "capture": "official_london_forester_top_step_b",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "MARE_LONDON_EXTERIOR_REVIEW\ntext"
+  },
+  {
+   "step": 16,
+   "capture": "official_london_exterior_context",
+   "files": 1
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "MARE_OFFICIAL_FIT_REVIEW_FINISHED\ntext"
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 22010
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 29248
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 11011
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 1999
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 2220
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 1410
+  },
+  {
+   "step": 6,
+   "type": "capture",
+   "elapsedMs": 6467
+  },
+  {
+   "step": 7,
+   "type": "wait",
+   "elapsedMs": 659
+  },
+  {
+   "step": 8,
+   "type": "capture",
+   "elapsedMs": 5013
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 1622
+  },
+  {
+   "step": 10,
+   "type": "wait",
+   "elapsedMs": 1406
+  },
+  {
+   "step": 11,
+   "type": "capture",
+   "elapsedMs": 5103
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 653
+  },
+  {
+   "step": 13,
+   "type": "capture",
+   "elapsedMs": 4751
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 1416
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 851
+  },
+  {
+   "step": 16,
+   "type": "capture",
+   "elapsedMs": 3535
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 1284
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 18,
+  "completedSteps": 18,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 5,
+  "capturedFrames": 5,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-10840",
+  "sourceRevision": "61a3d7b428534507a92bc161f15a62589e2d7734",
+  "startedAt": "2026-12-14T03:12:34.608Z",
+  "endedAt": "2026-12-14T03:14:16.002Z",
+  "durationSeconds": 101.65,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "20/1",
+  "bytes": 5249340,
+  "sha256": "ee0a6e2e0b3f4a4e0fd6b4a908803eb5de836977780c7403dd9d7d6b7202e33a",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.731
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 22.741
+   },
+   {
+    "step": 2,
+    "type": "wait",
+    "name": "",
+    "seconds": 51.989
+   },
+   {
+    "step": 3,
+    "type": "luau",
+    "name": "",
+    "seconds": 63
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 64.999
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 67.219
+   },
+   {
+    "step": 6,
+    "type": "capture",
+    "name": "official_london_docker_boots_step_a",
+    "seconds": 68.629
+   },
+   {
+    "step": 7,
+    "type": "wait",
+    "name": "",
+    "seconds": 75.096
+   },
+   {
+    "step": 8,
+    "type": "capture",
+    "name": "official_london_docker_boots_step_b",
+    "seconds": 75.759
+   },
+   {
+    "step": 9,
+    "type": "luau",
+    "name": "",
+    "seconds": 80.773
+   },
+   {
+    "step": 10,
+    "type": "wait",
+    "name": "",
+    "seconds": 82.395
+   },
+   {
+    "step": 11,
+    "type": "capture",
+    "name": "official_london_forester_top_step_a",
+    "seconds": 83.801
+   },
+   {
+    "step": 12,
+    "type": "wait",
+    "name": "",
+    "seconds": 88.904
+   },
+   {
+    "step": 13,
+    "type": "capture",
+    "name": "official_london_forester_top_step_b",
+    "seconds": 89.557
+   },
+   {
+    "step": 14,
+    "type": "luau",
+    "name": "",
+    "seconds": 94.308
+   },
+   {
+    "step": 15,
+    "type": "wait",
+    "name": "",
+    "seconds": 95.724
+   },
+   {
+    "step": 16,
+    "type": "capture",
+    "name": "official_london_exterior_context",
+    "seconds": 96.575
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 100.11
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
