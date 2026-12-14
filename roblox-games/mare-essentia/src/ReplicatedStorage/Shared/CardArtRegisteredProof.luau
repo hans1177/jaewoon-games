@@ -31,6 +31,8 @@ return {
 	["pac_marine_iguana"] = { assetId = 103137654484050, kind = "zoologyOriginal" },
 	["pac_moa_bones"] = { assetId = 140248391584166, kind = "zoologyOriginal" },
 	["pac_platypus"] = { assetId = 135402074791573, kind = "zoologyOriginal" },
+	["pac_sea_otter"] = { assetId = 106293010004354, kind = "zoologyOriginal" },
+	["pac_tasmanian_devil"] = { assetId = 96366388597298, kind = "zoologyOriginal" },
 	["zoo_barracuda"] = { assetId = 78102734516043, kind = "zoologyOriginal" },
 	["zoo_bird_paradise"] = { assetId = 101869651302876, kind = "zoologyOriginal" },
 	["zoo_blue_whale"] = { assetId = 105673359680742, kind = "zoologyOriginal" },
@@ -42,6 +44,7 @@ return {
 	["zoo_koi"] = { assetId = 126477451848423, kind = "zoologyOriginal" },
 	["zoo_komodo"] = { assetId = 105726929714554, kind = "zoologyOriginal" },
 	["zoo_lagoon_birds"] = { assetId = 80490073243925, kind = "zoologyOriginal" },
+	["zoo_lobster_blue"] = { assetId = 115900537951054, kind = "zoologyOriginal" },
 	["zoo_mahi"] = { assetId = 98994319454540, kind = "zoologyOriginal" },
 	["zoo_manatee"] = { assetId = 83823756440136, kind = "zoologyOriginal" },
 	["zoo_metamorphosis"] = { assetId = 71775763132641, kind = "zoologyOriginal" },
@@ -55,4 +58,6 @@ return {
 	["zoo_sea_cucumber"] = { assetId = 111414559168803, kind = "zoologyOriginal" },
 	["zoo_sea_lion"] = { assetId = 85235445518806, kind = "zoologyOriginal" },
 	["zoo_sea_snake"] = { assetId = 82009874844571, kind = "zoologyOriginal" },
+	["zoo_swordfish"] = { assetId = 82492125894473, kind = "zoologyOriginal" },
+	["zoo_tern"] = { assetId = 81839369245072, kind = "zoologyOriginal" },
 }
