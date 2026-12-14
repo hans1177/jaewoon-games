@@ -4819,7 +4819,10 @@ if (JSON.stringify(registry) !== registryBefore) {
 const lines = Object.entries(registry.assets)
   .filter(([key, row]) => !isExcludedCompanionPortrait(key, row))
   .filter(([k, v]) =>
-  !(k.startsWith('CardArt/') || k.startsWith('Terrain/veg_') || k.startsWith('Town/london_') || (k.startsWith('Town/') && portAssetNames.has(k.slice(5))) || /^Town\/busan_(?:landmark_base|landmark_full|palace)$/.test(k) || /^Menu\/vfx_(?:smoke|light)$/.test(k) || (k.startsWith('People/') && v.nativeRuntimeVerified === false)) || v.usePermissionGranted === true
+  // A registrable image and a use-permission receipt are different states. Keep pending IDs in the ledger only.
+  (!/^(?:CardArt|Portraits|Menu|Goods|Materials)\//.test(k)
+    || (v.assetType === 'Image' && v.usePermissionGranted === true && isPositiveAssetId(v.assetId)))
+  && (!(k.startsWith('CardArt/') || k.startsWith('Terrain/veg_') || k.startsWith('Town/london_') || (k.startsWith('Town/') && portAssetNames.has(k.slice(5))) || /^Town\/busan_(?:landmark_base|landmark_full|palace)$/.test(k) || /^Menu\/vfx_(?:smoke|light)$/.test(k) || (k.startsWith('People/') && v.nativeRuntimeVerified === false)) || v.usePermissionGranted === true)
 ).filter(([k, v]) => !BACKDROP_KEY.test(k) || backdropCanBind(k,v))
   .sort().map(([k, v]) => `\t["${k}"] = ${v.assetId},`);
 await fs.writeFile(LUAU_OUT, '-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n' + lines.join('\n') + (lines.length ? '\n' : '') + '}\n');
