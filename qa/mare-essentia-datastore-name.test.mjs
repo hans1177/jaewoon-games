@@ -6325,7 +6325,10 @@ test('공통 모바일 규격은 최소 조작 면적과 글자 영역을 독립
 test('적 추적 이동은 지형과 경계를 검사하며 특수 이동 및 공격 상태를 보존한다',()=>{
  const field=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau','utf8');
  const route=field.split('-- [지형 전술]')[1].split('local response = if evading')[0];
- for(const token of ['not frozen and not charging and not evading and e.ac.state == "chase"','not e.model:GetAttribute("FieldPursuitTarget")','now + (if visualMobile then 0.30 else 0.20)','e.navObstacle.RespectCanCollide = true','e.navSurface.IgnoreWater = false','for choice = 1, 3 do','half - 8','floor.Material == Enum.Material.Water','floor.Normal.Y < 0.55','math.abs(floor.Position.Y - floorY) > 3.5','workspace:Raycast(e.root.Position, direction * distance, e.navObstacle)','e.navDirection = Vector3.zero','desired = e.navDirection * desired.Magnitude','e.moveVel = Vector3.zero','e.navAt, e.navDirection = 0, nil']) assert.ok(route.includes(token),token);
+ for(const token of ['not frozen and not charging and not evading and e.ac.state == "chase"','not e.model:GetAttribute("FieldPursuitTarget")','now + (if visualMobile then 0.30 else 0.20)','e.navObstacle.RespectCanCollide = true','e.navSurface.IgnoreWater = false','for choice = 1, 3 do','floor.Material == Enum.Material.Water','floor.Normal.Y < 0.55','math.abs(floor.Position.Y - floorY) > 3.5','workspace:Raycast(e.root.Position, direction * distance, e.navObstacle)','e.navDirection = Vector3.zero','desired = e.navDirection * desired.Magnitude','e.moveVel = Vector3.zero','e.navAt, e.navDirection = 0, nil']) assert.ok(route.includes(token),token);
+ // 바깥과 별도 보스방 모두 실제 자기 경계에서 8스터드를 남겨야 한다.
+ assert.match(field,/local arenaOrigin,\s*arenaHalf\s*=\s*ORIGIN,\s*half\s+if e\.questRoom and bossRoom then arenaOrigin,\s*arenaHalf\s*=\s*bossRoom\.center,\s*bossRoom\.half end/);
+ assert.match(route,/if math\.abs\(point\.X - arenaOrigin\.X\) >= arenaHalf - 8 or math\.abs\(point\.Z - arenaOrigin\.Z\) >= arenaHalf - 8 then continue end/);
  assert.ok(field.includes('delta = if e.navDirection then delta.Unit * flat.Magnitude else flat'));
  // 선택 순서 및 양쪽 우회 벡터는 원래 속도보다 길어지지 않는다.
  for(const speed of [0.1,1,5,10,20,50])for(const side of [-1,1])for(const blocked of [0,1,2,3,4,5,6,7]){

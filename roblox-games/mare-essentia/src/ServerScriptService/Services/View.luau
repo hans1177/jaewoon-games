@@ -752,6 +752,7 @@ return function(D, S)
 					fieldStory = fieldStory, -- 기존 퀘스트·카드·후속 의뢰에서 읽은 현장 정보, 저장 없음.
 					observableCards = observableCards, -- 저장 상태가 아닌 탐험 화면용 임시 후보
 					fieldCheckpoint = S.Discovery.checkpointOf(state, site), -- 동일 탐험의 마지막 서버 접수 단계
+					storyBossRoom = S.Discovery.bossRoomStory and S.Discovery.bossRoomStory(state,site),
 					floodState = if hydrology and (hydrology.status == "closed" or (hydrology.status == "reopened" and hydrology.day - hydrology.ended <= 2)) then hydrology.status else nil,
 					fromYear = site.fromYear,
 					locked = blocked,
