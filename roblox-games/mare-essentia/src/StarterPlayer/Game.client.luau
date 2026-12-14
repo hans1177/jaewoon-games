@@ -20939,7 +20939,7 @@ local function renderCodexOverview()
 				for _, node in ipairs(tech.rows) do
 					add(function()
 						local status = ({
-							adopted = "실용화", city = "도시 규모 부족", dossier = "검증 자료 대기", facility = if node.industrial then "기존 공방 부족" else "기존 농장 부족",
+							adopted = "실용화", city = "도시 규모 부족", dossier = "검증 자료 대기", facility = if node.facility == "warehouse" then "기존 창고 부족" elseif node.industrial then "기존 공방 부족" else "기존 농장 부족",
 							prerequisite = "선행 발명 필요", research = "학문 연구 진행",
 							resource = "지역 자원 부족", capital = "건설 자본 부족", ready = "도입 가능",
 						})[node.status] or "준비 중"
@@ -20960,8 +20960,10 @@ local function renderCodexOverview()
 								table.insert(reports, (report.discipline and (report.discipline .. " ") or "")
 									.. report.name .. (if report.reported then " ✓" else ""))
 							end
-							detail ..= "\n" .. table.concat(reports, " + ") .. "\n"
-								.. string.format("%s 가공 처리량 상한 +%d%% · 실제 잉여 원료만 사용", study.product, math.floor(node.capacityBonus * 100 + 0.5))
+							local effect = if node.stockLossReduction then
+								string.format("창고 가동 중: 비축 곡물·쌀 보관 손실 %d%% 감소", math.floor(node.stockLossReduction * 100 + 0.5))
+								else string.format("%s 가공 처리량 상한 +%d%% · 실제 잉여 원료만 사용", study.product, math.floor(node.capacityBonus * 100 + 0.5))
+							detail ..= "\n" .. table.concat(reports, " + ") .. "\n" .. effect
 							if study.status == "ready" then
 								table.insert(buttons, { text = "도시에 전달", color = COLORS.gold,
 									onClick = function() call("FileIndustryStudy", { techId = node.id }) end })

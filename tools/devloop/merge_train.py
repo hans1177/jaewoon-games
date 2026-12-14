@@ -419,7 +419,8 @@ def maintenance_ready(repo):
         if mare and (changed & {mare_seed,mare_source,mare_workflow,mare_qa,mare_uploader}
                      or any(p.startswith(mare_asset_root) for p in game_files)):
             workflows.append("owner-mare-essentia-assets.yml")
-        elif mare or not general:
+        elif not (mare_light or mare_intake_qa) and (mare or not general):
+            # 정확히 기존 검사기만 바뀐 경우 게임 실물이 그대로라 Studio를 다시 돌리지 않는다.
             workflows.append("studio-autoqa.yml")
         if general:
             # 로블록스·공용 제작 도구 개선은 기존 소스 동기화에 연결한다.
