@@ -74,6 +74,16 @@ local OriginalQuestArt: { [string]: boolean } = {
 	che_air_pump = true,
 	phy_safety_valve = true,
 }
+-- 지역 Dropbox 원화 중 기존 등록 번호와 실제 검수 원본이 일치하는 출처 표기 보정.
+-- 번호가 바뀌면 이전 원본의 출처를 자동으로 물려주지 않는다. 표시 허용 여부는 바꾸지 않는다.
+local ExactReviewedRegionalCreditIds: { [string]: number } = {
+	me_42 = 74228024429865,
+	nw_32 = 91212967674222,
+	nw_33 = 117091072551618,
+	sa_37 = 123890089766162,
+	sa_38 = 124341554520530,
+	sa_39 = 117296732900814,
+}
 for key, assetId in AssetIds do
 	local cardId = string.match(key, "^CardArt/(.+)$")
 	local proof = cardId and RegisteredProof[cardId] or nil
@@ -81,6 +91,7 @@ for key, assetId in AssetIds do
 	local reviewedReplacement = proofKind == "europeReplacement"
 	if cardId and not Art[cardId] and (not string.match(cardId, "^eu_%d%d$") or ApprovedEuropeanArt[cardId] or ApprovedRecentEuropeanOriginal[cardId] or reviewedReplacement) then
 		local exactProjectProof = reviewedReplacement or proofKind == "zoologyOriginal"
+			or ExactReviewedRegionalCreditIds[cardId] == assetId
 		local c = Credits[cardId]
 		-- [5대륙 카드 원화] 기존 원본 SVG에서 제작·승인된 이미지에 위키백과 출처를 잘못 붙이지 않는다.
 		local region, digits = string.match(cardId, "^(%a%a)_(%d%d)$")

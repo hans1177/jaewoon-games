@@ -10559,8 +10559,21 @@ function PortScene.build(info, onFacility)
 			local facilityParent = Instance.new("Folder")
 			facilityParent.Name = "PortScene"
 			local signatureAsset = originalFacility
+			local signatureSize = math.max(f.w, f.d) * grow * HOUSE_SCALE * (1 + math.max(0, facilityTier - 2) * 0.055)
+			-- The Veracruz stage-four customs must not hide its approved stage-five admiralty.
+			-- If the exact model is not usable yet, keep the existing customs fallback.
+			local preferAdmiralty = info.portId == "veracruz" and signatureAsset == "veracruz_harbor_3"
+			local admiralty
+			if preferAdmiralty then
+				admiralty = importedModel(facilityParent, "Town", signatureAsset, f.pos, signatureSize, true)
+				if admiralty and not admiralty:FindFirstChildWhichIsA("BasePart", true) then
+					admiralty:Destroy()
+					admiralty = nil
+				end
+				signatureAsset = nil -- Do not load the same unavailable model twice.
+			end
 			local customs
-			if customsTemplate then
+			if customsTemplate and not admiralty then
 				customs = importedModel(facilityParent, "Town", customsAsset, f.pos, 12, true)
 				if customs and customs:FindFirstChildWhichIsA("BasePart", true) then
 					if f.pos.Z < 0 then rotateAround(customs, f.pos, math.pi) end
@@ -10576,9 +10589,8 @@ function PortScene.build(info, onFacility)
 				end
 			end
 			if customs then originalFacility = customsAsset end
-			local signature = customs or (signatureAsset and importedModel(facilityParent, "Town", signatureAsset, f.pos,
-				math.max(f.w, f.d) * grow * HOUSE_SCALE * (1 + math.max(0, facilityTier - 2) * 0.055),
-				true, if originalFacility then nil else tone))
+			local signature = customs or (signatureAsset and importedModel(facilityParent, "Town", signatureAsset, f.pos, signatureSize, true))
+			signature = admiralty or signature
 			-- Imported GLBs can have an off-centre pivot or a roof much wider than the planned lot.
 			-- Fit the actual silhouette before committing any replacement to the live scene.
 			if signature and signature:FindFirstChildWhichIsA("BasePart", true) then

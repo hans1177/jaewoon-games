@@ -2492,6 +2492,11 @@ do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 
 	contentLayout.Parent = content
 end
 
+-- 조선소의 세로 탭 폭을 공통 시설 장부에도 사용한다.
+function H.shipyardMenuRailWidth(width)
+  return math.clamp(math.floor(width * 0.19), 98, 152) + 6
+end
+
 -- [공통 메뉴 재구성] 장식 전시장/자동 원화 순환/공통 요약 카드를 없애고 기능 탭과 본문만 배치한다.
 function H.layoutBook()
   local width, height = mainInner.AbsoluteSize.X, mainInner.AbsoluteSize.Y
@@ -2508,9 +2513,9 @@ function H.layoutBook()
   local tabsTop = headerH + nextH
   -- 창 크기와 방향에 관계없이 기능 탭은 왼쪽 한 열을 유지한다.
   local narrowRail = width < 600
-  local railW = if narrowRail then math.clamp(math.floor(width * 0.19), 58, 78)
-    elseif width < 700 then H.mobileUI.RailCompact
-    else math.clamp(math.floor(width * H.mobileUI.RailRatio), H.mobileUI.RailMin, H.mobileUI.RailMax)
+  -- 보통은 조선소와 같은 폭. 가장 좁은 폰에서는 본문에 208px를 남긴다
+  -- (좌우 간격 18px 별도). 가로 탭으로 바꾸거나 터치 폭을 줄이지 않는다.
+  local railW = math.min(H.shipyardMenuRailWidth(width), math.max(58, width - 226))
   local iconAbove = width < 700
   local tabH = if narrowRail then 66 elseif iconAbove then H.mobileUI.TabCompactHeight else H.mobileUI.TouchMin
   local gap = H.mobileUI.Gap
@@ -13605,8 +13610,8 @@ function openYardHall()
 		local landscape = width >= 740 or (width >= 540 and width > availableH and availableH < 440)
 		local showGallery = (page == "compare" or page == "blueprints") and ((landscape and width >= 1000 and availableH >= 360) or (not landscape and availableH >= 600))
 		-- 조선소 왼쪽 목록과 오른쪽 본문은 각각 스크롤한다.
-		local navCellW = math.clamp(math.floor(width * 0.19), 98, 152)
-		local navWidth = navCellW + 6
+		local navWidth = H.shipyardMenuRailWidth(width)
+		local navCellW = navWidth - 6
 		local heroTop = 62
 		local navStep = math.clamp(math.floor((availableH - heroTop - 8) / 5), 48, 64)
 		local heroWidth = if landscape then math.min(280, math.floor((width - inset - navWidth - 24) * 0.30)) else width - inset - navWidth - 16
