@@ -4385,7 +4385,7 @@ async function registerPlannedItem(item) {
         : item.assetType === 'Model' && item.license === 'PROJECT_ORIGINAL_ART'
         ? item.captainSource ? 'Original Mare Essentia game visual source, not an avatar wearable; exact source recorded in project manifest' : 'Original 3D model for Mare Essentia; source, license, and SHA-256 in assets/' + item.kind.toLowerCase() + '/' + item.name + item.ext + '.license.json'
         : 'CC0 model for Mare Essentia (' + item.kind + '); see assets/SOURCES.md',
-      creationContext: {creator: {userId: Number(creatorId)}, ...((item.officialNativeRig || item.officialPackMember || item.captainSource || item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload
+      creationContext: {creator: {userId: Number(creatorId)}, ...((item.officialNativeRig || item.officialPackMember || item.captainSource || item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload || item.parallelNewIntake
         || (item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance')
         || (item.kind === 'Goods' && CLOSED_STORAGE_ICONS.has(item.name + item.ext))
         || id === 'CardArt/ui_frame_power_europe' || id === 'CardArt/ui_card_trigger_deploy'
@@ -4513,6 +4513,47 @@ if (residentUploadLane.length) {
   if (officialCount) console.log('MARE_OFFICIAL_UPLOAD_PARALLEL',workers,'MODELS',officialCount);
   await Promise.all(Array.from({length: workers}, runResidentUploads));
   console.log('MARE_RESIDENT_UPLOAD_LANE', residentUploadLane.length, 'ELAPSED_MS', Date.now() - residentStart);
+}
+// Existing approved background/companion bytes can await independent Roblox operations concurrently.
+// Keep replacements, existing IDs, resume, and approval paths on their former lanes.
+if (!studioReregister && !studioRegrantPath && !refinedPlan && !accountBlocked) {
+  const putative = plan.filter(item => (item.assetType === 'Model' &&
+      ((item.kind === 'Terrain' && /^field_[a-z0-9_]+$/.test(item.name)) ||
+       (item.kind === 'Naval' && /^sea_[a-z0-9_]+_(?:near|mid|far)$/.test(item.name)))) ||
+    (item.assetType === 'Image' && item.kind === 'Portraits' && /^comp_xcrew_(?:ea|sa|me|af|am|oc)_[a-z]+$/.test(item.name)));
+  const occupiedDigests = new Set(Object.values(registry.assets).map(row => row.sourceSha256).filter(Boolean));
+  const lane = [];
+  for (const item of putative) {
+    const id = item.kind + '/' + item.name;
+    const digest = item.sourceLicense?.sourceSha256;
+    if (alreadyScheduled.has(item) || registry.assets[id] || previousTypeAssets.has(id) ||
+        plannedKeys.get(id) !== 1 || !/^[a-f0-9]{64}$/.test(digest || '')) continue;
+    if (occupiedDigests.has(digest)) {
+      alreadyScheduled.add(item);
+      console.log('MARE_PARALLEL_INTAKE_DUPLICATE_SOURCE_HELD', id);
+      continue;
+    }
+    occupiedDigests.add(digest);
+    alreadyScheduled.add(item);
+    item.parallelNewIntake = true; // preserve the explicit no-cost limit for this queue
+    lane.push(item);
+  }
+  let next = 0;
+  const workers = Math.min(4, lane.length);
+  if (workers) {
+    console.log('MARE_BACKGROUND_PORTRAIT_UPLOAD_PARALLEL', workers, 'ASSETS', lane.length);
+    await Promise.all(Array.from({length: workers}, async () => {
+      while (!accountBlocked && next < lane.length) {
+        const item = lane[next++];
+        try { await registerPlannedItem(item); }
+        catch (error) {
+          const id = item.kind + '/' + item.name;
+          failures.push(id + ': ' + String(error.message).slice(0, 200));
+          console.error('MARE_PARALLEL_INTAKE_SOURCE_FAILURE', id);
+        }
+      }
+    }));
+  }
 }
 for (const item of plan) {
   if (accountBlocked || (studioReregister && failures.length)) break;
