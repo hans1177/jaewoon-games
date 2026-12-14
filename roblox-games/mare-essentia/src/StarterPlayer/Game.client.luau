@@ -264,9 +264,9 @@ local TABS = {
 local GROUPS = {
 	{ name = "항해", accent = Color3.fromRGB(61, 107, 126), keeper = "항만 관리관", tabs = { "route", "diplomacy" } },
 	{ name = "교역", accent = Color3.fromRGB(133, 96, 44), keeper = "상인 길드", tabs = { "trade", "market", "harbor" } },
-	{ name = "모험", accent = Color3.fromRGB(139, 75, 62), keeper = "주점 주인·전투 교관", tabs = { "quest", "explore", "battle", "war", "gwent" } },
-	{ name = "성장", accent = Color3.fromRGB(68, 111, 85), keeper = "선장·조선 장인", tabs = { "status", "crew", "scholar", "tech" } },
-	{ name = "기록", accent = Color3.fromRGB(106, 85, 128), keeper = "학자", tabs = { "codex" } },
+	{ name = "전투", accent = Color3.fromRGB(139, 75, 62), keeper = "주점 주인·전투 교관", tabs = { "battle", "explore", "war", "gwent" } },
+	{ name = "선장실", accent = Color3.fromRGB(68, 111, 85), keeper = "선장", tabs = { "status", "crew" } },
+	{ name = "지식", accent = Color3.fromRGB(106, 85, 128), keeper = "학자", tabs = { "codex", "scholar", "tech" } },
 }
 -- 건물(시설) 단위 이름·담당자·초상은 예전 시설표를 그대로 쓴다.
 H.FACILITY_GROUPS = {
@@ -286,11 +286,12 @@ function H.facilityOf(tabId)
 	return H.FACILITY_GROUPS[1]
 end
 H.shipyardGroup = { name = "조선소", accent = Color3.fromRGB(116, 87, 55), keeper = "조선 장인", tabs = { "yard" } }
+H.tavernGroup = { name = "주점", accent = Color3.fromRGB(139, 75, 62), keeper = "주점 주인", tabs = { "quest" } }
 local function groupOf(tabId)
 	if tabId == "yard" then return H.shipyardGroup end
+	if tabId == "quest" or tabId == "board" then return H.tavernGroup end
 	if tabId == "encyclopedia" then tabId = "codex"
 	elseif tabId == "recruit" then tabId = "crew"
-	elseif tabId == "board" then tabId = "quest"
 	elseif tabId == "map" then tabId = "route" end
 	for _, g in GROUPS do
 		if table.find(g.tabs, tabId) then
@@ -879,7 +880,7 @@ H.reserveIconCells = {
 	nextstep = { 3, 5 }, reward = { 3, 6 }, recommend = { 3, 7 }, chapter = { 3, 8 },
 	problem = { 3, 9 }, cause = { 3, 10 }, todo = { 3, 11 }, result = { 3, 12 },
 	recap = { 3, 13 }, coach = { 3, 14 }, defeat = { 3, 15 },
-	diplomacy = { 2, 5 }, quest = { 1, 8 }, recruit = { 2, 0 }, crew = { 2, 0 }, explore = { 2, 4 },
+	diplomacy = { 2, 5 }, market = { 2, 5 }, quest = { 1, 8 }, recruit = { 2, 0 }, crew = { 2, 0 }, explore = { 2, 4 },
 	harbor = { 1, 0 }, war = { 2, 8 }, scholar = { 2, 14 }, tech = { 2, 6 }, chart = { 1, 2 },
 }
 -- 추가 메뉴 시트는 등록된 경우에만 기존 칸을 교체한다. 미등록 시 원래 예비 시트를 유지.
@@ -2046,6 +2047,7 @@ H.pageDetails.Position = UDim2.fromOffset(65, 33)
 H.pageDetails.Size = UDim2.new(1, -230, 0, 18)
 H.pageDetails.TextTruncate = Enum.TextTruncate.AtEnd
 H.pageDetails.TextScaled = true
+H.pageDetails.Visible = false
 do
 	local pathSize = Instance.new("UITextSizeConstraint")
 	pathSize.MinTextSize = 15
@@ -2069,6 +2071,54 @@ do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 
 	mastheadSize.MinTextSize = 15
 	mastheadSize.MaxTextSize = 23
 	mastheadSize.Parent = headerLabel
+end
+do
+	H.pageHelpButton = mkButton(H.pageMasthead, "?", COLORS.paper, UDim2.fromOffset(44, 44), function()
+		if H.pageHelpPanel and H.pageHelpButton.Visible then
+			H.pageHelpPanel.Visible = not H.pageHelpPanel.Visible
+		end
+	end, true)
+	H.pageHelpButton.Name = "TabHelpButton"
+	H.pageHelpButton:SetAttribute("AccessiblePurpose", "현재 탭 도움말")
+	H.pageHelpButton.Visible = false
+	H.pageHelpPanel = Instance.new("Frame")
+	H.pageHelpPanel.Name = "TabHelpPopup"
+	H.pageHelpPanel.BackgroundColor3 = COLORS.paper
+	H.pageHelpPanel.BorderSizePixel = 0
+	H.pageHelpPanel.ZIndex = 70
+	H.pageHelpPanel.Active = true
+	H.pageHelpPanel.Visible = false
+	H.pageHelpPanel.Parent = mainInner
+	corner(H.pageHelpPanel, 8)
+	local border = Instance.new("UIStroke")
+	border.Color = UI_BRASS_DARK
+	border.Thickness = 1.5
+	border.Parent = H.pageHelpPanel
+	H.pageHelpTitle = mkLabel(H.pageHelpPanel, "", 16, INK, true)
+	H.pageHelpTitle.AutomaticSize = Enum.AutomaticSize.None
+	H.pageHelpTitle.Size = UDim2.new(1, -60, 0, 25)
+	H.pageHelpTitle.Position = UDim2.fromOffset(10, 8)
+	H.pageHelpTitle.TextTruncate = Enum.TextTruncate.AtEnd
+	H.pageHelpTitle.ZIndex = 71
+	H.pageHelpText = mkLabel(H.pageHelpPanel, "", 15, INK_SOFT, false)
+	H.pageHelpText.AutomaticSize = Enum.AutomaticSize.None
+	H.pageHelpText.Position = UDim2.fromOffset(10, 39)
+	H.pageHelpText.Size = UDim2.new(1, -20, 1, -45)
+	H.pageHelpText.TextWrapped = true
+	H.pageHelpText.TextYAlignment = Enum.TextYAlignment.Top
+	H.pageHelpText.ZIndex = 71
+	local dismiss = mkButton(H.pageHelpPanel, "×", COLORS.paper, UDim2.fromOffset(44, 44), function()
+		H.pageHelpPanel.Visible = false
+	end, true)
+	dismiss.Name = "TabHelpClose"
+	dismiss.Position = UDim2.new(1, -46, 0, 0)
+	dismiss.ZIndex = 72
+	for _, child in dismiss:GetChildren() do
+		if child:IsA("GuiObject") then child.ZIndex = 73 end
+	end
+	main:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not main.Visible then H.pageHelpPanel.Visible = false end
+	end)
 end
 headerLabel.Text = "불러오는 중..."
 headerLabel.Parent = mainInner
@@ -2480,7 +2530,7 @@ function H.layoutBook()
   local nextH = if live and nextChip and nextChip.Parent == mainInner and nextChip.Visible then H.mobileUI.TouchMin + 4 else 0
   local tabsTop = headerH + nextH
   -- 세로 화면은 모든 시설에서 상단 탭을 사용해 본문 전체 폭을 확보한다.
-  local rail = width > height
+  local rail = width > height and width >= 700 and height >= 390
   local narrowRail = width < 600
   local railW = if narrowRail then math.clamp(math.floor(width * 0.19), 58, 78)
     elseif width < 700 then H.mobileUI.RailCompact
@@ -2499,10 +2549,14 @@ function H.layoutBook()
   H.pageMasthead.Position = UDim2.fromOffset(4, 2)
   H.pageMasthead.Size = UDim2.new(1, -8, 0, headerH - 2)
   headerLabel.Position = UDim2.fromOffset(10, 4)
-  headerLabel.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 266 + recentW else 64)), 26)
+  local titleWidth = math.max(124, width - (if statusInline then 266 + recentW else 64))
+  headerLabel.Size = UDim2.fromOffset(titleWidth - (if H.pageHelpButton.Visible then 48 else 0), 26)
   headerLabel.TextSize = 17
+  H.pageHelpButton.Position = UDim2.fromOffset(titleWidth - 36, 1)
+  H.pageHelpPanel.Position = UDim2.fromOffset(8, headerH + 5)
+  H.pageHelpPanel.Size = UDim2.fromOffset(math.clamp(width - 16, 150, 320), 116)
   H.pageDetails.Position = UDim2.fromOffset(10, 25)
-  H.pageDetails.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 266 + recentW else 64)), 20)
+  H.pageDetails.Size = UDim2.fromOffset(titleWidth - (if H.pageHelpButton.Visible then 48 else 0), 20)
   H.pageDetails.TextSize = 14
   H.menuStatusLabel.Visible = status
   H.menuStatusLabel.AnchorPoint = Vector2.zero
@@ -2976,7 +3030,7 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 			if game:GetService("GuiService").ReducedMotionEnabled then return end
 			badgeStroke.Transparency = 0
 			hudTweenService:Create(badgeStroke, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				Transparency = if button:GetAttribute("SelectedFacility") then 0.20 else 1,
+				Transparency = 1,
 			}):Play()
 			-- [터치 파동] 눌린 아이콘 안에서만 짧게 퍼지므로 화면 전체를 덮지 않는다.
 			local previousGlow = button:FindFirstChild("PressGlow")
@@ -3098,17 +3152,14 @@ H.DOCK = {
 	-- 새 청동 시트(ui_menu_icons_3)가 등록되면 묶음 전용 아이콘, 없으면 기존 시설 아이콘을 쓴다.
 	{ "route", "항해", if H.reserveIconAtlas[3] then "nav" else "route" },
 	{ "trade", "교역", if H.reserveIconAtlas[3] then "tradeg" else "trade" },
-	{ "board", "모험", if H.reserveIconAtlas[3] then "adventure" else "battle" },
-	{ "status", "성장", if H.reserveIconAtlas[3] then "growth" else "yard" },
-	{ "codex", "기록", if H.reserveIconAtlas[3] then "records" else "codex" },
+	{ "codex", "지식", "codex" },
+	{ "battle", "전투", "battle" },
 }
 H.dockButtons = {}
 H.dockNotices = {}
 H.dockMotion = {}
-for i, d in H.DOCK do
-	local b = H.hudShortcut(dock, "Menu_" .. d[1], d[3], d[2], true)
-	b.LayoutOrder = i
-	H.dockButtons[d[1]] = b
+function H.mountDockNotice(b, key)
+	H.dockButtons[key] = b
 	local notice = Instance.new("ImageLabel")
 	notice.Name = "FacilityNotice"
 	notice.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -3126,8 +3177,13 @@ for i, d in H.DOCK do
 	notice.ZIndex = 7
 	notice.Visible = false
 	notice.Parent = b
-	H.dockNotices[d[1]] = notice
-	if d[1] == "status" then
+	H.dockNotices[key] = notice
+end
+for i, d in H.DOCK do
+	local b = H.hudShortcut(dock, "Menu_" .. d[1], d[3], d[2], true)
+	b.LayoutOrder = i
+	H.mountDockNotice(b, d[1])
+	if d[1] == "codex" then
 		local count = Instance.new("TextLabel")
 		count.Name = "ScholarReportCount"
 		count.AnchorPoint = Vector2.new(1, 0)
@@ -3189,7 +3245,8 @@ end)
 
 -- 개인 저널 창: 지금 할 일(동료 조언)과 진행 목표(의뢰·직업·도감)를 한 화면에 모아 보여 준다 (오른쪽 위 버튼)
 do
-	local jBtn = H.hudShortcut(hudTop, "JournalButton", "journal", "저널", true)
+	local jBtn = H.hudShortcut(hudTop, "JournalButton", "journal", "내 저널", true)
+	H.mountDockNotice(jBtn, "board")
 	jBtn.AnchorPoint = Vector2.new(1, 0)
 	jBtn.Position = UDim2.new(1, -232, 0, SYS_Y)
 	local open = nil
@@ -4668,6 +4725,7 @@ do
 	local BC = nil -- [시작 속도] 내 카드가 열릴 때만 기존 카드 규칙 모듈 로드
 	local KIND = { crew = "🃏 인물", relic = "💎 유물", animal = "🐾 동물", book = "📖 지식", friend = "🤝 우군", ship = "⚓ 배" }
 	local deckBtn = H.hudShortcut(hudTop, "DeckButton", "deck", "내 카드", true)
+	H.mountDockNotice(deckBtn, "status")
 	deckBtn.AnchorPoint = Vector2.new(1, 0)
 	deckBtn.Position = UDim2.new(1, -120, 0, SYS_Y)
 	H.yardShortcut = H.hudShortcut(hudTop, "ShipyardButton", "shipyard", "조선소", true)
@@ -5375,7 +5433,7 @@ do
 		-- 내 카드 아이콘은 선장실 메인으로 들어간다. 수집책·덱은 선장실 내 카드에서 선택한다.
 		if not view or newGameMode or H.titleMenuOpen or H.openingPending or sceneHold
 			or (view.captain and view.captain.step ~= "done") then return end
-		openTab("status", nil, nil, "captain", true)
+		openTab("status", nil, nil, "captain", true, true)
 	end)
 end
 
@@ -5448,7 +5506,7 @@ function H.updateHud(p, ship)
 	end
 	local reportGuide = view and view.knowledge and view.knowledge.reportGuide
 	local reportCount = reportGuide and reportGuide.localCount or 0
-	local badge = H.dockButtons.status and H.dockButtons.status:FindFirstChild("ScholarReportCount")
+	local badge = H.dockButtons.codex and H.dockButtons.codex:FindFirstChild("ScholarReportCount")
 	if badge then
 		badge.Text = if reportCount > 99 then "99+" else tostring(reportCount)
 		badge.Visible = reportCount > 0
@@ -5517,7 +5575,16 @@ function H.updateHud(p, ship)
 	elseif hudTopGui.Enabled and H.lastDockCue ~= cue then
 		H.lastDockCue = cue
 		local pulse = H.dockMotion["Menu_" .. destination]
-		if pulse and not game:GetService("GuiService").ReducedMotionEnabled then pulse:Play() end
+		if not game:GetService("GuiService").ReducedMotionEnabled then
+			if pulse then pulse:Play()
+			elseif destination == "board" then
+				local journal = H.dockButtons.board
+				local art = journal and journal:FindFirstChild("MenuArt")
+				if art and art:IsA("GuiObject") then
+					signalTweenService:Create(art, TweenInfo.new(0.16, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, 0, true), { Rotation = -3 }):Play()
+				end
+			end
+		end
 	end
 	-- [글씨 알림 제거] 저가·긴급·수리·보급·납품·추천 상태는 청동 배지와 아이콘 맥동으로 표시한다.
 end
@@ -5535,22 +5602,13 @@ do
 		local dockH = CH * 2 + GAP
 		dockGrid.CellPadding = UDim2.fromOffset(GAP, GAP)
 		dockGrid.CellSize = UDim2.fromOffset(CW, CH)
-		-- [정렬] 주 메뉴 다섯 개는 첫 줄, 걷기·일지·카드·설정은 다음 줄.
-		local sysOrder = { "JournalButton", "DeckButton", "ShipyardButton", "OptionsButton" }
-		for i, d in H.DOCK do
-			local fb = H.dockButtons[d[1]]
-			if fb then fb.LayoutOrder = i end
-		end
-		local walkBtn = dock:FindFirstChild("ViewToggle") or hudTop:FindFirstChild("ViewToggle")
-		if walkBtn then
-			if walkBtn.Parent ~= dock then walkBtn.Parent = dock end
-			walkBtn.LayoutOrder = #H.DOCK + 1
-		end
-		for i, name in sysOrder do
+		-- 한 화면의 기능에는 입구 하나. 전투·조선·걷기·설정은 두 번째 줄에서만 연다.
+		for i, name in { "Menu_route", "Menu_trade", "JournalButton", "DeckButton", "Menu_codex",
+			"Menu_battle", "ShipyardButton", "ViewToggle", "OptionsButton" } do
 			local b = dock:FindFirstChild(name) or hudTop:FindFirstChild(name)
 			if b then
 				if b.Parent ~= dock then b.Parent = dock end
-				b.LayoutOrder = #H.DOCK + 1 + i
+				b.LayoutOrder = i
 			end
 		end
 		for _, item in dock:GetChildren() do
@@ -5641,6 +5699,8 @@ local GUIDE_BTN = {}
 for _, g in GROUPS do
 	for _, t in g.tabs do GUIDE_BTN[t] = "Menu_" .. g.tabs[1] end -- [5묶음] 탭 → 그 묶음 하단 버튼
 end
+GUIDE_BTN.quest, GUIDE_BTN.board = "JournalButton", "JournalButton"
+GUIDE_BTN.status, GUIDE_BTN.crew, GUIDE_BTN.recruit = "DeckButton", "DeckButton", "DeckButton"
 -- [시설 안내] 버튼 외곽 사각 테두리·30fps 흔들림 대신 원화 중심에만 금빛을 맥동시킨다.
 function H.setGuidePulse(tab)
 	-- [튜토리얼 안내] 반짝이 대신 해당 아이콘만 맥동(GuideAlert)시킨다.
@@ -7779,7 +7839,7 @@ function H.questCinematic(parent, ev, overlay, contextual)
 			if not seal.Parent then return end
 			-- 저널 아이콘 위치로 날아간다(없으면 위로 사라진다)
 			local target = UDim2.fromScale(0.95, -0.2)
-			local journal = hudTop and hudTop:FindFirstChild("JournalButton")
+			local journal = hudTop and hudTop:FindFirstChild("JournalButton", true)
 			if journal and journal.AbsoluteSize.X > 0 then
 				local p0 = root.AbsolutePosition
 				local center = journal.AbsolutePosition + journal.AbsoluteSize / 2
@@ -26412,7 +26472,7 @@ H.TAB_ICON = {
 	yard = { "Menu", "yard" }, battle = { "Menu", "battle" }, war = { "FacilityArt", "war" }, gwent = { "FacilityArt", "gwent" },
 	scholar = { "FacilityArt", "scholar" }, codex = { "Menu", "codex" }, encyclopedia = { "Menu", "codex" }, tech = { "FacilityArt", "tech" },
 	status = { "FacilityArt", "status" }, crew = { "FacilityArt", "crew" },
-	diplomacy = { "Castle", "flag-banner-short" }, -- 승인된 외교 서신 원화가 없을 때만 기존 모델 사용
+	diplomacy = { "Menu", "map" }, -- 승인 서신이 우선, 없으면 기존 지도 아이콘
 }
 H.TAB_CAPTION = { route = "항해", map = "해도", diplomacy = "외교", trade = "교역", market = "거래소", harbor = "항구 정보",
 	board = "이야기", quest = "일지", explore = "탐험", battle = "해적", war = "함대전", gwent = "카드전",
@@ -28684,7 +28744,6 @@ function render()
 	-- [시설 탭] 선택지가 두 개 이상인 시설에만 공통 탭을 표시한다.
 	tabBar.Visible = #groupOf(currentTab).tabs > 1
 	H.renderTabs()
-	H.layoutBook()
 
 	local p, ship = view.player, view.ship
 	local grp = groupOf(currentTab)
@@ -28697,7 +28756,21 @@ function render()
 	headerLabel.Text = if #grp.tabs <= 1 and currentTab ~= "yard" and placeName ~= tabName
 		then placeName .. " · " .. tabName else placeName
 	local detailFacility = H.visitFacility or facilityGroup.name
+	-- 설명은 선택을 돕는 한 줄만. 항구·시설명은 방문 중일 때만 우선 표시.
+	local explain = H.MENU_FOCUS[currentTab]
+	local help = if currentTab == "market" then "상품 목록, 내 판매 내역, 시세와 우편을 확인해요."
+		elseif currentTab == "gwent" then "여기서는 카드 대결을 시작해요. 덱 편성은 내 카드에서 해요."
+		elseif currentTab == "diplomacy" then "국가별 관계와 현재 외교 상태를 확인해요."
+		elseif currentTab == "quest" then "이야기 진행은 내 저널에서 확인해요. 주점에서는 현지 활동을 열어요."
+		elseif explain then explain[2] else nil
+	if H.pageHelpTab ~= currentTab then H.pageHelpPanel.Visible = false; H.pageHelpTab = currentTab end
+	H.pageHelpButton.Visible = help ~= nil
+	H.pageHelpTitle.Text = tabName
+	H.pageHelpText.Text = help or ""
+	if not help then H.pageHelpPanel.Visible = false end
 	H.pageDetails.Text = p.portName .. (if detailFacility == placeName then "" else " · " .. detailFacility)
+	H.pageDetails.Visible = H.facilityFullscreenGroup ~= nil
+	H.layoutBook()
 	coinValue.Text = tostring(p.coins)
 	H.updateHud(p, ship)
 	-- [현재 시설 표시] 가죽 도크의 선택 상태와 실제 열려 있는 시설을 동기화한다.
