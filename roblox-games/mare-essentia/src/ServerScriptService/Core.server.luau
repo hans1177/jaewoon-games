@@ -352,7 +352,7 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 	-- 이미 맞춘 단일 고정형 원본은 주민과 같은 공식 Accessory 구조로 전환한다.
 	if bodyName then
 		local wearableKey = key:gsub("^captain_source_", "")
-		local converted = D.OfficialAdvancedRig.convertWearable(copy, wearableKey, anchor, character)
+		local converted = D.OfficialAdvancedRig.convertWearable(copy, wearableKey, anchor, character, Instance.new, Enum.AccessoryType)
 		if converted then copy:Destroy(); return converted end
 	end
 	return copy

@@ -3504,7 +3504,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- 기존 실측 위치에서 단일 고정형 헤어·모자·장신구를 공식 부착점 구조로 변환한다.
 			-- 여러 메시/스킨/케이지 미완성 의상은 기존 표시를 보존한다.
 			if not jobProp and not foot then
-				local converted = OfficialAdvancedRig.convertWearable(skin, assetName, target, model)
+				local converted = OfficialAdvancedRig.convertWearable(skin, assetName, target, model, Instance.new, Enum.AccessoryType)
 				if converted then
 					converted:SetAttribute("NpcNativeWearMode", "rigid")
 					skin:Destroy()

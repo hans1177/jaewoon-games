@@ -101,10 +101,9 @@ end
 -- 기존 실물 원본의 단일 메시를 공식 Accessory/Handle/Attachment 구조로 변환한다.
 -- 원본 부착점이나 이미 맞춘 실제 R15 좌표만 사용하고 새 케이지·메시를 합성하지 않는다.
 -- 의상/신발은 실제 WrapLayer가 있을 때만 레이어드 변환한다.
-function Official.convertWearable(source, assetName, fittedPart, wearer)
+function Official.convertWearable(source, assetName, fittedPart, wearer, create, types)
 	if not source or not source:IsA("Model") or source:FindFirstChildWhichIsA("Accessory", true) then return nil end
 	local name = assetName:lower()
-	local types = Enum.AccessoryType
 	local category, attachmentName, layered
 	if name:match("^hair_beard") or name == "hair_mustache" or name == "hair_goatee" then
 		category, attachmentName = types.Face, "FaceFrontAttachment"
@@ -157,7 +156,7 @@ function Official.convertWearable(source, assetName, fittedPart, wearer)
 		if not point or not point:IsA("Attachment") then return nil end
 		frame = point.CFrame
 	end
-	local accessory = Instance.new("Accessory")
+	local accessory = create("Accessory")
 	local ok, result = pcall(function()
 		accessory.Name = source.Name
 		accessory.AccessoryType = category
@@ -169,7 +168,7 @@ function Official.convertWearable(source, assetName, fittedPart, wearer)
 			if item:IsA("LuaSourceContainer") or item:IsA("JointInstance") or item:IsA("Constraint")
 				or (item:IsA("Attachment") and not item:IsA("Bone")) then item:Destroy() end
 		end
-		local point = Instance.new("Attachment")
+		local point = create("Attachment")
 		point.Name, point.CFrame, point.Parent = attachmentName, frame, handle
 		handle.Anchored, handle.CanCollide, handle.CanTouch, handle.CanQuery = false, false, false, false
 		handle.Massless = true
@@ -187,7 +186,7 @@ function Official.convertWearable(source, assetName, fittedPart, wearer)
 			if not weld then
 				-- 기존 주민의 공식 부착점 용접 방식과 동일하다.
 				handle.CFrame = bodyPoint.WorldCFrame * point.CFrame:Inverse()
-				weld = Instance.new("Weld")
+				weld = create("Weld")
 				weld.Name = "AccessoryWeld"
 				weld.Part0, weld.Part1, weld.C0, weld.C1 = handle, fittedPart, point.CFrame, bodyPoint.CFrame
 				weld.Parent = handle
