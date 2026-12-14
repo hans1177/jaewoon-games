@@ -1465,7 +1465,7 @@ function H.styleInnerTab(button, label, iconKey, selected)
 	end
 	caption.Text = label
 	caption.AutomaticSize = Enum.AutomaticSize.None
-	caption.TextColor3 = if selected then INK else Color3.fromRGB(255, 241, 210)
+	caption.TextColor3 = button.TextColor3
 	caption.TextWrapped = true
 	caption.TextTruncate = Enum.TextTruncate.None
 	caption.TextXAlignment = Enum.TextXAlignment.Center
