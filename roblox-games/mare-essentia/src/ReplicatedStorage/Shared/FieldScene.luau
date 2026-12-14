@@ -11239,6 +11239,9 @@ function FieldScene.start(opts)
 				else math.max(0.5, (size.Y + math.max(size.X, size.Z)) * 0.25)
 			local d, spin, hitP, hitE = 0, 0, false, {}
 			local previous, dustAt = nil, 0
+			local initialRadiusY = (math.abs(rest.RightVector.Y) * size.X + math.abs(rest.UpVector.Y) * size.Y
+				+ math.abs(rest.LookVector.Y) * size.Z) * 0.5
+			m:PivotTo(CFrame.new(a + Vector3.new(0, initialRadiusY, 0)) * rest * pivotOffset)
 			m.Parent = folder
 			sfx("sfx_naval_cannon", 0.52, 0.63)
 			burst(a, 16, not log, if log then "rockDust" else "rockImpact")
