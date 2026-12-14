@@ -258,6 +258,18 @@ jobs:
               content_only=true
             fi
           fi
+          capture_only=false
+          # 이미 사용하는 촬영 스크립트의 수정만 별도 범위. 생성·삭제·혼합 및 런타임 코드는 제외하지 않는다.
+          if [[ -n "$before" && -s "$RUNNER_TEMP/vibe-qa-status.txt" ]] &&
+              awk -F '\t' '
+                $1 != "M" || NF != 2 { bad=1; next }
+                $2 !~ /^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-(qa-click|holes|villagers|official-fit-review|europe-video-britain-first)\.json$/ { bad=1 }
+                END { exit (bad || NR == 0) }
+              ' "$RUNNER_TEMP/vibe-qa-status.txt"; then
+            capture_only=true
+            mode=scene
+          fi
+          echo "capture_only=$capture_only" >> "$GITHUB_OUTPUT"
           echo "content_only=$content_only" >> "$GITHUB_OUTPUT"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "MARE_QA_SCOPE=$mode CONTENT_ONLY=$content_only"
@@ -310,7 +322,7 @@ jobs:
 
       - name: Validate Vibe runtime visual quality contract
         # [Vibe 5.9] 기존 검사 단계에서 실제 리깅·관절·모션·렌더 회귀검사도 실행한다.
-        if: steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.capture_only != 'true'
         run: node --test qa/vibe-visual-runtime-quality.test.mjs qa/vibe-premium-character-pipeline.test.mjs qa/vibe-adaptive-climb-ik.test.mjs qa/vibe-motion-engine.test.mjs qa/vibe-cinematic-polish.test.mjs
 
       - name: Validate composable motion director
@@ -515,9 +527,11 @@ jobs:
         # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
         if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'mybox_backup'
         run: |
-          node qa/vibe-regression.mjs
-          # [정식 5개 부서] 기존 통합회귀 단계에서 배정·심사·경험치·과거 후보 호환을 검증한다.
-          node --test qa/autonomous-department-integrator.test.mjs
+          # 병합기/두뇌 유지보수만 온 경우는 아래 기존 전용 회귀만 실행한다.
+          if [[ "${{ steps.qa_scope.outputs.mode }}" != maintenance ]]; then
+            node qa/vibe-regression.mjs
+            node --test qa/autonomous-department-integrator.test.mjs
+          fi
           # 두뇌/자체 측정 변경의 기존 전용 회귀를 PR에서도 실행한다. 메인 Core QA와 중복하지 않는다.
           if [[ "$GITHUB_EVENT_NAME" == pull_request || "${{ steps.qa_scope.outputs.mode }}" == maintenance ]]; then
             scope_file="$RUNNER_TEMP/mare-qa-scope.txt"
