@@ -49,6 +49,14 @@
   | 그 밖의 새 이름 | 등록·`AssetIds` 까지. 화면에 쓰는 자리는 코드에서 연결 필요 |
 
 
+### 개인 MYBOX N드라이브 원본만 입고
+
+이미 공개 승인을 받아 이 저장소에 있는 지상·해상 배경 GLB와 같은 이름의 `.license.json` 1쌍은 기존 **Devloop Studio Capture**에서 옮길 수 있다. 오너 권한으로 `main`을 선택하고 `backup_only=true`와 `mybox_intake`를 함께 입력한다. Linux 작업자도 **이미 위임받은 오너 디스패치 권한**으로 동일한 작업을 요청할 수 있다. 비공개 대화 첨부를 공개 저장소에 올리거나 비밀키를 새로 부여하는 경로가 아니다.
+
+- `mybox_intake`: `branch`(`main` 또는 오너가 지정한 `mare/mybox-stage/<slug>`), `commit`(해당 브랜치의 정확한 40자리 팁 SHA), `path`(이 저장소의 Mare GLB 경로), `sha256`(GLB), `licenseSha256`(증빙). 브랜치가 이동하면 이전 요청은 저장하지 않는다.
+- 기존 Windows 실행기는 원본 바이트와 출처를 읽고 기존 개인 보관 폴더의 `terrain/` 또는 `naval/`에 저장한다. 저장 후 재검증 영수증은 N드라이브에서 확인할 수 있다. 클라우드 동기화는 따로 확인한다.
+- **`mybox_intake` 없는 기존 `backup_only` 실행과 다르다.** 이 입고의 영수증은 `registration: NOT_REQUESTED`이며 Roblox 등록·게임 연결·배포를 시작하지 않는다. 등록이 허용된 후에도 기존 main 등록 경로와 승인 요건을 충족해야 자동 등록 대상이 된다.
+
 ### 2-2. 직접 제작·가공 자산 입고 절차 (2026-12-02 오너 지시)
 
 - 제작은 ChatGPT 등 작업자가 실제 GLB/원화 파일 자체를 만든다. 원본 검색 결과, 프롬프트, 제작기 코드, GitHub에만 저장한 파일은 Dropbox 입고 증거가 아니다.
