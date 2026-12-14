@@ -58,6 +58,33 @@
       "path": "runs/49211115502"
     },
     {
+      "runId": "49211399001",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-weapons.json",
+      "portBatch": null,
+      "at": "2026-12-14T04:26:38.203Z",
+      "sourceRevision": "eec81c4ad4b335548bfe9b9362795a963c8298e7",
+      "captureArtifact": {
+        "name": "studio-frames-49211399001",
+        "retentionDays": 1,
+        "runId": "49211399001"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 138,
+        "completedSteps": 5,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 27,
+        "capturedFrames": 0,
+        "abortedEarly": true
+      },
+      "path": "runs/49211399001"
+    },
+    {
       "runId": "49203443607",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-official-fit-review.json",
@@ -272,33 +299,6 @@
         "abortedEarly": false
       },
       "path": "runs/49175769769"
-    },
-    {
-      "runId": "49143337699",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json",
-      "portBatch": null,
-      "at": "2026-12-13T17:57:44.885Z",
-      "sourceRevision": "cb314923f7496e09dbe61cdb8c92ffece047d857",
-      "captureArtifact": {
-        "name": "studio-frames-49143337699",
-        "retentionDays": 1,
-        "runId": "49143337699"
-      },
-      "result": "FAIL",
-      "frames": 1,
-      "changedFrames": 1,
-      "summary": {
-        "plannedSteps": 102,
-        "completedSteps": 12,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 24,
-        "capturedFrames": 1,
-        "abortedEarly": true
-      },
-      "path": "runs/49143337699"
     },
     {
       "runId": "49121819003",
