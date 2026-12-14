@@ -576390,11 +576390,136 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_817f661596cea8fa6cd63b2c",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19408",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "a8ee732c729771e062a80ccfb032d3e68ce9f7a9",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19408,
+        "baseBranch": "main",
+        "headBranch": "mare-quest-ground-objective-coverage",
+        "baseSha": "a8ee732c729771e062a80ccfb032d3e68ce9f7a9",
+        "headSha": "ee8b1a40b3ab8c4ce932dde37f9da347ced0941b",
+        "mergeCommitSha": "6ea8e25f7bf29b587745132f2bfeae4ade15748e",
+        "mergedAt": "2026-12-14T09:24:18Z",
+        "authorLogin": "hans1177",
+        "titleHash": "adb0e1345ee35160148e833baeb8f04032638d627d122efc8127fa703a455fbf",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-quest-ground-objective-coverage",
+        "candidateSha": "ee8b1a40b3ab8c4ce932dde37f9da347ced0941b"
+      },
+      "changeStats": {
+        "changedFileCount": 7,
+        "codingRelevantFileCount": 4,
+        "addedLineCount": 3064,
+        "deletedLineCount": 190,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
+          "roblox-games/mare-essentia/docs/QUEST_GROUND_OBJECTIVE_CROSSWALK.md",
+          "roblox-games/mare-essentia/docs/QUEST_GROUND_OBJECTIVE_SCENES.md",
+          "roblox-games/mare-essentia/docs/quest_ground_card_centre.json",
+          "roblox-games/mare-essentia/docs/quest_ground_coverage.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldTerrainGimmicks.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/quest_ground_card_centre.json",
+          "roblox-games/mare-essentia/docs/quest_ground_coverage.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldTerrainGimmicks.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19408",
+        "merge-commit:6ea8e25f7bf29b587745132f2bfeae4ade15748e",
+        "base-main:a8ee732c729771e062a80ccfb032d3e68ce9f7a9"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4227
+    "total": 4228
   }
 }
