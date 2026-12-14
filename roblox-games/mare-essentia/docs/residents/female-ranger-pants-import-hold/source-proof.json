@@ -1,0 +1,179 @@
+{
+  "status": "SOURCE_ONLY_HOLD_NO_REGISTRATION",
+  "license": "CC0-1.0",
+  "source": {
+    "path": "roblox-games/mare-essentia/assets/people/female_ranger_legs.glb",
+    "bytes": 59440,
+    "sha256": "c11193cee22bd3dc4a8d5abf621f61e6e65f414c6485dfb9d5f3bce3b11a0bb6",
+    "borrowedRegisteredId": "108485734659615"
+  },
+  "candidate": {
+    "file": "female_ranger_legs_four_influences.glb",
+    "size": 59236,
+    "sha256": "5c5a1882a64ee87849ae5bcd2402043707c964fcabd17c57024c04b9c6bfa0ff",
+    "vertices": 685,
+    "triangles": 1204,
+    "boneHierarchy": 65,
+    "maxInfluences": 4,
+    "normalizationSum": 255,
+    "positiveByJoint": {
+      "pelvis": 237,
+      "spine_01": 90,
+      "spine_02": 24,
+      "thigh_l": 375,
+      "thigh_r": 364,
+      "calf_l": 194,
+      "calf_r": 177
+    }
+  },
+  "changes": {
+    "activeStreamsRemoved": [
+      "JOINTS_1",
+      "WEIGHTS_1"
+    ],
+    "changedBinaryBytes": 11,
+    "normalizedRows": [
+      {
+        "vertex": 644,
+        "jointRemoved": "thigh_l",
+        "discardedWeight255": 3,
+        "before": [
+          160,
+          76,
+          11,
+          5
+        ],
+        "after": [
+          162,
+          77,
+          11,
+          5
+        ]
+      },
+      {
+        "vertex": 645,
+        "jointRemoved": "thigh_l",
+        "discardedWeight255": 3,
+        "before": [
+          160,
+          76,
+          11,
+          5
+        ],
+        "after": [
+          162,
+          77,
+          11,
+          5
+        ]
+      },
+      {
+        "vertex": 647,
+        "jointRemoved": "thigh_r",
+        "discardedWeight255": 2,
+        "before": [
+          175,
+          48,
+          16,
+          14
+        ],
+        "after": [
+          177,
+          48,
+          16,
+          14
+        ]
+      },
+      {
+        "vertex": 648,
+        "jointRemoved": "thigh_r",
+        "discardedWeight255": 4,
+        "before": [
+          199,
+          37,
+          10,
+          5
+        ],
+        "after": [
+          202,
+          38,
+          10,
+          5
+        ]
+      },
+      {
+        "vertex": 659,
+        "jointRemoved": "thigh_l",
+        "discardedWeight255": 4,
+        "before": [
+          199,
+          37,
+          10,
+          5
+        ],
+        "after": [
+          202,
+          38,
+          10,
+          5
+        ]
+      },
+      {
+        "vertex": 660,
+        "jointRemoved": "thigh_l",
+        "discardedWeight255": 3,
+        "before": [
+          175,
+          47,
+          16,
+          14
+        ],
+        "after": [
+          177,
+          48,
+          16,
+          14
+        ]
+      }
+    ]
+  },
+  "unchanged": [
+    "all positions",
+    "all normals",
+    "indices",
+    "vertex colors",
+    "UVs",
+    "materials",
+    "joint hierarchy, order and transforms",
+    "inverse bind matrices"
+  ],
+  "previousNativeEvidence": [
+    {
+      "run": 49095340736,
+      "archive": "cc343f9234adad03686861f47bc4a8febf51f14a",
+      "step": 209,
+      "visibleImportedJointNames": [
+        "root",
+        "pelvis",
+        "thigh_l",
+        "thigh_r"
+      ],
+      "calf_l": false,
+      "calf_r": false
+    },
+    {
+      "run": 49096805161,
+      "archive": "76bf99791422afdbaf14c6d82733c7030e8249b2",
+      "step": 209,
+      "visibleImportedJointNames": [
+        "root",
+        "pelvis",
+        "thigh_l",
+        "thigh_r"
+      ],
+      "calf_l": false,
+      "calf_r": false
+    }
+  ],
+  "nativeFitVerified": false
+}
