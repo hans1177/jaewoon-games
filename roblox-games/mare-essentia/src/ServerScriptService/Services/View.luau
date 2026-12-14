@@ -754,6 +754,7 @@ return function(D, S)
 					fieldCheckpoint = S.Discovery.checkpointOf(state, site), -- 동일 탐험의 마지막 서버 접수 단계
 					storyBossRoom = S.Discovery.bossRoomStory and S.Discovery.bossRoomStory(state,site),
 					storyInquiry = S.Discovery.inquiryStory and S.Discovery.inquiryStory(state,site),
+					storyWarRescue = S.Discovery.warRescueStory and S.Discovery.warRescueStory(state,site),
 					floodState = if hydrology and (hydrology.status == "closed" or (hydrology.status == "reopened" and hydrology.day - hydrology.ended <= 2)) then hydrology.status else nil,
 					fromYear = site.fromYear,
 					locked = blocked,

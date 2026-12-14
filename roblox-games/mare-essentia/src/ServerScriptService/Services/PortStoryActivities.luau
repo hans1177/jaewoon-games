@@ -53,6 +53,10 @@ function M.using(D, S)
 		end
 		for _, site in view.sites or {} do
 			if site.portId ~= state.portId then continue end
+			local rescue=site.storyWarRescue
+			if rescue and not rescue.locked and not rescue.recordReady then
+				add("explore",Q.ById[rescue.questId],{siteId=site.id,warRescue=true})
+			end
 			local localQuest = site.fieldStory
 			local inquiry=site.storyInquiry
 			if inquiry and not inquiry.locked and not inquiry.recordReady then

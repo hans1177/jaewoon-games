@@ -558,10 +558,22 @@ local function campaignPath(list,story,view,ctx,accent,picker,compact)
 				if running and running.id==q.warId and running.next then
 					action("CampaignWarNext","해전 이어하기",function() ctx.onCampaign("WarNext",q) end)
 				elseif not running then
+					local site=q.fieldWarRescue and ctx.site(q.fieldWarRescue.siteId,q.id)
+					local rescue=site and site.storyWarRescue
+					local index
+					if rescue and rescue.questId==q.id then
+						if rescue.recordReady then info.Text="절벽 구조 기록 완료 · 함대전은 별개"
+						elseif rescue.locked then info.Text=rescue.locked
+						else
+							info.Text="절벽 구조 · 선택 지상 작전"
+							action("CampaignWarRescue","절벽 구조",function() ctx.onDiscover(q,site,"campaign",nil) end,0)
+							index=1
+						end
+					end
 					for _, war in view.wars or {} do
 						if war.id~=q.warId then continue end
 						if war.blocked then info.Text=war.blocked
-						else action("CampaignWar","출격",function() ctx.onCampaign("WarStart",q) end) end
+						else action("CampaignWar",if q.fieldWarRescue then "함대전 출격" else "출격",function() ctx.onCampaign("WarStart",q) end,index) end
 						break
 					end
 				else info.Text="진행 중인 함대전 확인" end

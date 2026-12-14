@@ -34,6 +34,7 @@ export type Quest = {
 	courtLetter: { legacyId: string, fame: number, investment: number, observation: string }?, -- real sealed letter and first field action
 	storyEventAfter: string?, -- 실제 도시 장면 선택 기록에서 열리는 의뢰
 	fieldGuard: string?, -- 해당 이야기에서만 사용되는 기존 현장 두목 외형
+	fieldWarRescue: { siteId: string, routeId: string }?, -- 선택 지상 구조, 함대전과 별도
 	fieldBossRoom: string?, -- 이 이야기 현장에서만 열리는 별도 전투 공간
 	storyAfter: string?, -- 추가로 연결한 장; 이미 받은 기존 의뢰는 소급 잠그지 않음
 	strand: string?, -- 스토리 갈래: main(서막) | companion(동료) | history(역사) | person(인물)
