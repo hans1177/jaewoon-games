@@ -1149,9 +1149,13 @@ return function(D)
 		if type(saved.stats)=="table" and type(saved.stats.tavernTierBox)=="table" and s.cardbook then
 			local ledger=D.CardBook.routineState(s.cardbook)
 			local restored=D.Quests.BattleChest.restoreShop(D,saved.stats.tavernTierBox,ledger.tavernOrder)
-			if restored and not ledger.tavern then
+			if restored then
 				(s.stats :: any).tavernTierBox=restored
 				ledger.sequence=math.max(ledger.sequence,restored.token)
+				-- One order/token must not pay both representations of the same purchase.
+				if ledger.tavern and (ledger.tavern.order==restored.order or ledger.tavern.token==restored.token) then
+					ledger.tavern=nil
+				end
 			end
 		end
 		if type(saved.stats)=="table" and type(saved.stats.storyBattleRewards)=="table" then
@@ -1220,6 +1224,20 @@ return function(D)
 
 	-- 저장용 복사본 (임시 필드는 제외)
 	function State.serialize(state)
+		-- The existing DataStore call can yield before writing. Keep the
+		-- captured coin balance, charged receipt, choices, order and ownership together.
+		local stats = table.clone(state.stats)
+		local paid = stats.tavernTierBox
+		if paid then
+			stats.tavernTierBox = table.clone(paid)
+			stats.tavernTierBox.ids = table.clone(paid.ids)
+			if paid.payment then stats.tavernTierBox.payment = table.clone(paid.payment) end
+		end
+		local cardbook = state.cardbook and table.clone(state.cardbook)
+		if cardbook then
+			if cardbook.owned then cardbook.owned = table.clone(cardbook.owned) end
+			if cardbook.routine then cardbook.routine = table.clone(cardbook.routine) end
+		end
 		return {
 			nationId = state.nationId,
 			coins = state.coins,
@@ -1243,7 +1261,7 @@ return function(D)
 			careers = state.careers,
 			loadout = state.loadout,
 			quests = state.quests,
-			stats = state.stats,
+			stats = stats,
 			reported = state.reported,
 			inductionWorkshop = InductionWorkshop.record(state.inductionWorkshop, state.day),
 			scholarMail = state.scholarMail,
@@ -1253,7 +1271,7 @@ return function(D)
 			chron = state.chron,
 			history = state.history,
 			stocks = state.stocks,
-			cardbook = state.cardbook,
+			cardbook = cardbook,
 			portStages = state.portStages,
 			pace = state.pace,
 			world = state.world,

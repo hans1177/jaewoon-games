@@ -114,6 +114,11 @@ E.INDUSTRIAL_TECH = {
 		level = 1.25, stage = 2, facility = "workshop", resource = "wool", cost = 220,
 		reports = { "clothing_wool_cloak", "phy_lever" },
 		recipe = "r_cloth_wool", capacityBonus = 0.12 },
+	-- Bergen's own fish trade and observed coastal winds, using the existing curing workshop.
+	{ id = "dried_fish", name = "어물 바람 건조", disc = "zoology", field = "craft",
+		level = 1.20, stage = 2, facility = "workshop", resource = "fish", cost = 180, portId = "bergen",
+		reports = { "zoo_cod", "wx_sea_breeze" },
+		recipe = "r_fish_cure", capacityBonus = 0.10 },
 }
 local industrialNodes = {}
 for _, node in ipairs(E.INDUSTRIAL_TECH) do
@@ -123,7 +128,8 @@ end
 
 function E.hasIndustrialRecipe(t, node)
 	local recipe = node and Chains.ById[node.recipe]
-	return recipe ~= nil and t.produces[Chains.goodId(recipe)] == true
+	return recipe ~= nil and (node.portId == nil or t.id == node.portId)
+		and t.produces[Chains.goodId(recipe)] == true
 		and table.find(recipe.inputs, node.resource) ~= nil and t.produces[node.resource] == true
 end
 
@@ -596,7 +602,7 @@ function E.stepIndustries(t)
 		* (t.tech.craft ^ 0.4) * t.civBonus.craft * t.fx.prod
 	local bonusByRecipe = {}
 	for _, node in ipairs(E.INDUSTRIAL_TECH) do
-		if t.civTech[node.id] and (t.bld[node.facility] or 0) >= 1 then
+		if t.civTech[node.id] and (t.bld[node.facility] or 0) >= 1 and E.hasIndustrialRecipe(t, node) then
 			bonusByRecipe[node.recipe] = node.capacityBonus
 		end
 	end
