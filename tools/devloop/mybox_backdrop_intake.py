@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Archive one already-public Mare backdrop on the existing Windows MYBOX drive.
+"""Archive already-public Mare backdrops on the existing Windows MYBOX drive.
 
-The dispatch is an owner's explicit intake request, not approval to publish or
-register. Only trusted main runs this script; the source branch contributes bytes.
+Owner dispatch and trusted main scheduling are intake only, neither publication
+nor registration approval. A staging branch contributes bytes, not code.
 """
 import hashlib
 import json
@@ -207,23 +207,195 @@ def archive(root, raw, read=read_public, reserve=lambda _size: None):
     return receipt, receipt_path.name
 
 
-def main():
-    if (os.name != "nt" or os.environ.get("GITHUB_REPOSITORY") != REPOSITORY
-            or os.environ.get("GITHUB_REF") != "refs/heads/main"
-            or os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
-            or os.environ.get("GITHUB_ACTOR") != OWNER
-            or os.environ.get("GITHUB_TRIGGERING_ACTOR") != OWNER):
-        raise ValueError("MYBOX_INTAKE_UNAUTHORIZED_CONTEXT")
-    drive = Path("N:/")
-    root = drive / "\uac1c\uc778" / "Jaewoon3D" / "mare-essentia"
-    for directory in (*reversed(root.parents), root):
-        verified_path(directory, want_directory=True)
+# A stage branch is an intentional public intake submission by a repository
+# writer. Its latest commit may only submit one approved-family original pair.
+STAGE_REF = re.compile(r"refs/heads/(mare/mybox-stage/[a-z0-9][a-z0-9_-]{0,63})")
+GITHUB_API = f"https://api.github.com/repos/{REPOSITORY}"
+GITHUB_JSON = "application/vnd.github+json"
+AUTO_SCAN = 8
+AUTO_BATCH = 3
+AUTO_MAX_REFS = 2048
+AUTO_INDEX_LIMIT = 1024**2
+INTAKE_RECEIPT = re.compile(r"[a-z0-9_]{1,90}-[a-f0-9]{12}\.glb\.intake-[a-f0-9]{12}\.json")
 
-    def reserve(needed):
-        if shutil.disk_usage(drive).free < 2 * GIB + needed or shutil.disk_usage("C:/").free < GIB + needed:
-            raise ValueError("MYBOX_INTAKE_SPACE_LOW")
 
-    receipt, name = archive(root, os.environ.get("MYBOX_INTAKE_REQUEST", ""), reserve=reserve)
+def stage_tips(read):
+    data = json.loads(read(GITHUB_API + "/git/matching-refs/heads/mare/mybox-stage/",
+                           2 * 1024**2, GITHUB_JSON))
+    if not isinstance(data, list) or len(data) > AUTO_MAX_REFS:
+        raise ValueError("MYBOX_INTAKE_AUTO_REFS_LIMIT")
+    refs = {}
+    for row in data:
+        if not isinstance(row, dict):
+            raise ValueError("MYBOX_INTAKE_AUTO_REFS_RESPONSE")
+        match = STAGE_REF.fullmatch(str(row.get("ref", "")))
+        if not match:
+            continue
+        target = row.get("object")
+        if (not isinstance(target, dict) or target.get("type") != "commit"
+                or not re.fullmatch(r"[a-f0-9]{40}", str(target.get("sha", "")))
+                or match[1] in refs):
+            raise ValueError("MYBOX_INTAKE_AUTO_REFS_RESPONSE")
+        refs[match[1]] = target["sha"]
+    return refs
+
+
+def git_blob_id(data):
+    return hashlib.sha1(f"blob {len(data)}\0".encode("ascii") + data).hexdigest()
+
+
+def stage_pair(root, branch, commit, read, reserve):
+    # Only GitHub's immutable file list is interpreted. Never run a staged
+    # script or follow raw_url, blob_url, URLs in sidecars or submodule links.
+    meta = json_object(read(f"{GITHUB_API}/commits/{commit}?per_page=4&page=1",
+                            1024**2, GITHUB_JSON))
+    files, parents = meta.get("files"), meta.get("parents")
+    if (meta.get("sha") != commit or not isinstance(parents, list) or len(parents) != 1
+            or not isinstance(files, list) or len(files) != 2):
+        raise ValueError("MYBOX_INTAKE_AUTO_STAGED_PAIR_REQUIRED")
+    entries = {}
+    for row in files:
+        if (not isinstance(row, dict) or row.get("status") not in {"added", "modified"}
+                or not isinstance(row.get("filename"), str)
+                or not re.fullmatch(r"[a-f0-9]{40}", str(row.get("sha", "")))):
+            raise ValueError("MYBOX_INTAKE_AUTO_STAGED_PAIR_REQUIRED")
+        entries[row["filename"]] = row["sha"]
+    paths = [path for path in entries if SOURCE_PATH.fullmatch(path)]
+    if len(paths) != 1 or paths[0] + ".license.json" not in entries:
+        raise ValueError("MYBOX_INTAKE_AUTO_STAGED_PAIR_REQUIRED")
+    path = paths[0]
+    model_url = f"https://raw.githubusercontent.com/{REPOSITORY}/{commit}/{path}"
+    license_url = model_url + ".license.json"
+    raw_proof = read(license_url, SIDECAR_LIMIT, "application/octet-stream")
+    if git_blob_id(raw_proof) != entries[path + ".license.json"]:
+        raise ValueError("MYBOX_INTAKE_AUTO_LICENSE_GIT_BLOB")
+    proof = json_object(raw_proof)
+    raw = json.dumps({
+        "branch": branch, "commit": commit, "path": path,
+        "sha256": proof.get("sourceSha256", proof.get("sha256")),
+        "licenseSha256": sha256(raw_proof),
+    })
+
+    def read_pinned(url, limit, accept):
+        if url == license_url:
+            return raw_proof
+        data = read(url, limit, accept)
+        if url == model_url and git_blob_id(data) != entries[path]:
+            raise ValueError("MYBOX_INTAKE_AUTO_MODEL_GIT_BLOB")
+        return data
+
+    # Manual and automatic callers share the existing ref check, provenance
+    # rules, GLB validation, free-space guard, byte readback and receipt writer.
+    return archive(root, raw, read=read_pinned, reserve=reserve)
+
+
+def completed_here(root, marker, commit):
+    if (not isinstance(marker, list) or len(marker) != 3 or marker[0] != commit
+            or marker[1] not in ("terrain", "naval") or not isinstance(marker[2], str)
+            or not INTAKE_RECEIPT.fullmatch(marker[2])):
+        return False
+    folder, filename = root / marker[1], marker[2]
+    try:
+        verified_path(folder, want_directory=True)
+        receipt_path = folder / filename
+        if verified_path(receipt_path).st_size > 8192:
+            return False
+        raw = receipt_path.read_bytes()
+        rec = json_object(raw)
+        match = SOURCE_PATH.fullmatch(str(rec.get("sourcePath", "")))
+        if not match:
+            return False
+        kind, stem = ("Terrain", match[1]) if match[1] else ("Naval", match[2])
+        model_hash, license_hash = rec.get("sha256"), rec.get("licenseSha256")
+        if (kind.lower() != marker[1] or rec.get("schema") != 1
+                or rec.get("key") != f"{kind}/{stem}" or rec.get("repository") != REPOSITORY
+                or rec.get("sourceCommit") != commit or rec.get("localArchive") != "VERIFIED"
+                or rec.get("registration") != "NOT_REQUESTED"
+                or not isinstance(model_hash, str) or not re.fullmatch(HEX64, model_hash)
+                or not isinstance(license_hash, str) or not re.fullmatch(HEX64, license_hash)):
+            return False
+        model = f"{stem}-{model_hash[:12]}.glb"
+        sidecar = f"{model}.license-{license_hash[:12]}.json"
+        if (filename != f"{model}.intake-{sha256(raw)[:12]}.json"
+                or rec.get("model") != model or rec.get("license") != sidecar):
+            return False
+        model_size = verified_path(folder / model).st_size
+        proof_size = verified_path(folder / sidecar).st_size
+        return (0 < model_size <= GLB_LIMIT and model_size == rec.get("bytes")
+                and 0 < proof_size <= SIDECAR_LIMIT
+                and sha256((folder / model).read_bytes()) == model_hash
+                and sha256((folder / sidecar).read_bytes()) == license_hash)
+    except (ValueError, TypeError, OSError):
+        return False
+
+
+def save_cursor(path, value):
+    # A strictly local queue hint, not a substitute for an intake receipt.
+    raw = (json.dumps(value, sort_keys=True) + "\n").encode("ascii")
+    if len(raw) > AUTO_INDEX_LIMIT:
+        raise ValueError("MYBOX_INTAKE_AUTO_CURSOR_SIZE")
+    verified_path(path, allow_missing=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".mybox-intake-auto-",
+                                     delete=False) as staged:
+        tmp = Path(staged.name)
+    try:
+        tmp.write_bytes(raw)
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def auto_sweep(root, read=read_public, reserve=lambda _size: None):
+    verified_path(root, want_directory=True)
+    state_path = root / ".mybox-intake-auto-v1.json"
+    info = verified_path(state_path, allow_missing=True)
+    previous = {}
+    if info is not None:
+        if info.st_size > AUTO_INDEX_LIMIT:
+            raise ValueError("MYBOX_INTAKE_AUTO_CURSOR_SIZE")
+        previous = json_object(state_path.read_bytes())
+        if (previous.get("version") != 1 or not isinstance(previous.get("after"), str)
+                or not isinstance(previous.get("done"), dict)):
+            raise ValueError("MYBOX_INTAKE_AUTO_CURSOR_INVALID")
+    refs = stage_tips(read)
+    after = previous.get("after", "")
+    done = {b: r for b, r in previous.get("done", {}).items() if b in refs}
+    ordered = sorted(refs, key=lambda b: (b <= after, b))
+    results, held = [], []
+    checked = skipped = attempted = 0
+    for branch in ordered[:AUTO_SCAN]:
+        if attempted >= AUTO_BATCH:
+            break
+        after = branch
+        checked += 1
+        commit = refs[branch]
+        if completed_here(root, done.get(branch), commit):
+            skipped += 1
+            continue
+        done.pop(branch, None)
+        attempted += 1
+        try:
+            receipt, filename = stage_pair(root, branch, commit, read, reserve)
+        except HTTPError as error:
+            held.append((branch, f"MYBOX_INTAKE_SOURCE_HTTP_{error.code}"))
+            if error.code in (403, 429):
+                break  # Do not compound a shared unauthenticated rate limit.
+        except URLError:
+            held.append((branch, "MYBOX_INTAKE_SOURCE_UNAVAILABLE"))
+        except (AttributeError, OSError, TypeError, ValueError) as error:
+            reason = str(error)
+            held.append((branch, reason if re.fullmatch(r"MYBOX_INTAKE_[A-Z_]+", reason)
+                         else f"MYBOX_INTAKE_FAILED_{type(error).__name__}"))
+        else:
+            done[branch] = [commit, receipt["key"].split("/", 1)[0].lower(), filename]
+            results.append((receipt, filename))
+    cursor = {"version": 1, "after": after, "done": done}
+    if cursor != previous:
+        save_cursor(state_path, cursor)
+    return results, held, checked, skipped
+
+
+def report(receipt, name):
     print(f"MYBOX_INTAKE_LOCAL_HASH_VERIFIED={name}")
     print("MYBOX_INTAKE_CLOUD_SYNC=UNVERIFIED")
     print("MYBOX_INTAKE_ROBLOX_REGISTRATION=NOT_REQUESTED")
@@ -235,6 +407,35 @@ def main():
                 f"- Windows drive readback verified (`{name}`); cloud sync unverified.\n"
                 "- Roblox registration not requested. Existing approval and main eligibility still apply.\n"
             )
+
+
+def main():
+    event = os.environ.get("GITHUB_EVENT_NAME")
+    automatic = event == "schedule" and os.environ.get("MYBOX_INTAKE_AUTOMATIC") == "1"
+    manual = (event == "workflow_dispatch" and os.environ.get("GITHUB_ACTOR") == OWNER
+              and os.environ.get("GITHUB_TRIGGERING_ACTOR") == OWNER)
+    if (os.name != "nt" or os.environ.get("GITHUB_REPOSITORY") != REPOSITORY
+            or os.environ.get("GITHUB_REF") != "refs/heads/main" or not (manual or automatic)):
+        raise ValueError("MYBOX_INTAKE_UNAUTHORIZED_CONTEXT")
+    drive = Path("N:/")
+    root = drive / "\uac1c\uc778" / "Jaewoon3D" / "mare-essentia"
+    for directory in (*reversed(root.parents), root):
+        verified_path(directory, want_directory=True)
+
+    def reserve(needed):
+        if shutil.disk_usage(drive).free < 2 * GIB + needed or shutil.disk_usage("C:/").free < GIB + needed:
+            raise ValueError("MYBOX_INTAKE_SPACE_LOW")
+
+    if manual:
+        report(*archive(root, os.environ.get("MYBOX_INTAKE_REQUEST", ""), reserve=reserve))
+        return
+    results, held, checked, skipped = auto_sweep(root, reserve=reserve)
+    for receipt, name in results:
+        report(receipt, name)
+    for branch, reason in held:
+        print(f"MYBOX_INTAKE_AUTO_HELD={branch} {reason}")
+    print(f"MYBOX_INTAKE_AUTO_SWEEP=checked:{checked} verified:{len(results)} "
+          f"already_verified:{skipped} held:{len(held)}")
 
 
 if __name__ == "__main__":
