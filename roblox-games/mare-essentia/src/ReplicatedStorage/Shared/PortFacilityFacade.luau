@@ -19,6 +19,18 @@ local profiles = {
 	codex = { "library", 1.20, 1.07, 0.84, "clerestory", "reading", 0.52 },
 }
 
+-- Width, sill height, opening height and distance along a side by visit role.
+-- These are presentation only; the pre-existing collision slab is kept on both sides.
+local sideWindows = {
+	market = { 0.29, 0.28, 0.30, 0.11 },
+	shuttered = { 0.20, 0.33, 0.39, -0.08 },
+	signal = { 0.13, 0.45, 0.30, 0.13 },
+	tall = { 0.15, 0.21, 0.50, 0.04 },
+	gallery = { 0.26, 0.31, 0.40, -0.09 },
+	narrow = { 0.11, 0.44, 0.43, -0.16 },
+	reading = { 0.24, 0.39, 0.32, 0.00 },
+}
+
 local function archFamily(style)
 	local form = (style.house or {}).form
 	if style.kit == "eastasia" then return "eaved" end
@@ -60,6 +72,10 @@ function Facade.build(context)
 	local t = context.wall
 	local roofColor, street, style = context.roof, context.style.street, context.style
 	local stone = style.mat or Enum.Material.Brick
+	local architecture = style.house or {}
+	local roofMaterial = architecture.roofMat or stone
+	local trimMaterial = architecture.trimMat or stone
+	local entryFrameMaterial = architecture.entryMat or stone
 	local wood = Enum.Material.WoodPlanks
 	local trim = t:Lerp(style.walls[2] or style.walls[1], 0.72):Lerp(Color3.fromRGB(221, 195, 154), 0.24)
 	local recess = t:Lerp(Color3.fromRGB(29, 23, 19), 0.73)
@@ -76,8 +92,44 @@ function Facade.build(context)
 	end
 	local slab = block("FacilityFoundation", 0, lift + 0.13, 0, w + 0.48, 0.30, d + 0.48, street, stone, true)
 	local wall = h - 0.18
+	local sidePlan = sideWindows[p.windows] or sideWindows.reading
 	for _, side in { -1, 1 } do
-		block("FacilitySideWall", side * (w / 2 - 0.20), lift + wall / 2, 0, 0.40, wall, d, t, stone, true)
+		local centerX = side * (w / 2 - 0.20)
+		local sideWall = block("FacilitySideWall", centerX, lift + wall / 2, 0, 0.40, wall, d, t, stone, true)
+		local ww = math.clamp(d * sidePlan[1], 1.15, 3.8)
+		local y, hh = wall * sidePlan[2], wall * sidePlan[3]
+		local z = d * sidePlan[4]
+		if not context.mobile then
+			-- Preserve the exact collision/touch/query volume. Segment only the rendered wall.
+			sideWall.Transparency = 1
+			local function panel(y0, y1, z0, z1)
+				block("FacilitySideWallMasonry", centerX, lift + (y0 + y1) / 2, (z0 + z1) / 2,
+					0.40, y1 - y0, z1 - z0, t, stone, false)
+			end
+			panel(0, wall, -d / 2, z - ww / 2)
+			panel(0, wall, z + ww / 2, d / 2)
+			panel(0, y, z - ww / 2, z + ww / 2)
+			panel(y + hh, wall, z - ww / 2, z + ww / 2)
+		end
+		-- Mobile keeps its original solid wall and uses only a pane and sill.
+		-- The pane fits inside the same foundation and adds no clickable or collidable geometry.
+		local paneX = side * (w / 2 + (if context.mobile then 0.04 else -0.09))
+		block("FacilitySideWindowInset", paneX, lift + y + hh / 2, z, 0.07, hh, ww, glass, Enum.Material.Glass, false)
+		block("FacilitySideWindowSill", side * (w / 2 + 0.08), lift + y, z, 0.28, 0.21, ww + 0.24,
+			trim, trimMaterial, false)
+		if not context.mobile then
+			block("FacilitySideWindowLintel", side * (w / 2 + 0.025), lift + y + hh, z, 0.17, 0.19, ww + 0.22,
+				trim, trimMaterial, false)
+			if p.windows == "shuttered" then
+				for _, endSign in { -1, 1 } do
+					block("FacilitySideWindowShutter", side * (w / 2 + 0.055), lift + y + hh / 2,
+						z + endSign * ww * 0.65, 0.10, hh * 0.88, ww * 0.30, shutter, wood, false)
+				end
+			elseif p.windows ~= "market" then
+				block("FacilitySideWindowMullion", side * (w / 2 - 0.015), lift + y + hh / 2, z,
+					0.13, hh * 0.94, 0.11, shutter, wood, false)
+			end
+		end
 	end
 	block("FacilityRearWall", 0, lift + wall / 2, -d / 2 + 0.20, w - 0.44, wall, 0.40, t, stone, true)
 	local face, half = d / 2 - 0.22, w / 2 - 0.22
@@ -138,7 +190,7 @@ function Facade.build(context)
 	local panel = p.role == "exchange" or p.role == "guild"
 	for _, side in { -1, 1 } do
 		block("FacilityEntryJamb", doorX + side * (doorHalf + 0.05), lift + doorH / 2 + 0.19,
-			face + 0.27, 0.24, doorH + 0.16, 0.32, trim, stone)
+			face + 0.27, 0.24, doorH + 0.16, 0.32, trim, entryFrameMaterial)
 		if panel then
 			block("FacilityDoubleDoorLeaves", doorX + side * p.entry * 0.25, lift + doorH * 0.5 + 0.17, face,
 				p.entry * 0.47, doorH - 0.17, 0.17, shutter, wood)
@@ -148,17 +200,17 @@ function Facade.build(context)
 		-- Distinct segmental entry: rising side shoulders and a centered carved cap.
 		for _, side in { -1, 1 } do
 			block("FacilityEntryShoulder", doorX + side * p.entry * 0.30, lift + doorH + 0.42, face + 0.25,
-				p.entry * 0.54, 0.30, 0.33, trim, stone, false, -side * 0.19)
+				p.entry * 0.54, 0.30, 0.33, trim, entryFrameMaterial, false, -side * 0.19)
 		end
-		block("FacilityEntryKeystone", doorX, lift + doorH + 0.61, face + 0.28, 0.33, 0.49, 0.35, trim, stone)
+		block("FacilityEntryKeystone", doorX, lift + doorH + 0.61, face + 0.28, 0.33, 0.49, 0.35, trim, entryFrameMaterial)
 	else
-		block("FacilityEntryLintel", doorX, lift + doorH + 0.25, face + 0.25, p.entry + 0.40, 0.37, 0.43, trim, stone)
+		block("FacilityEntryLintel", doorX, lift + doorH + 0.25, face + 0.25, p.entry + 0.40, 0.37, 0.43, trim, entryFrameMaterial)
 	end
-	block("FacilityEntryThreshold", doorX, lift + 0.11, face + 0.55, p.entry + 0.54, 0.26, 1.15, trim, stone)
+	block("FacilityEntryThreshold", doorX, lift + 0.11, face + 0.55, p.entry + 0.54, 0.26, 1.15, trim, entryFrameMaterial)
 	for _, win in windows do
 		local x, y, ww, hh = win[1], win[2] + lift, win[3], win[4]
 		if not context.mobile or p.windows ~= "reading" then
-			block("FacilityWindowFrame", x, y + hh / 2, face - 0.13, ww, hh, 0.24, trim, stone)
+			block("FacilityWindowFrame", x, y + hh / 2, face - 0.13, ww, hh, 0.24, trim, trimMaterial)
 		end
 		block("FacilityWindowInset", x, y + hh / 2, face + 0.02, ww * 0.76, hh * 0.78, 0.12, glass, Enum.Material.Glass)
 		if p.windows ~= "market" and (not context.mobile or p.windows == "shuttered") then
@@ -188,7 +240,7 @@ function Facade.build(context)
 		for _, side in { -1, 1 } do
 			local cf = F(point(x, y, z)) * CFrame.Angles(0, yaw, 0)
 				* F(0, hh * 0.5, side * dd * 0.25) * CFrame.Angles(0, if side == 1 then math.pi else 0, 0)
-			local wing = context.wedge(root, V(ww, hh, dd / 2), cf, roofColor, stone)
+			local wing = context.wedge(root, V(ww, hh, dd / 2), cf, roofColor, roofMaterial)
 			wing.Name = "FacilityRoofSlope"
 			wing.CanCollide = false; wing.CanTouch = false
 		end
@@ -199,7 +251,7 @@ function Facade.build(context)
 		imported.Name = "FacilityRegionalTileRoof"
 		slab:SetAttribute("PortEastAsiaKitComplete", true)
 	elseif p.family == "terraced" then
-		block("FacilityTerraceRoof", 0, top + 0.12, 0, w + 0.63, 0.44, d + 0.60, roofColor, stone)
+		block("FacilityTerraceRoof", 0, top + 0.12, 0, w + 0.63, 0.44, d + 0.60, roofColor, roofMaterial)
 		for _, side in { -1, 1 } do
 			block("FacilityTerraceParapet", side * (w * 0.5 + 0.14), top + 0.62, 0, 0.40, 0.68, d + 0.59, trim, stone)
 		end
@@ -221,7 +273,7 @@ function Facade.build(context)
 		block("FacilityRoofLanternBody", x, y + tower / 2, -d * 0.16, w * 0.27, tower, d * 0.30, trim, stone)
 		block("FacilityRoofLanternWindow", x, y + tower * 0.60, -d * 0.011, w * 0.108, tower * 0.60, 0.17, glass, Enum.Material.Glass)
 		if p.family == "terraced" then
-			block("FacilityRoofLanternFlatCap", x, y + tower + 0.22, -d * 0.16, w * 0.36, 0.39, d * 0.42, roofColor, stone)
+			block("FacilityRoofLanternFlatCap", x, y + tower + 0.22, -d * 0.16, w * 0.36, 0.39, d * 0.42, roofColor, roofMaterial)
 		else
 			gable(x, y + tower, -d * 0.16, w * 0.34, d * 0.38, math.min(1.9, roofRise), 0)
 		end
