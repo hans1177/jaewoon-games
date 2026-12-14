@@ -387,6 +387,18 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
         if why:
             bad.append((p, why)); continue
         h = sha(p)
+        # 기존 입고 검증 책임 함수로 실제 프로젝트 원본을 검사한다.
+        if not why and m.get("source") == "owner-directed-original-production":
+            if os.path.basename(os.path.normpath(root)) != "mare-essentia":
+                why = "MODEL_PROJECT_ORIGINAL_SCOPE_INVALID"
+            else:
+                from dropbox_inbox import check_model_proof
+                with open(p, "rb") as source_file, open(meta_p, "rb") as proof_file:
+                    approved, reason = check_model_proof(kind, fn, source_file.read(5_000_001), proof_file.read(256 * 1024 + 1))
+                if not approved or reason:
+                    why = reason or "MODEL_PROJECT_ORIGINAL_PROOF_INVALID"
+                elif any(os.path.lexists(os.path.join(root, "assets", kind.lower(), fn + suffix)) for suffix in ("", ".license.json")):
+                    why = "ASSET_DESTINATION_EXISTS"
         # [오너 자체 외형] 복장·헤어·착용 장신구만 자체 원본 예외로 승격한다.
         if not why and m.get("source") == "owner-directed-original-resident-appearance":
             if (os.path.basename(os.path.normpath(root)) != "mare-essentia" or kind != "People"

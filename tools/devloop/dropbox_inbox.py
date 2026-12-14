@@ -386,6 +386,78 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
                     or proof.get("bytes") != len(data)):
                 raise ValueError("MODEL_OWNER_MONSTER_PROOF_INVALID")
             return proof, None
+        # 중앙 619 예외: 기존 가축 부족 슬롯의 실제 프로젝트 원본.
+        if proof.get("source") == "owner-directed-original-production":
+            with open(os.path.join(REPO, "company-learning", "platform-release-roadmap.json"), encoding="utf-8") as handle:
+                rule = json.load(handle)["ownerCanonicalRules"]["rule5"]["ownerMareOriginalProductionException"]
+            key = kind + "/" + fn[:-4]
+            if (rule.get("enabled") is not True or rule.get("scope", {}).get("gameId") != "mare-essentia"
+                    or rule.get("scope", {}).get("platform") != "ROBLOX"
+                    or kind != "Animals" or fn not in {"goat.glb", "camel.glb", "turkey.glb"}
+                    or proof.get("license") != "PROJECT_ORIGINAL_ART" or proof.get("targetAssetKey") != key
+                    or proof.get("ownerDirective") != "2026-12-14" or proof.get("projectOriginal") is not True
+                    or proof.get("derived") is not False or proof.get("commercialUseAllowed") is not True
+                    or proof.get("redistributionAllowed") is not True or proof.get("externalInputs") != []
+                    or not proof.get("tool") or not proof.get("date") or proof.get("sourceSha256") != digest
+                    or proof.get("sourceGitBlobSha1") != blob_sha(data) or proof.get("bytes") != len(data)
+                    or not 28 <= len(data) <= 5_000_000
+                    or any("roblox-games/mare-essentia/assets/" + folder + "/" + fn in blocked_paths
+                           for folder in ("animals", "inbox/Animals", "inbox-hold/Animals"))):
+                raise ValueError("MODEL_PROJECT_ORIGINAL_PROOF_INVALID")
+            size, tag = struct.unpack_from("<II", data, 12)
+            end = 20 + size
+            if size % 4 or tag != 0x4e4f534a or end + 8 > len(data):
+                raise ValueError("MODEL_PROJECT_ORIGINAL_GLB_INVALID")
+            binary_size, binary_tag = struct.unpack_from("<II", data, end)
+            if binary_tag != 0x004e4942 or end + 8 + binary_size != len(data):
+                raise ValueError("MODEL_PROJECT_ORIGINAL_GLB_INVALID")
+            model = json.loads(data[20:end])
+            triangles = 0
+            for mesh in model["meshes"]:
+                for primitive in mesh["primitives"]:
+                    count = model["accessors"][primitive["indices"]]["count"]
+                    material = model["materials"][primitive["material"]]
+                    if (primitive.get("mode", 4) != 4 or type(count) is not int or count <= 0 or count % 3
+                            or not all(k in primitive["attributes"] for k in ("JOINTS_0", "WEIGHTS_0", "TEXCOORD_0"))
+                            or "baseColorTexture" not in material["pbrMetallicRoughness"]
+                            or "metallicRoughnessTexture" not in material["pbrMetallicRoughness"]
+                            or "normalTexture" not in material):
+                        raise ValueError("MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID")
+                    triangles += count // 3
+            joints = len(model["skins"][0]["joints"])
+            clips = {clip["name"] for clip in model["animations"]}
+            required = {"Idle", "Walk", "Alert", "Idle_Look", "Flee_Start", "Threat", "Attack", "Hit", "Death"}
+            required |= {"Peck", "Run"} if fn == "turkey.glb" else {"Graze", "Gallop"}
+            if (not 1000 <= triangles <= 3000 or triangles != proof.get("triangles")
+                    or not (22 if fn == "turkey.glb" else 30) <= joints <= 50 or joints != proof.get("rigBones")
+                    or not required <= clips or not model.get("images")
+                    or any("uri" in x for field in ("buffers", "images") for x in model.get(field, []))):
+                raise ValueError("MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID")
+            if transfer_only:
+                return proof, None
+            review = proof.get("sourceVisualContentReview", {})
+            frames = review.get("frameSha256", [])
+            if (proof.get("registrationStatus") != "APPROVED_SOURCE_VISUAL_FIT"
+                    or proof.get("reviewedSha256") != digest or proof.get("visualQualityApproved") is not True
+                    or proof.get("historicalFitVerified") is not True
+                    or review.get("reviewScope") != "SOURCE_REGISTRATION_ONLY"
+                    or review.get("method") != "VIBE_AGENT_VISUAL_REVIEW"
+                    or review.get("targetAssetKey") != key or review.get("sourceSha256") != digest
+                    or review.get("registrationApproved") is not True or review.get("uncertain") is not False
+                    or any(review.get(k) is not True for k in ("subjectMatch", "contentSafe", "silhouetteClear", "visualQuality", "historicalFit"))
+                    or not isinstance(frames, list) or len(frames) != 3 or len(set(frames)) != 3
+                    or not all(re.fullmatch(r"[0-9a-f]{64}", h) for h in frames)):
+                return proof, "MODEL_TRUSTED_REVIEW_REQUIRED"
+            for folder in ("inbox/Animals", "inbox-hold/Animals", "animals"):
+                rel = "roblox-games/mare-essentia/assets/" + folder + "/" + fn
+                try:
+                    staged = subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + rel], stderr=subprocess.DEVNULL, timeout=20)
+                    receipt = subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + rel + ".license.json"], stderr=subprocess.DEVNULL, timeout=20)
+                    if staged == data and receipt == raw:
+                        return proof, None
+                except subprocess.SubprocessError:
+                    continue
+            return proof, "MODEL_TRUSTED_REVIEW_REQUIRED"
         if proof.get("license") == "PROJECT_ORIGINAL_ART":
             if (kind != "People" or not re.fullmatch(r"(?:outfit_|hair_|acc_)[a-z0-9_]+\.glb", fn)
                     or proof.get("source") != "owner-directed-original-resident-appearance"
