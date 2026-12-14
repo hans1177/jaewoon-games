@@ -1,0 +1,36 @@
+{
+  "author": "Mare Essentia project original",
+  "source": "PROJECT_ORIGINAL_ART",
+  "license": "PROJECT_ORIGINAL_ART",
+  "derived": false,
+  "externalVisualReferencesUsed": false,
+  "targetAssetKey": "Monsters/borneo_cloudcat",
+  "designReference": [
+    "https://nationalzoo.si.edu/animals/clouded-leopard"
+  ],
+  "sourceSha256": "e0427704fadf5fd5f8b2ee56f9f1bc04a9f44d0f0b641216a0079cca104f9bc9",
+  "sourceGitBlobSha1": "db32d58ea87c94f8a38a5e93d368cf1f1126ab2a",
+  "bytes": 1169872,
+  "triangles": 9760,
+  "modelMeshes": 1,
+  "skinBones": 24,
+  "embeddedMaps": [
+    "original JPEG coat"
+  ],
+  "animations": [
+    "LowStalk",
+    "PounceTell",
+    "ThreatAndSettle"
+  ],
+  "encounterCandidate": {
+    "portId": "brunei",
+    "siteId": "borneo_rainforest",
+    "landMapAssetKey": "Terrain/field_borneo_rainforest",
+    "questStatus": "OPTIONAL_ENCOUNTER_DESIGN_ONLY"
+  },
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "robloxRegistrationRequested": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "validation": "Blender 4.3.2 GLB re-import, 24 skin bones, three actions, original coat packed; static three-quarter and side appearance reviewed from authored master; no Roblox or real-world reconstruction."
+}
