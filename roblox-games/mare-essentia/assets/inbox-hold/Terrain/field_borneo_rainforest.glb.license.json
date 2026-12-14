@@ -1,0 +1,123 @@
+{
+  "author": "Mare Essentia project / Dot original 3D modeling",
+  "source": "owner-directed-original-field-scenery",
+  "license": "PROJECT_ORIGINAL_ART",
+  "derived": false,
+  "projectOriginal": true,
+  "originalFiles": [],
+  "sourceBrief": "docs/battle_backdrops/field/brunei.md",
+  "sourceRevision": "dfa6393eaf0da45a63ac8a610dcaf54758bd124b",
+  "targetAssetKey": "Terrain/field_borneo_rainforest",
+  "targetExistingSite": {
+    "id": "borneo_rainforest",
+    "port": "brunei",
+    "minimumLevel": 4,
+    "knowledgePool": [
+      "zoo_orangutan",
+      "bot_rafflesia",
+      "bot_sandalwood_tree"
+    ]
+  },
+  "referenceUrls": [
+    "https://www.forestry.gov.bn/mixed-dipterocarp/",
+    "https://www.bruneitourism.com/places/ulu-temburong-national-park/",
+    "https://www.kew.org/sites/default/files/2022-12/Samara%20newsletter%20issue%2038_ACCESSIBLE_final.pdf"
+  ],
+  "majorForms": "Original closed laterite creek cut, connected undercut banks, tree buttresses, broadleaf upper/middle canopies, foliage below, small boulders, an earthen path and a partly submerged broken trunk. Current, foliage and surface textures generated locally. No meshes, textures or images taken from reference pages, no precise real-life coordinate or historical reconstruction.",
+  "tool": "Blender 4.3.2; authored parametric scene, triangulated and natively round-tripped into Blender",
+  "sourceSha256": "1e36b51bdbc28cdb134541b2b135c173c15104559d78692d0783937805a3d855",
+  "sha256": "1e36b51bdbc28cdb134541b2b135c173c15104559d78692d0783937805a3d855",
+  "sourceGitBlobSha1": "7c863fa03851fd337f5f6a39abcccc5b67e1c16a",
+  "bytes": 825664,
+  "triangles": 4227,
+  "instancedTriangles": 4227,
+  "meshRoles": {
+    "Borneo continuous sculpted terrain": 774,
+    "Temburong-inspired stream": 114,
+    "Small flowing riffles": 28,
+    "Emergent trunks and connected buttresses": 623,
+    "Canopy branch forks": 724,
+    "Overlapping broadleaf rainforest crowns": 1360,
+    "Low fern and broadleaf understory": 360,
+    "Wet stone and fallen timber": 244
+  },
+  "embeddedMaps": 29,
+  "dimensionsModelUnits": [
+    36.178,
+    32.029,
+    13.729
+  ],
+  "sourceObservation": {
+    "scope": "Source visuals only; no native Roblox frame, mobile FPS, world collision or approval to register.",
+    "views": [
+      {
+        "view": "elevated landform and canopy",
+        "bytes": 74723,
+        "sha256": "c71f55437ae428050519610fe010d83521d4ac9d36da3e1ed540aae273ae5e2c"
+      },
+      {
+        "view": "lower creek approach",
+        "bytes": 87161,
+        "sha256": "c58d6574215892f2c1afd08da26275f7dd2b5b8047e21784fd1f998b5aa89b81"
+      }
+    ],
+    "continuousGroundPathSamples": 20,
+    "maximumPathSampleRise": 0.0907,
+    "channelBelowWaterlineSamples": 20,
+    "pairedTerrainEdges": 1093,
+    "treeBaseContacts": [
+      [
+        -6.65,
+        2.8,
+        1.872,
+        -0.016
+      ],
+      [
+        -10.7,
+        -7.3,
+        0.857,
+        -0.016
+      ],
+      [
+        -9.9,
+        10.6,
+        2.166,
+        -0.016
+      ],
+      [
+        7.75,
+        -7.9,
+        0.659,
+        -0.016
+      ],
+      [
+        8.55,
+        3.3,
+        1.142,
+        -0.016
+      ],
+      [
+        10.1,
+        11.2,
+        1.769,
+        -0.016
+      ],
+      [
+        -13,
+        13.6,
+        2.419,
+        -0.016
+      ]
+    ],
+    "conditionsStillUnverified": [
+      "Final game integration/collision and edge blending",
+      "Device-specific frame rate and renderer parity",
+      "Exact botanical or historical reconstruction; no modern canopy structure or optional stilt huts"
+    ]
+  },
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "myboxIntakeVerified": false,
+  "date": "2026-12-14"
+}
