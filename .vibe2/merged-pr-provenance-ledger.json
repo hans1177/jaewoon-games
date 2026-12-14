@@ -569676,11 +569676,154 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_822763717b64a3a4971997b2",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19305",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "c5a8fb898b7899fa8226e6390911be7001152d35",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19305,
+        "baseBranch": "main",
+        "headBranch": "codex/mare-companion-37-existing-review-20261214",
+        "baseSha": "c5a8fb898b7899fa8226e6390911be7001152d35",
+        "headSha": "438f483cf76ec924f2b140dd7481d4247f5c882b",
+        "mergeCommitSha": "c97389094fe2aebd8f2d277c619a1f469f53c3b3",
+        "mergedAt": "2026-12-14T05:39:49Z",
+        "authorLogin": "hans1177",
+        "titleHash": "e62599628a4e785f98dae007f497ac88b750b1720f33e648e72268a4b86b1051",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "codex/mare-companion-37-existing-review-20261214",
+        "candidateSha": "438f483cf76ec924f2b140dd7481d4247f5c882b"
+      },
+      "changeStats": {
+        "changedFileCount": 17,
+        "codingRelevantFileCount": 12,
+        "addedLineCount": 471,
+        "deletedLineCount": 504,
+        "changedFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/companion-portrait-batch-37.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_busan_waegwan.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_busan_waegwan.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_incheon_flats.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_incheon_flats.glb.license.json",
+          "roblox-games/mare-essentia/docs/KNOWLEDGE_TECH_TRADE_CROSSWALK.md",
+          "roblox-games/mare-essentia/docs/TECHNOLOGY_FACILITY_LEDGER.md",
+          "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Economy.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/economy.test.luau",
+          "roblox-games/mare-essentia/tests/knowledge_battle.test.luau",
+          "roblox-games/mare-essentia/tools/knowledge-tech-trade-crosswalk.luau",
+          "tools/devloop/dropbox_inbox.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/companion-portrait-batch-37.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_busan_waegwan.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_incheon_flats.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Economy.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/economy.test.luau",
+          "roblox-games/mare-essentia/tests/knowledge_battle.test.luau",
+          "roblox-games/mare-essentia/tools/knowledge-tech-trade-crosswalk.luau",
+          "tools/devloop/dropbox_inbox.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19305",
+        "merge-commit:c97389094fe2aebd8f2d277c619a1f469f53c3b3",
+        "base-main:c5a8fb898b7899fa8226e6390911be7001152d35"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4177
+    "total": 4178
   }
 }
