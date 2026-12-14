@@ -1,12 +1,13 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-14 15:29 UTC
+갱신: 2026-12-14 16:12 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
-| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 32 |
+| Animals | MODEL_ORIGINAL_EXCEPTION_REQUIRED | 2 |
+| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 39 |
 | Animals | MODEL_PROOF_HASH_OR_SIZE | 1 |
 | Animals | MODEL_PROOF_INVALID | 1 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
@@ -26,6 +27,15 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-14T16:12Z | `/Vibe2Transfer/inbox/Animals/zoo_orca.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T16:12Z | `/Vibe2Transfer/inbox/Animals/zoo_arctic_fox.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T16:12Z | `/Vibe2Transfer/inbox/Animals/zoo_walrus.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T16:12Z | `/Vibe2Transfer/inbox/Animals/zoo_narwhal.glb` | 모델 증빙·검수 대기 | MODEL_ORIGINAL_EXCEPTION_REQUIRED |
+| 2026-12-14T16:12Z | `/Vibe2Transfer/inbox/Animals/zoo_whale_shark.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T16:12Z | `/Vibe2Transfer/inbox/Animals/zoo_dugong.glb` | 모델 증빙·검수 대기 | MODEL_ORIGINAL_EXCEPTION_REQUIRED |
+| 2026-12-14T16:12Z | `/Vibe2Transfer/inbox/Animals/zoo_penguin.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T16:12Z | `/Vibe2Transfer/inbox/Animals/zoo_komodo.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T16:12Z | `/Vibe2Transfer/inbox/Animals/pac_marine_iguana.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T15:29Z | `/Vibe2Transfer/inbox/Animals/zoo_herring.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T15:10Z | `/Vibe2Transfer/inbox/Animals/zoo_polar_bear.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T15:10Z | `/Vibe2Transfer/inbox/Animals/zoo_salmon.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
@@ -97,12 +107,3 @@
 | 2026-12-13T17:48Z | `/Vibe2Transfer/inbox/CardArt/geo_aleutians.png` | 후보 반입 |  |
 | 2026-12-13T17:48Z | `/Vibe2Transfer/inbox/CardArt/geo_amazon_mouth.png` | 후보 반입 |  |
 | 2026-12-13T17:48Z | `/Vibe2Transfer/inbox/CardArt/geo_andes.png` | 후보 반입 |  |
-| 2026-12-13T17:48Z | `/Vibe2Transfer/inbox/CardArt/geo_atoll.png` | 후보 반입 |  |
-| 2026-12-13T17:48Z | `/Vibe2Transfer/inbox/CardArt/geo_aurora.png` | 후보 반입 |  |
-| 2026-12-13T16:59Z | `/Vibe2Transfer/inbox/CardArt/am_flamingo_carib.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/pac_birdwing.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/pac_emu.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/pac_giant_tortoise.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/pac_marine_iguana.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/pac_moa_bones.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/pac_great_barrier_fish.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
