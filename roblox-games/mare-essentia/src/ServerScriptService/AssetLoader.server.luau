@@ -23,7 +23,6 @@ if not ok or type(ids) ~= "table" then
 end
 
 local OfficialAdvancedRig = require(ReplicatedStorage.Shared.OfficialAdvancedRig)
-local StarterPlayer = game:GetService("StarterPlayer")
 ReplicatedStorage:SetAttribute("MareOfficialRigState", "PENDING")
 
 -- [승인된 무료 PBR 원본] 등록 Image ID가 모두 확인된 경우에만 원본 UV 메시의 표면을 보강한다.
@@ -733,12 +732,14 @@ for _ = 1, 12 do
 					end
 					model.Name = item.name
 					if item.kind == "People" and item.name == OfficialAdvancedRig.modelName then
-						local okRig, status = pcall(OfficialAdvancedRig.installStarter, model, StarterPlayer, CFrame.identity)
-						if okRig and (status == "READY_52" or status == "EXISTING_STARTER_PRESERVED") then
-							model:SetAttribute("MareOfficialRigJoints", 52)
-						end
-						ReplicatedStorage:SetAttribute("MareOfficialRigState", if okRig then status else "VALIDATION_ERROR")
-						if not okRig then warn("[MareEssentia] official R15+ validation error", status) end
+						-- The official sample is an asset-library reference, not Mare's player appearance.
+						-- Never install it as StarterCharacter; retain the existing spawn and outfit pipeline.
+						local okRig, complete = pcall(OfficialAdvancedRig.isComplete, model)
+						if okRig and complete then model:SetAttribute("MareOfficialRigJoints", 52) end
+						ReplicatedStorage:SetAttribute("MareOfficialRigState",
+							if not okRig then "VALIDATION_ERROR" elseif complete then "READY_52" else "INCOMPLETE_ORIGINAL")
+						ReplicatedStorage:SetAttribute("MareOfficialRigScope", "LIBRARY_ONLY")
+						if not okRig then warn("[MareEssentia] official R15+ validation error", complete) end
 					end
 					model.Parent = group
 					if item.kind == "People" and string.sub(item.name, 1, 7) == "outfit_" then r15GarmentLoaded += 1 end
