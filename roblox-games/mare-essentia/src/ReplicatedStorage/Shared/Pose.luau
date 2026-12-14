@@ -1980,6 +1980,18 @@ function Pose.residentRigidNationalShoeReady(source, foot)
 	return realMesh
 end
 
+-- Keep a rigid common boot in the same foot-local frame even when a template arrives mid-stride.
+-- The two authored ankle attachments give the neutral shin frame without moving the rig.
+function Pose.residentBootRestLegFrame(lowerLeg, foot)
+	local ankle = if lowerLeg.Name == "LeftLowerLeg" and foot.Name == "LeftFoot" then "LeftAnkle"
+		elseif lowerLeg.Name == "RightLowerLeg" and foot.Name == "RightFoot" then "RightAnkle" else nil
+	if not ankle then return lowerLeg.CFrame end
+	local legJoint = Pose.residentJointAttachment(lowerLeg, ankle)
+	local footJoint = Pose.residentJointAttachment(foot, ankle)
+	if not legJoint or not footJoint then return lowerLeg.CFrame end
+	return foot.CFrame * footJoint.CFrame * legJoint.CFrame:Inverse()
+end
+
 function Pose.applyRegisteredMobOutfit(model, throttled)
 	if not model or not model.Parent or model:GetAttribute("RigType") ~= "R15" then return false end
 	-- [기존 모션 루프 재사용] 모바일의 거리별 복식 갱신은 인물마다 2초 이상 간격을 둔다.
@@ -2981,7 +2993,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				-- 좌우 전용 신발은 종아리가 아닌 실제 발의 회전축에 맞춘다.
 				skin:PivotTo(foot.CFrame * bounds:ToObjectSpace(skin:GetPivot()))
 			else
-				skin:PivotTo((target.CFrame * CFrame.new(target.Size.X * (spec[7] or 0),
+				-- This exact approved boot is a rigid overlay. Scale as before, but do not bake
+				-- the live calf/foot bend into its weld when the asset finishes loading.
+				local mountFrame = if citizenResident and foot and boot and assetName == "outfit_boot"
+					and registeredId == 93879118002611 and not skin:FindFirstChildWhichIsA("Bone", true)
+					then Pose.residentBootRestLegFrame(target, foot) else target.CFrame
+				skin:PivotTo((mountFrame * CFrame.new(target.Size.X * (spec[7] or 0),
 					target.Size.Y * (if cuff then -0.36 elseif boot then -0.15 elseif beard then (if assetName == "hair_beard" then beardFit[4] else beardFit[4] - ext.Y * 0.5 / target.Size.Y) else hairOffsetY),
 					target.Size.Z * (if beard then beardFit[5] else hairOffsetZ))
 					* CFrame.Angles(0, hairYaw, 0) * CFrame.Angles(math.rad(spec[9] or 0), 0, 0)) * bounds:ToObjectSpace(skin:GetPivot()))
