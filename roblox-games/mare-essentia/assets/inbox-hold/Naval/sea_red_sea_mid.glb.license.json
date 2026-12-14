@@ -44,5 +44,64 @@
   "derivativesAllowed": true,
   "blenderReimportVerified": true,
   "actualRobloxRuntimeVerified": false,
-  "productionVerified": false
+  "productionVerified": false,
+  "sourceStage": {
+    "branch": "mare/mybox-stage/red-sea-mid-source",
+    "commit": "11600c48c78993ef54d3ef2b9dd6743df37aae34",
+    "path": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_red_sea_mid.glb",
+    "licenseSha256": "f1f4a5a0effa17335aa5d2b57ff6f6e98ddefa2c1d2237a3ec276b202718430f"
+  },
+  "reviewedSha256": "e6657aa7b2d6e381e7356a7b185811e728a3b784f69cc376f428dc09b6161457",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:blender-4.3.2-agent-visual",
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "sourceRevision": "11600c48c78993ef54d3ef2b9dd6743df37aae34",
+    "sourceProofSha256": "f1f4a5a0effa17335aa5d2b57ff6f6e98ddefa2c1d2237a3ec276b202718430f",
+    "targetAssetKey": "Naval/sea_red_sea_mid",
+    "sourceSha256": "e6657aa7b2d6e381e7356a7b185811e728a3b784f69cc376f428dc09b6161457",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "registrationApproved": true,
+    "uncertain": false,
+    "nativeRuntimeVerified": false,
+    "frameSha256": [
+      "8299e5c4aaf1a9f2034f57e27ec3d020ae91c600b857b3da83d322597c77365d",
+      "18b4a2224e572e0573b0f705cb25ed45d2400deea59b0876b7844534ea5789c4",
+      "9505afad4374c0b7174cfe4d366ed31c00a76d55b8ba7c4ac9bac22fd4719953"
+    ],
+    "observation": {
+      "angles": [
+        "seaward",
+        "shore oblique",
+        "raised reverse"
+      ],
+      "sourceTriangles": 3954,
+      "sourceMeshes": 1,
+      "sourceMaterials": 5,
+      "embeddedImages": 1,
+      "summary": "Two distinct arid cliff groups and a grounded palm sandbar read at the intended mid-distance from seaward and oblique views. The reverse view retains the clifftop and sandbar silhouettes, including stylized rock fissures; no building, ship or modern object is depicted. Natural Red Sea / western Arabian regional interpretation only, not a surveyed location or a claim about species. No runtime or collision claim; water in the renders is a review reference only.",
+      "references": [
+        "https://www.unesco.org/en/mab/harrat-uwayrid",
+        "https://www.usgs.gov/publications/reconnaissance-geologic-map-jizan-quadrangle-sheet-1642-b-kingdom-saudi-arabia",
+        "https://kenney.nl/assets/pirate-kit",
+        "https://kenney.nl/assets/nature-kit"
+      ],
+      "nativeContact": {
+        "palmsIntersectSand": 7,
+        "elevatedRockTriangleOverlapPairs": [
+          94,
+          61
+        ],
+        "inspectorNotes": "Existing Naval inspect: no failure, warns about disconnected small pieces and split vertices. The distance heuristic uses the single largest palm-trunk component as reference; counted 40 separate fronds and eight rock components. Six rock components reach zero, two elevated rock caps intersect supporting rock geometrically. All seven trunks intersect the sand in the native import; no Studio claim."
+      }
+    },
+    "responseSha256": "146a3b87a7519369c54db8565500e10cda28a7691e8345d09e5a710295fb890f"
+  }
 }
