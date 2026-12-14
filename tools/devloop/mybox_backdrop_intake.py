@@ -899,6 +899,152 @@ def report(receipt, name):
             )
 
 
+
+# This opt-in inbox is a private MYBOX folder, not the public staging branch or
+# registration-inbox. A producer copies the completed file first, sidecar last.
+PRIVATE_MODE = "private-originals"
+PRIVATE_QUEUE = "production-inbox"
+PRIVATE_ARCHIVE = "private-originals"
+PRIVATE_KINDS = (
+    "Animals", "CardArt", "Icons", "Interior", "Monsters", "Naval", "People",
+    "Portraits", "Terrain", "Town", "Relics", "Cargo", "Castle", "Goods",
+    "Materials", "Menu", "Costumes", "Motion", "Audio", "Effects",
+)
+PRIVATE_EXTENSIONS = frozenset({
+    "glb", "gltf", "fbx", "blend", "obj", "png", "jpg", "jpeg", "webp", "tga",
+    "svg", "wav", "ogg", "mp3", "flac", "rbxm", "rbxmx", "anim", "json",
+})
+PRIVATE_FILE = re.compile(r"([a-z0-9][a-z0-9_-]{0,79})\.([a-z0-9]{2,5})")
+PRIVATE_PROOF_SUFFIX = ".license.json"
+PRIVATE_LIMIT = 64 * 1024**2
+PRIVATE_ROUND_BYTES = 128 * 1024**2
+PRIVATE_BATCH = 8
+PRIVATE_MAX_SCANNED = 2048
+PRIVATE_RESERVED = re.compile(r"(?:con|prn|aux|nul|com[0-9]|lpt[0-9])", re.I)
+
+
+def private_read(path, limit):
+    before = verified_path(path)
+    if not 0 < before.st_size <= limit:
+        raise ValueError("MYBOX_PRIVATE_SIZE")
+    with path.open("rb") as stream:
+        data = stream.read(limit + 1)
+    after = verified_path(path)
+    fingerprint = lambda info: (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)
+    if len(data) != before.st_size or fingerprint(before) != fingerprint(after):
+        raise ValueError("MYBOX_PRIVATE_UNSTABLE")
+    return data
+
+
+def private_pair(root, kind, proof_path, blocked, reserve, budget):
+    filename = proof_path.name.removesuffix(PRIVATE_PROOF_SUFFIX)
+    match = PRIVATE_FILE.fullmatch(filename)
+    if not match or match[2] not in PRIVATE_EXTENSIONS or PRIVATE_RESERVED.fullmatch(match[1]):
+        raise ValueError("MYBOX_PRIVATE_FILENAME")
+    stem, ext = match.groups()
+    key = f"{kind}/{stem}"
+    proof_data = private_read(proof_path, SIDECAR_LIMIT)
+    proof = json_object(proof_data)
+    dig = proof.get("sourceSha256")
+    rights = proof.get("license")
+    if (proof.get("targetAssetKey") != key or proof.get("intakeMode") != "PRIVATE_ARCHIVE_ONLY"
+            or not isinstance(dig, str) or not re.fullmatch(HEX64, dig)
+            or not isinstance(proof.get("author"), str) or not proof["author"].strip()
+            or rights not in ("PROJECT_ORIGINAL_ART", "CC0-1.0")
+            or type(proof.get("derived")) is not bool
+            or (proof["derived"] and not proof.get("originalFiles"))):
+        raise ValueError("MYBOX_PRIVATE_PROVENANCE")
+    proof_sha = sha256(proof_data)
+    if not hold_does_not_match_block((key, filename, dig, proof_sha, proof), blocked):
+        raise ValueError("MYBOX_PRIVATE_MODERATION_EXCLUDED")
+    source = proof_path.with_name(filename)
+    model_now = verified_path(source)
+    if not 0 < model_now.st_size <= PRIVATE_LIMIT:
+        raise ValueError("MYBOX_PRIVATE_SIZE")
+    receipt = {
+        "schema": 1, "key": key, "sha256": dig, "licenseSha256": proof_sha,
+        "bytes": model_now.st_size, "localArchive": "VERIFIED", "cloudSync": "UNVERIFIED",
+        "registration": "NOT_REQUESTED", "published": False,
+    }
+    receipt_data = (json.dumps(receipt, sort_keys=True, indent=2) + "\n").encode()
+    base = root / PRIVATE_ARCHIVE
+    folder = base / kind
+    for path in (base, folder):
+        path.mkdir(exist_ok=True)
+        verified_path(path, want_directory=True)
+    destination = folder / f"{stem}-{dig[:12]}.{ext}"
+    evidence = folder / f"{destination.name}.license-{proof_sha[:12]}.json"
+    receipt_path = folder / f"{destination.name}.intake-{sha256(receipt_data)[:12]}.json"
+    if (existing(receipt_path, receipt_data) and verified_path(destination, allow_missing=True)
+            and verified_path(evidence, allow_missing=True)):
+        return "already", 0
+    needed = model_now.st_size + len(proof_data) + len(receipt_data)
+    if needed > budget:
+        return "deferred", 0
+    model = private_read(source, PRIVATE_LIMIT)
+    if sha256(model) != dig or private_read(proof_path, SIDECAR_LIMIT) != proof_data:
+        raise ValueError("MYBOX_PRIVATE_HASH")
+    # Common directly importable media get the existing structural check. Other
+    # allowlisted authoring formats are opaque archival bytes, never executed.
+    if ext in {"glb", "png", "jpg", "jpeg"} and not hold_media(model, ext):
+        raise ValueError("MYBOX_PRIVATE_FORMAT")
+    reserve(needed)
+    for path, data in ((destination, model), (evidence, proof_data), (receipt_path, receipt_data)):
+        existing(path, data)  # detect collisions before any write
+    for path, data in ((evidence, proof_data), (destination, model)):
+        save_no_replace(path, data)
+        if not existing(path, data):
+            raise ValueError("MYBOX_PRIVATE_READBACK")
+    save_no_replace(receipt_path, receipt_data)
+    return "saved", needed
+
+
+def private_sweep(root, blocked, reserve=lambda _size: None):
+    totals = dict(saved=0, already=0, held=0, waiting=0, deferred=0)
+    queue = root / PRIVATE_QUEUE
+    if not verified_path(queue, want_directory=True, allow_missing=True):
+        return totals
+    # Enumerate only direct evidence files in the opt-in per-kind folders.
+    # Walk oldest upload first; prior receipts do not consume the copy quota.
+    pending = []
+    for kind in PRIVATE_KINDS:
+        folder = queue / kind
+        if not verified_path(folder, want_directory=True, allow_missing=True):
+            continue
+        with os.scandir(folder) as files:
+            for i, entry in enumerate(files):
+                if i == PRIVATE_MAX_SCANNED:
+                    totals["deferred"] += 1
+                    break
+                if entry.name.endswith(PRIVATE_PROOF_SUFFIX) and entry.is_file(follow_symlinks=False):
+                    pending.append((entry.stat(follow_symlinks=False).st_mtime_ns, kind, Path(entry.path)))
+    budget = PRIVATE_ROUND_BYTES
+    deadline = time.monotonic() + 60
+    for _stamp, kind, proof in sorted(pending):
+        if totals["saved"] >= PRIVATE_BATCH or time.monotonic() >= deadline:
+            totals["deferred"] += 1
+            break
+        try:
+            status, used = private_pair(root, kind, proof, blocked, reserve, budget)
+            budget -= used
+            totals[status] += 1
+        except FileNotFoundError:
+            totals["waiting"] += 1
+        except (ValueError, TypeError, KeyError, AttributeError, OSError, RecursionError):
+            totals["held"] += 1
+    return totals
+
+
+def archive_private_from_trusted_checkout(root, reserve):
+    policy_path = Path(__file__).resolve().parents[2] / "company-learning" / "platform-release-roadmap.json"
+    blocked = hold_safety(private_read(policy_path, 4 * 1024**2))
+    results = private_sweep(root, blocked, reserve)
+    # Public Actions logs disclose no filenames, keys, hashes, or raw errors.
+    print("MYBOX_PRIVATE_ARCHIVE=" + " ".join(f"{key}:{value}" for key, value in results.items()))
+    print("MYBOX_PRIVATE_ROBLOX=NOT_REQUESTED")
+    return results
+
+
 def main():
     event = os.environ.get("GITHUB_EVENT_NAME")
     automatic = event == "schedule" and os.environ.get("MYBOX_INTAKE_AUTOMATIC") == "1"
@@ -918,6 +1064,9 @@ def main():
 
     if manual:
         raw = os.environ.get("MYBOX_INTAKE_REQUEST", "")
+        if raw and len(raw) <= 8192 and json_object(raw) == {"mode": PRIVATE_MODE}:
+            archive_private_from_trusted_checkout(root, reserve)
+            return
         if raw and len(raw) <= 8192 and json_object(raw).get("mode") == HOLD_MODE:
             receipts, held, unattempted, reused = archive_hold_batch(root, raw, reserve=reserve)
             for name in receipts:
@@ -932,6 +1081,10 @@ def main():
         else:
             report(*archive(root, raw, reserve=reserve))
         return
+    try:
+        archive_private_from_trusted_checkout(root, reserve)
+    except (ValueError, TypeError, AttributeError, OSError):
+        print("MYBOX_PRIVATE_ARCHIVE_UNAVAILABLE")
     normal_started = time.monotonic()
     results, held, checked, skipped, rejected, skipped_declined = auto_sweep(
         root, reserve=reserve, policy_commit=os.environ.get("GITHUB_SHA")

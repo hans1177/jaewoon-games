@@ -109,9 +109,11 @@ jobs:
           ref: ${{ github.sha }}
           path: mybox-intake-control
           persist-credentials: false
-          sparse-checkout: tools/devloop/mybox_backdrop_intake.py
+          sparse-checkout: |
+            tools/devloop/mybox_backdrop_intake.py
+            company-learning/platform-release-roadmap.json
           sparse-checkout-cone-mode: false
-      - name: Archive the exact backdrop and proof without Roblox registration
+      - name: Archive MYBOX originals without Roblox registration
         env:
           MYBOX_INTAKE_REQUEST: ${{ inputs.mybox_intake }}
         shell: powershell
@@ -135,8 +137,9 @@ jobs:
           sparse-checkout: |
             tools/devloop/mybox_backdrop_intake.py
             tools/devloop/mybox_n_origin_inventory.py
+            company-learning/platform-release-roadmap.json
           sparse-checkout-cone-mode: false
-      - name: Receive already-public backdrops into N drive only
+      - name: Archive private productions and already-public staging into N drive only
         env:
           MYBOX_INTAKE_AUTOMATIC: '1'
         shell: powershell
