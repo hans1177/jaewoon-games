@@ -2,11 +2,12 @@
 -- Facility form is separate from residential lot selection. It never changes entry routes or progression.
 local Facade = {}
 
--- The street is at +Z for a negative-Z lot. Preserve London's existing turn; Istanbul's
--- approved market model has its open portico at -Z and a solid rear wall at +Z.
--- Only this verified Istanbul asset is included: other originals keep their authored facing.
+-- The street is at +Z for a negative-Z lot. All three verified Istanbul trade originals
+-- have the same open portico at -Z and a solid rear wall at +Z. Preserve every other
+-- original's authored facing and London's existing turn.
 function Facade.originalNeedsHalfTurn(portId: string, assetName: string, lotZ: number): boolean
-	return lotZ < 0 and (portId == "london" or (portId == "istanbul" and assetName == "istanbul_trade_2"))
+	return lotZ < 0 and (portId == "london" or (portId == "istanbul"
+		and (assetName == "istanbul_trade_1" or assetName == "istanbul_trade_2" or assetName == "istanbul_trade_3")))
 end
 
 local profiles = {
