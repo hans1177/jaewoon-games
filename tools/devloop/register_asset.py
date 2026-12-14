@@ -394,7 +394,7 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
             else:
                 from dropbox_inbox import check_model_proof
                 with open(p, "rb") as source_file, open(meta_p, "rb") as proof_file:
-                    approved, reason = check_model_proof(kind, fn, source_file.read(), proof_file.read())
+                    approved, reason = check_model_proof(kind, fn, source_file.read(5_000_001), proof_file.read(256 * 1024 + 1))
                 if not approved or reason:
                     why = reason or "MODEL_PROJECT_ORIGINAL_PROOF_INVALID"
                 elif any(os.path.lexists(os.path.join(root, "assets", kind.lower(), fn + suffix)) for suffix in ("", ".license.json")):

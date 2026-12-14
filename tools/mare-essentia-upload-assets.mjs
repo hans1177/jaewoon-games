@@ -707,12 +707,25 @@ const animalMissing = await fs.readFile(ROOT + '/docs/discoveries/MISSING.md','u
 const animalRegistry = JSON.parse(await fs.readFile(JSON_OUT,'utf8')).assets;
 const approvedAnimalOriginals = new Map();
 const acquiredDiscoveryCards = new Set();
+const projectFarmSources = new Set();
 for (const dir of ['animals','inbox/Animals','inbox-hold/Animals']) {
   for (const file of await fs.readdir(path.join(ROOT,'assets',dir))) {
     if (!/^[a-z][a-z0-9_-]*\.glb\.license\.json$/.test(file)) continue;
     const name = file.slice(0,-'.glb.license.json'.length);
     const proof = JSON.parse(await fs.readFile(path.join(ROOT,'assets',dir,file),'utf8'));
     const row = animalRegistry['Animals/'+name];
+    if (proof.source==='owner-directed-original-production' && ['goat','camel','turkey'].includes(name)) {
+      const candidate = path.join(ROOT,'assets',dir,name+'.glb');
+      if (existsSync(candidate)) {
+        try {
+          execFileSync('python3',['-c',
+            'import sys,pathlib; sys.path.insert(0,"tools/devloop"); from dropbox_inbox import check_model_proof; p=pathlib.Path(sys.argv[1]); proof,reason=check_model_proof("Animals",p.name,p.read_bytes(),pathlib.Path(str(p)+".license.json").read_bytes(),transfer_only=True); sys.exit(reason or (0 if proof else 1))',
+            candidate],{stdio:'pipe',timeout:90000});
+          projectFarmSources.add(name);
+        } catch(error) { console.log('MARE_PROJECT_ANIMAL_SOURCE_INVALID',name); }
+      }
+      continue;
+    }
     const registeredSource = !!row?.assetId && row.sourceSha256===proof.sourceSha256
       && row.assetType==='Model' && row.license==='CC0-1.0' && !blockedHashes.has(proof.sourceSha256);
     if (registeredSource && typeof proof.discoveryCardId==='string'
@@ -853,7 +866,7 @@ if (process.argv.includes('--animal-source-preflight')) {
   // 이미 확보·검수된 원본을 다시 검색하지 않고 실제 미확보 목표만 순환한다.
   // 미검수 검색 후보의 시각·권리 승인은 자동 생성하지 않는다.
   const reviewedDiscoveryCards = new Set([...approvedAnimalOriginals.values()].map(item=>item.discoveryBird).filter(Boolean));
-  const missing = [...new Set([...(farmGoal?.missing||[]).filter(name=>!animalRegistry['Animals/'+name]?.assetId && !approvedAnimalOriginals.has(name)),
+  const missing = [...new Set([...(farmGoal?.missing||[]).filter(name=>!animalRegistry['Animals/'+name]?.assetId && !approvedAnimalOriginals.has(name) && !projectFarmSources.has(name)),
     ...[...animalMissing.matchAll(/^- ((?:am|pac|zoo)_([a-z0-9_]+)) /gm)]
       .filter(match=>!acquiredDiscoveryCards.has(match[1]) && !reviewedDiscoveryCards.has(match[1]))
       .map(match=>match[2])])];

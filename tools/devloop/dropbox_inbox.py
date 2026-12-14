@@ -400,6 +400,7 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
                     or proof.get("redistributionAllowed") is not True or proof.get("externalInputs") != []
                     or not proof.get("tool") or not proof.get("date") or proof.get("sourceSha256") != digest
                     or proof.get("sourceGitBlobSha1") != blob_sha(data) or proof.get("bytes") != len(data)
+                    or not 28 <= len(data) <= 5_000_000
                     or any("roblox-games/mare-essentia/assets/" + folder + "/" + fn in blocked_paths
                            for folder in ("animals", "inbox/Animals", "inbox-hold/Animals"))):
                 raise ValueError("MODEL_PROJECT_ORIGINAL_PROOF_INVALID")

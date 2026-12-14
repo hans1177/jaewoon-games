@@ -2074,9 +2074,35 @@ jobs:
             fi
             echo "COMMITTED $f"
           done
+          # 자체 제작 가축도 기존 원본 정리 목록을 사용한다. 번호와 사용권이 반영된 쌍만 정리한다.
+          animal_files=()
+          if [[ "${MARE_ASSET_OUTCOME}" == "success" ]]; then
+            for name in goat camel turkey; do
+              dest="$asset_root/animals/$name.glb"
+              src="$asset_root/inbox/Animals/$name.glb"
+              git ls-files --error-unmatch "$src" >/dev/null 2>&1 || continue
+              [[ -f "$dest" && -f "$dest.license.json" ]] || continue
+              jq -e '.source=="owner-directed-original-production"' "$dest.license.json" >/dev/null || continue
+              if python3 - "$dest" <<'PYFARM'
+          import hashlib,json,pathlib,sys
+          path=pathlib.Path(sys.argv[1])
+          proof=json.loads(path.with_suffix('.glb.license.json').read_text())
+          row=json.loads(pathlib.Path('roblox-games/mare-essentia/assets-registered.json').read_text())['assets'].get('Animals/'+path.stem,{})
+          sys.exit(0 if proof.get('sourceSha256')==hashlib.sha256(path.read_bytes()).hexdigest()==row.get('sourceSha256')
+                   and row.get('license')=='PROJECT_ORIGINAL_ART' and row.get('source')==str(path)
+                   and row.get('assetType')=='Model' and row.get('usePermissionGranted') is True
+                   and str(row.get('assetId','')).isdigit() and int(row['assetId'])>0 else 1)
+          PYFARM
+              then
+                animal_files+=("$dest" "$dest.license.json")
+              fi
+            done
+          fi
           # [등록 완료 정리] 원본·라이선스·등록 ID 반영 후에만 동일 inbox 파일을 제거한다.
-          for f in "${london_files[@]}" "${monster_files[@]}"; do
-            if [[ "$f" == */assets/monsters/* ]]; then
+          for f in "${london_files[@]}" "${monster_files[@]}" "${animal_files[@]}"; do
+            if [[ "$f" == */assets/animals/* ]]; then
+              src="roblox-games/mare-essentia/assets/inbox/Animals/${f##*/}"
+            elif [[ "$f" == */assets/monsters/* ]]; then
               src="roblox-games/mare-essentia/assets/inbox/Monsters/${f##*/}"
             elif [[ "$f" == */assets/terrain/veg_* ]]; then
               src="roblox-games/mare-essentia/assets/inbox/Terrain/${f##*/}"
