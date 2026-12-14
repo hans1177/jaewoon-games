@@ -269,6 +269,7 @@ for _, node in ipairs(E.MUNICIPAL_TECH) do
 		worldEconomyField = node.field, minFieldScore = node.level, minWorldCityStage = node.stage,
 		facility = node.facility, inputGood = node.resource, materialCost = node.materialCost, treasuryCost = node.cost,
 		storageGoods = storageGoods, stockLossReduction = node.stockLossReduction, operatingRetention = node.operatingRetention,
+		archivedTheatreInvites = node.archivedTheatreInvites,
 		needsAdopted = list(node.requires), requiresMunicipalDossier = true})
 end
 

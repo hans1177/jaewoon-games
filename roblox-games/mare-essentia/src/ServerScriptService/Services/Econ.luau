@@ -372,6 +372,15 @@ return function(D, S)
 		return true, "도시로 검증 자료를 전달 중이에요. 실제 도입은 시설·재고·연구·국고를 갖춘 뒤 도시가 판단해요."
 	end
 
+	-- Culture actions only read the shared, actually adopted facility, not client hints or queued reports.
+	function X.theaterArchiveOpen(state, portId)
+		local node = E and E.DOSSIER_TECH_BY_ID and E.DOSSIER_TECH_BY_ID.theater_cue_book
+		if not node or not node.archivedTheatreInvites or node.portId ~= portId then return false end
+		local w = ensure(state)
+		local town = w and w.towns[portId]
+		return town ~= nil and town.civTech[node.id] == true and (town.bld[node.facility] or 0) >= 1
+	end
+
 	function X.town(state, portId)
 		local w = ensure(state)
 		if not w then return nil end
