@@ -477,6 +477,29 @@
       "successes": 0,
       "failures": 0,
       "at": 1797260738673
+    },
+    "error:card-console-errors:카드 화면 점검 중 콘솔 오류 n건#25d79f35ab": {
+      "sig": "error:card-console-errors:카드 화면 점검 중 콘솔 오류 n건",
+      "kind": "error",
+      "game": "mare-essentia",
+      "edits": [
+        {
+          "file": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/BoardingCards.luau",
+          "search": "function B.enableVisualCues(m)",
+          "replace": "function B.enableVisualCues(m) if not m then return end"
+        },
+        {
+          "file": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/BoardingCards.luau",
+          "search": "function B.takeVisualCues(m)",
+          "replace": "function B.takeVisualCues(m) if not m then return nil end"
+        }
+      ],
+      "summary": "nil인 카드 객체가 시각 효과 큐에 접근해 오류가 발생하던 문제를 방지합니다",
+      "provider": "groq:openai/gpt-oss-120b",
+      "state": "candidate",
+      "successes": 0,
+      "failures": 0,
+      "at": 1797264929513
     }
   }
 }
