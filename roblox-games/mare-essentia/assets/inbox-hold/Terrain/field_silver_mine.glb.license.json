@@ -1,0 +1,58 @@
+{
+  "author": "Mare Essentia project / Kenney CC0 derivatives",
+  "source": "https://kenney.nl/assets/nature-kit",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "derived": true,
+  "targetAssetKey": "Terrain/field_silver_mine",
+  "sourceBrief": "docs/battle_backdrops/field/nagasaki.md",
+  "sourceRevision": "4dda81489e99ef098a4cfcbbb3d91da94cd076a0",
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/cliff-rock.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "gitBlobSha1": "8f459cb36a34408717b0f94d2decd0c19769cc8d",
+      "sha256": "64b555b394b4312938ccd389862d5c01beb3fc417100aa41bb1e5e96a9889de0",
+      "assetId": "131464791527120"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/cliff-cave-rock.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "gitBlobSha1": "035d670d6c290a52d3972f036c4cf559729e6879",
+      "sha256": "2d83296b0166ad0e980152ad4f45b4e45349e932a6b6c2adbe7eb606a6472d8d",
+      "assetId": "91918168910215"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/ground-pathstraight.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "gitBlobSha1": "1c36a69223256e06d23f10a3790aa457cd1ce6f5",
+      "sha256": "86a1e88aaa028ccdfb98b6653c282c6aadb0fbccf9c4de00a834516b9bf79d37",
+      "assetId": "113383490461369"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/tree-pinedefaulta.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "gitBlobSha1": "f1217a9ee5b1d8f2027d39fe6bd151d20be5ab84",
+      "sha256": "60d8f352fa3659ed275e06cbddfecf8f92c8effe2977c2f2d7b29b6c9b582e46",
+      "assetId": "96327304419293"
+    }
+  ],
+  "modification": "Existing CC0 mesh topology reused with positions quantized to 0.0001 original units, material recolor and rock face, cave entrance, path and pine composition. Normals regenerated; no source texture maps present. Scenic backdrop only, not a historical reconstruction or collision surface.",
+  "sourceSha256": "a7b4ef6d2fe7cbcacca3c18d7b935e0217858aa606612fc834a8014c98420a55",
+  "sourceGitBlobSha1": "912858b3a486d1caddeb5d2e6a63fc5a3a253791",
+  "bytes": 45640,
+  "triangles": 2084,
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "myboxIntakeVerified": false,
+  "validation": "Trimesh GLB re-import, finite bounds and face indices; Blender and Roblox not run."
+}
