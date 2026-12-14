@@ -1,5 +1,5 @@
 {
-  "version": 618,
+  "version": 619,
   "status": "OWNER_DIRECT_LOCKED",
   "policySource": "company-learning/platform-release-roadmap.json",
   "recordedAt": "2026-10-26",
@@ -23329,6 +23329,37 @@
         ],
         "otherMusicAndAssetsRemainCc0Only": true,
         "outsideScopeRule5Unchanged": true
+      },
+      "ownerMareOriginalProductionException": {
+        "authority": "OWNER_DIRECTIVE_2026-12-14",
+        "enabled": true,
+        "scope": {
+          "gameId": "mare-essentia",
+          "platform": "ROBLOX",
+          "assetFamilies": "ALL_GAME_PRODUCTION_ASSET_FAMILIES"
+        },
+        "reason": "OWNER_AUTHORIZED_ALL_MARE_GAME_PRODUCTION_ORIGINALS_FOR_CREATION_REGISTRATION_AND_USE",
+        "overridesRule5Cc0OnlyForVerifiedProjectOriginals": true,
+        "license": "PROJECT_ORIGINAL_ART",
+        "individualOwnerApprovalRequired": false,
+        "productionAssetsOnly": true,
+        "practiceArtifactPromotionForbidden": true,
+        "freeOnly": true,
+        "requiredEvidence": [
+          "ACTUAL_PROJECT_ORIGINAL_BYTES_AND_AUTHORING_PROVENANCE",
+          "PROJECT_RIGHTS_AND_EXTERNAL_INPUT_LICENSES",
+          "EXACT_SOURCE_SHA256_AND_GIT_BLOB",
+          "EXISTING_FORMAT_GEOMETRY_CONTENT_SAFETY_AND_DUPLICATE_CHECKS",
+          "EXISTING_GAME_SPECIFIC_VISUAL_AND_MOBILE_QUALITY_REQUIREMENTS",
+          "ACTUAL_ROBLOX_ASSET_ID_AND_UNIVERSE_PERMISSION_BEFORE_USE"
+        ],
+        "registrationAndRuntimeVerificationSeparate": true,
+        "placeholderPrimitiveSubstitutionForbidden": true,
+        "blockedAndPreviouslySanctionedAssetsRemainExcluded": true,
+        "existingPipelineOnly": true,
+        "existingSecurityAndPromotionGatesPreserved": true,
+        "outsideScopeRule5Unchanged": true,
+        "implementationStatus": "POLICY_AUTHORIZED_EXISTING_REGISTRAR_CATEGORY_SUPPORT_MUST_BE_VERIFIED_AND_UPDATED"
       },
       "ownerRobloxOfficialSourceException": {
         "authority": "OWNER_DIRECTIVE_2026-12-14",

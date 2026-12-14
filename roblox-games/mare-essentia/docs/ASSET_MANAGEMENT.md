@@ -23,7 +23,8 @@
 ## 2. 등록 경로 (하나뿐)
 1. 파일을 `assets/inbox/<종류>/` 에 넣는다. 종류 예: `CardArt`, `Menu`, `Portraits`, `Town`.
 2. 같은 이름 + `.license.json` 을 붙인다: `license`, `author`, `source`(URL 또는 `PROJECT_ORIGINAL_ART`), 원본 가공이면 `derived:true`, `originalFiles`, `modification`.
-   - 주민 외형 자체 제작 3D 예외는 `People/outfit_*.glb`, `People/hair_*.glb`, `People/acc_*.glb`에 한정한다(`RULES.md` 2026-11-30 오너 지시). `PROJECT_ORIGINAL_ART`와 `owner-directed-original-resident-appearance` 출처·실제 검수 증빙을 기록하고, 다른 3D나 미검수 주민 외형은 예외로 등록하지 않는다.
+   - **2026-12-14 오너 지시 — 마레 자체 제작물 전체 허용:** 마레 에센시아의 모든 게임용 제작 자산(동물·캐릭터·몬스터·건축·지형·배·무기·소품·재질·모션·원화·UI·음향 등)은 실제 프로젝트 자체 원본이면 제작·기존 무료 등록·게임 사용 대상이다. 개별 오너 재승인은 요구하지 않는다. 중앙 `ownerCanonicalRules.rule5.ownerMareOriginalProductionException` 범위에 한하며, 연습용·기본 도형 대용품·차단 자산은 제외한다. 실제 파일·제작 출처·권리·해시·기존 시각/형상/모바일/안전 검사와 Roblox 번호·Universe 사용권은 유지한다. 등록 허용은 실제 등록 또는 게임 적용 성공을 뜻하지 않는다.
+   - 주민 외형 자체 제작 3D의 기존 전용 검수 규격은 `People/outfit_*.glb`, `People/hair_*.glb`, `People/acc_*.glb`에 한정한다(`RULES.md` 2026-11-30 오너 지시). `PROJECT_ORIGINAL_ART`와 `owner-directed-original-resident-appearance` 출처·실제 검수 증빙을 기록하고, 다른 3D는 위 전체 허용 예외 및 종류별 기존 검수 규격을 따르며 미검수 주민 외형을 승인 처리하지 않는다.
    - 외부 공개 AI 생성 3D 원본은 모든 기존 부족 슬롯에서 허용한다(2026-12-07 오너 지시). 원저자·공식 원본 URL·무료 CC0·상업 이용·재배포 권리·생성 방식·원본 해시를 검증하고 `aiGenerated:true`로 기록한다. 기존 형상·고증·시각·보안·중복·등록 검사를 그대로 적용한다.
 3. `python3 tools/devloop/register_asset.py roblox-games/mare-essentia --dry-run` 으로 먼저 시험한다. 거부가 0건이어야 한다.
 4. 실제 등록 → `owner-mare-essentia-assets` 워크플로로 Roblox 업로드 → `AssetIds.luau` 에 ID가 들어온다.
@@ -205,7 +206,7 @@ gh workflow run devloop-studio.yml --repo "$repo" --ref main \
 - 기존 `assets_wanted.py`의 원본 확보 책임과 `owner-mare-essentia-assets.yml` 5분 정기 실행을 직접 보완한다. 기존 공용 라이브러리·저장소·보류 원본을 우선 찾고, 정확한 역할의 완성 원본이 없으면 지시서에 명시된 건물 부품·자연 요소·장비·재질·리그·모션 단위로 찾는다. 무료 공식 목록을 공급처별로 순환하며 기존 회당 신규 실물 다운로드 시도 3건 총상한을 지킨다.
 - 후보 0건/검색 오류/다운로드 오류/중복/권리 불명/검수 대기를 구분한다. 실패 공급처에만 제한된 재시도와 백오프를 적용하고 다른 허용 공급처를 진행한다. HTTP 429의 Retry-After를 지키고 유료 전환·키 구매·로그인 우회 금지. 무료 검수 한도 소진 시 기존 로컬 형상·재질 검사를 계속하고 시각 승인만 대기한다.
 - 다운로드 전 역할·시대·종·공식 출처·무료 CC0·제작 방식·Roblox 사용권 검증, HTTPS 허용 호스트/리디렉션·크기·압축 경로 검사. 원본 바이트·제작자·파일 URL·라이선스 스냅샷·SHA-256·크기·팩 버전/멤버·대상 슬롯을 기존 원장과 `assets/inbox-hold/<종류>/`의 모델-증빙 쌍에 보존한다. 이미 확보한 URL/해시를 다시 받지 않는다. 원본 파일은 덮어쓰지 않는다.
-- 외부 원본을 못 찾으면 승인된 실제 CC0 실물의 부품·재질을 기존 제작기로 가공한다. 자체 생성 예외는 `RULES.md`에 명시된 주민 외형·승인된 원화·개별 오너 승인 자산 범위만 유지한다. 그 외 3D 무원본 임의 생성·기본 도형 대체 금지. 맞는 원본이 없으면 정확한 부족 상태로 유지한다.
+- 외부 원본을 못 찾으면 승인된 실제 CC0 실물의 부품·재질을 기존 제작기로 가공한다. 마레 자체 생성은 `RULES.md`의 2026-12-14 전체 허용 범위를 따른다. 기본 도형 대체와 권리·품질 미확인 등록은 금지한다. 맞는 원본이 없으면 정확한 부족 상태로 유지한다.
 - 가공 후 원본과 결과 해시·가공 이력, 풀컬러 재질·UV·리그·모션·모바일 예산·내용/역사 적합성 검수. 실제 승인 파일만 기존 Dropbox 종류별 인입 또는 기존 검수 보류→등록 경로에 전달하고 `register_asset.py` → Roblox 실제 등록 ID와 Universe 권한 → `AssetIds.luau` → 기존 장면 연결 → Studio 실제 촬영/전후 비교를 검증한다. 기존 저장·전투·보상·등록 키·정상 연결은 변경하지 않는다.
 - 기존 장부/실행 로그에서 검색 시도, 공급처별 후보 수, 신규 확보 수, 실패 단계, 중복 제외, 보류·등록·게임 적용·실촬영 수를 확인할 수 있게 한다. 신규 파일 바이트와 증빙이 실제로 존재할 때만 원본 확보로 집계한다. 검사 통과 및 실제 main 병합·Studio 검증 전에는 완료라고 기록하지 않는다.
 
