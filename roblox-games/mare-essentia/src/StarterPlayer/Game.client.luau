@@ -1454,6 +1454,44 @@ local function mkButton(parent, text, color, size, onClick, enabled, selectedOpt
 	return b
 end
 
+-- 안쪽 탭도 승인된 2D 황동 크기와 인쇄 문구만 쓴다. 아이콘이 없으면 텍스트 영역을 그대로 둔다.
+function H.styleInnerTab(button, label, iconKey, selected)
+	button:SetAttribute("SelectedSection", selected)
+	local caption = button:FindFirstChild("PrintedCaption")
+	if not caption then
+		button.TextTransparency = 1
+		caption = mkLabel(button, label, 15, INK, true)
+		caption.Name = "PrintedCaption"
+	end
+	caption.Text = label
+	caption.AutomaticSize = Enum.AutomaticSize.None
+	caption.TextColor3 = if selected then INK else Color3.fromRGB(255, 241, 210)
+	caption.TextWrapped = true
+	caption.TextTruncate = Enum.TextTruncate.None
+	caption.TextXAlignment = Enum.TextXAlignment.Center
+	caption.TextYAlignment = Enum.TextYAlignment.Center
+	caption.TextScaled = true
+	local limit = caption:FindFirstChildOfClass("UITextSizeConstraint") or Instance.new("UITextSizeConstraint")
+	limit.MinTextSize, limit.MaxTextSize = 12, 17
+	limit.Parent = caption
+	for _, id in { "PressedEdge", "BookRibbon", "BrassRivet" } do
+		local child = button:FindFirstChild(id)
+		if child and child:IsA("GuiObject") then child.Visible = false end
+	end
+	local inset = 5
+	if iconKey and H.hasIconArt(iconKey) then
+		local icon = modelIcon(button, "FacilityArt", iconKey, nil, 22, label)
+		icon.Name = "InnerTabIcon"
+		icon.Position = UDim2.new(0, 6, 0.5, -11)
+		icon.ZIndex = button.ZIndex + 2
+		icon.Active = false
+		inset = 31
+	end
+	caption.Position = UDim2.fromOffset(inset, 2)
+	caption.Size = UDim2.new(1, -inset - 5, 1, -4)
+	caption.ZIndex = button.ZIndex + 2
+end
+
 -- 제목, 부제, 오른쪽 버튼들로 이루어진 한 줄
 local function mkRow(parent, title, subtitle, buttons, height)
 	local row = Instance.new("Frame")
@@ -11842,8 +11880,8 @@ function RENDERERS.market()
 		bar.Name = "MarketSectionIndex"
 		bar.BackgroundTransparency = 1
 		bar.Size = UDim2.new(1, -6, 0, 116)
-		local sections = {{ "board", "상품" }, { "post", "내 판매" }, { "news", "시세 소식" }, { "mail", "우편" }}
-		if hasGuild then table.insert(sections, { "guild", "길드 계약" }) end
+		local sections = {{ "board", "상품", "trade" }, { "post", "내 판매", "cargo" }, { "news", "시세 소식", "coin" }, { "mail", "우편", "diplomacy" }}
+		if hasGuild then table.insert(sections, { "guild", "길드 계약", "recruit" }) end
 		local grid = Instance.new("UIGridLayout")
 		grid.CellPadding = UDim2.fromOffset(4, 4)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
@@ -11854,8 +11892,7 @@ function RENDERERS.market()
 				H.marketPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, page == spec[1])
 			button.LayoutOrder = n
-			button.TextSize = 17
-			button:SetAttribute("SelectedSection", page == spec[1])
+			H.styleInnerTab(button, spec[2], spec[3], page == spec[1])
 		end
 		local lastColumns, lastWidth
 		local function fitMarketIndex()
@@ -12260,14 +12297,12 @@ function RENDERERS.route()
 		grid.CellPadding = UDim2.fromOffset(4, 4)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = bar
-		for i, spec in {{ "목적지", "routes" }, { "해도", "chart" }, { "항해 기록", "journal" }} do
+		for i, spec in {{ "목적지", "routes", "route" }, { "해도", "chart", "chart" }, { "항해 기록", "journal", "journal" }} do
 			local button = mkButton(bar, spec[1], if page == spec[2] then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
 				if spec[2] == "routes" then openTab("route") elseif spec[2] == "chart" then H.openFullSailingChart() else openTab("map", spec[2]) end
 			end, true, page == spec[2])
 			button.LayoutOrder = i
-			button.TextSize = 16
-			button.TextWrapped = true
-			button:SetAttribute("SelectedSection", page == spec[2])
+			H.styleInnerTab(button, spec[1], spec[3], page == spec[2])
 		end
 		local lastColumns
 		local function fitRouteSections()
@@ -24065,11 +24100,10 @@ function RENDERERS.tech()
 	filters.LayoutOrder = 1
 	filters.Parent = list
 	local filterButtons = {}
-	for i, spec in { { "가능 " .. affordable, "ready" }, { "준비 " .. (blocked + shortFunds), "needs" }, { "완료 " .. completed, "done" }, { "전체 " .. #view.tech, "all" } } do
+	for i, spec in { { "가능 " .. affordable, "ready", "tech" }, { "준비 " .. (blocked + shortFunds), "needs", "lock" }, { "완료 " .. completed, "done", "fame" }, { "전체 " .. #view.tech, "all", "codex" } } do
 		local button = mkButton(filters, spec[1], if H.techFilter == spec[2] then COLORS.gold else COLORS.paper,
 			UDim2.new(0.5, -4, 0, 48), function() if H.techFilter == spec[2] then return end; H.techFilter = spec[2]; H.techListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true, H.techFilter == spec[2])
-		button.TextSize = 16
-		button.TextWrapped = true
+		H.styleInnerTab(button, spec[1], spec[3], H.techFilter == spec[2])
 		filterButtons[i] = button
 	end
 	local lastColumns
@@ -25185,9 +25219,9 @@ function RENDERERS.battle()
 		bar.Size = UDim2.new(1, -6, 0, 52)
 		local buttons = {}
 		local sections = {
-			{ "sortie", "출격" },
-			{ "skills", string.format("기술 %d/%d", #equipped, lo.slots) },
-			{ "log", "전투 기록" },
+			{ "sortie", "출격", "battle" },
+			{ "skills", string.format("기술 %d/%d", #equipped, lo.slots), "tech" },
+			{ "log", "전투 기록", "journal" },
 		}
 		for n, spec in sections do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather,
@@ -25195,10 +25229,8 @@ function RENDERERS.battle()
 					if page == spec[1] then return end
 					H.battleMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 				end, true, page == spec[1])
-			button.TextSize = 16
-			button.TextWrapped = true
+			H.styleInnerTab(button, spec[2], spec[3], page == spec[1])
 			buttons[n] = button
-			button:SetAttribute("SelectedSection", page == spec[1])
 		end
 		local lastColumns
 		local function fitSectionIndex()
