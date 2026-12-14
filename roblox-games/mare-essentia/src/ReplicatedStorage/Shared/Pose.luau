@@ -3895,7 +3895,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		and not model:FindFirstChild("R15Asset_female_ranger_body_UpperTorso")
 	if (npcOutfit and (profession == "hunter" or profession == "forester" or profession == "royal_gardener") and garmentVisible == 0)
 		or lacksRangerUpper then
-		if OfficialAdvancedRig.tryWoodlandTop(model, peopleNow, Instance.new) then
+		if OfficialAdvancedRig.tryWoodlandTop(model, peopleNow, Instance.new, Enum.AccessoryType.Shirt) then
 			visibleCount += 1
 			garmentVisible += 1
 		end
