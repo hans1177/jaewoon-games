@@ -2,6 +2,7 @@
 -- Card acquisition reference. Quest definitions are built from authored routes; native battle cards only.
 -- Neither the catalogue nor the window grants anything.
 local A = {}
+local GuildStory = require(script.Parent.GuildStory)
 A.Challenges = {
 	{ region = "europe", port = "london", leader = "elizabeth", reward = "eu_10", name = "북해의 편대 장부",
 		relay = "copenhagen", good = "wool", site = "copenhagen_shore", hunt = "pirate", enemy = "북해 해적선", qty = 3 },
@@ -504,7 +505,7 @@ function A.isLocalCompanionOpening(q: any): boolean
 end
 
 function A.isLinkedQuest(q: any): boolean
-	return q~=nil and not q.cardAcquisitionPaused and (q.id=="q_lost_chart_house" or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or A.CompanionJoinByQuest[q.id]~=nil or A.isLocalCompanionOpening(q) or KNOWLEDGE_SINGLE[q.id]~=nil
+	return q~=nil and not q.cardAcquisitionPaused and (q.id=="q_lost_chart_house" or q.id==GuildStory.FieldQuest or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or A.CompanionJoinByQuest[q.id]~=nil or A.isLocalCompanionOpening(q) or KNOWLEDGE_SINGLE[q.id]~=nil
 		or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId]~=nil) or q.id=="q_first_discovery") == true
 end
 

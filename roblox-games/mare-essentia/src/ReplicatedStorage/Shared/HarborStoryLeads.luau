@@ -1,6 +1,8 @@
 --!strict
 -- Authored harbor leads are read-only. They point to existing field evidence and never accept or award a quest.
+local GuildStory = require(script.Parent.GuildStory)
 return {
+	GuildStory.Lead,
 	{facility="guild",port="nagasaki",quest="q_side_dejima_interpreter_1",journal="discovery:local_dejima_interpreter",category="history",site="nagasaki_dejima",card="site_dejima",
 		title="필사공의 인수표 · 거꾸로 찍힌 이름",
 		line="같은 구리 짐에 붙었다는 인수표 두 장인데 이름이 다릅니다. 지우기 전에 데지마에서 누가 어디서 기록했는지 먼저 확인해 주세요."},

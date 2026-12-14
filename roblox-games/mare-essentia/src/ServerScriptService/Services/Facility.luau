@@ -195,9 +195,17 @@ return function(D, S)
 		if not o then
 			return false, "잘못된 요청"
 		end
+		-- Only a fresh contract issued by this real guild can carry the story's receipt.
+		local guildStory = D.Quests.GuildStory
+		local story = guildStory and D.Quests.ById[guildStory.ContractQuest]
+		local linked
+		if story and story.portId == state.portId and S.Quest.progress(state, story) < story.amount then
+			linked = S.Quest.beginAction(state, story, "guild-contract")
+		end
 		state.contract = {
 			goodId = o.goodId, amount = o.amount, toPortId = o.toPortId, reward = o.reward, fame = o.fame,
 			deadline = state.day + F.GUILD.DEADLINE_DAYS,
+			storyQuestId = if linked then story.id else nil,
 		}
 		return true, string.format("계약 체결: %s %d개를 %s까지 (기한 %d일)", o.goodName, o.amount, o.toPortName, F.GUILD.DEADLINE_DAYS)
 	end
@@ -223,6 +231,15 @@ return function(D, S)
 		if intro then intro.delivered = 1 end
 		state.contract = nil
 		local msgs = { string.format("납품 완료! +%d코인, 명성 +%d", c.reward, c.fame) }
+		local guildStory = D.Quests.GuildStory
+		if guildStory and c.storyQuestId == guildStory.ContractQuest then
+			local q = D.Quests.ById[guildStory.ContractQuest]
+			local record = state.quests.active[guildStory.ContractQuest]
+			if q and record and not state.quests.done[q.id] and state.quests.done[q.storyAfter] then
+				record.delivered = q.amount -- actual cargo and contract settlement succeeded above
+				table.insert(msgs, "실제 납품 기록을 받았어요. 리스본 상인 길드에서 보고하세요.")
+			end
+		end
 		S.State.gainXp(state, "trade", math.floor(c.reward / 20), msgs)
 		S.Perk.gainSpec(state, "trade", math.floor(c.reward / 25), msgs)
 		return true, table.concat(msgs, "\n")
@@ -427,6 +444,7 @@ return function(D, S)
 		accrue = accrue,
 		loanLimit = loanLimit,
 		offers = offers,
+		hasHere = hasHere,
 		contractExpired = contractExpired,
 		titleBonus = titleBonus,
 		courtTitle = courtTitle,
