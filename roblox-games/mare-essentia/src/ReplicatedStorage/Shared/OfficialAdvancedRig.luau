@@ -1,7 +1,8 @@
 --!nonstrict
 -- One Roblox-authored R15+ body. Never treat a partially mapped rig as 52 joints.
 local Official = {}
-Official.modelName = "rig_r15_advanced"
+Official.modelName = "rig_r15_advanced" -- 인체형 참고 원본
+Official.blockModelName = "official_hip_to_be_square_hiptobesquare_211e9bb3"
 
 local EXTRA = { "Spine", "Chest", "HeadBase", "LeftClavicle", "RightClavicle", "LeftToeBase", "RightToeBase" }
 local DIGITS = { "Thumb", "Index", "Middle", "Ring", "Pinky" }
@@ -49,11 +50,11 @@ function Official.isComplete(model)
 	return hands[model:FindFirstChild("LeftHand")] == true and hands[model:FindFirstChild("RightHand")] == true
 end
 
-function Official.installStarter(source, starterPlayer, identity)
-	if not Official.isComplete(source) then return "INCOMPLETE_ORIGINAL" end
-	if starterPlayer:FindFirstChild("StarterCharacter") then return "EXISTING_STARTER_PRESERVED" end
+-- 실제 52관절 원본에서 공용 신체만 복제한다. 복장과 장식은 기존 착용 슬롯에서 선택한다.
+function Official.cloneBody(source, identity)
+	if not Official.isComplete(source) then return nil, "INCOMPLETE_ORIGINAL" end
 	local template = source:Clone()
-	if not template then return "CLONE_FAILED" end
+	if not template then return nil, "CLONE_FAILED" end
 	for _, item in template:GetDescendants() do
 		if item:IsA("LuaSourceContainer") or item:IsA("Tool") or item:IsA("Accessory") then
 			item:Destroy()
@@ -66,13 +67,21 @@ function Official.installStarter(source, starterPlayer, identity)
 			item.Transform = identity
 		end
 	end
-	if not Official.isComplete(template) then template:Destroy(); return "CLONE_INCOMPLETE" end
-	template.Name = "StarterCharacter"
+	if not Official.isComplete(template) then template:Destroy(); return nil, "CLONE_INCOMPLETE" end
 	template.PrimaryPart = template:FindFirstChild("HumanoidRootPart")
 	template:SetAttribute("MareOfficialRigJoints", 52)
-	-- Only future normal spawns. Do not reset players or overwrite authored StarterCharacters.
+	template:SetAttribute("MareOfficialRigSource", source.Name)
+	return template, "READY_52"
+end
+
+function Official.installStarter(source, starterPlayer, identity)
+	if starterPlayer:FindFirstChild("StarterCharacter") then return "EXISTING_STARTER_PRESERVED" end
+	local template, status = Official.cloneBody(source, identity)
+	if not template then return status end
+	template.Name = "StarterCharacter"
+	-- 기존 접속자는 강제 재소환하지 않는다. 이후 정상 생성부터 공용 신체를 사용한다.
 	template.Parent = starterPlayer
-	return "READY_52"
+	return status
 end
 
 -- Official woodland shirt is a scoped fallback, never an override for regional or job clothes.
