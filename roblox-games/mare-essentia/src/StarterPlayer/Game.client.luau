@@ -6078,6 +6078,7 @@ local function call(action, payload, harborFieldSite)
 			enemyName = lb.enemy,
 			enemyShipId = lb.enemyShipId,
 			enemyKind = lb.enemyKind,
+			objectiveIntroName = NavalBattle.objectiveIntroName(action, payload, result),
 			escort = lb.escort and table.clone(lb.escort),
 			log = lb.log,
 			winner = lb.winner,
