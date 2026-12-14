@@ -126,7 +126,8 @@ def review_backdrop(data, state):
     for ref in list(results):
         if ref not in active:
             del results[ref]
-            shutil.rmtree(Path(state) / "previews" / ref.rsplit("/", 1)[-1], ignore_errors=True)
+            if branch_rule.fullmatch(ref):
+                shutil.rmtree(Path(state) / "previews" / ref.rsplit("/", 1)[-1], ignore_errors=True)
     pending = [(sha, ref) for sha, ref in refs
                if results.get(ref, {}).get("revision") != sha
                or results.get(ref, {}).get("state") != "RENDERED"]
@@ -138,13 +139,16 @@ def review_backdrop(data, state):
     entry = old if old.get("revision") == sha else {"revision": sha, "models": {}}
     results[ref] = entry
     entry.update(at=int(time.time()), state="RETRY_REQUIRED")
+    entry.pop("failure", None)
     try:
         git("fetch", "--no-tags", "--depth=2", "origin", ref)
         if git("rev-parse", "FETCH_HEAD").decode().strip() != sha:
             raise ValueError("BRANCH_MOVED")
-        paths = sorted(set(p for p in git("diff-tree", "--no-commit-id", "-r", "--name-only",
-                                        "--diff-filter=AM", sha, "--", prefix).decode().splitlines()
-                           if allowed.fullmatch(p)))
+        changed = git("diff-tree", "--no-commit-id", "-r", "--name-only",
+                      "--diff-filter=AM", sha, "--", prefix).decode().splitlines()
+        previous = old.get("models", {})
+        paths = sorted({p for p in changed + list(previous) if allowed.fullmatch(p)
+                        and git("ls-tree", sha, "--", p).startswith(b"100644 blob ")})
         if not paths:
             entry["state"] = "RENDERED"
             entry["note"] = "NO_CHANGED_BACKDROP"
@@ -206,20 +210,27 @@ def review_backdrop(data, state):
                 with Image.open(png) as im:
                     im.load()
                     score, issues, sharp = score_image("backdrop", im)
-                    images.append(dict(frame, score=round(score, 1), issues=issues, sharpness=round(sharp, 1)))
+                    contrast = ImageStat.Stat(im.convert("L")).stddev[0]
+                    if contrast < 3:
+                        issues.append("거의 단색인 촬영 화면")
+                    images.append(dict(frame, score=round(score, 1), issues=issues,
+                                       sharpness=round(sharp, 1), contrast=round(contrast, 1)))
             out = Path(state) / "previews" / ref.rsplit("/", 1)[-1] / fn[:-4]
             out.mkdir(parents=True, exist_ok=True)
             for frame in images:
                 shutil.copyfile(frames / frame["name"], out / frame["name"])
             item.update(state="RENDERED", sourceSha256=digest, sourceProofSha256=hashlib.sha256(proof).hexdigest(),
                         triangles=measured.get("triangles"), frames=images,
+                        numericObservation=("ANOMALY_REVIEW_REQUIRED" if any(f["issues"] for f in images)
+                                            else "NO_NUMERIC_ANOMALY"),
                         semanticReview="UNVERIFIED", nativeRuntimeVerified=False,
                         visualQualityApproved=False, registrationApproved=False)
             print("MARE_BACKDROP_PREVIEW_RENDERED", fn, digest)
         if all(entry["models"].get(p, {}).get("state") == "RENDERED" for p in paths):
             entry["state"] = "RENDERED"
     except (OSError, ValueError, KeyError, TypeError, struct.error, subprocess.SubprocessError) as exc:
-        entry["failure"] = type(exc).__name__
+        entry["failure"] = (str(exc) if isinstance(exc, ValueError)
+                            and re.fullmatch(r"[A-Z_]+", str(exc)) else type(exc).__name__)
         print("MARE_BACKDROP_PREVIEW_RETRY", ref, type(exc).__name__)
 
 
