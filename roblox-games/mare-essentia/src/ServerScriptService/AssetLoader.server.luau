@@ -732,6 +732,17 @@ for _ = 1, 12 do
 						end
 					end
 					model.Name = item.name
+					if item.kind == "People" then
+						-- 동일 등록번호의 실제 원본에 부착점·케이지가 있을 때만 공용 착용 구조로 정규화한다.
+						-- 기존 Model 선반 이름은 유지해 주민/선장/몬스터가 같은 원본을 참조한다.
+						local convertedOk, converted = pcall(OfficialAdvancedRig.convertWearable, model, item.name, nil, nil, Instance.new, Enum.AccessoryType)
+						if convertedOk and converted then
+							model.PrimaryPart = nil
+							for _, child in model:GetChildren() do child:Destroy() end
+							converted.Parent = model
+							model:SetAttribute("MareWearableConversion", converted:GetAttribute("MareWearableConversion"))
+						end
+					end
 					if item.kind == "People" and item.name == OfficialAdvancedRig.modelName then
 						-- The official sample is an asset-library reference, not Mare's player appearance.
 						-- Never install it as StarterCharacter; retain the existing spawn and outfit pipeline.
