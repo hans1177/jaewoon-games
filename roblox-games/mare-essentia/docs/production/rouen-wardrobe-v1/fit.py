@@ -171,12 +171,76 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
   'remaining':'Manual enclosure and deformation fitting against the exact game body; native import and wear verification.'
  },indent=2)+'\n',encoding='utf-8')
 
+# Private rest-frame measurement for the existing fitting workflow.
+# Official references and their measurements never enter the public checkout.
+def measure_reference(argv):
+ import argparse,hashlib,json,re
+ parser=argparse.ArgumentParser()
+ parser.add_argument('--measure-reference',action='store_true',required=True)
+ parser.add_argument('--body-reference',type=Path,required=True)
+ parser.add_argument('--body-sha256',required=True)
+ parser.add_argument('--cage-template',type=Path,required=True)
+ parser.add_argument('--template-sha256',required=True)
+ parser.add_argument('--private-output',type=Path,required=True)
+ args=parser.parse_args(argv)
+ root=next((p for p in D.parents if (p/'.git').exists()),None)
+ out=args.private_output.resolve()
+ if root is None or out==root or root in out.parents:raise ValueError('Private output outside checkout required')
+ for file,digest in ((args.body_reference,args.body_sha256),(args.cage_template,args.template_sha256)):
+  file=file.resolve()
+  if root in file.parents or file.suffix.lower()!='.fbx' or not re.fullmatch(r'[0-9a-f]{64}',digest) or file_hash(file)!=digest:
+   raise ValueError('Private official FBX identity mismatch')
+ manifest=json.loads((D/'fit-manifest.json').read_text(encoding='utf-8'))
+ sources=[]
+ for row in manifest['rows']:
+  src=(D/row['file']).resolve()
+  if src.parent!=(D/'skinned').resolve() or file_hash(src)!=row['sha256']:raise ValueError('Garment source mismatch')
+  sources.append(src)
+ for row in manifest['residentOriginalFitCandidates']:
+  src=(D/row['path']).resolve()
+  if src.parent!=(D/'skinned').resolve():raise ValueError('Garment source path mismatch')
+  raw=src.read_bytes()
+  if hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\x00'+raw).hexdigest()!=row['blob']:raise ValueError('Resident garment source mismatch')
+  sources.append(src)
+ if len(sources)!=19 or len(set(sources))!=19:raise ValueError('Expected exact existing 19 sources')
+ def scene(file):
+  bpy.ops.wm.read_factory_settings(use_empty=True)
+  if file.suffix.lower()=='.fbx':bpy.ops.import_scene.fbx(filepath=str(file),use_anim=False)
+  else:bpy.ops.import_scene.gltf(filepath=str(file))
+  bpy.context.view_layer.update()
+  meshes=[]; bones=[]
+  for obj in bpy.context.scene.objects:
+   if obj.type=='MESH' and len(obj.data.vertices):
+    pts=[obj.matrix_world@v.co for v in obj.data.vertices]
+    meshes.append({'name':obj.name,'vertices':len(pts),'faces':len(obj.data.polygons),
+      'uvLayers':len(obj.data.uv_layers),'min':[min(v[i] for v in pts) for i in range(3)],
+      'max':[max(v[i] for v in pts) for i in range(3)]})
+   elif obj.type=='ARMATURE':
+    for bone in obj.data.bones:
+     bones.append({'name':bone.name,'head':list(obj.matrix_world@bone.head_local),
+       'tail':list(obj.matrix_world@bone.tail_local)})
+  if not meshes:raise ValueError('No mesh in '+file.name)
+  return {'name':file.name,'sha256':file_hash(file),'meshes':meshes,'bones':bones}
+ body=scene(args.body_reference.resolve());template=scene(args.cage_template.resolve())
+ if len([m for m in template['meshes'] if m['name'].lower().endswith('_innercage') and m['uvLayers']])!=1:
+  raise ValueError('Expected exact inner cage with UVs')
+ garments=[scene(src) for src in sources]
+ out.mkdir(parents=True,exist_ok=True)
+ target=out/'rest-measurements.json'
+ with target.open('x',encoding='utf-8') as stream:
+  json.dump({'stage':'REST_MEASUREMENTS_ONLY','body':body,'template':template,'garments':garments,
+    'alignmentVerified':False,'nativeWearVerified':False,'registrationApproved':False},
+    stream,ensure_ascii=True,indent=2,allow_nan=False)
+ print('MARE_WARDROBE_REST_MEASURED='+str(len(garments)))
+
 def main():
  import argparse,sys,json,re
  from mathutils import Matrix
  if '--' not in sys.argv:
   for src in sorted((D/'national').glob('*.glb')):run(src)
   return
+ if '--measure-reference' in sys.argv[sys.argv.index('--')+1:]:
+  measure_reference(sys.argv[sys.argv.index('--')+1:]);return
  parser=argparse.ArgumentParser()
  parser.add_argument('--cage-template',type=Path,required=True)
  parser.add_argument('--template-sha256',required=True)
