@@ -175,29 +175,15 @@ jobs:
           def git(*args):
               return subprocess.check_output(['git', *args], stderr=subprocess.DEVNULL).decode()
           def normalize(source):
-              # 검사 실행 조건 두 줄만 비교에서 제외한다. 명령·환경·선박 작업·검수 조건의 변경은 모두 검수한다.
-              for name in ('Install Luau', 'Port quality table'):
+              # Luau 설치 조건만 비교에서 제외한다. 선박 작업과 검수 계약은 그대로 비교한다.
+              for name in ('Install Luau',):
                   marker = '      - name: ' + name + '\n'
                   if source.count(marker) != 1:
                       raise ValueError('ambiguous QA step')
                   left, right = source.split(marker)
-                  condition = re.match(r"        if: steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata|mybox_backup|asset_registration|card_original)'(?: && steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata|mybox_backup|asset_registration|card_original)')*\n", right)
+                  condition = re.match(r"        if: steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata|mybox_backup|card_original)'(?: && steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata|mybox_backup|card_original)')*\n", right)
                   if condition:
                       right = right[condition.end():]
-                  # 수동 점수표는 선박 생산과 관계없다. 이 정확한 줄 외 변경은 비교한다.
-                  manual_port = "        if: github.event_name == 'workflow_dispatch'\n"
-                  if name == "Port quality table" and right.startswith(manual_port):
-                      right = right[len(manual_port):]
-                  # The exact card-only port shortcut is a test-scope guard, not a ship task change.
-                  port_guard = (
-                      "        env:\n"
-                      '          QA_SCOPE: ${{ steps.qa_scope.outputs.mode }}\n'
-                      "        run: |\n"
-                      '          if [[ "$QA_SCOPE" == card_original ]]; then exit 0; fi\n'
-                      "          LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh quality | head -20\n"
-                  )
-                  if name == "Port quality table" and right.startswith(port_guard):
-                      right = "        run: LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh quality | head -20\n" + right[len(port_guard):]
                   if not right.startswith('        run: '):
                       raise ValueError('unexpected QA step structure')
                   source = left + marker + right
@@ -688,7 +674,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
       - name: Install Luau
-        if: steps.qa_scope.outputs.mode != 'art_docs' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration' && steps.qa_scope.outputs.mode != 'card_original'
+        if: steps.qa_scope.outputs.mode != 'art_docs' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'card_original'
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
           mkdir -p /tmp/luau && unzip -q /tmp/luau.zip -d /tmp/luau && chmod +x /tmp/luau/*
@@ -725,10 +711,6 @@ jobs:
           path: ${{ runner.temp }}/mare-logic-logs/
           retention-days: 1
           if-no-files-found: warn
-      # 개발·병합은 같은 로직 검사로 판단한다. 점수표는 수동 요청에서만 출력한다.
-      - name: Port quality table
-        if: github.event_name == 'workflow_dispatch'
-        run: LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh quality | head -20
       # 기존 제작 실물에서 사진 증빙만 생성. 등록·활성 게임 연결·시각 승인 금지.
       - name: Resolve exact refit review artifact
         id: review_source
