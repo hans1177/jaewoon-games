@@ -4866,7 +4866,10 @@ function FieldScene.start(opts)
 					end
 					if blocked then continue end
 					local model = placeModel(group, spec[1], spec[2], hit.Position, spec[3], false, nil, "near")
-					if model then model:SetAttribute("FieldZoneProp", true) end
+					if model then
+						model:SetAttribute("FieldZoneProp", true)
+						model:SetAttribute("FieldZonePropAsset", spec[1] .. "/" .. spec[2])
+					end
 				end
 				-- 일반 조사 실물도 활성 구역에만 배치하고 완료 시 같은 그룹에서 정리한다.
 				if not special and not extraction then
@@ -9697,57 +9700,42 @@ function FieldScene.start(opts)
 		if held then held:Destroy() end
 	end })
 
-	-- 폭발통: 들판 곳곳의 통(Naval/barrel). 공격이 닿으면 터져 주변 적에게 큰 피해를 준다(가까이 있으면 나도 다친다).
+	-- [지형 전투 소품] 실제 보급 구역에서 승인된 통 한 개만 쓴다.
 	local barrels: { any } = {}
-	do
-		local lib = ReplicatedStorage:FindFirstChild("MareAssets")
-		local grp = lib and lib:FindFirstChild("Naval")
-		local tpl = grp and grp:FindFirstChild("barrel")
-		if tpl and tpl:IsA("Model") then
-			for i = 1, 3 do
-				local m = tpl:Clone()
-				m.Name = "FieldBarrel"
-				for _, bp in m:GetDescendants() do
-					if bp:IsA("BasePart") then
-						bp.Anchored = true
-						bp.CanCollide = false
-						bp.CanQuery = false
-						bp.CanTouch = false
-					end
-				end
-				local _, ext = m:GetBoundingBox()
-				local longest = math.max(ext.X, ext.Y, ext.Z)
-				if longest > 0.05 then
-					pcall(function()
-						m:ScaleTo(4 / longest)
-					end)
-				end
-				-- [폭발통] 기존 3개 중 2개는 연쇄 범위에, 나머지는 반대 통로에 배치한다.
-				-- 중앙 시작 길을 비우고 실제 지반과 모델 바닥을 맞춘다.
-				local side = if i == 3 then 1 else -1
-				local p0 = ORIGIN + Vector3.new(side * half * 0.32, 0, half * 0.12 - (i - 1) * 8)
-				local hit = workspace:Raycast(p0 + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
-				if not hit or hit.Normal.Y < 0.7 then
-					m:Destroy()
-					continue
-				end
-				m.Parent = folder
-				m:PivotTo(CFrame.new(hit.Position))
-				local box, size = m:GetBoundingBox()
-				m:PivotTo(m:GetPivot() + Vector3.new(0, hit.Position.Y - (box.Position.Y - size.Y * 0.5), 0))
-				local center = m:GetBoundingBox()
-				m:SetAttribute("FieldExplosiveBarrel", true)
-				m:SetAttribute("FieldCombatObject", true)
-				m:SetAttribute("FieldObjectMaxHp", 4)
-				m:SetAttribute("FieldObjectHp", 4)
-				local hl = Instance.new("Highlight")
-				hl.FillColor = Color3.fromRGB(255, 90, 40)
-				hl.FillTransparency = 0.75
-				hl.OutlineColor = Color3.fromRGB(255, 160, 60)
-				hl.Parent = m
-				table.insert(barrels, { model = m, pos = center.Position, hp = 4 })
-			end
-		end
+	local gimmicks = require(script.Parent:WaitForChild("FieldTerrainGimmickScene")).new({
+		folder = folder, origin = ORIGIN, half = half, ground = ground, spawn = spawn, enemies = enemies,
+		seed = opts.seed or 7, mobile = visualMobile, wildlife = isWildlife, assets = AssetIds,
+		library = ReplicatedStorage:FindFirstChild("MareAssets"),
+		character = function() return player.Character end,
+		hasEffect = function(key) return fxPart:FindFirstChild(key .. "Cloud") ~= nil end,
+	})
+	function gimmicks.addBarrel(placement, step)
+		if placement.id ~= "combatBarrel" or not gimmicks.recheck(placement, step) then return end
+		local tpl = gimmicks.hasModel(placement.modelKey)
+		if not tpl then return end
+		local p = placement.path[1]
+		local at = Vector3.new(p.x, p.y, p.z)
+		local m = gimmicks.mesh(tpl)
+		m.Name = "FieldBarrel"
+		local _, ext = m:GetBoundingBox()
+		local longest = math.max(ext.X, ext.Y, ext.Z)
+		if longest <= 0.05 then m:Destroy(); return end
+		m:ScaleTo(m:GetScale() * 4 / longest)
+		m:PivotTo(CFrame.new(at))
+		local box, size = m:GetBoundingBox()
+		m:PivotTo(m:GetPivot() + Vector3.new(0, at.Y - box.Position.Y + size.Y * 0.5, 0))
+		local center = m:GetBoundingBox()
+		m:SetAttribute("FieldExplosiveBarrel", true)
+		m:SetAttribute("FieldCombatObject", true)
+		m:SetAttribute("FieldObjectMaxHp", 4)
+		m:SetAttribute("FieldObjectHp", 4)
+		local hl = Instance.new("Highlight")
+		hl.FillColor = Color3.fromRGB(255, 90, 40)
+		hl.FillTransparency = 0.75
+		hl.OutlineColor = Color3.fromRGB(255, 160, 60)
+		hl.Parent = m
+		m.Parent = folder
+		table.insert(barrels, { model = m, pos = center.Position, hp = 4, step = step })
 	end
 	-- 부서지는 사물: 상자·양동이·자루. 공격이 닿으면 부서지며 회복·기력·공격력 상승 중 하나가 나온다.
 	local crates: { any } = {}
@@ -9817,6 +9805,7 @@ function FieldScene.start(opts)
 	end
 
 	local function explodeBarrel(b, hrp: BasePart, hitActionSeq: number?, strikePower: number?)
+		if not gimmicks.inside(hrp.Position) or folder:GetAttribute("FieldRouteStep") ~= b.step then return false end
 		local idx = table.find(barrels, b)
 		if not idx then return false end
 		-- [위험 사물 연타] 견제 타격에는 금속 불꽃만 튀고, 내구도 소진 뒤에만 기존 폭발/주변 피해가 발생한다.
@@ -11183,237 +11172,268 @@ function FieldScene.start(opts)
 			burst(e.root.Position + Vector3.new(0, 3, 0), 0, false, "telegraph")
 		end
 	end)()
-	local function boulderEvent()
-		local _, hrp = char3()
-		if not hrp then
-			return
-		end
-		local lib = ReplicatedStorage:FindFirstChild("MareAssets")
-		local grp = lib and lib:FindFirstChild("Town")
-		local tpl = grp and grp:FindFirstChild("rock-large")
-		if not (tpl and tpl:IsA("Model")) then
-			return
-		end
-		local alongX = math.random() < 0.5
-		local lane = if alongX then math.clamp(hrp.Position.Z, ORIGIN.Z - half + 7, ORIGIN.Z + half - 7)
-			else math.clamp(hrp.Position.X, ORIGIN.X - half + 7, ORIGIN.X + half - 7)
-		local a = if alongX then Vector3.new(ORIGIN.X - half + 4, ORIGIN.Y, lane) else Vector3.new(lane, ORIGIN.Y, ORIGIN.Z - half + 4)
-		local dir = if alongX then Vector3.new(1, 0, 0) else Vector3.new(0, 0, 1)
-		local len = half * 2 - 8
-		-- [낙석 경로] 시작점에서 이어지는 실제 지면만 경고·이동에 사용한다.
-		local startGround = workspace:Raycast(a + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
-		if not startGround then return end
-		local lastGround = startGround.Position
-		local validLength = 0
-		for d = 4, len, 4 do
-			local at = a + dir * d
-			local hit = workspace:Raycast(at + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
-			if not hit or math.abs(hit.Position.Y - lastGround.Y) > 5 then break end
-			lastGround = hit.Position
-			validLength = d
-		end
-		len = validLength
-		if len < 8 then return end
-		-- [바위 경고] 실제 타격 거리 7스터드의 좌우 경계를 표시한다.
-		-- 네모난 네온판은 없애고 실제 바위 이동축과 동일한 방향을 사용한다.
-		local warn = Instance.new("Folder")
-		warn.Name = "FieldBoulderWarning"
-		warn.Parent = folder
+	function gimmicks.warningLane(path, axis, radius, name)
+		local warning = Instance.new("Folder")
+		warning.Name = name
+		warning.Parent = folder
 		for side = -1, 1, 2 do
-			local shift = Vector3.new(-dir.Z, 0, dir.X) * (7 * side)
-			local previousAttachment: Attachment? = nil
-			local segments = if visualMobile then 8 else 14
-			for i = 0, segments do
-				local at = a + shift + dir * (len * i / segments)
-				local hit = workspace:Raycast(at + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
-				if not hit then previousAttachment = nil; continue end
-				local marker = part(warn, Vector3.one * 0.1, CFrame.new(hit.Position + Vector3.new(0, 0.48, 0)), Color3.fromRGB(255, 70, 50))
+			local previous = nil
+			for i, p in path do
+				if i ~= 1 and i ~= #path and i % (if visualMobile then 3 else 2) ~= 0 then continue end
+				local floor = gimmicks.floor(p + axis * (side * radius))
+				if not floor then warning:Destroy(); return nil end
+				local marker = part(warning, Vector3.one * 0.1, CFrame.new(floor + Vector3.new(0, 0.48, 0)), Color3.fromRGB(255, 70, 50))
 				marker.Transparency, marker.CastShadow = 1, false
 				marker.CanCollide, marker.CanQuery, marker.CanTouch = false, false, false
 				local attach = Instance.new("Attachment")
 				attach.Parent = marker
-				if previousAttachment then
+				if previous then
 					local beam = Instance.new("Beam")
-					beam.Attachment0, beam.Attachment1 = previousAttachment, attach
+					beam.Attachment0, beam.Attachment1 = previous, attach
 					beam.Width0, beam.Width1 = 0.38, 0.38
 					beam.Color = ColorSequence.new(Color3.fromRGB(255, 70, 50))
 					beam.Transparency = NumberSequence.new(0.18)
 					beam.LightEmission = 0.8
 					beam.FaceCamera = true
-					beam.Parent = warn
+					beam.Parent = warning
 				end
-				previousAttachment = attach
+				previous = attach
 			end
 		end
-		say("⚠ 바위가 굴러와요! 경고선에서 비켜요")
+		return warning
+	end
+	local function boulderEvent(plan, step)
+		if not gimmicks.recheck(plan, step) then return false end
+		local _, hero = char3()
+		if not hero or not gimmicks.inside(hero.Position) then return false end
+		local path = {}
+		for _, p in plan.path do table.insert(path, Vector3.new(p.x, p.y, p.z)) end
+		local a, b = path[1], path[#path]
+		local track = (b - a) * Vector3.new(1, 0, 1)
+		local len, dir = track.Magnitude, track.Unit
+		local axis = Vector3.new(dir.Z, 0, -dir.X)
+		local log = plan.id == "rollingLog"
+		local warning = gimmicks.warningLane(path, axis, plan.radius, if log then "FieldLogWarning" else "FieldBoulderWarning")
+		if not warning then return false end
+		folder:SetAttribute("FieldEnvironmentAttack", plan.id)
+		say(if log then "⚠ 통나무가 굴러와요! 경고선에서 비켜요" else "⚠ 바위가 굴러와요! 경고선에서 비켜요")
 		sfx("sfx_event_danger", 0.55, 0.72)
-		burst(startGround.Position, 12, false, "rockDust")
+		burst(a, 12, false, "rockDust")
 		task.delay(2, function()
-			warn:Destroy()
-			if finished then
-				return
-			end
-			local m = tpl:Clone()
-			m.Name = "FieldBoulder"
-			for _, bp in m:GetDescendants() do
-				if bp:IsA("BasePart") then
-					bp.Anchored, bp.CanCollide, bp.CanQuery, bp.CanTouch = true, false, false, false
-				end
-			end
+			warning:Destroy()
+			local _, current = char3()
+			if finished or not current or not gimmicks.inside(current.Position) or not gimmicks.recheck(plan, step) then return end
+			local tpl = gimmicks.hasModel(plan.modelKey)
+			if not tpl then return end
+			local m = gimmicks.mesh(tpl)
+			m.Name = if log then "FieldRollingLog" else "FieldBoulder"
 			local _, ext = m:GetBoundingBox()
 			local longest = math.max(ext.X, ext.Y, ext.Z)
-			if longest > 0.05 then
-				pcall(function()
-					m:ScaleTo(8 / longest)
-				end)
-			end
-			-- [낙석 실물] 메시 자체의 중심을 회전축으로 쓰고 경사 지면을 따라간다.
-			-- 물리 판정은 기존 속도·피해·대상별 1회 타격을 유지한다.
+			if longest <= 0.05 then m:Destroy(); return end
+			m:ScaleTo(m:GetScale() * (if log then 10 else 8) / longest)
 			local box, size = m:GetBoundingBox()
 			local pivotOffset = box:ToObjectSpace(m:GetPivot())
-			local radius = math.max(0.5, (size.Y + (if alongX then size.X else size.Z)) * 0.25)
-			local axis = Vector3.new(dir.Z, 0, -dir.X)
+			-- The existing log mesh is longest on local X; put that axis across the lane.
+			local rest = if log then CFrame.fromMatrix(Vector3.zero, axis, Vector3.yAxis) else CFrame.identity
+			local radius = if log then math.max(0.5, (size.Y + size.Z) * 0.25)
+				else math.max(0.5, (size.Y + math.max(size.X, size.Z)) * 0.25)
 			local d, spin, hitP, hitE = 0, 0, false, {}
-			local previous: Vector3? = nil
-			local dustAt = 0
+			local previous, dustAt = nil, 0
 			m.Parent = folder
 			sfx("sfx_naval_cannon", 0.52, 0.63)
-			if startGround then burst(startGround.Position, 16, true, "rockImpact") end
+			burst(a, 16, not log, if log then "rockDust" else "rockImpact")
 			while not finished and m.Parent and d < len do
 				local dt2 = RunService.Heartbeat:Wait()
-				if finished or not m.Parent then break end
-				local travel = math.min(42 * dt2, len - d)
+				local _, h3 = char3()
+				if finished or not m.Parent or not h3 or not gimmicks.inside(h3.Position)
+					or folder:GetAttribute("FieldRouteStep") ~= step then break end
+				-- Bound the position step on slow frames; one swept hit per target.
+				local travel = math.min(42 * dt2, 3, len - d)
 				d += travel
 				spin += travel / radius
 				local at = a + dir * d
-				local hit = workspace:Raycast(at + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
-				if not hit then break end
-				local rotation = CFrame.fromAxisAngle(axis, spin)
-				local extentY = (math.abs(rotation.RightVector.Y) * size.X + math.abs(rotation.UpVector.Y) * size.Y
-					+ math.abs(rotation.LookVector.Y) * size.Z) * 0.5
-				local p = hit.Position + Vector3.new(0, extentY, 0)
-				m:PivotTo(CFrame.new(p) * rotation * pivotOffset)
+				local floor = gimmicks.floor(at)
+				local pathT = d / len * (#path - 1)
+				local k = math.min(math.floor(pathT) + 1, #path - 1)
+				if not floor or math.abs(floor.Y - path[k]:Lerp(path[k + 1], pathT - (k - 1)).Y) > 0.8 then break end
+				local rot = CFrame.fromAxisAngle(axis, spin) * rest
+				local extentY = (math.abs(rot.RightVector.Y) * size.X + math.abs(rot.UpVector.Y) * size.Y
+					+ math.abs(rot.LookVector.Y) * size.Z) * 0.5
+				local p = floor + Vector3.new(0, extentY, 0)
+				m:PivotTo(CFrame.new(p) * rot * pivotOffset)
 				if d >= dustAt then
-					burst(hit.Position - dir * 1.8, 7, false, "rockDust")
+					burst(floor - dir * 1.8, 7, false, "rockDust")
 					dustAt = d + (if visualMobile then 14 else 8)
 				end
-				-- 프레임 지연에도 이동 구간을 검사해 빠른 바위가 대상을 통과하지 않는다.
 				local from = previous or p
-				local segment = p - from
-				local denom = segment:Dot(segment)
-				local _, h3 = char3()
-				if h3 and not hitP then
-					local t = if denom > 0 then math.clamp((h3.Position - from):Dot(segment) / denom, 0, 1) else 0
-					if (h3.Position - (from + segment * t)).Magnitude < 7 then
-						hitP = true
-						local hpBefore = pl.hp
-						hurtPlayerBy(14)
-						if pl.hp < hpBefore then
-							burst(hit.Position, 16, true, "rockImpact")
-							shakeUntil, shakeAmp = os.clock() + 0.32, 1.4
-						end
+				local span = p - from
+				local denom = span:Dot(span)
+				local function touches(where)
+					local t = if denom > 0 then math.clamp((where - from):Dot(span) / denom, 0, 1) else 0
+					return (where - (from + span * t)).Magnitude < plan.radius
+				end
+				if not hitP and touches(h3.Position) then
+					hitP = true
+					local hpBefore = pl.hp
+					hurtPlayerBy(14)
+					if pl.hp < hpBefore then
+						burst(floor, 16, not log, if log then "rockDust" else "rockImpact")
+						shakeUntil, shakeAmp = os.clock() + 0.32, 1.4
 					end
 				end
 				for _, e in table.clone(enemies) do
-					if not hitE[e] and e.root.Parent then
-						local t = if denom > 0 then math.clamp((e.root.Position - from):Dot(segment) / denom, 0, 1) else 0
-						if (e.root.Position - (from + segment * t)).Magnitude < 7 then
-							hitE[e] = true
-							burst(hit.Position, 10, false, "rockImpact")
-							strikeEnemy(e, 3, p, 8, true, true)
-						end
+					if not hitE[e] and e.root.Parent and touches(e.root.Position) then
+						hitE[e] = true
+						burst(floor, 10, false, "rockImpact")
+						strikeEnemy(e, 3, p, 8, true, true)
 					end
 				end
 				previous = p
 			end
-			if not finished and previous then
-				burst(previous - Vector3.new(0, radius, 0), 12, false, "rockDust")
-			end
+			if not finished and previous then burst(previous - Vector3.new(0, radius, 0), 12, false, "rockDust") end
 			m:Destroy()
 		end)
+		return true
 	end
-	local function mineEvent()
-		local theme = folder:GetAttribute("FieldQuestTerrainTheme")
-		local effect = if theme == "volcanic" then "용암 분출" elseif theme == "glacier" then "얼음 균열"
-			elseif theme == "swamp" then "습지 수렁" elseif theme == "jungle" or theme == "forest" then "덩굴 함정"
-			elseif theme == "coast" then "밀물 충격" elseif theme == "desert" then "모래 돌풍"
-			elseif theme == "ruins" or theme == "archive" then "유적 낙하물" else "낙석 위험"
-		local color = if theme == "glacier" or theme == "coast" then Color3.fromRGB(128, 207, 255)
-			elseif theme == "swamp" or theme == "jungle" or theme == "forest" then Color3.fromRGB(116, 194, 99)
-			elseif theme == "desert" then Color3.fromRGB(222, 178, 98) else Color3.fromRGB(255, 120, 60)
-		local _, hrp = char3()
-		if not hrp then
-			return
+
+	local function mineEvent(plan, step)
+		if not gimmicks.recheck(plan, step) then return false end
+		local _, hero = char3()
+		if not hero or not gimmicks.inside(hero.Position) then return false end
+		local labels = {
+			mineDebris = "갱도 낙하물", ruinDebris = "유적 낙하물", iceCrack = "얼음 균열",
+			ventBurst = "화산 분출", tideWash = "해안 물보라", bankWash = "물가 넘침", mudPocket = "습지 수렁",
+			woodlandSnare = "숲 가장자리 덫", vineSnare = "덩굴 덫", sandGust = "모래 돌풍", approachTrap = "외곽 통로 덫",
+		}
+		local warningDuration = 1.6
+		local path, centers = {}, {}
+		for i, p in plan.path do
+			table.insert(path, Vector3.new(p.x, p.y, p.z))
+			if i == 1 or plan.shape == "strip" and (i == #plan.path or i % (if visualMobile then 5 else 3) == 0) then
+				table.insert(centers, Vector3.new(p.x, p.y, p.z))
+			end
 		end
-		local at = hrp.Position + Vector3.new(rng:NextNumber(-22, 22), 0, rng:NextNumber(-22, 22))
-		at = Vector3.new(math.clamp(at.X, ORIGIN.X - half + 8, ORIGIN.X + half - 8), ORIGIN.Y, math.clamp(at.Z, ORIGIN.Z - half + 8, ORIGIN.Z + half - 8))
-		local floor = workspace:Raycast(at + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
-		if not floor then return end
-		at = floor.Position
-		local fxKind = if theme == "volcanic" then "envLava" elseif theme == "glacier" then "envIce"
-			elseif theme == "coast" then "envWater" elseif theme == "swamp" then "envMud"
-			elseif theme == "jungle" or theme == "forest" then "envVines" elseif theme == "desert" then "envSand" else "envDebris"
-		groundRing(at, 9, 1.6)
-		burst(at + Vector3.new(0, 0.2, 0), 5, false, fxKind)
+		local fx = plan.effect
+		local color = if fx == "envWater" or fx == "envIce" then Color3.fromRGB(128, 207, 255)
+			elseif fx == "envMud" or fx == "envVines" then Color3.fromRGB(116, 194, 99)
+			elseif fx == "envSand" then Color3.fromRGB(222, 178, 98) else Color3.fromRGB(255, 120, 60)
+		local warning, direction, length = nil, nil, 0
+		if plan.shape == "strip" then
+			local delta = (path[#path] - path[1]) * Vector3.new(1, 0, 1)
+			direction, length = delta.Unit, delta.Magnitude
+			local axis = Vector3.new(direction.Z, 0, -direction.X)
+			warning = gimmicks.warningLane(path, axis, plan.radius, "FieldTerrainStripWarning")
+			if not warning then return false end
+		else
+			groundRing(centers[1], plan.radius, warningDuration)
+		end
+		burst(centers[1] + Vector3.new(0, 0.2, 0), 5, false, fx)
 		sfx("sfx_event_danger", 0.4, 0.92)
-		say("⚠ " .. effect .. " — 경고 범위에서 벗어나라")
-		folder:SetAttribute("FieldEnvironmentAttack", effect)
-		task.delay(1.6, function()
-			if finished then
-				return
+		say("⚠ " .. labels[plan.id] .. " — 경고 범위에서 벗어나라")
+		folder:SetAttribute("FieldEnvironmentAttack", labels[plan.id])
+		task.delay(warningDuration, function()
+			if warning then warning:Destroy() end
+			local _, current = char3()
+			if finished or not current or not gimmicks.inside(current.Position) or not gimmicks.recheck(plan, step) then return end
+			local first = centers[1]
+			if plan.modelKey then
+				local tpl = gimmicks.hasModel(plan.modelKey)
+				if not tpl then return end
+				local trap = gimmicks.mesh(tpl)
+				trap.Name = "FieldTerrainTrap"
+				local box, size = trap:GetBoundingBox()
+				local scale = math.max(size.X, size.Y, size.Z)
+				if scale <= 0.05 then trap:Destroy(); return end
+				trap:ScaleTo(trap:GetScale() * 4 / scale)
+				box, size = trap:GetBoundingBox()
+				trap:PivotTo(CFrame.new(first + Vector3.new(0, size.Y * 0.5, 0)) * box:ToObjectSpace(trap:GetPivot()))
+				trap.Parent = folder
+				task.delay(0.6, function() trap:Destroy() end)
 			end
-			burst(at + Vector3.new(0, 0.5, 0), 24, true, fxKind)
-			shockRing(at, 9, color, 0.58)
-			-- 발동 중심과 둘레에 시차를 두어 단일 불꽃 대신 방향성 있는 분출을 표시한다.
-			for i = 1, (if visualMobile then 3 else 5) do
-				local angle = i * 2.399963
-				local edge = at + Vector3.new(math.cos(angle) * 5.8, 0, math.sin(angle) * 5.8)
-				task.delay(i * 0.055, function()
-					if finished or not folder.Parent then return end
-					local contact = workspace:Raycast(edge + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
-					if contact then burst(contact.Position + Vector3.new(0, 0.4, 0), 5, false, fxKind) end
-				end)
+			for i, at in centers do
+				burst(at + Vector3.new(0, 0.5, 0), if i == 1 then 24 else 6, i == 1, fx)
+				if i == 1 and not direction then shockRing(at, plan.radius, color, 0.58) end
 			end
-			sfx(if theme == "coast" or theme == "swamp" then "sfx_waves" elseif theme == "desert" then "sfx_wind" else "sfx_naval_cannon", 0.7, 1.2)
-			local _, h3 = char3()
-			if h3 and ((h3.Position - at) * Vector3.new(1, 0, 1)).Magnitude < 9 then
-				-- [환경 피격] 회피 성공 또는 범위 밖에서는 카메라 충격과 감속을 적용하지 않는다.
+			sfx(if fx == "envWater" or fx == "envMud" then "sfx_waves" elseif fx == "envSand" then "sfx_wind" else "sfx_naval_cannon", 0.7, 1.2)
+			local function touches(where)
+				if direction then
+					local delta = where - path[1]
+					local along = delta:Dot(direction)
+					if along < 0 or along > length then return false end
+					local f = along / length * (#path - 1)
+					local k = math.min(math.floor(f) + 1, #path - 1)
+					local at = path[k]:Lerp(path[k + 1], f - (k - 1))
+					return math.abs(where.Y - at.Y) <= 6
+						and ((where - at) * Vector3.new(1, 0, 1)).Magnitude < plan.radius
+				end
+				for _, at in centers do
+					if math.abs(where.Y - at.Y) <= 6 and ((where - at) * Vector3.new(1, 0, 1)).Magnitude < plan.radius then
+						return true
+					end
+				end
+				return false
+			end
+			if touches(current.Position) then
 				local hpBefore = pl.hp
 				hurtPlayerBy(10)
 				if pl.hp < hpBefore then
 					shakeUntil, shakeAmp = os.clock() + 0.3, 1.2
-					if not AC.isInvulnerable(pl, os.clock()) and (theme == "glacier" or theme == "swamp" or theme == "jungle") then
+					if not AC.isInvulnerable(pl, os.clock()) and (fx == "envIce" or fx == "envMud" or fx == "envVines") then
 						eliteSlowUntil = math.max(eliteSlowUntil, os.clock() + 2)
 					end
 				end
 			end
 			for _, e in table.clone(enemies) do
-				if e.root.Parent and ((e.root.Position - at) * Vector3.new(1, 0, 1)).Magnitude < 9 then
-					strikeEnemy(e, 2.5, at, 6, true, true)
-				end
+				if e.root.Parent and touches(e.root.Position) then strikeEnemy(e, 2.5, first, 6, true, true) end
 			end
 		end)
+		return true
 	end
+
 	task.spawn(function()
 		task.wait(14)
-		local k = 0
-		while not finished do
+		local fired, barrelUsed = {}, false
+		while not finished and folder.Parent do
 			if workspace:GetAttribute("FieldCombatReady") ~= true then
 				task.wait(0.5)
 				continue
 			end
-			k += 1
-			local theme = folder:GetAttribute("FieldQuestTerrainTheme")
-			if k % 2 == 1 and (theme == "highland" or theme == "mine" or theme == "ruins" or theme == "glacier" or theme == "volcanic") then
-				boulderEvent()
-			else
-				mineEvent()
+			local _, hero = char3()
+			local step = folder:GetAttribute("FieldRouteStep")
+			for i = #barrels, 1, -1 do
+				if barrels[i].step ~= step then
+					barrels[i].model:Destroy()
+					table.remove(barrels, i)
+				end
+			end
+			if hero and gimmicks.inside(hero.Position) then
+				local engaged = os.clock() - lastCombatAt <= 6
+				local plan = gimmicks.plan(hero.Position, engaged)
+				if finished or not folder.Parent then break end
+				if plan then
+					local _, current = char3()
+					local open = current and gimmicks.inside(current.Position)
+					local function near(placement, limit)
+						if not open or not placement then return false end
+						for _, p in placement.path do
+							if (current.Position - Vector3.new(p.x, p.y, p.z)).Magnitude <= limit then return true end
+						end
+						return false
+					end
+					if not barrelUsed and near(plan.optional, 58) then
+						gimmicks.addBarrel(plan.optional, plan.step)
+						barrelUsed = true
+					end
+					if not fired[plan.step] and near(plan.main, 42) then
+						fired[plan.step] = true -- one attempt, even if live re-check rejects it
+						if plan.main.shape == "roll" then boulderEvent(plan.main, plan.step) else mineEvent(plan.main, plan.step) end
+					end
+				end
 			end
 			task.wait(rng:NextNumber(14, 24))
 		end
 	end)
 
-	-- 방어: 누른 직후 0.25초는 완벽 방어(반격), 이후 1.2초는 막기(피해 70% 감소)
 	local function useGuard()
 		if finished then
 			return
