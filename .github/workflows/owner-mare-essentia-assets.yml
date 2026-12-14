@@ -73,6 +73,11 @@ on:
         type: boolean
         required: false
         default: false
+      wardrobe_prepare:
+        description: '기존 Windows Blender로 공식 신체·의상 케이지와 기존 19종의 비공개 정렬 측정 (등록·게시 없음)'
+        type: boolean
+        required: false
+        default: false
       publish_after_register:
         description: '자산 등록 확인 후 게시까지 할지 (기본: 게시 안 함)'
         type: boolean
@@ -91,8 +96,123 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-recover-stalled-run]') }}
 
 jobs:
+  wardrobe_prepare:
+    # Same owner production workflow; separate private authoring mode, no registration or publication.
+    if: >-
+      github.repository == 'hans1177/jaewoon-games' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'hans1177' && github.triggering_actor == 'hans1177' &&
+      ((github.event_name == 'workflow_dispatch' && inputs.wardrobe_prepare == true &&
+        inputs.studio_regrant != true && inputs.studio_reregister != true &&
+        inputs.register_v5 != true && inputs.upgrade_cargo_quality != true &&
+        inputs.animal_preview != true && inputs.scheduled_recovery != true &&
+        inputs.publish_after_register != true) ||
+       (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')))
+    permissions:
+      contents: read
+    runs-on: [self-hosted, Windows, X64, roblox-studio-authenticated]
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: powershell
+        working-directory: wardrobe-control
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: wardrobe-control
+          persist-credentials: false
+          lfs: false
+          filter: blob:none
+          sparse-checkout: |
+            .github/workflows
+            company-learning/platform-release-roadmap.json
+            company-learning/company-log-map.json
+            company-learning/company-architecture-map.json
+            company-learning/security-immune-system.json
+            tools/company-shared-context.mjs
+            tools/vibe-python.mjs
+            tools/devloop/dropbox_inbox.py
+            tools/devloop/asset_color_check.py
+            roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py
+            roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit-manifest.json
+            roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/skinned
+          sparse-checkout-cone-mode: false
+      - name: Load existing central context and locate installed Blender
+        run: |
+          $ErrorActionPreference = 'Stop'
+          node tools/company-shared-context.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_CONTEXT_FAILED' }
+          $bl = node --input-type=module -e "import {findBlender} from './tools/vibe-python.mjs'; const p=findBlender(); if(!p) process.exit(1); console.log(p)"
+          if ($LASTEXITCODE -ne 0 -or -not $bl) { throw 'WARDROBE_BLENDER_UNAVAILABLE' }
+          $private = Join-Path $env:LOCALAPPDATA ("Vibe\mare-wardrobe\" + $env:GITHUB_RUN_ID + "-" + $env:GITHUB_RUN_ATTEMPT)
+          New-Item -ItemType Directory -Path $private -ErrorAction Stop | Out-Null
+          "WARDROBE_PRIVATE=$private" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          "VIBE2_BLENDER_BINARY=$bl" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      - name: Fetch exact owner supplied references privately
+        env:
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib,io,os,sys,zipfile
+          from pathlib import Path
+          sys.path.insert(0,str(Path('tools/devloop').resolve()))
+          from dropbox_inbox import Dropbox
+          db=Dropbox()
+          root=Path(os.environ['WARDROBE_PRIVATE'])
+          refs=[
+            ('HipToBeSquare-HigherFidelity-2.zip',961265,'659373d72d4ef2486daaee4b0ebdda4421b57acf0fd3134b0ec65ab00a61a25f','HiptToBeSquare/HipToBeSquare.fbx',2356864,'66d38448021469d9bd2b0e8e8ac0d20423b18c00058b555a314f79ca1f548cdf'),
+            ('Clothing_Cage_Templates.zip',5770539,'7a23dc3dbbfa4a2fe72383a4f59a6abd1f701aabcecad0072e91809ac6742e4b','Clothing_Cage_Templates/Clothing_Cage_Template.fbx',193324,'607b9f630555e89ee0403623b397cf5ab0f4089244253c6481f9bd7d6ecd260f')]
+          for name,size,sha,member,member_size,member_sha in refs:
+            raw=db.download('/Vibe2Transfer/unassigned/'+name,size)
+            if len(raw)!=size or hashlib.sha256(raw).hexdigest()!=sha: raise ValueError('OFFICIAL_ARCHIVE_IDENTITY_MISMATCH')
+            with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              if z.getinfo(member).file_size!=member_size: raise ValueError('OFFICIAL_MEMBER_SIZE_MISMATCH')
+              payload=z.read(member)
+            if len(payload)!=member_size or hashlib.sha256(payload).hexdigest()!=member_sha: raise ValueError('OFFICIAL_FBX_IDENTITY_MISMATCH')
+            with (root/Path(member).name).open('xb') as f: f.write(payload)
+          print('MARE_WARDROBE_PRIVATE_REFERENCES=2')
+          '@ | python -I -B -
+          if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_REFERENCE_FAILED' }
+      - name: Measure all existing garment rest frames in Blender
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = $env:WARDROBE_PRIVATE
+          & $env:VIBE2_BLENDER_BINARY --background --factory-startup --disable-autoexec --python-exit-code 1 --python "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py" -- --measure-reference --body-reference (Join-Path $root 'HipToBeSquare.fbx') --body-sha256 66d38448021469d9bd2b0e8e8ac0d20423b18c00058b555a314f79ca1f548cdf --cage-template (Join-Path $root 'Clothing_Cage_Template.fbx') --template-sha256 607b9f630555e89ee0403623b397cf5ab0f4089244253c6481f9bd7d6ecd260f --private-output $root
+          if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_MEASUREMENT_FAILED' }
+      - name: Return private measurement receipt only
+        env:
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib,json,os,sys
+          from pathlib import Path
+          sys.path.insert(0,str(Path('tools/devloop').resolve()))
+          from dropbox_inbox import Dropbox,dropbox_hash
+          raw=(Path(os.environ['WARDROBE_PRIVATE'])/'rest-measurements.json').read_bytes()
+          row=json.loads(raw)
+          if row['stage']!='REST_MEASUREMENTS_ONLY' or len(row['garments'])!=19 or row['registrationApproved'] is not False: raise ValueError('WARDROBE_RECEIPT_INVALID')
+          sha=hashlib.sha256(raw).hexdigest()
+          dest='/Vibe2Transfer/unassigned/wardrobe-rest-'+sha[:16]+'.json'
+          db=Dropbox()
+          try:
+            old=db.rpc('files/get_metadata',{'path':dest})
+          except RuntimeError as e:
+            if str(e)!='DROPBOX_HTTP_409_PATH_NOT_FOUND': raise
+            db.upload(dest,raw)
+          else:
+            if old.get('content_hash')!=dropbox_hash(raw): raise ValueError('WARDROBE_RECEIPT_CONFLICT')
+          print('MARE_WARDROBE_PRIVATE_MEASUREMENT='+sha)
+          '@ | python -I -B -
+          if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_PRIVATE_RECEIPT_FAILED' }
   register:
-    if: ${{ (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
+    if: ${{ inputs.wardrobe_prepare != true && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
