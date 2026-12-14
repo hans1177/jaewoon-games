@@ -923,8 +923,8 @@ test('스튜디오 탐험 실증은 현재 공격·회피 메달과 집안별 �
   assert.ok(entry.includes('local dodgeKey=dodge:GetAttribute("IconArtKey")'),'입장 검사도 실제 등록 회피 원화의 키를 사용해야 한다');
   assert.ok(motion.includes('"Menu/field_attack","Menu/cc0_sword"'),'모션 검사에서도 승인 공격 원화를 정상 인식해야 한다');
   assert.ok(motion.includes('local dodgeKey=dodge:GetAttribute("IconArtKey")'),'모션 검사에서 승인 회피 원화를 정상 인식해야 한다');
-  assert.ok(entry.includes('FIELD_GOLD_BUTTON_BORDER_INVALID'),'실제 공격 버튼의 금색 테두리 활성화·색상·두께 검증 필수');
-  assert.ok(field.includes('if outline then outline.Enabled = button.Name == "FieldAttack" end'),'승인 공격 원화에서도 금색 테두리 유지 필수');
+  assert.ok(entry.includes('FIELD_EXTRA_ATTACK_BORDER_VISIBLE'),'실제 공격 아이콘 밖의 중복 테두리 제거 검증 필수');
+  assert.ok(field.includes('if outline then outline.Enabled = false end'),'승인 원화 안의 장식은 유지하고 별도 버튼 외곽선은 숨겨야 한다');
   assert.ok(entry.includes('FIELD_PREMIUM_RIM_MISSING'),'기존 메달 원화의 링 검증 유지');
   assert.ok(field.includes('if string.sub(key, 1, 11) == "Menu/field_" then'),'승인 완성형 아이콘 전용 렌더 경로 유지');
   assert.ok(entry.includes('FIELD_DODGE_ICON_UNAPPROVED'),'회피 원화 실증 검증 필수');

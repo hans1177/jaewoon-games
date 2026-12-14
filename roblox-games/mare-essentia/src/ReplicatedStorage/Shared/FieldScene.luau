@@ -70,8 +70,8 @@ local function addIcon(button: TextButton, key: string)
 		local gradient = button:FindFirstChildOfClass("UIGradient")
 		if gradient then gradient.Enabled = false end
 		local outline = button:FindFirstChildOfClass("UIStroke")
-		-- [승인 원화·버튼 테두리] 공격 버튼의 기존 금색 UIStroke는 보이게 유지한다.
-		if outline then outline.Enabled = button.Name == "FieldAttack" end
+		-- 완성형 원화 바깥의 중복 버튼 선은 표시하지 않는다.
+		if outline then outline.Enabled = false end
 		local leather = button:FindFirstChild("FieldLeatherTexture")
 		if leather then leather.Visible = false end
 		local art = Instance.new("ImageLabel")
@@ -6620,9 +6620,7 @@ function FieldScene.start(opts)
 	-- [공격 메달 한정 스타일] 임시 지역변수를 전투 본문에 남기지 않아 Luau 레지스터 예산을 보호한다.
 	do
 	local attackRim = attackBtn:FindFirstChildOfClass("UIStroke")
-	attackRim.Color = Color3.fromRGB(255, 192, 112)
-	attackRim.Thickness = if visualMobile then 4 else 3
-	attackRim.Transparency = 0.04
+	attackRim.Enabled = false
 	-- [기존 승인 아이콘 유지] 메달 내부의 아이콘/이중 링/텍스트를 시각 계층으로 분리한다.
 	local innerMedal = attackBtn:FindFirstChild("FieldIconMedallion")
 	if innerMedal then
@@ -11518,6 +11516,7 @@ function FieldScene.start(opts)
 	do
 		local wbtn = btn(gui, "교체", Color3.fromRGB(65, 83, 105), pl.actionArc.swap.size, pl.actionArc.swap.position, Vector2.new(0.5, 0.5))
 		wbtn.Name = "FieldWeapon"
+		wbtn:FindFirstChildOfClass("UIStroke").Enabled = false
 		wbtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
 		wbtn.AutoButtonColor = false
 		wbtn.TextSize = if compactTouch then 13 else 14
