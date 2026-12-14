@@ -88,7 +88,7 @@ jobs:
     timeout-minutes: 50
     steps:
       - name: Free runner E drive space
-        if: ${{ !cancelled() }}
+        if: ${{ success() }}
         id: studio_disk
         env:
           VIDEO_ONLY_IN: ${{ inputs.video_only || false }}
@@ -307,7 +307,7 @@ jobs:
             throw 'ROBLOX_STUDIO_E_DRIVE_FREE_SPACE_REQUIRED'
           }
       - uses: actions/checkout@v4
-        if: ${{ !cancelled() }}
+        if: ${{ success() }}
         with:
           path: main
           ref: ${{ inputs.candidate_ref || github.sha }}
@@ -320,7 +320,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: ${{ steps.studio_disk.outputs.paths }}
       - name: Verify E drive after Studio checkout
-        if: ${{ !cancelled() }}
+        if: ${{ success() }}
         # [운영 복구] 스파스 체크아웃의 실제 Git 팩 크기와 남은 용량을 기록해 0GB 재발을 탐지한다.
         # [실패 차단] 작업 폴더나 Git 객체를 임의 삭제하지 않는다. 로컬 공간 부족이면 빌드 전에 중단한다.
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
@@ -2395,7 +2395,6 @@ jobs:
                   if ($file.Name -notmatch '^(sea_[a-z0-9_]+_(near|mid|far)|field_[a-z0-9_]+)\.glb$' -or $file.Length -le 0 -or $file.Length -gt 20MB -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }
                   $kind = if ($file.Name.StartsWith('sea_')) { 'Naval' } else { 'Terrain' }
                   $key = "$kind/$($file.BaseName)"
-                  $registered = $registry.assets.PSObject.Properties[$key]
                   $proofFile = $file.FullName + '.license.json'
                   if (-not (Test-Path -LiteralPath $proofFile -PathType Leaf)) { continue }
                   try {
@@ -2407,7 +2406,6 @@ jobs:
                     $hash = ([string]$proof.sourceSha256).ToLowerInvariant()
                     if (-not $hash) { $hash = ([string]$proof.sha256).ToLowerInvariant() }
                     if ($hash -notmatch '^[0-9a-f]{64}$') { continue }
-                    if ($registered -and $registered.Value.usePermissionGranted -eq $true -and $registered.Value.assetId -and ([string]$registered.Value.sourceSha256).ToLowerInvariant() -eq $hash) { continue }
                     $proofHash = (Get-FileHash -LiteralPath $proofFile -Algorithm SHA256).Hash.ToLowerInvariant()
                     $unique = "$key/$hash"
                     if ($seen.ContainsKey($unique)) { continue }
@@ -2415,12 +2413,13 @@ jobs:
                     $name = $file.BaseName + '-' + $hash.Substring(0,12) + '.glb'
                     $backgroundSources += @{ path = $name; bytes = [long]$file.Length; sha256 = $hash; localFile = $file.FullName;
                       proofFile = $proofFile; proofSha256 = $proofHash; proofBytes = [long]$proofInfo.Length;
-                      targetFolder = (Join-Path $destinationRoot ("inbox\" + $kind)); background = $true }
+                      targetFolder = (Join-Path $destinationRoot ($kind.ToLowerInvariant())); background = $true }
                   } catch { $backgroundFailed++; Write-Warning "MYBOX_BACKGROUND_SOURCE_FAILED=$($file.Name):$($_.Exception.GetType().Name)" }
                 }
               }
             }
             # 신규 원본을 기존 공식 원본 앞에서 처리하되 동일 런스페이스와 예약 용량을 사용한다.
+            # 등록 후 기존 백업과 같은 종류/원본해시 경로를 사용해 동일 모델을 두 번 저장하지 않는다.
             $archiveSources = @($backgroundSources) + @($officialSources)
             $officialCopied = 0
             $officialExisting = 0
