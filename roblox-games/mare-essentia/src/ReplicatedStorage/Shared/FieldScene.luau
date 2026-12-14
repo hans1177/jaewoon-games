@@ -8215,9 +8215,9 @@ function FieldScene.start(opts)
 	sparks.Lifetime = NumberRange.new(0.25, 0.5)
 	sparks.Speed = NumberRange.new(14, 26)
 	sparks.SpreadAngle = Vector2.new(180, 180)
-	sparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 0) })
-	sparks.LightEmission = 1
-	sparks.Color = ColorSequence.new(Color3.fromRGB(255, 226, 120), Color3.fromRGB(255, 120, 60))
+	sparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, if visualMobile then 0.83 else 0.94), NumberSequenceKeypoint.new(1, 0) })
+	sparks.LightEmission, sparks.LightInfluence = 1, 0
+	sparks.Color = ColorSequence.new(Color3.fromRGB(255, 247, 196), Color3.fromRGB(255, 156, 74))
 	sparks.Parent = fxPart
 	local slash = Instance.new("ParticleEmitter")
 	slash.Rate = 0
@@ -8234,10 +8234,10 @@ function FieldScene.start(opts)
 	-- 타격 불꽃과 달리 지면 먼지·분출·포연을 물리 방향과 수명으로 구별한다.
 	do
 		local profiles = {
-			rockDust = { Color3.fromRGB(151, 127, 96), Color3.fromRGB(89, 79, 69), 1.7, 5.2, 1.25, 5, 12, 4, 0, 75 },
-			rockImpact = { Color3.fromRGB(185, 164, 130), Color3.fromRGB(91, 81, 67), 1.5, 6.2, 1.4, 12, 24, -7, 0, 76 },
-			barrelFuse = { Color3.fromRGB(110, 104, 97), Color3.fromRGB(59, 55, 52), 0.35, 1.6, 1.1, 2, 5, 4, 0, 24 },
-			barrelBlast = { Color3.fromRGB(92, 74, 60), Color3.fromRGB(40, 37, 36), 2.8, 10, 2.4, 9, 23, 9, 0, 68 },
+			rockDust = { Color3.fromRGB(184, 154, 113), Color3.fromRGB(105, 88, 74), 1.6, 4.9, 1.0, 5, 12, 4, 0.05, 75 },
+			rockImpact = { Color3.fromRGB(220, 194, 156), Color3.fromRGB(123, 106, 88), 1.6, 5.8, 1.15, 12, 24, -7, 0.08, 76 },
+			barrelFuse = { Color3.fromRGB(155, 129, 97), Color3.fromRGB(85, 76, 68), 0.40, 1.4, 0.78, 2, 5, 4, 0.05, 24 },
+			barrelBlast = { Color3.fromRGB(151, 112, 78), Color3.fromRGB(69, 59, 54), 2.5, 8.3, 1.6, 9, 23, 9, 0.05, 68 },
 			envLava = { Color3.fromRGB(255, 149, 38), Color3.fromRGB(89, 39, 22), 1.2, 4.5, 1.35, 22, 38, -28, 0.65, 22 },
 			envIce = { Color3.fromRGB(232, 248, 255), Color3.fromRGB(137, 189, 214), 1.0, 4.2, 1.45, 10, 24, -10, 0.12, 65 },
 			envWater = { Color3.fromRGB(220, 247, 255), Color3.fromRGB(107, 177, 198), 1.0, 3.5, 1.1, 18, 31, -45, 0.08, 45 },
@@ -8259,8 +8259,9 @@ function FieldScene.start(opts)
 			cloud.SpreadAngle = Vector2.new(v[10], v[10])
 			cloud.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, v[3] * 0.6),
 				NumberSequenceKeypoint.new(0.24, v[3]), NumberSequenceKeypoint.new(1, v[4]) })
-			cloud.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.18),
-				NumberSequenceKeypoint.new(0.45, 0.36), NumberSequenceKeypoint.new(1, 1) })
+			local thinDust = name == "barrelBlast" or name == "rockImpact" or name == "rockDust"
+			cloud.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, if thinDust then 0.32 else 0.18),
+				NumberSequenceKeypoint.new(0.45, if thinDust then 0.56 else 0.36), NumberSequenceKeypoint.new(1, 1) })
 			cloud.Color = ColorSequence.new(v[1], v[2])
 			cloud.LightEmission = v[9]
 			cloud.LightInfluence = 0.7
@@ -8282,7 +8283,7 @@ function FieldScene.start(opts)
 			debris.Drag = 0.8
 			debris.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, if hot then 0.55 else 0.62), NumberSequenceKeypoint.new(1, 0.08) })
 			debris.Transparency = NumberSequence.new(0.05, 1)
-			debris.Color = if hot then ColorSequence.new(Color3.fromRGB(255, 240, 147), Color3.fromRGB(245, 67, 21)) else ColorSequence.new(v[1], v[2])
+			debris.Color = if hot then ColorSequence.new(Color3.fromRGB(255, 248, 185), Color3.fromRGB(255, 119, 41)) else ColorSequence.new(v[1], v[2])
 			debris.LightEmission = if hot then 1 else 0.1
 			debris.Rotation = NumberRange.new(0, 360)
 			debris.RotSpeed = NumberRange.new(-140, 140)
@@ -8292,12 +8293,12 @@ function FieldScene.start(opts)
 		flash.Name = "barrelBlastFlash"
 		flash.Texture = "rbxasset://textures/particles/smoke_main.dds"
 		flash.Rate = 0
-		flash.Lifetime = NumberRange.new(0.22, 0.38)
+		flash.Lifetime = NumberRange.new(0.18, 0.28)
 		flash.Speed = NumberRange.new(5, 12)
 		flash.SpreadAngle = Vector2.new(85, 85)
-		flash.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2), NumberSequenceKeypoint.new(0.35, 6.5), NumberSequenceKeypoint.new(1, 9) })
-		flash.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.06), NumberSequenceKeypoint.new(0.4, 0.2), NumberSequenceKeypoint.new(1, 1) })
-		flash.Color = ColorSequence.new(Color3.fromRGB(255, 249, 205), Color3.fromRGB(255, 89, 22))
+		flash.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.4), NumberSequenceKeypoint.new(0.35, 5.6), NumberSequenceKeypoint.new(1, 6.9) })
+		flash.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(0.4, 0.38), NumberSequenceKeypoint.new(1, 1) })
+		flash.Color = ColorSequence.new(Color3.fromRGB(255, 239, 176), Color3.fromRGB(255, 132, 36))
 		flash.LightEmission = 1
 		flash.LightInfluence = 0
 		flash.Parent = fxPart
@@ -8308,17 +8309,18 @@ function FieldScene.start(opts)
 	local function burst(at: Vector3, n: number, big: boolean?, kind: string?)
 		if not fxPart.Parent then return end
 		fxPart.Position = at
+		local reduced = game:GetService("GuiService").ReducedMotionEnabled
 		if kind then
 			local cloud = fxPart:FindFirstChild(kind .. "Cloud")
 			if cloud and cloud:IsA("ParticleEmitter") then
-				local count = math.max(1, math.floor(n * (if visualMobile then 0.5 else 1)))
+				local count = math.max(1, math.floor(n * (if reduced then 0.25 elseif visualMobile then 0.5 else 1)))
 				cloud:Emit(count)
 				local debris = fxPart:FindFirstChild(kind .. "Debris")
 				if debris and debris:IsA("ParticleEmitter") then debris:Emit(math.max(1, math.floor(count * 0.65))) end
 				local flash = fxPart:FindFirstChild(kind .. "Flash")
-				if flash and flash:IsA("ParticleEmitter") then flash:Emit(if visualMobile then 3 else 6) end
+				if flash and flash:IsA("ParticleEmitter") and not reduced then flash:Emit(if visualMobile then 3 else 6) end
 				-- [실물 파편] 기존 승인 돌/목재 모델만 사용한다. 입자나 기본 도형을 실물로 사칭하지 않는다.
-				if big and (kind == "barrelBlast" or kind == "rockImpact" or kind == "envDebris") and folder.Parent then
+				if big and not reduced and (kind == "barrelBlast" or kind == "rockImpact" or kind == "envDebris") and folder.Parent then
 					local lib = ReplicatedStorage:FindFirstChild("MareAssets")
 					local group = lib and lib:FindFirstChild(if kind == "barrelBlast" then "Cargo" else "Town")
 					local tpl = group and group:FindFirstChild(if kind == "barrelBlast" then "wood-plank-a" else "rock-small")
@@ -8377,15 +8379,15 @@ function FieldScene.start(opts)
 					end
 				end
 				-- 발사대는 이동하므로 폭발 광원은 독립된 투명 발원점에 고정하고 즉시 회수한다.
-				if big and (kind == "barrelBlast" or kind == "envLava") and folder.Parent then
+				if big and not reduced and (kind == "barrelBlast" or kind == "envLava") and folder.Parent then
 					local anchor = part(folder, Vector3.one * 0.1, CFrame.new(at), Color3.new(1, 1, 1))
 					anchor.Name = "FieldGimmickFlashSource"
 					anchor.Transparency, anchor.CastShadow = 1, false
 					anchor.CanCollide, anchor.CanQuery, anchor.CanTouch = false, false, false
 					local light = Instance.new("PointLight")
-					light.Color = Color3.fromRGB(255, 171, 82)
+					light.Color = Color3.fromRGB(255, 191, 113)
 					light.Range = if visualMobile then 15 else 24
-					light.Brightness = if visualMobile then 3 else 5
+					light.Brightness = if visualMobile then 2.2 else 3.2
 					light.Shadows = false
 					light.Parent = anchor
 					TweenService:Create(light, TweenInfo.new(0.32), { Brightness = 0, Range = 0 }):Play()
@@ -8394,14 +8396,16 @@ function FieldScene.start(opts)
 				return
 			end
 		end
-		sparks:Emit(n)
-		if big then
+		sparks:Emit(if reduced then math.min(n, 4) else n)
+		if big and not reduced then
 			slash:Emit(3)
 		end
 		if CommonVFX then
 			local fn = if kind == "dodge" then "CreateDodgeEvasionPulse" elseif kind == "telegraph" then "CreateAttackTelegraphPulse" elseif big then "CreateCriticalBurst" else "CreateImpactFlash"
 			pcall(function()
-				CommonVFX[fn]({ cframe = CFrame.new(at), scale = if big then 1.4 else 1, parent = workspace })
+				CommonVFX[fn]({ cframe = CFrame.new(at), scale = if reduced then 1 elseif big then 1.4 else 1,
+					parent = workspace, reducedMotion = reduced, hideRing = if reduced then true else nil,
+					count = if reduced then 2 else nil })
 			end)
 		end
 	end
@@ -8409,7 +8413,7 @@ function FieldScene.start(opts)
 		local root = model:FindFirstChild("HumanoidRootPart")
 		if not root or dmg <= 0 then return end
 		local bb = Instance.new("BillboardGui")
-		bb.Size = UDim2.fromOffset(if visualMobile then 62 else 76, if visualMobile then 26 else 32)
+		bb.Size = UDim2.fromOffset(if visualMobile then 70 else 84, if visualMobile then 28 else 34)
 		bb.StudsOffset = Vector3.new(0, 5, 0)
 		bb.MaxDistance = if visualMobile then 60 else 85
 		bb.AlwaysOnTop = true
@@ -8420,13 +8424,16 @@ function FieldScene.start(opts)
 		l.Font = Enum.Font.GothamBlack
 		l.TextScaled = true
 		l.Text = if healing then "+" .. tostring(dmg) else tostring(dmg)
-		l.TextColor3 = if healing then Color3.fromRGB(132, 222, 163)
-			elseif crit then Color3.fromRGB(255, 200, 70) else Color3.fromRGB(255, 255, 255)
-		l.TextStrokeTransparency = 0.3
+		l.TextColor3 = if healing then Color3.fromRGB(163, 244, 181)
+			elseif crit then Color3.fromRGB(255, 210, 106) else Color3.fromRGB(255, 250, 238)
+		l.TextStrokeColor3 = Color3.fromRGB(25, 21, 18)
+		l.TextStrokeTransparency = 0.13
 		l.Parent = bb
 		bb.Parent = gui
 		-- 프레임별 대기 루프 대신 엔진 보간을 사용하고 짧게 회수한다.
-		TweenService:Create(bb, TweenInfo.new(0.42), {StudsOffset = Vector3.new(0, 6.4, 0)}):Play()
+		if not game:GetService("GuiService").ReducedMotionEnabled then
+			TweenService:Create(bb, TweenInfo.new(0.42), {StudsOffset = Vector3.new(0, 6.4, 0)}):Play()
+		end
 		task.delay(0.16, function()
 			if bb.Parent then
 				TweenService:Create(l, TweenInfo.new(0.26), {TextTransparency = 1, TextStrokeTransparency = 1}):Play()
@@ -8442,9 +8449,9 @@ function FieldScene.start(opts)
 			h.Name = "FieldHitFlash"
 			h.DepthMode = Enum.HighlightDepthMode.Occluded
 			h.FillColor = Color3.fromRGB(242, 125, 91)
-			h.OutlineColor = Color3.fromRGB(255, 180, 126)
-			h.FillTransparency = if visualMobile then 1 else 0.94
-			h.OutlineTransparency = if visualMobile then 0.60 else 0.48
+			h.OutlineColor = Color3.fromRGB(255, 209, 152)
+			h.FillTransparency = if visualMobile or game:GetService("GuiService").ReducedMotionEnabled then 1 else 0.94
+			h.OutlineTransparency = if visualMobile then 0.43 else 0.32
 			h.Parent = model
 		end
 		-- 연타 중 같은 모델에 하이라이트가 겹쳐 색이 불투명해지는 현상을 방지한다.
@@ -8873,12 +8880,18 @@ function FieldScene.start(opts)
 			end)
 		end
 	end
-	local function pulseAt(atom: string, cf: CFrame, color: Color3, accent: Color3, endDia: number, count: number, style: string?)
+	local function pulseAt(atom: string, cf: CFrame, color: Color3, accent: Color3, endDia: number, count: number, style: string?, contact: boolean?)
 		if not CommonVFX or not CommonVFX.Create then return end
+		local reduced = contact == true and game:GetService("GuiService").ReducedMotionEnabled
+		-- 적중점의 실제 입자 폭을 확대하고 기존 기술/예고 파동은 유지한다.
 		pcall(CommonVFX.Create, atom, {
-			parent = workspace, cframe = cf, duration = 0.42, color = color, accent = accent,
-			startDiameter = 1.4, endDiameter = endDia, startSize = 0.46, endSize = 2.6, count = count,
-			style = style,
+			parent = workspace, cframe = cf, duration = if reduced then 0.17 elseif contact then 0.26 else 0.42,
+			color = color, accent = accent,
+			startDiameter = if contact then 1.85 else 1.4, endDiameter = endDia,
+			startSize = if contact then 0.85 else 0.46, endSize = 2.6,
+			scale = if contact and not reduced then (if visualMobile then 1.13 else 1.34) else 1,
+			count = if reduced then math.min(count, 2) else count, style = style,
+			reducedMotion = reduced, hideRing = if reduced then true else nil,
 		})
 	end
 
@@ -9572,6 +9585,7 @@ function FieldScene.start(opts)
 				local atom = if heavy then "CRITICAL_BURST" elseif impactWeapon.ranged or thrust or family == "dagger"
 					then "IMPACT_FLASH" else "SHAPE_BURST"
 				local epic = beat == 10
+				local reduced = game:GetService("GuiService").ReducedMotionEnabled
 				local center = impactPos + e.root.CFrame.RightVector * (if family == "dagger" or fist then side * 0.25 else 0)
 				local direction = (center - hrpPos) * Vector3.new(1, 0, 1)
 				local contactFrame = if direction.Magnitude > 0.1 then CFrame.lookAt(center, center + direction.Unit)
@@ -9582,31 +9596,33 @@ function FieldScene.start(opts)
 					elseif impactWeapon.ranged then "gunshot" else "blade"
 				pcall(CommonVFX.Create, atom, {
 					parent = workspace, cframe = contactFrame, color = tint,
-					accent = tint:Lerp(Color3.new(1, 1, 1), 0.76),
+					accent = tint:Lerp(Color3.new(1, 0.99, 0.95), 0.70),
 					style = style, rotation = angle,
-					duration = if family == "dagger" then 0.13 elseif heavy then 0.27 else 0.19,
-					startSize = if sharp then 0.40 else 0.55,
+					duration = if reduced or family == "dagger" then 0.15 elseif heavy then 0.27 else 0.21,
+					scale = if reduced then 1 elseif visualMobile then 1.17 else 1.36,
+					startSize = if sharp then 0.67 else 0.81,
 					endSize = size * (if visualMobile then 1.24 else 1.40) + (if epic then 2.6 elseif beat == 5 then 0.95 else 0),
 					startDiameter = if heavy then 1.1 else 0.55,
 					endDiameter = if heavy then (if epic then 9 else 6.8) else 2.2,
-					hideRing = not heavy, count = if visualMobile then 2 elseif heavy then 6 else 3,
+					hideRing = reduced or not heavy, count = if visualMobile or reduced then 2 elseif heavy then 6 else 3,
 					distance = if heavy then 5.0 elseif thrust then 1.7 else 2.9,
-					mist = not visualMobile and heavy and beat >= 7,
+					mist = not visualMobile and not reduced and heavy and beat >= 7,
+					reducedMotion = reduced,
 				})
 				-- [4·7·10타 실명중 단면] 무기별 교차 섬광·미세 파편. 기존 VFX 풀만 재사용하며 모바일은 단일 효과 유지.
-				if (not visualMobile and (beat == 4 or beat == 7)) or epic then
+				if not visualMobile and not reduced and (beat == 4 or beat == 7 or epic) then
 					local glint = center + e.root.CFrame.RightVector * side * (if thrust then 0.12 else 0.28)
 					pcall(CommonVFX.Create, "SHAPE_BURST", {
 						parent = workspace, cframe = if direction.Magnitude > 0.1 then CFrame.lookAt(glint, glint + direction.Unit) else CFrame.new(glint),
 						color = tint:Lerp(Color3.new(1, 1, 1), 0.72), accent = tint,
 						style = style, rotation = angle - side * 58,
-						hideRing = true, count = if visualMobile then 0 elseif heavy then 3 else 1,
+						hideRing = true, count = if heavy then 3 else 1,
 						startSize = 0.18, endSize = if thrust then 1.35 elseif heavy then 2.35 else size * 0.65,
 						duration = if heavy then 0.14 else 0.11, distance = if heavy then 1.9 else 0.9,
 					})
 				end
 				-- [3·6·9타 잔흔] 다음 공격이 시작되면 이전 공격 예약을 취소한다.
-				if not visualMobile and sharp and beat % 3 == 0 then
+				if not visualMobile and not reduced and sharp and beat % 3 == 0 then
 					local fxWeapon, hitSeq = impactWeapon.id, actionSeq
 					task.delay(0.055, function()
 						if finished or not e.root.Parent or wpn.id ~= fxWeapon
@@ -9621,15 +9637,17 @@ function FieldScene.start(opts)
 			end
 		end
 		-- [맞는 재질감] 정밀 적중에는 중복 파열을 제거하고 방패·동료·스킬의 기존 효과는 유지한다.
-		if not rangedImpact and not detailedContact then
+		if not rangedImpact and not detailedContact and not shieldBlocked and not weaponParry then
 			burst(impactPos, if visualMobile then math.min(12 + dealt, 20) else 12 + dealt, mult >= 1.5)
 		end
 		if weaponParry then
 			sfx("sfx_metal_clash", 0.75, 1.20)
-			pulseAt("BLOCK_IMPACT", CFrame.new(impactPos), Color3.fromRGB(239, 206, 130), Color3.fromRGB(255, 245, 194), 7, if visualMobile then 3 else 6)
+			pulseAt("BLOCK_IMPACT", CFrame.new(impactPos), Color3.fromRGB(255, 206, 99),
+				Color3.fromRGB(255, 247, 200), 7, if visualMobile then 3 else 6, nil, true)
 		elseif shieldBlocked then
 			sfx("sfx_metal_clash", 0.75, 0.93)
-			pulseAt("BLOCK_IMPACT", CFrame.new(impactPos), Color3.fromRGB(155, 194, 224), Color3.fromRGB(255, 230, 161), 7, 5)
+			pulseAt("BLOCK_IMPACT", CFrame.new(impactPos), Color3.fromRGB(112, 209, 255),
+				Color3.fromRGB(213, 245, 255), 7, if visualMobile then 3 else 5, nil, true)
 		elseif family == "axe" then
 			-- [도끼 적중] 휘두름 슬래시와 별개로 묵직한 장갑 절삭음을 한 번만 사용한다.
 			sfx("sfx_card_armor", if quiet then 0.18 else 0.40, 1.23)
@@ -9671,12 +9689,12 @@ function FieldScene.start(opts)
 			pulseAt("IMPACT_FLASH", CFrame.new(impactPos), tint, Color3.fromRGB(246, 241, 212),
 				if mult >= 1.5 then 5 else 3, if visualMobile then 2 else 4)
 		end
-		flashHit(e.model)
+		if not shieldBlocked and not weaponParry then flashHit(e.model) end
 		popDamage(e.model, dealt, mult >= 1.5)
 		do
 			local crit = mult >= 1.5
 			local c = if crit then Color3.fromRGB(255, 205, 80) else Color3.fromRGB(190, 230, 255)
-			if not rangedImpact and not detailedContact then
+			if not rangedImpact and not detailedContact and not shieldBlocked and not weaponParry then
 				shards(e.root.Position + Vector3.new(0, 1.5, 0), if crit then 14 else 7, c, if crit then 7 else 4)
 				if crit then shockRing(e.root.Position - Vector3.new(0, e.root.Size.Y * 0.5 + 1.5, 0), 9, c, 0.35) end
 			end
@@ -9979,9 +9997,11 @@ function FieldScene.start(opts)
 		m:SetAttribute("FieldObjectMaxHp", 4)
 		m:SetAttribute("FieldObjectHp", 4)
 		local hl = Instance.new("Highlight")
-		hl.FillColor = Color3.fromRGB(255, 90, 40)
-		hl.FillTransparency = 0.75
-		hl.OutlineColor = Color3.fromRGB(255, 160, 60)
+		hl.DepthMode = Enum.HighlightDepthMode.Occluded
+		hl.FillColor = Color3.fromRGB(231, 93, 40)
+		hl.FillTransparency = 0.82
+		hl.OutlineColor = Color3.fromRGB(255, 186, 84)
+		hl.OutlineTransparency = 0.24
 		hl.Parent = m
 		m.Parent = folder
 		table.insert(barrels, { model = m, pos = center.Position, hp = 4, step = step })
@@ -10061,13 +10081,14 @@ function FieldScene.start(opts)
 		b.hp = math.max(0, (b.hp or 4) - (strikePower or 1))
 		b.model:SetAttribute("FieldObjectHp", b.hp)
 		if b.hp > 0 then
-			pulseAt("IMPACT_FLASH", CFrame.new(b.pos), Color3.fromRGB(242, 144, 72),
-				Color3.fromRGB(255, 238, 162), 3.5, if visualMobile then 2 else 5)
+			pulseAt("IMPACT_FLASH", CFrame.new(b.pos), Color3.fromRGB(255, 167, 76),
+				Color3.fromRGB(255, 240, 175), 3.5, if visualMobile then 2 else 5, nil, true)
 			burst(b.pos + Vector3.new(0, 1.2, 0), if b.hp == 1 then 12 else 5, false, "barrelFuse")
 			local highlight = b.model:FindFirstChildOfClass("Highlight")
 			if highlight then
-				highlight.FillTransparency = if b.hp == 1 then 0.38 else 0.68
-				highlight.OutlineColor = Color3.fromRGB(255, 104, 32)
+				highlight.FillTransparency = if b.hp == 1 then 0.58 else 0.79
+				highlight.OutlineColor = if b.hp == 1 then Color3.fromRGB(255, 220, 122) else Color3.fromRGB(255, 169, 71)
+				highlight.OutlineTransparency = if b.hp == 1 then 0.05 else 0.24
 			end
 			sfx("sfx_metal_clash", 0.31, 1.25)
 			return "damaged"
@@ -10823,30 +10844,35 @@ function FieldScene.start(opts)
 					local number = (obj.model:GetAttribute("FieldObjectHits") or 0) + 1
 					obj.model:SetAttribute("FieldObjectHits", math.min(number, 999))
 					local impactAt = Vector3.new(obj.pos.X, math.clamp(obj.pos.Y, ORIGIN.Y + 1.2, ORIGIN.Y + 6), obj.pos.Z)
-					local tint = if obj.model:GetAttribute("TerrainTheme") == "mine" then Color3.fromRGB(179, 190, 203)
-						elseif obj.model:GetAttribute("TerrainTheme") == "forest" then Color3.fromRGB(151, 213, 126)
-						else Color3.fromRGB(247, 201, 130)
-					pulseAt("IMPACT_FLASH", CFrame.new(impactAt), tint, Color3.fromRGB(255, 244, 203),
-						if moveId == "heavy" then 5 else 3, if visualMobile then 2 else 4)
+					local reduced = game:GetService("GuiService").ReducedMotionEnabled
+					local tint = if obj.model:GetAttribute("TerrainTheme") == "mine" then Color3.fromRGB(198, 219, 239)
+						elseif obj.model:GetAttribute("TerrainTheme") == "forest" then Color3.fromRGB(191, 232, 143)
+						else Color3.fromRGB(255, 210, 138)
+					pulseAt("IMPACT_FLASH", CFrame.new(impactAt), tint, Color3.fromRGB(255, 246, 214),
+						if moveId == "heavy" then 5 else 3, if visualMobile then 2 else 4, nil, true)
 					if number % 3 == 0 then
 						-- 실제 연타 표시만 준다. 원본 적중/무기 숙련/드롭 정산은 절대 누적하지 않는다.
 						showCombo(string.format("환경 연속 타격 %d회!", number), false, tint)
 					end
-					local effect = Instance.new("Highlight")
-					effect.Name = "FieldObjectImpact"
+					local effect = obj.model:FindFirstChild("FieldObjectImpact")
+					if not effect then
+						effect = Instance.new("Highlight")
+						effect.Name = "FieldObjectImpact"
+						effect.DepthMode = Enum.HighlightDepthMode.Occluded
+						effect.Parent = obj.model
+					end
 					effect.FillColor = tint
-					effect.OutlineColor = Color3.fromRGB(255, 239, 178)
-					effect.FillTransparency = 0.82
-					effect.OutlineTransparency = 0.48
-					effect.Parent = obj.model
+					effect.OutlineColor = tint:Lerp(Color3.fromRGB(255, 247, 217), 0.54)
+					effect.FillTransparency = if reduced then 1 else 0.94
+					effect.OutlineTransparency = if visualMobile then 0.43 else 0.29
 					-- 고정 지형·건축·충돌체는 절대로 기울이거나 이동하지 않는다.
 					-- 기존 타격 섬광은 유지하고, 비충돌 소품만 잠깐 움직인다.
-					if not obj.fixed and obj.radius <= 5 and number % 2 == 0 then
+					if not reduced and not obj.fixed and obj.radius <= 5 and number % 2 == 0 then
 						local tilt = if number % 4 == 0 then -1 else 1
 						obj.model:PivotTo(obj.origin * CFrame.Angles(0, 0, math.rad(tilt * (if moveId == "heavy" then 5 else 2.5))))
 					end
 					task.delay(0.18, function()
-						if effect.Parent then effect:Destroy() end
+						if effect.Parent and obj.lastHit == nowHit then effect:Destroy() end
 						if not obj.fixed and obj.model.Parent and obj.lastHit == nowHit then obj.model:PivotTo(obj.origin) end
 					end)
 				end

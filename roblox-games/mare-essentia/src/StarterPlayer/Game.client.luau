@@ -6087,6 +6087,8 @@ local function call(action, payload, harborFieldSite)
 			end)(),
 			weatherName = view.weather and view.weather.name,
 			weatherId = view.weather and view.weather.id,
+			weatherDay = view.player and view.player.day,
+			navalOperationId = if (action == "WarStart" or action == "WarNext") and view.war then view.war.id else nil,
 			clockTime = game:GetService("Lighting").ClockTime,
 			-- [해역별 해전 연출] 기존 항구 좌표를 배경 선택에만 전달한다. 서버 전투·저장 불변.
 			portId = view.player and view.player.portId,
