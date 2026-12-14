@@ -4532,31 +4532,69 @@ function FieldScene.start(opts)
 			local shade = Instance.new("TextButton")
 			shade.Name, shade.Text, shade.Modal = "FieldRetreatConfirmation", "", true
 			shade.Size, shade.ZIndex = UDim2.fromScale(1, 1), 41
-			shade.BackgroundColor3, shade.BackgroundTransparency = Color3.fromRGB(8, 10, 18), 0.38
-			shade.AutoButtonColor, shade.BorderSizePixel, shade.Visible = false, 0, false
+			shade.BackgroundColor3, shade.BackgroundTransparency = Color3.fromRGB(8, 10, 18), 0.32
+			shade.AutoButtonColor, shade.BorderSizePixel, shade.Visible, shade.Selectable = false, 0, false, false
 			shade.Parent = pl.topHud
 			local box = Instance.new("Frame")
-			box.Name, box.AnchorPoint, box.Position = "FieldRetreatPanel", Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.48)
-			box.Size, box.ZIndex = UDim2.new(1, -36, 0, 156), 42
-			box.BackgroundColor3, box.BorderSizePixel = Color3.fromRGB(35, 26, 29), 0
+			box.Name, box.AnchorPoint, box.Position = "FieldRetreatPanel", Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+			box.Size, box.ZIndex = UDim2.new(1, -24, 0, 200), 42
+			box.BackgroundColor3, box.BorderSizePixel = Color3.fromRGB(243, 219, 173), 0
 			box.Active, box.Parent = true, shade
-			Instance.new("UISizeConstraint", box).MaxSize = Vector2.new(376, 156)
-			Instance.new("UICorner", box).CornerRadius = UDim.new(0, 12)
+			Instance.new("UISizeConstraint", box).MaxSize = Vector2.new(432, 200)
+			Instance.new("UICorner", box).CornerRadius = UDim.new(0, 8)
 			local edge = Instance.new("UIStroke", box)
-			edge.Color, edge.Thickness = Color3.fromRGB(228, 171, 112), 1.7
-			local question = label(box, "탐험을 포기할까요?", 19, Color3.fromRGB(255, 228, 183))
-			question.Size, question.Position, question.ZIndex = UDim2.new(1, -24, 0, 29), UDim2.fromOffset(12, 12), 43
-			local detail = label(box, "완료 보상 없이 항구로 돌아가요.\n저장된 구역은 이어갈 수 있어요.", 13, Color3.fromRGB(240, 222, 204))
-			detail.Size, detail.Position, detail.ZIndex = UDim2.new(1, -24, 0, 50), UDim2.fromOffset(12, 42), 43
-			detail.TextWrapped = true
-			local stay = btn(box, "계속 탐험", Color3.fromRGB(45, 79, 81), UDim2.new(0.5, -15, 0, 44), UDim2.new(0, 10, 1, -10), Vector2.new(0, 1))
-			local confirm = btn(box, "포기하고 귀환", Color3.fromRGB(119, 53, 49), UDim2.new(0.5, -15, 0, 44), UDim2.new(1, -10, 1, -10), Vector2.new(1, 1))
-			for _, choice in { stay, confirm } do
-				choice.ZIndex, choice.TextYAlignment, choice.TextSize = 44, Enum.TextYAlignment.Center, 14
-				local texture = choice:FindFirstChild("FieldLeatherTexture")
-				if texture then texture.Visible = false end
+			edge.Color, edge.Thickness = Color3.fromRGB(142, 91, 44), 1.4
+
+			local function retreatArt(parent, key, name, rect, z, fade)
+				local assetId = AssetIds[key]
+				if not assetId then return end
+				local art = Instance.new("ImageLabel")
+				art.Name, art.Image = name, "rbxassetid://" .. tostring(assetId)
+				art.Active, art.BackgroundTransparency = false, 1
+				art.ImageTransparency = fade
+				art.Size, art.ZIndex = UDim2.fromScale(1, 1), z
+				art.ScaleType, art.SliceCenter, art.SliceScale = Enum.ScaleType.Slice, rect, 0.52
+				art.Parent = parent
 			end
-			stay.Name, confirm.Name = "FieldRetreatCancel", "FieldRetreatConfirm"
+			-- 완료창과 같은 등록 양피지 프레임을 사용하되, 행동판에는 보상 장식을 쓰지 않는다.
+			retreatArt(box, "CardArt/ui_frame_card", "FieldRetreatParchment", Rect.new(62, 62, 194, 194), 43, 0)
+			local question = label(box, "탐험을 포기할까요?", 24, Color3.fromRGB(53, 30, 14))
+			question.Name = "FieldRetreatQuestion"
+			question.Size, question.Position, question.ZIndex = UDim2.new(1, -40, 0, 34), UDim2.fromOffset(20, 23), 44
+			question.TextStrokeTransparency, question.TextScaled = 1, true
+			local limit = Instance.new("UITextSizeConstraint", question)
+			limit.MinTextSize, limit.MaxTextSize = 16, 24
+			local detail = label(box, "완료 보상 없이 항구로 돌아가요.\n저장된 구역은 이어갈 수 있어요.", 15, Color3.fromRGB(65, 43, 25))
+			detail.Name = "FieldRetreatDetail"
+			detail.Size, detail.Position, detail.ZIndex = UDim2.new(1, -40, 0, 66), UDim2.fromOffset(20, 61), 44
+			detail.TextWrapped, detail.TextStrokeTransparency = true, 1
+
+			local function retreatChoice(name, text, key, surface, ink, right)
+				-- 버튼 글자·터치 영역을 배경보다 위에 두고, 이미지 로딩 전에도 동일한 대비를 유지한다.
+				local choice = Instance.new("TextButton")
+				choice.Name, choice.Text = name, text
+				choice.AnchorPoint = Vector2.new(if right then 1 else 0, 1)
+				choice.Position = UDim2.new(if right then 1 else 0, if right then -20 else 20, 1, -17)
+				choice.Size, choice.ZIndex = UDim2.new(0.5, -27, 0, 52), 46
+				choice.BackgroundTransparency, choice.AutoButtonColor = 1, false
+				choice.Font, choice.TextSize, choice.TextColor3 = Enum.Font.GothamBold, 16, ink
+				choice.TextWrapped, choice.TextStrokeTransparency = true, 1
+				local padding = Instance.new("UIPadding", choice)
+				padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 9), UDim.new(0, 9)
+				local plate = Instance.new("Frame")
+				plate.Name, plate.ZIndex = name .. "Plate", 44
+				plate.AnchorPoint, plate.Position, plate.Size = choice.AnchorPoint, choice.Position, choice.Size
+				plate.Active, plate.BorderSizePixel, plate.BackgroundColor3 = false, 0, surface
+				Instance.new("UICorner", plate).CornerRadius = UDim.new(0, 9)
+				plate.Parent = box
+				retreatArt(plate, key, "FieldRetreatChoiceArt", Rect.new(32, 24, 224, 72), 45, 0.68)
+				choice.Parent = box
+				return choice
+			end
+			local stay = retreatChoice("FieldRetreatCancel", "계속 탐험", "CardArt/ui_button_gold",
+				Color3.fromRGB(249, 202, 119), Color3.fromRGB(35, 20, 7), false)
+			local confirm = retreatChoice("FieldRetreatConfirm", "포기하고 귀환", "CardArt/ui_button_grey",
+				Color3.fromRGB(44, 38, 33), Color3.fromRGB(255, 247, 221), true)
 			leave.Activated:Connect(function()
 				if not finished and not completePopup.Visible then shade.Visible = true end
 			end)
