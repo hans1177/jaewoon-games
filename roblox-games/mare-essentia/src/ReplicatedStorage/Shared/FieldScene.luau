@@ -4929,9 +4929,9 @@ function FieldScene.start(opts)
 			if i == found + 1 then folder:SetAttribute("FieldCurrentZoneName", zoneName) end
 			-- [승인 소품] 완료 구역 재접속 시에도 동일 배치. 기존 난수·전투 물리에는 관여하지 않는다.
 			-- 중앙 동선에서 벗어난 평탄한 지면만 사용하고 수면/겹침/미등록 원본은 건너뛴다.
-			if (props or (not route and not special and not extraction)) and i > found then
+			if (props or (not special and not extraction)) and i > found then
 				zoneSceneryBuilders[i] = function()
-				if finished or not folder.Parent or not anchor.Parent or i ~= found + 1 then return end
+				if finished or not folder.Parent or not anchor.Parent or i ~= found + 1 or (route and not props) then return end
 				if folder:FindFirstChild("FieldZoneScenery" .. i) then return end
 				local group = Instance.new("Folder")
 				group.Name = "FieldZoneScenery" .. i
@@ -4964,7 +4964,8 @@ function FieldScene.start(opts)
 					end
 				end
 				-- 일반 조사 실물도 활성 구역에만 배치하고 완료 시 같은 그룹에서 정리한다.
-				if not route and not special and not extraction then
+				if not special and not extraction then
+					if not route then
 						-- [일반 발견물] 등록 소품 중 하나(상자·항아리·지도·기록장·잔해)로 보여 준다.
 						local props = { { "Naval", "chest", 3.2 }, { "Relics", "pot", 2 }, { "Relics", "map-rolled", 1.8 }, { "Relics", "journal-closed", 1.6 }, { "Terrain", "debris", 3 } }
 						local pick = if i == 2 and targetCard and (targetCard.field == "Goods" or targetCard.field == "Shipbuilding") and (opts.danger or 1) >= 3
@@ -4972,6 +4973,7 @@ function FieldScene.start(opts)
 						if not placeModel(group, pick[1], pick[2], pos, pick[3], false) then
 							placeModel(group, "Naval", "chest", pos, 3.2, false)
 						end
+					end
 				end
 				if #group:GetChildren() == 0 then group:Destroy() end
 				end
