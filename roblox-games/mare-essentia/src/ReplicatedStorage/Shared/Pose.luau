@@ -1948,6 +1948,38 @@ function Pose.residentSectionFrame(left, right, up)
 	return CFrame.fromMatrix((left + right) * 0.5, x, z:Cross(x), z)
 end
 
+-- Only the exact port/culture combinations approved for national resident shoes.
+function Pose.residentExactShoeNation(portId, culture, year)
+	if type(portId) ~= "string" or type(year) ~= "number" or year < 1500 or year >= 1800
+		or (culture ~= "iberia" and culture ~= "nordic" and culture ~= "colonial") then return nil end
+	local port = require(script.Parent.Ports).Ports[portId]
+	local country = port and port.country
+	-- Madeira and the Azores have distinct Ports entries under Portugal in Nations.
+	if culture == "iberia" and (country == "portugal" or country == "madeira" or country == "azores") then
+		return "portugal"
+	elseif culture == "nordic" and (country == "denmark" or country == "sweden") then
+		return country
+	elseif culture == "colonial" and country == "new_spain" then
+		return country
+	end
+	return nil
+end
+
+-- These national extras were authored as one rigid GLB per foot. A combined
+-- skinned pair (or an empty imported shell) must never enter this fitting path.
+function Pose.residentRigidNationalShoeReady(source, foot)
+	if not (foot and foot:IsA("BasePart") and source and source:IsA("Model") and source.Archivable
+		and residentWearableReady(source)) then return false end
+	local realMesh = false
+	for _, item in source:GetDescendants() do
+		if item:IsA("Bone") or item:IsA("Accessory") then return false end
+		if item:IsA("MeshPart") and item.MeshId ~= "" and item.Transparency < 0.95 and item.LocalTransparencyModifier < 0.95 then
+			realMesh = true
+		end
+	end
+	return realMesh
+end
+
 function Pose.applyRegisteredMobOutfit(model, throttled)
 	if not model or not model.Parent or model:GetAttribute("RigType") ~= "R15" then return false end
 	-- [기존 모션 루프 재사용] 모바일의 거리별 복식 갱신은 인물마다 2초 이상 간격을 둔다.
@@ -2182,11 +2214,19 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local workBoots = citizenResident and (string.find(profile, "citizen_worker_", 1, true) == 1
 			or string.find(profile, "citizen_guard_", 1, true) == 1
 			or string.find(profile, "citizen_sailor_", 1, true) == 1)
+		local exactShoeNation = citizenResident and not workBoots
+			and Pose.residentExactShoeNation(model:GetAttribute("AppearancePortId"), culture, year)
+		shoeNation = exactShoeNation or shoeNation
 		local left = shoeNation and not workBoots and ("captain_source_captain_" .. shoeNation .. "_shoe_left")
 		local right = shoeNation and not workBoots and ("captain_source_captain_" .. shoeNation .. "_shoe_right")
 		local regionalPair = left and right and AssetIds["People/" .. left] and AssetIds["People/" .. right]
 			and residentWearableReady(peopleNow and peopleNow:FindFirstChild(left))
 			and residentWearableReady(peopleNow and peopleNow:FindFirstChild(right))
+		if regionalPair and exactShoeNation then
+			regionalPair = AssetIds["People/" .. left] ~= AssetIds["People/" .. right]
+				and Pose.residentRigidNationalShoeReady(peopleNow:FindFirstChild(left), model:FindFirstChild("LeftFoot"))
+				and Pose.residentRigidNationalShoeReady(peopleNow:FindFirstChild(right), model:FindFirstChild("RightFoot"))
+		end
 		local rebuilt = {}
 		for _, spec in specs do
 			if (cultureSlots[spec[1]] or spec[1]) ~= "outfit_boot" then table.insert(rebuilt, spec) end
