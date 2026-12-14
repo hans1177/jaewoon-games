@@ -127,17 +127,27 @@ jobs:
     timeout-minutes: 9
     steps:
       - uses: actions/checkout@v4
+        id: mybox_control_checkout
         with:
           ref: ${{ github.sha }}
           path: mybox-intake-control
           persist-credentials: false
-          sparse-checkout: tools/devloop/mybox_backdrop_intake.py
+          sparse-checkout: |
+            tools/devloop/mybox_backdrop_intake.py
+            tools/devloop/mybox_n_origin_inventory.py
           sparse-checkout-cone-mode: false
       - name: Receive already-public backdrops into N drive only
         env:
           MYBOX_INTAKE_AUTOMATIC: '1'
         shell: powershell
         run: python -I -B .\mybox-intake-control\tools\devloop\mybox_backdrop_intake.py
+      - name: Record local-only status for the opt-in N-drive registration inbox
+        # Recheck the existing canonical source even if public staging lookup failed.
+        if: ${{ !cancelled() && steps.mybox_control_checkout.outcome == 'success' }}
+        env:
+          MYBOX_N_ORIGIN_INVENTORY: '1'
+        shell: powershell
+        run: python -I -B .\mybox-intake-control\tools\devloop\mybox_n_origin_inventory.py
   capture:
     if: github.event_name != 'schedule' && inputs.mybox_intake == '' && github.repository == 'hans1177/jaewoon-games' && (github.event_name == 'push' || inputs.game == 'mare-essentia') && (!inputs.backup_only || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.candidate_ref == '' && inputs.motion_atom == '' && !inputs.video_only && inputs.script == '' && (inputs.port_batch == '0' || inputs.port_batch == '')))
     runs-on: [self-hosted, Windows, X64, "${{ inputs.backup_only && vars.MYBOX_DEDICATED_RUNNER == 'true' && 'roblox-mybox-dedicated' || 'roblox-studio-authenticated' }}"]
