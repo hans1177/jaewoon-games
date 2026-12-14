@@ -1,7 +1,7 @@
 {
  "round": 3,
  "checked": 1524,
- "total": 2003,
+ "total": 2002,
  "average": 98.0,
  "byCategory": {
   "cardart": {
@@ -40,5 +40,21 @@
   }
  ],
  "candidates": 6,
- "updated": 1797201997
+ "updated": 1797243482,
+ "backdrops": {
+  "refs/heads/mare/mybox-stage/antwerp-willow-river": {
+   "revision": "690f482c9c2cbbc64b5b5d1d7d3735f188a9da8c",
+   "models": {
+    "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_antwerp_willow_river.glb": {
+     "state": "RETRY_REQUIRED",
+     "at": 1797243483,
+     "visualQualityApproved": false,
+     "registrationApproved": false
+    }
+   },
+   "at": 1797243482,
+   "state": "RETRY_REQUIRED",
+   "failure": "CalledProcessError"
+  }
+ }
 }
