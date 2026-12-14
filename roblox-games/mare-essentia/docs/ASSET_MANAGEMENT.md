@@ -117,6 +117,13 @@ gh workflow run devloop-studio.yml --repo "$repo" --ref main \
 
 실제 Windows 입고 확인: [북해 중경](https://github.com/hans1177/jaewoon-games/actions/runs/49229273008), [고아 서고츠 산맥](https://github.com/hans1177/jaewoon-games/actions/runs/49229545249). 두 실행에서 N드라이브 로컬 해시가 확인됐고 Studio `capture`는 건너뛰었다. 클라우드 동기화는 미확인, Roblox 등록은 요청하지 않았다.
 
+#### 순수 제작 원본 비공개 입고 (GitHub에 원본 올리지 않음)
+
+- 기존 MYBOX의 `Jaewoon3D/mare-essentia/production-inbox/<종류>/`가 제작 완료 원본용이다. 개인 MYBOX에서 이 폴더를 만들고 기존 전용 러너에서 같은 N드라이브로 보이는지 확인한다. 종류는 원화·아이콘·UI, 지상·해상 배경, 건축·실내, 캐릭터·의상·몬스터·가축, 교역품·유물·재질, 모션·효과·음원을 포함한다. 폴더의 정확한 영문 이름 및 허용 확장자는 `tools/devloop/mybox_backdrop_intake.py`의 `PRIVATE_KINDS`와 `PRIVATE_EXTENSIONS`를 따른다.
+- 완성된 파일을 먼저 넣고 같은 이름의 `.license.json`을 마지막에 넣는다. 예: `Animals/camel.glb` + `Animals/camel.glb.license.json`. 증빙에는 `targetAssetKey: "Animals/camel"`, `intakeMode: "PRIVATE_ARCHIVE_ONLY"`, `sourceSha256`, 실제 저자, `license: "PROJECT_ORIGINAL_ART"` 또는 `"CC0-1.0"`, `derived`를 넣는다. 가공본은 `originalFiles`에 계보를 보존한다. 추측으로 출처를 채우지 않는다. 파일당 64 MiB 이하.
+- 기존 전용 5분 작업이 원본·증빙을 확인한 뒤 개인 MYBOX의 `private-originals/<종류>/` 쪽에 버전별로 보존한다. 기존 파일에 덮어쓰지 않고 N드라이브에서 다시 읽어 일치해야 개별 입고 영수증을 남긴다. 한 번에 최대 8개/128 MiB, 원본 폴더의 파일은 지우지 않는다. 최신 승인 정책의 차단 항목은 계속 제외한다.
+- 예약 지연 때 기존 오너 수동 실행에서 `backup_only=true` + `mybox_intake={"mode":"private-originals"}`를 사용하면 이 보관만 수행한다. `MYBOX_PRIVATE_ARCHIVE=saved:… already:… held:… waiting:… deferred:…`으로 확인한다. 개인 파일명·해시는 공개 로그에 남기지 않는다. 브랜치/공개 저장소 업로드, Dropbox 송신, Roblox 등록 및 배포는 이 경로에서 일어나지 않는다. 클라우드 동기화는 별도로 확인해야 한다.
+
 #### 보류 원본 여러 종: 같은 N드라이브 보관 작업의 수동 묶음 모드
 
 기존 `main`의 오너 수동 실행에서 위와 동일하게 `backup_only=true`를 지정하고, `mybox_intake`에 JSON `{"mode":"hold-backfill","commit":"현재 main의 40자리 SHA","items":[{"path":"기존 inbox-hold 안의 파일 경로","sha256":"원본 SHA-256","licenseSha256":"출처 증빙 파일 자체의 SHA-256"}]}`을 넣는다. 별도 러너·워크플로·토큰을 만들지 않는다. 회차당 원본 최대 8개, 총 원본 64 MiB 이하다. main이 달라지면 옛 요청을 사용하지 않는다.
