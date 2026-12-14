@@ -161,7 +161,11 @@ local function mount(r, slot, cols, total, space)
 	end
 	for _, x in clone:GetDescendants() do
 		if x:IsA("BaseScript") or x:IsA("ProximityPrompt") or x:IsA("BillboardGui") then x:Destroy()
-		elseif x:IsA("BasePart") then x.CanCollide = false; x.CanTouch = false; x.CanQuery = false end
+		elseif x:IsA("BasePart") then x.CanCollide = false; x.CanTouch = false; x.CanQuery = false
+		elseif x:IsA("JointInstance") or x:IsA("WeldConstraint") then
+			-- A clone does not get to drive a joint connected to an instance outside the stand.
+			if (x.Part0 and not x.Part0:IsDescendantOf(clone)) or (x.Part1 and not x.Part1:IsDescendantOf(clone)) then x:Destroy() end
+		end
 	end
 	root.Anchored = true
 	local row = math.floor((slot - 1) / cols)
@@ -246,6 +250,26 @@ function gallery.clothes(first, last)
 	return marker .. (if #payload<5600 then "\n"..payload else "\nFULL_ROWS_IN_STUDIO_LOG")
 end
 local slots = {"trade","board","codex","route","harbor","market","tech","battle","diplomacy","yard","palace"}
+local function houseIdentity(x)
+	local model=tostring(x:GetAttribute("PortOriginalHouse") or x:GetAttribute("PortPlacedAssetKey")
+		or x:GetAttribute("ImportedAsset") or x.ClassName)
+	local form=tostring(x:GetAttribute("Architecture") or x:GetAttribute("HouseForm") or x:GetAttribute("PortHouseForm") or "")
+	local structures, seen={}, {}
+	local function part(p)
+		if not visible(p) then return end
+		local name=(p.Name .. " " .. tostring(p:GetAttribute("ImportedAsset") or "")):lower()
+		local kind=if name:find("roof",1,true) then "roof" elseif name:find("window",1,true) then "window"
+			elseif name:find("door",1,true) or name:find("arch",1,true) or name:find("entry",1,true) then "entry"
+			elseif name:find("wall",1,true) then "wall" else nil
+		if kind then
+			local k=kind .. ":" .. name .. ":" .. tostring(p.Material) .. ":" .. p.MaterialVariant
+			if not seen[k] then seen[k]=true; table.insert(structures,k) end
+		end
+	end
+	part(x); for _, p in x:GetDescendants() do part(p) end
+	table.sort(structures)
+	return model .. "/" .. form .. "/" .. table.concat(structures,";"), model, form, structures
+end
 local function exteriorRows(scene, id, port, level)
 	local rows, candidates, observations = {}, {}, {}
 	local enabled = {
@@ -295,10 +319,8 @@ local function exteriorRows(scene, id, port, level)
 	local housing = {}
 	for _, x in scene:GetChildren() do
 		if x.Name=="HarborHouse" then
-			local form = tostring(x:GetAttribute("PortPlacedAssetKey") or x:GetAttribute("ImportedAsset") or x.ClassName)
-			local roof = tostring(x:GetAttribute("HouseForm") or x:GetAttribute("PortHouseForm") or "")
-			local key = form .. "/" .. roof
-			local h = housing[key] or {count=0,object=nil}; h.count+=1
+			local key,model,form,structures=houseIdentity(x)
+			local h=housing[key] or {count=0,object=nil,model=model,form=form,structures=structures}; h.count+=1
 			if not h.object and body(x) then h.object=x end
 			housing[key]=h
 		else
@@ -318,8 +340,8 @@ local function exteriorRows(scene, id, port, level)
 	table.sort(houseKeys)
 	for _, k in houseKeys do
 		local h=housing[k]
-		printRow("HOUSING",{port=id,tier=level,source=k,count=h.count,shown=h.object~=nil and 1 or 0})
-		if h.object then table.insert(rows,{name="house/"..k,obj=h.object,status="REPRESENTATIVE_OF_"..h.count}) end
+		printRow("HOUSING",{port=id,tier=level,source=h.model,form=h.form,structures=h.structures,count=h.count,shown=h.object~=nil and 1 or 0})
+		if h.object then table.insert(rows,{name="house/"..h.model.."/"..h.form,obj=h.object,status="REPRESENTATIVE_OF_"..h.count}) end
 	end
 	return rows, observations
 end
