@@ -4,7 +4,9 @@
 -- 주의: Studio 에서 아직 확인하지 않았다(R15 소환, 걷기 애니메이션 id, 공격 예고 표시).
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Official = require(Shared:WaitForChild("OfficialAdvancedRig"))
 local A = require(Shared:WaitForChild("ActionCombat"))
 
 local Arena = {}
@@ -22,8 +24,21 @@ local function buildR15(kind, def)
 	local c = COLORS[kind] or Color3.fromRGB(120, 120, 120)
 	desc.HeadColor, desc.TorsoColor, desc.LeftArmColor, desc.RightArmColor, desc.LeftLegColor, desc.RightLegColor = c, c, c, c, c, c
 	local ok, model = pcall(function()
+		local shelf = ReplicatedStorage:FindFirstChild("MareAssets")
+		local people = shelf and shelf:FindFirstChild("People")
+		local block = people and people:FindFirstChild(Official.blockModelName)
+		if block and block:GetAttribute("MareOfficialRigJoints") == 52 and ReplicatedStorage:GetAttribute("MareBlockRigState") == "READY_52" then
+			local body = Official.cloneBody(block, CFrame.identity)
+			if body then
+				for _, part in body:GetChildren() do
+					if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then part.Color = c end
+				end
+			end
+			return body
+		end
 		return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
 	end)
+	desc:Destroy()
 	if not ok or not model then
 		warn("R15 적 소환 실패: " .. tostring(model))
 		return nil
