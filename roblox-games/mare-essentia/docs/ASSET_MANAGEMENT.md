@@ -61,9 +61,11 @@
 
 `main`의 **MYBOX Backdrop Intake Sweep**이 기존 전용 Windows 실행기 큐에서 돌며 예약 주기는 5분이다. GitHub 실행 지연, API 요청 제한, 앞선 대기열에 따라 실제 입고는 더 늦을 수 있다. 한 번에 새 원본 최대 3쌍을 처리하고, 보류된 항목 뒤의 제출도 순서대로 확인한다. 기존 전용 플래그 `MYBOX_DEDICATED_RUNNER=true` 및 온라인 `roblox-mybox-dedicated` 러너가 필요하며 공용 Studio 러너로 대신 실행하지 않는다. 전용 상태나 스케줄 실행 여부는 Actions에서 확인한다.
 
-고정된 커밋의 두 Git blob과 SHA-256을 확인하고 N드라이브에 파일을 다시 읽어 영수증을 남긴다. 이미 검증된 쌍은 중복 복사하지 않고 기존 파일은 덮어쓰지 않는다. `MYBOX_INTAKE_AUTO_HELD`는 그 파일 쌍의 보류이며 등록 재시도를 뜻하지 않는다. N드라이브 영수증은 **원본 보관 증빙만**이다. 시각·권리 검수, Roblox 등록, 게임 연결, 배포나 MYBOX 클라우드 동기화를 승인·보장하지 않는다.
+고정된 커밋의 두 Git blob과 SHA-256을 확인하고 N드라이브에 파일을 다시 읽어 영수증을 남긴다. 이미 검증된 쌍은 중복 복사하지 않고 기존 파일은 덮어쓰지 않는다. 자동 입고는 glTF 노드의 다중 부모·자기 참조·순환 연결을 파일 복사 전에 거절한다. `MYBOX_INTAKE_AUTO_DECLINED`면 해당 커밋에는 완료 영수증을 만들지 않고 재시도하지 않는다. 구조와 증빙 해시를 고친 새 커밋을 올리면 다음에 다시 확인한다. 다른 파일은 계속 처리한다. `MYBOX_INTAKE_AUTO_HELD`는 파일 쌍이 처리되지 않았다는 뜻이지 등록 재시도가 아니다. N드라이브 영수증은 **원본 보관 증빙만**이다. 시각·권리 검수, Roblox 등록, 게임 연결, 배포나 MYBOX 클라우드 동기화를 승인·보장하지 않는다.
 
 #### 기존 수동 입고 (즉시 요청이나 이미 공개된 main 원본)
+
+오너가 원본 보존을 명시한 수동 입고에는 새 자동 노드 구조 검사를 적용하지 않는다. 이렇게 보관한 원본도 시각 검수나 등록 승인으로 기록하지 않는다.
 
 1. **Linux에서 원본과 출처를 준비한다.** 오너가 지정한 동일 저장소의 `mare/mybox-stage/<slug>` 브랜치에 이미 공개 승인된 GLB와 `<이름>.glb.license.json`을 나란히 둔다. 이미 공개된 `main` 원본도 쓸 수 있다. `roblox-games/mare-essentia/assets/` 아래 `inbox-hold/Terrain/field_<지점id>.glb` 또는 `inbox-hold/Naval/sea_<해역id>_<near|mid|far>.glb` 형태다. 같은 분류의 `inbox/`, 기존 `terrain/`·`naval/`도 지원한다.
 2. **입력 JSON을 만든다.** `mybox_intake`는 `branch`, 그 브랜치의 현재 40자리 커밋 SHA인 `commit`, 모델의 저장소 상대 경로 `path`, GLB 해시 `sha256`, 라이선스 파일 자체의 해시 `licenseSha256`을 받는다. 두 해시는 SHA-256이다. 증빙 파일에는 저자·출처, `PROJECT_ORIGINAL_ART` 또는 `CC0-1.0`, 같은 GLB 해시(`sourceSha256` 또는 `sha256`)를 기록한다. 차단 원본이나 외부 텍스처 참조가 있는 GLB는 받지 않는다(모델 최대 20 MiB, 증빙 최대 256 KiB).

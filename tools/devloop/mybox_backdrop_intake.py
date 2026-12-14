@@ -4,6 +4,7 @@
 Owner dispatch and trusted main scheduling are intake only, neither publication
 nor registration approval. A staging branch contributes bytes, not code.
 """
+from array import array
 import hashlib
 import json
 import os
@@ -85,7 +86,42 @@ def read_public(url, limit, accept):
     return data
 
 
-def collect(request, key, read=read_public):
+def validate_node_hierarchy(scene):
+    # Khronos glTF 2.0 §3.5.2: node links must form disjoint strict trees.
+    # This is a bounded, iterative data-format check, not a visual import.
+    nodes = scene.get("nodes", [])
+    if not isinstance(nodes, list):
+        raise ValueError("MYBOX_INTAKE_GLB_NODE_INVALID_LINK")
+    parents = array("i", [-1]) * len(nodes)
+    for index, node in enumerate(nodes):
+        children = node.get("children", []) if isinstance(node, dict) else None
+        if not isinstance(children, list):
+            raise ValueError("MYBOX_INTAKE_GLB_NODE_INVALID_LINK")
+        for child in children:
+            if type(child) is not int or not 0 <= child < len(nodes):
+                raise ValueError("MYBOX_INTAKE_GLB_NODE_INVALID_LINK")
+            if child == index:
+                raise ValueError("MYBOX_INTAKE_GLB_NODE_SELF_LINK")
+            if parents[child] != -1:
+                raise ValueError("MYBOX_INTAKE_GLB_NODE_MULTIPLE_PARENTS")
+            parents[child] = index
+    # Follow single parent pointers, including nodes unreachable from scenes.
+    # 0 = unseen, 1 = current chain, 2 = already verified. No recursion.
+    marks = bytearray(len(nodes))
+    for index in range(len(nodes)):
+        cursor = index
+        while cursor != -1 and marks[cursor] == 0:
+            marks[cursor] = 1
+            cursor = parents[cursor]
+        if cursor != -1 and marks[cursor] == 1:
+            raise ValueError("MYBOX_INTAKE_GLB_NODE_CYCLE")
+        cursor = index
+        while cursor != -1 and marks[cursor] == 1:
+            marks[cursor] = 2
+            cursor = parents[cursor]
+
+
+def collect(request, key, read=read_public, *, check_node_hierarchy=False):
     # Ref lookup on this repository rejects detached or fork-only commit IDs.
     branch = request["branch"]
     ref = json_object(read(
@@ -122,11 +158,25 @@ def collect(request, key, read=read_public):
     json_len, chunk_type = struct.unpack_from("<I4s", model, 12)
     if json_len % 4 or chunk_type != b"JSON" or not 0 < json_len <= len(model) - 20:
         raise ValueError("MYBOX_INTAKE_GLB_JSON_CHUNK")
-    scene = json_object(model[20:20 + json_len])
+    try:
+        scene = json_object(model[20:20 + json_len])
+    except (ValueError, RecursionError):
+        if check_node_hierarchy:
+            raise ValueError("MYBOX_INTAKE_GLB_JSON_INVALID") from None
+        raise
+    if check_node_hierarchy:
+        if not isinstance(scene.get("asset"), dict):
+            raise ValueError("MYBOX_INTAKE_GLB_JSON_INVALID")
+        for field in ("buffers", "images"):
+            rows = scene.get(field, [])
+            if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+                raise ValueError("MYBOX_INTAKE_GLB_JSON_INVALID")
     if scene.get("asset", {}).get("version") != "2.0" or any(
         "uri" in item for field in ("buffers", "images") for item in scene.get(field, [])
     ):
         raise ValueError("MYBOX_INTAKE_GLB_NOT_SELF_CONTAINED")
+    if check_node_hierarchy:
+        validate_node_hierarchy(scene)
     return model, proof_bytes
 
 
@@ -177,10 +227,10 @@ def save_no_replace(path, content):
         tmp.unlink(missing_ok=True)
 
 
-def archive(root, raw, read=read_public, reserve=lambda _size: None):
+def archive(root, raw, read=read_public, reserve=lambda _size: None, *, check_node_hierarchy=False):
     request, kind, stem = intake_request(raw)
     key = f"{kind}/{stem}"
-    model, proof = collect(request, key, read)
+    model, proof = collect(request, key, read, check_node_hierarchy=check_node_hierarchy)
     verified_path(root, want_directory=True)
     folder = root / kind.lower()
     folder.mkdir(exist_ok=True)
@@ -216,6 +266,14 @@ AUTO_SCAN = 8
 AUTO_BATCH = 3
 AUTO_MAX_REFS = 2048
 AUTO_INDEX_LIMIT = 1024**2
+# These failures are determined by hash-verified immutable GLB bytes. Network
+# errors, moved refs, proof errors and local disk failures are not cached here.
+DECLINED_FORMATS = frozenset({
+    "MYBOX_INTAKE_GLB_HEADER", "MYBOX_INTAKE_GLB_JSON_CHUNK", "MYBOX_INTAKE_GLB_JSON_INVALID",
+    "MYBOX_INTAKE_GLB_NOT_SELF_CONTAINED", "MYBOX_INTAKE_GLB_NODE_INVALID_LINK",
+    "MYBOX_INTAKE_GLB_NODE_SELF_LINK", "MYBOX_INTAKE_GLB_NODE_MULTIPLE_PARENTS",
+    "MYBOX_INTAKE_GLB_NODE_CYCLE",
+})
 INTAKE_RECEIPT = re.compile(r"[a-z0-9_]{1,90}-[a-f0-9]{12}\.glb\.intake-[a-f0-9]{12}\.json")
 
 
@@ -286,7 +344,9 @@ def stage_pair(root, branch, commit, read, reserve):
 
     # Manual and automatic callers share the existing ref check, provenance
     # rules, GLB validation, free-space guard, byte readback and receipt writer.
-    return archive(root, raw, read=read_pinned, reserve=reserve)
+    # Automatic intake declines malformed GLBs before creating any archive
+    # files. The explicit manual lane can still preserve the exact raw bytes.
+    return archive(root, raw, read=read_pinned, reserve=reserve, check_node_hierarchy=True)
 
 
 def completed_here(root, marker, commit):
@@ -355,20 +415,27 @@ def auto_sweep(root, read=read_public, reserve=lambda _size: None):
             raise ValueError("MYBOX_INTAKE_AUTO_CURSOR_SIZE")
         previous = json_object(state_path.read_bytes())
         if (previous.get("version") != 1 or not isinstance(previous.get("after"), str)
-                or not isinstance(previous.get("done"), dict)):
+                or not isinstance(previous.get("done"), dict)
+                or not isinstance(previous.get("declined", {}), dict)):
             raise ValueError("MYBOX_INTAKE_AUTO_CURSOR_INVALID")
     refs = stage_tips(read)
     after = previous.get("after", "")
     done = {b: r for b, r in previous.get("done", {}).items() if b in refs}
     ordered = sorted(refs, key=lambda b: (b <= after, b))
-    results, held = [], []
-    checked = skipped = attempted = 0
+    declined = {branch: row for branch, row in previous.get("declined", {}).items()
+                if branch in refs and isinstance(row, list) and len(row) == 2
+                and row[0] == refs[branch] and isinstance(row[1], str) and row[1] in DECLINED_FORMATS}
+    results, held, rejected = [], [], []
+    checked = skipped = attempted = skipped_declined = 0
     for branch in ordered[:AUTO_SCAN]:
         if attempted >= AUTO_BATCH:
             break
         after = branch
         checked += 1
         commit = refs[branch]
+        if branch in declined:
+            skipped_declined += 1
+            continue
         if completed_here(root, done.get(branch), commit):
             skipped += 1
             continue
@@ -382,17 +449,21 @@ def auto_sweep(root, read=read_public, reserve=lambda _size: None):
                 break  # Do not compound a shared unauthenticated rate limit.
         except URLError:
             held.append((branch, "MYBOX_INTAKE_SOURCE_UNAVAILABLE"))
-        except (AttributeError, OSError, TypeError, ValueError) as error:
+        except (AttributeError, OSError, RecursionError, TypeError, ValueError) as error:
             reason = str(error)
-            held.append((branch, reason if re.fullmatch(r"MYBOX_INTAKE_[A-Z_]+", reason)
-                         else f"MYBOX_INTAKE_FAILED_{type(error).__name__}"))
+            if reason in DECLINED_FORMATS:
+                declined[branch] = [commit, reason]
+                rejected.append((branch, commit, reason))
+            else:
+                held.append((branch, reason if re.fullmatch(r"MYBOX_INTAKE_[A-Z_]+", reason)
+                             else f"MYBOX_INTAKE_FAILED_{type(error).__name__}"))
         else:
             done[branch] = [commit, receipt["key"].split("/", 1)[0].lower(), filename]
             results.append((receipt, filename))
-    cursor = {"version": 1, "after": after, "done": done}
+    cursor = {"version": 1, "after": after, "done": done, "declined": declined}
     if cursor != previous:
         save_cursor(state_path, cursor)
-    return results, held, checked, skipped
+    return results, held, checked, skipped, rejected, skipped_declined
 
 
 def report(receipt, name):
@@ -429,13 +500,16 @@ def main():
     if manual:
         report(*archive(root, os.environ.get("MYBOX_INTAKE_REQUEST", ""), reserve=reserve))
         return
-    results, held, checked, skipped = auto_sweep(root, reserve=reserve)
+    results, held, checked, skipped, rejected, skipped_declined = auto_sweep(root, reserve=reserve)
     for receipt, name in results:
         report(receipt, name)
     for branch, reason in held:
         print(f"MYBOX_INTAKE_AUTO_HELD={branch} {reason}")
+    for branch, commit, reason in rejected:
+        print(f"MYBOX_INTAKE_AUTO_DECLINED={branch} {commit} {reason}")
     print(f"MYBOX_INTAKE_AUTO_SWEEP=checked:{checked} verified:{len(results)} "
-          f"already_verified:{skipped} held:{len(held)}")
+          f"already_verified:{skipped} held:{len(held)} "
+          f"declined:{len(rejected)} already_declined:{skipped_declined}")
 
 
 if __name__ == "__main__":
