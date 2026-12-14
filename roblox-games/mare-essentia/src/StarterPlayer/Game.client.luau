@@ -2072,54 +2072,6 @@ do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 
 	mastheadSize.MaxTextSize = 23
 	mastheadSize.Parent = headerLabel
 end
-do
-	H.pageHelpButton = mkButton(H.pageMasthead, "?", COLORS.paper, UDim2.fromOffset(44, 44), function()
-		if H.pageHelpPanel and H.pageHelpButton.Visible then
-			H.pageHelpPanel.Visible = not H.pageHelpPanel.Visible
-		end
-	end, true)
-	H.pageHelpButton.Name = "TabHelpButton"
-	H.pageHelpButton:SetAttribute("AccessiblePurpose", "현재 탭 도움말")
-	H.pageHelpButton.Visible = false
-	H.pageHelpPanel = Instance.new("Frame")
-	H.pageHelpPanel.Name = "TabHelpPopup"
-	H.pageHelpPanel.BackgroundColor3 = COLORS.paper
-	H.pageHelpPanel.BorderSizePixel = 0
-	H.pageHelpPanel.ZIndex = 70
-	H.pageHelpPanel.Active = true
-	H.pageHelpPanel.Visible = false
-	H.pageHelpPanel.Parent = mainInner
-	corner(H.pageHelpPanel, 8)
-	local border = Instance.new("UIStroke")
-	border.Color = UI_BRASS_DARK
-	border.Thickness = 1.5
-	border.Parent = H.pageHelpPanel
-	H.pageHelpTitle = mkLabel(H.pageHelpPanel, "", 16, INK, true)
-	H.pageHelpTitle.AutomaticSize = Enum.AutomaticSize.None
-	H.pageHelpTitle.Size = UDim2.new(1, -60, 0, 25)
-	H.pageHelpTitle.Position = UDim2.fromOffset(10, 8)
-	H.pageHelpTitle.TextTruncate = Enum.TextTruncate.AtEnd
-	H.pageHelpTitle.ZIndex = 71
-	H.pageHelpText = mkLabel(H.pageHelpPanel, "", 15, INK_SOFT, false)
-	H.pageHelpText.AutomaticSize = Enum.AutomaticSize.None
-	H.pageHelpText.Position = UDim2.fromOffset(10, 39)
-	H.pageHelpText.Size = UDim2.new(1, -20, 1, -45)
-	H.pageHelpText.TextWrapped = true
-	H.pageHelpText.TextYAlignment = Enum.TextYAlignment.Top
-	H.pageHelpText.ZIndex = 71
-	local dismiss = mkButton(H.pageHelpPanel, "×", COLORS.paper, UDim2.fromOffset(44, 44), function()
-		H.pageHelpPanel.Visible = false
-	end, true)
-	dismiss.Name = "TabHelpClose"
-	dismiss.Position = UDim2.new(1, -46, 0, 0)
-	dismiss.ZIndex = 72
-	for _, child in dismiss:GetChildren() do
-		if child:IsA("GuiObject") then child.ZIndex = 73 end
-	end
-	main:GetPropertyChangedSignal("Visible"):Connect(function()
-		if not main.Visible then H.pageHelpPanel.Visible = false end
-	end)
-end
 headerLabel.Text = "불러오는 중..."
 headerLabel.Parent = mainInner
 
@@ -2166,28 +2118,6 @@ do
 	st.Thickness = 2
 	st.Parent = portraitImage
 end
--- [선장실] 초상화가 완성되기 전에는 파란 물음표를 표시한다.
-local captainPlaceholder = Instance.new("TextLabel")
-captainPlaceholder.Name = "CaptainPortraitPending"
-captainPlaceholder.Position = UDim2.fromOffset(11, 7)
-captainPlaceholder.Size = UDim2.fromOffset(52, 52)
-captainPlaceholder.BackgroundTransparency = 1 -- [선장 미완성] 배경 없이 기호만 표시
-captainPlaceholder.BorderSizePixel = 0
-captainPlaceholder.Text = "?"
-captainPlaceholder.Font = Enum.Font.GothamBlack
-captainPlaceholder.TextSize = 38
-captainPlaceholder.TextColor3 = Color3.fromRGB(234, 246, 255)
-captainPlaceholder.Visible = false
-captainPlaceholder.Parent = mainInner
-corner(captainPlaceholder, 8)
-do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 변수
-	local pendingStroke = Instance.new("UIStroke")
-	pendingStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	pendingStroke.Color = Color3.fromRGB(214, 170, 82)
-	pendingStroke.Thickness = 2
-	pendingStroke.Parent = captainPlaceholder
-end
-
 local portraitKey = nil
 local PORTRAIT_ROLE = {
 	["교역소"] = "Rogue", ["항만청"] = "Knight", ["조선소"] = "Barbarian",
@@ -2385,7 +2315,6 @@ local function setPortrait(groupName)
 	end
 	portraitKey = identity
 	local pendingCaptainPortrait = groupName == "선장실" and heroId == nil
-	captainPlaceholder.Visible = pendingCaptainPortrait
 	portraitImage.Visible = imageId ~= nil and not pendingCaptainPortrait
 	portraitFrame.Visible = imageId == nil and not pendingCaptainPortrait
 	portraitImage.Image = if imageId then "rbxassetid://" .. tostring(imageId) else ""
@@ -2550,13 +2479,10 @@ function H.layoutBook()
   H.pageMasthead.Size = UDim2.new(1, -8, 0, headerH - 2)
   headerLabel.Position = UDim2.fromOffset(10, 4)
   local titleWidth = math.max(124, width - (if statusInline then 266 + recentW else 64))
-  headerLabel.Size = UDim2.fromOffset(titleWidth - (if H.pageHelpButton.Visible then 48 else 0), 26)
+  headerLabel.Size = UDim2.fromOffset(titleWidth, 26)
   headerLabel.TextSize = 17
-  H.pageHelpButton.Position = UDim2.fromOffset(titleWidth - 36, 1)
-  H.pageHelpPanel.Position = UDim2.fromOffset(8, headerH + 5)
-  H.pageHelpPanel.Size = UDim2.fromOffset(math.clamp(width - 16, 150, 320), 116)
   H.pageDetails.Position = UDim2.fromOffset(10, 25)
-  H.pageDetails.Size = UDim2.fromOffset(titleWidth - (if H.pageHelpButton.Visible then 48 else 0), 20)
+  H.pageDetails.Size = UDim2.fromOffset(titleWidth, 20)
   H.pageDetails.TextSize = 14
   H.menuStatusLabel.Visible = status
   H.menuStatusLabel.AnchorPoint = Vector2.zero
@@ -2569,7 +2495,6 @@ function H.layoutBook()
   -- [기능 아이콘만] 시설 주인 초상은 실제 대화/상세에서 보이고 공통 머리줄에서는 사용하지 않는다.
   portraitImage.Visible = false
   portraitFrame.Visible = false
-  captainPlaceholder.Visible = false
 
   local list = H.tabStrip:FindFirstChildOfClass("UIListLayout")
   if list then
@@ -5602,9 +5527,9 @@ do
 		local dockH = CH * 2 + GAP
 		dockGrid.CellPadding = UDim2.fromOffset(GAP, GAP)
 		dockGrid.CellSize = UDim2.fromOffset(CW, CH)
-		-- 한 화면의 기능에는 입구 하나. 전투·조선·걷기·설정은 두 번째 줄에서만 연다.
+		-- 주 메뉴는 유지하고, 두 번째 줄에서 전경/걷기와 전투의 자리만 교체한다.
 		for i, name in { "Menu_route", "Menu_trade", "JournalButton", "DeckButton", "Menu_codex",
-			"Menu_battle", "ShipyardButton", "ViewToggle", "OptionsButton" } do
+			"ViewToggle", "ShipyardButton", "Menu_battle", "OptionsButton" } do
 			local b = dock:FindFirstChild(name) or hudTop:FindFirstChild(name)
 			if b then
 				if b.Parent ~= dock then b.Parent = dock end
@@ -11027,7 +10952,7 @@ local function openTradeHall()
 			value.Position, value.Size = UDim2.fromOffset(10, 0), UDim2.new(1, -64, 1, 0)
 			value.AutomaticSize, value.TextYAlignment = Enum.AutomaticSize.None, Enum.TextYAlignment.Center
 			value.TextWrapped, value.TextTruncate = false, Enum.TextTruncate.AtEnd
-			local button = mkButton(creditRow, "?", COLORS.gold,
+			local button = mkButton(creditRow, "신용", COLORS.gold,
 				UDim2.fromOffset(48, 48), function()
 					if root:FindFirstChild("TradeCreditPopup") then return end
 					local shade = mkBox(root, UDim2.new(), UDim2.fromScale(1, 1), Color3.fromRGB(19, 24, 33))
@@ -28759,18 +28684,6 @@ function render()
 	headerLabel.Text = if #grp.tabs <= 1 and currentTab ~= "yard" and placeName ~= tabName
 		then placeName .. " · " .. tabName else placeName
 	local detailFacility = H.visitFacility or facilityGroup.name
-	-- 설명은 선택을 돕는 한 줄만. 항구·시설명은 방문 중일 때만 우선 표시.
-	local explain = H.MENU_FOCUS[currentTab]
-	local help = if currentTab == "market" then "상품 목록, 내 판매 내역, 시세와 우편을 확인해요."
-		elseif currentTab == "gwent" then "여기서는 카드 대결을 시작해요. 덱 편성은 내 카드에서 해요."
-		elseif currentTab == "diplomacy" then "국가별 관계와 현재 외교 상태를 확인해요."
-		elseif currentTab == "quest" then "이야기 진행은 내 저널에서 확인해요. 주점에서는 현지 활동을 열어요."
-		elseif explain then explain[2] else nil
-	if H.pageHelpTab ~= currentTab then H.pageHelpPanel.Visible = false; H.pageHelpTab = currentTab end
-	H.pageHelpButton.Visible = help ~= nil
-	H.pageHelpTitle.Text = tabName
-	H.pageHelpText.Text = help or ""
-	if not help then H.pageHelpPanel.Visible = false end
 	H.pageDetails.Text = p.portName .. (if detailFacility == placeName then "" else " · " .. detailFacility)
 	H.pageDetails.Visible = H.facilityFullscreenGroup ~= nil
 	H.layoutBook()
