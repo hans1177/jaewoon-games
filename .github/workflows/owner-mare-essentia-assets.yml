@@ -1171,11 +1171,16 @@ jobs:
           import hashlib,json,os,pathlib,re
           root=pathlib.Path('roblox-games/mare-essentia')
           doc=json.loads((root/'assets/APPROVED_IMAGES.json').read_text(encoding='utf-8'))
-          registry=json.loads((root/'assets-registered.json').read_text(encoding='utf-8'))['assets']
+          registered=json.loads((root/'assets-registered.json').read_text(encoding='utf-8'))
+          registry=registered['assets']
+          excluded=registered.get('excludedImageReceipts',{})
+          excluded_hashes={row.get('sourceSha256') for row in excluded.values() if row.get('sourceSha256')}
           # 등록기에서 실제 사용하는 원화 종류와 승인 해시만 누락 탐지에 사용한다.
           folders={'CardArt':'cardart','Goods':'goods','Menu':'icons','Portraits':'portraits','Materials':'materials'}
           sealed=json.loads((root/'assets/cardart/SEALED.json').read_text(encoding='utf-8')).get('sealed',{})
           for card,digest in doc.get('approved',{}).items():
+              if card in excluded or digest in excluded_hashes:
+                  continue
               if not re.fullmatch(r'(?:CardArt|Goods|Menu|Portraits|Materials)/[a-zA-Z0-9_-]+',card) or not re.fullmatch(r'[a-f0-9]{64}',str(digest)):
                   continue
               kind,name=card.split('/')
@@ -1215,6 +1220,8 @@ jobs:
                   continue
               old=registry.get(card,{})
               digest=review.get('sourceSha256')
+              if card in excluded or digest in excluded_hashes:
+                  continue
               if not digest or doc['approved'].get(card)!=digest or old.get('sourceSha256')==digest:
                   continue
               first_registration = card not in registry and 'replacesSha256' not in review and 'replacesAssetId' not in review
