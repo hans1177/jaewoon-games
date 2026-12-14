@@ -96,7 +96,7 @@
 | 2 겹기와 지붕 (`lapped_clay_roof`) | `architecture` + `crafts` | 지붕 공방 | 지역 기와 모듈 |
 | 2 경사 돌 배수로 (`graded_street_drain`) | `civil_engineering` + `geometry` | 노면 배수로 | 우천 보행 접근 유지 |
 | 2 가마 벽돌 분급 (`fired_brick_grading`) | `chemistry` + `crafts` | 벽돌 가마 | 건설용 합격 벽돌 |
-| 3 높인 창고 저장면 (`raised_warehouse_floor`) | `architecture` + `agronomy` | 곡물창고 | 침수 때 저장 손실 완화 |
+| 3 높인 창고 저장면 (`raised_warehouse_floor`) · 암스테르담 저장 시범 | `architecture` + `agronomy` | 기존 창고 | 실제 비축 곡물과 쌀의 보관 손실 감소. 침수 피해 연결은 설계 단계. |
 | 3 완만한 벽돌 아치 (`segmental_brick_arch`) | `architecture` + `geometry` | 창고 출입구 | 넓은 수레 출입 |
 | 3 배수구 역류 수문 (`outfall_sluice`) | `civil_engineering` + `oceanography` | 배수 수문 | 물길 역류 제어 |
 | 3 계단 하중검증 (`stairwell_load`) | `architecture` + `mechanics` | 다층 작업장 | 상층 짐 운반 가능 |
@@ -108,6 +108,8 @@
 | 5 조간대 안벽 보수 (`tidal_quay_masonry`) | `civil_engineering` + `oceanography` | 안벽 | 침수 부두 사용 복구 |
 | 5 제방과 저수로 연동 (`ring_dike_water_cells`) | `civil_engineering` + `ecology` | 저지대 제방 구획 | 인접 침수 노출 관리 |
 | 5 공용 동력축 (`shared_mill_drive`) | `mechanics` + `crafts` | 다중 맷돌 공방 | 제한된 동력 분배 |
+
+**암스테르담 창고 시범:** 운하 주택(`arch_canal_house`, 암스테르담 건축 답사)과 호밀(`bot_rye`, 함부르크 엘베 강 하구; 농학 연결)의 발견·보고를 모아 **백과 → 현지 문명 기술**에서 제출한다. 공용 접수 후 도시 3단계·공예 연구 1.25·창고 1곳·비축을 넘는 목재 2·국고 240을 갖추면 도시가 한 번 비용과 목재를 쓴다. 창고 가동 중 비축 곡물의 일일 저장 손실은 0.2%→0.1%, 교역품 쌀은 0.05%→0.025%로 줄어든다. 새 창고 외관, 실제 침수 모형, 새 상품, 고정 연도는 추가하지 않는다.
 
 ### 동력·전력·공업 · 20종
 
