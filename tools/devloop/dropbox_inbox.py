@@ -33,7 +33,7 @@ CONTINENT = re.compile(r"^(eu|ea|me|nw|af|sa)_(0[1-9]|[1-4][0-9])\.png$")
 MAX_MODEL = 20 * 1024 * 1024
 MAX_IMAGE = 25 * 1024 * 1024
 MAX_PROOF = 256 * 1024
-PREFLIGHT_WORKERS = 2
+PREFLIGHT_WORKERS = 4
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from asset_color_check import color_problem  # noqa: E402
@@ -711,11 +711,20 @@ def knowledge_zoology_ids(fields):
             if field == "Zoology" and re.fullmatch(r"[a-z0-9_]+", card)}
 
 
-def local_preflight(kind, fn, raw, listed_size, listed_hash, local_source, knowledge_card=False):
-    """Validate an immutable download. No worker sees the repository ledger or the Dropbox client."""
+def local_preflight(src, path, kind, fn, listed_size, listed_hash, local_source, knowledge_card=False):
+    """Download and validate immutable bytes; only the caller writes the repository ledger."""
     if (type(listed_size) is not int or listed_size < 0
             or not isinstance(listed_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", listed_hash)):
         return None, "INBOX_SOURCE_RECEIPT_INVALID", None, None
+    limit = MAX_IMAGE if kind in IMAGE_KINDS else MAX_MODEL
+    if listed_size > limit:
+        return None, "DROPBOX_RESPONSE_LIMIT", None, None
+    try:
+        raw = src.download(path, limit)
+    except RuntimeError as err:
+        return None, str(err), None, None
+    except OSError:
+        return None, "INBOX_SOURCE_READ_FAILED", None, None
     if len(raw) != listed_size:
         return None, "INBOX_SOURCE_CHANGED_AFTER_LIST", None, None
     raw_hash = hashlib.sha256(raw).hexdigest()
@@ -738,17 +747,18 @@ def local_preflight(kind, fn, raw, listed_size, listed_hash, local_source, knowl
 
 
 def ordered_preflight(inputs, workers):
-    """The caller thread fetches and consumes entries in order; only bytes checks run on workers."""
+    """Download and preflight in a bounded window; consume results in original order."""
     if workers == 1:
         for context, job, why in inputs:
             yield context, local_preflight(*job) if job is not None else (None, why, None, None)
         return
-    # Bounded window: Executor.map would eagerly retain all downloaded image/model inputs.
+    # 다운로드·이미지 해석은 최대 4개, 상태 기록·충돌 처리·등록은 기존 단일 작성 흐름.
+    # Executor.map의 전체 선행 작업 예약을 피하고 요청/메모리 사용량을 제한한다.
     pending = deque()
-    with ThreadPoolExecutor(max_workers=PREFLIGHT_WORKERS) as pool:
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         for context, job, why in inputs:
             pending.append((context, pool.submit(local_preflight, *job) if job is not None else None, why))
-            if len(pending) == PREFLIGHT_WORKERS:
+            if len(pending) == workers:
                 current, future, reason = pending.popleft()
                 yield current, future.result() if future is not None else (None, reason, None, None)
         while pending:
@@ -807,7 +817,7 @@ def main():
                 if (approved_doc.get("approved", {}).get(card) != prev.get("sha256")
                         or (fn != "ency_tab_sheet.png" and approved_doc.get("modelOriginals", {}).get(card, {}).get("sourceSha256") != prev.get("sha256"))):
                     continue
-            why, raw = None, None
+            why = None
             if kind not in IMAGE_KINDS | MODEL_KINDS:
                 why = f"모르는 종류 폴더 '{kind}'"
             elif "/" in fn or not NAME.match(fn):
@@ -820,25 +830,21 @@ def main():
                 why = "그림 폴더에는 png/jpg 만"
             elif kind in MODEL_KINDS and not fn.endswith(".glb"):
                 why = "모델 폴더에는 glb 만(FBX 는 GLB 로 바꿔서)"
-            else:
-                try:
-                    raw = src.download(path, MAX_IMAGE if kind in IMAGE_KINDS else MAX_MODEL)
-                except RuntimeError as err:
-                    why = str(err)
-                except OSError:
-                    why = "INBOX_SOURCE_READ_FAILED"
             is_knowledge_card = kind == "CardArt" and stem in card_fields
-            job = (kind, fn, raw, e.get("size"), e.get("content_hash"), bool(local), is_knowledge_card) if raw is not None else None
+            job = (src, path, kind, fn, e.get("size"), e.get("content_hash"), bool(local), is_knowledge_card) if why is None else None
             yield (e, path, kind, fn, stem, model, zoo_key, proof_entries, proof_hash, prev), job, why
 
     workers = 1 if "--serial-preflight" in sys.argv else PREFLIGHT_WORKERS
+    log("DROPBOX_INBOX_READ_PARALLELISM", workers)
     for context, (result, why, digest, data_blob) in ordered_preflight(inputs(), workers):
         e, path, kind, fn, stem, model, zoo_key, proof_entries, proof_hash, prev = context
         rec = {"content_hash": e.get("content_hash"), "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "kind": kind}
         raw_proof, proof_path, existing_inbox = None, None, False
         if model:
             rec["proof_hash"] = proof_hash
-        if why in ("INBOX_SOURCE_RECEIPT_INVALID", "INBOX_SOURCE_CHANGED_AFTER_LIST", "INBOX_SOURCE_READ_FAILED"):
+        if (why in ("INBOX_SOURCE_RECEIPT_INVALID", "INBOX_SOURCE_CHANGED_AFTER_LIST", "INBOX_SOURCE_READ_FAILED",
+                    "DROPBOX_NETWORK_ERROR", "DROPBOX_ACCESS_TOKEN_REAUTH_REQUIRED", "DROPBOX_WRITE_SCOPE_REQUIRED")
+                or (isinstance(why, str) and why.startswith("DROPBOX_HTTP_"))):
             # Metadata no longer identifies these bytes. Retry; never move it to _rejected or stage it.
             rec.update(status="recheck", reason=why)
             if prev and all(prev.get(k) == rec.get(k) for k in ("content_hash", "proof_hash", "status", "reason")):
