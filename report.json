@@ -1,186 +1,49 @@
 {
- "sourceRevision": "457a698c6811756611446f058d785bf7a7e5e1fd",
+ "sourceRevision": "fcf8cf8be9bc234fec507802f1d46c8a40585019",
  "log": [
   {
    "step": 1,
    "ctx": "Client",
-   "out": "MARE_FIXED_STAGE_READY\ntext"
+   "out": "HEALTH_ERR n=13 first=Failed to load sound rbxassetid://91596564232221: User is moderated\nHEALTH_ASSET fail=11 total=11 ids=rbxassetid://94351223562032,rbxassetid://109740462973912,rbxassetid://75474989167241,rbxassetid://127777859653607,rbxassetid://97523170504189,rbxassetid://136896248426407,rbxassetid://106003624028474,rbxassetid://114348792839395,rbxassetid://133042852755465,rbxassetid://74400656121385,rbxassetid://117479066297061\nHEALTH_WORLD mobs=0 mobhp=0 parts=17\nHEALTH_UI 퀘스트=0 항해=6 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
   },
   {
-   "step": 3,
-   "ctx": "Client",
-   "out": "MARE_OFFICIAL_FIT_SOURCE rig=LOAD_FAILED protagonist=nil rig_r15_advanced loaded=false mesh=0 wrap=0 native=0; official_nature_archer_naturearchergirl_shirt_97e5c748 loaded=false mesh=0 wrap=0 native=0; official_clothing_examples_lcl_shoes_workboots_001_779c0829 loaded=false mesh=0 wrap=0 native=0\ntext"
+   "step": 2,
+   "capture": "ap_game",
+   "files": 1
   },
   {
    "step": 4,
    "ctx": "Client",
-   "out": "MARE_OFFICIAL_FIT role=docker joints=nil top=false boots=RIG_PENDING missing=outfit_britain_vest_male:pending,male_peasant_body:not_loaded,hair_buzzed:not_loaded,outfit_apron:not_loaded,outfit_belt:not_loaded,outfit_cuff:not_loaded,outfit_cuff:not_loaded,male_peasant_arms:not_loaded,male_peasant_legs:not_loaded,outfit_boot:not_loaded,outfit_boot:not_loaded,Relics/rope-bundle-b:not_loaded,regional_hair_britain:pending,regional_upper_britain:pending\ntext"
-  },
-  {
-   "step": 6,
-   "capture": "official_london_docker_boots_step_a",
-   "files": 1
-  },
-  {
-   "step": 8,
-   "capture": "official_london_docker_boots_step_b",
-   "files": 1
-  },
-  {
-   "step": 9,
-   "ctx": "Client",
-   "out": "MARE_OFFICIAL_FIT role=forester joints=nil top=false boots=nil missing=outfit_britain_vest_female:pending,female_peasant_body:not_loaded,hair_buzzedfemale:not_loaded,outfit_apron:not_loaded,outfit_belt:not_loaded,outfit_cuff:not_loaded,outfit_cuff:not_loaded,female_peasant_arms:not_loaded,female_peasant_legs:not_loaded,outfit_boot:not_loaded,outfit_boot:not_loaded,acc_ribbon_bow:not_loaded,regional_hair_britain:pending,acc_europe_bonnet:pending,regional_upper_britain:pending\ntext"
-  },
-  {
-   "step": 11,
-   "capture": "official_london_forester_top_step_a",
-   "files": 1
-  },
-  {
-   "step": 13,
-   "capture": "official_london_forester_top_step_b",
-   "files": 1
-  },
-  {
-   "step": 14,
-   "ctx": "Client",
-   "out": "MARE_BUILDING_MISSING:london_trade_1\ntext"
-  },
-  {
-   "step": 16,
-   "capture": "fixed_london_trade_stage1",
-   "files": 1
-  },
-  {
-   "step": 17,
-   "ctx": "Client",
-   "out": "MARE_BUILDING_MISSING:plymouth_trade_1\ntext"
-  },
-  {
-   "step": 19,
-   "capture": "fixed_plymouth_trade_stage1",
-   "files": 1
+   "out": "HEALTH_ERR n=1 first=Failed to load sound rbxassetid://138956805378843: User is moderated\nHEALTH_ASSET fail=11 total=11 ids=rbxassetid://109740462973912,rbxassetid://127777859653607,rbxassetid://75474989167241,rbxassetid://106003624028474,rbxassetid://136896248426407,rbxassetid://94351223562032,rbxassetid://74400656121385,rbxassetid://97523170504189,rbxassetid://114348792839395,rbxassetid://133042852755465,rbxassetid://117479066297061\nHEALTH_WORLD mobs=0 mobhp=0 parts=17\nHEALTH_UI 퀘스트=0 항해=6 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
   }
  ],
- "errors": [
-  "step20:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] ISSING:official_clothing_examples_lcl_shoes_workboots_001_779c0829;docker:RIG_NOT_52;docker:RIG_PENDING;forester:RIG_NOT_52;forester:OFFICIAL_TOP_NOT_ON_ACTOR | text"
- ],
- "stepFailures": [
-  {
-   "step": 20,
-   "type": "luau",
-   "context": "Client",
-   "signature": "UNCLASSIFIED_STEP_FAILURE",
-   "detail": "OR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: MARE_FIXED_REVIEW_NOT_FITTED:SHELF_MISSING:rig_r15_advanced;SHELF_MISSING:official_nature_archer_naturearchergirl_shirt_97e5c748;SHELF_MISSING:official_clothing_examples_lcl_shoes_workboots_001_779c0829;docker:RIG_NOT_52;docker:RIG_PENDING;forester:RIG_NOT_52;forester:OFFICIAL_TOP_NOT_ON_ACTOR | text",
-   "nextScreenshot": null,
-   "continuation": "ABORT_REQUIRED"
-  }
- ],
+ "errors": [],
+ "stepFailures": [],
  "stepTimings": [
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 22006
+   "elapsedMs": 35009
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 740
+   "elapsedMs": 879
   },
   {
    "step": 2,
-   "type": "wait",
-   "elapsedMs": 11016
+   "type": "capture",
+   "elapsedMs": 768
   },
   {
    "step": 3,
-   "type": "luau",
-   "elapsedMs": 37910
+   "type": "wait",
+   "elapsedMs": 20012
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 1012
-  },
-  {
-   "step": 5,
-   "type": "wait",
-   "elapsedMs": 1404
-  },
-  {
-   "step": 6,
-   "type": "capture",
-   "elapsedMs": 629
-  },
-  {
-   "step": 7,
-   "type": "wait",
-   "elapsedMs": 664
-  },
-  {
-   "step": 8,
-   "type": "capture",
-   "elapsedMs": 817
-  },
-  {
-   "step": 9,
-   "type": "luau",
-   "elapsedMs": 540
-  },
-  {
-   "step": 10,
-   "type": "wait",
-   "elapsedMs": 1406
-  },
-  {
-   "step": 11,
-   "type": "capture",
-   "elapsedMs": 961
-  },
-  {
-   "step": 12,
-   "type": "wait",
-   "elapsedMs": 662
-  },
-  {
-   "step": 13,
-   "type": "capture",
-   "elapsedMs": 903
-  },
-  {
-   "step": 14,
-   "type": "luau",
-   "elapsedMs": 481
-  },
-  {
-   "step": 15,
-   "type": "wait",
-   "elapsedMs": 863
-  },
-  {
-   "step": 16,
-   "type": "capture",
-   "elapsedMs": 529
-  },
-  {
-   "step": 17,
-   "type": "luau",
-   "elapsedMs": 428
-  },
-  {
-   "step": 18,
-   "type": "wait",
-   "elapsedMs": 753
-  },
-  {
-   "step": 19,
-   "type": "capture",
-   "elapsedMs": 582
-  },
-  {
-   "step": 20,
-   "type": "luau",
-   "elapsedMs": 1331
+   "elapsedMs": 539
   }
  ],
  "consoleCapture": {
@@ -190,174 +53,59 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 21,
-  "completedSteps": 21,
+  "plannedSteps": 5,
+  "completedSteps": 5,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 6,
-  "capturedFrames": 6,
-  "abortedEarly": true
- },
- "abortDiagnostics": {
-  "step": 20,
-  "type": "luau",
-  "elapsedMs": 440,
-  "context": "Client",
-  "lastScreenshot": "fixed_plymouth_trade_stage1",
-  "lastClick": null,
-  "probes": {
-   "Client": {
-    "reachable": true,
-    "output": "STUDIO_CONTEXT_CLIENT\ntext"
-   },
-   "Server": {
-    "reachable": true,
-    "output": "STUDIO_CONTEXT_SERVER\ntext"
-   }
-  },
-  "transportUnavailable": false
+  "plannedFrames": 1,
+  "capturedFrames": 1,
+  "abortedEarly": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-13228",
-  "sourceRevision": "457a698c6811756611446f058d785bf7a7e5e1fd",
-  "startedAt": "2026-12-14T14:58:40.201Z",
-  "endedAt": "2026-12-14T15:00:06.579Z",
-  "durationSeconds": 86.4,
+  "recordingId": "studio-window-6208",
+  "sourceRevision": "fcf8cf8be9bc234fec507802f1d46c8a40585019",
+  "startedAt": "2026-12-14T15:10:20.661Z",
+  "endedAt": "2026-12-14T15:11:18.599Z",
+  "durationSeconds": 58.15,
   "width": 1280,
   "height": 680,
   "codec": "h264",
   "frameRate": "20/1",
-  "bytes": 12766702,
-  "sha256": "e1b0d4052c61d4e0ddbcddfd97fc3f52d2b5b6359768ca5a35607340f34597bc",
+  "bytes": 11129330,
+  "sha256": "1e74fab4de17df5fd49a2fc17bf2cdb9691547e28224985d03480d1a04f918ab",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.738
+    "seconds": 0.73
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 22.744
+    "seconds": 35.739
    },
    {
     "step": 2,
-    "type": "wait",
-    "name": "",
-    "seconds": 23.484
+    "type": "capture",
+    "name": "ap_game",
+    "seconds": 36.618
    },
    {
     "step": 3,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 34.5
+    "seconds": 37.386
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 72.41
-   },
-   {
-    "step": 5,
-    "type": "wait",
-    "name": "",
-    "seconds": 73.422
-   },
-   {
-    "step": 6,
-    "type": "capture",
-    "name": "official_london_docker_boots_step_a",
-    "seconds": 74.826
-   },
-   {
-    "step": 7,
-    "type": "wait",
-    "name": "",
-    "seconds": 75.455
-   },
-   {
-    "step": 8,
-    "type": "capture",
-    "name": "official_london_docker_boots_step_b",
-    "seconds": 76.122
-   },
-   {
-    "step": 9,
-    "type": "luau",
-    "name": "",
-    "seconds": 76.939
-   },
-   {
-    "step": 10,
-    "type": "wait",
-    "name": "",
-    "seconds": 77.479
-   },
-   {
-    "step": 11,
-    "type": "capture",
-    "name": "official_london_forester_top_step_a",
-    "seconds": 78.885
-   },
-   {
-    "step": 12,
-    "type": "wait",
-    "name": "",
-    "seconds": 79.846
-   },
-   {
-    "step": 13,
-    "type": "capture",
-    "name": "official_london_forester_top_step_b",
-    "seconds": 80.508
-   },
-   {
-    "step": 14,
-    "type": "luau",
-    "name": "",
-    "seconds": 81.411
-   },
-   {
-    "step": 15,
-    "type": "wait",
-    "name": "",
-    "seconds": 81.892
-   },
-   {
-    "step": 16,
-    "type": "capture",
-    "name": "fixed_london_trade_stage1",
-    "seconds": 82.755
-   },
-   {
-    "step": 17,
-    "type": "luau",
-    "name": "",
-    "seconds": 83.284
-   },
-   {
-    "step": 18,
-    "type": "wait",
-    "name": "",
-    "seconds": 83.712
-   },
-   {
-    "step": 19,
-    "type": "capture",
-    "name": "fixed_plymouth_trade_stage1",
-    "seconds": 84.465
-   },
-   {
-    "step": 20,
-    "type": "luau",
-    "name": "",
-    "seconds": 85.047
+    "seconds": 57.398
    }
   ],
   "backend": "studio-window-only",
@@ -365,19 +113,8 @@
  },
  "assetDemandObservations": [],
  "compositeErrors": {
-  "groups": [
-   {
-    "signature": "UNCLASSIFIED_STEP_FAILURE",
-    "count": 1,
-    "steps": [
-     20
-    ],
-    "screenshots": [],
-    "screenshotFiles": [],
-    "recoveries": []
-   }
-  ],
-  "failedSteps": 1,
+  "groups": [],
+  "failedSteps": 0,
   "continuedFailures": 0,
   "remainingSteps": 0,
   "consoleErrors": [],

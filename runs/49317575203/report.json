@@ -1,0 +1,123 @@
+{
+ "sourceRevision": "fcf8cf8be9bc234fec507802f1d46c8a40585019",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "HEALTH_ERR n=13 first=Failed to load sound rbxassetid://91596564232221: User is moderated\nHEALTH_ASSET fail=11 total=11 ids=rbxassetid://94351223562032,rbxassetid://109740462973912,rbxassetid://75474989167241,rbxassetid://127777859653607,rbxassetid://97523170504189,rbxassetid://136896248426407,rbxassetid://106003624028474,rbxassetid://114348792839395,rbxassetid://133042852755465,rbxassetid://74400656121385,rbxassetid://117479066297061\nHEALTH_WORLD mobs=0 mobhp=0 parts=17\nHEALTH_UI 퀘스트=0 항해=6 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
+  },
+  {
+   "step": 2,
+   "capture": "ap_game",
+   "files": 1
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "HEALTH_ERR n=1 first=Failed to load sound rbxassetid://138956805378843: User is moderated\nHEALTH_ASSET fail=11 total=11 ids=rbxassetid://109740462973912,rbxassetid://127777859653607,rbxassetid://75474989167241,rbxassetid://106003624028474,rbxassetid://136896248426407,rbxassetid://94351223562032,rbxassetid://74400656121385,rbxassetid://97523170504189,rbxassetid://114348792839395,rbxassetid://133042852755465,rbxassetid://117479066297061\nHEALTH_WORLD mobs=0 mobhp=0 parts=17\nHEALTH_UI 퀘스트=0 항해=6 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35009
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 879
+  },
+  {
+   "step": 2,
+   "type": "capture",
+   "elapsedMs": 768
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 20012
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 539
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 5,
+  "completedSteps": 5,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 1,
+  "capturedFrames": 1,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-6208",
+  "sourceRevision": "fcf8cf8be9bc234fec507802f1d46c8a40585019",
+  "startedAt": "2026-12-14T15:10:20.661Z",
+  "endedAt": "2026-12-14T15:11:18.599Z",
+  "durationSeconds": 58.15,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "20/1",
+  "bytes": 11129330,
+  "sha256": "1e74fab4de17df5fd49a2fc17bf2cdb9691547e28224985d03480d1a04f918ab",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.73
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.739
+   },
+   {
+    "step": 2,
+    "type": "capture",
+    "name": "ap_game",
+    "seconds": 36.618
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 37.386
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 57.398
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
