@@ -11,6 +11,8 @@
   fix <glb> -o <out> [--kind K] [--yaw 90|180|270] [--height 스터드] [--tex 1024]
                                                원점을 발밑 가운데로(감싸는 뿌리 노드 추가, 메쉬 안 바꿈)·정면 돌리기·
                                                크기 맞추기·큰 텍스처 줄이기
+  repair-backdrop-orphans <glb> -o <새후보.glb> --expected-sha256 <해시>
+                                               확정된 경관 중복 부모만 로컬 가공(원본·등록·승인 유지)
   mobile <glb> -o <out> [--ratio 0.5]          휴대폰판: 뼈 없는 메쉬의 폴리곤을 점 묶기(격자)로 줄인다
   rename-bones <glb> -o <out> [--to r15|animal]  무료 원본(KayKit·Mixamo·Kenney) 뼈 이름 → 표준 이름(이름만)
   rig <glb> -o <후보.glb> --game <게임폴더> --skeleton <json>  승인 정적 메시의 범용 관절·스킨 가중치 제작
@@ -4703,7 +4705,118 @@ def refine_resident_trim(src, out, game, geometry=False):
     return meta
 
 
+def repair_backdrop_orphans(src, out, expected_sha256):
+    """Prepare a new local scenery GLB from proven duplicate identity wrappers only."""
+    src, out = Path(src), Path(out)
+    if not re.fullmatch(r"(?:field_[a-z0-9_]+|sea_[a-z0-9_]+_(?:near|mid|far))\.glb", src.name):
+        raise ValueError("BACKDROP_CANONICAL_SOURCE_NAME_REQUIRED")
+    if out.suffix != ".glb" or not re.fullmatch(r"[0-9a-f]{64}", expected_sha256):
+        raise ValueError("BACKDROP_PINNED_SHA_AND_NEW_GLB_OUTPUT_REQUIRED")
+    with src.open("rb") as handle:
+        raw = handle.read(20_000_001)
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != expected_sha256 or not 28 <= len(raw) <= 20_000_000:
+        raise ValueError("BACKDROP_SOURCE_SHA_OR_SIZE")
+    magic, version, total, json_size, tag = struct.unpack_from("<4sIII4s", raw)
+    end = 20 + json_size
+    if ((magic, version, total, tag) != (b"glTF", 2, len(raw), b"JSON")
+            or not json_size or json_size % 4 or end + 8 > len(raw)):
+        raise ValueError("BACKDROP_GLB_HEADER")
+    bin_size, bin_tag = struct.unpack_from("<I4s", raw, end)
+    if bin_tag != b"BIN\x00" or not bin_size or bin_size % 4 or end + 8 + bin_size != len(raw):
+        raise ValueError("BACKDROP_GLB_BIN_CHUNK")
+    binary_chunk = raw[end:]
+
+    def unique(pairs):
+        result = {}
+        for k, value in pairs:
+            if k in result:
+                raise ValueError("BACKDROP_DUPLICATE_JSON_KEY")
+            result[k] = value
+        return result
+
+    data = json.loads(raw[20:end], object_pairs_hook=unique)
+    # Only the observed static composer is in scope. Unknown features could reference nodes.
+    allowed = {"asset", "scene", "scenes", "nodes", "meshes", "materials", "accessors",
+               "bufferViews", "buffers", "images", "samplers", "textures", "extensionsUsed",
+               "extensionsRequired"}
+    if (set(data) - allowed or data["asset"].get("version") != "2.0"
+            or data["asset"].get("generator") != "Mare approved CC0 mesh adaptation"
+            or any(set(data.get(k, [])) - {"KHR_materials_unlit", "KHR_texture_transform"} for k in ("extensionsUsed", "extensionsRequired"))
+            or len(data["scenes"]) != 1 or data.get("scene", 0) != 0
+            or set(data["scenes"][0]) - {"name", "nodes"}
+            or len(data["buffers"]) != 1 or any("uri" in obj for group in ("buffers", "images")
+                                                 for obj in data.get(group, []))):
+        raise ValueError("BACKDROP_UNRECOGNIZED_STATIC_COMPOSER")
+    nodes = data["nodes"]
+    roots = data["scenes"][0]["nodes"]
+    if not isinstance(nodes, list) or not 1 <= len(nodes) <= 4096 or not isinstance(roots, list) or not roots:
+        raise ValueError("BACKDROP_NODE_LIST")
+    for node in nodes:
+        if (set(node) - {"name", "children", "mesh", "translation", "rotation", "scale", "matrix"}
+                or not isinstance(node.get("children", []), list)
+                or ("mesh" in node and (type(node["mesh"]) is not int or not 0 <= node["mesh"] < len(data["meshes"])))):
+            raise ValueError("BACKDROP_UNSUPPORTED_NODE_REFERENCES")
+    visible, todo = set(), roots.copy()
+    while todo:
+        i = todo.pop()
+        if type(i) is not int or not 0 <= i < len(nodes) or i in visible:
+            raise ValueError("BACKDROP_REACHABLE_GRAPH_NOT_A_TREE")
+        visible.add(i)
+        todo.extend(nodes[i].get("children", []))
+
+    orphans = set(range(len(nodes))) - visible
+    if not orphans:
+        raise ValueError("BACKDROP_NO_PROVEN_ORPHAN_WRAPPER")
+    identity = {"translation": [0, 0, 0], "rotation": [0, 0, 0, 1], "scale": [1, 1, 1]}
+    for i in orphans:
+        node = nodes[i]
+        kids = node.get("children", [])
+        if (node.get("name") != "tmpParent" or set(node) - {"name", "children", *identity}
+                or any(node.get(k, v) != v for k, v in identity.items()) or len(kids) != 1
+                or type(kids[0]) is not int or kids[0] not in visible):
+            raise ValueError("BACKDROP_ORPHAN_NOT_PROVEN_IDENTITY_WRAPPER")
+
+    retained = sorted(visible)
+    renumber = {old: new for new, old in enumerate(retained)}
+    rebuilt = []
+    for i in retained:
+        node = dict(nodes[i])
+        if "children" in node:
+            node["children"] = [renumber[c] for c in node["children"]]
+        rebuilt.append(node)
+        restored = dict(node)
+        if "children" in restored:
+            restored["children"] = [retained[c] for c in restored["children"]]
+        if restored != nodes[i]:
+            raise ValueError("BACKDROP_VISIBLE_GRAPH_CHANGED")
+    data["nodes"] = rebuilt
+    data["scenes"][0]["nodes"] = [renumber[i] for i in roots]
+
+    encoded = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
+    encoded += b" " * (-len(encoded) % 4)
+    candidate = (struct.pack("<4sII", b"glTF", 2, 20 + len(encoded) + len(binary_chunk))
+                 + struct.pack("<I4s", len(encoded), b"JSON") + encoded + binary_chunk)
+    # No in-place operation, overwrite, sidecar rewrite, or approval.
+    with out.open("xb") as handle:
+        handle.write(candidate)
+    return {"state": "LOCAL_CANDIDATE_REVIEW_REQUIRED", "sourceSha256": digest,
+            "candidateSha256": hashlib.sha256(candidate).hexdigest(),
+            "candidateGitBlobSha1": hashlib.sha1(f"blob {len(candidate)}\0".encode("ascii") + candidate).hexdigest(),
+            "binChunkSha256": hashlib.sha256(binary_chunk).hexdigest(),
+            "removedDuplicateOrphanWrappers": len(orphans), "retainedSceneNodes": len(retained)}
+
+
 def main(argv):
+    if argv and argv[0] == "repair-backdrop-orphans":
+        try:
+            if len(argv) != 6 or argv[2] != "-o" or argv[4] != "--expected-sha256":
+                raise ValueError("repair-backdrop-orphans <glb> -o <새후보.glb> --expected-sha256 <해시>")
+            print(json.dumps(repair_backdrop_orphans(argv[1], argv[3], argv[5]), ensure_ascii=False))
+            return 0
+        except (ValueError, OSError, KeyError, TypeError, IndexError, AttributeError) as e:
+            print("경관 구조 복구 보류:", e, file=sys.stderr)
+            return 1
     if np is None:
         print("numpy 필요: pip install numpy")
         return 2
