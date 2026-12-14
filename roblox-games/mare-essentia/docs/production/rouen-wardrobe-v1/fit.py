@@ -86,6 +86,9 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
  if len(meshes)>1:bpy.ops.object.join()
  garment=bpy.context.view_layer.objects.active
  garment.name=src.stem.removesuffix('-fit-v1').removesuffix('-source')
+ if isinstance(alignment,dict) and alignment.get('shoeTransform'):
+  from mathutils import Matrix
+  garment.matrix_world=Matrix(alignment['shoeTransform'])@garment.matrix_world
  # Build an actual surface index in the garment's existing rest coordinates.
  bpy.context.view_layer.update()
  points=[garment.matrix_world@v.co for v in garment.data.vertices]
@@ -101,7 +104,7 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
   bpy.context.collection.objects.link(inner)
  else:
   before=set(bpy.data.objects)
-  bpy.ops.import_scene.fbx(filepath=str(template))
+  bpy.ops.import_scene.fbx(filepath=str(template),use_anim=False)
   imported=set(bpy.data.objects)-before
   candidates=[o for o in imported if o.type=='MESH' and o.name.lower().endswith('_innercage')]
   if len(candidates)!=1:raise ValueError('Template must contain one full-body inner cage')
@@ -115,7 +118,18 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
  bpy.context.view_layer.update()
  world=inner.matrix_world.copy()
  inner.parent=None
- inner.matrix_world=alignment@world
+ if isinstance(alignment,dict):
+  inner.matrix_world=world
+  bpy.context.view_layer.update()
+  layer=inner.data.uv_layers.active
+  signature=cage_layout_hash(tuple(tuple(p.vertices) for p in inner.data.polygons),
+      tuple((loop.vertex_index,tuple(layer.data[loop.index].uv)) for loop in inner.data.loops))
+  if signature!=alignment['layoutSha256'] or len(inner.data.vertices)!=len(alignment['restVertices']):
+   raise ValueError('Template vertex order or UV layout changed')
+  inv=inner.matrix_world.inverted()
+  for v,xyz in zip(inner.data.vertices,alignment['restVertices']):v.co=inv@Vector(xyz)
+  inner.data.update()
+ else:inner.matrix_world=alignment@world
  inner.name=garment.name+'_InnerCage'
  # The outer cage starts as an exact copy: no topology or UV changes.
  outer=inner.copy()
@@ -132,7 +146,9 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
  # Cast outward from each reference vertex; use the farthest cloth surface
  # along that ray, leaving unrelated body areas unchanged. This is a
  # first-pass sculpt candidate, not proof of full enclosure or native fit.
+ allowed=set(alignment['allowedVertices']) if isinstance(alignment,dict) and 'allowedVertices' in alignment else None
  for v in outer.data.vertices:
+  if allowed is not None and v.index not in allowed:continue
   normal=(normal_matrix@v.normal).normalized()
   if normal.length_squared<1e-12:continue
   origin=matrix@v.co
@@ -162,24 +178,29 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
  target=out/(garment.name+'-cage-candidate.blend')
  receipt=target.with_suffix('.json')
  if target.exists() or receipt.exists():raise FileExistsError(str(target))
- bpy.ops.wm.save_as_mainfile(filepath=str(target))
+ # Keep source texture bytes embedded in the private editable candidate.
+ bpy.ops.file.pack_all()
+ bpy.ops.wm.save_as_mainfile(filepath=str(target),compress=True)
  receipt.write_text(json.dumps({
   'stage':'CAGE_SCULPT_CANDIDATE',
   'source':src.name,'sourceSha256':file_hash(src),
   'officialTemplateSha256':template_sha,
   'cageVertices':len(inner.data.vertices),'cageFaces':len(inner.data.polygons),
   'outerMovedVertices':moved,'maxOuterOffset':largest,
-  'alignment':[[float(x) for x in row] for row in alignment],
+  'alignmentMethod':alignment.get('method') if isinstance(alignment,dict) else 'EXPLICIT_REST_MATRIX',
+  'alignmentVerified':False,'skinWeightsPresent':bool(rigs),
+  'candidateSha256':file_hash(target),
+  'alignment':None if isinstance(alignment,dict) else [[float(x) for x in row] for row in alignment],
   'nativeWearVerified':False,'registrationApproved':False,
   'remaining':'Manual enclosure and deformation fitting against the exact game body; native import and wear verification.'
  },indent=2)+'\n',encoding='utf-8')
 
 # Independent Blender processes: bpy is never shared between worker threads.
-def parallel_blender(arguments,requested=4):
+def parallel_blender(arguments,requested=4,allow_partial=False):
  import os,subprocess
  from concurrent.futures import ThreadPoolExecutor
  from collections import deque
- if not arguments:return
+ if not arguments:return []
  cpu=os.cpu_count() or 1
  def free_memory():
   try:
@@ -207,7 +228,8 @@ def parallel_blender(arguments,requested=4):
     return args,result.returncode
    for args,code in pool.map(launch,batch):
     if code:failed.append((args[0],code))
- if failed:raise RuntimeError('WARDROBE_WORKER_FAILED count='+str(len(failed))+' exit='+str(failed[0][1]))
+ if failed and not allow_partial:raise RuntimeError('WARDROBE_WORKER_FAILED count='+str(len(failed))+' exit='+str(failed[0][1]))
+ return failed
 
 def scene_measurement(file,include_cage_uv=False):
  bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -245,12 +267,122 @@ def scene_measurement(file,include_cage_uv=False):
  if include_cage_uv:result['_cageUv']=cage_uv
  return result
 
+# [Private cage alignment] Map official UV seam landmarks to the existing source rig.
+# This is an editable first pass, never evidence of actual wear or native registration.
+def cage_layout_hash(topology,loop_uv):
+ import hashlib,json
+ raw=json.dumps([topology,loop_uv],separators=(',',':'),allow_nan=False).encode()
+ return hashlib.sha256(raw).hexdigest()
+
+def fit_rest_vertices(inner,vertex_parts,bones):
+ import numpy as np
+ def joint(name,tail=False):
+  b=bones.get(name)
+  if b is None:raise ValueError('Missing source rig joint '+name)
+  return b['tail' if tail else 'head']
+ seams=[('Head','UpperTorso','Head',False),('LowerTorso','UpperTorso','UpperTorso',False)]
+ for side in ('Left','Right'):
+  seams.extend([(side+'UpperArm','UpperTorso',side+'UpperArm',False),
+    (side+'LowerArm',side+'UpperArm',side+'LowerArm',False),
+    (side+'Hand',side+'LowerArm',side+'LowerArm',True),
+    (side+'UpperLeg','LowerTorso',side+'UpperLeg',False),
+    (side+'LowerLeg',side+'UpperLeg',side+'LowerLeg',False),
+    (side+'Foot',side+'LowerLeg',side+'LowerLeg',True)])
+ vertices=np.asarray([tuple(p) for p in inner['positions']],dtype=float)
+ anchors=[]; targets=[]
+ for a,b,name,tail in seams:
+  ids=[i for i,parts in enumerate(vertex_parts) if a in parts and b in parts]
+  if len(ids)<3:raise ValueError('Official anatomical UV seam missing')
+  anchors.append(vertices[ids].mean(axis=0));targets.append(joint(name,tail))
+ anchors=np.asarray(anchors);targets=np.asarray(targets)
+ # Interpolate on the XZ plane; preserve depth instead of collapsing the
+ # near-planar source joint centers. Scale comes from actual landmark distances.
+ xz=anchors[:,[0,2]];center=xz.mean(axis=0);span=float(np.ptp(xz,axis=0).max())
+ if span<=0:raise ValueError('Degenerate anatomical landmarks')
+ x=(xz-center)/span
+ ratios=[]
+ for i in range(len(x)):
+  for j in range(i):
+   d=np.linalg.norm(anchors[i,[0,2]]-anchors[j,[0,2]])
+   if d>span*.08:ratios.append(np.linalg.norm(targets[i,[0,2]]-targets[j,[0,2]])/d)
+ scale=float(np.median(ratios))
+ if not math.isfinite(scale) or scale<=0:raise ValueError('Invalid rest scale')
+ def kernel(a,b):
+  r2=((a[:,None,:]-b[None,:,:])**2).sum(axis=2)
+  return .5*r2*np.log(np.maximum(r2,1e-30))
+ poly=np.c_[np.ones(len(x)),x]
+ system=np.block([[kernel(x,x)+np.eye(len(x))*1e-9,poly],[poly.T,np.zeros((3,3))]])
+ values=targets.copy();values[:,1]-=anchors[:,1]*scale
+ coeff=np.linalg.solve(system,np.vstack([values,np.zeros((3,3))]))
+ def evaluate(points):
+  q=(points[:,[0,2]]-center)/span
+  result=np.c_[kernel(q,x),np.ones(len(q)),q]@coeff
+  result[:,1]+=points[:,1]*scale
+  return result
+ mapped=evaluate(vertices)
+ error=float(np.linalg.norm(evaluate(anchors)-targets,axis=1).max())
+ if not np.isfinite(mapped).all() or error>.002 or np.ptp(mapped,axis=0).max()>np.ptp(targets,axis=0).max()*3:
+  raise ValueError('Unstable anatomical alignment')
+ return mapped.tolist(),error
+
+def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
+ import json,tempfile
+ import numpy as np
+ # No public derivative: all mapping files and editable models stay outside checkout.
+ dest=out/'candidates';dest.mkdir(exist_ok=False)
+ common_bones={b['name']:b for b in garments[0]['bones']}
+ layout=cage_layout_hash(inner['topology'],inner['loopUv'])
+ commands=[];rejected=[]
+ with tempfile.TemporaryDirectory(prefix='fit-',dir=out) as work:
+  for src,row in zip(sources,garments):
+   try:
+    bones={b['name']:b for b in row['bones']}
+    shoe=src.stem in ('outfit_korea_boot_left-fit-v1','outfit_korea_boot_right-fit-v1')
+    mapped,error=fit_rest_vertices(inner,vertex_parts,common_bones if shoe else bones)
+    plan={'method':'OFFICIAL_UV_SEAM_SOURCE_REST_CANDIDATE','sourceSha256':row['sha256'],
+      'templateSha256':args.template_sha256,'layoutSha256':layout,'restVertices':mapped,'landmarkError':error}
+    if shoe:
+     side='Left' if '_left-' in src.stem else 'Right'
+     foot=[i for i,parts in enumerate(vertex_parts) if side+'Foot' in parts]
+     if not foot:raise ValueError('Missing official shoe region')
+     pts=np.asarray(mapped)[foot];lo=pts.min(axis=0);hi=pts.max(axis=0)
+     mlo=np.min([m['min'] for m in row['meshes']],axis=0);mhi=np.max([m['max'] for m in row['meshes']],axis=0)
+     width=mhi-mlo
+     if min(width)<=0:raise ValueError('Degenerate shoe source')
+     scale=float(max((hi[0]-lo[0])/width[0],(hi[1]-lo[1])/width[1])*1.08)
+     center=(lo+hi)/2;shift=center-(mlo+mhi)*scale/2
+     shift[2]=lo[2]-.015-mlo[2]*scale
+     plan['shoeTransform']=[[scale,0,0,float(shift[0])],[0,scale,0,float(shift[1])],[0,0,scale,float(shift[2])],[0,0,0,1]]
+     plan['allowedVertices']=foot
+     plan['method']='OFFICIAL_UV_FOOT_SOURCE_REST_CANDIDATE'
+    path=Path(work)/(src.stem+'.json')
+    path.write_text(json.dumps(plan,allow_nan=False),encoding='utf-8')
+    commands.append(['--cage-template',str(args.cage_template.resolve()),'--template-sha256',args.template_sha256,
+      '--cage-source',str(src),'--alignment',str(path),'--max-offset','.6','--private-output',str(dest),'--workers','1'])
+   except (ValueError,ArithmeticError,RuntimeError) as exc:
+    rejected.append({'source':src.name,'reason':type(exc).__name__})
+  failed=parallel_blender(commands,4,allow_partial=True)
+ rows=[]
+ for src in sources:
+  name=src.stem.removesuffix('-fit-v1').removesuffix('-source')
+  blendfile=dest/(name+'-cage-candidate.blend');proof=blendfile.with_suffix('.json')
+  if blendfile.is_file() and proof.is_file():
+   row=json.loads(proof.read_text(encoding='utf-8'))
+   if row.get('candidateSha256')!=file_hash(blendfile) or row.get('sourceSha256')!=file_hash(src) or row.get('registrationApproved') is not False:
+    raise ValueError('Private candidate identity mismatch')
+   rows.append({'source':src.name,'file':blendfile.name,'receipt':proof.name,'sha256':row['candidateSha256']})
+ summary={'stage':'PRIVATE_CAGE_CANDIDATES','requested':len(sources),'completed':len(rows),'rows':rows,
+   'rejected':rejected,'workerFailures':len(failed),'nativeWearVerified':False,'registrationApproved':False}
+ (out/'cage-summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
+ print('MARE_WARDROBE_CANDIDATES='+str(len(rows))+'/'+str(len(sources)),flush=True)
+
 # Private rest-frame measurement for the existing fitting workflow.
 # Official references and their measurements never enter the public checkout.
 def measure_reference(argv):
  import argparse,hashlib,json,re
  parser=argparse.ArgumentParser()
  parser.add_argument('--measure-reference',action='store_true',required=True)
+ parser.add_argument('--prepare-candidates',action='store_true')
  parser.add_argument('--body-reference',type=Path,required=True)
  parser.add_argument('--body-sha256',required=True)
  parser.add_argument('--cage-template',type=Path,required=True)
@@ -291,12 +423,15 @@ def measure_reference(argv):
   for key,indices in part['entries'].items():
    for i in indices:body_index.setdefault(key,[]).append((name,part['positions'][i]))
  matching=set();ambiguous=set();parts=Counter();missing=0
+ vertex_parts=[set() for _ in inner['positions']]
  for key,indices in inner['entries'].items():
   hits=body_index.get(key,[])
   if not hits:missing+=1;continue
   matching.update(indices)
   if any((pos-hits[0][1]).length>0.00001 for _,pos in hits):ambiguous.update(indices)
-  for name in {name for name,_ in hits}:parts[name]+=1
+  for name in {name for name,_ in hits}:
+   parts[name]+=1
+   for i in indices:vertex_parts[i].add(name.removesuffix('_OuterCage'))
  correspondence={'uvDecimalPlaces':5,'bodyCageCount':len([k for k in body_uv if k.lower().endswith('_outercage')]),
    'templateVertices':len(inner['positions']),'matchedTemplateVertices':len(matching),
    'ambiguousTemplateVertices':len(ambiguous),'unmatchedTemplateUvKeys':missing,
@@ -317,6 +452,10 @@ def measure_reference(argv):
     'alignmentVerified':False,'nativeWearVerified':False,'registrationApproved':False},
     stream,ensure_ascii=True,indent=2,allow_nan=False)
  print('MARE_WARDROBE_REST_MEASURED='+str(len(garments)))
+ if args.prepare_candidates:
+  if len(matching)!=len(inner['positions']) or ambiguous or correspondence['bodyCageCount']!=15 or not correspondence['templatePairSameTopologyAndUv']:
+   raise ValueError('Official cage UV correspondence incomplete')
+  prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources)
 
 def main():
  import argparse,sys,json,re
@@ -355,9 +494,17 @@ def main():
  if template.suffix.lower() not in ('.blend','.fbx'):raise ValueError('Use a licensed Blender/FBX template')
  if not re.fullmatch(r'[a-fA-F0-9]{64}',args.template_sha256) or file_hash(template)!=args.template_sha256.lower():
   raise ValueError('Official template hash mismatch')
- alignment=Matrix(json.loads(args.alignment.read_text(encoding='utf-8')))
- if len(alignment)!=4 or len(alignment[0])!=4 or not all(math.isfinite(x) for row in alignment for x in row):
-  raise ValueError('Expected a finite 4x4 rest transform')
+ raw_alignment=json.loads(args.alignment.read_text(encoding='utf-8'))
+ if isinstance(raw_alignment,dict):
+  alignment=raw_alignment
+  if len(args.cage_source)!=1 or alignment.get('sourceSha256')!=file_hash(args.cage_source[0].resolve()) or alignment.get('templateSha256')!=args.template_sha256.lower():
+   raise ValueError('Private rest mapping identity mismatch')
+  if repo_root in args.alignment.resolve().parents or not all(len(row)==3 and all(math.isfinite(x) for x in row) for row in alignment['restVertices']):
+   raise ValueError('Invalid private rest vertices')
+ else:
+  alignment=Matrix(raw_alignment)
+  if len(alignment)!=4 or len(alignment[0])!=4 or not all(math.isfinite(x) for row in alignment for x in row):
+   raise ValueError('Expected a finite 4x4 rest transform')
  if not math.isfinite(args.max_offset) or args.max_offset<=0:raise ValueError('Positive fitting distance required')
  output.mkdir(parents=True,exist_ok=True)
  sources=[src.resolve() for src in args.cage_source]
