@@ -308,19 +308,19 @@ function A.knowledgeStories(quests: any): ({any}, {[string]: any})
 		local single = KNOWLEDGE_SINGLE[q.id]
 		if q.kind ~= "discover_card" or not q.exploreSite or not q.cardId then continue end
 		local homeOpening = A.isLocalCompanionOpening(q) and q.nation
-		local realm = (if homeOpening then "europe" else nil) or (single and single.region) or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId])
+		local realm = q.expandedCompanionRegion or (if homeOpening then "europe" else nil) or (single and single.region) or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId])
 		if not realm then continue end
 		local track = (single and single.track) or q.routeId
-		local key = if homeOpening then "opening:" .. homeOpening else "discovery:" .. (track or q.id)
+		local key = if q.expandedCompanionId then "companion:" .. q.expandedCompanionId elseif homeOpening then "opening:" .. homeOpening else "discovery:" .. (track or q.id)
 		local story = storySets[key]
 		if not story then
-			story = {key=key,name=if track=="pacific" then "별이 가려진 항로" elseif track=="willow" then "장부에 남은 버드나무" elseif single then single.title or q.name else q.routeName or q.name,region=realm,origin=realm,
-				knowledge=true,startNation=homeOpening,steps={},clue=q.discoveryClue,clueScene=single and single.clueScene,
+			story = {key=key,name=if q.expandedCompanionId then ((q.speaker or q.name).." · "..q.name) elseif track=="pacific" then "별이 가려진 항로" elseif track=="willow" then "장부에 남은 버드나무" elseif single then single.title or q.name else q.routeName or q.name,region=realm,origin=realm,
+				knowledge=true,startNation=homeOpening,expandedCompanionId=q.expandedCompanionId,steps={},clue=q.discoveryClue,clueScene=single and single.clueScene,
 				teaser=(single and single.teaser) or firstLine(q.story) }
 			storySets[key] = story
 			table.insert(out, story)
 		end
-		table.insert(story.steps,{q=q,stage=(if homeOpening then tonumber(string.match(q.id,"_(%d)$")) else nil) or (single and single.stage) or q.difficulty or 1,exact=not not homeOpening or EXACT_EVIDENCE[q.exploreSite]==q.cardId})
+		table.insert(story.steps,{q=q,stage=q.expandedCompanionStage or (if homeOpening then tonumber(string.match(q.id,"_(%d)$")) else nil) or (single and single.stage) or q.difficulty or 1,exact=q.expandedCompanionId~=nil or not not homeOpening or EXACT_EVIDENCE[q.exploreSite]==q.cardId})
 		byQuest[q.id] = story
 	end
 	for _, story in out do
@@ -505,7 +505,17 @@ end
 
 function A.isLinkedQuest(q: any): boolean
 	return q~=nil and not q.cardAcquisitionPaused and (q.id=="q_lost_chart_house" or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or A.CompanionJoinByQuest[q.id]~=nil or A.isLocalCompanionOpening(q) or KNOWLEDGE_SINGLE[q.id]~=nil
-		or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId]~=nil) or q.id=="q_first_discovery") == true
+		or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId]~=nil) or q.id=="q_first_discovery" or q.expandedCompanionId~=nil) == true
+end
+
+function A.companionExpeditionSite(site: any,q: any): any
+	local proof=site and q and q.expandedCompanionId and site.companionExpeditions and site.companionExpeditions[q.id]
+	if not proof then return site end
+	local surface=table.clone(site)
+	surface.unlocked,surface.locked,surface.left=proof.locked==nil,proof.locked,1
+	surface.observableCards={q.cardId} -- the exact quest token lets server distinguish revisit from a normal discovery
+	surface.fieldCheckpoint=nil
+	return surface
 end
 
 function A.isDiscoveryIntro(q: any): boolean

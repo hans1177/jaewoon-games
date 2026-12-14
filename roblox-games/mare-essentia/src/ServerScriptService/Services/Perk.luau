@@ -381,6 +381,32 @@ return function(D, S)
 
 	-- Exact story and chapter proof come from saved server actions, never from the recruit payload.
 	local function recruitmentInfo(state, c)
+		local expansion = Sp.CompanionExpansionById[c.id]
+		if expansion then
+			local chain = D.Quests.CompanionExpeditions[c.id]
+			local port = chain and D.Ports.Ports[chain.home]
+			local result = { portId=expansion.homePort, portName=port and port.name, stage="pending" }
+			if table.find(state.companions,c.id) then result.stage="joined"; return result,nil end
+			if not chain or not port then return result,"이 동료의 영입 이야기를 준비하고 있어요" end
+			local current
+			if state.quests.done[chain.final]~=true then
+				for _, step in chain.steps do if state.quests.done[step.id]~=true then current=step; break end end
+			end
+			if current then
+				local where=D.Ports.Ports[current.portId]
+				result.questId,result.questName=current.id,current.name
+				result.stage=if current.id==chain.first then "encounter" else "quest"
+				return result,string.format("%s에서 「%s」%s",where and where.name or port.name,current.name,
+					if current.id==chain.first then "의 단서를 찾아보세요" else "를 이어가세요")
+			end
+			result.questId=chain.final
+			if state.portId~=chain.home then
+				result.stage="harbor"
+				return result,string.format("마지막 기록을 가지고 %s에서 직접 영입하세요",port.name)
+			end
+			result.stage="ready"
+			return result,nil
+		end
 		local rule = Sp.CompanionRecruitment[c.id]
 		if not rule then return nil, nil end
 		local quest = D.Quests.ById[rule.questId]
@@ -649,8 +675,13 @@ return function(D, S)
 			return false, "함께하고 있지 않아요"
 		end
 		local tier = Sp.affinityTier(affinityOf(state, id))
-		local pool = D.CompanionTalk.Talk[id][tier]
-		local line = pool[math.min(#pool, math.floor(ctx.rng() * #pool) + 1)]
+		local authoredTalk = D.CompanionTalk.Talk[id]
+		local pool = authoredTalk and authoredTalk[tier]
+		local expansion = Sp.CompanionExpansionById[id]
+		local scene = expansion and expansion.chapters[math.min(tier,#expansion.chapters)]
+		-- New companions draw on their own authored scenes, not another character's speech or a gift.
+		local line = if pool and #pool>0 then pool[math.min(#pool, math.floor(ctx.rng() * #pool) + 1)]
+			elseif scene then scene.consequence else c.winLine
 		local msgs = {}
 		local fresh = state.talked[id] ~= state.day
 		if fresh then

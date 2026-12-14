@@ -185,8 +185,20 @@ function J.collect(ctx,view)
 			local n=node(report.id,#ns+1,report.name,nil,status,if status=="done" then report.closing else report.teaser)
 			n.knowledge=report.cardId; n.questId=report.after;table.insert(ns,n)
 		end
-		add({key=story.key,name=story.name,region=story.region or "shared",category="explore",nodes=ns,
-			edges=if #edges>0 then edges else nil,teaser=story.teaser,openKind="quest"})
+		local member=story.expandedCompanionId and (view.companionStories or {})[story.expandedCompanionId]
+		local expedition=member and ctx.Quests.CompanionExpeditions[story.expandedCompanionId]
+		if expedition then
+			-- The chapter chain can be finished while the final, voluntary local recruitment remains open.
+			local status=if member.joined then "done" elseif member.done then "available" else "clue"
+			local recruit=node("recruit:"..story.expandedCompanionId,#ns+1,"현지에서 영입",normalPort(ctx,member.home),status,
+				if member.done then (member.recruitBlock or "현지에서 직접 합류를 제안하세요.") else "앞 이야기를 먼저 마쳐 주세요.")
+			recruit.questId=expedition.final
+			table.insert(ns,recruit)
+			table.insert(edges,{from=expedition.final,to=recruit.id})
+		end
+		add({key=story.key,name=story.name,region=story.region or "shared",category=if expedition then "companion" else "explore",nodes=ns,
+			edges=if #edges>0 then edges else nil,teaser=story.teaser,openKind=if expedition then "companion" else "quest",
+			artCompanion=if expedition then story.expandedCompanionId else nil})
 	end
 
 	for _, route in A.ByQuest do

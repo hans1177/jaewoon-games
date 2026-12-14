@@ -4140,9 +4140,11 @@ end
 function H.openCompanionStory(id,cue)
 	local rules=require(Shared:WaitForChild("CardAcquisition"))
 	local arc=rules.CompanionById[id]
-	if not (arc and view and view.companionStories and view.companionStories[id]) then return false end
+	local record=view and view.companionStories and view.companionStories[id]
+	local region=arc and arc.region or (record and record.expanded and record.region)
+	if not (region and record) then return false end
 	H.companionStoryCue=cue
-	local opened=H.openCardAcquisition(arc.region,nil,nil,nil,nil,"companion:"..id,true)==true
+	local opened=H.openCardAcquisition(region,nil,nil,nil,nil,"companion:"..id,true)==true
 	if not opened then H.companionStoryCue=nil end
 	return opened
 end
@@ -4458,7 +4460,9 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			trackStory(q.id,false)
 			close(); closeDeck()
 			local latest
-			for _, candidate in (view and view.sites) or {} do if candidate.id==site.id then latest=candidate; break end end
+			for _, candidate in (view and view.sites) or {} do
+				if candidate.id==site.id then latest=rules.companionExpeditionSite(candidate,q); break end
+			end
 			if latest and latest.unlocked and (latest.left or 0)>0 then
 				H.startField(latest,nil,{id=q.id,region=storyRegion,node=selectedNode})
 			end
@@ -9748,8 +9752,8 @@ function RENDERERS.crew()
 		for _, c in (if selected then { selected } else members) do
 			local tier = ({ "낯선 사이", "믿는 사이", "오랜 벗" })[c.tier]
 			local tile: any = {
-				title = c.name .. (if c.rankName then " · "..c.rankName else "") .. (if c.joined then " (합류)" elseif c.role then " · " .. c.role else ""),
-				sub = (if c.joined then (if currentSeats[c.id] then currentSeats[c.id].name .. (if currentSeats[c.id].matched then " · 적합" else " · 부적합") else "미배치")
+				title = c.name .. (if c.rankName then " · "..c.rankName else "") .. (if c.joined then " (합류)" else ""),
+				sub = (if c.occupation or c.role then (c.occupation or c.role).."\n" else "") .. (if c.joined then (if currentSeats[c.id] then currentSeats[c.id].name .. (if currentSeats[c.id].matched then " · 적합" else " · 부적합") else "미배치")
 					elseif c.blocked then "잠김 · "..c.blocked else "영입 가능 · "..H.commas(c.fee).."코인") .. string.format("\n추천 %s · 호감도 %d (%s)", c.bestSeat, c.affinity, tier),
 				desc = if selected then c.summary else nil,
 				icon = "status", affinity = c.affinity, selected = selected ~= nil,

@@ -3167,7 +3167,7 @@ do
 	-- [학문 연결] 기존 동료 49명과 신규 국가 동료 3명, 전문 분야 15개와 선박 직책 6개를 검증한다.
 	local Sp = D.Specialties
 	check("학문 연결: 전문 분야 15개", #Sp.Specialties == 15)
-	check("학문 연결: 기존 동료 49명과 신규 3명", #Sp.Companions == 52)
+	check("학문 연결: 기존 동료 52명과 현장 영입 동료 37명", #Sp.Companions == 89)
 	local seenCompanions: { [string]: boolean } = {}
 	for _, c in Sp.Companions do
 		check("학문 연결: 동료 ID 중복 없음 " .. c.id, not seenCompanions[c.id] and Sp.CompanionById[c.id] == c)

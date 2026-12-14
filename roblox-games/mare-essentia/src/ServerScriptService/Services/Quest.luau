@@ -55,7 +55,7 @@ return function(D, S)
 		if not a then
 			return 0
 		end
-		if D.Quests.CardAcquisition.CompanionJoinByQuest[quest.id] and quest.exploreSite then return a.delivered or 0 end
+		if quest.expandedCompanionId or (D.Quests.CardAcquisition.CompanionJoinByQuest[quest.id] and quest.exploreSite) then return a.delivered or 0 end
 		if quest.cardAcquisitionRegion then
 			local rules = D.Quests.CardAcquisition
 			local route = rules.ByQuest[quest.id]
@@ -254,6 +254,15 @@ return function(D, S)
 
 	-- 동료 전용 퀘스트는 호감도가 모자라면 아직 보이지 않는다
 	local function visible(state, quest)
+		if quest.expandedCompanionId then
+			local expedition = D.Quests.CompanionExpeditions[quest.expandedCompanionId]
+			local companion = D.Specialties.CompanionById[quest.expandedCompanionId]
+			if not expedition or not companion then return false,"이 동료의 현장 기록을 준비하고 있어요" end
+			local year = S.State.year(state)
+			if not D.PortEras.isOpen(quest.portId,year) then return false,string.format("%d년부터 열리는 장소예요",D.PortEras.openYear(quest.portId)) end
+			local fame = math.floor(companion.minFame*0.65)
+			if state.fame < fame then return false,string.format("이야기를 만나려면 명성 %d 이상이 필요해요",fame) end
+		end
 		if quest.courtLetter and not state.quests.active[quest.id] and not state.quests.done[quest.id] then
 			return false,"왕궁 서신의 지정 현장에서 첫 행동을 진행해 주세요"
 		end
@@ -662,7 +671,7 @@ return function(D, S)
 		-- [첫 카드] '첫 발견' 보상·일지는 유지하지만 자동 퀘스트 컷신을 재생하지 않는다.
 		-- [도시 자동 이벤트] 자동 달성 퀘스트는 같은 방문에서 한 편만 연출한다.
 		-- 플레이어가 수동으로 수행한 일반 의뢰 완료 장면은 종전처럼 모두 재생한다.
-		local showScene = not quest.cardAcquisitionGoal and quest.id ~= "q_first_discovery" and (quest.starterGiver ~= nil or not AUTO_KINDS[quest.kind]
+		local showScene = not quest.cardAcquisitionGoal and quest.id ~= "q_first_discovery" and (quest.expandedCompanionId ~= nil or quest.starterGiver ~= nil or not AUTO_KINDS[quest.kind]
 			or (state._autoEventPort ~= state.portId and not (state.history and state.history.pending)))
 		if showScene then
 			state._scenes = state._scenes or {}
@@ -719,7 +728,7 @@ return function(D, S)
 			table.insert(msgs,"이야기 창에서 배틀 카드 상자를 열 수 있어요.")
 		end
 		-- 어려운 기술 퀘스트(연속 퀘스트·지식 이해)를 해내면 역사가 앞당겨진다
-		if quest.after or quest.kind == "understand_card" or quest.kind == "understand" then
+		if not quest.expandedCompanionId and (quest.after or quest.kind == "understand_card" or quest.kind == "understand") then
 			S.Pace.addMsg(state, 5 + math.floor(quest.rewardFame / 10), msgs, "퀘스트 완수")
 		end
 	end

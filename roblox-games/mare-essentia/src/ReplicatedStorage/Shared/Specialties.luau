@@ -333,6 +333,124 @@ local CompanionRecruitment: { [string]: { questId: string, rank: string } } = {
 	h_malabar = { questId = "q_join_h_malabar", rank = "advanced" },
 	h_new_spain = { questId = "q_join_h_new_spain", rank = "ordinary" },
 }
+-- Authored role grades, not unlock flags and not direct stat multipliers.
+local CompanionGradeById: { [string]: string } = {
+	t_priest = "ordinary",
+	t_nun = "ordinary",
+	t_monk = "ordinary",
+	t_bhikkhuni = "ordinary",
+	t_pilgrim = "ordinary",
+	t_purser = "ordinary",
+	h_ottoman = "ordinary",
+	h_japan = "ordinary",
+	h_new_spain = "ordinary",
+	t_scribe = "advanced",
+	t_navigator = "advanced",
+	t_gunner = "advanced",
+	t_mate = "advanced",
+	t_boatswain = "advanced",
+	h_england = "advanced",
+	h_netherlands = "advanced",
+	h_france = "advanced",
+	h_swahili = "advanced",
+	h_malabar = "advanced",
+	h_portugal = "advanced",
+	t_surgeon = "rare",
+	t_helmsman = "rare",
+	c_lind = "rare",
+	c_papin = "rare",
+	c_wren = "rare",
+	c_huygens = "rare",
+	c_boyle = "rare",
+	t_master_gunner = "hero",
+	c_harrison = "hero",
+	c_banks = "hero",
+	c_halley = "hero",
+	c_merian = "hero",
+	c_franklin = "hero",
+	c_newton = "legendary",
+	c_galileo = "legendary",
+	c_linnaeus = "legendary",
+	c_leeuwenhoek = "legendary",
+}
+
+-- Home regions come from authored meeting ports, not the character's name, origin or ruling power.
+-- An itinerant companion without a local encounter stays unassigned instead of filling a quota.
+local CompanionRegionByCountry: { [string]: string } = {
+	germany = "europe", norway = "europe", scotland = "europe", ireland = "europe", poland = "europe",
+	italy = "europe", tuscany = "europe", naples = "europe", sicily = "europe", malta = "europe",
+	ragusa = "europe", greece = "europe", livonia = "europe", estonia = "europe", finland = "europe",
+	russia = "europe", prussia = "europe", gotland = "europe", madeira = "europe", azores = "europe",
+	mallorca = "europe", sardinia = "europe", corsica = "europe", papal = "europe", dalmatia = "europe",
+	crete = "europe", rhodes = "europe", gibraltar = "europe", austria = "europe",
+	england = "europe", netherlands = "europe", france = "europe", denmark = "europe",
+	sweden = "europe", venice = "europe", portugal = "europe", spain = "europe",
+	china = "east_asia", korea = "east_asia", japan = "east_asia", formosa = "east_asia", macau = "east_asia",
+	malabar = "southeast_asia", bengal = "southeast_asia", ceylon = "southeast_asia", malay = "southeast_asia",
+	borneo = "southeast_asia", moluccas = "southeast_asia", philippines = "southeast_asia", siam = "southeast_asia", vietnam = "southeast_asia",
+	ottoman = "middle_east", persia = "middle_east", hejaz = "middle_east", yemen = "middle_east",
+	mesopotamia = "middle_east", oman = "middle_east", levant = "middle_east",
+	cyprus = "middle_east", gujarat = "southeast_asia", portuguese_india = "southeast_asia",
+	coromandel = "southeast_asia", burma = "southeast_asia", java = "southeast_asia", celebes = "southeast_asia",
+	algeria = "africa", tunisia = "africa", tripoli = "africa", morocco = "africa", canary = "africa",
+	cape_verde = "africa", senegal = "africa", guinea = "africa", sierra_leone = "africa",
+	gold_coast = "africa", dahomey = "africa", niger_delta = "africa", sao_tome = "africa",
+	angola = "africa", st_helena = "africa", cape = "africa", mauritius = "africa",
+	swahili = "africa", benin = "africa", egypt = "africa", somalia = "africa", mozambique = "africa",
+	canada = "new_world", newfoundland = "new_world", new_france = "new_world", new_england = "new_world",
+	new_netherland = "new_world", pennsylvania = "new_world", carolina = "new_world", louisiana = "new_world",
+	bahamas = "new_world", cuba = "new_world", jamaica = "new_world", hispaniola = "new_world",
+	puerto_rico = "new_world", barbados = "new_world", trinidad = "new_world", venezuela = "new_world",
+	new_granada = "new_world", panama = "new_world", suriname = "new_world", rio_de_la_plata = "new_world",
+	quito = "new_world", california = "new_world", russian_america = "new_world", pacific_northwest = "new_world",
+	new_spain = "new_world", brazil = "new_world", peru = "new_world", chile = "new_world",
+	australia = "pacific", tasmania = "pacific", new_zealand = "pacific", new_guinea = "pacific",
+	fiji = "pacific", polynesia = "pacific", hawaii = "pacific", marianas = "pacific",
+}
+local CompanionRegionName: { [string]: string } = {
+	europe = "유럽", east_asia = "동아시아", southeast_asia = "남·동남아", middle_east = "중동",
+	africa = "아프리카", new_world = "신대륙", pacific = "오세아니아", unassigned = "지역 미지정",
+}
+
+-- Runtime roster extensions are authored data; the quest table validates the actual site chain before it opens.
+local companionExpansions = require(script.Parent.CompanionExpansions) :: any
+local CompanionExpansionById: { [string]: any } = {}
+local CompanionExpansionRecruitChapter: { [string]: string } = {}
+local existingIds: { [string]: boolean } = {}
+for _, c in Companions do existingIds[c.id] = true end
+local allowedChapterCount: { [string]: number } = { ordinary=3, advanced=3, rare=4, hero=5, legendary=7 }
+for _, c in companionExpansions do
+	if type(c.id) ~= "string" or not string.match(c.id,"^xcrew_[%w_]+$") or existingIds[c.id]
+		or type(c.chapters)~="table" or not allowedChapterCount[c.rank] or #c.chapters < allowedChapterCount[c.rank]
+		or type(c.fee)~="number" or c.fee<=0 or type(c.minFame)~="number" or c.minFame<0 or (c.rank~="ordinary" and c.minFame==0) then continue end
+	local member: Companion = {
+		id=c.id, name=c.name, role=c.role, scholarId="", homePort=c.homePort,
+		disciplines=c.disciplines, perk=c.perk, fee=c.fee, minFame=c.minFame,
+		summary=c.summary, battleLine=c.battleLine, winLine=c.winLine,
+	}
+	existingIds[c.id] = true
+	CompanionExpansionById[c.id] = c
+	CompanionExpansionRecruitChapter[c.id] = c.joinAfter or ("q_"..c.id.."_"..tostring(allowedChapterCount[c.rank]))
+	CompanionGradeById[c.id] = c.rank
+	table.insert(Companions, member)
+	-- Keep each new companion inside the existing job/support system, with no inferred portrait or fake asset.
+	local field = c.disciplines[1]
+	CompanionStation[c.id] = if field=="commerce" then "mate"
+		elseif field=="navigation" or field=="meteorology" then "helm"
+		elseif field=="medicine" then "surgeon"
+		elseif field=="shipbuilding" or field=="architecture" then "boatswain"
+		else "scholar"
+end
+
+local function companionGrade(c: Companion): string
+	local authored = CompanionRecruitment[c.id]
+	return if c.nation then "ordinary" elseif authored then authored.rank else CompanionGradeById[c.id] or "ordinary"
+end
+
+local function companionRegion(country: string?): string
+	return if country then CompanionRegionByCountry[country] or "unassigned" else "unassigned"
+end
+
 local CompanionRankName: { [string]: string } = {
 	ordinary = "일반", advanced = "고급", rare = "희귀", hero = "영웅", legendary = "전설",
 }
@@ -484,6 +602,11 @@ return {
 	CompanionById = CompanionById,
 	OriginCompanionByNation = OriginCompanionByNation,
 	CompanionRecruitment = CompanionRecruitment,
+	CompanionRegionName = CompanionRegionName,
+	CompanionExpansionById = CompanionExpansionById,
+	CompanionExpansionRecruitChapter = CompanionExpansionRecruitChapter,
+	companionGrade = companionGrade,
+	companionRegion = companionRegion,
 	CompanionRankName = CompanionRankName,
 	Stations = Stations,
 	StationById = StationById,
