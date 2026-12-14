@@ -26418,7 +26418,7 @@ H.TAB_ICON = {
 	yard = { "Menu", "yard" }, battle = { "Menu", "battle" }, war = { "FacilityArt", "war" }, gwent = { "FacilityArt", "gwent" },
 	scholar = { "FacilityArt", "scholar" }, codex = { "Menu", "codex" }, encyclopedia = { "Menu", "codex" }, tech = { "FacilityArt", "tech" },
 	status = { "FacilityArt", "status" }, crew = { "FacilityArt", "crew" },
-	diplomacy = { "Menu", "diplomacy" }, -- 서신 원화 또는 같은 소형 아이콘 대체 표현
+	diplomacy = { "Menu", "map" }, -- 승인 서신이 우선, 없으면 기존 지도 아이콘
 }
 H.TAB_CAPTION = { route = "항해", map = "해도", diplomacy = "외교", trade = "교역", market = "거래소", harbor = "항구 정보",
 	board = "이야기", quest = "일지", explore = "탐험", battle = "해적", war = "함대전", gwent = "카드전",
@@ -28690,7 +28690,6 @@ function render()
 	-- [시설 탭] 선택지가 두 개 이상인 시설에만 공통 탭을 표시한다.
 	tabBar.Visible = #groupOf(currentTab).tabs > 1
 	H.renderTabs()
-	H.layoutBook()
 
 	local p, ship = view.player, view.ship
 	local grp = groupOf(currentTab)
@@ -28715,7 +28714,7 @@ function render()
 	H.pageHelpTitle.Text = tabName
 	H.pageHelpText.Text = help or ""
 	if not help then H.pageHelpPanel.Visible = false end
-	H.pageDetails.Text = if H.facilityFullscreenGroup then p.portName .. " · " .. detailFacility else ""
+	H.pageDetails.Text = p.portName .. (if detailFacility == placeName then "" else " · " .. detailFacility)
 	H.pageDetails.Visible = H.facilityFullscreenGroup ~= nil
 	H.layoutBook()
 	coinValue.Text = tostring(p.coins)
