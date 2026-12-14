@@ -4931,7 +4931,8 @@ function FieldScene.start(opts)
 			-- 중앙 동선에서 벗어난 평탄한 지면만 사용하고 수면/겹침/미등록 원본은 건너뛴다.
 			if (props or (not special and not extraction)) and i > found then
 				zoneSceneryBuilders[i] = function()
-				if finished or not folder.Parent or not anchor.Parent or i ~= found + 1 or (route and not props) then return end
+				if finished or not folder.Parent or not anchor.Parent or i ~= found + 1 then return end
+				if route and not props then return end
 				if folder:FindFirstChild("FieldZoneScenery" .. i) then return end
 				local group = Instance.new("Folder")
 				group.Name = "FieldZoneScenery" .. i
