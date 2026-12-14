@@ -861,7 +861,10 @@ return function(D)
 				and D.Cards.ById[cp.cardId] and not s.discovered[cp.cardId] then
 				for _, site in D.Sites.Sites do
 					if site.id == cp.siteId and cp.stage <= math.clamp(site.days, 1, 3) and table.find(site.pool, cp.cardId) then
-						(s.stats :: any).fieldCheckpoint = { version = 1, siteId = site.id, stage = cp.stage, cardId = cp.cardId }
+						local q = D.Quests and D.Quests.ById and D.Quests.ById.q_lost_chart_house
+						local bossRoom = if q and q.exploreSite==site.id and q.cardId==cp.cardId
+							and type(cp.bossRoom)=="string" and cp.bossRoom==q.fieldBossRoom then q.fieldBossRoom else nil
+						(s.stats :: any).fieldCheckpoint = { version = 1, siteId = site.id, stage = cp.stage, cardId = cp.cardId, bossRoom = bossRoom }
 						break
 					end
 				end

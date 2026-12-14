@@ -689,10 +689,11 @@ local function lostChartPath(list,view,ctx,accent,picker,compact)
 			elseif s.kind=="house" then
 				local state=A.questStatus(view,q.id,q)
 				local site=ctx.site(q.exploreSite,q.id)
-				if (state=="available" or state=="active") and site and site.unlocked and (site.left or 0)>0 then
-					caption="서재 현장 조사"; perform=function() ctx.onDiscover(q,site,"europe",i,false) end
-				elseif state=="active" and ctx.ownsKnowledge(q.cardId) then
-					caption="이전 기록 확인"; perform=function() ctx.onLostChartClaim(q.id) end
+				local room=site and site.storyBossRoom
+				if state=="active" and room and room.questId==q.id and room.recordReady then
+					caption="조사 결과 확인"; perform=function() ctx.onLostChartClaim(q.id) end
+				elseif (state=="available" or state=="active") and room and room.questId==q.id and room.locked==nil then
+					caption="폼페이 보스방으로"; perform=function() ctx.onDiscover(q,site,"europe",i,false) end
 				else
 					local reason=view.cardAcquisition and view.cardAcquisition.gates and view.cardAcquisition.gates[q.id]
 					hint.Text=reason or (site and site.locked) or "화산암의 근거부터 확인"

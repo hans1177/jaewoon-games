@@ -130,7 +130,8 @@ return function(D, S)
 			if quest.portId and (quest.chapter or quest.exploreSite) and state.portId~=quest.portId then return 0 end
 			if quest.exploreSite and quest.cardId and D.Quests.CardAcquisition.isLinkedQuest(quest) and not (a.delivered and a.delivered>=1) then
 				local origin=state.cardOrigins and state.cardOrigins[quest.cardId]
-				if not origin or origin.siteId~=quest.exploreSite or origin.portId~=quest.portId then return 0 end
+				if not origin or origin.siteId~=quest.exploreSite or origin.portId~=quest.portId
+					or (quest.fieldBossRoom and origin.questId~=quest.id) then return 0 end
 			end
 			return if quest.cardId and state.discovered[quest.cardId] then 1 else 0
 		elseif quest.kind == "win" then

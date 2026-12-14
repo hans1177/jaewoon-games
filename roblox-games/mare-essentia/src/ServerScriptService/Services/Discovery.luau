@@ -252,6 +252,13 @@ return function(D, S)
 			and table.find(site.pool,clue.cardId)~=nil and not cardBlockReason(state,D.Cards.ById[clue.cardId])
 	end
 
+	local function bossRoomStory(state,site)
+		local quest=D.Quests.ById.q_lost_chart_house
+		if not quest or quest.exploreSite~=site.id or not quest.fieldBossRoom or not exactStorySite(state,quest,site) then return nil end
+		return {questId=quest.id, roomId=quest.fieldBossRoom, cardId=quest.cardId, locked=siteBaseBlockReason(state,site),
+			recordReady=S.Quest.progress(state,quest)>=quest.amount}
+	end
+
 	-- [탐험 시작] 기존 서버 검증 조건과 동일한 탐험지만 숙련 기록을 시작한다.
 	function handlers.FieldPracticeBegin(state, p)
 		local site = type(p.siteId) == "string" and findSite(p.siteId)
@@ -276,6 +283,9 @@ return function(D, S)
 		if storyId~=nil then
 			story=type(storyId)=="string" and D.Quests.ById[storyId]
 			if acquisition or not exactStorySite(state,story,site) then return false,"이야기 현장의 지정 단서를 아직 조사할 수 없어요" end
+			if story.fieldBossRoom and S.Quest.progress(state,story)>=story.amount then
+				return false,"이미 기록한 서재예요. 저널에서 조사 결과를 확인하세요."
+			end
 		end
 		if clueId~=nil then
 			clue=type(clueId)=="string" and D.Quests.ById[clueId]
@@ -284,7 +294,9 @@ return function(D, S)
 		local target=if survey then D.Quests.ById[survey].courtLetter.observation elseif story then story.cardId elseif clue then clue.discoveryClue.cardId else nil
 		if survey and not table.find(site.pool,target) then return false,"이 현장에 왕궁이 확인할 기록이 없어요" end
 		local cp=if survey or acquisition or companionArchive then nil else checkpointOf(state,site)
-		if cp and target and cp.cardId~=target then cp=nil end
+		local bossRoom=story and story.fieldBossRoom
+		-- A generic exploration checkpoint on this site cannot skip the story room (or vice versa).
+		if cp and ((target and cp.cardId~=target) or cp.bossRoom~=bossRoom) then cp=nil end
 		local stageAtEntry = if cp then cp.stage else 0
 		local active = fieldRuns[state]
 		-- The same validated entry or a retry of its response must not replace the active run.
@@ -302,9 +314,9 @@ return function(D, S)
 		-- [서버 편성] 클라이언트가 보낸 위험도·적 수·최대 체력은 읽지 않는다.
 		local enemyCount, bossCount = D.ActionCombat.fieldEnemyCounts(site.minLevel)
 		local encounter={enemyCount=enemyCount,bossCount=bossCount,bossMaxHp=D.ActionCombat.fieldEnemyMaxHp("boss"),
-			storyGuard=story and story.fieldGuard}
+			storyGuard=story and story.fieldGuard,bossRoom=bossRoom}
 		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = stageAtEntry, cardId=if acquisition then observation elseif target then target elseif cp then cp.cardId else nil,
-			cardAcquisitionId=acquisition,courtSurveyId=survey,storyQuestId=story and story.id,storyClueId=clue and clue.id,encounter=encounter,companionArchive=companionArchive==true }
+			cardAcquisitionId=acquisition,courtSurveyId=survey,storyQuestId=story and story.id,storyClueId=clue and clue.id,encounter=encounter,companionArchive=companionArchive==true, bossRoomEntered=bossRoom~=nil and stageAtEntry>0 }
 		-- 편성만 확정한다. 현장 위치·공격 판정은 아직 서버에 이관하지 않았다.
 		return true, "", nextFieldRunId, table.clone(encounter)
 	end
@@ -318,6 +330,19 @@ return function(D, S)
 			return false, "탐험 기록을 확인할 수 없어요"
 		end
 		local stage, cardId = p.stage, p.observedCardId
+		local bossRoom=run.encounter.bossRoom
+		if p.bossRoom~=nil then
+			-- Door acknowledgement binds the current story run and site; it is not hit/kill proof.
+			local quest=run.storyQuestId and D.Quests.ById[run.storyQuestId]
+			if not bossRoom or p.bossRoom~=bossRoom or stage~=1 or run.stage~=0
+				or cardId~=run.cardId or not exactStorySite(state,quest,site)
+				or siteBaseBlockReason(state,site) then return false,"현재 이야기의 보스방 입구가 아니에요" end
+			run.bossRoomEntered=true
+			return true,""
+		end
+		if bossRoom and run.stage==0 and stage==1 and not run.bossRoomEntered then
+			return false,"별도 보스방 입구를 먼저 통과하세요"
+		end
 		if run.courtSurveyId then
 			if not S.Quest.courtGround(state, run.courtSurveyId, site.id, true) or siteBaseBlockReason(state, site)
 				or cardId ~= run.cardId or type(stage) ~= "number" or stage ~= math.floor(stage :: number)
@@ -356,7 +381,7 @@ return function(D, S)
 		end
 		if stage ~= run.stage + 1 then return false, "앞 구역을 먼저 완료하세요" end
 		run.stage, run.cardId = stage, cardId
-		state.stats.fieldCheckpoint = { version = 1, siteId = site.id, stage = stage, cardId = cardId }
+		state.stats.fieldCheckpoint = { version = 1, siteId = site.id, stage = stage, cardId = cardId, bossRoom = bossRoom }
 		return true, ""
 	end
 
@@ -432,7 +457,7 @@ return function(D, S)
 			if quest and quest.cardId==checkpoint.cardId and (not run or not run.storyQuestId or run.storyQuestId==id) then
 				local formerlyExact=expected and expected[checkpoint.cardId] and quest.kind=="discover_card"
 					and not state.quests.done[id] and quest.portId==state.portId and quest.exploreSite==site.id
-				if (formerlyExact or exactStorySite(state,quest,site)) and (not selected or id<selected) then selected=id end
+				if not quest.fieldBossRoom and (formerlyExact or exactStorySite(state,quest,site)) and (not selected or id<selected) then selected=id end
 			end
 		end
 		return selected
@@ -505,7 +530,7 @@ return function(D, S)
 			end
 		end
 		if p.fieldCheckpoint == true then
-			if not checkpoint or checkpoint.stage ~= math.clamp(site.days, 1, 3) then
+			if not checkpoint or checkpoint.bossRoom~=run.encounter.bossRoom or checkpoint.stage ~= math.clamp(site.days, 1, 3) then
 				return false, "마지막 구역까지 완료해야 귀환 보상을 받을 수 있어요"
 			end
 			if (run.storyQuestId or run.storyClueId) and (run.stage~=math.clamp(site.days,1,3) or run.cardId~=checkpoint.cardId) then
@@ -735,5 +760,5 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
-	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf }
+	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf, bossRoomStory = bossRoomStory }
 end
