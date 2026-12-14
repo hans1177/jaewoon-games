@@ -58,6 +58,33 @@
       "path": "runs/49315162602"
     },
     {
+      "runId": "49316978996",
+      "kind": "autopilot",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
+      "portBatch": null,
+      "at": "2026-12-14T15:08:41.200Z",
+      "sourceRevision": "805ca34feff55f9aa954e06b46db104bc6b9484c",
+      "captureArtifact": {
+        "name": "studio-frames-49316978996",
+        "retentionDays": 1,
+        "runId": "49316978996"
+      },
+      "result": "FAIL",
+      "frames": 1,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 5,
+        "completedSteps": 5,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 1,
+        "capturedFrames": 1,
+        "abortedEarly": false
+      },
+      "path": "runs/49316978996"
+    },
+    {
       "runId": "49269070808",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cards.json",
@@ -272,33 +299,6 @@
         "abortedEarly": true
       },
       "path": "runs/49212266963"
-    },
-    {
-      "runId": "49232773293",
-      "kind": "autopilot",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
-      "portBatch": null,
-      "at": "2026-12-14T07:15:08.160Z",
-      "sourceRevision": "326d23dc50d9fa618e05ab9746b5df7031fc1b08",
-      "captureArtifact": {
-        "name": "studio-frames-49232773293",
-        "retentionDays": 1,
-        "runId": "49232773293"
-      },
-      "result": "FAIL",
-      "frames": 1,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 5,
-        "completedSteps": 5,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 1,
-        "capturedFrames": 1,
-        "abortedEarly": false
-      },
-      "path": "runs/49232773293"
     },
     {
       "runId": "49121819003",

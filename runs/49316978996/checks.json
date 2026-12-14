@@ -1,19 +1,19 @@
 {
-  "runId": "49232773293",
+  "runId": "49316978996",
   "kind": "autopilot",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "326d23dc50d9fa618e05ab9746b5df7031fc1b08",
+  "sourceRevision": "805ca34feff55f9aa954e06b46db104bc6b9484c",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-49232773293",
+    "name": "studio-frames-49316978996",
     "retentionDays": 1,
-    "runId": "49232773293"
+    "runId": "49316978996"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "26a4fcf1df24d05082faac970a7e39b3a2e6185a",
+  "mainShaAtArchive": "fcf8cf8be9bc234fec507802f1d46c8a40585019",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "326d23dc50d9fa618e05ab9746b5df7031fc1b08",
+    "sourceRevision": "805ca34feff55f9aa954e06b46db104bc6b9484c",
     "exactScript": false,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -163,7 +163,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
-        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
+        "documentBlob": "99bd846b91e87fcfae42497628d096a6c7f7e0d1",
         "requirement": "지상 전투 버튼 화면 경계",
         "marker": "FIELD_EXT_TOUCH_LAYOUT_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -173,7 +173,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
-        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
+        "documentBlob": "99bd846b91e87fcfae42497628d096a6c7f7e0d1",
         "requirement": "지상 전투 버튼 좌표 검증",
         "marker": "FIELD_EXT_POINTER_HITBOX_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -183,7 +183,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
-        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
+        "documentBlob": "99bd846b91e87fcfae42497628d096a6c7f7e0d1",
         "requirement": "지상 조사 프롬프트 조건부 검사",
         "marker": "FIELD_SURVEY_RUNTIME_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -428,13 +428,20 @@
     {
       "name": "ap_game-0.jpg",
       "sha256": "f7f4a68cc785b8c9f174dcc436a55c33d9b8689082c02794fae6c690d208b38b",
-      "comparison": "NO_BASELINE",
+      "comparison": "SAME_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "49232773293",
+        "name": "ap_game-0.jpg",
+        "sha256": "f7f4a68cc785b8c9f174dcc436a55c33d9b8689082c02794fae6c690d208b38b",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49232773293"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49232773293"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49316978996"
     }
   ],
   "screenshotFrameAudit": {
@@ -455,5 +462,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "49232773293"
 }
