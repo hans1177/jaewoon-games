@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
+import {isDeepStrictEqual} from 'node:util';
+import {compileFunction} from 'node:vm';
 import {
   validateLocalStudioPolicy,
   mcpCommandArgs,
@@ -4470,7 +4472,69 @@ test('Mare active port priority reorders only pending registered models using se
   assert.match(model,/portPriorityConnection:Disconnect\(\)/);
 });
 
-test('Mare official Studio QA records complete registered media, model loading and feature verification',()=>{
+// Run the production receipt entry point against the checked-in bytes without importing the
+// upload CLI (which can access Roblox). The shared approval ledger need not contain an independently
+// verified regional original. Only the existing verifier can add that approval to this in-memory view.
+async function readMareCardApprovals(prepare){
+  const ROOT='roblox-games/mare-essentia';
+  const JSON_OUT=ROOT+'/assets-registered.json';
+  const source=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const start=source.indexOf('async function applyDropboxCardReceipts(document) {');
+  const end=source.indexOf('\nconst cardApprovalDocument =',start);
+  assert.ok(start>=0&&end>start,'existing regional approval verifier must be available to the QA lane');
+  const policy=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8'))
+    .livingMotionVisualQualityContract.assetAdaptation.contentSafety;
+  assert.equal(policy.enabled,true);
+  const blockedPaths=new Set(policy.blockedAssets.flatMap(row=>row.sourcePaths||[]));
+  const blockedHashes=new Set(policy.blockedAssets.flatMap(row=>row.sha256||[]));
+  const document=JSON.parse(fs.readFileSync(ROOT+'/assets/APPROVED_IMAGES.json','utf8'));
+  prepare?.(document,blockedHashes);
+  // Stay in this realm so the verifier's native deep equality sees unaltered JSON prototypes.
+  const inputs={
+    ROOT,JSON_OUT,blockedPaths,blockedHashes,crypto,path,existsSync:fs.existsSync,
+    fs:Object.freeze({lstat:fs.promises.lstat,readFile:fs.promises.readFile}),isDeepStrictEqual,
+    console:Object.freeze({log(){},warn(){}})
+  };
+  const verify=compileFunction('return ('+source.slice(start,end).trim()+')',
+    Object.keys(inputs),{filename:'mare-regional-card-receipt-verifier'})(...Object.values(inputs));
+  const receipts=await verify(document);
+  return {approved:document.approved,receipts};
+}
+
+test('Mare regional CardArt uses the production exact receipt, not an unverified pending hash',async()=>{
+  const id='CardArt/me_42';
+  const row=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets-registered.json','utf8')).assets[id];
+  assert.ok(row,'the verified regional fixture must be actually registered');
+  assert.equal(row.assetType,'Image');
+  assert.equal(row.usePermissionGranted,true);
+  const digest=crypto.createHash('sha256').update(fs.readFileSync(row.source)).digest('hex');
+  assert.equal(row.sourceSha256,digest);
+  // Isolate receipts in the fixture (the normal media audits below still process all actual rows).
+  const fixture=(modify)=>(document,blockedHashes)=>{
+    assert.ok(document.dropboxPending?.[id]?.review,'the approval fixture must use a real reviewed source');
+    document.dropboxPending={[id]:document.dropboxPending[id]};
+    delete document.approved[id];
+    delete document.modelOriginals?.[id];
+    modify?.(document,blockedHashes);
+  };
+  const verified=await readMareCardApprovals(fixture());
+  assert.equal(verified.receipts.has(id),true);
+  assert.equal(verified.approved[id],digest);
+  const otherSha='1'.repeat(64);
+  const rejections=[
+    ['missing commercial rights',document=>{delete document.dropboxPending[id].review.commercialRights;}],
+    ['wrong dimensions',document=>{document.dropboxPending[id].width++;}],
+    ['different canonical approval',document=>{document.approved[id]=otherSha;},otherSha],
+    ['blocked original',(_document,hashes)=>{hashes.add(digest);}],
+  ];
+  for(const [name,modify,existing] of rejections){
+    const result=await readMareCardApprovals(fixture(modify));
+    assert.equal(result.receipts.has(id),false,name);
+    assert.equal(result.approved[id],existing,name);
+  }
+});
+
+test('Mare official Studio QA records complete registered media, model loading and feature verification',async()=>{
   const model=fs.readFileSync('roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau','utf8');
   const qa=fs.readFileSync('roblox-games/mare-essentia/src/ServerScriptService/StudioQA.server.luau','utf8');
   const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
@@ -4585,7 +4649,7 @@ test('Mare official Studio QA records complete registered media, model loading a
   assert.ok(qa.includes('string.find(key, "Materials/", 1, true)'));
   assert.ok(qa.includes('string.find(it.key, ".Materials/", 1, true)'));
   assert.ok(script.includes('Goods|Menu|Portraits|CardArt|Materials'),'client media audit must include registered materials');
-  const originals=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets/APPROVED_IMAGES.json','utf8')).approved;
+  const {approved:originals}=await readMareCardApprovals();
   const cardKeys=Object.keys(registered).filter(key=>key.startsWith('CardArt/'));
   assert.ok(cardKeys.length>=17,'Mare approved discovery/event illustrations must be registered');
   for(const [key,row] of Object.entries(registered)){
@@ -4735,12 +4799,12 @@ test('Mare client media retries nine missing assets and retains failures with bo
 });
 
 // [대항해시대] 서버 이미지 선로딩 타임아웃은 실제 Studio Client 이미지 로딩 증거로만 정정할 수 있다.
-test('Mare server media timeout requires full official Client image and sound IsLoaded proof, never partial PASS',()=>{
+test('Mare server media timeout requires full official Client image and sound IsLoaded proof, never partial PASS',async()=>{
   const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
   // [도감 이미지 실증] 모델에서 제외된 CardArt도 동일한 공식 Client IsLoaded 감사로 검증한다.
   assert.ok(script.includes('Goods|Menu|Portraits|CardArt'),'CardArt must receive the same real Client image proof');
   const registry=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets-registered.json','utf8')).assets;
-  const originals=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets/APPROVED_IMAGES.json','utf8')).approved;
+  const {approved:originals}=await readMareCardApprovals();
   const cards=Object.entries(registry).filter(([key])=>key.startsWith('CardArt/'));
   assert.ok(cards.length>=19,'registered discovery/event images required');
   for(const [key,asset] of cards){
