@@ -1455,9 +1455,61 @@ local function mkButton(parent, text, color, size, onClick, enabled, selectedOpt
 	return b
 end
 
--- 안쪽 탭도 승인된 2D 황동 크기와 인쇄 문구만 쓴다. 아이콘이 없으면 텍스트 영역을 그대로 둔다.
-function H.styleInnerTab(button, label, iconKey, selected)
-	button:SetAttribute("SelectedSection", selected)
+-- 조선소 기준: 양피지·먹색을 기본으로, 선택은 금빛과 짧은 밑줄로 구분한다.
+-- 바깥 탭은 인스턴스를 유지하면서 재질만 바꾸고, 안쪽 탭은 기존 버튼의 클릭을 그대로 둔다.
+function H.styleSectionTabSurface(b, selected, syncMaterial)
+	b:SetAttribute("SelectedSection", selected)
+	b.BackgroundColor3 = if selected then Color3.fromRGB(239, 202, 123) else Color3.fromRGB(232, 211, 174)
+	b.TextColor3 = INK
+	local gradient = b:FindFirstChildOfClass("UIGradient")
+	if gradient then
+		gradient.Color = ColorSequence.new(
+			if selected then Color3.fromRGB(254, 224, 158) else Color3.fromRGB(238, 219, 183),
+			if selected then Color3.fromRGB(193, 146, 72) else Color3.fromRGB(193, 156, 103))
+	end
+	local edge = b:FindFirstChildOfClass("UIStroke")
+	if edge then edge.Color = INK_EDGE; edge.Thickness = if selected then 3 else 1.6 end
+	if syncMaterial then
+		local grain = b:FindFirstChild("BookMaterial") or bookMaterial(b, "parchment", 148)
+		if grain and grain:IsA("ImageLabel") then
+			local art = AssetIds[if selected then "CardArt/ui_button_gold" else "CardArt/ui_button_paper"]
+			local tile = AssetIds["Menu/parchment_grain"]
+			local id = art or tile
+			grain.Visible = id ~= nil
+			if id then grain.Image = "rbxassetid://" .. tostring(id) end
+			grain.ScaleType = if art then (if selected then Enum.ScaleType.Slice else Enum.ScaleType.Stretch) else Enum.ScaleType.Tile
+			if art and selected then
+				grain.SliceCenter = Rect.new(24, 24, 232, 72)
+				grain.SliceScale = 0.5
+			end
+			grain.ImageColor3 = if art then Color3.new(1, 1, 1) elseif selected then Color3.fromRGB(252, 220, 148) else Color3.fromRGB(251, 238, 212)
+			grain.ImageTransparency = if art then 0 else 0.55
+		end
+	end
+	for _, name in { "PressedEdge", "BookRibbon", "BrassRivet", "SelectedOptionRule" } do
+		local decoration = b:FindFirstChild(name)
+		if decoration and decoration:IsA("GuiObject") then decoration.Visible = false end
+	end
+	local caption = b:FindFirstChild("PrintedCaption")
+	if caption then caption.TextColor3 = b.TextColor3 end
+	local rule = b:FindFirstChild("ActiveTabRule")
+	if not rule then
+		rule = Instance.new("Frame")
+		rule.Name = "ActiveTabRule"
+		rule.BackgroundColor3 = INK
+		rule.BorderSizePixel = 0
+		rule.Position = UDim2.new(0, 8, 1, -5)
+		rule.Size = UDim2.new(1, -16, 0, 3)
+		rule.ZIndex = b.ZIndex + 3
+		rule.Active = false
+		rule.Parent = b
+	end
+	rule.Visible = selected
+end
+
+-- 안쪽 탭의 22px 승인 2D 원화와 문구를 조선소와 공유한다.
+function H.styleInnerTab(button, label, iconKey, selected, existingIcon)
+	H.styleSectionTabSurface(button, selected)
 	local caption = button:FindFirstChild("PrintedCaption")
 	if not caption then
 		button.TextTransparency = 1
@@ -1466,31 +1518,31 @@ function H.styleInnerTab(button, label, iconKey, selected)
 	end
 	caption.Text = label
 	caption.AutomaticSize = Enum.AutomaticSize.None
-	caption.TextColor3 = button.TextColor3
+	caption.TextColor3 = INK
 	caption.TextWrapped = true
 	caption.TextTruncate = Enum.TextTruncate.None
 	caption.TextXAlignment = Enum.TextXAlignment.Center
 	caption.TextYAlignment = Enum.TextYAlignment.Center
 	caption.TextScaled = true
 	local limit = caption:FindFirstChildOfClass("UITextSizeConstraint") or Instance.new("UITextSizeConstraint")
-	limit.MinTextSize, limit.MaxTextSize = 12, 17
+	limit.MinTextSize, limit.MaxTextSize = 12, 18
 	limit.Parent = caption
-	for _, id in { "PressedEdge", "BookRibbon", "BrassRivet" } do
-		local child = button:FindFirstChild(id)
-		if child and child:IsA("GuiObject") then child.Visible = false end
-	end
 	local inset = 5
-	if iconKey and H.hasIconArt(iconKey) then
-		local icon = modelIcon(button, "FacilityArt", iconKey, nil, 22, label)
+	local icon = existingIcon
+	if not icon and iconKey and H.hasIconArt(iconKey) then
+		icon = modelIcon(button, "FacilityArt", iconKey, nil, 22, label)
 		icon.Name = "InnerTabIcon"
-		icon.Position = UDim2.new(0, 6, 0.5, -11)
+	end
+	if icon then
+		icon.Position = UDim2.new(0, 5, 0.5, -11)
 		icon.ZIndex = button.ZIndex + 2
 		icon.Active = false
-		inset = 31
+		inset = 29
 	end
 	caption.Position = UDim2.fromOffset(inset, 2)
-	caption.Size = UDim2.new(1, -inset - 5, 1, -4)
+	caption.Size = UDim2.new(1, -inset - 5, 1, -7)
 	caption.ZIndex = button.ZIndex + 2
+	return limit
 end
 
 -- 제목, 부제, 오른쪽 버튼들로 이루어진 한 줄
@@ -2453,17 +2505,18 @@ function H.layoutBook()
   local nextChip = H.nextStepChip
   local nextH = if live and nextChip and nextChip.Parent == mainInner and nextChip.Visible then H.mobileUI.TouchMin + 4 else 0
   local tabsTop = headerH + nextH
-  -- 세로 화면은 모든 시설에서 상단 탭을 사용해 본문 전체 폭을 확보한다.
-  local rail = width > height and width >= 700 and height >= 390
+  -- 창 크기와 방향에 관계없이 기능 탭은 왼쪽 한 열을 유지한다.
   local narrowRail = width < 600
   local railW = if narrowRail then math.clamp(math.floor(width * 0.19), 58, 78)
     elseif width < 700 then H.mobileUI.RailCompact
     else math.clamp(math.floor(width * H.mobileUI.RailRatio), H.mobileUI.RailMin, H.mobileUI.RailMax)
-  local iconAbove = rail and width < 700
-  local tabH = if not rail then H.mobileUI.TouchMin elseif narrowRail then 66 elseif iconAbove then H.mobileUI.TabCompactHeight else H.mobileUI.TouchMin
+  local iconAbove = width < 700
+  local tabH = if narrowRail then 66 elseif iconAbove then H.mobileUI.TabCompactHeight else H.mobileUI.TouchMin
   local gap = H.mobileUI.Gap
-  local bodyX = if tabs and rail then railW + 12 else 6
-  local bodyY = tabsTop + (if tabs and not rail then tabH + 12 else 6)
+  local sectionRail = H.sectionTabRail
+  local hasInnerTabs = sectionRail and sectionRail:GetAttribute("Menu") == currentTab and not facilityDetail
+  local bodyX = if tabs or hasInnerTabs then railW + 12 else 6
+  local bodyY = tabsTop + 6
   local bottomInset = 6
   local recent = H.recentTab
   local showRecent = status and recent and recent ~= currentTab and TAB_NAME[recent] ~= nil and width >= 380 and (not statusInline or width >= 760) and groupOf(recent) ~= grp
@@ -2493,25 +2546,31 @@ function H.layoutBook()
 
   local list = H.tabStrip:FindFirstChildOfClass("UIListLayout")
   if list then
-    list.FillDirection = if rail then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal
+    list.FillDirection = Enum.FillDirection.Vertical
     list.Padding = UDim.new(0, gap)
   end
   tabBar.AnchorPoint = Vector2.zero
-  -- 기능 선택은 머리줄 바로 아래 또는 왼쪽 레일에 배치한다.
+  -- 두 단계 탭 모두 왼쪽 같은 열에 두고 각각 세로로 스크롤한다.
   if nextH > 0 then
     nextChip.AnchorPoint = Vector2.new(0.5, 0)
     nextChip.Position = UDim2.new(0.5, 0, 0, headerH)
     nextChip.Size = UDim2.new(1, -12, 0, H.mobileUI.TouchMin)
   end
   tabBar.Position = UDim2.fromOffset(6, tabsTop + 4)
-  local visibleW = math.max(1, width - 12)
-  tabBar.Size = if rail then UDim2.new(0, railW, 1, -tabsTop - 10) else UDim2.fromOffset(visibleW, tabH + 6)
-  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), H.mobileUI.TabMin, H.mobileUI.TabMax)
+  local railHeight = math.max(1, height - tabsTop - 10)
+  local tabWidth = railW - 5
   H.tabWidth = tabWidth
-  H.tabStrip.ScrollingDirection = if rail then Enum.ScrollingDirection.Y else Enum.ScrollingDirection.X
-  local total = tabCount * (if rail then tabH else tabWidth) + math.max(0, tabCount - 1) * gap
-  H.tabStrip.CanvasSize = if rail then UDim2.fromOffset(0, total) else UDim2.fromOffset(total, 0)
-  local viewport = if rail then math.max(1, height - tabsTop - 10) else visibleW
+  H.tabStrip.ScrollingDirection = Enum.ScrollingDirection.Y
+  local total = tabCount * tabH + math.max(0, tabCount - 1) * gap
+  H.tabStrip.CanvasSize = UDim2.fromOffset(0, total)
+  local viewport = if hasInnerTabs then math.min(railHeight, total, math.max(tabH, math.floor(railHeight * 0.42))) else railHeight
+  tabBar.Size = UDim2.fromOffset(railW, viewport)
+  if sectionRail then
+    sectionRail.Visible = not not hasInnerTabs
+    local start = if tabs and hasInnerTabs then viewport + gap else 0
+    sectionRail.Position = UDim2.fromOffset(6, tabsTop + 4 + start)
+    sectionRail.Size = UDim2.fromOffset(railW, math.max(1, railHeight - start))
+  end
   H.tabStrip.ScrollingEnabled = total > viewport
   H.tabStrip.ScrollBarThickness = if H.tabStrip.ScrollingEnabled then 5 else 0
   H.tabStrip.ScrollBarImageTransparency = if H.tabStrip.ScrollingEnabled then 0 else 1
@@ -2520,22 +2579,19 @@ function H.layoutBook()
       button.Size = UDim2.fromOffset(tabWidth, tabH)
       local icon = button:FindFirstChild("TabIcon")
       local caption = button:FindFirstChild("PrintedCaption")
-      local rule = button:FindFirstChild("ActiveTabRule")
       local marker = button:FindFirstChild("ActiveTabMarker")
       if marker then
-        marker.Position = if rail and iconAbove then UDim2.new(1, -12, 0, 5) else UDim2.new(1, -12, 0.5, -3)
-      end
-      if rule then
-        rule.Position = if rail then UDim2.fromOffset(2, 5) else UDim2.new(0, 8, 1, -4)
-        rule.Size = if rail then UDim2.new(0, 3, 1, -10) else UDim2.new(1, -16, 0, 3)
+        marker.Position = if iconAbove then UDim2.new(1, -12, 0, 5) else UDim2.new(1, -12, 0.5, -3)
       end
       if icon then
         icon.Size = UDim2.fromOffset(H.mobileUI.MenuIcon, H.mobileUI.MenuIcon)
         icon.Position = if not iconAbove then UDim2.new(0, 6, 0.5, -H.mobileUI.MenuIcon / 2) else UDim2.new(0.5, -H.mobileUI.MenuIcon / 2, 0, 3)
       end
-      if icon and caption then
-        caption.Position = if not iconAbove then UDim2.fromOffset(H.mobileUI.MenuIcon + 10, 2) else UDim2.fromOffset(2, H.mobileUI.MenuIcon + 4)
-        caption.Size = if not iconAbove then UDim2.new(1, -H.mobileUI.MenuIcon - 26, 1, if rail then -4 else -8) else UDim2.new(1, -4, 0, tabH - H.mobileUI.MenuIcon - 9)
+      if caption then
+        local inset = if icon and not iconAbove then H.mobileUI.MenuIcon + 10 else 6
+        local stacked = icon ~= nil and iconAbove
+        caption.Position = UDim2.fromOffset(inset, if stacked then H.mobileUI.MenuIcon + 4 else 2)
+        caption.Size = if stacked then UDim2.new(1, -12, 0, tabH - H.mobileUI.MenuIcon - 10) else UDim2.new(1, -inset - 16, 1, -7)
         caption.TextXAlignment = if not iconAbove then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
         local limit = caption:FindFirstChildOfClass("UITextSizeConstraint")
         if limit then limit.MinTextSize = H.mobileUI.TextMin; limit.MaxTextSize = H.mobileUI.TextMax end
@@ -2546,18 +2602,18 @@ function H.layoutBook()
     end
   end
   local selectedIndex = table.find(grp.tabs, currentTab) or 1
-  local stride = (if rail then tabH else tabWidth) + gap
+  local stride = tabH + gap
   local selectedStart = (selectedIndex - 1) * stride
   local selectedEnd = selectedStart + stride - gap
-  local signature = Vector2.new(if rail then -stride else stride, viewport)
+  local signature = Vector2.new(stride, viewport)
   -- 창을 먼저 표시하는 신호에서 아직 생성되지 않은 선택 탭의 위치를 확정하지 않는다.
   local selectedButton = H.tabStrip:FindFirstChild("FacilityTab_" .. currentTab)
   if tabs and selectedButton and selectedButton:GetAttribute("SelectedTab") == true
     and (H.lastTabLayoutId ~= currentTab or H.lastTabViewport ~= signature) then
-    local old = if rail then H.tabStrip.CanvasPosition.Y else H.tabStrip.CanvasPosition.X
+    local old = H.tabStrip.CanvasPosition.Y
     local desired = if selectedStart < old then selectedStart elseif selectedEnd > old + viewport then selectedEnd - viewport else old
     local offset = math.clamp(desired, 0, math.max(0, total - viewport))
-    H.tabStrip.CanvasPosition = if rail then Vector2.new(0, offset) else Vector2.new(offset, 0)
+    H.tabStrip.CanvasPosition = Vector2.new(0, offset)
     H.lastTabLayoutId, H.lastTabViewport = currentTab, signature
   end
   content.Position = UDim2.fromOffset(bodyX, bodyY)
@@ -4764,30 +4820,65 @@ do
 				local close = mkButton(panel, "닫기", COLORS.leather, UDim2.fromScale(0.17, 0.12), function() panel:Destroy() end)
 				close.Position, close.TextScaled = UDim2.fromScale(0.80, 0.02), true
 			end
+			-- 품목과 보상 출처도 다른 시설과 동일하게 왼쪽 세로 레일로 전환한다.
+			local rewardRail, boxBody = nil, panel
+			if not cardOnly then
+				local railW = math.clamp(math.floor(math.max(panel.AbsoluteSize.X, parent.AbsoluteSize.X * 0.91) * 0.21), 64, 114)
+				rewardRail = Instance.new("ScrollingFrame")
+				rewardRail.Name = "PurchaseSectionRail"
+				rewardRail.BackgroundTransparency = 1
+				rewardRail.BorderSizePixel = 0
+				rewardRail.Active = true
+				rewardRail.ClipsDescendants = true
+				rewardRail.Position = UDim2.new(0, 6, 0.145, 0)
+				rewardRail.Size = UDim2.new(0, railW, 0.855, -8)
+				rewardRail.ScrollingDirection = Enum.ScrollingDirection.Y
+				rewardRail.VerticalScrollBarInset = Enum.ScrollBarInset.Always
+				rewardRail.ScrollBarThickness = 5
+				rewardRail.ScrollBarImageColor3 = UI_BRASS
+				rewardRail.CanvasSize = UDim2.new()
+				rewardRail.AutomaticCanvasSize = Enum.AutomaticSize.Y
+				rewardRail.ZIndex = panel.ZIndex + 1
+				local list = Instance.new("UIListLayout")
+				list.FillDirection = Enum.FillDirection.Vertical
+				list.SortOrder = Enum.SortOrder.LayoutOrder
+				list.Padding = UDim.new(0, H.mobileUI.Gap)
+				list.Parent = rewardRail
+				rewardRail.Parent = panel
+				boxBody = Instance.new("Frame")
+				boxBody.Name = "PurchaseSectionBody"
+				boxBody.BackgroundTransparency = 1
+				boxBody.Position = UDim2.fromOffset(railW + 12, 0)
+				boxBody.Size = UDim2.new(1, -railW - 18, 1, 0)
+				boxBody.ZIndex = panel.ZIndex + 1
+				boxBody.Parent = panel
+			end
 			for index, spec in if cardOnly then {} else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" } } do
 				local here = spec[1]
 				local active = if onGear or onWardrobe then source == here else here == "tavern"
-				local tab = mkButton(panel, spec[2], if active then COLORS.gold else COLORS.leather,
-					UDim2.fromScale(0.289, 0.093), function()
+				local tab = mkButton(rewardRail, spec[2], if active then COLORS.gold else COLORS.paper,
+					UDim2.new(1, -3, 0, H.mobileUI.TouchMin), function()
 						if busy then return end
 						source, selected = here, nil
 						draw()
 					end, true, active)
-				tab.Position, tab.TextScaled = UDim2.fromScale(0.045 + (index - 1) * 0.306, 0.146), true
+				tab.Name = "ItemBoxTab_" .. here
+				tab.LayoutOrder = index
+				H.styleInnerTab(tab, spec[2], nil, active)
 			end
 			local function choiceLine(text, y)
-				local row = mkLabel(panel, text, 16, Color3.fromRGB(243, 222, 180), true, nil, 16)
+				local row = mkLabel(boxBody, text, 16, Color3.fromRGB(243, 222, 180), true, nil, 16)
 				row.Position, row.Size, row.ZIndex, row.TextScaled = UDim2.fromScale(0.04, y), UDim2.fromScale(0.92, 0.095), 73, true
 				return row
 			end
 			local function boxFooter(title, onClick, enabled)
-				local btn = mkButton(panel, title, COLORS.gold, UDim2.fromScale(0.54, 0.13), onClick, enabled)
+				local btn = mkButton(boxBody, title, COLORS.gold, UDim2.fromScale(0.54, 0.13), onClick, enabled)
 				btn.Position, btn.TextScaled = UDim2.fromScale(0.23, 0.846), true
 				return btn
 			end
 			local function offerCard(index, count, id, title, detail, artId, atlasOffset, atlasSize)
 				local active = selected == id
-				local card = mkButton(panel, "", if active then COLORS.gold else COLORS.leather, UDim2.fromScale(0.275, 0.47), function()
+				local card = mkButton(boxBody, "", if active then COLORS.gold else COLORS.leather, UDim2.fromScale(0.275, 0.47), function()
 					if not busy then selected = id; draw() end
 				end, true, active)
 				local final = UDim2.fromScale(0.5 + (index - (count + 1) * 0.5) * 0.305 - 0.1375, 0.343)
@@ -4900,16 +4991,17 @@ do
 			local rewardTabs = if cardOnly then {} else { { "tavern", "기본 상자" }, { "practice", "연습 상자" } }
 			if not cardOnly and ((ledger.duelCredits or 0) > 0 or source == "duel") then table.insert(rewardTabs, { "duel", "지난 대결 보상" }) end
 			if not cardOnly and (pendingLegacy or source == "legacy") then table.insert(rewardTabs, { "legacy", "미수령 전리품" }) end
-			local strip = 0.91 / math.max(1, #rewardTabs)
 			for index, spec in rewardTabs do
 				local here = spec[1]
-				local tab = mkButton(panel, spec[2], if source == here then COLORS.gold else COLORS.leather,
-					UDim2.fromScale(strip - 0.015, 0.081), function()
+				local tab = mkButton(rewardRail, spec[2], if source == here then COLORS.gold else COLORS.paper,
+					UDim2.new(1, -3, 0, H.mobileUI.TouchMin), function()
 						if busy then return end
 						source, selected = here, nil
 						draw()
 					end, true, source == here)
-				tab.Position, tab.TextScaled = UDim2.fromScale(0.045 + (index - 1) * strip, 0.253), true
+				tab.Name = "RewardSourceTab_" .. here
+				tab.LayoutOrder = index + 10
+				H.styleInnerTab(tab, spec[2], nil, source == here)
 			end
 			local info = if source == "legacy" then (if offer then "이미 얻은 전리품이에요. 후보에서 한 장을 골라 주세요" else "미수령 전리품이 없어요")
 				elseif offer then string.format("후보 %d장 중 한 장만 선택", #offer.ids)
@@ -4917,7 +5009,7 @@ do
 				elseif source == "practice" then (if ledger.practiceCredit then string.format("보유 %d개 · 무작위 후보 3장 중 1장 선택", ledger.practiceChests or 1)
 					elseif ledger.practiceEarnedToday then "오늘 상자는 이미 받았어요" else "오늘 연습전 첫 승리 시 상자 1개")
 				else (shop.Names[shopTier].." 상자 · "..H.commas((ledger.prices or shop.ShopPrices)[shopTier]).."코인 · 후보 3장 중 1장")
-			local status = mkLabel(panel, note or info, 16, Color3.fromRGB(235, 217, 177), true, nil, 16)
+			local status = mkLabel(boxBody, note or info, 16, Color3.fromRGB(235, 217, 177), true, nil, 16)
 			status.Position, status.Size = UDim2.fromScale(0.04, if cardOnly then 0.18 else 0.34), UDim2.fromScale(0.92, 0.087)
 			status.TextScaled, status.ZIndex = true, 72
 			if offer then
@@ -4936,7 +5028,7 @@ do
 					local artId = key and AssetIds[key]
 					local capped=storyChoiceCapped(id)
 					local isSelected = selected == id and not capped
-					local pick = mkButton(panel, "", if isSelected then COLORS.gold elseif capped then COLORS.grey else COLORS.leather,
+					local pick = mkButton(boxBody, "", if isSelected then COLORS.gold elseif capped then COLORS.grey else COLORS.leather,
 						UDim2.fromScale(0.275, 0.387), function() if not busy and not storyChoiceCapped(id) then selected = id; draw() end end, not capped, isSelected)
 					pick.Position = UDim2.fromScale(0.5 + (index - (count + 1) * 0.5) * 0.305 - 0.1375, 0.436)
 					if artId then
@@ -4963,7 +5055,7 @@ do
 				end
 				local selectedId = selected
 				local valid = selectedId and table.find(offer.ids, selectedId) ~= nil and not storyChoiceCapped(selectedId)
-				local confirm = mkButton(panel, "이 카드 한 장 선택", COLORS.green, UDim2.fromScale(0.50, 0.135), function()
+				local confirm = mkButton(boxBody, "이 카드 한 장 선택", COLORS.green, UDim2.fromScale(0.50, 0.135), function()
 					if not valid then return end
 					local result = if storySource then request("OpenStoryBattleReward",{source=storySource,id=selectedId})
 						elseif source == "legacy" then request("CardPick", { index = table.find(offer.ids, selectedId), id = selectedId })
@@ -4988,29 +5080,29 @@ do
 					art.BackgroundTransparency, art.ZIndex, art.ScaleType = 1, 73, Enum.ScaleType.Fit
 					art.Image = "rbxassetid://" .. tostring(chest)
 					art.ImageRectOffset, art.ImageRectSize = Vector2.new(0, 268), Vector2.new(256, 256)
-					art.Parent = panel
+					art.Parent = boxBody
 				end
 				for tier,name in shop.Names do
-					local pick=mkButton(panel,name,if tier==shopTier then COLORS.gold else COLORS.leather,
+					local pick=mkButton(boxBody,name,if tier==shopTier then COLORS.gold else COLORS.leather,
 						UDim2.fromScale(0.125,0.09),function() if not busy then shopTier=tier; draw() end end,true,tier==shopTier)
 					pick.Name="ShopChestTier_"..tier
 					pick.Position,pick.TextScaled=UDim2.fromScale(0.295+(tier-1)*0.133,0.44),true
 				end
 				for index,key in listed do
-					local pick=mkButton(panel,shopNames[key],if key==shopRegion then COLORS.gold else COLORS.leather,
+					local pick=mkButton(boxBody,shopNames[key],if key==shopRegion then COLORS.gold else COLORS.leather,
 						UDim2.fromScale(0.282,0.09),function() if not busy then shopRegion=key; draw() end end,true,key==shopRegion)
 					pick.Name="ShopChestRegion_"..key
 					pick.Position,pick.TextScaled=UDim2.fromScale(0.295+(index-1)*0.296,0.55),true
 				end
 				if not allowed and reason and reason~="" then
-					local gate=mkLabel(panel,reason,13,Color3.fromRGB(247,188,126),true)
+					local gate=mkLabel(boxBody,reason,13,Color3.fromRGB(247,188,126),true)
 					gate.Position,gate.Size,gate.TextScaled,gate.ZIndex=UDim2.fromScale(0.295,0.668),UDim2.fromScale(0.65,0.068),true,74
 				end
 				if shopTier==5 then
-					local odds=mkLabel(panel,"최고 후보 등급 · 영웅 90% / 전설 10%",13,Color3.fromRGB(235,217,177),true)
+					local odds=mkLabel(boxBody,"최고 후보 등급 · 영웅 90% / 전설 10%",13,Color3.fromRGB(235,217,177),true)
 					odds.Position,odds.Size,odds.TextScaled,odds.ZIndex=UDim2.fromScale(0.295,0.753),UDim2.fromScale(0.65,0.066),true,74
 				end
-				local buy=mkButton(panel,if allowed then H.commas(cost).."코인으로 구매" else "구매 조건 미충족", COLORS.gold,
+				local buy=mkButton(boxBody,if allowed then H.commas(cost).."코인으로 구매" else "구매 조건 미충족", COLORS.gold,
 					UDim2.fromScale(0.50, 0.135), function()
 						local result = request("CardTavern", { order=ledger.nextOrder, tier=shopTier, region=shopRegion })
 						if not result or not panel.Parent then return end
@@ -5020,7 +5112,7 @@ do
 					end, allowed and shopRegion~=nil and ledger.nextOrder~=nil and balance>=cost)
 				buy.Position, buy.TextScaled = UDim2.fromScale(0.25, 0.843), true
 			elseif source=="practice" and ledger.practiceCredit then
-				local retry=mkButton(panel,"연습전 상자 열기",COLORS.gold,UDim2.fromScale(0.50,0.135),function()
+				local retry=mkButton(boxBody,"연습전 상자 열기",COLORS.gold,UDim2.fromScale(0.50,0.135),function()
 					local result=request("CardRoutineOffer",{source="practice"})
 					if not result or not panel.Parent then return end
 					local opened=((bookOf().routine or {}).practice or {}).token
@@ -5029,7 +5121,7 @@ do
 				end,true)
 				retry.Position,retry.TextScaled=UDim2.fromScale(0.25,0.843),true
 			elseif source == "duel" and (ledger.duelCredits or 0) > 0 then
-				local retry = mkButton(panel, "받을 후보 확인", COLORS.gold, UDim2.fromScale(0.50, 0.135), function()
+				local retry = mkButton(boxBody, "받을 후보 확인", COLORS.gold, UDim2.fromScale(0.50, 0.135), function()
 					local result = request("CardRoutineOffer", { source = source })
 					if result then draw(if result.ok then nil else result.message) end
 				end, true)
@@ -5644,6 +5736,10 @@ menuToggle:GetPropertyChangedSignal("Visible"):Connect(function()
 end)
 
 function H.clearContent()
+	if H.sectionTabRail then
+		H.sectionTabRail:Destroy()
+		H.sectionTabRail = nil
+	end
 	H.recycleItemPreviews(content)
 	for _, child in content:GetChildren() do
 		if not child:IsA("UIListLayout") then
@@ -8361,6 +8457,97 @@ local function add(builder)
 	return obj
 end
 
+-- 메뉴 내부의 상태 전환도 본문에서 분리한 왼쪽 세로 책갈피를 쓴다.
+function H.attachSectionTabs(bar)
+	local rail = H.sectionTabRail
+	if not rail then
+		rail = Instance.new("ScrollingFrame")
+		rail.Name = "FacilitySectionRail"
+		rail:SetAttribute("Menu", currentTab)
+		rail.BackgroundTransparency = 1
+		rail.BorderSizePixel = 0
+		rail.ClipsDescendants = true
+		rail.Active = true
+		rail.ScrollingDirection = Enum.ScrollingDirection.Y
+		rail.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		rail.CanvasSize = UDim2.new()
+		rail.VerticalScrollBarInset = Enum.ScrollBarInset.Always
+		rail.ScrollBarImageColor3 = UI_BRASS
+		rail.ScrollBarThickness = 5
+		local groups = Instance.new("UIListLayout")
+		groups.FillDirection = Enum.FillDirection.Vertical
+		groups.Padding = UDim.new(0, H.mobileUI.Gap)
+		groups.SortOrder = Enum.SortOrder.LayoutOrder
+		groups.Parent = rail
+		H.sectionTabRail = rail
+		rail.Parent = mainInner
+	end
+	local layout = Instance.new("UIListLayout")
+	layout.FillDirection = Enum.FillDirection.Vertical
+	layout.Padding = UDim.new(0, H.mobileUI.Gap)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = bar
+	local selected
+	local count, sum = 0, 0
+	for _, button in bar:GetChildren() do
+		if button:IsA("TextButton") then
+			local icon = button:FindFirstChild("SectionMedallion") or button:FindFirstChild("InnerTabIcon") or button:FindFirstChild("JournalSectionIcon")
+			local caption = button:FindFirstChild("PrintedCaption")
+			local metric = button:FindFirstChild("SectionLiveMetric")
+			local metricVisible = metric and metric.Visible
+			local iconH = if icon then math.max(22, icon.Size.Y.Offset) else 0
+			local top = if icon then iconH + 5 else 3
+			local height = math.max(H.mobileUI.TouchMin, top + 30 + (if metricVisible then 19 else 0) + 6)
+			button.Size = UDim2.new(1, 0, 0, height)
+			button.Position = UDim2.new()
+			button.TextWrapped = true
+			if icon then
+				icon.Position = UDim2.new(0.5, -icon.Size.X.Offset / 2, 0, 3)
+			end
+			if caption then
+				caption.Position = UDim2.fromOffset(3, top)
+				caption.Size = UDim2.new(1, -6, 0, height - top - (if metricVisible then 25 else 7))
+				caption.TextXAlignment = Enum.TextXAlignment.Center
+				caption.TextYAlignment = Enum.TextYAlignment.Center
+				caption.TextWrapped = true
+				caption.TextScaled = true
+				local limit = caption:FindFirstChildOfClass("UITextSizeConstraint") or Instance.new("UITextSizeConstraint")
+				limit.MinTextSize, limit.MaxTextSize = H.mobileUI.TextMin, 18
+				limit.Parent = caption
+			end
+			if metricVisible then
+				metric.Position = UDim2.new(0, 2, 1, -24)
+				metric.Size = UDim2.new(1, -4, 0, 17)
+				metric.TextXAlignment = Enum.TextXAlignment.Center
+				metric.TextScaled = true
+				local limit = metric:FindFirstChildOfClass("UITextSizeConstraint") or Instance.new("UITextSizeConstraint")
+				limit.MinTextSize, limit.MaxTextSize = 10, 13
+				limit.Parent = metric
+			end
+			if button:GetAttribute("SelectedSection") then selected = button end
+			count += 1
+			sum += height
+		end
+	end
+	bar.Size = UDim2.new(1, -1, 0, sum + math.max(0, count - 1) * H.mobileUI.Gap)
+	bar.Parent = rail
+	H.layoutBook()
+	if selected then
+		rail:SetAttribute("FocusGroup", bar.Name)
+		task.defer(function()
+			game:GetService("RunService").Heartbeat:Wait()
+			if not rail.Parent or not selected.Parent or rail:GetAttribute("FocusGroup") ~= bar.Name then return end
+			local old = rail.CanvasPosition.Y
+			local viewport = rail.AbsoluteWindowSize.Y
+			local top = selected.AbsolutePosition.Y - rail.AbsolutePosition.Y + old
+			local bottom = top + selected.AbsoluteSize.Y
+			local desired = if top < old then top elseif bottom > old + viewport then bottom - viewport else old
+			rail.CanvasPosition = Vector2.new(0, math.clamp(desired, 0, math.max(0, rail.AbsoluteCanvasSize.Y - viewport)))
+		end)
+	end
+	return bar
+end
+
 -- 핵심 수치 띠: 칸마다 작은 이름 + 큰 값(색으로 좋음/나쁨/중요 구분). 모든 시설 창 공통.
 -- items = { { label, value, tone = "good" | "bad" | "key" | nil }, ... }
 H.TONE = { good = Color3.fromRGB(47, 122, 58), bad = Color3.fromRGB(166, 42, 31), key = Color3.fromRGB(154, 79, 10) }
@@ -8781,9 +8968,8 @@ function RENDERERS.harbor()
 	if H.harborPagePort ~= view.player.portId then H.harborPage = "overview"; H.harborPagePort = view.player.portId end
 	if H.bankVisitPending then H.harborPage = "finance" end
 	local page = H.harborPage or "overview"
-	local mapPanel
 	if page == "overview" then
-		mapPanel = add(function()
+		add(function()
 			-- 실제 항구 장면의 시설 좌표만 표시한다.
 			local panel = Instance.new("Frame")
 			panel.Name = "HarborSpatialMap"
@@ -8867,18 +9053,13 @@ function RENDERERS.harbor()
 			return panel
 		end)
 	end
-	local facilityIndex = add(function()
+	add(function()
 		local bar = Instance.new("Frame")
 		bar.Name = "HarborFacilityIndex"
 		bar.BackgroundTransparency = 1
 		local overview = page == "overview"
 		local cellHeight = if overview then 90 else 60
 		bar.Size = UDim2.new(1, -6, 0, cellHeight)
-		local grid = Instance.new("UIGridLayout")
-		grid.CellPadding = UDim2.fromOffset(4, 4)
-		grid.CellSize = UDim2.new(1/3, -3, 0, cellHeight)
-		grid.SortOrder = Enum.SortOrder.LayoutOrder
-		grid.Parent = bar
 		local metrics = { tostring(h.level) .. "단계", if table.find(view.facilities or {}, "bank") then "은행 운영" else "시설 확인", "건물·투자", "보급·선원" }
 		for i, item in {{ "항구 현황", "overview", "harbor" }, { "금융 시설", "finance", "coin" }, { "건설·행정", "build", "yard" }, { "출항 준비", "depart", "route" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, cellHeight), function()
@@ -8889,12 +9070,8 @@ function RENDERERS.harbor()
 			end, true, page == item[2])
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
-			button:SetAttribute("SelectedSection", page == item[2])
+			H.styleSectionTabSurface(button, page == item[2])
 			button.TextSize = 17
-			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
-				local decoration = button:FindFirstChild(name)
-				if decoration then decoration.Visible = false end
-			end
 			local key = item[3]
 			local icon
 			if H.hasIconArt(key) then
@@ -8927,27 +9104,8 @@ function RENDERERS.harbor()
 			metric.Size = UDim2.new(1, -6, 0, 18)
 			metric.ZIndex = button.ZIndex + 2
 		end
-		local lastColumns, lastWidth
-		local function fitIndex()
-			local width = bar.AbsoluteSize.X
-			if not bar.Parent or width <= 0 then return end
-			local cols = math.clamp(math.floor((width + 4) / 112), 1, 4)
-			if lastColumns == cols and lastWidth == width then return end
-			lastColumns, lastWidth = cols, width
-			local rows = math.ceil(4 / cols)
-			grid.FillDirectionMaxCells = cols
-			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), cellHeight)
-			local height = rows * cellHeight + (rows - 1) * 4
-			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
-		end
-		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitIndex)
-		task.defer(fitIndex)
-		return bar
+		return H.attachSectionTabs(bar)
 	end)
-	-- [모바일] 공간 지도를 줄여 시설 버튼을 겹치게 하지 않고, 기존 시설 바로가기를 먼저 배치한다.
-	if mapPanel and (mainInner.AbsoluteSize.Y < 530 or mainInner.AbsoluteSize.X < 500) then
-		mapPanel.LayoutOrder, facilityIndex.LayoutOrder = facilityIndex.LayoutOrder, mapPanel.LayoutOrder
-	end
 	if page == "overview" then
 		local quests=require(Shared:WaitForChild("Quests"))
 		local eligible=table.clone((view.cardAcquisition and view.cardAcquisition.portStories) or {})
@@ -9521,11 +9679,6 @@ function RENDERERS.crew()
 		bar.Name = "CrewSectionIndex"
 		bar.BackgroundTransparency = 1
 		bar.Size = UDim2.new(1, -6, 0, 94)
-		local grid = Instance.new("UIGridLayout")
-		grid.CellPadding = UDim2.fromOffset(4, 4)
-		grid.CellSize = UDim2.new(1/3, -3, 0, 90)
-		grid.SortOrder = Enum.SortOrder.LayoutOrder
-		grid.Parent = bar
 		local metrics = { tostring(joined) .. "명 합류", tostring(filled) .. "/" .. tostring(#(view.companions.stations or {})) .. " 배치", tostring(recruitable) .. "명 가능" }
 		for i, item in {{ "동료 명단", "roster", "crew" }, { "직책 배치", "station", "route" }, { "동료 영입", "recruit", "recruit" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, 90), function()
@@ -9538,12 +9691,8 @@ function RENDERERS.crew()
 			end, true, page == item[2])
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
-			button:SetAttribute("SelectedSection", page == item[2])
+			H.styleSectionTabSurface(button, page == item[2])
 			button.TextSize = 17
-			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
-				local decoration = button:FindFirstChild(name)
-				if decoration then decoration.Visible = false end
-			end
 			local key = item[3]
 			local icon
 			if H.hasIconArt(key) then
@@ -9575,22 +9724,7 @@ function RENDERERS.crew()
 			metric.Size = UDim2.new(1, -6, 0, 18)
 			metric.ZIndex = button.ZIndex + 2
 		end
-		local lastColumns, lastWidth
-		local function fitIndex()
-			local width = bar.AbsoluteSize.X
-			if not bar.Parent or width <= 0 then return end
-			local cols = math.clamp(math.floor((width + 4) / 100), 1, 3)
-			if lastColumns == cols and lastWidth == width then return end
-			lastColumns, lastWidth = cols, width
-			local rows = math.ceil(3 / cols)
-			grid.FillDirectionMaxCells = cols
-			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 90)
-			local height = rows * 90 + (rows - 1) * 4
-			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
-		end
-		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitIndex)
-		task.defer(fitIndex)
-		return bar
+		return H.attachSectionTabs(bar)
 	end)
 	if page == "station" then
 	add(function() return mkHeader(content, string.format("내 배 · 동료 자리 %d칸", view.companions.max)) end)
@@ -9817,11 +9951,6 @@ function RENDERERS.status()
 		bar.Name = "CaptainSectionIndex"
 		bar.BackgroundTransparency = 1
 		bar.Size = UDim2.new(1, -6, 0, 68)
-		local grid = Instance.new("UIGridLayout")
-		grid.CellPadding = UDim2.fromOffset(4, 4)
-		grid.CellSize = UDim2.new(1/3, -3, 0, 64)
-		grid.SortOrder = Enum.SortOrder.LayoutOrder
-		grid.Parent = bar
 		local equipped = 0
 		for _, item in view.gear.list do if item.equipped then equipped += 1 end end
 		local metrics = { "명성 " .. tostring(p.fame or 0), string.format("장착 %d/%d", equipped, view.gear.slots), "최고 " .. tostring(view.fieldStreakBest or 0) .. "연타", if view.village then tostring(view.village.level) .. "단계" else "발전 현황", string.format("%d/%d 배치", (function() local n = 0; for _, st in (view.companions.stations or {}) do if st.seatId then n += 1 end end; return n end)(), #(view.companions.stations or {})), "명성 기록", string.format("%d/%d척", #view.fleet.ships, view.fleet.max), string.format("덱 %d장", #((view.cardbook and view.cardbook.deck) or {})) }
@@ -9835,12 +9964,8 @@ function RENDERERS.status()
 			end, true, page == item[2])
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
-			button:SetAttribute("SelectedSection", page == item[2])
+			H.styleSectionTabSurface(button, page == item[2])
 			button.TextSize = 17
-			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
-				local decoration = button:FindFirstChild(name)
-				if decoration then decoration.Visible = false end
-			end
 			local key = item[3]
 			local icon
 			if H.hasIconArt(key) then
@@ -9874,51 +9999,7 @@ function RENDERERS.status()
 			metric.TextSize = 14
 			metric.ZIndex = button.ZIndex + 2
 		end
-		local lastColumns, lastWidth, lastCompact
-		local function fitIndex()
-			local width = bar.AbsoluteSize.X
-			if not bar.Parent or width <= 0 then return end
-			-- [모바일 실화면] 선장실 8개 기능을 균형 있게 배치하고 본문 높이를 확보한다.
-			local compact = mainInner.AbsoluteSize.X > mainInner.AbsoluteSize.Y and content.AbsoluteSize.Y < 330
-			local minCellW = if compact then 120 else 132
-			local capacity = math.max(1, math.floor((width + 4) / (minCellW + 4)))
-			local cols = if capacity >= 8 then 8 elseif capacity >= 4 then 4 else capacity
-			local cellH = if compact then 48 else 64
-			if lastColumns == cols and lastWidth == width and lastCompact == compact then return end
-			lastColumns, lastWidth, lastCompact = cols, width, compact
-			local rows = math.ceil(#metrics / cols)
-			grid.FillDirectionMaxCells = cols
-			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), cellH)
-			for _, button in bar:GetChildren() do
-				if button:IsA("TextButton") then
-					local icon = button:FindFirstChild("SectionMedallion")
-					if icon and icon:IsA("GuiObject") then
-						icon.Size = UDim2.fromOffset(if compact then 22 else 28, if compact then 22 else 28)
-						icon.Position = UDim2.fromOffset(7, if compact then 2 else 7)
-					end
-					local caption = button:FindFirstChild("PrintedCaption")
-					if caption and caption:IsA("TextLabel") then
-						caption.Position = UDim2.fromOffset(if icon then (if compact then 33 else 39) else 6, if compact then 2 else 5)
-						caption.Size = UDim2.new(1, if icon then (if compact then -39 else -45) else -12, 0, if compact then 24 else 29)
-						caption.TextSize = if compact then 15 else 17
-					end
-					local metric = button:FindFirstChild("SectionLiveMetric")
-					if metric and metric:IsA("TextLabel") then
-						metric.Position = UDim2.fromOffset(6, if compact then 27 else 39)
-						metric.Size = UDim2.new(1, -12, 0, if compact then 18 else 20)
-						metric.TextSize = if compact then 13 else 14
-					end
-				end
-			end
-			local height = rows * cellH + (rows - 1) * 4
-			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
-		end
-		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitIndex)
-		-- [화면 회전] 본문 높이만 바뀌는 경우에도 재배치하고 메뉴 제거 시 연결을 해제한다.
-		local viewportConnection = content:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitIndex)
-		bar.Destroying:Connect(function() viewportConnection:Disconnect() end)
-		task.defer(fitIndex)
-		return bar
+		return H.attachSectionTabs(bar)
 	end)
 	if page == "captain" then
 		add(function()
@@ -10041,9 +10122,7 @@ function RENDERERS.status()
 				if width <= 0 then return end
 				local narrow = width < 340
 				-- Keep the full silhouette in the first viewport on short landscape screens.
-				local index = content:FindFirstChild("CaptainSectionIndex")
-				local indexHeight = if index and index:IsA("GuiObject") then index.AbsoluteSize.Y else 0
-				local visibleBody = content.AbsoluteWindowSize.Y - indexHeight - 5 - 16
+				local visibleBody = content.AbsoluteWindowSize.Y - 21
 				local artHeight = if narrow then 200 else math.clamp(math.floor(visibleBody), 88, 196)
 				local textHeight = math.max(120, layout.AbsoluteContentSize.Y)
 				local height = if narrow then artHeight + textHeight + 28 else math.max(artHeight + 16, textHeight + 20)
@@ -10538,13 +10617,13 @@ function RENDERERS.status()
 		grid.Parent = bar
 		local specs = { {"all", "전체 " .. #view.gear.list}, {"equipped", "장착 " .. equippedCount}, {"owned", "보유 " .. ownedCount}, {"shop", "미보유 " .. (#view.gear.list - ownedCount)} }
 		for n, spec in specs do
-			local button = mkButton(bar, spec[2], if filter == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
+			local button = mkButton(bar, spec[2], if filter == spec[1] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, 48), function()
 				H.gearFilter = spec[1]; H.gearSelectedId = nil; render()
 			end, true, filter == spec[1])
 			button.TextSize = 16
 			button.TextWrapped = true
 			button.LayoutOrder = n
-			button:SetAttribute("SelectedSection", filter == spec[1])
+			H.styleInnerTab(button, spec[2], nil, filter == spec[1])
 		end
 		local function fit()
 			local w = bar.AbsoluteSize.X
@@ -11861,34 +11940,15 @@ function RENDERERS.market()
 		bar.Size = UDim2.new(1, -6, 0, 116)
 		local sections = {{ "board", "상품", "trade" }, { "post", "내 판매", "cargo" }, { "news", "시세 소식", "coin" }, { "mail", "우편", "diplomacy" },
 			{ "guild", if hasGuild then "길드·의뢰" else "공개 의뢰", "recruit" }}
-		local grid = Instance.new("UIGridLayout")
-		grid.CellPadding = UDim2.fromOffset(4, 4)
-		grid.SortOrder = Enum.SortOrder.LayoutOrder
-		grid.Parent = bar
 		for n, spec in sections do
-			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(120, 54), function()
+			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.paper, UDim2.fromOffset(120, 54), function()
 				if page == spec[1] then return end
 				H.marketPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, page == spec[1])
 			button.LayoutOrder = n
 			H.styleInnerTab(button, spec[2], spec[3], page == spec[1])
 		end
-		local lastColumns, lastWidth
-		local function fitMarketIndex()
-			local width = bar.AbsoluteSize.X
-			if not bar.Parent or width <= 0 then return end
-			local cols = math.clamp(math.floor((width + 4) / 112), 1, #sections)
-			if lastColumns == cols and lastWidth == width then return end
-			lastColumns, lastWidth = cols, width
-			local rows = math.ceil(#sections / cols)
-			grid.FillDirectionMaxCells = cols
-			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 54)
-			local height = rows * 54 + (rows - 1) * 4
-			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
-		end
-		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitMarketIndex)
-		task.defer(fitMarketIndex)
-		return bar
+		return H.attachSectionTabs(bar)
 	end)
 	-- [시설 역할 분리] 상인 길드 계약을 별도 영역에 표시한다. 기존 서버 호출 유지.
 	if page == "guild" then
@@ -12265,39 +12325,19 @@ end
 function RENDERERS.route()
 	-- 항로·해도·기록을 동일 항해 장부에서 전환한다.
 	local page = H.mapPage or "routes"
-	local nav = add(function()
+	add(function()
 		local bar = Instance.new("Frame")
 		bar.Name = "RouteSectionIndex"
 		bar.Size = UDim2.new(1, -6, 0, 48)
 		bar.BackgroundTransparency = 1
-		local grid = Instance.new("UIGridLayout")
-		grid.CellSize = UDim2.new(1/3, -6, 0, 48)
-		grid.FillDirectionMaxCells = 3
-		grid.CellPadding = UDim2.fromOffset(4, 4)
-		grid.SortOrder = Enum.SortOrder.LayoutOrder
-		grid.Parent = bar
 		for i, spec in {{ "목적지", "routes", "route" }, { "해도", "chart", "chart" }, { "항해 기록", "journal", "journal" }} do
-			local button = mkButton(bar, spec[1], if page == spec[2] then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
+			local button = mkButton(bar, spec[1], if page == spec[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, 48), function()
 				if spec[2] == "routes" then openTab("route") elseif spec[2] == "chart" then H.openFullSailingChart() else openTab("map", spec[2]) end
 			end, true, page == spec[2])
 			button.LayoutOrder = i
 			H.styleInnerTab(button, spec[1], spec[3], page == spec[2])
 		end
-		local lastColumns
-		local function fitRouteSections()
-			if not bar.Parent or bar.AbsoluteSize.X <= 0 then return end
-			local cols = math.clamp(math.floor((bar.AbsoluteSize.X + 4) / 88), 1, 3)
-			if lastColumns == cols then return end
-			lastColumns = cols
-			-- [실기] 반올림 여유를 남겨 마지막 버튼이 다음 줄로 밀리지 않게 한다.
-			grid.FillDirectionMaxCells = cols
-			grid.CellSize = UDim2.new(1 / cols, -6, 0, 48)
-			local height = math.ceil(3 / cols) * 52 - 4
-			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
-		end
-		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitRouteSections)
-		fitRouteSections()
-		return bar
+		return H.attachSectionTabs(bar)
 	end)
 	if page ~= "routes" then RENDERERS.map(); return end
 	local ship = view.ship
@@ -12314,7 +12354,7 @@ function RENDERERS.route()
 		local frame = Instance.new("Frame")
 		frame.Name = "RouteWorkspace"
 		frame.BackgroundTransparency = 1
-		frame.Size = UDim2.new(1, -6, 0, math.max(if content.AbsoluteSize.X < 270 then 240 else 180, content.AbsoluteSize.Y - nav.Size.Y.Offset - 13))
+		frame.Size = UDim2.new(1, -6, 0, math.max(if content.AbsoluteSize.X < 270 then 240 else 180, content.AbsoluteSize.Y - 9))
 		return frame
 	end)
 	local list = Instance.new("ScrollingFrame")
@@ -12392,11 +12432,10 @@ function RENDERERS.route()
 		end
 	end
 	local function resizeWorkspace()
-		root.Size = UDim2.new(1, -6, 0, math.max(if content.AbsoluteSize.X < 270 then 240 else 180, content.AbsoluteSize.Y - nav.Size.Y.Offset - 13))
+		root.Size = UDim2.new(1, -6, 0, math.max(if content.AbsoluteSize.X < 270 then 240 else 180, content.AbsoluteSize.Y - 9))
 	end
 	local resize = content:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizeWorkspace)
-	local navResize = nav:GetPropertyChangedSignal("Size"):Connect(resizeWorkspace)
-	root.Destroying:Connect(function() resize:Disconnect(); navResize:Disconnect() end)
+	root.Destroying:Connect(function() resize:Disconnect() end)
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutWorkspace)
 
 	-- 현재 날씨와 예보는 목록 위에서 출항 전에 확인한다.
@@ -13616,35 +13655,16 @@ function openYardHall()
 				end, true)
 			button.Name = "YardTab_" .. entry[2]
 			button:SetAttribute("SelectedTab", selected)
-			if selected then
-				local activeRule = Instance.new("Frame")
-				activeRule.Name = "ActiveTabRule"
-				activeRule.BackgroundColor3 = INK
-				activeRule.BorderSizePixel = 0
-				activeRule.Position = UDim2.new(0, 8, 1, -5)
-				activeRule.Size = UDim2.new(1, -16, 0, 3)
-				activeRule.ZIndex = button.ZIndex + 3
-				activeRule.Parent = button
-			end
 			button.Position = UDim2.fromOffset(1, (i - 1) * navStep + 1)
 			if selected then selectedNavIndex = i end
 			button.TextSize = 16
-			-- [조선 탭] 공통 청동 원화와 짧은 이름을 같은 줄에 배치한다.
-			local caption = button:FindFirstChild("PrintedCaption")
-			if caption and H.hasIconArt(entry[3]) then
-				local icon = modelIcon(button, "FacilityArt", entry[3], nil, 22, entry[1])
+			local icon
+			if H.hasIconArt(entry[3]) then
+				icon = modelIcon(button, "FacilityArt", entry[3], nil, 22, entry[1])
 				icon.Name = "YardTabIcon"
-				icon.Position = UDim2.new(0, 5, 0.5, -11)
-				icon.ZIndex = button.ZIndex + 2
-				caption.Position = UDim2.fromOffset(29, 0)
-				caption.Size = UDim2.new(1, -34, 1, -4)
-				caption.TextWrapped = true
-				caption.TextScaled = true
-				local limit = Instance.new("UITextSizeConstraint")
-				limit.MinTextSize = 12
-				limit.MaxTextSize = 18
-				limit.Parent = caption
 			end
+			local limit = H.styleInnerTab(button, entry[1], nil, selected, icon)
+			limit.MinTextSize = 14
 		end
 		task.defer(function()
 			if not nav.Parent then return end
@@ -14316,12 +14336,8 @@ function RENDERERS.explore()
 			end, true, filter == item[2])
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
-			button:SetAttribute("SelectedSection", filter == item[2])
+			H.styleSectionTabSurface(button, filter == item[2])
 			button.TextSize = 17
-			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
-				local decoration = button:FindFirstChild(name)
-				if decoration then decoration.Visible = false end
-			end
 			local key = item[3]
 			local icon
 			if H.hasIconArt(key) then
@@ -14507,35 +14523,18 @@ function RENDERERS.explore()
 		bar.Name = "ScholarSectionIndex"
 		bar.BackgroundTransparency = 1
 		bar.Size = UDim2.new(1, -6, 0, 100)
-		local grid = Instance.new("UIGridLayout")
-		grid.CellPadding = UDim2.fromOffset(4, 4)
-		grid.SortOrder = Enum.SortOrder.LayoutOrder
-		grid.Parent = bar
 			local sections = { { "all", "전체" }, { "quiz", "지식 퀴즈" }, { "report", "지식 보고" }, { "paper", "연구 논문" }, { "academy", "학회·박람회" } }
 		for i, spec in sections do
 			local selected = scholarPage == spec[1]
-			local button = mkButton(bar, spec[2], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(120, 48), function()
+			local button = mkButton(bar, spec[2], if selected then COLORS.gold else COLORS.paper, UDim2.fromOffset(120, 48), function()
 				if selected then return end
 				H.scholarPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, selected)
 			button.Name = "ScholarSection_" .. spec[1]
 			button.LayoutOrder = i
-			button:SetAttribute("SelectedSection", selected)
+			H.styleInnerTab(button, spec[2], ({ "codex", "tech", "scholar", "journal", "fame" })[i], selected)
 		end
-		local lastWidth
-		local function fitScholarIndex()
-			local width = bar.AbsoluteSize.X
-			if not bar.Parent or width <= 0 or width == lastWidth then return end
-			lastWidth = width
-			local cols = math.clamp(math.floor((width + 4) / 112), 1, #sections)
-			grid.FillDirectionMaxCells = cols
-			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 48)
-			local rows = math.ceil(#sections / cols)
-			bar.Size = UDim2.new(1, -6, 0, rows * 48 + (rows - 1) * 4)
-		end
-		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitScholarIndex)
-		task.defer(fitScholarIndex)
-		return bar
+		return H.attachSectionTabs(bar)
 	end)
 	if scholarPage == "quiz" then
 		H.renderScholarQuiz()
@@ -20847,13 +20846,6 @@ local function renderCodexOverview()
 		local quick = Instance.new("Frame")
 		quick.Name = "CodexQuickNavigation"
 		quick.BackgroundTransparency = 1
-		local compact = content.AbsoluteSize.X < 600
-		quick.Size = UDim2.new(1, -6, 0, if compact then 122 else 56)
-		local layout = Instance.new("UIGridLayout")
-		layout.CellSize = UDim2.new(if compact then 0.5 else 0.25, -6, 0, 54)
-		layout.CellPadding = UDim2.fromOffset(6, 6)
-		layout.SortOrder = Enum.SortOrder.LayoutOrder
-		layout.Parent = quick
 		for index, action in {
 			{ "이름 검색", "search" },
 			{ "자원 도감", "r:all" },
@@ -20867,21 +20859,9 @@ local function renderCodexOverview()
 					render()
 				end, true)
 			button.LayoutOrder = index
+			H.styleInnerTab(button, action[1], ({ "search", "trade", "codex", "book" })[index], false)
 		end
-		local lastWidth
-		local function fitQuickNavigation()
-			local width = quick.AbsoluteSize.X
-			if not quick.Parent or width <= 0 or width == lastWidth then return end
-			lastWidth = width
-			local cols = if width >= 600 then 4 elseif width >= 200 then 2 else 1
-			layout.FillDirectionMaxCells = cols
-			layout.CellSize = UDim2.fromOffset(math.floor((width - 6 * (cols - 1)) / cols), 54)
-			local rows = math.ceil(4 / cols)
-			quick.Size = UDim2.new(1, -6, 0, rows * 54 + (rows - 1) * 6)
-		end
-		quick:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitQuickNavigation)
-		task.defer(fitQuickNavigation)
-		return quick
+		return H.attachSectionTabs(quick)
 	end)
 	add(function() return mkHeader(content, "지식 탐색 · 7개 영역") end)
 	add(function()
@@ -24355,11 +24335,6 @@ function RENDERERS.quest()
 		tabs.Name = "JournalVisualSections"
 		tabs.Size = UDim2.new(1, -6, 0, 128)
 		tabs.BackgroundTransparency = 1
-		local grid = Instance.new("UIGridLayout")
-		grid.CellSize = UDim2.new(0.5, -2, 0, 60)
-		grid.CellPadding = UDim2.fromOffset(4, 4)
-		grid.SortOrder = Enum.SortOrder.LayoutOrder
-		grid.Parent = tabs
 		local specs = {
 			{ text = string.format("진행 %d", #view.quests.active), color = if section == "active" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "active"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end },
 			{ text = string.format("목표 %d", #autos), color = if section == "auto" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "auto"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end },
@@ -24371,12 +24346,13 @@ function RENDERERS.quest()
 		if intro then table.insert(specs, { text = "입문 과정", color = if section == "starter" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "starter"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end }) end
 		for i, spec in specs do
 			local selected = i == (table.find({ "active", "auto", "field", "sea", "done", "tavern", "starter" }, section) or 1)
-			local button = mkButton(tabs, spec.text, spec.color, UDim2.fromOffset(80, 58), spec.onClick, true, selected)
+			local button = mkButton(tabs, spec.text, if selected then COLORS.gold else COLORS.paper, UDim2.fromOffset(80, 58), spec.onClick, true, selected)
 			button.LayoutOrder = i
 			local key = ({ "quest", "todo", "map_pin", "battle", "reward", "board", "quest" })[i]
-			button:SetAttribute("SelectedSection", selected)
+			H.styleSectionTabSurface(button, selected)
 			if H.hasIconArt(key) then
 				local icon = modelIcon(button, "FacilityArt", key, nil, 26, spec.text)
+				icon.Name = "JournalSectionIcon"
 				icon.Position = UDim2.new(0.5, -13, 0, 3)
 				local caption = button:FindFirstChild("PrintedCaption")
 				if caption then
@@ -24388,23 +24364,7 @@ function RENDERERS.quest()
 				end
 			end
 		end
-		-- 실제 폭에서 통합 기능 탭을 배치하고 줄바꿈 뒤 본문 시작 위치를 확보한다.
-		local lastColumns, lastWidth
-		local function fitJournalTabs()
-			local width = tabs.AbsoluteSize.X
-			if not tabs.Parent or width <= 0 then return end
-			local cols = math.clamp(math.floor((width + 4) / 82), 1, #specs)
-			if lastColumns == cols and lastWidth == width then return end
-			lastColumns, lastWidth = cols, width
-			local rows = math.ceil(#specs / cols)
-			grid.FillDirectionMaxCells = cols
-			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 60)
-			local height = rows * 60 + (rows - 1) * 4
-			if tabs.Size.Y.Offset ~= height then tabs.Size = UDim2.new(1, -6, 0, height) end
-		end
-		tabs:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitJournalTabs)
-		task.defer(fitJournalTabs)
-		return tabs
+		return H.attachSectionTabs(tabs)
 	end)
 	-- 주점 일감은 별도 서버 상태이므로 기존 실제 처리 본문을 그대로 사용한다.
 	if section == "tavern" then
@@ -24818,34 +24778,17 @@ function RENDERERS.board()
 		bar.Name = "TavernSectionIndex"
 		bar.BackgroundTransparency = 1
 		bar.Size = UDim2.new(1, -6, 0, 52)
-		local buttons = {}
 		for n, spec in {{ "visit", "주점 활동" }, { "jobs", "의뢰 장부" }, { "stories", "소문·이야기" }} do
-			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.new(1/3, -4, 0, 48), function()
+			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.paper, UDim2.new(1/3, -4, 0, 48), function()
 				if page == spec[1] then return end
 				H.tavernMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, page == spec[1])
 			button.TextSize = 16
 			button.TextWrapped = true
-			buttons[n] = button
-			button:SetAttribute("SelectedSection", page == spec[1])
+			button.LayoutOrder = n
+			H.styleInnerTab(button, spec[2], ({ "board", "quest", "journal" })[n], page == spec[1])
 		end
-		local lastColumns
-		local function fitSectionIndex()
-			local width = bar.AbsoluteSize.X
-			if not bar.Parent or width <= 0 then return end
-			local cols = math.clamp(math.floor((width + 4) / 112), 1, #buttons)
-			if lastColumns == cols then return end
-			lastColumns = cols
-			local height = math.ceil(#buttons / cols) * 54
-			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
-			for i, button in buttons do
-				button.Size = UDim2.new(1 / cols, -4, 0, 48)
-				button.Position = UDim2.new(((i - 1) % cols) / cols, 2, 0, 2 + math.floor((i - 1) / cols) * 54)
-			end
-		end
-		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitSectionIndex)
-		task.defer(fitSectionIndex)
-		return bar
+		return H.attachSectionTabs(bar)
 	end)
 	local KIND = { hunt = "전투", deliver = "납품", event = "선택" }
 	local function money(j)
@@ -25126,12 +25069,12 @@ function RENDERERS.war()
 			grid.Parent = bar
 			for i, item in { {"all", "전체 " .. #operations}, {"ready", "출격 가능 " .. readyCount}, {"recent", "최근 완료 " .. recentCount} } do
 				local selected = filter == item[1]
-				local button = mkButton(bar, item[2], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
+				local button = mkButton(bar, item[2], if selected then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, 48), function()
 					if selected then return end
 					H.warFilter = item[1]; content.CanvasPosition = Vector2.zero; render()
 				end, true, selected)
 				button.LayoutOrder = i
-				button:SetAttribute("SelectedSection", selected)
+				H.styleInnerTab(button, item[2], nil, selected)
 			end
 			local lastWidth
 			local function fitWarFilters()
@@ -25201,38 +25144,21 @@ function RENDERERS.battle()
 		bar.Name = "NavalBattleSectionIndex"
 		bar.BackgroundTransparency = 1
 		bar.Size = UDim2.new(1, -6, 0, 52)
-		local buttons = {}
 		local sections = {
 			{ "sortie", "출격", "battle" },
 			{ "skills", string.format("기술 %d/%d", #equipped, lo.slots), "tech" },
 			{ "log", "전투 기록", "journal" },
 		}
 		for n, spec in sections do
-			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather,
+			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.paper,
 				UDim2.new(1/3, -4, 0, 48), function()
 					if page == spec[1] then return end
 					H.battleMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 				end, true, page == spec[1])
 			H.styleInnerTab(button, spec[2], spec[3], page == spec[1])
-			buttons[n] = button
+			button.LayoutOrder = n
 		end
-		local lastColumns
-		local function fitSectionIndex()
-			local width = bar.AbsoluteSize.X
-			if not bar.Parent or width <= 0 then return end
-			local cols = math.clamp(math.floor((width + 4) / 112), 1, #buttons)
-			if lastColumns == cols then return end
-			lastColumns = cols
-			local height = math.ceil(#buttons / cols) * 54
-			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
-			for i, button in buttons do
-				button.Size = UDim2.new(1 / cols, -4, 0, 48)
-				button.Position = UDim2.new(((i - 1) % cols) / cols, 2, 0, 2 + math.floor((i - 1) / cols) * 54)
-			end
-		end
-		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitSectionIndex)
-		task.defer(fitSectionIndex)
-		return bar
+		return H.attachSectionTabs(bar)
 	end)
 	if page == "sortie" then
 		H.renderLocalStoryActions("naval")
@@ -25439,35 +25365,16 @@ function RENDERERS.diplomacy()
 		bar.Name = "DiplomacySectionIndex"
 		bar.BackgroundTransparency = 1
 		bar.Size = UDim2.new(1, -6, 0, 58)
-		local grid = Instance.new("UIGridLayout")
-		grid.CellPadding = UDim2.fromOffset(4, 4)
-		grid.SortOrder = Enum.SortOrder.LayoutOrder
-		grid.Parent = bar
 		for n, spec in {{ "relations", "외교·관계" }, { "world", "세계 정세" }, { "voyagers", "항해자" }} do
-			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(112, 54), function()
+			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.paper, UDim2.fromOffset(112, 54), function()
 				if page == spec[1] then return end
 				H.diplomacyPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, page == spec[1])
 			button.LayoutOrder = n
 			button.TextSize = 17
-			button:SetAttribute("SelectedSection", page == spec[1])
+			H.styleInnerTab(button, spec[2], ({ "diplomacy", "chart", "crew" })[n], page == spec[1])
 		end
-		local lastColumns, lastWidth
-		local function fitDiplomacyIndex()
-			local width = bar.AbsoluteSize.X
-			if not bar.Parent or width <= 0 then return end
-			local cols = math.clamp(math.floor((width + 4) / 112), 1, 3)
-			if lastColumns == cols and lastWidth == width then return end
-			lastColumns, lastWidth = cols, width
-			grid.FillDirectionMaxCells = cols
-			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 54)
-			local rows = math.ceil(3 / cols)
-			local height = rows * 54 + (rows - 1) * 4
-			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
-		end
-		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitDiplomacyIndex)
-		task.defer(fitDiplomacyIndex)
-		return bar
+		return H.attachSectionTabs(bar)
 	end)
 	add(function()
 		local own = dp.power.name
@@ -26404,9 +26311,6 @@ function H.renderTabs()
 	-- 매 프레임 갱신이나 무한 반복은 사용하지 않아 모바일 배터리·입력 성능을 유지한다.
 	local motionService = game:GetService("TweenService")
 	local motionSettings = game:GetService("GuiService")
-	-- 두 상태 원화가 모두 등록됐을 때만 기존 탭 재질을 교체한다.
-	local tabOn, tabOff = AssetIds["CardArt/ui_frame_tab_on"], AssetIds["CardArt/ui_frame_tab_off"]
-	local tabSkins = tabOn ~= nil and tabOff ~= nil
 	-- [시설 탭 재사용] 같은 시설 안에서 이동할 때 아이콘·원화를 다시 생성하지 않는다.
 	-- 소속 시설이 바뀌거나 버튼이 없을 때에만 기존 생성 경로를 사용한다.
 	local g = groupOf(currentTab)
@@ -26422,34 +26326,7 @@ function H.renderTabs()
 				local b = H.tabStrip:FindFirstChild("FacilityTab_" .. id)
 				local selected = id == currentTab
 				b:SetAttribute("SelectedTab", selected)
-				b.BackgroundColor3 = if selected then Color3.fromRGB(239, 202, 123) else Color3.fromRGB(91, 67, 47)
-				b.TextColor3 = if selected then INK else Color3.fromRGB(255, 241, 210)
-				local caption = b:FindFirstChild("PrintedCaption")
-				if caption then caption.TextColor3 = b.TextColor3 end
-				local gradient = b:FindFirstChildOfClass("UIGradient")
-				if gradient then
-					gradient.Color = ColorSequence.new(
-						if selected then Color3.fromRGB(254, 224, 158) else Color3.fromRGB(131, 99, 69),
-						if selected then Color3.fromRGB(193, 146, 72) else Color3.fromRGB(74, 51, 35))
-				end
-				local grain = b:FindFirstChild("BookMaterial")
-				if grain then
-					if tabSkins then
-						grain.Image = "rbxassetid://" .. tostring(if selected then tabOn else tabOff)
-						grain.ImageColor3 = Color3.new(1, 1, 1)
-						grain.ImageTransparency = 0
-					else
-						grain.ImageColor3 = if selected then Color3.fromRGB(252, 220, 148) else Color3.fromRGB(138, 111, 78)
-						grain.ImageTransparency = if selected then 0.55 else 0.58
-					end
-				end
-				local border = b:FindFirstChildOfClass("UIStroke")
-				if border then
-					border.Color = if selected then UI_BRASS_DARK else Color3.fromRGB(205, 163, 93)
-					border.Thickness = if selected then 3 else 1.6
-				end
-				local underline = b:FindFirstChild("ActiveTabRule")
-				if underline then underline.Visible = selected end
+				H.styleSectionTabSurface(b, selected, true)
 				local marker = b:FindFirstChild("ActiveTabMarker")
 				if marker then marker.Visible = selected end
 				local icon = b:FindFirstChild("TabIcon")
@@ -26474,35 +26351,18 @@ function H.renderTabs()
 	end
 	for i, id in g.tabs do
 		local selected = currentTab == id
-		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(H.tabWidth or 62, H.mobileUI.TouchMin), function()
+		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.paper, UDim2.fromOffset(H.tabWidth or 62, H.mobileUI.TouchMin), function()
 			-- [시설 탭 정본] 모든 시설은 같은 탭 전환 함수를 사용하며 별도 전체창은 만들지 않는다.
 			openTab(id)
 		end, true)
 		b.Name = "FacilityTab_" .. id
 		b.LayoutOrder = i
 		b:SetAttribute("SelectedTab", selected)
-		b.TextColor3 = if selected then INK else Color3.fromRGB(255, 241, 210)
 		b.TextSize = 16
-		local grain = b:FindFirstChild("BookMaterial")
-		if tabSkins and grain and grain:IsA("ImageLabel") then
-			-- 원래 인쇄 글자와 아이콘 층은 유지하고 기존 재질만 9분할 원화로 바꾼다.
-			grain.Image = "rbxassetid://" .. tostring(if selected then tabOn else tabOff)
-			grain.ScaleType = Enum.ScaleType.Slice
-			grain.SliceCenter = Rect.new(24, 24, 232, 72)
-			grain.SliceScale = 0.5
-			grain.ImageColor3 = Color3.new(1, 1, 1)
-			grain.ImageTransparency = 0
-		elseif grain and grain:IsA("ImageLabel") then
-			grain.ImageColor3 = if selected then Color3.fromRGB(252, 220, 148) else Color3.fromRGB(138, 111, 78)
-			grain.ImageTransparency = if selected then 0.55 else 0.58
-		end
-		for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
-			local decoration = b:FindFirstChild(name)
-			if decoration then decoration.Visible = false end
-		end
+		H.styleSectionTabSurface(b, selected, true)
 		local ti = H.TAB_ICON[id]
 		if ti then
-			-- [공통 규격] 도크는 40px, 시설별 탭은 26px. 아이콘과 인쇄 글자를 겹치지 않게 나눈다.
+			-- 공통 시설 탭은 기존 모바일 아이콘 규격을 그대로 사용한다.
 			local atlas = H.hasIconArt(id)
 			local icon = modelIcon(b, if atlas then "FacilityArt" else ti[1], if atlas then id else ti[2], nil, H.mobileUI.MenuIcon, TAB_NAME[id])
 			icon.Name = "TabIcon"
@@ -26559,33 +26419,16 @@ function H.renderTabs()
 				b.TextSize = 17
 			end
 		end
-		if selected then
-            -- [선택한 책갈피] 황동 가장자리와 얇은 가죽 표식을 더해 색면 없이 위치를 구분한다.
-            local border = b:FindFirstChildOfClass("UIStroke")
-            if border then border.Color = UI_BRASS_DARK; border.Thickness = 3 end
-		else
-			local border = b:FindFirstChildOfClass("UIStroke")
-			if border then border.Color = Color3.fromRGB(205, 163, 93); border.Thickness = 1.6 end
-		end
-		-- [선택 띠 재사용] 모든 탭에 한 번 만들고 선택 시 보이기만 전환한다.
-		local rule = Instance.new("Frame")
-		rule.Name = "ActiveTabRule"
-		rule.BackgroundColor3 = UI_BRASS_DARK
-		rule.BorderSizePixel = 0
-		rule.Position = UDim2.fromOffset(2, 5)
-		rule.Size = UDim2.new(0, 3, 1, -10)
-		rule.ZIndex = b.ZIndex + 3
-		rule.Visible = selected
-		rule.Parent = b
-		-- 색상만으로 선택 여부를 판단하지 않도록 작은 선택 표식을 함께 사용한다.
+		-- 공통 시설 탭의 접근성 표식은 색상 외에도 선택 위치를 전달한다.
 		local marker = Instance.new("Frame")
 		marker.Name = "ActiveTabMarker"
 		marker.Size = UDim2.fromOffset(7, 7)
 		marker.Position = UDim2.new(1, -12, 0, 5)
 		marker.BorderSizePixel = 0
-		marker.BackgroundColor3 = UI_BRASS_DARK
+		marker.BackgroundColor3 = INK
 		marker.Rotation = 45
 		marker.ZIndex = b.ZIndex + 4
+		marker.Active = false
 		marker.Visible = selected
 		marker.Parent = b
 	end
@@ -28734,6 +28577,7 @@ function render()
 			end)
 		end
 		RENDERERS[currentTab]()
+		H.layoutBook()
 		-- 첫 경험 안내와 실제 의뢰 바로가기는 기능 본문 뒤에만 둔다.
 		if currentTab == "quest" and (H.questSection == nil or H.questSection == "active") and H.menuHomeStrip then H.menuHomeStrip() end
 		if H.firstTimeCoach then H.firstTimeCoach(currentTab) end

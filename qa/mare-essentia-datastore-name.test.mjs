@@ -202,7 +202,7 @@ test('서재 백과 책 판면·모바일 넘기기·시설 내 교역 평균가
   assert.match(studioStep(capture,'SHIP_INLINE_COMPARISON_PASS').code,/SHIP_INLINE_COMPARISON_PASS/);
 });
 
-// [공통 시설 메뉴 회귀] 기존 게임 기능·본문 유지, 상단 오른쪽 가로탭과 모바일 전체폭을 확인한다.
+// [공통 시설 메뉴 회귀] 방향과 폭에 상관없이 왼쪽 탭과 본문은 각각 유지한다.
 test('시설 메뉴는 왼쪽 세로 레일과 본문을 분리한다', () => {
   const source=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
   const layout=source.slice(source.indexOf('function H.layoutBook()'),source.indexOf('mainInner:GetPropertyChangedSignal("AbsoluteSize"):Connect(H.layoutBook)'));
@@ -215,7 +215,7 @@ test('시설 메뉴는 왼쪽 세로 레일과 본문을 분리한다', () => {
   assert.match(layout,/content\.Position = UDim2\.fromOffset\(bodyX, bodyY\)/);
   assert.match(layout,/content\.Size = UDim2\.new\(1, -bodyX - 6, 1, -bodyY - bottomInset\)/);
   assert.match(layout,/H\.tabWidth = tabWidth/);
-  assert.match(layout,/H\.tabStrip\.CanvasSize = if rail then UDim2\.fromOffset\(0, total\) else UDim2\.fromOffset\(total, 0\)/);
+  assert.match(layout,/H\.tabStrip\.CanvasSize = UDim2\.fromOffset\(0, total\)/);
   assert.match(layout,/H\.tabStrip\.ScrollingEnabled = total > viewport/);
   assert.match(source,/tabLayout\.Wraps = false/);
   assert.match(tabs,/mkButton\(H\.tabStrip, TAB_NAME\[id\]/);
@@ -5675,23 +5675,27 @@ test('메뉴 글꼴과 실제 화물 막대 및 화면 비율별 탭 폭을 검�
   assert.match(source,/headerLabel\.Font = Enum\.Font\.GothamBold/);
   assert.match(source,/mastheadSize\.MinTextSize = 15/);
   assert.match(source,/H\.tabStrip\.ScrollingDirection = Enum\.ScrollingDirection\.Y/);
-  assert.match(layout,/H\.tabStrip\.CanvasSize = if rail then UDim2\.fromOffset\(0, total\) else UDim2\.fromOffset\(total, 0\)/);
-  assert.match(layout,/local bodyX = if tabs and rail then railW \+ 12 else 6/);
-  assert.match(layout,/local rail = width > height/);
-  assert.match(layout,/list\.FillDirection = if rail then Enum\.FillDirection\.Vertical else Enum\.FillDirection\.Horizontal/);
-  assert.match(layout,/H\.tabStrip\.ScrollingDirection = if rail then Enum\.ScrollingDirection\.Y else Enum\.ScrollingDirection\.X/);
+  assert.match(layout,/H\.tabStrip\.CanvasSize = UDim2\.fromOffset\(0, total\)/);
+  assert.match(layout,/local bodyX = if tabs or hasInnerTabs then railW \+ 12 else 6/);
+  assert.match(layout,/list\.FillDirection = Enum\.FillDirection\.Vertical/);
+  assert.match(layout,/H\.tabStrip\.ScrollingDirection = Enum\.ScrollingDirection\.Y/);
+  assert.doesNotMatch(layout,/Enum\.FillDirection\.Horizontal|Enum\.ScrollingDirection\.X/);
+  assert.match(source,/rail\.Name = "FacilitySectionRail"[\s\S]+rail\.ScrollingDirection = Enum\.ScrollingDirection\.Y/);
   assert.doesNotMatch(layout,/currentTab == "trade" and width|local ledger/);
   for (const [width,height,count] of [[320,600,6],[390,700,3],[600,280,3],[740,390,6],[832,384,6],[1024,768,6]]) {
     const railW=width<600?Math.min(78,Math.max(58,Math.floor(width*.19))):width<700?mobile.RailCompact:Math.max(mobile.RailMin,Math.min(mobile.RailMax,Math.floor(width*mobile.RailRatio)));
-    const rail=width>height, tabH=!rail?mobile.TouchMin:width<600?66:width<700?mobile.TabCompactHeight:mobile.TouchMin;
-    const available=width-12, tabW=rail?railW-5:Math.max(mobile.TabMin,Math.min(mobile.TabMax,Math.floor((available-(count-1)*mobile.Gap)/count)));
-    const stride=(rail?tabH:tabW)+mobile.Gap, total=count*stride-mobile.Gap;
-    const viewport=rail?height-96-48-10:available;
+    const tabH=width<600?66:width<700?mobile.TabCompactHeight:mobile.TouchMin, tabW=railW-5;
+    const stride=tabH+mobile.Gap, total=count*stride-mobile.Gap;
+    const railHeight=height-78-mobile.TouchMin-4-10;
     assert.ok(tabW>=44 && tabH>=44);
-    assert.ok(width-(rail?railW+18:12)>=200);
-    for(let i=0;i<count;i++){
-      const start=i*stride,end=start+stride-mobile.Gap,offset=Math.min(Math.max(0,end-viewport),Math.max(0,total-viewport));
-      assert.ok(start>=offset && end<=offset+viewport);
+    assert.ok(width-railW-18>=200);
+    for(const hasInnerTabs of [false,true]){
+      const viewport=hasInnerTabs?Math.min(railHeight,total,Math.max(tabH,Math.floor(railHeight*.42))):railHeight;
+      if(hasInnerTabs) assert.ok(railHeight-viewport-mobile.Gap>=44);
+      for(let i=0;i<count;i++){
+        const start=i*stride,end=start+tabH,offset=Math.min(Math.max(0,end-viewport),Math.max(0,total-viewport));
+        assert.ok(start>=offset && end<=offset+viewport);
+      }
     }
   }
   assert.match(source,/H\.menuCargoCount\.Text = string\.format\("%d\/%d", ship\.cargoUsed, ship\.cargoCapacity\)/);
@@ -5709,9 +5713,15 @@ test('청동 원화와 프레임의 최초·재선택 상태를 같은 기준으
   assert.equal((tabs.match(/rim\.Transparency = 1/g)||[]).length,2);
   assert.doesNotMatch(tabs,/round\.Parent = icon/);
   assert.doesNotMatch(source,/kind == "Glyph"|GlyphShape|GlyphOutline/);
-  assert.match(tabs,/underline\.Visible = selected/);
-  assert.match(tabs,/marker\.Visible = selected/);
-  assert.equal((tabs.match(/grain\.ImageTransparency = if selected then 0\.55 else 0\.58/g)||[]).length,2);
+  assert.equal((tabs.match(/H\.styleSectionTabSurface\(b, selected, true\)/g)||[]).length,2);
+  assert.equal((tabs.match(/marker\.Visible = selected/g)||[]).length,2);
+  const surface=buttons.slice(buttons.indexOf('function H.styleSectionTabSurface('),buttons.indexOf('function H.styleInnerTab('));
+  assert.match(surface,/rule\.Visible = selected/);
+  assert.match(surface,/rule\.Position = UDim2\.new\(0, 8, 1, -5\)/);
+  assert.match(surface,/AssetIds\[if selected then "CardArt\/ui_button_gold" else "CardArt\/ui_button_paper"\]/);
+  assert.match(surface,/local id = art or tile/);
+  assert.match(surface,/grain\.ScaleType = if art then \(if selected then Enum\.ScaleType\.Slice else Enum\.ScaleType\.Stretch\) else Enum\.ScaleType\.Tile/);
+  assert.match(surface,/grain\.ImageTransparency = if art then 0 else 0\.55/);
   assert.match(buttons,/if grain and parent ~= H\.tabStrip then/);
   assert.match(buttons,/bookMaterial\(b, if parent == H\.tabStrip or back then "leather" else "parchment", 148\)/);
   assert.match(buttons,/bevel\.Visible = not buttonArt/);
@@ -6137,8 +6147,14 @@ test('항구 지도는 현재 장면의 실제 해금 시설만 표시하며 기
   assert.match(map,/pin:SetAttribute\("FacilityWorldPosition", site.pos\)/);
   assert.match(map,/H.harborPage = "finance"/);
   assert.match(map,/openTab\(site.tab\)/);
-  assert.match(game,/mapPanel.LayoutOrder, facilityIndex.LayoutOrder = facilityIndex.LayoutOrder, mapPanel.LayoutOrder/);
-  assert.match(game,/if mapPanel and \(mainInner.AbsoluteSize.Y < 530 or mainInner.AbsoluteSize.X < 500\)/);
+  // The live map remains in the content area; its shortcut tabs no longer reorder above it on narrow screens.
+  const harborTabs=game.split('bar.Name = "HarborFacilityIndex"')[1].split('return H.attachSectionTabs(bar)')[0];
+  assert.match(harborTabs,/button\.LayoutOrder = i/);
+  assert.doesNotMatch(harborTabs,/UIGridLayout/);
+  const rail=game.split('function H.attachSectionTabs(bar)')[1].split('-- 핵심 수치 띠')[0];
+  assert.match(rail,/rail\.ScrollingDirection = Enum\.ScrollingDirection\.Y/);
+  assert.match(rail,/bar\.Parent = rail/);
+  assert.match(game,/local bodyX = if tabs or hasInnerTabs then railW \+ 12 else 6/);
   assert.match(game,/local metric = mkLabel\(button, metrics\[item\[4\]\], 13, if page == item\[2\] then INK else INK_SOFT, page == item\[2\]\)/);
 });
 
@@ -6446,7 +6462,10 @@ test('교역 소식과 일반 길드 의뢰는 거래소에서만 제공하고 �
   const market=game.split('function RENDERERS.market()')[1].split('function RENDERERS.route()')[0];
   const guild=market.split('if page == "guild" then')[1].split('if page == "news" then')[0];
   const news=market.split('if page == "news" then')[1].split('-- 거래소 등록 수량')[0];
-  assert.ok(harbor.includes('local rows = math.ceil(4 / cols)'));
+  assert.ok(harbor.includes('return H.attachSectionTabs(bar)'));
+  for (const page of ['overview','finance','build','depart']) {
+    assert.match(harbor, new RegExp('\\{ "[^"]+", "' + page + '", "[^"]+" \\}'));
+  }
   assert.ok(!harbor.includes('if page == "trade" then'));
   assert.ok(!harbor.includes('길드 의뢰 보드'));
   assert.ok(harbor.includes('call("Resupply", { what = "both" })'));
@@ -6477,27 +6496,11 @@ test('교역 소식과 일반 길드 의뢰는 거래소에서만 제공하고 �
  for(const action of ['HireCrew','BuySupplies']) { assert.ok(harbor.includes('call("'+action+'"')); assert.ok(!yard.includes('call("'+action+'"')); }
  for(const action of ['SetFlagship','SellFleetShip','DismissEscort']) { assert.ok(captain.includes('call("'+action+'"')); assert.ok(!yard.includes('call("'+action+'"')); }
  for(const action of ['BuyEscort','BuyFleetShip','BuyShip','Repair']) assert.ok(yard.includes('call("'+action+'"'));
- assert.ok(captain.includes('local rows = math.ceil(#metrics / cols)'));
- assert.ok(captain.includes('local compact = mainInner.AbsoluteSize.X > mainInner.AbsoluteSize.Y and content.AbsoluteSize.Y < 330'));
- assert.ok(captain.includes('local minCellW = if compact then 120 else 132'));
- assert.ok(captain.includes('if capacity >= 8 then 8 elseif capacity >= 4 then 4 else capacity'));
- assert.ok(captain.includes('local cellH = if compact then 48 else 64'));
- assert.ok(captain.includes('content:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitIndex)'));
- assert.ok(captain.includes('bar.Destroying:Connect(function() viewportConnection:Disconnect() end)'));
- for (const width of [132,260,392,524,540,650,760,800,920,988,1000,1084,1200]) for(const compact of [false,true]) {
-   const minCellW=compact?120:132;
-   const capacity=Math.max(1,Math.floor((width+4)/(minCellW+4)));
-   const cols=capacity>=8?8:capacity>=4?4:capacity;
-   const h=compact?48:64, w=Math.floor((width-4*(cols-1))/cols);
-   const rows=Math.ceil(8/cols);
-   assert.ok(w>=minCellW && h>=44 && cols*w+4*(cols-1)<=width);
-   assert.ok((compact?27:39)+(compact?18:20)<=h);
-   assert.ok(rows*h+4*(rows-1)>=h);
-   if(capacity>=4) assert.equal(8%cols,0,'8개 메뉴의 마지막 빈 줄 방지');
-   if(compact&&width===800) assert.equal(rows*h+4*(rows-1),100);
-   if(compact&&width===988) assert.equal(rows*h+4*(rows-1),48);
-   if(!compact&&width===920) assert.equal(cols,4);
- }
+ const captainTabs=captain.split('bar.Name = "CaptainSectionIndex"')[1].split('return H.attachSectionTabs(bar)')[0];
+ assert.ok(captainTabs.includes('button.LayoutOrder = i'));
+ assert.ok(captainTabs.includes('metric.Name = "SectionLiveMetric"'));
+ assert.ok(!captainTabs.includes('UIGridLayout'));
+ assert.match(game,/layout\.FillDirection = Enum\.FillDirection\.Vertical[\s\S]+?button\.Size = UDim2\.new\(1, 0, 0, height\)/);
  assert.ok(captain.includes('{ "내 카드", "cards", "deck", 8 }'));
  assert.ok(captain.includes('openTab("yard", nil, nil, "fleet")'));
  assert.ok(yard.includes('openTab("status", nil, nil, "fleet")'));
