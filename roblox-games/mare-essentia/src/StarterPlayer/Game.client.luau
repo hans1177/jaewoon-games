@@ -18798,6 +18798,10 @@ do
 						art.ScaleType = Enum.ScaleType.Fit
 						art.Image = artImage
 						art.Parent = itemBox
+					elseif i == 1 and H.hasIconArt("codex") then
+						-- 지급된 발견의 실제 원화가 없으면 기존 지식 분류 아이콘만 표시한다.
+						local icon = modelIcon(itemBox, "FacilityArt", "codex", nil, 44)
+						icon.Position = UDim2.fromOffset(10, 22)
 					elseif not isCardReward and H.hasIconArt("reward") then
 						local art = modelIcon(itemBox, "FacilityArt", "reward", COLORS.gold, 44)
 						art.Position = UDim2.fromOffset(10, 22)
