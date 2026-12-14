@@ -4387,7 +4387,11 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 		AssetIds=AssetIds,initialRegion=region,initialNode=node,initialTab=tab,initialQuest=questId,
 		initialEvent=eventId,initialLegend=legendId,legendMotion=legendMotion,initialScholar=scholarId,studyMotion=studyMotion,
 		exactLink=exactLink,onStoryLink=H.openStoryLink,
-		view = function() return view end, close = close, motion=motion,
+		view = function() return view end, close = function()
+			if not layer.Parent then return end
+			close()
+			if tab=="box" and journalFocus and journalFocus.returnCardsHub and H.openDeck then H.openDeck(true,"hub") end
+		end, motion=motion,
 		knowledgeDef = function(id)
 			return require(Shared:WaitForChild("KnowledgeCards")).ById[id]
 		end,
@@ -4403,7 +4407,7 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 				if def.special then "tactic" else "unit",id,art.cardArtworkKey(def),bc.cardRegionPrefix(id),
 				if def.special then nil else def.power,parent.ZIndex+1)
 		end,
-		onBattleChest=function(source,storyRegion,legend,keepJournal)
+		onBattleChest=function(source,storyRegion,legend,keepJournal,returnRewards)
 			local sealed=view.cardAcquisition and view.cardAcquisition.battleChests
 			local knowledgeCollection=quests.BattleChest.collectionTier(source)~=nil
 			if busy or (not knowledgeCollection and not (sealed and sealed[source])) then return end
@@ -4412,7 +4416,8 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			H.mountItemBox(layer,"story",{
 				storySource=source, onChoice=function()
 					close()
-					if knowledgeCollection then H.openCardAcquisition(storyRegion,nil,"knowledge",nil,nil,nil,true)
+					if returnRewards then H.openCardAcquisition(storyRegion,nil,"knowledge",nil,nil,nil,true,nil,nil,nil,nil,returnRewards)
+					elseif knowledgeCollection then H.openCardAcquisition(storyRegion,nil,"knowledge",nil,nil,nil,true)
 					elseif keepJournal then H.openCardAcquisition(storyRegion,nil,nil,source,nil,nil,true,nil,nil,nil,nil,keepJournal)
 					elseif legend then H.openSeaLegend(legend)
 					else H.openCardAcquisition(storyRegion,nil,nil,source,nil,nil,true) end
@@ -5484,6 +5489,9 @@ do
 		resetWant()
 		ui = DeckBuilder.build(win, {
 			initialTab = initialTab,
+			onOpenItemBoxes = function()
+				if open==layer then H.openCardAcquisition(nil,nil,"box",nil,nil,nil,true,nil,nil,nil,nil,{returnCardsHub=true}) end
+			end,
 			CB = CBk, BC = BC, AssetIds = AssetIds, artKey = NavalBattle.cardArtworkKey,
 			catalog = catalog, galleryCtx = galleryCtx,
 			leaderArtKey = NavalBattle.leaderArtworkKey,

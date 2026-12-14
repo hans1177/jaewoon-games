@@ -265,6 +265,12 @@ function DeckBuilder.build(parent, ctx)
 	closeBtn.AnchorPoint = Vector2.new(1, 0)
 	closeBtn.Position = UDim2.new(1, -7, 0, 4)
 	closeBtn.Size = UDim2.fromOffset(44, 44)
+	local itemsBtn
+	if ctx.onOpenItemBoxes then
+		itemsBtn = button(top,"물품 상자",SAVE,15,ctx.onOpenItemBoxes)
+		itemsBtn.Name,itemsBtn.AnchorPoint,itemsBtn.ZIndex="OpenMyCardsItemBoxes",Vector2.new(1,0),5
+		itemsBtn.Position,itemsBtn.Size=UDim2.new(1,-57,0,4),UDim2.fromOffset(92,44)
+	end
 	local function layoutHeader()
 		local width = top.AbsoluteSize.X
 		if width <= 0 then return end
@@ -273,6 +279,7 @@ function DeckBuilder.build(parent, ctx)
 		title.Position = UDim2.fromOffset(8, 0)
 		title.Size = UDim2.new(1, -100, 1, 0)
 		local home = selectedTab == "hub"
+		if itemsBtn then itemsBtn.Visible=home end
 		title.TextSize = if edited then (if width < 520 then 19 else 27) else 15
 		title.TextXAlignment = if home then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
 		if home then title.Size = UDim2.new(1, -16, 1, 0) end
@@ -397,6 +404,7 @@ function DeckBuilder.build(parent, ctx)
 		control:GetPropertyChangedSignal("Text"):Connect(function() label.Text = control.Text end)
 		control:GetPropertyChangedSignal("TextColor3"):Connect(function() label.TextColor3 = control.TextColor3 end)
 	end
+	if itemsBtn then captionAboveArt(itemsBtn,buttonArt(itemsBtn,"ui_button_grey")) end
 	-- 안내 하단은 장식보다 문구가 먼저 보이게 한다.
 	practiceGo.TextColor3 = Color3.fromRGB(255, 246, 227)
 	practiceCancel.TextColor3 = Color3.fromRGB(255, 246, 227)
