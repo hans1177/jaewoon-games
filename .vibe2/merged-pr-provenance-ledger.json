@@ -573936,11 +573936,158 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_bea7b2124ed598f6aa2af2ea",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19359",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "26a4fcf1df24d05082faac970a7e39b3a2e6185a",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19359,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-image-binding-verified-universe-permission",
+        "baseSha": "26a4fcf1df24d05082faac970a7e39b3a2e6185a",
+        "headSha": "525707ec9af5aecd87950b7f1474109f53886c08",
+        "mergeCommitSha": "1758f5651fe43630a06d1e5f0c7fe3cc39b87a65",
+        "mergedAt": "2026-12-14T07:39:24Z",
+        "authorLogin": "hans1177",
+        "titleHash": "e0d6f0aac655c3a36f0a213eab29e7692045d13bbf1dd3eef28e1436848ba28b",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-image-binding-verified-universe-permission",
+        "candidateSha": "525707ec9af5aecd87950b7f1474109f53886c08"
+      },
+      "changeStats": {
+        "changedFileCount": 19,
+        "codingRelevantFileCount": 14,
+        "addedLineCount": 1416,
+        "deletedLineCount": 149,
+        "changedFiles": [
+          ".github/workflows/devloop-studio.yml",
+          ".github/workflows/game-development-sync.yml",
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_andes_route.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_andes_route.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_geography_london_low.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_geography_london_low.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_nagasaki_kuroshio.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_nagasaki_kuroshio.glb.license.json",
+          "roblox-games/mare-essentia/assets/portraits/comp_xcrew_af_juma.png",
+          "roblox-games/mare-essentia/assets/portraits/comp_xcrew_af_juma.png.license.json",
+          "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "tools/devloop/mybox_backdrop_intake.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-studio.yml",
+          ".github/workflows/game-development-sync.yml",
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_andes_route.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_geography_london_low.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_nagasaki_kuroshio.glb.license.json",
+          "roblox-games/mare-essentia/assets/portraits/comp_xcrew_af_juma.png.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "tools/devloop/mybox_backdrop_intake.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19359",
+        "merge-commit:1758f5651fe43630a06d1e5f0c7fe3cc39b87a65",
+        "base-main:26a4fcf1df24d05082faac970a7e39b3a2e6185a"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4208
+    "total": 4209
   }
 }
