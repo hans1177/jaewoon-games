@@ -2518,7 +2518,7 @@ function H.layoutBook()
   H.pageHelpPanel.Position = UDim2.fromOffset(8, headerH + 5)
   H.pageHelpPanel.Size = UDim2.fromOffset(math.clamp(width - 16, 150, 320), 116)
   H.pageDetails.Position = UDim2.fromOffset(10, 25)
-  H.pageDetails.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 266 + recentW else 64)), 20)
+  H.pageDetails.Size = UDim2.fromOffset(titleWidth - (if H.pageHelpButton.Visible then 48 else 0), 20)
   H.pageDetails.TextSize = 14
   H.menuStatusLabel.Visible = status
   H.menuStatusLabel.AnchorPoint = Vector2.zero
