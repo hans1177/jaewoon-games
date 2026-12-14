@@ -142,7 +142,14 @@ local appropriationAudit = {
 	reportDisciplines = { good_salt_trade = "economics", relic_hourglass = "mathematics" },
 	operatingRetention = 0.05,
 }
-E.MUNICIPAL_TECH = { raisedWarehouseFloor, appropriationAudit }
+-- Verified venue operation is in TheatreExchange; the city hall retains the shared cues.
+local theaterCueBook = {
+	id = "theater_cue_book", name = "극장 큐북", disc = "art", field = "gov",
+	level = 1.12, stage = 3, facility = "hall", cost = 240, portId = "veracruz",
+	reports = { "art_theater", "lang_translation" },
+	archivedTheatreInvites = true,
+}
+E.MUNICIPAL_TECH = { raisedWarehouseFloor, appropriationAudit, theaterCueBook }
 local dossierTechnologies = table.clone(E.INDUSTRIAL_TECH)
 for _, node in ipairs(E.MUNICIPAL_TECH) do table.insert(dossierTechnologies, node) end
 E.DOSSIER_TECH_BY_ID = {}

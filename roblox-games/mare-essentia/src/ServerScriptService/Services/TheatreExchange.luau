@@ -28,6 +28,10 @@ function Theatre.create(D, S)
 		return type(tariff) == "table" and tariff.closed == false
 	end
 
+	local function archiveOpen(state, portId)
+		return S.Econ and S.Econ.theaterArchiveOpen and S.Econ.theaterArchiveOpen(state, portId) == true
+	end
+
 	function V.view(state)
 		local portId, day = state.portId, state.day
 		local partner = PARTNER[portId]
@@ -36,15 +40,23 @@ function Theatre.create(D, S)
 		local started, sent = last[key("local", portId)], last[key("local", partner)]
 		local hosted = last[key("host", portId)]
 		local label = D.Ports.Ports[partner].name
-		local available = sent ~= nil and day >= sent and day - sent <= WINDOW and hosted == nil and venue(state, partner)
-		if available then
+		local hasInvite = type(sent) == "number" and day >= sent and hosted == nil and venue(state, partner)
+		local isExpired = hasInvite and day - sent > WINDOW
+		local archived = isExpired and archiveOpen(state, portId)
+		if hasInvite and (not isExpired or archived) then
 			if state.pendingBattle or not legal(state, portId) then return { title = "공연 초청", text = "공연을 지금 열 수 없어요." } end
+			if archived then
+				return { title = "지난 초청 재상연", text = "보관한 큐북으로 " .. label .. "의 지난 초청 공연을 한 번 올릴 수 있어요.",
+					action = "host", archived = true }
+			end
 			return { title = "공연 초청", text = label .. "에서 준비한 공연을 이 도시에서 올릴 수 있어요.", action = "host" }
 		end
 		if hosted ~= nil then return { title = "도시 공연", text = "다른 도시의 초청 공연을 기록했어요." } end
 		if started ~= nil then
 			local status = if last[key("host", partner)] ~= nil then label .. " 초청 공연을 마쳤어요."
-				elseif day - started > WINDOW then "초청 기간이 끝났어요."
+				elseif day - started > WINDOW then
+					if venue(state, partner) and archiveOpen(state, partner) then label .. "에서 보관한 큐북으로 초청 공연을 이어갈 수 있어요."
+					else "초청 기간이 끝났어요."
 				elseif venue(state, partner) then label .. "에서도 공연을 올릴 수 있어요." else label .. "의 극장이 열려야 초청을 진행할 수 있어요."
 			return { title = "도시 공연", text = status }
 		end
@@ -71,7 +83,7 @@ function Theatre.create(D, S)
 			return true, D.Ports.Ports[state.portId].name .. "에서 공연을 열었어요. 다른 도시 극장이 열려 있으면 그곳에서 초청 공연을 이어갈 수 있어요."
 		end
 		state.academy.last[key("host", state.portId)] = state.day
-		return true, D.Ports.Ports[state.portId].name .. "의 초청 공연을 마쳤어요."
+		return true, D.Ports.Ports[state.portId].name .. (if v.archived then "에서 지난 초청을 재상연했어요." else "의 초청 공연을 마쳤어요.")
 	end
 	return V
 end

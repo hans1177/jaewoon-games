@@ -411,8 +411,10 @@ test('주민 제작 증빙 동기화는 착용 대기 원본도 정기 등록으
   const end=uploader.indexOf("console.log('MARE_SCENE_INTAKE_PENDING'",start);
   assert.ok(start>=0&&end>start);
   const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
-  const select=new AsyncFunction('inboxLedger','privateResidentRows','animalRegistry','fs','path','crypto','ROOT','blockedHashes','blockedPaths','blockedIds',
-    uploader.slice(start,end)+'return [...sceneIntakePending];');
+  const backdropKey=uploader.match(/^const BACKDROP_KEY = .*;$/m);
+  assert.ok(backdropKey);
+  const select=new AsyncFunction('inboxFiles','privateResidentRows','animalRegistry','fs','path','crypto','ROOT','blockedHashes','blockedPaths','blockedIds',
+    backdropKey[0]+'\n'+uploader.slice(start,end)+'return [...sceneIntakePending];');
   const root='roblox-games/mare-essentia',filename='outfit_korea_vest_male.glb',id='People/'+filename.slice(0,-4);
   const remote='/Vibe2Transfer/inbox/People/'+filename;
   const file=root+'/assets/people/'+filename;
@@ -428,11 +430,11 @@ test('주민 제작 증빙 동기화는 착용 대기 원본도 정기 등록으
     pbrColorMap:[digest],pbrNormalMap:[digest],pbrRoughnessMetallicMap:[digest]};
   const outer={license:'PROJECT_ORIGINAL_ART',author:'hans1177 (owner)',source:'dropbox:'+remote,
     sha256:digest,dropboxOriginalProof:proof};
-  const ledger={files:{[remote]:{status:'pending_model_proof',kind:'People',file:filename,sha256:digest}}};
+  const inboxFiles={[remote]:{status:'pending_model_proof',kind:'People',file:filename,sha256:digest}};
   const run=(metadata=outer,privateRows={},registry={},raw=bytes,blocked=new Set())=>{
     const fakeFs={lstat:async p=>({isFile:()=>true,size:p===file?raw.length:Buffer.byteLength(JSON.stringify(metadata))}),
       realpath:async p=>path.resolve(p),readFile:async p=>p===file?raw:JSON.stringify(metadata)};
-    return select(ledger,privateRows,registry,fakeFs,path,crypto,root,blocked,new Set(),new Set());
+    return select(inboxFiles,privateRows,registry,fakeFs,path,crypto,root,blocked,new Set(),new Set());
   };
   assert.deepEqual(await run(),[id]);
   assert.deepEqual(await run(proof),[id]);
