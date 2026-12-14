@@ -2427,7 +2427,7 @@ test('실물 재단복 9종은 실제 GLB 메시와 무료 원본·문화권 R15
   assert.match(pose,/local registeredCover = crownVisible or regionalVisible or featherVisible/, '실물 모자 상부를 그대로 사용');
   assert.match(pose,/hairOffsetY = math\.max\(hairOffsetY, 0\.30 \+ ext\.Y \* 0\.5 \/ target\.Size\.Y\)/, "머리띠 아래 경계가 이마 위에 위치");
   assert.match(pose,/local featherHat = model:FindFirstChild\("R15Asset_acc_feather_hat_Head"\)/);
-  assert.match(pose,/local headbandVisible = residentWearableReady\(model:FindFirstChild\("R15Asset_acc_sailor_headband_Head"\)\)/, "실제로 보이는 선원 머리띠만 예비 모자 억제");
+  assert.match(pose,/local headbandVisible = residentWearableReady\(model:FindFirstChild\("R15Asset_acc_sailor_headband_Head"\), true\)/, "실제로 보이는 선원 머리띠만 예비 모자 억제");
   assert.match(pose,/piece\.Transparency = if registeredCover or headbandVisible or suppressHeadwear then 1 else 0/, "실물 모자·머리띠와 예비 모자를 겹치지 않고 실물이 안 보일 때 허용된 예비 모자만 복원");
   assert.match(pose,/if registeredCover or backupCover then/, "머리띠만 착용할 때 두피를 모자처럼 숨기지 않는다");
   for (const height of [0.1, 0.2, 0.4, 0.8]) {
@@ -4152,7 +4152,7 @@ test('항구 NPC 헤어 숱과 직업 모자·머리색·복식 대비가 실제
   // [헤어 다양성] 8개 모델별 변형은 기존 공간 좌표로 안정적이며 AssetIds가 실제 등록한 후보만 선택한다.
   assert.match(pose,/model:SetAttribute\("NpcHairVariant", variant\)/);
   assert.match(pose,/for offset = 0, #options - 1 do/);
-  assert.match(pose,/if AssetIds\["People\/" \.\. choice\] and residentWearableReady\(loaded\) then/,
+  assert.match(pose,/if AssetIds\["People\/" \.\. choice\] and residentWearableReady\(loaded, true\) then/,
     '등록 모델 및 실제 가시성과 유효한 크기까지 확인한 원본만 선택');
   for(const name of ['hair_shoulder_waves','hair_side_braid','hair_low_bun',
     'hair_braided_crown','hair_sailor_ponytail','hair_buzzedfemale','hair_court_curls'])
@@ -4230,8 +4230,8 @@ test('주민 계절 외투와 개별 비옷은 현재 착용 목록을 기준으
   assert.match(readiness,/if count > 12 then return false end/,'부착 한도를 넘은 복제 셸도 미준비');
   assert.ok(cleanup.includes('if wanted and residentWearableReady(model:FindFirstChild(wanted)) then'),'실제 보이는 상의 확인 이후만 옛 상의 제거');
   assert.match(cleanup,/worn.Name ~= wanted and key and residentOuterLayer\(key\)/,'문화권 겉옷과 공용조끼에 같은 정리 규칙 사용');
-  assert.ok(pose.includes('if regionalHeadwear and AssetIds["People/" .. regionalHeadwear] and residentWearableReady(loaded) then'));
-  assert.ok(pose.includes('if AssetIds["People/" .. variant] and residentWearableReady(loaded) then alt = variant end'));
+  assert.ok(pose.includes('if regionalHeadwear and AssetIds["People/" .. regionalHeadwear] and residentWearableReady(loaded, true) then'));
+  assert.ok(pose.includes('if AssetIds["People/" .. variant] and residentWearableReady(loaded, true) then alt = variant end'));
   assert.match(pose,/model:SetAttribute\("NpcVisibleHairMesh", if wornHair then string.match/);
   assert.ok(!cleanup.includes('male_peasant_body'),'원본 전신복 보존');
   assert.ok(pose.includes('model:GetAttribute("NpcWeatherLayer") == "outer_coat"'),'개별 날씨 외투 선택 보존');
@@ -4319,7 +4319,7 @@ test('R15 모발 장착은 길이 있는 헤어를 두상 높이에 억지로 �
   assert.ok(pose.includes('piece.Transparency = if fullCrown or hoodVisible then 1 else 0'), '두건 안쪽 두피 돌출 제거');
   assert.ok(pose.includes('profile == "companion_clergy_male" or profile == "companion_clergy_female"'), '두건 처리는 성직자 프로필에만 제한');
   assert.ok(pose.includes('R15Asset_male_ranger_head_hood_Head') && pose.includes('R15Asset_female_ranger_head_hood_Head'), '원본 등록 두건 메시만 확인');
-  assert.ok(pose.includes('mesh.LocalTransparencyModifier < 0.95'), '두건이 로드되지 않았거나 숨겨졌을 때 예비 머리를 유지');
+  assert.ok(pose.includes('hoodVisible = Pose.ResidentHeadwear.hasVisibleGeometry(hood)') && /part\.LocalTransparencyModifier < 0\.95/.test(read('ReplicatedStorage/Shared/ResidentHeadwear.luau')), '두건이 로드되지 않았거나 숨겨졌을 때 예비 머리를 유지');
   assert.ok(pose.includes('and not string.find(worn.Name, "hair_beard", 1, true)'), '수염 머리카락과 분리 보존');
   // [모자 정수리] 실제 가시 깃털모자가 있으면 그 메시가 정수리를 덮고 인조 보조 두피는 겹치지 않는다.
   assert.match(pose,/if registeredCover or backupCover then[\s\S]{0,480}?piece\.Name == "HairScalp"[\s\S]{0,170}?piece\.Transparency = 1/);
@@ -4327,13 +4327,13 @@ test('R15 모발 장착은 길이 있는 헤어를 두상 높이에 억지로 �
   assert.ok(pose.includes('local featherHat = model:FindFirstChild("R15Asset_acc_feather_hat_Head")'), '실제 깃털모자 슬롯으로 판정');
   const accessoryCleanup=pose.slice(pose.indexOf('local selectedSlot = "R15Asset_"'),pose.indexOf('if npcOutfit and UserInputService.TouchEnabled and detailLimit == 3 then',pose.indexOf('local selectedSlot = "R15Asset_"')));
   assert.ok(accessoryCleanup.includes('local selected = model:FindFirstChild(selectedSlot)') && accessoryCleanup.includes('bone == candidate[2]'));
-  const readyGuard = accessoryCleanup.indexOf('if not residentWearableReady(selected) then return end');
+  const readyGuard = accessoryCleanup.indexOf('if not residentWearableReady(selected, candidate[2] == "Head") then return end');
   const remove = accessoryCleanup.indexOf('worn:Destroy()');
   assert.ok(readyGuard >= 0 && remove > readyGuard, '실제 보이는 교체본이 준비된 뒤에만 이전 장신구 제거');
   assert.ok(accessoryCleanup.includes('bone ~= "Head" or coversHead(worn) == coversHead(selected)'), '머리 장식과 머리쓰개는 같은 종류끼리만 교체');
   for (const cover of ['ResidentRegionalHeadwear','R15Asset_acc_feather_hat_Head','R15Asset_acc_sailor_headband_Head','R15Asset_cc0_crown_Head','R15Asset_cc0_crown_ornate_Head']) assert.ok(accessoryCleanup.includes(cover), '머리쓰개 분류 보존: '+cover);
   assert.match(pose,/if npcOutfit then\s+local wanted = nil\s+for _, spec in specs do/);
-  assert.match(pose,/if featherHat then\s+for _, mesh in featherHat:GetDescendants\(\) do\s+if mesh:IsA\("BasePart"\) and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then\s+featherVisible = true/, '실물 모자의 가시성 확인 후 중첩을 정리');
+  assert.match(pose,/local featherVisible = Pose\.ResidentHeadwear\.hasVisibleGeometry\(featherHat\)/, '실물 모자의 가시성 확인 후 중첩을 정리');
   assert.ok(!pose.includes('local fittedUpperReady = false'), '기본복 삭제 조건 제거');
   assert.ok(pose.includes('(assetName == "outfit_boot" or assetName == "outfit_belt")'));
   assert.ok(pose.includes('part.Material = Enum.Material.Leather'));
@@ -6254,7 +6254,7 @@ test('등록 문화권 복장 지연 도착은 이미 완성된 주민도 재착
   assert.ok(port.includes('includeCompleted or subject:GetAttribute("NpcAppearanceState") ~= "ready"'));
   assert.ok(port.includes('Pose.applyRegisteredMobOutfit(subject)'));
   assert.ok(port.includes('outfitConn:Disconnect()'));
-  assert.ok(pose.includes('AssetIds["People/" .. alt] and residentWearableReady(loaded)'));
+  assert.ok(pose.includes('AssetIds["People/" .. alt] and residentWearableReady(loaded, slot == nil)'));
 });
 
 // [항해 모바일 회귀] 직접 조종/바람 고리/자동 전환의 책임 소스와 12종 화면 경계를 검사한다.

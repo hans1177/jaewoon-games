@@ -52,6 +52,22 @@ return function(Vector3, Color3, cloth)
 		return byAsset[assetName]
 	end
 
+	-- The library may expose a sized shell without any renderable geometry.
+	-- A real primitive still counts. MeshPart needs its assigned mesh, as in DevChecks.
+	function Headwear.visibleGeometry(part, ignoreLod)
+		return part:IsA("BasePart") and part.Transparency < 0.95
+			and (ignoreLod or part.LocalTransparencyModifier < 0.95)
+			and (not part:IsA("MeshPart") or part.MeshId ~= "")
+	end
+
+	function Headwear.hasVisibleGeometry(worn, ignoreLod)
+		if not worn then return false end
+		for _, part in worn:GetDescendants() do
+			if Headwear.visibleGeometry(part, ignoreLod) then return true end
+		end
+		return false
+	end
+
 	function Headwear.hatRatio(fit, headSize, size)
 		-- Fit the authored envelope uniformly, retaining the brim and trailing cloth;
 		-- the narrower depth of the live R15 head should not flatten the silhouette.
