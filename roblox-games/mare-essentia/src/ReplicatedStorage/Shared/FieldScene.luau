@@ -577,6 +577,47 @@ end
 
 local ORIGIN = Vector3.new(3000, 0, 0) -- 항구 장면과 멀리 떨어진 곳
 
+-- Two lanes on the existing cliff field, not new terrain or an assumed imported collision mesh.
+-- Validate dry ground and clear walkable segments once, before placing a rescue objective.
+local function bergenRescueRoute(folder,ground,half)
+	local ray=RaycastParams.new()
+	ray.FilterType,ray.FilterDescendantsInstances,ray.IgnoreWater=Enum.RaycastFilterType.Include,{workspace.Terrain,ground},false
+	local overlap=OverlapParams.new()
+	overlap.FilterType,overlap.FilterDescendantsInstances,overlap.RespectCanCollide=Enum.RaycastFilterType.Include,{folder},true
+	local function dry(point)
+		local hit=workspace:Raycast(point+Vector3.new(0,45,0),Vector3.new(0,-90,0),ray)
+		if not hit or hit.Material==Enum.Material.Water or hit.Normal.Y<0.8 then return nil end
+		local head=hit.Position+Vector3.new(0,3.3,0)
+		for _,other in workspace:GetPartBoundsInBox(CFrame.new(head),Vector3.new(4,5,4),overlap) do
+			if other~=ground and other.CanCollide then return nil end
+		end
+		return hit.Position
+	end
+	local function segment(a,b)
+		local y=a.Y
+		local n=math.ceil((a-b).Magnitude/5)
+		for i=1,n do
+			local nextPos=dry(a:Lerp(b,i/n))
+			if not nextPos or math.abs(nextPos.Y-y)>1.7 then return false end
+			y=nextPos.Y
+		end
+		return true
+	end
+	for _,side in {-1,1} do
+		for _,lane in {{20,33,29,50,84,60},{16,26,27,45,74,52}} do
+			local start=dry(ORIGIN+Vector3.new(0,0,half-14))
+			local a=dry(ORIGIN+Vector3.new(side*lane[1],0,half-lane[4]))
+			local b=dry(ORIGIN+Vector3.new(side*lane[2],0,half-lane[5]))
+			local c=dry(ORIGIN+Vector3.new(-side*lane[3],0,half-lane[6]))
+			local blocked=a and b and dry(a:Lerp(b,0.32))
+			if start and a and b and c and blocked and segment(start,a) and segment(a,b) and segment(b,c) then
+				return {a,b,c,blocked=blocked}
+			end
+		end
+	end
+	return nil
+end
+
 local BIOMES = {
 	{ words = { "해안", "갯벌", "바위", "절벽", "만", "섬", "부두", "어장", "군도" }, ground = Color3.fromRGB(196, 178, 128), mat = Enum.Material.Sand, trees = 4, rocks = 26,
 		size = 300, fog = Color3.fromRGB(190, 215, 235), fogEnd = 700, clock = 15.5, kind = "coast", mobs = { { "해적", "Rogue_Hooded", 3, 8, 8.5 }, { "밀수꾼", "Rogue", 3, 7, 9.5 }, { "해적 두목", "Barbarian", 6, 12, 7.5, true } } },
@@ -3977,6 +4018,12 @@ function FieldScene.start(opts)
 	local slowedHumanoid, originalFieldWalkSpeed = nil, nil
 	local fieldStreakResult = { hits = 0, speed = 0, accuracy = 100, credited = {} }
 	local nodeCount = math.max(1, opts.nodes or 1)
+	if opts.siteId=="bergen_cliffs" and opts.portId=="bergen" and opts.fieldEncounter
+		and opts.fieldEncounter.warRescue=="bergen_cliff_rescue" and nodeCount==3 then
+		folder:SetAttribute("FieldWarRescue",opts.fieldEncounter.warRescue)
+		-- Route-only state; never reuse an ordinary card checklist, even in a malformed local call.
+		opts.fieldCheckpoint,opts.observableCards,opts.fieldStory=nil,{},nil
+	end
 	local found = if type(opts.fieldCheckpoint) == "table" then math.clamp(math.floor(tonumber(opts.fieldCheckpoint.stage) or 0), 0, nodeCount) else 0
 	local observedCardId = if found > 0 then opts.fieldCheckpoint.cardId else nil -- 서버가 복원한 현장 카드
 	local finished = false
@@ -4125,7 +4172,7 @@ function FieldScene.start(opts)
 			pl.questObjective.update(if detail ~= "" then detail else opts.questObjective.text, found, nodeCount)
 			return
 		end
-		title.Text = string.format("발견 %d/%d", found, nodeCount) .. (if detail == "" then "" else "  ·  " .. detail)
+		title.Text = string.format(if folder:GetAttribute("FieldWarRescue") then "절벽 구조 %d/%d" else "발견 %d/%d", found, nodeCount) .. (if detail == "" then "" else "  ·  " .. detail)
 	end
 	pl.refreshObjective()
 
@@ -4687,7 +4734,7 @@ function FieldScene.start(opts)
 	continueBtn.Activated:Connect(function() completePopup.Visible = false end)
 	local function showCompletion()
 		if completePopup.Visible then return end
-		popupSummary.Text = string.format("이번 최고 %d연타 · 초당 %.1f타 · 명중률 %d%%\n역대 최고 %d연타 · 보상은 귀환 후 확정",
+		popupSummary.Text = if folder:GetAttribute("FieldWarRescue") then "선원이 바위 안쪽 피난처에 도착했습니다. 귀환해 저널에 기록을 남기세요. 함대전은 별개예요." else string.format("이번 최고 %d연타 · 초당 %.1f타 · 명중률 %d%%\n역대 최고 %d연타 · 보상은 귀환 후 확정",
 			fieldStreakResult.hits, fieldStreakResult.speed, fieldStreakResult.accuracy,
 			math.max(math.floor(tonumber(opts.fieldStreakBest) or 0), fieldStreakResult.hits))
 		completeBtn.Visible, completeReopen.Visible = true, true
@@ -4701,6 +4748,7 @@ function FieldScene.start(opts)
 			TweenService:Create(stroke, TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Thickness = 3.1 }):Play()
 			task.delay(0.65, function() if stroke.Parent then TweenService:Create(stroke, TweenInfo.new(0.4), { Thickness = 2.2 }):Play() end end)
 		end
+		if folder:GetAttribute("FieldWarRescue") then return end -- 현장 구조에는 보상 연출도 지급도 없다.
 		sfx("sfx_coin", 0.7, 1.1)
 		for i = 1, 10 do
 			local glint = Instance.new("Frame")
@@ -4793,9 +4841,11 @@ function FieldScene.start(opts)
 	end
 
 	-- [구역 경로] 기존 조사 수·보상은 유지한다. 위험 유적/기록 탐험은 잠입·돌파 후 입구까지 탈출한다.
-	folder:SetAttribute("FieldEscapeRoute", nodeCount == 3 and (opts.danger or 1) >= 3 and targetCard ~= nil
+	folder:SetAttribute("FieldEscapeRoute", folder:GetAttribute("FieldWarRescue")~=nil
+		or (nodeCount == 3 and (opts.danger or 1) >= 3 and targetCard ~= nil
 		and not isWildlife and (targetCard.field == "Relic" or targetCard.field == "Site"
-			or targetCard.field == "Mystery" or targetCard.field == "Language" or targetCard.field == "Architecture"))
+			or targetCard.field == "Mystery" or targetCard.field == "Language" or targetCard.field == "Architecture")))
+	if folder:GetAttribute("FieldWarRescue") then questHint.Text="절벽 구조 · 낮은 길의 구조 신호를 확인하세요" end
 	folder:SetAttribute("FieldPursuitRoute", folder:GetAttribute("FieldEscapeRoute") == true and targetCard ~= nil and targetCard.field == "Mystery")
 	if found > 0 then
 		questHint.Text = if found == 1 and folder:GetAttribute("FieldPursuitRoute") then "이어하기 · 기록을 빼앗은 척후병 추적"
@@ -4821,7 +4871,13 @@ function FieldScene.start(opts)
 	end
 	-- 현재 조사 구역의 장식만 생성하며 완료된 구역은 서버 접수 후 정리한다.
 	local zoneSceneryBuilders = {}
+	do -- Keep the authored branch's local geometry out of the ordinary quest register set.
+	local route=if folder:GetAttribute("FieldWarRescue") then bergenRescueRoute(folder,ground,half) else nil
+	if folder:GetAttribute("FieldWarRescue") and not route then
+		questHint.Text="두 구조 통로를 확보하지 못했어요. 포기 후 현장에 다시 입장할 수 있어요."
+	end
 	for i = 1, nodeCount do
+		if folder:GetAttribute("FieldWarRescue") and not route then break end
 		local offset = scatter(30)
 		local pos = ORIGIN + (if nodeCount > 1 then Vector3.new(math.clamp(offset.X, -half * 0.24, half * 0.24), 0,
 			half - 40 - (2 * half - 80) * (i - 1) / (nodeCount - 1)) else offset)
@@ -4831,6 +4887,7 @@ function FieldScene.start(opts)
 		-- [실제 이동] 중간 목표는 맵 깊은 곳, 탈출 목표는 기존 입구. 새 모델이나 별도 씬을 생성하지 않는다.
 		if guardedTransit then pos = ORIGIN + Vector3.new(math.clamp(offset.X, -half * 0.24, half * 0.24), 0, -half + 40) end
 		if extraction then pos = ORIGIN + Vector3.new(0, 0, half - 14) end
+		if route then pos=route[i] end
 		if special and bossRoom then
 			local hit=workspace:Raycast(pos+Vector3.new(0,36,0),Vector3.new(0,-72,0),groundRay)
 			local entry=if hit then hit.Position else pos
@@ -4854,7 +4911,10 @@ function FieldScene.start(opts)
 		do
 			local zoneName = if extraction then "귀환 입구" elseif i == 1 then "외곽 조사 구역" else "기록 조사 구역"
 			local props = nil
-			if not extraction and not isWildlife then
+			if route then
+				zoneName=({"낮은 길의 구조 신호","고립된 선원","바위 안쪽 피난처"})[i]
+				props=if i==1 then {{"Naval","crate",3}} elseif i==3 then {{"Castle","flag-banner-long",7}} else nil
+			elseif not extraction and not isWildlife then
 				if opts.siteId == "alexandria_library" then
 					zoneName = if i == 1 then "옛 도서관터 외곽" else "문헌 발굴 구역"
 					props = { {"Relics", "journal-closed", 1.6}, {"Relics", "pot", 1.7} }
@@ -4887,6 +4947,7 @@ function FieldScene.start(opts)
 			if (props or (not special and not extraction)) and i > found then
 				zoneSceneryBuilders[i] = function()
 				if finished or not folder.Parent or not anchor.Parent or i ~= found + 1 then return end
+				if route and not props then return end
 				if folder:FindFirstChild("FieldZoneScenery" .. i) then return end
 				local group = Instance.new("Folder")
 				group.Name = "FieldZoneScenery" .. i
@@ -4920,6 +4981,7 @@ function FieldScene.start(opts)
 				end
 				-- 일반 조사 실물도 활성 구역에만 배치하고 완료 시 같은 그룹에서 정리한다.
 				if not special and not extraction then
+					if not route then
 						-- [일반 발견물] 등록 소품 중 하나(상자·항아리·지도·기록장·잔해)로 보여 준다.
 						local props = { { "Naval", "chest", 3.2 }, { "Relics", "pot", 2 }, { "Relics", "map-rolled", 1.8 }, { "Relics", "journal-closed", 1.6 }, { "Terrain", "debris", 3 } }
 						local pick = if i == 2 and targetCard and (targetCard.field == "Goods" or targetCard.field == "Shipbuilding") and (opts.danger or 1) >= 3
@@ -4927,6 +4989,7 @@ function FieldScene.start(opts)
 						if not placeModel(group, pick[1], pick[2], pos, pick[3], false) then
 							placeModel(group, "Naval", "chest", pos, 3.2, false)
 						end
+					end
 				end
 				if #group:GetChildren() == 0 then group:Destroy() end
 				end
@@ -4979,9 +5042,9 @@ function FieldScene.start(opts)
 		light.Enabled = i == found + 1
 		light.Parent = anchor
 		local pp = Instance.new("ProximityPrompt")
-		pp.ActionText = if dockInquiry then "두 기록 대조" elseif extraction then "탈출 확인" elseif guardedTransit then "기록 확보" elseif special then (if isWildlife then "동물 관찰" else "지식 기록") else "조사"
+		pp.ActionText = if route then ({"구조 신호 확인","선원에게 손 내밀기","피난처 도착 확인"})[i] elseif dockInquiry then "두 기록 대조" elseif extraction then "탈출 확인" elseif guardedTransit then "기록 확보" elseif special then (if isWildlife then "동물 관찰" else "지식 기록") else "조사"
 		pp.KeyboardKeyCode = Enum.KeyCode.T -- 회전 스킬 E와 구분
-		pp.ObjectText = if extraction then "탐험 입구" elseif guardedTransit then tostring(anchor:GetAttribute("FieldZoneName") or "경계 구역") elseif special then targetCard.name else tostring(anchor:GetAttribute("FieldZoneName") or "발견물")
+		pp.ObjectText = if route then tostring(anchor:GetAttribute("FieldZoneName")) elseif extraction then "탐험 입구" elseif guardedTransit then tostring(anchor:GetAttribute("FieldZoneName") or "경계 구역") elseif special then targetCard.name else tostring(anchor:GetAttribute("FieldZoneName") or "발견물")
 		pp.HoldDuration = 0.6
 		pp.MaxActivationDistance = 12
 		pp.RequiresLineOfSight = false
@@ -5089,6 +5152,20 @@ function FieldScene.start(opts)
 		pp.Triggered:Connect(function()
 			if finished or not anchor.Parent or i ~= found + 1 or anchor:GetAttribute("FieldCheckpointPending")
 				or workspace:GetAttribute("FieldCombatReady") ~= true then return end
+			if route then
+				local hero=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+				if not hero or not hero:IsA("BasePart") or (hero.Position-anchor.Position).Magnitude>14 then return end
+				if i>1 and not folder:GetAttribute("FieldRescueRoute") then
+					say("구조 선원을 불러오지 못했어요. 안전하게 철수 후 다시 시도하세요.",4);return
+				end
+				if i==3 then
+					local actor=folder:FindFirstChild("FieldRescueResident")
+					local root=actor and actor:FindFirstChild("HumanoidRootPart")
+					if not root or not root:IsA("BasePart") or (root.Position-anchor.Position).Magnitude>11 then
+						say("선원이 이 안전 구역에 들어올 때까지 길을 지켜주세요.",4);return
+					end
+				end
+			end
 			if special then
 				if bossRoom and (not bossRoom.active or not bossRoom.defeated) then
 					say("보스방에서 화산재 거상을 물리친 뒤 기록을 조사해 주세요.",3.5); return
@@ -5195,7 +5272,9 @@ function FieldScene.start(opts)
 				if nextLight then nextLight.Enabled = true end
 				local nextKind = nextAnchor:GetAttribute("FieldObjectiveKind")
 				folder:SetAttribute("FieldCurrentZoneName", nextAnchor:GetAttribute("FieldZoneName"))
-				questHint.Text = if found == 1 and folder:GetAttribute("FieldStrongholdRoute") then "거점 탈환 · 표시된 수비병을 물리치고 기록 확보"
+				questHint.Text = if route and found==1 then "고립된 선원에게 접근 · 주변 적을 막으세요"
+					elseif route and found==2 then "낮은 길에서 전환 · 반대편 바위 안쪽으로 호위"
+					elseif found == 1 and folder:GetAttribute("FieldStrongholdRoute") then "거점 탈환 · 표시된 수비병을 물리치고 기록 확보"
 					elseif found == 1 and folder:GetAttribute("FieldInterceptRoute") then
 						if folder:GetAttribute("FieldInterceptRoute") == "supply" then "보급품 탈환 · 상자와 경비병을 찾아"
 						elseif folder:GetAttribute("FieldInterceptRoute") == "survival" then "생존 방어 · 지정 구역으로 이동"
@@ -5215,6 +5294,23 @@ function FieldScene.start(opts)
 				QuestBossRoom.record(bossRoom)
 				questHint.Text="발굴 기록 확보 · 서재 출구로 외곽에 돌아가세요"
 			end
+			if route then
+				if i==2 then
+					local rock=placeModel(folder,"Terrain","rock-largea",route.blocked,8,true)
+					if rock then
+						rock.Name="FieldClosedLowRoute"
+						folder:SetAttribute("FieldWarLowRouteBlocked",true)
+					end
+					say(if rock then "낙석이 낮은 길을 막았어요. 반대편 바위 안쪽에 피난처가 열렸어요."
+						else "낮은 길은 위험해요. 반대편 바위 안쪽으로 선원을 데려가세요.",5)
+				elseif i==3 then
+					folder:SetAttribute("FieldWarSheltered",true)
+					questHint.Text="절벽 구조 완료 · 항구로 귀환해 저널에 기록하세요"
+					showCompletion()
+				else say("낮은 길 끝에 사람이 보여요. 주변을 정리하고 가까이 가세요.",4) end
+				refresh()
+				return
+			end
 			say(string.format(if extraction and folder:GetAttribute("FieldRescueRoute") then "조사원 호위 완료 (%d/%d)" elseif guardedTransit and folder:GetAttribute("FieldRescueRoute") then "조사원 구출 (%d/%d)" elseif extraction then "안전 지점 도착 (%d/%d)" elseif i == 2 and folder:GetAttribute("FieldStrongholdRoute") then "거점 탈환 · 기록 확보 (%d/%d)" elseif guardedTransit then "경계 돌파 · 기록 확보 (%d/%d)" elseif special then "현장 관찰 완료 (%d/%d) · 도감 보상은 귀환 후 판정" else "발견물을 조사했다 (%d/%d)", found, nodeCount))
 			refresh()
 			if found >= nodeCount then
@@ -5224,6 +5320,8 @@ function FieldScene.start(opts)
 			end
 		end)
 	end
+
+	end -- scope the rescue path plot
 
 	-- [탐험 지역변수 한도] 적 생성 작업용 변수는 스폰 완료 즉시 해제. 적 목록과 규칙은 기존 그대로.
 	do
@@ -5326,6 +5424,12 @@ function FieldScene.start(opts)
 		else
 			local c = packCenters[(i % #packCenters) + 1]
 			pos = ORIGIN + c + Vector3.new(rng:NextNumber(-9, 9), 0, rng:NextNumber(-9, 9))
+		end
+		if folder:GetAttribute("FieldWarRescue") and i>3 then
+			local post=folder:FindFirstChild(if i<=5 then "Discovery2" else "Discovery3")
+			if post and post:IsA("BasePart") then
+				pos=post.Position+Vector3.new(if i==5 then 5 else -5,0,if i<=5 then -17 else -22)
+			end
 		end
 		-- 적이 많아 한 번에 만들면 폰에서 멈춘 것처럼 보이므로, 몇 마리씩 나눠 만든다
 		if i > 6 and i % 4 == 0 then
@@ -5629,7 +5733,7 @@ function FieldScene.start(opts)
 		-- 기존 세 사건은 보존하고, 나머지는 지형에 맞는 지점의 일부만 선택해 거점 탈환·잠입과 차별화한다.
 		local existingRescue = table.find({ "pompeii_ruins", "auto_site_naples_high", "alexandria_library" }, opts.siteId) ~= nil
 		if folder:GetAttribute("FieldEscapeRoute") and not folder:GetAttribute("FieldPursuitRoute") and found < nodeCount
-			and (existingRescue or ((theme == "ruins" or theme == "archive" or theme == "fort") and siteChoice % 3 == 0)) then
+			and (folder:GetAttribute("FieldWarRescue") or existingRescue or ((theme == "ruins" or theme == "archive" or theme == "fort") and siteChoice % 3 == 0)) then
 			local rescueAnchor = folder:FindFirstChild("Discovery2")
 			local rescuePoint = if rescueAnchor and rescueAnchor:IsA("BasePart") then rescueAnchor.Position else folder:GetAttribute("FieldResumeAnchor")
 			local surface = RaycastParams.new()
@@ -5654,7 +5758,7 @@ function FieldScene.start(opts)
 				end
 				if hit then
 					local ok, resident = pcall(Pose.createR15, folder, hit.Position, 0, Color3.fromRGB(111, 98, 72),
-						Random.new((opts.seed or 7) + 8431), "Mage", 5.6, { motionStyle = "civilian", profession = "scholar", year = opts.year })
+						Random.new((opts.seed or 7) + 8431), "Mage", 5.6, { motionStyle = "civilian", profession = if folder:GetAttribute("FieldWarRescue") then "sailor" else "scholar", year = opts.year })
 					if finished or not folder.Parent then
 						if ok and resident then resident:Destroy() end
 						return { finish = finish, cancelled = true }
@@ -5669,13 +5773,16 @@ function FieldScene.start(opts)
 						local marker = Instance.new("BillboardGui")
 						marker.Adornee, marker.AlwaysOnTop, marker.MaxDistance = residentRoot, true, 80
 						marker.Size, marker.StudsOffset, marker.Parent = UDim2.fromOffset(160, 24), Vector3.new(0, 4, 0), residentRoot
-						local residentName = label(marker, "고립된 조사원", 14, Color3.fromRGB(129, 232, 206))
+						local name=if folder:GetAttribute("FieldWarRescue") then "선원" else "조사원"
+						local residentName = label(marker, "고립된 "..name, 14, Color3.fromRGB(129, 232, 206))
 						residentName.Size = UDim2.fromScale(1, 1)
 						if rescueAnchor then
 							local prompt = rescueAnchor:FindFirstChildOfClass("ProximityPrompt")
 							if prompt then
-								prompt.ActionText, prompt.ObjectText = "조사원 구출", "고립된 조사원"
-								if folder:GetAttribute("FieldEmergencyRescue") then prompt.ActionText = "긴급 구조" end
+								if not folder:GetAttribute("FieldWarRescue") then
+									prompt.ActionText, prompt.ObjectText = "조사원 구출", "고립된 조사원"
+									if folder:GetAttribute("FieldEmergencyRescue") then prompt.ActionText = "긴급 구조" end
+								end
 							end
 						end
 						if found == 1 then questHint.Text = if folder:GetAttribute("FieldEmergencyRescue") then "긴급 구조 · 위험 구역으로 접근" else "이어하기 · 고립된 조사원 구출" end
@@ -5726,7 +5833,7 @@ function FieldScene.start(opts)
 								for _, enemy in enemies do
 									if not enemy.ac.dead and enemy.root and enemy.root.Parent and (enemy.root.Position - residentRoot.Position).Magnitude < 10 then threatened = true; break end
 								end
-								residentName.Text = if threatened then "조사원 · 위험" else "조사원 · 호위 중"
+								residentName.Text = name .. (if threatened then " · 위험" else " · 호위 중")
 								if leader and leader:IsA("BasePart") and not threatened then
 									local pivot = resident:GetPivot()
 									local delta = (leader.Position - pivot.Position) * Vector3.new(1, 0, 1)
@@ -10007,7 +10114,7 @@ function FieldScene.start(opts)
 	-- 장착한 스킬만 쓴다(주인공 스킬은 최대 3개). 공격·회피는 기본 행동이라 늘 쓸 수 있다.
 	local equipped = { heavy = true, sweep = true }
 	local function useMove(moveId: string, ultimateCast: boolean?)
-		if finished then
+		if finished or folder:GetAttribute("MapObjectiveEntryPresenting") then
 			return
 		end
 		if ultimateCast and (moveId ~= "heavy" and (moveId ~= "sweep" or (pl.masteryRank or 1) < 4)) then return end
@@ -11541,7 +11648,7 @@ function FieldScene.start(opts)
 
 	task.spawn(function()
 		-- The authored dock records are a field visit, not a hazard encounter.
-		if dockInquiry then return end
+		if dockInquiry or folder:GetAttribute("FieldWarRescue") then return end
 		task.wait(14)
 		local fired, barrelUsed = {}, false
 		while not finished and folder.Parent do
@@ -11586,7 +11693,7 @@ function FieldScene.start(opts)
 	end)
 
 	local function useGuard()
-		if finished then
+		if finished or folder:GetAttribute("MapObjectiveEntryPresenting") then
 			return
 		end
 		local now = os.clock()
@@ -11612,6 +11719,7 @@ function FieldScene.start(opts)
 	end
 	local lastAttackTap = -100
 	local function useAttack()
+		if folder:GetAttribute("MapObjectiveEntryPresenting") then return end
 		-- [버튼/넓은 터치면] 동시에 인식된 같은 탭은 한 번만 처리한다.
 		local now = os.clock()
 		if now - lastAttackTap < 0.08 then return end
@@ -12315,6 +12423,35 @@ function FieldScene.start(opts)
 			if dev == "guard" then useGuard() else useMove(map[dev] or dev) end
 		end
 	end))
+	-- One short local reveal of the actual current anchor after field construction.
+	-- Cold starts and returns create a fresh scene; no callback in respawn or midway through combat.
+	if opts.revealObjective and not finished then
+		local mod=script.Parent:FindFirstChild("MapObjectiveReveal")
+		if mod then
+			local ok=pcall(function()
+				local reveal=require(mod).using({workspace=workspace,Vector3=Vector3,CFrame=CFrame,Enum=Enum,Instance=Instance,
+					Color3=Color3,RaycastParams=RaycastParams,RunService=RunService,UserInputService=UserInputService,GuiService=game:GetService("GuiService")})
+				local anchor,description=reveal.selectLand(folder,found,nodeCount,bossRoom,dockInquiry)
+				reveal.play({scene=folder,target=anchor,camera=workspace.CurrentCamera,player=player,
+					title=description or (if questHint.Text~="" then questHint.Text else "현재 지상 목표 확인"),
+					message=say,cue=function() Sfx.play("sfx_book_turn",0.25,1) end,
+					cancelled=function() return finished or not folder.Parent end,
+					restoreCamera=function() applyFieldCamera(cameraIndex) end,
+					suspendControls=function()
+						local current=player.Character
+						local root=current and current:FindFirstChild("HumanoidRootPart")
+						if not root or not root:IsA("BasePart") then return nil end
+						local anchored=root.Anchored
+						root.Anchored=true
+						return function()
+							if root.Parent and not finished then root.Anchored=anchored end
+						end
+					end})
+			end)
+			if not ok and folder.Parent and not finished then say(questHint.Text,3.5) end
+		end
+		if finished or not folder.Parent then return { finish = finish, cancelled = true } end
+	end
 	workspace:SetAttribute("FieldCombatReady", true)
 	if found >= nodeCount then showCompletion() end -- 마지막 구역 기록이 있는 경우 귀환 정산을 이어간다
 
@@ -13933,7 +14070,7 @@ function FieldScene.start(opts)
 	end))
 
 	refresh()
-	say("공격 F · 회피 R · 방어 G · 동료 자동 지원 · 필살기")
+	if not folder:GetAttribute("MapObjectiveEntryShown") then say("공격 F · 회피 R · 방어 G · 동료 자동 지원 · 필살기") end
 	-- [필드 입장] 큰 탐험 맵의 생성 중 서버/항구 시점이 캐릭터를 되돌렸다면 기존 출발 좌표로 한 번 복구한다.
 	local readyCharacter = player.Character
 	local readyRoot = readyCharacter and readyCharacter:FindFirstChild("HumanoidRootPart")

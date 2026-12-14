@@ -4572,7 +4572,8 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			close(); closeDeck()
 			local latest
 			for _, candidate in (view and view.sites) or {} do if candidate.id==site.id then latest=candidate; break end end
-			local special=latest and (latest.storyBossRoom or latest.storyInquiry)
+			local special=latest and (latest.storyBossRoom or latest.storyInquiry or latest.storyWarRescue)
+			if q.fieldWarRescue and not (special and special.questId==q.id and special.locked==nil and not special.recordReady) then return end
 			if latest and ((special and special.questId==q.id and special.locked==nil and not special.recordReady) or (latest.unlocked and (latest.left or 0)>0)) then
 				H.startField(latest,nil,{id=q.id,region=storyRegion,node=selectedNode})
 			end
@@ -13879,7 +13880,9 @@ function H.startField(s, acquisition, storyReturn, court)
 		render()
 		return
 	end
-	local special=s.storyBossRoom or s.storyInquiry
+	local special=s.storyBossRoom or s.storyInquiry or s.storyWarRescue
+	local rescue=storyReturn and not storyReturn.clueStage and not acquisition and not court and s.storyWarRescue
+		and s.storyWarRescue.questId==storyReturn.id and not s.storyWarRescue.locked and not s.storyWarRescue.recordReady and s.storyWarRescue or nil
 	local explicitRoute=storyReturn and not storyReturn.clueStage and not acquisition
 		and special and special.questId==storyReturn.id and special.locked==nil and not special.recordReady
 	if not acquisition and not court and not explicitRoute and (not s.unlocked or (s.left or 0) <= 0) then
@@ -13977,9 +13980,11 @@ function H.startField(s, acquisition, storyReturn, court)
 		end
 	end
 	local beginResult=if court then call("FieldPracticeBegin",{siteId=s.id,courtSurveyId=court.id})
+		elseif rescue then call("FieldPracticeBegin",{siteId=s.id,warRescueQuestId=rescue.questId})
 		else call("FieldPracticeBegin",{siteId=s.id,cardAcquisitionId=acquisition and acquisition.id,storyQuestId=exactQuest and exactQuest.id,storyClueId=exactClue and exactClue.id})
 	local fieldRunId = beginResult and beginResult.fieldRunId
 	local practiceAllowed = beginResult ~= nil and beginResult.ok == true and type(fieldRunId) == "number"
+		and (not rescue or (beginResult.fieldEncounter and beginResult.fieldEncounter.warRescue==rescue.routeId))
 	if not practiceAllowed then
 		inField = false
 		applyView()
@@ -13996,7 +14001,9 @@ function H.startField(s, acquisition, storyReturn, court)
 	if s.fieldCheckpoint and s.fieldCheckpoint.bossRoom~=(beginResult.fieldEncounter and beginResult.fieldEncounter.bossRoom) then
 		s=table.clone(s); s.fieldCheckpoint=nil
 	end
-	if exactClue then
+	if rescue then
+		s=table.clone(s);s.observableCards={};s.fieldStory=nil;s.fieldCheckpoint=nil
+	elseif exactClue then
 		local clue=exactClue.discoveryClue
 		s=table.clone(s); s.observableCards={clue.cardId}
 		if s.fieldCheckpoint and s.fieldCheckpoint.cardId~=clue.cardId then s.fieldCheckpoint=nil end
@@ -14041,6 +14048,7 @@ function H.startField(s, acquisition, storyReturn, court)
 	H.setFieldHudIsolation(true)
 	local objectiveId = (exactQuest and exactQuest.id) or (exactClue and exactClue.id)
 		or (acquisition and acquisition.id) or (court and court.id)
+		or (rescue and rescue.questId)
 	local objective = H.makeCombatObjective(objectiveId, true)
 	local startOk, startResult = pcall(FieldScene.start, {
 		questObjective = objective,
@@ -14070,6 +14078,7 @@ function H.startField(s, acquisition, storyReturn, court)
 		fieldStory = s.fieldStory, -- 현재 현장 의뢰와 다음 이야기의 정본 연결
 		fieldCheckpoint = s.fieldCheckpoint,
 		fieldLinks = fieldLinks, -- 기존 완료창에서만 실제 다른 탐험지로 이어진다.
+		revealObjective = returnToStory~=nil or court~=nil, -- 실제 퀘스트·왕궁 현장 입장의 목표만 비춘다.
 		fieldEncounter = beginResult.fieldEncounter, -- 서버가 검증한 탐험지 편성
 		onBossRoom = function(roomId, cardId)
 			local response=call("FieldCheckpoint",{siteId=s.id,stage=1,observedCardId=cardId,runId=fieldRunId,bossRoom=roomId})
@@ -14080,10 +14089,10 @@ function H.startField(s, acquisition, storyReturn, court)
 			return response~=nil and response.ok==true
 		end,
 		onCheckpoint = function(stage, cardId)
-			local response = call("FieldCheckpoint", { siteId = s.id, stage = stage, observedCardId = cardId, runId = fieldRunId })
+			local response = call("FieldCheckpoint", { siteId = s.id, stage = stage, observedCardId = cardId, runId = fieldRunId, warRescue = rescue and rescue.routeId })
 			return response ~= nil and response.ok == true
 		end,
-		nodes = math.clamp(s.days, 1, 3),
+		nodes = if rescue then 3 else math.clamp(s.days, 1, 3),
 		danger = s.minLevel,
 		seed = #s.id * 31 + s.days,
 		onFinish = function(result, observedCardId, gainedPractice, streakRecord, linkedSiteId)
@@ -14093,10 +14102,28 @@ function H.startField(s, acquisition, storyReturn, court)
 			main.Visible = true
 			-- [귀환 저장] 클리어·패배·철수 모두 기존 저장 흐름에 숙련 경험치만 기록한다.
 			-- 기존 Explore 보상은 이 기록과 무관하게 원래 서버 판정으로만 지급한다.
+			local rescueReceipt
+			if rescue and result=="clear" then
+				rescueReceipt=call("FieldCheckpoint",{siteId=s.id,stage=4,runId=fieldRunId,warRescue=rescue.routeId})
+			end
 			local committed
 			if practiceAllowed then
 				committed = call("FieldPracticeCommit", { siteId = s.id, runId = fieldRunId, hits = gainedPractice or {},
 					record = streakRecord and streakRecord.hits or 0 })
+			end
+			if rescue then
+				messageOk=rescueReceipt~=nil and rescueReceipt.ok==true
+				-- If the return confirmation was lost, this ordinary full-state reply can confirm the same receipt.
+				if not messageOk and result=="clear" then
+					for _,current in view and view.sites or {} do
+						local receipt=current.id==s.id and current.storyWarRescue
+						if receipt and receipt.questId==rescue.questId and receipt.recordReady then messageOk=true;break end
+					end
+				end
+				message=if messageOk then "절벽 구조 기록을 저널에 남겼어요. 함대전은 별개예요." else "절벽 구조를 완료하지 않았어요. 저널에서 다시 시도할 수 있어요."
+				render()
+				task.defer(H.openStoryLink,"quest",rescue.questId)
+				return
 			end
 			if result == "clear" then
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
@@ -14277,7 +14304,7 @@ function H.renderLocalStoryActions(mode)
 			if q and type(q.progress)=="number" and type(q.amount)=="number" and q.amount>0 then
 				status ..= string.format(" · %d / %d",q.progress,q.amount)
 			end
-			local line = mkRow(content, row.name, status, {{text=spec[1],color=COLORS.gold,onClick=function()
+			local line = mkRow(content, row.name, status, {{text=if row.warRescue then "절벽 구조" else spec[1],color=COLORS.gold,onClick=function()
 				-- Recheck the same port and exact ID after asynchronous UI refreshes.
 				if busy or inField or H.sceneBusy or view.player.portId~=portId then return end
 				local current
