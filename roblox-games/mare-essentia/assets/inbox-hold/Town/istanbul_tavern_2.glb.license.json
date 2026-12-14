@@ -1,0 +1,117 @@
+{
+  "schema": "mare-exterior-source-hold-v1",
+  "author": "재운게임즈(외관 조합); Kenney(기반 CC0 모델)",
+  "license": "PROJECT_ORIGINAL_ART",
+  "source": "https://github.com/hans1177/jaewoon-games/tree/267ee4336058508da0c5f67fb12c05ada26a29e3/roblox-games/mare-essentia/assets/town",
+  "targetAssetKey": "Town/istanbul_tavern_2",
+  "assetType": "Model",
+  "date": "2026-12-13",
+  "scope": "Istanbul grade-3 hospitality lot, exterior-only: street arch, open courtyard, outer lodging elevations and covered stable yard. Not a named heritage reconstruction.",
+  "sourceRevision": "267ee4336058508da0c5f67fb12c05ada26a29e3",
+  "sourceSha256": "e1b8c1cf74f724aafa60b9adba6c45072dd601de048795a43e506d5f4a4475c4",
+  "sourceGitBlobSha1": "619887c0613619501537da329d0c0f82f54324aa",
+  "bytes": 48260,
+  "sourceSizeBytes": 48260,
+  "derived": true,
+  "sourceOnly": true,
+  "commercialUseAllowed": true,
+  "registrationStatus": "SOURCE_HOLD_UNREGISTERED",
+  "visualReviewState": "OFFLINE_GEOMETRY_PREVIEW_ONLY",
+  "visualQualityApproved": false,
+  "robloxRegistrationApproved": false,
+  "usePermissionGranted": false,
+  "nativeRuntimeVerified": false,
+  "mechanicalAuthority": "NONE",
+  "originalFiles": [
+    {
+      "assetKey": "Town/istanbul_trade_2",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/istanbul_trade_2.glb",
+      "assetId": "133647370731115",
+      "sourceSha256": "1ce8fadaeb6f4813ca20f82d094cd29975ef5fab7a4abe9e7c125c1e6c2a1ce0",
+      "gitBlobSha1": "3c86d51be32019da713ad55e8c632b7913642382",
+      "bytes": 304560,
+      "license": "CC0-1.0",
+      "sourceAttribution": "Kenney (underlying source) and 재운게임즈 (approved Istanbul market derivative). Existing source-side license and use rights apply to that existing asset only.",
+      "used": "Only sourced stone, columns, projecting timber lattice, and terracotta roof geometry. Market footprint, stalls, interior, awnings and stock are not copied."
+    },
+    {
+      "assetKey": "Town/kenney_grey_arch_01",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_arch_01.glb",
+      "assetId": "138841586331957",
+      "sourceSha256": "7a47b0bf94b4245b4b20ce537afe4dc26523a1c2c1cbbd27a0de71788232db35",
+      "gitBlobSha1": "8f35962e411373342b8f95564904ae129809cc59",
+      "bytes": 5160,
+      "license": "CC0-1.0",
+      "sourceAttribution": "Kenney, existing Mare registry CC0 model. Reused authored arch mesh, not an external download or newly assigned asset ID.",
+      "used": "Two mirrored authored arch segments at the outdoor street gate; unchanged source stone materials."
+    }
+  ],
+  "historicalReferences": [
+    {
+      "title": "Fatih Municipality – Historic Hans: Cebeci Han",
+      "url": "https://www.fatih.bel.tr/mirasfatih/icerik/hanlar.html",
+      "use": "16th-century city-han precedent for two stories, courtyard and portico; broad architectural type only, no scans, photographs or historical structure claims copied."
+    },
+    {
+      "title": "Mare Istanbul facility brief – tavern exterior 2",
+      "repositoryPath": "roblox-games/mare-essentia/docs/ports/istanbul.md",
+      "use": "Two-storey inn and stable yard. Uses existing city aesthetic and -Z source street approach."
+    }
+  ],
+  "sourceValidation": {
+    "glbVersion": 2,
+    "blenderReimport": "PASS Blender 4.3.2",
+    "triangleInstances": 2610,
+    "meshNodes": 29,
+    "distinctMeshBuffers": 6,
+    "sourceMaterialSlots": 5,
+    "colorMaps": 0,
+    "materialsNotes": "Authentic source PBR base-color factors and values, not mapped phototextures. Warm stone, walnut lattice, and red terracotta are separate. No new engine LOD authored or frame rate claimed.",
+    "axes": "Y-up; centered ground origin; street opening at source -Z; footing extends from y=-0.24 to nominal y=0",
+    "bounds": {
+      "x": [
+        -11.4,
+        11.4
+      ],
+      "y": [
+        -0.24,
+        10.93
+      ],
+      "z": [
+        -8.8,
+        8.8
+      ]
+    },
+    "roadToOpenCourtyard": {
+      "tests": 81,
+      "pass": 81,
+      "widthSampled": 2.9,
+      "heightSamples": [
+        0.4,
+        2.65
+      ],
+      "segmentZ": [
+        -12,
+        -0.8
+      ],
+      "meaning": "Triangle geometry only; no native avatar, collision mode or gameplay entrance verification."
+    },
+    "streetSideWall": {
+      "tests": 12,
+      "blocked": 12
+    },
+    "exteriorForm": "High rear two-storey lodging roof, lower left shelter and lower stable wing, separate projecting narrow walnut windows, recessed arch ahead of the open courtyard; no interior furnishings or services."
+  },
+  "futureNativeBinding": {
+    "portId": "istanbul",
+    "tab": "board",
+    "level": 3,
+    "stageAsset": 2,
+    "slot": "CityPortExpectedFacility_board",
+    "preconditions": [
+      "Keep in source hold until the existing exact-SHA review/registration path verifies the candidate; current originality and approval records do not apply to this derivative.",
+      "The stage-3 Istanbul board lot is negative-Z. The authored -Z street gate would face away from the +Z public street unless the future registered placement explicitly applies the correct single half-turn. Do not add any placeholder ID or inferred turn now.",
+      "Recheck actual avatar/lot width after native scale and observe exterior entrance, roof, wood lattice, and grounding in the real Studio close shot. Native collision, performance and runtime not verified."
+    ]
+  }
+}
