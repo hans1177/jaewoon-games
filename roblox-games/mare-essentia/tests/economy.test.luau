@@ -300,7 +300,7 @@ do
 	check("기술 재채택 비용·효과 중복 없음", second == 0 and t.treasury == treasury - steam.cost and t.civBonus.craft == 1.2, second)
 	local view = Eco.technologyView(t, Eco.year(c))
 	check("항구 기술 조회는 현재 연도와 역사 참고값을 함께 보존",
-		view.total == #Eco.CIVIL_TECH and view.adopted > 0 and #view.rows == view.total and view.year == 1650
+		view.total == #Eco.CIVIL_TECH + 1 and view.adopted > 0 and #view.rows == view.total and view.year == 1650
 		and rowAt(t, steam.id, view.year).since == 1712 and rowAt(t, steam.id, view.year).status == "adopted")
 	check("다른 항구는 자기 조건이 없으면 늦게 실용화", not c.towns.amsterdam.civTech.steam_pumping)
 	t.stage = 4
@@ -637,7 +637,7 @@ do
 		check("명록의 모든 활성 학문에 경제 기술 기여가 있다", mapped == #K.Disciplines, mapped)
 		check("약용식물학은 기존 의학 경제 기술만 공유한다", Econ.DISC_TECH.medicinal_botany == Econ.DISC_TECH.medicine
 			and Econ.DISC_TECH.medicine.medicine == 1 and next(Econ.DISC_TECH.medicine, "medicine") == nil)
-		check("백과 기술 상태를 항구 조회에서 노출", Econ.town(st, "london").technology.total == #Eco.CIVIL_TECH)
+		check("백과 기술 상태를 항구 조회에서 노출", Econ.town(st, "london").technology.total == #Eco.CIVIL_TECH + 1)
 		check("항구 브랜드 산업 단계를 기존 경제 화면으로 전달", #Econ.town(st, "london").industries > 0)
 		local before = Econ.town(st, "london").tech
 		Econ.teach(st, "london", "navigation", 10)
@@ -1035,6 +1035,84 @@ check("가상 사건 기본 12종 정의 검수", require("./alternate_history_e
 check("가상 사건 현장 12종 정의 검수", require("./alternate_history_field_events.test") > 0)
 require("./world_first_technology_runtime")(Eco :: any, check)
 check("도시 첫 채택 전용 조달 검수", require("./first_adoption_supply.test") > 0)
+
+-- Existing economy gate: verified academic reports -> shared municipal record -> actual production.
+do
+	local Cards = require("./Shared/KnowledgeCards")
+	local K = require("./Shared/KnowledgeTree")
+	K.autofill(Cards.Cards)
+	local Ports = require("./Shared/Ports")
+	local Chains = require("./Shared/ProductionChains")
+	local Server = require("./Services/Econ")
+	local node = Eco.CIVIL_TECH_BY_ID.hand_loom
+	local product = Chains.goodId(Chains.ById[node.recipe])
+	check("직조틀 증빙: 직물학·역학의 실재 보고 카드", Cards.ById[node.reports[1]] and Cards.ById[node.reports[2]]
+		and K.ById[node.reports[1]].disc == "textiles" and K.ById[node.reports[2]].disc == "physics")
+	local world = Eco.newWorld({ seed = 21, year = 1470 })
+	local town = world.towns.london
+	town.stage, town.bld.workshop, town.tech.craft, town.treasury = 2, 2, node.level, node.cost + 10
+	town.stock.wool, town.dem.wool = 100, 1
+	check("실물 없는 항구에는 직조 기술이 나타나지 않는다", not Eco.hasIndustrialRecipe(world.towns.amsterdam, node))
+	check("자료 없이 도시 채택 차단", Eco.technologyStatus(town, node) == "dossier" and Eco.adoptIndustrialTechnology(town) == 0)
+	local saved = Eco.snapshot(world)
+	local store = {}
+	function store:GetAsync() return saved end
+	function store:UpdateAsync(_, transform)
+		local nextValue = transform(saved)
+		if nextValue then saved = nextValue end
+		return nextValue
+	end
+	local d = { Economy = Eco, Cards = Cards, KnowledgeTree = K, Ports = Ports, Facilities = {
+		has = function(kind, portId) return kind == "scholar" and portId == "london" end,
+	} }
+	local srv = Server(d, { Village = { portDev = function() return { level = 2 } end }, Harbor = {
+		level = function() return 2 end,
+	} })
+	srv.bindStore(store, "loom-test")
+	local state = { portId = "london", discovered = { [node.reports[1]] = true, [node.reports[2]] = true },
+		reported = { [node.reports[1]] = true }, coins = 70, fame = 3 }
+	local action = { techId = node.id }
+	check("보유만으로 제출 불가", not srv.handlers.FileIndustryStudy(state, action))
+	state.reported[node.reports[2]] = true
+	state.portId = "amsterdam"
+	check("다른 항구 제출 불가", not srv.handlers.FileIndustryStudy(state, action))
+	state.portId = "london"
+	check("두 보고의 현지 제출만 가능, 개인 돈·명성 무변경", srv.handlers.FileIndustryStudy(state, action)
+		and state.coins == 70 and state.fame == 3)
+	check("공유 접수 전에는 중복 제출 및 도시 기술 채택 불가",
+		not srv.handlers.FileIndustryStudy(state, action) and saved.towns.london.industrialDossiers == nil
+		and not saved.towns.london.civTech.hand_loom)
+	check("공용 도시 장부에만 보고서 저장", srv.sync(state, true)
+		and saved.towns.london.industrialDossiers.hand_loom == true
+		and not saved.towns.amsterdam.industrialDossiers
+		and not saved.towns.london.civTech.hand_loom)
+	local progressed = Eco.restoreWorld(saved)
+	local lo = progressed.towns.london
+	local base = Eco.restoreWorld(saved).towns.london
+	lo.bld.workshop = 0
+	check("공방 없이는 채택되지 않는다", Eco.technologyStatus(lo, node) == "facility")
+	lo.bld.workshop = 2
+	lo.stock.wool = 20
+	check("현지 생산지라도 비축분 이하이면 채택 보류", Eco.technologyStatus(lo, node) == "resource")
+	lo.stock.wool = 100
+	local funds = lo.treasury
+	check("연도 제한 없이 실제 도시 조건으로 한 번만 채택",
+		Eco.technologyStatus(lo, node) == "ready" and Eco.adoptIndustrialTechnology(lo) == 1
+		and Eco.adoptIndustrialTechnology(lo) == 0 and lo.treasury == funds - node.cost
+		and lo.stock.wool == 100 and not progressed.towns.amsterdam.civTech.hand_loom)
+	local baseline = Eco.stepIndustries(base)[product]
+	local oldStock = lo.stock.wool
+	local batches = Eco.stepIndustries(lo)
+	local q = batches[product]
+	check("기존 모직 공정만 처리량 상한이 늘고 실제 양모를 차감",
+		q and baseline and math.abs(q - baseline * 1.12) < 1e-8
+		and math.abs(oldStock - lo.stock.wool - q) < 1e-8 and lo.stock.wool >= 20)
+	lo.stock.wool = 20
+	check("도입 후에도 비축분으로 상품을 만들어내지 않는다", Eco.stepIndustries(lo)[product] == nil)
+	local roundtrip = Eco.restoreWorld(Eco.snapshot(progressed))
+	check("재접속에도 도시 채택·증빙 복원", roundtrip.towns.london.civTech.hand_loom
+		and roundtrip.towns.london.industrialDossiers.hand_loom and not roundtrip.towns.amsterdam.civTech.hand_loom)
+end
 
 print(string.format("economy: %d passed, %d failed", passed, failed))
 if failed > 0 then error("economy tests failed") end

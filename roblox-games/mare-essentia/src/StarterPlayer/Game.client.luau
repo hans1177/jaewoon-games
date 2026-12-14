@@ -20939,7 +20939,7 @@ local function renderCodexOverview()
 				for _, node in ipairs(tech.rows) do
 					add(function()
 						local status = ({
-							adopted = "실용화", city = "도시 규모 부족", dossier = "검증 자료 대기", facility = "기존 농장 부족",
+							adopted = "실용화", city = "도시 규모 부족", dossier = "검증 자료 대기", facility = if node.industrial then "기존 공방 부족" else "기존 농장 부족",
 							prerequisite = "선행 발명 필요", research = "학문 연구 진행",
 							resource = "지역 자원 부족", capital = "건설 자본 부족", ready = "도입 가능",
 						})[node.status] or "준비 중"
@@ -20950,7 +20950,23 @@ local function renderCodexOverview()
 						local detail = string.format("%s · %s", node.disciplineName or node.discipline, status)
 						if #prereq > 0 then detail ..= " · 선행 " .. table.concat(prereq, ", ") end
 						if node.resource then
-							detail ..= " · 자원 " .. (({ coal = "석탄", iron = "철", timber = "목재" })[node.resource] or node.resource)
+							detail ..= " · 자원 " .. (({ coal = "석탄", iron = "철", timber = "목재", wool = "양모" })[node.resource] or node.resource)
+						end
+						local study = node.industryStudy
+						if study then
+							local reports, buttons = {}, {}
+							for _, report in ipairs(study.reports) do
+								table.insert(reports, (report.discipline and (report.discipline .. " ") or "")
+									.. report.name .. (if report.reported then " ✓" else ""))
+							end
+							detail ..= "\n" .. table.concat(reports, " + ") .. "\n"
+								.. string.format("%s 가공 처리량 상한 +%d%% · 실제 잉여 원료만 사용", study.product, math.floor(node.capacityBonus * 100 + 0.5))
+							if study.status == "ready" then
+								table.insert(buttons, { text = "도시에 전달", color = COLORS.gold,
+									onClick = function() call("FileIndustryStudy", { techId = node.id }) end })
+							elseif study.status == "pending" then detail ..= " · 접수 대기"
+							elseif study.status == "offline" then detail ..= " · 공용 도시 기록 연결 대기" end
+							return mkRow(content, node.name, detail, buttons, 108)
 						end
 						return mkRow(content, node.name, detail, {}, 60)
 					end)
