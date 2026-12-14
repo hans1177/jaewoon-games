@@ -645,6 +645,150 @@ class MyboxMainHandoff:
         return False
 
 
+
+def reviewed_stage_handoff(registry, known, *, collect_pair=None):
+    """Read only exact public backdrop bytes named by the reviewed main sidecar.
+
+    The existing inbox and registrar still own canonical promotion and Roblox.
+    This source has no Dropbox writeback or authority over anything on main.
+    """
+    staging = MyboxMainHandoff()
+    repo = "hans1177/jaewoon-games"
+    if os.environ.get("GITHUB_REPOSITORY") != repo or os.environ.get("GITHUB_REF") != "refs/heads/main":
+        return staging
+    if subprocess.check_output(["git", "-C", REPO, "rev-parse", "HEAD"]).strip() != subprocess.check_output(
+            ["git", "-C", REPO, "rev-parse", "origin/main"]).strip():
+        raise RuntimeError("MYBOX_STAGE_MAIN_REQUIRED")
+    from mybox_backdrop_intake import collect, intake_request, json_object
+
+    root = "roblox-games/mare-essentia/assets/"
+    hold = root + "inbox-hold/"
+    slots = set()
+    with open(os.path.join(GAME, "docs", "battle_backdrops", "backdrop_prompts.csv"),
+              encoding="utf-8-sig", newline="") as handle:
+        for slot in csv.DictReader(handle):
+            stem, category = slot["asset_id"], slot["category"]
+            if category == "field" and re.fullmatch(r"field_[a-z0-9_]+", stem):
+                slots.add("Terrain/" + stem)
+            if category in ("naval-near", "naval-mid", "naval-far") and re.fullmatch(r"sea_[a-z0-9_]+_" + category[6:], stem):
+                slots.add("Naval/" + stem)
+    tracked = subprocess.check_output(["git", "-C", REPO, "ls-tree", "-rz", "HEAD", "--",
+                                      hold + "Terrain", hold + "Naval"]).decode().split("\0")
+    with open(os.path.join(REPO, "company-learning", "platform-release-roadmap.json"), encoding="utf-8") as handle:
+        policy = json.load(handle)["livingMotionVisualQualityContract"]["assetAdaptation"]["contentSafety"]
+    if policy.get("enabled") is not True or not isinstance(policy.get("blockedAssets"), list):
+        raise ValueError("MYBOX_STAGE_SAFETY_POLICY_REQUIRED")
+    hashes = {h for row in policy["blockedAssets"] for h in row.get("sha256", [])}
+    paths = {p for row in policy["blockedAssets"] for p in row.get("sourcePaths", [])}
+    seen = {row.get("sourceSha256") for row in registry.values() if row.get("assetId")}
+    # Main approval metadata is not part of the original author/licensing record.
+    review_fields = {"sourceStage", "reviewedSha256", "visualQualityApproved", "historicalFitVerified",
+                     "sourceVisualContentReview", "registrationApproved", "registrationStatus"}
+    def held(proof, *, historical_visual_hold=False):
+        for k in ("status", "registration", "registrationStatus", "reviewStatus", "holdReason"):
+            value = str(proof.get(k, "")).upper()
+            # A source-only visual wait can be resolved by the exact independent
+            # main review envelope. Other holds, rejections and missing parts stay out.
+            if historical_visual_hold and k == "registrationStatus" and value == "HOLD_VISUAL_FIT_QA":
+                continue
+            if re.search(r"HOLD|BLOCKED|REJECTED|SANCTION|UNSAFE|PENDING", value):
+                return True
+        return proof.get("requiredSubjectDetailsMissing") is True
+
+    fetch = collect_pair if collect_pair is not None else collect
+    attempted = 0
+    for entry in tracked:
+        match = re.fullmatch(r"100644 blob ([a-f0-9]{40})\t" + re.escape(hold)
+                             + r"((?:Terrain/field_[a-z0-9_]+|Naval/sea_[a-z0-9_]+_(?:near|mid|far)))\.glb\.license\.json", entry)
+        if not match or match[2] not in slots or attempted >= 3:
+            continue
+        proof_blob, key = match.groups()
+        kind, stem = key.split("/")
+        fn = stem + ".glb"
+        if registry.get(key, {}).get("assetId") or not NAME.fullmatch(fn):
+            continue
+        existing = [os.path.join(REPO, root, folder, fn) for folder in (kind.lower(), kind, "inbox/" + kind)]
+        if any(os.path.lexists(path + suffix) for path in existing for suffix in ("", ".license.json")):
+            continue
+        try:
+            trusted = hold + key + ".glb.license.json"
+            filename = os.path.join(REPO, trusted)
+            if os.path.realpath(filename) != os.path.abspath(filename) or not os.path.isfile(filename):
+                continue
+            with open(filename, "rb") as handle:
+                approved = handle.read(MAX_PROOF + 1)
+            if len(approved) > MAX_PROOF or blob_sha(approved) != proof_blob:
+                continue
+            proof = json_object(approved)
+            request = proof.get("sourceStage")
+            if not isinstance(request, dict) or set(request) != {"branch", "commit", "path", "licenseSha256"}:
+                continue
+            if proof.get("license") != "CC0-1.0" or held(proof):
+                continue
+            digest = proof.get("reviewedSha256")
+            if (not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest) or digest in seen or digest in hashes
+                    or proof.get("visualQualityApproved") is not True or proof.get("historicalFitVerified") is not True
+                    or proof.get("targetAssetKey", key) != key):
+                continue
+            request, src_kind, src_stem = intake_request(json.dumps(dict(request, sha256=digest)))
+            source = request["path"]
+            if ((src_kind, src_stem) != (kind, stem) or not request["branch"].startswith("mare/mybox-stage/")
+                    or source not in (hold + key + ".glb", root + "inbox/" + key + ".glb")
+                    or any(p in paths for p in (source, source + ".license.json", trusted, root + kind.lower() + "/" + fn))):
+                continue
+            # Bind the existing visual-review envelope to the exact source revision,
+            # raw proof hash and a single valid runtime slot. No branch self-approval.
+            review = proof.get("sourceVisualContentReview", {})
+            frames = review.get("frameSha256")
+            if (review.get("method") != "VIBE_AGENT_VISUAL_REVIEW" or review.get("reviewer") != "vibe"
+                    or not str(review.get("provider", "")).startswith("local:")
+                    or review.get("reviewScope") != "SOURCE_REGISTRATION_ONLY"
+                    or review.get("sourceRevision") != request["commit"]
+                    or review.get("sourceProofSha256") != request["licenseSha256"]
+                    or review.get("targetAssetKey") != key or review.get("sourceSha256") != digest
+                    or review.get("uncertain") is not False or review.get("nativeRuntimeVerified") is not False
+                    or any(review.get(k) is not True for k in ("subjectMatch", "contentSafe", "silhouetteClear", "visualQuality",
+                                                                "historicalFit", "registrationApproved"))
+                    or not isinstance(frames, list) or len(frames) != 3
+                    or any(not isinstance(h, str) or not re.fullmatch(r"[a-f0-9]{64}", h) for h in frames)
+                    or len(set(frames)) != 3 or not re.fullmatch(r"[a-f0-9]{64}", review.get("responseSha256", ""))):
+                continue
+            attempted += 1
+            data, raw = fetch(request, key, check_node_hierarchy=True)
+            json_end = 20 + struct.unpack_from("<I", data, 12)[0]
+            if json_end + 8 >= len(data):
+                raise ValueError("MYBOX_STAGE_EMPTY_GLB")
+            bin_size, bin_tag = struct.unpack_from("<II", data, json_end)
+            if (bin_tag != 0x004e4942 or bin_size % 4 or json_end + 8 + bin_size != len(data)
+                    or not json_object(data[20:json_end]).get("meshes")):
+                raise ValueError("MYBOX_STAGE_EMPTY_GLB")
+            if blob_sha(data) in known:
+                log("MYBOX_STAGE_EXISTING_SOURCE_REUSED", key)
+                continue
+            candidate = json_object(raw)
+            if (held(candidate, historical_visual_hold=True) or "sourceStage" in candidate or not all(proof.get(k) == v for k, v in candidate.items() if k not in review_fields)
+                    or {k for k in proof if k not in review_fields} != {k for k in candidate if k not in review_fields}):
+                log("MYBOX_STAGE_PROVENANCE_PENDING", key)
+                continue
+            verified, reason = check_model_proof(kind, fn, data, approved)
+            if not verified or reason:
+                log("MYBOX_STAGE_TRUSTED_REVIEW_PENDING", key, reason or "MODEL_PROOF_INVALID")
+                continue
+            remote = ROOT_FOLDER + "/" + key + ".glb"
+            staging.upload(remote + ".license.json", approved)
+            staging.upload(remote, data)
+            seen.add(digest)
+            log("MYBOX_STAGE_EXACT_SOURCE_READY", key)
+        except urllib.error.HTTPError as err:
+            log("MYBOX_STAGE_SOURCE_PENDING", key, err.code)
+            if err.code in (403, 429):
+                break
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError):
+            log("MYBOX_STAGE_SOURCE_PENDING", key)
+    return staging
+
+
+
 def export_produced_models(src, entries, registry):
     root = "roblox-games/mare-essentia/assets/"
     # 입고 알림은 기존 본판 원본을 선택할 뿐 출처나 승인 근거가 아니다.
@@ -873,23 +1017,35 @@ def main():
     dry = "--dry-run" in sys.argv
     local = next((sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == "--local"), None)
     mybox = bool(os.environ.get("MARE_MYBOX_BACKGROUND_MODELS")) and not local
-    src = Local(local) if local else MyboxMainHandoff() if mybox else Dropbox()
-    state = json.load(open(STATE, encoding="utf-8")) if os.path.exists(STATE) else {"_안내": "드롭박스 자동 인입 기록. 같은 content_hash 는 다시 받지 않는다.", "files": {}}
+    with open(os.path.join(GAME, "assets-registered.json"), encoding="utf-8") as handle:
+        registry = json.load(handle)["assets"]
     known = repo_hashes()
+    approved_stage = None
+    if not local and not dry:
+        if not mybox:
+            try:
+                stage = reviewed_stage_handoff(registry, known)
+                if stage.files:
+                    approved_stage = stage
+            except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as err:
+                log("MYBOX_STAGE_DEFERRED", type(err).__name__)
+    # Use the same importer and acceptance ledger, not a new queue. A stage-only
+    # run never mixes or writes Dropbox files; ordinary pulls keep their behavior.
+    src = Local(local) if local else approved_stage or (MyboxMainHandoff() if mybox else Dropbox())
+    state = json.load(open(STATE, encoding="utf-8")) if os.path.exists(STATE) else {"_안내": "드롭박스 자동 인입 기록. 같은 content_hash 는 다시 받지 않는다.", "files": {}}
     approved_doc = json.load(open(APPROVED, encoding="utf-8"))
     accepted, rejected = [], []
     entries = src.list()
     mirrored = set()
     card_fields = knowledge_card_fields()
     zoology = knowledge_zoology_ids(card_fields)
-    with open(os.path.join(GAME, "assets-registered.json"), encoding="utf-8") as handle:
-        registry = json.load(handle)["assets"]
     if not local and not dry:
-        try:
-            mirrored = export_produced_models(src, entries, registry)
-        except (OSError, RuntimeError, subprocess.SubprocessError) as err:
-            log("DROPBOX_EXPORT_DEFERRED", type(err).__name__)
-        entries = src.list()
+        if approved_stage is None:
+            try:
+                mirrored = export_produced_models(src, entries, registry)
+            except (OSError, RuntimeError, subprocess.SubprocessError) as err:
+                log("DROPBOX_EXPORT_DEFERRED", type(err).__name__)
+            entries = src.list()
     by_path = {e["path_display"].lower(): e for e in entries}
     def inputs():
         for e in entries:
@@ -943,7 +1099,9 @@ def main():
     for context, (result, why, digest, data_blob) in ordered_preflight(inputs(), workers):
         e, path, kind, fn, stem, model, zoo_key, proof_entries, proof_hash, prev = context
         rec = {"content_hash": e.get("content_hash"), "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "kind": kind}
-        if mybox:
+        if approved_stage is not None:
+            rec["intakeTransport"] = "MYBOX_APPROVED_PUBLIC_STAGE"
+        elif mybox:
             rec["intakeTransport"] = "MYBOX_VERIFIED_MAIN_SOURCE"
         raw_proof, proof_path, existing_inbox = None, None, False
         if model:
