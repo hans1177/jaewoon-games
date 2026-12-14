@@ -1,0 +1,88 @@
+{
+  "author": "Mare Essentia project original",
+  "source": "owner-directed-original-field-scenery",
+  "license": "PROJECT_ORIGINAL_ART",
+  "derived": true,
+  "projectOriginal": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/field_brittany_stones.glb",
+      "gitBlobSha1": "9e552a1187a8a913d3ffb94222ffce03fe83e602",
+      "sha256": "3f4fde7393de870f5e1cee8e6d3f38e49f08b7679d7801776a26b4df59da6370",
+      "license": "PROJECT_ORIGINAL_ART",
+      "author": "Mare Essentia project original",
+      "originalUrl": "owner-directed-original-field-scenery",
+      "assetId": "70764500856572"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/field_stockholm_woods.glb",
+      "gitBlobSha1": "3de18a9610743da47588b48263f6165a90e3d12e",
+      "sha256": "37b24e3298b622b4d8d46d3e095823dbfb18ea15e6cbf378f11960c8fa77772b",
+      "license": "PROJECT_ORIGINAL_ART",
+      "author": "Mare Essentia project original",
+      "originalUrl": "owner-directed-original-field-scenery",
+      "assetId": "140008174830480"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/copenhagen_landmark_full.glb",
+      "gitBlobSha1": "872a7b9506ecfec32ab39f7cb8d1f90f7eb6b993",
+      "sha256": "173fb7e32c62aa2dca92d8e157ad1cd35a443820856d4c5e21f819f671903049",
+      "license": "CC0-1.0",
+      "author": "Quaternius; Tim Steer / The Base Mesh; glTF conversion M3-org",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "assetId": "75111780787547"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/animals/sheep.fbx",
+      "gitBlobSha1": "4bad322e2884153f4d5b331b1b6d232885ff706b",
+      "sourceGitLfsPointer": true,
+      "sha256": "4a3fc559cc9f37e3e3f216af1dab30cb411ec9b268eb98676f1d5c18a430d33e",
+      "license": "CC0-1.0",
+      "author": "Quaternius",
+      "originalUrl": "https://quaternius.com/packs/farmanimal.html",
+      "assetId": "73921282007891",
+      "exactOriginalMirror": "https://github.com/MichaelJBaumli/VR-Ag-Demo/blob/8c8ed64b7f6c8d8a4b0768d44490a120cbe5e6f6/VR-Ag-Demo-Godot/assets/Farm%20Animals%20Animated%20by%20Quaternius/FBX/Sheep.fbx",
+      "exactOriginalMirrorGitBlobSha1": "4ee5ad12550dda6896a86e9d67ea637ac9897791"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/field_amsterdam_herring_quay.glb",
+      "gitBlobSha1": "06e1da35f5bc2c8f4f594fc17e73b0477ee7ace6",
+      "sha256": "bec125a7ab2c0f5dc923307c25bcf1b4db7bfa58438056c9c6a1ddc19280460d",
+      "license": "PROJECT_ORIGINAL_ART",
+      "author": "Mare Essentia project original; Kenney quay geometry CC0",
+      "originalUrl": "https://kenney.nl/assets/retro-fantasy-kit",
+      "assetId": "105337227668960"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_bld_warehouse.glb",
+      "gitBlobSha1": "2a7717f59fcc6bd77020c48e6ad756e0632656d2",
+      "sha256": "7355ba542416a74bfcc30175c8e98524a153194842366739764c23d2e85c1ba6",
+      "license": "CC0-1.0",
+      "author": "Quaternius; Kenney",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "assetId": "119427955089967"
+    }
+  ],
+  "modification": "Preserves meadow, seven standing stones, oak trees, hedges, granite and three static sheep. Re-clusters existing distant observatory meshes from 748 to 288 triangles; retains tower and twin dome components, but silhouette and UV fidelity require visual review. Adds three existing coastal cottage mesh pairs, recolored ochre/yellow/rust with steep red clay roof proportions; two connected existing stone quay mesh instances with original embedded textures; one 285-triangle stone and timber warehouse bay derived from the registered warehouse source. All five placement groups sampled at nine terrain positions, lowered to minimum sample; steep terrain may obscure foundations. Quay is a distant scenic prop, not a verified navigable waterfront. No full historical street, water connection, farm walls or gameplay changes claimed.",
+  "sourceBrief": "docs/battle_backdrops/field/copenhagen.md",
+  "targetAssetKey": "Terrain/field_auto_myth_copenhagen_mid",
+  "sourceRevision": "f992cd49a669bcea985ce79fad573cc151c70def",
+  "sourceSha256": "33d5482936f4d5fabc493e8e356b61188433bf258f0f8dd14759e48eae9d5ed7",
+  "sha256": "33d5482936f4d5fabc493e8e356b61188433bf258f0f8dd14759e48eae9d5ed7",
+  "sourceGitBlobSha1": "bd4f1a2fbb9f44cac85963a9e8db05715fcb329d",
+  "bytes": 516836,
+  "triangles": 2461,
+  "instancedTriangles": 2461,
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "myboxIntakeVerified": false,
+  "validation": "Exact previous derivative and two registered source SHA-256 verified; reachable node uniqueness and 2461 instanced triangles checked. Terrain samples cover five placement groups (45 points). Actual visual silhouette, foundation concealment, quay-water continuity, UV appearance, intake, and native runtime unverified.",
+  "date": "2026-12-14",
+  "parentDerivative": {
+    "branch": "mare/mybox-stage/copenhagen-harbor-legend-flock",
+    "path": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_myth_copenhagen_mid.glb",
+    "sha256": "62b540b257e9951a8be90342a15c45efb7c8d10fa3289e2d2fe8d0f35b9f4edb",
+    "gitBlobSha1": "23144f29301293e6ee0bf687e398d5314b1ad7dc"
+  }
+}
