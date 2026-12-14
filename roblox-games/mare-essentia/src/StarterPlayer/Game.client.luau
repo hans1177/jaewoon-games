@@ -3361,9 +3361,9 @@ do
 			strip.Size = UDim2.new(1, -8, 0, 48)
 			strip.BackgroundTransparency = 1
 			strip.Parent = body
-			local objectives = mkButton(strip, "진행 의뢰", COLORS.green, UDim2.new(0.5, -4, 1, 0), function()
-				close()
-				openTab("quest", nil, nil, "active")
+			local objectives = mkButton(strip, "열린 이야기", COLORS.green, UDim2.new(0.5, -4, 1, 0), function()
+				if H.openStoryJournal and H.openStoryJournal() then close()
+				else close(); openTab("quest", nil, nil, "active") end
 			end, true)
 			objectives.Position = UDim2.fromScale(0, 0)
 			local story = mkButton(strip, "내 이야기", COLORS.brown, UDim2.new(0.5, -4, 1, 0), function()
@@ -3676,7 +3676,8 @@ do
 	end
 	jBtn.Activated:Connect(function()
 		Sfx.play("sfx_click")
-		H.openJournal()
+		-- The HUD and the guide enter the same playable story journal. Keep the summary for onboarding.
+		if not H.openStoryJournal or not H.openStoryJournal() then H.openJournal() end
 	end)
 
 	-- [이야기책] 끝낸 의뢰의 사연·내 선택·결말을 장별로 묶어 한 편의 소설처럼 보여 준다.
@@ -4251,6 +4252,10 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 	H.companionStoryCue=nil
 	win.mount(layer, {
 		initialJournalFocus=journalFocus,
+		onJournalSummary=function()
+			close()
+			H.openJournal()
+		end,
 		journalActivity=function(id)
 			return H.journalActivityFor(id)
 		end,
@@ -29694,6 +29699,10 @@ function H.guideActionLabel(step)
 	return "목표로 이동"
 end
 
+function H.openStoryJournal(questId)
+	return H.openCardAcquisition(nil, nil, "quests", nil, nil, nil, true, nil, nil, nil, nil, { questId = questId }) == true
+end
+
 -- [방문 단일화] 조언 바로가기도 주점과 같은 시설 책을 연다.
 function H.openGuideDestination(tab, step)
 	H.hideBubble()
@@ -29705,7 +29714,7 @@ function H.openGuideDestination(tab, step)
 	end
 	-- 저널은 독립 전체 화면이다. 아래 항구 HUD나 시설 메뉴의 표시 상태를 바꾸지 않는다.
 	if step and step.storyJournal then
-		H.openCardAcquisition(nil, nil, "quests", nil, nil, nil, true, nil, nil, nil, nil, { questId = step.quest and step.quest.id })
+		if not H.openStoryJournal(step.quest and step.quest.id) then H.openJournal() end
 		return
 	end
 	menuToggle.Visible = false
