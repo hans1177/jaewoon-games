@@ -30,6 +30,18 @@ SOURCE_PATH = re.compile(
     r"|(?:inbox(?:-hold)?/Naval|naval)/(sea_[a-z0-9_]{1,80}_(?:near|mid|far)))\.glb"
 )
 
+# The automatic public stage additionally supports Animals. Keep SOURCE_PATH
+# and the default parser restricted for manual intake and the Linux registrar.
+ANIMAL_STAGE_PATH = re.compile(rf"{ASSETS}/inbox(?:-hold)?/Animals/([a-z0-9][a-z0-9_]{{0,79}})\.glb")
+
+
+def source_model(path, *, allow_animals=False):
+    match = SOURCE_PATH.fullmatch(path)
+    if match:
+        return ("Terrain", match[1]) if match[1] else ("Naval", match[2])
+    match = ANIMAL_STAGE_PATH.fullmatch(path) if allow_animals else None
+    return ("Animals", match[1]) if match else None
+
 
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
@@ -235,7 +247,7 @@ def archive_hold_batch(root, raw, read=None, reserve=lambda _size: None):
     return receipts, held, len(items) - len(receipts) - len(held), reused
 
 
-def intake_request(raw):
+def intake_request(raw, *, allow_animals=False):
     if not raw or len(raw) > 2048:
         raise ValueError("MYBOX_INTAKE_INPUT_SIZE")
     request = json_object(raw)
@@ -247,11 +259,11 @@ def intake_request(raw):
             or not re.fullmatch(HEX64, request["sha256"])
             or not re.fullmatch(HEX64, request["licenseSha256"])):
         raise ValueError("MYBOX_INTAKE_SOURCE_PIN")
-    match = SOURCE_PATH.fullmatch(request["path"])
-    if not match:
+    animal_stage = allow_animals and request["branch"].startswith("mare/mybox-stage/")
+    identity = source_model(request["path"], allow_animals=animal_stage)
+    if not identity:
         raise ValueError("MYBOX_INTAKE_SOURCE_PATH")
-    kind = "Terrain" if match[1] else "Naval"
-    return request, kind, match[1] or match[2]
+    return request, *identity
 
 
 class NoRedirects(HTTPRedirectHandler):
@@ -307,7 +319,47 @@ def validate_node_hierarchy(scene):
             cursor = parents[cursor]
 
 
-def collect(request, key, read=read_public, *, check_node_hierarchy=False):
+def check_animal_proof(request, key, proof, get_blocked):
+    if get_blocked is None:
+        raise ValueError("MYBOX_INTAKE_ANIMAL_POLICY_UNAVAILABLE")
+    # Reuse the established case-insensitive Windows path/reserved-name rule,
+    # even when the public pair lives in inbox/ rather than inbox-hold/.
+    stem = key.split("/", 1)[1]
+    hold_path = f"{HOLD_ROOT}{key}.glb"
+    try:
+        hold_item({"path": hold_path, "sha256": request["sha256"], "licenseSha256": request["licenseSha256"]})
+    except ValueError:
+        raise ValueError("MYBOX_INTAKE_ANIMAL_SOURCE_PATH_OR_HASH") from None
+    if not hold_does_not_match_block(
+        (request["path"], hold_path, ASSETS + f"/animals/{stem}.glb", key, stem,
+         request["sha256"], request["licenseSha256"], proof), get_blocked()
+    ):
+        raise ValueError("MYBOX_INTAKE_ANIMAL_MODERATION_EXCLUDED")
+    statuses = " ".join(str(proof.get(k, "")).upper() for k in
+                        ("status", "registration", "registrationStatus", "reviewStatus", "holdReason"))
+    if (proof.get("targetAssetKey") != key
+            or any(proof.get(k) is False for k in ("commercialUseAllowed", "redistributionAllowed",
+                                                    "publicationApproved", "publicReleaseApproved", "archiveApproved"))
+            or re.search(r"BLOCKED|SANCTION|UNSAFE|DO_NOT_RESUBMIT|REJECTED", statuses)):
+        raise ValueError("MYBOX_INTAKE_ANIMAL_PROVENANCE")
+    if proof["license"] == "CC0-1.0":
+        if not re.fullmatch(r"https://[^\s/]+/[^\s]+", proof["source"]):
+            raise ValueError("MYBOX_INTAKE_ANIMAL_PROVENANCE")
+        if proof.get("derived") is True or proof.get("modified") is True or proof.get("modification"):
+            sources = proof.get("originalFiles")
+            if (not isinstance(sources, list) or not 1 <= len(sources) <= 16 or any(
+                    not isinstance(row, dict)
+                    or row.get("license") != "CC0-1.0"
+                    or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", str(row.get("repository", "")))
+                    or not re.fullmatch(r"[0-9a-f]{40}", str(row.get("commit", "")))
+                    or not re.fullmatch(r"[0-9a-f]{40}", str(row.get("gitBlobSha1", "")))
+                    or not re.fullmatch(HEX64, str(row.get("sha256", "")))
+                    or not isinstance(row.get("path"), str) or not row["path"]
+                    for row in sources)):
+                raise ValueError("MYBOX_INTAKE_ANIMAL_DERIVATIVE_LINEAGE")
+
+
+def collect(request, key, read=read_public, *, check_node_hierarchy=False, animal_policy=None):
     # Ref lookup on this repository rejects detached or fork-only commit IDs.
     branch = request["branch"]
     ref = json_object(read(
@@ -332,6 +384,8 @@ def collect(request, key, read=read_public, *, check_node_hierarchy=False):
             or not recorded_hashes
             or any(digest != request["sha256"] for digest in recorded_hashes)):
         raise ValueError("MYBOX_INTAKE_SOURCE_PROVENANCE")
+    if key.startswith("Animals/"):
+        check_animal_proof(request, key, proof, animal_policy)
     model = read(url, GLB_LIMIT, "application/octet-stream")
     if sha256(model) != request["sha256"] or proof.get("bytes", len(model)) != len(model):
         raise ValueError("MYBOX_INTAKE_MODEL_HASH_OR_SIZE")
@@ -413,10 +467,10 @@ def save_no_replace(path, content):
         tmp.unlink(missing_ok=True)
 
 
-def archive(root, raw, read=read_public, reserve=lambda _size: None, *, check_node_hierarchy=False):
-    request, kind, stem = intake_request(raw)
+def archive(root, raw, read=read_public, reserve=lambda _size: None, *, check_node_hierarchy=False, animal_policy=None):
+    request, kind, stem = intake_request(raw, allow_animals=animal_policy is not None and check_node_hierarchy)
     key = f"{kind}/{stem}"
-    model, proof = collect(request, key, read, check_node_hierarchy=check_node_hierarchy)
+    model, proof = collect(request, key, read, check_node_hierarchy=check_node_hierarchy, animal_policy=animal_policy)
     verified_path(root, want_directory=True)
     folder = root / kind.lower()
     folder.mkdir(exist_ok=True)
@@ -488,7 +542,7 @@ def git_blob_id(data):
     return hashlib.sha1(f"blob {len(data)}\0".encode("ascii") + data).hexdigest()
 
 
-def stage_pair(root, branch, commit, read, reserve):
+def stage_pair(root, branch, commit, read, reserve, *, animal_policy=None):
     # Only GitHub's immutable file list is interpreted. Never run a staged
     # script or follow raw_url, blob_url, URLs in sidecars or submodule links.
     meta = json_object(read(f"{GITHUB_API}/commits/{commit}?per_page=4&page=1",
@@ -504,7 +558,7 @@ def stage_pair(root, branch, commit, read, reserve):
                 or not re.fullmatch(r"[a-f0-9]{40}", str(row.get("sha", "")))):
             raise ValueError("MYBOX_INTAKE_AUTO_STAGED_PAIR_REQUIRED")
         entries[row["filename"]] = row["sha"]
-    paths = [path for path in entries if SOURCE_PATH.fullmatch(path)]
+    paths = [path for path in entries if source_model(path, allow_animals=animal_policy is not None)]
     if len(paths) != 1 or paths[0] + ".license.json" not in entries:
         raise ValueError("MYBOX_INTAKE_AUTO_STAGED_PAIR_REQUIRED")
     path = paths[0]
@@ -532,12 +586,13 @@ def stage_pair(root, branch, commit, read, reserve):
     # rules, GLB validation, free-space guard, byte readback and receipt writer.
     # Automatic intake declines malformed GLBs before creating any archive
     # files. The explicit manual lane can still preserve the exact raw bytes.
-    return archive(root, raw, read=read_pinned, reserve=reserve, check_node_hierarchy=True)
+    return archive(root, raw, read=read_pinned, reserve=reserve, check_node_hierarchy=True,
+                   animal_policy=animal_policy)
 
 
 def completed_here(root, marker, commit):
     if (not isinstance(marker, list) or len(marker) != 3 or marker[0] != commit
-            or marker[1] not in ("terrain", "naval") or not isinstance(marker[2], str)
+            or marker[1] not in ("terrain", "naval", "animals") or not isinstance(marker[2], str)
             or not INTAKE_RECEIPT.fullmatch(marker[2])):
         return False
     folder, filename = root / marker[1], marker[2]
@@ -548,10 +603,10 @@ def completed_here(root, marker, commit):
             return False
         raw = receipt_path.read_bytes()
         rec = json_object(raw)
-        match = SOURCE_PATH.fullmatch(str(rec.get("sourcePath", "")))
-        if not match:
+        identity = source_model(str(rec.get("sourcePath", "")), allow_animals=marker[1] == "animals")
+        if not identity:
             return False
-        kind, stem = ("Terrain", match[1]) if match[1] else ("Naval", match[2])
+        kind, stem = identity
         model_hash, license_hash = rec.get("sha256"), rec.get("licenseSha256")
         if (kind.lower() != marker[1] or rec.get("schema") != 1
                 or rec.get("key") != f"{kind}/{stem}" or rec.get("repository") != REPOSITORY
@@ -750,7 +805,24 @@ def legacy_hold_sweep(root, commit, read=read_public, reserve=lambda _size: None
 
 
 
-def auto_sweep(root, read=read_public, reserve=lambda _size: None):
+def auto_sweep(root, read=read_public, reserve=lambda _size: None, *, policy_commit=None):
+    # The workflow took this SHA from the trusted main checkout, not the stage.
+    # Load lazily once per sweep so legacy routes do not incur a new request.
+    blocked = None
+
+    def animal_policy():
+        nonlocal blocked
+        if blocked is None:
+            if not isinstance(policy_commit, str) or not re.fullmatch(r"[a-f0-9]{40}", policy_commit):
+                raise ValueError("MYBOX_INTAKE_ANIMAL_POLICY_UNAVAILABLE")
+            policy_url = f"https://raw.githubusercontent.com/{REPOSITORY}/{policy_commit}/company-learning/platform-release-roadmap.json"
+            policy = read(policy_url, 4 * 1024**2, "application/octet-stream")
+            try:
+                blocked = hold_safety(policy)
+            except (AttributeError, TypeError, ValueError, RecursionError):
+                raise ValueError("MYBOX_INTAKE_ANIMAL_POLICY_UNAVAILABLE") from None
+        return blocked
+
     verified_path(root, want_directory=True)
     state_path = root / ".mybox-intake-auto-v1.json"
     info = verified_path(state_path, allow_missing=True)
@@ -787,7 +859,7 @@ def auto_sweep(root, read=read_public, reserve=lambda _size: None):
         done.pop(branch, None)
         attempted += 1
         try:
-            receipt, filename = stage_pair(root, branch, commit, read, reserve)
+            receipt, filename = stage_pair(root, branch, commit, read, reserve, animal_policy=animal_policy)
         except HTTPError as error:
             held.append((branch, f"MYBOX_INTAKE_SOURCE_HTTP_{error.code}"))
             if error.code in (403, 429):
@@ -861,7 +933,9 @@ def main():
             report(*archive(root, raw, reserve=reserve))
         return
     normal_started = time.monotonic()
-    results, held, checked, skipped, rejected, skipped_declined = auto_sweep(root, reserve=reserve)
+    results, held, checked, skipped, rejected, skipped_declined = auto_sweep(
+        root, reserve=reserve, policy_commit=os.environ.get("GITHUB_SHA")
+    )
     for receipt, name in results:
         report(receipt, name)
     for branch, reason in held:
