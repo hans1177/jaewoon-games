@@ -14,19 +14,27 @@
       "gitBlobSha1": "a2c381021e66ffc15a44d6c1573848c54030d9fc",
       "sha256": "6550a5807bc83edbadec0759155b3d9242b6ce6b980213a3872b49db80dfd579",
       "license": "CC0-1.0"
+    },
+    {
+      "repository": "hans1177/jaewoon-games",
+      "commit": "d0713b977c93f170e750c6cee4253791f1cec52b",
+      "path": "roblox-games/mare-essentia/assets/inbox-hold/Animals/duck_v2.glb",
+      "gitBlobSha1": "bc37cec886b64caab4b8cb7f6cd55733a4a27658",
+      "sha256": "24274a586563c3dae7f5b28fcaf2e97223900f5ff240bd651006f0b272134a0a",
+      "license": "CC0-1.0"
     }
   ],
-  "modification": "Preserve original duck mesh, skin and embedded 512px texture. Rename actual two weighted hind-leg and two wing joints, keep unweighted generic donor joints inert. Reorient +Z to -Z, scale to 1.2-stud nominal body length, ground and center by source bind-pose bounds. Extract looping Idle and Walk from creator's original baked track; add draft Peck, Swim and Flap rotation clips on existing source joints. Original morphology remains stylized, no newly authored replacement geometry, no claimed full BIRD skeleton, no native or visual approval.",
-  "sourceSha256": "24274a586563c3dae7f5b28fcaf2e97223900f5ff240bd651006f0b272134a0a",
-  "sha256": "24274a586563c3dae7f5b28fcaf2e97223900f5ff240bd651006f0b272134a0a",
-  "sourceGitBlobSha1": "bc37cec886b64caab4b8cb7f6cd55733a4a27658",
-  "bytes": 117636,
-  "triangles": 508,
+  "modification": "Preserve original duck mesh, skin and embedded 512px texture. Rename actual two weighted hind-leg and two wing joints, keep unweighted generic donor joints inert. Reorient +Z to -Z, scale to 1.2-stud nominal body length, ground and center by source bind-pose bounds. Extract looping Idle and Walk from creator's original baked track; add draft Peck, Swim and Flap rotation clips on existing source joints. Original morphology remains stylized, no newly authored replacement geometry, no claimed full BIRD skeleton, no native or visual approval. Second revision: subdivided 68 existing leg triangles without replacing the source silhouette; added four articulated knee/foot joints with adjusted inverse bind matrices and normalized per-vertex weights, draft knee/foot rotation tracks in Walk and Swim. Source color texture retained and roughness set to 0.88; no new feather/PBR textures claimed.",
+  "sourceSha256": "f5a29b7aeaa7d7a8d9e76833fe3808a1a6f0c9b3c94c3b670d955640c656d114",
+  "sha256": "f5a29b7aeaa7d7a8d9e76833fe3808a1a6f0c9b3c94c3b670d955640c656d114",
+  "sourceGitBlobSha1": "d13c1cbec7ad84a3a0310a28e3bd57d323448eac",
+  "bytes": 165876,
+  "triangles": 712,
   "targetAssetKey": "Animals/duck_v2",
   "sourceBrief": "docs/discoveries/ANIMAL_RIG_MOTION.md",
   "registrationStatus": "HOLD_SOURCE_REVIEW",
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
-  "animationValidation": "Structure and weighted leg mapping checked; motions, correct pose axes, real foot planting, swimming and material realism unverified. Source has 16 joints, of which only two leg joints are weighted; missing standardized knee/foot chain and 1024px PBR maps.",
+  "animationValidation": "Numerical buffer ranges, index bounds, weight normalization, six weighted leg groups and skin matrix count checked. Native deformation, foot planting, wing motion and swim not yet verified. 20 skin joints total, partial BIRD standard; source 512px texture and stylized silhouette remain.",
   "date": "2026-12-14"
 }
