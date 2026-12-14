@@ -98,6 +98,109 @@ local function normalizedName(name)
 	return name:lower():gsub("[^a-z0-9]", "")
 end
 
+-- 기존 실물 원본의 단일 메시를 공식 Accessory/Handle/Attachment 구조로 변환한다.
+-- 원본 부착점이나 이미 맞춘 실제 R15 좌표만 사용하고 새 케이지·메시를 합성하지 않는다.
+-- 의상/신발은 실제 WrapLayer가 있을 때만 레이어드 변환한다.
+function Official.convertWearable(source, assetName, fittedPart, wearer)
+	if not source or not source:IsA("Model") or source:FindFirstChildWhichIsA("Accessory", true) then return nil end
+	local name = assetName:lower()
+	local types = Enum.AccessoryType
+	local category, attachmentName, layered
+	if name:match("^hair_beard") or name == "hair_mustache" or name == "hair_goatee" then
+		category, attachmentName = types.Face, "FaceFrontAttachment"
+	elseif name:match("^hair_") then
+		category, attachmentName = types.Hair, "HairAttachment"
+	elseif name == "acc_guild_badge" then
+		category, attachmentName = types.Front, "BodyFrontAttachment"
+	elseif name == "outfit_belt" then
+		category, attachmentName = types.Waist, "WaistFrontAttachment"
+	elseif name:match("^acc_") or name == "cc0_crown" or name == "cc0_crown_ornate" or name:match("^captain_.+_hat$") then
+		category, attachmentName = types.Hat, "HatAttachment"
+	elseif name:match("^captain_.+_accessory$") then
+		if not fittedPart then return nil end
+		if fittedPart.Name == "UpperTorso" then
+			category, attachmentName = types.Front, "BodyFrontAttachment"
+		elseif fittedPart.Name == "LowerTorso" then
+			category, attachmentName = types.Waist, "WaistFrontAttachment"
+		else return nil end
+	elseif name:match("^captain_.+_shoe_left$") then
+		category, attachmentName, layered = types.LeftShoe, "LeftFootAttachment", true
+	elseif name:match("^captain_.+_shoe_right$") then
+		category, attachmentName, layered = types.RightShoe, "RightFootAttachment", true
+	elseif name:match("^outfit_captain_") or name:match("^outfit_.+_vest") or name == "outfit_vest" or name == "outfit_coat" then
+		category, attachmentName, layered = types.Jacket, "BodyFrontAttachment", true
+	else return nil end
+	local mesh
+	for _, part in source:GetDescendants() do
+		if part:IsA("BasePart") and part.Transparency < 0.95 then
+			if mesh or not part:IsA("MeshPart") or part.MeshId == "" then return nil end
+			mesh = part
+		end
+	end
+	if not mesh then return nil end
+	local layer = mesh:FindFirstChildOfClass("WrapLayer")
+	if layered then
+		if fittedPart or not wrappedMesh(mesh) then return nil end
+	elseif layer or mesh:FindFirstChildWhichIsA("Bone", true) then
+		-- 스킨 변형을 고정형으로 바꾸거나 케이지를 제거하지 않는다.
+		return nil
+	end
+	local frame
+	local bodyPoint
+	if fittedPart then
+		if not wearer or fittedPart.Parent ~= wearer then return nil end
+		bodyPoint = fittedPart:FindFirstChild(attachmentName)
+		if not bodyPoint or not bodyPoint:IsA("Attachment") then return nil end
+		frame = mesh.CFrame:ToObjectSpace(bodyPoint.WorldCFrame)
+	else
+		local point = mesh:FindFirstChild(attachmentName)
+		if not point or not point:IsA("Attachment") then return nil end
+		frame = point.CFrame
+	end
+	local accessory = Instance.new("Accessory")
+	local ok, result = pcall(function()
+		accessory.Name = source.Name
+		accessory.AccessoryType = category
+		for key, value in source:GetAttributes() do accessory:SetAttribute(key, value) end
+		local handle = mesh:Clone()
+		handle.Name = "Handle"
+		handle.Parent = accessory
+		for _, item in handle:GetDescendants() do
+			if item:IsA("LuaSourceContainer") or item:IsA("JointInstance") or item:IsA("Constraint")
+				or (item:IsA("Attachment") and not item:IsA("Bone")) then item:Destroy() end
+		end
+		local point = Instance.new("Attachment")
+		point.Name, point.CFrame, point.Parent = attachmentName, frame, handle
+		handle.Anchored, handle.CanCollide, handle.CanTouch, handle.CanQuery = false, false, false, false
+		handle.Massless = true
+		accessory:SetAttribute("MareWearableConversion", if layered then "AUTHORED_LAYERED" elseif fittedPart then "FITTED_RIGID" else "AUTHORED_RIGID")
+		if fittedPart then
+			local humanoid = wearer:FindFirstChildOfClass("Humanoid")
+			if not humanoid then return false end
+			humanoid:AddAccessory(accessory)
+			if accessory.Parent ~= wearer then return false end
+			local weld = handle:FindFirstChild("AccessoryWeld")
+			if weld and (not weld:IsA("Weld") or weld.Part0 ~= handle or weld.Part1 ~= fittedPart) then
+				weld:Destroy()
+				weld = nil
+			end
+			if not weld then
+				-- 기존 주민의 공식 부착점 용접 방식과 동일하다.
+				handle.CFrame = bodyPoint.WorldCFrame * point.CFrame:Inverse()
+				weld = Instance.new("Weld")
+				weld.Name = "AccessoryWeld"
+				weld.Part0, weld.Part1, weld.C0, weld.C1 = handle, fittedPart, point.CFrame, bodyPoint.CFrame
+				weld.Parent = handle
+			end
+			-- AddAccessory의 자동 스케일로 이미 맞춘 원본 크기가 달라지면 기존 모델을 보존한다.
+			if (handle.Size - mesh.Size).Magnitude > 0.005 then return false end
+		end
+		return true
+	end)
+	if not ok or not result then accessory:Destroy(); return nil end
+	return accessory
+end
+
 -- Studio Importer folds authored cages into WrapLayer and may convert _Att geometry into Attachment.
 -- Clone the exact imported mesh and existing cage maps rather than inventing cages or changing the library model.
 local function importedWrapAccessory(part, category, bodyPart, attachName, pointAliases, root, create)

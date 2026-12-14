@@ -41,6 +41,7 @@ local D = {
 	Narrative = require(Shared:WaitForChild("Narrative")),
 	Gear = require(Shared:WaitForChild("Gear")),
 	MareWardrobe = require(Shared:WaitForChild("MareWardrobe")),
+	OfficialAdvancedRig = require(Shared:WaitForChild("OfficialAdvancedRig")),
 	Bounties = require(Shared:WaitForChild("Bounties")),
 	Fields = require(Shared:WaitForChild("Fields")),
 	Collection = require(Shared:WaitForChild("Collection")),
@@ -348,6 +349,12 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 		end
 	end
 	copy.Parent = character
+	-- 이미 맞춘 단일 고정형 원본은 주민과 같은 공식 Accessory 구조로 전환한다.
+	if bodyName then
+		local wearableKey = key:gsub("^captain_source_", "")
+		local converted = D.OfficialAdvancedRig.convertWearable(copy, wearableKey, anchor, character)
+		if converted then copy:Destroy(); return converted end
+	end
 	return copy
 end
 

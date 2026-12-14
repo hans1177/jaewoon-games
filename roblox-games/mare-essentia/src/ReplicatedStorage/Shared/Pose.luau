@@ -3501,6 +3501,16 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				skin:SetAttribute("ResidentRegionalHeadwear", true)
 			end
 			skin.Parent = model
+			-- 기존 실측 위치에서 단일 고정형 헤어·모자·장신구를 공식 부착점 구조로 변환한다.
+			-- 여러 메시/스킨/케이지 미완성 의상은 기존 표시를 보존한다.
+			if not jobProp and not foot then
+				local converted = OfficialAdvancedRig.convertWearable(skin, assetName, target, model)
+				if converted then
+					converted:SetAttribute("NpcNativeWearMode", "rigid")
+					skin:Destroy()
+					skin = converted
+				end
+			end
 			-- 등록 전신복과 지역 복식의 실제 스킨 뼈대만 연결한다. 무관절 재단복은 기존 용접을 유지한다.
 			if citizenResident and (modular or (boneName == "UpperTorso" and string.sub(assetName, 1, 7) == "outfit_")) and skin:FindFirstChildWhichIsA("Bone", true) then
 				local bindings, bound = {}, {}
