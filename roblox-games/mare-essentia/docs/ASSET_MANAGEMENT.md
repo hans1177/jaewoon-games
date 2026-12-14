@@ -50,6 +50,20 @@
   | 그 밖의 새 이름 | 등록·`AssetIds` 까지. 화면에 쓰는 자리는 코드에서 연결 필요 |
 
 
+#### 등록 후 Dropbox 공간 정리: 삭제 후보 검토표만
+
+`_done`으로 이동한 **파일 자체만** 기존 [로컬 검토 도구](../../../tools/devloop/dropbox_cleanup_review.py)의 후보가 된다. 작업 중인 inbox, `_rejected`, 폴더, 증빙 sidecar, 공유 링크나 공유 폴더가 있거나 확인되지 않은 항목은 정리하지 않는다. 등록 API 응답이 기록된 번호·사용권·정확한 원본 SHA, `AssetIds`와 실제 파일을 쓰는 게임 소스 참조, N드라이브에 재읽기로 검증된 같은 바이트가 **모두** 필요하다. 원본이 변환되어 등록 SHA가 다르거나 동적 연결만 확인된 항목도 이 버전은 보류한다.
+
+기존 N드라이브 게임 루트 아래 **오너만 읽는** `cleanup-review-private/`를 만들고 `dropbox-cleanup-evidence.json`을 준비한다. GitHub, 공개 로그, Dropbox 업로드 폴더에는 이 파일이나 결과를 올리지 않는다.
+
+- 루트 JSON: `schema: "mare-dropbox-cleanup-review/v1"`, 판단에 사용한 로컬 최신 `origin/main`의 `sourceRevision`, 같은 회차 UTC `capturedAt`, `files`(최대 32개).
+- 각 파일: Dropbox 인입 당시와 현재 `_done`의 메타데이터 `intake`·`current` (각 `.tag`, `id`, `rev`, `content_hash`, `size`, `path_display`, `path_lower`, 현재 `server_modified` 가능). 같은 ID·판본·바이트여야 한다. 현재 링크·상위 폴더를 실제 확인한 `sharing` (`fileId`, `observedAt`, `state: "PRIVATE_NO_SHARED_LINKS"`) 및 현재 진행 큐까지 실제 확인한 `queue` (`sourceRevision`, `assetKey`, `observedAt`, `state: "CLEAR"`)도 같은 회차에 담는다.
+- 등록 원본 `sourceSha256`, 기존 N 개인 보관 증빙 `archiveLicenseSha256`, 정본 게임 디렉터리 기준 실제 Luau 참조 경로 `gameConsumer`를 담는다. 번호 발급 장부에 정확한 원본 SHA가 없거나, 구버전 인입 기록에서 Dropbox 판본을 가려낼 수 없으면 추정해서 채우지 않는다.
+
+신뢰된 게임 저장소에서 `python tools/devloop/dropbox_cleanup_review.py --mybox-root "<기존 N드라이브 마레 루트>"`를 실행한다. `--dry-run`은 파일도 생성하지 않고 건수만 표시한다. 검토표 `_mare-dropbox-cleanup-review.json`은 같은 비공개 폴더에만 기록하며, 보고서가 있어도 삭제 승인이나 Dropbox/Roblox 통신을 하지 않는다. 코드가 확인하는 연결은 정본의 게임 소스이며 배포·실제 재생 증빙이 아니다. 검토표는 최대 15분용이다. 나중에 삭제할 때는 파일 단위로 저장 위치·공유 상태·이유를 보여 주고, 오너의 명시 승인 후 **같은 ID·판본·해시와 사본을 다시 조회**한다.
+
+이 도구는 읽기 전용 증빙이 모이면 검토표를 자동 계산하는 로컬 명령이다. 기존 인입 장부는 Dropbox `rev`/파일 ID를 보존하지 않고, 기존 N 보관 러너는 Dropbox API와 연결되지 않아 실시간 증빙 수집이나 예약 정리를 연결하지 않았다. 현재의 `_done` 이동·등록·보관 흐름은 그대로 둔다.
+
 <a id="mybox-intake"></a>
 
 ### 개인 MYBOX N드라이브 원본 입고 (Linux → 기존 Windows 러너)
