@@ -1,19 +1,19 @@
 {
-  "runId": "49211115502",
+  "runId": "49315162602",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-official-fit-review.json",
   "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-official-fit-review.json",
   "scriptSha256": "19243128ea29b86480afa3e32d7bdfb3b5cb783ea037dd129cc70afc0707a5a0",
   "portBatch": null,
-  "sourceRevision": "5f13159829d6147e9ac85566014fc34ca1e8d4b6",
+  "sourceRevision": "457a698c6811756611446f058d785bf7a7e5e1fd",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-49211115502",
+    "name": "studio-frames-49315162602",
     "retentionDays": 1,
-    "runId": "49211115502"
+    "runId": "49315162602"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "eec81c4ad4b335548bfe9b9362795a963c8298e7",
+  "mainShaAtArchive": "457a698c6811756611446f058d785bf7a7e5e1fd",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
@@ -27,7 +27,7 @@
     "abortedEarly": true
   },
   "errors": [
-    "step20:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] ackages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: MARE_FIXED_REVIEW_NOT_FITTED:docker:AUTHORED_PARTS_MISSING;forester:OFFICIAL_TOP_NOT_ON_ACTOR | text"
+    "step20:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] ISSING:official_clothing_examples_lcl_shoes_workboots_001_779c0829;docker:RIG_NOT_52;docker:RIG_PENDING;forester:RIG_NOT_52;forester:OFFICIAL_TOP_NOT_ON_ACTOR | text"
   ],
   "compositeErrors": {
     "groups": [
@@ -49,7 +49,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "5f13159829d6147e9ac85566014fc34ca1e8d4b6",
+    "sourceRevision": "457a698c6811756611446f058d785bf7a7e5e1fd",
     "exactScript": false,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -76,7 +76,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
-        "documentBlob": "0cb122abb457596cf4bfc47e2799f64ac88ec6c3",
+        "documentBlob": "cc15e7bbe61b940e44be24ad6be2f0df3c58bc6b",
         "requirement": "승인 아이콘 시트 및 투명 원화",
         "marker": "DOCK_ICON_ATLAS_GLOW_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -146,7 +146,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/residents/README.md",
-        "documentBlob": "0382dca39f621fb39719d80025ff90abb4c3826e",
+        "documentBlob": "e941570152529f8096c3f844c8492d7968f10b09",
         "requirement": "걷기 관절 및 전진 방향",
         "marker": "MOTION_WALK_CONTRALATERAL_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -156,7 +156,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/residents/README.md",
-        "documentBlob": "0382dca39f621fb39719d80025ff90abb4c3826e",
+        "documentBlob": "e941570152529f8096c3f844c8492d7968f10b09",
         "requirement": "달리기 관절 방향",
         "marker": "MOTION_RUN_CONTRALATERAL_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -176,7 +176,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
-        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
+        "documentBlob": "99bd846b91e87fcfae42497628d096a6c7f7e0d1",
         "requirement": "지상 전투 버튼 화면 경계",
         "marker": "FIELD_EXT_TOUCH_LAYOUT_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -186,7 +186,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
-        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
+        "documentBlob": "99bd846b91e87fcfae42497628d096a6c7f7e0d1",
         "requirement": "지상 전투 버튼 좌표 검증",
         "marker": "FIELD_EXT_POINTER_HITBOX_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -196,7 +196,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
-        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
+        "documentBlob": "99bd846b91e87fcfae42497628d096a6c7f7e0d1",
         "requirement": "지상 조사 프롬프트 조건부 검사",
         "marker": "FIELD_SURVEY_RUNTIME_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -565,97 +565,111 @@
   "screenshotComparison": [
     {
       "name": "fixed_london_trade_stage1-0.jpg",
-      "sha256": "26f24502e0e56312ac10f468e81152645b3254678fe8cfd133c0354bba455a13",
-      "comparison": "NO_BASELINE",
+      "sha256": "4fd6ae5c330f0e7293c47060d16b82eaea9c586a7445fe692bb7d8f126eceb9f",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "49211115502",
+        "name": "fixed_london_trade_stage1-0.jpg",
+        "sha256": "26f24502e0e56312ac10f468e81152645b3254678fe8cfd133c0354bba455a13",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49211115502"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49211115502"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49315162602"
     },
     {
       "name": "fixed_plymouth_trade_stage1-0.jpg",
-      "sha256": "29cce68f89fc4eacbc7cf5321b15f8230a4503f4dec518029c0f0366543f8849",
-      "comparison": "NO_BASELINE",
+      "sha256": "ef26aac7b6377de62730675ee5faf0417da263edb74d1cde4c8dae2a21bb1dd5",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "49211115502",
+        "name": "fixed_plymouth_trade_stage1-0.jpg",
+        "sha256": "29cce68f89fc4eacbc7cf5321b15f8230a4503f4dec518029c0f0366543f8849",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49211115502"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49211115502"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49315162602"
     },
     {
       "name": "official_london_docker_boots_step_a-0.jpg",
-      "sha256": "20e5209ab25884d6f37006c8f5c4a9fef8bbf5f2e7029e6a948e24f3564617e9",
+      "sha256": "f7e3fec48e30032639197da550ec694b1251212b31191c77f0fdcfbde432a6eb",
       "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
       "baseline": {
-        "runId": "49203443607",
+        "runId": "49211115502",
         "name": "official_london_docker_boots_step_a-0.jpg",
-        "sha256": "23635cbdf1a687350136d77d0bfc5f43f3bfb019909ac661f2fac208cce5f262",
+        "sha256": "20e5209ab25884d6f37006c8f5c4a9fef8bbf5f2e7029e6a948e24f3564617e9",
         "width": 1311,
         "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49203443607"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49211115502"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49211115502"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49315162602"
     },
     {
       "name": "official_london_docker_boots_step_b-0.jpg",
-      "sha256": "9a5334d973fb5067dbb5af99d784760ee829efff28b23c9690bd65b7061dfe29",
+      "sha256": "abd8efff7c4f6a2114cd35e2a486f7e24cb44370e57a44a0903c9383e8be0345",
       "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
       "baseline": {
-        "runId": "49203443607",
+        "runId": "49211115502",
         "name": "official_london_docker_boots_step_b-0.jpg",
-        "sha256": "89a41b7f167b8e20daed17d64acd7a0099671d6d0e0ea0fa82456b94f65f9dc7",
+        "sha256": "9a5334d973fb5067dbb5af99d784760ee829efff28b23c9690bd65b7061dfe29",
         "width": 1311,
         "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49203443607"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49211115502"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49211115502"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49315162602"
     },
     {
       "name": "official_london_forester_top_step_a-0.jpg",
-      "sha256": "69e6bffae339fdd455aec1f52a4a191ab48aa1d8cb0969f5794396ee1ee14064",
+      "sha256": "4830ea800dc20280c48207c2f1812e888bfbd5f3ca44fa70b54bd679a9f14ae1",
       "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
       "baseline": {
-        "runId": "49203443607",
+        "runId": "49211115502",
         "name": "official_london_forester_top_step_a-0.jpg",
-        "sha256": "7c6737500ba6b25eb9ff0e79f33001af5fd5839feca4691017ee17ef27f302bb",
+        "sha256": "69e6bffae339fdd455aec1f52a4a191ab48aa1d8cb0969f5794396ee1ee14064",
         "width": 1311,
         "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49203443607"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49211115502"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49211115502"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49315162602"
     },
     {
       "name": "official_london_forester_top_step_b-0.jpg",
-      "sha256": "f86727d0ac353f2b100c7908e613315f6289abbc735de4146389a444beac252b",
+      "sha256": "e9d9dfa9dd29e7974f0ee01351db736d00c1bcc05a2415c5edb48e84e076eed6",
       "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
       "baseline": {
-        "runId": "49203443607",
+        "runId": "49211115502",
         "name": "official_london_forester_top_step_b-0.jpg",
-        "sha256": "1bf02a480131ceeede30a7423fcce22b54bd582f56529d133ef03a7ee35ba247",
+        "sha256": "f86727d0ac353f2b100c7908e613315f6289abbc735de4146389a444beac252b",
         "width": 1311,
         "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49203443607"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49211115502"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49211115502"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49315162602"
     }
   ],
   "screenshotFrameAudit": {
@@ -667,42 +681,42 @@
     "images": [
       {
         "name": "fixed_london_trade_stage1-0.jpg",
-        "bytes": 86441,
+        "bytes": 41811,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "fixed_plymouth_trade_stage1-0.jpg",
-        "bytes": 74726,
+        "bytes": 41889,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "official_london_docker_boots_step_a-0.jpg",
-        "bytes": 89212,
+        "bytes": 54327,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "official_london_docker_boots_step_b-0.jpg",
-        "bytes": 100563,
+        "bytes": 54339,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "official_london_forester_top_step_a-0.jpg",
-        "bytes": 100693,
+        "bytes": 54438,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
         "name": "official_london_forester_top_step_b-0.jpg",
-        "bytes": 100443,
+        "bytes": 54526,
         "width": 1311,
         "height": 490,
         "status": "PASS"
@@ -711,5 +725,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "49203443607"
+  "previousRunId": "49211115502"
 }
