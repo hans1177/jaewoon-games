@@ -1462,6 +1462,7 @@ function NavalBattle.play(opts)
 		backdrop.Name = "CardBattleBackdrop"
 		backdrop.ResetOnSpawn = false
 		backdrop.ScreenInsets = Enum.ScreenInsets.None
+		backdrop.ClipToDeviceSafeArea = false
 		backdrop.DisplayOrder = 55
 		local fill = Instance.new("Frame")
 		fill.Size = UDim2.fromScale(1, 1)
@@ -2939,7 +2940,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		bg.Parent = g
 		TweenService:Create(bg, TweenInfo.new(0.6), { BackgroundColor3 = if opts.cardOnly then CardTheme.inset else Color3.fromRGB(38, 28, 22) }):Play()
 		if cfg then
-			bg.BackgroundTransparency = if opts.cardOnly then 0 else 0.42 -- 일반 접현만 뒤의 해전 무대를 유지한다.
+			bg.BackgroundTransparency = if opts.cardOnly then 1 else 0.42 -- 카드판 원화는 전체 컷에서도 시스템 안전 영역 뒤까지 보인다.
 		end
 		-- 카드 대전판: 짙은 목재 탁자 위에 항해도 문양, 가운데 전선, 네 모서리 황동 장식
 		local wood = Instance.new("UIGradient")
@@ -2974,7 +2975,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		boardArt.ImageTransparency = if showDeckBoard or showDawn then 0 elseif opts.cardOnly then (if regionArtKey and AssetIds[regionArtKey] then 0.25 else 0.9)
 			elseif cfg then 0.64 elseif boardArtKey == "CardArt/battle_board" then 0.07 else 0.58
 		boardArt.ZIndex = 1
-		boardArt.Parent = bg
+		boardArt.Parent = if opts.cardOnly then gui.Parent:FindFirstChild("CardBattleBackdrop") or bg else bg
 		-- [가독성] 6개 카드 줄·손패·버튼은 이미지보다 위의 원래 UI 인스턴스를 사용한다.
 		local boardWash = Instance.new("Frame")
 		boardWash.Name = "BattleBoardContrast"
@@ -2983,7 +2984,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		boardWash.BackgroundTransparency = if showDeckBoard then 0.68 elseif showDawn then 0.82 elseif opts.cardOnly then 0.53 elseif cfg then 0.84 else 0.73
 		boardWash.BorderSizePixel = 0
 		boardWash.ZIndex = 1
-		boardWash.Parent = bg
+		boardWash.Parent = boardArt.Parent
 		local boardShade = Instance.new("UIGradient")
 		boardShade.Rotation = 90
 		boardShade.Transparency = NumberSequence.new({
@@ -3031,7 +3032,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			duelLayout.handTop = math.floor(h * duelLayout.boardEnd)
 			duelLayout.detailW = math.clamp(math.round(w * 0.204), 103, 310)
 			duelLayout.handX = duelLayout.left + 4
-			duelLayout.handWidth = math.max(101, w - duelLayout.handX - duelLayout.right - math.clamp(math.round(w * 0.037), 25, 57))
+			duelLayout.handWidth = math.max(101, w - duelLayout.handX - duelLayout.right - 5)
 			duelLayout.handLift = math.clamp(math.round(h * 0.07), 16, 51)
 			duelLayout.railX = math.floor(duelLayout.right * 0.58)
 			duelLayout.scoreWidth = math.floor(math.min(duelLayout.right - 14, h * 0.29))
@@ -3238,8 +3239,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local step = math.max(2, math.round(width * 0.067))
 				local countWidth = math.max(20, math.min(48, duelLayout.right - width - step * 2 - 8))
 				local totalWidth = width + step * 2 + countWidth
-				local compactInset = if y < 0.5 and compactCards then math.max(0, math.min(14, duelLayout.right - totalWidth / 2 - duelLayout.railX - 2)) else 0
-				pile.Position = UDim2.new(1, -(duelLayout.railX + compactInset), 0, if y < 0.5 then duelLayout.foePileY else duelLayout.minePileY)
+				local leftInset = math.clamp(duelLayout.right - totalWidth / 2 - duelLayout.railX - 3, 0,
+					math.clamp(math.floor(duelLayout.right * 0.15), 6, 32))
+				pile.Position = UDim2.new(1, -(duelLayout.railX + leftInset), 0, if y < 0.5 then duelLayout.foePileY else duelLayout.minePileY)
 				pile.Size = UDim2.fromOffset(totalWidth, height + step)
 				for index, sheet in pileSheets do
 					local offset = (index - 1) * step
@@ -3340,7 +3342,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				count.Name = entry[1]
 				count.AnchorPoint = Vector2.new(0, if foe then 0 else 0.5)
 				count.Position = if foe then UDim2.new(0.5, math.clamp(math.round(duelLayout.boardH * 0.23), 34, 122), 0, 2)
-					else UDim2.new(0, duelLayout.handX + duelLayout.handWidth + 2, 0.9, 0)
+					else UDim2.new(0, 6, 1, -19)
 				count.Size = UDim2.fromOffset(math.clamp(math.round(duelLayout.right * 0.24), 25, 48), if compactCards then 16 else 23)
 				count.TextScaled, count.TextXAlignment, count.ZIndex = true, Enum.TextXAlignment.Left, 8
 				count.TextStrokeTransparency = 0.52
@@ -4730,9 +4732,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			menuBtn.Name = "CardBattleMenu"
 			menuBtn.Position = UDim2.new(1, -47, 0, 2)
 			menuBtn.Size = UDim2.fromOffset(44, 44)
-			menuBtn.Caption.Visible = false
-			menuIcon.AnchorPoint, menuIcon.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
-			menuIcon.Size = UDim2.fromScale(0.62, 0.62)
+			menuIcon:Destroy()
+			menuBtn.Caption.Position = UDim2.fromScale(0.08, 0)
+			menuBtn.Caption.Size = UDim2.fromScale(0.84, 1)
 			duelLayout.menu, duelLayout.logBox = menu, logBox
 			menuBtn.ZIndex = 39
 			for _, child in menuBtn:GetDescendants() do
@@ -5882,9 +5884,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local handInset = handPadding.PaddingTop.Offset + handPadding.PaddingBottom.Offset + handFrame.ScrollBarThickness
 				local trayHeight = if handFrame.AbsoluteSize.Y > 0 then handFrame.AbsoluteSize.Y
 					else cardViewport.Y * handFrame.Size.Y.Scale + handFrame.Size.Y.Offset
-				-- All cards keep the full portrait footprint; cards scroll horizontally instead of shrinking with hand size.
-				local handHeight = math.max(69, math.floor(trayHeight - handInset - (if opts.cardOnly then 0 else 4)))
-				local fittedWidth = math.max(48, math.min(190, math.floor(handHeight * portraitCardRatio)))
+				-- Fit a whole hand when the screen permits readable cards; tiny screens still scroll without overlap.
+				local availableHeight = math.max(51, math.floor(trayHeight - handInset - 3))
+				local idealWidth = math.clamp(math.floor(availableHeight * portraitCardRatio), 44, 190)
+				local visibleCount = math.max(1, #shownHand)
+				local fitWidth = math.floor((duelLayout.handWidth - 8 - (visibleCount - 1) * 5) / visibleCount)
+				local fittedWidth = if opts.cardOnly then math.min(idealWidth, math.max(44, fitWidth)) else idealWidth
+				local handHeight = math.floor(fittedWidth / portraitCardRatio)
 				b.Size = if opts.cardOnly then UDim2.fromOffset(fittedWidth, handHeight)
 					else UDim2.new(0, 140, 1, if compactCards then -3 else -10)
 				local cardRatio = Instance.new("UIAspectRatioConstraint")
@@ -6226,11 +6232,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					end
 					local viewWidth = duelLayout.handWidth - handPadding.PaddingLeft.Offset
 					local gap = 5
-					if #cards > 1 and not compactCards and landscapeCards then
-						-- A small wide-screen fan fits ten without hiding the left power numeral.
-						-- On smaller screens use full-size horizontally scrollable cards instead.
-						gap = math.clamp(math.floor((viewWidth - naturalWidth) / (#cards - 1)), -math.floor(minWidth * 0.14), 5)
-					end
+					-- Never cover an adjacent card's power or crop its portrait with negative overlap.
 					handLay.Padding = UDim.new(0, gap)
 					handLay.HorizontalAlignment = if naturalWidth + math.max(0, #cards - 1) * gap <= viewWidth
 						then Enum.HorizontalAlignment.Center else Enum.HorizontalAlignment.Left
@@ -6239,7 +6241,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local mid = (#cards + 1) / 2
 				for idx, ch in cards do
 					if ch ~= selected then
-						ch.Rotation = if opts.cardOnly then math.clamp((idx - mid) * 1.55, -4, 4) else math.clamp((idx - mid) * 2.2, -9, 9)
+						ch.Rotation = if opts.cardOnly then 0 else math.clamp((idx - mid) * 2.2, -9, 9)
 						if opts.cardOnly then ch:SetAttribute("RestAngle", ch.Rotation) end
 					end
 				end
