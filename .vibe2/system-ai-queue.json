@@ -347606,6 +347606,44 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-e3d13b2125a1cb7547f9489c",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/tools/knowledge-tech-trade-crosswalk.luau",
+        "roblox-games/mare-essentia/tools/knowledge-tech-trade-crosswalk.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:c24bdc7537af3e3dfa855b708fbc12b1eb33f630",
+        "qa-auto-source-head:891db4a2f204f5badd782dd5f510ca597817e430",
+        "qa-auto-source-blob:b29436015f1082e95a6b198d0a067287e1a412f5:roblox-games/mare-essentia/tools/knowledge-tech-trade-crosswalk.luau",
+        "qa-auto-source-blob:1a787f31660a3cdc8d50fe930504024e305cfcd7:roblox-games/mare-essentia/tools/knowledge-tech-trade-crosswalk.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -350078,6 +350116,11 @@
       "runId": "49210627538",
       "head": "5f13159829d6147e9ac85566014fc34ca1e8d4b6",
       "createdAt": "2026-12-14T04:12:27.000Z"
+    },
+    {
+      "runId": "49213670759",
+      "head": "891db4a2f204f5badd782dd5f510ca597817e430",
+      "createdAt": "2026-12-14T04:38:06.000Z"
     }
   ],
   "updatedAt": "2026-12-13T20:04:38.407Z"
