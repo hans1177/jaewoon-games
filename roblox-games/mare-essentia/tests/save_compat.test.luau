@@ -112,6 +112,275 @@ do
 	check("항해 안내 변조 값 제외", clean.stats.sailTutorialDone == nil)
 end
 
+-- Charged tavern boxes use the real server actions and the real save round-trip.
+do
+	local chest, cards = D.Quests.BattleChest, D.CardBook
+	local low = { rng = function() return 0 end }
+	local function state()
+		local s: any = S.State.new("england", 1700)
+		s.portId, s.coins = "london", 900
+		local book = S.Cardbook.get(s)
+		cards.routineState(book)
+		return s, book
+	end
+	local function buy(s, order, ctx)
+		return handlers.CardTavern(s, { order=order, tier=1, region="europe" }, ctx or low)
+	end
+	local function claim(s, box, id, source)
+		return handlers.CardRoutineClaim(s, { source=source or "tavern", token=box.token, id=id }, low)
+	end
+	local function cap(id)
+		return if cards.def(id).maxCopies==1 then 1 else 9
+	end
+	local function capAll(s, pending)
+		for _, id in pending.ids do
+			if cards.def(id) then s.cardbook.owned[id] = cap(id) end
+		end
+	end
+
+	local s, book = state()
+	local before = S.State.serialize(s)
+	local charged = buy(s, 1)
+	local paid = s.stats.tavernTierBox
+	check("주점: 실제 결제액·같은 주문·같은 토큰이 서버 영수증에 고정됨",
+		charged and paid and #paid.ids == 3 and s.coins == 720 and paid.payment.amount==180
+		and paid.payment.order==paid.order and paid.payment.token==paid.token)
+	local pending = S.State.serialize(s)
+	local restored = S.State.sanitize(pending)
+	local sameOffer = restored.stats.tavernTierBox
+	check("주점: 재접속 후 세 후보 순서·토큰·결제 잔액 그대로",
+		restored.coins==720 and same(sameOffer,paid) and sameOffer~=paid
+		and buy(restored,1,{rng=function() error("already paid must not draw again") end}) and restored.coins==720)
+	local shown = S.Cardbook.routineView(restored,restored.cardbook)
+	check("주점: 클라이언트 상자 읽기는 결제 증서를 노출하지 않음",
+		shown.tavern and same(shown.tavern.ids,paid.ids) and shown.tavern.payment==nil)
+	check("주점: 정상 지급 한 장, 동일 토큰 재사용 불가",
+		claim(s,paid,paid.ids[1]) and s.cardbook.owned[paid.ids[1]]==1
+		and not claim(s,paid,paid.ids[1]) and not buy(s,1))
+	-- Simulate the asynchronous datastore capturing a paid snapshot and then
+	-- the live player claiming before its callback serializes the record.
+	check("주점: 이전 저장 스냅샷은 구매·수령 동작에 오염되지 않음",
+		before.stats.tavernTierBox==nil and before.cardbook.routine.tavernOrder==0 and before.coins==900
+		and pending.stats.tavernTierBox.token==paid.token and pending.cardbook.owned[paid.ids[1]]==nil
+		and pending.cardbook.routine.tavernOrder==1 and pending.coins==720)
+	local redeemed = S.State.sanitize(S.State.serialize(s))
+	check("주점: 수령 뒤 저장을 복원해도 장수·잔액이 중복되지 않음",
+		redeemed.coins==720 and redeemed.cardbook.owned[paid.ids[1]]==1
+		and redeemed.stats.tavernTierBox==nil and not claim(redeemed,paid,paid.ids[1]) and not buy(redeemed,1))
+
+	do
+		local x = S.State.sanitize(pending)
+		local box = x.stats.tavernTierBox
+		x.cardbook.owned[box.ids[1]]=cap(box.ids[1])
+		check("주점: 한 후보만 한도면 환불 없이 다른 두 장 유지",
+			not claim(x,box,box.ids[1]) and x.coins==720 and x.stats.tavernTierBox==box)
+		capAll(x,box)
+		local catalog = chest.ShopPrices
+		chest.ShopPrices = {999,450,1100,2600,6000} -- future displayed amount cannot reprice a receipt
+		local refunded = claim(x,box,box.ids[1])
+		chest.ShopPrices = catalog
+		local after = S.State.sanitize(S.State.serialize(x))
+		check("주점: 세 후보 전부 막히면 원래 180코인만 한 번 환불",
+			refunded and after.coins==900 and after.stats.tavernTierBox==nil
+			and not claim(x,box,box.ids[1]) and not claim(after,box,box.ids[1]) and x.coins==900)
+		check("주점: 환불 후에도 같은 주문 재청구 불가, 다음 주문만 유효", not buy(after,1))
+	end
+
+	do
+		local x = S.State.sanitize(pending)
+		local box = x.stats.tavernTierBox
+		capAll(x,box)
+		x.coins=1000000000
+		check("주점: 저장 상한을 넘기는 부분 환불 대신 영수증 유지", not claim(x,box,box.ids[1])
+			and x.coins==1000000000 and x.stats.tavernTierBox==box)
+		x.coins-=180
+		check("주점: 상한 여유가 생기면 정확한 환불 가능", claim(x,box,box.ids[1])
+			and x.coins==1000000000 and x.stats.tavernTierBox==nil)
+	end
+
+	for _, tamper in {
+		function(b) b.payment=nil end,
+		function(b) b.payment.amount=450 end,
+		function(b) b.payment.epoch=91 end,
+		function(b) b.payment.token+=1 end,
+		function(b) b.payment.order+=1 end,
+	} do
+		local x=S.State.sanitize(pending)
+		tamper(x.stats.tavernTierBox)
+		x=S.State.sanitize(S.State.serialize(x))
+		local historic=x.stats.tavernTierBox
+		capAll(x,historic)
+		check("주점: 알 수 없는 과거 결제는 후보를 보관하고 환불액을 추정하지 않음",
+			historic and historic.payment==nil and same(historic.ids,paid.ids) and x.coins==720
+			and not claim(x,historic,historic.ids[1]) and x.stats.tavernTierBox==historic and x.coins==720)
+	end
+	do
+		local x=S.State.sanitize(pending)
+		x.stats.tavernTierBox.payment=nil
+		x=S.State.sanitize(S.State.serialize(x))
+		local historic=x.stats.tavernTierBox
+		check("주점: 결제액 없는 기존 상자도 합법적인 원래 후보는 정상 수령",
+			claim(x,historic,historic.ids[1]) and x.coins==720)
+	end
+	do
+		local x=S.State.sanitize(pending)
+		local box=x.stats.tavernTierBox
+		box.ids[1]="historical_removed_card"
+		x=S.State.sanitize(S.State.serialize(x))
+		box=x.stats.tavernTierBox
+		check("주점: 과거에 삭제된 후보가 있어도 세 선택권·가격 보존, 삭제 후보는 지급 안 함",
+			box.ids[1]=="historical_removed_card" and #box.ids==3 and box.payment.amount==180
+			and not claim(x,box,box.ids[1]) and x.stats.tavernTierBox==box and x.coins==720)
+		capAll(x,box)
+		check("주점: 폐기 후보까지 모두 실제 선택 불가일 때만 정확한 환불",
+			claim(x,box,box.ids[1]) and x.coins==900)
+	end
+
+	-- Current daily boxes share real battle cards with the paid regional box.
+	do
+		local existing, bk=state()
+		local shopPool=chest.pool(D,"europe",true)
+		local practicePool=chest.pool(D,bk.faction)
+		local commonCards={}
+		for id,grade in practicePool do
+			if grade==1 and shopPool[id]==1 and cards.practiceRewardEligible(bk,id) then table.insert(commonCards,id) end
+		end
+		table.sort(commonCards)
+		local id=assert(commonCards[1],"no real paid/practice overlap")
+		local function aimed(poolForDraw)
+			local top={}
+			for name,grade in poolForDraw do if grade==1 then table.insert(top,name) end end
+			table.sort(top)
+			local at=assert(table.find(top,id))
+			local rolls=0
+			return {rng=function()
+				rolls+=1
+				return if rolls==2 then (at-0.5)/#top else 0
+			end}
+		end
+		local earned=cards.routineState(bk)
+		earned.practiceChests=1
+		assert(handlers.CardRoutineOffer(existing,{source="practice"},aimed(practicePool)))
+		local truePractice=earned.practice
+		assert(truePractice.battleBox and table.find(truePractice.ids,id))
+		bk.owned[id]=cap(id)-1
+		check("연습·구매 실물 공통 카드: 연습 상자를 먼저 열면 구매가 그 마지막 사본을 쓰지 않음",
+			buy(existing,1,aimed(shopPool)) and not table.find(existing.stats.tavernTierBox.ids,id)
+			and earned.practice==truePractice and earned.practiceChests==1)
+
+		local other, ob=state()
+		assert(buy(other,1,aimed(shopPool)))
+		local box=other.stats.tavernTierBox
+		assert(table.find(box.ids,id))
+		ob.owned[id]=cap(id)-1
+		local reserved=cards.routineState(ob)
+		reserved.practiceChests=1
+		check("연습·구매 실물 공통 카드: 구매 상자를 먼저 열면 새 연습 박스 후보가 해당 사본을 제외",
+			handlers.CardRoutineOffer(other,{source="practice"},aimed(practicePool))
+			and not table.find(reserved.practice.ids,id) and reserved.practiceChests==1
+			and other.stats.tavernTierBox==box)
+		reserved.sequence+=1
+		reserved.practice={token=reserved.sequence,ids=table.clone(truePractice.ids),faction=ob.faction,battleBox=true}
+		local old=reserved.practice
+		check("연습·구매 실물 공통 카드: 이전 겹친 연습 신청은 청구에서 막되 상자 토큰은 보존",
+			not claim(other,old,id,"practice") and reserved.practice==old and reserved.practiceChests==1
+			and claim(other,box,id) and ob.owned[id]==cap(id) and reserved.practice==old)
+	end
+
+	-- The current catalogue keeps these pools separate. Use a single old-compatible
+	-- overlap row to exercise the actual handlers without altering the live catalogue.
+	local _, fixtureBook=state()
+	local options={}
+	for id in D.BoardingCards.Units do
+		if cards.routineEligible(fixtureBook,id) then table.insert(options,id) end
+	end
+	table.sort(options)
+	local common=assert(options[1],"no actual basic card for legacy collision fixture")
+	local originalPool=chest.pool
+	chest.pool=function(data,region,includeJourney)
+		local pool,neutral=originalPool(data,region,includeJourney)
+		if data==D and region=="europe" and includeJourney then pool[common]=1 end
+		return pool,neutral
+	end
+	local pool,neutral=chest.pool(D,"europe",true)
+	local top={}
+	for id,grade in pool do if grade==1 then table.insert(top,id) end end
+	table.sort(top)
+	local at=assert(table.find(top,common),"legacy fixture not looking at the paid candidates")
+	local function ctx()
+		local rolls=0
+		return {rng=function()
+			rolls+=1
+			return if rolls==2 then (at-0.5)/#top else 0
+		end}
+	end
+	check("주점 예약 검증용 후보가 동일한 구입·대결 양쪽에 실제로 들어가는 시험",
+		table.find(chest.draw(pool,1,ctx().rng,neutral,fixtureBook.owned),common)~=nil)
+	do
+		local x, bk = state()
+		bk.owned[common]=cap(common)-1
+		local ledger=cards.routineState(bk)
+		ledger.sequence,ledger.duelCredits=1,1
+		ledger.duel={token=1,ids={common},faction=bk.faction}
+		check("주점: 보관된 대결 선택권의 마지막 사본은 구매 후보에서 제외",
+			buy(x,1,ctx()) and not table.find(x.stats.tavernTierBox.ids,common)
+			and x.coins==720 and ledger.duelCredits==1 and ledger.duel.ids[1]==common)
+	end
+	do
+		local x,bk=state()
+		assert(buy(x,1,ctx()))
+		local box=x.stats.tavernTierBox
+		assert(table.find(box.ids,common))
+		local ledger=cards.routineState(bk)
+		ledger.duelCredits=1
+		for id in D.BoardingCards.Units do if cards.routineEligible(bk,id) then bk.owned[id]=cap(id) end end
+		bk.owned[common]=cap(common)-1
+		check("주점: 구매의 마지막 사본은 새 대결 후보에서도 잠금",
+			not handlers.CardRoutineOffer(x,{source="duel"},ctx()) and ledger.duel==nil and ledger.duelCredits==1
+			and x.stats.tavernTierBox==box)
+		ledger.sequence+=1
+		ledger.duel={token=ledger.sequence,ids={common},faction=bk.faction}
+		local duel=ledger.duel
+		check("주점: 예전 저장의 충돌은 청구 시 막고 보상과 토큰 유지",
+			not claim(x,duel,common,"duel") and ledger.duel==duel and ledger.duelCredits==1
+			and bk.owned[common]==cap(common)-1 and x.stats.tavernTierBox==box)
+		-- Clear a different physical slot to resolve the paid choice first.
+		local choice=if box.ids[1]==common then box.ids[2] else box.ids[1]
+		bk.owned[choice]=0
+		check("주점: 다른 구매 후보 선택 후 기존 대결의 같은 토큰을 정상 사용",
+			claim(x,box,choice) and claim(x,duel,common,"duel") and ledger.duelCredits==0
+			and bk.owned[common]==cap(common) and not claim(x,duel,common,"duel"))
+	end
+	do
+		local x,bk=state()
+		assert(buy(x,1,ctx()))
+		local box=x.stats.tavernTierBox
+		local ledger=cards.routineState(bk)
+		bk.owned[common]=cap(common)-1
+		ledger.sequence+=1
+		ledger.tavern={token=ledger.sequence,order=0,ids={common},faction=bk.faction}
+		local legacy=ledger.tavern
+		local alternative=if box.ids[1]==common then box.ids[2] else box.ids[1]
+		check("주점: 옛 별도 주점 후보도 구매 예약을 뺏지 못하고 구매가 끝나면 수령",
+			not claim(x,legacy,common) and ledger.tavern==legacy and claim(x,box,alternative)
+			and claim(x,legacy,common) and ledger.tavern==nil and bk.owned[common]==cap(common))
+	end
+	do
+		local x,bk=state()
+		assert(buy(x,1,ctx()))
+		local box=x.stats.tavernTierBox
+		local ledger=cards.routineState(bk)
+		ledger.tavern={token=box.token,order=box.order,ids={common},faction=bk.faction}
+		local restoredCollision=S.State.sanitize(S.State.serialize(x))
+		local stable=restoredCollision.stats.tavernTierBox
+		check("주점: 같은 주문의 옛 중복 표기보다 실제 결제·세 후보 우선, 이중 지급 없음",
+			stable and same(stable,box) and restoredCollision.cardbook.routine.tavern==nil
+			and claim(restoredCollision,stable,common) and not claim(restoredCollision,stable,common)
+			and restoredCollision.cardbook.owned[common]==1)
+	end
+	chest.pool=originalPool
+end
+
 -- (v6 서버·데이터) 저장 크기: 오래 플레이한 저장도 DataStore 한 칸(4MB) 한참 아래인지
 local function size(v)
 	local t = type(v)
