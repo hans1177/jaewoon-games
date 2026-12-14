@@ -755,6 +755,11 @@ left, right = source.index(start), source.index(end)
 if left >= right:
     raise SystemExit("PORT_SMOKE_POSE_SOURCE_ORDER_INVALID")
 quality = source[left:right]
+# PortScene also uses the production shoe-country resolver. Its port catalogue
+# already exists in the smoke workspace; only rewrite the Roblox module locator.
+shoe_start = source.index("function Pose.residentExactShoeNation(")
+shoe_end = source.index("\nend", shoe_start) + len("\nend")
+shoe_nation = source[shoe_start:shoe_end].replace('require(script.Parent.Ports)', 'require("./Ports")')
 for name in ("nextVisualTier", "visualTier", "visualScale"):
     if quality.count("function Pose." + name + "(") != 1:
         raise SystemExit("PORT_SMOKE_POSE_CONTRACT_MISSING:" + name)
@@ -773,7 +778,7 @@ local game = { GetService = function(_, name)
     }
 end }
 """
-Path(sys.argv[2]).write_text(prefix + quality + "\nreturn Pose\n", encoding="utf-8")
+Path(sys.argv[2]).write_text(prefix + quality + "\n" + shoe_nation + "\nreturn Pose\n", encoding="utf-8")
 PY
 { cat "$ROOT/tests/smoke_prelude.luau"; sed -E 's/require\(script\.Parent:WaitForChild\("([A-Za-z0-9]+)"\)\)/require(".\/\1")/g' "$ROOT"/src/ReplicatedStorage/Shared/PortScene.luau; } > "$SM/PortScene.luau"
 (cd "$SM" && "$LUAU" smoke_portscene.luau)
