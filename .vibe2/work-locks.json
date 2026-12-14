@@ -1,5 +1,30 @@
 {
   "version": 1,
   "branch": "vibe2-work-locks",
-  "locks": []
+  "locks": [
+    {
+      "id": "wl-hzf8jj",
+      "worker": "vibe2",
+      "taskId": "mare-essentia-studio-evolution-roblox-presentation-v89",
+      "gameId": "mare-essentia",
+      "files": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AudioIds.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/BuildProjects.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisition.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisitionWindow.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ChestRewardVisual.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Common/RobloxCommonUI.luau"
+      ],
+      "baseSha": "538e743762cb1a0299eb4331629631e942b8412b",
+      "runId": "49405514036",
+      "runAttempt": "1",
+      "acquiredAt": "2026-12-14T22:18:10.836Z",
+      "expiresAt": "2026-12-14T23:03:10.836Z",
+      "status": "active",
+      "evidence": [
+        "compiled-central-work-contract",
+        "change-set:mare-essentia-studio-evolution-roblox-presentation-v89"
+      ]
+    }
+  ]
 }
