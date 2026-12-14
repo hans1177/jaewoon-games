@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-14 10:09 UTC
+갱신: 2026-12-14 11:18 UTC
 
 ## 전체 대기·재검사
 
@@ -14,7 +14,7 @@
 | Naval | MODEL_PARENT_RIGHTS | 3 |
 | Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 51 |
 | People | MODEL_RESIDENT_REVIEW_REQUIRED | 8 |
-| Terrain | MODEL_TRUSTED_REVIEW_REQUIRED | 1 |
+| Terrain | MODEL_TRUSTED_REVIEW_REQUIRED | 10 |
 | Town | MODEL_PROOF_INVALID | 1 |
 | Town | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING | 44 |
 | Town | MODEL_TRUSTED_REVIEW_REQUIRED | 8 |
@@ -23,6 +23,15 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_aden_crater.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_auto_geography_london_low.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_calicut_pepper.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_colombo_gems.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_kilwa_ruins.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_london_tower.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_nagasaki_kuroshio.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_rio_sugarloaf.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_venice_murano.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-14T10:09Z | `/Vibe2Transfer/inbox/Naval/sea_malacca_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-14T10:09Z | `/Vibe2Transfer/inbox/Interior/field_edo_castle_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-13T19:06Z | `/Vibe2Transfer/inbox/CardArt/zoo_skate.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
@@ -94,12 +103,3 @@
 | 2026-12-13T10:49Z | `/Vibe2Transfer/inbox/CardArt/zoo_chameleon.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T10:49Z | `/Vibe2Transfer/inbox/CardArt/zoo_cod.png` | 동물 원화 교체 보류 | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED |
 | 2026-12-13T10:49Z | `/Vibe2Transfer/inbox/CardArt/zoo_cormorant.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T10:48Z | `/Vibe2Transfer/inbox/CardArt/zoo_sea_lion.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T10:48Z | `/Vibe2Transfer/inbox/CardArt/zoo_sea_snake.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T10:48Z | `/Vibe2Transfer/inbox/CardArt/zoo_barracuda.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T10:48Z | `/Vibe2Transfer/inbox/CardArt/zoo_bird_paradise.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T10:48Z | `/Vibe2Transfer/inbox/CardArt/zoo_blue_whale.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T10:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_nautilus.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T10:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_ostrich.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T10:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_parrot.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T10:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_peacock.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
