@@ -567933,11 +567933,168 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_4f3d42e98774cfe6142e0a13",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19278",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "9264d4ff600f2beb32818363fe4664d52d4fbac9",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19278,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-mobile-menu-single-entry",
+        "baseSha": "9264d4ff600f2beb32818363fe4664d52d4fbac9",
+        "headSha": "86a8185d819b3fc23702f4e9ec964cb1c2d3e64b",
+        "mergeCommitSha": "343da62a18002e7f4637c683d7e20f93d4a1535f",
+        "mergedAt": "2026-12-14T04:59:32Z",
+        "authorLogin": "hans1177",
+        "titleHash": "c18912c2fcefea34480a0d3ea03bac2ab80302d125425e1b2d026f62e0c4a096",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-mobile-menu-single-entry",
+        "candidateSha": "86a8185d819b3fc23702f4e9ec964cb1c2d3e64b"
+      },
+      "changeStats": {
+        "changedFileCount": 23,
+        "codingRelevantFileCount": 20,
+        "addedLineCount": 2332,
+        "deletedLineCount": 437,
+        "changedFiles": [
+          ".github/workflows/devloop-gates.yml",
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "qa/vibe-brain.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/KNOWLEDGE_TECH_TRADE_CROSSWALK.md",
+          "roblox-games/mare-essentia/docs/TECHNOLOGY_FACILITY_LEDGER.md",
+          "roblox-games/mare-essentia/docs/production/EUROPE_STUDIO_VIDEO.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Economy.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/OfficialAdvancedRig.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortFacilityFacade.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentHeadwear.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Econ.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/run.sh",
+          "roblox-games/mare-essentia/tools/devloop/europe-video-gallery.luau",
+          "roblox-games/mare-essentia/tools/devloop/europe-video-plan.json",
+          "roblox-games/mare-essentia/tools/devloop/generate_europe_video.cjs",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-europe-video-britain-first.json",
+          "roblox-games/mare-essentia/tools/knowledge-tech-trade-crosswalk.luau",
+          "roblox-games/mare-essentia/tools/knowledge-tech-trade-crosswalk.mjs",
+          "tools/devloop/merge_train.py"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-gates.yml",
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "qa/vibe-brain.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Economy.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/OfficialAdvancedRig.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortFacilityFacade.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentHeadwear.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Econ.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/run.sh",
+          "roblox-games/mare-essentia/tools/devloop/europe-video-gallery.luau",
+          "roblox-games/mare-essentia/tools/devloop/europe-video-plan.json",
+          "roblox-games/mare-essentia/tools/devloop/generate_europe_video.cjs",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-europe-video-britain-first.json",
+          "roblox-games/mare-essentia/tools/knowledge-tech-trade-crosswalk.luau",
+          "roblox-games/mare-essentia/tools/knowledge-tech-trade-crosswalk.mjs",
+          "tools/devloop/merge_train.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19278",
+        "merge-commit:343da62a18002e7f4637c683d7e20f93d4a1535f",
+        "base-main:9264d4ff600f2beb32818363fe4664d52d4fbac9"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4164
+    "total": 4165
   }
 }
