@@ -716,13 +716,14 @@ return function(D, S)
 				for portId, dossiers in pairs(sentIndustrial) do
 					local row = saved.towns and saved.towns[portId]
 					local town = w.towns[portId]
+					local queued = pendingIndustrial[portId]
 					for techId in pairs(dossiers) do
 						if row and row.industrialDossiers and row.industrialDossiers[techId] == true and town then
 							E.recordIndustrialDossier(town, techId)
-							pendingIndustrial[portId][techId] = nil
+							if queued then queued[techId] = nil end
 						end
 					end
-					if not next(pendingIndustrial[portId]) then pendingIndustrial[portId] = nil end
+					if queued and not next(queued) then pendingIndustrial[portId] = nil end
 				end
 				worldDirty = pendingQanat == true or next(pendingIndustrial) ~= nil
 				firstAdoptions = knownAdoptions(saved)
