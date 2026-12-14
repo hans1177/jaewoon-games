@@ -1,12 +1,12 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-14 12:11 UTC
+갱신: 2026-12-14 12:27 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
-| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 12 |
+| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 16 |
 | Animals | MODEL_PROOF_HASH_OR_SIZE | 1 |
 | Animals | MODEL_PROOF_INVALID | 1 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
@@ -26,6 +26,10 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-14T12:27Z | `/Vibe2Transfer/inbox/Animals/zoo_ostrich.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T12:27Z | `/Vibe2Transfer/inbox/Animals/pac_emu.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T12:27Z | `/Vibe2Transfer/inbox/Animals/muscovy_duck.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T12:27Z | `/Vibe2Transfer/inbox/Animals/rhino.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T12:11Z | `/Vibe2Transfer/inbox/Animals/guinea_pig.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T12:11Z | `/Vibe2Transfer/inbox/Animals/guinea_fowl.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T12:11Z | `/Vibe2Transfer/inbox/Animals/zoo_peacock.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
@@ -102,7 +106,3 @@
 | 2026-12-13T15:46Z | `/Vibe2Transfer/inbox/CardArt/am_turtle_green.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T15:46Z | `/Vibe2Transfer/inbox/CardArt/am_manowar_jelly.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T15:46Z | `/Vibe2Transfer/inbox/CardArt/am_lobster_spiny.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_beaver.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_bison.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_iguana.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_jaguar.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |

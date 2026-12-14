@@ -4140,23 +4140,38 @@ function FieldScene.start(opts)
 		end)
 	end
 
-	local title = label(pl.topHud, "", if compactTouch then 12 elseif visualMobile then 13 else 16, Color3.fromRGB(255, 231, 179))
-	title.Name = "FieldObjectiveHud"
-	title.BackgroundTransparency = 1
-	title.TextStrokeTransparency = 0.18
-	title.TextWrapped = false
-	title.TextTruncate = Enum.TextTruncate.AtEnd
-	-- 가로 화면은 Roblox 버튼과 미니맵 사이. 좁은 세로만 맨 위 컨트롤 바로 아래로 배치한다.
-	do
-		local left = if compactTouch then 9 elseif visualMobile then 154 else 125
-		local right = if compactTouch then 9 elseif visualMobile then 208 else 225 -- 미니맵, 시야, 포기 자리
-		title.Position = UDim2.fromOffset(left, if compactTouch then 56 else 3)
-		title.Size = UDim2.new(1, -left - right, 0, 24)
+	local title
+	if opts.questObjective then
+		pl.questObjective = require(script.Parent:WaitForChild("ObjectiveHud")).mount(pl.topHud, "FieldObjectiveHud", opts.questObjective, {
+			position = function(width, height)
+				if width < 520 or width <= height then return 9, 9, 53 end
+				return 125, if visualMobile then 208 else 225, 0
+			end,
+		}, { Instance = Instance, Enum = Enum, UDim2 = UDim2, Vector2 = Vector2, Color3 = Color3 })
+		title = pl.questObjective.caption
+	else
+		local title = label(pl.topHud, "", if compactTouch then 12 elseif visualMobile then 13 else 16, Color3.fromRGB(255, 231, 179))
+		title.Name = "FieldObjectiveHud"
+		title.BackgroundTransparency = 1
+		title.TextStrokeTransparency = 0.18
+		title.TextWrapped = false
+		title.TextTruncate = Enum.TextTruncate.AtEnd
+		-- 가로 화면은 Roblox 버튼과 미니맵 사이. 좁은 세로만 맨 위 컨트롤 바로 아래로 배치한다.
+		do
+			local left = if compactTouch then 9 elseif visualMobile then 154 else 125
+			local right = if compactTouch then 9 elseif visualMobile then 208 else 225 -- 미니맵, 시야, 포기 자리
+			title.Position = UDim2.fromOffset(left, if compactTouch then 56 else 3)
+			title.Size = UDim2.new(1, -left - right, 0, 24)
+		end
 	end
 	pl.noticeWidth = if compactTouch then workspace.CurrentCamera.ViewportSize.X - 24
 		elseif visualMobile then math.min(380, math.max(135, workspace.CurrentCamera.ViewportSize.X - 360)) else 380
 	pl.refreshObjective = function()
 		local detail = pl.objectiveDetail or ""
+		if pl.questObjective then
+			pl.questObjective.update(if detail ~= "" then detail else opts.questObjective.text, found, nodeCount)
+			return
+		end
 		title.Text = string.format(if folder:GetAttribute("FieldWarRescue") then "절벽 구조 %d/%d" else "발견 %d/%d", found, nodeCount) .. (if detail == "" then "" else "  ·  " .. detail)
 	end
 	pl.refreshObjective()

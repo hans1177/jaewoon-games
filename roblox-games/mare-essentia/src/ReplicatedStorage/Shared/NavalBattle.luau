@@ -507,6 +507,86 @@ end
 -- 맞는 순서와 피해량은 서버가 계산한 전투 기록을 따르므로 결과는 서버 판정과 같다.
 NavalBattle.cardArtworkKey = cardArtworkKey
 
+-- Only the accepted scene's already-revealed objective may be shown. Later waves,
+-- generic requests, and unconfirmed entries deliberately have no intro.
+function NavalBattle.objectiveIntroName(action, payload, result)
+	if action ~= "WarStart" or type(payload) ~= "table" or type(result) ~= "table" or result.ok ~= true then return nil end
+	local view = result.view
+	if type(view) ~= "table" or type(view.war) ~= "table" or type(view.player) ~= "table" then return nil end
+	local w, b = view.war, view.lastBattle
+	local questId = if w.id == "war_ch2" and view.player.portId == "ragusa" then "ch2_3"
+		elseif w.id == "war_ch4" and view.player.portId == "nagasaki" then "ch4_3" else nil
+	if not questId or payload.id ~= w.id or (payload.questId ~= nil and payload.questId ~= questId)
+		or w.wave ~= 1 or w.next ~= false or w.captureRequired ~= false then return nil end
+	if type(b) ~= "table" or b.pending ~= true or b.enemyKind ~= nil or b.enemyShipId ~= nil
+		or type(b.enemy) ~= "string" or b.enemy == "" or b.enemy ~= w.currentTarget
+		or type(b.sim) ~= "table" or type(b.sim.foe) ~= "table" or b.sim.foe.name ~= b.enemy then return nil end
+	return b.enemy
+end
+
+local function navalFollowView(me, foe, f)
+	local sep = foe.pos - me.pos
+	local dist = sep.Magnitude
+	local focus = ORIGIN + me.pos + sep * 0.5 + Vector3.new(0, 4, 0)
+	local side = Vector3.new(-f.Z, 0, f.X)
+	local length = math.max(me.length, foe.length)
+	local distance = math.clamp(length * 1.7 + dist * 0.52, if MOBILE_VFX then 108 else 116, 340)
+	local eye = ORIGIN + me.pos - f * distance + side * math.min(25, 13 + dist * 0.055)
+		+ Vector3.new(0, math.clamp(length * 0.68 + dist * 0.09, 36, 86), 0)
+	return eye, focus
+end
+
+local function objectiveShipPart(scene, model)
+	-- These two episodes already render this exact registered asset for wave one.
+	-- Never present a temporary hull, escort, unrelated ship or invisible pivot.
+	if model.Parent ~= scene or model.Name ~= "ship-pirate-medium"
+		or not AssetIds["Naval/ship-pirate-medium"] then return nil end
+	local best, bestSize = nil, 0
+	for _, p in model:GetDescendants() do
+		if p:IsA("BasePart") and p.Anchored and p.Transparency < 0.95 and p.LocalTransparencyModifier < 0.95 then
+			local mesh = p:FindFirstChildOfClass("SpecialMesh")
+			if (p:IsA("MeshPart") and p.MeshId ~= "") or (mesh and mesh.MeshType == Enum.MeshType.FileMesh and mesh.MeshId ~= "") then
+				local size = p.Size.X * p.Size.Y * p.Size.Z
+				if size > bestSize then best, bestSize = p, size end
+			end
+		end
+	end
+	return best
+end
+
+local function playObjectiveIntro(scene, player, me, foe, title)
+	local driver = script.Parent:FindFirstChild("MapObjectiveReveal")
+	local cam = workspace.CurrentCamera
+	if not driver or not cam then return end
+	local target = objectiveShipPart(scene, foe.model)
+	if not target then return end
+	local character = player.Character
+	local function cancelled()
+		return scene.Parent ~= workspace or workspace.CurrentCamera ~= cam or player.Character ~= character
+			or not target:IsDescendantOf(scene)
+	end
+	local function restore()
+		if scene.Parent ~= workspace or workspace.CurrentCamera ~= cam then return end
+		local eye, focus = navalFollowView(me, foe, Vector3.new(math.cos(me.theta), 0, math.sin(me.theta)))
+		cam.CameraType = Enum.CameraType.Scriptable
+		cam.CFrame = CFrame.lookAt(eye, focus)
+	end
+	-- The shared driver owns the optional shot and its cleanup; absence or a
+	-- presentation fault is not a combat error. No extra audio is introduced.
+	pcall(function()
+		if cancelled() then return end
+		require(driver).using({
+			workspace = workspace, Vector3 = Vector3, CFrame = CFrame, Enum = Enum, Instance = Instance,
+			Color3 = Color3, RaycastParams = RaycastParams, RunService = RunService,
+			UserInputService = game:GetService("UserInputService"), GuiService = game:GetService("GuiService"),
+		}).play({
+			scene = scene, target = target, title = title, camera = cam, player = player,
+			approachFrom = me.model:GetPivot().Position, frameDistance = math.clamp(foe.length * 1.2, 36, 64),
+			cancelled = cancelled, restoreCamera = restore,
+		})
+	end)
+end
+
 function NavalBattle.play(opts)
 	-- 일반 해전은 함선 조종·포격·백병전만 실행한다. 카드는 주점의 카드 전용 대결에서만 사용한다.
 	if not opts.cardOnly then opts.card = nil end
@@ -1364,6 +1444,11 @@ function NavalBattle.play(opts)
 			folder:SetAttribute("NavalBossCreatureModel", if foe.isSeaCreature then id else "")
 		end
 	end
+	-- Present only the exact committed quest target before any combat input or fire timers.
+	if opts.objectiveIntroName and not opts.cardOnly and not opts.isBoss then
+		playObjectiveIntro(folder, player, me, foe, opts.objectiveIntroName)
+		if folder.Parent ~= workspace then return end
+	end
 	if opts.escort then
 		opts.escort.ship = newShip(PLAYER_SHIP[opts.escort.shipId] or "ship-medium", 38, me.pos + Vector3.new(-45, 0, 28), 0, nil, opts.escort.shipId)
 	end
@@ -1471,6 +1556,17 @@ function NavalBattle.play(opts)
 		fill.Parent = backdrop
 		backdrop.Parent = gui.Parent
 		gui.Destroying:Connect(function() backdrop:Destroy() end)
+	end
+
+	if not opts.cardOnly and opts.questObjective then
+		require(script.Parent:WaitForChild("ObjectiveHud")).mount(gui, "NavalObjectiveHud", opts.questObjective, {
+			z = 24,
+			-- 양쪽 선체·함대와 조타 안내 아래의 빈 중앙 줄을 쓴다.
+			position = function(width, height)
+				local side = if width < 520 or width <= height then 10 else math.floor(width * 0.28)
+				return side, side, 68
+			end,
+		}, { Instance = Instance, Enum = Enum, UDim2 = UDim2, Vector2 = Vector2, Color3 = Color3 })
 	end
 
 	local function bar(side, name)
@@ -9127,18 +9223,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			FX.boardZoom += ((if boardingView then 1 else 0) - FX.boardZoom) * (1 - math.exp(-dt * 4.2))
 			-- [입체 해전 카메라] 비전투 카드판은 유지하고 해전만 선체 크기·거리감이 읽히는 화각으로 좁힌다.
 			local cameraFov = (if opts.cardOnly then (if MOBILE_VFX then 73 else 75) else (if MOBILE_VFX then 69 else 71)) - kick * 0.6 + math.min(shake, 2.5) * 2 + (me.speed / myTop) * 5 + killZoom - FX.boardZoom * (17 + math.clamp(me.fx.stage or 2, 1, 6) * 0.6)
-			local f = forward(me.theta)
-			local sep = (foe.pos - me.pos)
-			local dist = sep.Magnitude
-			local focus = ORIGIN + me.pos + sep * 0.5 + Vector3.new(0, 4, 0)
-			-- [선박 3D 실루엣] 비스듬한 측면에서 선수·돛·함포가 동시에 보이도록 좌우 시차를 준다.
-			local side = Vector3.new(-f.Z, 0, f.X)
-			-- 함선 크기와 적 거리를 함께 고려해 가까운 배가 지나치게 작게 보이지 않게 한다.
-			local cameraDistance = if opts.cardOnly then (if MOBILE_VFX then 133 else 145) + dist * (if MOBILE_VFX then 0.47 else 0.49)
-				else math.clamp(math.max(me.length, foe.length) * 1.7 + dist * 0.52, if MOBILE_VFX then 108 else 116, 340)
-			local camPos = ORIGIN + me.pos - f * cameraDistance
-				+ (if opts.cardOnly then Vector3.zero else side * math.min(25, 13 + dist * 0.055))
-				+ Vector3.new(0, if opts.cardOnly then math.min(72, 51 + dist * 0.09) else math.clamp(math.max(me.length, foe.length) * 0.68 + dist * 0.09, 36, 86), 0)
+			local sep = foe.pos - me.pos
+			local camPos, focus = navalFollowView(me, foe, forward(me.theta))
 			if cardBusy then
 				local mid = (me.pos + foe.pos) / 2
 				local perp = Vector3.new(-sep.Z, 0, sep.X)

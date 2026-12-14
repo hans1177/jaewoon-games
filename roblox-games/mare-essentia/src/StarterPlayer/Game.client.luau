@@ -4265,6 +4265,43 @@ function H.scholarReportReceipt(report,arcId)
 	task.delay(if arcId then 7 else 1.35,function() if gui.Parent then gui:Destroy() end end)
 end
 
+-- Read the exact accepted activity's current journal row; do not invent a tracked quest.
+function H.makeCombatObjective(questId, allowAvailable, war)
+	if type(questId) ~= "string" or not view then return nil end
+	local quests = require(Shared:WaitForChild("Quests"))
+	local def = quests.ById[questId]
+	if not def then return nil end
+	local status, live = quests.CardAcquisition.questStatus(view, questId, def)
+	if status ~= "active" and not (allowAvailable and status == "available") then return nil end
+	return {
+		id = questId,
+		text = (war and war.currentTarget) or (live and live.name) or def.name,
+		progress = if war then war.completed else (live and live.progress),
+		amount = if war then war.total else (live and live.amount or def.amount),
+		iconId = AssetIds["Menu/quest"],
+	}
+end
+
+function H.navalCombatObjective(action, payload)
+	local id
+	if action == "Hunt" and type(payload) == "table" then
+		id = payload.questId or payload.cardAcquisitionId -- both IDs checked by successful Hunt
+	elseif action == "WarStart" or action == "WarNext" then
+		local war = view and view.war
+		if not war then return nil end
+		local questOnly
+		for _, op in view.wars or {} do
+			if op.id == war.id then questOnly = op.questOnly; break end
+		end
+		id = (type(payload) == "table" and payload.questId) or questOnly or H.campaignBattleReturn
+		if type(id) ~= "string" then return nil end
+		local def = require(Shared:WaitForChild("Quests")).ById[id]
+		if not def or def.kind ~= "war_clear" or (def.warId ~= war.id and id ~= questOnly) then return nil end
+		return H.makeCombatObjective(id, false, war)
+	end
+	return H.makeCombatObjective(id, false)
+end
+
 function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLink,legendId,legendMotion,scholarId,studyMotion,journalFocus)
 	if not (view and view.cardbook) or newGameMode or H.titleMenuOpen or H.openingPending or sceneHold or inField
 		or (view.captain and view.captain.step ~= "done") then return end
@@ -6019,6 +6056,7 @@ local function call(action, payload, harborFieldSite)
         NavalBattle = loaded
 		if H.facilityRoom then H.facilityRoom.leave("transition") end
 		local lb = view.lastBattle
+		local objective = H.navalCombatObjective(action, payload)
 		local resolved = false
 		inField = true
 		main.Visible = false
@@ -6026,6 +6064,7 @@ local function call(action, payload, harborFieldSite)
 		Sfx.music("music_battle")
 		-- 포격·착탄·파도·선체 충격음은 실제 해전 3D 장면에 맞춰 재생한다.
 		NavalBattle.play({
+			questObjective = objective,
 			shipId = view.ship and view.ship.id,
 			shipRefit = view.ship,
 			shipName = view.ship and view.ship.name,
@@ -6080,6 +6119,7 @@ local function call(action, payload, harborFieldSite)
 			enemyName = lb.enemy,
 			enemyShipId = lb.enemyShipId,
 			enemyKind = lb.enemyKind,
+			objectiveIntroName = NavalBattle.objectiveIntroName(action, payload, result),
 			escort = lb.escort and table.clone(lb.escort),
 			log = lb.log,
 			winner = lb.winner,
@@ -14008,7 +14048,12 @@ function H.startField(s, acquisition, storyReturn, court)
 	end
 	workspace:SetAttribute("FieldEntryStage", "BUILDING")
 	H.setFieldHudIsolation(true)
+	local objectiveId = (exactQuest and exactQuest.id) or (exactClue and exactClue.id)
+		or (acquisition and acquisition.id) or (court and court.id)
+		or (rescue and rescue.questId)
+	local objective = H.makeCombatObjective(objectiveId, true)
 	local startOk, startResult = pcall(FieldScene.start, {
+		questObjective = objective,
 		battleLevel = battleLevel,
 		battleStats = view and view.battleStats,
 		weaponPractice = view and view.weaponPractice, -- 영구 저장된 무기별 숙련 복원
@@ -18688,8 +18733,20 @@ do
 					row.Name = "QuestReward_" .. tostring(reward[3])
 					row.LayoutOrder = 4 + i
 					corner(row, 8)
-					local hasArt = H.hasIconArt(reward[3])
-					if hasArt then
+					-- 양수로 실제 지급된 보상만 등록된 금화 원화를 쓴다. 영수증 없는 기본값·0·손실은 기존 표기를 유지한다.
+					local actualCoin = if i ~= 1 then nil elseif d.naval then d.naval.coinsDelta else (receipt and receipt.coins)
+					local coinArt = if type(actualCoin) == "number" and actualCoin > 0 and actualCoin == amount
+						then AssetIds["Menu/cc0_goldcoins"] else nil
+					local hasArt = coinArt ~= nil or H.hasIconArt(reward[3])
+					if coinArt then
+						local icon = Instance.new("ImageLabel")
+						icon.Name = "QuestRewardCoinArt"
+						icon.BackgroundTransparency, icon.Active = 1, false
+						icon.ScaleType = Enum.ScaleType.Fit
+						icon.Image = "rbxassetid://" .. tostring(coinArt)
+						icon.Position, icon.Size = UDim2.fromOffset(8, 10), UDim2.fromOffset(44, 44)
+						icon.Parent = row
+					elseif hasArt then
 						local icon = modelIcon(row, "FacilityArt", reward[3], COLORS.gold, 44)
 						icon.Position = UDim2.fromOffset(8, 10)
 					end
