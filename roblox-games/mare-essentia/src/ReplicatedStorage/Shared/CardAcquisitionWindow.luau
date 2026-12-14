@@ -1118,29 +1118,49 @@ function Window.mount(root: any, ctx: any)
 	if ctx.onJournalSummary then
 		summaryButton = button(header, "JournalSummaryButton", "저널 요약", UDim2.new(1, -174, 0, 6), UDim2.fromOffset(80, 44), EDGE, ctx.onJournalSummary)
 	end
-	local tabs = block(shell, "CardAcquisitionTabs", UDim2.fromOffset(8, 58), UDim2.new(1, -16, 0, 43), BACK)
-	local pane = block(shell, "CardAcquisitionBody", UDim2.fromOffset(8, 105), UDim2.new(1, -16, 1, -112), BACK)
-	local compactJournalChrome
-	local function layoutJournalChrome(isStoryJournal)
-		local size=shell.AbsoluteSize
-		local compact=isStoryJournal and size.X>=480 and size.X>size.Y
-		if compact==compactJournalChrome then return end
-		compactJournalChrome=compact
-		-- Close/summary sit beside the existing tabs on the device-safe story surface, never in a reserved header row.
-		header.Visible=not compact
-		local buttonHost=if compact then shell else header
-		closeButton.Parent=buttonHost
-		closeButton.Position=UDim2.new(1,-88,0,if compact then 4 else 6)
-		if summaryButton then
-			summaryButton.Parent=buttonHost
-			summaryButton.Position=UDim2.new(1,-174,0,if compact then 4 else 6)
-		end
-		tabs.Position=UDim2.fromOffset(8,if compact then 4 else 58)
-		tabs.Size=UDim2.new(1,if compact then (if summaryButton then -184 else -98) else -16,0,if compact then 44 else 43)
-		pane.Position=UDim2.fromOffset(8,if compact then 52 else 105)
-		pane.Size=UDim2.new(1,-16,1,if compact then -60 else -112)
-	end
+	local pane = block(shell, "CardAcquisitionBody", UDim2.fromOffset(8, 56), UDim2.new(1,-16,1,-63), BACK)
 	local draw
+	local rewardsButton = button(header,"JournalRewardsButton","받을 보상",UDim2.new(1,-194,0,6),UDim2.fromOffset(102,44),GOLD,function()
+		tab="knowledge"
+		draw()
+	end)
+	local closeArt=art(closeButton,ctx.AssetIds and ctx.AssetIds["CardArt/ui_facility_icons"],
+		UDim2.new(.5,-10,.5,-10),UDim2.fromOffset(20,20),true)
+	if closeArt then
+		closeArt.ImageRectOffset,closeArt.ImageRectSize=Vector2.new(384,384),Vector2.new(128,128)
+		closeArt.Active=false
+	end
+	local backButton = button(header,"JournalBackButton","이야기로",UDim2.new(1,-177,0,6),UDim2.fromOffset(83,44),EDGE,function()
+		tab,journal="quests",true
+		draw()
+	end)
+	local function layoutJournalChrome()
+		local isStoryJournal=tab=="quests" and journal
+		local size=shell.AbsoluteSize
+		local compact=isStoryJournal and size.X>=600 and size.X>size.Y
+		-- Landscape action buttons float at the existing device-safe chart corner; no tabs or blank header band.
+		header.Visible=not compact
+		local host=if compact then shell else header
+		for _,control in {closeButton,rewardsButton} do
+			control.Parent=host
+			control.ZIndex=if compact then 8 else 1
+		end
+		closeButton.Position=UDim2.new(1,if compact then -57 else -88,0,if compact then 4 else 6)
+		closeButton.Size=UDim2.fromOffset(if compact then (if closeArt then 48 else 58) else 78,44)
+		if compact and not closeArt then closeButton.Position=UDim2.new(1,-67,0,4) end
+		closeButton.TextTransparency=if compact and closeArt then 1 else 0
+		if closeArt then closeArt.Visible=compact;closeArt.ZIndex=closeButton.ZIndex+1 end
+		rewardsButton.Visible=isStoryJournal
+		rewardsButton.Position=UDim2.new(1,if compact then -177 else -194,0,if compact then 4 else 6)
+		backButton.Visible=tab=="knowledge" or (tab=="quests" and not journal)
+		if summaryButton then
+			summaryButton.Parent=header
+			summaryButton.Position=UDim2.new(1,-265,0,6)
+			summaryButton.Visible=tab=="quests" and not journal
+		end
+		pane.Position=UDim2.fromOffset(8,if compact then 0 else 56)
+		pane.Size=UDim2.new(1,-16,1,if compact then -7 else -63)
+	end
 	local function readExistingPath(row, selected)
 		-- This changes only the current reading view. No navigation, acceptance or advance is performed.
 		journal, page, targetQuest = false, 1, nil
@@ -1165,30 +1185,14 @@ function Window.mount(root: any, ctx: any)
 		ctx.initialRegion=region
 		draw()
 	end
-	local function drawTabs()
-		clear(tabs)
-		button(tabs, "QuestTab", "이야기", UDim2.new(), UDim2.new(0.32, 0, 1, 0), if tab == "quests" then GOLD else PANEL, function()
-			if tab ~= "quests" or not journal then tab,journal = "quests",true; draw() end
-		end)
-		button(tabs, "KnowledgeCollectionTab", "지식 수집 보상", UDim2.fromScale(0.34, 0), UDim2.fromScale(0.32, 1), if tab=="knowledge" then GOLD else PANEL, function()
-			if tab~="knowledge" then tab="knowledge"; draw() end
-		end)
-		button(tabs, "CardBoxTab", "물품 상자", UDim2.fromScale(0.68, 0), UDim2.new(0.32, 0, 1, 0), if tab == "box" then GOLD else PANEL, function()
-			if tab ~= "box" then tab = "box"; draw() end
-		end)
-	end
 	draw = function()
 		if not root.Parent then return end
-		drawTabs()
 		clear(pane)
+		layoutJournalChrome()
 		local isStoryJournal=tab=="quests" and journal
-		layoutJournalChrome(isStoryJournal)
-		headerTitle.Text=if isStoryJournal then "내 저널 · 이야기" else "이야기와 물품 상자"
+		headerTitle.Text=if isStoryJournal then "내 저널 · 이야기" elseif tab=="box" then "물품 상자" else "이야기"
 		headerTitle.TextTransparency=if isStoryJournal then 1 else 0
-		if summaryButton then
-			summaryButton.Visible = isStoryJournal
-			headerTitle.Size = UDim2.new(1, if summaryButton.Visible then -190 else -104, 1, 0)
-		end
+		headerTitle.Size = UDim2.new(1, if summaryButton and summaryButton.Visible then -276 elseif backButton.Visible then -187 else -104, 1, 0)
 		if tab == "box" then
 			label(pane, "카드 · 개인물품 · 의상", UDim2.fromOffset(9, 0), UDim2.new(1, -18, 0, 44), 15, true)
 			local box = block(pane, "CardBoxMount", UDim2.fromOffset(0, 46), UDim2.new(1, 0, 1, -46), BACK)
@@ -1199,19 +1203,54 @@ function Window.mount(root: any, ctx: any)
 		end
 		view = ctx.view()
 		if tab=="knowledge" then
-			headerTitle.Text="지식 수집 보상"
+			headerTitle.Text="보상"
 			local chest=ctx.Quests.BattleChest
-			local ledger=view.cardAcquisition.knowledgeCollection or {}
+			local acquisition=view.cardAcquisition or {}
+			local ledger=acquisition.knowledgeCollection or {}
+			local pendingChests=acquisition.battleChests or {}
 			local contents=scroll(pane,"KnowledgeCollectionGrades",UDim2.new(),UDim2.fromScale(1,1))
 			layout(contents,5)
-			local line=label(contents,"어느 지역이든 같은 등급 · 서로 다른 분야 5장\n서재에 보고하면 같은 등급 상자 · 카드는 그대로",UDim2.new(),UDim2.new(1,-5,0,56),14,true)
-			line.LayoutOrder=0
+			local function openReward(source,rewardRegion)
+				if not ctx.onBattleChest then return end
+				ctx.onBattleChest(source,rewardRegion,nil,nil,table.clone(journalState))
+			end
+			local earned={}
+			for source,record in pendingChests do
+				if type(source)=="string" and type(record)=="table" and chest.Names[record.tier] and not chest.collectionTier(source) then
+					table.insert(earned,{source=source,record=record})
+				end
+			end
+			table.sort(earned,function(a,b) return a.source<b.source end)
+			local order=1
+			local head=label(contents,"이야기 보상",UDim2.new(),UDim2.new(1,-5,0,34),18,true)
+			head.LayoutOrder=order
+			if #earned==0 then
+				order+=1
+				label(contents,"아직 받을 이야기 상자가 없어요.",UDim2.new(),UDim2.new(1,-5,0,40),15,false,PALE).LayoutOrder=order
+			end
+			for _,entry in earned do
+				local source,record=entry.source,entry.record
+				local q=ctx.Quests.ById and ctx.Quests.ById[source]
+				local bossId=source:match("^sea%-study:([%w_]+)$")
+				local boss=bossId and ctx.Bosses and ctx.Bosses.ById and ctx.Bosses.ById[bossId]
+				local title=if q and q.name then q.name elseif boss and boss.name then boss.name else "이야기 상자"
+				order+=1
+				local row=block(contents,"JournalEarnedChest_"..source,UDim2.new(),UDim2.new(1,-5,0,71),PANEL)
+				row.LayoutOrder=order
+				label(row,title,UDim2.fromOffset(8,3),UDim2.new(1,-124,0,35),16,true)
+				label(row,chest.Names[record.tier].." 상자",UDim2.fromOffset(8,41),UDim2.new(1,-124,0,24),14,false,PALE)
+				button(row,"OpenEarnedStoryChest",if record.ids then "후보 이어보기" else "상자 열기",UDim2.new(1,-112,0,12),UDim2.fromOffset(105,44),GOLD,
+					function() openReward(source,q and q.cardAcquisitionRegion or region) end)
+			end
+			order+=1
+			local line=label(contents,"지식 수집 보상\n같은 등급 · 서로 다른 분야 5장을 서재에 보고 · 카드는 그대로",UDim2.new(),UDim2.new(1,-5,0,56),14,true)
+			line.LayoutOrder=order
 			for tier,name in chest.Names do
 				local key=chest.collectionKey(tier)
 				local row=block(contents,"KnowledgeCollectionGrade_"..tier,UDim2.new(),UDim2.new(1,-5,0,68),PANEL)
-				row.LayoutOrder=tier
+				row.LayoutOrder=order+tier
 				local item=(ledger.progress or {})[key]
-				local pending=(view.cardAcquisition.battleChests or {})[key]
+				local pending=pendingChests[key]
 				local taken=(ledger.taken or {})[key]
 				local count=if taken then 5 else math.min(item and item.count or 0,5)
 				label(row,name.." 상자 · "..count.."/5",UDim2.fromOffset(8,3),UDim2.new(1,-115,0,26),16,true)
@@ -1224,8 +1263,8 @@ function Window.mount(root: any, ctx: any)
 					UDim2.fromOffset(8,32),UDim2.new(1,-16,0,34),12,false,PALE)
 				detail.TextWrapped=true
 				if pending or (not taken and count==5 and ledger.atScholar) then
-					button(row,"OpenKnowledgeCollectionChest",if pending then "상자 열기" else "학자에게 보고",UDim2.new(1,-108,0,4),UDim2.fromOffset(101,28),
-						GOLD,function() ctx.onBattleChest(key,region) end)
+					button(row,"OpenKnowledgeCollectionChest",if pending then (if pending.ids then "후보 이어보기" else "상자 열기") else "학자에게 보고",
+						UDim2.new(1,-108,0,4),UDim2.fromOffset(101,44),GOLD,function() openReward(key,region) end)
 				elseif taken or count==5 then
 					label(row,if taken then "수령 완료" else "서재에서 보고",UDim2.new(1,-108,0,4),UDim2.fromOffset(101,28),13,true,PALE)
 				end
@@ -1444,7 +1483,7 @@ function Window.mount(root: any, ctx: any)
 	end
 	task.defer(draw)
 	shell:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		if root.Parent then layoutJournalChrome(tab=="quests" and journal) end
+		if root.Parent then layoutJournalChrome() end
 	end)
 	local lastCompact
 	pane:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
