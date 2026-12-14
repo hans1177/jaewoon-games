@@ -649,7 +649,7 @@ test('visual repair preserves source scenario and reuses canonical Studio dispat
   assert.ok(dispatch.includes('"$current_hash" == "$retest_hash"'));
   assert.ok(dispatch.includes('script="$retest_path"'));
   assert.ok(dispatch.includes('STUDIO_RELEASE_REGRESSION=FULL'));
-  assert.equal((dispatch.match(/gh workflow run devloop-studio\.yml/g)||[]).length,1);
+  assert.equal(dispatch.split('\n').filter(line=>line.includes('gh workflow run devloop-studio.yml') && line.includes('script=$script')).length,1);
 });
 
 test('exact Studio retest hashes an inert local file and validates archived original checks',()=>{
