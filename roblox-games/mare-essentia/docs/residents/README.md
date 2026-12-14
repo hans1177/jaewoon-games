@@ -19,19 +19,26 @@
 - 치마 링이 다리와 분리돼 보이던 문제(수정됨) → 치마 길이·폭을 다리 크기 비율로
 - 모든 주민이 같은 속도·같은 대기 모션 → 나이·직업·날씨·경제에 따라 다르게
 
-## 주인공 공통 원형 (오너 지시 2026-12-14)
+## 기존 마레 인물 외형과 R15 복장 공통 규격
 
-- 주민·인간형 적은 기존 `Pose.createR15`에서 실제 주인공의 R15 몸체 ID와 비율로 생성한다. 손·발·머리·관절을 별도 도형 또는 부분 메시 교체로 만들지 않는다.
-- 주인공의 외형 데이터가 아직 준비되지 않으면 기존 기본 리그를 유지하되 `default_pending`으로 기록하고 다음 생성에서 원본을 다시 확인한다. 실제 메시 일치 수와 15관절 연결을 Studio에서 대조한다.
-- 직업별 의상·신발·머리·장식·신체색과 전투·저장·비인간형 몬스터의 기존 구조는 보존한다. 실제 입체 얼굴 원본을 우선하고, 고전 얼굴은 중복 레이어 없이 유지한다.
-- 공식 [아바타 외형](https://create.roblox.com/docs/characters/appearance), [애니메이션 재생](https://create.roblox.com/docs/animation/using), [캐릭터 관절](https://create.roblox.com/docs/characters)을 기준으로 실제 주인공의 대기·걷기·달리기 애니메이션 ID를 기존 Pose 생성/재생 함수에서 전달한다. 지상전 인간형 적도 같은 기본 모션을 사용한다. 직업 작업 및 전투 전용 모션의 판정은 보존한다. 공식 DigitsRigDescription의 실제 30개 손가락 관절(손마다 15개)을 검사하고 손가락별 SetFingerControl로 파지·펴기·대화 제스처를 구동한다. 실제 입체 머리의 FaceControls로 눈 깜빡임·입·미소·눈썹·피격 표정을 구동한다. 없는 관절은 임의로 추가하지 않고 미지원으로 기록한다. 실제 손가락 변형·표정·전투 동작 일치 및 모바일 성능은 Studio 검증 전까지 미완료다.
+> **2026-12-14 최신 지시: 기존 마레 외형 유지 / R15 착용 규격 통일.** 주인공·주민·인간형 몬스터는 기존 마레 모델·얼굴·피부·체형·역할을 사용한다. 통일 범위는 옷과 소품이 R15에 붙는 방식이다. 캐릭터 전체, 다른 국가·직업의 옷, 저장된 외형 선택, 동물형 몬스터 원본은 일괄 대체하지 않는다.
 
-### 공식 고급 R15 별도 원본 등록 (오너 지시 2026-12-14)
+- 주인공은 선택한 얼굴과 국가복·보유 의상을 유지한다. 주민은 해당 항구·직업의 얼굴·복식, 인간형 몬스터는 기존 종류별 얼굴·복장을 유지한다. 기존 대기·걷기·달리기와 작업·전투 모션은 유지한다.
+- `People/rig_r15_advanced`는 로블록스 공식 52관절 **참고 원본**이다. 라이브러리에 별도 보관하고 `StarterCharacter`나 주민·몬스터의 표시 몸체로 설치·복제하지 않는다. 기존 마레 외형과 분리할 수 없는 고급 관절·손가락·표정은 미지원으로 둔다.
+- 네이티브 겹옷은 실제 `Accessory`의 `Handle`에 원본 메시·안팎 케이지(`WrapLayer`)가 있고, 착용자의 해당 R15 부위에 호환되는 `WrapTarget`과 이름이 같은 부착점이 있을 때만 쓴다. 등록된 `Model`이나 ID만으로 네이티브 착용으로 표시하지 않는다.
+- 기존 등록 GLB는 원화를 바꾸지 않고 검증된 회전·부위 연결을 재사용한다. 호환이 확인된 새 부품만 같은 슬롯을 교체한다. 빈 메시·투명 메시·한쪽만 붙은 장화는 완료로 세지 않는다. 준비 전이면 기존의 맞는 복장을 유지한다.
+- 자산별로 원본·등록 ID·사용권·연결 슬롯·실착 확인을 분리 기록한다. 새 검사를 추가하지 않고 기존 Studio 촬영에서 시작·재소환, 직업별 주민, 인간형 몬스터를 정면·측면·보행 중 확인한다. 파일 입고나 등록만으로 게임 적용이라고 기록하지 않는다.
 
-- 선정: Roblox Corporation의 공식 Mannequin-HigherFidelity, [공식 자료](https://create.roblox.com/docs/avatar/character-bodies/project-files), [원본 ZIP](https://prod.docsiteassets.roblox.com/assets/art/reference-files/Mannequin-HigherFidelity.zip).
-- 목표: 주인공·주민·인간형 몬스터 공용 52관절(몸체 22, 양손 30), 입체 얼굴, 기존 직업별 복장 유지. 로블록스 서비스 내 사용으로 제한하며 CC0로 간주하지 않는다.
-- 기존 자산 등록 경로에 별도 키 `People/rig_r15_advanced`로 연결하는 것을 목표로 한다. 원본의 스킨 가중치·내부 관절·부착점·얼굴·복장 케이지를 제거하지 않는다. 공식 스튜디오에서 고급 R15 가져오기와 적응형 애니메이션 연결이 필요하며 기존 등록 흐름만 사용한다.
-- 현 상태: 오너가 제공한 공식 ZIP 56,298,896바이트와 배포본 SHA-256 `f7f339bb46d8a5a373efd62ad659fc650a392992af1e828836ab7599c00775e8` 일치. 내부 `Mannequin/R15+_Mannequin.rbxm` 311,487바이트, SHA-256 `5ece02d801e41f9bc4ad080ed4a6fec6cb88077faf79c98a9e0cf5f94ab8f4bd`. 실제 원형에는 AnimationConstraint 15개, Bone 37개, HumanoidRigDescription 1개, DigitsRigDescription 2개, FaceControls 1개가 들어 있다. 기존 등록기에 원본 그대로 연결하고 등록된 원형을 기존 Pose에서 재사용한다. 등록번호·Universe 사용권·주인공 적용·실제 실행은 미확인. 별도 신규 검사·등록기·유료 도구를 추가하지 않는다.
+| 슬롯 | 기준 |
+|---|---|
+| 상의·외투 | 상체 `BodyFrontAttachment` 기준. 움직이는 어깨·팔과 몸통의 기존 R15 연결 유지 |
+| 하의·허리 장식 | `WaistCenterAttachment` 등 실제 허리 부착점과 골반 기준. 서 있거나 걸을 때 허리·다리 사이가 뜨지 않게 한다 |
+| 모자·헤어 | 각각 `HatAttachment`, `HairAttachment` 등 승인 원본의 부착점을 사용. 두피·헤어라인·챙을 구분하고 얼굴을 가리지 않게 한다 |
+| 수염·얼굴 장식 | 얼굴 앞과 턱·볼 위치 기준. 머리카락 전체 비율이 아니라 원본별 실측과 해당 부착점을 사용 |
+| 장신구 | 목·어깨·가슴·허리 등 원본에 명시된 부착점. 다른 부위에 임의로 붙이지 않는다 |
+| 신발 | `LeftFootAttachment` / `RightFootAttachment`를 각각 대응하는 발에 연결. 좌우와 밑창 방향을 따로 확인한다 |
+
+참조: [Roblox 겹옷 제작](https://create.roblox.com/docs/art/accessories/layered-clothing), [부착점 규격](https://create.roblox.com/docs/art/accessories/clothing-specifications), [공식 모델 참고 자료](https://create.roblox.com/docs/avatar/character-bodies/project-files).
 
 ## 층 구성 (R15)
 
