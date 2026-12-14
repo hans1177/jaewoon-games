@@ -18732,8 +18732,20 @@ do
 					row.Name = "QuestReward_" .. tostring(reward[3])
 					row.LayoutOrder = 4 + i
 					corner(row, 8)
-					local hasArt = H.hasIconArt(reward[3])
-					if hasArt then
+					-- 양수로 실제 지급된 보상만 등록된 금화 원화를 쓴다. 영수증 없는 기본값·0·손실은 기존 표기를 유지한다.
+					local actualCoin = if i ~= 1 then nil elseif d.naval then d.naval.coinsDelta else (receipt and receipt.coins)
+					local coinArt = if type(actualCoin) == "number" and actualCoin > 0 and actualCoin == amount
+						then AssetIds["Menu/cc0_goldcoins"] else nil
+					local hasArt = coinArt ~= nil or H.hasIconArt(reward[3])
+					if coinArt then
+						local icon = Instance.new("ImageLabel")
+						icon.Name = "QuestRewardCoinArt"
+						icon.BackgroundTransparency, icon.Active = 1, false
+						icon.ScaleType = Enum.ScaleType.Fit
+						icon.Image = "rbxassetid://" .. tostring(coinArt)
+						icon.Position, icon.Size = UDim2.fromOffset(8, 10), UDim2.fromOffset(44, 44)
+						icon.Parent = row
+					elseif hasArt then
 						local icon = modelIcon(row, "FacilityArt", reward[3], COLORS.gold, 44)
 						icon.Position = UDim2.fromOffset(8, 10)
 					end
