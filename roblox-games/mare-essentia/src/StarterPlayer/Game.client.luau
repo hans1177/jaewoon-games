@@ -4362,10 +4362,68 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 		Instance=Instance,Color3=Color3,Enum=Enum,UDim=UDim,UDim2=UDim2,Vector2=Vector2,task=task,TweenInfo=TweenInfo,TweenService=game:GetService("TweenService"),
 		GuiService=game:GetService("GuiService"),
 	})
+	local function openRegionalIssuer(kind,id,preview)
+		if busy or inField or H.sceneBusy or type(id)~="string" or not view or not view.player or not view.player.portId then return false end
+		local here=view.player.portId
+		local function available(group,questId)
+			for _,v in group or {} do if v.id==questId then return v end end
+			return nil
+		end
+		local scope=view.quests or {}
+		local journalActive=available(scope.active,id)
+		local journalAvailable=available(scope.available,id)
+		local function map(portId)
+			if preview then return PortData.Ports[portId]~=nil end
+			if not PortData.Ports[portId] then return false end
+			close()
+			H.selectedMapPort,H.selectedChart,H.showChartPicker=portId,nil,false
+			openTab("map","chart")
+			return true
+		end
+		if kind=="court" and id=="q_royal_sound_survey" then
+			local letter=view.palace and view.palace.courtLetter
+			local hereCourt=here=="copenhagen" and letter and letter.id==id and letter.portId==here
+				and letter.siteId=="copenhagen_sound"
+				and (letter.phase=="letter" or letter.phase=="survey" or letter.phase=="report")
+			if hereCourt then
+				if not preview then close();openTab("harbor",nil,nil,"court",true) end
+				return true
+			elseif here~="copenhagen" then
+				for _, entry in view.mailDocuments or {} do
+					local d=entry.document
+					if d and d.kind=="court" and d.id==id and d.portId=="copenhagen" then return map(d.portId) end
+				end
+				if journalActive then return map("copenhagen") end
+			end
+		elseif kind=="yard" and (id=="intro_yard_1" or id=="intro_yard_2" or id=="intro_yard_3") then
+			local p=PortData.Ports[here]
+			if not (p and p.shipyard and view.shipyard and view.shipyard.available) then return false end
+			local taskRecord=scope.starter and available(scope.starter.entries,id)
+			if not taskRecord or taskRecord.giver~="harbor" or taskRecord.tab~="yard"
+				or (taskRecord.status~="active" and taskRecord.status~="available") then return false end
+			if id=="intro_yard_3" and taskRecord.page~="refit" then return false end
+			if not preview then close();openTab("yard",nil,nil,if id=="intro_yard_3" then "refit" else "maintenance",true) end
+			return true
+		elseif kind=="guild" and (id=="q_side_lisbon_guild_1" or id=="q_side_lisbon_guild_2" or id=="q_side_lisbon_guild_3") then
+			if not (journalActive or journalAvailable) then return false end
+			local contract=view.guild and view.guild.contract
+			if id=="q_side_lisbon_guild_2" and contract and contract.storyQuestId==id and (tonumber(contract.daysLeft) or -1)>=0 then
+				if here~=contract.toPortId then return map(contract.toPortId) end
+				if not preview then close();H.marketPage="guild";openTab("market",nil,nil,"guild",true) end
+				return true
+			end
+			if here~="lisbon" then return journalActive~=nil and map("lisbon") or false end
+			if not table.find(view.facilities or {},"guild") then return false end
+			if not preview then close();H.marketPage="guild";openTab("market",nil,nil,"guild",true) end
+			return true
+		end
+		return false
+	end
 	local crewCue=H.companionStoryCue
 	H.companionStoryCue=nil
 	win.mount(layer, {
 		initialJournalFocus=journalFocus,
+		onRegionalIssuer=openRegionalIssuer,
 		onJournalSummary=function()
 			close()
 			H.openJournal()
@@ -11929,7 +11987,19 @@ function H.renderSystemMail(documents)
 				onClick = function() H.mailDocumentActions[d.kind](d) end } }, 100)
 		end)
 		if expanded then
-			add(function() return mkLabel(content, entry.text, 17, INK_SOFT, false) end)
+			local narrative=require(Shared:WaitForChild("RegionalScholarMailNarratives")).forDocument(d)
+			if narrative then
+				for _,paragraph in narrative.prose do
+					local line=paragraph
+					add(function() return mkLabel(content,line,17,INK_SOFT,false) end)
+				end
+				for _,speech in narrative.lines do
+					local line=speech.speaker.." · "..speech.text
+					add(function() return mkLabel(content,line,17,INK_SOFT,false) end)
+				end
+			else
+				add(function() return mkLabel(content, entry.text, 17, INK_SOFT, false) end)
+			end
 			local function button(label, action)
 				add(function() return mkButton(content, label, COLORS.gold, UDim2.new(1, -6, 0, 48), action, true) end)
 			end
@@ -12003,6 +12073,9 @@ function RENDERERS.market()
 		else H.campaignTradeReturn=nil end
 	end
 	local hasGuild = view.guild and table.find(view.facilities or {}, "guild") ~= nil
+	local localContract = view.guild and view.guild.contract
+	local receivingLisbonStory = localContract and localContract.storyQuestId=="q_side_lisbon_guild_2"
+		and view.player and localContract.toPortId==view.player.portId and (tonumber(localContract.daysLeft) or -1)>=0
 	local page = H.marketPage or (if H.visitFacility == "상인 길드" and hasGuild then "guild" else "board")
 	if page=="guild" and hasGuild then H.renderHarborOpeningLeads("guild") end
 	add(function()
@@ -12024,7 +12097,7 @@ function RENDERERS.market()
 	end)
 	-- [시설 역할 분리] 상인 길드 계약을 별도 영역에 표시한다. 기존 서버 호출 유지.
 	if page == "guild" then
-		if hasGuild then
+		if hasGuild or receivingLisbonStory then
 		add(function() return mkHeader(content, "상인 길드 계약") end)
 		local g = view.guild
 		if g.contract then
@@ -12037,6 +12110,7 @@ function RENDERERS.market()
 				}, 60)
 			end)
 		end
+		if hasGuild then
 		for _, o in g.offers do
 			add(function()
 				return mkRow(content, string.format("%s %d개 → %s", o.goodName, o.amount, o.toPortName), string.format("보상 %d코인 · 명성 +%d", o.reward, o.fame), {
@@ -12044,6 +12118,46 @@ function RENDERERS.market()
 				}, 56)
 			end)
 		end
+		end
+		end
+		if hasGuild and view.player and view.player.portId=="lisbon" then
+			local q1,q2,q3="q_side_lisbon_guild_1","q_side_lisbon_guild_2","q_side_lisbon_guild_3"
+			for _,site in view.sites or {} do
+				local encounter=site.guildStory
+				if site.id=="auto_relic_lisbon_low" and site.portId=="lisbon" and encounter and encounter.id==q1 then
+					add(function() return mkRow(content,"두 장부의 빈칸",encounter.locked or "선박 일지의 출항란과 인수란을 대조할 수 있어요.",{
+						{text="지정 현장으로",color=COLORS.gold,enabled=not encounter.locked,onClick=function()
+							for _,current in view.sites or {} do
+								if current.id==site.id and current.guildStory and current.guildStory.id==q1 and not current.guildStory.locked then
+									H.startField(current,nil,{id=q1,region="europe",node=1})
+									break
+								end
+							end
+						end},
+					},75) end)
+					break
+				end
+			end
+			for _,quest in (view.quests and view.quests.active) or {} do
+				if (quest.id==q1 or quest.id==q2 or quest.id==q3) and (tonumber(quest.progress) or 0)>=(tonumber(quest.amount) or 1) then
+					local questId=quest.id
+					add(function() return mkRow(content,quest.name,"기록을 리스본 길드에 확인합니다.",{
+						{text="길드 보고",color=COLORS.gold,onClick=function() call("Claim",{questId=questId}) end},
+					},68) end)
+				elseif quest.id==q3 then
+					add(function() return mkRow(content,quest.name,quest.summary,{
+						{text="목재 납품",color=COLORS.gold,onClick=function() call("TurnIn",{questId=q3}) end},
+					},68) end)
+				end
+			end
+			for _,quest in (view.quests and view.quests.available) or {} do
+				if quest.id==q3 then
+					add(function() return mkRow(content,quest.name,quest.summary,{
+						{text="목재 납품",color=COLORS.gold,onClick=function() call("TurnIn",{questId=q3}) end},
+					},68) end)
+					break
+				end
+			end
 		end
 		-- 일반 길드 의뢰는 길드 건물 유무와 관계없이 기존 공개 범위를 유지한다.
 	add(function() return mkHeader(content, "길드 의뢰 보드 (7일마다 바뀌어요)") end)
@@ -13885,8 +13999,17 @@ function H.startField(s, acquisition, storyReturn, court)
 	local special=s.storyBossRoom or s.storyInquiry or s.storyWarRescue
 	local rescue=storyReturn and not storyReturn.clueStage and not acquisition and not court and s.storyWarRescue
 		and s.storyWarRescue.questId==storyReturn.id and not s.storyWarRescue.locked and not s.storyWarRescue.recordReady and s.storyWarRescue or nil
-	local explicitRoute=storyReturn and not storyReturn.clueStage and not acquisition
-		and special and special.questId==storyReturn.id and special.locked==nil and not special.recordReady
+	local guildRequest=storyReturn and not storyReturn.clueStage and not acquisition and not court and storyReturn.id=="q_side_lisbon_guild_1"
+	local guildField=guildRequest and s.id=="auto_relic_lisbon_low" and s.portId=="lisbon"
+		and view and view.player and view.player.portId=="lisbon"
+		and s.guildStory and s.guildStory.id==storyReturn.id and s.guildStory.locked==nil
+	if guildRequest and not guildField then
+		message,messageOk="리스본 길드의 지정 현장과 현재 자격을 확인해 주세요.",false
+		render()
+		return
+	end
+	local explicitRoute=guildField or (storyReturn and not storyReturn.clueStage and not acquisition
+		and special and special.questId==storyReturn.id and special.locked==nil and not special.recordReady)
 	if not acquisition and not court and not explicitRoute and (not s.unlocked or (s.left or 0) <= 0) then
 		message = if (s.left or 0) <= 0 then "이미 조사를 마친 탐험지예요" else string.format("모험 Lv.%d부터 입장할 수 있어요", s.minLevel)
 		messageOk = false
@@ -14135,6 +14258,11 @@ function H.startField(s, acquisition, storyReturn, court)
 					openTab("harbor", nil, nil, "court", true)
 					return
 				end
+				if guildField then
+					H.marketPage="guild"
+					openTab("market",nil,nil,"guild",true)
+					return
+				end
 				if returnToStory then
 					task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id)
 					return
@@ -14182,7 +14310,8 @@ function H.startField(s, acquisition, storyReturn, court)
 				elseif s.minLevel >= 3 then message ..= " · 미완료 두목은 만피로 재시작" end
 				messageOk = false
 				render()
-				if returnToStory then task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id) end
+				if guildField then H.marketPage="guild";openTab("market",nil,nil,"guild",true)
+				elseif returnToStory then task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id) end
 			end
 		end,
 	})

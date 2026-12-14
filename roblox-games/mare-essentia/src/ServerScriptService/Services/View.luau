@@ -760,6 +760,18 @@ return function(D, S)
 					locked = blocked,
 					unlocked = blocked == nil,
 				})
+				-- Only the actual Lisbon issuer can carry an owned record into its exact field inquiry.
+				-- Ordinary explored-all sites remain closed; the existing story field handler revalidates independently.
+				local issuedGuild=D.Quests.GuildStory
+				local fieldCommission=issuedGuild and D.Quests.ById[issuedGuild.FieldQuest]
+				if fieldCommission and fieldCommission.id=="q_side_lisbon_guild_1" and fieldCommission.facilityGiver=="guild"
+					and state.portId=="lisbon" and site.portId==fieldCommission.portId and site.id==fieldCommission.exploreSite
+					and table.find(site.pool,fieldCommission.cardId) and not state.quests.done[fieldCommission.id]
+					and S.Facility.hasHere(state,"guild") and S.Quest.visible(state,fieldCommission)
+					and S.Quest.progress(state,fieldCommission)<fieldCommission.amount then
+					view.sites[#view.sites].guildStory={id=fieldCommission.id,
+						locked=S.Discovery.siteBaseBlockReason(state,site) or S.Discovery.cardBlockReason(state,D.Cards.ById[fieldCommission.cardId])}
+				end
 				-- The letter opens its known site without starting the quest or changing ordinary field rewards.
 				if court and S.Quest.courtGround(state, court.id, site.id, true) then
 					view.sites[#view.sites].courtSurvey = { id = court.id, locked = S.Discovery.siteBaseBlockReason(state, site), observation = D.Quests.ById[court.id].courtLetter.observation }
@@ -1107,11 +1119,11 @@ return function(D, S)
 					prevEnding = previous and select(2, S.Quest.storyOf(previous)) or nil,
 					nextName = nextName,
 				})
-			elseif not state.quests.done[q.id] and S.Quest.visible(state, q) and q.kind == "deliver" and q.strand ~= "main" and (q.portId ~= state.portId or shownDeliver >= DELIVER_SHOWN_MAX) then
+			elseif not state.quests.done[q.id] and S.Quest.visible(state, q) and q.kind == "deliver" and q.strand ~= "main" and q.id ~= "q_side_lisbon_guild_3" and (q.portId ~= state.portId or shownDeliver >= DELIVER_SHOWN_MAX) then
 				-- 납품 의뢰는 지금 항구의 주점 게시판만, 최대 몇 개까지만 보여 준다 (나머지는 개수만 알린다)
 				view.quests.otherPortDeliver += 1
 			elseif not state.quests.done[q.id] and S.Quest.visible(state, q) then
-				if q.kind == "deliver" then
+				if q.kind == "deliver" and q.id ~= "q_side_lisbon_guild_3" then
 					shownDeliver += 1
 				end
 				table.insert(view.quests.available, { id = q.id, name = q.name, starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage, speaker = q.speaker, summary = q.summary .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, goodId=q.goodId, exploreSite=q.exploreSite, cardId=q.cardId, leaderId=q.leaderId,
@@ -1724,6 +1736,7 @@ return function(D, S)
 					amount = c.amount,
 					toPortName = D.Ports.Ports[c.toPortId].name,
 					toPortId = c.toPortId,
+					storyQuestId = c.storyQuestId,
 					reward = c.reward,
 					daysLeft = c.deadline - state.day,
 					have = state.cargo[c.goodId] or 0,

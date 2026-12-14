@@ -1,6 +1,8 @@
 --!strict
 -- 퀘스트 데이터. 진행도는 플레이어 상태에서 계산한다 (Quest 서비스 참고).
 
+local GuildStory = require(script.Parent.GuildStory)
+
 export type Quest = {
 	id: string,
 	name: string,
@@ -64,6 +66,7 @@ export type Quest = {
 	chapter: string?,
 	guide: string?,
 	afterPrologue: boolean?, -- 시작 국가 서막(pr_<국가>_4)을 마쳐야 보인다
+	facilityGiver: string?, -- 실제 시설에서 발행하는 지역 이야기
 	starterGiver: string?, -- 입문 의뢰를 제공하는 기존 시설 메뉴
 	starterTab: string?, -- 실제 목표를 수행하는 기존 메뉴
 	starterPage: string?, -- 기존 메뉴 내부의 목표 구역
@@ -867,6 +870,9 @@ do
 	end
 end
 
+-- 리스본 상인 길드의 단일 지역 연속 이야기.
+for _, q in GuildStory.Quests do table.insert(Quests, q :: Quest) end
+
 -- [대륙 카드 획득] 일반 퀘스트·서막 자동 지급에 섞지 않는 현지 도전.
 local CardAcquisition = require(script.Parent.CardAcquisition) :: any
 for _, arc in CardAcquisition.CompanionStories do
@@ -1254,6 +1260,7 @@ return {
 	ById = ById,
 	CardAcquisition = CardAcquisition,
 	HarborStoryLeads = require(script.Parent.HarborStoryLeads),
+	GuildStory = GuildStory,
 	Grade = Grade,
 	Story = Story,
 	NextOf = NEXT_OF, -- 기존 단일 후속 참조 호환

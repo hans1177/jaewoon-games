@@ -12,7 +12,7 @@ return function(D, S)
 	-- [연출씬] 장면 분위기·길이·목적지 정보(클라이언트 연출 전용, 저장 안 함)
 	local MOOD = { win = "war", war_clear = "war", duel_leader = "war", order_patrol = "war",
 		research = "scholar", understand = "scholar", understand_card = "scholar", field = "scholar", present = "scholar", expo = "scholar", discover_card = "scholar",
-		deliver = "commerce", stock = "commerce", dividend = "commerce", joint = "commerce" }
+		deliver = "commerce", guild_contract = "commerce", stock = "commerce", dividend = "commerce", joint = "commerce" }
 	local function sceneMeta(scene, quest)
 		scene.questId = quest.id
 		scene.portId = quest.portId
@@ -62,7 +62,7 @@ return function(D, S)
 			return if route then rules.progress(route,a) else 0
 		elseif quest.kind == "deliver" then
 			return a.delivered
-		elseif quest.kind == "starter_event" then
+		elseif quest.kind == "starter_event" or quest.kind == "guild_contract" then
 			return a.delivered or 0
 		elseif quest.kind == "starter_plating" then
 			return if (state.ship.plating or 0) >= 1 then 1 else 0
@@ -127,6 +127,7 @@ return function(D, S)
 		elseif quest.kind == "court_survey" then
 			return if (a.delivered or 0) >= quest.amount then quest.amount else 0
 		elseif quest.kind=="discover_card" then
+			if quest.facilityGiver == "guild" and (a.delivered or 0) < quest.amount then return 0 end
 			if quest.portId and (quest.chapter or quest.exploreSite) and state.portId~=quest.portId then return 0 end
 			if quest.exploreSite and quest.cardId and D.Quests.CardAcquisition.isLinkedQuest(quest) and not (a.delivered and a.delivered>=1) then
 				local origin=state.cardOrigins and state.cardOrigins[quest.cardId]
@@ -231,7 +232,7 @@ return function(D, S)
 		return progressWith(state, quest, state.quests.active[quest.id])
 	end
 
-	local ACTION_BOUND = { deliver=true, win=true, duel_leader=true, war_clear=true, choice=true, starter_station=true, starter_event=true, starter_deck=true }
+	local ACTION_BOUND = { deliver=true, guild_contract=true, win=true, duel_leader=true, war_clear=true, choice=true, starter_station=true, starter_event=true, starter_deck=true }
 	-- Accumulated collection records can be inspected while open; no numeric
 	-- progress is invented for quests requiring an exact first action.
 	local function progressAny(state,quest)
@@ -254,7 +255,14 @@ return function(D, S)
 	end
 
 	-- 동료 전용 퀘스트는 호감도가 모자라면 아직 보이지 않는다
+	local function facilityStoryHere(state, quest)
+		return not quest.facilityGiver or (quest.portId == state.portId and S.Facility.hasHere(state, quest.facilityGiver))
+	end
+
 	local function visible(state, quest)
+		if quest.facilityGiver and not state.quests.active[quest.id] and not state.quests.done[quest.id] and not facilityStoryHere(state, quest) then
+			return false, "지정 항구의 시설에서 이야기를 확인해 주세요"
+		end
 		if quest.courtLetter and not state.quests.active[quest.id] and not state.quests.done[quest.id] then
 			return false,"왕궁 서신의 지정 현장에서 첫 행동을 진행해 주세요"
 		end
@@ -352,7 +360,9 @@ return function(D, S)
 				return false, "지정 항구에서 진행해 주세요"
 			end
 		end
+		if not facilityStoryHere(state, quest) then return false, "지정 항구의 시설에서 이야기를 진행해 주세요" end
 		if (mode=="delivery" and quest.kind~="deliver")
+			or (mode=="guild-contract" and (quest.kind~="guild_contract" or quest.facilityGiver~="guild"))
 			or (mode=="field" and (quest.kind~="discover_card" or not quest.exploreSite or quest.cardAcquisitionRegion))
 			or (mode=="starter" and not quest.starterGiver)
 			or (mode=="story-choice" and quest.kind~="choice")
@@ -736,6 +746,7 @@ return function(D, S)
 		end
 		local allowed,reason=visible(state,quest)
 		if not allowed then return false,reason end
+		if not facilityStoryHere(state, quest) then return false, "지정 항구의 시설에서 기록을 확인해 주세요" end
 		if quest.portId and quest.portId~=state.portId and not quest.cardAcquisitionRegion and (quest.kind=="deliver" or quest.exploreSite) then
 			return false,"기록을 확인할 지정 항구에 들러 주세요"
 		end
@@ -849,7 +860,7 @@ return function(D, S)
 		local pick = nil
 		for _, quest in D.Quests.Quests do
 			if not state.quests.done[quest.id] and not state.quests.active[quest.id] and not quest.starterGiver and not D.Quests.CardAcquisition.isPortRequest(quest) and not (state.storySeen or {})["quest_lead:"..quest.id] and not isAuto(quest) and visible(state,quest)
-				and not quest.courtLetter and (quest.kind ~= "deliver" or quest.portId == state.portId) then
+				and not quest.courtLetter and not quest.facilityGiver and (quest.kind ~= "deliver" or quest.portId == state.portId) then
 				if quest.companionId then
 					if quest.companionId == personId then
 						pick = quest

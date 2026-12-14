@@ -672,6 +672,13 @@ return function(D)
 		s.title = math.floor(num(saved.title, 0, 0, #D.Facilities.TITLES))
 		if type(saved.contract) == "table" and D.Ports.Goods[saved.contract.goodId] and D.Ports.Ports[saved.contract.toPortId] then
 			local c = saved.contract
+			local guildStory = D.Quests.GuildStory
+			local story = guildStory and D.Quests.ById[guildStory.ContractQuest]
+			local record = story and s.quests.active[story.id]
+			local origin = story and D.Ports.Ports[story.portId]
+			local storyMarker = story and record and record.delivered < story.amount
+				and c.storyQuestId == story.id and s.quests.done[story.storyAfter] == true and not s.quests.done[story.id]
+				and origin and c.toPortId ~= origin.id and table.find(origin.produces, c.goodId) ~= nil
 			s.contract = {
 				goodId = c.goodId,
 				amount = math.floor(num(c.amount, 1, 1, 100)),
@@ -679,6 +686,7 @@ return function(D)
 				reward = math.floor(num(c.reward, 0, 0, 1e7)),
 				fame = math.floor(num(c.fame, 0, 0, 1000)),
 				deadline = math.floor(num(c.deadline, 0, 0, 1e9)),
+				storyQuestId = if storyMarker then story.id else nil,
 			}
 		end
 		if type(saved.collected) == "table" then

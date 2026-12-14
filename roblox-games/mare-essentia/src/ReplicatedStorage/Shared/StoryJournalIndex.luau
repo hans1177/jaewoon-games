@@ -1,5 +1,6 @@
 --!nonstrict
 -- Read-only journal projection of existing authored stories; never accepts, travels or awards.
+local Issuers = require(script.Parent.RegionalIssuerJournal)
 local J = {}
 local ORDER = { Voyage="항해", Cargo="교역", Ground="현장 조사", Naval="해전", Duel="카드 대결" }
 local rank={active=1,available=2,clue=3,done=4}
@@ -87,6 +88,12 @@ function J.collect(ctx,view)
 	local out,used={},{}
 	local battleGroups={}
 	local here=view.player and view.player.portId
+	-- Reuse exact scholar facility declarations for research classification;
+	-- no separate quest, inferred theme, or change to the server's action states.
+	local researchLeads={}
+	for _,lead in ctx.Quests.HarborStoryLeads or {} do
+		if lead.facility=="scholar" and lead.category=="research" then researchLeads[lead.journal]=lead end
+	end
 	local chests=(view.cardAcquisition or {}).battleChests or {}
 	local owned=(view.cardbook or {}).owned or {}
 	local known={}
@@ -185,7 +192,11 @@ function J.collect(ctx,view)
 			local n=node(report.id,#ns+1,report.name,nil,status,if status=="done" then report.closing else report.teaser)
 			n.knowledge=report.cardId; n.questId=report.after;table.insert(ns,n)
 		end
-		add({key=story.key,name=story.name,region=story.region or "shared",category="explore",nodes=ns,
+		local lead=researchLeads[story.key]
+		local first=story.steps[1] and story.steps[1].q
+		local research=lead and first and lead.quest==first.id and lead.port==first.portId
+			and lead.site==first.exploreSite and lead.card==first.cardId
+		add({key=story.key,name=story.name,region=story.region or "shared",category=if research then "research" else "explore",nodes=ns,
 			edges=if #edges>0 then edges else nil,teaser=story.teaser,openKind="quest"})
 	end
 
@@ -329,6 +340,7 @@ function J.collect(ctx,view)
 	end
 	historical(history.pending,true)
 	for _, event in history.chronicle or {} do if event.known then historical(event,false) end end
+	for _, issuer in Issuers.collect(ctx,view,A,node) do add(issuer) end
 	-- Some older local activities were only shown in an activity menu. Surface the same
 	-- live server quest in the journal once, without inventing quests or changing a state.
 	local indexed={}
