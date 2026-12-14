@@ -1,13 +1,13 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-14 20:17 UTC
+갱신: 2026-12-14 20:37 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
 | Animals | MODEL_ORIGINAL_EXCEPTION_REQUIRED | 2 |
-| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 42 |
+| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 45 |
 | Animals | MODEL_PROOF_HASH_OR_SIZE | 1 |
 | Animals | MODEL_PROOF_INVALID | 1 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
@@ -27,6 +27,9 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-14T20:37Z | `/Vibe2Transfer/inbox/Animals/pac_tasmanian_devil.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T20:37Z | `/Vibe2Transfer/inbox/Animals/zoo_elk.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T20:37Z | `/Vibe2Transfer/inbox/Animals/zoo_orangutan.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T20:17Z | `/Vibe2Transfer/inbox/Animals/lion.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T16:33Z | `/Vibe2Transfer/inbox/Animals/am_beaver.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T16:33Z | `/Vibe2Transfer/inbox/Animals/am_bison.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
@@ -104,6 +107,3 @@
 | 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/zoo_reindeer.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
 | 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/zoo_arctic_fox.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
 | 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/zoo_flamingo.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
-| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/zoo_albatross.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
-| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/zoo_hippo.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
-| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/zoo_bengal_tiger.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
