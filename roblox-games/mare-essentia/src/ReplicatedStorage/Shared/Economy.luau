@@ -1156,7 +1156,12 @@ function E.stepCivilization(w, t, gdp, grainProd, grainCons, reliefServed)
 	local tax = math.clamp(taxRate, 0.05, 0.2) * (gdp + t.sector.trade)
 	t.treasury += tax
 	-- 건설: 세수의 절반을 건축에 쓴다 (국고가 비면 못 짓는다)
-	local bspend = stepBuildingProjects(t, math.min(t.treasury, tax * 0.5), w)
+	local bspend
+	if t.id == urbanCharter.portId and t.civTech[urbanCharter.id] == true then
+		bspend = stepBuildingProjects(t, math.min(t.treasury, tax * 0.5), w)
+	else
+		bspend = E.stepBuildings(t, math.min(t.treasury, tax * 0.5))
+	end
 	t.treasury -= bspend
 	t.housingRatio = E.housingCap(t) / math.max(t.pop, 1)
 	t.unemp = math.clamp(1 - E.jobsCap(t) / math.max(t.pop * 0.6, 1), 0, 0.6)
