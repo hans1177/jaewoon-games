@@ -93,7 +93,7 @@ permissions:
 # [정체 복구] 평소에는 중단 없이 순차 등록한다. 저장소 체크아웃이 멈춘 경우만
 # 명시된 복구 커밋에서 기존 실행을 종료하고 최신 메인의 동일 정식 등록기로 재개한다.
 concurrency:
-  group: owner-mare-essentia-assets
+  group: ${{ (inputs.wardrobe_prepare == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]'))) && 'owner-mare-wardrobe-private' || 'owner-mare-essentia-assets' }}
   cancel-in-progress: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-recover-stalled-run]') }}
 
 jobs:
@@ -178,13 +178,13 @@ jobs:
           print('MARE_WARDROBE_PRIVATE_REFERENCES=2')
           '@ | python -I -B -
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_REFERENCE_FAILED' }
-      - name: Measure all existing garment rest frames in Blender
+      - name: Measure and sculpt all existing private garment cage candidates
         run: |
           $ErrorActionPreference = 'Stop'
           $root = $env:WARDROBE_PRIVATE
-          & $env:VIBE2_BLENDER_BINARY --background --factory-startup --disable-autoexec --python-exit-code 1 --python "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py" -- --measure-reference --body-reference (Join-Path $root 'HipToBeSquare.fbx') --body-sha256 66d38448021469d9bd2b0e8e8ac0d20423b18c00058b555a314f79ca1f548cdf --cage-template (Join-Path $root 'Clothing_Cage_Template.fbx') --template-sha256 607b9f630555e89ee0403623b397cf5ab0f4089244253c6481f9bd7d6ecd260f --private-output $root
+          & $env:VIBE2_BLENDER_BINARY --background --factory-startup --disable-autoexec --python-exit-code 1 --python "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py" -- --measure-reference --prepare-candidates --body-reference (Join-Path $root 'HipToBeSquare.fbx') --body-sha256 66d38448021469d9bd2b0e8e8ac0d20423b18c00058b555a314f79ca1f548cdf --cage-template (Join-Path $root 'Clothing_Cage_Template.fbx') --template-sha256 607b9f630555e89ee0403623b397cf5ab0f4089244253c6481f9bd7d6ecd260f --private-output $root
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_MEASUREMENT_FAILED' }
-      - name: Return private measurement receipt only
+      - name: Return private measurement and cage candidates to Dropbox
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
@@ -210,6 +210,40 @@ jobs:
           else:
             if old.get('content_hash')!=dropbox_hash(raw): raise ValueError('WARDROBE_RECEIPT_CONFLICT')
           print('MARE_WARDROBE_PRIVATE_MEASUREMENT='+sha)
+          from concurrent.futures import ThreadPoolExecutor
+          root=Path(os.environ['WARDROBE_PRIVATE'])
+          summary=json.loads((root/'cage-summary.json').read_text(encoding='utf-8'))
+          if summary['stage']!='PRIVATE_CAGE_CANDIDATES' or summary['registrationApproved'] is not False or summary['requested']!=19:
+            raise ValueError('WARDROBE_CANDIDATE_SUMMARY_INVALID')
+          files=[]
+          for item in summary['rows']:
+            name=item['file']; receipt=item['receipt']
+            if Path(name).name!=name or Path(receipt).name!=receipt or not name.endswith('-cage-candidate.blend') or receipt!=Path(name).with_suffix('.json').name:
+              raise ValueError('WARDROBE_CANDIDATE_PATH_INVALID')
+            blend=root/'candidates'/name
+            proof=root/'candidates'/receipt
+            if hashlib.sha256(blend.read_bytes()).hexdigest()!=item['sha256'] or json.loads(proof.read_text(encoding='utf-8'))['registrationApproved'] is not False:
+              raise ValueError('WARDROBE_CANDIDATE_IDENTITY_MISMATCH')
+            files.extend((blend,proof))
+          def save(path):
+            if path.stat().st_size>50*1024*1024: raise ValueError('WARDROBE_PRIVATE_FILE_TOO_LARGE')
+            raw=path.read_bytes()
+            digest=hashlib.sha256(raw).hexdigest()
+            dst='/Vibe2Transfer/unassigned/wardrobe-'+path.stem+'-'+digest[:16]+path.suffix
+            try: old=db.rpc('files/get_metadata',{'path':dst})
+            except RuntimeError as e:
+              if str(e)!='DROPBOX_HTTP_409_PATH_NOT_FOUND': raise
+              db.upload(dst,raw)
+            else:
+              if old.get('content_hash')!=dropbox_hash(raw): raise ValueError('WARDROBE_PRIVATE_CONFLICT')
+            return {'file':path.name,'dropboxPath':dst,'sha256':digest}
+          with ThreadPoolExecutor(max_workers=4) as pool:
+            summary['dropboxFiles']=list(pool.map(save,files))
+          report=root/'cage-summary.json'
+          report.write_text(json.dumps(summary,indent=2),encoding='utf-8')
+          save(report)
+          print('MARE_WARDROBE_PRIVATE_CANDIDATES='+str(summary['completed'])+'/19')
+          if summary['completed']!=19: raise ValueError('WARDROBE_PARTIAL_CANDIDATES_RETAINED')
           '@ | python -I -B -
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_PRIVATE_RECEIPT_FAILED' }
   register:
