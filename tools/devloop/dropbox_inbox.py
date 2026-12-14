@@ -1030,25 +1030,33 @@ def knowledge_zoology_ids(fields):
             if field == "Zoology" and re.fullmatch(r"[a-z0-9_]+", card)}
 
 
-def local_preflight(src, path, kind, fn, listed_size, listed_hash, local_source, knowledge_card=False):
-    """Download and validate immutable bytes; only the caller writes the repository ledger."""
+def read_listed_bytes(src, path, limit, listed_size, listed_hash, local_source):
+    """Read one immutable listing receipt; paths alone are not an identity."""
     if (type(listed_size) is not int or listed_size < 0
             or not isinstance(listed_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", listed_hash)):
-        return None, "INBOX_SOURCE_RECEIPT_INVALID", None, None
-    limit = MAX_IMAGE if kind in IMAGE_KINDS else MAX_MODEL
+        return None, "INBOX_SOURCE_RECEIPT_INVALID", None
     if listed_size > limit:
-        return None, "DROPBOX_RESPONSE_LIMIT", None, None
+        return None, "DROPBOX_RESPONSE_LIMIT", None
     try:
         raw = src.download(path, limit)
     except RuntimeError as err:
-        return None, str(err), None, None
+        return None, str(err), None
     except OSError:
-        return None, "INBOX_SOURCE_READ_FAILED", None, None
+        return None, "INBOX_SOURCE_READ_FAILED", None
     if len(raw) != listed_size:
-        return None, "INBOX_SOURCE_CHANGED_AFTER_LIST", None, None
+        return None, "INBOX_SOURCE_CHANGED_AFTER_LIST", None
     raw_hash = hashlib.sha256(raw).hexdigest()
     if (raw_hash if local_source else dropbox_hash(raw)) != listed_hash:
-        return None, "INBOX_SOURCE_CHANGED_AFTER_LIST", None, None
+        return None, "INBOX_SOURCE_CHANGED_AFTER_LIST", None
+    return raw, None, raw_hash
+
+
+def local_preflight(src, path, kind, fn, listed_size, listed_hash, local_source, knowledge_card=False):
+    """Download and validate immutable bytes; only the caller writes the repository ledger."""
+    limit = MAX_IMAGE if kind in IMAGE_KINDS else MAX_MODEL
+    raw, why, raw_hash = read_listed_bytes(src, path, limit, listed_size, listed_hash, local_source)
+    if why:
+        return None, why, None, None
     if kind in IMAGE_KINDS:
         from PIL import Image
         try:
@@ -1065,24 +1073,44 @@ def local_preflight(src, path, kind, fn, listed_size, listed_hash, local_source,
     return result, None, digest, blob_sha(data)
 
 
+def preflight_pair(asset_job, proof_entry, registered_digest, known):
+    """Read one candidate and its sole proof in the existing bounded worker."""
+    result, why, digest, data_blob = asset = local_preflight(*asset_job)
+    if not result or why or proof_entry is None or (registered_digest == digest and data_blob in known):
+        return asset, None, None
+    src, _, _, _, _, _, local_source, _ = asset_job
+    raw, why, _ = read_listed_bytes(src, proof_entry["path_display"], MAX_PROOF,
+                                     proof_entry.get("size"), proof_entry.get("content_hash"), local_source)
+    if why:
+        why = {
+            "INBOX_SOURCE_CHANGED_AFTER_LIST": "MODEL_PROOF_CHANGED_AFTER_LIST",
+            "INBOX_SOURCE_RECEIPT_INVALID": "MODEL_PROOF_RECEIPT_INVALID",
+            "DROPBOX_RESPONSE_LIMIT": "MODEL_PROOF_RESPONSE_LIMIT",
+        }.get(why, "MODEL_PROOF_DOWNLOAD_FAILED")
+    return asset, raw, why
+
+
 def ordered_preflight(inputs, workers):
     """Download and preflight in a bounded window; consume results in original order."""
+    def skipped(why):
+        return (None, why, None, None), None, None
+
     if workers == 1:
         for context, job, why in inputs:
-            yield context, local_preflight(*job) if job is not None else (None, why, None, None)
+            yield context, preflight_pair(*job) if job is not None else skipped(why)
         return
-    # 다운로드·이미지 해석은 최대 4개, 상태 기록·충돌 처리·등록은 기존 단일 작성 흐름.
+    # 원본·증빙 읽기는 최대 4개, 검수·상태 기록·충돌 처리·등록은 기존 단일 작성 흐름.
     # Executor.map의 전체 선행 작업 예약을 피하고 요청/메모리 사용량을 제한한다.
     pending = deque()
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for context, job, why in inputs:
-            pending.append((context, pool.submit(local_preflight, *job) if job is not None else None, why))
+            pending.append((context, pool.submit(preflight_pair, *job) if job is not None else None, why))
             if len(pending) == workers:
                 current, future, reason = pending.popleft()
-                yield current, future.result() if future is not None else (None, reason, None, None)
+                yield current, future.result() if future is not None else skipped(reason)
         while pending:
             current, future, reason = pending.popleft()
-            yield current, future.result() if future is not None else (None, reason, None, None)
+            yield current, future.result() if future is not None else skipped(reason)
 
 
 def main():
@@ -1163,12 +1191,19 @@ def main():
             elif kind in MODEL_KINDS and not fn.endswith(".glb"):
                 why = "모델 폴더에는 glb 만(FBX 는 GLB 로 바꿔서)"
             is_knowledge_card = kind == "CardArt" and stem in card_fields
-            job = (src, path, kind, fn, e.get("size"), e.get("content_hash"), bool(local), is_knowledge_card) if why is None else None
+            job = None
+            if why is None:
+                proof_entry = proof_entries[0] if len(proof_entries) == 1 else None
+                existing = registry.get(kind + "/" + stem, {}) if proof_entry else {}
+                registered_digest = (existing.get("sourceSha256") if existing.get("assetId")
+                                     and existing.get("usePermissionGranted") is True else None)
+                asset_job = (src, path, kind, fn, e.get("size"), e.get("content_hash"), bool(local), is_knowledge_card)
+                job = (asset_job, proof_entry, registered_digest, known)
             yield (e, path, kind, fn, stem, model, zoo_key, proof_entries, proof_hash, prev), job, why
 
     workers = 1 if "--serial-preflight" in sys.argv else PREFLIGHT_WORKERS
     log("DROPBOX_INBOX_READ_PARALLELISM", workers)
-    for context, (result, why, digest, data_blob) in ordered_preflight(inputs(), workers):
+    for context, ((result, why, digest, data_blob), listed_proof, proof_error) in ordered_preflight(inputs(), workers):
         e, path, kind, fn, stem, model, zoo_key, proof_entries, proof_hash, prev = context
         rec = {"content_hash": e.get("content_hash"), "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "kind": kind}
         if approved_stage is not None:
@@ -1219,8 +1254,10 @@ def main():
                 reason = "MODEL_PROOF_REQUIRED" if not proof_entries else "MODEL_PROOF_AMBIGUOUS"
                 if len(proof_entries) == 1:
                     proof_path = proof_entries[0]["path_display"]
+                    reason = proof_error or "MODEL_PROOF_DOWNLOAD_FAILED"
+                    raw_proof = listed_proof
+                if raw_proof is not None:
                     try:
-                        raw_proof = src.download(proof_path, MAX_PROOF)
                         checked_proof, reason = check_model_proof(kind, fn, data, raw_proof)
                         if not reason and checked_proof != json.loads(raw_proof):
                             raw_proof = (json.dumps(checked_proof, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
@@ -1397,8 +1434,6 @@ def main():
                 "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
             }, open(os.path.join(d, name + ".license.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
         registrar_error = None
-        if kind in MODEL_KINDS:
-            rec['sha256'] = digest
         try:
             r = subprocess.run([sys.executable, os.path.join(REPO, "tools", "devloop", "register_asset.py"), GAME, "--kind=" + kind, "--prefix=" + name], capture_output=True, text=True, timeout=180)
             log(r.stdout.strip()[-400:])
