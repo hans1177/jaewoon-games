@@ -1161,9 +1161,12 @@ function Window.mount(root: any, ctx: any)
 		if not root.Parent then return end
 		drawTabs()
 		clear(pane)
-		headerTitle.Text=if tab=="quests" and journal then "내 저널 · 이야기" else "이야기와 물품 상자"
+		local isStoryJournal=tab=="quests" and journal
+		headerTitle.Text=if isStoryJournal then "내 저널 · 이야기" else "이야기와 물품 상자"
+		-- The existing Story tab already supplies the visible heading; preserve the logical title string.
+		headerTitle.TextTransparency=if isStoryJournal then 1 else 0
 		if summaryButton then
-			summaryButton.Visible = tab=="quests" and journal
+			summaryButton.Visible = isStoryJournal
 			headerTitle.Size = UDim2.new(1, if summaryButton.Visible then -190 else -104, 1, 0)
 		end
 		if tab == "box" then
