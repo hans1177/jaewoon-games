@@ -92,6 +92,13 @@ jobs:
                 if [ "$depth" -ne 0 ]; then
                   git fetch --no-tags --depth="$depth" --filter=blob:none origin "$base" "$head"
                 fi
+                # An exact ancestor proves the requested base is the unique best common ancestor.
+                # In this case unrelated shallow branches cannot change the comparison.
+                if git merge-base --is-ancestor "$base" "$head"; then
+                  common_base="$base"
+                  proven=true
+                  break
+                fi
                 common_base="$(git merge-base --all "$base" "$head" || true)"
                 if ! [[ "$common_base" =~ ^[a-f0-9]{40}$ ]]; then continue; fi
                 if [ -s "$shallow_file" ]; then
