@@ -30,7 +30,8 @@ function Scene.new(ctx, engine)
 	overlap.MaxParts = 1
 
 	function scope.inside(p)
-		return folder.Parent ~= nil and math.abs(p.X - origin.X) <= half - 7
+		return folder.Parent ~= nil and folder:GetAttribute("FieldStoryBossRoomActive") ~= true
+			and math.abs(p.X - origin.X) <= half - 7
 			and math.abs(p.Z - origin.Z) <= half - 7 and math.abs(p.Y - origin.Y) <= 96
 	end
 
@@ -257,8 +258,8 @@ function Scene.new(ctx, engine)
 	-- Fresh, bounded samples at activation and after warning. No frame-loop
 	-- replanning; an obstruction causes a cancellation, not a reroll.
 	function scope.recheck(placement, step)
-		if not folder.Parent or folder:GetAttribute("FieldRouteStep") ~= step
-			or (placement.modelKey and not scope.hasModel(placement.modelKey)) then return false end
+		if not folder.Parent or folder:GetAttribute("FieldStoryBossRoomActive") == true
+			or folder:GetAttribute("FieldRouteStep") ~= step or (placement.modelKey and not scope.hasModel(placement.modelKey)) then return false end
 		refreshBlockers()
 		local function live(p)
 			local want = world(p)

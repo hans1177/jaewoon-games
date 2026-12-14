@@ -34,6 +34,7 @@ export type Quest = {
 	courtLetter: { legacyId: string, fame: number, investment: number, observation: string }?, -- real sealed letter and first field action
 	storyEventAfter: string?, -- 실제 도시 장면 선택 기록에서 열리는 의뢰
 	fieldGuard: string?, -- 해당 이야기에서만 사용되는 기존 현장 두목 외형
+	fieldBossRoom: string?, -- 이 이야기 현장에서만 열리는 별도 전투 공간
 	storyAfter: string?, -- 추가로 연결한 장; 이미 받은 기존 의뢰는 소급 잠그지 않음
 	strand: string?, -- 스토리 갈래: main(서막) | companion(동료) | history(역사) | person(인물)
 	story: string?, -- 왜 이 일을 하는가 (이야기)
@@ -85,7 +86,7 @@ local Quests: { Quest } = {
 		result="약방 주인은 확인하지 못한 문장을 작은 글씨로 남기고, 버드나무의 관찰 기록과 분리해 묶었다.",
 		rewardCoins = 450, rewardFame = 20, rewardCareer = "adventure", rewardXp = 90 },
 	{ id = "q_lost_chart_house", name = "재 아래 집의 서재", kind = "discover_card", portId = "naples", exploreSite = "pompeii_ruins",
-		cardId = "site_pompeii", discoveryClue = {cardId="min_vesuvius",siteId="vesuvius_slopes"}, storyEventAfter="lc_3", fieldGuard="boss_g16",
+		cardId = "site_pompeii", discoveryClue = {cardId="min_vesuvius",siteId="vesuvius_slopes"}, storyEventAfter="lc_3", fieldGuard="boss_g16", fieldBossRoom="pompeii_ash_archive",
 		summary="잃어버린 해도 · 폼페이 발굴지의 서재를 확인", story="비탈에서 주운 돌과 같은 색 재가 서재 입구에 흩어져 있었다. 화산재 거상이 발굴대장을 가로막고 있다. 배보다 먼저 세 조각의 주인이 누구였는지 묻고 싶어졌다.",
 		problem="화산재 거상이 지도 조각이 나온 집 서재의 기록을 막는다.", result="발굴대장과 벽화를 대조한다. 조각이 나온 집을 발굴 책임자 앞에서 가리킬 수 있게 된다.",
 		speaker="발굴 책임자", strand="history", amount=1, rewardCoins=0, rewardFame=0, rewardXp=0 },

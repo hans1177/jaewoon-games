@@ -18,6 +18,7 @@ local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local JobSkills = require(script.Parent:WaitForChild("JobSkills"))
 local playFieldSupportBodyVFX = require(script.Parent:WaitForChild("FieldSupportBodyVFX")).new(RunService, Vector3, CFrame, Color3, Enum, Instance)
 local MonsterVisual = require(script.Parent:WaitForChild("FieldMonsterVisual"))
+local QuestBossRoom = require(script.Parent:WaitForChild("FieldQuestBossRoom"))(Instance, Vector3, CFrame, Color3, Enum)
 local Weapons = require(script.Parent:WaitForChild("Weapons"))
 local Specialties = require(script.Parent:WaitForChild("Specialties"))
 local Ports = require(script.Parent:WaitForChild("Ports"))
@@ -4782,6 +4783,23 @@ function FieldScene.start(opts)
 			elseif found == 2 and folder:GetAttribute("FieldEscapeRoute") then "이어하기 · 입구 탈출 지점으로 이동"
 			else string.format("이어하기 · 구역 %d/%d 완료", found, nodeCount)
 	end
+	-- Only the exact story envelope owns this off-map, walled side room.
+	-- A saved first observation has already cleared it; resumes stay outside.
+	local function mountStoryRoomAsset(parent,group,id,at,scale,angle)
+		if not AssetIds[group.."/"..id] then return nil end
+		local mesh=placeModel(parent,group,id,at,scale,false)
+		if mesh and angle~=0 then
+			local pivot=mesh:GetPivot()
+			mesh:PivotTo(CFrame.new(at)*CFrame.Angles(0,math.rad(angle),0)*CFrame.new(-at)*pivot)
+		end
+		return mesh
+	end
+	local bossRoom = if found==0 and opts.siteId=="pompeii_ruins" and targetCard and targetCard.id=="site_pompeii"
+		and opts.fieldEncounter and opts.fieldEncounter.bossRoom==QuestBossRoom.Id then QuestBossRoom.create(folder,ORIGIN,half,mountStoryRoomAsset) else nil
+	if bossRoom then
+		groundRay.FilterDescendantsInstances={workspace.Terrain,ground,bossRoom.floor}
+		questHint.Text="외곽 조사 · 서재 보스방 문을 찾아 들어가세요"
+	end
 	-- 현재 조사 구역의 장식만 생성하며 완료된 구역은 서버 접수 후 정리한다.
 	local zoneSceneryBuilders = {}
 	for i = 1, nodeCount do
@@ -4794,6 +4812,16 @@ function FieldScene.start(opts)
 		-- [실제 이동] 중간 목표는 맵 깊은 곳, 탈출 목표는 기존 입구. 새 모델이나 별도 씬을 생성하지 않는다.
 		if guardedTransit then pos = ORIGIN + Vector3.new(math.clamp(offset.X, -half * 0.24, half * 0.24), 0, -half + 40) end
 		if extraction then pos = ORIGIN + Vector3.new(0, 0, half - 14) end
+		if special and bossRoom then
+			local hit=workspace:Raycast(pos+Vector3.new(0,36,0),Vector3.new(0,-72,0),groundRay)
+			local entry=if hit then hit.Position else pos
+			QuestBossRoom.bind(bossRoom,folder,entry,player,function()
+				return opts.onBossRoom and opts.onBossRoom(QuestBossRoom.Id,targetCard.id)
+			end,say,function() return finished or workspace:GetAttribute("FieldCombatReady")~=true end,function(inside)
+				questHint.Text=if inside then "보스방 · 화산재 거상을 물리쳐 서재 기록을 조사하세요" else "외곽으로 복귀 · 다음 조사 구역으로 이동하세요"
+			end,mountStoryRoomAsset)
+			pos=bossRoom.center+Vector3.new(0,0,-30)
+		end
 		local anchor = part(folder, Vector3.new(3, 3, 3), CFrame.new(pos + Vector3.new(0, 1.5, 0)), Color3.fromRGB(255, 214, 120), Enum.Material.Neon, Enum.PartType.Ball)
 		-- [발견 표시] 조사 판정 크기는 유지하고 네모난 발광 상자만 구형으로 바꾼다.
 		-- [발견물 외형] 금빛 공 표식(기본 도형) 대신 보이지 않는 기준점만 두고, 실물·소품 모델로 보여 준다.
@@ -4951,6 +4979,7 @@ function FieldScene.start(opts)
 			local clues = 0
 			for clueIndex = 1, 2 do
 				local cluePos = ORIGIN + scatter(36)
+				if bossRoom then cluePos = bossRoom.center + Vector3.new(if clueIndex==1 then -23 else 23,0,-16) end
 				local clue = part(folder, Vector3.new(2.2, 0.35, 2.2), CFrame.new(cluePos + Vector3.new(0, 0.25, 0)),
 					Color3.fromRGB(164, 138, 79), Enum.Material.Slate)
 				clue.Name = "FieldEvidence" .. clueIndex
@@ -4988,6 +5017,9 @@ function FieldScene.start(opts)
 			if finished or not anchor.Parent or i ~= found + 1 or anchor:GetAttribute("FieldCheckpointPending")
 				or workspace:GetAttribute("FieldCombatReady") ~= true then return end
 			if special then
+				if bossRoom and (not bossRoom.active or not bossRoom.defeated) then
+					say("보스방에서 화산재 거상을 물리친 뒤 기록을 조사해 주세요.",3.5); return
+				end
 				if folder:GetAttribute("FieldBossClueState") == "guarded" then
 					for _, enemy in enemies do
 						if not enemy.ac.dead and enemy.model:GetAttribute("FieldBossProtectsClue") then
@@ -5100,6 +5132,10 @@ function FieldScene.start(opts)
 					elseif nextKind == "infiltrate" and folder:GetAttribute("FieldPursuitPending") then "척후병 추적 · 미니맵의 청록색 적을 따라가"
 					elseif nextKind == "infiltrate" then "경계 구역 · 잠입하거나 적을 돌파해"
 					else string.format("구역 %d/%d 완료 · 금빛 지도 표시를 따라 다음 구역으로", found, nodeCount)
+			end
+			if special and bossRoom then
+				QuestBossRoom.record(bossRoom)
+				questHint.Text="발굴 기록 확보 · 서재 출구로 외곽에 돌아가세요"
 			end
 			say(string.format(if extraction and folder:GetAttribute("FieldRescueRoute") then "조사원 호위 완료 (%d/%d)" elseif guardedTransit and folder:GetAttribute("FieldRescueRoute") then "조사원 구출 (%d/%d)" elseif extraction then "안전 지점 도착 (%d/%d)" elseif i == 2 and folder:GetAttribute("FieldStrongholdRoute") then "거점 탈환 · 기록 확보 (%d/%d)" elseif guardedTransit then "경계 돌파 · 기록 확보 (%d/%d)" elseif special then "현장 관찰 완료 (%d/%d) · 도감 보상은 귀환 후 판정" else "발견물을 조사했다 (%d/%d)", found, nodeCount))
 			refresh()
@@ -5217,6 +5253,8 @@ function FieldScene.start(opts)
 		if i > 6 and i % 4 == 0 then
 			task.wait()
 		end
+		local inQuestRoom=bossRoom~=nil and i==enemyCount+1
+		if inQuestRoom then pos=bossRoom.center+Vector3.new(0,0,-5) end
 		local ac = AC.newEnemy(if isBoss then "boss" else kinds[(i - 1) % #kinds + 1])
 		local styleN = math.floor((i - 1) / 4) % #looks[ac.kind] + 1
 		-- [실등록 화약병] 1650년 이후, 전용 폭탄이 Roblox AssetIds에 있는 경우만 편성한다.
@@ -5380,6 +5418,10 @@ function FieldScene.start(opts)
 		if not root then model:Destroy(); continue end
 		local mobGroundOffset = root.Position.Y - pos.Y
 		local creature = if creatureName and FM then MonsterVisual.mount(model, root, creatureName, mobGroundOffset) else nil
+		if inQuestRoom and (not creature or creatureName~="boss_g16") then
+			model:Destroy()
+			continue -- no dummy boss substitute and no investigation unlock
+		end
 		if creature then
 			model:SetAttribute("MobAssetProfile", nil)
 			if creatureName == "boss_g16" then model:SetAttribute("FieldBossRole", "ash_colossus")
@@ -5451,6 +5493,11 @@ function FieldScene.start(opts)
 		table.insert(enemies, { fm = fm, originalCreature = creature, ac = ac, model = model, root = root, mobProfile = if creature then nil else mobProfile, groundOffset = mobGroundOffset, nextGroundAt = 0, hp = ac.hp, maxHp = ac.def.hp, dmg = ac.def.dmg, speed = ac.def.speed, bar = bar, tag = tag, elite = isElite, weapon = weapon, shieldModel = style[5], throwAsset = throwAsset, moveVel = Vector3.zero, lastDodge = -100, dodgeUntil = 0, nextHit = 0, home = pos, boss = isBoss, swingAt = -10, hurtAt = -10, spawnT = os.clock(), motionPhase = rng:NextNumber(), gait = rng:NextNumber(), lastFallAt = -100, knockUntil = 0, riseUntil = 0, guardUntil = 0, parryUntil = 0, nextParryAt = 0, hitVariant = 0, tacticAt = 0, tacticGoal = nil, tacticIntent = "approach", tacticSide = if rng:NextNumber() < 0.5 then -1 else 1,
 			counterReadyAt = 0, counterUntil = 0, nextGuardCounterAt = 0, lastReadBasicAt = -100,
 			playerChain = 0, bossReadUntil = 0, nextBossReadAt = 0 })
+		if inQuestRoom then
+			enemies[#enemies].questRoom=true
+			bossRoom.guardReady=true
+			questHint.Text="외곽 조사 · 서재 보스방 문을 찾아 들어가세요"
+		end
 		-- [추적 대상] 새 적이나 보상을 만들지 않고 기존 사수 한 명을 기록 탈취자로 지정한다.
 		if folder:GetAttribute("FieldPursuitRoute") and found < 2 and not isBoss and ac.kind == "archer"
 			and not folder:GetAttribute("FieldPursuitAssigned") then
@@ -6515,7 +6562,11 @@ function FieldScene.start(opts)
 				end
 				local kind = talkRng:NextInteger(1, 6)
 				local speech, category
-				if nearEnemy and (not nearbyDiscovery or (lastSpeech ~= "" and nearestDistance > 35)) and kind <= 3 then
+				if bossRoom and not bossRoom.active and found==0 then
+					speech,category="외곽의 금빛 표시는 서재 문이에요. 보스방으로 들어가는 길이에요.","발견물 힌트"
+				elseif bossRoom and bossRoom.active and bossRoom.recorded then
+					speech,category="서재 출구로 돌아가 외곽 조사를 계속해요.","발견물 힌트"
+				elseif nearEnemy and (not nearbyDiscovery or (lastSpeech ~= "" and nearestDistance > 35)) and kind <= 3 then
 					local battleLines = {
 						"정면에서 무리하지 마세요. 적의 공격 뒤가 빈틈이에요!",
 						"적이 가까워요. 회피하고 빈틈을 노려요.",
@@ -6579,14 +6630,20 @@ function FieldScene.start(opts)
 				d.Visible = true
 				return true
 			end
-			for _, ch in folder:GetChildren() do
-				if ch:IsA("BasePart") and string.sub(ch.Name, 1, 9) == "Discovery" and ch:GetAttribute("FieldRouteStep") == found + 1 then
-					if found ~= 0 or (folder:GetAttribute("FieldRareTraceFound") or 0) >= (folder:GetAttribute("FieldRareTraceTotal") or 0) then
-						place(ch.Position, Color3.fromRGB(255, 214, 120), 8, true)
+			if bossRoom and not bossRoom.active and found==0 then
+				place(bossRoom.entryAt,Color3.fromRGB(255,214,120),8,true)
+			elseif bossRoom and bossRoom.active and bossRoom.recorded then
+				place(bossRoom.exitAt,Color3.fromRGB(255,214,120),8,true)
+			else
+				for _, ch in folder:GetChildren() do
+					if ch:IsA("BasePart") and string.sub(ch.Name, 1, 9) == "Discovery" and ch:GetAttribute("FieldRouteStep") == found + 1 then
+						if found ~= 0 or (folder:GetAttribute("FieldRareTraceFound") or 0) >= (folder:GetAttribute("FieldRareTraceTotal") or 0) then
+							place(ch.Position, Color3.fromRGB(255, 214, 120), 8, true)
+						end
+					elseif ch:IsA("BasePart") and string.match(ch.Name, "^FieldEvidence%d+$") then
+						-- [희귀 동물/지식 퀘스트] 추적해야 할 흔적은 미니맵에 청록색으로 표시한다.
+						place(ch.Position, Color3.fromRGB(98, 232, 203), 7, true)
 					end
-				elseif ch:IsA("BasePart") and string.match(ch.Name, "^FieldEvidence%d+$") then
-					-- [희귀 동물/지식 퀘스트] 추적해야 할 흔적은 미니맵에 청록색으로 표시한다.
-					place(ch.Position, Color3.fromRGB(98, 232, 203), 7, true)
 				end
 			end
 			if folder:GetAttribute("FieldRescueRoute") and found >= 1 and found < nodeCount then
@@ -8956,6 +9013,7 @@ function FieldScene.start(opts)
 	local function strikeEnemy(e, mult: number, hrpPos: Vector3, knock: number, stagger: boolean?, quiet: boolean?, ownerAttack: boolean?, actionSeq: number?, attackerWeapon, basicAttack: boolean?, impactBeat: number?, strikeOrigin: Vector3?)
 		-- [실제 타격 대상] 종료된 적은 반격권·약점·연타·피해 효과에 다시 들어가지 않는다.
 		if e.ac.dead or not e.model.Parent or not e.root.Parent then return nil end
+		if bossRoom and (e.questRoom==true)~=bossRoom.active then return nil end
 		-- [연속 두목전] 대기 중인 두목은 광역기·동료 공격을 포함한 기존 공통 타격 경로에서 보호한다.
 		local rushOrder = e.model:GetAttribute("FieldBossRushOrder")
 		if rushOrder and (not folder:GetAttribute("FieldInterceptStartedAt") or rushOrder ~= folder:GetAttribute("FieldBossRushNext")
@@ -9534,6 +9592,7 @@ function FieldScene.start(opts)
 				if found == 1 then questHint.Text = "추적 완료 · 깊은 경계 구역에서 기록 확보" end
 				say("척후병을 따라잡았다. 경계 구역의 기록을 확인해.", 3.5)
 			elseif e.boss and e.model:GetAttribute("FieldBossProtectsClue") then
+				if e.questRoom and bossRoom then bossRoom.defeated=true end
 				folder:SetAttribute("FieldBossClueState", "released")
 				questHint.Text = "길이 열렸다 · " .. (targetCard and targetCard.name or "현장 기록") .. " 조사"
 				say("두목을 물리쳐 기록으로 가는 길이 열렸어. 현장 단서를 조사하자.", 3.5)
@@ -10936,6 +10995,10 @@ function FieldScene.start(opts)
 			end
 			if phase > (e.lastSkillPhase or 1) then
 				e.lastSkillPhase = phase
+				if phase>=2 and e.questRoom and bossRoom and QuestBossRoom.openSideLanes(bossRoom) then
+					say("재가 가라앉아 양옆 통로가 열렸어요. 거상의 옆으로 돌아갈 수 있어요.",4)
+					questHint.Text="양옆 통로 개방 · 거상의 공격을 우회하세요"
+				end
 				shockRing(bossFeet(e), 14, accent, 0.65)
 				shards(e.root.Position, if visualMobile then 6 else 14, accent, 12)
 				auraOn(e.model, accent, Color3.fromRGB(255, 232, 180), 0.75)
@@ -12306,6 +12369,9 @@ function FieldScene.start(opts)
 			end
 		end
 		for index, e in table.clone(enemies) do
+			if bossRoom and (e.questRoom==true)~=bossRoom.active then continue end
+			local arenaOrigin,arenaHalf=ORIGIN,half
+			if e.questRoom and bossRoom then arenaOrigin,arenaHalf=bossRoom.center,bossRoom.half end
 			local to = hrp.Position - e.root.Position
 			local flat = Vector3.new(to.X, 0, to.Z)
 			local dist = flat.Magnitude / STUD -- 규칙의 거리 단위
@@ -12821,8 +12887,8 @@ function FieldScene.start(opts)
 					end
 					if nearGoal > 0 then goal += right * side * (3.0 + nearGoal * 1.5) end
 				end
-				goal = Vector3.new(math.clamp(goal.X, ORIGIN.X - half + 9, ORIGIN.X + half - 9),
-					e.root.Position.Y, math.clamp(goal.Z, ORIGIN.Z - half + 9, ORIGIN.Z + half - 9))
+				goal = Vector3.new(math.clamp(goal.X, arenaOrigin.X - arenaHalf + 9, arenaOrigin.X + arenaHalf - 9),
+					e.root.Position.Y, math.clamp(goal.Z, arenaOrigin.Z - arenaHalf + 9, arenaOrigin.Z + arenaHalf - 9))
 				e.tacticGoal, e.tacticIntent = goal, intent
 				e.model:SetAttribute("FieldTacticalIntent", intent)
 			end
@@ -12938,7 +13004,7 @@ function FieldScene.start(opts)
 							local direction = if choice == 1 then forward
 								else (forward * 0.6 + tangent * (if choice == 2 then 0.8 else -0.8)).Unit
 							local point = pv.Position + direction * distance
-							if math.abs(point.X - ORIGIN.X) >= half - 8 or math.abs(point.Z - ORIGIN.Z) >= half - 8 then continue end
+							if math.abs(point.X - arenaOrigin.X) >= arenaHalf - 8 or math.abs(point.Z - arenaOrigin.Z) >= arenaHalf - 8 then continue end
 							local floor = workspace:Raycast(point + Vector3.new(0, 12, 0), Vector3.new(0, -28, 0), e.navSurface)
 							if not floor or floor.Material == Enum.Material.Water or floor.Normal.Y < 0.55
 								or math.abs(floor.Position.Y - floorY) > 3.5 then continue end
@@ -12980,7 +13046,7 @@ function FieldScene.start(opts)
 			end
 			e.attackStep = 0
 			if (charging or strikingStep) and not evading and delta.Magnitude > 0.001 then
-				local floor = FieldScene.enemyDriveGround(e, char, groundRay, ORIGIN, half, pv, delta)
+				local floor = FieldScene.enemyDriveGround(e, char, groundRay, arenaOrigin, arenaHalf, pv, delta)
 				if floor then
 					e.groundY = floor
 					e.nextGroundAt = now + 0.12
