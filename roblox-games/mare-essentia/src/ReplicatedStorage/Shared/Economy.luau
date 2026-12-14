@@ -119,6 +119,12 @@ E.INDUSTRIAL_TECH = {
 		level = 1.20, stage = 2, facility = "workshop", resource = "fish", cost = 180, portId = "bergen",
 		reports = { "zoo_cod", "wx_sea_breeze" },
 		recipe = "r_fish_cure", capacityBonus = 0.10 },
+	-- Existing Trinidad workshop; the report improves the cocoa input, not imported tea or coffee.
+	{ id = "cocoa_drying", name = "카카오 건조 선별", disc = "botany", field = "craft",
+		level = 1.12, stage = 3, facility = "workshop", resource = "cocoa", cost = 210, portId = "port_of_spain",
+		reports = { "am_cacao_pod", "wx_doldrums", "lang_ledger" },
+		reportDisciplines = { lang_ledger = "trade_craft" },
+		recipe = "r_tea_cure", capacityBonus = 0.08 },
 }
 -- Existing warehouse retrofit: voluntary local dossier, existing municipal and market stock.
 local raisedWarehouseFloor = {
@@ -640,10 +646,13 @@ function E.stepIndustries(t)
 	local batches = {}
 	local capacity = math.min(t.bld.workshop * 0.2, t.pop * 0.0008)
 		* (t.tech.craft ^ 0.4) * t.civBonus.craft * t.fx.prod
-	local bonusByRecipe = {}
+	-- 같은 레시피 안에서도 검증한 원료에만 공방 개선량을 적용한다.
+	local bonusByRecipeAndInput = {}
 	for _, node in ipairs(E.INDUSTRIAL_TECH) do
 		if t.civTech[node.id] and (t.bld[node.facility] or 0) >= 1 and E.hasIndustrialRecipe(t, node) then
-			bonusByRecipe[node.recipe] = node.capacityBonus
+			local byInput = bonusByRecipeAndInput[node.recipe] or {}
+			byInput[node.resource] = math.max(byInput[node.resource] or 0, node.capacityBonus)
+			bonusByRecipeAndInput[node.recipe] = byInput
 		end
 	end
 	local recipes = 0
@@ -654,11 +663,13 @@ function E.stepIndustries(t)
 	for _, recipe in ipairs(localRecipes) do
 		local id = Chains.goodId(recipe)
 		if t.produces[id] and t.stage >= recipe.minLevel and t.tech.craft >= 1.12 then
+			local byInput = bonusByRecipeAndInput[recipe.id]
 			for _, source in ipairs(recipe.inputs) do
 				local have = t.stock[source] or 0
 				local reserve = math.max(1, (t.dem[source] or 0) * E.TARGET_DAYS) -- 기존 교역·주민 수요 20일치를 먼저 비축하고 잉여만 가공
 				local available = math.max(0, have - reserve)
-				local q = math.min(available * 0.12, capacity / math.max(1, recipes) * (1 + (bonusByRecipe[recipe.id] or 0)))
+				local bonus = byInput and byInput[source] or 0
+				local q = math.min(available * 0.12, capacity / math.max(1, recipes) * (1 + bonus))
 				if q > 0 then
 					t.stock[source] = have - q
 					batches[id] = (batches[id] or 0) + q
