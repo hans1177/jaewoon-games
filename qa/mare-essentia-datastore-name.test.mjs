@@ -4442,7 +4442,12 @@ test('대항해시대 내부 무료 숲 자산 및 지상 구릉·해상 물결 
   assert.match(field,/AssetIds\["Terrain\/rock-largea"\]/);
   assert.match(naval,/NavalOceanSurfaceType/);
   assert.match(naval,/oceanTerrain:FillBlock\(oceanFrame, oceanSize, Enum\.Material\.Water\)/);
-  assert.match(naval,/oceanTerrain\.WaterWaveSize = if mode == "storm"/);
+  assert.match(naval,/if oceanReady then\s+pcall\(function\(\)\s+oceanTerrain\.WaterColor = sea\.Color[\s\S]*?oceanTerrain\.WaterWaveSize = weatherProfile\.waveSize\s+oceanTerrain\.WaterWaveSpeed = weatherProfile\.waveSpeed/);
+  const weather=readText(root+'src/ReplicatedStorage/Shared/NavalWeather.luau');
+  const waveProfiles=Object.fromEntries([...weather.matchAll(/^\s*(clear|rain|storm)\s*=\s*\{[^\n]*?waveSize=(\d+(?:\.\d+)?), waveSpeed=(\d+)/gm)]
+    .map(([,mode,size,speed])=>[mode,[Number(size),Number(speed)]]));
+  assert.deepEqual(waveProfiles,{clear:[0.28,8],rain:[0.48,12],storm:[0.85,17]});
+  assert.match(naval,/oceanTerrain\.WaterWaveSize = oldWater\.waveSize\s+oceanTerrain\.WaterWaveSpeed = oldWater\.waveSpeed/);
   assert.match(naval,/oceanTerrain:FillBlock\(oceanFrame, oceanSize, Enum\.Material\.Air\)/);
 });
 
@@ -5140,7 +5145,15 @@ test('지상·해상 입장 시 현재 항구 시간과 예보를 연결하고 �
  assert.deepEqual(regionRows.map(m=>m[1]).sort(),seaIds);
  for(const row of regionRows)for(const n of row[2].split(','))assert.ok(Number(n)>=1&&Number(n)<=16);
  assert.match(naval,/if regionalCoasts then[\s\S]*?local portKey = tostring\(opts\.portId\)[\s\S]*?coastIndex = regionalCoasts\[portSeed % #regionalCoasts \+ 1\]\s*elseif not opts\.weatherId then/);
- assert.match(naval,/if not opts\.weatherId then\s+if coast\.id == "ghost"/);
+ assert.match(client,/weatherId = view\.weather and view\.weather\.id,[\s\S]*?weatherDay = view\.player and view\.player\.day,/);
+ assert.match(naval,/local coast = coasts\[coastIndex\][\s\S]*?weatherProfile, weatherSource = NavalWeather\.select\(opts, VoyageWeather\.season, coast\.id\)\s+mode = weatherProfile\.mode/);
+ assert.match(naval,/folder:SetAttribute\("NavalWeatherMode", mode\)\s+folder:SetAttribute\("NavalWeatherSource", weatherSource\)/);
+ const weather=readText(root+'ReplicatedStorage/Shared/NavalWeather.luau');
+ const select=weather.slice(weather.indexOf('function Weather.select('),weather.indexOf('-- One soft pulse'));
+ assert.match(select,/local forecast = if type\(opts\.weatherId\)=="string" then byId\[opts\.weatherId\] else nil[\s\S]*?local mode = forecast or textOnly/);
+ assert.match(select,/if mode=="rain" or mode=="storm" or mode=="snow" then\s+if coldWinter\(opts,seasonOf\) then return profiles\.snow/);
+ assert.match(weather,/return \(math\.abs\(lat\)>=48 or lat< -37\) and seasonOf\(day,lat\)==1/);
+ assert.match(select,/if mode then return profiles\[mode\], \(if forecast then "forecast" else "label"\) end\s+if coastId=="ghost" then return profiles\.fog,"scenery" end\s+if coastId=="atlantic_storm" or coastId=="cape" then return profiles\.storm,"scenery" end\s+return profiles\.clear,"scenery"/);
  assert.match(naval,/elseif opts\.clockTime < 8 then "dawn" elseif opts\.clockTime < 17 then "day" else "sunset"/);
  assert.match(naval,/lighting\.ClockTime = if type\(opts\.clockTime\) == "number"/);
  assert.match(naval,/local startClock = lighting\.ClockTime/);
@@ -5151,7 +5164,9 @@ test('지상·해상 입장 시 현재 항구 시간과 예보를 연결하고 �
  assert.match(naval,/local tideColor = coast\.water:Lerp\(Color3\.fromRGB\(17, 37, 54\), 0\.12 \+ \(1 - daylight\) \* 0\.24\)/);
  assert.match(naval,/if oceanTerrain\.WaterColor ~= tideColor then oceanTerrain\.WaterColor = tideColor end/);
  assert.match(naval,/daylightMix = daylight/);
- assert.match(naval,/local brightness = 0\.20 - 0\.175 \* daylightMix \+ \(if flash then 0\.18 else 0\)/);
+ assert.match(naval,/if weatherEnv\.storm then\s+local reduced = weatherEnv\.gui\.ReducedMotionEnabled\s+local pulse, serial = NavalWeather\.stepLightning\(weatherEnv\.storm, elapsed, not reduced and quality >= 2\)/);
+ assert.match(naval,/weatherEnv\.lightning:show\(pulse, serial, workspace\.CurrentCamera\) end\s+local brightness = 0\.20 - 0\.175 \* daylightMix\s+if colorGrade\.Brightness ~= brightness/);
+ assert.doesNotMatch(naval,/local brightness = [^\n]*\+ \(if flash/);
  assert.match(naval,/colorGrade\.Brightness = if phase == "night" then 0\.20/);
  assert.match(naval,/if mode ~= "storm" then colorGrade\.Brightness = 0\.20 - 0\.175 \* daylight end/);
  assert.match(naval,/lighting\.Ambient, lighting\.ExposureCompensation = savedLighting\.indoorAmbient, savedLighting\.exposure/);
