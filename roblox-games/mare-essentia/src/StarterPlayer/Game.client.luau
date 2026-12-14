@@ -1988,7 +1988,7 @@ H.bookTheme = CommonUI.CreateTheme({
 	Accent = COLORS.gold, Positive = COLORS.green, Danger = COLORS.red,
 })
 local main, mainInner = CommonUI.CreatePanel({
-	name = "Main", size = UDim2.fromScale(0.96, 0.94), theme = H.bookTheme,
+	name = "Main", size = UDim2.fromScale(1, 1), theme = H.bookTheme,
 	-- 승인된 512×512 책 표지: 공용 패널의 기존 9분할 기능을 사용한다.
 	surfaceTexture = if AssetIds["CardArt/ui_frame_book"] then "rbxassetid://" .. tostring(AssetIds["CardArt/ui_frame_book"]) else nil,
 	sliceCenter = if AssetIds["CardArt/ui_frame_book"] then Rect.new(64, 64, 448, 448) else nil,
@@ -2001,11 +2001,6 @@ main.Parent = gui
 -- 시설 페이지는 읽을 수 있는 본문 면을 바로 노출한다.
 mainInner.BackgroundColor3 = COLORS.coverRaised
 mainInner.BackgroundTransparency = if AssetIds["CardArt/ui_frame_book"] then 0.45 else 0.08
-do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 변수
-	local sizeLimit = Instance.new("UISizeConstraint")
-	sizeLimit.MaxSize = Vector2.new(1120, 740)
-	sizeLimit.Parent = main
-end
 
 -- 항해 기록의 표제지: 시설 이름, 현재 항구와 선박 정보를 분리한다.
 H.pageMasthead = Instance.new("Frame")
@@ -3284,6 +3279,7 @@ do
 		end
 		if not view then return end
 		local layer = overlayGui("JournalWindow", 57)
+		layer.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 		open = layer
 		local function close()
 			if open then open:Destroy() open = nil end
@@ -3299,13 +3295,11 @@ do
 		local win = Instance.new("Frame")
 		win.AnchorPoint = Vector2.new(0.5, 0.5)
 		win.Position = UDim2.fromScale(0.5, 0.5)
-		win.Size = UDim2.fromScale(0.86, 0.88)
+		win.Size = UDim2.fromScale(1, 1)
 		win.BackgroundColor3 = COLORS.paper
 		win.BorderSizePixel = 0
+		win.Active = true
 		corner(win, 12)
-		local lim = Instance.new("UISizeConstraint")
-		lim.MaxSize = Vector2.new(760, 640)
-		lim.Parent = win
 		win.Parent = layer
 		local ws = Instance.new("UIStroke")
 		ws.Color = COLORS.brown
@@ -27159,6 +27153,7 @@ H.HELP_LINES = {
 openOptions = function(helpOnly)
 	closeOptions()
 	local layer = overlayGui("Options", 60)
+	layer.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	optionsGui = layer
 	local helpOpen, confirmNew = helpOnly == true, false
 	local dim = Instance.new("TextButton")
@@ -27173,9 +27168,10 @@ openOptions = function(helpOnly)
 	local win = Instance.new("Frame")
 	win.AnchorPoint = Vector2.new(0.5, 0.5)
 	win.Position = UDim2.fromScale(0.5, 0.5)
-	win.Size = UDim2.fromScale(0.88, 0.80)
+	win.Size = UDim2.fromScale(1, 1)
 	win.BackgroundColor3 = COLORS.cover
 	win.BorderSizePixel = 0
+	win.Active = true
 	win.Parent = layer
 	corner(win, 16)
 	local wst = Instance.new("UIStroke")
@@ -27183,10 +27179,6 @@ openOptions = function(helpOnly)
 	wst.Color = BRASS
 	wst.Thickness = 2.5
 	wst.Parent = win
-	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(560, 520)
-	limit.MinSize = Vector2.new(0, 0)
-	limit.Parent = win
 	local bar = mkBox(win, UDim2.fromScale(0, 0), UDim2.new(1, 0, 0, 56), Color3.fromRGB(40, 32, 18))
 	corner(bar, 16)
 	local ttl = mkLabel(bar, if helpOnly then "항해 도움말" else "시스템 설정", 20, Color3.fromRGB(246, 208, 130), true)
@@ -28598,21 +28590,10 @@ do
 	end
 end
 
--- The same book/renderers fill the safe screen for a visit. Menus keep their normal dimensions.
+-- 주 메뉴와 방문시설 모두 Roblox CoreUI 안전 영역 전체를 쓴다.
 function H.applyMainScreenFit()
-	local cam = workspace.CurrentCamera
-	local playing = view ~= nil and not newGameMode
-	local visited = playing and main.Visible and H.facilityFullscreenGroup ~= nil
-	local phoneEncyclopedia = playing and currentTab == "codex" and codexField == "book"
-		and game:GetService("UserInputService").TouchEnabled and cam ~= nil
-		and math.min(cam.ViewportSize.X, cam.ViewportSize.Y) <= 600
-	local full = visited or phoneEncyclopedia
-	local target = if full then UDim2.fromScale(1, 1) else UDim2.fromScale(0.96, 0.94)
-	local limit = main:FindFirstChildOfClass("UISizeConstraint")
-	if limit then
-		local max = if full then Vector2.new(10000, 10000) else Vector2.new(1120, 740)
-		if limit.MaxSize ~= max then limit.MaxSize = max end
-	end
+	local visited = view ~= nil and not newGameMode and main.Visible and H.facilityFullscreenGroup ~= nil
+	local target = UDim2.fromScale(1, 1)
 	if main.Size ~= target then main.Size = target end
 	if main:GetAttribute("VisitFacilityFullscreen") ~= visited then
 		main:SetAttribute("VisitFacilityFullscreen", visited)
