@@ -604,13 +604,14 @@ def export_produced_models(src, entries, registry):
         raise RuntimeError("DROPBOX_EXPORT_MAIN_REQUIRED")
     tracked = {}
     for line in subprocess.check_output(["git", "-C", REPO, "ls-tree", "-rz", "HEAD", "--",
-            root + "inbox", root + "inbox-hold/Town"]).decode().split("\0"):
+            root + "inbox", root + "inbox-hold/Town", root + "inbox-hold/Naval",
+            root + "inbox-hold/Terrain"]).decode().split("\0"):
         if not line: continue
         meta, name = line.split("\t", 1)
         mode, kind, blob = meta.split()
         if mode == "100644" and kind == "blob":
             tracked[name] = blob
-    # 보류 폴더의 외부 원본 팩과 비공개 검수 후보는 제외하고 항구·공용 문화권 지시서 모델만 전송한다.
+    # 보류 폴더의 외부 원본 팩과 비공개 검수 후보는 제외하고 기존 지시서에 있는 제작 모델만 전송한다.
     slots = set()
     docs = os.path.join(GAME, "docs")
     with open(os.path.join(docs, "port_asset_prompts.csv"), encoding="utf-8", newline="") as handle:
@@ -626,13 +627,22 @@ def export_produced_models(src, entries, registry):
     with open(os.path.join(docs, "ports", "CULTURE_SET.md"), encoding="utf-8") as handle:
         town_slots = set(re.findall(r"^\| \x60([a-z0-9_]+)\x60 \|", handle.read(), re.M))
     slots.update(culture + "_" + slot for culture in cultures for slot in town_slots)
+    background_slots = set()
+    with open(os.path.join(docs, "battle_backdrops", "backdrop_prompts.csv"), encoding="utf-8-sig", newline="") as handle:
+        for row in csv.DictReader(handle):
+            stem, category = row["asset_id"], row["category"]
+            if category in ("naval-near", "naval-mid", "naval-far") and re.fullmatch(r"sea_[a-z0-9_]+_(near|mid|far)", stem):
+                background_slots.add(("Naval", stem))
+            elif category == "field" and re.fullmatch(r"field_[a-z0-9_]+", stem):
+                background_slots.add(("Terrain", stem))
     pairs = {}
     for name in tracked:
         match = re.fullmatch(re.escape(root) + r"(inbox|inbox-hold)/([A-Za-z]+)/([a-z0-9_\-]+\.glb)", name)
         if not match or name + ".license.json" not in tracked: continue
         folder, kind, fn = match.groups()
         if kind not in MODEL_KINDS or not NAME.fullmatch(fn): continue
-        if folder == "inbox-hold" and (kind != "Town" or fn[:-4] not in slots): continue
+        if folder == "inbox-hold" and not ((kind == "Town" and fn[:-4] in slots)
+                or (kind, fn[:-4]) in background_slots): continue
         pairs.setdefault((kind, fn), []).append(name)
     remote = {e["path_display"].lower(): e for e in entries}
     mirrored = set()
@@ -660,7 +670,11 @@ def export_produced_models(src, entries, registry):
             metadata = json.loads(raw)
             if metadata.get("refinementVersion") or metadata.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED"):
                 continue
-            if "/inbox-hold/" in name and metadata.get("derived") is not True: continue
+            if "/inbox-hold/" in name and metadata.get("derived") is not True:
+                # 기존 원경 증빙의 originalSources 형식은 기존 출처 검사가 정규화한다.
+                if not (kind == "Naval" and (kind, fn[:-4]) in background_slots
+                        and fn.endswith("_far.glb") and isinstance(metadata.get("originalSources"), list)):
+                    continue
             # 기존 출처 검사 재사용. 시각 검수 대기는 전송만 허용하고 승인은 하지 않는다.
             checked, reason = check_model_proof(kind, fn, data, raw, transfer_only=True)
             if not checked or reason not in (None, "MODEL_TRUSTED_REVIEW_REQUIRED"):

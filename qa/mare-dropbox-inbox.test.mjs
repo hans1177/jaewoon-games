@@ -515,7 +515,8 @@ test('문화권 공용 건축은 정본의 22개 문화권과 8개 슬롯만 자
   ].join('\n');
   const result=spawnSync('python3',['-c',code],{encoding:'utf8'});
   assert.equal(result.status,0,result.stderr || String(result.error || ''));
-  assert.ok(py.includes('if folder == "inbox-hold" and (kind != "Town" or fn[:-4] not in slots): continue'));
+  assert.ok(py.includes('if folder == "inbox-hold" and not ((kind == "Town" and fn[:-4] in slots)'));
+  assert.ok(py.includes('or (kind, fn[:-4]) in background_slots): continue'));
 });
 
 test('검수 대기 경관은 전송만 허용하며 기존 실제 등록 검수는 유지한다',()=>{

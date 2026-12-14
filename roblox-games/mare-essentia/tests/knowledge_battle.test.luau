@@ -2207,8 +2207,18 @@ do
 	econ.reset()
 	econ.bindStore(store,"qanat-fixture")
 	local function display(): any return econ.town(state,project.portId).technology.qanatStudy end
-	check("관개: 기존 13종 보존, 추가 기술은 해당 도시만", #eco.CIVIL_TECH==13 and eco.technologyView(initial.towns.london,1650).total==13
-		and eco.technologyView(city,1650).total==14 and eco.technologyStatus(initial.towns.london,node)=="outside")
+	local function localTechRows(town: any): any
+		local view = eco.technologyView(town, 1650)
+		local rows = {}
+		for _, row in ipairs(view.rows) do rows[row.id] = true end
+		return { total = view.total, qanat = rows[project.technology] == true, loom = rows.hand_loom == true }
+	end
+	local lisbonRows, londonRows, qanatRows = localTechRows(initial.towns.lisbon), localTechRows(initial.towns.london), localTechRows(city)
+	check("관개·직조: 공통 13종 보존, 각 현지 기술은 해당 도시만", #eco.CIVIL_TECH==13
+		and lisbonRows.total==13 and not lisbonRows.qanat and not lisbonRows.loom
+		and londonRows.total==14 and not londonRows.qanat and londonRows.loom
+		and qanatRows.total==14 and qanatRows.qanat and not qanatRows.loom
+		and eco.technologyStatus(initial.towns.london,node)=="outside")
 	check("관개: 원본 항구에서 실제 탐험으로 지리 카드 획득", actions.Explore(state,{siteId="bandar_hormuz"},fieldRng)
 		and state.discovered[project.geography] and state.cardOrigins[project.geography].siteId=="bandar_hormuz")
 	check("관개: 카드 보유·가짜 제출 정보로는 연구/접수 불가", display().status=="report"
