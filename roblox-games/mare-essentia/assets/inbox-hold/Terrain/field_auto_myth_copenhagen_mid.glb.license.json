@@ -63,26 +63,27 @@
       "assetId": "119427955089967"
     }
   ],
-  "modification": "Preserves meadow, seven standing stones, oak trees, hedges, granite and three static sheep. Re-clusters existing distant observatory meshes from 748 to 288 triangles; retains tower and twin dome components, but silhouette and UV fidelity require visual review. Adds three existing coastal cottage mesh pairs, recolored ochre/yellow/rust with steep red clay roof proportions; two connected existing stone quay mesh instances with original embedded textures; one 285-triangle stone and timber warehouse bay derived from the registered warehouse source. All five placement groups sampled at nine terrain positions, lowered to minimum sample; steep terrain may obscure foundations. Quay is a distant scenic prop, not a verified navigable waterfront. No full historical street, water connection, farm walls or gameplay changes claimed.",
+  "modification": "Preserves meadow, seven standing stones, oak trees, hedges, granite and three static sheep. Re-clusters existing distant observatory meshes from 748 to 288 triangles; retains tower and twin dome components, but silhouette and UV fidelity require visual review. Adds three existing coastal cottage mesh pairs, recolored ochre/yellow/rust with steep red clay roof proportions; two connected existing stone quay mesh instances with original embedded textures; one 285-triangle stone and timber warehouse bay derived from the registered warehouse source. All five placement groups sampled at nine terrain positions, lowered to minimum sample; steep terrain may obscure foundations. Quay is a distant scenic prop, not a verified navigable waterfront. No full historical street, water connection, farm walls or gameplay changes claimed. Adds two six-stone farm boundary runs using the already licensed granite-skerry mesh with individual scaled stone placement and 60 sampled terrain contacts, leaving the central gap open. Adds a 152-triangle shingle foreshore shelf using existing registered Amsterdam source geometry and original materials, sampled against eight inland seam points. Native water, visual seam continuity, slope concealment and walkability are not verified. Original nodes, materials, meadow and port components preserved.",
   "sourceBrief": "docs/battle_backdrops/field/copenhagen.md",
   "targetAssetKey": "Terrain/field_auto_myth_copenhagen_mid",
   "sourceRevision": "f992cd49a669bcea985ce79fad573cc151c70def",
-  "sourceSha256": "33d5482936f4d5fabc493e8e356b61188433bf258f0f8dd14759e48eae9d5ed7",
-  "sha256": "33d5482936f4d5fabc493e8e356b61188433bf258f0f8dd14759e48eae9d5ed7",
-  "sourceGitBlobSha1": "bd4f1a2fbb9f44cac85963a9e8db05715fcb329d",
-  "bytes": 516836,
-  "triangles": 2461,
-  "instancedTriangles": 2461,
+  "sourceSha256": "b5b4d20b1cd709d4635b123d7ddb755b3d0969dd073a7018e7ce1a89388a5e31",
+  "sha256": "b5b4d20b1cd709d4635b123d7ddb755b3d0969dd073a7018e7ce1a89388a5e31",
+  "sourceGitBlobSha1": "f6ab3719022915c6dc0bf712a81e621529665527",
+  "bytes": 533600,
+  "triangles": 2925,
+  "instancedTriangles": 2925,
   "registrationStatus": "HOLD_SOURCE_REVIEW",
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
   "myboxIntakeVerified": false,
-  "validation": "Exact previous derivative and two registered source SHA-256 verified; reachable node uniqueness and 2461 instanced triangles checked. Terrain samples cover five placement groups (45 points). Actual visual silhouette, foundation concealment, quay-water continuity, UV appearance, intake, and native runtime unverified.",
+  "validation": "Parent and donor SHA-256 matched; GLB roundtrip and unique reachable nodes checked; 2925 instanced triangles; 60 farm terrain samples and 8 inland shoreline seam samples. Static shore shelf only, no water plane or visual/runtime verification.",
   "date": "2026-12-14",
   "parentDerivative": {
-    "branch": "mare/mybox-stage/copenhagen-harbor-legend-flock",
+    "branch": "mare/mybox-stage/copenhagen-harbor-legend-port",
     "path": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_myth_copenhagen_mid.glb",
-    "sha256": "62b540b257e9951a8be90342a15c45efb7c8d10fa3289e2d2fe8d0f35b9f4edb",
-    "gitBlobSha1": "23144f29301293e6ee0bf687e398d5314b1ad7dc"
+    "sha256": "33d5482936f4d5fabc493e8e356b61188433bf258f0f8dd14759e48eae9d5ed7",
+    "gitBlobSha1": "bd4f1a2fbb9f44cac85963a9e8db05715fcb329d",
+    "commit": "6eb1f86305fd1f377fae4e06096f4aa0b41c3aef"
   }
 }
