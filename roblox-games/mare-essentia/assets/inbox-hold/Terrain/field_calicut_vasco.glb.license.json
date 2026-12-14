@@ -64,15 +64,15 @@
     }
   ],
   "modification": "Coastal landing backdrop: asymmetrical laterite headlands, sand shore, two palm silhouettes, inland trail and a generic rowboat. Existing mesh topology, embedded boat texture, normals and UVs preserved; nature material palette adjusted, approved meshes placed and scaled. Scene composition only, not an exact historical reconstruction or playable collision surface.",
-  "sourceSha256": "a4c45d9672c3ce161b253a251c524f00f092c78f75714509f695391a055905f5",
-  "bytes": 95924,
+  "sourceSha256": "a1e7589021f87d52a1cba286480060a4b66638d6ded75e0f5421473c2758a1c6",
+  "bytes": 95992,
   "triangles": 2268,
   "registrationStatus": "HOLD_SOURCE_REVIEW",
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
   "myboxIntakeVerified": false,
-  "validation": "Underlying GLB BIN, all 35 active placement nodes and every geometry, material and texture definition unchanged. Reimported in Blender 4.3.2; 2,268 triangles, 20 mesh instances, two visual source views. Import fix only; not a visual registration pass.",
-  "sourceGitBlobSha1": "7a19e767ad4ee396822ef10bc4afbce82530a133",
+  "validation": "Layered source repair: detached obsolete duplicate parent edges in the preceding exact revision; then transform-only placement updates for three existing sand and two existing trail roots. GLB BIN, geometry, materials, textures, original rights and all other live world transforms unchanged. Blender 4.3.2 reimported both exact revisions with the same two cameras and 2,268 triangles / 20 mesh instances each. Source visual comparison only; not a visual registration, runtime or intake approval.",
+  "sourceGitBlobSha1": "8fab442a94433daf37a68e0d86ade4bafb64e83d",
   "sourceGraphRepair": {
     "originalCommit": "44a688a7400263930f110c9aa52839853f53fd5d",
     "originalSourcePath": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_vasco.glb",
@@ -176,6 +176,80 @@
         "view": "low straight-on shoreline approach",
         "bytes": 36751,
         "sha256": "0ce8ce7df676b20b80cc14931eacc0265bd8e321c780c82dbd8e55eaef7e36ee"
+      }
+    ]
+  },
+  "sourcePlacementRepair": {
+    "previousCommit": "03067ae95e9eea3733028acef216789e2a69bf2e",
+    "previousSha256": "a4c45d9672c3ce161b253a251c524f00f092c78f75714509f695391a055905f5",
+    "previousGitBlobSha1": "7a19e767ad4ee396822ef10bc4afbce82530a133",
+    "previousBytes": 95924,
+    "changedLiveRootNodeIndices": [
+      2,
+      5,
+      8,
+      42,
+      45
+    ],
+    "changedWorldMeshInstances": [
+      "platform_beach",
+      "platform_beach.001",
+      "platform_beach.002",
+      "ground_pathStraight",
+      "ground_pathStraight.001"
+    ],
+    "unchangedWorldMeshInstances": 15,
+    "unchangedBinChunkSha256": "ba07f3337393e2e938aa16813c900cd78a65710db2b3c0089136a424e84c54b4",
+    "comparisonTool": "Blender 4.3.2, fixed independent native cameras, equal lighting and dimensions, preview ground not part of GLB",
+    "meshInstances": 20,
+    "triangles": 2268,
+    "worldBounds": [
+      [
+        -16.137,
+        -1.075,
+        -0.19
+      ],
+      [
+        15.843,
+        20.036,
+        6.368
+      ]
+    ],
+    "projections": {
+      "modelUnitsPerPathSample": 0.1,
+      "beforeTrailSamples": 5090,
+      "beforeWithoutSand": 1446,
+      "afterTrailSamples": 3994,
+      "afterWithoutSand": 0,
+      "note": "Local source mesh projection, not collision surface, a coverage grid rather than a proof of continuous pixel-by-pixel or game behavior."
+    },
+    "observations": [
+      "Central detached/gapped sand becomes one connected-looking strand in both source views; corresponding dark center void removed.",
+      "Both trail segments follow the same heading and their existing profile has been flattened toward the sand; the dirt center remains visible with no suspended slab in these views.",
+      "An exterior left cut/inlet and angular block headlands remain; no change to the rock or vegetation silhouette, no historical reconstruction or release-quality approval."
+    ],
+    "comparisonViews": [
+      {
+        "view": "elevated oblique from shoreward front",
+        "before": {
+          "bytes": 37453,
+          "sha256": "33b91b59e9cceab8ec6108b4ea93911de3d00591c70e72f76f6ca30923bff024"
+        },
+        "after": {
+          "bytes": 35975,
+          "sha256": "2996cd010b06a562f8652de0762fad607adb113cfe891d927322370a15556d75"
+        }
+      },
+      {
+        "view": "low straight-on shoreline approach",
+        "before": {
+          "bytes": 36751,
+          "sha256": "d71097fda61c215bce47baf18122559defb88de80e268b3634a2452a98a165e6"
+        },
+        "after": {
+          "bytes": 35986,
+          "sha256": "95d717e5034fc4d11031817c4ad9296594312945ab6f8a9ee38e6d4c9f094c86"
+        }
       }
     ]
   }
