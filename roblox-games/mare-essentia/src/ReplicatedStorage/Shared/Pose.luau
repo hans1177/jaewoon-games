@@ -3873,7 +3873,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- A compatible official woodland top is only used when a woodland worker has no fitted garment.
 	local top = model:FindFirstChild("MareOfficialWoodlandTop")
 	if npcOutfit and (profession == "hunter" or profession == "forester" or profession == "royal_gardener") and garmentVisible == 0 then
-		if OfficialAdvancedRig.tryWoodlandTop(model, peopleNow) then
+		if OfficialAdvancedRig.tryWoodlandTop(model, peopleNow, Instance.new) then
 			visibleCount += 1
 			garmentVisible += 1
 		end

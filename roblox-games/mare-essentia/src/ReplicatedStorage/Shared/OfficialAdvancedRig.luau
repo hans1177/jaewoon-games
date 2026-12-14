@@ -10,7 +10,7 @@ function Official.isComplete(model)
 	if not model or not model:IsA("Model") then return false end
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	local root = model:FindFirstChild("HumanoidRootPart")
-	if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R15 or not root or not root:IsA("BasePart") then return false end
+	if not humanoid or humanoid.RigType.Name ~= "R15" or not root or not root:IsA("BasePart") then return false end
 	local body = model:FindFirstChildWhichIsA("HumanoidRigDescription", true)
 	if not body then return false end
 	local used = {}
@@ -49,7 +49,7 @@ function Official.isComplete(model)
 	return hands[model:FindFirstChild("LeftHand")] == true and hands[model:FindFirstChild("RightHand")] == true
 end
 
-function Official.installStarter(source, starterPlayer)
+function Official.installStarter(source, starterPlayer, identity)
 	if not Official.isComplete(source) then return "INCOMPLETE_ORIGINAL" end
 	if starterPlayer:FindFirstChild("StarterCharacter") then return "EXISTING_STARTER_PRESERVED" end
 	local template = source:Clone()
@@ -60,10 +60,10 @@ function Official.installStarter(source, starterPlayer)
 		elseif item:IsA("BasePart") then
 			item.Anchored = false
 		elseif item:IsA("AnimationConstraint") then
-			item.Transform = CFrame.identity
+			item.Transform = identity
 			item.IsKinematic = true
 		elseif item:IsA("Bone") or item:IsA("Motor6D") then
-			item.Transform = CFrame.identity
+			item.Transform = identity
 		end
 	end
 	if not Official.isComplete(template) then template:Destroy(); return "CLONE_INCOMPLETE" end
@@ -78,7 +78,7 @@ end
 -- Official woodland shirt is a scoped fallback, never an override for regional or job clothes.
 -- Contract: real native cage and matching attachment; a catalog Model alone is insufficient.
 Official.woodlandTop = "official_nature_archer_naturearchergirl_shirt_97e5c748"
-function Official.tryWoodlandTop(model, people)
+function Official.tryWoodlandTop(model, people, createInstance)
 	if not people or model:GetAttribute("MareOfficialRigJoints") ~= 52 then return false end
 	local existing = model:FindFirstChild("MareOfficialWoodlandTop")
 	if existing then return existing:IsA("Accessory") end
@@ -104,23 +104,23 @@ function Official.tryWoodlandTop(model, people)
 	if not attach then return false end
 	local clone = source:Clone()
 	if not clone then return false end
-	local hatHandle = clone:FindFirstChild("Handle")
+	local newHandle = clone:FindFirstChild("Handle")
 	for _, item in clone:GetDescendants() do
 		if item:IsA("LuaSourceContainer") or item:IsA("JointInstance") or item:IsA("WeldConstraint") then item:Destroy() end
 	end
 	clone.Name = "MareOfficialWoodlandTop"
-	hatHandle.Anchored, hatHandle.CanCollide, hatHandle.CanTouch, hatHandle.CanQuery = false, false, false, false
-	hatHandle.Massless = true
+	newHandle.Anchored, newHandle.CanCollide, newHandle.CanTouch, newHandle.CanQuery = false, false, false, false
+	newHandle.Massless = true
 	local ok = pcall(humanoid.AddAccessory, humanoid, clone)
 	if not ok or clone.Parent ~= model then clone:Destroy(); return false end
-	local weld = hatHandle:FindFirstChild("AccessoryWeld")
-	if weld and (not weld:IsA("Weld") or weld.Part0 ~= hatHandle or weld.Part1 ~= torso) then weld:Destroy(); weld = nil end
+	local weld = newHandle:FindFirstChild("AccessoryWeld")
+	if weld and (not weld:IsA("Weld") or weld.Part0 ~= newHandle or weld.Part1 ~= torso) then weld:Destroy(); weld = nil end
 	if not weld then
-		hatHandle.CFrame = matching.WorldCFrame * attach.CFrame:Inverse()
-		weld = Instance.new("Weld")
+		newHandle.CFrame = matching.WorldCFrame * attach.CFrame:Inverse()
+		weld = createInstance("Weld")
 		weld.Name = "AccessoryWeld"
-		weld.Part0, weld.Part1, weld.C0, weld.C1 = hatHandle, torso, attach.CFrame, matching.CFrame
-		weld.Parent = hatHandle
+		weld.Part0, weld.Part1, weld.C0, weld.C1 = newHandle, torso, attach.CFrame, matching.CFrame
+		weld.Parent = newHandle
 	end
 	return true
 end

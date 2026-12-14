@@ -730,7 +730,7 @@ for _ = 1, 12 do
 					end
 					model.Name = item.name
 					if item.kind == "People" and item.name == OfficialAdvancedRig.modelName then
-						local okRig, status = pcall(OfficialAdvancedRig.installStarter, model, StarterPlayer)
+						local okRig, status = pcall(OfficialAdvancedRig.installStarter, model, StarterPlayer, CFrame.identity)
 						if okRig and (status == "READY_52" or status == "EXISTING_STARTER_PRESERVED") then
 							model:SetAttribute("MareOfficialRigJoints", 52)
 						end
