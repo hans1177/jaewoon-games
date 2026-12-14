@@ -1,0 +1,264 @@
+{
+  "license": "CC0-1.0",
+  "licenseAppliesTo": "Identified Quaternius base model; this sidecar does not authorize original-ID replacement, promotion, or distribution outside the already approved repository.",
+  "author": "Quaternius (base); Jaewoon Games (anatomical and motion study)",
+  "source": "https://opengameart.org/content/textured-cute-monster-pack",
+  "licenseEvidence": "https://github.com/hans1177/jaewoon-games/blob/35467d78402fb0339a0b2635ede4e56fff116e4e/roblox-games/mare-essentia/assets/SOURCES.md",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repository": "hans1177/jaewoon-games",
+      "commit": "35467d78402fb0339a0b2635ede4e56fff116e4e",
+      "path": "roblox-games/mare-essentia/assets/animals/chicken.fbx",
+      "gitBlobSha1": "4b4c196f07a336497492a1bc4485bb56ba0ca6d9",
+      "sha256": "e5d51fa328f466fc74290c3fa51d769c9b254d771a4b066dd7947bae899a7794",
+      "bytes": 103740,
+      "license": "CC0-1.0"
+    }
+  ],
+  "existingReferenceOnly": {
+    "assetKey": "Animals/chicken",
+    "robloxAssetId": "82991790164266",
+    "usePermissionGrantedForExistingOnly": true,
+    "doesNotReplaceExisting": true,
+    "compatibilityStatus": "INCOMPATIBLE_WITH_EXISTING_FBX_JOINT_GRAPH_AND_IDLE",
+    "originalFbxUntouched": true,
+    "sourceRigWitness": {
+      "bones": [
+        [
+          "Body",
+          null
+        ],
+        [
+          "Body_end",
+          "Body"
+        ],
+        [
+          "Head",
+          null
+        ],
+        [
+          "Head2",
+          "Head"
+        ],
+        [
+          "Head3",
+          "Head2"
+        ],
+        [
+          "Head3_end",
+          "Head3"
+        ],
+        [
+          "Eyebrow.R",
+          "Head"
+        ],
+        [
+          "Eyebrow.R_end",
+          "Eyebrow.R"
+        ],
+        [
+          "Eyebrow.L",
+          "Head"
+        ],
+        [
+          "Eyebrow.L_end",
+          "Eyebrow.L"
+        ]
+      ],
+      "boneMatrixHash": "a2d0bd4286b05423e2a301d1629a1984eebb2129fff7f1372f5e93fc91801ea3",
+      "vertexWeightsHash": "4dff48bd03262a9300e12c0a155a6c00dbbb9520330f7130777f24d4674f1042",
+      "idle": "MonsterArmature|MonsterArmature|Idle",
+      "idleFrames": [
+        1,
+        61
+      ],
+      "idleChannels": 69,
+      "idleAnimatedTargets": [
+        "location",
+        "pose.bones[\"Body\"].location",
+        "pose.bones[\"Body\"].rotation_quaternion",
+        "pose.bones[\"Body\"].scale",
+        "pose.bones[\"Eyebrow.L\"].location",
+        "pose.bones[\"Eyebrow.L\"].rotation_quaternion",
+        "pose.bones[\"Eyebrow.L\"].scale",
+        "pose.bones[\"Eyebrow.R\"].location",
+        "pose.bones[\"Eyebrow.R\"].rotation_quaternion",
+        "pose.bones[\"Eyebrow.R\"].scale",
+        "pose.bones[\"Head\"].location",
+        "pose.bones[\"Head\"].rotation_quaternion",
+        "pose.bones[\"Head\"].scale",
+        "pose.bones[\"Head2\"].location",
+        "pose.bones[\"Head2\"].rotation_quaternion",
+        "pose.bones[\"Head2\"].scale",
+        "pose.bones[\"Head3\"].location",
+        "pose.bones[\"Head3\"].rotation_quaternion",
+        "pose.bones[\"Head3\"].scale",
+        "rotation_euler",
+        "scale"
+      ],
+      "idleCurveHash": "6ad19c3889709676678889b8b49716c850edd1aa0b4151033762f5f8ac0b19ac"
+    }
+  },
+  "modification": "Retained all 558 original donor vertices and 1,040 surface triangles by deforming the existing topology; reduced oversized face shells, closed the donor wing silhouette, shaped the comb and divided the beak. Authored the previously absent feathered thighs, ankle/feet, three forward toes with short hind toe, layered short tail, paired cheek wattles and one embedded original full-colour feather atlas. The held study deliberately has a separate 24-joint rig and four new authored local motion tracks; the 10-joint donor and its original Idle remain in the unchanged FBX, and the study cannot directly reuse that model's Roblox Animation or existing ID.",
+  "referenceOnly": [
+    "https://extension.psu.edu/programs/4-h/opportunities/projects/animal-science/poultry/raising-rearing/viii-other-online-resources/the-chicken/biology-of-the-fowl",
+    "https://www.birds.cornell.edu/home/wp-content/uploads/2021/07/LCF-Bird-Anatomy-Cheat-Sheet.pdf"
+  ],
+  "sourceSha256": "7ca6d1fad03bef58cfc72b135abeb6bfde31afebf9e0bd30c3a3a3759cbeb0af",
+  "sha256": "7ca6d1fad03bef58cfc72b135abeb6bfde31afebf9e0bd30c3a3a3759cbeb0af",
+  "sourceGitBlobSha1": "aec556258da11552e2f4796345c1fc0a3aa46d0a",
+  "bytes": 309816,
+  "triangles": 2530,
+  "rigJoints": 24,
+  "embeddedMaps": 1,
+  "textureDimensions": [
+    256,
+    256
+  ],
+  "clips": [
+    "Flap",
+    "Idle",
+    "Peck",
+    "Walk"
+  ],
+  "studyOnly": true,
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "sourceReview": {
+    "tool": "Blender 4.3.2",
+    "exactSourceViews": [
+      {
+        "view": "side",
+        "bytes": 77737,
+        "sha": "13956600c0e39f004ed554ad5abd3638d3abb3c613e2c816d757b143ab80d7ca",
+        "poseFrame": null,
+        "kind": "rest"
+      },
+      {
+        "view": "front",
+        "bytes": 65033,
+        "sha": "6f6393d8cf5f3f9a3021ed9e465aab464b08ec1a4f82afe41eb4d6913ce3bfb0",
+        "poseFrame": null,
+        "kind": "rest"
+      },
+      {
+        "view": "rear",
+        "bytes": 67252,
+        "sha": "c795e913584d67d4423e0426f97302217a61f0a10a3b874eba904a338661864c",
+        "poseFrame": 7,
+        "kind": "alternating walk stance"
+      },
+      {
+        "view": "peck",
+        "bytes": 77518,
+        "sha": "957c08fab4d69dd68ae18e29c16f59e50bf6049a03022017103b21bbfb6be8a0",
+        "poseFrame": 21,
+        "kind": "ground peck"
+      }
+    ],
+    "retainedTopology": [
+      558,
+      1040
+    ],
+    "newSensorChecks": [
+      {
+        "view": "reimported model sole sampling",
+        "restFeet": {
+          "L": 0,
+          "R": 0
+        },
+        "walkSoles": [
+          [
+            0.00109,
+            0.00219
+          ],
+          [
+            0.00011,
+            0.00396
+          ],
+          [
+            0,
+            0.02122
+          ],
+          [
+            0,
+            0.06132
+          ],
+          [
+            0,
+            0.07033
+          ],
+          [
+            0.00085,
+            0.04087
+          ],
+          [
+            0.00219,
+            0.00109
+          ],
+          [
+            0.00396,
+            0.00011
+          ],
+          [
+            0.02122,
+            0
+          ],
+          [
+            0.06132,
+            0
+          ],
+          [
+            0.07033,
+            0
+          ],
+          [
+            0.04087,
+            0.00085
+          ],
+          [
+            0.00109,
+            0.00219
+          ]
+        ]
+      },
+      {
+        "view": "measured peck minima",
+        "fullWitness": [
+          21,
+          0.00203096866607666,
+          -7.2855286248341145e-9,
+          -7.660297285383422e-9
+        ]
+      },
+      {
+        "view": "actual GLB reimport mesh",
+        "triangles": 2530,
+        "restBounds": [
+          [
+            -0.2974066734313965,
+            -0.550000011920929,
+            1.3008328636487931e-8
+          ],
+          [
+            0.29740670323371887,
+            0.5499999523162842,
+            0.8930721879005432
+          ]
+        ],
+        "movedVertices": 2057,
+        "closeLoopMaximumStuds": 0,
+        "clips": [
+          "Flap_Mare_FarmChicken_BIRD",
+          "Idle_Mare_FarmChicken_BIRD",
+          "Peck_Mare_FarmChicken_BIRD",
+          "Walk_Mare_FarmChicken_BIRD"
+        ]
+      }
+    ],
+    "limit": "Four local source views reviewed. The small faceted neck fold is still visible on the deepest peck. Walking root translation in an actual farm scene, native source Blender-to-Roblox import, mobile gameplay, and asset rights/review promotion are unverified; no placement or replacement is authorized."
+  },
+  "date": "2026-12-14"
+}
