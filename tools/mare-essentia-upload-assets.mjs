@@ -2932,6 +2932,28 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     if (isBackdrop && !backdropHasSlot(backdropId)) continue;
     const pendingBackdrop = isBackdrop && !backdropCanBind(backdropId,animalRegistry[backdropId]);
     let sourceLicense = null;
+    let ownerOriginalAnimal = false;
+    if (kind === 'Animals' && ['goat.glb','camel.glb','turkey.glb'].includes(f)) {
+      const proof = await fs.readFile(sourcePath+'.license.json','utf8').then(JSON.parse,error=>{
+        if(error.code==='ENOENT')return null; throw error;
+      });
+      if (proof?.source === 'owner-directed-original-production') {
+        try {
+          execFileSync('python3',['-c',
+            'import sys,pathlib; sys.path.insert(0,"tools/devloop"); from dropbox_inbox import check_model_proof; p=pathlib.Path(sys.argv[1]); proof,reason=check_model_proof("Animals",p.name,p.read_bytes(),pathlib.Path(str(p)+".license.json").read_bytes()); sys.exit(reason or (0 if proof else 1))',
+            sourcePath],{stdio:'pipe',timeout:90000});
+        } catch(error) {
+          console.log('MARE_PROJECT_ANIMAL_REVIEW_REQUIRED',name,String(error.stderr||error.message).slice(0,160));
+          continue;
+        }
+        if (animalRegistry['Animals/'+name]?.assetId && animalRegistry['Animals/'+name].sourceSha256!==proof.sourceSha256) {
+          console.log('MARE_ANIMAL_EXISTING_ID_SOURCE_CONFLICT',name);
+          continue;
+        }
+        ownerOriginalAnimal = true;
+        sourceLicense = proof;
+      }
+    }
     if (ownerOriginalBoss) {
       const source = path.join(ROOT, 'assets', dir, f);
       const proof = JSON.parse(await fs.readFile(source + '.license.json', 'utf8'));
@@ -3641,7 +3663,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       // [실제 Studio 검증] Goods/Menu/Portraits 모두 ImageLabel에서 사용한다. Decal 번호는 Client에서 로딩되지 않았다.
       // 실패 원본을 재업로드하지 않고 승인된 기존 PNG/JPG로 Image 자산을 발급한다.
       assetType: image ? 'Image' : 'Model',
-      license: (reviewedDropboxImage || ownerOriginalBoss) ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || pendingBackdrop || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative)))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
+      license: (reviewedDropboxImage || ownerOriginalBoss || ownerOriginalAnimal) ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || pendingBackdrop || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative)))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && ['parchment_grain.png', 'leather_grain.png', 'naval_skill.png', 'naval_fire.png', 'naval_speed.png', 'field_attack.png', 'field_dodge.png', 'field_weapon.png', 'field_ultimate.png', 'ui_icon_card_battle_1.png', 'ui_icon_card_battle_2.png', 'ui_frame_leader.png'].includes(f) ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && f.startsWith('vfx_') ? 'CC0-1.0'
         : kind === 'Portraits' && f.startsWith('scholar_') ? 'PUBLIC-DOMAIN'
@@ -4219,7 +4241,7 @@ async function registerPlannedItem(item) {
     return;
   }
   // [동물 원본] 등록된 이름의 다른 해시를 자동 교체하거나 중복 발급하지 않는다.
-  if (approvedAnimalOriginals.has(item.name) && item.kind==='Animals' && registry.assets[id]?.assetId
+  if ((approvedAnimalOriginals.has(item.name) || item.sourceLicense?.source==='owner-directed-original-production') && item.kind==='Animals' && registry.assets[id]?.assetId
     && registry.assets[id].sourceSha256!==sourceSha256) {
     failures.push(id+': ANIMAL_EXISTING_ID_SOURCE_CONFLICT');
     return;
@@ -4586,6 +4608,7 @@ async function registerPlannedItem(item) {
         : 'CC0 model for Mare Essentia (' + item.kind + '); see assets/SOURCES.md',
       creationContext: {creator: {userId: Number(creatorId)}, ...((item.officialNativeRig || item.officialPackMember || item.captainSource || item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload || item.parallelNewIntake
         || (item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance')
+        || (item.kind === 'Animals' && item.sourceLicense?.source === 'owner-directed-original-production')
         || (item.kind === 'Goods' && CLOSED_STORAGE_ICONS.has(item.name + item.ext))
         || id === 'CardArt/ui_frame_power_europe' || id === 'CardArt/ui_card_trigger_deploy'
         || id === 'CardArt/ui_card_symbols_clear' || id === 'CardArt/ui_card_tactics_clear' || id === 'CardArt/ui_card_trigger_family'
