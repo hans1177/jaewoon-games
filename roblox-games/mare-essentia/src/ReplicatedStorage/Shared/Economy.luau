@@ -158,7 +158,21 @@ local publicGrainRelief = {
 	reportDisciplines = { bot_rice_paddy = "agronomy" },
 	reliefPortionsPerLot = 25, maxRiceLotsPerWarehouse = 8,
 }
-E.MUNICIPAL_TECH = { raisedWarehouseFloor, appropriationAudit, theaterCueBook, publicGrainRelief }
+-- The sitting Venetian council may prioritize real warehouse work, not delegate control to a researcher.
+local urbanCharter = {
+	id = "urban_charter", name = "도시 헌장", disc = "law", field = "gov",
+	level = 1.20, stage = 3, facility = "hall", cost = 240, portId = "venice",
+	reports = { "law_code_interpretation", "institution_venetian_senate", "relic_royal_charter" },
+	reportDisciplines = { relic_royal_charter = "historiography" },
+	requires = { "guild_accounting" }, warehouseBudgetShare = 0.20,
+}
+E.MUNICIPAL_TECH = { raisedWarehouseFloor, appropriationAudit, theaterCueBook, publicGrainRelief, urbanCharter }
+local function urbanCharterAuthority(t, w)
+	local n = w and w.nations
+	local senate = n and n.states[urbanCharter.portId]
+	return senate ~= nil and senate.regime == "merchant_republic"
+		and not n.liege[urbanCharter.portId] and Nations.portOwner(n, w, t.id) == urbanCharter.portId
+end
 local dossierTechnologies = table.clone(E.INDUSTRIAL_TECH)
 for _, node in ipairs(E.MUNICIPAL_TECH) do table.insert(dossierTechnologies, node) end
 E.DOSSIER_TECH_BY_ID = {}
@@ -180,12 +194,13 @@ function E.hasDossierProject(t, node)
 	return node.portId == t.id and (not node.resource or (t.stock ~= nil and t.stock[node.resource] ~= nil))
 end
 
-local function dossierStatus(t, node)
+local function dossierStatus(t, node, w)
 	if not E.hasDossierProject(t, node) then return "outside" end
 	if not (t.industrialDossiers and t.industrialDossiers[node.id] == true) then return "dossier" end
 	if t.civTech[node.id] then return "adopted" end
 	if t.stage < node.stage then return "city" end
 	if (t.bld[node.facility] or 0) < 1 then return "facility" end
+	if node == urbanCharter and not urbanCharterAuthority(t, w) then return "government" end
 	for _, prior in ipairs(node.requires or {}) do
 		if t.civTech[prior] ~= true then return "prerequisite" end
 	end
@@ -207,10 +222,10 @@ function E.recordIndustrialDossier(t, techId)
 	return true
 end
 
-local function adoptDossierTechnologies(t, nodes)
+local function adoptDossierTechnologies(t, nodes, w)
 	local count = 0
 	for _, node in ipairs(nodes) do
-		if dossierStatus(t, node) == "ready" then
+		if dossierStatus(t, node, w) == "ready" then
 			t.treasury -= node.cost
 			if node.materialCost then t.stock[node.resource] -= node.materialCost end
 			t.civTech[node.id] = true
@@ -225,9 +240,9 @@ function E.adoptIndustrialTechnology(t)
 end
 
 -- [기술 상태] 역사 연도는 경쟁을 막지 않는다. 기존 실용화 조건은 모두 필요하다.
-function E.technologyStatus(t, node)
+function E.technologyStatus(t, node, _referenceYear, w)
 	if node.id == QANAT.technology then return qanatStatus(t) end
-	if E.DOSSIER_TECH_BY_ID[node.id] then return dossierStatus(t, node) end
+	if E.DOSSIER_TECH_BY_ID[node.id] then return dossierStatus(t, node, w) end
 	if t.civTech[node.id] then return "adopted" end
 	if t.stage < node.stage then return "city" end
 	for _, prereq in ipairs(node.requires or {}) do
@@ -265,7 +280,7 @@ function E.adoptTechnologies(t: any, world: any?, onlyId: string?)
 end
 
 -- [백과사전 연결] 현재 연도와 역사 연대는 참고값으로 남기고, 도입 상태는 항구 조건만 조회한다.
-function E.technologyView(t, year)
+function E.technologyView(t, year, w)
 	local rows, count = {}, 0
 	for _, node in ipairs(E.CIVIL_TECH) do
 		local status = E.technologyStatus(t, node)
@@ -286,7 +301,7 @@ function E.technologyView(t, year)
 		})
 	end
 	for _, node in ipairs(dossierTechnologies) do
-		local status = dossierStatus(t, node)
+		local status = dossierStatus(t, node, w)
 		if status ~= "outside" then
 			if status == "adopted" then count += 1 end
 			local recipe = node.recipe and Chains.ById[node.recipe]
@@ -295,7 +310,11 @@ function E.technologyView(t, year)
 				status = status, dossierProject = true, industrial = recipe ~= nil,
 				output = if recipe then Chains.goodId(recipe) else nil,
 				capacityBonus = node.capacityBonus, stockLossReduction = node.stockLossReduction,
-				operatingRetention = node.operatingRetention,
+				operatingRetention = node.operatingRetention, archivedTheatreInvites = node.archivedTheatreInvites,
+				grainRelief = node.reliefPortionsPerLot ~= nil,
+				warehouseBudgetShare = node.warehouseBudgetShare,
+				charterOperating = if node == urbanCharter and status == "adopted"
+					then urbanCharterAuthority(t, w) and (t.bld[node.facility] or 0) >= 1 else nil,
 				grainReliefServed = if node.reliefPortionsPerLot and status == "adopted" then t.grainRelief else nil,
 				auditSaved = if node.operatingRetention and status == "adopted" and (t.bld[node.facility] or 0) >= 1
 					and t.auditSaved then math.max(0, t.auditSaved) else nil })
@@ -596,20 +615,37 @@ local function warehouseUsesTimber(t)
 	return (t.produces.rice or t.produces.maize) and t.stock ~= nil and t.stock.timber ~= nil
 end
 
+local function buildWork(t, b, n, warehouseTimber)
+	if b.id == "warehouse" and warehouseTimber then
+		n = math.min(n, math.max(0, t.stock.timber) / WAREHOUSE_TIMBER)
+		if n > 0 then t.stock.timber = math.max(0, t.stock.timber - n * WAREHOUSE_TIMBER) end
+	end
+	if n > 0 then t.bld[b.id] += n end
+	return n
+end
+
 -- 하루 건설: 예산 안에서 모자란 시설부터(주거→생산→서비스) 짓고, 남아도는 시설은 서서히 방치된다.
-function E.stepBuildings(t, budget)
+local function stepBuildingProjects(t, budget, w)
 	local tg = E.buildingTargets(t)
-	local spent = 0
+	local spent, charterBuilt = 0, 0
 	local warehouseTimber = warehouseUsesTimber(t)
+	-- 베네치아 관청의 기존 공사비 일부만 현 창고 부족분에 배정. 주택 부족을 제치거나 건설 한도를 늘리지 않는다.
+	if t.id == urbanCharter.portId and t.civTech[urbanCharter.id] == true and (t.bld[urbanCharter.facility] or 0) >= 1
+		and urbanCharterAuthority(t, w) and E.housingCap(t) >= t.pop then
+		local b, want = E.BUILD_BY_ID.warehouse, tg.warehouse or 0
+		local need = want - t.bld.warehouse
+		if need > 0 then
+			charterBuilt = buildWork(t, b, math.min(need, math.max(0, budget) * urbanCharter.warehouseBudgetShare / b.cost,
+				math.max(0.05, want * 0.01)), warehouseTimber)
+			spent = charterBuilt * b.cost
+		end
+	end
 	for _, b in ipairs(E.BUILDINGS) do
 		local have, want = t.bld[b.id], tg[b.id] or 0
 		if have < want then
-			local n = math.min(want - have, math.max(0, budget - spent) / b.cost, math.max(0.05, want * 0.01))
-			if b.id == "warehouse" and warehouseTimber then
-				n = math.min(n, math.max(0, t.stock.timber) / WAREHOUSE_TIMBER)
-				if n > 0 then t.stock.timber = math.max(0, t.stock.timber - n * WAREHOUSE_TIMBER) end
-			end
-			if n > 0 then t.bld[b.id] = have + n; spent += n * b.cost end
+			local remaining = math.max(0, math.max(0.05, want * 0.01) - (if b.id == "warehouse" then charterBuilt else 0))
+			local n = buildWork(t, b, math.min(want - have, math.max(0, budget - spent) / b.cost, remaining), warehouseTimber)
+			spent += n * b.cost
 		elseif have > want * 1.25 + 0.5 then
 			t.bld[b.id] = have - have * 0.002
 		end
@@ -618,6 +654,11 @@ function E.stepBuildings(t, budget)
 	end
 	t.buildSpend = spent
 	return spent
+end
+
+-- The existing API builds normal city facilities without a world council context.
+function E.stepBuildings(t, budget)
+	return stepBuildingProjects(t, budget, nil)
 end
 
 local function basePrice(g)
@@ -1115,7 +1156,12 @@ function E.stepCivilization(w, t, gdp, grainProd, grainCons, reliefServed)
 	local tax = math.clamp(taxRate, 0.05, 0.2) * (gdp + t.sector.trade)
 	t.treasury += tax
 	-- 건설: 세수의 절반을 건축에 쓴다 (국고가 비면 못 짓는다)
-	local bspend = E.stepBuildings(t, math.min(t.treasury, tax * 0.5))
+	local bspend
+	if t.id == urbanCharter.portId and t.civTech[urbanCharter.id] == true then
+		bspend = stepBuildingProjects(t, math.min(t.treasury, tax * 0.5), w)
+	else
+		bspend = E.stepBuildings(t, math.min(t.treasury, tax * 0.5))
+	end
 	t.treasury -= bspend
 	t.housingRatio = E.housingCap(t) / math.max(t.pop, 1)
 	t.unemp = math.clamp(1 - E.jobsCap(t) / math.max(t.pop * 0.6, 1), 0, 0.6)
@@ -1162,7 +1208,7 @@ function E.stepCivilization(w, t, gdp, grainProd, grainCons, reliefServed)
 	E.adoptTechnologies(t, w)
 	adoptQanat(t) -- daily city tick only, never a ReportKnowledge/filing side effect
 	E.adoptIndustrialTechnology(t) -- confirmed dossiers compete for real city budget on its own day
-	adoptDossierTechnologies(t, E.MUNICIPAL_TECH)
+	adoptDossierTechnologies(t, E.MUNICIPAL_TECH, w)
 	t.civ = E.civScore(t)
 end
 

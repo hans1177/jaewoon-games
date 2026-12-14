@@ -20978,7 +20978,8 @@ local function renderCodexOverview()
 				for _, node in ipairs(tech.rows) do
 					add(function()
 						local status = ({
-							adopted = "실용화", city = "도시 규모 부족", dossier = "검증 자료 대기", facility = if node.operatingRetention then "기존 관청 부족" elseif node.facility == "warehouse" then "기존 창고 부족" elseif node.industrial then "기존 공방 부족" else "기존 농장 부족",
+							adopted = "실용화", city = "도시 규모 부족", dossier = "검증 자료 대기", facility = if node.facility == "hall" then "기존 관청 부족" elseif node.facility == "warehouse" then "기존 창고 부족" elseif node.facility == "workshop" then "기존 공방 부족" else "기존 농장 부족",
+							government = "베네치아 시정 관할 필요",
 							prerequisite = "선행 발명 필요", research = "학문 연구 진행",
 							resource = "지역 자원 부족", capital = "건설 자본 부족", ready = "도입 가능",
 						})[node.status] or "준비 중"
@@ -21003,8 +21004,15 @@ local function renderCodexOverview()
 								string.format("창고 가동 중: 비축 곡물·쌀 보관 손실 %d%% 감소", math.floor(node.stockLossReduction * 100 + 0.5))
 								elseif node.operatingRetention then
 								string.format("관청 운영 중: 일일 운영비의 %d%%를 국고에 남김", math.floor(node.operatingRetention * 100 + 0.5))
-								else string.format("%s 가공 처리량 상한 +%d%% · 실제 잉여 원료만 사용", study.product, math.floor(node.capacityBonus * 100 + 0.5))
+								elseif node.warehouseBudgetShare then
+								string.format("주택이 충분할 때 공사비 최대 %d%%를 부족한 기존 창고에 우선 배정", math.floor(node.warehouseBudgetShare * 100 + 0.5))
+								elseif node.grainRelief then "흉작으로 식량이 부족할 때 창고의 남는 쌀로 그날 주민 배식"
+								elseif node.archivedTheatreInvites then "운영 중인 극장에서 만료된 런던 초청을 조건 충족 시 한 번 상연"
+								elseif node.capacityBonus and study.product then
+								string.format("%s 가공 처리량 상한 +%d%% · 실제 잉여 원료만 사용", study.product, math.floor(node.capacityBonus * 100 + 0.5))
+								else "도시의 연구와 기존 시설을 갖춘 뒤 운영"
 							if node.auditSaved ~= nil then effect ..= string.format("\n최근 도시 일일 절감 %.2f코인", node.auditSaved) end
+							if node.charterOperating == false then effect ..= "\n현재 관할 또는 관청 조건 미충족" end
 							detail ..= "\n" .. table.concat(reports, " + ") .. "\n" .. effect
 							if study.status == "ready" then
 								table.insert(buttons, { text = "도시에 전달", color = COLORS.gold,

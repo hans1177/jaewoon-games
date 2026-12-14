@@ -388,7 +388,7 @@ return function(D, S)
 		if not t then return nil end
 		local v = E.visual(t)
 		local jobs = E.jobs(t)
-		local technology = E.technologyView(t, E.year(w))
+		local technology = E.technologyView(t, E.year(w), w)
 		if QANAT and portId == QANAT.portId and state.portId == portId then
 			local status = qanatEvidence(state)
 			if t.civTech[QANAT.technology] then status = "adopted"
