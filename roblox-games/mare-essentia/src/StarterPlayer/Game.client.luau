@@ -5602,9 +5602,9 @@ do
 		local dockH = CH * 2 + GAP
 		dockGrid.CellPadding = UDim2.fromOffset(GAP, GAP)
 		dockGrid.CellSize = UDim2.fromOffset(CW, CH)
-		-- 한 화면의 기능에는 입구 하나. 전투·조선·걷기·설정은 두 번째 줄에서만 연다.
+		-- 주 메뉴는 유지하고, 두 번째 줄에서 전경/걷기와 전투의 자리만 교체한다.
 		for i, name in { "Menu_route", "Menu_trade", "JournalButton", "DeckButton", "Menu_codex",
-			"Menu_battle", "ShipyardButton", "ViewToggle", "OptionsButton" } do
+			"ViewToggle", "ShipyardButton", "Menu_battle", "OptionsButton" } do
 			local b = dock:FindFirstChild(name) or hudTop:FindFirstChild(name)
 			if b then
 				if b.Parent ~= dock then b.Parent = dock end
