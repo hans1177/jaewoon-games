@@ -2491,6 +2491,10 @@ function FieldScene.start(opts)
 			elseif entry.briefBackdrop then
 				m:SetAttribute("FieldBriefAssetKey", entry[1] .. "/" .. entry[2])
 				folder:SetAttribute("FieldBriefBackdropPlaced", entry[2])
+				if entry.primarySiteBackdrop then
+					folder:SetAttribute("FieldHorizonSource", "registered-site-original")
+					folder:SetAttribute("FieldHorizonPlaced", 1)
+				end
 			else
 				folder:SetAttribute("FieldHorizonPlaced", (folder:GetAttribute("FieldHorizonPlaced") or 0) + 1)
 			end
@@ -3522,6 +3526,8 @@ function FieldScene.start(opts)
 		end
 		local original = (opts.portId or "") .. "_landmark_full"
 		local horizonZ = -math.max(400, half + 150) -- 실제 400스터드 밖의 항구 실루엣
+		local primarySiteBackdrop = false
+		folder:SetAttribute("FieldHorizonPlaced", 0)
 		-- [탐험 지시서 원본] 기존 원경 배치/지연 로드 경로로 정확한 지점 모델을 연결한다.
 		-- 닫힌 광산·전투 통로·조사 대상·복셀 지형은 바꾸지 않는다. 실제 배치는 별도 증거로 기록한다.
 		do
@@ -3532,16 +3538,25 @@ function FieldScene.start(opts)
 					-- [전용 원경 접지] 전장 크기에 비례한 X는 기존 원경 복셀 지반을 벗어날 수 있다.
 					-- 지반 중심의 제한된 좌표에서 실제 지면을 확인한 뒤 기존 지연 배치로 전달한다.
 					-- 원경 복셀 봉우리 중앙에 접지하고 항구 경관과 좌우로 분리한다.
-					local x = -(if visualMobile then 32 else 40)
+					-- These three approved landscapes are outside central London: do not reuse the Thames skyline.
+					local londonLandscape = opts.portId == "london"
+						and (siteId == "london_fields" or siteId == "salisbury_plain" or siteId == "london_chalk")
+					local x = if londonLandscape then 0 else -(if visualMobile then 32 else 40)
 					local hit = workspace:Raycast(ORIGIN + Vector3.new(x, 100, horizonZ),
 						Vector3.new(0, -140, 0), groundRay)
-					if not hit then
+					if not hit and x ~= 0 then
 						hit = workspace:Raycast(ORIGIN + Vector3.new(0, 100, horizonZ), Vector3.new(0, -140, 0), groundRay)
 					end
 					if hit then
 						local entry = { "Terrain", asset, if visualMobile then 60 else 85, nil, nil, false }
 						entry.position = hit.Position
 						entry.band, entry.horizon, entry.briefBackdrop = "far", true, true
+						if londonLandscape then
+							primarySiteBackdrop = true
+							entry.primarySiteBackdrop = true
+							-- Exact models can load later; existing natural terrain remains while waiting.
+							folder:SetAttribute("FieldHorizonSource", "site-original-pending")
+						end
 						stageFeature(entry)
 					else
 						folder:SetAttribute("FieldBriefBackdropGroundMissing", asset)
@@ -3555,15 +3570,14 @@ function FieldScene.start(opts)
 		-- 전용 원경이 접지된 지점에는 항구 실루엣을 옆으로 분리한다.
 		local horizonShift = if type(opts.siteId) == "string" and AssetIds["Terrain/field_" .. opts.siteId]
 			and not folder:GetAttribute("FieldBriefBackdropGroundMissing") then (if visualMobile then 30 else 38) else 0
-		folder:SetAttribute("FieldHorizonPlaced", 0)
 		folder:SetAttribute("FieldPortLandmarkOriginalMissing", not AssetIds["Town/" .. original])
-		if AssetIds["Town/" .. original] then
+		if not primarySiteBackdrop and AssetIds["Town/" .. original] then
 			local entry = { "Town", original, 40, nil, nil, false }
 			entry.position = ORIGIN + Vector3.new(horizonShift, 0, horizonZ)
 			entry.band, entry.horizon, entry.horizonStandalone = "far", true, true
 			stageFeature(entry)
 			folder:SetAttribute("FieldHorizonSource", "registered-port-original")
-		elseif type(signature) == "table" and not folder:GetAttribute("FieldPacificSurvey") then
+		elseif not primarySiteBackdrop and type(signature) == "table" and not folder:GetAttribute("FieldPacificSurvey") then
 			folder:SetAttribute("FieldHorizonSource", "existing-port-signature")
 			for _, e in signature do
 				-- 선박과 적재물은 언덕 위에 올리지 않는다. 원본의 탑/지붕 층은 같은 그룹으로 유지한다.
@@ -3589,7 +3603,7 @@ function FieldScene.start(opts)
 			end
 			folder:SetAttribute("FieldHorizonPlannedGroups", groupCount)
 			if groupCount == 0 then folder:SetAttribute("FieldHorizonSource", "port-signature-no-land-model") end
-		else
+		elseif not primarySiteBackdrop then
 			folder:SetAttribute("FieldHorizonSource", "port-signature-unavailable")
 		end
 		-- [실제 원경 자연층] 좁은 전장에서도 400스터드 밖의 등록된 간결 실물을 산선에 놓는다.
