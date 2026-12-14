@@ -1,0 +1,91 @@
+{
+  "license": "CC0-1.0",
+  "author": "Gobkit / Alsomind Tech Co., Ltd.",
+  "source": "https://github.com/Ariescar/gobkit-free-assets/blob/4e73c68fa6e8ca9d948fcc0ce7215c830a022c3b/animal/Duck.glb",
+  "originalUrl": "https://gobkit.com/freebies",
+  "licenseUrl": "https://github.com/Ariescar/gobkit-free-assets/blob/4e73c68fa6e8ca9d948fcc0ce7215c830a022c3b/LICENSE",
+  "aiGenerated": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "repository": "Ariescar/gobkit-free-assets",
+      "commit": "4e73c68fa6e8ca9d948fcc0ce7215c830a022c3b",
+      "path": "animal/Duck.glb",
+      "gitBlobSha1": "a2c381021e66ffc15a44d6c1573848c54030d9fc",
+      "sha256": "6550a5807bc83edbadec0759155b3d9242b6ce6b980213a3872b49db80dfd579",
+      "license": "CC0-1.0"
+    },
+    {
+      "repository": "hans1177/jaewoon-games",
+      "commit": "d0713b977c93f170e750c6cee4253791f1cec52b",
+      "path": "roblox-games/mare-essentia/assets/inbox-hold/Animals/duck_v2.glb",
+      "gitBlobSha1": "bc37cec886b64caab4b8cb7f6cd55733a4a27658",
+      "sha256": "24274a586563c3dae7f5b28fcaf2e97223900f5ff240bd651006f0b272134a0a",
+      "license": "CC0-1.0"
+    },
+    {
+      "repository": "hans1177/jaewoon-games",
+      "commit": "f5d06553e833d497ba92dc580dd99b0b7525ee8f",
+      "path": "roblox-games/mare-essentia/assets/inbox-hold/Animals/duck_v2.glb",
+      "gitBlobSha1": "d13c1cbec7ad84a3a0310a28e3bd57d323448eac",
+      "sha256": "f5a29b7aeaa7d7a8d9e76833fe3808a1a6f0c9b3c94c3b670d955640c656d114",
+      "license": "CC0-1.0"
+    },
+    {
+      "repository": "hans1177/jaewoon-games",
+      "commit": "8fca4c69a8fe595a70f5e82ab52977d8481681d6",
+      "path": "roblox-games/mare-essentia/assets/inbox-hold/Animals/duck_v2.glb",
+      "gitBlobSha1": "33d3dafd6e3f4a96500caac85ad36af1c878a373",
+      "sha256": "3f61ec4b9fefd22bc057d80979aa9e00010ffaee7d5ddca53e1767215eef8073",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Preserve original duck mesh, skin and embedded 512px texture. Rename actual two weighted hind-leg and two wing joints, keep unweighted generic donor joints inert. Reorient +Z to -Z, scale to 1.2-stud nominal body length, ground and center by source bind-pose bounds. Extract looping Idle and Walk from creator's original baked track; add draft Peck, Swim and Flap rotation clips on existing source joints. Original morphology remains stylized, no newly authored replacement geometry, no claimed full BIRD skeleton, no native or visual approval. Second revision: subdivided 68 existing leg triangles without replacing the source silhouette; added four articulated knee/foot joints with adjusted inverse bind matrices and normalized per-vertex weights, draft knee/foot rotation tracks in Walk and Swim. Source color texture retained and roughness set to 0.88; no new feather/PBR textures claimed. Third revision: original surface triangles, vertex normals, weights, joints and animation tracks retained; per-triangle UV0 charts with padding and baked 1024x1024 RGB ivory domestic duck albedo, feather-pattern tangent normal and roughness/metallic maps. Brown-black eyes, orange keratin beak, orange webbed feet, warm ivory plumage. Original palette image and old UVs retained as UV1. Procedural material detail only, not a photograph or new standalone mesh. Fourth revision: continuous local deformation of the same surface; upper crown compressed, extreme bill shortened, eye-region width reduced and torso gently broadened. Recomputed normals by deformation Jacobian; original UVs, embedded PBR, topology, skin weights, joints, inverse bind matrices and animation buffers unchanged. No native deformation or visual approval claimed.",
+  "sourceSha256": "59167ec8aaa64fa2b222d5351a237514cab9d05b817787c79c9c032e4b0fa8ba",
+  "sha256": "59167ec8aaa64fa2b222d5351a237514cab9d05b817787c79c9c032e4b0fa8ba",
+  "sourceGitBlobSha1": "c53623f621774526313e20b3cea37bb68f7d69db",
+  "bytes": 1979136,
+  "triangles": 712,
+  "targetAssetKey": "Animals/duck_v2",
+  "sourceBrief": "docs/discoveries/ANIMAL_RIG_MOTION.md",
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "animationValidation": "Existing 20 joints and 5 animation clips unchanged. Native deformation, foot planting, wing motion and swim remain unverified; BIRD standard incomplete.",
+  "date": "2026-12-14",
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "textureValidation": "Embedded RGB PNG charts with generated color, normal and metallic/roughness; actual native visual import and stylized silhouette suitability unverified.",
+  "geometryRevision": {
+    "previousBounds": [
+      [
+        -181.9955291748047,
+        -250.13636779785156,
+        -1.0549068450927734
+      ],
+      [
+        181.99554443359375,
+        218.5413818359375,
+        435.51983642578125
+      ]
+    ],
+    "newBounds": [
+      [
+        -190.18533325195312,
+        -232.11181640625,
+        -1.0549068450927734
+      ],
+      [
+        190.1853485107422,
+        218.5413818359375,
+        378.3638916015625
+      ]
+    ],
+    "maxDisplacementSourceUnits": 57.256576500623204,
+    "vertexCount": 2136,
+    "triangles": 712,
+    "visualReview": "PENDING"
+  }
+}
