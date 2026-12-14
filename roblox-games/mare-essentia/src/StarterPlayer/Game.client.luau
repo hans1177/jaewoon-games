@@ -2009,6 +2009,7 @@ H.pageDetails.Position = UDim2.fromOffset(65, 33)
 H.pageDetails.Size = UDim2.new(1, -230, 0, 18)
 H.pageDetails.TextTruncate = Enum.TextTruncate.AtEnd
 H.pageDetails.TextScaled = true
+H.pageDetails.Visible = false
 do
 	local pathSize = Instance.new("UITextSizeConstraint")
 	pathSize.MinTextSize = 15
@@ -2032,6 +2033,54 @@ do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 
 	mastheadSize.MinTextSize = 15
 	mastheadSize.MaxTextSize = 23
 	mastheadSize.Parent = headerLabel
+end
+do
+	H.pageHelpButton = mkButton(H.pageMasthead, "?", COLORS.paper, UDim2.fromOffset(44, 44), function()
+		if H.pageHelpPanel and H.pageHelpButton.Visible then
+			H.pageHelpPanel.Visible = not H.pageHelpPanel.Visible
+		end
+	end, true)
+	H.pageHelpButton.Name = "TabHelpButton"
+	H.pageHelpButton:SetAttribute("AccessiblePurpose", "현재 탭 도움말")
+	H.pageHelpButton.Visible = false
+	H.pageHelpPanel = Instance.new("Frame")
+	H.pageHelpPanel.Name = "TabHelpPopup"
+	H.pageHelpPanel.BackgroundColor3 = COLORS.paper
+	H.pageHelpPanel.BorderSizePixel = 0
+	H.pageHelpPanel.ZIndex = 70
+	H.pageHelpPanel.Active = true
+	H.pageHelpPanel.Visible = false
+	H.pageHelpPanel.Parent = mainInner
+	corner(H.pageHelpPanel, 8)
+	local border = Instance.new("UIStroke")
+	border.Color = UI_BRASS_DARK
+	border.Thickness = 1.5
+	border.Parent = H.pageHelpPanel
+	H.pageHelpTitle = mkLabel(H.pageHelpPanel, "", 16, INK, true)
+	H.pageHelpTitle.AutomaticSize = Enum.AutomaticSize.None
+	H.pageHelpTitle.Size = UDim2.new(1, -60, 0, 25)
+	H.pageHelpTitle.Position = UDim2.fromOffset(10, 8)
+	H.pageHelpTitle.TextTruncate = Enum.TextTruncate.AtEnd
+	H.pageHelpTitle.ZIndex = 71
+	H.pageHelpText = mkLabel(H.pageHelpPanel, "", 15, INK_SOFT, false)
+	H.pageHelpText.AutomaticSize = Enum.AutomaticSize.None
+	H.pageHelpText.Position = UDim2.fromOffset(10, 39)
+	H.pageHelpText.Size = UDim2.new(1, -20, 1, -45)
+	H.pageHelpText.TextWrapped = true
+	H.pageHelpText.TextYAlignment = Enum.TextYAlignment.Top
+	H.pageHelpText.ZIndex = 71
+	local dismiss = mkButton(H.pageHelpPanel, "×", COLORS.paper, UDim2.fromOffset(44, 44), function()
+		H.pageHelpPanel.Visible = false
+	end, true)
+	dismiss.Name = "TabHelpClose"
+	dismiss.Position = UDim2.new(1, -46, 0, 0)
+	dismiss.ZIndex = 72
+	for _, child in dismiss:GetChildren() do
+		if child:IsA("GuiObject") then child.ZIndex = 73 end
+	end
+	main:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not main.Visible then H.pageHelpPanel.Visible = false end
+	end)
 end
 headerLabel.Text = "불러오는 중..."
 headerLabel.Parent = mainInner
@@ -2462,8 +2511,12 @@ function H.layoutBook()
   H.pageMasthead.Position = UDim2.fromOffset(4, 2)
   H.pageMasthead.Size = UDim2.new(1, -8, 0, headerH - 2)
   headerLabel.Position = UDim2.fromOffset(10, 4)
-  headerLabel.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 266 + recentW else 64)), 26)
+  local titleWidth = math.max(124, width - (if statusInline then 266 + recentW else 64))
+  headerLabel.Size = UDim2.fromOffset(titleWidth - (if H.pageHelpButton.Visible then 48 else 0), 26)
   headerLabel.TextSize = 17
+  H.pageHelpButton.Position = UDim2.fromOffset(titleWidth - 36, 1)
+  H.pageHelpPanel.Position = UDim2.fromOffset(8, headerH + 5)
+  H.pageHelpPanel.Size = UDim2.fromOffset(math.clamp(width - 16, 150, 320), 116)
   H.pageDetails.Position = UDim2.fromOffset(10, 25)
   H.pageDetails.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 266 + recentW else 64)), 20)
   H.pageDetails.TextSize = 14
@@ -28652,10 +28705,19 @@ function render()
 	local detailFacility = H.visitFacility or facilityGroup.name
 	-- 설명은 선택을 돕는 한 줄만. 항구·시설명은 방문 중일 때만 우선 표시.
 	local explain = H.MENU_FOCUS[currentTab]
-	H.pageDetails.Text = if H.facilityFullscreenGroup then p.portName .. " · " .. detailFacility
-		elseif currentTab == "market" then "시세 소식 · 주문 · 우편"
-		elseif currentTab == "gwent" then "연습전과 카드 대결"
-		elseif explain then explain[2] else p.portName
+	local help = if currentTab == "market" then "상품 목록, 내 판매 내역, 시세와 우편을 확인해요."
+		elseif currentTab == "gwent" then "여기서는 카드 대결을 시작해요. 덱 편성은 내 카드에서 해요."
+		elseif currentTab == "diplomacy" then "국가별 관계와 현재 외교 상태를 확인해요."
+		elseif currentTab == "quest" then "이야기 진행은 내 저널에서 확인해요. 주점에서는 현지 활동을 열어요."
+		elseif explain then explain[2] else nil
+	if H.pageHelpTab ~= currentTab then H.pageHelpPanel.Visible = false; H.pageHelpTab = currentTab end
+	H.pageHelpButton.Visible = help ~= nil
+	H.pageHelpTitle.Text = tabName
+	H.pageHelpText.Text = help or ""
+	if not help then H.pageHelpPanel.Visible = false end
+	H.pageDetails.Text = if H.facilityFullscreenGroup then p.portName .. " · " .. detailFacility else ""
+	H.pageDetails.Visible = H.facilityFullscreenGroup ~= nil
+	H.layoutBook()
 	coinValue.Text = tostring(p.coins)
 	H.updateHud(p, ship)
 	-- [현재 시설 표시] 가죽 도크의 선택 상태와 실제 열려 있는 시설을 동기화한다.
