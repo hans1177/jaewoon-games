@@ -57,11 +57,11 @@
     },
     "mare-essentia:combat": {
       "lastAt": 1797236967814,
-      "pending": true,
+      "pending": false,
       "lastSha": "dfa6393eaf0da45a63ac8a610dcaf54758bd124b",
-      "runs": 1,
-      "ema": 0.35,
-      "failStreak": 1,
+      "runs": 2,
+      "ema": 0.245,
+      "failStreak": 2,
       "lastResult": "FAILED"
     },
     "mare-essentia:voyage": {
@@ -200,7 +200,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:49232773293:326d23dc50d9fa618e05ab9746b5df7031fc1b08"
+    "mare-essentia": "studio:49247439485:af307faa07075d8e1faebbc1660bb20e65c0fd20"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -667,7 +667,7 @@
     "mare-essentia:combat"
   ],
   "lastDispatchAt": 1797236967814,
-  "lastDecisionAt": 1797237465577,
+  "lastDecisionAt": 1797240991382,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
