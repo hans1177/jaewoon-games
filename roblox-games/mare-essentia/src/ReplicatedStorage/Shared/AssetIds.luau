@@ -1603,6 +1603,7 @@ return {
 	["People/official_clothing_examples_lcl_pants_female_jeans_001_aed116bf"] = 86157838436076,
 	["People/official_clothing_examples_lcl_shirt_longsleeve_flann_903cb9ac"] = 140137305281677,
 	["People/official_clothing_examples_lcl_shoes_skate_001_6a5e86a4"] = 71148382857417,
+	["People/official_clothing_examples_lcl_shoes_workboots_001_779c0829"] = 98358428336190,
 	["People/official_clothing_examples_lcl_shorts_cargo_001_99269945"] = 81383225225933,
 	["People/official_clothing_examples_lcl_shorts_female_jeans_00_a45539c2"] = 87494732995093,
 	["People/official_clothing_examples_lcl_skirt_tennis_001_9e6aa3c6"] = 114182798818621,
