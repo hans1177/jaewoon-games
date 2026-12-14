@@ -91,8 +91,7 @@ local UserInputService = game:GetService("UserInputService")
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
 Pose.ResidentHeadwear = require(script.Parent:WaitForChild("ResidentHeadwear"))(Vector3, Color3, Enum.Material.Fabric)
 local r15Template = nil
-local r15TemplateCaptain = nil -- 실제 주인공 원본의 캐릭터 생명주기와 동기화
-local r15TemplateOfficial = nil -- 등록된 공식 고급 원형의 실제 인스턴스
+local r15TemplateCaptain = nil -- 기존 Animate ID가 준비되는 시점만 다시 확인
 local r15RetryAt = 0 -- 일시적인 아바타 생성 실패 후 재시도. 영구적으로 모든 동료를 숨기지 않는다.
 local rigMotors = setmetatable({}, { __mode = "k" })
 -- R15 모션 전환: 게임 데이터에 저장하지 않는 NPC별 관절 보간 상태.
@@ -484,109 +483,32 @@ local EUROPEAN_DETAIL_CULTURES = {
 -- outfit 추가 필드: age("child"|"adult"|"elder"), hair("short"|"bun"|"long"), hairColor, skirt(Color3), skirtLong
 local OfficialAdvancedRig = require(script.Parent.OfficialAdvancedRig)
 function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height, outfit)
-	-- [주인공 공통 원형] 손·발 메시를 개별 교체하지 않고 플랫폼이 동일 몸체와 관절을 함께 구성한다.
-	-- 옷·장비·피부색·게임 스크립트·체력·공격 판정은 복사하지 않는다.
+	-- Gameplay uses the original Mare R15 body and face. The official sample is
+	-- an inspection/reference asset, not a resident, companion or enemy skin.
 	local captain = Players.LocalPlayer and Players.LocalPlayer.Character
 	local captainHumanoid = captain and captain:FindFirstChildOfClass("Humanoid")
 	local captainReady = captainHumanoid and captainHumanoid.RigType == Enum.HumanoidRigType.R15
 		and captain:FindFirstChild("Head") and captain:FindFirstChild("LeftHand")
 		and captain:FindFirstChild("RightHand") and captain:FindFirstChild("LeftFoot") and captain:FindFirstChild("RightFoot")
-	local shelf = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
-	local people = shelf and shelf:FindFirstChild("People")
-	local officialRig = people and people:FindFirstChild(OfficialAdvancedRig.modelName)
-	if officialRig and officialRig:GetAttribute("MareOfficialRigJoints") ~= 52 then officialRig = nil end
-	if not r15Template or ((captainReady and r15TemplateCaptain ~= captain or officialRig ~= r15TemplateOfficial) and os.clock() >= r15RetryAt) then
+	if not r15Template or (captainReady and r15TemplateCaptain ~= captain and os.clock() >= r15RetryAt) then
 		if os.clock() < r15RetryAt then return nil end
 		local description = Instance.new("HumanoidDescription")
-		local sourced = false
-		local dynamicHead = false
-		local classicFace = false
-		local faceTexture = nil
 		local motionIds = {}
 		if captainReady then
+			-- Read animation IDs only. Never reconstruct or clone a visible body
+			-- from the live captain or from the official advanced sample.
 			local readOk, applied = pcall(captainHumanoid.GetAppliedDescription, captainHumanoid)
-			if readOk and applied then
-				-- R15 부위 원본 ID와 비율만 전달한다. 직업별 외형은 아래 기존 생성 흐름에서 적용한다.
-				for _, property in { "Head", "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg", "Face",
-					"BodyTypeScale", "ProportionScale", "HeadScale", "HeightScale", "WidthScale", "DepthScale" } do
-					description[property] = applied[property]
-				end
-				local captainHead = captain:FindFirstChild("Head")
-				dynamicHead = applied.Head > 0 and captainHead:FindFirstChildWhichIsA("FaceControls", true) ~= nil
-				classicFace = not dynamicHead
-				if classicFace then
-					for _, layer in captainHead:GetChildren() do
-						if layer:IsA("Decal") and layer.Face == Enum.NormalId.Front and layer.Transparency < 0.95 and layer.Texture ~= "" then
-							faceTexture = layer.Texture
-							break
-						end
-					end
-				end
-				-- 공식 Animate 구성의 실제 ID 우선, HumanoidDescription의 같은 ID는 구성 미노출 시 사용한다.
-				local animate = captain:FindFirstChild("Animate")
-				for state, property in { idle = "IdleAnimation", walk = "WalkAnimation", run = "RunAnimation" } do
-					local slot = animate and animate:FindFirstChild(state)
-					local clip = slot and (if slot:IsA("Animation") then slot else slot:FindFirstChildWhichIsA("Animation", true))
-					local id = if clip then clip.AnimationId elseif applied[property] > 0 then "rbxassetid://" .. tostring(applied[property]) else nil
-					if id and id ~= "" then motionIds[state] = id end
-				end
-				sourced = true
-				applied:Destroy()
-			end
-		end
-		-- [공식 고급 R15 원본] 실제 스킨된 Bone/HRD/DRD를 설명으로 재조립하지 않는다.
-		local rigSource = officialRig or (captainReady and captain)
-		local originalRig = rigSource and rigSource:FindFirstChildWhichIsA("HumanoidRigDescription", true)
-		local advancedOriginal = false
-		if originalRig then
-			for _, name in { "Spine", "Chest", "HeadBase", "LeftClavicle", "RightClavicle", "LeftToeBase", "RightToeBase" } do
-				if originalRig:GetJointFromName(name) then advancedOriginal = true; break end
-			end
-		end
-		if rigSource and rigSource:FindFirstChildWhichIsA("DigitsRigDescription", true) then
-			advancedOriginal = true
-		end
-		if officialRig and advancedOriginal then
-			local sourceHead = officialRig:FindFirstChild("Head")
-			dynamicHead = sourceHead ~= nil and sourceHead:FindFirstChildWhichIsA("FaceControls", true) ~= nil
-			classicFace, faceTexture = false, nil
-			local animate = officialRig:FindFirstChild("Animate")
-			for _, state in { "idle", "walk", "run" } do
+			local animate = captain:FindFirstChild("Animate")
+			for state, property in { idle = "IdleAnimation", walk = "WalkAnimation", run = "RunAnimation" } do
 				local slot = animate and animate:FindFirstChild(state)
-				local clip = slot and slot:FindFirstChildWhichIsA("Animation", true)
-				if not motionIds[state] and clip and clip.AnimationId ~= "" then motionIds[state] = clip.AnimationId end
+				local clip = slot and (if slot:IsA("Animation") then slot else slot:FindFirstChildWhichIsA("Animation", true))
+				local id = if clip then clip.AnimationId
+					elseif readOk and applied and applied[property] > 0 then "rbxassetid://" .. tostring(applied[property]) else nil
+				if id and id ~= "" then motionIds[state] = id end
 			end
+			if readOk and applied then applied:Destroy() end
 		end
 		local ok, result = pcall(function()
-			if advancedOriginal then
-				local archivable = rigSource.Archivable
-				rigSource.Archivable = true
-				local clonedOk, clone = pcall(rigSource.Clone, rigSource)
-				rigSource.Archivable = archivable
-				if not clonedOk or not clone then error("CAPTAIN_ADVANCED_RIG_CLONE_FAILED") end
-				-- 플레이어의 복장·도구·게임 스크립트 및 상태는 상속하지 않는다.
-				for _, child in clone:GetChildren() do
-					if not (child:IsA("BasePart") or child:IsA("Humanoid")
-						or child:IsA("HumanoidRigDescription") or child:IsA("DigitsRigDescription")) then child:Destroy() end
-				end
-				for _, child in clone:GetDescendants() do
-					if child:IsA("LuaSourceContainer") or child:IsA("Tool") or child:IsA("Accessory")
-						or child:IsA("Animator") or child:IsA("IKControl") then
-						child:Destroy()
-					elseif child:IsA("Bone") or child:IsA("Motor6D") or child:IsA("AnimationConstraint") then
-						child.Transform = CFrame.identity
-						if child:IsA("AnimationConstraint") then child.IsKinematic = true end
-					end
-				end
-				for key in clone:GetAttributes() do clone:SetAttribute(key, nil) end
-				local h = clone:FindFirstChildOfClass("Humanoid")
-				if h then
-					for key in h:GetAttributes() do h:SetAttribute(key, nil) end
-					h.MaxHealth, h.Health = 100, 100
-					h.Sit, h.PlatformStand = false, false
-				end
-				return clone
-			end
 			return Players:CreateHumanoidModelFromDescriptionAsync(description, Enum.HumanoidRigType.R15)
 		end)
 		description:Destroy()
@@ -639,7 +561,7 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			end
 			joints = countJoints()
 		end
-		-- 고급 원형의 내부 Bone 연결은 공식 매핑으로 판정한다.
+		-- 기본 아바타의 새 관절도 실제 공식 매핑이 제공되는 경우 동일하게 검증한다.
 		local bodyRig = result:FindFirstChildWhichIsA("HumanoidRigDescription", true)
 		local mappedStandard = 0
 		if bodyRig then
@@ -654,47 +576,40 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			r15RetryAt = os.clock() + 8
 			return nil
 		end
-		-- [실제 메시 비교] 원본 설명을 읽었다는 것만으로 동일 외형 성공을 기록하지 않는다.
-		local bodyMatches, limbMatches = 0, 0
-		if sourced then
-			for _, name in { "Head", "UpperTorso", "LowerTorso",
-				"LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand",
-				"LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot" } do
-				local source = captain:FindFirstChild(name)
-				local target = result:FindFirstChild(name)
-				if source and target and source:IsA("MeshPart") and target:IsA("MeshPart")
-					and source.MeshId ~= "" and source.MeshId == target.MeshId then
-					bodyMatches += 1
-					if name:find("Hand") or name:find("Foot") then limbMatches += 1 end
-				end
-			end
-		end
-		result:SetAttribute("NpcCaptainRigSource", if advancedOriginal and officialRig then "official_advanced_original" elseif advancedOriginal then "captain_advanced_original" elseif sourced then "captain_description" else "default_pending")
-		if officialRig and advancedOriginal and OfficialAdvancedRig.isComplete(result) then
-			result:SetAttribute("MareOfficialRigJoints", 52)
-		end
-		result:SetAttribute("NpcCaptainBodyMeshCount", bodyMatches)
-		result:SetAttribute("NpcCaptainLimbMeshCount", limbMatches)
-		local sourceHead = result:FindFirstChild("Head")
-		if sourceHead then
-			sourceHead:SetAttribute("NpcCaptainDynamicHead", dynamicHead and sourceHead:IsA("MeshPart")
-				and sourceHead.MeshId ~= "" and sourceHead:FindFirstChildWhichIsA("FaceControls", true) ~= nil)
-			sourceHead:SetAttribute("NpcCaptainFaceAsset", classicFace and faceTexture ~= nil)
-			sourceHead:SetAttribute("NpcCaptainFaceTexture", faceTexture)
-		end
+		result:SetAttribute("NpcCaptainRigSource", "mare_classic")
 		for state, id in motionIds do result:SetAttribute("NpcCaptainAnimation_" .. state, id) end
 		if r15Template then r15Template:Destroy() end
 		r15Template = result
-		r15TemplateCaptain = if sourced then captain else nil
-		r15TemplateOfficial = officialRig
-		-- 주인공이 아직 준비되지 않은 시작 시점에는 기존 기본 리그를 유지하고 다음 생성에서 다시 확인한다.
-		r15RetryAt = if sourced then 0 else os.clock() + 8
+		r15TemplateCaptain = if captainReady then captain else nil
+		r15RetryAt = if captainReady then 0 else os.clock() + 8
 	end
 
 	local model = r15Template:Clone()
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	local root = model:FindFirstChild("HumanoidRootPart")
 	if not humanoid or not root then model:Destroy(); return nil end
+	-- 주인공의 실제 손·발 메시만 복사한다. 기존 주민 크기와 손목·발목 관절은 그대로 쓴다.
+	-- Preserve the previous rigid-hand/foot fitting without copying a sample limb.
+	if captainReady and captain:GetAttribute("MareOfficialRigJoints") ~= 52 then
+		local copied = 0
+		for _, name in { "LeftHand", "RightHand", "LeftFoot", "RightFoot" } do
+			local source = captain:FindFirstChild(name)
+			local target = model:FindFirstChild(name)
+			if source and source:IsA("MeshPart") and source.MeshId ~= ""
+				and target and target:IsA("MeshPart") and target.Transparency < 0.95
+				and not source:FindFirstChildWhichIsA("Bone", true) then
+				local originalSize = target.Size
+				local originalTexture = target.TextureContent
+				local applied = pcall(target.ApplyMesh, target, source)
+				if applied then
+					target.Size = originalSize
+					target.TextureContent = originalTexture
+					copied += 1
+				end
+			end
+		end
+		model:SetAttribute("NpcCaptainLimbMeshCount", copied)
+	end
 	local skins = { Color3.fromRGB(242, 205, 170), Color3.fromRGB(214, 165, 125), Color3.fromRGB(176, 125, 90), Color3.fromRGB(128, 88, 62) }
 	local skin = skins[rng:NextInteger(1, #skins)]
 	local trousers = (outfit and outfit.trousers) or Color3.fromRGB(rng:NextInteger(70, 120), rng:NextInteger(62, 105), rng:NextInteger(55, 95))
