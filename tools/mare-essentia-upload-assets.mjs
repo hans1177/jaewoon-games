@@ -60,6 +60,19 @@ const excludedCompanionPortrait = {
 blockedPaths.add(excludedCompanionPortrait.source);
 blockedHashes.add(excludedCompanionPortrait.sourceSha256);
 blockedIds.add(excludedCompanionPortrait.assetId);
+// Owner removed these five specific portraits from game use. Block exact old IDs and hashes,
+// not their companion keys: independently authored replacements require their own approval.
+const ownerRetiredCompanionReceipts = [
+  { assetId: '91023129438215', sourceSha256: 'f1208784024a312744fbe061584f06085e3575b81c341b06ead43d5929001e01' }, // Portraits/comp_xcrew_af_abena
+  { assetId: '130876953750603', sourceSha256: 'a576db1027a8ed28e1e77f15df94fcc46d5b457d74c5c600d55d5b0d69992616' }, // Portraits/comp_xcrew_af_awa
+  { assetId: '80651494227694', sourceSha256: 'ccc48ac361b1cda83e2cd319a08b63d678e4fd3eba05a4540e61b1e8674a6692' }, // Portraits/comp_xcrew_af_binta
+  { assetId: '129121096479195', sourceSha256: 'a8a5dc10ecd01b8220dd2eef9e8f7db3e56852beeafaffe95fe2a49184cfceab' }, // Portraits/comp_xcrew_af_hawa
+  { assetId: '92729536636968', sourceSha256: '11a3745ed75d17c36127a9e9ea0acb3bd01c57f786d1e36004789d137e4178f8' }, // Portraits/comp_xcrew_af_nandi
+];
+for (const old of ownerRetiredCompanionReceipts) {
+  blockedIds.add(old.assetId);
+  blockedHashes.add(old.sourceSha256);
+}
 function isExcludedCompanionPortrait(key, row) {
   return key === excludedCompanionPortrait.key || String(row?.assetId || '') === excludedCompanionPortrait.assetId
     || row?.source === excludedCompanionPortrait.source || row?.sourceSha256 === excludedCompanionPortrait.sourceSha256;
