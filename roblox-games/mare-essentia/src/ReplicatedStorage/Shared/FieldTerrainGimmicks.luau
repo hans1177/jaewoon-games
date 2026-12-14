@@ -151,7 +151,8 @@ end
 local function rank(seed: number, id: string): number
 	local n = seed
 	for i = 1, #id do
-		n = (n * 48271 + string.byte(id, i)) % 2147483647
+		n = (bit32.bxor(n, string.byte(id, i)) * 65599) % 4294967296
+		n = bit32.bxor(n, bit32.rshift(n, 16))
 	end
 	return n
 end
@@ -210,7 +211,8 @@ local function choose(zone: Zone, seed: number, specs: { Spec }, protected: { Pr
 		table.sort(ranked, function(a: Ranked, b: Ranked)
 			return if a.order == b.order then a.candidate.id < b.candidate.id else a.order < b.order
 		end)
-		-- Bounded geometry probes, performed on room setup only.
+		-- Bounded geometry probes, performed on room setup only. IDs must be
+		-- stable and unique within the supplied local-zone candidate list.
 		for i = 1, math.min(#ranked, 4) do
 			local r = ranked[i]
 			local result = place(zone, item, r.candidate, if r.order % 2 == 0 then 1 else -1, protected)
