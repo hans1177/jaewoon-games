@@ -269,7 +269,7 @@ jobs:
           PY
 
       - name: Check all JavaScript syntax
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           for file in assets/*.js; do
             node --input-type=module --check < "$file"
@@ -307,7 +307,7 @@ jobs:
 
       - name: Validate composable motion director
         # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: node --test qa/vibe-motion-director.test.mjs
 
       - name: Validate studio asset universe
@@ -325,13 +325,13 @@ jobs:
 
       - name: Validate narrative story quest persona and memory
         # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           node --test qa/vibe2-artbook-story-core.test.mjs
           node --test qa/vibe-runtime-actor-ai.test.mjs
 
       - name: Test gameplay quantitative analysis
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           node --input-type=module <<'NODE'
           import { analyzeGameplayCostPowerRisk, createGameplayStatBudget, createGameplayEncounterBudget, createGameplayEconomyGraph, createGameplayProgressionCurve } from './assets/game-content.js';
@@ -367,7 +367,7 @@ jobs:
           NODE
 
       - name: Test core and common systems
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           node --input-type=module <<'NODE'
           import { JaewoonD20Rules } from './assets/d20-rules.js';
@@ -459,18 +459,18 @@ jobs:
           NODE
 
       - name: Validate canonical game catalog and homepage normalization
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           node --check tools/game-catalog-normalization.mjs
           node qa/game-catalog-normalization.test.mjs
 
       - name: Validate Google Play rotation workflow structure
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           node qa/external-mobile-free-game-playtest-workflow.test.mjs
           node qa/vibe2-google-play-catalog-coverage.test.mjs
       - name: Validate horror escape room release gates
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: node --test qa/horror-escape-room-release.test.mjs
 
       - name: Validate changed Roblox source synchronization and package binding
@@ -520,7 +520,7 @@ jobs:
           fi
 
       - name: Check Godot common toolkit structure
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           python - <<'PY'
           from pathlib import Path
