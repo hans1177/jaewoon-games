@@ -58,12 +58,12 @@
     "id": "console-errors",
     "kind": "error",
     "task": "health",
-    "text": "콘솔 오류 1건. 첫 오류: Failed to load sound rbxassetid://138956805378843: User is moderated",
+    "text": "콘솔 오류 1건. 첫 오류: [TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassetid://131780053022877 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://131780053022877 failed due to: HTTP 403 (Forbidden) ContentId: rbxas",
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:console-errors",
     "firstAt": 1794456463187,
-    "lastAt": 1797233081980,
-    "seen": 7
+    "lastAt": 1797247733655,
+    "seen": 8
   },
   {
     "id": "card-ui-issues",
@@ -73,8 +73,8 @@
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:card-ui-issues",
     "firstAt": 1795899298506,
-    "lastAt": 1796900129967,
-    "seen": 4
+    "lastAt": 1797247733655,
+    "seen": 5
   },
   {
     "id": "directive-gap-intro-runtime-state-pass",
@@ -390,6 +390,17 @@
     "fingerprint": "mare-essentia:asset-fail",
     "firstAt": 1797233081980,
     "lastAt": 1797233081980,
+    "seen": 1
+  },
+  {
+    "id": "card-console-errors",
+    "kind": "error",
+    "task": "cards",
+    "text": "카드 화면 점검 중 콘솔 오류 56건",
+    "game": "mare-essentia",
+    "fingerprint": "mare-essentia:card-console-errors",
+    "firstAt": 1797247733655,
+    "lastAt": 1797247733655,
     "seen": 1
   }
 ]
