@@ -122,6 +122,13 @@ gh workflow run devloop-studio.yml --repo "$repo" --ref main \
 - 실제 실행 로그 `DROPBOX_EXPORT_PAIR_CONFIRMED`와 `DROPBOX_EXPORT_FILES`로 전송을 확인하고, `DROPBOX_INBOX_CANDIDATE_OPENED` 및 실제 main 병합, `assets-registered.json`의 번호·권한, `AssetIds.luau` 연결, 실제 게임 배포·Studio 검수 결과를 각각 확인한다. `DROPBOX_WRITE_SCOPE_REQUIRED`는 권한 재동의, 토큰 갱신 HTTP 400은 앱 키·비밀키·갱신 토큰 일치 여부, 증빙 오류는 기존 증빙 보완으로 처리한다. 등록기 전체 성공만으로 입고 성공을 판정하지 않는다. 새 검사·워크플로·우회 경로·유료 서비스 금지.
 - 실제 복구 증거 (2026-12-06): [등록기 4차 실행](https://github.com/hans1177/jaewoon-games/actions/runs/47623169262/attempts/4)에서 건축물 15종의 모델·증빙 30개 전송 성공, [자동 인입 PR #17397](https://github.com/hans1177/jaewoon-games/pull/17397) main 병합 확인. 증빙 보완 대상 6종, 별도 카드 원본 HTTP 409, 당시 등록 자산 1,914종. 신규 건축물 번호·권한·게임 연결·실제 배포는 미확인. 인증 복구와 개별 자산 등록 완료를 구분한다.
 
+#### 공개 제작 브랜치 원본의 정식 등록 인입
+
+- `mare/mybox-stage/*` 영수증은 N드라이브 보관만 증명한다. Linux 기존 등록 인입은 본판 `assets/inbox-hold/Terrain|Naval/<정확한 키>.glb.license.json`에 **별도로 승인된** 시각·역사·출처 증빙이 있을 때만 공개 제작 브랜치를 읽는다.
+- 본판 검수 증빙의 `sourceStage`는 `branch`, `commit`, `path`, `licenseSha256`을 고정한다. 기존 `sourceVisualContentReview`가 그 revision, 원본 증빙 SHA-256, GLB SHA-256, 배경 지시서의 정확한 슬롯을 가리켜야 한다. 제작 브랜치의 승인값이나 N드라이브 영수증은 검수 근거가 아니다. 파일을 수정해 SHA가 달라지면 새 바이트로 검수한다.
+- 과거 시각 확인 대기(`HOLD_VISUAL_FIT_QA`)는 동일 원본에 대한 별도 본판 검수로만 풀 수 있다. 망가진 형상, 빠진 필수 외형, 권리 미확인, 그 밖의 보류·제재는 등록하지 않는다. 기존 CC0 출처만 사용하며 프로젝트 원본을 새 예외로 허용하지 않는다.
+- 검수 완료한 신규 원본만 기존 인입 PR과 정식 등록기로 넘긴다. 이미 본판에 실물이 있으면 그 정확한 정본을 검수해 기존 제작물 반입 경로를 사용한다. 외부 저장소에 다시 올리거나 브랜치 코드를 실행하지 않는다. 계정 제한·중복 등록 방지·Universe 사용권·게임 연결 조건은 그대로다.
+
 과거 작업 증거 (2026-12-02 당시 상태): `Town/wafrica_bld_market_stalls.glb` 가공 후보, GitHub PR #16627, 169872 bytes, 4200 triangles, SHA-256 `d6198c3049bbb9c624efaf490c00ab014568296cde43026ad76d2ae8f37a4760`. 원본 해시 검증 및 메시 조합 완료; 풀컬러 텍스처·지역 외형·충돌·Studio 미검증. 저장 위치는 `assets/inbox-hold/Town/`이며 Dropbox Town 목록은 비어 있었으므로 입고 및 등록은 미완료다. 당시의 수동 전달 제약은 위 2026-12-06 자동 송신 경로로 지원 범위 내에서 해결한다.
 
 ## 3. 품질·규격 체크리스트 (등록 전 모두 확인)
