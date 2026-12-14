@@ -15,6 +15,7 @@ local ServicesFolder = script.Parent:WaitForChild("Services")
 ReplicatedStorage:SetAttribute("MareCoreStartStage", "require-game-data")
 local D = {
 	Ports = require(Shared:WaitForChild("Ports")),
+	PortCultures = require(Shared:WaitForChild("PortCultures")),
 	AssetIds = require(Shared:WaitForChild("AssetIds")),
 	PortEras = require(Shared:WaitForChild("PortEras")),
 	SeaCards = require(Shared:WaitForChild("SeaCards")),
@@ -40,6 +41,7 @@ local D = {
 	Narrative = require(Shared:WaitForChild("Narrative")),
 	Gear = require(Shared:WaitForChild("Gear")),
 	MareWardrobe = require(Shared:WaitForChild("MareWardrobe")),
+	OfficialAdvancedRig = require(Shared:WaitForChild("OfficialAdvancedRig")),
 	Bounties = require(Shared:WaitForChild("Bounties")),
 	Fields = require(Shared:WaitForChild("Fields")),
 	Collection = require(Shared:WaitForChild("Collection")),
@@ -112,6 +114,7 @@ local CAPTAIN_WEARABLE_NATIONS = {
 	china = true, korea = true, new_spain = true,
 }
 local CAPTAIN_SEPARATE_SLOTS = {
+	{ suffix = "hair", name = "CaptainHair", attachments = { HairAttachment = true } },
 	{ suffix = "hat", name = "CaptainHat", attachments = { HatAttachment = true, HairAttachment = true } },
 	{ suffix = "accessory", name = "CaptainAccessory", attachments = { NeckAttachment = true, BodyFrontAttachment = true, WaistFrontAttachment = true, WaistCenterAttachment = true, LeftCollarAttachment = true, RightCollarAttachment = true } },
 	{ suffix = "shoe_left", name = "CaptainLeftShoe", attachments = { LeftFootAttachment = true }, shoe = true },
@@ -346,6 +349,12 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 		end
 	end
 	copy.Parent = character
+	-- 이미 맞춘 단일 고정형 원본은 주민과 같은 공식 Accessory 구조로 전환한다.
+	if bodyName then
+		local wearableKey = key:gsub("^captain_source_", "")
+		local converted = D.OfficialAdvancedRig.convertWearable(copy, wearableKey, anchor, character, Instance.new, Enum.AccessoryType)
+		if converted then copy:Destroy(); return converted end
+	end
 	return copy
 end
 
@@ -358,7 +367,12 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			if old then old:Destroy() end
 			continue
 		end
-		local key = "captain_" .. (nationId or "none") .. "_" .. slot.suffix
+		local isHair = slot.suffix == "hair"
+		local key = if isHair then character:GetAttribute("MareSharedHairKey") else "captain_" .. (nationId or "none") .. "_" .. slot.suffix
+		if not key then
+			if isHair and old then old:Destroy() end
+			continue
+		end
 		if slot.suffix == "accessory" and character:GetAttribute("MareHiddenBundledAccessory") == key then
 			if old and old:GetAttribute("CaptainSlotKey") == key then old:Destroy() end
 			continue
@@ -396,8 +410,9 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 				end
 			end
 		end
-		local visualKey = "captain_source_" .. key
-		local visualId = D.AssetIds["People/" .. visualKey]
+		-- 공유 헤어는 실제 HairAttachment가 있는 원본만 착용한다. 모자 피팅으로 머리를 대체하지 않는다.
+		local visualKey = if isHair then nil else "captain_source_" .. key
+		local visualId = visualKey and D.AssetIds["People/" .. visualKey]
 		local activeId = if valid then registered else visualId
 		local fitGarmentId = if slot.suffix == "accessory" then (garment and garment:IsA("Model")
 			and garment:GetAttribute("RegisteredAssetId") or 0) else nil
@@ -412,7 +427,7 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			if added and copy.Parent == character then fitted = copy else copy:Destroy() end
 		end
 		-- 등록된 네이티브 소품이 아직 준비되지 않았으면 같은 국가의 승인 실물만 사용한다.
-		if not fitted then
+		if not fitted and not isHair then
 			if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == visualId
 				and old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId then continue end
 			local target = if slot.suffix == "hat" then "Head" elseif slot.suffix == "shoe_left" then "LeftFoot"
@@ -502,6 +517,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		character:SetAttribute("CaptainWearableStatus", nil)
 		character:SetAttribute("MareWardrobeEquipped", nil)
 		character:SetAttribute("MareHiddenBundledAccessory", nil)
+		character:SetAttribute("MareSharedHairKey", nil)
 		return
 	end
 	local human = character:FindFirstChildOfClass("Humanoid")
@@ -517,6 +533,11 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	if v2Nation == nationId and v2Index then
 		gender = if tonumber(v2Index) <= 3 then "female" else "male"
 	end
+	local nation = D.Ports.Nations[nationId]
+	local culture = nation and D.PortCultures.REGION[nation.startPort]
+	local sharedHair = if character:GetAttribute("MareOfficialRigJoints") == 52 and culture and (gender == "male" or gender == "female")
+		then "hair_" .. culture .. "_" .. gender else nil
+	character:SetAttribute("MareSharedHairKey", if sharedHair and D.AssetIds["People/" .. sharedHair] then sharedHair else nil)
 	local east = ({ korea = "joseon", china = "ming", japan = "edo" })[nationId]
 	local sourceName = if east then east .. (if gender == "female" then "_f" else "_m") else nationId
 	local sourceKey = "captain_source_" .. sourceName
@@ -1379,13 +1400,14 @@ do
 	people.ChildAdded:Connect(function(asset)
 		local assetName = asset.Name
 		if not D.AssetIds["People/" .. assetName] then return end
-		if not (assetName:match("^captain_") or assetName:match("^outfit_captain_")) then return end
+		if not (assetName:match("^captain_") or assetName:match("^outfit_captain_") or assetName:match("^hair_")) then return end
 		for player, session in sessions do
 			local state = session.state
 			local nation = state and state.nationId
 			if not nation or not player.Character then continue end
 			local family = ({ korea = "joseon", china = "ming", japan = "edo" })[nation]
-			if D.MareWardrobe.matchesAsset(state.wardrobe and state.wardrobe.equipped, assetName)
+			if player.Character:GetAttribute("MareSharedHairKey") == assetName
+				or D.MareWardrobe.matchesAsset(state.wardrobe and state.wardrobe.equipped, assetName)
 				or assetName == "outfit_captain_" .. nation or assetName == "captain_source_" .. nation
 				or (family and (assetName == "captain_source_" .. family .. "_m" or assetName == "captain_source_" .. family .. "_f"))
 				or assetName:find("captain_" .. nation .. "_", 1, true) == 1

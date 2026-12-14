@@ -56,4 +56,150 @@ def run(src):
  bpy.ops.export_scene.gltf(filepath=str(dest), export_format='GLB',export_yup=True,export_apply=False)
  if src.name.startswith('france-'):
   bpy.ops.wm.save_as_mainfile(filepath=str(D/'france-garment-fit-v1.blend'))
-for src in sorted((D/'national').glob('*.glb')):run(src)
+
+# Cage authoring: use a licensed, privately acquired official template.
+# No synthetic topology, UV remapping, registration, or game-source mutation.
+def file_hash(path):
+ import hashlib
+ h=hashlib.sha256()
+ with path.open('rb') as stream:
+  for block in iter(lambda:stream.read(1024*1024),b''):h.update(block)
+ return h.hexdigest()
+
+def cage_candidate(src,template,alignment,out,max_offset,template_sha):
+ from mathutils.bvhtree import BVHTree
+ import json
+ # Start a separate authoring scene; never overwrite source GLBs.
+ bpy.ops.wm.read_factory_settings(use_empty=True)
+ bpy.ops.import_scene.gltf(filepath=str(src))
+ meshes=[o for o in bpy.context.scene.objects if o.type=='MESH']
+ if not meshes:raise ValueError('No clothing mesh: '+str(src))
+ # Join material primitives only when their armature binding is compatible.
+ rigs={m.object for o in meshes for m in o.modifiers if m.type=='ARMATURE'}
+ if len(rigs)>1:raise ValueError('Multiple garment armatures require manual fitting')
+ bpy.ops.object.select_all(action='DESELECT')
+ for o in meshes:o.select_set(True)
+ bpy.context.view_layer.objects.active=meshes[0]
+ if len(meshes)>1:bpy.ops.object.join()
+ garment=bpy.context.view_layer.objects.active
+ garment.name=src.stem.removesuffix('-fit-v1').removesuffix('-source')
+ # Build an actual surface index in the garment's existing rest coordinates.
+ bpy.context.view_layer.update()
+ points=[garment.matrix_world@v.co for v in garment.data.vertices]
+ faces=[tuple(p.vertices) for p in garment.data.polygons]
+ surface=BVHTree.FromPolygons(points,faces,all_triangles=False)
+ # Append/import only the reference cage; its topology and UVs remain intact.
+ if template.suffix.lower()=='.blend':
+  with bpy.data.libraries.load(str(template),link=False) as (available,loaded):
+   names=[n for n in available.objects if n.lower().endswith('_innercage')]
+   if len(names)!=1:raise ValueError('Template must contain one full-body inner cage')
+   loaded.objects=names
+  inner=loaded.objects[0]
+  bpy.context.collection.objects.link(inner)
+ else:
+  before=set(bpy.data.objects)
+  bpy.ops.import_scene.fbx(filepath=str(template))
+  imported=set(bpy.data.objects)-before
+  candidates=[o for o in imported if o.type=='MESH' and o.name.lower().endswith('_innercage')]
+  if len(candidates)!=1:raise ValueError('Template must contain one full-body inner cage')
+  inner=candidates[0]
+  bpy.context.view_layer.update()
+  world=inner.matrix_world.copy()
+  inner.parent=None
+  inner.matrix_world=world
+  for o in imported-{inner}:bpy.data.objects.remove(o,do_unlink=True)
+ if inner.type!='MESH' or not inner.data.uv_layers:raise ValueError('Template cage UV missing')
+ bpy.context.view_layer.update()
+ world=inner.matrix_world.copy()
+ inner.parent=None
+ inner.matrix_world=alignment@world
+ inner.name=garment.name+'_InnerCage'
+ # The outer cage starts as an exact copy: no topology or UV changes.
+ outer=inner.copy()
+ outer.data=inner.data.copy()
+ outer.name=garment.name+'_OuterCage'
+ bpy.context.collection.objects.link(outer)
+ bpy.context.view_layer.update()
+ matrix=outer.matrix_world.copy()
+ inv=matrix.inverted()
+ normal_matrix=matrix.to_3x3().inverted().transposed()
+ eps=max_offset*0.0001
+ moved=0
+ largest=0.0
+ # Cast outward from each reference vertex; use the farthest cloth surface
+ # along that ray, leaving unrelated body areas unchanged. This is a
+ # first-pass sculpt candidate, not proof of full enclosure or native fit.
+ for v in outer.data.vertices:
+  normal=(normal_matrix@v.normal).normalized()
+  if normal.length_squared<1e-12:continue
+  origin=matrix@v.co
+  start=origin-normal*eps
+  farthest=None
+  distance_left=max_offset+eps
+  for _ in range(64):
+   hit,_,_,distance=surface.ray_cast(start,normal,distance_left)
+   if hit is None:break
+   offset=(hit-origin).dot(normal)
+   if offset>=0:farthest=offset
+   advance=max(distance+eps,eps)
+   distance_left-=advance
+   if distance_left<=0:break
+   start+=normal*advance
+  if farthest is not None:
+   offset=min(max_offset,farthest+eps)
+   v.co=inv@(origin+normal*offset)
+   moved+=1
+   largest=max(largest,offset)
+ if moved==0:raise ValueError('No outward cloth intersections; check rest alignment')
+ outer.data.update()
+ for cage in (inner,outer):
+  cage.display_type='WIRE'
+  cage.hide_render=True
+ # Save editable private output and source lineage, never overwrite.
+ target=out/(garment.name+'-cage-candidate.blend')
+ receipt=target.with_suffix('.json')
+ if target.exists() or receipt.exists():raise FileExistsError(str(target))
+ bpy.ops.wm.save_as_mainfile(filepath=str(target))
+ receipt.write_text(json.dumps({
+  'stage':'CAGE_SCULPT_CANDIDATE',
+  'source':src.name,'sourceSha256':file_hash(src),
+  'officialTemplateSha256':template_sha,
+  'cageVertices':len(inner.data.vertices),'cageFaces':len(inner.data.polygons),
+  'outerMovedVertices':moved,'maxOuterOffset':largest,
+  'alignment':[[float(x) for x in row] for row in alignment],
+  'nativeWearVerified':False,'registrationApproved':False,
+  'remaining':'Manual enclosure and deformation fitting against the exact game body; native import and wear verification.'
+ },indent=2)+'\n',encoding='utf-8')
+
+def main():
+ import argparse,sys,json,re
+ from mathutils import Matrix
+ if '--' not in sys.argv:
+  for src in sorted((D/'national').glob('*.glb')):run(src)
+  return
+ parser=argparse.ArgumentParser()
+ parser.add_argument('--cage-template',type=Path,required=True)
+ parser.add_argument('--template-sha256',required=True)
+ parser.add_argument('--cage-source',type=Path,nargs='+',required=True)
+ parser.add_argument('--alignment',type=Path,required=True,help='4x4 template-to-source rest transform JSON; same frame for all selected sources')
+ parser.add_argument('--max-offset',type=float,required=True,help='Maximum outward fitting distance in source units')
+ parser.add_argument('--private-output',type=Path,required=True)
+ args=parser.parse_args(sys.argv[sys.argv.index('--')+1:])
+ template=args.cage_template.resolve()
+ output=args.private_output.resolve()
+ repo_root=next((p for p in D.parents if (p/'.git').exists()),None)
+ if repo_root is None:raise ValueError('Use the existing repository checkout')
+ if output==repo_root or repo_root in output.parents:raise ValueError('Official derivatives must stay outside public checkout')
+ if template.suffix.lower() not in ('.blend','.fbx'):raise ValueError('Use a licensed Blender/FBX template')
+ if not re.fullmatch(r'[a-fA-F0-9]{64}',args.template_sha256) or file_hash(template)!=args.template_sha256.lower():
+  raise ValueError('Official template hash mismatch')
+ alignment=Matrix(json.loads(args.alignment.read_text(encoding='utf-8')))
+ if len(alignment)!=4 or len(alignment[0])!=4 or not all(math.isfinite(x) for row in alignment for x in row):
+  raise ValueError('Expected a finite 4x4 rest transform')
+ if not math.isfinite(args.max_offset) or args.max_offset<=0:raise ValueError('Positive fitting distance required')
+ output.mkdir(parents=True,exist_ok=True)
+ for src in args.cage_source:
+  if src.suffix.lower()!='.glb':raise ValueError('Expected existing GLB source')
+  cage_candidate(src.resolve(),template,alignment,output,args.max_offset,args.template_sha256.lower())
+
+if __name__=='__main__':main()

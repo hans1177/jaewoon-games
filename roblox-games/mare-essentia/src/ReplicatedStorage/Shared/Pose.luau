@@ -483,20 +483,24 @@ local EUROPEAN_DETAIL_CULTURES = {
 -- outfit 추가 필드: age("child"|"adult"|"elder"), hair("short"|"bun"|"long"), hairColor, skirt(Color3), skirtLong
 local OfficialAdvancedRig = require(script.Parent.OfficialAdvancedRig)
 function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height, outfit)
-	-- Gameplay uses the original Mare R15 body and face. The official sample is
-	-- an inspection/reference asset, not a resident, companion or enemy skin.
+	-- 주인공과 같은 공식 고급 블록형 신체. 실제 52관절 원본이 준비되지 않으면 기존 신체를 보존한다.
+	local shelf = ReplicatedStorage:FindFirstChild("MareAssets")
+	local people = shelf and shelf:FindFirstChild("People")
+	local block = people and people:FindFirstChild(OfficialAdvancedRig.blockModelName)
+	local blockReady = block and block:GetAttribute("MareOfficialRigJoints") == 52
+		and ReplicatedStorage:GetAttribute("MareBlockRigState") == "READY_52"
 	local captain = Players.LocalPlayer and Players.LocalPlayer.Character
 	local captainHumanoid = captain and captain:FindFirstChildOfClass("Humanoid")
 	local captainReady = captainHumanoid and captainHumanoid.RigType == Enum.HumanoidRigType.R15
 		and captain:FindFirstChild("Head") and captain:FindFirstChild("LeftHand")
 		and captain:FindFirstChild("RightHand") and captain:FindFirstChild("LeftFoot") and captain:FindFirstChild("RightFoot")
-	if not r15Template or (captainReady and r15TemplateCaptain ~= captain and os.clock() >= r15RetryAt) then
+	if not r15Template or (os.clock() >= r15RetryAt and ((captainReady and r15TemplateCaptain ~= captain)
+		or (blockReady and r15Template:GetAttribute("MareOfficialRigJoints") ~= 52))) then
 		if os.clock() < r15RetryAt then return nil end
 		local description = Instance.new("HumanoidDescription")
 		local motionIds = {}
 		if captainReady then
-			-- Read animation IDs only. Never reconstruct or clone a visible body
-			-- from the live captain or from the official advanced sample.
+			-- 주인공 모션 ID는 기존대로 보존하고, 몸체는 공용 공식 원본에서 생성한다.
 			local readOk, applied = pcall(captainHumanoid.GetAppliedDescription, captainHumanoid)
 			local animate = captain:FindFirstChild("Animate")
 			for state, property in { idle = "IdleAnimation", walk = "WalkAnimation", run = "RunAnimation" } do
@@ -509,6 +513,7 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			if readOk and applied then applied:Destroy() end
 		end
 		local ok, result = pcall(function()
+			if blockReady then return OfficialAdvancedRig.cloneBody(block, CFrame.identity) end
 			return Players:CreateHumanoidModelFromDescriptionAsync(description, Enum.HumanoidRigType.R15)
 		end)
 		description:Destroy()
@@ -576,7 +581,7 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			r15RetryAt = os.clock() + 8
 			return nil
 		end
-		result:SetAttribute("NpcCaptainRigSource", "mare_classic")
+		result:SetAttribute("NpcCaptainRigSource", if blockReady then "mare_advanced_block" else "mare_classic")
 		for state, id in motionIds do result:SetAttribute("NpcCaptainAnimation_" .. state, id) end
 		if r15Template then r15Template:Destroy() end
 		r15Template = result
@@ -590,7 +595,7 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	if not humanoid or not root then model:Destroy(); return nil end
 	-- 주인공의 실제 손·발 메시만 복사한다. 기존 주민 크기와 손목·발목 관절은 그대로 쓴다.
 	-- Preserve the previous rigid-hand/foot fitting without copying a sample limb.
-	if captainReady and captain:GetAttribute("MareOfficialRigJoints") ~= 52 then
+	if captainReady and model:GetAttribute("MareOfficialRigJoints") ~= 52 and captain:GetAttribute("MareOfficialRigJoints") ~= 52 then
 		local copied = 0
 		for _, name in { "LeftHand", "RightHand", "LeftFoot", "RightFoot" } do
 			local source = captain:FindFirstChild(name)
@@ -2750,7 +2755,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local sourceGroup = if jobProp then shelf and shelf:FindFirstChild(propGroup) else people
 		local source = registeredId and sourceGroup and sourceGroup:FindFirstChild(if jobProp then propName else assetName)
 		local target = model:FindFirstChild(boneName)
-		local acceptableSource = source and (source:IsA("Model") or ((npcOutfit or residentBoot) and not jobProp and source:IsA("Accessory")))
+		local acceptableSource = source and (source:IsA("Model") or (not jobProp and source:IsA("Accessory")))
 		if not (acceptableSource and target and target:IsA("BasePart")) then
 			table.insert(missing, assetName .. ":" .. (if not registeredId then "unregistered"
 				elseif not source then "not_loaded" elseif not target then "no_bone" else "bad_source"))
@@ -2794,7 +2799,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				elseif residentBoot and boneName == "RightLowerLeg" then "RightFoot" else nil
 			local foot = footName and model:FindFirstChild(footName)
 			if foot and not foot:IsA("BasePart") then foot = nil end
-			local native = (npcOutfit or residentBoot) and not jobProp and (if skin:IsA("Accessory") then skin else skin:FindFirstChildWhichIsA("Accessory", true))
+			local native = not jobProp and (if skin:IsA("Accessory") then skin else skin:FindFirstChildWhichIsA("Accessory", true))
 			if native then
 				local handle = native:FindFirstChild("Handle")
 				local humanoid = model:FindFirstChildOfClass("Humanoid")
@@ -3496,6 +3501,16 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				skin:SetAttribute("ResidentRegionalHeadwear", true)
 			end
 			skin.Parent = model
+			-- 기존 실측 위치에서 단일 고정형 헤어·모자·장신구를 공식 부착점 구조로 변환한다.
+			-- 여러 메시/스킨/케이지 미완성 의상은 기존 표시를 보존한다.
+			if not jobProp and not foot then
+				local converted = OfficialAdvancedRig.convertWearable(skin, assetName, target, model, Instance.new, Enum.AccessoryType)
+				if converted then
+					converted:SetAttribute("NpcNativeWearMode", "rigid")
+					skin:Destroy()
+					skin = converted
+				end
+			end
 			-- 등록 전신복과 지역 복식의 실제 스킨 뼈대만 연결한다. 무관절 재단복은 기존 용접을 유지한다.
 			if citizenResident and (modular or (boneName == "UpperTorso" and string.sub(assetName, 1, 7) == "outfit_")) and skin:FindFirstChildWhichIsA("Bone", true) then
 				local bindings, bound = {}, {}
