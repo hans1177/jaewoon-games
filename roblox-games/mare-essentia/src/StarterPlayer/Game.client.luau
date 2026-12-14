@@ -1455,9 +1455,61 @@ local function mkButton(parent, text, color, size, onClick, enabled, selectedOpt
 	return b
 end
 
--- 안쪽 탭도 승인된 2D 황동 크기와 인쇄 문구만 쓴다. 아이콘이 없으면 텍스트 영역을 그대로 둔다.
-function H.styleInnerTab(button, label, iconKey, selected)
+-- 조선소 기준: 양피지·먹색을 기본으로, 선택은 금빛과 짧은 밑줄로 구분한다.
+-- 바깥 탭은 인스턴스를 유지하면서 재질만 바꾸고, 안쪽 탭은 기존 버튼의 클릭을 그대로 둔다.
+function H.styleSectionTabSurface(button, selected, syncMaterial)
 	button:SetAttribute("SelectedSection", selected)
+	button.BackgroundColor3 = if selected then Color3.fromRGB(239, 202, 123) else Color3.fromRGB(232, 211, 174)
+	button.TextColor3 = INK
+	local gradient = button:FindFirstChildOfClass("UIGradient")
+	if gradient then
+		gradient.Color = ColorSequence.new(
+			if selected then Color3.fromRGB(254, 224, 158) else Color3.fromRGB(238, 219, 183),
+			if selected then Color3.fromRGB(193, 146, 72) else Color3.fromRGB(193, 156, 103))
+	end
+	local edge = button:FindFirstChildOfClass("UIStroke")
+	if edge then edge.Color = INK_EDGE; edge.Thickness = if selected then 3 else 1.6 end
+	if syncMaterial then
+		local grain = button:FindFirstChild("BookMaterial") or bookMaterial(button, "parchment", 148)
+		if grain and grain:IsA("ImageLabel") then
+			local art = AssetIds[if selected then "CardArt/ui_button_gold" else "CardArt/ui_button_paper"]
+			local tile = AssetIds["Menu/parchment_grain"]
+			local id = art or tile
+			grain.Visible = id ~= nil
+			if id then grain.Image = "rbxassetid://" .. tostring(id) end
+			grain.ScaleType = if art then (if selected then Enum.ScaleType.Slice else Enum.ScaleType.Stretch) else Enum.ScaleType.Tile
+			if art and selected then
+				grain.SliceCenter = Rect.new(24, 24, 232, 72)
+				grain.SliceScale = 0.5
+			end
+			grain.ImageColor3 = if art then Color3.new(1, 1, 1) elseif selected then Color3.fromRGB(252, 220, 148) else Color3.fromRGB(251, 238, 212)
+			grain.ImageTransparency = if art then 0 else 0.55
+		end
+	end
+	for _, name in { "PressedEdge", "BookRibbon", "BrassRivet", "SelectedOptionRule" } do
+		local decoration = button:FindFirstChild(name)
+		if decoration and decoration:IsA("GuiObject") then decoration.Visible = false end
+	end
+	local caption = button:FindFirstChild("PrintedCaption")
+	if caption and caption:IsA("TextLabel") then caption.TextColor3 = INK end
+	local rule = button:FindFirstChild("ActiveTabRule")
+	if not rule then
+		rule = Instance.new("Frame")
+		rule.Name = "ActiveTabRule"
+		rule.BackgroundColor3 = INK
+		rule.BorderSizePixel = 0
+		rule.Position = UDim2.new(0, 8, 1, -5)
+		rule.Size = UDim2.new(1, -16, 0, 3)
+		rule.ZIndex = button.ZIndex + 3
+		rule.Active = false
+		rule.Parent = button
+	end
+	rule.Visible = selected
+end
+
+-- 안쪽 탭의 22px 승인 2D 원화와 문구를 조선소와 공유한다.
+function H.styleInnerTab(button, label, iconKey, selected, iconName)
+	H.styleSectionTabSurface(button, selected)
 	local caption = button:FindFirstChild("PrintedCaption")
 	if not caption then
 		button.TextTransparency = 1
@@ -1466,30 +1518,26 @@ function H.styleInnerTab(button, label, iconKey, selected)
 	end
 	caption.Text = label
 	caption.AutomaticSize = Enum.AutomaticSize.None
-	caption.TextColor3 = button.TextColor3
+	caption.TextColor3 = INK
 	caption.TextWrapped = true
 	caption.TextTruncate = Enum.TextTruncate.None
 	caption.TextXAlignment = Enum.TextXAlignment.Center
 	caption.TextYAlignment = Enum.TextYAlignment.Center
 	caption.TextScaled = true
 	local limit = caption:FindFirstChildOfClass("UITextSizeConstraint") or Instance.new("UITextSizeConstraint")
-	limit.MinTextSize, limit.MaxTextSize = 12, 17
+	limit.MinTextSize, limit.MaxTextSize = 12, 18
 	limit.Parent = caption
-	for _, id in { "PressedEdge", "BookRibbon", "BrassRivet" } do
-		local child = button:FindFirstChild(id)
-		if child and child:IsA("GuiObject") then child.Visible = false end
-	end
 	local inset = 5
 	if iconKey and H.hasIconArt(iconKey) then
 		local icon = modelIcon(button, "FacilityArt", iconKey, nil, 22, label)
-		icon.Name = "InnerTabIcon"
-		icon.Position = UDim2.new(0, 6, 0.5, -11)
+		icon.Name = iconName or "InnerTabIcon"
+		icon.Position = UDim2.new(0, 5, 0.5, -11)
 		icon.ZIndex = button.ZIndex + 2
 		icon.Active = false
-		inset = 31
+		inset = 29
 	end
 	caption.Position = UDim2.fromOffset(inset, 2)
-	caption.Size = UDim2.new(1, -inset - 5, 1, -4)
+	caption.Size = UDim2.new(1, -inset - 5, 1, -7)
 	caption.ZIndex = button.ZIndex + 2
 end
 
@@ -2600,23 +2648,17 @@ function H.layoutBook()
       button.Size = UDim2.fromOffset(tabWidth, tabH)
       local icon = button:FindFirstChild("TabIcon")
       local caption = button:FindFirstChild("PrintedCaption")
-      local rule = button:FindFirstChild("ActiveTabRule")
-      local marker = button:FindFirstChild("ActiveTabMarker")
-      if marker then
-        marker.Position = if rail and iconAbove then UDim2.new(1, -12, 0, 5) else UDim2.new(1, -12, 0.5, -3)
-      end
-      if rule then
-        rule.Position = if rail then UDim2.fromOffset(2, 5) else UDim2.new(0, 8, 1, -4)
-        rule.Size = if rail then UDim2.new(0, 3, 1, -10) else UDim2.new(1, -16, 0, 3)
-      end
+      local iconSize = 22
       if icon then
-        icon.Size = UDim2.fromOffset(H.mobileUI.MenuIcon, H.mobileUI.MenuIcon)
-        icon.Position = if not iconAbove then UDim2.new(0, 6, 0.5, -H.mobileUI.MenuIcon / 2) else UDim2.new(0.5, -H.mobileUI.MenuIcon / 2, 0, 3)
+        icon.Size = UDim2.fromOffset(iconSize, iconSize)
+        icon.Position = if not iconAbove then UDim2.new(0, 5, 0.5, -iconSize / 2) else UDim2.new(0.5, -iconSize / 2, 0, 3)
       end
-      if icon and caption then
-        caption.Position = if not iconAbove then UDim2.fromOffset(H.mobileUI.MenuIcon + 10, 2) else UDim2.fromOffset(2, H.mobileUI.MenuIcon + 4)
-        caption.Size = if not iconAbove then UDim2.new(1, -H.mobileUI.MenuIcon - 26, 1, if rail then -4 else -8) else UDim2.new(1, -4, 0, tabH - H.mobileUI.MenuIcon - 9)
-        caption.TextXAlignment = if not iconAbove then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
+      if caption then
+        local inset = if icon and not iconAbove then iconSize + 7 else 5
+        local stacked = icon ~= nil and iconAbove
+        caption.Position = UDim2.fromOffset(inset, if stacked then iconSize + 4 else 2)
+        caption.Size = if stacked then UDim2.new(1, -10, 0, tabH - iconSize - 10) else UDim2.new(1, -inset - 5, 1, -7)
+        caption.TextXAlignment = Enum.TextXAlignment.Center
         local limit = caption:FindFirstChildOfClass("UITextSizeConstraint")
         if limit then limit.MinTextSize = H.mobileUI.TextMin; limit.MaxTextSize = H.mobileUI.TextMax end
         -- [긴 탭명] 좁은 세로 레일에서도 글자를 겹치거나 잘라내지 않는다.
@@ -8970,12 +9012,8 @@ function RENDERERS.harbor()
 			end, true, page == item[2])
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
-			button:SetAttribute("SelectedSection", page == item[2])
+			H.styleSectionTabSurface(button, page == item[2])
 			button.TextSize = 17
-			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
-				local decoration = button:FindFirstChild(name)
-				if decoration then decoration.Visible = false end
-			end
 			local key = item[3]
 			local icon
 			if H.hasIconArt(key) then
@@ -9619,12 +9657,8 @@ function RENDERERS.crew()
 			end, true, page == item[2])
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
-			button:SetAttribute("SelectedSection", page == item[2])
+			H.styleSectionTabSurface(button, page == item[2])
 			button.TextSize = 17
-			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
-				local decoration = button:FindFirstChild(name)
-				if decoration then decoration.Visible = false end
-			end
 			local key = item[3]
 			local icon
 			if H.hasIconArt(key) then
@@ -9916,12 +9950,8 @@ function RENDERERS.status()
 			end, true, page == item[2])
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
-			button:SetAttribute("SelectedSection", page == item[2])
+			H.styleSectionTabSurface(button, page == item[2])
 			button.TextSize = 17
-			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
-				local decoration = button:FindFirstChild(name)
-				if decoration then decoration.Visible = false end
-			end
 			local key = item[3]
 			local icon
 			if H.hasIconArt(key) then
@@ -10619,13 +10649,13 @@ function RENDERERS.status()
 		grid.Parent = bar
 		local specs = { {"all", "전체 " .. #view.gear.list}, {"equipped", "장착 " .. equippedCount}, {"owned", "보유 " .. ownedCount}, {"shop", "미보유 " .. (#view.gear.list - ownedCount)} }
 		for n, spec in specs do
-			local button = mkButton(bar, spec[2], if filter == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
+			local button = mkButton(bar, spec[2], if filter == spec[1] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, 48), function()
 				H.gearFilter = spec[1]; H.gearSelectedId = nil; render()
 			end, true, filter == spec[1])
 			button.TextSize = 16
 			button.TextWrapped = true
 			button.LayoutOrder = n
-			button:SetAttribute("SelectedSection", filter == spec[1])
+			H.styleInnerTab(button, spec[2], nil, filter == spec[1])
 		end
 		local function fit()
 			local w = bar.AbsoluteSize.X
@@ -11947,7 +11977,7 @@ function RENDERERS.market()
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = bar
 		for n, spec in sections do
-			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(120, 54), function()
+			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.paper, UDim2.fromOffset(120, 54), function()
 				if page == spec[1] then return end
 				H.marketPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, page == spec[1])
@@ -12358,7 +12388,7 @@ function RENDERERS.route()
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = bar
 		for i, spec in {{ "목적지", "routes", "route" }, { "해도", "chart", "chart" }, { "항해 기록", "journal", "journal" }} do
-			local button = mkButton(bar, spec[1], if page == spec[2] then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
+			local button = mkButton(bar, spec[1], if page == spec[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, 48), function()
 				if spec[2] == "routes" then openTab("route") elseif spec[2] == "chart" then H.openFullSailingChart() else openTab("map", spec[2]) end
 			end, true, page == spec[2])
 			button.LayoutOrder = i
@@ -13697,35 +13727,10 @@ function openYardHall()
 				end, true)
 			button.Name = "YardTab_" .. entry[2]
 			button:SetAttribute("SelectedTab", selected)
-			if selected then
-				local activeRule = Instance.new("Frame")
-				activeRule.Name = "ActiveTabRule"
-				activeRule.BackgroundColor3 = INK
-				activeRule.BorderSizePixel = 0
-				activeRule.Position = UDim2.new(0, 8, 1, -5)
-				activeRule.Size = UDim2.new(1, -16, 0, 3)
-				activeRule.ZIndex = button.ZIndex + 3
-				activeRule.Parent = button
-			end
 			button.Position = UDim2.fromOffset(1, (i - 1) * navStep + 1)
 			if selected then selectedNavIndex = i end
 			button.TextSize = 16
-			-- [조선 탭] 공통 청동 원화와 짧은 이름을 같은 줄에 배치한다.
-			local caption = button:FindFirstChild("PrintedCaption")
-			if caption and H.hasIconArt(entry[3]) then
-				local icon = modelIcon(button, "FacilityArt", entry[3], nil, 22, entry[1])
-				icon.Name = "YardTabIcon"
-				icon.Position = UDim2.new(0, 5, 0.5, -11)
-				icon.ZIndex = button.ZIndex + 2
-				caption.Position = UDim2.fromOffset(29, 0)
-				caption.Size = UDim2.new(1, -34, 1, -4)
-				caption.TextWrapped = true
-				caption.TextScaled = true
-				local limit = Instance.new("UITextSizeConstraint")
-				limit.MinTextSize = 12
-				limit.MaxTextSize = 18
-				limit.Parent = caption
-			end
+			H.styleInnerTab(button, entry[1], entry[3], selected, "YardTabIcon")
 		end
 		task.defer(function()
 			if not nav.Parent then return end
@@ -14397,12 +14402,8 @@ function RENDERERS.explore()
 			end, true, filter == item[2])
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
-			button:SetAttribute("SelectedSection", filter == item[2])
+			H.styleSectionTabSurface(button, filter == item[2])
 			button.TextSize = 17
-			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
-				local decoration = button:FindFirstChild(name)
-				if decoration then decoration.Visible = false end
-			end
 			local key = item[3]
 			local icon
 			if H.hasIconArt(key) then
@@ -14595,13 +14596,13 @@ function RENDERERS.explore()
 			local sections = { { "all", "전체" }, { "quiz", "지식 퀴즈" }, { "report", "지식 보고" }, { "paper", "연구 논문" }, { "academy", "학회·박람회" } }
 		for i, spec in sections do
 			local selected = scholarPage == spec[1]
-			local button = mkButton(bar, spec[2], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(120, 48), function()
+			local button = mkButton(bar, spec[2], if selected then COLORS.gold else COLORS.paper, UDim2.fromOffset(120, 48), function()
 				if selected then return end
 				H.scholarPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, selected)
 			button.Name = "ScholarSection_" .. spec[1]
 			button.LayoutOrder = i
-			button:SetAttribute("SelectedSection", selected)
+			H.styleInnerTab(button, spec[2], ({ "codex", "tech", "scholar", "journal", "fame" })[i], selected)
 		end
 		local lastWidth
 		local function fitScholarIndex()
@@ -24449,10 +24450,10 @@ function RENDERERS.quest()
 		if intro then table.insert(specs, { text = "입문 과정", color = if section == "starter" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "starter"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end }) end
 		for i, spec in specs do
 			local selected = i == (table.find({ "active", "auto", "field", "sea", "done", "tavern", "starter" }, section) or 1)
-			local button = mkButton(tabs, spec.text, spec.color, UDim2.fromOffset(80, 58), spec.onClick, true, selected)
+			local button = mkButton(tabs, spec.text, if selected then COLORS.gold else COLORS.paper, UDim2.fromOffset(80, 58), spec.onClick, true, selected)
 			button.LayoutOrder = i
 			local key = ({ "quest", "todo", "map_pin", "battle", "reward", "board", "quest" })[i]
-			button:SetAttribute("SelectedSection", selected)
+			H.styleSectionTabSurface(button, selected)
 			if H.hasIconArt(key) then
 				local icon = modelIcon(button, "FacilityArt", key, nil, 26, spec.text)
 				icon.Position = UDim2.new(0.5, -13, 0, 3)
@@ -24898,14 +24899,14 @@ function RENDERERS.board()
 		bar.Size = UDim2.new(1, -6, 0, 52)
 		local buttons = {}
 		for n, spec in {{ "visit", "주점 활동" }, { "jobs", "의뢰 장부" }, { "stories", "소문·이야기" }} do
-			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.new(1/3, -4, 0, 48), function()
+			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.paper, UDim2.new(1/3, -4, 0, 48), function()
 				if page == spec[1] then return end
 				H.tavernMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, page == spec[1])
 			button.TextSize = 16
 			button.TextWrapped = true
 			buttons[n] = button
-			button:SetAttribute("SelectedSection", page == spec[1])
+			H.styleInnerTab(button, spec[2], ({ "board", "quest", "journal" })[n], page == spec[1])
 		end
 		local lastColumns
 		local function fitSectionIndex()
@@ -25204,12 +25205,12 @@ function RENDERERS.war()
 			grid.Parent = bar
 			for i, item in { {"all", "전체 " .. #operations}, {"ready", "출격 가능 " .. readyCount}, {"recent", "최근 완료 " .. recentCount} } do
 				local selected = filter == item[1]
-				local button = mkButton(bar, item[2], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
+				local button = mkButton(bar, item[2], if selected then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, 48), function()
 					if selected then return end
 					H.warFilter = item[1]; content.CanvasPosition = Vector2.zero; render()
 				end, true, selected)
 				button.LayoutOrder = i
-				button:SetAttribute("SelectedSection", selected)
+				H.styleInnerTab(button, item[2], nil, selected)
 			end
 			local lastWidth
 			local function fitWarFilters()
@@ -25286,7 +25287,7 @@ function RENDERERS.battle()
 			{ "log", "전투 기록", "journal" },
 		}
 		for n, spec in sections do
-			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather,
+			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.paper,
 				UDim2.new(1/3, -4, 0, 48), function()
 					if page == spec[1] then return end
 					H.battleMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
@@ -25522,13 +25523,13 @@ function RENDERERS.diplomacy()
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = bar
 		for n, spec in {{ "relations", "외교·관계" }, { "world", "세계 정세" }, { "voyagers", "항해자" }} do
-			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(112, 54), function()
+			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.paper, UDim2.fromOffset(112, 54), function()
 				if page == spec[1] then return end
 				H.diplomacyPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, page == spec[1])
 			button.LayoutOrder = n
 			button.TextSize = 17
-			button:SetAttribute("SelectedSection", page == spec[1])
+			H.styleInnerTab(button, spec[2], ({ "diplomacy", "chart", "crew" })[n], page == spec[1])
 		end
 		local lastColumns, lastWidth
 		local function fitDiplomacyIndex()
@@ -26482,9 +26483,6 @@ function H.renderTabs()
 	-- 매 프레임 갱신이나 무한 반복은 사용하지 않아 모바일 배터리·입력 성능을 유지한다.
 	local motionService = game:GetService("TweenService")
 	local motionSettings = game:GetService("GuiService")
-	-- 두 상태 원화가 모두 등록됐을 때만 기존 탭 재질을 교체한다.
-	local tabOn, tabOff = AssetIds["CardArt/ui_frame_tab_on"], AssetIds["CardArt/ui_frame_tab_off"]
-	local tabSkins = tabOn ~= nil and tabOff ~= nil
 	-- [시설 탭 재사용] 같은 시설 안에서 이동할 때 아이콘·원화를 다시 생성하지 않는다.
 	-- 소속 시설이 바뀌거나 버튼이 없을 때에만 기존 생성 경로를 사용한다.
 	local g = groupOf(currentTab)
@@ -26500,42 +26498,8 @@ function H.renderTabs()
 				local b = H.tabStrip:FindFirstChild("FacilityTab_" .. id)
 				local selected = id == currentTab
 				b:SetAttribute("SelectedTab", selected)
-				b.BackgroundColor3 = if selected then Color3.fromRGB(239, 202, 123) else Color3.fromRGB(91, 67, 47)
-				b.TextColor3 = if selected then INK else Color3.fromRGB(255, 241, 210)
-				local caption = b:FindFirstChild("PrintedCaption")
-				if caption then caption.TextColor3 = b.TextColor3 end
-				local gradient = b:FindFirstChildOfClass("UIGradient")
-				if gradient then
-					gradient.Color = ColorSequence.new(
-						if selected then Color3.fromRGB(254, 224, 158) else Color3.fromRGB(131, 99, 69),
-						if selected then Color3.fromRGB(193, 146, 72) else Color3.fromRGB(74, 51, 35))
-				end
-				local grain = b:FindFirstChild("BookMaterial")
-				if grain then
-					if tabSkins then
-						grain.Image = "rbxassetid://" .. tostring(if selected then tabOn else tabOff)
-						grain.ImageColor3 = Color3.new(1, 1, 1)
-						grain.ImageTransparency = 0
-					else
-						grain.ImageColor3 = if selected then Color3.fromRGB(252, 220, 148) else Color3.fromRGB(138, 111, 78)
-						grain.ImageTransparency = if selected then 0.55 else 0.58
-					end
-				end
-				local border = b:FindFirstChildOfClass("UIStroke")
-				if border then
-					border.Color = if selected then UI_BRASS_DARK else Color3.fromRGB(205, 163, 93)
-					border.Thickness = if selected then 3 else 1.6
-				end
-				local underline = b:FindFirstChild("ActiveTabRule")
-				if underline then underline.Visible = selected end
-				local marker = b:FindFirstChild("ActiveTabMarker")
-				if marker then marker.Visible = selected end
+				H.styleSectionTabSurface(b, selected, true)
 				local icon = b:FindFirstChild("TabIcon")
-				local rim = icon and icon:FindFirstChild("TabIconRim")
-				if rim then
-					rim.Color = if selected then UI_BRASS_DARK else UI_BRASS
-					rim.Transparency = 1
-				end
 				local iconScale = icon and icon:FindFirstChild("TabIconScale")
 				if selected and iconScale and not motionSettings.ReducedMotionEnabled then
 					motionService:Create(iconScale, TweenInfo.new(0.2, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, 0, true), {
@@ -26552,37 +26516,20 @@ function H.renderTabs()
 	end
 	for i, id in g.tabs do
 		local selected = currentTab == id
-		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(H.tabWidth or 62, H.mobileUI.TouchMin), function()
+		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.paper, UDim2.fromOffset(H.tabWidth or 62, H.mobileUI.TouchMin), function()
 			-- [시설 탭 정본] 모든 시설은 같은 탭 전환 함수를 사용하며 별도 전체창은 만들지 않는다.
 			openTab(id)
 		end, true)
 		b.Name = "FacilityTab_" .. id
 		b.LayoutOrder = i
 		b:SetAttribute("SelectedTab", selected)
-		b.TextColor3 = if selected then INK else Color3.fromRGB(255, 241, 210)
 		b.TextSize = 16
-		local grain = b:FindFirstChild("BookMaterial")
-		if tabSkins and grain and grain:IsA("ImageLabel") then
-			-- 원래 인쇄 글자와 아이콘 층은 유지하고 기존 재질만 9분할 원화로 바꾼다.
-			grain.Image = "rbxassetid://" .. tostring(if selected then tabOn else tabOff)
-			grain.ScaleType = Enum.ScaleType.Slice
-			grain.SliceCenter = Rect.new(24, 24, 232, 72)
-			grain.SliceScale = 0.5
-			grain.ImageColor3 = Color3.new(1, 1, 1)
-			grain.ImageTransparency = 0
-		elseif grain and grain:IsA("ImageLabel") then
-			grain.ImageColor3 = if selected then Color3.fromRGB(252, 220, 148) else Color3.fromRGB(138, 111, 78)
-			grain.ImageTransparency = if selected then 0.55 else 0.58
-		end
-		for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
-			local decoration = b:FindFirstChild(name)
-			if decoration then decoration.Visible = false end
-		end
+		H.styleSectionTabSurface(b, selected, true)
 		local ti = H.TAB_ICON[id]
 		if ti then
-			-- [공통 규격] 도크는 40px, 시설별 탭은 26px. 아이콘과 인쇄 글자를 겹치지 않게 나눈다.
+			-- 도크와 달리 시설 탭은 조선소와 같은 22px 아이콘을 쓴다.
 			local atlas = H.hasIconArt(id)
-			local icon = modelIcon(b, if atlas then "FacilityArt" else ti[1], if atlas then id else ti[2], nil, H.mobileUI.MenuIcon, TAB_NAME[id])
+			local icon = modelIcon(b, if atlas then "FacilityArt" else ti[1], if atlas then id else ti[2], nil, 22, TAB_NAME[id])
 			icon.Name = "TabIcon"
 			icon.ClipsDescendants = true
 			icon.ZIndex = b.ZIndex + 2
@@ -26637,35 +26584,6 @@ function H.renderTabs()
 				b.TextSize = 17
 			end
 		end
-		if selected then
-            -- [선택한 책갈피] 황동 가장자리와 얇은 가죽 표식을 더해 색면 없이 위치를 구분한다.
-            local border = b:FindFirstChildOfClass("UIStroke")
-            if border then border.Color = UI_BRASS_DARK; border.Thickness = 3 end
-		else
-			local border = b:FindFirstChildOfClass("UIStroke")
-			if border then border.Color = Color3.fromRGB(205, 163, 93); border.Thickness = 1.6 end
-		end
-		-- [선택 띠 재사용] 모든 탭에 한 번 만들고 선택 시 보이기만 전환한다.
-		local rule = Instance.new("Frame")
-		rule.Name = "ActiveTabRule"
-		rule.BackgroundColor3 = UI_BRASS_DARK
-		rule.BorderSizePixel = 0
-		rule.Position = UDim2.fromOffset(2, 5)
-		rule.Size = UDim2.new(0, 3, 1, -10)
-		rule.ZIndex = b.ZIndex + 3
-		rule.Visible = selected
-		rule.Parent = b
-		-- 색상만으로 선택 여부를 판단하지 않도록 작은 선택 표식을 함께 사용한다.
-		local marker = Instance.new("Frame")
-		marker.Name = "ActiveTabMarker"
-		marker.Size = UDim2.fromOffset(7, 7)
-		marker.Position = UDim2.new(1, -12, 0, 5)
-		marker.BorderSizePixel = 0
-		marker.BackgroundColor3 = UI_BRASS_DARK
-		marker.Rotation = 45
-		marker.ZIndex = b.ZIndex + 4
-		marker.Visible = selected
-		marker.Parent = b
 	end
 	H.lastTabLayoutId = nil -- 새 탭 인스턴스에 선택 위치를 다시 적용한다.
 	H.renderedTabGroup = g.name
