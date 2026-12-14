@@ -4094,6 +4094,69 @@ if (studioRegrantPath) {
   }
   console.log('MARE_STUDIO_REGRANT_VALIDATED_TARGET_COUNT=' + pendingPermissions.length);
 }
+let companionDirectReviewContext;
+function pinnedCompanionReviewContext() {
+  if (companionDirectReviewContext) return companionDirectReviewContext;
+  // Review evidence comes only from the current checked-out Git commit, never from an inbox receipt or a working-tree overlay.
+  const readCommittedJson = file => JSON.parse(execFileSync('git',['show','HEAD:'+ROOT+'/assets/'+file],
+    {encoding:'utf8',maxBuffer:65536,stdio:['ignore','pipe','ignore']}));
+  try {
+    const rows = readCommittedJson('companion-portrait-batch-37.json').portraits;
+    if (!rows || Object.keys(rows).length !== 37 || Object.entries(rows).some(([file,row])=>
+        !/^comp_xcrew_(?:ea|sa|me|af|am|oc)_[a-z]+\.png$/.test(file)
+        || file !== 'comp_'+row?.companionId+'.png' || !/^[0-9a-f]{64}$/.test(row?.sourceSha256 || '')))
+      throw Error('PINNED_COMPANION_BATCH_INVALID');
+    companionDirectReviewContext = {rows};
+    const record = readCommittedJson('companion-portrait-direct-reviews.json');
+    if (record.schema===1 && record.reviewMethod==='DIRECT_SOURCE_IMAGE_VIEW'
+        && /^\d{4}-\d{2}-\d{2}$/.test(record.reviewedAt || '')
+        && /^[0-9a-f]{40}$/.test(record.sourceRevision || '')
+        && record.reviews && !Array.isArray(record.reviews) && typeof record.reviews==='object')
+      companionDirectReviewContext.reviews = record.reviews;
+  } catch {
+    companionDirectReviewContext ||= {};
+  }
+  return companionDirectReviewContext;
+}
+async function allowsPinnedCompanionImage(id,item,bytes,digest,prior) {
+  if (!/^Portraits\/comp_xcrew_(?:ea|sa|me|af|am|oc)_[a-z]+$/.test(id)) return true;
+  if (isExcludedCompanionPortrait(id,{source:item.file,sourceSha256:digest})) return false;
+  const {rows,reviews}=pinnedCompanionReviewContext();
+  if (!rows) return false;
+  const filename=item.name+'.png';
+  if (!Object.hasOwn(rows,filename)) return true; // Other companion cohorts are not changed.
+  const source=path.join(ROOT,'assets','portraits',filename);
+  if (item.assetType!=='Image' || item.ext!=='.png' || item.file!==source || rows[filename].sourceSha256!==digest
+      || blockedPaths.has(source) || blockedHashes.has(digest)) return false;
+  if (prior?.assetId) {
+    // Do not turn review into a replacement; exact existing grants are retained without a re-review.
+    if (prior.source!==source || prior.sourceSha256!==digest || prior.assetType!=='Image' || blockedIds.has(String(prior.assetId)))
+      return false;
+    if (prior.usePermissionGranted===true) return true;
+  }
+  const review = reviews?.[id];
+  if (review?.decision!=='PASS_DIRECT_VISUAL' || review.sourceSha256!==digest
+      || !/^[0-9a-f]{64}$/.test(review.sourceProofSha256 || '')
+      || approvedImages[id]!==digest || bytes.length<33 || bytes.length>5000000
+      || !bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
+      || bytes.toString('ascii',12,16)!=='IHDR' || bytes[24]!==8 || ![2,6].includes(bytes[25])
+      || bytes.readUInt32BE(16)!==512 || bytes.readUInt32BE(20)!==672
+      || review.sourceGitBlobSha1!==crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')) return false;
+  const proofPath=source+'.license.json';
+  try {
+    const stat=await fs.lstat(proofPath);
+    if (!stat.isFile() || stat.size>32768 || await fs.realpath(proofPath)!==path.resolve(proofPath)
+        || await fs.realpath(source)!==path.resolve(source) || blockedPaths.has(proofPath)) return false;
+    const raw=await fs.readFile(proofPath);
+    if (raw.length!==stat.size || crypto.createHash('sha256').update(raw).digest('hex')!==review.sourceProofSha256) return false;
+    const proof=JSON.parse(raw.toString('utf8'));
+    const intake='/Vibe2Transfer/inbox/Portraits/'+filename, row=dropboxImageLedger[intake];
+    return proof.license==='PROJECT_ORIGINAL_ART' && proof.author==='hans1177 (owner)'
+      && proof.source==='dropbox:'+intake && proof.sha256===digest
+      && row?.status==='accepted' && row.kind==='Portraits' && row.file===filename && row.sha256===digest;
+  } catch { return false; }
+}
+
 async function registerPlannedItem(item) {
   if (accountBlocked || (studioReregister && failures.length)) return;
   const id = item.kind + '/' + item.name;
@@ -4136,6 +4199,10 @@ async function registerPlannedItem(item) {
     delete registry.assets[id];
     previousTypeAssets.delete(id); // 차단 원본은 이전 등록 ID로 되돌리지 않는다.
     console.log('REMOVED_IMAGE_SOURCE_EXCLUDED', id);
+    return;
+  }
+  if (item.kind==='Portraits' && !(await allowsPinnedCompanionImage(id,item,originalBytes,sourceSha256,registry.assets[id]))) {
+    console.log('MARE_COMPANION_DIRECT_REVIEW_REQUIRED',id);
     return;
   }
   // [동물 원본] 등록된 이름의 다른 해시를 자동 교체하거나 중복 발급하지 않는다.
