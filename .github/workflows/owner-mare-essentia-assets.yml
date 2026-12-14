@@ -1491,6 +1491,8 @@ jobs:
         if: ${{ env.MARE_MODELS_ONLY != 'true' || steps.animal_practice.outputs.pending == 'true' }}
         env:
           MARE_UNIVERSE_ID: ${{ inputs.universe_id }}
+          # N드라이브의 승인된 개인 원본 경로가 실제 러너에 연결된 경우에만 설정한다.
+          MARE_MYBOX_OFFICIAL_DIR: ${{ vars.MARE_MYBOX_OFFICIAL_DIR }}
           # 새 소유 계정(Anyanguy1980) 키만 사용한다. 제재 계정 쿠키는 넘기지 않는다.
           ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
           ROBLOX_CREATOR_USER_ID: '11664914771'
