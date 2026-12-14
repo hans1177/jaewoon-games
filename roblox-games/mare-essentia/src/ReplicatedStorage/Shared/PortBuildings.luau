@@ -311,4 +311,25 @@ do
 	B.Projects = if ok then projects else nil :: any
 end
 
+-- Graphics-only country variants using the existing registered modular kit.
+-- Not claims of historical replicas. Preserve verified individual court models and gameplay.
+B.RoyalExterior = {
+	england = { id = "tudor_gable", window = "kenney_grey_window_narrow_01", door = "kenney_grey_door_round_01", roof = "roof-gable", rise = 0.34, windows = "vertical" },
+	netherlands = { id = "dutch_high_roof", window = "kenney_grey_window_round_long_01", door = "kenney_grey_door_square_01", roof = "roof-high-window", rise = 0.33, windows = "paired" },
+	france = { id = "french_high_court", window = "kenney_grey_win_sq_sill_01", door = "kenney_grey_door_round_01", roof = "roof-high-window", rise = 0.39, windows = "vertical" },
+	denmark = { id = "danish_court", window = "kenney_grey_window_square_01", door = "kenney_grey_door_square_01", roof = "kenney_roof_straight_red_01", rise = 0.28, windows = "paired" },
+	sweden = { id = "swedish_court", window = "kenney_wood_window_round_long_01", door = "kenney_wood_door_square_01", roof = "kenney_roof_point_green_01", rise = 0.23, windows = "alternating" },
+	spain = { id = "spanish_courtyard", window = "kenney_grey_window_round_sill_01", door = "kenney_grey_door_round_01", roof = "kenney_roof_slant_red_01", rise = 0.19, windows = "paired" },
+	portugal = { id = "portuguese_riverside", window = "kenney_grey_window_round_01", door = "kenney_grey_door_square_01", roof = "kenney_roof_straight_red_01", rise = 0.25, windows = "paired" },
+	venice = { id = "venetian_loggia", window = "kenney_grey_arch_01", door = "kenney_grey_door_round_01", roof = "kenney_roof_slant_red_01", rise = 0.14, windows = "arcade" },
+	ottoman = { id = "ottoman_terrace", window = "kenney_grey_window_round_long_01", door = "kenney_grey_door_round_01", terrace = true, rise = 0, windows = "arcade" },
+	swahili = { id = "swahili_stone_terrace", window = "kenney_grey_window_narrow_01", door = "kenney_wood_door_round_01", terrace = true, rise = 0, windows = "vertical" },
+	malabar = { id = "malabar_deep_eaves", window = "kenney_wood_window_round_sill_01", door = "kenney_wood_door_square_01", roof = "roof-gable", rise = 0.35, windows = "paired" },
+	china = { id = "ming_gate_court", window = "kenney_wood_window_square_01", door = "kenney_wood_door_round_01", roof = "kenney_roof_straight_green_01", rise = 0.24, windows = "arcade" },
+	japan = { id = "japanese_tiered_court", window = "kenney_wood_window_narrow_01", door = "kenney_wood_door_square_01", roof = "roof-gable", rise = 0.35, windows = "vertical" },
+	korea = { id = "joseon_wide_eaves", window = "kenney_wood_win_sq_sill_01", door = "kenney_wood_door_01", roof = "kenney_roof_straight_green_01", rise = 0.19, windows = "paired" },
+	siam = { id = "siam_stepped_gable", window = "kenney_wood_window_round_01", door = "kenney_wood_door_round_01", roof = "kenney_roof_point_red_01", rise = 0.37, windows = "vertical" },
+	new_spain = { id = "colonial_arcade", window = "kenney_grey_arch_01", door = "kenney_grey_door_square_01", roof = "kenney_roof_straight_red_01", rise = 0.17, windows = "arcade" },
+}
+
 return B

@@ -151,6 +151,11 @@ function Facade.build(context)
 				p.entry * 0.54, 0.30, 0.33, trim, stone, false, -side * 0.19)
 		end
 		block("FacilityEntryKeystone", doorX, lift + doorH + 0.61, face + 0.28, 0.33, 0.49, 0.35, trim, stone)
+	elseif p.openingForm == "lattice_beam" then
+		block("FacilityEavedEntryBeam", doorX, lift + doorH + 0.39, face + 0.26, p.entry + 1.10, 0.42, 0.48, shutter, wood)
+		block("FacilityEavedEntryInnerBeam", doorX, lift + doorH + 0.10, face + 0.20, p.entry + 0.45, 0.16, 0.35, trim, wood)
+	elseif p.openingForm == "louver_canopy" then
+		block("FacilityRaisedDoorCanopy", doorX, lift + doorH + 0.45, face + 0.61, p.entry + 1.15, 0.32, 1.65, shutter, wood)
 	else
 		block("FacilityEntryLintel", doorX, lift + doorH + 0.25, face + 0.25, p.entry + 0.40, 0.37, 0.43, trim, stone)
 	end
@@ -163,6 +168,14 @@ function Facade.build(context)
 		block("FacilityWindowInset", x, y + hh / 2, face + 0.02, ww * 0.76, hh * 0.78, 0.12, glass, Enum.Material.Glass)
 		if p.windows ~= "market" and (not context.mobile or p.windows == "shuttered") then
 			block("FacilityWindowMullion", x, y + hh / 2, face + 0.13, 0.14, hh * 0.86, 0.17, shutter, wood)
+		end
+		if p.openingForm == "stone_arch" then
+			for _, side in { -1, 1 } do
+				block("FacilityStoneWindowSpandrel", x + side * ww * 0.23, y + hh * 0.94, face + 0.19,
+					ww * 0.51, math.min(0.24, hh * 0.14), 0.29, trim, stone, false, -side * 0.30)
+			end
+		elseif p.openingForm == "lattice_beam" or p.openingForm == "louver_canopy" then
+			block("FacilityRegionalWindowCrossbar", x, y + hh * 0.57, face + 0.17, ww * 0.76, 0.13, 0.21, shutter, wood)
 		end
 		if p.windows == "shuttered" then
 			for _, side in { -1, 1 } do
@@ -240,6 +253,7 @@ function Facade.build(context)
 	root:SetAttribute("FacilityFacadeRoof", p.family .. ":" .. p.roof)
 	root:SetAttribute("FacilityFacadeWindows", p.windows)
 	root:SetAttribute("FacilityFacadeEntrances", 1)
+	root:SetAttribute("FacilityFacadeOpeningForm", p.openingForm)
 	return slab, root, doorX, d * 0.5
 end
 

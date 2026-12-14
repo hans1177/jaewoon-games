@@ -1298,7 +1298,7 @@ function PortScene.orientFacadePanel(model, normalX, side)
 	end
 end
 
-local function modularHall(parent, cx, cz, sizeX, sizeZ, floors, set, tint, roofTint)
+local function modularHall(parent, cx, cz, sizeX, sizeZ, floors, set, tint, roofTint, form)
 	-- Replication may deliver the wall before its windows/entry/roof. Keep the existing
 	-- whole fallback visible rather than hiding it behind a single loaded panel.
 	local library = ReplicatedStorage:FindFirstChild("MareAssets")
@@ -1325,6 +1325,13 @@ local function modularHall(parent, cx, cz, sizeX, sizeZ, floors, set, tint, roof
 	local nX = math.max(2, math.floor(sizeX / unit))
 	local spanZ, spanX = nZ * unit, nX * unit
 	local floorH = nil
+	local function windowAt(i, floor, count)
+		local style = form and form.windows
+		if style == "vertical" then return i % 2 == 0 end
+		if style == "paired" then return i % 4 == 2 or i % 4 == 3 end
+		if style == "arcade" then return i > 1 and i < count end
+		return (i + floor) % 2 == 0
+	end
 	for floor = 0, math.max(1, floors) - 1 do
 		local y = (floorH or 0) * floor
 		-- 정면·후면은 X 법선, 양 측면은 Z 법선으로 맞춘다.
@@ -1334,7 +1341,7 @@ local function modularHall(parent, cx, cz, sizeX, sizeZ, floors, set, tint, roof
 				local z = cz - spanZ / 2 + unit * (i - 0.5)
 				local mid = i == math.ceil(nZ / 2)
 				local asset = if floor == 0 and side == 1 and mid then set.door
-					elseif (i + floor) % 2 == 0 then set.window else set.wall
+					elseif windowAt(i, floor, nZ) then set.window else set.wall
 				local _, h = piece(asset, Vector3.new(x, y, z), unit, true, side, tint)
 				if not floorH and h and h > 0 then floorH = h end
 			end
@@ -1344,7 +1351,7 @@ local function modularHall(parent, cx, cz, sizeX, sizeZ, floors, set, tint, roof
 			local z = cz + side * spanZ / 2
 			for i = 1, nX do
 				local x = cx - spanX / 2 + unit * (i - 0.5)
-				local asset = if (i + floor) % 2 == 0 then set.window else set.wall
+				local asset = if windowAt(i, floor, nX) then set.window else set.wall
 				local _, h = piece(asset, Vector3.new(x, y, z), unit, false, side, tint)
 				if not floorH and h and h > 0 then floorH = h end
 			end
@@ -1355,11 +1362,12 @@ local function modularHall(parent, cx, cz, sizeX, sizeZ, floors, set, tint, roof
 	local top = (floorH or 8) * math.max(1, floors)
 	-- 지붕: 격자로 깔면 톱니·틈이 생기고 너무 높았다(Studio 44983383153). 실물 지붕 모델 하나를
 	-- 건물 크기에 맞춰 축별로 늘리고 경사 높이는 짧은 변의 30%(최대 24)로 낮춘다.
+	local hasRoof = false
 	if set.roof then
 		local roof = piece(set.roof, Vector3.new(cx, top, cz), math.max(spanX, spanZ), nil, 0, roofTint)
 		if roof then
 			local box, size = roof:GetBoundingBox()
-			local want = Vector3.new(spanX + 2, math.min(24, math.min(spanX, spanZ) * 0.3), spanZ + 2)
+			local want = Vector3.new(spanX + 2, math.min(if form then 28 else 24, math.min(spanX, spanZ) * (if form then form.rise else 0.3)), spanZ + 2)
 			local k = Vector3.new(want.X / size.X, want.Y / size.Y, want.Z / size.Z)
 			local base = box.Position - Vector3.new(0, size.Y / 2, 0)
 			for _, p in roof:GetDescendants() do
@@ -1371,9 +1379,10 @@ local function modularHall(parent, cx, cz, sizeX, sizeZ, floors, set, tint, roof
 			end
 			local box2, size2 = roof:GetBoundingBox()
 			roof:PivotTo(CFrame.new(Vector3.new(cx, top, cz) - (box2.Position - Vector3.new(0, size2.Y / 2, 0))) * roof:GetPivot())
+			hasRoof = true
 		end
 	end
-	return placed, top, spanX, spanZ
+	return placed, top, spanX, spanZ, hasRoof
 end
 
 -- [항구별 외형] 주택 생성 함수가 PortScene.build의 현재 항구 참조를 직접 읽도록 같은 로컬 스코프에서 선언한다.
@@ -11185,8 +11194,24 @@ function PortScene.build(info, onFacility)
 			elseif info.portId == "amsterdam" then hallSet.window = "kenney_grey_window_narrow_01" end
 			local hallFloors = if palaceTier <= 2 then 2 elseif palaceTier <= 4 then 3 else 4
 			if courtPlan then hallFloors = math.clamp(hallFloors + courtPlan.floors, 2, 4) end
-			local hallX, hallZ
-			hallPieces, hallTop, hallX, hallZ = modularHall(folder, px, 0, wide * 0.92, deep * 0.72, hallFloors, hallSet, baseColor, roofColor)
+			local hallX, hallZ, hallHasRoof
+			local royalForm = PortBuildings.RoyalExterior[nation]
+			local fallbackSet = hallSet
+			if royalForm then
+				hallSet = table.clone(fallbackSet)
+				hallSet.window, hallSet.door, hallSet.roof = royalForm.window, royalForm.door, royalForm.roof
+			end
+			hallPieces, hallTop, hallX, hallZ, hallHasRoof = modularHall(folder, px, 0, wide * 0.92, deep * 0.72, hallFloors, hallSet, baseColor, roofColor, royalForm)
+			if royalForm and hallPieces == 0 then
+				royalForm, hallSet = nil, fallbackSet
+				hallPieces, hallTop, hallX, hallZ, hallHasRoof = modularHall(folder, px, 0, wide * 0.92, deep * 0.72, hallFloors, hallSet, baseColor, roofColor)
+			end
+			if royalForm then
+				main:SetAttribute("RoyalExteriorForm", royalForm.id)
+				main:SetAttribute("RoyalExteriorWindow", hallSet.window)
+				main:SetAttribute("RoyalExteriorEntry", hallSet.door)
+				main:SetAttribute("RoyalExteriorRoof", if hallHasRoof then hallSet.roof else "terrace")
+			end
 			main:SetAttribute("RoyalVisualFloors", hallFloors)
 			main:SetAttribute("ModularHallPieces", hallPieces)
 			-- [부속 건물 역할별 실물 조립] 같은 주택 하나를 반복하지 않고 역할마다 형태를 다르게 조립한다.
@@ -11215,8 +11240,16 @@ function PortScene.build(info, onFacility)
 				main.Color = baseColor:Lerp(Color3.new(0, 0, 0), 0.62)
 				main.MaterialVariant = ""
 				main.Material = Enum.Material.SmoothPlastic
-				mainRoof.Transparency = 1
-				mainRoof.CanCollide = false
+				if hallHasRoof then
+					mainRoof.Transparency = 1
+					mainRoof.CanCollide = false
+				else
+					-- Terraced halls need an actual cap, aligned to the measured hall rather than the old generic height.
+					mainRoof.Size = Vector3.new(hallX + 1.8, 1.3, hallZ + 1.8)
+					mainRoof.CFrame = CFrame.new(px, hallTop + 0.65, 0)
+					mainRoof.Material = surface
+					mainRoof.CanCollide = true
+				end
 			end
 			for _, side in { -1, 1 } do
 				local z = side * (deep * 0.41 + 20)
