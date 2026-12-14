@@ -3553,19 +3553,24 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			local yaw = rng:NextNumber(-math.pi, math.pi)
 			local center0 = m:GetBoundingBox().Position
 			m:PivotTo(CFrame.new(center0) * CFrame.Angles(0, yaw, 0) * CFrame.new(-center0) * origin)
-			-- [회전 후 실측 접지] 수입 모델의 기준점이 몸 중앙에 있어도 회전 후 실제 발바닥이 지면에 남는다.
+			-- [가축 실물 중심·접지] 투명 루트가 아니라 보이는 메시의 세계 좌표 범위로 배치한다.
 			local lowestY = math.huge
+			local minX, maxX, minZ, maxZ = math.huge, -math.huge, math.huge, -math.huge
 			for _, footPart in m:GetDescendants() do
 				if footPart:IsA("BasePart") and footPart.Transparency < 0.98 then
 					local half = footPart.Size * 0.5
 					local pose = footPart.CFrame
+					local hx = math.abs(pose.RightVector.X) * half.X + math.abs(pose.UpVector.X) * half.Y + math.abs(pose.LookVector.X) * half.Z
+					local hz = math.abs(pose.RightVector.Z) * half.X + math.abs(pose.UpVector.Z) * half.Y + math.abs(pose.LookVector.Z) * half.Z
+					minX, maxX = math.min(minX, pose.Position.X - hx), math.max(maxX, pose.Position.X + hx)
+					minZ, maxZ = math.min(minZ, pose.Position.Z - hz), math.max(maxZ, pose.Position.Z + hz)
 					lowestY = math.min(lowestY, pose.Position.Y
 						- math.abs(pose.RightVector.Y) * half.X - math.abs(pose.UpVector.Y) * half.Y
 						- math.abs(pose.LookVector.Y) * half.Z)
 				end
 			end
 			if lowestY < math.huge then
-				m:PivotTo(CFrame.new(0, pos.Y - lowestY, 0) * m:GetPivot())
+				m:PivotTo(CFrame.new(pos.X - (minX + maxX) * 0.5, pos.Y - lowestY, pos.Z - (minZ + maxZ) * 0.5) * m:GetPivot())
 			end
 			-- [외부 가축 원본 관절] 스킨 본·모터 또는 분리된 사지 메시만 수집한다.
 			-- 원본 한 덩어리 메시의 형상을 무리하게 뒤틀거나 새 관절·메시를 생성하지 않는다.
@@ -3763,7 +3768,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				akind = k[2], phase = rng:NextNumber(0, 10), gait = gaitOf[species] or 7,
 				stepSize = stepOf[species] or 2.5, hd = 0, animalType = species,
 				animalJoints = animalJoints, animalParts = animalParts, canWalk = canWalk, homeFloor = pos.Y,
-				forward = rigForward,
+				forward = rigForward, turnCenter = (pos - basePivot.Position) * Vector3.new(1, 0, 1),
 				groundOffset = 0, groundTarget = 0, groundCheckAt = 0, travelPhase = 0 })
 		end
 		local lay = zoneLayout(info.portId, lvl, info.hasShipyard, info.sim and info.sim.buildings)
@@ -12414,6 +12419,15 @@ function PortScene.build(info, onFacility)
 					local action
 					if moving then action = "walk"
 					elseif #w.animalJoints + #w.animalParts == 0 then action = "rest"
+					elseif w.animalType == "pig" then
+						action = if cycle < 6 then "root" elseif cycle < 10 then "sniff"
+							elseif cycle < 14 then "drink" elseif cycle < 17 then "chew" else "rest"
+					elseif w.animalType == "elephant" then
+						action = if cycle < 6 then "trunk_swing" elseif cycle < 10 then "drink"
+							elseif cycle < 14 then "ear_flap" elseif cycle < 17 then "look" else "rest"
+					elseif w.animalType == "donkey" then
+						action = if cycle < 6 then "graze" elseif cycle < 10 then "chew"
+							elseif cycle < 14 then "ear_flick" elseif cycle < 17 then "drink" else "rest"
 					elseif w.akind == "graze" then
 						action = if cycle < 5 then "graze" elseif cycle < 8 then "chew"
 							elseif cycle < 11 then "look" elseif cycle < 14 then "drink"
@@ -12433,13 +12447,15 @@ function PortScene.build(info, onFacility)
 						w.model:SetAttribute("AnimalActivity", action)
 					end
 					local destination = w.base.Position + w.forward * d
-					local close = not motionEye or (motionEye - destination).Magnitude < (65 + 90 * Pose.visualScale())
+					local turnCenter = w.turnCenter or Vector3.zero
+					local groundCenter = destination + turnCenter
+					local close = not motionEye or (motionEye - groundCenter).Magnitude < (65 + 90 * Pose.visualScale())
 					-- [지면 접촉] 타일·경사·부두 높이를 0.18초마다 확인하고 실제 높이로 지수 보간한다.
 					-- 원본 모델 발-몸통 간격과 축은 그대로 보존한다. 레이캐스트 실패 시 원래 높이를 따른다.
 					if close and now >= w.groundCheckAt then
 						w.groundCheckAt = now + 0.18 + (w.phase % 0.08)
 						local ground = workspace:Raycast(
-							Vector3.new(destination.X, w.homeFloor + 7, destination.Z),
+							Vector3.new(groundCenter.X, w.homeFloor + 7, groundCenter.Z),
 							Vector3.new(0, -14, 0), animalGround)
 						if ground and ground.Normal.Y > 0.7 and math.abs(ground.Position.Y - w.homeFloor) < 1.4 then
 							w.groundTarget = ground.Position.Y - w.homeFloor
@@ -12453,8 +12469,9 @@ function PortScene.build(info, onFacility)
 						elseif action == "peck" then math.sin(t * 5) * 0.009
 						elseif action == "shake" then math.sin(t * 9) * 0.013
 						else math.sin(t * 1.3) * 0.009
-					local pivot = CFrame.new(destination + Vector3.new(0, w.groundOffset + bob, 0))
-						* CFrame.Angles(0, w.hd, 0) * w.base.Rotation
+					-- 루트가 몸 밖에 있는 수입본도 몸 중심에서 방향을 바꾼다.
+					local pivot = CFrame.new(groundCenter + Vector3.new(0, w.groundOffset + bob, 0))
+						* CFrame.Angles(0, w.hd, 0) * CFrame.new(-turnCenter) * w.base.Rotation
 					w.model:PivotTo(pivot)
 					if close then
 						-- [원본 관절] 다리·목·꼬리·귀·날개가 실제로 분리된 가축만 별도 움직임을 준다.
@@ -12465,14 +12482,16 @@ function PortScene.build(info, onFacility)
 						local nod = if moving then math.sin(step * 2 + 0.4) * 0.035
 							elseif action == "graze" or action == "drink" then 0.22 + math.sin(t * 1.5) * 0.08
 							elseif action == "peck" then 0.17 + math.max(0, math.sin(t * 5)) * 0.16
-							elseif action == "sniff" then 0.14 + math.sin(t * 3) * 0.06
+							elseif action == "root" then 0.30 + math.sin(t * 3.6) * 0.09
+								elseif action == "sniff" then 0.14 + math.sin(t * 3) * 0.06
 							elseif action == "chew" then math.sin(t * 2.3) * 0.065
 							elseif action == "shake" then math.sin(t * 9) * 0.12
 							elseif action == "stretch" then -0.14 + math.sin(t * 0.75) * 0.04
 							elseif action == "preen" or action == "groom" then -0.10
 							elseif action == "rest" then -0.05 else math.sin(t * 0.9) * 0.045
 						local headYaw = if action == "shake" then math.sin(t * 9) * 0.14
-							elseif action == "look" then math.sin(t * 0.8) * 0.20 else math.sin(t * 0.42) * 0.055
+							elseif action == "root" then math.sin(t * 2.4) * 0.12
+								elseif action == "look" then math.sin(t * 0.8) * 0.20 else math.sin(t * 0.42) * 0.055
 						local wag = if action == "wag" or action == "walk" then math.sin(t * (w.gait or 7)) * 0.30
 							else math.sin(t * 1.4) * 0.08
 						local blend = 1 - math.exp(-11 * dt)
@@ -12501,8 +12520,10 @@ function PortScene.build(info, onFacility)
 							elseif limb.kind == "tail" then yaw = wag * limb.side
 							elseif limb.kind == "trunk" then
 								pitch = if action == "drink" then 0.24 elseif action == "look" then -0.12 else math.sin(t * 1.2) * 0.12
-								yaw = wag * 0.5
-							elseif limb.kind == "ear" then roll = math.sin(t * 2.1) * 0.07 * limb.side
+								yaw = if action == "trunk_swing" then math.sin(t * 1.6) * 0.25 else wag * 0.5
+							elseif limb.kind == "ear" then
+								roll = math.sin(t * (if action == "ear_flick" then 6 else 2.1))
+									* (if action == "ear_flap" then 0.25 elseif action == "ear_flick" then 0.19 else 0.07) * limb.side
 							elseif limb.kind == "wing" then roll = if action == "preen" or action == "shake"
 							then math.sin(t * 5) * 0.15 * limb.side else 0
 							end
@@ -12543,8 +12564,10 @@ function PortScene.build(info, onFacility)
 							elseif limb.kind == "tail" then yaw = wag * limb.side
 							elseif limb.kind == "trunk" then
 								pitch = if action == "drink" then 0.24 elseif action == "look" then -0.12 else math.sin(t * 1.2) * 0.12
-								yaw = wag * 0.5
-							elseif limb.kind == "ear" then roll = math.sin(t * 2.1) * 0.07 * limb.side
+								yaw = if action == "trunk_swing" then math.sin(t * 1.6) * 0.25 else wag * 0.5
+							elseif limb.kind == "ear" then
+								roll = math.sin(t * (if action == "ear_flick" then 6 else 2.1))
+									* (if action == "ear_flap" then 0.25 elseif action == "ear_flick" then 0.19 else 0.07) * limb.side
 							elseif limb.kind == "wing" then roll = if action == "preen" or action == "shake"
 							then math.sin(t * 5) * 0.15 * limb.side else 0
 							end
