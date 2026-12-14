@@ -11819,13 +11819,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/lion.glb": {
       "content_hash": "7aeca296bb2a4f3ddb9fe2ed98528368d4094c9324bb004c8388c9b1f745ad26",
-      "at": "2026-12-14T20:02Z",
+      "at": "2026-12-14T20:17Z",
       "kind": "Animals",
       "proof_hash": [
         "6787d5487481a3c4f4575a78f4ae67d74f7dbe611627ceccd800cf3db09e0884"
       ],
-      "status": "recheck",
-      "reason": "DROPBOX_HTTP_500"
+      "status": "pending_model_proof",
+      "file": "lion.glb",
+      "sha256": "cc678e9a11728bb8903dba429e63199b256c9caa6aa20784b61131ae5f1085b2",
+      "reason": "MODEL_PROJECT_ORIGINAL_PROOF_INVALID"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_bengal_tiger.glb": {
       "content_hash": "35476e14d65fd0f6365a19ff70c58a5c5ee78a10cc20c920d71f24a61ca9d1cf",
