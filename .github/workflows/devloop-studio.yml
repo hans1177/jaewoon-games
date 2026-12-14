@@ -2669,27 +2669,7 @@ jobs:
             Write-Host "MYBOX_OFFICIAL_COPIED=$officialCopied EXISTING=$officialExisting FAILED=$officialFailed TOTAL=$($officialSources.Count) CLOUD_UNVERIFIED"
             Write-Host "MYBOX_BACKGROUND_COPIED=$backgroundCopied EXISTING=$backgroundExisting FAILED=$backgroundFailed DEFERRED=$backgroundDeferred TOTAL=$($backgroundSources.Count) CLOUD_UNVERIFIED"
             if ($backupOnly -and ($backgroundFailed -gt 0 -or $backgroundDeferred -gt 0 -or ($backgroundCopied + $backgroundExisting) -ne $backgroundSources.Count)) { throw 'MYBOX_BACKGROUND_ARCHIVE_INCOMPLETE' }
-            if ($backupOnly -and $backgroundSources.Count -gt 0) {
-              # 읽기 확인 완료 뒤 기존 main 자산의 키와 SHA만 보낸다. N드라이브 파일과 권한은 보내지 않는다.
-              $eligible = @($backgroundSources | Where-Object {
-                $known = $registry.assets.PSObject.Properties[$_.key]
-                -not ($known -and $known.Value.assetId)
-              } | Sort-Object key, sha256 | ForEach-Object { [ordered]@{ key = $_.key; sha256 = $_.sha256 } })
-              if ($eligible.Count -gt 0) {
-                $entries = ConvertTo-Json -InputObject @($eligible) -Compress -Depth 4
-                $marker = Join-Path $stateDir 'mare-background-registration-dispatch.json'
-                if (-not (Test-Path -LiteralPath $marker -PathType Leaf) -or [IO.File]::ReadAllText($marker) -cne $entries) {
-                  $request = @{ event_type = 'mare-mybox-background-intake'; client_payload = @{ models = @($eligible); backup_run = $env:GITHUB_RUN_ID } } | ConvertTo-Json -Depth 6 -Compress
-                  try {
-                    $request | & gh api --method POST "repos/$env:GITHUB_REPOSITORY/dispatches" --input - --silent
-                    if ($LASTEXITCODE -ne 0) { throw 'MYBOX_REGISTRATION_DISPATCH_FAILED' }
-                    New-Item -ItemType Directory -Force -Path $stateDir | Out-Null
-                    [IO.File]::WriteAllText($marker,$entries)
-                    Write-Host "MYBOX_REGISTRATION_QUEUE_REQUESTED=$($eligible.Count)"
-                  } catch { Write-Warning 'MYBOX_REGISTRATION_QUEUE_UNCONFIRMED; next backup will retry' }
-                }
-              }
-            }
+            # 오너 지시: MYBOX는 원본 보관만 유지하고 신규 등록 요청은 Dropbox 경로로 처리한다.
             if ($backupOnly) {
               # 입고 전용의 공식 원본 결과를 먼저 기록한다. 전용 러너에서는 등록 원본도 독립 진행한다.
               if ($env:GITHUB_STEP_SUMMARY) {
