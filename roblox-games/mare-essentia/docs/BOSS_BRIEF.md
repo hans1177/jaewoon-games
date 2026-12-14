@@ -3,6 +3,7 @@
 > 2026-11-28 오너: "모든 지상·해상 퀘스트 보스몹 보스답게 페이즈·스킬·모션·피통·액션 다양하게 구성. 쉽게 안 죽게."
 > 코드: 지상 `FieldScene.luau`(`bossSkillTick`·두목 단계), 수치 `ActionCombat.luau`(`DEFS.boss`) / 해상 `Bosses.luau`(신화 괴물 수치·스킬) + `Skills.luau` + 실시간 해전 `NavalBattle.luau`.
 > 몬스터 3D 모델·뼈대·움직임은 `discoveries/ANIMAL_RIG_MOTION.md`, 드롭박스 `Monsters/<이름>.glb`.
+> 실제 포식동물 48종과 지역 신화·전승 존재 48종의 외형·움직임·조우 제작안은 [지역별 포식동물·신화 생물 제작 지시서](REGIONAL_PREDATOR_BRIEF.md).
 
 ## 0. 지금 들어간 것 (2026-11-28)
 
