@@ -1090,8 +1090,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node tools/mare-essentia-upload-assets.mjs --animal-source-preflight
 
-      # [동물 도감 원화] 정확한 새 동물 원화 큐가 있을 때만 기존 무료 CPU 시각 모델을 준비한다.
-      - name: Detect validated pending Dropbox zoology images
+      # [동물 도감·신규 동료 초상] 검수 대상의 정확한 원본이 있을 때만 기존 무료 CPU 시각 모델을 준비한다.
+      - name: Detect validated pending Dropbox zoology and companion images
         id: dropbox_zoology_vision_needed
         if: ${{ !cancelled() && steps.source_checkout.outcome == 'success' && env.MARE_CARD_ART_FAST != 'true' && inputs.studio_reregister != true && vars.VIBE2_LOCAL_AI_OWNER_APPROVED == 'true' && vars.VIBE2_VISION_MODEL == '' }}
         continue-on-error: true
@@ -1102,13 +1102,13 @@ jobs:
           set -euo pipefail
           tool=tools/mare-essentia-upload-assets.mjs
           # 별도 입고 PR이 병합되기 전에는 구형 등록기로 새 플래그를 전달하지 않는다.
-          grep -Fq -- '--dropbox-zoology-review-needed' "$tool" || exit 0
-          result="$(node "$tool" --dropbox-image-visual-review --dropbox-zoology-review-needed)"
-          if grep -Fxq -- 'MARE_DROPBOX_ZOOLOGY_REVIEW_NEEDED=yes' <<< "$result"; then
+          grep -Fq -- '--dropbox-approved-batches-review-needed' "$tool" || exit 0
+          result="$(node "$tool" --dropbox-image-visual-review --dropbox-approved-batches-review-needed)"
+          if grep -Fxq -- 'MARE_DROPBOX_APPROVED_BATCHES_REVIEW_NEEDED=yes' <<< "$result"; then
             echo 'needed=true' >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Prepare existing free local Dropbox zoology vision model
+      - name: Prepare existing free local Dropbox image vision model
         id: dropbox_zoology_vision
         if: ${{ !cancelled() && steps.dropbox_zoology_vision_needed.outputs.needed == 'true' }}
         continue-on-error: true
@@ -1123,7 +1123,7 @@ jobs:
           pull-model: 'true'
           preload-model: 'false'
 
-      - name: Confirm local Dropbox zoology vision readiness
+      - name: Confirm local Dropbox image vision readiness
         id: dropbox_zoology_vision_ready
         if: ${{ !cancelled() && steps.dropbox_zoology_vision.outcome == 'success' }}
         continue-on-error: true
@@ -1154,7 +1154,7 @@ jobs:
           node tools/company-shared-context.mjs
           review=(node tools/mare-essentia-upload-assets.mjs --dropbox-image-visual-review)
           if [[ -z "$VIBE2_VISION_MODEL" && "$MARE_DROPBOX_ZOOLOGY_LOCAL_MODEL" == qwen3-vl:2b-instruct ]]; then
-            VIBE2_VISION_MODEL="$MARE_DROPBOX_ZOOLOGY_LOCAL_MODEL" "${review[@]}" --dropbox-zoology-only
+            VIBE2_VISION_MODEL="$MARE_DROPBOX_ZOOLOGY_LOCAL_MODEL" "${review[@]}" --dropbox-approved-batches-only
           else
             "${review[@]}"
           fi
