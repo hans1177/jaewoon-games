@@ -736,7 +736,7 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 				end
 			end
 			-- [원본 입면] 회색 기본 쉘을 덮지 않고, 창·입구·지붕·벽의 실제 수입 부위만 복원한다.
-			if finishBuilding and PortScene.buildingFinish.apply(m, p, kind, asset, wallColor, roofColor, finishClimate, assemblyTint, AssetIds[kind .. "/" .. asset]) then
+			if finishBuilding and PortScene.buildingFinish.apply(m, p, kind, asset, wallColor, roofColor, finishClimate, assemblyTint, AssetIds[kind .. "/" .. asset], scenePortId) then
 				restoredSurfaces += 1
 				if not surfaceMap then
 					if p.Material == Enum.Material.Plaster then PortScene.applyRegisteredPortMaterial(p, "MareHarborPlaster")
@@ -1438,7 +1438,24 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 	local originalHouse
 	local originalHouseSources = ReplicatedStorage:FindFirstChild("MareAssets")
 	originalHouseSources = originalHouseSources and originalHouseSources:FindFirstChild("Town")
-	if scenePortId and originalHouseSources then
+	local londonHousingPlot = scenePortId == "london" and residenceSizeClass ~= nil
+	if londonHousingPlot then
+		-- House_3/4 have flat modular floor caps, not London's pitched roofs (Studio 49220586964).
+		-- Keep existing lots and sizes; use only registered full gables. Never fill a delayed asset with a bare module.
+		local candidates = if (seed + originalHouseTier) % 2 == 0
+			then { "village-house-2", "village-house-1" } else { "village-house-1", "village-house-2" }
+		if originalHouseTier == 3 then table.insert(candidates, 1, "london_house_3") end
+		if originalHouseTier >= 2 and seed % 7 == 3 then table.insert(candidates, 1, "london_house_merchant") end
+		if originalHouseSources then
+			for _, asset in candidates do
+				local template = AssetIds["Town/" .. asset] and originalHouseSources:FindFirstChild(asset)
+				if template and template:IsA("Model") and template:FindFirstChildWhichIsA("BasePart", true) then
+					originalHouse = asset
+					break
+				end
+			end
+		end
+	elseif scenePortId and originalHouseSources then
 		for tier = originalHouseTier, 1, -1 do
 			local slot = "_house_" .. tostring(tier)
 			local houseAsset = PortScene.cultureSlot(scenePortId .. "_house_" .. tostring(tier))
@@ -1460,23 +1477,22 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 	-- [런던 주거 실물] 기존 1~3단계 정본을 우선하고, 아직 단계 전용본이 없을 때만
 	-- 실제로 등록된 노동자·장인 주택을 일부 필지에 적용한다. 미등록 파일은 표시하지 않는다.
 	-- [런던 연립 주택] 2단계의 일부 필지에만 승인된 실제 연립 주택을 쓰며 주거·저장 구조는 유지한다.
-	local londonResidence = if scenePortId == "london" and originalHouseTier == 1
+	local londonResidence = if scenePortId == "london" and not londonHousingPlot and originalHouseTier == 1
 		and seed % 7 == 2 then "london_bld_hut"
-		elseif scenePortId == "london" and originalHouseTier == 2
+		elseif scenePortId == "london" and not londonHousingPlot and originalHouseTier == 2
 		and seed % 5 == 1 then "london_bld_house_row"
-		elseif scenePortId == "london" and seed % 3 == 0 then
+		elseif scenePortId == "london" and not londonHousingPlot and seed % 3 == 0 then
 		(if originalHouseTier == 1 then "london_house_worker"
 			elseif originalHouseTier == 2 then "london_house_artisan" else nil) else nil
 	-- [런던 독립 주택] 실물 자산번호가 있을 때만 고급 필지에 상인 주택·저택·정원 빌라를 사용한다.
 	-- 기존 주거 층수, 필지, 저장 키는 바꾸지 않고 원래 단계 주택은 그 밖의 필지에 유지한다.
-	local londonEstate = if scenePortId == "london" and residenceLevel >= 5 and seed % 11 == 1
+	local londonEstate = if scenePortId == "london" and not londonHousingPlot and residenceLevel >= 5 and seed % 11 == 1
 		then "london_house_villa"
-		elseif scenePortId == "london" and residenceLevel >= 4 and seed % 9 == 2
+		elseif scenePortId == "london" and not londonHousingPlot and residenceLevel >= 4 and seed % 9 == 2
 		then "london_house_mansion"
-		elseif scenePortId == "london" and residenceLevel >= 3 and seed % 7 == 3
+		elseif scenePortId == "london" and not londonHousingPlot and residenceLevel >= 3 and seed % 7 == 3
 		then "london_house_merchant" else nil
-	-- Registered district-specific huts and row houses reuse existing housing plots.
-	-- Keep London's bespoke distribution; other ports use their own exact registered key.
+	-- Other ports keep their existing district-specific residential asset selection.
 	local portResidence = if scenePortId and scenePortId ~= "london" and currentKey == REGION[scenePortId] then
 		(if residenceLevel == 1 and originalHouseTier == 1 and seed % 7 == 2 then scenePortId .. "_bld_hut"
 			elseif residenceLevel >= 2 and residenceLevel < 4 and originalHouseTier < 3
@@ -1505,6 +1521,7 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 		if houseModel then
 			houseModel.Name = "HarborHouse"
 			houseModel:SetAttribute("PortOriginalHouse", selectedHouse)
+			if londonHousingPlot then houseModel:SetAttribute("CityHistoricPort", scenePortId) end
 			return houseModel:FindFirstChildWhichIsA("BasePart", true), originalHouseTier, selectedHouse
 		end
 	end
@@ -1519,8 +1536,8 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 			return fallback:FindFirstChildWhichIsA("BasePart", true), originalHouseTier, originalHouse
 		end
 	end
-	-- [항구별 건축] 런던·루앙에만 등록된 16~18세기 유럽 완성형 주택을 사용. 다른 문화권에는 혼용하지 않는다.
-	if scenePortId == "london" or scenePortId == "rouen" then
+	-- Preserve the old fallback for non-residential call sites and for Rouen.
+	if (scenePortId == "london" and not londonHousingPlot) or scenePortId == "rouen" then
 		local variants = if scenePortId == "london"
 			then { "village-house-2", "village-house-3", "village-house-4", "village-house-1" }
 			else { "village-house-1", "village-house-4", "village-house-2", "village-house-3" }
@@ -4381,7 +4398,7 @@ do
 	-- [런던] 기존 등록 실물 석교와 양안 상점가. 미등록 역사 원본으로 오인하지 않는다.
 	SIG.london = cat(one("Terrain", "bridge-stone", 34, -1, 0),
 		one("Town", "village-house-2", 16, -22, -15),
-		one("Town", "village-house-3", 18, -5, -15),
+		one("Town", "london_house_3", 18, -5, -15),
 		one("Town", "village-house-1", 16, 13, -15))
 	SIG.edinburgh = cat(one("Town", "rock-wide", 40, 0, 0), keep(26))
 	-- [암스테르담] 운하 통로의 개폐교·운하변 창고·풍차. 기존 승인된 건축 메쉬만 사용.

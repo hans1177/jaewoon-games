@@ -178,6 +178,20 @@ function BuildingFinish.create(C, Material)
 		fabric_188_118_89 = { "fabric", C(188, 118, 89) },
 		foundation_177_170_158 = { "foundation", C(177, 170, 158) },
 	}
+	-- Verified opaque GLB material slots of the complete gables selected for London.
+	-- Leave the same shared asset's treatment in all other ports unchanged.
+	local londonGableIds = {
+		["village-house-1"] = 84666050309773, ["village-house-2"] = 105128403302823,
+		london_house_3 = 113334680839823, london_house_merchant = 81113323401819,
+	}
+	local londonGableProfile = {
+		wood = original.timber_98_66_38, wood_side = original.timber_151_131_89,
+		wood_light = original.timber_127_86_50, plaster = original.plaster_158_154_119,
+		beige = original.plaster_158_154_119, windows = original.window_47_47_47,
+		roof_tiles = original.roof_33_88_96, rooftiles = original.roof_33_88_96,
+		stone = original.stone_79_81_87, stone_dark = original.stone_99_107_118,
+		stone_light = original.stone_117_127_132,
+	}
 	local rawSourceProfiles = {}
 
 	-- These exact registered London meshes used opaque colors without color/PBR maps.
@@ -665,7 +679,7 @@ function BuildingFinish.create(C, Material)
 		return original or wall, material
 	end
 
-	function Finish.apply(model, p, kind, asset, wall, roof, climate, assemblyTint, registeredAssetId)
+	function Finish.apply(model, p, kind, asset, wall, roof, climate, assemblyTint, registeredAssetId, portId)
 		if p.Transparency >= 0.95 or p.Material == Material.Neon or p.MaterialVariant ~= "" then return false end
 		if p:IsA("MeshPart") and p.TextureID ~= "" then return false end
 		for _, child in p:GetChildren() do
@@ -676,6 +690,10 @@ function BuildingFinish.create(C, Material)
 		local sourceId = sourcePaletteAssetIds[asset]
 		local pinned = kind == "Town" and sourceId ~= nil and sourceId == registeredAssetId
 		local profile = if kind == "Town" and (not sourceId or pinned) then sourceProfiles[asset] else nil
+		local londonGableId = if portId == "london" and kind == "Town" then londonGableIds[asset] else nil
+		if londonGableId and londonGableId == registeredAssetId then
+			profile, pinned = londonGableProfile, true
+		end
 		local role, original, exact = resolve(model, p, asset, profile, if pinned then rawSourceProfiles[asset] else nil)
 		-- Match the existing registered source and exact normalized node (including numbered copies).
 		-- Never infer roof color for the palace's unrelated geometry or an unverified replacement.
