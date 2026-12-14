@@ -18810,6 +18810,28 @@ do
 				end
 			end
 		end
+		-- A sealed entitlement is only drawn, never opened or rerolled by result presentation.
+		if type(d.id) == "string" then
+			local record = view and view.cardAcquisition and view.cardAcquisition.battleChests
+				and view.cardAcquisition.battleChests[d.id]
+			if type(record) == "table" and record.ids == nil then
+				local source = d.id
+				task.defer(function()
+					if not box.Parent or not g.Parent then return end
+					local module = Shared:FindFirstChild("ChestRewardVisual")
+					if not module then return end
+					local visual = require(module)
+					local tier = visual.sealedTier(view, source)
+					if not tier or not box.Parent or not g.Parent then return end
+					visual.mount(box, source, tier, {
+						Instance = Instance, Enum = Enum, UDim2 = UDim2, Vector2 = Vector2, Color3 = Color3,
+						TweenInfo = TweenInfo, ColorSequence = ColorSequence, ColorSequenceKeypoint = ColorSequenceKeypoint,
+						assets = AssetIds, names = require(Shared.StoryBattleChest).Names,
+						tween = TS, delay = task.delay, reduced = reduced,
+					})
+				end)
+			end
+		end
 		-- 카드의 기존 획득 장면은 한 번만 재생하고 결과 장부에는 실제 지급 항목만 기록한다.
 		if d.receipt then
 			for i, item in {
@@ -18833,6 +18855,10 @@ do
 						art.ScaleType = Enum.ScaleType.Fit
 						art.Image = artImage
 						art.Parent = itemBox
+					elseif i == 1 and H.hasIconArt("codex") then
+						-- 지급된 발견의 실제 원화가 없으면 기존 지식 분류 아이콘만 표시한다.
+						local icon = modelIcon(itemBox, "FacilityArt", "codex", nil, 44)
+						icon.Position = UDim2.fromOffset(10, 22)
 					elseif not isCardReward and H.hasIconArt("reward") then
 						local art = modelIcon(itemBox, "FacilityArt", "reward", COLORS.gold, 44)
 						art.Position = UDim2.fromOffset(10, 22)
