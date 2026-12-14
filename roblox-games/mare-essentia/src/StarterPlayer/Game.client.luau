@@ -1457,20 +1457,20 @@ end
 
 -- 조선소 기준: 양피지·먹색을 기본으로, 선택은 금빛과 짧은 밑줄로 구분한다.
 -- 바깥 탭은 인스턴스를 유지하면서 재질만 바꾸고, 안쪽 탭은 기존 버튼의 클릭을 그대로 둔다.
-function H.styleSectionTabSurface(button, selected, syncMaterial)
-	button:SetAttribute("SelectedSection", selected)
-	button.BackgroundColor3 = if selected then Color3.fromRGB(239, 202, 123) else Color3.fromRGB(232, 211, 174)
-	button.TextColor3 = INK
-	local gradient = button:FindFirstChildOfClass("UIGradient")
+function H.styleSectionTabSurface(b, selected, syncMaterial)
+	b:SetAttribute("SelectedSection", selected)
+	b.BackgroundColor3 = if selected then Color3.fromRGB(239, 202, 123) else Color3.fromRGB(232, 211, 174)
+	b.TextColor3 = INK
+	local gradient = b:FindFirstChildOfClass("UIGradient")
 	if gradient then
 		gradient.Color = ColorSequence.new(
 			if selected then Color3.fromRGB(254, 224, 158) else Color3.fromRGB(238, 219, 183),
 			if selected then Color3.fromRGB(193, 146, 72) else Color3.fromRGB(193, 156, 103))
 	end
-	local edge = button:FindFirstChildOfClass("UIStroke")
+	local edge = b:FindFirstChildOfClass("UIStroke")
 	if edge then edge.Color = INK_EDGE; edge.Thickness = if selected then 3 else 1.6 end
 	if syncMaterial then
-		local grain = button:FindFirstChild("BookMaterial") or bookMaterial(button, "parchment", 148)
+		local grain = b:FindFirstChild("BookMaterial") or bookMaterial(b, "parchment", 148)
 		if grain and grain:IsA("ImageLabel") then
 			local art = AssetIds[if selected then "CardArt/ui_button_gold" else "CardArt/ui_button_paper"]
 			local tile = AssetIds["Menu/parchment_grain"]
@@ -1487,12 +1487,12 @@ function H.styleSectionTabSurface(button, selected, syncMaterial)
 		end
 	end
 	for _, name in { "PressedEdge", "BookRibbon", "BrassRivet", "SelectedOptionRule" } do
-		local decoration = button:FindFirstChild(name)
+		local decoration = b:FindFirstChild(name)
 		if decoration and decoration:IsA("GuiObject") then decoration.Visible = false end
 	end
-	local caption = button:FindFirstChild("PrintedCaption")
-	if caption and caption:IsA("TextLabel") then caption.TextColor3 = INK end
-	local rule = button:FindFirstChild("ActiveTabRule")
+	local caption = b:FindFirstChild("PrintedCaption")
+	if caption then caption.TextColor3 = b.TextColor3 end
+	local rule = b:FindFirstChild("ActiveTabRule")
 	if not rule then
 		rule = Instance.new("Frame")
 		rule.Name = "ActiveTabRule"
@@ -1500,15 +1500,15 @@ function H.styleSectionTabSurface(button, selected, syncMaterial)
 		rule.BorderSizePixel = 0
 		rule.Position = UDim2.new(0, 8, 1, -5)
 		rule.Size = UDim2.new(1, -16, 0, 3)
-		rule.ZIndex = button.ZIndex + 3
+		rule.ZIndex = b.ZIndex + 3
 		rule.Active = false
-		rule.Parent = button
+		rule.Parent = b
 	end
 	rule.Visible = selected
 end
 
 -- 안쪽 탭의 22px 승인 2D 원화와 문구를 조선소와 공유한다.
-function H.styleInnerTab(button, label, iconKey, selected, iconName)
+function H.styleInnerTab(button, label, iconKey, selected, existingIcon)
 	H.styleSectionTabSurface(button, selected)
 	local caption = button:FindFirstChild("PrintedCaption")
 	if not caption then
@@ -1528,9 +1528,12 @@ function H.styleInnerTab(button, label, iconKey, selected, iconName)
 	limit.MinTextSize, limit.MaxTextSize = 12, 18
 	limit.Parent = caption
 	local inset = 5
-	if iconKey and H.hasIconArt(iconKey) then
-		local icon = modelIcon(button, "FacilityArt", iconKey, nil, 22, label)
-		icon.Name = iconName or "InnerTabIcon"
+	local icon = existingIcon
+	if not icon and iconKey and H.hasIconArt(iconKey) then
+		icon = modelIcon(button, "FacilityArt", iconKey, nil, 22, label)
+		icon.Name = "InnerTabIcon"
+	end
+	if icon then
 		icon.Position = UDim2.new(0, 5, 0.5, -11)
 		icon.ZIndex = button.ZIndex + 2
 		icon.Active = false
@@ -1539,6 +1542,7 @@ function H.styleInnerTab(button, label, iconKey, selected, iconName)
 	caption.Position = UDim2.fromOffset(inset, 2)
 	caption.Size = UDim2.new(1, -inset - 5, 1, -7)
 	caption.ZIndex = button.ZIndex + 2
+	return limit
 end
 
 -- 제목, 부제, 오른쪽 버튼들로 이루어진 한 줄
@@ -2648,17 +2652,20 @@ function H.layoutBook()
       button.Size = UDim2.fromOffset(tabWidth, tabH)
       local icon = button:FindFirstChild("TabIcon")
       local caption = button:FindFirstChild("PrintedCaption")
-      local iconSize = 22
+      local marker = button:FindFirstChild("ActiveTabMarker")
+      if marker then
+        marker.Position = if rail and iconAbove then UDim2.new(1, -12, 0, 5) else UDim2.new(1, -12, 0.5, -3)
+      end
       if icon then
-        icon.Size = UDim2.fromOffset(iconSize, iconSize)
-        icon.Position = if not iconAbove then UDim2.new(0, 5, 0.5, -iconSize / 2) else UDim2.new(0.5, -iconSize / 2, 0, 3)
+        icon.Size = UDim2.fromOffset(H.mobileUI.MenuIcon, H.mobileUI.MenuIcon)
+        icon.Position = if not iconAbove then UDim2.new(0, 6, 0.5, -H.mobileUI.MenuIcon / 2) else UDim2.new(0.5, -H.mobileUI.MenuIcon / 2, 0, 3)
       end
       if caption then
-        local inset = if icon and not iconAbove then iconSize + 7 else 5
+        local inset = if icon and not iconAbove then H.mobileUI.MenuIcon + 10 else 6
         local stacked = icon ~= nil and iconAbove
-        caption.Position = UDim2.fromOffset(inset, if stacked then iconSize + 4 else 2)
-        caption.Size = if stacked then UDim2.new(1, -10, 0, tabH - iconSize - 10) else UDim2.new(1, -inset - 5, 1, -7)
-        caption.TextXAlignment = Enum.TextXAlignment.Center
+        caption.Position = UDim2.fromOffset(inset, if stacked then H.mobileUI.MenuIcon + 4 else 2)
+        caption.Size = if stacked then UDim2.new(1, -12, 0, tabH - H.mobileUI.MenuIcon - 10) else UDim2.new(1, -inset - 16, 1, -7)
+        caption.TextXAlignment = if not iconAbove then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
         local limit = caption:FindFirstChildOfClass("UITextSizeConstraint")
         if limit then limit.MinTextSize = H.mobileUI.TextMin; limit.MaxTextSize = H.mobileUI.TextMax end
         -- [긴 탭명] 좁은 세로 레일에서도 글자를 겹치거나 잘라내지 않는다.
@@ -13730,7 +13737,13 @@ function openYardHall()
 			button.Position = UDim2.fromOffset(1, (i - 1) * navStep + 1)
 			if selected then selectedNavIndex = i end
 			button.TextSize = 16
-			H.styleInnerTab(button, entry[1], entry[3], selected, "YardTabIcon")
+			local icon
+			if H.hasIconArt(entry[3]) then
+				icon = modelIcon(button, "FacilityArt", entry[3], nil, 22, entry[1])
+				icon.Name = "YardTabIcon"
+			end
+			local limit = H.styleInnerTab(button, entry[1], nil, selected, icon)
+			limit.MinTextSize = 14
 		end
 		task.defer(function()
 			if not nav.Parent then return end
@@ -21036,7 +21049,7 @@ local function renderCodexOverview()
 				for _, node in ipairs(tech.rows) do
 					add(function()
 						local status = ({
-							adopted = "실용화", city = "도시 규모 부족", dossier = "검증 자료 대기", facility = if node.facility == "warehouse" then "기존 창고 부족" elseif node.industrial then "기존 공방 부족" else "기존 농장 부족",
+							adopted = "실용화", city = "도시 규모 부족", dossier = "검증 자료 대기", facility = if node.operatingRetention then "기존 관청 부족" elseif node.facility == "warehouse" then "기존 창고 부족" elseif node.industrial then "기존 공방 부족" else "기존 농장 부족",
 							prerequisite = "선행 발명 필요", research = "학문 연구 진행",
 							resource = "지역 자원 부족", capital = "건설 자본 부족", ready = "도입 가능",
 						})[node.status] or "준비 중"
@@ -21059,14 +21072,17 @@ local function renderCodexOverview()
 							end
 							local effect = if node.stockLossReduction then
 								string.format("창고 가동 중: 비축 곡물·쌀 보관 손실 %d%% 감소", math.floor(node.stockLossReduction * 100 + 0.5))
+								elseif node.operatingRetention then
+								string.format("관청 운영 중: 일일 운영비의 %d%%를 국고에 남김", math.floor(node.operatingRetention * 100 + 0.5))
 								else string.format("%s 가공 처리량 상한 +%d%% · 실제 잉여 원료만 사용", study.product, math.floor(node.capacityBonus * 100 + 0.5))
+							if node.auditSaved ~= nil then effect ..= string.format("\n최근 도시 일일 절감 %.2f코인", node.auditSaved) end
 							detail ..= "\n" .. table.concat(reports, " + ") .. "\n" .. effect
 							if study.status == "ready" then
 								table.insert(buttons, { text = "도시에 전달", color = COLORS.gold,
 									onClick = function() call("FileIndustryStudy", { techId = node.id }) end })
 							elseif study.status == "pending" then detail ..= " · 접수 대기"
 							elseif study.status == "offline" then detail ..= " · 공용 도시 기록 연결 대기" end
-							return mkRow(content, node.name, detail, buttons, 108)
+							return mkRow(content, node.name, detail, buttons, if node.operatingRetention then 132 else 108)
 						end
 						return mkRow(content, node.name, detail, {}, 60)
 					end)
@@ -26499,7 +26515,14 @@ function H.renderTabs()
 				local selected = id == currentTab
 				b:SetAttribute("SelectedTab", selected)
 				H.styleSectionTabSurface(b, selected, true)
+				local marker = b:FindFirstChild("ActiveTabMarker")
+				if marker then marker.Visible = selected end
 				local icon = b:FindFirstChild("TabIcon")
+				local rim = icon and icon:FindFirstChild("TabIconRim")
+				if rim then
+					rim.Color = if selected then UI_BRASS_DARK else UI_BRASS
+					rim.Transparency = 1
+				end
 				local iconScale = icon and icon:FindFirstChild("TabIconScale")
 				if selected and iconScale and not motionSettings.ReducedMotionEnabled then
 					motionService:Create(iconScale, TweenInfo.new(0.2, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, 0, true), {
@@ -26527,9 +26550,9 @@ function H.renderTabs()
 		H.styleSectionTabSurface(b, selected, true)
 		local ti = H.TAB_ICON[id]
 		if ti then
-			-- 도크와 달리 시설 탭은 조선소와 같은 22px 아이콘을 쓴다.
+			-- 공통 시설 탭은 기존 모바일 아이콘 규격을 그대로 사용한다.
 			local atlas = H.hasIconArt(id)
-			local icon = modelIcon(b, if atlas then "FacilityArt" else ti[1], if atlas then id else ti[2], nil, 22, TAB_NAME[id])
+			local icon = modelIcon(b, if atlas then "FacilityArt" else ti[1], if atlas then id else ti[2], nil, H.mobileUI.MenuIcon, TAB_NAME[id])
 			icon.Name = "TabIcon"
 			icon.ClipsDescendants = true
 			icon.ZIndex = b.ZIndex + 2
@@ -26584,6 +26607,18 @@ function H.renderTabs()
 				b.TextSize = 17
 			end
 		end
+		-- 공통 시설 탭의 접근성 표식은 색상 외에도 선택 위치를 전달한다.
+		local marker = Instance.new("Frame")
+		marker.Name = "ActiveTabMarker"
+		marker.Size = UDim2.fromOffset(7, 7)
+		marker.Position = UDim2.new(1, -12, 0, 5)
+		marker.BorderSizePixel = 0
+		marker.BackgroundColor3 = INK
+		marker.Rotation = 45
+		marker.ZIndex = b.ZIndex + 4
+		marker.Active = false
+		marker.Visible = selected
+		marker.Parent = b
 	end
 	H.lastTabLayoutId = nil -- 새 탭 인스턴스에 선택 위치를 다시 적용한다.
 	H.renderedTabGroup = g.name

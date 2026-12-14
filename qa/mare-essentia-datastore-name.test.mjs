@@ -5709,9 +5709,15 @@ test('청동 원화와 프레임의 최초·재선택 상태를 같은 기준으
   assert.equal((tabs.match(/rim\.Transparency = 1/g)||[]).length,2);
   assert.doesNotMatch(tabs,/round\.Parent = icon/);
   assert.doesNotMatch(source,/kind == "Glyph"|GlyphShape|GlyphOutline/);
-  assert.match(tabs,/underline\.Visible = selected/);
-  assert.match(tabs,/marker\.Visible = selected/);
-  assert.equal((tabs.match(/grain\.ImageTransparency = if selected then 0\.55 else 0\.58/g)||[]).length,2);
+  assert.equal((tabs.match(/H\.styleSectionTabSurface\(b, selected, true\)/g)||[]).length,2);
+  assert.equal((tabs.match(/marker\.Visible = selected/g)||[]).length,2);
+  const surface=buttons.slice(buttons.indexOf('function H.styleSectionTabSurface('),buttons.indexOf('function H.styleInnerTab('));
+  assert.match(surface,/rule\.Visible = selected/);
+  assert.match(surface,/rule\.Position = UDim2\.new\(0, 8, 1, -5\)/);
+  assert.match(surface,/AssetIds\[if selected then "CardArt\/ui_button_gold" else "CardArt\/ui_button_paper"\]/);
+  assert.match(surface,/local id = art or tile/);
+  assert.match(surface,/grain\.ScaleType = if art then \(if selected then Enum\.ScaleType\.Slice else Enum\.ScaleType\.Stretch\) else Enum\.ScaleType\.Tile/);
+  assert.match(surface,/grain\.ImageTransparency = if art then 0 else 0\.55/);
   assert.match(buttons,/if grain and parent ~= H\.tabStrip then/);
   assert.match(buttons,/bookMaterial\(b, if parent == H\.tabStrip or back then "leather" else "parchment", 148\)/);
   assert.match(buttons,/bevel\.Visible = not buttonArt/);
