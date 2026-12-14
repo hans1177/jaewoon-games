@@ -171,6 +171,60 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
   'remaining':'Manual enclosure and deformation fitting against the exact game body; native import and wear verification.'
  },indent=2)+'\n',encoding='utf-8')
 
+# Independent Blender processes: bpy is never shared between worker threads.
+def parallel_blender(arguments,requested=4):
+ import os,subprocess
+ from concurrent.futures import ThreadPoolExecutor
+ from collections import deque
+ if not arguments:return
+ cpu=os.cpu_count() or 1
+ def free_memory():
+  try:
+   if os.name=='nt':
+    import ctypes
+    class Memory(ctypes.Structure):
+     _fields_=[('length',ctypes.c_ulong),('load',ctypes.c_ulong)]+[(n,ctypes.c_ulonglong) for n in ('total','available','page_total','page_available','virtual_total','virtual_available','extended')]
+    info=Memory();info.length=ctypes.sizeof(info)
+    if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(info)):return info.available
+   else:return os.sysconf('SC_AVPHYS_PAGES')*os.sysconf('SC_PAGE_SIZE')
+  except (OSError,ValueError,AttributeError):pass
+  return 0
+ reserve=2*1024**3; per_worker=1536*1024**2
+ limit=max(1,min(4,requested,cpu,len(arguments)))
+ pending=deque(arguments);failed=[]
+ with ThreadPoolExecutor(max_workers=limit) as pool:
+  while pending:
+   memory=free_memory()
+   workers=max(1,min(limit,(max(0,memory-reserve)//per_worker) if memory else 1))
+   batch=[pending.popleft() for _ in range(min(workers,len(pending)))]
+   print('MARE_WARDROBE_PARALLEL='+str(len(batch)),flush=True)
+   threads=max(1,cpu//len(batch))
+   def launch(args):
+    result=subprocess.run([bpy.app.binary_path,'--background','--factory-startup','--disable-autoexec','--threads',str(threads),'--python-exit-code','1','--python',str(D/'fit.py'),'--',*args],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding='utf-8',errors='replace')
+    return args,result.returncode
+   for args,code in pool.map(launch,batch):
+    if code:failed.append((args[0],code))
+ if failed:raise RuntimeError('WARDROBE_WORKER_FAILED count='+str(len(failed))+' exit='+str(failed[0][1]))
+
+def scene_measurement(file):
+ bpy.ops.wm.read_factory_settings(use_empty=True)
+ if file.suffix.lower()=='.fbx':bpy.ops.import_scene.fbx(filepath=str(file),use_anim=False)
+ else:bpy.ops.import_scene.gltf(filepath=str(file))
+ bpy.context.view_layer.update()
+ meshes=[]; bones=[]
+ for obj in bpy.context.scene.objects:
+  if obj.type=='MESH' and len(obj.data.vertices):
+   pts=[obj.matrix_world@v.co for v in obj.data.vertices]
+   meshes.append({'name':obj.name,'vertices':len(pts),'faces':len(obj.data.polygons),
+     'uvLayers':len(obj.data.uv_layers),'min':[min(v[i] for v in pts) for i in range(3)],
+     'max':[max(v[i] for v in pts) for i in range(3)]})
+  elif obj.type=='ARMATURE':
+   for bone in obj.data.bones:
+    bones.append({'name':bone.name,'head':list(obj.matrix_world@bone.head_local),
+      'tail':list(obj.matrix_world@bone.tail_local)})
+ if not meshes:raise ValueError('No mesh in '+file.name)
+ return {'name':file.name,'sha256':file_hash(file),'meshes':meshes,'bones':bones}
+
 # Private rest-frame measurement for the existing fitting workflow.
 # Official references and their measurements never enter the public checkout.
 def measure_reference(argv):
@@ -203,29 +257,16 @@ def measure_reference(argv):
   if hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\x00'+raw).hexdigest()!=row['blob']:raise ValueError('Resident garment source mismatch')
   sources.append(src)
  if len(sources)!=19 or len(set(sources))!=19:raise ValueError('Expected exact existing 19 sources')
- def scene(file):
-  bpy.ops.wm.read_factory_settings(use_empty=True)
-  if file.suffix.lower()=='.fbx':bpy.ops.import_scene.fbx(filepath=str(file),use_anim=False)
-  else:bpy.ops.import_scene.gltf(filepath=str(file))
-  bpy.context.view_layer.update()
-  meshes=[]; bones=[]
-  for obj in bpy.context.scene.objects:
-   if obj.type=='MESH' and len(obj.data.vertices):
-    pts=[obj.matrix_world@v.co for v in obj.data.vertices]
-    meshes.append({'name':obj.name,'vertices':len(pts),'faces':len(obj.data.polygons),
-      'uvLayers':len(obj.data.uv_layers),'min':[min(v[i] for v in pts) for i in range(3)],
-      'max':[max(v[i] for v in pts) for i in range(3)]})
-   elif obj.type=='ARMATURE':
-    for bone in obj.data.bones:
-     bones.append({'name':bone.name,'head':list(obj.matrix_world@bone.head_local),
-       'tail':list(obj.matrix_world@bone.tail_local)})
-  if not meshes:raise ValueError('No mesh in '+file.name)
-  return {'name':file.name,'sha256':file_hash(file),'meshes':meshes,'bones':bones}
- body=scene(args.body_reference.resolve());template=scene(args.cage_template.resolve())
+ body=scene_measurement(args.body_reference.resolve());template=scene_measurement(args.cage_template.resolve())
  if len([m for m in template['meshes'] if m['name'].lower().endswith('_innercage') and m['uvLayers']])!=1:
   raise ValueError('Expected exact inner cage with UVs')
- garments=[scene(src) for src in sources]
  out.mkdir(parents=True,exist_ok=True)
+ import tempfile
+ with tempfile.TemporaryDirectory(prefix='measure-',dir=out) as work:
+  files=[Path(work)/(src.stem+'.json') for src in sources]
+  parallel_blender([['--measure-one',str(src),'--source-sha256',file_hash(src),'--private-output',str(dest)] for src,dest in zip(sources,files)])
+  garments=[json.loads(dest.read_text(encoding='utf-8')) for dest in files]
+  if any(row['sha256']!=file_hash(src) for row,src in zip(garments,sources)):raise ValueError('Measurement source identity mismatch')
  target=out/'rest-measurements.json'
  with target.open('x',encoding='utf-8') as stream:
   json.dump({'stage':'REST_MEASUREMENTS_ONLY','body':body,'template':template,'garments':garments,
@@ -239,6 +280,18 @@ def main():
  if '--' not in sys.argv:
   for src in sorted((D/'national').glob('*.glb')):run(src)
   return
+ if '--measure-one' in sys.argv[sys.argv.index('--')+1:]:
+  parser=argparse.ArgumentParser()
+  parser.add_argument('--measure-one',type=Path,required=True)
+  parser.add_argument('--source-sha256',required=True)
+  parser.add_argument('--private-output',type=Path,required=True)
+  a=parser.parse_args(sys.argv[sys.argv.index('--')+1:])
+  src=a.measure_one.resolve();out=a.private_output.resolve()
+  root=next((p for p in D.parents if (p/'.git').exists()),None)
+  if root is None or root in out.parents or out==root or src.parent!=(D/'skinned').resolve() or src.suffix.lower()!='.glb' or file_hash(src)!=a.source_sha256:
+   raise ValueError('Invalid private measurement input')
+  with out.open('x',encoding='utf-8') as stream:json.dump(scene_measurement(src),stream,allow_nan=False)
+  return
  if '--measure-reference' in sys.argv[sys.argv.index('--')+1:]:
   measure_reference(sys.argv[sys.argv.index('--')+1:]);return
  parser=argparse.ArgumentParser()
@@ -247,6 +300,7 @@ def main():
  parser.add_argument('--cage-source',type=Path,nargs='+',required=True)
  parser.add_argument('--alignment',type=Path,required=True,help='4x4 template-to-source rest transform JSON; same frame for all selected sources')
  parser.add_argument('--max-offset',type=float,required=True,help='Maximum outward fitting distance in source units')
+ parser.add_argument('--workers',type=int,choices=range(1,5),default=4)
  parser.add_argument('--private-output',type=Path,required=True)
  args=parser.parse_args(sys.argv[sys.argv.index('--')+1:])
  template=args.cage_template.resolve()
@@ -262,8 +316,14 @@ def main():
   raise ValueError('Expected a finite 4x4 rest transform')
  if not math.isfinite(args.max_offset) or args.max_offset<=0:raise ValueError('Positive fitting distance required')
  output.mkdir(parents=True,exist_ok=True)
- for src in args.cage_source:
-  if src.suffix.lower()!='.glb':raise ValueError('Expected existing GLB source')
-  cage_candidate(src.resolve(),template,alignment,output,args.max_offset,args.template_sha256.lower())
+ sources=[src.resolve() for src in args.cage_source]
+ names=[src.stem.removesuffix('-fit-v1').removesuffix('-source') for src in sources]
+ if len(set(names))!=len(names):raise ValueError('Duplicate garment output')
+ for src in sources:
+  if src.suffix.lower()!='.glb' or not src.is_file():raise ValueError('Expected existing GLB source')
+ if args.workers>1 and len(sources)>1:
+  parallel_blender([['--cage-template',str(template),'--template-sha256',args.template_sha256,'--cage-source',str(src),'--alignment',str(args.alignment.resolve()),'--max-offset',str(args.max_offset),'--private-output',str(output),'--workers','1'] for src in sources],args.workers)
+ else:
+  for src in sources:cage_candidate(src,template,alignment,output,args.max_offset,args.template_sha256.lower())
 
 if __name__=='__main__':main()
