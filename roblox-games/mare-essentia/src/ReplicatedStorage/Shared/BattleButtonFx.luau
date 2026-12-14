@@ -90,7 +90,8 @@ function Fx.state(button, state, caption, ratio, top)
 	end
 	local iconOnly = button:GetAttribute("CombatIconOnly") == true
 	badge.Visible = not iconOnly
-	local fieldMedal = iconOnly or button.Name == "FieldAttack" or button.Name == "FieldDodge" or button.Name == "FieldWeapon"
+	local fieldAction = button.Name == "FieldAttack" or button.Name == "FieldDodge" or button.Name == "FieldWeapon"
+	local fieldMedal = iconOnly or fieldAction
 	local ready = state == "ready"
 	local charge = state == "charging"
 	local active = state == "active"
@@ -115,7 +116,7 @@ function Fx.state(button, state, caption, ratio, top)
 			local outer = button:FindFirstChildOfClass("UIStroke")
 			if outer then
 				outer.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-				outer.Color, outer.Thickness = Color3.fromRGB(87, 55, 41), 1
+				if fieldAction then outer.Enabled = false else outer.Color, outer.Thickness = Color3.fromRGB(87, 55, 41), 1 end
 			end
 			inset = Instance.new("Frame")
 			inset.Name, inset.AnchorPoint = "FieldForgedRim", Vector2.new(0.5, 0.5)
@@ -135,16 +136,18 @@ function Fx.state(button, state, caption, ratio, top)
 		if pin.BackgroundColor3 ~= tint then pin.BackgroundColor3 = tint end
 		target = inset
 	end
-	local outline = target:FindFirstChild("CombatStateOutline")
-	if not outline then
-		outline = Instance.new("UIStroke")
-		outline.Name = "CombatStateOutline"
-		outline.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		outline.Thickness = if fieldMedal then 1.25 else 2.5
-		outline.Parent = target
+	if not fieldAction then
+		local outline = target:FindFirstChild("CombatStateOutline")
+		if not outline then
+			outline = Instance.new("UIStroke")
+			outline.Name = "CombatStateOutline"
+			outline.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			outline.Thickness = if fieldMedal then 1.25 else 2.5
+			outline.Parent = target
+		end
+		if outline.Color ~= rimColor then outline.Color = rimColor end
+		if outline.Transparency ~= outlineAlpha then outline.Transparency = outlineAlpha end
 	end
-	if outline.Color ~= rimColor then outline.Color = rimColor end
-	if outline.Transparency ~= outlineAlpha then outline.Transparency = outlineAlpha end
 	if badge.TextColor3 ~= tint then badge.TextColor3 = tint end
 	if badge.BackgroundColor3 ~= bg then badge.BackgroundColor3 = bg end
 	if badge.Text ~= caption then badge.Text = caption end
@@ -228,7 +231,7 @@ function Fx.ultimate(button, dial, imageId)
 	local outer = button:FindFirstChildOfClass("UIStroke")
 	if outer then
 		outer.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		outer.Color, outer.Thickness = Color3.fromRGB(43, 27, 29), 1.5
+		if button.Name == "FieldUltimate" then outer.Enabled = false else outer.Color, outer.Thickness = Color3.fromRGB(43, 27, 29), 1.5 end
 	end
 	local previous = button:FindFirstChildOfClass("UIGradient")
 	if previous then previous:Destroy() end
@@ -281,6 +284,8 @@ function Fx.ultimate(button, dial, imageId)
 	-- 공식 등록 전 또는 로딩 실패 시에도 배경 안에 그린 인장을 표시한다.
 	-- 투명 윤곽을 가진 자체 원화가 올라오면 그 아래 인장을 덮는다.
 	if imageId then
+		-- Keep the art, charge ticks and state plate; drop the duplicate outer stroke.
+		if button.Name == "FieldUltimate" then trim.OuterBrightEdge.Enabled = false end
 		local art = Instance.new("ImageLabel")
 		art.Name, art.AnchorPoint = "FieldUltimateArtwork", Vector2.new(0.5, 0.5)
 		art.Position, art.Size = UDim2.fromScale(0.5, 0.488), UDim2.fromScale(0.91, 0.91)

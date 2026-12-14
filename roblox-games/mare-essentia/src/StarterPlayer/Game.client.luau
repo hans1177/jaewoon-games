@@ -2041,7 +2041,7 @@ H.bookTheme = CommonUI.CreateTheme({
 	Accent = COLORS.gold, Positive = COLORS.green, Danger = COLORS.red,
 })
 local main, mainInner = CommonUI.CreatePanel({
-	name = "Main", size = UDim2.fromScale(0.96, 0.94), theme = H.bookTheme,
+	name = "Main", size = UDim2.fromScale(1, 1), theme = H.bookTheme,
 	-- 승인된 512×512 책 표지: 공용 패널의 기존 9분할 기능을 사용한다.
 	surfaceTexture = if AssetIds["CardArt/ui_frame_book"] then "rbxassetid://" .. tostring(AssetIds["CardArt/ui_frame_book"]) else nil,
 	sliceCenter = if AssetIds["CardArt/ui_frame_book"] then Rect.new(64, 64, 448, 448) else nil,
@@ -2054,11 +2054,6 @@ main.Parent = gui
 -- 시설 페이지는 읽을 수 있는 본문 면을 바로 노출한다.
 mainInner.BackgroundColor3 = COLORS.coverRaised
 mainInner.BackgroundTransparency = if AssetIds["CardArt/ui_frame_book"] then 0.45 else 0.08
-do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 변수
-	local sizeLimit = Instance.new("UISizeConstraint")
-	sizeLimit.MaxSize = Vector2.new(1120, 740)
-	sizeLimit.Parent = main
-end
 
 -- 항해 기록의 표제지: 시설 이름, 현재 항구와 선박 정보를 분리한다.
 H.pageMasthead = Instance.new("Frame")
@@ -2125,54 +2120,6 @@ do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 
 	mastheadSize.MaxTextSize = 23
 	mastheadSize.Parent = headerLabel
 end
-do
-	H.pageHelpButton = mkButton(H.pageMasthead, "?", COLORS.paper, UDim2.fromOffset(44, 44), function()
-		if H.pageHelpPanel and H.pageHelpButton.Visible then
-			H.pageHelpPanel.Visible = not H.pageHelpPanel.Visible
-		end
-	end, true)
-	H.pageHelpButton.Name = "TabHelpButton"
-	H.pageHelpButton:SetAttribute("AccessiblePurpose", "현재 탭 도움말")
-	H.pageHelpButton.Visible = false
-	H.pageHelpPanel = Instance.new("Frame")
-	H.pageHelpPanel.Name = "TabHelpPopup"
-	H.pageHelpPanel.BackgroundColor3 = COLORS.paper
-	H.pageHelpPanel.BorderSizePixel = 0
-	H.pageHelpPanel.ZIndex = 70
-	H.pageHelpPanel.Active = true
-	H.pageHelpPanel.Visible = false
-	H.pageHelpPanel.Parent = mainInner
-	corner(H.pageHelpPanel, 8)
-	local border = Instance.new("UIStroke")
-	border.Color = UI_BRASS_DARK
-	border.Thickness = 1.5
-	border.Parent = H.pageHelpPanel
-	H.pageHelpTitle = mkLabel(H.pageHelpPanel, "", 16, INK, true)
-	H.pageHelpTitle.AutomaticSize = Enum.AutomaticSize.None
-	H.pageHelpTitle.Size = UDim2.new(1, -60, 0, 25)
-	H.pageHelpTitle.Position = UDim2.fromOffset(10, 8)
-	H.pageHelpTitle.TextTruncate = Enum.TextTruncate.AtEnd
-	H.pageHelpTitle.ZIndex = 71
-	H.pageHelpText = mkLabel(H.pageHelpPanel, "", 15, INK_SOFT, false)
-	H.pageHelpText.AutomaticSize = Enum.AutomaticSize.None
-	H.pageHelpText.Position = UDim2.fromOffset(10, 39)
-	H.pageHelpText.Size = UDim2.new(1, -20, 1, -45)
-	H.pageHelpText.TextWrapped = true
-	H.pageHelpText.TextYAlignment = Enum.TextYAlignment.Top
-	H.pageHelpText.ZIndex = 71
-	local dismiss = mkButton(H.pageHelpPanel, "×", COLORS.paper, UDim2.fromOffset(44, 44), function()
-		H.pageHelpPanel.Visible = false
-	end, true)
-	dismiss.Name = "TabHelpClose"
-	dismiss.Position = UDim2.new(1, -46, 0, 0)
-	dismiss.ZIndex = 72
-	for _, child in dismiss:GetChildren() do
-		if child:IsA("GuiObject") then child.ZIndex = 73 end
-	end
-	main:GetPropertyChangedSignal("Visible"):Connect(function()
-		if not main.Visible then H.pageHelpPanel.Visible = false end
-	end)
-end
 headerLabel.Text = "불러오는 중..."
 headerLabel.Parent = mainInner
 
@@ -2219,28 +2166,6 @@ do
 	st.Thickness = 2
 	st.Parent = portraitImage
 end
--- [선장실] 초상화가 완성되기 전에는 파란 물음표를 표시한다.
-local captainPlaceholder = Instance.new("TextLabel")
-captainPlaceholder.Name = "CaptainPortraitPending"
-captainPlaceholder.Position = UDim2.fromOffset(11, 7)
-captainPlaceholder.Size = UDim2.fromOffset(52, 52)
-captainPlaceholder.BackgroundTransparency = 1 -- [선장 미완성] 배경 없이 기호만 표시
-captainPlaceholder.BorderSizePixel = 0
-captainPlaceholder.Text = "?"
-captainPlaceholder.Font = Enum.Font.GothamBlack
-captainPlaceholder.TextSize = 38
-captainPlaceholder.TextColor3 = Color3.fromRGB(234, 246, 255)
-captainPlaceholder.Visible = false
-captainPlaceholder.Parent = mainInner
-corner(captainPlaceholder, 8)
-do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 변수
-	local pendingStroke = Instance.new("UIStroke")
-	pendingStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	pendingStroke.Color = Color3.fromRGB(214, 170, 82)
-	pendingStroke.Thickness = 2
-	pendingStroke.Parent = captainPlaceholder
-end
-
 local portraitKey = nil
 local PORTRAIT_ROLE = {
 	["교역소"] = "Rogue", ["항만청"] = "Knight", ["조선소"] = "Barbarian",
@@ -2438,7 +2363,6 @@ local function setPortrait(groupName)
 	end
 	portraitKey = identity
 	local pendingCaptainPortrait = groupName == "선장실" and heroId == nil
-	captainPlaceholder.Visible = pendingCaptainPortrait
 	portraitImage.Visible = imageId ~= nil and not pendingCaptainPortrait
 	portraitFrame.Visible = imageId == nil and not pendingCaptainPortrait
 	portraitImage.Image = if imageId then "rbxassetid://" .. tostring(imageId) else ""
@@ -2604,13 +2528,10 @@ function H.layoutBook()
   H.pageMasthead.Size = UDim2.new(1, -8, 0, headerH - 2)
   headerLabel.Position = UDim2.fromOffset(10, 4)
   local titleWidth = math.max(124, width - (if statusInline then 266 + recentW else 64))
-  headerLabel.Size = UDim2.fromOffset(titleWidth - (if H.pageHelpButton.Visible then 48 else 0), 26)
+  headerLabel.Size = UDim2.fromOffset(titleWidth, 26)
   headerLabel.TextSize = 17
-  H.pageHelpButton.Position = UDim2.fromOffset(titleWidth - 36, 1)
-  H.pageHelpPanel.Position = UDim2.fromOffset(8, headerH + 5)
-  H.pageHelpPanel.Size = UDim2.fromOffset(math.clamp(width - 16, 150, 320), 116)
   H.pageDetails.Position = UDim2.fromOffset(10, 25)
-  H.pageDetails.Size = UDim2.fromOffset(titleWidth - (if H.pageHelpButton.Visible then 48 else 0), 20)
+  H.pageDetails.Size = UDim2.fromOffset(titleWidth, 20)
   H.pageDetails.TextSize = 14
   H.menuStatusLabel.Visible = status
   H.menuStatusLabel.AnchorPoint = Vector2.zero
@@ -2623,7 +2544,6 @@ function H.layoutBook()
   -- [기능 아이콘만] 시설 주인 초상은 실제 대화/상세에서 보이고 공통 머리줄에서는 사용하지 않는다.
   portraitImage.Visible = false
   portraitFrame.Visible = false
-  captainPlaceholder.Visible = false
 
   local list = H.tabStrip:FindFirstChildOfClass("UIListLayout")
   if list then
@@ -3416,6 +3336,7 @@ do
 		end
 		if not view then return end
 		local layer = overlayGui("JournalWindow", 57)
+		layer.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 		open = layer
 		local function close()
 			if open then open:Destroy() open = nil end
@@ -3431,13 +3352,11 @@ do
 		local win = Instance.new("Frame")
 		win.AnchorPoint = Vector2.new(0.5, 0.5)
 		win.Position = UDim2.fromScale(0.5, 0.5)
-		win.Size = UDim2.fromScale(0.86, 0.88)
+		win.Size = UDim2.fromScale(1, 1)
 		win.BackgroundColor3 = COLORS.paper
 		win.BorderSizePixel = 0
+		win.Active = true
 		corner(win, 12)
-		local lim = Instance.new("UISizeConstraint")
-		lim.MaxSize = Vector2.new(760, 640)
-		lim.Parent = win
 		win.Parent = layer
 		local ws = Instance.new("UIStroke")
 		ws.Color = COLORS.brown
@@ -5720,9 +5639,9 @@ do
 		local dockH = CH * 2 + GAP
 		dockGrid.CellPadding = UDim2.fromOffset(GAP, GAP)
 		dockGrid.CellSize = UDim2.fromOffset(CW, CH)
-		-- 한 화면의 기능에는 입구 하나. 전투·조선·걷기·설정은 두 번째 줄에서만 연다.
+		-- 주 메뉴는 유지하고, 두 번째 줄에서 전경/걷기와 전투의 자리만 교체한다.
 		for i, name in { "Menu_route", "Menu_trade", "JournalButton", "DeckButton", "Menu_codex",
-			"Menu_battle", "ShipyardButton", "ViewToggle", "OptionsButton" } do
+			"ViewToggle", "ShipyardButton", "Menu_battle", "OptionsButton" } do
 			local b = dock:FindFirstChild(name) or hudTop:FindFirstChild(name)
 			if b then
 				if b.Parent ~= dock then b.Parent = dock end
@@ -11132,7 +11051,7 @@ local function openTradeHall()
 			value.Position, value.Size = UDim2.fromOffset(10, 0), UDim2.new(1, -64, 1, 0)
 			value.AutomaticSize, value.TextYAlignment = Enum.AutomaticSize.None, Enum.TextYAlignment.Center
 			value.TextWrapped, value.TextTruncate = false, Enum.TextTruncate.AtEnd
-			local button = mkButton(creditRow, "?", COLORS.gold,
+			local button = mkButton(creditRow, "신용", COLORS.gold,
 				UDim2.fromOffset(48, 48), function()
 					if root:FindFirstChild("TradeCreditPopup") then return end
 					local shade = mkBox(root, UDim2.new(), UDim2.fromScale(1, 1), Color3.fromRGB(19, 24, 33))
@@ -26647,7 +26566,7 @@ do
 	end
 end
 
--- The physical entrance is scoped to the current private port scene; the service callback still uses openTab.
+-- Explicit interior entry, kept separate from the default full-screen facility service.
 function H.enterFacilityRoom(tab, label, visit, openService)
 	if H.facilityRoom then return true end
 	local function canReturn()
@@ -26916,7 +26835,8 @@ syncScene = function()
 			if not (view and view.player.portId == p.portId) then return end
 			if not (newGameMode or inField or sailingNow or H.sceneBusy or H.questScenesPlaying or H.titleMenuOpen) then
 				-- 자동으로 열린 항로 창만 닫는다. 플레이어가 따로 연 탭은 건드리지 않는다.
-				if arrivalTab == "route" and currentTab == arrivalTab and not H.mapPage and not H.visitFacility then
+				if arrivalTab == "route" and currentTab == arrivalTab and not H.mapPage
+					and not H.visitFacility and not H.facilityFullscreenGroup then
 					main.Visible = false; menuToggle.Visible = true
 				end
 				H.showDockWalkHud(p.portId)
@@ -26924,17 +26844,20 @@ syncScene = function()
 			if syncScene then syncScene() end
 		end,
 	}, function(tab, facility, visit)
-		local function openService()
-			local court = view and view.palace
-			if tab == "harbor" and court and facility == court.name then
-				openTab(tab, nil, facility, "court", true, true)
-			elseif TAB_NAME[tab] then
-				-- The dock's map prompt is navigation, not a visitable facility window.
-				openTab(tab, nil, facility, nil, nil, tab ~= "map")
-			end
+		-- A stale prompt must not open a service belonging to a different port.
+		if not (view and view.player and view.player.portId == p.portId)
+			or newGameMode or inField or sailingNow or sceneHold or H.titleMenuOpen then return end
+		if visit and (visit.scene ~= workspace:FindFirstChild("PortScene") or visit.door.Parent ~= visit.scene
+			or visit.scene:GetAttribute("PortSceneActive") ~= true or visit.port ~= p.portId
+			or visit.scene:GetAttribute("CityPortVisualIdentity") ~= visit.port) then return end
+		-- Visit the existing service at full safe-area size without moving the character.
+		local court = view.palace
+		if tab == "harbor" and court and facility == court.name then
+			openTab(tab, nil, facility, "court", true, true)
+		elseif TAB_NAME[tab] then
+			-- The dock's map prompt is navigation, not a visitable facility window.
+			openTab(tab, nil, facility, nil, nil, tab ~= "map")
 		end
-		if visit and H.enterFacilityRoom(tab, facility, visit, openService) then return end
-		openService()
 	end)
 	H.portBuilding = false
 	timing.buildEnd = os.clock()
@@ -27099,6 +27022,7 @@ H.HELP_LINES = {
 openOptions = function(helpOnly)
 	closeOptions()
 	local layer = overlayGui("Options", 60)
+	layer.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	optionsGui = layer
 	local helpOpen, confirmNew = helpOnly == true, false
 	local dim = Instance.new("TextButton")
@@ -27113,9 +27037,10 @@ openOptions = function(helpOnly)
 	local win = Instance.new("Frame")
 	win.AnchorPoint = Vector2.new(0.5, 0.5)
 	win.Position = UDim2.fromScale(0.5, 0.5)
-	win.Size = UDim2.fromScale(0.88, 0.80)
+	win.Size = UDim2.fromScale(1, 1)
 	win.BackgroundColor3 = COLORS.cover
 	win.BorderSizePixel = 0
+	win.Active = true
 	win.Parent = layer
 	corner(win, 16)
 	local wst = Instance.new("UIStroke")
@@ -27123,10 +27048,6 @@ openOptions = function(helpOnly)
 	wst.Color = BRASS
 	wst.Thickness = 2.5
 	wst.Parent = win
-	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(560, 520)
-	limit.MinSize = Vector2.new(0, 0)
-	limit.Parent = win
 	local bar = mkBox(win, UDim2.fromScale(0, 0), UDim2.new(1, 0, 0, 56), Color3.fromRGB(40, 32, 18))
 	corner(bar, 16)
 	local ttl = mkLabel(bar, if helpOnly then "항해 도움말" else "시스템 설정", 20, Color3.fromRGB(246, 208, 130), true)
@@ -28538,21 +28459,10 @@ do
 	end
 end
 
--- The same book/renderers fill the safe screen for a visit. Menus keep their normal dimensions.
+-- 주 메뉴와 방문시설 모두 Roblox CoreUI 안전 영역 전체를 쓴다.
 function H.applyMainScreenFit()
-	local cam = workspace.CurrentCamera
-	local playing = view ~= nil and not newGameMode
-	local visited = playing and main.Visible and H.facilityFullscreenGroup ~= nil
-	local phoneEncyclopedia = playing and currentTab == "codex" and codexField == "book"
-		and game:GetService("UserInputService").TouchEnabled and cam ~= nil
-		and math.min(cam.ViewportSize.X, cam.ViewportSize.Y) <= 600
-	local full = visited or phoneEncyclopedia
-	local target = if full then UDim2.fromScale(1, 1) else UDim2.fromScale(0.96, 0.94)
-	local limit = main:FindFirstChildOfClass("UISizeConstraint")
-	if limit then
-		local max = if full then Vector2.new(10000, 10000) else Vector2.new(1120, 740)
-		if limit.MaxSize ~= max then limit.MaxSize = max end
-	end
+	local visited = view ~= nil and not newGameMode and main.Visible and H.facilityFullscreenGroup ~= nil
+	local target = UDim2.fromScale(1, 1)
 	if main.Size ~= target then main.Size = target end
 	if main:GetAttribute("VisitFacilityFullscreen") ~= visited then
 		main:SetAttribute("VisitFacilityFullscreen", visited)
@@ -28628,18 +28538,6 @@ function render()
 	headerLabel.Text = if #grp.tabs <= 1 and currentTab ~= "yard" and placeName ~= tabName
 		then placeName .. " · " .. tabName else placeName
 	local detailFacility = H.visitFacility or facilityGroup.name
-	-- 설명은 선택을 돕는 한 줄만. 항구·시설명은 방문 중일 때만 우선 표시.
-	local explain = H.MENU_FOCUS[currentTab]
-	local help = if currentTab == "market" then "상품 목록, 내 판매 내역, 시세와 우편을 확인해요."
-		elseif currentTab == "gwent" then "여기서는 카드 대결을 시작해요. 덱 편성은 내 카드에서 해요."
-		elseif currentTab == "diplomacy" then "국가별 관계와 현재 외교 상태를 확인해요."
-		elseif currentTab == "quest" then "이야기 진행은 내 저널에서 확인해요. 주점에서는 현지 활동을 열어요."
-		elseif explain then explain[2] else nil
-	if H.pageHelpTab ~= currentTab then H.pageHelpPanel.Visible = false; H.pageHelpTab = currentTab end
-	H.pageHelpButton.Visible = help ~= nil
-	H.pageHelpTitle.Text = tabName
-	H.pageHelpText.Text = help or ""
-	if not help then H.pageHelpPanel.Visible = false end
 	H.pageDetails.Text = p.portName .. (if detailFacility == placeName then "" else " · " .. detailFacility)
 	H.pageDetails.Visible = H.facilityFullscreenGroup ~= nil
 	H.layoutBook()
