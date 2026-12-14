@@ -1481,7 +1481,7 @@ function NavalBattle.play(opts)
 				local side = if width < 520 or width <= height then 10 else math.floor(width * 0.28)
 				return side, side, 68
 			end,
-		})
+		}, { Instance = Instance, Enum = Enum, UDim2 = UDim2, Vector2 = Vector2, Color3 = Color3 })
 	end
 
 	local function bar(side, name)
