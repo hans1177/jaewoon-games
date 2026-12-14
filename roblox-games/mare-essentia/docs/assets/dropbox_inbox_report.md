@@ -1,12 +1,12 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-14 11:53 UTC
+갱신: 2026-12-14 12:11 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
-| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 7 |
+| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 12 |
 | Animals | MODEL_PROOF_HASH_OR_SIZE | 1 |
 | Animals | MODEL_PROOF_INVALID | 1 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
@@ -26,6 +26,11 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-14T12:11Z | `/Vibe2Transfer/inbox/Animals/guinea_pig.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T12:11Z | `/Vibe2Transfer/inbox/Animals/guinea_fowl.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T12:11Z | `/Vibe2Transfer/inbox/Animals/zoo_peacock.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T12:11Z | `/Vibe2Transfer/inbox/Animals/quail.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T12:11Z | `/Vibe2Transfer/inbox/Animals/pheasant.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T11:53Z | `/Vibe2Transfer/inbox/Animals/goose.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T11:53Z | `/Vibe2Transfer/inbox/Animals/water_buffalo.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T11:53Z | `/Vibe2Transfer/inbox/Animals/yak.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
@@ -101,8 +106,3 @@
 | 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_bison.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_iguana.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_jaguar.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_toucan.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_macaw.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_anaconda.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T15:25Z | `/Vibe2Transfer/inbox/CardArt/am_piranha.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T15:24Z | `/Vibe2Transfer/inbox/CardArt/am_cod_grand.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
