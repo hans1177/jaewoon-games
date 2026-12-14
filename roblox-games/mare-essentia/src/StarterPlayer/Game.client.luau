@@ -4265,6 +4265,66 @@ function H.scholarReportReceipt(report,arcId)
 	task.delay(if arcId then 7 else 1.35,function() if gui.Parent then gui:Destroy() end end)
 end
 
+-- Read the exact accepted activity's current journal row; do not invent a tracked quest.
+function H.makeCombatObjective(questId, allowAvailable, war)
+	if type(questId) ~= "string" or not view then return nil end
+	local quests = require(Shared:WaitForChild("Quests"))
+	local def = quests.ById[questId]
+	if not def then return nil end
+	local status, live = quests.CardAcquisition.questStatus(view, questId, def)
+	if status ~= "active" and not (allowAvailable and status == "available") then return nil end
+	-- 컷신이나 전투가 남아 있는 동안 정본 저널을 열지 않는다. 탭한 경우에만 안전하게 복귀한다.
+	local requested = false
+	return {
+		id = questId,
+		text = (war and war.currentTarget) or (live and live.name) or def.name,
+		progress = if war then war.completed else (live and live.progress),
+		amount = if war then war.total else (live and live.amount or def.amount),
+		iconId = AssetIds["Menu/quest"],
+		requestJournal = function()
+			if not inField then return false end
+			requested = true
+			return true
+		end,
+		finish = function()
+			if not requested then return false end
+			local portId = view and view.player and view.player.portId
+			task.defer(function()
+				local deadline = os.clock() + 60
+				while player.Parent and not inField and view and view.player.portId == portId do
+					if not (sceneHold or H.sceneBusy or H.questScenesPlaying or H.questResultQueueRunning or H.worldEventQueueRunning) then
+						H.openStoryJournal(questId)
+						return
+					end
+					if os.clock() >= deadline then return end
+					task.wait(0.2)
+				end
+			end)
+			return true
+		end,
+	}
+end
+
+function H.navalCombatObjective(action, payload)
+	local id
+	if action == "Hunt" and type(payload) == "table" then
+		id = payload.questId or payload.cardAcquisitionId -- both IDs checked by successful Hunt
+	elseif action == "WarStart" or action == "WarNext" then
+		local war = view and view.war
+		if not war then return nil end
+		local questOnly
+		for _, op in view.wars or {} do
+			if op.id == war.id then questOnly = op.questOnly; break end
+		end
+		id = (type(payload) == "table" and payload.questId) or questOnly or H.campaignBattleReturn
+		if type(id) ~= "string" then return nil end
+		local def = require(Shared:WaitForChild("Quests")).ById[id]
+		if not def or def.kind ~= "war_clear" or (def.warId ~= war.id and id ~= questOnly) then return nil end
+		return H.makeCombatObjective(id, false, war)
+	end
+	return H.makeCombatObjective(id, false)
+end
+
 function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLink,legendId,legendMotion,scholarId,studyMotion,journalFocus)
 	if not (view and view.cardbook) or newGameMode or H.titleMenuOpen or H.openingPending or sceneHold or inField
 		or (view.captain and view.captain.step ~= "done") then return end
@@ -6017,6 +6077,7 @@ local function call(action, payload, harborFieldSite)
         NavalBattle = loaded
 		if H.facilityRoom then H.facilityRoom.leave("transition") end
 		local lb = view.lastBattle
+		local objective = H.navalCombatObjective(action, payload)
 		local resolved = false
 		inField = true
 		main.Visible = false
@@ -6024,6 +6085,7 @@ local function call(action, payload, harborFieldSite)
 		Sfx.music("music_battle")
 		-- 포격·착탄·파도·선체 충격음은 실제 해전 3D 장면에 맞춰 재생한다.
 		NavalBattle.play({
+			questObjective = objective,
 			shipId = view.ship and view.ship.id,
 			shipRefit = view.ship,
 			shipName = view.ship and view.ship.name,
@@ -6131,6 +6193,7 @@ local function call(action, payload, harborFieldSite)
 				render()
 				-- 다음 차수는 동일 작전의 승리 후에만 자동 시작한다. 손상된 선체로 작전을 잃지 않게 한다.
 				local nextWar = view and view.war
+				local journalRequested = objective and objective.finish()
 				if action=="ChallengeBoss" and H.seaLegendResume==lb.bossId then
 					local legendId=H.seaLegendResume
 					H.seaLegendResume=nil
@@ -6139,12 +6202,12 @@ local function call(action, payload, harborFieldSite)
 				if H.campaignBattleReturn and (not nextWar or not nextWar.next or view.ship.hull<view.ship.maxHull*0.25 or finalWinner~="a") then
 					local chapter=H.campaignBattleReturn
 					H.campaignBattleReturn=nil
-					task.defer(H.openStoryLink,"quest",chapter)
+					if not journalRequested then task.defer(H.openStoryLink,"quest",chapter) end
 				end
-				if action == "Hunt" and payload and payload.cardAcquisitionId then
+				if not journalRequested and action == "Hunt" and payload and payload.cardAcquisitionId then
 					task.defer(H.openCardAcquisition, payload.cardAcquisitionRegion, payload.cardAcquisitionNode, nil, payload.cardAcquisitionId)
 				end
-				if (action == "WarStart" or action == "WarNext") and finalWinner == "a" and nextWar and nextWar.next then
+				if not journalRequested and (action == "WarStart" or action == "WarNext") and finalWinner == "a" and nextWar and nextWar.next then
 					local warId, wave, returnTab = nextWar.id, nextWar.wave, currentTab
 					task.delay(1.6, function()
 						-- 기존 보상 장부를 확인한 뒤에만 다음 차수로 진입한다.
@@ -14000,7 +14063,11 @@ function H.startField(s, acquisition, storyReturn, court)
 	end
 	workspace:SetAttribute("FieldEntryStage", "BUILDING")
 	H.setFieldHudIsolation(true)
+	local objectiveId = (exactQuest and exactQuest.id) or (exactClue and exactClue.id)
+		or (acquisition and acquisition.id) or (court and court.id)
+	local objective = H.makeCombatObjective(objectiveId, true)
 	local startOk, startResult = pcall(FieldScene.start, {
+		questObjective = objective,
 		battleLevel = battleLevel,
 		battleStats = view and view.battleStats,
 		weaponPractice = view and view.weaponPractice, -- 영구 저장된 무기별 숙련 복원
@@ -14061,8 +14128,10 @@ function H.startField(s, acquisition, storyReturn, court)
 					else call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId then nil else s.name)
 				if court then
 					openTab("harbor", nil, nil, "court", true)
+					if objective then objective.finish() end
 					return
 				end
+				if objective and objective.finish() then return end
 				if returnToStory then
 					task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id)
 					return
@@ -14110,7 +14179,9 @@ function H.startField(s, acquisition, storyReturn, court)
 				elseif s.minLevel >= 3 then message ..= " · 미완료 두목은 만피로 재시작" end
 				messageOk = false
 				render()
-				if returnToStory then task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id) end
+				if not (objective and objective.finish()) and returnToStory then
+					task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id)
+				end
 			end
 		end,
 	})
