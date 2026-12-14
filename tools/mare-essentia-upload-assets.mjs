@@ -3558,6 +3558,23 @@ if (refinedPlan && (registry.gameId!=='mare-essentia' || String(registry.univers
 const registryBefore = JSON.stringify(registry);
 // [오너 지급 공식 R15 원형] RBXM은 스킨·37 Bone·관절 설명을 보존하는 Studio 원본이다.
 // 일반 GLB 등록기나 CC0 분류로 변환하지 않고 동일 Open Cloud Model 등록 계획에 한 항목으로 넣는다.
+// [공식 원본] 동일 N드라이브 원본이 연결된 러너에서는 재다운로드하지 않는다.
+const officialArchiveDir = process.env.MARE_MYBOX_OFFICIAL_DIR ||
+  (process.platform === 'win32' ? 'N:\\개인\\Jaewoon3D\\mare-essentia\\official-originals' : '');
+async function readOfficialArchive(url, timeout) {
+  const name = path.posix.basename(new URL(url).pathname);
+  if (officialArchiveDir) {
+    const bytes = await fs.readFile(path.join(officialArchiveDir,name));
+    console.log('MARE_OFFICIAL_ARCHIVE_SOURCE',name,'MYBOX_LOCAL');
+    return bytes;
+  }
+  // 현재 Linux 등록 러너는 N: 미연결. 기존 공식 배포 경로를 유지하고 실제 출처를 구분한다.
+  const response = await fetch(url,{redirect:'error',signal:AbortSignal.timeout(timeout)});
+  if (!response.ok) throw Error('OFFICIAL_ARCHIVE_HTTP_'+response.status);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  console.log('MARE_OFFICIAL_ARCHIVE_SOURCE',name,'OFFICIAL_CDN_NO_MOUNT');
+  return bytes;
+}
 const officialRigKey = 'People/rig_r15_advanced';
 const officialRigArchive = 'https://prod.docsiteassets.roblox.com/assets/art/reference-files/Mannequin-HigherFidelity.zip';
 const officialRigMember = 'Mannequin/R15+_Mannequin.rbxm';
@@ -3700,6 +3717,7 @@ if (!refinedPlan && !studioRegrantPath && process.env.GITHUB_ACTIONS==='true'
   registry.officialSourcePacks ||= {};
   const hashes=new Map(Object.entries(registry.assets).filter(([,v])=>v.assetType==='Model' && v.assetId &&
     v.usePermissionGranted===true && v.sourceSha256).map(([k,v])=>[v.sourceSha256,k]));
+  const pendingPacks=[];
   for (const pack of officialPacks) {
     const url='https://prod.docsiteassets.roblox.com/assets/'+pack.path;
     const prior=registry.officialSourcePacks[pack.id];
@@ -3714,10 +3732,26 @@ if (!refinedPlan && !studioRegrantPath && process.env.GITHUB_ACTIONS==='true'
     }
     if (prior?.status==='NATIVE_REGISTRATION_CONFIRMED' && prior.members?.length &&
         prior.members.every(m=>registry.assets[m.key]?.usePermissionGranted===true&&registry.assets[m.key]?.sourceSha256===m.sha256)) continue;
-    try {
-      const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(240000)});
-      if(!response.ok)throw Error('OFFICIAL_PACK_HTTP_'+response.status);
-      const bytes=Buffer.from(await response.arrayBuffer());
+    pendingPacks.push({pack,url,prior,base});
+  }
+  // 최대 4팩, 압축 원본 합계 300MB씩 병렬 읽기. 장부·중복 제거는 기존 순서대로 단일 작성한다.
+  for (let offset=0;offset<pendingPacks.length;) {
+    const group=[];
+    let reserved=0;
+    while (offset<pendingPacks.length && group.length<4) {
+      const candidate=pendingPacks[offset];
+      if (group.length && reserved+candidate.pack.bytes>300000000) break;
+      group.push(candidate); reserved+=candidate.pack.bytes; offset++;
+    }
+    console.log('MARE_OFFICIAL_PACK_READ_BATCH',group.length,'BYTES',reserved);
+    const results=await Promise.allSettled(group.map(({url})=>readOfficialArchive(url,240000)));
+    for (let index=0;index<group.length;index++) {
+      const {pack,url,prior,base}=group[index];
+      try {
+      const result=results[index];
+      if (result.status==='rejected') throw result.reason;
+      const bytes=result.value;
+      results[index]=null;
       if(bytes.length!==pack.bytes||crypto.createHash('sha256').update(bytes).digest('hex')!==pack.sha256)throw Error('OFFICIAL_PACK_ARCHIVE_HASH_MISMATCH');
       let members;
       if(pack.path.endsWith('.fbx'))members=[{name:path.basename(pack.path),data:bytes.toString('base64')}];
@@ -3736,7 +3770,7 @@ if (!refinedPlan && !studioRegrantPath && process.env.GITHUB_ACTIONS==='true'
           'out += [{"name":i.filename,"hold":"API_SIZE_LIMIT"} for i in valid if i not in eligible]',
           'print(json.dumps(out))'
         ].join('\n');
-        members=JSON.parse(execFileSync('python3',['-c',py,pack.mode],{input:bytes,maxBuffer:170000000,timeout:90000}).toString('utf8'));
+        members=JSON.parse(execFileSync(process.platform==='win32'?'python':'python3',['-c',py,pack.mode],{input:bytes,maxBuffer:170000000,timeout:90000}).toString('utf8'));
       }
       const records=[],held=[];
       for(const member of members){
@@ -3762,6 +3796,7 @@ if (!refinedPlan && !studioRegrantPath && process.env.GITHUB_ACTIONS==='true'
     }catch(error){
       registry.officialSourcePacks[pack.id]={...base,members:prior?.members||[],status:'SOURCE_OR_IMPORT_PENDING',error:String(error.message).slice(0,160)};
       console.error('MARE_OFFICIAL_PACK_PENDING',pack.id,String(error.message).slice(0,160));
+      }
     }
   }
 }
@@ -3945,12 +3980,10 @@ async function registerPlannedItem(item) {
         if (old.usePermissionGranted !== true) pendingPermissions.push({id,assetId:old.assetId});
         return;
       }
-      const response = await fetch(officialRigArchive, {signal:AbortSignal.timeout(90000)});
-      if (!response.ok) throw Error('OFFICIAL_R15_SOURCE_HTTP_'+response.status);
-      const archive = Buffer.from(await response.arrayBuffer());
+      const archive = await readOfficialArchive(officialRigArchive,90000);
       if (archive.length !== 56298896 || crypto.createHash('sha256').update(archive).digest('hex') !== officialRigArchiveHash)
         throw Error('OFFICIAL_R15_ORIGINAL_ARCHIVE_MISMATCH');
-      storedBytes = execFileSync('python3',['-c',
+      storedBytes = execFileSync(process.platform==='win32'?'python':'python3',['-c',
         'import sys,io,zipfile; z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())); sys.stdout.buffer.write(z.read(sys.argv[1]))',
         officialRigMember],{input:archive,maxBuffer:1024*1024,timeout:30000});
       // 기존 모델 SHA-256 및 업로드 처리에 그대로 전달한다.
@@ -4441,8 +4474,8 @@ for (const item of plan) {
 }
 const residentUploadLane = !studioReregister && !studioRegrantPath && !refinedPlan ? plan.filter(item => {
   const id = item.kind + '/' + item.name;
-  return item.assetType === 'Model' && item.ext === '.glb'
-    && (item.captainSource || (item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance'))
+  return item.assetType === 'Model' && (item.officialPackMember ||
+    (item.ext === '.glb' && (item.captainSource || (item.kind === 'People' && item.sourceLicense?.source === 'owner-directed-original-resident-appearance'))))
     && !registry.assets[id] && !previousTypeAssets.has(id) && plannedKeys.get(id) === 1;
 }) : [];
 const alreadyScheduled = new Set(residentUploadLane);
@@ -4455,7 +4488,10 @@ if (residentUploadLane.length) {
       await registerPlannedItem(item);
     }
   }
-  await Promise.all(Array.from({length: Math.min(6, residentUploadLane.length)}, runResidentUploads));
+  const officialCount=residentUploadLane.filter(item=>item.officialPackMember).length;
+  const workers=Math.min(officialCount?4:6,residentUploadLane.length);
+  if (officialCount) console.log('MARE_OFFICIAL_UPLOAD_PARALLEL',workers,'MODELS',officialCount);
+  await Promise.all(Array.from({length: workers}, runResidentUploads));
   console.log('MARE_RESIDENT_UPLOAD_LANE', residentUploadLane.length, 'ELAPSED_MS', Date.now() - residentStart);
 }
 for (const item of plan) {
