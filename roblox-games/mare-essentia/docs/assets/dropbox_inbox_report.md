@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-14 21:13 UTC
+갱신: 2026-12-14 21:34 UTC
 
 ## 전체 대기·재검사
 
@@ -27,6 +27,8 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-14T21:34Z | `/Vibe2Transfer/inbox/Animals/goat_v2.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_HASH_OR_SIZE |
+| 2026-12-14T21:34Z | `/Vibe2Transfer/inbox/Animals/duck_v2.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
 | 2026-12-14T21:13Z | `/Vibe2Transfer/inbox/Animals/pac_platypus.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T21:13Z | `/Vibe2Transfer/inbox/Animals/pac_sea_otter.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T21:13Z | `/Vibe2Transfer/inbox/Animals/zoo_barbary_ape.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
@@ -83,8 +85,6 @@
 | 2026-12-14T11:53Z | `/Vibe2Transfer/inbox/Animals/reindeer.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T11:34Z | `/Vibe2Transfer/inbox/Animals/camel.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T11:34Z | `/Vibe2Transfer/inbox/Animals/turkey.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
-| 2026-12-14T11:34Z | `/Vibe2Transfer/inbox/Animals/goat_v2.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_HASH_OR_SIZE |
-| 2026-12-14T11:34Z | `/Vibe2Transfer/inbox/Animals/duck_v2.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
 | 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_aden_crater.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_auto_geography_london_low.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_calicut_pepper.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
