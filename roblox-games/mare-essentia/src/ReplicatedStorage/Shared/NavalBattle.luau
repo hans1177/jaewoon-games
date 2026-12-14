@@ -1473,6 +1473,17 @@ function NavalBattle.play(opts)
 		gui.Destroying:Connect(function() backdrop:Destroy() end)
 	end
 
+	if not opts.cardOnly and opts.questObjective then
+		require(script.Parent:WaitForChild("ObjectiveHud")).mount(gui, "NavalObjectiveHud", opts.questObjective, {
+			z = 24,
+			-- 양쪽 선체·함대와 조타 안내 아래의 빈 중앙 줄을 쓴다.
+			position = function(width, height)
+				local side = if width < 520 or width <= height then 10 else math.floor(width * 0.28)
+				return side, side, 68
+			end,
+		}, { Instance = Instance, Enum = Enum, UDim2 = UDim2, Vector2 = Vector2, Color3 = Color3 })
+	end
+
 	local function bar(side, name)
 		local back = Instance.new("Frame")
 		back.AnchorPoint = Vector2.new(if side == "L" then 0 else 1, 0)
