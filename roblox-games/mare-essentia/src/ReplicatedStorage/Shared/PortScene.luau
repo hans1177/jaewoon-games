@@ -590,7 +590,11 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 	end
 	local finishBuilding = architecture and PortScene.buildingFinish.isBuilding(kind, asset)
 	local finishClimate = if sandy then "dry" elseif east or mediterranean then "clay" else "north"
-	local hasParts, restoredSurfaces = false, 0
+	local hasParts, restoredSurfaces, linkedExteriorMaterials = false, 0, 0
+	-- These London imports already receive their original colors/base materials in AssetLoader.
+	-- Reuse the registered finish only on the corresponding untouched named exterior parts.
+	local londonFinish = kind == "Town" and (asset == "london_tavern_1" or asset == "london_trade_1"
+		or asset == "london_harbor_1" or asset == "london_house_1")
 	for _, p in m:GetDescendants() do
 		if p:IsA("BasePart") then
 			hasParts = true
@@ -892,10 +896,24 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 					end
 				end
 			end
+			-- Do not make the finish depend on changing the paint during this placement.
+			if londonFinish and p:IsA("MeshPart") and p.Transparency < 0.95
+				and not preserveArchitectureTexture and not surfaceMap then
+				local role = p.Name:lower()
+				if (role == "plaster" or role == "beige") and p.Material == Enum.Material.Plaster then
+					PortScene.applyRegisteredPortMaterial(p, "MareHarborPlaster")
+				elseif role == "wood_side" and p.Material == Enum.Material.WoodPlanks then
+					PortScene.applyRegisteredPortMaterial(p, "MareHarborTimber")
+				end
+				if p.MaterialVariant == "MareHarborTimber" or p.MaterialVariant == "MareHarborPlaster" then
+					linkedExteriorMaterials += 1
+				end
+			end
 		end
 	end
 	if not hasParts then m:Destroy(); return nil end
 	if architecture then
+		if londonFinish then m:SetAttribute("ArchitectureLinkedExteriorMaterials", linkedExteriorMaterials) end
 		m:SetAttribute("ArchitectureRestoredSurfaces", restoredSurfaces)
 		m:SetAttribute("ArchitectureCulture", currentKey)
 		-- [모바일 건축 LOD] 실행 중 LevelOfDetail 쓰기는 PluginOrOpenCloud 권한 오류를 일으킨다.
