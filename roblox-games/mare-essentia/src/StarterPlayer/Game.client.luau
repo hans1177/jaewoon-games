@@ -20950,7 +20950,8 @@ local function renderCodexOverview()
 						local detail = string.format("%s · %s", node.disciplineName or node.discipline, status)
 						if #prereq > 0 then detail ..= " · 선행 " .. table.concat(prereq, ", ") end
 						if node.resource then
-							detail ..= " · 자원 " .. (({ coal = "석탄", iron = "철", timber = "목재", wool = "양모" })[node.resource] or node.resource)
+							local resource = PortData.Goods[node.resource]
+							detail ..= " · 자원 " .. (resource and resource.name or node.resource)
 						end
 						local study = node.industryStudy
 						if study then

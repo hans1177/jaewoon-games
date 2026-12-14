@@ -99,8 +99,8 @@ local function routineCap(id: string): number
 	return if BC.Units[id].maxCopies == 1 then 1 else 9
 end
 
-function CB.routineEligible(book: any, id: string): boolean
-	return routineCard(id, book.faction) and (book.owned[id] or 0) < routineCap(id)
+function CB.routineEligible(book: any, id: string, reserved: number?): boolean
+	return routineCard(id, book.faction) and (book.owned[id] or 0) + (reserved or 0) < routineCap(id)
 end
 
 -- 일일 상자는 등급이 확정된 현재 지역·중립 배틀카드만 허용한다. 옛 연습전 선택권과 구분한다.
@@ -131,11 +131,12 @@ function CB.routineDaily(book: any, day: number): (number, number)
 	return 0, if book.duelDay == day then math.min(CB.DUEL_DAILY_LIMIT, book.duelWins or 0) else 0
 end
 
-function CB.routineOffer(book: any, source: string, rng: () -> number): any?
+function CB.routineOffer(book: any, source: string, rng: () -> number, externalReservations: { [string]: number }?): any?
 	if source == "practice" or not ROUTINE[source] then return nil end
 	local r = CB.routineState(book)
 	if r[source] then return r[source] end
-	local fresh, owned, reserved = {}, {}, {}
+	local fresh, owned = {}, {}
+	local reserved = if externalReservations then table.clone(externalReservations) else {}
 	-- 동시에 열려 있는 다른 보상의 후보가 한도를 써서 결제한 상자를 막지 않게 한다.
 	for path in ROUTINE do
 		local existing = r[path]
@@ -144,7 +145,7 @@ function CB.routineOffer(book: any, source: string, rng: () -> number): any?
 		end
 	end
 	for id in BC.Units do
-		if CB.routineEligible(book, id) and (book.owned[id] or 0) + (reserved[id] or 0) < routineCap(id) then
+		if CB.routineEligible(book, id, reserved[id]) then
 			table.insert(if (book.owned[id] or 0) == 0 then fresh else owned, id)
 		end
 	end

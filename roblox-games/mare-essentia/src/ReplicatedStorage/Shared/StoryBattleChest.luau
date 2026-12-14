@@ -5,8 +5,28 @@ local M = {}
 M.Names = {"일반", "고급", "희귀", "영웅", "전설"}
 M.Art = {"common", "uncommon", "rare", "epic", "legend"}
 M.ShopRegions={"europe","east_asia","new_world","middle_east","southeast_asia","africa","neutral"}
-M.ShopPrices={180,450,1100,2600,6000}
+-- Keep old epochs immutable: future price changes append a new epoch instead of
+-- repricing a receipt. Only this server-side quote is charged or refunded.
+local CURRENT_SHOP_EPOCH=1
+local shopPriceEpochs=table.freeze({ [1]=table.freeze({180,450,1100,2600,6000}) })
+M.ShopPrices=shopPriceEpochs[CURRENT_SHOP_EPOCH]
 M.ShopTradeRequired={0,0,5000,15000,30000}
+local function shopNumber(value)
+	return type(value)=="number" and value>=1 and value<=1000000000 and value%1==0
+end
+function M.newShopPayment(tier,order,token)
+	local amount=shopNumber(tier) and shopPriceEpochs[CURRENT_SHOP_EPOCH][tier]
+	if not amount or not shopNumber(order) or not shopNumber(token) then return nil end
+	return {epoch=CURRENT_SHOP_EPOCH,amount=amount,order=order,token=token}
+end
+function M.shopPaidAmount(box)
+	local paid=box.payment
+	if type(paid)~="table" or not shopNumber(paid.epoch) or not shopNumber(box.tier) or not shopNumber(box.order) or not shopNumber(box.token)
+		or paid.order~=box.order or paid.token~=box.token then return nil end
+	local schedule=shopPriceEpochs[paid.epoch]
+	local amount=schedule and schedule[box.tier]
+	return if amount and paid.amount==amount then amount else nil
+end
 function M.creditTrade(state,country,profit)
 	if type(country)~="string" or type(profit)~="number" or profit~=profit or math.abs(profit)==math.huge then return {} end
 	state.stats.cardShopTradeProfit=state.stats.cardShopTradeProfit or {}
@@ -118,19 +138,24 @@ function M.draw(pool, tier, rng, neutral,owned,existingHighest)
 	end
 	return ids
 end
-function M.restoreShop(D,box,order)
+function M.restoreShop(_D,box,order)
 	if type(box)~="table" or not table.find(M.ShopRegions,box.region)
-		or type(box.tier)~="number" or not M.ShopPrices[box.tier]
-		or type(box.token)~="number" or box.token%1~=0 or box.token<1 or box.token>1000000000
-		or order~=box.order or type(box.ids)~="table" then return nil end
+		or not shopNumber(box.tier) or not M.Names[box.tier] or not shopNumber(box.token)
+		or not shopNumber(order) or order~=box.order or type(box.ids)~="table" or #box.ids~=3 then return nil end
 	local ids={}
-	local pool=M.pool(D,box.region,true)
-	for _,id in box.ids do
-		if #ids>=3 then break end
-		if type(id)=="string" and pool[id] and not table.find(ids,id) then table.insert(ids,id) end
+	for i in box.ids do
+		if type(i)~="number" or i%1~=0 or i<1 or i>3 then return nil end
 	end
-	if #ids~=3 then return nil end
-	return {region=box.region,tier=box.tier,token=box.token,order=order,ids=ids}
+	for i=1,3 do
+		local id=box.ids[i]
+		-- A changed catalogue may retire a real paid candidate. Preserve its
+		-- original position/token; only current eligible pool IDs can be granted.
+		if type(id)~="string" or #id>80 or not id:match("^[%w_.%-]+$") or table.find(ids,id) then return nil end
+		ids[i]=id
+	end
+	local amount=M.shopPaidAmount(box)
+	local payment=if amount then {epoch=box.payment.epoch,amount=amount,order=order,token=box.token} else nil
+	return {region=box.region,tier=box.tier,token=box.token,order=order,ids=ids,payment=payment}
 end
 function M.collectionKey(tier) return ("knowledge:%d"):format(tier) end
 function M.collectionTier(source)
