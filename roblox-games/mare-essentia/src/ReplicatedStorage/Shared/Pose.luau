@@ -2033,6 +2033,23 @@ function Pose.residentSectionFrame(left, right, up)
 	return CFrame.fromMatrix((left + right) * 0.5, x, z:Cross(x), z)
 end
 
+-- Only the exact port/culture combinations approved for national resident shoes.
+function Pose.residentExactShoeNation(portId, culture, year)
+	if type(portId) ~= "string" or type(year) ~= "number" or year < 1500 or year >= 1800
+		or (culture ~= "iberia" and culture ~= "nordic" and culture ~= "colonial") then return nil end
+	local port = require(script.Parent.Ports).Ports[portId]
+	local country = port and port.country
+	-- Madeira and the Azores have distinct Ports entries under Portugal in Nations.
+	if culture == "iberia" and (country == "portugal" or country == "madeira" or country == "azores") then
+		return "portugal"
+	elseif culture == "nordic" and (country == "denmark" or country == "sweden") then
+		return country
+	elseif culture == "colonial" and country == "new_spain" then
+		return country
+	end
+	return nil
+end
+
 -- These national extras were authored as one rigid GLB per foot. A combined
 -- skinned pair (or an empty imported shell) must never enter this fitting path.
 function Pose.residentRigidNationalShoeReady(source, foot)
@@ -2282,23 +2299,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local workBoots = citizenResident and (string.find(profile, "citizen_worker_", 1, true) == 1
 			or string.find(profile, "citizen_guard_", 1, true) == 1
 			or string.find(profile, "citizen_sailor_", 1, true) == 1)
-		local exactShoeNation
-		if citizenResident and not workBoots and (culture == "iberia" or culture == "nordic" or culture == "colonial")
-			and type(year) == "number" and year >= 1500 and year < 1800 then
-			local portId = model:GetAttribute("AppearancePortId")
-			local port = type(portId) == "string" and require(script.Parent.Ports).Ports[portId]
-			local country = port and port.country
-			-- Portugal's Atlantic islands are separate Ports IDs in the existing
-			-- Nations ownership table. Keep the local culture gate as well.
-			if culture == "iberia" and (country == "portugal" or country == "madeira" or country == "azores") then
-				exactShoeNation = "portugal"
-			elseif culture == "nordic" and (country == "denmark" or country == "sweden") then
-				exactShoeNation = country
-			elseif culture == "colonial" and country == "new_spain" then
-				exactShoeNation = country
-			end
-			shoeNation = exactShoeNation or shoeNation
-		end
+		local exactShoeNation = citizenResident and not workBoots
+			and Pose.residentExactShoeNation(model:GetAttribute("AppearancePortId"), culture, year)
+		shoeNation = exactShoeNation or shoeNation
 		local left = shoeNation and not workBoots and ("captain_source_captain_" .. shoeNation .. "_shoe_left")
 		local right = shoeNation and not workBoots and ("captain_source_captain_" .. shoeNation .. "_shoe_right")
 		local regionalPair = left and right and AssetIds["People/" .. left] and AssetIds["People/" .. right]
