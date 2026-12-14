@@ -482,6 +482,7 @@ local EUROPEAN_DETAIL_CULTURES = {
 	england = true, portugal = true, spain = true, netherlands = true,
 }
 -- outfit 추가 필드: age("child"|"adult"|"elder"), hair("short"|"bun"|"long"), hairColor, skirt(Color3), skirtLong
+local OfficialAdvancedRig = require(script.Parent.OfficialAdvancedRig)
 function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height, outfit)
 	-- [주인공 공통 원형] 손·발 메시를 개별 교체하지 않고 플랫폼이 동일 몸체와 관절을 함께 구성한다.
 	-- 옷·장비·피부색·게임 스크립트·체력·공격 판정은 복사하지 않는다.
@@ -492,8 +493,8 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 		and captain:FindFirstChild("RightHand") and captain:FindFirstChild("LeftFoot") and captain:FindFirstChild("RightFoot")
 	local shelf = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
 	local people = shelf and shelf:FindFirstChild("People")
-	local officialRig = people and people:FindFirstChild("rig_r15_advanced")
-	if officialRig and not officialRig:IsA("Model") then officialRig = nil end
+	local officialRig = people and people:FindFirstChild(OfficialAdvancedRig.modelName)
+	if officialRig and officialRig:GetAttribute("MareOfficialRigJoints") ~= 52 then officialRig = nil end
 	if not r15Template or ((captainReady and r15TemplateCaptain ~= captain or officialRig ~= r15TemplateOfficial) and os.clock() >= r15RetryAt) then
 		if os.clock() < r15RetryAt then return nil end
 		local description = Instance.new("HumanoidDescription")
@@ -669,6 +670,9 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			end
 		end
 		result:SetAttribute("NpcCaptainRigSource", if advancedOriginal and officialRig then "official_advanced_original" elseif advancedOriginal then "captain_advanced_original" elseif sourced then "captain_description" else "default_pending")
+		if officialRig and advancedOriginal and OfficialAdvancedRig.isComplete(result) then
+			result:SetAttribute("MareOfficialRigJoints", 52)
+		end
 		result:SetAttribute("NpcCaptainBodyMeshCount", bodyMatches)
 		result:SetAttribute("NpcCaptainLimbMeshCount", limbMatches)
 		local sourceHead = result:FindFirstChild("Head")
@@ -3866,6 +3870,16 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			and string.sub(visibleAccessory, 1, 4) == "cc0_" then visibleAccessory else nil)
 	end
 	-- [검증용 진단] 저장·경제와 무관한 표시 상태. 근거리(detailLimit 99) 생략은 0이어야 한다.
+	-- A compatible official woodland top is only used when a woodland worker has no fitted garment.
+	local top = model:FindFirstChild("MareOfficialWoodlandTop")
+	if npcOutfit and (profession == "hunter" or profession == "forester" or profession == "royal_gardener") and garmentVisible == 0 then
+		if OfficialAdvancedRig.tryWoodlandTop(model, peopleNow) then
+			visibleCount += 1
+			garmentVisible += 1
+		end
+	elseif top then
+		top:Destroy()
+	end
 	model:SetAttribute("OutfitVisibleCount", visibleCount)
 	-- [실제 장착 판단] R15 기본 리그나 숨겨진 옷을 실물 의상으로 오보고하지 않는다.
 	model:SetAttribute("NpcR15GarmentVisible", garmentVisible)

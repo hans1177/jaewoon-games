@@ -22,6 +22,10 @@ if not ok or type(ids) ~= "table" then
 	return
 end
 
+local OfficialAdvancedRig = require(ReplicatedStorage.Shared.OfficialAdvancedRig)
+local StarterPlayer = game:GetService("StarterPlayer")
+ReplicatedStorage:SetAttribute("MareOfficialRigState", "PENDING")
+
 -- [승인된 무료 PBR 원본] 등록 Image ID가 모두 확인된 경우에만 원본 UV 메시의 표면을 보강한다.
 -- 원래 TextureID/SurfaceAppearance/MaterialVariant가 있는 메시, 복식 UV 없는 GLB는 손대지 않는다.
 -- 모델을 기존 MareAssets에 넣기 전 1회 적용하므로 클론·NPC 거리 갱신 비용은 증가하지 않는다.
@@ -310,7 +314,7 @@ for key, assetId in ids do
 			end
 		end
 		table.insert(queue, { kind = kind, name = name, id = assetId, key = key,
-			startup = startupModels[key] == true or earlyScenery[key] == true,
+			startup = startupModels[key] == true or earlyScenery[key] == true or name == OfficialAdvancedRig.modelName,
 			captainNation = captainNation, captainGarment = captainGarment })
 		if kind == "People" and string.sub(name, 1, 7) == "outfit_" then r15GarmentExpected += 1 end
 		if kind == "People" and string.sub(name, 1, 4) == "acc_" then r15AccessoryExpected += 1 end
@@ -321,10 +325,10 @@ end
 -- 최초 대기 대상과 실제 수입 순서를 일치시킨다. 기존 전체 큐·동시성은 유지한다.
 table.sort(queue, function(a, b)
 	if a.startup ~= b.startup then return a.startup end
-	local ap = if a.key == "Naval/ship-large" then -1 elseif a.key == "Naval/ship-medium" then 0 elseif earlyScenery[a.key] then 0.5
+	local ap = if a.name == OfficialAdvancedRig.modelName then -2 elseif a.key == "Naval/ship-large" then -1 elseif a.key == "Naval/ship-medium" then 0 elseif earlyScenery[a.key] then 0.5
 		elseif a.kind == "Relics" and string.match(a.name, "^weapon%-") then 0.75
 		elseif earlyMobParts[a.key] then 0.8 elseif encounterOriginals[a.key] then 0.87 elseif a.captainGarment then 0.9 else order[a.kind] or 99
-	local bp = if b.key == "Naval/ship-large" then -1 elseif b.key == "Naval/ship-medium" then 0 elseif earlyScenery[b.key] then 0.5
+	local bp = if b.name == OfficialAdvancedRig.modelName then -2 elseif b.key == "Naval/ship-large" then -1 elseif b.key == "Naval/ship-medium" then 0 elseif earlyScenery[b.key] then 0.5
 		elseif b.kind == "Relics" and string.match(b.name, "^weapon%-") then 0.75
 		elseif earlyMobParts[b.key] then 0.8 elseif encounterOriginals[b.key] then 0.87 elseif b.captainGarment then 0.9 else order[b.kind] or 99
 	if ap ~= bp then return ap < bp end
@@ -725,6 +729,14 @@ for _ = 1, 12 do
 						end
 					end
 					model.Name = item.name
+					if item.kind == "People" and item.name == OfficialAdvancedRig.modelName then
+						local okRig, status = pcall(OfficialAdvancedRig.installStarter, model, StarterPlayer)
+						if okRig and (status == "READY_52" or status == "EXISTING_STARTER_PRESERVED") then
+							model:SetAttribute("MareOfficialRigJoints", 52)
+						end
+						ReplicatedStorage:SetAttribute("MareOfficialRigState", if okRig then status else "VALIDATION_ERROR")
+						if not okRig then warn("[MareEssentia] official R15+ validation error", status) end
+					end
 					model.Parent = group
 					if item.kind == "People" and string.sub(item.name, 1, 7) == "outfit_" then r15GarmentLoaded += 1 end
 					if item.kind == "People" and string.sub(item.name, 1, 4) == "acc_" then r15AccessoryLoaded += 1 end
@@ -744,6 +756,10 @@ for _ = 1, 12 do
 			end
 			pending -= 1
 			if item.startup then priorityPending -= 1 end
+			if item.kind == "People" and item.name == OfficialAdvancedRig.modelName
+				and ReplicatedStorage:GetAttribute("MareOfficialRigState") == "PENDING" then
+				ReplicatedStorage:SetAttribute("MareOfficialRigState", "LOAD_FAILED")
+			end
 			if item.kind == "People" and (string.sub(item.name, 1, 7) == "outfit_"
 				or string.sub(item.name, 1, 4) == "acc_") then
 				ReplicatedStorage:SetAttribute("MareR15GarmentsLoaded", r15GarmentLoaded)
