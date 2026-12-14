@@ -73,15 +73,15 @@
     }
   ],
   "modification": "Asymmetric coastal headlands, pine silhouettes, bamboo, scrub, rocks and an ochre trail. Existing meshes, UVs and normals preserved; materials recolored and source nodes placed within a single grounded scene root. Scenic land backdrop only, not a historical survey or playable collision surface.",
-  "sourceSha256": "62c0e08da26f5cb8e5ba78fdc9f2c6a200ff4dcb73763e9aef21e5da3b434cba",
-  "sourceGitBlobSha1": "b251051adcabfec51c65f8d4d37106dc9502457e",
-  "bytes": 100100,
+  "sourceSha256": "6fdbae3740d85116702aee287c794b3645a7961d07ab35c1bddcfa2f04a08e12",
+  "sourceGitBlobSha1": "58ac9f29fdfc17c4dd564320741351fb828d4772",
+  "bytes": 100168,
   "triangles": 2422,
   "registrationStatus": "HOLD_SOURCE_REVIEW",
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
   "myboxIntakeVerified": false,
-  "validation": "The prior exact source is rejected by Blender 4.3.2 for duplicate parents. The fixed original opens with 39 single-parent nodes, 19 mesh instances and 2,422 triangles. Original reachable hierarchy, scene placement, materials and binary chunk are exact matches after remapping indices. Front and oblique source renders were inspected: coastal ground coverage and the joint between the trail pieces still need visual review. No Studio, runtime, permission or registration proof.",
+  "validation": "Exact GLB header, source and provenance hashes, strict single-parent scene graph and 2,422 triangles. The original import failed on duplicate parentage; repaired copy imports with 39 nodes and 19 mesh instances. Scene buffers, materials and seven source meshes are unchanged. Rendered and inspected frontal and oblique cameras matched to the hierarchy-only baseline. The existing beach support, path alignment and nearby pieces were adjusted by 11 transform-only overrides, with supported trail and vegetation samples resolved in the local digital model. No Roblox Studio, native-runtime, permission, registration or live-scene claim.",
   "repairOf": {
     "repositoryRef": "404853e67cd705e4262782149bda70e7f3f28586",
     "stageBranch": "mare/mybox-stage/nagasaki-kuroshio",
@@ -92,15 +92,105 @@
     "binChunkSha256": "5e498d2dfc51a32e261ddc1388375ac097a52cb78a506b2b4d5d0797f6be9728"
   },
   "visualReview": {
-    "state": "HOLD_UNRESOLVED_COMPOSITION",
+    "state": "LOCAL_SOURCE_CONTACT_VERIFIED_REGISTRATION_HOLD",
     "angles": [
       "front",
       "oblique"
     ],
     "observations": [
-      "Existing trail sections have a noticeable join at the beach.",
-      "The existing base covers only the central beach; visual ground integration between surrounding scenery needs review in the scene."
+      "The original beach support now passes beneath both trail pieces in all sampled points.",
+      "The paved strips meet without overlapping coplanar surfaces. No material or mesh replacement."
     ],
     "nativeRuntimeVerified": false
+  },
+  "layoutRepair": {
+    "repairedParentSha256": "62c0e08da26f5cb8e5ba78fdc9f2c6a200ff4dcb73763e9aef21e5da3b434cba",
+    "changes": [
+      {
+        "node": "tree-pinedefaulta_17",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "tree-pinedefaulta_20",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "tree-pinedefaulta_23",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "east-bamboo-grove_26",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "rock-largea_38",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "plant-bushdetailed_41",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "plant-bushdetailed_44",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "plant-bushdetailed_47",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "platform-beach_50",
+        "fields": [
+          "scale",
+          "translation"
+        ]
+      },
+      {
+        "node": "ground-pathstraight_53",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "ground-pathstraight_56",
+        "fields": [
+          "scale",
+          "translation"
+        ]
+      }
+    ],
+    "proof": {
+      "checkedIn": "Blender 4.3.2, on exact exported and re-imported model",
+      "before": {
+        "trailSamples": 460,
+        "withoutBase": 198,
+        "coveredByBeach": 85,
+        "vegetationWithSupport": 1,
+        "existingVegetation": 7
+      },
+      "after": {
+        "trailSamples": 452,
+        "withoutBase": 0,
+        "coveredByBeach": 0,
+        "vegetationWithSupport": 7,
+        "existingVegetation": 7
+      }
+    }
   }
 }
