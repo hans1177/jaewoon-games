@@ -4278,6 +4278,19 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			strip(0.956, y, 0.044, 1 - y * 2, 244, 38, 12, 180)
 		end
 
+		-- 기존 유럽 원화 프레임의 빈 점수 홈에 실제 계산 숫자를 그린다.
+		local function framePower(label, integrated)
+			label.AnchorPoint = Vector2.new(0.5, 0.5)
+			label.Position = UDim2.fromScale(if integrated then 0.106 else 0.15, if integrated then 0.058 else 0.105)
+			label.Size = UDim2.fromScale(if integrated then 0.19 else 0.22, if integrated then 0.103 else 0.135)
+			if integrated then
+				label.FontFace = Font.new("rbxasset://fonts/families/Guru.json", Enum.FontWeight.Bold)
+				label.BackgroundTransparency, label.TextStrokeTransparency = 1, 0.25
+				local rim = label:FindFirstChildOfClass("UIStroke")
+				if rim then rim.Transparency = 1 end
+			end
+		end
+
 		-- 전투판에 내려놓은 카드는 손패와 같은 판화·금박·점수 인장을 쓴다.
 		local animateCardArt
 		local function chip(parent, c, w, power, moving)
@@ -4317,7 +4330,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			painting.Image = if AssetIds[artKey] then "rbxassetid://" .. tostring(AssetIds[artKey]) else ""
 			painting.Parent = plate
 			local frameArtId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
-			if opts.cardOnly then cardRegionBorder(f, "PlayedCardRegionFrame", frameArtId, regionId == "lo", 4) end
+			local powerFrameId = if opts.cardOnly and regionId == "eu" and not c.special and type(power or c.power) == "number"
+				then AssetIds["CardArt/ui_frame_power_europe"] else nil
+			if opts.cardOnly then cardRegionBorder(f, "PlayedCardRegionFrame", powerFrameId or frameArtId, regionId == "lo", 4) end
 			if moving and CARD_ART_MOTION and not reducedCardMotion then table.insert(cardMotions, animateCardArt(plate, painting, c)) end
 			local blackWash = Instance.new("UIGradient")
 			blackWash.Rotation = 90
@@ -4374,7 +4389,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				stamp.Font = Enum.Font.GothamBlack
 				stamp.TextColor3 = CardTheme.cream
 				stamp.BackgroundColor3 = Color3.fromRGB(19, 29, 31)
-				stamp:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
+				stamp:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 3)
+				framePower(stamp, powerFrameId ~= nil)
 			end
 			return f
 		end
@@ -5964,7 +5980,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				image.ImageColor3 = if type(c.id) == "string" and AssetIds["CardArt/" .. c.id] then Color3.new(1, 1, 1) else Color3.fromRGB(236, 214, 175)
 				image.Parent = art
 				local handFrameId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
-				if opts.cardOnly then cardRegionBorder(b, "HandCardRegionFrame", handFrameId, regionId == "lo", 3) end
+				local powerFrameId = if opts.cardOnly and regionId == "eu" and not c.special and type(c.power) == "number"
+					then AssetIds["CardArt/ui_frame_power_europe"] else nil
+				if opts.cardOnly then cardRegionBorder(b, "HandCardRegionFrame", powerFrameId or handFrameId, regionId == "lo", 3) end
 				if CARD_ART_MOTION and not opts.cardOnly then table.insert(cardMotions, animateCardArt(art, image, c)) end
 				local caption = label(b, cardName(c), 16, ink, true)
 				caption.Position = UDim2.fromScale(if opts.cardOnly then 0.04 else 0.25, if opts.cardOnly then 0.765 else 0.70)
@@ -5993,7 +6011,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					sizeLimit.Parent = power
 					power.Font, power.TextColor3 = Enum.Font.GothamBlack, CardTheme.cream
 					power.BackgroundColor3 = Color3.fromRGB(18, 30, 33)
-					power:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
+					power:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 3)
+					framePower(power, powerFrameId ~= nil)
 				end
 				if hints[i] then
 					local g = hints[i]
