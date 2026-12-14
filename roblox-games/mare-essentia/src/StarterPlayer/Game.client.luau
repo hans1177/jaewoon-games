@@ -1454,6 +1454,44 @@ local function mkButton(parent, text, color, size, onClick, enabled, selectedOpt
 	return b
 end
 
+-- 안쪽 탭도 승인된 2D 황동 크기와 인쇄 문구만 쓴다. 아이콘이 없으면 텍스트 영역을 그대로 둔다.
+function H.styleInnerTab(button, label, iconKey, selected)
+	button:SetAttribute("SelectedSection", selected)
+	local caption = button:FindFirstChild("PrintedCaption")
+	if not caption then
+		button.TextTransparency = 1
+		caption = mkLabel(button, label, 15, INK, true)
+		caption.Name = "PrintedCaption"
+	end
+	caption.Text = label
+	caption.AutomaticSize = Enum.AutomaticSize.None
+	caption.TextColor3 = button.TextColor3
+	caption.TextWrapped = true
+	caption.TextTruncate = Enum.TextTruncate.None
+	caption.TextXAlignment = Enum.TextXAlignment.Center
+	caption.TextYAlignment = Enum.TextYAlignment.Center
+	caption.TextScaled = true
+	local limit = caption:FindFirstChildOfClass("UITextSizeConstraint") or Instance.new("UITextSizeConstraint")
+	limit.MinTextSize, limit.MaxTextSize = 12, 17
+	limit.Parent = caption
+	for _, id in { "PressedEdge", "BookRibbon", "BrassRivet" } do
+		local child = button:FindFirstChild(id)
+		if child and child:IsA("GuiObject") then child.Visible = false end
+	end
+	local inset = 5
+	if iconKey and H.hasIconArt(iconKey) then
+		local icon = modelIcon(button, "FacilityArt", iconKey, nil, 22, label)
+		icon.Name = "InnerTabIcon"
+		icon.Position = UDim2.new(0, 6, 0.5, -11)
+		icon.ZIndex = button.ZIndex + 2
+		icon.Active = false
+		inset = 31
+	end
+	caption.Position = UDim2.fromOffset(inset, 2)
+	caption.Size = UDim2.new(1, -inset - 5, 1, -4)
+	caption.ZIndex = button.ZIndex + 2
+end
+
 -- 제목, 부제, 오른쪽 버튼들로 이루어진 한 줄
 local function mkRow(parent, title, subtitle, buttons, height)
 	local row = Instance.new("Frame")
@@ -9808,7 +9846,7 @@ function RENDERERS.status()
 		local equipped = 0
 		for _, item in view.gear.list do if item.equipped then equipped += 1 end end
 		local metrics = { "명성 " .. tostring(p.fame or 0), string.format("장착 %d/%d", equipped, view.gear.slots), "최고 " .. tostring(view.fieldStreakBest or 0) .. "연타", if view.village then tostring(view.village.level) .. "단계" else "발전 현황", string.format("%d/%d 배치", (function() local n = 0; for _, st in (view.companions.stations or {}) do if st.seatId then n += 1 end end; return n end)(), #(view.companions.stations or {})), "명성 기록", string.format("%d/%d척", #view.fleet.ships, view.fleet.max), string.format("덱 %d장", #((view.cardbook and view.cardbook.deck) or {})) }
-		for i, item in {{ "선장 현황", "captain", "status" }, { "장비", "gear", "cargo" }, { "성장·숙련", "skills", "tech" }, { "마을 발전", "village", "harbor" }, { "선내 배치", "cabin", "crew" }, { "명성 기록", "records", "codex" }, { "선단 관리", "fleet", "yard" }, { "내 카드", "cards", "deck" }} do
+		for i, item in {{ "선장 현황", "captain", "status", 1 }, { "내 카드", "cards", "deck", 8 }, { "장비", "gear", "cargo", 2 }, { "선내 배치", "cabin", "crew", 5 }, { "선단", "fleet", "yard", 7 }, { "숙련", "skills", "tech", 3 }, { "마을", "village", "harbor", 4 }, { "명성", "records", "codex", 6 }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(128, 64), function()
 				if item[2] == "cabin" then H.openCabin(); return end
 				if page == item[2] then return end
@@ -9847,7 +9885,7 @@ function RENDERERS.status()
 			caption.TextXAlignment = Enum.TextXAlignment.Center
 			caption.TextTruncate = Enum.TextTruncate.AtEnd
 			caption.ZIndex = button.ZIndex + 2
-			local metric = mkLabel(button, metrics[i], 13, if page == item[2] then INK else INK_SOFT, page == item[2])
+			local metric = mkLabel(button, metrics[item[4]], 13, if page == item[2] then INK else INK_SOFT, page == item[2])
 			metric.Name = "SectionLiveMetric"
 			metric.AutomaticSize = Enum.AutomaticSize.None
 			metric.TextXAlignment = Enum.TextXAlignment.Center
@@ -11835,14 +11873,15 @@ function RENDERERS.market()
 		else H.campaignTradeReturn=nil end
 	end
 	local hasGuild = view.guild and table.find(view.facilities or {}, "guild") ~= nil
-	local page = H.marketPage or (if hasGuild then "guild" else "board")
+	local page = H.marketPage or (if H.visitFacility == "상인 길드" and hasGuild then "guild" else "board")
 	if page=="guild" and hasGuild then H.renderHarborOpeningLeads("guild") end
 	add(function()
 		local bar = Instance.new("Frame")
 		bar.Name = "MarketSectionIndex"
 		bar.BackgroundTransparency = 1
 		bar.Size = UDim2.new(1, -6, 0, 116)
-		local sections = {{ "guild", "길드 의뢰" }, { "board", "거래 게시판" }, { "post", "내 상품 등록" }, { "news", "교역 소식" }, { "mail", "우편" }}
+		local sections = {{ "board", "상품", "trade" }, { "post", "내 판매", "cargo" }, { "news", "시세 소식", "coin" }, { "mail", "우편", "diplomacy" },
+			{ "guild", if hasGuild then "길드·의뢰" else "공개 의뢰", "recruit" }}
 		local grid = Instance.new("UIGridLayout")
 		grid.CellPadding = UDim2.fromOffset(4, 4)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
@@ -11853,14 +11892,13 @@ function RENDERERS.market()
 				H.marketPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, page == spec[1])
 			button.LayoutOrder = n
-			button.TextSize = 17
-			button:SetAttribute("SelectedSection", page == spec[1])
+			H.styleInnerTab(button, spec[2], spec[3], page == spec[1])
 		end
 		local lastColumns, lastWidth
 		local function fitMarketIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
-			local cols = math.clamp(math.floor((width + 4) / 128), 1, #sections)
+			local cols = math.clamp(math.floor((width + 4) / 112), 1, #sections)
 			if lastColumns == cols and lastWidth == width then return end
 			lastColumns, lastWidth = cols, width
 			local rows = math.ceil(#sections / cols)
@@ -12259,14 +12297,12 @@ function RENDERERS.route()
 		grid.CellPadding = UDim2.fromOffset(4, 4)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = bar
-		for i, spec in {{ "항로", "routes" }, { "해도", "chart" }, { "항해 기록", "journal" }} do
+		for i, spec in {{ "목적지", "routes", "route" }, { "해도", "chart", "chart" }, { "항해 기록", "journal", "journal" }} do
 			local button = mkButton(bar, spec[1], if page == spec[2] then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
 				if spec[2] == "routes" then openTab("route") elseif spec[2] == "chart" then H.openFullSailingChart() else openTab("map", spec[2]) end
 			end, true, page == spec[2])
 			button.LayoutOrder = i
-			button.TextSize = 16
-			button.TextWrapped = true
-			button:SetAttribute("SelectedSection", page == spec[2])
+			H.styleInnerTab(button, spec[1], spec[3], page == spec[2])
 		end
 		local lastColumns
 		local function fitRouteSections()
@@ -23950,7 +23986,9 @@ function RENDERERS.tech()
 		if t.id == H.techSelectedId then selected = t end
 	end
 	if not selected then H.techSelectedId = nil end
-	H.techFilter = H.techFilter or "all"
+	-- 처음에는 가능한 연구를 먼저. 준비가 필요한 이유는 상세에서 각각 보여 준다.
+	if H.techFilter == "blocked" or H.techFilter == "funds" then H.techFilter = "needs" end
+	H.techFilter = H.techFilter or (if affordable > 0 then "ready" elseif blocked + shortFunds > 0 then "needs" else "all")
 	local root = add(function()
 		local frame = Instance.new("Frame")
 		frame.Name = "ResearchWorkspace"
@@ -24031,8 +24069,8 @@ function RENDERERS.tech()
 	end)
 	root.Destroying:Connect(function() resize:Disconnect() end)
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutWorkspace)
-	local progress = mkRow(list, if #view.tech > 0 then string.format("연구 %d / %d · %d%%", completed, #view.tech, math.floor(completed / #view.tech * 100)) else "연구 정보 없음",
-		string.format("연구 가능 %d · 조건 잠금 %d · 자금 부족 %d", affordable, blocked, shortFunds), nil, 104)
+	local progress = mkRow(list, if #view.tech > 0 then "기술 연구" else "연구 정보 없음",
+		string.format("지금 가능 %d · 준비 필요 %d · 완료 %d", affordable, blocked + shortFunds, completed), nil, 78)
 	progress.LayoutOrder = 0
 	local progressText = progress:FindFirstChild("RowText")
 	if progressText and #view.tech > 0 then
@@ -24064,11 +24102,10 @@ function RENDERERS.tech()
 	filters.LayoutOrder = 1
 	filters.Parent = list
 	local filterButtons = {}
-	for i, spec in { { "전체 " .. #view.tech, "all" }, { "가능 " .. affordable, "ready" }, { "조건 잠김 " .. blocked, "blocked" }, { "자금 부족 " .. shortFunds, "funds" }, { "완료 " .. completed, "done" } } do
+	for i, spec in { { "가능 " .. affordable, "ready", "tech" }, { "준비 " .. (blocked + shortFunds), "needs", "lock" }, { "완료 " .. completed, "done", "fame" }, { "전체 " .. #view.tech, "all", "codex" } } do
 		local button = mkButton(filters, spec[1], if H.techFilter == spec[2] then COLORS.gold else COLORS.paper,
 			UDim2.new(0.5, -4, 0, 48), function() if H.techFilter == spec[2] then return end; H.techFilter = spec[2]; H.techListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true, H.techFilter == spec[2])
-		button.TextSize = 16
-		button.TextWrapped = true
+		H.styleInnerTab(button, spec[1], spec[3], H.techFilter == spec[2])
 		filterButtons[i] = button
 	end
 	local lastColumns
@@ -24090,14 +24127,23 @@ function RENDERERS.tech()
 	for i, t in view.tech do
 		local ready = not t.owned and not t.blocked and (t.cost or 0) <= coins
 		local state = if t.owned then "done" elseif ready then "ready" elseif t.blocked then "blocked" else "funds"
-		if H.techFilter ~= "all" and H.techFilter ~= state then continue end
+		if H.techFilter ~= "all" and H.techFilter ~= state
+			and not (H.techFilter == "needs" and (state == "blocked" or state == "funds")) then continue end
 		local status = if t.owned then "연구 완료" elseif t.blocked then "조건 잠김"
 			elseif not ready then "자금 부족" else "연구 가능"
 		local met = 0
 		for _, req in t.requirements or {} do if req.met then met += 1 end end
-		local requirementsText = if not t.requirements then "" elseif #t.requirements == 0 then "\n선행 조건 없음" else string.format("\n선행 조건 %d/%d · %d%%", met, #t.requirements, math.floor(met / #t.requirements * 100))
-		local decision = if t.owned then "" elseif t.blocked then "\n" .. t.blocked elseif not ready then "\n부족 " .. H.commas(math.max(0, (t.cost or 0) - coins)) .. "코인" else ""
-		local row = mkRow(list, t.name, status .. " · " .. H.commas(t.cost or 0) .. " 코인" .. requirementsText .. decision, nil, 78)
+		local requirementsText = if not t.requirements or #t.requirements == 0 then "" else string.format(" · 조건 %d/%d", met, #t.requirements)
+		local decision = if state == "funds" then " · " .. H.commas(math.max(0, (t.cost or 0) - coins)) .. "코인 부족" else requirementsText
+		local function openResearchDetail()
+			H.techListScroll = list.CanvasPosition.Y
+			H.techSelectionPulse = t.id
+			H.techSelectedId = t.id
+			content.CanvasPosition = Vector2.zero
+			render()
+		end
+		local row = mkRow(list, t.name, status .. " · " .. H.commas(t.cost or 0) .. "코인" .. decision,
+			{{ name = "ResearchSelect", text = "상세", color = if ready then COLORS.gold else COLORS.leather, onClick = openResearchDetail }}, 78)
 		row.Name = "ResearchTechnology_" .. tostring(t.id)
 		row.LayoutOrder = i + 1
 		local rowText = row:FindFirstChild("RowText")
@@ -24136,14 +24182,13 @@ function RENDERERS.tech()
 				end
 			end
 		end
-		local hit = Instance.new("TextButton")
-		hit.Name = "ResearchSelect"
-		hit.Text = ""
-		hit.BackgroundTransparency = 1
-		hit.Size = UDim2.fromScale(1, 1)
-		hit.ZIndex = row.ZIndex + 5
-		hit.Parent = row
-		hit.Activated:Connect(function() H.techListScroll = list.CanvasPosition.Y; H.techSelectionPulse = t.id; H.techSelectedId = t.id; content.CanvasPosition = Vector2.zero; render() end)
+	end
+	local noResults = (H.techFilter == "ready" and affordable == 0)
+		or (H.techFilter == "needs" and blocked + shortFunds == 0) or (H.techFilter == "done" and completed == 0)
+	if noResults then
+		local msg = if H.techFilter == "ready" then "지금 가능한 연구가 없어." elseif H.techFilter == "done" then "완료한 연구가 없어." else "준비가 필요한 연구가 없어."
+		local empty = mkRow(list, msg, "다른 분류에서 연구를 볼 수 있어.", nil, 78)
+		empty.LayoutOrder = 2
 	end
 	if selected then
 		local t = selected
@@ -25176,9 +25221,9 @@ function RENDERERS.battle()
 		bar.Size = UDim2.new(1, -6, 0, 52)
 		local buttons = {}
 		local sections = {
-			{ "sortie", "출격" },
-			{ "skills", string.format("자동스킬 %d/%d", #equipped, lo.slots) },
-			{ "log", "전투 기록" },
+			{ "sortie", "출격", "battle" },
+			{ "skills", string.format("기술 %d/%d", #equipped, lo.slots), "tech" },
+			{ "log", "전투 기록", "journal" },
 		}
 		for n, spec in sections do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather,
@@ -25186,10 +25231,8 @@ function RENDERERS.battle()
 					if page == spec[1] then return end
 					H.battleMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 				end, true, page == spec[1])
-			button.TextSize = 16
-			button.TextWrapped = true
+			H.styleInnerTab(button, spec[2], spec[3], page == spec[1])
 			buttons[n] = button
-			button:SetAttribute("SelectedSection", page == spec[1])
 		end
 		local lastColumns
 		local function fitSectionIndex()
