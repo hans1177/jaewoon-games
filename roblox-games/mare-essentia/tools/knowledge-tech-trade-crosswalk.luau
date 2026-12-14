@@ -270,6 +270,7 @@ for _, node in ipairs(E.MUNICIPAL_TECH) do
 		facility = node.facility, inputGood = node.resource, materialCost = node.materialCost, treasuryCost = node.cost,
 		storageGoods = storageGoods, stockLossReduction = node.stockLossReduction, operatingRetention = node.operatingRetention,
 		archivedTheatreInvites = node.archivedTheatreInvites,
+		reliefPortionsPerLot = node.reliefPortionsPerLot, maxRiceLotsPerWarehouse = node.maxRiceLotsPerWarehouse,
 		needsAdopted = list(node.requires), requiresMunicipalDossier = true})
 end
 
