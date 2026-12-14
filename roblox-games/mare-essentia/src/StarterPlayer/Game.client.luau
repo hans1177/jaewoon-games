@@ -5537,7 +5537,16 @@ function H.updateHud(p, ship)
 	elseif hudTopGui.Enabled and H.lastDockCue ~= cue then
 		H.lastDockCue = cue
 		local pulse = H.dockMotion["Menu_" .. destination]
-		if pulse and not game:GetService("GuiService").ReducedMotionEnabled then pulse:Play() end
+		if not game:GetService("GuiService").ReducedMotionEnabled then
+			if pulse then pulse:Play()
+			elseif destination == "board" then
+				local journal = H.dockButtons.board
+				local art = journal and journal:FindFirstChild("MenuArt")
+				if art and art:IsA("GuiObject") then
+					signalTweenService:Create(art, TweenInfo.new(0.16, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, 0, true), { Rotation = -3 }):Play()
+				end
+			end
+		end
 	end
 	-- [글씨 알림 제거] 저가·긴급·수리·보급·납품·추천 상태는 청동 배지와 아이콘 맥동으로 표시한다.
 end
