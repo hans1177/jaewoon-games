@@ -11880,8 +11880,8 @@ function RENDERERS.market()
 		bar.Name = "MarketSectionIndex"
 		bar.BackgroundTransparency = 1
 		bar.Size = UDim2.new(1, -6, 0, 116)
-		local sections = {{ "board", "상품", "trade" }, { "post", "내 판매", "cargo" }, { "news", "시세 소식", "coin" }, { "mail", "우편", "diplomacy" }}
-		if hasGuild then table.insert(sections, { "guild", "길드 계약", "recruit" }) end
+		local sections = {{ "board", "상품", "trade" }, { "post", "내 판매", "cargo" }, { "news", "시세 소식", "coin" }, { "mail", "우편", "diplomacy" },
+			{ "guild", if hasGuild then "길드·의뢰" else "공개 의뢰", "recruit" }}
 		local grid = Instance.new("UIGridLayout")
 		grid.CellPadding = UDim2.fromOffset(4, 4)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
