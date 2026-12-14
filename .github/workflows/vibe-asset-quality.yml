@@ -39,6 +39,11 @@ jobs:
       - run: pip install pillow
       - name: 심사와 다듬기
         run: |
+          # 기존 품질 연습장 안에서 무료 Blender 원본 촬영만 수행한다.
+          if ! command -v blender >/dev/null; then
+            sudo timeout --kill-after=5s 45s apt-get -o Acquire::Retries=0 -o Acquire::http::Timeout=15 update || echo "MARE_BACKDROP_PREVIEW_APT_RETRY"
+            sudo timeout --kill-after=5s 150s apt-get -o Acquire::Retries=0 -o Acquire::http::Timeout=15 install -y --no-install-recommends blender python3-numpy libegl1 libgl1 libgl1-mesa-dri || echo "MARE_BACKDROP_PREVIEW_BLENDER_RETRY"
+          fi
           python3 roblox-games/mare-essentia/tools/asset_quality.py \
             --assets roblox-games/mare-essentia/assets \
             --state ../asset-state/mare-essentia \
