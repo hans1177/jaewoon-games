@@ -1,0 +1,80 @@
+[
+  {
+    "type": "wait",
+    "ms": 22000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Rep = game:GetService(\"ReplicatedStorage\")\nlocal Players = game:GetService(\"Players\")\nlocal Run = game:GetService(\"RunService\")\nlocal player = Players.LocalPlayer\nlocal Pose = require(Rep.Shared.Pose)\nlocal Official = require(Rep.Shared.OfficialAdvancedRig)\nlocal PS = require(Rep.Shared.PortScene)\nPS.build({portId=\"london\",portName=\"London\",country=\"england\",year=1650,level=4,shipId=\"galleon\",\n\thasShipyard=true,facilities={\"bank\",\"guild\",\"harbormaster\",\"shipyard\"},storyCount=0,companions={}},function() end)\nlocal camera = workspace.CurrentCamera\nlocal old = { camera.CameraType, camera.CFrame, camera.FieldOfView, workspace:GetAttribute(\"ShotCF\"), workspace:GetAttribute(\"ShotFov\") }\nlocal guis = {}\nfor _, gui in player.PlayerGui:GetChildren() do if gui:IsA(\"ScreenGui\") then guis[gui]=gui.Enabled; gui.Enabled=false end end\n_G.MareOfficialFinish = function()\n\tRun:UnbindFromRenderStep(\"MareOfficialFitReview\")\n\tworkspace:SetAttribute(\"ShotCF\", old[4])\n\tworkspace:SetAttribute(\"ShotFov\", old[5])\n\tcamera.CameraType, camera.CFrame, camera.FieldOfView = old[1], old[2], old[3]\n\tfor gui, enabled in guis do if gui.Parent then gui.Enabled = enabled end end\n\tif _G.MareOfficialReviewFolder then _G.MareOfficialReviewFolder:Destroy() end\nend\nlocal view=nil\nRun:BindToRenderStep(\"MareOfficialFitReview\",Enum.RenderPriority.Last.Value+1,function()\n\tif view then\n\t\tworkspace:SetAttribute(\"ShotCF\",view); workspace:SetAttribute(\"ShotFov\",48)\n\t\tcamera.CameraType=Enum.CameraType.Scriptable; camera.CFrame=view; camera.FieldOfView=48\n\tend\nend)\n_G.MareOfficialView = function(cf) view=cf end\n_G.MareOfficialActor = function(role)\n\tlocal root = player.Character and player.Character:FindFirstChild(\"HumanoidRootPart\")\n\tlocal camera = workspace.CurrentCamera\n\tlocal reference = if root then root.Position else camera.Focus.Position\n\tlocal ray = RaycastParams.new()\n\tray.FilterType=Enum.RaycastFilterType.Exclude\n\tray.FilterDescendantsInstances=if player.Character then {player.Character} else {}\n\tlocal ground=workspace:Raycast(reference+Vector3.new(0,18,0),Vector3.new(0,-100,0),ray)\n\tif not ground then return \"REVIEW_NO_GROUND\" end\n\tif _G.MareOfficialReviewFolder then _G.MareOfficialReviewFolder:Destroy() end\n\tlocal folder=Instance.new(\"Folder\"); folder.Name=\"MareOfficialFitReview\"; folder.Parent=workspace; _G.MareOfficialReviewFolder=folder\n\tlocal outfit={bodyType=\"average\",motionStyle=\"civilian\",trousers=Color3.fromRGB(74,60,46),persona=1,profession=role,year=1650,culture=\"britain\"}\n\tlocal model=Pose.createR15(folder,ground.Position,0,Color3.fromRGB(92,76,58),Random.new(59),role,5.7,outfit)\n\tif not model then return \"REVIEW_ACTOR_CREATION_FAILED:\"..role end\n\tmodel:SetAttribute(\"AppearanceProfession\",role); model:SetAttribute(\"AppearanceYear\",1650)\n\tmodel:SetAttribute(\"AppearanceCulture\",\"britain\"); model:SetAttribute(\"AppearancePortId\",\"london\")\n\tmodel:SetAttribute(\"NpcAssetProfile\",if role==\"docker\" then \"citizen_worker_male\" else \"citizen_worker_female\")\n\tPose.applyRegisteredMobOutfit(model,false)\n\tlocal mroot=model:FindFirstChild(\"HumanoidRootPart\")\n\tlocal head=model:FindFirstChild(\"Head\")\n\tif not mroot or not head then return \"REVIEW_ACTOR_BODY_MISSING:\"..role end\n\tlocal origin=mroot.Position\n\tlocal left=model:FindFirstChild(\"LeftFoot\"); local right=model:FindFirstChild(\"RightFoot\")\n\tlocal bottomY=if left and right then math.min(left.Position.Y-left.Size.Y/2,right.Position.Y-right.Size.Y/2) else ground.Position.Y\n\tlocal focus=Vector3.new(origin.X,(head.Position.Y+bottomY)/2,origin.Z)\n\tlocal dir=Vector3.new(head.CFrame.LookVector.X,0,head.CFrame.LookVector.Z)\n\tif dir.Magnitude<0.1 then dir=Vector3.new(0,0,-1) else dir=dir.Unit end\n\t_G.MareOfficialView(CFrame.lookAt(focus+dir*11+Vector3.new(0.7,0.55,0),focus))\n\tlocal connection\n\tlocal start=os.clock()\n\tconnection=Run.RenderStepped:Connect(function()\n\t\tif not model.Parent or os.clock()-start>20 then connection:Disconnect(); return end\n\t\tPose.walkR15(model,(os.clock()-start)*3.0,true)\n\tend)\n\tlocal top=model:FindFirstChild(\"MareOfficialWoodlandTop\")\n\tlocal bootStatus=model:GetAttribute(\"NpcOfficialWorkBootStatus\")\n\treturn string.format(\"MARE_OFFICIAL_FIT role=%s joints=%s top=%s boots=%s missing=%s\",role,\n\t\ttostring(model:GetAttribute(\"MareOfficialRigJoints\")),tostring(top and top:IsA(\"Accessory\") or false),\n\t\ttostring(bootStatus),tostring(model:GetAttribute(\"OutfitMissing\")))\nend\nreturn \"MARE_OFFICIAL_FIT_CAMERA_READY\""
+  },
+  {
+    "type": "wait",
+    "ms": 11000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Rep=game:GetService(\"ReplicatedStorage\")\nlocal Official=require(Rep.Shared.OfficialAdvancedRig)\nlocal people=Rep:WaitForChild(\"MareAssets\"):WaitForChild(\"People\")\nlocal result={}\nfor _,name in {Official.modelName,Official.woodlandTop,Official.workBoots} do\n\tlocal sample=people:FindFirstChild(name)\n\tlocal mesh,wrap,acc=0,0,0\n\tif sample then for _,node in sample:GetDescendants() do\n\t\tif node:IsA(\"MeshPart\") then mesh+=1\n\t\telseif node:IsA(\"WrapLayer\") then wrap+=1\n\t\telseif node:IsA(\"Accessory\") then acc+=1 end\n\tend end\n\ttable.insert(result,string.format(\"%s loaded=%s mesh=%d wrap=%d native=%d\",name,tostring(sample~=nil),mesh,wrap,acc))\nend\nlocal c=game.Players.LocalPlayer.Character\nreturn \"MARE_OFFICIAL_FIT_SOURCE rig=\"..tostring(Rep:GetAttribute(\"MareOfficialRigState\"))..\" protagonist=\"..tostring(c and c:GetAttribute(\"MareOfficialRigJoints\"))..\" \"..table.concat(result,\"; \")"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareOfficialActor(\"docker\")"
+  },
+  {
+    "type": "wait",
+    "ms": 1400
+  },
+  {
+    "type": "capture",
+    "name": "official_london_docker_boots_step_a"
+  },
+  {
+    "type": "wait",
+    "ms": 650
+  },
+  {
+    "type": "capture",
+    "name": "official_london_docker_boots_step_b"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareOfficialActor(\"forester\")"
+  },
+  {
+    "type": "wait",
+    "ms": 1400
+  },
+  {
+    "type": "capture",
+    "name": "official_london_forester_top_step_a"
+  },
+  {
+    "type": "wait",
+    "ms": 650
+  },
+  {
+    "type": "capture",
+    "name": "official_london_forester_top_step_b"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local root=game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild(\"HumanoidRootPart\")\nif not root then return \"REVIEW_NO_PLAYER_ROOT\" end\nlocal p=root.Position\nif _G.MareOfficialReviewFolder then _G.MareOfficialReviewFolder:Destroy() end\n_G.MareOfficialView(CFrame.lookAt(p+Vector3.new(29,15,22),p+Vector3.new(-4,5,-7)))\nreturn \"MARE_LONDON_EXTERIOR_REVIEW\""
+  },
+  {
+    "type": "wait",
+    "ms": 850
+  },
+  {
+    "type": "capture",
+    "name": "official_london_exterior_context"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "_G.MareOfficialFinish(); return \"MARE_OFFICIAL_FIT_REVIEW_FINISHED\""
+  }
+]
