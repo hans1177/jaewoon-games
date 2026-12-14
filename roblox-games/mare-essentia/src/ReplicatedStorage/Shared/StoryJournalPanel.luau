@@ -11,6 +11,16 @@ function P.using(rt)
 	local PALE=Color3.fromRGB(216,193,157)
 	local GOLD=Color3.fromRGB(228,190,113)
 	local BRASS=Color3.fromRGB(153,111,62)
+	local PAPER=Color3.fromRGB(231,216,181)
+	local PAPER_INK=Color3.fromRGB(51,36,26)
+	local PAPER_META=Color3.fromRGB(109,76,44)
+	local SHELF=Color3.fromRGB(28,40,35)
+	local ROW=Color3.fromRGB(38,53,45)
+	local ROW_PICKED=Color3.fromRGB(63,59,38)
+	local STATUS_LABEL={active="진행 중",available="새로 열림",clue="단서",done="완료",locked="잠김"}
+	local STATUS_COLOR={active=Color3.fromRGB(53,83,65),available=Color3.fromRGB(103,74,40),
+		clue=Color3.fromRGB(80,63,61),done=Color3.fromRGB(55,69,60),locked=Color3.fromRGB(53,59,55)}
+	local CATEGORY_LABEL={main="본편",companion="동료",research="연구",battle="독립",explore="독립",history="독립",legend="독립"}
 	local MUTED=Color3.fromRGB(114,139,133)
 	local STATUS={{"active","진행 중"},{"available","새로 열림"},{"clue","단서"},{"done","완료"}}
 	local GROUPS={{false,"모든 이야기"},{"main","본편"},{"battle","배틀"},{"companion","동료"},{"research","연구"},{"history","역사"},{"legend","전설"},{"explore","탐험"}}
@@ -111,7 +121,7 @@ function P.using(rt)
 		end
 		local function pick(n)
 			if n.status=="clue" then return end
-			update(function() state.node=n.id end)
+			update(function() state.node=n.id;state.showMap=false end)
 		end
 		local function placeMap(box,row,selected)
 			local world=ctx.AssetIds["CardArt/event_chart_world"]
@@ -279,11 +289,10 @@ function P.using(rt)
 			for _, child in mounted:GetChildren() do child:Destroy() end
 			local view=ctx.view()
 			local gathered=Index.collect(ctx,view)
-			if not state.status then
-				for _, o in STATUS do
-					if #Index.filtered(gathered,{status=o[1]})>0 then state.status=o[1];break end
-				end
-				state.status=state.status or "active"
+			if state.questId then
+				local focus=Index.focusQuest(gathered,state.questId)
+				state.questId=nil
+				if focus then state.key,state.variant,state.node,state.showMap=focus.key,focus.variant,focus.node,false end
 			end
 			local rows=Index.filtered(gathered,state)
 			local host
@@ -302,23 +311,30 @@ function P.using(rt)
 			local row=host and activeBranch(host,state.variant)
 			local controls=list(mounted,"StoryJournalFilters",UDim2.fromOffset(0,0),UDim2.new(1,0,0,48),"x")
 			restore(controls,oldFilters)
-			for i,o in STATUS do
-				btn(controls,"StoryStatus_"..o[1],o[2],UDim2.new(),UDim2.fromOffset(76,44),state.status==o[1],function()
-					update(function() state.status=o[1];state.key,state.node=nil,nil end)
-				end).LayoutOrder=i
+			local function clearSelection()
+				state.key,state.node,state.variant,state.showMap=nil,nil,nil,false
 			end
-			btn(controls,"StoryContinentFilter",titleFor(AREAS,state.region).." ›",UDim2.new(),UDim2.fromOffset(125,44),state.region~=nil,function()
-				update(function() local t=setVal(AREAS,state.region); state.region=t[1] or nil;state.node=nil end)
-			end).LayoutOrder=5
-			btn(controls,"StoryCategoryFilter",titleFor(GROUPS,state.category).." ›",UDim2.new(),UDim2.fromOffset(125,44),state.category~=nil,function()
-				update(function() local t=setVal(GROUPS,state.category); state.category=t[1] or nil;state.node=nil end)
-			end).LayoutOrder=6
-			btn(controls,"StoryCurrentPort","현재 항구",UDim2.new(),UDim2.fromOffset(114,44),state.localOnly,function()
-				update(function() state.localOnly=not state.localOnly;state.node=nil end)
+			btn(controls,"StoryAll","전체",UDim2.new(),UDim2.fromOffset(63,44),not (state.status or state.category or state.region),function()
+				update(function() state.category,state.region,state.status=nil,nil,nil;clearSelection() end)
+			end).LayoutOrder=1
+			btn(controls,"StoryContinentFilter",titleFor(AREAS,state.region).." ›",UDim2.new(),UDim2.fromOffset(112,44),state.region~=nil,function()
+				update(function() local t=setVal(AREAS,state.region);state.region=t[1] or nil;clearSelection() end)
+			end).LayoutOrder=2
+			local direct={{"companion","동료"},{"research","연구"},{"history","역사"},{"legend","전설"}}
+			for i, pair in direct do
+				btn(controls,"StoryCategory_"..pair[1],pair[2],UDim2.new(),UDim2.fromOffset(63,44),state.category==pair[1],function()
+					update(function() state.category=if state.category==pair[1] then nil else pair[1];clearSelection() end)
+				end).LayoutOrder=i+2
+			end
+			btn(controls,"StoryCurrentPort","현재 항구",UDim2.new(),UDim2.fromOffset(92,44),state.localOnly,function()
+				update(function() state.localOnly=not state.localOnly;clearSelection() end)
 			end).LayoutOrder=7
-			btn(controls,"StoryContinueOrder",if state.sort=="name" then "이름 순" else "이어갈 순서",UDim2.new(),UDim2.fromOffset(130,44),true,function()
-				update(function() state.sort=if state.sort=="name" then nil else "name" end)
+			btn(controls,"StoryStatus_Filter",(state.status and titleFor(STATUS,state.status) or "모든 상태").." ›",UDim2.new(),UDim2.fromOffset(95,44),state.status~=nil,function()
+				update(function() state.status=if state.status=="done" then nil else setVal(STATUS,state.status)[1];clearSelection() end)
 			end).LayoutOrder=8
+			btn(controls,"StoryContinueOrder",if state.sort=="name" then "이름 순" else "이어갈 순서",UDim2.new(),UDim2.fromOffset(91,44),false,function()
+				update(function() state.sort=if state.sort=="name" then nil else "name" end)
+			end).LayoutOrder=9
 			if not row then
 				txt(mounted,"EmptyActualStories","현재 조건에 맞는 이야기 기록이 없어요.",18,false,PALE,UDim2.fromOffset(13,58),UDim2.new(1,-26,0,48))
 				return
@@ -333,31 +349,45 @@ function P.using(rt)
 			local function area(name,pos,size,order)
 				local f=block(contents,name,if tall then UDim2.new() else pos, size,PANEL);f.LayoutOrder=order;border(f);return f
 			end
-			local left,mapFrac=.23,.45
+			local left=.45
 			do
-				local shelf=area("OneRowPerStory",UDim2.new(),if tall then UDim2.new(1,-6,0,167) else UDim2.new(left,-6,1,-1),1)
+				local shelf=area("OneRowPerStory",UDim2.new(),if tall then UDim2.new(1,-6,0,188) else UDim2.new(left,-7,1,-1),1)
+				shelf.BackgroundColor3=SHELF
 				txt(shelf,"StoryListHeader","이어갈 이야기  ·  "..tostring(#rows),19,true,INK,UDim2.fromOffset(9,3),UDim2.new(1,-18,0,34))
 				local sc=list(shelf,"StoryRows",UDim2.fromOffset(5,41),UDim2.new(1,-10,1,-45),"y")
 				restore(sc,oldList)
 				for i, item in rows do
 					local branch=activeBranch(item,if item==host then state.variant else nil)
 					local next=branch.next
-					local b=btn(sc,"StoryRow_"..item.key,"",UDim2.new(),UDim2.new(1,-5,0,76),item==host,function()
-						update(function() state.key,state.node,state.variant=item.key,nil,nil end)
+					local b=btn(sc,"StoryRow_"..item.key,"",UDim2.new(),UDim2.new(1,-5,0,49),item==host,function()
+						update(function() state.key,state.node,state.variant,state.showMap=item.key,nil,nil,false end)
 					end)
 					b.LayoutOrder=i;b:SetAttribute("StoryUniqueKey",item.key)
-					local region=item.location or titleFor(AREAS,item.region)
-					txt(b,"StoryRowRegion",region.."   "..branch.progress.." / "..branch.total,12,false,PALE,UDim2.fromOffset(7,3),UDim2.new(1,-14,0,17))
-					txt(b,"StoryRowName",item.name,19,true,INK,UDim2.fromOffset(7,22),UDim2.new(1,-14,0,24))
-					txt(b,"StoryRowNext",if next.status=="clue" then "단서 확인 필요" else (next.goal or next.title),12,false,PALE,UDim2.fromOffset(7,48),UDim2.new(1,-14,0,25))
+					b.BackgroundColor3=if item==host then ROW_PICKED else ROW
+					local locked=branch.status=="clue" and not branch.teaser
+					local status=if locked then "locked" else branch.status
+					local category=txt(b,"StoryRowCategory",if locked then "잠김" else CATEGORY_LABEL[item.category] or "독립",12,false,GOLD,UDim2.fromOffset(8,0),UDim2.fromOffset(40,49))
+					category.TextWrapped=false
+					local title=if locked then "아직 알려지지 않은 이야기" elseif branch.status=="clue" then branch.teaser
+						elseif item.category=="companion" and next.status~="clue" then next.title else item.name
+					local name=txt(b,"StoryRowName",title,16,true,INK,UDim2.fromOffset(49,0),UDim2.new(1,-124,1,0))
+					name.TextWrapped=false;name.TextTruncate=Enum.TextTruncate.AtEnd
+					local badge=block(b,"StoryRowStatusPill",UDim2.new(1,-69,.5,-14),UDim2.fromOffset(61,28),STATUS_COLOR[status] or ROW)
+					local badgeCorner=Instance.new("UICorner");badgeCorner.CornerRadius,badgeCorner.Parent=UDim.new(0,6),badge
+					local badgeText=txt(badge,"StoryRowStatus",STATUS_LABEL[status] or "",12,false,INK)
+					badgeText.TextXAlignment=Enum.TextXAlignment.Center
 				end
 			end
-			local map=area("StoryJournalMap",UDim2.fromScale(left,0),if tall then UDim2.new(1,-6,0,301) else UDim2.new(mapFrac,-6,1,-1),2)
+			if state.showMap and row.status~="clue" then
+			local map=area("StoryJournalMap",UDim2.fromScale(left,0),if tall then UDim2.new(1,-6,0,370) else UDim2.new(1-left,-1,1,-1),2)
+			btn(map,"ReturnToStoryDetail","기록 보기",UDim2.new(1,-90,0,4),UDim2.fromOffset(83,33),false,function()
+				update(function() state.showMap=false end)
+			end)
 			txt(map,"StoryMapTitle",if row.status=="done" then "이야기 지도  ·  완료" else "이야기 지도  ·  "..row.next.index.." / "..row.total.." 단계",19,true,INK,UDim2.fromOffset(9,3),UDim2.new(1,-96,0,33))
 			placeMap(map,row,chosen)
 			local stages=list(map,"EveryActualStage",UDim2.new(0,6,1,-50),UDim2.new(1,-12,0,45),"x")
 			restore(stages,oldSteps)
-			local mapWidth=if tall then w-6 else math.floor(w*mapFrac)-6
+			local mapWidth=if tall then w-6 else math.floor(w*(1-left))-6
 			local stepWidth=math.clamp(math.floor((mapWidth-17-6*(#row.nodes-1))/math.max(1,#row.nodes)),54,112)
 			local lockedBranchShown={}
 			for i,n in row.nodes do
@@ -372,12 +402,15 @@ function P.using(rt)
 				local b=btn(stages,"StoryStage_"..n.id,text,UDim2.new(),UDim2.fromOffset(stepWidth,43),n.id==chosen.id,function() pick(n) end)
 				b.LayoutOrder=i;b:SetAttribute("QuestStageId",n.id);b.Active=n.status~="clue"
 			end
-			local details=area("StoryJournalRightDetail",UDim2.fromScale(left+mapFrac,0),if tall then UDim2.new(1,-6,0,384) else UDim2.new(1-left-mapFrac,-1,1,-1),3)
+			return
+			end
+			local details=area("StoryJournalRightDetail",UDim2.fromScale(left,0),if tall then UDim2.new(1,-6,0,414) else UDim2.new(1-left,-1,1,-1),3)
+			details.BackgroundColor3=PAPER
 			local sc=list(details,"StoryJournalDetailBody",UDim2.fromOffset(7,7),UDim2.new(1,-14,1,-13),"y")
 			local idx=0
 			local function right(name,copy,height,px,strong,color)
 				idx+=1
-				local t=txt(sc,name,copy,px,strong,color,UDim2.new(),UDim2.new(1,-5,0,height));t.LayoutOrder=idx
+				local t=txt(sc,name,copy,px,strong,color or PAPER_INK,UDim2.new(),UDim2.new(1,-5,0,height));t.LayoutOrder=idx
 				t.TextYAlignment=Enum.TextYAlignment.Top
 				t.AutomaticSize=Enum.AutomaticSize.Y
 				return t
@@ -386,6 +419,60 @@ function P.using(rt)
 				idx+=1
 				local b=btn(sc,name,copy,UDim2.new(),UDim2.new(1,-6,0,44),true,command);b.LayoutOrder=idx
 			end
+			local statusText=STATUS_LABEL[row.status] or "단서"
+			if not selectedVisible then
+				right("SelectedStoryName",if row.teaser then "확인된 단서" else "아직 알려지지 않은 이야기",35,26,true,PAPER_INK)
+				right("StoryKnownText",row.teaser or "확인된 단서가 아직 없어요.",42,16,false,PAPER_META)
+				return
+			end
+			local port=chosen.portId and ctx.Ports.Ports[chosen.portId]
+			local place=chosen.place or (port and port.name)
+			local category=CATEGORY_LABEL[row.category] or "독립"
+			right("StoryDetailKicker",category.." 이야기  /  "..(place or row.location or titleFor(AREAS,row.region)).."   ·   "..statusText,23,14,false,PAPER_META)
+			right("SelectedStoryName",if row.category=="companion" then chosen.title else host.name,40,28,true,PAPER_INK)
+			local companionPortrait=row.artCompanion and ctx.companionArt(row.artCompanion)
+			local intro=block(sc,"StoryCurrentChapter",UDim2.new(),UDim2.new(1,-5,0,if companionPortrait then 164 else 110),PAPER)
+			idx+=1;intro.LayoutOrder=idx
+			local usable=if companionPortrait then UDim2.new(.65,-12,0,76) else UDim2.new(1,-10,0,62)
+			txt(intro,"SelectedStageHeading","현재 기록  ·  "..chosen.index.." / "..row.total.."장",15,true,PAPER_META,UDim2.fromOffset(3,0),UDim2.new(.65,0,0,26))
+			local current=txt(intro,"StoryKnownText",chosen.text or row.teaser or chosen.goal or chosen.title,16,false,PAPER_INK,UDim2.fromOffset(3,29),usable)
+			current.TextYAlignment=Enum.TextYAlignment.Top
+			if place then
+				local location=txt(intro,"CurrentStoryPlace",place,14,true,PAPER_META,UDim2.fromOffset(3,if companionPortrait then 116 else 88),UDim2.new(.65,-12,0,21))
+				location.TextTruncate=Enum.TextTruncate.AtEnd;location.TextWrapped=false
+			end
+			if companionPortrait then
+				local portrait=block(intro,"CompanionPortraitFrame",UDim2.new(.66,0,0,0),UDim2.new(.34,-4,1,-2),NAVY)
+				border(portrait)
+				picture(portrait,"RegisteredCompanionPortrait",companionPortrait,UDim2.fromOffset(4,4),UDim2.new(1,-8,1,-8),true)
+			end
+			local cue=ctx.motion
+			if cue and cue.id and (chosen.questId==cue.id or chosen.id==cue.id or row.id==cue.id) then
+				local cueKey=tostring(cue.id)..":"..tostring(cue.step or "")..":"..tostring(cue.clue or false)
+				if state.detailCue~=cueKey then
+					state.detailCue=cueKey
+					local seal=right("StoryNewRecordCue",if cue.clue then "새 단서가 기록됐어요" else "새 기록이 열렸어요",22,14,true,PAPER_META)
+					if rt.TweenService and rt.TweenInfo then
+						seal.TextTransparency=1
+						rt.TweenService:Create(seal,rt.TweenInfo.new(.25),{TextTransparency=0}):Play()
+					end
+				end
+			end
+			local track=list(sc,"StoryProgressChapters",UDim2.new(),UDim2.new(1,-7,0,46),"x")
+			idx+=1;track.LayoutOrder=idx
+			local used={}
+			for _, n in row.nodes do
+				if not used[n.index] then
+					used[n.index]=true
+					local label=tostring(n.index).."장 · "..(if n.status=="clue" then "잠김" else (STATUS_LABEL[n.status] or "기록"))
+					local chapter=btn(track,"StoryChapterProgress_"..n.index,label,UDim2.new(),UDim2.fromOffset(92,42),n.id==chosen.id,function() pick(n) end)
+					chapter.Active=n.status~="clue"
+					chapter.LayoutOrder=n.index
+				end
+			end
+			rightButton("ShowStoryReadOnlyMap","현장 지도 보기",function()
+				update(function() state.showMap=true end)
+			end)
 			local artworkId, artworkAction, monochrome
 			local artKnowledge=chosen.knowledge or (row.artKnowledge and ctx.ownsKnowledge(row.artKnowledge) and row.artKnowledge)
 			if artKnowledge then
@@ -402,7 +489,7 @@ function P.using(rt)
 			end
 			if not artworkId and selectedVisible then
 				if row.historical then artworkId=ctx.historyArt(row.historical)
-				elseif row.artCompanion then artworkId=ctx.companionArt(row.artCompanion) end
+				end
 			end
 			if artworkId or monochrome then
 				idx+=1
@@ -419,20 +506,21 @@ function P.using(rt)
 					local st=inspect:FindFirstChildOfClass("UIStroke");if st then st.Enabled=false end
 				end
 			end
-			right("SelectedStoryName",host.name,26,22,true,INK)
-			right("SelectedStageHeading",if selectedVisible then chosen.title else "다음 단계 미확인",22,18,true,GOLD)
-			right("StoryKnownText",if selectedVisible then chosen.text or row.teaser or "" elseif row.progress==0 then row.teaser or "확인된 단서가 아직 없어요." else "앞의 기록을 완료하면 다음 장소를 알 수 있어요.",35,14,false,PALE)
 			if selectedVisible and chosen.id==row.next.id and row.status~="done" then
-				right("ActualNextObjective","지금 할 일 · "..(chosen.goal or chosen.title),25,15,false,INK)
+				right("ActualNextObjective","지금 할 일 · "..(chosen.goal or chosen.title),25,15,false,PAPER_INK)
+				local activity=chosen.questId and ctx.journalActivity and ctx.journalActivity(chosen.questId)
+				if activity and ctx.onOpenJournalActivity then
+					rightButton("OpenLinkedJournalActivity",activity,function() ctx.onOpenJournalActivity(chosen.questId) end)
+				end
 			end
 			if chosen.knowledge then
 				local k=ctx.knowledgeDef(chosen.knowledge)
-				if k then right("StoryKnowledgeName","발견 기록 · "..k.name,21,15,true,INK) end
+				if k then right("StoryKnowledgeName","발견 기록 · "..k.name,21,15,true,PAPER_INK) end
 				rightButton("ReadStoryKnowledge","백과에서 보기",function() ctx.onReward(chosen.knowledge,false) end)
 			end
 			if chosen.battle then
 				local b=ctx.CB.def(chosen.battle)
-				if b then right("StoryBattleRewardName",(chosen.battleSourceLabel or "배틀 카드").." · "..b.name,21,15,true,INK) end
+				if b then right("StoryBattleRewardName",(chosen.battleSourceLabel or "배틀 카드").." · "..b.name,21,15,true,PAPER_INK) end
 			end
 			if chosen.battleOwned then rightButton("ReadStoryBattleCard","배틀 카드 자세히",function() ctx.onReward(chosen.battle,true) end)
 			elseif chosen.battle and chosen.chest then rightButton("ReadStoryBattleCard","배틀 카드 자세히 · 미보유",function()
@@ -452,7 +540,7 @@ function P.using(rt)
 						and (not state.localOnly or variant.here) then table.insert(visible,variant) end
 				end
 				if #visible>1 then
-					right("SharedStoryBattlePaths","이 이야기의 배틀 경로",22,14,true,PALE)
+					right("SharedStoryBattlePaths","이 이야기의 배틀 경로",22,14,true,PAPER_META)
 					for _,variant in visible do
 						local b=ctx.CB.def(variant.rewardCard)
 						if b then rightButton("ReadActualBattleBranch_"..variant.key,(if variant==row then "•  " else "")..b.name,function()
@@ -462,7 +550,7 @@ function P.using(rt)
 				end
 			end
 			-- Opening a known existing path only changes this window's reading state, never an action remote.
-			if selectedVisible and openExisting then
+			if selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" then
 				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
 			end
 		end

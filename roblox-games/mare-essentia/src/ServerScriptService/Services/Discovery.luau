@@ -48,6 +48,12 @@ return function(D, S)
 		return RARITY_PATH[card.rarity] or "현장 조사"
 	end
 
+	local function fusionForCard(state, card)
+		local tree = D.KnowledgeTree
+		local node = tree and tree.ById and tree.ById[card.id]
+		return node and tree.fusionProgress(state, node.disc) or nil
+	end
+
 	-- [2/3 연계 연구] 기존 도감·연구·동료·퀘스트 저장만 읽는다.
 	local function cardBlockReason(state, card)
 		if not card then return "존재하지 않는 카드예요" end
@@ -55,7 +61,11 @@ return function(D, S)
 		if card.fromYear and year < card.fromYear then
 			return string.format("%d년 이후 연구할 수 있는 지식이에요", card.fromYear)
 		end
-		if card.visitPort==state.portId and D.Cards.RegionalResearchIds and D.Cards.RegionalResearchIds[card.id] then
+		local fusion = fusionForCard(state, card)
+		if fusion and not fusion.open then
+			return "모든 선행 학문 보고 필요: " .. D.KnowledgeTree.fusionChecklist(fusion)
+		end
+		if card.visitPort == state.portId and (fusion or (D.Cards.RegionalResearchIds and D.Cards.RegionalResearchIds[card.id])) then
 			local minimum=D.Facilities.visitMinimum("scholar",state.portId)
 			local dev=if minimum and minimum>1 then S.Village.portDev(state,state.portId) else nil
 			if not D.Facilities.has("scholar",state.portId,S.Harbor.level(state),dev and dev.level) then
@@ -121,12 +131,19 @@ return function(D, S)
 	end
 
 
+	-- 새로 지정한 문헌 카드는 실제 서재 액션만 지급한다. 출처 문자열을 완료 증빙으로 쓰지 않는다.
+	local studyReceipt = {}
 	-- 카드 발견 처리. 새로 발견했으면 true.
-	local function grantCard(state, cardId, msgs, origin)
+	local function grantCard(state, cardId, msgs, origin, receipt: any?)
 		local card = D.Cards.ById[cardId]
 		if not card or state.discovered[cardId] then
 			return false
 		end
+		if card.research and card.research.studyOnly and receipt ~= studyReceipt then return false end
+		-- 융합 지식은 일반 방문이나 보상 경로가 아닌 실제 서재 문헌 연구를 통과해야 한다.
+		local fusion = fusionForCard(state, card)
+		if fusion and (type(origin) ~= "table" or origin.method ~= "research"
+			or card.visitPort ~= state.portId or cardBlockReason(state, card)) then return false end
 		state.discovered[cardId] = true
 		-- [개인 탐험 백과] 서버가 판정한 최초 획득 경위만 저장한다.
 		-- 기존 획득 수량·보상·드롭 확률은 변경하지 않는다.
@@ -208,6 +225,25 @@ return function(D, S)
 			and not cardBlockReason(state,D.Cards.ById[quest.cardId])
 	end
 
+
+	local function mineEntryBlock(site)
+		if site.id ~= "falun_mine" then return nil end
+		local status = S.Econ and S.Econ.mineHydrology and S.Econ.mineHydrology(site.id)
+		if status and status.status == "closed" then
+			return "팔룬 광산의 낮은 통로에 물이 차 새 입장을 잠시 멈췄어요. 수위가 내려가면 다시 열려요."
+		end
+		return nil
+	end
+
+	local function siteEntryBlockReason(state, site)
+		local original = siteBlockReason(state, site)
+		if original or site.id ~= "falun_mine" then return original end
+		-- A prior accepted checkpoint is a genuine continuation, including after rejoin.
+		local run = fieldRuns[state]
+		if (run and run.siteId == site.id and not run.committed) or checkpointOf(state, site) then return nil end
+		return mineEntryBlock(site)
+	end
+
 	local function exactClueSite(state,quest,site)
 		local clue=quest and quest.discoveryClue
 		return clue and quest.portId==state.portId and clue.siteId==site.id
@@ -249,12 +285,25 @@ return function(D, S)
 		if survey and not table.find(site.pool,target) then return false,"이 현장에 왕궁이 확인할 기록이 없어요" end
 		local cp=if survey or acquisition or companionArchive then nil else checkpointOf(state,site)
 		if cp and target and cp.cardId~=target then cp=nil end
+		local stageAtEntry = if cp then cp.stage else 0
+		local active = fieldRuns[state]
+		-- The same validated entry or a retry of its response must not replace the active run.
+		-- Keep normal return (committed), different destinations and distinct quest routes separate.
+		if active and not active.committed and active.siteId == site.id and active.stage == stageAtEntry
+			and active.cardAcquisitionId == acquisition and active.courtSurveyId == survey
+			and active.storyQuestId == (story and story.id) and active.storyClueId == (clue and clue.id)
+			and active.companionArchive == (companionArchive == true) then
+			return true, "", active.id, table.clone(active.encounter)
+		end
+		-- The verified replay above and a saved checkpoint retain their access.
+		local mineBlock = if cp then nil else mineEntryBlock(site)
+		if mineBlock then return false, mineBlock end
 		nextFieldRunId += 1
 		-- [서버 편성] 클라이언트가 보낸 위험도·적 수·최대 체력은 읽지 않는다.
 		local enemyCount, bossCount = D.ActionCombat.fieldEnemyCounts(site.minLevel)
 		local encounter={enemyCount=enemyCount,bossCount=bossCount,bossMaxHp=D.ActionCombat.fieldEnemyMaxHp("boss"),
 			storyGuard=story and story.fieldGuard}
-		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = if cp then cp.stage else 0, cardId=if acquisition then observation elseif target then target elseif cp then cp.cardId else nil,
+		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = stageAtEntry, cardId=if acquisition then observation elseif target then target elseif cp then cp.cardId else nil,
 			cardAcquisitionId=acquisition,courtSurveyId=survey,storyQuestId=story and story.id,storyClueId=clue and clue.id,encounter=encounter,companionArchive=companionArchive==true }
 		-- 편성만 확정한다. 현장 위치·공격 판정은 아직 서버에 이관하지 않았다.
 		return true, "", nextFieldRunId, table.clone(encounter)
@@ -463,6 +512,9 @@ return function(D, S)
 				return false,"지정 단서의 마지막 조사 기록이 필요해요"
 			end
 			p.observedCardId = checkpoint.cardId
+		else
+			local mineBlock = mineEntryBlock(site)
+			if mineBlock then return false, mineBlock end
 		end
 
 		local remaining = {}
@@ -549,7 +601,68 @@ return function(D, S)
 		return true,table.concat(msgs,"\n")
 	end
 
+	local STUDY_CITY_REASON = {
+		city = "도시 규모가 공방 실용화 기준에 못 미쳐요.",
+		research = "도시 공예 연구가 기준에 못 미쳐요.",
+		capital = "시청 국고가 공방 비용에 부족해요.",
+		resource = "도시에 필요한 원료가 부족해요.",
+		prerequisite = "먼저 필요한 도시 기술을 도입해야 해요.",
+		adopted = "이 도시는 개량 유리 공방을 운영해요.",
+		recorded = "렌즈 검증은 베네치아 시청에 이미 기록됐어요.",
+		ready = "도시가 기존 조건을 갖춰 공방 실용화를 검토할 수 있어요.",
+		unavailable = "도시 시뮬레이션을 확인할 수 없어요.",
+	}
+
+	local function civicStudyBlock(state, study)
+		if state.portId ~= study.portId then return "베네치아 서재에서 검증할 수 있어요." end
+		local dev = S.Village.portDev(state, study.portId)
+		if not dev or not D.Facilities.has("scholar", study.portId, S.Harbor.level(state), dev.level) then
+			return "실제로 서재가 열린 뒤 렌즈를 검증할 수 있어요."
+		end
+		local proof = D.KnowledgeTree.technologyStudyProgress(state, study.id)
+		if not proof or not proof.open then
+			local missing = {}
+			for _, section in ipairs(study.requirements) do
+				for _, id in ipairs(section.cards) do
+					if not (state.discovered[id] and state.reported[id]) then
+						table.insert(missing, D.Cards.ById[id].name)
+					end
+				end
+			end
+			return "먼저 조사하고 보고할 자료: " .. table.concat(missing, " · ")
+		end
+		if not S.Econ or not S.Econ.civicStudyStatus then return STUDY_CITY_REASON.unavailable end
+		local status, nextCondition = S.Econ.civicStudyStatus(state, study)
+		if status == "ready" then return nil, STUDY_CITY_REASON[nextCondition] end
+		if status == "recorded" then return STUDY_CITY_REASON.recorded, STUDY_CITY_REASON[nextCondition] end
+		return STUDY_CITY_REASON[status] or STUDY_CITY_REASON.unavailable
+	end
+
+	local function civicStudies(state)
+		local rows = {}
+		for _, study in pairs(D.KnowledgeTree.TechnologyStudies) do
+			if study.portId == state.portId then
+				local blocked, nextCondition = civicStudyBlock(state, study)
+				local proof = D.KnowledgeTree.technologyStudyProgress(state, study.id)
+				table.insert(rows, { id = study.id, name = study.name, detail = study.detail, blocked = blocked,
+					complete = proof.complete, total = proof.total, nextCondition = nextCondition })
+			end
+		end
+		return rows
+	end
+
 	function handlers.StudyKnowledgeCard(state, p)
+		if type(p) == "table" and p.technologyStudyId ~= nil then
+			local rule = type(p.technologyStudyId) == "string" and D.KnowledgeTree.TechnologyStudies[p.technologyStudyId]
+			if not rule or p.cardId ~= nil then return false, "알 수 없는 도시 실험이에요." end
+			local why = civicStudyBlock(state, rule)
+			if why then return false, why end
+			local outcome, nextCondition = S.Econ.adoptCivicStudy(state, rule.id)
+			if outcome ~= "applied" then return false, STUDY_CITY_REASON[outcome] or STUDY_CITY_REASON.unavailable end
+			local followup = if nextCondition == "adopted" then "개량 유리 공방 실용화를 시청에 제안했어요."
+				else STUDY_CITY_REASON[nextCondition]
+			return true, "세 보고를 대조해 베네치아의 유리 가공 연구에 보탰어요. " .. (followup or "")
+		end
 		local cardId = type(p) == "table" and type(p.cardId) == "string" and p.cardId
 		local selected = cardId and D.Cards.ById[cardId]
 		if not selected or not selected.visitPort or not selected.research or not selected.research.reported then
@@ -580,7 +693,7 @@ return function(D, S)
 			end
 		end
 		local msgs={selected.name.." 연구를 완료했다."}
-		if not grantCard(state,selected.id,msgs,{method="research",storyEvidence=ownArc~=nil,scholarStory=ownArc and ownArc.id}) then
+		if not grantCard(state,selected.id,msgs,{method="research",storyEvidence=ownArc~=nil,scholarStory=ownArc and ownArc.id},studyReceipt) then
 			return false, "이미 등록된 지식이에요"
 		end
 		if beginArc and ownArc then
@@ -588,6 +701,8 @@ return function(D, S)
 			state.stats.scholarStories[ownArc.id]={proof=ownArc.entry,source="study"}
 		end
 		if ownArc and S.ScholarResearch then S.ScholarResearch.settle(state,ownArc.id,selected.id,msgs) end
+		-- 똑같은 카드가 이미 있거나 다른 경로로 획득한 경우 이 기록을 만들 수 없다.
+		if D.FirstTechnologyResearch then D.FirstTechnologyResearch.queue(state, selected) end
 		return true, table.concat(msgs, "\n")
 	end
 
@@ -620,5 +735,5 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
-	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, siteBlockReason = siteBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf }
+	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf }
 end

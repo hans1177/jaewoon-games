@@ -254,7 +254,28 @@ local KNOWLEDGE_ROUTE_REGION = {
 	west_africa = "africa", east_africa = "africa", south_asia = "southeast_asia",
 	southeast_asia = "southeast_asia", east_asia = "east_asia", americas = "new_world", pacific = "pacific",
 }
-local KNOWLEDGE_SINGLE: {[string]: {region:string,teaser:string?,clueScene:string?,track:string?,stage:number?}} = {
+local KNOWLEDGE_SINGLE: {[string]: {region:string,teaser:string?,clueScene:string?,track:string?,stage:number?,title:string?}} = {
+	q_side_korea_1 = {region="east_asia",track="local_korea",stage=1,title="부채에 그린 낮은 길"},
+	q_side_korea_2 = {region="east_asia",track="local_korea",stage=2,title="부채에 그린 낮은 길"},
+	q_side_korea_3 = {region="east_asia",track="local_korea",stage=3,title="부채에 그린 낮은 길"},
+	q_side_japan_1 = {region="east_asia",track="local_japan",stage=1,title="산에서 내려온 글자",clueScene="데지마 교류 기록을 먼저 확인한다."},
+	q_side_japan_2 = {region="east_asia",track="local_japan",stage=2,title="산에서 내려온 글자"},
+	q_side_japan_3 = {region="east_asia",track="local_japan",stage=3,title="산에서 내려온 글자"},
+	q_side_dejima_interpreter_1 = {region="east_asia",track="local_dejima_interpreter",stage=1,title="거꾸로 찍힌 이름",teaser="한 구리 짐에 붙었다는 인수표에 서로 다른 이름이 적혔다. 필사공은 데지마에서 그 이유를 찾아 달라고 한다."},
+	q_side_dejima_interpreter_2 = {region="east_asia",track="local_dejima_interpreter",stage=2,title="거꾸로 찍힌 이름"},
+	q_side_dejima_interpreter_3 = {region="east_asia",track="local_dejima_interpreter",stage=3,title="거꾸로 찍힌 이름"},
+	q_side_malabar_1 = {region="southeast_asia",track="local_malabar",stage=1,title="시장의 붉은 추",clueScene="캘리컷 일대에서 붉은 석류석 표본을 확인한다."},
+	q_side_malabar_2 = {region="southeast_asia",track="local_malabar",stage=2,title="시장의 붉은 추"},
+	q_side_malabar_3 = {region="southeast_asia",track="local_malabar",stage=3,title="시장의 붉은 추"},
+	q_side_calicut_drain_1 = {region="southeast_asia",track="local_calicut_drain",stage=1,title="비가 그친 뒤의 젖은 밭",teaser="같은 비를 맞았는데 후추밭 한쪽만 잠겼다. 캘리컷 학자가 밭을 먼저 살펴보자고 한다."},
+	q_side_calicut_drain_2 = {region="southeast_asia",track="local_calicut_drain",stage=2,title="비가 그친 뒤의 젖은 밭"},
+	q_side_calicut_drain_3 = {region="southeast_asia",track="local_calicut_drain",stage=3,title="비가 그친 뒤의 젖은 밭"},
+	q_side_swahili_1 = {region="africa",track="local_swahili",stage=1,title="손님을 기다리는 문",clueScene="스톤 타운의 골목과 문을 기록한다."},
+	q_side_swahili_2 = {region="africa",track="local_swahili",stage=2,title="손님을 기다리는 문"},
+	q_side_swahili_3 = {region="africa",track="local_swahili",stage=3,title="손님을 기다리는 문"},
+	q_side_new_spain_1 = {region="new_world",track="local_new_spain",stage=1,title="탕 소리가 두 번 나는 우물",clueScene="베라크루스 내륙 광산에서 자연 구리 표본을 확인한다."},
+	q_side_new_spain_2 = {region="new_world",track="local_new_spain",stage=2,title="탕 소리가 두 번 나는 우물"},
+	q_side_new_spain_3 = {region="new_world",track="local_new_spain",stage=3,title="탕 소리가 두 번 나는 우물"},
 	q_story_arsenal = {region="europe",
 		teaser="두 배의 이름 아래 같은 인장이 찍혀 있었다. 한 줄을 지우려던 서기가 붓을 멈췄다.",
 		clueScene="부두에서 본 조선소 문양은 장부 속 인장과 닮아 있었다. 이제 서기에게 돌아가 두 이름을 보여 주자."},
@@ -286,19 +307,20 @@ function A.knowledgeStories(quests: any): ({any}, {[string]: any})
 	for _, q in quests.Quests do
 		local single = KNOWLEDGE_SINGLE[q.id]
 		if q.kind ~= "discover_card" or not q.exploreSite or not q.cardId then continue end
-		local realm = q.expandedCompanionRegion or (single and single.region) or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId])
+		local homeOpening = A.isLocalCompanionOpening(q) and q.nation
+		local realm = q.expandedCompanionRegion or (if homeOpening then "europe" else nil) or (single and single.region) or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId])
 		if not realm then continue end
 		local track = (single and single.track) or q.routeId
-		local key = if q.expandedCompanionId then "companion:"..q.expandedCompanionId else "discovery:" .. (track or q.id)
+		local key = if q.expandedCompanionId then "companion:" .. q.expandedCompanionId elseif homeOpening then "opening:" .. homeOpening else "discovery:" .. (track or q.id)
 		local story = storySets[key]
 		if not story then
-			story = {key=key,name=if q.expandedCompanionId then (q.speaker.." · "..q.name) elseif track=="pacific" then "별이 가려진 항로" elseif track=="willow" then "장부에 남은 버드나무" elseif single then q.name else q.routeName or q.name,region=realm,origin=realm,
-				knowledge=true,expandedCompanionId=q.expandedCompanionId,steps={},clue=q.discoveryClue,clueScene=single and single.clueScene,
+			story = {key=key,name=if q.expandedCompanionId then ((q.speaker or q.name).." · "..q.name) elseif track=="pacific" then "별이 가려진 항로" elseif track=="willow" then "장부에 남은 버드나무" elseif single then single.title or q.name else q.routeName or q.name,region=realm,origin=realm,
+				knowledge=true,startNation=homeOpening,expandedCompanionId=q.expandedCompanionId,steps={},clue=q.discoveryClue,clueScene=single and single.clueScene,
 				teaser=(single and single.teaser) or firstLine(q.story) }
 			storySets[key] = story
 			table.insert(out, story)
 		end
-		table.insert(story.steps,{q=q,stage=q.expandedCompanionStage or (single and single.stage) or q.difficulty or 1,exact=q.expandedCompanionId~=nil or EXACT_EVIDENCE[q.exploreSite]==q.cardId})
+		table.insert(story.steps,{q=q,stage=q.expandedCompanionStage or (if homeOpening then tonumber(string.match(q.id,"_(%d)$")) else nil) or (single and single.stage) or q.difficulty or 1,exact=q.expandedCompanionId~=nil or not not homeOpening or EXACT_EVIDENCE[q.exploreSite]==q.cardId})
 		byQuest[q.id] = story
 	end
 	for _, story in out do
@@ -377,14 +399,15 @@ end
 
 A.ScholarStories={
 	{id="antwerp-words",port="antwerp",region="europe",entry="lang_port_interview",middle="lang_manuscript_reading",final="lang_translation_method",
-		name="저울 옆의 두 언어",
-		investigateLabel="상인의 장부 대조", question="‘주문 취소’라고 옮긴 문장은 화물 인계를 미뤘다는 표시 옆에 있었다. 두 장부를 대조하면?",
-		answers={"주문이 없던 일이 됐다","인계 시각만 바뀌었다"}, correct=2,
-		evidence="상인이 원문 아래에 새 인계 시각을 직접 적었다. 사라진 주문이 아니라 늦어진 화물이었다.",
-		opening="안트베르펜 부두. 목소리를 낮춘 상인이 같은 거래를 두 가지 말로 적었다. 한쪽 장부에서는 주문이 취소된 것처럼 보였다.",
-		middleText="상인은 거래할 때 쓰던 말을 라틴어 문단 옆에 놓아 주었다. 어느 표현을 번역하면 사라진 주문이 되살아나는지 원본에서 찾아보자.",
-		finalText="두 사람이 같은 말을 쓰고도 서로 다른 내용을 읽고 있었다. 비교해 낸 번역을 따로 적어 다음 선원이 장부를 잘못 읽지 않게 하자.",
-		ending="교정된 두 장이 같은 화물에 묶였다. 주문이 취소됐다는 소문은 장부에서 사라졌다."},
+		name="두 언어 영수증",
+		investigateLabel="서재 탁자에서 영수증 대조",
+		question="길 한쪽의 상회 사본에는 ‘천 여섯 묶음’, 맞은편 창고의 라틴어 인수증에는 ‘천 스물네 장’이라고 적혀 있다. 같은 거래라면 먼저 무엇을 대조해야 할까?",
+		answers={"두 문서에 적힌 장부 번호와 한 묶음의 장수","숫자가 적은 쪽을 빼고 큰 값 그대로 적기"}, correct=1,
+		evidence="두 영수증의 장부 번호가 열일곱으로 같다. 창고 인수증에는 묶음마다 천 네 장을 받았다는 작은 글씨가 남아 있다.",
+		opening="안트베르펜 서재. 길 건너 두 가게가 같은 천을 두고 서로 다른 수량을 적어 냈다. 견습 서기는 어느 쪽이 거짓말을 하는지 묻는다. 서재 사서가 두 원본을 탁자에 나란히 펼친다.",
+		middleText="상회 사본은 묶음을 셌고 창고 인수증은 풀어 놓은 천 장수를 셌다. 묶음 여섯에 네 장씩 들어 있다는 원문을 다시 읽고, 장부 번호와 단위는 서로 다른 줄에 옮겨 적는다.",
+		finalText="서재에서 두 문서를 각각 보고한 뒤 비교 연구를 마친다. 단위를 병기한 대조표는 원본을 대신하지 않으며, 장부에 없던 가격이나 채무도 만들지 않는다.",
+		ending="이야기 일지에 상회본과 창고본을 따로 남겼다. 서기는 두 영수증이 천 스물네 장을 서로 다른 단위로 적었다고 기록했다. 거래 조건을 바꾼 것은 없다."},
 	{id="lisbon-sea-law",port="lisbon",region="europe",entry="law_treaty_discovery",middle="law_code_interpretation",final="law_comparative_jurisprudence",
 		name="한 줄의 경계와 두 장의 계약",
 		investigateLabel="조약과 법전의 문서 확인", question="조약 사본은 항로의 경계선을 표시한다. 특정 선박의 화물 손실 책임은 어느 문서에서 확인할까?",
@@ -431,9 +454,9 @@ end
 A.CompanionStories={
 	{ id="h_portugal",region="europe",home="lisbon",scene="h_portugal_1",quest="cq_h_portugal",
 		join={name="지워진 항차 한 줄",site="auto_relic_lisbon_low",card="relic_ship_log",
-			hint="리스본 기록실에서 실제 항해 일지를 대조",beat="이네스는 먹 번진 줄을 다시 쓰면 아버지의 항로가 틀릴까 두려웠다. 실제 선박 일지를 보고 날짜와 계류선을 나누어 표시하자.",
-			ending="날짜는 읽혔지만 항구 이름은 끝내 알아보지 못했다. 이네스는 모르는 부분을 비워 둔 새 항해 장부를 품에 넣었다."},
-		name="끊긴 일지의 다음 쪽", opening="리스본에서 이네스가 천으로 감싼 낡은 일지를 열었다. 마지막 페이지에서는 빗물이 계류선 이름을 반쯤 지워 놓았다.",
+			hint="리스본 기록실에서 실제 항해 일지를 대조",beat="길드에서 같은 가마의 견본이라 부르던 두 조각에 다른 인수 표시가 나왔다. 이네스가 알아본 표시는 아버지 일지에서 지워진 항차와 닮았다. 선박 일지의 날짜와 계류선 기록을 먼저 대조하자.",
+			ending="같은 가마라는 말은 물품을 받는 과정에서 생긴 착오였다. 이네스는 읽어 낸 날짜로 누명을 벗기고도, 알 수 없는 아버지 항차의 마지막 항구는 빈칸으로 두었다."},
+		name="끊긴 일지의 다음 쪽", opening="두 견본에 다른 인수 표시가 찍혀 있었다. 길드 서기가 이네스에게 선박 일지를 펼쳐 달라고 했다. 마지막 장에는 빗물이 계류선 이름을 반쯤 지워 놓았다.",
 		aboard="이네스가 닳은 일지를 품에 넣었다. 아직 남은 페이지에는 아버지 대신 자기 글씨로 항구를 적겠다고 했다." },
 	{ id="h_japan",region="east_asia",home="nagasaki",scene="h_japan_1",quest="cq_h_japan",
 		join={name="젖지 않는 표본함",good="lacquer",amount=1,
@@ -474,8 +497,14 @@ for _, arc in A.CompanionStories do
 	A.CompanionJoinByQuest[arc.joinQuest]=arc
 end
 
+local localOpeningNations: {[string]: boolean} = {denmark=true,sweden=true,venice=true}
+function A.isLocalCompanionOpening(q: any): boolean
+	return q~=nil and localOpeningNations[q.nation]==true
+		and string.match(q.id, "^pr_"..q.nation.."_[1-4]$")~=nil
+end
+
 function A.isLinkedQuest(q: any): boolean
-	return q~=nil and not q.cardAcquisitionPaused and (q.id=="q_lost_chart_house" or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or A.CompanionJoinByQuest[q.id]~=nil or KNOWLEDGE_SINGLE[q.id]~=nil
+	return q~=nil and not q.cardAcquisitionPaused and (q.id=="q_lost_chart_house" or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or A.CompanionJoinByQuest[q.id]~=nil or A.isLocalCompanionOpening(q) or KNOWLEDGE_SINGLE[q.id]~=nil
 		or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId]~=nil) or q.id=="q_first_discovery" or q.expandedCompanionId~=nil) == true
 end
 

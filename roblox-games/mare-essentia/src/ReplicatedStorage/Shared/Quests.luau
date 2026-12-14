@@ -574,14 +574,14 @@ local RegionalFieldQuests: { { any } } = {
 		{ "바이킹의 뱃머리", "viking_harbor", "bergen", "relic_viking_ship", "옛 바이킹 항구", "바이킹 배", "호박 운송 이야기를 따라간 선원이 오래된 북쪽 항구의 배를 증언한다. 베르겐에서 선박 구조와 역사 기록을 비교해." },
 		{ "철의 가격표", "stockholm_mine", "stockholm", "min_swedish_iron", "스톡홀름 철광", "스웨덴 철", "선박 장인의 증언은 철 공급과 연결된다. 스톡홀름 광산을 조사해 무역의 변화가 실제 기술에 미친 영향을 기록해." },
 		{ "북쪽 밤의 별", "auto_astronomy_copenhagen_low", "copenhagen", "ast_orion", "코펜하겐 천문 관측", "오리온자리", "장거리 항로를 설명하려면 광산과 바닷길뿐 아니라 밤하늘의 기준이 필요하다. 별을 관측하고 이전 항해 일지를 대조해." },
-		{ "붉은 광산의 증거", "falun_mine", "stockholm", "min_falun_copper", "팔룬 광산", "팔룬 구리", "상인에게서 오래된 광산 장부가 도착한다. 팔룬에서 구리의 흔적을 확인하고 북쪽 세계의 교역·자원·항해 기록을 완성해." },
+		{ "붉은 광산의 증거", "falun_mine", "stockholm", "min_falun_copper", "팔룬 광산", "팔룬 구리", "팔룬에서 오래 일한 광부는 바위가 노래하는 날엔 곡괭이를 내려놓는다고 했다. 에리크는 그 말이 우습다면서도 아버지가 쓰던 낡은 도구를 품에서 꺼냈다. 광산의 구리 흔적을 살펴보고, 아버지가 손님에게 보이지 않게 남겨 둔 수리 자국과 대조하자." },
 	} },
 		{ "red_sea", "홍해·북아프리카", {
 		{ "절벽의 홍학", "oran_cliffs", "oran", "zoo_flamingo", "오랑 해안 절벽", "홍학", "오랑 해안에서 물새 무리의 이동과 먹이활동을 조사해." },
 		{ "카르타고 항구의 동전", "tunis_ruins2", "tunis", "relic_carthage_coin", "카르타고 항구 터", "카르타고 동전", "카르타고 옛 항구에 남은 동전의 무늬와 거래 흔적을 기록해." },
 		{ "홍해의 물길", "aden_crater", "aden", "geo_red_sea", "아덴 분화구 저수지", "홍해", "아덴의 화산 지형을 따라 인도양과 이어지는 바닷길을 확인해." },
 		{ "산호초의 거인", "jeddah_reef", "jeddah", "zoo_whale_shark", "홍해 산호초", "고래상어", "제다 앞 산호초에서 고래상어의 이동을 관찰해." },
-		{ "페르세폴리스 원정", "muscat_persepolis", "muscat", "site_persepolis", "페르시아 내륙 원정 (페르세폴리스)", "페르세폴리스", "무스카트에서 내륙으로 떠나 고대 왕궁의 기둥과 터를 답사해." },
+		{ "페르세폴리스 원정", "muscat_persepolis", "muscat", "site_persepolis", "페르시아 내륙 원정 (페르세폴리스)", "페르세폴리스", "사라는 다리우스의 왕궁 터에 오르면 옛 왕에게 무슨 질문을 할지 줄곧 생각했다. 그런데 돌계단 앞에 선 안내인이 물었다. ‘왕의 이름은 다들 아는데, 이 돌을 메고 올라온 사람은 누가 기억합니까?’ 사라는 내륙에 온 이유를 고쳐 쓰기 전에 페르세폴리스의 기둥과 돌에 새긴 사람들을 기록한다." },
 	} },
 	{ "west_africa", "서아프리카", {
 		{ "세네갈의 마른 바람", "saint_louis_river", "saint_louis", "geo_harmattan", "세네갈 강 어귀", "하르마탄", "세네갈 강 어귀에서 하르마탄 바람과 항해 조건을 관측해." },
@@ -592,7 +592,7 @@ local RegionalFieldQuests: { { any } } = {
 	} },
 	{ "east_africa", "동아프리카·희망봉", {
 		{ "몸바사 산호초", "mombasa_reef", "mombasa", "zoo_sea_snake", "산호초 해안", "바다뱀", "동아프리카 산호초를 지나는 바다뱀의 움직임을 관찰해." },
-		{ "스톤 타운의 골목", "zanzibar_stone", "zanzibar", "site_zanzibar_stone", "스톤 타운", "스톤 타운", "잔지바르의 옛 항구와 교역의 흔적을 조사해." },
+		{ "스톤 타운의 골목", "zanzibar_stone", "zanzibar", "site_zanzibar_stone", "스톤 타운", "스톤 타운", "스톤 타운에서 하산은 아버지 화첩에 그려진 문 앞을 찾아냈다. 장인은 집을 찾았다는 말에 웃었다. ‘젊은이, 문짝은 옮겨 달 수 있어도 골목의 굽이까지 옮기진 못하네.’ 하산과 함께 돌담의 모퉁이와 문이 놓인 자리를 기록해, 화첩에서 빠진 골목을 찾아보자." },
 		{ "킬와의 조각 문", "kilwa_ruins", "kilwa", "relic_swahili_door", "킬와 옛 궁전 터", "조각된 문", "킬와의 장인은 문에서 떨어진 무늬를 복원하려 하지만 남의 집 문양으로 빈칸을 채울 수는 없다고 한다. ‘문을 가져올 필요는 없어. 아직 그 자리에 남아 있는 것을 기록해 주게.’ 옛 궁전 터에서 조각 문을 조사해 기록하자." },
 		{ "테이블 산의 꽃", "cape_table_mountain", "cape_town", "bot_protea", "테이블 산", "프로테아", "테이블 산의 독특한 프로테아 식물을 관찰해." },
 		{ "희망봉 측량", "cape_good_hope", "cape_town", "geo_cape_good_hope", "희망봉", "희망봉", "두 바다가 만나는 희망봉의 바람과 해안을 기록해." },
@@ -607,7 +607,7 @@ local RegionalFieldQuests: { { any } } = {
 	{ "southeast_asia", "동남아시아", {
 		{ "마닐라의 성벽", "manila_walls", "manila", "site_manila_intramuros", "인트라무로스", "인트라무로스", "마닐라의 옛 성벽과 항구의 흔적을 답사해." },
 		{ "호이안의 칠기", "hoi_an_lanterns", "hoi_an", "relic_lacquer_box", "호이안 옛 거리", "칠기 상자", "호이안에서 칠기 상자의 제작 기법을 조사해." },
-		{ "양곤의 파고다", "rangoon_shwedagon", "rangoon", "site_shwedagon", "쉐다곤 파고다", "쉐다곤 파고다", "쉐다곤 파고다의 역사와 건축을 기록해." },
+		{ "양곤의 파고다", "rangoon_shwedagon", "rangoon", "site_shwedagon", "쉐다곤 파고다", "쉐다곤 파고다", "쉐다곤에서 마리아는 안내인의 할머니가 새벽이면 어디에 서서 불탑을 바라봤는지 묻는다. 안내인은 가장 넓은 계단이 아닌, 볕이 처음 닿는 쪽을 가리킨다. 마리아가 빛나는 꼭대기만 그리려다 붓을 내린다. 그 자리에 서서 층과 기단, 사람들이 오르는 길을 기록하자." },
 		{ "반다의 육두구", "banda_nutmeg", "banda", "bot_nutmeg_tree", "반다 육두구 숲", "육두구나무", "항구 장부의 육두구 한 자루가 어느 밭에서 왔는지 빠져 있다. 재배자는 상인의 표식만으로는 나무를 알 수 없다고 한다. 반다의 숲에서 육두구 열매를 관찰해, 거래 기록에 빠진 생산지의 이야기를 남기자." },
 		{ "코모도 섬 탐사", "komodo_island", "makassar", "zoo_komodo", "코모도 섬", "코모도왕도마뱀", "먼 섬에서 코모도왕도마뱀을 안전하게 관찰해." },
 	} },
@@ -615,13 +615,13 @@ local RegionalFieldQuests: { { any } } = {
 		{ "서해 갯벌의 두루미", "incheon_flats", "incheon", "zoo_crane", "서해 갯벌", "두루미", "인천 갯벌에서 두루미의 이동과 먹이활동을 관찰해." },
 		{ "광저우의 차밭", "canton_tea", "canton", "bot_tea_plant", "차밭 언덕", "차나무", "광저우 언덕에서 차나무와 재배 방식을 조사해." },
 		{ "데지마의 항해 기록", "nagasaki_dejima", "nagasaki", "site_dejima", "데지마", "데지마", "나가사키 데지마의 교류 흔적을 답사해." },
-		{ "후지 산의 지형", "edo_fuji", "edo", "geo_fuji", "후지 산 전망", "후지 산", "에도에서 후지 산의 지형을 기록해." },
+		{ "후지 산의 지형", "edo_fuji", "edo", "geo_fuji", "후지 산 전망", "후지 산", "에도의 그림 장수는 후지 산의 눈을 실제보다 길게 그려 주겠다고 했다. ‘어머니는 순례를 다녀온 날에도 저만큼은 못 봤다고 하셨는데요.’ 윤호는 형에게 보낼 그림에 무엇을 남길지 망설였다. 전망에서 산의 윤곽과 눈이 끊기는 선을 관찰해, 직접 본 후지 산을 기록하자." },
 		{ "동아시아 태풍 관측", "typhoon_sea", "macau", "geo_typhoon", "태풍 해역", "태풍", "마카오 앞바다에서 태풍과 거친 파도를 관측해." },
 	} },
 	{ "americas", "아메리카", {
 		{ "헤시피의 바다거북", "recife_reef", "recife", "am_turtle_green", "헤시피 암초", "푸른바다거북", "헤시피의 암초에서 푸른바다거북을 관찰해." },
 		{ "카카오 해안", "laguaira_coast", "la_guaira", "am_cacao_pod", "베네수엘라 해안", "카카오 꼬투리", "베네수엘라 해안의 카카오 열매를 기록해." },
-		{ "마야의 석비", "campeche_maya", "campeche", "am_maya_stela", "마야 해안 유적", "마야 석비", "캄페체 해안 유적의 마야 석비를 조사해." },
+		{ "마야의 석비", "campeche_maya", "campeche", "am_maya_stela", "마야 해안 유적", "마야 석비", "캄페체의 여행자는 글을 못 읽으니 저 석비는 장식이라고 말했다. 루시아는 닳은 부분과 깊이 새긴 부분을 손가락으로 가리켰다. ‘못 읽는 것하고 아무 말도 안 하는 건 다르잖아요.’ 돌에 남은 마야 글자와 인물의 윤곽을 함께 기록하자." },
 		{ "아마존 하구", "belem_amazon", "belem", "geo_amazon_mouth", "아마존 하구", "아마존 강 어귀", "벨렝에서 거대한 강과 바다가 만나는 지형을 측량해." },
 		{ "안데스 횡단", "andes_route", "buenos_aires", "geo_andes", "안데스 횡단", "안데스 산맥", "남미 산줄기를 넘어 안데스의 지형을 기록해." },
 	} },
@@ -652,6 +652,28 @@ for _, route in RegionalFieldQuests do
 		prev = id
 	end
 end
+
+-- 시작 지역에서 만나는 독립 에피소드. 시작 국적이 아니라 실제 현장과 선행 행동으로 검증한다.
+table.insert(Quests, { id="q_side_korea_1", name="부채가 가리킨 쪽", routeName="부채에 그린 낮은 길", leadSource="학자 아리의 메모", difficulty=1, kind="discover_card", portId="busan", exploreSite="busan_waegwan", cardId="relic_fan", amount=1, strand="history", summary="부산 왜관 현장 조사", story="아리가 왜관 필사자의 부채를 펴 보인다. 찻잔 받침에 가마 표식처럼 새겨진 선이 부채에도 있었다. 필사자 어머니는 그 선을 따라 집에 간다고 했지만, 그의 기억에서 그곳은 모두 물 아래다. 그림과 접힌 방향을 확인하자.", result="새 그림이라 생각한 자리에 접힌 자국이 있었다. 부채를 반만 펴면 두루미의 두 다리가 같은 방향을 가리킨다. 필사자는 어머니가 자기에게 지도를 남겼을지도 모른다고 말한다.", rewardCoins=100, rewardFame=5, rewardCareer="adventure", rewardXp=30 } :: Quest)
+table.insert(Quests, { id="q_side_korea_2", name="두루미가 기다린 때", routeName="부채에 그린 낮은 길", leadSource="왜관 필사자의 제보", difficulty=2, kind="discover_card", portId="incheon", exploreSite="incheon_flats", cardId="zoo_crane", amount=1, strand="history", summary="서해 갯벌 현장 조사", story="갯벌에서 두루미가 어디에 내려서는지 살피자. 필사자가 혼자 들어가는 건 겁난다고 솔직하게 말한다. 어머니는 기다릴 줄 모르는 사람에게 부채를 맡기지 않았다고 한다.", result="두루미는 부채에 그려진 돌 쪽에 섰다. 다만 길의 다른 쪽은 여전히 물에 잠겨 있다. 필사자는 어머니가 그린 부채가 잘못된 건지, 자기가 펼치는 순서를 모르는 건지 궁금해한다.", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_korea_1" } :: Quest)
+table.insert(Quests, { id="q_side_korea_3", name="마지막 부채살", routeName="부채에 그린 낮은 길", leadSource="왜관 필사자의 제보", difficulty=3, kind="discover_card", portId="incheon", exploreSite="incheon_flats", cardId="zoo_cormorant", amount=1, strand="history", summary="서해 갯벌 현장 조사", story="같은 갯벌에서 가마우지가 머무는 깊은 물과 두루미가 딛는 얕은 쪽을 비교하자. 새 한 마리를 더 보면 어느 선이 길이고 어느 선이 물인지 구분할 수 있다.", result="필사자는 부채를 끝까지 펼치지 않았다. 반만 펼친 그림이 아이를 업고 쉬어 가던 길이었다. 그는 모래에서 주운 돌에 줄 하나를 그어 다음 사람에게 쉬어 갈 곳을 남겼다.", rewardCoins=300, rewardFame=12, rewardCareer="adventure", rewardXp=60, after="q_side_korea_2" } :: Quest)
+table.insert(Quests, { id="q_side_japan_1", name="뒤집힌 이름", routeName="산에서 내려온 글자", leadSource="은광 기록", difficulty=1, kind="discover_card", portId="nagasaki", exploreSite="nagasaki_dejima", cardId="relic_woodblock", amount=1, strand="history", summary="데지마 현장 조사", story="목판공이 손님에게 읽어 준 지명이 찍힌 종이에선 거꾸로였다. 어느 쪽이 틀렸는지 쫓아온 광부는 글씨를 못 읽는 게 아니라, 자기 고향이 지도에서 지워졌다고 화를 낸다. 목판과 찍힌 글의 방향을 확인하자.", result="목판이 거꾸로인 건 실수가 아니었다. 다만 종이에 찍힌 지명은 실제로 두 군데에서 쓰이고 있었다. 잉크 자국만으로 어느 이름을 없앨 수는 없었다.", rewardCoins=100, rewardFame=5, rewardCareer="adventure", rewardXp=30, discoveryClue={siteId="nagasaki_dejima",cardId="site_dejima"} } :: Quest)
+table.insert(Quests, { id="q_side_japan_2", name="은빛 아닌 표본", routeName="산에서 내려온 글자", leadSource="은광 기록", difficulty=2, kind="discover_card", portId="nagasaki", exploreSite="silver_mine", cardId="min_silver_ore", amount=1, strand="history", summary="은광 산지 현장 조사", story="광부가 자기 고향의 돌 한 조각을 내민다. 지명이 다른 두 표본의 광석을 살펴 지도에 덧붙일 근거를 찾자.", result="쓸 은이 없는 것처럼 보인다는 이유로 인쇄공이 한 마을을 축약하려 했음을 알았다. 광부는 웃었다. ‘은이 안 난다고 우리가 인쇄비까지 안 낸 줄 아쇼?’", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_japan_1" } :: Quest)
+table.insert(Quests, { id="q_side_japan_3", name="두 마을의 글자", routeName="산에서 내려온 글자", leadSource="은광 기록", difficulty=3, kind="discover_card", portId="nagasaki", exploreSite="silver_mine", cardId="min_copper_ingot", amount=1, strand="history", summary="은광 산지 현장 조사", story="같은 산에서 은뿐 아니라 구리 생산의 흔적을 확인한다. 한 지도를 쓰면서도 두 마을을 헷갈리지 않게 해 줄 다른 표식을 찾아보자.", result="새 지도에서는 어느 쪽도 이름을 빼지 않았다. 한쪽에 은 표시를, 다른 쪽에 구리 표시를 더했다. 처음 산길을 가던 심부름꾼은 다시 묻지 않고 두 곳 다 찾아갔다.", rewardCoins=300, rewardFame=12, rewardCareer="adventure", rewardXp=60, after="q_side_japan_2" } :: Quest)
+table.insert(Quests, { id="q_side_malabar_1", name="돌을 사는 상인", routeName="시장의 붉은 추", leadSource="길드의 감정 의뢰", difficulty=1, kind="discover_card", portId="calicut", exploreSite="survey_25", cardId="min_agate", amount=1, strand="history", summary="캘리컷 일대 조사 현장 조사", story="길드 저울의 추가 깨졌다. 한 상인은 값비싼 붉은 돌로 바꾸자고 한다. 다른 상인은 그가 추를 팔려고 자기 저울의 흠을 숨긴다고 의심한다. 두 돌의 결을 기록하자.", result="붉은 색만으로는 어느 돌인지조차 알 수 없었다. 장부에는 저울 값만 쓰여 있고 누가 무게를 재는지는 비어 있었다. 그 칸부터 확인하기로 했다.", rewardCoins=100, rewardFame=5, rewardCareer="adventure", rewardXp=30, discoveryClue={siteId="survey_25",cardId="min_garnet"} } :: Quest)
+table.insert(Quests, { id="q_side_malabar_2", name="그늘에 놓인 저울", routeName="시장의 붉은 추", leadSource="길드의 감정 의뢰", difficulty=2, kind="discover_card", portId="calicut", exploreSite="calicut_pepper", cardId="bot_banyan", amount=1, strand="history", summary="캘리컷 후추밭 현장 조사", story="농부들은 반얀나무 그늘에서 수확 자루를 먼저 달았다고 한다. 나무의 위치와 밭의 경계를 확인해 길드가 무시한 첫 계량 장소를 찾아보자.", result="길드 추를 파는 상인은 시장의 저울만 맞으면 된다고 했다. 농부들은 그늘에서 달던 첫 기록도 증거로 써 달라고 했다. 둘의 숫자를 같은 장부에서 비교할 수 있게 됐다.", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_malabar_1" } :: Quest)
+table.insert(Quests, { id="q_side_malabar_3", name="후추보다 무거운 것", routeName="시장의 붉은 추", leadSource="길드의 감정 의뢰", difficulty=3, kind="discover_card", portId="calicut", exploreSite="calicut_pepper", cardId="bot_pepper_vine", amount=1, strand="history", summary="캘리컷 후추밭 현장 조사", story="후추가 익는 곳과 수확 뒤 말리는 곳을 차례로 살핀다. 물기가 빠지는 걸 저울의 속임수라고 생각했던 사람에게도 현장을 보여 주고 싶다.", result="마지막 장부에는 ‘밭에서 잰 값’과 ‘말린 뒤 잰 값’을 따로 적었다. 깨진 추를 팔려던 상인은 붉은 돌을 도로 주머니에 넣었다. 농부가 먼저 자기 이름을 쓰겠다고 펜을 들었다.", rewardCoins=300, rewardFame=12, rewardCareer="adventure", rewardXp=60, after="q_side_malabar_2" } :: Quest)
+table.insert(Quests, { id="q_side_swahili_1", name="정향 냄새 나는 문", routeName="손님을 기다리는 문", leadSource="스톤 타운 장인의 이야기", difficulty=1, kind="discover_card", portId="zanzibar", exploreSite="zanzibar_spice", cardId="relic_swahili_door", amount=1, strand="history", summary="정향 농장 현장 조사", story="스톤 타운의 장인은 밤마다 집 앞에서 누군가 문 무늬를 따라 두드린다고 했다. 할머니는 자리가 빈 집을 지키는 손님이라고 했다. 정향 농장에 옮겨 보관한 같은 문짝의 조각을 조사해 두드리는 순서와 비교하자.", result="무늬의 크기는 달라도 두드린 횟수는 같았다. 문을 만든 사람이 정한 표식이 아니라, 오래전에 아이들이 서로 찾아올 때 쓰던 박자라는 기억이 나왔다.", rewardCoins=100, rewardFame=5, rewardCareer="adventure", rewardXp=30, discoveryClue={siteId="zanzibar_stone",cardId="site_zanzibar_stone"} } :: Quest)
+table.insert(Quests, { id="q_side_swahili_2", name="첫 손님의 정향", routeName="손님을 기다리는 문", leadSource="스톤 타운 장인의 이야기", difficulty=2, kind="discover_card", portId="zanzibar", exploreSite="zanzibar_stone", cardId="bot_clove_tree", amount=1, strand="history", summary="스톤 타운 현장 조사", story="주민들은 정향 냄새가 마르면 손님이 다시 떠난다는 말을 한다. 마당과 시장에서 실제로 정향을 말리는 자리를 살펴, 냄새가 돌아오는 때를 기록하자.", result="냄새는 마당에서 새로 말리는 시간마다 돌아왔다. 장인은 그 시간에 문을 열어 두고, 어릴 적 같이 놀던 사람에게 보낼 쪽지를 한 장 적었다.", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_swahili_1" } :: Quest)
+table.insert(Quests, { id="q_side_swahili_3", name="물가에 비치는 사람", routeName="손님을 기다리는 문", leadSource="스톤 타운 장인의 이야기", difficulty=3, kind="discover_card", portId="zanzibar", exploreSite="zanzibar_mangrove", cardId="bot_mangrove", amount=1, strand="history", summary="맹그로브 물길 현장 조사", story="옛 놀이의 마지막 장소라는 맹그로브 물길에 간다. 뿌리와 물이 드나드는 곳을 관찰하고, 밀물에 건널 수 없는 시간도 표시하자.", result="장인은 빈집을 확인하고 돌아와 문 앞에 작은 자리를 내놓았다. 두드린 사람이 누구였는지는 끝내 모르지만, 다음 사람이 오면 먼저 앉힐 수는 있다고 했다.", rewardCoins=300, rewardFame=12, rewardCareer="adventure", rewardXp=60, after="q_side_swahili_2" } :: Quest)
+table.insert(Quests, { id="q_side_new_spain_1", name="아래로 떨어지지 않는 소리", routeName="탕 소리가 두 번 나는 우물", leadSource="광산 감독의 기록", difficulty=1, kind="discover_card", portId="veracruz", exploreSite="survey_am_c", cardId="am_limestone_cenote", amount=1, strand="history", summary="베라크루스 내륙 광산 현장 조사", story="광부들은 물이 드나드는 돌구멍에서 두 번째 소리가 나면 따라가지 말라고 한다. 광산 감독은 겁쟁이 이야기라고 웃지만 자기 동생도 그날 거기 있었다. 내륙 석회암 물구멍의 입구와 물 흔적을 살피자.", result="소리는 두 군데에서 돌아왔다. 같은 소리라고 생각했던 광부들이 서로 다른 벽을 짚었다. 돌아오는 길에 감독은 동생이 거짓말한 게 아닐 수도 있다고 처음 말했다.", rewardCoins=100, rewardFame=5, rewardCareer="adventure", rewardXp=30, discoveryClue={siteId="survey_am_c",cardId="am_copper_native"} } :: Quest)
+table.insert(Quests, { id="q_side_new_spain_2", name="돌의 달력", routeName="탕 소리가 두 번 나는 우물", leadSource="광산 감독의 기록", difficulty=2, kind="discover_card", portId="veracruz", exploreSite="veracruz_road", cardId="am_aztec_calendar", amount=1, strand="history", summary="멕시코시티 가는 길 현장 조사", story="사라지는 물을 기록한 날짜가 장부마다 다르다. 석공이 보여 준 옛 달력의 표기를 조사해, 서로 다른 글에서 같은 날을 일컫고 있었는지 확인하자.", result="적어 둔 날이 다르다고 한쪽이 없는 일을 쓴 건 아니었다. 감독은 동생이 그날을 가리킨 방식을 자기가 몰랐다고 장부 구석에 적었다.", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_new_spain_1" } :: Quest)
+table.insert(Quests, { id="q_side_new_spain_3", name="돌이 기억한 방향", routeName="탕 소리가 두 번 나는 우물", leadSource="광산 감독의 기록", difficulty=3, kind="discover_card", portId="veracruz", exploreSite="veracruz_road", cardId="am_obsidian_aztec", amount=1, strand="history", summary="멕시코시티 가는 길 현장 조사", story="다른 지역으로 흘러간 물건의 길을 단정하기 전에 검은 돌의 산지 기록을 확인하자. 감독은 물가에 놓인 돌을 가져가는 대신 어느 쪽에서 왔는지 배우려 한다.", result="감독은 예전 장부의 동생 이름을 지우지 않고 옆에 자기 이름을 더했다. 물 아래 괴물이 있었는지는 여전히 사람마다 다르게 말했다. 다만 그 뒤로는 목소리를 두 번 들었다는 아이를 아무도 혼내지 않았다.", rewardCoins=300, rewardFame=12, rewardCareer="adventure", rewardXp=60, after="q_side_new_spain_2" } :: Quest)
+
+-- 독립 서브퀘: 실제 데지마 교역·목판 인쇄에서 영감을 받은 창작 사건.
+table.insert(Quests, { id="q_side_dejima_interpreter_1", name="인수표의 낯선 이름", routeName="거꾸로 찍힌 이름", leadSource="필사공의 인수표", difficulty=1, kind="discover_card", portId="nagasaki", exploreSite="nagasaki_dejima", cardId="site_dejima", amount=1, strand="history", summary="데지마 교역소에서 두 인수표가 쓰인 장소를 확인", story="나가사키의 필사공 치요가 구리 창고의 같은 짐에 붙었다는 인수표 두 장을 가져왔다. 한 장은 통역인 이름이, 다른 장은 화주 이름이 적힌 자리라며 서로 다른 사람을 부른다. 창고와 문서가 오가는 곳을 조사해서, 두 종이가 정말 같은 일을 기록한 건지 살피자.", result="창고에서 적은 인수표는 짐을 받은 사람을, 바깥에 보낸 사본은 통역을 거쳐 신고한 화주를 적었다. 이름이 다르다고 짐을 바꿨다는 뜻은 아니다. 치요는 혼자 베껴 썼던 기록을 다시 펴고, 종이보다 구리 자체를 먼저 보자고 한다.", rewardCoins=100, rewardFame=5, rewardCareer="adventure", rewardXp=30 } :: Quest)
+table.insert(Quests, { id="q_side_dejima_interpreter_2", name="구리 위의 반쪽 표식", routeName="거꾸로 찍힌 이름", leadSource="필사공의 인수표", difficulty=2, kind="discover_card", portId="nagasaki", exploreSite="nagasaki_dejima", cardId="min_copper_ingot", amount=1, strand="history", summary="구리 창고에서 인수표에 찍힌 표식과 구리 포장을 대조", story="두 서류는 한 모서리가 깎인 같은 표식을 썼지만 한쪽은 반대 방향이다. 구리 묶음에 남은 표식을 살펴서, 이게 서로 다른 창고의 물건인지 한 표식을 다르게 옮긴 것인지 구별하자.", result="구리 묶음의 표식은 한 방향뿐이었다. 치요는 인수표 한 장을 목판에서 본 대로 베꼈다고 인정한다. 누가 도장을 바꾼 게 아니라 찍기 전과 찍은 뒤를 섞어 적었을 가능성이 생겼다.", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_dejima_interpreter_1" } :: Quest)
+table.insert(Quests, { id="q_side_dejima_interpreter_3", name="판이 아니라 종이에", routeName="거꾸로 찍힌 이름", leadSource="필사공의 인수표", difficulty=3, kind="discover_card", portId="nagasaki", exploreSite="nagasaki_dejima", cardId="relic_woodblock", amount=1, strand="history", summary="목판과 찍힌 종이를 나란히 보고 뒤집힌 표식을 설명", story="목판에 새긴 표시와 찍힌 종이의 왼쪽·오른쪽을 비교한다. 통역인은 자기 이름만 지워 달라고 했지만, 치요는 다음 필사공도 같은 실수를 안 하려면 이유까지 남겨야 한다고 한다.", result="새 인수표에는 ‘받은 사람’과 ‘신고한 사람’을 따로 쓰고, 표식은 찍힌 종이를 기준으로 옮겼다. 통역인은 이름을 지우지 않았다. 치요는 정정 사유 옆에 무엇을 거꾸로 봤는지도 자기 이름으로 적었다.", rewardCoins=300, rewardFame=12, rewardCareer="adventure", rewardXp=60, after="q_side_dejima_interpreter_2" } :: Quest)
 
 -- 지역 이야기: 카드는 의뢰 보상으로 중복 지급하지 않고 지정 현장에서 직접 기록한다.
 table.insert(Quests, { id = "q_story_banks", name = "안개 속의 귀항", kind = "discover_card", portId = "st_johns", exploreSite = "stjohns_banks", cardId = "geo_newfoundland_banks", summary = "안개 속의 귀항 · 지정 현장 조사", story = "항구의 어부가 안개에 가려진 어장 기록을 내민다. “물고기가 어디에 있는지보다, 배가 어디로 돌아와야 하는지가 먼저요.” 그랜드뱅크에서 어장의 위치를 확인해 귀항 기록을 남기자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
@@ -931,6 +953,11 @@ table.insert(Quests, {
 	result = "왕실 서기관과 귀환 기록을 대조해 외레순 해협 측량도를 왕궁 장부에 남겼다.",
 	rewardCoins = 300, rewardFame = 10, rewardXp = 0, rewardCardId = "geo_sound_survey", loreCardId = "geo_sound_survey",
 })
+
+-- 독립 현장 이야기. 보상은 기존 지식 발견과 경험치·코인, 배틀 카드 직접 지급 없음.
+table.insert(Quests, { id="q_side_calicut_drain_1", name="뿌리까지 젖은 덩굴", routeName="비가 그친 뒤의 젖은 밭", leadSource="캘리컷 학자의 현장 메모", difficulty=1, kind="discover_card", portId="calicut", exploreSite="calicut_pepper", cardId="bot_pepper_vine", amount=1, strand="history", summary="캘리컷 후추밭에서 덩굴의 뿌리와 지지대를 확인", story="비가 그쳤는데 아미나의 후추밭 아래쪽만 계속 물에 잠겨 있다. 밭 주인은 늙은 지지나무가 물길을 눌렀다며 베자고 한다. 아미나의 일거리가 걸렸다. 후추 덩굴이 타고 오른 지지대와 줄기가 땅에 닿는 자리를 나란히 살피자.", result="덩굴은 나무에 기대어 올라갔고, 물에 잠긴 쪽에서도 나무에 묶인 줄은 그대로였다. 뿌리 주변 흙만 오랫동안 젖어 있다. 나무를 베기 전에 물이 어디서 오는지 확인하는 게 먼저다.", rewardCoins=100, rewardFame=5, rewardCareer="adventure", rewardXp=30 } :: Quest)
+table.insert(Quests, { id="q_side_calicut_drain_2", name="같은 비를 맞은 두 밭", routeName="비가 그친 뒤의 젖은 밭", leadSource="캘리컷 학자의 현장 메모", difficulty=2, kind="discover_card", portId="calicut", exploreSite="calicut_vasco", cardId="geo_monsoon", amount=1, strand="history", summary="캘리컷 해안에서 몬순을 확인하고 물이 오래 남은 이유를 비교", story="아미나는 위아래 밭이 같은 비를 맞았다고 한다. 캘리컷 해안에서 몬순 바람과 우기 기록을 확인하자. 비만 원인이라면 바람을 맞은 두 밭에서 왜 물이 빠지는 시각이 달랐을까?", result="계절풍은 비가 오는 때를 설명하지만 아래 밭만 젖은 것까지 설명하지 못한다. 해안 기록을 들고 돌아온 아미나가 옛 배수로가 짐길 아래로 이어졌던 걸 떠올렸다. 길을 넓히면서 돌로 막은 자리를 찾을 차례다.", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_calicut_drain_1" } :: Quest)
+table.insert(Quests, { id="q_side_calicut_drain_3", name="베지 않고 남겨 둔 나무", routeName="비가 그친 뒤의 젖은 밭", leadSource="캘리컷 학자의 현장 메모", difficulty=3, kind="discover_card", portId="calicut", exploreSite="calicut_pepper", cardId="bot_coconut", amount=1, strand="history", summary="후추밭에서 코코넛나무의 역할과 막힌 배수로를 확인", story="코코넛나무 아래로 이어진 젖은 자국을 따라간다. 덩굴이 나무에 기대 자라는 자리와 물이 고이기 시작하는 자리를 구분해 기록하자. 막힌 곳은 나무뿌리 쪽인지, 새 짐길을 받치는 돌 아래인지 확인해야 한다.", result="물은 새로 놓은 짐길의 돌턱에서 멈췄다. 밭 주인은 나무에 친 벌목 표시를 지우고, 일꾼들과 돌턱 옆으로 물이 빠질 틈을 냈다. 아미나는 빈 바구니를 어깨에 걸고 웃었다. 아직 익지 않았는데 팔라고 재촉하는 사람이 오늘은 없었다.", rewardCoins=300, rewardFame=12, rewardCareer="adventure", rewardXp=60, after="q_side_calicut_drain_2" } :: Quest)
 
 local ById: { [string]: Quest } = {}
 for _, q in Quests do
@@ -1279,6 +1306,7 @@ return {
 	ById = ById,
 	CardAcquisition = CardAcquisition,
 	CompanionExpeditions = CompanionExpeditions,
+	HarborStoryLeads = require(script.Parent.HarborStoryLeads),
 	Grade = Grade,
 	Story = Story,
 	NextOf = NEXT_OF, -- 기존 단일 후속 참조 호환

@@ -15,10 +15,24 @@
 local Data = require(script.Parent.Ports)
 local Chains = require(script.Parent.ProductionChains)
 local Regions = require(script.Parent.Regions)
+local MineHydrology = require(script.Parent.MineHydrology)
 local Nations = require(script.Parent.Nations)
+local FirstAdoptionSupply = require(script.Parent.FirstAdoptionSupply)
+local StartingInfrastructure = require(script.Parent.StartingInfrastructure)
+local WorldExpo = require(script.Parent.WorldExpo)
+local AlternateHistory = require(script.Parent.AlternateHistory)
+local BaseEvents = require(script.Parent.AlternateHistoryEvents)
+local FieldEvents = require(script.Parent.AlternateHistoryFieldEvents)
+local AlternateHistoryEvents: {AlternateHistory.Definition} = table.clone(BaseEvents) :: any
+for _, def in ipairs(FieldEvents :: any) do table.insert(AlternateHistoryEvents, def) end
 
 local E = {}
 E.Nations = Nations -- 서버가 국가 요약을 부를 때 쓴다
+E.FirstAdoptionSupply = FirstAdoptionSupply
+
+local function historySources(): AlternateHistory.Sources
+	return { worldExpoView = (E :: any).worldExpoView, infrastructureBottlenecks = (E :: any).infrastructureBottlenecks }
+end
 
 E.START_YEAR_HINT = 1650
 E.TECH_FIELDS = { "agri", "craft", "commerce", "sea", "medicine", "gov" }
@@ -35,7 +49,7 @@ E.STAGE_NAMES = { "촌락", "마을", "읍", "도시", "대도시", "메가시�
 
 -- [문명 기술 트리] 기존 6대 경제 기술과 57개 학문의 연구 성과를 도시별 발명에 연결한다.
 -- 채택 여부는 기존 세계경제 상태에만 저장하며 플레이어 카드·보상·저장 키는 변경하지 않는다.
--- 기술은 역사적 등장 시기 이후에도 도시 규모·선행 기술·자원·연구·국고를 갖춰야 실용화된다.
+-- since는 역사 참고용이다. 도시 규모·선행 기술·자원·연구·국고를 먼저 갖춘 항구가 실용화한다.
 E.CIVIL_TECH = {
 	{ id = "crop_rotation", name = "윤작 농법", since = 1600, disc = "agronomy", field = "agri", level = 1.12, stage = 2, cost = 120, facility = "farm", buildingDemand = 0.025, effects = { food = 0.02 } },
 	{ id = "guild_accounting", name = "길드 장부", since = 1600, disc = "commerce", field = "commerce", level = 1.12, stage = 2, cost = 150, facility = "market", buildingDemand = 0.025, effects = { trade = 0.02 } },
@@ -54,10 +68,110 @@ E.CIVIL_TECH = {
 E.CIVIL_TECH_BY_ID = {}
 for _, node in ipairs(E.CIVIL_TECH) do E.CIVIL_TECH_BY_ID[node.id] = node end
 
--- [기술 상태] 시대와 연구는 연구 가능 여부만 정한다. 자원과 국고가 없으면 채택되지 않는다.
-function E.technologyStatus(t, node, year)
+-- Narrow, locally filed core technology. It is not one of the original 13
+-- autonomous research nodes and does not run on ordinary knowledge reporting.
+E.QANAT_STUDY = table.freeze({
+	portId = "bandar_abbas", geography = "geo_persian_gulf", finding = "me_persian_qanat",
+	technology = "qanat_water_management",
+})
+local QANAT = E.QANAT_STUDY
+local qanatNode = {
+	id = QANAT.technology, name = "관개 수로 관리", disc = "civil_engineering",
+	field = "craft", level = 1.25, stage = 3, facility = "farm", resource = "iron", cost = 260,
+	effects = { food = 0.02 },
+}
+E.CIVIL_TECH_BY_ID[qanatNode.id] = qanatNode
+
+local function qanatStatus(t)
+	if t.id ~= QANAT.portId then return "outside" end
+	if not t.qanatDossier then return "dossier" end
+	if t.civTech[qanatNode.id] then return "adopted" end
+	if t.stage < qanatNode.stage then return "city" end
+	if (t.bld.farm or 0) < 1 then return "facility" end
+	if (t.tech[qanatNode.field] or 0) < qanatNode.level then return "research" end
+	if (t.stock[qanatNode.resource] or 0) < 1 then return "resource" end -- availability of tools; not consumed
+	if t.treasury < qanatNode.cost then return "capital" end
+	return "ready"
+end
+
+-- Call only after the shared store has accepted the validated municipal dossier.
+function E.recordQanatDossier(w)
+	local town = w.towns[QANAT.portId]
+	if town then town.qanatDossier = true end
+end
+
+local function adoptQanat(t)
+	if qanatStatus(t) ~= "ready" then return end
+	t.treasury -= qanatNode.cost
+	t.civTech[qanatNode.id] = true
+	t.civBonus.food = math.min(1.2, t.civBonus.food + qanatNode.effects.food)
+end
+
+-- Production technologies need validated town dossiers before they can advance.
+-- A recipe ID joins the ledger to real goods, input stock and existing workshop output.
+E.INDUSTRIAL_TECH = {
+	{ id = "hand_loom", name = "수동 직조틀", disc = "textiles", field = "craft",
+		level = 1.25, stage = 2, facility = "workshop", resource = "wool", cost = 220,
+		reports = { "clothing_wool_cloak", "phy_lever" },
+		recipe = "r_cloth_wool", capacityBonus = 0.12 },
+	-- Bergen's own fish trade and observed coastal winds, using the existing curing workshop.
+	{ id = "dried_fish", name = "어물 바람 건조", disc = "zoology", field = "craft",
+		level = 1.20, stage = 2, facility = "workshop", resource = "fish", cost = 180, portId = "bergen",
+		reports = { "zoo_cod", "wx_sea_breeze" },
+		recipe = "r_fish_cure", capacityBonus = 0.10 },
+}
+local industrialNodes = {}
+for _, node in ipairs(E.INDUSTRIAL_TECH) do
+	industrialNodes[node.id] = node
+	E.CIVIL_TECH_BY_ID[node.id] = node
+end
+
+function E.hasIndustrialRecipe(t, node)
+	local recipe = node and Chains.ById[node.recipe]
+	return recipe ~= nil and (node.portId == nil or t.id == node.portId)
+		and t.produces[Chains.goodId(recipe)] == true
+		and table.find(recipe.inputs, node.resource) ~= nil and t.produces[node.resource] == true
+end
+
+local function industrialStatus(t, node)
+	if not E.hasIndustrialRecipe(t, node) then return "outside" end
+	if not (t.industrialDossiers and t.industrialDossiers[node.id] == true) then return "dossier" end
 	if t.civTech[node.id] then return "adopted" end
-	if year < node.since then return "future" end
+	if t.stage < node.stage then return "city" end
+	if (t.bld[node.facility] or 0) < 1 then return "facility" end
+	if (t.tech[node.field] or 0) < node.level then return "research" end
+	local reserve = math.max(1, (t.dem[node.resource] or 0) * E.TARGET_DAYS)
+	if (t.stock[node.resource] or 0) < reserve + 1 then return "resource" end
+	if t.treasury < node.cost then return "capital" end
+	return "ready"
+end
+
+-- Only call after the shared world has acknowledged the validated dossiers.
+function E.recordIndustrialDossier(t, techId)
+	local node = industrialNodes[techId]
+	if not E.hasIndustrialRecipe(t, node) then return false end
+	t.industrialDossiers = t.industrialDossiers or {}
+	t.industrialDossiers[techId] = true
+	return true
+end
+
+function E.adoptIndustrialTechnology(t)
+	local count = 0
+	for _, node in ipairs(E.INDUSTRIAL_TECH) do
+		if industrialStatus(t, node) == "ready" then
+			t.treasury -= node.cost
+			t.civTech[node.id] = true
+			count += 1
+		end
+	end
+	return count
+end
+
+-- [기술 상태] 역사 연도는 경쟁을 막지 않는다. 기존 실용화 조건은 모두 필요하다.
+function E.technologyStatus(t, node)
+	if node.id == QANAT.technology then return qanatStatus(t) end
+	if industrialNodes[node.id] then return industrialStatus(t, node) end
+	if t.civTech[node.id] then return "adopted" end
 	if t.stage < node.stage then return "city" end
 	for _, prereq in ipairs(node.requires or {}) do
 		if not t.civTech[prereq] then return "prerequisite" end
@@ -69,12 +183,21 @@ function E.technologyStatus(t, node, year)
 end
 
 -- [기술 확산·채택] 학문 보고와 교역으로 상승한 기존 t.tech 점수를 실제 시설 기술로 전환한다.
-function E.adoptTechnologies(t, year)
+function E.adoptTechnologies(t: any, world: any?, onlyId: string?)
 	local adopted = 0
 	for _, node in ipairs(E.CIVIL_TECH) do
-		if E.technologyStatus(t, node, year) == "ready" then
+		if (not onlyId or onlyId == node.id) and E.technologyStatus(t, node) == "ready" then
 			t.treasury -= node.cost
 			t.civTech[node.id] = true
+			if world then
+				local first = world.firstTechnologyAttempts
+				if not first then first = {}; world.firstTechnologyAttempts = first end
+				-- E.step visits the sorted cities, so same-day ties stay deterministic.
+				if not first[node.id] then
+					first[node.id] = { portId = t.id, day = world.day,
+						supply = FirstAdoptionSupply.open(node, t, world.day, E.tradeAbsorb) }
+				end
+			end
 			for key, boost in pairs(node.effects) do
 				t.civBonus[key] = math.min(1.2, (t.civBonus[key] or 1) + boost)
 			end
@@ -84,11 +207,11 @@ function E.adoptTechnologies(t, year)
 	return adopted
 end
 
--- [백과사전 연결] 카드와 중복 보상 없이 해당 항구의 시대별 기술 트리를 조회한다.
+-- [백과사전 연결] 현재 연도와 역사 연대는 참고값으로 남기고, 도입 상태는 항구 조건만 조회한다.
 function E.technologyView(t, year)
 	local rows, count = {}, 0
 	for _, node in ipairs(E.CIVIL_TECH) do
-		local status = E.technologyStatus(t, node, year)
+		local status = E.technologyStatus(t, node)
 		if status == "adopted" then count += 1 end
 		table.insert(rows, {
 			id = node.id, name = node.name, discipline = node.disc, since = node.since,
@@ -96,7 +219,26 @@ function E.technologyView(t, year)
 			resource = node.resource, facility = node.facility, status = status,
 		})
 	end
-	return { year = math.floor(year), adopted = count, total = #E.CIVIL_TECH, rows = rows }
+	if t.id == QANAT.portId then
+		local status = qanatStatus(t)
+		if status == "adopted" then count += 1 end
+		table.insert(rows, {
+			id = qanatNode.id, name = qanatNode.name, discipline = qanatNode.disc,
+			field = qanatNode.field, level = qanatNode.level, requires = {},
+			resource = qanatNode.resource, facility = qanatNode.facility, status = status,
+		})
+	end
+	for _, node in ipairs(E.INDUSTRIAL_TECH) do
+		local status = industrialStatus(t, node)
+		if status ~= "outside" then
+			if status == "adopted" then count += 1 end
+			table.insert(rows, { id = node.id, name = node.name, discipline = node.disc, field = node.field,
+				level = node.level, requires = {}, resource = node.resource, facility = node.facility,
+				status = status, industrial = true, output = Chains.goodId(Chains.ById[node.recipe]),
+				capacityBonus = node.capacityBonus })
+		end
+	end
+	return { year = math.floor(year), adopted = count, total = #rows, rows = rows }
 end
 
 
@@ -265,11 +407,13 @@ local function newTown(p, w)
 		if Chains.BrandById[g] or (recipe and recipe.newIndustry) then nGoods -= 1 end
 	end
 	nGoods -= Chains.AddedForBrands[p.id] or 0
-	local pop0 = 900 + 650 * nGoods + (p.shipyard and 2200 or 0) + math.floor(1800 * h)
+	local coastal = p.coastal ~= false
+	local shipyard = coastal and p.shipyard
+	local pop0 = 900 + 650 * nGoods + (shipyard and 2200 or 0) + math.floor(1800 * h)
 	local t = {
 		id = p.id, name = p.name, country = p.country, region = Regions.of(p).id, baseProduceCount = nGoods,
-		lat = p.lat, lon = p.lon, shipyard = p.shipyard,
-		coastal = true, fert = fert,
+		lat = p.lat, lon = p.lon, shipyard = shipyard,
+		coastal = coastal, fert = fert,
 		pop = pop0, land = pop0 * 0.62 * fert * 1.25, -- 농지가 먹여 살리는 농민 수
 		stage = E.stageOfPop(pop0), prosperity = 1, refGdp = 0,
 		grain = 0, stock = {}, price = {}, out = {}, dem = {}, exports = {}, imports = {},
@@ -382,14 +526,26 @@ function E.jobsCap(t)
 	return j
 end
 
+-- 기존 곡물 생산지 가운데 시장에 목재 재고가 있는 도시의 창고 확장만 목재를 사용한다.
+-- 시설은 연속 개수로 계산하므로 그날 완성한 분량의 목재만 빠진다.
+local WAREHOUSE_TIMBER = 1 -- 시설 경제 단위당 목재 1
+local function warehouseUsesTimber(t)
+	return (t.produces.rice or t.produces.maize) and t.stock ~= nil and t.stock.timber ~= nil
+end
+
 -- 하루 건설: 예산 안에서 모자란 시설부터(주거→생산→서비스) 짓고, 남아도는 시설은 서서히 방치된다.
 function E.stepBuildings(t, budget)
 	local tg = E.buildingTargets(t)
 	local spent = 0
+	local warehouseTimber = warehouseUsesTimber(t)
 	for _, b in ipairs(E.BUILDINGS) do
 		local have, want = t.bld[b.id], tg[b.id] or 0
 		if have < want then
 			local n = math.min(want - have, math.max(0, budget - spent) / b.cost, math.max(0.05, want * 0.01))
+			if b.id == "warehouse" and warehouseTimber then
+				n = math.min(n, math.max(0, t.stock.timber) / WAREHOUSE_TIMBER)
+				if n > 0 then t.stock.timber = math.max(0, t.stock.timber - n * WAREHOUSE_TIMBER) end
+			end
 			if n > 0 then t.bld[b.id] = have + n; spent += n * b.cost end
 		elseif have > want * 1.25 + 0.5 then
 			t.bld[b.id] = have - have * 0.002
@@ -444,6 +600,12 @@ function E.stepIndustries(t)
 	local batches = {}
 	local capacity = math.min(t.bld.workshop * 0.2, t.pop * 0.0008)
 		* (t.tech.craft ^ 0.4) * t.civBonus.craft * t.fx.prod
+	local bonusByRecipe = {}
+	for _, node in ipairs(E.INDUSTRIAL_TECH) do
+		if t.civTech[node.id] and (t.bld[node.facility] or 0) >= 1 and E.hasIndustrialRecipe(t, node) then
+			bonusByRecipe[node.recipe] = node.capacityBonus
+		end
+	end
 	local recipes = 0
 	local localRecipes = t.industryRecipes or Chains.Recipes
 	for _, recipe in ipairs(localRecipes) do
@@ -456,7 +618,7 @@ function E.stepIndustries(t)
 				local have = t.stock[source] or 0
 				local reserve = math.max(1, (t.dem[source] or 0) * E.TARGET_DAYS) -- 기존 교역·주민 수요 20일치를 먼저 비축하고 잉여만 가공
 				local available = math.max(0, have - reserve)
-				local q = math.min(available * 0.12, capacity / math.max(1, recipes))
+				local q = math.min(available * 0.12, capacity / math.max(1, recipes) * (1 + (bonusByRecipe[recipe.id] or 0)))
 				if q > 0 then
 					t.stock[source] = have - q
 					batches[id] = (batches[id] or 0) + q
@@ -486,11 +648,12 @@ function E.stepIndustries(t)
 	return batches
 end
 
-function E.newWorld(opts)
+local function newWorld(opts, freshInfrastructure)
 	opts = opts or {}
 	E.START_YEAR_HINT = opts.year or 1650
 	local w = {
 		seed = opts.seed or 12345, day = 0, startYear = opts.year or 1650,
+		mineHydrology = MineHydrology.fresh(0),
 		towns = {}, order = {}, shocks = {}, fired = {}, log = {},
 		cycle = { x = 0, v = 0, lvl = {}, reg = {} },
 	}
@@ -533,6 +696,8 @@ function E.newWorld(opts)
 		t.refGdp = math.max(1, real0 / t.pop)
 		t.wageRef = t.refGdp / (E.GRAIN_PRICE)
 		t.treasury = gdp * 20
+		-- 기존 시장·재고·국고 출발값을 계산한 뒤, 같은 가치의 실제 시설만 역할대로 배분한다.
+		if freshInfrastructure then StartingInfrastructure.seed(Data.Ports[id], Data.Goods, t.bld, E.BUILD_BY_ID) end
 	end
 	for _, h in ipairs(E.History) do
 		if h.year <= w.startYear and w.startYear < h.year + h.years then E.addShock(w, E.shockFromHistory(h, (h.year + h.years - w.startYear) * 365)); w.fired[h.id] = true end
@@ -540,6 +705,10 @@ function E.newWorld(opts)
 	-- [국가 시뮬] 국가별 지도자·정치 체제. 자체 해시 난수만 쓰고 이 단계에서는 경제 수치에 영향을 주지 않는다.
 	w.nations = Nations.init(w)
 	return w
+end
+
+function E.newWorld(opts)
+	return newWorld(opts, true)
 end
 
 -- ───────── 충격 ─────────
@@ -669,8 +838,36 @@ function E.stepSupplyChains(w)
 	end
 end
 
+-- Query and simulation share the exact same approved brands and market stock.
+-- Start after module initialization so the callbacks reuse the existing economy definitions.
+local expoRuntime
+local function expoRules()
+	if not expoRuntime then
+		expoRuntime = {
+			brands = Chains.Brands, brandById = Chains.BrandById, goods = Data.Goods, fields = E.TECH_FIELDS,
+			industry = E.industryStage, distance = distKm, supply = E.tradeSupply,
+			culture = function(w, portId)
+				local n = w.nations
+				local owner = n and Nations.portOwner(n, w, portId)
+				local nation = owner and n.states[owner]
+				if not nation then return nil, nil end
+				return nation.culture and nation.culture.level, nation.dev and nation.dev.culture
+			end,
+		}
+	end
+	return expoRuntime
+end
+function E.worldExpoView(w, portId)
+	return WorldExpo.view(w, expoRules(), portId)
+end
+
+function E.stepWorldExpo(w)
+	WorldExpo.step(w, expoRules())
+end
+
 function E.step(w)
 	w.day += 1
+	w.mineHydrology = MineHydrology.advance(w.mineHydrology, w.day)
 	-- 연도 사건
 	local y = math.floor(E.year(w))
 	for _, h in ipairs(E.History) do
@@ -804,8 +1001,11 @@ function E.step(w)
 			end
 		end
 	end
+	-- 날짜가 아니라 실제 재고·시설·정세로 도시 사건을 연다. 기존 역사 사건과 별도다.
+	AlternateHistory.step(w, AlternateHistoryEvents, historySources())
 	-- 30일마다 국가 지도자·정치·외교를 갱신한다 (판단과 기록만, 경제 수치 불변)
 	Nations.step(w)
+	E.stepWorldExpo(w)
 end
 
 -- 마을 하루치 문명·제도: 세금·투자·안정도·기술·부문별 GDP·봉기
@@ -860,7 +1060,9 @@ function E.stepCivilization(w, t, gdp, grainProd, grainCons)
 		elseif f == "sea" then focus = t.shipyard and 1.5 or 1 end
 		t.tech[f] += base * focus / (t.tech[f] ^ 0.6)
 	end
-	E.adoptTechnologies(t, E.year(w))
+	E.adoptTechnologies(t, w)
+	adoptQanat(t) -- daily city tick only, never a ReportKnowledge/filing side effect
+	E.adoptIndustrialTechnology(t) -- confirmed dossiers compete for real city budget on its own day
 	t.civ = E.civScore(t)
 end
 
@@ -924,29 +1126,38 @@ end
 function E.snapshot(w)
 	local snap = {
 		schema = E.WORLD_SCHEMA, seed = w.seed, day = w.day, startYear = w.startYear,
+		alternateHistory = AlternateHistory.snapshot(w, AlternateHistoryEvents),
+		mineHydrology = MineHydrology.restore(w.mineHydrology, w.day),
 		cycle = w.cycle, shocks = w.shocks, fired = w.fired, towns = {},
-		nations = Nations.snapshot(w.nations),
+		nations = Nations.snapshot(w.nations), worldExpo = WorldExpo.snapshot(w),
+		veniceLensProof = if w.veniceLensProof == true then true else nil,
 	}
 	for _, id in ipairs(w.order) do
 		local t = w.towns[id]
 		local row = {}
 		for _, field in ipairs(WORLD_SCALARS) do row[field] = t[field] end
 		for _, field in ipairs(WORLD_MAPS) do row[field] = t[field] end
-		row.civTech = t.civTech
+		row.civTech = table.clone(t.civTech)
+		if t.industrialDossiers then row.industrialDossiers = table.clone(t.industrialDossiers) end
+		if id == QANAT.portId and t.qanatDossier then row.qanatDossier = true end
 		snap.towns[id] = row
 	end
 	return snap
 end
 
-function E.restoreWorld(snap)
+-- DataStore의 비정형 입력은 여기서 검사하고 게임 상태로 복원한다.
+function E.restoreWorld(snap: any)
 	if type(snap) ~= "table" or snap.schema ~= E.WORLD_SCHEMA or not worldNumber(snap.day)
 		or not worldNumber(snap.seed) or not worldNumber(snap.startYear) or type(snap.towns) ~= "table" then
 		return nil
 	end
 	if snap.day < 0 or snap.day > 365000 or snap.startYear < 1000 or snap.startYear > 2300 then return nil end
-	local w = E.newWorld({ seed = snap.seed, year = snap.startYear })
+	-- 과거·부분 저장에서 빠진 시설도 원래의 기본값을 사용한다. 초기 시설 재배분은 복원에 적용하지 않는다.
+	local w = newWorld({ seed = snap.seed, year = snap.startYear }, false)
 	w.day = math.floor(snap.day)
 	w.seed = math.floor(snap.seed)
+	-- 이전 세계에는 수위 이력이 없다. 과거 재계산으로 입장 제한을 만들지 않는다.
+	w.mineHydrology = MineHydrology.restore(snap.mineHydrology, w.day) or MineHydrology.fresh(w.day)
 	if type(snap.cycle) == "table" then
 		for _, key in { "x", "v" } do
 			if worldNumber(snap.cycle[key]) then w.cycle[key] = snap.cycle[key] end
@@ -966,10 +1177,12 @@ function E.restoreWorld(snap)
 		for _, h in ipairs(E.History) do if snap.fired[h.id] == true then w.fired[h.id] = true end end
 	end
 	-- 국가 시뮬 복원 (이전 스냅샷에는 없으므로 새로 시작한 상태로 이어간다)
-	if type(snap.nations) == "table" then
-		Nations.restore(w, snap.nations)
+	if not (type(snap.nations) == "table" and Nations.restore(w, snap.nations, snap.towns)) then
+		Nations.seedTradeCharts(w, snap.towns)
 	end
 	if w.nations then w.nations.day = w.day end
+	-- 옛 스냅샷에는 이 항목이 없다. 기존 fired/저장 키는 그대로 유지한다.
+	w.alternateHistory = AlternateHistory.restore(w, snap.alternateHistory, AlternateHistoryEvents)
 	if type(snap.shocks) == "table" then
 		w.shocks = {}
 		for i, shock in ipairs(snap.shocks) do
@@ -988,8 +1201,16 @@ function E.restoreWorld(snap)
 			for _, field in ipairs(WORLD_MAPS) do
 				local data = row[field]
 				if type(data) == "table" then
-					for key in pairs(t[field]) do
-						if worldNumber(data[key]) then t[field][key] = data[key] end
+					if field == "dem" or field == "out" then
+						-- 첫 경제일 전에는 이 두 맵이 비어 있다. 저장된 실수요·생산을
+						-- 허용 상품만 복원해야 당일 판매 원장 재생 결과가 일관된다.
+						for _, good in ipairs(t.goods) do
+							if worldNumber(data[good]) and data[good] >= 0 then t[field][good] = data[good] end
+						end
+					else
+						for key in pairs(t[field]) do
+							if worldNumber(data[key]) then t[field][key] = data[key] end
+						end
 					end
 				end
 			end
@@ -1011,13 +1232,43 @@ function E.restoreWorld(snap)
 					end
 				end
 			end
+			if type(row.industrialDossiers) == "table" then
+				for _, node in ipairs(E.INDUSTRIAL_TECH) do
+					if row.industrialDossiers[node.id] == true and E.recordIndustrialDossier(t, node.id)
+						and type(row.civTech) == "table" and row.civTech[node.id] == true then
+						t.civTech[node.id] = true
+					end
+				end
+			end
+			if id == QANAT.portId and row.qanatDossier == true then
+				t.qanatDossier = true
+				if type(row.civTech) == "table" and row.civTech[QANAT.technology] == true then
+					t.civTech[QANAT.technology] = true
+					t.civBonus.food = math.min(1.2, t.civBonus.food + qanatNode.effects.food)
+				end
+			end
 		end
 	end
+	w.worldExpo = WorldExpo.restore(w, expoRules(), snap.worldExpo)
+	w.veniceLensProof = if snap.veniceLensProof == true then true else nil
 	return w
 end
 
 
 -- ───────── 조회 ─────────
+function E.mineHydrologyView(snap, siteId)
+	if type(snap) ~= "table" then return nil end
+	return MineHydrology.view(snap.mineHydrology, snap.day, siteId)
+end
+
+function E.alternateHistoryView(w: any, portId: string): {AlternateHistory.NewsRow}
+	return AlternateHistory.view(w, AlternateHistoryEvents, portId)
+end
+
+function E.alternateHistorySupply(w: any, portId: string, goodId: string): {string}?
+	return AlternateHistory.afterSupply(w, AlternateHistoryEvents, portId, goodId, historySources())
+end
+
 -- 마을 NPC 직업 인원 (인구 → 직업별 명수)
 function E.jobs(t)
 	local sh = jobShares(t.stage, t)
@@ -1144,5 +1395,37 @@ end
 -- 실제 거래: 산 만큼 마을 재고가 줄고, 판 만큼 늘어난다 (가격은 다음 시뮬 날에 반응).
 function E.tradeTake(t, g, n) if t.stock[g] then t.stock[g] = math.max(0, t.stock[g] - n) end end
 function E.tradeGive(t, g, n) if t.stock[g] then t.stock[g] += n end end
+
+-- 기존 도시 재고·단계·기술·건설표에서만 상태를 읽는다. 별도의 의뢰나 완료 저장은 없다.
+function E.infrastructureBottlenecks(t)
+	local rows = {}
+	local timber = t.stock.timber
+	if timber == nil then return rows end
+	local node = E.CIVIL_TECH_BY_ID.dry_dock
+	if t.shipyard and not t.produces.timber then
+		local status = E.technologyStatus(t, node)
+		local progress = if status == "adopted" then "completed"
+			elseif status == "ready" then "supplied"
+			elseif status == "resource" and t.treasury >= node.cost then "short" else nil
+		if progress then
+			table.insert(rows, { id = node.id, name = node.name, goodId = node.resource, good = Data.Goods[node.resource].name,
+				status = progress, need = if progress == "short" then math.max(1, math.ceil(1 - timber)) else 0 })
+		end
+	end
+	if warehouseUsesTimber(t) then
+		local want = E.buildingTargets(t).warehouse or 0
+		local have = t.bld.warehouse or 0
+		if want > 0 then
+			local gap = math.max(0, want - have)
+			local missing = math.max(0, gap * WAREHOUSE_TIMBER - math.max(0, timber))
+			local progress = if gap <= 1e-6 then "completed" elseif timber <= 0 then "short"
+				elseif missing > 1e-6 then "partial" else "supplied"
+			table.insert(rows, { id = "warehouse", name = "곡물 창고", goodId = "timber", good = Data.Goods.timber.name,
+				status = progress, need = if missing > 1e-6 then math.ceil(missing) else 0,
+				coverage = math.floor(math.clamp(have / want, 0, 1) * 100) })
+		end
+	end
+	return rows
+end
 
 return E

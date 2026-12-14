@@ -2432,6 +2432,11 @@ function FieldScene.start(opts)
 			local box, size = m:GetBoundingBox()
 			local extentX = (math.abs(box.RightVector.X) * size.X + math.abs(box.UpVector.X) * size.Y + math.abs(box.LookVector.X) * size.Z) * 0.5
 			local extentZ = (math.abs(box.RightVector.Z) * size.X + math.abs(box.UpVector.Z) * size.Y + math.abs(box.LookVector.Z) * size.Z) * 0.5
+			-- [회전 건축물 접지] 수직 모델은 실제 회전된 바닥 모서리를 검사한다.
+			-- 기울어진 원본은 보수적인 월드 경계로 지지 여부를 검사한다.
+			local upright = math.abs(box.UpVector.Y) > 0.999
+			local footprintX = if upright then Vector3.new(box.RightVector.X, 0, box.RightVector.Z) * size.X * 0.5 else Vector3.new(extentX, 0, 0)
+			local footprintZ = if upright then Vector3.new(box.LookVector.X, 0, box.LookVector.Z) * size.Z * 0.5 else Vector3.new(0, 0, extentZ)
 			local step = math.clamp(math.max(extentX, extentZ) * 0.75, 6, 20)
 			local bestOffset, bestY, bestScore = Vector3.zero, pos.Y, math.huge
 			-- 중앙과 외곽 8곳 모두 실제 지면이 있는 위치만 후보로 삼는다.
@@ -2458,7 +2463,8 @@ function FieldScene.start(opts)
 					local supported = true
 					for _, ix in { -1, 0, 1 } do
 						for _, iz in { -1, 0, 1 } do
-							local point = Vector3.new(center.X + ix * extentX, ORIGIN.Y + 100, center.Z + iz * extentZ)
+							local sample = center + footprintX * ix + footprintZ * iz
+							local point = Vector3.new(sample.X, ORIGIN.Y + 100, sample.Z)
 							local hit = workspace:Raycast(point, Vector3.new(0, -140, 0), groundRay)
 							if not hit then supported = false; break end
 							lowY, highY = math.min(lowY, hit.Position.Y), math.max(highY, hit.Position.Y)
@@ -2466,7 +2472,8 @@ function FieldScene.start(opts)
 						if not supported then break end
 					end
 					if supported then
-						local score = (highY - lowY) + shift.Magnitude * 0.035
+						-- 건축물은 이동 거리보다 기초 전체의 평탄도를 우선한다.
+						local score = (highY - lowY) * (if structural then 2 else 1) + shift.Magnitude * 0.035
 						if score < bestScore then
 							bestOffset, bestY, bestScore = shift, highY, score
 						end
@@ -2498,7 +2505,7 @@ function FieldScene.start(opts)
 			table.insert(fieldObjects, { model = m, pos = center.Position,
 				radius = math.clamp(math.max(extent.X, extent.Z) * 0.24, 1.4, 7.5),
 				origin = m:GetPivot(), lastHit = -100,
-				fixed = solid or entry.landmark == true or entry.depth == true
+				fixed = entry[6] == true or entry.landmark == true or entry.depth == true
 					or (entry[1] == "Terrain" and (assetName:find("ground", 1, true) ~= nil
 						or assetName:find("cliff", 1, true) ~= nil or assetName:find("field_", 1, true) ~= nil)) })
 		end
@@ -13092,17 +13099,28 @@ function FieldScene.start(opts)
 						e.fm.footTargetL, e.fm.footTargetR = Vector3.zero, Vector3.zero
 					end
 				end
+				-- [공통 주인공 보행] 후퇴·측면 이동과 전투 전용 상태는 기존 FM을 유지한다.
+				local retreatMotion = (kindId == "archer" or e.throwAsset ~= nil) and wish < 0
+				local strafeMotion = math.clamp(e.root.CFrame.RightVector:Dot(e.moveVel) / math.max(e.ac.def.speed, 1), -1, 1)
+				local allowNative = not e.fm.r6 and not retreatMotion and math.abs(strafeMotion) < 0.1
+				local nativeState = if st == "IDLE" then "idle" elseif st == "RUN" then "run"
+					elseif st == "HIT" or st == "KNOCKDOWN" or st == "GETUP" then "hurt"
+					elseif st == "BLOCK" or st == "PARRY" then "guard" else "attack"
+				local nativeMotion = not e.originalCreature and Pose.makeR15Action(e.model, nativeState, ph, now,
+					math.clamp(traveled / math.max(dtc, 0.016) / math.max(e.ac.def.speed, 1), 0.18, 1.25), nil, true, allowNative)
+				if not nativeMotion then
 				FM.actor(e.fm, st, ph, visualDt, e.boss, if e.boss then 1.45 else 1.35, CFrame.new(0, bob, 0) * CFrame.Angles(lean, 0, roll),
-					(kindId == "archer" or e.throwAsset ~= nil) and wish < 0,
+					retreatMotion,
 					if e.bossCast and st == "ANTICIPATION" then e.bossCast.id
 					elseif st == "ATTACK" and now < (e.bossImpactUntil or 0) then e.model:GetAttribute("FieldBossImpactSkill") else nil,
 					if e.throwAsset then nil else (e.weapon and e.weapon.motion),
 					math.clamp(traveled / math.max(dtc, 0.016) / math.max(e.ac.def.speed, 1), 0.18, 1.25),
-					math.clamp(e.root.CFrame.RightVector:Dot(e.moveVel) / math.max(e.ac.def.speed, 1), -1, 1),
+					strafeMotion,
 					e.attackStep)
 				MonsterVisual.step(e.originalCreature, st, ph, visualDt, e.fm.canon,
 					if e.bossCast then e.bossCast.id
 					elseif now < (e.bossImpactUntil or 0) then e.model:GetAttribute("FieldBossImpactSkill") else nil)
+				end
 				end
 			elseif hurtProgress >= 0 and hurtProgress < 1 then
 				Pose.makeR15Action(e.model, "hurt", hurtProgress, now - e.spawnT)

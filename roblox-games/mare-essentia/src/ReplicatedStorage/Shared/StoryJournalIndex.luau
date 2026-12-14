@@ -132,6 +132,23 @@ function J.collect(ctx,view)
 		table.insert(out,row)
 	end
 
+	-- A personal opening is shown only for the player's selected start nation.
+	for _, start in {
+		{"denmark","copenhagen","물속에서도 울린 종","닐스는 주점 탁자에 물에 젖은 호박 한 조각을 내려놓는다. 그날 종은 묶여 있었는데 외레순 해안에서 세 번 울렸다고 한다."},
+		{"sweden","gothenburg","아버지가 남긴 흠집","에리크는 누가 보면 부끄러워하겠다며, 아버지가 만든 의자의 손잡이에 박힌 못을 가린다."},
+		{"venice","venice","물이 기억한 높이","마르코가 빈 공방에 물컵을 내려놓는다. 주인이 돌아오지 않아도 매일 컵을 채우는 사람이 있다."},
+	} do
+		local nation=ctx.Ports.Nations and ctx.Ports.Nations[start[1]]
+		if not nation or not view.player or nation.name~=view.player.nation then continue end
+		local ns={}
+		for i=1,4 do
+			local q=ctx.Quests.ById["pr_"..start[1].."_"..i]
+			if q then table.insert(ns,questNode(ctx,A,view,q,i)) end
+		end
+		add({key="opening:"..start[1],name=start[3],region="europe",category="main",nodes=ns,
+			teaser=start[4],openKind="opening"})
+	end
+
 	for _, chapter in A.authoredChapters(ctx.Quests) do
 		local ns={}
 		for i,q in chapter.steps do
@@ -145,6 +162,7 @@ function J.collect(ctx,view)
 	end
 
 	for _, story in A.knowledgeStories(ctx.Quests) do
+		if story.startNation then continue end -- shown once in the main opening group above
 		local ns,edges={},{}
 		local usedClue=false
 		for i,s in story.steps do
@@ -323,6 +341,29 @@ function J.collect(ctx,view)
 	end
 	historical(history.pending,true)
 	for _, event in history.chronicle or {} do if event.known then historical(event,false) end end
+	-- Some older local activities were only shown in an activity menu. Surface the same
+	-- live server quest in the journal once, without inventing quests or changing a state.
+	local indexed={}
+	for _, row in out do
+		for _, n in row.nodes do if n.questId then indexed[n.questId]=true end end
+	end
+	local function appendLocal(activity, mode)
+		local q=ctx.Quests.ById[activity.id]
+		if not here or not q or indexed[q.id] then return end
+		local n=questNode(ctx,A,view,q,1)
+		if n.status=="done" then return end
+		if n.status=="clue" then n.status=if activity.active then "active" else "available" end
+		n.portId=normalPort(ctx,here)
+		local category=if mode=="explore" then "explore" elseif mode~="port" then "battle"
+			elseif q.companionId then "companion" elseif q.kind=="research" or q.kind=="understand" or q.kind=="understand_card" then "research" else "explore"
+		add({key="local:"..q.id,name=q.name,region="shared",category=category,nodes={n},teaser=q.summary,
+			openKind=if mode=="port" then "localQuest" else "localActivity"})
+		indexed[q.id]=true
+	end
+	for _, mode in {"explore","naval","fleet","cards"} do
+		for _, activity in (view.portStoryActions and view.portStoryActions[mode]) or {} do appendLocal(activity,mode) end
+	end
+	for _, activity in (view.quests and view.quests.localOpen) or {} do appendLocal(activity,"port") end
 	-- Keep a story once in the list. Its exact authored card paths are choices inside that same right panel.
 	local stories,byKey,grouped={}, {}, {}
 	for _,row in out do byKey[row.key]=row end
@@ -342,6 +383,26 @@ function J.collect(ctx,view)
 	end
 	for _,row in out do if not grouped[row.key] then table.insert(stories,row) end end
 	return stories
+end
+
+-- Guides focus an already collected exact story key; unknown/legacy IDs leave the normal list.
+function J.focusQuest(stories, id)
+	if type(id)~="string" or id=="" then return nil end
+	local match,best= nil, math.huge
+	for _,host in stories do
+		for _,path in host.variants or {host} do
+			for _,n in path.nodes do
+				if n.questId==id or n.id==id then
+					local order=rank[n.status] or math.huge
+					if order<best then
+						best=order
+						match={key=host.key,variant=path.key,node=n.id}
+					end
+				end
+			end
+		end
+	end
+	return match
 end
 
 function J.filtered(stories,filter)

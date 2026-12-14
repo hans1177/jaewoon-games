@@ -4,6 +4,8 @@
 
 return function(D, S)
 	local View = {}
+	local localStoryActions = require(script.Parent.PortStoryActivities).using(D,S)
+	local harborLeads=D.Quests.HarborStoryLeads or {}
 	-- Display-only first-discovery captions. No quest reward or save changes.
 	local DISCOVERY_PROFILES = {
 		explore = { "현장 기록", "현장 조사에서 확인한 대상을 도감에 기록했다." },
@@ -197,6 +199,13 @@ return function(D, S)
 			}
 		end
 		view.goods = {}
+		view.worldExpo = if S.Econ and S.Econ.worldExpo then S.Econ.worldExpo(state, port.id) else nil
+		local shownAtExpo = {}
+		if view.worldExpo and view.worldExpo.state == "open" and view.worldExpo.atHost then
+			for _, lot in ipairs(view.worldExpo.offers) do
+				if lot.arrived and lot.supply > 0 then shownAtExpo[lot.id] = lot.origin end
+			end
+		end
 		-- [교역품 분류] 원본 자원 계열과 기존 가공 레시피를 사용한다.
 		local kindNames = {
 			food = "식량", drink = "음료", textile = "직물·섬유", animal = "피혁·동물", ore = "금속·광물",
@@ -237,6 +246,11 @@ return function(D, S)
 				tag = "특산"
 			elseif role == "demand" then
 				tag = "수요"
+			end
+			local expoOrigin = shownAtExpo[goodId]
+			if expoOrigin and (stockLimit.supply or 0) > 0 then
+				if tag == "" then tag = "박람회" end
+				purpose = "세계 박람회 출품 · 산지 " .. expoOrigin .. " · " .. purpose
 			end
 			table.insert(view.goods, {
 				id = goodId,
@@ -688,7 +702,8 @@ return function(D, S)
 		local court = S.Facility.courtCurrent(state, true)
 		for _, site in D.Sites.Sites do
 			if site.portId == port.id then
-				local blocked = S.Discovery.siteBlockReason(state, site)
+				local blocked = S.Discovery.siteEntryBlockReason(state, site)
+				local hydrology = S.Econ and S.Econ.mineHydrology and S.Econ.mineHydrology(site.id)
 				local left = 0
 				-- [탐험 도감] 보상 규칙을 바꾸지 않고 서버가 이미 검증한 미발견 카드만 현장 연출에 전달한다.
 				local observableCards = {}
@@ -734,6 +749,7 @@ return function(D, S)
 					fieldStory = fieldStory, -- 기존 퀘스트·카드·후속 의뢰에서 읽은 현장 정보, 저장 없음.
 					observableCards = observableCards, -- 저장 상태가 아닌 탐험 화면용 임시 후보
 					fieldCheckpoint = S.Discovery.checkpointOf(state, site), -- 동일 탐험의 마지막 서버 접수 단계
+					floodState = if hydrology and (hydrology.status == "closed" or (hydrology.status == "reopened" and hydrology.day - hydrology.ended <= 2)) then hydrology.status else nil,
 					fromYear = site.fromYear,
 					locked = blocked,
 					unlocked = blocked == nil,
@@ -798,7 +814,7 @@ return function(D, S)
 				local route = routes[site.portId]
 				if route and (not best or route.distanceKm < best.distanceKm)
 					and state.ship.supplies >= route.supplies + daily * site.days
-					and not S.Discovery.siteBlockReason(state, site) then
+					and not S.Discovery.siteEntryBlockReason(state, site) then
 					best = { id = route.id, name = route.name, days = route.days, distanceKm = route.distanceKm,
 						siteName = site.name, supplies = route.supplies + daily * site.days }
 				end
@@ -809,10 +825,37 @@ return function(D, S)
 		-- 지식 트리(보고·이해·효과)
 		view.knowledge = S.Knowledge.viewOf(state)
 		view.history = S.History.viewOf(state)
+		view.alternateHistory = S.Econ and S.Econ.alternateHistory and S.Econ.alternateHistory(state) or nil
 		view.exchange = S.Stock.viewOf(state)
 		view.portBuildings = S.Build.viewOf(state)
 		view.pace = S.Pace.viewOf(state)
 		view.world = S.World.viewOf(state)
+		view.worldFirstTechnology = S.Econ and S.Econ.worldFirstNews and S.Econ.worldFirstNews(state) or nil
+		-- Only show funded, locally legal offers once the durable player reservation
+		-- path is available. World receipts and private request IDs never go here.
+		if state._firstSupplyReady == true and S.Econ and S.Econ.firstSupplyOffers and S.Trade and S.Trade.firstSupplyQuote then
+			view.firstTechnologySupply = {}
+			for _, offer in ipairs(S.Econ.firstSupplyOffers(state)) do
+				local owned = state.cargo and state.cargo[offer.goodId] or 0
+				local amount = math.min(owned, offer.quantity, S.Econ.orderCap(state))
+				local quote = nil
+				if amount > 0 then
+					quote = S.Trade.firstSupplyQuote(state, { firstSupplyId = offer.id, goodId = offer.goodId, amount = amount }, ctx)
+					if not quote and amount > 1 then
+						quote = S.Trade.firstSupplyQuote(state, { firstSupplyId = offer.id, goodId = offer.goodId, amount = 1 }, ctx)
+					end
+				end
+				-- Captains without the material can see the funded need, not a buy button.
+				local canSupplyLater = amount == 0 and S.Trade.firstSupplyQuote(
+					state, { firstSupplyId = offer.id, goodId = offer.goodId, amount = 1 }, ctx, true)
+				if quote or canSupplyLater then
+					table.insert(view.firstTechnologySupply, {
+						id = offer.id, goodId = offer.goodId, amount = quote and quote.amount or 0,
+						paid = quote and quote.paid, quantity = offer.quantity, left = offer.left,
+					})
+				end
+			end
+		end
 		view.diplo = S.Diplomacy.viewOf(state)
 		view.worldNations = S.Econ and S.Econ.worldSummary and S.Econ.worldSummary(state) or nil
 		view.autoStory = state.autoStory
@@ -822,6 +865,7 @@ return function(D, S)
 		view.mailDocuments = S.MailDocuments and S.MailDocuments(state) or {}
 
 		-- 학자
+		view.civicStudies = S.Discovery.civicStudies and S.Discovery.civicStudies(state) or nil
 		view.scholars = {}
 		for _, sc in D.Scholars.Scholars do
 			if sc.portId == port.id then
@@ -829,7 +873,7 @@ return function(D, S)
 				if state.scholarsMet[sc.id] then
 					status = "met"
 				elseif year < sc.fromYear then
-					status = string.format("%d년부터", sc.fromYear)
+					status = tostring(sc.fromYear) .. "년부터"
 				elseif year > sc.toYear then
 					status = "만날 수 없음"
 				elseif state.fame < sc.minFame then
@@ -840,7 +884,7 @@ return function(D, S)
 		end
 
 		-- 퀘스트
-		view.quests = { active = {}, available = {}, doneCount = 0, otherPortDeliver = 0, done = {} }
+		view.quests = { active = {}, available = {}, doneCount = 0, otherPortDeliver = 0, done = {}, localOpen = {} }
 		local goals = {}
 		local clues,storyRewards,portStories,storyGates={}, {}, {}, {}
 		local tracked=state.quests.cardTarget
@@ -876,6 +920,13 @@ return function(D, S)
 			local choice=state.story[eventId]
 			if choice and route.choicePorts and route.choicePorts[choice] then view.cardAcquisition.storyChoices[route.id]=choice end
 		end
+		local scholarMinimum=D.Facilities.visitMinimum("scholar",state.portId)
+		local scholarDevelopment=if scholarMinimum and scholarMinimum>1 then S.Village.portDev(state,state.portId) else nil
+		view.cardAcquisition.knowledgeCollection={
+			progress=D.Quests.BattleChest.collectionProgress(D,state),
+			taken=state.stats.knowledgeChestTaken or {},
+			atScholar=D.Facilities.has("scholar",state.portId,S.Harbor.level(state),scholarDevelopment and scholarDevelopment.level),
+		}
 		view.cardAcquisition.battleChests={}
 		for source,record in state.stats.storyBattleRewards or {} do
 			local model=if type(record)=="table" then record else D.Quests.BattleChest.restore(D,state,source,record)
@@ -939,6 +990,12 @@ return function(D, S)
 		-- [이야기책] 내가 고른 이야기 선택(작은 표). 저널의 소설처럼 읽기에서 "나의 선택"으로 보여 준다.
 		view.quests.choices = (state.stats and state.stats.storyChoices) or {}
 		for _, q in D.Quests.Quests do
+			-- The main journal is not subject to the tavern board's four-delivery display limit.
+			-- Combat readiness and linked routes come from the exact existing portStoryActions gates.
+			if q.portId==state.portId and not state.quests.done[q.id] and not q.cardAcquisitionRegion
+				and q.kind~="win" and q.kind~="war_clear" and q.kind~="duel_leader" and S.Quest.visible(state,q) then
+				table.insert(view.quests.localOpen,{id=q.id,active=state.quests.active[q.id]~=nil})
+			end
 			if state.quests.active[q.id] then
 				-- 지정 현장이 없는 카드 의뢰의 실제 발견 후보. 현재 항구/기존 항로만 사용한다.
 				local discoveryDestination
@@ -1069,6 +1126,15 @@ return function(D, S)
 				end
 				table.insert(view.quests.available, { id = q.id, name = q.name, starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage, speaker = q.speaker, summary = q.summary .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, goodId=q.goodId, exploreSite=q.exploreSite, cardId=q.cardId, leaderId=q.leaderId,
 					choices=q.choices, warId = q.warId, regionId = q.regionId, portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil, progress = S.Quest.progressAny(state, q), amount = q.amount })
+			end
+		end
+
+		-- An unpinned active discovery is local only when the existing destination resolver
+		-- found an eligible real site in this port.
+		for _, q in view.quests.active do
+			local target=q.discoveryDestination
+			if not q.portId and target and target.portId==state.portId and not target.blocked then
+				table.insert(view.quests.localOpen,{id=q.id,active=true})
 			end
 		end
 
@@ -1239,6 +1305,7 @@ return function(D, S)
 			local scholarArc=origin and origin.scholarStory and D.Quests.CardAcquisition.ScholarById[origin.scholarStory]
 			local originNames = { explore = "현장 탐험", learn = "인물 전수", quest = "퀘스트 완료", visit = "항구 발견", research = "문헌 연구", event = "이야기 사건", discover = "발견", card = "카드 보상" }
 			local personResearch = S.ScholarMail and S.ScholarMail.personResearchPath(c.id)
+			local fusion = cardNode and D.KnowledgeTree.fusionProgress(state, cardNode.disc)
 			table.insert(view.codex.cards, {
 				id = c.id,
 				field = c.field,
@@ -1295,6 +1362,7 @@ return function(D, S)
 					event = originEvent and originEvent.title or nil,
 				} else nil,
 				prerequisites = cardNode and cardNode.needs or {},
+				fusionChecklist = if fusion then D.KnowledgeTree.fusionChecklist(fusion) else nil,
 				domain = domain and D.KnowledgeTree.DomainById[domain] and D.KnowledgeTree.DomainById[domain].name or "기타",
 				rarityGuide = S.Discovery.rarityGuide(c),
 				found = found,
@@ -1585,6 +1653,9 @@ return function(D, S)
 		view.tavern = S.Tavern.view(state)
 		view.tavernQ = S.Tavern.questView(state)
 		view.chron = S.Chronicle.view(state)
+		if D.FirstTechnologyResearch then
+			view.myFirstResearch = D.FirstTechnologyResearch.journal(state, D.Ports.Ports, D.Economy and D.Economy.CIVIL_TECH_BY_ID)
+		end
 		view.village = S.Village.view(state)
 		view.scenes = state._scenes -- 이번에 새로 생긴 퀘스트 이야기 장면 (한 번만 보낸다)
 		state._scenes = nil
@@ -1646,6 +1717,8 @@ return function(D, S)
 			end
 		end
 
+		view.inductionWorkshop = S.InductionWorkshop and S.InductionWorkshop.viewOf(state, view.harbor.sim) or nil
+
 		do
 			S.Facility.accrue(state)
 			S.Facility.contractExpired(state)
@@ -1705,7 +1778,7 @@ return function(D, S)
 			}
 			view.story = {}
 			for _, e in D.Story.Events do
-				if e.portId == port.id then
+				if e.portId == port.id and not e.journalOnly then
 					local reason = S.Story.blockReason(state, e)
 					if not reason then
 						table.insert(view.story, {
@@ -1721,6 +1794,7 @@ return function(D, S)
 					end
 				end
 			end
+			if S.Story.courtroomBooksView then view.courtroomBooks = S.Story.courtroomBooksView(state) end
 		end
 
 		do
@@ -1843,11 +1917,13 @@ return function(D, S)
 			view.buildCelebrate = D.PortBuildings.Projects.recentDone(state, state.portId)
 			local cardbook = S.Cardbook.get(state)
 			local routine, duel, duelResult = S.Cardbook.routineView(state, cardbook)
+			local practiceMatch, practiceResult = S.Cardbook.practiceView(state, ctx)
 			view.cardbook = {
 				faction = faction, leader = spec.leader, bonus = spec.bonus,
 				knowledgeCount = select(2, D.CardBook.knowledgeBonus(state.discovered, D.Cards.ById)),
 				owned = cardbook.owned, tier = spec.tier, deck = cardbook.deck, ids = spec.ids, slots = cardbook.slots,
 				pick = cardbook.pick and cardbook.pick.ids, practiceIds = S.Cardbook.practiceBook(state).ids,
+				practiceMatch = practiceMatch, practiceResult = practiceResult,
 				starterLoanReview = S.Quest.readyForAction(state,D.Quests.ById.intro_card_1,"starter"),
 				introLoanDuel = S.Quest.readyForAction(state,D.Quests.ById.intro_card_3,"starter"),
 				practiceDone = cardbook.practiceDone == true, day = math.floor(os.time() / 86400),
@@ -1861,6 +1937,27 @@ return function(D, S)
 			end
 		end
 
+		local openingLeads = {}
+		for _, lead in harborLeads do
+			local q=D.Quests.ById[lead.quest]
+			if not q or lead.port~=state.portId or q.portId~=state.portId or q.cardAcquisitionPaused
+				or (q.nation and q.nation~=state.nationId) or (q.after and not state.quests.done[q.after])
+				or state.quests.done[q.id] or state.quests.active[q.id] then continue end
+			local minimum=D.Facilities.visitMinimum(lead.facility,state.portId)
+			local developed=minimum and minimum>1 and S.Village.portDev(state,state.portId)
+			if not D.Facilities.has(lead.facility,state.portId,S.Harbor.level(state),developed and developed.level) then continue end
+			for _, site in view.sites or {} do
+				if site.id==lead.site and site.portId==lead.port and (not site.fromYear or year>=site.fromYear) then
+					local ready=S.Quest.visible(state,q)
+					local stillClue=q.discoveryClue and not S.Quest.discoveryClueMet(state,q)
+					table.insert(openingLeads,{id=q.id,facility=lead.facility,title=lead.title,line=lead.line,key=lead.journal,
+						node=if stillClue then q.id..":clue" else q.id,status=if ready then "available" else "clue"})
+					break
+				end
+			end
+		end
+		view.cardAcquisition.openingLeads=openingLeads
+		view.portStoryActions = localStoryActions(state,view)
 		view.lastBattle = state.lastBattle
 		view.voyageEvent = state.voyageEvent
 		view.visitedPorts = state.stats.visited

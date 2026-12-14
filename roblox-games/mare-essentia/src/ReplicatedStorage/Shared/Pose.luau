@@ -91,10 +91,62 @@ local UserInputService = game:GetService("UserInputService")
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
 Pose.ResidentHeadwear = require(script.Parent:WaitForChild("ResidentHeadwear"))(Vector3, Color3, Enum.Material.Fabric)
 local r15Template = nil
+local r15TemplateCaptain = nil -- 실제 주인공 원본의 캐릭터 생명주기와 동기화
+local r15TemplateOfficial = nil -- 등록된 공식 고급 원형의 실제 인스턴스
 local r15RetryAt = 0 -- 일시적인 아바타 생성 실패 후 재시도. 영구적으로 모든 동료를 숨기지 않는다.
 local rigMotors = setmetatable({}, { __mode = "k" })
 -- R15 모션 전환: 게임 데이터에 저장하지 않는 NPC별 관절 보간 상태.
 local r15ActionBlends = setmetatable({}, { __mode = "k" })
+-- 공식 고급 R15 손가락 매핑과 입체 얼굴만 구동한다. 메시나 뼈가 없는 모델에 임의 관절을 추가하지 않는다.
+local articulation = setmetatable({}, { __mode = "k" })
+local digitNames = { "Thumb", "Index", "Middle", "Ring", "Pinky" }
+local function articulate(model, state, t)
+	local data = articulation[model]
+	if not data then return end
+	local now = os.clock()
+	local updateFace = data.state ~= state or now - (data.at or 0) >= 0.05
+	if updateFace then data.state, data.at = state, now end
+	local talking = state == "talk" or state == "stall"
+	local hurt = state == "hurt" or state == "die"
+	local fighting = state == "attack" or state == "shoot" or state == "guard" or state == "reload"
+	local nativeLocomotion = state == "idle" or state == "walk" or state == "run"
+	local active = r15ActionBlends[model]
+	local nativeFingers = nativeLocomotion and active and active.nativeTrack and active.nativeTrack.IsPlaying
+	local grip = fighting or state == "carry" or state == "hammer" or state == "hoe" or state == "fish"
+		or state == "sweep" or state == "stir" or state == "push_cart" or state == "bell"
+	local time = tonumber(t) or now
+	local blink = math.max(0, 1 - math.abs((now + data.phase) % 4.7 - 4.5) / 0.12)
+	local face = data.face
+	if face and updateFace then
+		face.LeftEyeClosed = if state == "die" then 1 else math.max(blink, if hurt then 0.65 else 0)
+		face.RightEyeClosed = face.LeftEyeClosed
+		face.JawDrop = if talking then 0.12 + 0.23 * math.abs(math.sin(time * 7)) elseif hurt then 0.32 else 0
+		face.LeftLipCornerPuller = if talking or state == "cheer" then 0.35 else 0
+		face.RightLipCornerPuller = face.LeftLipCornerPuller
+		face.LeftBrowLowerer = if fighting or hurt then 0.55 else 0
+		face.RightBrowLowerer = face.LeftBrowLowerer
+	end
+	-- 공식 기본 애니메이션의 손가락 동작은 원본 Animator에 맡긴다.
+	if nativeFingers then return end
+	for _, hand in data.hands do
+		for index, digit in digitNames do
+			if not hand.complete[index] then continue end
+			local extension = if grip then (if digit == "Thumb" then 0.48 else 0.25)
+				elseif talking and index == 2 then 0.94
+				elseif state == "die" then 0.85 else 0.75
+			-- 공식 손가락 제어: 0은 굽힘, 1은 폄. 실제 원본의 3관절 체인을 사용한다.
+			-- PreSimulation에서 매번 적용해 Animator가 새로 평가한 관절을 덮어쓰는 문제를 방지한다.
+			-- 실제 원본 제어가 실패하면 해당 손가락만 미지원으로 기록하고 반복 오류를 차단한다.
+			local ok = pcall(hand.rig.SetFingerControl, hand.rig, index, Vector3.new(extension, 0, 0))
+			if not ok then
+				hand.complete[index] = nil
+				model:SetAttribute("NpcFingerRigReady", false)
+				model:SetAttribute("NpcFingerControlFailed", true)
+				model:SetAttribute("NpcAdvanced52Ready", false)
+			end
+		end
+	end
+end
 -- [공통 실측 그래픽 예산] 기존 Pose 생명주기에서 렌더 프레임을 한 번만 수집.
 -- 2초 표본, 하향 1회 / 상향 3회 연속으로 품질 왕복을 억제한다.
 local mobileDetailFps = 48
@@ -177,9 +229,9 @@ local function drawFace(head, nativeFace)
 		head.Transparency = 0
 		head.LocalTransparencyModifier = 0
 	end
-	-- A FaceControls object on the blank resident template is a rig capability, not visible art.
-	-- Keep a single visible native Roblox face on residents/guards even when those controls exist.
-	nativeFace = nativeFace and not residentFace
+	-- 빈 기본 머리의 FaceControls만으로 입체 얼굴을 인정하지 않는다.
+	-- 실제 주인공의 입체 머리 원본이 생성된 경우에는 주민·인간형 적도 같은 얼굴 리그를 사용한다.
+	nativeFace = head:GetAttribute("NpcCaptainDynamicHead") == true or (nativeFace and not residentFace)
 	if nativeFace and not (head:IsA("MeshPart") and head.MeshId ~= "") then
 		error("RESIDENT_NATIVE_FACE_MESH_INVALID")
 	end
@@ -192,6 +244,12 @@ local function drawFace(head, nativeFace)
 		end
 		head:SetAttribute("NpcFaceMode", "native_dynamic")
 		return
+	end
+	-- 고전 얼굴을 실제로 선택한 주민만 빈 머리 메시로 정리한다.
+	-- FaceControls가 있어도 이 경로에서는 원본 이미지와 정면 표정을 겹치지 않는다.
+	if residentFace and head:IsA("MeshPart") then
+		head.TextureID = ""
+		head.DoubleSided = false
 	end
 	-- [얼굴 단일 레이어] 머리의 임의 데칼을 정면으로 돌리지 않는다.
 	local decal = nil
@@ -210,7 +268,12 @@ local function drawFace(head, nativeFace)
 	decal.Face = Enum.NormalId.Front
 	-- [기본 얼굴] 빈 HumanoidDescription 리그에서 온 미확인 데칼의 검은 영역을 피한다.
 	-- 주민 기본 얼굴은 내장 텍스처만 사용한다. 신규 외부 자산·표정 변경 없음.
-	decal.Texture = "rbxasset://textures/face.png"
+	local captainTexture = head:GetAttribute("NpcCaptainFaceTexture")
+	if type(captainTexture) == "string" and captainTexture ~= "" then
+		decal.Texture = captainTexture
+	else
+		decal.Texture = "rbxasset://textures/face.png"
+	end
 	decal.Color3 = Color3.new(1, 1, 1)
 	decal.Transparency = 0
 	head:SetAttribute("NpcFaceMode", "classic_decal")
@@ -419,11 +482,111 @@ local EUROPEAN_DETAIL_CULTURES = {
 	england = true, portugal = true, spain = true, netherlands = true,
 }
 -- outfit 추가 필드: age("child"|"adult"|"elder"), hair("short"|"bun"|"long"), hairColor, skirt(Color3), skirtLong
+local OfficialAdvancedRig = require(script.Parent.OfficialAdvancedRig)
 function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height, outfit)
-	if not r15Template then
+	-- [주인공 공통 원형] 손·발 메시를 개별 교체하지 않고 플랫폼이 동일 몸체와 관절을 함께 구성한다.
+	-- 옷·장비·피부색·게임 스크립트·체력·공격 판정은 복사하지 않는다.
+	local captain = Players.LocalPlayer and Players.LocalPlayer.Character
+	local captainHumanoid = captain and captain:FindFirstChildOfClass("Humanoid")
+	local captainReady = captainHumanoid and captainHumanoid.RigType == Enum.HumanoidRigType.R15
+		and captain:FindFirstChild("Head") and captain:FindFirstChild("LeftHand")
+		and captain:FindFirstChild("RightHand") and captain:FindFirstChild("LeftFoot") and captain:FindFirstChild("RightFoot")
+	local shelf = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
+	local people = shelf and shelf:FindFirstChild("People")
+	local officialRig = people and people:FindFirstChild(OfficialAdvancedRig.modelName)
+	if officialRig and officialRig:GetAttribute("MareOfficialRigJoints") ~= 52 then officialRig = nil end
+	if not r15Template or ((captainReady and r15TemplateCaptain ~= captain or officialRig ~= r15TemplateOfficial) and os.clock() >= r15RetryAt) then
 		if os.clock() < r15RetryAt then return nil end
 		local description = Instance.new("HumanoidDescription")
+		local sourced = false
+		local dynamicHead = false
+		local classicFace = false
+		local faceTexture = nil
+		local motionIds = {}
+		if captainReady then
+			local readOk, applied = pcall(captainHumanoid.GetAppliedDescription, captainHumanoid)
+			if readOk and applied then
+				-- R15 부위 원본 ID와 비율만 전달한다. 직업별 외형은 아래 기존 생성 흐름에서 적용한다.
+				for _, property in { "Head", "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg", "Face",
+					"BodyTypeScale", "ProportionScale", "HeadScale", "HeightScale", "WidthScale", "DepthScale" } do
+					description[property] = applied[property]
+				end
+				local captainHead = captain:FindFirstChild("Head")
+				dynamicHead = applied.Head > 0 and captainHead:FindFirstChildWhichIsA("FaceControls", true) ~= nil
+				classicFace = not dynamicHead
+				if classicFace then
+					for _, layer in captainHead:GetChildren() do
+						if layer:IsA("Decal") and layer.Face == Enum.NormalId.Front and layer.Transparency < 0.95 and layer.Texture ~= "" then
+							faceTexture = layer.Texture
+							break
+						end
+					end
+				end
+				-- 공식 Animate 구성의 실제 ID 우선, HumanoidDescription의 같은 ID는 구성 미노출 시 사용한다.
+				local animate = captain:FindFirstChild("Animate")
+				for state, property in { idle = "IdleAnimation", walk = "WalkAnimation", run = "RunAnimation" } do
+					local slot = animate and animate:FindFirstChild(state)
+					local clip = slot and (if slot:IsA("Animation") then slot else slot:FindFirstChildWhichIsA("Animation", true))
+					local id = if clip then clip.AnimationId elseif applied[property] > 0 then "rbxassetid://" .. tostring(applied[property]) else nil
+					if id and id ~= "" then motionIds[state] = id end
+				end
+				sourced = true
+				applied:Destroy()
+			end
+		end
+		-- [공식 고급 R15 원본] 실제 스킨된 Bone/HRD/DRD를 설명으로 재조립하지 않는다.
+		local rigSource = officialRig or (captainReady and captain)
+		local originalRig = rigSource and rigSource:FindFirstChildWhichIsA("HumanoidRigDescription", true)
+		local advancedOriginal = false
+		if originalRig then
+			for _, name in { "Spine", "Chest", "HeadBase", "LeftClavicle", "RightClavicle", "LeftToeBase", "RightToeBase" } do
+				if originalRig:GetJointFromName(name) then advancedOriginal = true; break end
+			end
+		end
+		if rigSource and rigSource:FindFirstChildWhichIsA("DigitsRigDescription", true) then
+			advancedOriginal = true
+		end
+		if officialRig and advancedOriginal then
+			local sourceHead = officialRig:FindFirstChild("Head")
+			dynamicHead = sourceHead ~= nil and sourceHead:FindFirstChildWhichIsA("FaceControls", true) ~= nil
+			classicFace, faceTexture = false, nil
+			local animate = officialRig:FindFirstChild("Animate")
+			for _, state in { "idle", "walk", "run" } do
+				local slot = animate and animate:FindFirstChild(state)
+				local clip = slot and slot:FindFirstChildWhichIsA("Animation", true)
+				if not motionIds[state] and clip and clip.AnimationId ~= "" then motionIds[state] = clip.AnimationId end
+			end
+		end
 		local ok, result = pcall(function()
+			if advancedOriginal then
+				local archivable = rigSource.Archivable
+				rigSource.Archivable = true
+				local clonedOk, clone = pcall(rigSource.Clone, rigSource)
+				rigSource.Archivable = archivable
+				if not clonedOk or not clone then error("CAPTAIN_ADVANCED_RIG_CLONE_FAILED") end
+				-- 플레이어의 복장·도구·게임 스크립트 및 상태는 상속하지 않는다.
+				for _, child in clone:GetChildren() do
+					if not (child:IsA("BasePart") or child:IsA("Humanoid")
+						or child:IsA("HumanoidRigDescription") or child:IsA("DigitsRigDescription")) then child:Destroy() end
+				end
+				for _, child in clone:GetDescendants() do
+					if child:IsA("LuaSourceContainer") or child:IsA("Tool") or child:IsA("Accessory")
+						or child:IsA("Animator") or child:IsA("IKControl") then
+						child:Destroy()
+					elseif child:IsA("Bone") or child:IsA("Motor6D") or child:IsA("AnimationConstraint") then
+						child.Transform = CFrame.identity
+						if child:IsA("AnimationConstraint") then child.IsKinematic = true end
+					end
+				end
+				for key in clone:GetAttributes() do clone:SetAttribute(key, nil) end
+				local h = clone:FindFirstChildOfClass("Humanoid")
+				if h then
+					for key in h:GetAttributes() do h:SetAttribute(key, nil) end
+					h.MaxHealth, h.Health = 100, 100
+					h.Sit, h.PlatformStand = false, false
+				end
+				return clone
+			end
 			return Players:CreateHumanoidModelFromDescriptionAsync(description, Enum.HumanoidRigType.R15)
 		end)
 		description:Destroy()
@@ -433,30 +596,40 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			return nil
 		end
 		local humanoid = result:FindFirstChildOfClass("Humanoid")
+		local LINKS = {
+			{ "Root", "HumanoidRootPart", "LowerTorso" }, { "Waist", "LowerTorso", "UpperTorso" }, { "Neck", "UpperTorso", "Head" },
+			{ "LeftShoulder", "UpperTorso", "LeftUpperArm" }, { "LeftElbow", "LeftUpperArm", "LeftLowerArm" }, { "LeftWrist", "LeftLowerArm", "LeftHand" },
+			{ "RightShoulder", "UpperTorso", "RightUpperArm" }, { "RightElbow", "RightUpperArm", "RightLowerArm" }, { "RightWrist", "RightLowerArm", "RightHand" },
+			{ "LeftHip", "LowerTorso", "LeftUpperLeg" }, { "LeftKnee", "LeftUpperLeg", "LeftLowerLeg" }, { "LeftAnkle", "LeftLowerLeg", "LeftFoot" },
+			{ "RightHip", "LowerTorso", "RightUpperLeg" }, { "RightKnee", "RightUpperLeg", "RightLowerLeg" }, { "RightAnkle", "RightLowerLeg", "RightFoot" },
+		}
+		-- 공식 15개 연결만 센다. 손가락·장비·중복 제약은 기본 관절 누락을 가릴 수 없다.
 		local function countJoints()
-			local n = 0
-			for _, descendant in result:GetDescendants() do
-				if descendant:IsA("Motor6D") or descendant:IsA("AnimationConstraint") then n += 1 end
+			local connected, hasNativeConstraints = {}, false
+			for _, joint in result:GetDescendants() do
+				if joint:IsA("AnimationConstraint") then hasNativeConstraints = true end
+				if not (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) then continue end
+				if not joint.Part0 or not joint.Part1 then continue end
+				for _, link in LINKS do
+					if joint.Name == link[1] and joint.Part0 == result:FindFirstChild(link[2])
+						and joint.Part1 == result:FindFirstChild(link[3]) then
+						connected[link[1]] = true
+						break
+					end
+				end
 			end
-			return n
+			local n = 0
+			for _ in connected do n += 1 end
+			return n, connected, hasNativeConstraints
 		end
-		local joints = countJoints()
-		-- [R15 누락 관절 복구] 12~14개로 불완전한 리그도 표준 15관절을 확인해 빠진 연결만 보완한다.
-		-- 원래 Motor6D/AnimationConstraint가 있으면 재생성하지 않고 원본 애니메이션을 유지한다.
-		if joints < 15 and humanoid then
-			-- BuildRigFromAttachments 가 관절을 만들지 못하는 환경이 있어, R15 표준 관절표대로 직접 잇는다
-			local LINKS = {
-				{ "Root", "HumanoidRootPart", "LowerTorso" }, { "Waist", "LowerTorso", "UpperTorso" }, { "Neck", "UpperTorso", "Head" },
-				{ "LeftShoulder", "UpperTorso", "LeftUpperArm" }, { "LeftElbow", "LeftUpperArm", "LeftLowerArm" }, { "LeftWrist", "LeftLowerArm", "LeftHand" },
-				{ "RightShoulder", "UpperTorso", "RightUpperArm" }, { "RightElbow", "RightUpperArm", "RightLowerArm" }, { "RightWrist", "RightLowerArm", "RightHand" },
-				{ "LeftHip", "LowerTorso", "LeftUpperLeg" }, { "LeftKnee", "LeftUpperLeg", "LeftLowerLeg" }, { "LeftAnkle", "LeftLowerLeg", "LeftFoot" },
-				{ "RightHip", "LowerTorso", "RightUpperLeg" }, { "RightKnee", "RightUpperLeg", "RightLowerLeg" }, { "RightAnkle", "RightLowerLeg", "RightFoot" },
-			}
+		local joints, connected, hasNativeConstraints = countJoints()
+		-- 공식 업그레이드 관절은 원본을 보존한다. 기존 구형 리그의 누락 연결만 기존 방식으로 복구한다.
+		if joints < 15 and humanoid and not hasNativeConstraints then
 			for _, link in LINKS do
 				local p0, p1 = result:FindFirstChild(link[2]), result:FindFirstChild(link[3])
 				local a0 = p0 and p0:FindFirstChild(link[1] .. "RigAttachment")
 				local a1 = p1 and p1:FindFirstChild(link[1] .. "RigAttachment")
-				if p0 and p1 and a0 and a1 and not p1:FindFirstChild(link[1]) then
+				if p0 and p1 and a0 and a1 and not connected[link[1]] and not p1:FindFirstChild(link[1]) then
 					local m = Instance.new("Motor6D")
 					m.Name = link[1]
 					m.Part0, m.Part1 = p0, p1
@@ -466,13 +639,56 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			end
 			joints = countJoints()
 		end
-		if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R15 or joints < 12 or not result:FindFirstChild("HumanoidRootPart") then
+		-- 고급 원형의 내부 Bone 연결은 공식 매핑으로 판정한다.
+		local bodyRig = result:FindFirstChildWhichIsA("HumanoidRigDescription", true)
+		local mappedStandard = 0
+		if bodyRig then
+			for _, name in bodyRig:GetR15JointNames() do
+				local joint = bodyRig:GetJointFromName(name)
+				if joint and joint:IsDescendantOf(result) then mappedStandard += 1 end
+			end
+		end
+		if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R15 or (joints < 12 and mappedStandard ~= 15) or not result:FindFirstChild("HumanoidRootPart") then
 			warn("[MareEssentia] 불완전한 R15 리그", joints)
 			result:Destroy()
 			r15RetryAt = os.clock() + 8
 			return nil
 		end
+		-- [실제 메시 비교] 원본 설명을 읽었다는 것만으로 동일 외형 성공을 기록하지 않는다.
+		local bodyMatches, limbMatches = 0, 0
+		if sourced then
+			for _, name in { "Head", "UpperTorso", "LowerTorso",
+				"LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand",
+				"LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot" } do
+				local source = captain:FindFirstChild(name)
+				local target = result:FindFirstChild(name)
+				if source and target and source:IsA("MeshPart") and target:IsA("MeshPart")
+					and source.MeshId ~= "" and source.MeshId == target.MeshId then
+					bodyMatches += 1
+					if name:find("Hand") or name:find("Foot") then limbMatches += 1 end
+				end
+			end
+		end
+		result:SetAttribute("NpcCaptainRigSource", if advancedOriginal and officialRig then "official_advanced_original" elseif advancedOriginal then "captain_advanced_original" elseif sourced then "captain_description" else "default_pending")
+		if officialRig and advancedOriginal and OfficialAdvancedRig.isComplete(result) then
+			result:SetAttribute("MareOfficialRigJoints", 52)
+		end
+		result:SetAttribute("NpcCaptainBodyMeshCount", bodyMatches)
+		result:SetAttribute("NpcCaptainLimbMeshCount", limbMatches)
+		local sourceHead = result:FindFirstChild("Head")
+		if sourceHead then
+			sourceHead:SetAttribute("NpcCaptainDynamicHead", dynamicHead and sourceHead:IsA("MeshPart")
+				and sourceHead.MeshId ~= "" and sourceHead:FindFirstChildWhichIsA("FaceControls", true) ~= nil)
+			sourceHead:SetAttribute("NpcCaptainFaceAsset", classicFace and faceTexture ~= nil)
+			sourceHead:SetAttribute("NpcCaptainFaceTexture", faceTexture)
+		end
+		for state, id in motionIds do result:SetAttribute("NpcCaptainAnimation_" .. state, id) end
+		if r15Template then r15Template:Destroy() end
 		r15Template = result
+		r15TemplateCaptain = if sourced then captain else nil
+		r15TemplateOfficial = officialRig
+		-- 주인공이 아직 준비되지 않은 시작 시점에는 기존 기본 리그를 유지하고 다음 생성에서 다시 확인한다.
+		r15RetryAt = if sourced then 0 else os.clock() + 8
 	end
 
 	local model = r15Template:Clone()
@@ -519,12 +735,6 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			if descendant == root then
 				descendant.Transparency = 1
 			elseif n == "Head" then
-				-- [주민 얼굴 단일 표현] 기본 머리 텍스처와 정면 데칼의 중첩을 방지한다.
-				-- 주민 기본 머리만 대상으로 하며 미리보기·전투 리그·등록 복식은 보존한다.
-				if citizenCloth and not parent:IsA("WorldModel") and descendant:IsA("MeshPart")
-					and not descendant:FindFirstChildWhichIsA("FaceControls", true) then
-					descendant.TextureID = ""
-				end
 				descendant.Color = skin
 				if resident then
 					descendant.Transparency, descendant.LocalTransparencyModifier = 0, 0
@@ -740,6 +950,7 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	-- Motor6D.C1/AnimationConstraint.Attachment는 변경하지 않고 기존 목 Transform에 한 번 보정한다.
 	local faceHead, faceTorso = model:FindFirstChild("Head"), model:FindFirstChild("UpperTorso")
 	local visibleResidentFace = faceHead and faceHead:GetAttribute("MareResidentFaceLayer") == true
+		and faceHead:GetAttribute("NpcFaceMode") ~= "native_dynamic"
 	if not visibleResidentFace then
 		model:SetAttribute("NpcFaceReversed", faceHead ~= nil and faceTorso ~= nil
 			and faceHead.CFrame.LookVector:Dot(faceTorso.CFrame.LookVector) < -0.35)
@@ -777,6 +988,15 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			channels[key] = joint
 		end
 	end
+	local mappedRig = model:FindFirstChildWhichIsA("HumanoidRigDescription", true)
+	if mappedRig then
+		for name, key in jointKeys do
+			local joint = mappedRig:GetJointFromName(name)
+			if joint and joint:IsDescendantOf(model) and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) then
+				channels[key] = joint
+			end
+		end
+	end
 	-- A just-parented R15 rig has not necessarily settled. Use actual neutral Neck attachment
 	-- frames, not the current pose, and map a needed yaw into the native joint's own basis.
 	if visibleResidentFace then
@@ -801,6 +1021,62 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	for _ in channels do channelCount += 1 end
 	model:SetAttribute("NpcJointChannels", channelCount)
 	model:SetAttribute("NpcJointReady", channelCount == 15)
+	-- [52관절 실측] 공식 매핑에서 서로 다른 실제 관절만 센다. 복수 MeshPart의 매핑도 합친다.
+	local mapped, used = {}, {}
+	local function validJoint(joint)
+		return joint and joint:IsDescendantOf(model)
+			and ((joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) and joint.Part0 ~= nil and joint.Part1 ~= nil
+				or joint:IsA("Bone") and joint.Parent ~= nil)
+	end
+	local extraBodyJoints, mappedBodyJoints = 0, 0
+	for _, rig in model:GetDescendants() do
+		if rig:IsA("HumanoidRigDescription") then
+			for _, name in rig:GetJointNames() do
+				local joint = rig:GetJointFromName(name)
+				if validJoint(joint) and not mapped[name] and not used[joint] then
+					mapped[name], used[joint] = joint, true
+					mappedBodyJoints += 1
+				end
+			end
+		end
+	end
+	for _, name in { "Spine", "Chest", "HeadBase", "LeftClavicle", "RightClavicle", "LeftToeBase", "RightToeBase" } do
+		if mapped[name] then extraBodyJoints += 1 end
+	end
+	model:SetAttribute("NpcExtraBodyJointCount", extraBodyJoints)
+	model:SetAttribute("NpcMappedBodyJointCount", mappedBodyJoints)
+	local hands, fingerCount, fingerJoints = {}, 0, 0
+	local seenSides = {}
+	for _, rig in model:GetDescendants() do
+		if rig:IsA("DigitsRigDescription") and rig.Side ~= Enum.DigitsRigDescriptionSide.None and not seenSides[rig.Side] then
+			local complete = {}
+			for index, digit in digitNames do
+				local count = 0
+				for segment = 1, 3 do
+					local joint = rig[digit .. segment]
+					if validJoint(joint) and not used[joint] then
+						used[joint] = true
+						count += 1
+					end
+				end
+				fingerJoints += count
+				if count == 3 then complete[index] = true; fingerCount += 1 end
+			end
+			seenSides[rig.Side] = true
+			table.insert(hands, { rig = rig, complete = complete })
+		end
+	end
+	model:SetAttribute("NpcMappedJointCount", mappedBodyJoints + fingerJoints)
+	model:SetAttribute("NpcAdvanced52Ready", mappedBodyJoints == 22 and extraBodyJoints == 7 and fingerJoints == 30 and fingerCount == 10)
+	local face = if faceHead and faceHead:GetAttribute("NpcFaceMode") == "native_dynamic"
+		then faceHead:FindFirstChildWhichIsA("FaceControls", true) else nil
+	model:SetAttribute("NpcFingerJointCount", fingerJoints)
+	model:SetAttribute("NpcArticulatedFingerCount", fingerCount)
+	model:SetAttribute("NpcFingerRigReady", fingerCount == 10)
+	model:SetAttribute("NpcDynamicFaceReady", face ~= nil)
+	if fingerCount > 0 or face then
+		articulation[model] = { hands = hands, face = face, phase = personality * 1.3 }
+	end
 	-- [실제 R15 관절 보정] 몸의 전방(-Z)과 실제 어깨/골반/무릎의 부착 축을 비교해
 	-- 주민마다 회전 방향을 한 번만 결정한다. 기존 C0/C1/Attachment는 수정하지 않는다.
 	-- 양팔과 양다리는 서로 거울 축일 수 있으므로 고정 부호 보정보다 실제 축을 우선한다.
@@ -1599,8 +1875,9 @@ local RESIDENT_BACK_HAIR_YAW = {
 }
 
 local function residentOuterLayer(assetName)
-	-- 공용·문화권·성별 재단은 모두 한 상의 슬롯이다. 경비복/기본 전신복은 별도 유지한다.
-	for _, category in { "vest", "coat" } do
+	-- 공용·문화권·성별 재단의 겉조끼·외투·경비복은 한 상의 슬롯이다.
+	-- 기본 전신복과 실제 어깨 갑옷은 별도 유지한다.
+	for _, category in { "vest", "coat", "guard" } do
 		if assetName == "outfit_" .. category
 			or string.match(assetName, "^outfit_[%w]+_" .. category .. "$")
 			or string.match(assetName, "^outfit_[%w]+_" .. category .. "_male$")
@@ -1610,6 +1887,150 @@ local function residentOuterLayer(assetName)
 end
 
 -- 이미 생성된 R15 몹에 승인 실물 외형을 적용한다. People 지연 로드·거리 갱신을 같은 함수에서 처리한다.
+-- 기존 R15 관절의 양쪽 부착점은 같은 관절을 나타낸다. 일부 수입 리그는 한 쪽만 남긴다.
+-- 새 부착점/관절을 만들지 말고 정확한 이웃 부위에 달린 기존 부착점을 사용한다.
+function Pose.residentJointAttachment(part, joint, other)
+	for _, owner in { part, other } do
+		if owner and owner:IsA("BasePart") then
+			for _, child in owner:GetChildren() do
+				if child.Name == joint .. "RigAttachment" and child.ClassName == "Attachment" then return child end
+			end
+		end
+	end
+	return nil
+end
+
+function Pose.residentNamedBone(parent, name, recursive)
+	local found = nil
+	for _, item in (if recursive then parent:GetDescendants() else parent:GetChildren()) do
+		if item:IsA("Bone") and item.Name:lower() == name then
+			if found then return nil, true end -- 정확한 이름도 중복이면 임의 선택하지 않는다.
+			found = item
+		end
+	end
+	return found, false
+end
+
+function Pose.residentSectionFit(skin, model, section, registeredId)
+	local arms = section == "arms"
+	if not arms and section ~= "legs" then return nil, "modular section unknown" end
+	local leftName, rightName = if arms then "upperarm_l" else "thigh_l", if arms then "upperarm_r" else "thigh_r"
+	local torso = model:FindFirstChild(if arms then "UpperTorso" else "LowerTorso")
+	local leftPart = model:FindFirstChild(if arms then "LeftUpperArm" else "LeftUpperLeg")
+	local rightPart = model:FindFirstChild(if arms then "RightUpperArm" else "RightUpperLeg")
+	if not (torso and torso:IsA("BasePart") and leftPart and leftPart:IsA("BasePart")
+		and rightPart and rightPart:IsA("BasePart")) then return nil, "modular " .. section .. " R15 parts missing" end
+	local left = Pose.residentJointAttachment(leftPart, if arms then "LeftShoulder" else "LeftHip", torso)
+	local right = Pose.residentJointAttachment(rightPart, if arms then "RightShoulder" else "RightHip", torso)
+	if not left or not right then
+		return nil, "modular " .. section .. (if not left then " R15 left attachment missing" else " R15 right attachment missing")
+	end
+	local targetSpan = right.WorldPosition - left.WorldPosition
+	if targetSpan.Magnitude < 0.0001 or targetSpan.Unit:Cross(torso.CFrame.UpVector).Magnitude < 0.001 then
+		return nil, "modular " .. section .. " R15 span invalid"
+	end
+	local foundPair = false
+	-- 등록 원본 소매 4종만 동일 골격이 여러 MeshPart로 나뉜 경우를 검사한다.
+	-- 원본 관절, 직접 연결된 팔꿈치, 공통 골격 위치와 방향이 모두 일치해야 한다.
+	local splitSleeve = arms and (registeredId == 119141427587574 or registeredId == 123093022773623
+		or registeredId == 118468524438785 or registeredId == 106530919132699)
+	local splitLeft, splitRight = {}, {}
+	for _, mesh in skin:GetDescendants() do
+		if mesh:IsA("MeshPart") and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then
+			local source = {}
+			for _, bone in mesh:GetDescendants() do
+				if bone:IsA("Bone") then
+					local key = bone.Name:lower()
+					-- 같은 이름이 섞인 관계없는 뼈를 접합 기준으로 선택하지 않는다.
+					if source[key] == nil then source[key] = bone else source[key] = false end
+				end
+			end
+			local a, b = source[leftName], source[rightName]
+			local pelvis, spine, root = source.pelvis, source.spine_03, source.root
+			-- 소매는 같은 스킨의 척추, 바지는 골반과 루트로 원본 위쪽을 정한다.
+			-- 쓰지 않는 반대 부위가 수입에서 빠져도 상관없고, 근거 없는 축을 새로 만들지 않는다.
+			local up = if pelvis and spine then spine.WorldPosition - pelvis.WorldPosition
+				elseif pelvis and root then pelvis.WorldPosition - root.WorldPosition else Vector3.zero
+			if a and b then
+				foundPair = true
+				local axis = b.WorldPosition - a.WorldPosition
+				if axis.Magnitude >= 0.0001 and up.Magnitude >= 0.001 and axis.Unit:Cross(up.Unit).Magnitude >= 0.001 then
+					return { left = a, right = b, up = up.Unit, targetLeft = left, targetRight = right,
+						targetUp = torso.CFrame.UpVector, ratio = targetSpan.Magnitude / axis.Magnitude }
+				end
+			elseif splitSleeve and pelvis and spine and up.Magnitude >= 0.001 then
+				-- 뼈 이름만 맞는 관계없는 메시를 합치지 않는다. 말단은 이후 기존 바인딩에서도 확인한다.
+				if a and source[rightName] == nil and source.lowerarm_l and source.lowerarm_l.Parent == a then
+					table.insert(splitLeft, { shoulder = a, pelvis = pelvis, spine = spine })
+				elseif b and source[leftName] == nil and source.lowerarm_r and source.lowerarm_r.Parent == b then
+					table.insert(splitRight, { shoulder = b, pelvis = pelvis, spine = spine })
+				end
+			end
+		end
+	end
+	if not foundPair and #splitLeft == 1 and #splitRight == 1 then
+		local l, r = splitLeft[1], splitRight[1]
+		local up = l.spine.WorldPosition - l.pelvis.WorldPosition
+		local axis = r.shoulder.WorldPosition - l.shoulder.WorldPosition
+		local tolerance = math.max(0.00001, up.Magnitude * 0.001)
+		local sameRig = (l.pelvis.WorldPosition - r.pelvis.WorldPosition).Magnitude <= tolerance
+			and (l.spine.WorldPosition - r.spine.WorldPosition).Magnitude <= tolerance
+			and l.pelvis.WorldCFrame.UpVector:Dot(r.pelvis.WorldCFrame.UpVector) >= 0.999
+			and l.pelvis.WorldCFrame.RightVector:Dot(r.pelvis.WorldCFrame.RightVector) >= 0.999
+			and l.spine.WorldCFrame.UpVector:Dot(r.spine.WorldCFrame.UpVector) >= 0.999
+			and l.spine.WorldCFrame.RightVector:Dot(r.spine.WorldCFrame.RightVector) >= 0.999
+		if sameRig and axis.Magnitude >= 0.0001 and up.Magnitude >= 0.001
+			and axis.Unit:Cross(up.Unit).Magnitude >= 0.001 then
+			return { left = l.shoulder, right = r.shoulder, up = up.Unit, targetLeft = left, targetRight = right,
+				targetUp = torso.CFrame.UpVector, ratio = targetSpan.Magnitude / axis.Magnitude }
+		end
+	end
+	return nil, "modular " .. section .. (if foundPair then " source orientation invalid" else " source joint pair missing")
+end
+
+-- [등록 원본 확인] 이 네 바지의 calf에는 실제 가중치가 있지만 foot에는 없다.
+-- 원본의 좌우 foot 오프셋은 모두 calf 로컬 +Y다. 수입에서 쓰지 않는 foot만
+-- 빠진 경우에 한해, 실제 thigh→calf 방향과도 맞는 동일한 축을 사용한다.
+function Pose.residentPantsRestDirection(assetId, bone, child)
+	local approved = assetId == 107749500660440 or assetId == 120661924560347
+		or assetId == 100287722552216 or assetId == 108485734659615
+	if not bone or not bone:IsA("Bone") then return nil end
+	-- 등록 바지의 실제 같은 쪽 하위 관절을 사용한다. 중간 Bone이 남은 수입본도
+	-- 실재하는 후손의 월드 휴식 좌표를 상위 Bone 로컬 좌표로 변환한다.
+	local name = bone.Name:lower()
+	local thighSide, calfSide = name:match("^thigh_([lr])$"), name:match("^calf_([lr])$")
+	if approved and (thighSide or calfSide) then
+		local endpointName = if thighSide then "calf_" .. thighSide else "foot_" .. calfSide
+		local endpoint, ambiguous = Pose.residentNamedBone(bone, endpointName, true)
+		if ambiguous then return nil end
+		if endpoint then
+			local owner = endpoint.Parent
+			while owner and owner ~= bone and owner:IsA("Bone") do owner = owner.Parent end
+			if owner ~= bone then return nil end
+			local offset = bone.WorldCFrame:PointToObjectSpace(endpoint.WorldPosition)
+			return if offset.Magnitude > 0.0001 then offset.Unit else nil
+		end
+		-- 실제 말단 이름이 하나도 없을 때만 기존 원본 축 보정을 검토한다.
+		child = nil
+	end
+	if child then
+		return if child:IsA("Bone") and child.CFrame.Position.Magnitude > 0.0001 then child.CFrame.Position.Unit else nil
+	end
+	if not approved then return nil end
+	local side = calfSide
+	local parent = bone.Parent
+	if not (side and parent and parent:IsA("Bone") and parent.Name:lower() == "thigh_" .. side) then return nil end
+	local shin = bone.WorldPosition - parent.WorldPosition
+	if shin.Magnitude < 0.0001 or shin.Unit:Dot(bone.WorldCFrame.UpVector) < 0.9 then return nil end
+	return Vector3.yAxis
+end
+
+function Pose.residentSectionFrame(left, right, up)
+	local x = (right - left).Unit
+	local z = x:Cross(up).Unit
+	return CFrame.fromMatrix((left + right) * 0.5, x, z:Cross(x), z)
+end
+
 function Pose.applyRegisteredMobOutfit(model, throttled)
 	if not model or not model.Parent or model:GetAttribute("RigType") ~= "R15" then return false end
 	-- [기존 모션 루프 재사용] 모바일의 거리별 복식 갱신은 인물마다 2초 이상 간격을 둔다.
@@ -1679,9 +2100,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			specs = table.clone(specs)
 			for _, suffix in { "_arms", "_legs" } do
 				local name = bodyPrefix .. suffix
-				-- 등록된 부위의 지연 로드/뼈대 누락은 기존 착용 실패 경로에서 처리한다.
-				local source = peopleNow and peopleNow:FindFirstChild(name)
-				if AssetIds["People/" .. name] and (not source or source:FindFirstChildWhichIsA("Bone", true)) then
+				-- 무관절로 수입된 등록 부위도 생략하지 않고 실제 맞춤 실패로 기록한다.
+				if AssetIds["People/" .. name] then
 					table.insert(specs, { name, "UpperTorso", 1.18, 1.52, 1.25, -0.08 })
 				end
 			end
@@ -1835,6 +2255,34 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 		end
 	end
+	-- 등록 신발은 한 쌍이 준비된 경우에만 지역별 외형으로 교체한다.
+	if citizenResident or not npcOutfit then
+		local shoeNation = citizenResident and ({
+			britain = "england", france = "france", hanse = "netherlands", iberia = "spain",
+			italy = "venice", ottoman = "ottoman", malabar = "malabar", swahili = "swahili",
+			china = "china", korea = "korea", japan = "japan",
+		})[culture or ""]
+		local workBoots = citizenResident and (string.find(profile, "citizen_worker_", 1, true) == 1
+			or string.find(profile, "citizen_guard_", 1, true) == 1
+			or string.find(profile, "citizen_sailor_", 1, true) == 1)
+		local left = shoeNation and not workBoots and ("captain_source_captain_" .. shoeNation .. "_shoe_left")
+		local right = shoeNation and not workBoots and ("captain_source_captain_" .. shoeNation .. "_shoe_right")
+		local regionalPair = left and right and AssetIds["People/" .. left] and AssetIds["People/" .. right]
+			and residentWearableReady(peopleNow and peopleNow:FindFirstChild(left))
+			and residentWearableReady(peopleNow and peopleNow:FindFirstChild(right))
+		local rebuilt = {}
+		for _, spec in specs do
+			if (cultureSlots[spec[1]] or spec[1]) ~= "outfit_boot" then table.insert(rebuilt, spec) end
+		end
+		local leftAsset = if regionalPair then left else "outfit_boot"
+		local rightAsset = if regionalPair then right else "outfit_boot"
+		if regionalPair then
+			cultureSlots[leftAsset], cultureSlots[rightAsset] = "outfit_boot", "outfit_boot"
+		end
+		table.insert(rebuilt, { leftAsset, "LeftLowerLeg", 1.24, 1.36, 1.25, -0.04 })
+		table.insert(rebuilt, { rightAsset, "RightLowerLeg", 1.24, 1.36, 1.25, -0.04 })
+		specs = rebuilt
+	end
 	local mobileEssentials = nil
 	if UserInputService.TouchEnabled and (detailAllowed or next(cultureSlots) ~= nil) then
 		local camera, torso = workspace.CurrentCamera, model:FindFirstChild("UpperTorso")
@@ -1860,6 +2308,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		if detailLimit == 3 then
 			if string.find(profile, "citizen_guard_", 1, true) == 1 then
 				mobileEssentials = { outfit_guard = true, outfit_boot = true, outfit_cuff = true }
+			elseif string.find(profile, "citizen_worker_", 1, true) == 1 then
+				-- 원거리에서도 작업복의 앞치마를 우선 보존한다. 지역 상의는 아래 기존 경로에서 추가 허용한다.
+				mobileEssentials = { outfit_apron = true, outfit_belt = true, outfit_cuff = true }
 			elseif string.find(profile, "citizen_official_", 1, true) == 1 then
 				mobileEssentials = { outfit_coat = true, outfit_cuff = true, outfit_belt = true }
 			elseif string.find(profile, "citizen_sailor_", 1, true) == 1 then
@@ -1950,6 +2401,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	end
 	local regionalHeadwear = nil
 	local regionalHeadwearExpected = nil
+	local clearNordicFurHat = false
 	if npcOutfit and not suppressHeadwear and type(year) == "number" and year >= 1500 and year < 1800
 		and model:GetAttribute("Age") ~= "child" then
 		local adultMale = gender == "male"
@@ -1965,6 +2417,17 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local guard = string.find(profile, "citizen_guard_", 1, true) == 1 or NPC_PROFESSION_LOOK[profession] == "guard"
 		local variant = math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1)
 		local merchant = profession == "merchant" or profession == "banker"
+		local nordicFurHat = false
+		if culture == "nordic" then
+			local season = model.Parent:GetAttribute("CitySeasonIndex")
+			local weather = model.Parent:GetAttribute("PortVisualWeather")
+			-- NpcWeatherLayer is only a spawn snapshot; follow the live port for this hat.
+			local adverse = if citizenResident and (season ~= nil or weather ~= nil)
+				then weather == "snow" or weather == "rain" or weather == "storm"
+				else model:GetAttribute("NpcWeatherLayer") == "outer_coat"
+			nordicFurHat = season == 1 or adverse
+			clearNordicFurHat = citizenResident and not nordicFurHat
+		end
 		if culture == "korea" then
 			if worker or sailor then regionalHeadwear = "acc_korea_sakkat"
 			elseif adultMale and (official or merchant or variant % 3 == 0) then regionalHeadwear = "acc_korea_gat" end
@@ -1976,8 +2439,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		elseif culture == "wafrica" and adultFemale then regionalHeadwear = "acc_wafrica_gele"
 		elseif culture == "malabar" and adultMale and (worker or merchant) then regionalHeadwear = "acc_malabar_turban"
 		elseif culture == "seasia" and adultMale and (worker or sailor) then regionalHeadwear = "acc_seasia_headcloth"
-		elseif culture == "nordic" and (model:GetAttribute("NpcWeatherLayer") == "outer_coat"
-			or model.Parent:GetAttribute("CitySeasonIndex") == 1) then regionalHeadwear = "acc_nordic_furhat"
+		elseif nordicFurHat then regionalHeadwear = "acc_nordic_furhat"
 		elseif culture == "stone" and adultFemale and model:GetAttribute("AppearancePortId") == "st_petersburg"
 			and (official or merchant or variant % 3 == 0) then regionalHeadwear = "acc_stone_kokoshnik"
 		elseif accessoryAllowed then
@@ -2115,7 +2577,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- 숨긴 메시를 "표시됨"으로 세지 않고, 실패한 필수 복장은 이름과 원인을 남긴다.
 	local visibleCount, lodHidden, merged = 0, 0, 0
 	local garmentVisible, accessoryVisible = 0, 0
-	local residentBoots = if citizenResident then {} else nil
+	local residentBoots = if citizenResident or not npcOutfit then {} else nil
 	if citizenResident then
 		for _, spec in specs do
 			if (cultureSlots[spec[1]] or spec[1]) == "outfit_boot" and (detailAllowed or cultureSlots[spec[1]]) then
@@ -2125,6 +2587,16 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end
 	end
 	local cultureVisible = false
+	local bootStatus, officialBootPair
+	if citizenResident and profession == "docker" then
+		if AssetIds["People/" .. OfficialAdvancedRig.workBoots] then
+			officialBootPair, bootStatus = OfficialAdvancedRig.tryWorkBoots(model, peopleNow, Instance.new, Enum.AccessoryType)
+		else
+			bootStatus = "REGISTRATION_PENDING"
+		end
+		model:SetAttribute("NpcOfficialWorkBootStatus", bootStatus)
+	end
+	local emittedOfficialBoots = {}
 
 	for _, spec in specs do
 		local assetName, boneName = spec[1], spec[2]
@@ -2132,6 +2604,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local residentHeadFit = citizenResident and boneName == "Head" and Pose.ResidentHeadwear.get(assetName)
 		local baseSlot = cultureSlots[assetName] or assetName
 		local residentBoot = residentBoots ~= nil and baseSlot == "outfit_boot"
+		if residentBoot and officialBootPair and (boneName == "LeftLowerLeg" or boneName == "RightLowerLeg") then
+			local old = model:FindFirstChild("R15Asset_" .. assetName .. "_" .. boneName)
+			if old then old:Destroy() end
+			residentBoots[boneName] = true
+			attached += 1
+			if not emittedOfficialBoots[boneName] then visibleCount += 1; emittedOfficialBoots[boneName] = true end
+			continue
+		end
 		local propGroup, propName = string.match(assetName, "^(Relics)/(.+)$")
 		if not propGroup then propGroup, propName = string.match(assetName, "^(Cargo)/(.+)$") end
 		local jobProp = propGroup ~= nil
@@ -2169,7 +2649,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		-- [입체 복식 거리 제어] 근접 시 추가 메시를 장착하고 멀어지면 보이는 부품만 숨긴다.
 		-- 이미 생성된 원본은 재복제하지 않으므로 LOD 왕복 시 메시/메모리가 중복되지 않는다.
 		if string.sub(assetName, 1, 7) == "outfit_" then
-			local allowed = ((detailAllowed or cultureSlots[assetName] ~= nil) and (residentBoot or not mobileEssentials or mobileEssentials[baseSlot] == true
+			local allowed = residentBoot or ((detailAllowed or cultureSlots[assetName] ~= nil) and (residentBoot or not mobileEssentials or mobileEssentials[baseSlot] == true
 				or (citizenResident and boneName == "UpperTorso" and cultureSlots[assetName] ~= nil and residentOuterLayer(assetName))))
 				or (bossSpecs ~= nil and type(year) == "number" and year >= 1500 and year < 1800)
 			if allowed and not residentBoot and not detailOrder[assetName] then
@@ -2290,7 +2770,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local sourceGroup = if jobProp then shelf and shelf:FindFirstChild(propGroup) else people
 		local source = registeredId and sourceGroup and sourceGroup:FindFirstChild(if jobProp then propName else assetName)
 		local target = model:FindFirstChild(boneName)
-		local acceptableSource = source and (source:IsA("Model") or (npcOutfit and not jobProp and source:IsA("Accessory")))
+		local acceptableSource = source and (source:IsA("Model") or ((npcOutfit or residentBoot) and not jobProp and source:IsA("Accessory")))
 		if not (acceptableSource and target and target:IsA("BasePart")) then
 			table.insert(missing, assetName .. ":" .. (if not registeredId then "unregistered"
 				elseif not source then "not_loaded" elseif not target then "no_bone" else "bad_source"))
@@ -2329,36 +2809,23 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local ok, fitError = pcall(function()
 			-- [Roblox 공식 착용] 등록 원본이 Accessory 규격일 때만 네이티브 장착을 사용한다.
 			-- 기존 GLB 모델에 가짜 케이지나 장착점을 만들지 않는다.
-			local native = npcOutfit and not jobProp and (if skin:IsA("Accessory") then skin else skin:FindFirstChildWhichIsA("Accessory", true))
+			local footName = if residentBoot and boneName == "LeftLowerLeg" then "LeftFoot"
+				elseif residentBoot and boneName == "RightLowerLeg" then "RightFoot" else nil
+			local foot = footName and model:FindFirstChild(footName)
+			if foot and not foot:IsA("BasePart") then foot = nil end
+			local native = (npcOutfit or residentBoot) and not jobProp and (if skin:IsA("Accessory") then skin else skin:FindFirstChildWhichIsA("Accessory", true))
 			if native then
 				local handle = native:FindFirstChild("Handle")
 				local humanoid = model:FindFirstChildOfClass("Humanoid")
 				if not humanoid or not handle or not handle:IsA("BasePart") or #parts ~= 1
 					or parts[1] ~= handle then error("invalid native accessory") end
+				-- 등록 신발의 장착점은 같은 쪽 발에서 먼저 찾는다.
+				local mountPart = foot or target
 				local attachment, bodyAttachment
 				for _, point in handle:GetChildren() do
 					if point:IsA("Attachment") then
-						local match = target:FindFirstChild(point.Name)
+						local match = mountPart:FindFirstChild(point.Name)
 						if match and match:IsA("Attachment") then attachment, bodyAttachment = point, match; break end
-					end
-				end
-				-- The legacy GLB shoe slot is on the shin; official shoes use the same-side foot.
-				-- Never search accessories or the opposite limb for a coincident attachment name.
-				local mountPart = target
-				if not attachment and residentBoot then
-					local footName = if boneName == "LeftLowerLeg" then "LeftFoot"
-						elseif boneName == "RightLowerLeg" then "RightFoot" else nil
-					local foot = footName and model:FindFirstChild(footName)
-					if foot and foot:IsA("BasePart") then
-						for _, point in handle:GetChildren() do
-							if point:IsA("Attachment") then
-								local match = foot:FindFirstChild(point.Name)
-								if match and match:IsA("Attachment") then
-									attachment, bodyAttachment, mountPart = point, match, foot
-									break
-								end
-							end
-						end
 					end
 				end
 				if not attachment or not bodyAttachment then error("native attachment missing") end
@@ -2417,10 +2884,17 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- 기존 메시·관절·피부/복장 색상과 직업별 착용 슬롯은 그대로 사용한다.
 			local belt = npcOutfit and baseSlot == "outfit_belt"
 			local cuff = npcOutfit and baseSlot == "outfit_cuff"
-			local boot = npcOutfit and baseSlot == "outfit_boot"
+			local boot = npcOutfit and baseSlot == "outfit_boot" or residentBoot
 			local beard = npcOutfit and beardFit ~= nil
 			local modular = citizenResident and (string.match(assetName, "^%a+_peasant_") or string.match(assetName, "^%a+_ranger_"))
 				and (assetName:match("_body$") or assetName:match("_arms$") or assetName:match("_legs$") or assetName:match("_feet$") or assetName:match("_feet_boots$"))
+			local section = if modular and assetName:match("_arms$") then "arms"
+				elseif modular and assetName:match("_legs$") then "legs" else nil
+			local sectionFit, sectionError
+			if section then
+				sectionFit, sectionError = Pose.residentSectionFit(skin, model, section, registeredId)
+				if not sectionFit then error(sectionError) end
+			end
 			local sourceLeft = modular and skin:FindFirstChild("upperarm_l", true)
 			local sourceRight = modular and skin:FindFirstChild("upperarm_r", true)
 			local sourceHipL = modular and skin:FindFirstChild("thigh_l", true)
@@ -2437,7 +2911,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				and sourceHipL and sourceHipL:IsA("Bone") and sourceHipR and sourceHipR:IsA("Bone")
 				and sl and sl:IsA("Attachment") and sr and sr:IsA("Attachment")
 				and hl and hl:IsA("Attachment") and hr and hr:IsA("Attachment")
-			if modular and not rigFit and not assetName:match("_body$") then error("modular rig missing") end
+			if modular and not sectionFit and not rigFit and not assetName:match("_body$") then error("modular rig missing") end
 			-- [수염 전용 크기] 얼굴용 실물 수염을 머리카락 크기(가로 114%, 높이 125%)로 늘리지 않는다.
 			-- 다른 헤어·소매·장화·모자는 원래 비율을 유지한다.
 			local ratio = math.min(
@@ -2446,7 +2920,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				target.Size.Z * (if belt then 1.04 elseif cuff then 1.08 elseif boot then 1.07 elseif beard then beardFit[3] else spec[5]) / ext.Z
 			)
 			-- 분리 복식은 메시 전체 경계가 아니라 동일 원본의 어깨·골반 거리로 배율을 계산한다.
-			if rigFit then
+			if sectionFit then
+				ratio = sectionFit.ratio
+			elseif rigFit then
 				local sourceSpan = (sourceRight.WorldPosition - sourceLeft.WorldPosition).Magnitude
 				local targetSpan = (sr.WorldPosition - sl.WorldPosition).Magnitude
 				if sourceSpan < 0.0001 or targetSpan < 0.0001 then error("invalid modular shoulder span") end
@@ -2473,9 +2949,13 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if residentHeadFit and residentHeadFit.dimensions then
 				ratio = Pose.ResidentHeadwear.hatRatio(residentHeadFit, target.Size, ext)
 			end
+			if foot and boot and assetName ~= "outfit_boot" then
+				ratio = math.min(foot.Size.X * 1.12 / ext.X, foot.Size.Y * 1.25 / ext.Y, foot.Size.Z * 1.18 / ext.Z)
+			end
 			-- [주민 복식 절대 배율] 경계 크기로 구한 값은 현재 모델에 대한 상대 배율이다.
 			-- ScaleTo는 절대 배율이므로 기존 수입 배율을 반영해 소매·겉옷·헤어의 과대/과소 장착을 방지한다.
 			-- 전투 몬스터와 직업 도구의 기존 크기는 보존한다.
+			if residentBoot and not npcOutfit then ratio *= skin:GetScale() end
 			if npcOutfit and not jobProp then ratio *= skin:GetScale() end
 			if ratio <= 0 or ratio ~= ratio or ratio > 100 then error("invalid scale") end
 			skin:ScaleTo(ratio)
@@ -2524,17 +3004,49 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 			-- [수염·소매·장화 부착 위치] 수염은 얼굴 앞면(-Z)과 턱 아래(-Y)에 맞춘다.
 			-- 실제 R15 Head 관절을 따라가는 용접은 유지하고 피부/얼굴 데칼을 가리지 않게 크기를 제한한다.
-			if residentHeadFit then
+			if sectionFit then
+				local sourceFrame = Pose.residentSectionFrame(sectionFit.left.WorldPosition, sectionFit.right.WorldPosition, sectionFit.up)
+				local targetFrame = Pose.residentSectionFrame(sectionFit.targetLeft.WorldPosition, sectionFit.targetRight.WorldPosition, sectionFit.targetUp)
+				skin:PivotTo(targetFrame * sourceFrame:ToObjectSpace(skin:GetPivot()))
+			elseif residentHeadFit then
 				local offset = Pose.ResidentHeadwear.offset(residentHeadFit, target.Size, ext)
 				skin:PivotTo(target.CFrame * CFrame.new(offset) * bounds:ToObjectSpace(skin:GetPivot()))
+			elseif foot and boot and assetName ~= "outfit_boot" then
+				-- 좌우 전용 신발은 종아리가 아닌 실제 발의 회전축에 맞춘다.
+				skin:PivotTo(foot.CFrame * bounds:ToObjectSpace(skin:GetPivot()))
 			else
 				skin:PivotTo((target.CFrame * CFrame.new(target.Size.X * (spec[7] or 0),
 					target.Size.Y * (if cuff then -0.36 elseif boot then -0.15 elseif beard then (if assetName == "hair_beard" then beardFit[4] else beardFit[4] - ext.Y * 0.5 / target.Size.Y) else hairOffsetY),
 					target.Size.Z * (if beard then beardFit[5] else hairOffsetZ))
 					* CFrame.Angles(0, hairYaw, 0) * CFrame.Angles(math.rad(spec[9] or 0), 0, 0)) * bounds:ToObjectSpace(skin:GetPivot()))
 			end
+			-- 등록 장화의 배율·원본은 유지하고 발 좌표계의 실제 보이는 메시 경계를 사용한다.
+			if foot and boot then
+				local minX, minY, minZ = math.huge, math.huge, math.huge
+				local maxX, maxZ = -math.huge, -math.huge
+				for _, piece in parts do
+					if piece.Transparency < 0.95 and piece.LocalTransparencyModifier < 0.95 then
+						local localCF = foot.CFrame:ToObjectSpace(piece.CFrame)
+						local center, half = localCF.Position, piece.Size * 0.5
+						local x, y, z = localCF.RightVector, localCF.UpVector, localCF.LookVector
+						local hx = math.abs(x.X) * half.X + math.abs(y.X) * half.Y + math.abs(z.X) * half.Z
+						local hy = math.abs(x.Y) * half.X + math.abs(y.Y) * half.Y + math.abs(z.Y) * half.Z
+						local hz = math.abs(x.Z) * half.X + math.abs(y.Z) * half.Y + math.abs(z.Z) * half.Z
+						minX, maxX = math.min(minX, center.X - hx), math.max(maxX, center.X + hx)
+						minY = math.min(minY, center.Y - hy)
+						minZ, maxZ = math.min(minZ, center.Z - hz), math.max(maxZ, center.Z + hz)
+					end
+				end
+				if minY == math.huge then error("invisible footwear") end
+				local offset = -foot.Size.Y * 0.5 - minY
+				local shift = Vector3.new(0, offset, 0)
+				if assetName ~= "outfit_boot" then
+					shift = Vector3.new(-(minX + maxX) * 0.5, offset, -(minZ + maxZ) * 0.5)
+				end
+				skin:PivotTo(skin:GetPivot() + foot.CFrame:VectorToWorldSpace(shift))
+			end
 			-- 같은 스킨의 모든 부위는 어깨·골반 기준 좌표계로 맞춰 팔과 바지가 몸통 중앙에 몰리지 않게 한다.
-			if rigFit then
+			if rigFit and not sectionFit then
 				local sCenter = (sourceLeft.WorldPosition + sourceRight.WorldPosition) * 0.5
 				local sHip = (sourceHipL.WorldPosition + sourceHipR.WorldPosition) * 0.5
 				local tCenter = (sl.WorldPosition + sr.WorldPosition) * 0.5
@@ -2582,37 +3094,34 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					math.abs(localSkin.XVector.Y) * skinHalf.X + math.abs(localSkin.YVector.Y) * skinHalf.Y + math.abs(localSkin.ZVector.Y) * skinHalf.Z,
 					math.abs(localSkin.XVector.Z) * skinHalf.X + math.abs(localSkin.YVector.Z) * skinHalf.Y + math.abs(localSkin.ZVector.Z) * skinHalf.Z)
 				local center = localSkin.Position
-				-- 머리핀/리본은 옆면, 허리 소품은 원래 위치의 우세 방향을 유지한다.
-				local axisX = boneName == "Head" or math.abs(center.X) / target.Size.X >= math.abs(center.Z) / target.Size.Z
+				-- 머리핀은 옆면, 뒤쪽 리본은 원래 후두부 방향을 유지한다.
+				local axisX = assetName == "acc_pearl_hairpin"
+					or math.abs(center.X) / target.Size.X >= math.abs(center.Z) / target.Size.Z
 				local direction = if (if axisX then center.X else center.Z) < 0 then -1 else 1
 				local displacement = 0
 				for _, layer in model:GetChildren() do
-					local eligible = layer:IsA("Model") and (if boneName == "Head"
+					local eligible = (layer:IsA("Model") or layer:IsA("Accessory")) and (if boneName == "Head"
 						then string.match(layer.Name, "^R15Asset_hair_.+_Head$") ~= nil and not NPC_BEARD_FIT[string.match(layer.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""]
 						else string.match(layer.Name, "^R15Asset_outfit_.+_LowerTorso$") ~= nil)
 					if not eligible then continue end
-					local visible = false
+					-- 숨은 루트나 떨어진 다른 머리 가닥을 포함한 전체 경계 대신
+					-- 장식과 실제로 겹치는 개별 가시 부품만 관절 좌표에서 비교한다.
 					for _, mesh in layer:GetDescendants() do
-						if mesh:IsA("BasePart") and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then
-							visible = true
-							break
+						if not mesh:IsA("BasePart") or mesh.Transparency >= 0.95 or mesh.LocalTransparencyModifier >= 0.95 then continue end
+						local localLayer = target.CFrame:ToObjectSpace(mesh.CFrame)
+						local half = mesh.Size * 0.5
+						local extent = Vector3.new(
+							math.abs(localLayer.XVector.X) * half.X + math.abs(localLayer.YVector.X) * half.Y + math.abs(localLayer.ZVector.X) * half.Z,
+							math.abs(localLayer.XVector.Y) * half.X + math.abs(localLayer.YVector.Y) * half.Y + math.abs(localLayer.ZVector.Y) * half.Z,
+							math.abs(localLayer.XVector.Z) * half.X + math.abs(localLayer.YVector.Z) * half.Y + math.abs(localLayer.ZVector.Z) * half.Z)
+						local delta = center - localLayer.Position
+						if math.abs(delta.X) < skinExtent.X + extent.X and math.abs(delta.Y) < skinExtent.Y + extent.Y
+							and math.abs(delta.Z) < skinExtent.Z + extent.Z then
+							local penetration = if axisX then skinExtent.X + extent.X - delta.X * direction
+								else skinExtent.Z + extent.Z - delta.Z * direction
+							-- 기존 이동 상한은 그대로. 실제 메시 관통이 아닌 경계 교차의 보정이다.
+							displacement = math.max(displacement, penetration + 0.02)
 						end
-					end
-					if not visible then continue end
-					local layerCf, layerSize = layer:GetBoundingBox()
-					local localLayer = target.CFrame:ToObjectSpace(layerCf)
-					local half = layerSize * 0.5
-					local extent = Vector3.new(
-						math.abs(localLayer.XVector.X) * half.X + math.abs(localLayer.YVector.X) * half.Y + math.abs(localLayer.ZVector.X) * half.Z,
-						math.abs(localLayer.XVector.Y) * half.X + math.abs(localLayer.YVector.Y) * half.Y + math.abs(localLayer.ZVector.Y) * half.Z,
-						math.abs(localLayer.XVector.Z) * half.X + math.abs(localLayer.YVector.Z) * half.Y + math.abs(localLayer.ZVector.Z) * half.Z)
-					local delta = center - localLayer.Position
-					if math.abs(delta.X) < skinExtent.X + extent.X and math.abs(delta.Y) < skinExtent.Y + extent.Y
-						and math.abs(delta.Z) < skinExtent.Z + extent.Z then
-						local penetration = if axisX then skinExtent.X + extent.X - delta.X * direction
-							else skinExtent.Z + extent.Z - delta.Z * direction
-						-- 장착 부위에서 분리되지 않도록 이동 상한을 둔다. 경계 교차는 실제 메시 관통 확정이 아니다.
-						displacement = math.max(displacement, penetration + 0.02)
 					end
 				end
 				local axisSize = if axisX then target.Size.X else target.Size.Z
@@ -2626,20 +3135,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = false, false, false, false
 				part.Massless = true
 				local surface = part:FindFirstChildOfClass("SurfaceAppearance")
-				if npcOutfit and boneName == "UpperTorso" and string.find(profile, "citizen_", 1, true) == 1
-					and (assetName == "male_peasant_body" or assetName == "female_peasant_body") then
-					local dye = RESIDENT_SHARED_CLOTH_COLORS[culture]
-					local meshName = part.Name:lower()
-					if dye and not meshName:find("skin", 1, true) and not meshName:find("metal", 1, true)
-						and not meshName:find("leather", 1, true) and part.Material ~= Enum.Material.Metal
-						and part.Material ~= Enum.Material.Leather then
-						if surface and surfaceHasColorMap(surface) then
-							surface.Color = surface.Color:Lerp(dye:Lerp(Color3.new(1, 1, 1), 0.35), 0.65)
-						else
-							part.Color = part.Color:Lerp(dye, 0.48)
-						end
-					end
-				end
 				local textured = surfaceHasMaps(surface) or part.MaterialVariant ~= ""
 					or (part:IsA("MeshPart") and part.TextureID ~= "")
 				-- 원본 특수 메시·데칼·텍스처도 무텍스처 복원 대상에서 제외한다.
@@ -2983,8 +3478,30 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				elseif residentHeadFit and defaultImportGray then
 					Pose.ResidentHeadwear.restoreUnmapped(residentHeadFit, part)
 				end
+				-- 원본 재질과 기본 회색을 먼저 판별한 뒤 천에만 지역·개인별 색을 섞는다.
+				if npcOutfit and boneName == "UpperTorso" and string.find(profile, "citizen_", 1, true) == 1
+					and (assetName == "male_peasant_body" or assetName == "female_peasant_body") then
+					local regionalDye = RESIDENT_SHARED_CLOTH_COLORS[culture]
+					local dye = if regionalDye and typeof(npcClothTint) == "Color3"
+						then regionalDye:Lerp(npcClothTint, 0.28) else regionalDye
+					local meshName = part.Name:lower()
+					if dye and not meshName:find("skin", 1, true) and not meshName:find("metal", 1, true)
+						and not meshName:find("leather", 1, true) and not meshName:find("buckle", 1, true)
+						and not meshName:find("button", 1, true) and part.Material ~= Enum.Material.Metal
+						and part.Material ~= Enum.Material.Leather then
+						if surface and surfaceHasColorMap(surface) then
+							surface.Color = surface.Color:Lerp(dye:Lerp(Color3.new(1, 1, 1), 0.35), 0.65)
+						else
+							part.Color = part.Color:Lerp(dye, 0.48)
+						end
+					end
+				end
 				local weld = Instance.new("WeldConstraint")
-				weld.Part0, weld.Part1, weld.Parent = target, part, part
+				if foot then
+					weld.Part0, weld.Part1, weld.Parent = foot, part, part
+				else
+					weld.Part0, weld.Part1, weld.Parent = target, part, part
+				end
 			end
 			if residentHeadFit then skin:SetAttribute("NpcResidentHeadFit", Pose.ResidentHeadwear.fitVersion) end
 			-- [수염 중복 방지] 부착 완료된 메시만 새 위치 버전을 기록한다.
@@ -2995,7 +3512,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			skin.Parent = model
 			-- 등록 전신복과 지역 복식의 실제 스킨 뼈대만 연결한다. 무관절 재단복은 기존 용접을 유지한다.
 			if citizenResident and (modular or (boneName == "UpperTorso" and string.sub(assetName, 1, 7) == "outfit_")) and skin:FindFirstChildWhichIsA("Bone", true) then
-				local bindings = {}
+				local bindings, bound = {}, {}
 				for _, names in {
 					{ "upperarm_l", "lowerarm_l", "LeftUpperArm", "LeftShoulder", "LeftElbow" },
 					{ "lowerarm_l", "hand_l", "LeftLowerArm", "LeftElbow", "LeftWrist" },
@@ -3010,21 +3527,44 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					{ "calf_r", "foot_r", "RightLowerLeg", "RightKnee", "RightAnkle" },
 					{ "foot_r", "ball_r", "RightFoot", "RightAnkle", nil, -Vector3.zAxis },
 				} do
+					-- 분리 소매/바지는 실제 옷을 움직이는 자기 부위만 연결한다.
+					if section == "arms" and (string.find(names[3], "Leg", 1, true) or string.find(names[3], "Foot", 1, true))
+						or section == "legs" and (string.find(names[3], "Arm", 1, true) or string.find(names[3], "Hand", 1, true)) then continue end
 					for _, mesh in parts do
-						local bone = mesh:FindFirstChild(names[1], true)
-						local child = bone and bone:FindFirstChild(names[2])
+						local bone = if sectionFit then Pose.residentNamedBone(mesh, names[1], true) else mesh:FindFirstChild(names[1], true)
+						local child = bone and (if sectionFit then Pose.residentNamedBone(bone, names[2], false) else bone:FindFirstChild(names[2]))
 						local limb = model:FindFirstChild(names[3])
-						if bone and bone:IsA("Bone") and child and child:IsA("Bone")
-							and limb and limb:IsA("BasePart") and child.CFrame.Position.Magnitude > 0.0001
+						local direction = if sectionFit and section == "legs" then Pose.residentPantsRestDirection(registeredId, bone, child)
+							elseif child and child:IsA("Bone") and child.CFrame.Position.Magnitude > 0.0001 then child.CFrame.Position.Unit else nil
+						if bone and bone:IsA("Bone") and direction and limb and limb:IsA("BasePart")
 							and (bone.Parent:IsA("Bone") or bone.Parent:IsA("BasePart")) then
 							local attachment = limb:FindFirstChild(names[4] .. "RigAttachment")
 							local endpoint = names[5] and limb:FindFirstChild(names[5] .. "RigAttachment")
-							-- 위치 이동은 어깨·골반 맞춤을 완료한 원본에만 적용한다.
-							table.insert(bindings, { bone, limb, child.CFrame.Position.Unit,
-								if rigFit and attachment and attachment:IsA("Attachment") then attachment else nil,
+							if sectionFit then
+								local side = string.match(names[3], "^Left") and "Left" or "Right"
+								local upper = model:FindFirstChild(side .. (if section == "arms" then "UpperArm" else "UpperLeg"))
+								local lower = model:FindFirstChild(side .. (if section == "arms" then "LowerArm" else "LowerLeg"))
+								local tip = model:FindFirstChild(side .. (if section == "arms" then "Hand" else "Foot"))
+								local proximal = if limb == upper then model:FindFirstChild(if section == "arms" then "UpperTorso" else "LowerTorso")
+									elseif limb == lower then upper else lower
+								local distal = if limb == upper then lower else tip
+								attachment = Pose.residentJointAttachment(limb, names[4], proximal)
+								endpoint = if names[5] then Pose.residentJointAttachment(limb, names[5], distal) else nil
+								if not attachment or (names[5] and not endpoint) then continue end
+								if mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then bound[names[3]] = true end
+							end
+							-- 위치 이동은 실제 어깨/골반 맞춤을 완료한 원본에만 적용한다.
+							table.insert(bindings, { bone, limb, direction,
+								if (sectionFit or rigFit) and attachment and attachment:IsA("Attachment") then attachment else nil,
 								if endpoint and endpoint:IsA("Attachment") then endpoint else nil,
 								names[6] or -Vector3.yAxis, mesh })
 						end
+					end
+				end
+				if sectionFit then
+					local part = if section == "arms" then "Arm" else "Leg"
+					for _, name in { "LeftUpper", "LeftLower", "RightUpper", "RightLower" } do
+						if not bound[name .. part] then error("modular " .. section .. " unbound " .. name .. part) end
 					end
 				end
 				if #bindings > 0 then residentSkinBones[skin] = bindings end
@@ -3172,15 +3712,41 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 		end
 	end
+	-- [직업 표시 복식] 앞치마·허리천의 지역 원본과 공용 원본은 같은 종류끼리만 교체한다.
+	-- 허리띠·상의·도구는 별도 부위로 유지하고 새 실물이 보이지 않으면 기존 것을 보존한다.
+	if citizenResident then
+		for _, spec in specs do
+			local category = cultureSlots[spec[1]] or spec[1]
+			if spec[2] ~= "LowerTorso" or (category ~= "outfit_apron" and category ~= "outfit_sash") then continue end
+			local wantedSlot = "R15Asset_" .. spec[1] .. "_LowerTorso"
+			if not residentWearableReady(model:FindFirstChild(wantedSlot)) then continue end
+			local suffix = if category == "outfit_apron" then "apron" else "sash"
+			for _, worn in model:GetChildren() do
+				if worn.Name == wantedSlot or not (worn:IsA("Model") or worn:IsA("Accessory")) then continue end
+				local key = worn.Name:match("^R15Asset_(outfit_[%w_]+)_LowerTorso$")
+				if key and (key == category or key:match("^outfit_[%w]+_" .. suffix .. "$")) then
+					worn:Destroy()
+					merged += 1
+				end
+			end
+		end
+	end
 	-- 같은 장착 부위에서만 중복 교체한다. 머리쓰개가 허리낭·길드 배지를 지우지 않는다.
 	local function removeSupersededAccessory(candidate)
 		if not (candidate and AssetIds["People/" .. candidate[1]]) then return end
 		local selectedSlot = "R15Asset_" .. candidate[1] .. "_" .. candidate[2]
-		if not residentWearableReady(model:FindFirstChild(selectedSlot)) then return end
+		local selected = model:FindFirstChild(selectedSlot)
+		if not residentWearableReady(selected) then return end
+		local function coversHead(item)
+			return item:GetAttribute("ResidentRegionalHeadwear") == true
+				or item.Name == "R15Asset_acc_feather_hat_Head" or item.Name == "R15Asset_acc_sailor_headband_Head"
+				or item.Name == "R15Asset_cc0_crown_Head" or item.Name == "R15Asset_cc0_crown_ornate_Head"
+		end
 		for _, worn in model:GetChildren() do
 			local bone = string.match(worn.Name, "^R15Asset_acc_.+_(%w+)$")
 				or string.match(worn.Name, "^R15Asset_cc0_.+_(%w+)$")
 			if (worn:IsA("Model") or worn:IsA("Accessory")) and worn.Name ~= selectedSlot and bone == candidate[2]
+				and (bone ~= "Head" or coversHead(worn) == coversHead(selected))
 				and not (UserInputService.TouchEnabled and detailLimit == 3 and string.sub(worn.Name, 1, 13) == "R15Asset_cc0_") then
 				worn:Destroy()
 				merged += 1
@@ -3207,6 +3773,15 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			for _, worn in model:GetChildren() do
 				if (worn:IsA("Model") or worn:IsA("Accessory")) and (string.match(worn.Name, "^R15Asset_acc_.+_Head$")
 					or string.match(worn.Name, "^R15Asset_cc0_.+_Head$")) then worn:Destroy() end
+			end
+		end
+		-- In fair weather the fur hat is no longer selected, not an asset waiting to load.
+		-- Clear only this retired slot so generic regional recovery cannot rediscover it.
+		if clearNordicFurHat then
+			local oldFurHat = model:FindFirstChild("R15Asset_acc_nordic_furhat_Head")
+			if oldFurHat and (oldFurHat:IsA("Model") or oldFurHat:IsA("Accessory")) then
+				oldFurHat:Destroy()
+				merged += 1
 			end
 		end
 		local featherHat = model:FindFirstChild("R15Asset_acc_feather_hat_Head")
@@ -3263,10 +3838,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if crownVisible then break end
 		end
 		local registeredCover = crownVisible or regionalVisible or featherVisible
+		local headbandVisible = residentWearableReady(model:FindFirstChild("R15Asset_acc_sailor_headband_Head"))
 		local backupCover = false
 		for _, piece in model:GetChildren() do
 			if piece:IsA("BasePart") and piece.Name == "Hat" then
-				piece.Transparency = if registeredCover or suppressHeadwear then 1 else 0
+				piece.Transparency = if registeredCover or headbandVisible or suppressHeadwear then 1 else 0
 				backupCover = backupCover or piece.Transparency < 0.95
 			end
 		end
@@ -3312,10 +3888,36 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			and string.sub(visibleAccessory, 1, 4) == "cc0_" then visibleAccessory else nil)
 	end
 	-- [검증용 진단] 저장·경제와 무관한 표시 상태. 근거리(detailLimit 99) 생략은 0이어야 한다.
+	-- A compatible official woodland top is only used when a woodland worker has no fitted garment.
+	local top = model:FindFirstChild("MareOfficialWoodlandTop")
+	local lacksRangerUpper = not npcOutfit and profile == "ranger"
+		and not model:FindFirstChild("R15Asset_male_ranger_body_UpperTorso")
+		and not model:FindFirstChild("R15Asset_female_ranger_body_UpperTorso")
+	if (npcOutfit and (profession == "hunter" or profession == "forester" or profession == "royal_gardener") and garmentVisible == 0)
+		or lacksRangerUpper then
+		if OfficialAdvancedRig.tryWoodlandTop(model, peopleNow, Instance.new) then
+			visibleCount += 1
+			garmentVisible += 1
+		end
+	elseif top then
+		top:Destroy()
+	end
 	model:SetAttribute("OutfitVisibleCount", visibleCount)
 	-- [실제 장착 판단] R15 기본 리그나 숨겨진 옷을 실물 의상으로 오보고하지 않는다.
 	model:SetAttribute("NpcR15GarmentVisible", garmentVisible)
-	if residentBoots then model:SetAttribute("NpcVisibleBootPair", residentBoots.LeftLowerLeg == true and residentBoots.RightLowerLeg == true) end
+	if residentBoots then
+		for _, spec in specs do
+			local asset, limb = spec[1], spec[2]
+			if (cultureSlots[asset] or asset) == "outfit_boot" and residentBoots[limb] then
+				local selected = "R15Asset_" .. asset .. "_" .. limb
+				for _, worn in model:GetChildren() do
+					local side = worn.Name:match("^R15Asset_captain_source_captain_[%w_]+_shoe_%a+_(%a+)$")
+					if side == limb and worn.Name ~= selected then worn:Destroy() end
+				end
+			end
+		end
+		model:SetAttribute("NpcVisibleBootPair", residentBoots.LeftLowerLeg == true and residentBoots.RightLowerLeg == true)
+	end
 	model:SetAttribute("NpcR15AccessoryVisible", accessoryVisible)
 	model:SetAttribute("OutfitLodHiddenCount", lodHidden)
 	model:SetAttribute("OutfitMergedCount", merged)
@@ -3373,6 +3975,7 @@ local workSmooth = setmetatable({}, { __mode = "k" }) -- NPC 모델이 사라지
 function Pose.work(model, kind, t, moving)
 	local m = rigMotors[model]
 	if not m then return end
+	articulate(model, kind, t)
 	if UserInputService.TouchEnabled and model:GetAttribute("NpcAssetProfile") then
 		Pose.applyRegisteredMobOutfit(model, true)
 	end
@@ -3385,6 +3988,15 @@ function Pose.work(model, kind, t, moving)
 	end
 	local interval = now - st.at
 	local actionBlend = r15ActionBlends[model]
+	if actionBlend and actionBlend.nativeTrack and not moving then
+		if kind == "idle" and actionBlend.state == "idle" then return end
+		-- 실제 작업은 기본 보행·대기 위에 기존 직업 포즈를 적용한다. 이동을 멈추면 달리기 트랙은 종료한다.
+		if actionBlend.state ~= "idle" then
+			actionBlend.nativeTrack:Stop(0.12)
+			actionBlend.nativeTrack, actionBlend.nativeSpeed = nil, nil
+			model:SetAttribute("NpcCaptainPlayingAnimation", nil)
+		end
+	end
 	local fromWalk = not moving and actionBlend and actionBlend.initialized and actionBlend.state == "walk" and model.Name == "Villager"
 	local changing = st.kind ~= kind or st.moving ~= (moving == true) or interval > 0.3 or fromWalk
 	-- 제자리 작업이 보행을 끝냈으면 같은 보행 상태로 돌아와도 이전 작업 자세에서 새로 전환한다.
@@ -3586,6 +4198,18 @@ function Pose.work(model, kind, t, moving)
 		set(m.rightArm, A(-1.05 + beat * 0.28, 0, -0.18))
 		set(m.leftElbow, A(-0.9, 0, 0)); set(m.rightElbow, A(-0.9, 0, 0))
 		set(m.neck, A(0.2, 0, 0))
+	elseif kind == "knit" then
+		-- [뜨개·실 작업] 받치는 손과 실을 거는 손이 엇갈려 움직인다. 기존 R15 관절과 보간만 사용한다.
+		local phase = t * 3.15
+		local stitch, tension = math.sin(phase), math.cos(phase)
+		set(m.leftArm, A(0.83 + stitch * 0.07, -0.10, 0.20))
+		set(m.rightArm, A(0.96 - stitch * 0.09, 0.09, -0.23))
+		set(m.leftElbow, A(-1.10 - stitch * 0.08, 0.025 * tension, 0))
+		set(m.rightElbow, A(-1.18 + stitch * 0.14, -0.035 * tension, 0))
+		set(m.leftWrist, A(0.035 + tension * 0.065, 0.055 * stitch, -0.07))
+		set(m.rightWrist, A(-0.025 - tension * 0.10, -0.07 * stitch, 0.10))
+		set(m.waist, A(0.11 + stitch * 0.025, 0, 0))
+		set(m.neck, A(0.29, tension * 0.045, 0))
 	elseif kind == "sew" then
 		-- 재단사: 천을 잡고 바늘을 내미는 손과 고개가 함께 움직인다.
 		local beat = math.sin(t * 3.4)
@@ -4178,7 +4802,7 @@ end
 -- 게임의 공격 판정·스킬 수치·저장 구조는 변경하지 않는다.
 -- state: idle, walk, run, attack, shoot, reload, guard, hurt, cheer, talk
 -- progress: 동작 진행률(0~1), t: 누적 시간(초)
-function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead)
+function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead, nativeOnly, allowNative)
 	local m = rigMotors[model]
 	if not m then return false end
 	if UserInputService.TouchEnabled and model:GetAttribute("NpcAssetProfile") then
@@ -4192,6 +4816,7 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead)
 		and state ~= "hurt" and state ~= "cheer" and state ~= "talk" then
 		return false
 	end
+	articulate(model, state, t)
 	local p = math.clamp(tonumber(progress) or 0, 0, 1)
 	local time = tonumber(t) or 0
 	local motionStyle = model:GetAttribute("MotionStyle") or "civilian"
@@ -4203,6 +4828,47 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead)
 		blend = { state = state, applied = {}, previous = {} }
 		r15ActionBlends[model] = blend
 	end
+	-- [공식 Animator] 주인공과 같은 애니메이션 자산을 직접 재생한다. 작업·전투 전용 동작은 기존 처리로 복귀한다.
+	local id = model:GetAttribute("NpcCaptainAnimation_" .. state)
+	if allowNative ~= false and type(id) == "string" and id ~= "" and model:IsDescendantOf(workspace) then
+		blend.nativeTracks = blend.nativeTracks or {}
+		local track = blend.nativeTracks[id]
+		if track == nil then
+			local animator = humanoid:FindFirstChildOfClass("Animator")
+			if not animator then animator = Instance.new("Animator"); animator.Parent = humanoid end
+			local animation = Instance.new("Animation")
+			animation.AnimationId = id
+			animation.Parent = animator
+			local ok, loaded = pcall(animator.LoadAnimation, animator, animation)
+			if not ok then animation:Destroy() end
+			track = if ok then loaded else false
+			blend.nativeTracks[id] = track
+			if track then
+				track.Looped = true
+				track.Priority = if state == "idle" then Enum.AnimationPriority.Idle else Enum.AnimationPriority.Movement
+			end
+		end
+		if track then
+			if blend.nativeTrack ~= track or not track.IsPlaying then
+				if blend.nativeTrack and blend.nativeTrack ~= track then blend.nativeTrack:Stop(0.12) end
+				blend.nativeTrack = track
+				blend.nativeSpeed = nil
+				track:Play(0.12)
+				model:SetAttribute("NpcCaptainPlayingAnimation", id)
+			end
+			local speed = if state == "idle" then 1 else math.clamp(tonumber(moveEffort) or 1, 0.18, 1.25)
+			if blend.nativeSpeed ~= speed then track:AdjustSpeed(speed); blend.nativeSpeed = speed end
+			blend.state, blend.lastPoseTime, blend.initialized = state, blendTime, false
+			-- 아직 로드되지 않은 공식 클립은 기존 관절 모션으로 표시한다.
+			return not nativeOnly or track.Length > 0
+		end
+	end
+	if blend.nativeTrack then
+		blend.nativeTrack:Stop(0.12)
+		blend.nativeTrack, blend.nativeSpeed = nil, nil
+		model:SetAttribute("NpcCaptainPlayingAnimation", nil)
+	end
+	if nativeOnly then return false end
 	-- [주민/동료 실관절 연결] 작업 포즈가 방금 적용됐어도 실제 보이는 관절에서 이어받는다.
 	-- 프레임마다 테이블을 새로 만들지 않고 주민별 재사용 캐시에 현재 관절 상태를 기록한다.
 	local previousPose = blend.previous
@@ -4495,6 +5161,13 @@ end
 -- [사망 3종 R15 관절] 후방 주저앉기·전방 붕괴·측면 구르기. 메시/시체 오브젝트를 새로 만들지 않는다.
 -- 임팩트→무릎 붕괴→바닥 착지→마지막 짧은 페이드 순서로 연결하며 피통/전리품 판정은 호출자 소유다.
 function Pose.dieR15(model, alpha, variant)
+	articulate(model, "die", alpha)
+	local blend = r15ActionBlends[model]
+	if blend and blend.nativeTrack then
+		blend.nativeTrack:Stop(0)
+		blend.nativeTrack, blend.nativeSpeed = nil, nil
+		model:SetAttribute("NpcCaptainPlayingAnimation", nil)
+	end
 	local a = math.clamp(alpha, 0, 1)
 	local style = math.clamp(math.floor(tonumber(variant) or 1), 1, 3)
 	local fall = math.clamp((a - 0.04) / 0.54, 0, 1)

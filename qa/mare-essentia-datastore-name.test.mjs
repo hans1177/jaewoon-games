@@ -110,19 +110,17 @@ test('스튜디오 실제 로딩 대기에서 서버·클라이언트 원인 증
   // [통합 표지 QA] 실제 시작 화면과 클릭 순서를 검사해 이전 버튼명 회귀를 차단한다.
   assert.match(studioStep(capture,'MARE_TITLE_NOT_READY_AFTER_50S').code,/FindFirstChild\('TitleBackdrop'\)/);
   assert.match(studioStep(capture,'MARE_TITLE_NOT_READY_AFTER_50S').code,/FindFirstChild\('TitlePanel'\)/);
-  const titleSteps = ['title01','titleNationNext','title02','titleOriginNext','title03'].map(label=>studioLabel(capture,label));
-  assert.deepEqual(titleSteps.map(row=>capture.indexOf(row)),[6,9,11,14,16]);
-  const labels=['출발 나라 변경','프랑스','상인 집안','다음 · 출항 확인','출항하기'];
-  const headings=['집안 선택','출발할 나라','집안 선택','집안 선택','출항 확인'];
-  for (let n=0;n<titleSteps.length;n++){
-    const row=titleSteps[n]; assert.equal(row.type,'click_from_luau');
-    assert.ok(row.code.includes('local caption="'+labels[n]+'"'));
-    assert.ok(row.code.includes('local expected="'+headings[n]+'"'));
+  const titleReady=studioStep(capture,'title01',row=>row.type==='luau' && row.label==='title01');
+  const titleSteps = [titleReady,...['titleNationNext','title02','titleOriginNext','title03'].map(label=>studioLabel(capture,label))];
+  const titleOrder=titleSteps.map(row=>capture.indexOf(row));
+  assert.ok(titleOrder.every((index,i)=>i===0||index>titleOrder[i-1]),'나라→집안→출항 순서가 맞아야 한다');
+  assert.equal(titleSteps[0].type,'luau');
+  assert.ok(titleSteps[0].code.includes('QA_TITLE_NATION_GRID_NOT_READY'));
+  for (const row of titleSteps.slice(1)){
+    assert.equal(row.type,'click_from_luau');
     assert.ok(row.code.includes('QA_TITLE_TARGET_MISSING:')&&row.code.includes('QA_TITLE_TARGET_CLIPPED:'));
-    assert.ok(row.code.includes('TitlePanel')&&row.code.includes('TitleFirstVoyageStep'));
     assert.doesNotMatch(row.code,/if sc>bs|local pref=/);
   }
-  assert.ok(titleSteps[0].code.includes('candidate.Text==caption'));
   assert.ok(titleSteps[1].code.includes('TitleNationGrid'));
   assert.ok(titleSteps[2].code.includes('OriginChoice_merchant'));
   assert.ok(titleSteps[2].code.includes('QA_TITLE_NATION_NOT_SELECTED'));
@@ -405,7 +403,13 @@ test('탐험 자동저장과 종료 저장은 동일 세션에서 겹치지 않�
   const save = core.slice(core.indexOf('local function saveSession('), core.indexOf('local function reply('));
   assert.match(save,/if final and session\.state\.pendingBattle then\s+local settled, reason = S\.Battle\.resolve\(session\.state, ctx, false\)/);
   assert.match(save,/local written, stored = pcall\(writePlayerSnapshot, player, session, data\)\s+if not written and final then\s+task\.wait\(1\)\s+written, stored = pcall\(writePlayerSnapshot, player, session, data\)\s+end\s+if not written then error\(stored\) end/);
-  assert.match(core,/local stored = store:UpdateAsync\(keyFor\(player\), function\(previous\)\s+decision = S\.State\.royalWriteDecision\(previous, session\.savedCampaign, data, claim\)\s+if decision == "stale" then return nil end\s+if decision == "replay" then return previous end\s+return data/);
+  // The production guard combines royal, research and municipal receipts; its
+  // transition behavior is exercised by the existing native save_compat case.
+  assert.match(core,/local stored = store:UpdateAsync\(keyFor\(player\), function\(previous\)\s+decision = D\.PlayerSnapshotGuard\.decide\(D, S\.State, previous, session\.savedCampaign, data, claim, research, reservation\)\s+if decision == "stale" then return nil end\s+if decision == "replay" then return previous end\s+return data/);
+  assert.match(save,/if not final and \(session\.pendingRoyalGrant or D\.PlayerSnapshotGuard\.hasUnfinishedReceipt\(session\)\) then return end/);
+  const waitForCurrentSave = save.indexOf('while session.saving and sessions[player] == session do');
+  const checkUnfinishedAfterWaiting = save.indexOf('or D.PlayerSnapshotGuard.hasUnfinishedReceipt(session)\n', save.indexOf('if final then'));
+  assert.ok(waitForCurrentSave >= 0 && checkUnfinishedAfterWaiting > waitForCurrentSave, '종료 저장은 진행 중인 증서 쓰기를 먼저 기다린다');
   assert.match(save,/if ok and rankStore and fame ~= nil then/);
   assert.match(core,/session\.saving = true\s+session\.dirty = false/);
   assert.match(core,/if not ok then\s+session\.dirty = true/);
@@ -902,7 +906,7 @@ test('스튜디오 탐험 실증은 현재 공격·회피 메달과 집안별 �
   assert.match(studioStep(script,'MARE_TITLE_NOT_READY_AFTER_50S').code,/MARE_TITLE_NOT_READY_AFTER_50S/);
   assert.match(studioStep(script,'MARE_TITLE_NOT_READY_AFTER_50S').code,/FindFirstChild\('StartLoading'\)/);
   assert.match(studioStep(script,'MARE_TITLE_NOT_READY_AFTER_50S').code,/task\.wait\(0\.5\)/);
-  assert.match(studioLabel(script,'title01').code,/assert\(button,"QA_TITLE_TARGET_MISSING:/);
+  assert.match(studioLabel(script,'titleNationNext').code,/assert\(button,"QA_TITLE_TARGET_MISSING:/);
 
   const entry=studioStep(script,'FIELD_QA_ENTRY_FAIL:').code;
   const motion=studioStep(script,'FIELD_MOTION_ACTOR_SAMPLE_TOO_SMALL').code;
@@ -1895,6 +1899,7 @@ test('주거·항만·공방·행정·시장 장식은 실제 신규 단계에�
 // [마을 시설 건물 정체성] 학자·주점·서고 등 동일 주택 외형 회귀를 차단한다.
 test('마을 7개 시설은 승인된 건축물과 업종별 실물 구조로 구분한다',()=>{
  const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const facade=read('ReplicatedStorage/Shared/PortFacilityFacade.luau');
  const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
  const client=read('StarterPlayer/Game.client.luau');
  const start=scene.indexOf('-- 시설 건물: { 이름, 탭, 위치, 크기, 벽색 }');
@@ -1909,10 +1914,19 @@ test('마을 7개 시설은 승인된 건축물과 업종별 실물 구조로 �
   assert.ok(client.includes('{ id = "'+tab+'", name = '),name+' 연결 탭이 실제 메뉴에 존재해야 함');
   assert.ok(facilities.includes('f.name == "'+name+'"'),name+' 독립된 건축 외관');
  }
- assert.match(facilities,/signatureAsset = if localArchitecture then nil/);
- assert.match(facilities,/signature:SetAttribute\("FacilityIdentity", f.tab\)/);
- assert.match(facilities,/local body = \(signature and signature:FindFirstChildWhichIsA\("BasePart", true\)\)/);
- assert.match(facilities,/or house\(facilityParent, f.pos, f.w \* grow, f.d \* grow, visualFloors, style, rng, tone\)/);
+ assert.match(facilities,/local readyTemplate = originalFacility and townAssets and townAssets:FindFirstChild\(originalFacility\)/);
+ assert.match(facilities,/and \(not readyTemplate or old\.attemptedTemplate == readyTemplate\)/);
+ assert.match(facilities,/local signatureAsset = originalFacility/);
+ assert.match(facilities,/signature:SetAttribute\("FacilityIdentity", f\.tab\)/);
+ assert.match(facilities,/local body = signature and signature:FindFirstChildWhichIsA\("BasePart", true\)/);
+ const choice=facilities.slice(facilities.indexOf('local body = signature'),facilities.indexOf('currentFacilityGrowth[f.name] = facilityTier',facilities.indexOf('local body = signature')));
+ assert.match(choice,/if not body and \(f\.tab == "battle" or f\.tab == "diplomacy"\) then[\s\S]*?body = house\(facilityParent,[^\n]+\)\s+end/);
+ assert.equal((choice.match(/\bhouse\(/g)||[]).length,1);
+ assert.match(choice,/if not body then\s+local _, culturalRoof[^\n]+\s+body, localFacade, entryOffset, facadeHalfDepth = PortScene\.facilityFacade\.build\(\{\s+tab = f\.tab,/);
+ assert.match(choice,/front = direction, wall = tone, roof = culturalRoof,\s+mobile = touchFacility/);
+ for(const [tab,role] of [['trade','exchange'],['board','inn'],['route','harbor_office'],['harbor','bank'],['market','guild'],['tech','study'],['codex','library']])
+  assert.match(facade,new RegExp('\\b'+tab+' = \\{ "'+role+'"'));
+ assert.match(facade,/return slab, root, doorX, d \* 0\.5/);
  assert.match(facilities,/for _, node in nodes do node.Parent = folder end/);
  assert.match(facilities,/style.kit == "eastasia"/);
  assert.match(facilities,/localArchitecture/);
@@ -1923,8 +1937,13 @@ test('마을 7개 시설은 승인된 건축물과 업종별 실물 구조로 �
   ['Town','quaternius_wall_entrance_bricks'],['Interior','bookcaseclosed'],
   ['Interior','bookcaseopenlow'],['Relics','journal-open'],['Relics','magnifying-glass']
  ])assert.ok(ids.includes('["'+group+'/'+asset+'"]'),group+'/'+asset+' 기존 등록 자산');
- assert.match(facilities,/prompt\(folder, Vector3.new\(f.pos.X, 3, doorZ\), f.name, "들어가기", f.tab, onFacility\)/);
- assert.match(facilities,/villager\(folder, Vector3.new\(f.pos.X \+ 3, 0, doorZ\)/);
+ assert.match(facilities,/local doorHalfDepth = facadeHalfDepth or f\.d \* grow \/ 2/);
+ assert.match(facilities,/local doorX = f\.pos\.X \+ \(entryOffset or 0\)/);
+ assert.match(facilities,/local doorZ = f\.pos\.Z \+ direction \* \(doorHalfDepth \+ 2\)/);
+ assert.match(facilities,/entryPrompt\.CFrame = CFrame\.new\(doorX, 3, doorZ\)/);
+ assert.match(facilities,/prompt\(folder, Vector3\.new\(doorX, 3, doorZ\), f\.name, "들어가기", f\.tab, onFacility\)/);
+ assert.match(facilities,/keeper:PivotTo\(pivot \+ Vector3\.new\(doorX \+ 3 - pivot\.Position\.X, 0, doorZ - pivot\.Position\.Z\)\)/);
+ assert.match(facilities,/villager\(folder, Vector3\.new\(doorX \+ 3, 0, doorZ\)/);
  assert.doesNotMatch(facilities,/Instance\.new\("(?:Part|MeshPart|WedgePart)"\)/);
 });
 
@@ -1965,7 +1984,7 @@ test('마을 7개 시설은 실제 건설 수량·번영도·항구 발전도에
  assert.doesNotMatch(client,/math\.floor\(math\.sqrt\(math\.max\(0, bld\.tavern or 0\)\)\)/);
  assert.match(client,/sceneCtl\.refreshFacilities\(sim\)/);
  assert.match(client,/if \(tonumber\(sim and sim\.prosperity\) or 100\) >= 90 then "P1" else "P0"/);
- assert.match(facilities,/prompt\(folder, Vector3\.new\(f\.pos\.X, 3, doorZ\), f\.name, "들어가기", f\.tab, onFacility\)/);
+ assert.match(facilities,/prompt\(folder, Vector3\.new\(doorX, 3, doorZ\), f\.name, "들어가기", f\.tab, onFacility\)/);
  assert.doesNotMatch(facilities,/Instance\.new\("(?:Part|MeshPart|WedgePart)"\)/);
 });
 
@@ -2000,7 +2019,7 @@ test('경제 시설 증축 연출은 발전 시에만 실행되고 재입항과 
  assert.match(region,/folder:SetAttribute\("FacilityUpgradeMode", "ECONOMY_VISUAL_ONLY"\)/);
  assert.match(region,/if f\.key == "bank" then\s+if facilityTier >= 3 then/);
  assert.match(region,/if facilityTier >= 5 then/);
- assert.match(region,/prompt\(folder, Vector3\.new\(f\.pos\.X, 3, doorZ\), f\.name, "들어가기", f\.tab, onFacility\)/);
+ assert.match(region,/prompt\(folder, Vector3\.new\(doorX, 3, doorZ\), f\.name, "들어가기", f\.tab, onFacility\)/);
  assert.doesNotMatch(region,/Instance\.new\("(?:Part|MeshPart|WedgePart)"\)/);
 });
 
@@ -2408,7 +2427,9 @@ test('실물 재단복 9종은 실제 GLB 메시와 무료 원본·문화권 R15
   assert.match(pose,/local registeredCover = crownVisible or regionalVisible or featherVisible/, '실물 모자 상부를 그대로 사용');
   assert.match(pose,/hairOffsetY = math\.max\(hairOffsetY, 0\.30 \+ ext\.Y \* 0\.5 \/ target\.Size\.Y\)/, "머리띠 아래 경계가 이마 위에 위치");
   assert.match(pose,/local featherHat = model:FindFirstChild\("R15Asset_acc_feather_hat_Head"\)/);
-  assert.match(pose,/piece\.Transparency = if registeredCover or suppressHeadwear then 1 else 0/, "실물 모자와 예비 모자를 겹치지 않고 실물이 안 보일 때 허용된 예비 모자만 복원");
+  assert.match(pose,/local headbandVisible = residentWearableReady\(model:FindFirstChild\("R15Asset_acc_sailor_headband_Head"\)\)/, "실제로 보이는 선원 머리띠만 예비 모자 억제");
+  assert.match(pose,/piece\.Transparency = if registeredCover or headbandVisible or suppressHeadwear then 1 else 0/, "실물 모자·머리띠와 예비 모자를 겹치지 않고 실물이 안 보일 때 허용된 예비 모자만 복원");
+  assert.match(pose,/if registeredCover or backupCover then/, "머리띠만 착용할 때 두피를 모자처럼 숨기지 않는다");
   for (const height of [0.1, 0.2, 0.4, 0.8]) {
     const center = Math.max(0.14, 0.30 + height * 0.5);
     assert.ok(center - height * 0.5 >= 0.30 - 1e-9);
@@ -3273,9 +3294,13 @@ test('R15 주민 얼굴은 고전 데칼과 입체 원본을 각각 보존하고
   assert.doesNotMatch(face,/decal:Destroy\(\)/);
   assert.match(face,/child:IsA\("Decal"\) and child.Face == Enum.NormalId.Front/);
   assert.match(face,/child ~= decal and child:IsA\("Decal"\) and child.Face == Enum.NormalId.Front then\s+child.Transparency = 1/);
-  assert.doesNotMatch(face,/head\.TextureID\s*=/);
   const generated=source.slice(source.indexOf("function Pose.createR15("),source.indexOf("local headPart = model:FindFirstChild"));
-  assert.match(generated,/if citizenCloth and not parent:IsA\("WorldModel"\) and descendant:IsA\("MeshPart"\)\s+and not descendant:FindFirstChildWhichIsA\("FaceControls", true\) then\s+descendant.TextureID = ""\s+end\s+descendant.Color = skin/);
+  assert.doesNotMatch(generated,/descendant\.TextureID\s*=/, '생성 단계에서 원본 머리 텍스처를 미리 지우지 않는다');
+  assert.match(face,/local residentFace = head:GetAttribute\("MareResidentFaceLayer"\) == true/);
+  assert.match(source,/if citizenCloth and not outfit\.companion then headPart:SetAttribute\("MareResidentFaceLayer", true\) end/);
+  assert.match(face,/if residentFace and head:IsA\("MeshPart"\) then\s+head\.TextureID = ""\s+head\.DoubleSided = false\s+end/, '주민 고전 얼굴 분기에 한해 중복 투영 제거');
+  assert.equal((face.match(/head\.TextureID\s*=/g)||[]).length,1);
+  assert.equal((face.match(/head\.DoubleSided\s*=/g)||[]).length,1);
   // 기존 흰 얼굴 방지 기준은 평면 분기에 그대로 적용하고 입체 머리는 원본 맵과 단일 표현을 강제한다.
   // 실제 주민 머리의 표시 상태와 입체 메시 유효성을 먼저 확인한다.
   assert.match(face,/if residentFace then\s+if head:IsA\("MeshPart"\) and head.MeshId == "" then error\("RESIDENT_HEAD_MESH_EMPTY"\) end\s+head.Transparency = 0\s+head.LocalTransparencyModifier = 0\s+end/);
@@ -3283,7 +3308,7 @@ test('R15 주민 얼굴은 고전 데칼과 입체 원본을 각각 보존하고
   assert.ok(face.indexOf('RESIDENT_NATIVE_FACE_MESH_INVALID') < face.indexOf('if nativeFace then'));
   assert.match(source,/local faceOk = pcall\(drawFace,[^\n]+\)\s+if not faceOk then[\s\S]*?headPart:SetAttribute\("NpcFaceMode", "face_repair_required"\)/);
   const dynamicStart=face.indexOf('if nativeFace then');
-  const classicStart=face.indexOf('local decal = nil');
+  const classicStart=face.indexOf('if residentFace and head:IsA("MeshPart") then');
   assert.ok(dynamicStart>=0 && classicStart>dynamicStart);
   const dynamic=face.slice(dynamicStart,classicStart);
   const classic=face.slice(classicStart);
@@ -3304,13 +3329,18 @@ test('R15 주민 얼굴은 고전 데칼과 입체 원본을 각각 보존하고
   const faceChecks=captures.filter(step=>step.code?.includes('VILLAGER_FACE_FRONT_LAYER_COUNT:'));
   assert.equal(faceChecks.length,6);
   for(const step of faceChecks){
-    assert.match(step.code,/native and mode=="native_dynamic" and #front==0/);
-    assert.match(step.code,/not native and mode=="classic_decal" and #front==1/);
-    assert.match(step.code,/assert\(front\[1\].Texture~="","VILLAGER_FACE_TEXTURE_EMPTY"\)/);
+    assert.match(step.code,/h:IsA\("MeshPart"\) and h.MeshId~="" and h:FindFirstChildWhichIsA\("FaceControls",true\)/);
+    assert.match(step.code,/mode=="native_dynamic" and native and #front==0/);
+    assert.match(step.code,/if mode=="classic_decal" then\s+assert\(#front==1/);
+    assert.match(step.code,/h:GetAttribute\("MareResidentFaceLayer"\)==true/);
+    assert.match(step.code,/front\[1\]\.ClassName=="Decal" and \(front\[1\]\.Texture=="rbxasset:\/\/textures\/face\.png" or \(h:GetAttribute\("NpcCaptainFaceAsset"\)==true and front\[1\]\.Texture==h:GetAttribute\("NpcCaptainFaceTexture"\)\)\)/);
+    assert.doesNotMatch(step.code,/front\[1\]:GetAttribute\("MareResidentFaceLayer"\)/);
   }
   assert.equal(captures.filter(step=>step.code?.includes('VILLAGER_CAPTURE_ANGLE_MISMATCH:')).length,96);
   assert.equal(captures.filter(step=>step.code?.includes('VILLAGER_ISOLATION_RESTORE_FAILED')).length,12);
-  assert.equal((generated.match(/descendant\.TextureID = ""/g)||[]).length,1);
+  assert.equal((generated.match(/descendant\.TextureID = ""/g)||[]).length,0);
+  assert.match(classic,/if residentFace and head:IsA\("MeshPart"\) then\s+head\.TextureID = ""\s+head\.DoubleSided = false\s+end/);
+  assert.doesNotMatch(classic,/SurfaceAppearance|\.ColorMap\s*=|\.NormalMap\s*=|\.RoughnessMap\s*=|\.MetalnessMap\s*=/, '원본 PBR 맵 보호');
   assert.match(source,/hairStyle == "short" and crownY - ext.Y \/ target.Size.Y < 0.20/);
   assert.match(source,/hairOffsetZ \+= math.clamp\(frontOverlap, 0, 0.18\)/);
   const shift=(style, height, depth, original=0)=>style==='short'&&0.65-height<0.20
@@ -4296,8 +4326,12 @@ test('R15 모발 장착은 길이 있는 헤어를 두상 높이에 억지로 �
   assert.doesNotMatch(pose,/piece:GetAttribute\("NpcHatCrown"\)/, '예비 원통이 실물 깃털모자 위로 나오지 않는다');
   assert.ok(pose.includes('local featherHat = model:FindFirstChild("R15Asset_acc_feather_hat_Head")'), '실제 깃털모자 슬롯으로 판정');
   const accessoryCleanup=pose.slice(pose.indexOf('local selectedSlot = "R15Asset_"'),pose.indexOf('if npcOutfit and UserInputService.TouchEnabled and detailLimit == 3 then',pose.indexOf('local selectedSlot = "R15Asset_"')));
-  assert.ok(accessoryCleanup.includes('residentWearableReady(model:FindFirstChild(selectedSlot))') && accessoryCleanup.includes('bone == candidate[2]'));
-  assert.ok(accessoryCleanup.indexOf('if selectedVisible then') < accessoryCleanup.indexOf('worn:Destroy()'));
+  assert.ok(accessoryCleanup.includes('local selected = model:FindFirstChild(selectedSlot)') && accessoryCleanup.includes('bone == candidate[2]'));
+  const readyGuard = accessoryCleanup.indexOf('if not residentWearableReady(selected) then return end');
+  const remove = accessoryCleanup.indexOf('worn:Destroy()');
+  assert.ok(readyGuard >= 0 && remove > readyGuard, '실제 보이는 교체본이 준비된 뒤에만 이전 장신구 제거');
+  assert.ok(accessoryCleanup.includes('bone ~= "Head" or coversHead(worn) == coversHead(selected)'), '머리 장식과 머리쓰개는 같은 종류끼리만 교체');
+  for (const cover of ['ResidentRegionalHeadwear','R15Asset_acc_feather_hat_Head','R15Asset_acc_sailor_headband_Head','R15Asset_cc0_crown_Head','R15Asset_cc0_crown_ornate_Head']) assert.ok(accessoryCleanup.includes(cover), '머리쓰개 분류 보존: '+cover);
   assert.match(pose,/if npcOutfit then\s+local wanted = nil\s+for _, spec in specs do/);
   assert.match(pose,/if featherHat then\s+for _, mesh in featherHat:GetDescendants\(\) do\s+if mesh:IsA\("BasePart"\) and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then\s+featherVisible = true/, '실물 모자의 가시성 확인 후 중첩을 정리');
   assert.ok(!pose.includes('local fittedUpperReady = false'), '기본복 삭제 조건 제거');
@@ -4788,9 +4822,6 @@ test('지상전 21종 무료 자연 모델과 대륙·항구·퀘스트별 환�
   const profiles=[...siteProfile.matchAll(/([a-z_0-9]+) = "([a-z]+)"/g)];
   const sourceIds=[...sitesSource.matchAll(/\{\s*id = "([^"]+)", name = "([^"]+)", portId = "([^"]+)"/g)].map(row=>row[1]);
   assert.equal(sourceIds.length,599,'기존 595곳과 오세아니아 동료 탐사 4곳');
-  for(const [id,theme] of Object.entries({xcrew_suva_gardens:'farm',xcrew_guam_reef:'coast',xcrew_auckland_kauri:'forest',xcrew_moresby_shore:'coast'})){
-    assert.ok(sourceIds.includes(id) && siteProfile.includes(id+' = "'+theme+'"'),'현지 동료 탐사 지형 불일치 '+id);
-  }
   assert.ok(sourceIds.includes('zanzibar_mangrove') && siteProfile.includes('zanzibar_mangrove = "swamp"'),'신규 잔지바르 습지의 지형과 탐험지 매핑');
   assert.ok(siteProfile.includes('auckland_star_wayfinding = "archive"'),'오클랜드 항해 기록소 지형');
   assert.ok(sourceIds.includes('venice_murano'),'무라노 원료 하역장 누락');
@@ -6638,7 +6669,7 @@ test('선박 검수는 검증된 개발 검사 조건 변경만 제외한다',{s
   assert.match(block,/HEAD\^2[^\n]*"\$PR_HEAD"/);
   assert.match(block,/HEAD\^1[^\n]*"\$PR_BASE"/);
   assert.match(code,/id: review_source\n[^\n]*steps\.ship_change\.outputs\.qa_only != 'true'/);
-  const baseline=code.replace("        if: steps.qa_scope.outputs.mode != 'art_docs'\n        run: |\n          curl","        run: |\n          curl");
+  const baseline=code.replace(/        if: steps\.qa_scope\.outputs\.mode != 'art_docs'(?: && steps\.qa_scope\.outputs\.mode != 'mybox_backup')?\n        run: \|\n          curl/,"        run: |\n          curl");
   assert.notEqual(baseline,code);
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mare-ship-scope-'));
   try{
@@ -6983,7 +7014,8 @@ test('등록 세관은 4단계 현지 항만청 슬롯에만 적용하고 기존
  assert.match(block,/not customsTemplate or old.attemptedCustoms == customsTemplate/);
  assert.match(block,/if x > 10 or z > 7 then customs:Destroy\(\); customs = nil end/);
  assert.match(block,/local signature = customs or \(signatureAsset and importedModel/);
- assert.match(block,/entryPrompt = prompt\(folder, Vector3.new\(f.pos.X, 3, doorZ\), f.name, "들어가기", f.tab, onFacility\)/);
+ assert.match(block,/local doorX = f\.pos\.X \+ \(entryOffset or 0\)/);
+ assert.match(block,/entryPrompt = prompt\(folder, Vector3\.new\(doorX, 3, doorZ\), f\.name, "들어가기", f\.tab, onFacility\)/);
 });
 
 

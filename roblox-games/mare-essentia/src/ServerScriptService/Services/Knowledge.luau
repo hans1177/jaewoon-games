@@ -3,8 +3,11 @@
 -- 지식 트리 서비스: 발견한 카드를 학자에게 보고해 "이해"로 바꾼다. 따로 수락할 필요는 없다.
 -- 선행 지식을 이해해야 다음 지식을 보고할 수 있고, 이해한 지식은 항해·화력·교역품 값에 효과를 준다.
 
+local TheatreExchange = require(script.Parent.TheatreExchange)
+
 return function(D, S)
 	local K = D.KnowledgeTree
+	local theatre = TheatreExchange.create(D, S)
 
 	-- 교역품 값 보너스: 지식(최대 +40%)에 기록한 인물의 인연(최대 +8%)을 곱한다
 	local function goodsMult(state, goodId)
@@ -658,6 +661,10 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
+	function handlers.TheatreExchange(state, payload)
+		return theatre.play(state, payload)
+	end
+
 	-- 화면용 요약
 	local function viewOf(state)
 		local out = { disciplines = {}, speedBonus = K.speedBonus(state), cannonBonus = K.cannonBonus(state), upgrades = {} }
@@ -756,10 +763,13 @@ return function(D, S)
 		out.reportGuide = guide
 		for _, d in K.Disciplines do
 			local nodes, done, total, hidden = {}, 0, 0, 0
+			local primaryReady = false
+			local teaching = S.Econ and S.Econ.DISC_TECH and S.Econ.DISC_TECH[d.id]
 			for _, node in K.Nodes do
 				if K.belongsToDiscipline(node, d.id) then
 					total += 1
 					local st, missing = K.status(state, node)
+					if node.disc == d.id and st == "ready" then primaryReady = true end
 					if st == "done" then
 						done += 1
 					end
@@ -793,6 +803,7 @@ return function(D, S)
 			local parent = d.parent and K.DisciplineById[d.parent]
 			table.insert(out.disciplines, {
 				id = d.id, name = d.name, summary = d.summary, done = done, total = total, nodes = nodes, hidden = hidden,
+				governanceReportReady = primaryReady and teaching ~= nil and (teaching.gov or 0) > 0,
 				era = d.era, parentName = parent and parent.name or nil, open = isOpen, openAt = d.openAt, parentDone = parentDone or 0,
 				mastery = mastery,
 			})
@@ -883,6 +894,7 @@ return function(D, S)
 			end
 			local lastExpo = a.last["expo:" .. state.portId]
 			out.academy = {
+				theatre = theatre.view(state),
 				research = math.floor(r * 100 + 0.5), harborLevel = lvl, disciplines = names, present = pres,
 				presentMin = PRESENT_MIN, presented = a.presented, expos = a.expos, joint = a.joint or 0,
 			buildings = (function()

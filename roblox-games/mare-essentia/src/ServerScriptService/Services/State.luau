@@ -2,6 +2,8 @@
 -- 플레이어 상태와 계산 도우미. Roblox API를 쓰지 않는 순수 모듈이라 서버 밖에서도 테스트할 수 있다.
 -- 사용: local State = require(State)(D)  (D = 공용 데이터 모듈 묶음)
 
+local InductionWorkshop = require(script.Parent.InductionWorkshop)
+
 return function(D)
 	local State = {}
 
@@ -295,6 +297,10 @@ return function(D)
 		s.day = math.floor(num(saved.day, 0, 0, 1e6))
 		s.campaignId = State.campaignKey(saved)
 		s.royalGrant = State.royalClaimRecord(saved)
+		if saved.municipalSale ~= nil and D.FirstSupplyTransfer then
+			s.municipalSale = D.FirstSupplyTransfer.restore(saved.municipalSale, D.Ports)
+			s._firstSupplyInvalid = s.municipalSale == nil or nil -- 알 수 없는 예약은 저장하거나 환불하지 않는다.
+		end
 		if type(saved.portId) == "string" and D.Ports.Ports[saved.portId] then
 			s.portId = saved.portId
 		end
@@ -361,6 +367,10 @@ return function(D)
 					}
 				end
 			end
+		end
+		-- 최초 연구는 확정 지급과 미결 증거를 각각 보존한다. 이전 세이브에는 만들지 않는다.
+		if D.FirstTechnologyResearch then
+			(s :: any).researchFirst = D.FirstTechnologyResearch.read({ researchFirst = saved.researchFirst, discovered = s.discovered, cardOrigins = s.cardOrigins })
 		end
 		-- [백과 읽기 퀴즈] 보상 받은 카드 id. 기본 상태 타입을 키우지 않으려고 any 로 다룬다.
 		local quizDone: { [string]: boolean } = {}
@@ -1105,6 +1115,49 @@ return function(D)
 				end
 			end
 		end
+		local restored: any = s
+		restored.inductionWorkshop = InductionWorkshop.record(saved.inductionWorkshop, s.day)
+		if type(saved.stats)=="table" and type(saved.stats.knowledgeChestTaken)=="table" then
+			local restore:any=s.stats
+			restore.knowledgeChestTaken={}
+			for key,value in saved.stats.knowledgeChestTaken do
+				if D.Quests.BattleChest.collectionTier(key) then
+					if value==true then restore.knowledgeChestTaken[key]=true
+					elseif type(value)=="table" then
+						local used={}
+						for _,id in value do
+							if #used>=5 then break end
+							if type(id)=="string" and D.Cards.ById[id] and s.discovered[id] and not table.find(used,id) then table.insert(used,id) end
+						end
+						restore.knowledgeChestTaken[key]=used
+					end
+				end
+			end
+		end
+		if type(saved.stats)=="table" and type(saved.stats.cardShopTradeProfit)=="table" then
+			local countries={}
+			for _,port in D.Ports.Ports do countries[port.country]=true end
+			local restored={}
+			for country,value in saved.stats.cardShopTradeProfit do
+				if type(country)=="string" and countries[country] and type(value)=="table" then
+					local net=num(value.net,0,-1e9,1e9)
+					restored[country]={net=net,peak=math.max(net,num(value.peak,0,0,1e9))}
+				end
+			end
+			(s.stats :: any).cardShopTradeProfit=restored
+		end
+		if type(saved.stats)=="table" and type(saved.stats.tavernTierBox)=="table" and s.cardbook then
+			local ledger=D.CardBook.routineState(s.cardbook)
+			local restored=D.Quests.BattleChest.restoreShop(D,saved.stats.tavernTierBox,ledger.tavernOrder)
+			if restored then
+				(s.stats :: any).tavernTierBox=restored
+				ledger.sequence=math.max(ledger.sequence,restored.token)
+				-- One order/token must not pay both representations of the same purchase.
+				if ledger.tavern and (ledger.tavern.order==restored.order or ledger.tavern.token==restored.token) then
+					ledger.tavern=nil
+				end
+			end
+		end
 		if type(saved.stats)=="table" and type(saved.stats.storyBattleRewards)=="table" then
 			local restore: any=s.stats
 			restore.storyBattleRewards={}
@@ -1171,11 +1224,27 @@ return function(D)
 
 	-- 저장용 복사본 (임시 필드는 제외)
 	function State.serialize(state)
+		-- The existing DataStore call can yield before writing. Keep the
+		-- captured coin balance, charged receipt, choices, order and ownership together.
+		local stats = table.clone(state.stats)
+		local paid = stats.tavernTierBox
+		if paid then
+			stats.tavernTierBox = table.clone(paid)
+			stats.tavernTierBox.ids = table.clone(paid.ids)
+			if paid.payment then stats.tavernTierBox.payment = table.clone(paid.payment) end
+		end
+		local cardbook = state.cardbook and table.clone(state.cardbook)
+		if cardbook then
+			if cardbook.owned then cardbook.owned = table.clone(cardbook.owned) end
+			if cardbook.routine then cardbook.routine = table.clone(cardbook.routine) end
+		end
 		return {
 			nationId = state.nationId,
 			coins = state.coins,
 			campaignId = state.campaignId,
 			royalGrant = state.royalGrant,
+			municipalSale = state.municipalSale,
+			researchFirst = if D.FirstTechnologyResearch then D.FirstTechnologyResearch.read(state) else nil,
 			fame = state.fame,
 			day = state.day,
 			startYear = state.startYear,
@@ -1192,8 +1261,9 @@ return function(D)
 			careers = state.careers,
 			loadout = state.loadout,
 			quests = state.quests,
-			stats = state.stats,
+			stats = stats,
 			reported = state.reported,
+			inductionWorkshop = InductionWorkshop.record(state.inductionWorkshop, state.day),
 			scholarMail = state.scholarMail,
 			academy = state.academy,
 			portTech = state.portTech,
@@ -1201,7 +1271,7 @@ return function(D)
 			chron = state.chron,
 			history = state.history,
 			stocks = state.stocks,
-			cardbook = state.cardbook,
+			cardbook = cardbook,
 			portStages = state.portStages,
 			pace = state.pace,
 			world = state.world,
