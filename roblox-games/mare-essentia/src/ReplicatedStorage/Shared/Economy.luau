@@ -128,7 +128,15 @@ local raisedWarehouseFloor = {
 	stockLossReduction = 0.50,
 	storageGoods = { [E.GRAIN] = true, rice = true },
 }
-E.MUNICIPAL_TECH = { raisedWarehouseFloor }
+-- An audit covers only the unallocated part of the existing municipal operating envelope.
+local appropriationAudit = {
+	id = "civic_appropriation_audit", name = "도시 기술 예산 심사", disc = "political_science", field = "gov",
+	level = 1.30, stage = 3, facility = "hall", cost = 320, portId = "london", requires = { "guild_accounting" },
+	reports = { "pol_institution_records", "good_salt_trade", "relic_hourglass" },
+	reportDisciplines = { good_salt_trade = "economics", relic_hourglass = "mathematics" },
+	operatingRetention = 0.05,
+}
+E.MUNICIPAL_TECH = { raisedWarehouseFloor, appropriationAudit }
 local dossierTechnologies = table.clone(E.INDUSTRIAL_TECH)
 for _, node in ipairs(E.MUNICIPAL_TECH) do table.insert(dossierTechnologies, node) end
 E.DOSSIER_TECH_BY_ID = {}
@@ -147,7 +155,7 @@ end
 function E.hasDossierProject(t, node)
 	if not node then return false end
 	if node.recipe then return E.hasIndustrialRecipe(t, node) end
-	return node.portId == t.id and t.stock ~= nil and t.stock[node.resource] ~= nil
+	return node.portId == t.id and (not node.resource or (t.stock ~= nil and t.stock[node.resource] ~= nil))
 end
 
 local function dossierStatus(t, node)
@@ -156,9 +164,14 @@ local function dossierStatus(t, node)
 	if t.civTech[node.id] then return "adopted" end
 	if t.stage < node.stage then return "city" end
 	if (t.bld[node.facility] or 0) < 1 then return "facility" end
+	for _, prior in ipairs(node.requires or {}) do
+		if t.civTech[prior] ~= true then return "prerequisite" end
+	end
 	if (t.tech[node.field] or 0) < node.level then return "research" end
-	local reserve = math.max(1, (t.dem[node.resource] or 0) * E.TARGET_DAYS)
-	if (t.stock[node.resource] or 0) < reserve + (node.materialCost or 1) then return "resource" end
+	if node.resource then
+		local reserve = math.max(1, (t.dem[node.resource] or 0) * E.TARGET_DAYS)
+		if (t.stock[node.resource] or 0) < reserve + (node.materialCost or 1) then return "resource" end
+	end
 	if t.treasury < node.cost then return "capital" end
 	return "ready"
 end
@@ -256,10 +269,13 @@ function E.technologyView(t, year)
 			if status == "adopted" then count += 1 end
 			local recipe = node.recipe and Chains.ById[node.recipe]
 			table.insert(rows, { id = node.id, name = node.name, discipline = node.disc, field = node.field,
-				level = node.level, requires = {}, resource = node.resource, facility = node.facility,
+				level = node.level, requires = node.requires or {}, resource = node.resource, facility = node.facility,
 				status = status, dossierProject = true, industrial = recipe ~= nil,
 				output = if recipe then Chains.goodId(recipe) else nil,
-				capacityBonus = node.capacityBonus, stockLossReduction = node.stockLossReduction })
+				capacityBonus = node.capacityBonus, stockLossReduction = node.stockLossReduction,
+				operatingRetention = node.operatingRetention,
+				auditSaved = if node.operatingRetention and status == "adopted" and (t.bld[node.facility] or 0) >= 1
+					and t.auditSaved then math.max(0, t.auditSaved) else nil })
 		end
 	end
 	return { year = math.floor(year), adopted = count, total = #rows, rows = rows }
@@ -1057,10 +1073,16 @@ function E.stepCivilization(w, t, gdp, grainProd, grainCons)
 	t.housingRatio = E.housingCap(t) / math.max(t.pop, 1)
 	t.unemp = math.clamp(1 - E.jobsCap(t) / math.max(t.pop * 0.6, 1), 0, 0.6)
 	local spend = math.min(t.treasury, tax * 0.9)
-	t.treasury -= spend
-	t.infra = t.infra * 0.9997 + spend * 0.6 / 40 -- 시설 1단위 = 40코인
+	local infraShare, reserveShare = 0.6, 0.3
+	local hasOperatingAudit = t.id == appropriationAudit.portId and t.civTech[appropriationAudit.id] == true
+		and (t.bld[appropriationAudit.facility] or 0) >= 1
+	local retained = if hasOperatingAudit
+		then spend * math.min(appropriationAudit.operatingRetention, math.max(0, 1 - infraShare - reserveShare)) else 0
+	t.auditSaved = if hasOperatingAudit then retained else nil
+	t.treasury -= spend - retained -- 절감된 금액만 실제 국고에 남긴다. 세율·실제 건설·비축 배정은 유지.
+	t.infra = t.infra * 0.9997 + spend * infraShare / 40 -- 시설 1단위 = 40코인
 	if t.grain < grainCons * 10 then
-		local buy = math.min(spend * 0.3 / t.price[E.GRAIN], grainCons * 2)
+		local buy = math.min(spend * reserveShare / t.price[E.GRAIN], grainCons * 2)
 		t.stock[E.GRAIN] += buy
 	end
 	-- 안정도: 굶주림·전쟁·불황에 내리고, 풍요·번영에 오른다
@@ -1147,7 +1169,7 @@ E.WORLD_SCHEMA = 1
 local WORLD_SCALARS = {
 	"pop", "land", "stage", "prosperity", "refGdp", "grain", "gdp", "tradeIn", "tradeOut",
 	"births", "deaths", "infra", "infraRef", "treasury", "stability", "wage", "wageRef",
-	"migIn", "migOut", "unrestCd", "civ", "housingRatio", "unemp", "buildSpend",
+	"migIn", "migOut", "unrestCd", "civ", "housingRatio", "unemp", "buildSpend", "auditSaved",
 }
 local WORLD_MAPS = { "stock", "price", "out", "dem", "tech", "bld", "cov", "sector", "exports", "imports" }
 local function worldNumber(value)

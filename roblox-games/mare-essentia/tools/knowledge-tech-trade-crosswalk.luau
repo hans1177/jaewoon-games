@@ -263,11 +263,12 @@ for _, node in ipairs(E.MUNICIPAL_TECH) do
 		local discipline = (node.reportDisciplines and node.reportDisciplines[id]) or (knowledge and knowledge.disc)
 		table.insert(reports, {id = id, discipline = discipline})
 	end
-	for _, good in ipairs(keys(node.storageGoods)) do table.insert(storageGoods, good) end
+	for _, good in ipairs(keys(node.storageGoods or {})) do table.insert(storageGoods, good) end
 	table.insert(municipalTech, {id = node.id, eligiblePorts = eligiblePorts, reports = reports,
 		worldEconomyField = node.field, minFieldScore = node.level, minWorldCityStage = node.stage,
 		facility = node.facility, inputGood = node.resource, materialCost = node.materialCost, treasuryCost = node.cost,
-		storageGoods = storageGoods, stockLossReduction = node.stockLossReduction, requiresMunicipalDossier = true})
+		storageGoods = storageGoods, stockLossReduction = node.stockLossReduction, operatingRetention = node.operatingRetention,
+		needsAdopted = list(node.requires), requiresMunicipalDossier = true})
 end
 
 local firstResearch, supplyCandidates = array(), array()
