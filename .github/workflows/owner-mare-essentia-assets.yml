@@ -22,7 +22,7 @@ on:
   # [드롭박스 이벤트] 인증된 외부 수신기가 전송하는 알림만 기존 등록기로 연결한다.
   # 알림의 파일명·URL·승인값은 신뢰하지 않고 main의 검수 대기열과 원본 해시만 사용한다.
   repository_dispatch:
-    types: [mare-dropbox-upload, mare-mybox-background-intake]
+    types: [mare-dropbox-upload]
   # 후보 검사 완료 시 기존 병합 책임을 재실행한다. 다른 PR 및 포크는 제외한다.
   workflow_run:
     workflows: ['All Games Development Sync', 'Vibe QA', 'Devloop Gates (Mare Essentia)']
@@ -217,7 +217,7 @@ jobs:
     timeout-minutes: 330
     env:
       MARE_STUDIO_REREGISTER: ${{ inputs.studio_reregister || false }}
-      MARE_MODELS_ONLY: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true || github.event.action == 'mare-mybox-background-intake' }}
+      MARE_MODELS_ONLY: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true }}
       # 일반 main 등록 재호출도 기존 무료 원본 수집을 계속한다. 명시적 Studio/선박/교역품/게시 작업은 제외한다.
       MARE_ANIMAL_PREVIEW: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-animal-preview]')) || (github.event_name == 'workflow_dispatch' && inputs.animal_preview == true && inputs.studio_regrant != true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true) }}
     steps:
@@ -324,7 +324,6 @@ jobs:
         if: ${{ env.MARE_CARD_ART_FAST != 'true' && (github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.scheduled_recovery == true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.animal_preview != true && inputs.publish_after_register != true) || (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-'))) }}
         continue-on-error: true
         env:
-          MARE_MYBOX_BACKGROUND_MODELS: ${{ github.event.action == 'mare-mybox-background-intake' && toJSON(github.event.client_payload.models) || '' }}
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
