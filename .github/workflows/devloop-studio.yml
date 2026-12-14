@@ -34,7 +34,7 @@ on:
         default: ''
         type: string
       backup_only:
-        description: 'N드라이브 공식 원본 입고만 실행 (게임 빌드·촬영·검사 없음)'
+        description: 'N드라이브 공식·신규 배경 원본 입고만 실행 (게임 빌드·촬영·검사 없음)'
         required: false
         default: false
         type: boolean
@@ -2257,7 +2257,7 @@ jobs:
           $repo = Join-Path $env:GITHUB_WORKSPACE 'main'
           $registryFile = Join-Path $repo 'roblox-games\mare-essentia\assets-registered.json'
           if (-not (Test-Path -LiteralPath $registryFile -PathType Leaf)) {
-            if ($dedicated) { throw 'MYBOX_REGISTERED_SOURCE_CHECKOUT_MISSING' }
+            if ($backupOnly) { throw 'MYBOX_REGISTERED_SOURCE_CHECKOUT_MISSING' }
             Write-Host 'MYBOX_BACKUP=SKIPPED_SOURCE_CHECKOUT_MISSING'
             return
           }
@@ -2396,7 +2396,6 @@ jobs:
                   $kind = if ($file.Name.StartsWith('sea_')) { 'Naval' } else { 'Terrain' }
                   $key = "$kind/$($file.BaseName)"
                   $registered = $registry.assets.PSObject.Properties[$key]
-                  if ($registered -and $registered.Value.usePermissionGranted -eq $true -and $registered.Value.assetId) { continue }
                   $proofFile = $file.FullName + '.license.json'
                   if (-not (Test-Path -LiteralPath $proofFile -PathType Leaf)) { continue }
                   try {
@@ -2408,8 +2407,9 @@ jobs:
                     $hash = ([string]$proof.sourceSha256).ToLowerInvariant()
                     if (-not $hash) { $hash = ([string]$proof.sha256).ToLowerInvariant() }
                     if ($hash -notmatch '^[0-9a-f]{64}$') { continue }
+                    if ($registered -and $registered.Value.usePermissionGranted -eq $true -and $registered.Value.assetId -and ([string]$registered.Value.sourceSha256).ToLowerInvariant() -eq $hash) { continue }
                     $proofHash = (Get-FileHash -LiteralPath $proofFile -Algorithm SHA256).Hash.ToLowerInvariant()
-                    $unique = "$key/$hash/$proofHash"
+                    $unique = "$key/$hash"
                     if ($seen.ContainsKey($unique)) { continue }
                     $seen[$unique] = $true
                     $name = $file.BaseName + '-' + $hash.Substring(0,12) + '.glb'
