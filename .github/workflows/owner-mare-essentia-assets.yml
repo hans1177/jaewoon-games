@@ -1296,57 +1296,6 @@ jobs:
             echo "CARD_ORIGINAL_MAIN_RESTORED $id $actual"
           done
 
-      # [원화 품질 확인] PNG 색상 종류(헤더 25번째 바이트)를 실제로 검증하고 삭제 대상을 기록한다.
-      - name: Audit 256-color indexed card artwork without altering registered assets
-        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (inputs.studio_reregister != true) }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import hashlib, json, pathlib
-          root = pathlib.Path('roblox-games/mare-essentia/assets')
-          registered = json.loads((root.parent / 'assets-registered.json').read_text(encoding='utf-8'))['assets']
-          # 현재 등록 SHA와 일치하는 파일만 실제 등록본 후보로 구분한다.
-          # 보관 원본/대기 파일은 삭제하지 않으며 기존 색상 차단 검사는 별도로 유지한다.
-          registered_by_sha = {}
-          for key, row in registered.items():
-              digest = row.get('sourceSha256')
-              if digest and row.get('assetType') == 'Image':
-                  registered_by_sha.setdefault(digest, []).append(key)
-          count = registered_files = other_files = 0
-          registered_keys = set()
-          for folder in ('cardart', 'portraits', 'inbox', 'inbox-hold', 'icons', 'materials', 'menu', 'goods'):
-              base = root / folder
-              if not base.exists():
-                  continue
-              for path in sorted(base.rglob('*')):
-                  if not path.is_file() or path.suffix.lower() != '.png':
-                      continue
-                  with path.open('rb') as f:
-                      header = f.read(26)
-                      if header[:8] != b'\x89PNG\r\n\x1a\n' or len(header) < 26:
-                          print('ART_PNG_INVALID ' + str(path), flush=True)
-                          continue
-                      if header[25] != 3:
-                          continue
-                      f.seek(0)
-                      keys = sorted(registered_by_sha.get(hashlib.file_digest(f, 'sha256').hexdigest(), []))
-                  count += 1
-                  print('ART_PALETTE256_FOUND ' + str(path), flush=True)
-                  if keys:
-                      registered_files += 1
-                      registered_keys.update(keys)
-                      print('ART_PALETTE256_REGISTERED_SHA_MATCH ' + str(path) + ' ' + ','.join(keys), flush=True)
-                  else:
-                      other_files += 1
-                      print('ART_PALETTE256_OTHER_SOURCE ' + str(path), flush=True)
-          print('ART_PALETTE256_TOTAL=' + str(count), flush=True)
-          print('ART_PALETTE256_REGISTERED_FILES=' + str(registered_files), flush=True)
-          print('ART_PALETTE256_REGISTERED_KEYS=' + str(len(registered_keys)), flush=True)
-          print('ART_PALETTE256_OTHER_FILES=' + str(other_files), flush=True)
-          print('ART_PALETTE256_SCOPE=PNG_INDEXED_HEADER_ONLY_NOT_FULL_COLOR_OR_RUNTIME_AUDIT', flush=True)
-          PY
-
       # [5차 선박] 기존 3D 자산 등록 작업 안에서만 36척×2종 원본을 재현한다.
       # 원본 해시와 다르면 모델/자산번호를 갱신하지 않으며, 평시·정기 실행에는 추가 비용이 없다.
       - name: Rebuild and verify original 36-ship V5 models
