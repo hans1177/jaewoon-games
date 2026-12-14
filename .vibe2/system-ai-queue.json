@@ -348188,6 +348188,42 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-c0216fcfa581d5409aeaa4d2",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/card-art-register-log.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/mare-essentia-upload-assets.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/card-art-register-log.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:2a63513bfeabfb42e1846edb0e71c1591ce00586",
+        "qa-auto-source-head:4dda81489e99ef098a4cfcbbb3d91da94cd076a0",
+        "qa-auto-source-blob:2ec86a25ca0a4949c2bc25393f39836a50672ffc:tools/mare-essentia-upload-assets.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/card-art-register-log.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -350715,6 +350751,16 @@
       "runId": "49223046419",
       "head": "748ea4cb036eafcc409682bafe5db1293a73abd6",
       "createdAt": "2026-12-14T05:55:22.000Z"
+    },
+    {
+      "runId": "49223055925",
+      "head": "2a63513bfeabfb42e1846edb0e71c1591ce00586",
+      "createdAt": "2026-12-14T05:55:27.000Z"
+    },
+    {
+      "runId": "49223123144",
+      "head": "4dda81489e99ef098a4cfcbbb3d91da94cd076a0",
+      "createdAt": "2026-12-14T05:56:00.000Z"
     },
     {
       "runId": "49223980181",
