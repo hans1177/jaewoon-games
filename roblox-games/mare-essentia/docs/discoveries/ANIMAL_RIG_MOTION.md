@@ -108,6 +108,8 @@
   4. 몬스터는 `FieldScene` 적 생성에서 같은 리그 + 4절 변형 층을 쓰는 `MonsterVariants` 표로.
 - 애니메이션 자산은 `assets/inbox/Animations/<동물id>_<상태>.rbxm` + `.license.json` 으로 `docs/ASSET_MANAGEMENT.md` 2절 경로만 사용. ID 는 `AssetIds["Animations/<동물id>_<상태>"]`.
 
+**2026-12-14 오너 지시:** 낙타·칠면조를 포함한 가축 자체 제작 원본은 마레 전체 제작물 허용 정책에 따라 기존 품질·출처·등록 경로의 대상이다. 개별 오너 재승인은 요구하지 않으며 실제 검수와 등록 결과는 별도로 확인한다.
+
 ## 7. 마을 가축 실사풍 재제작 (2026-11-29 오너: "가축 표현 장난감 같아, 고양이는 이상해")
 
 **진단:** 지금 마을 가축 11종(`Animals/cat·chicken·cow·donkey·dog-pug·elephant·horse·llama·pig·sheep`, 오리는 원본 없음)은 로우폴리 만화풍 원본이라 장난감처럼 보인다. 개는 모든 문화권이 퍼그 한 종. 고양이는 비율이 어색해 **2026-11-29부터 마을에서 숨김**(새 원본이 오면 자동 복귀).
@@ -135,5 +137,5 @@ Semi-realistic farm animal for a Roblox Age-of-Sail port town (1500-1800): {SPEC
 realistic proportions (NOT cartoon, NOT toy, small realistic eyes), hand-painted PBR albedo+normal+roughness 1024px,
 fur/feather direction in normal map, full colour, rigged {quadruped small|quadruped large|biped bird} with shoulder/knee/ankle,
 neck, head, tail joints, animations: {list from table}, body length {N} studs, pivot at feet centre, front = -Z,
-derived from an approved CC0 base mesh (record in .license.json). GLB named Animals/{species}_v2.glb
+derived from an approved CC0 base mesh or an owner-authorized original Mare production mesh (record truthful provenance in .license.json). GLB named Animals/{species}_v2.glb
 ```
