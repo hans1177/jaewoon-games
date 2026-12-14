@@ -102,10 +102,10 @@ local function cardArtworkKey(card)
 	if type(card.id) == "string" then
 		-- [유럽 45장 원화] 규격·화풍 검수 미통과 그림은 손패·전투판·확대창에서 모두 감춘다.
 		-- 카드 자체와 능력·저장값은 유지하며, 다른 배경 이미지로 바꾸지 않는다.
-		if string.match(card.id, "^eu_%d%d$") and not CardArt[card.id] then
-			return nil
-		end
 		local individualArt = "CardArt/" .. card.id
+		if string.match(card.id, "^eu_%d%d$") and not CardArt[card.id] then
+			return nil, if AssetIds[individualArt] then "held" else "missing"
+		end
 		if AssetIds[individualArt] then return individualArt end
 	end
 	local spec = CARD_STAGE[card.id] or card.stage
@@ -4254,6 +4254,32 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			auto = true
 		end)
 
+		-- 승인되어 연결된 그림과 아직 연결할 수 없는 그림을 구분한다. 다른 카드의 원화는 대신 쓰지 않는다.
+		function duelLayout.bindArtwork(image, key, unavailable)
+			local id = key and AssetIds[key]
+			image.Image = if id then "rbxassetid://" .. tostring(id) else ""
+			if not opts.cardOnly then return end
+			local notice = image:FindFirstChild("CardArtworkNotice")
+			local state = if id then "registered" else unavailable
+			image:SetAttribute("CardArtworkState", state)
+			image:SetAttribute("CardArtworkKey", if id then key else nil)
+			if not unavailable or id then
+				if notice then notice.Visible = false end
+				return
+			end
+			if not notice then
+				notice = label(image, "", 12, CardTheme.cream, true)
+				notice.Name = "CardArtworkNotice"
+				notice.Position, notice.Size = UDim2.fromScale(0.09, 0.36), UDim2.fromScale(0.82, 0.34)
+				notice.ZIndex, notice.TextScaled, notice.TextWrapped = image.ZIndex, true, true
+				notice.TextStrokeTransparency = 0.65
+				Instance.new("UITextSizeConstraint", notice).MaxTextSize = 13
+			end
+			notice.Text = if unavailable == "held" then t("원화 보류", "Artwork on hold")
+				else t("원화 미등록", "Artwork unavailable")
+			notice.Visible = true
+		end
+
 		-- 불투명한 중립 공용 틀(256×256)은 장식 모서리 및 가장자리만 이용한다.
 		local function cardRegionBorder(parent, name, frameId, opaque, z)
 			if not frameId then return end
@@ -4326,22 +4352,25 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			painting.BackgroundTransparency = 1
 			painting.ScaleType = Enum.ScaleType.Fit
 			painting.ImageColor3 = if type(c.id) == "string" and AssetIds["CardArt/" .. c.id] then Color3.new(1, 1, 1) else Color3.fromRGB(236, 211, 165)
-			local artKey = cardArtworkKey(c)
-			painting.Image = if AssetIds[artKey] then "rbxassetid://" .. tostring(AssetIds[artKey]) else ""
+			local artKey, unavailable = cardArtworkKey(c)
+			duelLayout.bindArtwork(painting, artKey, unavailable)
 			painting.Parent = plate
 			local frameArtId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
 			local powerFrameId = if opts.cardOnly and regionId == "eu" and not c.special and type(power or c.power) == "number"
 				then AssetIds["CardArt/ui_frame_power_europe"] else nil
 			if opts.cardOnly then cardRegionBorder(f, "PlayedCardRegionFrame", powerFrameId or frameArtId, regionId == "lo", 4) end
 			if moving and CARD_ART_MOTION and not reducedCardMotion then table.insert(cardMotions, animateCardArt(plate, painting, c)) end
-			local blackWash = Instance.new("UIGradient")
-			blackWash.Rotation = 90
-			blackWash.Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0.35),
-				NumberSequenceKeypoint.new(0.48, 1),
-				NumberSequenceKeypoint.new(1, 0.3),
-			})
-			blackWash.Parent = painting
+			-- 카드전은 삽화 중심이 판 위에서 그대로 읽혀야 한다. 기존 접현 명암만 남긴다.
+			if not opts.cardOnly then
+				local blackWash = Instance.new("UIGradient")
+				blackWash.Rotation = 90
+				blackWash.Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 0.35),
+					NumberSequenceKeypoint.new(0.48, 1),
+					NumberSequenceKeypoint.new(1, 0.3),
+				})
+				blackWash.Parent = painting
+			end
 			local tag = label(f, cardName(c), 11, Color3.fromRGB(255, 237, 188), true)
 			tag.Position = UDim2.fromScale(0.03, 0.04)
 			tag.Size = UDim2.fromScale(0.94, 0.38)
@@ -5236,8 +5265,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				focusTween = TweenService:Create(focusScale, TweenInfo.new(0.26, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = 1 })
 				focusTween:Play()
 			end
-			local artKey = if leaderProfile then NavalBattle.leaderArtworkKey(card.leaderId) else cardArtworkKey(card)
-			focusImage.Image = if artKey and AssetIds[artKey] then "rbxassetid://" .. tostring(AssetIds[artKey]) else ""
+			local artKey, unavailable
+			if leaderProfile then
+				artKey = NavalBattle.leaderArtworkKey(card.leaderId)
+			else
+				artKey, unavailable = cardArtworkKey(card)
+			end
+			duelLayout.bindArtwork(focusImage, artKey, unavailable)
 			focusImage.ImageColor3 = if leaderProfile or (type(card.id) == "string" and AssetIds["CardArt/" .. card.id]) then Color3.new(1, 1, 1) else Color3.fromRGB(239, 214, 174)
 			-- [등록 원화] 전투판·손패·확대창에서 정사각형과 7:10 원화를 전부 보이고 자르지 않는다.
 			focusImage.ScaleType = Enum.ScaleType.Fit
@@ -5975,8 +6009,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				image.Size = UDim2.fromScale(0.92, 0.92)
 				image.BackgroundTransparency = 1
 				image.ScaleType = Enum.ScaleType.Fit
-				local artKey = cardArtworkKey(c)
-				image.Image = if AssetIds[artKey] then "rbxassetid://" .. tostring(AssetIds[artKey]) else ""
+				local artKey, unavailable = cardArtworkKey(c)
+				duelLayout.bindArtwork(image, artKey, unavailable)
 				image.ImageColor3 = if type(c.id) == "string" and AssetIds["CardArt/" .. c.id] then Color3.new(1, 1, 1) else Color3.fromRGB(236, 214, 175)
 				image.Parent = art
 				local handFrameId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
