@@ -649,7 +649,10 @@ test('visual repair preserves source scenario and reuses canonical Studio dispat
   assert.ok(dispatch.includes('"$current_hash" == "$retest_hash"'));
   assert.ok(dispatch.includes('script="$retest_path"'));
   assert.ok(dispatch.includes('STUDIO_RELEASE_REGRESSION=FULL'));
-  assert.equal((dispatch.match(/gh workflow run devloop-studio\.yml/g)||[]).length,1);
+  const calls=dispatch.split('\n').filter(line=>line.includes('gh workflow run devloop-studio.yml'));
+  assert.equal(calls.length,2);
+  assert.equal(calls.filter(line=>line.includes('"script=$script"')).length,1);
+  assert.equal(calls.filter(line=>line.includes('-f backup_only=true')).length,1);
 });
 
 test('exact Studio retest hashes an inert local file and validates archived original checks',()=>{
@@ -859,7 +862,7 @@ def simulate(mode):
             return 0,{"workflow_runs":rows}
         if path.endswith("/git/ref/heads/main"):
             main_reads.append(path)
-            return 0,{"object":{"sha":"c"*40 if (validated and len(main_reads)>1) or mode in ("stale","stale_pending","stale_noauth","approval_stale","approval_failure","approval_foreign") else base}}
+            return 0,{"object":{"sha":"c"*40 if (validated and len(main_reads)>1) or mode in ("stale","stale_pending","stale_noauth","approval_stale","approval_failure","approval_foreign","event_refresh") else base}}
         if "/compare/" in path:
             assert path.endswith(("b" if mode=="approval_current" else "c")*40+"..."+sha)
             return 0,{"behind_by":0 if mode=="approval_current" else 1}
@@ -877,7 +880,7 @@ def simulate(mode):
     assert calls==(["merge","dispatch"] if mode in ("ok","visual","event_ok") else ["refresh"] if mode in ("stale","approval_stale") else []),(mode,calls)
     if validated: assert len(main_reads)==2,(mode,main_reads)
     os.environ.pop("MAINTENANCE_VALIDATED_MAIN",None)
-for mode in ("ok","noqa","unrelated","missing","failure","pending","visual","visual_missing","visual_noqa","unstable","unstable_pending","stale","stale_pending","stale_noauth","approval_stale","approval_current","approval_failure","approval_foreign","event_ok","event_stale","event_invalid","large_scope","stale_validated","approval_stale_validated"):simulate(mode)
+for mode in ("ok","noqa","unrelated","missing","failure","pending","visual","visual_missing","visual_noqa","unstable","unstable_pending","stale","stale_pending","stale_noauth","approval_stale","approval_current","approval_failure","approval_foreign","event_ok","event_stale","event_invalid","event_refresh","large_scope","stale_validated","approval_stale_validated"):simulate(mode)
 `;
   execFileSync('python3',['-c',code],{stdio:'pipe'});
 });
@@ -891,13 +894,14 @@ repo="hans1177/jaewoon-games";sha="a"*40;base="b"*40
 os.environ.pop("MAINTENANCE_EVENT_HEAD",None)
 light=[".github/workflows/devloop-gates.yml","qa/mare-essentia-datastore-name.test.mjs","roblox-games/mare-essentia/tests/run.sh"]
 resident=[".github/workflows/devloop-gates.yml",".github/workflows/owner-mare-essentia-assets.yml","qa/vibe-engine-v8.test.mjs","tools/devloop/register_asset.py","tools/devloop/glb_preview.py","tools/mare-essentia-upload-assets.mjs"]
+intake=[".github/workflows/vibe-qa.yml","qa/vibe-brain.test.mjs","roblox-games/mare-essentia/tests/run.sh"]
 checks=["game-development-sync.yml","company-security-immune.yml","main-write-guard.yml","devloop-gates.yml","vibe-qa.yml"]
 def simulate(scope,mode):
     calls=[]
     files=list(scope)
     if mode=="extra": files.append("company-learning/platform-release-roadmap.json")
     if mode=="partial": files=[p for p in files if not p.startswith("qa/")]
-    required=checks+(["vibe-regression.yml"] if scope==resident else [])
+    required=checks+(["vibe-regression.yml"] if scope in (resident,intake) else [])
     pr={"state":"open","draft":False,"mergeable_state":"clean","user":{"login":"hans1177"},"head":{"sha":sha,"repo":{"full_name":repo}},"base":{"sha":base,"ref":"main","repo":{"full_name":repo}},"changed_files":len(files)}
     def gh(path,method="GET",fields=None,*,token=None):
         if path.startswith("search/issues?"):return 0,{"items":[{"number":1}]}
@@ -920,7 +924,7 @@ def simulate(scope,mode):
     m.gh=gh
     assert m.maintenance_ready(repo)==0
     assert calls==(["merge","dispatch"] if mode=="ok" else []),(scope,mode,calls)
-for scope in (light,resident):
+for scope in (light,resident,intake):
     for mode in ("ok","extra","partial","missing","failed","pending"):simulate(scope,mode)
 `;
   execFileSync('python3',['-c',code],{stdio:'pipe'});
