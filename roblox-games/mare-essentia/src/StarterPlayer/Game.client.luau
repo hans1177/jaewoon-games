@@ -4716,7 +4716,7 @@ do
 			openTab("yard")
 		end
 	end)
-	local open = nil
+	local open, closeCurrent = nil, nil
 	function H.mountItemBox(parent, initialSource, options)
 		if not view or newGameMode or inField or H.titleMenuOpen or H.openingPending or sceneHold
 			or (view.captain and view.captain.step ~= "done") or not parent or not parent.Parent then return end
@@ -5168,11 +5168,7 @@ do
 		if not view or newGameMode or H.titleMenuOpen or H.openingPending or sceneHold
 			or (view.captain and view.captain.step ~= "done") then return end
 		if open then
-			if onlyOpen then
-				return
-			end
-			open:Destroy()
-			open = nil
+			if not onlyOpen then closeCurrent() end
 			return
 		end
         -- [내 카드 진입] 시작 화면을 먼저 띄우고, 버튼을 눌렀을 때 정본 모듈을 준비한다.
@@ -5185,23 +5181,34 @@ do
             return
         end
         NavalBattle = loaded
+		-- 모듈을 기다리는 동안 두 번 눌러도 카드창은 하나만 연다.
+		if open then return end
 		local layer = overlayGui("DeckWindow", 56)
 		layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 		open = layer
 		local mainWasVisible, hudWasEnabled = main.Visible, hudTopGui.Enabled
 		main.Visible, hudTopGui.Enabled = false, false
-		layer.Destroying:Connect(function()
-			main.Visible, hudTopGui.Enabled = mainWasVisible, hudWasEnabled
-		end)
 		-- 안전 영역 밖은 불투명한 배경으로 덮고 조작은 기존 안전 영역에 둔다.
 		local backdrop = overlayGui("DeckWindowBackdrop", 55)
 		backdrop.ScreenInsets = Enum.ScreenInsets.None
+		backdrop.ClipToDeviceSafeArea = false
 		local fill = Instance.new("Frame")
 		fill.Size = UDim2.fromScale(1, 1)
 		fill.BackgroundColor3 = NAVY
 		fill.BorderSizePixel = 0
 		fill.Parent = backdrop
-		layer.Destroying:Connect(function() backdrop:Destroy() end)
+		local function unmount(restoreHud)
+			if open ~= layer then return end
+			open, closeCurrent = nil, nil
+			backdrop:Destroy()
+			if restoreHud then main.Visible, hudTopGui.Enabled = mainWasVisible, hudWasEnabled end
+		end
+		layer.Destroying:Connect(function() unmount(true) end)
+		closeCurrent = function(restoreHud)
+			-- 조작으로 닫을 때 즉시 이전 화면을 정리한다. 지연 Destroying은 중복 복원하지 않는다.
+			unmount(restoreHud ~= false)
+			layer:Destroy()
+		end
 		local win = Instance.new("Frame")
 		win.Active = true
 		win.ZIndex = 2
@@ -5259,11 +5266,7 @@ do
 			if H.facilityRoom then H.facilityRoom.leave("transition") end
 			local earnedSource
 			inField = true
-			if open then
-				open:Destroy()
-				open = nil
-			end
-			local cardHudWasEnabled = hudTopGui.Enabled
+			if open == layer then closeCurrent(false) end
 			main.Visible, hudTopGui.Enabled = false, false
 			NavalBattle.play({
 				shipId = view and view.ship and view.ship.id,
@@ -5306,7 +5309,7 @@ do
 				end,
 				onDone = function(_, replay)
 					inField = false
-					main.Visible, hudTopGui.Enabled = true, cardHudWasEnabled
+					main.Visible, hudTopGui.Enabled = true, hudWasEnabled
 					render()
 					local acquisition = H.cardAcquisitionReturn
 					H.cardAcquisitionReturn = nil
@@ -5455,10 +5458,7 @@ do
 			end,
 			buildExtra = buildCrew,
 			onClose = function()
-				if open then
-					open:Destroy()
-					open = nil
-				end
+				if open == layer then closeCurrent() end
 			end,
 		})
 	end
