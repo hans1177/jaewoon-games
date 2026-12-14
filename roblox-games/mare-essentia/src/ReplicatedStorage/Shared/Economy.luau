@@ -149,7 +149,16 @@ local theaterCueBook = {
 	reports = { "art_theater", "lang_translation" },
 	archivedTheatreInvites = true,
 }
-E.MUNICIPAL_TECH = { raisedWarehouseFloor, appropriationAudit, theaterCueBook }
+-- Cochin's ordinary warehouse can distribute local rice lots during a real food shock.
+local publicGrainRelief = {
+	id = "public_grain_relief", name = "흉년 마을곡간", disc = "agronomy", field = "gov",
+	level = 1.15, stage = 3, facility = "warehouse", cost = 240, portId = "cochin",
+	resource = "rice", requires = { "crop_rotation" },
+	reports = { "bot_rice_paddy", "finance_bill_exchange", "pol_institution_records" },
+	reportDisciplines = { bot_rice_paddy = "agronomy" },
+	reliefPortionsPerLot = 25, maxRiceLotsPerWarehouse = 8,
+}
+E.MUNICIPAL_TECH = { raisedWarehouseFloor, appropriationAudit, theaterCueBook, publicGrainRelief }
 local dossierTechnologies = table.clone(E.INDUSTRIAL_TECH)
 for _, node in ipairs(E.MUNICIPAL_TECH) do table.insert(dossierTechnologies, node) end
 E.DOSSIER_TECH_BY_ID = {}
@@ -287,6 +296,7 @@ function E.technologyView(t, year)
 				output = if recipe then Chains.goodId(recipe) else nil,
 				capacityBonus = node.capacityBonus, stockLossReduction = node.stockLossReduction,
 				operatingRetention = node.operatingRetention,
+				grainReliefServed = if node.reliefPortionsPerLot and status == "adopted" then t.grainRelief else nil,
 				auditSaved = if node.operatingRetention and status == "adopted" and (t.bld[node.facility] or 0) >= 1
 					and t.auditSaved then math.max(0, t.auditSaved) else nil })
 		end
@@ -647,6 +657,22 @@ local function productionOf(t, g, price, w)
 	return workers * 0.02 * el * mult * (1 + 0.1 * (t.stage - 1)) * (t.tech.craft ^ 0.6) * E.infraFactor(t) * (1 + 0.1 * (t.stability - 0.5)) * t.civBonus.craft * (1 + 0.04 * (E.specialtyLevel(t, g) - 1))
 end
 
+-- 기존 시장의 쌀(화물 단위)을 주민 배식(식량 모형 단위)으로 환산한다.
+-- 곡물 창고에 추가 재고를 생성하지 않고 실제로 충족하지 못한 그날의 식사만 보충한다.
+local function distributeGrainRelief(t, w)
+	local node = publicGrainRelief
+	local warehouses = t.bld[node.facility] or 0
+	if t.id ~= node.portId or t.civTech[node.id] ~= true or warehouses < 1 or t.fx.food >= 1
+		or not t.produces.rice or t.stock.rice == nil or t.price.rice == nil then return 0 end
+	local grainPrice = t.price[E.GRAIN]
+	local shortage = math.max(0, demandOf(t, E.GRAIN, grainPrice) - t.stock[E.GRAIN] - productionOf(t, E.GRAIN, grainPrice, w))
+	local reserve = math.max(1, demandOf(t, "rice", t.price.rice) * E.TARGET_DAYS)
+	local lots = math.min(math.max(0, t.stock.rice - reserve), warehouses * node.maxRiceLotsPerWarehouse,
+		shortage / node.reliefPortionsPerLot)
+	t.stock.rice -= lots
+	return lots * node.reliefPortionsPerLot
+end
+
 -- [실물 가공] 상품은 원료 재고를 소비해야만 생산된다. 동일 재고를 두 번 소비하지 않는다.
 -- 기존 포트 상품, 작업장 수, 재고·물가·경제 기술을 사용하고 신규 저장 구조는 최소화한다.
 function E.stepIndustries(t)
@@ -953,6 +979,8 @@ function E.step(w)
 		local t = w.towns[id]
 		local gdp, real = 0, 0
 		local grainProd, grainCons = 0, 0
+		local reliefServed = distributeGrainRelief(t, w)
+		t.grainRelief = if reliefServed > 0 then reliefServed else nil
 		local manufactured = E.stepIndustries(t)
 		local hasImprovedWarehouse = t.id == raisedWarehouseFloor.portId
 			and t.civTech[raisedWarehouseFloor.id] == true and t.bld.warehouse >= 1
@@ -982,13 +1010,14 @@ function E.step(w)
 		end
 		t.grain = t.stock[E.GRAIN]
 		-- 인구: 로지스틱(식량 균형) + 기아 + 역병
-		local bal = (grainProd + 0.02 * t.grain) / math.max(grainCons, 1)
+		local fedToday = grainProd + reliefServed
+		local bal = (fedToday + 0.02 * t.grain) / math.max(grainCons, 1)
 		local r = 0.006 * math.clamp((bal - 1) / 0.3, -1, 1) / 365
 		if r > 0 then r = r * math.clamp(t.housingRatio, 0, 1) end
 		if bal >= 1 then r = r * (0.7 + 0.3 * math.clamp(t.prosperity, 0.4, 1.5)) end
 		local starve = 0
-		if t.grain < grainCons * 2 and grainProd < grainCons then
-			starve = 0.002 * (1 - grainProd / math.max(grainCons, 1))
+		if t.grain < grainCons * 2 and fedToday < grainCons then
+			starve = 0.002 * (1 - fedToday / math.max(grainCons, 1))
 		end
 		local d = t.pop * (r * (1 + 0.1 * (t.tech.medicine - 1)) - starve - t.fx.mort / ((t.tech.medicine ^ 0.5) * t.civBonus.health) - (t.stability < 0.3 and 0.0002 or 0) - (t.housingRatio < 0.85 and 0.00005 or 0))
 		t.pop = math.max(50, t.pop + d)
@@ -997,7 +1026,7 @@ function E.step(w)
 		t.gdp = gdp
 		local rel = (real / math.max(t.pop, 1)) / t.refGdp
 		t.prosperity = t.prosperity + (rel - t.prosperity) * 0.01
-		E.stepCivilization(w, t, gdp, grainProd, grainCons)
+		E.stepCivilization(w, t, gdp, grainProd, grainCons, reliefServed)
 		-- 발전 단계 (오를 땐 번영도 0.9 이상, 내릴 땐 85% 인구 아래)
 		local s = t.stage
 		if s < #E.STAGE_POP and t.pop >= E.STAGE_POP[s + 1] and t.prosperity >= 0.9 then t.stage = s + 1
@@ -1073,7 +1102,7 @@ function E.step(w)
 end
 
 -- 마을 하루치 문명·제도: 세금·투자·안정도·기술·부문별 GDP·봉기
-function E.stepCivilization(w, t, gdp, grainProd, grainCons)
+function E.stepCivilization(w, t, gdp, grainProd, grainCons, reliefServed)
 	-- 부문별 GDP
 	local grainV = grainProd * t.price[E.GRAIN]
 	t.sector.agri = grainV
@@ -1105,7 +1134,7 @@ function E.stepCivilization(w, t, gdp, grainProd, grainCons)
 	end
 	-- 안정도: 굶주림·전쟁·불황에 내리고, 풍요·번영에 오른다
 	local ds = 0
-	if grainProd < grainCons and t.grain < grainCons * 5 then ds -= 0.004 end
+	if grainProd + (reliefServed or 0) < grainCons and t.grain < grainCons * 5 then ds -= 0.004 end
 	if t.fx.trade < 0.9 then ds -= 0.001 end
 	local target = math.clamp(0.7 + 0.3 * (t.prosperity - 1), 0.1, 0.95)
 	ds += (target - t.stability) * 0.003
