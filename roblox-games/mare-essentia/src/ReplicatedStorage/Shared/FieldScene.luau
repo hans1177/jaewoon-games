@@ -4100,7 +4100,7 @@ function FieldScene.start(opts)
 				if width < 520 or width <= height then return 9, 9, 53 end
 				return 125, if visualMobile then 208 else 225, 0
 			end,
-		})
+		}, { Instance = Instance, Enum = Enum, UDim2 = UDim2, Vector2 = Vector2, Color3 = Color3 })
 		title = pl.questObjective.caption
 	else
 		local title = label(pl.topHud, "", if compactTouch then 12 elseif visualMobile then 13 else 16, Color3.fromRGB(255, 231, 179))
