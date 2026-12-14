@@ -2,11 +2,11 @@
 -- Display-only sealed story reward. The existing journal owns all opening and candidate selection.
 local ChestRewardVisual = {}
 local looks = {
-	{ body = "#955E36", seconds = 0.32, motion = "settle", art = "common" },
-	{ body = "#537D4C", seconds = 0.46, motion = "wobble", art = "uncommon" },
-	{ body = "#2F6296", seconds = 0.58, motion = "sheen", art = "rare" },
-	{ body = "#744692", seconds = 0.82, motion = "lift_turn", art = "epic" },
-	{ body = "#C18C34", seconds = 1.40, motion = "slow_rise", art = "legend" },
+	{ seconds = 0.32, motion = "settle", art = "common" },
+	{ seconds = 0.46, motion = "wobble", art = "common", neutral = true },
+	{ seconds = 0.58, motion = "sheen", art = "rare" },
+	{ seconds = 0.82, motion = "lift_turn", art = "epic" },
+	{ seconds = 1.40, motion = "slow_rise", art = "legend" },
 }
 
 function ChestRewardVisual.sealedTier(view, source)
@@ -24,8 +24,8 @@ function ChestRewardVisual.mount(parent, source, tier, env)
 	if not look or not env.names[tier] or parent:FindFirstChild("QuestSealedChest") then return end
 	local Instance, Enum, UDim2, Vector2, Color3 = env.Instance, env.Enum, env.UDim2, env.Vector2, env.Color3
 	local artId = env.assets["CardArt/ui_chest_" .. look.art]
-	-- No green art/model is approved yet: use the closed neutral sprite, not a tinted hardware/whole mesh.
-	local fallback = not artId
+	-- The four existing 2.5D grades have no distinct Uncommon artwork. Keep its real label and motion.
+	local fallback = look.neutral or not artId
 	artId = artId or env.assets["CardArt/ui_chest_common"]
 
 	local slot = Instance.new("TextLabel")
@@ -40,11 +40,10 @@ function ChestRewardVisual.mount(parent, source, tier, env)
 	slot.TextColor3 = Color3.fromRGB(79, 48, 26)
 	slot.TextXAlignment = Enum.TextXAlignment.Center
 	slot.TextYAlignment = Enum.TextYAlignment.Bottom
-	slot.Text = env.names[tier] .. " 상자 획득 · 닫힘" .. (if fallback then " · 등급 외형 준비 중" else "")
+	slot.Text = env.names[tier] .. " 상자 획득 · 닫힘"
 	slot:SetAttribute("RewardSource", source)
 	slot:SetAttribute("ChestTier", tier)
 	slot:SetAttribute("ChestMotion", if env.reduced then "static" else look.motion)
-	slot:SetAttribute("ChestTargetBodyColor", look.body)
 	slot:SetAttribute("ChestArtState", if not artId then "UNAVAILABLE" elseif fallback then "NEUTRAL_FALLBACK" else "REGISTERED_CLOSED_SPRITE")
 	slot.Parent = parent
 	if not artId then return end
@@ -59,7 +58,7 @@ function ChestRewardVisual.mount(parent, source, tier, env)
 	art.BackgroundTransparency = 1
 	art.Active = false
 	art.ScaleType = Enum.ScaleType.Fit
-	-- Four registered atlases and future approved fifth use the identical first/closed 256 px cell.
+	-- The existing 2.5D atlases use the identical first/closed 256 px cell.
 	art.Image = "rbxassetid://" .. tostring(artId)
 	art.ImageRectOffset, art.ImageRectSize = Vector2.new(0, 268), Vector2.new(256, 256)
 	art.Parent = slot
