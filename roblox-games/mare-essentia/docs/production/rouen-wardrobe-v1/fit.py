@@ -72,7 +72,10 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
  # Start a separate authoring scene; never overwrite source GLBs.
  bpy.ops.wm.read_factory_settings(use_empty=True)
  bpy.ops.import_scene.gltf(filepath=str(src))
- meshes=[o for o in bpy.context.scene.objects if o.type=='MESH']
+ # Exclude glTF importer bone display meshes by their actual pose-bone references.
+ shapes={bone.custom_shape for arm in bpy.context.scene.objects if arm.type=='ARMATURE'
+         for bone in arm.pose.bones if bone.custom_shape is not None}
+ meshes=[o for o in bpy.context.scene.objects if o.type=='MESH' and o not in shapes]
  if not meshes:raise ValueError('No clothing mesh: '+str(src))
  # Join material primitives only when their armature binding is compatible.
  rigs={m.object for o in meshes for m in o.modifiers if m.type=='ARMATURE'}
@@ -206,24 +209,41 @@ def parallel_blender(arguments,requested=4):
     if code:failed.append((args[0],code))
  if failed:raise RuntimeError('WARDROBE_WORKER_FAILED count='+str(len(failed))+' exit='+str(failed[0][1]))
 
-def scene_measurement(file):
+def scene_measurement(file,include_cage_uv=False):
  bpy.ops.wm.read_factory_settings(use_empty=True)
  if file.suffix.lower()=='.fbx':bpy.ops.import_scene.fbx(filepath=str(file),use_anim=False)
  else:bpy.ops.import_scene.gltf(filepath=str(file))
  bpy.context.view_layer.update()
- meshes=[]; bones=[]
+ meshes=[]; bones=[]; cage_uv={}
+ shapes={bone.custom_shape for arm in bpy.context.scene.objects if arm.type=='ARMATURE'
+         for bone in arm.pose.bones if bone.custom_shape is not None}
  for obj in bpy.context.scene.objects:
-  if obj.type=='MESH' and len(obj.data.vertices):
+  if obj.type=='MESH' and obj not in shapes and len(obj.data.vertices):
    pts=[obj.matrix_world@v.co for v in obj.data.vertices]
    meshes.append({'name':obj.name,'vertices':len(pts),'faces':len(obj.data.polygons),
      'uvLayers':len(obj.data.uv_layers),'min':[min(v[i] for v in pts) for i in range(3)],
      'max':[max(v[i] for v in pts) for i in range(3)]})
+   if include_cage_uv and obj.name.lower().endswith(('_innercage','_outercage')) and obj.data.uv_layers:
+    # Original UVs and coordinates are read-only and remain private.
+    layer=obj.data.uv_layers.active
+    if layer is None:raise ValueError('Missing active cage UV map')
+    entries={}
+    for loop in obj.data.loops:
+     uv=layer.data[loop.index].uv
+     key=(round(float(uv.x),5),round(float(uv.y),5))
+     entries.setdefault(key,set()).add(loop.vertex_index)
+    cage_uv[obj.name]={'entries':entries,'positions':pts,
+      'topology':tuple(tuple(p.vertices) for p in obj.data.polygons),
+      'loopUv':tuple((loop.vertex_index,tuple(layer.data[loop.index].uv)) for loop in obj.data.loops)}
   elif obj.type=='ARMATURE':
    for bone in obj.data.bones:
     bones.append({'name':bone.name,'head':list(obj.matrix_world@bone.head_local),
       'tail':list(obj.matrix_world@bone.tail_local)})
  if not meshes:raise ValueError('No mesh in '+file.name)
- return {'name':file.name,'sha256':file_hash(file),'meshes':meshes,'bones':bones}
+ result={'name':file.name,'sha256':file_hash(file),'meshes':meshes,'bones':bones,
+         'excludedBoneDisplayMeshes':sorted(o.name for o in shapes)}
+ if include_cage_uv:result['_cageUv']=cage_uv
+ return result
 
 # Private rest-frame measurement for the existing fitting workflow.
 # Official references and their measurements never enter the public checkout.
@@ -257,9 +277,33 @@ def measure_reference(argv):
   if hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\x00'+raw).hexdigest()!=row['blob']:raise ValueError('Resident garment source mismatch')
   sources.append(src)
  if len(sources)!=19 or len(set(sources))!=19:raise ValueError('Expected exact existing 19 sources')
- body=scene_measurement(args.body_reference.resolve());template=scene_measurement(args.cage_template.resolve())
- if len([m for m in template['meshes'] if m['name'].lower().endswith('_innercage') and m['uvLayers']])!=1:
-  raise ValueError('Expected exact inner cage with UVs')
+ body=scene_measurement(args.body_reference.resolve(),True);template=scene_measurement(args.cage_template.resolve(),True)
+ body_uv=body.pop('_cageUv');template_uv=template.pop('_cageUv')
+ inners=[v for k,v in template_uv.items() if k.lower().endswith('_innercage')]
+ outers=[v for k,v in template_uv.items() if k.lower().endswith('_outercage')]
+ if len(inners)!=1 or len(outers)!=1:raise ValueError('Expected exact inner and outer cage UV maps')
+ inner,outer=inners[0],outers[0]
+ # Compare UV correspondences against the official 15-part body reference.
+ # Coincident seam duplicates are distinct from UVs mapping to different positions.
+ body_index={}
+ for name,part in body_uv.items():
+  if not name.lower().endswith('_outercage'):continue
+  for key,indices in part['entries'].items():
+   for i in indices:body_index.setdefault(key,[]).append((name,part['positions'][i]))
+ matching=set();ambiguous=set();parts=Counter();missing=0
+ for key,indices in inner['entries'].items():
+  hits=body_index.get(key,[])
+  if not hits:missing+=1;continue
+  matching.update(indices)
+  if any((pos-hits[0][1]).length>0.00001 for _,pos in hits):ambiguous.update(indices)
+  for name in {name for name,_ in hits}:parts[name]+=1
+ correspondence={'uvDecimalPlaces':5,'bodyCageCount':len([k for k in body_uv if k.lower().endswith('_outercage')]),
+   'templateVertices':len(inner['positions']),'matchedTemplateVertices':len(matching),
+   'ambiguousTemplateVertices':len(ambiguous),'unmatchedTemplateUvKeys':missing,
+   'sharedKeysByBodyPart':dict(sorted(parts.items())),
+   'templatePairSameTopologyAndUv':inner['topology']==outer['topology'] and inner['loopUv']==outer['loopUv'],
+   'alignmentVerified':False,'meaning':'UV correspondence measurement only; anatomical rest-pose fitting still required'}
+ print('MARE_WARDROBE_UV_MATCH='+str(len(matching))+'/'+str(len(inner['positions'])),flush=True)
  out.mkdir(parents=True,exist_ok=True)
  import tempfile
  with tempfile.TemporaryDirectory(prefix='measure-',dir=out) as work:
@@ -269,7 +313,7 @@ def measure_reference(argv):
   if any(row['sha256']!=file_hash(src) for row,src in zip(garments,sources)):raise ValueError('Measurement source identity mismatch')
  target=out/'rest-measurements.json'
  with target.open('x',encoding='utf-8') as stream:
-  json.dump({'stage':'REST_MEASUREMENTS_ONLY','body':body,'template':template,'garments':garments,
+  json.dump({'stage':'REST_MEASUREMENTS_ONLY','body':body,'template':template,'garments':garments,'uvCorrespondence':correspondence,
     'alignmentVerified':False,'nativeWearVerified':False,'registrationApproved':False},
     stream,ensure_ascii=True,indent=2,allow_nan=False)
  print('MARE_WARDROBE_REST_MEASURED='+str(len(garments)))
