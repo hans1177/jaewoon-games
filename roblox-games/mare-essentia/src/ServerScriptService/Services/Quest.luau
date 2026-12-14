@@ -828,6 +828,7 @@ return function(D, S)
 		local kinds=ACTIONS[action]
 		if not kinds then return nil end
 		local evidence={}
+		if action=="Sail" then evidence.arrivalOrigin=state.portId end
 		for _,quest in D.Quests.Quests do
 			if kinds[quest.kind] and not quest.courtLetter and not quest.cardAcquisitionRegion and not state.quests.done[quest.id] and visible(state,quest)
 				and (not quest.portId or quest.portId==state.portId or action=="Sail" and quest.kind=="visit") then
@@ -848,6 +849,15 @@ return function(D, S)
 				and (not quest.portId or quest.portId==state.portId)
 				and progressAny(state,quest)>=quest.amount and progressAny(state,quest)>old then
 				payout(state,quest,if isAuto(quest) then "일지 기록 완료" else "의뢰 완료",msgs)
+				-- Exact completed Sail is bound to its before/after ports, never to a subsequent view.
+				if action=="Sail" and quest.kind=="visit" and (quest.id=="cq_h_swahili" or quest.id=="cq_h_portugal") then
+					local from,to=before.arrivalOrigin,state.portId
+					if type(from)=="string" and from~=to and D.Ports.Ports[from] and D.Ports.Ports[to]
+						and state.voyageRoute==from..">"..to then
+						state._journalArrivals=state._journalArrivals or {}
+						state._journalArrivals[quest.id]={kind="sea",from=from,to=to}
+					end
+				end
 				reported+=1
 			end
 		end

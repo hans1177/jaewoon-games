@@ -1982,7 +1982,8 @@ return function(D, S)
 			local blocked=S.Story.blockReason(state,scene)
 			local sceneReady=false
 			for _, e in view.story or {} do if e.id==arc.scene then sceneReady=true; break end end
-			view.companionStories[arc.id]={name=companion.name,played=state.story[scene.id]~=nil,joined=joined,active=active~=nil,done=done,
+			view.companionStories[arc.id]={arrival=done and state._journalArrivals and state._journalArrivals[q.id] or nil,
+				name=companion.name,played=state.story[scene.id]~=nil,joined=joined,active=active~=nil,done=done,
 				atHome=state.portId==home,home=home,sceneReady=sceneReady and blocked==nil,sceneBlocked=blocked,
 				canRecruit=not joined and (admissionDone or legacy) and state.portId==arc.home and recruit==nil,recruitBlock=recruit,
 				pre={id=admission.id,done=admissionDone,legacy=legacy,active=prior~=nil,available=admissionCan,progress=admissionCount,amount=admission.amount,

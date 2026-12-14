@@ -258,6 +258,9 @@ function J.collect(ctx,view)
 			node(arc.quest,4,"동료와 함께한 이야기",normalPort(ctx,r.goalPort or arc.home),if r.done then "done" elseif r.active then "active" elseif r.available then "available" else "clue",if r.done then r.ending else r.goal),
 		}
 		local q=ctx.Quests.ById[arc.quest]; if q then ns[4].knowledge=q.cardId or q.rewardCardId end
+		if ns[4].status=="done" and q and q.kind=="visit" and (q.id=="cq_h_swahili" or q.id=="cq_h_portugal") and type(r.arrival)=="table" then
+			ns[4].arrival=r.arrival
+		end
 		add({key="companion:"..arc.id,id=arc.id,name=arc.name,region=arc.region,category="companion",nodes=ns,teaser=arc.opening,openKind="companion",complete=r.done,artCompanion=arc.id})
 	end
 

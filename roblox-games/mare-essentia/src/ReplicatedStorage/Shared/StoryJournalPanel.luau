@@ -2,6 +2,8 @@
 -- One existing CardAcquisitionWindow body: filtered stories, registered world chart, known artwork/rewards.
 local Index=require(script.Parent.StoryJournalIndex)
 local Narrative=require(script.Parent.QuestNarrative)
+local Arrival=require(script.Parent.JournalArrivalCue)
+local playedArrival={}
 local P={}
 function P.using(rt)
 	local Instance,Color3,Enum,UDim,UDim2,Vector2,task=rt.Instance,rt.Color3,rt.Enum,rt.UDim,rt.UDim2,rt.Vector2,rt.task
@@ -233,12 +235,91 @@ function P.using(rt)
 				if wasWide then state.expanded=hostKey end
 			end,"detail")
 		end
+		local function showArrival(map,cue,play)
+			local alive=true
+			local tween,setting
+			local function stop()
+				alive=false
+				local active=tween
+				tween=nil
+				if active then active:Cancel() end
+				if setting then setting:Disconnect();setting=nil end
+			end
+			map.Destroying:Once(stop)
+			local function render()
+				if not map.Parent then return end
+				stop()
+				local w,h=map.AbsoluteSize.X,map.AbsoluteSize.Y
+				if w<40 or h<46 then return end
+				for _,child in map:GetChildren() do if child:IsA("GuiObject") then child:Destroy() end end
+				local loX,loY,hiX,hiY=1,1,0,0
+				for _,p in cue.points do loX,loY,hiX,hiY=math.min(loX,p[1]),math.min(loY,p[2]),math.max(hiX,p[1]),math.max(hiY,p[2]) end
+				local scale=math.min((w-28)/math.max(.033,hiX-loX),(h-42)*(16/9)/math.max(.041,hiY-loY))
+				local height=scale*9/16
+				local ox,oy=w/2-(loX+hiX)*scale/2,(h-17)/2-(loY+hiY)*height/2
+				local art=picture(map,"RegisteredStoryWorldChart",cue.asset,UDim2.fromOffset(ox,oy),UDim2.fromOffset(scale,height),false)
+				art.ScaleType=Enum.ScaleType.Stretch
+				local points,distances,total={},{},0
+				for i,p in cue.points do
+					local x,y=ox+p[1]*scale,oy+p[2]*height
+					points[i]={x,y}
+					local prior=points[i-1]
+					if prior then
+						local d=math.sqrt((x-prior[1])^2+(y-prior[2])^2)
+						if d>.01 then
+							line(map,"CompletedArrivalPath",prior[1],prior[2],x,y,GOLD,2).ZIndex=3
+							distances[i]=d
+							total+=d
+						end
+					end
+				end
+				local last=points[#points]
+				local ship=txt(map,"CompletedArrivalShip","⛵",18,true,INK,UDim2.fromOffset(last[1],last[2]),UDim2.fromOffset(24,24))
+				ship.AnchorPoint,ship.ZIndex=Vector2.new(.5,.5),4
+				ship.TextXAlignment=Enum.TextXAlignment.Center
+				local label=txt(map,"CompletedArrivalTitle","도착 기록 · "..cue.fromName.." → "..cue.toName,12,true,INK,
+					UDim2.fromOffset(7,h-24),UDim2.fromOffset(w-14,20))
+				label.BackgroundColor3,label.BackgroundTransparency,label.TextTruncate,label.TextWrapped,label.ZIndex=NAVY,.2,Enum.TextTruncate.AtEnd,false,5
+				if not play or playedArrival[cue.id] or total<=0 or not (rt.GuiService and rt.TweenService and rt.TweenInfo) then return end
+				playedArrival[cue.id]=true
+				if rt.GuiService.ReducedMotionEnabled then return end
+				alive=true
+				ship.Position=UDim2.fromOffset(points[1][1],points[1][2])
+				local function advance(i)
+					if not alive or not ship.Parent then return end
+					if rt.GuiService.ReducedMotionEnabled then
+						stop();ship.Position=UDim2.fromOffset(last[1],last[2]);return
+					end
+					while points[i] and not distances[i] do i+=1 end
+					local p=points[i]
+					if not p then stop();return end
+					local moving=rt.TweenService:Create(ship,rt.TweenInfo.new(math.max(.025,1.35*distances[i]/total),Enum.EasingStyle.Linear),
+						{Position=UDim2.fromOffset(p[1],p[2])})
+					tween=moving
+					moving.Completed:Once(function(result)
+						if alive and tween==moving and (not result or result==Enum.PlaybackState.Completed) then advance(i+1) end
+					end)
+					moving:Play()
+				end
+				setting=rt.GuiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(function()
+					if rt.GuiService.ReducedMotionEnabled then stop();ship.Position=UDim2.fromOffset(last[1],last[2]) end
+				end)
+				advance(2)
+			end
+			map:GetPropertyChangedSignal("AbsoluteSize"):Connect(render)
+			task.defer(function() if map.Parent then render() end end)
+		end
+
 		local function placeMap(box,row,selected,hostKey,docked)
 			local world=ctx.AssetIds["CardArt/event_chart_world"]
 			local map=block(box,"StoryWorldChartViewport",if docked then UDim2.new() else UDim2.fromOffset(6,38),
 				if docked then UDim2.fromScale(1,1) else UDim2.new(1,-12,1,-94),Color3.fromRGB(36,51,56))
 			map.ClipsDescendants=true
 			if not docked then border(map) end
+			if selected and row and state.key==hostKey and ((docked and state.expanded==hostKey) or (not docked and state.showMap)) then
+				local cue=Arrival.project(selected,ctx.Ports.Ports,ctx.AssetIds,Index.regionalAnchor)
+				if cue then showArrival(map,cue,true);return map end
+			end
 			local good,extent={},{}
 			local calibrated=world~=nil
 			local function editorialPoint(id,port)
