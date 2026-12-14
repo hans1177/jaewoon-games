@@ -110,7 +110,10 @@ return function(D, S)
 		}
 
 		view.captain = S.Intro.viewOf(state)
-		if D.MareWardrobe then view.wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe) end
+		if D.MareWardrobe then
+			view.wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe)
+			view.wardrobeAccessory = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, state.nationId)
+		end
 		local og = state.origin and D.Specialties.OriginById[state.origin]
 		view.captain.origin = og and { id = og.id, name = og.name, perkText = og.perkText } or nil
 

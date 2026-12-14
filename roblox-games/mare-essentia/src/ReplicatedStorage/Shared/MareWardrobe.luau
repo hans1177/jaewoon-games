@@ -46,6 +46,14 @@ function Wardrobe.resolvePiece(name)
 	return R15[joint], restore[material]
 end
 
+-- These exact nations already include a separate bundled captain slot.
+-- This preference is only a visibility setting, not acquisition or ownership.
+local captainAccessoryNations = {
+	england = true, netherlands = true, france = true, denmark = true, sweden = true, venice = true,
+	spain = true, portugal = true, ottoman = true, swahili = true, malabar = true, japan = true,
+	china = true, korea = true, new_spain = true,
+}
+
 function Wardrobe.sanitize(saved)
 	local state = { owned = {} }
 	if type(saved) ~= "table" or type(saved.owned) ~= "table" then return state end
@@ -55,6 +63,9 @@ function Wardrobe.sanitize(saved)
 		if saved.owned[item.id] == true then state.owned[item.id] = true end
 	end
 	if type(saved.equipped) == "string" and state.owned[saved.equipped] then state.equipped = saved.equipped end
+	if type(saved.hiddenBundledNation) == "string" and captainAccessoryNations[saved.hiddenBundledNation] then
+		state.hiddenBundledNation = saved.hiddenBundledNation
+	end
 	return state
 end
 
@@ -96,6 +107,18 @@ function Wardrobe.view(assetIds, state)
 		})
 	end
 	return view
+end
+
+function Wardrobe.bundledAccessory(assetIds, state, nationId)
+	if type(nationId) ~= "string" or not captainAccessoryNations[nationId] then return nil end
+	local slotKey = "captain_" .. nationId .. "_accessory"
+	local model = "captain_source_" .. slotKey
+	local assetKey = "People/" .. model
+	local registered = assetIds[assetKey]
+	if type(registered) ~= "number" or not (registered > 0 and registered <= 9007199254740991)
+		or registered % 1 ~= 0 then return nil end
+	return { name = "기본 선장 장신구", model = model, slotKey = slotKey, assetKey = assetKey,
+		hidden = type(state) == "table" and state.hiddenBundledNation == nationId }
 end
 
 return Wardrobe
