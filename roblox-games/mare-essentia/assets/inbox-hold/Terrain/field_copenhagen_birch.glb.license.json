@@ -1,0 +1,44 @@
+{
+  "author": "Mare Essentia project / Quaternius CC0 derivative",
+  "source": "owner-directed-original-field-scenery",
+  "license": "PROJECT_ORIGINAL_ART",
+  "derived": true,
+  "projectOriginal": true,
+  "commercialUseAllowed": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/field_gothenburg_forest.glb",
+      "gitBlobSha1": "57f307f85cdb75c5beb7f50b275b15a31c989cf7",
+      "sha256": "32e4b44f158508dab1aba51971ebd108d4c7bcb2a28244f946f218bffc99d480",
+      "license": "PROJECT_ORIGINAL_ART",
+      "originalUrl": "owner-directed-original-field-scenery",
+      "author": "Mare Essentia project original",
+      "assetId": "133979832598437"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/veg_birch_green.glb",
+      "gitBlobSha1": "f471d85eacf2d55daaf5eb2adc384f0fa6fc9401",
+      "sha256": "d96160192eca609b88890040e9e98e0d196a06e30189747f391ed639fff641c8",
+      "license": "CC0-1.0",
+      "originalUrl": "https://quaternius.com/packs/ultimatenature.html",
+      "author": "Quaternius",
+      "assetId": "90391578014294"
+    }
+  ],
+  "modification": "Adapted registered Swedish woodland terrain and granite outcrops, replaced spruce with four reduced Quaternius birch instances at the existing ground-contact coordinates; per-material vertex clustering retains source material assignments. Open central path. Stream, undergrowth, lodge and exact geographic survey not represented.",
+  "targetAssetKey": "Terrain/field_copenhagen_birch",
+  "sourceBrief": "docs/battle_backdrops/field/copenhagen.md",
+  "sourceRevision": "1758f5651fe43630a06d1e5f0c7fe3cc39b87a65",
+  "sourceSha256": "d600da16c1dd65613c3c0f81c79c1cb008129b8298a3dfa648ea9e681cd32799",
+  "sha256": "d600da16c1dd65613c3c0f81c79c1cb008129b8298a3dfa648ea9e681cd32799",
+  "sourceGitBlobSha1": "f108f8c216d40333dc37026bae1c0262d177182c",
+  "bytes": 87712,
+  "triangles": 963,
+  "instancedTriangles": 1810,
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "myboxIntakeVerified": false,
+  "validation": "Verified pinned source SHA-256, GLB buffer ranges, reachable nodes and unique parents, triangle budget. Visual inspection and Roblox runtime not executed.",
+  "date": "2026-12-14"
+}
