@@ -49,13 +49,41 @@
   | 그 밖의 새 이름 | 등록·`AssetIds` 까지. 화면에 쓰는 자리는 코드에서 연결 필요 |
 
 
-### 개인 MYBOX N드라이브 원본만 입고
+<a id="mybox-intake"></a>
 
-이미 공개 승인을 받아 이 저장소에 있는 지상·해상 배경 GLB와 같은 이름의 `.license.json` 1쌍은 기존 **Devloop Studio Capture**에서 옮길 수 있다. 오너 권한으로 `main`을 선택하고 `backup_only=true`와 `mybox_intake`를 함께 입력한다. Linux 작업자도 **이미 위임받은 오너 디스패치 권한**으로 동일한 작업을 요청할 수 있다. 비공개 대화 첨부를 공개 저장소에 올리거나 비밀키를 새로 부여하는 경로가 아니다.
+### 개인 MYBOX N드라이브 원본 입고 (Linux → 기존 Windows 러너)
 
-- `mybox_intake`: `branch`(`main` 또는 오너가 지정한 `mare/mybox-stage/<slug>`), `commit`(해당 브랜치의 정확한 40자리 팁 SHA), `path`(이 저장소의 Mare GLB 경로), `sha256`(GLB), `licenseSha256`(증빙). 브랜치가 이동하면 이전 요청은 저장하지 않는다.
-- 기존 Windows 실행기는 원본 바이트와 출처를 읽고 기존 개인 보관 폴더의 `terrain/` 또는 `naval/`에 저장한다. 저장 후 재검증 영수증은 N드라이브에서 확인할 수 있다. 클라우드 동기화는 따로 확인한다.
-- **`mybox_intake` 없는 기존 `backup_only` 실행과 다르다.** 이 입고의 영수증은 `registration: NOT_REQUESTED`이며 Roblox 등록·게임 연결·배포를 시작하지 않는다. 등록이 허용된 후에도 기존 main 등록 경로와 승인 요건을 충족해야 자동 등록 대상이 된다.
+이 경로는 **이미 공개 승인된 지상·해상 배경 원본 한 쌍을 보관**하는 절차다. Linux에서 파일과 해시를 준비하면 기존 Windows 러너가 `N:\개인\Jaewoon3D\mare-essentia\` 아래 `terrain/` 또는 `naval/`에 저장한다. Linux에 N드라이브를 직접 연결하거나 Studio를 켤 필요가 없다. **공개 승인은 Roblox 등록 승인이 아니다.** 비공개 첨부나 권리 제한 자료를 이 공개 저장소에 올리지 않는다.
+
+1. **Linux에서 원본과 출처를 준비한다.** 오너가 지정한 동일 저장소의 `mare/mybox-stage/<slug>` 브랜치에 이미 공개 승인된 GLB와 `<이름>.glb.license.json`을 나란히 둔다. 이미 공개된 `main` 원본도 쓸 수 있다. `roblox-games/mare-essentia/assets/` 아래 `inbox-hold/Terrain/field_<지점id>.glb` 또는 `inbox-hold/Naval/sea_<해역id>_<near|mid|far>.glb` 형태다. 같은 분류의 `inbox/`, 기존 `terrain/`·`naval/`도 지원한다.
+2. **입력 JSON을 만든다.** `mybox_intake`는 `branch`, 그 브랜치의 현재 40자리 커밋 SHA인 `commit`, 모델의 저장소 상대 경로 `path`, GLB 해시 `sha256`, 라이선스 파일 자체의 해시 `licenseSha256`을 받는다. 두 해시는 SHA-256이다. 증빙 파일에는 저자·출처, `PROJECT_ORIGINAL_ART` 또는 `CC0-1.0`, 같은 GLB 해시(`sourceSha256` 또는 `sha256`)를 기록한다. 차단 원본이나 외부 텍스처 참조가 있는 GLB는 받지 않는다(모델 최대 20 MiB, 증빙 최대 256 KiB).
+3. **오너의 기존 권한으로 실행한다.** [Actions → Devloop Studio Capture](https://github.com/hans1177/jaewoon-games/actions/workflows/devloop-studio.yml) → **Run workflow** → 실행 브랜치 **`main`** → **`backup_only=true`** + **`mybox_intake` JSON**. 게임은 기본값 `mare-essentia`로 둔다. `candidate_ref`·`script`·`motion_atom`은 비우고 `video_only=false`, `port_batch=0`을 유지한다. **원본 브랜치는 JSON에만 넣는다.**
+
+Linux의 기존 Git 작업 폴더에서 실행한다(`git`, `gh`, `jq` 사용). 오너의 기존 GitHub 인증을 쓰고, 공개 승인·스테이징한 **브랜치와 경로 두 값**을 바꾼다:
+
+```bash
+set -euo pipefail
+repo=hans1177/jaewoon-games
+branch='mare/mybox-stage/replace-me'
+path='roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_replace_me.glb'
+git fetch --no-tags "https://github.com/$repo.git" "refs/heads/$branch"
+commit=$(git rev-parse FETCH_HEAD)
+sha256_at() { git cat-file blob "$commit:$1" | sha256sum | cut -d ' ' -f1; }
+model_sha=$(sha256_at "$path")
+license_sha=$(sha256_at "$path.license.json")
+request=$(jq -cn --arg branch "$branch" --arg commit "$commit" --arg path "$path" \
+  --arg sha256 "$model_sha" --arg licenseSha256 "$license_sha" \
+  '{branch:$branch,commit:$commit,path:$path,sha256:$sha256,licenseSha256:$licenseSha256}')
+gh workflow run devloop-studio.yml --repo "$repo" --ref main \
+  -f backup_only=true -f "mybox_intake=$request"
+```
+
+4. **`mybox_intake` 작업 로그와 영수증으로 확인한다.** 기존 Windows 전용 러너는 원본 브랜치의 스크립트를 실행하지 않고, 고정한 GLB와 증빙만 저장한 뒤 다시 읽어 해시를 비교한다. 같은 바이트는 중복 저장하지 않는다. 브랜치가 이동하거나 기존 파일 내용이 다르면 실패하고 덮어쓰지 않는다.
+   - `MYBOX_INTAKE_LOCAL_HASH_VERIFIED=<이름>.glb.intake-<해시>.json`: N드라이브 로컬 읽기 검증 완료. 원본·출처·영수증은 같은 분류 폴더에 있다.
+   - `MYBOX_INTAKE_CLOUD_SYNC=UNVERIFIED`: 네이버 클라우드 동기화는 미확인이다.
+   - `MYBOX_INTAKE_ROBLOX_REGISTRATION=NOT_REQUESTED`: 새 입고 경로는 Roblox 등록·게임 연결·배포를 요청하지 않는다. 기존 main 자동 등록은 그대로이며 계정과 원본이 기존 승인 조건을 충족할 때만 대상이 된다. **`mybox_intake` 없는 예전 `backup_only`는 등록 요청까지 전달할 수 있다. 계정 제한 중 대체 입고로 쓰거나 등록을 수동 재시도하지 않는다.**
+
+실제 Windows 입고 확인: [북해 중경](https://github.com/hans1177/jaewoon-games/actions/runs/49229273008), [고아 서고츠 산맥](https://github.com/hans1177/jaewoon-games/actions/runs/49229545249). 두 실행에서 N드라이브 로컬 해시가 확인됐고 Studio `capture`는 건너뛰었다. 클라우드 동기화는 미확인, Roblox 등록은 요청하지 않았다.
 
 ### 2-2. 직접 제작·가공 자산 입고 절차 (2026-12-02 오너 지시)
 
