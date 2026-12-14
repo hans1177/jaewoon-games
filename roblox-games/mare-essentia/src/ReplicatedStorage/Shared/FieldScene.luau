@@ -9708,6 +9708,11 @@ function FieldScene.start(opts)
 		library = ReplicatedStorage:FindFirstChild("MareAssets"),
 		character = function() return player.Character end,
 		hasEffect = function(key) return fxPart:FindFirstChild(key .. "Cloud") ~= nil end,
+	}, {
+		planner = require(script.Parent:WaitForChild("FieldTerrainGimmicks")),
+		world = workspace, Vector3 = Vector3, CFrame = CFrame, Enum = Enum,
+		RaycastParams = RaycastParams, OverlapParams = OverlapParams, wait = task.wait,
+		isVector3 = function(p) return typeof(p) == "Vector3" end,
 	})
 	function gimmicks.addBarrel(placement, step)
 		if placement.id ~= "combatBarrel" or not gimmicks.recheck(placement, step) then return end

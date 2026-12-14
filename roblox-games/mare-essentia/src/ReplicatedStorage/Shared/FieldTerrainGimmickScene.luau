@@ -1,17 +1,19 @@
 --!nonstrict
 -- Client scene adapter for FieldTerrainGimmicks. No spawning, damage or quest writes.
-local Planner = require(script.Parent:WaitForChild("FieldTerrainGimmicks"))
 local Scene = {}
 
 local function point(p)
 	return { x = p.X, z = p.Z }
 end
 
-local function world(p)
-	return Vector3.new(p.x, p.y, p.z)
-end
-
-function Scene.new(ctx)
+-- The Roblox entry point supplies engine geometry and the pure planner.
+-- This module can be analyzed and exercised by the same standalone Luau.
+function Scene.new(ctx, engine)
+	local workspace, Vector3, CFrame = engine.world, engine.Vector3, engine.CFrame
+	local Enum, RaycastParams, OverlapParams = engine.Enum, engine.RaycastParams, engine.OverlapParams
+	local function world(p)
+		return Vector3.new(p.x, p.y, p.z)
+	end
 	local folder, origin, half = ctx.folder, ctx.origin, ctx.half
 	local scope = {}
 	local generation, cached = nil, nil
@@ -117,7 +119,7 @@ function Scene.new(ctx)
 		keepWay(ctx.spawn, anchor.Position)
 		if prev ~= ctx.spawn then keepWay(prev, anchor.Position) end
 		local resumed = folder:GetAttribute("FieldResumeAnchor")
-		if typeof(resumed) == "Vector3" then
+		if engine.isVector3(resumed) then
 			table.insert(areas, { at = point(resumed), radius = 17 })
 			keepWay(resumed, anchor.Position)
 		end
@@ -218,7 +220,7 @@ function Scene.new(ctx)
 		local floorCache, clearCache, turn = {}, {}, 0
 		local function yieldSlice()
 			turn += 1
-			if turn % (if ctx.mobile then 28 else 52) == 0 then task.wait() end
+			if turn % (if ctx.mobile then 28 else 52) == 0 then engine.wait() end
 			return folder.Parent ~= nil and folder:GetAttribute("FieldRouteStep") == step
 		end
 		local function sample(x, z)
@@ -239,7 +241,7 @@ function Scene.new(ctx)
 			clearCache[k] = yes
 			return yes
 		end
-		local p = Planner.plan({
+		local p = engine.planner.plan({
 			terrain = theme, encounter = encounter, seed = ctx.seed + step * 541,
 			candidates = candidates(theme, anchor, step, encounter), protected = getProtection(anchor),
 			sample = sample, clear = swept,
