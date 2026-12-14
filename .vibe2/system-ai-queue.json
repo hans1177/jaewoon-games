@@ -346952,39 +346952,45 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "shared-qa:qa/card-art-register-log.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-3710f33d8b35b8a8c49f61db",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/card-art-register-log.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/mare-essentia-upload-assets.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/card-art-register-log.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:0561f02f37c4edb1d8f99ae60ead0467f77af0a9",
+        "qa-auto-source-head:19b19c4f7cb51d241778866283e9c3a98158780d",
+        "qa-auto-source-blob:0ebb83a835841cff08590e7733cd6d29255fbc71:tools/mare-essentia-upload-assets.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/card-art-register-log.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "47733683793",
-      "head": "320808d008632d1b8385ff53c07165459f57f143",
-      "createdAt": "2026-12-07T02:09:37.000Z"
-    },
-    {
-      "runId": "47733691016",
-      "head": "e7af0b9478e69efab4a25ac96c4756835a874cd5",
-      "createdAt": "2026-12-07T02:09:41.000Z"
-    },
-    {
-      "runId": "47734111823",
-      "head": "0150f4468eb5b5ab3fb04dad745f20e0308ab915",
-      "createdAt": "2026-12-07T02:13:19.000Z"
-    },
-    {
-      "runId": "47734115359",
-      "head": "74cfe18016f02c2268ce50416c99a12e0f350c16",
-      "createdAt": "2026-12-07T02:13:21.000Z"
-    },
-    {
-      "runId": "47735412771",
-      "head": "654ed1734aa68df4d18ade23583b9dfe3c753d18",
-      "createdAt": "2026-12-07T02:24:41.000Z"
-    },
-    {
-      "runId": "47735421516",
-      "head": "318feb78be9e0da11c99944f3fe4703b1ec80962",
-      "createdAt": "2026-12-07T02:24:45.000Z"
-    },
     {
       "runId": "47739694842",
       "head": "65c4352180393de38f009ac2519ccb76304ba02c",
@@ -349419,6 +349425,11 @@
       "runId": "49195674986",
       "head": "af0035eca4343eac5a04c3598a013d6406b74add",
       "createdAt": "2026-12-14T02:02:21.000Z"
+    },
+    {
+      "runId": "49198795156",
+      "head": "19b19c4f7cb51d241778866283e9c3a98158780d",
+      "createdAt": "2026-12-14T02:29:44.000Z"
     }
   ],
   "updatedAt": "2026-12-13T20:04:38.407Z"
