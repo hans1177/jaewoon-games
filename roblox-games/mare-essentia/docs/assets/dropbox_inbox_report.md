@@ -1,13 +1,13 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-14 20:53 UTC
+갱신: 2026-12-14 21:13 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
 | Animals | MODEL_ORIGINAL_EXCEPTION_REQUIRED | 2 |
-| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 49 |
+| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 54 |
 | Animals | MODEL_PROOF_HASH_OR_SIZE | 1 |
 | Animals | MODEL_PROOF_INVALID | 1 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
@@ -27,6 +27,11 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-14T21:13Z | `/Vibe2Transfer/inbox/Animals/pac_platypus.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T21:13Z | `/Vibe2Transfer/inbox/Animals/pac_sea_otter.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T21:13Z | `/Vibe2Transfer/inbox/Animals/zoo_barbary_ape.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T21:13Z | `/Vibe2Transfer/inbox/Animals/zoo_macaque.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T21:13Z | `/Vibe2Transfer/inbox/Animals/am_condor.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T20:53Z | `/Vibe2Transfer/inbox/Animals/zoo_oryx.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T20:53Z | `/Vibe2Transfer/inbox/Animals/am_sloth.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T20:53Z | `/Vibe2Transfer/inbox/Animals/pac_kangaroo.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
@@ -102,8 +107,3 @@
 | 2026-12-13T18:45Z | `/Vibe2Transfer/inbox/CardArt/zoo_manta.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
 | 2026-12-13T18:45Z | `/Vibe2Transfer/inbox/CardArt/zoo_sea_turtle.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
 | 2026-12-13T18:45Z | `/Vibe2Transfer/inbox/CardArt/zoo_whale_shark.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
-| 2026-12-13T18:45Z | `/Vibe2Transfer/inbox/CardArt/zoo_seahorse.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
-| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/geo_azores_high.png` | 후보 반입 |  |
-| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/geo_bahama_banks.png` | 후보 반입 |  |
-| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/finance_bill_exchange.png` | 후보 반입 |  |
-| 2026-12-13T18:19Z | `/Vibe2Transfer/inbox/CardArt/finance_marine_insurance.png` | 후보 반입 |  |
