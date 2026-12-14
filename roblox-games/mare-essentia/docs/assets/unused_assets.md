@@ -16,8 +16,12 @@
 - `Materials/mat_wall_plaster_beige_bc`
 - `Monsters/boss_g47`
 - `Monsters/boss_g48`
+- `Monsters/official_creature_creaturemodel_9409cf5e`
+- `Monsters/official_fish_person_fish_person_252444db`
+- `Monsters/official_goblin_goblincharacter_4bb1ffc2`
+- `Monsters/official_shoebot_shoebot_base_model_558efbb7`
 - `Monsters/skeleton-mage`
 - `Monsters/skeleton-warrior`
 - `Monsters/umibozu_apparition`
 
-총 17개
+총 21개
