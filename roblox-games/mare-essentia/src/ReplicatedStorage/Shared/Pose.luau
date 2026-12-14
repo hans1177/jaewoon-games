@@ -2587,6 +2587,16 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end
 	end
 	local cultureVisible = false
+	local bootStatus, officialBootPair
+	if citizenResident and profession == "docker" then
+		if AssetIds["People/" .. OfficialAdvancedRig.workBoots] then
+			officialBootPair, bootStatus = OfficialAdvancedRig.tryWorkBoots(model, peopleNow, Instance.new, Enum.AccessoryType)
+		else
+			bootStatus = "REGISTRATION_PENDING"
+		end
+		model:SetAttribute("NpcOfficialWorkBootStatus", bootStatus)
+	end
+	local emittedOfficialBoots = {}
 
 	for _, spec in specs do
 		local assetName, boneName = spec[1], spec[2]
@@ -2594,6 +2604,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local residentHeadFit = citizenResident and boneName == "Head" and Pose.ResidentHeadwear.get(assetName)
 		local baseSlot = cultureSlots[assetName] or assetName
 		local residentBoot = residentBoots ~= nil and baseSlot == "outfit_boot"
+		if residentBoot and officialBootPair and (boneName == "LeftLowerLeg" or boneName == "RightLowerLeg") then
+			local old = model:FindFirstChild("R15Asset_" .. assetName .. "_" .. boneName)
+			if old then old:Destroy() end
+			residentBoots[boneName] = true
+			attached += 1
+			if not emittedOfficialBoots[boneName] then visibleCount += 1; emittedOfficialBoots[boneName] = true end
+			continue
+		end
 		local propGroup, propName = string.match(assetName, "^(Relics)/(.+)$")
 		if not propGroup then propGroup, propName = string.match(assetName, "^(Cargo)/(.+)$") end
 		local jobProp = propGroup ~= nil
@@ -3872,7 +3890,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- [검증용 진단] 저장·경제와 무관한 표시 상태. 근거리(detailLimit 99) 생략은 0이어야 한다.
 	-- A compatible official woodland top is only used when a woodland worker has no fitted garment.
 	local top = model:FindFirstChild("MareOfficialWoodlandTop")
-	if npcOutfit and (profession == "hunter" or profession == "forester" or profession == "royal_gardener") and garmentVisible == 0 then
+	local lacksRangerUpper = not npcOutfit and profile == "ranger"
+		and not model:FindFirstChild("R15Asset_male_ranger_body_UpperTorso")
+		and not model:FindFirstChild("R15Asset_female_ranger_body_UpperTorso")
+	if (npcOutfit and (profession == "hunter" or profession == "forester" or profession == "royal_gardener") and garmentVisible == 0)
+		or lacksRangerUpper then
 		if OfficialAdvancedRig.tryWoodlandTop(model, peopleNow, Instance.new) then
 			visibleCount += 1
 			garmentVisible += 1

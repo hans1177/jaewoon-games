@@ -124,4 +124,116 @@ function Official.tryWoodlandTop(model, people, createInstance)
 	end
 	return true
 end
+-- Construct only from the official model's real authored parts. Never synthesize cages.
+Official.workBoots = "official_clothing_examples_lcl_shoes_workboots_001_779c0829"
+local bootSlot = "MareOfficialWorkBoot"
+
+local function findByName(model, name, class)
+	local match
+	for _, item in model:GetDescendants() do
+		if item.Name:lower():gsub("[^a-z0-9]", "") == name and item:IsA(class) then
+			if match then return nil end
+			match = item
+		end
+	end
+	return match
+end
+
+local function bootSource(garment, side, category, create)
+	local authored = nil
+	for _, node in garment:GetDescendants() do
+		if node:IsA("Accessory") and node.AccessoryType == category then
+			if authored then return nil, "AMBIGUOUS_NATIVE_ACCESSORY" end
+			authored = node
+		end
+	end
+	if authored then return authored:Clone() end
+	local stem = side:lower() .. "shoesworkboot001"
+	local shell = findByName(garment, stem, "MeshPart")
+	local inner = findByName(garment, stem .. "innercage", "MeshPart")
+	local outer = findByName(garment, stem .. "outercage", "MeshPart")
+	local point = findByName(garment, side:lower() .. "footatt", "BasePart")
+	if not (shell and inner and outer and point) then return nil, "AUTHORED_PARTS_MISSING" end
+	if shell.MeshId == "" or inner.MeshId == "" or outer.MeshId == "" then return nil, "MESH_IDS_MISSING" end
+	local acc = create("Accessory")
+	local built = pcall(function()
+		acc.AccessoryType = category
+		local handle = shell:Clone()
+		handle.Name = "Handle"
+		handle.Parent = acc
+		for _, child in handle:GetChildren() do
+			if not child:IsA("SurfaceAppearance") and not child:IsA("Bone") and not child:IsA("Decal") and not child:IsA("Texture") then child:Destroy() end
+		end
+		local mount = create("Attachment")
+		mount.Name = side .. "FootAttachment"
+		mount.CFrame = shell.CFrame:ToObjectSpace(point.CFrame)
+		mount.Parent = handle
+		local layer = create("WrapLayer")
+		layer.CageMeshId, layer.ReferenceMeshId = outer.MeshId, inner.MeshId
+		layer.CageOrigin = shell.CFrame:ToObjectSpace(outer.CFrame)
+		layer.ReferenceOrigin = shell.CFrame:ToObjectSpace(inner.CFrame)
+		layer.Order = 1
+		layer.Parent = handle
+	end)
+	if not built then acc:Destroy(); return nil, "STUDIO_NATIVE_FITTING_REQUIRED" end
+	return acc
+end
+
+local function mountBoot(acc, model, foot, side, create)
+	local handle = acc:FindFirstChild("Handle")
+	local pointName = side .. "FootAttachment"
+	local bodyPoint = foot:FindFirstChild(pointName)
+	local point = handle and handle:FindFirstChild(pointName)
+	local layer = handle and handle:FindFirstChildOfClass("WrapLayer")
+	local human = model:FindFirstChildOfClass("Humanoid")
+	if not (human and handle and handle:IsA("MeshPart") and handle.MeshId ~= "" and handle.Transparency < 0.95
+		and point and point:IsA("Attachment") and bodyPoint and bodyPoint:IsA("Attachment")
+		and layer and layer.Enabled and layer.CageMeshId ~= "" and layer.ReferenceMeshId ~= "") then return false end
+	for _, object in acc:GetDescendants() do
+		if object:IsA("LuaSourceContainer") or object:IsA("JointInstance") or object:IsA("WeldConstraint") then object:Destroy() end
+	end
+	acc.Name = bootSlot .. side
+	handle.Anchored, handle.CanCollide, handle.CanTouch, handle.CanQuery = false, false, false, false
+	handle.Massless = true
+	handle.LocalTransparencyModifier = 0
+	local ok = pcall(human.AddAccessory, human, acc)
+	if not ok or acc.Parent ~= model then return false end
+	local weld = handle:FindFirstChild("AccessoryWeld")
+	if weld and (not weld:IsA("Weld") or weld.Part0 ~= handle or weld.Part1 ~= foot) then weld:Destroy(); weld = nil end
+	if not weld then
+		handle.CFrame = bodyPoint.WorldCFrame * point.CFrame:Inverse()
+		weld = create("Weld")
+		weld.Name = "AccessoryWeld"
+		weld.Part0, weld.Part1, weld.C0, weld.C1 = handle, foot, point.CFrame, bodyPoint.CFrame
+		weld.Parent = handle
+	end
+	return true
+end
+
+function Official.tryWorkBoots(model, people, create, accessoryType)
+	if model:GetAttribute("MareOfficialRigJoints") ~= 52 then return false, "RIG_PENDING" end
+	local garment = people and people:FindFirstChild(Official.workBoots)
+	if not garment then return false, "MODEL_NOT_LOADED" end
+	local left = model:FindFirstChild(bootSlot .. "Left")
+	local right = model:FindFirstChild(bootSlot .. "Right")
+	if left and right then return true, "PAIRED" end
+	if left then left:Destroy() end
+	if right then right:Destroy() end
+	local staged = {}
+	local function discard(reason)
+		for _, item in staged do item:Destroy() end
+		return false, reason
+	end
+	for _, side in { "Left", "Right" } do
+		local foot = model:FindFirstChild(side .. "Foot")
+		if not foot or not foot:FindFirstChildOfClass("WrapTarget") then return discard("FOOT_CAGE_MISSING") end
+		local item, reason = bootSource(garment, side, accessoryType[side .. "Shoe"], create)
+		if not item then return discard(reason) end
+		table.insert(staged, item)
+		local ok, mounted = pcall(mountBoot, item, model, foot, side, create)
+		if not ok or not mounted then return discard("NATIVE_MOUNT_FAILED") end
+	end
+	return true, "PAIRED"
+end
+
 return Official
