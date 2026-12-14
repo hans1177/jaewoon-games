@@ -1,14 +1,13 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-14 20:02 UTC
+갱신: 2026-12-14 20:17 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
-| Animals | DROPBOX_HTTP_500 | 1 |
 | Animals | MODEL_ORIGINAL_EXCEPTION_REQUIRED | 2 |
-| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 41 |
+| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 42 |
 | Animals | MODEL_PROOF_HASH_OR_SIZE | 1 |
 | Animals | MODEL_PROOF_INVALID | 1 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
@@ -28,7 +27,7 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
-| 2026-12-14T20:02Z | `/Vibe2Transfer/inbox/Animals/lion.glb` | 재검사 | DROPBOX_HTTP_500 |
+| 2026-12-14T20:17Z | `/Vibe2Transfer/inbox/Animals/lion.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T16:33Z | `/Vibe2Transfer/inbox/Animals/am_beaver.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T16:33Z | `/Vibe2Transfer/inbox/Animals/am_bison.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T16:33Z | `/Vibe2Transfer/inbox/Animals/am_moose.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
