@@ -21035,7 +21035,7 @@ local function renderCodexOverview()
 				for _, node in ipairs(tech.rows) do
 					add(function()
 						local status = ({
-							adopted = "실용화", city = "도시 규모 부족", dossier = "검증 자료 대기", facility = if node.facility == "warehouse" then "기존 창고 부족" elseif node.industrial then "기존 공방 부족" else "기존 농장 부족",
+							adopted = "실용화", city = "도시 규모 부족", dossier = "검증 자료 대기", facility = if node.operatingRetention then "기존 관청 부족" elseif node.facility == "warehouse" then "기존 창고 부족" elseif node.industrial then "기존 공방 부족" else "기존 농장 부족",
 							prerequisite = "선행 발명 필요", research = "학문 연구 진행",
 							resource = "지역 자원 부족", capital = "건설 자본 부족", ready = "도입 가능",
 						})[node.status] or "준비 중"
@@ -21058,14 +21058,17 @@ local function renderCodexOverview()
 							end
 							local effect = if node.stockLossReduction then
 								string.format("창고 가동 중: 비축 곡물·쌀 보관 손실 %d%% 감소", math.floor(node.stockLossReduction * 100 + 0.5))
+								elseif node.operatingRetention then
+								string.format("관청 운영 중: 일일 운영비의 %d%%를 국고에 남김", math.floor(node.operatingRetention * 100 + 0.5))
 								else string.format("%s 가공 처리량 상한 +%d%% · 실제 잉여 원료만 사용", study.product, math.floor(node.capacityBonus * 100 + 0.5))
+							if node.auditSaved ~= nil then effect ..= string.format("\n최근 도시 일일 절감 %.2f코인", node.auditSaved) end
 							detail ..= "\n" .. table.concat(reports, " + ") .. "\n" .. effect
 							if study.status == "ready" then
 								table.insert(buttons, { text = "도시에 전달", color = COLORS.gold,
 									onClick = function() call("FileIndustryStudy", { techId = node.id }) end })
 							elseif study.status == "pending" then detail ..= " · 접수 대기"
 							elseif study.status == "offline" then detail ..= " · 공용 도시 기록 연결 대기" end
-							return mkRow(content, node.name, detail, buttons, 108)
+							return mkRow(content, node.name, detail, buttons, if node.operatingRetention then 132 else 108)
 						end
 						return mkRow(content, node.name, detail, {}, 60)
 					end)
