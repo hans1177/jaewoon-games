@@ -1035,7 +1035,8 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 	vf.LightDirection = Vector3.new(-0.8, -1.6, -0.55).Unit
 	-- 미등록 표본은 원화만 표시하고 실제 모델이 준비될 때 카메라와 월드를 만든다.
 	local lib = ReplicatedStorage:FindFirstChild("MareAssets")
-	local group = kind and lib and lib:FindFirstChild(kind)
+	local groupName = if kind == "WardrobeAccessory" then "People" else kind
+	local group = groupName and lib and lib:FindFirstChild(groupName)
 	local currentModel, readyConnection, fallback = nil, nil, nil
 	if compareRefit then
 		vf:SetAttribute("RefitPartStatus", if donorName or simpleDonorName then "WAITING" else "UNAVAILABLE")
@@ -1175,7 +1176,7 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		if fallback then fallback:Destroy(); fallback = nil end
 		if readyConnection then readyConnection:Disconnect(); readyConnection = nil end
 		-- [모바일 성능] 작은 거래 카드(96px 포함)는 정지 표본, 큰 전시장(144px 이상)만 회전한다.
-		if px >= 144 then
+		if px >= 144 and kind ~= "WardrobeAccessory" then
 			addItemMotion({ gui = vf, model = model, center = cf.Position, base = model:GetPivot() })
 		end
 		return true
@@ -1185,7 +1186,7 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 	if not showRegisteredModel(template) then
 		-- [원화 대기] 정확히 동일한 교역품 승인 PNG 우선. 임의 상품 그림은 사용하지 않는다.
 		local originalId = if type(smallArt) == "string" then AssetIds[smallArt] else nil
-		local knownId = if kind and asset then AssetIds[kind .. "/" .. asset] else nil
+		local knownId = if groupName and asset then AssetIds[groupName .. "/" .. asset] else nil
 		if originalId or knownId then
 			local image = Instance.new("ImageLabel")
 			image.Name = if originalId then "ApprovedGoodsArt" else "RegisteredModelThumbnail"
@@ -1212,7 +1213,7 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 			fallback = nameTile
 		end
 		-- [지연 전환] 교역품·선박 모두 등록 원본이 늦게 도착하면 썸네일을 3D로 교체한다.
-		if (kind == "Cargo" or kind == "Naval") and group and asset and knownId then
+		if (kind == "Cargo" or kind == "Naval" or kind == "WardrobeAccessory") and group and asset and knownId then
 			readyConnection = group.ChildAdded:Connect(function(child)
 				if child.Name == asset then showRegisteredModel(child) end
 			end)
@@ -4808,8 +4809,8 @@ do
 			local pendingLegacy = type(legacy) == "table" and #legacy > 0
 			local storyChest=storySource and view.cardAcquisition and view.cardAcquisition.battleChests[storySource]
 			local offer = if storySource then storyChest elseif source == "legacy" and pendingLegacy then { ids = legacy } else ledger[source]
-			local onGear, onWardrobe = source == "gear", source == "wardrobe"
-			local head = mkLabel(panel, if storyChest then shop.Names[storyChest.tier].." 배틀 카드 상자" elseif source=="tavern" then "주점 카드 상인" elseif source=="practice" then "연습전 상자" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
+			local onGear, onWardrobe, onAccessory = source == "gear", source == "wardrobe", source == "accessory"
+			local head = mkLabel(panel, if storyChest then shop.Names[storyChest.tier].." 배틀 카드 상자" elseif source=="tavern" then "주점 카드 상인" elseif source=="practice" then "연습전 상자" elseif onAccessory then "선장 액세서리" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
 			head.Position, head.Size = UDim2.fromScale(0.04, 0.015), UDim2.fromScale(0.51, 0.115)
 			head.TextScaled, head.ZIndex = true, 72
 			local balance = view and view.player and view.player.coins or 0
@@ -4853,9 +4854,9 @@ do
 				boxBody.ZIndex = panel.ZIndex + 1
 				boxBody.Parent = panel
 			end
-			for index, spec in if cardOnly then {} else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" } } do
+			for index, spec in if cardOnly then {} else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" }, { "accessory", "액세서리" } } do
 				local here = spec[1]
-				local active = if onGear or onWardrobe then source == here else here == "tavern"
+				local active = if onGear or onWardrobe or onAccessory then source == here else here == "tavern"
 				local tab = mkButton(rewardRail, spec[2], if active then COLORS.gold else COLORS.paper,
 					UDim2.new(1, -3, 0, H.mobileUI.TouchMin), function()
 						if busy then return end
@@ -4902,6 +4903,31 @@ do
 						if card.Parent then TS:Create(card, TweenInfo.new(0.23, Enum.EasingStyle.Quad), { Position = final, Rotation = 0 }):Play() end
 					end)
 				end
+			end
+			if onAccessory then
+				local bundled = view and view.wardrobeAccessory
+				if not bundled then
+					choiceLine(note or "이 선장의 등록 장신구를 확인하지 못했어요.", 0.26)
+					boxFooter("표시 설정 불가", function() end, false)
+					return
+				end
+				choiceLine(note or bundled.name, 0.20)
+				if AssetIds[bundled.assetKey] then
+					local preview = modelIcon(boxBody, "WardrobeAccessory", bundled.model, nil, 168, "기본 장신구")
+					preview.Name = "BundledCaptainAccessoryPreview"
+					preview.Position, preview.Size = UDim2.fromScale(0.24, 0.32), UDim2.fromScale(0.52, 0.42)
+				end
+				choiceLine(if bundled.hidden then "표시 설정: 숨김 · 현재 국가 기본 복장 전용"
+					else "표시 설정: 켬 · 교체하거나 구매하는 물품이 아니에요.", 0.74)
+				boxFooter(if bundled.hidden then "장신구 표시" else "장신구 숨기기", function()
+					if busy then return end
+					busy = true
+					local result = request("SetBundledAccessoryVisible", { visible = bundled.hidden })
+					busy = false
+					if result and view and result.wardrobeAccessory then view.wardrobeAccessory = result.wardrobeAccessory end
+					if panel.Parent then draw(if result then result.message else "아직 변경을 확인하지 못했어요.") end
+				end, true)
+				return
 			end
 			if onWardrobe then
 				choiceLine(note or "의상 상자 · 미리 보고 고른 한 벌 · 외형 전용", 0.245)

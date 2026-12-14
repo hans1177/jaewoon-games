@@ -358,6 +358,10 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			continue
 		end
 		local key = "captain_" .. (nationId or "none") .. "_" .. slot.suffix
+		if slot.suffix == "accessory" and character:GetAttribute("MareHiddenBundledAccessory") == key then
+			if old and old:GetAttribute("CaptainSlotKey") == key then old:Destroy() end
+			continue
+		end
 		local template, handle, registered
 		if CAPTAIN_WEARABLE_NATIONS[nationId] then
 			template, handle, registered = findCaptainWearable(key)
@@ -496,6 +500,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		character:SetAttribute("CaptainPortraitLook", nil)
 		character:SetAttribute("CaptainWearableStatus", nil)
 		character:SetAttribute("MareWardrobeEquipped", nil)
+		character:SetAttribute("MareHiddenBundledAccessory", nil)
 		return
 	end
 	local human = character:FindFirstChildOfClass("Humanoid")
@@ -503,6 +508,8 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	if not human or human.RigType ~= Enum.HumanoidRigType.R15 or not chest or not waist or not head then return end
 	local nationId = state.nationId
 	if not CAPTAIN_WEARABLE_NATIONS[nationId] then return end
+	local bundled = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, nationId)
+	character:SetAttribute("MareHiddenBundledAccessory", if bundled and bundled.hidden then bundled.slotKey else nil)
 	-- v2 제작 순서는 여성 01~03, 남성 04~06. 저장 스키마를 변경하지 않는다.
 	local v2Nation, v2Index = portrait:match("^hv2:([%w_]+):(0[1-6])$")
 	local gender = state.captain.gender or character:GetAttribute("AppearanceGender")
@@ -1105,6 +1112,52 @@ local function onInvoke(player, action, payload)
 	end
 	state._firstSupplyReady = store ~= nil and session.canSave == true and not session.saveSuperseded and not state._firstSupplyInvalid
 		and S.Econ.firstSupplyLimit ~= nil and S.Econ.settleFirstSupply ~= nil
+	if action == "SetBundledAccessoryVisible" then
+		-- This sets visibility for the one existing accessory, not a new equip grant.
+		local bundled = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, state.nationId)
+		local function accessoryReply(success, message)
+			return { ok = success, message = message,
+				wardrobeAccessory = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, state.nationId) }
+		end
+		if not bundled or type(payload.visible) ~= "boolean" then return accessoryReply(false, "선택할 수 있는 기본 장신구가 없어요.") end
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if not humanoid or not character.Parent or humanoid.RigType ~= Enum.HumanoidRigType.R15 then
+			return accessoryReply(false, "선장이 나타난 뒤 다시 선택해 주세요.")
+		end
+		local function mounted()
+			local slot = character:FindFirstChild("CaptainAccessory")
+			local sourceId = D.AssetIds[bundled.assetKey]
+			local nativeId = D.AssetIds["People/" .. bundled.slotKey]
+			local liveId = slot and slot:GetAttribute("RegisteredAssetId")
+			return if slot and slot:GetAttribute("MareCaptainSlot") == true and slot:GetAttribute("CaptainSlotKey") == bundled.slotKey
+				and liveId and (liveId == sourceId or liveId == nativeId) then slot else nil
+		end
+		if payload.visible and not bundled.hidden and mounted() then return accessoryReply(true, "기본 장신구가 표시 중이에요.") end
+		if not payload.visible and bundled.hidden then return accessoryReply(true, "기본 장신구가 숨겨져 있어요.") end
+		local live = mounted()
+		if not payload.visible and not live then return accessoryReply(false, "등록 장신구의 장착을 확인한 뒤 다시 선택해 주세요.") end
+		state.wardrobe = state.wardrobe or { owned = {} }
+		if payload.visible then
+			local previous = state.wardrobe.hiddenBundledNation
+			state.wardrobe.hiddenBundledNation = nil
+			local ok = pcall(applyCaptainAppearance, player, character, true)
+			if not ok or player.Character ~= character or not mounted() then
+				state.wardrobe.hiddenBundledNation = previous
+				if character.Parent then
+					character:SetAttribute("MareHiddenBundledAccessory", if previous == state.nationId then bundled.slotKey else nil)
+				end
+				return accessoryReply(false, "장신구가 아직 이 선장에게 장착되지 않았어요.")
+			end
+		else
+			state.wardrobe.hiddenBundledNation = state.nationId
+			character:SetAttribute("MareHiddenBundledAccessory", bundled.slotKey)
+			live:Destroy()
+		end
+		session.dirty = true
+		return accessoryReply(true, if payload.visible then "기본 장신구를 표시했어요." else "기본 장신구를 숨겼어요.")
+	end
+
 	if action == "EquipWardrobe" then
 		-- Own cosmetics only. Never call the normal action reward hook, the
 		-- market, gear, checkout or any entitlement grant from this route.
