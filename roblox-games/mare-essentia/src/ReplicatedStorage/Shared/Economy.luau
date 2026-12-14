@@ -625,7 +625,7 @@ local function buildWork(t, b, n, warehouseTimber)
 end
 
 -- 하루 건설: 예산 안에서 모자란 시설부터(주거→생산→서비스) 짓고, 남아도는 시설은 서서히 방치된다.
-function E.stepBuildings(t, budget, w)
+local function stepBuildingProjects(t, budget, w)
 	local tg = E.buildingTargets(t)
 	local spent, charterBuilt = 0, 0
 	local warehouseTimber = warehouseUsesTimber(t)
@@ -654,6 +654,11 @@ function E.stepBuildings(t, budget, w)
 	end
 	t.buildSpend = spent
 	return spent
+end
+
+-- The existing API builds normal city facilities without a world council context.
+function E.stepBuildings(t, budget)
+	return stepBuildingProjects(t, budget, nil)
 end
 
 local function basePrice(g)
@@ -1151,7 +1156,7 @@ function E.stepCivilization(w, t, gdp, grainProd, grainCons, reliefServed)
 	local tax = math.clamp(taxRate, 0.05, 0.2) * (gdp + t.sector.trade)
 	t.treasury += tax
 	-- 건설: 세수의 절반을 건축에 쓴다 (국고가 비면 못 짓는다)
-	local bspend = E.stepBuildings(t, math.min(t.treasury, tax * 0.5), w)
+	local bspend = stepBuildingProjects(t, math.min(t.treasury, tax * 0.5), w)
 	t.treasury -= bspend
 	t.housingRatio = E.housingCap(t) / math.max(t.pop, 1)
 	t.unemp = math.clamp(1 - E.jobsCap(t) / math.max(t.pop * 0.6, 1), 0, 0.6)
