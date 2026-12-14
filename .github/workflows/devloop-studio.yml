@@ -2605,7 +2605,7 @@ jobs:
               $eligible = @($backgroundSources | Where-Object {
                 $known = $registry.assets.PSObject.Properties[$_.key]
                 -not ($known -and $known.Value.assetId)
-              } | Sort-Object key, sha256 | ForEach-Object { @{ key = $_.key; sha256 = $_.sha256 } })
+              } | Sort-Object key, sha256 | ForEach-Object { [ordered]@{ key = $_.key; sha256 = $_.sha256 } })
               if ($eligible.Count -gt 0) {
                 $entries = ConvertTo-Json -InputObject @($eligible) -Compress -Depth 4
                 $marker = Join-Path $stateDir 'mare-background-registration-dispatch.json'
