@@ -10099,7 +10099,7 @@ function FieldScene.start(opts)
 	-- 장착한 스킬만 쓴다(주인공 스킬은 최대 3개). 공격·회피는 기본 행동이라 늘 쓸 수 있다.
 	local equipped = { heavy = true, sweep = true }
 	local function useMove(moveId: string, ultimateCast: boolean?)
-		if finished then
+		if finished or folder:GetAttribute("MapObjectiveEntryPresenting") then
 			return
 		end
 		if ultimateCast and (moveId ~= "heavy" and (moveId ~= "sweep" or (pl.masteryRank or 1) < 4)) then return end
@@ -11678,7 +11678,7 @@ function FieldScene.start(opts)
 	end)
 
 	local function useGuard()
-		if finished then
+		if finished or folder:GetAttribute("MapObjectiveEntryPresenting") then
 			return
 		end
 		local now = os.clock()
@@ -11704,6 +11704,7 @@ function FieldScene.start(opts)
 	end
 	local lastAttackTap = -100
 	local function useAttack()
+		if folder:GetAttribute("MapObjectiveEntryPresenting") then return end
 		-- [버튼/넓은 터치면] 동시에 인식된 같은 탭은 한 번만 처리한다.
 		local now = os.clock()
 		if now - lastAttackTap < 0.08 then return end
@@ -12407,6 +12408,35 @@ function FieldScene.start(opts)
 			if dev == "guard" then useGuard() else useMove(map[dev] or dev) end
 		end
 	end))
+	-- One short local reveal of the actual current anchor after field construction.
+	-- Cold starts and returns create a fresh scene; no callback in respawn or midway through combat.
+	if opts.revealObjective and not finished then
+		local mod=script.Parent:FindFirstChild("MapObjectiveReveal")
+		if mod then
+			local ok=pcall(function()
+				local reveal=require(mod).using({workspace=workspace,Vector3=Vector3,CFrame=CFrame,Enum=Enum,Instance=Instance,
+					Color3=Color3,RaycastParams=RaycastParams,RunService=RunService,UserInputService=UserInputService,GuiService=game:GetService("GuiService")})
+				local anchor,description=reveal.selectLand(folder,found,nodeCount,bossRoom,dockInquiry)
+				reveal.play({scene=folder,target=anchor,camera=workspace.CurrentCamera,player=player,
+					title=description or (if questHint.Text~="" then questHint.Text else "현재 지상 목표 확인"),
+					message=say,cue=function() Sfx.play("sfx_book_turn",0.25,1) end,
+					cancelled=function() return finished or not folder.Parent end,
+					restoreCamera=function() applyFieldCamera(cameraIndex) end,
+					suspendControls=function()
+						local current=player.Character
+						local root=current and current:FindFirstChild("HumanoidRootPart")
+						if not root or not root:IsA("BasePart") then return nil end
+						local anchored=root.Anchored
+						root.Anchored=true
+						return function()
+							if root.Parent and not finished then root.Anchored=anchored end
+						end
+					end})
+			end)
+			if not ok and folder.Parent and not finished then say(questHint.Text,3.5) end
+		end
+		if finished or not folder.Parent then return { finish = finish, cancelled = true } end
+	end
 	workspace:SetAttribute("FieldCombatReady", true)
 	if found >= nodeCount then showCompletion() end -- 마지막 구역 기록이 있는 경우 귀환 정산을 이어간다
 
@@ -14025,7 +14055,7 @@ function FieldScene.start(opts)
 	end))
 
 	refresh()
-	say("공격 F · 회피 R · 방어 G · 동료 자동 지원 · 필살기")
+	if not folder:GetAttribute("MapObjectiveEntryShown") then say("공격 F · 회피 R · 방어 G · 동료 자동 지원 · 필살기") end
 	-- [필드 입장] 큰 탐험 맵의 생성 중 서버/항구 시점이 캐릭터를 되돌렸다면 기존 출발 좌표로 한 번 복구한다.
 	local readyCharacter = player.Character
 	local readyRoot = readyCharacter and readyCharacter:FindFirstChild("HumanoidRootPart")

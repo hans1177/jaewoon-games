@@ -14034,6 +14034,7 @@ function H.startField(s, acquisition, storyReturn, court)
 		fieldStory = s.fieldStory, -- 현재 현장 의뢰와 다음 이야기의 정본 연결
 		fieldCheckpoint = s.fieldCheckpoint,
 		fieldLinks = fieldLinks, -- 기존 완료창에서만 실제 다른 탐험지로 이어진다.
+		revealObjective = returnToStory~=nil or court~=nil, -- 실제 퀘스트·왕궁 현장 입장의 목표만 비춘다.
 		fieldEncounter = beginResult.fieldEncounter, -- 서버가 검증한 탐험지 편성
 		onBossRoom = function(roomId, cardId)
 			local response=call("FieldCheckpoint",{siteId=s.id,stage=1,observedCardId=cardId,runId=fieldRunId,bossRoom=roomId})
