@@ -63,17 +63,37 @@ class Dropbox:
             with urllib.request.urlopen(req, timeout=60) as r:
                 raw = r.read(limit + 1)
         except urllib.error.HTTPError as e:
-            # 인증 응답의 고정 분류만 기록한다. 토큰·원문은 로그에 남기지 않는다.
-            if e.code in (401, 403):
+            # Dropbox의 고정 오류 분류만 기록한다. 응답 원문·토큰·세션 ID는 노출하지 않는다.
+            if e.code in (401, 403, 409):
                 try:
-                    error = json.loads(e.read(65536)).get("error", {})
-                    tag = error.get(".tag") if isinstance(error, dict) else None
-                except (ValueError, AttributeError, OSError):
-                    tag = None
-                if tag == "missing_scope" and error.get("required_scope") == "files.content.write":
-                    raise RuntimeError("DROPBOX_WRITE_SCOPE_REQUIRED") from None
-                if tag in ("expired_access_token", "invalid_access_token"):
-                    raise RuntimeError("DROPBOX_ACCESS_TOKEN_REAUTH_REQUIRED") from None
+                    payload = json.loads(e.read(65536))
+                    error = payload.get("error") if isinstance(payload, dict) else None
+                except (ValueError, OSError):
+                    error = None
+                if isinstance(error, dict):
+                    tag = error.get(".tag")
+                    if e.code == 409 and tag == "path":
+                        path_error = error.get("reason", error.get("path"))
+                        if isinstance(path_error, dict):
+                            path_error = path_error.get("reason", path_error)
+                        if isinstance(path_error, dict):
+                            reason = path_error.get(".tag")
+                            if reason == "conflict":
+                                detail = path_error.get("conflict")
+                                conflict = detail.get(".tag") if isinstance(detail, dict) else detail
+                                if conflict in ("file", "folder", "file_ancestor"):
+                                    raise RuntimeError("DROPBOX_HTTP_409_PATH_CONFLICT_" + conflict.upper()) from None
+                            if reason in ("malformed_path", "not_found", "not_folder", "no_write_permission",
+                                          "insufficient_space", "disallowed_name", "access_restricted",
+                                          "operation_suppressed", "too_many_write_operations",
+                                          "team_folder_insufficient_space", "member_folder_insufficient_space",
+                                          "upload_traffic_limit_reached", "locked"):
+                                raise RuntimeError("DROPBOX_HTTP_409_PATH_" + reason.upper()) from None
+                    if e.code in (401, 403):
+                        if tag == "missing_scope" and error.get("required_scope") == "files.content.write":
+                            raise RuntimeError("DROPBOX_WRITE_SCOPE_REQUIRED") from None
+                        if tag in ("expired_access_token", "invalid_access_token"):
+                            raise RuntimeError("DROPBOX_ACCESS_TOKEN_REAUTH_REQUIRED") from None
             raise RuntimeError("DROPBOX_HTTP_" + str(e.code)) from None
         except urllib.error.URLError:
             raise RuntimeError("DROPBOX_NETWORK_ERROR") from None
@@ -89,7 +109,7 @@ class Dropbox:
         try:
             res = self.rpc("files/list_folder", {"path": ROOT_FOLDER, "recursive": True, "limit": 2000})
         except RuntimeError as e:
-            if "HTTP_409" in str(e):  # 폴더 없음
+            if str(e) == "DROPBOX_HTTP_409_PATH_NOT_FOUND":
                 log("DROPBOX_INBOX_FOLDER_MISSING", ROOT_FOLDER)
                 return []
             raise
@@ -656,6 +676,7 @@ def export_produced_models(src, entries, registry):
         row = registry.get(key, {})
         if row.get("assetId") and row.get("usePermissionGranted") is True:
             continue
+        stage = "prepare"
         try:
             model = os.path.join(REPO, name)
             proof = model + ".license.json"
@@ -695,9 +716,26 @@ def export_produced_models(src, entries, registry):
             if uploaded + len(missing) > 30: continue
             # 증빙 먼저, 모델 나중. 중간 실패 시 다음 정기 회차에서 부족한 파일만 전송한다.
             for p,b in missing:
-                receipt = src.upload(p,b)
+                stage = "proof" if p.endswith(".license.json") else "model"
+                try:
+                    receipt = src.upload(p,b)
+                except RuntimeError as err:
+                    if str(err) != "DROPBOX_HTTP_409_PATH_CONFLICT_FILE":
+                        raise
+                    # 목록 이후 동시 입고가 있으면 같은 이름이 아니라 같은 바이트만 인정한다.
+                    try:
+                        receipt = src.rpc("files/get_metadata", {"path": p})
+                    except RuntimeError as lookup_err:
+                        if str(lookup_err) == "DROPBOX_HTTP_409_PATH_NOT_FOUND":
+                            raise err from None
+                        raise
+                    if (not isinstance(receipt, dict) or receipt.get(".tag") != "file"
+                            or receipt.get("path_lower") != p.lower() or not same(receipt, b)):
+                        raise RuntimeError("DROPBOX_EXPORT_REMOTE_BYTES_CONFLICT") from None
+                    log("DROPBOX_EXPORT_IDENTICAL_REUSED", key, stage)
+                else:
+                    uploaded += 1
                 remote[p.lower()] = receipt
-                uploaded += 1
             if missing: log("DROPBOX_EXPORT_PAIR_CONFIRMED", key)
             # 본판 정식 대기열에 이미 있는 동일 원본은 다시 반입하지 않는다.
             if "/inbox/" in name:
@@ -705,7 +743,7 @@ def export_produced_models(src, entries, registry):
                 if review_reason or not approved or approved.get("sourceVisualContentReview", {}).get("derivedPortModel") is not True:
                     mirrored.add(path.lower())
         except (OSError, ValueError, TypeError, AttributeError, KeyError, RuntimeError) as err:
-            log("DROPBOX_EXPORT_PENDING", key, str(err) if isinstance(err, RuntimeError) else type(err).__name__)
+            log("DROPBOX_EXPORT_PENDING", key, str(err) if isinstance(err, RuntimeError) else type(err).__name__, stage)
             if str(err) in ("DROPBOX_HTTP_401", "DROPBOX_HTTP_403", "DROPBOX_HTTP_429",
                             "DROPBOX_WRITE_SCOPE_REQUIRED", "DROPBOX_ACCESS_TOKEN_REAUTH_REQUIRED"):
                 break
