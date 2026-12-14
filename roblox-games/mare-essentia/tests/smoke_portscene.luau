@@ -5,10 +5,13 @@ local State = require("./mockstate")
 local PortScene = require("./PortScene")
 local Cultures = require("./PortCultures")
 local FacilityFacade = require("./PortFacilityFacade")
--- Istanbul stage-3 trade occupies the -46 lot. Its registered -Z portico must face the +Z prompt.
-assert(FacilityFacade.originalNeedsHalfTurn("istanbul", "istanbul_trade_2", -46))
-assert(not FacilityFacade.originalNeedsHalfTurn("istanbul", "istanbul_trade_2", 46))
-for _, unchanged in { "istanbul_trade_1", "istanbul_trade_3", "istanbul_harbor_2", "istanbul_tavern_2" } do
+-- Each registered Istanbul trade stage has its front portico at -Z in source.
+-- Its fixed -46 lot therefore faces the +Z prompt, including after a visual upgrade.
+for _, trade in { "istanbul_trade_1", "istanbul_trade_2", "istanbul_trade_3" } do
+	assert(FacilityFacade.originalNeedsHalfTurn("istanbul", trade, -46))
+	assert(not FacilityFacade.originalNeedsHalfTurn("istanbul", trade, 46))
+end
+for _, unchanged in { "istanbul_harbor_2", "istanbul_tavern_2" } do
 	assert(not FacilityFacade.originalNeedsHalfTurn("istanbul", unchanged, -46))
 end
 assert(not FacilityFacade.originalNeedsHalfTurn("lisbon", "istanbul_trade_2", -46))
