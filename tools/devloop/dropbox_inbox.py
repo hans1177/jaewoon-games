@@ -617,8 +617,53 @@ def dropbox_hash(data):
                                   for i in range(0, len(data), block))).hexdigest()
 
 
+class MyboxMainHandoff:
+    """Reuse exactly matched main bytes with the existing inbox format, without cloud storage."""
+    def __init__(self):
+        self.files = {}
+        self.total = 0
+
+    def list(self):
+        return [item[0] for item in self.files.values()]
+
+    def upload(self, path, data):
+        if self.total + len(data) > 256 * 1024 * 1024:
+            raise RuntimeError("MYBOX_HANDOFF_BUDGET")
+        entry = {".tag": "file", "path_display": path, "path_lower": path.lower(),
+                 "size": len(data), "content_hash": dropbox_hash(data)}
+        self.files[path.lower()] = (entry, data)
+        self.total += len(data)
+        return entry
+
+    def download(self, path, limit):
+        data = self.files[path.lower()][1]
+        if len(data) > limit:
+            raise RuntimeError("MYBOX_HANDOFF_LIMIT")
+        return data
+
+    def move(self, src, dst):
+        return False
+
+
 def export_produced_models(src, entries, registry):
     root = "roblox-games/mare-essentia/assets/"
+    # 입고 알림은 기존 본판 원본을 선택할 뿐 출처나 승인 근거가 아니다.
+    requested = os.environ.get("MARE_MYBOX_BACKGROUND_MODELS")
+    selected = None
+    if requested:
+        try:
+            rows = json.loads(requested)
+            if not isinstance(rows, list) or not 1 <= len(rows) <= 300:
+                raise ValueError("size")
+            selected = {(row["key"], row["sha256"]) for row in rows
+                        if re.fullmatch(r"(?:Naval/sea_[a-z0-9_]+_(?:near|mid|far)|Terrain/field_[a-z0-9_]+)", row["key"])
+                        and re.fullmatch(r"[a-f0-9]{64}", row["sha256"])}
+            if len(selected) != len(rows):
+                raise ValueError("entries")
+        except (KeyError, TypeError, ValueError):
+            log("MYBOX_REGISTRATION_QUEUE_INVALID")
+            return set()
+        log("MYBOX_REGISTRATION_QUEUE_REQUESTED", len(selected))
     if subprocess.check_output(["git", "-C", REPO, "rev-parse", "HEAD"]).strip() != subprocess.check_output(
             ["git", "-C", REPO, "rev-parse", "origin/main"]).strip():
         raise RuntimeError("DROPBOX_EXPORT_MAIN_REQUIRED")
@@ -667,6 +712,7 @@ def export_produced_models(src, entries, registry):
     remote = {e["path_display"].lower(): e for e in entries}
     mirrored = set()
     uploaded = 0
+    selected_keys = {key for key, _ in selected} if selected is not None else set()
     for (kind, fn), names in sorted(pairs.items()):
         key = kind + "/" + fn[:-4]
         if len({(tracked[n], tracked[n + ".license.json"]) for n in names}) != 1:
@@ -674,9 +720,12 @@ def export_produced_models(src, entries, registry):
             continue
         name = names[0]
         row = registry.get(key, {})
+        if selected is not None and (row.get("assetId") or key not in selected_keys):
+            continue
         if row.get("assetId") and row.get("usePermissionGranted") is True:
             continue
         stage = "prepare"
+        stage = "source"
         try:
             model = os.path.join(REPO, name)
             proof = model + ".license.json"
@@ -687,6 +736,8 @@ def export_produced_models(src, entries, registry):
             if (len(data) > MAX_MODEL or len(raw) > MAX_PROOF or blob_sha(data) != tracked[name]
                     or blob_sha(raw) != tracked[name + ".license.json"]):
                 log("DROPBOX_EXPORT_SOURCE_CHANGED", key)
+                continue
+            if selected is not None and (key, hashlib.sha256(data).hexdigest()) not in selected:
                 continue
             metadata = json.loads(raw)
             if metadata.get("refinementVersion") or metadata.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED"):
@@ -713,7 +764,7 @@ def export_produced_models(src, entries, registry):
                        for p,b in payloads) for archive in ("_done", "_rejected")):
                 continue
             missing = [(p,b) for p,b in payloads if p.lower() not in remote]
-            if uploaded + len(missing) > 30: continue
+            if uploaded + len(missing) > (120 if selected is not None else 30): continue
             # 증빙 먼저, 모델 나중. 중간 실패 시 다음 정기 회차에서 부족한 파일만 전송한다.
             for p,b in missing:
                 stage = "proof" if p.endswith(".license.json") else "model"
@@ -747,7 +798,7 @@ def export_produced_models(src, entries, registry):
             if str(err) in ("DROPBOX_HTTP_401", "DROPBOX_HTTP_403", "DROPBOX_HTTP_429",
                             "DROPBOX_WRITE_SCOPE_REQUIRED", "DROPBOX_ACCESS_TOKEN_REAUTH_REQUIRED"):
                 break
-    log("DROPBOX_EXPORT_FILES", uploaded)
+    log("MYBOX_HANDOFF_FILES" if selected is not None else "DROPBOX_EXPORT_FILES", uploaded)
     return mirrored
 
 
@@ -821,7 +872,8 @@ def ordered_preflight(inputs, workers):
 def main():
     dry = "--dry-run" in sys.argv
     local = next((sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == "--local"), None)
-    src = Local(local) if local else Dropbox()
+    mybox = bool(os.environ.get("MARE_MYBOX_BACKGROUND_MODELS")) and not local
+    src = Local(local) if local else MyboxMainHandoff() if mybox else Dropbox()
     state = json.load(open(STATE, encoding="utf-8")) if os.path.exists(STATE) else {"_안내": "드롭박스 자동 인입 기록. 같은 content_hash 는 다시 받지 않는다.", "files": {}}
     known = repo_hashes()
     approved_doc = json.load(open(APPROVED, encoding="utf-8"))
@@ -891,6 +943,8 @@ def main():
     for context, (result, why, digest, data_blob) in ordered_preflight(inputs(), workers):
         e, path, kind, fn, stem, model, zoo_key, proof_entries, proof_hash, prev = context
         rec = {"content_hash": e.get("content_hash"), "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "kind": kind}
+        if mybox:
+            rec["intakeTransport"] = "MYBOX_VERIFIED_MAIN_SOURCE"
         raw_proof, proof_path, existing_inbox = None, None, False
         if model:
             rec["proof_hash"] = proof_hash
