@@ -124,7 +124,7 @@ local function findCaptainWearable(key)
 	local source = registered and people and people:FindFirstChild(key)
 	local wearable = source and (if source:IsA("Accessory") then source else source:FindFirstChildWhichIsA("Accessory", true))
 	local handle = wearable and wearable:FindFirstChild("Handle")
-	if not handle or not handle:IsA("MeshPart") then return nil end
+	if not handle or not handle:IsA("MeshPart") or handle.MeshId == "" or handle.Transparency >= 0.95 then return nil end
 	return wearable, handle, registered
 end
 
@@ -151,7 +151,7 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec)
 	end
 	local hasMesh = false
 	for _, part in parts do
-		if part:IsA("MeshPart") then hasMesh = true; break end
+		if part:IsA("MeshPart") and part.MeshId ~= "" and part.Transparency < 0.95 then hasMesh = true; break end
 	end
 	if not hasMesh then copy:Destroy(); return nil end
 	-- New item-box sources have exact named mesh pieces, not arbitrary CFrames from the client.
@@ -336,9 +336,18 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 				end
 				if valid then break end
 			end
-			if slot.shoe and handle:FindFirstChildWhichIsA("WrapLayer") then
-				local shoeType = if slot.suffix == "shoe_left" then Enum.AccessoryType.LeftShoe else Enum.AccessoryType.RightShoe
-				valid = template.AccessoryType == shoeType
+			if slot.shoe then
+				local left = slot.suffix == "shoe_left"
+				local shoeType = if left then Enum.AccessoryType.LeftShoe else Enum.AccessoryType.RightShoe
+				local foot = character:FindFirstChild(if left then "LeftFoot" else "RightFoot")
+				local footPoint = if left then "LeftFootAttachment" else "RightFootAttachment"
+				local target = foot and foot:FindFirstChild(footPoint)
+				local layer = handle:FindFirstChildOfClass("WrapLayer")
+				valid = valid and template.AccessoryType == shoeType and target ~= nil and target:IsA("Attachment")
+				if layer then
+					valid = valid and layer.Enabled and layer.CageMeshId ~= "" and layer.ReferenceMeshId ~= ""
+						and foot:FindFirstChildOfClass("WrapTarget") ~= nil
+				end
 			end
 		end
 		local visualKey = "captain_source_" .. key
