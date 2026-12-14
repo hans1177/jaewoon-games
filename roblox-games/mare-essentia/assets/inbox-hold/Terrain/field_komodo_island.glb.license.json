@@ -1,0 +1,235 @@
+{
+  "author": "Mare Essentia project / Dot original 3D modeling",
+  "source": "owner-directed-original-field-scenery",
+  "license": "PROJECT_ORIGINAL_ART",
+  "derived": false,
+  "projectOriginal": true,
+  "originalFiles": [],
+  "targetAssetKey": "Terrain/field_komodo_island",
+  "sourceBrief": "docs/battle_backdrops/field/makassar.md",
+  "sourceRevision": "af307faa07075d8e1faebbc1660bb20e65c0fd20",
+  "targetExistingSite": {
+    "id": "komodo_island",
+    "port": "makassar",
+    "minimumLevel": 4,
+    "knowledgePool": [
+      "zoo_komodo",
+      "geo_spice_islands"
+    ]
+  },
+  "referenceUrls": [
+    "https://whc.unesco.org/en/list/609/",
+    "https://whc.unesco.org/document/153875"
+  ],
+  "modeling": "Original dry grassland hills, two unevenly sculpted flanks, continuous white beach and source seabed, shaded blue shore shelf, localized tide pools inside rock geometry with separately staggered dry rock accesses, a distinct clear inland ascent between two hill shoulders, palms/thorn scrub, dark boulders, and sparse natural driftwood. No image/geometry copied, no surveyed or historical reconstruction of any named beach or port. No people, inhabitants, boats or represented wildlife in this land scene.",
+  "tool": "Blender 4.3.2; natively reimported and rendered authored GLB",
+  "sourceSha256": "d7f66902d883fe1c4bc2be59a16ca8491af214434564fae6990d26c1d4e33580",
+  "sha256": "d7f66902d883fe1c4bc2be59a16ca8491af214434564fae6990d26c1d4e33580",
+  "sourceGitBlobSha1": "9a1832f3633552a8fc2ccb065dea1aa430c0dd48",
+  "bytes": 674036,
+  "triangles": 3058,
+  "instancedTriangles": 3058,
+  "meshRoles": {
+    "Continuous Komodo ridge and bay": 1170,
+    "Sheltered shore water": 256,
+    "Small foam at the shore": 40,
+    "Rough layered shoreline slabs": 631,
+    "Two real rock pools": 21,
+    "Sparse dry woodland and fan palms": 624,
+    "Dry tuft groundcover": 280,
+    "Driftwood on the dry strand": 36
+  },
+  "dimensionsModelUnits": [
+    38.8,
+    32.1,
+    10.696
+  ],
+  "embeddedMaps": 25,
+  "sourceObservation": {
+    "scope": "Exact source geometry and actual two native Blender views only, not Studio, game collision, ocean simulation, registration or historic fidelity.",
+    "views": [
+      {
+        "view": "oblique ridge and whole sheltered bay",
+        "bytes": 58498,
+        "sha256": "19532dd989c9f8533d3f7bfd9d32144401095ef388cee3dc8629f2b5d51c734b"
+      },
+      {
+        "view": "lower protected shore and rock pools",
+        "bytes": 62808,
+        "sha256": "d7f1b0ed2b195a03b561d49007203545c9da37cbf48b460bb57b7978e2722a29"
+      },
+      {
+        "view": "source ground-level inland start",
+        "bytes": 40326,
+        "sha256": "b16dd4a0f8ccc326b5ce46436690a7b733543fa6dd1eb4315c35607dbcac6007"
+      }
+    ],
+    "sourceCameraEyeHeightAtInlandStart": 1.62,
+    "distinctLayout": {
+      "leftPoolDryRockApproach": {
+        "points": [
+          [
+            -8,
+            -2.024,
+            0.2874
+          ],
+          [
+            -8.7,
+            -2.1352,
+            0.3206
+          ],
+          [
+            -9.39,
+            -2.1391,
+            0.3377
+          ],
+          [
+            -10.14,
+            -2.2818,
+            0.3664
+          ]
+        ],
+        "rise": 0.0791,
+        "maxStep": 0.0332
+      },
+      "rightPoolDryRockApproach": {
+        "points": [
+          [
+            8.5,
+            -2.9565,
+            0.3046
+          ],
+          [
+            9.13,
+            -2.9328,
+            0.2926
+          ],
+          [
+            9.76,
+            -2.8318,
+            0.284
+          ],
+          [
+            10.4,
+            -3.0746,
+            0.2779
+          ]
+        ],
+        "rise": -0.0267,
+        "maxStep": 0.012
+      },
+      "centralInlandRise": {
+        "points": [
+          [
+            0.5,
+            -1.2478,
+            0.1979
+          ],
+          [
+            0.61,
+            -0.5,
+            0.3589
+          ],
+          [
+            0.71,
+            1,
+            0.6596
+          ],
+          [
+            0.84,
+            2.69,
+            0.9833
+          ],
+          [
+            1.45,
+            4.5,
+            0.821
+          ],
+          [
+            1.78,
+            6.22,
+            0.8884
+          ],
+          [
+            2.32,
+            8.1,
+            1.3113
+          ],
+          [
+            3.02,
+            9.95,
+            1.621
+          ],
+          [
+            3.16,
+            11.2,
+            1.6139
+          ]
+        ],
+        "rise": 1.416,
+        "maxStep": 0.4228
+      }
+    },
+    "pairedTerrainEdges": 1669,
+    "shoreAboveAndBelowWaterSamples": 25,
+    "waterEdgeSeabedContactSamples": 33,
+    "seatedTidePoolRims": [
+      {
+        "x": -10.1,
+        "y": -3.604836367079378,
+        "outerEmbeddedRimSamples": 13,
+        "waterLine": 0.4456,
+        "measuredShoreBelowBy": 0.117
+      },
+      {
+        "x": 10.3,
+        "y": -4.371910214769075,
+        "outerEmbeddedRimSamples": 12,
+        "waterLine": 0.4249,
+        "measuredShoreBelowBy": 0.117
+      }
+    ],
+    "seatedVegetation": [
+      [
+        -12,
+        2.6,
+        2.978
+      ],
+      [
+        -8.6,
+        5.6,
+        5.043
+      ],
+      [
+        12,
+        2.9,
+        2.265
+      ],
+      [
+        14.4,
+        8.9,
+        4.937
+      ],
+      [
+        -4.8,
+        7.4,
+        4.564
+      ],
+      [
+        8.4,
+        11.7,
+        3.973
+      ]
+    ],
+    "conditionsStillUnverified": [
+      "Game-native border and ocean blending",
+      "Actual Roblox appearance, collisions and mobile FPS",
+      "Exact historical/biological replication or village structures"
+    ]
+  },
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "myboxIntakeVerified": false,
+  "date": "2026-12-14"
+}
