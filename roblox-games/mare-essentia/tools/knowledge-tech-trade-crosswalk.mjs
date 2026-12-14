@@ -21,6 +21,8 @@ const modulePaths = {
   Ports: join(shared, "Ports.luau"),
   ProductionChains: join(shared, "ProductionChains.luau"),
   Economy: join(shared, "Economy.luau"),
+  MineHydrology: join(shared, "MineHydrology.luau"),
+  Voyage: join(shared, "Voyage.luau"),
   StartingInfrastructure: join(shared, "StartingInfrastructure.luau"),
   WorldExpo: join(shared, "WorldExpo.luau"),
   AlternateHistory: join(shared, "AlternateHistory.luau"),
@@ -122,9 +124,21 @@ export function generate(mode = "full") {
         verified.localizedCity.some(t => rows.some(r => r.id === t.id))) {
       throw new Error("Design catalogue baseline or local technology scope does not match current game code");
     }
+    // The design JSON remains descriptive and never drives simulation. Overlay exact runtime IDs in the export.
+    const liveCityIds = new Set([
+      ...verified.baselineCityIds, ...verified.localizedCity.map(t => t.id), ...verified.industrialCity.map(t => t.id),
+    ]);
+    const cataloguedRuntimeIds = rows.filter(row => liveCityIds.has(row.id)).map(row => row.id).sort();
     return {
       ...data,
-      runtimeCoverage: { ...verified, catalogued: rows.length, catalogueOnly: 207, studioObserved: null, deploymentVerified: null },
+      runtimeCoverage: {
+        ...verified,
+        catalogued: rows.length,
+        cataloguedRuntimeIds,
+        catalogueOnly: rows.length - cataloguedRuntimeIds.length,
+        studioObserved: null,
+        deploymentVerified: null,
+      },
       sourceSha256: hash,
     };
   } finally {

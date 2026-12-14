@@ -20,6 +20,8 @@ local gui = Instance.new("ScreenGui")
 gui.Name = "MareEssentiaGui"
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.ResetOnSpawn = false
+-- Facility panels fill the interactive viewport, not the notch/topbar area.
+gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 gui.Parent = player:WaitForChild("PlayerGui")
 -- [시작 진단] 로딩 지연 위치를 실제 스튜디오에서 확인한다. 저장·게임 상태에는 영향이 없다.
 gui:SetAttribute("StartupStage", "cover-created")
@@ -3359,9 +3361,9 @@ do
 			strip.Size = UDim2.new(1, -8, 0, 48)
 			strip.BackgroundTransparency = 1
 			strip.Parent = body
-			local objectives = mkButton(strip, "진행 의뢰", COLORS.green, UDim2.new(0.5, -4, 1, 0), function()
-				close()
-				openTab("quest", nil, nil, "active")
+			local objectives = mkButton(strip, "열린 이야기", COLORS.green, UDim2.new(0.5, -4, 1, 0), function()
+				if H.openStoryJournal and H.openStoryJournal() then close()
+				else close(); openTab("quest", nil, nil, "active") end
 			end, true)
 			objectives.Position = UDim2.fromScale(0, 0)
 			local story = mkButton(strip, "내 이야기", COLORS.brown, UDim2.new(0.5, -4, 1, 0), function()
@@ -3674,7 +3676,8 @@ do
 	end
 	jBtn.Activated:Connect(function()
 		Sfx.play("sfx_click")
-		H.openJournal()
+		-- The HUD and the guide enter the same playable story journal. Keep the summary for onboarding.
+		if not H.openStoryJournal or not H.openStoryJournal() then H.openJournal() end
 	end)
 
 	-- [이야기책] 끝낸 의뢰의 사연·내 선택·결말을 장별로 묶어 한 편의 소설처럼 보여 준다.
@@ -4201,7 +4204,11 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 	local layer = overlayGui("CardAcquisitionWindow", 63)
 	layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	local function close()
-		if layer.Parent then layer:Destroy() end
+		if layer.Parent then
+			layer:Destroy()
+			-- 열린 저널 때문에 감춰졌을 수 있는 기존 길잡이를 현재 화면에서 다시 판정한다.
+			if H.refreshNextStep then task.defer(H.refreshNextStep) end
+		end
 	end
 	local function closeDeck()
 		if pg:FindFirstChild("DeckWindow") and H.openDeck then H.openDeck() end
@@ -4245,6 +4252,10 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 	H.companionStoryCue=nil
 	win.mount(layer, {
 		initialJournalFocus=journalFocus,
+		onJournalSummary=function()
+			close()
+			H.openJournal()
+		end,
 		journalActivity=function(id)
 			return H.journalActivityFor(id)
 		end,
@@ -5122,6 +5133,7 @@ do
 				card = cardCfg or { prebuilt = nil, title = title },
 				deck = view and view.deck,
 				onCards = function(acts)
+					if action == "CardPractice" and not payload.matchId then return "unverified" end
 					payload.actions = acts
 					local before = table.clone(bookOf().owned)
 					local routineSource = if action == "CardPractice" then "practice" elseif action == "CardDuelEnd" then "duel" else nil
@@ -5129,8 +5141,13 @@ do
 					local oldOffer = routineSource and ledger[routineSource]
 					local r = H.call(action, payload)
 					if not r then return if action == "CardPractice" then "unverified" else "b" end
-					if not r.ok then return "b" end
 					local current = bookOf()
+					if not r.ok then
+						if action ~= "CardPractice" then return "b" end
+						local result = current.practiceResult
+						if not result or result.id ~= payload.matchId then return "unverified" end
+						return if result.winner == "draw" then "draw" elseif result.winner == "foe" then "b" else "unverified"
+					end
 					local newLedger = current.routine or {}
 					local newOffer = routineSource and newLedger[routineSource]
 					if routineSource == "practice" and (newLedger.practiceChests or 0) > (ledger.practiceChests or 0) then
@@ -5166,8 +5183,24 @@ do
 		local startingDuel = false
 		local function startPractice()
 			if open ~= layer or inField or startingDuel then return end
+			startingDuel = true
+			local r = H.call("CardPracticeStart")
+			startingDuel = false
+			if open ~= layer or inField then return end
 			local bk = bookOf()
-			playCardOnly("연습전", "CardPractice", {}, { kind = "boarding", seed = 51, my = {}, foe = {}, book = { ids = bk.practiceIds, tier = {}, bonus = {}, practice = true } })
+			local round = r and r.ok and bk.practiceMatch
+			if round and round.id and round.seed and round.book then
+				local spec, seed = round.book, round.seed
+				playCardOnly("연습전", "CardPractice", { matchId = round.id }, {
+					kind = "boarding", seed = seed, book = spec,
+					prebuilt = function() return BC.build("boarding", seed, { faction = spec.faction, book = spec }, {}) end,
+				})
+			else
+				-- Local practice remains playable when the server cannot issue a contest.
+				-- Its result is never sent to the daily-chest authority.
+				playCardOnly("연습전", "CardPractice", {}, { kind = "boarding", seed = 51,
+					my = {}, foe = {}, book = { ids = bk.practiceIds, tier = {}, bonus = {}, practice = true } })
+			end
 		end
 		local function startDuel(questId: string?)
 			-- [이야기 카드 대결] questId 를 주면 서버가 정한 지도자 덱(duelFoe)과 겨룬다.
@@ -14332,7 +14365,7 @@ function RENDERERS.explore()
 		end)
 		add(function()
 			local site = selected
-			local reason = if site.left == 0 then "모두 조사했어요" elseif not site.unlocked then site.locked or "연구 조건 필요" elseif site.fieldCheckpoint then "이어하기 가능" else "탐험 가능"
+			local reason = if site.left == 0 then "모두 조사했어요" elseif not site.unlocked then site.locked or "연구 조건 필요" elseif site.fieldCheckpoint then "이어하기 가능" elseif site.floodState == "reopened" then "수위가 내려 입장 재개" else "탐험 가능"
 			local metrics = string.format("난이도 %d/5단 · 남은 발견 %d · %d일", math.clamp(site.minLevel or 1, 1, 5), site.left, site.days)
 			local total = siteTotals[site.id]
 			local countKnown = total ~= nil and total > 0 and site.left >= 0 and site.left <= total
@@ -14410,7 +14443,7 @@ function RENDERERS.explore()
 			if filter ~= "all" and filter ~= state then continue end
 			shown += 1
 			add(function()
-				local caption = if state == "done" then "조사 완료" elseif state == "locked" then "조건 잠김 · " .. (site.locked or "연구 조건 필요") else (if site.fieldCheckpoint then "이어하기 가능" else "탐험 가능") .. string.format(" · 남은 발견 %d · %d일", site.left, site.days)
+				local caption = if state == "done" then "조사 완료" elseif state == "locked" then "조건 잠김 · " .. (site.locked or "연구 조건 필요") else (if site.fieldCheckpoint then "이어하기 가능" elseif site.floodState == "reopened" then "수위가 내려 입장 재개" else "탐험 가능") .. string.format(" · 남은 발견 %d · %d일", site.left, site.days)
 				local total = siteTotals[site.id]
 				if total and total > 0 and site.left >= 0 and site.left <= total then
 					local found = total - site.left
@@ -18016,17 +18049,27 @@ do
 			why.Parent = chip
 			chip.Activated:Connect(function()
 				local step = H.currentStep
-				if not step then return end
+				local pg = gui.Parent
+				if not step or not chip.Visible or not pg or H.openingPending or sceneHold
+					or pg:FindFirstChild("IntroDialog") or pg:FindFirstChild("PortraitReveal") or pg:FindFirstChild("CardAcquisitionWindow") then return end
+				local current = H.nextStep()
+				if not current or current.introStage ~= step.introStage or current.storyJournal ~= step.storyJournal
+					or current.tab ~= step.tab or current.text ~= step.text
+					or (current.quest and current.quest.id) ~= (step.quest and step.quest.id) then
+					H.refreshNextStep()
+					return
+				end
+				step = current
 				Sfx.play("sfx_click", 0.4)
-				H.hideBubble()
-				menuToggle.Visible = false
 				H.goAdvice(step.tab, step)
 			end)
 			H.nextStepChip = chip
 		end
 		local inMenu = main.Visible and not newGameMode and not H.titleMenuOpen
+		local pg = gui.Parent
 		local show = gui.Enabled and view ~= nil and (inMenu or hud.Visible) and not newGameMode and not inField and not sailingNow
-			and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen
+			and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen and not H.openingPending and not sceneHold
+			and pg and not (pg:FindFirstChild("IntroDialog") or pg:FindFirstChild("PortraitReveal") or pg:FindFirstChild("CardAcquisitionWindow"))
 		local step = if show then H.nextStep() else nil
 		H.currentStep = step
 		local parent = if inMenu then mainInner else gui
@@ -20896,7 +20939,7 @@ local function renderCodexOverview()
 				for _, node in ipairs(tech.rows) do
 					add(function()
 						local status = ({
-							adopted = "실용화", city = "도시 규모 부족", dossier = "검증 자료 대기", facility = "기존 농장 부족",
+							adopted = "실용화", city = "도시 규모 부족", dossier = "검증 자료 대기", facility = if node.industrial then "기존 공방 부족" else "기존 농장 부족",
 							prerequisite = "선행 발명 필요", research = "학문 연구 진행",
 							resource = "지역 자원 부족", capital = "건설 자본 부족", ready = "도입 가능",
 						})[node.status] or "준비 중"
@@ -20907,7 +20950,24 @@ local function renderCodexOverview()
 						local detail = string.format("%s · %s", node.disciplineName or node.discipline, status)
 						if #prereq > 0 then detail ..= " · 선행 " .. table.concat(prereq, ", ") end
 						if node.resource then
-							detail ..= " · 자원 " .. (({ coal = "석탄", iron = "철", timber = "목재" })[node.resource] or node.resource)
+							local resource = PortData.Goods[node.resource]
+							detail ..= " · 자원 " .. (resource and resource.name or node.resource)
+						end
+						local study = node.industryStudy
+						if study then
+							local reports, buttons = {}, {}
+							for _, report in ipairs(study.reports) do
+								table.insert(reports, (report.discipline and (report.discipline .. " ") or "")
+									.. report.name .. (if report.reported then " ✓" else ""))
+							end
+							detail ..= "\n" .. table.concat(reports, " + ") .. "\n"
+								.. string.format("%s 가공 처리량 상한 +%d%% · 실제 잉여 원료만 사용", study.product, math.floor(node.capacityBonus * 100 + 0.5))
+							if study.status == "ready" then
+								table.insert(buttons, { text = "도시에 전달", color = COLORS.gold,
+									onClick = function() call("FileIndustryStudy", { techId = node.id }) end })
+							elseif study.status == "pending" then detail ..= " · 접수 대기"
+							elseif study.status == "offline" then detail ..= " · 공용 도시 기록 연결 대기" end
+							return mkRow(content, node.name, detail, buttons, 108)
 						end
 						return mkRow(content, node.name, detail, {}, 60)
 					end)
@@ -26535,6 +26595,8 @@ hudStroke(H.closeX, 1.5)
 H.closeX.Activated:Connect(function()
 	Sfx.play("sfx_click")
 	main.Visible = false
+	H.facilityFullscreenGroup = nil
+	if H.applyMainScreenFit then H.applyMainScreenFit() end
 	menuToggle.Visible = true
 end)
 
@@ -26573,7 +26635,9 @@ do
 				if typeof(scene:GetAttribute("CityFacilityPosition_" .. tab)) ~= "Vector3" then return end
 				if tab == "route" and not table.find(view.facilities or {}, "harbormaster") then return end
 				local button = mkButton(bar, label, COLORS.leather, UDim2.new(1/3, -4, 0, 60), function()
-					if view and view.player and view.player.portId == portId and not sailingNow and not inField then openTab(tab, nil, label) end
+					if view and view.player and view.player.portId == portId and not sailingNow and not inField then
+						openTab(tab, nil, label, nil, nil, true)
+					end
 				end, true)
 				button.Name = "DockFacility_" .. tab
 				button.LayoutOrder = if tab == "trade" then 1 elseif tab == "board" then 2 else 3
@@ -26886,9 +26950,10 @@ syncScene = function()
 		local function openService()
 			local court = view and view.palace
 			if tab == "harbor" and court and facility == court.name then
-				openTab(tab, nil, facility, "court", true)
+				openTab(tab, nil, facility, "court", true, true)
 			elseif TAB_NAME[tab] then
-				openTab(tab, nil, facility)
+				-- The dock's map prompt is navigation, not a visitable facility window.
+				openTab(tab, nil, facility, nil, nil, tab ~= "map")
 			end
 		end
 		if visit and H.enterFacilityRoom(tab, facility, visit, openService) then return end
@@ -28496,21 +28561,29 @@ do
 	end
 end
 
-function render()
-	-- Only phone encyclopedia pages use the full safe main panel. Other tabs restore book dimensions.
-	do
-		local cam = workspace.CurrentCamera
-		local full = view ~= nil and not newGameMode and currentTab == "codex" and codexField == "book"
-			and game:GetService("UserInputService").TouchEnabled and cam ~= nil
-			and math.min(cam.ViewportSize.X, cam.ViewportSize.Y) <= 600
-		local target = if full then UDim2.fromScale(1, 1) else UDim2.fromScale(0.96, 0.94)
-		local limit = main:FindFirstChildOfClass("UISizeConstraint")
-		if limit then
-			local max = if full then Vector2.new(10000, 10000) else Vector2.new(1120, 740)
-			if limit.MaxSize ~= max then limit.MaxSize = max end
-		end
-		if main.Size ~= target then main.Size = target end
+-- The same book/renderers fill the safe screen for a visit. Menus keep their normal dimensions.
+function H.applyMainScreenFit()
+	local cam = workspace.CurrentCamera
+	local playing = view ~= nil and not newGameMode
+	local visited = playing and main.Visible and H.facilityFullscreenGroup ~= nil
+	local phoneEncyclopedia = playing and currentTab == "codex" and codexField == "book"
+		and game:GetService("UserInputService").TouchEnabled and cam ~= nil
+		and math.min(cam.ViewportSize.X, cam.ViewportSize.Y) <= 600
+	local full = visited or phoneEncyclopedia
+	local target = if full then UDim2.fromScale(1, 1) else UDim2.fromScale(0.96, 0.94)
+	local limit = main:FindFirstChildOfClass("UISizeConstraint")
+	if limit then
+		local max = if full then Vector2.new(10000, 10000) else Vector2.new(1120, 740)
+		if limit.MaxSize ~= max then limit.MaxSize = max end
 	end
+	if main.Size ~= target then main.Size = target end
+	if main:GetAttribute("VisitFacilityFullscreen") ~= visited then
+		main:SetAttribute("VisitFacilityFullscreen", visited)
+	end
+end
+
+function render()
+	H.applyMainScreenFit()
 	-- [시설 메뉴 스크롤] 서버 응답으로 같은 탭을 다시 그릴 때 읽던 위치를 유지한다.
 	-- 탭을 바꾸거나 새 게임을 열면 기존처럼 첫 줄부터 시작한다.
 	local retainScroll = view ~= nil and not newGameMode and not H.bankVisitPending
@@ -29643,19 +29716,25 @@ function H.guideActionLabel(step)
 	return "목표로 이동"
 end
 
+function H.openStoryJournal(questId)
+	return H.openCardAcquisition(nil, nil, "quests", nil, nil, nil, true, nil, nil, nil, nil, { questId = questId }) == true
+end
+
 -- [방문 단일화] 조언 바로가기도 주점과 같은 시설 책을 연다.
 function H.openGuideDestination(tab, step)
 	H.hideBubble()
-	menuToggle.Visible = false
 	-- 첫 항구의 길잡이는 기존 현재 단계 대화만 표출한다. 클릭만으로 응답·수락·저장을 하지 않는다.
 	if step and step.introStage then
+		menuToggle.Visible = false
 		if H.reopenIntroGuide then H.reopenIntroGuide(step.introStage) end
 		return
 	end
+	-- 저널은 독립 전체 화면이다. 아래 항구 HUD나 시설 메뉴의 표시 상태를 바꾸지 않는다.
 	if step and step.storyJournal then
-		H.openCardAcquisition(nil, nil, "quests", nil, nil, nil, true, nil, nil, nil, nil, { questId = step.quest and step.quest.id })
+		if not H.openStoryJournal(step.quest and step.quest.id) then H.openJournal() end
 		return
 	end
+	menuToggle.Visible = false
 	if tab == "scholar" and step and step.knowledgeCardId then
 		for _, card in (view and view.codex and view.codex.cards) or {} do
 			if card.id == step.knowledgeCardId and not card.found then
@@ -29759,7 +29838,7 @@ function H.goAdvice(tab, step)
 	H.guideLanding(tab, step)
 end
 
-openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
+openTab = function(tabId, mapPage, facility, sectionPage, focusTop, enteredFacility)
 	-- 서재 건물의 기존 연구 식별자는 유지하고 진입 메뉴만 학자 보고로 연결한다.
 	if facility == "학자의 서재" and tabId == "tech" then tabId = "scholar" end
 	-- 기존 항구 교역 소식 바로가기는 거래소의 통합 탭을 연다.
@@ -29791,8 +29870,13 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	-- [같은 메뉴 재진입] 이미 열린 탭이면 장부·버튼·원화를 불필요하게 다시 만들지 않는다.
 	-- 숨겨진 창 재개방·지도 페이지 변경·건물 방문·백과 연결은 기존 흐름으로 연다.
 	local origin = if facility == "은행" or facility == "상인 길드" then facility else nil
+	local visitGroup = H.facilityOf(tabId).name
+	-- Subsequent pages in the same open facility retain its full window; other groups and closed/menu visits do not.
+	local visitFullscreenGroup = if enteredFacility or (main.Visible and H.facilityFullscreenGroup == visitGroup)
+		then visitGroup else nil
 	if main.Visible and view and not newGameMode and not H.titleMenuOpen
 		and currentTab == tabId and H.mapPage == mapPage
+		and H.facilityFullscreenGroup == visitFullscreenGroup
 		and H.visitFacility == origin and not sectionPage and not H.tradeBookOpenRequested and not H.galleryBookOpenRequested and not focusTop then
 		return
 	end
@@ -29816,6 +29900,7 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	end
 	-- [시설 방문 표시] 출입 건물명은 실행 중 화면에만 사용한다. 저장 구조 변경 없음.
 	H.visitFacility = origin
+	H.facilityFullscreenGroup = visitFullscreenGroup
 	-- 입문 목표는 기존 메뉴의 실제 조작 구역을 연다.
 	if tabId == "yard" and (sectionPage == "refit" or sectionPage == "maintenance" or sectionPage == "compare" or sectionPage == "fleet") then H.yardMenuPage = sectionPage
 	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills" or sectionPage == "fleet" or sectionPage == "captain" or sectionPage == "cards") then H.captainPage = sectionPage
@@ -29902,7 +29987,9 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 end
 
 menuToggle.Activated:Connect(function()
+	H.facilityFullscreenGroup = nil
 	main.Visible = true
+	H.applyMainScreenFit()
 	menuToggle.Visible = false
 end)
 
@@ -31055,11 +31142,14 @@ end
 				if want and last ~= c.step then
 					last = c.step
 					task.wait(0.4)
-					if view and view.captain and view.captain.step == c.step and not dlg then
+					if view and view.captain and view.captain.step == c.step and not dlg and main.Visible
+						and not newGameMode and not H.titleMenuOpen and not H.openingPending and not sceneHold then
 						local ok, err = pcall(runStep, c.step)
 						if not ok then
 							warn("[Game] 시작 안내 오류:", err)
 						end
+					else
+						last = nil
 					end
 				elseif not want then
 					last = nil

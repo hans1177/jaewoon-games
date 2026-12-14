@@ -90,6 +90,8 @@ local market = S.MarketClass.new()
 local ctx = {
 	-- 흥정 시간: 실제 서버 시계는 서버 진입점에서 주입해 서비스의 CLI 검사를 유지한다.
 	now = function() return workspace:GetServerTimeNow() end,
+	-- Daily practice tokens originate here; clients only receive the one issued to their own session.
+	practiceMatchId = function() return HttpService:GenerateGUID(false) end,
 	rng = function()
 		return random:NextNumber()
 	end,
@@ -1233,19 +1235,20 @@ if game:GetService("RunService"):IsStudio() then
 	qa.Parent = game:GetService("ServerStorage")
 end
 
-Players.PlayerAdded:Connect(function(player)
-	-- 기본 로블록스 아바타 로딩 이후 기존 초상 ID 외형을 다시 적용한다.
+local function startPlayerSession(player)
+	-- Stock avatars still use CharacterAppearanceLoaded. A custom StarterCharacter may not emit it.
 	player.CharacterAppearanceLoaded:Connect(function(character)
 		task.defer(applyCaptainAppearance, player, character)
 	end)
-	task.spawn(loadSession, player)
-end)
-for _, player in Players:GetPlayers() do
-	player.CharacterAppearanceLoaded:Connect(function(character)
-		task.defer(applyCaptainAppearance, player, character)
+	player.CharacterAdded:Connect(function(character)
+		if character:GetAttribute("MareOfficialRigJoints") == 52 then
+			task.defer(applyCaptainAppearance, player, character)
+		end
 	end)
 	task.spawn(loadSession, player)
 end
+Players.PlayerAdded:Connect(startPlayerSession)
+for _, player in Players:GetPlayers() do startPlayerSession(player) end
 
 -- 선장 의상은 전체 항구/선박 로딩 종료까지 기다리지 않고 기존 People 선반에 입고되는 순간 적용한다.
 do

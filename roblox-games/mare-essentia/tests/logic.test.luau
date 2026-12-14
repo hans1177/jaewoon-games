@@ -6665,6 +6665,97 @@ end
 
 require("./venice_lens_study_runtime")(D, check)
 
+-- [공중보건 관측] 실제 방문/보고 세 갈래 → 문헌 연구 → 정본 보고 → 기존 세계 재해 완화.
+do
+	local K = D.KnowledgeTree
+	local health, mathCard, ethics = "med_circulation", "math_place_value", "study_grotius_promise_obligation"
+	local result = "study_graunt_health_records"
+	local function report(st, id)
+		return act(st, "ReportKnowledge", { scholarId = "port_report", cardId = id })
+	end
+	local function study(st, id)
+		return act(st, "StudyKnowledgeCard", { cardId = id })
+	end
+	local function explore(st, id)
+		return handlers.Explore(st, { siteId = id }, { rng = function() return 0 end })
+	end
+	local st = newState("england")
+	st.startYear, st.day, st.portId = 1517, (1661 - 1517) * 365, "bordeaux"
+	st.ship.supplies, st.coins, st.careers.adventure.level = 500, 4500, 3
+	check("보건 관측: 기존 보르도 화학 조사와 보고", explore(st, "auto_chemistry_bordeaux_low") and report(st, "chem_distillation"))
+	st.portId = "london"
+	check("보건 관측: 런던 화학 조사·보고로 종전 의학 문턱을 실제로 엶", explore(st, "auto_chemistry_london_low")
+		and report(st, "chem_acid_base") and K.disciplineOpen(st, "medicine"))
+	st.portId = "venice"
+	check("보건 관측: 베네치아의 일반 방문으로 수학, 기존 병원 조사로 해부학",
+		S.Discovery.grantVisitCards(st, "venice", {}) >= 1 and st.discovered[mathCard]
+			and explore(st, "auto_medicine_venice_low") and st.discovered.med_anatomy)
+	check("보건 관측: 두 선행 발견은 각각 정본 보고", report(st, mathCard) and report(st, "med_anatomy"))
+	st.portId = "london"
+	check("보건 관측: 런던 병원 심층 조사와 의학 보고를 재사용", explore(st, "auto_medicine_london_mid")
+		and st.discovered[health] and report(st, health) and K.ById[health].disc == "medicine")
+	check("보건 관측: 런던 서재는 기존 발전 규칙으로 연다", act(st, "Invest", { amount = 1000 })
+		and D.Facilities.has("scholar", "london", S.Harbor.level(st), S.Village.portDev(st, "london").level))
+	st.portId = "lisbon"
+	local treaty = D.Quests.CardAcquisition.ScholarById["lisbon-sea-law"]
+	check("보건 관측: 리스본 서재의 기존 조약 이야기 조사와 보고",
+		treaty and act(st, "InspectScholarStory", { arcId = treaty.id, answer = treaty.correct })
+			and st.discovered.law_treaty_discovery and report(st, "law_treaty_discovery"))
+	check("보건 관측: 리스본 서재 연구로 별개 윤리 근거를 확보",
+		act(st, "Invest", { amount = 1000 }) and study(st, ethics)
+			and st.discovered[ethics] and K.ById[ethics].disc == "ethics")
+	check("보건 관측: 윤리 문헌 보고는 기존 서재 액션", report(st, ethics) and st.reported[ethics])
+	check("보건 관측: 세 보고가 있어도 런던 이외에는 기록 연구 불가", not study(st, result))
+	st.portId = "london"
+	check("보건 관측: 정본 1662년 기록은 앞 해엔 아직 없음", not study(st, result) and not st.discovered[result])
+	st.day = (1662 - st.startYear) * 365
+	local function codexRow(state)
+		for _, card in S.View.build(state, ctx).codex.cards do
+			if card.id == result then return card end
+		end
+		return nil
+	end
+	for _, id in { health, mathCard, ethics } do
+		local missing = S.State.sanitize(S.State.serialize(st))
+		missing.reported[id] = nil
+		check("보건 관측: 소유로 보고를 대신 못함 / " .. id, missing.discovered[id] and not study(missing, result)
+			and not missing.discovered[result])
+	end
+	local visible = codexRow(st)
+	check("보건 관측: 세 실제 보고 완료 후 기존 도감 서재에 연결",
+		visible and visible.studyReady and visible.studyPortId == "london"
+		and #K.ById[result].needs == 3 and K.ById[mathCard].disc == "mathematics"
+		and K.ById[result].disc == "medicine")
+	check("보건 관측: 일반 지급·위조 연구 출처 차단", not S.Discovery.grantCard(st, result, {}, { method = "research" })
+		and not report(st, result) and not st.discovered[result])
+	check("보건 관측: 문헌 연구에서만 1장 획득, 연구만으로 보고되진 않음",
+		study(st, result) and st.discovered[result] and not st.reported[result] and not study(st, result))
+	check("보건 관측: 정본 보고와 중복 차단", report(st, result)
+		and st.reported[result] and K.status(st, K.ById[result]) == "done" and not report(st, result))
+
+	local function playRecordedDisaster(removeReport)
+		local arrived = S.State.sanitize(S.State.serialize(st))
+		check("보건 관측: 기존 저장 포맷으로 실제 발견·보고 복원", arrived.discovered[result] and arrived.reported[result])
+		if removeReport then arrived.reported[result] = nil end
+		arrived.portId, arrived.day, arrived.coins = "marseille", (1720 - arrived.startYear) * 365 + 145, 2000
+		S.World.viewOf(arrived) -- initialize the real serialized event queue if necessary.
+		arrived.world.nextDay, arrived.world.queue = arrived.day + 100, {}
+		local mitigation = S.World.mitigation(arrived, "medicine")
+		S.World.tick(arrived)
+		for _, event in arrived.world.active do
+			if event.id == "fx_marseille_plague" then return 2000 - arrived.coins, mitigation end
+		end
+		return nil, mitigation
+	end
+	local without, priorCut = playRecordedDisaster(true)
+	local with, reportedCut = playRecordedDisaster(false)
+	check("보건 관측: 정본 보고는 기존 세계 재해에서 기존 의학 완화에 실제로 산입",
+		without and with and with < without and math.abs(reportedCut - priorCut - 0.02) < 0.000001)
+	check("보건 관측: 카드 연구는 물·새 제품 또는 도시 채택 기술을 만들지 않음",
+		D.Ports.Goods.comparative_public_health_records == nil
+			and D.Economy.CIVIL_TECH_BY_ID.comparative_public_health_records == nil)
+end
+
 print(string.format("\n통과 %d, 실패 %d", passed, failed))
 if failed > 0 then
 	error("tests failed")

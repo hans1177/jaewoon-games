@@ -428,6 +428,10 @@ function BuildingFinish.create(C, Material)
 		end
 		-- Stone architraves/entry lintels are not wooden doors.
 		if name:find("foundation", 1, true) or name:find("plinth", 1, true) then return "foundation" end
+		-- 지붕과 외벽에 붙은 목조 구조재는 기와나 회벽과 구분한다.
+		if name:find("rafter", 1, true) or name:find("joist", 1, true) or name:find("half_timber", 1, true) then
+			return "timber"
+		end
 		if contains(name, roofNames) and not contains(name, timberNames) then return "roof" end
 		if contains(name, plasterNames) then return "plaster" end
 		if contains(name, brickNames) then return "brick" end
@@ -583,7 +587,7 @@ function BuildingFinish.create(C, Material)
 		-- Match the existing registered source and exact normalized node (including numbered copies).
 		-- Never infer roof color for the palace's unrelated geometry or an unverified replacement.
 		local exactPalaceRoof = kind == "Town" and asset == "london_palace" and registeredAssetId == 92453315683909
-			and londonPalaceRoofNodes[normalName(p.Name):gsub("_node$", ""):gsub("_%d+$", "")] == true
+			and londonPalaceRoofNodes[normalName(p.Name):gsub("_%d+$", ""):gsub("_node$", ""):gsub("_%d+$", "")] == true
 		if exactPalaceRoof then
 			if not neutral(p.Color) then return false end -- leave intact authored color and material untouched.
 			role, original, exact = "roof", londonPalaceSlate, true

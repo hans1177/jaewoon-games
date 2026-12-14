@@ -3884,7 +3884,7 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   const gen=fs.readFileSync('tools/gen-qa-click-scripts.py','utf8');
   const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
   assert.ok(gen.includes('("mare-cardbattle", "mare-voyage", "mare-battle")'));
-  assert.equal(steps.length,1302);
+  assert.equal(steps.length,1304);
   assert.equal(steps.filter(step=>step.code?.includes('NPC_ROUTE_AUDIT_PASS checked=')).length,1);
   const slowIntro=steps.filter(step=>step.code?.includes('FIELD_QA_INTRO_MODAL_NOT_FINISHED'));
   assert.equal(slowIntro.length,1);
@@ -3896,10 +3896,10 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   assert.match(slowIntro[0].code,/stable>=3/);
   assert.doesNotMatch(slowIntro[0].code,/for attempt=1,120 do/);
   assert.doesNotMatch(slowIntro[0].code,/InvokeServer\("Intro(?:Name|Companion|Portrait)"/);
-  assert.deepEqual(steps.filter(step=>step.timeoutMs!==undefined).map(step=>step.timeoutMs).sort((a,b)=>a-b),[65000,85000,85000,90000]);
+  assert.deepEqual(steps.filter(step=>step.timeoutMs!==undefined).map(step=>step.timeoutMs).sort((a,b)=>a-b),[65000,65000,85000,85000,90000,90000,90000]);
   // 실제 화면 입력의 추가·누락·순서 변경을 모두 검증한다.
   assert.deepEqual(steps.filter(step=>step.type==='click_from_luau').map(step=>step.label),[
-    'title01','titleNationNext','title02','titleOriginNext','title03',
+    'titleNationNext','title02','titleOriginNext','title03','qa_confirm_intro_reward',
     'qa_tab_trade_to_harbor','qa_tab_route_to_map','qa_close_full_sailing_chart',
     'qa_tab_status_to_tech','qa_tab_status_to_crew','yard_compare_tab','yard_book_close',
     'card_practice_menu_open','card_practice_exit','field_entry'
@@ -3915,6 +3915,25 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   assert.match(naval,/if opts\.cardOnly then\s+skip\.Parent = g/);
   assert.match(naval,/skip\.ZIndex = 30/);
   assert.match(naval,/skip\.Visible = true/);
+  // 현재 아이콘형 메뉴의 실제 44x44 터치 영역과 입력 가림 검사.
+  const cardMenu=steps.find(step=>step.label==='card_practice_menu_open');
+  assert.match(naval,/menuBtn\.Name = "CardBattleMenu"/);
+  assert.match(naval,/menuBtn\.Size = UDim2\.fromOffset\(44, 44\)/);
+  assert.match(cardMenu.code,/FindFirstChild\("CardBattleMenu"\)/);
+  assert.match(cardMenu.code,/AbsoluteSize\.X>=44 and btn\.AbsoluteSize\.Y>=44/);
+  assert.match(cardMenu.code,/GetGuiObjectsAtPosition/);
+  assert.match(steps[cardExitIndex+1].code,/CardBattleBackdrop/);
+  const voyageFinish=steps.findIndex(step=>step.code?.includes('VOYAGE_TRANSITION_PASS'));
+  const navalStart=steps.findIndex(step=>step.code?.includes('NAVAL_QA_PREVIOUS_SCENE_BUSY'));
+  const portStart=steps.findIndex(step=>step.code?.includes('PORT_QA_PREVIOUS_SCENE_BUSY'));
+  const fieldStart=steps.findIndex(step=>step.code?.includes('FIELD_QA_PREVIOUS_SCENE_BUSY'));
+  assert.ok(cardExitIndex<voyageFinish&&voyageFinish<navalStart&&navalStart<portStart&&portStart<fieldStart);
+  assert.match(steps[voyageFinish].code,/VOYAGE_EXIT_NOT_CLEANED/);
+  assert.match(steps[navalStart].code,/onDone=function\(\) workspace:SetAttribute\('VoyageActive',nil\) end/);
+  assert.match(steps[portStart].code,/PORT_QA_BUILD_FAILED/);
+  assert.doesNotMatch(steps[portStart].code,/SetAttribute\(["']VoyageActive["'],nil\)/);
+  assert.match(steps[fieldStart].code,/SetAttribute\("R15MotionProbe",false\)/);
+  assert.ok(steps.slice(portStart,fieldStart).some(step=>step.code?.includes('HARBOR_NPC_STAGE_PAIR_NOT_FOUND')));
   for(const [from,to] of [['trade','harbor'],['route','map'],['status','tech'],['status','crew']]){
     assert.ok(steps.some(step=>step.type==='click_from_luau'&&step.label==='qa_tab_'+from+'_to_'+to&&step.code.includes('QA_NAV_TARGET_NOT_CLICKABLE')));
     assert.ok(steps.some(step=>step.code?.includes('QA_REAL_TAB_CLICK_PASS:'+from+'_TO_'+to)));
@@ -5582,6 +5601,32 @@ test('Mare independent per-port data assertions continue without additional scre
   assert.ok(script.includes('if(collectAndContinue&&(independentRuntime||reviewedMenuDiagnostic||recoverableMotion||fieldControllerReleased))'));
 });
 
+test('Mare resident ground and read-only LOD failures keep independent captures running',()=>{
+  const script=fs.readFileSync('tools/company-development-roblox-studio-local-play.mjs','utf8');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json','utf8'));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decide=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return {collectAndContinue,independentRuntime};');
+  const ground=['NPC_GROUND_SURFACE_MISSING','NPC_GROUND_R15_SAMPLE_MISSING','NPC_GROUND_INPUT_INVALID','NPC_GROUND_MOVEMENT_EVIDENCE_MISSING','NPC_GAIT_STALL','NPC_FOOT_CONTACT_ERROR'];
+  const lod=['NPC_LOD_SAMPLE_MISSING','NPC_LOD_TORSO_MISSING'];
+  let count=0;
+  for(const [i,row] of steps.entries()){
+    const markers=(row.code||'').startsWith('-- [실제 주민 보행·접지]')?ground:(row.code||'').includes("return 'NPC_LOD_OBSERVATION '")?lod:[];
+    for(const marker of markers){
+      const msg='AssistantCommand:78: '+marker;
+      assert.equal(decide(msg,steps,i,row,true,false,true).independentRuntime,true,marker);
+      assert.equal(decide(msg,steps,i,row,true,false,true).collectAndContinue,true,marker);
+      for(const bad of [msg+' MCP timeout: tools/call',msg+' Target is not reachable','AssistantCommand:78: NPC_GROUND_SCENE_CHANGED','AssistantCommand:78: NPC_RESIDENT_SCENE_MISSING']){
+        assert.equal(decide(bad,steps,i,row,true,false,true).collectAndContinue,false,bad);
+      }
+      assert.equal(decide(msg,steps,i,{...row,code:row.code+' workspace:Destroy()'},true,false,true).collectAndContinue,false);
+      assert.equal(decide(msg,steps,i,row,true,false,false).collectAndContinue,false);
+      count++;
+    }
+  }
+  assert.equal(count,20);
+  assert.equal(steps.length,102);
+});
+
 test('Studio live progress reuses one owner-thread bot comment without exporting raw logs or granting QA pass',async()=>{
   const revision='a'.repeat(40),env={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:'hans1177/jaewoon-games',
     GITHUB_WORKFLOW:'Devloop Studio Capture',GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_REF:'refs/heads/main',
@@ -5626,4 +5671,60 @@ test('Studio live progress reuses one owner-thread bot comment without exporting
   rows.push({id:12,user:bot,body:marker+'\nsecond'});
   await assert.rejects(run({}),/IDENTITY_UNVERIFIED/);
   assert.equal(calls.at(-1).method,'GET');
+});
+
+
+test('Mare complete dock atlas observation records errors and continues existing capture',()=>{
+  const script=fs.readFileSync('tools/company-development-roblox-studio-local-play.mjs','utf8');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decide=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return {collectAndContinue,independentRuntime};');
+  const index=steps.findIndex(row=>(row.code||'').startsWith('-- [메뉴 전체 실측 2/2]'));
+  const row=steps[index];
+  assert.ok(index>=0);
+  assert.equal(steps[index+1].name,'ui_battle_unified');
+  assert.ok(row.code.includes('if assets["CardArt/ui_menu_icons_4"] then'));
+  assert.ok(row.code.includes('expected.ShipyardButton={"CardArt/ui_menu_icons_4",1,192,192,"shipyard"}'));
+  for(const marker of ['BUTTON_MISSING','ART_MISSING','ATLAS_MISSING','ATLAS_INVALID','CELL_INVALID','ART_MEANING']){
+    const msg='AssistantCommand:27: FACILITY_'+marker+':ShipyardButton';
+    assert.equal(decide(msg,steps,index,row,true,false,true).independentRuntime,true);
+    assert.equal(decide(msg,steps,index,row,true,false,true).collectAndContinue,true);
+    for(const bad of [msg+' MCP timeout: tools/call',msg+' Target is not reachable','AssistantCommand:27: NPC_GROUND_SCENE_CHANGED']){
+      assert.equal(decide(bad,steps,index,row,true,false,true).collectAndContinue,false);
+    }
+    assert.equal(decide(msg,steps,index,{...row,code:row.code+' workspace:Destroy()'},true,false,true).collectAndContinue,false);
+    assert.equal(decide(msg,steps,index,row,true,false,false).collectAndContinue,false);
+  }
+  assert.ok(script.includes('report.errors.push('));
+  assert.ok(script.includes('STUDIO_SCRIPT_COLLECTED_FAILURE='));
+});
+
+
+test('Mare capture attempts every planned step after any recoverable Play failure without false pass',async()=>{
+  const script=fs.readFileSync('tools/company-development-roblox-studio-local-play.mjs','utf8');
+  const start=script.indexOf("        if(started&&mareScript&&!motionExport&&['luau','click_text'");
+  const end=script.indexOf('          if(collectAndContinue){',start);
+  assert.ok(start>=0&&end>start);
+  const check=new Function('started','mareScript','motionExport','st','client','luau','failureRecord','n','fillRequired','setStudioId','studioId','collectImages','outDir','path','report','clean','collectAndContinue','return (async()=>{'+script.slice(start,end)+'} return collectAndContinue;})()');
+  for(const type of ['luau','click_text','click_from_luau','capture','wait','save_rejoin','motion_export','unknown']){
+    for(const mode of ['alive','client-dead','server-dead','timeout']){
+      const client={timeoutMs:9000},record={failureScreenshot:'already-saved'};
+      const live=async ctx=>{
+        if(mode==='timeout')throw Error('MCP timeout: tools/call');
+        if(mode===ctx.toLowerCase()+'-dead')return 'wrong-context';
+        return 'STUDIO_CAPTURE_SESSION_'+ctx.toUpperCase();
+      };
+      const result=await check(true,true,false,{type},client,live,record,1,null,null,null,null,'',null,{},String,false);
+      assert.equal(result,mode==='alive'&&!['motion_export','unknown'].includes(type),type+':'+mode);
+      assert.equal(client.timeoutMs,9000);
+      if(result)assert.equal(record.continuation,'FAILED_STEP_SESSION_CONFIRMED');
+    }
+  }
+  for(const flags of [[false,true,false],[true,false,false],[true,true,true]]){
+    let called=false;
+    const result=await check(...flags,{type:'luau'},{timeoutMs:9000},async()=>{called=true;return '';},{},1,null,null,null,null,'',null,{},String,false);
+    assert.equal(result,false);assert.equal(called,false);
+  }
+  assert.ok(script.indexOf("report.errors.push('step'+n")<start);
+  assert.ok(script.includes("console.log('STUDIO_SCRIPT_RESULT='+(!report.errors.length?'PASS':'FAIL')"));
 });

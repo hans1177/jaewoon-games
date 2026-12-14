@@ -67,6 +67,115 @@ local function check(name, ok)
 	if ok then pass += 1 else fail += 1 print("FAIL: " .. name) end
 end
 
+
+-- [팔룬 안전 진입] 기존 서버 예보가 생성한 세계 날짜를 사용한다.
+-- 공유 응답은 진짜 경제 스냅샷으로 만들고, 수위·침수 판정을 직접 주입하지 않는다.
+do
+	local function checkMineHydrology()
+		local E, H = D.Economy, Registry.handlers
+		local Mine = require("./Shared/MineHydrology")
+		local w = E.newWorld({ seed = 20308, year = 1650 })
+		local wetEdge, clearEdge, prior
+		for day = 1, 47 do
+			E.step(w)
+			local v = E.mineHydrologyView(w, "falun_mine")
+			if day == 30 then check("광산: 처음 30일은 기존 경로 그대로", v == nil) end
+			if day == 42 then prior = E.snapshot(w) end
+			if not wetEdge and v and v.status == "closed" then wetEdge = E.snapshot(w) end
+			if not clearEdge and v and v.status == "reopened" then clearEdge = E.snapshot(w) end
+		end
+		check("광산: 기존 스톡홀름 예보에서 실제 첫 진입 제한과 수위 회복이 발생",
+			wetEdge and wetEdge.day == 43 and clearEdge and clearEdge.day == 46
+				and D.Voyage.weather(42, "stockholm").id == "storm" and D.Voyage.weather(43, "stockholm").id == "rain")
+		if not prior or not wetEdge or not clearEdge then return end
+		local predicted = Mine.advance(wetEdge.mineHydrology, wetEdge.day)
+		check("광산: 같은 날 재생은 같은 수위, 대상 외 스톡홀름 철광은 범위 밖",
+			predicted.index == wetEdge.mineHydrology.index and predicted.started == wetEdge.mineHydrology.started
+				and E.mineHydrologyView(wetEdge, "stockholm_mine") == nil)
+		local old = table.clone(wetEdge)
+		old.mineHydrology = nil
+		local oldLoaded = E.restoreWorld(old)
+		check("광산: 이전 세계 저장은 과거 침수를 소급하지 않고 열린 채 관측 시작",
+			oldLoaded and oldLoaded.mineHydrology.baseline == old.day and E.mineHydrologyView(oldLoaded, "falun_mine") == nil)
+		local damaged = table.clone(wetEdge)
+		damaged.mineHydrology = table.clone(wetEdge.mineHydrology)
+		damaged.mineHydrology.index = 100000
+		check("광산: 비정상 수위 스냅샷은 진입 금지로 복원되지 않음",
+			E.mineHydrologyView(E.restoreWorld(damaged), "falun_mine") == nil)
+		check("광산: 팔룬의 발견 기록을 스톡홀름 구리 생산으로 합성하지 않음",
+			w.towns.stockholm.produces.copper == nil and w.towns.stockholm.produces.iron == true
+				and table.find(D.Ports.Ports.stockholm.demands, "copper") ~= nil)
+		local row = E.CIVIL_TECH_BY_ID.steam_pumping
+		local pumpTown = E.restoreWorld(prior).towns.edinburgh
+		pumpTown.stage, pumpTown.treasury, pumpTown.tech.craft, pumpTown.civTech.glassmaking = 3, 800, 1.5, true
+		local fuelBefore = pumpTown.stock.coal
+		check("광산: 기존 도시 증기기관 채택은 장부 공예이며 연료 가동·수위를 만들지 않음",
+			row.since == 1712 and E.adoptTechnologies(pumpTown, nil, "steam_pumping") == 1
+				and pumpTown.stock.coal == fuelBefore and E.mineHydrologyView(wetEdge, "falun_mine").status == "closed")
+		local originalAssets = D.AssetIds
+		D.AssetIds = require("./Shared/AssetIds")
+		local econ = S.Econ
+		local function captain()
+			local st = S.State.new("sweden", 1650)
+			st.portId, st.ship.supplies, st.careers.adventure.level = "stockholm", 150, 5
+			return st
+		end
+		local continuing, visitor = captain(), captain()
+		local shared
+		local store = { GetAsync = function() return shared end }
+		local function committed(snapshot, revision)
+			shared = table.clone(snapshot)
+			shared.revision = revision
+			econ.reset()
+			econ.bindStore(store, "native-mine-check")
+			econ.town(visitor, "stockholm")
+		end
+		committed(prior, 1)
+		local ok, _, entry = H.FieldPracticeBegin(continuing, { siteId = "falun_mine" }, ctx)
+		check("광산: 최초 비침수 날짜에 일반 탐험 등록 성공", ok and type(entry) == "number")
+		committed(wetEdge, 2)
+		local retained, _, retry = H.FieldPracticeBegin(continuing, { siteId = "falun_mine" }, ctx)
+		local allowed, reason = H.FieldPracticeBegin(visitor, { siteId = "falun_mine" }, ctx)
+		local quickAllowed = H.Explore(visitor, { siteId = "falun_mine" }, ctx)
+		local find
+		for _, v in S.View.build(visitor, ctx).sites do if v.id == "falun_mine" then find = v; break end end
+		check("광산: 접수된 기존 탐험 재요청은 같은 입장 ID, 신규 클릭과 대체 탐험 요청은 차단",
+			retained and retry == entry and not allowed and reason:find("잠시", 1, true) and not quickAllowed
+				and find and not find.unlocked and find.floodState == "closed")
+		local evidence = "min_falun_copper"
+		local checked = H.FieldCheckpoint(continuing, { siteId = "falun_mine", runId = entry, stage = 1, observedCardId = evidence })
+		local restored = S.State.sanitize(S.State.serialize(continuing))
+		local resumed, _, resumedId = H.FieldPracticeBegin(restored, { siteId = "falun_mine" }, ctx)
+		local finished = resumed and H.FieldCheckpoint(restored, { siteId = "falun_mine", runId = resumedId, stage = 2, observedCardId = evidence })
+			and H.FieldCheckpoint(restored, { siteId = "falun_mine", runId = resumedId, stage = 3, observedCardId = evidence })
+			and H.FieldPracticeCommit(restored, { siteId = "falun_mine", runId = resumedId, hits = {} }, ctx)
+			and H.Explore(restored, { siteId = "falun_mine", runId = resumedId, fieldCheckpoint = true },
+				{ rng = function() return 0 end, market = ctx.market })
+		check("광산: 침수 중 재접속해도 서버가 이미 받은 첫 구역 이어받아 정상 귀환·1회 발견",
+			checked and finished and restored.discovered[evidence] and restored.stats.explored == 1)
+		check("광산: 다른 스톡홀름 철광 탐험은 같은 날에도 이용 가능",
+			H.FieldPracticeBegin(captain(), { siteId = "stockholm_mine" }, ctx))
+		D.AssetIds = {}
+		check("광산: 해당 모델을 확인할 수 없는 빌드는 기존 입장 유지",
+			H.FieldPracticeBegin(captain(), { siteId = "falun_mine" }, ctx))
+		D.AssetIds = require("./Shared/AssetIds")
+		committed(clearEdge, 3)
+		local openRows = S.View.build(visitor, ctx).sites
+		local opened
+		for _, viewRow in openRows do if viewRow.id == "falun_mine" then opened = viewRow end end
+		check("광산: 실제 수위 회복을 공유 저장에서 다시 불러오면 기존 일반 탐험 재개",
+			opened and opened.unlocked and opened.floodState == "reopened"
+				and H.FieldPracticeBegin(visitor, { siteId = "falun_mine" }, ctx))
+		econ.reset()
+		econ.bindStore(nil)
+		check("광산: 공유 저장을 확인하지 못한 모드에서 원래 탐험은 막지 않음",
+			econ.mineHydrology("falun_mine") == nil
+				and H.FieldPracticeBegin(captain(), { siteId = "falun_mine" }, ctx))
+		D.AssetIds = originalAssets
+	end
+	checkMineHydrology()
+end
+
 -- [탐험 저장] 기존 서비스의 실제 시작·단계 접수·세이브 복원·최종 보상을 연결한다.
 do
 	local st = S.State.new("england", 1700)
@@ -273,58 +382,129 @@ do
 	end
 	check("연습전: 기본 덱은 25장 이상 유효한 카드", allKnowledge)
 	local B = D.BoardingCards
-	-- [연습전 회귀] 고정 시드와 실제 서버 판정은 그대로 두고, 추천 수만 내는 방식과
-	-- 기존 전투 엔진의 지휘관·패스 판단을 모두 합법적인 행동 기록으로 검증한다.
-	local verified, won, winActions = true, false, nil
-	for strategy = 1, 4 do
-		local m = B.build("boarding", 51, { faction = B.factionOf(stQ.nationId), book = pb }, {})
-		local acts, guard = {}, 0
-		while not m.over and guard < 400 do
-			guard += 1
-			if m.turn == "foe" then
-				B.ai(m, "foe")
-			elseif (strategy == 3 or strategy == 4) and not m.leaderUsed.me and not m.passed.foe then
-				local ok, _, _, action = B.useLeader(m, "me")
-				if ok and action then table.insert(acts, action) end
-			elseif strategy == 2 or strategy == 3 then
-				local ok, _, _, action = B.ai(m, "me")
-				if ok and action then table.insert(acts, action) end
-			elseif m.passed.foe and B.total(m, "me") > B.total(m, "foe") then
-				table.insert(acts, { "s" })
-				B.pass(m, "me")
-			else
-				local best = select(2, B.hint(m, "me"))
-				if best then table.insert(acts, { "p", best }) B.play(m, "me", best)
-				else table.insert(acts, { "s" }) B.pass(m, "me") end
-			end
-		end
-		local replay = B.replay("boarding", 51, { faction = B.factionOf(stQ.nationId), book = pb }, {}, acts)
-		verified = verified and replay ~= nil and replay.winner == m.winner
-		if replay and replay.winner == "me" then
-			won = Registry.handlers.CardPractice(stQ, { actions = acts }, ctx) == true
-			if won then winActions = acts; break end
-		end
+	-- All identifiers and UTC times here are synthetic test fixtures, never live
+	-- game values. Build the same served round the existing practice button sees.
+	local serial, wantedSeed = 0, 51
+	local now = math.floor(os.time() / 86400) * 86400 + 3600
+	local proofCtx = table.clone(ctx)
+	proofCtx.practiceTime = function() return now end
+	proofCtx.practiceMatchId = function()
+		serial += 1
+		return string.format("f0000000-0000-4000-8000-%012d", serial)
 	end
+	proofCtx.rng = function() return (wantedSeed - 0.5) / 2147483645 end
+	local function issue(state)
+		local ok, why = Registry.handlers.CardPracticeStart(state, {}, proofCtx)
+		assert(ok, why)
+		local served = S.Cardbook.practiceView(state, proofCtx)
+		assert(served and served.book and served.seed == wantedSeed, "issue did not expose the server loaner")
+		return served
+	end
+	local function victoryFor(round)
+		local same = true
+		for strategy = 1, 4 do
+			local config = { faction = round.book.faction, book = round.book }
+			local m = B.build("boarding", round.seed, config, {})
+			local moves, guard = {}, 0
+			while not m.over and guard < 400 do
+				guard += 1
+				if m.turn == "foe" then
+					B.ai(m, "foe")
+				elseif (strategy == 3 or strategy == 4) and not m.leaderUsed.me and not m.passed.foe then
+					local ok, _, _, action = B.useLeader(m, "me")
+					if ok and action then table.insert(moves, action) end
+				elseif strategy == 2 or strategy == 3 then
+					local ok, _, _, action = B.ai(m, "me")
+					if ok and action then table.insert(moves, action) end
+				elseif m.passed.foe and B.total(m, "me") > B.total(m, "foe") then
+					table.insert(moves, { "s" })
+					B.pass(m, "me")
+				else
+					local best = select(2, B.hint(m, "me"))
+					if best then table.insert(moves, { "p", best }) B.play(m, "me", best)
+					else table.insert(moves, { "s" }) B.pass(m, "me") end
+				end
+			end
+			local replay = B.replay("boarding", round.seed, config, {}, moves)
+			same = same and replay ~= nil and replay.winner == m.winner
+			if replay and replay.winner == "me" then return moves, same end
+		end
+		return nil, same
+	end
+	local round = issue(stQ)
+	local sameRound = issue(stQ)
+	local shown = S.View.build(stQ, proofCtx).cardbook.practiceMatch
+	check("연습전: 기존 버튼이 받을 서버 발급 경기와 덱, 재요청해도 같은 시작",
+		shown and shown.id == round.id and shown.seed == round.seed and sameRound.id == round.id and serial == 1)
+	local winActions, verified = victoryFor(round)
 	check("연습전: 서버 판정이 시뮬레이션과 일치", verified)
-	check("연습전: 기본 덱으로 이길 수 있다", won)
-	if not winActions then error("검증된 승리 기록이 없음") end
-
+	assert(winActions, "검증된 승리 기록이 없음")
+	local unrelated = S.State.new("england", 1700)
+	check("연습전: 발급 실패와 다른 참가자 기록은 서버 보상이 없음",
+		not Registry.handlers.CardPracticeStart(unrelated, {}, { practiceMatchId = function() error("unavailable") end })
+		and not Registry.handlers.CardPractice(unrelated, { matchId = round.id, actions = winActions }, proofCtx))
+	local ownRound = issue(unrelated)
+	check("연습전: 다른 참가자의 증서로 제출해도 내 경기·보상은 그대로",
+		not Registry.handlers.CardPractice(unrelated, { matchId = round.id, actions = winActions }, proofCtx)
+		and S.Cardbook.practiceView(unrelated, proofCtx).id == ownRound.id
+		and CB.routineState(S.Cardbook.get(unrelated)).practiceChests == 0)
+	-- Let genuine engine turns resolve against only passes in a separate contest.
+	local loss = B.build("boarding", ownRound.seed, { book = ownRound.book, faction = ownRound.book.faction }, {})
+	local passes = {}
+	for _ = 1, 400 do
+		if loss.over then break end
+		if loss.turn == "foe" then B.ai(loss, "foe")
+		else table.insert(passes, { "s" }); B.pass(loss, "me") end
+	end
+	local lost = Registry.handlers.CardPractice(unrelated, { matchId = ownRound.id, actions = passes }, proofCtx)
+	local _, lostVerdict = S.Cardbook.practiceView(unrelated, proofCtx)
+	check("연습전: 실제 패배는 표시되지만 상자·입문 완료는 없음",
+		not lost and lostVerdict and lostVerdict.winner == "foe" and CB.routineState(unrelated.cardbook).practiceChests == 0
+		and not unrelated.cardbook.practiceDone)
+	check("연습전: 경기 증서 없이 기록만 보내도 진행·보상이 없음",
+		not Registry.handlers.CardPractice(stQ, { actions = winActions }, proofCtx)
+		and not S.Cardbook.get(stQ).practiceDone and S.Cardbook.practiceView(stQ, proofCtx).id == round.id)
+	local won = Registry.handlers.CardPractice(stQ, { matchId = round.id, actions = winActions }, proofCtx)
 	local cardbook = S.Cardbook.get(stQ)
 	local daily = CB.routineState(cardbook)
-	check("연습전: 승리는 카드 대신 봉인 상자 하나만 지급", daily.practiceChests == 1 and daily.practice == nil and next(cardbook.owned) == nil)
-	Registry.handlers.CardPractice(stQ, { actions = winActions }, ctx)
-	check("연습전: 같은 날 두 번째 지급 없음", daily.practiceChests == 1)
+	local active, result = S.Cardbook.practiceView(stQ, proofCtx)
+	check("연습전: 정본 대여 덱의 서버 승리와 봉인 상자 한 개만 확인",
+		won and not active and result.winner == "me" and cardbook.practiceDone
+		and daily.practiceChests == 1 and daily.practice == nil and next(cardbook.owned) == nil)
+	check("연습전: 이미 소비된 경기 재전송 금지",
+		not Registry.handlers.CardPractice(stQ, { matchId = round.id, actions = winActions }, proofCtx) and daily.practiceChests == 1)
+
 	local rejoined = S.State.sanitize(S.State.serialize(stQ))
 	local persisted = S.Cardbook.get(rejoined)
 	local ledger = CB.routineState(persisted)
 	check("연습전: 저장 후 같은 날 중복 방지", ledger.practiceChests == 1 and S.Cardbook.routineView(rejoined, persisted).practiceEarnedToday)
-	Registry.handlers.CardPractice(rejoined, { actions = winActions }, ctx)
-	check("연습전: 재접속해도 두 번째 지급 없음", ledger.practiceChests == 1)
-	ledger.practiceDay -= 1
-	local bad = Registry.handlers.CardPractice(rejoined, { actions = {} }, ctx)
-	check("연습전: 불완전한 판은 지급 없음", bad == false and ledger.practiceChests == 1)
-	Registry.handlers.CardPractice(rejoined, { actions = winActions }, ctx)
-	check("연습전: 다음 날 첫 승리로 미개봉 상자 누적", ledger.practiceChests == 2 and ledger.practice == nil)
+	check("연습전: 재접속에 지난 경기 발급 증서는 이어지지 않음",
+		not Registry.handlers.CardPractice(rejoined, { matchId = round.id, actions = winActions }, proofCtx) and ledger.practiceChests == 1)
+	local twice = issue(rejoined)
+	check("연습전: 같은 날 다른 개별 경기에서 다시 이겨도 추가 없음",
+		Registry.handlers.CardPractice(rejoined, { matchId = twice.id, actions = winActions }, proofCtx) and ledger.practiceChests == 1)
+	local yesterday = issue(rejoined)
+	now += 86400
+	check("연습전: 실제 UTC 자정을 넘긴 기록은 새 날짜 보상으로 이어지지 않음",
+		not S.Cardbook.practiceView(rejoined, proofCtx)
+		and not Registry.handlers.CardPractice(rejoined, { matchId = yesterday.id, actions = winActions }, proofCtx)
+		and ledger.practiceChests == 1)
+	wantedSeed = 52
+	local bad = issue(rejoined)
+	check("연습전: 미완료 기록은 일회 증서를 소비하되 상자를 주지 않음",
+		not Registry.handlers.CardPractice(rejoined, { matchId = bad.id, actions = {} }, proofCtx)
+		and not S.Cardbook.practiceView(rejoined, proofCtx) and ledger.practiceChests == 1)
+	local malformed = issue(rejoined)
+	check("연습전: 기록 형식이 맞지 않으면 검증 실패이며 새 상자가 없음",
+		not Registry.handlers.CardPractice(rejoined, { matchId = malformed.id, actions = { { "p", 0 }, { "s" } } }, proofCtx)
+		and not S.Cardbook.practiceView(rejoined, proofCtx) and ledger.practiceChests == 1)
+	local fresh = issue(rejoined)
+	local freshActions = victoryFor(fresh)
+	assert(freshActions, "다음 날의 실제 대여 덱 승리 기록이 없음")
+	check("연습전: 다음 날 새 경기 승리로 미개봉 상자 누적",
+		fresh.id ~= yesterday.id and fresh.seed ~= yesterday.seed
+		and Registry.handlers.CardPractice(rejoined, { matchId = fresh.id, actions = freshActions }, proofCtx)
+		and ledger.practiceChests == 2 and ledger.practice == nil)
 	local opened = Registry.handlers.CardRoutineOffer(rejoined, { source = "practice" }, ctx)
 	local offer = ledger.practice
 	local battleOnly = opened and offer and #offer.ids == 3 and next(persisted.owned) == nil
@@ -2027,8 +2207,18 @@ do
 	econ.reset()
 	econ.bindStore(store,"qanat-fixture")
 	local function display(): any return econ.town(state,project.portId).technology.qanatStudy end
-	check("관개: 기존 13종 보존, 추가 기술은 해당 도시만", #eco.CIVIL_TECH==13 and eco.technologyView(initial.towns.london,1650).total==13
-		and eco.technologyView(city,1650).total==14 and eco.technologyStatus(initial.towns.london,node)=="outside")
+	local function localTechRows(town: any): any
+		local view = eco.technologyView(town, 1650)
+		local rows = {}
+		for _, row in ipairs(view.rows) do rows[row.id] = true end
+		return { total = view.total, qanat = rows[project.technology] == true, loom = rows.hand_loom == true }
+	end
+	local lisbonRows, londonRows, qanatRows = localTechRows(initial.towns.lisbon), localTechRows(initial.towns.london), localTechRows(city)
+	check("관개·직조: 공통 13종 보존, 각 현지 기술은 해당 도시만", #eco.CIVIL_TECH==13
+		and lisbonRows.total==13 and not lisbonRows.qanat and not lisbonRows.loom
+		and londonRows.total==14 and not londonRows.qanat and londonRows.loom
+		and qanatRows.total==14 and qanatRows.qanat and not qanatRows.loom
+		and eco.technologyStatus(initial.towns.london,node)=="outside")
 	check("관개: 원본 항구에서 실제 탐험으로 지리 카드 획득", actions.Explore(state,{siteId="bandar_hormuz"},fieldRng)
 		and state.discovered[project.geography] and state.cardOrigins[project.geography].siteId=="bandar_hormuz")
 	check("관개: 카드 보유·가짜 제출 정보로는 연구/접수 불가", display().status=="report"

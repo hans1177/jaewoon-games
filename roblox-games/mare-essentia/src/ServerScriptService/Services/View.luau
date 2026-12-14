@@ -702,7 +702,8 @@ return function(D, S)
 		local court = S.Facility.courtCurrent(state, true)
 		for _, site in D.Sites.Sites do
 			if site.portId == port.id then
-				local blocked = S.Discovery.siteBlockReason(state, site)
+				local blocked = S.Discovery.siteEntryBlockReason(state, site)
+				local hydrology = S.Econ and S.Econ.mineHydrology and S.Econ.mineHydrology(site.id)
 				local left = 0
 				-- [탐험 도감] 보상 규칙을 바꾸지 않고 서버가 이미 검증한 미발견 카드만 현장 연출에 전달한다.
 				local observableCards = {}
@@ -748,6 +749,7 @@ return function(D, S)
 					fieldStory = fieldStory, -- 기존 퀘스트·카드·후속 의뢰에서 읽은 현장 정보, 저장 없음.
 					observableCards = observableCards, -- 저장 상태가 아닌 탐험 화면용 임시 후보
 					fieldCheckpoint = S.Discovery.checkpointOf(state, site), -- 동일 탐험의 마지막 서버 접수 단계
+					floodState = if hydrology and (hydrology.status == "closed" or (hydrology.status == "reopened" and hydrology.day - hydrology.ended <= 2)) then hydrology.status else nil,
 					fromYear = site.fromYear,
 					locked = blocked,
 					unlocked = blocked == nil,
@@ -796,7 +798,7 @@ return function(D, S)
 				local route = routes[site.portId]
 				if route and (not best or route.distanceKm < best.distanceKm)
 					and state.ship.supplies >= route.supplies + daily * site.days
-					and not S.Discovery.siteBlockReason(state, site) then
+					and not S.Discovery.siteEntryBlockReason(state, site) then
 					best = { id = route.id, name = route.name, days = route.days, distanceKm = route.distanceKm,
 						siteName = site.name, supplies = route.supplies + daily * site.days }
 				end
@@ -1887,11 +1889,13 @@ return function(D, S)
 			view.buildCelebrate = D.PortBuildings.Projects.recentDone(state, state.portId)
 			local cardbook = S.Cardbook.get(state)
 			local routine, duel, duelResult = S.Cardbook.routineView(state, cardbook)
+			local practiceMatch, practiceResult = S.Cardbook.practiceView(state, ctx)
 			view.cardbook = {
 				faction = faction, leader = spec.leader, bonus = spec.bonus,
 				knowledgeCount = select(2, D.CardBook.knowledgeBonus(state.discovered, D.Cards.ById)),
 				owned = cardbook.owned, tier = spec.tier, deck = cardbook.deck, ids = spec.ids, slots = cardbook.slots,
 				pick = cardbook.pick and cardbook.pick.ids, practiceIds = S.Cardbook.practiceBook(state).ids,
+				practiceMatch = practiceMatch, practiceResult = practiceResult,
 				starterLoanReview = S.Quest.readyForAction(state,D.Quests.ById.intro_card_1,"starter"),
 				introLoanDuel = S.Quest.readyForAction(state,D.Quests.ById.intro_card_3,"starter"),
 				practiceDone = cardbook.practiceDone == true, day = math.floor(os.time() / 86400),

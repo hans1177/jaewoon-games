@@ -2427,7 +2427,9 @@ test('실물 재단복 9종은 실제 GLB 메시와 무료 원본·문화권 R15
   assert.match(pose,/local registeredCover = crownVisible or regionalVisible or featherVisible/, '실물 모자 상부를 그대로 사용');
   assert.match(pose,/hairOffsetY = math\.max\(hairOffsetY, 0\.30 \+ ext\.Y \* 0\.5 \/ target\.Size\.Y\)/, "머리띠 아래 경계가 이마 위에 위치");
   assert.match(pose,/local featherHat = model:FindFirstChild\("R15Asset_acc_feather_hat_Head"\)/);
-  assert.match(pose,/piece\.Transparency = if registeredCover or suppressHeadwear then 1 else 0/, "실물 모자와 예비 모자를 겹치지 않고 실물이 안 보일 때 허용된 예비 모자만 복원");
+  assert.match(pose,/local headbandVisible = residentWearableReady\(model:FindFirstChild\("R15Asset_acc_sailor_headband_Head"\)\)/, "실제로 보이는 선원 머리띠만 예비 모자 억제");
+  assert.match(pose,/piece\.Transparency = if registeredCover or headbandVisible or suppressHeadwear then 1 else 0/, "실물 모자·머리띠와 예비 모자를 겹치지 않고 실물이 안 보일 때 허용된 예비 모자만 복원");
+  assert.match(pose,/if registeredCover or backupCover then/, "머리띠만 착용할 때 두피를 모자처럼 숨기지 않는다");
   for (const height of [0.1, 0.2, 0.4, 0.8]) {
     const center = Math.max(0.14, 0.30 + height * 0.5);
     assert.ok(center - height * 0.5 >= 0.30 - 1e-9);
@@ -3292,9 +3294,13 @@ test('R15 주민 얼굴은 고전 데칼과 입체 원본을 각각 보존하고
   assert.doesNotMatch(face,/decal:Destroy\(\)/);
   assert.match(face,/child:IsA\("Decal"\) and child.Face == Enum.NormalId.Front/);
   assert.match(face,/child ~= decal and child:IsA\("Decal"\) and child.Face == Enum.NormalId.Front then\s+child.Transparency = 1/);
-  assert.doesNotMatch(face,/head\.TextureID\s*=/);
   const generated=source.slice(source.indexOf("function Pose.createR15("),source.indexOf("local headPart = model:FindFirstChild"));
-  assert.match(generated,/if citizenCloth and not parent:IsA\("WorldModel"\) and descendant:IsA\("MeshPart"\)\s+and not descendant:FindFirstChildWhichIsA\("FaceControls", true\) then\s+descendant.TextureID = ""\s+end\s+descendant.Color = skin/);
+  assert.doesNotMatch(generated,/descendant\.TextureID\s*=/, '생성 단계에서 원본 머리 텍스처를 미리 지우지 않는다');
+  assert.match(face,/local residentFace = head:GetAttribute\("MareResidentFaceLayer"\) == true/);
+  assert.match(source,/if citizenCloth and not outfit\.companion then headPart:SetAttribute\("MareResidentFaceLayer", true\) end/);
+  assert.match(face,/if residentFace and head:IsA\("MeshPart"\) then\s+head\.TextureID = ""\s+head\.DoubleSided = false\s+end/, '주민 고전 얼굴 분기에 한해 중복 투영 제거');
+  assert.equal((face.match(/head\.TextureID\s*=/g)||[]).length,1);
+  assert.equal((face.match(/head\.DoubleSided\s*=/g)||[]).length,1);
   // 기존 흰 얼굴 방지 기준은 평면 분기에 그대로 적용하고 입체 머리는 원본 맵과 단일 표현을 강제한다.
   // 실제 주민 머리의 표시 상태와 입체 메시 유효성을 먼저 확인한다.
   assert.match(face,/if residentFace then\s+if head:IsA\("MeshPart"\) and head.MeshId == "" then error\("RESIDENT_HEAD_MESH_EMPTY"\) end\s+head.Transparency = 0\s+head.LocalTransparencyModifier = 0\s+end/);
@@ -3302,7 +3308,7 @@ test('R15 주민 얼굴은 고전 데칼과 입체 원본을 각각 보존하고
   assert.ok(face.indexOf('RESIDENT_NATIVE_FACE_MESH_INVALID') < face.indexOf('if nativeFace then'));
   assert.match(source,/local faceOk = pcall\(drawFace,[^\n]+\)\s+if not faceOk then[\s\S]*?headPart:SetAttribute\("NpcFaceMode", "face_repair_required"\)/);
   const dynamicStart=face.indexOf('if nativeFace then');
-  const classicStart=face.indexOf('local decal = nil');
+  const classicStart=face.indexOf('if residentFace and head:IsA("MeshPart") then');
   assert.ok(dynamicStart>=0 && classicStart>dynamicStart);
   const dynamic=face.slice(dynamicStart,classicStart);
   const classic=face.slice(classicStart);
@@ -3327,12 +3333,14 @@ test('R15 주민 얼굴은 고전 데칼과 입체 원본을 각각 보존하고
     assert.match(step.code,/mode=="native_dynamic" and native and #front==0/);
     assert.match(step.code,/if mode=="classic_decal" then\s+assert\(#front==1/);
     assert.match(step.code,/h:GetAttribute\("MareResidentFaceLayer"\)==true/);
-    assert.match(step.code,/front\[1\]\.ClassName=="Decal" and front\[1\]\.Texture=="rbxasset:\/\/textures\/face\.png"/);
+    assert.match(step.code,/front\[1\]\.ClassName=="Decal" and \(front\[1\]\.Texture=="rbxasset:\/\/textures\/face\.png" or \(h:GetAttribute\("NpcCaptainFaceAsset"\)==true and front\[1\]\.Texture==h:GetAttribute\("NpcCaptainFaceTexture"\)\)\)/);
     assert.doesNotMatch(step.code,/front\[1\]:GetAttribute\("MareResidentFaceLayer"\)/);
   }
   assert.equal(captures.filter(step=>step.code?.includes('VILLAGER_CAPTURE_ANGLE_MISMATCH:')).length,96);
   assert.equal(captures.filter(step=>step.code?.includes('VILLAGER_ISOLATION_RESTORE_FAILED')).length,12);
-  assert.equal((generated.match(/descendant\.TextureID = ""/g)||[]).length,1);
+  assert.equal((generated.match(/descendant\.TextureID = ""/g)||[]).length,0);
+  assert.match(classic,/if residentFace and head:IsA\("MeshPart"\) then\s+head\.TextureID = ""\s+head\.DoubleSided = false\s+end/);
+  assert.doesNotMatch(classic,/SurfaceAppearance|\.ColorMap\s*=|\.NormalMap\s*=|\.RoughnessMap\s*=|\.MetalnessMap\s*=/, '원본 PBR 맵 보호');
   assert.match(source,/hairStyle == "short" and crownY - ext.Y \/ target.Size.Y < 0.20/);
   assert.match(source,/hairOffsetZ \+= math.clamp\(frontOverlap, 0, 0.18\)/);
   const shift=(style, height, depth, original=0)=>style==='short'&&0.65-height<0.20
@@ -4318,8 +4326,12 @@ test('R15 모발 장착은 길이 있는 헤어를 두상 높이에 억지로 �
   assert.doesNotMatch(pose,/piece:GetAttribute\("NpcHatCrown"\)/, '예비 원통이 실물 깃털모자 위로 나오지 않는다');
   assert.ok(pose.includes('local featherHat = model:FindFirstChild("R15Asset_acc_feather_hat_Head")'), '실제 깃털모자 슬롯으로 판정');
   const accessoryCleanup=pose.slice(pose.indexOf('local selectedSlot = "R15Asset_"'),pose.indexOf('if npcOutfit and UserInputService.TouchEnabled and detailLimit == 3 then',pose.indexOf('local selectedSlot = "R15Asset_"')));
-  assert.ok(accessoryCleanup.includes('residentWearableReady(model:FindFirstChild(selectedSlot))') && accessoryCleanup.includes('bone == candidate[2]'));
-  assert.ok(accessoryCleanup.indexOf('if selectedVisible then') < accessoryCleanup.indexOf('worn:Destroy()'));
+  assert.ok(accessoryCleanup.includes('local selected = model:FindFirstChild(selectedSlot)') && accessoryCleanup.includes('bone == candidate[2]'));
+  const readyGuard = accessoryCleanup.indexOf('if not residentWearableReady(selected) then return end');
+  const remove = accessoryCleanup.indexOf('worn:Destroy()');
+  assert.ok(readyGuard >= 0 && remove > readyGuard, '실제 보이는 교체본이 준비된 뒤에만 이전 장신구 제거');
+  assert.ok(accessoryCleanup.includes('bone ~= "Head" or coversHead(worn) == coversHead(selected)'), '머리 장식과 머리쓰개는 같은 종류끼리만 교체');
+  for (const cover of ['ResidentRegionalHeadwear','R15Asset_acc_feather_hat_Head','R15Asset_acc_sailor_headband_Head','R15Asset_cc0_crown_Head','R15Asset_cc0_crown_ornate_Head']) assert.ok(accessoryCleanup.includes(cover), '머리쓰개 분류 보존: '+cover);
   assert.match(pose,/if npcOutfit then\s+local wanted = nil\s+for _, spec in specs do/);
   assert.match(pose,/if featherHat then\s+for _, mesh in featherHat:GetDescendants\(\) do\s+if mesh:IsA\("BasePart"\) and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then\s+featherVisible = true/, '실물 모자의 가시성 확인 후 중첩을 정리');
   assert.ok(!pose.includes('local fittedUpperReady = false'), '기본복 삭제 조건 제거');
@@ -6657,7 +6669,7 @@ test('선박 검수는 검증된 개발 검사 조건 변경만 제외한다',{s
   assert.match(block,/HEAD\^2[^\n]*"\$PR_HEAD"/);
   assert.match(block,/HEAD\^1[^\n]*"\$PR_BASE"/);
   assert.match(code,/id: review_source\n[^\n]*steps\.ship_change\.outputs\.qa_only != 'true'/);
-  const baseline=code.replace("        if: steps.qa_scope.outputs.mode != 'art_docs'\n        run: |\n          curl","        run: |\n          curl");
+  const baseline=code.replace(/        if: steps\.qa_scope\.outputs\.mode != 'art_docs'(?: && steps\.qa_scope\.outputs\.mode != 'mybox_backup')?\n        run: \|\n          curl/,"        run: |\n          curl");
   assert.notEqual(baseline,code);
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mare-ship-scope-'));
   try{

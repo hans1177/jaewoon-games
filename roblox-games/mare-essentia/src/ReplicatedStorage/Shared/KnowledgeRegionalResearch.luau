@@ -76,6 +76,17 @@ local Rows = {
 		{ kind = "science", topic = "industry", entityType = "concept", discipline = "physics", evidence = "documented",
 			era = "1831년 실험", region = "london", relatedDisciplines = { "mechanics" }, tags = { "전자기 유도", "융합 연구" },
 			relations = { { type = "requires", target = "study_faraday_induction_ring" }, { type = "requires", target = "study_bockler_watermill_drive" } } } },
+
+	-- Playable evidence/report step for comparative_public_health_records. Municipal operation remains separate.
+	{ "study_graunt_health_records", "런던 보건 장부 비교", "Medicine", "Rare",
+		"존 그론트는 런던의 사망 장부를 모아 여러 해와 지역의 집계가 어떻게 다른지 살폈다. 집계 기준이 다르면 숫자를 그대로 견줄 수 없다.",
+		"런던 서재: 의학·수학·윤리학의 개별 보고를 대조", 40, 110, 1662,
+		{ found = { "med_circulation", "math_place_value", "study_grotius_promise_obligation" },
+			reported = { "med_circulation", "math_place_value", "study_grotius_promise_obligation" }, studyOnly = true }, "london",
+		{ kind = "archive", topic = "health", entityType = "work", discipline = "medicine", evidence = "documented",
+			era = "1662년 런던 초판", region = "london", relatedDisciplines = { "public_health", "mathematics", "ethics" },
+			tags = { "공중보건", "기록 비교" }, relations = { { type = "requires", target = "med_circulation" },
+				{ type = "requires", target = "math_place_value" }, { type = "requires", target = "study_grotius_promise_obligation" } } } },
 }
 local Articles = {
 	ea_hunminjeongeum_haerye = { topic = "", summary = "1446년 간행된 해례본은 새 문자의 글자 모양과 발음 원리, 쓰는 예를 함께 설명한다.", details = "글자를 보고 소리를 짐작할 수 있을까? 해례의 자음과 모음 배열을 견주며, 문자를 만든 기준을 읽는다.", context = "부산의 서재는 연구 시작점이며 해례본의 간행지가 아니다.", sources = { "https://www.unesco.org/en/memory-world/hunminjeongum-manuscript" } },
@@ -155,6 +166,14 @@ local Articles = {
 		context = "수차 도해는 동력을 설명하는 독립 비교 자료이며 패러데이가 이를 사용했다는 뜻은 아니다. 이 카드는 원리의 이해만 기록한다. 실제 발전기 제조·거래, 시의 발전소 설치·가동과 배전은 별도다.",
 		sources = { "패러데이의 실험 연구 원문 1권 · https://museufaraday.tecnico.ulisboa.pt/Books/Experimental%20Researches%20in%20Electricity%2C%20Volume%201%2C%20by%20Michael%20Faraday.html",
 			"스미스소니언 1831년 발전기의 전시 모형 · https://www.si.edu/object/model-faradays-dynamo-1831%3Anmah_709848" },
+	},
+
+	study_graunt_health_records = {
+		topic = "", summary = "1662년 런던에서 존 그론트는 교구별 사망 집계를 모아 해와 지역에 따른 차이를 비교했다.",
+		details = "어떤 장부는 포함하는 구역이나 기록 기준이 달랐다. 서재에서는 이름이 아니라 구역별 총계를 대조하고, 적힌 분류가 실제로 무엇을 뜻하는지 확인한다.",
+		context = "의학·수학·윤리학 보고는 플레이어가 함께 읽는 별개의 증거다. 그론트가 게임 속 세 자료를 참조했다는 뜻은 아니다. 관측과 기록의 연구이며 급수 시설·병원 운영 또는 치료 지침이 아니다.",
+		sources = { "웰컴 컬렉션 1662년 런던 판본 · https://wellcomecollection.org/works/ear22f7e",
+			"폴저 셰익스피어 도서관 1662년 판본 목록 · https://catalog.folger.edu/record/477459" },
 	},
 }
 local ById = {}

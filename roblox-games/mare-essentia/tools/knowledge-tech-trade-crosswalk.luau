@@ -217,10 +217,11 @@ for _, d in ipairs(E.CIVIL_TECH) do
 		economyEffectsAdded = d.effects, fixedGoodPriceEffect = false, directlyRequiresKnowledgeCard = false,
 	})
 end
-local localTech = array()
+local localTech, industrialTech = array(), array()
+local catalogueWorld = E.newWorld({year = 1517, seed = 21910})
 local q = assert(E.QANAT_STUDY)
 local qn = assert(E.CIVIL_TECH_BY_ID[q.technology])
-local qanatTown = { id = q.portId, civTech = {}, bld = {farm = 1}, tech = {[qn.field] = qn.level},
+local qanatTown = { id = q.portId, civTech = {}, produces = catalogueWorld.towns[q.portId].produces, bld = {farm = 1}, tech = {[qn.field] = qn.level},
 	stage = qn.stage, stock = {[qn.resource] = 1}, treasury = qn.cost }
 check(P.Ports[q.portId] ~= nil and K.ById[q.geography] ~= nil and C.ById[q.finding] ~= nil
 	and C.ById[q.finding].visitPort == q.portId, "local qanat cards and filing city are real")
@@ -229,11 +230,28 @@ check(E.technologyStatus({id = "lisbon"}, qn) == "outside"
 E.recordQanatDossier({towns = {[q.portId] = qanatTown}})
 check(E.technologyStatus(qanatTown, qn) == "ready", "local qanat dossier and economic conditions")
 check(E.technologyView(qanatTown, 1517).total == #worldTech + 1
-	and E.technologyView({id = "lisbon",civTech = {},stage = 1},1517).total == #worldTech,
+	and E.technologyView(catalogueWorld.towns.lisbon, 1517).total == #worldTech,
 	"local extension does not raise every city's catalogue")
 table.insert(localTech,{id = q.technology, port = q.portId, discovery = q.finding, priorReport = q.geography,
 	worldEconomyField = qn.field, minFieldScore = qn.level, minWorldCityStage = qn.stage,
 	facility = qn.facility, resource = qn.resource, treasuryCost = qn.cost, effect = qn.effects})
+
+-- Current live code catalogue; this read-only export does not turn design rows into game rules.
+for _, node in ipairs(E.INDUSTRIAL_TECH) do
+	local recipe = PC.ById[node.recipe]
+	local eligiblePorts, reports = array(), array()
+	for _, id in ipairs(catalogueWorld.order) do
+		if E.hasIndustrialRecipe(catalogueWorld.towns[id], node) then table.insert(eligiblePorts, id) end
+	end
+	for _, id in ipairs(node.reports) do
+		local knowledge = K.ById[id]
+		table.insert(reports, {id = id, discipline = knowledge and knowledge.disc})
+	end
+	table.insert(industrialTech, {id = node.id, eligiblePorts = eligiblePorts, reports = reports,
+		worldEconomyField = node.field, minFieldScore = node.level, minWorldCityStage = node.stage,
+		facility = node.facility, inputGood = node.resource, treasuryCost = node.cost, recipe = node.recipe,
+		outputGood = recipe and PC.goodId(recipe), capacityBonus = node.capacityBonus, requiresMunicipalDossier = true})
+end
 
 local firstResearch, supplyCandidates = array(), array()
 for _, id in ipairs(keys(FirstR.ByTech)) do
@@ -257,6 +275,7 @@ local runtimeCoverage = {
 	authority = "native_source",
 	baselineCityIds = array(),
 	localizedCity = localTech,
+	industrialCity = industrialTech,
 	firstResearch = firstResearch,
 	firstAdoptionEligible = #worldTech,
 	supplyCandidates = supplyCandidates,
@@ -431,7 +450,8 @@ local summary = {
 	reportCardsWithDirectEffects = reportDirect, reportCardsWithGoodsEffects = goodsEffectCount,
 	exactGoodsWithReportSaleBonus = #keys(recognizedSales), encyclopediaOnlyCards = #nodes - reportCount, encyclopediaOnlyByField = encyclopediaOnlyByField,
 	reportNodesWithoutDirectModifier = reportCount - reportDirect, worldEconomicFields = #fields, worldTech = #worldTech,
-	activeCityTechnologyIds = #worldTech + #localTech, localizedWorldTech = #localTech,
+	activeCityTechnologyIds = #worldTech + #localTech + #industrialTech, localizedWorldTech = #localTech,
+	industrialWorldTech = #industrialTech,
 	firstResearchRoutes = #firstResearch, firstSupplyRoutes = #supplyCandidates,
 	personalTech = #personalTech, portInvestmentLevels = #harborLevels, worldCityStages = #worldStages, localJointTechLevelsAboveZero = #jointSteps,
 	registeredTradeGoods = #goods, productionRecipes = #recipes, regionalBrandsRegistered = registeredBrandCount,
