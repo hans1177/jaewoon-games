@@ -2558,7 +2558,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	for _, spec in specs do
 		local assetName, boneName = spec[1], spec[2]
 		local beardFit = NPC_BEARD_FIT[assetName]
-		local residentHeadFit = citizenResident and boneName == "Head" and Pose.ResidentHeadwear.get(assetName)
+		-- The shared R15 beard has a measured face anchor. Leave any explicit mob offset alone.
+		local measuredMobBeard = not npcOutfit and boneName == "Head" and assetName == "hair_beard" and spec[8] == nil
+		local residentHeadFit = (citizenResident or measuredMobBeard) and boneName == "Head" and Pose.ResidentHeadwear.get(assetName)
+		local checkHeadGeometry = boneName == "Head" and (npcOutfit or measuredMobBeard)
 		local baseSlot = cultureSlots[assetName] or assetName
 		local residentBoot = residentBoots ~= nil and baseSlot == "outfit_boot"
 		if residentBoot and officialBootPair and (boneName == "LeftLowerLeg" or boneName == "RightLowerLeg") then
@@ -2671,7 +2674,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local previousHead = nil
 		-- Ignore intentional distance hiding here: a sound worn mesh must
 		-- take the existing LOD restore path instead of being cloned again.
-		if equipped and npcOutfit and boneName == "Head"
+		if equipped and checkHeadGeometry
 			and not Pose.ResidentHeadwear.hasVisibleGeometry(equipped, true) then
 			previousHead = equipped
 			equipped = nil
@@ -2708,7 +2711,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			local equippedVisible = false
 			for _, part in equipped:GetDescendants() do
 				if part:IsA("BasePart") and part.Transparency < 0.95 and part.LocalTransparencyModifier < 0.95
-					and (not npcOutfit or boneName ~= "Head" or Pose.ResidentHeadwear.visibleGeometry(part)) then
+					and (not checkHeadGeometry or Pose.ResidentHeadwear.visibleGeometry(part)) then
 					equippedVisible = true
 					break
 				end
@@ -2753,7 +2756,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			elseif item:IsA("BasePart") then
 				table.insert(parts, item)
 				if item.Transparency < 0.95 and item.LocalTransparencyModifier < 0.95
-					and (not npcOutfit or boneName ~= "Head" or Pose.ResidentHeadwear.visibleGeometry(item)) then
+					and (not checkHeadGeometry or Pose.ResidentHeadwear.visibleGeometry(item)) then
 					visibleHeadwearParts += 1
 				end
 			end
