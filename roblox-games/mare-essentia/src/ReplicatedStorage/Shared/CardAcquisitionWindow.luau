@@ -541,8 +541,10 @@ local function campaignPath(list,story,view,ctx,accent,picker,compact)
 				else action("CampaignTrade","교역소 보기",function() ctx.onCampaign("Trade",q) end) end
 			elseif q.kind=="discover_card" then
 				local site=ctx.site(q.exploreSite,q.id)
-				info.Text=site and (site.locked or site.name) or "현장으로 이동"
-				if site and site.unlocked and (site.left or 0)>0 then
+				local inquiry=site and site.storyInquiry
+				local fieldReady=inquiry and inquiry.questId==q.id and not inquiry.locked and not inquiry.recordReady
+				info.Text=if fieldReady then site.name else (site and ((inquiry and inquiry.locked) or site.locked or site.name) or "현장으로 이동")
+				if site and (fieldReady or (site.unlocked and (site.left or 0)>0)) then
 					action("CampaignField","현장 조사",function() ctx.onDiscover(q,site,"campaign",nil,false) end)
 				end
 			elseif q.kind=="choice" and live and live.story2 and not live.story2.picked then

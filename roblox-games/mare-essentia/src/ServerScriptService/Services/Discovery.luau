@@ -252,6 +252,20 @@ return function(D, S)
 			and table.find(site.pool,clue.cardId)~=nil and not cardBlockReason(state,D.Cards.ById[clue.cardId])
 	end
 
+	-- This chapter compares two grounded written accounts; a folklore card
+	-- does not turn its explicitly authored observation into a boss fight.
+	local DOCK_INQUIRY, DOCK_RECORDS = "amsterdam_dock_accounts", {"sailors_song","witness_log"}
+	local function dockInquiry(quest,site)
+		return quest and quest.id=="ch6_1" and site.id=="amsterdam_fog"
+			and site.portId=="amsterdam" and quest.cardId=="myth_dutchman"
+	end
+	local function inquiryStory(state,site)
+		local quest=D.Quests.ById.ch6_1
+		if not dockInquiry(quest,site) or not exactStorySite(state,quest,site) then return nil end
+		return {questId=quest.id,cardId=quest.cardId,locked=siteBaseBlockReason(state,site),
+			recordReady=S.Quest.progress(state,quest)>=quest.amount}
+	end
+
 	local function bossRoomStory(state,site)
 		local quest=D.Quests.ById.q_lost_chart_house
 		if not quest or quest.exploreSite~=site.id or not quest.fieldBossRoom or not exactStorySite(state,quest,site) then return nil end
@@ -286,6 +300,9 @@ return function(D, S)
 			if story.fieldBossRoom and S.Quest.progress(state,story)>=story.amount then
 				return false,"이미 기록한 서재예요. 저널에서 조사 결과를 확인하세요."
 			end
+			if dockInquiry(story,site) and S.Quest.progress(state,story)>=story.amount then
+				return false,"이미 확인한 증거예요. 저널에서 조사 결과를 확인하세요."
+			end
 		end
 		if clueId~=nil then
 			clue=type(clueId)=="string" and D.Quests.ById[clueId]
@@ -313,10 +330,13 @@ return function(D, S)
 		nextFieldRunId += 1
 		-- [서버 편성] 클라이언트가 보낸 위험도·적 수·최대 체력은 읽지 않는다.
 		local enemyCount, bossCount = D.ActionCombat.fieldEnemyCounts(site.minLevel)
+		local inquiry = if dockInquiry(story,site) then DOCK_INQUIRY else nil
+		if inquiry then enemyCount,bossCount=0,0 end
 		local encounter={enemyCount=enemyCount,bossCount=bossCount,bossMaxHp=D.ActionCombat.fieldEnemyMaxHp("boss"),
-			storyGuard=story and story.fieldGuard,bossRoom=bossRoom}
+			storyGuard=story and story.fieldGuard,bossRoom=bossRoom,inquiry=inquiry}
 		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = stageAtEntry, cardId=if acquisition then observation elseif target then target elseif cp then cp.cardId else nil,
-			cardAcquisitionId=acquisition,courtSurveyId=survey,storyQuestId=story and story.id,storyClueId=clue and clue.id,encounter=encounter,companionArchive=companionArchive==true, bossRoomEntered=bossRoom~=nil and stageAtEntry>0 }
+			cardAcquisitionId=acquisition,courtSurveyId=survey,storyQuestId=story and story.id,storyClueId=clue and clue.id,encounter=encounter,companionArchive=companionArchive==true, bossRoomEntered=bossRoom~=nil and stageAtEntry>0,
+			inquiryRead=if inquiry and stageAtEntry>0 then #DOCK_RECORDS else 0 }
 		-- 편성만 확정한다. 현장 위치·공격 판정은 아직 서버에 이관하지 않았다.
 		return true, "", nextFieldRunId, table.clone(encounter)
 	end
@@ -331,6 +351,22 @@ return function(D, S)
 		end
 		local stage, cardId = p.stage, p.observedCardId
 		local bossRoom=run.encounter.bossRoom
+		if p.inquiryRecord~=nil then
+			local q=run.storyQuestId and D.Quests.ById[run.storyQuestId]
+			local index=if type(p.inquiryRecord)=="string" then table.find(DOCK_RECORDS,p.inquiryRecord) else nil
+			if not index or run.encounter.inquiry~=DOCK_INQUIRY or p.bossRoom~=nil or run.stage~=0
+				or stage~=1 or cardId~=run.cardId or not dockInquiry(q,site)
+				or not exactStorySite(state,q,site) or siteBaseBlockReason(state,site) then
+				return false,"현재 부두의 조사 기록이 아니에요"
+			end
+			if index<=run.inquiryRead then return true,"" end
+			if index~=run.inquiryRead+1 then return false,"선원들의 노래 수첩을 먼저 확인하세요" end
+			run.inquiryRead=index
+			return true,"" -- 두 원천을 확인해도 아직 발견·보상을 확정하지 않아요.
+		end
+		if run.encounter.inquiry==DOCK_INQUIRY and run.stage==0 and stage==1 and run.inquiryRead<#DOCK_RECORDS then
+			return false,"노래 수첩과 목격 기록을 모두 확인하세요"
+		end
 		if p.bossRoom~=nil then
 			-- Door acknowledgement binds the current story run and site; it is not hit/kill proof.
 			local quest=run.storyQuestId and D.Quests.ById[run.storyQuestId]
@@ -393,9 +429,9 @@ return function(D, S)
 		-- 이전 장면의 지연 응답이나 다른 항구에서의 정산이 현재 탐험을 변경하지 못하게 한다.
 		if not run or run.id ~= p.runId or run.committed or not site or site.id ~= run.siteId
 			or site.portId ~= state.portId or type(p.hits) ~= "table" then return false, "숙련 정산 요청이 올바르지 않아요" end
-		if run.courtSurveyId or run.cardAcquisitionId or run.companionArchive then
+		if run.courtSurveyId or run.cardAcquisitionId or run.companionArchive or run.encounter.inquiry==DOCK_INQUIRY then
 			run.committed = true
-			return true, "" -- 반복 항로로 기존 무기 경험치·랜덤 발견 보상을 복제하지 않는다.
+			return true, "" -- 반복 조사나 비전투 기록을 무기 경험치로 바꾸지 않는다.
 		end
 		local limit = math.min(120, math.floor(math.max(0, os.clock() - run.started) / 0.2) + 1)
 		local total, count = 0, 0
@@ -760,5 +796,5 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
-	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf, bossRoomStory = bossRoomStory }
+	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf, bossRoomStory = bossRoomStory, inquiryStory = inquiryStory }
 end

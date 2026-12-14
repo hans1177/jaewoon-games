@@ -4752,10 +4752,13 @@ function FieldScene.start(opts)
 	folder:SetAttribute("FieldRouteStep", found)
 	folder:SetAttribute("FieldRouteTotal", nodeCount)
 	local isWildlife = targetCard and (targetCard.field == "Zoology" or (targetCard.meta and targetCard.meta.kind == "animal")) == true
-	local rareTrace = targetCard and (targetCard.rarity == "Rare" or targetCard.rarity == "Epic" or targetCard.rarity == "Legendary") == true
+	local dockInquiry = opts.siteId=="amsterdam_fog" and targetCard and targetCard.id=="myth_dutchman"
+		and opts.fieldEncounter and opts.fieldEncounter.inquiry=="amsterdam_dock_accounts"
+	local rareTrace = dockInquiry or (targetCard and (targetCard.rarity == "Rare" or targetCard.rarity == "Epic" or targetCard.rarity == "Legendary") == true)
 	folder:SetAttribute("FieldTargetCard", targetCard and targetCard.id or "")
 	-- [신화 기록] 실제 기존 전설 카드만 선택한다. 승인되지 않은 괴물 외형은 생성하지 않는다.
-	folder:SetAttribute("FieldMythRoute", targetCard ~= nil and string.sub(targetCard.id, 1, 5) == "myth_")
+	folder:SetAttribute("FieldMythRoute", not dockInquiry and targetCard ~= nil and string.sub(targetCard.id, 1, 5) == "myth_")
+	if dockInquiry then folder:SetAttribute("FieldInvestigation","amsterdam_dock_accounts") end
 	folder:SetAttribute("FieldRareTraceTotal", if rareTrace then 2 else 0)
 	folder:SetAttribute("FieldRareTraceFound", 0)
 
@@ -4768,7 +4771,8 @@ function FieldScene.start(opts)
 		pl.refreshObjective()
 	end))
 	if targetCard then
-		questHint.Text = if folder:GetAttribute("FieldMythRoute") then (if rareTrace then "전설의 증거 0/2 · " else "전설 기록 조사 · ") .. targetCard.name
+		questHint.Text = if dockInquiry then "부두 조사 · 먼저 선원들의 노래 수첩을 읽으세요"
+			elseif folder:GetAttribute("FieldMythRoute") then (if rareTrace then "전설의 증거 0/2 · " else "전설 기록 조사 · ") .. targetCard.name
 			elseif rareTrace then "희귀 조사: 흔적 0/2 → " .. targetCard.name
 			else (if isWildlife then "관찰 · " else "조사 · ") .. targetCard.name
 	end
@@ -4960,7 +4964,7 @@ function FieldScene.start(opts)
 		light.Enabled = i == found + 1
 		light.Parent = anchor
 		local pp = Instance.new("ProximityPrompt")
-		pp.ActionText = if extraction then "탈출 확인" elseif guardedTransit then "기록 확보" elseif special then (if isWildlife then "동물 관찰" else "지식 기록") else "조사"
+		pp.ActionText = if dockInquiry then "두 기록 대조" elseif extraction then "탈출 확인" elseif guardedTransit then "기록 확보" elseif special then (if isWildlife then "동물 관찰" else "지식 기록") else "조사"
 		pp.KeyboardKeyCode = Enum.KeyCode.T -- 회전 스킬 E와 구분
 		pp.ObjectText = if extraction then "탐험 입구" elseif guardedTransit then tostring(anchor:GetAttribute("FieldZoneName") or "경계 구역") elseif special then targetCard.name else tostring(anchor:GetAttribute("FieldZoneName") or "발견물")
 		pp.HoldDuration = 0.6
@@ -4969,7 +4973,7 @@ function FieldScene.start(opts)
 		pp.Enabled = i == found + 1 and not (special and rareTrace)
 		pp.Parent = anchor
 		-- [발견물 외형] 대표 모양 실물·실루엣·조건·동물 반응·조사 방법
-		local stage = if special and DiscoveryStage then DiscoveryStage.setup({
+		local stage = if special and not dockInquiry and DiscoveryStage then DiscoveryStage.setup({
 			folder = folder, pos = pos, anchor = anchor, prompt = pp, card = targetCard,
 			placeModel = placeModel, say = say, season = season, isFinished = function() return finished end,
 		}) else nil
@@ -4980,19 +4984,49 @@ function FieldScene.start(opts)
 			for clueIndex = 1, 2 do
 				local cluePos = ORIGIN + scatter(36)
 				if bossRoom then cluePos = bossRoom.center + Vector3.new(if clueIndex==1 then -23 else 23,0,-16) end
+				if dockInquiry then
+					local side = if clueIndex==1 then -1 else 1
+					local dry
+					local dryRay=RaycastParams.new()
+					dryRay.FilterType,dryRay.FilterDescendantsInstances=groundRay.FilterType,groundRay.FilterDescendantsInstances
+					dryRay.IgnoreWater=false
+					for _, offset in {{24,58},{34,70},{20,39}} do
+						local point=ORIGIN+Vector3.new(side*offset[1],40,half-offset[2]-(if clueIndex==1 then 0 else 25))
+						local hit=workspace:Raycast(point,Vector3.new(0,-90,0),dryRay)
+						if hit and hit.Material~=Enum.Material.Water and hit.Normal.Y>=0.8 then dry=hit.Position;break end
+					end
+					if not dry then
+						questHint.Text="이 부두의 조사대를 놓을 수 없어요. 현장에 다시 입장해 주세요."
+						continue
+					end
+					cluePos=dry
+				end
 				local clue = part(folder, Vector3.new(2.2, 0.35, 2.2), CFrame.new(cluePos + Vector3.new(0, 0.25, 0)),
 					Color3.fromRGB(164, 138, 79), Enum.Material.Slate)
 				clue.Name = "FieldEvidence" .. clueIndex
 				clue.Transparency = 1 -- [발견물 외형] 기본 도형 대신 등록 돌 모델을 흔적으로 보여 준다
 				clue.CanCollide = false
-				local clueModel = placeModel(folder, "Terrain", "kenney_stone_smallFlatA", cluePos, 2.4, false)
+				local clueModel
+				if dockInquiry then
+					clue.CanQuery,clue.CanTouch,clue.CastShadow=false,false,false
+					local asset=if clueIndex==1 then "journal-closed" else "journal-open"
+					if AssetIds["Relics/"..asset] then clueModel=placeModel(folder,"Relics",asset,cluePos,2.2,false) end
+					if not clueModel then
+						clue:Destroy()
+						questHint.Text="부두 기록 원본이 아직 불러와지지 않았어요. 잠시 뒤 다시 입장해 주세요."
+						continue
+					end
+				else
+					clueModel=placeModel(folder,"Terrain","kenney_stone_smallFlatA",cluePos,2.4,false)
+				end
 				if clueModel then
-					clueModel.Name = "FieldEvidenceStone" .. clueIndex
-					clue.Destroying:Connect(function() if clueModel.Parent then clueModel:Destroy() end end)
+					clueModel.Name=(if dockInquiry then "FieldDockRecord" else "FieldEvidenceStone")..clueIndex
+					-- Leave the physical records in view for the final comparison.
+					if not dockInquiry then clue.Destroying:Connect(function() if clueModel.Parent then clueModel:Destroy() end end) end
 				end
 				local cluePrompt = Instance.new("ProximityPrompt")
-				cluePrompt.ActionText = if folder:GetAttribute("FieldMythRoute") then "전설 증거 조사" elseif isWildlife then "동물 흔적 조사" else "현장 단서 조사"
-				cluePrompt.ObjectText = targetCard.name
+				cluePrompt.ActionText = if dockInquiry then "읽기" elseif folder:GetAttribute("FieldMythRoute") then "전설 증거 조사" elseif isWildlife then "동물 흔적 조사" else "현장 단서 조사"
+				cluePrompt.ObjectText = if dockInquiry then (if clueIndex==1 then "선원들의 노래 수첩" else "밤의 목격 기록") else targetCard.name
 				cluePrompt.KeyboardKeyCode = Enum.KeyCode.T
 				cluePrompt.HoldDuration = 0.5
 				cluePrompt.MaxActivationDistance = 12
@@ -5000,9 +5034,33 @@ function FieldScene.start(opts)
 				cluePrompt.Parent = clue
 				cluePrompt.Triggered:Connect(function()
 					if finished or not clue.Parent then return end
+					if dockInquiry then
+						local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+						if not root or not root:IsA("BasePart") or (root.Position-clue.Position).Magnitude>14
+							or workspace:GetAttribute("FieldCombatReady")~=true or clue:GetAttribute("FieldInquiryPending") then return end
+						if clueIndex~=clues+1 then say("선원들의 노래 수첩을 먼저 확인하세요.",3);return end
+						clue:SetAttribute("FieldInquiryPending",true)
+						local ok,ack=pcall(function()
+							return opts.onInquiry and opts.onInquiry(if clueIndex==1 then "sailors_song" else "witness_log", targetCard.id)
+						end)
+						if not clue.Parent or finished then return end
+						clue:SetAttribute("FieldInquiryPending",nil)
+						if not ok or ack~=true then say("기록 접수에 실패했어요. 같은 자리에서 다시 시도하세요.",3.5);return end
+					end
 					clues += 1
 					folder:SetAttribute("FieldRareTraceFound", clues)
 					clue:Destroy()
+					if dockInquiry then
+						if clues==1 then
+							questHint.Text="기록 1/2 · 맞은편 선창의 밤 목격 기록을 확인하세요"
+							say("선원들의 노래에는 폭풍을 뚫고 곶을 돌려다 저주받은 배가 나와요.",5)
+						else
+							pp.Enabled=true
+							questHint.Text="기록 2/2 · 두 기록을 비교해 결론을 남기세요"
+							say("목격 기록에는 폭풍 없는 밤, 짐을 실은 상선 옆에 나타났다고 적혀 있어요.",5)
+						end
+						return
+					end
 					questHint.Text = string.format(if folder:GetAttribute("FieldMythRoute") then "전설의 증거 %d/2 · %s" else "희귀 조사: 흔적 %d/2 → %s", clues, targetCard.name)
 					if clues >= 2 then
 						pp.Enabled = true
@@ -5019,6 +5077,11 @@ function FieldScene.start(opts)
 			if special then
 				if bossRoom and (not bossRoom.active or not bossRoom.defeated) then
 					say("보스방에서 화산재 거상을 물리친 뒤 기록을 조사해 주세요.",3.5); return
+				end
+				if dockInquiry then
+					local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+					if not root or not root:IsA("BasePart") or (root.Position-anchor.Position).Magnitude>14
+						or (folder:GetAttribute("FieldRareTraceFound") or 0)<2 then return end
 				end
 				if folder:GetAttribute("FieldBossClueState") == "guarded" then
 					for _, enemy in enemies do
@@ -11462,6 +11525,8 @@ function FieldScene.start(opts)
 	end
 
 	task.spawn(function()
+		-- The authored dock records are a field visit, not a hazard encounter.
+		if dockInquiry then return end
 		task.wait(14)
 		local fired, barrelUsed = {}, false
 		while not finished and folder.Parent do
