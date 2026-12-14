@@ -59,7 +59,7 @@
 
 이미 공개 승인을 받은 배경은 기존 저장소의 `mare/mybox-stage/<slug>`에 올리면 별도 버튼 없이 입고 대기열에 들어간다. **하나의 일반 커밋에 정확히 GLB와 같은 이름의 `.glb.license.json` 두 파일만** 넣는다. 기존 지상·해상 경로 및 출처 조건을 그대로 적용한다. 다른 경로, 포크, 삭제·복합 커밋과 임의 URL은 받지 않는다. 증빙에 저자·출처, 공개 사용 라이선스, 원본 SHA-256이 있어야 한다.
 
-`main`의 **MYBOX Backdrop Intake Sweep**이 기존 전용 Windows 실행기 큐에서 돌며 예약 주기는 약 20분이다. GitHub 실행 지연과 앞선 대기열에 따라 더 늦을 수 있다. 한 번에 새 원본 최대 3쌍을 처리하고, 보류된 항목 뒤의 제출도 순서대로 확인한다. 기존 전용 플래그 `MYBOX_DEDICATED_RUNNER=true` 및 온라인 `roblox-mybox-dedicated` 러너가 필요하며 공용 Studio 러너로 대신 실행하지 않는다. 전용 상태나 스케줄 실행 여부는 Actions에서 확인한다.
+`main`의 **MYBOX Backdrop Intake Sweep**이 기존 전용 Windows 실행기 큐에서 돌며 예약 주기는 5분이다. GitHub 실행 지연, API 요청 제한, 앞선 대기열에 따라 실제 입고는 더 늦을 수 있다. 한 번에 새 원본 최대 3쌍을 처리하고, 보류된 항목 뒤의 제출도 순서대로 확인한다. 기존 전용 플래그 `MYBOX_DEDICATED_RUNNER=true` 및 온라인 `roblox-mybox-dedicated` 러너가 필요하며 공용 Studio 러너로 대신 실행하지 않는다. 전용 상태나 스케줄 실행 여부는 Actions에서 확인한다.
 
 고정된 커밋의 두 Git blob과 SHA-256을 확인하고 N드라이브에 파일을 다시 읽어 영수증을 남긴다. 이미 검증된 쌍은 중복 복사하지 않고 기존 파일은 덮어쓰지 않는다. `MYBOX_INTAKE_AUTO_HELD`는 그 파일 쌍의 보류이며 등록 재시도를 뜻하지 않는다. N드라이브 영수증은 **원본 보관 증빙만**이다. 시각·권리 검수, Roblox 등록, 게임 연결, 배포나 MYBOX 클라우드 동기화를 승인·보장하지 않는다.
 
