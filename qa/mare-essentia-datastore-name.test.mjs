@@ -6147,8 +6147,14 @@ test('항구 지도는 현재 장면의 실제 해금 시설만 표시하며 기
   assert.match(map,/pin:SetAttribute\("FacilityWorldPosition", site.pos\)/);
   assert.match(map,/H.harborPage = "finance"/);
   assert.match(map,/openTab\(site.tab\)/);
-  assert.match(game,/mapPanel.LayoutOrder, facilityIndex.LayoutOrder = facilityIndex.LayoutOrder, mapPanel.LayoutOrder/);
-  assert.match(game,/if mapPanel and \(mainInner.AbsoluteSize.Y < 530 or mainInner.AbsoluteSize.X < 500\)/);
+  // The live map remains in the content area; its shortcut tabs no longer reorder above it on narrow screens.
+  const harborTabs=game.split('bar.Name = "HarborFacilityIndex"')[1].split('return H.attachSectionTabs(bar)')[0];
+  assert.match(harborTabs,/button\.LayoutOrder = i/);
+  assert.doesNotMatch(harborTabs,/UIGridLayout/);
+  const rail=game.split('function H.attachSectionTabs(bar)')[1].split('-- 핵심 수치 띠')[0];
+  assert.match(rail,/rail\.ScrollingDirection = Enum\.ScrollingDirection\.Y/);
+  assert.match(rail,/bar\.Parent = rail/);
+  assert.match(game,/local bodyX = if tabs or hasInnerTabs then railW \+ 12 else 6/);
   assert.match(game,/local metric = mkLabel\(button, metrics\[item\[4\]\], 13, if page == item\[2\] then INK else INK_SOFT, page == item\[2\]\)/);
 });
 
@@ -6456,7 +6462,10 @@ test('교역 소식과 일반 길드 의뢰는 거래소에서만 제공하고 �
   const market=game.split('function RENDERERS.market()')[1].split('function RENDERERS.route()')[0];
   const guild=market.split('if page == "guild" then')[1].split('if page == "news" then')[0];
   const news=market.split('if page == "news" then')[1].split('-- 거래소 등록 수량')[0];
-  assert.ok(harbor.includes('local rows = math.ceil(4 / cols)'));
+  assert.ok(harbor.includes('return H.attachSectionTabs(bar)'));
+  for (const page of ['overview','finance','build','depart']) {
+    assert.match(harbor, new RegExp('\\{ "[^"]+", "' + page + '", "[^"]+" \\}'));
+  }
   assert.ok(!harbor.includes('if page == "trade" then'));
   assert.ok(!harbor.includes('길드 의뢰 보드'));
   assert.ok(harbor.includes('call("Resupply", { what = "both" })'));
