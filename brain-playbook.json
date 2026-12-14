@@ -441,6 +441,24 @@
       "successes": 0,
       "failures": 0,
       "at": 1797247761519
+    },
+    "error:card-console-errors:카드 화면 점검 중 콘솔 오류 n건#9d63a7a986": {
+      "sig": "error:card-console-errors:카드 화면 점검 중 콘솔 오류 n건",
+      "kind": "error",
+      "game": "mare-essentia",
+      "edits": [
+        {
+          "file": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/BoardingCards.luau",
+          "search": "return if c.row == \"melee\" then \"melee\" else \"ranged\"",
+          "replace": "return if c and c.row == \"melee\" then \"melee\" else \"ranged\""
+        }
+      ],
+      "summary": "카드 lane 함수가 nil을 처리하도록 수정",
+      "provider": "groq:openai/gpt-oss-120b",
+      "state": "candidate",
+      "successes": 0,
+      "failures": 0,
+      "at": 1797250994741
     }
   }
 }
