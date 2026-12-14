@@ -1099,6 +1099,10 @@ function Window.mount(root: any, ctx: any)
 	local header = block(shell, "CardAcquisitionHeader", UDim2.new(), UDim2.new(1, 0, 0, 55), PANEL)
 	local headerTitle = label(header, "이야기와 물품 상자", UDim2.fromOffset(12, 0), UDim2.new(1, -104, 1, 0), 24, true)
 	button(header, "CloseCardAcquisition", "닫기", UDim2.new(1, -88, 0, 6), UDim2.fromOffset(78, 44), EDGE, ctx.close)
+	local summaryButton
+	if ctx.onJournalSummary then
+		summaryButton = button(header, "JournalSummaryButton", "저널 요약", UDim2.new(1, -174, 0, 6), UDim2.fromOffset(80, 44), EDGE, ctx.onJournalSummary)
+	end
 	local tabs = block(shell, "CardAcquisitionTabs", UDim2.fromOffset(8, 58), UDim2.new(1, -16, 0, 43), BACK)
 	local pane = block(shell, "CardAcquisitionBody", UDim2.fromOffset(8, 105), UDim2.new(1, -16, 1, -112), BACK)
 	local draw
@@ -1142,7 +1146,11 @@ function Window.mount(root: any, ctx: any)
 		if not root.Parent then return end
 		drawTabs()
 		clear(pane)
-		headerTitle.Text=if tab=="quests" and journal then "이야기 항해록" else "이야기와 물품 상자"
+		headerTitle.Text=if tab=="quests" and journal then "내 저널 · 이야기" else "이야기와 물품 상자"
+		if summaryButton then
+			summaryButton.Visible = tab=="quests" and journal
+			headerTitle.Size = UDim2.new(1, if summaryButton.Visible then -190 else -104, 1, 0)
+		end
 		if tab == "box" then
 			label(pane, "카드 · 개인물품 · 의상", UDim2.fromOffset(9, 0), UDim2.new(1, -18, 0, 44), 15, true)
 			local box = block(pane, "CardBoxMount", UDim2.fromOffset(0, 46), UDim2.new(1, 0, 1, -46), BACK)

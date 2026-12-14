@@ -34,7 +34,7 @@ on:
         default: ''
         type: string
       backup_only:
-        description: 'N드라이브 공식 원본 입고만 실행 (게임 빌드·촬영·검사 없음)'
+        description: 'N드라이브 공식·신규 배경 원본 입고만 실행 (게임 빌드·촬영·검사 없음)'
         required: false
         default: false
         type: boolean
@@ -88,12 +88,12 @@ jobs:
     timeout-minutes: 50
     steps:
       - name: Free runner E drive space
-        if: ${{ !inputs.backup_only || vars.MYBOX_DEDICATED_RUNNER == 'true' }}
+        if: ${{ success() }}
         id: studio_disk
         env:
           VIDEO_ONLY_IN: ${{ inputs.video_only || false }}
           MOTION_CHECKOUT: ${{ github.event_name == 'push' || inputs.motion_atom != '' }}
-          MYBOX_DEDICATED: ${{ inputs.backup_only && vars.MYBOX_DEDICATED_RUNNER == 'true' }}
+          MYBOX_DEDICATED: ${{ inputs.backup_only || false }}
         # [E: 실행기 보존] 등록정보·실행기·게임 원본·현재 작업은 건드리지 않는다.
         # [지난 작업 정리] 1시간이 지난 QA 캡처·임시 빌드만 정리하고 실제 삭제 성공 용량을 기록한다.
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
@@ -101,7 +101,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           # [입고 전용] 촬영 실행기 작업폴더는 건드리지 않고 등록 모델만 수신한다.
           if ($env:MYBOX_DEDICATED -eq 'true') {
-            $paths = @('/*','!/*/','/roblox-games/mare-essentia/assets-registered.json','/roblox-games/mare-essentia/assets/SOURCES.md','/roblox-games/mare-essentia/assets/**/*.glb','/roblox-games/mare-essentia/assets/**/*.fbx','/roblox-games/mare-essentia/assets/**/*.blend')
+            $paths = @('/*','!/*/','/roblox-games/mare-essentia/assets-registered.json','/roblox-games/mare-essentia/assets/SOURCES.md','/roblox-games/mare-essentia/assets/**/*.glb','/roblox-games/mare-essentia/assets/**/*.fbx','/roblox-games/mare-essentia/assets/**/*.blend','/roblox-games/mare-essentia/assets/**/*.glb.license.json')
             (@('paths<<STUDIO_SPARSE_END') + $paths + @('STUDIO_SPARSE_END')) | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
             if (([IO.DriveInfo]::new('E:\')).AvailableFreeSpace -lt 2GB) { throw 'MYBOX_RUNNER_E_SPACE_LOW' }
             Write-Host 'STUDIO_CHECKOUT_SCOPE=MYBOX_REGISTERED_MODELS_ONLY'
@@ -307,7 +307,7 @@ jobs:
             throw 'ROBLOX_STUDIO_E_DRIVE_FREE_SPACE_REQUIRED'
           }
       - uses: actions/checkout@v4
-        if: ${{ !inputs.backup_only || vars.MYBOX_DEDICATED_RUNNER == 'true' }}
+        if: ${{ success() }}
         with:
           path: main
           ref: ${{ inputs.candidate_ref || github.sha }}
@@ -320,7 +320,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: ${{ steps.studio_disk.outputs.paths }}
       - name: Verify E drive after Studio checkout
-        if: ${{ !inputs.backup_only || vars.MYBOX_DEDICATED_RUNNER == 'true' }}
+        if: ${{ success() }}
         # [운영 복구] 스파스 체크아웃의 실제 Git 팩 크기와 남은 용량을 기록해 0GB 재발을 탐지한다.
         # [실패 차단] 작업 폴더나 Git 객체를 임의 삭제하지 않는다. 로컬 공간 부족이면 빌드 전에 중단한다.
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
@@ -2256,8 +2256,8 @@ jobs:
           }
           $repo = Join-Path $env:GITHUB_WORKSPACE 'main'
           $registryFile = Join-Path $repo 'roblox-games\mare-essentia\assets-registered.json'
-          if ((-not $backupOnly -or $dedicated) -and -not (Test-Path -LiteralPath $registryFile -PathType Leaf)) {
-            if ($dedicated) { throw 'MYBOX_REGISTERED_SOURCE_CHECKOUT_MISSING' }
+          if (-not (Test-Path -LiteralPath $registryFile -PathType Leaf)) {
+            if ($backupOnly) { throw 'MYBOX_REGISTERED_SOURCE_CHECKOUT_MISSING' }
             Write-Host 'MYBOX_BACKUP=SKIPPED_SOURCE_CHECKOUT_MISSING'
             return
           }
@@ -2301,7 +2301,7 @@ jobs:
           $maxFiles = 32
           $deadline = (Get-Date).AddSeconds(100)
           try {
-            if (-not $backupOnly -or $dedicated) {
+            if (Test-Path -LiteralPath $registryFile -PathType Leaf) {
               $registry = Get-Content -LiteralPath $registryFile -Raw -Encoding UTF8 | ConvertFrom-Json
               if (-not $registry.assets) { throw 'MYBOX_REGISTRY_ASSETS_MISSING' }
             }
@@ -2379,6 +2379,48 @@ jobs:
               @{ path = 'art/reference-files/StylizedMaleWithClothing.zip'; bytes = [long]189362776; sha256 = '389286ea7045d74aab928e535fb74674c47a18033cd4d1a8a05a87c522bd1929' }
               @{ path = 'modeling/meshes/reference-files/shoebot-base-model.fbx'; bytes = [long]321980; sha256 = '6869726d2b4f0408899001340348daa8d8ceb93d2a7db546ecfb2c84f0e4e72c' }
             )
+            # [신규 배경] 제작 원본과 출처 파일만 개인 보관. 로블록스 등록/시각 승인과 분리한다.
+            $backgroundSources = @()
+            $backgroundCopied = 0
+            $backgroundExisting = 0
+            $backgroundFailed = 0
+            $backgroundDeferred = 0
+            if ($backupOnly) {
+              $assetRoot = Join-Path $repo 'roblox-games\mare-essentia\assets'
+              $seen = @{}
+              foreach ($relativeDir in @('inbox-hold\Naval','inbox\Naval','naval','inbox-hold\Terrain','inbox\Terrain','terrain')) {
+                $sourceDir = Join-Path $assetRoot $relativeDir
+                if (-not (Test-Path -LiteralPath $sourceDir -PathType Container)) { continue }
+                foreach ($file in @(Get-ChildItem -LiteralPath $sourceDir -Filter '*.glb' -File | Sort-Object Name)) {
+                  if ($file.Name -notmatch '^(sea_[a-z0-9_]+_(near|mid|far)|field_[a-z0-9_]+)\.glb$' -or $file.Length -le 0 -or $file.Length -gt 20MB -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }
+                  $kind = if ($file.Name.StartsWith('sea_')) { 'Naval' } else { 'Terrain' }
+                  $key = "$kind/$($file.BaseName)"
+                  $proofFile = $file.FullName + '.license.json'
+                  if (-not (Test-Path -LiteralPath $proofFile -PathType Leaf)) { continue }
+                  try {
+                    $proofInfo = Get-Item -LiteralPath $proofFile
+                    if ($proofInfo.Length -gt 256KB -or ($proofInfo.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }
+                    $proof = Get-Content -LiteralPath $proofFile -Raw -Encoding UTF8 | ConvertFrom-Json
+                    # 공개 저장소에서 이미 허용된 프로젝트 원본/CC0만. 공식 제한 원본은 기존 개인 원본 경로에서 별도 관리.
+                    if ($proof.license -notin @('PROJECT_ORIGINAL_ART','CC0-1.0') -or $proof.registrationStatus -eq 'BLOCKED') { continue }
+                    $hash = ([string]$proof.sourceSha256).ToLowerInvariant()
+                    if (-not $hash) { $hash = ([string]$proof.sha256).ToLowerInvariant() }
+                    if ($hash -notmatch '^[0-9a-f]{64}$') { continue }
+                    $proofHash = (Get-FileHash -LiteralPath $proofFile -Algorithm SHA256).Hash.ToLowerInvariant()
+                    $unique = "$key/$hash"
+                    if ($seen.ContainsKey($unique)) { continue }
+                    $seen[$unique] = $true
+                    $name = $file.BaseName + '-' + $hash.Substring(0,12) + '.glb'
+                    $backgroundSources += @{ path = $name; bytes = [long]$file.Length; sha256 = $hash; localFile = $file.FullName;
+                      proofFile = $proofFile; proofSha256 = $proofHash; proofBytes = [long]$proofInfo.Length;
+                      targetFolder = (Join-Path $destinationRoot ($kind.ToLowerInvariant())); background = $true }
+                  } catch { $backgroundFailed++; Write-Warning "MYBOX_BACKGROUND_SOURCE_FAILED=$($file.Name):$($_.Exception.GetType().Name)" }
+                }
+              }
+            }
+            # 신규 원본을 기존 공식 원본 앞에서 처리하되 동일 런스페이스와 예약 용량을 사용한다.
+            # 등록 후 기존 백업과 같은 종류/원본해시 경로를 사용해 동일 모델을 두 번 저장하지 않는다.
+            $archiveSources = @($backgroundSources) + @($officialSources)
             $officialCopied = 0
             $officialExisting = 0
             $officialFailed = 0
@@ -2392,12 +2434,14 @@ jobs:
               $ErrorActionPreference = 'Stop'
               $ProgressPreference = 'SilentlyContinue'
               $name = [IO.Path]::GetFileName($source.path)
+              if ($source.background) { $folder = $source.targetFolder; New-Item -ItemType Directory -Path $folder -Force -ErrorAction Stop | Out-Null }
               $target = Join-Path $folder $name
               $url = 'https://prod.docsiteassets.roblox.com/assets/' + $source.path
               $expected = $source.sha256
               $temporary = $null
               $pending = $null
               try {
+                if ($source.background -and ((Get-FileHash -LiteralPath $source.proofFile -Algorithm SHA256).Hash.ToLowerInvariant() -cne $source.proofSha256)) { throw 'MYBOX_BACKGROUND_PROOF_CHANGED' }
                 if (Test-Path -LiteralPath $target -PathType Leaf) {
                   if ((Get-Item -LiteralPath $target).Length -ne $source.bytes -or
                       (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
@@ -2416,7 +2460,9 @@ jobs:
                   $temporary = Join-Path $tempRoot ('mare-official-' + [guid]::NewGuid().ToString('N') + '.tmp')
                   # 기존 공식 HTTPS 호스트와 동일한 해시·크기 조건만 허용한다. 압축 해제·실행 금지.
                   # 대용량 원본의 90초 제한을 완화하고 네트워크 오류만 시간 예산 내 한 번 재시도한다.
-                  for ($attempt = 1; $attempt -le 2; $attempt++) {
+                  if ($source.background) {
+                    Copy-Item -LiteralPath $source.localFile -Destination $temporary -ErrorAction Stop
+                  } else { for ($attempt = 1; $attempt -le 2; $attempt++) {
                     $timeout = [int][Math]::Max(1,[Math]::Min(300,($deadline - (Get-Date)).TotalSeconds))
                     try {
                       Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $temporary -MaximumRedirection 0 -TimeoutSec $timeout -ErrorAction Stop | Out-Null
@@ -2426,7 +2472,7 @@ jobs:
                       Remove-Item -LiteralPath $temporary -Force -ErrorAction SilentlyContinue
                       Start-Sleep -Seconds 3
                     }
-                  }
+                  } }
                   if ((Get-Item -LiteralPath $temporary).Length -ne $source.bytes -or
                       (Get-FileHash -LiteralPath $temporary -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
                     throw 'MYBOX_OFFICIAL_SOURCE_HASH_MISMATCH'
@@ -2443,6 +2489,17 @@ jobs:
                     throw 'MYBOX_OFFICIAL_FINAL_HASH_MISMATCH'
                   }
                   $status = 'copied'
+                }
+                if ($source.background) {
+                  $receiptPath = $target + '.license-' + $source.proofSha256.Substring(0,12) + '.json'
+                  if (-not (Test-Path -LiteralPath $receiptPath -PathType Leaf)) {
+                    $pending = $receiptPath + '.upload-' + [guid]::NewGuid().ToString('N')
+                    Copy-Item -LiteralPath $source.proofFile -Destination $pending -ErrorAction Stop
+                    if ((Get-FileHash -LiteralPath $pending -Algorithm SHA256).Hash.ToLowerInvariant() -cne $source.proofSha256) { throw 'MYBOX_BACKGROUND_PROOF_TRANSFER_MISMATCH' }
+                    Move-Item -LiteralPath $pending -Destination $receiptPath -ErrorAction Stop
+                  }
+                  if ((Get-FileHash -LiteralPath $receiptPath -Algorithm SHA256).Hash.ToLowerInvariant() -cne $source.proofSha256) { throw 'MYBOX_BACKGROUND_PROOF_FINAL_MISMATCH' }
+                  return [pscustomobject]@{ Name = $name; Status = $status; Error = '' }
                 }
                 $receipt = @{ source = $url; author = 'Roblox Corporation'; sha256 = $expected; bytes = $source.bytes;
                   sourceStatus = 'OFFICIAL_SOURCE_ARCHIVE_ONLY'; registrationStatus = 'NOT_APPROVED_BY_BACKUP';
@@ -2466,14 +2523,16 @@ jobs:
               $pool.Open()
               Write-Host "MYBOX_OFFICIAL_PARALLELISM=$parallelism"
               $offset = 0
-              while ($offset -lt $officialSources.Count) {
-                $count = [Math]::Min($parallelism, $officialSources.Count - $offset)
+              while ($offset -lt $archiveSources.Count) {
+                $count = [Math]::Min($parallelism, $archiveSources.Count - $offset)
                 # 병렬 합산 예약 용량이 부족하면 동시 처리 수를 줄인다. 기존 파일은 예약 용량에서 제외한다.
                 while ($count -gt 1) {
                   $reserved = [long]0
-                  foreach ($source in $officialSources[$offset..($offset+$count-1)]) {
-                    $candidate = Join-Path $officialFolder ([IO.Path]::GetFileName($source.path))
+                  foreach ($source in $archiveSources[$offset..($offset+$count-1)]) {
+                    $candidateFolder = if ($source.background) { $source.targetFolder } else { $officialFolder }
+                    $candidate = Join-Path $candidateFolder ([IO.Path]::GetFileName($source.path))
                     if (-not (Test-Path -LiteralPath $candidate -PathType Leaf)) { $reserved += [long]$source.bytes }
+                    if ($source.background) { $reserved += [long]$source.proofBytes }
                   }
                   if (([IO.DriveInfo]::new('N:\')).AvailableFreeSpace -ge (2GB + $reserved) -and
                       ([IO.DriveInfo]::new('C:\')).AvailableFreeSpace -ge (1GB + $reserved) -and
@@ -2482,16 +2541,16 @@ jobs:
                 }
                 $active = @()
                 try {
-                  foreach ($source in $officialSources[$offset..($offset+$count-1)]) {
+                  foreach ($source in $archiveSources[$offset..($offset+$count-1)]) {
                     $ps = [powershell]::Create()
                     try {
                       $ps.RunspacePool = $pool
                       [void]$ps.AddScript($officialWorker.ToString()).AddArgument($source).AddArgument($officialFolder).AddArgument($officialDeadline).AddArgument($env:RUNNER_TEMP)
                       $handle = $ps.BeginInvoke()
-                      $active += [pscustomobject]@{ PS = $ps; Handle = $handle; Name = [IO.Path]::GetFileName($source.path) }
+                      $active += [pscustomobject]@{ PS = $ps; Handle = $handle; Name = [IO.Path]::GetFileName($source.path); Background = [bool]$source.background }
                     } catch {
                       $ps.Dispose()
-                      $officialFailed++
+                      if ($source.background) { $backgroundFailed++ } else { $officialFailed++ }
                       Write-Warning "MYBOX_OFFICIAL_ITEM_FAILED=$($source.path):$($_.Exception.Message)"
                     }
                   }
@@ -2507,6 +2566,15 @@ jobs:
                         # 재시도 후의 결과는 작업자 안에서 원본과 최종 해시까지 확인한 경우에만 성공이다.
                         Write-Host "MYBOX_OFFICIAL_RECOVERED=$($task.Name)"
                       }
+                      if ($task.Background) {
+                        switch ($result[0].Status) {
+                          'copied' { $backgroundCopied++; Write-Host "MYBOX_BACKGROUND_LOCAL_HASH_VERIFIED=$($task.Name)" }
+                          'existing' { $backgroundExisting++; Write-Host "MYBOX_BACKGROUND_LOCAL_HASH_VERIFIED=$($task.Name)" }
+                          'deferred' { $backgroundDeferred++; Write-Warning "MYBOX_BACKGROUND_DEFERRED=$($task.Name)" }
+                          default { $backgroundFailed++; Write-Warning "MYBOX_BACKGROUND_ITEM_FAILED=$($task.Name):$($result[0].Error)" }
+                        }
+                        continue
+                      }
                       switch ($result[0].Status) {
                         'copied' { $officialCopied++; Write-Host "MYBOX_OFFICIAL_LOCAL_HASH_VERIFIED=$($task.Name)" }
                         'existing' { $officialExisting++; Write-Host "MYBOX_OFFICIAL_LOCAL_HASH_VERIFIED=$($task.Name)" }
@@ -2514,8 +2582,8 @@ jobs:
                         default { $officialFailed++; Write-Warning "MYBOX_OFFICIAL_ITEM_FAILED=$($task.Name):$($result[0].Error)" }
                       }
                     } catch {
-                      $officialFailed++
-                      Write-Warning "MYBOX_OFFICIAL_ITEM_FAILED=$($task.Name):$($_.Exception.Message)"
+                      if ($task.Background) { $backgroundFailed++ } else { $officialFailed++ }
+                      Write-Warning "MYBOX_ARCHIVE_ITEM_FAILED=$($task.Name):$($_.Exception.Message)"
                     }
                   }
                 } finally {
@@ -2529,6 +2597,8 @@ jobs:
               if ($pool) { $pool.Dispose() }
             }
             Write-Host "MYBOX_OFFICIAL_COPIED=$officialCopied EXISTING=$officialExisting FAILED=$officialFailed TOTAL=$($officialSources.Count) CLOUD_UNVERIFIED"
+            Write-Host "MYBOX_BACKGROUND_COPIED=$backgroundCopied EXISTING=$backgroundExisting FAILED=$backgroundFailed DEFERRED=$backgroundDeferred TOTAL=$($backgroundSources.Count) CLOUD_UNVERIFIED"
+            if ($backupOnly -and ($backgroundFailed -gt 0 -or $backgroundDeferred -gt 0 -or ($backgroundCopied + $backgroundExisting) -ne $backgroundSources.Count)) { throw 'MYBOX_BACKGROUND_ARCHIVE_INCOMPLETE' }
             if ($backupOnly) {
               # 입고 전용의 공식 원본 결과를 먼저 기록한다. 전용 러너에서는 등록 원본도 독립 진행한다.
               if ($env:GITHUB_STEP_SUMMARY) {

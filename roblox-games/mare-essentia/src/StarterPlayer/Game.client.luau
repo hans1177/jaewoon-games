@@ -20,6 +20,8 @@ local gui = Instance.new("ScreenGui")
 gui.Name = "MareEssentiaGui"
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.ResetOnSpawn = false
+-- Facility panels fill the interactive viewport, not the notch/topbar area.
+gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 gui.Parent = player:WaitForChild("PlayerGui")
 -- [시작 진단] 로딩 지연 위치를 실제 스튜디오에서 확인한다. 저장·게임 상태에는 영향이 없다.
 gui:SetAttribute("StartupStage", "cover-created")
@@ -3359,9 +3361,9 @@ do
 			strip.Size = UDim2.new(1, -8, 0, 48)
 			strip.BackgroundTransparency = 1
 			strip.Parent = body
-			local objectives = mkButton(strip, "진행 의뢰", COLORS.green, UDim2.new(0.5, -4, 1, 0), function()
-				close()
-				openTab("quest", nil, nil, "active")
+			local objectives = mkButton(strip, "열린 이야기", COLORS.green, UDim2.new(0.5, -4, 1, 0), function()
+				if H.openStoryJournal and H.openStoryJournal() then close()
+				else close(); openTab("quest", nil, nil, "active") end
 			end, true)
 			objectives.Position = UDim2.fromScale(0, 0)
 			local story = mkButton(strip, "내 이야기", COLORS.brown, UDim2.new(0.5, -4, 1, 0), function()
@@ -3674,7 +3676,8 @@ do
 	end
 	jBtn.Activated:Connect(function()
 		Sfx.play("sfx_click")
-		H.openJournal()
+		-- The HUD and the guide enter the same playable story journal. Keep the summary for onboarding.
+		if not H.openStoryJournal or not H.openStoryJournal() then H.openJournal() end
 	end)
 
 	-- [이야기책] 끝낸 의뢰의 사연·내 선택·결말을 장별로 묶어 한 편의 소설처럼 보여 준다.
@@ -4249,6 +4252,10 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 	H.companionStoryCue=nil
 	win.mount(layer, {
 		initialJournalFocus=journalFocus,
+		onJournalSummary=function()
+			close()
+			H.openJournal()
+		end,
 		journalActivity=function(id)
 			return H.journalActivityFor(id)
 		end,
@@ -26571,6 +26578,8 @@ hudStroke(H.closeX, 1.5)
 H.closeX.Activated:Connect(function()
 	Sfx.play("sfx_click")
 	main.Visible = false
+	H.facilityFullscreenGroup = nil
+	if H.applyMainScreenFit then H.applyMainScreenFit() end
 	menuToggle.Visible = true
 end)
 
@@ -26609,7 +26618,9 @@ do
 				if typeof(scene:GetAttribute("CityFacilityPosition_" .. tab)) ~= "Vector3" then return end
 				if tab == "route" and not table.find(view.facilities or {}, "harbormaster") then return end
 				local button = mkButton(bar, label, COLORS.leather, UDim2.new(1/3, -4, 0, 60), function()
-					if view and view.player and view.player.portId == portId and not sailingNow and not inField then openTab(tab, nil, label) end
+					if view and view.player and view.player.portId == portId and not sailingNow and not inField then
+						openTab(tab, nil, label, nil, nil, true)
+					end
 				end, true)
 				button.Name = "DockFacility_" .. tab
 				button.LayoutOrder = if tab == "trade" then 1 elseif tab == "board" then 2 else 3
@@ -26922,9 +26933,10 @@ syncScene = function()
 		local function openService()
 			local court = view and view.palace
 			if tab == "harbor" and court and facility == court.name then
-				openTab(tab, nil, facility, "court", true)
+				openTab(tab, nil, facility, "court", true, true)
 			elseif TAB_NAME[tab] then
-				openTab(tab, nil, facility)
+				-- The dock's map prompt is navigation, not a visitable facility window.
+				openTab(tab, nil, facility, nil, nil, tab ~= "map")
 			end
 		end
 		if visit and H.enterFacilityRoom(tab, facility, visit, openService) then return end
@@ -28532,21 +28544,29 @@ do
 	end
 end
 
-function render()
-	-- Only phone encyclopedia pages use the full safe main panel. Other tabs restore book dimensions.
-	do
-		local cam = workspace.CurrentCamera
-		local full = view ~= nil and not newGameMode and currentTab == "codex" and codexField == "book"
-			and game:GetService("UserInputService").TouchEnabled and cam ~= nil
-			and math.min(cam.ViewportSize.X, cam.ViewportSize.Y) <= 600
-		local target = if full then UDim2.fromScale(1, 1) else UDim2.fromScale(0.96, 0.94)
-		local limit = main:FindFirstChildOfClass("UISizeConstraint")
-		if limit then
-			local max = if full then Vector2.new(10000, 10000) else Vector2.new(1120, 740)
-			if limit.MaxSize ~= max then limit.MaxSize = max end
-		end
-		if main.Size ~= target then main.Size = target end
+-- The same book/renderers fill the safe screen for a visit. Menus keep their normal dimensions.
+function H.applyMainScreenFit()
+	local cam = workspace.CurrentCamera
+	local playing = view ~= nil and not newGameMode
+	local visited = playing and main.Visible and H.facilityFullscreenGroup ~= nil
+	local phoneEncyclopedia = playing and currentTab == "codex" and codexField == "book"
+		and game:GetService("UserInputService").TouchEnabled and cam ~= nil
+		and math.min(cam.ViewportSize.X, cam.ViewportSize.Y) <= 600
+	local full = visited or phoneEncyclopedia
+	local target = if full then UDim2.fromScale(1, 1) else UDim2.fromScale(0.96, 0.94)
+	local limit = main:FindFirstChildOfClass("UISizeConstraint")
+	if limit then
+		local max = if full then Vector2.new(10000, 10000) else Vector2.new(1120, 740)
+		if limit.MaxSize ~= max then limit.MaxSize = max end
 	end
+	if main.Size ~= target then main.Size = target end
+	if main:GetAttribute("VisitFacilityFullscreen") ~= visited then
+		main:SetAttribute("VisitFacilityFullscreen", visited)
+	end
+end
+
+function render()
+	H.applyMainScreenFit()
 	-- [시설 메뉴 스크롤] 서버 응답으로 같은 탭을 다시 그릴 때 읽던 위치를 유지한다.
 	-- 탭을 바꾸거나 새 게임을 열면 기존처럼 첫 줄부터 시작한다.
 	local retainScroll = view ~= nil and not newGameMode and not H.bankVisitPending
@@ -29679,6 +29699,10 @@ function H.guideActionLabel(step)
 	return "목표로 이동"
 end
 
+function H.openStoryJournal(questId)
+	return H.openCardAcquisition(nil, nil, "quests", nil, nil, nil, true, nil, nil, nil, nil, { questId = questId }) == true
+end
+
 -- [방문 단일화] 조언 바로가기도 주점과 같은 시설 책을 연다.
 function H.openGuideDestination(tab, step)
 	H.hideBubble()
@@ -29690,7 +29714,7 @@ function H.openGuideDestination(tab, step)
 	end
 	-- 저널은 독립 전체 화면이다. 아래 항구 HUD나 시설 메뉴의 표시 상태를 바꾸지 않는다.
 	if step and step.storyJournal then
-		H.openCardAcquisition(nil, nil, "quests", nil, nil, nil, true, nil, nil, nil, nil, { questId = step.quest and step.quest.id })
+		if not H.openStoryJournal(step.quest and step.quest.id) then H.openJournal() end
 		return
 	end
 	menuToggle.Visible = false
@@ -29797,7 +29821,7 @@ function H.goAdvice(tab, step)
 	H.guideLanding(tab, step)
 end
 
-openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
+openTab = function(tabId, mapPage, facility, sectionPage, focusTop, enteredFacility)
 	-- 서재 건물의 기존 연구 식별자는 유지하고 진입 메뉴만 학자 보고로 연결한다.
 	if facility == "학자의 서재" and tabId == "tech" then tabId = "scholar" end
 	-- 기존 항구 교역 소식 바로가기는 거래소의 통합 탭을 연다.
@@ -29829,8 +29853,13 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	-- [같은 메뉴 재진입] 이미 열린 탭이면 장부·버튼·원화를 불필요하게 다시 만들지 않는다.
 	-- 숨겨진 창 재개방·지도 페이지 변경·건물 방문·백과 연결은 기존 흐름으로 연다.
 	local origin = if facility == "은행" or facility == "상인 길드" then facility else nil
+	local visitGroup = H.facilityOf(tabId).name
+	-- Subsequent pages in the same open facility retain its full window; other groups and closed/menu visits do not.
+	local visitFullscreenGroup = if enteredFacility or (main.Visible and H.facilityFullscreenGroup == visitGroup)
+		then visitGroup else nil
 	if main.Visible and view and not newGameMode and not H.titleMenuOpen
 		and currentTab == tabId and H.mapPage == mapPage
+		and H.facilityFullscreenGroup == visitFullscreenGroup
 		and H.visitFacility == origin and not sectionPage and not H.tradeBookOpenRequested and not H.galleryBookOpenRequested and not focusTop then
 		return
 	end
@@ -29854,6 +29883,7 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	end
 	-- [시설 방문 표시] 출입 건물명은 실행 중 화면에만 사용한다. 저장 구조 변경 없음.
 	H.visitFacility = origin
+	H.facilityFullscreenGroup = visitFullscreenGroup
 	-- 입문 목표는 기존 메뉴의 실제 조작 구역을 연다.
 	if tabId == "yard" and (sectionPage == "refit" or sectionPage == "maintenance" or sectionPage == "compare" or sectionPage == "fleet") then H.yardMenuPage = sectionPage
 	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills" or sectionPage == "fleet" or sectionPage == "captain" or sectionPage == "cards") then H.captainPage = sectionPage
@@ -29940,7 +29970,9 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 end
 
 menuToggle.Activated:Connect(function()
+	H.facilityFullscreenGroup = nil
 	main.Visible = true
+	H.applyMainScreenFit()
 	menuToggle.Visible = false
 end)
 
