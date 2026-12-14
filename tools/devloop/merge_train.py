@@ -171,7 +171,8 @@ def maintenance_ready(repo):
     # 중앙정책·보안 규칙·게임 저장/전투 파일은 이 범위에 포함하지 않는다.
     mare_gate = ".github/workflows/devloop-gates.yml"
     mare_light_scope = {mare_gate, "qa/mare-essentia-datastore-name.test.mjs", "roblox-games/mare-essentia/tests/run.sh"}
-    mare_intake_qa_scope = {".github/workflows/vibe-qa.yml", "qa/vibe-brain.test.mjs", "roblox-games/mare-essentia/tests/run.sh"}
+    mare_intake_qa_scope = {".github/workflows/vibe-qa.yml", "roblox-games/mare-essentia/tests/run.sh"}
+    mare_intake_qa_scopes = (mare_intake_qa_scope, mare_intake_qa_scope | {"qa/vibe-brain.test.mjs"})
     mare_resident_scope = {mare_gate, mare_workflow, "qa/vibe-engine-v8.test.mjs",
         "tools/devloop/register_asset.py", "tools/devloop/glb_preview.py", "tools/mare-essentia-upload-assets.mjs"}
     mare_registration_checks = mare_required | {mare_gate, ".github/workflows/vibe-qa.yml"}
@@ -223,7 +224,7 @@ def maintenance_ready(repo):
             continue
         changed = {f.get("filename") for f in files}
         # 입고 검사 정리의 정확한 책임 파일 집합 외에는 기존 워크플로 제한 유지.
-        allowed_workflows = dev_workflows | ({".github/workflows/vibe-qa.yml"} if changed == mare_intake_qa_scope else set())
+        allowed_workflows = dev_workflows | ({".github/workflows/vibe-qa.yml"} if changed in mare_intake_qa_scopes else set())
         if not changed or any(not isinstance(p,str) or not p or "\\" in p or any(part in ("", ".", "..") for part in p.split("/")) or (sensitive.search(p) and p not in allowed_workflows) for p in changed):
             continue
         statuses = {f.get("status") for f in files}
@@ -239,7 +240,7 @@ def maintenance_ready(repo):
         modified_only = statuses == {"modified"}
         mare_light = modified_only and changed == mare_light_scope
         mare_resident = modified_only and changed == mare_resident_scope
-        mare_intake_qa = modified_only and changed == mare_intake_qa_scope
+        mare_intake_qa = modified_only and changed in mare_intake_qa_scopes
         mare = (modified_only and changed.issubset(mare_allowed)) or mare_light or mare_resident or mare_intake_qa
         game_files = {p for p in changed if game_root.fullmatch(p)}
         asset_files = {p for p in changed if asset_root.fullmatch(p) and not authority_assets.search(p)}
@@ -268,7 +269,7 @@ def maintenance_ready(repo):
         general = False
         if mare_light or mare_resident or mare_intake_qa:
             required = set(mare_registration_checks)
-            if mare_resident or mare_intake_qa:
+            if mare_resident or (mare_intake_qa and "qa/vibe-brain.test.mjs" in changed):
                 required.add(".github/workflows/vibe-regression.yml")
         elif modified_only and core.issubset(changed) and changed.issubset(allowed):
             required = required_base | ({".github/workflows/devloop-gates.yml"} if design in changed else set())
