@@ -7640,13 +7640,15 @@
     },
     "/Vibe2Transfer/inbox/Naval/sea_malacca_mid.glb": {
       "content_hash": "393016612ef35f42f03c2bf53448caf843cb7eac2aea24300623a25635e84471",
-      "at": "2026-12-14T09:53Z",
+      "at": "2026-12-14T10:09Z",
       "kind": "Naval",
       "proof_hash": [
         "603b334cb84a31a1fcaefb1152997605bc82947ce4326ec8486cd3ce94ca5d6c"
       ],
-      "status": "recheck",
-      "reason": "DROPBOX_NETWORK_ERROR"
+      "status": "pending_model_proof",
+      "file": "sea_malacca_mid.glb",
+      "sha256": "bf514a48a0e57abfb629bf2420ce700ae3a682b0568b96429108f7f083a90231",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     },
     "/Vibe2Transfer/inbox/Terrain/field_elmina_goldfields.glb": {
       "content_hash": "289d049de2689d116cd6ef405be451cc1d28418e57121317fe4a4b323ad8fe7a",
@@ -7758,13 +7760,15 @@
     },
     "/Vibe2Transfer/inbox/Interior/field_edo_castle_zone_1.glb": {
       "content_hash": "f061b6aebca6a47730ee913b143480ae3f858e551e6b198c27f8f353a231b466",
-      "at": "2026-12-14T09:54Z",
+      "at": "2026-12-14T10:09Z",
       "kind": "Interior",
       "proof_hash": [
         "5544020010fc14dfbeabc6a445f3943ecf56041dd2d54711c52e7c342c653f26"
       ],
-      "status": "recheck",
-      "reason": "DROPBOX_NETWORK_ERROR"
+      "status": "pending_model_proof",
+      "file": "field_edo_castle_zone_1.glb",
+      "sha256": "961123494b0605c9d3ab64e919d315d15c5a87de05db1b37d3fe1bf934ac0d3f",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     },
     "/Vibe2Transfer/inbox/Interior/field_elmina_castle_zone_1.glb": {
       "content_hash": "3e7b0bda4d8db97771cc4d187501a57a2db46adfa80eeb3132951d890dbe71d0",
