@@ -273,10 +273,38 @@ return function(D, S)
 			recordReady=S.Quest.progress(state,quest)>=quest.amount}
 	end
 
+	-- Optional land prelude: one authored war, same quest record, no win or payout.
+	local function warRescueStory(state,site)
+		local q=D.Quests.ById.ch5_3
+		local spec=q and q.fieldWarRescue
+		if not spec or spec.routeId~="bergen_cliff_rescue" or site.id~=spec.siteId
+			or site.portId~=q.portId or state.portId~=q.portId or state.war or state.pendingBattle
+			or not S.Quest.readyForAction(state,q,"war") or S.Quest.progress(state,q)>=q.amount then return nil end
+		local record=state.quests.active[q.id]
+		return {questId=q.id, routeId=spec.routeId, locked=siteBaseBlockReason(state,site),
+			recordReady=record~=nil and record.warRescued==spec.routeId}
+	end
+
 	-- [탐험 시작] 기존 서버 검증 조건과 동일한 탐험지만 숙련 기록을 시작한다.
 	function handlers.FieldPracticeBegin(state, p)
 		local site = type(p.siteId) == "string" and findSite(p.siteId)
 		if not site or site.portId ~= state.portId then return false, "잘못된 탐험지예요" end
+		if p.warRescueQuestId~=nil then
+			local route=warRescueStory(state,site)
+			if not route or route.questId~=p.warRescueQuestId or route.locked or route.recordReady
+				or p.cardAcquisitionId~=nil or p.storyQuestId~=nil or p.storyClueId~=nil or p.courtSurveyId~=nil then
+				return false,"현재 저널의 지정 절벽 구조만 시작할 수 있어요"
+			end
+			local prior=fieldRuns[state]
+			if prior and not prior.committed and prior.siteId==site.id and prior.warRescueQuestId==route.questId and prior.stage==0 then
+				return true,"",prior.id,table.clone(prior.encounter)
+			end
+			nextFieldRunId+=1
+			local now=os.clock()
+			local encounter={enemyCount=6,bossCount=0,bossMaxHp=D.ActionCombat.fieldEnemyMaxHp("boss"),warRescue=route.routeId}
+			fieldRuns[state]={id=nextFieldRunId,siteId=site.id,started=now,lastRescueAt=now,stage=0,warRescueQuestId=route.questId,encounter=encounter}
+			return true,"",nextFieldRunId,table.clone(encounter)
+		end
 		local acquisition=p.cardAcquisitionId
 		local survey=p.courtSurveyId
 		if survey~=nil and (acquisition~=nil or p.storyQuestId~=nil or p.storyClueId~=nil
@@ -319,7 +347,7 @@ return function(D, S)
 		-- The same validated entry or a retry of its response must not replace the active run.
 		-- Keep normal return (committed), different destinations and distinct quest routes separate.
 		if active and not active.committed and active.siteId == site.id and active.stage == stageAtEntry
-			and active.cardAcquisitionId == acquisition and active.courtSurveyId == survey
+			and not active.warRescueQuestId and active.cardAcquisitionId == acquisition and active.courtSurveyId == survey
 			and active.storyQuestId == (story and story.id) and active.storyClueId == (clue and clue.id)
 			and active.companionArchive == (companionArchive == true) then
 			return true, "", active.id, table.clone(active.encounter)
@@ -350,6 +378,34 @@ return function(D, S)
 			return false, "탐험 기록을 확인할 수 없어요"
 		end
 		local stage, cardId = p.stage, p.observedCardId
+		if run.warRescueQuestId then
+			if run.encounter.warRescue~=p.warRescue or cardId~=nil or p.bossRoom~=nil or p.inquiryRecord~=nil
+				or type(stage)~="number" or stage~=math.floor(stage :: number) or stage<1 or stage>4 then
+				return false,"지정된 절벽 구조의 현장 단계만 기록할 수 있어요"
+			end
+			if stage==4 and run.rescueSettled then return true,"" end -- acknowledged replay, no extra save
+			local route=warRescueStory(state,site)
+			if not route or route.locked or route.recordReady or route.questId~=run.warRescueQuestId then
+				return false,"현재 저널의 절벽 구조 조건을 확인해 주세요"
+			end
+			if stage==4 then
+				if run.stage~=3 then return false,"지정 선원이 피난처에 도착한 뒤 귀환해 주세요" end
+				local record=S.Quest.beginAction(state,D.Quests.ById[route.questId],"war")
+				if not record then return false,"현재 저널의 장을 확인해 주세요" end
+				record.warRescued=route.routeId
+				run.rescueSettled=true
+				-- Existing FieldCheckpoint dirty acknowledgement; no auto-report, expedition payout, or world tick.
+				return true,"선원을 피난처로 데려간 기록을 저널에 남겼어요. 함대전 승리는 아직 별개예요.",true
+			end
+			if stage==run.stage then return true,"" end
+			local now=os.clock()
+			if stage~=run.stage+1 or now-run.lastRescueAt<(if stage==1 then 1 else 2) then
+				return false,"앞 구조 지점을 먼저 통과하세요"
+			end
+			run.stage,run.lastRescueAt=stage,now
+			return true,"" -- Client-owned physical scene is not proof of damage or a fleet victory.
+		end
+		if p.warRescue~=nil then return false,"절벽 구조가 시작되지 않았어요" end
 		local bossRoom=run.encounter.bossRoom
 		if p.inquiryRecord~=nil then
 			local q=run.storyQuestId and D.Quests.ById[run.storyQuestId]
@@ -429,7 +485,7 @@ return function(D, S)
 		-- 이전 장면의 지연 응답이나 다른 항구에서의 정산이 현재 탐험을 변경하지 못하게 한다.
 		if not run or run.id ~= p.runId or run.committed or not site or site.id ~= run.siteId
 			or site.portId ~= state.portId or type(p.hits) ~= "table" then return false, "숙련 정산 요청이 올바르지 않아요" end
-		if run.courtSurveyId or run.cardAcquisitionId or run.companionArchive or run.encounter.inquiry==DOCK_INQUIRY then
+		if run.courtSurveyId or run.cardAcquisitionId or run.companionArchive or run.warRescueQuestId or run.encounter.inquiry==DOCK_INQUIRY then
 			run.committed = true
 			return true, "" -- 반복 조사나 비전투 기록을 무기 경험치로 바꾸지 않는다.
 		end
@@ -508,6 +564,9 @@ return function(D, S)
 			return false, "이 항구의 탐험 지점이 아니에요"
 		end
 		local routeRun = fieldRuns[state]
+		if (routeRun and routeRun.warRescueQuestId) or p.warRescue~=nil then
+			return false,"절벽 구조는 저널 현장 기록으로만 남겨요"
+		end
 		if routeRun and routeRun.courtSurveyId then
 			local blocked = siteBaseBlockReason(state, site)
 			if blocked then return false, blocked end
@@ -796,5 +855,5 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
-	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf, bossRoomStory = bossRoomStory, inquiryStory = inquiryStory }
+	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf, bossRoomStory = bossRoomStory, inquiryStory = inquiryStory, warRescueStory = warRescueStory }
 end
