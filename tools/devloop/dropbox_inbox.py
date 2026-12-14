@@ -619,6 +619,23 @@ def dropbox_hash(data):
 
 def export_produced_models(src, entries, registry):
     root = "roblox-games/mare-essentia/assets/"
+    # 입고 알림은 기존 본판 원본을 선택할 뿐 출처나 승인 근거가 아니다.
+    requested = os.environ.get("MARE_MYBOX_BACKGROUND_MODELS")
+    selected = None
+    if requested:
+        try:
+            rows = json.loads(requested)
+            if not isinstance(rows, list) or not 1 <= len(rows) <= 300:
+                raise ValueError("size")
+            selected = {(row["key"], row["sha256"]) for row in rows
+                        if re.fullmatch(r"(?:Naval/sea_[a-z0-9_]+_(?:near|mid|far)|Terrain/field_[a-z0-9_]+)", row["key"])
+                        and re.fullmatch(r"[a-f0-9]{64}", row["sha256"])}
+            if len(selected) != len(rows):
+                raise ValueError("entries")
+        except (KeyError, TypeError, ValueError):
+            log("MYBOX_REGISTRATION_QUEUE_INVALID")
+            return set()
+        log("MYBOX_REGISTRATION_QUEUE_REQUESTED", len(selected))
     if subprocess.check_output(["git", "-C", REPO, "rev-parse", "HEAD"]).strip() != subprocess.check_output(
             ["git", "-C", REPO, "rev-parse", "origin/main"]).strip():
         raise RuntimeError("DROPBOX_EXPORT_MAIN_REQUIRED")
@@ -667,6 +684,7 @@ def export_produced_models(src, entries, registry):
     remote = {e["path_display"].lower(): e for e in entries}
     mirrored = set()
     uploaded = 0
+    selected_keys = {key for key, _ in selected} if selected is not None else set()
     for (kind, fn), names in sorted(pairs.items()):
         key = kind + "/" + fn[:-4]
         if len({(tracked[n], tracked[n + ".license.json"]) for n in names}) != 1:
@@ -674,9 +692,12 @@ def export_produced_models(src, entries, registry):
             continue
         name = names[0]
         row = registry.get(key, {})
+        if selected is not None and (row.get("assetId") or key not in selected_keys):
+            continue
         if row.get("assetId") and row.get("usePermissionGranted") is True:
             continue
         stage = "prepare"
+        stage = "source"
         try:
             model = os.path.join(REPO, name)
             proof = model + ".license.json"
@@ -687,6 +708,8 @@ def export_produced_models(src, entries, registry):
             if (len(data) > MAX_MODEL or len(raw) > MAX_PROOF or blob_sha(data) != tracked[name]
                     or blob_sha(raw) != tracked[name + ".license.json"]):
                 log("DROPBOX_EXPORT_SOURCE_CHANGED", key)
+                continue
+            if selected is not None and (key, hashlib.sha256(data).hexdigest()) not in selected:
                 continue
             metadata = json.loads(raw)
             if metadata.get("refinementVersion") or metadata.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED"):

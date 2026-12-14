@@ -2204,6 +2204,7 @@ jobs:
         # [승인 분리] 원본 해시/사용권한 확인은 백업 자격일 뿐 실제 게임 품질 승인 또는 출시 PASS가 아니다.
         if: ${{ !inputs.video_only && !cancelled() && env.STUDIO_MOTION_ATOM == '' && (inputs.backup_only || vars.MYBOX_DEDICATED_RUNNER != 'true') }}
         env:
+          GH_TOKEN: ${{ github.token }}
           MYBOX_BACKUP_ONLY: ${{ inputs.backup_only || false }}
           MYBOX_DEDICATED: ${{ inputs.backup_only && vars.MYBOX_DEDICATED_RUNNER == 'true' }}
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
@@ -2411,7 +2412,7 @@ jobs:
                     if ($seen.ContainsKey($unique)) { continue }
                     $seen[$unique] = $true
                     $name = $file.BaseName + '-' + $hash.Substring(0,12) + '.glb'
-                    $backgroundSources += @{ path = $name; bytes = [long]$file.Length; sha256 = $hash; localFile = $file.FullName;
+                    $backgroundSources += @{ path = $name; key = $key; bytes = [long]$file.Length; sha256 = $hash; localFile = $file.FullName;
                       proofFile = $proofFile; proofSha256 = $proofHash; proofBytes = [long]$proofInfo.Length;
                       targetFolder = (Join-Path $destinationRoot ($kind.ToLowerInvariant())); background = $true }
                   } catch { $backgroundFailed++; Write-Warning "MYBOX_BACKGROUND_SOURCE_FAILED=$($file.Name):$($_.Exception.GetType().Name)" }
@@ -2599,6 +2600,27 @@ jobs:
             Write-Host "MYBOX_OFFICIAL_COPIED=$officialCopied EXISTING=$officialExisting FAILED=$officialFailed TOTAL=$($officialSources.Count) CLOUD_UNVERIFIED"
             Write-Host "MYBOX_BACKGROUND_COPIED=$backgroundCopied EXISTING=$backgroundExisting FAILED=$backgroundFailed DEFERRED=$backgroundDeferred TOTAL=$($backgroundSources.Count) CLOUD_UNVERIFIED"
             if ($backupOnly -and ($backgroundFailed -gt 0 -or $backgroundDeferred -gt 0 -or ($backgroundCopied + $backgroundExisting) -ne $backgroundSources.Count)) { throw 'MYBOX_BACKGROUND_ARCHIVE_INCOMPLETE' }
+            if ($backupOnly -and $backgroundSources.Count -gt 0) {
+              # 읽기 확인 완료 뒤 기존 main 자산의 키와 SHA만 보낸다. N드라이브 파일과 권한은 보내지 않는다.
+              $eligible = @($backgroundSources | Where-Object {
+                $known = $registry.assets.PSObject.Properties[$_.key]
+                -not ($known -and $known.Value.assetId)
+              } | Sort-Object key, sha256 | ForEach-Object { @{ key = $_.key; sha256 = $_.sha256 } })
+              if ($eligible.Count -gt 0) {
+                $entries = ConvertTo-Json -InputObject @($eligible) -Compress -Depth 4
+                $marker = Join-Path $stateDir 'mare-background-registration-dispatch.json'
+                if (-not (Test-Path -LiteralPath $marker -PathType Leaf) -or [IO.File]::ReadAllText($marker) -cne $entries) {
+                  $request = @{ event_type = 'mare-mybox-background-intake'; client_payload = @{ models = @($eligible); backup_run = $env:GITHUB_RUN_ID } } | ConvertTo-Json -Depth 6 -Compress
+                  try {
+                    $request | & gh api --method POST "repos/$env:GITHUB_REPOSITORY/dispatches" --input - --silent
+                    if ($LASTEXITCODE -ne 0) { throw 'MYBOX_REGISTRATION_DISPATCH_FAILED' }
+                    New-Item -ItemType Directory -Force -Path $stateDir | Out-Null
+                    [IO.File]::WriteAllText($marker,$entries)
+                    Write-Host "MYBOX_REGISTRATION_QUEUE_REQUESTED=$($eligible.Count)"
+                  } catch { Write-Warning 'MYBOX_REGISTRATION_QUEUE_UNCONFIRMED; next backup will retry' }
+                }
+              }
+            }
             if ($backupOnly) {
               # 입고 전용의 공식 원본 결과를 먼저 기록한다. 전용 러너에서는 등록 원본도 독립 진행한다.
               if ($env:GITHUB_STEP_SUMMARY) {
