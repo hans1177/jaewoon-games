@@ -350044,6 +350044,42 @@
       "learningCandidate": true,
       "createdAt": "2026-12-14T16:30:03.955Z",
       "updatedAt": "2026-12-14T16:30:03.955Z"
+    },
+    {
+      "id": "sys-qa-source-sync-bac0ec0211eccb178da97333",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/devloop/dropbox_cleanup_review.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:f2c4c71f3bba5f5146f361ebd880f8da78dde160",
+        "qa-auto-source-head:3f4dbbcc74ed4527367995e594968dc5f342ddc1",
+        "qa-auto-source-blob:273f83187600d66909f5640c55d3927be574ac35:tools/devloop/dropbox_cleanup_review.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -352743,6 +352779,11 @@
       "createdAt": "2026-12-14T07:39:24.000Z"
     },
     {
+      "runId": "49237065536",
+      "head": "1758f5651fe43630a06d1e5f0c7fe3cc39b87a65",
+      "createdAt": "2026-12-14T07:39:28.000Z"
+    },
+    {
       "runId": "49237588647",
       "head": "ed294f05422ddc7ee30a50b46d76f18ab5b75493",
       "createdAt": "2026-12-14T07:43:03.000Z"
@@ -352881,6 +352922,11 @@
       "runId": "49273721973",
       "head": "3f131b3c06297e77c6e6dd97bb38ee1829a12725",
       "createdAt": "2026-12-14T11:16:29.000Z"
+    },
+    {
+      "runId": "49276425336",
+      "head": "3f4dbbcc74ed4527367995e594968dc5f342ddc1",
+      "createdAt": "2026-12-14T11:31:54.000Z"
     },
     {
       "runId": "49277140895",
