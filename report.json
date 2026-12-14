@@ -1,77 +1,27 @@
 {
- "sourceRevision": "5f13159829d6147e9ac85566014fc34ca1e8d4b6",
+ "sourceRevision": "17e86bc3f51eb96da206a49c8423610003de1c12",
  "log": [
   {
    "step": 1,
    "ctx": "Client",
-   "out": "MARE_FIXED_STAGE_READY\ntext"
+   "out": "WEAPON_QA_INITIALIZED\ntext"
   },
   {
-   "step": 3,
+   "step": 2,
    "ctx": "Client",
-   "out": "MARE_OFFICIAL_FIT_SOURCE rig=READY_52 protagonist=nil rig_r15_advanced loaded=true mesh=15 wrap=0 native=0; official_nature_archer_naturearchergirl_shirt_97e5c748 loaded=true mesh=1 wrap=1 native=0; official_clothing_examples_lcl_shoes_workboots_001_779c0829 loaded=true mesh=2 wrap=2 native=0\ntext"
-  },
-  {
-   "step": 4,
-   "ctx": "Client",
-   "out": "MARE_OFFICIAL_FIT role=docker joints=52 top=false boots=AUTHORED_PARTS_MISSING missing=outfit_britain_vest_male:pending,male_peasant_arms:not_loaded,male_peasant_legs:not_loaded,regional_hair_britain:pending,regional_upper_britain:pending\ntext"
-  },
-  {
-   "step": 6,
-   "capture": "official_london_docker_boots_step_a",
-   "files": 1
-  },
-  {
-   "step": 8,
-   "capture": "official_london_docker_boots_step_b",
-   "files": 1
-  },
-  {
-   "step": 9,
-   "ctx": "Client",
-   "out": "MARE_OFFICIAL_FIT role=forester joints=52 top=false boots=nil missing=outfit_britain_vest_female:pending,female_peasant_arms:not_loaded,female_peasant_legs:not_loaded,regional_hair_britain:pending,regional_upper_britain:pending\ntext"
-  },
-  {
-   "step": 11,
-   "capture": "official_london_forester_top_step_a",
-   "files": 1
-  },
-  {
-   "step": 13,
-   "capture": "official_london_forester_top_step_b",
-   "files": 1
-  },
-  {
-   "step": 14,
-   "ctx": "Client",
-   "out": "MARE_BUILDING_REVIEW key=london_trade_1 id=70855575740504 authored=0 variant=0 whitePlastic=0 restored=0\ntext"
-  },
-  {
-   "step": 16,
-   "capture": "fixed_london_trade_stage1",
-   "files": 1
-  },
-  {
-   "step": 17,
-   "ctx": "Client",
-   "out": "MARE_BUILDING_MISSING:plymouth_trade_1\ntext"
-  },
-  {
-   "step": 19,
-   "capture": "fixed_plymouth_trade_stage1",
-   "files": 1
+   "out": "WEAPON_QA_LAUNCHED:fist\ntext"
   }
  ],
  "errors": [
-  "step20:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] ackages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: MARE_FIXED_REVIEW_NOT_FITTED:docker:AUTHORED_PARTS_MISSING;forester:OFFICIAL_TOP_NOT_ON_ACTOR | text"
+  "step4:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] builtin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:25: WEAPON_SKILL_BUTTON_MISSING:fist:heavy | text"
  ],
  "stepFailures": [
   {
-   "step": 20,
+   "step": 4,
    "type": "luau",
    "context": "Client",
-   "signature": "UNCLASSIFIED_STEP_FAILURE",
-   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: MARE_FIXED_REVIEW_NOT_FITTED:docker:AUTHORED_PARTS_MISSING;forester:OFFICIAL_TOP_NOT_ON_ACTOR | text",
+   "signature": "WEAPON_SKILL_BUTTON_MISSING",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:25: WEAPON_SKILL_BUTTON_MISSING:fist:heavy | text",
    "nextScreenshot": null,
    "continuation": "ABORT_REQUIRED"
   }
@@ -80,107 +30,27 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 22004
+   "elapsedMs": 35007
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 1503
+   "elapsedMs": 909
   },
   {
    "step": 2,
-   "type": "wait",
-   "elapsedMs": 11008
+   "type": "luau",
+   "elapsedMs": 2423
   },
   {
    "step": 3,
-   "type": "luau",
-   "elapsedMs": 2135
+   "type": "wait",
+   "elapsedMs": 4505
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 1364
-  },
-  {
-   "step": 5,
-   "type": "wait",
-   "elapsedMs": 1404
-  },
-  {
-   "step": 6,
-   "type": "capture",
-   "elapsedMs": 4370
-  },
-  {
-   "step": 7,
-   "type": "wait",
-   "elapsedMs": 660
-  },
-  {
-   "step": 8,
-   "type": "capture",
-   "elapsedMs": 2696
-  },
-  {
-   "step": 9,
-   "type": "luau",
-   "elapsedMs": 658
-  },
-  {
-   "step": 10,
-   "type": "wait",
-   "elapsedMs": 1402
-  },
-  {
-   "step": 11,
-   "type": "capture",
-   "elapsedMs": 2074
-  },
-  {
-   "step": 12,
-   "type": "wait",
-   "elapsedMs": 653
-  },
-  {
-   "step": 13,
-   "type": "capture",
-   "elapsedMs": 2247
-  },
-  {
-   "step": 14,
-   "type": "luau",
-   "elapsedMs": 744
-  },
-  {
-   "step": 15,
-   "type": "wait",
-   "elapsedMs": 853
-  },
-  {
-   "step": 16,
-   "type": "capture",
-   "elapsedMs": 1683
-  },
-  {
-   "step": 17,
-   "type": "luau",
-   "elapsedMs": 635
-  },
-  {
-   "step": 18,
-   "type": "wait",
-   "elapsedMs": 752
-  },
-  {
-   "step": 19,
-   "type": "capture",
-   "elapsedMs": 1794
-  },
-  {
-   "step": 20,
-   "type": "luau",
-   "elapsedMs": 3129
+   "elapsedMs": 5373
   }
  ],
  "consoleCapture": {
@@ -190,21 +60,21 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 21,
-  "completedSteps": 21,
+  "plannedSteps": 138,
+  "completedSteps": 5,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 6,
-  "capturedFrames": 6,
+  "plannedFrames": 27,
+  "capturedFrames": 0,
   "abortedEarly": true
  },
  "abortDiagnostics": {
-  "step": 20,
+  "step": 4,
   "type": "luau",
-  "elapsedMs": 422,
+  "elapsedMs": 1242,
   "context": "Client",
-  "lastScreenshot": "fixed_plymouth_trade_stage1",
+  "lastScreenshot": null,
   "lastClick": null,
   "probes": {
    "Client": {
@@ -220,144 +90,48 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-5028",
-  "sourceRevision": "5f13159829d6147e9ac85566014fc34ca1e8d4b6",
-  "startedAt": "2026-12-14T04:20:13.422Z",
-  "endedAt": "2026-12-14T04:21:18.791Z",
-  "durationSeconds": 64.75,
+  "recordingId": "studio-window-11820",
+  "sourceRevision": "17e86bc3f51eb96da206a49c8423610003de1c12",
+  "startedAt": "2026-12-14T04:28:53.214Z",
+  "endedAt": "2026-12-14T04:29:42.165Z",
+  "durationSeconds": 49.05,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "20/1",
-  "bytes": 1625719,
-  "sha256": "ae53a940d9da91f32430e5bf33ee700fff9c409c8c4bd9457c35c3f42976200c",
+  "frameRate": "6500/327",
+  "bytes": 1884793,
+  "sha256": "d5d7652e5d82a1bb7f8dd4259fc8a420ca9396f1907e58b7a21978c106d183aa",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 1.597
+    "seconds": 0.733
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 23.601
+    "seconds": 35.74
    },
    {
     "step": 2,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 25.104
+    "seconds": 36.649
    },
    {
     "step": 3,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 36.112
+    "seconds": 39.072
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 38.247
-   },
-   {
-    "step": 5,
-    "type": "wait",
-    "name": "",
-    "seconds": 39.611
-   },
-   {
-    "step": 6,
-    "type": "capture",
-    "name": "official_london_docker_boots_step_a",
-    "seconds": 41.015
-   },
-   {
-    "step": 7,
-    "type": "wait",
-    "name": "",
-    "seconds": 45.385
-   },
-   {
-    "step": 8,
-    "type": "capture",
-    "name": "official_london_docker_boots_step_b",
-    "seconds": 46.048
-   },
-   {
-    "step": 9,
-    "type": "luau",
-    "name": "",
-    "seconds": 48.744
-   },
-   {
-    "step": 10,
-    "type": "wait",
-    "name": "",
-    "seconds": 49.402
-   },
-   {
-    "step": 11,
-    "type": "capture",
-    "name": "official_london_forester_top_step_a",
-    "seconds": 50.804
-   },
-   {
-    "step": 12,
-    "type": "wait",
-    "name": "",
-    "seconds": 52.878
-   },
-   {
-    "step": 13,
-    "type": "capture",
-    "name": "official_london_forester_top_step_b",
-    "seconds": 53.531
-   },
-   {
-    "step": 14,
-    "type": "luau",
-    "name": "",
-    "seconds": 55.778
-   },
-   {
-    "step": 15,
-    "type": "wait",
-    "name": "",
-    "seconds": 56.522
-   },
-   {
-    "step": 16,
-    "type": "capture",
-    "name": "fixed_london_trade_stage1",
-    "seconds": 57.375
-   },
-   {
-    "step": 17,
-    "type": "luau",
-    "name": "",
-    "seconds": 59.058
-   },
-   {
-    "step": 18,
-    "type": "wait",
-    "name": "",
-    "seconds": 59.693
-   },
-   {
-    "step": 19,
-    "type": "capture",
-    "name": "fixed_plymouth_trade_stage1",
-    "seconds": 60.445
-   },
-   {
-    "step": 20,
-    "type": "luau",
-    "name": "",
-    "seconds": 62.239
+    "seconds": 43.577
    }
   ],
   "backend": "studio-window-only",
@@ -367,10 +141,10 @@
  "compositeErrors": {
   "groups": [
    {
-    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "signature": "WEAPON_SKILL_BUTTON_MISSING",
     "count": 1,
     "steps": [
-     20
+     4
     ],
     "screenshots": [],
     "screenshotFiles": [],
@@ -379,7 +153,7 @@
   ],
   "failedSteps": 1,
   "continuedFailures": 0,
-  "remainingSteps": 0,
+  "remainingSteps": 133,
   "consoleErrors": [],
   "otherErrors": []
  }
