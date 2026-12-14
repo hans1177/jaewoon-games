@@ -115154,8 +115154,8 @@
    "questBriefCount": 37,
    "planned": 673,
    "registeredModelRights": 89,
-   "heldUnverified": 71,
-   "missingOriginal": 513,
+   "heldUnverified": 72,
+   "missingOriginal": 512,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
    "seas": [
@@ -117694,7 +117694,7 @@
     {
      "siteId": "busan_waegwan",
      "assetKey": "Terrain/field_busan_waegwan",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
      "state": "HELD_UNVERIFIED"
     },
@@ -118339,9 +118339,9 @@
     {
      "siteId": "incheon_flats",
      "assetKey": "Terrain/field_incheon_flats",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "indian_chinese_ship",
@@ -121453,141 +121453,6 @@
      "uncertain": false,
      "subjectMatch": true,
      "targetAssetKey": "Terrain/field_benguela_desert",
-     "regionalAdaptationRequired": true,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY",
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
-   },
-   {
-    "name": "field_busan_waegwan",
-    "sceneKind": "Terrain",
-    "targets": [
-     "Terrain/field_busan_waegwan"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_busan_waegwan.glb",
-    "directModel": true,
-    "modelMembers": [
-     {
-      "member": "gobkit-free-field_busan_waegwan.glb",
-      "format": "GLB",
-      "bytes": 15272,
-      "sha256": "5b3a9a471a716e56c7699d5e3e37e869fdba7ed3d5e9595d11cebbc399a9ff27"
-     }
-    ],
-    "sourceSha256": "5b3a9a471a716e56c7699d5e3e37e869fdba7ed3d5e9595d11cebbc399a9ff27",
-    "bytes": 15272,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://gobkit.com/freebies/environment/MountainFar003.glb",
-    "licenseEvidenceUrl": "https://gobkit.com/api/free",
-    "geometry": {
-     "triangles": 7,
-     "jointCount": 0,
-     "animationCount": 0,
-     "mobileGeometryWithinBudget": false,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "regionalAdaptationRequired": true,
-    "sourceRole": "mountainfar_003",
-    "sourceProvenanceVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "5b3a9a471a716e56c7699d5e3e37e869fdba7ed3d5e9595d11cebbc399a9ff27",
-     "triangles": 7,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "3b22244d59e0e31b0d4d57852efddc219c512c945d9b958851628c8ba7921391",
-       "bytes": 207676
-      },
-      {
-       "name": "rear.png",
-       "sha256": "459434807578e392dbd7828b03889b2d9c123dfb19709c0c6d026a5fa3c65ca9",
-       "bytes": 213691
-      },
-      {
-       "name": "side.png",
-       "sha256": "5714bf91e12a318cf74a46e10e8cfabbdfe8fff8645d024cf0236080ce35f18d",
-       "bytes": 211630
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "nativeImageCheck": {
-      "state": "MEASURED_NOT_SEMANTIC",
-      "frames": [
-       {
-        "name": "front.png",
-        "sha256": "3b22244d59e0e31b0d4d57852efddc219c512c945d9b958851628c8ba7921391",
-        "mean": 110.672,
-        "contrast": 2.606,
-        "flat": 0.9653,
-        "flag": "단색(장면 없음?)",
-        "colorSignature": "000000000000000000000a0202ec04000000000000000000000000000000000000000000000000000000000000f006080100000000000000000000000000000000000000000000000000000009f3020000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f675c666e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706d615f6770706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6e6f7070706f6f6f6e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d6b6b6b6a6a6a6a6a6a6a6a6b6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6d6d6d6d6d6d6e6e6e6e6e6e6e6e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "rear.png",
-        "sha256": "459434807578e392dbd7828b03889b2d9c123dfb19709c0c6d026a5fa3c65ca9",
-        "mean": 106.477,
-        "contrast": 16.593,
-        "flat": 0.875,
-        "flag": "",
-        "colorSignature": "00050506010000000000010100e704000000000000000000000000000000000000000000010500000306010101e804000000000000000000000000000000000000000005010405020000010101e7040000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071717070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071716d655c5e64696c70727271706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d645a4c423d3c3d392f2d3643515c6a706f6f6f6f6f6f6f6f6f6f6f6f6f6f706748343136393a3d3120201e191f3e66706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070644e3a3335392d1f1c233f6271706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70716a563f352523416472716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70726e5c4b6472716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7172706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "side.png",
-        "sha256": "5714bf91e12a318cf74a46e10e8cfabbdfe8fff8645d024cf0236080ce35f18d",
-        "mean": 107.69,
-        "contrast": 13.702,
-        "flat": 0.875,
-        "flag": "",
-        "colorSignature": "00010601030201000001000101e905000000000000000000000000000000000000000000000106010100000204ec03000000000000000000000000000000000000000001050201020302010101ea040000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070717271706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6b676158555a666e727271706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6b645c555253472928282d3542505d676e6f6f6f6f6f6f6f6f6f6f6f6f6f706b5b4e49484a4d452826252324272f3d526a706f6f6f6f6f6f6f6f6f6f6f6f6f6f706e69615851432a333f4d5a656d71716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071706f68666e71727170706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       }
-      ],
-      "semanticVerified": false,
-      "registrationApproved": false,
-      "referenceComparison": [
-       {
-        "sourceSha256": "5b3a9a471a716e56c7699d5e3e37e869fdba7ed3d5e9595d11cebbc399a9ff27",
-        "target": "Terrain/field_busan_waegwan",
-        "basis": "SAME_ORIGINAL",
-        "similarity": 1
-       }
-      ],
-      "learningScope": "PIXEL_REFERENCE_ONLY"
-     },
-     "runId": "47280075696",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "11b0eff6440a385dbdefd6f4bfd02c3a66edd109",
-     "sourceMemberSha256": "5b3a9a471a716e56c7699d5e3e37e869fdba7ed3d5e9595d11cebbc399a9ff27",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "model": "gemini-3.6-flash",
-     "provider": "gemini:gemini-3.6-flash",
-     "frameSha256": [
-      "3b22244d59e0e31b0d4d57852efddc219c512c945d9b958851628c8ba7921391",
-      "459434807578e392dbd7828b03889b2d9c123dfb19709c0c6d026a5fa3c65ca9",
-      "5714bf91e12a318cf74a46e10e8cfabbdfe8fff8645d024cf0236080ce35f18d"
-     ],
-     "responseSha256": "1630a2222373cdc1ebef9a2afe87d6a2ab7c67fc5f14a8f32e495619a3c72c4a",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "subjectMatch": true,
-     "targetAssetKey": "Terrain/field_busan_waegwan",
      "regionalAdaptationRequired": true,
      "reviewScope": "SOURCE_OBSERVATION_ONLY",
      "nativeRuntimeVerified": false
