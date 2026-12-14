@@ -128,9 +128,41 @@ local function findCaptainWearable(key)
 	return wearable, handle, registered
 end
 
+-- The original accessory set contains distinct rigid waist pouches and chest charms.
+local CAPTAIN_CHEST_CHARMS = { china = true, japan = true, malabar = true, ottoman = true, swahili = true }
+
+-- The raw garment pieces are welded to the body, not queryable by physics.
+-- Find their visible front bounds on the same moving joint at the accessory seat.
+local function captainSourceFront(anchor, garment, x, y, front)
+	if not garment or not garment:IsA("Model") then return front end
+	local limit = front + anchor.Size.Z * 0.45
+	local origin = anchor.CFrame:PointToWorldSpace(Vector3.new(x, y, 0))
+	for _, part in garment:GetDescendants() do
+		if not part:IsA("MeshPart") or part.MeshId == "" or part.Transparency >= 0.95 then continue end
+		local weld = part:FindFirstChildOfClass("WeldConstraint")
+		if not weld or weld.Part0 ~= anchor or weld.Part1 ~= part then continue end
+		local p = part.CFrame:PointToObjectSpace(origin)
+		local direction = part.CFrame:VectorToObjectSpace(anchor.CFrame.LookVector)
+		local half = part.Size * 0.5
+		local near, far = 0, math.huge
+		for _, axis in { "X", "Y", "Z" } do
+			local d, o, h = direction[axis], p[axis], half[axis]
+			if math.abs(d) < 1e-5 then
+				if math.abs(o) > h then far = -1; break end
+			else
+				local a, b = (-h - o) / d, (h - o) / d
+				near, far = math.max(near, math.min(a, b)), math.min(far, math.max(a, b))
+				if near > far then break end
+			end
+		end
+		if near <= far and near <= limit then front = math.max(front, math.min(far, limit)) end
+	end
+	return front
+end
+
 -- Game-only alternative to layered clothing: put the original mesh sections on the live R15 body.
 -- The native Accessory path still takes precedence. These models are never represented as Roblox wearables.
-local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec)
+local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, garment)
 	local id = D.AssetIds["People/" .. key]
 	local library = ReplicatedStorage:FindFirstChild("MareAssets")
 	local shelf = library and library:FindFirstChild("People")
@@ -216,9 +248,16 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec)
 	elseif bodyName == "LeftFoot" or bodyName == "RightFoot" then
 		scale = math.min(anchor.Size.X * 1.15 / size.X, anchor.Size.Z * 1.20 / size.Z)
 		dest = anchor.CFrame * CFrame.new(0, (size.Y * scale - anchor.Size.Y) * 0.5, -anchor.Size.Z * 0.06)
-	elseif bodyName == "UpperTorso" then
+	elseif bodyName == "UpperTorso" or bodyName == "LowerTorso" then
+		local waist = bodyName == "LowerTorso"
+		local point = anchor:FindFirstChild(if waist then "WaistFrontAttachment" else "BodyFrontAttachment")
+		local seat = if point and point:IsA("Attachment") then point.Position else Vector3.zero
 		scale = anchor.Size.X * 0.29 / size.X
-		dest = anchor.CFrame * CFrame.new(anchor.Size.X * 0.22, -anchor.Size.Y * 0.35, -anchor.Size.Z * 0.58)
+		local x = seat.X + (if waist then anchor.Size.X * 0.22 else 0)
+		local y = seat.Y - (if waist then size.Y * scale * 0.25 else 0)
+		local front = captainSourceFront(anchor, garment, x, y, math.max(-seat.Z, anchor.Size.Z * 0.5))
+		-- Seat the back of the original prop, rather than its centre, on the cloth.
+		dest = anchor.CFrame * CFrame.new(x, y, -front - size.Z * scale * 0.5)
 	else
 		-- 신발은 별도 슬롯이므로 옷자락의 끝은 실제 중립 자세의 종아리 하단으로 맞춘다.
 		local left = character:FindFirstChild("LeftLowerLeg")
@@ -310,7 +349,7 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec)
 	return copy
 end
 
-local function applyCaptainSeparateSlots(character, human, nationId, suppressHat)
+local function applyCaptainSeparateSlots(character, human, nationId, suppressHat, garment)
 	for _, slot in CAPTAIN_SEPARATE_SLOTS do
 		local old = character:FindFirstChild(slot.name)
 		if old and old:GetAttribute("MareCaptainSlot") ~= true then continue end
@@ -359,7 +398,10 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 		local visualKey = "captain_source_" .. key
 		local visualId = D.AssetIds["People/" .. visualKey]
 		local activeId = if valid then registered else visualId
-		if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == activeId then continue end
+		local fitGarmentId = if slot.suffix == "accessory" then (garment and garment:IsA("Model")
+			and garment:GetAttribute("RegisteredAssetId") or 0) else nil
+		if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == activeId
+			and (valid or old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId) then continue end
 		local fitted
 		if valid then
 			local copy = template:Clone()
@@ -370,10 +412,13 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 		end
 		-- 등록된 네이티브 소품이 아직 준비되지 않았으면 같은 국가의 승인 실물만 사용한다.
 		if not fitted then
-			if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == visualId then continue end
+			if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == visualId
+				and old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId then continue end
 			local target = if slot.suffix == "hat" then "Head" elseif slot.suffix == "shoe_left" then "LeftFoot"
-				elseif slot.suffix == "shoe_right" then "RightFoot" else "UpperTorso"
-			fitted = fitCaptainSource(character, visualKey, slot.name, target)
+				elseif slot.suffix == "shoe_right" then "RightFoot"
+				elseif CAPTAIN_CHEST_CHARMS[nationId] then "UpperTorso" else "LowerTorso"
+			fitted = fitCaptainSource(character, visualKey, slot.name, target, nil, garment)
+			if fitted and fitGarmentId ~= nil then fitted:SetAttribute("CaptainAccessoryOverGarment", fitGarmentId) end
 		end
 		if fitted then
 			fitted:SetAttribute("MareCaptainSlot", true)
@@ -479,7 +524,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	if chosenWardrobe then
 		local fitted = tryWardrobe(character, human, chosenWardrobe, old)
 		if fitted then
-			applyCaptainSeparateSlots(character, human, nationId, chosenWardrobe.hideHat)
+			applyCaptainSeparateSlots(character, human, nationId, chosenWardrobe.hideHat, fitted)
 			character:SetAttribute("CaptainPortraitLook", portrait)
 			character:SetAttribute("CaptainWearableStatus", if fitted:IsA("Accessory") then "registered_whole_garment" else "registered_game_mesh")
 			character:SetAttribute("MareWardrobeEquipped", chosenWardrobe.id)
@@ -487,18 +532,21 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		end
 		if preserveOnFailure then return end
 	end
-	applyCaptainSeparateSlots(character, human, nationId)
 	character:SetAttribute("MareWardrobeEquipped", nil)
 	if old and old:GetAttribute("PortraitId") == portrait and old:GetAttribute("CaptainWholeGarment") == garmentKey then
 		local native, nativeHandle = findCaptainWearable(garmentKey)
 		local nativeReady = native and nativeHandle and nativeHandle:FindFirstChildWhichIsA("WrapLayer")
-		if old:IsA("Accessory") and old:GetAttribute("RegisteredAssetId") == D.AssetIds["People/" .. garmentKey] then return end
-		if not nativeReady and old:GetAttribute("CaptainSourceKey") == sourceKey
-			and old:GetAttribute("RegisteredAssetId") == D.AssetIds["People/" .. sourceKey] then return end
+		if (old:IsA("Accessory") and old:GetAttribute("RegisteredAssetId") == D.AssetIds["People/" .. garmentKey])
+			or (not nativeReady and old:GetAttribute("CaptainSourceKey") == sourceKey
+				and old:GetAttribute("RegisteredAssetId") == D.AssetIds["People/" .. sourceKey]) then
+			applyCaptainSeparateSlots(character, human, nationId, nil, old)
+			return
+		end
 	end
 	local completeGarment = fitCompleteCaptainGarment(character, human, nationId, portrait, sourceName)
 	if completeGarment then
 		if old then old:Destroy() end
+		applyCaptainSeparateSlots(character, human, nationId, nil, completeGarment)
 		character:SetAttribute("CaptainPortraitLook", portrait)
 		character:SetAttribute("CaptainWearableStatus", if completeGarment:IsA("Accessory") then "registered_whole_garment" else "registered_game_mesh")
 		return
@@ -508,6 +556,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		or (old:IsA("Model") and old:GetAttribute("CaptainSourceKey") ~= sourceKey)) then
 		old:Destroy()
 	end
+	applyCaptainSeparateSlots(character, human, nationId)
 	character:SetAttribute("CaptainPortraitLook", nil)
 	character:SetAttribute("CaptainWearableStatus", "whole_garment_pending")
 end
