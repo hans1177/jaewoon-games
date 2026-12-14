@@ -86,7 +86,10 @@ PY
   # 등록기와 등록 지시서만 변경된 정확한 PR: 기존 등록기·보안 검증은 유지하고 게임 전체 로직은 반복하지 않는다.
   if [[ "${GITHUB_EVENT_NAME:-}" == pull_request ]] &&
      [[ "$wiki_changes" == $'roblox-games/mare-essentia/docs/RULES.md\ntools/mare-essentia-upload-assets.mjs' ||
-        "$wiki_changes" == 'tools/mare-essentia-upload-assets.mjs' ]]; then
+        "$wiki_changes" == 'tools/mare-essentia-upload-assets.mjs' ||
+        "$wiki_changes" == $'qa/mare-dropbox-inbox.test.mjs\nroblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md\ntools/devloop/dropbox_inbox.py' ||
+        "$wiki_changes" == $'roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md\ntools/devloop/dropbox_inbox.py' ||
+        "$wiki_changes" == 'tools/devloop/dropbox_inbox.py' ]]; then
     qa_scope=asset_registration
   fi
   # 기존 검수 실물 반입은 게임 코드와 원본을 변경하지 않는다. 정확한 세 파일 또는 수요 장부 단독만 허용.

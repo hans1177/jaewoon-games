@@ -6669,7 +6669,7 @@ test('선박 검수는 검증된 개발 검사 조건 변경만 제외한다',{s
   assert.match(block,/HEAD\^2[^\n]*"\$PR_HEAD"/);
   assert.match(block,/HEAD\^1[^\n]*"\$PR_BASE"/);
   assert.match(code,/id: review_source\n[^\n]*steps\.ship_change\.outputs\.qa_only != 'true'/);
-  const baseline=code.replace(/        if: steps\.qa_scope\.outputs\.mode != 'art_docs'(?: && steps\.qa_scope\.outputs\.mode != 'mybox_backup')?\n        run: \|\n          curl/,"        run: |\n          curl");
+  const baseline=code.replace(/        if: steps\.qa_scope\.outputs\.mode != 'art_docs'(?: && steps\.qa_scope\.outputs\.mode != 'mybox_backup')?(?: && steps\.qa_scope\.outputs\.mode != 'asset_registration')?\n        run: \|\n          curl/,"        run: |\n          curl");
   assert.notEqual(baseline,code);
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mare-ship-scope-'));
   try{
