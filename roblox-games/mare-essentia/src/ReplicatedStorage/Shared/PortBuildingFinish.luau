@@ -179,6 +179,99 @@ function BuildingFinish.create(C, Material)
 		foundation_177_170_158 = { "foundation", C(177, 170, 158) },
 	}
 	local rawSourceProfiles = {}
+
+	-- These exact registered London meshes used opaque colors without color/PBR maps.
+	-- Keep scene-authored texture slots, the chapel's pale stone and the dock shed untouched.
+	sourcePaletteAssetIds.london_bld_house_row = 83115469166461
+	sourceProfiles.london_bld_house_row = {
+		stone_dark = { "stone", C(99, 107, 118) },
+		stone = { "stone", C(79, 81, 87) },
+		wood = { "timber", C(98, 66, 38) },
+		wood_side = { "timber", C(151, 131, 89) },
+		wood_light = { "timber", C(127, 86, 50) },
+		stone_light = { "stone", C(117, 127, 132) },
+	}
+	sourcePaletteAssetIds.london_house_worker = 93317647478187
+	sourceProfiles.london_house_worker = {
+		stone_light = { "stone", C(117, 127, 132) },
+		stone_dark = { "stone", C(99, 107, 118) },
+		stone = { "stone", C(79, 81, 87) },
+		wood = { "timber", C(98, 66, 38) },
+		wood_side = { "timber", C(151, 131, 89) },
+		roof_tiles_red = { "roof", C(96, 40, 29) },
+	}
+	sourcePaletteAssetIds.london_house_artisan = 117980253700187
+	sourceProfiles.london_house_artisan = {
+		stone_dark = { "stone", C(99, 107, 118) },
+		stone = { "stone", C(79, 81, 87) },
+		wood = { "timber", C(98, 66, 38) },
+		wood_side = { "timber", C(151, 131, 89) },
+		wood_light = { "timber", C(127, 86, 50) },
+		stone_light = { "stone", C(117, 127, 132) },
+		roof_tiles_red = { "roof", C(96, 40, 29) },
+		beige = { "plaster", C(158, 154, 119) },
+	}
+	sourcePaletteAssetIds.london_house_mansion = 130797920462504
+	sourceProfiles.london_house_mansion = {
+		stone_dark = { "stone", C(99, 107, 118) },
+		stone = { "stone", C(79, 81, 87) },
+		wood = { "timber", C(98, 66, 38) },
+		wood_side = { "timber", C(151, 131, 89) },
+		wood_light = { "timber", C(127, 86, 50) },
+		stone_light = { "stone", C(117, 127, 132) },
+	}
+	sourcePaletteAssetIds.london_house_merchant = 81113323401819
+	sourceProfiles.london_house_merchant = {
+		wood = { "timber", C(98, 66, 38) },
+		wood_side = { "timber", C(151, 131, 89) },
+		plaster = { "plaster", C(158, 154, 119) },
+		wood_light = { "timber", C(127, 86, 50) },
+		windows = { "window", C(47, 47, 47) },
+		roof_tiles = { "roof", C(33, 88, 96) },
+		stone_light = { "stone", C(117, 127, 132) },
+		stone_dark = { "stone", C(99, 107, 118) },
+		stone = { "stone", C(79, 81, 87) },
+	}
+	sourcePaletteAssetIds.london_house_villa = 95319547443672
+	sourceProfiles.london_house_villa = {
+		stone_light = { "stone", C(117, 127, 132) },
+		stone_dark = { "stone", C(99, 107, 118) },
+		stone = { "stone", C(79, 81, 87) },
+		wood = { "timber", C(98, 66, 38) },
+		wood_side = { "timber", C(151, 131, 89) },
+	}
+	sourcePaletteAssetIds.london_bld_carpenter = 139844108327104
+	sourceProfiles.london_bld_carpenter = {
+		roof_tiles_red = { "roof", C(96, 40, 29) },
+		wood = { "timber", C(98, 66, 38) },
+		wood_side = { "timber", C(151, 131, 89) },
+		dark_wood = { "timber", C(75, 50, 29) },
+		metal = { "metal", C(79, 81, 87) },
+		windows = { "window", C(47, 47, 47) },
+		wood_light = { "timber", C(127, 86, 50) },
+		stone_dark = { "stone", C(99, 107, 118) },
+		plaster = { "plaster", C(158, 154, 119) },
+		stone_light = { "stone", C(117, 127, 132) },
+	}
+	sourcePaletteAssetIds.london_bld_smithy = 91912042400409
+	sourceProfiles.london_bld_smithy = {
+		plaster = { "plaster", C(158, 154, 119) },
+		wood_light = { "timber", C(127, 86, 50) },
+		wood_side = { "timber", C(151, 131, 89) },
+		stone_light = { "stone", C(117, 127, 132) },
+		stone_dark = { "stone", C(99, 107, 118) },
+		wood = { "timber", C(98, 66, 38) },
+		roof_tiles_red = { "roof", C(96, 40, 29) },
+		windows = { "window", C(47, 47, 47) },
+	}
+	sourcePaletteAssetIds.london_bld_hut = 140111113375178
+	sourceProfiles.london_bld_hut = {
+		stone_light = { "stone", C(117, 127, 132) },
+		stone_dark = { "stone", C(99, 107, 118) },
+		stone = { "stone", C(79, 81, 87) },
+		wood = { "timber", C(98, 66, 38) },
+		wood_side = { "timber", C(151, 131, 89) },
+	}
 	sourceProfiles.london_tavern_1 = { wood = original.timber_98_66_38, roof_tiles_red = original.roof_96_40_29, rooftiles_red = original.roof_96_40_29, plaster = original.plaster_158_154_119, windows = original.window_47_47_47, wood_light = original.timber_127_86_50, stone_dark = original.stone_99_107_118, stone_light = original.stone_117_127_132 }
 	sourceProfiles.london_trade_1 = { wood = original.timber_98_66_38, wood_side = original.timber_151_131_89, plaster = original.plaster_158_154_119, wood_light = original.timber_127_86_50, windows = original.window_47_47_47, roof_tiles = original.roof_33_88_96, rooftiles = original.roof_33_88_96, stone_light = original.stone_117_127_132, stone_dark = original.stone_99_107_118, stone = original.stone_79_81_87, roof_tiles_red = original.roof_96_40_29, rooftiles_red = original.roof_96_40_29, beige = original.plaster_158_154_119 }
 	sourceProfiles.london_harbor_1 = { stone_light = original.stone_117_127_132, stone_dark = original.stone_99_107_118, stone = original.stone_79_81_87, wood = original.timber_98_66_38, wood_side = original.timber_151_131_89 }
@@ -621,7 +714,13 @@ function BuildingFinish.create(C, Material)
 			if material == Material.Metal and role ~= "metal" then return false end
 		end
 		local paint, material = finishStyle(role, original, wall, roof, climate, p.Material)
-		if (pinned or exactPalaceRoof) and exact and original then paint = original end
+		if (pinned or exactPalaceRoof) and exact and original then
+			paint = original
+			local name = normalName(p.Name):gsub("_%d+$", "")
+			if role == "roof" and (name:match("roof_tiles_red$") or name:match("rooftiles_red$")) then
+				material = Material.ClayRoofTiles
+			end
+		end
 		p.Color = paint
 		p.Reflectance = if material == Material.Glass then 0.035 elseif material == Material.Metal then 0.018 else 0
 		if surface then
