@@ -86,7 +86,10 @@ PY
   # 등록기와 등록 지시서만 변경된 정확한 PR: 기존 등록기·보안 검증은 유지하고 게임 전체 로직은 반복하지 않는다.
   if [[ "${GITHUB_EVENT_NAME:-}" == pull_request ]] &&
      [[ "$wiki_changes" == $'roblox-games/mare-essentia/docs/RULES.md\ntools/mare-essentia-upload-assets.mjs' ||
-        "$wiki_changes" == 'tools/mare-essentia-upload-assets.mjs' ]]; then
+        "$wiki_changes" == 'tools/mare-essentia-upload-assets.mjs' ||
+        "$wiki_changes" == $'qa/mare-dropbox-inbox.test.mjs\nroblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md\ntools/devloop/dropbox_inbox.py' ||
+        "$wiki_changes" == $'roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md\ntools/devloop/dropbox_inbox.py' ||
+        "$wiki_changes" == 'tools/devloop/dropbox_inbox.py' ]]; then
     qa_scope=asset_registration
   fi
   # 기존 검수 실물 반입은 게임 코드와 원본을 변경하지 않는다. 정확한 세 파일 또는 수요 장부 단독만 허용.
@@ -755,6 +758,11 @@ left, right = source.index(start), source.index(end)
 if left >= right:
     raise SystemExit("PORT_SMOKE_POSE_SOURCE_ORDER_INVALID")
 quality = source[left:right]
+# PortScene also uses the production shoe-country resolver. Its port catalogue
+# already exists in the smoke workspace; only rewrite the Roblox module locator.
+shoe_start = source.index("function Pose.residentExactShoeNation(")
+shoe_end = source.index("\nend", shoe_start) + len("\nend")
+shoe_nation = source[shoe_start:shoe_end].replace('require(script.Parent.Ports)', 'require("./Ports")')
 for name in ("nextVisualTier", "visualTier", "visualScale"):
     if quality.count("function Pose." + name + "(") != 1:
         raise SystemExit("PORT_SMOKE_POSE_CONTRACT_MISSING:" + name)
@@ -773,7 +781,7 @@ local game = { GetService = function(_, name)
     }
 end }
 """
-Path(sys.argv[2]).write_text(prefix + quality + "\nreturn Pose\n", encoding="utf-8")
+Path(sys.argv[2]).write_text(prefix + quality + "\n" + shoe_nation + "\nreturn Pose\n", encoding="utf-8")
 PY
 { cat "$ROOT/tests/smoke_prelude.luau"; sed -E 's/require\(script\.Parent:WaitForChild\("([A-Za-z0-9]+)"\)\)/require(".\/\1")/g' "$ROOT"/src/ReplicatedStorage/Shared/PortScene.luau; } > "$SM/PortScene.luau"
 (cd "$SM" && "$LUAU" smoke_portscene.luau)

@@ -241,6 +241,14 @@ jobs:
               mode=mybox_backup
             fi
           fi
+          # 등록기 경량 범위는 정확한 수정 파일 목록에서만 허용한다. 삭제·추가·불명은 기존 전체 검사.
+          if [[ "$mode" == asset_registration ]]; then
+            if [[ -z "$before" || ! -s "$scope_file" ]] ||
+               ! git diff --no-renames --name-status "$before" HEAD -- > "$RUNNER_TEMP/vibe-qa-status.txt" ||
+               ! awk -F '\t' '$1 != "M" || NF != 2 { bad=1 } END { exit (bad || NR == 0) }' "$RUNNER_TEMP/vibe-qa-status.txt"; then
+              mode=full
+            fi
+          fi
           # 정확한 합성 병합 diff의 순수 제작 문서/수요 장부만 공용 실행기 회귀를 생략한다.
           # 등록기, 검사기, 실행 코드, 삭제, 혼합 및 불명 변경은 기존 전체 검사를 유지한다.
           content_only=false
@@ -250,6 +258,18 @@ jobs:
               content_only=true
             fi
           fi
+          capture_only=false
+          # 이미 사용하는 촬영 스크립트의 수정만 별도 범위. 생성·삭제·혼합 및 런타임 코드는 제외하지 않는다.
+          if [[ -n "$before" && -s "$RUNNER_TEMP/vibe-qa-status.txt" ]] &&
+              awk -F '\t' '
+                $1 != "M" || NF != 2 { bad=1; next }
+                $2 !~ /^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-(qa-click|holes|villagers|official-fit-review|europe-video-britain-first)\.json$/ { bad=1 }
+                END { exit (bad || NR == 0) }
+              ' "$RUNNER_TEMP/vibe-qa-status.txt"; then
+            capture_only=true
+            mode=scene
+          fi
+          echo "capture_only=$capture_only" >> "$GITHUB_OUTPUT"
           echo "content_only=$content_only" >> "$GITHUB_OUTPUT"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "MARE_QA_SCOPE=$mode CONTENT_ONLY=$content_only"
@@ -269,7 +289,7 @@ jobs:
           PY
 
       - name: Check all JavaScript syntax
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           for file in assets/*.js; do
             node --input-type=module --check < "$file"
@@ -302,12 +322,12 @@ jobs:
 
       - name: Validate Vibe runtime visual quality contract
         # [Vibe 5.9] 기존 검사 단계에서 실제 리깅·관절·모션·렌더 회귀검사도 실행한다.
-        if: steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.capture_only != 'true'
         run: node --test qa/vibe-visual-runtime-quality.test.mjs qa/vibe-premium-character-pipeline.test.mjs qa/vibe-adaptive-climb-ik.test.mjs qa/vibe-motion-engine.test.mjs qa/vibe-cinematic-polish.test.mjs
 
       - name: Validate composable motion director
         # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: node --test qa/vibe-motion-director.test.mjs
 
       - name: Validate studio asset universe
@@ -325,13 +345,13 @@ jobs:
 
       - name: Validate narrative story quest persona and memory
         # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           node --test qa/vibe2-artbook-story-core.test.mjs
           node --test qa/vibe-runtime-actor-ai.test.mjs
 
       - name: Test gameplay quantitative analysis
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           node --input-type=module <<'NODE'
           import { analyzeGameplayCostPowerRisk, createGameplayStatBudget, createGameplayEncounterBudget, createGameplayEconomyGraph, createGameplayProgressionCurve } from './assets/game-content.js';
@@ -367,7 +387,7 @@ jobs:
           NODE
 
       - name: Test core and common systems
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           node --input-type=module <<'NODE'
           import { JaewoonD20Rules } from './assets/d20-rules.js';
@@ -459,18 +479,18 @@ jobs:
           NODE
 
       - name: Validate canonical game catalog and homepage normalization
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           node --check tools/game-catalog-normalization.mjs
           node qa/game-catalog-normalization.test.mjs
 
       - name: Validate Google Play rotation workflow structure
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           node qa/external-mobile-free-game-playtest-workflow.test.mjs
           node qa/vibe2-google-play-catalog-coverage.test.mjs
       - name: Validate horror escape room release gates
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: node --test qa/horror-escape-room-release.test.mjs
 
       - name: Validate changed Roblox source synchronization and package binding
@@ -507,9 +527,11 @@ jobs:
         # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
         if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'mybox_backup'
         run: |
-          node qa/vibe-regression.mjs
-          # [정식 5개 부서] 기존 통합회귀 단계에서 배정·심사·경험치·과거 후보 호환을 검증한다.
-          node --test qa/autonomous-department-integrator.test.mjs
+          # 병합기/두뇌 유지보수만 온 경우는 아래 기존 전용 회귀만 실행한다.
+          if [[ "${{ steps.qa_scope.outputs.mode }}" != maintenance ]]; then
+            node qa/vibe-regression.mjs
+            node --test qa/autonomous-department-integrator.test.mjs
+          fi
           # 두뇌/자체 측정 변경의 기존 전용 회귀를 PR에서도 실행한다. 메인 Core QA와 중복하지 않는다.
           if [[ "$GITHUB_EVENT_NAME" == pull_request || "${{ steps.qa_scope.outputs.mode }}" == maintenance ]]; then
             scope_file="$RUNNER_TEMP/mare-qa-scope.txt"
@@ -520,7 +542,7 @@ jobs:
           fi
 
       - name: Check Godot common toolkit structure
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           python - <<'PY'
           from pathlib import Path
