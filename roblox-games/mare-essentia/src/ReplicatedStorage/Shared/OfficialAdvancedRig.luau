@@ -129,7 +129,7 @@ local function importedWrapAccessory(part, category, bodyPart, attachName, point
 end
 
 Official.woodlandTop = "official_nature_archer_naturearchergirl_shirt_97e5c748"
-function Official.tryWoodlandTop(model, people, createInstance)
+function Official.tryWoodlandTop(model, people, createInstance, shirtCategory)
 	if not people or model:GetAttribute("MareOfficialRigJoints") ~= 52 then return false end
 	local existing = model:FindFirstChild("MareOfficialWoodlandTop")
 	if existing then return existing:IsA("Accessory") end
@@ -153,8 +153,8 @@ function Official.tryWoodlandTop(model, people, createInstance)
 				imported = part
 			end
 		end
-		if imported then
-			clone = importedWrapAccessory(imported, Enum.AccessoryType.Shirt, torso, "BodyFrontAttachment",
+		if imported and shirtCategory then
+			clone = importedWrapAccessory(imported, shirtCategory, torso, "BodyFrontAttachment",
 				{ bodyfrontattachment = true, bodyfrontatt = true }, garment, createInstance)
 		end
 	end
