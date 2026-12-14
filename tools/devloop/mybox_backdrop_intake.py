@@ -14,6 +14,7 @@ import shutil
 import stat
 import struct
 import tempfile
+import time
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -590,6 +591,165 @@ def save_cursor(path, value):
         tmp.unlink(missing_ok=True)
 
 
+
+# Sweep legacy main HOLD only after the normal source-branch lane is idle.
+# Same private cursor, hash receipts and transport; no registration state.
+HOLD_AUTO_INTERVAL = 15 * 60
+HOLD_AUTO_BATCH = 4
+HOLD_AUTO_TREE_LIMIT = 2 * 1024**2
+HOLD_AUTO_BUDGET = 64
+HOLD_AUTO_BYTES = 32 * 1024**2
+HOLD_AUTO_STABLE = {
+    "MYBOX_HOLD_MODERATION_EXCLUDED", "MYBOX_HOLD_PROVENANCE", "MYBOX_HOLD_KIT_PROVENANCE",
+    "MYBOX_HOLD_PROOF_HASH", "MYBOX_HOLD_BYTES_OR_FORMAT", "MYBOX_INTAKE_GLB_NODE_INVALID_LINK",
+    "MYBOX_INTAKE_GLB_NODE_SELF_LINK", "MYBOX_INTAKE_GLB_NODE_CYCLE", "MYBOX_INTAKE_GLB_NODE_MULTIPLE_PARENTS",
+}
+
+
+def legacy_hold_pairs(commit, read):
+    # Only main's immutable tracked contents; never accept a staging branch or link.
+    listing = json.loads(read(f"https://api.github.com/repos/{REPOSITORY}/contents/{ASSETS}?ref={commit}",
+                              HOLD_AUTO_TREE_LIMIT, "application/vnd.github+json"))
+    if not isinstance(listing, list):
+        raise ValueError("MYBOX_HOLD_AUTO_TREE")
+    trees = [x for x in listing if isinstance(x, dict) and x.get("type") == "dir"
+             and x.get("path") == HOLD_ROOT.rstrip("/")]
+    if len(trees) != 1 or not re.fullmatch(r"[0-9a-f]{40}", trees[0].get("sha", "")):
+        raise ValueError("MYBOX_HOLD_AUTO_TREE")
+    tree_sha = trees[0]["sha"]
+    tree = json_object(read(f"https://api.github.com/repos/{REPOSITORY}/git/trees/{tree_sha}?recursive=1",
+                            HOLD_AUTO_TREE_LIMIT, "application/vnd.github+json"))
+    if tree.get("sha") != tree_sha or tree.get("truncated") is not False or not isinstance(tree.get("tree"), list):
+        raise ValueError("MYBOX_HOLD_AUTO_TREE")
+    files = {x["path"]: x["sha"] for x in tree["tree"]
+             if isinstance(x, dict) and x.get("type") == "blob" and x.get("mode") == "100644"
+             and isinstance(x.get("path"), str) and type(x.get("size")) is int and 0 < x["size"] <= GLB_LIMIT
+             and re.fullmatch(r"[0-9a-f]{40}", x.get("sha", ""))}
+    pairs = {}
+    for relative, blob in files.items():
+        path = HOLD_ROOT + relative
+        try:
+            hold_item({"path": path, "sha256": "0" * 64, "licenseSha256": "0" * 64})
+        except ValueError:
+            continue
+        proof = relative.rsplit("/", 1)[0] + "/kit.json" if HOLD_KIT.fullmatch(relative) else relative + ".license.json"
+        if proof in files:
+            pairs[relative] = [blob, files[proof], proof]
+    return pairs
+
+
+def legacy_hold_sweep(root, commit, read=read_public, reserve=lambda _size: None):
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("MYBOX_HOLD_AUTO_COMMIT")
+    cursor_path = root / ".mybox-intake-auto-v1.json"
+    info = verified_path(cursor_path, allow_missing=True)
+    if info and info.st_size > AUTO_INDEX_LIMIT:
+        raise ValueError("MYBOX_INTAKE_AUTO_CURSOR_SIZE")
+    cursor = json_object(cursor_path.read_bytes()) if info else {
+        "version": 1, "after": "", "done": {}, "declined": {},
+    }
+    legacy = cursor.get("legacyHold", {})
+    if not isinstance(legacy, dict) or not isinstance(legacy.get("rows", {}), dict):
+        raise ValueError("MYBOX_HOLD_AUTO_CURSOR_INVALID")
+    started = int(time.time())
+    last = legacy.get("lastAttempt", 0)
+    if type(last) is not int or last > started:
+        raise ValueError("MYBOX_HOLD_AUTO_CURSOR_INVALID")
+    if started - last < HOLD_AUTO_INTERVAL or legacy.get("completeRevision") == commit:
+        return
+    legacy["lastAttempt"] = started
+    cursor["legacyHold"] = legacy
+    save_cursor(cursor_path, cursor)
+    deadline = time.monotonic() + HOLD_AUTO_BUDGET
+    cache = {}
+    downloaded = 0
+    asset_prefix = f"https://raw.githubusercontent.com/{REPOSITORY}/{commit}/{HOLD_ROOT}"
+
+    def cached(url, limit, accept):
+        nonlocal downloaded
+        if time.monotonic() >= deadline:
+            raise ValueError("MYBOX_HOLD_AUTO_BUDGET")
+        if url not in cache:
+            media = url.startswith(asset_prefix) and not url.endswith(".json")
+            if media and downloaded >= HOLD_AUTO_BYTES:
+                raise ValueError("MYBOX_HOLD_BATCH_BYTES")
+            data = read(url, min(limit, HOLD_AUTO_BYTES - downloaded) if media else limit, accept)
+            if media:
+                downloaded += len(data)
+            elif not url.endswith("/git/ref/heads/main"):
+                cache[url] = data
+            return data
+        data = cache[url]
+        if len(data) > limit:
+            raise ValueError("MYBOX_INTAKE_SOURCE_SIZE")
+        return data
+
+    pairs = legacy_hold_pairs(commit, cached)
+    previous = legacy.get("rows", {})
+    changes = {path: row for path, row in previous.items() if path in pairs and isinstance(row, list)
+               and len(row) == 3 and row[:2] == pairs[path][:2]}
+    after = legacy.get("after", "")
+    if not isinstance(after, str):
+        raise ValueError("MYBOX_HOLD_AUTO_CURSOR_INVALID")
+    selected = sorted((p for p in pairs if p not in changes), key=lambda p: (p <= after, p))[:HOLD_AUTO_BATCH]
+    verified = stable_holds = paused = 0
+    # Finish each exact file independently, so a denied source cannot report
+    # somebody else's completion or repeatedly block the first archive slot.
+    for path in selected:
+        if time.monotonic() >= deadline:
+            break
+        blob, proof_blob, proof = pairs[path]
+        after = path
+        try:
+            proof_bytes = cached(f"https://raw.githubusercontent.com/{REPOSITORY}/{commit}/{HOLD_ROOT}{proof}",
+                                 SIDECAR_LIMIT, "application/octet-stream")
+            if git_blob_id(proof_bytes) != proof_blob:
+                raise ValueError("MYBOX_HOLD_PROOF_HASH")
+            source = json_object(proof_bytes)
+            if HOLD_KIT.fullmatch(path):
+                entry = [q for q in source.get("parts", []) if q.get("file") == path.rsplit("/", 1)[-1]]
+                digest = entry[0].get("sha256") if len(entry) == 1 else None
+            else:
+                digest = source.get("sourceSha256") or source.get("sha256")
+            if not isinstance(digest, str) or not re.fullmatch(HEX64, digest):
+                raise ValueError("MYBOX_HOLD_PROVENANCE")
+            request = {"mode": HOLD_MODE, "commit": commit, "items": [{
+                "path": HOLD_ROOT + path, "sha256": digest, "licenseSha256": sha256(proof_bytes),
+            }]}
+            def read_pinned(url, limit, accept):
+                data = cached(url, limit, accept)
+                if url == f"https://raw.githubusercontent.com/{REPOSITORY}/{commit}/{HOLD_ROOT}{path}" and git_blob_id(data) != blob:
+                    raise ValueError("MYBOX_HOLD_BYTES_OR_FORMAT")
+                return data
+            receipts, held, left, _ = archive_hold_batch(root, json.dumps(request), read=read_pinned, reserve=reserve)
+            if receipts:
+                verified += 1
+                changes[path] = [blob, proof_blob, receipts[0]]
+                print(f"MYBOX_INTAKE_LOCAL_HASH_VERIFIED={receipts[0]}")
+                continue
+            code = held[0] if held and not left else "MYBOX_HOLD_AUTO_PENDING"
+        except (HTTPError, URLError):
+            code = "MYBOX_HOLD_AUTO_NETWORK_PENDING"
+        except (ValueError, KeyError, TypeError, AttributeError, RecursionError) as error:
+            code = str(error)
+        if code in HOLD_AUTO_STABLE:
+            stable_holds += 1
+            changes[path] = [blob, proof_blob, code]
+        else:
+            paused += 1
+            print("MYBOX_HOLD_AUTO_SOURCE_PENDING")
+            break
+    legacy.update(after=after, rows=changes, completeRevision=commit if len(pairs) == len(changes) else "")
+    if len(json.dumps(cursor).encode("utf-8")) > AUTO_INDEX_LIMIT:
+        raise ValueError("MYBOX_INTAKE_AUTO_CURSOR_SIZE")
+    save_cursor(cursor_path, cursor)
+    print(f"MYBOX_HOLD_AUTO_SWEEP=available:{len(pairs)} verified:{verified} held:{stable_holds} "
+          f"pending:{len(pairs)-len(changes)} transient:{paused}")
+    print("MYBOX_INTAKE_CLOUD_SYNC=UNVERIFIED")
+    print("MYBOX_INTAKE_ROBLOX_REGISTRATION=NOT_REQUESTED")
+
+
+
 def auto_sweep(root, read=read_public, reserve=lambda _size: None):
     verified_path(root, want_directory=True)
     state_path = root / ".mybox-intake-auto-v1.json"
@@ -646,6 +806,8 @@ def auto_sweep(root, read=read_public, reserve=lambda _size: None):
             done[branch] = [commit, receipt["key"].split("/", 1)[0].lower(), filename]
             results.append((receipt, filename))
     cursor = {"version": 1, "after": after, "done": done, "declined": declined}
+    if "legacyHold" in previous:
+        cursor["legacyHold"] = previous["legacyHold"]
     if cursor != previous:
         save_cursor(state_path, cursor)
     return results, held, checked, skipped, rejected, skipped_declined
@@ -698,6 +860,7 @@ def main():
         else:
             report(*archive(root, raw, reserve=reserve))
         return
+    normal_started = time.monotonic()
     results, held, checked, skipped, rejected, skipped_declined = auto_sweep(root, reserve=reserve)
     for receipt, name in results:
         report(receipt, name)
@@ -708,6 +871,11 @@ def main():
     print(f"MYBOX_INTAKE_AUTO_SWEEP=checked:{checked} verified:{len(results)} "
           f"already_verified:{skipped} held:{len(held)} "
           f"declined:{len(rejected)} already_declined:{skipped_declined}")
+    if not results and not held and not rejected and time.monotonic() - normal_started <= 90:
+        try:
+            legacy_hold_sweep(root, os.environ.get("GITHUB_SHA", ""), reserve=reserve)
+        except (ValueError, HTTPError, URLError, OSError, KeyError, TypeError, AttributeError, RecursionError):
+            print("MYBOX_HOLD_AUTO_DEFERRED")
 
 
 if __name__ == "__main__":
