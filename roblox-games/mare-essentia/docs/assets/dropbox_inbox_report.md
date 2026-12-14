@@ -1,12 +1,12 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-14 14:50 UTC
+갱신: 2026-12-14 15:10 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
-| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 28 |
+| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 31 |
 | Animals | MODEL_PROOF_HASH_OR_SIZE | 1 |
 | Animals | MODEL_PROOF_INVALID | 1 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
@@ -26,6 +26,9 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-14T15:10Z | `/Vibe2Transfer/inbox/Animals/zoo_polar_bear.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T15:10Z | `/Vibe2Transfer/inbox/Animals/zoo_salmon.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-14T15:10Z | `/Vibe2Transfer/inbox/Animals/zoo_cod.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T14:50Z | `/Vibe2Transfer/inbox/Animals/brown_bear.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T14:27Z | `/Vibe2Transfer/inbox/Animals/wolf.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T14:12Z | `/Vibe2Transfer/inbox/Animals/deer.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
@@ -103,6 +106,3 @@
 | 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/pac_moa_bones.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/pac_great_barrier_fish.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/am_moose.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T16:37Z | `/Vibe2Transfer/inbox/CardArt/am_manatee_carib.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T16:10Z | `/Vibe2Transfer/inbox/CardArt/pac_kangaroo.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-13T16:10Z | `/Vibe2Transfer/inbox/CardArt/pac_koala.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
