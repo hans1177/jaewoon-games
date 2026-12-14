@@ -184,7 +184,9 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec)
 			if joint:IsA("Motor6D") and joint.Part0 and joint.Part1
 				and joint.Part0.Parent == character and joint.Part1.Parent == character then
 				table.insert(motors, joint)
-			elseif wardrobeSpec and joint:IsA("AnimationConstraint") then
+			-- The enabled avatar joint upgrade also applies to default national outfits.
+			-- Use the actual neutral attachments for either garment path.
+			elseif joint:IsA("AnimationConstraint") then
 				local a, b = joint.Attachment0, joint.Attachment1
 				local p0, p1 = a and a.Parent, b and b.Parent
 				if p0 and p1 and p0:IsA("BasePart") and p1:IsA("BasePart")
