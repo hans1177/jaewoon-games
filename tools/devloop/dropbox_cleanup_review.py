@@ -133,11 +133,13 @@ class Catalog:
         return subprocess.run(["git", "-C", str(self.root), "cat-file", "-e", f"{self.pin}:{path}"],
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=12).returncode == 0
 
-    def confirm(self, key, filename, origin, content, sha, consumer):
+    def confirm(self, key, filename, origin, content, sha, consumer, github_size=None):
         kind, _stem = key.split("/")
         record = self.ledger.get(origin, {})
-        require(tuple(record.get(x) for x in ("status", "kind", "file", "content_hash", "sha256"))
-                == ("accepted", kind, filename, content, sha), "NOT_EXACT_ACCEPTED_INTAKE")
+        accepted_states = ("accepted", "already_approved") if github_size is not None else ("accepted",)
+        require(record.get("status") in accepted_states
+                and tuple(record.get(x) for x in ("kind", "file", "content_hash", "sha256"))
+                == (kind, filename, content, sha), "NOT_EXACT_ACCEPTED_INTAKE")
         require(not any(self.has(f"{MARE}/assets/inbox/{kind}/{_stem}.{ext}")
                         for ext in ("glb", "png", "jpg", "jpeg"))
                 and not any(isinstance(w, dict) and w.get("kind") == kind
@@ -150,7 +152,11 @@ class Catalog:
                 and item.get("usePermissionGranted") is True
                 and (item.get("source"), item.get("sourceSha256"), item.get("assetType")) == (source, sha, file_type),
                 "ROBLOX_EXACT_ID_USE_PERMISSION_UNPROVEN")
-        require(digest(self.blob(source, FILE_LIMIT)) == sha, "CANONICAL_SOURCE_BYTES_UNPROVEN")
+        source_bytes = self.blob(source, FILE_LIMIT)
+        require(digest(source_bytes) == sha, "CANONICAL_SOURCE_BYTES_UNPROVEN")
+        if github_size is not None:
+            require(len(source_bytes) == github_size and content_hash(source_bytes) == content,
+                    "CANONICAL_EXACT_DROPBOX_BYTES_UNPROVEN")
         require(('\t["%s"] = %s,' % (key, asset_id)).encode() in self.ids, "GAME_ID_MAP_UNPROVEN")
         require(isinstance(consumer, str) and CODE_PATH.fullmatch(consumer)
                 and consumer != "src/ReplicatedStorage/Shared/AssetIds.luau", "GAME_CONSUMER_UNPROVEN")
@@ -202,22 +208,33 @@ def review(root, evidence, catalog, now):
             require(isinstance(r, dict), "MISSING_EVIDENCE")
             original, current = r.get("intake"), r.get("current")
             current_meta = exact_meta(current)
-            require(exact_meta(original) == current_meta, "DROPBOX_REVISION_OR_CONTENT_CHANGED")
+            github_only = r.get("backup") == "GITHUB_MAIN"
+            if not github_only or original is not None:
+                require(exact_meta(original) == current_meta, "DROPBOX_REVISION_OR_CONTENT_CHANGED")
             file_id, rev, content, size = current_meta
-            origin = original.get("path_display")
+            # Legacy ledger has no Dropbox revision; the GitHub route binds the
+            # current exact content hash to the accepted ledger and canonical bytes.
+            origin = current.get("path_display") if github_only else original.get("path_display")
             found = re.fullmatch(re.escape(INBOX) + r"/([A-Za-z]+)/([^/]+)", origin or "")
             require(found and found[1] in PRIVATE_KINDS and FILE.fullmatch(found[2]), "NOT_ARCHIVED_SCOPE")
             kind, filename = found.groups()
             key = f"{kind}/{Path(filename).stem}"
-            archived = f"{INBOX}/_done/{kind}/{filename}"
+            archived = origin if github_only else f"{INBOX}/_done/{kind}/{filename}"
             require(current.get("path_display") == archived and current.get("path_lower") == archived.lower()
-                    and original.get("path_lower") == origin.lower(), "NOT_ARCHIVED_SCOPE")
+                    and (original is None or original.get("path_lower") == origin.lower()), "NOT_ARCHIVED_SCOPE")
+            require(not github_only or kind != "Motion", "MOTION_SOURCE_PRESERVED")
             require(ids[file_id] == paths[archived.lower()] == 1, "DUPLICATE_REVIEW_EVIDENCE")
             sharing = r.get("sharing")
             require(isinstance(sharing, dict) and sharing.get("fileId") == file_id
-                    and sharing.get("observedAt") == evidence["capturedAt"]
-                    and sharing.get("state") == "PRIVATE_NO_SHARED_LINKS"
-                    and not current.get("sharing_info"), "SHARED_OR_UNKNOWN")
+                    and sharing.get("observedAt") == evidence["capturedAt"], "SHARED_OR_UNKNOWN")
+            private = sharing.get("state") == "PRIVATE_NO_SHARED_LINKS" and not current.get("sharing_info")
+            parent = (current.get("sharing_info") or {}).get("parent_shared_folder_id")
+            transfer = (github_only and sharing.get("state") == "OWNER_TRANSFER_NO_DIRECT_SHARES"
+                        and isinstance(parent, str) and bool(parent)
+                        and sharing.get("parentSharedFolderId") == parent
+                        and sharing.get("ownerAuthorized") is True
+                        and sharing.get("directShares") == [] and sharing.get("otherConsumers") == [])
+            require(private or transfer, "SHARED_OR_UNKNOWN")
             queue = r.get("queue")
             require(isinstance(queue, dict) and queue.get("sourceRevision") == catalog.pin
                     and queue.get("observedAt") == evidence["capturedAt"]
@@ -226,14 +243,21 @@ def review(root, evidence, catalog, now):
             require(isinstance(sha, str) and SHA.fullmatch(sha), "SOURCE_SHA_MISSING")
             require(2 * size <= remaining, "REVIEW_BYTE_BUDGET")
             remaining -= 2 * size
-            asset_id = catalog.confirm(key, filename, origin, content, sha, r.get("gameConsumer"))
-            dest = check_archive(root, key, filename, sha, r.get("archiveLicenseSha256"), size, content)
+            if github_only:
+                asset_id = catalog.confirm(key, filename, origin, content, sha, r.get("gameConsumer"),
+                                           github_size=size)
+                dest = f"{catalog.pin}:{MARE}/assets/{kind.lower()}/{filename}"
+                reason = "EXACT_DROPBOX_CONTENT_ROBLOX_GAME_SOURCE_AND_GITHUB_MAIN"
+            else:
+                asset_id = catalog.confirm(key, filename, origin, content, sha, r.get("gameConsumer"))
+                dest = check_archive(root, key, filename, sha, r.get("archiveLicenseSha256"), size, content)
+                reason = "EXACT_DROPBOX_REVISION_ROBLOX_GAME_SOURCE_AND_N_READBACK"
             ready.append({"dropboxPath": archived, "type": "file", "fileId": file_id, "rev": rev,
                           "contentHash": content, "modifiedAt": current.get("server_modified")
                           if isinstance(current.get("server_modified"), str) else None,
-                          "sharing": "PRIVATE_NO_SHARED_LINKS", "archivedCopy": dest, "sourceSha256": sha,
+                          "sharing": sharing["state"], "archivedCopy": dest, "sourceSha256": sha,
                           "assetKey": key, "assetId": asset_id,
-                          "reason": "EXACT_DROPBOX_REVISION_ROBLOX_GAME_SOURCE_AND_N_READBACK",
+                          "reason": reason,
                           "approvalRequired": True})
         except Hold as exc:
             held.append({"row": i, "reason": str(exc)})
