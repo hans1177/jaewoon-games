@@ -2,7 +2,9 @@
 -- Read-only objective line shared by land and naval quest scenes.
 local ObjectiveHud = {}
 
-function ObjectiveHud.mount(parent, name, data, bounds)
+function ObjectiveHud.mount(parent, name, data, bounds, engine)
+	local Instance, Enum = engine.Instance, engine.Enum
+	local UDim2, Vector2, Color3 = engine.UDim2, engine.Vector2, engine.Color3
 	local row = Instance.new("Frame")
 	row.Name = name .. "Row"
 	row.BackgroundTransparency = 1
