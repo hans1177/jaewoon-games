@@ -26775,7 +26775,7 @@ do
 	end
 end
 
--- The physical entrance is scoped to the current private port scene; the service callback still uses openTab.
+-- Explicit interior entry, kept separate from the default full-screen facility service.
 function H.enterFacilityRoom(tab, label, visit, openService)
 	if H.facilityRoom then return true end
 	local function canReturn()
@@ -27044,7 +27044,8 @@ syncScene = function()
 			if not (view and view.player.portId == p.portId) then return end
 			if not (newGameMode or inField or sailingNow or H.sceneBusy or H.questScenesPlaying or H.titleMenuOpen) then
 				-- 자동으로 열린 항로 창만 닫는다. 플레이어가 따로 연 탭은 건드리지 않는다.
-				if arrivalTab == "route" and currentTab == arrivalTab and not H.mapPage and not H.visitFacility then
+				if arrivalTab == "route" and currentTab == arrivalTab and not H.mapPage
+					and not H.visitFacility and not H.facilityFullscreenGroup then
 					main.Visible = false; menuToggle.Visible = true
 				end
 				H.showDockWalkHud(p.portId)
@@ -27052,17 +27053,20 @@ syncScene = function()
 			if syncScene then syncScene() end
 		end,
 	}, function(tab, facility, visit)
-		local function openService()
-			local court = view and view.palace
-			if tab == "harbor" and court and facility == court.name then
-				openTab(tab, nil, facility, "court", true, true)
-			elseif TAB_NAME[tab] then
-				-- The dock's map prompt is navigation, not a visitable facility window.
-				openTab(tab, nil, facility, nil, nil, tab ~= "map")
-			end
+		-- A stale prompt must not open a service belonging to a different port.
+		if not (view and view.player and view.player.portId == p.portId)
+			or newGameMode or inField or sailingNow or sceneHold or H.titleMenuOpen then return end
+		if visit and (visit.scene ~= workspace:FindFirstChild("PortScene") or visit.door.Parent ~= visit.scene
+			or visit.scene:GetAttribute("PortSceneActive") ~= true or visit.port ~= p.portId
+			or visit.scene:GetAttribute("CityPortVisualIdentity") ~= visit.port) then return end
+		-- Visit the existing service at full safe-area size without moving the character.
+		local court = view.palace
+		if tab == "harbor" and court and facility == court.name then
+			openTab(tab, nil, facility, "court", true, true)
+		elseif TAB_NAME[tab] then
+			-- The dock's map prompt is navigation, not a visitable facility window.
+			openTab(tab, nil, facility, nil, nil, tab ~= "map")
 		end
-		if visit and H.enterFacilityRoom(tab, facility, visit, openService) then return end
-		openService()
 	end)
 	H.portBuilding = false
 	timing.buildEnd = os.clock()
