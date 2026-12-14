@@ -344,7 +344,7 @@ return function(D, S)
 	end
 
 	local function industrialSubmissionStatus(state, t, node)
-		if not E.hasIndustrialRecipe(t, node) then return "outside" end
+		if not E.hasDossierProject(t, node) then return "outside" end
 		if t.industrialDossiers and t.industrialDossiers[node.id] then return "filed" end
 		if pendingIndustrial[t.id] and pendingIndustrial[t.id][node.id] then return "pending" end
 		if not industrialEvidence(state, node) then return "reports" end
@@ -353,14 +353,14 @@ return function(D, S)
 
 	function X.handlers.FileIndustryStudy(state, payload)
 		local techId = type(payload) == "table" and payload.techId
-		local node = type(techId) == "string" and E.CIVIL_TECH_BY_ID[techId]
-		if not node or not node.recipe then return false, "제출할 경제 기술을 확인할 수 없어요." end
+		local node = type(techId) == "string" and E.DOSSIER_TECH_BY_ID[techId]
+		if not node then return false, "제출할 도시 기술을 확인할 수 없어요." end
 		local w = ensure(state)
 		local town = w and w.towns[state.portId]
 		local status = town and industrialSubmissionStatus(state, town, node)
 		if status == "pending" or status == "filed" then return false, "이 도시는 이미 같은 자료를 받았거나 접수 중이에요." end
 		if status == "offline" then return false, "공용 도시 기록을 지금 이용할 수 없어요." end
-		if status ~= "ready" then return false, "해당 가공이 있는 항구에서 지정 지식 두 장의 보고를 먼저 완료해 주세요." end
+		if status ~= "ready" then return false, "해당 시설 기술이 표시되는 항구에서 지정 지식 보고를 먼저 완료해 주세요." end
 		local dev = S.Village and S.Village.portDev(state, town.id)
 		if not dev or not D.Facilities or not S.Harbor
 			or not D.Facilities.has("scholar", town.id, S.Harbor.level(state), dev.level) then
@@ -369,7 +369,7 @@ return function(D, S)
 		pendingIndustrial[town.id] = pendingIndustrial[town.id] or {}
 		pendingIndustrial[town.id][techId] = true
 		worldDirty = true
-		return true, "도시로 검증 자료를 전달 중이에요. 실제 도입은 공방·재고·연구·국고를 갖춘 뒤 도시가 판단해요."
+		return true, "도시로 검증 자료를 전달 중이에요. 실제 도입은 시설·재고·연구·국고를 갖춘 뒤 도시가 판단해요."
 	end
 
 	function X.town(state, portId)
@@ -391,18 +391,19 @@ return function(D, S)
 		-- 학문명은 기존 백과사전의 활성 학문 이름을 그대로 사용한다.
 		if D.KnowledgeTree and D.KnowledgeTree.DisciplineById then
 			for _, node in ipairs(technology.rows) do
-				if node.industrial then
-					local definition = E.CIVIL_TECH_BY_ID[node.id]
+				if node.dossierProject then
+					local definition = E.DOSSIER_TECH_BY_ID[node.id]
 					local reports = {}
 					for _, id in ipairs(definition.reports) do
 						local card = D.Cards and D.Cards.ById[id]
 						local kNode = D.KnowledgeTree.ById[id]
-						local discipline = kNode and D.KnowledgeTree.DisciplineById[kNode.disc]
+						local disciplineId = (definition.reportDisciplines and definition.reportDisciplines[id]) or (kNode and kNode.disc)
+						local discipline = disciplineId and D.KnowledgeTree.DisciplineById[disciplineId]
 						table.insert(reports, { id = id, name = card and card.name or id,
 							discipline = discipline and discipline.name or nil,
 							reported = state.reported and state.reported[id] == true })
 					end
-					local good = D.Ports and D.Ports.Goods[node.output]
+					local good = node.output and D.Ports and D.Ports.Goods[node.output]
 					node.industryStudy = { reports = reports, product = good and good.name or node.output,
 						status = if state.portId == portId then industrialSubmissionStatus(state, t, definition) else "outside" }
 				end

@@ -217,7 +217,7 @@ for _, d in ipairs(E.CIVIL_TECH) do
 		economyEffectsAdded = d.effects, fixedGoodPriceEffect = false, directlyRequiresKnowledgeCard = false,
 	})
 end
-local localTech, industrialTech = array(), array()
+local localTech, industrialTech, municipalTech = array(), array(), array()
 local catalogueWorld = E.newWorld({year = 1517, seed = 21910})
 local q = assert(E.QANAT_STUDY)
 local qn = assert(E.CIVIL_TECH_BY_ID[q.technology])
@@ -253,6 +253,23 @@ for _, node in ipairs(E.INDUSTRIAL_TECH) do
 		outputGood = recipe and PC.goodId(recipe), capacityBonus = node.capacityBonus, requiresMunicipalDossier = true})
 end
 
+for _, node in ipairs(E.MUNICIPAL_TECH) do
+	local eligiblePorts, reports, storageGoods = array(), array(), array()
+	for _, id in ipairs(catalogueWorld.order) do
+		if E.hasDossierProject(catalogueWorld.towns[id], node) then table.insert(eligiblePorts, id) end
+	end
+	for _, id in ipairs(node.reports) do
+		local knowledge = K.ById[id]
+		local discipline = (node.reportDisciplines and node.reportDisciplines[id]) or (knowledge and knowledge.disc)
+		table.insert(reports, {id = id, discipline = discipline})
+	end
+	for _, good in ipairs(keys(node.storageGoods)) do table.insert(storageGoods, good) end
+	table.insert(municipalTech, {id = node.id, eligiblePorts = eligiblePorts, reports = reports,
+		worldEconomyField = node.field, minFieldScore = node.level, minWorldCityStage = node.stage,
+		facility = node.facility, inputGood = node.resource, materialCost = node.materialCost, treasuryCost = node.cost,
+		storageGoods = storageGoods, stockLossReduction = node.stockLossReduction, requiresMunicipalDossier = true})
+end
+
 local firstResearch, supplyCandidates = array(), array()
 for _, id in ipairs(keys(FirstR.ByTech)) do
 	local row = FirstR.ByTech[id]
@@ -276,6 +293,7 @@ local runtimeCoverage = {
 	baselineCityIds = array(),
 	localizedCity = localTech,
 	industrialCity = industrialTech,
+	municipalFacility = municipalTech,
 	firstResearch = firstResearch,
 	firstAdoptionEligible = #worldTech,
 	supplyCandidates = supplyCandidates,
@@ -450,8 +468,8 @@ local summary = {
 	reportCardsWithDirectEffects = reportDirect, reportCardsWithGoodsEffects = goodsEffectCount,
 	exactGoodsWithReportSaleBonus = #keys(recognizedSales), encyclopediaOnlyCards = #nodes - reportCount, encyclopediaOnlyByField = encyclopediaOnlyByField,
 	reportNodesWithoutDirectModifier = reportCount - reportDirect, worldEconomicFields = #fields, worldTech = #worldTech,
-	activeCityTechnologyIds = #worldTech + #localTech + #industrialTech, localizedWorldTech = #localTech,
-	industrialWorldTech = #industrialTech,
+	activeCityTechnologyIds = #worldTech + #localTech + #industrialTech + #municipalTech, localizedWorldTech = #localTech,
+	industrialWorldTech = #industrialTech, municipalWorldTech = #municipalTech,
 	firstResearchRoutes = #firstResearch, firstSupplyRoutes = #supplyCandidates,
 	personalTech = #personalTech, portInvestmentLevels = #harborLevels, worldCityStages = #worldStages, localJointTechLevelsAboveZero = #jointSteps,
 	registeredTradeGoods = #goods, productionRecipes = #recipes, regionalBrandsRegistered = registeredBrandCount,
