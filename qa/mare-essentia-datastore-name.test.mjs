@@ -6139,7 +6139,7 @@ test('항구 지도는 현재 장면의 실제 해금 시설만 표시하며 기
   assert.match(map,/openTab\(site.tab\)/);
   assert.match(game,/mapPanel.LayoutOrder, facilityIndex.LayoutOrder = facilityIndex.LayoutOrder, mapPanel.LayoutOrder/);
   assert.match(game,/if mapPanel and \(mainInner.AbsoluteSize.Y < 530 or mainInner.AbsoluteSize.X < 500\)/);
-  assert.match(game,/local metric = mkLabel\(button, metrics\[i\], 13, if page == item\[2\] then INK else INK_SOFT, page == item\[2\]\)/);
+  assert.match(game,/local metric = mkLabel\(button, metrics\[item\[4\]\], 13, if page == item\[2\] then INK else INK_SOFT, page == item\[2\]\)/);
 });
 
 // [전체 메뉴 3원칙] 공통 카드·지표·버튼 배치 회귀.
@@ -6451,8 +6451,8 @@ test('교역 소식과 일반 길드 의뢰는 거래소에서만 제공하고 �
   assert.ok(!harbor.includes('길드 의뢰 보드'));
   assert.ok(harbor.includes('call("Resupply", { what = "both" })'));
   assert.ok(harbor.includes('call("SetAuto", { key = "supplies", value = v })'));
-  assert.ok(market.includes('{ "guild", "길드 의뢰" }'));
-  assert.ok(market.includes('{ "news", "교역 소식" }'));
+  assert.ok(market.includes('{ "guild", if hasGuild then "길드·의뢰" else "공개 의뢰", "recruit" }'));
+  assert.ok(market.includes('{ "news", "시세 소식", "coin" }'));
   assert.ok(!market.includes('if page == "guild" and not hasGuild'));
   assert.ok(guild.includes('if hasGuild then'));
   assert.ok(guild.includes('for _, b in view.board or {} do'));
@@ -6498,7 +6498,7 @@ test('교역 소식과 일반 길드 의뢰는 거래소에서만 제공하고 �
    if(compact&&width===988) assert.equal(rows*h+4*(rows-1),48);
    if(!compact&&width===920) assert.equal(cols,4);
  }
- assert.ok(captain.includes('{ "내 카드", "cards", "deck" }'));
+ assert.ok(captain.includes('{ "내 카드", "cards", "deck", 8 }'));
  assert.ok(captain.includes('openTab("yard", nil, nil, "fleet")'));
  assert.ok(yard.includes('openTab("status", nil, nil, "fleet")'));
  assert.ok(yard.includes('openTab("harbor", nil, nil, "depart")'));
