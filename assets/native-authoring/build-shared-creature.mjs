@@ -62,19 +62,36 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    wolfNeckTip=wolf?addJoint('Neck_Tip',wolfNeck,[0,.005,-.09]):neck2;
  const head=addJoint('Head',wolfNeckTip,wolf?[0,.005,-.06]:bird?[0,.025,-.085]:aquatic?[0,0,cetacean?-.72:-.43]:reptile?[0,0,tortoise?-.14:-.18]:[0,.08,id==='golem'?0:-.49]);
  const jaw=addJoint(bird?'Beak':id==='beetle'?'Horn':id==='spider'?'Fangs':id==='golem'?'Core':'Jaw',head,bird?[0,-.04,-.125]:aquatic?[0,cetacean?-.12:-.055,cetacean?-.19:-.10]:reptile?[0,tortoise?-.04:-.065,tortoise?-.05:-.12]:[0,-.10,-.14]);
- const swimBody=[],swimTail=[],fins=[];
+ const swimBody=[],swimTail=[],swimAxis=[],fins=[],tailLobes=[];
  if(aquatic){
+   // 기존 몸체 단면 간격에서 중간 척추를 자동 배치한다. 기존 이름과 끝점은 유지한다.
    const length=cetacean?.50:.26;
-   for(let i=0;i<3;i++)swimBody.push(addJoint('Body'+(i+2),i?swimBody[i-1]:hips,[0,0,length]));
+   let parent=hips;
+   for(let i=0;i<3;i++){
+     const mid=addJoint('Body_Inter'+(i+1),parent,[0,0,length*.5]);
+     parent=addJoint('Body'+(i+2),mid,[0,0,length*.5]);
+     swimBody.push(parent);swimAxis.push(mid,parent);
+   }
  }
  const tail=addJoint(bird?'TailFan':aquatic||reptile?'Tail1':'Tail',aquatic?swimBody[2]:bird||reptile?hips:wolf?wolfLoin:torso,wolf?[0,.055,.19]:bird?[0,-.015,.33]:aquatic?[0,0,cetacean?.39:.19]:reptile?[0,-.035,tortoise?.46:.56]:[0,.06,.53]);
- let tailFin=null,dorsal=null;
+ let tailFin=null,dorsal=null,dorsalTip=null;
  if(aquatic){
-   swimTail.push(tail);
-   for(let i=0;i<2;i++)swimTail.push(addJoint('Tail'+(i+2),swimTail[i],[0,0,cetacean?.34:.13]));
-   tailFin=addJoint('TailFin',swimTail[2],[0,0,cetacean?.25:.10]);
-   for(const side of [-1,1])fins.push({side,b: addJoint('Fin_Pectoral_'+(side<0?'L':'R'),hips,[side*(cetacean?.32:.19),cetacean?-.16:-.10,-.02])});
+   swimTail.push(tail);swimAxis.push(tail);
+   for(let i=0;i<2;i++){
+     const half=(cetacean?.34:.13)*.5,mid=addJoint('Tail_Inter'+(i+1),swimTail[i],[0,0,half]);
+     const b=addJoint('Tail'+(i+2),mid,[0,0,half]);swimTail.push(b);swimAxis.push(mid,b);
+   }
+   tailFin=addJoint('TailFin',swimTail[2],[0,0,cetacean?.25:.10]);swimAxis.push(tailFin);
+   // 가슴·등·꼬리지느러미의 기존 단면 중심에서 끝부분 변형 관절을 계산한다.
+   for(const side of [-1,1]){
+     const suffix=side<0?'L':'R',L=cetacean?.86:.27,b=addJoint('Fin_Pectoral_'+suffix,hips,[side*(cetacean?.32:.19),cetacean?-.16:-.10,-.02]);
+     const tip=addJoint('Fin_Pectoral_Tip_'+suffix,b,[side*L*.45,-L*.18,L*.28]);fins.push({side,b,tip});
+     const d=cetacean?[side,0,0]:[0,side,0],span=cetacean?.69:.29;
+     const lobe=addJoint('Fin_Tail_Lobe_'+(cetacean?suffix:side<0?'Lower':'Upper'),tailFin,add(mul(d,span*.48),[0,0,.10]));
+     tailLobes.push({side,b:lobe});
+   }
    dorsal=addJoint('Fin_Dorsal',swimBody[0],[0,cetacean?.32:.25,0]);
+   dorsalTip=addJoint('Fin_Dorsal_Tip',dorsal,[0,cetacean?.17:.19,.10]);
  }
  const legs=[],extras=[],wings=[],reptileTail=[],tailFeathers=[],arthropod=id==='spider'||id==='beetle';
  if(reptile){reptileTail.push(tail);for(let i=1;i<(tortoise?3:8);i++)reptileTail.push(addJoint('Tail'+(i+1),reptileTail[i-1],[0,-(tortoise?.012:.016),tortoise?.085:.23]));}
@@ -219,7 +236,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    }
  }else if(aquatic){
    // 물고기와 고래의 유선형 단면 및 두께 있는 지느러미를 같은 곡면 함수로 생성.
-   const H=world[head],J=world[jaw],P=world[hips],T=world[tailFin],chain=[head,hips,...swimBody,...swimTail,tailFin];
+   const H=world[head],J=world[jaw],P=world[hips],T=world[tailFin],chain=[head,hips,...swimAxis];
    colors[1]=cetacean?[.36,.43,.49,1]:[.44,.57,.56,1];colors[2]=cetacean?[.47,.51,.55,1]:[.66,.67,.54,1];colors[3]=[.025,.035,.04,1];colors[4]=cetacean?[.19,.26,.32,1]:[.21,.33,.35,1];
    const profile=cetacean?
      [[H[2]-.46,.10,.09],[H[2]-.32,.23,.22],[H[2],.37,.34],[-.33,.43,.38],[0,.46,.39],[.50,.41,.36],[1,.33,.29],[1.5,.22,.20],[1.89,.15,.13],[2.23,.105,.085],[2.57,.075,.055],[T[2],.085,.038],[T[2]+.10,.025,.018]]:
@@ -240,14 +257,14 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    }
    for(const f of fins){
      const c=world[f.b],side=f.side,L=cetacean?.86:.27;
-     loft(1,[[add(c,[side*-.04,.025,0]),.09,.12,hips,f.b,.55],[c,.072,cetacean?.23:.12,f.b],[add(c,[side*L*.45,-L*.18,L*.28]),.048,cetacean?.19:.10,f.b],[add(c,[side*L,-L*.36,L*.77]),.011,.025,f.b]],[0,1,0],12);
+     loft(1,[[add(c,[side*-.04,.025,0]),.09,.12,hips,f.b,.55],[c,.072,cetacean?.23:.12,f.b],[world[f.tip],.048,cetacean?.19:.10,f.b,f.tip,.65],[add(c,[side*L,-L*.36,L*.77]),.011,.025,f.tip]],[0,1,0],12);
    }
    const D=world[dorsal];
-   loft(4,[[add(D,[0,-.065,-.04]),.045,cetacean?.21:.15,swimBody[0],dorsal,.5],[D,.041,cetacean?.18:.14,dorsal],[add(D,[0,cetacean?.17:.19,.10]),.022,.09,dorsal],[add(D,[0,cetacean?.22:.27,.23]),.007,.018,dorsal]],[1,0,0],12);
+   loft(4,[[add(D,[0,-.065,-.04]),.045,cetacean?.21:.15,swimBody[0],dorsal,.5],[D,.041,cetacean?.18:.14,dorsal],[world[dorsalTip],.022,.09,dorsal,dorsalTip,.65],[add(D,[0,cetacean?.22:.27,.23]),.007,.018,dorsalTip]],[1,0,0],12);
    // 어류는 수직 꼬리지느러미, 고래는 수평 꼬리엽.
-   for(const sign of [-1,1]){
+   for(const {side:sign,b} of tailLobes){
      const d=cetacean?[sign,0,0]:[0,sign,0],axis=cetacean?[0,1,0]:[1,0,0],L=cetacean?.69:.29;
-     loft(4,[[add(T,mul(d,-.025)),.038,.12,swimTail[2],tailFin,.6],[T,.041,cetacean?.23:.13,tailFin],[add(add(T,mul(d,L*.48)),[0,0,.10]),.027,cetacean?.19:.10,tailFin],[add(add(T,mul(d,L)),[0,0,cetacean?.28:.16]),.006,.014,tailFin]],axis,14);
+     loft(4,[[add(T,mul(d,-.025)),.038,.12,swimTail[2],tailFin,.6],[T,.041,cetacean?.23:.13,tailFin],[world[b],.027,cetacean?.19:.10,tailFin,b,.65],[add(add(T,mul(d,L)),[0,0,cetacean?.28:.16]),.006,.014,b]],axis,14);
    }
  }else if(reptile){
    const H=world[head],J=world[jaw],P=world[hips],N=world[neck1],Q=world[neck2];
@@ -450,11 +467,25 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
      const amp=moving?(fast?.48:.22):.045,turn=clip==='Swim_Turn_L'?-sweep*.47:clip==='Swim_Turn_R'?sweep*.47:0;
      const pitch=['Surface','Swim_Ascend','Breach'].includes(clip)?-.38*sweep:['Dive','Swim_Descend'].includes(clip)?.38*sweep:0;
      const a={[hips]:[pitch,turn*.45,0],[head]:[clip==='Feed'?.16*event:0,-turn*.25+(clip==='Idle_Look'?.18*cycle:0),0],[jaw]:[clip==='Feed'||clip==='Attack'?-.30*event:clip==='Call'?-.09*event:0,0,0],[dorsal]:[0,0,.035*cycle]};
-     for(const [i,b] of [...swimBody,...swimTail,tailFin].entries()){
-       const wave=amp*(.32+i*.13)*Math.sin(phase-(i+1)*.55);
-       a[b]=cetacean?[wave,turn*.13,0]:[0,wave+turn*.13,0];
+     // 척추 길이로 위상을 계산하고 짧은 분절에는 비례한 회전을 분배한다.
+     // 어류는 좌우 굴곡, 고래는 상하 굴곡을 기본 추진축으로 사용한다.
+     const axisLength=world[tailFin][2],nominal=axisLength/7;
+     for(const b of swimAxis){
+       const z=world[b][2],fraction=z/axisLength,segment=joints[b].position[2]/nominal;
+       const envelope=cetacean?.08+1.02*fraction**2:.24+.86*fraction**1.45;
+       const wave=amp*envelope*segment*Math.sin(phase-fraction*3.85);
+       a[b]=cetacean?[wave,turn*.13*segment,0]:[0,wave+turn*.13*segment,0];
      }
-     for(const {side,b} of fins)a[b]=[.09*cycle+(clip==='Dive'?.21*sweep:0),side*.10*cycle,side*(.12*cycle+turn*.25)];
+     const brake=['Feed','Surface','Dive','Swim_Descend','Swim_Ascend'].includes(clip)?event:0;
+     for(const {side,b,tip} of fins){
+       a[b]=[.09*cycle+(clip==='Dive'?.21*sweep:0),side*(.10*cycle+.14*brake),side*(.12*cycle+turn*.25)];
+       a[tip]=[.035*Math.sin(phase-.42),side*.06*brake,side*(.055*Math.sin(phase-.5)+turn*.12)];
+     }
+     a[dorsalTip]=[0,0,(cetacean?.018:.045)*Math.sin(phase-.6)];
+     for(const {side,b} of tailLobes){
+       const flex=amp*.23*Math.sin(phase-4.25);
+       a[b]=cetacean?[flex,side*turn*.06,0]:[0,flex,side*.045*brake];
+     }
      if(clip==='Surface_Breathe'){a[hips]=[-.10*sweep,0,0];a[head]=[-.08*sweep,0,0];}
      if(clip==='Death')a[hips]=[.12*t,0,.92*t];
      if(clip==='Hit')a[hips]=[0,.18*event,.15*event];
