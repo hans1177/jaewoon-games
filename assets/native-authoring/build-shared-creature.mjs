@@ -71,14 +71,25 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    for(const side of [-1,1])fins.push({side,b: addJoint('Fin_Pectoral_'+(side<0?'L':'R'),hips,[side*(cetacean?.32:.19),cetacean?-.16:-.10,-.02])});
    dorsal=addJoint('Fin_Dorsal',swimBody[0],[0,cetacean?.32:.25,0]);
  }
- const legs=[],extras=[],wings=[],reptileTail=[];
+ const legs=[],extras=[],wings=[],reptileTail=[],arthropod=id==='spider'||id==='beetle';
  if(reptile){reptileTail.push(tail);for(let i=1;i<(tortoise?3:8);i++)reptileTail.push(addJoint('Tail'+(i+1),reptileTail[i-1],[0,-(tortoise?.012:.016),tortoise?.085:.23]));}
  for(let p=0;p<cfg.pairs;p++)for(const side of [-1,1]){
    const prefix='Leg'+p+(side<0?'L':'R'),depth=cfg.pairs===1?0:p/(cfg.pairs-1)-.5,suffix=side<0?'L':'R';
    const legName=(p===0?'FrontLeg_':'BackLeg_')+suffix;
-   const hip=addJoint(bird?'Leg_Upper_'+suffix:reptile?legName+'_Upper':prefix,bird||reptile?hips:torso,bird?[side*.12,-.12,.05]:reptile?[side*(tortoise?.28:.25),-.07,depth*(tortoise?.72:1.02)]:id==='wolf'?[side*.19,-.14,depth*.88]:[side*(id==='golem'?.34:.30),id==='golem'?-0.54:-.22,depth*.96]);
-   const knee=addJoint(bird?'Leg_Lower_'+suffix:reptile?legName+'_Lower':prefix+'Knee',hip,bird?[side*.015,-.23,.07]:reptile?[side*(tortoise?.09:.19),tortoise?-.16:-.10,p===0?-.035:.07]:id==='wolf'?[side*.02,-.34,p===0?.035:-.13]:[side*(id==='golem'?.03:.30),id==='golem'?-.57:-.27,.03]);
-   const foot=addJoint(bird?'Leg_Foot_'+suffix:reptile?legName+'_Foot':prefix+'Foot',knee,bird?[0,-.23,-.09]:reptile?[side*.018,tortoise?-.18:-.12,-.045]:id==='wolf'?[side*.01,-.34,p===0?-.035:.13]:[side*.06,id==='golem'?-.42:-.30,-.10]);
+   // 기존 몸통 타원체의 단면과 다리 수에 따라 절지동물의 골격 부착점을 계산한다.
+   // 거미는 앞몸에 모인 8개 다리와 높은 무릎, 딱정벌레는 낮은 6개 다리와 짧은 벌림.
+   let anatomy=null;
+   if(arthropod){
+     const spider=id==='spider',row=2*depth,bodyZ=spider?-.08+row*.24:row*.29,bodyY=spider?-.12:-.15;
+     const bodyX=.35*Math.sqrt(Math.max(0,1-(bodyZ/.54)**2-(bodyY/.28)**2))*.96;
+     const ankleX=(spider?.81:.59)*(1-.13*Math.abs(row)),ankleZ=bodyZ+row*(spider?.37:.22);
+     const kneeX=bodyX+(ankleX-bodyX)*(spider?.57:.64),kneeY=bodyY+(spider?.085:-.085),kneeZ=bodyZ+(ankleZ-bodyZ)*.47;
+     anatomy={hip:[side*bodyX,bodyY,bodyZ],knee:[side*(kneeX-bodyX),kneeY-bodyY,kneeZ-bodyZ],
+       foot:[side*(ankleX-kneeX),.04-cfg.height-kneeY,ankleZ-kneeZ]};
+   }
+   const hip=addJoint(bird?'Leg_Upper_'+suffix:reptile?legName+'_Upper':prefix,bird||reptile?hips:torso,anatomy?anatomy.hip:bird?[side*.12,-.12,.05]:reptile?[side*(tortoise?.28:.25),-.07,depth*(tortoise?.72:1.02)]:id==='wolf'?[side*.19,-.14,depth*.88]:[side*(id==='golem'?.34:.30),id==='golem'?-0.54:-.22,depth*.96]);
+   const knee=addJoint(bird?'Leg_Lower_'+suffix:reptile?legName+'_Lower':prefix+'Knee',hip,anatomy?anatomy.knee:bird?[side*.015,-.23,.07]:reptile?[side*(tortoise?.09:.19),tortoise?-.16:-.10,p===0?-.035:.07]:id==='wolf'?[side*.02,-.34,p===0?.035:-.13]:[side*(id==='golem'?.03:.30),id==='golem'?-.57:-.27,.03]);
+   const foot=addJoint(bird?'Leg_Foot_'+suffix:reptile?legName+'_Foot':prefix+'Foot',knee,anatomy?anatomy.foot:bird?[0,-.23,-.09]:reptile?[side*.018,tortoise?-.18:-.12,-.045]:id==='wolf'?[side*.01,-.34,p===0?-.035:.13]:[side*.06,id==='golem'?-.42:-.30,-.10]);
    const toe=reptile?addJoint(legName+'_Toe',foot,[0,-.005,-.075]):foot;
    legs.push({hip,knee,foot,toe,p,side});
  }
@@ -686,11 +697,11 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    const animation={name:clip,samplers:[],channels:[]};
    // 네발 지상 이동: 기존 포즈를 실제 두 뼈 길이와 발 목표점으로 풀어낸다.
    // 가상 보폭만 기록하며 게임의 루트 이동/속도 권한은 포함하지 않는다.
-   const groundIK=(id==='wolf'||reptile)&&['WALK','RUN','Walk','Run'].includes(clip);
-   const fast=clip.toLowerCase()==='run',duty=fast?.55:.66;
-   const stride=id==='wolf'?(fast?.36:.24):tortoise?(fast?.15:.10):(fast?.23:.15);
-   const lift=id==='wolf'?(fast?.115:.075):tortoise?(fast?.060:.040):(fast?.085:.055);
-   const drop=id==='wolf'?.078:tortoise?.055:.060;
+   const groundIK=(id==='wolf'||reptile||arthropod)&&['WALK','RUN','Walk','Run'].includes(clip);
+   const fast=clip.toLowerCase()==='run',duty=arthropod?(fast?.58:.72):(fast?.55:.66);
+   const stride=arthropod?(id==='spider'?(fast?.25:.16):(fast?.19:.12)):id==='wolf'?(fast?.36:.24):tortoise?(fast?.15:.10):(fast?.23:.15);
+   const lift=arthropod?(id==='spider'?(fast?.09:.065):(fast?.065:.045)):id==='wolf'?(fast?.115:.075):tortoise?(fast?.060:.040):(fast?.085:.055);
+   const drop=arthropod?(id==='spider'?.055:.045):id==='wolf'?.078:tortoise?.055:.060;
    const dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);
    const qmul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
    const inv=q=>[-q[0],-q[1],-q[2],q[3]];
@@ -712,7 +723,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
          orient[b]=p<0?rot[b]:qmul(orient[p],rot[b]);
        }
        for(const l of legs){
-         const phase=(t+(l.p===0?0:.5)+(l.side<0?0:.5))%1;
+         const phase=(t+(arthropod?(l.p%2)*.5:l.p===0?0:.5)+(l.side<0?0:.5))%1;
          const stance=phase<duty,u=stance?phase/duty:(phase-duty)/(1-duty);
          const swing=u*u*(3-2*u),z=stance?stride*(u-.5):stride*(.5-swing),y=stance?0:lift*Math.sin(Math.PI*u)**2;
          const target=add(world[l.foot],[0,y,z]),A=positions[l.hip],delta=diff(target,A),dist=Math.hypot(...delta);
