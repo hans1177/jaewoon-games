@@ -54,7 +54,9 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
  const spine=bird||reptile?addJoint('Spine1',hips,bird?[0,.04,-.08]:[0,0,tortoise?-.09:-.18]):hips;
  const torso=bird||reptile?addJoint('Spine2',spine,bird?[0,.04,-.10]:[0,0,tortoise?-.11:-.22]):hips;
  const neck1=bird||reptile?addJoint('Neck1',torso,bird?[0,.10,-.19]:[0,tortoise?.025:0,tortoise?-.29:-.25]):torso;
- const neck2=bird||reptile?addJoint('Neck2',neck1,bird?[0,.06,-.10]:[0,tortoise?.045:0,tortoise?-.14:-.15]):torso;
+ // 거북의 접히는 경추는 기존 목 길이의 중간 지점을 추가한다.
+ const neckFold=tortoise?addJoint('Neck_Fold',neck1,[0,.0225,-.07]):neck1;
+ const neck2=bird||reptile?addJoint('Neck2',neckFold,bird?[0,.06,-.10]:[0,tortoise?.0225:0,tortoise?-.07:-.15]):torso;
  // 흉곽·허리·목은 기존 몸통 형상 중심과 길이를 따라 나눈다.
  const wolf=id==='wolf',wolfChest=wolf?addJoint('Spine_Chest',torso,[0,.015,-.29]):torso,
    wolfLoin=wolf?addJoint('Spine_Loin',torso,[0,.005,.34]):torso,
@@ -93,8 +95,15 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    dorsal=addJoint('Fin_Dorsal',swimBody[0],[0,cetacean?.32:.25,0]);
    dorsalTip=addJoint('Fin_Dorsal_Tip',dorsal,[0,cetacean?.17:.19,.10]);
  }
- const legs=[],extras=[],wings=[],reptileTail=[],tailFeathers=[],arthropod=id==='spider'||id==='beetle';
- if(reptile){reptileTail.push(tail);for(let i=1;i<(tortoise?3:8);i++)reptileTail.push(addJoint('Tail'+(i+1),reptileTail[i-1],[0,-(tortoise?.012:.016),tortoise?.085:.23]));}
+ const legs=[],extras=[],wings=[],reptileTail=[],serpentAxis=[],tailFeathers=[],arthropod=id==='spider'||id==='beetle';
+ if(reptile){
+   reptileTail.push(tail);
+   // 악어의 꼬리는 몸쪽 분절이 길고 말단으로 갈수록 짧다. 전체 길이 보존.
+   for(let i=1;i<(tortoise?3:8);i++){
+     const length=tortoise?.085:.23*(1.30-.10*(i-1));
+     reptileTail.push(addJoint('Tail'+(i+1),reptileTail[i-1],[0,tortoise?-.012:-.016*length/.23,length]));
+   }
+ }
  for(let p=0;p<cfg.pairs;p++)for(const side of [-1,1]){
    const prefix='Leg'+p+(side<0?'L':'R'),depth=cfg.pairs===1?0:p/(cfg.pairs-1)-.5,suffix=side<0?'L':'R';
    const legName=(p===0?'FrontLeg_':'BackLeg_')+suffix;
@@ -120,6 +129,8 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    if(bird){
      for(let i=-1;i<=1;i++)digits.push(addJoint('Digit'+(i+2)+'_'+suffix,foot,[i*.033,-.013,-.015]));
      digits.push(addJoint('Hallux_'+suffix,foot,[0,0,0]));
+   }else if(reptile){
+     for(let i=0;i<4;i++)digits.push(addJoint(legName+'_Digit'+(i+1),toe,[(i-1.5)*.033,-.007,.005]));
    }
    legs.push({hip,knee,ankle,foot,toe,p,side,digits});
  }
@@ -146,7 +157,11 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
  if(bird)for(let i=-1;i<=1;i++)tailFeathers.push(addJoint('Tail_Feather_'+(i+2),tail,[i*.058*.7,0,.02]));
  if(id==='serpent'){
    let parent=tail;
-   for(let i=0;i<12;i++){parent=addJoint('Spine'+i,parent,[0,0,.25]);extras.push(parent)}
+   for(let i=0;i<12;i++){
+     // 피부의 기존 중심선을 따라 골격도 완만하게 낮아지도록 배치한다.
+     const mid=addJoint('Spine_Inter'+i,parent,[0,-.16/24,.125]);
+     parent=addJoint('Spine'+i,mid,[0,-.16/24,.125]);extras.push(parent);serpentAxis.push(mid,parent);
+   }
  }
  const base=cfg.palette,colors=[
    [base[0],base[1],base[2],1],
@@ -280,7 +295,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
        const z=-.31+i*.145,y=.41+.12*Math.sin((i+.5)*Math.PI/5),w=.12+.035*Math.sin((i+.5)*Math.PI/5);
        loft(4,[[add(P,[0,y,z-.058]),.05,.018,hips],[add(P,[0,y+.018,z]),w,.028,hips],[add(P,[0,y,z+.058]),.05,.018,hips]],[1,0,0],8);
      }
-     loft(0,[[add(P,[0,0,-.34]),.12,.11,hips],[N,.105,.09,neck1],[Q,.077,.071,neck1,neck2,.7],[H,.088,.083,neck2,head,.8],[add(H,[0,-.005,-.125]),.07,.048,head],[add(H,[0,-.02,-.16]),.026,.02,head]],[1,0,0],14);
+     loft(0,[[add(P,[0,0,-.34]),.12,.11,hips],[N,.105,.09,neck1],[world[neckFold],.091,.0805,neck1,neckFold,.75],[Q,.077,.071,neckFold,neck2,.7],[H,.088,.083,neck2,head,.8],[add(H,[0,-.005,-.125]),.07,.048,head],[add(H,[0,-.02,-.16]),.026,.02,head]],[1,0,0],14);
    }else{
      const c=world[torso],start=add(H,[0,-.01,-.43]);
      const sections=[[start,.07,.045,head],[add(H,[0,0,-.30]),.15,.07,head],[add(H,[0,.03,-.10]),.19,.11,head],[H,.23,.15,head],[Q,.22,.14,head,neck2,.7],[N,.235,.16,neck1,torso,.3],[c,.30,.205,torso],[world[spine],.34,.23,spine,hips,.5],[P,.35,.23,hips],[add(P,[0,0,.30]),.29,.19,hips,tail,.3]];
@@ -288,7 +303,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
      const end=reptileTail.at(-1);sections.push([add(world[end],[0,0,.17]),.006,.005,end]);
      loft(0,sections,[1,0,0],22);
      // 길게 이어지는 등판 돌기와 꼬리 볏은 몸체/꼬리 관절을 공유한다.
-     for(let i=0;i<10;i++){const z=-.48+i*.19,b=i<3?torso:i<6?hips:reptileTail[Math.min(7,i-6)],h=i<6?.21:.14-(i-6)*.017;
+     for(let i=0;i<10;i++){const z=-.48+i*.19,b=[torso,spine,hips,...reptileTail].reduce((a,b)=>Math.abs(world[b][2]-z)<Math.abs(world[a][2]-z)?b:a),h=i<6?.21:.14-(i-6)*.017;
        for(const side of [-1,1])loft(4,[[add(P,[side*.10,h,z-.055]),.045,.025,b],[add(P,[side*.10,h+.035,z]),.052,.038,b],[add(P,[side*.10,h,z+.055]),.021,.012,b]],[1,0,0],6);
      }
    }
@@ -308,10 +323,10 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    }
    for(const l of legs){const A=world[l.hip],K=world[l.knee],F=world[l.foot],U=world[l.toe],w=tortoise?.105:.085;
      loft(0,[[add(A,[-l.side*.045,.025,0]),w,w,hips,l.hip,.5],[A,w,w,l.hip],[K,w*.82,w*.78,l.hip,l.knee,.8],[F,w*.68,w*.57,l.knee,l.foot,.8],[U,w*.57,w*.38,l.foot,l.toe,.7]],[0,0,1],12);
-     for(let i=0;i<4;i++){const x=(i-1.5)*.033,base=add(U,[x,-.007,.005]),tip=add(U,[x*1.25,-.026,-(tortoise?.055:.087)+Math.abs(x)*.3]);loft(4,[[base,.014,.014,l.toe],[tip,.004,.004,l.toe]],[1,0,0],6);}
+     for(let i=0;i<4;i++){const x=(i-1.5)*.033,b=l.digits[i],base=world[b],tip=add(U,[x*1.25,-.026,-(tortoise?.055:.087)+Math.abs(x)*.3]);loft(4,[[base,.014,.014,l.toe,b,.35],[tip,.004,.004,b]],[1,0,0],6);}
    }
  }else if(id==='serpent'){
-   const chain=[head,torso,tail,...extras];
+   const chain=[head,torso,tail,...serpentAxis];
    const sections=[
      [world[head][2]-.29,world[head][1]-.045,.055,.045],
      [world[head][2]-.18,world[head][1]-.018,.135,.09],
@@ -321,9 +336,9 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
      [world[tail][2],world[tail][1],.27,.25],
      ...extras.map((k,i)=>{
        const t=(i+1)/extras.length;
-       return [world[k][2],world[k][1]-.16*t,.27*(1-t)**.85+.027,.25*(1-t)**.85+.023];
+       return [world[k][2],world[k][1],.27*(1-t)**.85+.027,.25*(1-t)**.85+.023];
      }),
-     [world[extras.at(-1)][2]+.21,world[extras.at(-1)][1]-.18,.009,.008]
+     [world[extras.at(-1)][2]+.21,world[extras.at(-1)][1]-.02,.009,.008]
    ];
    const lo=sections[0][0],hi=sections.at(-1)[0],sides=20,rings=56;
    // 형태 제어점 사이 매끄러운 보간. 폐곡면의 단면 너비는 항상 양수.
@@ -449,15 +464,21 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
      const phase=t*Math.PI*2,cycle=Math.sin(phase),sweep=Math.sin(Math.PI*t),event=pulse(t,.62,.16);
      const walk=['Walk','Run','Flee_Start'].includes(clip),swim=crocodile&&['Swim_Slow','Swim_Fast','Dive','Surface'].includes(clip);
      const speed=clip==='Run'||clip==='Swim_Fast'||clip==='Flee_Start'?.52:.28,turn=clip==='Turn_L'?-sweep*.40:clip==='Turn_R'?sweep*.40:0;
-     const withdraw=tortoise?(clip==='Withdraw'?t:clip==='Extend'?1-t:0):0;
+     const transition=t*t*(3-2*t),withdraw=tortoise?(clip==='Withdraw'?transition:clip==='Extend'?1-transition:0):0;
      const a={[hips]:[clip==='Dive'?.22*sweep:clip==='Surface'?-.22*sweep:0,turn,clip==='Death'?.75*t:0],[spine]:[0,tortoise?0:.025*cycle,0],[torso]:[0,tortoise?0:.045*cycle,0],[neck1]:[withdraw*.26+(clip==='Graze'?.20*event:0),0,0],[neck2]:[-withdraw*.35,0,0],[head]:[clip==='Alert'?-.13*event:clip==='Drink'?.30*event:0,clip==='Idle_Look'?.24*cycle:0,0],[jaw]:[clip==='Attack'?-(crocodile?.82:.27)*pulse(t,.38,.24):clip==='Threat'?-(crocodile?.48:.10)*sweep:0,0,0]};
      if(clip==='Hit')a[head]=[-.18*event,0,.15*event];
      if(clip==='Curious')a[head]=[-.08*sweep,.22*cycle,.10*sweep];
-     for(const [i,b] of reptileTail.entries())a[b]=[0,(swim?speed*(.5+i*.07):walk?.08:.025)*Math.sin(phase-i*.52)+(clip==='TailWhip'?.7*event*(.35+i*.07):0),0];
+     if(tortoise){a[neckFold]=[-withdraw*.14,0,0];a[neck2][0]=-withdraw*.21;}
+     const tailLength=world[reptileTail.at(-1)][2]-world[tail][2];
+     for(const [i,b] of reptileTail.entries()){
+       const f=(world[b][2]-world[tail][2])/tailLength,scale=crocodile&&i?joints[b].position[2]/.23:1;
+       a[b]=[0,scale*((swim?speed*(.40+.55*f):walk?.08:.025)*Math.sin(phase-f*3.64)+(clip==='TailWhip'?.7*event*(.35+.49*f):0)),0];
+     }
      for(const l of legs){const step=Math.sin(phase+Math.PI*(l.p+(l.side<0?0:1)));
        a[l.hip]=[walk?speed*step:swim?-.22:withdraw*.24,0,l.side*(walk?.09*step:swim?-.22:withdraw*.32)];
        a[l.knee]=[walk?Math.max(0,-step)*speed*.65:swim?.36:withdraw*.26,0,0];
        a[l.foot]=[walk?-.18*Math.max(0,-step):swim?-.18:0,0,0];a[l.toe]=[walk?.12*Math.max(0,-step):0,0,0];
+       for(const b of l.digits)a[b]=[swim?-.12:withdraw*.26,0,0];
      }
      return a;
    }
@@ -654,6 +675,16 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
      if(id==='serpent')angles[tail][1]+=.47*side*act;
      if(id==='spider')angles[head][1]+=.23*side*act;
    }
+   if(id==='serpent'){
+     // 이동은 길이 기반의 연속 좌우 파동, 공격과 특수 모션은 원래 회전을 두 분절에 나눈다.
+     if(locomotion){
+       angles[torso]=[0,.025*Math.sin(a),0];angles[head]=[0,-.03*Math.sin(a),0];angles[tail]=[0,.05*Math.sin(a-.5),0];
+       const length=world[serpentAxis.at(-1)][2]-world[tail][2];
+       for(const b of serpentAxis){const f=(world[b][2]-world[tail][2])/length;angles[b]=[0,(fast?.15:.095)*(.55+.45*f)*Math.sin(a-f*5.6),0];}
+     }else{
+       for(let i=0;i<extras.length;i++){const v=angles[extras[i]];angles[serpentAxis[i*2]]=mul(v,.5);angles[extras[i]]=mul(v,.5);}
+     }
+   }
    if(wolf){
      const body=angles[torso],look=angles[head];
      angles[wolfChest]=[.12*body[0],.18*body[1],.12*body[2]];
@@ -796,7 +827,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
          const upper=joints[l.knee].position,lower=joints[wolf?l.ankle:l.foot].position,L1=Math.hypot(...upper),L2=Math.hypot(...lower);
          const d=Math.max(Math.abs(L1-L2)+1e-6,Math.min(L1+L2-1e-6,dist)),dir=norm(delta);
          // 기준 자세의 무릎 방향을 보존해 좌우 다리가 안쪽으로 뒤집히지 않도록 한다.
-         const rest=diff(world[l.knee],world[l.hip]);
+         const rest=crocodile?[l.side,0,l.p===0?-.40:.40]:diff(world[l.knee],world[l.hip]);
          let pole=diff(rest,mul(dir,dot(rest,dir)));
          if(Math.hypot(...pole)<1e-5){const fallback=[l.side*.25,0,l.p===0?.5:-.5];pole=diff(fallback,mul(dir,dot(fallback,dir)));}
          const along=(L1*L1-L2*L2+d*d)/(2*d),bend=Math.sqrt(Math.max(0,L1*L1-along*along));
@@ -826,8 +857,8 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
      animation.channels.push({sampler:animation.samplers.push({input:time,output:out,interpolation:'LINEAR'})-1,target:{node:bone,path:'rotation'}});
    }
    if(tortoise&&['Withdraw','Extend'].includes(clip)){
-     for(const [b,dist] of [[neck1,.16],[neck2,.08]]){
-       const values=[];for(let i=0;i<frames;i++){const t=i/(frames-1),u=clip==='Withdraw'?t:1-t,w=u*u*(3-2*u);values.push(...add(joints[b].position,[0,-.035*w,dist*w]));}
+     for(const [b,dist,dy] of [[neck1,.16,-.035],[neckFold,.04,-.0175],[neck2,.04,-.0175]]){
+       const values=[];for(let i=0;i<frames;i++){const t=i/(frames-1),u=clip==='Withdraw'?t:1-t,w=u*u*(3-2*u);values.push(...add(joints[b].position,[0,dy*w,dist*w]));}
        const out=accessor(new Float32Array(values),'VEC3',5126);animation.channels.push({sampler:animation.samplers.push({input:time,output:out,interpolation:'LINEAR'})-1,target:{node:b,path:'translation'}});
      }
    }
