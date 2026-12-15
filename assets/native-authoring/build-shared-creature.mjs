@@ -14,7 +14,9 @@ export const SHARED_CREATURE_SPECIES=Object.freeze({
   serpent:{bodyPlan:'REPTILE_OR_SERPENT',pairs:0,height:.44,signature:'SERPENT_COIL_STRIKE',palette:[.17,.35,.24]},
   eagle:{bodyPlan:'FLYER_RAPTOR',pairs:1,height:.64,signature:'Fly_Flap',palette:[.24,.17,.11]},
   fish:{bodyPlan:'SWIM_FISH',pairs:0,height:.52,signature:'Swim_Slow',palette:[.21,.38,.44]},
-  whale:{bodyPlan:'SWIM_CETACEAN',pairs:0,height:.66,signature:'Swim_Slow',palette:[.23,.31,.39]}
+  whale:{bodyPlan:'SWIM_CETACEAN',pairs:0,height:.66,signature:'Swim_Slow',palette:[.23,.31,.39]},
+  tortoise:{bodyPlan:'QUAD_CHELONIAN',pairs:2,height:.46,signature:'Withdraw',palette:[.30,.30,.16]},
+  crocodile:{bodyPlan:'QUAD_CROCODILIAN',pairs:2,height:.34,signature:'Attack',palette:[.23,.29,.13]}
 });
 // 공용 종별 모션 확장팩. 플랫폼 독립 스킨·관절 키프레임이며 기존 원본 보존.
 export const SHARED_CREATURE_ACTION_LIBRARY=Object.freeze({
@@ -25,7 +27,9 @@ export const SHARED_CREATURE_ACTION_LIBRARY=Object.freeze({
  serpent:['SERPENT_COIL_CHARGE','SERPENT_SIDE_FANG','SERPENT_TAIL_WHIP','SERPENT_SPIRAL_EVADE','SERPENT_VENOM_AIM','SERPENT_HIT_COIL','SERPENT_UNCOIL_RECOVER','SERPENT_BOSS_PHASE_TELL'],
  eagle:['Fly_Bank_L','Fly_Bank_R','Fly_Dive','Fly_Climb','Groom','Call','Curious','Flee_Start'],
  fish:['Swim_Turn_L','Swim_Turn_R','Swim_Ascend','Swim_Descend','Feed','School','Swim_Drift'],
- whale:['Swim_Turn_L','Swim_Turn_R','Swim_Ascend','Swim_Descend','Feed','Call','Breach','Surface_Breathe']
+ whale:['Swim_Turn_L','Swim_Turn_R','Swim_Ascend','Swim_Descend','Feed','Call','Breach','Surface_Breathe'],
+ tortoise:['Withdraw','Extend','Graze','Drink','Sleep','Curious'],
+ crocodile:['Swim_Slow','Swim_Fast','Dive','Surface','TailWhip','Bask','Drink','Turn_L','Turn_R']
 });
 const add=(a,b)=>a.map((v,i)=>v+b[i]);
 const diff=(a,b)=>a.map((v,i)=>v-b[i]);
@@ -44,20 +48,20 @@ export function buildSharedCreature(species='wolf',{extended=false}={}){
    const k=joints.length;joints.push({name,parent,position});
    world.push(parent<0?position:add(world[parent],position));return k;
  };
- const root=addJoint('Root',-1,[0,0,0]),bird=id==='eagle',aquatic=id==='fish'||id==='whale',cetacean=id==='whale';
- const hips=addJoint(bird?'Hips':aquatic?'Body1':'Torso',root,[0,cfg.height,0]);
- const spine=bird?addJoint('Spine1',hips,[0,.04,-.08]):hips;
- const torso=bird?addJoint('Spine2',spine,[0,.04,-.10]):hips;
- const neck1=bird?addJoint('Neck1',torso,[0,.10,-.19]):torso;
- const neck2=bird?addJoint('Neck2',neck1,[0,.06,-.10]):torso;
- const head=addJoint('Head',neck2,bird?[0,.025,-.085]:aquatic?[0,0,cetacean?-.72:-.43]:[0,.08,id==='golem'?0:-.49]);
- const jaw=addJoint(bird?'Beak':id==='beetle'?'Horn':id==='spider'?'Fangs':id==='golem'?'Core':'Jaw',head,bird?[0,-.04,-.125]:aquatic?[0,cetacean?-.12:-.055,cetacean?-.19:-.10]:[0,-.10,-.14]);
+ const root=addJoint('Root',-1,[0,0,0]),bird=id==='eagle',aquatic=id==='fish'||id==='whale',cetacean=id==='whale',tortoise=id==='tortoise',crocodile=id==='crocodile',reptile=tortoise||crocodile;
+ const hips=addJoint(bird||reptile?'Hips':aquatic?'Body1':'Torso',root,[0,cfg.height,0]);
+ const spine=bird||reptile?addJoint('Spine1',hips,bird?[0,.04,-.08]:[0,0,tortoise?-.09:-.18]):hips;
+ const torso=bird||reptile?addJoint('Spine2',spine,bird?[0,.04,-.10]:[0,0,tortoise?-.11:-.22]):hips;
+ const neck1=bird||reptile?addJoint('Neck1',torso,bird?[0,.10,-.19]:[0,tortoise?.025:0,tortoise?-.29:-.25]):torso;
+ const neck2=bird||reptile?addJoint('Neck2',neck1,bird?[0,.06,-.10]:[0,tortoise?.045:0,tortoise?-.14:-.15]):torso;
+ const head=addJoint('Head',neck2,bird?[0,.025,-.085]:aquatic?[0,0,cetacean?-.72:-.43]:reptile?[0,0,tortoise?-.14:-.18]:[0,.08,id==='golem'?0:-.49]);
+ const jaw=addJoint(bird?'Beak':id==='beetle'?'Horn':id==='spider'?'Fangs':id==='golem'?'Core':'Jaw',head,bird?[0,-.04,-.125]:aquatic?[0,cetacean?-.12:-.055,cetacean?-.19:-.10]:reptile?[0,tortoise?-.04:-.065,tortoise?-.05:-.12]:[0,-.10,-.14]);
  const swimBody=[],swimTail=[],fins=[];
  if(aquatic){
    const length=cetacean?.50:.26;
    for(let i=0;i<3;i++)swimBody.push(addJoint('Body'+(i+2),i?swimBody[i-1]:hips,[0,0,length]));
  }
- const tail=addJoint(bird?'TailFan':aquatic?'Tail1':'Tail',aquatic?swimBody[2]:bird?hips:torso,bird?[0,-.015,.33]:aquatic?[0,0,cetacean?.39:.19]:[0,.06,.53]);
+ const tail=addJoint(bird?'TailFan':aquatic||reptile?'Tail1':'Tail',aquatic?swimBody[2]:bird||reptile?hips:torso,bird?[0,-.015,.33]:aquatic?[0,0,cetacean?.39:.19]:reptile?[0,-.035,tortoise?.46:.56]:[0,.06,.53]);
  let tailFin=null,dorsal=null;
  if(aquatic){
    swimTail.push(tail);
@@ -66,13 +70,16 @@ export function buildSharedCreature(species='wolf',{extended=false}={}){
    for(const side of [-1,1])fins.push({side,b: addJoint('Fin_Pectoral_'+(side<0?'L':'R'),hips,[side*(cetacean?.32:.19),cetacean?-.16:-.10,-.02])});
    dorsal=addJoint('Fin_Dorsal',swimBody[0],[0,cetacean?.32:.25,0]);
  }
- const legs=[],extras=[],wings=[];
+ const legs=[],extras=[],wings=[],reptileTail=[];
+ if(reptile){reptileTail.push(tail);for(let i=1;i<(tortoise?3:8);i++)reptileTail.push(addJoint('Tail'+(i+1),reptileTail[i-1],[0,-(tortoise?.012:.016),tortoise?.085:.23]));}
  for(let p=0;p<cfg.pairs;p++)for(const side of [-1,1]){
    const prefix='Leg'+p+(side<0?'L':'R'),depth=cfg.pairs===1?0:p/(cfg.pairs-1)-.5,suffix=side<0?'L':'R';
-   const hip=addJoint(bird?'Leg_Upper_'+suffix:prefix,bird?hips:torso,bird?[side*.12,-.12,.05]:id==='wolf'?[side*.19,-.14,depth*.88]:[side*(id==='golem'?.34:.30),id==='golem'?-0.54:-.22,depth*.96]);
-   const knee=addJoint(bird?'Leg_Lower_'+suffix:prefix+'Knee',hip,bird?[side*.015,-.23,.07]:id==='wolf'?[side*.02,-.34,p===0?.035:-.13]:[side*(id==='golem'?.03:.30),id==='golem'?-.57:-.27,.03]);
-   const foot=addJoint(bird?'Leg_Foot_'+suffix:prefix+'Foot',knee,bird?[0,-.23,-.09]:id==='wolf'?[side*.01,-.34,p===0?-.035:.13]:[side*.06,id==='golem'?-.42:-.30,-.10]);
-   legs.push({hip,knee,foot,p,side});
+   const legName=(p===0?'FrontLeg_':'BackLeg_')+suffix;
+   const hip=addJoint(bird?'Leg_Upper_'+suffix:reptile?legName+'_Upper':prefix,bird||reptile?hips:torso,bird?[side*.12,-.12,.05]:reptile?[side*(tortoise?.28:.25),-.07,depth*(tortoise?.72:1.02)]:id==='wolf'?[side*.19,-.14,depth*.88]:[side*(id==='golem'?.34:.30),id==='golem'?-0.54:-.22,depth*.96]);
+   const knee=addJoint(bird?'Leg_Lower_'+suffix:reptile?legName+'_Lower':prefix+'Knee',hip,bird?[side*.015,-.23,.07]:reptile?[side*(tortoise?.09:.19),tortoise?-.16:-.10,p===0?-.035:.07]:id==='wolf'?[side*.02,-.34,p===0?.035:-.13]:[side*(id==='golem'?.03:.30),id==='golem'?-.57:-.27,.03]);
+   const foot=addJoint(bird?'Leg_Foot_'+suffix:reptile?legName+'_Foot':prefix+'Foot',knee,bird?[0,-.23,-.09]:reptile?[side*.018,tortoise?-.18:-.12,-.045]:id==='wolf'?[side*.01,-.34,p===0?-.035:.13]:[side*.06,id==='golem'?-.42:-.30,-.10]);
+   const toe=reptile?addJoint(legName+'_Toe',foot,[0,-.005,-.075]):foot;
+   legs.push({hip,knee,foot,toe,p,side});
  }
  if(id==='golem'){
    for(const side of [-1,1]){
@@ -209,6 +216,50 @@ export function buildSharedCreature(species='wolf',{extended=false}={}){
      const d=cetacean?[sign,0,0]:[0,sign,0],axis=cetacean?[0,1,0]:[1,0,0],L=cetacean?.69:.29;
      loft(4,[[add(T,mul(d,-.025)),.038,.12,swimTail[2],tailFin,.6],[T,.041,cetacean?.23:.13,tailFin],[add(add(T,mul(d,L*.48)),[0,0,.10]),.027,cetacean?.19:.10,tailFin],[add(add(T,mul(d,L)),[0,0,cetacean?.28:.16]),.006,.014,tailFin]],axis,14);
    }
+ }else if(reptile){
+   const H=world[head],J=world[jaw],P=world[hips],N=world[neck1],Q=world[neck2];
+   colors[1]=tortoise?[.36,.23,.10,1]:[.34,.39,.17,1];
+   colors[2]=tortoise?[.49,.39,.22,1]:[.50,.49,.28,1];
+   colors[3]=[.035,.025,.015,1];colors[4]=tortoise?[.20,.14,.075,1]:[.15,.19,.085,1];
+   // 고정 등갑/배갑과 가동 목, 악어는 척추와 꼬리의 연속 단면을 생성한다.
+   if(tortoise){
+     loft(1,[[add(P,[0,.07,-.49]),.06,.06,hips],[add(P,[0,.13,-.36]),.31,.22,hips],[add(P,[0,.18,-.16]),.42,.33,hips],[add(P,[0,.19,.07]),.46,.35,hips],[add(P,[0,.15,.29]),.37,.28,hips],[add(P,[0,.08,.46]),.17,.12,hips],[add(P,[0,.035,.50]),.035,.035,hips]],[1,0,0],24);
+     loft(2,[[add(P,[0,-.07,-.45]),.07,.032,hips],[add(P,[0,-.09,-.25]),.34,.06,hips],[add(P,[0,-.09,.05]),.40,.07,hips],[add(P,[0,-.09,.30]),.30,.06,hips],[add(P,[0,-.065,.43]),.06,.03,hips]],[1,0,0],18);
+     // 등갑 상부의 독립 두께를 가진 판 형태. 등갑과 같은 뼈에 고정한다.
+     for(let i=0;i<5;i++){
+       const z=-.31+i*.145,y=.41+.12*Math.sin((i+.5)*Math.PI/5),w=.12+.035*Math.sin((i+.5)*Math.PI/5);
+       loft(4,[[add(P,[0,y,z-.058]),.05,.018,hips],[add(P,[0,y+.018,z]),w,.028,hips],[add(P,[0,y,z+.058]),.05,.018,hips]],[1,0,0],8);
+     }
+     loft(0,[[add(P,[0,0,-.34]),.12,.11,hips],[N,.105,.09,neck1],[Q,.077,.071,neck1,neck2,.7],[H,.088,.083,neck2,head,.8],[add(H,[0,-.005,-.125]),.07,.048,head],[add(H,[0,-.02,-.16]),.026,.02,head]],[1,0,0],14);
+   }else{
+     const c=world[torso],start=add(H,[0,-.01,-.43]);
+     const sections=[[start,.07,.045,head],[add(H,[0,0,-.30]),.15,.07,head],[add(H,[0,.03,-.10]),.19,.11,head],[H,.23,.15,head],[Q,.22,.14,head,neck2,.7],[N,.235,.16,neck1,torso,.3],[c,.30,.205,torso],[world[spine],.34,.23,spine,hips,.5],[P,.35,.23,hips],[add(P,[0,0,.30]),.29,.19,hips,tail,.3]];
+     for(let i=0;i<reptileTail.length;i++){const b=reptileTail[i],t=i/(reptileTail.length-1);sections.push([world[b],.24*(1-t)**.8+.018,.19*(1-t)**.9+.015,i?reptileTail[i-1]:hips,b,.9]);}
+     const end=reptileTail.at(-1);sections.push([add(world[end],[0,0,.17]),.006,.005,end]);
+     loft(0,sections,[1,0,0],22);
+     // 길게 이어지는 등판 돌기와 꼬리 볏은 몸체/꼬리 관절을 공유한다.
+     for(let i=0;i<10;i++){const z=-.48+i*.19,b=i<3?torso:i<6?hips:reptileTail[Math.min(7,i-6)],h=i<6?.21:.14-(i-6)*.017;
+       for(const side of [-1,1])loft(4,[[add(P,[side*.10,h,z-.055]),.045,.025,b],[add(P,[side*.10,h+.035,z]),.052,.038,b],[add(P,[side*.10,h,z+.055]),.021,.012,b]],[1,0,0],6);
+     }
+   }
+   if(tortoise){
+     loft(2,[[add(J,[0,0,-.065]),.056,.026,jaw],[J,.072,.035,jaw],[add(J,[0,.005,.068]),.04,.025,head,jaw,.25]],[1,0,0],10);
+     const ts=reptileTail.map((b,i)=>[world[b],.054-i*.015,.042-i*.011,b]);const tip=reptileTail.at(-1);ts.push([add(world[tip],[0,0,.055]),.008,.006,tip]);loft(0,ts,[1,0,0],10);
+   }else{
+     loft(2,[[add(J,[0,-.01,-.34]),.072,.024,jaw],[add(J,[0,-.01,-.21]),.142,.033,jaw],[J,.195,.05,jaw],[add(J,[0,.018,.15]),.17,.07,head,jaw,.45]],[1,0,0],16);
+     for(const side of [-1,1])for(let i=0;i<7;i++){
+       const p=add(J,[side*(.08+i*.015),.029,-.29+i*.052]);
+       loft(2,[[p,.014,.014,jaw],[add(p,[0,.039+(i%2)*.012,0]),.003,.003,jaw]],[1,0,0],6);
+     }
+   }
+   for(const side of [-1,1]){
+     const eye=add(H,[side*(tortoise?.077:.19),tortoise?.035:.097,-.035]);
+     loft(3,[[add(eye,[side*-.012,0,0]),.017,.017,head],[eye,.021,.021,head],[add(eye,[side*.012,0,0]),.014,.014,head]],[0,1,0],8);
+   }
+   for(const l of legs){const A=world[l.hip],K=world[l.knee],F=world[l.foot],U=world[l.toe],w=tortoise?.105:.085;
+     loft(0,[[add(A,[-l.side*.045,.025,0]),w,w,hips,l.hip,.5],[A,w,w,l.hip],[K,w*.82,w*.78,l.hip,l.knee,.8],[F,w*.68,w*.57,l.knee,l.foot,.8],[U,w*.57,w*.38,l.foot,l.toe,.7]],[0,0,1],12);
+     for(let i=0;i<4;i++){const x=(i-1.5)*.033,base=add(U,[x,-.007,.005]),tip=add(U,[x*1.25,-.026,-(tortoise?.055:.087)+Math.abs(x)*.3]);loft(4,[[base,.014,.014,l.toe],[tip,.004,.004,l.toe]],[1,0,0],6);}
+   }
  }else if(id==='serpent'){
    const chain=[head,torso,tail,...extras];
    const sections=[
@@ -340,8 +391,24 @@ export function buildSharedCreature(species='wolf',{extended=false}={}){
   }
  }
  const extraClips=extended?SHARED_CREATURE_ACTION_LIBRARY[id]:[];
- const clips=aquatic?['Idle','Idle_Look','Swim_Slow','Swim_Fast','Surface','Dive','Alert','Threat','Attack','Hit','Death','Flee_Start',...extraClips]:bird?['Idle','Idle_Look','Peck','Walk','Run','Alert','Threat','Attack','Hit','Death','Fly_Flap','Fly_Glide','TakeOff','Land','Hover','Wing_Fold','Wing_Spread',...extraClips]:['IDLE_BREATH','WALK','RUN','TURN','ATTACK_A','ATTACK_B','SKILL_PREPARE','SKILL_RELEASE','HIT_FRONT','DEATH',cfg.signature,...extraClips];
+ const clips=reptile?['Idle','Idle_Look','Walk','Run','Alert','Threat','Attack','Hit','Death','Flee_Start',...extraClips]:aquatic?['Idle','Idle_Look','Swim_Slow','Swim_Fast','Surface','Dive','Alert','Threat','Attack','Hit','Death','Flee_Start',...extraClips]:bird?['Idle','Idle_Look','Peck','Walk','Run','Alert','Threat','Attack','Hit','Death','Fly_Flap','Fly_Glide','TakeOff','Land','Hover','Wing_Fold','Wing_Spread',...extraClips]:['IDLE_BREATH','WALK','RUN','TURN','ATTACK_A','ATTACK_B','SKILL_PREPARE','SKILL_RELEASE','HIT_FRONT','DEATH',cfg.signature,...extraClips];
  function pose(clip,t){
+   if(reptile){
+     const phase=t*Math.PI*2,cycle=Math.sin(phase),sweep=Math.sin(Math.PI*t),event=pulse(t,.62,.16);
+     const walk=['Walk','Run','Flee_Start'].includes(clip),swim=crocodile&&['Swim_Slow','Swim_Fast','Dive','Surface'].includes(clip);
+     const speed=clip==='Run'||clip==='Swim_Fast'||clip==='Flee_Start'?.52:.28,turn=clip==='Turn_L'?-sweep*.40:clip==='Turn_R'?sweep*.40:0;
+     const withdraw=tortoise?(clip==='Withdraw'?t:clip==='Extend'?1-t:0):0;
+     const a={[hips]:[clip==='Dive'?.22*sweep:clip==='Surface'?-.22*sweep:0,turn,clip==='Death'?.75*t:0],[spine]:[0,tortoise?0:.025*cycle,0],[torso]:[0,tortoise?0:.045*cycle,0],[neck1]:[withdraw*.26+(clip==='Graze'?.20*event:0),0,0],[neck2]:[-withdraw*.35,0,0],[head]:[clip==='Alert'?-.13*event:clip==='Drink'?.30*event:0,clip==='Idle_Look'?.24*cycle:0,0],[jaw]:[clip==='Attack'?-(crocodile?.82:.27)*pulse(t,.38,.24):clip==='Threat'?-(crocodile?.48:.10)*sweep:0,0,0]};
+     if(clip==='Hit')a[head]=[-.18*event,0,.15*event];
+     if(clip==='Curious')a[head]=[-.08*sweep,.22*cycle,.10*sweep];
+     for(const [i,b] of reptileTail.entries())a[b]=[0,(swim?speed*(.5+i*.07):walk?.08:.025)*Math.sin(phase-i*.52)+(clip==='TailWhip'?.7*event*(.35+i*.07):0),0];
+     for(const l of legs){const step=Math.sin(phase+Math.PI*(l.p+(l.side<0?0:1)));
+       a[l.hip]=[walk?speed*step:swim?-.22:withdraw*.24,0,l.side*(walk?.09*step:swim?-.22:withdraw*.32)];
+       a[l.knee]=[walk?Math.max(0,-step)*speed*.65:swim?.36:withdraw*.26,0,0];
+       a[l.foot]=[walk?-.18*Math.max(0,-step):swim?-.18:0,0,0];a[l.toe]=[walk?.12*Math.max(0,-step):0,0,0];
+     }
+     return a;
+   }
    if(aquatic){
      const phase=2*Math.PI*t,cycle=Math.sin(phase),sweep=Math.sin(Math.PI*t),event=pulse(t,.52,.22);
      const fast=['Swim_Fast','Flee_Start'].includes(clip),moving=fast||clip.startsWith('Swim_')||['Surface','Dive','Breach','School'].includes(clip);
@@ -554,14 +621,21 @@ export function buildSharedCreature(species='wolf',{extended=false}={}){
  doc.skins=[{name:'CreatureRig',joints:joints.map((_,i)=>i),skeleton:0,
     inverseBindMatrices:accessor(new Float32Array(inverse),'MAT4',5126)}];
  for(const clip of clips){
-   const frames=25,duration=aquatic?({Idle:4,Swim_Slow:2.4,Swim_Fast:1.2,Surface:3,Dive:3,Breach:3,Surface_Breathe:4,Death:1.8}[clip]||1.7):bird?({Idle:4,Idle_Look:2.4,Peck:3,Walk:1.2,Run:.7,Death:1.6,Fly_Flap:1.1,Fly_Glide:2,TakeOff:1.7,Land:1.7,Hover:1.2,Wing_Fold:1.3,Wing_Spread:1.3}[clip]||1.2):clip==='IDLE_BREATH'?2:clip==='DEATH'?1.4:clip===cfg.signature?1.3:.9,
+   const frames=25,duration=reptile?({Idle:4,Walk:1.35,Run:.8,Withdraw:2,Extend:2,Attack:1.2,Swim_Slow:2.4,Swim_Fast:1.2,Death:1.8}[clip]||1.5):aquatic?({Idle:4,Swim_Slow:2.4,Swim_Fast:1.2,Surface:3,Dive:3,Breach:3,Surface_Breathe:4,Death:1.8}[clip]||1.7):bird?({Idle:4,Idle_Look:2.4,Peck:3,Walk:1.2,Run:.7,Death:1.6,Fly_Flap:1.1,Fly_Glide:2,TakeOff:1.7,Land:1.7,Hover:1.2,Wing_Fold:1.3,Wing_Spread:1.3}[clip]||1.2):clip==='IDLE_BREATH'?2:clip==='DEATH'?1.4:clip===cfg.signature?1.3:.9,
     time=accessor(Float32Array.from({length:frames},(_,i)=>i/(frames-1)*duration),'SCALAR',5126,undefined,[0],[duration]);
    const animation={name:clip,samplers:[],channels:[]};
    for(let bone=1;bone<joints.length;bone++){
      const values=[];for(let i=0;i<frames;i++)values.push(...quaternion(...(pose(clip,i/(frames-1))[bone]||[0,0,0])));
      const out=accessor(new Float32Array(values),'VEC4',5126);
      animation.channels.push({sampler:animation.samplers.push({input:time,output:out,interpolation:'LINEAR'})-1,target:{node:bone,path:'rotation'}});
-   }doc.animations.push(animation);
+   }
+   if(tortoise&&['Withdraw','Extend'].includes(clip)){
+     for(const [b,dist] of [[neck1,.16],[neck2,.08]]){
+       const values=[];for(let i=0;i<frames;i++){const t=i/(frames-1),u=clip==='Withdraw'?t:1-t,w=u*u*(3-2*u);values.push(...add(joints[b].position,[0,-.035*w,dist*w]));}
+       const out=accessor(new Float32Array(values),'VEC3',5126);animation.channels.push({sampler:animation.samplers.push({input:time,output:out,interpolation:'LINEAR'})-1,target:{node:b,path:'translation'}});
+     }
+   }
+   doc.animations.push(animation);
  }
  const binary=new Uint8Array(length);let offset=0;for(const part of pieces){binary.set(part,offset);offset+=part.length}
  doc.buffers=[{byteLength:length}];
