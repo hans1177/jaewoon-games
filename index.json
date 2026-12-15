@@ -58,6 +58,33 @@
       "path": "runs/49592511604"
     },
     {
+      "runId": "49596936033",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-15T17:46:16.504Z",
+      "sourceRevision": "b0a06db4df12011bf322d6e6ff09728c5ee925c1",
+      "captureArtifact": {
+        "name": "studio-frames-49596936033",
+        "retentionDays": 1,
+        "runId": "49596936033"
+      },
+      "result": "FAIL",
+      "frames": 200,
+      "changedFrames": 6,
+      "summary": {
+        "plannedSteps": 1304,
+        "completedSteps": 1304,
+        "plannedClicks": 15,
+        "successfulClicks": 14,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 184,
+        "abortedEarly": false
+      },
+      "path": "runs/49596936033"
+    },
+    {
       "runId": "49537880579",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/49586844957"
-    },
-    {
-      "runId": "49585406939",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-15T16:16:13.080Z",
-      "sourceRevision": "b4030aecf08c5648a01889f3e5cf55576239935a",
-      "captureArtifact": {
-        "name": "studio-frames-49585406939",
-        "retentionDays": 1,
-        "runId": "49585406939"
-      },
-      "result": "FAIL",
-      "frames": 9,
-      "changedFrames": 6,
-      "summary": {
-        "plannedSteps": 1304,
-        "completedSteps": 40,
-        "plannedClicks": 15,
-        "successfulClicks": 4,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 9,
-        "abortedEarly": true
-      },
-      "path": "runs/49585406939"
     },
     {
       "runId": "49567725483",
