@@ -85,7 +85,7 @@ if ARGS.building_spec_json:
     BUILDING_SPEC=json.loads(ARGS.building_spec_json)
     if (not isinstance(BUILDING_SPEC,dict)
             or not {'style','width','depth','wallHeight'}<=set(BUILDING_SPEC)
-            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm'}):
+            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm','structuralBracing'}):
         raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
     if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','JOSEON_HANOK','OTTOMAN_TIMBER','SWAHILI_CORAL',
                                       'MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT',
@@ -145,6 +145,11 @@ if ARGS.building_spec_json:
     if interior=='TWO_ROOMS' and (purpose!='HOUSE'
             or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER')):
         raise RuntimeError('BUILDING_INTERIOR_STYLE_OR_STOREYS_UNSUPPORTED')
+    bracing=BUILDING_SPEC.get('structuralBracing',False)
+    if type(bracing) is not bool or (bracing and (
+            storeys!=1 or interior!='OPEN' or purpose not in ('HOUSE','VAULTED_HALL')
+            or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER'))):
+        raise RuntimeError('BUILDING_STRUCTURAL_BRACING_UNSUPPORTED')
     if storeys>1:
         wall_t=.30 if BUILDING_SPEC['style']=='NORTH_SEA_BRICK' else .38
         step_count=math.ceil(BUILDING_SPEC['wallHeight']/.18)
@@ -235,8 +240,8 @@ if BUILDING_SPEC is not None and ARGS.building_learning_source is not None:
             raise RuntimeError('BUILDING_LEARNING_RECEIPT_MISMATCH')
         # 동일 자산·문화권·치수·용도·통행 구조만 허용하고 명시된 값을 덮지 않는다.
         defaults={'entrance':'RECTANGULAR','columns':False,'storeys':1,
-                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO'}
-        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm'):
+                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO','structuralBracing':False}
+        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm','structuralBracing'):
             if BUILDING_SPEC.get(key,defaults.get(key))!=prior_spec.get(key,defaults.get(key)):
                 raise RuntimeError('BUILDING_LEARNING_DESIGN_MISMATCH')
         prior_lod=prior_spec.get('detailLevel','NEAR')
@@ -1736,6 +1741,41 @@ def building_asset():
         faces.extend((i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n))
         return mesh_object(name,verts,faces,mat)
     prism('Architecture_Foundation',[(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],-hd,hd,timber if malay else stone)
+    # [연결부 보강] 기초에 닿는 네 모서리 부재와 처마 아래 연속 둘레 띠.
+    # 벽 안쪽 접합면만 사용하고 원래 외곽과 문·창의 빈 공간을 유지한다.
+    bracing_evidence=None
+    if spec.get('structuralBracing',False):
+        ix,iy=hw-thickness,hd-thickness
+        projection=.18
+        beam_height=.22
+        beam_bottom=h-beam_height
+        clearance=[]
+        for side,a,b,z0,z1 in openings:
+            span=ix if side in ('FRONT','BACK') else iy
+            gap=min(a+span-projection,span-projection-b)
+            if gap<=.02 or beam_bottom-z1<=.02:
+                raise RuntimeError('BUILDING_BRACING_OPENING_CLEARANCE')
+            clearance.append(min(gap,beam_bottom-z1))
+        brace_mat=timber if spec.get('roofForm','AUTO')=='AUTO' else stone
+        # 앞뒤 띠와 양 측면 띠는 모서리에서 면으로 맞닿도록 길이를 분리한다.
+        for side,y0,y1 in (('Front',-iy,-iy+projection),('Back',iy-projection,iy)):
+            prism('Architecture_TieBeam_'+side,
+                  [(-ix,beam_bottom),(ix,beam_bottom),(ix,h),(-ix,h)],y0,y1,brace_mat)
+        for side,x0,x1 in (('Left',-ix,-ix+projection),('Right',ix-projection,ix)):
+            prism('Architecture_TieBeam_'+side,
+                  [(-iy+projection,beam_bottom),(iy-projection,beam_bottom),
+                   (iy-projection,h),(-iy+projection,h)],x0,x1,brace_mat,True)
+        for sx in (-1,1):
+            x0,x1=(-ix,-ix+projection) if sx<0 else (ix-projection,ix)
+            for sy in (-1,1):
+                y0,y1=(-iy,-iy+projection) if sy<0 else (iy-projection,iy)
+                prism('Architecture_CornerBrace_%d_%d'%(sx,sy),
+                      [(x0,0.),(x1,0.),(x1,beam_bottom),(x0,beam_bottom)],y0,y1,brace_mat)
+        bracing_evidence={'method':'CONNECTED_INTERIOR_PERIMETER_TIE_AND_CORNER_POSTS',
+            'tieBeamCount':4,'cornerPostCount':4,'projectionMeters':projection,
+            'tieHeightMeters':beam_height,'minimumOpeningClearanceMeters':min(clearance),
+            'foundationContactZ':0.,'tieContactZ':beam_bottom,'eaveContactZ':h,
+            'geometricConnectionOnly':True,'loadCapacityVerified':False,'runtimeVerified':False}
     # [실내 평면] 앞쪽 공용 홀, 뒤쪽 독립 방 두 개와 실제 벽체 개구부.
     # 동일한 닫힌 메시·미터 UV·재질을 모든 거리 단계에서 사용한다.
     interior=spec.get('interiorLayout','OPEN')
@@ -2366,6 +2406,7 @@ def building_asset():
         'authoredTriangleCount':sum(len(poly.vertices)-2 for obj in ASSET_OBJECTS for poly in obj.data.polygons),
         'authoredMeshCount':len(ASSET_OBJECTS),
         'detailCollisionPolicy':'INDEPENDENT_COLLISION_AND_RUNTIME_REVIEW_REQUIRED',
+        'structuralBracingEvidence':bracing_evidence,
         'detailSilhouetteEvidence':silhouette_evidence,
         'openingGeometrySource':openings,
         'openingAndWallDimensionsIndependentOfDetail':True,
