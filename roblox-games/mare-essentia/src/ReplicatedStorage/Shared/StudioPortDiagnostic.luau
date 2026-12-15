@@ -96,13 +96,21 @@ function D.inventory(report,decode,scope)
 	return outfit,D.result("PASS","structures_and_entries_observed",buildingEvidence)
 end
 
-function D.motion(report)
-	local v=parse(report,"PORT_MOTION")
+function D.motion(report,decode)
+	local v,body=parse(report,"PORT_MOTION")
 	if not v then return D.result("FAIL","motion_probe_invalid") end
 	if v.sampledPairs==nil then return D.result("NOT_RUN","no_pose_pairs") end
 	local evidence={pairs=v.sampledPairs,gait=v.gait or 0,turn=v.turn or 0,work=v.job or 0,idle=v.idle or 0,
 		noRig=v.noRig or 0,replaced=v.replaced or 0,stalled=v.stalled or 0,drift=v.drift or 0,unexercised=v.notExercised or 0,
 		rigidSlots=v.rigidFollow or 0,layeredSlots=v.wrapLayerSlots or 0,coverage="passive_window_only"}
+	if body and type(decode)=="function" then
+		local ok,meta=pcall(decode,body)
+		if ok and type(meta)=="table" and meta.wearEvidenceScope=="RIGID_ATTACHMENT_MOTION_ONLY" and type(meta.rigidAssetObservations)=="table" then
+			evidence.rigidAssetObservations=meta.rigidAssetObservations
+			evidence.rigidAssetObservationCount=meta.rigidAssetObservationCount
+			evidence.wearEvidenceScope=meta.wearEvidenceScope
+		end
+	end
 	if evidence.replaced>0 then return D.result("PENDING","resident_roster_changed",evidence) end
 	if evidence.noRig>0 or evidence.stalled>0 or evidence.drift>0 then return D.result("FAIL","rig_motion_or_attachment_error",evidence) end
 	if evidence.pairs==0 or evidence.gait+evidence.turn+evidence.work+evidence.idle==0 then

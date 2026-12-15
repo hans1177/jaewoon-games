@@ -585,6 +585,17 @@ local Rows: { { any } } = {
 	{ "bot_ginseng_root", "인삼", "Botany", "Rare", "사람 모양으로 자란 뿌리 약재.", "산 채집", 40, 110 },
 	{ "bot_rafflesia", "라플레시아", "Botany", "Rare", "열대 숲에서 피는 세상에서 가장 큰 꽃.", "삼림 채집", 40, 110 },
 	{ "bot_rice_paddy", "논벼", "Botany", "Common", "물을 대어 키우는 아시아의 주식.", "농장 견학", 5, 12 },
+	{ "bot_busan_paddy_specimen", "부산 논벼 관찰기", "Botany", "Common",
+		"농장지기가 논두렁에서 보여 준 볍씨와 물길을 비교한 기록. 장터의 쌀만 보아서는 어느 논에서 어떻게 키웠는지 알 수 없다.",
+		"부산 논두렁의 농장 견학", 0, 0, nil, nil, nil,
+		{ kind = "plant", discipline = "botany", region = "busan", era = "조선 전기", evidence = "documented",
+			tags = { "벼", "현지 표본", "농업" }, relations = { { type = "relatedTo", target = "bot_rice_paddy" } } } },
+	{ "bot_busan_paddy_cultivation", "부산 논의 직파와 물길", "Botany", "Common",
+		"1429년 농사직설은 논에 씨를 바로 뿌리는 수경과 건경을 구분했다. 현지 논의 물을 대고 빼는 조건과 농서의 설명을 부산 서재에서 대조한다.",
+		"부산 서재: 현지 논벼 보고 후 농사직설 종도조 대조", 0, 0, 1429,
+		{ found = { "bot_busan_paddy_specimen" }, reported = { "bot_busan_paddy_specimen" }, studyOnly = true }, "busan",
+		{ discipline = "botany", entityType = "process", region = "busan", era = "조선 전기", evidence = "documented",
+			tags = { "벼", "직파", "농사직설" }, relations = { { type = "requires", target = "bot_busan_paddy_specimen" } } } },
 	{ "bot_sandalwood_tree", "백단나무", "Botany", "Uncommon", "향기로운 속살을 가진 나무.", "향나무 채집", 15, 36 },
 	{ "bot_orchid", "난초", "Botany", "Uncommon", "우아한 꽃을 피우는 귀한 풀.", "정원 채집", 15, 36 },
 	{ "min_jade_raw", "원석 옥", "Mineral", "Rare", "부드러운 초록 빛을 가진 단단한 돌.", "시장 견학", 40, 110 },
@@ -950,6 +961,8 @@ end
 
 local RegionalResearch = require(script.Parent.KnowledgeRegionalResearch) :: any
 for _, row in RegionalResearch.Rows do table.insert(Rows,row) end
+local WorkshopStudy = require(script.Parent.WorkshopStudyData) :: any
+for _, row in WorkshopStudy.Rows do table.insert(Rows,row) end
 
 local Cards: { Card } = {}
 for _, r in Rows do
@@ -1276,6 +1289,7 @@ local Articles: { [string]: { topic: string, details: string, context: string, h
 }
 
 for id, article in RegionalResearch.Articles do Articles[id]=article end
+for id, article in WorkshopStudy.Articles do Articles[id]=article end
 
 return {
 	RegionalResearchIds = RegionalResearch.ById,

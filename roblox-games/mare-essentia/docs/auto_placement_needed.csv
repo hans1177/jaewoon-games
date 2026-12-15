@@ -3803,7 +3803,7 @@ scene,owner,group,name,file,purpose,required,status
 지상 탐험,genoa_gardens 리구리아 언덕 정원 (genoa),Terrain,field_genoa_gardens,Terrain/field_genoa_gardens.glb,탐험지 원경 대표 지형,필수,없음
 지상 탐험,venice_arsenal 베네치아 조선소 자료실 (venice),Terrain,field_venice_arsenal,Terrain/field_venice_arsenal.glb,탐험지 원경 대표 지형,필수,없음
 지상 탐험,venice_lagoon 베네치아 석호 (venice),Terrain,field_venice_lagoon,Terrain/field_venice_lagoon.glb,탐험지 원경 대표 지형,필수,없음
-지상 탐험,venice_murano 무라노 유리 원료 하역장 (venice),Terrain,field_venice_murano,Terrain/field_venice_murano.glb,탐험지 원경 대표 지형,필수,없음
+지상 탐험,venice_murano 무라노 유리 원료 하역장 (venice),Terrain,field_venice_murano,Terrain/field_venice_murano.glb,탐험지 원경 대표 지형,필수,등록됨
 지상 탐험,livorno_lab 토스카나 실험실 (livorno),Terrain,field_livorno_lab,Terrain/field_livorno_lab.glb,탐험지 원경 대표 지형,필수,없음
 지상 탐험,vesuvius_slopes 베수비오 기슭 (naples),Terrain,field_vesuvius_slopes,Terrain/field_vesuvius_slopes.glb,탐험지 원경 대표 지형,필수,없음
 지상 탐험,pompeii_ruins 폼페이 발굴지 (naples),Terrain,field_pompeii_ruins,Terrain/field_pompeii_ruins.glb,탐험지 원경 대표 지형,필수,없음
@@ -4217,7 +4217,7 @@ scene,owner,group,name,file,purpose,required,status
 지상 탐험,surat_agra 아그라 가는 길 (surat),Terrain,field_surat_agra,Terrain/field_surat_agra.glb,탐험지 원경 대표 지형,필수,없음
 지상 탐험,goa_church 봄 예수 성당 (goa),Terrain,field_goa_church,Terrain/field_goa_church.glb,탐험지 원경 대표 지형,필수,없음
 지상 탐험,goa_ghats 서고츠 산맥 (goa),Terrain,field_goa_ghats,Terrain/field_goa_ghats.glb,탐험지 원경 대표 지형,필수,없음
-지상 탐험,calicut_pepper 캘리컷 후추밭 (calicut),Terrain,field_calicut_pepper,Terrain/field_calicut_pepper.glb,탐험지 원경 대표 지형,필수,없음
+지상 탐험,calicut_pepper 캘리컷 후추밭 (calicut),Terrain,field_calicut_pepper,Terrain/field_calicut_pepper.glb,탐험지 원경 대표 지형,필수,등록됨
 지상 탐험,calicut_vasco 바스쿠 다 가마 상륙지 (calicut),Terrain,field_calicut_vasco,Terrain/field_calicut_vasco.glb,탐험지 원경 대표 지형,필수,없음
 지상 탐험,cochin_nets 코친 중국식 어망 (cochin),Terrain,field_cochin_nets,Terrain/field_cochin_nets.glb,탐험지 원경 대표 지형,필수,없음
 지상 탐험,cochin_backwaters 케랄라 수로 (cochin),Terrain,field_cochin_backwaters,Terrain/field_cochin_backwaters.glb,탐험지 원경 대표 지형,필수,없음
@@ -4372,27 +4372,27 @@ scene,owner,group,name,file,purpose,required,status
 지상 탐험,mombasa_fort_records 몸바사 요새 기록 (mombasa),Terrain,field_mombasa_fort_records,Terrain/field_mombasa_fort_records.glb,탐험지 원경 대표 지형,필수,없음
 해전,arabian,Naval,sea_arabian_near,Naval/sea_arabian_near.glb,해전 배경 가까운 해안,필수,등록됨
 항해,arabian,Naval,voyage_arabian_near,Naval/voyage_arabian_near.glb,항해 배경 가까운 해안 (없으면 해전 배경 재사용),선택,없음
-해전,arabian,Naval,sea_arabian_mid,Naval/sea_arabian_mid.glb,해전 배경 중간 섬·곶,필수,없음
+해전,arabian,Naval,sea_arabian_mid,Naval/sea_arabian_mid.glb,해전 배경 중간 섬·곶,필수,등록됨
 항해,arabian,Naval,voyage_arabian_mid,Naval/voyage_arabian_mid.glb,항해 배경 중간 섬·곶 (없으면 해전 배경 재사용),선택,없음
 해전,arabian,Naval,sea_arabian_far,Naval/sea_arabian_far.glb,해전 배경 먼 해안선,필수,없음
 항해,arabian,Naval,voyage_arabian_far,Naval/voyage_arabian_far.glb,항해 배경 먼 해안선 (없으면 해전 배경 재사용),선택,없음
 해전,atlantic_islands,Naval,sea_atlantic_islands_near,Naval/sea_atlantic_islands_near.glb,해전 배경 가까운 해안,필수,등록됨
 항해,atlantic_islands,Naval,voyage_atlantic_islands_near,Naval/voyage_atlantic_islands_near.glb,항해 배경 가까운 해안 (없으면 해전 배경 재사용),선택,없음
-해전,atlantic_islands,Naval,sea_atlantic_islands_mid,Naval/sea_atlantic_islands_mid.glb,해전 배경 중간 섬·곶,필수,없음
+해전,atlantic_islands,Naval,sea_atlantic_islands_mid,Naval/sea_atlantic_islands_mid.glb,해전 배경 중간 섬·곶,필수,등록됨
 항해,atlantic_islands,Naval,voyage_atlantic_islands_mid,Naval/voyage_atlantic_islands_mid.glb,항해 배경 중간 섬·곶 (없으면 해전 배경 재사용),선택,없음
 해전,atlantic_islands,Naval,sea_atlantic_islands_far,Naval/sea_atlantic_islands_far.glb,해전 배경 먼 해안선,필수,없음
 항해,atlantic_islands,Naval,voyage_atlantic_islands_far,Naval/voyage_atlantic_islands_far.glb,항해 배경 먼 해안선 (없으면 해전 배경 재사용),선택,없음
 해전,baltic,Naval,sea_baltic_near,Naval/sea_baltic_near.glb,해전 배경 가까운 해안,필수,등록됨
 항해,baltic,Naval,voyage_baltic_near,Naval/voyage_baltic_near.glb,항해 배경 가까운 해안 (없으면 해전 배경 재사용),선택,없음
-해전,baltic,Naval,sea_baltic_mid,Naval/sea_baltic_mid.glb,해전 배경 중간 섬·곶,필수,없음
+해전,baltic,Naval,sea_baltic_mid,Naval/sea_baltic_mid.glb,해전 배경 중간 섬·곶,필수,등록됨
 항해,baltic,Naval,voyage_baltic_mid,Naval/voyage_baltic_mid.glb,항해 배경 중간 섬·곶 (없으면 해전 배경 재사용),선택,없음
-해전,baltic,Naval,sea_baltic_far,Naval/sea_baltic_far.glb,해전 배경 먼 해안선,필수,없음
+해전,baltic,Naval,sea_baltic_far,Naval/sea_baltic_far.glb,해전 배경 먼 해안선,필수,등록됨
 항해,baltic,Naval,voyage_baltic_far,Naval/voyage_baltic_far.glb,항해 배경 먼 해안선 (없으면 해전 배경 재사용),선택,없음
 해전,bengal,Naval,sea_bengal_near,Naval/sea_bengal_near.glb,해전 배경 가까운 해안,필수,등록됨
 항해,bengal,Naval,voyage_bengal_near,Naval/voyage_bengal_near.glb,항해 배경 가까운 해안 (없으면 해전 배경 재사용),선택,없음
-해전,bengal,Naval,sea_bengal_mid,Naval/sea_bengal_mid.glb,해전 배경 중간 섬·곶,필수,없음
+해전,bengal,Naval,sea_bengal_mid,Naval/sea_bengal_mid.glb,해전 배경 중간 섬·곶,필수,등록됨
 항해,bengal,Naval,voyage_bengal_mid,Naval/voyage_bengal_mid.glb,항해 배경 중간 섬·곶 (없으면 해전 배경 재사용),선택,없음
-해전,bengal,Naval,sea_bengal_far,Naval/sea_bengal_far.glb,해전 배경 먼 해안선,필수,없음
+해전,bengal,Naval,sea_bengal_far,Naval/sea_bengal_far.glb,해전 배경 먼 해안선,필수,등록됨
 항해,bengal,Naval,voyage_bengal_far,Naval/voyage_bengal_far.glb,항해 배경 먼 해안선 (없으면 해전 배경 재사용),선택,없음
 해전,biscay,Naval,sea_biscay_near,Naval/sea_biscay_near.glb,해전 배경 가까운 해안,필수,등록됨
 항해,biscay,Naval,voyage_biscay_near,Naval/voyage_biscay_near.glb,항해 배경 가까운 해안 (없으면 해전 배경 재사용),선택,없음

@@ -26,6 +26,12 @@ local FieldEvents = require(script.Parent.AlternateHistoryFieldEvents)
 local AlternateHistoryEvents: {AlternateHistory.Definition} = table.clone(BaseEvents) :: any
 for _, def in ipairs(FieldEvents :: any) do table.insert(AlternateHistoryEvents, def) end
 
+-- 이 품목들은 수입 창구만 공유한다. 산지는 Ports.produces만 결정한다.
+local SHELF_STOCK_GOODS = {}
+for id, good in pairs(Data.Goods) do
+	if good.shelfStockTrade then table.insert(SHELF_STOCK_GOODS, id) end
+end
+
 local E = {}
 E.Nations = Nations -- 서버가 국가 요약을 부를 때 쓴다
 E.FirstAdoptionSupply = FirstAdoptionSupply
@@ -483,10 +489,10 @@ local function newTown(p, w)
 	local fert = (lat < 25 and 1.12) or (lat < 50 and 1.0) or (lat < 58 and 0.88) or 0.72
 	fert = fert * (0.92 + 0.16 * h)
 	local nGoods = #p.produces
-	-- 브랜드와 이번에 추가된 가공품은 기존 마을의 초기 인구 산정에서 제외한다.
+	-- 브랜드·신규 가공품·농산물 유통 슬롯은 기존 마을의 초기 인구와 원료 일자리를 바꾸지 않는다.
 	for _, g in ipairs(p.produces) do
 		local recipe = Chains.ByGood[g]
-		if Chains.BrandById[g] or (recipe and recipe.newIndustry) then nGoods -= 1 end
+		if Chains.BrandById[g] or (recipe and recipe.newIndustry) or (Data.Goods[g] and Data.Goods[g].shelfStockTrade) then nGoods -= 1 end
 	end
 	nGoods -= Chains.AddedForBrands[p.id] or 0
 	local coastal = p.coastal ~= false
@@ -515,6 +521,7 @@ local function newTown(p, w)
 	t.infra = pop0 * 0.5
 	t.infraRef = 0.5
 	local set = { [E.GRAIN] = true }
+	for _, g in ipairs(SHELF_STOCK_GOODS) do set[g] = true end
 	for _, g in ipairs(p.produces) do if Data.Goods[g] then set[g] = true end end
 	for _, g in ipairs(p.demands) do if Data.Goods[g] then set[g] = true end end
 	for g in pairs(set) do table.insert(t.goods, g) end
@@ -692,6 +699,11 @@ local function productionOf(t, g, price, w)
 		return (used * yield + fish) * t.fx.food * (1 + 0.05 * lvl)
 	end
 	if not t.produces[g] or Chains.ByGood[g] or Chains.BrandById[g] then return 0 end
+	if g == "potato" or g == "apple" then
+		-- 감자와 사과의 시장 공급은 기존 산지의 농지·일손에서만 계산한다(개인 농장과 별개).
+		local farmers = math.min(t.pop * sh.farmer, t.land, t.bld.farm * 16)
+		return farmers * 0.008 * (t.tech.agri ^ 0.6) * t.civBonus.food * t.fx.food * mult
+	end
 	local n = t.baseProduceCount or 1 -- 신규 브랜드·가공품 등록이 기존 원료 생산 인력 배분을 바꾸지 않는다.
 	local workers = math.min(t.pop * (sh.craftsman + sh.laborer * 0.5), t.bld.workshop * 10) / math.max(1, n)
 	local el = math.clamp((price / basePrice(g)) ^ 0.5, 0.5, 1.6)
@@ -811,7 +823,8 @@ local function newWorld(opts, freshInfrastructure)
 			t.price[g] = basePrice(g) * m
 			local prod = productionOf(t, g, t.price[g], w)
 			local dem = demandOf(t, g, t.price[g])
-			t.stock[g] = if Chains.ByGood[g] or Chains.BrandById[g] then 0 else math.max(dem, prod) * (t.produces[g] and 30 or 15)
+			local emptyImportShelf = Data.Goods[g] and Data.Goods[g].shelfStockTrade and not t.produces[g]
+			t.stock[g] = if emptyImportShelf or Chains.ByGood[g] or Chains.BrandById[g] then 0 else math.max(dem, prod) * (t.produces[g] and 30 or 15)
 		end
 		t.grain = t.stock[E.GRAIN]
 		local gdp = 0
@@ -1529,7 +1542,10 @@ function E.tradeSupply(t, g)
 	local st = t.stock[g]
 	if not st then return nil end
 	local dem = t.dem[g] or 0
-	return math.max(0, math.floor((st - dem * 5) * 0.25 * E.TRADE_SCALE))
+	local supply = math.max(0, math.floor((st - dem * 5) * 0.25 * E.TRADE_SCALE))
+	-- 소량 수입분도 시뮬 배율이 실제 재고보다 많은 화물을 팔게 하지 않는다.
+	local good = Data.Goods[g]
+	return if good and good.shelfStockTrade then math.min(supply, math.floor(st)) else supply
 end
 -- 마을이 사줄 수 있는 수량: 재고가 수요 20일치(TARGET_DAYS)에 찰 때까지 + 하루치 소비. 특산품 마을에 같은 물건은 많이 못 판다.
 function E.tradeAbsorb(t, g)

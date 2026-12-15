@@ -93,6 +93,9 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
  # Build an actual surface index in the garment's existing rest coordinates.
  bpy.context.view_layer.update()
  points=[garment.matrix_world@v.co for v in garment.data.vertices]
+ if not points or not all(math.isfinite(c) for p in points for c in p):raise ValueError('WARDROBE_EMPTY_OR_NONFINITE_SURFACE')
+ bounds_min=Vector(tuple(min(p[i] for p in points) for i in range(3)))
+ bounds_max=Vector(tuple(max(p[i] for p in points) for i in range(3)))
  faces=[tuple(p.vertices) for p in garment.data.polygons]
  surface=BVHTree.FromPolygons(points,faces,all_triangles=False)
  # Append/import only the reference cage; its topology and UVs remain intact.
@@ -144,6 +147,18 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
  eps=max_offset*0.0001
  moved=0
  largest=0.0
+ eligible=0; missed=0; outside_budget=0; ray_limit=0; exhausted=0
+ precision_retries=0; precision_recovered=0; extended_rays=0
+ rework=alignment.get('learningRework') if isinstance(alignment,dict) else None
+ clearance=0.0
+ if rework is not None:
+  if rework.get('sourceSha256')!=file_hash(src) or rework.get('strategy')!='BOUNDED_OUTER_CLEARANCE' or rework.get('fitRevision')!=file_hash(Path(__file__)) or rework.get('templateSha256')!=template_sha:
+   raise ValueError('Learning rework identity mismatch')
+  # 재실패 학습은 기존 최대 가공 범위를 넓히지 않는다.
+  steps=rework.get('clearanceSteps',1)
+  if type(steps) is not int or not 1<=steps<=3:
+   raise ValueError('Learning clearance steps invalid')
+  clearance=max_offset*.02*steps
  # Cast outward from each reference vertex; use the farthest cloth surface
  # along that ray, leaving unrelated body areas unchanged. This is a
  # first-pass sculpt candidate, not proof of full enclosure or native fit.
@@ -153,24 +168,58 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
   normal=(normal_matrix@v.normal).normalized()
   if normal.length_squared<1e-12:continue
   origin=matrix@v.co
-  start=origin-normal*eps
+  eligible+=1
+  # [실측 범위] 원본 경계와 교차하는 광선만 처리하고 기존 이동 상한을 지킨다.
+  near=0.0; far=float('inf')
+  for axis in range(3):
+   d=normal[axis]; lo=bounds_min[axis]-eps; hi=bounds_max[axis]+eps
+   if abs(d)<1e-12:
+    if origin[axis]<lo or origin[axis]>hi:far=-1.0;break
+   else:
+    a=(lo-origin[axis])/d; b=(hi-origin[axis])/d
+    near=max(near,min(a,b));far=min(far,max(a,b))
+  if far<near:
+   missed+=1;continue
+  if near>max_offset:
+   outside_budget+=1;continue
+  if far>max_offset:ray_limit+=1
   farthest=None
-  distance_left=max_offset+eps
-  for _ in range(64):
-   hit,_,_,distance=surface.ray_cast(start,normal,distance_left)
-   if hit is None:break
-   offset=(hit-origin).dot(normal)
-   if offset>=0:farthest=offset
-   advance=max(distance+eps,eps)
-   distance_left-=advance
-   if distance_left<=0:break
-   start+=normal*advance
+  ray_end=min(max_offset,far)
+  for attempt,step in enumerate((eps,eps*.1)):
+   if attempt:precision_retries+=1
+   start=origin-normal*step
+   distance_left=ray_end+step
+   best=None; complete=False
+   for iteration in range(256):
+    hit,_,_,distance=surface.ray_cast(start,normal,distance_left)
+    if hit is None:
+     complete=True;break
+    offset=(hit-origin).dot(normal)
+    if 0<=offset<=max_offset:best=offset if best is None else max(best,offset)
+    advance=max(distance+step,step)
+    distance_left-=advance
+    if distance_left<=0:
+     complete=True;break
+    start+=normal*advance
+    if iteration==63:extended_rays+=1
+   if not complete:
+    exhausted+=1
+    continue
+   if best is not None:
+    farthest=best
+    if attempt:precision_recovered+=1
+    break
   if farthest is not None:
-   offset=min(max_offset,farthest+eps)
+   # [검증 실패 재가공] 동일 원본의 관통 실패에서만 작은 여유 후보를 만든다.
+   # 실제 교차점과 기존 최대 이동 한도를 보존하며 착용 합격으로 취급하지 않는다.
+   offset=min(max_offset,farthest+eps+clearance)
    v.co=inv@(origin+normal*offset)
    moved+=1
    largest=max(largest,offset)
- if moved==0:raise ValueError('No outward cloth intersections; check rest alignment')
+ if moved==0:
+  if eligible and outside_budget+missed==eligible and outside_budget:raise ValueError('WARDROBE_OFFSET_BUDGET_EXCEEDED')
+  if exhausted:raise ValueError('WARDROBE_RAY_ITERATION_EXHAUSTED')
+  raise ValueError('WARDROBE_NO_OUTWARD_INTERSECTIONS')
  outer.data.update()
  for cage in (inner,outer):
   cage.display_type='WIRE'
@@ -188,8 +237,15 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
   'officialTemplateSha256':template_sha,
   'cageVertices':len(inner.data.vertices),'cageFaces':len(inner.data.polygons),
   'outerMovedVertices':moved,'maxOuterOffset':largest,
+  'fitDiagnostics':{'method':'MEASURED_SOURCE_RAY_BOUNDS','eligibleVertices':eligible,
+   'raysOutsideSourceBounds':missed,'raysOutsideOffsetBudget':outside_budget,
+   'raysLimitedByOffsetBudget':ray_limit,'rayIterationLimitReached':exhausted,
+   'extendedRays':extended_rays,'precisionRetries':precision_retries,'precisionRecovered':precision_recovered,
+   'maxOffsetBudget':max_offset,'learningState':'PENDING_NATIVE_EVIDENCE'},
   'alignmentMethod':alignment.get('method') if isinstance(alignment,dict) else 'EXPLICIT_REST_MATRIX',
   'alignmentVerified':False,'skinWeightsPresent':bool(rigs),
+  'restFitFeedback':alignment.get('fitFeedback') if isinstance(alignment,dict) else None,
+  'learningRework':rework,'extraClearanceLimit':clearance,
   'candidateSha256':file_hash(target),
   'alignment':None if isinstance(alignment,dict) else [[float(x) for x in row] for row in alignment],
   'nativeWearVerified':False,'registrationApproved':False,
@@ -226,18 +282,21 @@ def parallel_blender(arguments,requested=4,allow_partial=False):
    threads=max(1,cpu//len(batch))
    def launch(args):
     result=subprocess.run([bpy.app.binary_path,'--background','--factory-startup','--disable-autoexec','--threads',str(threads),'--python-exit-code','1','--python',str(D/'fit.py'),'--',*args],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding='utf-8',errors='replace')
-    return args,result.returncode
-   for args,code in pool.map(launch,batch):
-    if code:failed.append((args[0],code))
+    known=('WARDROBE_EMPTY_OR_NONFINITE_SURFACE','WARDROBE_NO_OUTWARD_INTERSECTIONS',
+      'WARDROBE_OFFSET_BUDGET_EXCEEDED','WARDROBE_RAY_ITERATION_EXHAUSTED')
+    reason=next((code for code in known if code in result.stdout),'WARDROBE_WORKER_EXIT')
+    return args,result.returncode,reason
+   for args,code,reason in pool.map(launch,batch):
+    if code:failed.append((args,code,reason))
  if failed and not allow_partial:raise RuntimeError('WARDROBE_WORKER_FAILED count='+str(len(failed))+' exit='+str(failed[0][1]))
  return failed
 
-def scene_measurement(file,include_cage_uv=False):
+def scene_measurement(file,include_cage_uv=False,measure_body_pattern=False):
  bpy.ops.wm.read_factory_settings(use_empty=True)
  if file.suffix.lower()=='.fbx':bpy.ops.import_scene.fbx(filepath=str(file),use_anim=False)
  else:bpy.ops.import_scene.gltf(filepath=str(file))
  bpy.context.view_layer.update()
- meshes=[]; bones=[]; cage_uv={}
+ meshes=[]; bones=[]; cage_uv={}; body_parts={}; ambiguous_parts=set()
  shapes={bone.custom_shape for arm in bpy.context.scene.objects if arm.type=='ARMATURE'
          for bone in arm.pose.bones if bone.custom_shape is not None}
  for obj in bpy.context.scene.objects:
@@ -246,6 +305,12 @@ def scene_measurement(file,include_cage_uv=False):
    meshes.append({'name':obj.name,'vertices':len(pts),'faces':len(obj.data.polygons),
      'uvLayers':len(obj.data.uv_layers),'min':[min(v[i] for v in pts) for i in range(3)],
      'max':[max(v[i] for v in pts) for i in range(3)]})
+   if measure_body_pattern:
+    # Only anatomical surface names, never cages, accessories or bone displays.
+    name=obj.name.lower().removesuffix('_geo')
+    if name in ('uppertorso','lowertorso','leftupperarm','rightupperarm','leftlowerarm','rightlowerarm'):
+     if name in body_parts:ambiguous_parts.add(name)
+     else:body_parts[name]=(pts,[tuple(p.vertices) for p in obj.data.polygons])
    if include_cage_uv and obj.name.lower().endswith(('_innercage','_outercage')) and obj.data.uv_layers:
     # Original UVs and coordinates are read-only and remain private.
     layer=obj.data.uv_layers.active
@@ -266,6 +331,80 @@ def scene_measurement(file,include_cage_uv=False):
  result={'name':file.name,'sha256':file_hash(file),'meshes':meshes,'bones':bones,
          'excludedBoneDisplayMeshes':sorted(o.name for o in shapes)}
  if include_cage_uv:result['_cageUv']=cage_uv
+ if measure_body_pattern:
+  # [실측 → 재봉 치수] 공식 신체 원본의 실제 표면 단면을 사용한다.
+  # 측정 실패는 기존 케이지 가공을 중단시키지 않고 치수 입력만 보류한다.
+  pattern={'state':'UNAVAILABLE','sourceSha256':result['sha256'],
+    'method':'BODY_SURFACE_SECTION_AND_ARM_REST_AXIS','nativeWearVerified':False,'registrationApproved':False}
+  try:
+   required={'uppertorso','lowertorso','leftupperarm','rightupperarm','leftlowerarm','rightlowerarm'}
+   if set(body_parts)!=required or ambiguous_parts:raise ValueError('BODY_SURFACE_IDENTITY_INCOMPLETE')
+   if any(not math.isfinite(float(c)) for pts,_ in body_parts.values() for point in pts for c in point):
+    raise ValueError('BODY_SURFACE_NONFINITE')
+   joints={}
+   for b in bones:
+    name=b['name'].lower()
+    if name in joints:raise ValueError('BODY_BONE_IDENTITY_AMBIGUOUS')
+    joints[name]=b
+   upper,lower=body_parts['uppertorso'],body_parts['lowertorso']
+   bottom=min(p.z for p in lower[0]);top=max(p.z for p in upper[0])
+   h=top-bottom
+   if not math.isfinite(h) or not .05<=h<=5:raise ValueError('BODY_TORSO_SCALE_UNSUPPORTED')
+   # Actual polygon edge intersection with a section plane, not a guessed
+   # bounding box of the entire character or a cage clearance measurement.
+   def section(part,axis,origin,level,u,v):
+    pts,faces=part;hits=[]
+    for f in faces:
+     for i,idx in enumerate(f):
+      a=pts[idx]-origin;b=pts[f[(i+1)%len(f)]]-origin
+      da=a.dot(axis)-level;db=b.dot(axis)-level
+      if abs(da)<=1e-8:hits.append(a)
+      if da*db<0:hits.append(a+(b-a)*(da/(da-db)))
+    if len(hits)<4:raise ValueError('BODY_SECTION_NOT_RESOLVED')
+    return tuple(max(p.dot(k) for p in hits)-min(p.dot(k) for p in hits) for k in (u,v))
+   z=Vector((0,0,1));x=Vector((1,0,0));y=Vector((0,1,0));origin=Vector((0,0,0))
+   def torso_section(part,fraction):
+    lo=min(p.z for p in part[0]);hi=max(p.z for p in part[0])
+    return section(part,z,origin,lo+(hi-lo)*fraction,x,y)
+   chest=torso_section(upper,.65);waist=torso_section(lower,.84)
+   hip=torso_section(lower,.20);neck=torso_section(upper,.96)
+   arms=[];cuffs=[];lengths=[]
+   for side in ('left','right'):
+    for limb,fraction,destination in (('upperarm',.40,arms),('lowerarm',.85,cuffs)):
+     name=side+limb
+     if name not in joints:raise ValueError('BODY_ARM_JOINT_MISSING')
+     a=Vector(joints[name]['head']);b=Vector(joints[name]['tail'])
+     length=(b-a).length
+     if not math.isfinite(length) or length<=1e-8:raise ValueError('BODY_ARM_AXIS_INVALID')
+     axis=(b-a).normalized();u=axis.cross(y)
+     if u.length<1e-6:u=axis.cross(x)
+     u.normalize();v=axis.cross(u).normalized()
+     # Bone heads/tails define the section direction. Use the actual surface
+     # extent along that axis, so an FBX tail outside the mesh is not a sample.
+     pts=body_parts[name][0];lo=min((p-a).dot(axis) for p in pts);hi=max((p-a).dot(axis) for p in pts)
+     widths=section(body_parts[name],axis,a,lo+(hi-lo)*fraction,u,v)
+     destination.append(max(widths))
+     if limb=='upperarm':lengths.append(length)
+     else:lengths[-1]+=length
+   dims={'torsoHeight':h,'chestWidth':chest[0],'chestDepth':chest[1],
+    'waistWidth':waist[0],'waistDepth':waist[1],'hipWidth':hip[0],'hipDepth':hip[1],
+    'neckWidth':neck[0],'neckDepth':neck[1],'sleeveLength':max(lengths),
+    'upperArmDiameter':max(arms),'cuffDiameter':max(cuffs),'ease':h*.027,'fabricThickness':h*.007}
+   # Same input contract as the existing clothing maker. Do not silently clamp
+   # anatomically incompatible dimensions or claim an actual wear result.
+   if any(not math.isfinite(v) or v<=0 for v in dims.values()) or not all(.08*h<=dims[k]<=1.2*h for k in
+    ('chestWidth','waistWidth','hipWidth','chestDepth','waistDepth','hipDepth','neckWidth','neckDepth','sleeveLength','upperArmDiameter','cuffDiameter')):
+    raise ValueError('BODY_PATTERN_PROPORTION_UNSUPPORTED')
+   if (dims['neckWidth']>=dims['chestWidth'] or dims['neckDepth']>=dims['chestDepth']
+    or dims['upperArmDiameter']>=min(dims['chestDepth'],h*.42)
+    or dims['cuffDiameter']>dims['upperArmDiameter']*1.2):
+    raise ValueError('BODY_PATTERN_SEAM_PROPORTION_UNSUPPORTED')
+   pattern.update({'state':'MEASURED_INPUT_ONLY','styleInput':{'garmentMeasurements':dims},
+    'allowanceMethod':'TORSO_RELATIVE_DESIGN_ALLOWANCES','coordinateFrame':'BLENDER_IMPORTED_BODY_REST',
+    'armPoseFitVerified':False})
+  except (ValueError,KeyError,ArithmeticError) as exc:
+   pattern['reason']=str(exc)
+  result['garmentPatternInput']=pattern
  return result
 
 # [Private cage alignment] Map official UV seam landmarks to the existing source rig.
@@ -275,7 +414,8 @@ def cage_layout_hash(topology,loop_uv):
  raw=json.dumps([topology,loop_uv],separators=(',',':'),allow_nan=False).encode()
  return hashlib.sha256(raw).hexdigest()
 
-def fit_rest_vertices(inner,vertex_parts,bones):
+def fit_rest_vertices(inner,vertex_parts,bones,feedback=None,revision=None):
+ import hashlib
  import numpy as np
  def joint(name,tail=False):
   b=bones.get(name)
@@ -312,36 +452,136 @@ def fit_rest_vertices(inner,vertex_parts,bones):
   r2=((a[:,None,:]-b[None,:,:])**2).sum(axis=2)
   return .5*r2*np.log(np.maximum(r2,1e-30))
  poly=np.c_[np.ones(len(x)),x]
- system=np.block([[kernel(x,x)+np.eye(len(x))*1e-9,poly],[poly.T,np.zeros((3,3))]])
+ # [실측 피드백] Preserve the existing solution when it passes. If the
+ # actual landmark error or bounds reject it, retry bounded conditioning
+ # against the same measurements, never relaxing the original limits.
  values=targets.copy();values[:,1]-=anchors[:,1]*scale
- coeff=np.linalg.solve(system,np.vstack([values,np.zeros((3,3))]))
- def evaluate(points):
-  q=(points[:,[0,2]]-center)/span
-  result=np.c_[kernel(q,x),np.ones(len(q)),q]@coeff
-  result[:,1]+=points[:,1]*scale
-  return result
- mapped=evaluate(vertices)
- error=float(np.linalg.norm(evaluate(anchors)-targets,axis=1).max())
- if not np.isfinite(mapped).all() or error>.002 or np.ptp(mapped,axis=0).max()>np.ptp(targets,axis=0).max()*3:
-  raise ValueError('Unstable anatomical alignment')
- return mapped.tolist(),error
+ rhs=np.vstack([values,np.zeros((3,3))])
+ gram=kernel(x,x)
+ limit=float(np.ptp(targets,axis=0).max()*3)
+ # Identical measured landmarks and cage geometry may reuse only the
+ # numerical starting choice, not a previous fit result or runtime verdict.
+ identity=hashlib.sha256()
+ for values_array in (vertices,anchors,targets):
+  identity.update(str(values_array.shape).encode('ascii'))
+  identity.update(np.asarray(values_array,dtype='<f8').tobytes())
+ geometry=identity.hexdigest()
+ candidates=(1e-9,1e-8,1e-7,1e-6,1e-5)
+ prior=(feedback or {}).get(geometry)
+ preferred=prior.get('selectedRegularization') if isinstance(prior,dict) and prior.get('fitRevision')==revision else None
+ order=([preferred]+[v for v in candidates if v!=preferred]) if preferred in candidates else list(candidates)
+ attempts=[]
+ for regularization in order:
+  system=np.block([[gram+np.eye(len(x))*regularization,poly],[poly.T,np.zeros((3,3))]])
+  try:coeff=np.linalg.solve(system,rhs)
+  except np.linalg.LinAlgError:
+   attempts.append({'regularization':regularization,'reason':'SINGULAR_LANDMARK_SYSTEM'})
+   continue
+  def evaluate(points):
+   q=(points[:,[0,2]]-center)/span
+   result=np.c_[kernel(q,x),np.ones(len(q)),q]@coeff
+   result[:,1]+=points[:,1]*scale
+   return result
+  mapped=evaluate(vertices)
+  error=float(np.linalg.norm(evaluate(anchors)-targets,axis=1).max())
+  if not np.isfinite(mapped).all() or not math.isfinite(error):
+   attempts.append({'regularization':regularization,'reason':'NONFINITE_MAPPING'})
+   continue
+  extent=float(np.ptp(mapped,axis=0).max())
+  if not math.isfinite(extent):
+   attempts.append({'regularization':regularization,'reason':'NONFINITE_BOUNDS'})
+   continue
+  reason='LANDMARK_ERROR' if error>.002 else 'EXCESSIVE_BOUNDS' if extent>limit else 'REST_GEOMETRY_ACCEPTED'
+  attempts.append({'regularization':regularization,'reason':reason,'landmarkError':error,'extent':extent})
+  if reason=='REST_GEOMETRY_ACCEPTED':
+   result={'geometrySha256':geometry,'fitRevision':revision,'selectedRegularization':regularization,
+     'reusedMeasuredStrategy':preferred in candidates,'attempts':attempts}
+   if feedback is not None:feedback[geometry]=result
+   return mapped.tolist(),error,result
+ raise ValueError('Unstable anatomical alignment: '+','.join(a['reason'] for a in attempts))
+
+def read_verified_fit_experience(learning_root):
+ import json,re,subprocess
+ # [기존 바이브 학습 장부] 읽기 전용으로 정확한 자산 원본의 검증된 기록만 사용.
+ # 다른 게임/자산의 실패나 일반 경험치 점수는 피팅 품질 판정을 변경하지 않는다.
+ learning_revision=None; learning_by_sha={}
+ if learning_root:
+  learning_root=learning_root.resolve()
+  learning_revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=learning_root,text=True).strip()
+  if not re.fullmatch(r'[0-9a-f]{40}',learning_revision):raise ValueError('LEARNING_REVISION_INVALID')
+  memory=json.loads((learning_root/'.vibe2'/'experience.json').read_text(encoding='utf-8'))
+  for record in memory.get('records',[]):
+   if not isinstance(record,dict) or record.get('verified') is not True or record.get('reusable') is not True:continue
+   if record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox':continue
+   if record.get('infrastructureFailure') is True or record.get('retrievalEligible') is False or record.get('quarantineReason'):continue
+   if str(record.get('outcome','')).upper() not in ('PASS','FAIL'):continue
+   identity=record.get('id')
+   if not isinstance(identity,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',identity):continue
+   evidence=[x for x in record.get('evidence',[]) if isinstance(x,str)]
+   if any(re.fullmatch(r'(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)',x,re.I) for x in evidence):continue
+   hashes={m.group(1) for x in evidence if (m:=re.fullmatch(r'(?:asset-source-sha256|asset-sha256):([0-9a-f]{64})',x))}
+   if len(hashes)!=1:continue
+   revisions={x for x in evidence if re.fullmatch(r'source-revision:[0-9a-f]{40}',x)}
+   artifacts={x for x in evidence if re.fullmatch(r'artifact-id:\S+',x)}
+   runs={x for x in evidence if re.fullmatch(r'(?:actions-run|qa-run):[1-9][0-9]*',x)}
+   refs={x for x in evidence if re.fullmatch(r'(?:runtime-evidence-ref|qa-evidence-ref):\S+',x)}
+   outcome=str(record.get('outcome','')).upper()
+   exact_proof=len(revisions)==1 and len(artifacts)==1 and bool(runs) and bool(refs)
+   clipping=outcome=='FAIL' and exact_proof and any(re.fullmatch(r'(?:verified-marker:)?VERIFIED_CLOTHING_CLIPPING_FAILURE',x,re.I) for x in evidence)
+   runtime_pass=outcome=='PASS' and exact_proof and any(x=='ROBLOX_OPEN_CLOUD_ASSET_RUNTIME_BINDING_PASS' for x in evidence) and 'roblox-open-cloud-runtime:PASS' in evidence
+   entry=learning_by_sha.setdefault(next(iter(hashes)),[])
+   if not any(x['id']==identity for x in entry):
+    entry.append({'id':identity,'outcome':outcome,'cause':str(record.get('failureCause') or '')[:160],
+      'verifiedAt':record.get('lastVerifiedAt') or record.get('createdAt'),
+      'clippingVerified':clipping,'runtimePassVerified':runtime_pass,
+      'artifactIdentity':next(iter(artifacts)) if exact_proof else None})
+ return learning_revision,learning_by_sha
+
 
 def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
- import json,tempfile
+ import json,re,tempfile
  import numpy as np
  # No public derivative: all mapping files and editable models stay outside checkout.
  dest=out/'candidates';dest.mkdir(exist_ok=False)
- common_bones={b['name']:b for b in garments[0]['bones']}
+ common_bones={b['name']:b for b in args.reference_bones}
  layout=cage_layout_hash(inner['topology'],inner['loopUv'])
  commands=[];rejected=[]
+ # Read recent existing private receipts, not a separate learning store.
+ # Only exact geometry + implementation can suggest a bounded starting choice.
+ revision=file_hash(Path(__file__))
+ feedback={}
+ previous=sorted((p for p in out.parent.iterdir() if p!=out and not p.is_symlink() and p.is_dir()
+   and re.fullmatch(r'[0-9]{5,15}-[0-9]{1,3}',p.name)),
+   key=lambda p:tuple(map(int,p.name.split('-'))),reverse=True)[:8]
+ for prior_run in previous:
+  report=prior_run/'cage-summary.json'
+  try:
+   if report.is_symlink() or not report.is_file() or report.stat().st_size>1024*1024:continue
+   prior=json.loads(report.read_text(encoding='utf-8'))
+   if prior.get('stage')!='PRIVATE_CAGE_CANDIDATES' or prior.get('registrationApproved') is not False:continue
+   for row in prior.get('rows',[]):
+    fit=row.get('restFitFeedback')
+    if not isinstance(fit,dict) or fit.get('fitRevision')!=revision:continue
+    geometry=fit.get('geometrySha256','')
+    if not isinstance(geometry,str) or not re.fullmatch(r'[a-f0-9]{64}',geometry):continue
+    chosen=fit.get('selectedRegularization')
+    if chosen not in (1e-9,1e-8,1e-7,1e-6,1e-5):continue
+    attempts=fit.get('attempts',[])
+    if not isinstance(attempts,list) or not attempts:continue
+    last=attempts[-1]
+    if not isinstance(last,dict) or last.get('reason')!='REST_GEOMETRY_ACCEPTED' or last.get('regularization')!=chosen:continue
+    feedback.setdefault(geometry,fit)
+  except (OSError,ValueError,TypeError,AttributeError):continue
  with tempfile.TemporaryDirectory(prefix='fit-',dir=out) as work:
   for src,row in zip(sources,garments):
    try:
     bones={b['name']:b for b in row['bones']}
     shoe=src.stem in ('outfit_korea_boot_left-fit-v1','outfit_korea_boot_right-fit-v1')
-    mapped,error=fit_rest_vertices(inner,vertex_parts,common_bones if shoe else bones)
+    mapped,error,fit_feedback=fit_rest_vertices(inner,vertex_parts,common_bones if shoe else bones,feedback,revision)
     plan={'method':'OFFICIAL_UV_SEAM_SOURCE_REST_CANDIDATE','sourceSha256':row['sha256'],
-      'templateSha256':args.template_sha256,'layoutSha256':layout,'restVertices':mapped,'landmarkError':error}
+      'templateSha256':args.template_sha256,'layoutSha256':layout,'restVertices':mapped,'landmarkError':error,'fitFeedback':fit_feedback}
+    rework=args.learning_rework.get(row['sha256'])
+    if rework is not None:plan['learningRework']=rework
     if shoe:
      side='Left' if '_left-' in src.stem else 'Right'
      foot=[i for i,parts in enumerate(vertex_parts) if side+'Foot' in parts]
@@ -361,7 +601,8 @@ def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
     commands.append(['--cage-template',str(args.cage_template.resolve()),'--template-sha256',args.template_sha256,
       '--cage-source',str(src),'--alignment',str(path),'--max-offset','.6','--private-output',str(dest),'--workers','1'])
    except (ValueError,ArithmeticError,RuntimeError) as exc:
-    rejected.append({'source':src.name,'reason':type(exc).__name__})
+    rejected.append({'source':src.name,'sourceSha256':row['sha256'],'reason':type(exc).__name__,
+      'diagnostic':str(exc)[:240] if isinstance(exc,ValueError) else type(exc).__name__})
   failed=parallel_blender(commands,4,allow_partial=True)
  rows=[]
  for src in sources:
@@ -371,9 +612,16 @@ def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
    row=json.loads(proof.read_text(encoding='utf-8'))
    if row.get('candidateSha256')!=file_hash(blendfile) or row.get('sourceSha256')!=file_hash(src) or row.get('registrationApproved') is not False:
     raise ValueError('Private candidate identity mismatch')
-   rows.append({'source':src.name,'file':blendfile.name,'receipt':proof.name,'sha256':row['candidateSha256']})
+   rows.append({'source':src.name,'file':blendfile.name,'receipt':proof.name,'sha256':row['candidateSha256'],
+     'sourceSha256':row['sourceSha256'],'restFitFeedback':row.get('restFitFeedback'),
+     'learningRework':row.get('learningRework'),'fitDiagnostics':row.get('fitDiagnostics')})
  summary={'stage':'PRIVATE_CAGE_CANDIDATES','requested':len(sources),'completed':len(rows),'rows':rows,
-   'rejected':rejected,'workerFailures':len(failed),'nativeWearVerified':False,'registrationApproved':False}
+   'rejected':rejected,'workerFailures':len(failed),'learningRevision':args.learning_revision,
+   'failureEvidence':[{'source':Path(cmd[cmd.index('--cage-source')+1]).name,
+     'sourceSha256':file_hash(Path(cmd[cmd.index('--cage-source')+1])),
+     'exitCode':code,'reason':reason} for cmd,code,reason in failed],
+   'learnedReworkCount':sum(bool(r.get('learningRework')) for r in rows),'learningState':'PENDING_NATIVE_EVIDENCE',
+   'nativeWearVerified':False,'registrationApproved':False}
  (out/'cage-summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
  print('MARE_WARDROBE_CANDIDATES='+str(len(rows))+'/'+str(len(sources)),flush=True)
 
@@ -381,9 +629,12 @@ def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
 # Official references and their measurements never enter the public checkout.
 def measure_reference(argv):
  import argparse,hashlib,json,re
+ from datetime import datetime
  parser=argparse.ArgumentParser()
  parser.add_argument('--measure-reference',action='store_true',required=True)
  parser.add_argument('--prepare-candidates',action='store_true')
+ parser.add_argument('--learning-root',type=Path)
+ parser.add_argument('--learned-only',action='store_true')
  parser.add_argument('--body-reference',type=Path,required=True)
  parser.add_argument('--body-sha256',required=True)
  parser.add_argument('--cage-template',type=Path,required=True)
@@ -410,7 +661,69 @@ def measure_reference(argv):
   if hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\x00'+raw).hexdigest()!=row['blob']:raise ValueError('Resident garment source mismatch')
   sources.append(src)
  if not sources or len(set(sources))!=len(sources):raise ValueError('Expected unique manifest sources')
- body=scene_measurement(args.body_reference.resolve(),True);template=scene_measurement(args.cage_template.resolve(),True)
+ # [학습 → 기존 가공기] 검증된 동일 원본의 최신 판정만 사용한다.
+ # 장착 불일치나 인프라 실패는 형상 변경 근거가 아니다.
+ if args.learned_only and (not args.learning_root or not args.prepare_candidates):
+  raise ValueError('Learned rework requires verified memory and candidate preparation')
+ args.learning_revision,lessons=read_verified_fit_experience(args.learning_root)
+ args.learning_rework={}
+ revision=file_hash(Path(__file__))
+ for src in sources:
+  sha=file_hash(src);dated=[]
+  for lesson in lessons.get(sha,[]):
+   try:
+    when=datetime.fromisoformat(str(lesson['verifiedAt']).replace('Z','+00:00'))
+    if when.tzinfo is None:continue
+   except (ValueError,TypeError):continue
+   dated.append((when,lesson))
+  if not dated:continue
+  # 같은 후보의 반복 보고는 한 건으로 계산한다. 관련 없는 성공/실패는
+  # 관통을 수정할 근거도, 이전 관통 실패를 해결했다는 근거도 아니다.
+  clipping=[(t,v) for t,v in dated if v.get('clippingVerified') and re.search(r'clothing[ _-]*clipping|garment[ _-]*clipping|wardrobe[ _-]*clipping|복장[ \t]*관통|의상[ \t]*관통',v['cause'],re.I)]
+  if not clipping:continue
+  newest=max(t for t,_ in clipping)
+  # 일반 로드 성공은 착용 관통 해결을 증명하지 않는다. 같은 아티팩트의
+  # 검증된 성공과 실패가 함께 존재할 때는 모순된 증거로 보고 재가공 보류.
+  latest_artifacts={v['artifactIdentity'] for t,v in clipping if t==newest}
+  if any(t>=newest and v.get('runtimePassVerified') and v['artifactIdentity'] in latest_artifacts for t,v in dated):continue
+  distinct={}
+  for t,v in sorted(clipping,key=lambda x:(x[0],x[1]['id'])):
+   distinct[v['artifactIdentity']]=(t,v)
+  # 재실패는 후보 비교 실험에만 사용한다. 성공 승격/등록 여부는 기존 실제 착용 검증에서 결정.
+  recent=sorted(distinct.values(),key=lambda x:(x[0],x[1]['id']),reverse=True)[:3]
+  ids=sorted(v['id'] for _,v in recent)
+  args.learning_rework[sha]={'sourceSha256':sha,'experienceIds':ids,'verifiedAt':newest.isoformat(),
+    'strategy':'BOUNDED_OUTER_CLEARANCE','clearanceSteps':len(recent),'fitRevision':revision,'templateSha256':args.template_sha256}
+ if args.learned_only:
+  # 기존 비공개 후보 영수증에서 이미 전송된 같은 전략만 중복 제외한다.
+  out.mkdir(parents=True,exist_ok=True)
+  completed=set()
+  previous=sorted((p for p in out.parent.iterdir() if p!=out and not p.is_symlink() and p.is_dir()
+    and re.fullmatch(r'[0-9]{5,15}-[0-9]{1,3}',p.name)),key=lambda p:tuple(map(int,p.name.split('-'))),reverse=True)
+  for prior_run in (previous if args.learning_rework else []):
+   report=prior_run/'cage-summary.json'
+   try:
+    if report.is_symlink() or not report.is_file() or report.stat().st_size>1024*1024:continue
+    prior=json.loads(report.read_text(encoding='utf-8'))
+    if prior.get('stage')!='PRIVATE_CAGE_CANDIDATES' or prior.get('registrationApproved') is not False or not prior.get('dropboxFiles'):continue
+    uploaded={(item.get('file'),item.get('sha256')) for item in prior['dropboxFiles'] if isinstance(item,dict)}
+    for row in prior.get('rows',[]):
+     sha=row.get('sourceSha256')
+     if sha not in args.learning_rework or row.get('learningRework')!=args.learning_rework[sha]:continue
+     if (row.get('file'),row.get('sha256')) in uploaded and any(name==row.get('receipt') for name,_ in uploaded):
+      completed.add(sha)
+    if completed==set(args.learning_rework):break
+   except (OSError,ValueError,TypeError,AttributeError):continue
+  reference_source=sources[0]
+  sources=[src for src in sources if file_hash(src) in args.learning_rework and file_hash(src) not in completed]
+  if not sources:
+   (out/'cage-summary.json').write_text(json.dumps({'stage':'PRIVATE_CAGE_CANDIDATES','requested':0,'completed':0,
+     'rows':[],'learningRevision':args.learning_revision,'learningState':'NO_NEW_VERIFIED_REWORK',
+     'nativeWearVerified':False,'registrationApproved':False},indent=2),encoding='utf-8')
+   print('MARE_WARDROBE_LEARNED_REWORK=0',flush=True)
+   return
+  print('MARE_WARDROBE_LEARNED_REWORK='+str(len(sources)),flush=True)
+ body=scene_measurement(args.body_reference.resolve(),True,measure_body_pattern=True);template=scene_measurement(args.cage_template.resolve(),True)
  body_uv=body.pop('_cageUv');template_uv=template.pop('_cageUv')
  inners=[v for k,v in template_uv.items() if k.lower().endswith('_innercage')]
  outers=[v for k,v in template_uv.items() if k.lower().endswith('_outercage')]
@@ -447,6 +760,10 @@ def measure_reference(argv):
   parallel_blender([['--measure-one',str(src),'--source-sha256',file_hash(src),'--private-output',str(dest)] for src,dest in zip(sources,files)])
   garments=[json.loads(dest.read_text(encoding='utf-8')) for dest in files]
   if any(row['sha256']!=file_hash(src) for row,src in zip(garments,sources)):raise ValueError('Measurement source identity mismatch')
+  args.reference_bones=garments[0]['bones']
+  if args.learned_only:
+   if reference_source in sources:args.reference_bones=garments[sources.index(reference_source)]['bones']
+   else:args.reference_bones=scene_measurement(reference_source)['bones']
  target=out/'rest-measurements.json'
  with target.open('x',encoding='utf-8') as stream:
   json.dump({'stage':'REST_MEASUREMENTS_ONLY','body':body,'template':template,'garments':garments,'uvCorrespondence':correspondence,
@@ -461,7 +778,7 @@ def measure_reference(argv):
 # [원본 자동 분류] 기존 승인된 자체 제작 주민 자산만 실측한다.
 # 공식 착용 좌표 또는 케이지가 없는 원본은 공식 Studio 피팅 대상으로 남긴다.
 def resident_inventory(argv):
- import argparse,hashlib,json,re,subprocess,tempfile,time,math
+ import argparse,hashlib,json,os,re,subprocess,tempfile,time
  parser=argparse.ArgumentParser()
  parser.add_argument('--resident-inventory',action='store_true',required=True)
  parser.add_argument('--private-output',type=Path,required=True)
@@ -477,26 +794,7 @@ def resident_inventory(argv):
  blocked=policy['livingMotionVisualQualityContract']['assetAdaptation']['contentSafety']['blockedAssets']
  blocked_paths={p for row in blocked for p in row.get('sourcePaths',[])}
  blocked_hashes={h for row in blocked for h in row.get('sha256',[])}
- # [기존 바이브 학습 장부] 읽기 전용으로 정확한 자산 원본의 검증된 기록만 사용.
- # 다른 게임/자산의 실패나 일반 경험치 점수는 피팅 품질 판정을 변경하지 않는다.
- learning_revision=None; learning_by_sha={}
- if args.learning_root:
-  learning_root=args.learning_root.resolve()
-  learning_revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=learning_root,text=True).strip()
-  if not re.fullmatch(r'[0-9a-f]{40}',learning_revision):raise ValueError('LEARNING_REVISION_INVALID')
-  memory=json.loads((learning_root/'.vibe2'/'experience.json').read_text(encoding='utf-8'))
-  for record in memory.get('records',[]):
-   if not isinstance(record,dict) or record.get('verified') is not True or record.get('reusable') is not True:continue
-   if record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox':continue
-   identity=record.get('id')
-   if not isinstance(identity,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',identity):continue
-   for evidence in record.get('evidence',[]):
-    if not isinstance(evidence,str):continue
-    match=re.fullmatch(r'(?:asset-source-sha256|source-sha256|asset-sha256):([0-9a-f]{64})',evidence)
-    if match:
-     entry=learning_by_sha.setdefault(match.group(1),[])
-     if not any(x['id']==identity for x in entry):
-      entry.append({'id':identity,'outcome':str(record.get('outcome','')).upper(),'cause':str(record.get('failureCause') or '')[:160]})
+ learning_revision,learning_by_sha=read_verified_fit_experience(args.learning_root)
  rows=[]; jobs=[]; seen=set()
  for folder in (game/'assets'/'people',game/'assets'/'inbox'/'People',game/'assets'/'inbox-hold'/'People'):
   if not folder.is_dir() or folder.is_symlink():continue
@@ -530,51 +828,82 @@ def resident_inventory(argv):
    row['status']='PENDING_OFFICIAL_FIT'
    lessons=learning_by_sha.get(sha,[])
    row['learningEvidenceIds']=[x['id'] for x in lessons][:16]
-   row['verifiedPriorFailure']=any(x['outcome']=='FAIL' for x in lessons)
+   row['verifiedPriorFailure']=any(x['outcome']=='FAIL' and re.search(r'wardrobe|garment|cage|measurement|clothing|accessory.fit',x['cause'],re.I) for x in lessons)
    jobs.append((src,row))
  out.mkdir(parents=True,exist_ok=True)
- # Cache measurement only by exact original bytes and fitting implementation.
- # This is private diagnostic evidence, not a second asset or learning ledger.
+ # Cache only complete, finite measurements of the exact source and fitter.
+ # Failed temporary outputs must never become permanent cached evidence.
  cache=out.parent/'resident-measurements'
+ if cache.is_symlink():raise ValueError('Invalid private measurement cache')
  cache.mkdir(exist_ok=True)
  revision=file_hash(Path(__file__))
- pending=[]; serial=[]; measurements={}; start=time.monotonic()
+ def read_measurement(file,sha):
+  if file.is_symlink():return None,'MEASUREMENT_PATH_INVALID'
+  if not file.is_file():return None,'MEASUREMENT_MISSING'
+  try:measured=json.loads(file.read_text(encoding='utf-8'))
+  except (ValueError,OSError):return None,'MEASUREMENT_INVALID_JSON'
+  if not isinstance(measured,dict) or measured.get('sha256')!=sha:return None,'MEASUREMENT_IDENTITY_MISMATCH'
+  meshes=measured.get('meshes')
+  if not isinstance(meshes,list) or not meshes or not isinstance(measured.get('bones'),list):
+   return None,'MEASUREMENT_GEOMETRY_MISSING'
+  for mesh in meshes:
+   if not isinstance(mesh,dict):return None,'MEASUREMENT_GEOMETRY_INVALID'
+   lo=mesh.get('min');hi=mesh.get('max')
+   if not isinstance(lo,list) or not isinstance(hi,list) or len(lo)!=3 or len(hi)!=3:
+    return None,'MEASUREMENT_BOUNDS_INVALID'
+   if not all(type(v) in (int,float) and math.isfinite(v) for v in lo+hi) or any(x>y for x,y in zip(lo,hi)):
+    return None,'MEASUREMENT_BOUNDS_INVALID'
+   if type(mesh.get('vertices')) is not int or mesh['vertices']<=0:
+    return None,'MEASUREMENT_GEOMETRY_INVALID'
+  return measured,None
+ measured_by_sha={};pending=[];isolated=[];initial_failures=0;recovered=0;retried=0;start=time.monotonic()
+ with tempfile.TemporaryDirectory(prefix='resident-',dir=out) as work:
+  work=Path(work)
+  for src,row in jobs:
+   sha=row['sourceSha256'];dest=cache/(sha+'-'+revision[:16]+'.json')
+   measured,cause=read_measurement(dest,sha)
+   if measured is not None:
+    measured_by_sha[sha]=measured;row['measurementOutcome']='CACHE_REUSED'
+   else:
+    row['previousMeasurementCause']=cause
+    (isolated if row['verifiedPriorFailure'] else pending).append((src,row,dest))
+  def run_measurements(entries,attempt,workers):
+   nonlocal initial_failures
+   commands=[];attempt_paths={}
+   for src,row,dest in entries:
+    tmp=work/(row['sourceSha256']+'-'+attempt+'.json')
+    commands.append(['--measure-one',str(src),'--source-sha256',row['sourceSha256'],'--private-output',str(tmp)])
+    attempt_paths[row['sourceSha256']]=tmp
+   failed=parallel_blender(commands,workers,allow_partial=True)
+   failed_paths={Path(args[args.index('--private-output')+1]):reason for args,code,reason in failed}
+   if attempt=='parallel':initial_failures=len(failed)
+   unresolved=[]
+   for src,row,dest in entries:
+    sha=row['sourceSha256'];tmp=attempt_paths[sha]
+    measured,cause=read_measurement(tmp,sha)
+    if tmp in failed_paths:cause=('MEASUREMENT_WORKER_EXIT' if failed_paths[tmp]=='WARDROBE_WORKER_EXIT' else failed_paths[tmp])
+    if cause is not None:
+     row['measurementFailureCause']=cause
+     unresolved.append((src,row,dest));continue
+    os.replace(tmp,dest)
+    measured_by_sha[sha]=measured
+    row['measurementOutcome']='SERIAL_RECOVERED' if attempt=='serial' else 'VERIFIED_FAILURE_ISOLATED' if attempt=='learned' else 'PARALLEL_MEASURED'
+   return unresolved
+  unresolved=run_measurements(pending,'parallel',4)
+  unresolved+=run_measurements(isolated,'learned',1)
+  # Use the observed failure to change the next processing attempt, not to
+  # manufacture native wear evidence or penalize the canonical game mastery.
+  if unresolved:
+   retried=len(unresolved)
+   for _,row,_ in unresolved:row['firstAttemptFailureCause']=row['measurementFailureCause']
+   unresolved=run_measurements(unresolved,'serial',1)
+   recovered=retried-len(unresolved)
+  for _,row,_ in unresolved:
+   row['status']='HOLD_MEASUREMENT_FAILED';row['measurementOutcome']='UNRESOLVED'
  for src,row in jobs:
-  dest=cache/(row['sourceSha256']+'-'+revision[:16]+'.json')
-  try:
-   data=json.loads(dest.read_text(encoding='utf-8'))
-   if data['sha256']!=row['sourceSha256'] or not data['meshes']:raise ValueError('MEASUREMENT_IDENTITY')
-   if any(not math.isfinite(float(v)) for m in data['meshes'] for v in m['min']+m['max']):raise ValueError('MEASUREMENT_BOUNDS')
-   measurements[row['sourceSha256']]=data
-   row['measurementOrigin']='EXACT_CACHE'
-   continue
-  except (ValueError,OSError,KeyError,TypeError):
-   # This is a derived measurement cache, not the immutable original.
-   if dest.is_file():dest.unlink()
-  task=(src,row,dest)
-  if row['verifiedPriorFailure']:serial.append(task)
-  else:pending.append(task)
- failed=parallel_blender([['--measure-one',str(src),'--source-sha256',row['sourceSha256'],'--private-output',str(dest)] for src,row,dest in pending],4,allow_partial=True)
- # A failed parallel measurement gets one isolated retry, while successful results remain cached.
- retry=[]
- for src,row,dest in pending:
-  if not dest.is_file():
-   row['measurementOrigin']='ISOLATED_RETRY'
-   retry.append((src,row,dest))
-  else:row['measurementOrigin']='FRESH_PARALLEL'
- for src,row,dest in serial:row['measurementOrigin']='VERIFIED_FAILURE_ISOLATED'
- isolated=serial+retry
- final_failed=parallel_blender([['--measure-one',str(src),'--source-sha256',row['sourceSha256'],'--private-output',str(dest)] for src,row,dest in isolated],1,allow_partial=True)
- for src,row in jobs:
-  dest=cache/(row['sourceSha256']+'-'+revision[:16]+'.json')
-  try:
-   measured=measurements.get(row['sourceSha256']) or json.loads(dest.read_text(encoding='utf-8'))
-   if measured['sha256']!=row['sourceSha256'] or not measured['meshes']:raise ValueError('MEASUREMENT_IDENTITY')
-   if any(not math.isfinite(float(v)) for m in measured['meshes'] for v in m['min']+m['max']):raise ValueError('MEASUREMENT_BOUNDS')
-  except (ValueError,OSError,KeyError,TypeError):
-   row['status']='HOLD_MEASUREMENT_FAILED'
-   row['failureCause']='RESIDENT_MEASUREMENT_MISSING_OR_INVALID'
-   continue
+  measured=measured_by_sha.get(row['sourceSha256'])
+  if measured is None:continue
+  row.pop('measurementFailureCause',None)
   row['meshCount']=len(measured['meshes'])
   row['vertices']=sum(m['vertices'] for m in measured['meshes'])
   row['boneCount']=len(measured['bones'])
@@ -582,13 +911,15 @@ def resident_inventory(argv):
   row['nextAction']='OFFICIAL_AVATAR_SETUP_AND_ACCESSORY_FITTING' if row['kind'] in ('CLOTHING','SHOE') or row['meshCount']!=1 else 'OFFICIAL_ATTACHMENT_FIT_AND_NATIVE_WEAR'
  summary={'stage':'RESIDENT_FIT_INVENTORY','rows':rows,'counts':dict(Counter(r['status'] for r in rows)),'kinds':dict(Counter(r['kind'] for r in rows)),
   'sourceRevision':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),
-  'workerFailures':len(final_failed),'parallelFailures':len(failed),'isolatedRetries':len(retry),'measurementSeconds':round(time.monotonic()-start,3),
+  'workerFailures':len(unresolved),'initialWorkerFailures':initial_failures,'serialRetryCount':retried,'recoveredMeasurements':recovered,
   'learningRevision':learning_revision,'learningMatches':sum(bool(r.get('learningEvidenceIds')) for r in rows),
-  'measurementOrigins':dict(Counter(r['measurementOrigin'] for r in rows if 'measurementOrigin' in r)),
+  'learnedIsolationCount':len(isolated),'measurementSeconds':round(time.monotonic()-start,3),
+  'measurementOutcomes':dict(Counter(r['measurementOutcome'] for r in rows if 'measurementOutcome' in r)),
   'learningState':'PENDING_NATIVE_EVIDENCE','nativeWearVerified':False,'registrationApproved':False}
  (out/'resident-fit-inventory.json').write_text(json.dumps(summary,indent=2,allow_nan=False),encoding='utf-8')
  print('MARE_RESIDENT_FIT_INVENTORY='+json.dumps(summary['counts'],sort_keys=True),flush=True)
- if final_failed or any(r['status']=='HOLD_MEASUREMENT_FAILED' for r in rows):raise RuntimeError('RESIDENT_MEASUREMENT_PARTIAL')
+ print('MARE_RESIDENT_FIT_RECOVERY='+json.dumps({'retried':retried,'recovered':recovered,'unresolved':len(unresolved)},sort_keys=True),flush=True)
+ if unresolved:raise RuntimeError('RESIDENT_MEASUREMENT_PARTIAL')
 
 def main():
  import argparse,sys,json,re
@@ -612,8 +943,9 @@ def main():
    allowed.update((game/p).resolve() for p in ('people','inbox/People','inbox-hold/People'))
   if root is None or root in out.parents or out==root or src.parent not in allowed or src.suffix.lower()!='.glb' or file_hash(src)!=a.source_sha256:
    raise ValueError('Invalid private measurement input')
-  # Publish a complete cache receipt atomically, never an interrupted JSON file.
+  # Keep incomplete measurements out of the published private receipt.
   import os,tempfile
+  if out.exists():raise FileExistsError(str(out))
   payload=scene_measurement(src)
   tmp=None
   try:

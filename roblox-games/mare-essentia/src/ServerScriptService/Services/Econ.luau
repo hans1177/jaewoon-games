@@ -381,6 +381,22 @@ return function(D, S)
 		return town ~= nil and town.civTech[node.id] == true and (town.bld[node.facility] or 0) >= 1
 	end
 
+	-- Read authoritative, current local ownership/technologies. Private
+	-- investment never changes the world treasury, stock or population.
+	function X.cityInvestmentContext(state)
+		local w = ensure(state)
+		local t = w and w.towns[state.portId]
+		if not (t and w.nations and E.Nations and E.Nations.portOwner) then return nil end
+		local home = (D.Specialties and D.Specialties.NationPower and D.Specialties.NationPower[state.nationId]) or state.nationId
+		if type(home) ~= "string" or not w.nations.states[home] then return nil end
+		local tariff = E.Nations.tariffPolicy(w.nations, w, state.portId, home)
+		if not tariff then return nil end
+		local native = w.nations.liege[t.country] or t.country
+		return { embargo = tariff.closed == true, tech = t.civTech,
+			crisis = X.crisis(state, state.portId),
+			nativeAuthority = E.Nations.portOwner(w.nations, w, state.portId) == native }
+	end
+
 	function X.town(state, portId)
 		local w = ensure(state)
 		if not w then return nil end
@@ -496,6 +512,8 @@ return function(D, S)
 		local w = ensure(state)
 		local t = w and w.towns[portId]
 		if not t or t.stock[goodId] == nil then
+			local good = D.Ports and D.Ports.Goods and D.Ports.Goods[goodId]
+			if good and good.shelfStockTrade then return { supply = 0, absorb = 0 } end
 			-- 아직 수출되지 않은 브랜드를 아무 항구에서 무제한 매입하는 일을 방지한다.
 			if D.ProductionChains and D.ProductionChains.BrandById[goodId] then
 				return { supply = 0, absorb = E.MIN_ABSORB }
@@ -504,6 +522,47 @@ return function(D, S)
 		end
 		return { supply = E.tradeSupply(t, goodId), absorb = E.tradeAbsorb(t, goodId) }
 	end
+	-- Retail reuses the existing world embargo read with canonical nation identity.
+	-- Keep the ordinary trade tariff path unchanged; unverified policy still denies retail.
+	function X.marketOperatorPolicy(state, portId)
+		local ok, policy = pcall(function()
+			local w = ensure(state)
+			local aliases = D.Specialties and D.Specialties.NationPower
+			local id = state.nationId
+			if type(id) ~= "string" or not (w and w.nations and w.nations.states and w.towns and w.towns[portId] and E.Nations) then return nil end
+			local home = (aliases and aliases[id]) or id
+			if not w.nations.states[home] then return nil end
+			return E.Nations.tariffPolicy(w.nations, w, portId, home)
+		end)
+		return if ok then policy else nil
+	end
+	-- Local resident demand for the private retail stall. This does not add
+	-- retail purchases to the town warehouse or debit the city treasury.
+	function X.marketOperatorDemand(state)
+		local w = ensure(state)
+		local t = w and w.towns[state.portId]
+		if not t or not worldStore then return nil end
+		local goods = {}
+		for id, demand in pairs(t.dem) do
+			local stock = t.stock[id]
+			if D.Ports.Goods[id] and type(demand) == "number" and demand > 0 and demand < math.huge
+				and type(stock) == "number" and stock >= 0 and stock < math.huge then
+				local deficit = math.max(0, E.TARGET_DAYS * demand - stock)
+				local units = math.floor(math.min(6, math.min(demand, deficit) * E.TRADE_SCALE))
+				goods[id] = { units = units, producing = (t.out[id] or 0) > 0 }
+			end
+		end
+		-- Compare the chosen country, not its general diplomatic power alias. A
+		-- native subject port may have an authoritative overlord without letting
+		-- another country's starting-port fallback qualify as its own country.
+		local homeNation = nil
+		if w.nations and E.Nations and E.Nations.portOwner then
+			local native = w.nations.liege[state.nationId] or state.nationId
+			homeNation = t.country == state.nationId and E.Nations.portOwner(w.nations, w, t.id) == native
+		end
+		return { day = w.day, goods = goods, homeNation = homeNation }
+	end
+
 	-- [국제 브랜드 시세] 기존 상품 가격은 그대로 둔다. 브랜드만 실물 재고로 움직이는 시세를 최대 10% 반영한다.
 	function X.marketFactor(state, portId, goodId)
 		if not (D.ProductionChains and D.ProductionChains.BrandById[goodId] and D.Ports) then return 1 end

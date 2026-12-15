@@ -86,6 +86,10 @@ return function(D: any, S: any)
 	local function lockOf(state, portId, goodId)
 		local port = D.Ports.Ports[portId]
 		if not port or type(port.produces) ~= "table" or not table.find(port.produces, goodId) then return nil end
+		local sourceLock = S.Discovery and S.Discovery.marketSourceLock and S.Discovery.marketSourceLock(state, portId, goodId)
+		if sourceLock then return sourceLock end
+		local good = D.Ports.Goods[goodId]
+		if good and good.shelfStockTrade then return nil end -- 지식·허가증이 아닌 선반의 실물만 확인한다.
 		local rep = state.rep[port.country] or 0
 		local level = S.Harbor.level(state, portId)
 		local permit = state.stats and state.stats.permits and state.stats.permits[portId] == true
@@ -101,6 +105,21 @@ return function(D: any, S: any)
 		if home or permit or rep >= SPECIAL_REP or level >= SPECIAL_LEVEL then return nil end
 		return { tier = "special", tierName = "특산품", rep = rep, needRep = SPECIAL_REP, level = level, needLevel = SPECIAL_LEVEL, quest = questName,
 			text = string.format("특산품 · 우호도 %d/%d 또는 투자 %d단계 또는 길드 허가증", rep, SPECIAL_REP, SPECIAL_LEVEL) }
+	end
+
+	-- The town's real NPC shelf is distinct from a player's lawful goods and own stall.
+	-- Keep lockOf stock-independent for other callers, especially player listing and sale.
+	local function buyLockOf(state, portId, goodId, stock)
+		local lock = lockOf(state, portId, goodId)
+		if lock and lock.tier == "source" then return lock end
+		local good = D.Ports.Goods[goodId]
+		if (good and good.shelfStockTrade) or (S.Discovery and S.Discovery.marketSourceFor and S.Discovery.marketSourceFor(portId, goodId)) then
+			local actual = stock or (S.Econ and S.Econ.limits and S.Econ.limits(state, portId, goodId))
+			if not actual or type(actual.supply) ~= "number" or not (actual.supply > 0) then
+				return { tier = "source_stock", tierName = "재고", text = if good and good.shelfStockTrade then "이 항구에 판매할 재고가 없어요." else "이 항구의 산지는 확인했지만 시장에 판매할 재고가 없어요." }
+			end
+		end
+		return lock
 	end
 
 	local function harborCreditChance(state)
@@ -125,7 +144,7 @@ return function(D: any, S: any)
 		if embargoed(state) then
 			return false, "전쟁 중인 나라의 항구라 정식 거래가 막혔어요 (암시장은 가능해요)"
 		end
-		local lock = lockOf(state, state.portId, goodId)
+		local lock = buyLockOf(state, state.portId, goodId)
 		if lock then
 			return false, string.format("🔒 %s 아직 못 사요 — %s%s", D.Ports.Goods[goodId].name, lock.text,
 				if lock.quest then " · 주점 의뢰 「" .. lock.quest .. "」" else "")
@@ -242,7 +261,7 @@ return function(D: any, S: any)
 	function handlers.HaggleStart(state, p, ctx)
 		local goodId = p.goodId
 		if type(goodId) ~= "string" or not D.Ports.Goods[goodId] then return false, "잘못된 요청" end
-		if embargoed(state) or lockOf(state, state.portId, goodId) then return false, "지금은 거래할 수 없어요" end
+		if embargoed(state) or buyLockOf(state, state.portId, goodId) then return false, "지금은 거래할 수 없어요" end
 		local h = haggleState(state)
 		if h.tried[goodId] then return false, "이미 흥정해 봤어요. 다음 항구에서 다시 해 봐요" end
 		local now = if ctx.now then ctx.now() else os.time()
@@ -401,7 +420,7 @@ return function(D: any, S: any)
 	function handlers.Haggle(state, p, ctx)
 		local goodId = p.goodId
 		if type(goodId) ~= "string" or not D.Ports.Goods[goodId] then return false, "잘못된 요청" end
-		if embargoed(state) or lockOf(state, state.portId, goodId) then return false, "지금은 거래할 수 없어요" end
+		if embargoed(state) or buyLockOf(state, state.portId, goodId) then return false, "지금은 거래할 수 없어요" end
 		local intel = S.Harbor.intel(state)
 		local merchant = state.specialty == "merchant" or state.subSpecialty == "merchant"
 		if not merchant and intel < 1 then return false, "교역 스킬이 필요해요" end
@@ -589,5 +608,5 @@ return function(D: any, S: any)
 
 	return { handlers = handlers,
 		harborCreditChance = harborCreditChance, sellRateFor = sellRateFor, repBonus = repBonus, tariffRate = tariffRate,
-		lockOf = lockOf, firstSupplyQuote = firstSupplyQuote }
+		lockOf = lockOf, buyLockOf = buyLockOf, firstSupplyQuote = firstSupplyQuote }
 end

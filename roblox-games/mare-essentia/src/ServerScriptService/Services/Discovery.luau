@@ -2,7 +2,10 @@
 -- Discovery.luau · 원본 발견 서비스: 방문/연구/탐험 경로와 등급·시대 검증
 -- 탐험과 학자 방문: 도감 카드를 발견하면 코인, 명성, 모험 경험치를 받는다.
 
+local WorkshopResearchProof = require(script.Parent.WorkshopResearchProof)
+
 return function(D, S)
+	local busanFarm = D.Sites.BusanFarmStudy
 	local handlers = {}
 	-- [탐험 숙련] 각 게임 상태별로 진행 중인 한 번의 탐험만 임시로 추적한다.
 	local fieldRuns = setmetatable({}, { __mode = "k" })
@@ -57,6 +60,13 @@ return function(D, S)
 	-- [2/3 연계 연구] 기존 도감·연구·동료·퀘스트 저장만 읽는다.
 	local function cardBlockReason(state, card)
 		if not card then return "존재하지 않는 카드예요" end
+		local workshopBlock = WorkshopResearchProof.studyBlock(D, S, state, card.id)
+		if workshopBlock then return workshopBlock end
+		local busanCourse = busanFarm and card.id == busanFarm.studyId
+		if busanCourse then
+			local localStudy = busanFarm.studyBlock(D, S, state, card.id)
+			if localStudy then return localStudy end
+		end
 		local year = S.State.year(state)
 		if card.fromYear and year < card.fromYear then
 			return string.format("%d년 이후 연구할 수 있는 지식이에요", card.fromYear)
@@ -82,7 +92,8 @@ return function(D, S)
 		-- 문헌 해독·종교 비교·법학/정치사상 등은 앞 단계의 발견만으로 해금되지 않는다.
 		-- 이미 존재하는 학자 보고 상태를 확인하므로 저장키나 별도 연구 화폐를 추가하지 않는다.
 		for _, needId in research.reported or {} do
-			if not (state.reported and state.reported[needId]) then
+			local localWitness = busanCourse and needId == busanFarm.cardId and busanFarm.localReport(state)
+			if not localWitness and not (state.reported and state.reported[needId]) then
 				return "먼저 학자에게 보고: " .. (D.Cards.ById[needId] and D.Cards.ById[needId].name or needId)
 			end
 		end
@@ -101,6 +112,7 @@ return function(D, S)
 
 	-- [3/3 시대] 시작 연도·모험 레벨·카드 선행 조건을 같은 실제 탐험 입구에서 검사한다.
 	local function siteBaseBlockReason(state, site)
+		if site.supervisedFarm then return "이곳의 관찰은 농장지기 안내에서 시작하세요." end
 		if site.fromYear and S.State.year(state) < site.fromYear then
 			return string.format("%d년부터 열리는 연구 장소예요", site.fromYear)
 		end
@@ -133,6 +145,8 @@ return function(D, S)
 
 	-- 새로 지정한 문헌 카드는 실제 서재 액션만 지급한다. 출처 문자열을 완료 증빙으로 쓰지 않는다.
 	local studyReceipt = {}
+	local supervisedFarmReceipt = {}
+	local carriedCropSampleReceipt = {}
 	-- 카드 발견 처리. 새로 발견했으면 true.
 	local function grantCard(state, cardId, msgs, origin, receipt: any?)
 		local card = D.Cards.ById[cardId]
@@ -140,6 +154,7 @@ return function(D, S)
 			return false
 		end
 		if card.research and card.research.studyOnly and receipt ~= studyReceipt then return false end
+		if busanFarm and cardId == busanFarm.cardId and receipt ~= supervisedFarmReceipt then return false end
 		-- 융합 지식은 일반 방문이나 보상 경로가 아닌 실제 서재 문헌 연구를 통과해야 한다.
 		local fusion = fusionForCard(state, card)
 		if fusion and (type(origin) ~= "table" or origin.method ~= "research"
@@ -163,15 +178,18 @@ return function(D, S)
 		end
 		-- [최초 카드] 카드 습득은 클라이언트의 비차단 카드 출현 연출만 쓴다.
 		-- 다른 항해·유적 원더 장면은 기존 전용 경로에 남겨 둔다.
-		local coins = math.floor(card.reward.coins * S.Perk.coinMult(state, card.field))
+		local sample = receipt == carriedCropSampleReceipt and (cardId == "am_potato" or cardId == "am_maize_plant")
+		local coins = if sample then 0 else math.floor(card.reward.coins * S.Perk.coinMult(state, card.field))
+		local fame = if sample then 0 else card.reward.fame
 		state.coins += coins
-		state.fame += card.reward.fame
-		table.insert(msgs, string.format("도감 등록: %s [%s] (+%d코인, 명성 +%d)", card.name, card.rarity, coins, card.reward.fame))
+		state.fame += fame
+		table.insert(msgs, if sample then card.name .. " 견본을 도감에 기록했어요. 화물은 그대로예요."
+			else string.format("도감 등록: %s [%s] (+%d코인, 명성 +%d)", card.name, card.rarity, coins, fame))
 		table.insert(msgs, "발견 과정: " .. pathOf(card))
 		S.State.gainXp(state, "adventure", RARITY_XP[card.rarity] or 15, msgs)
 		-- 전문 분야 선택은 자유 선택. 카드 발견은 교역·모험·전투 성장과 무관하게 누적된다.
 		S.Perk.gainSpec(state, card.field, RARITY_XP[card.rarity] or 15, msgs)
-		S.Perk.addAffinity(state, 1, msgs)
+		if not sample then S.Perk.addAffinity(state, 1, msgs) end
 		return true
 	end
 
@@ -199,6 +217,75 @@ return function(D, S)
 		for _, site in D.Sites.Sites do
 			if site.id == siteId then
 				return site
+			end
+		end
+		return nil
+	end
+
+	-- A traded good only knows about its own documented local source.
+	-- Receipt or exact historic first-card origin, never mere knowledge, trade volume or a port visit.
+	local marketSources = D.Sites.MarketSources or {}
+	local marketByPort = {}
+	for _, site in marketSources do
+		local products = marketByPort[site.portId] or {}
+		marketByPort[site.portId] = products
+		products[site.marketSource.goodId] = site
+	end
+	local function marketSiteOpen(state, site, day)
+		if type(day) ~= "number" or day ~= math.floor(day) or day < 0 or day > state.day then return false end
+		local year = state.startYear + math.floor(day / 365)
+		return D.PortEras.isOpen(site.portId, year) and (not site.fromYear or year >= site.fromYear)
+	end
+	local function marketSourceFound(state, site)
+		for _, cardId in site.marketSource.cardIds do
+			local card = D.Cards.ById[cardId]
+			if card and state.discovered[cardId] == true and table.find(site.pool, cardId) then
+				local receipt = state.stats and state.stats.marketSourceSurveys and state.stats.marketSourceSurveys[site.id]
+				local origin = state.cardOrigins and state.cardOrigins[cardId]
+				local day = if receipt and receipt.cardId == cardId then receipt.day else nil
+				if origin and origin.method == "explore" and origin.portId == site.portId and origin.siteId == site.id
+					and marketSiteOpen(state, site, origin.day) then day = origin.day end
+				if marketSiteOpen(state, site, day) and (not card.fromYear or state.startYear + math.floor(day / 365) >= card.fromYear) then return true end
+			end
+		end
+		return false
+	end
+	local function marketSourceFor(portId, goodId)
+		return marketByPort[portId] and marketByPort[portId][goodId]
+	end
+	local function marketSourceLock(state, portId, goodId)
+		local source = marketSourceFor(portId, goodId)
+		if not source then return nil end
+		local opening = math.max(D.PortEras.openYear(portId), source.fromYear or 0)
+		if S.State.year(state) < opening then
+			return { tier = "source", tierName = "산지", text = string.format("%d년 이후 산지 조사 가능 · %s", opening, source.name) }
+		end
+		if not marketSourceFound(state, source) then
+			return { tier = "source", tierName = "산지", text = "현지 산지 발견 필요 · " .. source.name .. " (탐험)" }
+		end
+		return nil
+	end
+
+	-- A return receipt is the only place that announces a new local market source.
+	local function marketSourceNotice(state, site)
+		if marketSources[site.id] ~= site or not marketSourceFound(state, site) then return nil end
+		local goodId = site.marketSource.goodId
+		local good, port = D.Ports.Goods[goodId], D.Ports.Ports[site.portId]
+		if not (good and port) then return nil end
+		local stock = S.Econ and S.Econ.limits and S.Econ.limits(state, site.portId, goodId)
+		if stock and type(stock.supply) == "number" and stock.supply > 0 then
+			return string.format("산지 발견 · %s 시장 거래 목록에 ‘%s’ 추가.", port.name, good.name)
+		end
+		return string.format("산지 발견 · %s 시장의 ‘%s’ 공급이 열렸어요. 재고가 들어오면 거래할 수 있어요.", port.name, good.name)
+	end
+
+	-- A legacy or elsewhere-obtained card can be re-observed in the real site, without receiving it twice.
+	local function marketSurvey(state, site)
+		if marketSources[site.id] ~= site or site.portId ~= state.portId or marketSourceFound(state, site) then return nil end
+		for _, cardId in site.marketSource.cardIds do
+			if state.discovered[cardId] == true and table.find(site.pool, cardId) and not cardBlockReason(state, D.Cards.ById[cardId]) then
+				return { observation = cardId, locked = if not marketSiteOpen(state, site, state.day)
+					then "아직 이 산지가 열리지 않았어요" else siteBaseBlockReason(state, site) }
 			end
 		end
 		return nil
@@ -286,9 +373,71 @@ return function(D, S)
 	end
 
 	-- [탐험 시작] 기존 서버 검증 조건과 동일한 탐험지만 숙련 기록을 시작한다.
+	-- Supervised in-port observation is a server action with its own receipt.
+	-- It does not inspect client position claims or advance the first-voyage day.
+	function handlers.FarmInspectCrop(state, p)
+		if type(p) ~= "table" then return false, "작물 화물을 확인해 주세요." end
+		local cultivation = if p.goodId == "potato" then D.PotatoCultivation
+			elseif p.goodId == "maize" then D.MaizeCultivation else nil
+		if not cultivation then return false, "이 화물은 재배용 견본으로 확인할 수 없어요." end
+		for key in p do if key ~= "goodId" then return false, "잘못된 견본 조사 요청이에요." end end
+		local v = cultivation.view(D, S, state)
+		if not v then return false, "현재 항구 서재에서 견본을 확인할 수 없어요." end
+		if v.phase ~= "card" then return true, v.title .. " 지식은 이미 도감에 있어요." end
+		if v.seed < 1 then return false, "실제로 가져온 " .. v.title .. " 화물 1개 이상이 필요해요." end
+		local messages = {}
+		if not grantCard(state, cultivation.baseCardId, messages, { method = "learn", scholarId = "port_report" }, carriedCropSampleReceipt) then
+			return false, "백과사전에 견본을 기록하지 못했어요."
+		end
+		return true, table.concat(messages, "\n")
+	end
+
+	function handlers.FarmInspectPotato(state, p)
+		if type(p) ~= "table" or p.goodId ~= "potato" then return false, "감자 화물을 확인해 주세요." end
+		return handlers.FarmInspectCrop(state, p)
+	end
+
+	function handlers.FarmObserveBusanRice(state, p)
+		if not busanFarm or type(p) ~= "table" or p.siteId ~= busanFarm.siteId then
+			return false, "부산 논두렁의 관찰 장소를 확인해 주세요."
+		end
+		local site = findSite(busanFarm.siteId)
+		if not site or not site.supervisedFarm or site.portId ~= state.portId or not table.find(site.pool, busanFarm.cardId) then
+			return false, "현재 부산 항구에서 지정된 논만 관찰할 수 있어요."
+		end
+		local stopped = busanFarm.hostBlock(D, S, state)
+		if stopped then return false, stopped end
+		if busanFarm.observed(state) then return true, "부산 논의 관찰은 이미 저널에 남았어요." end
+		local notes = { "농장지기: 볍씨의 모양만 보지 말고, 논에 물이 들어오는 길도 함께 보세요." }
+		if not grantCard(state, busanFarm.cardId, notes,
+			{ method = "explore", siteId = site.id }, supervisedFarmReceipt) then
+			return false, "부산 논의 관찰 기록을 확인하지 못했어요."
+		end
+		return true, table.concat(notes, "\n")
+	end
+
 	function handlers.FieldPracticeBegin(state, p)
 		local site = type(p.siteId) == "string" and findSite(p.siteId)
 		if not site or site.portId ~= state.portId then return false, "잘못된 탐험지예요" end
+		if site.supervisedFarm then return false, "농장지기 안내의 현지 관찰을 이용하세요." end
+		if p.marketSurvey ~= nil then
+			local survey = marketSurvey(state, site)
+			if p.marketSurvey ~= true or not survey or survey.locked or p.warRescueQuestId ~= nil
+				or p.cardAcquisitionId ~= nil or p.storyQuestId ~= nil or p.storyClueId ~= nil or p.courtSurveyId ~= nil then
+				return false, "이미 알려진 표본의 현지 산지만 다시 조사할 수 있어요"
+			end
+			local prior = fieldRuns[state]
+			if prior and not prior.committed and prior.siteId == site.id and prior.marketSurvey and prior.cardId == survey.observation then
+				return true, "", prior.id, table.clone(prior.encounter)
+			end
+			nextFieldRunId += 1
+			local enemyCount, bossCount = D.ActionCombat.fieldEnemyCounts(site.minLevel)
+			local encounter = { enemyCount = enemyCount, bossCount = bossCount,
+				bossMaxHp = D.ActionCombat.fieldEnemyMaxHp("boss"), marketObservation = survey.observation }
+			fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, stage = 0, started = os.clock(),
+				cardId = survey.observation, marketSurvey = true, encounter = encounter }
+			return true, "", nextFieldRunId, table.clone(encounter)
+		end
 		if p.warRescueQuestId~=nil then
 			local route=warRescueStory(state,site)
 			if not route or route.questId~=p.warRescueQuestId or route.locked or route.recordReady
@@ -347,7 +496,7 @@ return function(D, S)
 		-- The same validated entry or a retry of its response must not replace the active run.
 		-- Keep normal return (committed), different destinations and distinct quest routes separate.
 		if active and not active.committed and active.siteId == site.id and active.stage == stageAtEntry
-			and not active.warRescueQuestId and active.cardAcquisitionId == acquisition and active.courtSurveyId == survey
+			and not active.warRescueQuestId and not active.marketSurvey and active.cardAcquisitionId == acquisition and active.courtSurveyId == survey
 			and active.storyQuestId == (story and story.id) and active.storyClueId == (clue and clue.id)
 			and active.companionArchive == (companionArchive == true) then
 			return true, "", active.id, table.clone(active.encounter)
@@ -406,6 +555,20 @@ return function(D, S)
 			return true,"" -- Client-owned physical scene is not proof of damage or a fleet victory.
 		end
 		if p.warRescue~=nil then return false,"절벽 구조가 시작되지 않았어요" end
+		if run.marketSurvey then
+			local survey = marketSurvey(state, site)
+			if not survey or survey.locked or cardId ~= survey.observation or cardId ~= run.cardId
+				or p.bossRoom ~= nil or p.inquiryRecord ~= nil or type(stage) ~= "number" or stage ~= math.floor(stage :: number)
+				or stage < 1 or stage > math.clamp(site.days, 1, 3) then
+				return false, "현재 산지의 표본 기록이 아니에요"
+			end
+			if stage == run.stage then return true, "" end
+			if stage ~= run.stage + 1 or os.clock() - run.started < stage * 3 then
+				return false, "앞 조사 지점을 먼저 확인해 주세요"
+			end
+			run.stage = stage
+			return true, ""
+		end
 		local bossRoom=run.encounter.bossRoom
 		if p.inquiryRecord~=nil then
 			local q=run.storyQuestId and D.Quests.ById[run.storyQuestId]
@@ -485,7 +648,7 @@ return function(D, S)
 		-- 이전 장면의 지연 응답이나 다른 항구에서의 정산이 현재 탐험을 변경하지 못하게 한다.
 		if not run or run.id ~= p.runId or run.committed or not site or site.id ~= run.siteId
 			or site.portId ~= state.portId or type(p.hits) ~= "table" then return false, "숙련 정산 요청이 올바르지 않아요" end
-		if run.courtSurveyId or run.cardAcquisitionId or run.companionArchive or run.warRescueQuestId or run.encounter.inquiry==DOCK_INQUIRY then
+		if run.courtSurveyId or run.cardAcquisitionId or run.companionArchive or run.warRescueQuestId or run.marketSurvey or run.encounter.inquiry==DOCK_INQUIRY then
 			run.committed = true
 			return true, "" -- 반복 조사나 비전투 기록을 무기 경험치로 바꾸지 않는다.
 		end
@@ -557,6 +720,7 @@ return function(D, S)
 
 	function handlers.Explore(state: any, p, ctx)
 		local site = type(p.siteId) == "string" and findSite(p.siteId)
+		if site and site.supervisedFarm then return false, "농장지기 안내의 현지 관찰을 이용하세요." end
 		if not site then
 			return false, "잘못된 요청"
 		end
@@ -566,6 +730,20 @@ return function(D, S)
 		local routeRun = fieldRuns[state]
 		if (routeRun and routeRun.warRescueQuestId) or p.warRescue~=nil then
 			return false,"절벽 구조는 저널 현장 기록으로만 남겨요"
+		end
+		if routeRun and routeRun.marketSurvey then
+			local survey = marketSurvey(state, site)
+			if not survey or survey.locked or p.fieldCheckpoint ~= true or routeRun.id ~= p.runId
+				or routeRun.siteId ~= site.id or routeRun.cardId ~= survey.observation
+				or p.observedCardId ~= routeRun.cardId or routeRun.stage ~= math.clamp(site.days, 1, 3) then
+				return false, "해당 산지의 마지막 조사 지점까지 확인한 뒤 귀환하세요"
+			end
+			fieldRuns[state] = nil
+			state.ship.supplies -= D.Voyage.suppliesPerDay(S.State.totalCrew(state)) * site.days
+			S.State.advanceDays(state, site.days)
+			state.stats.marketSourceSurveys = table.clone(state.stats.marketSourceSurveys or {})
+			state.stats.marketSourceSurveys[site.id] = { cardId = routeRun.cardId, day = state.day }
+			return true, marketSourceNotice(state, site) or (site.name .. " · 현지 산지 확인.")
 		end
 		if routeRun and routeRun.courtSurveyId then
 			local blocked = siteBaseBlockReason(state, site)
@@ -657,6 +835,8 @@ return function(D, S)
 		local coinsBefore, fameBefore = state.coins, state.fame
 		local beforeLevel, beforeXp = state.careers.adventure.level, state.careers.adventure.xp
 		local receipt: { [string]: any } = { career = "adventure" }
+		local hadSource = marketSources[site.id] == site and marketSourceFound(state, site)
+		local sourceNotice
 		local msgs = { string.format("%s 탐험 (%d일)", site.name, site.days) }
 		-- Preserve the existing discovery roll position; the old bonus battle-card roll no longer awards anything.
 		ctx.rng()
@@ -683,6 +863,16 @@ return function(D, S)
 					if record then record.delivered=1 end
 				end
 				receipt.discovery = { id = cardId, name = D.Cards.ById[cardId].name }
+				-- Only a newly earned card matching the accepted final site observation
+				-- can lead to optional land wildlife. A remote checkpoint or roll alone cannot.
+				if S.FieldWildlifeTracks and p.fieldCheckpoint == true and checkpoint and checkpoint.cardId == cardId
+					and run and not run.storyQuestId and not run.storyClueId and not evidenceQuestId then
+					pcall(S.FieldWildlifeTracks.recordDiscovery, state, site, cardId, ctx)
+				end
+				if not hadSource then
+					sourceNotice = marketSourceNotice(state, site)
+					if sourceNotice then table.insert(msgs, sourceNotice) end
+				end
 				if evidenceQuestId and D.Quests.CardAcquisition.CompanionJoinByQuest[evidenceQuestId] then
 					S.Quest.recordCompanionField(state,evidenceQuestId,site.id,cardId)
 				end
@@ -700,7 +890,7 @@ return function(D, S)
 		receipt.beforeNextXp, receipt.afterNextXp = D.Careers.xpForNext(beforeLevel), D.Careers.xpForNext(after.level)
 		receipt.maxLevel = D.Careers.MAX_LEVEL
 		state._fieldReward = { id = site.id, name = site.name, field = true, grade = 1, rewardCareer = "adventure", receipt = receipt,
-			ending = if receipt.discovery then "현장 발견 기록을 등록했어." else "탐험을 마쳤지만 새로운 발견은 없었어." }
+			ending = sourceNotice or (if receipt.discovery then "현장 발견 기록을 등록했어." else "탐험을 마쳤지만 새로운 발견은 없었어.") }
 		return true, table.concat(msgs, "\n")
 	end
 
@@ -816,6 +1006,10 @@ return function(D, S)
 		if not grantCard(state,selected.id,msgs,{method="research",storyEvidence=ownArc~=nil,scholarStory=ownArc and ownArc.id},studyReceipt) then
 			return false, "이미 등록된 지식이에요"
 		end
+		if busanFarm and selected.id == busanFarm.studyId and not busanFarm.recordStudy(state) then
+			-- Fail closed if the exact observed/report/study proof did not agree.
+			return false, "부산 서재의 현지 연구 기록을 확인하지 못했어요."
+		end
 		if beginArc and ownArc then
 			state.stats.scholarStories=state.stats.scholarStories or {}
 			state.stats.scholarStories[ownArc.id]={proof=ownArc.entry,source="study"}
@@ -855,5 +1049,5 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
-	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf, bossRoomStory = bossRoomStory, inquiryStory = inquiryStory, warRescueStory = warRescueStory }
+	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf, marketSourceFor = marketSourceFor, marketSourceLock = marketSourceLock, marketSurvey = marketSurvey, bossRoomStory = bossRoomStory, inquiryStory = inquiryStory, warRescueStory = warRescueStory }
 end

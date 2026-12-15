@@ -5,6 +5,7 @@
 return function(D, S)
 	local View = {}
 	local localStoryActions = require(script.Parent.PortStoryActivities).using(D,S)
+	local ExplorationEcosystem = require(script.Parent.ExplorationEcosystem)
 	local harborLeads=D.Quests.HarborStoryLeads or {}
 	-- Display-only first-discovery captions. No quest reward or save changes.
 	local DISCOVERY_PROFILES = {
@@ -201,6 +202,8 @@ return function(D, S)
 				end)(),
 			}
 		end
+		view.marketOperator = if S.MarketOperator then S.MarketOperator.view(state, ctx) else nil
+		view.workshopOperator = S.WorkshopOperator.viewOf(state, ctx)
 		view.goods = {}
 		view.worldExpo = if S.Econ and S.Econ.worldExpo then S.Econ.worldExpo(state, port.id) else nil
 		local shownAtExpo = {}
@@ -219,8 +222,18 @@ return function(D, S)
 		local lv0 = D.Harbor.effLevel(D.Harbor.level(state.harbor[port.id] or 0), S.Knowledge.techSum(state, port.id))
 		local rid0 = D.Regions.of(port).id
 		local yr0 = state.startYear + math.floor(state.day / 365)
+		local targetGoods = {}
+		for questId in state.quests.active do
+			local q = D.Quests.ById[questId]
+			if q and q.kind == "deliver" and q.goodId then targetGoods[q.goodId] = true end
+		end
 		for _, goodId in sortedKeys(D.Ports.Goods) do
 			local good = D.Ports.Goods[goodId]
+			local stockLimit = S.Econ.limits(state, port.id, goodId) or {}
+			local lock = S.Trade.buyLockOf(state, port.id, goodId, stockLimit)
+			local hiddenSource = lock and (lock.tier == "source" or lock.tier == "source_stock")
+			local owned = state.cargo[goodId] or 0
+			if hiddenSource and owned == 0 and not targetGoods[goodId] then continue end
 			local purpose = "타 항구 운송 및 판매"
 			if goodId == "coal" then
 				purpose = "증기선 연료 · 가공 산업 자원"
@@ -243,15 +256,14 @@ return function(D, S)
 			local ev = (ctx.market:eventMult(port.id, goodId) * S.History.mult(state, port.id, goodId)
 				* (if S.Econ and S.Econ.marketFactor then S.Econ.marketFactor(state, port.id, goodId) else 1))
 			local tag = ""
-			local stockLimit = S.Econ.limits(state, port.id, goodId) or {}
-			local role = D.Harbor.role(port, rid0, yr0, lv0, goodId, S.Knowledge.disciplineOpens(state, port.id, goodId))
+			local role = not hiddenSource and D.Harbor.role(port, rid0, yr0, lv0, goodId, S.Knowledge.disciplineOpens(state, port.id, goodId))
 			if role == "produce" then
 				tag = "특산"
 			elseif role == "demand" then
 				tag = "수요"
 			end
 			local expoOrigin = shownAtExpo[goodId]
-			if expoOrigin and (stockLimit.supply or 0) > 0 then
+			if not hiddenSource and expoOrigin and (stockLimit.supply or 0) > 0 then
 				if tag == "" then tag = "박람회" end
 				purpose = "세계 박람회 출품 · 산지 " .. expoOrigin .. " · " .. purpose
 			end
@@ -267,21 +279,16 @@ return function(D, S)
 				upgraded = S.Knowledge.goodsMult(state, goodId) > 1.001 or nil,
 				trend = if ev > 1.01 then "up" elseif ev < 0.99 then "down" else nil,
 				scarcity = S.Econ.scarcity(state, port.id, goodId),
-				supply = stockLimit.supply,
+				supply = if hiddenSource then 0 else stockLimit.supply,
 				absorb = stockLimit.absorb,
-				owned = state.cargo[goodId] or 0,
-				-- [특산품 단계 잠금] 못 사는 이유와 여는 방법(우호도·투자·길드 허가증 의뢰)
-				lock = S.Trade.lockOf(state, port.id, goodId),
+				owned = owned,
+				marketRosterHidden = hiddenSource or nil, -- kept only as carried goods or an exact quest goal
+				lock = lock,
 			})
 		end
 
 		-- 이 항구의 특산·수요·보유품과 실제 진행 중인 납품 목표만 표시한다.
 		do
-			local targetGoods = {}
-			for questId in state.quests.active do
-				local q = D.Quests.ById[questId]
-				if q and q.kind == "deliver" and q.goodId then targetGoods[q.goodId] = true end
-			end
 			local shown = {}
 			for _, g in view.goods do
 				if g.tag ~= "" or g.owned > 0 or targetGoods[g.id] then
@@ -645,6 +652,7 @@ return function(D, S)
 			-- [길잡이 정비 견적] 서버 Repair와 동일한 실제 수리 1점 비용을 전달한다.
 			view.shipyard.repairUnitCost = view.shipyard.repairCost * (if port.shipyard then 1 else 2)
 				* (1 + (if def0.trait then def0.trait.repair or 0 else 0))
+				* (if port.shipyard and S.CityInvestment then S.CityInvestment.repairMultiplier(state) else 1)
 			view.shipyard.repairTotal = math.floor(math.max(0, missing) * view.shipyard.repairUnitCost + 0.5)
 		end
 		local culture = D.CultureRegions.ofPort(D.Ports.Ports, state.portId)
@@ -701,6 +709,8 @@ return function(D, S)
 		end
 
 		-- 탐험 지점
+		view.fieldWildlifeTrack = if S.FieldWildlifeTracks then S.FieldWildlifeTracks.view(state, ctx) else nil
+	view.mineralDiscovery = if S.MineralDiscovery then S.MineralDiscovery.view(state, ctx) else nil
 		view.sites = {}
 		local court = S.Facility.courtCurrent(state, true)
 		for _, site in D.Sites.Sites do
@@ -752,6 +762,7 @@ return function(D, S)
 					fieldStory = fieldStory, -- 기존 퀘스트·카드·후속 의뢰에서 읽은 현장 정보, 저장 없음.
 					observableCards = observableCards, -- 저장 상태가 아닌 탐험 화면용 임시 후보
 					fieldCheckpoint = S.Discovery.checkpointOf(state, site), -- 동일 탐험의 마지막 서버 접수 단계
+					marketSurvey = S.Discovery.marketSurvey and S.Discovery.marketSurvey(state, site),
 					storyBossRoom = S.Discovery.bossRoomStory and S.Discovery.bossRoomStory(state,site),
 					storyInquiry = S.Discovery.inquiryStory and S.Discovery.inquiryStory(state,site),
 					storyWarRescue = S.Discovery.warRescueStory and S.Discovery.warRescueStory(state,site),
@@ -1629,6 +1640,8 @@ return function(D, S)
 
 		view.wars, view.war = S.Battle.warView(state)
 		view.tavern = S.Tavern.view(state)
+		view.tavernKitchen = if S.TavernKitchen and (port.id=="amsterdam" or D.Facilities.has("tavern",port.id,S.Harbor.level(state)))
+			then S.TavernKitchen.view(state, D.Quests.ById, D.Ports.Goods) else nil
 		view.tavernQ = S.Tavern.questView(state)
 		view.chron = S.Chronicle.view(state)
 		if D.FirstTechnologyResearch then
@@ -1672,7 +1685,9 @@ return function(D, S)
 				sellBonus = D.Harbor.SELL_BONUS[lv],
 				discount = D.Harbor.COST_DISCOUNT[lv],
 				options = D.Harbor.OPTIONS,
+				investmentSectors = if S.CityInvestment then S.CityInvestment.view(state) else {},
 				rumorCost = D.Harbor.RUMOR_COST,
+				fishery = if S.FisheryTracks then S.FisheryTracks.guide(state, ctx, port.id) else S.Harbor.fishery(state, port.id),
 				produces = {},
 				demands = {},
 			}
@@ -1695,6 +1710,17 @@ return function(D, S)
 			end
 		end
 
+		view.busanFarmStudy = D.Sites.BusanFarmStudy.view(D, S, state)
+		view.farmOperator = S.FarmOperations and S.FarmOperations.view(state) or nil
+		view.potatoStudy = D.PotatoCultivation and D.PotatoCultivation.view(D, S, state) or nil
+		view.farmPotatoOperator = if view.potatoStudy and view.potatoStudy.phase == "ready" and S.FarmOperations
+			then S.FarmOperations.view(state, true) else nil
+		view.maizeStudy = D.MaizeCultivation and D.MaizeCultivation.view(D, S, state) or nil
+		view.farmMaizeOperator = if view.maizeStudy and view.maizeStudy.phase == "ready" and S.FarmOperations
+			then S.FarmOperations.view(state, "maize") else nil
+		view.appleOrchardStudy = D.AppleOrchardStudy and D.AppleOrchardStudy.view(D, S, state) or nil
+		view.farmAppleOrchard = if view.appleOrchardStudy and view.appleOrchardStudy.phase == "ready" and S.FarmOperations
+			then S.FarmOperations.view(state, "apple") else nil
 		view.inductionWorkshop = S.InductionWorkshop and S.InductionWorkshop.viewOf(state, view.harbor.sim) or nil
 
 		do
@@ -1717,9 +1743,13 @@ return function(D, S)
 				level = S.Harbor.level(state),
 			}
 			view.guild = { offers = S.Facility.offers(state), contract = nil }
-			if state.contract then
-				local c = state.contract
-				view.guild.contract = {
+			local workshop, publicOffer = S.Facility.farmWorkshopView(state), S.Facility.farmDeliveryOffer(state)
+			local c = state.contract
+			if workshop or publicOffer or (c and c.workOrder) then
+				view.farmWorkshop = { work = workshop, offer = publicOffer }
+			end
+			if c then
+				local delivery = {
 					goodName = D.Ports.Goods[c.goodId].name,
 					amount = c.amount,
 					toPortName = D.Ports.Ports[c.toPortId].name,
@@ -1728,6 +1758,7 @@ return function(D, S)
 					daysLeft = c.deadline - state.day,
 					have = state.cargo[c.goodId] or 0,
 				}
+				if c.workOrder then view.farmWorkshop.contract = delivery else view.guild.contract = delivery end
 			end
 			local nextTitle = D.Facilities.TITLES[state.title + 1]
 			local grant = if table.find(view.facilities, "palace") then S.Facility.royalGrantOffer(state) else nil
@@ -2019,6 +2050,7 @@ return function(D, S)
 		end
 		view.seaBoss=state.seaBoss
 		if S.Boss and S.Boss.storyView then view.seaLegends=S.Boss.storyView(state) end
+		view.explorationEcosystem = ExplorationEcosystem.build(D, S, state, ctx, view)
 		-- 수동 항해에 반영되는 동료 효과: 항해 속도 보너스→고리 판정 확대, 의사 효과→충돌 후 멈춤 단축
 		local extra: any = {
 			crew = { speed = S.Perk.speedMult(state) - 1, heal = S.Perk.healReduction(state), rookie = D.Voyage.rookie(state.careers.adventure.level) },

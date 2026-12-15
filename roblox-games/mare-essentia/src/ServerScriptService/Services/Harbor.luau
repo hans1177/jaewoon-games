@@ -28,6 +28,30 @@ return function(D, S)
 		return H.level(invested(state, portId))
 	end
 
+	-- 현지에서 생선을 생산하는 항구만 수산업 경로가 열린다.
+	-- 일반 도시 성장/투자를 그대로 읽고 별도 소유권이나 출항 비용은 만들지 않는다.
+	local function fishery(state, portId)
+		portId = portId or state.portId
+		local port = D.Ports.Ports[portId]
+		if not port or port.coastal == false or not table.find(port.produces, "fish") then return nil end
+		local year = S.State.year(state)
+		if not D.PortEras.isOpen(portId, year) then return nil end
+		local region = D.Regions.of(port).id
+		local position = table.find(H.producesOf(port.produces, region, year), "fish")
+		if not position then return nil end
+		local level = levelAt(state, portId)
+		local effective = H.effLevel(level, S.Knowledge.techSum(state, portId))
+		local forced = S.Knowledge.disciplineOpens(state, portId, "fish")
+		local productionActive = H.role(port, region, year, effective, "fish", forced) == "produce"
+		local minimum = 2 -- 기존 일반 항구 발전표의 첫 승급 단계
+		local required = if productionActive then minimum else math.max(minimum, H.unlockLevel(position))
+		return {
+			portId = portId, open = level >= minimum and productionActive,
+			level = level, requiredLevel = required, invested = invested(state, portId),
+			nextAt = H.THRESHOLDS[required], productionActive = productionActive,
+		}
+	end
+
 	-- 현재 항구에서 적용되는 보너스
 	local function sellBonus(state)
 		return H.SELL_BONUS[levelAt(state)]
@@ -39,11 +63,19 @@ return function(D, S)
 
 	function handlers.Invest(state, p)
 		local amount = p.amount
+		local sectorPlan
 		if type(amount) ~= "number" or not table.find(H.OPTIONS, amount) then
 			return false, "잘못된 투자 금액이에요"
 		end
 		if amount > state.coins then
 			return false, "코인이 부족해요"
+		end
+		if p.sector ~= nil then
+			if not S.CityInvestment then return false, "이 분야 투자를 아직 할 수 없어요." end
+			local why
+			sectorPlan, why = S.CityInvestment.plan(state, p.sector, amount)
+			if not sectorPlan then return false, why end
+			if state.portId ~= sectorPlan.portId or state.coins < amount then return false, "항구와 투자 잔액을 다시 확인해 주세요." end
 		end
 		-- 지난 이자는 투자로 은행 단계가 바뀌기 전에 기존 금리로 정산한다.
 		S.Facility.accrue(state)
@@ -64,9 +96,14 @@ return function(D, S)
 			end
 		end
 		-- [건축·경제 연결] 투자금이 이 항구의 공사 기간을 줄인다
-		local sped = D.PortBuildings.Projects.boost(state, state.portId, amount)
-		if sped > 0 then
-			table.insert(msgs, string.format("투자 덕분에 공사가 %d일 앞당겨졌다", sped))
+		if sectorPlan then
+			local days = S.CityInvestment.start(state, sectorPlan)
+			table.insert(msgs, string.format("%s 공사 시작 · %d일 뒤 이 항구에서 완공 확인", sectorPlan.name, days))
+		else
+			local sped = D.PortBuildings.Projects.boost(state, state.portId, amount)
+			if sped > 0 then
+				table.insert(msgs, string.format("투자 덕분에 공사가 %d일 앞당겨졌다", sped))
+			end
 		end
 		S.Perk.gainSpec(state, "trade", math.floor(amount / 40), msgs)
 		return true, table.concat(msgs, "\n")
@@ -463,6 +500,7 @@ return function(D, S)
 	return {
 		handlers=handlers,bountyHuntReady=bountyHuntReady,beginBountyHunt=beginBountyHunt,recordBountyHunt=recordBountyHunt,
 		level = levelAt,
+		fishery = fishery,
 		sellBonus = sellBonus,
 		costMult = costMult,
 		invested = invested,
