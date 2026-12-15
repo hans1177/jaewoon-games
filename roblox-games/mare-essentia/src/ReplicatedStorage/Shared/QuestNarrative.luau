@@ -25,6 +25,8 @@ add(require(script.Parent.EastAsiaChapterNarrative))
 add(require(script.Parent.EarlyCampaignWarNarratives))
 add(require(script.Parent.EarlyRegionalQuestNarratives))
 add(require(script.Parent.RegionalScholarQuestNarratives))
+
+add(require(script.Parent.RouenOrchardJournal).narrative)
 add(require(script.Parent.ElminaGoldEpisode).narrative)
 
 local Narrative = {}

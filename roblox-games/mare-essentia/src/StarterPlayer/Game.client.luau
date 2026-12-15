@@ -4492,6 +4492,17 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 		journalActivity=function(id)
 			return H.journalActivityFor(id)
 		end,
+		onRouenOrchard=function(id,action)
+			if busy or inField or H.sceneBusy or not view or not view.player or view.player.portId~="rouen" then return end
+			local story=view.rouenOrchardJournal
+			local catalog=require(Shared:WaitForChild("RouenOrchardJournal"))
+			local current=story and catalog.stages[story.done+1]
+			if not current or current.id~=id or current.action~=action or story.action~=action then return end
+			close()
+			if action=="field" then H.goAdvice("explore",{siteId=catalog.siteId,portId=catalog.portId})
+			elseif action=="scholar" then H.goAdvice("scholar",{page="report",portId=catalog.portId,potatoStudy=true})
+			elseif action=="farm" then H.goAdvice("harbor",{page="build",portId=catalog.portId,potatoStudy=true}) end
+		end,
 		onElminaEpisode=function(id, kind, value)
 			local episode=view and view.elminaGoldEpisode
 			local action=episode and episode.nextAction
