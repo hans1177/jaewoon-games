@@ -224,8 +224,10 @@ if ARGS.building_spec_json:
     compound=BUILDING_SPEC.get('fortCompound')
     if compound is not None:
         if (not isinstance(compound,dict) or not {'yardDepth','towerWidth'}<=set(compound)
-                or set(compound)-{'yardDepth','towerWidth','wallWalk'}
+                or set(compound)-{'yardDepth','towerWidth','wallWalk','wallCircuit'}
                 or type(compound.get('wallWalk',False)) is not bool
+                or type(compound.get('wallCircuit',False)) is not bool
+                or (compound.get('wallCircuit',False) and not compound.get('wallWalk',False))
                 or any(not isinstance(compound[k],(int,float)) or isinstance(compound[k],bool)
                        or not math.isfinite(compound[k]) for k in ('yardDepth','towerWidth'))
                 or purpose!='FORT_GATEHOUSE' or not 6.<=compound['yardDepth']<=12.
@@ -2851,6 +2853,8 @@ def building_asset():
         ct=.55
         tt=.38
         walk=compound.get('wallWalk',False)
+        circuit=compound.get('wallCircuit',False)
+        if circuit:tower_h=curtain_h+2.35
         walk_evidence=None
         # 안뜰 바닥은 외부 지형과 독립된 기존 기초 높이로 유지.
         prism('Architecture_FortCourtyardFoundation',
@@ -2863,11 +2867,14 @@ def building_asset():
             prism('Architecture_FortCurtain_'+side,
                   [(x0,0.),(x1,0.),(x1,curtain_h),(x0,curtain_h)],y0,y1,stone)
             merlon_base=curtain_h
-            if walk and side=='Left':
-                # 기존 성벽 위 외측 흉벽과 내부 통로를 분리한다.
+            protected_walk=(walk and side=='Left') or circuit
+            if protected_walk:
+                # 보행판과 외측 흉벽을 분리하고 외곽 치형을 흉벽 위로 올린다.
                 merlon_base+=.95
-                prism('Architecture_FortWalkOuterParapet',
-                      [(x0,curtain_h),(x0+.22,curtain_h),(x0+.22,merlon_base),(x0,merlon_base)],y0,y1,stone)
+                pa,pb=(x1-.22,x1) if side=='Right' else (x0,x0+.22) if side=='Left' else (x0,x1)
+                ya,yb=(y1-.22,y1) if side=='Rear' else (y0,y1)
+                prism('Architecture_FortWalkOuterParapet'+('' if side=='Left' else '_'+side),
+                      [(pa,curtain_h),(pb,curtain_h),(pb,merlon_base),(pa,merlon_base)],ya,yb,stone)
             along_y=side!='Rear'
             lo,hi=(y0,y1) if along_y else (x0,x1)
             n=max(2,math.floor((hi-lo)/.95))
@@ -2879,24 +2886,44 @@ def building_asset():
                     ax,bx,ay,by=x0,x1,a,b
                 else:
                     ax,bx,ay,by=a,b,y0,y1
-                if walk and side=='Left':
-                    ax,bx=x0,x0+.22
+                if protected_walk:
+                    if side=='Left':ax,bx=x0,x0+.22
+                    elif side=='Right':ax,bx=x1-.22,x1
+                    else:ay,by=y1-.22,y1
                 prism('Architecture_FortCurtainMerlon_%s_%d'%(side,k),
                       [(ax,merlon_base),(bx,merlon_base),(bx,merlon_base+.36),(ax,merlon_base+.36)],ay,by,stone)
                 merlons+=1
         for side,x0,x1 in (('Left',-hw,-hw+tw),('Right',hw-tw,hw)):
             cx=(x0+x1)/2
             door=.45
-            # 정면 탑 벽에는 바닥부터 열린 실제 출입구가 있다.
+            # 지상 출입구 보존, 순환 모드에서만 상층 개구부 생성.
+            lower_top=curtain_h if circuit else tower_h
             prism('Architecture_FortTowerFront_'+side,
                   [(x0,0.),(cx-door,0.),(cx-door,2.10),(cx+door,2.10),
-                   (cx+door,0.),(x1,0.),(x1,tower_h),(x0,tower_h)],tower_start,tower_start+tt,stone)
+                   (cx+door,0.),(x1,0.),(x1,lower_top),(x0,lower_top)],tower_start,tower_start+tt,stone)
+            if circuit:
+                da,db=(x0+ct,x0+ct+1.10) if side=='Left' else (x1-ct-1.10,x1-ct)
+                for tag,a,b,z0,z1 in (('Outer',x0,da,curtain_h,tower_h),
+                        ('Inner',db,x1,curtain_h,tower_h),
+                        ('Lintel',da,db,curtain_h+2.15,tower_h)):
+                    prism('Architecture_FortTowerUpperFront_'+side+'_'+tag,
+                          [(a,z0),(b,z0),(b,z1),(a,z1)],tower_start,tower_start+tt,stone)
+                prism('Architecture_FortTowerWalkFloor_'+side,
+                      [(x0,curtain_h-.18),(x1,curtain_h-.18),(x1,curtain_h),(x0,curtain_h)],tower_start,rear,stone)
             for edge,ax,bx,ay,by in (
                     ('Left',x0,x0+tt,tower_start+tt,rear-tt),
                     ('Right',x1-tt,x1,tower_start+tt,rear-tt),
                     ('Back',x0,x1,rear-tt,rear)):
-                prism('Architecture_FortTowerWall_'+side+'_'+edge,
-                      [(ax,0.),(bx,0.),(bx,tower_h),(ax,tower_h)],ay,by,stone)
+                if circuit and ((side=='Left' and edge=='Right') or (side=='Right' and edge=='Left')):
+                    da,db=rear-ct-1.10,rear-ct
+                    for tag,ya,yb,z0,z1 in (('Front',ay,da,0.,tower_h),
+                            ('Rear',db,by,0.,tower_h),('Base',da,db,0.,curtain_h),
+                            ('Lintel',da,db,curtain_h+2.15,tower_h)):
+                        prism('Architecture_FortTowerWall_'+side+'_'+edge+'_'+tag,
+                              [(ax,z0),(bx,z0),(bx,z1),(ax,z1)],ya,yb,stone)
+                else:
+                    prism('Architecture_FortTowerWall_'+side+'_'+edge,
+                          [(ax,0.),(bx,0.),(bx,tower_h),(ax,tower_h)],ay,by,stone)
             prism('Architecture_FortTowerRoof_'+side,
                   [(x0,tower_h),(x1,tower_h),(x1,tower_h+.18),(x0,tower_h+.18)],tower_start,rear,stone)
             for edge,ax,bx,ay,by in (
@@ -2915,46 +2942,63 @@ def building_asset():
                           [(xa,tower_h+.58),(xb,tower_h+.58),(xb,tower_h+.94),(xa,tower_h+.94)],ya,yb,stone)
                     merlons+=1
         if walk:
-            # 성벽 안쪽의 보행판, 독립 계단과 후면 착지 공간. 탑 지붕은 연결하지 않는다.
-            x0=-hw+ct
-            x1=x0+1.10
-            x2=x1+1.10
-            n=math.ceil(curtain_h/.18)
-            riser=curtain_h/n
-            y0=hd+1.10
-            y1=tower_start-1.10
-            tread=(y1-y0)/n
-            prism('Architecture_FortWalkDeck',
-                  [(x0,curtain_h-.18),(x1,curtain_h-.18),(x1,curtain_h),(x0,curtain_h)],hd,tower_start,stone)
-            for i in range(math.ceil((tower_start-hd)/1.5)):
-                y=hd+(i+.5)*(tower_start-hd)/math.ceil((tower_start-hd)/1.5)
-                prism('Architecture_FortWalkCorbel_%d'%i,
-                      [(x0,curtain_h-.70),(x1-.06,curtain_h-.18),(x0,curtain_h-.18)],y-.12,y+.12,stone)
-            prism('Architecture_FortWalkLanding',
-                  [(x1,curtain_h-.18),(x2,curtain_h-.18),(x2,curtain_h),(x1,curtain_h)],y1,tower_start,stone)
-            profile=[(-y0,0.),(-y1,0.),(-y1,curtain_h)]
-            for k in range(n,0,-1):
-                ya=y0+(k-1)*tread
-                profile.append((-ya,k*riser))
-                if k>1:profile.append((-ya,(k-1)*riser))
-            prism('Architecture_FortWalkStairs',profile,x1,x2,stone,True)
-            # 통로 난간은 계단 착지 쪽을 비우고, 계단 양측에는 경사 난간을 둔다.
-            for k,(x,ya,yb) in enumerate(((x1,hd,y1),(x2,y1,tower_start))):
-                prism('Architecture_FortWalkGuard_%d'%k,
-                      [(x-.04,curtain_h),(x+.04,curtain_h),(x+.04,curtain_h+.95),(x-.04,curtain_h+.95)],ya,yb,stone)
-            # 상단 출구의 후면 개방부도 막되, 착지판과 성벽 사이의 횡단은 남긴다.
-            prism('Architecture_FortWalkLandingRearGuard',
-                  [(x1,curtain_h),(x2,curtain_h),(x2,curtain_h+.95),(x1,curtain_h+.95)],tower_start-.08,tower_start,stone)
-            for side,x in enumerate((x1,x2)):
-                for k in range(n):
-                    if k%3 and k!=n-1:continue
-                    y=y0+(k+.5)*tread
-                    z=(k+1)*riser
-                    prism('Architecture_FortWalkStairPost_%d_%d'%(side,k),
-                          [(x-.025,z),(x+.025,z),(x+.025,z+1.04),(x-.025,z+1.04)],y-.025,y+.025,timber)
-                prism('Architecture_FortWalkStairRail_%d'%side,
-                      [(-y0,riser+.94),(-y1,curtain_h+.94),(-y1,curtain_h+1.02),(-y0,riser+1.02)],x-.035,x+.035,timber,True)
-            walk_evidence={'accessibleCurtainCount':1,'walkDeckWidthMeters':1.10,
+            # 순환 모드에서 좌우 동일 계단을 생성한다. 기존 단일 성벽 기본값은 보존한다.
+            for wing in (('Left','Right') if circuit else ('Left',)):
+                x0=-hw+ct if wing=='Left' else hw-ct
+                direction=1 if wing=='Left' else -1
+                x1=x0+direction*1.10
+                x2=x1+direction*1.10
+                suffix='' if wing=='Left' else '_Right'
+                n=math.ceil(curtain_h/.18)
+                riser=curtain_h/n
+                y0=hd+1.10
+                y1=tower_start-1.10
+                tread=(y1-y0)/n
+                prism('Architecture_FortWalkDeck'+suffix,
+                      [(x0,curtain_h-.18),(x1,curtain_h-.18),(x1,curtain_h),(x0,curtain_h)],hd,tower_start,stone)
+                for i in range(math.ceil((tower_start-hd)/1.5)):
+                    y=hd+(i+.5)*(tower_start-hd)/math.ceil((tower_start-hd)/1.5)
+                    prism('Architecture_FortWalkCorbel_%d'%i+suffix,
+                          [(x0,curtain_h-.70),(x1-direction*.06,curtain_h-.18),(x0,curtain_h-.18)],y-.12,y+.12,stone)
+                prism('Architecture_FortWalkLanding'+suffix,
+                      [(x1,curtain_h-.18),(x2,curtain_h-.18),(x2,curtain_h),(x1,curtain_h)],y1,tower_start,stone)
+                profile=[(-y0,0.),(-y1,0.),(-y1,curtain_h)]
+                for k in range(n,0,-1):
+                    ya=y0+(k-1)*tread
+                    profile.append((-ya,k*riser))
+                    if k>1:profile.append((-ya,(k-1)*riser))
+                prism('Architecture_FortWalkStairs'+suffix,profile,min(x1,x2),max(x1,x2),stone,True)
+                # 통로 난간은 계단 착지 쪽을 비우고, 계단 양측에는 경사 난간을 둔다.
+                for k,(x,ya,yb) in enumerate(((x1,hd,y1),(x2,y1,tower_start))):
+                    prism('Architecture_FortWalkGuard_%d'%k+suffix,
+                          [(x-.04,curtain_h),(x+.04,curtain_h),(x+.04,curtain_h+.95),(x-.04,curtain_h+.95)],ya,yb,stone)
+                # 상단 출구의 후면 개방부도 막되, 착지판과 성벽 사이의 횡단은 남긴다.
+                prism('Architecture_FortWalkLandingRearGuard'+suffix,
+                      [(x1,curtain_h),(x2,curtain_h),(x2,curtain_h+.95),(x1,curtain_h+.95)],tower_start-.08,tower_start,stone)
+                for side,x in enumerate((x1,x2)):
+                    for k in range(n):
+                        if k%3 and k!=n-1:continue
+                        y=y0+(k+.5)*tread
+                        z=(k+1)*riser
+                        prism('Architecture_FortWalkStairPost_%d_%d'%(side,k)+suffix,
+                              [(x-.025,z),(x+.025,z),(x+.025,z+1.04),(x-.025,z+1.04)],y-.025,y+.025,timber)
+                    prism('Architecture_FortWalkStairRail_%d'%side+suffix,
+                          [(-y0,riser+.94),(-y1,curtain_h+.94),(-y1,curtain_h+1.02),(-y0,riser+1.02)],x-.035,x+.035,timber,True)
+            if circuit:
+                a,b=-hw+tw,hw-tw
+                ya,yb=rear-ct-1.10,rear-ct
+                prism('Architecture_FortRearWalkDeck',
+                      [(a,curtain_h-.18),(b,curtain_h-.18),(b,curtain_h),(a,curtain_h)],ya,yb,stone)
+                prism('Architecture_FortRearWalkGuard',
+                      [(a,curtain_h),(b,curtain_h),(b,curtain_h+.95),(a,curtain_h+.95)],ya-.08,ya,stone)
+                count=max(1,math.ceil((b-a)/1.5))
+                for i in range(count):
+                    x=a+(i+.5)*(b-a)/count
+                    prism('Architecture_FortRearWalkCorbel_%d'%i,
+                          [(-yb,curtain_h-.70),(-ya-.06,curtain_h-.18),(-yb,curtain_h-.18)],x-.12,x+.12,stone,True)
+            walk_evidence={'accessibleCurtainCount':3 if circuit else 1,'connectedTowerCount':2 if circuit else 0,
+                'courtyardStairCount':2 if circuit else 1,'towerUpperDoorHeightMeters':2.15 if circuit else None,
+                'walkDeckWidthMeters':1.10,
                 'stairWidthMeters':1.10,'stairRisers':n,'stairRiserMeters':riser,
                 'stairTreadMeters':tread,'landingLengthMeters':1.10,
                 'runtimeTraversalVerified':False,'collisionVerified':False,'loadCapacityVerified':False}
