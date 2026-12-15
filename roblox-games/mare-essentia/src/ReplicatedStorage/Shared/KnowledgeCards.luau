@@ -1314,10 +1314,12 @@ local Articles: { [string]: { topic: string, details: string, context: string, h
 for id, article in RegionalResearch.Articles do Articles[id]=article end
 Articles.zoo_domestic_sheep = { topic = "Domestic sheep", details = "집양의 털과 뿔 모양은 품종·성별에 따라 다르다. 털색이나 뿔 한 가지로 목장의 품종을 판단하지 않는다.",
 	context = "런던 후보 목장에서 살필 것은 무리가 풀을 뜯는 모습과 양모가 어떻게 동물의 털에서 나오는지다. 이미 짜 놓은 모직물은 그 동물을 본 증거가 아니다.",
-	history = "여러 지역에서 양을 길렀고, 지역마다 사육 목적과 품종이 달랐다." }
+	history = "여러 지역에서 양을 길렀고, 지역마다 사육 목적과 품종이 달랐다.", latin = "Ovis aries",
+	sources = { "FAO · Livestock Systems: Sheep", "FAO · Domestic Animal Diversity Information System" } }
 Articles.zoo_domestic_cattle = { topic = "Taurine cattle", details = "여기서는 유럽계 집소를 다룬다. 소의 색·뿔·체형만으로 특정 품종이나 사육 이력을 단정하지 않는다.",
 	context = "암스테르담 후보 목장에서는 집소의 방목과 우유의 출처를 구분해 관찰한다. 시장의 우유와 치즈만으로는 어떤 소를 본 것인지 알 수 없다.",
-	history = "집소는 식품 생산뿐 아니라 힘을 쓰는 일에도 쓰였다. 특정 현대 낙농 품종을 과거의 목장에 소급하지 않는다." }
+	history = "집소는 식품 생산뿐 아니라 힘을 쓰는 일에도 쓰였다. 특정 현대 낙농 품종을 과거의 목장에 소급하지 않는다.", latin = "Bos taurus",
+	sources = { "FAO · Pastoralism in the New Millennium: taurine cattle", "FAO · Livestock Systems: Cattle" } }
 for id, article in WorkshopStudy.Articles do Articles[id]=article end
 
 return {
