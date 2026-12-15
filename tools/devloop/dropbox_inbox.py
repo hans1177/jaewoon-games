@@ -343,7 +343,7 @@ def blob_sha(data):
 
 
 # ---------- 모델 출처 증빙 ----------
-def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
+def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_processing=False):
     """원본 증빙을 보존하고 기존 검수 기록과 실제 해시를 대조한다."""
     try:
         if not raw or len(raw) > MAX_PROOF:
@@ -365,6 +365,39 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
         blocked_ids = {str(v) for row in safety["blockedAssets"] for v in row.get("assetIds", [])}
         if digest in blocked:
             raise ValueError("MODEL_PROOF_BLOCKED")
+        # [동물 비공개 강화] 기존 Windows 가공만 보관 원본을 읽을 수 있다.
+        # 정식 인입/공개 전송/등록 호출에서는 이 분기가 절대 실행되지 않는다.
+        if (private_processing and transfer_only and kind == "Animals"
+                and proof.get("source") == "owner-directed-original-production"
+                and proof.get("registrationStatus") == "HOLD_VISUAL_FIT_QA"
+                and proof.get("registrationApproved") is False):
+            with open(os.path.join(REPO, "company-learning", "platform-release-roadmap.json"), encoding="utf-8") as handle:
+                rule = json.load(handle)["ownerCanonicalRules"]["rule5"]["ownerMareOriginalProductionException"]
+            if (rule.get("enabled") is not True or rule.get("scope", {}).get("gameId") != "mare-essentia"
+                    or rule.get("scope", {}).get("platform") != "ROBLOX"
+                    or rule.get("scope", {}).get("assetFamilies") != "ALL_GAME_PRODUCTION_ASSET_FAMILIES"
+                    or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{1,60}\.glb", fn)
+                    or proof.get("targetAssetKey") != kind + "/" + fn[:-4]
+                    or proof.get("license") != "PROJECT_ORIGINAL_ART"
+                    or proof.get("ownerDirective") != "2026-12-14"
+                    or proof.get("projectOriginal") is not True or proof.get("derived") is not False
+                    or proof.get("archiveApproved") is not True or proof.get("externalInputs") != []
+                    or proof.get("intakeMode") not in (None, "PRIVATE_ARCHIVE_ONLY")
+                    or proof.get("commercialUseAllowed") is False or proof.get("redistributionAllowed") is False
+                    or not proof.get("tool") or not proof.get("date")
+                    or proof.get("sourceSha256") != digest or proof.get("sourceGitBlobSha1") != blob_sha(data)
+                    or proof.get("bytes") != len(data) or not 28 <= len(data) <= 5_000_000
+                    or any("roblox-games/mare-essentia/assets/" + folder + "/" + fn in blocked_paths
+                           for folder in ("animals", "inbox/Animals", "inbox-hold/Animals"))
+                    or model_container_problem(fn, data)):
+                raise ValueError("MODEL_PRIVATE_ANIMAL_SOURCE_INVALID")
+            model = json.loads(data[20:20 + int.from_bytes(data[12:16], "little")])
+            if (len(model.get("buffers", [])) != 1
+                    or any("uri" in item for field in ("buffers", "images") for item in model.get(field, []))
+                    or not model.get("meshes") or not model.get("skins") or not model.get("animations")):
+                raise ValueError("MODEL_PRIVATE_ANIMAL_GEOMETRY_INVALID")
+            # 미완성 모션/재질은 가공 대상이다. 출처·권리·시각 승인값은 변경하지 않는다.
+            return proof, None
         # 비공개 보관은 등록/공개 전송 의사가 아니다. 동일 원본 증빙을 확인한 후에도 보관 상태만 유지한다.
         if proof.get("intakeMode") == "PRIVATE_ARCHIVE_ONLY":
             return proof, "MODEL_PRIVATE_ARCHIVE_ONLY"

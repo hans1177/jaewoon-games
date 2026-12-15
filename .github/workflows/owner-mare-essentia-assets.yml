@@ -340,8 +340,8 @@ jobs:
                 paths.append(parent)
               if len(paths)>33: raise ValueError('MARE_ASSET_PARENT_LIMIT')
               subprocess.run(['git','sparse-checkout','add','--no-cone',*paths],check=True,timeout=120,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-              proof,reason=check_model_proof(kind,fn,raw,receipt,transfer_only=True)
-              if reason or not proof: raise ValueError('MARE_ASSET_SOURCE_RIGHTS_HELD')
+              proof,reason=check_model_proof(kind,fn,raw,receipt,transfer_only=True,private_processing=True)
+              if reason or not proof: raise ValueError(reason or 'MARE_ASSET_SOURCE_RIGHTS_HELD')
               if op in ('ROOF','BUILDING_VARIANTS') and (proof.get('license')!='CC0-1.0' or doc.get('skins') or doc.get('animations')): raise ValueError('MARE_ASSET_ROOF_STATIC_CC0_REQUIRED')
               actual=op
               if op=='AUTO':
@@ -397,10 +397,11 @@ jobs:
                 (directory/'source.glb').write_bytes(raw)
                 (directory/'source.glb.license.json').write_bytes(receipt)
                 rows.append({'index':index,'key':item['key'],'operation':actual,'autoIdentity':item.get('_identity'),'sourceSha256':sha,'sourceReceiptSha256':receipt_sha,'sourceBytes':len(raw),'sourceLicense':proof['license'],'skinSafe':bool(doc.get('skins')),'eaveRatio':item.get('eaveRatio'),'riseScale':item.get('riseScale')})
-            except Exception:
+            except Exception as exc:
+              reason=str(exc) if isinstance(exc,ValueError) and re.fullmatch(r'(?:MODEL_|MARE_ASSET_)[A-Z0-9_]+',str(exc)) else 'MARE_ASSET_SOURCE_HELD'
               if op=='BUILDING_VARIANTS':
-                rows.extend({'index':index+variant,'key':item['key'],'variantIndex':variant,'state':'SOURCE_HELD','registrationApproved':False} for variant in range(12))
-              else: rows.append({'index':index,'state':'SOURCE_HELD','registrationApproved':False})
+                rows.extend({'index':index+variant,'key':item['key'],'variantIndex':variant,'state':'SOURCE_HELD','reason':reason,'registrationApproved':False} for variant in range(12))
+              else: rows.append({'index':index,'key':item['key'],'state':'SOURCE_HELD','reason':reason,'registrationApproved':False})
           (root/'asset-prepare-input.json').write_text(json.dumps(rows),encoding='utf-8')
           print('MARE_ASSET_PREPARE_INPUT_COUNT='+str(sum('sourceSha256' in row for row in rows)),flush=True)
           '@ | python -I -B -
