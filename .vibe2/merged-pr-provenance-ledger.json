@@ -581878,11 +581878,172 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_07d2cffc2305691dfc4ea1e7",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19492",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "aceb7b4a94b245d671c185b90ea1ea221e113fbe",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19492,
+        "baseBranch": "main",
+        "headBranch": "mare/shared-wildlife-source",
+        "baseSha": "aceb7b4a94b245d671c185b90ea1ea221e113fbe",
+        "headSha": "f422647a78d82a28b892eaa549514b8652e8d708",
+        "mergeCommitSha": "b78d6b342c66a18de27d3303f503ee35bb66d495",
+        "mergedAt": "2026-12-15T00:51:43Z",
+        "authorLogin": "hans1177",
+        "titleHash": "a1d1efe7ab612f09d22ae52c26a806fa60f67da8280a0a26907d83426cd18b98",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/shared-wildlife-source",
+        "candidateSha": "f422647a78d82a28b892eaa549514b8652e8d708"
+      },
+      "changeStats": {
+        "changedFileCount": 29,
+        "codingRelevantFileCount": 18,
+        "addedLineCount": 2278,
+        "deletedLineCount": 283,
+        "changedFiles": [
+          ".github/workflows/devloop-studio.yml",
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "AGENTS.md",
+          "docs/VIBE2_COMPLEX_GAME_CODEGEN_HANDOFF_2026-10-29.md",
+          "qa/company-recovery-learning.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets-wanted.seed.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/docs/discoveries/ANIMAL_RIG_MOTION.md",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit-manifest.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/skinned/outfit_korea_boot_left-fit-v1.glb",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/skinned/outfit_korea_boot_right-fit-v1.glb",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/skinned/outfit_korea_vest_female-fit-v1.glb",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/skinned/outfit_korea_vest_male-fit-v1.glb",
+          "roblox-games/mare-essentia/docs/residents/OUTFIT_SPEC.md",
+          "roblox-games/mare-essentia/docs/residents/README.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/OfficialAdvancedRig.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/ActionArena.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "tools/devloop/assets_wanted.py",
+          "tools/devloop/dropbox_cleanup_review.py",
+          "tools/devloop/glb_tool.py",
+          "tools/vibe-python.mjs",
+          "tools/vibe2-learning-motor.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-studio.yml",
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "qa/company-recovery-learning.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets-wanted.seed.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit-manifest.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/OfficialAdvancedRig.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/ActionArena.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "tools/devloop/assets_wanted.py",
+          "tools/devloop/dropbox_cleanup_review.py",
+          "tools/devloop/glb_tool.py",
+          "tools/vibe-python.mjs",
+          "tools/vibe2-learning-motor.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19492",
+        "merge-commit:b78d6b342c66a18de27d3303f503ee35bb66d495",
+        "base-main:aceb7b4a94b245d671c185b90ea1ea221e113fbe"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4270
+    "total": 4271
   }
 }
