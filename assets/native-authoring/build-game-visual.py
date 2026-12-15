@@ -2339,7 +2339,7 @@ def reconstruct_verified_source():
         # 기존 마레 제작기의 지역 양식 이름과 원본 지붕 재구축 경로를 재사용한다.
         # 시대/용도는 지원 가능한 대표형의 범위를 제한하며, 원본 용도 자체를 자동 변경하지 않는다.
         culture=architecture['culture']
-        if (not isinstance(culture,dict) or not {'style','year','purpose'}<=set(culture) or set(culture)-{'style','year','purpose','surfaces','facade'}
+        if (not isinstance(culture,dict) or not {'style','year','purpose'}<=set(culture) or set(culture)-{'style','year','purpose','surfaces','facade','extensions'}
                 or type(culture['year']) is not int or not 1500<=culture['year']<=1800
                 or 'targetRoof' in architecture or 'rebuildRoof' in architecture):
             raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_SPEC_INVALID')
@@ -2356,6 +2356,12 @@ def reconstruct_verified_source():
             'CARIBBEAN_COLONIAL':('HIP',.23,1500,1800)}
         if any(type(culture.get(key,False)) is not bool for key in ('surfaces','facade')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_SURFACES_INVALID')
+        extensions=culture.get('extensions',[])
+        if (not isinstance(extensions,list) or len(extensions)>3
+                or any(not isinstance(item,str) or item not in ('LATTICE','CHIMNEY','BALCONY_RAIL') for item in extensions)
+                or len(set(extensions))!=len(extensions)
+                or (extensions and not culture.get('facade',False))):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_EXTENSIONS_INVALID')
         style=culture['style']
         purpose=culture['purpose']
         if (not isinstance(style,str) or style not in styles
@@ -2375,7 +2381,7 @@ def reconstruct_verified_source():
             pitch*=1.08
         architecture=dict(architecture,targetRoof=target,rebuildRoof=True)
         culture_plan={'style':style,'year':culture['year'],'purpose':purpose,
-                      'roofTarget':target,'riseToShortSpan':pitch,'replaceSurfaces':culture.get('surfaces',False),'facadeDetails':culture.get('facade',False),
+                      'roofTarget':target,'riseToShortSpan':pitch,'replaceSurfaces':culture.get('surfaces',False),'facadeDetails':culture.get('facade',False),'extensions':extensions,
                       'originalUseMustMatchRequestedUse':True,
                       'historicalVisualReviewRequired':True}
     if architecture is not None:
@@ -3293,6 +3299,22 @@ def reconstruct_verified_source():
         accepted=0
         skipped=0
         start_count=len(parts)
+        lattice_count=0
+        balcony_rail_count=0
+        chimney_count=0
+        extension_skips=[]
+        extensions=culture_plan['extensions']
+        lattice_styles={'JOSEON_HANOK','MING_BRICK','EDO_MACHIYA','OTTOMAN_TIMBER','MALABAR_LATERITE','SWAHILI_CORAL'}
+        balcony_styles={'IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER','SWAHILI_CORAL','CARIBBEAN_COLONIAL'}
+        timber_trim=None
+        if 'LATTICE' in extensions and style in lattice_styles:
+            timber_trim=material('Architecture_LatticeTimber',(.26,.13,.055),.84,0.)
+            architecture_surface_maps([(timber_trim,'TIMBER',1.20,.84)],256)
+        rail_mat=mat
+        if 'BALCONY_RAIL' in extensions and style in balcony_styles and style not in ('OTTOMAN_TIMBER','SWAHILI_CORAL'):
+            rail_mat=material('Architecture_FacadeIron',(.09,.085,.075),.68,0.)
+        ground=lo.z+foundation_top
+        existing_extension=any('EXTENSION' in roles for roles in structural_roles.values())
         for i,(side,axis,plane,sign,a,b,z0,z1,role) in enumerate(openings):
             arch_r=min((b-a)*.5,.45) if form=='ARCH' else 0.
             upper=z1+trim+arch_r+(trim*.5 if form=='ARCH' else trim if form=='BEAM' else 0.)
@@ -3323,23 +3345,93 @@ def reconstruct_verified_source():
                 if z1+2*trim<=top:
                     profiles.append(('UpperBeam',[(a-trim*1.5,z1+trim),(b+trim*1.5,z1+trim),
                         (b+trim*1.5,z1+2*trim),(a-trim*1.5,z1+2*trim)]))
+            if timber_trim is not None and role=='WINDOW' and .65<=b-a<=2.4 and .65<=z1-z0<=2.5:
+                # 격자는 창 외부의 별도 얇은 부재로 제작한다. 기존 창 유리 및 문은 보존.
+                # 교차점은 수평 부재를 분절해 같은 공간에 중복 메시를 만들지 않는다.
+                bars=max(2,min(6,math.ceil((b-a)/.24)-1))
+                rows=max(1,min(5,math.ceil((z1-z0)/.30)-1))
+                half=.016
+                xs=[a+(b-a)*k/(bars+1) for k in range(1,bars+1)]
+                gaps=[a]+[v for x in xs for v in (x-half,x+half)]+[b]
+                lattice_profiles=[('LatticeV'+str(k),[(x-half,z0),(x+half,z0),(x+half,z1),(x-half,z1)])
+                                  for k,x in enumerate(xs)]
+                for k in range(1,rows+1):
+                    z=z0+(z1-z0)*k/(rows+1)
+                    for j in range(0,len(gaps)-1,2):
+                        l,r=gaps[j],gaps[j+1]
+                        lattice_profiles.append(('LatticeH%d_%d'%(k,j),[(l,z-half),(r,z-half),(r,z+half),(l,z+half)]))
+                profiles.extend(lattice_profiles)
+                lattice_count+=1
+            if ('BALCONY_RAIL' in extensions and style in balcony_styles and role=='DOOR'
+                    and not existing_extension and foundation_bounds and z0-ground>=2.30 and b-a>=.80):
+                # 돌출 바닥이 없는 프렌치식 외부 난간. 내부 바닥 지지 증거가 있는 문만 허용.
+                floor_support=False
+                for support,sroles in structural_roles.items():
+                    if not sroles or set(sroles)!={'FLOOR'}:
+                        continue
+                    pts=[support.matrix_world @ v.co for v in support.data.vertices]
+                    if abs(max(p.z for p in pts)-z0)<=.08 and min(p[1-axis] for p in pts)<=a and max(p[1-axis] for p in pts)>=b:
+                        inner=plane-sign*.20
+                        if min(p[axis] for p in pts)<=inner<=max(p[axis] for p in pts):
+                            floor_support=True
+                if floor_support and z1-z0>=1.10:
+                    for k in range(1,max(3,math.ceil((b-a)/.12))):
+                        x=a+(b-a)*k/max(3,math.ceil((b-a)/.12))
+                        profiles.append(('RailV'+str(k),[(x-.012,z0),(x+.012,z0),(x+.012,z0+.95),(x-.012,z0+.95)]))
+                    profiles.append(('RailTop',[(a-trim,z0+.95),(b+trim,z0+.95),(b+trim,z0+1.0),(a-trim,z0+1.0)]))
+                    balcony_rail_count+=1
             for label,profile in profiles:
                 # 면별 좌표를 실제 외벽 면으로 매핑한다. 공통 출력의 축 교환을 상쇄한다.
                 n=len(profile)
                 verts=[]
-                for outward in (-.008,depth):
+                is_lattice=label.startswith('Lattice')
+                is_rail=label.startswith('Rail')
+                offsets=(depth-.015,depth+.025) if is_lattice else (depth-.015,depth+.035) if is_rail else (-.008,depth)
+                for outward in offsets:
                     for u,z in profile:
                         normal=plane+sign*outward
                         x,y=(u,normal) if axis==1 else (normal,u)
                         verts.append((y,x,z) if swap else (x,y,z))
                 faces=[tuple(range(n)),tuple(reversed(range(n,2*n)))]
                 faces.extend((k,k+n,(k+1)%n+n,(k+1)%n) for k in range(n))
-                parts.append(('Facade_%s_%d_%s'%(side,i,label),verts,faces,mat))
+                parts.append(('Facade_%s_%d_%s'%(side,i,label),verts,faces,timber_trim if is_lattice else rail_mat if is_rail else mat))
             accepted+=1
+        if 'CHIMNEY' in extensions:
+            # 지붕 중앙 용마루의 시각용 속 빈 굴뚝. 내부 연도는 임의로 뚫지 않는다.
+            # 원본 지붕에 이미 확장 부품이 있거나 비대상 문화권이면 추가하지 않는다.
+            if style in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','CARIBBEAN_COLONIAL') and not existing_extension and target in ('GABLE','HIP'):
+                hx=(bx-ax)*.5;hy=(by-ay)*.5
+                half=min(.26,hx*.09,hy*.09)
+                rim_half=half+.055
+                inner_half=half*.60
+                zbase=top+rise-.16
+                zcap=top+rise+max(.55,min(.95,rise*.48))
+                # 지붕 위쪽 두께보다 충분히 높은 열린 상단과 지붕 위로 솟은 연통.
+                # 시작점은 지붕 경사 위 최대/최소 높이에 따라 아래쪽에 겹쳐 붙인다.
+                zbase-=rise*min(1.,half/max(1e-6,min(hx,hy)))
+                rings=[]
+                for z,extent in ((zbase,half),(zcap-.10,half),(zcap-.10,rim_half),(zcap,rim_half),(zcap,inner_half),(zbase,inner_half)):
+                    rings.extend(((cx-extent,cy-extent,z),(cx+extent,cy-extent,z),
+                                  (cx+extent,cy+extent,z),(cx-extent,cy+extent,z)))
+                faces=[]
+                for row in range(6):
+                    nxt=(row+1)%6
+                    for j in range(4):
+                        k=(j+1)%4
+                        faces.append((row*4+j,row*4+k,nxt*4+k,nxt*4+j))
+                parts.append(('Facade_RidgeChimney',rings,faces,mat))
+                chimney_count=1
+            else:
+                extension_skips.append('CHIMNEY_STYLE_OR_SOURCE_UNSUPPORTED')
+        if 'LATTICE' in extensions and not lattice_count:
+            extension_skips.append('LATTICE_NO_COMPATIBLE_WINDOW')
+        if 'BALCONY_RAIL' in extensions and not balcony_rail_count:
+            extension_skips.append('BALCONY_RAIL_NO_VERIFIED_UPPER_DOOR_FLOOR')
         culture_plan['facadeConversion']={'style':style,'trimKind':kind,'ornament':form,
             'recognizedOpenings':len(openings),'decoratedOpenings':accepted,'overlapOrHeightSkipped':skipped,
             'generatedPartCount':len(parts)-start_count,'originalOpeningGeometryPreserved':True,
-            'balconiesAndChimneysAdded':False,'runtimeVerified':False}
+            'latticeWindows':lattice_count,'balconyRails':balcony_rail_count,'chimneys':chimney_count,
+            'extensionSkips':extension_skips,'walkableBalconyAdded':False,'chimneyFlueCut':False,'runtimeVerified':False}
     if parts:
         for label,verts,faces,mat in parts:
             if swap:
