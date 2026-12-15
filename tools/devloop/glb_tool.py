@@ -13,7 +13,7 @@
                                                크기 맞추기·큰 텍스처 줄이기
   repair-backdrop-orphans <glb> -o <새후보.glb> --expected-sha256 <해시>
                                                확정된 경관 중복 부모만 로컬 가공(원본·등록·승인 유지)
-  mobile <glb> -o <out> [--ratio 0.5] [--skin-safe] [--skin-texture-size 256|512]  휴대폰판: 동일 스킨 정점 병합 또는 텍스처만 경량화
+  mobile <glb> -o <out> [--ratio 0.5] [--skin-safe] [--skin-texture-size 256|512] [--learning-root <기존 학습 저장소>]  휴대폰판: 동일 스킨 정점 병합 또는 텍스처만 경량화
   rename-bones <glb> -o <out> [--to r15|animal]  무료 원본(KayKit·Mixamo·Kenney) 뼈 이름 → 표준 이름(이름만)
   rig <glb> -o <후보.glb> --game <게임폴더> --skeleton <json>  승인 정적 메시의 범용 관절·스킨 가중치 제작
   refine <glb> -o <후보.glb> --game <게임폴더> [--materials 0:steel,1:leather] [--size 256] [--passes 3] [--smooth 0.15] [--sculpt <json>] [--subdivide 1|2] [--preserve-textures] [--project-animal-review]
@@ -831,12 +831,14 @@ def fix(src, out, kind=None, yaw=0, height=None, tex=None):
     return notes
 
 
-def mobile(src, out, ratio=0.5, skin_safe=False, skin_texture_size=None):
+def mobile(src, out, ratio=0.5, skin_safe=False, skin_texture_size=None, learning_root=None):
     """UV·외곽·부품 보호. 선택형 스킨 경량화는 동일 관절·가중치의 정점만 병합한다."""
     if not 0 < ratio <= 1 or Path(src).resolve() == Path(out).resolve() or (skin_safe and Path(out).exists()):
         raise ValueError("경량화 비율 오류 또는 원본 덮어쓰기 금지")
     original_bytes = Path(src).read_bytes()
     g = Glb(original_bytes)
+    if learning_root is not None and skin_texture_size is None:
+        raise ValueError("동물 거리별 텍스처 검수에만 학습 장부 사용")
     if skin_texture_size is not None:
         # 동일한 스킨 원본의 거리별 비공개 검수 후보. 원점·메시·UV·모션은 수정하지 않는다.
         from PIL import Image
@@ -915,11 +917,48 @@ def mobile(src, out, ratio=0.5, skin_safe=False, skin_texture_size=None):
         data = g.to_bytes()
         if len(data) >= len(original_bytes):
             raise ValueError("텍스처 용량 절감 없음")
+        # 기존 검증된 경험 장부만 읽는다. 실제 등록·런타임 없이 XP/성공을 기록하지 않는다.
+        learning_note = "학습 장부 미지정; 수치 검수 전용"
+        if learning_root is not None:
+            import subprocess
+            memory_root = Path(learning_root).resolve()
+            revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=memory_root, text=True).strip()
+            if not re.fullmatch(r"[0-9a-f]{40}", revision):
+                raise ValueError("학습 장부 판본 오류")
+            memory = json.loads(subprocess.check_output(
+                ["git", "show", revision + ":.vibe2/experience.json"], cwd=memory_root))
+            source_sha = hashlib.sha256(original_bytes).hexdigest()
+            candidate_sha = hashlib.sha256(data).hexdigest()
+            relevant, rejected = set(), set()
+            for record in memory.get("records", []):
+                if (not isinstance(record, dict) or record.get("verified") is not True
+                        or record.get("reusable") is not True or record.get("gameId") != "mare-essentia"
+                        or str(record.get("engine", "")).lower() != "roblox"
+                        or record.get("retrievalEligible") is False or record.get("quarantineReason")
+                        or record.get("infrastructureFailure") is True):
+                    continue
+                ident = record.get("id")
+                if not isinstance(ident, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,160}", ident):
+                    continue
+                evidence = {v for v in record.get("evidence", []) if isinstance(v, str)}
+                if ("asset-source-sha256:" + source_sha not in evidence
+                        or "asset-sha256:" + candidate_sha not in evidence
+                        or any(re.fullmatch(r"(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)", v, re.I) for v in evidence)):
+                    continue
+                outcome = str(record.get("outcome", "")).upper()
+                if outcome == "FAIL" and (record.get("failureCause") or record.get("avoidPatterns")):
+                    rejected.add(ident)
+                elif outcome == "PASS":
+                    # 관련 기록만 표시. 기존 엔진의 클라우드/실사용 성공 판정을 대체하지 않는다.
+                    relevant.add(ident)
+            if rejected:
+                raise ValueError("동일 원본·후보의 검증 실패 재사용 금지: " + ", ".join(sorted(rejected)[:16]))
+            learning_note = f"기존 학습 판본 {revision}; 동일 후보 관련 성공 기록 {len(relevant)}건; 새 경험치 미적립"
         with dst.open("xb") as f:
             f.write(data)
         return [f"거리별 비공개 텍스처 후보 {skin_texture_size}px, {len(replaced)}장",
                 f"파일 {len(original_bytes)} → {len(data)}바이트, 노멀 최대 오차 {max(errors, default=0):.6f}",
-                "모든 비이미지 버퍼와 메시·스킨·애니메이션 보존; 실제 화면 및 등록 미검증"]
+                "모든 비이미지 버퍼와 메시·스킨·애니메이션 보존; 실제 화면 및 등록 미검증", learning_note]
     notes, before, after, protected, reduced = [], 0, 0, 0, 0
     skinned = {n["mesh"] for n in g.j.get("nodes", []) if "mesh" in n and "skin" in n}
     for mi, mesh in enumerate(g.j.get("meshes", [])):
@@ -5091,9 +5130,9 @@ def main(argv):
         return 0
     if cmd == "mobile":
         try:
-            print("휴대폰판:", ", ".join(mobile(argv[1], opt("-o"), float(opt("--ratio", 0.5)), "--skin-safe" in argv, int(opt("--skin-texture-size")) if opt("--skin-texture-size") else None)))
+            print("휴대폰판:", ", ".join(mobile(argv[1], opt("-o"), float(opt("--ratio", 0.5)), "--skin-safe" in argv, int(opt("--skin-texture-size")) if opt("--skin-texture-size") else None, opt("--learning-root"))))
             return 0
-        except (ValueError, OSError, TypeError, KeyError, IndexError) as e:
+        except (ValueError, OSError, TypeError, KeyError, IndexError, RuntimeError) as e:
             print("경량화 보류:", e, file=sys.stderr)
             return 1
     if cmd == "rename-bones":
