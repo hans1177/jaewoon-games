@@ -597143,11 +597143,147 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_0c4d01c4089c7e5aa528647f",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19829",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "b01928422bc4cde016914baa93af548a6a3494d7",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19829,
+        "baseBranch": "main",
+        "headBranch": "mare/resident-sleeves-weighted-spine",
+        "baseSha": "b01928422bc4cde016914baa93af548a6a3494d7",
+        "headSha": "c3113b544edd2e4a032eec24f3a9fa0bfc2fe3d4",
+        "mergeCommitSha": "4428f52086726a34327b1dd1e154027411571e4f",
+        "mergedAt": "2026-12-15T14:45:35Z",
+        "authorLogin": "hans1177",
+        "titleHash": "417274cae04ed7fad1ed43e9c49728d57b1042ca169b2aa60fa990ce096d57d5",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/resident-sleeves-weighted-spine",
+        "candidateSha": "c3113b544edd2e4a032eec24f3a9fa0bfc2fe3d4"
+      },
+      "changeStats": {
+        "changedFileCount": 14,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 206,
+        "deletedLineCount": 304,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/cardart/ea_jikji_movable_type.jpg",
+          "roblox-games/mare-essentia/assets/cardart/ea_jikji_movable_type.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/relic_fan.jpg",
+          "roblox-games/mare-essentia/assets/cardart/relic_fan.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/relic_gamelan.jpg",
+          "roblox-games/mare-essentia/assets/cardart/relic_gamelan.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/sa_borobudur_story_reliefs.jpg",
+          "roblox-games/mare-essentia/assets/cardart/sa_borobudur_story_reliefs.jpg.license.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/ea_jikji_movable_type.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/relic_fan.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/relic_gamelan.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/sa_borobudur_story_reliefs.jpg.license.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19829",
+        "merge-commit:4428f52086726a34327b1dd1e154027411571e4f",
+        "base-main:b01928422bc4cde016914baa93af548a6a3494d7"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4378
+    "total": 4379
   }
 }
