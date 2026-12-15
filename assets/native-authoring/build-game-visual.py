@@ -2332,7 +2332,7 @@ def reconstruct_verified_source():
     architecture=recipe.get('architecture')
     if architecture is not None:
         if (ARGS.profile!='building' or body_plan!='WORLD' or not isinstance(architecture,dict)
-                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale'}
+                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis'}
                 or architecture.get('scope','HEIGHT') not in ('HEIGHT','COMPONENTS')
                 or recipe.get('detail','KEEP')!='KEEP' or recipe.get('add') or recipe.get('remove')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
@@ -2345,6 +2345,15 @@ def reconstruct_verified_source():
                 or not math.isfinite(wall_scale) or not .85<=wall_scale<=1.15
                 or (wall_scale!=1. and architecture.get('scope','HEIGHT')!='COMPONENTS')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_WALL_HEIGHT_INVALID')
+        roof_types=('GABLE','HIP','CURVED_GABLE','CURVED_HIP','LOW_SLOPE_HIP')
+        shape_keys={'sourceRoof','targetRoof','ridgeAxis'} & set(architecture)
+        if shape_keys and (shape_keys!={'sourceRoof','targetRoof','ridgeAxis'}
+                or architecture.get('scope')!='COMPONENTS'
+                or architecture['sourceRoof'] not in roof_types
+                or architecture['targetRoof'] not in roof_types
+                or architecture['sourceRoof']==architecture['targetRoof']
+                or architecture['ridgeAxis'] not in ('X','Y')):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SHAPE_INVALID')
     morph=recipe.get('morph',{})
     allowed_morph={'width','depth','height'} if body_plan=='WORLD' else {'head','torso','arms','legs','muscle','monster'}
     if not isinstance(morph,dict) or set(morph)-allowed_morph:
@@ -2395,6 +2404,7 @@ def reconstruct_verified_source():
     structural_evidence=None
     structural_roles={}
     foundation_top=0.
+    roof_shape=None
     if body_plan=='WORLD' and ARGS.profile=='building':
         eave=(architecture['eaveRatio'] if architecture is not None else .72)*size.z
         label_patterns={
@@ -2415,6 +2425,7 @@ def reconstruct_verified_source():
         total_components=0
         support_bounds=[]
         foundation_bounds=[]
+        roof_points=[]
         for obj in original_meshes:
             mesh=obj.data
             coords=[obj.matrix_world @ v.co for v in mesh.vertices]
@@ -2476,6 +2487,8 @@ def reconstruct_verified_source():
                 affected=sum(coords[i].z-lo.z>eave+1e-7 for i in indices)
                 if role in ('ROOF','GABLE'):
                     high_roof+=affected
+                    if role=='ROOF':
+                        roof_points.extend(coords[i] for i in indices)
                 else:
                     high_unresolved+=affected
                 if role=='FOUNDATION':
@@ -2516,6 +2529,62 @@ def reconstruct_verified_source():
             'otherVerticesAboveEave':high_unresolved,
             'logicalSegmentationOnly':True,'sourceTopologyPreserved':True,
             'runtimeVerified':False}
+    # 지붕 원형의 좌표별 높이 함수. 기존 지붕 재질/두께를 보존하며 같은 지지 경계의
+    # 형태끼리 변환한다. 박공 끝벽을 무너뜨리는 교차 계열 변환은 재구축 단계에서 처리한다.
+    def roof_profile(kind,u,v):
+        across=max(0.,1.-min(1.,abs(u)))
+        along=max(0.,1.-min(1.,abs(v)))
+        if kind=='GABLE':
+            return across
+        if kind=='CURVED_GABLE':
+            return math.sqrt(max(0.,1.-min(1.,abs(u))**2))
+        if kind=='HIP':
+            return min(across,2.*along)
+        if kind=='CURVED_HIP':
+            return math.sqrt(max(0.,1.-min(1.,abs(u))**2))*math.sqrt(max(0.,1.-min(1.,abs(v))**2))
+        if kind=='LOW_SLOPE_HIP':
+            return .18*min(across,2.*along)
+        raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_PROFILE_INVALID')
+    if architecture is not None and 'targetRoof' in architecture:
+        source_kind,target_kind=architecture['sourceRoof'],architecture['targetRoof']
+        gable_types=('GABLE','CURVED_GABLE')
+        if (source_kind in gable_types)!=(target_kind in gable_types):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SUPPORT_REBUILD_REQUIRED')
+        if any(obj.data.shape_keys for obj in original_meshes) or len(roof_points)<16:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SAMPLING_INSUFFICIENT')
+        axis=0 if architecture['ridgeAxis']=='Y' else 1
+        along_axis=1-axis
+        cross_min=min(p[axis] for p in roof_points)
+        cross_max=max(p[axis] for p in roof_points)
+        along_min=min(p[along_axis] for p in roof_points)
+        along_max=max(p[along_axis] for p in roof_points)
+        half_cross=(cross_max-cross_min)*.5
+        half_along=(along_max-along_min)*.5
+        if min(half_cross,half_along)<1e-6:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_FOOTPRINT_INVALID')
+        cross_center=(cross_min+cross_max)*.5
+        along_center=(along_min+along_max)*.5
+        peak=max(p.z-lo.z for p in roof_points)-eave
+        amplitude=peak/(.18 if source_kind=='LOW_SLOPE_HIP' else 1.)
+        if peak<=1e-6 or amplitude>.65*size.z:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_RISE_INVALID')
+        normalized=[((p[axis]-cross_center)/half_cross,(p[along_axis]-along_center)/half_along,
+                     (p.z-lo.z-eave)/amplitude) for p in roof_points]
+        # 표면의 X/Y 표본 및 원형 적합도가 낮으면 단순 사각 지붕으로 오인하지 않는다.
+        if len({round(u,2) for u,v,z in normalized})<5 or len({round(v,2) for u,v,z in normalized})<3:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SAMPLING_INSUFFICIENT')
+        errors=sorted(abs(z-roof_profile(source_kind,u,v)) for u,v,z in normalized)
+        if errors[len(errors)//2]>.12 or errors[-1]>.35:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SOURCE_FORM_MISMATCH')
+        if max(abs(roof_profile(target_kind,u,v)-roof_profile(source_kind,u,v))
+               for u,v,z in normalized)<.06:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_TARGET_SAMPLING_INSUFFICIENT')
+        roof_shape=(axis,along_axis,cross_center,along_center,half_cross,half_along,amplitude,source_kind,target_kind)
+        structural_evidence['roofFormConversion']={'source':source_kind,'target':target_kind,
+            'ridgeAxis':architecture['ridgeAxis'],'sourceSampleCount':len(normalized),
+            'sourceMedianRelativeDeviation':errors[len(errors)//2],
+            'sourceMaxRelativeDeviation':errors[-1],
+            'supportBoundaryPreservedByProfile':True,'topologyRebuild':False}
     def smooth(t):
         t=max(0.,min(1.,t))
         return t*t*(3-2*t)
@@ -2529,6 +2598,18 @@ def reconstruct_verified_source():
                 # 연속 단조 높이 변형: 처마 아래는 그대로, 지붕과 박공을 함께 변형한다.
                 eave=architecture['eaveRatio']*size.z
                 roof_delta=max(0.,z-eave)*(architecture['riseScale']-1)*intensity
+                if roof_shape is not None:
+                    axis,along_axis,cx,cy,hx,hy,amplitude,source_kind,target_kind=roof_shape
+                    u=(pos[axis]-cx)/hx
+                    v=(pos[along_axis]-cy)/hy
+                    before=roof_profile(source_kind,u,v)
+                    after=roof_profile(target_kind,u,v)
+                    # 지붕의 같은 수평 좌표에 있는 상하 표면은 동일량 이동해 두께를 보존한다.
+                    # 박공 벽체는 처마 고정, 상단 프로필에 비례해 변환한다.
+                    displacement=(after-before)*amplitude
+                    if role=='GABLE':
+                        displacement*=max(0.,min(1.,(z-eave)/max(1e-7,before*amplitude)))
+                    roof_delta=displacement*intensity+max(0.,z-eave+displacement)*(architecture['riseScale']-1)*intensity
             else:
                 roof_delta=0.
             if architecture is not None:
@@ -2576,7 +2657,7 @@ def reconstruct_verified_source():
     max_face_count=450000
     selected_factor=None
     trials=[]
-    for factor in (1.,.8,.6):
+    for factor in ((1.,) if roof_shape is not None else (1.,.8,.6)):
         for obj,positions,shape_coords in original_coords:
             inv=obj.matrix_world.inverted_safe()
             for vert,point in zip(obj.data.vertices,positions):
