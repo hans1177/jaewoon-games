@@ -58,7 +58,7 @@ return function(D, S)
 	end
 
 	-- [2/3 연계 연구] 기존 도감·연구·동료·퀘스트 저장만 읽는다.
-	local function cardBlockReason(state, card)
+	local function cardBlockReason(state, card, nonPublicArchive)
 		if not card then return "존재하지 않는 카드예요" end
 		local workshopBlock = WorkshopResearchProof.studyBlock(D, S, state, card.id)
 		if workshopBlock then return workshopBlock end
@@ -68,7 +68,7 @@ return function(D, S)
 			if localStudy then return localStudy end
 		end
 		local year = S.State.year(state)
-		if card.fromYear and year < card.fromYear then
+		if card.fromYear and year < card.fromYear and not (nonPublicArchive and card.id == "med_willow_bark") then
 			return string.format("%d년 이후 연구할 수 있는 지식이에요", card.fromYear)
 		end
 		local fusion = fusionForCard(state, card)
@@ -158,6 +158,9 @@ return function(D, S)
 			or state.portId ~= culinary.portId or not (state.quests and state.quests.done and state.quests.done[culinary.questId] == true)) then
 			return false
 		end
+		local archiveReceipt = cardId == "med_willow_bark" and receipt == studyReceipt and type(origin) == "table"
+			and origin.method == "research" and origin.questId == "q_willow_medicine" and state.portId == "antwerp"
+		if cardId == "med_willow_bark" and card.fromYear and (S.State.year(state) :: number) < card.fromYear and not archiveReceipt then return false end
 		if card.research and card.research.studyOnly and receipt ~= studyReceipt then return false end
 		if busanFarm and cardId == busanFarm.cardId and receipt ~= supervisedFarmReceipt then return false end
 		-- 융합 지식은 일반 방문이나 보상 경로가 아닌 실제 서재 문헌 연구를 통과해야 한다.
@@ -190,7 +193,7 @@ return function(D, S)
 		state.fame += fame
 		table.insert(msgs, if sample then card.name .. " 견본을 도감에 기록했어요. 화물은 그대로예요."
 			else string.format("도감 등록: %s [%s] (+%d코인, 명성 +%d)", card.name, card.rarity, coins, fame))
-		table.insert(msgs, "발견 과정: " .. pathOf(card))
+		table.insert(msgs, "발견 과정: " .. (if archiveReceipt then "안트베르펜 서재의 수도원 장부 대조" else pathOf(card)))
 		S.State.gainXp(state, "adventure", RARITY_XP[card.rarity] or 15, msgs)
 		-- 전문 분야 선택은 자유 선택. 카드 발견은 교역·모험·전투 성장과 무관하게 누적된다.
 		S.Perk.gainSpec(state, card.field, RARITY_XP[card.rarity] or 15, msgs)
@@ -970,6 +973,43 @@ return function(D, S)
 		return rows
 	end
 
+
+	local function willowArchiveOrigin(state: any, card: any): boolean
+		local origin = card and card.id == "med_willow_bark" and state.cardOrigins and state.cardOrigins[card.id]
+		return type(origin) == "table" and origin.method == "research" and origin.portId == "antwerp"
+			and origin.questId == "q_willow_medicine"
+	end
+
+	local function willowArchivePublicationBlock(state: any, cardId: string): string?
+		if cardId ~= "med_willow_bark" then return nil end
+		local card = D.Cards.ById[cardId]
+		if not card or not willowArchiveOrigin(state, card) or type(card.fromYear) ~= "number" then return nil end
+		local year: number = S.State.year(state)
+		if year < card.fromYear then
+			return "수도원 사본은 개인 백과에서 읽을 수 있어요. 정식 약방 기록은 역사상 공개된 뒤 따로 보고할 수 있어요."
+		end
+		return nil
+	end
+
+	local function willowArchiveStudy(state: any, card: any)
+		if not card or card.id ~= "med_willow_bark" or type(card.fromYear) ~= "number" or state.portId ~= "antwerp" then return false end
+		local year: number = S.State.year(state)
+		if year >= card.fromYear then return false end
+		if not (state.quests and state.quests.done.q_willow_notes) then
+			return true, "먼저 수도원 약초원에서 표본 대조 이야기를 마쳐 주세요."
+		end
+		if not D.Ports.Ports[state.portId] or not D.PortEras.isOpen(state.portId, year)
+			or not D.Facilities.has("scholar", state.portId, S.Harbor.level(state)) then
+			return true, "안트베르펜의 서재가 열리면 수도원 장부를 대조할 수 있어요."
+		end
+		local origin = state.cardOrigins and state.cardOrigins.bot_willow_notes
+		if type(origin) ~= "table" or origin.method ~= "explore" or origin.portId ~= "antwerp" or origin.siteId ~= "antwerp_monastery_herbs"
+			or type(origin.day) ~= "number" or origin.day < 0 or origin.day > state.day then
+			return true, "안트베르펜 수도원에서 얻은 표본 대조 기록이 필요해요."
+		end
+		return true, cardBlockReason(state, card, true)
+	end
+
 	function handlers.StudyKnowledgeCard(state, p)
 		if type(p) == "table" and p.technologyStudyId ~= nil then
 			local rule = type(p.technologyStudyId) == "string" and D.KnowledgeTree.TechnologyStudies[p.technologyStudyId]
@@ -984,6 +1024,22 @@ return function(D, S)
 		end
 		local cardId = type(p) == "table" and type(p.cardId) == "string" and p.cardId
 		local selected = cardId and D.Cards.ById[cardId]
+		local archive, archiveBlock = willowArchiveStudy(state, selected)
+		if archive then
+			if archiveBlock then return false, archiveBlock end
+			if state.discovered[selected.id] then return false, "이미 연구해 도감에 등록했어요" end
+			local quest = D.Quests.ById.q_willow_medicine
+			local alreadyActive = quest and state.quests.active[quest.id] ~= nil
+			local record, why = S.Quest.beginAction(state, quest, "field")
+			if not record then return false, why end
+			local msgs = { "안트베르펜 서재에서 수도원 장부를 대조했다. 직접 본 것과 전해 들은 이야기를 나눈 기록이다." }
+			if not grantCard(state, selected.id, msgs, { method = "research", questId = quest.id }, studyReceipt) then
+				if not alreadyActive then state.quests.active[quest.id] = nil end
+				return false, "수도원 기록을 등록하지 못했어요."
+			end
+			record.delivered = math.max(record.delivered or 0, 1)
+			return true, table.concat(msgs, "\n")
+		end
 		if not selected or not selected.visitPort or not selected.research or not selected.research.reported then
 			return false, "연구할 수 없는 지식이에요"
 		end
@@ -1042,7 +1098,7 @@ return function(D, S)
 		if scholar.portId ~= state.portId then
 			return false, "이 항구에 있지 않아요"
 		end
-		local year = S.State.year(state)
+		local year: number = S.State.year(state)
 		if year < scholar.fromYear or year > scholar.toYear then
 			return false, string.format("지금(%d년)은 만날 수 없어요", year)
 		end
@@ -1058,5 +1114,5 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
-	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf, marketSourceFor = marketSourceFor, marketSourceLock = marketSourceLock, marketSurvey = marketSurvey, bossRoomStory = bossRoomStory, inquiryStory = inquiryStory, warRescueStory = warRescueStory }
+	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, willowArchiveStudy = willowArchiveStudy, willowArchiveOrigin = willowArchiveOrigin, willowArchivePublicationBlock = willowArchivePublicationBlock, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf, marketSourceFor = marketSourceFor, marketSourceLock = marketSourceLock, marketSurvey = marketSurvey, bossRoomStory = bossRoomStory, inquiryStory = inquiryStory, warRescueStory = warRescueStory }
 end
