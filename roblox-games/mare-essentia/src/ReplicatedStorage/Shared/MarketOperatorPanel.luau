@@ -94,6 +94,7 @@ function Panel.build(parent, dto, ui)
 		memory.portId = portId
 		memory.selectedGoodId, memory.stockPage, memory.offerPage = nil, 1, 1
 		memory.quantityDraft, memory.priceDraft = nil, nil
+		memory.permitChoice, memory.permitPage = nil, 1
 	end
 	local canSend = type(ui.onAction) == "function"
 	local function coins(n)
@@ -215,62 +216,6 @@ function Panel.build(parent, dto, ui)
 		return section
 	end
 
-	local active = dto.isOpen == true
-	local status = card(root, "OperatorStatus", 1)
-	label(status, if active then "교역소 운영 중" elseif dto.canOpen == true then "교역소 운영 가능" else "현재 교역소를 운영할 수 없어요",
-		color.text, 20, true, 1)
-	statusNote = label(status, if type(dto.notice) == "string" then dto.notice else "", color.muted, 14, false, 2)
-	statusNote.Visible = statusNote.Text ~= ""
-	if not active then
-		if dto.canOpen == true then
-			button(status, "교역소 운영 시작", color.gold, function() request("MarketOperatorOpen", {}) end, 3, function() return canSend end)
-		end
-	end
-
-	local pending = if whole(dto.pendingCoins, 0, MAX_INTEGER) then dto.pendingCoins else nil
-	if active or (pending and pending > 0) or dto.canCollect == true then
-		local account = card(root, "OperatorProceeds", 2)
-		label(account, "판매금 수금", color.text, 18, true, 1)
-		if whole(ui.walletCoins, 0, MAX_INTEGER) then
-			label(account, string.format("보유 자금 · %s코인", coins(ui.walletCoins)), color.text, 15, false, 2)
-		end
-		if pending then
-			label(account, string.format("미수 판매금 · %s코인", coins(pending)), color.muted, 15, false, 3)
-			if whole(dto.soldQuantity, 0, MAX_INTEGER) then
-				label(account, string.format("팔린 수량 · %d개", dto.soldQuantity), color.muted, 14, false, 4)
-			end
-		else
-			label(account, "정산 장부를 불러오지 못했어요.", color.muted, 15, false, 3)
-		end
-		local collectText = if not pending then "장부 확인 필요" elseif pending > 0 then "판매금 받기" else "받을 판매금 없음"
-		button(account, collectText, color.gold, function()
-			request("MarketOperatorCollect", {})
-		end, 5, function() return canSend and dto.canCollect == true and pending ~= nil and pending > 0 end)
-	end
-	if not active then
-		refreshButtons()
-		return root
-	end
-
-	local inventory, offers, listed = {}, {}, {}
-	for _, row in if type(dto.offers) == "table" then dto.offers else {} do
-		if type(row) == "table" and validId(row.goodId) and not listed[row.goodId] then
-			listed[row.goodId] = true
-			if whole(row.quantity, 1, MAX_INTEGER) and whole(row.price, 1, MAX_INTEGER) then
-				table.insert(offers, row)
-			end
-		end
-	end
-	local stockById = {}
-	for _, row in if type(dto.goods) == "table" then dto.goods else {} do
-		if type(row) == "table" and validId(row.goodId) and whole(row.available, 1, MAX_INTEGER)
-			and whole(row.priceMin, 1, MAX_INTEGER) and whole(row.priceMax, row.priceMin, MAX_INTEGER)
-			and not listed[row.goodId] and not stockById[row.goodId] then
-			stockById[row.goodId] = row
-			table.insert(inventory, row)
-		end
-	end
-
 	local function pager(parent, order, current, total, navigate)
 		if total <= 1 then return end
 		local pageRow = fixed(parent, "OperatorPages", TOUCH, order)
@@ -298,6 +243,175 @@ function Panel.build(parent, dto, ui)
 		pageRow:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitPager)
 		fitPager()
 	end
+
+
+	local function storyText(value)
+		return if type(value) == "string" and value ~= "" then value else nil
+	end
+
+	local stage = dto.permitStage
+	local active = stage == "granted" and dto.isOpen == true
+	local story = if type(ui.permitStory) == "table" then ui.permitStory else {}
+	local npc = storyText(story.npc) or "상인 길드 담당자"
+	local status = card(root, "OperatorStatus", 1)
+	local title = if active then "교역소 운영 중"
+		elseif stage == "invited" then storyText(story.title) or "교역소 운영권 의뢰"
+		elseif stage == "audience" then "운영권 면담"
+		elseif stage == "not_ready" then "교역소 운영 자격"
+		elseif stage == "granted" then "교역소 운영 상태 확인 중"
+		else "운영권 장부 확인 중"
+	label(status, title, color.text, 20, true, 1)
+	statusNote = label(status, storyText(dto.notice) or "", color.muted, 14, false, 2)
+	statusNote.Visible = statusNote.Text ~= ""
+
+	if stage ~= "audience" then
+		memory.permitChoice, memory.permitPage = nil, 1
+	end
+	if stage == "not_ready" then
+		local requirements = dto.eligibility
+		local shown = false
+		if type(requirements) == "table" then
+			if whole(requirements.tradeUnits, 0, MAX_INTEGER) and whole(requirements.requiredTradeUnits, 0, MAX_INTEGER) then
+				label(status, string.format("현지 교역 실적 · %d / %d개", requirements.tradeUnits, requirements.requiredTradeUnits),
+					color.text, 15, false, 3)
+				shown = true
+			end
+			if whole(requirements.trust, -MAX_INTEGER, MAX_INTEGER) and whole(requirements.requiredTrust, 0, MAX_INTEGER) then
+				label(status, string.format("항구 신뢰 · %d / %d점", requirements.trust, requirements.requiredTrust),
+					color.text, 15, false, 4)
+				shown = true
+			end
+		end
+		if not shown then label(status, "운영 조건을 아직 확인하지 못했어요.", color.muted, 14, false, 3) end
+	elseif stage == "invited" then
+		label(status, npc, color.muted, 15, true, 3)
+		label(status, storyText(story.opening) or "이곳에서 교역소를 맡을 생각이라면, 길드 장부부터 살펴보시오.",
+			color.text, 15, false, 4)
+		button(status, "운영권 의뢰 시작", color.gold, function()
+			request("MarketOperatorPermitStart", {})
+		end, 5, function() return canSend and dto.canStartPermit ~= false end)
+	elseif stage == "audience" then
+		label(status, npc, color.muted, 15, true, 3)
+		local lines = {}
+		for _, value in if type(story.lines) == "table" then story.lines else {} do
+			local line = storyText(value)
+			if line then table.insert(lines, line) end
+			if #lines >= 3 then break end
+		end
+		if #lines == 0 then
+			lines = {
+				"교역소를 맡으면 네 이름으로 장부를 적게 되오. 가벼운 약속은 아니지.",
+				"지금 맡을 수 있는 품목 가운데 하나를 고르시오. 선택한 품목으로 운영권을 신청하겠소.",
+			}
+		end
+		for i, line in lines do label(status, line, color.text, 15, false, 3 + i) end
+
+		local goods, byId = {}, {}
+		for _, row in if type(dto.permitGoods) == "table" then dto.permitGoods else {} do
+			if type(row) == "table" and validId(row.goodId) and row.canChoose ~= false and not byId[row.goodId] then
+				byId[row.goodId] = row
+				table.insert(goods, row)
+			end
+		end
+		if not byId[memory.permitChoice] then memory.permitChoice = nil end
+		if #goods == 0 then
+			label(status, "지금 선택할 수 있는 운영 품목이 없어요.", color.muted, 14, false, 7)
+		else
+			local choose = stack(status, "OperatorPermitGoods", nil, 6)
+			choose.LayoutOrder = 7
+			local selectedNote = label(status, "", color.muted, 14, false, 8)
+			local function updateSelection()
+				local row = byId[memory.permitChoice]
+				selectedNote.Text = if row then "선택 품목 · " .. itemName(row.goodId, row.name) else "운영 품목 한 가지를 선택하세요."
+				refreshButtons()
+			end
+			local function renderChoices()
+				clearContent(choose)
+				local current, total = pages(#goods, memory.permitPage)
+				memory.permitPage = current
+				for index = (current - 1) * PAGE_SIZE + 1, math.min(current * PAGE_SIZE, #goods) do
+					local item = goods[index]
+					local selected = memory.permitChoice == item.goodId
+					local name = itemName(item.goodId, item.name)
+					local detail = if selected then "선택됨 · 아직 신청 전" else "선택 가능한 품목"
+					local rowButton = button(choose, name .. " · " .. detail, if selected then color.gold else color.paper, function()
+						memory.permitChoice = item.goodId
+						renderChoices()
+					end, index, function() return true end, UDim2.new(1, 0, 0, GOOD_ROW), selected)
+					rowButton.TextTransparency = 1
+					local printed = rowButton:FindFirstChild("PrintedCaption")
+					if printed then printed.Visible = false end
+					goodLine(rowButton, item.goodId, name, detail, true)
+				end
+				pager(choose, #goods + 1, current, total, function(to)
+					memory.permitPage = to
+					renderChoices()
+				end)
+				updateSelection()
+			end
+			button(status, "교역소 운영 시작", color.gold, function()
+				local pick = byId[memory.permitChoice]
+				if pick then request("MarketOperatorOpen", { goodId = pick.goodId }) end
+			end, 9, function() return canSend and dto.canOpen ~= false and byId[memory.permitChoice] ~= nil end)
+			renderChoices()
+		end
+	elseif active then
+		-- A normal 'granted' read is not itself a new success receipt.
+		local receipt = dto.permitReceipt
+		local closing = storyText(story.closing)
+		if validId(receipt) and closing then
+			memory.seenPermitReceipts = memory.seenPermitReceipts or {}
+			if not memory.seenPermitReceipts[receipt] then
+				memory.seenPermitReceipts[receipt] = true
+				label(status, closing, color.text, 15, false, 3)
+			end
+		end
+	end
+	if not active then
+		refreshButtons()
+		return root
+	end
+
+	local pending = if whole(dto.pendingCoins, 0, MAX_INTEGER) then dto.pendingCoins else nil
+	do
+		local account = card(root, "OperatorProceeds", 2)
+		label(account, "판매금 수금", color.text, 18, true, 1)
+		if whole(ui.walletCoins, 0, MAX_INTEGER) then
+			label(account, string.format("보유 자금 · %s코인", coins(ui.walletCoins)), color.text, 15, false, 2)
+		end
+		if pending then
+			label(account, string.format("미수 판매금 · %s코인", coins(pending)), color.muted, 15, false, 3)
+			if whole(dto.soldQuantity, 0, MAX_INTEGER) then
+				label(account, string.format("팔린 수량 · %d개", dto.soldQuantity), color.muted, 14, false, 4)
+			end
+		else
+			label(account, "정산 장부를 불러오지 못했어요.", color.muted, 15, false, 3)
+		end
+		local collectText = if not pending then "장부 확인 필요" elseif pending > 0 then "판매금 받기" else "받을 판매금 없음"
+		button(account, collectText, color.gold, function()
+			request("MarketOperatorCollect", {})
+		end, 5, function() return canSend and dto.canCollect == true and pending ~= nil and pending > 0 end)
+	end
+
+	local inventory, offers, listed = {}, {}, {}
+	for _, row in if type(dto.offers) == "table" then dto.offers else {} do
+		if type(row) == "table" and validId(row.goodId) and not listed[row.goodId] then
+			listed[row.goodId] = true
+			if whole(row.quantity, 1, MAX_INTEGER) and whole(row.price, 1, MAX_INTEGER) then
+				table.insert(offers, row)
+			end
+		end
+	end
+	local stockById = {}
+	for _, row in if type(dto.goods) == "table" then dto.goods else {} do
+		if type(row) == "table" and validId(row.goodId) and whole(row.available, 1, MAX_INTEGER)
+			and whole(row.priceMin, 1, MAX_INTEGER) and whole(row.priceMax, row.priceMin, MAX_INTEGER)
+			and not listed[row.goodId] and not stockById[row.goodId] then
+			stockById[row.goodId] = row
+			table.insert(inventory, row)
+		end
+	end
+
 
 	local listing = card(root, "OperatorListings", 3)
 	label(listing, "판매 대기", color.text, 18, true, 1)
