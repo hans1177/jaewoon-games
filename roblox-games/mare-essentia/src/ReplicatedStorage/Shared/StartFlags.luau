@@ -7,6 +7,7 @@ local verified = {
 	england = {shape="legacy", kind="flag", label="성 조지 십자"},
 	denmark = {shape="legacy", kind="flag", label="단네브로그"},
 	france = {shape="fleurs", kind="royal_arms", label="프랑수아 1세 왕실 문장 · 약식"},
+	sweden = {shape="crowns", kind="heraldic_device", label="스웨덴 세 왕관 문장 · 약식"},
 	portugal = {shape="christ_cross", kind="maritime_emblem", label="마누엘 1세 시대 왕실·항해 문장 · 그리스도 기사단 십자"},
 }
 local newSpain = {shape="none", kind="not_established", label="누에바 에스파냐 부왕령 수립 이전"}
@@ -77,6 +78,11 @@ local fleur = {
 	{.41,.74},{.23,.74},{.23,.66},{.35,.66},{.31,.58},{.23,.51},{.14,.52},{.06,.62},
 	{0,.50},{.02,.35},{.12,.27},{.23,.28},{.34,.40},{.42,.53},{.36,.29},{.41,.13},
 }
+-- Medieval Swedish tre kronor: open gold crowns, two over one, not the later yellow cross flag.
+local crown = {
+	{.04,.23},{.18,.34},{.28,.26},{.40,.44},{.50,.09},{.60,.44},{.72,.26},
+	{.82,.34},{.96,.23},{.90,.52},{.82,.73},{.82,.85},{.18,.85},{.18,.73},{.10,.52},
+}
 -- Maritime Order of Christ device: red flared Latin cross carrying a straight white inset.
 -- Not a reconstruction or claim about a single Portuguese flag field.
 local christ = {
@@ -103,7 +109,7 @@ function StartFlags.build(parent, nationId, year, w, h)
 	root.Size = UDim2.fromOffset(w, h)
 	root.BorderSizePixel = 0
 	root.ClipsDescendants = true
-	root.BackgroundColor3 = mark.shape == "fleurs" and AZURE or IVORY
+	root.BackgroundColor3 = (mark.shape == "fleurs" or mark.shape == "crowns") and AZURE or IVORY
 	local rounded = Instance.new("UICorner")
 	rounded.CornerRadius = UDim.new(0, 6)
 	rounded.Parent = root
@@ -118,6 +124,13 @@ function StartFlags.build(parent, nationId, year, w, h)
 			local silhouette = square(root, at[1], at[2], size)
 			silhouette.Name = "RoyalFleur"
 			polygon(silhouette, fleur, math.clamp(math.floor(size), 7, 14), GOLD)
+		end
+	elseif mark.shape == "crowns" then
+		local size = math.min(w * 0.27, h * 0.39)
+		for _, at in ipairs({{.30,.33},{.70,.33},{.50,.72}}) do
+			local silhouette = square(root, at[1], at[2], size)
+			silhouette.Name = "MedievalSwedishCrown"
+			polygon(silhouette, crown, math.clamp(math.floor(size), 7, 14), GOLD)
 		end
 	elseif mark.shape == "christ_cross" then
 		local size = math.min(w, h) * 0.83

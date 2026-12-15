@@ -10,7 +10,7 @@
 | 포르투갈 | 흰 안쪽 십자가를 품은 붉은 그리스도 기사단 십자 | [포르투갈 대통령실 역사문서관](https://www.arquivo.presidencia.pt/details?detailsType=Description&id=130674)에서 카라벨의 십자·마누엘 1세 관계. **왕실·항해 문장 약식**, 특정 국기 재현 또는 [1910~11년 공화국기](https://www.presidencia.pt/presidente-da-republica/a-presidencia/simbolos-nacionais/)가 아니다. |
 | 네덜란드 | 미확인 | [국가기록원 1581년 폐위 선언](https://nationaalarchief.nl/beleven/onderwijs/bronnenbox/plakkaat-van-verlatinge-1581). 1517년 독립 공화국기는 표시하지 않는다. |
 | 에스파냐 | 미확인 | [스페인 해군](https://armada.defensa.gob.es/ArmadaPortal/page/Portal/ArmadaEspannola/conocenosespeciales/prefLang-es/02dia-de-las-fuerzas-armadas--07dia-de-las-fuerzas-armadas-2012--01conoce-a-la-armada--00historiade-la-armada--05origen-bandera-espanola-es)의 적황 해군기 1785년, [해군 저널의 1506 부르고뉴 기원](https://armada.defensa.gob.es/archivo/rgm/2014/04/201404.pdf#page=147). 기존 매끈한 X를 부르고뉴 군기로 재사용하지 않는다. |
-| 스웨덴 | 미확인 | [스웨덴 왕실](https://www.kungahuset.se/sveriges-monarki/kungahusets-symboler)은 주요 청황 십자기를 1560년 이후 증거로 설명한다. 당시 세 왕관 문장은 별도 도안 검토 대상이다. |
+| 스웨덴 | 푸른 바탕에 금빛 열린 왕관 세 개 | [스웨덴 왕실](https://www.kungahuset.se/sveriges-monarki/kungahusets-symboler)의 1330년대 왕·국가 상징과 1448년 칼 크누트손 인장·[국가기록원 1485년 세 왕관 방패](https://riksarkivet.se/Media/pdf-filer/DMS_Uppland_1-10.pdf#page=103). **세 왕관 문장 약식**, 1560년 이후 청황 십자기가 아니다. |
 | 베네치아 | 미확인 | [메트 1500–1510년 성 마르코 사자](https://www.metmuseum.org/art/collection/search/199748)는 문장의 동시대 근거다. [1667–70년 네덜란드기록](https://www.rijksmuseum.nl/en/collection/object/Vlag-van-Venetie--c4303b7682d23dd52f78a17dd1a0a324)은 뒤 시기의 구체적 깃발이므로 1517년 기로 그대로 복제하지 않는다. |
 | 오스만 | 미확인 | [튀르키예 대통령실](https://www.tccb.gov.tr/en/presidency/turkishflag/)의 붉은 바탕 흰 초승달·별은 현재 규격이다. [문화부 학술지](https://taed.ktb.gov.tr/Eklenti/102401%2C83turk-arkeolojii-ve-etnografya-dergisieng83pdf.pdf?0=#page=95)의 역사적 모티프 변형은 동일 규격의 1517년 국기 증거가 아니다. |
 | 스와힐리 해안 | 미확인 | [유네스코의 스와힐리 해안 도시 유산](https://whc.unesco.org/en/list/144)은 복수 도시의 항로·교역을 설명한다. 통일 국기로 표시하지 않는다. |
@@ -20,4 +20,4 @@
 | 조선 | 미확인 | [행정안전부 태극기 제정 기록](https://www.mois.go.kr/chd/sub/a05/birth/screen.do)은 1883년이다. [국립중앙박물관 조선 왕실 인장](https://www.museum.go.kr/MUSEUM/contents/M0701040000.do?arcId=5205&catCustomType=post&catId=93&cp=214&schM=view&sv=)은 국기와 다른 종류이고, 당대 전각을 현대 문자로 재현하지 않는다. |
 | 누에바 에스파냐 | 수립 전 | [멕시코 INAH](https://lugares.inah.gob.mx/es/pagina-de-elemento/2062)의 1535년 부왕 취임 및 [1519년 베라크루스 시정부](https://lugares.inah.gob.mx/es/node/4836). 1517년의 실제 부왕령 깃발은 표시하지 않되 게임 선택은 유지한다. |
 
-기존 등록표에서 이 네 곳에 연결된 것으로 검증 가능한 국가별 역사 이미지 번호는 없었다. 기존 두 도형을 재사용하고 두 문장은 UI 도형으로만 렌더링한다. 새 파일형 원화·Roblox 자산 등록 없음. 다른 연도는 확인된 적 없는 도안을 고르지 않는다.
+기존 등록표에서 이 네 곳에 연결된 것으로 검증 가능한 국가별 역사 이미지 번호는 없었다. 기존 두 도형을 재사용하고 세 문장은 UI 도형으로만 렌더링한다. 새 파일형 원화·Roblox 자산 등록 없음. 다른 연도는 확인된 적 없는 도안을 고르지 않는다.
