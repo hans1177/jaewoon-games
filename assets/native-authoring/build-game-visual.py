@@ -2611,7 +2611,7 @@ def reconstruct_verified_source():
     if architecture is not None:
         if (ARGS.profile!='building' or body_plan!='WORLD' or not isinstance(architecture,dict)
                 or 'riseScale' not in architecture or ('eaveRatio' in architecture)==('autoEave' in architecture)
-                or set(architecture)-{'eaveRatio','autoEave','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys','interior','culture','repairHoles','autoRepairHoles','damage','fortification','restoreParts'}
+                or set(architecture)-{'eaveRatio','autoEave','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys','interior','culture','repairHoles','autoRepairHoles','damage','fortification','restoreParts','autoRestoreParts'}
                 or architecture.get('scope','HEIGHT') not in ('HEIGHT','COMPONENTS')
                 or recipe.get('detail','KEEP')!='KEEP' or recipe.get('add') or recipe.get('remove')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
@@ -2674,6 +2674,13 @@ def reconstruct_verified_source():
                     or repair_names or architecture.get('damage') is not None or architecture.get('fortification') is not None
                     or wall_scale!=1. or architecture['riseScale']!=1.))):
             raise RuntimeError('BUILDING_RECONSTRUCTION_RESTORE_PARTS_SPEC_INVALID')
+        auto_restore=architecture.get('autoRestoreParts',False)
+        if (type(auto_restore) is not bool or (auto_restore and (
+                restore_parts or repair_names or auto_repair or culture_plan is not None or rebuild_roof
+                or shape_keys or storeys!=1 or architecture.get('scope','HEIGHT')!='HEIGHT'
+                or architecture.get('damage') is not None or architecture.get('fortification') is not None
+                or wall_scale!=1. or architecture['riseScale']!=1.))):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_AUTO_RESTORE_SPEC_INVALID')
         damage=architecture.get('damage')
         if damage is not None:
             if (not isinstance(damage,dict) or not {'stage','parts'}<=set(damage) or set(damage)-{'stage','parts','debris'}
@@ -2713,7 +2720,7 @@ def reconstruct_verified_source():
         raise RuntimeError('RECONSTRUCTION_MORPH_OUT_OF_BOUNDS')
     if architecture is not None and (architecture.get('rebuildRoof') or architecture.get('storeys',1)>1) and any(value!=1. for value in morph.values()):
         raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_REQUIRES_FIXED_WALLS')
-    if architecture is not None and (architecture.get('repairHoles') or architecture.get('autoRepairHoles') or architecture.get('damage') or architecture.get('fortification') or architecture.get('restoreParts')) and any(value!=1. for value in morph.values()):
+    if architecture is not None and (architecture.get('repairHoles') or architecture.get('autoRepairHoles') or architecture.get('damage') or architecture.get('fortification') or architecture.get('restoreParts') or architecture.get('autoRestoreParts')) and any(value!=1. for value in morph.values()):
         raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_REQUIRES_FIXED_SOURCE')
     detail=recipe.get('detail','KEEP')
     if detail not in ('KEEP','LOW_POLY','SMOOTH','EDGE_BEVEL'):
@@ -4519,8 +4526,8 @@ def reconstruct_verified_source():
             structural_evidence['sourceTopologyPreserved']=False
         if not total_filled:
             raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_NO_ELIGIBLE_HOLES')
-    if architecture is not None and architecture.get('restoreParts'):
-        # 검토 지정 부재를 실제 대칭 근거가 있는 위치에만 복원한다.
+    if architecture is not None and (architecture.get('restoreParts') or architecture.get('autoRestoreParts')):
+        # 검토 지정 부재 또는 반복 대칭 근거가 충분한 후보를 실제 위치에 복원한다.
         # 임의 벽체 생성 및 창문/출입구의 추정 폐쇄를 금지한다.
         from mathutils import Matrix
         from mathutils.bvhtree import BVHTree
@@ -4546,7 +4553,67 @@ def reconstruct_verified_source():
                                     [tuple(t.vertices) for t in slab.data.loop_triangles],all_triangles=True)
         occupied=list(bounds.values())
         restored=[]
-        for row in architecture['restoreParts']:
+        auto_restore=architecture.get('autoRestoreParts',False)
+        restore_rows=architecture.get('restoreParts',[])
+        automatic_witnesses=[]
+        if auto_restore:
+            # 기존 기초 중심 대칭에서 반복된 동일 계열의 부재 쌍을 확인한다.
+            # 한 번에 단일 확실한 결손만 후보로 선정하고 여러 해석이 가능하면 중단한다.
+            if len(original_meshes)>128:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_AUTO_RESTORE_SEARCH_LIMIT')
+            members=[obj for obj in original_meshes if roles.get(obj) in ('WALL','COLUMN','ROOF','GABLE')
+                     and not obj.constraints and not obj.animation_data and not obj.data.has_custom_normals]
+            signatures={obj:(roles[obj],len(obj.data.vertices),len(obj.data.polygons),
+                        tuple(slot.material.name if slot.material else None for slot in obj.material_slots))
+                        for obj in members}
+            possible=[]
+            for axis in (0,1):
+                plane=(fa[axis]+fb[axis])*.5
+                reflected={}
+                for obj in members:
+                    a,b=bounds[obj]
+                    if a[axis]<=plane+tolerance and b[axis]>=plane-tolerance:
+                        continue
+                    low=a.copy();high=b.copy()
+                    low[axis],high[axis]=2*plane-b[axis],2*plane-a[axis]
+                    reflected[obj]=(low,high)
+                pairs={}
+                for obj,(low,high) in reflected.items():
+                    a,b=bounds[obj]
+                    matches=[other for other in reflected if other!=obj and signatures[other]==signatures[obj]
+                             and all(abs(low[i]-bounds[other][0][i])<=tolerance
+                                     and abs(high[i]-bounds[other][1][i])<=tolerance for i in range(3))]
+                    pairs[obj]=matches
+                for obj,(low,high) in reflected.items():
+                    if pairs[obj]:continue
+                    a,b=bounds[obj]
+                    # 기초 밖/기존 부재가 점유하는 위치는 복원 후보에서 제거한다.
+                    margin=.15 if roles[obj] in ('ROOF','GABLE') else tolerance
+                    if any(low[i]<fa[i]-margin or high[i]>fb[i]+margin for i in (0,1)):
+                        continue
+                    if any(all(min(high[i],q[i])-max(low[i],p[i])>tolerance for i in range(3))
+                           for p,q in occupied):
+                        continue
+                    witnesses=[]
+                    used=set()
+                    for left in members:
+                        if left==obj or left in used or signatures[left]!=signatures[obj] or len(pairs.get(left,[]))!=1:
+                            continue
+                        right=pairs[left][0]
+                        if right==obj or right in used or pairs.get(right)!=[left]:
+                            continue
+                        p,q=bounds[left]
+                        if any(abs((q[i]-p[i])-(b[i]-a[i]))>tolerance for i in range(3)):
+                            continue
+                        witnesses.append([left.name,right.name])
+                        used.update((left,right))
+                    if len(witnesses)>=2:
+                        possible.append(({'source':obj.name,'axis':'X' if axis==0 else 'Y'},witnesses))
+            if len(possible)!=1:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_AUTO_RESTORE_AMBIGUOUS_OR_NO_MATCH')
+            row,automatic_witnesses=possible[0]
+            restore_rows=[row]
+        for row in restore_rows:
             obj=source_by_name.get(row['source'])
             role=roles.get(obj)
             if (obj is None or role not in ('WALL','COLUMN','ROOF','GABLE')
@@ -4629,7 +4696,9 @@ def reconstruct_verified_source():
                              'axis':row['axis'],'planeSourceUnits':plane,'targetBounds':[low,high],
                              'symmetryWitnesses':witnesses[:8]})
         structural_evidence['missingPartRestore']={'parts':restored,'sourceTopologyPreserved':True,
-            'sourceMaterialsAndUvRetained':True,'reviewedTemplatesRequired':True,
+            'sourceMaterialsAndUvRetained':True,'reviewedTemplatesRequired':not auto_restore,
+            'selectionMode':'UNIQUE_REPEATED_SYMMETRIC_COMPONENT' if auto_restore else 'EXPLICIT_REVIEWED_TEMPLATE',
+            'automaticWitnessPairs':automatic_witnesses,'semanticVisualReviewRequired':True,
             'arbitraryMissingPartsInferred':False,'runtimeVerified':False}
         structural_evidence['sourceTopologyPreserved']=False
     final_triangles=0
