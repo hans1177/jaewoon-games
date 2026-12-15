@@ -58,7 +58,7 @@ local Sites: { Site } = {
 	{ id = "gibraltar_cliff", name = "지브롤터 바위 절벽", portId = "gibraltar", minLevel = 3, days = 2, pool = { "zoo_barbary_ape" } },
 	{ id = "gibraltar_cave", name = "지브롤터 동굴 해변", portId = "gibraltar", minLevel = 3, days = 2, pool = { "zoo_dolphin", "geo_strait_gibraltar" } },
 	{ id = "lisbon_navigators", name = "리스본 항해자 기록실", portId = "lisbon", minLevel = 2, days = 1, pool = { "geo_trade_winds", "relic_astrolabe" } },
-	{ id = "dublin_potatoes", name = "아일랜드 감자밭", portId = "dublin", minLevel = 1, days = 1, pool = { "bot_potato" } },
+	{ id = "dublin_potatoes", name = "아일랜드 감자밭", portId = "dublin", minLevel = 1, days = 1, fromYear = 1600, pool = { "bot_potato" } },
 	{ id = "edinburgh_coast", name = "포스 만 해안", portId = "edinburgh", minLevel = 1, days = 1, pool = { "zoo_seal", "zoo_salmon" } },
 	{ id = "hadrian_hills", name = "북쪽 로마 방벽", portId = "edinburgh", minLevel = 4, days = 3, pool = { "site_hadrian_wall" } },
 	{ id = "edinburgh_hospital", name = "에든버러 병원", portId = "edinburgh", minLevel = 3, days = 1, pool = { "med_lime_scurvy", "phi_empiricism" } },
