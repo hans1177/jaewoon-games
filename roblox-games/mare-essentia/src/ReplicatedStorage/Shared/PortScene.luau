@@ -3773,9 +3773,45 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			if canWalk then
 				for group in legGroups do
 					local point = footAnchors[group]
-					if point then table.insert(groundFeet, basePivot:PointToObjectSpace(Vector3.new(point.X, pos.Y, point.Z))) end
+					if point then table.insert(groundFeet, { group = group, point = basePivot:PointToObjectSpace(Vector3.new(point.X, pos.Y, point.Z)) }) end
 				end
 				if #groundFeet ~= requiredLegs then table.clear(groundFeet) end
+			end
+			-- 실제 상단-무릎-발목의 직접 연결만 역산 대상으로 사용한다.
+			-- 이름 또는 계층이 불명확한 리그와 분리 메시는 기존 동작을 유지한다.
+			local groundChains = {}
+			if canWalk and #groundFeet == requiredLegs then
+				for _, limb in animalJoints do
+					if not limb.group or not limb.joint:IsA("Bone") or limb.legChild then continue end
+					local upper = limb.joint
+					local knee, foot
+					for _, child in upper:GetChildren() do
+						local n = child.Name:lower()
+						if child:IsA("Bone") and (n:find("knee", 1, true) or n:find("lower", 1, true) or n:find("shin", 1, true)) then
+							if knee then knee = nil; break end
+							knee = child
+						end
+					end
+					if not knee then continue end
+					for _, child in knee:GetChildren() do
+						local n = child.Name:lower()
+						if child:IsA("Bone") and (n:find("foot", 1, true) or n:find("hoof", 1, true) or n:find("paw", 1, true)) then
+							if foot then foot = nil; break end
+							foot = child
+						end
+					end
+					if not foot then continue end
+					local a, b, c = upper.TransformedWorldCFrame.Position, knee.TransformedWorldCFrame.Position, foot.TransformedWorldCFrame.Position
+					local l1, l2 = (b - a).Magnitude, (c - b).Magnitude
+					local line = c - a
+					if math.min(l1, l2, line.Magnitude) < 0.015 then continue end
+					local pole = b - a - line.Unit * (b - a):Dot(line.Unit)
+					if pole.Magnitude < 0.005 then continue end
+					-- 원래 굽힘 방향과 발목-바닥 높이를 모델 피벗 기준으로 보존한다.
+					groundChains[limb.group] = { upper = upper, knee = knee, foot = foot, kneeBase = knee.Transform,
+						footBase = foot.Transform, pole = basePivot:VectorToObjectSpace(pole.Unit),
+						sole = math.clamp(c.Y - pos.Y, 0, math.min(l2, 0.8)), phase = limb.phase, side = limb.side }
+				end
 			end
 			m:SetAttribute("AnimalFacing", if facingKnown then "ANATOMICAL_FORWARD" else "UNVERIFIED_STATIC")
 			m:SetAttribute("AnimalLegGroups", legCount)
@@ -3789,7 +3825,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				animalJoints = animalJoints, animalParts = animalParts, canWalk = canWalk, homeFloor = pos.Y,
 				forward = rigForward,
 				groundOffset = 0, groundTarget = 0, groundCheckAt = 0, travelPhase = 0,
-				groundFeet = groundFeet, groundUp = Vector3.yAxis, groundUpTarget = Vector3.yAxis })
+				groundFeet = groundFeet, groundChains = groundChains, groundHits = {}, groundUp = Vector3.yAxis, groundUpTarget = Vector3.yAxis })
 		end
 		local lay = zoneLayout(info.portId, lvl, info.hasShipyard, info.sim and info.sim.buildings)
 		local has = {}
@@ -12469,17 +12505,19 @@ function PortScene.build(info, onFacility)
 							Vector3.new(0, -14, 0), animalGround)
 						w.groundTarget = 0
 						w.groundUpTarget = Vector3.yAxis
+						table.clear(w.groundHits)
 						if ground and ground.Normal.Y > 0.7 and math.abs(ground.Position.Y - w.homeFloor) < 1.4 then
 							w.groundTarget = ground.Position.Y - w.homeFloor
 						end
 						if hasGait and #w.groundFeet > 0 then
 							local samples, normalSum = {}, Vector3.zero
 							for _, foot in w.groundFeet do
-								local at = destination + heading:VectorToWorldSpace(foot)
+								local at = destination + heading:VectorToWorldSpace(foot.point)
 								local hit = workspace:Raycast(Vector3.new(at.X, w.homeFloor + 7, at.Z),
 									Vector3.new(0, -14, 0), animalGround)
 								if hit and hit.Normal.Y > 0.7 and math.abs(hit.Position.Y - w.homeFloor) < 1.4 then
-									table.insert(samples, { foot = foot, y = hit.Position.Y })
+									table.insert(samples, { foot = foot.point, y = hit.Position.Y })
+									w.groundHits[foot.group] = { position = hit.Position, normal = hit.Normal }
 									normalSum += hit.Normal
 								end
 							end
@@ -12578,6 +12616,65 @@ function PortScene.build(info, onFacility)
 							end
 							limb.pose = (limb.pose or CFrame.identity):Lerp(targetPose, blend)
 							limb.joint.Transform = limb.base * limb.pose
+						end
+						-- [발별 접지] 기존 보행 자세를 기준으로 실제 지면의 높이만 보정한다.
+						-- 두 분절 길이를 유지하고 무릎 굽힘 방향과 발목 자세를 보존한다.
+						for group, chain in w.groundChains do
+							local upper, knee, foot = chain.upper, chain.knee, chain.foot
+							if not upper.Parent or knee.Parent ~= upper or foot.Parent ~= knee then continue end
+							-- 매 프레임 기존 기준으로 역산하여 이전 보정이 누적되지 않는다.
+							knee.Transform, foot.Transform = chain.kneeBase, chain.footBase
+							local hit = w.groundHits[group]
+							local gait = ((step + chain.phase) % (math.pi * 2)) / (math.pi * 2)
+							local weight = 1
+							if moving then
+								-- 지지 구간은 지면을 따라가고 들어 올리는 구간은 기존 보행을 보존한다.
+								weight = if gait < 0.6 then math.min(1, gait / 0.08, (0.6 - gait) / 0.08) else 0
+							elseif action == "scratch" or action == "stretch" then weight = 0 end
+							if not hit or weight <= 0 then continue end
+							local u = upper.TransformedWorldCFrame
+							local kl, fl = knee.CFrame * chain.kneeBase, foot.CFrame * chain.footBase
+							local k, f = u * kl, u * kl * fl
+							local a, b, c = u.Position, k.Position, f.Position
+							local l1, l2 = (b - a).Magnitude, (c - b).Magnitude
+							if math.min(l1, l2) < 0.015 then continue end
+							local delta = c - hit.position
+							if Vector3.new(delta.X, 0, delta.Z).Magnitude > math.max(0.25, l1 + l2) then continue end
+							-- 캐시된 지면의 법선으로 현재 발 위치 높이를 예측한다. 추가 레이캐스트는 하지 않는다.
+							local floorY = hit.position.Y - (hit.normal.X * delta.X + hit.normal.Z * delta.Z) / hit.normal.Y
+							local correction = math.clamp(floorY + chain.sole - c.Y, -math.min(l1,l2)*0.28, math.min(l1,l2)*0.28) * weight
+							if math.abs(correction) < 0.001 then continue end
+							local reach = c + Vector3.yAxis * correction - a
+							if reach.Magnitude < 0.001 then continue end
+							local dir = reach.Unit
+							local dist = math.clamp(reach.Magnitude, math.abs(l1-l2)+0.001, l1+l2-0.001)
+							local pole = pivot:VectorToWorldSpace(chain.pole)
+							pole -= dir * pole:Dot(dir)
+							if pole.Magnitude < 0.001 then continue end
+							local along = (l1*l1 - l2*l2 + dist*dist) / (2*dist)
+							local bend = math.sqrt(math.max(0, l1*l1 - along*along))
+							local wantedKnee = a + dir*along + pole.Unit*bend
+							local wantedFoot = a + dir*dist
+							-- 상단과 무릎 각각 최대 25도만 보정한다. 반대 방향 특이점은 원본 유지.
+							local from, to = (b-a).Unit, (wantedKnee-a).Unit
+							local axis = from:Cross(to)
+							local angle = math.acos(math.clamp(from:Dot(to), -1, 1))
+							if angle > math.rad(25) or (axis.Magnitude < 0.0001 and angle > 0.001) then continue end
+							local ur = if axis.Magnitude > 0.0001 then CFrame.fromAxisAngle(u:VectorToObjectSpace(axis.Unit), angle) else CFrame.identity
+							local ku = u * ur * kl
+							local lower = ku:VectorToWorldSpace(fl.Position)
+							local desired = wantedFoot - ku.Position
+							if desired.Magnitude < 0.001 then continue end
+							from, to = lower.Unit, desired.Unit
+							axis = from:Cross(to)
+							angle = math.acos(math.clamp(from:Dot(to), -1, 1))
+							if angle > math.rad(25) or (axis.Magnitude < 0.0001 and angle > 0.001) then continue end
+							local kr = if axis.Magnitude > 0.0001 then CFrame.fromAxisAngle(ku:VectorToObjectSpace(axis.Unit), angle) else CFrame.identity
+							local newFoot = ku * kr * fl
+							local ankle = newFoot.Rotation:ToObjectSpace(f.Rotation)
+							upper.Transform = upper.Transform * ur
+							knee.Transform = chain.kneeBase * kr
+							foot.Transform = chain.footBase * CFrame.identity:Lerp(ankle, 0.85)
 						end
 						for _, limb in w.animalParts do
 							local pitch, yaw, roll, footLift = 0, 0, 0, 0
