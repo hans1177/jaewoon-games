@@ -15,7 +15,7 @@ local Role = {
 local effort = { burst = 7, dive = 8, anchor = 6, port = 5, starboard = 5, steady = 3, surface = 1, tired = 1, move = 1 }
 local vulnerable = { steady = true, surface = true, tired = true, move = true }
 local helmFor = { port = -1, starboard = 1 }
-local birdModes = { off = true, bait = true, switch = true }
+local birdModes = { off = true, bait = true, shot = true }
 
 local function bound(n, lo, hi)
 	return math.max(lo, math.min(n, hi))
@@ -35,14 +35,13 @@ function Rules.new(role, seed, legendary, birdMode)
 		turn = 0, maxTurns = legendary and 25 or Rules.MaxTurns,
 		distance = legendary and 84 or 68, tension = legendary and 31 or 26,
 		bird = birdMode == "off" and "off" or "idle",
-		birdSide = seed % 2 == 0 and -1 or 1, birdUntil = 0, target = "fish",
+		birdSide = seed % 2 == 0 and -1 or 1, birdUntil = 0,
 		status = "active", caught = nil,
 	}
 end
 
 function Rules.cue(state)
 	local pattern = Role[state.role]
-	if state.target == "bird" then return "bird_window" end
 	local base = pattern[(state.turn + state.seed % #pattern) % #pattern + 1]
 	if math.floor(state.seed / 7) % 2 == 1 then
 		if base == "port" then return "starboard" end
@@ -54,10 +53,10 @@ end
 -- A command is deliberately fixed-width, enumerated and does not contain progress, time or reward data.
 local function validCommand(command)
 	if type(command) ~= "table" or not whole(command.helm, -1, 1) or not whole(command.line, -1, 1)
-		or type(command.haul) ~= "boolean" or type(command.switch) ~= "boolean"
-		or (command.switch and command.haul) then return false end
+		or type(command.haul) ~= "boolean" or type(command.shoot) ~= "boolean"
+		or (command.shoot and command.haul) or (command.shoot and command.line ~= 0) then return false end
 	for field in pairs(command) do
-		if field ~= "helm" and field ~= "line" and field ~= "haul" and field ~= "switch" then return false end
+		if field ~= "helm" and field ~= "line" and field ~= "haul" and field ~= "shoot" then return false end
 	end
 	return true
 end
@@ -68,19 +67,14 @@ function Rules.step(state, command)
 	if type(state) ~= "table" or state.status ~= "active" then return false, "not_active" end
 	if not validCommand(command) then return false, "invalid_command" end
 	local cue = Rules.cue(state)
-	if command.switch then
-		if state.target ~= "fish" or state.birdMode ~= "switch" or state.bird ~= "warning" then
-			return false, "cannot_switch"
-		end
-		-- The fish is forfeited immediately; there is no path back to fish or two captures.
-		state.target = "bird"
-		state.bird = "targeted"
-		state.birdUntil = state.turn + 3
-	elseif state.target == "bird" then
-		if command.haul and command.helm == state.birdSide and state.turn <= state.birdUntil then
-			state.status, state.caught = "caught", "bird"
-		elseif state.turn >= state.birdUntil then
-			state.status, state.bird = "escaped", "bird_away"
+	if command.shoot then
+		if state.birdMode ~= "shot" or state.bird ~= "warning" then return false, "no_shot_window" end
+		-- The server caller validates the existing game weapon and shot entitlement. The fish is
+		-- forfeited immediately even on a miss. There is no second shot or double harvest.
+		if state.turn == state.birdUntil and command.helm == state.birdSide then
+			state.status, state.caught, state.bird = "caught", "bird", "shot"
+		else
+			state.status, state.bird = "escaped", "shot_missed"
 		end
 	else
 		local toward = helmFor[cue]
