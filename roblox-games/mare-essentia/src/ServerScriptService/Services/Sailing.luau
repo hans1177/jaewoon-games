@@ -295,7 +295,7 @@ return function(D, S)
 		if manualSchool and type(ctx.fishSchoolId) == "function" then
 			local now = schoolClock(ctx)
 			local issued, id = pcall(ctx.fishSchoolId)
-			if now and issued and type(id) == "string" and #id == 36 and string.match(id, "^[%x%-]+$")
+			if now and issued and type(id) == "string" and #id == 36 and string.match(tostring(id), "^[%x%-]+$")
 				and event.amount >= 10 and event.amount <= 25 then
 				local amount = math.max(0, math.min(event.amount, S.State.maxSupplies() - state.ship.supplies))
 				if amount >= 2 then
