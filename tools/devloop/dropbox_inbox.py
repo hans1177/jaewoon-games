@@ -365,6 +365,9 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
         blocked_ids = {str(v) for row in safety["blockedAssets"] for v in row.get("assetIds", [])}
         if digest in blocked:
             raise ValueError("MODEL_PROOF_BLOCKED")
+        # 비공개 보관은 등록/공개 전송 의사가 아니다. 동일 원본 증빙을 확인한 후에도 보관 상태만 유지한다.
+        if proof.get("intakeMode") == "PRIVATE_ARCHIVE_ONLY":
+            return proof, "MODEL_PRIVATE_ARCHIVE_ONLY"
         # 오너 직접 등록 승인 몬스터: 승인된 실제 원본 6종만 기존 입고를 허용한다.
         if proof.get("source") == "owner-directed-original-monster":
             allowed = {
@@ -435,28 +438,41 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
                 raise ValueError("MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID")
             if transfer_only:
                 return proof, None
-            review = proof.get("sourceVisualContentReview", {})
-            frames = review.get("frameSha256", [])
-            if (proof.get("registrationStatus") != "APPROVED_SOURCE_VISUAL_FIT"
-                    or proof.get("reviewedSha256") != digest or proof.get("visualQualityApproved") is not True
-                    or proof.get("historicalFitVerified") is not True
-                    or review.get("reviewScope") != "SOURCE_REGISTRATION_ONLY"
-                    or review.get("method") != "VIBE_AGENT_VISUAL_REVIEW"
-                    or review.get("targetAssetKey") != key or review.get("sourceSha256") != digest
-                    or review.get("registrationApproved") is not True or review.get("uncertain") is not False
-                    or any(review.get(k) is not True for k in ("subjectMatch", "contentSafe", "silhouetteClear", "visualQuality", "historicalFit"))
-                    or not isinstance(frames, list) or len(frames) != 3 or len(set(frames)) != 3
-                    or not all(re.fullmatch(r"[0-9a-f]{64}", h) for h in frames)):
-                return proof, "MODEL_TRUSTED_REVIEW_REQUIRED"
+            # 기존 본판 검수 증빙이 갱신되면 드롭박스 원본을 재전송하지 않는다.
+            # 검수 항목만 달라질 수 있으며 출처·권리·대상 키·원본 해시는 모두 같은 쌍이어야 한다.
+            review_fields = {"registrationStatus", "registrationApproved", "reviewedSha256",
+                             "visualQualityApproved", "historicalFitVerified", "sourceVisualContentReview"}
+            provenance = {k: v for k, v in proof.items() if k not in review_fields}
+            reviewed_pairs = {}
             for folder in ("inbox/Animals", "inbox-hold/Animals", "animals"):
                 rel = "roblox-games/mare-essentia/assets/" + folder + "/" + fn
                 try:
                     staged = subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + rel], stderr=subprocess.DEVNULL, timeout=20)
                     receipt = subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + rel + ".license.json"], stderr=subprocess.DEVNULL, timeout=20)
-                    if staged == data and receipt == raw:
-                        return proof, None
-                except subprocess.SubprocessError:
+                    if staged != data or len(receipt) > MAX_PROOF:
+                        continue
+                    reviewed = json.loads(receipt)
+                    if (not isinstance(reviewed, dict)
+                            or {k: v for k, v in reviewed.items() if k not in review_fields} != provenance):
+                        continue
+                    review = reviewed.get("sourceVisualContentReview", {})
+                    frames = review.get("frameSha256", [])
+                    if (reviewed.get("registrationStatus") != "APPROVED_SOURCE_VISUAL_FIT"
+                            or reviewed.get("reviewedSha256") != digest or reviewed.get("visualQualityApproved") is not True
+                            or reviewed.get("historicalFitVerified") is not True
+                            or review.get("reviewScope") != "SOURCE_REGISTRATION_ONLY"
+                            or review.get("method") != "VIBE_AGENT_VISUAL_REVIEW"
+                            or review.get("targetAssetKey") != key or review.get("sourceSha256") != digest
+                            or review.get("registrationApproved") is not True or review.get("uncertain") is not False
+                            or any(review.get(k) is not True for k in ("subjectMatch", "contentSafe", "silhouetteClear", "visualQuality", "historicalFit"))
+                            or not isinstance(frames, list) or len(frames) != 3 or len(set(frames)) != 3
+                            or not all(re.fullmatch(r"[0-9a-f]{64}", h) for h in frames)):
+                        continue
+                    reviewed_pairs[json.dumps(reviewed, sort_keys=True, ensure_ascii=False)] = reviewed
+                except (subprocess.SubprocessError, OSError, ValueError, TypeError, AttributeError):
                     continue
+            if len(reviewed_pairs) == 1:
+                return next(iter(reviewed_pairs.values())), None
             return proof, "MODEL_TRUSTED_REVIEW_REQUIRED"
         if proof.get("license") == "PROJECT_ORIGINAL_ART":
             if (kind != "People" or not re.fullmatch(r"(?:outfit_|hair_|acc_)[a-z0-9_]+\.glb", fn)
@@ -956,7 +972,8 @@ def export_produced_models(src, entries, registry):
             if selected is not None and (key, hashlib.sha256(data).hexdigest()) not in selected:
                 continue
             metadata = json.loads(raw)
-            if metadata.get("refinementVersion") or metadata.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED"):
+            if (metadata.get("intakeMode") == "PRIVATE_ARCHIVE_ONLY"
+                    or metadata.get("refinementVersion") or metadata.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED")):
                 continue
             if "/inbox-hold/" in name and metadata.get("derived") is not True:
                 # 기존 원경 증빙의 originalSources 형식은 기존 출처 검사가 정규화한다.
@@ -1170,7 +1187,7 @@ def main():
             proof_hash = [item.get("content_hash") for item in proof_entries]
             prev = state["files"].get(path)
             if prev and prev.get("content_hash") == e.get("content_hash") and prev.get("status") not in ("recheck", "pending_batch_conflict") and (
-                    not model or (prev.get("status") in ("accepted", "already_approved") and prev.get("proof_hash") == proof_hash)):
+                    not model or (prev.get("status") in ("accepted", "already_approved", "private_archive_only") and prev.get("proof_hash") == proof_hash)):
                 if prev.get("status") != "pending_review":
                     continue
                 card = "CardArt/" + os.path.splitext(fn)[0]
@@ -1262,8 +1279,13 @@ def main():
                         if not reason and checked_proof != json.loads(raw_proof):
                             raw_proof = (json.dumps(checked_proof, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
                         if (not dry and reason == "MODEL_TRUSTED_REVIEW_REQUIRED" and checked_proof
-                                and kind in {"Town", "Naval", "Terrain", "Castle", "Interior"}
-                                and checked_proof.get("derived") is True
+                                and ((kind in {"Town", "Naval", "Terrain", "Castle", "Interior"}
+                                      and checked_proof.get("derived") is True)
+                                     or (kind == "Animals" and checked_proof.get("source") == "owner-directed-original-production"
+                                         and checked_proof.get("registrationStatus") == "HOLD_VISUAL_FIT_QA"
+                                         and not registered.get("assetId")
+                                         and checked_proof.get("redistributionAllowed") is True
+                                         and checked_proof.get("intakeMode") != "PRIVATE_ARCHIVE_ONLY"))
                                 and checked_proof.get("visualQualityApproved") is not True
                                 and checked_proof.get("historicalFitVerified") is not True
                                 and not checked_proof.get("reviewedSha256")
@@ -1287,7 +1309,8 @@ def main():
                                     for target in reversed(created):
                                         os.remove(target)
                                     raise
-                                log("DROPBOX_SCENERY_SOURCE_REVIEW_STAGED", kind + "/" + out_name, digest)
+                                log("DROPBOX_ANIMAL_SOURCE_REVIEW_STAGED" if kind == "Animals" else "DROPBOX_SCENERY_SOURCE_REVIEW_STAGED",
+                                    kind + "/" + out_name, digest)
                     except RuntimeError:
                         reason = "MODEL_PROOF_DOWNLOAD_FAILED"
                 if not reason:
@@ -1310,7 +1333,8 @@ def main():
                            for suffix in ("", ".license.json")):
                         reason = "MODEL_DESTINATION_EXISTS"
                 if reason:
-                    rec.update(status="pending_model_proof", file=out_name, sha256=digest, reason=reason)
+                    rec.update(status="private_archive_only" if reason == "MODEL_PRIVATE_ARCHIVE_ONLY" else "pending_model_proof",
+                               file=out_name, sha256=digest, reason=reason)
                     if prev and all(prev.get(k) == rec.get(k) for k in ("content_hash", "proof_hash", "status", "reason")):
                         rec["at"] = prev.get("at", rec["at"])
                     state["files"][path] = rec
@@ -1474,7 +1498,7 @@ def main():
     lines = ["# 드롭박스 자동 인입 최근 결과", "", f"갱신: {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%M} UTC", ""]
     groups = {}
     pending = {"pending_review", "pending_model_proof", "pending_batch_conflict",
-               "pending_zoology_review", "pending_zoology_replacement", "recheck"}
+               "pending_zoology_review", "pending_zoology_replacement", "private_archive_only", "recheck"}
     for rec in state["files"].values():
         status, kind = rec.get("status"), rec.get("kind")
         if status not in pending or kind not in IMAGE_KINDS | MODEL_KINDS:
@@ -1488,7 +1512,7 @@ def main():
         lines += ["", "## 최근 인입 항목", ""]
     rows = sorted(state["files"].items(), key=lambda kv: kv[1].get("at", ""), reverse=True)[:80]
     lines += ["| 시각 | 파일 | 결과 | 이유 |", "|---|---|---|---|"]
-    labels = {"accepted": "후보 반입", "rejected": "거부", "pending_review": "검수 대기", "pending_model_proof": "모델 증빙·검수 대기", "pending_batch_conflict": "일괄 충돌 검수 대기", "pending_zoology_review": "동물 원화 시각 검수 대기", "pending_zoology_replacement": "동물 원화 교체 보류", "already_approved": "동일 원본 보존", "recheck": "재검사"}
+    labels = {"accepted": "후보 반입", "rejected": "거부", "pending_review": "검수 대기", "pending_model_proof": "모델 증빙·검수 대기", "private_archive_only": "비공개 보관 전용(등록 제외)", "pending_batch_conflict": "일괄 충돌 검수 대기", "pending_zoology_review": "동물 원화 시각 검수 대기", "pending_zoology_replacement": "동물 원화 교체 보류", "already_approved": "동일 원본 보존", "recheck": "재검사"}
     for p, r in rows:
         lines.append(f"| {r.get('at','')} | `{p}` | {labels.get(r.get('status'), '미확인')} | {r.get('reason','')} |")
     # 내용 변화 없는 정기 회차는 기존 갱신 시각과 파일 바이트를 보존한다.
