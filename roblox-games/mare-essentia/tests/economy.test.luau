@@ -300,8 +300,10 @@ do
 	check("기술 재채택 비용·효과 중복 없음", second == 0 and t.treasury == treasury - steam.cost and t.civBonus.craft == 1.2, second)
 	local view = Eco.technologyView(t, Eco.year(c))
 	local audit = rowAt(t, "civic_appropriation_audit", view.year)
+	local repertoire = rowAt(t, "performance_repertory", view.year)
 	check("항구 기술 조회는 현재 연도와 역사 참고값을 함께 보존",
-		view.total == #Eco.CIVIL_TECH + 2 and view.adopted > 0 and #view.rows == view.total and view.year == 1650
+		view.total == #Eco.CIVIL_TECH + 3 and repertoire ~= nil and repertoire.dossierProject and repertoire.status == "dossier"
+		and repertoire.discipline == "art" and repertoire.since == nil and view.adopted > 0 and #view.rows == view.total and view.year == 1650
 		and rowAt(t, steam.id, view.year).since == 1712 and rowAt(t, steam.id, view.year).status == "adopted"
 		and audit ~= nil and audit.status == "dossier" and audit.since == nil)
 	check("다른 항구는 자기 조건이 없으면 늦게 실용화", not c.towns.amsterdam.civTech.steam_pumping)
@@ -642,9 +644,12 @@ do
 		local londonTechnology = Econ.town(st, "london").technology
 		local auditRow
 		for _, row in ipairs(londonTechnology.rows) do
-			if row.id == "civic_appropriation_audit" then auditRow = row; break end
+			if row.id == "civic_appropriation_audit" then auditRow = row end
 		end
-		check("백과 기술 상태를 항구 조회에서 노출", londonTechnology.total == #Eco.CIVIL_TECH + 2
+		local rep
+		for _, row in ipairs(londonTechnology.rows) do if row.id == "performance_repertory" then rep = row; break end end
+		check("백과 기술 상태를 항구 조회에서 노출", londonTechnology.total == #Eco.CIVIL_TECH + 3
+			and rep ~= nil and rep.performanceRepertory and rep.facility == "hall"
 			and auditRow ~= nil and auditRow.dossierProject and auditRow.facility == "hall" and auditRow.operatingRetention == 0.05)
 		check("항구 브랜드 산업 단계를 기존 경제 화면으로 전달", #Econ.town(st, "london").industries > 0)
 		local before = Econ.town(st, "london").tech
