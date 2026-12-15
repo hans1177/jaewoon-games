@@ -419,8 +419,10 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
      const t=values[a]/(values[a]-values[b]),p=add(points[a],mul(diff(points[b],points[a]),t)),eps=.002;
      const n=[0,1,2].map(axis=>{const d=[0,0,0];d[axis]=eps;return field(add(p,d))-field(diff(p,d));});
      const byBone=new Map();for(const q of parts){const d=q.dist(p);byBone.set(q.b,Math.min(byBone.get(q.b)??Infinity,d));}
-     const best=[...byBone].sort((a,b)=>a[1]-b[1]).slice(0,2),blend=1/(1+Math.exp(Math.min(60,(best[1][1]-best[0][1])/.045)));
-     const v=vertex(0,best[0][0],p,n,(p[2]-lo[2])/(hi[2]-lo[2]),(p[1]-lo[1])/(hi[1]-lo[1]),best[1][0],blend);
+     // 가까운 네 관절에 정규화한 거리 가중치를 분배해 피부 경계를 부드럽게 연결한다.
+      const best=[...byBone].sort((a,b)=>a[1]-b[1]).slice(0,4),score=best.map(([,d])=>Math.exp(-(d-best[0][1])/.045)),total=score.reduce((a,b)=>a+b,0);
+     const v=vertex(0,best[0][0],p,n,(p[2]-lo[2])/(hi[2]-lo[2]),(p[1]-lo[1])/(hi[1]-lo[1]));
+      for(let i=0;i<4;i++){g.bones[v*4+i]=best[i][0];g.weights[v*4+i]=score[i]/total;}
      cache.set(key,v);return v;
    }
    function face(a,b,c){
@@ -903,7 +905,8 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
          const upper=joints[l.knee].position,lower=joints[wolf?l.ankle:l.foot].position,L1=Math.hypot(...upper),L2=Math.hypot(...lower);
          const d=Math.max(Math.abs(L1-L2)+1e-6,Math.min(L1+L2-1e-6,dist)),dir=norm(delta);
          // 기준 자세의 무릎 방향을 보존해 좌우 다리가 안쪽으로 뒤집히지 않도록 한다.
-         const rest=crocodile?[l.side,0,l.p===0?-.40:.40]:diff(world[l.knee],world[l.hip]);
+         // 늑대의 앞·뒷다리 굽힘 방향을 고정해 반복 보행 중 역산 특이점을 피한다.
+          const rest=wolf?[l.side*.35,0,l.p===0?1:-1]:crocodile?[l.side,0,l.p===0?-.40:.40]:diff(world[l.knee],world[l.hip]);
          let pole=diff(rest,mul(dir,dot(rest,dir)));
          if(Math.hypot(...pole)<1e-5){const fallback=[l.side*.25,0,l.p===0?.5:-.5];pole=diff(fallback,mul(dir,dot(fallback,dir)));}
          const along=(L1*L1-L2*L2+d*d)/(2*d),bend=Math.sqrt(Math.max(0,L1*L1-along*along));
