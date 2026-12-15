@@ -13,21 +13,21 @@ export type TaxonStatus = "species" | "group" | "scene" | "variant" | "alias"
 export type CaptureClass = "large" | "observation"
 export type ObservationReason = "ordinary" | "stationary" | "unresolved_size" | "no_existing_encounter"
 	| "shore" | "drifter" | "group_scene" | "bird"
-export type BirdEncounter = { mode: "in_game_shot", requiresInterference: true }
+export type BirdEncounter = { read mode: "in_game_shot", read requiresInterference: true }
 export type Entry = {
-	id: string,
-	taxonStatus: TaxonStatus,
-	habitat: Habitat,
-	behavior: Behavior?,
-	captureClass: CaptureClass,
-	requiredLifeStage: "adult"?,
-	inSeaCards: boolean,
-	observationReason: ObservationReason?,
-	birdEncounter: BirdEncounter?, -- #2 전용 별도 경로. 기존 방해 판정·승인 모델 없이는 비활성.
-	modelStatus: "missing" | "ambient_only",
-	modelAssetKey: string?, -- 종·모션·사용권·실행을 확인한 포획 모델만 허용. 현재 없음.
-	ambientModelAssetKey: string?, -- 이미 쓰는 관찰 외형 기록. 포획에 전달하지 않음.
-	relatedCardId: string?, -- 같은 종 어장 별칭/색 변이 관계. 모델 권한 상속 아님.
+	read id: string,
+	read taxonStatus: TaxonStatus,
+	read habitat: Habitat,
+	read behavior: Behavior?,
+	read captureClass: CaptureClass,
+	read requiredLifeStage: "adult"?,
+	read inSeaCards: boolean,
+	read observationReason: ObservationReason?,
+	read birdEncounter: BirdEncounter?, -- #2 전용 별도 경로. 기존 방해 판정·승인 모델 없이는 비활성.
+	read modelStatus: "missing" | "ambient_only",
+	read modelAssetKey: string?, -- 종·모션·사용권·실행을 확인한 포획 모델만 허용. 현재 없음.
+	read ambientModelAssetKey: string?, -- 이미 쓰는 관찰 외형 기록. 포획에 전달하지 않음.
+	read relatedCardId: string?, -- 같은 종 어장 별칭/색 변이 관계. 모델 권한 상속 아님.
 }
 
 local byId: { [string]: Entry } = {}
