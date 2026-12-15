@@ -1,41 +1,41 @@
 {
-  "runId": "49433318598",
+  "runId": "49597208397",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "3b757b9e4e6ac367990f535a99995229362af81c",
+  "sourceRevision": "b0a06db4df12011bf322d6e6ff09728c5ee925c1",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-49433318598",
+    "name": "studio-frames-49597208397",
     "retentionDays": 1,
-    "runId": "49433318598"
+    "runId": "49597208397"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "5187dca14a0931bceaea456b5d1c97a4a304f1e3",
+  "mainShaAtArchive": "a6326cbe5c54fc3930ff982f302b2958a6cc661d",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
-    "plannedSteps": 58,
-    "completedSteps": 27,
+    "plannedSteps": 102,
+    "completedSteps": 12,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 19,
-    "capturedFrames": 7,
+    "plannedFrames": 24,
+    "capturedFrames": 1,
     "abortedEarly": true
   },
   "errors": [
-    "step26:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] :101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:57: TOWN_CENTRAL_PLAZA_AUDIT_EMPTY | text"
+    "step11:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:78: NPC_GROUND_MOVEMENT_EVIDENCE_MISSING | text"
   ],
   "compositeErrors": {
     "groups": [
       {
-        "signature": "TOWN_CENTRAL_PLAZA_AUDIT_EMPTY",
+        "signature": "NPC_GROUND_MOVEMENT_EVIDENCE_MISSING",
         "count": 1,
         "steps": [
-          26
+          11
         ],
         "screenshots": [],
         "screenshotFiles": [],
@@ -44,20 +44,14 @@
     ],
     "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 31,
-    "consoleErrors": [
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "[TRUNCATED DUE TO LENGTH LIMIT] [MareEssentia] 모델 불러오기 실패 Town/veracruz_bld_customs 95739105614373 HTTP 403 (Forbidden) [MareEssentia] 모델 불러오기 실패 Town/veracruz_bld_dock_shed 128163938163249 HTTP 403 (Forbidden) [MareEssentia] 모델 불러오기 실패 Town/veracruz_bld_exchange 121527524797179 HTTP 403 (Forbidden) [MareEssentia] 모델 불러오기 실패 Town/veracruz_bld_fort_wall 114770512088300 HTTP 403 (Forbidden) [MareEssentia] 모델 불러오기 실패 Town/veracruz_bld_granary 92824306511580 HTTP 403 (Forbidden) [MareEssentia] 모델 불러"
-      }
-    ],
+    "remainingSteps": 90,
+    "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "3b757b9e4e6ac367990f535a99995229362af81c",
+    "sourceRevision": "b0a06db4df12011bf322d6e6ff09728c5ee925c1",
     "exactScript": false,
-    "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
+    "mapBlob": "b25ae2907cc96690d60a851c3038d7c4a4830eb0",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
     "requirements": [
       {
@@ -82,7 +76,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
-        "documentBlob": "cc15e7bbe61b940e44be24ad6be2f0df3c58bc6b",
+        "documentBlob": "9761bd0b86ac12a922771cf5b759c155b2d034a5",
         "requirement": "승인 아이콘 시트 및 투명 원화",
         "marker": "DOCK_ICON_ATLAS_GLOW_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -442,26 +436,24 @@
     },
     {
       "step": 5,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 6,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 7,
-      "type": "capture",
-      "name": "01_top",
+      "step": 6,
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "01_top-0.jpg"
-      ]
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 8,
@@ -480,129 +472,14 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "02_plaza",
+      "name": "life_london_over",
       "status": "PASS",
       "screenshots": [
-        "02_plaza-0.jpg"
+        "life_london_over-0.jpg"
       ]
     },
     {
       "step": 11,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 12,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "capture",
-      "name": "03_street",
-      "status": "PASS",
-      "screenshots": [
-        "03_street-0.jpg"
-      ]
-    },
-    {
-      "step": 14,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "capture",
-      "name": "04_dock",
-      "status": "PASS",
-      "screenshots": [
-        "04_dock-0.jpg"
-      ]
-    },
-    {
-      "step": 17,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "capture",
-      "name": "05_aerial",
-      "status": "PASS",
-      "screenshots": [
-        "05_aerial-0.jpg"
-      ]
-    },
-    {
-      "step": 20,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "capture",
-      "name": "06_backstreet",
-      "status": "PASS",
-      "screenshots": [
-        "06_backstreet-0.jpg"
-      ]
-    },
-    {
-      "step": 23,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "capture",
-      "name": "07_wall",
-      "status": "PASS",
-      "screenshots": [
-        "07_wall-0.jpg"
-      ]
-    },
-    {
-      "step": 26,
       "type": "luau",
       "name": "",
       "status": "FAIL",
@@ -612,9 +489,114 @@
       "failureScreenshotError": null
     },
     {
-      "step": 27,
+      "step": 12,
       "type": "luau",
       "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "capture",
+      "name": "life_london_close1",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "capture",
+      "name": "life_london_lod_near",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 21,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "capture",
+      "name": "life_london_lod_mid",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "capture",
+      "name": "life_london_lod_far",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -634,50 +616,50 @@
     },
     {
       "step": 30,
-      "type": "capture",
-      "name": "08_harbor_npc_sparring_01",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 31,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 32,
+      "step": 31,
       "type": "capture",
-      "name": "08_harbor_npc_sparring_02",
+      "name": "life_london_lod_return",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 33,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 34,
-      "type": "capture",
-      "name": "08_harbor_npc_sparring_03",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 35,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 36,
+      "step": 35,
       "type": "capture",
-      "name": "08_harbor_npc_sparring_04",
+      "name": "life_london_close2",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 36,
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -691,35 +673,35 @@
     {
       "step": 38,
       "type": "capture",
-      "name": "08_harbor_npc_sparring_05",
+      "name": "life_london_close3",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 39,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 40,
-      "type": "capture",
-      "name": "08_harbor_npc_sparring_06",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 41,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 42,
+      "step": 41,
       "type": "capture",
-      "name": "08_harbor_npc_sparring_07",
+      "name": "life_london_close4",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 42,
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -733,7 +715,7 @@
     {
       "step": 44,
       "type": "capture",
-      "name": "08_harbor_npc_sparring_08",
+      "name": "life_london_close5",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -746,22 +728,22 @@
     },
     {
       "step": 46,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 47,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
+      "step": 47,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
       "step": 48,
-      "type": "capture",
-      "name": "09_rural",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -782,7 +764,7 @@
     {
       "step": 51,
       "type": "capture",
-      "name": "10_economy",
+      "name": "life_london_later",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -803,7 +785,7 @@
     {
       "step": 54,
       "type": "capture",
-      "name": "11_npc_front",
+      "name": "life_london_later1",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -824,142 +806,342 @@
     {
       "step": 57,
       "type": "capture",
-      "name": "12_npc_hair",
+      "name": "life_london_later2",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 58,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 59,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 60,
+      "type": "capture",
+      "name": "life_london_later3",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 61,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 62,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 63,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 64,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 65,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 66,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 67,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 68,
+      "type": "capture",
+      "name": "life_nagasaki_over",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 69,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 70,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 71,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 72,
+      "type": "capture",
+      "name": "life_nagasaki_close1",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 73,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 74,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 75,
+      "type": "capture",
+      "name": "life_nagasaki_close2",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 76,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 77,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 78,
+      "type": "capture",
+      "name": "life_nagasaki_close3",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 79,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 80,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 81,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 82,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 83,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 84,
+      "type": "capture",
+      "name": "resident_trial_outfit_italy_vest_female_front",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 85,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 86,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 87,
+      "type": "capture",
+      "name": "resident_trial_outfit_italy_vest_female_side",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 88,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 89,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 90,
+      "type": "capture",
+      "name": "resident_trial_outfit_italy_vest_female_back",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 91,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 92,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 93,
+      "type": "capture",
+      "name": "resident_trial_outfit_italy_vest_male_front",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 94,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 95,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 96,
+      "type": "capture",
+      "name": "resident_trial_outfit_italy_vest_male_side",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 97,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 98,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 99,
+      "type": "capture",
+      "name": "resident_trial_outfit_italy_vest_male_back",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 100,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 101,
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "01_top-0.jpg",
-      "sha256": "18ce4fa79fada4e07db944094bc8bcfb68fc6b6f5e70900d48992394258439d6",
+      "name": "life_london_over-0.jpg",
+      "sha256": "c00c8869798717b397ff8f55703d046a0f01e594044ce4dd77e368f6200cc50d",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 490,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49433318598"
-    },
-    {
-      "name": "02_plaza-0.jpg",
-      "sha256": "4d8f3c0de641f382f203d18854af9d9797342e4943e1b22c4cb70a24cee3140e",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 490,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49433318598"
-    },
-    {
-      "name": "03_street-0.jpg",
-      "sha256": "4354925bcfcdcfa5bdc5abc0591de33f15445ae0b2fdbbd491c8fded7a64e10d",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 490,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49433318598"
-    },
-    {
-      "name": "04_dock-0.jpg",
-      "sha256": "84fb8e5a049bb6a62366740a469c781b4c029023e744aeac1060491aa031d716",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 490,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49433318598"
-    },
-    {
-      "name": "05_aerial-0.jpg",
-      "sha256": "4dd24e1baaa1988bc3e75b0170b809b8a262dc55fad421a8943839a76daf5c65",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 490,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49433318598"
-    },
-    {
-      "name": "06_backstreet-0.jpg",
-      "sha256": "4d55006c2284362e6648be21ec9f57d2604121e52564cb887551b941fad0fded",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 490,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49433318598"
-    },
-    {
-      "name": "07_wall-0.jpg",
-      "sha256": "ad634e63ee88343ff535c88870335ea9409c41cb781773f5174d10ce3685311e",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 490,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49433318598"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49597208397"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 7,
+    "checked": 1,
     "invalid": 0,
-    "uniqueImages": 7,
+    "uniqueImages": 1,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "01_top-0.jpg",
-        "bytes": 47144,
-        "width": 1311,
-        "height": 490,
-        "status": "PASS"
-      },
-      {
-        "name": "02_plaza-0.jpg",
-        "bytes": 96884,
-        "width": 1311,
-        "height": 490,
-        "status": "PASS"
-      },
-      {
-        "name": "03_street-0.jpg",
-        "bytes": 87688,
-        "width": 1311,
-        "height": 490,
-        "status": "PASS"
-      },
-      {
-        "name": "04_dock-0.jpg",
-        "bytes": 96550,
-        "width": 1311,
-        "height": 490,
-        "status": "PASS"
-      },
-      {
-        "name": "05_aerial-0.jpg",
-        "bytes": 98052,
-        "width": 1311,
-        "height": 490,
-        "status": "PASS"
-      },
-      {
-        "name": "06_backstreet-0.jpg",
-        "bytes": 81964,
-        "width": 1311,
-        "height": 490,
-        "status": "PASS"
-      },
-      {
-        "name": "07_wall-0.jpg",
-        "bytes": 87759,
+        "name": "life_london_over-0.jpg",
+        "bytes": 198864,
         "width": 1311,
         "height": 490,
         "status": "PASS"

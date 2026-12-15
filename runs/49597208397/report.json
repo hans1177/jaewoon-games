@@ -1,0 +1,257 @@
+{
+ "sourceRevision": "b0a06db4df12011bf322d6e6ff09728c5ee925c1",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "bound\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "BUILD london true table: 0x0714807ff80521d2\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "BUILD london true table: 0x6fea3efb80db2cfa\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "LIFE n=11 bubbles=0 clock=9.1 | 제인/merchant/먹보 · 신앙심 깊음/work/inspect ; 마사/sailor/수줍음 · 아침형/work/inspect ; 엘리자베스/guard/수다쟁이 · 수줍음/work/stretch ; 헨리/craftsman/먹보 · 신앙심 깊음/work/pack ; 윌리엄/farmer/게으름뱅이 · 수줍음/recovery/listen ; 토머스/fisher/먹보 · 신앙심 깊음/work/inspect ; 제인/official/먹보 · 아침형/work/pack ; 앤/laborer/올빼미 · 수줍음/recovery/look ; 마사/clergy/먹보 · 수다쟁이/recovery/listen ; 마사/merchant/올빼미 · 수줍음/commute/gossip ; 토머스/sailor/먹보 · 일벌레/work/sweep\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "OVER\ntext"
+  },
+  {
+   "step": 10,
+   "capture": "life_london_over",
+   "files": 1
+  }
+ ],
+ "errors": [
+  "step11:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:78: NPC_GROUND_MOVEMENT_EVIDENCE_MISSING | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 11,
+   "type": "luau",
+   "context": "Client",
+   "signature": "NPC_GROUND_MOVEMENT_EVIDENCE_MISSING",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:78: NPC_GROUND_MOVEMENT_EVIDENCE_MISSING | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35013
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 758
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 24465
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 8007
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 20642
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 6013
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 868
+  },
+  {
+   "step": 7,
+   "type": "wait",
+   "elapsedMs": 1507
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 905
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 1015
+  },
+  {
+   "step": 10,
+   "type": "capture",
+   "elapsedMs": 3090
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 14055
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 102,
+  "completedSteps": 12,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 24,
+  "capturedFrames": 1,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 11,
+  "type": "luau",
+  "elapsedMs": 7916,
+  "context": "Client",
+  "lastScreenshot": "life_london_over",
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": false,
+    "error": "MCP timeout: tools/call"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-18240",
+  "sourceRevision": "b0a06db4df12011bf322d6e6ff09728c5ee925c1",
+  "startedAt": "2026-12-15T17:49:51.810Z",
+  "endedAt": "2026-12-15T17:51:48.874Z",
+  "durationSeconds": 117.3,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "20/1",
+  "bytes": 3860478,
+  "sha256": "dc251b2033e22adaec2c50a1c51d5b779922f2deb0d9bcfaa95b3b3840edc8e7",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.723
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.736
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.494
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 60.959
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 68.966
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 89.608
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 95.621
+   },
+   {
+    "step": 7,
+    "type": "wait",
+    "name": "",
+    "seconds": 96.489
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 97.998
+   },
+   {
+    "step": 9,
+    "type": "wait",
+    "name": "",
+    "seconds": 98.903
+   },
+   {
+    "step": 10,
+    "type": "capture",
+    "name": "life_london_over",
+    "seconds": 99.918
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 103.008
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "NPC_GROUND_MOVEMENT_EVIDENCE_MISSING",
+    "count": 1,
+    "steps": [
+     11
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 90,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
