@@ -55,14 +55,19 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
  const torso=bird||reptile?addJoint('Spine2',spine,bird?[0,.04,-.10]:[0,0,tortoise?-.11:-.22]):hips;
  const neck1=bird||reptile?addJoint('Neck1',torso,bird?[0,.10,-.19]:[0,tortoise?.025:0,tortoise?-.29:-.25]):torso;
  const neck2=bird||reptile?addJoint('Neck2',neck1,bird?[0,.06,-.10]:[0,tortoise?.045:0,tortoise?-.14:-.15]):torso;
- const head=addJoint('Head',neck2,bird?[0,.025,-.085]:aquatic?[0,0,cetacean?-.72:-.43]:reptile?[0,0,tortoise?-.14:-.18]:[0,.08,id==='golem'?0:-.49]);
+ // 흉곽·허리·목은 기존 몸통 형상 중심과 길이를 따라 나눈다.
+ const wolf=id==='wolf',wolfChest=wolf?addJoint('Spine_Chest',torso,[0,.015,-.29]):torso,
+   wolfLoin=wolf?addJoint('Spine_Loin',torso,[0,.005,.34]):torso,
+   wolfNeck=wolf?addJoint('Neck_Base',wolfChest,[0,.055,-.05]):neck2,
+   wolfNeckTip=wolf?addJoint('Neck_Tip',wolfNeck,[0,.005,-.09]):neck2;
+ const head=addJoint('Head',wolfNeckTip,wolf?[0,.005,-.06]:bird?[0,.025,-.085]:aquatic?[0,0,cetacean?-.72:-.43]:reptile?[0,0,tortoise?-.14:-.18]:[0,.08,id==='golem'?0:-.49]);
  const jaw=addJoint(bird?'Beak':id==='beetle'?'Horn':id==='spider'?'Fangs':id==='golem'?'Core':'Jaw',head,bird?[0,-.04,-.125]:aquatic?[0,cetacean?-.12:-.055,cetacean?-.19:-.10]:reptile?[0,tortoise?-.04:-.065,tortoise?-.05:-.12]:[0,-.10,-.14]);
  const swimBody=[],swimTail=[],fins=[];
  if(aquatic){
    const length=cetacean?.50:.26;
    for(let i=0;i<3;i++)swimBody.push(addJoint('Body'+(i+2),i?swimBody[i-1]:hips,[0,0,length]));
  }
- const tail=addJoint(bird?'TailFan':aquatic||reptile?'Tail1':'Tail',aquatic?swimBody[2]:bird||reptile?hips:torso,bird?[0,-.015,.33]:aquatic?[0,0,cetacean?.39:.19]:reptile?[0,-.035,tortoise?.46:.56]:[0,.06,.53]);
+ const tail=addJoint(bird?'TailFan':aquatic||reptile?'Tail1':'Tail',aquatic?swimBody[2]:bird||reptile?hips:wolf?wolfLoin:torso,wolf?[0,.055,.19]:bird?[0,-.015,.33]:aquatic?[0,0,cetacean?.39:.19]:reptile?[0,-.035,tortoise?.46:.56]:[0,.06,.53]);
  let tailFin=null,dorsal=null;
  if(aquatic){
    swimTail.push(tail);
@@ -87,11 +92,14 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
      anatomy={hip:[side*bodyX,bodyY,bodyZ],knee:[side*(kneeX-bodyX),kneeY-bodyY,kneeZ-bodyZ],
        foot:[side*(ankleX-kneeX),.04-cfg.height-kneeY,ankleZ-kneeZ]};
    }
-   const hip=addJoint(bird?'Leg_Upper_'+suffix:reptile?legName+'_Upper':prefix,bird||reptile?hips:torso,anatomy?anatomy.hip:bird?[side*.12,-.12,.05]:reptile?[side*(tortoise?.28:.25),-.07,depth*(tortoise?.72:1.02)]:id==='wolf'?[side*.19,-.14,depth*.88]:[side*(id==='golem'?.34:.30),id==='golem'?-0.54:-.22,depth*.96]);
-   const knee=addJoint(bird?'Leg_Lower_'+suffix:reptile?legName+'_Lower':prefix+'Knee',hip,anatomy?anatomy.knee:bird?[side*.015,-.23,.07]:reptile?[side*(tortoise?.09:.19),tortoise?-.16:-.10,p===0?-.035:.07]:id==='wolf'?[side*.02,-.34,p===0?.035:-.13]:[side*(id==='golem'?.03:.30),id==='golem'?-.57:-.27,.03]);
-   const foot=addJoint(bird?'Leg_Foot_'+suffix:reptile?legName+'_Foot':prefix+'Foot',knee,anatomy?anatomy.foot:bird?[0,-.23,-.09]:reptile?[side*.018,tortoise?-.18:-.12,-.045]:id==='wolf'?[side*.01,-.34,p===0?-.035:.13]:[side*.06,id==='golem'?-.42:-.30,-.10]);
+   const parent=wolf?(p===0?wolfChest:wolfLoin):bird||reptile?hips:torso;
+   const hip=addJoint(bird?'Leg_Upper_'+suffix:reptile?legName+'_Upper':prefix,parent,wolf?diff(add(world[torso],[side*.19,-.14,depth*.88]),world[parent]):anatomy?anatomy.hip:bird?[side*.12,-.12,.05]:reptile?[side*(tortoise?.28:.25),-.07,depth*(tortoise?.72:1.02)]:id==='wolf'?[side*.19,-.14,depth*.88]:[side*(id==='golem'?.34:.30),id==='golem'?-0.54:-.22,depth*.96]);
+   const knee=addJoint(bird?'Leg_Lower_'+suffix:reptile?legName+'_Lower':prefix+'Knee',hip,anatomy?anatomy.knee:bird?[side*.015,-.23,.07]:reptile?[side*(tortoise?.09:.19),tortoise?-.16:-.10,p===0?-.035:.07]:wolf?[side*.02,p===0?-.30:-.25,p===0?.045:-.15]:[side*(id==='golem'?.03:.30),id==='golem'?-.57:-.27,.03]);
+   // 앞다리 손목·뒷다리 비절을 분리하고 기존 발끝 기준 높이를 유지한다.
+   const ankle=wolf?addJoint(prefix+(p===0?'Wrist':'Hock'),knee,[side*.01,p===0?-.26:-.28,p===0?-.03:.25]):knee;
+   const foot=addJoint(bird?'Leg_Foot_'+suffix:reptile?legName+'_Foot':prefix+'Foot',ankle,wolf?[0,p===0?-.12:-.15,p===0?-.015:-.10]:anatomy?anatomy.foot:bird?[0,-.23,-.09]:reptile?[side*.018,tortoise?-.18:-.12,-.045]:id==='wolf'?[side*.01,-.34,p===0?-.035:.13]:[side*.06,id==='golem'?-.42:-.30,-.10]);
    const toe=reptile?addJoint(legName+'_Toe',foot,[0,-.005,-.075]):foot;
-   legs.push({hip,knee,foot,toe,p,side});
+   legs.push({hip,knee,ankle,foot,toe,p,side});
  }
  if(id==='golem'){
    for(const side of [-1,1]){
@@ -334,10 +342,11 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    function ell(b,c,rad){parts.push({b,dist(p){const q=diff(p,c),k0=Math.hypot(...q.map((x,i)=>x/rad[i])),k1=Math.hypot(...q.map((x,i)=>x/(rad[i]*rad[i])));return k1>1e-10?k0*(k0-1)/k1:-Math.min(...rad);}});}
    function limb(b,a,z,r0,r1){const v=diff(z,a),l=v.reduce((n,x)=>n+x*x,0);parts.push({b,dist(p){const q=diff(p,a),t=Math.max(0,Math.min(1,q.reduce((n,x,i)=>n+x*v[i],0)/l));return Math.hypot(...diff(q,mul(v,t)))-(r0+(r1-r0)*t);}});}
    const center=world[torso],h=world[head];
-   ell(torso,add(center,[0,.015,-.29]),[.30,.32,.36]);
+   ell(wolfChest,add(center,[0,.015,-.29]),[.30,.32,.36]);
    ell(torso,add(center,[0,-.025,.05]),[.24,.23,.38]);
-   ell(torso,add(center,[0,.005,.34]),[.27,.27,.30]);
-   limb(torso,add(center,[0,.07,-.34]),h,.24,.19);
+   ell(wolfLoin,add(center,[0,.005,.34]),[.27,.27,.30]);
+   limb(wolfNeck,world[wolfNeck],world[wolfNeckTip],.24,.21);
+   limb(wolfNeckTip,world[wolfNeckTip],h,.21,.19);
    ell(head,add(h,[0,.045,-.06]),[.20,.20,.23]);
    ell(head,add(h,[0,-.025,-.26]),[.14,.11,.20]);
    ell(jaw,add(h,[0,-.115,-.22]),[.12,.08,.16]);
@@ -345,7 +354,8 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    for(const l of legs){
      const hip=world[l.hip],knee=world[l.knee],foot=world[l.foot];
      limb(l.hip,add(hip,[0,.15,0]),knee,l.p===0?.145:.16,.105);
-     limb(l.knee,knee,foot,.105,.075);
+     limb(l.knee,knee,world[l.ankle],.105,.082);
+     limb(l.ankle,world[l.ankle],foot,.082,.075);
      ell(l.foot,add(foot,[0,-.01,-.043]),[.10,.075,.13]);
    }
    const tb=world[tail],tm=add(tb,[0,-.13,.23]),tt=add(tb,[0,-.28,.48]);
@@ -595,6 +605,13 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
      if(id==='serpent')angles[tail][1]+=.47*side*act;
      if(id==='spider')angles[head][1]+=.23*side*act;
    }
+   if(wolf){
+     const body=angles[torso],look=angles[head];
+     angles[wolfChest]=[.12*body[0],.18*body[1],.12*body[2]];
+     angles[wolfLoin]=[-.10*body[0],-.14*body[1],-.10*body[2]];
+     angles[wolfNeck]=mul(look,.24);angles[wolfNeckTip]=mul(look,.16);angles[head]=mul(look,.60);
+     for(const l of legs)angles[l.ankle]=[-.30*angles[l.knee][0],0,0];
+   }
    return angles;
  }
  const doc={asset:{version:'2.0',generator:'Jaewoon shared GRAPHICS_PRODUCTION creature'},
@@ -701,7 +718,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    const fast=clip.toLowerCase()==='run',duty=arthropod?(fast?.58:.72):(fast?.55:.66);
    const stride=arthropod?(id==='spider'?(fast?.25:.16):(fast?.19:.12)):id==='wolf'?(fast?.36:.24):tortoise?(fast?.15:.10):(fast?.23:.15);
    const lift=arthropod?(id==='spider'?(fast?.09:.065):(fast?.065:.045)):id==='wolf'?(fast?.115:.075):tortoise?(fast?.060:.040):(fast?.085:.055);
-   const drop=arthropod?(id==='spider'?.055:.045):id==='wolf'?.078:tortoise?.055:.060;
+   const drop=arthropod?(id==='spider'?.055:.045):id==='wolf'?.105:tortoise?.055:.060;
    const dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);
    const qmul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
    const inv=q=>[-q[0],-q[1],-q[2],q[3]];
@@ -726,8 +743,8 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
          const phase=(t+(arthropod?(l.p%2)*.5:l.p===0?0:.5)+(l.side<0?0:.5))%1;
          const stance=phase<duty,u=stance?phase/duty:(phase-duty)/(1-duty);
          const swing=u*u*(3-2*u),z=stance?stride*(u-.5):stride*(.5-swing),y=stance?0:lift*Math.sin(Math.PI*u)**2;
-         const target=add(world[l.foot],[0,y,z]),A=positions[l.hip],delta=diff(target,A),dist=Math.hypot(...delta);
-         const upper=joints[l.knee].position,lower=joints[l.foot].position,L1=Math.hypot(...upper),L2=Math.hypot(...lower);
+         const paw=add(world[l.foot],[0,y,z]),target=wolf?diff(paw,joints[l.foot].position):paw,A=positions[l.hip],delta=diff(target,A),dist=Math.hypot(...delta);
+         const upper=joints[l.knee].position,lower=joints[wolf?l.ankle:l.foot].position,L1=Math.hypot(...upper),L2=Math.hypot(...lower);
          const d=Math.max(Math.abs(L1-L2)+1e-6,Math.min(L1+L2-1e-6,dist)),dir=norm(delta);
          // 기준 자세의 무릎 방향을 보존해 좌우 다리가 안쪽으로 뒤집히지 않도록 한다.
          const rest=diff(world[l.knee],world[l.hip]);
@@ -739,7 +756,9 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
          rot[l.hip]=aim(upper,rotate(inv(parent),diff(knee,A)));
          const upperWorld=qmul(parent,rot[l.hip]);
          rot[l.knee]=aim(lower,rotate(inv(upperWorld),diff(foot,knee)));
-         rot[l.foot]=inv(qmul(upperWorld,rot[l.knee]));
+         const lowerWorld=qmul(upperWorld,rot[l.knee]);
+         if(wolf){rot[l.ankle]=inv(lowerWorld);rot[l.foot]=[0,0,0,1];}
+         else rot[l.foot]=inv(lowerWorld);
          if(l.toe!==l.foot)rot[l.toe]=[0,0,0,1];
        }
      }
