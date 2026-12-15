@@ -26,6 +26,8 @@ add(require(script.Parent.EarlyCampaignWarNarratives))
 add(require(script.Parent.EarlyRegionalQuestNarratives))
 add(require(script.Parent.RegionalScholarQuestNarratives))
 
+add(require(script.Parent.RouenOrchardJournal).narrative)
+
 local Narrative = {}
 function Narrative.forStage(questId: unknown, nodeId: unknown, status: unknown): Scene?
 	if type(questId) ~= "string" or nodeId ~= questId then return nil end
