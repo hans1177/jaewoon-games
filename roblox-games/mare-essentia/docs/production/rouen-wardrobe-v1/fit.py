@@ -144,6 +144,12 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
  eps=max_offset*0.0001
  moved=0
  largest=0.0
+ rework=alignment.get('learningRework') if isinstance(alignment,dict) else None
+ clearance=0.0
+ if rework is not None:
+  if rework.get('sourceSha256')!=file_hash(src) or rework.get('strategy')!='BOUNDED_OUTER_CLEARANCE' or rework.get('fitRevision')!=file_hash(Path(__file__)) or rework.get('templateSha256')!=template_sha:
+   raise ValueError('Learning rework identity mismatch')
+  clearance=max_offset*.02
  # Cast outward from each reference vertex; use the farthest cloth surface
  # along that ray, leaving unrelated body areas unchanged. This is a
  # first-pass sculpt candidate, not proof of full enclosure or native fit.
@@ -166,7 +172,9 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
    if distance_left<=0:break
    start+=normal*advance
   if farthest is not None:
-   offset=min(max_offset,farthest+eps)
+   # [검증 실패 재가공] 동일 원본의 관통 실패에서만 작은 여유 후보를 만든다.
+   # 실제 교차점과 기존 최대 이동 한도를 보존하며 착용 합격으로 취급하지 않는다.
+   offset=min(max_offset,farthest+eps+clearance)
    v.co=inv@(origin+normal*offset)
    moved+=1
    largest=max(largest,offset)
@@ -191,6 +199,7 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
   'alignmentMethod':alignment.get('method') if isinstance(alignment,dict) else 'EXPLICIT_REST_MATRIX',
   'alignmentVerified':False,'skinWeightsPresent':bool(rigs),
   'restFitFeedback':alignment.get('fitFeedback') if isinstance(alignment,dict) else None,
+  'learningRework':rework,'extraClearanceLimit':clearance,
   'candidateSha256':file_hash(target),
   'alignment':None if isinstance(alignment,dict) else [[float(x) for x in row] for row in alignment],
   'nativeWearVerified':False,'registrationApproved':False,
@@ -362,12 +371,39 @@ def fit_rest_vertices(inner,vertex_parts,bones,feedback=None,revision=None):
    return mapped.tolist(),error,result
  raise ValueError('Unstable anatomical alignment: '+','.join(a['reason'] for a in attempts))
 
+def read_verified_fit_experience(learning_root):
+ import json,re,subprocess
+ # [기존 바이브 학습 장부] 읽기 전용으로 정확한 자산 원본의 검증된 기록만 사용.
+ # 다른 게임/자산의 실패나 일반 경험치 점수는 피팅 품질 판정을 변경하지 않는다.
+ learning_revision=None; learning_by_sha={}
+ if learning_root:
+  learning_root=learning_root.resolve()
+  learning_revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=learning_root,text=True).strip()
+  if not re.fullmatch(r'[0-9a-f]{40}',learning_revision):raise ValueError('LEARNING_REVISION_INVALID')
+  memory=json.loads((learning_root/'.vibe2'/'experience.json').read_text(encoding='utf-8'))
+  for record in memory.get('records',[]):
+   if not isinstance(record,dict) or record.get('verified') is not True or record.get('reusable') is not True:continue
+   if record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox':continue
+   if record.get('infrastructureFailure') is True or record.get('retrievalEligible') is False or record.get('quarantineReason'):continue
+   if str(record.get('outcome','')).upper() not in ('PASS','FAIL'):continue
+   identity=record.get('id')
+   if not isinstance(identity,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',identity):continue
+   for evidence in record.get('evidence',[]):
+    if not isinstance(evidence,str):continue
+    match=re.fullmatch(r'(?:asset-source-sha256|asset-sha256):([0-9a-f]{64})',evidence)
+    if match:
+     entry=learning_by_sha.setdefault(match.group(1),[])
+     if not any(x['id']==identity for x in entry):
+      entry.append({'id':identity,'outcome':str(record.get('outcome','')).upper(),'cause':str(record.get('failureCause') or '')[:160],'verifiedAt':record.get('lastVerifiedAt') or record.get('createdAt')})
+ return learning_revision,learning_by_sha
+
+
 def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
  import json,re,tempfile
  import numpy as np
  # No public derivative: all mapping files and editable models stay outside checkout.
  dest=out/'candidates';dest.mkdir(exist_ok=False)
- common_bones={b['name']:b for b in garments[0]['bones']}
+ common_bones={b['name']:b for b in args.reference_bones}
  layout=cage_layout_hash(inner['topology'],inner['loopUv'])
  commands=[];rejected=[]
  # Read recent existing private receipts, not a separate learning store.
@@ -404,6 +440,8 @@ def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
     mapped,error,fit_feedback=fit_rest_vertices(inner,vertex_parts,common_bones if shoe else bones,feedback,revision)
     plan={'method':'OFFICIAL_UV_SEAM_SOURCE_REST_CANDIDATE','sourceSha256':row['sha256'],
       'templateSha256':args.template_sha256,'layoutSha256':layout,'restVertices':mapped,'landmarkError':error,'fitFeedback':fit_feedback}
+    rework=args.learning_rework.get(row['sha256'])
+    if rework is not None:plan['learningRework']=rework
     if shoe:
      side='Left' if '_left-' in src.stem else 'Right'
      foot=[i for i,parts in enumerate(vertex_parts) if side+'Foot' in parts]
@@ -435,9 +473,11 @@ def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
    if row.get('candidateSha256')!=file_hash(blendfile) or row.get('sourceSha256')!=file_hash(src) or row.get('registrationApproved') is not False:
     raise ValueError('Private candidate identity mismatch')
    rows.append({'source':src.name,'file':blendfile.name,'receipt':proof.name,'sha256':row['candidateSha256'],
-     'restFitFeedback':row.get('restFitFeedback')})
+     'sourceSha256':row['sourceSha256'],'restFitFeedback':row.get('restFitFeedback'),
+     'learningRework':row.get('learningRework')})
  summary={'stage':'PRIVATE_CAGE_CANDIDATES','requested':len(sources),'completed':len(rows),'rows':rows,
-   'rejected':rejected,'workerFailures':len(failed),'learningState':'PENDING_NATIVE_EVIDENCE',
+   'rejected':rejected,'workerFailures':len(failed),'learningRevision':args.learning_revision,
+   'learnedReworkCount':sum(bool(r.get('learningRework')) for r in rows),'learningState':'PENDING_NATIVE_EVIDENCE',
    'nativeWearVerified':False,'registrationApproved':False}
  (out/'cage-summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
  print('MARE_WARDROBE_CANDIDATES='+str(len(rows))+'/'+str(len(sources)),flush=True)
@@ -446,9 +486,12 @@ def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
 # Official references and their measurements never enter the public checkout.
 def measure_reference(argv):
  import argparse,hashlib,json,re
+ from datetime import datetime
  parser=argparse.ArgumentParser()
  parser.add_argument('--measure-reference',action='store_true',required=True)
  parser.add_argument('--prepare-candidates',action='store_true')
+ parser.add_argument('--learning-root',type=Path)
+ parser.add_argument('--learned-only',action='store_true')
  parser.add_argument('--body-reference',type=Path,required=True)
  parser.add_argument('--body-sha256',required=True)
  parser.add_argument('--cage-template',type=Path,required=True)
@@ -475,6 +518,59 @@ def measure_reference(argv):
   if hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\x00'+raw).hexdigest()!=row['blob']:raise ValueError('Resident garment source mismatch')
   sources.append(src)
  if not sources or len(set(sources))!=len(sources):raise ValueError('Expected unique manifest sources')
+ # [학습 → 기존 가공기] 검증된 동일 원본의 최신 판정만 사용한다.
+ # 장착 불일치나 인프라 실패는 형상 변경 근거가 아니다.
+ if args.learned_only and (not args.learning_root or not args.prepare_candidates):
+  raise ValueError('Learned rework requires verified memory and candidate preparation')
+ args.learning_revision,lessons=read_verified_fit_experience(args.learning_root)
+ args.learning_rework={}
+ revision=file_hash(Path(__file__))
+ for src in sources:
+  sha=file_hash(src);dated=[]
+  for lesson in lessons.get(sha,[]):
+   try:
+    when=datetime.fromisoformat(str(lesson['verifiedAt']).replace('Z','+00:00'))
+    if when.tzinfo is None:continue
+   except (ValueError,TypeError):continue
+   dated.append((when,lesson))
+  if not dated:continue
+  newest=max(t for t,_ in dated)
+  current=[v for t,v in dated if t==newest]
+  if any(v['outcome']=='PASS' for v in current):continue
+  clipping=[v for v in current if re.search(r'clothing[ _-]*clipping|garment[ _-]*clipping|wardrobe[ _-]*clipping|복장[ \t]*관통|의상[ \t]*관통',v['cause'],re.I)]
+  if not clipping:continue
+  ids=sorted({v['id'] for v in clipping})
+  args.learning_rework[sha]={'sourceSha256':sha,'experienceIds':ids,'verifiedAt':newest.isoformat(),
+    'strategy':'BOUNDED_OUTER_CLEARANCE','fitRevision':revision,'templateSha256':args.template_sha256}
+ if args.learned_only:
+  # 기존 비공개 후보 영수증에서 이미 전송된 같은 전략만 중복 제외한다.
+  completed=set();count=0
+  previous=sorted((p for p in out.parent.iterdir() if p!=out and not p.is_symlink() and p.is_dir()
+    and re.fullmatch(r'[0-9]{5,15}-[0-9]{1,3}',p.name)),key=lambda p:tuple(map(int,p.name.split('-'))),reverse=True)
+  for prior_run in previous:
+   report=prior_run/'cage-summary.json'
+   try:
+    if report.is_symlink() or not report.is_file() or report.stat().st_size>1024*1024:continue
+    prior=json.loads(report.read_text(encoding='utf-8'))
+    if prior.get('stage')!='PRIVATE_CAGE_CANDIDATES' or prior.get('registrationApproved') is not False or not prior.get('dropboxFiles'):continue
+    count+=1
+    uploaded={(item.get('file'),item.get('sha256')) for item in prior['dropboxFiles'] if isinstance(item,dict)}
+    for row in prior.get('rows',[]):
+     sha=row.get('sourceSha256')
+     if sha not in args.learning_rework or row.get('learningRework')!=args.learning_rework[sha]:continue
+     if (row.get('file'),row.get('sha256')) in uploaded and any(name==row.get('receipt') for name,_ in uploaded):
+      completed.add(sha)
+    if count>=8:break
+   except (OSError,ValueError,TypeError,AttributeError):continue
+  reference_source=sources[0]
+  sources=[src for src in sources if file_hash(src) in args.learning_rework and file_hash(src) not in completed]
+  if not sources:
+   (out/'cage-summary.json').write_text(json.dumps({'stage':'PRIVATE_CAGE_CANDIDATES','requested':0,'completed':0,
+     'rows':[],'learningRevision':args.learning_revision,'learningState':'NO_NEW_VERIFIED_REWORK',
+     'nativeWearVerified':False,'registrationApproved':False},indent=2),encoding='utf-8')
+   print('MARE_WARDROBE_LEARNED_REWORK=0',flush=True)
+   return
+  print('MARE_WARDROBE_LEARNED_REWORK='+str(len(sources)),flush=True)
  body=scene_measurement(args.body_reference.resolve(),True);template=scene_measurement(args.cage_template.resolve(),True)
  body_uv=body.pop('_cageUv');template_uv=template.pop('_cageUv')
  inners=[v for k,v in template_uv.items() if k.lower().endswith('_innercage')]
@@ -512,6 +608,10 @@ def measure_reference(argv):
   parallel_blender([['--measure-one',str(src),'--source-sha256',file_hash(src),'--private-output',str(dest)] for src,dest in zip(sources,files)])
   garments=[json.loads(dest.read_text(encoding='utf-8')) for dest in files]
   if any(row['sha256']!=file_hash(src) for row,src in zip(garments,sources)):raise ValueError('Measurement source identity mismatch')
+  args.reference_bones=garments[0]['bones']
+  if args.learned_only:
+   if reference_source in sources:args.reference_bones=garments[sources.index(reference_source)]['bones']
+   else:args.reference_bones=scene_measurement(reference_source)['bones']
  target=out/'rest-measurements.json'
  with target.open('x',encoding='utf-8') as stream:
   json.dump({'stage':'REST_MEASUREMENTS_ONLY','body':body,'template':template,'garments':garments,'uvCorrespondence':correspondence,
@@ -542,28 +642,7 @@ def resident_inventory(argv):
  blocked=policy['livingMotionVisualQualityContract']['assetAdaptation']['contentSafety']['blockedAssets']
  blocked_paths={p for row in blocked for p in row.get('sourcePaths',[])}
  blocked_hashes={h for row in blocked for h in row.get('sha256',[])}
- # [기존 바이브 학습 장부] 읽기 전용으로 정확한 자산 원본의 검증된 기록만 사용.
- # 다른 게임/자산의 실패나 일반 경험치 점수는 피팅 품질 판정을 변경하지 않는다.
- learning_revision=None; learning_by_sha={}
- if args.learning_root:
-  learning_root=args.learning_root.resolve()
-  learning_revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=learning_root,text=True).strip()
-  if not re.fullmatch(r'[0-9a-f]{40}',learning_revision):raise ValueError('LEARNING_REVISION_INVALID')
-  memory=json.loads((learning_root/'.vibe2'/'experience.json').read_text(encoding='utf-8'))
-  for record in memory.get('records',[]):
-   if not isinstance(record,dict) or record.get('verified') is not True or record.get('reusable') is not True:continue
-   if record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox':continue
-   if record.get('infrastructureFailure') is True or record.get('retrievalEligible') is False or record.get('quarantineReason'):continue
-   if str(record.get('outcome','')).upper() not in ('PASS','FAIL'):continue
-   identity=record.get('id')
-   if not isinstance(identity,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',identity):continue
-   for evidence in record.get('evidence',[]):
-    if not isinstance(evidence,str):continue
-    match=re.fullmatch(r'(?:asset-source-sha256|asset-sha256):([0-9a-f]{64})',evidence)
-    if match:
-     entry=learning_by_sha.setdefault(match.group(1),[])
-     if not any(x['id']==identity for x in entry):
-      entry.append({'id':identity,'outcome':str(record.get('outcome','')).upper(),'cause':str(record.get('failureCause') or '')[:160]})
+ learning_revision,learning_by_sha=read_verified_fit_experience(args.learning_root)
  rows=[]; jobs=[]; seen=set()
  for folder in (game/'assets'/'people',game/'assets'/'inbox'/'People',game/'assets'/'inbox-hold'/'People'):
   if not folder.is_dir() or folder.is_symlink():continue
