@@ -3823,7 +3823,10 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 					-- 원래 굽힘 방향과 발목-바닥 높이를 모델 피벗 기준으로 보존한다.
 					groundChains[limb.group] = { upper = upper, knee = knee, foot = foot, kneeBase = knee.Transform,
 						footBase = foot.Transform, length = l1 + l2, pole = basePivot:VectorToObjectSpace(pole.Unit),
-						sole = math.clamp(c.Y - pos.Y, 0, math.min(l2, 0.8)), phase = limb.phase, side = limb.side }
+						sole = math.clamp(c.Y - pos.Y, 0, math.min(l2, 0.8)), phase = limb.phase, side = limb.side,
+						restFoot = basePivot:PointToObjectSpace(c), restHip = basePivot:PointToObjectSpace(a),
+						restLimit = math.max(0, math.min(math.min(l1, l2) * 0.35,
+							(line.Magnitude - math.abs(l1-l2)) * 0.30, (a.Y-c.Y) * 0.30)) }
 				end
 			end
 			-- 기존 종별 보폭을 실제 다리 길이로 제한한다. 모든 발의 뼈 계층이 확인된 경우만 적용한다.
@@ -3834,6 +3837,26 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				strideLimit = math.min(strideLimit, chain.length * 0.55 / 0.6)
 			end
 			if chainCount == requiredLegs then stepSize = math.max(0.05, strideLimit) end
+			-- [휴식 자세] 실제 발/무릎 계층과 굽힘 여유가 모두 확인된 종만 몸을 낮춘다.
+			-- 말·당나귀·코끼리는 기존 서서 쉬는 자세 유지. 단일 메시/불완전 리그는 강제 변형하지 않는다.
+			local restKind = if species == "dog" or species == "cat" then "sit"
+				elseif biped then "crouch"
+				elseif species == "cow" or species == "sheep" or species == "llama" or species == "pig" then "fold" else nil
+			local restDepth, restCenter, restPitch = 0, Vector3.zero, 0
+			if restKind and chainCount == requiredLegs and #animalParts == 0 then
+				restDepth = bodyExtent * 0.10
+				for _, chain in groundChains do
+					restDepth = math.min(restDepth, chain.restLimit)
+					restCenter += chain.restHip / requiredLegs
+				end
+				local radius = 0
+				for _, chain in groundChains do
+					radius = math.max(radius, (chain.restHip - restCenter).Magnitude)
+				end
+				-- 몸통 앞뒤 높이 차가 실측 다리 여유를 넘지 않게 제한한다.
+				restPitch = math.min(0.10, restDepth * 0.25 / math.max(radius, 0.1))
+			end
+			if restDepth < 0.015 then restKind, restDepth = nil, 0 end
 			-- [척추] 발 접지가 가능한 실제 스킨 리그만 기존 관절 목록에 추가한다.
 			-- 다리·머리 관절 한도는 먼저 확보하고, 척추는 최대 세 개의 명시적인 본만 사용한다.
 			if canWalk and chainCount == requiredLegs and #animalParts == 0 then
@@ -3927,6 +3950,8 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				earRange = (if species == "donkey" or species == "horse" or species == "llama" then 0.19
 					elseif species == "dog" or species == "cat" then 0.14 else 0.08),
 				alertYaw = 0, alertWeight = 0, breathPhase = 0, restWeight = 0,
+				restKind = restKind, restDepth = restDepth, restCenter = restCenter, restPitch = restPitch,
+				restAxis = basePivot:VectorToObjectSpace(rigRight), foldProgress = 0,
 				animalJoints = animalJoints, animalParts = animalParts, canWalk = canWalk, homeFloor = pos.Y,
 				forward = rigForward,
 				groundOffset = 0, groundTarget = 0, groundCheckAt = 0, travelPhase = 0,
@@ -12618,6 +12643,20 @@ function PortScene.build(info, onFacility)
 					-- [스키 이동 방지] 사지 리그 없는 원본은 통째로 미끄러지게 이동시키지 않는다.
 					local hasGait = w.canWalk == true
 					local targetD = if w.span and hasGait then math.sin(u) * w.span else 0
+					-- [휴식 전환] 기존 생활 주기 마지막 구간을 사용하고 일어선 뒤에만 이동을 재개한다.
+					local cycle = (t * 0.56) % 21
+					local previousD = w.travelD or 0
+					local nearRest = not motionEye or (motionEye - (w.base.Position + w.forward * previousD)).Magnitude < (65 + 90 * Pose.visualScale())
+					local supported = w.restKind ~= nil and w.groundUp.Y > 0.994
+					if supported then
+						for group in w.groundChains do
+							if not w.groundHits[group] then supported = false; break end
+						end
+					end
+					local foldWanted = nearRest and supported and cycle >= (if w.akind == "peck" then 18 else 17)
+					local wasFolded = w.foldProgress > 0
+					local pauseForRest = foldWanted or wasFolded
+					if pauseForRest then targetD = previousD end
 					-- 실제 남은 이동량과 몸의 정면이 일치해야 한다. 최초 위치에서 시작해 순간 이동을 막는다.
 					local d = w.travelD or 0
 					local delta = targetD - d
@@ -12628,7 +12667,7 @@ function PortScene.build(info, onFacility)
 						w.hd, w.headingStarted = want, true
 					end
 					local turn = math.atan2(math.sin(want - w.hd), math.cos(want - w.hd))
-					local turned = turn * (1 - math.exp(-5.5 * dt))
+					local turned = if pauseForRest then 0 else turn * (1 - math.exp(-5.5 * dt))
 					w.hd += turned
 					-- [뒤돌기/접지] 실제 몸 방향이 반대로 돌아가는 동안 뒷걸음질하거나 미끄러지지 않도록 감속.
 					local alignment = if math.abs(turn) < 0.12 then 1 else 0
@@ -12664,7 +12703,7 @@ function PortScene.build(info, onFacility)
 					w.lastD = d
 					local speed = if dt > 0 then walked / dt else 0
 					local moving = hasGait and w.span ~= nil and alignment > 0.25 and speed > 0.08
-					local turning = hasGait and w.span ~= nil and alignment == 0 and math.abs(turned) > 0.0001
+					local turning = not pauseForRest and hasGait and w.span ~= nil and alignment == 0 and math.abs(turned) > 0.0001
 					-- [보행 전환] 실제 전진 거리와 제자리 회전량으로 위상을 이어가며, 정지 시 자세만 감쇠한다.
 					local response = 1 - math.exp(-8 * dt)
 					local motionTarget = if moving then math.clamp(speed / 0.55, 0, 1)
@@ -12680,7 +12719,6 @@ function PortScene.build(info, onFacility)
 					end
 					local locomotion = moving or turning or w.motionWeight > 0.035
 					-- [가축별 생활] 정지 시 먹이·물·정리·휴식·귀 움직임, 이동 중 실제 보행.
-					local cycle = (t * 0.56) % 21
 					local action
 					if locomotion then action = "walk"
 					elseif #w.animalJoints + #w.animalParts == 0 then action = "rest"
@@ -12698,15 +12736,25 @@ function PortScene.build(info, onFacility)
 						action = if cycle < 6 then "look" elseif cycle < 11 then "groom"
 							elseif cycle < 16 then "stretch" else "rest"
 					end
+					-- 선행 감속 후 다리를 접고, 휴식 종료 시 역순으로 기립한다.
+					local foldTarget = if foldWanted and not locomotion then 1 else 0
+					local foldRate = if w.biped or w.restKind == "sit" then 1.4 else 0.85
+					w.foldProgress = math.clamp(w.foldProgress + (if foldTarget > w.foldProgress then 1 else -1)
+						* math.min(math.abs(foldTarget - w.foldProgress), dt * foldRate), 0, 1)
+					local fold = w.foldProgress * w.foldProgress * (3 - 2 * w.foldProgress)
+					if w.foldProgress > 0 then
+						action = if not foldWanted then "rising" elseif w.foldProgress < 1 then "lowering"
+							elseif w.restKind == "sit" then "seated_rest" elseif w.restKind == "crouch" then "crouch" else "folded_rest"
+					end
 					if action ~= w.lastAnimalAction then
 						w.lastAnimalAction = action
 						w.model:SetAttribute("AnimalActivity", action)
 					end
 					-- [생활 모션] 속도에 따른 호흡 위상을 누적해 달리기/정지 전환의 순간 튐을 없앤다.
 					w.breathPhase = (w.breathPhase + dt * 2 * math.pi * w.breathRate * (1 + 0.45 * w.fastWeight)) % (2 * math.pi)
-					w.restWeight += ((if action == "rest" then 1 else 0) - w.restWeight) * (1 - math.exp(-3 * dt))
+					w.restWeight += ((if action == "rest" or fold > 0 then 1 else 0) - w.restWeight) * (1 - math.exp(-3 * dt))
 					local destination = w.base.Position + w.forward * d
-					local close = not motionEye or (motionEye - destination).Magnitude < (65 + 90 * Pose.visualScale())
+					local close = wasFolded or w.foldProgress > 0 or not motionEye or (motionEye - destination).Magnitude < (65 + 90 * Pose.visualScale())
 					-- [다점 접지] 승인 바닥에서 중심과 기준 발 위치를 같은 기존 주기로 읽는다.
 					-- 렌더 높이·경사만 보정하고 이동 속도·거리·관절 원본은 유지한다.
 					local heading = CFrame.Angles(0, w.hd, 0) * w.base.Rotation
@@ -12780,8 +12828,18 @@ function PortScene.build(info, onFacility)
 					local gaitBob = math.abs(math.sin(step)) * (if w.akind == "peck" then 0.025 else 0.042)
 						* (1 + 0.30 * w.fastWeight)
 					local bob = if not hasGait then 0 else idleBob * (1 - w.motionWeight) + gaitBob * w.motionWeight
-					local pivot = CFrame.new(destination + Vector3.new(0, w.groundOffset + bob, 0))
+					local standingPivot = CFrame.new(destination + Vector3.new(0, w.groundOffset + bob * (1-fold), 0))
 						* groundTilt * heading
+					local pivot = standingPivot
+					if fold > 0 then
+						local center = standingPivot:PointToWorldSpace(w.restCenter)
+						local axis = standingPivot:VectorToWorldSpace(w.restAxis)
+						-- 개·고양이는 엉덩이 먼저, 라마 등은 앞다리 먼저 낮춘다. 좌우 뒤집기는 하지 않는다.
+						local pitch = if w.restKind == "sit" then w.restPitch * fold
+							elseif w.restKind == "fold" then -w.restPitch * math.sin(math.pi * fold) else 0
+						pivot = CFrame.new(0, -w.restDepth * fold, 0) * CFrame.new(center)
+							* CFrame.fromAxisAngle(axis, pitch) * CFrame.new(-center) * standingPivot
+					end
 					w.model:PivotTo(pivot)
 					if close then
 						-- [원본 관절] 다리·목·꼬리·귀·날개가 실제로 분리된 가축만 별도 움직임을 준다.
@@ -12797,7 +12855,7 @@ function PortScene.build(info, onFacility)
 							elseif action == "shake" then math.sin(t * 9) * 0.12
 							elseif action == "stretch" then -0.14 + math.sin(t * 0.75) * 0.04
 							elseif action == "preen" or action == "groom" then -0.10
-							elseif action == "rest" then -0.05 + math.sin(w.breathPhase) * 0.012
+							elseif action == "rest" or fold > 0 then -0.05 + math.sin(w.breathPhase) * 0.012
 							else math.sin(t * 0.9) * 0.045
 						local headYaw = if action == "shake" then math.sin(t * 9) * 0.14
 							elseif action == "look" then math.sin(t * 0.8) * 0.20 else math.sin(t * 0.42) * 0.055
@@ -12962,13 +13020,14 @@ function PortScene.build(info, onFacility)
 								chain.planted = if moving and gait < stance then c else nil
 								horizontal = Vector3.zero
 							end
-							local target = c + horizontal * weight
+							local target = if fold > 0 then standingPivot:PointToWorldSpace(chain.restFoot) else c + horizontal * weight
 							local delta = target - hit.position
 							if Vector3.new(delta.X, 0, delta.Z).Magnitude > math.max(0.25, l1 + l2) then chain.planted = nil; continue end
 							-- 기존 지면 법선으로 목표 위치 높이를 예측한다.
 							local floorY = hit.position.Y - (hit.normal.X * delta.X + hit.normal.Z * delta.Z) / hit.normal.Y
 							local correction = math.clamp(floorY + chain.sole - c.Y, -math.min(l1,l2)*0.28, math.min(l1,l2)*0.28) * weight
-							local offset = horizontal * weight + Vector3.yAxis * correction
+							local offset = if fold > 0 then Vector3.new(target.X-c.X, floorY+chain.sole-c.Y, target.Z-c.Z)
+								else horizontal * weight + Vector3.yAxis * correction
 							if offset.Magnitude < 0.001 then continue end
 							local reach = c + offset - a
 							if reach.Magnitude < 0.001 then continue end
@@ -12981,11 +13040,12 @@ function PortScene.build(info, onFacility)
 							local bend = math.sqrt(math.max(0, l1*l1 - along*along))
 							local wantedKnee = a + dir*along + pole.Unit*bend
 							local wantedFoot = a + dir*dist
-							-- 상단과 무릎 각각 최대 25도만 보정한다. 반대 방향 특이점은 원본 유지.
+							-- 보행은 기존 25도 제한, 휴식은 실측 굽힘 여유 안에서만 점진적으로 확대한다.
+							local angleLimit = math.rad(25 + 40 * fold)
 							local from, to = (b-a).Unit, (wantedKnee-a).Unit
 							local axis = from:Cross(to)
 							local angle = math.acos(math.clamp(from:Dot(to), -1, 1))
-							if angle > math.rad(25) or (axis.Magnitude < 0.0001 and angle > 0.001) then continue end
+							if angle > angleLimit or (axis.Magnitude < 0.0001 and angle > 0.001) then continue end
 							local ur = if axis.Magnitude > 0.0001 then CFrame.fromAxisAngle(u:VectorToObjectSpace(axis.Unit), angle) else CFrame.identity
 							local ku = u * ur * kl
 							local lower = ku:VectorToWorldSpace(fl.Position)
@@ -12994,7 +13054,7 @@ function PortScene.build(info, onFacility)
 							from, to = lower.Unit, desired.Unit
 							axis = from:Cross(to)
 							angle = math.acos(math.clamp(from:Dot(to), -1, 1))
-							if angle > math.rad(25) or (axis.Magnitude < 0.0001 and angle > 0.001) then continue end
+							if angle > angleLimit or (axis.Magnitude < 0.0001 and angle > 0.001) then continue end
 							local kr = if axis.Magnitude > 0.0001 then CFrame.fromAxisAngle(ku:VectorToObjectSpace(axis.Unit), angle) else CFrame.identity
 							local newFoot = ku * kr * fl
 							local ankle = newFoot.Rotation:ToObjectSpace(f.Rotation)
