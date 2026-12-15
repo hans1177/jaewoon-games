@@ -93,6 +93,7 @@ Pose.ResidentHeadwear = require(script.Parent:WaitForChild("ResidentHeadwear"))(
 local r15Template = nil
 local r15TemplateCaptain = nil -- 기존 Animate ID가 준비되는 시점만 다시 확인
 local r15RetryAt = 0 -- 일시적인 아바타 생성 실패 후 재시도. 영구적으로 모든 동료를 숨기지 않는다.
+local r15BlockProbe = { source = nil, nextAt = 0 }
 local rigMotors = setmetatable({}, { __mode = "k" })
 -- R15 모션 전환: 게임 데이터에 저장하지 않는 NPC별 관절 보간 상태.
 local r15ActionBlends = setmetatable({}, { __mode = "k" })
@@ -487,16 +488,33 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	local shelf = ReplicatedStorage:FindFirstChild("MareAssets")
 	local people = shelf and shelf:FindFirstChild("People")
 	local block = people and people:FindFirstChild(OfficialAdvancedRig.blockModelName)
-	local blockReady = block and block:GetAttribute("MareOfficialRigJoints") == 52
+	local now = os.clock()
+	local templateUsesBlock = r15Template and r15Template:GetAttribute("MareOfficialRigJoints") == 52
+		and r15Template:GetAttribute("MareOfficialRigSource") == OfficialAdvancedRig.blockModelName
+	local blockId = AssetIds["People/" .. OfficialAdvancedRig.blockModelName]
+	local blockCandidate = type(blockId) == "number" and blockId > 0
+		and block and block:IsA("Model") and block.Archivable and block:GetAttribute("MareOfficialRigJoints") == 52
 		and ReplicatedStorage:GetAttribute("MareBlockRigState") == "READY_52"
+	local readyBlockBody
+	if blockCandidate and not templateUsesBlock
+		and (r15BlockProbe.source ~= block or now >= r15BlockProbe.nextAt) then
+		-- Replicated attributes can precede the final body descendants. A failed clone does
+		-- not clear the original spawn backoff; recheck this exact source at most once a second.
+		r15BlockProbe.source, r15BlockProbe.nextAt = block, now + 1
+		local ok, body = pcall(OfficialAdvancedRig.cloneBody, block, CFrame.identity)
+		if ok and body then
+			readyBlockBody = body
+			r15RetryAt = 0
+		end
+	end
+	local blockReady = blockCandidate and (templateUsesBlock or readyBlockBody ~= nil)
 	local captain = Players.LocalPlayer and Players.LocalPlayer.Character
 	local captainHumanoid = captain and captain:FindFirstChildOfClass("Humanoid")
 	local captainReady = captainHumanoid and captainHumanoid.RigType == Enum.HumanoidRigType.R15
 		and captain:FindFirstChild("Head") and captain:FindFirstChild("LeftHand")
 		and captain:FindFirstChild("RightHand") and captain:FindFirstChild("LeftFoot") and captain:FindFirstChild("RightFoot")
-	if not r15Template or (os.clock() >= r15RetryAt and ((captainReady and r15TemplateCaptain ~= captain)
-		or (blockReady and r15Template:GetAttribute("MareOfficialRigJoints") ~= 52))) then
-		if os.clock() < r15RetryAt then return nil end
+	if not r15Template or readyBlockBody or (now >= r15RetryAt and captainReady and r15TemplateCaptain ~= captain) then
+		if now < r15RetryAt then return nil end
 		local description = Instance.new("HumanoidDescription")
 		local motionIds = {}
 		if captainReady then
@@ -513,6 +531,7 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			if readOk and applied then applied:Destroy() end
 		end
 		local ok, result = pcall(function()
+			if readyBlockBody then return readyBlockBody end
 			if blockReady then return OfficialAdvancedRig.cloneBody(block, CFrame.identity) end
 			return Players:CreateHumanoidModelFromDescriptionAsync(description, Enum.HumanoidRigType.R15)
 		end)

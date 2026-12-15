@@ -15356,6 +15356,7 @@ function PortScene.build(info, onFacility)
 		local shelf = ReplicatedStorage:FindFirstChild("MareAssets")
 		local people = shelf and shelf:FindFirstChild("People")
 		if people then
+			local official = require(script.Parent:WaitForChild("OfficialAdvancedRig"))
 			local queued, refreshReady = false, false
 			local outfitThread
 			local function refreshOutfits(includeReady)
@@ -15389,9 +15390,13 @@ function PortScene.build(info, onFacility)
 				return (name == left or name == right) and AssetIds["People/" .. left] and AssetIds["People/" .. right]
 					and people:FindFirstChild(left) and people:FindFirstChild(right)
 			end
+			local function officialWearableArrived(name)
+				-- These two registered names do not use the normal outfit_, acc_ or ranger prefixes.
+				return name == official.woodlandTop or name == official.workBoots
+			end
 			local outfitConn = people.ChildAdded:Connect(function(asset)
 				if not asset:IsA("Model") or not AssetIds["People/" .. asset.Name] then return end
-				if nationalShoePairArrived(asset.Name) then refreshOutfits(true); return end
+				if nationalShoePairArrived(asset.Name) or officialWearableArrived(asset.Name) then refreshOutfits(true); return end
 				-- [기존 무료 장신구 지연 입고] cc0_ 모델도 이미 준비된 주민의 기존 착용 함수를 갱신한다.
 				local wearable = string.sub(asset.Name, 1, 5) == "hair_"
 					or string.sub(asset.Name, 1, 4) == "acc_" or string.sub(asset.Name, 1, 4) == "cc0_"
@@ -15407,7 +15412,7 @@ function PortScene.build(info, onFacility)
 				while asset and asset.Parent ~= people do asset = asset.Parent end
 				if not (asset and asset:IsA("Model") and AssetIds["People/" .. asset.Name]) then return end
 				local name = asset.Name
-				if nationalShoePairArrived(name) then refreshOutfits(true); return end
+				if nationalShoePairArrived(name) or officialWearableArrived(name) then refreshOutfits(true); return end
 				if string.sub(name, 1, 5) == "hair_" or string.sub(name, 1, 4) == "acc_"
 					or string.sub(name, 1, 4) == "cc0_" or string.sub(name, 1, 7) == "outfit_"
 					or string.find(name, "peasant", 1, true) or string.find(name, "ranger", 1, true) then
