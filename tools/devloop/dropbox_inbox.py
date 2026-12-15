@@ -229,20 +229,21 @@ def check_image(kind, fn, raw, knowledge_card=False):
     if im.mode not in ("RGB", "RGBA"):
         im = im.convert("RGBA" if "A" in im.mode else "RGB")
     out_name, data = fn, raw
+    if kind == "CardArt" and knowledge_card and not CONTINENT.match(fn):
+        # 2026-12-15: 신규 지식 원화는 배틀카드와 같은 불투명 장면 원본으로 보존.
+        if not fn.endswith(".png") or len(raw) < 33 or raw[24] != 8 or raw[25] not in (2, 6):
+            return None, "백과 신규 원화는 8비트 RGB/RGBA PNG 원본만 허용"
+        if w < 1049 or h < 1499 or abs(w * 10 - h * 7) > h * 0.05:
+            return None, f"백과 신규 원화는 세로 7:10, 1049×1499 이상 (지금 {w}×{h})"
+        if im.mode == "RGBA" and im.getchannel("A").getextrema() != (255, 255):
+            return None, "백과 신규 원화는 실제 배경 포함 불투명 이미지 필수"
+        return (fn, raw), None
     if kind == "CardArt" and CONTINENT.match(fn):
         if w < 1049 or h < 1499 or abs(w * 10 - h * 7) > h * 0.05:
             return None, f"대륙 카드는 세로 7:10, 1049×1499 이상 (지금 {w}×{h})"
         if len(raw) < 33 or raw[24] != 8 or raw[25] not in (2, 6):
             return None, "대륙 카드는 8비트 RGB/RGBA PNG 원본만 허용"
     elif kind == "CardArt" and fn.endswith(".png") and not fn.startswith("ui_"):
-        # 오너 2026-12-12: 백과 개별 신규 원화는 세로 7:10, 투명 RGBA 원본 그대로 유지.
-        # 정확한 기존 백과 카드 ID만 적용하며 기존 JPG 및 다른 종류의 원화는 보존한다.
-        if knowledge_card and im.mode == "RGBA" and im.getchannel("A").getextrema()[0] == 0:
-            if w < 1049 or h < 1499 or abs(w * 10 - h * 7) > h * 0.05:
-                return None, f"백과 신규 투명 원화는 세로 7:10, 1049×1499 이상 (지금 {w}×{h})"
-            if len(raw) < 33 or raw[24:26] != b"\x08\x06" or im.getchannel("A").getextrema()[1] != 255:
-                return None, "백과 신규 투명 원화는 8비트 RGBA 및 실제 그림·투명 배경 필수"
-            return (fn, raw), None
         # 기존 일반 불투명 카드의 JPG 등록 경로 유지.
         buf = io.BytesIO()
         im.convert("RGB").save(buf, "JPEG", quality=92, optimize=True)
@@ -1078,7 +1079,14 @@ def export_produced_models(src, entries, registry):
 def knowledge_card_fields():
     path = os.path.join(GAME, "docs", "encyclopedia_articles_needed.csv")
     with open(path, encoding="utf-8-sig", newline="") as handle:
-        return {row["card_id"]: row["field"] for row in csv.DictReader(handle)}
+        fields = {row["card_id"]: row["field"] for row in csv.DictReader(handle)}
+    # 초기 CSV 이후 추가된 실제 카드도 동일한 규격으로 인입한다.
+    shared = os.path.join(GAME, "src", "ReplicatedStorage", "Shared")
+    for source in ("KnowledgeCards.luau", "KnowledgeRegionalResearch.luau", "WorkshopStudyData.luau"):
+        with open(os.path.join(shared, source), encoding="utf-8") as handle:
+            for card_id, field in re.findall(r'\{\s*"([a-z0-9_]+)"\s*,\s*"[^"]+"\s*,\s*"([A-Za-z]+)"\s*,\s*"(?:Common|Uncommon|Rare|Epic|Legendary)"', handle.read()):
+                fields[card_id] = field
+    return fields
 
 
 def knowledge_zoology_ids(fields):
@@ -1285,10 +1293,10 @@ def main():
         if result and not why:
             out_name, data = result
             if zoo_key:
-                # check_image already validates the canonical 7:10 RGBA original with live alpha.
+                # check_image validates the canonical 7:10 opaque full-color original.
                 # A JPEG conversion must never stand in for a submitted animal PNG.
-                if out_name != fn or not data.startswith(b"\x89PNG\r\n\x1a\n") or data[24:26] != b"\x08\x06":
-                    why = "ZOOLOGY_ORIGINAL_RGBA_REQUIRED"
+                if out_name != fn or not data.startswith(b"\x89PNG\r\n\x1a\n") or data[24] != 8 or data[25] not in (2, 6):
+                    why = "ZOOLOGY_ORIGINAL_RGB_RGBA_REQUIRED"
                     rec.update(status="rejected", reason=why)
                     rejected.append((path, why))
                     state["files"][path] = rec
