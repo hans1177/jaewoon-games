@@ -2332,7 +2332,7 @@ def reconstruct_verified_source():
     architecture=recipe.get('architecture')
     if architecture is not None:
         if (ARGS.profile!='building' or body_plan!='WORLD' or not isinstance(architecture,dict)
-                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope'}
+                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale'}
                 or architecture.get('scope','HEIGHT') not in ('HEIGHT','COMPONENTS')
                 or recipe.get('detail','KEEP')!='KEEP' or recipe.get('add') or recipe.get('remove')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
@@ -2340,6 +2340,11 @@ def reconstruct_verified_source():
             value=architecture[key]
             if not isinstance(value,(int,float)) or isinstance(value,bool) or not math.isfinite(value) or not minimum<=value<=maximum:
                 raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID:'+key)
+        wall_scale=architecture.get('wallHeightScale',1.)
+        if (not isinstance(wall_scale,(int,float)) or isinstance(wall_scale,bool)
+                or not math.isfinite(wall_scale) or not .85<=wall_scale<=1.15
+                or (wall_scale!=1. and architecture.get('scope','HEIGHT')!='COMPONENTS')):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_WALL_HEIGHT_INVALID')
     morph=recipe.get('morph',{})
     allowed_morph={'width','depth','height'} if body_plan=='WORLD' else {'head','torso','arms','legs','muscle','monster'}
     if not isinstance(morph,dict) or set(morph)-allowed_morph:
@@ -2389,6 +2394,7 @@ def reconstruct_verified_source():
     # 이름과 실제 치수의 교차 증거만 사용한다. 합쳐진 벽/지붕 등은 UNKNOWN으로 보류한다.
     structural_evidence=None
     structural_roles={}
+    foundation_top=0.
     if body_plan=='WORLD' and ARGS.profile=='building':
         eave=(architecture['eaveRatio'] if architecture is not None else .72)*size.z
         label_patterns={
@@ -2407,6 +2413,8 @@ def reconstruct_verified_source():
         high_unresolved=0
         high_roof=0
         total_components=0
+        support_bounds=[]
+        foundation_bounds=[]
         for obj in original_meshes:
             mesh=obj.data
             coords=[obj.matrix_world @ v.co for v in mesh.vertices]
@@ -2470,6 +2478,10 @@ def reconstruct_verified_source():
                     high_roof+=affected
                 else:
                     high_unresolved+=affected
+                if role=='FOUNDATION':
+                    foundation_bounds.append((z0,z1))
+                elif role in ('WALL','COLUMN'):
+                    support_bounds.append((z0,z1,role))
                 counts[role]=counts.get(role,0)+1
                 total_components+=1
                 if len(samples)<128:
@@ -2480,10 +2492,27 @@ def reconstruct_verified_source():
         scope=architecture.get('scope','HEIGHT') if architecture is not None else 'NONE'
         if scope=='COMPONENTS' and (not high_roof or high_unresolved):
             raise RuntimeError('BUILDING_STRUCTURAL_ROOF_AMBIGUOUS')
+        foundation_top=max((upper for lower,upper in foundation_bounds),default=0.)
+        wall_scale=architecture.get('wallHeightScale',1.) if architecture is not None else 1.
+        if wall_scale!=1.:
+            # 기초의 상단과 처마 사이만 변형. 벽체·기둥과 개구부는 같은 연속 좌표계를 공유한다.
+            # 임의의 기초 또는 구조 높이를 추측하지 않고 실제 인식된 지지 부품을 요구한다.
+            if not support_bounds or foundation_top>=eave-.15*size.z:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_SUPPORT_AMBIGUOUS')
+            if not any(lower<=foundation_top+.08*size.z and upper>=eave-.12*size.z
+                       for lower,upper,role in support_bounds):
+                raise RuntimeError('BUILDING_RECONSTRUCTION_SUPPORT_SPAN_AMBIGUOUS')
+            if any(obj.data.shape_keys for obj in original_meshes):
+                raise RuntimeError('BUILDING_RECONSTRUCTION_DYNAMIC_STRUCTURE_UNSUPPORTED')
         structural_evidence={'method':'CONNECTED_MESH_COMPONENTS_NAME_AND_BOUNDS',
             'componentCount':total_components,'roleCounts':counts,'sampleComponents':samples,
             'sampleTruncated':total_components>len(samples),'eaveHeightSourceUnits':eave,
             'roofScope':scope,'roofVerticesAboveEave':high_roof,
+            'foundationTopSourceUnits':foundation_top,
+            'wallHeightScaleRequested':wall_scale,
+            'supportComponentCount':len(support_bounds),
+            'foundationComponentCount':len(foundation_bounds),
+            'attachmentMapping':'CONTINUOUS_FOUNDATION_EAVE_ROOF' if wall_scale!=1. else 'ORIGINAL_EAVE_MAPPING',
             'otherVerticesAboveEave':high_unresolved,
             'logicalSegmentationOnly':True,'sourceTopologyPreserved':True,
             'runtimeVerified':False}
@@ -2499,7 +2528,14 @@ def reconstruct_verified_source():
             if architecture is not None and (architecture.get('scope','HEIGHT')=='HEIGHT' or role in ('ROOF','GABLE')):
                 # 연속 단조 높이 변형: 처마 아래는 그대로, 지붕과 박공을 함께 변형한다.
                 eave=architecture['eaveRatio']*size.z
-                z+=max(0.,z-eave)*(architecture['riseScale']-1)*intensity
+                roof_delta=max(0.,z-eave)*(architecture['riseScale']-1)*intensity
+            else:
+                roof_delta=0.
+            if architecture is not None:
+                # 모든 부품에 동일한 기초~처마 좌표 매핑을 적용한다.
+                # 처마 위 지붕은 벽체 높이 변화량만큼 함께 이동한 후 자체 경사를 변형한다.
+                wall_delta=max(0.,min(z,architecture['eaveRatio']*size.z)-foundation_top)
+                z+=wall_delta*(architecture.get('wallHeightScale',1.)-1)*intensity+roof_delta
             return Vector((center.x+(pos.x-center.x)*width,
                            center.y+(pos.y-center.y)*depth,
                            lo.z+z*height))
@@ -2570,6 +2606,10 @@ def reconstruct_verified_source():
         if valid and 4<=triangles<=max_face_count:
             selected_factor=factor;break
     if selected_factor is None: raise RuntimeError('RECONSTRUCTION_MORPH_STATIC_QA_FAILED')
+    if structural_evidence is not None and architecture is not None:
+        structural_evidence['wallHeightScaleApplied']=1.+(architecture.get('wallHeightScale',1.)-1.)*selected_factor
+        structural_evidence['roofRiseScaleApplied']=1.+(architecture['riseScale']-1.)*selected_factor
+        structural_evidence['eaveDisplacementSourceUnits']=(architecture['eaveRatio']*size.z-foundation_top)*(structural_evidence['wallHeightScaleApplied']-1.)
     rig_adjusted=0
     if ASSET_ARMATURES and morph:
         for rig in ASSET_ARMATURES:
