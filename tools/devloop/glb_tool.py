@@ -1207,6 +1207,7 @@ SURFACE_PROFILES = {
     "skin": (0.67, 0.0, 0.09, 0.035),
     "stone": (0.89, 0.0, 0.30, 0.10),
     "fur": (0.87, 0.0, 0.20, 0.07),
+    "feather": (0.78, 0.0, 0.19, 0.085),
     "scale": (0.52, 0.0, 0.23, 0.07),
     "ceramic": (0.35, 0.0, 0.14, 0.065),
     "bone": (0.73, 0.0, 0.23, 0.09),
@@ -3747,11 +3748,36 @@ def surface_maps(role, size, strength, seed):
     elif role == "fabric":
         h = 0.22 * (np.sin(2 * np.pi * x * 48) + np.sin(2 * np.pi * y * 48)) + 0.10 * fine
     elif role == "skin":
-        h = 0.20 * fine + 0.12 * np.sin(x * 55 + phase) * np.sin(y * 43)
+        # 미세 모공과 넓은 피부 접힘을 분리해 해상도별 표면 결 유지.
+        warp = 0.12 * np.sin(2*np.pi*y*3) + 0.06 * phase
+        pores = np.maximum(0, np.cos(2*np.pi*(x*29+warp)) * np.cos(2*np.pi*(y*31+.08*phase)))**6
+        folds = np.exp(-10*np.sin(2*np.pi*(y*6+.18*np.sin(2*np.pi*x*2)))**2)
+        h = .20*fine + .26*np.sin(2*np.pi*(x*4+y*3+.15*phase)) - .32*pores - .26*folds
     elif role == "stone":
         h = 0.28 * fine + 0.26 * np.sin(x * 73 + phase) * np.sin(y * 65 + phase)
     elif role == "fur":
-        h = 0.35 * np.sin(2 * np.pi * (x * 42 + np.sin(y * 7) * 0.35)) + 0.15 * fine
+        # UV V축 방향으로 흐르는 털 다발과 가는 결. 정점·스킨은 변경하지 않는다.
+        bend = .28*np.sin(2*np.pi*y*3) + .12*np.sin(2*np.pi*(y*7+x*2))
+        locks = np.sin(2*np.pi*(x*12+bend))
+        fibers = np.sin(2*np.pi*(x*43+2*bend+.24*locks))
+        h = .27*locks + .32*fibers + .12*np.sin(2*np.pi*(x*57+bend)) + .10*fine
+    elif role == "feather":
+        # 겹친 깃판의 경계, 깃대와 좌우 깃가지. V축 기준의 방향성 표면.
+        u = (x*9+.14*np.sin(2*np.pi*y*3))%1-.5
+        v = (y*7+.5*(np.floor(x*9)%2))%1
+        shaft = np.exp(-90*u*u)*(1-.55*v)
+        barbs = np.sin(2*np.pi*(v*8-5*np.abs(u)))
+        edge = np.exp(-55*(v-.12-.6*u*u)**2)
+        h = .36*shaft + .22*barbs*(1-1.4*np.abs(u)) - .36*edge + .10*fine
+    elif role == "scale":
+        # 비늘 한 장의 볼록한 판과 엇갈린 경계. 물고기·파충류의 공용 근사 재질.
+        row = np.floor(y*13)
+        v = (y*13)%1
+        u = (x*16+.5*(row%2))%1-.5
+        rim = .18+.65*u*u
+        plate = np.exp(-5*u*u-3*(v-.55)**2)
+        edge = np.exp(-90*(v-rim)**2)
+        h = .46*plate - .34*edge + .16*np.sin(2*np.pi*(x*4+y*3)) + .10*fine
     elif role == "ceramic":
         # 유약의 미세한 오렌지필과 완만한 표면 굴곡.
         h = .22 * np.sin(2*np.pi*(x*19+y*11+.3*phase)) * np.sin(2*np.pi*(y*23-x*7)) + .12*fine
