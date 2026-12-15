@@ -1,6 +1,7 @@
 --!nonstrict
 -- One existing CardAcquisitionWindow body: filtered stories, registered world chart, known artwork/rewards.
 local Index=require(script.Parent.StoryJournalIndex)
+local StoryNarrative=require(script.Parent.QuestNarrative)
 local P={}
 function P.using(rt)
 	local Instance,Color3,Enum,UDim,UDim2,Vector2,task=rt.Instance,rt.Color3,rt.Enum,rt.UDim,rt.UDim2,rt.Vector2,rt.task
@@ -13,6 +14,7 @@ function P.using(rt)
 	local BRASS=Color3.fromRGB(153,111,62)
 	local PAPER=Color3.fromRGB(231,216,181)
 	local PAPER_INK=Color3.fromRGB(51,36,26)
+	local DIALOGUE_PAPER=Color3.fromRGB(218,198,154)
 	local PAPER_META=Color3.fromRGB(109,76,44)
 	local SHELF=Color3.fromRGB(28,40,35)
 	local ROW=Color3.fromRGB(38,53,45)
@@ -715,6 +717,28 @@ function P.using(rt)
 			-- Opening a known existing path only changes this window's reading state, never an action remote.
 			if selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" then
 				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
+			end
+			-- The current selected node and server-derived status are the only reading authority.
+			-- Keep actionable goals, artwork and buttons above the long text, on mobile and wide layouts.
+			local scene=StoryNarrative.forStage(chosen.questId,chosen.id,chosen.status)
+			if scene then
+				right("StoryNarrativeHeading",if chosen.status=="done" then "마무리 기록" else "이야기 본문",25,18,true,PAPER_META)
+				for i,paragraph in scene.prose do
+					right("StoryNarrativeParagraph_"..i,paragraph,27,16,false,PAPER_INK)
+				end
+				for i,line in scene.lines do
+					local callout=block(sc,"StoryNarrativeDialogue_"..i,UDim2.new(),UDim2.new(1,-5,0,0),DIALOGUE_PAPER)
+					idx+=1;callout.LayoutOrder,callout.AutomaticSize=idx,Enum.AutomaticSize.Y
+					local pad=Instance.new("UIPadding")
+					pad.PaddingLeft,pad.PaddingRight,pad.PaddingTop,pad.PaddingBottom=UDim.new(0,12),UDim.new(0,8),UDim.new(0,6),UDim.new(0,7)
+					pad.Parent=callout
+					local flow=Instance.new("UIListLayout");flow.SortOrder,flow.Padding,flow.Parent=Enum.SortOrder.LayoutOrder,UDim.new(0,3),callout
+					local speaker=txt(callout,"StoryDialogueSpeaker",line.speaker,14,true,PAPER_META,UDim2.new(),UDim2.new(1,0,0,20))
+					local words=txt(callout,"StoryDialogueWords",line.text,16,false,PAPER_INK,UDim2.new(),UDim2.new(1,0,0,25))
+					speaker.LayoutOrder,words.LayoutOrder=1,2
+					speaker.AutomaticSize,words.AutomaticSize=Enum.AutomaticSize.Y,Enum.AutomaticSize.Y
+					words.TextYAlignment=Enum.TextYAlignment.Top
+				end
 			end
 		end
 		local queued=false
