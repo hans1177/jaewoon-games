@@ -79,6 +79,7 @@ return {
 	["CardArt/boss_h50"] = 71883989760555,
 	["CardArt/boss_h51"] = 72109084692425,
 	["CardArt/boss_h52"] = 108872038715595,
+	["CardArt/bot_busan_paddy_specimen"] = 134113585672756,
 	["CardArt/bot_foxglove"] = 123818580137793,
 	["CardArt/bot_herbarium"] = 84000529087469,
 	["CardArt/bot_oak"] = 136889932585242,
