@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-15 12:56 UTC
+갱신: 2026-12-15 13:13 UTC
 
 ## 전체 대기·재검사
 
@@ -26,6 +26,8 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-15T13:13Z | `/Vibe2Transfer/inbox/CardArt/geo_persian_gulf.png` | 후보 반입 |  |
+| 2026-12-15T13:13Z | `/Vibe2Transfer/inbox/CardArt/me_persian_qanat.png` | 후보 반입 |  |
 | 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/arch_arsenal.png` | 후보 반입 |  |
 | 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/relic_arsenal.png` | 후보 반입 |  |
 | 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/site_basra_canals.png` | 후보 반입 |  |
@@ -104,5 +106,3 @@
 | 2026-12-15T02:51Z | `/Vibe2Transfer/inbox/Animals/giraffe.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:51Z | `/Vibe2Transfer/inbox/Animals/zebra.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:51Z | `/Vibe2Transfer/inbox/Animals/lion.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:51Z | `/Vibe2Transfer/inbox/Animals/zoo_bengal_tiger.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:50Z | `/Vibe2Transfer/inbox/People/hair_korea_female.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
