@@ -85,7 +85,7 @@ if ARGS.building_spec_json:
     BUILDING_SPEC=json.loads(ARGS.building_spec_json)
     if (not isinstance(BUILDING_SPEC,dict)
             or not {'style','width','depth','wallHeight'}<=set(BUILDING_SPEC)
-            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm','structuralBracing','terrainFoundation'}):
+            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm','structuralBracing','terrainFoundation','annex'}):
         raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
     if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','JOSEON_HANOK','OTTOMAN_TIMBER','SWAHILI_CORAL',
                                       'MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT',
@@ -210,6 +210,18 @@ if ARGS.building_spec_json:
             storeys!=1 or interior!='OPEN' or purpose not in ('HOUSE','VAULTED_HALL')
             or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER'))):
         raise RuntimeError('BUILDING_STRUCTURAL_BRACING_UNSUPPORTED')
+    annex=BUILDING_SPEC.get('annex')
+    if annex is not None:
+        if (not isinstance(annex,dict) or set(annex)!={'width','depth','corridorLength'}
+                or any(not isinstance(v,(int,float)) or isinstance(v,bool)
+                       or not math.isfinite(v) for v in annex.values())
+                or not 2.8<=annex['width']<=4.8 or not 2.8<=annex['depth']<=5.
+                or not 1.5<=annex['corridorLength']<=3.
+                or storeys!=1 or purpose!='HOUSE' or interior!='OPEN' or terrain is not None
+                or BUILDING_SPEC['wallHeight']<3.5 or BUILDING_SPEC['width']<6.4
+                or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK')
+                or BUILDING_SPEC.get('columns',False)):
+            raise RuntimeError('BUILDING_ANNEX_UNSUPPORTED')
     if storeys>1:
         wall_t=.30 if BUILDING_SPEC['style']=='NORTH_SEA_BRICK' else .38
         step_count=math.ceil(BUILDING_SPEC['wallHeight']/.18)
@@ -300,8 +312,8 @@ if BUILDING_SPEC is not None and ARGS.building_learning_source is not None:
             raise RuntimeError('BUILDING_LEARNING_RECEIPT_MISMATCH')
         # 동일 자산·문화권·치수·용도·통행 구조만 허용하고 명시된 값을 덮지 않는다.
         defaults={'entrance':'RECTANGULAR','columns':False,'storeys':1,
-                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO','structuralBracing':False,'terrainFoundation':None}
-        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm','structuralBracing','terrainFoundation'):
+                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO','structuralBracing':False,'terrainFoundation':None,'annex':None}
+        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm','structuralBracing','terrainFoundation','annex'):
             if BUILDING_SPEC.get(key,defaults.get(key))!=prior_spec.get(key,defaults.get(key)):
                 raise RuntimeError('BUILDING_LEARNING_DESIGN_MISMATCH')
         prior_lod=prior_spec.get('detailLevel','NEAR')
@@ -1699,6 +1711,10 @@ def building_asset():
     window_top=level_h-.48
     window_bottom=level_h-.96 if (warehouse or fort) else 1.52 if omani else 1.38 if maghreb else .82 if shop else 1.02
     openings=[('FRONT',-arch_radius,arch_radius,0.,opening_cut_top)]
+    annex=spec.get('annex')
+    if annex is not None:
+        # 본채 뒤 중앙 통로를 기존 벽체 셀에서 실제로 제거한다.
+        openings.append(('BACK',-.60,.60,0.,2.16))
     balconies=set()
     # 층별 개구부를 동일 책임 벽체 메시에서 빼낸다. 외벽 및 창대 연속성을 유지한다.
     for floor in range(storeys):
@@ -1968,6 +1984,51 @@ def building_asset():
             'entranceLandingMeters':landing,'approachDropMeters':approach_drop,
             'terrainSamplesRequired':True,'terrainRuntimeVerified':False,
             'loadCapacityVerified':False}
+    # [별관 증축] 본채 뒤쪽에 지붕 있는 통로와 독립실을 연결한다.
+    annex_evidence=None
+    if annex is not None:
+        aw,ad,cl=(float(annex[key]) for key in ('width','depth','corridorLength'))
+        ahw=aw/2
+        corridor_half=.60
+        t=.22
+        start=hd+cl
+        end=start+ad
+        room_h=2.50
+        corridor_h=2.24
+        # 동일 바닥 높이, 본채 및 별관에 실제 개구부를 두고 기존 재질을 사용한다.
+        prism('Architecture_AnnexCorridorFoundation',
+              [(-corridor_half-t,-.26),(corridor_half+t,-.26),(corridor_half+t,0.),(-corridor_half-t,0.)],hd,start,stone)
+        prism('Architecture_AnnexFoundation',[(-ahw,-.26),(ahw,-.26),(ahw,0.),(-ahw,0.)],start,end,stone)
+        for side,x0,x1 in (('Left',-corridor_half-t,-corridor_half),('Right',corridor_half,corridor_half+t)):
+            prism('Architecture_AnnexCorridorWall_'+side,[(x0,0.),(x1,0.),(x1,corridor_h),(x0,corridor_h)],hd,start,wall)
+        # 낮은 박공 지붕은 본채의 후면 창을 가리지 않도록 통로 폭으로 한정한다.
+        rx=corridor_half+t+.10
+        prism('Architecture_AnnexCorridorRoof',
+              [(-rx,corridor_h),(0.,corridor_h+.22),(rx,corridor_h),
+               (rx,corridor_h+.10),(0.,corridor_h+.32),(-rx,corridor_h+.10)],hd,start,roof)
+        prism('Architecture_AnnexFrontWall',
+              [(-ahw,0.),(-corridor_half,0.),(-corridor_half,2.16),(corridor_half,2.16),
+               (corridor_half,0.),(ahw,0.),(ahw,room_h),(-ahw,room_h)],start,start+t,wall)
+        for side,x0,x1 in (('Left',-ahw,-ahw+t),('Right',ahw-t,ahw)):
+            prism('Architecture_AnnexSideWall_'+side,[(x0,0.),(x1,0.),(x1,room_h),(x0,room_h)],start+t,end-t,wall)
+        # 후면 창 두께 전체에 개구부를 남기는 네 부재.
+        window_half=.42
+        for name,x0,x1,z0,z1 in (
+                ('Left',-ahw,-window_half,0.,room_h),('Right',window_half,ahw,0.,room_h),
+                ('Sill',-window_half,window_half,0.,1.0),('Lintel',-window_half,window_half,1.90,room_h)):
+            prism('Architecture_AnnexBackWall_'+name,[(x0,z0),(x1,z0),(x1,z1),(x0,z1)],end-t,end,wall)
+        rise_annex=min(.90,ahw*.42)
+        outer=ahw+.22
+        edge=room_h-.10
+        prism('Architecture_AnnexRoof',[(-outer,edge),(0.,room_h+rise_annex),(outer,edge),
+              (outer,edge+.12),(0.,room_h+rise_annex+.12),(-outer,edge+.12)],start,end+.22,roof)
+        for side,y0,y1 in (('Front',start,start+t),('Back',end-t,end)):
+            prism('Architecture_AnnexGable_'+side,[(-ahw,room_h),(ahw,room_h),(0.,room_h+rise_annex)],y0,y1,wall)
+        annex_evidence={'rearAnnexCount':1,'corridorLengthMeters':cl,'corridorClearWidthMeters':1.20,
+            'doorClearHeightMeters':2.16,'annexWidthMeters':aw,'annexDepthMeters':ad,
+            'annexClearFloorAreaSquareMeters':(aw-2*t)*(ad-2*t),
+            'floorElevationMeters':0.,'rearWindowOpeningMeters':[.84,.90],
+            'runtimeTraversalVerified':False,'collisionVerified':False}
     # [연결부 보강] 기초에 닿는 네 모서리 부재와 처마 아래 연속 둘레 띠.
     # 벽 안쪽 접합면만 사용하고 원래 외곽과 문·창의 빈 공간을 유지한다.
     bracing_evidence=None
@@ -2634,6 +2695,7 @@ def building_asset():
         'authoredMeshCount':len(ASSET_OBJECTS),
         'detailCollisionPolicy':'INDEPENDENT_COLLISION_AND_RUNTIME_REVIEW_REQUIRED',
         'structuralBracingEvidence':bracing_evidence,
+        'annexEvidence':annex_evidence,
         'terrainFoundationEvidence':terrain_evidence,
         'detailSilhouetteEvidence':silhouette_evidence,
         'openingGeometrySource':openings,
