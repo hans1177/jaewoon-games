@@ -78,10 +78,18 @@ if ARGS.building_spec_json:
     if dst==repo or repo in dst.parents or (dst.exists() and (not dst.is_dir() or any(dst.iterdir()))):
         raise RuntimeError('BUILDING_PRIVATE_NEW_OUTPUT_REQUIRED')
     BUILDING_SPEC=json.loads(ARGS.building_spec_json)
-    if not isinstance(BUILDING_SPEC,dict) or set(BUILDING_SPEC)!={'style','width','depth','wallHeight'}:
+    if (not isinstance(BUILDING_SPEC,dict)
+            or not {'style','width','depth','wallHeight'}<=set(BUILDING_SPEC)
+            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns'}):
         raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
     if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK'):
         raise RuntimeError('BUILDING_STYLE_UNSUPPORTED')
+    if BUILDING_SPEC.get('entrance','RECTANGULAR') not in ('RECTANGULAR','ROUND_ARCH'):
+        raise RuntimeError('BUILDING_ENTRANCE_UNSUPPORTED')
+    if type(BUILDING_SPEC.get('columns',False)) is not bool:
+        raise RuntimeError('BUILDING_COLUMNS_BOOLEAN_REQUIRED')
+    if BUILDING_SPEC.get('columns',False) and BUILDING_SPEC.get('entrance')!='ROUND_ARCH':
+        raise RuntimeError('BUILDING_COLUMNS_REQUIRE_ARCH')
     for field,minimum,maximum in (('width',5.4,12.),('depth',5.,16.),('wallHeight',2.8,4.5)):
         value=BUILDING_SPEC[field]
         if not isinstance(value,(int,float)) or isinstance(value,bool) or not math.isfinite(value) or not minimum<=value<=maximum:
@@ -1240,11 +1248,16 @@ def building_asset():
     timber=material('Architecture_Timber',(.20,.12,.07),.82,0.)
     thickness=.30 if north else .38
     opening_h=min(2.22,h-.42)
+    arched=spec.get('entrance','RECTANGULAR')=='ROUND_ARCH'
+    columns=spec.get('columns',False)
+    arch_radius=.55
+    arch_spring=opening_h-arch_radius
+    opening_cut_top=opening_h+.10 if arched else opening_h
     window_top=h-.48
     openings=[]
     # 정면 중앙 출입구 및 양옆 창, 후면과 측면 채광창. 벽 내부를 실제로 비운다.
     for side in ('FRONT','BACK'):
-        if side=='FRONT': openings.append((side,-.55,.55,0.,opening_h))
+        if side=='FRONT': openings.append((side,-arch_radius,arch_radius,0.,opening_cut_top))
         for t in (-.30,.30):
             cx=w*t; half=min(.55,w*.085)
             openings.append((side,cx-half,cx+half,1.02,window_top))
@@ -1300,6 +1313,9 @@ def building_asset():
     # 단면을 압출해 실제 면과 두께를 가진 박공지붕·기초·창대·테두리 제작.
     # front/back caps use opposite winding; all profiles are counterclockwise in X/Z.
     def prism(name,profile,y0,y1,mat,rotate=False):
+        signed_area=sum(x*profile[(i+1)%len(profile)][1]-z*profile[(i+1)%len(profile)][0]
+                        for i,(x,z) in enumerate(profile))
+        if signed_area<0: profile=list(reversed(profile))
         n=len(profile)
         verts=[(x,y,z) if not rotate else (y,-x,z) for y in (y0,y1) for x,z in profile]
         faces=[tuple(range(n)),tuple(reversed(range(n,2*n)))]
@@ -1326,11 +1342,45 @@ def building_asset():
             y0,y1=(-hw-.11,-hw) if side=='LEFT' else (hw,hw+.11)
             prism('Architecture_Sill_'+str(i),[(-b-.055,z0-.12),(-a+.055,z0-.12),(-a+.055,z0),(-b-.055,z0)],y0,y1,stone,True)
     # 실제 공간을 비워둔 출입구 위의 보. 다른 창과 실내를 막지 않는다.
-    prism('Architecture_DoorLintel',[(-.64,opening_h),(.64,opening_h),(.64,opening_h+.13),(-.64,opening_h+.13)],-hd-.045,-hd,timber)
+    if arched:
+        # 실제 원호 개구부: 절개 상부만 벽과 동일 두께의 곡선 단면으로 채운다.
+        angles=[math.pi*(1-i/24) for i in range(25)]
+        arc=[(arch_radius*math.cos(a),arch_spring+arch_radius*math.sin(a)) for a in angles]
+        arc[0],arc[-1]=(-arch_radius,arch_spring),(arch_radius,arch_spring)
+        prism('Architecture_ArchSpandrel',arc+[(arch_radius,opening_cut_top),(-arch_radius,opening_cut_top)],
+              -hd,-hd+thickness,wall)
+        # 석재 아치 띠: 방사형 줄눈이 있는 쐐기석. 통로는 비워 둔다.
+        outer_radius=.72
+        for i in range(12):
+            a0=math.pi*(1-i/12)-.006
+            a1=math.pi*(1-(i+1)/12)+.006
+            profile=[(r*math.cos(a),arch_spring+r*math.sin(a))
+                     for r,a in ((arch_radius,a0),(arch_radius,a1),(outer_radius,a1),(outer_radius,a0))]
+            prism('Architecture_ArchVoussoir_%02d'%i,profile,-hd-.17,-hd+.005,stone)
+        if columns:
+            # 주초, 테이퍼 몸체, 주두가 이어지는 회전 단면 메시.
+            rings=((0.,.17),(.075,.17),(.11,.145),(.18,.115),
+                   (arch_spring-.20,.095),(arch_spring-.13,.125),
+                   (arch_spring-.07,.16),(arch_spring,.17))
+            for sign in (-1,1):
+                cx=sign*outer_radius; cy=-hd-.085
+                count=16
+                verts=[(cx+r*math.cos(2*math.pi*i/count),cy+r*math.sin(2*math.pi*i/count),z)
+                       for z,r in rings for i in range(count)]
+                polys=[tuple(reversed(range(count)))]
+                for j in range(len(rings)-1):
+                    polys.extend((j*count+i,j*count+(i+1)%count,(j+1)*count+(i+1)%count,(j+1)*count+i)
+                                 for i in range(count))
+                polys.append(tuple(range((len(rings)-1)*count,len(rings)*count)))
+                mesh_object('Architecture_ArchColumn_'+('Left' if sign<0 else 'Right'),verts,polys,stone)
+    else:
+        prism('Architecture_DoorLintel',[(-.64,opening_h),(.64,opening_h),(.64,opening_h+.13),(-.64,opening_h+.13)],-hd-.045,-hd,timber)
     MODULE_PROVENANCE={'kind':'design','source':OPEN_SOURCE_MODULES['design'],
         'method':'NATIVE_ARCHITECTURAL_WALL_OPENINGS_AND_ROOF_SECTION',
         'buildingSpec':spec,'openingCount':len(openings),'wallThicknessMeters':thickness,
-        'roofRiseMeters':rise,'storeys':1,'generatedGeometry':True,'externalInputs':[],
+        'roofRiseMeters':rise,'storeys':1,'entrance':spec.get('entrance','RECTANGULAR'),
+        'archSegments':12 if arched else 0,'columnCount':2 if columns else 0,
+        'generatedGeometry':True,'externalInputs':[],
         'sourceRights':'PROJECT_ORIGINAL_ART','visualQualityApproved':False,
         'registrationApproved':False,'runtimeVerified':False}
 
