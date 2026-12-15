@@ -85,7 +85,7 @@ if ARGS.building_spec_json:
     BUILDING_SPEC=json.loads(ARGS.building_spec_json)
     if (not isinstance(BUILDING_SPEC,dict)
             or not {'style','width','depth','wallHeight'}<=set(BUILDING_SPEC)
-            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel'}):
+            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout'}):
         raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
     if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','JOSEON_HANOK','OTTOMAN_TIMBER','SWAHILI_CORAL',
                                       'MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT',
@@ -126,6 +126,13 @@ if ARGS.building_spec_json:
             raise RuntimeError('BUILDING_PURPOSE_WIDTH_INSUFFICIENT')
         if BUILDING_SPEC['wallHeight']< (3.4 if purpose in ('WAREHOUSE','FORT_GATEHOUSE') else 3.0):
             raise RuntimeError('BUILDING_PURPOSE_HEIGHT_INSUFFICIENT')
+    # 실내 평면은 검증 가능한 단층 주거 양식에만 명시적으로 적용한다.
+    interior=BUILDING_SPEC.get('interiorLayout','OPEN')
+    if interior not in ('OPEN','TWO_ROOMS'):
+        raise RuntimeError('BUILDING_INTERIOR_LAYOUT_UNSUPPORTED')
+    if interior=='TWO_ROOMS' and (storeys!=1 or purpose!='HOUSE'
+            or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER')):
+        raise RuntimeError('BUILDING_INTERIOR_STYLE_OR_STOREYS_UNSUPPORTED')
     if storeys>1:
         wall_t=.30 if BUILDING_SPEC['style']=='NORTH_SEA_BRICK' else .38
         step_count=math.ceil(BUILDING_SPEC['wallHeight']/.18)
@@ -216,8 +223,8 @@ if BUILDING_SPEC is not None and ARGS.building_learning_source is not None:
             raise RuntimeError('BUILDING_LEARNING_RECEIPT_MISMATCH')
         # 동일 자산·문화권·치수·용도·통행 구조만 허용하고 명시된 값을 덮지 않는다.
         defaults={'entrance':'RECTANGULAR','columns':False,'storeys':1,
-                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR'}
-        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose'):
+                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN'}
+        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout'):
             if BUILDING_SPEC.get(key,defaults.get(key))!=prior_spec.get(key,defaults.get(key)):
                 raise RuntimeError('BUILDING_LEARNING_DESIGN_MISMATCH')
         prior_lod=prior_spec.get('detailLevel','NEAR')
@@ -1713,6 +1720,29 @@ def building_asset():
         faces.extend((i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n))
         return mesh_object(name,verts,faces,mat)
     prism('Architecture_Foundation',[(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],-hd,hd,timber if malay else stone)
+    # [실내 평면] 앞쪽 공용 홀, 뒤쪽 독립 방 두 개와 실제 벽체 개구부.
+    # 동일한 닫힌 메시·미터 UV·재질을 모든 거리 단계에서 사용한다.
+    interior=spec.get('interiorLayout','OPEN')
+    interior_door_width=.96
+    interior_door_height=2.10
+    partition_half=.08
+    if interior=='TWO_ROOMS':
+        ix=hw-thickness
+        iy=hd-thickness
+        centers=(-ix/2,ix/2)
+        # 두 출입구가 뚫린 하나의 연속 벽 단면(바닥까지 열린 문).
+        profile=[(-ix,0.)]
+        for center in centers:
+            a=center-interior_door_width/2
+            b=center+interior_door_width/2
+            profile.extend(((a,0.),(a,interior_door_height),
+                            (b,interior_door_height),(b,0.)))
+        profile.extend(((ix,0.),(ix,level_h),(-ix,level_h)))
+        prism('Architecture_InteriorDoorWall',profile,-partition_half,partition_half,wall)
+        # 회전 압출은 X/Z 단면의 X를 -Y로 변환한다. 기존 외벽 안쪽까지만 연결.
+        prism('Architecture_InteriorRoomDivider',
+              [(-iy,0.),(-partition_half,0.),(-partition_half,level_h),(-iy,level_h)],
+              -partition_half,partition_half,wall,True)
     stair_count=math.ceil(level_h/.18) if storeys>1 else 0
     stair_width=1.10
     if storeys>1:
@@ -2182,6 +2212,10 @@ def building_asset():
         'courtyardOpenAreaM2':4*min(hw*.40,hw-thickness-1.05)*min(hd*.40,hd-thickness-1.05) if maghreb else 0.,
         'regionalDetails':regional,'balconyCount':len(balconies),
         'storeys':storeys,'storeyHeightMeters':level_h,
+        'interiorLayout':interior,'interiorRoomCount':2 if interior=='TWO_ROOMS' else 0,
+        'interiorDoorCount':2 if interior=='TWO_ROOMS' else 0,
+        'interiorDoorWidthMeters':interior_door_width if interior=='TWO_ROOMS' else None,
+        'interiorDoorHeightMeters':interior_door_height if interior=='TWO_ROOMS' else None,
         'stairFlights':storeys-1,'stepsPerFlight':stair_count,
         'stairWidthMeters':stair_width if stair_count else None,
         'detailLevel':lod,'surfaceTextureSize':surface_size,
