@@ -1256,6 +1256,83 @@ def building_asset():
     roof=material('Architecture_Roof',(.15,.20,.23) if north else (.48,.17,.075),.86,0.)
     stone=material('Architecture_Stone',(.49,.46,.40) if north else (.62,.53,.39),.91,0.)
     timber=material('Architecture_Timber',(.20,.12,.07),.82,0.)
+    # [건축 재질] 기존 제작기의 직물과 동일한 실제 이미지/PBR 내보내기 방식.
+    # 원본 가공 경로에는 적용하지 않으며 외부 텍스처·유료 도구가 필요 없다.
+    surface_size=256 if LOW_POLY else 512
+    surfaces=((wall,'BRICK' if north else 'PLASTER',1.20,.89),
+              (roof,'SLATE' if north else 'TERRACOTTA',1.20,.86),
+              (stone,'STONE',1.60,.91),(timber,'TIMBER',1.20,.82))
+    surface_periods={mat.name:period for mat,kind,period,roughness in surfaces}
+    for mat,kind,period,roughness in surfaces:
+        height=array('f');colors=array('f');rough=array('f');normals=array('f')
+        base=tuple(mat.diffuse_color[:3])
+        for iy in range(surface_size):
+            for ix in range(surface_size):
+                u=(ix+.5)/surface_size;v=(iy+.5)/surface_size
+                grain=(math.sin(math.tau*(13*u+19*v))+
+                       math.sin(math.tau*(31*u-23*v))+
+                       math.cos(math.tau*(47*u+41*v)))/3
+                joint=0.;variation=0.
+                if kind in ('BRICK','STONE','SLATE','TERRACOTTA'):
+                    cols,rows={'BRICK':(4,12),'STONE':(4,6),'SLATE':(5,8),'TERRACOTTA':(6,4)}[kind]
+                    row=math.floor(v*rows)
+                    x=u*cols+.5*(row%2);y=v*rows
+                    col=math.floor(x)%cols
+                    fu=x%1.;fv=y%1.
+                    variation=math.sin(math.tau*((col*13+row*7)%29)/29)
+                    margin=.045 if kind in ('BRICK','STONE') else .025
+                    edge=min(fu,1-fu,fv,1-fv)
+                    joint=1-max(0.,min(1.,edge/margin))
+                    relief=.54+.14*grain+.06*variation-.37*joint
+                    if kind=='TERRACOTTA':
+                        relief+=.20*math.sin(math.pi*fu)**2
+                    elif kind=='SLATE':
+                        relief+=.08*math.sin(math.tau*fv)
+                elif kind=='TIMBER':
+                    x=u*5;fu=x%1.
+                    joint=1-max(0.,min(1.,min(fu,1-fu)/.025))
+                    fiber=math.sin(math.tau*(u*37+.28*math.sin(math.tau*3*v)))
+                    variation=.65*fiber+.35*math.sin(math.tau*(u*11+v))
+                    relief=.54+.15*variation+.08*grain-.30*joint
+                else:
+                    relief=.55+.12*grain+.08*math.sin(math.tau*(5*u+7*v))
+                height.append(relief)
+                mortar=(.40,.36,.29) if kind=='STONE' else (.43,.37,.31)
+                for channel,b in enumerate(base):
+                    value=b*(1+.16*grain+.14*variation)
+                    if kind in ('BRICK','STONE'):
+                        value=value*(1-joint)+mortar[channel]*joint
+                    elif kind in ('TIMBER','SLATE','TERRACOTTA'):
+                        value*=1-.34*joint
+                    value=max(0.,min(1.,value))
+                    colors.append(12.92*value if value<=.0031308 else 1.055*value**(1/2.4)-.055)
+                colors.append(1.)
+                rv=max(.70,min(.98,roughness+.04*grain+.04*joint))
+                rough.extend((1.,rv,0.,1.))
+        gain=.85 if kind in ('STONE','BRICK','TERRACOTTA') else .55
+        for iy in range(surface_size):
+            for ix in range(surface_size):
+                dx=(height[iy*surface_size+(ix+1)%surface_size]-height[iy*surface_size+(ix-1)%surface_size])*gain
+                dy=(height[((iy+1)%surface_size)*surface_size+ix]-height[((iy-1)%surface_size)*surface_size+ix])*gain
+                length=math.sqrt(1.+dx*dx+dy*dy)
+                normals.extend((.5-.5*dx/length,.5-.5*dy/length,.5+.5/length,1.))
+        nodes=mat.node_tree.nodes;links=mat.node_tree.links
+        bsdf=nodes.get('Principled BSDF')
+        for name,pixels,space in (('Color',colors,'sRGB'),('Normal',normals,'Non-Color'),('Roughness',rough,'Non-Color')):
+            image=bpy.data.images.new('Architecture_'+kind+'_'+name,width=surface_size,height=surface_size,alpha=False)
+            image.colorspace_settings.name=space
+            image.pixels.foreach_set(pixels);image.update();image.pack()
+            node=nodes.new('ShaderNodeTexImage');node.image=image;node.extension='REPEAT'
+            if name=='Color':
+                links.new(node.outputs['Color'],bsdf.inputs['Base Color'])
+            elif name=='Normal':
+                normal=nodes.new('ShaderNodeNormalMap');normal.space='TANGENT'
+                links.new(node.outputs['Color'],normal.inputs['Color'])
+                links.new(normal.outputs['Normal'],bsdf.inputs['Normal'])
+            else:
+                channel=nodes.new('ShaderNodeSeparateColor');channel.mode='RGB'
+                links.new(node.outputs['Color'],channel.inputs['Color'])
+                links.new(channel.outputs['Green'],bsdf.inputs['Roughness'])
     thickness=.30 if north else .38
     opening_h=min(2.22,level_h-.42)
     arched=spec.get('entrance','RECTANGULAR')=='ROUND_ARCH'
@@ -1301,7 +1378,24 @@ def building_asset():
         mesh=bpy.data.meshes.new(name+'Mesh')
         mesh.from_pydata(verts,[],polys)
         mesh.update()
+        # 실제 미터 단위의 반복 UV. 인접 벽 셀의 줄눈과 재질 크기가 끊기지 않는다.
+        uv=mesh.uv_layers.new(name='ArchitectureMetricUV')
+        period=surface_periods[mat.name]
+        for poly in mesh.polygons:
+            normal=poly.normal
+            axis=max(range(3),key=lambda a:abs(normal[a]))
+            if mat==roof and abs(normal.z)>.20 and abs(normal.y)<.80:
+                u_axis=Vector((0.,1.,0.))
+                v_axis=normal.cross(u_axis).normalized()
+            else:
+                u_axis=Vector((0.,1.,0.)) if axis==0 else Vector((1.,0.,0.))
+                n_axis=Vector(tuple((1. if normal[axis]>=0 else -1.) if a==axis else 0. for a in range(3)))
+                v_axis=n_axis.cross(u_axis)
+            for li in poly.loop_indices:
+                point=mesh.vertices[mesh.loops[li].vertex_index].co
+                uv.data[li].uv=(point.dot(u_axis)/period,point.dot(v_axis)/period)
         obj=bpy.data.objects.new(name,mesh)
+        obj['vibeUvMode']='GENERATED_ARCHITECTURE_METRIC_UV'
         SCENE.collection.objects.link(obj)
         return finish(obj,mat,0)
     def vi(p):
@@ -1353,6 +1447,7 @@ def building_asset():
             polys=[]
             for i in range(4):
                 j=(i+1)%4
+                # 인덱스 0~3 외측 하단, 4~7 내측 하단, 8~11 외측 상단, 12~15 내측 상단.
                 polys.extend(((i,i+4,j+4,j),(i+8,j+8,j+12,i+12),
                               (i,j,j+8,i+8),(i+4,i+12,j+12,j+4)))
             mesh_object('Architecture_StoreyFloor_%d'%level,verts,polys,timber)
@@ -1448,6 +1543,9 @@ def building_asset():
         'roofRiseMeters':rise,'storeys':storeys,'storeyHeightMeters':level_h,
         'stairFlights':storeys-1,'stepsPerFlight':stair_count,
         'stairWidthMeters':stair_width if stair_count else None,
+        'surfaceTextureSize':surface_size,
+        'surfaceMaterials':[{'kind':kind,'repeatMeters':period,'maps':['BASE_COLOR','NORMAL','ROUGHNESS']}
+                            for mat,kind,period,roughness in surfaces],
         'entrance':spec.get('entrance','RECTANGULAR'),
         'archSegments':12 if arched else 0,'columnCount':2 if columns else 0,
         'generatedGeometry':True,'externalInputs':[],
@@ -2044,7 +2142,8 @@ for obj in ASSET_OBJECTS:
     if obj.data.uv_layers:
         if not all(math.isfinite(v) for layer in obj.data.uv_layers for loop in layer.data for v in loop.uv):
             raise RuntimeError('NATIVE_SOURCE_UV_INVALID')
-        obj['vibeUvMode']='SOURCE_UV_PRESERVED'
+        if obj.get('vibeUvMode')!='GENERATED_ARCHITECTURE_METRIC_UV':
+            obj['vibeUvMode']='SOURCE_UV_PRESERVED'
     else:
         bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT')
         bpy.ops.uv.smart_project(angle_limit=math.radians(66),island_margin=.025)
