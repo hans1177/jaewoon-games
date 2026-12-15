@@ -12236,7 +12236,53 @@ function RENDERERS.marketOperator()
 	end)
 end
 
+function H.addWorkshopNotice(section)
+	local workshop = view and view.workshopOperator
+	local quest = workshop and workshop.quest
+	local research = workshop and workshop.initialResearch
+	if not quest or not research or not view.player then return end
+	local here = view.player.portId
+	local action, label, payload
+	local text = quest.text
+	if section == "scholar" then
+		if not research.configured or research.portId ~= here or quest.stage ~= "clue" or research.verifiedHere then return end
+		action = if research.studiedHere then "ReportKnowledge" else "StudyKnowledgeCard"
+		label = if research.studiedHere then "연구 보고" else "양모 직조 연구"
+		payload = if research.studiedHere then { scholarId = "port_report", cardId = research.cardId } else { cardId = research.cardId }
+	else
+		if quest.targetPortId ~= here and not workshop.personalRecipe then return end
+		if quest.stage == "clue" and not research.verifiedHere then return end
+		action = quest.action
+		if action == "WorkshopPermitStart" then label = "첫 주문 열기"
+		elseif action == "WorkshopProcess" then label = "견본 직물 짜기"
+		elseif action == "WorkshopDeliver" then label = "견본 납품" end
+		if quest.stage == "order" then text ..= string.format(" · 양모 %d/4", workshop.trialWool or 0) end
+		if quest.stage == "licensed" then
+			local recipe = workshop.personalRecipe
+			text = "공방 " .. tostring(workshop.opened) .. "/" .. tostring(workshop.slotLimit) .. "곳 · 가공 실적 " .. tostring(workshop.xp)
+			if recipe then
+				local input = PortData.Goods[recipe.input]
+				local output = PortData.Goods[recipe.output]
+				text ..= string.format(" · %s %d개 → %s 1개 · %d코인", input and input.name or recipe.input,
+					recipe.inputQty, output and output.name or recipe.output, recipe.fee)
+				action, label = recipe.action, "가공"
+			end
+		end
+	end
+	add(function()
+		local buttons = {}
+		if action and label then
+			table.insert(buttons, { text = label, color = COLORS.blue, onClick = function() call(action, payload or {}) end })
+		end
+		local row = mkRow(content, quest.name, text, buttons, 100)
+		row.Name = "WorkshopOperationQuest"
+		row:SetAttribute("QuestId", quest.id)
+		return row
+	end)
+end
+
 function RENDERERS.market()
+	H.addWorkshopNotice("market")
 	if H.campaignTradeReturn then
 		local id=H.campaignTradeReturn
 		local linked
@@ -18364,6 +18410,13 @@ do
 				tab = "marketOperator", portId = here,
 			}
 		end
+		-- An optional local operation, never a replacement for first-voyage tasks.
+		local workshop = view.workshopOperator
+		local trial = workshop and workshop.quest
+		if not questId and trial and trial.stage ~= "licensed" and (here == trial.targetPortId or trial.stage == "packed") then
+			local tab = if here ~= trial.targetPortId then "route" elseif trial.facility == "scholar" then "scholar" else "market"
+			return { text = trial.name, progress = trial.text, tab = tab, portId = trial.targetPortId }
+		end
 		local counsel = view.counsel and view.counsel[1]
 		if counsel and counsel.tab == "quest" then return journalStep(nil, false, tostring(counsel.text)) end
 		if counsel and counsel.tab and counsel.tab ~= "battle" and counsel.tab ~= "war" and counsel.tab ~= "explore" and counsel.tab ~= "gwent" then
@@ -24440,6 +24493,7 @@ function H.renderScholarQuiz()
 end
 
 function RENDERERS.scholar()
+	H.addWorkshopNotice("scholar")
 	if H.scholarPage ~= "quiz" then
 		H.renderBusanFarmCourse("scholar")
 		H.renderHarborOpeningLeads("scholar")

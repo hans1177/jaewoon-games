@@ -95,6 +95,7 @@ local START_YEARS = { [1517] = true, [1600] = true, [1625] = true, [1650] = true
 local random = Random.new()
 local market = S.MarketClass.new()
 local ctx = {
+	localRecipeResearchEvidence = require(ServicesFolder:WaitForChild("WorkshopResearchProof")).read,
 	-- 흥정 시간: 실제 서버 시계는 서버 진입점에서 주입해 서비스의 CLI 검사를 유지한다.
 	now = function() return workspace:GetServerTimeNow() end,
 	-- Daily practice tokens originate here; clients only receive the one issued to their own session.
@@ -775,12 +776,9 @@ local function writePlayerSnapshot(player, session, data, claim, research, reser
 	local stored = store:UpdateAsync(keyFor(player), function(previous)
 		decision = D.PlayerSnapshotGuard.decide(D, S.State, previous, session.savedCampaign, data, claim, research, reservation,
 			session.marketSaveStamp, marketAction)
+		decision = D.PlayerSnapshotGuard.industryDecision(S.State, S, previous, session.savedCampaign,
+			data, session.marketSaveStamp, industryWrite, decision, session.farmRestart)
 		if decision == "stale" then return nil end
-		if D.PlayerSnapshotGuard.farmDecision(S.State, S.FarmOperations, previous, session.savedCampaign, data,
-			session.marketSaveStamp, industryWrite, session.farmRestart) ~= "write" then
-			decision = "stale"
-			return nil
-		end
 		if decision == "replay" then return previous end
 		if tavernBefore then
 			local guarded, kitchenDecision = S.TavernKitchen.applyUpdate(previous, tavernBefore, data)
@@ -808,7 +806,8 @@ local function saveSession(player, final)
 	if not session or not session.state or not session.canSave or not store or session.saveSuperseded then
 		return
 	end
-	if S.SeaLifeCapture.hasUnconfirmedSettlement(session.state) then return end
+	if S.SeaLifeCapture.hasUnconfirmedSettlement(session.state) or session.pendingWorkshopOperator
+		or session.state._workshopOperatorInvalid then return end
 	if not final and (session.pendingRoyalGrant or D.PlayerSnapshotGuard.hasUnfinishedReceipt(session)) then return end
 	if final then
 		session.closing = true
@@ -1272,6 +1271,62 @@ local function processTavernKitchen(player, session, state, action, payload)
 	return {ok=true,message=note,view=S.View.build(state,ctx)}
 end
 
+-- Independent private workshop transition: no world stock, commerce or reward writes.
+-- On timeout retry the same snapshot/operation on the same original player key.
+local function processWorkshopOperator(player, session, action)
+	local state = session.state
+	local service = S.WorkshopOperator
+	local pending = session.pendingWorkshopOperator
+	local function answer(ok, message, include)
+		return { ok = ok, message = message or "",
+			view = if include and sessions[player] == session and not session.closing then S.View.build(state, ctx) else nil }
+	end
+	if not (state and store and session.canSave) or state._workshopOperatorInvalid or session.saveSuperseded
+		or session.closing or session.saving or session.pendingRoyalGrant or D.PlayerSnapshotGuard.hasUnfinishedReceipt(session)
+		or session.firstResearchBusy or state.pendingBattle or S.SeaLifeCapture.hasUnconfirmedSettlement(state)
+		or (session.inFlight or 0) > (if action then 1 else 0) then
+		return answer(false, "공방 장부를 지금 저장할 수 없어요. 잠시 뒤 다시 확인해 주세요.", false)
+	end
+	if pending and action and pending.action ~= action then
+		return answer(false, "직전 공방 장부를 확인하는 중이에요. 같은 작업을 다시 눌러 주세요.", false)
+	end
+	if not action and not pending then return answer(false, "", false) end
+	local now = os.clock()
+	if pending and now - (session.lastWorkshopAttempt or -math.huge) < 6 then
+		return answer(false, "공방 장부를 확인 중이에요. 잠시 뒤 다시 눌러 주세요.", false)
+	end
+	session.saving, session.workshopOperatorBusy = true, true
+	local ok, stored, decision = pcall(function()
+		if not pending then
+			local draft = table.clone(state)
+			draft.cargo, draft.basis = table.clone(state.cargo), table.clone(state.basis)
+			local context = table.clone(ctx)
+			context.operationId = HttpService:GenerateGUID(false)
+			local changed, note = service.apply(draft, action, context)
+			if not changed then return nil, note end
+			pending = { action = action, snapshot = S.State.serialize(draft), message = note,
+				expected = service.stamp(state), operation = context.operationId }
+			session.pendingWorkshopOperator = pending
+		end
+		session.lastWorkshopAttempt = now
+		return writePlayerSnapshot(player, session, pending.snapshot, nil, nil, nil, nil, nil, { workshopAction = pending })
+	end)
+	session.saving, session.workshopOperatorBusy = false, false
+	if not ok then return answer(false, "공방 저장 결과를 확인 중이에요. 같은 작업을 다시 눌러 주세요.", false) end
+	if not pending then return answer(false, decision, action ~= nil) end
+	if not stored or service.stamp(stored) ~= service.stamp(pending.snapshot) then
+		session.saveSuperseded = true
+		session.pendingWorkshopOperator = nil
+		return answer(false, "다른 접속에서 공방 장부가 바뀌었어요. 다시 접속해 주세요.", false)
+	end
+	if sessions[player] ~= session then return answer(false, "", false) end
+	state.workshopOperator = stored.workshopOperator
+	state.coins, state.cargo, state.basis = stored.coins, table.clone(stored.cargo), table.clone(stored.basis)
+	session.pendingWorkshopOperator = nil
+	session.dirty = false
+	return answer(true, pending.message, action ~= nil)
+end
+
 local processFarmOperations = require(ServicesFolder.FarmOperationTransaction)({
 	current = function(player) return sessions[player] end,
 	clock = os.clock,
@@ -1283,9 +1338,10 @@ local processFarmOperations = require(ServicesFolder.FarmOperationTransaction)({
 		return store and session.canSave == true and not session.saveSuperseded and not session.closing and not session.saving
 			and not session.industryBusy and (session.inFlight or 0) <= (if name then 1 else 0)
 			and not (session.pendingRoyalGrant or session.pendingTavernKitchen or session.pendingMarketOperator
-				or session.marketOperatorBusy or session.firstResearchBusy or session.pendingFirstResearchSettlement
+				or session.marketOperatorBusy or session.workshopOperatorBusy or session.pendingWorkshopOperator
+				or session.firstResearchBusy or session.pendingFirstResearchSettlement
 				or session.supplyBusy or session.pendingSupplyStart or state._firstSupplyInvalid or state._tavernKitchenInvalid
-				or state._marketOperatorInvalid or state.pendingBattle or state.voyageChoice or state._voyageSchool)
+				or state._marketOperatorInvalid or state._workshopOperatorInvalid or state.pendingBattle or state.voyageChoice or state._voyageSchool)
 			and not (state.municipalSale and state.municipalSale.stage == "reserved")
 			and not S.SeaLifeCapture.hasUnconfirmedSettlement(state)
 	end,
@@ -1347,6 +1403,12 @@ local function onInvoke(player, action, payload)
 	end
 	if session.state and session.state._marketOperatorInvalid then
 		return { ok = false, message = "예약한 시장 화물을 안전하게 읽지 못했어요. 기존 장부는 수정하지 않았어요." }
+	end
+	if session.state and session.state._workshopOperatorInvalid then
+		return { ok = false, message = "공방 화물 기록을 확인하지 못했어요. 기존 장부를 변경하지 않았어요." }
+	end
+	if session.workshopOperatorBusy or (session.pendingWorkshopOperator and not S.WorkshopOperator.handlers[action]) then
+		return { ok = false, message = "공방 장부를 확인 중이에요. 잠시 뒤 다시 눌러 주세요." }
 	end
 	if session.pendingRoyalGrant and action ~= "RoyalGrantClaim" then
 		return { ok = false, message = "왕실 장부 정산 중이에요. 후원금 받기를 다시 누르면 확인할 수 있어요." }
@@ -1527,6 +1589,7 @@ local function onInvoke(player, action, payload)
 	S.Room.sync(state)
 	state._marketOperatorReady = store ~= nil and session.canSave == true and session.marketSaveStamp ~= nil
 		and not state._marketOperatorInvalid
+	if S.WorkshopOperator.handlers[action] then return processWorkshopOperator(player, session, action) end
 	if action == "MarketOperatorPermitStart" then
 		-- Permit audience is session-only; the Open choice below is the durable grant.
 		if session.saving or session.pendingMarketOperator or state.pendingBattle or (session.inFlight or 0) > 1 then
@@ -1829,6 +1892,8 @@ task.spawn(function()
 				if session.pendingIndustry.kind == "farm" and not session.saving and not session.closing and (session.inFlight or 0) == 0 then
 					task.spawn(processFarmOperations, player, session)
 				end
+			elseif state and session.pendingWorkshopOperator and not session.saving and not session.closing and (session.inFlight or 0) == 0 then
+				task.spawn(processWorkshopOperator, player, session)
 			elseif techId and store and S.Econ.worldFirstDiscovery and session.canSave and not session.saveSuperseded and not session.pendingRoyalGrant
 				and not (session.pendingMarketOperator or session.pendingTavernKitchen)
 				and not state.pendingBattle and not session.saving and not session.closing

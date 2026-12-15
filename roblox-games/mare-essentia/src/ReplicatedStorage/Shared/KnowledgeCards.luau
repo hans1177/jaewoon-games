@@ -961,6 +961,8 @@ end
 
 local RegionalResearch = require(script.Parent.KnowledgeRegionalResearch) :: any
 for _, row in RegionalResearch.Rows do table.insert(Rows,row) end
+local WorkshopStudy = require(script.Parent.WorkshopStudyData) :: any
+for _, row in WorkshopStudy.Rows do table.insert(Rows,row) end
 
 local Cards: { Card } = {}
 for _, r in Rows do
@@ -1287,6 +1289,7 @@ local Articles: { [string]: { topic: string, details: string, context: string, h
 }
 
 for id, article in RegionalResearch.Articles do Articles[id]=article end
+for id, article in WorkshopStudy.Articles do Articles[id]=article end
 
 return {
 	RegionalResearchIds = RegionalResearch.ById,

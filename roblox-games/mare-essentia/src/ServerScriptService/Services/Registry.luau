@@ -35,6 +35,7 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 	S.Research = require(script.Parent.Research)(D, S)
 	S.Knowledge = require(script.Parent.Knowledge)(D, S)
 	S.InductionWorkshop = require(script.Parent.InductionWorkshop).new(D, S)
+	S.WorkshopOperator = require(script.Parent.WorkshopOperator).bind(D, S)
 	S.ScholarMail = require(script.Parent.ScholarMail)(D, S)
 	S.ScholarResearch = require(script.Parent.ScholarResearch)(D, S)
 	S.History = require(script.Parent.History)(D, S)

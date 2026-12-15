@@ -42,6 +42,29 @@ function Guard.farmDecision(stateService, FarmOperations, previous, savedCampaig
 	return if result == "stale" or (result == "replay" and not replay) then "stale" else "write"
 end
 
+-- Run every industry settlement on this same authoritative snapshot. Generic
+-- stale/replay and tavern checks remain in force; no auxiliary datastore.
+function Guard.industryDecision(stateService: any, services: any, previous: any, savedCampaign: string?, data: any,
+	saveStamp: string?, industryWrite: any?, decision: string, farmRestart: any?): string
+	if decision == "stale" then return "stale" end
+	local workshopAction = industryWrite and industryWrite.workshopAction
+	if workshopAction and (industryWrite.farmAction or industryWrite.farmBaseline) then return "stale" end
+	if Guard.farmDecision(stateService, services.FarmOperations, previous, savedCampaign, data, saveStamp,
+		industryWrite, farmRestart) ~= "write" then return "stale" end
+	local campaignChanged = stateService.campaignKey(previous) ~= data.campaignId
+	local w = services.WorkshopOperator
+	if not (campaignChanged and not workshopAction and data.workshopOperator == nil) then
+		local check = w.writeDecision(previous, workshopAction and workshopAction.expected, data, workshopAction and workshopAction.operation)
+		if check == "stale" or (decision == "replay" and workshopAction and check ~= "replay") then return "stale" end
+		if check == "replay" then return "replay" end
+	end
+	if decision == "replay" then return "replay" end
+	if type(previous) == "table" and previous.workshopOperator ~= nil and MarketOperator.stamp(previous) ~= saveStamp then
+		return "stale"
+	end
+	return decision
+end
+
 function Guard.hasUnfinishedReceipt(session: any): boolean
 	local state = session.state
 	return not not (session.pendingIndustry or session.pendingTavernKitchen or session.pendingMarketOperator or session.pendingFirstResearchSettlement or session.supplyBusy or session.pendingSupplyStart

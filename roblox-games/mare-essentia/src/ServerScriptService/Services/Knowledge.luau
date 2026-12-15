@@ -4,6 +4,7 @@
 -- 선행 지식을 이해해야 다음 지식을 보고할 수 있고, 이해한 지식은 항해·화력·교역품 값에 효과를 준다.
 
 local TheatreExchange = require(script.Parent.TheatreExchange)
+local WorkshopResearchProof = require(script.Parent.WorkshopResearchProof)
 
 return function(D, S)
 	local busanFarm = D.Sites and D.Sites.BusanFarmStudy
@@ -110,6 +111,8 @@ return function(D, S)
 		state.reported=state.reported or {}
 		local exact = if type(p.cardId)=="string" then K.ById[p.cardId] else nil
 		if p.cardId~=nil and not exact then return false,"보고할 지식을 확인할 수 없어요" end
+		local workshopReportBlock = exact and WorkshopResearchProof.reportBlock(D, S, state, exact.id)
+		if workshopReportBlock then return false, workshopReportBlock end
 		if exact and busanFarm and exact.id == busanFarm.cardId then
 			if not general then return false, "부산 서재의 현지 재배 연구 안내에서 보고해 주세요." end
 			local why = busanFarm.reportBlock(D, S, state, exact.id)
@@ -137,15 +140,16 @@ return function(D, S)
 			local progressed = false
 			for _, node in K.Nodes do
 				local localCourse = busanFarm and (node.id == busanFarm.cardId or node.id == busanFarm.studyId)
-				if not localCourse and (not exact or node.id==exact.id) and not state.reported[node.id] and (general or table.find(discs, node.disc)) and K.status(state, node) == "ready" then
+				if not localCourse and (not exact or node.id==exact.id) and not state.reported[node.id] and (general or table.find(discs, node.disc)) and K.status(state, node) == "ready"
+					and not WorkshopResearchProof.reportBlock(D, S, state, node.id) then
 					state.reported[node.id]=true
 					progressed=true
-					if S.Econ and S.Econ.teach then
+					if node.id ~= WorkshopResearchProof.cardId and S.Econ and S.Econ.teach then
 						S.Econ.teach(state, state.portId, node.disc, S.Pace.RARITY_DAYS[D.Cards.ById[node.id] and D.Cards.ById[node.id].rarity or "Common"] or 1)
 					end
 					paceDays += S.Pace.RARITY_DAYS[D.Cards.ById[node.id] and D.Cards.ById[node.id].rarity or "Common"] or 1
 					local card = D.Cards.ById[node.id]
-					local fame = FAME[card and card.rarity or "Common"] or 3
+					local fame = if node.id == WorkshopResearchProof.cardId then 0 else (FAME[card and card.rarity or "Common"] or 3)
 					local coins = fame * 8
 					state.fame += fame
 					state.coins += coins
@@ -156,6 +160,7 @@ return function(D, S)
 						line ..= " — " .. node.fx.label
 					end
 					table.insert(msgs, line)
+					if node.id == WorkshopResearchProof.cardId then WorkshopResearchProof.onReport(D, S, state, node.id) end
 				end
 			end
 			if not progressed then break end
