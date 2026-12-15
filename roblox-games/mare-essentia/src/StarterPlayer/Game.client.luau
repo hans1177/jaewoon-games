@@ -12011,7 +12011,7 @@ function RENDERERS.market()
 		bar.BackgroundTransparency = 1
 		bar.Size = UDim2.new(1, -6, 0, 116)
 		local sections = {{ "board", "상품", "trade" }, { "post", "내 판매", "cargo" }, { "news", "시세 소식", "coin" }, { "mail", "우편", "diplomacy" },
-			{ "guild", if view.guild and view.guild.workshop then "공방·의뢰" elseif hasGuild then "길드·의뢰" else "공개 의뢰", "recruit" }}
+			{ "guild", if hasGuild then "길드·의뢰" else "공개 의뢰", "recruit" }}
 		for n, spec in sections do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.paper, UDim2.fromOffset(120, 54), function()
 				if page == spec[1] then return end
