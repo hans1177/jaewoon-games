@@ -684,8 +684,65 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    const frames=25,duration=reptile?({Idle:4,Walk:1.35,Run:.8,Withdraw:2,Extend:2,Attack:1.2,Swim_Slow:2.4,Swim_Fast:1.2,Death:1.8}[clip]||1.5):aquatic?({Idle:4,Swim_Slow:2.4,Swim_Fast:1.2,Surface:3,Dive:3,Breach:3,Surface_Breathe:4,Death:1.8}[clip]||1.7):bird?({Idle:4,Idle_Look:2.4,Peck:3,Walk:1.2,Run:.7,Death:1.6,Fly_Flap:1.1,Fly_Glide:2,TakeOff:1.7,Land:1.7,Hover:1.2,Wing_Fold:1.3,Wing_Spread:1.3}[clip]||1.2):clip==='IDLE_BREATH'?2:clip==='DEATH'?1.4:clip===cfg.signature?1.3:.9,
     time=accessor(Float32Array.from({length:frames},(_,i)=>i/(frames-1)*duration),'SCALAR',5126,undefined,[0],[duration]);
    const animation={name:clip,samplers:[],channels:[]};
+   // 네발 지상 이동: 기존 포즈를 실제 두 뼈 길이와 발 목표점으로 풀어낸다.
+   // 가상 보폭만 기록하며 게임의 루트 이동/속도 권한은 포함하지 않는다.
+   const groundIK=(id==='wolf'||reptile)&&['WALK','RUN','Walk','Run'].includes(clip);
+   const fast=clip.toLowerCase()==='run',duty=fast?.55:.66;
+   const stride=id==='wolf'?(fast?.36:.24):tortoise?(fast?.15:.10):(fast?.23:.15);
+   const lift=id==='wolf'?(fast?.115:.075):tortoise?(fast?.060:.040):(fast?.085:.055);
+   const drop=id==='wolf'?.078:tortoise?.055:.060;
+   const dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);
+   const qmul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
+   const inv=q=>[-q[0],-q[1],-q[2],q[3]];
+   const rotate=(q,v)=>{const u=q.slice(0,3),c=cross(u,v);return add(v,add(mul(c,2*q[3]),mul(cross(u,c),2)));};
+   function aim(a,b){
+     const u=norm(a),v=norm(b),d=Math.max(-1,Math.min(1,dot(u,v)));
+     if(d<-.999999){const axis=norm(cross(u,Math.abs(u[0])<.8?[1,0,0]:[0,1,0]));return [...axis,0];}
+     return norm([...cross(u,v),1+d]);
+   }
+   const samples=[],hipSamples=[];
+   for(let i=0;i<frames;i++){
+     const t=i/(frames-1),angles=pose(clip,t),rot=joints.map((_,b)=>quaternion(...(angles[b]||[0,0,0])));
+     if(groundIK){
+       const hipLocal=add(joints[hips].position,[0,-drop,0]);hipSamples.push(...hipLocal);
+       const positions=[],orient=[];
+       for(let b=0;b<joints.length;b++){
+         const p=joints[b].parent,loc=b===hips?hipLocal:joints[b].position;
+         positions[b]=p<0?loc:add(positions[p],rotate(orient[p],loc));
+         orient[b]=p<0?rot[b]:qmul(orient[p],rot[b]);
+       }
+       for(const l of legs){
+         const phase=(t+(l.p===0?0:.5)+(l.side<0?0:.5))%1;
+         const stance=phase<duty,u=stance?phase/duty:(phase-duty)/(1-duty);
+         const swing=u*u*(3-2*u),z=stance?stride*(u-.5):stride*(.5-swing),y=stance?0:lift*Math.sin(Math.PI*u)**2;
+         const target=add(world[l.foot],[0,y,z]),A=positions[l.hip],delta=diff(target,A),dist=Math.hypot(...delta);
+         const upper=joints[l.knee].position,lower=joints[l.foot].position,L1=Math.hypot(...upper),L2=Math.hypot(...lower);
+         const d=Math.max(Math.abs(L1-L2)+1e-6,Math.min(L1+L2-1e-6,dist)),dir=norm(delta);
+         // 기준 자세의 무릎 방향을 보존해 좌우 다리가 안쪽으로 뒤집히지 않도록 한다.
+         const rest=diff(world[l.knee],world[l.hip]);
+         let pole=diff(rest,mul(dir,dot(rest,dir)));
+         if(Math.hypot(...pole)<1e-5){const fallback=[l.side*.25,0,l.p===0?.5:-.5];pole=diff(fallback,mul(dir,dot(fallback,dir)));}
+         const along=(L1*L1-L2*L2+d*d)/(2*d),bend=Math.sqrt(Math.max(0,L1*L1-along*along));
+         const knee=add(A,add(mul(dir,along),mul(norm(pole),bend))),foot=add(A,mul(dir,d));
+         const parent=orient[joints[l.hip].parent];
+         rot[l.hip]=aim(upper,rotate(inv(parent),diff(knee,A)));
+         const upperWorld=qmul(parent,rot[l.hip]);
+         rot[l.knee]=aim(lower,rotate(inv(upperWorld),diff(foot,knee)));
+         rot[l.foot]=inv(qmul(upperWorld,rot[l.knee]));
+         if(l.toe!==l.foot)rot[l.toe]=[0,0,0,1];
+       }
+     }
+     // 인접 키의 부호를 통일해 회전 보간의 불필요한 장회전을 방지한다.
+     if(i)for(let b=1;b<rot.length;b++)if(dot(rot[b],samples[i-1][b])<0)rot[b]=mul(rot[b],-1);
+     samples.push(rot);
+   }
+   if(groundIK){
+     animation.extras={nominalStride:stride/duty,nominalSpeed:stride/duty/duration,stanceFraction:duty,rootMotion:false,footIK:true};
+     const out=accessor(new Float32Array(hipSamples),'VEC3',5126);
+     animation.channels.push({sampler:animation.samplers.push({input:time,output:out,interpolation:'LINEAR'})-1,target:{node:hips,path:'translation'}});
+   }
    for(let bone=1;bone<joints.length;bone++){
-     const values=[];for(let i=0;i<frames;i++)values.push(...quaternion(...(pose(clip,i/(frames-1))[bone]||[0,0,0])));
+     const values=samples.flatMap(frame=>frame[bone]);
      const out=accessor(new Float32Array(values),'VEC4',5126);
      animation.channels.push({sampler:animation.samplers.push({input:time,output:out,interpolation:'LINEAR'})-1,target:{node:bone,path:'rotation'}});
    }
