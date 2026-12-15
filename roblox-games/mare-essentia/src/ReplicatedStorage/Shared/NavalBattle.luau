@@ -565,6 +565,52 @@ local function navalFollowView(me, foe, f)
 	return eye, focus
 end
 
+-- Never derive a first-person camera from an arbitrary pivot or a named deck-looking decoration.
+-- Import can opt in only with an exact approved hull and one physically supported eye attachment.
+local function verifiedNavalDeck(scene, model)
+	if model.Parent ~= scene or model:GetAttribute("MareNavalDeckViewVerified") ~= true
+		or (tonumber(AssetIds["Naval/" .. model.Name]) or 0) <= 0 then return nil end
+	local eye
+	for _, node in model:GetDescendants() do
+		if node.Name == "MareNavalDeckEye" then
+			if eye or not node:IsA("Attachment") then return nil end
+			eye = node
+		end
+	end
+	if not eye then return nil end
+	local deck = eye.Parent
+	if not deck or not deck:IsA("BasePart") or not deck.Anchored
+		or deck:GetAttribute("MareNavalWalkDeck") ~= true or deck.Transparency >= 0.95 then return nil end
+	local mesh = deck:FindFirstChildOfClass("SpecialMesh")
+	if not ((deck:IsA("MeshPart") and deck.MeshId ~= "")
+		or (mesh and mesh.MeshType == Enum.MeshType.FileMesh and mesh.MeshId ~= "")) then return nil end
+	local p = eye.Position
+	local h = deck.Size * 0.5
+	if not (math.abs(p.X) <= h.X - 0.15 and math.abs(p.Z) <= h.Z - 0.15
+		and p.Y >= h.Y + 0.8 and p.Y <= h.Y + 7) then return nil end
+	return eye
+end
+
+local function navalDeckFrame(scene, ship, eye, heading)
+	if not eye or not eye.Parent or not eye:IsDescendantOf(ship) or ship.Parent ~= scene then return nil end
+	local deck = eye.Parent
+	if not deck:IsA("BasePart") or not deck.Anchored or deck.Transparency >= 0.95
+		or deck.LocalTransparencyModifier >= 0.95 then return nil end
+	local frame = eye.WorldCFrame
+	local p, look = frame.Position, frame.LookVector
+	local aim = Vector3.new(look.X, 0, look.Z)
+	if not (p.Y > ORIGIN.Y + 1.2 and aim.Magnitude >= 0.6 and aim.Unit:Dot(heading) >= 0.70) then return nil end
+	return CFrame.lookAt(p, p + aim.Unit)
+end
+
+local function nextNavalCamera(mode, firstAvailable)
+	if mode == "first" then return "third" end
+	if mode == "third" then return "far" end
+	return if firstAvailable then "first" else "third"
+end
+
+local NAVAL_VIEW_TEXT = { first = "1인칭", third = "3인칭", far = "원거리" }
+
 local function objectiveShipPart(scene, model)
 	-- These two episodes already render this exact registered asset for wave one.
 	-- Never present a temporary hull, escort, unrelated ship or invisible pivot.
@@ -627,6 +673,25 @@ function NavalBattle.play(opts)
 	local folder = Instance.new("Folder")
 	folder.Name = "BattleScene"
 	folder.Parent = workspace
+	local cameraView = { mode = "third" }
+	if not opts.cardOnly then
+		-- Snapshot before the optional intro can take ownership of the world camera.
+		local c = workspace.CurrentCamera
+		if c then
+			cameraView.original = { camera = c, frame = c.CFrame, focus = c.Focus, fov = c.FieldOfView,
+				cameraType = c.CameraType, subject = c.CameraSubject }
+		end
+		folder.Destroying:Connect(function()
+			local original = cameraView.original
+			local live = workspace.CurrentCamera
+			if cameraView.changed and original and live == original.camera
+				and live.CameraType == Enum.CameraType.Scriptable and live.CFrame == cameraView.lastFrame then
+				if original.subject and original.subject.Parent then live.CameraSubject = original.subject end
+				live.CFrame, live.Focus, live.FieldOfView = original.frame, original.focus, original.fov
+				live.CameraType = original.cameraType
+			end
+		end)
+	end
 
 	-- 해전 전용 파도·바람·폭풍 환경음. 포격을 가리지 않도록 배경 음량을 낮춘다.
 	local weather = string.lower(tostring(opts.weatherName or ""))
@@ -1428,6 +1493,7 @@ function NavalBattle.play(opts)
 		* (1 + (opts.sim and opts.sim.me.duty and opts.sim.me.duty.speed or 0))
 	local cannon = NC[SHIP_CANNON[opts.shipId or ""] or "demi"]
 	local me = newShip(PLAYER_SHIP[opts.shipId] or "ship-medium", myLen, Vector3.new(-80, 0, 50), 0, nil, opts.shipId, nil, opts.shipRefit)
+	if not opts.cardOnly then cameraView.deckEye = verifiedNavalDeck(folder, me.model) end
 	me.supportCue = function(field, confirmedReceipt)
 		if opts.cardOnly then return end
 		if not confirmedReceipt then
@@ -2206,7 +2272,7 @@ function NavalBattle.play(opts)
 		end
 	end
 
-	-- [해전 원형 버튼] 기존 터치·키보드·쿨타임 함수는 유지하고 승인 원화만 교체한다.
+	-- [해전 버튼] 기존 터치·키보드·쿨타임은 유지하고 등록 원화 바깥의 장식만 끈다.
 	-- AssetIds 등록 전에는 기존 글자 버튼을 표시하므로 원화 등록 실패 시에도 조작이 살아 있다.
 	local function mkBtn(text, pos, size, anchor, iconKey)
 		local b = Instance.new("TextButton")
@@ -2233,24 +2299,20 @@ function NavalBattle.play(opts)
         readyScale.Name = "NavalReadyScale"
         readyScale.Scale = 1
         readyScale.Parent = b
-		-- [전투 버튼 효과 · 2026-11-28] 누를 때 충격 고리·불꽃·섬광(지상과 같은 모듈)
-		do
-			local okFx, ButtonFx = pcall(function() return require(script.Parent:WaitForChild("BattleButtonFx", 5)) end)
-			if okFx and ButtonFx then ButtonFx.attach(b) end
-		end
 		local assetId = iconKey and AssetIds[iconKey]
 		if assetId then
+			b:SetAttribute("CombatNoOuterRing", true)
+			b:SetAttribute("CombatIconOnly", true)
+			st.Enabled = false
 			b.BackgroundTransparency = 1
 			b.TextTransparency = 1
 			b.ClipsDescendants = true
 			b.AutoButtonColor = false
-			st.Transparency = 0.08
 			local art = Instance.new("ImageLabel")
 			art.Name = "NavalButtonArtwork"
 			art.AnchorPoint = Vector2.new(0.5, 0.5)
 			art.Position = UDim2.fromScale(0.5, 0.5)
 			art.Size = UDim2.new(1, -10, 1, -10)
-			b:SetAttribute("CombatIconOnly", true)
 			art.BackgroundTransparency = 1
 			art.Image = "rbxassetid://" .. tostring(assetId)
 			art.ScaleType = Enum.ScaleType.Fit
@@ -2258,6 +2320,7 @@ function NavalBattle.play(opts)
 			art.Active = false
 			art.Parent = b
 		end
+		NavalBattle.ButtonFx.attach(b)
 		-- [해상 기술 쿨타임] 숫자 대신 원형 아이콘 위 음영으로만 남은 비율을 표현한다.
 		local cooling = Instance.new("Frame")
 		cooling.Name = "NavalCooldownShade"
@@ -2274,54 +2337,6 @@ function NavalBattle.play(opts)
 		local mask = Instance.new("UICorner")
 		mask.CornerRadius = UDim.new(1, 0)
 		mask.Parent = cooling
-		-- [지상 버튼과 동일한 광륜] 승인된 원화 버튼에만 링 1개를 상주시키고 발동 때 재사용한다.
-		-- 모바일에서는 입자 추가 생성 없이 두께/섬광만 낮춰 처리한다.
-		if iconKey then
-			b.ClipsDescendants = false
-			local halo = Instance.new("Frame")
-			halo.Name = "NavalButtonHalo"
-			halo.AnchorPoint = Vector2.new(0.5, 0.5)
-			halo.Position = UDim2.fromScale(0.5, 0.5)
-			halo.Size = UDim2.fromScale(0.9, 0.9)
-			halo.BackgroundTransparency = 1
-			halo.Active = false
-			halo.ZIndex = b.ZIndex + 8
-			halo.Parent = b
-			Instance.new("UICorner", halo).CornerRadius = UDim.new(1, 0)
-			local lightRim = Instance.new("UIStroke")
-			lightRim.Color = Color3.fromRGB(255, 245, 177)
-			lightRim.Thickness = if MOBILE_VFX then 2 else 2.8
-			lightRim.Transparency = 1
-			lightRim.Parent = halo
-			local sweep = Instance.new("UIGradient")
-			sweep.Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 244, 211)),
-				ColorSequenceKeypoint.new(0.5, Color3.fromRGB(142, 226, 255)),
-				ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 222, 140)),
-			})
-			sweep.Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 1),
-				NumberSequenceKeypoint.new(0.35, 0.92),
-				NumberSequenceKeypoint.new(0.5, 0),
-				NumberSequenceKeypoint.new(0.65, 0.92),
-				NumberSequenceKeypoint.new(1, 1),
-			})
-			sweep.Parent = lightRim
-			if iconKey == "Menu/naval_speed" then
-				local flash = Instance.new("Frame")
-				flash.Name = "NavalButtonFlash"
-				flash.AnchorPoint = Vector2.new(0.5, 0.5)
-				flash.Position = UDim2.fromScale(0.5, 0.5)
-				flash.Size = UDim2.fromScale(0.78, 0.78)
-				flash.BackgroundColor3 = Color3.fromRGB(246, 250, 255)
-				flash.BackgroundTransparency = 1
-				flash.BorderSizePixel = 0
-				flash.Active = false
-				flash.ZIndex = b.ZIndex + 9
-				flash.Parent = b
-				Instance.new("UICorner", flash).CornerRadius = UDim.new(1, 0)
-			end
-		end
 		return b
 	end
 	local steerDir, throttle = 0, 1
@@ -2703,22 +2718,6 @@ function NavalBattle.play(opts)
 	table.insert(conns, game:GetService("UserInputService").WindowFocusReleased:Connect(stickRelease))
 	speedBtn.Activated:Connect(function()
 		throttle = if throttle >= 1 then 0.45 elseif throttle > 0.4 then 0 else 1
-		-- [해상 가속 광륜·섬광] 지상 무기교체와 동일하게 1회 회전하며 기존 객체만 재사용한다.
-		local halo = speedBtn:FindFirstChild("NavalButtonHalo")
-		local rim = halo and halo:FindFirstChildOfClass("UIStroke")
-		local beam = rim and rim:FindFirstChildOfClass("UIGradient")
-		local flash = speedBtn:FindFirstChild("NavalButtonFlash")
-		if halo and rim and beam then
-			-- [해상·지상 통일] 링은 아이콘 안쪽(0.80→0.94)에서만 돈다.
-			halo.Size = UDim2.fromScale(0.80, 0.80)
-			rim.Transparency = 0.05
-			beam.Rotation = 0
-			TweenService:Create(halo, TweenInfo.new(0.44, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{ Size = UDim2.fromScale(0.94, 0.94) }):Play()
-			TweenService:Create(beam, TweenInfo.new(0.44, Enum.EasingStyle.Linear), { Rotation = 360 }):Play()
-			TweenService:Create(rim, TweenInfo.new(0.44, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{ Transparency = 1 }):Play()
-		end
 		do -- [해상·지상 통일] 흰 원 섬광 대신 아이콘이 톡 커졌다 돌아온다.
 			local art = speedBtn:FindFirstChild("NavalButtonArtwork")
 			local pop = art and (art:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", art))
@@ -2727,15 +2726,8 @@ function NavalBattle.play(opts)
 				TweenService:Create(pop, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 			end
 		end
-		if flash then
-			flash.BackgroundTransparency = 1
-			TweenService:Create(flash, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{ BackgroundTransparency = 1 }):Play()
-		end
 		speedBtn.Text = if throttle >= 1 then "가속" elseif throttle > 0.4 then "순항" else "정지"
 		NavalBattle.ButtonFx.burst(speedBtn, Color3.fromRGB(154, 222, 252))
-		local caption = speedBtn:FindFirstChild("NavalButtonCaption")
-		if caption and caption:IsA("TextLabel") then caption.Text = speedBtn.Text end
 		local art = speedBtn:FindFirstChild("NavalButtonArtwork")
 		if art and art:IsA("ImageLabel") then
 			art.ImageTransparency = if throttle == 0 then 0.38 elseif throttle < 1 then 0.16 else 0
@@ -2794,6 +2786,63 @@ function NavalBattle.play(opts)
 	end
 	-- 카드 대결 모드: 승패는 카드 대결이 정한다 (카드에서 이기면 전체 승리). 그 전까지 선체는 멀쩡하게 둔다.
 	local cardStarted, cardBusy, cardDone = false, false, false
+	if not opts.cardOnly then
+		local button = Instance.new("TextButton")
+		button.Name = "NavalCameraMode"
+		button.BackgroundColor3 = Color3.fromRGB(28, 37, 45)
+		button.BorderSizePixel = 0
+		button.Size = UDim2.fromOffset(50, 44)
+		button.Text = ""
+		button.ZIndex = skip.ZIndex + 1
+		button.Parent = gui
+		Instance.new("UICorner", button).CornerRadius = UDim.new(0, 9)
+		local rim = Instance.new("UIStroke", button)
+		rim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		rim.Color = Color3.fromRGB(216, 173, 95)
+		rim.Thickness = 1.5
+		local artId = AssetIds["Menu/view"]
+		if artId then
+			local icon = Instance.new("ImageLabel")
+			icon.Name = "NavalCameraArtwork"
+			icon.BackgroundTransparency = 1
+			icon.Image = "rbxassetid://" .. tostring(artId)
+			icon.ScaleType = Enum.ScaleType.Fit
+			icon.AnchorPoint = Vector2.new(0.5, 0)
+			icon.Position = UDim2.new(0.5, 0, 0, 2)
+			icon.Size = UDim2.fromOffset(26, 26)
+			icon.ZIndex = button.ZIndex + 1
+			icon.Parent = button
+		end
+		local caption = label(button, "", 10, Color3.fromRGB(250, 228, 183))
+		caption.Name = "NavalCameraModeLabel"
+		caption.Position = if artId then UDim2.new(0, 2, 1, -15) else UDim2.fromOffset(2, 2)
+		caption.Size = if artId then UDim2.new(1, -4, 0, 13) else UDim2.new(1, -4, 1, -4)
+		caption.TextTruncate = Enum.TextTruncate.AtEnd
+		caption.ZIndex = button.ZIndex + 2
+		cameraView.button = button
+		cameraView.sync = function()
+			local modeText = NAVAL_VIEW_TEXT[cameraView.mode]
+			caption.Text = if artId then modeText else "시점 " .. modeText
+			button:SetAttribute("CameraDistance", modeText)
+		end
+		cameraView.sync()
+		local function place()
+			local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else battleViewport.X
+			local x = skip.Position.X.Offset + skip.Size.X.Offset + 7
+			button.Position = UDim2.fromOffset(math.clamp(x, 4, math.max(4, width - button.Size.X.Offset - 4)), skip.Position.Y.Offset)
+		end
+		place()
+		table.insert(conns, skip:GetPropertyChangedSignal("Position"):Connect(place))
+		table.insert(conns, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place))
+		table.insert(conns, button.Activated:Connect(function()
+			if finished or phase ~= "duel" or cardBusy or workspace.CurrentCamera ~= cam then return end
+			local heading = Vector3.new(math.cos(me.theta), 0, math.sin(me.theta))
+			local validEye = navalDeckFrame(folder, me.model, cameraView.deckEye, heading)
+			cameraView.mode = nextNavalCamera(cameraView.mode, validEye ~= nil)
+			cameraView.changed = true
+			cameraView.sync()
+		end))
+	end
 	if opts.card then
 		meEnd, foeEnd = 1, 1
 	end
@@ -9252,11 +9301,6 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if art and art:IsA("ImageLabel") then
 				local transparency = if ready then 0 else ratio * 0.28
 				if art.ImageTransparency ~= transparency then art.ImageTransparency = transparency end
-				local caption = b:FindFirstChild("NavalButtonCaption")
-				if caption and caption:IsA("TextLabel") then
-					if caption.Text ~= sk.text then caption.Text = sk.text end
-					if caption.TextStrokeTransparency ~= 1 then caption.TextStrokeTransparency = 1 end
-				end
 			end
 			if not ready then
 				if not b:GetAttribute("NavalWasCooling") then b:SetAttribute("NavalWasCooling", true) end
@@ -9266,21 +9310,6 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				do
 					local okFx, ButtonFx = pcall(function() return require(script.Parent:FindFirstChild("BattleButtonFx")) end)
 					if okFx and ButtonFx then ButtonFx.ready(b) end
-				end
-				-- [해상 쿨타임 준비광] 지상과 동일하게 준비 완료 순간 한 바퀴 회전 후 사라진다.
-				local halo = b:FindFirstChild("NavalButtonHalo")
-				local lightRim = halo and halo:FindFirstChildOfClass("UIStroke")
-				local sweep = lightRim and lightRim:FindFirstChildOfClass("UIGradient")
-				if halo and lightRim and sweep then
-					halo.Size = UDim2.fromScale(0.80, 0.80) -- [해상·지상 통일] 아이콘 안쪽에서만
-					lightRim.Transparency = 0.03
-					sweep.Rotation = 0
-					TweenService:Create(halo, TweenInfo.new(0.47, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-						{ Size = UDim2.fromScale(0.94, 0.94) }):Play()
-					TweenService:Create(sweep, TweenInfo.new(0.47, Enum.EasingStyle.Linear),
-						{ Rotation = 360 }):Play()
-					TweenService:Create(lightRim, TweenInfo.new(0.47, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-						{ Transparency = 1 }):Play()
 				end
                 local readyScale = b:FindFirstChild("NavalReadyScale")
                 if readyScale and readyScale:IsA("UIScale") then
@@ -9300,7 +9329,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				if pulse > 0 then color = color:Lerp(Color3.fromRGB(255, 232, 143), pulse * 0.9) end
 				if art.ImageColor3 ~= color then art.ImageColor3 = color end
 			end
-			if rim then
+			if rim and rim.Enabled then
 				local baseColor = if active then Color3.fromRGB(255, 234, 148)
 					elseif ready then Color3.fromRGB(190, 244, 198) else Color3.fromRGB(96, 108, 123)
 				local color = baseColor:Lerp(Color3.fromRGB(255, 248, 164), pulse)
@@ -9343,7 +9372,24 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			-- [입체 해전 카메라] 비전투 카드판은 유지하고 해전만 선체 크기·거리감이 읽히는 화각으로 좁힌다.
 			local cameraFov = (if opts.cardOnly then (if MOBILE_VFX then 73 else 75) else (if MOBILE_VFX then 69 else 71)) - kick * 0.6 + math.min(shake, 2.5) * 2 + (me.speed / myTop) * 5 + killZoom - FX.boardZoom * (17 + math.clamp(me.fx.stage or 2, 1, 6) * 0.6)
 			local sep = foe.pos - me.pos
-			local camPos, focus = navalFollowView(me, foe, forward(me.theta))
+			local heading = forward(me.theta)
+			local camPos, focus = navalFollowView(me, foe, heading)
+			local manualView = phase == "duel" and not cardBusy and not sinkStart and FX.boardZoom <= 0.01 and workspace.CurrentCamera == cam
+			if cameraView.button and cameraView.button.Visible ~= manualView then
+				cameraView.button.Visible = manualView
+			end
+			local firstFrame
+			if manualView and cameraView.mode == "first" then
+				firstFrame = navalDeckFrame(folder, me.model, cameraView.deckEye, heading)
+				if not firstFrame then
+					cameraView.mode = "third"
+					cameraView.sync()
+				end
+			end
+			if manualView and cameraView.mode == "far" then
+				-- Widen distance and height, preserving the original horizontal camera bearing for steering.
+				camPos = focus + (camPos - focus) * 1.29 + Vector3.new(0, 14, 0)
+			end
 			if cardBusy then
 				local mid = (me.pos + foe.pos) / 2
 				local perp = Vector3.new(-sep.Z, 0, sep.X)
@@ -9397,8 +9443,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			else
 				FX.cam = { pos = camPos, focus = focus }
 			end
-			local cameraFrame = CFrame.lookAt(FX.cam.pos + Vector3.new((math.random() - 0.5) * shake, (math.random() - 0.5) * shake, 0), FX.cam.focus)
+			-- Keep the original random consumption and third-person effects even when the deck shot is selected.
+			local followFrame = CFrame.lookAt(FX.cam.pos + Vector3.new((math.random() - 0.5) * shake, (math.random() - 0.5) * shake, 0), FX.cam.focus)
+			local cameraFrame = firstFrame or followFrame
 			if cam.CFrame ~= cameraFrame then cam.CFrame = cameraFrame end
+			if cameraView.changed then cameraView.lastFrame = cam.CFrame end
 		end
 	end))
 

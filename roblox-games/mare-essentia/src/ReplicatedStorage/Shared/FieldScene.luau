@@ -140,6 +140,20 @@ local function addIcon(button: TextButton, key: string)
 	return img
 end
 
+local function presentFieldAction(button, art, accessibleName)
+	button.Text = accessibleName
+	if not art then return end
+	button:SetAttribute("CombatIconOnly", true)
+	button.BackgroundTransparency = 1
+	button.TextTransparency, button.TextStrokeTransparency = 1, 1
+	local medallion = button:FindFirstChild("FieldIconMedallion")
+	if medallion then medallion.Visible = false end
+	local outline = button:FindFirstChildOfClass("UIStroke")
+	if outline then outline.Enabled = false end
+	local leather = button:FindFirstChild("FieldLeatherTexture")
+	if leather then leather.Visible = false end
+end
+
 local FieldScene = {}
 
 -- Auxiliary controls share one arc. Keep the main attack and its hit box as the fixed reference.
@@ -1048,7 +1062,7 @@ local function partyName(holder, labelName, displayName, originId, y)
 end
 
 local okButtonFx, ButtonFx = pcall(function() return require(script.Parent:WaitForChild("BattleButtonFx", 5)) end)
-local function btn(parent, text, color, size, pos, anchor)
+local function btn(parent, text, color, size, pos, anchor, cleanCombat)
 	local b = Instance.new("TextButton")
 	b.Text = text
 	b.Size = size
@@ -1153,6 +1167,7 @@ local function btn(parent, text, color, size, pos, anchor)
 	end)
 	b.Parent = parent
 	-- [전투 버튼 효과 · 2026-11-28] 누를 때 충격 고리·불꽃·섬광(해상과 같은 모듈)
+	if cleanCombat then b:SetAttribute("CombatNoOuterRing", true) end
 	if okButtonFx and ButtonFx then ButtonFx.attach(b) end
 	return b
 end
@@ -2319,29 +2334,53 @@ function FieldScene.start(opts)
 			fh:ChangeState(Enum.HumanoidStateType.GettingUp)
 		end
 	end
-	-- [카메라] 마력숲의 자유 3D 확대 범위를 필드 전용으로 적용하고 탐험 종료 시 원래 설정을 복원한다.
-	local savedCameraMode = player.CameraMode
-	local savedZoomMin, savedZoomMax = player.CameraMinZoomDistance, player.CameraMaxZoomDistance
+	-- 필드 전용 시점. Roblox 기본 카메라로만 1인칭을 고정하고 실제 캐릭터를 따라간다.
+	local savedCamera = { mode = player.CameraMode, min = player.CameraMinZoomDistance, max = player.CameraMaxZoomDistance,
+		views = setmetatable({}, { __mode = "k" }) }
 	local cameraModes = {
-		{ name = "근접", min = 3, max = 15 },
-		{ name = "기본", min = 5, max = 36 },
+		{ name = "1인칭", min = 0.5, max = 0.5, first = true },
+		{ name = "3인칭", min = 5, max = 36 },
 		{ name = "원거리", min = 18, max = 72 },
 	}
 	local cameraIndex = 2
+	local function setFieldZoom(minimum, maximum)
+		-- 엔진은 현재 반대쪽 경계를 넘는 쓰기를 즉시 제한한다 (72→0.5, 0.5→72 모두 안전).
+		if player.CameraMinZoomDistance > maximum then player.CameraMinZoomDistance = minimum end
+		if player.CameraMaxZoomDistance < minimum then player.CameraMaxZoomDistance = maximum end
+		player.CameraMinZoomDistance, player.CameraMaxZoomDistance = minimum, maximum
+	end
 	local function applyFieldCamera(index: number)
+		local currentCamera = workspace.CurrentCamera
+		local character = player.Character
+		local human = character and character:FindFirstChildOfClass("Humanoid")
+		local head = character and character:FindFirstChild("Head")
+		if cameraModes[index].first and not (currentCamera and human and head and head:IsA("BasePart")) then index = 2 end
 		cameraIndex = index
 		local profile = cameraModes[index]
-		player.CameraMode = Enum.CameraMode.Classic
-		player.CameraMaxZoomDistance = profile.max
-		player.CameraMinZoomDistance = profile.min
 		workspace:SetAttribute("FieldCameraMode", profile.name)
 		workspace:SetAttribute("FieldCameraZoomMax", profile.max)
-		local currentCamera = workspace.CurrentCamera
 		if currentCamera then
+			if not savedCamera.views[currentCamera] then
+				savedCamera.views[currentCamera] = { kind = currentCamera.CameraType, subject = currentCamera.CameraSubject,
+					fov = currentCamera.FieldOfView, frame = currentCamera.CFrame, focus = currentCamera.Focus }
+			end
 			currentCamera.CameraType = Enum.CameraType.Custom
 			currentCamera.FieldOfView = 70
-			local currentHumanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-			if currentHumanoid then currentCamera.CameraSubject = currentHumanoid end
+			if human then currentCamera.CameraSubject = human end
+		end
+		setFieldZoom(profile.min, profile.max)
+		player.CameraMode = if profile.first then Enum.CameraMode.LockFirstPerson else Enum.CameraMode.Classic
+	end
+	local function restoreFieldCamera()
+		local camera = workspace.CurrentCamera
+		local original = camera and savedCamera.views[camera]
+		setFieldZoom(savedCamera.min, savedCamera.max)
+		player.CameraMode = savedCamera.mode
+		if original then
+			camera.FieldOfView = original.fov
+			if original.subject and original.subject.Parent then camera.CameraSubject = original.subject end
+			camera.CameraType = original.kind
+			camera.CFrame, camera.Focus = original.frame, original.focus
 		end
 	end
 	applyFieldCamera(cameraIndex)
@@ -4097,10 +4136,7 @@ function FieldScene.start(opts)
 		workspace:SetAttribute("FieldTouchPad", nil)
 		workspace:SetAttribute("FieldCameraMode", nil)
 		workspace:SetAttribute("FieldCameraZoomMax", nil)
-		player.CameraMode = savedCameraMode
-		player.CameraMaxZoomDistance = math.max(savedZoomMin, savedZoomMax)
-		player.CameraMinZoomDistance = savedZoomMin
-		player.CameraMaxZoomDistance = savedZoomMax
+		restoreFieldCamera()
 		local L = game:GetService("Lighting")
 		L.FogColor, L.FogStart, L.FogEnd, L.ClockTime = lightSave.FogColor, lightSave.FogStart, lightSave.FogEnd, lightSave.ClockTime
 		L.Brightness, L.Ambient, L.OutdoorAmbient = lightSave.Brightness, lightSave.Ambient, lightSave.OutdoorAmbient
@@ -4115,7 +4151,7 @@ function FieldScene.start(opts)
 		local mapWidth = if visualMobile then math.max(60, math.floor(
 			(if workspace.CurrentCamera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) * 0.75)) else 92
 		local cameraBtn = btn(pl.topHud, "", Color3.fromRGB(28, 37, 45), UDim2.fromOffset(54, 50),
-			UDim2.new(1, -mapWidth - 15, 0, 4), Vector2.new(1, 0))
+			UDim2.new(1, -mapWidth - 15, 0, 4), Vector2.new(1, 0), true)
 		cameraBtn.Name = "FieldCameraMode"
 		cameraBtn.TextSize = 12
 		cameraBtn.TextColor3 = Color3.fromRGB(255, 243, 209)
@@ -4123,8 +4159,8 @@ function FieldScene.start(opts)
 		local cameraRim = cameraBtn:FindFirstChildOfClass("UIStroke")
 		cameraRim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		cameraRim.Color = Color3.fromRGB(216, 173, 95)
-		cameraRim.Thickness = 1.5
-		local modeLabel = label(cameraBtn, cameraModes[cameraIndex].name .. " 시야", 10, Color3.fromRGB(250, 228, 183))
+		cameraRim.Thickness, cameraRim.Enabled = 1.5, false
+		local modeLabel = label(cameraBtn, cameraModes[cameraIndex].name, 10, Color3.fromRGB(250, 228, 183))
 		modeLabel.Name = "FieldCameraModeLabel"
 		modeLabel.Position = UDim2.new(0, 2, 1, -16)
 		modeLabel.Size = UDim2.new(1, -4, 0, 13)
@@ -4154,14 +4190,24 @@ function FieldScene.start(opts)
 		local glass = piece("LensGlass", 13, 13, 7, 7, Color3.fromRGB(137, 213, 216), 4)
 		glass.ZIndex = lens.ZIndex + 1
 		piece("Viewfinder", 24, 11, 3, 3, Color3.fromRGB(255, 250, 217), 1)
-		cameraBtn.Activated:Connect(function()
-			if finished then return end
-			local nextIndex = cameraIndex % #cameraModes + 1
-			applyFieldCamera(nextIndex)
-			modeLabel.Text = cameraModes[nextIndex].name .. " 시야"
-			cameraBtn:SetAttribute("CameraDistance", cameraModes[nextIndex].name)
-			if ButtonFx then ButtonFx.burst(cameraBtn, Color3.fromRGB(164, 234, 241)) end
-		end)
+		local function syncModeLabel()
+			modeLabel.Text = cameraModes[cameraIndex].name
+			cameraBtn:SetAttribute("CameraDistance", modeLabel.Text)
+		end
+		local function nextMode()
+			if finished or folder:GetAttribute("MapObjectiveEntryPresenting") or workspace:GetAttribute("ShotCF") then return end
+			local retreat = pl.topHud:FindFirstChild("FieldRetreatConfirmation")
+			local completion = gui:FindFirstChild("FieldCompletionPopup")
+			if (retreat and retreat.Visible) or (completion and completion.Visible) then return end
+			applyFieldCamera(cameraIndex % #cameraModes + 1)
+		end
+		syncModeLabel()
+		table.insert(conns, workspace:GetAttributeChangedSignal("FieldCameraMode"):Connect(syncModeLabel))
+		table.insert(conns, cameraBtn.Activated:Connect(nextMode))
+		-- 기본 1인칭에서는 PC 마우스가 시점에 고정되므로 기존 공격 입력과 겹치지 않는 전환 경로만 유지한다.
+		table.insert(conns, game:GetService("UserInputService").InputBegan:Connect(function(input, processed)
+			if not processed and input.KeyCode == Enum.KeyCode.V then nextMode() end
+		end))
 	end
 
 	local title
@@ -4505,10 +4551,7 @@ function FieldScene.start(opts)
 		workspace:SetAttribute("FieldExitReason", result)
 		if RunService:IsStudio() then warn("[MareEssentia] 탐험 종료 이유", result) end
 		-- [복구] 항구 복귀 시 이전 카메라·줌 제한을 남기지 않는다.
-		player.CameraMode = savedCameraMode
-		player.CameraMaxZoomDistance = math.max(savedZoomMax, savedZoomMin)
-		player.CameraMinZoomDistance = savedZoomMin
-		player.CameraMaxZoomDistance = savedZoomMax
+		restoreFieldCamera()
 		workspace:SetAttribute("FieldCameraMode", nil)
 		workspace:SetAttribute("FieldCameraZoomMax", nil)
 		workspace:SetAttribute("FieldCombatReady", nil)
@@ -6842,7 +6885,7 @@ function FieldScene.start(opts)
 			elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then -60
 			elseif visualMobile then -66 else -88,
 			1, if compactTouch then -64 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then -58
-				elseif visualMobile then -74 else -88), Vector2.new(0.5, 0.5))
+				elseif visualMobile then -74 else -88), Vector2.new(0.5, 0.5), true)
 	attackBtn.Name = "FieldAttack"
 	pl.actionArc = FieldScene.rightActionArc(workspace.CurrentCamera.ViewportSize, attackBtn.Position, attackBtn.Size.X.Offset, visualMobile, compactTouch)
 	attackBtn:SetAttribute("SkillFullName", "일반 공격")
@@ -6853,87 +6896,11 @@ function FieldScene.start(opts)
 	attackBtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
 	local attackIcon = if AssetIds["Menu/field_attack"] then addIcon(attackBtn, "Menu/field_attack")
 		else addIcon(attackBtn, "Menu/cc0_sword")
-	-- [공격 메달 한정 스타일] 임시 지역변수를 전투 본문에 남기지 않아 Luau 레지스터 예산을 보호한다.
-	do
-	local attackRim = attackBtn:FindFirstChildOfClass("UIStroke")
-	attackRim.Enabled = false
-	-- [기존 승인 아이콘 유지] 메달 내부의 아이콘/이중 링/텍스트를 시각 계층으로 분리한다.
-	local innerMedal = attackBtn:FindFirstChild("FieldIconMedallion")
-	if innerMedal then
-		innerMedal.Size = UDim2.fromScale(0.86, 0.86)
-		innerMedal.BackgroundTransparency = 0.08
-		innerMedal.BackgroundColor3 = Color3.fromRGB(78, 29, 30)
-		local gleam = Instance.new("UIGradient")
-		gleam.Rotation = 115
-		gleam.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(139, 63, 50)),
-			ColorSequenceKeypoint.new(0.46, Color3.fromRGB(87, 30, 31)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(42, 17, 28)),
-		})
-		gleam.Parent = innerMedal
-		local medalRim = innerMedal:FindFirstChild("FieldIconRim")
-		if medalRim then
-			medalRim.Thickness = 2.8
-			medalRim.Color = Color3.fromRGB(255, 215, 144)
-		end
-	end
-	if attackIcon and attackBtn:GetAttribute("IconArtKey") ~= "Menu/field_attack" then
-		attackIcon.Size = UDim2.fromScale(0.67, 0.67)
-		attackIcon.Position = UDim2.fromScale(0.5, 0.42)
-		attackIcon.ImageColor3 = Color3.fromRGB(255, 242, 218)
-	end
-	local attackCaption = label(attackBtn, "공격", if visualMobile then 17 else 16, Color3.fromRGB(255, 235, 189))
-	attackCaption.Name = "FieldAttackCaption"
-	attackCaption.Visible = attackBtn:GetAttribute("IconArtKey") ~= "Menu/field_attack"
-	attackCaption.Font = Enum.Font.GothamBlack
-	attackCaption.AnchorPoint = Vector2.new(0.5, 0.5)
-	attackCaption.Position = UDim2.fromScale(0.5, 0.78)
-	attackCaption.Size = UDim2.fromScale(0.72, 0.19)
-	attackCaption.TextStrokeTransparency = 0.12
-	attackCaption.ZIndex = attackBtn.ZIndex + 6
-	-- [터치 피드백] 공격 1회마다 즉시 번쩍이는 이너 링. 공격 판정 및 추가 피해 없음.
-	local attackPulse = Instance.new("Frame")
-	attackPulse.Name = "FieldAttackPulse"
-	attackPulse.AnchorPoint = Vector2.new(0.5, 0.5)
-	attackPulse.Position = UDim2.fromScale(0.5, 0.5)
-	attackPulse.Size = UDim2.fromScale(0.65, 0.65)
-	attackPulse.BackgroundTransparency = 1
-	attackPulse.ZIndex = attackBtn.ZIndex + 7
-	attackPulse.Active = false
-	attackPulse.Parent = attackBtn
-	Instance.new("UICorner", attackPulse).CornerRadius = UDim.new(1, 0)
-	local pulseRim = Instance.new("UIStroke")
-	pulseRim.Name = "FieldAttackPulseRim"
-	pulseRim.Color = Color3.fromRGB(255, 231, 160)
-	pulseRim.Thickness = 2.4
-	pulseRim.Transparency = 1
-	pulseRim.Parent = attackPulse
-	end
-	-- [무기 숙련] 공격 버튼 둘레에 10단계를 표시한다. 기존 경험치 저장 키를 유지한다.
-	local autoHitPips = {}
-	for i = 1, 10 do
-		local pip = Instance.new("Frame")
-		pip.Name = "FieldAutoHit" .. i
-		pip.AnchorPoint = Vector2.new(0.5, 0.5)
-		local angle = math.rad(205 + (i - 1) * 15)
-		pip.Position = UDim2.fromScale(0.5 + 0.445 * math.cos(angle), 0.5 + 0.445 * math.sin(angle))
-		pip.Size = UDim2.fromOffset(if visualMobile then 8 else 7, if visualMobile then 8 else 7)
-		pip.BorderSizePixel = 0
-		pip.ZIndex = attackBtn.ZIndex + 5
-		pip.Parent = attackBtn
-		local corner = Instance.new("UICorner")
-		corner.CornerRadius = UDim.new(1, 0)
-		corner.Parent = pip
-		autoHitPips[i] = pip
-	end
+	presentFieldAction(attackBtn, attackIcon, "일반 공격")
+	-- 무기 숙련은 실제 상태로만 반영하고 공격 아이콘 바깥의 장식 핀은 만들지 않는다.
 	local function refreshAutoHitPips()
 		-- [숙련 표시] 10칸 = 무기 숙련 1~10단(채운 칸 = 지금 단계). 스킬 자동 발동은 2단부터 확률.
 		local charged = math.clamp(pl.masteryRank or 1, 1, 10)
-		for i, pip in autoHitPips do
-			pip.BackgroundColor3 = if i <= charged then Color3.fromRGB(255, 233, 151) else Color3.fromRGB(91, 45, 35)
-			pip.BackgroundTransparency = if i <= charged then 0 else 0.15
-			pip:SetAttribute("Charged", i <= charged)
-		end
 		attackBtn:SetAttribute("AutoHeavyHits", charged)
 	end
 	refreshAutoHitPips()
@@ -9664,7 +9631,7 @@ function FieldScene.start(opts)
 			punchCam.FieldOfView = 70 - (if rangedImpact then (if mult >= 1.5 then 1.4 else 0.6)
 				elseif mult >= 1.5 then 5 else 2)
 			task.delay(0.1, function()
-				punchCam.FieldOfView = 70
+				if not finished and punchCam == workspace.CurrentCamera then punchCam.FieldOfView = 70 end
 			end)
 		end
 		if died then
@@ -11700,17 +11667,7 @@ function FieldScene.start(opts)
 		lastAttackTap = now
 		if not useMove("rush") then return end
 		if ButtonFx then ButtonFx.burst(attackBtn, Color3.fromRGB(255, 205, 128)) end
-		-- [공격 눌림 반응] 실제 동작에는 영향을 주지 않는 0.16초 빛의 원형 파문.
-		local attackPulse = attackBtn:FindFirstChild("FieldAttackPulse")
-		local pulseRim = attackPulse and attackPulse:FindFirstChild("FieldAttackPulseRim")
-		if attackPulse and pulseRim then
-			pulseRim.Transparency = 0.06
-			attackPulse.Size = UDim2.fromScale(0.62, 0.62)
-			TweenService:Create(attackPulse, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{ Size = UDim2.fromScale(0.86, 0.86) }):Play()
-			TweenService:Create(pulseRim, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{ Transparency = 1 }):Play()
-		end
+
 	end
 	local function useDash() useMove("dodge") end
 	-- [입력 확정] Touch는 눌렀을 때 1회, 마우스/게임패드는 Activated 1회만 처리한다.
@@ -11784,60 +11741,15 @@ function FieldScene.start(opts)
 	end
 	-- [무기교체] 공격을 기준으로 회피 → 필살기 → 무기교체 순서의 마지막 자리.
 	do
-		local wbtn = btn(gui, "교체", Color3.fromRGB(65, 83, 105), pl.actionArc.swap.size, pl.actionArc.swap.position, Vector2.new(0.5, 0.5))
+		local wbtn = btn(gui, "교체", Color3.fromRGB(65, 83, 105), pl.actionArc.swap.size, pl.actionArc.swap.position, Vector2.new(0.5, 0.5), true)
 		wbtn.Name = "FieldWeapon"
 		wbtn:FindFirstChildOfClass("UIStroke").Enabled = false
 		wbtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
 		wbtn.AutoButtonColor = false
 		wbtn.TextSize = if compactTouch then 13 else 14
 		wbtn.TextWrapped = true
-		if AssetIds["Menu/field_weapon"] then
-			addIcon(wbtn, "Menu/field_weapon")
-			wbtn.Text = ""
-		end
-		-- [무기교체 회전 광륜] 기존 교체 버튼 위에 재사용형 UI 링과 섬광만 얹는다. 신규 버튼/3D 입자는 없다.
-		wbtn.ClipsDescendants = false
-		local swapHalo = Instance.new("Frame")
-		swapHalo.Name = "FieldWeaponSwapHalo"
-		swapHalo.AnchorPoint = Vector2.new(0.5, 0.5)
-		swapHalo.Position = UDim2.fromScale(0.5, 0.5)
-		swapHalo.Size = UDim2.fromScale(0.9, 0.9)
-		swapHalo.BackgroundTransparency = 1
-		swapHalo.Active = false
-		swapHalo.ZIndex = wbtn.ZIndex + 8
-		swapHalo.Parent = wbtn
-		Instance.new("UICorner", swapHalo).CornerRadius = UDim.new(1, 0)
-		local swapStroke = Instance.new("UIStroke")
-		swapStroke.Color = Color3.fromRGB(255, 233, 163)
-		swapStroke.Thickness = if visualMobile then 2.3 else 3.1
-		swapStroke.Transparency = 1
-		swapStroke.Parent = swapHalo
-		local swapBeam = Instance.new("UIGradient")
-		swapBeam.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 244, 211)),
-			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(142, 226, 255)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 222, 140)),
-		})
-		swapBeam.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.38, 0.85),
-			NumberSequenceKeypoint.new(0.52, 0),
-			NumberSequenceKeypoint.new(0.66, 0.85),
-			NumberSequenceKeypoint.new(1, 1),
-		})
-		swapBeam.Parent = swapStroke
-		local swapFlash = Instance.new("Frame")
-		swapFlash.Name = "FieldWeaponSwapFlash"
-		swapFlash.AnchorPoint = Vector2.new(0.5, 0.5)
-		swapFlash.Position = UDim2.fromScale(0.5, 0.5)
-		swapFlash.Size = UDim2.fromScale(0.78, 0.78)
-		swapFlash.BackgroundColor3 = Color3.fromRGB(246, 250, 255)
-		swapFlash.BackgroundTransparency = 1
-		swapFlash.BorderSizePixel = 0
-		swapFlash.Active = false
-		swapFlash.ZIndex = wbtn.ZIndex + 9
-		swapFlash.Parent = wbtn
-		Instance.new("UICorner", swapFlash).CornerRadius = UDim.new(1, 0)
+		local weaponArt = addIcon(wbtn, "Menu/field_weapon")
+		presentFieldAction(wbtn, weaponArt, "교체")
 		wbtn:SetAttribute("SkillFullName", wpn.name .. " ↔ " .. reserveWeapon.name)
 		wbtn:SetAttribute("WeaponChoiceCount", 2)
 		if ButtonFx then ButtonFx.state(wbtn, "ready", "교체 가능") end
@@ -11856,28 +11768,11 @@ function FieldScene.start(opts)
 			swingBridge.rootFrom, swingBridge.rootLast = nil, nil
 			wpn, reserveWeapon = reserveWeapon, wpn
 			if ButtonFx then ButtonFx.burst(wbtn, Color3.fromRGB(191, 205, 255)) end
-			-- [교체 성공 피드백] 회전 광륜 1개 + 짧은 섬광 1개만 재사용한다. 모바일 신규 파티클 방출 0개.
-			-- [해상·지상 통일] 링은 아이콘 안쪽(0.80→0.94)에서만 돌고, 흰 원 섬광 대신 아이콘이 톡 커졌다 돌아온다.
-			swapHalo.Size = UDim2.fromScale(0.80, 0.80)
-			swapStroke.Transparency = 0.05
-			swapBeam.Rotation = 0
-			swapFlash.BackgroundTransparency = 1
-			do
-				local pop = wbtn:FindFirstChild("FieldButtonIcon")
-				pop = pop and (pop:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", pop))
-				if pop then
-					pop.Scale = 1.14
-					TweenService:Create(pop, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-				end
+			if weaponArt and not game:GetService("GuiService").ReducedMotionEnabled then
+				local pop = weaponArt:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", weaponArt)
+				pop.Scale = 0.96
+				TweenService:Create(pop, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 			end
-			TweenService:Create(swapHalo, TweenInfo.new(0.44, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{ Size = UDim2.fromScale(0.94, 0.94) }):Play()
-			TweenService:Create(swapBeam, TweenInfo.new(0.44, Enum.EasingStyle.Linear),
-				{ Rotation = 360 }):Play()
-			TweenService:Create(swapStroke, TweenInfo.new(0.44, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{ Transparency = 1 }):Play()
-			TweenService:Create(swapFlash, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{ BackgroundTransparency = 1 }):Play()
 			wbtn:SetAttribute("SkillFullName", wpn.name .. " ↔ " .. reserveWeapon.name)
 			if wbtn:GetAttribute("IconArtKey") ~= "Menu/field_weapon" then wbtn.Text = "교체" end
 			wbtn:SetAttribute("WeaponPrimaryId", wpn.id)
@@ -11930,7 +11825,7 @@ function FieldScene.start(opts)
 	local combatBtns = {}
 	-- [회피] 공격 다음 첫 자리. 별도의 확장 터치 영역은 서로 침범하지 않는다.
 	do
-		local b = btn(gui, "", Color3.fromRGB(32, 141, 144), pl.actionArc.dodge.size, pl.actionArc.dodge.position, Vector2.new(0.5, 0.5))
+		local b = btn(gui, "", Color3.fromRGB(32, 141, 144), pl.actionArc.dodge.size, pl.actionArc.dodge.position, Vector2.new(0.5, 0.5), true)
 		b.Name = "FieldDodge"
 		b.Text = ""
 		b:SetAttribute("SkillFullName", "회피")
@@ -11941,17 +11836,7 @@ function FieldScene.start(opts)
 		b.AutoButtonColor = false
 		local dodgeIcon = if AssetIds["Menu/field_dodge"] then addIcon(b, "Menu/field_dodge")
 			else addIcon(b, "Menu/chart_compass")
-		if dodgeIcon and b:GetAttribute("IconArtKey") ~= "Menu/field_dodge" then
-			dodgeIcon.Size = UDim2.fromScale(0.73, 0.73)
-			dodgeIcon.Position = UDim2.fromScale(0.5, 0.41)
-		end
-		local dodgeCaption = label(b, "회피", if visualMobile then 14 else 13, Color3.fromRGB(198, 255, 242))
-		dodgeCaption.Name = "FieldDodgeCaption"
-		dodgeCaption.Visible = b:GetAttribute("IconArtKey") ~= "Menu/field_dodge"
-		dodgeCaption.AnchorPoint = Vector2.new(0.5, 0.5)
-		dodgeCaption.Position = UDim2.fromScale(0.5, 0.79)
-		dodgeCaption.Size = UDim2.fromScale(0.70, 0.20)
-		dodgeCaption.ZIndex = b.ZIndex + 6
+		presentFieldAction(b, dodgeIcon, "회피")
 		bindPress(b, function() useMove("dodge") end)
 		combatBtns.dodge = { btn = b, label = "회피" }
 	end
@@ -12291,64 +12176,6 @@ function FieldScene.start(opts)
 				elseif sb.wasCooling then
 					sb.wasCooling = false
 					if okButtonFx and ButtonFx then ButtonFx.ready(sb.btn, if key == "dodge" then Color3.fromRGB(114, 244, 228) else nil) end
-					local stroke = sb.btn:FindFirstChildOfClass("UIStroke")
-					if stroke then
-						stroke.Color = Color3.fromRGB(255, 247, 164)
-                        stroke.Thickness = 5
-                        TweenService:Create(stroke, TweenInfo.new(0.48, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-                            Color = if key == "dodge" then Color3.fromRGB(114, 244, 228) else Color3.fromRGB(224, 184, 105),
-                            Thickness = if key == "dodge" then 3.2 else 2,
-                        }):Play()
-                    end
-                    -- [재사용 준비 회전광] 기존 버튼의 쿨타임 종료 순간에만 링 1개 생성·재사용한다.
-                    -- 모바일에서는 작은 2D 선 하나만 움직이며 신규 ParticleEmitter와 매 프레임 생성은 없다.
-                    local readyHalo = sb.btn:FindFirstChild("FieldReadyHalo")
-                    if not readyHalo then
-                        sb.btn.ClipsDescendants = false
-                        readyHalo = Instance.new("Frame")
-                        readyHalo.Name = "FieldReadyHalo"
-                        readyHalo.AnchorPoint = Vector2.new(0.5, 0.5)
-                        readyHalo.Position = UDim2.fromScale(0.5, 0.5)
-                        readyHalo.Size = UDim2.fromScale(0.92, 0.92)
-                        readyHalo.BackgroundTransparency = 1
-                        readyHalo.Active = false
-                        readyHalo.ZIndex = sb.btn.ZIndex + 8
-                        readyHalo.Parent = sb.btn
-                        Instance.new("UICorner", readyHalo).CornerRadius = UDim.new(1, 0)
-                        local lightRim = Instance.new("UIStroke")
-                        lightRim.Color = Color3.fromRGB(255, 245, 177)
-                        lightRim.Thickness = if visualMobile then 2 else 2.8
-                        lightRim.Transparency = 1
-                        lightRim.Parent = readyHalo
-                        local sweep = Instance.new("UIGradient")
-                        sweep.Transparency = NumberSequence.new({
-                            NumberSequenceKeypoint.new(0, 1),
-                            NumberSequenceKeypoint.new(0.35, 0.92),
-                            NumberSequenceKeypoint.new(0.5, 0),
-                            NumberSequenceKeypoint.new(0.65, 0.92),
-                            NumberSequenceKeypoint.new(1, 1),
-                        })
-                        sweep.Parent = lightRim
-                    end
-                    local lightRim = readyHalo:FindFirstChildOfClass("UIStroke")
-                    local sweep = lightRim and lightRim:FindFirstChildOfClass("UIGradient")
-                    if lightRim and sweep then
-                        readyHalo.Size = UDim2.fromScale(0.80, 0.80) -- [해상·지상 통일] 아이콘 안쪽에서만
-                        lightRim.Transparency = 0.03
-                        sweep.Rotation = 0
-                        TweenService:Create(readyHalo, TweenInfo.new(0.47, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-                            { Size = UDim2.fromScale(0.94, 0.94) }):Play()
-                        TweenService:Create(sweep, TweenInfo.new(0.47, Enum.EasingStyle.Linear),
-                            { Rotation = 360 }):Play()
-                        TweenService:Create(lightRim, TweenInfo.new(0.47, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-                            { Transparency = 1 }):Play()
-                    end
-                    -- [지상 준비 완료] 엄지 위치에서 한 번 크게 숨쉬듯 확대 후 복귀한다.
-                    local readyScale = sb.btn:FindFirstChildOfClass("UIScale")
-                    if readyScale then
-                        readyScale.Scale = 1.12
-                        TweenService:Create(readyScale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-                    end
                     local readyIcon = sb.btn:FindFirstChild("FieldButtonIcon")
                     if readyIcon and readyIcon:IsA("ImageLabel") then
                         readyIcon.ImageColor3 = Color3.fromRGB(255, 245, 180)
@@ -13556,7 +13383,7 @@ function FieldScene.start(opts)
 			if not automatic then pulseAt("UPGRADE_BURST", ctx.root.CFrame, tint, Color3.fromRGB(255, 244, 215), 12, if visualMobile then 5 else 10) end
 			return true
 		end
-		local ultimate = btn(gui, "", Color3.fromRGB(89, 39, 24), pl.actionArc.ultimate.size, pl.actionArc.ultimate.position, Vector2.new(0.5, 0.5))
+		local ultimate = btn(gui, "", Color3.fromRGB(89, 39, 24), pl.actionArc.ultimate.size, pl.actionArc.ultimate.position, Vector2.new(0.5, 0.5), true)
 		ultimate.Name = "FieldUltimate"
 		ultimate:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
 		ultimate:FindFirstChildOfClass("UIStroke").ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -13575,6 +13402,16 @@ function FieldScene.start(opts)
 			if leather then leather:Destroy() end
 			ultimate.BackgroundTransparency = 1
 			ButtonFx.ultimate(ultimate, dial, AssetIds["Menu/field_ultimate"])
+			local art = ultimate:FindFirstChild("FieldUltimateArtwork")
+			presentFieldAction(ultimate, art or dial, "무기 필살기")
+			if art then dial.Visible = false end
+			-- 표시는 아이콘 안쪽의 실제 충전에만 남긴다. 공유 구현의 객체는 상태 갱신에 필요하므로 파괴하지 않는다.
+			for _, name in { "UltimateForgedBezel", "UltimateGemLeft", "UltimateGemRight", "UltimateStatePlate" } do
+				local decoration = ultimate:FindFirstChild(name)
+				if decoration then decoration.Visible = false end
+			end
+			local arc = ultimate:FindFirstChild("UltimateChargeArc")
+			if arc then arc.Size = UDim2.fromScale(0.74, 0.74) end
 			ButtonFx.ultimateState(ultimate, "charging", 0)
 		end
 		bindPress(ultimate, function()
@@ -14024,11 +13861,9 @@ function FieldScene.start(opts)
 			end
 		end
 		local cam2 = workspace.CurrentCamera
-		if cam2 and cam2.CameraType ~= Enum.CameraType.Custom and not workspace:GetAttribute("ShotCF") then
-			cam2.CameraType = Enum.CameraType.Custom
-			if h2 then
-				cam2.CameraSubject = h2
-			end
+		if cam2 and not workspace:GetAttribute("ShotCF") and not folder:GetAttribute("MapObjectiveEntryPresenting")
+			and (cam2.CameraType ~= Enum.CameraType.Custom or (h2 and cam2.CameraSubject ~= h2)) then
+			applyFieldCamera(cameraIndex)
 		end
 		local tg = player:FindFirstChild("PlayerGui") and player.PlayerGui:FindFirstChild("TouchGui")
 		if tg and tg:IsA("ScreenGui") and not tg.Enabled and not workspace:GetAttribute("FieldTouchPad") then
