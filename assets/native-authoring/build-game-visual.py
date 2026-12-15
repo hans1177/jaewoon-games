@@ -149,11 +149,12 @@ if ARGS.building_spec_json:
     if terrain is not None:
         if (not isinstance(terrain,dict) or not {'frontDrop','backDrop'}<=set(terrain)
                 or set(terrain)-{'frontDrop','backDrop','crossGrade','sampleDrops','retainingWalls',
-                                  'terraceDrops','terraceBreaks','approachGrade'}
+                                  'terraceDrops','terraceBreaks','approachGrade','cliffArcade'}
                 or any(not isinstance(terrain[key],(int,float)) or isinstance(terrain[key],bool)
                        or not math.isfinite(terrain[key])
                        for key in ('frontDrop','backDrop','crossGrade','approachGrade') if key in terrain)
                 or type(terrain.get('retainingWalls',False)) is not bool
+                or type(terrain.get('cliffArcade',False)) is not bool
                 or abs(terrain.get('crossGrade',0.))>.12
                 or ('terraceDrops' not in terrain and (
                     abs(terrain['frontDrop']-terrain['backDrop'])/BUILDING_SPEC['depth']>.18
@@ -182,6 +183,12 @@ if ARGS.building_spec_json:
                     or terrain.get('crossGrade',0.)!=0. or terrain.get('sampleDrops') is not None
                     or 'approachGrade' not in terrain or abs(terrain['approachGrade'])>.18):
                 raise RuntimeError('BUILDING_TERRACE_FOUNDATION_UNSUPPORTED')
+        if terrain.get('cliffArcade',False):
+            if (terraces is None or not 2.1<=terraces[2]<=3.
+                    or terraces[2]-terraces[1]<.55
+                    or not 1.8<=BUILDING_SPEC['depth']*(1.-breaks[1])<=4.8
+                    or storeys!=1):
+                raise RuntimeError('BUILDING_CLIFF_ARCADE_UNSUPPORTED')
         samples=terrain.get('sampleDrops')
         if samples is not None:
             # 정면에서 후면 순서로 3행, 각 행은 좌→우. 출입 쪽은 기존 경사와 연결한다.
@@ -1810,17 +1817,56 @@ def building_asset():
         corner_drops=[(front_drop if y<0 else back_drop)+cross_grade*x for x,y in corners]
         samples=terrain.get('sampleDrops')
         terrace_lengths=None
+        cliff_arcade_evidence=None
         if terraces is not None:
             boundaries=[hd]+[hd-d*fraction for fraction in terrain['terraceBreaks']]+[-hd]
             terrace_lengths=[boundaries[i]-boundaries[i+1] for i in range(3)]
-            # 하나의 폐합된 기초 메시: 수평 바닥 3구간과 수직 단차 2곳.
-            # 분리된 블록의 중복 접촉면을 만들지 않는다.
+            # 하나의 폐합된 기초 메시: 일반 단차 또는 뒤쪽 아치 지지 바닥판.
+            cliff_arcade=terrain.get('cliffArcade',False)
             foundation_profile=[(hd,0.)]
             for i,drop in enumerate(terraces):
-                foundation_profile.extend(((boundaries[i],-drop-embed),
-                                           (boundaries[i+1],-drop-embed)))
+                bottom=-.26 if cliff_arcade and i==2 else -drop-embed
+                foundation_profile.extend(((boundaries[i],bottom),(boundaries[i+1],bottom)))
             foundation_profile.append((-hd,0.))
             prism('Architecture_Foundation',foundation_profile,-hw,hw,stone,True)
+            if cliff_arcade:
+                # 후면의 낮은 실측 대지에 접지하는 2열 석조 아치.
+                # 빈 아치 공간을 실제 단면으로 만들어 바닥판을 연결한다.
+                pier=.45
+                bays=math.ceil((w-pier)/2.8)
+                opening=(w-(bays+1)*pier)/bays
+                radius=opening/2
+                rise=min(radius,.75)
+                deck_bottom=-.26
+                crown=deck_bottom-.32
+                spring=crown-rise
+                base=-terraces[2]-embed
+                if opening<1. or spring-base<.55:
+                    raise RuntimeError('BUILDING_CLIFF_ARCADE_CLEARANCE_UNSUPPORTED')
+                segments=12 if lod=='NEAR' else 8 if lod=='MID' else 6
+                arcade_profile=[(-hw,base)]
+                for i in range(bays):
+                    left=-hw+pier+i*(opening+pier)
+                    center=left+radius
+                    right=left+opening
+                    arcade_profile.extend(((left,base),(left,spring)))
+                    for j in range(1,segments):
+                        angle=math.pi*(1.-j/segments)
+                        arcade_profile.append((center+radius*math.cos(angle),spring+rise*math.sin(angle)))
+                    arcade_profile.extend(((right,spring),(right,base)))
+                arcade_profile.extend(((hw,base),(hw,deck_bottom),(-hw,deck_bottom)))
+                rear_start=-boundaries[2]
+                rear_length=terrace_lengths[2]
+                for row,fraction in enumerate((.25,.75)):
+                    center_y=rear_start+rear_length*fraction
+                    prism('Architecture_CliffArcade_%d'%row,arcade_profile,
+                          center_y-.20,center_y+.20,stone)
+                cliff_arcade_evidence={'rows':2,'baysPerRow':bays,'piersPerRow':bays+1,
+                    'clearOpeningMeters':opening,'archRiseMeters':rise,'archSegments':segments,
+                    'minimumSpringClearanceMeters':spring-base,'deckThicknessMeters':.26,
+                    'pierWidthMeters':pier,'groundEmbedMeters':embed,
+                    'rearGroundDropMeters':terraces[2],'geometricConnectionOnly':True,
+                    'loadCapacityVerified':False,'runtimeVerified':False}
         elif samples is not None:
             grid=[(x,y) for y in (-hd,0.,hd) for x in (-hw,0.,hw)]
             foundation_vertices=[(x,y,-drop-embed) for (x,y),drop in zip(grid,samples)]
@@ -1911,6 +1957,7 @@ def building_asset():
             'foundationSampleDropsMeters':samples,'foundationSampleCount':len(samples) if samples is not None else (0 if terraces is not None else 4),
             'terraceDropsMeters':terraces,'terraceSegmentLengthsMeters':terrace_lengths,
             'terraceBreakFractions':terrain.get('terraceBreaks'),'terraceStepCount':2 if terraces is not None else 0,
+            'cliffArcadeEvidence':cliff_arcade_evidence,
             'stairSideWallCount':retaining_count,'stairSideWallGeometricOnly':True,
             'approachTerrainModel':'SUPPLIED_APPROACH_GRADE' if terraces is not None else 'EXTRAPOLATED_FRONT_PLANE',
             'soilPressureVerified':False,
