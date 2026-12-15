@@ -1765,6 +1765,37 @@
    "status": "PENDING_UPLOAD_AND_NATIVE_RUNTIME_QA",
    "sourceSha256": "73e1a0d9f4aa5f8e14fe6d7c75270721aa0e618a5731ce7b1d98d53b030425d9",
    "verifiedRun": 48924189670
+  },
+  {
+   "name": "sfx_animal_dog",
+   "file": "out/sfx_animal_dog.ogg",
+   "label": "가축: 개 울음",
+   "loop": false,
+   "license": "CC0-1.0",
+   "source": "VERIFIED_CC0_ORIGINAL_DERIVATIVE",
+   "creator": "Brandon Morris",
+   "sourceUrl": "https://opengameart.org/content/dog-barking-mono",
+   "sourceDownloadUrl": "https://opengameart.org/sites/default/files/dog_barking_mono.wav",
+   "sourceLicenseCheckedOn": "2026-12-15",
+   "editFilter": "highpass=f=100,lowpass=f=7500,volume=0.70",
+   "maxSeconds": 3,
+   "status": "PENDING_SOURCE_DOWNLOAD_HASH_UPLOAD_AND_NATIVE_RUNTIME_QA"
+  },
+  {
+   "name": "sfx_animal_sheep",
+   "file": "out/sfx_animal_sheep.ogg",
+   "label": "가축: 양 울음",
+   "loop": false,
+   "license": "CC0-1.0",
+   "source": "VERIFIED_CC0_ORIGINAL_DERIVATIVE",
+   "creator": "Eviatar Bach",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sheep_bleat.ogg",
+   "sourceDownloadUrl": "https://upload.wikimedia.org/wikipedia/commons/2/28/Sheep_bleat.ogg",
+   "sourcePublishedSha1": "5432bbb6d9ca4a11cd72f3648686e444cdf13340",
+   "sourceLicenseCheckedOn": "2026-12-15",
+   "editFilter": "highpass=f=80,lowpass=f=7500,volume=0.70",
+   "maxSeconds": 2,
+   "status": "PENDING_SOURCE_DOWNLOAD_HASH_UPLOAD_AND_NATIVE_RUNTIME_QA"
   }
  ]
 }
