@@ -2221,28 +2221,34 @@ jobs:
           root = pathlib.Path("roblox-games/mare-essentia")
           registry = json.loads((root / "assets-registered.json").read_text())["assets"]
           ledger = json.loads((root / "assets-wanted.json").read_text())
-          approved = {row["name"]: row.get("sourceVisualContentReview", {})
+          approved = {(row.get("sceneKind"),row["name"]): row.get("sourceVisualContentReview", {})
                       for row in ledger.get("animalSourcePractice", {}).get("sceneCandidates", [])
                       if row.get("derivedPortModel") is True}
           needed = False
-          for folder in ("inbox-hold", "inbox"):
-              for file in (root / "assets" / folder / "Town").glob("*.glb.license.json"):
-                  name = file.name.removesuffix(".glb.license.json")
-                  if not re.fullmatch(r"[a-z0-9_]+", name) or registry.get("Town/" + name, {}).get("assetId"):
-                      continue
-                  try:
-                      proof = json.loads(file.read_text())
-                  except (OSError, ValueError):
-                      continue
-                  if proof.get("derived") is not True or proof.get("refinementVersion") or proof.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED"):
-                      continue
-                  # 실제 렌더 선택과 동일하게 필수 외형 누락 후보는 엔진 준비를 유발하지 않는다.
-                  if proof.get("requiredSubjectDetailsMissing") is True:
-                      continue
-                  if approved.get(name, {}).get("registrationApproved") is True and approved[name].get("sourceSha256") == (proof.get("sourceSha256") or proof.get("sha256")):
-                      continue
-                  needed = True
-                  break
+          for kind in ("Town", "Naval"):
+              for folder in ("inbox-hold", "inbox"):
+                  for file in (root / "assets" / folder / kind).glob("*.glb.license.json"):
+                      name = file.name.removesuffix(".glb.license.json")
+                      if not re.fullmatch(r"[a-z0-9_]+", name) or registry.get(kind + "/" + name, {}).get("assetId"):
+                          continue
+                      if kind=="Naval" and not re.fullmatch(r"sea_[a-z0-9_]+_(near|mid|far)",name):
+                          continue
+                      try:
+                          proof = json.loads(file.read_text())
+                      except (OSError, ValueError):
+                          continue
+                      legacy = kind=="Naval" and name.endswith("_far") and isinstance(proof.get("originalSources"),list) and proof.get("source")=="https://kenney.nl/assets/pirate-kit"
+                      if (proof.get("derived") is not True and not legacy) or proof.get("refinementVersion") or proof.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED") or proof.get("intakeMode")=="PRIVATE_ARCHIVE_ONLY":
+                          continue
+                      if proof.get("requiredSubjectDetailsMissing") is True:
+                          continue
+                      prior = approved.get((kind,name), {})
+                      if prior.get("registrationApproved") is True and prior.get("sourceSha256") == (proof.get("sourceSha256") or proof.get("sha256")):
+                          continue
+                      needed = True
+                      break
+                  if needed:
+                      break
               if needed:
                   break
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
