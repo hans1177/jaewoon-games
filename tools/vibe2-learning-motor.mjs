@@ -3490,7 +3490,8 @@ function verifiedRobloxCloudRuntimeBinding(item={}){
   );
   const runtimeAuthority=lower(runtime?.authority);
   const cloudObserved=Boolean(
-    runtime?.provider==='ROBLOX_OFFICIAL_CLOUD_API_ONLY'
+    (runtime?.validationProvider==='ROBLOX_OFFICIAL_CLOUD_API_ONLY'&&runtime?.actualPlatformRuntime===true)
+    ||runtime?.provider==='ROBLOX_OFFICIAL_CLOUD_API_ONLY'
     ||(runtime?.actualRuntimeEvidence===true&&/roblox-(?:runtime-foundation-sentinel|open-cloud)/i.test(runtimeAuthority))
     ||/roblox-open-cloud/i.test(runtimeAuthority)
   );
@@ -3508,13 +3509,35 @@ function verifiedRobloxCloudRuntimeBinding(item={}){
   const saveRequired=runtime?.requirements?.saveEnabled===true;
   const multiplayerRequired=runtime?.requirements?.multiplayerRequired===true;
   const assetBindingRequired=runtime?.studioAssetBindingRequired===true;
-  const assetBindingPassed=!assetBindingRequired||runtime?.studioAssetSelectionMatched===true;
+  // [실제 자산 검증] The existing post-runtime QA persists the exact engine binding separately.
+  const asset=item?.robloxStudioAssetRuntimeBindingEvidence;
+  const exactAsset=Boolean(asset&&asset.authority==='roblox-exact-runtime-studio-asset-binding-v1'
+    &&asset.actualPlatformRuntime===true&&asset.exactRevision===true
+    &&clean(asset.gameId)===clean(item.gameId||item.id)
+    &&clean(asset.sourceRevision)===sourceRevision&&clean(asset.artifactIdentity)===artifactIdentity
+    &&Number(asset.candidateVersionNumber)===versionNumber
+    &&asset.targetEngineExecuted===true&&asset.targetEngineExactPlace===true&&asset.targetEngineExactVersion===true);
+  const assetBindingPassed=!assetBindingRequired||(asset?exactAsset
+    &&item.robloxStudioAssetRuntimeBindingPassed===true
+    &&asset.marker==='ROBLOX_STUDIO_ASSET_RUNTIME_BINDING_PASS'
+    &&asset.targetEngineSelectionMatched===true&&asset.targetEngineStudioAssetApplied===true
+    :runtime?.studioAssetSelectionMatched===true);
+  const expectedAtoms=uniq(asset?.expectedStudioAssetAtoms||[]).sort();
+  const observedAtoms=uniq(asset?.observedStudioAssetAtoms||[]).sort();
+  const exactAssetMismatch=Boolean(exactCandidate&&cloudObserved&&exactRuntimeIdentity&&assetBindingRequired&&exactAsset
+    &&asset.targetEngineStudioAssetApplied===true&&asset.targetEngineSelectionMatched===false
+    &&asset.targetEngineAtomMatch===false&&expectedAtoms.length>0&&observedAtoms.length>0
+    &&expectedAtoms.every(v=>/^[A-Z0-9_]{1,100}$/.test(v))&&observedAtoms.every(v=>/^[A-Z0-9_]{1,100}$/.test(v))
+    &&JSON.stringify(expectedAtoms)!==JSON.stringify(observedAtoms)
+    &&clean(runtime.sourceRevision)===sourceRevision&&clean(runtime.artifactIdentity)===artifactIdentity
+    &&Number(runtime.artifactRunId)===artifactRunId&&clean(runtime.universeId)===universeId
+    &&Number(runtime.candidateVersionNumber)===versionNumber);
   const pass=Boolean(
     exactCandidate&&cloudObserved&&exactRuntimeIdentity&&foundationPassed&&runtimePassed
     &&serverClientPassed&&mobileUiPassed&&independentQaPassed&&regressionPassed
     &&(!saveRequired||datastorePassed)&&(!multiplayerRequired||multiplayerPassed)&&assetBindingPassed
   );
-  return{pass,candidate,runtime,sourceRevision,artifactIdentity,artifactRunId,universeId,placeId,versionNumber,datastorePassed,multiplayerPassed,saveRequired,multiplayerRequired,assetBindingRequired,assetBindingPassed};
+  return{pass,candidate,runtime,sourceRevision,artifactIdentity,artifactRunId,universeId,placeId,versionNumber,datastorePassed,multiplayerPassed,saveRequired,multiplayerRequired,assetBindingRequired,assetBindingPassed,exactAssetMismatch,expectedAtoms,observedAtoms};
 }
 function verifiedRobloxCloudReusablePatterns(binding={}){
   const domains=['ROBLOX_REMOTE_SECURITY','ROBLOX_REPLICATION','ROBLOX_CHARACTER_STATE','ROBLOX_TOUCH_INPUT','ROBLOX_UI_STATE'];
@@ -3530,7 +3553,31 @@ export function collectVerifiedRobloxCloudRuntimeExperience(companyQueueInput={}
     const gameId=clean(item?.gameId||item?.id);
     if(!gameId)continue;
     const binding=verifiedRobloxCloudRuntimeBinding(item);
-    if(!binding.pass)continue;
+    if(!binding.pass&&!binding.exactAssetMismatch)continue;
+    if(binding.exactAssetMismatch){
+      // Exact observed atom mismatch is a runtime loadout failure, not a visual clothing/clipping verdict.
+      const expected=binding.expectedAtoms.join(','),observed=binding.observedAtoms.join(',');
+      const outcomeId='roblox_open_cloud_asset_failure_'+hash([gameId,binding.sourceRevision,binding.artifactIdentity,
+        binding.universeId,binding.placeId,String(binding.versionNumber),expected,observed].join('|'));
+      records.push({
+        id:outcomeId,gameId,engine:'roblox',departments:['development','qa','learning'],
+        taskType:'roblox-open-cloud-runtime-asset-binding',
+        problem:'asset adaptation runtime loadout mismatch',goal:'bind the exact selected asset atoms on the published candidate',
+        change:'compare actual runtime asset atoms against the expected selection before reuse',
+        outcome:'FAIL',failureCause:'VERIFIED_ASSET_LOADOUT_MISMATCH',
+        qa:['ROBLOX_OFFICIAL_CLOUD_API_ONLY','EXACT_SOURCE_ARTIFACT_UNIVERSE_PLACE_VERSION','OBSERVED_ASSET_ATOM_MISMATCH'],
+        build:binding.artifactIdentity,
+        evidence:['verified-marker:VERIFIED_ASSET_LOADOUT_MISMATCH','roblox-open-cloud-exact-candidate:PASS',
+          'source-revision:'+binding.sourceRevision,'artifact-id:'+binding.artifactIdentity,
+          'artifact-run-id:'+String(binding.artifactRunId),'universe-id:'+binding.universeId,
+          'place-id:'+binding.placeId,'place-version:'+String(binding.versionNumber),
+          'expected-asset-atoms:'+expected,'observed-asset-atoms:'+observed,'roblox-open-cloud-outcome-id:'+outcomeId],
+        reusablePatterns:[],avoidPatterns:['asset adaptation: never substitute a mismatched runtime asset loadout'],
+        verified:true,reusable:true,confirmations:1,
+        createdAt:clean(binding.runtime.observedAt)||null,lastVerifiedAt:clean(binding.runtime.observedAt)||null
+      });
+      continue;
+    }
     const patterns=verifiedRobloxCloudReusablePatterns(binding);
     const outcomeId='roblox_open_cloud_runtime_'+hash([
       gameId,binding.sourceRevision,binding.artifactIdentity,String(binding.artifactRunId),
@@ -3570,7 +3617,7 @@ export function collectVerifiedRobloxCloudRuntimeExperience(companyQueueInput={}
       lastVerifiedAt:clean(item?.robloxRegressionPassedAt)||clean(item?.robloxRuntimePassedAt)||clean(item?.updatedAt)||null
     });
   }
-  return{version:1,kind:'verified-roblox-open-cloud-runtime-experience',records,positive:records.length,negative:0,authority:'roblox-official-cloud-runtime-to-existing-learning-motor-only'};
+  return{version:1,kind:'verified-roblox-open-cloud-runtime-experience',records,positive:records.filter(row=>row.outcome==='PASS').length,negative:records.filter(row=>row.outcome==='FAIL').length,authority:'roblox-official-cloud-runtime-to-existing-learning-motor-only'};
 }
 export function mergeVerifiedRobloxCloudRuntimeExperienceMemory(experienceInput={},companyQueueInput={}){
   const current=createVibeExperienceMemory(experienceInput);
@@ -3578,7 +3625,7 @@ export function mergeVerifiedRobloxCloudRuntimeExperienceMemory(experienceInput=
   const persisted=new Set((current.records||[]).flatMap(row=>row?.evidence||[]).map(clean).filter(value=>value.startsWith('roblox-open-cloud-outcome-id:')));
   const fresh=extracted.records.filter(row=>!persisted.has('roblox-open-cloud-outcome-id:'+clean(row.id)));
   if(!fresh.length)return{memory:current,changed:false,added:0,positive:0,negative:0,candidates:extracted.records.length};
-  return{memory:createVibeExperienceMemory({records:[...(current.records||[]),...fresh]}),changed:true,added:fresh.length,positive:fresh.length,negative:0,candidates:extracted.records.length};
+  return{memory:createVibeExperienceMemory({records:[...(current.records||[]),...fresh]}),changed:true,added:fresh.length,positive:fresh.filter(row=>row.outcome==='PASS').length,negative:fresh.filter(row=>row.outcome==='FAIL').length,candidates:extracted.records.length};
 }
 
 function lastGraphicsEvolutionMarker(evidence=[],prefix=''){
