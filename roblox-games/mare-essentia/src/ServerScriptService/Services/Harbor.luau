@@ -28,6 +28,30 @@ return function(D, S)
 		return H.level(invested(state, portId))
 	end
 
+	-- 현지에서 생선을 생산하는 항구만 수산업 경로가 열린다.
+	-- 일반 도시 성장/투자를 그대로 읽고 별도 소유권이나 출항 비용은 만들지 않는다.
+	local function fishery(state, portId)
+		portId = portId or state.portId
+		local port = D.Ports.Ports[portId]
+		if not port or port.coastal == false or not table.find(port.produces, "fish") then return nil end
+		local year = S.State.year(state)
+		if not D.PortEras.isOpen(portId, year) then return nil end
+		local region = D.Regions.of(port).id
+		local position = table.find(H.producesOf(port.produces, region, year), "fish")
+		if not position then return nil end
+		local level = levelAt(state, portId)
+		local effective = H.effLevel(level, S.Knowledge.techSum(state, portId))
+		local forced = S.Knowledge.disciplineOpens(state, portId, "fish")
+		local productionActive = H.role(port, region, year, effective, "fish", forced) == "produce"
+		local minimum = 2 -- 기존 일반 항구 발전표의 첫 승급 단계
+		local required = if productionActive then minimum else math.max(minimum, H.unlockLevel(position))
+		return {
+			portId = portId, open = level >= minimum and productionActive,
+			level = level, requiredLevel = required, invested = invested(state, portId),
+			nextAt = H.THRESHOLDS[required], productionActive = productionActive,
+		}
+	end
+
 	-- 현재 항구에서 적용되는 보너스
 	local function sellBonus(state)
 		return H.SELL_BONUS[levelAt(state)]
@@ -463,6 +487,7 @@ return function(D, S)
 	return {
 		handlers=handlers,bountyHuntReady=bountyHuntReady,beginBountyHunt=beginBountyHunt,recordBountyHunt=recordBountyHunt,
 		level = levelAt,
+		fishery = fishery,
 		sellBonus = sellBonus,
 		costMult = costMult,
 		invested = invested,

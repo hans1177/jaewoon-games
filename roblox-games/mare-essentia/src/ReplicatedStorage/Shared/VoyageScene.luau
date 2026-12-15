@@ -1864,17 +1864,21 @@ function VoyageScene.play(info)
 		end
 	end
 
-	if manual and ev.kind == "school" and ev.school and ev.school.stage == "offer" and info.fishSchoolAction and #fish == 8 then
-		local whale, plume, mist = addVoyageWhale()
-		if whale then
-			whale.schoolWhale, plume.schoolWhale, mist.schoolWhale = true, true, true
-			school = schoolControls(gui, ev.school, info.fishSchoolAction)
-			school.whale, school.plume, school.mist = whale, plume, mist
-		else
-			-- Unavailable model never produces an interactive or fake whale.
-			plume.m:Destroy(); mist.m:Destroy()
-			table.remove(props); table.remove(props)
+	if manual and ev.kind == "school" and info.fishSchoolAction and #fish == 8 then
+		info.mountFishSchool = function(offer)
+			if school or type(offer) ~= "table" or offer.stage ~= "offer" then return end
+			local whale, plume, mist = addVoyageWhale()
+			if whale then
+				whale.schoolWhale, plume.schoolWhale, mist.schoolWhale = true, true, true
+				school = schoolControls(gui, offer, info.fishSchoolAction)
+				school.whale, school.plume, school.mist = whale, plume, mist
+			else
+				-- Unavailable model never produces an interactive or fake whale.
+				plume.m:Destroy(); mist.m:Destroy()
+				table.remove(props); table.remove(props)
+			end
 		end
+		if ev.school then info.mountFishSchool(ev.school) end
 	end
 
 	-- 선단: 호위함이 뒤와 양옆에서 따라온다
@@ -2720,7 +2724,7 @@ function VoyageScene.play(info)
 			end
 			for _, f in fish do
 				local u = (t * 0.9 + f.phase) % 3 -- 3초 주기로 한 번 뛴다
-				local jump = if u < 1 and active then math.sin(u * math.pi) else -1
+				local jump = if u < 1 and active and (not info.fisheryTracks or school ~= nil) then math.sin(u * math.pi) else -1
 				local p = pos + fwd * (f.along + (EVENT_AT + EVENT_LEN / 2 - k) * total * 0.3) + right * f.side
 				if school and schoolHold then
 					local r = school.status
@@ -2840,13 +2844,14 @@ function VoyageScene.play(info)
 		end
 	end
 
-	-- Actual native animal only. Observe at the existing event point; keep the
-	-- camera/helm and route bookkeeping unchanged while the player sees the signs.
+	-- Keep this in the frame's small outer block, away from setup's local-register budget.
+	-- The old scene can play normally, or an explicit server-confirmed track choice mounts one native mode.
 	do
-		local rare
-		if ev.rareObservation and info.rareSeaSubmit and manual and not (ev.school or info.seaLifeCapture) then
+		local rare, tracks
+		local function mountRare(offer)
+			if not info.rareSeaSubmit then return nil end
 			local guiService = game:GetService("GuiService")
-			rare = require(script.Parent:WaitForChild("RareSeaObservationScene")).new(folder, hint, ev.rareObservation, info.rareSeaSubmit, {
+			return require(script.Parent:WaitForChild("RareSeaObservationScene")).new(folder, hint, offer, info.rareSeaSubmit, {
 				library = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets"),
 				assetIds = require(script.Parent:WaitForChild("AssetIds")),
 				spawn = task.spawn, now = function() return workspace:GetServerTimeNow() end,
@@ -2856,15 +2861,50 @@ function VoyageScene.play(info)
 				sequence = NumberSequence.new, range = NumberRange.new, emissionTop = Enum.NormalId.Top,
 			})
 		end
+		if manual and info.fisheryTracks and info.fisheryTrackSubmit and not (ev.school or ev.rareObservation or info.seaLifeCapture) then
+			local guiService = game:GetService("GuiService")
+			local ok, controller = pcall(function()
+				local module = script.Parent:FindFirstChild("VoyageFisheryTrackScene")
+				return module and require(module).new(gui, folder, terrain, info.fisheryTracks, info.fisheryTrackSubmit, {
+					instance=Instance.new, color=Color3.fromRGB, ud2=UDim2.new, ud=UDim.new, v2=Vector2.new, v3=Vector3.new,
+					colors=ColorSequence.new, numbers=NumberSequence.new, bold=Enum.Font.GothamBold,
+					spawn=task.spawn, delay=task.delay, serverTime=function() return workspace:GetServerTimeNow() end,
+					reduced=function() return guiService.ReducedMotionEnabled end,
+				})
+			end)
+			if ok then tracks = controller end
+		elseif manual and ev.rareObservation and not (ev.school or info.seaLifeCapture) then
+			rare = mountRare(ev.rareObservation)
+		end
 		while not skipped and dist < total and gui.Parent do
 			local dt = RunService.Heartbeat:Wait()
 			if skipped or not gui.Parent then break end
 			applyVoyageFrame(dt)
+			if tracks then
+				if not tracks.done then
+					tracks:step(dist / total >= EVENT_AT, autoRing or workspace:GetAttribute("DevAutoPlay") == true,
+						ship:GetPivot(), yaw, waterline, speedNow)
+				elseif tracks.entry then
+					local entry = tracks.entry
+					tracks.entry = nil
+					if not (skipped or autoRing or workspace:GetAttribute("DevAutoPlay") == true) then
+						-- The original mode, its actual models and transaction are not created by the wake.
+						if entry.kind == "shoal" and info.mountFishSchool then pcall(info.mountFishSchool, entry.data)
+						elseif entry.kind == "ordinary" then info.seaLifeCapture = entry.data
+						elseif entry.kind == "rare" then
+							local ok, mounted = pcall(mountRare, entry.data)
+							if ok then rare = mounted end
+						end
+					end
+				end
+			end
 			if rare and not rare.done then
 				rare:step(dist / total >= EVENT_AT, autoRing or workspace:GetAttribute("DevAutoPlay") == true, ship:GetPivot(), yaw, waterline, lat, latV, dt, speedNow)
 			end
 		end
+		if tracks then tracks.close(true) end
 		if rare then rare.close(true) end
+		info.mountFishSchool = nil
 	end
 
 	-- 결과 패널을 잠깐 읽게 둔다

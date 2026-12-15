@@ -3610,6 +3610,19 @@ do
 				todo += 1
 			end
 		end
+		-- Optional help only: open the existing investment page, never invest or depart.
+		do
+			local fishery = view.harbor and view.harbor.fishery
+			local captain = view.captain
+			if fishery and fishery.portId == view.player.portId and captain and captain.step == "done" and (view.player.day or 0) > 0 then
+				local card = goal("수산업 · 항해 추적", H.harborFisheryText(fishery), nil, if fishery.open then COLORS.green else COLORS.gold)
+				mkButton(card, "건설·행정 열기", COLORS.green, UDim2.new(1, 0, 0, 44), function()
+					close()
+					H.goAdvice("harbor", { tab = "harbor", page = "build", text = "수산업 발전 확인" })
+				end, true).LayoutOrder = 4
+				todo += 1
+			end
+		end
 		do
 			local ship = view.ship
 			local cue, detail, tab = nil, nil, nil
@@ -6501,7 +6514,8 @@ local function sail(portId)
 	local storyMarker=H.cardAcquisitionMap
 	local storyId=storyMarker and storyMarker.port==portId and storyMarker.id or nil
 	local manualVoyage = player:GetAttribute("ManualHelm") ~= false or firstVisit
-	local departure={portId=portId,storyQuestId=storyId,fishSchool=manualVoyage,rareSeaObservation=manualVoyage}
+	local departure={portId=portId,storyQuestId=storyId,fishSchool=manualVoyage,rareSeaObservation=manualVoyage,
+		fisheryTracks=manualVoyage and view.harbor and view.harbor.fishery and view.harbor.fishery.open==true or nil}
 	local result=call("Sail",departure)
 	-- 서버 속도 제한("너무 빨라요")에 걸리면 출항이 조용히 사라지던 문제: 잠깐 뒤 몇 번 다시 시도한다
 	for _ = 1, 5 do
@@ -6531,6 +6545,19 @@ local function sail(portId)
 		Sfx.play("sfx_sail")
 		Sfx.play("sfx_sail_fabric", 0.25)
 		local fishOffer = view and view.voyageEvent and view.voyageEvent.school
+		local function fisheryTrackSubmit(id, action, cueId)
+			local response = remote:InvokeServer("VoyageFisheryTrack", { id = id, action = action, cueId = cueId })
+			if type(response) ~= "table" then return nil end
+			-- Let the original voyage teardown close the same confirmed school, including missing 3D.
+			local picked = response.entry
+			local snapshot = response.fisheryTracks
+			if action == "choose" and response.ok == true and type(snapshot) == "table"
+				and snapshot.id == id and snapshot.status == "selected" and type(picked) == "table" and picked.kind == "shoal"
+				and type(picked.school) == "table" and picked.school.stage == "offer" and type(picked.school.id) == "string" then
+				fishOffer = picked.school
+			end
+			return response
+		end
 		local function fishSchoolAction(id, action, side, pace)
 			local response = remote:InvokeServer("VoyageFishSchool", { id = id, action = action, side = side, pace = pace })
 			return if type(response) == "table" then response else nil
@@ -6624,8 +6651,11 @@ local function sail(portId)
 			escorts = math.min(3, (view.fleet and view.fleet.escorts or 0) + (view.fleet and view.fleet.ships and #view.fleet.ships or 0)),
 			weatherId = view.weather and view.weather.id,
 			event = view.voyageEvent,
-			fishSchoolAction = if fishOffer then fishSchoolAction else nil,
-			rareSeaSubmit = if view.voyageEvent and view.voyageEvent.rareObservation then function(id, action, stage)
+			fisheryTracks = if departure.fisheryTracks and result and result.ok == true and result.view
+				then result.view.fisheryTracks else nil,
+			fisheryTrackSubmit = if departure.fisheryTracks then fisheryTrackSubmit else nil,
+			fishSchoolAction = if fishOffer or departure.fisheryTracks then fishSchoolAction else nil,
+			rareSeaSubmit = if (view.voyageEvent and view.voyageEvent.rareObservation) or departure.fisheryTracks then function(id, action, stage)
 				return remote:InvokeServer("VoyageRareObservation", { id = id, action = action, stage = stage })
 			end else nil,
 			seaLifeCapture = if manualVoyage and not fishOffer and result and result.ok == true and result.view
@@ -9639,6 +9669,15 @@ function RENDERERS.harbor()
 	end)
 	end
 	if page == "build" then
+	local fishery = h.fishery
+	if fishery and fishery.portId == view.player.portId then
+		add(function()
+			local actions = if fishery.open then {
+				{ text = "항로 보기", color = COLORS.blue, onClick = function() openTab("route", nil, nil, nil, true) end },
+			} else {}
+			return mkRow(content, "수산업 · 현지 생선 생산", H.harborFisheryText(fishery), actions, 120)
+		end)
+	end
 	add(function() return mkHeader(content, "교역소 투자") end)
 	H.statStrip({
 		{ "현재 발전", tostring(h.level) .. "단계", tone = "key" },
@@ -29816,6 +29855,16 @@ function H.openCabin()
 end
 
 -- 길잡이는 목적지만 아니라 다음에 열릴 조작 화면을 버튼에 표시한다.
+function H.harborFisheryText(fishery)
+	if fishery.open then
+		return "수산업 개방 · 항해 중 추적 단서를 만나면 참가 여부를 선택할 수 있어요."
+	end
+	local stock = if fishery.productionActive then "현지 생선 생산 중" else "현지 생선 생산 해금 전"
+	local gap = math.max(0, (fishery.nextAt or 0) - (fishery.invested or 0))
+	local investment = if gap > 0 then " · 일반 발전 " .. H.commas(gap) .. "코인 상당 남음" else ""
+	return string.format("수산업 미개방 · 항구 발전 %d/%d단계\n%s%s", fishery.level, fishery.requiredLevel, stock, investment)
+end
+
 function H.guideActionLabel(step)
 	local tab, quest = step.tab, step.quest
 	if step.introStage == "name" then return "이름 등록 창 열기" end

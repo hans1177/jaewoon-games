@@ -1673,6 +1673,7 @@ return function(D, S)
 				discount = D.Harbor.COST_DISCOUNT[lv],
 				options = D.Harbor.OPTIONS,
 				rumorCost = D.Harbor.RUMOR_COST,
+				fishery = S.Harbor.fishery(state, port.id),
 				produces = {},
 				demands = {},
 			}
