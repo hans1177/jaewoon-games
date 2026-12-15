@@ -325,6 +325,37 @@ local function weatherAt(path, cum, total, progress, day, rng)
 	return region, SEASON_LIGHT[season], SEA_WEATHER[choices[rng:NextInteger(1, #choices)]]
 end
 
+-- A verified server offer can use the existing route camera and its registered native models.
+-- Non-participating/automatic voyages remain the standard scene.
+local function playSeaLifeCapture(info, gui, folder, anchor, stillHere)
+	local ready, capture = pcall(function() return require(script.Parent:WaitForChild("SeaLifeCaptureHud", 2)) end)
+	if not ready then return end
+	local assetsOk, assets = pcall(function() return require(script.Parent:WaitForChild("AssetIds", 2)) end)
+	if not assetsOk then return end
+	local ok, hud = pcall(capture.mount, {
+		Instance = Instance, UDim2 = UDim2, Vector2 = Vector2, Color3 = Color3, UDim = UDim,
+		Enum = Enum, CFrame = CFrame, Vector3 = Vector3, task = task,
+	}, {
+		gui = gui, scene = folder, assets = assets, place = info.place,
+		request = info.seaLifeCaptureAction, render = RunService.RenderStepped,
+		anchor = function() return anchor end,
+	}, info.seaLifeCapture)
+	if not ok or not hud then return end
+	local camera = workspace.CurrentCamera
+	local oldCamera = camera and camera.CFrame
+	local aimed = CFrame.lookAt(anchor.Position - anchor.LookVector * 54 + anchor.RightVector * 16 + Vector3.new(0, 28, 0),
+		anchor.Position + anchor.LookVector * 32 + Vector3.new(0, 5, 0))
+	local started = os.clock()
+	while stillHere() and not hud.isClosed() and os.clock() - started < 55 do
+		local dt = RunService.Heartbeat:Wait()
+		if camera and camera == workspace.CurrentCamera then
+			camera.CFrame = camera.CFrame:Lerp(aimed, 1 - math.exp(-dt * 4))
+		end
+	end
+	hud.close("voyage_resume")
+	if camera and oldCamera and camera == workspace.CurrentCamera then camera.CFrame = oldCamera end
+end
+
 -- info: { shipId, steam, days, path, fromName, toName, makeShip, event = { kind, won } }
 function VoyageScene.play(info)
 	local player = Players.LocalPlayer
@@ -2061,6 +2092,7 @@ function VoyageScene.play(info)
 	local yaw = yawOf(select(2, positionAt(pts, cum, 0)))
 	local dist = 0
 	local fading = false
+	local captureOffered = manual and info.seaLifeCapture ~= nil and type(info.seaLifeCaptureAction) == "function"
 	while not skipped and dist < total and gui.Parent do
 		local dt = RunService.Heartbeat:Wait()
 		local quality, visualScale = Pose.visualTier(), Pose.visualScale()
@@ -2489,6 +2521,19 @@ function VoyageScene.play(info)
 		sea.CFrame = CFrame.new(pos.X, seaCenterY, pos.Z)
 
 		local k = dist / total
+		if captureOffered and k >= EVENT_AT then
+			captureOffered = false
+			if not skipped and not autoRing and not school and info.seaLifeCapture.status == "offered" then
+				local start = Vector3.new(pos.X, waterline, pos.Z)
+				local facing = Vector3.new(dir.X, 0, dir.Z)
+				if facing.Magnitude > 0.01 then
+					-- Voyage distance stays at the trigger while the operator is in this mode.
+					playSeaLifeCapture(info, gui, folder, CFrame.lookAt(start, start + facing), function()
+						return not skipped and gui.Parent ~= nil and folder.Parent ~= nil
+					end)
+				end
+			end
+		end
 		if t > nextGull and k < 0.4 then
 			nextGull = t + rng:NextNumber(6, 12)
 			Sfx.play("sfx_gull", 0.35)
