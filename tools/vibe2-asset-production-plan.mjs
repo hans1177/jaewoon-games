@@ -3362,6 +3362,7 @@ function normalizeNativeDccAuthoringRecipe(recipe={},asset={},target='',required
     id,assetId:clean(asset?.id)||clean(recipe?.assetId)||null,family:family||null,role,license,executor,script,
     types:freezeList(types),targetPlatforms:freezeList(targets),args,outputs,evidenceJson,preview,editableSource,
     module,sourceModel,meshModel,
+    ...(recipe.hairLearning?{hairLearning:freeze({...recipe.hairLearning})}:{}),
     exportedMotionProvider:clean(recipe?.exportedMotionProvider)||null,externalServiceExecuted:false,
     librarySourceAssetId:clean(recipe?.librarySourceAssetId)||null,
     librarySourceSha256:clean(recipe?.librarySourceSha256)||null,
@@ -3415,7 +3416,7 @@ function inferOfflineMeshReconstruction(task={}){
   return {bodyPlan:'CREATURE',morph,add,remove,detail};
 }
 
-function genericNativeDccRecipeForType({target='',task={},type='',librarySource=null,verifiedPartById=new Map()}={}){
+function genericNativeDccRecipeForType({target='',task={},type='',librarySource=null,verifiedPartById=new Map(),verifiedLearning=null,repoRoot=process.cwd()}={}){
   const targetName=clean(target).toLowerCase();
   const typeName=clean(type).toLowerCase();
   if(!['web','roblox','unity'].includes(targetName))return null;
@@ -3471,8 +3472,50 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
   const gameSlug=(clean(task?.gameId)||'game').toLowerCase().replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'')||'game';
   const typeBaseSlug=typeName.replace(/[^a-z0-9._-]+/g,'-')||'asset';
   // Explicit garment pattern inputs belong to the existing Blender recipe, not a second generator.
-  const hairSpec=task.assetAuthoring?.hairSpec;
-  let hairInput=null;
+  let hairSpec=task.assetAuthoring?.hairSpec;
+  let hairInput=null,hairLearning=null;
+  // [성공 수치 재사용] 명시 치수/색/형태는 유지하고 비어 있는 밀도·길이만
+  // 동일 두상·형태의 검증된 실제 제작 원본에서 회수한다. 학습은 승인 권한이 아니다.
+  if(module==='hair'&&gameSlug==='mare-essentia'&&targetName==='roblox'
+    &&hairSpec&&typeof hairSpec==='object'&&!Array.isArray(hairSpec)
+    &&(!Object.hasOwn(hairSpec,'density')||!Object.hasOwn(hairSpec,'length'))
+    &&verifiedLearning?.kind==='vibe2-unified-learning-context'
+    &&verifiedLearning.gameId==='mare-essentia'&&verifiedLearning.target==='roblox'){
+    const root=fs.realpathSync(repoRoot);
+    const sha256=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+    const generatorHash=sha256(fs.readFileSync(path.join(root,'assets/native-authoring/build-game-visual.py')));
+    const ids=new Set(verifiedLearning.exactKnowledgeIds||[]);
+    const candidates=(verifiedLearning.nativeAssetRecipeEvidence||[]).filter(row=>
+      row.gameId==='mare-essentia'&&row.engine==='roblox'&&ids.has('EXPERIENCE:'+row.experienceId)
+      &&/^[0-9a-f]{64}$/.test(row.sourceSha256)&&/^[0-9a-f]{40}$/.test(row.sourceRevision)
+      &&/^assets\/generated\/roblox\/mare-essentia\/(?:item|prop)-hair-[0-9a-f]{16}\/evidence\.json$/.test(row.evidencePath))
+      .sort((a,b)=>(Date.parse(b.verifiedAt)||0)-(Date.parse(a.verifiedAt)||0)||a.experienceId.localeCompare(b.experienceId));
+    for(const row of candidates){
+      try{
+        const receiptPath=path.join(root,row.evidencePath),assetPath=path.join(path.dirname(receiptPath),'asset.glb');
+        if([receiptPath,assetPath].some(p=>fs.realpathSync(p)!==p||fs.lstatSync(p).isSymbolicLink()||!fs.statSync(p).isFile()))continue;
+        if(fs.statSync(receiptPath).size>1024*1024||fs.statSync(assetPath).size>20*1024*1024)continue;
+        const receipt=JSON.parse(fs.readFileSync(receiptPath,'utf8'));
+        const bytes=fs.readFileSync(assetPath);
+        if(bytes.length<20||bytes.toString('ascii',0,4)!=='glTF'||sha256(bytes)!==row.sourceSha256
+          ||receipt.artifactHash!==row.sourceSha256||receipt.sourceHash!==generatorHash
+          ||receipt.openSourceModule?.kind!=='hair'||receipt.pbrMeshQa?.pass!==true
+          ||receipt.license!=='project-original')continue;
+        const previous=receipt.openSourceModule.hairSpec;
+        if(!previous||['headWidth','headDepth','headHeight','style','color'].some(k=>hairSpec[k]!==previous[k])
+          ||typeof previous.density!=='number'||!Number.isFinite(previous.density)||previous.density<.5||previous.density>1.5
+          ||typeof previous.length!=='number'||!Number.isFinite(previous.length)||previous.length<.1||previous.length>2)continue;
+        // Conflicting explicit parameters cannot claim this previous recipe as the verified baseline.
+        if(['density','length'].some(k=>Object.hasOwn(hairSpec,k)&&hairSpec[k]!==previous[k]))continue;
+        const appliedKeys=['density','length'].filter(k=>!Object.hasOwn(hairSpec,k));
+        hairSpec={...hairSpec,...Object.fromEntries(appliedKeys.map(k=>[k,previous[k]]))};
+        hairLearning={experienceId:row.experienceId,sourceSha256:row.sourceSha256,
+          evidencePath:row.evidencePath,sourceRevision:row.sourceRevision,appliedKeys,
+          runtimeVerified:false,automaticPromotionAllowed:false};
+        break;
+      }catch{} // Missing or mismatched bytes do not authorize inferred values.
+    }
+  }
   if(module==='hair'||hairSpec!==undefined){
     const ranges={headWidth:[.05,3],headDepth:[.05,3],headHeight:[.05,3],density:[.5,1.5],length:[.1,2]};
     const keys=[...Object.keys(ranges),'style','color'];
@@ -3636,6 +3679,7 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
     id:`generated-${gameSlug}-${targetName}-${typeSlug}-blender-v1`,
     assetId:`${gameSlug}-${targetName}-${typeSlug}-generated-v1`,
     family,role:librarySource?.automaticGapRole||undefined,license:resolvedLicense,module:modelModule,
+    ...(hairLearning?{hairLearning}:{}),
     imageToMesh:imageRequested,meshModel:imageRequested?meshModel:'auto',spriteAtlas,meshReconstruction,
     internalAssetLibrary:'VIBE_STUDIO_ASSET_UNIVERSE',internalAssetState:'PREPARED_NATIVE_QA_PENDING',
     cinematicStyle:['animation','video'].includes(module)?cinematicStyle:null,
@@ -3685,7 +3729,7 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
   };
 }
 
-export function buildNativeAuthoringExecution({target='',task={},decisions=[],manifest={},registry={},assetSupplySummary=null,repoRoot=process.cwd(),explicitRequestedTypes=[]}={}){
+export function buildNativeAuthoringExecution({target='',task={},decisions=[],manifest={},registry={},assetSupplySummary=null,repoRoot=process.cwd(),explicitRequestedTypes=[],verifiedLearning=null}={}){
   const targetName=clean(target).toLowerCase();
   // [출처 경계] 명시된 미검증 원본을 내부 CC0 라이브러리 원본으로 가장할 수 없다.
   // 게임·자산 종류 추론이 실패하더라도 요청 단계에서 먼저 차단한다.
@@ -3933,7 +3977,7 @@ export function buildNativeAuthoringExecution({target='',task={},decisions=[],ma
       // 별도 건물 역할이 있으면 관계없는 기본 환경 후보를 임의 생성하지 않는다.
       const sources=concreteCovers(type)?buildingSources
         :[...regularSources,...buildingSources];
-      return (sources.length?sources:[null]).map(librarySource=>genericNativeDccRecipeForType({target:targetName,task,type,librarySource,verifiedPartById}));
+      return (sources.length?sources:[null]).map(librarySource=>genericNativeDccRecipeForType({target:targetName,task,type,librarySource,verifiedPartById,verifiedLearning,repoRoot}));
     })
     .filter(Boolean)
     .map(recipe=>normalizeNativeDccAuthoringRecipe(recipe,{},target,uniqueDccTypes))
@@ -6094,7 +6138,8 @@ export function buildVibeAssetProductionPlan({
     registry:selectionRegistry,
     assetSupplySummary,
     repoRoot,
-    explicitRequestedTypes:selector.explicitRequestedTypes||[]
+    explicitRequestedTypes:selector.explicitRequestedTypes||[],
+    verifiedLearning
   });
   const companyLibrary=companyGraphicsLibraryContract(repoRoot);
   const companyLibraryActive=companyLibrary?.status==='ACTIVE_EXECUTABLE_CONTRACT';
