@@ -3467,10 +3467,25 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
   if(imageRequested&&module==='medical')throw new Error('MEDICAL_RAW_IMAGE_PROCESSING_FORBIDDEN');
   const gameSlug=(clean(task?.gameId)||'game').toLowerCase().replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'')||'game';
   const typeBaseSlug=typeName.replace(/[^a-z0-9._-]+/g,'-')||'asset';
+  // Explicit garment pattern inputs belong to the existing Blender recipe, not a second generator.
+  const garmentMeasurements=task.assetAuthoring?.garmentMeasurements;
+  const garmentPattern=task.assetAuthoring?.garmentPattern;
+  const garmentFabric=task.assetAuthoring?.garmentFabric;
+  const garmentRequested=garmentMeasurements!==undefined||garmentPattern!==undefined||garmentFabric!==undefined;
+  if(garmentRequested&&(module!=='clothing'||imageRequested||modelRequested))
+    throw new Error('GARMENT_PATTERN_REQUIRES_NATIVE_CLOTHING_AUTHORING');
+  const garmentKeys=['torsoHeight','chestWidth','waistWidth','hipWidth','chestDepth','waistDepth','hipDepth','neckWidth','neckDepth','sleeveLength','upperArmDiameter','cuffDiameter','ease','fabricThickness'];
+  if(garmentMeasurements!==undefined&&(!garmentMeasurements||typeof garmentMeasurements!=='object'||Array.isArray(garmentMeasurements)
+    ||Object.keys(garmentMeasurements).length!==garmentKeys.length||garmentKeys.some(k=>!Object.hasOwn(garmentMeasurements,k)||typeof garmentMeasurements[k]!=='number'||!Number.isFinite(garmentMeasurements[k])||garmentMeasurements[k]<=0)))
+    throw new Error('GARMENT_MEASUREMENTS_INVALID');
+  if(garmentPattern!==undefined&&!['SHIRT','TUNIC','FLARED_TUNIC'].includes(garmentPattern))throw new Error('GARMENT_PATTERN_INVALID');
+  if(garmentFabric!==undefined&&!['DEFAULT','LINEN','WOOL','SILK','LEATHER'].includes(garmentFabric))throw new Error('GARMENT_FABRIC_INVALID');
+  const garmentInput=garmentMeasurements===undefined?null:Object.fromEntries(garmentKeys.map(k=>[k,garmentMeasurements[k]]));
+  const garmentVariant=garmentRequested?'-garment-'+crypto.createHash('sha256').update(JSON.stringify([garmentInput,garmentPattern||'SHIRT',garmentFabric||'DEFAULT'])).digest('hex').slice(0,16):'';
   // 선택한 원본과 역할을 기존 출력 경로의 식별자에 묶어 다른 충원 결과를 덮지 않는다.
   const typeSlug=librarySource?.automaticGapRole
     ?typeBaseSlug+(librarySource.automaticGapFamily==='BUILDING'?'-building':'')+'-'+librarySource.automaticGapRole.replace(/_/g,'-')+'-'+librarySource.sourceSha256.slice(0,16)
-    :typeBaseSlug;
+    :typeBaseSlug+garmentVariant;
   const outputRoot=`assets/generated/${targetName}/${gameSlug}/${typeSlug}`;
   const family=librarySource?.automaticGapFamily==='BUILDING'?'BUILDING':nativeDccFamilyForTypes([typeName]);
   const concept=inferRequestedConcept(task,clean(task.goal||task.request));
@@ -3619,6 +3634,9 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
         ?({ENVIRONMENT:'environment',BUILDING:'building',PROP:'prop',WEAPON:'weapon'}[family])
         :actualProfile,'--target',targetName,'--subject',subject,
       '--style-json',JSON.stringify(expression),'--genre',genre,
+      ...(garmentInput?['--garment-measurements-json',JSON.stringify(garmentInput)]:[]),
+      ...(garmentPattern!==undefined?['--garment-pattern',garmentPattern]:[]),
+      ...(garmentFabric!==undefined?['--garment-fabric',garmentFabric]:[]),
       ...(module!=='auto'?['--module',module]:[]),
       ...(imageRequested?['--source-image',sourceImage,'--mesh-model',meshModel]:[]),
       ...(modelRequested?['--source-model',sourceModel]:[]),

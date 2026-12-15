@@ -25,6 +25,9 @@ PARSER.add_argument('--profile', choices=['background','environment','prop','ite
 PARSER.add_argument('--target', choices=['web','roblox','unity'], required=True)
 PARSER.add_argument('--subject', choices=['generic','rock','crate'], default='generic')
 PARSER.add_argument('--style-json', default='{}')
+PARSER.add_argument('--garment-measurements-json', default='')
+PARSER.add_argument('--garment-pattern', choices=['SHIRT','TUNIC','FLARED_TUNIC'], default='SHIRT')
+PARSER.add_argument('--garment-fabric', choices=['DEFAULT','LINEN','WOOL','SILK','LEATHER'], default='DEFAULT')
 PARSER.add_argument('--genre', default='')
 PARSER.add_argument('--source-image', default='')
 PARSER.add_argument('--source-license', default='')
@@ -544,7 +547,10 @@ def clothing_asset():
         'hipWidth':1.12,'chestDepth':.72,'waistDepth':.64,'hipDepth':.74,
         'neckWidth':.55,'neckDepth':.39,'sleeveLength':.55,
         'upperArmDiameter':.37,'cuffDiameter':.27,'ease':.045,'fabricThickness':.012}
-    supplied=STYLE.get('garmentMeasurements')
+    if ARGS.garment_measurements_json and 'garmentMeasurements' in STYLE:
+        raise RuntimeError('GARMENT_MEASUREMENTS_AMBIGUOUS')
+    supplied=json.loads(ARGS.garment_measurements_json) if ARGS.garment_measurements_json else STYLE.get('garmentMeasurements')
+    pattern=ARGS.garment_pattern; fabric=ARGS.garment_fabric
     if supplied is not None and (not isinstance(supplied,dict) or set(supplied)!=set(reference)):
         raise RuntimeError('GARMENT_MEASUREMENTS_COMPLETE_REQUIRED')
     dims=reference if supplied is None else dict(supplied)
@@ -571,14 +577,20 @@ def clothing_asset():
     neck=(dims['neckWidth']/2+ease*.4,dims['neckDepth']/2+ease*.4)
     sections=[(0.,hip),(.045,hip),(.20,hip),(.39,waist),(.55,waist),
         (.69,chest),(.80,chest),(.91,chest),(1.,neck)]
+    # Keep the shoulder openings and rig frame identical; extend and flare only the hem.
+    extension,flare={'SHIRT':(0.,0.),'TUNIC':(.18,.08),'FLARED_TUNIC':(.30,.28)}[pattern]
+    fold_strength={'DEFAULT':.025,'LINEN':.018,'WOOL':.032,'SILK':.014,'LEATHER':.009}[fabric]
     for z,(rx,ry) in sections:
+        drape=1-ease_weight(z/.39)
         for i in range(segments):
             angle=i*math.tau/segments
             # Hem and neckline keep clean seams; restrained folds follow the vertical cloth.
-            fold=1+.025*math.sin(math.pi*z)**2*math.cos(angle*7)
+            # A woven/stitched garment uses bounded relief rather than intersecting seam objects.
+            seam_relief=0. if fabric=='DEFAULT' else .004*math.sin(math.pi*z)**2*math.cos(angle*2)**12
+            fold=1+fold_strength*math.sin(math.pi*z)**2*math.cos(angle*7)+seam_relief
             upper=ease_weight((z-.30)/.40)
             weights[len(verts)]={'LowerTorso':1-upper,'UpperTorso':upper}
-            verts.append((rx*fold*math.cos(angle),ry*fold*math.sin(angle),z*h))
+            verts.append((rx*(1+flare*drape)*fold*math.cos(angle),ry*(1+flare*drape)*fold*math.sin(angle),h*(z-extension*drape)))
     # Shoulder openings remove exact torso quads. Their oriented boundaries become
     # sleeve seam vertices; no overlapping cylinders, disconnected cuff or collar.
     holes={1:[], -1:[]}
@@ -624,7 +636,7 @@ def clothing_asset():
             radius=((1-t)*dims['upperArmDiameter']+t*dims['cuffDiameter'])/2+ease*.65
             ring=[]
             for angle in angles:
-                fold=1+.025*math.sin(math.pi*t)*math.cos(angle*5)
+                fold=1+fold_strength*math.sin(math.pi*t)*math.cos(angle*5)
                 ring.append(len(verts))
                 torso=.45*(1-ease_weight(t/.28))
                 lower=ease_weight((t-.36)/.32)
@@ -644,7 +656,14 @@ def clothing_asset():
     mesh.update()
     obj=bpy.data.objects.new('TailoredGarment',mesh)
     SCENE.collection.objects.link(obj)
-    finish(obj,MID,0)
+    # Dedicated fabric material preserves the existing palette without altering shared materials.
+    cloth=MID
+    if fabric!='DEFAULT':
+        cloth=MID.copy();cloth.name='GarmentFabric_'+fabric
+        roughness={'LINEN':.82,'WOOL':.90,'SILK':.36,'LEATHER':.57}[fabric]
+        cloth.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value=roughness
+        cloth.node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value=0.
+    finish(obj,cloth,0)
     mesh.materials.append(ACCENT)
     for i in trim:mesh.polygons[i].material_index=1
     for poly in mesh.polygons:poly.use_smooth=not LOW_POLY
@@ -686,6 +705,8 @@ def clothing_asset():
         'method':'BLENDER_MEASUREMENT_PATTERN_CONNECTED_SEAMS_SOLIDIFY',
         'generatedGeometry':True,'measurementOrigin':'REFERENCE_DIMENSIONS' if supplied is None else 'CALLER_DIMENSIONS_UNVERIFIED',
         'garmentMeasurements':dims,'connectedSleeves':True,'hasRig':True,
+        'garmentPattern':pattern,'garmentFabric':fabric,'hemExtensionRatio':extension,
+        'hemFlareRatio':flare,'fabricTreatment':'GEOMETRIC_FOLD_AND_ROUGHNESS_ONLY',
         'rigKind':'GENERATED_GARMENT_REST_RIG_NOT_OFFICIAL_BODY','boneCount':6,
         'weightMethod':'CONNECTED_SEAM_AND_ELBOW_SMOOTHSTEP','officialBodyBindingVerified':False,
         'nativeWearVerified':False,'runtimeVerified':False}
