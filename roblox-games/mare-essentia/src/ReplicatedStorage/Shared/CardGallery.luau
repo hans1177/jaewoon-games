@@ -6,7 +6,10 @@ local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local CardTheme = require(script.Parent:WaitForChild("CardTheme"))
 local CardBattleInspect = require(script.Parent:WaitForChild("CardBattleInspect"))
 local CardSymbols = require(script.Parent:WaitForChild("CardSymbols"))
-local ArtworkDisplay = require(script.Parent:WaitForChild("CardArtworkDisplay"))
+local ArtworkDisplay = require(script.Parent:WaitForChild("CardArtworkDisplay"))({
+	Instance = Instance, Vector2 = Vector2, UDim2 = UDim2, Color3 = Color3,
+	Enum = Enum, UDim = UDim, task = task,
+})
 
 local Gallery = {}
 

@@ -5085,7 +5085,10 @@ do
 			status.TextScaled, status.ZIndex = true, 72
 			if offer then
 				local cardArt = require(Shared:WaitForChild("CardArt"))
-				local artworkDisplay = require(Shared:WaitForChild("CardArtworkDisplay"))
+				local artworkDisplay = require(Shared:WaitForChild("CardArtworkDisplay"))({
+					Instance = Instance, Vector2 = Vector2, UDim2 = UDim2, Color3 = Color3,
+					Enum = Enum, UDim = UDim, task = task,
+				})
 				local function storyChoiceCapped(id)
 					if not storySource then return false end
 					local def=CBk.def(id)

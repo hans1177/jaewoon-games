@@ -7,7 +7,10 @@ local GuiService = game:GetService("GuiService")
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local CardTheme = require(script.Parent:WaitForChild("CardTheme"))
 local Gallery = require(script.Parent:WaitForChild("CardGallery"))
-local ArtworkDisplay = require(script.Parent:WaitForChild("CardArtworkDisplay"))
+local ArtworkDisplay = require(script.Parent:WaitForChild("CardArtworkDisplay"))({
+	Instance = Instance, Vector2 = Vector2, UDim2 = UDim2, Color3 = Color3,
+	Enum = Enum, UDim = UDim, task = task,
+})
 local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
