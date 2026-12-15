@@ -10,7 +10,7 @@ local steps = {
 }
 local function label(data)
 	if data.specialty == "livestock" then return "먹이 주기 (보급품 1개)" end
-	return "작물 돌보기 (보급품 1개)"
+	return if data.orchard then "과수원 돌보기 (보급품 1개)" else "작물 돌보기 (보급품 1개)"
 end
 
 function Panel.guide(data)
@@ -59,7 +59,7 @@ function Panel.render(parent, data, ui)
 	if data.actionReady == true then
 		add(data.canPermit, "FarmPermitStart", "운영권 실습 맡기")
 		add(data.canOpen, "FarmOpen", "이 농장 열기")
-		add(data.canPlant, "FarmStartBatch", if data.specialty == "livestock" then "돌봄 시작" else "재배 시작")
+		add(data.canPlant, "FarmStartBatch", if data.specialty == "livestock" then "돌봄 시작" elseif data.orchard then "기존 과수원 관리 시작" else "재배 시작")
 		add(data.canTend, "FarmTend", label(data))
 		add(data.canGather, "FarmHarvest", if data.specialty == "livestock" then "생산물 거두기" else "수확")
 		add(data.canReport, "FarmPermitReport", "실습 몫 제출")

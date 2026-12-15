@@ -30,9 +30,12 @@ local function plotById(id, portData, programs)
 	local port = imported and portData and portData.Ports[imported]
 	local good = product and portData and portData.Goods[product]
 	-- Archived potato snapshots remain readable for old non-production callers.
-	if not port or not good or (not rule and product ~= "potato") then return nil end
-	return { id = id, port = imported, name = port.name .. " " .. good.name .. " 농장", specialty = "crops",
-		product = product, anchor = "farmland", count = rule and rule.outputQty or 2, portable = true }
+	if not port or not good or (not rule and product ~= "potato") or (rule and rule.portId and imported ~= rule.portId) then return nil end
+	local orchard = rule and rule.orchard == true
+	return { id = id, port = imported, name = port.name .. " " .. good.name .. (if orchard then " 과수원" else " 농장"),
+		specialty = if orchard then "orchard" else "crops", product = product, anchor = "farmland", count = rule and rule.outputQty or 2,
+		portable = true, orchard = orchard, minCareDays = if orchard then rule.minCareDays else 1,
+		growDays = if orchard then rule.growDays else 2, afterCareDays = if orchard then rule.afterCareDays else 1 }
 end
 F.Specialties = table.freeze({ livestock = "목축", orchard = "과수", crops = "작물" })
 F.Actions = table.freeze({ FarmPermitStart = true, FarmStartBatch = true, FarmTend = true,
@@ -143,8 +146,9 @@ function F.writeDecision(previous, proposed, marker, ports, programs)
 	return "write"
 end
 
-local function readyDay(work)
-	return if work and work.tended then math.max(work.start + 2, work.tended + 1) else nil
+local function readyDay(work, spec)
+	return if work and work.tended then math.max(work.start + (spec and spec.growDays or 2),
+		work.tended + (spec and spec.afterCareDays or 1)) else nil
 end
 
 -- Only canonical site/card/study definitions can be used; an imported commodity,
@@ -203,7 +207,7 @@ end
 
 function F.bind(D, S)
 	local programs = D.FarmCultivationPrograms
-	local fields = { potato = D.PotatoCultivation, maize = D.MaizeCultivation }
+	local fields = { potato = D.PotatoCultivation, maize = D.MaizeCultivation, apple = D.AppleOrchardStudy }
 	local portData = D.Ports
 	local function restore(r) return F.restore(r, portData, programs) end
 	local A = {
@@ -342,13 +346,13 @@ function F.bind(D, S)
 		local work = if supervised then p.batch else row and row.batch
 		local avail = capacity(ledger.xp)
 		local day = state.day
-		local gatherDay = readyDay(work)
+		local gatherDay = readyDay(work, spec)
 		local count = countOf(ledger)
 		local research, researchWhy, route
 		if spec then research, researchWhy, route = researchStatus(state, spec) end
 		local other = spec and occupiedAt(ledger, spec.port)
 		local blockedPort = other and other ~= spec.id
-		local seed = spec and spec.portable and math.max(0, tonumber(state.cargo[spec.product]) or 0) or nil
+		local seed = spec and spec.portable and not spec.orchard and math.max(0, tonumber(state.cargo[spec.product]) or 0) or nil
 		local ready = not blockedPort and state._farmOperatorReady == true and not state.pendingBattle and spec ~= nil and research == "ready"
 		return { revision = ledger.revision, xp = ledger.xp, count = count, unlocked = avail, max = 5,
 			nextXp = thresholds[avail + 1], siteId = spec and spec.id, name = spec and spec.name,
@@ -357,11 +361,11 @@ function F.bind(D, S)
 			phase = if p then p.phase else "available",
 			quest = if p then { id = "q_farm_first_lease", title = "첫 농장의 운영 장부",
 				siteId = p.siteId, portId = plotById(p.siteId, portData, programs).port, siteName = plotById(p.siteId, portData, programs).name, phase = p.phase } else nil,
-			owned = row ~= nil, readyDay = gatherDay, starts = work and work.start,
+			owned = row ~= nil, readyDay = gatherDay, starts = work and work.start, orchard = spec and spec.orchard == true,
 			canPermit = ready and p == nil,
 			canOpen = ready and p ~= nil and p.phase == "licensed" and not row and count < avail,
 			canPlant = ready and (seed == nil or seed >= 1) and ((supervised and p.phase == "assigned") or (row ~= nil and row.batch == nil)),
-			canTend = ready and work ~= nil and work.tended == nil and day > work.start and state.ship.supplies >= 1,
+			canTend = ready and work ~= nil and work.tended == nil and day >= work.start + (spec.minCareDays or 1) and state.ship.supplies >= 1,
 			canGather = ready and gatherDay ~= nil and day >= gatherDay and (supervised or validCargoSpace(state, spec.count)),
 			canReport = ready and supervised and p.phase == "in_escrow", actionReady = ready == true,
 			research = research, observationSite = route and route.siteId, observationCard = route and route.cardId,
@@ -425,7 +429,7 @@ function F.bind(D, S)
 			if spec.portable then
 				local block = fields[spec.product].plantBlock(D, S, state)
 				if block then return nil, block end
-				seed = math.clamp(tonumber(draft.basis[spec.product]) or 0, 0, 100000000)
+				if not spec.orchard then seed = math.clamp(tonumber(draft.basis[spec.product]) or 0, 0, 100000000) end
 				draft.stats = table.clone(state.stats)
 				if state.stats.tradeFun then
 					draft.stats.tradeFun = table.clone(state.stats.tradeFun)
@@ -441,12 +445,15 @@ function F.bind(D, S)
 				p.phase, p.batch = "growing", { start = day, seedCost = seed }
 			elseif row and not row.batch then row.batch = { start = day, seedCost = seed }
 			else return nil, "빈 작업이 있는 현재 농장만 시작할 수 있어요." end
-			if spec.portable then S.State.removeCargo(draft, spec.product, 1) end
+			if spec.portable and not spec.orchard then S.State.removeCargo(draft, spec.product, 1) end
 			message = if spec.specialty == "livestock" then "가축 돌봄을 시작했어요. 다음 게임 날에 먹이를 주세요."
+				elseif spec.orchard then "기존 과수원 관리 일지를 열었어요. 이 과수의 돌봄과 열매 숙성을 끝내면 수확할 수 있어요."
 				else "재배를 시작했어요. 다음 게임 날에 밭을 돌보세요."
 		elseif action == "FarmTend" then
 			local work = if supervised then p.batch else row and row.batch
-			if not work or work.tended or day <= work.start then return nil, "다음 게임 날에 한 번 돌볼 수 있어요." end
+			if not work or work.tended or day < work.start + (spec.minCareDays or 1) then
+				return nil, if spec.orchard then "관리 시작 후 게임 날 이틀이 지난 뒤 한 번 돌볼 수 있어요." else "다음 게임 날에 한 번 돌볼 수 있어요."
+			end
 			if draft.ship.supplies < 1 then return nil, "농사 작업에 쓸 보급품 1개가 필요해요." end
 			draft.ship.supplies -= 1
 			work.tended = day
@@ -454,7 +461,7 @@ function F.bind(D, S)
 			message = if spec.specialty == "livestock" then "보급품 1개를 써 먹이를 줬어요." else "보급품 1개를 써 작물을 돌봤어요."
 		elseif action == "FarmHarvest" then
 			local work = if supervised then p.batch else row and row.batch
-			local when = readyDay(work)
+			local when = readyDay(work, spec)
 			if not when or day < when then return nil, "돌봄을 마치고 수확 가능한 게임 날에 다시 오세요." end
 			if supervised then
 				p.batch, p.phase, p.harvest = nil, "in_escrow", { product = spec.product, quantity = 1, day = day }

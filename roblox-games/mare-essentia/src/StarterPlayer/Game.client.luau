@@ -3762,23 +3762,29 @@ do
 		for _, active in ipairs({
 			{ study = view.potatoStudy, farm = view.farmPotatoOperator },
 			{ study = view.maizeStudy, farm = view.farmMaizeOperator },
+			{ study = view.appleOrchardStudy, farm = view.farmAppleOrchard },
 		}) do
 			local study, farm = active.study, active.farm
 			if study and study.portId == view.player.portId and (study.phase ~= "card" or study.seed > 0) then
 				local ready = study.phase == "ready"
-				local body = if study.phase == "card" then "가져온 " .. study.title .. " 견본을 살펴 카드를 얻고 현지 학자에게 보고하세요."
+				local body = if study.phase == "site" and study.orchard then "실제 노르망디 과수원에서 사과나무를 관찰해 도감에 남기세요. 사과 화물은 파종 재료가 아니에요."
+					elseif study.phase == "card" then "가져온 " .. study.title .. " 견본을 살펴 카드를 얻고 현지 학자에게 보고하세요."
 					elseif study.phase == "report" then study.title .. " 지식카드를 현지 학자에게 보고해 재배 연구를 시작하세요."
 					elseif study.phase == "studying" then string.format("현지 재배 연구 진행 중 · 남은 게임 날 %d", study.daysLeft)
-					elseif farm and farm.actionReady then "연구가 끝났어요. 농장에서 재배하거나 운영권 실습을 진행하세요."
+					elseif farm and farm.actionReady then (if study.orchard then "연구가 끝났어요. 기존 과수원 관리와 실습을 진행하세요." else "연구가 끝났어요. 농장에서 재배하거나 운영권 실습을 진행하세요.")
 					else "연구 완료 · 실제 운영할 농장과 항구 상태를 확인하세요."
 				local card = goal(study.title .. " 재배 연구", body, nil, COLORS.gold)
 				if not ready or (farm and farm.actionReady) then
-					mkButton(card, if ready then "농장 운영 열기" else "현재 항구 서재", COLORS.paper, UDim2.new(1, 0, 0, 46), function()
-						local now = view and (if study.goodId == "maize" then view.maizeStudy else view.potatoStudy)
+					mkButton(card, if ready then (if study.orchard then "과수원 운영 열기" else "농장 운영 열기") elseif study.phase == "site" then "과수원 관찰 위치" else "현재 항구 서재", COLORS.paper, UDim2.new(1, 0, 0, 46), function()
+						local now = view and (if study.goodId == "apple" then view.appleOrchardStudy elseif study.goodId == "maize" then view.maizeStudy else view.potatoStudy)
 						if not now or now.portId ~= study.portId or ready ~= (now.phase == "ready") then return end
 						close()
-						H.goAdvice(if ready then "harbor" else "scholar",
-							{ page = if ready then "build" else "report", portId = now.portId, potatoStudy = true })
+						if now.phase == "site" and now.originSite then
+							H.goAdvice("explore", { siteId = now.originSite, portId = now.portId })
+						else
+							H.goAdvice(if ready then "harbor" else "scholar",
+								{ page = if ready then "build" else "report", portId = now.portId, potatoStudy = true })
+						end
 					end, true).LayoutOrder = 4
 				end
 				todo += 1
@@ -9217,14 +9223,23 @@ end
 function H.renderCropStudy(study)
 	if not study or study.portId ~= view.player.portId or (study.phase == "card" and study.seed < 1) then return end
 	local actions = {}
-	local text = if study.phase == "card" then "실제 " .. study.title .. " 화물을 표본으로 관찰하세요. 상품은 소비하지 않아요."
+	local text = if study.phase == "site" and study.orchard then "실제 노르망디 과수원에서 이미 자란 사과나무를 관찰해야 해요."
+		elseif study.phase == "card" then "실제 " .. study.title .. " 화물을 표본으로 관찰하세요. 상품은 소비하지 않아요."
 		elseif study.phase == "report" then study.title .. " 카드를 현지 학자에게 보고하면 재배 연구가 시작돼요. 카드는 도감에 남아요."
 		elseif study.phase == "studying" then string.format("이 항구 재배 연구 · 남은 게임 날 %d", study.daysLeft)
+		elseif study.orchard then "현지 과수원 연구 완료 · 기존 나무만 관리해요. 식용 사과 화물은 사용하지 않아요."
 		else "현지 재배 연구 완료 · 실제 농장 파종에 " .. study.title .. " 화물 1개를 써요."
 	if study.investmentDaysSaved > 0 then text ..= string.format("\n이 항구의 서재 투자 완공으로 %d일 단축", study.investmentDaysSaved) end
-	if study.phase == "card" or study.canReport then
+	if study.phase == "site" and study.originSite then
+		table.insert(actions, { text = "과수원 관찰 위치", color = COLORS.gold, onClick = function()
+			local now = view and view.appleOrchardStudy
+			if now and now.portId == study.portId and now.phase == "site" and now.originSite == study.originSite then
+				H.goAdvice("explore", { siteId = now.originSite, portId = now.portId })
+			end
+		end })
+	elseif study.phase == "card" or study.canReport then
 		table.insert(actions, { text = if study.phase == "card" then study.title .. " 표본 관찰" else study.title .. " 카드 보고", color = COLORS.gold, onClick = function()
-			local now = view and (if study.goodId == "maize" then view.maizeStudy else view.potatoStudy)
+			local now = view and (if study.goodId == "apple" then view.appleOrchardStudy elseif study.goodId == "maize" then view.maizeStudy else view.potatoStudy)
 			if not now or now.portId ~= study.portId or now.phase ~= study.phase then return end
 			if now.phase == "card" and now.seed >= 1 then
 				call("FarmInspectCrop", { goodId = now.goodId })
@@ -9238,7 +9253,7 @@ end
 
 function H.submitFarmTask(action, revision, siteId)
 	local current = view and (if siteId:match("^potato:") then view.farmPotatoOperator
-		elseif siteId:match("^maize:") then view.farmMaizeOperator else view.farmOperator)
+		elseif siteId:match("^maize:") then view.farmMaizeOperator elseif siteId:match("^apple:") then view.farmAppleOrchard else view.farmOperator)
 	if not current or current.actionReady ~= true or current.siteId ~= siteId or current.revision ~= revision then return end
 	local key = action .. ":" .. siteId .. ":" .. tostring(revision)
 	local request = H.farmRequest
@@ -9840,6 +9855,11 @@ function RENDERERS.harbor()
 	end
 	if view.farmMaizeOperator and view.farmMaizeOperator.research == "ready" then
 		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmMaizeOperator, {
+			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
+		})
+	end
+	if view.farmAppleOrchard and view.farmAppleOrchard.research == "ready" then
+		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmAppleOrchard, {
 			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
 		})
 	end
@@ -24626,6 +24646,7 @@ function RENDERERS.scholar()
 		H.renderBusanFarmCourse("scholar")
 		H.renderCropStudy(view.potatoStudy)
 		H.renderCropStudy(view.maizeStudy)
+		H.renderCropStudy(view.appleOrchardStudy)
 		H.renderHarborOpeningLeads("scholar")
 	end
 	H.exploreScholarView = true

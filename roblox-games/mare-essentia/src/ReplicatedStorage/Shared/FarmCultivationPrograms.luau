@@ -16,12 +16,27 @@ C.portable = table.freeze({
 		plantAsset = "Terrain/crops-cornstagec",
 	}),
 })
+C.orchards = table.freeze({
+	apple = table.freeze({
+		goodId = "apple", title = "사과", genre = "orchard", baseCardId = "bot_apple",
+		cards = table.freeze({ "bot_apple" }), studyKey = "appleOrchardStudies", invalidKey = "_appleOrchardStudyInvalid",
+		questId = "q_farm_rouen_apple_orchard", requiredDays = 5, outputQty = 2,
+		portId = "rouen", originSite = "norman_orchards", orchard = true,
+		minCareDays = 2, growDays = 8, afterCareDays = 3,
+		siteAsset = "Terrain/field_norman_orchards", siteAssetId = 100466805056579,
+		plantAsset = "Terrain/veg_orchard_apple", plantAssetId = 113802299150167,
+		cargoAsset = "Cargo/apple", cargoAssetId = 87948687343452,
+	}),
+})
+local combined = table.clone(C.portable)
+for id, model in C.orchards do combined[id] = model end
+C.operations = table.freeze(combined)
 -- Documentation states only: none of these can be used as a recipe, a new
 -- commodity, or permission. Keep the cultivar/propagule separate from harvest.
 C.heldEvidence = table.freeze({
 	wool = "양 방목 모델 및 현지 양모 생산은 확인 · 종별 양 기록과 농장지기 연구·운영 증빙 없음. 양모는 양이 아니에요.",
 	milk = "소 모델 및 현지 우유 생산은 확인 · 젖소 관찰 카드와 현지 우군 증빙 없음. 우유나 치즈가 가축을 만들지 않아요.",
-	apple = "노르망디 사과 과수원 모델 확인 · 사과 정상 교역품 및 묘목/삽수의 출처 등록 없음.",
+	apple = "루앙 기존 과수원 관리/수확만 확인. 생과를 심거나 다른 항구에 묘목을 새로 만드는 건 별도 근거 필요.",
 	cocoa = "카카오 꼬투리 백과와 시장 카카오는 별개 · 산 종자나 운영 과수원 확인 전 잠김.",
 	dates = "대추야자 현지 생산과 지식 기록 있음 · 실제 과수원 모델 및 번식 가능한 원물 증빙 없음.",
 	ginseng = "인삼 지식과 약재가 있음 · 거래하는 약재가 묘삼이라는 증빙 없음.",
