@@ -1066,35 +1066,5 @@
       "ui_icon_reward_items_2.png"
     ],
     "noNewPipeline": true
-  },
-  {
-    "id": "mare-farm-animal-audio",
-    "kind": "Audio",
-    "purpose": "가축 11종 실제 종별 울음과 기본 착지음 4종. 실제 승인 음원만 기존 Sfx로 재생. 바닥 재질별 추가 음원은 선택.",
-    "requiredAudio": [
-      "sfx_animal_dog",
-      "sfx_animal_cat",
-      "sfx_animal_duck",
-      "sfx_animal_chicken",
-      "sfx_animal_pig",
-      "sfx_animal_sheep",
-      "sfx_animal_cow",
-      "sfx_animal_horse",
-      "sfx_animal_donkey",
-      "sfx_animal_llama",
-      "sfx_animal_elephant",
-      "sfx_animal_bird_step",
-      "sfx_animal_paw_step",
-      "sfx_animal_heavy_step",
-      "sfx_animal_hoof_step"
-    ],
-    "status": "missing",
-    "candidates": [
-      "개: Brandon Morris / Dog barking mono (CC0) https://opengameart.org/content/dog-barking-mono",
-      "양: Eviatar Bach / Sheep bleat.ogg (CC0) https://commons.wikimedia.org/wiki/File:Sheep_bleat.ogg",
-      "고양이: AntumDeluge / Kitten Mew (CC0, 새끼 고양이 소리이므로 성체 적합성 확인 필요) https://opengameart.org/content/kitten-mew",
-      "발굽: EZduzziteh / Horse Trotting (CC0, 모사 연속음이므로 단일 착지 샘플 추출 및 청취 확인 필요) https://opengameart.org/content/horse-trotting"
-    ],
-    "inboxPath": "assets/inbox/Audio/"
   }
 ]
