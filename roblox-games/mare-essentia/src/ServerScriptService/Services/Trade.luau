@@ -86,6 +86,8 @@ return function(D: any, S: any)
 	local function lockOf(state, portId, goodId)
 		local port = D.Ports.Ports[portId]
 		if not port or type(port.produces) ~= "table" or not table.find(port.produces, goodId) then return nil end
+		local sourceLock = S.Discovery and S.Discovery.marketSourceLock and S.Discovery.marketSourceLock(state, portId, goodId)
+		if sourceLock then return sourceLock end
 		local rep = state.rep[port.country] or 0
 		local level = S.Harbor.level(state, portId)
 		local permit = state.stats and state.stats.permits and state.stats.permits[portId] == true

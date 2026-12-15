@@ -504,6 +504,33 @@ return function(D, S)
 		end
 		return { supply = E.tradeSupply(t, goodId), absorb = E.tradeAbsorb(t, goodId) }
 	end
+	-- Local resident demand for the private retail stall. This does not add
+	-- retail purchases to the town warehouse or debit the city treasury.
+	function X.marketOperatorDemand(state)
+		local w = ensure(state)
+		local t = w and w.towns[state.portId]
+		if not t or not worldStore then return nil end
+		local goods = {}
+		for id, demand in pairs(t.dem) do
+			local stock = t.stock[id]
+			if D.Ports.Goods[id] and type(demand) == "number" and demand > 0 and demand < math.huge
+				and type(stock) == "number" and stock >= 0 and stock < math.huge then
+				local deficit = math.max(0, E.TARGET_DAYS * demand - stock)
+				local units = math.floor(math.min(6, math.min(demand, deficit) * E.TRADE_SCALE))
+				goods[id] = { units = units, producing = (t.out[id] or 0) > 0 }
+			end
+		end
+		-- Compare the chosen country, not its general diplomatic power alias. A
+		-- native subject port may have an authoritative overlord without letting
+		-- another country's starting-port fallback qualify as its own country.
+		local homeNation = nil
+		if w.nations and E.Nations and E.Nations.portOwner then
+			local native = w.nations.liege[state.nationId] or state.nationId
+			homeNation = t.country == state.nationId and E.Nations.portOwner(w.nations, w, t.id) == native
+		end
+		return { day = w.day, goods = goods, homeNation = homeNation }
+	end
+
 	-- [국제 브랜드 시세] 기존 상품 가격은 그대로 둔다. 브랜드만 실물 재고로 움직이는 시세를 최대 10% 반영한다.
 	function X.marketFactor(state, portId, goodId)
 		if not (D.ProductionChains and D.ProductionChains.BrandById[goodId] and D.Ports) then return 1 end
