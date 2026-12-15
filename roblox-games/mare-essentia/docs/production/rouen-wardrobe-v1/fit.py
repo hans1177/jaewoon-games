@@ -149,7 +149,11 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
  if rework is not None:
   if rework.get('sourceSha256')!=file_hash(src) or rework.get('strategy')!='BOUNDED_OUTER_CLEARANCE' or rework.get('fitRevision')!=file_hash(Path(__file__)) or rework.get('templateSha256')!=template_sha:
    raise ValueError('Learning rework identity mismatch')
-  clearance=max_offset*.02
+  # 재실패 학습은 기존 최대 가공 범위를 넓히지 않는다.
+  steps=rework.get('clearanceSteps',1)
+  if type(steps) is not int or not 1<=steps<=3:
+   raise ValueError('Learning clearance steps invalid')
+  clearance=max_offset*.02*steps
  # Cast outward from each reference vertex; use the farthest cloth surface
  # along that ray, leaving unrelated body areas unchanged. This is a
  # first-pass sculpt candidate, not proof of full enclosure or native fit.
@@ -388,13 +392,24 @@ def read_verified_fit_experience(learning_root):
    if str(record.get('outcome','')).upper() not in ('PASS','FAIL'):continue
    identity=record.get('id')
    if not isinstance(identity,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',identity):continue
-   for evidence in record.get('evidence',[]):
-    if not isinstance(evidence,str):continue
-    match=re.fullmatch(r'(?:asset-source-sha256|asset-sha256):([0-9a-f]{64})',evidence)
-    if match:
-     entry=learning_by_sha.setdefault(match.group(1),[])
-     if not any(x['id']==identity for x in entry):
-      entry.append({'id':identity,'outcome':str(record.get('outcome','')).upper(),'cause':str(record.get('failureCause') or '')[:160],'verifiedAt':record.get('lastVerifiedAt') or record.get('createdAt')})
+   evidence=[x for x in record.get('evidence',[]) if isinstance(x,str)]
+   if any(re.fullmatch(r'(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)',x,re.I) for x in evidence):continue
+   hashes={m.group(1) for x in evidence if (m:=re.fullmatch(r'(?:asset-source-sha256|asset-sha256):([0-9a-f]{64})',x))}
+   if len(hashes)!=1:continue
+   revisions={x for x in evidence if re.fullmatch(r'source-revision:[0-9a-f]{40}',x)}
+   artifacts={x for x in evidence if re.fullmatch(r'artifact-id:\S+',x)}
+   runs={x for x in evidence if re.fullmatch(r'(?:actions-run|qa-run):[1-9][0-9]*',x)}
+   refs={x for x in evidence if re.fullmatch(r'(?:runtime-evidence-ref|qa-evidence-ref):\S+',x)}
+   outcome=str(record.get('outcome','')).upper()
+   exact_proof=len(revisions)==1 and len(artifacts)==1 and bool(runs) and bool(refs)
+   clipping=outcome=='FAIL' and exact_proof and any(re.fullmatch(r'(?:verified-marker:)?VERIFIED_CLOTHING_CLIPPING_FAILURE',x,re.I) for x in evidence)
+   runtime_pass=outcome=='PASS' and exact_proof and any(x=='ROBLOX_OPEN_CLOUD_ASSET_RUNTIME_BINDING_PASS' for x in evidence) and 'roblox-open-cloud-runtime:PASS' in evidence
+   entry=learning_by_sha.setdefault(next(iter(hashes)),[])
+   if not any(x['id']==identity for x in entry):
+    entry.append({'id':identity,'outcome':outcome,'cause':str(record.get('failureCause') or '')[:160],
+      'verifiedAt':record.get('lastVerifiedAt') or record.get('createdAt'),
+      'clippingVerified':clipping,'runtimePassVerified':runtime_pass,
+      'artifactIdentity':next(iter(artifacts)) if exact_proof else None})
  return learning_revision,learning_by_sha
 
 
@@ -534,14 +549,23 @@ def measure_reference(argv):
    except (ValueError,TypeError):continue
    dated.append((when,lesson))
   if not dated:continue
-  newest=max(t for t,_ in dated)
-  current=[v for t,v in dated if t==newest]
-  if any(v['outcome']=='PASS' for v in current):continue
-  clipping=[v for v in current if re.search(r'clothing[ _-]*clipping|garment[ _-]*clipping|wardrobe[ _-]*clipping|복장[ \t]*관통|의상[ \t]*관통',v['cause'],re.I)]
+  # 같은 후보의 반복 보고는 한 건으로 계산한다. 관련 없는 성공/실패는
+  # 관통을 수정할 근거도, 이전 관통 실패를 해결했다는 근거도 아니다.
+  clipping=[(t,v) for t,v in dated if v.get('clippingVerified') and re.search(r'clothing[ _-]*clipping|garment[ _-]*clipping|wardrobe[ _-]*clipping|복장[ \t]*관통|의상[ \t]*관통',v['cause'],re.I)]
   if not clipping:continue
-  ids=sorted({v['id'] for v in clipping})
+  newest=max(t for t,_ in clipping)
+  # 일반 로드 성공은 착용 관통 해결을 증명하지 않는다. 같은 아티팩트의
+  # 검증된 성공과 실패가 함께 존재할 때는 모순된 증거로 보고 재가공 보류.
+  latest_artifacts={v['artifactIdentity'] for t,v in clipping if t==newest}
+  if any(t>=newest and v.get('runtimePassVerified') and v['artifactIdentity'] in latest_artifacts for t,v in dated):continue
+  distinct={}
+  for t,v in sorted(clipping,key=lambda x:(x[0],x[1]['id'])):
+   distinct[v['artifactIdentity']]=(t,v)
+  # 재실패는 후보 비교 실험에만 사용한다. 성공 승격/등록 여부는 기존 실제 착용 검증에서 결정.
+  recent=sorted(distinct.values(),key=lambda x:(x[0],x[1]['id']),reverse=True)[:3]
+  ids=sorted(v['id'] for _,v in recent)
   args.learning_rework[sha]={'sourceSha256':sha,'experienceIds':ids,'verifiedAt':newest.isoformat(),
-    'strategy':'BOUNDED_OUTER_CLEARANCE','fitRevision':revision,'templateSha256':args.template_sha256}
+    'strategy':'BOUNDED_OUTER_CLEARANCE','clearanceSteps':len(recent),'fitRevision':revision,'templateSha256':args.template_sha256}
  if args.learned_only:
   # 기존 비공개 후보 영수증에서 이미 전송된 같은 전략만 중복 제외한다.
   out.mkdir(parents=True,exist_ok=True)
