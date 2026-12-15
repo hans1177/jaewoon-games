@@ -58,6 +58,33 @@
       "path": "runs/49537880579"
     },
     {
+      "runId": "49567725483",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-official-fit-review.json",
+      "portBatch": null,
+      "at": "2026-12-15T15:02:00.173Z",
+      "sourceRevision": "4428f52086726a34327b1dd1e154027411571e4f",
+      "captureArtifact": {
+        "name": "studio-frames-49567725483",
+        "retentionDays": 1,
+        "runId": "49567725483"
+      },
+      "result": "FAIL",
+      "frames": 6,
+      "changedFrames": 6,
+      "summary": {
+        "plannedSteps": 21,
+        "completedSteps": 21,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 6,
+        "capturedFrames": 6,
+        "abortedEarly": true
+      },
+      "path": "runs/49567725483"
+    },
+    {
       "runId": "49564784077",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -272,33 +299,6 @@
         "abortedEarly": false
       },
       "path": "runs/49316978996"
-    },
-    {
-      "runId": "49269070808",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cards.json",
-      "portBatch": null,
-      "at": "2026-12-14T10:53:20.480Z",
-      "sourceRevision": "d78eceb1706f249f5eeeb217edd771a8879fb688",
-      "captureArtifact": {
-        "name": "studio-frames-49269070808",
-        "retentionDays": 1,
-        "runId": "49269070808"
-      },
-      "result": "FAIL",
-      "frames": 3,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 24,
-        "completedSteps": 24,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 3,
-        "capturedFrames": 3,
-        "abortedEarly": false
-      },
-      "path": "runs/49269070808"
     },
     {
       "runId": "49121819003",
