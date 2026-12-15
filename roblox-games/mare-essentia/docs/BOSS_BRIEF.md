@@ -1,5 +1,7 @@
 # 보스(두목·신화 괴물) 지시서 — 단계·스킬·모션·체력·액션
 
+3D 해전에서 약화된 전설 해수의 선택 생포 및 기존 모델 재사용은 [해양동물·전설 해수 보강 지시서](MARINE_ANIMAL_AND_LEGENDARY_CAPTURE_BRIEF.md)를 참조한다.
+
 > 2026-11-28 오너: "모든 지상·해상 퀘스트 보스몹 보스답게 페이즈·스킬·모션·피통·액션 다양하게 구성. 쉽게 안 죽게."
 > 코드: 지상 `FieldScene.luau`(`bossSkillTick`·두목 단계), 수치 `ActionCombat.luau`(`DEFS.boss`) / 해상 `Bosses.luau`(신화 괴물 수치·스킬) + `Skills.luau` + 실시간 해전 `NavalBattle.luau`.
 > 몬스터 3D 모델·뼈대·움직임은 `discoveries/ANIMAL_RIG_MOTION.md`, 드롭박스 `Monsters/<이름>.glb`.

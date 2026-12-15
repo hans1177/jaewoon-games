@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-15 02:52 UTC
+갱신: 2026-12-15 07:58 UTC
 
 ## 전체 대기·재검사
 
@@ -15,7 +15,7 @@
 | Icons | pending_review | 3 |
 | Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 13 |
 | Naval | MODEL_PARENT_RIGHTS | 3 |
-| Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 51 |
+| Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 45 |
 | People | MODEL_RESIDENT_REVIEW_REQUIRED | 8 |
 | Terrain | MODEL_TRUSTED_REVIEW_REQUIRED | 10 |
 | Town | MODEL_PROOF_INVALID | 1 |
@@ -26,6 +26,12 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-15T07:57Z | `/Vibe2Transfer/inbox/Naval/sea_atlantic_islands_far.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 38개; 겹친 점 많음 3012; 텍스처 castle-kit original colormap 색 수 적음(256색 금지 규칙 확인: 256색 팔레트 이미지(mode=P) — 풀컬러(RGB/RGBA 24·32비트)로 다시 저장) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-15T07:57Z | `/Vibe2Transfer/inbox/Naval/sea_baltic_far.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 189개; 겹친 점 많음 16318; 텍스처 colormap 색 수 적음(256색 금지 규칙 확인: 256색 팔레트 이미지(mode=P) — 풀컬러(RGB/RGBA 24·32비트)로 다시 저장) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-15T07:57Z | `/Vibe2Transfer/inbox/Naval/sea_baltic_mid.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 180개; 겹친 점 많음 7535 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-15T07:57Z | `/Vibe2Transfer/inbox/Naval/sea_atlantic_islands_mid.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 떠 있는 작은 조각 29개; 뒤집힌 면 의심 1124변 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-15T07:34Z | `/Vibe2Transfer/inbox/Naval/sea_arabian_far.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 151개; 겹친 점 많음 5062 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-15T07:34Z | `/Vibe2Transfer/inbox/Naval/sea_arabian_mid.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 79개; 겹친 점 많음 10282 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/duck_v2.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/leopard.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/cheetah.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
@@ -100,9 +106,3 @@
 | 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_nagasaki_kuroshio.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_rio_sugarloaf.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_venice_murano.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-14T10:09Z | `/Vibe2Transfer/inbox/Naval/sea_malacca_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-14T10:09Z | `/Vibe2Transfer/inbox/Interior/field_edo_castle_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-13T19:06Z | `/Vibe2Transfer/inbox/CardArt/zoo_skate.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
-| 2026-12-13T19:06Z | `/Vibe2Transfer/inbox/CardArt/zoo_crane.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
-| 2026-12-13T19:06Z | `/Vibe2Transfer/inbox/CardArt/zoo_cuttlefish.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
-| 2026-12-13T19:06Z | `/Vibe2Transfer/inbox/CardArt/zoo_crab_hermit.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |

@@ -3,6 +3,7 @@
 -- 사용: local State = require(State)(D)  (D = 공용 데이터 모듈 묶음)
 
 local InductionWorkshop = require(script.Parent.InductionWorkshop)
+local MarketOperator = require(script.Parent.MarketOperator)
 
 return function(D)
 	local State = {}
@@ -300,6 +301,10 @@ return function(D)
 		if saved.municipalSale ~= nil and D.FirstSupplyTransfer then
 			s.municipalSale = D.FirstSupplyTransfer.restore(saved.municipalSale, D.Ports)
 			s._firstSupplyInvalid = s.municipalSale == nil or nil -- 알 수 없는 예약은 저장하거나 환불하지 않는다.
+		end
+		if saved.marketOperator ~= nil then
+			s.marketOperator = MarketOperator.restore(saved.marketOperator, D.Ports)
+			s._marketOperatorInvalid = s.marketOperator == nil or nil -- Unknown escrow must never be silently dropped.
 		end
 		if type(saved.portId) == "string" and D.Ports.Ports[saved.portId] then
 			s.portId = saved.portId
@@ -672,7 +677,7 @@ return function(D)
 		s.title = math.floor(num(saved.title, 0, 0, #D.Facilities.TITLES))
 		if type(saved.contract) == "table" and D.Ports.Goods[saved.contract.goodId] and D.Ports.Ports[saved.contract.toPortId] then
 			local c = saved.contract
-			s.contract = {
+			local restored = {
 				goodId = c.goodId,
 				amount = math.floor(num(c.amount, 1, 1, 100)),
 				toPortId = c.toPortId,
@@ -680,6 +685,18 @@ return function(D)
 				fame = math.floor(num(c.fame, 0, 0, 1000)),
 				deadline = math.floor(num(c.deadline, 0, 0, 1e9)),
 			}
+			if c.workOrder == nil then
+				s.contract = restored
+			else
+				local orders = D.ProductionChains.FarmOrdersById
+				local order = type(c.workOrder) == "string" and orders and orders[c.workOrder]
+				-- Validate the existing contract's optional provenance; never restore an invalid public order as a guild quest.
+				if order and order.output == c.goodId and order.toPort == c.toPortId
+					and restored.amount == D.ProductionChains.FarmDeliveryAmount then
+					restored.workOrder = order.id
+					s.contract = restored
+				end
+			end
 		end
 		if type(saved.collected) == "table" then
 			for key, v in saved.collected do
@@ -811,6 +828,26 @@ return function(D)
 			D.Quests.Kit.sanitizeStats(saved.stats, s.stats, num)
 			-- 수동 항해의 기존 기록은 자동 항해 점수와 안내 완료 상태에 사용한다.
 			local restored: any = s.stats
+			-- Re-observations are tiny, exact and only from an era when that site was open.
+			local surveys = saved.stats.marketSourceSurveys
+			if type(surveys) == "table" then
+				local valid = {}
+				for siteId, site in D.Sites.MarketSources or {} do
+					local record = surveys[siteId]
+					local card = type(record) == "table" and type(record.cardId) == "string" and D.Cards.ById[record.cardId]
+					local day = card and record.day
+					if card and s.discovered[record.cardId] == true and table.find(site.marketSource.cardIds, record.cardId)
+						and table.find(site.pool, record.cardId) and type(day) == "number" and day == math.floor(day :: number)
+						and day >= 0 and day <= s.day then
+						local year = s.startYear + math.floor(day / 365)
+						if D.PortEras.isOpen(site.portId, year) and (not site.fromYear or year >= site.fromYear)
+							and (not card.fromYear or year >= card.fromYear) then
+							valid[siteId] = { cardId = record.cardId, day = day }
+						end
+					end
+				end
+				if next(valid) then restored.marketSourceSurveys = valid end
+			end
 			if saved.stats.lostChartVersion==2 and s.story.lc_1==1 then restored.lostChartVersion=2 end
 			local oldScores = saved.stats.manualScores
 			if type(oldScores) == "table" then
@@ -1233,11 +1270,23 @@ return function(D)
 		-- The existing DataStore call can yield before writing. Keep the
 		-- captured coin balance, charged receipt, choices, order and ownership together.
 		local stats = table.clone(state.stats)
+		if stats.buildProjects then stats.buildProjects = D.PortBuildings.Projects.sanitize(stats.buildProjects) end
+		local portStages = {}
+		for portId, stages in state.portStages or {} do portStages[portId] = table.clone(stages) end
 		local paid = stats.tavernTierBox
 		if paid then
 			stats.tavernTierBox = table.clone(paid)
 			stats.tavernTierBox.ids = table.clone(paid.ids)
 			if paid.payment then stats.tavernTierBox.payment = table.clone(paid.payment) end
+		end
+		-- A disconnect before opting in settles the normal crew catch in the
+		-- snapshot, not in the running attempt. Active nets are never saved;
+		-- already recalled units are already ordinary ship supplies.
+		local ship = state.ship
+		local school = state._voyageSchool
+		if school and school.stage == "offer" and school.destination == state.portId then
+			ship = table.clone(ship)
+			ship.supplies = math.min(MAX_SUPPLIES, ship.supplies + school.amount)
 		end
 		local cardbook = state.cardbook and table.clone(state.cardbook)
 		if cardbook then
@@ -1250,12 +1299,13 @@ return function(D)
 			campaignId = state.campaignId,
 			royalGrant = state.royalGrant,
 			municipalSale = state.municipalSale,
+			marketOperator = MarketOperator.restore(state.marketOperator, D.Ports),
 			researchFirst = if D.FirstTechnologyResearch then D.FirstTechnologyResearch.read(state) else nil,
 			fame = state.fame,
 			day = state.day,
 			startYear = state.startYear,
 			portId = state.portId,
-			ship = state.ship,
+			ship = ship,
 			cargo = state.cargo,
 			basis = state.basis,
 			discovered = state.discovered,
@@ -1278,7 +1328,7 @@ return function(D)
 			history = state.history,
 			stocks = state.stocks,
 			cardbook = cardbook,
-			portStages = state.portStages,
+			portStages = portStages,
 			pace = state.pace,
 			world = state.world,
 			diplo = state.diplo,

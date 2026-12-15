@@ -6,6 +6,19 @@ local GuiService = game:GetService("GuiService")
 
 local Fx = {}
 
+-- The original skill artwork may have its own edge. This removes only
+-- the separate visual outline on the button, not the art or meters.
+local function disableOuterRings(button)
+	if button:GetAttribute("CombatNoOuterRing") ~= true then return false end
+	for _, child in button:GetChildren() do
+		if child:IsA("UIStroke") then child.Enabled = false end
+	end
+	local bezel = button:FindFirstChild("UltimateForgedBezel")
+	local outerEdge = bezel and bezel:FindFirstChild("OuterBrightEdge")
+	if outerEdge then outerEdge.Enabled = false end
+	return true
+end
+
 -- 대비가 필요한 순간에만 아이콘 내부에서 짧은 반응을 표시한다.
 function Fx.press(button, accent)
 	if not (button and button.Parent) then return end
@@ -53,6 +66,7 @@ end
 -- 버튼에 한 번 붙이면 누를 때마다 효과
 function Fx.attach(button, accent)
 	if not button or button:GetAttribute("BattleFxAttached") then return end
+	disableOuterRings(button)
 	button:SetAttribute("BattleFxAttached", true)
 	button.InputBegan:Connect(function(input)
 		if (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1)
@@ -88,6 +102,7 @@ function Fx.state(button, state, caption, ratio, top)
 		bar.ZIndex = badge.ZIndex + 1
 		bar.Parent = badge
 	end
+	local noOuter = disableOuterRings(button)
 	local iconOnly = button:GetAttribute("CombatIconOnly") == true
 	badge.Visible = not iconOnly
 	local fieldAction = button.Name == "FieldAttack" or button.Name == "FieldDodge" or button.Name == "FieldWeapon"
@@ -136,7 +151,7 @@ function Fx.state(button, state, caption, ratio, top)
 		if pin.BackgroundColor3 ~= tint then pin.BackgroundColor3 = tint end
 		target = inset
 	end
-	if not fieldAction then
+	if not fieldAction and not noOuter then
 		local outline = target:FindFirstChild("CombatStateOutline")
 		if not outline then
 			outline = Instance.new("UIStroke")
@@ -150,7 +165,8 @@ function Fx.state(button, state, caption, ratio, top)
 	end
 	if badge.TextColor3 ~= tint then badge.TextColor3 = tint end
 	if badge.BackgroundColor3 ~= bg then badge.BackgroundColor3 = bg end
-	if badge.Text ~= caption then badge.Text = caption end
+	local visibleCaption = if iconOnly then "" else caption
+	if badge.Text ~= visibleCaption then badge.Text = visibleCaption end
 	local fill = badge:FindFirstChild("Fill")
 	local size = UDim2.new(math.clamp(ratio or 0, 0, 1), 0, 0, 2)
 	if fill.Size ~= size then fill.Size = size end
@@ -305,6 +321,7 @@ function Fx.ultimate(button, dial, imageId)
 	limits.MinTextSize, limits.MaxTextSize, limits.Parent = 7, 12, label
 	crestRim(label, "NameplateEdge", palette.inset, 0.7)
 	label.Parent = button
+	disableOuterRings(button)
 end
 
 function Fx.ultimateState(button, state, ratio)
@@ -333,7 +350,9 @@ function Fx.ultimateState(button, state, ratio)
 				elseif state == "cooldown" then Color3.fromRGB(156, 155, 174) else Color3.fromRGB(120, 112, 117)
 		end
 		local label = button.UltimateStatePlate
-		label.Text, label.TextColor3, label.NameplateEdge.Color = palette.label, palette.ink, palette.inset
+		local iconOnly = button:GetAttribute("CombatIconOnly") == true
+		label.Visible = not iconOnly
+		label.Text, label.TextColor3, label.NameplateEdge.Color = if iconOnly then "" else palette.label, palette.ink, palette.inset
 		if state == "ready" and oldState and not GuiService.ReducedMotionEnabled then
 			Fx.ready(button, palette.ring)
 		end

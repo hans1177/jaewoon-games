@@ -6108,39 +6108,39 @@
     },
     "/Vibe2Transfer/inbox/Naval/sea_arabian_far.glb": {
       "content_hash": "91792de1a6b6612215d15721f8322cb6cf0ab3424043a22e093d37f4d6fc224b",
-      "at": "2026-12-04T07:04Z",
+      "at": "2026-12-15T07:34Z",
       "kind": "Naval",
       "proof_hash": [
         "5e171a3878d56f83a364e5ef6b66adf92820f480778d8dca32a3715d08ba73f3"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "sea_arabian_far.glb",
       "sha256": "6b565771fef1a52e835daf24173097f50325e3f7cf124b9e9de18b89a8dfc0a6",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 2: 떠 있는 작은 조각 151개; 겹친 점 많음 5062 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Naval/sea_atlantic_islands_far.glb": {
       "content_hash": "4e27b15b35d3953b9a645e3344c710fcb71a2687f85ccde3e903aa3caaa7d4f6",
-      "at": "2026-12-04T07:04Z",
+      "at": "2026-12-15T07:57Z",
       "kind": "Naval",
       "proof_hash": [
         "f2ec2b01e664eae07921ae9584533ba2705a2fba46c19903bd414d6dfcc5840f"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "sea_atlantic_islands_far.glb",
       "sha256": "de4c87f3cc7b9b3b3735cb9f4c99eb406b5b02a6c158d372b813adf072495325",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 떠 있는 작은 조각 38개; 겹친 점 많음 3012; 텍스처 castle-kit original colormap 색 수 적음(256색 금지 규칙 확인: 256색 팔레트 이미지(mode=P) — 풀컬러(RGB/RGBA 24·32비트)로 다시 저장) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Naval/sea_baltic_far.glb": {
       "content_hash": "3fb15e11cee34f5314882f24b4bf0b1ef4be8d3ca6e4ec59491ea2132959e34d",
-      "at": "2026-12-04T07:04Z",
+      "at": "2026-12-15T07:57Z",
       "kind": "Naval",
       "proof_hash": [
         "5da10415eab080cf51114df9a040e077a4246319591be8abd41315aca5f74bd4"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "sea_baltic_far.glb",
       "sha256": "b3fa0bb829faae447666c620b568123b4d44ab252256c8c6ae92ab95cce6e682",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 떠 있는 작은 조각 189개; 겹친 점 많음 16318; 텍스처 colormap 색 수 적음(256색 금지 규칙 확인: 256색 팔레트 이미지(mode=P) — 풀컬러(RGB/RGBA 24·32비트)로 다시 저장) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Naval/sea_bengal_far.glb": {
       "content_hash": "cca46a7e4cb4962bf28083d7f137c2fb95f2030fab663e07053c58e2249ec7d2",
@@ -7340,15 +7340,15 @@
     },
     "/Vibe2Transfer/inbox/Naval/sea_baltic_mid.glb": {
       "content_hash": "cf08f1d6d67113459c7893a9f0f4e1b9d9fda375796121398b940108a7d03891",
-      "at": "2026-12-04T15:35Z",
+      "at": "2026-12-15T07:57Z",
       "kind": "Naval",
       "proof_hash": [
         "75d9784849a190c384e87ee927e6a3600facf6a5476ad119f94559f9d47a69d7"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "sea_baltic_mid.glb",
       "sha256": "83dd2ba1dc4f1c664b4196dd1814b815571ca1ccebb8dd70270c7f57d8b3ce1e",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 2: 떠 있는 작은 조각 180개; 겹친 점 많음 7535 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Naval/sea_med_west_mid.glb": {
       "content_hash": "fc6f999ef226d4224491185447167507a0ccfbb3bf6cdfa8a765fbb10d85d319",
@@ -7436,15 +7436,15 @@
     },
     "/Vibe2Transfer/inbox/Naval/sea_atlantic_islands_mid.glb": {
       "content_hash": "4bd0226534979082ff66ebc0c70fa7cea2d870f5b6efa69cb446dd6320e0f2fc",
-      "at": "2026-12-04T15:35Z",
+      "at": "2026-12-15T07:57Z",
       "kind": "Naval",
       "proof_hash": [
         "588b3ab82c77b1b075f19c5bfa20e230b0c595111c29fbf5b719c8c1409f0655"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "sea_atlantic_islands_mid.glb",
       "sha256": "26bec92327679a10d2375f8d86d59a651b045af3cf2e70e648d6ba8e7d3b0bbb",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 떠 있는 작은 조각 29개; 뒤집힌 면 의심 1124변 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Naval/sea_spice_islands_mid.glb": {
       "content_hash": "a27b69be7d65ec6acc3471d869057057336cac5255ffe8ad68604b57c809f1ae",
@@ -7460,15 +7460,15 @@
     },
     "/Vibe2Transfer/inbox/Naval/sea_arabian_mid.glb": {
       "content_hash": "59d89d33fccfcbd78602c957ddfb19c9276f56a392915109b895cecf88a33d2c",
-      "at": "2026-12-04T15:35Z",
+      "at": "2026-12-15T07:34Z",
       "kind": "Naval",
       "proof_hash": [
         "e95426efa10e631f7e60296b499da2a05519f56fd21271c18b1018bd01fe093d"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "sea_arabian_mid.glb",
       "sha256": "cde89c16b1f82a5a5b18412abb35c951b22cdcfca718c145254b1c27522e9fa1",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 2: 떠 있는 작은 조각 79개; 겹친 점 많음 10282 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Naval/sea_pacific_south_america_mid.glb": {
       "content_hash": "7bab1a8b346b1496a668c9760b6b2de865a8f264632849763ae3236f95a0ea67",

@@ -173,6 +173,7 @@ local audioLock = false -- 해전·항해 중에는 장면이 음악을 정한�
 local NavalBattle = nil
 gui:SetAttribute("StartupStage", "require-AssetIds")
 local AssetIds = require(Shared:WaitForChild("AssetIds"))
+H.originEmblems = require(Shared:WaitForChild("OriginEmblems"))
 gui:SetAttribute("StartupStage", "await-GameAction")
 local remote = ReplicatedStorage:WaitForChild("GameAction")
 gui:SetAttribute("StartupStage", "client-ui-build")
@@ -240,6 +241,7 @@ local TABS = {
 	{ id = "route", name = "항해" },
 	{ id = "trade", name = "교역" },
 	{ id = "market", name = "거래소·우편" },
+	{ id = "marketOperator", name = "운영" },
 	{ id = "status", name = "선장실" },
 	{ id = "harbor", name = "항구 정보" },
 	{ id = "crew", name = "동료 관리" },
@@ -3591,6 +3593,8 @@ do
 		-- [메뉴 조언 단일화] 비서의 긴급·진행 권고는 저널에서만 보여 준다.
 		head("추가 안내")
 		local todo = 0
+		local investPanel = require(Shared:WaitForChild("CityInvestmentPresentation"))
+		local cityInvestmentTip = investPanel.guide(view)
 		local nextStep = featured and featured.alternative
 		if featured and not nextStep then todo = 1 end
 		if nextStep then
@@ -3607,6 +3611,43 @@ do
 				local otherGo = mkButton(other, "대체 의뢰로 이동", COLORS.green, UDim2.new(1, 0, 0, 48), function() close(); H.goAdvice(alt.tab, alt) end, true)
 				otherGo.LayoutOrder = 4
 				todo += 1
+			end
+		end
+		-- One optional card at a time. First-harbor help only explains the
+		-- activities; it is not a quest and never displaces early objectives.
+		do
+			local fishery = view.harbor and view.harbor.fishery
+			local captain = view.captain
+			local localFishery = fishery and fishery.portId == view.player.portId
+			if not captain or captain.step ~= "done" or (not localFishery and (view.player.day or 0) == 0) then
+				goal("항구 생활 · 교역·투자·조업", table.concat({
+					"교역: 항구마다 시세가 달라요. 현지 상품을 사고 다른 항구의 판매가를 비교해 보세요.",
+					"투자: 건설·행정에서 교역소에 투자하면 항구가 발전해요.",
+					"조업: 생선을 생산하는 항구가 발전하면 직접 항해 중 수면 흔적을 따라가 조업할 수 있어요.",
+				}, "\n"), nil, COLORS.gold)
+				todo += 1
+			elseif localFishery then
+				if not fishery.open then
+					local card = goal("수산업 · 항해 추적", H.harborFisheryText(fishery), nil, COLORS.gold)
+					-- The city's own guide already points to this exact build page when relevant.
+					if not cityInvestmentTip or cityInvestmentTip.portId ~= view.player.portId then
+						mkButton(card, "건설·행정 열기", COLORS.green, UDim2.new(1, 0, 0, 44), function()
+							close()
+							H.goAdvice("harbor", { tab = "harbor", page = "build", text = "수산업 발전 확인" })
+						end, true).LayoutOrder = 4
+					end
+					todo += 1
+				elseif type(fishery.activities) == "table" then
+					local details, canTry = H.marineCaptureGuideText(fishery.activities)
+					local card = goal("해양 포획", details, nil, if canTry then COLORS.green else COLORS.gold)
+					if canTry then
+						mkButton(card, "수동 항해 항로 보기", COLORS.green, UDim2.new(1, 0, 0, 44), function()
+							close()
+							H.goAdvice("route")
+						end, true).LayoutOrder = 4
+					end
+					todo += 1
+				end
 			end
 		end
 		do
@@ -3673,6 +3714,21 @@ do
 					call("AdviceDone", { id = c.id })
 				end, true)
 				done.LayoutOrder = 5
+			end
+		end
+		-- [선택 안내] 필수 첫 항해가 끝난 뒤 현재 항구의 실제 투자 상태만 안내한다.
+		do
+			local tip = cityInvestmentTip
+			if tip then
+				local card = goal(tip.title, tip.detail, tip.progress, if tip.locked then COLORS.muted else COLORS.gold)
+				local go = mkButton(card, tip.action, COLORS.paper, UDim2.new(1, 0, 0, 46), function()
+					local current = investPanel.guide(view)
+					if not current or current.portId ~= tip.portId then return end
+					close()
+					H.goAdvice("harbor", { page = "build", portId = current.portId })
+				end, true)
+				go.LayoutOrder = 4
+				todo += 1
 			end
 		end
 		if todo == 0 then
@@ -6091,6 +6147,8 @@ local function call(action, payload, harborFieldSite)
 			end)(),
 			weatherName = view.weather and view.weather.name,
 			weatherId = view.weather and view.weather.id,
+			weatherDay = view.player and view.player.day,
+			navalOperationId = if (action == "WarStart" or action == "WarNext") and view.war then view.war.id else nil,
 			clockTime = game:GetService("Lighting").ClockTime,
 			-- [해역별 해전 연출] 기존 항구 좌표를 배경 선택에만 전달한다. 서버 전투·저장 불변.
 			portId = view.player and view.player.portId,
@@ -6099,14 +6157,17 @@ local function call(action, payload, harborFieldSite)
 			dutyPortrait = function(id) return H.portraitFor({ key = "comp:" .. id }, true) end,
 			crewPortraits = (function()
 				local portraits = { {} }
-				if H.capPortraitAsset and view.captain then
-					local id, offset, size = H.capPortraitAsset(view.captain.portrait)
-					portraits[1] = { id, offset, size }
+				if view.captain then
+					local id, offset, size
+					if H.capPortraitAsset then id, offset, size = H.capPortraitAsset(view.captain.portrait) end
+					portraits[1] = { id, offset, size, displayName = view.captain.name or player.DisplayName,
+						originId = view.captain.origin and view.captain.origin.id }
 				end
 				for _, member in (view.companions and view.companions.list) or {} do
-					if member.joined then
+					if member.joined and type(member.id) == "string" and member.id ~= "" then
 						local id, offset, size = H.portraitFor({ key = "comp:" .. member.id }, true)
-						if id then table.insert(portraits, { id, offset, size, memberId = member.id, name = member.name, role = member.role }) end
+						table.insert(portraits, { id, offset, size, memberId = member.id, name = member.name, role = member.role,
+							displayName = member.name, originId = H.originEmblems.forRole(member.role) })
 						if #portraits >= 3 then break end
 					end
 				end
@@ -6495,7 +6556,9 @@ local function sail(portId)
 	departureEventPhase = true -- Sail 응답이 만든 지역 이벤트는 바다 장면 전에 보여 준다.
 	local storyMarker=H.cardAcquisitionMap
 	local storyId=storyMarker and storyMarker.port==portId and storyMarker.id or nil
-	local departure={portId=portId,storyQuestId=storyId}
+	local manualVoyage = player:GetAttribute("ManualHelm") ~= false or firstVisit
+	local departure={portId=portId,storyQuestId=storyId,fishSchool=manualVoyage,rareSeaObservation=manualVoyage,
+		fisheryTracks=manualVoyage and view.harbor and view.harbor.fishery and view.harbor.fishery.open==true or nil}
 	local result=call("Sail",departure)
 	-- 서버 속도 제한("너무 빨라요")에 걸리면 출항이 조용히 사라지던 문제: 잠깐 뒤 몇 번 다시 시도한다
 	for _ = 1, 5 do
@@ -6524,6 +6587,24 @@ local function sail(portId)
 		task.delay(0.2, Sfx.play, "sfx_rope_pull", 0.8)
 		Sfx.play("sfx_sail")
 		Sfx.play("sfx_sail_fabric", 0.25)
+		local fishOffer = view and view.voyageEvent and view.voyageEvent.school
+		local function fisheryTrackSubmit(id, action, cueId)
+			local response = remote:InvokeServer("VoyageFisheryTrack", { id = id, action = action, cueId = cueId })
+			if type(response) ~= "table" then return nil end
+			-- Let the original voyage teardown close the same confirmed school, including missing 3D.
+			local picked = response.entry
+			local snapshot = response.fisheryTracks
+			if action == "choose" and response.ok == true and type(snapshot) == "table"
+				and snapshot.id == id and snapshot.status == "selected" and type(picked) == "table" and picked.kind == "shoal"
+				and type(picked.school) == "table" and picked.school.stage == "offer" and type(picked.school.id) == "string" then
+				fishOffer = picked.school
+			end
+			return response
+		end
+		local function fishSchoolAction(id, action, side, pace)
+			local response = remote:InvokeServer("VoyageFishSchool", { id = id, action = action, side = side, pace = pace })
+			return if type(response) == "table" then response else nil
+		end
 		local vk = view and view.voyageEvent and view.voyageEvent.kind
 		if vk == "dolphins" or vk == "whale" then
 			task.delay(4, function()
@@ -6613,7 +6694,20 @@ local function sail(portId)
 			escorts = math.min(3, (view.fleet and view.fleet.escorts or 0) + (view.fleet and view.fleet.ships and #view.fleet.ships or 0)),
 			weatherId = view.weather and view.weather.id,
 			event = view.voyageEvent,
-			rings = player:GetAttribute("ManualHelm") ~= false or firstVisit, -- 기본은 직접 항해(바람 고리). 처음 가는 항구는 반드시 직접 항해
+			fisheryTracks = if departure.fisheryTracks and result and result.ok == true and result.view
+				then result.view.fisheryTracks else nil,
+			fisheryTrackSubmit = if departure.fisheryTracks then fisheryTrackSubmit else nil,
+			fishSchoolAction = if fishOffer or departure.fisheryTracks then fishSchoolAction else nil,
+			rareSeaSubmit = if (view.voyageEvent and view.voyageEvent.rareObservation) or departure.fisheryTracks then function(id, action, stage)
+				return remote:InvokeServer("VoyageRareObservation", { id = id, action = action, stage = stage })
+			end else nil,
+			seaLifeCapture = if manualVoyage and not fishOffer and result and result.ok == true and result.view
+				then result.view.seaLifeCapture else nil,
+			seaLifeCaptureAction = function(action, payload)
+				local response = remote:InvokeServer(action, payload)
+				return if type(response) == "table" then response else nil
+			end,
+			rings = manualVoyage, -- 기본은 직접 항해(바람 고리). 처음 가는 항구는 반드시 직접 항해
 			firstVisit = firstVisit,
 			crew = view.crew,
 			tutorial = view.sailTutorial,
@@ -6662,6 +6756,15 @@ local function sail(portId)
 				if g.Name == "Overlay" then
 					g:Destroy()
 				end
+			end
+		end
+		-- Missing 3D assets, skipping, or automatic sailing all settle only this
+		-- route's remaining offer. A completed manual catch is never touched.
+		if fishOffer then
+			local closed = call("VoyageFishSchool", { id = fishOffer.id, action = "leave" })
+			if closed and not closed.ok and closed.message == "너무 빨라요" then
+				task.wait(0.25)
+				call("VoyageFishSchool", { id = fishOffer.id, action = "leave" })
 			end
 		end
 		-- 바람 고리 점수 보상 (직접 항해를 한 경우만 점수가 온다)
@@ -9609,6 +9712,44 @@ function RENDERERS.harbor()
 	end)
 	end
 	if page == "build" then
+	if type(h.investmentSectors) == "table" and #h.investmentSectors > 0 then
+		add(function() return mkHeader(content, "도시 개발 투자") end)
+		require(Shared:WaitForChild("CityInvestmentPresentation")).render(content, h.investmentSectors, {
+			add = add,
+			row = mkRow,
+			gold = COLORS.gold,
+			coins = H.commas,
+			goodName = function(id)
+				local good = PortData.Goods[id]
+				return good and good.name
+			end,
+			onInvest = function(payload) call("Invest", payload) end,
+			visibleStage = function(sector, key)
+				local scene = workspace:FindFirstChild("PortScene")
+				if scene and scene:GetAttribute("PortSceneActive") == true
+					and scene:GetAttribute("CityPortVisualIdentity") == view.player.portId
+					and scene:GetAttribute("CityInvestmentModel_" .. sector) == key then
+					return scene:GetAttribute("CityInvestmentStage_" .. sector)
+				end
+			end,
+			visibleCourtDetail = function(stage)
+				local scene = workspace:FindFirstChild("PortScene")
+				return stage == 1 and view.player.portId == "london" and scene
+					and scene:GetAttribute("PortSceneActive") == true
+					and scene:GetAttribute("CityPortVisualIdentity") == view.player.portId
+					and scene:GetAttribute("CityInvestmentGeometry_civic") == "Town/london-curved-stone-bench-source"
+			end,
+		})
+	end
+	local fishery = h.fishery
+	if fishery and fishery.portId == view.player.portId then
+		add(function()
+			local actions = if fishery.open then {
+				{ text = "항로 보기", color = COLORS.blue, onClick = function() openTab("route", nil, nil, nil, true) end },
+			} else {}
+			return mkRow(content, "수산업 · 현지 생선 생산", H.harborFisheryText(fishery), actions, 120)
+		end)
+	end
 	add(function() return mkHeader(content, "교역소 투자") end)
 	H.statStrip({
 		{ "현재 발전", tostring(h.level) .. "단계", tone = "key" },
@@ -10093,83 +10234,101 @@ function RENDERERS.status()
 			preview.LightDirection = Vector3.new(-1, -1, -1)
 			preview.Parent = card
 			corner(preview, 8)
-			local character = player.Character
-			local model
-			if character then
-				local wasArchivable = character.Archivable
-				character.Archivable = true
-				local ok, clone = pcall(function() return character:Clone() end)
-				character.Archivable = wasArchivable
-				if ok and clone and clone:IsA("Model") then model = clone end
+			local approvedPortrait = Instance.new("ImageLabel")
+			approvedPortrait.Name = "CaptainApprovedPortrait"
+			approvedPortrait.Size, approvedPortrait.Position = preview.Size, preview.Position
+			approvedPortrait.BackgroundTransparency, approvedPortrait.ScaleType = 1, Enum.ScaleType.Fit
+			approvedPortrait.Visible, approvedPortrait.Parent = false, card
+			local pending = mkLabel(card, "복장 준비 중", 15, INK_SOFT, false)
+			pending.Name = "CaptainAppearancePending"
+			pending.AutomaticSize, pending.Size, pending.Position = Enum.AutomaticSize.None, preview.Size, preview.Position
+			pending.TextXAlignment = Enum.TextXAlignment.Center
+			local camera = Instance.new("Camera")
+			camera.FieldOfView, camera.Parent = 34, preview
+			preview.CurrentCamera, preview.Visible = camera, false
+			local world, boundsCf, boundsSize
+			local function fitCamera()
+				if not boundsCf or not boundsSize then return end
+				local ratio = if preview.AbsoluteSize.X > 0 then math.max(0.2, preview.AbsoluteSize.X / math.max(1, preview.AbsoluteSize.Y)) else 0.65
+				local distance = math.max(5, boundsSize.Y * 2.0, boundsSize.X * 2.6 / math.min(1, ratio), boundsSize.Z * 2.0)
+				camera.CFrame = CFrame.lookAt(boundsCf.Position + Vector3.new(distance * 0.22, boundsSize.Y * 0.05, -distance), boundsCf.Position)
 			end
-			-- Viewport clones keep live Motor6D transforms unless explicitly reset.
-			-- Drop the transient animation so opening the page while waving never freezes raised arms.
-			if model then
-				for _, joint in model:GetDescendants() do
-					if joint:IsA("Motor6D") then
-						joint.Transform = CFrame.identity
-						local parentPart, childPart = joint.Part0, joint.Part1
-						if parentPart and childPart and childPart:IsDescendantOf(model) then
-							local goal = parentPart.CFrame * joint.C0 * joint.C1:Inverse()
-							local moved = goal * childPart.CFrame:Inverse()
-							local clothing = model:FindFirstChild("CaptainOutfit")
-							if clothing then
-								for _, weld in clothing:GetDescendants() do
-									if weld:IsA("WeldConstraint") and weld.Part0 == childPart and weld.Part1
-										and weld.Part1:IsDescendantOf(clothing) then
-										weld.Part1.CFrame = moved * weld.Part1.CFrame
+			preview:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCamera)
+			local function showArtwork(portrait)
+				local atlas, offset, size
+				if H.capPortraitAsset then atlas, offset, size = H.capPortraitAsset(portrait) end
+				approvedPortrait.Image = if atlas then "rbxassetid://" .. tostring(atlas) else ""
+				approvedPortrait.ImageRectOffset, approvedPortrait.ImageRectSize = offset or Vector2.zero, size or Vector2.zero
+				approvedPortrait.Visible = atlas ~= nil
+				pending.Visible = not (atlas and approvedPortrait.IsLoaded)
+			end
+			approvedPortrait:GetPropertyChangedSignal("IsLoaded"):Connect(function()
+				pending.Visible = not preview.Visible and not (approvedPortrait.Visible and approvedPortrait.IsLoaded)
+			end)
+			local function redrawAppearance(character, portrait, copyReady)
+				if world then world:Destroy(); world = nil end
+				boundsCf, boundsSize = nil, nil
+				preview.Visible = false
+				if not character then showArtwork(portrait); return end
+				local model
+				if character then
+					local wasArchivable = character.Archivable
+					character.Archivable = true
+					local ok, clone = pcall(function() return character:Clone() end)
+					character.Archivable = wasArchivable
+					if ok and clone then
+						if clone:IsA("Model") and copyReady(clone) then model = clone else clone:Destroy() end
+					end
+				end
+				-- Viewport clones keep live Motor6D transforms unless explicitly reset.
+				-- Drop the transient animation so opening the page while waving never freezes raised arms.
+				if model then
+					for _, joint in model:GetDescendants() do
+						if joint:IsA("Motor6D") then
+							joint.Transform = CFrame.identity
+							local parentPart, childPart = joint.Part0, joint.Part1
+							if parentPart and childPart and childPart:IsDescendantOf(model) then
+								local goal = parentPart.CFrame * joint.C0 * joint.C1:Inverse()
+								local moved = goal * childPart.CFrame:Inverse()
+								local clothing = model:FindFirstChild("CaptainOutfit")
+								if clothing then
+									for _, weld in clothing:GetDescendants() do
+										if weld:IsA("WeldConstraint") and weld.Part0 == childPart and weld.Part1
+											and weld.Part1:IsDescendantOf(clothing) then
+											weld.Part1.CFrame = moved * weld.Part1.CFrame
+										end
 									end
 								end
+								childPart.CFrame = goal
 							end
-							childPart.CFrame = goal
 						end
 					end
 				end
-			end
-			if model then
-				for _, d in model:GetDescendants() do
-					if d:IsA("LuaSourceContainer") or d:IsA("BillboardGui") or d:IsA("SurfaceGui") or d:IsA("Sound") or d:IsA("ParticleEmitter") or d:IsA("Trail") or d:IsA("Beam") then
-						d:Destroy()
-					elseif d:IsA("BasePart") then
-						d.Anchored = true
-						d.CanCollide = false
-						d.LocalTransparencyModifier = 0
+				if model then
+					for _, d in model:GetDescendants() do
+						if d:IsA("LuaSourceContainer") or d:IsA("BillboardGui") or d:IsA("SurfaceGui") or d:IsA("Sound") or d:IsA("ParticleEmitter") or d:IsA("Trail") or d:IsA("Beam") then
+							d:Destroy()
+						elseif d:IsA("BasePart") then
+							d.Anchored = true
+							d.CanCollide = false
+							d.LocalTransparencyModifier = 0
+						end
 					end
-				end
-				local world = Instance.new("WorldModel")
-				world.Parent = preview
-				model.Parent = world
-				model:PivotTo(CFrame.new())
-				local cf, size = model:GetBoundingBox()
-				local cam = Instance.new("Camera")
-				cam.FieldOfView = 34
-				local aspect = if preview.AbsoluteSize.X > 0 then math.max(0.35, preview.AbsoluteSize.X / math.max(1, preview.AbsoluteSize.Y)) else 0.65
-				local function fitCamera()
-					local ratio = if preview.AbsoluteSize.X > 0 then math.max(0.2, preview.AbsoluteSize.X / math.max(1, preview.AbsoluteSize.Y)) else aspect
-					local distance = math.max(5, size.Y * 2.0, size.X * 2.6 / math.min(1, ratio), size.Z * 2.0)
-					cam.CFrame = CFrame.lookAt(cf.Position + Vector3.new(distance * 0.22, size.Y * 0.05, -distance), cf.Position)
-				end
-				cam.Parent = preview
-				preview.CurrentCamera = cam
-				preview:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCamera)
-				fitCamera()
-			else
-				-- 원본 모델을 복제할 수 없는 상태는 승인 선장 초상만 사용한다.
-				preview.Visible = false
-				local atlas, offset, size
-				if H.capPortraitAsset then atlas, offset, size = H.capPortraitAsset(captain.portrait) end
-				if atlas then
-					local portrait = Instance.new("ImageLabel")
-					portrait.Name = "CaptainApprovedPortrait"
-					portrait.Size, portrait.Position = preview.Size, preview.Position
-					portrait.BackgroundTransparency = 1
-					portrait.ScaleType = Enum.ScaleType.Fit
-					portrait.Image = "rbxassetid://" .. tostring(atlas)
-					portrait.ImageRectOffset = offset or Vector2.zero
-					portrait.ImageRectSize = size or Vector2.zero
-					portrait.Parent = card
+					world = Instance.new("WorldModel")
+					world.Name, world.Parent = "CaptainPreviewWorld", preview
+					model.Parent = world
+					model:PivotTo(CFrame.new())
+					boundsCf, boundsSize = model:GetBoundingBox()
+					fitCamera()
+					approvedPortrait.Visible, pending.Visible, preview.Visible = false, false, true
+				else
+					showArtwork(portrait)
 				end
 			end
+			require(Shared:WaitForChild("CaptainPreviewAppearance")).watch(player, card, AssetIds, function()
+				local current = view and view.captain
+				return current and current.portrait
+			end, redrawAppearance, task.defer, Enum.HumanoidRigType.R15)
 			local textBox = Instance.new("Frame")
 			textBox.BackgroundTransparency = 1
 			textBox.Position = UDim2.new(0.42, 0, 0, 10)
@@ -10922,6 +11081,10 @@ local function openTradeHall()
 			c:Destroy()
 		end
 		local goods = view.goods or {}
+		local guidedGood = H.guideTradeGood
+		local function listedGood(g)
+			return not g.marketRosterHidden or (H.hallFilter == "owned" and g.owned > 0)
+		end
 		if H.guideTradeGood then
 			hallGood = H.guideTradeGood
 			H.guideTradeGood = nil
@@ -10929,8 +11092,12 @@ local function openTradeHall()
 			query = ""
 			lastScroll, detailScroll = 0, 0
 		end
-		if not hallGood or not (function() for _, g in goods do if g.id == hallGood then return true end end return false end)() then
-			hallGood = goods[1] and goods[1].id
+		if not hallGood or not (function()
+			for _, g in goods do if g.id == hallGood and (listedGood(g) or g.id == guidedGood) then return true end end
+			return false
+		end)() then
+			hallGood = nil
+			for _, g in goods do if listedGood(g) then hallGood = g.id; break end end
 		end
 		local sel
 		for _, g in goods do
@@ -11316,7 +11483,7 @@ local function openTradeHall()
 		local indexed = {}
 		for i, g in (if list.Visible then sortedGoods else {}) do
 			local show = H.hallFilter == "all" or (H.hallFilter == "specialty" and g.tag == "특산") or (H.hallFilter == "demand" and g.tag == "수요") or (H.hallFilter == "owned" and g.owned > 0)
-			if not show then
+			if not show or not listedGood(g) then
 				continue
 			end
 			local row = Instance.new("TextButton")
@@ -11991,6 +12158,26 @@ function H.renderHarborOpeningLeads(facility)
 	end
 end
 
+function RENDERERS.marketOperator()
+	local data = view and view.marketOperator
+	if not data then
+		add(function() return mkLabel(content, "이 항구에서는 교역소를 운영할 수 없어요.", 16, INK_SOFT, false) end)
+		return
+	end
+	H.marketOperatorState = H.marketOperatorState or {}
+	add(function()
+		return require(Shared.MarketOperatorPanel).build(content, data, {
+			makeButton = mkButton, colors = COLORS, corner = corner, formatCoins = H.commas,
+			env = { Instance = Instance, Enum = Enum, UDim2 = UDim2, UDim = UDim, Vector2 = Vector2, task = task },
+			goodArt = H.tradeGoodArtId, onAction = call, state = H.marketOperatorState, portId = view.player.portId, walletCoins = view.player.coins,
+			onInvest = if data.portId == view.player.portId and view.harbor and type(view.harbor.options) == "table"
+				and #view.harbor.options > 0 then function() openTab("harbor", nil, nil, "build", true) end else nil,
+			permitStory = require(Shared.MarketOperatorStories).forPort(PortData.Ports, view.player.portId,
+				require(Shared.CultureRegions), require(Shared.Regions)),
+		})
+	end)
+end
+
 function RENDERERS.market()
 	if H.campaignTradeReturn then
 		local id=H.campaignTradeReturn
@@ -12026,13 +12213,14 @@ function RENDERERS.market()
 		end
 		return H.attachSectionTabs(bar)
 	end)
-	-- [시설 역할 분리] 상인 길드 계약을 별도 영역에 표시한다. 기존 서버 호출 유지.
+	-- 공방의 실제 공개 납품과 정식 길드 계약은 같은 장부 안의 별도 구역에 둔다.
 	if page == "guild" then
-		if hasGuild then
-		add(function() return mkHeader(content, "상인 길드 계약") end)
-		local g = view.guild
-		if g.contract then
-			local c = g.contract
+		local g, farm = view.guild, view.farmWorkshop
+		local active = (g and g.contract) or (farm and farm.contract)
+		local function acceptDelivery(request)
+			call("AcceptContract", request)
+		end
+		local function activeDelivery(c)
 			H.statStrip({ { "납품 준비", string.format("%d/%d", math.min(c.have, c.amount), c.amount), tone = if c.have >= c.amount then "good" else "key" }, { "남은 기간", tostring(c.daysLeft) .. "일", tone = if c.daysLeft <= 2 then "bad" else "key" }, { "계약 보상", H.commas(c.reward) .. "코인", tone = "good" } })
 			add(function()
 				return mkRow(content, string.format("진행 중: %s %d개 → %s", c.goodName, c.amount, c.toPortName), if c.have < c.amount then string.format("추가 확보할 화물 %d개", c.amount - c.have) else "화물 준비 완료 · 지정 항구에서 납품", {
@@ -12041,13 +12229,50 @@ function RENDERERS.market()
 				}, 60)
 			end)
 		end
-		for _, o in g.offers do
-			add(function()
-				return mkRow(content, string.format("%s %d개 → %s", o.goodName, o.amount, o.toPortName), string.format("보상 %d코인 · 명성 +%d", o.reward, o.fame), {
-					{ text = "계약", color = COLORS.blue, onClick = function() call("AcceptContract", { index = o.index }) end },
-				}, 56)
-			end)
+		if farm then
+			local work, offer = farm.work, farm.offer
+			if work then
+				add(function() return mkHeader(content, "지역 공방") end)
+				add(function()
+					local detail = string.format("%s %d개 → %s 1개 · 가공비 %d코인\n보유 %d/%d%s",
+						work.inputName, work.inputQty, work.outputName, work.fee, work.have, work.inputQty,
+						if work.blocked then " · " .. work.blocked else "")
+					return mkRow(content, work.title, detail, {
+						{ text = "1회 가공", color = COLORS.green, enabled = not work.blocked,
+							onClick = function() call("ProcessFarmWork", { workOrder = work.id }) end },
+					}, 82)
+				end)
+			end
+			if offer or farm.contract then
+				add(function() return mkHeader(content, "공방 공개 납품") end)
+				if farm.contract then activeDelivery(farm.contract) end
+				if offer then
+					add(function()
+						return mkRow(content, string.format("%s %d개 → %s", offer.goodName, offer.amount, offer.toPortName),
+							string.format("%s · 보상 %d코인 · 명성 +%d", offer.buyer, offer.reward, offer.fame), {
+								{ text = "계약", color = COLORS.blue, enabled = not active, onClick = function()
+									acceptDelivery({ workOrder = offer.workOrder })
+								end },
+							}, 56)
+					end)
+				end
+			end
 		end
+		if hasGuild then
+			add(function() return mkHeader(content, "상인 길드 계약") end)
+			if g.contract then activeDelivery(g.contract) end
+			for _, o in g.offers do
+				add(function()
+					return mkRow(content, string.format("%s %d개 → %s", o.goodName, o.amount, o.toPortName), string.format("보상 %d코인 · 명성 +%d", o.reward, o.fame), {
+						{ text = "계약", color = COLORS.blue, enabled = not active, onClick = function()
+							acceptDelivery({ index = o.index })
+						end },
+					}, 56)
+				end)
+			end
+		elseif g and g.contract then
+			add(function() return mkHeader(content, "진행 중인 길드 계약") end)
+			activeDelivery(g.contract)
 		end
 		-- 일반 길드 의뢰는 길드 건물 유무와 관계없이 기존 공개 범위를 유지한다.
 	add(function() return mkHeader(content, "길드 의뢰 보드 (7일마다 바뀌어요)") end)
@@ -13871,7 +14096,7 @@ function openYardHall()
 end
 H.yardHall = openYardHall
 
-function H.startField(s, acquisition, storyReturn, court)
+function H.startField(s, acquisition, storyReturn, court, resurvey)
 	local returnToStory = acquisition or storyReturn
 	-- [입장 추적] 입력 전달 여부와 실제 지상맵 생성 단계를 별도로 검증한다(저장/보상과 무관).
 	workspace:SetAttribute("FieldEntryAttempt", tostring(s.id))
@@ -13891,7 +14116,13 @@ function H.startField(s, acquisition, storyReturn, court)
 		and s.storyWarRescue.questId==storyReturn.id and not s.storyWarRescue.locked and not s.storyWarRescue.recordReady and s.storyWarRescue or nil
 	local explicitRoute=storyReturn and not storyReturn.clueStage and not acquisition
 		and special and special.questId==storyReturn.id and special.locked==nil and not special.recordReady
-	if not acquisition and not court and not explicitRoute and (not s.unlocked or (s.left or 0) <= 0) then
+	local marketSurvey = resurvey == true and not acquisition and not court and not storyReturn and s.marketSurvey
+	if resurvey and (not marketSurvey or marketSurvey.locked) then
+		message, messageOk = (marketSurvey and marketSurvey.locked) or "현재 항구의 조사 가능한 산지를 다시 확인해 주세요", false
+		render()
+		return
+	end
+	if not acquisition and not court and not explicitRoute and not marketSurvey and (not s.unlocked or (s.left or 0) <= 0) then
 		message = if (s.left or 0) <= 0 then "이미 조사를 마친 탐험지예요" else string.format("모험 Lv.%d부터 입장할 수 있어요", s.minLevel)
 		messageOk = false
 		render()
@@ -13932,7 +14163,8 @@ function H.startField(s, acquisition, storyReturn, court)
 	local allyNames = {}
 	for _, c in (view and view.companions and view.companions.list) or {} do
 		if c.joined and #allyNames < 2 then
-			table.insert(allyNames, { id = c.id, name = c.name, role = c.role }) -- 기존 영입 ID로 실제 동료만 한 번 소환
+			table.insert(allyNames, { id = c.id, name = c.name, role = c.role, displayName = c.name,
+				originId = H.originEmblems.forRole(c.role) }) -- 기존 영입 ID로 실제 동료만 한 번 소환
 		end
 	end
 	local cardSkills = {}
@@ -13987,10 +14219,12 @@ function H.startField(s, acquisition, storyReturn, court)
 	end
 	local beginResult=if court then call("FieldPracticeBegin",{siteId=s.id,courtSurveyId=court.id})
 		elseif rescue then call("FieldPracticeBegin",{siteId=s.id,warRescueQuestId=rescue.questId})
+		elseif marketSurvey then call("FieldPracticeBegin",{siteId=s.id,marketSurvey=true})
 		else call("FieldPracticeBegin",{siteId=s.id,cardAcquisitionId=acquisition and acquisition.id,storyQuestId=exactQuest and exactQuest.id,storyClueId=exactClue and exactClue.id})
 	local fieldRunId = beginResult and beginResult.fieldRunId
 	local practiceAllowed = beginResult ~= nil and beginResult.ok == true and type(fieldRunId) == "number"
 		and (not rescue or (beginResult.fieldEncounter and beginResult.fieldEncounter.warRescue==rescue.routeId))
+		and (not marketSurvey or (beginResult.fieldEncounter and beginResult.fieldEncounter.marketObservation==marketSurvey.observation))
 	if not practiceAllowed then
 		inField = false
 		applyView()
@@ -14007,7 +14241,10 @@ function H.startField(s, acquisition, storyReturn, court)
 	if s.fieldCheckpoint and s.fieldCheckpoint.bossRoom~=(beginResult.fieldEncounter and beginResult.fieldEncounter.bossRoom) then
 		s=table.clone(s); s.fieldCheckpoint=nil
 	end
-	if rescue then
+	if marketSurvey then
+		s = table.clone(s)
+		s.observableCards, s.fieldStory, s.fieldCheckpoint = {beginResult.fieldEncounter.marketObservation}, nil, nil
+	elseif rescue then
 		s=table.clone(s);s.observableCards={};s.fieldStory=nil;s.fieldCheckpoint=nil
 	elseif exactClue then
 		local clue=exactClue.discoveryClue
@@ -14036,7 +14273,7 @@ function H.startField(s, acquisition, storyReturn, court)
 		for i, site in sites do
 			if site.id == s.id then index = i; break end
 		end
-		if index and not returnToStory and not court then
+		if index and not returnToStory and not court and not marketSurvey then
 			for _, direction in { -1, 1 } do
 				local i = index + direction
 				while i >= 1 and i <= #sites do
@@ -14056,7 +14293,14 @@ function H.startField(s, acquisition, storyReturn, court)
 		or (acquisition and acquisition.id) or (court and court.id)
 		or (rescue and rescue.questId)
 	local objective = H.makeCombatObjective(objectiveId, true)
+	local newDiscoveryCardIds = {}
+	for _, card in (view and view.codex and view.codex.cards) or {} do
+		if type(card.id) == "string" and card.found == false and table.find(s.observableCards or {}, card.id) then
+			newDiscoveryCardIds[card.id] = true
+		end
+	end
 	local startOk, startResult = pcall(FieldScene.start, {
+		newDiscoveryCardIds = newDiscoveryCardIds,
 		questObjective = objective,
 		battleLevel = battleLevel,
 		battleStats = view and view.battleStats,
@@ -14064,6 +14308,7 @@ function H.startField(s, acquisition, storyReturn, court)
 		fieldStreakBest = view and view.fieldStreakBest or 0, -- 기존 서버 저장 최고 기록
 		heroName = view and view.captain and view.captain.name or player.DisplayName,
 		heroPortrait = heroPortrait,
+		heroOriginId = view and view.captain and view.captain.origin and view.captain.origin.id,
 		allyPortraits = allyPortraits,
 		heroUsesMana = usesMana,
 		cardSkills = cardSkills,
@@ -14133,7 +14378,7 @@ function H.startField(s, acquisition, storyReturn, court)
 			end
 			if result == "clear" then
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
-				local settled = if court then call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
+				local settled = if court or marketSurvey then call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
 					else call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId then nil else s.name)
 				if court then
 					openTab("harbor", nil, nil, "court", true)
@@ -14141,6 +14386,12 @@ function H.startField(s, acquisition, storyReturn, court)
 				end
 				if returnToStory then
 					task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id)
+					return
+				end
+				if marketSurvey then
+					messageOk = settled ~= nil and settled.ok == true
+					if not messageOk then message = "산지 조사 기록을 확인하지 못했어요." end
+					render()
 					return
 				end
 				if linkedSiteId then
@@ -14183,6 +14434,7 @@ function H.startField(s, acquisition, storyReturn, court)
 				message = if result == "defeat" then "탐험에서 패배했어요. 저장된 구역부터 재도전할 수 있어요" else "항구로 돌아왔어요. 저장된 구역부터 이어갈 수 있어요"
 				-- 미완료 보스는 중간 체력을 복원하지 않는다. 완료 구역은 기존 서버 기록을 유지한다.
 				if court then message = "왕궁 의뢰는 완료하지 않았어요. 현장에 다시 입장해 주세요."
+				elseif marketSurvey then message = "산지 조사를 마치지 않았어요. 현장에 다시 입장해 주세요."
 				elseif s.minLevel >= 3 then message ..= " · 미완료 두목은 만피로 재시작" end
 				messageOk = false
 				render()
@@ -14529,11 +14781,17 @@ function RENDERERS.explore()
 				name="FieldEntry_"..site.id,text=if site.left==0 then "조사 완료" elseif not site.unlocked then "조건 잠김" elseif site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장",
 				color=COLORS.gold,enabled=site.unlocked and site.left>0,onClick=function() H.startField(site) end,
 			}}
+			local survey = site.marketSurvey
+			if survey then
+				table.insert(actions, { name = "MarketSurvey_" .. site.id, color = COLORS.gold,
+					text = if survey.locked then "산지 재조사 잠김" else "산지 다시 조사", enabled = survey.locked == nil,
+					onClick = function() H.startField(site, nil, nil, nil, true) end })
+			end
 			local field=site.fieldStory
 			if field and field.questId then
 				table.insert(actions,{text="이야기 보기",color=COLORS.blue,onClick=function() H.openStoryLink("quest",field.questId) end})
 			end
-			local row=mkRow(content,site.name,reason.."\n"..metrics..discoveryText..observable..levelText..yearText..(if site.fieldQuest then "\n현장 의뢰: "..site.fieldQuest else ""),actions,136)
+			local row=mkRow(content,site.name,reason.."\n"..metrics..discoveryText..observable..levelText..yearText..(if survey and survey.locked then "\n산지 재조사: " .. survey.locked else "")..(if site.fieldQuest then "\n현장 의뢰: "..site.fieldQuest else ""),actions,136)
 			if H.hasIconArt("explore") then withIcon(row, "FacilityArt", "explore", nil, 66) end
 			local box = row:FindFirstChild("RowText")
 			if box then
@@ -18027,6 +18285,26 @@ do
 			if pick then return journalStep(pick, false, step.block or step.why) end
 			if step.tab == "battle" or step.tab == "war" or step.tab == "explore" or step.tab == "gwent" then return journalStep(nil, false) end
 			return step
+		end
+		-- 운영권 안내는 첫 항해·진행 중 의뢰보다 낮은 선택 목표다.
+		local operation = view.marketOperator
+		local eligibility = operation and operation.eligibility
+		if not questId and operation and not operation.isOpen and type(eligibility) == "table"
+			and type(eligibility.tradeUnits) == "number" and type(eligibility.trust) == "number"
+			and type(eligibility.requiredTradeUnits) == "number" and type(eligibility.requiredTrust) == "number"
+			and (operation.portId == nil or operation.portId == here)
+			and not (eligibility.requireHomeNation == true and eligibility.homeNation == false)
+			and (eligibility.tradeUnits > 0 or operation.canOpen == true) then
+			return {
+				text = if operation.permitStage == "audience" then "운영권 의뢰 이어가기"
+					elseif operation.permitStage == "invited" then "교역소 운영권 의뢰 시작"
+					elseif operation.permitStage == "licensed" and operation.canOpen == true then "이 항구 교역소 지점 열기"
+					else "교역소 운영권 준비",
+				progress = if eligibility.requireContribution == true and type(eligibility.contribution) == "number" and type(eligibility.requiredContribution) == "number"
+					then string.format("거래 %d/%d · 투자 %d/%d", eligibility.tradeUnits, eligibility.requiredTradeUnits, eligibility.contribution, eligibility.requiredContribution)
+					else string.format("거래 %d/%d · 신뢰 %d/%d", eligibility.tradeUnits, eligibility.requiredTradeUnits, eligibility.trust, eligibility.requiredTrust),
+				tab = "marketOperator", portId = here,
+			}
 		end
 		local counsel = view.counsel and view.counsel[1]
 		if counsel and counsel.tab == "quest" then return journalStep(nil, false, tostring(counsel.text)) end
@@ -26482,7 +26760,7 @@ H.TAB_ICON = {
 	-- [의미 통일] 등록된 투명 황동 원화 우선. 별도 원화가 없는 메뉴만 기존 렌더러의 황동 도형을 쓴다.
 	-- 주점: 의뢰판/퀘스트/동료, 전투: 전투/탐험/함대전/카드, 서재: 보고/백과/연구.
 	board = { "FacilityArt", "board" }, quest = { "Menu", "quest" }, recruit = { "FacilityArt", "recruit" }, explore = { "Menu", "explore" },
-	route = { "Menu", "route" }, map = { "Menu", "map" }, trade = { "Menu", "trade" }, market = { "Menu", "trade" }, harbor = { "Menu", "harbor" },
+	route = { "Menu", "route" }, map = { "Menu", "map" }, trade = { "Menu", "trade" }, market = { "Menu", "trade" }, marketOperator = { "Menu", "trade" }, harbor = { "Menu", "harbor" },
 	yard = { "Menu", "yard" }, battle = { "Menu", "battle" }, war = { "FacilityArt", "war" }, gwent = { "FacilityArt", "gwent" },
 	scholar = { "FacilityArt", "scholar" }, codex = { "Menu", "codex" }, encyclopedia = { "Menu", "codex" }, tech = { "FacilityArt", "tech" },
 	status = { "FacilityArt", "status" }, crew = { "FacilityArt", "crew" },
@@ -26851,6 +27129,7 @@ syncScene = function()
 	local eco = view.harbor and view.harbor.economy or {}
 	-- [실물경제·시대] 기존 항구 정적 경기가 아니라 공통 세계의 최신 기술·인구를 3D 장면에 연결한다.
 	local sim = view.harbor and view.harbor.sim
+	local investmentSectors = view.harbor and view.harbor.investmentSectors
 	local techStamp = sim and sim.technology and sim.technology.adopted or 0
 	local industryStamp = 0
 	for _, row in ipairs((sim and sim.industries) or {}) do industryStamp += row.stage end
@@ -26909,6 +27188,7 @@ syncScene = function()
 			if sceneCtl and sceneCtl.refreshShipyard then sceneCtl.refreshShipyard(sim) end
 			if sceneCtl and sceneCtl.refreshShipRefit then sceneCtl.refreshShipRefit(ship) end
 			if sceneCtl and sceneCtl.refreshCivicSites then sceneCtl.refreshCivicSites(sim) end
+			if sceneCtl and sceneCtl.refreshInvestmentSectors then sceneCtl.refreshInvestmentSectors(investmentSectors) end
 			if sceneCtl and sceneCtl.refreshHousing then sceneCtl.refreshHousing(sim) end
 			if sceneCtl and sceneCtl.refreshStreetPaving then sceneCtl.refreshStreetPaving(sim) end
 			if sceneCtl and sceneCtl.refreshStreetLanterns then sceneCtl.refreshStreetLanterns(sim) end
@@ -26979,6 +27259,7 @@ syncScene = function()
 		facilities = view.facilities,
 		palaceName = view.palace and view.palace.name,
 		development = view.village and view.village.here,
+		investmentSectors = investmentSectors,
 		builtLandmarks = view.harbor and view.harbor.builtLandmarks,
 		year = p.year,
 		day = p.day,
@@ -27938,6 +28219,12 @@ renderTitle = function()
 	end
 
 	-- ① 나라
+	if not H.buildTitleStartFlag then
+		H.buildTitleStartFlag = require(Shared:WaitForChild("StartFlags")).bindRenderer({
+			Instance = Instance, Color3 = Color3, UDim2 = UDim2, UDim = UDim, Vector2 = Vector2, Enum = Enum,
+			Flags = require(Shared:WaitForChild("Flags")),
+		})
+	end
 	local chooseNation = H.titleOriginReady ~= true
 	local confirming = not chooseNation and (H.titleFirstConfirm or H.titleConfirmRestart)
 	-- 길잡이 문구와 실제 고정 버튼이 같은 다음 행동을 가리키게 한다.
@@ -28034,7 +28321,7 @@ renderTitle = function()
             mark.ZIndex = 16
             mark.Parent = card
         end
-		local flag = require(Shared:WaitForChild("Flags")).build(card, n.id, 34, 24)
+		local flag = H.buildTitleStartFlag(card, n.id, chosenYear, 34, 24)
 		flag.Position = UDim2.fromOffset(8, 13)
 		flag.ZIndex = 14
 		for _, d in flag:GetDescendants() do
@@ -28082,7 +28369,7 @@ renderTitle = function()
 	flow.SortOrder = Enum.SortOrder.LayoutOrder
 	flow.Padding = UDim.new(0, 7)
 	flow.Parent = box
-	local flag = require(Shared:WaitForChild("Flags")).build(box, cur.id, 78, 48)
+	local flag = H.buildTitleStartFlag(box, cur.id, chosenYear, 78, 48)
 	flag.LayoutOrder = 1
 	flag.ZIndex = 13
 	for _, node in flag:GetDescendants() do if node:IsA("GuiObject") then node.ZIndex = 14 end end
@@ -28099,24 +28386,12 @@ renderTitle = function()
 	nationLayout:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitNation)
 	task.defer(fitNation)
 
-	local originIcons = {
-		farmer = {"ency_tab_sheet", 1, 256, 256}, noble = {"ui_menu_icons_4", 5, 192, 192},
-		merchant = {"ui_menu_icons_3", 1, 192, 192}, sailor = {"ui_reserve_icons", 0, 192, 184},
-		soldier = {"ui_menu_icons_4", 3, 192, 192}, scholar = {"ui_menu_icons_3", 4, 192, 192},
-		cook = {"ui_menu_icons_4", 9, 192, 192}, doctor = {"ency_tab_sheet", 8, 256, 256},
-		craftsman = {"ui_menu_icons_4", 1, 192, 192}, clergy = {"ui_reserve_icons", 9, 192, 184},
-	}
-	local function stampOrigin(parent, spec, size)
-		local id = spec and AssetIds["CardArt/" .. spec[1]]
-		if not id then return nil end
+	local function stampOrigin(parent, originId, size)
 		local icon = Instance.new("ImageLabel")
 		icon.Name = "OriginEmblem"
+		if not H.originEmblems.apply(icon, originId, AssetIds, Vector2.new, Enum.ScaleType.Fit) then icon:Destroy(); return nil end
 		icon.Size = UDim2.fromOffset(size, size)
 		icon.BackgroundTransparency = 1
-		icon.Image = "rbxassetid://" .. tostring(id)
-		icon.ScaleType = Enum.ScaleType.Fit
-		icon.ImageRectOffset = Vector2.new(spec[2] % 4 * spec[3], math.floor(spec[2] / 4) * spec[4])
-		icon.ImageRectSize = Vector2.new(spec[3], spec[4])
 		icon.ZIndex = 14
 		icon.Active = false
 		icon.Parent = parent
@@ -28166,7 +28441,7 @@ renderTitle = function()
 			border.Thickness = if sel then 2 else 1
 			border.Color = if sel then UI_BRASS_DARK else Color3.fromRGB(202, 178, 141)
 			border.Parent = b
-			local icon = stampOrigin(b, originIcons[o.id], 42)
+			local icon = stampOrigin(b, o.id, 42)
 			if icon then icon.Position = UDim2.fromOffset(7, 11) end
 			local left = if icon then 53 else 9
 			local name = mkLabel(b, o.name, 16, INK, true)
@@ -28205,11 +28480,11 @@ renderTitle = function()
 			return tLabel(summary, str, size, Color3.fromRGB(246, 232, 208), bold, order)
 		end
 		if cur2 then
-			local flag = require(Shared:WaitForChild("Flags")).build(summary, cur.id, 54, 34)
+			local flag = H.buildTitleStartFlag(summary, cur.id, chosenYear, 54, 34)
 			flag.LayoutOrder, flag.ZIndex = 1, 13
 			for _, node in flag:GetDescendants() do if node:IsA("GuiObject") then node.ZIndex = 14 end end
 			info(cur.name .. " · " .. PortData.Ports[PortEras.startPortFor(cur, chosenYear)].name, 14, false, 2)
-			local mark = stampOrigin(summary, originIcons[cur2.id], 48)
+			local mark = stampOrigin(summary, cur2.id, 48)
 			if mark then mark.LayoutOrder = 3 end
 			info(cur2.name, 23, true, 4)
 			info(cur2.story, 15, false, 5)
@@ -28261,7 +28536,7 @@ renderTitle = function()
 			return frame
 		end
 		local selection = panel("TitleDepartureSelection", Color3.fromRGB(250, 244, 231), 1)
-		local flag = require(Shared:WaitForChild("Flags")).build(selection, cur.id, 57, 36)
+		local flag = H.buildTitleStartFlag(selection, cur.id, chosenYear, 57, 36)
 		flag.LayoutOrder, flag.ZIndex = 1, 13
 		for _, node in flag:GetDescendants() do
 			if node:IsA("GuiObject") then node.ZIndex = 14 end
@@ -28270,7 +28545,7 @@ renderTitle = function()
 		tLabel(selection, cur.name .. " · " .. portName, 27, INK, true, 3)
 		tLabel(selection, "집안", 17, INK_EDGE, true, 4)
 		if origin then
-			local emblem = stampOrigin(selection, originIcons[origin.id], 40)
+			local emblem = stampOrigin(selection, origin.id, 40)
 			if emblem then emblem.LayoutOrder = 5 end
 			tLabel(selection, origin.name, 24, INK, true, 6)
 			tLabel(selection, origin.perkText, 20, INK_SOFT, true, 7)
@@ -28629,6 +28904,21 @@ function H.applyMainScreenFit()
 end
 
 function render()
+	-- The operator is a fourth functional tab inside the existing trade window only when the server provides it.
+	local showOperator = view ~= nil and not newGameMode and view.marketOperator ~= nil
+	if H.operatorTabShown ~= showOperator then
+		H.operatorTabShown = showOperator
+		for _, tabs in { groupOf("trade").tabs, H.facilityOf("trade").tabs } do
+			local index = table.find(tabs, "marketOperator")
+			if showOperator and not index then table.insert(tabs, 3, "marketOperator")
+			elseif not showOperator and index then table.remove(tabs, index) end
+		end
+		H.renderedTabGroup = nil
+	end
+	if not showOperator then
+		if currentTab == "marketOperator" then currentTab = "trade" end
+		if H.recentTab == "marketOperator" then H.recentTab = nil end
+	end
 	H.applyMainScreenFit()
 	-- [시설 메뉴 스크롤] 서버 응답으로 같은 탭을 다시 그릴 때 읽던 위치를 유지한다.
 	-- 탭을 바꾸거나 새 게임을 열면 기존처럼 첫 줄부터 시작한다.
@@ -28718,7 +29008,9 @@ function render()
 	-- 기능별 실제 목록과 버튼을 첫 화면에 배치한다. 중복 공통 요약/스크롤 유도 버튼은 제거한다.
 	-- [시설별 기존 콘텐츠] 교역·조선은 기존 상세 렌더러를 탭 본문에 바로 표시한다.
 	-- 서재의 보고·도감·연구·백과는 기존 탭 렌더러를 그대로 사용한다.
-	if currentTab == "trade" then
+	if currentTab == "marketOperator" then
+		RENDERERS.marketOperator()
+	elseif currentTab == "trade" then
 		if not mainInner:FindFirstChild("FacilityDetail") then H.tradeHall() end
 	elseif currentTab == "yard" then
 		if not mainInner:FindFirstChild("FacilityDetail") then H.yardHall() end
@@ -29744,7 +30036,33 @@ function H.openCabin()
 	build()
 end
 
+function H.marineCaptureGuideText(activities)
+	local reason = {
+		ready = "항해 중 흔적을 만나면 참여 가능",
+		model = "잠김 · 승인된 실물 또는 로딩 확인 전",
+		provider = "잠김 · 검증된 포획 연결 전",
+		route = "잠김 · 이 항구에서 이어지는 확인된 항로 없음",
+	}
+	local locked = "잠김 · 아직 확인 전"
+	return table.concat({
+		"직접 항해에서 배를 수면 흔적 쪽으로 몰아 가까이서 확인하세요. 찾으면 참가하거나 지나갈 수 있어요.",
+		"어군 몰이 · " .. (reason[activities.shoal] or locked),
+		"대형 생물 포획 · " .. (reason[activities.capture] or locked),
+		"희귀 조우 · " .. (reason[activities.rare] or locked),
+	}, "\n"), activities.shoal == "ready" or activities.capture == "ready" or activities.rare == "ready"
+end
+
 -- 길잡이는 목적지만 아니라 다음에 열릴 조작 화면을 버튼에 표시한다.
+function H.harborFisheryText(fishery)
+	if fishery.open then
+		return "수산업 개방 · 항해 중 추적 단서를 만나면 참가 여부를 선택할 수 있어요."
+	end
+	local stock = if fishery.productionActive then "현지 생선 생산 중" else "현지 생선 생산 해금 전"
+	local gap = math.max(0, (fishery.nextAt or 0) - (fishery.invested or 0))
+	local investment = if gap > 0 then " · 일반 발전 " .. H.commas(gap) .. "코인 상당 남음" else ""
+	return string.format("수산업 미개방 · 항구 발전 %d/%d단계\n%s%s", fishery.level, fishery.requiredLevel, stock, investment)
+end
+
 function H.guideActionLabel(step)
 	local tab, quest = step.tab, step.quest
 	if step.introStage == "name" then return "이름 등록 창 열기" end

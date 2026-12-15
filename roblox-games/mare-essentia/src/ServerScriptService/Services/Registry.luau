@@ -12,6 +12,7 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 	S.State = require(script.Parent.State)(D)
 	S.MarketClass = require(script.Parent.Market)(D)
 	S.Trade = require(script.Parent.Trade)(D, S)
+	S.MarketOperator = require(script.Parent.MarketOperator).bind(D, S)
 	S.Perk = require(script.Parent.Perk)(D, S)
 	S.Econ = require(script.Parent.Econ)(D, S)
 	S.Harbor = require(script.Parent.Harbor)(D, S)
@@ -22,6 +23,9 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 	S.Boss = require(script.Parent.Boss)(D, S)
 	S.Tavern = require(script.Parent.Tavern)(D, S)
 	S.Sailing = require(script.Parent.Sailing)(D, S)
+	-- Capture requests have a compact Core path, not the world/quest mutation handler loop.
+	S.SeaLifeCapture = require(script.Parent.SeaLifeCapture)(D, S)
+	S.FisheryTracks = require(script.Parent.FisheryTracks)(D, S)
 	S.Discovery = require(script.Parent.Discovery)(D, S)
 	S.Facility = require(script.Parent.Facility)(D, S)
 	S.Story = require(script.Parent.Story)(D, S)
@@ -51,10 +55,11 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 		if court then table.insert(docs, 1, court) end
 		return docs
 	end
+	S.CityInvestment = require(script.Parent.CityInvestment)(D, S)
 	S.View = require(script.Parent.View)(D, S)
 
 	local handlers: ActionMap = {}
-	for _, name in { "Advice", "Cardbook", "Trade", "Harbor", "Order", "Perk", "Shipyard", "Battle", "Boss", "Tavern", "Sailing", "Discovery", "InductionWorkshop", "Facility", "Story", "Codex", "Research", "Knowledge", "History", "Stock", "People", "World", "Diplomacy", "Pace", "Build", "Chronicle", "Quest", "Intro", "ScholarMail", "Econ" } do
+	for _, name in { "Advice", "Cardbook", "Trade", "MarketOperator", "Harbor", "Order", "Perk", "Shipyard", "Battle", "Boss", "Tavern", "Sailing", "Discovery", "InductionWorkshop", "Facility", "Story", "Codex", "Research", "Knowledge", "History", "Stock", "People", "World", "Diplomacy", "Pace", "Build", "Chronicle", "Quest", "Intro", "ScholarMail", "Econ" } do
 		for action, fn in S[name].handlers do
 			assert(handlers[action] == nil, "duplicate action: " .. action)
 			handlers[action] = fn
