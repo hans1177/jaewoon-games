@@ -100,6 +100,19 @@ local random = Random.new()
 local market = S.MarketClass.new()
 local ctx = {
 	localRecipeResearchEvidence = require(ServicesFolder:WaitForChild("WorkshopResearchProof")).read,
+	mineralRoundId = function() return HttpService:GenerateGUID(false) end,
+	mineralIndex = (function()
+		local mineralRandom = Random.new() -- Tile patterns never advance the existing world RNG.
+		return function(count) return mineralRandom:NextInteger(1, count) end
+	end)(),
+	mineralSiteReady = function(name, id)
+		if D.AssetIds["Terrain/" .. name] ~= id then return false end
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		local terrain = library and library:FindFirstChild("Terrain")
+		local model = terrain and terrain:FindFirstChild(name)
+		local mesh = model and model:IsA("Model") and model:FindFirstChildWhichIsA("MeshPart", true)
+		return not not (mesh and mesh.MeshId ~= "")
+	end,
 	-- 흥정 시간: 실제 서버 시계는 서버 진입점에서 주입해 서비스의 CLI 검사를 유지한다.
 	now = function() return workspace:GetServerTimeNow() end,
 	-- Daily practice tokens originate here; clients only receive the one issued to their own session.
@@ -1622,6 +1635,13 @@ local function onInvoke(player, action, payload)
 		end
 		if before ~= desired then session.dirty = true end
 		return wardrobeReply(true, if desired then "의상을 입었어요." else "기본 선장 의상으로 돌아갔어요.")
+	end
+	-- Compact optional field game: no standard quest/economy/reward pipeline per tile.
+	if action == "MineralDiscoveryInput" then
+		local ok, success, note, changed = pcall(S.MineralDiscovery.input, state, payload, ctx)
+		if ok and changed then session.dirty = true end
+		return { ok = ok and success == true, message = if ok then note else "발굴을 이어가지 못했어요.",
+			mineralSync = true, mineralPort = state.portId, mineralDiscovery = S.MineralDiscovery.view(state, ctx) }
 	end
 	S.Room.sync(state)
 	state._marketOperatorReady = store ~= nil and session.canSave == true and session.marketSaveStamp ~= nil
