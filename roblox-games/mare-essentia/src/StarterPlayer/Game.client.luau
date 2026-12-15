@@ -12042,13 +12042,14 @@ function RENDERERS.market()
 		end
 		return H.attachSectionTabs(bar)
 	end)
-	-- [시설 역할 분리] 상인 길드 계약을 별도 영역에 표시한다. 기존 서버 호출 유지.
+	-- 공방의 실제 공개 납품과 정식 길드 계약은 같은 장부 안의 별도 구역에 둔다.
 	if page == "guild" then
-		if hasGuild then
-		add(function() return mkHeader(content, "상인 길드 계약") end)
-		local g = view.guild
-		if g.contract then
-			local c = g.contract
+		local g, farm = view.guild, view.farmWorkshop
+		local active = (g and g.contract) or (farm and farm.contract)
+		local function acceptDelivery(request)
+			call("AcceptContract", request)
+		end
+		local function activeDelivery(c)
 			H.statStrip({ { "납품 준비", string.format("%d/%d", math.min(c.have, c.amount), c.amount), tone = if c.have >= c.amount then "good" else "key" }, { "남은 기간", tostring(c.daysLeft) .. "일", tone = if c.daysLeft <= 2 then "bad" else "key" }, { "계약 보상", H.commas(c.reward) .. "코인", tone = "good" } })
 			add(function()
 				return mkRow(content, string.format("진행 중: %s %d개 → %s", c.goodName, c.amount, c.toPortName), if c.have < c.amount then string.format("추가 확보할 화물 %d개", c.amount - c.have) else "화물 준비 완료 · 지정 항구에서 납품", {
@@ -12057,13 +12058,50 @@ function RENDERERS.market()
 				}, 60)
 			end)
 		end
-		for _, o in g.offers do
-			add(function()
-				return mkRow(content, string.format("%s %d개 → %s", o.goodName, o.amount, o.toPortName), string.format("보상 %d코인 · 명성 +%d", o.reward, o.fame), {
-					{ text = "계약", color = COLORS.blue, onClick = function() call("AcceptContract", { index = o.index }) end },
-				}, 56)
-			end)
+		if farm then
+			local work, offer = farm.work, farm.offer
+			if work then
+				add(function() return mkHeader(content, "지역 공방") end)
+				add(function()
+					local detail = string.format("%s %d개 → %s 1개 · 가공비 %d코인\n보유 %d/%d%s",
+						work.inputName, work.inputQty, work.outputName, work.fee, work.have, work.inputQty,
+						if work.blocked then " · " .. work.blocked else "")
+					return mkRow(content, work.title, detail, {
+						{ text = "1회 가공", color = COLORS.green, enabled = not work.blocked,
+							onClick = function() call("ProcessFarmWork", { workOrder = work.id }) end },
+					}, 82)
+				end)
+			end
+			if offer or farm.contract then
+				add(function() return mkHeader(content, "공방 공개 납품") end)
+				if farm.contract then activeDelivery(farm.contract) end
+				if offer then
+					add(function()
+						return mkRow(content, string.format("%s %d개 → %s", offer.goodName, offer.amount, offer.toPortName),
+							string.format("%s · 보상 %d코인 · 명성 +%d", offer.buyer, offer.reward, offer.fame), {
+								{ text = "계약", color = COLORS.blue, enabled = not active, onClick = function()
+									acceptDelivery({ workOrder = offer.workOrder })
+								end },
+							}, 56)
+					end)
+				end
+			end
 		end
+		if hasGuild then
+			add(function() return mkHeader(content, "상인 길드 계약") end)
+			if g.contract then activeDelivery(g.contract) end
+			for _, o in g.offers do
+				add(function()
+					return mkRow(content, string.format("%s %d개 → %s", o.goodName, o.amount, o.toPortName), string.format("보상 %d코인 · 명성 +%d", o.reward, o.fame), {
+						{ text = "계약", color = COLORS.blue, enabled = not active, onClick = function()
+							acceptDelivery({ index = o.index })
+						end },
+					}, 56)
+				end)
+			end
+		elseif g and g.contract then
+			add(function() return mkHeader(content, "진행 중인 길드 계약") end)
+			activeDelivery(g.contract)
 		end
 		-- 일반 길드 의뢰는 길드 건물 유무와 관계없이 기존 공개 범위를 유지한다.
 	add(function() return mkHeader(content, "길드 의뢰 보드 (7일마다 바뀌어요)") end)
