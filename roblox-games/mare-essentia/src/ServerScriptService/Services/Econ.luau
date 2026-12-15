@@ -504,6 +504,20 @@ return function(D, S)
 		end
 		return { supply = E.tradeSupply(t, goodId), absorb = E.tradeAbsorb(t, goodId) }
 	end
+	-- Retail reuses the existing world embargo read with canonical nation identity.
+	-- Keep the ordinary trade tariff path unchanged; unverified policy still denies retail.
+	function X.marketOperatorPolicy(state, portId)
+		local ok, policy = pcall(function()
+			local w = ensure(state)
+			local aliases = D.Specialties and D.Specialties.NationPower
+			local id = state.nationId
+			if type(id) ~= "string" or not (w and w.nations and w.nations.states and w.towns and w.towns[portId] and E.Nations) then return nil end
+			local home = (aliases and aliases[id]) or id
+			if not w.nations.states[home] then return nil end
+			return E.Nations.tariffPolicy(w.nations, w, portId, home)
+		end)
+		return if ok then policy else nil
+	end
 	-- Local resident demand for the private retail stall. This does not add
 	-- retail purchases to the town warehouse or debit the city treasury.
 	function X.marketOperatorDemand(state)

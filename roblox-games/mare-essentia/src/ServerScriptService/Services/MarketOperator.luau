@@ -155,7 +155,7 @@ function M.bind(D, S)
 	end
 	local function terms(state)
 		local read = S.Econ.marketOperatorDemand
-		local policy = S.Econ.tariffPolicy(state, state.portId)
+		local policy = S.Econ.marketOperatorPolicy(state, state.portId)
 		if not read or not policy or policy.closed then return nil end
 		return read(state)
 	end
