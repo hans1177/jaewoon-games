@@ -36,7 +36,7 @@ MAX_PROOF = 256 * 1024
 PREFLIGHT_WORKERS = 4
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from asset_color_check import color_problem  # noqa: E402
+from asset_color_check import OPAQUE_KNOWLEDGE_CARD, color_problem, opaque_knowledge_card_problem  # noqa: E402
 
 
 def log(*a):
@@ -171,7 +171,7 @@ class Local:
 
 
 # ---------- 검사 ----------
-def check_image(kind, fn, raw, knowledge_card=False):
+def check_image(kind, fn, raw, knowledge_card=False, legacy_knowledge=False):
     from PIL import Image
     if fn.endswith(".png") and raw[:8] != b"\x89PNG\r\n\x1a\n":
         return None, "PNG 머리가 아님"
@@ -234,15 +234,14 @@ def check_image(kind, fn, raw, knowledge_card=False):
             return None, f"대륙 카드는 세로 7:10, 1049×1499 이상 (지금 {w}×{h})"
         if len(raw) < 33 or raw[24] != 8 or raw[25] not in (2, 6):
             return None, "대륙 카드는 8비트 RGB/RGBA PNG 원본만 허용"
+    elif kind == "CardArt" and knowledge_card:
+        if legacy_knowledge:
+            return (fn, raw), None  # Keep previously approved exact bytes; never regrade.
+        if not fn.endswith(".png"):
+            return None, "백과 신규 원화는 1400×2000 불투명 PNG 원본 필요"
+        why = opaque_knowledge_card_problem(raw, already_color_checked=True)
+        return (None, why) if why else ((fn, raw), None)
     elif kind == "CardArt" and fn.endswith(".png") and not fn.startswith("ui_"):
-        # 오너 2026-12-12: 백과 개별 신규 원화는 세로 7:10, 투명 RGBA 원본 그대로 유지.
-        # 정확한 기존 백과 카드 ID만 적용하며 기존 JPG 및 다른 종류의 원화는 보존한다.
-        if knowledge_card and im.mode == "RGBA" and im.getchannel("A").getextrema()[0] == 0:
-            if w < 1049 or h < 1499 or abs(w * 10 - h * 7) > h * 0.05:
-                return None, f"백과 신규 투명 원화는 세로 7:10, 1049×1499 이상 (지금 {w}×{h})"
-            if len(raw) < 33 or raw[24:26] != b"\x08\x06" or im.getchannel("A").getextrema()[1] != 255:
-                return None, "백과 신규 투명 원화는 8비트 RGBA 및 실제 그림·투명 배경 필수"
-            return (fn, raw), None
         # 기존 일반 불투명 카드의 JPG 등록 경로 유지.
         buf = io.BytesIO()
         im.convert("RGB").save(buf, "JPEG", quality=92, optimize=True)
@@ -1075,10 +1074,23 @@ def export_produced_models(src, entries, registry):
     return mirrored
 
 
-def knowledge_card_fields():
-    path = os.path.join(GAME, "docs", "encyclopedia_articles_needed.csv")
+def knowledge_card_fields(game=None):
+    path = os.path.join(game or GAME, "docs", "encyclopedia_articles_needed.csv")
     with open(path, encoding="utf-8-sig", newline="") as handle:
         return {row["card_id"]: row["field"] for row in csv.DictReader(handle)}
+
+
+def existing_knowledge_original_hashes(key, registry, approved):
+    """Existing exact sources may keep their format; a candidate cannot self-declare legacy."""
+    old = registry.get(key, {})
+    legacy = approved.get("transparentKnowledgeReplacements", {}).get(key, {})
+    hashes = set()
+    if old.get("assetType") == "Image" and old.get("assetId") and old.get("usePermissionGranted") is True:
+        hashes.add(old.get("sourceSha256"))
+    if (legacy.get("reviewer") == "VIBE_AGENT_VISUAL_REVIEW"
+            and approved.get("approved", {}).get(key) == legacy.get("sourceSha256")):
+        hashes.add(legacy.get("sourceSha256"))
+    return frozenset(h for h in hashes if isinstance(h, str) and re.fullmatch(r"[0-9a-f]{64}", h))
 
 
 def knowledge_zoology_ids(fields):
@@ -1108,7 +1120,7 @@ def read_listed_bytes(src, path, limit, listed_size, listed_hash, local_source):
     return raw, None, raw_hash
 
 
-def local_preflight(src, path, kind, fn, listed_size, listed_hash, local_source, knowledge_card=False):
+def local_preflight(src, path, kind, fn, listed_size, listed_hash, local_source, knowledge_card=False, knowledge_legacy_hashes=()):
     """Download and validate immutable bytes; only the caller writes the repository ledger."""
     limit = MAX_IMAGE if kind in IMAGE_KINDS else MAX_MODEL
     raw, why, raw_hash = read_listed_bytes(src, path, limit, listed_size, listed_hash, local_source)
@@ -1117,7 +1129,7 @@ def local_preflight(src, path, kind, fn, listed_size, listed_hash, local_source,
     if kind in IMAGE_KINDS:
         from PIL import Image
         try:
-            result, why = check_image(kind, fn, raw, knowledge_card)
+            result, why = check_image(kind, fn, raw, knowledge_card, raw_hash in knowledge_legacy_hashes)
         except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
             return None, "IMAGE_DECODE_INVALID", None, None
     else:
@@ -1254,7 +1266,9 @@ def main():
                 existing = registry.get(kind + "/" + stem, {}) if proof_entry else {}
                 registered_digest = (existing.get("sourceSha256") if existing.get("assetId")
                                      and existing.get("usePermissionGranted") is True else None)
-                asset_job = (src, path, kind, fn, e.get("size"), e.get("content_hash"), bool(local), is_knowledge_card)
+                legacy_hashes = (existing_knowledge_original_hashes("CardArt/" + stem, registry, approved_doc)
+                                 if is_knowledge_card else ())
+                asset_job = (src, path, kind, fn, e.get("size"), e.get("content_hash"), bool(local), is_knowledge_card, legacy_hashes)
                 job = (asset_job, proof_entry, registered_digest, known)
             yield (e, path, kind, fn, stem, model, zoo_key, proof_entries, proof_hash, prev), job, why
 
@@ -1284,11 +1298,27 @@ def main():
             result, why = check_model(fn, result[1], kind, container_checked=True)
         if result and not why:
             out_name, data = result
+            opaque_knowledge = (kind == "CardArt" and stem in card_fields and not CONTINENT.match(fn)
+                                and digest not in existing_knowledge_original_hashes("CardArt/" + stem, registry, approved_doc))
+            if opaque_knowledge:
+                rec["cardArtFormat"] = OPAQUE_KNOWLEDGE_CARD
+            if opaque_knowledge and not zoo_key:
+                key = "CardArt/" + stem
+                previous_approval = approved_doc.get("approved", {}).get(key)
+                if (registry.get(key, {}).get("assetId") or (previous_approval and previous_approval != digest)
+                        or any(os.path.lexists(os.path.join(GAME, "assets", "cardart", stem + ext))
+                               for ext in (".png", ".jpg", ".jpeg", ".png.license.json"))):
+                    rec.update(status="pending_knowledge_replacement", file=out_name, sha256=digest,
+                               reason="KNOWLEDGE_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED")
+                    state["files"][path] = rec
+                    log("DROPBOX_INBOX_KNOWLEDGE_REPLACEMENT_HELD", key)
+                    continue
             if zoo_key:
-                # check_image already validates the canonical 7:10 RGBA original with live alpha.
-                # A JPEG conversion must never stand in for a submitted animal PNG.
-                if out_name != fn or not data.startswith(b"\x89PNG\r\n\x1a\n") or data[24:26] != b"\x08\x06":
-                    why = "ZOOLOGY_ORIGINAL_RGBA_REQUIRED"
+                # Existing transparent receipts keep RGBA; new originals passed decoded opacity above.
+                color_types = (2, 6) if opaque_knowledge else (6,)
+                if (out_name != fn or not data.startswith(b"\x89PNG\r\n\x1a\n")
+                        or len(data) < 33 or data[24] != 8 or data[25] not in color_types):
+                    why = "ZOOLOGY_ORIGINAL_1400X2000_PNG_REQUIRED" if opaque_knowledge else "ZOOLOGY_ORIGINAL_RGBA_REQUIRED"
                     rec.update(status="rejected", reason=why)
                     rejected.append((path, why))
                     state["files"][path] = rec
