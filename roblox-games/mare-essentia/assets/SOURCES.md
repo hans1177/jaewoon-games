@@ -3337,3 +3337,5 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `naval/` | sea_atlantic_islands_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
 | `naval/` | sea_bengal_far.glb | Kenney; Quaternius · CC0-1.0 | https://kenney.nl/assets/nature-kit |
 | `naval/` | sea_bengal_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `terrain/` | field_calicut_pepper.glb | Mare Essentia · Kenney CC0 mesh derivatives · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | field_venice_murano.glb | Mare Essentia · derived from Quaternius and Kenney · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
