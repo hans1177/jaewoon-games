@@ -3508,6 +3508,8 @@ function verifiedRobloxCloudReusablePatterns(binding={}){
   const domains=['ROBLOX_REMOTE_SECURITY','ROBLOX_REPLICATION','ROBLOX_CHARACTER_STATE','ROBLOX_TOUCH_INPUT','ROBLOX_UI_STATE'];
   if(binding?.datastorePassed===true)domains.push('ROBLOX_DATASTORE');
   if(binding?.multiplayerPassed===true)domains.push('ROBLOX_MULTIPLAYER');
+  // 기존 공식 클라우드 자산 연결 증거가 있을 때만 자산 제작·가공 학습으로 환류한다.
+  if(binding?.pass===true&&binding.assetBindingRequired===true&&binding.assetBindingPassed===true)domains.push('ASSET_PRODUCTION','ASSET_ADAPTATION');
   return uniq(domains.map(domain=>'verified-open-cloud-runtime:'+lower(domain).replaceAll('_','-')));
 }
 export function collectVerifiedRobloxCloudRuntimeExperience(companyQueueInput={}){
