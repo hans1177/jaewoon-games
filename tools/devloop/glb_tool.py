@@ -13,7 +13,7 @@
                                                크기 맞추기·큰 텍스처 줄이기
   repair-backdrop-orphans <glb> -o <새후보.glb> --expected-sha256 <해시>
                                                확정된 경관 중복 부모만 로컬 가공(원본·등록·승인 유지)
-  mobile <glb> -o <out> [--ratio 0.5] [--skin-safe]  휴대폰판: 동일 가중치 스킨 정점만 선택적으로 병합
+  mobile <glb> -o <out> [--ratio 0.5] [--skin-safe] [--skin-texture-size 256|512]  휴대폰판: 동일 스킨 정점 병합 또는 텍스처만 경량화
   rename-bones <glb> -o <out> [--to r15|animal]  무료 원본(KayKit·Mixamo·Kenney) 뼈 이름 → 표준 이름(이름만)
   rig <glb> -o <후보.glb> --game <게임폴더> --skeleton <json>  승인 정적 메시의 범용 관절·스킨 가중치 제작
   refine <glb> -o <후보.glb> --game <게임폴더> [--materials 0:steel,1:leather] [--size 256] [--passes 3] [--smooth 0.15] [--sculpt <json>] [--subdivide 1|2] [--preserve-textures] [--project-animal-review]
@@ -831,12 +831,95 @@ def fix(src, out, kind=None, yaw=0, height=None, tex=None):
     return notes
 
 
-def mobile(src, out, ratio=0.5, skin_safe=False):
+def mobile(src, out, ratio=0.5, skin_safe=False, skin_texture_size=None):
     """UV·외곽·부품 보호. 선택형 스킨 경량화는 동일 관절·가중치의 정점만 병합한다."""
     if not 0 < ratio <= 1 or Path(src).resolve() == Path(out).resolve() or (skin_safe and Path(out).exists()):
         raise ValueError("경량화 비율 오류 또는 원본 덮어쓰기 금지")
     original_bytes = Path(src).read_bytes()
     g = Glb(original_bytes)
+    if skin_texture_size is not None:
+        # 동일한 스킨 원본의 거리별 비공개 검수 후보. 원점·메시·UV·모션은 수정하지 않는다.
+        from PIL import Image
+        root = Path(__file__).resolve().parents[2]
+        dst = Path(out).resolve()
+        if (not skin_safe or skin_texture_size not in (256, 512) or dst.exists()
+                or root in dst.parents or dst.suffix != ".glb" or dst == Path(src).resolve()
+                or not g.j.get("skins") or not g.j.get("animations")
+                or len(g.j.get("buffers", [])) != 1 or g.j.get("extensionsUsed") or g.j.get("extensionsRequired")):
+            raise ValueError("비공개 스킨 텍스처 거리별 후보만 허용")
+        images, textures = g.j.get("images", []), g.j.get("textures", [])
+        if not images or any(im.get("mimeType") != "image/png" or "bufferView" not in im for im in images):
+            raise ValueError("내장 PNG 텍스처만 지원")
+        image_views = {im["bufferView"] for im in images}
+        if len(image_views) != len(images) or any("sparse" in a or a.get("bufferView") in image_views for a in g.j.get("accessors", [])):
+            raise ValueError("공유 또는 희소 원본 버퍼 보호")
+        normal_views, color_views = set(), set()
+        for mat in g.j.get("materials", []):
+            for entry in (mat, mat.get("pbrMetallicRoughness", {})):
+                if entry.get("extensions"):
+                    raise ValueError("확장 재질 보호")
+                for name, info in entry.items():
+                    if not name.endswith("Texture") or not isinstance(info, dict):
+                        continue
+                    tex = textures[info["index"]]
+                    if tex.get("extensions") or info.get("extensions") or "source" not in tex:
+                        raise ValueError("확장 텍스처 보호")
+                    vi = images[tex["source"]]["bufferView"]
+                    (normal_views if name == "normalTexture" else color_views).add(vi)
+        if not normal_views or normal_views & color_views or image_views != (normal_views | color_views):
+            raise ValueError("노멀·색상 지도 역할 분리 필요")
+        before_views = [g.view_bytes(i) for i in range(len(g.j.get("bufferViews", [])))]
+        if any(v.get("buffer") != 0 or v.get("extensions") or len(before_views[i]) != v["byteLength"]
+               for i, v in enumerate(g.j["bufferViews"])):
+            raise ValueError("원본 버퍼 범위 오류")
+        preserved = json.dumps({k:v for k,v in g.j.items() if k not in ("bufferViews", "buffers")}, sort_keys=True)
+        replaced, errors = {}, []
+        for im in images:
+            vi = im["bufferView"]
+            with Image.open(io.BytesIO(before_views[vi])) as pic:
+                if pic.mode != "RGB" or pic.size not in ((512,512),(1024,1024)):
+                    raise ValueError("검증된 RGB 정사각형 지도만 지원")
+                if pic.width <= skin_texture_size:
+                    continue
+                if vi in normal_views:
+                    rgb = np.asarray(pic)
+                    vectors = rgb.astype(np.float32) / 127.5 - 1
+                    length = np.linalg.norm(vectors, axis=2)
+                    valid = (vectors[:,:,2] >= 0) & (length >= .5)
+                    if not valid.any() or not np.all(rgb[~valid] == 0):
+                        raise ValueError("검은 여백 외 비정상 노멀 보류")
+                    vectors = np.where(valid[:,:,None], vectors / np.maximum(length[:,:,None], 1e-9), 0)
+                    n = skin_texture_size
+                    k = pic.width // n
+                    vectors = vectors.reshape(n,k,n,k,3).mean((1,3))
+                    length = np.linalg.norm(vectors, axis=2)
+                    active = length > 1e-6
+                    result = np.zeros((n,n,3), dtype=np.uint8)
+                    result[active] = np.rint(np.clip((vectors[active] / length[active,None] + 1)*127.5,0,255)).astype(np.uint8)
+                    err = float(np.max(np.abs(np.linalg.norm(result[active].astype(float)/127.5-1,axis=1)-1)))
+                    if err > .007:
+                        raise ValueError("노멀 단위 길이 복원 오차 초과")
+                    errors.append(err)
+                    output = Image.fromarray(result, "RGB")
+                else:
+                    output = pic.resize((skin_texture_size,skin_texture_size), Image.Resampling.BOX)
+                buf = io.BytesIO()
+                output.save(buf, "PNG", optimize=True)
+                replaced[vi] = buf.getvalue()
+        if not replaced:
+            raise ValueError("실제 축소할 지도 없음")
+        g.repack(replaced)
+        if (preserved != json.dumps({k:v for k,v in g.j.items() if k not in ("bufferViews", "buffers")}, sort_keys=True)
+                or any(g.view_bytes(i) != payload for i,payload in enumerate(before_views) if i not in replaced)):
+            raise ValueError("골격·메시·모션 또는 기존 버퍼 변경")
+        data = g.to_bytes()
+        if len(data) >= len(original_bytes):
+            raise ValueError("텍스처 용량 절감 없음")
+        with dst.open("xb") as f:
+            f.write(data)
+        return [f"거리별 비공개 텍스처 후보 {skin_texture_size}px, {len(replaced)}장",
+                f"파일 {len(original_bytes)} → {len(data)}바이트, 노멀 최대 오차 {max(errors, default=0):.6f}",
+                "모든 비이미지 버퍼와 메시·스킨·애니메이션 보존; 실제 화면 및 등록 미검증"]
     notes, before, after, protected, reduced = [], 0, 0, 0, 0
     skinned = {n["mesh"] for n in g.j.get("nodes", []) if "mesh" in n and "skin" in n}
     for mi, mesh in enumerate(g.j.get("meshes", [])):
@@ -5008,7 +5091,7 @@ def main(argv):
         return 0
     if cmd == "mobile":
         try:
-            print("휴대폰판:", ", ".join(mobile(argv[1], opt("-o"), float(opt("--ratio", 0.5)), "--skin-safe" in argv)))
+            print("휴대폰판:", ", ".join(mobile(argv[1], opt("-o"), float(opt("--ratio", 0.5)), "--skin-safe" in argv, int(opt("--skin-texture-size")) if opt("--skin-texture-size") else None)))
             return 0
         except (ValueError, OSError, TypeError, KeyError, IndexError) as e:
             print("경량화 보류:", e, file=sys.stderr)
