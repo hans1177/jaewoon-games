@@ -287,22 +287,60 @@ function Panel.build(parent, dto, ui)
 	if not choosing or blockedBranch or previousStage ~= stage then
 		memory.permitChoice, memory.permitPage = nil, 1
 	end
-	if stage == "not_ready" then
+	if stage == "not_ready" or (blockedBranch and not noFreeSlot and type(dto.eligibility) == "table") then
 		local requirements = dto.eligibility
-		local shown = false
+		local shown, order = false, 4
+		local function condition(text, tint)
+			label(status, text, tint or color.text, 15, false, order)
+			shown = true
+			order += 1
+		end
 		if type(requirements) == "table" then
-			if whole(requirements.tradeUnits, 0, MAX_INTEGER) and whole(requirements.requiredTradeUnits, 0, MAX_INTEGER) then
-				label(status, string.format("현지 교역 실적 · %d / %d개", requirements.tradeUnits, requirements.requiredTradeUnits),
-					color.text, 15, false, 4)
-				shown = true
+			local homeRequired = requirements.requireHomeNation == true
+			local inHomePort = requirements.homeNation == true
+			local investmentRequired = requirements.requireContribution == true
+			local paidKnown = whole(requirements.contribution, 0, MAX_INTEGER)
+				and whole(requirements.requiredContribution, 1, MAX_INTEGER)
+			local trustKnown = whole(requirements.trust, -MAX_INTEGER, MAX_INTEGER)
+				and whole(requirements.requiredTrust, 0, MAX_INTEGER)
+			local tradeKnown = whole(requirements.tradeUnits, 0, MAX_INTEGER)
+				and whole(requirements.requiredTradeUnits, 0, MAX_INTEGER)
+			local trustOrInvestment = requirements.requireHomeNation == false and requirements.requireContribution == false
+				and paidKnown and trustKnown and tradeKnown
+			if homeRequired then
+				condition(if inHomePort then "본국 항구 조건 · 충족"
+					elseif requirements.homeNation == false then "첫 운영권은 본국 항구에서만 받을 수 있어요."
+					else "본국 항구 여부를 아직 확인하지 못했어요.")
 			end
-			if whole(requirements.trust, -MAX_INTEGER, MAX_INTEGER) and whole(requirements.requiredTrust, 0, MAX_INTEGER) then
-				label(status, string.format("항구 신뢰 · %d / %d점", requirements.trust, requirements.requiredTrust),
-					color.text, 15, false, 5)
-				shown = true
+			if investmentRequired and paidKnown and trustKnown and tradeKnown then
+				condition("정식 교역 실적과 국가 우호도, 직접 투자 조건을 모두 채워야 해요.", color.muted)
+			elseif trustOrInvestment then
+				condition("정식 교역은 필수예요. 국가 우호도와 직접 투자 중 하나도 충족해야 해요.", color.muted)
+			end
+			if tradeKnown then
+				condition(string.format("이 항구 정식 교역 · %d / %d개", requirements.tradeUnits, requirements.requiredTradeUnits))
+			end
+			if trustKnown then
+				condition(string.format("국가 우호도 · %d / %d점", requirements.trust, requirements.requiredTrust))
+			end
+			if paidKnown then
+				condition(string.format("이 항구에 낸 투자금 · %s / %s코인",
+					coins(requirements.contribution), coins(requirements.requiredContribution)))
+			end
+			if whole(requirements.development, 0, MAX_INTEGER) then
+				condition(string.format("현재 항구 발전 · %d단계", requirements.development), color.muted)
+			end
+			-- A host may supply navigation only for a real, legal detailed port. Viewing
+			-- the existing investment page does not dispatch Invest or authorize any payment.
+			local trustMet = trustKnown and requirements.trust >= requirements.requiredTrust
+			if type(ui.onInvest) == "function" and requirements.canInvest ~= false and paidKnown
+				and requirements.contribution < requirements.requiredContribution
+				and (not homeRequired or inHomePort) and (investmentRequired or (trustOrInvestment and not trustMet)) then
+				button(status, "항구 투자 보기", color.paper, function() ui.onInvest() end, order,
+					function() return true end)
 			end
 		end
-		if not shown then label(status, "운영 조건을 아직 확인하지 못했어요.", color.muted, 14, false, 4) end
+		if not shown then condition("운영 조건을 아직 확인하지 못했어요.", color.muted) end
 	elseif stage == "invited" then
 		label(status, npc, color.muted, 15, true, 4)
 		label(status, storyText(story.opening) or "이곳에서 교역소를 맡을 생각이라면, 길드 장부부터 살펴보시오.",
