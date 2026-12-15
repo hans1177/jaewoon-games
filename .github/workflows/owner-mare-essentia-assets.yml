@@ -203,13 +203,28 @@ jobs:
           $root = $env:WARDROBE_PRIVATE
           & $env:VIBE2_BLENDER_BINARY --background --factory-startup --disable-autoexec --python-exit-code 1 --python "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py" -- --measure-reference --prepare-candidates --body-reference (Join-Path $root 'HipToBeSquare.fbx') --body-sha256 66d38448021469d9bd2b0e8e8ac0d20423b18c00058b555a314f79ca1f548cdf --cage-template (Join-Path $root 'Clothing_Cage_Template.fbx') --template-sha256 607b9f630555e89ee0403623b397cf5ab0f4089244253c6481f9bd7d6ecd260f --private-output $root
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_MEASUREMENT_FAILED' }
+      # 정식 학습 엔진이 적립한 장부만 읽기 전용으로 재사용한다. 해당 가지의 코드는 실행하지 않는다.
+      - name: Read existing verified learning memory
+        if: ${{ env.WARDROBE_INVENTORY == 'true' }}
+        uses: actions/checkout@v4
+        with:
+          ref: vibe2-unreal-core
+          path: wardrobe-learning
+          persist-credentials: false
+          lfs: false
+          filter: blob:none
+          sparse-checkout: |
+            .vibe2/experience.json
+          sparse-checkout-cone-mode: false
       - name: Measure and classify unprocessed resident source assets
+        id: resident_measure
         if: ${{ env.WARDROBE_INVENTORY == 'true' }}
         run: |
           $ErrorActionPreference = 'Stop'
-          & $env:VIBE2_BLENDER_BINARY --background --factory-startup --disable-autoexec --python-exit-code 1 --python "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py" -- --resident-inventory --private-output $env:WARDROBE_PRIVATE
+          & $env:VIBE2_BLENDER_BINARY --background --factory-startup --disable-autoexec --python-exit-code 1 --python "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py" -- --resident-inventory --private-output $env:WARDROBE_PRIVATE --learning-root (Join-Path $env:GITHUB_WORKSPACE 'wardrobe-learning')
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_INVENTORY_FAILED' }
       - name: Return private measurement and cage candidates to Dropbox
+        if: ${{ !cancelled() && (success() || (env.WARDROBE_INVENTORY == 'true' && steps.resident_measure.outcome == 'failure')) }}
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
