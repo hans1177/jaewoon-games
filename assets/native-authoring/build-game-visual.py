@@ -25,6 +25,10 @@ PARSER.add_argument('--profile', choices=['background','environment','prop','ite
 PARSER.add_argument('--target', choices=['web','roblox','unity'], required=True)
 PARSER.add_argument('--subject', choices=['generic','rock','crate'], default='generic')
 PARSER.add_argument('--style-json', default='{}')
+PARSER.add_argument('--garment-measurements-json', default='')
+PARSER.add_argument('--garment-pattern', choices=['SHIRT','TUNIC','FLARED_TUNIC','COAT','CAPE','TROUSERS'], default='SHIRT')
+PARSER.add_argument('--garment-fabric', choices=['DEFAULT','LINEN','WOOL','SILK','LEATHER'], default='DEFAULT')
+PARSER.add_argument('--garment-trim', choices=['NONE','TAILORED','BELTED'], default='NONE')
 PARSER.add_argument('--genre', default='')
 PARSER.add_argument('--source-image', default='')
 PARSER.add_argument('--source-license', default='')
@@ -544,7 +548,12 @@ def clothing_asset():
         'hipWidth':1.12,'chestDepth':.72,'waistDepth':.64,'hipDepth':.74,
         'neckWidth':.55,'neckDepth':.39,'sleeveLength':.55,
         'upperArmDiameter':.37,'cuffDiameter':.27,'ease':.045,'fabricThickness':.012}
-    supplied=STYLE.get('garmentMeasurements')
+    if ARGS.garment_measurements_json and 'garmentMeasurements' in STYLE:
+        raise RuntimeError('GARMENT_MEASUREMENTS_AMBIGUOUS')
+    supplied=json.loads(ARGS.garment_measurements_json) if ARGS.garment_measurements_json else STYLE.get('garmentMeasurements')
+    pattern=ARGS.garment_pattern; fabric=ARGS.garment_fabric; tailoring=ARGS.garment_trim
+    if pattern in ('COAT','CAPE','TROUSERS') and tailoring!='NONE':
+        raise RuntimeError('GARMENT_PATTERN_TRIM_NOT_SUPPORTED')
     if supplied is not None and (not isinstance(supplied,dict) or set(supplied)!=set(reference)):
         raise RuntimeError('GARMENT_MEASUREMENTS_COMPLETE_REQUIRED')
     dims=reference if supplied is None else dict(supplied)
@@ -560,7 +569,7 @@ def clothing_asset():
         or dims['cuffDiameter']>dims['upperArmDiameter']*1.2
         or ease>.1*h or thickness>min(ease*.6,h*.025)):
         raise RuntimeError('GARMENT_SEAM_PROPORTION_INVALID')
-    verts=[];faces=[];trim=[];weights={};sleeve_axes={}
+    verts=[];faces=[];trim=[];weights={};sleeve_axes={};face_uv=[]
     # Smooth cubic transition, with at most three nonzero weights at a seam.
     def ease_weight(t):
         t=max(0.,min(1.,t));return t*t*(3.-2.*t)
@@ -571,71 +580,171 @@ def clothing_asset():
     neck=(dims['neckWidth']/2+ease*.4,dims['neckDepth']/2+ease*.4)
     sections=[(0.,hip),(.045,hip),(.20,hip),(.39,waist),(.55,waist),
         (.69,chest),(.80,chest),(.91,chest),(1.,neck)]
-    for z,(rx,ry) in sections:
-        for i in range(segments):
-            angle=i*math.tau/segments
-            # Hem and neckline keep clean seams; restrained folds follow the vertical cloth.
-            fold=1+.025*math.sin(math.pi*z)**2*math.cos(angle*7)
-            upper=ease_weight((z-.30)/.40)
-            weights[len(verts)]={'LowerTorso':1-upper,'UpperTorso':upper}
-            verts.append((rx*fold*math.cos(angle),ry*fold*math.sin(angle),z*h))
-    # Shoulder openings remove exact torso quads. Their oriented boundaries become
-    # sleeve seam vertices; no overlapping cylinders, disconnected cuff or collar.
-    holes={1:[], -1:[]}
-    for row in range(len(sections)-1):
-        for i in range(segments):
-            nxt=(i+1)%segments
-            f=(row*segments+i,row*segments+nxt,(row+1)*segments+nxt,(row+1)*segments+i)
-            side=1 if i in (22,23,0,1) else -1 if i in (10,11,12,13) else 0
-            if row in (5,6) and side:holes[side].append(f)
-            else:
-                if row in (0,len(sections)-2):trim.append(len(faces))
-                faces.append(f)
-    for side,removed in holes.items():
-        boundary={}
-        for f in removed:
-            for i,v in enumerate(f):
-                edge=(v,f[(i+1)%len(f)])
-                if edge[::-1] in boundary:del boundary[edge[::-1]]
-                else:boundary[edge]=True
-        next_vertex=dict(boundary)
-        first=min(next_vertex);seam=[first]
-        while next_vertex[seam[-1]]!=first:
-            seam.append(next_vertex[seam[-1]])
-            if len(seam)>len(boundary):raise RuntimeError('GARMENT_SEAM_LOOP_INVALID')
-        if len(seam)!=len(boundary):raise RuntimeError('GARMENT_SEAM_LOOP_INVALID')
-        n=len(seam)
-        cy=sum(verts[i][1] for i in seam)/n
-        cz=sum(verts[i][2] for i in seam)/n
-        root=max(side*verts[i][0] for i in seam)
-        angles=[math.atan2(verts[i][2]-cz,verts[i][1]-cy) for i in seam]
-        previous=seam
-        length=dims['sleeveLength']
-        arm='Left' if side>0 else 'Right'
-        upper_arm=arm+'UpperArm';lower_arm=arm+'LowerArm'
-        sleeve_axes[arm]=((side*root,cy,cz),(side*(root+length*.52),cy,cz-length*.18*.52),
-            (side*(root+length),cy,cz-length*.18))
-        # Shared shoulder vertices blend with the torso; do not infer limb
-        # membership from object names or move the opposite sleeve.
-        for idx in seam:
-            weights[idx]={k:w*.55 for k,w in weights[idx].items()}
-            weights[idx][upper_arm]=.45
-        for t in (.12,.28,.40,.48,.56,.65,.78,.91,1.):
-            radius=((1-t)*dims['upperArmDiameter']+t*dims['cuffDiameter'])/2+ease*.65
-            ring=[]
-            for angle in angles:
-                fold=1+.025*math.sin(math.pi*t)*math.cos(angle*5)
-                ring.append(len(verts))
-                torso=.45*(1-ease_weight(t/.28))
-                lower=ease_weight((t-.36)/.32)
-                weights[len(verts)]={'UpperTorso':torso,upper_arm:(1-torso)*(1-lower),lower_arm:(1-torso)*lower}
-                verts.append((side*(root+length*t),cy+radius*fold*math.cos(angle),
-                    cz-length*.18*t+radius*fold*math.sin(angle)))
+    # Keep the shoulder openings and rig frame identical; extend and flare only the hem.
+    extension,flare={'SHIRT':(0.,0.),'TUNIC':(.18,.08),'FLARED_TUNIC':(.30,.28),
+        'COAT':(.42,.15),'CAPE':(.30,.24),'TROUSERS':(0.,0.)}[pattern]
+    fold_strength={'DEFAULT':.025,'LINEN':.018,'WOOL':.032,'SILK':.014,'LEATHER':.009}[fabric]
+    # [패턴별 실제 구조] 상의와 외투는 기존 소매 봉제 구조, 망토와 바지는
+    # 각각 별도 표면 위상을 사용하되 재질·두께·스킨·내보내기는 같은 흐름을 사용한다.
+    leg_axes={}
+    if pattern=='CAPE':
+        # Open-front back/shoulder panel: no sealed torso or fake sleeves.
+        cols=25
+        cape_rows=[(-.30,1.24,1.15),(-.24,1.23,1.15),(.04,1.20,1.12),(.38,1.15,1.08),
+            (.66,1.10,1.04),(.84,1.06,1.02),(.94,.88,.84),(1.,0.,0.)]
+        for z,rx,ry in cape_rows:
+            for i in range(cols):
+                angle=-.12*math.pi+1.24*math.pi*i/(cols-1)
+                xrad=chest[0]*rx if z<1. else neck[0]
+                yrad=chest[1]*ry if z<1. else neck[1]
+                pleat=1+fold_strength*1.8*(1-ease_weight((z+.3)/1.3))*math.cos(angle*9)
+                weights[len(verts)]={'UpperTorso':.75+.25*ease_weight((z+.3)/1.3),
+                    'LowerTorso':.25*(1-ease_weight((z+.3)/1.3))}
+                verts.append((xrad*pleat*math.cos(angle),yrad*pleat*math.sin(angle),z*h))
+        for row in range(len(cape_rows)-1):
+            for i in range(cols-1):
+                if row in (0,len(cape_rows)-2) or i in (0,cols-2):trim.append(len(faces))
+                faces.append((row*cols+i,row*cols+i+1,(row+1)*cols+i+1,(row+1)*cols+i))
+                u0=i/(cols-1)*8;u1=(i+1)/(cols-1)*8
+                v0=cape_rows[row][0]*8;v1=cape_rows[row+1][0]*8
+                face_uv.append(((u0,v0),(u1,v0),(u1,v1),(u0,v1)))
+    elif pattern=='TROUSERS':
+        # One waistband/seat, shared crotch seam, two independently moving legs.
+        # Leg dimensions are derived reference proportions until real leg measurements
+        # are supplied by the existing official-body measurement lane.
+        leg_length=h*1.05
+        def leg_join(previous,ring,u_scale,prev_z,next_z):
+            n=len(previous)
             for i in range(n):
                 j=(i+1)%n
-                if t==1.:trim.append(len(faces))
-                faces.append((previous[i],previous[j],ring[j],ring[i]))
-            previous=ring
+                faces.append((previous[i],ring[i],ring[j],previous[j]))
+                u0=i/n*u_scale;u1=(i+1)/n*u_scale
+                face_uv.append(((u0,prev_z/h*8),(u0,next_z/h*8),(u1,next_z/h*8),(u1,prev_z/h*8)))
+        previous=None;last_z=0.
+        for fraction,rx,ry in ((1.28,waist[0],waist[1]),(1.24,waist[0],waist[1]),
+                (1.13,hip[0],hip[1]),(1.,hip[0],hip[1])):
+            ring=[];z=leg_length+(fraction-1.)*h
+            for i in range(segments):
+                angle=i*math.tau/segments;ring.append(len(verts))
+                x=rx*math.cos(angle);y=ry*math.sin(angle)
+                side='Left' if x>=0 else 'Right'
+                leg_weight=.40*(1-ease_weight((fraction-1.)/.24))*abs(math.cos(angle))
+                weights[len(verts)]={'LowerTorso':1-leg_weight,side+'UpperLeg':leg_weight}
+                verts.append((x,y,z))
+            if previous is not None:
+                if fraction==1.24:trim.extend(range(len(faces),len(faces)+segments))
+                leg_join(previous,ring,8.,last_z,z)
+            previous=ring;last_z=z
+        seat=previous;center=len(verts)
+        verts.append((0.,0.,leg_length+.025*h))
+        weights[center]={'LowerTorso':.60,'LeftUpperLeg':.20,'RightUpperLeg':.20}
+        for sign,side,arc in ((1,'Left',range(18,31)),(-1,'Right',range(6,19))):
+            seam=[seat[i%segments] for i in arc]+[center]
+            cx=sign*hip[0]*.52
+            upper=side+'UpperLeg';lower=side+'LowerLeg'
+            leg_axes[side]=((cx,0.,leg_length),(cx,0.,leg_length*.52),(cx,0.,0.))
+            angles=[math.atan2(verts[i][1],verts[i][0]-cx) for i in seam]
+            previous=seam;last_z=leg_length
+            for t,scale in ((.10,.94),(.26,.85),(.40,.75),(.48,.73),(.56,.68),(.72,.62),(.90,.55),(1.,.52)):
+                ring=[];z=leg_length*(1-t)
+                for angle in angles:
+                    knee=math.exp(-((t-.48)/.15)**2)
+                    fold=1+fold_strength*(.5*math.sin(math.pi*t)*math.cos(angle*5)+.65*knee*math.cos(angle*2))
+                    radius_x=hip[0]*.44*scale;radius_y=hip[1]*.82*scale
+                    hip_weight=.32*(1-ease_weight(t/.25));knee_weight=ease_weight((t-.34)/.30)
+                    weights[len(verts)]={'LowerTorso':hip_weight,upper:(1-hip_weight)*(1-knee_weight),
+                        lower:(1-hip_weight)*knee_weight}
+                    ring.append(len(verts))
+                    verts.append((cx+radius_x*fold*math.cos(angle),radius_y*fold*math.sin(angle),z))
+                if t==1.:trim.extend(range(len(faces),len(faces)+len(ring)))
+                leg_join(previous,ring,4.,last_z,z)
+                previous=ring;last_z=z
+    else:
+        for z,(rx,ry) in sections:
+            drape=1-ease_weight(z/.39)
+            for i in range(segments):
+                angle=i*math.tau/segments
+                # Hem and neckline keep clean seams; restrained folds follow the vertical cloth.
+                # A woven/stitched garment uses bounded relief rather than intersecting seam objects.
+                seam_relief=0. if fabric=='DEFAULT' else .004*math.sin(math.pi*z)**2*math.cos(angle*2)**12
+                fold=1+fold_strength*math.sin(math.pi*z)**2*math.cos(angle*7)+seam_relief
+                upper=ease_weight((z-.30)/.40)
+                weights[len(verts)]={'LowerTorso':1-upper,'UpperTorso':upper}
+                verts.append((rx*(1+flare*drape)*fold*math.cos(angle),ry*(1+flare*drape)*fold*math.sin(angle),h*(z-extension*drape)))
+        # Shoulder openings remove exact torso quads. Their oriented boundaries become
+        # sleeve seam vertices; no overlapping cylinders, disconnected cuff or collar.
+        holes={1:[], -1:[]}
+        for row in range(len(sections)-1):
+            for i in range(segments):
+                nxt=(i+1)%segments
+                f=(row*segments+i,row*segments+nxt,(row+1)*segments+nxt,(row+1)*segments+i)
+                side=1 if i in (22,23,0,1) else -1 if i in (10,11,12,13) else 0
+                if pattern=='COAT' and i in (17,18):continue
+                if row in (5,6) and side:holes[side].append(f)
+                else:
+                    if row in (0,len(sections)-2) or (pattern=='COAT' and i in (16,19)):trim.append(len(faces))
+                    faces.append(f)
+                    # Cylindrical sewing panel: unwrap the last face across the
+                    # seam with an independent loop coordinate, not a stretched 0..1 jump.
+                    u0=i/segments;u1=(i+1)/segments
+                    v0=verts[f[0]][2]/h;v1=verts[f[3]][2]/h
+                    # One repeat per approximately 1/8 torso height; keep equal scale on both axes.
+                    circum=math.tau*(chest[0]+chest[1])*.5/h*8
+                    face_uv.append(((u0*circum,v0*8),(u1*circum,v0*8),
+                        (u1*circum,v1*8),(u0*circum,v1*8)))
+        for side,removed in holes.items():
+            boundary={}
+            for f in removed:
+                for i,v in enumerate(f):
+                    edge=(v,f[(i+1)%len(f)])
+                    if edge[::-1] in boundary:del boundary[edge[::-1]]
+                    else:boundary[edge]=True
+            next_vertex=dict(boundary)
+            first=min(next_vertex);seam=[first]
+            while next_vertex[seam[-1]]!=first:
+                seam.append(next_vertex[seam[-1]])
+                if len(seam)>len(boundary):raise RuntimeError('GARMENT_SEAM_LOOP_INVALID')
+            if len(seam)!=len(boundary):raise RuntimeError('GARMENT_SEAM_LOOP_INVALID')
+            n=len(seam)
+            cy=sum(verts[i][1] for i in seam)/n
+            cz=sum(verts[i][2] for i in seam)/n
+            root=max(side*verts[i][0] for i in seam)
+            angles=[math.atan2(verts[i][2]-cz,verts[i][1]-cy) for i in seam]
+            previous=seam
+            length=dims['sleeveLength']
+            arm='Left' if side>0 else 'Right'
+            upper_arm=arm+'UpperArm';lower_arm=arm+'LowerArm'
+            sleeve_axes[arm]=((side*root,cy,cz),(side*(root+length*.52),cy,cz-length*.18*.52),
+                (side*(root+length),cy,cz-length*.18))
+            # Shared shoulder vertices blend with the torso; do not infer limb
+            # membership from object names or move the opposite sleeve.
+            for idx in seam:
+                weights[idx]={k:w*.55 for k,w in weights[idx].items()}
+                weights[idx][upper_arm]=.45
+            prior_t=0.
+            for t in (.12,.28,.40,.48,.56,.65,.78,.91,1.):
+                radius=((1-t)*dims['upperArmDiameter']+t*dims['cuffDiameter'])/2+ease*.65
+                ring=[]
+                for angle in angles:
+                    # Local compression folds at the elbow, tension fading toward the wrist.
+                    elbow=math.exp(-((t-.52)/.17)**2)
+                    bend_relief=0. if fabric=='DEFAULT' else fold_strength*.42*elbow*math.cos(angle*2+.4)*math.sin(t*math.tau*4)
+                    fold=1+fold_strength*math.sin(math.pi*t)*math.cos(angle*5)+bend_relief
+                    ring.append(len(verts))
+                    torso=.45*(1-ease_weight(t/.28))
+                    lower=ease_weight((t-.36)/.32)
+                    weights[len(verts)]={'UpperTorso':torso,upper_arm:(1-torso)*(1-lower),lower_arm:(1-torso)*lower}
+                    verts.append((side*(root+length*t),cy+radius*fold*math.cos(angle),
+                        cz-length*.18*t+radius*fold*math.sin(angle)))
+                for i in range(n):
+                    j=(i+1)%n
+                    if t==1.:trim.append(len(faces))
+                    faces.append((previous[i],previous[j],ring[j],ring[i]))
+                    circum=math.pi*(dims['upperArmDiameter']+ease*1.3)/h*8
+                    v0=prior_t*length/h*8;v1=t*length/h*8
+                    u0=i/n*circum;u1=(i+1)/n*circum
+                    face_uv.append(((u0,v0),(u1,v0),(u1,v1),(u0,v1)))
+                previous=ring;prior_t=t
     # Remove unused interior opening vertices; preserve shared sewing edges.
     used=sorted({i for f in faces for i in f})
     remap={v:i for i,v in enumerate(used)}
@@ -644,15 +753,81 @@ def clothing_asset():
     mesh.update()
     obj=bpy.data.objects.new('TailoredGarment',mesh)
     SCENE.collection.objects.link(obj)
-    finish(obj,MID,0)
+    # Dedicated fabric material preserves the existing palette without altering shared materials.
+    cloth=MID
+    if fabric!='DEFAULT':
+        cloth=MID.copy();cloth.name='GarmentFabric_'+fabric
+        roughness={'LINEN':.82,'WOOL':.90,'SILK':.36,'LEATHER':.57}[fabric]
+        cloth.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value=roughness
+        bsdf=cloth.node_tree.nodes.get('Principled BSDF')
+        bsdf.inputs['Metallic'].default_value=0.
+        # [직물 결] Exportable, periodic procedural texels in actual glTF
+        # base-color / tangent normal / roughness channels. No external images.
+        size=128 if LOW_POLY else 256
+        from array import array
+        height=array('f');colors=array('f');rough=array('f');normals=array('f')
+        frequency={'LINEN':8,'WOOL':6,'SILK':10,'LEATHER':5}[fabric]
+        base=tuple(cloth.diffuse_color[:3])
+        for iy in range(size):
+            for ix in range(size):
+                u=(ix+.5)/size;v=(iy+.5)/size
+                x=u*frequency;y=v*frequency
+                warp=math.sin(x*math.tau);weft=math.sin(y*math.tau)
+                if fabric=='LINEN':
+                    grain=.55*warp**2+.45*weft**2+.14*warp*weft
+                elif fabric=='WOOL':
+                    grain=.34*warp**2+.30*weft**2+.36*math.sin((x+y)*math.tau*.5)**2
+                elif fabric=='SILK':
+                    grain=.76*warp**2+.24*math.sin((y+x*.5)*math.tau)**2
+                else:
+                    grain=.5+.24*math.sin((x+.25*math.sin(y*math.tau))*math.tau)*math.sin(y*math.tau)+.12*math.cos((x-y)*math.tau)
+                height.append(grain)
+                contrast={'LINEN':.10,'WOOL':.13,'SILK':.055,'LEATHER':.085}[fabric]
+                # Convert the palette's linear RGB into an sRGB image buffer.
+                for c in base:
+                    value=max(0.,min(1.,c*(1+contrast*(grain-.5))))
+                    colors.append(12.92*value if value<=.0031308 else 1.055*value**(1/2.4)-.055)
+                colors.append(1.)
+                value=max(0.,min(1.,roughness+(grain-.5)*.10))
+                # glTF roughness is green; zero metalness in blue.
+                rough.extend((1.,value,0.,1.))
+        gain={'LINEN':.70,'WOOL':1.05,'SILK':.35,'LEATHER':.55}[fabric]
+        for iy in range(size):
+            for ix in range(size):
+                dx=(height[iy*size+(ix+1)%size]-height[iy*size+(ix-1)%size])*gain
+                dy=(height[((iy+1)%size)*size+ix]-height[((iy-1)%size)*size+ix])*gain
+                length=math.sqrt(1.+dx*dx+dy*dy)
+                normals.extend((.5-.5*dx/length,.5-.5*dy/length,.5+.5/length,1.))
+        nodes=cloth.node_tree.nodes;links=cloth.node_tree.links
+        for name,pixels,space in (('Color',colors,'sRGB'),('Normal',normals,'Non-Color'),('Roughness',rough,'Non-Color')):
+            image=bpy.data.images.new('Garment_'+fabric+'_'+name,width=size,height=size,alpha=False)
+            image.colorspace_settings.name=space
+            image.pixels.foreach_set(pixels);image.update();image.pack()
+            node=nodes.new('ShaderNodeTexImage');node.image=image;node.extension='REPEAT'
+            if name=='Color':
+                links.new(node.outputs['Color'],bsdf.inputs['Base Color'])
+            elif name=='Normal':
+                normal=nodes.new('ShaderNodeNormalMap');normal.space='TANGENT'
+                links.new(node.outputs['Color'],normal.inputs['Color'])
+                links.new(normal.outputs['Normal'],bsdf.inputs['Normal'])
+            else:
+                channel=nodes.new('ShaderNodeSeparateColor');channel.mode='RGB'
+                links.new(node.outputs['Color'],channel.inputs['Color'])
+                links.new(channel.outputs['Green'],bsdf.inputs['Roughness'])
+        # Face-loop UVs preserve thread direction through the torso and sleeves.
+        uv=mesh.uv_layers.new(name='GarmentSewingUV')
+        for poly,coords in zip(mesh.polygons,face_uv):
+            for loop_idx,coord in zip(poly.loop_indices,coords):
+                uv.data[loop_idx].uv=coord
+    finish(obj,cloth,0)
     mesh.materials.append(ACCENT)
     for i in trim:mesh.polygons[i].material_index=1
     for poly in mesh.polygons:poly.use_smooth=not LOW_POLY
     # [관절 변형] 연결된 재봉 메시의 정점 가중치를 먼저 기록한다.
     # 두께 생성 시 원본과 안쪽 면이 동일한 가중치를 물려받도록 한 뒤
     # 기존 스킨 GLB 경로에 전달한다. 공식 인체 리그가 아닌 제작용 기준 리그다.
-    groups={name:obj.vertex_groups.new(name=name) for name in
-        ('LowerTorso','UpperTorso','LeftUpperArm','LeftLowerArm','RightUpperArm','RightLowerArm')}
+    limb_names=tuple(side+part for side in sleeve_axes for part in ('UpperArm','LowerArm'))+tuple(side+part for side in leg_axes for part in ('UpperLeg','LowerLeg'))
+    groups={name:obj.vertex_groups.new(name=name) for name in ('LowerTorso','UpperTorso',*limb_names)}
     for old_idx,new_idx in remap.items():
         valid={k:w for k,w in weights[old_idx].items() if w>1e-8}
         total=sum(valid.values())
@@ -670,24 +845,134 @@ def clothing_asset():
     bpy.context.view_layer.objects.active=rig
     bpy.ops.object.mode_set(mode='EDIT')
     bones=rig_data.edit_bones
-    pelvis=bones.new('LowerTorso');pelvis.head=(0,0,0);pelvis.tail=(0,0,.40*h)
-    torso=bones.new('UpperTorso');torso.head=pelvis.tail;torso.tail=(0,0,.91*h)
+    pelvis_z=leg_length if pattern=='TROUSERS' else 0.
+    pelvis=bones.new('LowerTorso');pelvis.head=(0,0,pelvis_z);pelvis.tail=(0,0,pelvis_z+.40*h)
+    torso=bones.new('UpperTorso');torso.head=pelvis.tail;torso.tail=(0,0,pelvis_z+.91*h)
     torso.parent=pelvis;torso.use_connect=True
     for side,(shoulder,elbow,wrist) in sleeve_axes.items():
         upper=bones.new(side+'UpperArm');upper.head=shoulder;upper.tail=elbow;upper.parent=torso
         lower=bones.new(side+'LowerArm');lower.head=elbow;lower.tail=wrist;lower.parent=upper;lower.use_connect=True
+    for side,(hip_joint,knee,ankle) in leg_axes.items():
+        upper=bones.new(side+'UpperLeg');upper.head=hip_joint;upper.tail=knee;upper.parent=pelvis
+        lower=bones.new(side+'LowerLeg');lower.head=knee;lower.tail=ankle;lower.parent=upper;lower.use_connect=True
     bpy.ops.object.mode_set(mode='OBJECT')
     # No invented body fitting result: this is the garment's own rest skeleton.
     obj.parent=rig
     deform=obj.modifiers.new('GarmentJointDeformation','ARMATURE')
     deform.object=rig;deform.use_deform_preserve_volume=True
     ASSET_ARMATURES.append(rig)
+    # [재봉 장식] 기존 몸통 정점에서 위치와 스킨을 함께 보간한다.
+    # 의상 외부에 부착된 별도 재질의 실제 메시이며, 기존 기본형은 유지한다.
+    detail_triangles=0;button_count=0;stitch_count=0
+    if tailoring!='NONE':
+        dv=[];df=[];dm=[];dw=[]
+        detail_materials=[MID,ACCENT,DARK,METAL]
+        def add_vertex(pos,w):
+            idx=len(dv);dv.append(tuple(pos));dw.append(w);return idx
+        def add_face(indices,material_index):
+            df.append(tuple(indices));dm.append(material_index)
+        def surface(z,angle,offset=0.):
+            row=next(i for i in range(len(sections)-1) if z<=sections[i+1][0]+1e-9)
+            t=(z-sections[row][0])/(sections[row+1][0]-sections[row][0])
+            t=max(0.,min(1.,t))
+            a=(angle%math.tau)*segments/math.tau
+            i=int(a)%segments;u=a-int(a);j=(i+1)%segments
+            samples=((row*segments+i,(1-t)*(1-u)),(row*segments+j,(1-t)*u),
+                ((row+1)*segments+i,t*(1-u)),((row+1)*segments+j,t*u))
+            point=Vector((0.,0.,0.));w={}
+            for idx,factor in samples:
+                point+=Vector(verts[idx])*factor
+                for key,value in weights[idx].items():w[key]=w.get(key,0.)+value*factor
+            outward=Vector((point.x,point.y,0.)).normalized()
+            return point+outward*offset,w
+        def panel(levels,angles,offset,depth,material_index,closed=False):
+            # Thin closed seam/band patch follows the original cloth, including
+            # the hem flare. Intermediate levels include existing ring breaks.
+            start=len(dv);cols=len(angles);rows=len(levels);count=cols*rows
+            for layer in (offset,offset-depth):
+                for z in levels:
+                    for angle in angles:
+                        point,w=surface(z,angle,layer);add_vertex(point,w)
+            edges={}
+            for row in range(rows-1):
+                for i in range(cols if closed else cols-1):
+                    j=(i+1)%cols
+                    f=(start+row*cols+i,start+row*cols+j,start+(row+1)*cols+j,start+(row+1)*cols+i)
+                    add_face(f,material_index)
+                    add_face(tuple(v+count for v in reversed(f)),material_index)
+                    for k,v in enumerate(f):
+                        edge=(v,f[(k+1)%4])
+                        if edge[::-1] in edges:del edges[edge[::-1]]
+                        else:edges[edge]=True
+            for a,b in edges:add_face((b,a,a+count,b+count),material_index)
+        def levels(lo,hi):
+            return [lo,*[z for z,_ in sections if lo<z<hi],hi]
+        lift=max(thickness*.6,h*.002)
+        angles=[i*math.tau/segments for i in range(segments)]
+        front=math.tau*.75
+        # Neck facing is raised above the same neckline, not a floating torus.
+        panel(levels(.955,1.),angles,lift*1.4,lift*1.8,1,True)
+        placket_half=.065
+        panel(levels(.26,.965),[front-placket_half,front,front+placket_half],lift,lift*1.3,0)
+        # Double rows of short raised stitches follow the placket edges.
+        for sign in (-1,1):
+            a=front+sign*(placket_half-.012)
+            for k in range(18):
+                z=.285+k*.035
+                panel(levels(z,z+.013),[a-.004,a+.004],lift*1.7,lift*.55,1)
+                stitch_count+=1
+        # Lathed rimmed buttons, front facing, with a recessed center.
+        # The whole button shares the skin of its attachment so it cannot
+        # stretch independently of the underlying placket.
+        for z in (.33,.46,.59,.72,.85):
+            point,w=surface(z,front,lift)
+            radius=min(h*.018,waist[0]*.09)
+            depth=radius*.46
+            n=12;start=len(dv)
+            for scale,advance in ((.75,0.),(1.,depth*.35),(1.,depth*.80),(.68,depth),(.60,depth*.65)):
+                for i in range(n):
+                    a=i*math.tau/n
+                    add_vertex(point+Vector((radius*scale*math.cos(a),-advance,radius*scale*math.sin(a))),w)
+            for row in range(4):
+                for i in range(n):
+                    j=(i+1)%n
+                    add_face((start+row*n+i,start+row*n+j,start+(row+1)*n+j,start+(row+1)*n+i),3)
+            add_face(tuple(start+i for i in reversed(range(n))),3)
+            add_face(tuple(start+4*n+i for i in range(n)),3)
+            button_count+=1
+        if tailoring=='BELTED':
+            panel(levels(.405,.465),angles,lift*2.0,lift*2.4,2,True)
+            # Buckle frame follows the belt surface; it has an open center.
+            for lo,hi,aa in ((.398,.411,[front-.115,front+.115]),(.459,.472,[front-.115,front+.115]),
+                    (.411,.459,[front-.115,front-.09]),(.411,.459,[front+.09,front+.115])):
+                panel(levels(lo,hi),aa,lift*3.2,lift*1.4,3)
+        detail_mesh=bpy.data.meshes.new('GarmentTailoringMesh')
+        detail_mesh.from_pydata(dv,[],df);detail_mesh.update()
+        detail=bpy.data.objects.new('GarmentTailoring',detail_mesh);SCENE.collection.objects.link(detail)
+        finish(detail,detail_materials[0],0)
+        for mat in detail_materials[1:]:detail_mesh.materials.append(mat)
+        for poly,index in zip(detail_mesh.polygons,dm):poly.material_index=index
+        for name in groups:detail.vertex_groups.new(name=name)
+        for idx,w in enumerate(dw):
+            valid={k:v for k,v in w.items() if v>1e-8};total=sum(valid.values())
+            for key,value in valid.items():detail.vertex_groups[key].add([idx],value/total,'REPLACE')
+        detail.parent=rig
+        binding=detail.modifiers.new('GarmentTailoringDeformation','ARMATURE')
+        binding.object=rig;binding.use_deform_preserve_volume=True
+        detail_triangles=sum(len(face)-2 for face in df)
     MODULE_PROVENANCE={'kind':'clothing','source':OPEN_SOURCE_MODULES['clothing'],
         'method':'BLENDER_MEASUREMENT_PATTERN_CONNECTED_SEAMS_SOLIDIFY',
         'generatedGeometry':True,'measurementOrigin':'REFERENCE_DIMENSIONS' if supplied is None else 'CALLER_DIMENSIONS_UNVERIFIED',
-        'garmentMeasurements':dims,'connectedSleeves':True,'hasRig':True,
-        'rigKind':'GENERATED_GARMENT_REST_RIG_NOT_OFFICIAL_BODY','boneCount':6,
-        'weightMethod':'CONNECTED_SEAM_AND_ELBOW_SMOOTHSTEP','officialBodyBindingVerified':False,
+        'garmentMeasurements':dims,'connectedSleeves':bool(sleeve_axes),'hasRig':True,
+        'connectedTrouserLegs':pattern=='TROUSERS','openFront':pattern in ('COAT','CAPE'),
+        'legMeasurementOrigin':'TORSO_RELATIVE_REFERENCE_ONLY' if pattern=='TROUSERS' else None,
+        'garmentPattern':pattern,'garmentFabric':fabric,'hemExtensionRatio':extension,
+        'hemFlareRatio':flare,'fabricTreatment':'GEOMETRIC_FOLD_AND_ROUGHNESS_ONLY' if fabric=='DEFAULT' else 'PERIODIC_TEXTILE_COLOR_NORMAL_ROUGHNESS_AND_SEWING_UV',
+        'fabricTextureResolution':0 if fabric=='DEFAULT' else size,
+        'garmentTrim':tailoring,'tailoringTriangles':detail_triangles,'buttonCount':button_count,
+        'stitchCount':stitch_count,'beltGenerated':tailoring=='BELTED','tailoringWearVerified':False,
+        'rigKind':'GENERATED_GARMENT_REST_RIG_NOT_OFFICIAL_BODY','boneCount':len(groups),
+        'weightMethod':'CONNECTED_CROTCH_AND_KNEE_SMOOTHSTEP' if leg_axes else 'TORSO_DRAPE_SMOOTHSTEP' if pattern=='CAPE' else 'CONNECTED_SEAM_AND_ELBOW_SMOOTHSTEP','officialBodyBindingVerified':False,
         'nativeWearVerified':False,'runtimeVerified':False}
 
 
