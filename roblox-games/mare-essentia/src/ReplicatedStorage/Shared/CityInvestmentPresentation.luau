@@ -2,7 +2,7 @@
 -- Existing 항구 투자 rows and optional stage badges on existing real Town models only.
 -- Prices, materials, completed stages and effects come from the current server port view.
 local Panel = {}
-local SECTORS = { farm = "농업", workshop = "공방", scholar = "학술", wharf = "부두", civic = "행정" }
+local SECTORS: {[string]: string} = { farm = "농업", workshop = "공방", scholar = "학술", wharf = "부두", civic = "행정" }
 local MAX_COUNTER = 1000000000
 
 local function number(value, lo, hi)
@@ -80,6 +80,8 @@ end
 
 -- No new buildings, collision or labels on blank placeholders. Same-port existing native
 -- placement decides if a project model is currently present; a receipt isn't render evidence.
+type SignStage = { asset: string, stage: number, title: string }
+
 function Panel.bindStageSigns(folder, portId, facilities, assetIds, putSign)
 	local signs, wantedAssets = {}, {}
 	local previousStamp, dirty = nil, true
@@ -104,19 +106,22 @@ function Panel.bindStageSigns(folder, portId, facilities, assetIds, putSign)
 	end)
 
 	return function(rows)
-		local wanted, byAsset, stamps = {}, {}, {}
+		local wanted: {[string]: SignStage} = {}
+		local byAsset: {[string]: string} = {}
+		local stamps: {string} = {}
 		for _, row in ipairs(if type(rows) == "table" then rows else {}) do
 			local sector = if type(row) == "table" then row.id else nil
 			local asset = sector and row.assetKey
+			local stage = if type(row) == "table" then row.stage else nil
 			if type(sector) == "string" and SECTORS[sector] and not wanted[sector] and type(asset) == "string"
-				and asset:match("^Town/[%w_%-]+$") and not byAsset[asset] and whole(row.stage, 1, 20)
+				and asset:match("^Town/[%w_%-]+$") and not byAsset[asset] and type(stage) == "number" and whole(stage, 1, 20)
 				and whole(assetIds[asset], 1, 9007199254740991) then
 				-- A registered governor/magistrate model elsewhere is not a royal palace.
 				local royal = asset:sub(-7) == "_palace"
 				if not royal or (permitRoyal and sector == "civic" and asset == "Town/london_palace") then
-					wanted[sector] = { asset = asset, stage = row.stage, title = if royal then "왕궁" else SECTORS[sector] }
+					wanted[sector] = { asset = asset, stage = stage, title = if royal then "왕궁" else SECTORS[sector] }
 					byAsset[asset] = sector
-					table.insert(stamps, sector .. ":" .. asset .. ":" .. tostring(row.stage))
+					table.insert(stamps, sector .. ":" .. asset .. ":" .. tostring(stage))
 				end
 			end
 		end
