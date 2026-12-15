@@ -5972,6 +5972,7 @@ local function call(action, payload, harborFieldSite)
 	-- [기존 보상 장부] 서버 요청 이전 후보를 기록해 이번에 발생한 보상만 연결한다.
 	local oldPick = view and view.cardbook and view.cardbook.pick
 	local oldStudy = action=="ReportKnowledge" and view and view.scholarStories or nil
+	local oldDish = (action=="TavernCook" or action=="TavernServeGuest") and view and view.tavernKitchen or nil
 	local oldChestId=if action=="OpenStoryBattleReward" and type(payload)=="table" and view and view.cardAcquisition and view.cardAcquisition.battleChests
 		then payload.id else nil
 	local reportInStory = action=="ReportKnowledge" and player.PlayerGui:FindFirstChild("CardAcquisitionWindow")~=nil
@@ -6167,6 +6168,12 @@ local function call(action, payload, harborFieldSite)
 	end
 	-- 서버 상태 로드가 끝날 때 제목 화면만 한 번 만들고, 실제 게임 창은 이어하기에서 구성한다.
 	-- render가 새 시설 본문을 생성했다면 이미 최신 응답으로 그렸으므로 다시 만들지 않는다.
+	if result.ok and result.view and oldDish and H.tavernMenuPage == "kitchen" and currentTab == "quest" and H.questSection == "tavern" then
+		local scene = require(Shared:WaitForChild("TavernKitchenScene"))
+		local after = result.view.tavernKitchen
+		local reveal = scene.receipt(oldDish,after,action,payload and payload.revision)
+		if reveal then H.tavernDishReveal = {portId=after.portId,revision=after.revision,kind=reveal} end
+	end
 	local existingFacilityRefresh = tradeHallRefresh
 	if not startupStateRequest then render() end
 	if existingFacilityRefresh and tradeHallRefresh == existingFacilityRefresh then
@@ -25640,6 +25647,9 @@ function RENDERERS.board()
 		end)
 	end
 	local page = H.tavernMenuPage or (if q.active or q.grandOffer or #(q.offer or {}) > 0 then "jobs" else "visit")
+	local localKitchen = view.tavernKitchen
+	if localKitchen and localKitchen.portId ~= view.player.portId then localKitchen = nil end
+	if page == "kitchen" and not localKitchen then page = "visit" end
 	-- 서버가 새 제안이나 선택 사건을 돌려주면 해당 내용이 있는 화면을 바로 연다.
 	if q.offer ~= H.tavernShownOffers and #(q.offer or {}) > 0 then
 		local offerKey = tostring(q.offerKind) .. ":" .. tostring(q.offer[1].id)
@@ -25660,15 +25670,17 @@ function RENDERERS.board()
 		bar.Name = "TavernSectionIndex"
 		bar.BackgroundTransparency = 1
 		bar.Size = UDim2.new(1, -6, 0, 52)
-		for n, spec in {{ "visit", "주점 활동" }, { "jobs", "의뢰 장부" }, { "stories", "소문·이야기" }} do
-			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.paper, UDim2.new(1/3, -4, 0, 48), function()
+		local tabs = {{ "visit", "주점 활동" }, { "jobs", "의뢰 장부" }, { "stories", "소문·이야기" }}
+		if localKitchen then table.insert(tabs, { "kitchen", "요리 개발" }) end
+		for n, spec in tabs do
+			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.paper, UDim2.new(1/#tabs, -4, 0, 48), function()
 				if page == spec[1] then return end
 				H.tavernMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, page == spec[1])
 			button.TextSize = 16
 			button.TextWrapped = true
 			button.LayoutOrder = n
-			H.styleInnerTab(button, spec[2], ({ "board", "quest", "journal" })[n], page == spec[1])
+			H.styleInnerTab(button, spec[2], ({ "board", "quest", "journal", "board" })[n], page == spec[1])
 		end
 		return H.attachSectionTabs(bar)
 	end)
@@ -25764,11 +25776,38 @@ function RENDERERS.board()
 	end
 	return
 	end
-	if page == "visit" then
-	-- 3) 주점에서 할 수 있는 일
-	add(function() return mkHeader(content, "주점에서") end)
+	if page == "kitchen" and localKitchen then
+	add(function() return mkHeader(content, "요리 개발") end)
 	do
-		local kitchen = view.tavernKitchen
+		local kitchen = localKitchen
+		if kitchen.phase ~= "recipe" then
+			add(function()
+				local stage = require(Shared:WaitForChild("TavernKitchenScene"))
+				local portScene = workspace:FindFirstChild("PortScene")
+				local guest
+				if portScene and portScene:GetAttribute("PortSceneActive") == true
+					and portScene:GetAttribute("CityPortVisualIdentity") == kitchen.portId then
+					local score = -1
+					for _, npc in game:GetService("CollectionService"):GetTagged("MareResident") do
+						local job = npc:GetAttribute("Job")
+						if npc:IsA("Model") and npc.Archivable and npc:IsDescendantOf(portScene)
+							and npc:GetAttribute("ResidentName") and npc:FindFirstChild("UpperTorso",true) then
+							local rank = if job=="fisher" or job=="laborer" or job=="sailor" then 2 else 1
+							if npc:GetAttribute("NpcAppearanceState") == "ready" then rank += 3 end
+							if rank > score or (rank == score and npc:GetAttribute("ResidentName") < guest:GetAttribute("ResidentName")) then
+								guest,score = npc,rank
+							end
+						end
+					end
+				end
+				local reveal = H.tavernDishReveal
+				local event = reveal and reveal.portId == kitchen.portId and reveal.revision == kitchen.revision and reveal.kind or nil
+				H.tavernDishReveal = nil
+				return stage.build(kitchen,event,{Instance=Instance,Vector3=Vector3,Color3=Color3,CFrame=CFrame,
+					resident=guest,workspaceOwner=player.PlayerGui,tweens=game:GetService("TweenService"),
+					reduced=game:GetService("GuiService").ReducedMotionEnabled})
+			end)
+		end
 		if kitchen and kitchen.portId == view.player.portId and kitchen.regional then
 			add(function()
 				local labels, actions = {}, {}
@@ -25828,6 +25867,11 @@ function RENDERERS.board()
 			end)
 		end
 	end
+	return
+	end
+	if page == "visit" then
+	-- 주점의 기존 일상 활동과 요리 개발은 탭을 나눈다.
+	add(function() return mkHeader(content, "주점에서") end)
 	add(function()
 		return H.tileGrid({
 			{ icon = "quest", title = "일반 소문 듣기", sub = "무료 · 무작위 소식", btn = "듣기", color = COLORS.blue, onClick = function() call("TavernRumor") end },
@@ -30614,8 +30658,8 @@ function H.openGuideDestination(tab, step)
 		return
 	end
 	if tab == "board" and step and step.tavernKitchen then
-		H.tavernMenuPage = "visit"
-		openTab("board",nil,nil,"visit",true)
+		H.tavernMenuPage = "kitchen"
+		openTab("board",nil,nil,"kitchen",true)
 		return
 	end
 	if tab == "scholar" and step and step.knowledgeCardId then
