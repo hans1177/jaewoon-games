@@ -5972,6 +5972,16 @@ local function call(action, payload, harborFieldSite)
 		return nil
 	end
 	if DEBUG_LOG then print("[Game] call", action, ok, type(result) == "table" and result.ok, type(result) == "table" and result.message or result) end
+	if action == "MineralDiscoveryInput" and result.mineralSync then
+		if view and view.player and view.player.portId == result.mineralPort then
+			view.mineralDiscovery = result.mineralDiscovery
+			message, messageOk = result.message, result.ok
+			local y = content.CanvasPosition.Y
+			render()
+			content.CanvasPosition = Vector2.new(0, y)
+		end
+		return result
+	end
 	if not ok or type(result) ~= "table" then
 		message, messageOk = "서버와 연결하지 못했어요", false
 		if not startupStateRequest then render() end
@@ -14961,6 +14971,18 @@ function RENDERERS.explore()
 				content.CanvasPosition = Vector2.zero; render()
 			end, true)
 		end)
+		if view.mineralDiscovery and view.mineralDiscovery.site == selected.id then
+			add(function()
+				return require(Shared.MineralDiscoveryPanel).build(content, view.mineralDiscovery, {
+					env = { Instance = Instance, Enum = Enum, UDim2 = UDim2, UDim = UDim },
+					button = mkButton, label = mkLabel, colors = COLORS,
+					onAction = function(verb, id, tile)
+						if busy or inField then return end
+						call("MineralDiscoveryInput", {verb = verb, site = selected.id, id = id, tile = tile})
+					end,
+				})
+			end)
+		end
 		add(function()
 			local site = selected
 			local reason = if site.left == 0 then "모두 조사했어요" elseif not site.unlocked then site.locked or "연구 조건 필요" elseif site.fieldCheckpoint then "이어하기 가능" elseif site.floodState == "reopened" then "수위가 내려 입장 재개" else "탐험 가능"
@@ -25630,6 +25652,22 @@ function RENDERERS.board()
 	end)
 	return
 	end
+	if view.mineralDiscovery then
+		add(function()
+			local d = view.mineralDiscovery
+			local buttons = if not d.rumor then {{
+				text = "철광 단서 듣기", color = COLORS.gold, onClick = function()
+					call("MineralDiscoveryInput", {verb = "hear", site = d.site})
+				end,
+			}} else {{
+				text = "철광 탐험지 보기", color = COLORS.blue, onClick = function()
+					H.exploreSiteId, H.exploreFilter = d.site, "all"
+					openTab("explore", nil, nil, nil, true)
+				end,
+			}}
+			return mkRow(content, "광산에서 돌아온 짐꾼", d.rumor or "짐꾼이 내민 붉은 돌에는 어디서 온 물건인지 표시가 없다.", buttons, 84)
+		end)
+	end
 	-- 4) 소문에서 나온 선택 사건
 	if q.rumorEvent then
 		local j = q.rumorEvent
@@ -25644,7 +25682,7 @@ function RENDERERS.board()
 		end
 	end
 	-- 5) 이 항구의 이야기 (수상한 손님이 광장에 서 있던 시절의 이야기도 이곳에서 들어요)
-	if not q.rumorEvent and #(view.story or {}) == 0 then
+	if not view.mineralDiscovery and not q.rumorEvent and #(view.story or {}) == 0 then
 		add(function() return mkLabel(content, "현재 들을 수 있는 이야기가 없어요.", 16, INK_SOFT, false) end)
 	end
 	if view.story and #view.story > 0 then
