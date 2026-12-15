@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-15 14:48 UTC
+갱신: 2026-12-15 15:04 UTC
 
 ## 전체 대기·재검사
 
@@ -26,6 +26,12 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-15T15:04Z | `/Vibe2Transfer/inbox/CardArt/site_ayutthaya.png` | 후보 반입 |  |
+| 2026-12-15T15:04Z | `/Vibe2Transfer/inbox/CardArt/bot_orchid.png` | 후보 반입 |  |
+| 2026-12-15T15:04Z | `/Vibe2Transfer/inbox/CardArt/sa_angkor_water_network.png` | 후보 반입 |  |
+| 2026-12-15T15:04Z | `/Vibe2Transfer/inbox/CardArt/site_goree.png` | 후보 반입 |  |
+| 2026-12-15T15:04Z | `/Vibe2Transfer/inbox/CardArt/af_timbuktu_important_stars.png` | 후보 반입 |  |
+| 2026-12-15T15:04Z | `/Vibe2Transfer/inbox/CardArt/af_sahel_justice_manuscript.png` | 후보 반입 |  |
 | 2026-12-15T14:47Z | `/Vibe2Transfer/inbox/CardArt/ea_hunminjeongeum_haerye.png` | 후보 반입 |  |
 | 2026-12-15T14:47Z | `/Vibe2Transfer/inbox/CardArt/bot_ginseng_root.png` | 후보 반입 |  |
 | 2026-12-15T14:47Z | `/Vibe2Transfer/inbox/CardArt/ea_donguibogam_1613.png` | 후보 반입 |  |
@@ -100,9 +106,3 @@
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/am_bison.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/am_moose.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/pac_tasmanian_devil.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_elk.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_orangutan.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_oryx.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/am_sloth.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/pac_kangaroo.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/pac_koala.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
