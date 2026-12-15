@@ -17,6 +17,7 @@ local D = {
 	Ports = require(Shared:WaitForChild("Ports")),
 	PortCultures = require(Shared:WaitForChild("PortCultures")),
 	AssetIds = require(Shared:WaitForChild("AssetIds")),
+	RareSeaObservation = require(Shared:WaitForChild("RareSeaObservation")),
 	PortEras = require(Shared:WaitForChild("PortEras")),
 	SeaCards = require(Shared:WaitForChild("SeaCards")),
 	SeaLifeCaptureCatalog = require(Shared:WaitForChild("SeaLifeCaptureCatalog")),
@@ -114,6 +115,17 @@ local ctx = {
 		-- encounter evidence, approved game equipment and a durable capture receipt owner.
 	},
 	fishSchoolId = function() return HttpService:GenerateGUID(false) end,
+	rareSeaId = function() return HttpService:GenerateGUID(false) end,
+	rareSeaModelReady = function(key, assetId)
+		if not D.AssetIds[key] or D.AssetIds[key] ~= assetId then return false end
+		local name = key:match("^Animals/([%w_]+)$")
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		local animals = library and library:FindFirstChild("Animals")
+		local model = name and animals and animals:FindFirstChild(name)
+		return model ~= nil and model:IsA("Model")
+			and model:FindFirstChildWhichIsA("MeshPart", true) ~= nil
+			and model:FindFirstChildWhichIsA("Bone", true) ~= nil
+	end,
 	rng = function()
 		return random:NextNumber()
 	end,
@@ -1292,6 +1304,11 @@ local function onInvoke(player, action, payload)
 		return reply(state, false, "알 수 없는 요청")
 	end
 
+	-- Observation is transient, has no reward and does not run quest/market/save on each input.
+	if action == "VoyageRareObservation" then
+		local ok, success, message, observation = pcall(handler, state, payload, ctx)
+		return { ok = ok and success == true, message = if ok then message or "" else "관찰을 이어가지 못했어요.", observation = if ok then observation else nil }
+	end
 	local previousCheckpoint = if action == "FieldCheckpoint" then state.stats.fieldCheckpoint else nil
 	local questEvidence=S.Quest.actionEvidence(state,action)
 	local ok, success, message, fieldRunId, fieldEncounter = pcall(handler, state, payload, ctx)
@@ -1300,7 +1317,8 @@ local function onInvoke(player, action, payload)
 		return reply(state, false, "오류가 발생했어요")
 	end
 	if action == "Sail" and success then
-		local captureOk, captureError = pcall(S.SeaLifeCapture.noteSail, state, ctx.seaLifeCapture, payload.fishSchool == true)
+		local quietObservation = state.voyageEvent and state.voyageEvent.rareObservation ~= nil
+		local captureOk, captureError = pcall(S.SeaLifeCapture.noteSail, state, ctx.seaLifeCapture, payload.fishSchool == true and not quietObservation)
 		if not captureOk then warn("[Core] sea life offer skipped:", captureError) end
 	end
 	if action == "VoyageFishSchool" then
