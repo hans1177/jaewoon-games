@@ -3809,10 +3809,18 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 					if pole.Magnitude < 0.005 then continue end
 					-- 원래 굽힘 방향과 발목-바닥 높이를 모델 피벗 기준으로 보존한다.
 					groundChains[limb.group] = { upper = upper, knee = knee, foot = foot, kneeBase = knee.Transform,
-						footBase = foot.Transform, pole = basePivot:VectorToObjectSpace(pole.Unit),
+						footBase = foot.Transform, length = l1 + l2, pole = basePivot:VectorToObjectSpace(pole.Unit),
 						sole = math.clamp(c.Y - pos.Y, 0, math.min(l2, 0.8)), phase = limb.phase, side = limb.side }
 				end
 			end
+			-- 기존 종별 보폭을 실제 다리 길이로 제한한다. 모든 발의 뼈 계층이 확인된 경우만 적용한다.
+			local stepSize = stepOf[species] or 2.5
+			local chainCount, strideLimit = 0, stepSize
+			for _, chain in groundChains do
+				chainCount += 1
+				strideLimit = math.min(strideLimit, chain.length * 0.55 / 0.6)
+			end
+			if chainCount == requiredLegs then stepSize = math.max(0.05, strideLimit) end
 			m:SetAttribute("AnimalFacing", if facingKnown then "ANATOMICAL_FORWARD" else "UNVERIFIED_STATIC")
 			m:SetAttribute("AnimalLegGroups", legCount)
 			m:SetAttribute("AnimalRequiredLegGroups", requiredLegs)
@@ -3821,7 +3829,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				elseif #animalJoints + #animalParts > 0 then "IDLE_ONLY" else "STATIC_UNRIGGED")
 			table.insert(walkers, { model = m, base = basePivot, mode = "animal",
 				akind = k[2], phase = rng:NextNumber(0, 10), gait = gaitOf[species] or 7,
-				stepSize = stepOf[species] or 2.5, hd = 0, animalType = species,
+				stepSize = stepSize, hd = 0, animalType = species,
 				animalJoints = animalJoints, animalParts = animalParts, canWalk = canWalk, homeFloor = pos.Y,
 				forward = rigForward,
 				groundOffset = 0, groundTarget = 0, groundCheckAt = 0, travelPhase = 0,
@@ -12468,7 +12476,7 @@ function PortScene.build(info, onFacility)
 					local speed = if dt > 0 then walked / dt else 0
 					local moving = hasGait and w.span ~= nil and alignment > 0.25 and speed > 0.08
 					if moving then
-						w.travelPhase += walked * (2 * math.pi / w.stepSize)
+						w.travelPhase = (w.travelPhase + walked * (2 * math.pi / w.stepSize)) % (2 * math.pi)
 					end
 					-- [가축별 생활] 정지 시 먹이·물·정리·휴식·귀 움직임, 이동 중 실제 보행.
 					local cycle = (t * 0.56) % 21
@@ -12498,6 +12506,15 @@ function PortScene.build(info, onFacility)
 					-- [다점 접지] 승인 바닥에서 중심과 기준 발 위치를 같은 기존 주기로 읽는다.
 					-- 렌더 높이·경사만 보정하고 이동 속도·거리·관절 원본은 유지한다.
 					local heading = CFrame.Angles(0, w.hd, 0) * w.base.Rotation
+					-- 정지·회전·원거리 또는 발을 드는 구간에서 이전 지지발 위치를 재사용하지 않는다.
+					for _, chain in w.groundChains do
+						local gait = ((w.travelPhase + chain.phase) % (2 * math.pi)) / (2 * math.pi)
+						if not close or not moving or alignment == 0 or gait >= 0.6
+							or (chain.lastGait and gait < chain.lastGait) then
+							chain.planted = nil
+						end
+						chain.lastGait = gait
+					end
 					if close and now >= w.groundCheckAt then
 						w.groundCheckAt = now + 0.18 + (w.phase % 0.08)
 						local ground = workspace:Raycast(
@@ -12513,12 +12530,17 @@ function PortScene.build(info, onFacility)
 							local samples, normalSum = {}, Vector3.zero
 							for _, foot in w.groundFeet do
 								local at = destination + heading:VectorToWorldSpace(foot.point)
-								local hit = workspace:Raycast(Vector3.new(at.X, w.homeFloor + 7, at.Z),
+								local chain = w.groundChains[foot.group]
+								-- 같은 발의 지지점에서 기존 조회를 수행한다. 새 지면 질의는 추가하지 않는다.
+								local probe = if chain and chain.planted then chain.planted else at
+								local hit = workspace:Raycast(Vector3.new(probe.X, w.homeFloor + 7, probe.Z),
 									Vector3.new(0, -14, 0), animalGround)
 								if hit and hit.Normal.Y > 0.7 and math.abs(hit.Position.Y - w.homeFloor) < 1.4 then
 									table.insert(samples, { foot = foot.point, y = hit.Position.Y })
 									w.groundHits[foot.group] = { position = hit.Position, normal = hit.Normal }
 									normalSum += hit.Normal
+								elseif chain then
+									chain.planted = nil
 								end
 							end
 							-- 모든 발판이 유효할 때만 경사 적용. 12도 이상 기울이지 않는다.
@@ -12617,7 +12639,7 @@ function PortScene.build(info, onFacility)
 							limb.pose = (limb.pose or CFrame.identity):Lerp(targetPose, blend)
 							limb.joint.Transform = limb.base * limb.pose
 						end
-						-- [발별 접지] 기존 보행 자세를 기준으로 실제 지면의 높이만 보정한다.
+						-- [발별 접지] 기존 보행 자세를 기준으로 지지발의 월드 위치와 실제 지면 높이를 보정한다.
 						-- 두 분절 길이를 유지하고 무릎 굽힘 방향과 발목 자세를 보존한다.
 						for group, chain in w.groundChains do
 							local upper, knee, foot = chain.upper, chain.knee, chain.foot
@@ -12631,20 +12653,33 @@ function PortScene.build(info, onFacility)
 								-- 지지 구간은 지면을 따라가고 들어 올리는 구간은 기존 보행을 보존한다.
 								weight = if gait < 0.6 then math.min(1, gait / 0.08, (0.6 - gait) / 0.08) else 0
 							elseif action == "scratch" or action == "stretch" then weight = 0 end
-							if not hit or weight <= 0 then continue end
+							if not hit then chain.planted = nil; continue end
 							local u = upper.TransformedWorldCFrame
 							local kl, fl = knee.CFrame * chain.kneeBase, foot.CFrame * chain.footBase
 							local k, f = u * kl, u * kl * fl
 							local a, b, c = u.Position, k.Position, f.Position
 							local l1, l2 = (b - a).Magnitude, (c - b).Magnitude
 							if math.min(l1, l2) < 0.015 then continue end
-							local delta = c - hit.position
-							if Vector3.new(delta.X, 0, delta.Z).Magnitude > math.max(0.25, l1 + l2) then continue end
-							-- 캐시된 지면의 법선으로 현재 발 위치 높이를 예측한다. 추가 레이캐스트는 하지 않는다.
+							-- 지지 구간에 들어온 발의 XZ를 고정하고 스윙·회전 시 해제한다.
+							if moving and gait < 0.6 and not chain.planted then chain.planted = c end
+							if weight <= 0 then continue end
+							local anchor = chain.planted or c
+							local horizontal = Vector3.new(anchor.X-c.X, 0, anchor.Z-c.Z)
+							local limit = math.min(l1, l2) * 0.45
+							if horizontal.Magnitude > limit then
+								-- 도달 범위를 넘은 지지점은 강제로 끌지 않고 현재 발 위치로 복귀한다.
+								chain.planted = if moving and gait < 0.6 then c else nil
+								horizontal = Vector3.zero
+							end
+							local target = c + horizontal * weight
+							local delta = target - hit.position
+							if Vector3.new(delta.X, 0, delta.Z).Magnitude > math.max(0.25, l1 + l2) then chain.planted = nil; continue end
+							-- 기존 지면 법선으로 목표 위치 높이를 예측한다.
 							local floorY = hit.position.Y - (hit.normal.X * delta.X + hit.normal.Z * delta.Z) / hit.normal.Y
 							local correction = math.clamp(floorY + chain.sole - c.Y, -math.min(l1,l2)*0.28, math.min(l1,l2)*0.28) * weight
-							if math.abs(correction) < 0.001 then continue end
-							local reach = c + Vector3.yAxis * correction - a
+							local offset = horizontal * weight + Vector3.yAxis * correction
+							if offset.Magnitude < 0.001 then continue end
+							local reach = c + offset - a
 							if reach.Magnitude < 0.001 then continue end
 							local dir = reach.Unit
 							local dist = math.clamp(reach.Magnitude, math.abs(l1-l2)+0.001, l1+l2-0.001)
