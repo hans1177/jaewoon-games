@@ -148,9 +148,11 @@ if ARGS.building_spec_json:
     terrain=BUILDING_SPEC.get('terrainFoundation')
     if terrain is not None:
         if (not isinstance(terrain,dict) or not {'frontDrop','backDrop'}<=set(terrain)
-                or set(terrain)-{'frontDrop','backDrop','crossGrade'}
-                or any(not isinstance(v,(int,float)) or isinstance(v,bool)
-                       or not math.isfinite(v) for v in terrain.values())
+                or set(terrain)-{'frontDrop','backDrop','crossGrade','sampleDrops','retainingWalls'}
+                or any(not isinstance(terrain[key],(int,float)) or isinstance(terrain[key],bool)
+                       or not math.isfinite(terrain[key])
+                       for key in ('frontDrop','backDrop','crossGrade') if key in terrain)
+                or type(terrain.get('retainingWalls',False)) is not bool
                 or abs(terrain.get('crossGrade',0.))>.12
                 or abs(terrain['frontDrop']-terrain['backDrop'])/BUILDING_SPEC['depth']>.18
                 or any(not .26<=terrain[key]+sign*terrain.get('crossGrade',0.)*BUILDING_SPEC['width']/2<=1.8
@@ -158,6 +160,22 @@ if ARGS.building_spec_json:
                 or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER')
                 or purpose!='HOUSE' or BUILDING_SPEC.get('columns',False)):
             raise RuntimeError('BUILDING_TERRAIN_FOUNDATION_UNSUPPORTED')
+        samples=terrain.get('sampleDrops')
+        if samples is not None:
+            # 정면에서 후면 순서로 3행, 각 행은 좌→우. 출입 쪽은 기존 경사와 연결한다.
+            if (not isinstance(samples,list) or len(samples)!=9
+                    or any(not isinstance(v,(int,float)) or isinstance(v,bool)
+                           or not math.isfinite(v) or not .26<=v<=1.8 for v in samples)):
+                raise RuntimeError('BUILDING_TERRAIN_SAMPLE_GRID_INVALID')
+            width,depth=BUILDING_SPEC['width'],BUILDING_SPEC['depth']
+            for i,value in enumerate(samples):
+                row,col=divmod(i,3)
+                expected=terrain['frontDrop']+(terrain['backDrop']-terrain['frontDrop'])*row/2+terrain.get('crossGrade',0.)*(col-1)*width/2
+                if abs(value-expected)>(1e-6 if row==0 else .45):
+                    raise RuntimeError('BUILDING_TERRAIN_SAMPLE_DEVIATION_UNSUPPORTED')
+                if ((col>0 and abs(value-samples[i-1])/(width/2)>.35)
+                        or (row>0 and abs(value-samples[i-3])/(depth/2)>.35)):
+                    raise RuntimeError('BUILDING_TERRAIN_SAMPLE_GRADE_UNSUPPORTED')
     bracing=BUILDING_SPEC.get('structuralBracing',False)
     if type(bracing) is not bool or (bracing and (
             storeys!=1 or interior!='OPEN' or purpose not in ('HOUSE','VAULTED_HALL')
@@ -1767,7 +1785,25 @@ def building_asset():
         embed=.12
         corners=[(-hw,-hd),(hw,-hd),(hw,hd),(-hw,hd)]
         corner_drops=[(front_drop if y<0 else back_drop)+cross_grade*x for x,y in corners]
-        if cross_grade==0.:
+        samples=terrain.get('sampleDrops')
+        if samples is not None:
+            grid=[(x,y) for y in (-hd,0.,hd) for x in (-hw,0.,hw)]
+            foundation_vertices=[(x,y,-drop-embed) for (x,y),drop in zip(grid,samples)]
+            foundation_vertices.extend((x,y,0.) for x,y in grid)
+            foundation_faces=[]
+            for row in range(2):
+                for col in range(2):
+                    a=row*3+col
+                    b,c,e=a+1,a+4,a+3
+                    # 비평면 하부는 삼각 분할하고 수평 상부와 바깥 둘레를 폐합한다.
+                    foundation_faces.extend(((c,b,a),(e,c,a),(a+9,b+9,c+9),(a+9,c+9,e+9)))
+            perimeter=(0,1,2,5,8,7,6,3)
+            for i,a in enumerate(perimeter):
+                b=perimeter[(i+1)%len(perimeter)]
+                foundation_faces.append((a,b,b+9,a+9))
+            mesh_object('Architecture_Foundation',foundation_vertices,foundation_faces,stone)
+            corner_drops=[samples[i] for i in (0,2,8,6)]
+        elif cross_grade==0.:
             prism('Architecture_Foundation',
                   [(-hd,-back_drop-embed),(hd,-front_drop-embed),(hd,0.),(-hd,0.)],
                   -hw,hw,stone,True)
@@ -1804,6 +1840,19 @@ def building_asset():
             profile.extend(((x,-k*riser),(x-tread,-k*riser)))
         profile.extend(((hd+landing,0.),(hd,0.)))
         prism('Architecture_TerrainEntranceStairs',profile,-half_width,half_width,stone,True)
+        # 지정된 현장에서 높은 계단의 바깥쪽에 낮은 석재 측벽을 만든다.
+        # 계단 상부 형상을 따라가며 보행 폭을 침범하지 않는다. 실제 토압 설계는 별도다.
+        retaining_count=0
+        if terrain.get('retainingWalls',False) and approach_drop+cross_delta>.60:
+            wall_width=.16
+            coping=.12
+            for sign in (-1,1):
+                x0,x1=(half_width,half_width+wall_width) if sign>0 else (-half_width-wall_width,-half_width)
+                extra_embed=max(0.,cross_grade*x0,cross_grade*x1)
+                wall_profile=[(p,z-extra_embed) for p,z in profile[:2]]
+                wall_profile.extend((p,z+coping) for p,z in profile[2:])
+                prism('Architecture_TerrainStairSideWall_%d'%sign,wall_profile,x0,x1,stone,True)
+                retaining_count+=1
         # 난간은 보행 폭 바깥으로 배치하여 정면 출입구를 가리지 않는다.
         if approach_drop+cross_delta>.60:
             for sign in (-1,1):
@@ -1818,10 +1867,15 @@ def building_asset():
                       [(hd+landing-.14,.87),(end-.14,-count*riser+.87),
                        (end-.14,-count*riser+.97),(hd+landing-.14,.97)],
                       x-.035,x+.035,timber,True)
-        terrain_evidence={'method':'SUPPLIED_COMPOUND_PLANAR_GRADE' if cross_grade else 'SUPPLIED_LONGITUDINAL_GRADE',
+        terrain_evidence={'method':'SUPPLIED_TRIANGULATED_3X3_GRID' if samples is not None else
+                ('SUPPLIED_COMPOUND_PLANAR_GRADE' if cross_grade else 'SUPPLIED_LONGITUDINAL_GRADE'),
             'frontDropMeters':front_drop,'backDropMeters':back_drop,
             'foundationEmbedMeters':embed,'grade':slope,'crossGrade':cross_grade,
             'foundationCornerDropMeters':dict(zip(('FRONT_LEFT','FRONT_RIGHT','BACK_RIGHT','BACK_LEFT'),corner_drops)),
+            'foundationSampleDropsMeters':samples,'foundationSampleCount':len(samples) if samples is not None else 4,
+            'stairSideWallCount':retaining_count,'stairSideWallGeometricOnly':True,
+            'approachTerrainModel':'EXTRAPOLATED_FRONT_PLANE',
+            'soilPressureVerified':False,
             'floorElevationMeters':0.,'minimumTreadClearanceMeters':min_clearance,
             'approachRiserRangeMeters':[riser-cross_delta,riser+cross_delta],
             'entranceRunMeters':run,'entranceRiserCount':count+1,'entranceTreadCount':count,
