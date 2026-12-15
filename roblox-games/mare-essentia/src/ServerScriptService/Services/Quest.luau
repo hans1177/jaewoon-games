@@ -15,6 +15,7 @@ return function(D, S)
 	local function stockholmIronLore(state,card,lore)
 		return StockholmIronStory.lore(D,S,state,card,lore)
 	end
+	local elminaGold = D.Quests.ElminaGoldEpisode
 	-- Existing saves can retain any number of legitimately active quests.
 
 	-- 발견·방문·연구처럼 플레이어 상태만으로 진행도가 정해지는 퀘스트는 수락하지 않아도 자동으로 보고된다.
@@ -138,6 +139,9 @@ return function(D, S)
 		elseif quest.kind == "court_survey" then
 			return if (a.delivered or 0) >= quest.amount then quest.amount else 0
 		elseif quest.kind=="discover_card" then
+			if elminaGold and quest.id==elminaGold.ids[2] then
+				return if state.portId==elminaGold.portId and elminaGold.sourceConfirmed(D,S,state) then 1 else 0
+			end
 			if quest.portId and (quest.chapter or quest.exploreSite) and state.portId~=quest.portId then return 0 end
 			if quest.exploreSite and quest.cardId and D.Quests.CardAcquisition.isLinkedQuest(quest) and not (a.delivered and a.delivered>=1) then
 				local origin=state.cardOrigins and state.cardOrigins[quest.cardId]
@@ -266,6 +270,8 @@ return function(D, S)
 
 	-- 동료 전용 퀘스트는 호감도가 모자라면 아직 보이지 않는다
 	local function visible(state, quest)
+		local elminaBlock = elminaGold and elminaGold.blockReason(D,S,state,quest.id)
+		if elminaBlock then return false,elminaBlock end
 		if quest.courtLetter and not state.quests.active[quest.id] and not state.quests.done[quest.id] then
 			return false,"왕궁 서신의 지정 현장에서 첫 행동을 진행해 주세요"
 		end
@@ -281,6 +287,8 @@ return function(D, S)
 			return false,"지정 항구에서 이 이야기를 이어갈 수 있어요"
 		end
 		if quest.discoveryClue and not discoveryClueMet(state,quest) then return false,"먼저 현장에서 이야기의 단서를 발견해 주세요" end
+		local silver=D.Quests.PortobeloSilver
+		if silver and silver.ById[quest.id] and state.portId~=silver.port then return false,"포르토벨로에서 인수표와 실제 화물을 확인하세요." end
 		if quest.storyEventAfter and not state.quests.active[quest.id] and not state.quests.done[quest.id]
 			and not state.story[quest.storyEventAfter] then return false,"먼저 앞 장면을 마쳐 주세요" end
 		if quest.storyAfter and not state.quests.active[quest.id] and not state.quests.done[quest.id] and not state.quests.done[quest.storyAfter] then
@@ -860,6 +868,7 @@ return function(D, S)
 	local function offer(state, msgs, how, personId)
 		local pick = nil
 		for _, quest in D.Quests.Quests do
+			if elminaGold and elminaGold.isQuest(quest.id) then continue end -- this local play opens in the Journal, not a random arrival scene.
 			if not state.quests.done[quest.id] and not state.quests.active[quest.id] and not quest.starterGiver and not D.Quests.CardAcquisition.isPortRequest(quest) and not (state.storySeen or {})["quest_lead:"..quest.id] and not isAuto(quest) and visible(state,quest)
 				and not quest.courtLetter and (quest.kind ~= "deliver" or quest.portId == state.portId) then
 				if quest.companionId then

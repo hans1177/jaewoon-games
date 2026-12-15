@@ -672,6 +672,14 @@ function P.using(rt)
 					local st=inspect:FindFirstChildOfClass("UIStroke");if st then st.Enabled=false end
 				end
 			end
+			if row.openKind=="portobeloSilver" and selectedVisible and chosen.id==row.next.id and row.status~="done"
+				and ctx.Quests.PortobeloSilver and ctx.onPortobeloSilverAction then
+				for i,a in ctx.Quests.PortobeloSilver.actions(chosen.questId,view) do
+					rightButton("PortobeloSilverAction_"..i,a.label,function()
+						ctx.onPortobeloSilverAction(chosen.questId,a.kind,a.value)
+					end)
+				end
+			end
 			if selectedVisible and chosen.id==row.next.id and row.status~="done" then
 				right("ActualNextObjective","지금 할 일 · "..(chosen.goal or chosen.title),25,15,false,PAPER_INK)
 				if row.openKind=="stockholmIron" and ctx.onStockholmIron then
@@ -701,6 +709,22 @@ function P.using(rt)
 				local activity=chosen.questId and ctx.journalActivity and ctx.journalActivity(chosen.questId)
 				if activity and ctx.onOpenJournalActivity then
 					rightButton("OpenLinkedJournalActivity",activity,function() ctx.onOpenJournalActivity(chosen.questId) end)
+				end
+			end
+			if row.elminaGold then
+				local episode=view.elminaGoldEpisode
+				local nextAction=episode and episode.nextAction
+				if chosen.picked then right("ElminaRecordedDecision",chosen.picked,24,15,false,PAPER_META) end
+				if chosen.blocked then right("ElminaFieldBlock",chosen.blocked,24,15,false,PAPER_META) end
+				if nextAction and nextAction.id==chosen.id and chosen.id==row.next.id and ctx.onElminaEpisode then
+					if nextAction.kind=="choice" then
+						for _, option in nextAction.choices do
+							rightButton("ElminaDecision_"..option.value,option.label,function() ctx.onElminaEpisode(chosen.id,nextAction.kind,option.value) end)
+						end
+					else
+						local copy=if nextAction.kind=="claim" then "확인한 산지 기록 연결" elseif nextAction.kind=="resurvey" then "사금터에서 산지 재확인" else "사금터 현장 조사"
+						rightButton("ElminaFieldRecord",copy,function() ctx.onElminaEpisode(chosen.id,nextAction.kind) end)
+					end
 				end
 			end
 			if chosen.knowledge then
@@ -740,12 +764,17 @@ function P.using(rt)
 				end
 			end
 			-- Opening a known existing path only changes this window's reading state, never an action remote.
-			if selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="stockholmIron" then
+			if selectedVisible and row.openKind=="rouenOrchard" and chosen.journalDestination and ctx.onRouenOrchard then
+				rightButton("OpenRouenOrchardDestination",chosen.journalButton,function()
+					ctx.onRouenOrchard(chosen.id,chosen.journalDestination)
+				end)
+			elseif selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="rouenOrchard" and row.openKind~="portobeloSilver" and row.openKind~="stockholmIron" then
 				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
 			end
 			-- The current selected node and server-derived status are the only reading authority.
 			-- Keep actionable goals, artwork and buttons above the long text, on mobile and wide layouts.
 			local scene=StoryNarrative.forStage(chosen.questId,chosen.id,chosen.status)
+				or (row.openKind=="portobeloSilver" and ctx.Quests.PortobeloSilver and ctx.Quests.PortobeloSilver.scene(chosen.questId,chosen.status))
 			if scene then
 				right("StoryNarrativeHeading",if chosen.status=="done" then "마무리 기록" else "이야기 본문",25,18,true,PAPER_META)
 				for i,paragraph in scene.prose do

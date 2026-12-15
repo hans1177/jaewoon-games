@@ -2,6 +2,7 @@
 -- Read-only journal projection of existing authored stories; never accepts, travels or awards.
 local J = {}
 local IronEpisode=require(script.Parent.StockholmIronEpisode)
+local RouenOrchard = require(script.Parent.RouenOrchardJournal)
 local ORDER = { Voyage="항해", Cargo="교역", Ground="현장 조사", Naval="해전", Duel="카드 대결" }
 local rank={active=1,available=2,clue=3,done=4}
 function J.project(lat,lon)
@@ -237,6 +238,24 @@ function J.collect(ctx,view)
 		end
 	end
 
+	-- One narrative line: the unchosen ending is never shown as a second quest.
+	local silver=ctx.Quests.PortobeloSilver
+	if silver and (here==silver.port or A.questStatus(view,silver.lead)=="done") then
+		local ns={}
+		for i,id in silver.nodes(view) do
+			local q=id and ctx.Quests.ById[id]
+			if q then
+				local n=questNode(ctx,A,view,q,i)
+				if id==silver.compare and n.status=="done" then n.knowledge=silver.ledger end
+				table.insert(ns,n)
+			else
+				table.insert(ns,node(silver.key..":ending",i,"남겨야 할 기록",silver.port,"clue","사본을 받을 사람을 먼저 정하세요."))
+			end
+		end
+		add({key=silver.key,id=silver.key,name=silver.title,region="new_world",category="history",location="포르토벨로",
+			nodes=ns,edges=linear(ns),teaser=silver.teaser,openKind="portobeloSilver"})
+	end
+
 	for _, arc in A.CompanionStories do
 		local r=(view.companionStories or {})[arc.id]
 		if not r then continue end
@@ -321,6 +340,27 @@ function J.collect(ctx,view)
 			complete=arc.events.lc_5 and arc.events.lc_5.done,teaser=arc.events.lc_1 and arc.events.lc_1.opening,artKnowledge="relic_lostchart"})
 	end
 
+	local elmina=ctx.Quests.ElminaGoldEpisode
+	local elminaView=view.elminaGoldEpisode
+	if elmina and elminaView then
+		local stages={}
+		for i, stage in elminaView.stages do
+			local q=ctx.Quests.ById[stage.id]
+			if q and elmina.ids[i]==q.id then
+				local n=questNode(ctx,A,view,q,i)
+				n.status=stage.status
+				n.blocked=stage.blocked
+				n.picked=stage.picked
+				n.knowledge=if stage.status=="done" then q.cardId else nil
+				table.insert(stages,n)
+			end
+		end
+		if #stages==3 then
+			add({key=elmina.key,id=elmina.key,name=elmina.name,region="africa",category="history",nodes=stages,
+				teaser=elmina.teaser,openKind="localQuest",elminaGold=true})
+		end
+	end
+
 	local history=view.history or {}
 	local function historical(e,live)
 		if not (e and e.id) then return end
@@ -330,6 +370,30 @@ function J.collect(ctx,view)
 	end
 	historical(history.pending,true)
 	for _, event in history.chronicle or {} do if event.known then historical(event,false) end end
+	local orchard = view.rouenOrchardJournal
+	if type(orchard)=="table" and type(orchard.done)=="number" and orchard.done%1==0
+		and orchard.done>=0 and orchard.done<=#RouenOrchard.stages then
+		local ns={}
+		for i,stage in RouenOrchard.stages do
+			local status=if i<=orchard.done then "done" elseif i==orchard.done+1 and orchard.active then "active"
+				elseif i==orchard.done+1 and orchard.action==stage.action then "available" else "clue"
+			local n=node(stage.id,i,stage.title,RouenOrchard.portId,status,if status=="clue" then nil else stage.goal)
+			n.questId=stage.id
+			if i==1 and status=="done" then n.knowledge="bot_apple" end
+			if i==orchard.done+1 then
+				if here==RouenOrchard.portId and orchard.action==stage.action then
+					n.journalDestination,n.journalButton=stage.action,stage.button
+				end
+				if orchard.researchDaysLeft and i==2 then n.goal=stage.goal.." · 남은 게임 날 "..tostring(orchard.researchDaysLeft)
+				elseif orchard.targetDay and (i==4 or i==5) then n.goal=stage.goal.." · 장부상 목표 게임 날 "..tostring(orchard.targetDay)
+				elseif here~=RouenOrchard.portId then n.goal="루앙에 돌아가 이어가세요. "..stage.goal
+				else n.goal=stage.goal end
+			end
+			table.insert(ns,n)
+		end
+		add({key="production:rouen_orchard",name=RouenOrchard.title,region="europe",category="research",nodes=ns,
+			openKind="rouenOrchard",teaser=RouenOrchard.teaser})
+	end
 	local mineCase=view.stockholmIronEpisode
 	if mineCase and mineCase.id==IronEpisode.id and normalPort(ctx,IronEpisode.port) then
 		local nodes={}
