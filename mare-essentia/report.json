@@ -1,6 +1,6 @@
 {
  "round": 3,
- "checked": 1524,
+ "checked": 1532,
  "total": 2002,
  "average": 98.0,
  "byCategory": {
@@ -25,7 +25,7 @@
    "avg": 100.0
   },
   "portraits": {
-   "n": 561,
+   "n": 569,
    "avg": 100.0
   }
  },
@@ -40,7 +40,7 @@
   }
  ],
  "candidates": 6,
- "updated": 1797243482,
+ "updated": 1797320925,
  "backdrops": {
   "refs/heads/mare/mybox-stage/antwerp-willow-river": {
    "revision": "690f482c9c2cbbc64b5b5d1d7d3735f188a9da8c",
@@ -55,6 +55,20 @@
    "at": 1797243482,
    "state": "RETRY_REQUIRED",
    "failure": "CalledProcessError"
+  },
+  "refs/heads/mare/mybox-stage/basra-marsh-20261214": {
+   "revision": "b7e675329b4aa9b7b94c3d3044b635eb6732ca05",
+   "models": {
+    "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_basra_marsh.glb": {
+     "state": "RETRY_REQUIRED",
+     "at": 1797320926,
+     "visualQualityApproved": false,
+     "registrationApproved": false
+    }
+   },
+   "at": 1797320925,
+   "state": "RETRY_REQUIRED",
+   "failure": "SOURCE_PROOF_REQUIRED"
   }
  }
 }
