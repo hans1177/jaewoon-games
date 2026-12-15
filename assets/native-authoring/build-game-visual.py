@@ -50,8 +50,42 @@ PARSER.add_argument('--source-sanitized', choices=['yes','no'], default='no')
 PARSER.add_argument('--sprite-atlas', action='store_true')
 # Same CC0 Blender source-authoring lane; no remote model or separately trusted generator.
 PARSER.add_argument('--reconstruct-json', default='')
+PARSER.add_argument('--building-spec-json', default='')
 ARGV = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 ARGS = PARSER.parse_args(ARGV)
+# 기존 제작기에서 마레 전용 자체 건축 후보만 허용. 공개·등록·런타임 승격과 분리한다.
+BUILDING_SPEC = None
+if ARGS.building_spec_json:
+    if (len(ARGS.building_spec_json)>950 or ARGS.profile!='building'
+            or ARGS.target!='roblox' or ARGS.module!='auto'
+            or not re.fullmatch(r'mare-essentia-[a-z0-9][a-z0-9-]{0,100}',ARGS.asset_id)
+            or ARGS.source_model or ARGS.source_image or ARGS.library_parent_id
+            or ARGS.library_source_sha256 or ARGS.reconstruct_json or ARGS.sprite_atlas
+            or ARGS.hair_spec_json or ARGS.garment_measurements_json or ARGS.opaque_material):
+        raise RuntimeError('BUILDING_NATIVE_MARE_SPEC_REQUIRED')
+    repo=ROOT.parents[1]
+    policy=json.loads((repo/'company-learning'/'platform-release-roadmap.json').read_text(encoding='utf-8'))
+    rule=policy['ownerCanonicalRules']['rule5']['ownerMareOriginalProductionException']
+    if (rule.get('enabled') is not True or rule.get('scope',{}).get('gameId')!='mare-essentia'
+            or rule.get('scope',{}).get('platform')!='ROBLOX'
+            or rule.get('scope',{}).get('assetFamilies')!='ALL_GAME_PRODUCTION_ASSET_FAMILIES'
+            or rule.get('license')!='PROJECT_ORIGINAL_ART'
+            or rule.get('productionAssetsOnly') is not True
+            or rule.get('practiceArtifactPromotionForbidden') is not True
+            or rule.get('existingSecurityAndPromotionGatesPreserved') is not True):
+        raise RuntimeError('BUILDING_OWNER_POLICY_REQUIRED')
+    dst=ARGS.output.resolve()
+    if dst==repo or repo in dst.parents or (dst.exists() and (not dst.is_dir() or any(dst.iterdir()))):
+        raise RuntimeError('BUILDING_PRIVATE_NEW_OUTPUT_REQUIRED')
+    BUILDING_SPEC=json.loads(ARGS.building_spec_json)
+    if not isinstance(BUILDING_SPEC,dict) or set(BUILDING_SPEC)!={'style','width','depth','wallHeight'}:
+        raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
+    if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK'):
+        raise RuntimeError('BUILDING_STYLE_UNSUPPORTED')
+    for field,minimum,maximum in (('width',5.4,12.),('depth',5.,16.),('wallHeight',2.8,4.5)):
+        value=BUILDING_SPEC[field]
+        if not isinstance(value,(int,float)) or isinstance(value,bool) or not math.isfinite(value) or not minimum<=value<=maximum:
+            raise RuntimeError('BUILDING_DIMENSION_OUT_OF_RANGE:'+field)
 # [주민 외형] 자체 원본 허용 범위 및 명시 치수만 사용한다.
 if ARGS.module == 'hair' or ARGS.hair_spec_json:
     if (ARGS.module != 'hair' or not ARGS.hair_spec_json
@@ -67,7 +101,7 @@ if ARGS.library_parent_id and (not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,15
                                or not re.fullmatch(r'[0-9a-fA-F]{64}', ARGS.library_source_sha256)):
     raise RuntimeError('LIBRARY_DERIVATIVE_SOURCE_IDENTITY_INVALID')
 # [기존 CC0 원본 재제작] 임의 파츠·도형 대신 고정된 실제 원본 메시만 허용.
-if ARGS.profile in ('character','creature','building') and (
+if ARGS.profile in ('character','creature','building') and BUILDING_SPEC is None and (
     not ARGS.source_model or not ARGS.library_parent_id
     or ARGS.source_license.strip().lower() not in ('cc0','cc0-1.0')
 ):
@@ -1193,6 +1227,114 @@ def object_asset():
         'runtimeVerified':False}
 
 
+def building_asset():
+    global MODULE_PROVENANCE
+    # 실제 벽 두께·개구부·지붕 단면을 가진 닫힌 건축 메시. 기본 도형 대체 금지.
+    spec=BUILDING_SPEC
+    w,d,h=(float(spec[key]) for key in ('width','depth','wallHeight'))
+    hw,hd=w/2,d/2
+    north=spec['style']=='NORTH_SEA_BRICK'
+    wall=material('Architecture_Wall',(.42,.16,.09) if north else (.78,.61,.39),.89,0.)
+    roof=material('Architecture_Roof',(.15,.20,.23) if north else (.48,.17,.075),.86,0.)
+    stone=material('Architecture_Stone',(.49,.46,.40) if north else (.62,.53,.39),.91,0.)
+    timber=material('Architecture_Timber',(.20,.12,.07),.82,0.)
+    thickness=.30 if north else .38
+    opening_h=min(2.22,h-.42)
+    window_top=h-.48
+    openings=[]
+    # 정면 중앙 출입구 및 양옆 창, 후면과 측면 채광창. 벽 내부를 실제로 비운다.
+    for side in ('FRONT','BACK'):
+        if side=='FRONT': openings.append((side,-.55,.55,0.,opening_h))
+        for t in (-.30,.30):
+            cx=w*t; half=min(.55,w*.085)
+            openings.append((side,cx-half,cx+half,1.02,window_top))
+    for side in ('LEFT','RIGHT'):
+        for t in (-.23,.23):
+            cy=d*t; half=min(.55,d*.085)
+            openings.append((side,cy-half,cy+half,1.02,window_top))
+    xs={-hw,-hw+thickness,hw-thickness,hw}
+    ys={-hd,-hd+thickness,hd-thickness,hd}
+    zs={0.,h}
+    for side,a,b,z0,z1 in openings:
+        (xs if side in ('FRONT','BACK') else ys).update((a,b))
+        zs.update((z0,z1))
+    xs,ys,zs=sorted(xs),sorted(ys),sorted(zs)
+    solid=set()
+    for i in range(len(xs)-1):
+        for j in range(len(ys)-1):
+            for k in range(len(zs)-1):
+                x,y,z=((xs[i]+xs[i+1])/2,(ys[j]+ys[j+1])/2,(zs[k]+zs[k+1])/2)
+                sides=[]
+                if y<-hd+thickness:sides.append(('FRONT',x))
+                if y>hd-thickness:sides.append(('BACK',x))
+                if x<-hw+thickness:sides.append(('LEFT',y))
+                if x>hw-thickness:sides.append(('RIGHT',y))
+                if sides and not any(s==face and a<u<b and z0<z<z1
+                        for face,u in sides for s,a,b,z0,z1 in openings):
+                    solid.add((i,j,k))
+    vertices,faces,index=[],[],{}
+    def mesh_object(name,verts,polys,mat):
+        mesh=bpy.data.meshes.new(name+'Mesh')
+        mesh.from_pydata(verts,[],polys)
+        mesh.update()
+        obj=bpy.data.objects.new(name,mesh)
+        SCENE.collection.objects.link(obj)
+        return finish(obj,mat,0)
+    def vi(p):
+        if p not in index:
+            index[p]=len(vertices)
+            vertices.append((xs[p[0]],ys[p[1]],zs[p[2]]))
+        return index[p]
+    directions=(
+        ((-1,0,0),((0,0,0),(0,0,1),(0,1,1),(0,1,0))),
+        ((1,0,0),((1,0,0),(1,1,0),(1,1,1),(1,0,1))),
+        ((0,-1,0),((0,0,0),(1,0,0),(1,0,1),(0,0,1))),
+        ((0,1,0),((0,1,0),(0,1,1),(1,1,1),(1,1,0))),
+        ((0,0,-1),((0,0,0),(0,1,0),(1,1,0),(1,0,0))),
+        ((0,0,1),((0,0,1),(1,0,1),(1,1,1),(0,1,1))))
+    for i,j,k in sorted(solid):
+        for (di,dj,dk),corners in directions:
+            if (i+di,j+dj,k+dk) not in solid:
+                faces.append(tuple(vi((i+a,j+b,k+c)) for a,b,c in corners))
+    mesh_object('Architecture_OpeningsWallShell',vertices,faces,wall)
+    # 단면을 압출해 실제 면과 두께를 가진 박공지붕·기초·창대·테두리 제작.
+    # front/back caps use opposite winding; all profiles are counterclockwise in X/Z.
+    def prism(name,profile,y0,y1,mat,rotate=False):
+        n=len(profile)
+        verts=[(x,y,z) if not rotate else (y,-x,z) for y in (y0,y1) for x,z in profile]
+        faces=[tuple(range(n)),tuple(reversed(range(n,2*n)))]
+        faces.extend((i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n))
+        return mesh_object(name,verts,faces,mat)
+    prism('Architecture_Foundation',[(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],-hd,hd,stone)
+    rise=hw*(.95 if north else .48)
+    overhang=.24 if north else .36
+    outer=hw+overhang
+    edge=h-rise*overhang/hw
+    t=.13 if north else .18
+    prism('Architecture_PitchedRoof',[(-outer,edge),(0.,h+rise),(outer,edge),
+             (outer,edge+t),(0.,h+rise+t),(-outer,edge+t)],-hd-overhang,hd+overhang,roof)
+    for side,y0,y1 in (('Front',-hd,-hd+thickness),('Back',hd-thickness,hd)):
+        prism('Architecture_Gable_'+side,[(-hw,h),(hw,h),(0.,h+rise)],y0,y1,wall)
+    # 창대는 배수 경사와 드립 단면을 갖는 석재. 창의 빈 공간은 막지 않는다.
+    for i,(side,a,b,z0,z1) in enumerate(openings):
+        if z0==0.:continue
+        if side=='FRONT':
+            prism('Architecture_Sill_'+str(i),[(a-.055,z0-.12),(b+.055,z0-.12),(b+.055,z0),(a-.055,z0)],-hd-.11,-hd,stone)
+        elif side=='BACK':
+            prism('Architecture_Sill_'+str(i),[(a-.055,z0-.12),(b+.055,z0-.12),(b+.055,z0),(a-.055,z0)],hd,hd+.11,stone)
+        else:
+            y0,y1=(-hw-.11,-hw) if side=='LEFT' else (hw,hw+.11)
+            prism('Architecture_Sill_'+str(i),[(-b-.055,z0-.12),(-a+.055,z0-.12),(-a+.055,z0),(-b-.055,z0)],y0,y1,stone,True)
+    # 실제 공간을 비워둔 출입구 위의 보. 다른 창과 실내를 막지 않는다.
+    prism('Architecture_DoorLintel',[(-.64,opening_h),(.64,opening_h),(.64,opening_h+.13),(-.64,opening_h+.13)],-hd-.045,-hd,timber)
+    MODULE_PROVENANCE={'kind':'design','source':OPEN_SOURCE_MODULES['design'],
+        'method':'NATIVE_ARCHITECTURAL_WALL_OPENINGS_AND_ROOF_SECTION',
+        'buildingSpec':spec,'openingCount':len(openings),'wallThicknessMeters':thickness,
+        'roofRiseMeters':rise,'storeys':1,'generatedGeometry':True,'externalInputs':[],
+        'sourceRights':'PROJECT_ORIGINAL_ART','visualQualityApproved':False,
+        'registrationApproved':False,'runtimeVerified':False}
+
+
 def import_source_surface():
     global MODULE_PROVENANCE, SOURCE_PROVENANCE
     src=Path(ARGS.source_model).resolve()
@@ -1382,13 +1524,23 @@ def reconstruct_verified_source():
     if not SOURCE_PROVENANCE or SOURCE_PROVENANCE['libraryParentAssetId']!=ARGS.library_parent_id:
         raise RuntimeError('RECONSTRUCTION_SOURCE_NOT_BOUND')
     recipe=RECONSTRUCTION
-    permitted={'bodyPlan','morph','add','remove','detail'}
+    permitted={'bodyPlan','morph','add','remove','detail','architecture'}
     if set(recipe)-permitted: raise RuntimeError('RECONSTRUCTION_UNKNOWN_FIELD')
     body_plan=recipe.get('bodyPlan','HUMANOID')
     if body_plan not in ('HUMANOID','CREATURE','WORLD'):
         raise RuntimeError('RECONSTRUCTION_BODY_PLAN_UNSUPPORTED')
     if body_plan=='WORLD' and (ARGS.profile not in ('environment','building','prop','weapon') or ASSET_ARMATURES):
         raise RuntimeError('RECONSTRUCTION_WORLD_REQUIRES_STATIC_WORLD_SOURCE')
+    architecture=recipe.get('architecture')
+    if architecture is not None:
+        if (ARGS.profile!='building' or body_plan!='WORLD' or not isinstance(architecture,dict)
+                or set(architecture)!={'eaveRatio','riseScale'}
+                or recipe.get('detail','KEEP')!='KEEP' or recipe.get('add') or recipe.get('remove')):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
+        for key,minimum,maximum in (('eaveRatio',.55,.88),('riseScale',.75,1.30)):
+            value=architecture[key]
+            if not isinstance(value,(int,float)) or isinstance(value,bool) or not math.isfinite(value) or not minimum<=value<=maximum:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID:'+key)
     morph=recipe.get('morph',{})
     allowed_morph={'width','depth','height'} if body_plan=='WORLD' else {'head','torso','arms','legs','muscle','monster'}
     if not isinstance(morph,dict) or set(morph)-allowed_morph:
@@ -1442,9 +1594,14 @@ def reconstruct_verified_source():
             width=1+(float(morph.get('width',1))-1)*intensity
             depth=1+(float(morph.get('depth',1))-1)*intensity
             height=1+(float(morph.get('height',1))-1)*intensity
+            z=pos.z-lo.z
+            if architecture is not None:
+                # 연속 단조 높이 변형: 처마 아래는 그대로, 지붕과 박공을 함께 변형한다.
+                eave=architecture['eaveRatio']*size.z
+                z+=max(0.,z-eave)*(architecture['riseScale']-1)*intensity
             return Vector((center.x+(pos.x-center.x)*width,
                            center.y+(pos.y-center.y)*depth,
-                           lo.z+(pos.z-lo.z)*height))
+                           lo.z+z*height))
         height=(pos.z-lo.z)/size.z
         side=abs((pos.x-center.x)/(size.x*.5))
         head=smooth((height-.66)/.23)
@@ -1707,14 +1864,16 @@ def reconstruct_verified_source():
                                 'detail':detail,'staticQa':True})
     RECONSTRUCTION_EVIDENCE={'method':'OFFLINE_CC0_SOURCE_MESH_RECONSTRUCTION',
         'parentId':ARGS.library_parent_id,'parentSha256':SOURCE_PROVENANCE['sourceSha256'],
-        'bodyPlan':body_plan,'morph':morph,'detail':detail,'morphRetries':trials,
+        'bodyPlan':body_plan,'morph':morph,'architecture':architecture,'detail':detail,'morphRetries':trials,
         'selectedMorphIntensity':selected_factor,'adjustedRigBoneCount':rig_adjusted,
         'sourceGeometryActuallyChanged':geometry_changed,
         'additions':derived,'removals':removed,'finalTriangleCount':final_triangles,
         'sourceFileImmutable':True,'externalAiModelUsed':False,
         'meshStaticQaPass':True,'rigRuntimeVerified':False,'runtimeVerified':False}
 
-if ARGS.source_model:
+if BUILDING_SPEC is not None:
+    building_asset()
+elif ARGS.source_model:
     import_source_surface()
     if RECONSTRUCTION is not None:
         reconstruct_verified_source()
