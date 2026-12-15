@@ -6017,12 +6017,14 @@ function FieldScene.start(opts)
 			elseif opts.weatherId == "clear" or opts.weatherId == "tail" then "맑음"
 			elseif opts.weatherId == "head" or opts.weatherId == "calm" then "흐림" else nil
 		if initialWeather and table.find(weatherOptions, initialWeather) then weather = initialWeather end
+		local captureWeather = false
 		-- [Studio 기후 촬영] 해당 지형에서 실제 허용되는 기상만 선택한다. 실제 플레이의 난수·시간·보상은 유지.
 		if RunService:IsStudio() then
 			if type(opts.studioCaptureWeather) == "table" then
 				for _, wanted in opts.studioCaptureWeather do
 					if table.find(weatherOptions, wanted) then
 						weather = wanted
+						captureWeather = true
 						break
 					end
 				end
@@ -6034,7 +6036,17 @@ function FieldScene.start(opts)
 		folder:SetAttribute("FieldWeather", weather) -- [발견물 조건] 비 온 뒤에만 보이는 실물
 		local clockStart = os.clock()
 		local weatherNext = clockStart + climateRng:NextNumber(55, 90)
-		local flashUntil, flashNext = 0, clockStart + 16
+		local legacyShowerSampleAt = clockStart + 16
+		local forecastStorm = not captureWeather and opts.weatherId == "storm" and (weather == "비" or weather == "소나기")
+		local climateVisual = require(script.Parent:WaitForChild("FieldWeatherVisual"))
+		local lightningClock = require(script.Parent:WaitForChild("NavalWeather"))
+		local motion = game:GetService("GuiService")
+		local api = { Instance = Instance, Enum = Enum, Vector2 = Vector2, Vector3 = Vector3, CFrame = CFrame,
+			Color3 = Color3, ColorSequence = ColorSequence, NumberSequence = NumberSequence, NumberRange = NumberRange }
+		local localWeather = { mode = "initial", storm = nil, since = 0, draw = nil, nextDraw = 0 }
+		local function sheltered()
+			return questTerrain == "mine" or biome.kind == "mine" or (bossRoom ~= nil and bossRoom.active == true)
+		end
 		-- 투명 발사대는 눈·빗방울의 발원점일 뿐, 동물·장식용 기본 파츠를 생성하지 않는다.
 		local precipAnchor = part(folder, Vector3.new(55, 0.2, 55),
 			CFrame.new(ORIGIN + Vector3.new(0, 25, 0)), Color3.new(1, 1, 1))
@@ -6059,19 +6071,10 @@ function FieldScene.start(opts)
 		end
 		local precip = Instance.new("ParticleEmitter")
 		precip.Name = "FieldPrecipitation"
-		precip.Texture = if snowy then "rbxasset://textures/particles/smoke_main.dds" else "rbxasset://textures/particles/sparkles_main.dds"
 		precip.Shape = Enum.ParticleEmitterShape.Box
 		precip.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
 		precip.EmissionDirection = Enum.NormalId.Bottom
-		precip.Lifetime = if snowy then NumberRange.new(2.4, 3.4) else NumberRange.new(0.6, 1.1)
-		precip.Speed = if snowy then NumberRange.new(4, 8) else NumberRange.new(45, 65)
-		precip.Acceleration = if snowy then Vector3.new(1.6, -3.8, 0.9) else Vector3.new(3, -17, 1)
-		precip.SpreadAngle = if snowy then Vector2.new(22, 22) else Vector2.new(8, 8)
-		precip.Size = if snowy then NumberSequence.new(0.20) else NumberSequence.new(0.075)
-		precip.Transparency = NumberSequence.new(0.43, 0.78)
-		precip.Color = ColorSequence.new(if snowy then Color3.fromRGB(230, 243, 255) else Color3.fromRGB(171, 211, 247))
-		precip.LightEmission = if snowy then 0.2 else 0.08
-		precip.Rate = 0
+		precip.Enabled, precip.Rate = false, 0
 		precip.Parent = precipAnchor
 		-- [계절의 숨결] 기존 비·눈 발원점을 재사용해 봄 꽃가루·가을 낙엽·열대 수증기·사막 먼지를 띄운다.
 		local driftType = if questTerrain == "volcanic" then "화산재"
@@ -6111,6 +6114,21 @@ function FieldScene.start(opts)
 		local timeElapsed = 0
 		table.insert(conns, RunService.Heartbeat:Connect(function(dt)
 			if finished or not folder.Parent then return end
+			if localWeather.storm then
+				local t = os.clock()
+				if t >= localWeather.nextDraw then
+					localWeather.nextDraw = t + 0.075
+					local allowed = not motion.ReducedMotionEnabled and not sheltered() and Pose.visualTier() >= 2
+					local pulse, serial = lightningClock.stepLightning(localWeather.storm, t - localWeather.since, allowed)
+					local character = player.Character
+					local root = character and character:FindFirstChild("HumanoidRootPart")
+					local cam = workspace.CurrentCamera
+					if not localWeather.draw and pulse > 0 and cam and root then
+						localWeather.draw = climateVisual.mountLightning(folder, visualMobile, api)
+					end
+					if localWeather.draw then localWeather.draw(pulse, serial, cam, root, lighting.FogEnd) end
+				end
+			end
 			timeElapsed += math.min(dt, 0.2)
 			if timeElapsed < 0.5 then return end
 			timeElapsed = 0
@@ -6121,6 +6139,7 @@ function FieldScene.start(opts)
 			end
 			if now >= weatherNext then
 				local old = weather
+				forecastStorm = false
 				weather = weatherOptions[climateRng:NextInteger(1, #weatherOptions)]
 				if weather == old then weather = weatherOptions[climateRng:NextInteger(1, #weatherOptions)] end
 				folder:SetAttribute("FieldWeather", weather)
@@ -6174,6 +6193,21 @@ function FieldScene.start(opts)
 					if cue then sfx(cue, vol, pitch) end
 				end
 			end
+			local mode = climateVisual.mode(weather, forecastStorm, sheltered())
+			local rate = if hrp0 then climateVisual.rate(mode, visualMobile, motion.ReducedMotionEnabled) else 0
+			if mode ~= localWeather.mode then
+				localWeather.mode, localWeather.storm = mode, nil
+				precip:Clear()
+				if localWeather.draw then localWeather.draw(0) end
+				if mode == "storm" then
+					localWeather.storm, localWeather.since = lightningClock.newLightning(opts.seed), now
+				end
+			end
+			if rate > 0 and (not precip.Enabled or localWeather.precipMode ~= mode) then
+				climateVisual.configurePrecip(precip, mode, api)
+				localWeather.precipMode = mode
+			end
+			precip.Enabled, precip.Rate = rate > 0, rate
 			local damp = if weather == "옅은 안개" then 0.62 elseif weather == "소나기" then 0.71
 				elseif weather == "눈" or weather == "비" then 0.80 else 1
 			lighting.ClockTime = clock
@@ -6209,31 +6243,29 @@ function FieldScene.start(opts)
 				-- 맑은 날은 근경 선명, 안개·소나기는 분위기만 남도록 상한을 낮춘다.
 				depthAtmosphere.Density = math.clamp(0.17 + (600 - lighting.FogEnd) / 2200, 0.14, 0.30)
 				depthAtmosphere.Offset = 0.32
-				depthAtmosphere.Haze = if weather == "옅은 안개" then 1.6 elseif weather == "소나기" then 1.2
+				depthAtmosphere.Haze = if mode == "fog" then 1.6 elseif mode == "storm" then 1.2
+					elseif mode == "snow" then 1.02 elseif mode == "rain" then 0.78
 					else (0.3 + 0.35 * Pose.visualScale())
 			end
 			lighting.Ambient = biome.fog:Lerp(Color3.fromRGB(83, 103, 132), if sun < 0.5 then 0.77 elseif biome.mat == Enum.Material.Snow then 0.71 else 0.54)
 				:Lerp(Color3.fromRGB(155, 160, 172), nightFill * (if snowy then 0.72 else 0.60))
 			lighting.OutdoorAmbient = biome.fog:Lerp(Color3.fromRGB(112, 127, 151), if sun < 0.5 then 0.69 elseif biome.mat == Enum.Material.Snow then 0.65 else 0.45)
 				:Lerp(Color3.fromRGB(170, 178, 194), nightFill * (if snowy then 0.66 else 0.54))
-			if weather == "소나기" and now >= flashNext then
-				flashUntil = now + 0.18
-				flashNext = now + climateRng:NextNumber(14, 28)
+			-- 옛 소나기의 난수 순서(다음 기후와 현장 소리 선택)는 유지하되 전역 조명은 번쩍이지 않는다.
+			if weather == "소나기" and now >= legacyShowerSampleAt then
+				legacyShowerSampleAt = now + climateRng:NextNumber(14, 28)
 			end
-			lighting.ColorShift_Top = if now < flashUntil then Color3.fromRGB(215, 230, 255)
-				elseif sun < 0.20 then Color3.fromRGB(158, 169, 195)
+			lighting.ColorShift_Top = if sun < 0.20 then Color3.fromRGB(158, 169, 195)
 				elseif phase == "새벽" or phase == "황혼" then Color3.fromRGB(255, 182, 131)
 				else lightSave.ColorShiftTop
-			precip.Rate = if weather == "눈" then (31 * Pose.visualScale())
-				elseif weather == "비" or weather == "소나기" then (90 * Pose.visualScale()) else 0
-			if weather == "소나기" then precip.Rate *= 1.45 end
 			-- 바람은 지역 특성과 기상에 따라 방향·강도가 달라지되 이동/전투 판정에는 영향이 없다.
 			local gust = math.sin(now * 0.15 + month) * 2.0
 			local windStrength = if weather == "소나기" then 2.2 elseif weather == "눈" then 1.7 else 1
 			drift.Acceleration = Vector3.new((5.5 + gust) * windStrength, if driftType == "낙엽" then -3.0 else 0.8, 1.9 * windStrength)
-			drift.Rate = (8 * Pose.visualScale()) * (if weather == "소나기" then 0.45 else 1)
+			drift.Rate = if mode == "shelter" or not hrp0 then 0 else math.min((8 * Pose.visualScale()) * (if weather == "소나기" then 0.45 else 1)
 				* (if driftType == "화산재" or driftType == "모래바람" then 1.5
-					elseif driftType == "수면 안개" and phase == "밤" then 1.35 else 1)
+					elseif driftType == "수면 안개" and phase == "밤" then 1.35 else 1),
+				if motion.ReducedMotionEnabled then 3 elseif visualMobile then 7 else 12)
 			folder:SetAttribute("FieldTimePhase", phase)
 			folder:SetAttribute("FieldClockTime", clock)
 		end))
