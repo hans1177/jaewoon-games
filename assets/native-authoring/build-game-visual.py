@@ -2336,7 +2336,7 @@ def reconstruct_verified_source():
                 or architecture.get('scope','HEIGHT') not in ('HEIGHT','COMPONENTS')
                 or recipe.get('detail','KEEP')!='KEEP' or recipe.get('add') or recipe.get('remove')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
-        for key,minimum,maximum in (('eaveRatio',.55,.88),('riseScale',.75,1.30)):
+        for key,minimum,maximum in (('eaveRatio',.55,.98 if architecture.get('rebuildRoof') is True else .88),('riseScale',.75,1.30)):
             value=architecture[key]
             if not isinstance(value,(int,float)) or isinstance(value,bool) or not math.isfinite(value) or not minimum<=value<=maximum:
                 raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID:'+key)
@@ -2348,7 +2348,7 @@ def reconstruct_verified_source():
         rebuild_roof=architecture.get('rebuildRoof',False)
         if type(rebuild_roof) is not bool:
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_INVALID')
-        roof_types=('GABLE','HIP','CURVED_GABLE','CURVED_HIP','LOW_SLOPE_HIP')+ (('FLAT',) if rebuild_roof else ())
+        roof_types=('GABLE','HIP','CURVED_GABLE','CURVED_HIP','LOW_SLOPE_HIP')+ (('FLAT','DOME','HIP_GABLE') if rebuild_roof else ())
         shape_keys={'sourceRoof','targetRoof','ridgeAxis'} & set(architecture)
         if shape_keys and (shape_keys!={'sourceRoof','targetRoof','ridgeAxis'}
                 or architecture.get('scope')!='COMPONENTS'
@@ -2357,7 +2357,7 @@ def reconstruct_verified_source():
                 or architecture['sourceRoof']==architecture['targetRoof']
                 or architecture['ridgeAxis'] not in ('X','Y')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SHAPE_INVALID')
-        if rebuild_roof and (not shape_keys or architecture['targetRoof'] not in ('GABLE','HIP','FLAT') or wall_scale!=1.):
+        if rebuild_roof and (not shape_keys or architecture['targetRoof'] not in ('GABLE','HIP','FLAT','DOME','HIP_GABLE') or wall_scale!=1.):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_INVALID')
     morph=recipe.get('morph',{})
     allowed_morph={'width','depth','height'} if body_plan=='WORLD' else {'head','torso','arms','legs','muscle','monster'}
@@ -2590,6 +2590,8 @@ def reconstruct_verified_source():
         rise=min(.65*min(w,d),max(.18*min(w,d),source_peak*architecture['riseScale']))
         if target=='FLAT':
             rise=.015*min(w,d)
+        if target=='DOME' and max(w,d)/min(w,d)>1.25:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_DOME_SUPPORT_TOO_ELONGATED')
         thick=.025*min(w,d)
         roof_rebuild={'objects':roof_objects+gable_objects,'roofMat':next(iter(roof_mats)),
                       'wallMat':next(iter(wall_mats)),'bounds':(xmin,xmax,ymin,ymax,top),
@@ -2788,7 +2790,42 @@ def reconstruct_verified_source():
         cx,cy=(ax+bx)*.5,(ay+by)*.5
         hx,hy=(bx-ax)*.5,(by-ay)*.5
         base=[(ax,ay,top),(bx,ay,top),(bx,by,top),(ax,by,top)]
-        if target=='FLAT':
+        gable_sections=[]
+        if target=='DOME':
+            # 정방형 벽체에서 원형 스프링 링까지 이어지는 전이 지붕과 반타원 돔.
+            # 하부가 열린 이중 표면이며 방을 채우는 고체 구체를 사용하지 않는다.
+            segments=32
+            rings=8
+            radius=.88*min(hx,hy)
+            spring=top+rise*.18
+            base=[]
+            for k in range(segments):
+                angle=2*math.pi*k/segments
+                ux,uy=math.cos(angle),math.sin(angle)
+                m=max(abs(ux),abs(uy))
+                base.append((cx+hx*ux/m,cy+hy*uy/m,top))
+            for j in range(rings):
+                phi=math.pi*j/(2*rings)
+                for k in range(segments):
+                    angle=2*math.pi*k/segments
+                    base.append((cx+radius*math.cos(phi)*math.cos(angle),
+                                 cy+radius*math.cos(phi)*math.sin(angle),
+                                 spring+rise*.82*math.sin(phi)))
+            apex=len(base)
+            base.append((cx,cy,top+rise))
+            slopes=[]
+            for j in range(rings):
+                for k in range(segments):
+                    a=j*segments+k
+                    b=j*segments+(k+1)%segments
+                    slopes.append((a,b,b+segments,a+segments))
+            last=rings*segments
+            slopes.extend((last+k,last+(k+1)%segments,apex) for k in range(segments))
+            n=len(base)
+            verts=base+[(x,y,z+thick) for x,y,z in base]
+            faces=[tuple(reversed(face)) for face in slopes]+[tuple(i+n for i in face) for face in slopes]
+            faces.extend((k,(k+1)%segments,(k+1)%segments+n,k+n) for k in range(segments))
+        elif target=='FLAT':
             # 배수 경사를 가진 낮은 상부 슬래브; 하부는 벽 상단과 완전히 맞닿는다.
             verts=base+[(x,y,z+thick+(rise if y==ay else 0.)) for x,y,z in base]
             faces=[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
@@ -2797,6 +2834,22 @@ def reconstruct_verified_source():
                 base.extend(((cx,ay,top+rise),(cx,by,top+rise)))
                 slopes=[(0,4,5,3),(4,1,2,5)]
                 rim=[0,4,1,2,5,3]
+            elif target=='HIP_GABLE':
+                if hy<hx:
+                    raise RuntimeError('BUILDING_RECONSTRUCTION_HIP_GABLE_RIDGE_AXIS_MISMATCH')
+                # 팔작: 네 방향 하부 지붕과 상부 박공지붕, 양 끝 합각벽을 별도로 닫는다.
+                shoulder=top+rise*.48
+                sx,sy=hx*.58,hy*.62
+                rx0,rx1=cx-sx,cx+sx
+                ry0,ry1=cy-sy,cy+sy
+                base.extend(((rx0,ry0,shoulder),(rx1,ry0,shoulder),
+                             (rx1,ry1,shoulder),(rx0,ry1,shoulder),
+                             (cx,ry0,top+rise),(cx,ry1,top+rise)))
+                slopes=[(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),
+                        (4,8,9,7),(8,5,6,9)]
+                rim=[0,1,2,3]
+                gable_sections=[('Front',rx0,rx1,ry0,ry0+min(.06*hy,.12*sy),shoulder),
+                                ('Back',rx0,rx1,ry1-min(.06*hy,.12*sy),ry1,shoulder)]
             elif hy>=hx:
                 offset=hy-hx
                 if offset<=1e-7:
@@ -2811,16 +2864,27 @@ def reconstruct_verified_source():
             n=len(base)
             verts=base+[(x,y,z+thick) for x,y,z in base]
             faces=[tuple(reversed(face)) for face in slopes]+[tuple(i+n for i in face) for face in slopes]
-            faces.extend((a,b,b+n,a+n) for a,b in zip(rim,rim[1:]+rim[:1]))
+            if target=='HIP_GABLE':
+                # 열린 합각 삼각 경계까지 두께를 마감한다. 공통 모서리는 중복 생성하지 않는다.
+                edges={}
+                for face in slopes:
+                    for a,b in zip(face,face[1:]+face[:1]):
+                        key=tuple(sorted((a,b)))
+                        edges[key]=edges.get(key,0)+1
+                faces.extend((a,b,b+n,a+n) for (a,b),count in edges.items() if count==1)
+            else:
+                faces.extend((a,b,b+n,a+n) for a,b in zip(rim,rim[1:]+rim[:1]))
         parts=[('RebuiltRoof',verts,faces,roof_rebuild['roofMat'])]
         if target=='GABLE':
             # 양쪽 박공 벽을 삼각 프리즘으로 닫고, 안쪽 공간은 그대로 유지한다.
             wall_t=min(.045*min(hx*2,hy*2),hy*.15)
-            for label,y0,y1 in (('Front',ay,ay+wall_t),('Back',by-wall_t,by)):
-                gv=[(ax,y0,top),(bx,y0,top),(cx,y0,top+rise),
-                    (ax,y1,top),(bx,y1,top),(cx,y1,top+rise)]
-                gf=[(0,1,2),(5,4,3),(0,3,4,1),(1,4,5,2),(2,5,3,0)]
-                parts.append(('RebuiltGable_'+label,gv,gf,roof_rebuild['wallMat']))
+            gable_sections=[('Front',ax,bx,ay,ay+wall_t,top),
+                            ('Back',ax,bx,by-wall_t,by,top)]
+        for label,x0,x1,y0,y1,z0 in gable_sections:
+            gv=[(x0,y0,z0),(x1,y0,z0),(cx,y0,top+rise),
+                (x0,y1,z0),(x1,y1,z0),(cx,y1,top+rise)]
+            gf=[(0,1,2),(5,4,3),(0,3,4,1),(1,4,5,2),(2,5,3,0)]
+            parts.append(('RebuiltGable_'+label,gv,gf,roof_rebuild['wallMat']))
         for label,verts,faces,mat in parts:
             if swap:
                 verts=[(y,x,z) for x,y,z in verts]
@@ -2833,6 +2897,8 @@ def reconstruct_verified_source():
             try:
                 bm.from_mesh(mesh)
                 bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+                if any(not edge.is_manifold for edge in bm.edges):
+                    raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_OPEN_SURFACE')
                 bm.to_mesh(mesh)
             finally:
                 bm.free()
