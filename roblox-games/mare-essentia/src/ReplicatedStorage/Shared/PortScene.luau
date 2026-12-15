@@ -12536,7 +12536,10 @@ function PortScene.build(info, onFacility)
 								local hit = workspace:Raycast(Vector3.new(probe.X, w.homeFloor + 7, probe.Z),
 									Vector3.new(0, -14, 0), animalGround)
 								if hit and hit.Normal.Y > 0.7 and math.abs(hit.Position.Y - w.homeFloor) < 1.4 then
-									table.insert(samples, { foot = foot.point, y = hit.Position.Y })
+									-- 고정 지지점의 표면을 몸통 기준 발 위치까지 투영해 경사 높이를 중복 반영하지 않는다.
+									local shift = at - hit.Position
+									local supportY = hit.Position.Y - (hit.Normal.X * shift.X + hit.Normal.Z * shift.Z) / hit.Normal.Y
+									table.insert(samples, { foot = foot.point, y = supportY })
 									w.groundHits[foot.group] = { position = hit.Position, normal = hit.Normal }
 									normalSum += hit.Normal
 								elseif chain then
