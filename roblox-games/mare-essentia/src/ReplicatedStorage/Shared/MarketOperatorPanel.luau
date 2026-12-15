@@ -1,0 +1,422 @@
+--!nonstrict
+-- Content only for the existing full-screen trade book. The host owns its vertical tab and navigation.
+-- This view never changes cargo, a listing or the wallet locally. It submits only the
+-- operator actions; the exchange's ordinary reply redraws from server view.marketOperator.
+local Panel = {}
+local TOUCH = 48
+local PAGE_SIZE = 8
+local MAX_INTEGER = 1000000000
+
+local function whole(n, lo, hi)
+	return type(n) == "number" and n == math.floor(n) and n >= lo and n <= hi
+end
+
+local function numberText(text)
+	if type(text) ~= "string" or #text > 16 then return nil end
+	local digits = text:match("^%s*(%d+)%s*$")
+	if not digits then return nil end
+	local n = tonumber(digits)
+	return if whole(n, 1, MAX_INTEGER) then n else nil
+end
+
+local function validId(id)
+	return type(id) == "string" and #id <= 64 and id:match("^[%w_%-]+$") ~= nil
+end
+
+local function stack(parent, name, color, spacing, inset)
+	local frame = Instance.new("Frame")
+	frame.Name = name
+	frame.Size = UDim2.new(1, 0, 0, 0)
+	frame.AutomaticSize = Enum.AutomaticSize.Y
+	frame.BackgroundTransparency = if color then 0 else 1
+	if color then frame.BackgroundColor3 = color end
+	frame.BorderSizePixel = 0
+	if inset and inset > 0 then
+		local padding = Instance.new("UIPadding")
+		padding.PaddingLeft, padding.PaddingRight = UDim.new(0, inset), UDim.new(0, inset)
+		padding.PaddingTop, padding.PaddingBottom = UDim.new(0, inset), UDim.new(0, inset)
+		padding.Parent = frame
+	end
+	local layout = Instance.new("UIListLayout")
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0, spacing or 6)
+	layout.Parent = frame
+	frame.Parent = parent
+	return frame
+end
+
+local function clearContent(parent)
+	for _, object in parent:GetChildren() do
+		if object:IsA("GuiObject") then object:Destroy() end
+	end
+end
+
+local function label(parent, text, color, size, bold, order)
+	local node = Instance.new("TextLabel")
+	node.BackgroundTransparency = 1
+	node.Size = UDim2.new(1, 0, 0, 0)
+	node.AutomaticSize = Enum.AutomaticSize.Y
+	node.Text = text
+	node.TextColor3 = color
+	node.TextSize = size
+	node.TextWrapped = true
+	node.TextXAlignment = Enum.TextXAlignment.Left
+	node.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
+	node.LayoutOrder = order
+	node.Parent = parent
+	return node
+end
+
+local function fixed(parent, name, height, order)
+	local row = Instance.new("Frame")
+	row.Name = name
+	row.BackgroundTransparency = 1
+	row.Size = UDim2.new(1, 0, 0, height)
+	row.LayoutOrder = order
+	row.Parent = parent
+	return row
+end
+
+local function pages(total, requested)
+	local count = math.max(1, math.ceil(total / PAGE_SIZE))
+	return math.clamp(if whole(requested, 1, MAX_INTEGER) then requested else 1, 1, count), count
+end
+
+-- ui.makeButton is the existing parchment/bronze button factory. The host also
+-- supplies its existing palette and optional approved item art resolver.
+function Panel.build(parent, dto, ui)
+	if type(dto) ~= "table" then return nil end
+	local color = ui.colors
+	local memory = ui.state or {}
+	local portId = dto.portId or ui.portId
+	if memory.portId ~= portId then
+		memory.portId = portId
+		memory.selectedGoodId, memory.stockPage, memory.offerPage = nil, 1, 1
+		memory.quantityDraft, memory.priceDraft = nil, nil
+	end
+	local canSend = type(ui.onAction) == "function"
+	local function coins(n)
+		return if ui.formatCoins then ui.formatCoins(n) else tostring(n)
+	end
+	local function itemName(id, supplied)
+		if type(supplied) == "string" and supplied ~= "" then return supplied end
+		local named = if ui.goodName then ui.goodName(id) else nil
+		return if type(named) == "string" and named ~= "" then named else id
+	end
+
+	local root = stack(parent, "MarketOperatorPanel", nil, 12)
+	root.Size = UDim2.new(1, -6, 0, 0)
+	local bindings = setmetatable({}, { __mode = "k" })
+	local rerenderEditor
+
+	local function refreshButtons()
+		if not root.Parent then return end
+		for button, permission in pairs(bindings) do
+			if button.Parent then
+				local enabled = permission() and memory.pending ~= true
+				button.Interactable, button.Active, button.Selectable = enabled, enabled, enabled
+				button.AutoButtonColor = enabled
+				button.TextColor3 = if enabled then button:GetAttribute("OperatorInk") else color.cover
+				button.BackgroundColor3 = if enabled then button:GetAttribute("OperatorFill") else color.paper
+			end
+		end
+	end
+	memory.refreshOperatorButtons = refreshButtons
+	root.Destroying:Connect(function()
+		if memory.refreshOperatorButtons == refreshButtons then memory.refreshOperatorButtons = nil end
+	end)
+
+	local statusNote
+	local function request(action, payload)
+		if not canSend or memory.pending or not root.Parent then return end
+		memory.pending = true
+		refreshButtons()
+		-- Do not infer that the operation succeeded from a click, timed return or text change.
+		local ok, result = pcall(ui.onAction, action, payload)
+		memory.pending = false
+		if memory.refreshOperatorButtons then memory.refreshOperatorButtons() end
+		if root.Parent and statusNote then
+			if not ok or type(result) ~= "table" then
+				statusNote.Text = "서버 답변을 확인하지 못했어요. 장부를 다시 확인해 주세요."
+				statusNote.Visible = true
+			elseif result.ok == false and type(result.message) == "string" and result.message ~= "" then
+				statusNote.Text = result.message
+				statusNote.Visible = true
+			end
+		end
+	end
+
+	local function button(panel, text, tint, callback, order, enabled, size, selected)
+		local b = ui.makeButton(panel, text, tint, size or UDim2.new(1, 0, 0, TOUCH), function()
+			if enabled() then callback() end
+		end, true, selected)
+		b.LayoutOrder = order or 1
+		b:SetAttribute("OperatorInk", b.TextColor3)
+		b:SetAttribute("OperatorFill", b.BackgroundColor3)
+		bindings[b] = enabled
+		return b
+	end
+
+	local function card(panel, name, order)
+		local section = stack(panel, name, color.row, 7, 10)
+		section.LayoutOrder = order
+		if ui.corner then ui.corner(section, 8) end
+		return section
+	end
+
+	local active = dto.isOpen == true
+	local status = card(root, "OperatorStatus", 1)
+	label(status, if active then "영업 중" elseif dto.canOpen == true then "개점 가능" else "아직 개점할 수 없어요",
+		color.text, 20, true, 1)
+	statusNote = label(status, if type(dto.notice) == "string" then dto.notice else "", color.muted, 14, false, 2)
+	statusNote.Visible = statusNote.Text ~= ""
+	if not active then
+		if dto.canOpen == true then
+			button(status, "거래소 개점", color.gold, function() request("MarketOperatorOpen", {}) end, 3, function() return canSend end)
+		end
+	end
+
+	local pending = if whole(dto.pendingCoins, 0, MAX_INTEGER) then dto.pendingCoins else nil
+	if active or (pending and pending > 0) or dto.canCollect == true then
+		local account = card(root, "OperatorProceeds", 2)
+		label(account, "판매금 수금", color.text, 18, true, 1)
+		if pending then
+			local detail = string.format("받을 판매금 %s코인", coins(pending))
+			if whole(dto.soldQuantity, 0, MAX_INTEGER) then
+				detail ..= string.format(" · 팔린 수량 %d개", dto.soldQuantity)
+			end
+			label(account, detail, color.muted, 15, false, 2)
+		else
+			label(account, "정산 장부를 불러오지 못했어요.", color.muted, 15, false, 2)
+		end
+		local collectText = if not pending then "장부 확인 필요" elseif pending > 0 then "판매금 받기" else "받을 판매금 없음"
+		button(account, collectText, color.gold, function()
+			request("MarketOperatorCollect", {})
+		end, 3, function() return canSend and dto.canCollect == true and pending ~= nil and pending > 0 end)
+	end
+	if not active then
+		refreshButtons()
+		return root
+	end
+
+	local inventory, offers, listed = {}, {}, {}
+	for _, row in if type(dto.offers) == "table" then dto.offers else {} do
+		if type(row) == "table" and validId(row.goodId) and not listed[row.goodId] then
+			listed[row.goodId] = true
+			if whole(row.quantity, 1, MAX_INTEGER) and whole(row.price, 1, MAX_INTEGER) then
+				table.insert(offers, row)
+			end
+		end
+	end
+	local stockById = {}
+	for _, row in if type(dto.goods) == "table" then dto.goods else {} do
+		if type(row) == "table" and validId(row.goodId) and whole(row.available, 1, MAX_INTEGER)
+			and whole(row.priceMin, 1, MAX_INTEGER) and whole(row.priceMax, row.priceMin, MAX_INTEGER)
+			and not listed[row.goodId] and not stockById[row.goodId] then
+			stockById[row.goodId] = row
+			table.insert(inventory, row)
+		end
+	end
+
+	local function pager(parent, order, current, total, navigate)
+		if total <= 1 then return end
+		local pageRow = fixed(parent, "OperatorPages", TOUCH, order)
+		local prev = button(pageRow, "‹ 이전", color.paper, function() navigate(current - 1) end, 1,
+			function() return current > 1 end, UDim2.new(0.36, -3, 1, 0))
+		prev.Position = UDim2.fromScale(0, 0)
+		local nextButton = button(pageRow, "다음 ›", color.paper, function() navigate(current + 1) end, 3,
+			function() return current < total end, UDim2.new(0.36, -3, 1, 0))
+		nextButton.AnchorPoint = Vector2.new(1, 0)
+		nextButton.Position = UDim2.fromScale(1, 0)
+		local info = label(pageRow, string.format("%d/%d", current, total), color.muted, 14, false, 2)
+		info.AutomaticSize = Enum.AutomaticSize.None
+		info.TextXAlignment, info.TextYAlignment = Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
+		local function fitPager()
+			-- A narrow phone can leave very little width beside the original vertical rail.
+			-- Stack the page controls instead of shrinking the touch targets below 48 pixels.
+			local narrow = pageRow.AbsoluteSize.X < 150
+			pageRow.Size = UDim2.new(1, 0, 0, if narrow then TOUCH * 2 + 26 else TOUCH)
+			prev.Size = if narrow then UDim2.new(1, 0, 0, TOUCH) else UDim2.new(0.36, -3, 0, TOUCH)
+			nextButton.Size = prev.Size
+			nextButton.Position = if narrow then UDim2.new(1, 0, 0, TOUCH + 4) else UDim2.fromScale(1, 0)
+			info.Position = if narrow then UDim2.fromOffset(0, TOUCH * 2 + 5) else UDim2.fromScale(0.36, 0)
+			info.Size = if narrow then UDim2.new(1, 0, 0, 20) else UDim2.fromScale(0.28, 1)
+		end
+		pageRow:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitPager)
+		fitPager()
+	end
+
+	local listing = card(root, "OperatorListings", 3)
+	label(listing, "판매 대기", color.text, 18, true, 1)
+	local offersBody = stack(listing, "OperatorOfferList", nil, 7)
+	offersBody.LayoutOrder = 2
+	local function renderOffers()
+		clearContent(offersBody)
+		local current, total = pages(#offers, memory.offerPage)
+		memory.offerPage = current
+		if #offers == 0 then label(offersBody, "판매 대기 상품이 없어요.", color.muted, 15, false, 1) end
+		for index = (current - 1) * PAGE_SIZE + 1, math.min(current * PAGE_SIZE, #offers) do
+			local offer = offers[index]
+			local entry = stack(offersBody, "OperatorListedGood", color.coverRaised, 4, 8)
+			entry.LayoutOrder = index
+			if ui.corner then ui.corner(entry, 6) end
+			label(entry, itemName(offer.goodId, offer.name), color.text, 16, true, 1)
+			label(entry, string.format("남은 수량 %d개 · 개당 %s코인", offer.quantity, coins(offer.price)), color.muted, 14, false, 2)
+			button(entry, "판매 취소", color.red, function()
+				request("MarketOperatorCancel", { goodId = offer.goodId })
+			end, 3, function() return canSend and offer.canCancel ~= false end)
+		end
+		pager(offersBody, #offers + 1, current, total, function(to)
+			memory.offerPage = to
+			renderOffers()
+		end)
+		refreshButtons()
+	end
+
+	local stock = card(root, "OperatorStock", 4)
+	label(stock, "등록할 재고", color.text, 18, true, 1)
+	local editor = stack(stock, "OperatorOfferEditor", color.coverRaised, 6, 8)
+	editor.LayoutOrder = 2
+	if ui.corner then ui.corner(editor, 6) end
+	local stockList = stack(stock, "OperatorStockList", nil, 6)
+	stockList.LayoutOrder = 3
+
+	local function selectItem(item)
+		memory.selectedGoodId = item.goodId
+		memory.quantityDraft = "1"
+		memory.priceDraft = tostring(if whole(item.priceDefault, item.priceMin, item.priceMax) then item.priceDefault else item.priceMin)
+	end
+
+	local function numeric(parentPanel, caption, initial, onChanged, order, min, max)
+		local group = stack(parentPanel, "OperatorNumber", nil, 3)
+		group.LayoutOrder = order
+		label(group, caption, color.muted, 14, true, 1)
+		local line = fixed(group, "OperatorNumberInput", TOUCH, 2)
+		local box = Instance.new("TextBox")
+		box.Name = "Value"
+		box.BackgroundColor3 = color.cover
+		box.TextColor3 = color.text
+		box.BorderSizePixel = 0
+		box.ClearTextOnFocus = false
+		box.TextSize = 16
+		box.Font = Enum.Font.Gotham
+		box.Text, box.PlaceholderText = initial or "", "수치 입력"
+		box.PlaceholderColor3 = color.muted
+		box.Parent = line
+		if ui.corner then ui.corner(box, 6) end
+		local function adjust(delta)
+			local current = math.clamp(numberText(box.Text) or min, min, max)
+			box.Text = tostring(math.clamp(current + delta, min, max))
+		end
+		local minus = button(line, "−", color.paper, function() adjust(-1) end, 1, function() return true end, UDim2.fromOffset(TOUCH, TOUCH))
+		local plus = button(line, "+", color.paper, function() adjust(1) end, 3, function() return true end, UDim2.fromOffset(TOUCH, TOUCH))
+		plus.AnchorPoint = Vector2.new(1, 0)
+		plus.Position = UDim2.fromScale(1, 0)
+		local function fit()
+			local touchStepper = line.AbsoluteSize.X >= 166
+			minus.Visible, plus.Visible = touchStepper, touchStepper
+			box.Position = UDim2.fromOffset(if touchStepper then TOUCH + 5 else 0, 0)
+			box.Size = UDim2.new(1, if touchStepper then -2 * (TOUCH + 5) else 0, 1, 0)
+		end
+		line:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+		fit()
+		box:GetPropertyChangedSignal("Text"):Connect(function() onChanged(box.Text) end)
+		return box
+	end
+
+	rerenderEditor = function()
+		clearContent(editor)
+		local selected = stockById[memory.selectedGoodId]
+		editor.Visible = selected ~= nil
+		if not selected then return end
+		local header = fixed(editor, "OperatorSelectedGood", 52, 1)
+		local iconId = if ui.goodArt then ui.goodArt(selected.goodId) else nil
+		local inset = 0
+		if whole(iconId, 1, 9007199254740991) then
+			local art = Instance.new("ImageLabel")
+			art.BackgroundTransparency = 1
+			art.Size = UDim2.fromOffset(44, 44)
+			art.Position = UDim2.fromOffset(0, 3)
+			art.Image = "rbxassetid://" .. tostring(iconId)
+			art.ScaleType = Enum.ScaleType.Fit
+			art.Parent = header
+			inset = 51
+		end
+		local title = label(header, itemName(selected.goodId, selected.name), color.text, 17, true, 1)
+		title.AutomaticSize = Enum.AutomaticSize.None
+		title.Position = UDim2.fromOffset(inset, 0)
+		title.Size = UDim2.new(1, -inset, 1, 0)
+		title.TextYAlignment = Enum.TextYAlignment.Center
+
+		local problem
+		local quantity, price
+		local function valid()
+			local q = quantity and numberText(quantity.Text)
+			local p = price and numberText(price.Text)
+			return whole(q, 1, selected.available) and whole(p, selected.priceMin, selected.priceMax)
+		end
+		local function refreshInput()
+			if problem then
+				problem.Text = if valid() then ""
+					else "수량과 개당 가격을 표시된 범위의 정수로 입력해 주세요."
+				problem.Visible = problem.Text ~= ""
+			end
+			refreshButtons()
+		end
+		quantity = numeric(editor, string.format("수량 · 등록 가능 %d개", selected.available),
+			memory.quantityDraft, function(t) memory.quantityDraft = t; refreshInput() end, 2, 1, selected.available)
+		price = numeric(editor, string.format("개당 가격 · %s~%s코인", coins(selected.priceMin), coins(selected.priceMax)),
+			memory.priceDraft, function(t) memory.priceDraft = t; refreshInput() end, 3, selected.priceMin, selected.priceMax)
+		problem = label(editor, "", color.muted, 14, false, 4)
+		button(editor, "판매 대기에 등록", color.gold, function()
+			if valid() then
+				request("MarketOperatorOffer", { goodId = selected.goodId, quantity = numberText(quantity.Text), price = numberText(price.Text) })
+			end
+		end, 5, function() return canSend and dto.canOffer ~= false and valid() end)
+		refreshInput()
+	end
+
+	local function focusEditor(goodId)
+		task.defer(function()
+			if not root.Parent or not editor.Visible or memory.selectedGoodId ~= goodId then return end
+			local scroller = root:FindFirstAncestorWhichIsA("ScrollingFrame")
+			if not scroller then return end
+			local position = scroller.CanvasPosition
+			local top = position.Y + editor.AbsolutePosition.Y - scroller.AbsolutePosition.Y - 6
+			local limit = math.max(0, scroller.AbsoluteCanvasSize.Y - scroller.AbsoluteWindowSize.Y)
+			scroller.CanvasPosition = Vector2.new(position.X, math.clamp(top, 0, limit))
+		end)
+	end
+
+	local function renderStock()
+		clearContent(stockList)
+		local current, total = pages(#inventory, memory.stockPage)
+		memory.stockPage = current
+		if #inventory == 0 then label(stockList, "지금 등록할 수 있는 재고가 없어요.", color.muted, 15, false, 1) end
+		for index = (current - 1) * PAGE_SIZE + 1, math.min(current * PAGE_SIZE, #inventory) do
+			local item = inventory[index]
+			local selected = item.goodId == memory.selectedGoodId
+			button(stockList, string.format("%s · %d개", itemName(item.goodId, item.name), item.available),
+				if selected then color.gold else color.paper, function()
+					if memory.selectedGoodId == item.goodId then return end
+					selectItem(item)
+					rerenderEditor()
+					renderStock()
+					focusEditor(item.goodId)
+				end, index, function() return true end, nil, selected)
+		end
+		pager(stockList, #inventory + 1, current, total, function(to)
+			memory.stockPage = to
+			renderStock()
+		end)
+		refreshButtons()
+	end
+
+	if not stockById[memory.selectedGoodId] and #inventory > 0 then selectItem(inventory[1]) end
+	renderOffers()
+	rerenderEditor()
+	renderStock()
+	return root
+end
+
+return Panel
