@@ -212,9 +212,11 @@ if ARGS.building_spec_json:
         raise RuntimeError('BUILDING_STRUCTURAL_BRACING_UNSUPPORTED')
     annex=BUILDING_SPEC.get('annex')
     if annex is not None:
-        if (not isinstance(annex,dict) or set(annex)!={'width','depth','corridorLength'}
-                or any(not isinstance(v,(int,float)) or isinstance(v,bool)
-                       or not math.isfinite(v) for v in annex.values())
+        if (not isinstance(annex,dict) or not {'width','depth','corridorLength'}<=set(annex)
+                or set(annex)-{'width','depth','corridorLength','layout'}
+                or annex.get('layout','SINGLE') not in ('SINGLE','TWIN_COURTYARD')
+                or any(not isinstance(annex[key],(int,float)) or isinstance(annex[key],bool)
+                       or not math.isfinite(annex[key]) for key in ('width','depth','corridorLength'))
                 or not 2.8<=annex['width']<=4.8 or not 2.8<=annex['depth']<=5.
                 or not 1.5<=annex['corridorLength']<=3.
                 or storeys!=1 or purpose!='HOUSE' or interior!='OPEN' or terrain is not None
@@ -222,6 +224,12 @@ if ARGS.building_spec_json:
                 or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK')
                 or BUILDING_SPEC.get('columns',False)):
             raise RuntimeError('BUILDING_ANNEX_UNSUPPORTED')
+        if annex.get('layout','SINGLE')=='TWIN_COURTYARD':
+            main_width=BUILDING_SPEC['width']
+            if (annex['width']>.40*main_width
+                    or .60*main_width-annex['width']<2.0
+                    or annex['corridorLength']<1.8):
+                raise RuntimeError('BUILDING_ANNEX_COURTYARD_CLEARANCE_UNSUPPORTED')
     if storeys>1:
         wall_t=.30 if BUILDING_SPEC['style']=='NORTH_SEA_BRICK' else .38
         step_count=math.ceil(BUILDING_SPEC['wallHeight']/.18)
@@ -1712,7 +1720,8 @@ def building_asset():
     window_bottom=level_h-.96 if (warehouse or fort) else 1.52 if omani else 1.38 if maghreb else .82 if shop else 1.02
     openings=[('FRONT',-arch_radius,arch_radius,0.,opening_cut_top)]
     annex=spec.get('annex')
-    if annex is not None:
+    twin_annex=annex is not None and annex.get('layout','SINGLE')=='TWIN_COURTYARD'
+    if annex is not None and not twin_annex:
         # 본채 뒤 중앙 통로를 기존 벽체 셀에서 실제로 제거한다.
         openings.append(('BACK',-.60,.60,0.,2.16))
     balconies=set()
@@ -1722,6 +1731,9 @@ def building_asset():
         for side in ('FRONT','BACK'):
             for t in (-.30,.30):
                 cx=w*t; half=min(.16 if fort else .32 if warehouse or omani else .38 if maghreb else .80 if shop and side=='FRONT' else .55,w*.12 if shop else w*.085)
+                if twin_annex and side=='BACK' and floor==0:
+                    openings.append((side,cx-.60,cx+.60,0.,2.16))
+                    continue
                 balcony=regional and (iberian or ottoman) and floor>0 and side=='FRONT' and t<0
                 openings.append((side,cx-half,cx+half,z if balcony else z+window_bottom,z+window_top))
                 if balcony: balconies.add(len(openings)-1)
@@ -1995,38 +2007,71 @@ def building_asset():
         end=start+ad
         room_h=2.50
         corridor_h=2.24
-        # 동일 바닥 높이, 본채 및 별관에 실제 개구부를 두고 기존 재질을 사용한다.
-        prism('Architecture_AnnexCorridorFoundation',
-              [(-corridor_half-t,-.26),(corridor_half+t,-.26),(corridor_half+t,0.),(-corridor_half-t,0.)],hd,start,stone)
-        prism('Architecture_AnnexFoundation',[(-ahw,-.26),(ahw,-.26),(ahw,0.),(-ahw,0.)],start,end,stone)
-        for side,x0,x1 in (('Left',-corridor_half-t,-corridor_half),('Right',corridor_half,corridor_half+t)):
-            prism('Architecture_AnnexCorridorWall_'+side,[(x0,0.),(x1,0.),(x1,corridor_h),(x0,corridor_h)],hd,start,wall)
-        # 낮은 박공 지붕은 본채의 후면 창을 가리지 않도록 통로 폭으로 한정한다.
+        # 동일 바닥 높이의 단일 또는 복수 별관. 기존 압출·재질·내보내기 경로를 공유한다.
+        centers=(-.30*w,.30*w) if twin_annex else (0.,)
         rx=corridor_half+t+.10
-        prism('Architecture_AnnexCorridorRoof',
-              [(-rx,corridor_h),(0.,corridor_h+.22),(rx,corridor_h),
-               (rx,corridor_h+.10),(0.,corridor_h+.32),(-rx,corridor_h+.10)],hd,start,roof)
-        prism('Architecture_AnnexFrontWall',
-              [(-ahw,0.),(-corridor_half,0.),(-corridor_half,2.16),(corridor_half,2.16),
-               (corridor_half,0.),(ahw,0.),(ahw,room_h),(-ahw,room_h)],start,start+t,wall)
-        for side,x0,x1 in (('Left',-ahw,-ahw+t),('Right',ahw-t,ahw)):
-            prism('Architecture_AnnexSideWall_'+side,[(x0,0.),(x1,0.),(x1,room_h),(x0,room_h)],start+t,end-t,wall)
-        # 후면 창 두께 전체에 개구부를 남기는 네 부재.
-        window_half=.42
-        for name,x0,x1,z0,z1 in (
-                ('Left',-ahw,-window_half,0.,room_h),('Right',window_half,ahw,0.,room_h),
-                ('Sill',-window_half,window_half,0.,1.0),('Lintel',-window_half,window_half,1.90,room_h)):
-            prism('Architecture_AnnexBackWall_'+name,[(x0,z0),(x1,z0),(x1,z1),(x0,z1)],end-t,end,wall)
         rise_annex=min(.90,ahw*.42)
         outer=ahw+.22
         edge=room_h-.10
-        prism('Architecture_AnnexRoof',[(-outer,edge),(0.,room_h+rise_annex),(outer,edge),
-              (outer,edge+.12),(0.,room_h+rise_annex+.12),(-outer,edge+.12)],start,end+.22,roof)
-        for side,y0,y1 in (('Front',start,start+t),('Back',end-t,end)):
-            prism('Architecture_AnnexGable_'+side,[(-ahw,room_h),(ahw,room_h),(0.,room_h+rise_annex)],y0,y1,wall)
-        annex_evidence={'rearAnnexCount':1,'corridorLengthMeters':cl,'corridorClearWidthMeters':1.20,
+        for wing,cx in enumerate(centers):
+            suffix=('_%d'%wing) if twin_annex else ''
+            prism('Architecture_AnnexCorridorFoundation'+suffix,
+                  [(cx-corridor_half-t,-.26),(cx+corridor_half+t,-.26),
+                   (cx+corridor_half+t,0.),(cx-corridor_half-t,0.)],hd,start,stone)
+            prism('Architecture_AnnexFoundation'+suffix,
+                  [(cx-ahw,-.26),(cx+ahw,-.26),(cx+ahw,0.),(cx-ahw,0.)],start,end,stone)
+            for side,x0,x1 in (('Left',cx-corridor_half-t,cx-corridor_half),
+                                ('Right',cx+corridor_half,cx+corridor_half+t)):
+                inward=twin_annex and ((cx<0. and side=='Right') or (cx>0. and side=='Left'))
+                if inward:
+                    # 안뜰을 향한 폭 1m·높이 2.10m의 실제 옆문.
+                    mid=(hd+start)/2
+                    for part,y0,y1,z0,z1 in (
+                            ('Front',hd,mid-.50,0.,corridor_h),
+                            ('Back',mid+.50,start,0.,corridor_h),
+                            ('Lintel',mid-.50,mid+.50,2.10,corridor_h)):
+                        prism('Architecture_AnnexCourtyardDoor_'+side+'_'+part+suffix,
+                              [(x0,z0),(x1,z0),(x1,z1),(x0,z1)],y0,y1,wall)
+                else:
+                    prism('Architecture_AnnexCorridorWall_'+side+suffix,
+                          [(x0,0.),(x1,0.),(x1,corridor_h),(x0,corridor_h)],hd,start,wall)
+            prism('Architecture_AnnexCorridorRoof'+suffix,
+                  [(cx-rx,corridor_h),(cx,corridor_h+.22),(cx+rx,corridor_h),
+                   (cx+rx,corridor_h+.10),(cx,corridor_h+.32),(cx-rx,corridor_h+.10)],hd,start,roof)
+            prism('Architecture_AnnexFrontWall'+suffix,
+                  [(cx-ahw,0.),(cx-corridor_half,0.),(cx-corridor_half,2.16),(cx+corridor_half,2.16),
+                   (cx+corridor_half,0.),(cx+ahw,0.),(cx+ahw,room_h),(cx-ahw,room_h)],start,start+t,wall)
+            for side,x0,x1 in (('Left',cx-ahw,cx-ahw+t),('Right',cx+ahw-t,cx+ahw)):
+                prism('Architecture_AnnexSideWall_'+side+suffix,
+                      [(x0,0.),(x1,0.),(x1,room_h),(x0,room_h)],start+t,end-t,wall)
+            window_half=.42
+            for name,x0,x1,z0,z1 in (
+                    ('Left',cx-ahw,cx-window_half,0.,room_h),('Right',cx+window_half,cx+ahw,0.,room_h),
+                    ('Sill',cx-window_half,cx+window_half,0.,1.0),('Lintel',cx-window_half,cx+window_half,1.90,room_h)):
+                prism('Architecture_AnnexBackWall_'+name+suffix,
+                      [(x0,z0),(x1,z0),(x1,z1),(x0,z1)],end-t,end,wall)
+            prism('Architecture_AnnexRoof'+suffix,[(cx-outer,edge),(cx,room_h+rise_annex),(cx+outer,edge),
+                  (cx+outer,edge+.12),(cx,room_h+rise_annex+.12),(cx-outer,edge+.12)],start,end+.22,roof)
+            for side,y0,y1 in (('Front',start,start+t),('Back',end-t,end)):
+                prism('Architecture_AnnexGable_'+side+suffix,
+                      [(cx-ahw,room_h),(cx+ahw,room_h),(cx,room_h+rise_annex)],y0,y1,wall)
+        courtyard_width=None
+        if twin_annex:
+            courtyard_width=centers[1]-centers[0]-aw
+            # 앞쪽 통로 사이와 뒤쪽 별관 사이의 바닥을 같은 높이로 연결한다.
+            for name,x0,x1,y0,y1 in (
+                    ('Approach',centers[0]+corridor_half+t,centers[1]-corridor_half-t,hd,start),
+                    ('Open',centers[0]+ahw,centers[1]-ahw,start,end)):
+                prism('Architecture_AnnexCourtyard_'+name,
+                      [(x0,-.12),(x1,-.12),(x1,0.),(x0,0.)],y0,y1,stone)
+        annex_evidence={'rearAnnexCount':len(centers),'layout':'TWIN_COURTYARD' if twin_annex else 'SINGLE',
+            'corridorLengthMeters':cl,'corridorClearWidthMeters':1.20,
             'doorClearHeightMeters':2.16,'annexWidthMeters':aw,'annexDepthMeters':ad,
             'annexClearFloorAreaSquareMeters':(aw-2*t)*(ad-2*t),
+            'courtyardClearWidthMeters':courtyard_width,
+            'courtyardRoofClearWidthMeters':courtyard_width-.44 if twin_annex else None,
+            'courtyardOpenAreaSquareMeters':courtyard_width*ad if twin_annex else None,
+            'courtyardSideDoorCount':2 if twin_annex else 0,
             'floorElevationMeters':0.,'rearWindowOpeningMeters':[.84,.90],
             'runtimeTraversalVerified':False,'collisionVerified':False}
     # [연결부 보강] 기초에 닿는 네 모서리 부재와 처마 아래 연속 둘레 띠.
