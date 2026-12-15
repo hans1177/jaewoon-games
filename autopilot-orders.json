@@ -18,8 +18,8 @@
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:no-mobs",
     "firstAt": 1794371928830,
-    "lastAt": 1797233081980,
-    "seen": 23
+    "lastAt": 1797295770886,
+    "seen": 24
   },
   {
     "id": "sky-missing",
@@ -29,8 +29,8 @@
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:sky-missing",
     "firstAt": 1794371928830,
-    "lastAt": 1797233081980,
-    "seen": 23
+    "lastAt": 1797295770886,
+    "seen": 24
   },
   {
     "id": "sparse-world",
@@ -40,8 +40,8 @@
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:sparse-world",
     "firstAt": 1794371928830,
-    "lastAt": 1797233081980,
-    "seen": 23
+    "lastAt": 1797295770886,
+    "seen": 24
   },
   {
     "id": "ui-missing",
@@ -51,19 +51,19 @@
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:ui-missing",
     "firstAt": 1794456463187,
-    "lastAt": 1797233081980,
-    "seen": 18
+    "lastAt": 1797295770886,
+    "seen": 19
   },
   {
     "id": "console-errors",
     "kind": "error",
     "task": "health",
-    "text": "콘솔 오류 1건. 첫 오류: [TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassetid://131780053022877 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://131780053022877 failed due to: HTTP 403 (Forbidden) ContentId: rbxas",
+    "text": "콘솔 오류 1건. 첫 오류: Failed to load sound rbxassetid://138956805378843: User is moderated",
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:console-errors",
     "firstAt": 1794456463187,
-    "lastAt": 1797247733655,
-    "seen": 8
+    "lastAt": 1797295770886,
+    "seen": 9
   },
   {
     "id": "card-ui-issues",
@@ -221,6 +221,30 @@
     "seen": 2
   },
   {
+    "id": "asset-fail",
+    "kind": "asset_link",
+    "task": "health",
+    "text": "화면 이미지 11/11 불러오기 실패. ID: 109740462973912,127777859653607,75474989167241,106003624028474,136896248426407,94351223562032,74400656121385,97523170504189",
+    "ids": [
+      "109740462973912",
+      "127777859653607",
+      "75474989167241",
+      "106003624028474",
+      "136896248426407",
+      "94351223562032",
+      "74400656121385",
+      "97523170504189",
+      "114348792839395",
+      "133042852755465",
+      "117479066297061"
+    ],
+    "game": "mare-essentia",
+    "fingerprint": "mare-essentia:asset-fail",
+    "firstAt": 1797233081980,
+    "lastAt": 1797295770886,
+    "seen": 2
+  },
+  {
     "id": "studio-qa-incomplete",
     "kind": "infra",
     "task": "health",
@@ -366,30 +390,6 @@
     "fingerprint": "mare-essentia:directive-gap-field-survey-runtime-pass",
     "firstAt": 1797072459743,
     "lastAt": 1797072459743,
-    "seen": 1
-  },
-  {
-    "id": "asset-fail",
-    "kind": "asset_link",
-    "task": "health",
-    "text": "화면 이미지 11/11 불러오기 실패. ID: 97523170504189,136896248426407,109740462973912,127777859653607,75474989167241,106003624028474,114348792839395,94351223562032",
-    "ids": [
-      "97523170504189",
-      "136896248426407",
-      "109740462973912",
-      "127777859653607",
-      "75474989167241",
-      "106003624028474",
-      "114348792839395",
-      "94351223562032",
-      "133042852755465",
-      "74400656121385",
-      "117479066297061"
-    ],
-    "game": "mare-essentia",
-    "fingerprint": "mare-essentia:asset-fail",
-    "firstAt": 1797233081980,
-    "lastAt": 1797233081980,
     "seen": 1
   },
   {
