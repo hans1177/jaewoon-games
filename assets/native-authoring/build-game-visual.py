@@ -566,7 +566,7 @@ def clothing_asset():
         or dims['cuffDiameter']>dims['upperArmDiameter']*1.2
         or ease>.1*h or thickness>min(ease*.6,h*.025)):
         raise RuntimeError('GARMENT_SEAM_PROPORTION_INVALID')
-    verts=[];faces=[];trim=[];weights={};sleeve_axes={}
+    verts=[];faces=[];trim=[];weights={};sleeve_axes={};face_uv=[]
     # Smooth cubic transition, with at most three nonzero weights at a seam.
     def ease_weight(t):
         t=max(0.,min(1.,t));return t*t*(3.-2.*t)
@@ -603,6 +603,14 @@ def clothing_asset():
             else:
                 if row in (0,len(sections)-2):trim.append(len(faces))
                 faces.append(f)
+                # Cylindrical sewing panel: unwrap the last face across the
+                # seam with an independent loop coordinate, not a stretched 0..1 jump.
+                u0=i/segments;u1=(i+1)/segments
+                v0=verts[f[0]][2]/h;v1=verts[f[3]][2]/h
+                # One repeat per approximately 1/8 torso height; keep equal scale on both axes.
+                circum=math.tau*(chest[0]+chest[1])*.5/h*8
+                face_uv.append(((u0*circum,v0*8),(u1*circum,v0*8),
+                    (u1*circum,v1*8),(u0*circum,v1*8)))
     for side,removed in holes.items():
         boundary={}
         for f in removed:
@@ -632,11 +640,15 @@ def clothing_asset():
         for idx in seam:
             weights[idx]={k:w*.55 for k,w in weights[idx].items()}
             weights[idx][upper_arm]=.45
+        prior_t=0.
         for t in (.12,.28,.40,.48,.56,.65,.78,.91,1.):
             radius=((1-t)*dims['upperArmDiameter']+t*dims['cuffDiameter'])/2+ease*.65
             ring=[]
             for angle in angles:
-                fold=1+fold_strength*math.sin(math.pi*t)*math.cos(angle*5)
+                # Local compression folds at the elbow, tension fading toward the wrist.
+                elbow=math.exp(-((t-.52)/.17)**2)
+                bend_relief=0. if fabric=='DEFAULT' else fold_strength*.42*elbow*math.cos(angle*2+.4)*math.sin(t*math.tau*4)
+                fold=1+fold_strength*math.sin(math.pi*t)*math.cos(angle*5)+bend_relief
                 ring.append(len(verts))
                 torso=.45*(1-ease_weight(t/.28))
                 lower=ease_weight((t-.36)/.32)
@@ -647,7 +659,11 @@ def clothing_asset():
                 j=(i+1)%n
                 if t==1.:trim.append(len(faces))
                 faces.append((previous[i],previous[j],ring[j],ring[i]))
-            previous=ring
+                circum=math.pi*(dims['upperArmDiameter']+ease*1.3)/h*8
+                v0=prior_t*length/h*8;v1=t*length/h*8
+                u0=i/n*circum;u1=(i+1)/n*circum
+                face_uv.append(((u0,v0),(u1,v0),(u1,v1),(u0,v1)))
+            previous=ring;prior_t=t
     # Remove unused interior opening vertices; preserve shared sewing edges.
     used=sorted({i for f in faces for i in f})
     remap={v:i for i,v in enumerate(used)}
@@ -662,7 +678,66 @@ def clothing_asset():
         cloth=MID.copy();cloth.name='GarmentFabric_'+fabric
         roughness={'LINEN':.82,'WOOL':.90,'SILK':.36,'LEATHER':.57}[fabric]
         cloth.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value=roughness
-        cloth.node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value=0.
+        bsdf=cloth.node_tree.nodes.get('Principled BSDF')
+        bsdf.inputs['Metallic'].default_value=0.
+        # [직물 결] Exportable, periodic procedural texels in actual glTF
+        # base-color / tangent normal / roughness channels. No external images.
+        size=128 if LOW_POLY else 256
+        from array import array
+        height=array('f');colors=array('f');rough=array('f');normals=array('f')
+        frequency={'LINEN':8,'WOOL':6,'SILK':10,'LEATHER':5}[fabric]
+        base=tuple(cloth.diffuse_color[:3])
+        for iy in range(size):
+            for ix in range(size):
+                u=(ix+.5)/size;v=(iy+.5)/size
+                x=u*frequency;y=v*frequency
+                warp=math.sin(x*math.tau);weft=math.sin(y*math.tau)
+                if fabric=='LINEN':
+                    grain=.55*warp**2+.45*weft**2+.14*warp*weft
+                elif fabric=='WOOL':
+                    grain=.34*warp**2+.30*weft**2+.36*math.sin((x+y)*math.tau*.5)**2
+                elif fabric=='SILK':
+                    grain=.76*warp**2+.24*math.sin((y+x*.5)*math.tau)**2
+                else:
+                    grain=.5+.24*math.sin((x+.25*math.sin(y*math.tau))*math.tau)*math.sin(y*math.tau)+.12*math.cos((x-y)*math.tau)
+                height.append(grain)
+                contrast={'LINEN':.10,'WOOL':.13,'SILK':.055,'LEATHER':.085}[fabric]
+                # Convert the palette's linear RGB into an sRGB image buffer.
+                for c in base:
+                    value=max(0.,min(1.,c*(1+contrast*(grain-.5))))
+                    colors.append(12.92*value if value<=.0031308 else 1.055*value**(1/2.4)-.055)
+                colors.append(1.)
+                value=max(0.,min(1.,roughness+(grain-.5)*.10))
+                # glTF roughness is green; zero metalness in blue.
+                rough.extend((1.,value,0.,1.))
+        gain={'LINEN':.70,'WOOL':1.05,'SILK':.35,'LEATHER':.55}[fabric]
+        for iy in range(size):
+            for ix in range(size):
+                dx=(height[iy*size+(ix+1)%size]-height[iy*size+(ix-1)%size])*gain
+                dy=(height[((iy+1)%size)*size+ix]-height[((iy-1)%size)*size+ix])*gain
+                length=math.sqrt(1.+dx*dx+dy*dy)
+                normals.extend((.5-.5*dx/length,.5-.5*dy/length,.5+.5/length,1.))
+        nodes=cloth.node_tree.nodes;links=cloth.node_tree.links
+        for name,pixels,space in (('Color',colors,'sRGB'),('Normal',normals,'Non-Color'),('Roughness',rough,'Non-Color')):
+            image=bpy.data.images.new('Garment_'+fabric+'_'+name,width=size,height=size,alpha=False)
+            image.colorspace_settings.name=space
+            image.pixels.foreach_set(pixels);image.update();image.pack()
+            node=nodes.new('ShaderNodeTexImage');node.image=image;node.extension='REPEAT'
+            if name=='Color':
+                links.new(node.outputs['Color'],bsdf.inputs['Base Color'])
+            elif name=='Normal':
+                normal=nodes.new('ShaderNodeNormalMap');normal.space='TANGENT'
+                links.new(node.outputs['Color'],normal.inputs['Color'])
+                links.new(normal.outputs['Normal'],bsdf.inputs['Normal'])
+            else:
+                channel=nodes.new('ShaderNodeSeparateColor');channel.mode='RGB'
+                links.new(node.outputs['Color'],channel.inputs['Color'])
+                links.new(channel.outputs['Green'],bsdf.inputs['Roughness'])
+        # Face-loop UVs preserve thread direction through the torso and sleeves.
+        uv=mesh.uv_layers.new(name='GarmentSewingUV')
+        for poly,coords in zip(mesh.polygons,face_uv):
+            for loop_idx,coord in zip(poly.loop_indices,coords):
+                uv.data[loop_idx].uv=coord
     finish(obj,cloth,0)
     mesh.materials.append(ACCENT)
     for i in trim:mesh.polygons[i].material_index=1
@@ -706,7 +781,8 @@ def clothing_asset():
         'generatedGeometry':True,'measurementOrigin':'REFERENCE_DIMENSIONS' if supplied is None else 'CALLER_DIMENSIONS_UNVERIFIED',
         'garmentMeasurements':dims,'connectedSleeves':True,'hasRig':True,
         'garmentPattern':pattern,'garmentFabric':fabric,'hemExtensionRatio':extension,
-        'hemFlareRatio':flare,'fabricTreatment':'GEOMETRIC_FOLD_AND_ROUGHNESS_ONLY',
+        'hemFlareRatio':flare,'fabricTreatment':'GEOMETRIC_FOLD_AND_ROUGHNESS_ONLY' if fabric=='DEFAULT' else 'PERIODIC_TEXTILE_COLOR_NORMAL_ROUGHNESS_AND_SEWING_UV',
+        'fabricTextureResolution':0 if fabric=='DEFAULT' else size,
         'rigKind':'GENERATED_GARMENT_REST_RIG_NOT_OFFICIAL_BODY','boneCount':6,
         'weightMethod':'CONNECTED_SEAM_AND_ELBOW_SMOOTHSTEP','officialBodyBindingVerified':False,
         'nativeWearVerified':False,'runtimeVerified':False}
