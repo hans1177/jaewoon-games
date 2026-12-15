@@ -85,7 +85,7 @@ if ARGS.building_spec_json:
     BUILDING_SPEC=json.loads(ARGS.building_spec_json)
     if (not isinstance(BUILDING_SPEC,dict)
             or not {'style','width','depth','wallHeight'}<=set(BUILDING_SPEC)
-            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm','structuralBracing','terrainFoundation','annex'}):
+            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm','structuralBracing','terrainFoundation','annex','fortCompound'}):
         raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
     if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','JOSEON_HANOK','OTTOMAN_TIMBER','SWAHILI_CORAL',
                                       'MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT',
@@ -210,6 +210,16 @@ if ARGS.building_spec_json:
             storeys!=1 or interior!='OPEN' or purpose not in ('HOUSE','VAULTED_HALL')
             or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER'))):
         raise RuntimeError('BUILDING_STRUCTURAL_BRACING_UNSUPPORTED')
+    compound=BUILDING_SPEC.get('fortCompound')
+    if compound is not None:
+        if (not isinstance(compound,dict) or set(compound)!={'yardDepth','towerWidth'}
+                or any(not isinstance(v,(int,float)) or isinstance(v,bool)
+                       or not math.isfinite(v) for v in compound.values())
+                or purpose!='FORT_GATEHOUSE' or not 6.<=compound['yardDepth']<=12.
+                or not 2.4<=compound['towerWidth']<=3.4
+                or BUILDING_SPEC['width']-2*compound['towerWidth']<2.
+                or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK')):
+            raise RuntimeError('BUILDING_FORT_COMPOUND_UNSUPPORTED')
     annex=BUILDING_SPEC.get('annex')
     if annex is not None:
         if (not isinstance(annex,dict) or not {'width','depth','corridorLength'}<=set(annex)
@@ -320,8 +330,8 @@ if BUILDING_SPEC is not None and ARGS.building_learning_source is not None:
             raise RuntimeError('BUILDING_LEARNING_RECEIPT_MISMATCH')
         # 동일 자산·문화권·치수·용도·통행 구조만 허용하고 명시된 값을 덮지 않는다.
         defaults={'entrance':'RECTANGULAR','columns':False,'storeys':1,
-                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO','structuralBracing':False,'terrainFoundation':None,'annex':None}
-        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm','structuralBracing','terrainFoundation','annex'):
+                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO','structuralBracing':False,'terrainFoundation':None,'annex':None,'fortCompound':None}
+        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm','structuralBracing','terrainFoundation','annex','fortCompound'):
             if BUILDING_SPEC.get(key,defaults.get(key))!=prior_spec.get(key,defaults.get(key)):
                 raise RuntimeError('BUILDING_LEARNING_DESIGN_MISMATCH')
         prior_lod=prior_spec.get('detailLevel','NEAR')
@@ -1719,6 +1729,9 @@ def building_asset():
     window_top=level_h-.48
     window_bottom=level_h-.96 if (warehouse or fort) else 1.52 if omani else 1.38 if maghreb else .82 if shop else 1.02
     openings=[('FRONT',-arch_radius,arch_radius,0.,opening_cut_top)]
+    compound=spec.get('fortCompound')
+    if compound is not None:
+        openings.append(('BACK',-arch_radius,arch_radius,0.,opening_h))
     annex=spec.get('annex')
     twin_annex=annex is not None and annex.get('layout','SINGLE')=='TWIN_COURTYARD'
     if annex is not None and not twin_annex:
@@ -2715,6 +2728,75 @@ def building_asset():
                       [(y-.025,z),(y+.025,z),(y+.025,z+.92),(y-.025,z+.92)],x-.025,x+.025,timber,True)
             prism('Architecture_StiltStairRail_'+str(sign),
                   [(hd+.75,lift+.87),(start,.87),(start,.97),(hd+.75,lift+.97)],x-.04,x+.04,timber,True)
+    compound_evidence=None
+    if compound is not None:
+        # 관문 후면에서 연결되는 세 성벽과 두 모서리 탑. 안뜰과 탑 내부는 비운다.
+        yd,tw=(float(compound[key]) for key in ('yardDepth','towerWidth'))
+        rear=hd+yd
+        tower_start=rear-tw
+        tower_h=h+.65
+        curtain_h=h-.45
+        ct=.55
+        tt=.38
+        # 안뜰 바닥은 외부 지형과 독립된 기존 기초 높이로 유지.
+        prism('Architecture_FortCourtyardFoundation',
+              [(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],hd,rear,stone)
+        curtain_spans=(('Left',-hw,-hw+ct,hd,tower_start),
+                       ('Right',hw-ct,hw,hd,tower_start),
+                       ('Rear',-hw+tw,hw-tw,rear-ct,rear))
+        merlons=0
+        for side,x0,x1,y0,y1 in curtain_spans:
+            prism('Architecture_FortCurtain_'+side,
+                  [(x0,0.),(x1,0.),(x1,curtain_h),(x0,curtain_h)],y0,y1,stone)
+            along_y=side!='Rear'
+            lo,hi=(y0,y1) if along_y else (x0,x1)
+            n=max(2,math.floor((hi-lo)/.95))
+            for k in range(n):
+                center=lo+(k+.5)*(hi-lo)/n
+                half=min(.25,(hi-lo)/n*.28)
+                a,b=center-half,center+half
+                if along_y:
+                    ax,bx,ay,by=x0,x1,a,b
+                else:
+                    ax,bx,ay,by=a,b,y0,y1
+                prism('Architecture_FortCurtainMerlon_%s_%d'%(side,k),
+                      [(ax,curtain_h),(bx,curtain_h),(bx,curtain_h+.36),(ax,curtain_h+.36)],ay,by,stone)
+                merlons+=1
+        for side,x0,x1 in (('Left',-hw,-hw+tw),('Right',hw-tw,hw)):
+            cx=(x0+x1)/2
+            door=.45
+            # 정면 탑 벽에는 바닥부터 열린 실제 출입구가 있다.
+            prism('Architecture_FortTowerFront_'+side,
+                  [(x0,0.),(cx-door,0.),(cx-door,2.10),(cx+door,2.10),
+                   (cx+door,0.),(x1,0.),(x1,tower_h),(x0,tower_h)],tower_start,tower_start+tt,stone)
+            for edge,ax,bx,ay,by in (
+                    ('Left',x0,x0+tt,tower_start+tt,rear-tt),
+                    ('Right',x1-tt,x1,tower_start+tt,rear-tt),
+                    ('Back',x0,x1,rear-tt,rear)):
+                prism('Architecture_FortTowerWall_'+side+'_'+edge,
+                      [(ax,0.),(bx,0.),(bx,tower_h),(ax,tower_h)],ay,by,stone)
+            prism('Architecture_FortTowerRoof_'+side,
+                  [(x0,tower_h),(x1,tower_h),(x1,tower_h+.18),(x0,tower_h+.18)],tower_start,rear,stone)
+            for edge,ax,bx,ay,by in (
+                    ('Front',x0,x1,tower_start,tower_start+tt),('Back',x0,x1,rear-tt,rear),
+                    ('Left',x0,x0+tt,tower_start+tt,rear-tt),('Right',x1-tt,x1,tower_start+tt,rear-tt)):
+                prism('Architecture_FortTowerParapet_'+side+'_'+edge,
+                      [(ax,tower_h+.18),(bx,tower_h+.18),(bx,tower_h+.58),(ax,tower_h+.58)],ay,by,stone)
+                along_y=edge in ('Left','Right')
+                lo,hi=(ay,by) if along_y else (ax,bx)
+                n=max(2,math.floor((hi-lo)/.9))
+                for k in range(n):
+                    center=lo+(k+.5)*(hi-lo)/n
+                    half=min(.22,(hi-lo)/n*.28)
+                    xa,xb,ya,yb=(ax,bx,center-half,center+half) if along_y else (center-half,center+half,ay,by)
+                    prism('Architecture_FortTowerMerlon_%s_%s_%d'%(side,edge,k),
+                          [(xa,tower_h+.58),(xb,tower_h+.58),(xb,tower_h+.94),(xa,tower_h+.94)],ya,yb,stone)
+                    merlons+=1
+        compound_evidence={'towerCount':2,'curtainWallCount':3,'merlonCount':merlons,
+            'courtyardDepthMeters':yd,'courtyardClearWidthMeters':w-2*tw,
+            'towerClearWidthMeters':tw-2*tt,'towerDoorWidthMeters':.90,
+            'towerDoorHeightMeters':2.10,'gatePassageWidthMeters':2*arch_radius,
+            'roofAccessProvided':False,'runtimeTraversalVerified':False,'loadCapacityVerified':False}
     MODULE_PROVENANCE={'kind':'design','source':OPEN_SOURCE_MODULES['design'],
         'method':'NATIVE_ARCHITECTURAL_WALL_OPENINGS_AND_ROOF_SECTION',
         'buildingSpec':spec,'openingCount':len(openings),'wallThicknessMeters':thickness,
@@ -2741,6 +2823,7 @@ def building_asset():
         'detailCollisionPolicy':'INDEPENDENT_COLLISION_AND_RUNTIME_REVIEW_REQUIRED',
         'structuralBracingEvidence':bracing_evidence,
         'annexEvidence':annex_evidence,
+        'fortCompoundEvidence':compound_evidence,
         'terrainFoundationEvidence':terrain_evidence,
         'detailSilhouetteEvidence':silhouette_evidence,
         'openingGeometrySource':openings,
