@@ -1,42 +1,61 @@
 {
-  "runId": "49247439485",
+  "runId": "49433318598",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-battle.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-battle.json",
-  "scriptSha256": "8868b57831c23eab8ca382540165e7ba61dc24009ca090015f2d49772c7ceba2",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "af307faa07075d8e1faebbc1660bb20e65c0fd20",
-  "result": "PASS",
+  "sourceRevision": "3b757b9e4e6ac367990f535a99995229362af81c",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-49247439485",
+    "name": "studio-frames-49433318598",
     "retentionDays": 1,
-    "runId": "49247439485"
+    "runId": "49433318598"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "af307faa07075d8e1faebbc1660bb20e65c0fd20",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "5187dca14a0931bceaea456b5d1c97a4a304f1e3",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
-    "plannedSteps": 6,
-    "completedSteps": 6,
+    "plannedSteps": 58,
+    "completedSteps": 27,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 2,
-    "abortedEarly": false
+    "plannedFrames": 19,
+    "capturedFrames": 7,
+    "abortedEarly": true
   },
-  "errors": [],
+  "errors": [
+    "step26:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] :101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:57: TOWN_CENTRAL_PLAZA_AUDIT_EMPTY | text"
+  ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
+    "groups": [
+      {
+        "signature": "TOWN_CENTRAL_PLAZA_AUDIT_EMPTY",
+        "count": 1,
+        "steps": [
+          26
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 0,
-    "consoleErrors": [],
+    "remainingSteps": 31,
+    "consoleErrors": [
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "[TRUNCATED DUE TO LENGTH LIMIT] [MareEssentia] 모델 불러오기 실패 Town/veracruz_bld_customs 95739105614373 HTTP 403 (Forbidden) [MareEssentia] 모델 불러오기 실패 Town/veracruz_bld_dock_shed 128163938163249 HTTP 403 (Forbidden) [MareEssentia] 모델 불러오기 실패 Town/veracruz_bld_exchange 121527524797179 HTTP 403 (Forbidden) [MareEssentia] 모델 불러오기 실패 Town/veracruz_bld_fort_wall 114770512088300 HTTP 403 (Forbidden) [MareEssentia] 모델 불러오기 실패 Town/veracruz_bld_granary 92824306511580 HTTP 403 (Forbidden) [MareEssentia] 모델 불러"
+      }
+    ],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "af307faa07075d8e1faebbc1660bb20e65c0fd20",
+    "sourceRevision": "3b757b9e4e6ac367990f535a99995229362af81c",
     "exactScript": false,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -133,7 +152,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/residents/README.md",
-        "documentBlob": "e941570152529f8096c3f844c8492d7968f10b09",
+        "documentBlob": "a9e9d764049716c7742b44ab426f4f7c702a7707",
         "requirement": "걷기 관절 및 전진 방향",
         "marker": "MOTION_WALK_CONTRALATERAL_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -143,7 +162,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/residents/README.md",
-        "documentBlob": "e941570152529f8096c3f844c8492d7968f10b09",
+        "documentBlob": "a9e9d764049716c7742b44ab426f4f7c702a7707",
         "requirement": "달리기 관절 방향",
         "marker": "MOTION_RUN_CONTRALATERAL_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -163,7 +182,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
-        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
+        "documentBlob": "99bd846b91e87fcfae42497628d096a6c7f7e0d1",
         "requirement": "지상 전투 버튼 화면 경계",
         "marker": "FIELD_EXT_TOUCH_LAYOUT_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -173,7 +192,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
-        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
+        "documentBlob": "99bd846b91e87fcfae42497628d096a6c7f7e0d1",
         "requirement": "지상 전투 버튼 좌표 검증",
         "marker": "FIELD_EXT_POINTER_HITBOX_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -183,7 +202,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
-        "documentBlob": "944fbf0582a06845e0c2f725e1ba65e716a9b655",
+        "documentBlob": "99bd846b91e87fcfae42497628d096a6c7f7e0d1",
         "requirement": "지상 조사 프롬프트 조건부 검사",
         "marker": "FIELD_SURVEY_RUNTIME_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -402,78 +421,545 @@
     },
     {
       "step": 2,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "capture",
-      "name": "b1_start",
-      "status": "PASS",
-      "screenshots": [
-        "b1_start-0.jpg"
-      ]
-    },
-    {
-      "step": 4,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 4,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 5,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
       "type": "capture",
-      "name": "b2_mid",
+      "name": "01_top",
       "status": "PASS",
       "screenshots": [
-        "b2_mid-0.jpg"
+        "01_top-0.jpg"
       ]
+    },
+    {
+      "step": 8,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "capture",
+      "name": "02_plaza",
+      "status": "PASS",
+      "screenshots": [
+        "02_plaza-0.jpg"
+      ]
+    },
+    {
+      "step": 11,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "capture",
+      "name": "03_street",
+      "status": "PASS",
+      "screenshots": [
+        "03_street-0.jpg"
+      ]
+    },
+    {
+      "step": 14,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "capture",
+      "name": "04_dock",
+      "status": "PASS",
+      "screenshots": [
+        "04_dock-0.jpg"
+      ]
+    },
+    {
+      "step": 17,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "capture",
+      "name": "05_aerial",
+      "status": "PASS",
+      "screenshots": [
+        "05_aerial-0.jpg"
+      ]
+    },
+    {
+      "step": 20,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 21,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "capture",
+      "name": "06_backstreet",
+      "status": "PASS",
+      "screenshots": [
+        "06_backstreet-0.jpg"
+      ]
+    },
+    {
+      "step": 23,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "capture",
+      "name": "07_wall",
+      "status": "PASS",
+      "screenshots": [
+        "07_wall-0.jpg"
+      ]
+    },
+    {
+      "step": 26,
+      "type": "luau",
+      "name": "",
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
+    },
+    {
+      "step": 27,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "capture",
+      "name": "08_harbor_npc_sparring_01",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "capture",
+      "name": "08_harbor_npc_sparring_02",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 33,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "capture",
+      "name": "08_harbor_npc_sparring_03",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 35,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 36,
+      "type": "capture",
+      "name": "08_harbor_npc_sparring_04",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 37,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 38,
+      "type": "capture",
+      "name": "08_harbor_npc_sparring_05",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 39,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 40,
+      "type": "capture",
+      "name": "08_harbor_npc_sparring_06",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 41,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 42,
+      "type": "capture",
+      "name": "08_harbor_npc_sparring_07",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 43,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 44,
+      "type": "capture",
+      "name": "08_harbor_npc_sparring_08",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 45,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 46,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 47,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 48,
+      "type": "capture",
+      "name": "09_rural",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 49,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 50,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 51,
+      "type": "capture",
+      "name": "10_economy",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 52,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 53,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 54,
+      "type": "capture",
+      "name": "11_npc_front",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 55,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 56,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 57,
+      "type": "capture",
+      "name": "12_npc_hair",
+      "status": "NOT_RUN",
+      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "b1_start-0.jpg",
-      "sha256": "fd7a2a12ec34a036c71c915de0478771e9845aa8df5de4ada14764d28ff50e51",
+      "name": "01_top-0.jpg",
+      "sha256": "18ce4fa79fada4e07db944094bc8bcfb68fc6b6f5e70900d48992394258439d6",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 490,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49247439485"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49433318598"
     },
     {
-      "name": "b2_mid-0.jpg",
-      "sha256": "0f2b1cfd9810b99b0cfb0c4fb0db5ccfdd40ba05242b9d8741f8d5f83efb75e8",
+      "name": "02_plaza-0.jpg",
+      "sha256": "4d8f3c0de641f382f203d18854af9d9797342e4943e1b22c4cb70a24cee3140e",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 490,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49247439485"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49433318598"
+    },
+    {
+      "name": "03_street-0.jpg",
+      "sha256": "4354925bcfcdcfa5bdc5abc0591de33f15445ae0b2fdbbd491c8fded7a64e10d",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49433318598"
+    },
+    {
+      "name": "04_dock-0.jpg",
+      "sha256": "84fb8e5a049bb6a62366740a469c781b4c029023e744aeac1060491aa031d716",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49433318598"
+    },
+    {
+      "name": "05_aerial-0.jpg",
+      "sha256": "4dd24e1baaa1988bc3e75b0170b809b8a262dc55fad421a8943839a76daf5c65",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49433318598"
+    },
+    {
+      "name": "06_backstreet-0.jpg",
+      "sha256": "4d55006c2284362e6648be21ec9f57d2604121e52564cb887551b941fad0fded",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49433318598"
+    },
+    {
+      "name": "07_wall-0.jpg",
+      "sha256": "ad634e63ee88343ff535c88870335ea9409c41cb781773f5174d10ce3685311e",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49433318598"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 7,
     "invalid": 0,
-    "uniqueImages": 2,
+    "uniqueImages": 7,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "b1_start-0.jpg",
-        "bytes": 111870,
+        "name": "01_top-0.jpg",
+        "bytes": 47144,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
-        "name": "b2_mid-0.jpg",
-        "bytes": 115342,
+        "name": "02_plaza-0.jpg",
+        "bytes": 96884,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "03_street-0.jpg",
+        "bytes": 87688,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "04_dock-0.jpg",
+        "bytes": 96550,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "05_aerial-0.jpg",
+        "bytes": 98052,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "06_backstreet-0.jpg",
+        "bytes": 81964,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "07_wall-0.jpg",
+        "bytes": 87759,
         "width": 1311,
         "height": 490,
         "status": "PASS"

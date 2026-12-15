@@ -58,6 +58,33 @@
       "path": "runs/49317575203"
     },
     {
+      "runId": "49433318598",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town.json",
+      "portBatch": null,
+      "at": "2026-12-15T01:29:41.114Z",
+      "sourceRevision": "3b757b9e4e6ac367990f535a99995229362af81c",
+      "captureArtifact": {
+        "name": "studio-frames-49433318598",
+        "retentionDays": 1,
+        "runId": "49433318598"
+      },
+      "result": "FAIL",
+      "frames": 7,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 58,
+        "completedSteps": 27,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 19,
+        "capturedFrames": 7,
+        "abortedEarly": true
+      },
+      "path": "runs/49433318598"
+    },
+    {
       "runId": "49433044213",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -272,33 +299,6 @@
         "abortedEarly": false
       },
       "path": "runs/49279861646"
-    },
-    {
-      "runId": "49247439485",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-battle.json",
-      "portBatch": null,
-      "at": "2026-12-14T08:49:41.582Z",
-      "sourceRevision": "af307faa07075d8e1faebbc1660bb20e65c0fd20",
-      "captureArtifact": {
-        "name": "studio-frames-49247439485",
-        "retentionDays": 1,
-        "runId": "49247439485"
-      },
-      "result": "PASS",
-      "frames": 2,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 6,
-        "completedSteps": 6,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 2,
-        "capturedFrames": 2,
-        "abortedEarly": false
-      },
-      "path": "runs/49247439485"
     },
     {
       "runId": "49121819003",
