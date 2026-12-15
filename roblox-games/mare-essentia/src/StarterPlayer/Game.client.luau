@@ -173,6 +173,7 @@ local audioLock = false -- 해전·항해 중에는 장면이 음악을 정한�
 local NavalBattle = nil
 gui:SetAttribute("StartupStage", "require-AssetIds")
 local AssetIds = require(Shared:WaitForChild("AssetIds"))
+H.originEmblems = require(Shared:WaitForChild("OriginEmblems"))
 gui:SetAttribute("StartupStage", "await-GameAction")
 local remote = ReplicatedStorage:WaitForChild("GameAction")
 gui:SetAttribute("StartupStage", "client-ui-build")
@@ -6097,12 +6098,14 @@ local function call(action, payload, harborFieldSite)
 				local portraits = { {} }
 				if H.capPortraitAsset and view.captain then
 					local id, offset, size = H.capPortraitAsset(view.captain.portrait)
-					portraits[1] = { id, offset, size }
+					portraits[1] = { id, offset, size, displayName = view.captain.name or player.DisplayName,
+						originId = view.captain.origin and view.captain.origin.id }
 				end
 				for _, member in (view.companions and view.companions.list) or {} do
 					if member.joined then
 						local id, offset, size = H.portraitFor({ key = "comp:" .. member.id }, true)
-						if id then table.insert(portraits, { id, offset, size, memberId = member.id, name = member.name, role = member.role }) end
+						if id then table.insert(portraits, { id, offset, size, memberId = member.id, name = member.name, role = member.role,
+							displayName = member.name, originId = H.originEmblems.forRole(member.role) }) end
 						if #portraits >= 3 then break end
 					end
 				end
@@ -13928,7 +13931,8 @@ function H.startField(s, acquisition, storyReturn, court)
 	local allyNames = {}
 	for _, c in (view and view.companions and view.companions.list) or {} do
 		if c.joined and #allyNames < 2 then
-			table.insert(allyNames, { id = c.id, name = c.name, role = c.role }) -- 기존 영입 ID로 실제 동료만 한 번 소환
+			table.insert(allyNames, { id = c.id, name = c.name, role = c.role, displayName = c.name,
+				originId = H.originEmblems.forRole(c.role) }) -- 기존 영입 ID로 실제 동료만 한 번 소환
 		end
 	end
 	local cardSkills = {}
@@ -14052,7 +14056,14 @@ function H.startField(s, acquisition, storyReturn, court)
 		or (acquisition and acquisition.id) or (court and court.id)
 		or (rescue and rescue.questId)
 	local objective = H.makeCombatObjective(objectiveId, true)
+	local newDiscoveryCardIds = {}
+	for _, card in (view and view.codex and view.codex.cards) or {} do
+		if type(card.id) == "string" and card.found == false and table.find(s.observableCards or {}, card.id) then
+			newDiscoveryCardIds[card.id] = true
+		end
+	end
 	local startOk, startResult = pcall(FieldScene.start, {
+		newDiscoveryCardIds = newDiscoveryCardIds,
 		questObjective = objective,
 		battleLevel = battleLevel,
 		battleStats = view and view.battleStats,
@@ -14060,6 +14071,7 @@ function H.startField(s, acquisition, storyReturn, court)
 		fieldStreakBest = view and view.fieldStreakBest or 0, -- 기존 서버 저장 최고 기록
 		heroName = view and view.captain and view.captain.name or player.DisplayName,
 		heroPortrait = heroPortrait,
+		heroOriginId = view and view.captain and view.captain.origin and view.captain.origin.id,
 		allyPortraits = allyPortraits,
 		heroUsesMana = usesMana,
 		cardSkills = cardSkills,
@@ -28076,24 +28088,12 @@ renderTitle = function()
 	nationLayout:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitNation)
 	task.defer(fitNation)
 
-	local originIcons = {
-		farmer = {"ency_tab_sheet", 1, 256, 256}, noble = {"ui_menu_icons_4", 5, 192, 192},
-		merchant = {"ui_menu_icons_3", 1, 192, 192}, sailor = {"ui_reserve_icons", 0, 192, 184},
-		soldier = {"ui_menu_icons_4", 3, 192, 192}, scholar = {"ui_menu_icons_3", 4, 192, 192},
-		cook = {"ui_menu_icons_4", 9, 192, 192}, doctor = {"ency_tab_sheet", 8, 256, 256},
-		craftsman = {"ui_menu_icons_4", 1, 192, 192}, clergy = {"ui_reserve_icons", 9, 192, 184},
-	}
-	local function stampOrigin(parent, spec, size)
-		local id = spec and AssetIds["CardArt/" .. spec[1]]
-		if not id then return nil end
+	local function stampOrigin(parent, originId, size)
 		local icon = Instance.new("ImageLabel")
 		icon.Name = "OriginEmblem"
+		if not H.originEmblems.apply(icon, originId, AssetIds, Vector2.new, Enum.ScaleType.Fit) then icon:Destroy(); return nil end
 		icon.Size = UDim2.fromOffset(size, size)
 		icon.BackgroundTransparency = 1
-		icon.Image = "rbxassetid://" .. tostring(id)
-		icon.ScaleType = Enum.ScaleType.Fit
-		icon.ImageRectOffset = Vector2.new(spec[2] % 4 * spec[3], math.floor(spec[2] / 4) * spec[4])
-		icon.ImageRectSize = Vector2.new(spec[3], spec[4])
 		icon.ZIndex = 14
 		icon.Active = false
 		icon.Parent = parent
@@ -28143,7 +28143,7 @@ renderTitle = function()
 			border.Thickness = if sel then 2 else 1
 			border.Color = if sel then UI_BRASS_DARK else Color3.fromRGB(202, 178, 141)
 			border.Parent = b
-			local icon = stampOrigin(b, originIcons[o.id], 42)
+			local icon = stampOrigin(b, o.id, 42)
 			if icon then icon.Position = UDim2.fromOffset(7, 11) end
 			local left = if icon then 53 else 9
 			local name = mkLabel(b, o.name, 16, INK, true)
@@ -28186,7 +28186,7 @@ renderTitle = function()
 			flag.LayoutOrder, flag.ZIndex = 1, 13
 			for _, node in flag:GetDescendants() do if node:IsA("GuiObject") then node.ZIndex = 14 end end
 			info(cur.name .. " · " .. PortData.Ports[PortEras.startPortFor(cur, chosenYear)].name, 14, false, 2)
-			local mark = stampOrigin(summary, originIcons[cur2.id], 48)
+			local mark = stampOrigin(summary, cur2.id, 48)
 			if mark then mark.LayoutOrder = 3 end
 			info(cur2.name, 23, true, 4)
 			info(cur2.story, 15, false, 5)
@@ -28247,7 +28247,7 @@ renderTitle = function()
 		tLabel(selection, cur.name .. " · " .. portName, 27, INK, true, 3)
 		tLabel(selection, "집안", 17, INK_EDGE, true, 4)
 		if origin then
-			local emblem = stampOrigin(selection, originIcons[origin.id], 40)
+			local emblem = stampOrigin(selection, origin.id, 40)
 			if emblem then emblem.LayoutOrder = 5 end
 			tLabel(selection, origin.name, 24, INK, true, 6)
 			tLabel(selection, origin.perkText, 20, INK_SOFT, true, 7)
