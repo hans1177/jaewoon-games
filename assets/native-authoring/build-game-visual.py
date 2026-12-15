@@ -85,7 +85,7 @@ if ARGS.building_spec_json:
     BUILDING_SPEC=json.loads(ARGS.building_spec_json)
     if (not isinstance(BUILDING_SPEC,dict)
             or not {'style','width','depth','wallHeight'}<=set(BUILDING_SPEC)
-            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout'}):
+            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm'}):
         raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
     if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','JOSEON_HANOK','OTTOMAN_TIMBER','SWAHILI_CORAL',
                                       'MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT',
@@ -113,9 +113,21 @@ if ARGS.building_spec_json:
     if BUILDING_SPEC.get('detailLevel','NEAR') not in ('NEAR','MID','FAR'):
         raise RuntimeError('BUILDING_DETAIL_LEVEL_UNSUPPORTED')
     purpose=BUILDING_SPEC.get('purpose','HOUSE')
-    if purpose not in ('HOUSE','SHOP','WAREHOUSE','CIVIC_HALL','FORT_GATEHOUSE'):
+    if purpose not in ('HOUSE','SHOP','WAREHOUSE','CIVIC_HALL','FORT_GATEHOUSE','VAULTED_HALL'):
         raise RuntimeError('BUILDING_PURPOSE_UNSUPPORTED')
-    if purpose!='HOUSE':
+    roof_form=BUILDING_SPEC.get('roofForm','AUTO')
+    if roof_form not in ('AUTO','DOME','BARREL_VAULT'):
+        raise RuntimeError('BUILDING_ROOF_FORM_UNSUPPORTED')
+    if purpose=='VAULTED_HALL':
+        if (storeys!=1 or BUILDING_SPEC.get('interiorLayout','OPEN')!='OPEN'
+                or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','OTTOMAN_TIMBER')
+                or roof_form=='AUTO' or (roof_form=='DOME' and BUILDING_SPEC['style']!='OTTOMAN_TIMBER')
+                or BUILDING_SPEC['width']<7.2 or BUILDING_SPEC['depth']<6.0
+                or BUILDING_SPEC['wallHeight']<3.4):
+            raise RuntimeError('BUILDING_VAULTED_HALL_SPEC_UNSUPPORTED')
+    elif roof_form!='AUTO':
+        raise RuntimeError('BUILDING_CUSTOM_ROOF_REQUIRES_VAULTED_HALL')
+    if purpose not in ('HOUSE','VAULTED_HALL'):
         # 지원하지 않는 역사적 시설을 주거 모델로 대신 생성하지 않는다.
         allowed=('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OMANI_EARTH') if purpose=='FORT_GATEHOUSE' else ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK')
         if BUILDING_SPEC['style'] not in allowed or storeys!=1:
@@ -223,8 +235,8 @@ if BUILDING_SPEC is not None and ARGS.building_learning_source is not None:
             raise RuntimeError('BUILDING_LEARNING_RECEIPT_MISMATCH')
         # 동일 자산·문화권·치수·용도·통행 구조만 허용하고 명시된 값을 덮지 않는다.
         defaults={'entrance':'RECTANGULAR','columns':False,'storeys':1,
-                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN'}
-        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout'):
+                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO'}
+        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm'):
             if BUILDING_SPEC.get(key,defaults.get(key))!=prior_spec.get(key,defaults.get(key)):
                 raise RuntimeError('BUILDING_LEARNING_DESIGN_MISMATCH')
         prior_lod=prior_spec.get('detailLevel','NEAR')
@@ -1831,7 +1843,75 @@ def building_asset():
     outer=hw+overhang
     edge=h-rise*overhang/hw
     t=.13 if north else .18
-    if fort:
+    roof_form=spec.get('roofForm','AUTO')
+    roof_type=roof_form if roof_form!='AUTO' else (
+        'GATEHOUSE_PARAPET' if fort else 'CURVED_GABLE' if (hanok or ming or edo)
+        else 'OPEN_COURTYARD' if maghreb else 'FLAT_PARAPET' if (swahili or omani) else 'HIP' if hip else 'GABLE')
+    if roof_form=='DOME':
+        # 복합 지붕: 직사각형 석조 슬래브의 원형 개구부와 속이 빈 돔을 정확히 연결.
+        # 실존 사원이나 특정 시설의 복제품으로 승인하지 않는다.
+        r=min(hw,hd)*.78
+        t=.18
+        ri=r-t
+        dome_h=r*.72
+        spring=h+t
+        rise=t+dome_h
+        count=roof_steps*4
+        # 꼭짓점 각도까지 포함하여 직사각 외곽이 거리 단계마다 잘리지 않도록 한다.
+        angles=sorted(set([2*math.pi*k/count for k in range(count)]+
+                          [math.atan2(y,x)%(2*math.pi) for x in (-hw,hw) for y in (-hd,hd)]))
+        # 정사각 또는 축 방향의 사실상 동일 각은 한 점으로 합친다.
+        angles=[a for i,a in enumerate(angles) if i==0 or a-angles[i-1]>1e-8]
+        n=len(angles)
+        rays=[(math.cos(a),math.sin(a)) for a in angles]
+        perimeter=[(u*min(hw/max(abs(u),1e-12),hd/max(abs(v),1e-12)),
+                    v*min(hw/max(abs(u),1e-12),hd/max(abs(v),1e-12))) for u,v in rays]
+        inner=[(ri*u,ri*v) for u,v in rays]
+        verts=[(x,y,z) for z in (h,spring) for x,y in perimeter+inner]
+        polys=[]
+        for i in range(n):
+            j=(i+1)%n
+            polys.extend(((i,i+n,j+n,j),(i+2*n,j+2*n,j+3*n,i+3*n),
+                          (i,j,j+2*n,i+2*n),(i+n,i+3*n,j+3*n,j+n)))
+        mesh_object('Architecture_DomeSupportRoof',verts,polys,stone)
+        # 양쪽 곡면과 하나씩의 꼭짓점, 하단 연결 띠로 닫힌 돔 셸을 만든다.
+        rings=roof_steps
+        verts=[];polys=[]
+        for radius,height in ((r,dome_h),(ri,dome_h-t)):
+            for k in range(rings):
+                a=math.pi*k/(2*rings)
+                verts.extend((radius*math.cos(a)*u,radius*math.cos(a)*v,
+                              spring+height*math.sin(a)) for u,v in rays)
+            verts.append((0.,0.,spring+height))
+        stride=rings*n+1
+        for layer in range(2):
+            off=layer*stride
+            for k in range(rings-1):
+                for i in range(n):
+                    j=(i+1)%n
+                    face=(off+k*n+i,off+k*n+j,off+(k+1)*n+j,off+(k+1)*n+i)
+                    polys.append(face if layer==0 else tuple(reversed(face)))
+            for i in range(n):
+                face=(off+(rings-1)*n+i,off+(rings-1)*n+(i+1)%n,off+stride-1)
+                polys.append(face if layer==0 else tuple(reversed(face)))
+        for i in range(n):
+            j=(i+1)%n
+            polys.append((i,stride+i,stride+j,j))
+        mesh_object('Architecture_HollowDomeRoof',verts,polys,stone)
+    elif roof_form=='BARREL_VAULT':
+        # 연속 아치 단면을 건물 깊이만큼 압출. 양쪽 끝벽과 내부 천장 공간을 유지.
+        t=.18
+        rise=hw*.65
+        steps=roof_steps*2
+        arc=[(hw*math.cos(math.pi*(1-k/steps)),
+              h+rise*math.sin(math.pi*(1-k/steps))) for k in range(steps+1)]
+        arc[0]=(-hw,h);arc[-1]=(hw,h)
+        profile=arc+[(x,z+t) for x,z in reversed(arc)]
+        prism('Architecture_BarrelVaultRoof',profile,-hd,hd,stone)
+        gable=[(-hw,h),(hw,h)]+list(reversed(arc[1:-1]))
+        for side,y0,y1 in (('Front',-hd,-hd+thickness),('Back',hd-thickness,hd)):
+            prism('Architecture_VaultEndWall_'+side,gable,y0,y1,wall)
+    elif fort:
         # 방어용 관문 건축의 두꺼운 외벽, 상부 석조 슬래브, 연속 흉벽과 개별 치형.
         rise=.18
         prism('Architecture_GatehouseRoof',[(-hw,h-.12),(hw,h-.12),(hw,h+.18),(-hw,h+.18)],-hd,hd,stone)
@@ -2232,7 +2312,7 @@ def building_asset():
     MODULE_PROVENANCE={'kind':'design','source':OPEN_SOURCE_MODULES['design'],
         'method':'NATIVE_ARCHITECTURAL_WALL_OPENINGS_AND_ROOF_SECTION',
         'buildingSpec':spec,'openingCount':len(openings),'wallThicknessMeters':thickness,
-        'roofRiseMeters':rise,'roofType':'GATEHOUSE_PARAPET' if fort else 'CURVED_GABLE' if (hanok or ming or edo) else 'OPEN_COURTYARD' if maghreb else 'FLAT_PARAPET' if (swahili or omani) else 'HIP' if hip else 'GABLE',
+        'roofRiseMeters':rise,'roofType':roof_type,'roofForm':roof_form,
         'purpose':purpose,'entranceWidthMeters':2*arch_radius,
         'raisedFloorMeters':1.24 if malay else 0.,
         'courtyardOpenAreaM2':4*min(hw*.40,hw-thickness-1.05)*min(hd*.40,hd-thickness-1.05) if maghreb else 0.,
