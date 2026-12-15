@@ -11,6 +11,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MOBILE_VFX = game:GetService("UserInputService").TouchEnabled
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
 local MobileUI = require(script.Parent:WaitForChild("MobileUI"))
+local NavalFeel = require(script.Parent:WaitForChild("NavalFeel"))
+local GuiService = game:GetService("GuiService")
 local CardArt = require(script.Parent:WaitForChild("CardArt")).Art
 local Pose = require(script.Parent:WaitForChild("Pose"))
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
@@ -20,6 +22,10 @@ local Combat = require(script.Parent:WaitForChild("Combat"))
 local playNavalSupportShipVFX = require(script.Parent:WaitForChild("NavalSupportShipVFX")).new(RunService, Vector3, CFrame, Color3, Enum, Instance)
 local BossDefs = require(script.Parent:WaitForChild("Bosses"))
 local SeaAreas = require(script.Parent:WaitForChild("SeaAreas"))
+local NavalHullContact = require(script.Parent:WaitForChild("NavalHullContact"))
+local ArenaProps = require(script.Parent:WaitForChild("NavalArenaProps"))
+local NavalWeather = require(script.Parent:WaitForChild("NavalWeather"))
+local VoyageWeather = require(script.Parent:WaitForChild("Voyage"))
 
 local NavalBattle = {}
 NavalBattle.ButtonFx = require(script.Parent:WaitForChild("BattleButtonFx"))
@@ -713,12 +719,8 @@ function NavalBattle.play(opts)
 		end
 		-- [해역 시간대] 매 전투마다 낮·밤이 무작위로 바뀌지 않고 해역 분위기를 따른다.
 		local phase = "day"
-		local mode = if roughSeas then "storm"
-			elseif string.find(weather, "안개", 1, true) or string.find(weather, "fog", 1, true) then "fog"
-			elseif opts.weatherId == "rain" or string.find(weather, "비", 1, true) or string.find(weather, "rain", 1, true) then "rain"
-			elseif opts.weatherId == "clear" or opts.weatherId == "tail" or opts.weatherId == "head" or opts.weatherId == "calm" then "clear"
-			elseif string.find(weather, "맑", 1, true) or string.find(weather, "clear", 1, true) then "clear"
-			elseif sceneSeed % 3 == 0 then "rain" else "clear"
+		local weatherProfile, weatherSource = NavalWeather.select(opts, VoyageWeather.season, nil)
+		local mode = weatherProfile.mode
 		local coastIndex = regions[sceneSeed % #regions + 1]
 		-- [해역 지시서] 해전·항해에서 같은 항구→해역 정본을 참조한다.
 		local briefSea = SeaAreas.seaOf(opts.portId)
@@ -769,10 +771,8 @@ function NavalBattle.play(opts)
 		-- [해역 고유 정체성] 지중해는 노을, 야간 해역은 달빛, 유령 해역은 해무를 반드시 유지한다.
 		if coast.id == "mediterranean" or coast.id == "gold_coast" then phase = "sunset"
 		elseif coast.id == "moonlight" or coast.id == "ghost" then phase = "night" end
-		if not opts.weatherId then
-			if coast.id == "ghost" then mode = "fog"
-			elseif coast.id == "atlantic_storm" or coast.id == "cape" then mode = "storm" end
-		end
+		weatherProfile, weatherSource = NavalWeather.select(opts, VoyageWeather.season, coast.id)
+		mode = weatherProfile.mode
 		-- 실제 항구에서 출전할 때는 지역 색상과 현재 시각을 분리한다.
 		if type(opts.clockTime) == "number" and opts.clockTime >= 0 and opts.clockTime < 24 then
 			phase = if opts.clockTime < 5 or opts.clockTime >= 20 then "night"
@@ -789,8 +789,8 @@ function NavalBattle.play(opts)
 				oceanTerrain.WaterColor = sea.Color
 				oceanTerrain.WaterTransparency = if mode == "fog" then 0.42 else 0.28
 				oceanTerrain.WaterReflectance = if phase == "night" then 0.08 else 0.15
-				oceanTerrain.WaterWaveSize = if mode == "storm" then 0.85 elseif mode == "rain" then 0.48 else 0.28
-				oceanTerrain.WaterWaveSpeed = if mode == "storm" then 17 elseif mode == "rain" then 12 else 8
+				oceanTerrain.WaterWaveSize = weatherProfile.waveSize
+				oceanTerrain.WaterWaveSpeed = weatherProfile.waveSpeed
 			end)
 		end
 		folder:SetAttribute("NavalEnvironment", coast.id)
@@ -798,11 +798,15 @@ function NavalBattle.play(opts)
 		folder:SetAttribute("NavalEnvironmentCount", #coasts)
 		folder:SetAttribute("NavalTimePhase", phase)
 		folder:SetAttribute("NavalWeatherMode", mode)
+		folder:SetAttribute("NavalWeatherSource", weatherSource)
+		folder:SetAttribute("NavalWeatherNotice", weatherProfile.notice)
 		local palette = if phase == "night" then Color3.fromRGB(78, 99, 149)
 			elseif phase == "dawn" then Color3.fromRGB(178, 199, 232)
 			elseif phase == "sunset" then Color3.fromRGB(255, 190, 142) else Color3.fromRGB(210, 235, 249)
 		local skyColor = coast.sky:Lerp(palette, if phase == "night" then 0.60 else 0.32)
+		if mode == "snow" then skyColor = skyColor:Lerp(Color3.fromRGB(130, 157, 194), 0.23) end
 		local cloudColor = if mode == "storm" then Color3.fromRGB(70, 78, 99)
+			elseif mode == "snow" then Color3.fromRGB(133, 153, 183)
 			elseif phase == "night" then Color3.fromRGB(110, 124, 157)
 			elseif phase == "dawn" then Color3.fromRGB(192, 192, 223)
 			elseif phase == "sunset" then Color3.fromRGB(230, 171, 146) else Color3.fromRGB(233, 232, 220)
@@ -819,8 +823,8 @@ function NavalBattle.play(opts)
 		lighting.ClockTime = if type(opts.clockTime) == "number" and opts.clockTime >= 0 and opts.clockTime < 24 then opts.clockTime
 			elseif phase == "night" then 21.15 elseif phase == "sunset" then 17.45 else 11.8
 		lighting.FogColor = skyColor
-		lighting.FogStart = if mode == "fog" then 340 elseif mode == "storm" then 460 else 690
-		lighting.FogEnd = if mode == "fog" then 950 elseif mode == "storm" then 1250 else 1900
+		-- Keep the dense horizon beyond the gameplay cues; the active Atmosphere uses the bounded profile below.
+		lighting.FogStart, lighting.FogEnd = weatherProfile.fogStart, weatherProfile.fogEnd
 		lighting.OutdoorAmbient = if phase == "night" then Color3.fromRGB(205, 216, 232)
 			elseif mode == "storm" then Color3.fromRGB(101, 117, 130)
 			elseif phase == "dawn" then Color3.fromRGB(121, 144, 177)
@@ -841,9 +845,9 @@ function NavalBattle.play(opts)
 		atmosphere.Decay = if phase == "sunset" then Color3.fromRGB(216, 153, 120)
 			elseif phase == "night" then Color3.fromRGB(90, 125, 170)
 			else coast.sky:Lerp(Color3.fromRGB(113, 154, 186), if mode == "storm" then 0.24 else 0.39)
-		atmosphere.Density = if mode == "fog" then 0.32 elseif mode == "storm" then 0.28 else 0.18
-		atmosphere.Offset = if mode == "fog" then 0.05 else 0.22
-		atmosphere.Haze = if mode == "fog" then 2.0 elseif mode == "storm" then 1.6 else 0.70
+		atmosphere.Density = weatherProfile.density
+		atmosphere.Offset = weatherProfile.offset
+		atmosphere.Haze = weatherProfile.haze
 		atmosphere.Glare = if mode == "storm" or phase == "night" then 0 else 0.22
 		if not originalAtmosphere then atmosphere.Parent = lighting end
 		local terrain = workspace.Terrain
@@ -854,9 +858,9 @@ function NavalBattle.play(opts)
 		} else nil
 		if not originalClouds then clouds.Name = "NavalWeatherClouds" end
 		clouds.Color = cloudColor
-		clouds.Cover = if mode == "storm" then 0.77 elseif mode == "fog" then 0.56
+		clouds.Cover = if mode == "storm" then 0.77 elseif mode == "snow" then 0.70 elseif mode == "fog" then 0.56
 			elseif mode == "rain" then 0.62 elseif phase == "night" then 0.34 else 0.22
-		clouds.Density = if mode == "storm" then 0.74 elseif mode == "rain" then 0.53 else 0.38
+		clouds.Density = if mode == "storm" then 0.74 elseif mode == "snow" then 0.60 elseif mode == "rain" then 0.53 else 0.38
 		if not originalClouds then clouds.Parent = terrain end
 		local bloom = Instance.new("BloomEffect")
 		bloom.Name = "NavalSeaGlow"
@@ -948,9 +952,15 @@ function NavalBattle.play(opts)
 		end
 		folder:SetAttribute("NavalCoastFoamSources", coastFoamCount)
 		local weatherNodes = {}
-		if mode == "rain" or mode == "storm" or (not opts.weatherId and (coast.id == "north_sea" or coast.id == "arctic")) then
-			local snowfall = coast.id == "arctic" or (not opts.weatherId and coast.id == "north_sea")
-			-- [기상 입자] 등록된 엔진 기본 입자만 사용. 터치 기기에서는 발생률 제한.
+		local weatherEnv = {
+			api={Instance=Instance, Vector3=Vector3, CFrame=CFrame, Color3=Color3, ColorSequence=ColorSequence,
+				NumberSequence=NumberSequence, NumberSequenceKeypoint=NumberSequenceKeypoint},
+			gui=game:GetService("GuiService"),
+			storm=if mode == "storm" then NavalWeather.newLightning(sceneSeed) else nil,
+		}
+		if weatherProfile.precip then
+			local snowfall = weatherProfile.precip == "snow"
+			-- [기상 입자] 같은 입자와 두/네 개 소스만 유지. 눈보라는 수평 흩날림으로 비와 구별한다.
 			for i = 1, (if MOBILE_VFX then 2 else 4) do
 				local source = Instance.new("Attachment")
 				source.Name = "NavalWeatherEmitter"
@@ -960,17 +970,25 @@ function NavalBattle.play(opts)
 				local rain = Instance.new("ParticleEmitter")
 				rain.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 				rain.EmissionDirection = Enum.NormalId.Bottom
-				rain.SpreadAngle = Vector2.new(73, 73)
-				rain.Speed = if snowfall then NumberRange.new(7, 13)
+				rain.SpreadAngle = if snowfall then Vector2.new(31, 28) else Vector2.new(48, 48)
+				rain.LockedToPart = false
+				if snowfall then
+					local angle = math.rad(tonumber(opts.windAngle) or 0)
+					rain.Acceleration = Vector3.new(math.cos(angle)*17, -2, math.sin(angle)*17)
+					rain.Drag = 0.4
+				end
+				rain.Speed = if snowfall then NumberRange.new(8, 14)
 					else NumberRange.new(if mode == "storm" then 66 else 45, if mode == "storm" then 84 else 59)
 				rain.Lifetime = if snowfall then NumberRange.new(3, 5) else NumberRange.new(1.4, 1.9)
 				rain.Size = NumberSequence.new(if snowfall then 0.38 else 0.22)
 				rain.Transparency = NumberSequence.new(0.40, 0.90)
 				rain.Color = ColorSequence.new(if snowfall then Color3.fromRGB(237, 246, 255) else Color3.fromRGB(176, 216, 231))
-				rain.Rate = if snowfall then (if MOBILE_VFX then 18 else 42) else (if MOBILE_VFX then 26 else 72)
+				rain.Rate = if snowfall then (if MOBILE_VFX then 16 else 34)
+					elseif mode == "storm" then (if MOBILE_VFX then 26 else 62) else (if MOBILE_VFX then 14 else 36)
 				rain.Parent = source
 			end
 		end
+		weatherEnv.precipFocus = NavalWeather.followPrecip(weatherNodes, nil, workspace.CurrentCamera, weatherEnv.api)
 		-- [해무/특수 해역] 안개는 Atmosphere가 처리한다.
 		-- 원형 빙산·네온 화산구·네모 등대는 실물 모델이 없어 새로 만들지 않는다.
 		if coast.id == "volcanic" then
@@ -1213,6 +1231,7 @@ function NavalBattle.play(opts)
 			tickSum = 0
 			local quality = Pose.visualTier()
 			local scale = Pose.visualScale()
+			weatherEnv.precipFocus = NavalWeather.followPrecip(weatherNodes, weatherEnv.precipFocus, workspace.CurrentCamera, weatherEnv.api)
 			bloom.Enabled = quality >= 3
 			bloom.Intensity = 0.19 * scale
 			sunRays.Intensity = if mode == "storm" or phase == "night" then 0 else daylightMix * 0.07 * scale
@@ -1250,6 +1269,7 @@ function NavalBattle.play(opts)
 					:Lerp(Color3.fromRGB(178, 199, 232), dawn * 0.65)
 					:Lerp(Color3.fromRGB(255, 190, 142), dusk * 0.65)
 				skyColor = coast.sky:Lerp(horizon, 0.60 - daylight * 0.28)
+				if mode == "snow" then skyColor = skyColor:Lerp(Color3.fromRGB(130, 157, 194), 0.23) end
 				lighting.FogColor = skyColor
 				lighting.OutdoorAmbient = Color3.fromRGB(205, 216, 232):Lerp(
 					if mode == "storm" then Color3.fromRGB(101, 117, 130) else Color3.fromRGB(153, 174, 184), daylight)
@@ -1260,6 +1280,7 @@ function NavalBattle.play(opts)
 					:Lerp(Color3.fromRGB(216, 153, 120), dusk * 0.65)
 				atmosphere.Glare = if mode == "storm" then 0 else daylight * 0.22
 				clouds.Color = if mode == "storm" then Color3.fromRGB(70, 78, 99)
+					elseif mode == "snow" then Color3.fromRGB(115, 136, 170):Lerp(Color3.fromRGB(154, 172, 202), daylight)
 					else Color3.fromRGB(110, 124, 157):Lerp(Color3.fromRGB(233, 232, 220), daylight)
 						:Lerp(Color3.fromRGB(192, 192, 223), dawn * 0.65):Lerp(Color3.fromRGB(230, 171, 146), dusk * 0.65)
 				sunRays.Intensity = if mode == "storm" then 0 else daylight * 0.07 * scale
@@ -1288,13 +1309,18 @@ function NavalBattle.play(opts)
 					end
 				end
 			end
-			-- [날씨 갱신] 동일한 물 색과 번개 밝기는 다시 기록하지 않는다.
+			-- [날씨 갱신] 번개는 가시거리 밖의 단발 배경 효과로만 처리한다.
 			local waterColor = coast.water:Lerp(foamColor,
 				0.035 + math.sin(elapsed * (if mode == "storm" then 1.5 else 0.6)) * 0.012)
 			if sea.Color ~= waterColor then sea.Color = waterColor end
-			if mode == "storm" then
-				local flash = math.sin(elapsed * 0.47 + sceneSeed) > 0.994
-				local brightness = 0.20 - 0.175 * daylightMix + (if flash then 0.18 else 0)
+			if weatherEnv.storm then
+				local reduced = weatherEnv.gui.ReducedMotionEnabled
+				local pulse, serial = NavalWeather.stepLightning(weatherEnv.storm, elapsed, not reduced and quality >= 2)
+				if pulse > 0 and not weatherEnv.lightning and workspace.CurrentCamera then
+					weatherEnv.lightning = NavalWeather.makeLightning(folder, weatherEnv.api, MOBILE_VFX)
+				end
+				if weatherEnv.lightning then weatherEnv.lightning:show(pulse, serial, workspace.CurrentCamera) end
+				local brightness = 0.20 - 0.175 * daylightMix
 				if colorGrade.Brightness ~= brightness then colorGrade.Brightness = brightness end
 			end
 		end)
@@ -1389,8 +1415,13 @@ function NavalBattle.play(opts)
 			wakeCount += 1
 		end
 		folder:SetAttribute("NavalWakeSourceCount", wakeCount)
+		local beam = nil
+		if not assetGroup and not opts.cardOnly then
+			local size = m:GetExtentsSize()
+			beam = NavalHullContact.beam(length, math.min(size.X, size.Z))
+		end
 		return { model = m, pos = pos, theta = theta, speed = 0, rot = rot, y = base.Position.Y - ORIGIN.Y,
-			length = length, fx = FX_PROFILES[shipId] or DEFAULT_FX, shipId = shipId,
+			length = length, beam = beam, fx = FX_PROFILES[shipId] or DEFAULT_FX, shipId = shipId,
 			wake = wakeAnchor, wakeFx = wakeFoam, wakeNext = 0 }
 	end
 	local shipDef = ShipDefs.Ships[opts.shipId or ""]
@@ -1766,7 +1797,7 @@ function NavalBattle.play(opts)
 		inset.PaddingLeft, inset.PaddingRight, inset.Parent = UDim.new(0, 10), UDim.new(0, 10), adviceLine
 	end
 	local adviceNext, adviceShown = 0, {}
-	local function navalSay(key, text, now, dutyField, receipt, crew)
+	local function navalSay(key, text, now, dutyField, receipt, crew, silentWeather)
 		-- 직책은 실제 지원이 다시 발생하면 재표시한다. 연속 포격·매 프레임 조타는 제한한다.
 		if dutyField then
 			if not receipt and (now < (adviceShown[key] or 0) or now < (adviceShown.dutyNext or 0)) then return false end
@@ -1831,7 +1862,7 @@ function NavalBattle.play(opts)
 				text = string.format("%s · %s · %s %.1f%%", text, support.name, if dutyField == "pump" then "피해 감소" else "지원 +", (support.rate or 0) * 100)
 			end
 		end
-		adviceLine.Text = string.format("%s\n%s", if support then support.companionName elseif crew then crew.name or "동료" else opts.advisorName or "동료", text)
+		adviceLine.Text = string.format("%s\n%s", if silentWeather then "해상 기상" elseif support then support.companionName elseif crew then crew.name or "동료" else opts.advisorName or "동료", text)
 		adviceLine.BackgroundTransparency = 0.04
 		adviceLine.TextTransparency = 0
 		adviceLine.TextStrokeTransparency = 1
@@ -1842,8 +1873,13 @@ function NavalBattle.play(opts)
 				adviceShown.fade:Play()
 			end
 		end)
-		if not crew then Sfx.play(cue, 0.25, if support then 1.1 else 1.4, "sfx_click") end
+		if not crew and not silentWeather then Sfx.play(cue, 0.25, if support then 1.1 else 1.4, "sfx_click") end
 		return true
+	end
+	do
+		-- One readable note in the existing advice area, no new widget or audio.
+		local notice = not opts.cardOnly and folder:GetAttribute("NavalWeatherNotice")
+		if notice then navalSay("weather", notice, os.clock(), nil, nil, nil, true) end
 	end
 	-- [해전 전술 판넬] 실제 적과의 거리·선측 각·장전 시간으로 다음 행동을 시각화한다.
 	-- 조타 길잡이는 화면 최상단 중앙에 크게 표시한다.
@@ -1951,7 +1987,7 @@ function NavalBattle.play(opts)
 	subtitle.TextWrapped = true
 	subtitle.Visible = opts.cardOnly or battleViewport.X >= 1000 -- [전술 화면] 짧은 화면 하단 조작과 설명 자막 분리
 
-	local hint = label(gui, if opts.sim ~= nil and not opts.card and not opts.cardOnly then "배의 옆면을 적선 쪽으로 돌리면 대포가 나가요! 붉은 원은 적 포탄 낙하 지점 — 벗어나서 피하세요. 맞닿으면 백병전! 해역 가장자리까지 달리면 도망칠 수 있어요." elseif opts.card then "적선 가까이 다가가면 카드 대결이 시작돼요. 카드에서 이기면 전투 승리! 해역 가장자리까지 달리면 도망칠 수 있어요." else "가까이 가면 대포가 자동으로 나가고, 배가 맞닿으면 백병전! 해역 가장자리까지 달리면 도망칠 수 있어요.", 14, Color3.fromRGB(255, 226, 170))
+	local hint = label(gui, if opts.sim ~= nil and not opts.card and not opts.cardOnly then "배의 옆면을 적선 쪽으로 돌리면 대포가 나가요! 붉은 원은 적 포탄 낙하 지점 — 벗어나서 피하세요. 배의 옆면을 나란히 붙이면 백병전! 해역 가장자리까지 달리면 도망칠 수 있어요." elseif opts.card then "적선 가까이 다가가면 카드 대결이 시작돼요. 카드에서 이기면 전투 승리! 해역 가장자리까지 달리면 도망칠 수 있어요." else "가까이 가면 대포가 자동으로 나가고, 배가 맞닿으면 백병전! 해역 가장자리까지 달리면 도망칠 수 있어요.", 14, Color3.fromRGB(255, 226, 170))
 	hint.AnchorPoint = Vector2.new(0.5, 1)
 	hint.Position = UDim2.new(0.5, 0, 1, -150)
 	hint.Size = UDim2.new(0.8, 0, 0, 36)
@@ -2693,7 +2729,7 @@ function NavalBattle.play(opts)
 		rt = {
 			meHull = opts.sim.me.hull, meMax = opts.sim.me.maxHull, meCrew = opts.sim.me.crew,
 			foeHull = opts.sim.foe.hull, foeMax = opts.sim.foe.maxHull, foeCrew = opts.sim.foe.crew,
-			start = os.clock(), ended = false, contact = 0, shots = 0, hits = 0,
+			start = os.clock(), ended = false, contact = 0, shots = 0, hits = 0, feel = NavalFeel.new(),
 		}
 		meHp = rt.meHull / rt.meMax
 		foeHp = rt.foeHull / rt.foeMax
@@ -6544,12 +6580,16 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end)
 	end
 
-	-- 적 포탄 낙하 경고: 바다 위 붉은 원. 포탄이 떨어질 때 원 밖에 있으면 "회피"로 콤보가 쌓인다.
+	-- 실시간 위험 원은 기존에 피해를 판정하는 바로 그 범위를 표시한다.
+	-- 과거 전투 재현과 보스 환영은 원래 경고/기록을 유지하며 반격을 열지 않는다.
 	local function warnRing(center, onLand, bossRadius, decoy)
-		local diameter = if bossRadius then bossRadius * 2 else 26
+		local readable = RT and rt and onLand ~= nil and not decoy
+		local diameter = if readable then NavalFeel.radius(bossRadius, os.clock() < skillUntil.evade) * 2
+			elseif bossRadius then bossRadius * 2 else 26
 		local ring = part(folder, Vector3.new(0.4, diameter, diameter), CFrame.new(ORIGIN + center + Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(235, 60, 50), Enum.Material.Neon, Enum.PartType.Cylinder)
 		ring.Transparency = 0.45
-		local t0 = os.clock()
+		local t0, startPosition = os.clock(), me.pos
+		local threat = if readable and not opts.isBoss then NavalFeel.beginWarning(rt.feel, t0) else nil
 		local conn
 		conn = RunService.Heartbeat:Connect(function()
 			local k = (os.clock() - t0) / 0.9
@@ -6559,8 +6599,18 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				if ring.Parent then ring:Destroy() end
 				return
 			end
-			ring.Transparency = 0.45 + k * 0.5
-			ring.Size = if bossRadius then Vector3.new(0.4, diameter, diameter) else Vector3.new(0.4, 26 - k * 8, 26 - k * 8)
+			if readable then
+				-- Show the exact radius, even while the existing evade skill alters it.
+				local width = NavalFeel.radius(bossRadius, os.clock() < skillUntil.evade) * 2
+				if width ~= diameter then
+					diameter = width
+					ring.Size = Vector3.new(0.4, width, width)
+				end
+				ring.Transparency = 0.64 - k * 0.26
+			else
+				ring.Transparency = 0.45 + k * 0.5
+				ring.Size = if bossRadius then Vector3.new(0.4, diameter, diameter) else Vector3.new(0.4, 26 - k * 8, 26 - k * 8)
+			end
 		end)
 		conns[conn] = conn
 		local timer = task.delay(0.9, function()
@@ -6569,12 +6619,15 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				return
 			end
 			if decoy then return end -- 환영은 피해와 회피 점수를 모두 발생시키지 않는다.
-			local radius = if os.clock() < skillUntil.evade then 11 else 20
-			if bossRadius then radius *= bossRadius / 20 end
+			local radius = NavalFeel.radius(bossRadius, os.clock() < skillUntil.evade)
+			local missed = (me.pos - center).Magnitude > radius
 			if onLand then
-				onLand((me.pos - center).Magnitude <= radius)
+				onLand(not missed)
 			end
-			if (me.pos - center).Magnitude > radius then
+			if threat and not rt.ended and phase == "duel" then
+				NavalFeel.resolveWarning(rt.feel, threat, os.clock(), not missed, (me.pos - startPosition).Magnitude)
+			end
+			if missed then
 				dodged += 1
 				combo += 1
 				flair += 10 + combo * 2
@@ -6586,10 +6639,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		conns[timer] = timer
 	end
 	-- [해전 이펙트] 연기·파편·불꽃·물기둥·항적을 한 목록으로 관리한다 (함수 안 지역 변수 수를 아끼려고 한 표에 모음)
-	-- [전투 맵 아이템] 기존 등록 3D 보급 부표/화약폭탄 모델을 재사용한다. 미등록이면 생성하지 않는다.
+	-- [전투 맵 아이템] 등록된 물병·기뢰·폭발통 원본만 이 장면에 배치한다.
 	local FX = { wakeAt = {}, dmgAt = {}, fireStates = {}, boardZoom = 0, cam = nil,
 		sink = nil, outcomeReason = nil, items = {}, itemSerial = 0, nextItemAt = os.clock() + 6,
-		mineCharges = 0, burstTimers = {}, burstPool = {}, effectTimers = {} }
+		burstTimers = {}, burstPool = {}, effectTimers = {} }
 	-- 지형에 붙인 순간 입자는 장면 폴더의 자손이 아니므로 종료 시 직접 해제한다.
 	folder.Destroying:Connect(function()
 		for anchor, timer in FX.burstTimers do
@@ -6621,12 +6674,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	function FX.splinters(pos, n)
 		-- [선체 파손] 나무 상자 조각을 생성하지 않고 짧은 황갈색 가시 불티가 비산한다.
 		local count = math.clamp(n, 1, if MOBILE_VFX then 6 else 18)
+		local sizeGain = NavalFeel.effectScale(MOBILE_VFX, GuiService.ReducedMotionEnabled)
 		FX.burst(pos, nil, {
 			{ tex = "spark", c0 = Color3.fromRGB(240, 185, 112), c1 = Color3.fromRGB(127, 81, 49),
-				s0 = 0.30, s1 = 0.06, life = 0.62, v0 = 13, v1 = 29, spread = 130,
+				s0 = 0.30 * sizeGain, s1 = 0.06, life = 0.62, v0 = 13, v1 = 29, spread = 130,
 				n = count, glow = 0.33, acc = Vector3.new(0, -34, 0), drag = 1.4, a0 = 0.08 },
 			{ tex = "spark", c0 = Color3.fromRGB(255, 222, 145), c1 = Color3.fromRGB(242, 140, 77),
-				s0 = 0.22, s1 = 0.04, life = 0.37, v0 = 20, v1 = 37, spread = 140,
+				s0 = 0.22 * sizeGain, s1 = 0.04, life = 0.37, v0 = 20, v1 = 37, spread = 140,
 				n = if MOBILE_VFX then 2 else math.max(3, math.floor(count * 0.65)),
 				glow = 0.8, acc = Vector3.new(0, -32, 0), a0 = 0.05 },
 		})
@@ -6653,13 +6707,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local style = profile or DEFAULT_FX
 		local theme = style.theme or FX_THEMES.europe
 		local strength = math.clamp(power or 1, 0.65, 3.2)
+		local sizeGain, sprayGain = NavalFeel.effectScale(MOBILE_VFX, GuiService.ReducedMotionEnabled)
 		local surface = Vector3.new(pos.X, ORIGIN.Y + 0.35, pos.Z)
 		local drift = impactDir or Vector3.zero
 		-- 1차: 물속 충돌 직후 수면 양옆으로 튀는 미세 거품.
 		FX.burst(surface, nil, {
 			{ tex = "spark", c0 = Color3.fromRGB(241, 254, 255), c1 = theme.foam,
-				s0 = 0.75 * strength, s1 = 0.06, life = 0.44,
-				v0 = 7, v1 = 16 * strength, spread = 170, glow = 0.35,
+				s0 = math.min(3.3, 0.75 * strength * sizeGain), s1 = 0.10, life = 0.44,
+				v0 = 7, v1 = 16 * strength * sprayGain, spread = 170, glow = 0.35,
 				n = if MOBILE_VFX then 8 else 16, a0 = 0.18,
 				acc = drift * 13 + Vector3.new(0, -9, 0), drag = 4 },
 		})
@@ -6669,9 +6724,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			conns[coroutine.running()] = nil
 			if finished or not folder.Parent then return end
 			-- 3차: 물기둥 꼭대기에서 중력으로 떨어지는 빛나는 물방울.
-			FX.burst(surface + drift * strength + Vector3.new(0, 4 * strength, 0), Vector3.new(0, 1, 0), {
+			FX.burst(surface + drift * strength + Vector3.new(0, 4 * strength * sprayGain, 0), Vector3.new(0, 1, 0), {
 				{ tex = "spark", c0 = Color3.fromRGB(240, 252, 255), c1 = theme.foam,
-					s0 = math.min(1.15, 0.58 * strength), s1 = 0.05,
+					s0 = math.min(1.75, math.min(1.15, 0.58 * strength) * sizeGain), s1 = 0.07,
 					life = 0.7 + strength * 0.1, v0 = 6, v1 = 15 * strength,
 					spread = 80, n = if MOBILE_VFX then 9 else 19,
 					acc = Vector3.new(0, -44, 0), drag = 0.8, a0 = 0.12 },
@@ -6684,7 +6739,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			-- 4차: 내려앉은 거품이 수면 위로 퍼지고 투명하게 사라진다.
 			FX.burst(surface, nil, {
 				{ tex = "spark", c0 = Color3.fromRGB(247, 255, 255), c1 = theme.foam,
-					s0 = math.min(1.3, 0.8 * strength), s1 = 0.02, life = 0.95,
+					s0 = math.min(1.9, math.min(1.3, 0.8 * strength) * sizeGain), s1 = 0.06, life = 0.95,
 					v0 = 3, v1 = 8 * strength, spread = 175,
 					n = if MOBILE_VFX then 6 else 12, a0 = 0.35, drag = 6,
 					acc = drift * 5 },
@@ -6822,6 +6877,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			flash *= fitted.scale
 			spread *= fitted.spread
 		end
+		local sizeGain = NavalFeel.effectScale(MOBILE_VFX, GuiService.ReducedMotionEnabled)
+		flash = math.min(if MOBILE_VFX then 3.4 else 4.0, flash * sizeGain)
 		local flashColor = if fitted then fitted.color else theme.flash
 		local smokeColor = if fittedStyle == "steam_gun" then Color3.fromRGB(195, 219, 230) else theme.smoke
 		FX.burst(from + dir * 0.8, dir, {
@@ -6834,13 +6891,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				v0 = if longGun then 35 else 18, v1 = if longGun then 54 else 30 + stage * 2,
 				spread = spread, glow = 1, axis = "forward",
 				n = math.max(2, math.floor((4 + stage * 1.1) * density)), a0 = 0.01 },
-			{ tex = "spark", c0 = theme.spark, c1 = theme.tracer, s0 = if longGun then 0.53 else 0.35,
+			{ tex = "spark", c0 = theme.spark, c1 = theme.tracer, s0 = (if longGun then 0.53 else 0.35) * sizeGain,
 				s1 = 0.04, life = if longGun then 0.48 else 0.30,
 				v0 = 27, v1 = if longGun then 62 else 43, spread = spread + 12,
 				glow = 1, axis = "forward",
 				n = math.floor((5 + stage * 1.6) * density), acc = Vector3.new(0, -18, 0), a0 = 0.03 },
 			{ tex = "smoke", c0 = smokeColor, c1 = if style.faction == "lost" then theme.tracer else Color3.fromRGB(160, 151, 139),
-				s0 = if mortar then 2.4 else 1.3, s1 = if mortar then 5.1 else 3.3,
+				s0 = (if mortar then 2.4 else 1.3) * (1 + (sizeGain - 1) * 0.45), s1 = if mortar then 5.7 else 3.7,
 				life = if mortar then 1.8 else 1.1 + stage * 0.09, v0 = 3, v1 = 8,
 				spread = if mortar then 58 else 36, axis = "forward",
 				n = math.max(1, math.floor((2 + stage * 0.8) * density)),
@@ -6876,14 +6933,15 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local piercing = cannon.range >= 180
 		local quick = cannon.dur <= 0.36
 		local force = math.clamp(power or 1, 0.8, 2.5)
+		local sizeGain = NavalFeel.effectScale(MOBILE_VFX, GuiService.ReducedMotionEnabled)
 		FX.burst(pos, nil, {
 			{ tex = "spark", c0 = theme.flash, c1 = if style.faction == "lost" then theme.spark else Color3.fromRGB(237, 126, 75),
-				s0 = (if heavy then 0.93 else 0.63) * force, s1 = 0.05,
+				s0 = math.min(3.3, (if heavy then 0.93 else 0.63) * force * sizeGain), s1 = 0.08,
 				life = if quick then 0.25 else 0.42, v0 = if piercing then 26 else 12,
 				v1 = if piercing then 45 else 27 + stage * 2, spread = if piercing then 42 else 145,
 				glow = 1, n = math.max(2, math.floor((4 + stage * 1.6) * density)), a0 = 0.03 },
 			{ tex = "spark", c0 = theme.spark, c1 = theme.tracer,
-				s0 = if heavy then 0.65 else 0.38, s1 = 0.04, life = 0.55,
+				s0 = (if heavy then 0.65 else 0.38) * sizeGain, s1 = 0.06, life = 0.55,
 				v0 = if quick then 24 else 15, v1 = if piercing then 51 else 33 + stage * 2,
 				spread = if piercing then 75 else 170, glow = 0.9,
 				n = math.floor((7 + stage * 2) * density),
@@ -6909,17 +6967,18 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local stage = math.clamp(style.stage or 2, 1, 6)
 		local theme = style.theme or FX_THEMES.europe
 		local strength = math.clamp(power or 1, 0.65, 3.2)
+		local sizeGain, sprayGain = NavalFeel.effectScale(MOBILE_VFX, GuiService.ReducedMotionEnabled)
 		local spread = if style.faction == "southeast_asia" then 35
 			elseif style.faction == "new_world" then 30 else 23
 		FX.burst(pos + Vector3.new(0, 1, 0), Vector3.new(0, 1, 0), {
 			{ tex = "spark", c0 = Color3.fromRGB(246, 255, 255), c1 = theme.foam,
-				s0 = math.min(1.5, (0.61 + stage * 0.06) * strength), s1 = 0.05,
+				s0 = math.min(if MOBILE_VFX then 2.0 else 2.3, math.min(1.5, (0.61 + stage * 0.06) * strength) * sizeGain), s1 = 0.08,
 				life = (0.77 + stage * 0.055) * math.sqrt(strength),
-				v0 = 13 * strength, v1 = (22 + stage * 1.3) * strength,
+				v0 = 13 * strength * sprayGain, v1 = (22 + stage * 1.3) * strength * sprayGain,
 				spread = spread, n = if (Pose.visualTier() <= 2) then 12 else math.min(25, math.floor((12 + stage * 2) * strength)),
 				a0 = 0.08, acc = Vector3.new(0, -50, 0), drag = 0.5, glow = 0.26 },
 			{ tex = "smoke", c0 = Color3.fromRGB(229, 250, 255), c1 = theme.foam,
-				s0 = math.min(1.3, 0.65 * strength), s1 = math.min(2.6, 1.9 * strength),
+				s0 = math.min(1.65, 0.65 * strength * sizeGain), s1 = math.min(3.0, 1.9 * strength * sizeGain),
 				life = 0.45, v0 = 8 * strength, v1 = 14 * strength,
 				spread = spread * 0.7, n = if (Pose.visualTier() <= 2) then 2 else 5,
 				a0 = 0.78, acc = Vector3.new(0, -14, 0), drag = 1.5 },
@@ -7127,11 +7186,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local right = Vector3.new(-heading.Z, 0, heading.X)
 		local rowing = profile.rowed == true
 		local drive = math.clamp((sh.speed or 0) / 18, 0.34, 1.75)
+		local wakeGain = if GuiService.ReducedMotionEnabled then 1.10 elseif MOBILE_VFX then 1.20 else 1.31
 		local stern = ORIGIN + sh.pos - heading * sh.length * 0.49 + Vector3.new(0, 0.27, 0)
 		-- [선미] 흰 선형 포말과 조금 굵은 물방울을 겹쳐 물살이 끊기지 않도록 한다.
 		FX.burst(stern, Vector3.new(-heading.X, 0.1, -heading.Z), {
 			{ tex = "spark", c0 = Color3.fromRGB(245, 255, 255), c1 = theme.foam,
-				s0 = (if rowing then 0.76 else 0.62) * waveBoost, s1 = 0.025, life = (if rowing then 0.88 else 0.72) * waveBoost,
+				s0 = (if rowing then 0.76 else 0.62) * waveBoost * wakeGain, s1 = 0.025, life = (if rowing then 0.88 else 0.72) * waveBoost,
 				v0 = 2 * drive, v1 = 7 * drive * waveBoost, spreadX = if rowing then 92 else 55, spreadY = 15,
 				axis = "forward", n = if (Pose.visualTier() <= 2) then 5 else 9,
 				a0 = 0.25, drag = 4.2, acc = Vector3.new(0, -4, 0), glow = 0.13 },
@@ -7145,7 +7205,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local sprayDir = right * side * 0.72 - heading * 0.35 + Vector3.new(0, 0.7, 0)
 				FX.burst(bow + right * side * sh.length * 0.075, sprayDir, {
 					{ tex = "spark", c0 = Color3.fromRGB(248, 255, 255), c1 = theme.foam,
-						s0 = math.min(1.5, 0.57 * drive * waveBoost), s1 = 0.04,
+						s0 = math.min(1.8, 0.57 * drive * waveBoost * wakeGain), s1 = 0.04,
 						life = 0.45 * waveBoost, v0 = 7 * drive, v1 = 15 * drive * waveBoost,
 						spreadX = 28, spreadY = 38, axis = "forward",
 						n = if (Pose.visualTier() <= 2) then 5 else 9, a0 = 0.11,
@@ -7159,7 +7219,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local oar = ORIGIN + sh.pos - heading * sh.length * 0.15
 					+ right * side * sh.length * 0.22 + Vector3.new(0, 0.30, 0)
 				FX.burst(oar, right * side + Vector3.new(0, 0.35, 0), {
-					{ tex = "spark", c0 = theme.foam, s0 = 0.45, s1 = 0.02,
+					{ tex = "spark", c0 = theme.foam, s0 = 0.45 * wakeGain, s1 = 0.02,
 						life = 0.42, v0 = 4, v1 = 10,
 						spreadX = 32, spreadY = 40, axis = "forward", n = 5,
 						a0 = 0.25, drag = 3.6, acc = Vector3.new(0, -11, 0) },
@@ -7285,7 +7345,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end)
 		conns[removeTimer] = removeTimer
 	end
-	-- [맵 보급 안내] 실제 등록 부표/기뢰만 배의 선수 기준 방향·거리를 상단에 보여 준다.
+	-- [맵 보급 안내] 실제 보급품과 접촉 위험을 배의 선수 기준 방향과 함께 표시한다.
 	local pickupCue = label(gui, "", if battleViewport.X < 480 then 13 else 15, Color3.fromRGB(156, 239, 247))
 	pickupCue.Name = "NavalPickupDirection"
 	pickupCue.AnchorPoint = Vector2.new(1, 0)
@@ -7301,147 +7361,212 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	pickupCue.Visible = false
 	Instance.new("UICorner", pickupCue).CornerRadius = UDim.new(0, 8)
 
-	-- [실시간 해상전투 맵] 보급 부표·기뢰를 직접 조타해 회수한다.
-	-- 저장·카드 전투·자동 재현에는 적용하지 않고 기존 실제 등록 모델만 복제한다.
+	-- [실시간 해전 소품] 배·발사 판정과 분리된 한 장면의 환경만 관리한다.
+	FX.arenaStyles = {
+		water = {group="Naval", asset="bottle-large", name="NavalWaterBottle", mark="물병", cue="물병", size=9, color=Color3.fromRGB(149, 239, 255)},
+		mine = {group="Relics", asset="weapon-bomb", name="NavalDriftingMine", mark="기뢰 · 접촉 위험", cue="기뢰 주의", size=7, color=Color3.fromRGB(255, 153, 124)},
+		barrel = {group="Naval", asset="barrel", name="NavalExplosiveBarrel", mark="폭발통 · 접근 주의", cue="폭발통", size=8, color=Color3.fromRGB(255, 217, 124)},
+	}
+
+	function FX.removeArenaProp(i)
+		local item = table.remove(FX.items, i)
+		if item.marker.Parent then item.marker:Destroy() end
+		if item.model.Parent then item.model:Destroy() end
+	end
+
+	function FX.clearArenaProps()
+		for i = #FX.items, 1, -1 do FX.removeArenaProp(i) end
+		if pickupCue.Visible then pickupCue.Visible = false end
+	end
+
+	function FX.armArenaBarrel(item, now)
+		if not item.model.Parent or not ArenaProps.arm(item, now) then return end
+		item.sign.Text = "폭발 임박 · 멀어지세요"
+		item.sign.TextColor3 = Color3.fromRGB(255, 152, 122)
+		popText("폭발통 작동 · 멀어지세요", Color3.fromRGB(255, 216, 139))
+		FX.shockRing(ORIGIN + item.pos, Color3.fromRGB(255, 198, 93), 13, 0.6)
+		Sfx.play("sfx_bell", 0.45, 1.10)
+	end
+
+	function FX.arenaSplash(to, now)
+		-- Existing flagship projectiles can arm a barrel only at the actual water impact.
+		-- No targeting override, closest-prop guess, ship-hit diversion or bonus hit count.
+		if not RT or not rt or rt.ended or phase ~= "duel" or finished then return end
+		for _, item in FX.items do
+			if item.kind == "barrel" and item.model.Parent and not item.burstAt then
+				local delta = to - item.pos
+				if ArenaProps.splashTouches(delta.X, delta.Y, delta.Z, item.radius + 0.7) then
+					FX.armArenaBarrel(item, now)
+					return
+				end
+			end
+		end
+	end
+
+	function FX.spawnArenaProp(kind, now, heading, right)
+		for _, item in FX.items do if item.kind == kind then return end end
+		local style = FX.arenaStyles[kind]
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		local group = library and library:FindFirstChild(style.group)
+		local tpl = group and group:FindFirstChild(style.asset)
+		if not (AssetIds[style.group .. "/" .. style.asset] and tpl and tpl:IsA("Model")) then return end
+		local offset = heading * math.random(55, 85) + right * math.random(-38, 38)
+		local pos = Vector3.new(math.clamp(me.pos.X + offset.X, -350, 350), 0, math.clamp(me.pos.Z + offset.Z, -350, 350))
+		if (pos - me.pos).Magnitude < 31 or (pos - foe.pos).Magnitude <= 24 then return end
+		for _, item in FX.items do if (pos - item.pos).Magnitude < 19 then return end end
+		local model = tpl:Clone()
+		local adorn
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch = true, false, false, false
+				local mesh = d:FindFirstChildOfClass("SpecialMesh")
+				if not adorn and d.Transparency < 0.95 and ((d:IsA("MeshPart") and d.MeshId ~= "")
+					or (mesh and mesh.MeshType == Enum.MeshType.FileMesh and mesh.MeshId ~= "")) then adorn = d end
+			end
+		end
+		if not adorn then model:Destroy(); return end
+		model.Name = style.name
+		model.Parent = folder
+		local size
+		local scaled = pcall(function()
+			local _, ext = model:GetBoundingBox()
+			local longest = math.max(ext.X, ext.Y, ext.Z)
+			assert(longest > 0.01)
+			model:ScaleTo(model:GetScale() * style.size / longest)
+			local box
+			box, size = model:GetBoundingBox()
+			local bottom = box.Position - Vector3.new(0, size.Y * 0.5, 0)
+			model:PivotTo(CFrame.new(ORIGIN + pos + Vector3.new(0, 0.7, 0) - bottom) * model:GetPivot())
+		end)
+		if not scaled then model:Destroy(); return end
+		model:SetAttribute("NavalPickupKind", kind)
+		local glow = Instance.new("Highlight")
+		glow.FillColor, glow.OutlineColor = style.color, style.color
+		glow.FillTransparency, glow.OutlineTransparency = 0.82, 0.17
+		glow.DepthMode = Enum.HighlightDepthMode.Occluded
+		glow.Adornee, glow.Parent = model, model
+		local mark = Instance.new("BillboardGui")
+		mark.Name = "NavalPickupName"
+		mark.Adornee = adorn
+		mark.Size = UDim2.fromOffset(if MOBILE_VFX then 184 else 202, 35)
+		mark.StudsOffsetWorldSpace = Vector3.new(0, math.max(5.3, size.Y * 0.64), 0)
+		mark.AlwaysOnTop, mark.MaxDistance = true, 250
+		mark.Parent = gui
+		local sign = label(mark, style.mark, if MOBILE_VFX then 17 else 18, style.color)
+		sign.Size = UDim2.fromScale(1, 1)
+		sign.Font = Enum.Font.GothamBlack
+		sign.TextStrokeColor3, sign.TextStrokeTransparency = Color3.fromRGB(17, 27, 35), 0.18
+		table.insert(FX.items, {
+			kind = kind, pos = pos, origin = pos, model = model, marker = mark, sign = sign,
+			pivot = model:GetPivot(), expires = now + 30, born = now,
+			radius = math.clamp(math.max(size.X, size.Z) * 0.5, 1.5, 4.5),
+			-- Predetermined drift, not a homing object. World position is the same for visibility and contact.
+			drift = if kind == "mine" then -heading * 6.0 + right * math.random(-1, 1) else Vector3.zero,
+			phase = math.random() * 6.28,
+		})
+	end
+
 	function FX.itemsStep(now)
 		if not RT or not rt or rt.ended or phase ~= "duel" or finished then
-			if pickupCue.Visible then pickupCue.Visible = false end
+			FX.clearArenaProps()
 			return
 		end
+		local heading = Vector3.new(math.cos(me.theta), 0, math.sin(me.theta))
+		local right = Vector3.new(-heading.Z, 0, heading.X)
 		if now >= FX.nextItemAt then
 			FX.nextItemAt = now + (if MOBILE_VFX then 13 else 11)
 			if #FX.items < 3 then
 				FX.itemSerial += 1
-				local kind = if FX.itemSerial % 3 == 0 then "mine" else "energy"
-				local library = ReplicatedStorage:FindFirstChild("MareAssets")
-				local group = library and library:FindFirstChild(if kind == "mine" then "Relics" else "Naval")
-				local assetName = if kind == "mine" then "weapon-bomb" else "buoy"
-				local tpl = group and group:FindFirstChild(assetName)
-				if AssetIds[(if kind == "mine" then "Relics/" else "Naval/") .. assetName]
-					and tpl and tpl:IsA("Model") then
-					local heading = Vector3.new(math.cos(me.theta), 0, math.sin(me.theta))
-					local right = Vector3.new(-heading.Z, 0, heading.X)
-					local offset = heading * math.random(55, 92) + right * math.random(-48, 48)
-					local pos = Vector3.new(math.clamp(me.pos.X + offset.X, -350, 350), 0,
-						math.clamp(me.pos.Z + offset.Z, -350, 350))
-					if (pos - foe.pos).Magnitude > 24 then
-						local model = tpl:Clone()
-						for _, d in model:GetDescendants() do
-							if d:IsA("BasePart") then
-								d.Anchored = true
-								d.CanCollide = false
-								d.CanQuery = false
-								d.CanTouch = false
-							end
-						end
-						model.Name = if kind == "mine" then "NavalMinePickup" else "NavalEnergyPickup"
-						model.Parent = folder
-						local ok = pcall(function()
-							local _, ext = model:GetBoundingBox()
-							model:ScaleTo((if kind == "mine" then 5.0 else 6.0)
-								/ math.max(0.01, ext.X, ext.Y, ext.Z))
-							local box, size = model:GetBoundingBox()
-							local bottom = box.Position - Vector3.new(0, size.Y * 0.5, 0)
-							model:PivotTo(CFrame.new(ORIGIN + pos + Vector3.new(0, 0.6, 0) - bottom) * model:GetPivot())
-						end)
-						local root = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true)
-						if ok and root then
-							model:SetAttribute("NavalPickupKind", kind)
-							local tint = if kind == "mine" then Color3.fromRGB(255, 175, 113)
-								else Color3.fromRGB(120, 238, 252)
-							local highlight = Instance.new("Highlight")
-							highlight.FillColor = tint
-							highlight.OutlineColor = tint
-							highlight.FillTransparency = 0.81
-							highlight.OutlineTransparency = 0.22
-							highlight.DepthMode = Enum.HighlightDepthMode.Occluded
-							highlight.Parent = model
-							local billboard = Instance.new("BillboardGui")
-							billboard.Name = "NavalPickupName"
-							billboard.Adornee = root
-							billboard.Size = UDim2.fromOffset(118, 34)
-							billboard.StudsOffsetWorldSpace = Vector3.new(0, 4.2, 0)
-							billboard.AlwaysOnTop = true
-							billboard.MaxDistance = 220
-							billboard.Parent = gui
-							local sign = label(billboard, if kind == "mine" then "기뢰 회수" else "기력 보급", 17, tint)
-							sign.Size = UDim2.fromScale(1, 1)
-							sign.Font = Enum.Font.GothamBlack
-							sign.TextStrokeColor3 = Color3.fromRGB(17, 27, 35)
-							sign.TextStrokeTransparency = 0.28
-							table.insert(FX.items, {
-								kind = kind, pos = pos, model = model, marker = billboard,
-								pivot = model:GetPivot(), expires = now + 30,
-								phase = math.random() * 6.28,
-							})
-						else
-							model:Destroy() -- 해당 실제 모델 검증에 실패하면 대체 파츠를 만들지 않는다.
-						end
-					end
-				end
+				-- Boss, fort and escorted scripted encounters keep the bottle only.
+				local kind = if opts.isBoss or opts.enemyKind == "fort" or opts.escort then "water" else ArenaProps.kind(FX.itemSerial)
+				FX.spawnArenaProp(kind, now, heading, right)
 			end
 		end
-		-- [보급품 표시] 같은 프레임의 회수 반경과 부유 시간은 모든 아이템에서 공유한다.
 		local pickupRadius = math.max(12, me.length * 0.25)
 		local bobTime = now * 1.9
 		for i = #FX.items, 1, -1 do
 			local item = FX.items[i]
-			local picked = item.model.Parent and (me.pos - item.pos).Magnitude <= pickupRadius
-			if picked then
-				if item.kind == "energy" then
-					-- [기력] 포격/특화 재사용시간 각각 5초 단축. 기존 cd 값·지속시간은 보존한다.
+			if not item.model.Parent or ArenaProps.expired(item, now) then
+				FX.removeArenaProp(i)
+				continue
+			end
+			if item.kind == "mine" then
+				local nextPos = item.origin + item.drift * math.clamp(now - item.born, 0, 30)
+				item.pos = Vector3.new(math.clamp(nextPos.X, -350, 350), 0, math.clamp(nextPos.Z, -350, 350))
+			end
+			local delta = item.pos - me.pos
+			local waterPickup = item.kind == "water" and (me.pos - item.pos).Magnitude <= pickupRadius
+			local contact = item.kind ~= "water" and ArenaProps.touches(delta.X, delta.Z, heading.X, heading.Z, me.length, item.radius)
+			local burst = item.kind == "barrel" and item.burstAt ~= nil and now >= item.burstAt
+			local pos = ORIGIN + item.pos
+			if waterPickup or (contact and item.kind == "mine") or burst then
+				-- Commit local consumption before any cue. No repeated touch, loss, win or reward request.
+				FX.removeArenaProp(i)
+				if waterPickup then
+					local relief = 0
 					for _, sk in SKILLS do
+						local was = skillReady[sk.id]
 						skillReady[sk.id] = math.max(now, skillReady[sk.id] - 5)
+						relief = math.max(relief, was - skillReady[sk.id])
 					end
-					me.supportCue("energy", true) -- real buoy pickup, not a companion activation
+					me.supportCue("energy", true)
 					Sfx.play("sfx_card_ring", 0.54, 1.32, "sfx_bell")
-					FX.burst(ORIGIN + item.pos + Vector3.new(0, 3, 0), nil, {
+					popText(if relief >= 4.95 then "물병 · 재사용 -5초" elseif relief > 0.05 then string.format("물병 · 재사용 -%.1f초", relief)
+						else "물병 획득 · 기술 준비 완료", Color3.fromRGB(149, 239, 255))
+					FX.burst(pos + Vector3.new(0, 3, 0), nil, {
 						{ tex = "spark", c0 = Color3.fromRGB(145, 247, 250), c1 = Color3.fromRGB(240, 255, 255),
 							s0 = 0.55, s1 = 0.04, life = 0.55, v0 = 12, v1 = 23,
 							spread = 130, glow = 0.9, n = if MOBILE_VFX then 5 else 11 },
 					})
+				elseif item.kind == "mine" then
+					FX.arenaSlowUntil = math.max(FX.arenaSlowUntil or 0, now + 1.2)
+					FX.waterColumn(pos, me.fx, 1.15)
+					FX.shockRing(pos, Color3.fromRGB(255, 172, 127), 14, 0.45)
+					Sfx.play("sfx_naval_ram", 0.56, 0.95, "sfx_naval_splash")
+					popText("기뢰 접촉 · 잠시 감속", Color3.fromRGB(255, 175, 144))
 				else
-					-- [기뢰] 다음 실제 적중 포격에만 소형 추가 폭발. 최대 두 발 보관, 저장/무제한 적립 없음.
-					FX.mineCharges = math.min(2, FX.mineCharges + 1)
-					popText(string.format("기뢰 확보! %d발 장전", FX.mineCharges), Color3.fromRGB(255, 199, 128))
-					Sfx.play("sfx_metal_clash", 0.44, 1.17, "sfx_card_ring")
-					FX.shockRing(ORIGIN + item.pos, Color3.fromRGB(255, 214, 142), 11, 0.42)
+					FX.splinters(pos + Vector3.new(0, 2.2, 0), if MOBILE_VFX then 5 else 9)
+					FX.smoke(pos + Vector3.new(0, 2, 0), 2, 1.7, true)
+					FX.shockRing(pos, Color3.fromRGB(255, 196, 100), 22, 0.57)
+					Sfx.play("sfx_naval_ram", 0.62, 0.91, "sfx_creak")
+					if ArenaProps.touches(delta.X, delta.Z, heading.X, heading.Z, me.length, 12) then
+						local special = SKILLS[2].id
+						local before = skillReady[special]
+						skillReady[special] = math.max(before, now + 1.8)
+						popText(if before < now + 1.8 then "폭발통 · 특화 사용 잠시 지연" else "폭발통 폭발 범위", Color3.fromRGB(255, 217, 124))
+					end
 				end
-			elseif item.model.Parent and now < item.expires then
-				item.model:PivotTo(item.pivot * CFrame.new(0, math.sin(bobTime + item.phase) * 0.42, 0)
+			else
+				if contact and item.kind == "barrel" then FX.armArenaBarrel(item, now) end
+				item.model:PivotTo((item.pivot + (item.pos - item.origin)) * CFrame.new(0, math.sin(bobTime + item.phase) * 0.42, 0)
 					* CFrame.Angles(0, math.sin(now + item.phase) * 0.10, 0))
 			end
-			if picked or not item.model.Parent or now >= item.expires then
-				if item.marker.Parent then item.marker:Destroy() end
-				if item.model.Parent then item.model:Destroy() end
-				table.remove(FX.items, i)
-			end
 		end
-		-- [거리/방위] 매 프레임 연산·문구 갱신을 피하기 위해 0.2초에 한 번 가까운 아이템만 안내한다.
+		-- A lit barrel warning takes priority; all other labels reuse the 5 Hz distance calculation.
 		if now >= (FX.pickupCueAt or 0) then
 			FX.pickupCueAt = now + 0.20
 			local closest, nearestDist = nil, math.huge
 			for _, entry in FX.items do
 				if entry.model.Parent then
 					local dist = (entry.pos - me.pos).Magnitude
-					if dist < nearestDist then closest, nearestDist = entry, dist end
+					local urgent = entry.burstAt ~= nil
+					if not closest or (urgent and not closest.burstAt)
+						or (urgent == (closest.burstAt ~= nil) and dist < nearestDist) then closest, nearestDist = entry, dist end
 				end
 			end
 			local visible = closest ~= nil
 			if pickupCue.Visible ~= visible then pickupCue.Visible = visible end
 			if closest then
 				local course = closest.pos - me.pos
-				local heading = Vector3.new(math.cos(me.theta), 0, math.sin(me.theta))
-				local right = Vector3.new(-heading.Z, 0, heading.X)
 				local courseUnit = if nearestDist > 0.1 then course.Unit else Vector3.zero
 				local front = if nearestDist > 0.1 then courseUnit:Dot(heading) else 1
 				local side = courseUnit:Dot(right)
 				local direction = if front > 0.55 then "앞" elseif front < -0.55 then "뒤"
 					elseif side >= 0 then "우현" else "좌현"
-				local text = string.format("%s · %s %dm", direction,
-					if closest.kind == "mine" then "기뢰" else "기력", math.floor(nearestDist + 0.5))
-				local color = if closest.kind == "mine" then Color3.fromRGB(255, 204, 137)
-					else Color3.fromRGB(146, 243, 247)
+				local style = FX.arenaStyles[closest.kind]
+				local text = if closest.burstAt then string.format("%s · 폭발 임박 %.1f초", direction, math.max(0, closest.burstAt - now))
+					else string.format("%s · %s %dm", direction, style.cue, math.floor(nearestDist + 0.5))
+				local color = if closest.burstAt then Color3.fromRGB(255, 154, 130) else style.color
 				if pickupCue.Text ~= text then pickupCue.Text = text end
 				if pickupCue.TextColor3 ~= color then pickupCue.TextColor3 = color end
 			end
@@ -7486,6 +7611,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				rig.Parent = folder
 			end)
 			if not ok then rig:Destroy(); rig = nil end
+		end
+		-- No slowdown for a missing visual, starting damage, or a playback ship.
+		if rig and rt and not rt.ended and phase == "duel" then
+			NavalFeel.confirmDismast(if sh == me then rt.feel.player else rt.feel.opponent, os.clock())
 		end
 		local t0 = os.clock()
 		local heading = CFrame.Angles(0, -sh.theta, 0)
@@ -7632,6 +7761,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end
 				-- 실시간 포탄은 기존 명중 판정이 확인된 뒤에만 선체 효과를 낸다.
 				local hit = hullHit and (not hitTest or hitTest())
+				if shooter == me and not hullHit then FX.arenaSplash(to - ORIGIN, os.clock()) end
 				if hit then
 					Sfx.play("sfx_naval_hull_hit", 0.72 + stage * 0.026, 1.05 - stage * 0.03 + math.random() * 0.08, "sfx_hit")
 					Sfx.play("sfx_naval_wood", 0.45 + stage * 0.025, 1.12 - stage * 0.037, "sfx_creak")
@@ -7961,35 +8091,26 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		rt.sunk = board == nil
 		boardStart = if board then now else now - 0.3
 		phase = "board"
-		pickupCue.Visible = false
+		FX.clearArenaProps()
 		hint.Text = ""
 		if board then
-			subtitle.Text = "두 배가 접현했다! 백병전!"
-			shake = 2.2
+			subtitle.Text = if FX.boardingPhysical then "두 배가 접현했다! 백병전!" else "맞붙었다! 백병전!"
 			Sfx.play("sfx_horn")
-			Sfx.play("sfx_naval_ram", 0.68, 0.96, "sfx_creak")
 			Sfx.play("sfx_boarding_slash", 0.46, 1)
-			FX.boarding()
+			if FX.boardingPhysical then
+				-- Hull sound, recoil, and spray already ran on the actual first contact.
+				FX.boardingActive = true
+				Sfx.play("sfx_rope_pull", 0.38, 0.95, "sfx_creak")
+			else
+				FX.boarding() -- original non-ship boss encounter visual
+			end
 		else
 			subtitle.Text = if w == "a" and opts.enemyKind == "fort" then "해안 요새 포대 파괴!" elseif w == "a" then "적선이 침몰한다!" elseif w == "b" then "우리 배가 가라앉는다..." else "서로 물러났다."
 		end
 	end
-	local function rtDamage(toPlayer, amount)
+	local function rtDamage(toPlayer, amount, directEnemyVolley)
 		if not rt or rt.ended or amount <= 0 then return end
-		if not toPlayer and FX.mineCharges > 0 then
-			-- [기뢰 발동] 회수한 기뢰만 실제 적중 1회에 한 발 소비한다.
-			-- 기존 포탄 피해·장전시간·탄도는 그대로, 작은 추가 피해와 수면 폭발을 더한다.
-			FX.mineCharges -= 1
-			amount += 6
-			FX.splash(ORIGIN + foe.pos, foe.fx, 0.85)
-			FX.burst(ORIGIN + foe.pos + Vector3.new(0, 4, 0), nil, {
-				{ tex = "spark", c0 = Color3.fromRGB(255, 223, 146), c1 = Color3.fromRGB(244, 140, 76),
-					s0 = 0.65, s1 = 0.06, life = 0.44, v0 = 18, v1 = 33,
-					spread = 150, glow = 0.9, n = if MOBILE_VFX then 5 else 13 },
-			})
-			Sfx.play("sfx_naval_ram", if MOBILE_VFX then 0.48 else 0.67, 1.13, "sfx_cannon")
-			popText("기뢰 명중! 추가 피해 +6", Color3.fromRGB(255, 192, 119))
-		end
+		local before = if toPlayer then meHp else foeHp
 		-- [2초 철벽] 실시간 해전 중 선체·선원 피해를 일시 차단. 서버 결과 신고에도 실제 남은 HP를 전달한다.
 		if toPlayer and os.clock() < skillUntil.guard then
 			if os.clock() >= (me.nextGuardCue or 0) then
@@ -8043,8 +8164,28 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			gui:SetAttribute("NavalFoeHull", rt.foeHull) -- [검증용 읽기 전용] 피해 계산 불변
 			if rt.hits % 3 == 1 then CH.flash("cannon") end
 		end
+		if not opts.isBoss and opts.enemyKind ~= "fort" and phase == "duel" then
+			-- Local handling response from actual simulated whole-hull loss; never
+			-- invent a particular rudder hit, modify HP again, or submit a new key.
+			local ship = if toPlayer then me else foe
+			NavalFeel.hullHit(if toPlayer then rt.feel.player else rt.feel.opponent, os.clock(),
+				before, if toPlayer then meHp else foeHp, not ship.fx.rowed)
+		end
 		dmgPop(toPlayer, math.max(1, math.floor(amount + 0.5)))
-		Sfx.play(if toPlayer then "sfx_hit" else "sfx_naval_hull_hit", 0.7, 0.9 + math.random() * 0.2, "sfx_hit")
+		if toPlayer and directEnemyVolley then
+			NavalFeel.cancelCounter(rt.feel)
+			-- The enemy shot already shows a water burst at the warning point.
+			-- Only this confirmed, unguarded hit reacts on the player's hull.
+			local right = Vector3.new(-math.sin(me.theta), 0, math.cos(me.theta))
+			local side = if right:Dot(foe.pos - me.pos) >= 0 then 1 else -1
+			local sideHit = ORIGIN + me.pos + Vector3.new(0, 5, 0) + right * side * math.min(6, me.length * 0.16)
+			me.impactAt, me.impactSide = os.clock(), -side
+			me.impactPower = math.clamp((before - meHp) * 1.45, 0.11, 0.28)
+			FX.splinters(sideHit, if MOBILE_VFX then 5 else 9)
+			Sfx.play("sfx_naval_hull_hit", 0.74, 0.92, "sfx_hit")
+		elseif toPlayer or opts.isBoss or opts.enemyKind == "fort" then
+			Sfx.play(if toPlayer then "sfx_hit" else "sfx_naval_hull_hit", 0.7, 0.9 + math.random() * 0.2, "sfx_hit")
+		end -- ordinary allied hits already play their hull sound in shoot()
 		if rt.foeHull <= 0 then
 			rt.foeHull = 0
 			rtFinish("a", "sunk")
@@ -8072,6 +8213,46 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		rtFinish(r2.winner, r2.reason, board, r2.log)
 	end
 
+	-- Bounds use the two visible combat hulls; the server claim and hits never see this state.
+	FX.hullContact = {held = 0, latched = false, lastBeat = -math.huge}
+	function FX.stepHullContact(dt, now)
+		FX.hullContact.ready = false
+		if not rt or rt.ended or opts.enemyKind == "fort" or not me.beam or not foe.beam
+			or (opts.isBoss and opts.bossId ~= "ghost_ship") then return end
+		local touch = if now >= (foe.bossDiveUntil or 0) and now >= (foe.bossPhaseUntil or 0)
+			then NavalHullContact.sample(me.pos.X, me.pos.Z, me.theta, me.length, me.beam,
+				foe.pos.X, foe.pos.Z, foe.theta, foe.length, foe.beam) else nil
+		local beat, ready = NavalHullContact.step(FX.hullContact, touch, (foe.pos - me.pos).Magnitude, dt, now)
+		FX.hullContact.ready = ready
+		if not touch then return end
+		local correction = NavalHullContact.separation(touch, dt)
+		if correction > 0 then
+			local shift = Vector3.new(touch.nx, 0, touch.nz) * (correction * 0.5)
+			me.pos -= shift
+			foe.pos += shift
+		end
+		if not beat then return end
+		local reduced = game:GetService("GuiService").ReducedMotionEnabled
+		local point = ORIGIN + Vector3.new(touch.x, 0.35, touch.z)
+		-- Keep the old ram/creak cue, once; no damage, blast, or camera shake.
+		Sfx.play("sfx_naval_ram", 0.52, 0.96, "sfx_creak")
+		if reduced then
+			FX.shockRing(point, Color3.fromRGB(232, 244, 244), 7, 0.28)
+			return
+		end
+		local mSide = if -math.sin(me.theta) * touch.nx + math.cos(me.theta) * touch.nz >= 0 then -1 else 1
+		local fSide = if -math.sin(foe.theta) * -touch.nx + math.cos(foe.theta) * -touch.nz >= 0 then -1 else 1
+		me.impactAt, me.impactSide, me.impactPower = now, mSide, 0.10
+		foe.impactAt, foe.impactSide, foe.impactPower = now, fSide, 0.10
+		FX.burst(point, Vector3.new(-touch.nz, 0.45, touch.nx), {
+			{ tex = "spark", c0 = Color3.fromRGB(248, 255, 255), c1 = Color3.fromRGB(166, 215, 232),
+				s0 = 0.8, s1 = 0.06, life = 0.48, v0 = 13, v1 = 22,
+				spread = 145, n = if MOBILE_VFX then 7 else 13, a0 = 0.16,
+				acc = Vector3.new(0, -30, 0), drag = 2 },
+		})
+		FX.shockRing(point, Color3.fromRGB(232, 244, 244), 10, 0.45)
+	end
+
 	table.insert(conns, RunService.Heartbeat:Connect(function()
 		if finished then
 			return
@@ -8081,16 +8262,21 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		lastT = now
 
 		if phase == "duel" or phase == "board" then
+			if phase == "board" and FX.boardingPhysical then
+				-- Stay at contact; no interpolation toward a fixed world position.
+				me.speed, foe.speed = 0, 0
+			else
 			-- 우리 배: 방향키로 돌리고 가속 설정만큼 앞으로
 			-- [화면 기준 조타] 카메라가 접현/침몰 시 반대쪽으로 돌아가도 스틱 우측은 화면 우측 선회.
 			local rightTurn = Vector3.new(-math.sin(me.theta), 0, math.cos(me.theta))
 			local turnSign = if rightTurn:Dot(cam.CFrame.RightVector) < -0.05 then -1 else 1
-			me.theta += steerDir * turnSign * (if now < skillUntil.evade then 2.6 else 1.5) * dt * (if now < (me.bossConfusedUntil or 0) then -1 else 1)
+			local meSail, meHelm = NavalFeel.mobility(if rt and not rt.ended and phase == "duel" then rt.feel.player else nil, now)
+			me.theta += steerDir * turnSign * (if now < skillUntil.evade then 2.6 else 1.5) * dt * meHelm * (if now < (me.bossConfusedUntil or 0) then -1 else 1)
 			-- [접현 돌진] 수동 조타 중에는 그 방향 우선. 자동 조타일 때만 실제 적선으로 선수를 향한다.
 			if now < skillUntil.dash and phase == "duel" and steerDir == 0 then
 				local approach = foe.pos - me.pos
 				if approach.Magnitude > 15 then
-					steerToward(me, math.atan2(approach.Z, approach.X), dt, 2.6)
+					steerToward(me, math.atan2(approach.Z, approach.X), dt, 2.6 * meHelm)
 				end
 			end
 			-- 조종 보조: 스틱을 놓고 있으면 적선에 옆면(포 방향)을 자동으로 맞춘다
@@ -8102,7 +8288,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					local function gap(t)
 						return math.abs((t - me.theta + math.pi) % (math.pi * 2) - math.pi)
 					end
-					steerToward(me, if gap(a1) < gap(a2) then a1 else a2, dt, 0.8)
+					steerToward(me, if gap(a1) < gap(a2) then a1 else a2, dt, 0.8 * meHelm)
 				end
 			end
 			local wf = windFactor(me.theta)
@@ -8131,10 +8317,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					navalSay("close", "너무 가까워요. 옆면을 맞춰 일제 사격하거나 거리를 벌려요.", now)
 				end
 			end
-			me.speed = myTop * (stickThrottle or throttle) * wf *
+			me.speed = myTop * (stickThrottle or throttle) * wf * meSail *
 				(if now < skillUntil.dash then 2.0 elseif now < skillUntil.evade then 1.3 else 1)
 			if now < (me.bossSlowUntil or 0) then me.speed *= 0.65 end
 			if cardBusy then me.speed = 0 end
+			if now < (FX.arenaSlowUntil or 0) then me.speed *= 0.62 end
 			me.pos += forward(me.theta) * me.speed * dt
 			if RT and phase == "duel" and me.speed > 0 and dt > 0 then me.supportCue("speed") end
 			if rt and not rt.ended and now < (me.bossPullUntil or 0) then
@@ -8169,15 +8356,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local bearing = math.atan2(toMe.Z, toMe.X)
 			local preferred = if opts.enemyKind == "pirate" then 66 elseif opts.enemyKind == "smuggler" then 108 elseif opts.enemyKind == "supply" then 96 elseif opts.enemyKind == "warship" then 112 else 88
 			local want = bearing + (if dist > preferred then 0.15 elseif dist < preferred - 36 then -1.9 else 1.45)
-			if opts.enemyKind ~= "fort" then steerToward(foe, want, dt, 1.1) end
+			local foeSail, foeHelm = NavalFeel.mobility(if rt and not rt.ended and phase == "duel" then rt.feel.opponent else nil, now)
+			if opts.enemyKind ~= "fort" then steerToward(foe, want, dt, 1.1 * foeHelm) end
 			local speedScale = if opts.enemyKind and opts.sim and opts.sim.foe then opts.sim.foe.speed / 7 else 1
-			foe.speed = (if dist > preferred then 17 else 11) * speedScale * windFactor(foe.theta)
+			foe.speed = (if dist > preferred then 17 else 11) * speedScale * windFactor(foe.theta) * foeSail
 			if cardBusy or opts.enemyKind == "fort" or now < (foe.bossDiveUntil or 0) then foe.speed = 0 end
 			foe.pos += forward(foe.theta) * foe.speed * dt
-			if phase == "board" and not (rt and rt.sunk) then
-				-- 접현: 서로 가까이 붙는다
-				foe.pos = foe.pos:Lerp(me.pos + Vector3.new(0, 0, -16), dt * 1.6)
 			end
+			if phase == "duel" then FX.stepHullContact(dt, now) end
 			-- 함선이 파도를 가르는 목재·돛천 소리: 5~9초에 한 번만 재생한다.
 			if now >= nextHullSound then
 				nextHullSound = now + 5 + math.random() * 4
@@ -8287,6 +8473,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						local allyGuns = math.max(0, opts.sim.me.cannons - (shipDef and shipDef.cannons or opts.sim.me.cannons) - shareLeft)
 						base *= 1 - allyGuns / math.max(1, opts.sim.me.cannons)
 						rt.shots += 1
+						local counterShot = NavalFeel.armCounterShot(rt.feel, now)
 						-- 대형 포격선은 포문 수에 맞춰 추가 포탄 궤적 한 발만 표현한다. 피해 판정은 마지막 포탄 1회 그대로.
 						local volley = if now < skillUntil.rapid then (if shipDef and shipDef.cannons >= 14 and not MOBILE_VFX then 4 else 3) else 2
 						for k = 0, volley - 1 do
@@ -8300,8 +8487,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 										shake = 1.2
 										rt.hits += 1
 										navalSay("duty_gunner", "조준 완료, 명중이다!", os.clock(), "cannon")
+										local counterHit = base * acc > 0 and NavalFeel.confirmCounterHit(rt.feel, counterShot)
 										if base * acc > 0 then me.supportCue("cannon") end
 										rtDamage(false, base * acc)
+										-- Show the actual hit after the ordinary hit-streak cue.
+										if counterHit and not finished then
+											popText("회피 후 반격 명중!", Color3.fromRGB(166, 243, 208))
+										end
 									end, cannon, function()
 										return not rt.ended and os.clock() >= (foe.bossDiveUntil or 0) and os.clock() >= (foe.bossPhaseUntil or 0) and (foe.pos - lead).Magnitude < 26
 									end)
@@ -8322,10 +8514,16 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					if now - rt.start > 9 and hint.Text:sub(1, #"배의 ") == "배의 " then
 						hint.Text = "" -- 처음 안내는 잠깐만 보여 준다
 					end
-					if inRange and side <= 0.5 and (hint.Text == "" or hint.Text == "⚓ 배의 옆면을 적선 쪽으로 돌리세요!") then
-						hint.Text = "⚓ 배의 옆면을 적선 쪽으로 돌리세요!"
-					elseif hint.Text == "⚓ 배의 옆면을 적선 쪽으로 돌리세요!" then
-						hint.Text = ""
+					local cue = NavalFeel.cue(rt.feel, now)
+					if cue and fleeProgress <= 0 then
+						if hint.Text ~= cue then hint.Text = cue end
+					elseif fleeProgress <= 0 then
+						if NavalFeel.isCue(hint.Text) then hint.Text = "" end
+						if inRange and side <= 0.5 and (hint.Text == "" or hint.Text == "⚓ 배의 옆면을 적선 쪽으로 돌리세요!") then
+							hint.Text = "⚓ 배의 옆면을 적선 쪽으로 돌리세요!"
+						elseif hint.Text == "⚓ 배의 옆면을 적선 쪽으로 돌리세요!" then
+							hint.Text = ""
+						end
 					end
 					-- 적의 포격: 낙하 지점에 붉은 원이 뜨고, 그 안에 있으면 맞는다
 					if d < 105 and now >= nextFoeFire then
@@ -8364,7 +8562,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							end
 							if hit then
 								shake = 1.6
-								rtDamage(true, foeBase)
+								rtDamage(true, foeBase, not pattern)
 								if pattern and not rt.ended and os.clock() >= skillUntil.guard then
 									local hitAt = os.clock()
 									if opts.bossId == "kraken" and attackPhase == 3 then
@@ -8384,13 +8582,18 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						end, pattern and pattern.radius)
 						shoot(foe.pos, ringC, nil)
 					end
-					-- 맞닿아 있으면 접현, 너무 오래 끌면 서로 물러난다
-					if d < 30 and now >= (foe.bossDiveUntil or 0) and now >= (foe.bossPhaseUntil or 0) then
-						rt.contact += dt
-					else
-						rt.contact = math.max(0, rt.contact - dt)
+					-- Preserve the special non-ship encounters; ordinary ships must actually come alongside.
+					local specialBoard = opts.isBoss and opts.bossId ~= "ghost_ship"
+					if specialBoard then
+						if d < 30 and now >= (foe.bossDiveUntil or 0) and now >= (foe.bossPhaseUntil or 0) then
+							rt.contact += dt
+						else
+							rt.contact = math.max(0, rt.contact - dt)
+						end
 					end
-					if rt.contact >= 1.2 and opts.enemyKind ~= "fort" then
+					local physicalBoard = not specialBoard and FX.hullContact.ready
+					if not rt.ended and opts.enemyKind ~= "fort" and (physicalBoard or specialBoard and rt.contact >= 1.2) then
+						FX.boardingPhysical = physicalBoard == true
 						rtBoard()
 					elseif now - rt.start > 200 then
 						rtFinish("draw", "stalemate")
@@ -8603,12 +8806,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					phase = "board"
 					boardStart = now
 					hint.Text = ""
-					subtitle.Text = "두 배가 접현했다! 백병전!"
-					shake = 2.2
-					Sfx.play("sfx_horn")
-					Sfx.play("sfx_naval_ram", 0.68, 0.96, "sfx_creak")
-					Sfx.play("sfx_boarding_slash", 0.46, 1)
-					FX.boarding()
+					-- The replay consumes the original result, never faking a hull hit at a distance.
+					subtitle.Text = if opts.reason == "boarded" or #meleeQueue > 0 then "전투 기록 · 이어진 백병전" else ""
 				end
 			else
 				-- 백병전: 남은 기록을 차례로 보여 준다
@@ -9219,10 +9418,21 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			shake = math.min(shake, MobileUI.BattleShakeMax)
 			local killZoom = if sinkStart then -math.clamp((now - sinkStart) / 1.4, 0, 1) * 8 else 0
 			kick *= 0.86 ^ (dt * 60)
-			local boardingView = phase == "board" and not cardBusy and not opts.cardOnly and not (rt and rt.sunk) and not sinkStart
+			local boardingView = phase == "board" and FX.boardingPhysical and not cardBusy and not sinkStart
+				and not game:GetService("GuiService").ReducedMotionEnabled
 			FX.boardZoom += ((if boardingView then 1 else 0) - FX.boardZoom) * (1 - math.exp(-dt * 4.2))
-			-- [입체 해전 카메라] 비전투 카드판은 유지하고 해전만 선체 크기·거리감이 읽히는 화각으로 좁힌다.
-			local cameraFov = (if opts.cardOnly then (if MOBILE_VFX then 73 else 75) else (if MOBILE_VFX then 69 else 71)) - kick * 0.6 + math.min(shake, 2.5) * 2 + (me.speed / myTop) * 5 + killZoom - FX.boardZoom * (17 + math.clamp(me.fx.stage or 2, 1, 6) * 0.6)
+			-- Keep impact on the hull in live combat instead of jumping the camera.
+			-- Non-interactive replay, boarding and the end shot keep their old framing.
+			local liveDuel = RT and phase == "duel"
+			local reduced = (liveDuel or FX.boardingPhysical == true) and GuiService.ReducedMotionEnabled
+			local cx, cy, fovPulse
+			if liveDuel or reduced then
+				cx, cy, fovPulse = NavalFeel.camera(now, shake, kick, reduced)
+			else
+				cx, cy, fovPulse = (math.random() - 0.5) * shake, (math.random() - 0.5) * shake,
+					-kick * 0.6 + math.min(shake, 2.5) * 2
+			end
+			local cameraFov = (if opts.cardOnly then (if MOBILE_VFX then 73 else 75) else (if MOBILE_VFX then 69 else 71)) + fovPulse + (if reduced then 0 else (me.speed / myTop) * 5) + killZoom - FX.boardZoom * (17 + math.clamp(me.fx.stage or 2, 1, 6) * 0.6)
 			local sep = foe.pos - me.pos
 			local camPos, focus = navalFollowView(me, foe, forward(me.theta))
 			if cardBusy then
@@ -9265,7 +9475,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			-- [카메라 화각] 종전 시네마까지 확정한 최종 화각만 한 번 기록한다.
 			if cam.FieldOfView ~= cameraFov then cam.FieldOfView = cameraFov end
 			-- [수면 시점] 수평선은 안정적으로 유지하고 근거리 카메라에만 작은 물결 시차를 적용한다.
-			if not opts.cardOnly and not cardBusy and phase == "duel" then
+			if not opts.cardOnly and not cardBusy and phase == "duel" and not reduced then
 				local mood = folder:GetAttribute("NavalWeatherMode")
 				local cameraSwell = if mood == "storm" then 0.65 elseif mood == "rain" then 0.38 else 0.20
 				camPos += Vector3.new(0, math.sin(now * 1.15) * cameraSwell, 0)
@@ -9278,7 +9488,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			else
 				FX.cam = { pos = camPos, focus = focus }
 			end
-			local cameraFrame = CFrame.lookAt(FX.cam.pos + Vector3.new((math.random() - 0.5) * shake, (math.random() - 0.5) * shake, 0), FX.cam.focus)
+			local cameraFrame = CFrame.lookAt(FX.cam.pos + Vector3.new(cx, cy, 0), FX.cam.focus)
 			if cam.CFrame ~= cameraFrame then cam.CFrame = cameraFrame end
 		end
 	end))

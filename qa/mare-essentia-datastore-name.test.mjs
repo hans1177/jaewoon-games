@@ -1332,9 +1332,9 @@ test('탐험 무기별 실물 메시 축·피격 부위 절삭 관통 둔격 이
   assert.match(field,/swingBridge\.impactSeq = actionSeq/);
   assert.match(field,/nil, nil, hitActionSeq, nil, moveId == "rush", basicBeat, a0\)/);
   assert.match(field,/local beat = math\.clamp\(math\.floor\(impactBeat\), 1, 10\)/);
-  assert.match(field,/if not rangedImpact and not detailedContact then/);
+  assert.match(field,/if not rangedImpact and not detailedContact and not shieldBlocked and not weaponParry then/);
   assert.match(field,/if rangedImpact and not shieldBlocked and not detailedContact then/);
-  assert.match(field,/if not visualMobile and sharp and beat % 3 == 0 then/);
+  assert.match(field,/if not visualMobile and not reduced and sharp and beat % 3 == 0 then/);
   assert.match(field,/task\.delay\(0\.055, function\(\)/);
   assert.match(field,/or swingBridge\.impactSeq ~= hitSeq then return end/);
   const start=field.indexOf('-- [실제 적중 1회당 1번]');
@@ -1347,7 +1347,7 @@ test('탐험 무기별 실물 메시 축·피격 부위 절삭 관통 둔격 이
   for(const forbidden of ['AC.damageEnemy(', 'AC.tryMove(', 'strikeEnemy(', 'pl.autoNormalHits =','Instance.new(']){
     assert.ok(!effect.includes(forbidden),'효과에서 전투 판정 또는 임의 파츠 생성: '+forbidden);
   }
-  assert.match(effect,/count = if visualMobile then 2 elseif heavy then 6 else 3/);
+  assert.match(effect,/count = if visualMobile or reduced then 2 elseif heavy then 6 else 3/);
   assert.match(field,/if chanceNow > 0 and hitAt - \(pl\.lastAutoSkillAt or -100\) >= 4 and comboRng:NextNumber\(\) < chanceNow then/);
 });
 
@@ -1451,7 +1451,7 @@ test('탐험 지역 기후·사계절 배경과 바람 입자 디테일',()=>{
   assert.ok(field.includes('mat ~= Enum.Material.Snow and mat ~= Enum.Material.Ground'),'복셀 언덕의 눈·흙 재질 보존');
   assert.match(field,/elseif questTerrain == "coast" then[\s\S]*?if winterScene then\s+biome\.mat = Enum\.Material\.Snow/,'북방 해안의 겨울 눈 보존');
   assert.match(field,/local weatherOptions = if snowy then/);
-  assert.match(field,/drift\.Rate = \(8 \* Pose\.visualScale\(\)\) \* \(if weather == "소나기" then 0\.45 else 1\)/,'실측 품질별 바람 입자·소나기 감쇠');
+  assert.match(field,/drift\.Rate = if mode == "shelter" or not hrp0 then 0 else math\.min\(\(8 \* Pose\.visualScale\(\)\) \* \(if weather == "소나기" then 0\.45 else 1\)[\s\S]{0,230}?if motion\.ReducedMotionEnabled then 3 elseif visualMobile then 7 else 12\)/,'실측 품질별 바람 입자·소나기 감쇠와 실내·모바일 상한');
   assert.doesNotMatch(field,/timeLabel\.Text = string\.format/);
   assert.match(field,/folder:SetAttribute\("FieldClockTime", clock\)/);
   assert.match(field,/placeModel\(folder, entry\[1\], entry\[2\], pos, entry\[3\], entry\[6\], entry\.tint, entry\.band\)/);
@@ -4442,7 +4442,12 @@ test('대항해시대 내부 무료 숲 자산 및 지상 구릉·해상 물결 
   assert.match(field,/AssetIds\["Terrain\/rock-largea"\]/);
   assert.match(naval,/NavalOceanSurfaceType/);
   assert.match(naval,/oceanTerrain:FillBlock\(oceanFrame, oceanSize, Enum\.Material\.Water\)/);
-  assert.match(naval,/oceanTerrain\.WaterWaveSize = if mode == "storm"/);
+  assert.match(naval,/if oceanReady then\s+pcall\(function\(\)\s+oceanTerrain\.WaterColor = sea\.Color[\s\S]*?oceanTerrain\.WaterWaveSize = weatherProfile\.waveSize\s+oceanTerrain\.WaterWaveSpeed = weatherProfile\.waveSpeed/);
+  const weather=readText(root+'src/ReplicatedStorage/Shared/NavalWeather.luau');
+  const waveProfiles=Object.fromEntries([...weather.matchAll(/^\s*(clear|rain|storm)\s*=\s*\{[^\n]*?waveSize=(\d+(?:\.\d+)?), waveSpeed=(\d+)/gm)]
+    .map(([,mode,size,speed])=>[mode,[Number(size),Number(speed)]]));
+  assert.deepEqual(waveProfiles,{clear:[0.28,8],rain:[0.48,12],storm:[0.85,17]});
+  assert.match(naval,/oceanTerrain\.WaterWaveSize = oldWater\.waveSize\s+oceanTerrain\.WaterWaveSpeed = oldWater\.waveSpeed/);
   assert.match(naval,/oceanTerrain:FillBlock\(oceanFrame, oceanSize, Enum\.Material\.Air\)/);
 });
 
@@ -4673,8 +4678,9 @@ test('Mare V5 선박은 원본 재질 이름을 우선하고 기존 텍스처를
 test('Mare naval weather and distant merchants preserve cadence and restore the scene',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const env=naval.slice(naval.indexOf('local envConnection'),naval.indexOf('-- [후미 흰 포말]'));
-  for(const token of ['if tickSum < (if Pose.visualTier() <= 2 then 0.20 else 0.10) then return end','elapsed += tickSum','tickSum = 0','local driftTime, bobTime = elapsed * 0.055, elapsed * 1.2','math.sin(driftTime + merchant.speed) * 50','math.sin(bobTime + merchant.speed) * 0.27','if merchant.model:GetPivot() ~= pivot then merchant.model:PivotTo(pivot) end','0.035 + math.sin(elapsed * (if mode == "storm" then 1.5 else 0.6)) * 0.012','if sea.Color ~= waterColor then sea.Color = waterColor end','local flash = math.sin(elapsed * 0.47 + sceneSeed) > 0.994','local brightness = 0.20 - 0.175 * daylightMix + (if flash then 0.18 else 0)','if colorGrade.Brightness ~= brightness then colorGrade.Brightness = brightness end','for _, anchor in oceanNodes do anchor:Destroy() end','for _, anchor in weatherNodes do anchor:Destroy() end','lighting.ClockTime, lighting.FogColor = savedLighting.clock, savedLighting.fogColor','bloom:Destroy()','sunRays:Destroy()','colorGrade:Destroy()']) assert.ok(env.includes(token),token);
+  for(const token of ['if tickSum < (if Pose.visualTier() <= 2 then 0.20 else 0.10) then return end','elapsed += tickSum','tickSum = 0','local driftTime, bobTime = elapsed * 0.055, elapsed * 1.2','math.sin(driftTime + merchant.speed) * 50','math.sin(bobTime + merchant.speed) * 0.27','if merchant.model:GetPivot() ~= pivot then merchant.model:PivotTo(pivot) end','0.035 + math.sin(elapsed * (if mode == "storm" then 1.5 else 0.6)) * 0.012','if sea.Color ~= waterColor then sea.Color = waterColor end','NavalWeather.stepLightning(weatherEnv.storm, elapsed, not reduced and quality >= 2)','weatherEnv.lightning:show(pulse, serial, workspace.CurrentCamera)','local brightness = 0.20 - 0.175 * daylightMix','if colorGrade.Brightness ~= brightness then colorGrade.Brightness = brightness end','for _, anchor in oceanNodes do anchor:Destroy() end','for _, anchor in weatherNodes do anchor:Destroy() end','lighting.ClockTime, lighting.FogColor = savedLighting.clock, savedLighting.fogColor','bloom:Destroy()','sunRays:Destroy()','colorGrade:Destroy()']) assert.ok(env.includes(token),token);
   assert.equal(env.split('envConnection:Disconnect()').length-1,2);
+  assert.doesNotMatch(env,/local flash =|brightness[^\n]*if flash/);
 });
 
 // [4차 추가 원본 8종] Kenney CC0 실물 지형의 원본 해시·등록 권한·기존 모바일 예산을 함께 검증한다.
@@ -5058,12 +5064,20 @@ test('Mare naval skill and mast timers and live projectile connections release s
   assert.ok(shot.includes('if hit then\n\t\t\t\t\tfx()'));
 });
 
-test('Mare naval pickups reuse display calculations and preserve collection rules',()=>{
+test('Mare naval arena props use once-only scene consumption, distinct warnings and the original cooldown relief',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
-  const items=naval.slice(naval.indexOf('function FX.itemsStep(now)'),naval.indexOf('local function dismast(sh)'));
-  for(const token of ['local pickupRadius = math.max(12, me.length * 0.25)','local bobTime = now * 1.9','(me.pos - item.pos).Magnitude <= pickupRadius','math.sin(bobTime + item.phase) * 0.42','math.sin(now + item.phase) * 0.10','local courseUnit = if nearestDist > 0.1 then course.Unit else Vector3.zero','local front = if nearestDist > 0.1 then courseUnit:Dot(heading) else 1','local side = courseUnit:Dot(right)','if pickupCue.Visible ~= visible then pickupCue.Visible = visible end','if pickupCue.Text ~= text then pickupCue.Text = text end','if pickupCue.TextColor3 ~= color then pickupCue.TextColor3 = color end','FX.pickupCueAt = now + 0.20','FX.nextItemAt = now + (if MOBILE_VFX then 13 else 11)','#FX.items < 3','expires = now + 30','FX.mineCharges = math.min(2, FX.mineCharges + 1)','skillReady[sk.id] = math.max(now, skillReady[sk.id] - 5)','table.remove(FX.items, i)','if dist < nearestDist then closest, nearestDist = entry, dist end']) assert.ok(items.includes(token),token);
+  const rules=read('ReplicatedStorage/Shared/NavalArenaProps.luau');
+  const items=naval.slice(naval.indexOf('FX.arenaStyles = {'),naval.indexOf('local function dismast(sh)'));
+  for(const token of ['asset="bottle-large"','asset="weapon-bomb"','asset="barrel"','local pickupRadius = math.max(12, me.length * 0.25)','local bobTime = now * 1.9','(me.pos - item.pos).Magnitude <= pickupRadius','math.sin(bobTime + item.phase) * 0.42','math.sin(now + item.phase) * 0.10','local courseUnit = if nearestDist > 0.1 then course.Unit else Vector3.zero','local front = if nearestDist > 0.1 then courseUnit:Dot(heading) else 1','local side = courseUnit:Dot(right)','if pickupCue.Visible ~= visible then pickupCue.Visible = visible end','if pickupCue.Text ~= text then pickupCue.Text = text end','if pickupCue.TextColor3 ~= color then pickupCue.TextColor3 = color end','FX.pickupCueAt = now + 0.20','FX.nextItemAt = now + (if MOBILE_VFX then 13 else 11)','#FX.items < 3','expires = now + 30','kind = kind, pos = pos','skillReady[sk.id] = math.max(now, skillReady[sk.id] - 5)','table.remove(FX.items, i)','and dist < nearestDist','ArenaProps.expired(item, now)','contact and item.kind == "mine"','item.burstAt ~= nil and now >= item.burstAt','FX.clearArenaProps()']) assert.ok(items.includes(token),token);
   assert.equal(items.split('course.Unit').length-1,1);
-  assert.ok(items.indexOf('local pickupRadius =') < items.indexOf('for i = #FX.items, 1, -1 do'));
+  assert.ok(items.indexOf('local pickupRadius =') < items.indexOf('local waterPickup ='));
+  assert.match(items,/if waterPickup or \(contact and item.kind == "mine"\) or burst then[\s\S]*?FX\.removeArenaProp\(i\)[\s\S]*?if waterPickup then/);
+  assert.match(naval,/if shooter == me and not hullHit then FX\.arenaSplash\(to - ORIGIN, os\.clock\(\)\) end/);
+  assert.match(naval,/phase = "board"\s+FX\.clearArenaProps\(\)/);
+  assert.match(rules,/item\.burstAt ~= nil or now >= item\.expires then return false/);
+  assert.match(rules,/item\.burstAt = now \+ 1\.4/);
+  assert.doesNotMatch(items,/rtDamage|rtFinish|onSettle|onResult|\.meHull|\.foeHull/);
+  assert.doesNotMatch(naval,/mineCharges/);
 });
 
 test('Mare naval finish releases connection references and cancels pending timeout without cancelling itself',()=>{
@@ -5131,7 +5145,15 @@ test('지상·해상 입장 시 현재 항구 시간과 예보를 연결하고 �
  assert.deepEqual(regionRows.map(m=>m[1]).sort(),seaIds);
  for(const row of regionRows)for(const n of row[2].split(','))assert.ok(Number(n)>=1&&Number(n)<=16);
  assert.match(naval,/if regionalCoasts then[\s\S]*?local portKey = tostring\(opts\.portId\)[\s\S]*?coastIndex = regionalCoasts\[portSeed % #regionalCoasts \+ 1\]\s*elseif not opts\.weatherId then/);
- assert.match(naval,/if not opts\.weatherId then\s+if coast\.id == "ghost"/);
+ assert.match(client,/weatherId = view\.weather and view\.weather\.id,[\s\S]*?weatherDay = view\.player and view\.player\.day,/);
+ assert.match(naval,/local coast = coasts\[coastIndex\][\s\S]*?weatherProfile, weatherSource = NavalWeather\.select\(opts, VoyageWeather\.season, coast\.id\)\s+mode = weatherProfile\.mode/);
+ assert.match(naval,/folder:SetAttribute\("NavalWeatherMode", mode\)\s+folder:SetAttribute\("NavalWeatherSource", weatherSource\)/);
+ const weather=readText(root+'ReplicatedStorage/Shared/NavalWeather.luau');
+ const select=weather.slice(weather.indexOf('function Weather.select('),weather.indexOf('-- One soft pulse'));
+ assert.match(select,/local forecast = if type\(opts\.weatherId\)=="string" then byId\[opts\.weatherId\] else nil[\s\S]*?local mode = forecast or textOnly/);
+ assert.match(select,/if mode=="rain" or mode=="storm" or mode=="snow" then\s+if coldWinter\(opts,seasonOf\) then return profiles\.snow/);
+ assert.match(weather,/return \(math\.abs\(lat\)>=48 or lat< -37\) and seasonOf\(day,lat\)==1/);
+ assert.match(select,/if mode then return profiles\[mode\], \(if forecast then "forecast" else "label"\) end\s+if coastId=="ghost" then return profiles\.fog,"scenery" end\s+if coastId=="atlantic_storm" or coastId=="cape" then return profiles\.storm,"scenery" end\s+return profiles\.clear,"scenery"/);
  assert.match(naval,/elseif opts\.clockTime < 8 then "dawn" elseif opts\.clockTime < 17 then "day" else "sunset"/);
  assert.match(naval,/lighting\.ClockTime = if type\(opts\.clockTime\) == "number"/);
  assert.match(naval,/local startClock = lighting\.ClockTime/);
@@ -5142,7 +5164,9 @@ test('지상·해상 입장 시 현재 항구 시간과 예보를 연결하고 �
  assert.match(naval,/local tideColor = coast\.water:Lerp\(Color3\.fromRGB\(17, 37, 54\), 0\.12 \+ \(1 - daylight\) \* 0\.24\)/);
  assert.match(naval,/if oceanTerrain\.WaterColor ~= tideColor then oceanTerrain\.WaterColor = tideColor end/);
  assert.match(naval,/daylightMix = daylight/);
- assert.match(naval,/local brightness = 0\.20 - 0\.175 \* daylightMix \+ \(if flash then 0\.18 else 0\)/);
+ assert.match(naval,/if weatherEnv\.storm then\s+local reduced = weatherEnv\.gui\.ReducedMotionEnabled\s+local pulse, serial = NavalWeather\.stepLightning\(weatherEnv\.storm, elapsed, not reduced and quality >= 2\)/);
+ assert.match(naval,/weatherEnv\.lightning:show\(pulse, serial, workspace\.CurrentCamera\) end\s+local brightness = 0\.20 - 0\.175 \* daylightMix\s+if colorGrade\.Brightness ~= brightness/);
+ assert.doesNotMatch(naval,/local brightness = [^\n]*\+ \(if flash/);
  assert.match(naval,/colorGrade\.Brightness = if phase == "night" then 0\.20/);
  assert.match(naval,/if mode ~= "storm" then colorGrade\.Brightness = 0\.20 - 0\.175 \* daylight end/);
  assert.match(naval,/lighting\.Ambient, lighting\.ExposureCompensation = savedLighting\.indoorAmbient, savedLighting\.exposure/);
@@ -5211,7 +5235,7 @@ test('Mare naval camera reuses interpolation state and fleet health only changes
   assert.ok(naval.includes('local closePos = ORIGIN + mid + perp * (if MOBILE_VFX then 69 else 58)'));
   assert.doesNotMatch(naval,/FX\.cam = if FX\.cam then/);
   const camera=naval.slice(naval.indexOf('-- [접현 시네마] 포격 중에는'),naval.indexOf('-- 일정 시간 안에 끝나지 않으면 자동으로 마무리한다'));
-  for(const token of ['local cameraFov = (if opts.cardOnly then (if MOBILE_VFX then 73 else 75) else (if MOBILE_VFX then 69 else 71)) - kick * 0.6 + math.min(shake, 2.5) * 2 + (me.speed / myTop) * 5 + killZoom - FX.boardZoom * (17 + math.clamp(me.fx.stage or 2, 1, 6) * 0.6)','cameraFov = 66 - (if showingSinking then 7 else 3) * math.clamp((now - endAt) / 1.5, 0, 1)','if cam.FieldOfView ~= cameraFov then cam.FieldOfView = cameraFov end','local cameraFrame = CFrame.lookAt(FX.cam.pos + Vector3.new((math.random() - 0.5) * shake, (math.random() - 0.5) * shake, 0), FX.cam.focus)','if cam.CFrame ~= cameraFrame then cam.CFrame = cameraFrame end','shake = math.max(0, shake - 3.6 * dt)','kick *= 0.86 ^ (dt * 60)','FX.boardZoom += ((if boardingView then 1 else 0) - FX.boardZoom) * (1 - math.exp(-dt * 4.2))']) assert.ok(camera.includes(token),token);
+  for(const token of ['local cameraFov = (if opts.cardOnly then (if MOBILE_VFX then 73 else 75) else (if MOBILE_VFX then 69 else 71)) + fovPulse + (if reduced then 0 else (me.speed / myTop) * 5) + killZoom - FX.boardZoom * (17 + math.clamp(me.fx.stage or 2, 1, 6) * 0.6)','cameraFov = 66 - (if showingSinking then 7 else 3) * math.clamp((now - endAt) / 1.5, 0, 1)','if cam.FieldOfView ~= cameraFov then cam.FieldOfView = cameraFov end','local cameraFrame = CFrame.lookAt(FX.cam.pos + Vector3.new(cx, cy, 0), FX.cam.focus)','if liveDuel or reduced then','NavalFeel.camera(now, shake, kick, reduced)','local reduced = (liveDuel or FX.boardingPhysical == true) and GuiService.ReducedMotionEnabled','if cam.CFrame ~= cameraFrame then cam.CFrame = cameraFrame end','shake = math.max(0, shake - 3.6 * dt)','kick *= 0.86 ^ (dt * 60)','FX.boardZoom += ((if boardingView then 1 else 0) - FX.boardZoom) * (1 - math.exp(-dt * 4.2))']) assert.ok(camera.includes(token),token);
   assert.equal(camera.split('cam.FieldOfView = ').length-1,1);
   assert.equal(camera.split('cam.CFrame = ').length-1,1);
   assert.equal(camera.split('math.random()').length-1,2);
@@ -5253,7 +5277,9 @@ test('Mare naval warning splash and shot sound timers leave the existing scene c
     assert.equal(block.split('conns[timer] = timer').length-1,count);
     assert.equal(block.split('conns[coroutine.running()] = nil').length-1,count);
   }
-  for(const token of ['conns[conn] = conn','conns[conn] = nil','local radius = if os.clock() < skillUntil.evade then 11 else 20','onLand((me.pos - center).Magnitude <= radius)','flair += 10 + combo * 2']) assert.ok(warning.includes(token),token);
+  for(const token of ['conns[conn] = conn','conns[conn] = nil','local radius = NavalFeel.radius(bossRadius, os.clock() < skillUntil.evade)','local missed = (me.pos - center).Magnitude > radius','onLand(not missed)','flair += 10 + combo * 2']) assert.ok(warning.includes(token),token);
+  const feel=read("ReplicatedStorage/Shared/NavalFeel.luau");
+  assert.match(feel,/function F\.radius\(baseRadius: number\?, evading: boolean\): number\s+local original = if evading then 11 else 20\s+return if baseRadius then original \* \(baseRadius \/ 20\) else original/);
   assert.ok(splash.includes('FX.waterColumn(surface, style, strength)'));
   assert.ok(sound.includes('Sfx.play("sfx_cannon_reload", 0.34, 0.95 + math.random() * 0.1)'));
 });
