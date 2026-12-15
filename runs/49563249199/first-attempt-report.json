@@ -1,0 +1,132 @@
+{
+ "sourceRevision": "4b2f9657f66955ed4f9867e4fc9d46de9c8c9f7c",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "MARE_FIXED_STAGE_READY\ntext"
+  }
+ ],
+ "errors": [
+  "step3:MCP timeout: tools/call"
+ ],
+ "stepFailures": [
+  {
+   "step": 3,
+   "type": "luau",
+   "context": "Client",
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "MCP timeout: tools/call",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 22001
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 1711
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 11009
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 45021
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 21,
+  "completedSteps": 4,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 6,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 3,
+  "type": "luau",
+  "elapsedMs": 45017,
+  "context": "Client",
+  "lastScreenshot": null,
+  "lastClick": null,
+  "probes": {},
+  "transportUnavailable": true
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-6932",
+  "sourceRevision": "4b2f9657f66955ed4f9867e4fc9d46de9c8c9f7c",
+  "startedAt": "2026-12-15T14:45:35.630Z",
+  "endedAt": "2026-12-15T14:46:56.109Z",
+  "durationSeconds": 80.5,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "20/1",
+  "bytes": 3484248,
+  "sha256": "5e725a54779dbe83835dead4624bee5b40908e1957698c48eb865baa7d04b10a",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.735
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 22.736
+   },
+   {
+    "step": 2,
+    "type": "wait",
+    "name": "",
+    "seconds": 24.447
+   },
+   {
+    "step": 3,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.456
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     3
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 17,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}

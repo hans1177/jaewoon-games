@@ -1,0 +1,386 @@
+{
+ "sourceRevision": "4b2f9657f66955ed4f9867e4fc9d46de9c8c9f7c",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "MARE_FIXED_STAGE_READY\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "MARE_OFFICIAL_BLOCK_SHELF {\"london\":\"actual_port_scene\",\"sources\":[{\"id\":134983537428355,\"wrap\":1,\"reason\":\"verified_shared_52_joint_shelf\",\"role\":\"shared_block\",\"key\":\"official_hip_to_be_square_hiptobesquare_211e9bb3\",\"status\":\"READY\",\"expected\":134983537428355,\"mesh\":16,\"accessories\":1},{\"id\":120200764307304,\"wrap\":1,\"reason\":\"source_loaded_only\",\"role\":\"woodland_fallback\",\"key\":\"official_nature_archer_naturearchergirl_shirt_97e5c748\",\"status\":\"READY\",\"expected\":120200764307304,\"mesh\":1,\"accessories\":0},{\"id\":98358428336190,\"wrap\":2,\"reason\":\"source_loaded_only\",\"role\":\"work_boot_pair\",\"key\":\"official_clothing_examples_lcl_shoes_workboots_001_779c0829\",\"status\":\"READY\",\"expected\":98358428336190,\"mesh\":2,\"accessories\":0}],\"blockState\":\"READY_52\",\"assetsSettled\":false}\nMARE_OFFICIAL_PROTAGONIST {\"actor\":\"PLAYER_CHARACTER\",\"accessory\":{\"status\":\"UNVERIFIED\",\"reason\":\"slot_not_mounted\"},\"leftShoe\":{\"status\":\"UNVERIFIED\",\"reason\":\"slot_not_mounted\"},\"body\":{\"status\":\"READY\",\"id\":134983537428355,\"source\":\"official_hip_to_be_square_hiptobesquare_211e9bb3\",\"reason\":\"same_verified_52_joint_block\"},\"rightShoe\":{\"status\":\"UNVERIFIED\",\"reason\":\"slot_not_mounted\"},\"role\":\"protagonist\",\"beard\":{\"status\":\"UNVERIFIED\",\"reason\":\"no_separate_captain_beard_slot\"},\"upper\":{\"status\":\"UNVERIFIED\",\"reason\":\"slot_not_mounted\"},\"hat\":{\"status\":\"UNVERIFIED\",\"reason\":\"slot_not_mounted\"},\"hair\":{\"status\":\"UNVERIFIED\",\"reason\":\"slot_not_mounted\"},\"clothes\":{\"status\":\"UNVERIFIED\",\"reason\":\"slot_not_mounted\"},\"lower\":{\"status\":\"UNVERIFIED\",\"reason\":\"whole_layer_does_not_prove_lower_fit\"}}\nMARE_OFFICIAL_ENEMY {\"actor\":\"NONE\",\"accessory\":{\"status\":\"UNVERIFIED\",\"reason\":\"not_reached\"},\"leftShoe\":{\"status\":\"UNVERIFIED\",\"reason\":\"not_reached\"},\"body\":{\"status\":\"UNVERIFIED\",\"reason\":\"not_reached\"},\"rightShoe\":{\"status\":\"UNVERIFIED\",\"reason\":\"not_reached\"},\"role\":\"humanoid_enemy\",\"beard\":{\"status\":\"UNVERIFIED\",\"reason\":\"not_reached\"},\"upper\":{\"status\":\"UNVERIFIED\",\"reason\":\"not_reached\"},\"hat\":{\"status\":\"UNVERIFIED\",\"reason\":\"not_reached\"},\"hair\":{\"status\":\"UNVERIFIED\",\"reason\":\"not_reached\"},\"clothes\":{\"status\":\"UNVERIFIED\",\"reason\":\"not_reached\"},\"lower\":{\"status\":\"UNVERIFIED\",\"reason\":\"not_reached\"}}\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "MARE_OFFICIAL_FIT {\"officialLeftBoot\":{\"status\":\"MISSING\",\"id\":98358428336190,\"source\":\"People/official_clothing_examples_lcl_shoes_workboots_001_779c0829\",\"reason\":\"no_matching_body_link\"},\"knownVisible\":4,\"body\":{\"status\":\"READY\",\"id\":134983537428355,\"source\":\"official_hip_to_be_square_hiptobesquare_211e9bb3\",\"reason\":\"same_verified_52_joint_block\"},\"role\":\"docker\",\"upper\":{\"status\":\"READY\",\"id\":75668482035149,\"source\":\"People/female_peasant_body\",\"reason\":\"visible_mesh_with_body_link\"},\"lower\":{\"status\":\"UNVERIFIED\",\"reason\":\"registered_slot_not_observed\"},\"hat\":{\"status\":\"UNVERIFIED\",\"reason\":\"registered_slot_not_observed\"},\"actor\":\"ACTUAL_SCENE_ACTOR\",\"officialBootStatus\":\"PAIRED\",\"reportedMissing\":\"outfit_britain_vest_female:pending,female_peasant_arms:not_loaded,female_peasant_legs:not_loaded,regional_hair_britain:pending,regional_upper_britain:pending\",\"profile\":\"citizen_worker_female\",\"clothes\":{\"status\":\"READY\",\"id\":75668482035149,\"source\":\"People/female_peasant_body\",\"reason\":\"visible_mesh_with_body_link\"},\"officialRightBoot\":{\"status\":\"MISSING\",\"id\":98358428336190,\"source\":\"People/official_clothing_examples_lcl_shoes_workboots_001_779c0829\",\"reason\":\"no_matching_body_link\"},\"accessory\":{\"status\":\"UNVERIFIED\",\"reason\":\"registered_slot_not_observed\"},\"rightShoe\":{\"status\":\"MISSING\",\"id\":98358428336190,\"source\":\"People/official_clothing_examples_lcl_shoes_workboots_001_779c0829\",\"reason\":\"no_matching_body_link\"},\"leftShoe\":{\"status\":\"MISSING\",\"id\":98358428336190,\"source\":\"People/official_clothing_examples_lcl_shoes_workboots_001_779c0829\",\"reason\":\"no_matching_body_link\"},\"beard\":{\"status\":\"UNVERIFIED\",\"reason\":\"registered_slot_not_observed\"},\"hair\":{\"status\":\"READY\",\"id\":132388809659472,\"source\":\"People/hair_shoulder_waves\",\"reason\":\"visible_mesh_with_body_link\"}} closeup=copy_only\ntext"
+  },
+  {
+   "step": 6,
+   "capture": "official_london_docker_boots_step_a",
+   "files": 1
+  },
+  {
+   "step": 8,
+   "capture": "official_london_docker_boots_step_b",
+   "files": 1
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "MARE_OFFICIAL_FIT {\"leftShoe\":{\"status\":\"READY\",\"id\":93879118002611,\"source\":\"People/outfit_boot\",\"reason\":\"visible_mesh_with_body_link\"},\"actor\":\"ACTUAL_SCENE_ACTOR\",\"accessory\":{\"status\":\"UNVERIFIED\",\"reason\":\"registered_slot_not_observed\"},\"rightShoe\":{\"status\":\"READY\",\"id\":93879118002611,\"source\":\"People/outfit_boot\",\"reason\":\"visible_mesh_with_body_link\"},\"woodlandFallback\":{\"status\":\"UNVERIFIED\",\"reason\":\"slot_not_mounted\"},\"beard\":{\"status\":\"UNVERIFIED\",\"reason\":\"registered_slot_not_observed\"},\"knownVisible\":6,\"body\":{\"status\":\"READY\",\"id\":134983537428355,\"source\":\"official_hip_to_be_square_hiptobesquare_211e9bb3\",\"reason\":\"same_verified_52_joint_block\"},\"profile\":\"citizen_worker_male\",\"role\":\"royal_gardener\",\"hat\":{\"status\":\"UNVERIFIED\",\"reason\":\"registered_slot_not_observed\"},\"upper\":{\"status\":\"READY\",\"id\":125018174386482,\"source\":\"People/male_peasant_body\",\"reason\":\"visible_mesh_with_body_link\"},\"hair\":{\"status\":\"READY\",\"id\":104227198175971,\"source\":\"People/hair_court_curls\",\"reason\":\"visible_mesh_with_body_link\"},\"reportedMissing\":\"outfit_britain_vest_male:pending,male_peasant_arms:not_loaded,male_peasant_legs:not_loaded,regional_hair_britain:pending,regional_upper_britain:pending\",\"clothes\":{\"status\":\"READY\",\"id\":125018174386482,\"source\":\"People/male_peasant_body\",\"reason\":\"visible_mesh_with_body_link\"},\"lower\":{\"status\":\"UNVERIFIED\",\"reason\":\"registered_slot_not_observed\"}} closeup=copy_only\ntext"
+  },
+  {
+   "step": 11,
+   "capture": "official_london_royal_gardener_top_step_a",
+   "files": 1
+  },
+  {
+   "step": 13,
+   "capture": "official_london_royal_gardener_top_step_b",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "MARE_BUILDING_REVIEW key=london_trade_1 id=70855575740504 authored=0 variant=0 whitePlastic=0 restored=0\ntext"
+  },
+  {
+   "step": 16,
+   "capture": "fixed_london_trade_stage1",
+   "files": 1
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "MARE_BUILDING_MISSING:plymouth_trade_1\ntext"
+  },
+  {
+   "step": 19,
+   "capture": "fixed_plymouth_trade_stage1",
+   "files": 1
+  }
+ ],
+ "errors": [
+  "step20:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] per,humanoid_enemy.lower,humanoid_enemy.hair,humanoid_enemy.hat,humanoid_enemy.beard,humanoid_enemy.leftShoe,humanoid_enemy.rightShoe,humanoid_enemy.accessory | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 20,
+   "type": "luau",
+   "context": "Client",
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "cker.rightShoe unverified=protagonist.upper,protagonist.lower,protagonist.hair,protagonist.hat,protagonist.beard,protagonist.leftShoe,protagonist.rightShoe,protagonist.accessory,docker.lower,docker.hat,docker.beard,docker.accessory,royal_gardener.lower,royal_gardener.hat,royal_gardener.beard,royal_gardener.accessory,humanoid_enemy.body,humanoid_enemy.upper,humanoid_enemy.lower,humanoid_enemy.hair,humanoid_enemy.hat,humanoid_enemy.beard,humanoid_enemy.leftShoe,humanoid_enemy.rightShoe,humanoid_enemy.accessory | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 22008
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 698
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 11014
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 23205
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 1236
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 1412
+  },
+  {
+   "step": 6,
+   "type": "capture",
+   "elapsedMs": 4046
+  },
+  {
+   "step": 7,
+   "type": "wait",
+   "elapsedMs": 652
+  },
+  {
+   "step": 8,
+   "type": "capture",
+   "elapsedMs": 3761
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 1299
+  },
+  {
+   "step": 10,
+   "type": "wait",
+   "elapsedMs": 1413
+  },
+  {
+   "step": 11,
+   "type": "capture",
+   "elapsedMs": 3358
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 653
+  },
+  {
+   "step": 13,
+   "type": "capture",
+   "elapsedMs": 3902
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 1150
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 854
+  },
+  {
+   "step": 16,
+   "type": "capture",
+   "elapsedMs": 4066
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 1715
+  },
+  {
+   "step": 18,
+   "type": "wait",
+   "elapsedMs": 759
+  },
+  {
+   "step": 19,
+   "type": "capture",
+   "elapsedMs": 6309
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 4293
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 21,
+  "completedSteps": 21,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 6,
+  "capturedFrames": 6,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 20,
+  "type": "luau",
+  "elapsedMs": 3123,
+  "context": "Client",
+  "lastScreenshot": "fixed_plymouth_trade_stage1",
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-16192",
+  "sourceRevision": "4b2f9657f66955ed4f9867e4fc9d46de9c8c9f7c",
+  "startedAt": "2026-12-15T14:47:40.351Z",
+  "endedAt": "2026-12-15T14:49:18.885Z",
+  "durationSeconds": 98.55,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "39400/1971",
+  "bytes": 3238901,
+  "sha256": "529fc868a94801dd1dec54e8a6e6f4e3307727a0ed388e4f241b5d0554aca39c",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.726
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 22.734
+   },
+   {
+    "step": 2,
+    "type": "wait",
+    "name": "",
+    "seconds": 23.432
+   },
+   {
+    "step": 3,
+    "type": "luau",
+    "name": "",
+    "seconds": 34.446
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 57.651
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 58.887
+   },
+   {
+    "step": 6,
+    "type": "capture",
+    "name": "official_london_docker_boots_step_a",
+    "seconds": 60.299
+   },
+   {
+    "step": 7,
+    "type": "wait",
+    "name": "",
+    "seconds": 64.346
+   },
+   {
+    "step": 8,
+    "type": "capture",
+    "name": "official_london_docker_boots_step_b",
+    "seconds": 65.001
+   },
+   {
+    "step": 9,
+    "type": "luau",
+    "name": "",
+    "seconds": 68.762
+   },
+   {
+    "step": 10,
+    "type": "wait",
+    "name": "",
+    "seconds": 70.061
+   },
+   {
+    "step": 11,
+    "type": "capture",
+    "name": "official_london_royal_gardener_top_step_a",
+    "seconds": 71.474
+   },
+   {
+    "step": 12,
+    "type": "wait",
+    "name": "",
+    "seconds": 74.832
+   },
+   {
+    "step": 13,
+    "type": "capture",
+    "name": "official_london_royal_gardener_top_step_b",
+    "seconds": 75.485
+   },
+   {
+    "step": 14,
+    "type": "luau",
+    "name": "",
+    "seconds": 79.387
+   },
+   {
+    "step": 15,
+    "type": "wait",
+    "name": "",
+    "seconds": 80.537
+   },
+   {
+    "step": 16,
+    "type": "capture",
+    "name": "fixed_london_trade_stage1",
+    "seconds": 81.391
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 85.457
+   },
+   {
+    "step": 18,
+    "type": "wait",
+    "name": "",
+    "seconds": 87.172
+   },
+   {
+    "step": 19,
+    "type": "capture",
+    "name": "fixed_plymouth_trade_stage1",
+    "seconds": 87.931
+   },
+   {
+    "step": 20,
+    "type": "luau",
+    "name": "",
+    "seconds": 94.24
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     20
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
