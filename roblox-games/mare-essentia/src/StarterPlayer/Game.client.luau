@@ -264,14 +264,14 @@ local TABS = {
 -- 같은 묶음 안의 탭은 왼쪽 세로 탭으로 바로 옮겨 다닌다. 저장·서버 동작은 그대로.
 local GROUPS = {
 	{ name = "항해", accent = Color3.fromRGB(61, 107, 126), keeper = "항만 관리관", tabs = { "route", "diplomacy" } },
-	{ name = "교역", accent = Color3.fromRGB(133, 96, 44), keeper = "상인 길드", tabs = { "trade", "market", "marketOperator", "harbor" } },
+	{ name = "교역", accent = Color3.fromRGB(133, 96, 44), keeper = "상인 길드", tabs = { "trade", "market", "harbor" } },
 	{ name = "전투", accent = Color3.fromRGB(139, 75, 62), keeper = "주점 주인·전투 교관", tabs = { "battle", "explore", "war", "gwent" } },
 	{ name = "선장실", accent = Color3.fromRGB(68, 111, 85), keeper = "선장", tabs = { "status", "crew" } },
 	{ name = "지식", accent = Color3.fromRGB(106, 85, 128), keeper = "학자", tabs = { "codex", "scholar", "tech" } },
 }
 -- 건물(시설) 단위 이름·담당자·초상은 예전 시설표를 그대로 쓴다.
 H.FACILITY_GROUPS = {
-	{ name = "교역소", keeper = "상인 길드", tabs = { "trade", "market", "marketOperator", "harbor" } },
+	{ name = "교역소", keeper = "상인 길드", tabs = { "trade", "market", "harbor" } },
 	{ name = "항만청", keeper = "항만 관리관", tabs = { "route", "map" } },
 	{ name = "외교", keeper = "외교관", tabs = { "diplomacy" } },
 	{ name = "조선소", keeper = "조선 장인", tabs = { "yard" } },
@@ -12018,6 +12018,7 @@ function RENDERERS.marketOperator()
 	add(function()
 		return require(Shared.MarketOperatorPanel).build(content, data, {
 			makeButton = mkButton, colors = COLORS, corner = corner, formatCoins = H.commas,
+			env = { Instance = Instance, Enum = Enum, UDim2 = UDim2, UDim = UDim, Vector2 = Vector2, task = task },
 			goodArt = H.tradeGoodArtId, onAction = call, state = H.marketOperatorState, portId = view.player.portId, walletCoins = view.player.coins,
 			permitStory = require(Shared.MarketOperatorStories).forPort(PortData.Ports, view.player.portId,
 				require(Shared.CultureRegions), require(Shared.Regions)),
@@ -18111,6 +18112,7 @@ do
 			return {
 				text = if operation.permitStage == "audience" then "운영권 의뢰 이어가기"
 					elseif operation.permitStage == "invited" then "교역소 운영권 의뢰 시작"
+					elseif operation.permitStage == "licensed" and operation.canOpen == true then "이 항구 교역소 지점 열기"
 					else "교역소 운영권 준비",
 				progress = string.format("거래 %d/%d · 신뢰 %d/%d", eligibility.tradeUnits, eligibility.requiredTradeUnits, eligibility.trust, eligibility.requiredTrust),
 				tab = "marketOperator", portId = here,
@@ -28723,6 +28725,21 @@ function H.applyMainScreenFit()
 end
 
 function render()
+	-- The operator is a fourth functional tab inside the existing trade window only when the server provides it.
+	local showOperator = view ~= nil and not newGameMode and view.marketOperator ~= nil
+	if H.operatorTabShown ~= showOperator then
+		H.operatorTabShown = showOperator
+		for _, tabs in { groupOf("trade").tabs, H.facilityOf("trade").tabs } do
+			local index = table.find(tabs, "marketOperator")
+			if showOperator and not index then table.insert(tabs, 3, "marketOperator")
+			elseif not showOperator and index then table.remove(tabs, index) end
+		end
+		H.renderedTabGroup = nil
+	end
+	if not showOperator then
+		if currentTab == "marketOperator" then currentTab = "trade" end
+		if H.recentTab == "marketOperator" then H.recentTab = nil end
+	end
 	H.applyMainScreenFit()
 	-- [시설 메뉴 스크롤] 서버 응답으로 같은 탭을 다시 그릴 때 읽던 위치를 유지한다.
 	-- 탭을 바꾸거나 새 게임을 열면 기존처럼 첫 줄부터 시작한다.

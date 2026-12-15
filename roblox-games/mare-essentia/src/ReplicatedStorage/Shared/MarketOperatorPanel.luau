@@ -24,58 +24,10 @@ local function validId(id)
 	return type(id) == "string" and #id <= 64 and id:match("^[%w_%-]+$") ~= nil
 end
 
-local function stack(parent, name, color, spacing, inset)
-	local frame = Instance.new("Frame")
-	frame.Name = name
-	frame.Size = UDim2.new(1, 0, 0, 0)
-	frame.AutomaticSize = Enum.AutomaticSize.Y
-	frame.BackgroundTransparency = if color then 0 else 1
-	if color then frame.BackgroundColor3 = color end
-	frame.BorderSizePixel = 0
-	if inset and inset > 0 then
-		local padding = Instance.new("UIPadding")
-		padding.PaddingLeft, padding.PaddingRight = UDim.new(0, inset), UDim.new(0, inset)
-		padding.PaddingTop, padding.PaddingBottom = UDim.new(0, inset), UDim.new(0, inset)
-		padding.Parent = frame
-	end
-	local layout = Instance.new("UIListLayout")
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Padding = UDim.new(0, spacing or 6)
-	layout.Parent = frame
-	frame.Parent = parent
-	return frame
-end
-
 local function clearContent(parent)
 	for _, object in parent:GetChildren() do
 		if object:IsA("GuiObject") then object:Destroy() end
 	end
-end
-
-local function label(parent, text, color, size, bold, order)
-	local node = Instance.new("TextLabel")
-	node.BackgroundTransparency = 1
-	node.Size = UDim2.new(1, 0, 0, 0)
-	node.AutomaticSize = Enum.AutomaticSize.Y
-	node.Text = text
-	node.TextColor3 = color
-	node.TextSize = size
-	node.TextWrapped = true
-	node.TextXAlignment = Enum.TextXAlignment.Left
-	node.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
-	node.LayoutOrder = order
-	node.Parent = parent
-	return node
-end
-
-local function fixed(parent, name, height, order)
-	local row = Instance.new("Frame")
-	row.Name = name
-	row.BackgroundTransparency = 1
-	row.Size = UDim2.new(1, 0, 0, height)
-	row.LayoutOrder = order
-	row.Parent = parent
-	return row
 end
 
 local function pages(total, requested)
@@ -86,7 +38,58 @@ end
 -- ui.makeButton is the existing parchment/bronze button factory. The host also
 -- supplies its existing palette and optional approved item art resolver.
 function Panel.build(parent, dto, ui)
-	if type(dto) ~= "table" then return nil end
+	if type(dto) ~= "table" or type(ui) ~= "table" or type(ui.env) ~= "table" then return nil end
+	local env = ui.env
+	local Instance, Enum, UDim2, UDim, Vector2, task = env.Instance, env.Enum, env.UDim2, env.UDim, env.Vector2, env.task
+
+	local function stack(parent, name, color, spacing, inset)
+		local frame = Instance.new("Frame")
+		frame.Name = name
+		frame.Size = UDim2.new(1, 0, 0, 0)
+		frame.AutomaticSize = Enum.AutomaticSize.Y
+		frame.BackgroundTransparency = if color then 0 else 1
+		if color then frame.BackgroundColor3 = color end
+		frame.BorderSizePixel = 0
+		if inset and inset > 0 then
+			local padding = Instance.new("UIPadding")
+			padding.PaddingLeft, padding.PaddingRight = UDim.new(0, inset), UDim.new(0, inset)
+			padding.PaddingTop, padding.PaddingBottom = UDim.new(0, inset), UDim.new(0, inset)
+			padding.Parent = frame
+		end
+		local layout = Instance.new("UIListLayout")
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Padding = UDim.new(0, spacing or 6)
+		layout.Parent = frame
+		frame.Parent = parent
+		return frame
+	end
+
+	local function label(parent, text, color, size, bold, order)
+		local node = Instance.new("TextLabel")
+		node.BackgroundTransparency = 1
+		node.Size = UDim2.new(1, 0, 0, 0)
+		node.AutomaticSize = Enum.AutomaticSize.Y
+		node.Text = text
+		node.TextColor3 = color
+		node.TextSize = size
+		node.TextWrapped = true
+		node.TextXAlignment = Enum.TextXAlignment.Left
+		node.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
+		node.LayoutOrder = order
+		node.Parent = parent
+		return node
+	end
+
+	local function fixed(parent, name, height, order)
+		local row = Instance.new("Frame")
+		row.Name = name
+		row.BackgroundTransparency = 1
+		row.Size = UDim2.new(1, 0, 0, height)
+		row.LayoutOrder = order
+		row.Parent = parent
+		return row
+	end
+
 	local color = ui.colors
 	local memory = ui.state or {}
 	local portId = dto.portId or ui.portId
@@ -94,7 +97,7 @@ function Panel.build(parent, dto, ui)
 		memory.portId = portId
 		memory.selectedGoodId, memory.stockPage, memory.offerPage = nil, 1, 1
 		memory.quantityDraft, memory.priceDraft = nil, nil
-		memory.permitChoice, memory.permitPage = nil, 1
+		memory.permitChoice, memory.permitPage, memory.permitStage = nil, 1, nil
 	end
 	local canSend = type(ui.onAction) == "function"
 	local function coins(n)
@@ -250,21 +253,38 @@ function Panel.build(parent, dto, ui)
 	end
 
 	local stage = dto.permitStage
+	local previousStage = memory.permitStage
+	memory.permitStage = stage
 	local active = stage == "granted" and dto.isOpen == true
+	local choosing = stage == "audience" or stage == "licensed"
 	local story = if type(ui.permitStory) == "table" then ui.permitStory else {}
 	local npc = storyText(story.npc) or "상인 길드 담당자"
 	local status = card(root, "OperatorStatus", 1)
 	local title = if active then "교역소 운영 중"
 		elseif stage == "invited" then storyText(story.title) or "교역소 운영권 의뢰"
 		elseif stage == "audience" then "운영권 면담"
+		elseif stage == "licensed" then "이 항구 지점 열기"
 		elseif stage == "not_ready" then "교역소 운영 자격"
 		elseif stage == "granted" then "교역소 운영 상태 확인 중"
 		else "운영권 장부 확인 중"
 	label(status, title, color.text, 20, true, 1)
 	statusNote = label(status, storyText(dto.notice) or "", color.muted, 14, false, 2)
 	statusNote.Visible = statusNote.Text ~= ""
+	local slotsKnown = whole(dto.maxOutlets, 1, 5) and whole(dto.unlockedOutlets, 0, dto.maxOutlets)
+		and whole(dto.outletCount, 0, dto.unlockedOutlets)
+	local noFreeSlot = slotsKnown and dto.outletCount >= dto.unlockedOutlets
+	local blockedBranch = stage == "licensed" and (dto.canOpen == false or noFreeSlot)
+	local outletLines = {}
+	if slotsKnown then
+		table.insert(outletLines, string.format("운영 %d / 개방 %d / 최대 %d", dto.outletCount, dto.unlockedOutlets, dto.maxOutlets))
+	end
+	-- nextOutletXp is a total threshold, never an inferred remaining XP amount.
+	if whole(dto.operatorXp, 1, MAX_INTEGER) and whole(dto.nextOutletXp, dto.operatorXp + 1, MAX_INTEGER) then
+		table.insert(outletLines, string.format("다음 지점 경험치 · %s / %s", coins(dto.operatorXp), coins(dto.nextOutletXp)))
+	end
+	if #outletLines > 0 then label(status, table.concat(outletLines, "\n"), color.muted, 14, false, 3) end
 
-	if stage ~= "audience" then
+	if not choosing or blockedBranch or previousStage ~= stage then
 		memory.permitChoice, memory.permitPage = nil, 1
 	end
 	if stage == "not_ready" then
@@ -273,38 +293,49 @@ function Panel.build(parent, dto, ui)
 		if type(requirements) == "table" then
 			if whole(requirements.tradeUnits, 0, MAX_INTEGER) and whole(requirements.requiredTradeUnits, 0, MAX_INTEGER) then
 				label(status, string.format("현지 교역 실적 · %d / %d개", requirements.tradeUnits, requirements.requiredTradeUnits),
-					color.text, 15, false, 3)
+					color.text, 15, false, 4)
 				shown = true
 			end
 			if whole(requirements.trust, -MAX_INTEGER, MAX_INTEGER) and whole(requirements.requiredTrust, 0, MAX_INTEGER) then
 				label(status, string.format("항구 신뢰 · %d / %d점", requirements.trust, requirements.requiredTrust),
-					color.text, 15, false, 4)
+					color.text, 15, false, 5)
 				shown = true
 			end
 		end
-		if not shown then label(status, "운영 조건을 아직 확인하지 못했어요.", color.muted, 14, false, 3) end
+		if not shown then label(status, "운영 조건을 아직 확인하지 못했어요.", color.muted, 14, false, 4) end
 	elseif stage == "invited" then
-		label(status, npc, color.muted, 15, true, 3)
+		label(status, npc, color.muted, 15, true, 4)
 		label(status, storyText(story.opening) or "이곳에서 교역소를 맡을 생각이라면, 길드 장부부터 살펴보시오.",
-			color.text, 15, false, 4)
+			color.text, 15, false, 5)
 		button(status, "운영권 의뢰 시작", color.gold, function()
 			request("MarketOperatorPermitStart", {})
-		end, 5, function() return canSend and dto.canStartPermit ~= false end)
-	elseif stage == "audience" then
-		label(status, npc, color.muted, 15, true, 3)
-		local lines = {}
-		for _, value in if type(story.lines) == "table" then story.lines else {} do
-			local line = storyText(value)
-			if line then table.insert(lines, line) end
-			if #lines >= 3 then break end
+		end, 6, function() return canSend and dto.canStartPermit ~= false end)
+	elseif blockedBranch then
+		if not statusNote.Visible then
+			label(status, if noFreeSlot then "개방된 지점을 모두 운영 중이에요." else "현재 이 항구에는 지점을 열 수 없어요.",
+				color.muted, 14, false, 4)
 		end
-		if #lines == 0 then
-			lines = {
-				"교역소를 맡으면 네 이름으로 장부를 적게 되오. 가벼운 약속은 아니지.",
-				"지금 맡을 수 있는 품목 가운데 하나를 고르시오. 선택한 품목으로 운영권을 신청하겠소.",
-			}
+	elseif choosing then
+		if stage == "audience" then
+			-- First license only. Another branch opening never replays the guild story.
+			label(status, npc, color.muted, 15, true, 4)
+			local lines = {}
+			for _, value in if type(story.lines) == "table" then story.lines else {} do
+				local line = storyText(value)
+				if line then table.insert(lines, line) end
+				if #lines >= 3 then break end
+			end
+			if #lines == 0 then
+				lines = {
+					"교역소를 맡으면 네 이름으로 장부를 적게 되오. 가벼운 약속은 아니지.",
+					"지금 맡을 수 있는 품목 가운데 하나를 고르시오. 선택한 품목으로 운영권을 신청하겠소.",
+				}
+			end
+			for i, line in lines do label(status, line, color.text, 15, false, 4 + i) end
+		else
+			label(status, "이미 받은 운영권으로 이 항구에 지점을 열 수 있어요. 품목 한 가지를 골라 주세요.",
+				color.text, 15, false, 4)
 		end
-		for i, line in lines do label(status, line, color.text, 15, false, 3 + i) end
 
 		local goods, byId = {}, {}
 		for _, row in if type(dto.permitGoods) == "table" then dto.permitGoods else {} do
@@ -315,11 +346,11 @@ function Panel.build(parent, dto, ui)
 		end
 		if not byId[memory.permitChoice] then memory.permitChoice = nil end
 		if #goods == 0 then
-			label(status, "지금 선택할 수 있는 운영 품목이 없어요.", color.muted, 14, false, 7)
+			label(status, "지금 선택할 수 있는 운영 품목이 없어요.", color.muted, 14, false, 8)
 		else
 			local choose = stack(status, "OperatorPermitGoods", nil, 6)
-			choose.LayoutOrder = 7
-			local selectedNote = label(status, "", color.muted, 14, false, 8)
+			choose.LayoutOrder = 8
+			local selectedNote = label(status, "", color.muted, 14, false, 9)
 			local function updateSelection()
 				local row = byId[memory.permitChoice]
 				selectedNote.Text = if row then "선택 품목 · " .. itemName(row.goodId, row.name) else "운영 품목 한 가지를 선택하세요."
@@ -349,21 +380,22 @@ function Panel.build(parent, dto, ui)
 				end)
 				updateSelection()
 			end
-			button(status, "교역소 운영 시작", color.gold, function()
+			local openText = if stage == "licensed" then "선택한 품목으로 지점 열기" else "교역소 운영 시작"
+			button(status, openText, color.gold, function()
 				local pick = byId[memory.permitChoice]
 				if pick then request("MarketOperatorOpen", { goodId = pick.goodId }) end
-			end, 9, function() return canSend and dto.canOpen ~= false and byId[memory.permitChoice] ~= nil end)
+			end, 10, function() return canSend and dto.canOpen ~= false and byId[memory.permitChoice] ~= nil end)
 			renderChoices()
 		end
-	elseif active then
-		-- A normal 'granted' read is not itself a new success receipt.
+	elseif active and previousStage == "audience" then
+		-- Only an observed first-license audience and a server receipt can close its story.
 		local receipt = dto.permitReceipt
 		local closing = storyText(story.closing)
 		if validId(receipt) and closing then
 			memory.seenPermitReceipts = memory.seenPermitReceipts or {}
 			if not memory.seenPermitReceipts[receipt] then
 				memory.seenPermitReceipts[receipt] = true
-				label(status, closing, color.text, 15, false, 3)
+				label(status, closing, color.text, 15, false, 4)
 			end
 		end
 	end
