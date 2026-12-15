@@ -768,26 +768,16 @@ end
 
 -- 수령 증서·코인과 다른 플레이 진행을 기존 한 레코드에 원자적으로 기록한다.
 local function writePlayerSnapshot(player, session, data, claim, research, reservation, marketAction, tavernBefore, industryWrite)
-	local workshopAction = industryWrite and industryWrite.workshopAction
 	if session.state and session.state._tavernKitchenInvalid then return nil,"tavern_invalid" end
 	local decision
 	data.marketSaveStamp = data.marketSaveStamp or HttpService:GenerateGUID(false)
 	local stored = store:UpdateAsync(keyFor(player), function(previous)
 		decision = D.PlayerSnapshotGuard.decide(D, S.State, previous, session.savedCampaign, data, claim, research, reservation,
 			session.marketSaveStamp, marketAction)
+		decision = D.PlayerSnapshotGuard.industryDecision(S.State, S, previous, session.savedCampaign,
+			data, session.marketSaveStamp, industryWrite, decision, session.farmRestart)
 		if decision == "stale" then return nil end
-		-- Only the owner snapshot that saw the workshop ledger may write shared cargo.
-		local w = S.WorkshopOperator
-		local campaignChanged = S.State.campaignKey(previous) ~= data.campaignId
-		local replaying = decision == "replay"
-		if not (campaignChanged and not workshopAction and data.workshopOperator == nil) then
-			local wDecision = w.writeDecision(previous, workshopAction and workshopAction.expected, data, workshopAction and workshopAction.operation)
-			if wDecision == "stale" or (replaying and wDecision ~= "replay" and workshopAction) then decision = "stale"; return nil end
-			if wDecision == "replay" then return previous end
-		end
-		if replaying then return previous end
-		if type(previous) == "table" and previous.workshopOperator ~= nil
-			and S.MarketOperator.stamp(previous) ~= session.marketSaveStamp then decision = "stale"; return nil end
+		if decision == "replay" then return previous end
 		if tavernBefore then
 			local guarded, kitchenDecision = S.TavernKitchen.applyUpdate(previous, tavernBefore, data)
 			if not guarded then decision="tavern_wait"; return nil end
