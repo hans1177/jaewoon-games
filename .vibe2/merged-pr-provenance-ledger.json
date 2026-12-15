@@ -592488,11 +592488,157 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_b8dfa2b3aaead7ad180bac18",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19722",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "e974e8174a3325f697d080daef6cede9980d9380",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19722,
+        "baseBranch": "main",
+        "headBranch": "mare-local-crop-era-discovery-gate",
+        "baseSha": "e974e8174a3325f697d080daef6cede9980d9380",
+        "headSha": "c47b6b2ce4818d51c76191b2255114af2e7f065d",
+        "mergeCommitSha": "d908736f5dd09c20457b231b097a217c4f2a1642",
+        "mergedAt": "2026-12-15T08:43:30Z",
+        "authorLogin": "hans1177",
+        "titleHash": "abaab7cee420da90ddff962b82f358c8618bb577b8732cc343fdb7c8b375dc58",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-local-crop-era-discovery-gate",
+        "candidateSha": "c47b6b2ce4818d51c76191b2255114af2e7f065d"
+      },
+      "changeStats": {
+        "changedFileCount": 19,
+        "codingRelevantFileCount": 13,
+        "addedLineCount": 1086,
+        "deletedLineCount": 29,
+        "changedFiles": [
+          "assets/native-authoring/build-game-visual.py",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/naval/sea_bengal_far.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_bengal_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_bengal_mid.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_bengal_mid.glb.license.json",
+          "roblox-games/mare-essentia/docs/assets/auto_fill_board.md",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/docs/auto_placement_needed.csv",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/LandBirdTrial.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Sites.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Discovery.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/FieldWildlifeTracks.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Registry.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau"
+        ],
+        "codingRelevantFiles": [
+          "assets/native-authoring/build-game-visual.py",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/naval/sea_bengal_far.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_bengal_mid.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/LandBirdTrial.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Sites.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Discovery.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/FieldWildlifeTracks.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Registry.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19722",
+        "merge-commit:d908736f5dd09c20457b231b097a217c4f2a1642",
+        "base-main:e974e8174a3325f697d080daef6cede9980d9380"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4347
+    "total": 4348
   }
 }
