@@ -128,6 +128,39 @@ export function validateVibeExperiencePromotion(review = {}) {
     if (review.infrastructureFailure === true || evidence.some(value => /^(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)$/i.test(value))) issues.push('garment-infrastructure-failure-not-learning');
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(clean(review.createdAt)) || !Number.isFinite(Date.parse(clean(review.createdAt)))) issues.push('garment-verification-timestamp-required');
   }
+  // [건축 제작 증빙] 기존 독립 검증 리뷰에서 확인된 후보 해시만 경험 장부에 전달한다.
+  // 제작기의 stdout이나 자체 정적 영수증은 성공 검증 권한이 아니다.
+  const buildingMarker=evidence.some(v=>/^(?:verified-marker:)?VERIFIED_BUILDING_GRAMMAR_FAILURE$/i.test(v));
+  const buildingReview=clean(review.gameId)==='mare-essentia'&&clean(review.engine).toLowerCase()==='roblox'
+    &&(clean(review.taskType)==='building-authoring'||buildingMarker
+      ||evidence.some(v=>v.startsWith('asset-authoring-evidence-sha256:')));
+  if(buildingReview){
+    const exactMarker=(prefix,pattern)=>{
+      const rows=evidence.filter(v=>v.startsWith(prefix));
+      return rows.length===1&&pattern.test(rows[0]);
+    };
+    if(!exactMarker('asset-sha256:',/^asset-sha256:[0-9a-f]{64}$/)
+      ||!exactMarker('asset-authoring-evidence-sha256:',/^asset-authoring-evidence-sha256:[0-9a-f]{64}$/)
+      ||!exactMarker('source-revision:',/^source-revision:[0-9a-f]{40}$/)
+      ||!exactMarker('artifact-id:',/^artifact-id:\S+$/))
+      issues.push('building-exact-asset-receipt-revision-artifact-required');
+    if(!evidence.some(v=>/^(?:actions-run|qa-run|artifact-run-id):[1-9][0-9]*$/.test(v))
+      ||!evidence.some(v=>/^(?:runtime-evidence-ref|qa-evidence-ref):\S+$/.test(v)))
+      issues.push('building-independent-qa-reference-required');
+    if(review.infrastructureFailure===true||evidence.some(v=>/^(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)$/i.test(v)))
+      issues.push('building-infrastructure-failure-not-learning');
+    if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(clean(review.createdAt))
+      ||!Number.isFinite(Date.parse(clean(review.createdAt))))issues.push('building-verification-timestamp-required');
+    if(outcome==='PASS'){
+      if(!['ROBLOX_OPEN_CLOUD_ASSET_RUNTIME_BINDING_PASS','roblox-open-cloud-runtime:PASS',
+        'roblox-open-cloud-exact-candidate:PASS','provider:ROBLOX_OFFICIAL_CLOUD_API_ONLY',
+        'roblox-independent-qa:PASS','roblox-regression:PASS'].every(v=>evidence.includes(v)))
+        issues.push('building-exact-roblox-runtime-asset-review-required');
+      if(buildingMarker)issues.push('building-conflicting-failure-marker');
+    }else if(outcome!=='FAIL'||!buildingMarker||!clean(review.failureCause)){
+      issues.push('building-verified-failure-cause-required');
+    }
+  }
   return Object.freeze({
     valid: issues.length === 0,
     issues: Object.freeze(unique(issues)),
