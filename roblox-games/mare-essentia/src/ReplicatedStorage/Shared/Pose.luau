@@ -1851,6 +1851,30 @@ function Pose.residentNamedBone(parent, name, recursive)
 	return found, false
 end
 
+-- 등록 소매 원본의 정확한 같은 쪽 팔 관절만 쓴다. 수입된 중간 Bone은
+-- 생략하지 않고 실제 휴식 좌표를 상위 Bone 로컬로 변환한다.
+function Pose.residentSleeveDirection(assetId, bone, endpointName)
+	if assetId ~= 119141427587574 and assetId ~= 123093022773623
+		and assetId ~= 118468524438785 and assetId ~= 106530919132699 then return nil end
+	if not bone or not bone:IsA("Bone") then return nil end
+	local endpoint = Pose.residentNamedBone(bone, endpointName, true)
+	if not endpoint then return nil end
+	local owner = endpoint.Parent
+	while owner and owner ~= bone and owner:IsA("Bone") do owner = owner.Parent end
+	if owner ~= bone then return nil end
+	local offset = bone.WorldCFrame:PointToObjectSpace(endpoint.WorldPosition)
+	return if offset.Magnitude > 0.0001 then offset.Unit else nil
+end
+
+function Pose.residentHeadAttachmentReady(worn, head, ignoreLod)
+	if not Pose.ResidentHeadwear.hasVisibleGeometry(worn, ignoreLod) then return false end
+	if not worn:IsA("Accessory") then return true end
+	local handle = worn:FindFirstChild("Handle")
+	local weld = handle and handle:FindFirstChild("AccessoryWeld")
+	return head ~= nil and weld ~= nil and weld:IsA("Weld") and weld.Enabled
+		and ((weld.Part0 == handle and weld.Part1 == head) or (weld.Part0 == head and weld.Part1 == handle))
+end
+
 function Pose.residentSectionFit(skin, model, section, registeredId)
 	local arms = section == "arms"
 	if not arms and section ~= "legs" then return nil, "modular section unknown" end
@@ -1904,9 +1928,11 @@ function Pose.residentSectionFit(skin, model, section, registeredId)
 				end
 			elseif splitSleeve and base and spine and up.Magnitude >= 0.001 then
 				-- 뼈 이름만 맞는 관계없는 메시를 합치지 않는다. 말단은 이후 기존 바인딩에서도 확인한다.
-				if a and source[rightName] == nil and source.lowerarm_l and source.lowerarm_l.Parent == a then
+				if a and source[rightName] == nil and source.lowerarm_l
+					and Pose.residentSleeveDirection(registeredId, a, "lowerarm_l") then
 					table.insert(splitLeft, { shoulder = a, base = base, spine = spine })
-				elseif b and source[leftName] == nil and source.lowerarm_r and source.lowerarm_r.Parent == b then
+				elseif b and source[leftName] == nil and source.lowerarm_r
+					and Pose.residentSleeveDirection(registeredId, b, "lowerarm_r") then
 					table.insert(splitRight, { shoulder = b, base = base, spine = spine })
 				end
 			end
@@ -1962,8 +1988,14 @@ function Pose.residentPantsRestDirection(assetId, bone, child)
 	end
 	if not approved then return nil end
 	local side = calfSide
+	if not side then return nil end
 	local parent = bone.Parent
-	if not (side and parent and parent:IsA("Bone") and parent.Name:lower() == "thigh_" .. side) then return nil end
+	-- 승인 원본에서만 보조 Bone을 지나 실제로 이어지는 허벅지를 찾는다.
+	while parent and parent:IsA("Bone") and parent.Name:lower() ~= "thigh_" .. side do
+		if parent.Name:lower():match("^thigh_[lr]$") then return nil end
+		parent = parent.Parent
+	end
+	if not parent or not parent:IsA("Bone") then return nil end
 	local shin = bone.WorldPosition - parent.WorldPosition
 	if shin.Magnitude < 0.0001 or shin.Unit:Dot(bone.WorldCFrame.UpVector) < 0.9 then return nil end
 	return Vector3.yAxis
@@ -2714,7 +2746,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		-- Ignore intentional distance hiding here: a sound worn mesh must
 		-- take the existing LOD restore path instead of being cloned again.
 		if equipped and checkHeadGeometry
-			and not Pose.ResidentHeadwear.hasVisibleGeometry(equipped, true) then
+			and not Pose.residentHeadAttachmentReady(equipped, model:FindFirstChild("Head"), true) then
 			previousHead = equipped
 			equipped = nil
 		end
@@ -2867,7 +2899,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				-- 클라이언트 생성 주민에서 AddAccessory가 용접을 만들지 못할 수 있다.
 				-- 공식 Attachment 좌표로 동일한 연결만 만든다(메시 크기·피벗 추측 없음).
 				local weld = handle:FindFirstChild("AccessoryWeld")
-				if weld and (not weld:IsA("Weld") or weld.Part0 ~= handle or weld.Part1 ~= mountPart) then
+				if weld and (not weld:IsA("Weld") or not weld.Enabled or weld.Part0 ~= handle or weld.Part1 ~= mountPart) then
 					weld:Destroy()
 					weld = nil
 				end
@@ -2879,7 +2911,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					weld.C0, weld.C1 = attachment.CFrame, bodyAttachment.CFrame
 					weld.Parent = handle
 				end
-				if native.Parent ~= model then error("native attachment failed") end
+				if native.Parent ~= model or not weld.Enabled or weld.Part0 ~= handle or weld.Part1 ~= mountPart then
+					error("native attachment failed")
+				end
+				if checkHeadGeometry and not Pose.residentHeadAttachmentReady(native, mountPart) then
+					error("native head geometry hidden")
+				end
 				skin:SetAttribute("NpcNativeWearMode", if layer then "layered" else "rigid")
 				if residentHeadFit then skin:SetAttribute("NpcResidentHeadFit", Pose.ResidentHeadwear.fitVersion) end
 				if beardFit then skin:SetAttribute("NpcBeardFitVersion", 1) end
@@ -3528,9 +3565,15 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if not jobProp and not foot then
 				local converted = OfficialAdvancedRig.convertWearable(skin, assetName, target, model, Instance.new, Enum.AccessoryType)
 				if converted then
-					converted:SetAttribute("NpcNativeWearMode", "rigid")
-					skin:Destroy()
-					skin = converted
+					-- 실제 머리와 연결된 가시 메시만 교체본으로 채택한다.
+					-- 변환 실패 시 이미 맞춘 원본 모델과 기존 보조 외형을 유지한다.
+					if not checkHeadGeometry or (converted.Parent == model and Pose.residentHeadAttachmentReady(converted, target)) then
+						converted:SetAttribute("NpcNativeWearMode", "rigid")
+						skin:Destroy()
+						skin = converted
+					else
+						converted:Destroy()
+					end
 				end
 			end
 			-- 등록 전신복과 지역 복식의 실제 스킨 뼈대만 연결한다. 무관절 재단복은 기존 용접을 유지한다.
@@ -3558,7 +3601,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 						local child = bone and (if sectionFit then Pose.residentNamedBone(bone, names[2], false) else bone:FindFirstChild(names[2]))
 						local limb = model:FindFirstChild(names[3])
 						local direction = if sectionFit and section == "legs" then Pose.residentPantsRestDirection(registeredId, bone, child)
-							elseif child and child:IsA("Bone") and child.CFrame.Position.Magnitude > 0.0001 then child.CFrame.Position.Unit else nil
+							elseif child and child:IsA("Bone") and child.CFrame.Position.Magnitude > 0.0001 then child.CFrame.Position.Unit
+							elseif sectionFit and section == "arms" then Pose.residentSleeveDirection(registeredId, bone, names[2]) else nil
 						if bone and bone:IsA("Bone") and direction and limb and limb:IsA("BasePart")
 							and (bone.Parent:IsA("Bone") or bone.Parent:IsA("BasePart")) then
 							local attachment = limb:FindFirstChild(names[4] .. "RigAttachment")
@@ -3664,7 +3708,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if (worn:IsA("Model") or worn:IsA("Accessory")) and string.sub(worn.Name, 1, 14) == "R15Asset_hair_"
 				and not string.find(worn.Name, "hair_beard", 1, true)
 				and not NPC_BEARD_FIT[string.match(worn.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""]
-				and Pose.ResidentHeadwear.hasVisibleGeometry(worn) then
+				and Pose.residentHeadAttachmentReady(worn, model:FindFirstChild("Head")) then
 				wornHair = worn
 				break
 			end
