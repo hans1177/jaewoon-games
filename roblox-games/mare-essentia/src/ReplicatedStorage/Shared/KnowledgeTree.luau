@@ -495,6 +495,7 @@ local PROMOTED = {
 	economics = true,
 	painting = true,
 	sculpture = true,
+	cooking = true,
 	brewing = true,
 	textiles = true,
 	crafts = true,

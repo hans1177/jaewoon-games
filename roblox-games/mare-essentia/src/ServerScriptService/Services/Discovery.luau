@@ -153,6 +153,11 @@ return function(D, S)
 		if not card or state.discovered[cardId] then
 			return false
 		end
+		local culinary = D.Cards.TavernRecipeLessons and D.Cards.TavernRecipeLessons[cardId]
+		if culinary and (type(origin) ~= "table" or origin.method ~= "quest" or origin.questId ~= culinary.questId
+			or state.portId ~= culinary.portId or not (state.quests and state.quests.done and state.quests.done[culinary.questId] == true)) then
+			return false
+		end
 		if card.research and card.research.studyOnly and receipt ~= studyReceipt then return false end
 		if busanFarm and cardId == busanFarm.cardId and receipt ~= supervisedFarmReceipt then return false end
 		-- 융합 지식은 일반 방문이나 보상 경로가 아닌 실제 서재 문헌 연구를 통과해야 한다.
