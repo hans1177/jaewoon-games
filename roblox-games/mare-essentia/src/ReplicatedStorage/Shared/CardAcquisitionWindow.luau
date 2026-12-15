@@ -1113,13 +1113,33 @@ function Window.mount(root: any, ctx: any)
 	local shell = block(root, "CardAcquisitionCentre", UDim2.new(), UDim2.fromScale(1, 1), BACK)
 	local header = block(shell, "CardAcquisitionHeader", UDim2.new(), UDim2.new(1, 0, 0, 55), PANEL)
 	local headerTitle = label(header, "이야기와 물품 상자", UDim2.fromOffset(12, 0), UDim2.new(1, -104, 1, 0), 24, true)
-	button(header, "CloseCardAcquisition", "닫기", UDim2.new(1, -88, 0, 6), UDim2.fromOffset(78, 44), EDGE, ctx.close)
+	local closeButton = button(header, "CloseCardAcquisition", "닫기", UDim2.new(1, -88, 0, 6), UDim2.fromOffset(78, 44), EDGE, ctx.close)
 	local summaryButton
 	if ctx.onJournalSummary then
 		summaryButton = button(header, "JournalSummaryButton", "저널 요약", UDim2.new(1, -174, 0, 6), UDim2.fromOffset(80, 44), EDGE, ctx.onJournalSummary)
 	end
 	local tabs = block(shell, "CardAcquisitionTabs", UDim2.fromOffset(8, 58), UDim2.new(1, -16, 0, 43), BACK)
 	local pane = block(shell, "CardAcquisitionBody", UDim2.fromOffset(8, 105), UDim2.new(1, -16, 1, -112), BACK)
+	local compactJournalChrome
+	local function layoutJournalChrome(isStoryJournal)
+		local size=shell.AbsoluteSize
+		local compact=isStoryJournal and size.X>=480 and size.X>size.Y
+		if compact==compactJournalChrome then return end
+		compactJournalChrome=compact
+		-- Close/summary sit beside the existing tabs on the device-safe story surface, never in a reserved header row.
+		header.Visible=not compact
+		local buttonHost=if compact then shell else header
+		closeButton.Parent=buttonHost
+		closeButton.Position=UDim2.new(1,-88,0,if compact then 4 else 6)
+		if summaryButton then
+			summaryButton.Parent=buttonHost
+			summaryButton.Position=UDim2.new(1,-174,0,if compact then 4 else 6)
+		end
+		tabs.Position=UDim2.fromOffset(8,if compact then 4 else 58)
+		tabs.Size=UDim2.new(1,if compact then (if summaryButton then -184 else -98) else -16,0,if compact then 44 else 43)
+		pane.Position=UDim2.fromOffset(8,if compact then 52 else 105)
+		pane.Size=UDim2.new(1,-16,1,if compact then -60 else -112)
+	end
 	local draw
 	local function readExistingPath(row, selected)
 		-- This changes only the current reading view. No navigation, acceptance or advance is performed.
@@ -1161,9 +1181,12 @@ function Window.mount(root: any, ctx: any)
 		if not root.Parent then return end
 		drawTabs()
 		clear(pane)
-		headerTitle.Text=if tab=="quests" and journal then "내 저널 · 이야기" else "이야기와 물품 상자"
+		local isStoryJournal=tab=="quests" and journal
+		layoutJournalChrome(isStoryJournal)
+		headerTitle.Text=if isStoryJournal then "내 저널 · 이야기" else "이야기와 물품 상자"
+		headerTitle.TextTransparency=if isStoryJournal then 1 else 0
 		if summaryButton then
-			summaryButton.Visible = tab=="quests" and journal
+			summaryButton.Visible = isStoryJournal
 			headerTitle.Size = UDim2.new(1, if summaryButton.Visible then -190 else -104, 1, 0)
 		end
 		if tab == "box" then
@@ -1420,6 +1443,9 @@ function Window.mount(root: any, ctx: any)
 		end)
 	end
 	task.defer(draw)
+	shell:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		if root.Parent then layoutJournalChrome(tab=="quests" and journal) end
+	end)
 	local lastCompact
 	pane:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		local compact = pane.AbsoluteSize.X < 690
