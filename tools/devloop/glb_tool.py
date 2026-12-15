@@ -3733,7 +3733,57 @@ def surface_maps(role, size, strength, seed):
     y, x = np.mgrid[:size, :size] / size
     fine = rng.uniform(-1, 1, (size, size))
     phase = np.sin(2 * np.pi * (x * 3 + y * 2))
-    if role in ("steel", "brass"):
+    organic = role in ("skin", "fur", "feather", "scale")
+    if organic:
+        # 주기적 격자 보간: 해상도와 관계없이 같은 시드·UV에서 같은 큰 표면 구조.
+        def field(nx, ny):
+            grid = rng.uniform(-1, 1, (ny, nx))
+            gx, gy = x * nx, y * ny
+            ix, iy = gx.astype(int), gy.astype(int)
+            u, v = gx - ix, gy - iy
+            u, v = u*u*(3-2*u), v*v*(3-2*v)
+            a = grid[iy % ny, ix % nx]*(1-u) + grid[iy % ny, (ix+1) % nx]*u
+            b = grid[(iy+1) % ny, ix % nx]*(1-u) + grid[(iy+1) % ny, (ix+1) % nx]*u
+            return a*(1-v) + b*v
+        # 픽셀 수에 따른 난수 소비량 차이로 거시 형태가 달라지지 않게 한다.
+        rng = np.random.default_rng(seed)
+        macro, meso, grain = field(5, 5), field(17, 19), field(79, 83)
+        if role == "skin":
+            u, v = x*32+.32*meso, y*36+.32*meso
+            pores = np.exp(-5*((np.sin(np.pi*u))**2+(np.sin(np.pi*v))**2))
+            folds = np.exp(-9*np.sin(2*np.pi*(y*5+.24*macro+.08*meso))**2)
+            h = .24*macro + .12*meso - .30*pores - .20*folds + .09*grain
+            pigment = .55*macro + .24*meso - .14*folds
+            chroma = np.array([.024, -.010, -.022])
+        elif role == "fur":
+            bend = .40*field(7, 4) + .15*macro
+            locks = field(15, 5)
+            fibers = np.sin(2*np.pi*(x*54+bend+.28*locks))
+            finer = np.sin(2*np.pi*(x*87+.65*bend+.16*meso))
+            h = .31*locks + .24*fibers + .10*finer + .10*grain
+            pigment = .56*locks + .24*macro + .13*fibers
+            chroma = np.array([.022, .006, -.020])
+        elif role == "feather":
+            u = (x*10+.17*macro)%1-.5
+            v = (y*8+.16*meso+.5*(np.floor(x*10+.17*macro)%2))%1
+            shaft = np.exp(-110*u*u)*(.62+.38*np.sin(np.pi*v)**2)
+            barbs = np.sin(2*np.pi*(v*9-5*np.abs(u)+.10*meso))
+            rim = .14+.60*u*u
+            edge = np.exp(-65*np.sin(np.pi*(v-rim))**2)
+            h = .30*shaft + .20*barbs*(1-1.6*np.abs(u)) - .27*edge + .08*grain
+            pigment = .40*macro + .20*shaft - .20*edge + .10*meso
+            chroma = np.array([.026, .006, -.024])
+        else:
+            row = y*14+.15*macro
+            v = row%1
+            u = (x*18+.5*(np.floor(row)%2)+.15*meso)%1-.5
+            rim = .16+.64*u*u
+            plate = np.exp(-5*u*u-3*np.sin(np.pi*(v-.55))**2)
+            edge = np.exp(-75*np.sin(np.pi*(v-rim))**2)
+            h = .40*plate - .29*edge + .12*macro + .07*grain
+            pigment = .42*macro + .20*plate - .20*edge + .10*meso
+            chroma = np.array([-.018, .018, .008])
+    elif role in ("steel", "brass"):
         h = 0.32 * fine + 0.24 * np.sin(2 * np.pi * (x * 42 + phase * 0.3))
         # 국소 긁힘: 방향과 길이가 다른 얕은 선, 화면 전체 반복 줄무늬 방지.
         for _ in range(24):
@@ -3747,37 +3797,8 @@ def surface_maps(role, size, strength, seed):
         h -= 0.18 * np.exp(-(np.sin(2 * np.pi * (y * 2 + 0.12 * np.sin(x * 6))) * 9) ** 2)
     elif role == "fabric":
         h = 0.22 * (np.sin(2 * np.pi * x * 48) + np.sin(2 * np.pi * y * 48)) + 0.10 * fine
-    elif role == "skin":
-        # 미세 모공과 넓은 피부 접힘을 분리해 해상도별 표면 결 유지.
-        warp = 0.12 * np.sin(2*np.pi*y*3) + 0.06 * phase
-        pores = np.maximum(0, np.cos(2*np.pi*(x*29+warp)) * np.cos(2*np.pi*(y*31+.08*phase)))**6
-        folds = np.exp(-10*np.sin(2*np.pi*(y*6+.18*np.sin(2*np.pi*x*2)))**2)
-        h = .20*fine + .26*np.sin(2*np.pi*(x*4+y*3+.15*phase)) - .32*pores - .26*folds
     elif role == "stone":
         h = 0.28 * fine + 0.26 * np.sin(x * 73 + phase) * np.sin(y * 65 + phase)
-    elif role == "fur":
-        # UV V축 방향으로 흐르는 털 다발과 가는 결. 정점·스킨은 변경하지 않는다.
-        bend = .28*np.sin(2*np.pi*y*3) + .12*np.sin(2*np.pi*(y*7+x*2))
-        locks = np.sin(2*np.pi*(x*12+bend))
-        fibers = np.sin(2*np.pi*(x*43+2*bend+.24*locks))
-        h = .27*locks + .32*fibers + .12*np.sin(2*np.pi*(x*57+bend)) + .10*fine
-    elif role == "feather":
-        # 겹친 깃판의 경계, 깃대와 좌우 깃가지. V축 기준의 방향성 표면.
-        u = (x*9+.14*np.sin(2*np.pi*y*3))%1-.5
-        v = (y*7+.5*(np.floor(x*9)%2))%1
-        shaft = np.exp(-90*u*u)*(1-.55*v)
-        barbs = np.sin(2*np.pi*(v*8-5*np.abs(u)))
-        edge = np.exp(-55*(v-.12-.6*u*u)**2)
-        h = .36*shaft + .22*barbs*(1-1.4*np.abs(u)) - .36*edge + .10*fine
-    elif role == "scale":
-        # 비늘 한 장의 볼록한 판과 엇갈린 경계. 물고기·파충류의 공용 근사 재질.
-        row = np.floor(y*13)
-        v = (y*13)%1
-        u = (x*16+.5*(row%2))%1-.5
-        rim = .18+.65*u*u
-        plate = np.exp(-5*u*u-3*(v-.55)**2)
-        edge = np.exp(-90*(v-rim)**2)
-        h = .46*plate - .34*edge + .16*np.sin(2*np.pi*(x*4+y*3)) + .10*fine
     elif role == "ceramic":
         # 유약의 미세한 오렌지필과 완만한 표면 굴곡.
         h = .22 * np.sin(2*np.pi*(x*19+y*11+.3*phase)) * np.sin(2*np.pi*(y*23-x*7)) + .12*fine
@@ -3800,14 +3821,21 @@ def surface_maps(role, size, strength, seed):
     else:
         h = 0.28 * np.cos(2 * np.pi * (x * 12 + 0.25 * np.cos(2 * np.pi * y * 10))) * np.cos(2 * np.pi * y * 10) + 0.12 * fine
     h *= strength
-    dx = (np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)) * relief
-    dy = (np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)) * relief
+    gradient_scale = size / 256 if organic else 1.0
+    dx = (np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)) * relief * gradient_scale
+    dy = (np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)) * relief * gradient_scale
     normal = np.stack((-dx, -dy, np.ones_like(h)), axis=2)
     normal /= np.linalg.norm(normal, axis=2, keepdims=True)
     # 색상 지도는 기존 baseColorFactor와 곱해지므로 소재 고유색을 바꾸지 않는다.
-    color = np.clip(0.92 + tint * h + 0.012 * fine, 0.68, 1.0)
-    base = np.repeat(color[:, :, None], 3, axis=2)
-    mr = np.stack((np.ones_like(h), np.clip(rough + h * 0.06, 0.25, 0.99), np.full_like(h, metal)), axis=2)
+    if organic:
+        color = np.clip(.91 + tint*h + .055*pigment, .68, 1.0)
+        base = np.clip(color[:, :, None] + pigment[:, :, None]*chroma, .68, 1.0)
+        rough_map = np.clip(rough + .075*h - .045*pigment, .25, .99)
+    else:
+        color = np.clip(0.92 + tint * h + 0.012 * fine, 0.68, 1.0)
+        base = np.repeat(color[:, :, None], 3, axis=2)
+        rough_map = np.clip(rough + h * 0.06, 0.25, 0.99)
+    mr = np.stack((np.ones_like(h), rough_map, np.full_like(h, metal)), axis=2)
     arrays = [base, (normal + 1) / 2, mr]
     metrics = {"normalDetail": float(np.mean(np.abs(normal[:, :, :2]))), "baseContrast": float(np.std(color)), "roughness": rough, "metallic": metal}
     encoded = []
