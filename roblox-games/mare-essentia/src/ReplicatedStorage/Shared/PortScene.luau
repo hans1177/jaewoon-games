@@ -19,6 +19,8 @@ ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-Ports")
 local PortData = require(script.Parent:WaitForChild("Ports"))
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-AssetIds")
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
+local AudioIds = require(script.Parent:WaitForChild("AudioIds"))
+local Sfx = require(script.Parent:WaitForChild("Sfx"))
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-PortBuildings")
 local PortBuildings = require(script.Parent:WaitForChild("PortBuildings"))
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-ProductionChains")
@@ -3844,6 +3846,24 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			end
 			-- [눈꺼풀] 실제 좌우 상·하 눈꺼풀이 같은 부모 본 아래 존재할 때만 닫힘 거리를 계산한다.
 			local lids = {}
+			-- [먹이 섭취] 명확한 머리-아래턱 관절 하나만 사용한다. 부리·전신 메시를 임의 변형하지 않는다.
+			if facingKnown then
+				local jaw, ambiguous = nil, false
+				for _, node in m:GetDescendants() do
+					if not node:IsA("Bone") or not node.Parent:IsA("Bone") then continue end
+					local name = node.Name:lower():gsub("[%s_%-]", "")
+					local parent = node.Parent.Name:lower():gsub("[%s_%-]", "")
+					if (name == "jaw" or name == "lowerjaw" or name == "mandible" or name == "lowerbeak")
+						and (parent:match("^head%d*$") or parent:match("^skull%d*$")) then
+						if jaw then ambiguous = true; break end
+						jaw = node
+					end
+				end
+				if jaw and not ambiguous then
+					table.insert(animalJoints, { joint = jaw, base = jaw.Transform, kind = "jaw",
+						jawAxis = jaw.TransformedWorldCFrame:VectorToObjectSpace(rigRight) })
+				end
+			end
 			if facingKnown then
 				for _, node in m:GetDescendants() do
 					if not node:IsA("Bone") or not node.Parent:IsA("Bone") or node:FindFirstChildWhichIsA("Bone") then continue end
@@ -3898,6 +3918,11 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				earRange = (if species == "donkey" or species == "horse" or species == "llama" then 0.19
 					elseif species == "dog" or species == "cat" then 0.14 else 0.08),
 				alertYaw = 0, alertWeight = 0,
+				-- 등록기가 실제 승인한 키만 사용한다. 없는 소리의 임의 ID나 유사종 대체는 금지.
+				animalVoice = "sfx_animal_" .. species,
+				stepFamily = (if biped then "bird" elseif species == "dog" or species == "cat" then "paw"
+					elseif species == "elephant" then "heavy" else "hoof"),
+				nextAnimalVoice = 0, nextAnimalStep = 0,
 				animalJoints = animalJoints, animalParts = animalParts, canWalk = canWalk, homeFloor = pos.Y,
 				forward = rigForward,
 				groundOffset = 0, groundTarget = 0, groundCheckAt = 0, travelPhase = 0,
@@ -11868,6 +11893,8 @@ function PortScene.build(info, onFacility)
 	animalGround.RespectCanCollide = false
 	-- 주민이 광장을 천천히 오간다 (끝에서 몸을 돌려 되돌아온다)
 	-- 공식 Motor6D.Transform 적용 시점: Animator 갱신 후, 물리 처리 직전.
+	-- 항구 전체 가축 소리 간격도 제한하여 한 무리의 동시 재생을 억제한다.
+	local nextHerdVoice, nextHerdStep = 0, 0
 	local walkConn = RunService.PreSimulation:Connect(function(deltaTime)
 		-- [모바일 최적화] 먼 바다에서 항해하는 동안 항구 주민/가축 관절을 계산하지 않는다.
 		-- NPC 시간표는 아래의 절대 시각으로 복귀 즉시 다시 계산하며 게임 상태는 변경하지 않는다.
@@ -12594,6 +12621,17 @@ function PortScene.build(info, onFacility)
 					-- [다점 접지] 승인 바닥에서 중심과 기준 발 위치를 같은 기존 주기로 읽는다.
 					-- 렌더 높이·경사만 보정하고 이동 속도·거리·관절 원본은 유지한다.
 					local heading = CFrame.Angles(0, w.hd, 0) * w.base.Rotation
+					-- 실제 플레이어 거리(없으면 카메라)로 기존 공통 믹서의 소리 크기를 감쇠한다.
+					local listener = animalPlayerPosition or motionEye
+					local audibleDistance = if listener then (listener - destination).Magnitude else math.huge
+					local animalGain = math.clamp(1 - audibleDistance / 24, 0, 1)
+					local voiceKey = w.animalVoice
+					if close and animalGain > 0 and not locomotion and (action == "look" or action == "wag")
+						and AudioIds[voiceKey] and now >= w.nextAnimalVoice and now >= nextHerdVoice then
+						w.nextAnimalVoice = now + 12 + w.phase
+						nextHerdVoice = now + 1.5
+						Sfx.play(voiceKey, 0.24 * animalGain, 0.98 + 0.04 * math.sin(t), false)
+					end
 					-- 정지·회전·원거리 또는 발을 드는 구간에서 이전 지지발 위치를 재사용하지 않는다.
 					for group, chain in w.groundChains do
 						local rearShift = if group == "rear_left" or group == "rear_right" then phaseShift else 0
@@ -12601,6 +12639,26 @@ function PortScene.build(info, onFacility)
 						if not close or not moving or alignment == 0 or gait >= stance
 							or (chain.lastGait and gait < chain.lastGait) then
 							chain.planted = nil
+						end
+						-- 실제 지지 위상 진입에서만 소리를 요청한다. 기존 발별 지면 조회 결과 재사용.
+						if close and moving and animalGain > 0 and chain.lastGait and chain.lastGait > 0.8 and gait < 0.2
+							and now >= w.nextAnimalStep and now >= nextHerdStep then
+							local hit = w.groundHits[group]
+							if hit then
+								local mat = hit.material
+								local surface = if mat == Enum.Material.Wood or mat == Enum.Material.WoodPlanks then "wood"
+									elseif mat == Enum.Material.Grass or mat == Enum.Material.LeafyGrass then "grass"
+									elseif mat == Enum.Material.Ground or mat == Enum.Material.Mud or mat == Enum.Material.Sand then "soil"
+									elseif mat == Enum.Material.Snow then "snow" else "stone"
+								local key = "sfx_animal_" .. w.stepFamily .. "_" .. surface
+								if not AudioIds[key] then key = "sfx_animal_" .. w.stepFamily .. "_step" end
+								if AudioIds[key] then
+									w.nextAnimalStep = now + 0.14
+									nextHerdStep = now + 0.09
+									Sfx.play(key, 0.13 * animalGain * (0.6 + 0.4 * w.motionWeight),
+										0.96 + 0.08 * math.sin(t + chain.phase), false)
+								end
+							end
 						end
 						chain.lastGait = gait
 					end
@@ -12629,7 +12687,7 @@ function PortScene.build(info, onFacility)
 									local shift = at - hit.Position
 									local supportY = hit.Position.Y - (hit.Normal.X * shift.X + hit.Normal.Z * shift.Z) / hit.Normal.Y
 									table.insert(samples, { foot = foot.point, y = supportY })
-									w.groundHits[foot.group] = { position = hit.Position, normal = hit.Normal }
+									w.groundHits[foot.group] = { position = hit.Position, normal = hit.Normal, material = hit.Material }
 									normalSum += hit.Normal
 								elseif chain then
 									chain.planted = nil
@@ -12681,7 +12739,8 @@ function PortScene.build(info, onFacility)
 							elseif action == "shake" then math.sin(t * 9) * 0.12
 							elseif action == "stretch" then -0.14 + math.sin(t * 0.75) * 0.04
 							elseif action == "preen" or action == "groom" then -0.10
-							elseif action == "rest" then -0.05 else math.sin(t * 0.9) * 0.045
+							elseif action == "rest" then -0.05 + math.sin(t * 2 * math.pi * w.breathRate) * 0.012
+							else math.sin(t * 0.9) * 0.045
 						local headYaw = if action == "shake" then math.sin(t * 9) * 0.14
 							elseif action == "look" then math.sin(t * 0.8) * 0.20 else math.sin(t * 0.42) * 0.055
 						local blend = 1 - math.exp(-11 * dt)
@@ -12700,7 +12759,15 @@ function PortScene.build(info, onFacility)
 						headYaw = headYaw * (1 - w.alertWeight) + w.alertYaw
 						local breath = math.sin(t * 2 * math.pi * w.breathRate * (1 + 0.45 * w.fastWeight))
 							* (1 - 0.35 * w.motionWeight)
-						local blinkTime = (t + math.sin(math.floor(t / 8) + w.phase) * 0.35) % 4.7
+						-- 섭취는 아래턱의 열고 닫는 주기로 표현하며 기존 행동 시간과 보상은 바꾸지 않는다.
+						local chewRate = if w.biped then 3.2 elseif w.animalType == "cow" or w.animalType == "sheep" then 1.7
+							elseif w.animalType == "horse" or w.animalType == "donkey" then 1.35 else 2.1
+						local jawOpen = if locomotion then 0
+							elseif action == "graze" or action == "chew" or action == "peck" then
+								(0.5 + 0.5 * math.sin(t * 2 * math.pi * chewRate)) * (if w.biped then 0.10 else 0.14)
+							elseif action == "drink" then (0.5 + 0.5 * math.sin(t * 2 * math.pi * 2.3)) * 0.08
+							else 0
+						local blinkTime = (t + math.sin(math.floor(t / 8) + w.phase) * 0.35) % (if action == "rest" then 3.5 else 4.7)
 						local blink = if blinkTime < 0.22 then math.sin(math.pi * blinkTime / 0.22) ^ 2 else 0
 						local flick = math.max(0, math.sin(t * (if animalWet then 3.1 else 1.2))) ^ 10
 						local tailRange = if w.animalType == "dog" then 0.32 elseif w.animalType == "cat" then 0.20
@@ -12771,6 +12838,8 @@ function PortScene.build(info, onFacility)
 							local targetPose
 							if limb.kind == "eyelid" then
 								targetPose = CFrame.new(limb.blinkOffset * blink)
+							elseif limb.kind == "jaw" then
+								targetPose = CFrame.fromAxisAngle(limb.jawAxis, -jawOpen)
 							elseif limb.kind == "leg" then
 								-- 검증되지 않은 축의 다리는 원본 자세를 유지한다. 발목에 보폭을 중복 적용하지 않는다.
 								targetPose = if limb.legAxis and hasGait
