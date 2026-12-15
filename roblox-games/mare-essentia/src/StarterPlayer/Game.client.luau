@@ -240,6 +240,7 @@ local TABS = {
 	{ id = "route", name = "항해" },
 	{ id = "trade", name = "교역" },
 	{ id = "market", name = "거래소·우편" },
+	{ id = "marketOperator", name = "운영" },
 	{ id = "status", name = "선장실" },
 	{ id = "harbor", name = "항구 정보" },
 	{ id = "crew", name = "동료 관리" },
@@ -263,14 +264,14 @@ local TABS = {
 -- 같은 묶음 안의 탭은 왼쪽 세로 탭으로 바로 옮겨 다닌다. 저장·서버 동작은 그대로.
 local GROUPS = {
 	{ name = "항해", accent = Color3.fromRGB(61, 107, 126), keeper = "항만 관리관", tabs = { "route", "diplomacy" } },
-	{ name = "교역", accent = Color3.fromRGB(133, 96, 44), keeper = "상인 길드", tabs = { "trade", "market", "harbor" } },
+	{ name = "교역", accent = Color3.fromRGB(133, 96, 44), keeper = "상인 길드", tabs = { "trade", "market", "marketOperator", "harbor" } },
 	{ name = "전투", accent = Color3.fromRGB(139, 75, 62), keeper = "주점 주인·전투 교관", tabs = { "battle", "explore", "war", "gwent" } },
 	{ name = "선장실", accent = Color3.fromRGB(68, 111, 85), keeper = "선장", tabs = { "status", "crew" } },
 	{ name = "지식", accent = Color3.fromRGB(106, 85, 128), keeper = "학자", tabs = { "codex", "scholar", "tech" } },
 }
 -- 건물(시설) 단위 이름·담당자·초상은 예전 시설표를 그대로 쓴다.
 H.FACILITY_GROUPS = {
-	{ name = "교역소", keeper = "상인 길드", tabs = { "trade", "market", "harbor" } },
+	{ name = "교역소", keeper = "상인 길드", tabs = { "trade", "market", "marketOperator", "harbor" } },
 	{ name = "항만청", keeper = "항만 관리관", tabs = { "route", "map" } },
 	{ name = "외교", keeper = "외교관", tabs = { "diplomacy" } },
 	{ name = "조선소", keeper = "조선 장인", tabs = { "yard" } },
@@ -11989,6 +11990,21 @@ function H.renderHarborOpeningLeads(facility)
 			return row
 		end)
 	end
+end
+
+function RENDERERS.marketOperator()
+	local data = view and view.marketOperator
+	if not data then
+		add(function() return mkLabel(content, "이 항구에서는 교역소를 운영할 수 없어요.", 16, INK_SOFT, false) end)
+		return
+	end
+	H.marketOperatorState = H.marketOperatorState or {}
+	add(function()
+		return require(Shared.MarketOperatorPanel).build(content, data, {
+			makeButton = mkButton, colors = COLORS, corner = corner, formatCoins = H.commas,
+			goodArt = H.tradeGoodArtId, onAction = call, state = H.marketOperatorState, portId = view.player.portId,
+		})
+	end)
 end
 
 function RENDERERS.market()
@@ -26482,7 +26498,7 @@ H.TAB_ICON = {
 	-- [의미 통일] 등록된 투명 황동 원화 우선. 별도 원화가 없는 메뉴만 기존 렌더러의 황동 도형을 쓴다.
 	-- 주점: 의뢰판/퀘스트/동료, 전투: 전투/탐험/함대전/카드, 서재: 보고/백과/연구.
 	board = { "FacilityArt", "board" }, quest = { "Menu", "quest" }, recruit = { "FacilityArt", "recruit" }, explore = { "Menu", "explore" },
-	route = { "Menu", "route" }, map = { "Menu", "map" }, trade = { "Menu", "trade" }, market = { "Menu", "trade" }, harbor = { "Menu", "harbor" },
+	route = { "Menu", "route" }, map = { "Menu", "map" }, trade = { "Menu", "trade" }, market = { "Menu", "trade" }, marketOperator = { "Menu", "trade" }, harbor = { "Menu", "harbor" },
 	yard = { "Menu", "yard" }, battle = { "Menu", "battle" }, war = { "FacilityArt", "war" }, gwent = { "FacilityArt", "gwent" },
 	scholar = { "FacilityArt", "scholar" }, codex = { "Menu", "codex" }, encyclopedia = { "Menu", "codex" }, tech = { "FacilityArt", "tech" },
 	status = { "FacilityArt", "status" }, crew = { "FacilityArt", "crew" },
@@ -28724,7 +28740,9 @@ function render()
 	-- 기능별 실제 목록과 버튼을 첫 화면에 배치한다. 중복 공통 요약/스크롤 유도 버튼은 제거한다.
 	-- [시설별 기존 콘텐츠] 교역·조선은 기존 상세 렌더러를 탭 본문에 바로 표시한다.
 	-- 서재의 보고·도감·연구·백과는 기존 탭 렌더러를 그대로 사용한다.
-	if currentTab == "trade" then
+	if currentTab == "marketOperator" then
+		RENDERERS.marketOperator()
+	elseif currentTab == "trade" then
 		if not mainInner:FindFirstChild("FacilityDetail") then H.tradeHall() end
 	elseif currentTab == "yard" then
 		if not mainInner:FindFirstChild("FacilityDetail") then H.yardHall() end
