@@ -12525,6 +12525,29 @@ function H.addWorkshopNotice(section)
 	local quest = workshop and workshop.quest
 	local research = workshop and workshop.initialResearch
 	if not quest or not research or not view.player then return end
+	if section == "scholar" and view.player.portId == "amsterdam" and workshop.dairyResearch then
+		local dairy=workshop.dairyResearch
+		add(function()
+			local buttons={}
+			local text=({discover="먼저 암스테르담 시장 조사에서 치즈를 관찰하세요.",
+				observe="현지 조사 기록이나 이미 보고한 치즈 지식이 필요해요. 일반 공방 연구도 그대로 이용할 수 있어요.",
+				study="치즈 견본과 유제품 장부를 대조해 현지 가공법을 연구하세요.",
+				report="연구한 기록을 이 서재에 직접 보고하면 기존 치즈 가공법에 쓸 수 있어요.",
+				ready="우유를 치즈로 가공할 때 이 지역 보고를 쓸 수 있어요. 공방 운영권과 지점은 별도예요.",
+				unverified="이 기록은 현지에서 완료된 보고로 확인되지 않았어요. 기존 공방 연구는 그대로 이용할 수 있어요."})[dairy.phase]
+			if not text then return end
+			if dairy.phase=="study" then
+				table.insert(buttons,{text="유가공 비교 연구",color=COLORS.blue,onClick=function()
+					call("StudyKnowledgeCard",{cardId=dairy.cardId})
+				end})
+			elseif dairy.phase=="report" then
+				table.insert(buttons,{text="유가공 연구 보고",color=COLORS.blue,onClick=function()
+					call("ReportKnowledge",{scholarId="port_report",cardId=dairy.cardId})
+				end})
+			end
+			return mkRow(content,"암스테르담 유가공 연구",text,buttons,104)
+		end)
+	end
 	if quest.stage == "licensed" then H.addWorkshopRecipeCatalog(section, workshop); return end
 	local here = view.player.portId
 	local action, label, payload

@@ -3,6 +3,7 @@
 -- holding, a trade outlet, or a source of newly mined goods.
 local M = {}
 local Catalog = require(script.Parent.WorkshopCatalog)
+local ResearchProof = require(script.Parent.WorkshopResearchProof)
 local FIRST, BUYER, QUEST = "london", "amsterdam", "workshop_first_cloth_delivery"
 local MAX_SEQ, MAX_XP = 1000000, 10000
 local XP_FOR_SLOT = table.freeze({ 0, 3, 7, 12, 20 })
@@ -146,7 +147,8 @@ local function researchConfiguration(D, portId, recipe)
 	local requirement = RESEARCH[portId]
 	local card = requirement and D.Cards and D.Cards.ById and D.Cards.ById[requirement.cardId]
 	if not recipe or not requirement or requirement.recipeId ~= recipe.id or not card
-		or card.id ~= requirement.cardId or card.visitPort ~= portId or not int(card.fromYear, 1, 10000)
+		or card.id ~= requirement.cardId or card.visitPort ~= portId
+		or (card.fromYear ~= nil and not int(card.fromYear, 1, 10000))
 		or type(card.research) ~= "table" or card.research.studyOnly ~= true
 		or type(card.research.reported) ~= "table" then return nil end
 	return requirement, card
@@ -163,7 +165,8 @@ local function verifiedResearch(D, state, portId, recipe, ctx)
 	local origin = state.cardOrigins and state.cardOrigins[req.cardId]
 	if type(origin) ~= "table" or origin.method ~= "research" or origin.portId ~= portId
 		or not int(state.day, 0, MAX_SEQ) or not int(origin.day, 0, state.day)
-		or not int(state.startYear, 1, 10000) or state.startYear + math.floor(origin.day / 365) < card.fromYear then return nil end
+		or not int(state.startYear, 1, 10000)
+		or (card.fromYear ~= nil and state.startYear + math.floor(origin.day / 365) < card.fromYear) then return nil end
 	local ev = ctx.localRecipeResearchEvidence(state, portId, req.recipeId, req.cardId, req.venueId)
 	if type(ev) ~= "table" or ev.campaignId ~= state.campaignId or ev.committed ~= true
 		or ev.reportMethod ~= "ReportKnowledge" or ev.reportPortId ~= portId or ev.reportFacility ~= "scholar"
@@ -233,6 +236,9 @@ function M.bind(D, S)
 		if portId == FIRST and recipe.id == "r_cloth_wool" and verifiedResearch(D, state, FIRST, trial, ctx) == row.firstResearchReceipt then
 			return true
 		end
+		-- The signed Amsterdam course is an alternative, never a new requirement for existing operators.
+		if portId == "amsterdam" and recipe.id == "farm_milk_cheese" and knows(state,recipe)
+			and verifiedResearch(D,state,portId,recipe,ctx) then return true end
 		local learned = localStudy(row, portId, recipe.id)
 		return knows(state, recipe) and learned and int(learned.reported, learned.started, state.day) or false
 	end
@@ -389,6 +395,20 @@ function M.bind(D, S)
 		elseif stage == "order" and state.portId == FIRST and destinationOpen(state, BUYER)
 			and study == row.firstResearchReceipt and (state.cargo.wool or 0) >= 4 then action = "WorkshopProcess"
 		elseif stage == "packed" and state.portId == BUYER then action = "WorkshopDeliver" end
+		local dairyResearch
+		if state.portId == "amsterdam" and canResearchHere(state,state.portId) then
+			local recipe=Catalog.get(D,"farm_milk_cheese")
+			local spec=researchConfiguration(D,state.portId,recipe)
+			if spec then
+				local cardKnown=knows(state,recipe) == true
+				local sourceKnown=ResearchProof.canUseBase(state,spec.cardId)
+				local studied=state.discovered and state.discovered[spec.cardId] == true
+				local verified=verifiedResearch(D,state,state.portId,recipe,ctx)~=nil
+				dairyResearch={cardId=spec.cardId, phase=if verified then "ready"
+					elseif not cardKnown then "discover" elseif not sourceKnown then "observe"
+					elseif not studied then "study" elseif not state.reported[spec.cardId] then "report" else "unverified"}
+			end
+		end
 		local choices, ownsHere = {}, row and row.ports[state.portId] == true or false
 		local canStudy = row and row.stage == "licensed" and canStudyAt(state, row, state.portId)
 		if row and row.stage == "licensed" and (ownsHere or canStudy) then
@@ -437,6 +457,7 @@ function M.bind(D, S)
 			xp = row and row.xp or 0, opened = row and count(row.ports) or 0,
 			slotLimit = row and slots(row.xp) or 0, maximum = #XP_FOR_SLOT, ownsHere = ownsHere,
 			recipes = choices, openRecipe = openRecipe, catalogSize = #recipeIds,
+			dairyResearch = dairyResearch,
 			trialWool = if stage == "order" then math.min(4, state.cargo.wool or 0) else nil,
 			reservedCargo = M.reservedQuantity(state, D) }
 	end
