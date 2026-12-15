@@ -3842,6 +3842,40 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 					if limb.kind == "spine" then limb.spineShare = 1 / spineCount end
 				end
 			end
+			-- [눈꺼풀] 실제 좌우 상·하 눈꺼풀이 같은 부모 본 아래 존재할 때만 닫힘 거리를 계산한다.
+			local lids = {}
+			if facingKnown then
+				for _, node in m:GetDescendants() do
+					if not node:IsA("Bone") or not node.Parent:IsA("Bone") or node:FindFirstChildWhichIsA("Bone") then continue end
+					local name = node.Name:lower():gsub("[%s_%-]", "")
+					local side, level
+					for _, label in {"left", "right", "l", "r"} do
+						for _, height in {"upper", "lower"} do
+							if name == label .. height .. "eyelid" or name == height .. "eyelid" .. label
+								or name == "eyelid" .. height .. label or name == label .. "eyelid" .. height then
+								side, level = if label == "left" or label == "l" then "left" else "right", height
+							end
+						end
+					end
+					if side and level then
+						lids[side] = lids[side] or {}
+						lids[side][level] = if lids[side][level] == nil then node else false
+					end
+				end
+				for _, pair in lids do
+					local upper, lower = pair.upper, pair.lower
+					if upper and lower and upper.Parent == lower.Parent then
+						local a, b = upper.TransformedWorldCFrame, lower.TransformedWorldCFrame
+						local gap = a.Position - b.Position
+						if gap.Y > 0 and gap.Magnitude > 0.001 and gap.Magnitude < bodyExtent * 0.12 then
+							table.insert(animalJoints, { joint = upper, base = upper.Transform, kind = "eyelid",
+								blinkOffset = a:VectorToObjectSpace(-gap * 0.60) })
+							table.insert(animalJoints, { joint = lower, base = lower.Transform, kind = "eyelid",
+								blinkOffset = b:VectorToObjectSpace(gap * 0.40) })
+						end
+					end
+				end
+			end
 			m:SetAttribute("AnimalFacing", if facingKnown then "ANATOMICAL_FORWARD" else "UNVERIFIED_STATIC")
 			m:SetAttribute("AnimalLegGroups", legCount)
 			m:SetAttribute("AnimalRequiredLegGroups", requiredLegs)
@@ -3859,6 +3893,11 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				kneeFlex = (if biped then 0.28 elseif species == "cat" or species == "dog" then 0.24
 					elseif species == "horse" or species == "donkey" then 0.22 else 0.13),
 				loadSide = 0, loadFore = 0,
+				breathRate = (if biped then 0.85 elseif species == "dog" or species == "cat" then 0.48
+					elseif species == "elephant" or species == "cow" then 0.18 else 0.28),
+				earRange = (if species == "donkey" or species == "horse" or species == "llama" then 0.19
+					elseif species == "dog" or species == "cat" then 0.14 else 0.08),
+				alertYaw = 0, alertWeight = 0,
 				animalJoints = animalJoints, animalParts = animalParts, canWalk = canWalk, homeFloor = pos.Y,
 				forward = rigForward,
 				groundOffset = 0, groundTarget = 0, groundCheckAt = 0, travelPhase = 0,
@@ -11839,6 +11878,13 @@ function PortScene.build(info, onFacility)
 		-- [항구 모션 거리] 카메라·거리 기준은 프레임당 한 번만 읽는다. 실측 스튜디오 모션 검사는 보존한다.
 		local motionCamera = workspace.CurrentCamera
 		local motionEye = motionCamera and motionCamera.CFrame.Position
+		-- 기존 항구 날씨와 실제 플레이어 위치를 프레임당 한 번만 읽는다.
+		local animalWeather = folder:GetAttribute("PortWeatherInput")
+		local animalStorm = animalWeather == "storm"
+		local animalWet = animalStorm or animalWeather == "rain" or animalWeather == "snow"
+		local animalCharacter = Players.LocalPlayer and Players.LocalPlayer.Character
+		local animalPlayerRoot = animalCharacter and animalCharacter:FindFirstChild("HumanoidRootPart")
+		local animalPlayerPosition = animalPlayerRoot and animalPlayerRoot:IsA("BasePart") and animalPlayerRoot.Position
 		local motionRange = 80 + 100 * Pose.visualScale()
 		local nearMotionRange = 35 + 45 * Pose.visualScale()
 		local middleMotionInterval = if Pose.visualTier() <= 2 then 0.05 else 1 / 30
@@ -12638,9 +12684,32 @@ function PortScene.build(info, onFacility)
 							elseif action == "rest" then -0.05 else math.sin(t * 0.9) * 0.045
 						local headYaw = if action == "shake" then math.sin(t * 9) * 0.14
 							elseif action == "look" then math.sin(t * 0.8) * 0.20 else math.sin(t * 0.42) * 0.055
-						local wag = if action == "wag" or action == "walk" then math.sin(t * (w.gait or 7)) * 0.30
-							else math.sin(t * 1.4) * 0.08
 						local blend = 1 - math.exp(-11 * dt)
+						-- 접근한 플레이어를 고개와 귀로만 따라본다. 이동·행동 결정은 유지한다.
+						local attention, lookYaw = 0, 0
+						if animalPlayerPosition and not locomotion and action ~= "graze" and action ~= "drink" and action ~= "peck" then
+							local toward = (animalPlayerPosition - destination) * Vector3.new(1, 0, 1)
+							local forward = CFrame.Angles(0, w.hd, 0):VectorToWorldSpace(w.forward)
+							if toward.Magnitude > 0.1 and toward.Magnitude < 12 and toward.Unit:Dot(forward) > -0.15 then
+								attention = math.clamp((12 - toward.Magnitude) / 6, 0, 1)
+								lookYaw = math.clamp(-math.atan2(toward.Unit:Dot(forward:Cross(Vector3.yAxis)), toward.Unit:Dot(forward)), -0.38, 0.38)
+							end
+						end
+						w.alertWeight += (attention - w.alertWeight) * blend
+						w.alertYaw += (lookYaw * attention - w.alertYaw) * blend
+						headYaw = headYaw * (1 - w.alertWeight) + w.alertYaw
+						local breath = math.sin(t * 2 * math.pi * w.breathRate * (1 + 0.45 * w.fastWeight))
+							* (1 - 0.35 * w.motionWeight)
+						local blinkTime = (t + math.sin(math.floor(t / 8) + w.phase) * 0.35) % 4.7
+						local blink = if blinkTime < 0.22 then math.sin(math.pi * blinkTime / 0.22) ^ 2 else 0
+						local flick = math.max(0, math.sin(t * (if animalWet then 3.1 else 1.2))) ^ 10
+						local tailRange = if w.animalType == "dog" then 0.32 elseif w.animalType == "cat" then 0.20
+							elseif w.biped then 0.045 else 0.15
+						local wag = if locomotion then math.sin(step + 0.65) * tailRange * w.motionWeight
+							elseif action == "wag" then math.sin(t * (w.gait or 7)) * tailRange
+							else math.sin(t * 1.4) * tailRange * 0.35
+								+ flick * tailRange * (if animalWet then 0.5 else 0.2)
+						if animalStorm then nod += 0.04 * (1 - w.motionWeight) end
 						-- [체중 이동] 같은 지지 위상으로 좌우·앞뒤 하중을 추정한다.
 						-- 모델 피벗과 충돌체는 추가로 이동시키지 않는다. 척추 자세에만 반영한다.
 						do
@@ -12684,6 +12753,7 @@ function PortScene.build(info, onFacility)
 								-- 척추 총 회전량을 실제 본 개수에 분배해 누적 굽힘을 제한한다.
 								local flex = w.spineFlex * limb.spineShare
 								pitch = (w.loadFore * 0.35 + math.sin(step * 2) * w.motionWeight * w.fastWeight * 0.65) * flex
+									+ breath * 0.012 * limb.spineShare
 								roll = w.loadSide * flex * 0.55
 								yaw = math.clamp(turn, -1, 1) * flex * w.motionWeight * 0.35
 							elseif limb.kind == "head" then pitch, yaw = nod, headYaw
@@ -12691,12 +12761,17 @@ function PortScene.build(info, onFacility)
 							elseif limb.kind == "trunk" then
 								pitch = if action == "drink" then 0.24 elseif action == "look" then -0.12 else math.sin(t * 1.2) * 0.12
 								yaw = wag * 0.5
-							elseif limb.kind == "ear" then roll = math.sin(t * 2.1) * 0.07 * limb.side
+							elseif limb.kind == "ear" then
+								roll = (math.sin(t * 2.1) * 0.30 + flick * 0.55) * w.earRange * limb.side
+								yaw = w.alertYaw * 0.40
+								pitch = if animalWet then 0.045 * flick else 0
 							elseif limb.kind == "wing" then roll = if action == "preen" or action == "shake"
 							then math.sin(t * 5) * 0.15 * limb.side else 0
 							end
 							local targetPose
-							if limb.kind == "leg" then
+							if limb.kind == "eyelid" then
+								targetPose = CFrame.new(limb.blinkOffset * blink)
+							elseif limb.kind == "leg" then
 								-- 검증되지 않은 축의 다리는 원본 자세를 유지한다. 발목에 보폭을 중복 적용하지 않는다.
 								targetPose = if limb.legAxis and hasGait
 									then CFrame.fromAxisAngle(limb.legAxis, if limb.legChild then 0 else pitch * legSwingScale) else CFrame.identity
@@ -12822,7 +12897,10 @@ function PortScene.build(info, onFacility)
 							elseif limb.kind == "trunk" then
 								pitch = if action == "drink" then 0.24 elseif action == "look" then -0.12 else math.sin(t * 1.2) * 0.12
 								yaw = wag * 0.5
-							elseif limb.kind == "ear" then roll = math.sin(t * 2.1) * 0.07 * limb.side
+							elseif limb.kind == "ear" then
+								roll = (math.sin(t * 2.1) * 0.30 + flick * 0.55) * w.earRange * limb.side
+								yaw = w.alertYaw * 0.40
+								pitch = if animalWet then 0.045 * flick else 0
 							elseif limb.kind == "wing" then roll = if action == "preen" or action == "shake"
 							then math.sin(t * 5) * 0.15 * limb.side else 0
 							end
