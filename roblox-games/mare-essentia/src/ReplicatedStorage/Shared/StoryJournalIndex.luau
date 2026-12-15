@@ -190,6 +190,30 @@ function J.collect(ctx,view)
 			edges=if #edges>0 then edges else nil,teaser=story.teaser,openKind="quest"})
 	end
 
+	local portugal=ctx.Quests.PortugalFishery
+	if portugal then
+		local ns={}
+		local choices=(view.quests and view.quests.choices) or {}
+		for i,q in portugal.Quests do
+			local n=questNode(ctx,A,view,q,i)
+			local status,live=A.questStatus(view,q.id,q)
+			n.progressReady=status=="active" and live and (tonumber(live.progress) or 0)>=q.amount
+			if q.id==portugal.Voyage then
+				if n.status=="available" then n.fromPortId=portugal.Origin end
+				local use=choices[portugal.LandingKey]
+				n.portugalLanding=if use=="cargo" then "실제 그물 회수 · 교역용 생선 적재"
+					elseif use=="supply" then "실제 그물 회수 · 선박 보급" else nil
+			elseif q.choiceKey and n.status=="done" then
+				for _, option in q.choices or {} do
+					if choices[q.choiceKey]==option.value then n.portugalDecision=option.result; break end
+				end
+			end
+			table.insert(ns,n)
+		end
+		add({key=portugal.Key,name=portugal.Title,region="europe",category="explore",nodes=ns,
+			teaser="퐁타델가다에 같은 무게가 두 번 적혀 있다. 선창의 로자가 다른 종이를 꺼낸다.",openKind="portugalFishery"})
+	end
+
 	for _, route in A.ByQuest do
 		local q=ctx.Quests.ById[route.id]
 		if not q or route.proofPending or q.cardAcquisitionPaused then continue end

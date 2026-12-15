@@ -213,6 +213,7 @@ return function(D, S)
 			end
 			if not run.net or now < run.net.ready then return false, "아직 회수할 그물이 없어요" end
 			local net = run.net
+			local beforeSaved=run.saved
 			if run.use == "cargo" then
 				if p.netId ~= net.ordinal then return false, "현재 그물의 회수 기록을 확인해 주세요" end
 				local gained = math.min(net.amount, MAX_SCHOOL_CARGO - run.saved, schoolCargoRoom(state))
@@ -231,6 +232,9 @@ return function(D, S)
 				msg = string.format("그물을 회수했어요 · 보급품 +%d (확보 %d)", gained, run.saved)
 			end
 			if net.kind == "large" then run.tookLarge = true end
+			if run.portugalJournal and S.Quest.recordPortugalSchool then
+				S.Quest.recordPortugalSchool(state,run,run.saved-beforeSaved)
+			end
 		else
 			return false, "지금 할 수 없는 조업이에요"
 		end
@@ -755,6 +759,9 @@ return function(D, S)
 		state.portId=toId
 		state.stats.visited[toId]=true
 		S.Quest.recordCardVoyage(state,from.id,toId,storyVoyage)
+		if S.Quest.recordPortugalVoyage and S.Quest.recordPortugalVoyage(state,p.storyQuestId,from.id,toId) and schoolRun then
+			schoolRun.portugalJournal=true
+		end
 		S.Boss.recordStoryVoyage(state, from.id, toId, msgs)
 		-- [단순 발견] 도착한 항구의 지형·옛 건축물은 추가 탐험 없이 첫 방문만으로 도감에 기록된다.
 		-- 기존 탐험 지점·원더·유물은 이 경로에 포함하지 않는다.

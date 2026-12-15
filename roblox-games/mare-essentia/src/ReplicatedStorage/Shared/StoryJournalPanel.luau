@@ -743,8 +743,30 @@ function P.using(rt)
 				rightButton("OpenRouenOrchardDestination",chosen.journalButton,function()
 					ctx.onRouenOrchard(chosen.id,chosen.journalDestination)
 				end)
-			elseif selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="rouenOrchard" and row.openKind~="portobeloSilver" then
+			elseif selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="rouenOrchard" and row.openKind~="portobeloSilver" and row.openKind~="portugalFishery" then
 				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
+			end
+			if row.openKind=="portugalFishery" then
+				local portugal=ctx.Quests.PortugalFishery
+				if chosen.portugalLanding then right("PortugalActualFisheryLanding",chosen.portugalLanding,24,15,false,PAPER_META) end
+				if chosen.portugalDecision then right("PortugalRecordedChoice",chosen.portugalDecision,26,15,false,PAPER_META) end
+				if chosen==row.next and chosen.status~="done" then
+					local q=ctx.Quests.ById[chosen.questId]
+					local here=view.player and view.player.portId
+					if here==q.portId and chosen.progressReady and ctx.onPortugalFishery then
+						rightButton("RecordPortugalFishery",if q.id==portugal.Voyage then "항해 확인 적기" else "선택 기록하기",
+							function() ctx.onPortugalFishery("Claim",q.id) end)
+					elseif here==q.portId and q.kind=="choice" and ctx.onPortugalFishery then
+						for _, option in q.choices do
+							rightButton("PortugalFisheryChoice_"..option.value,option.label,
+								function() ctx.onPortugalFishery("StoryChoose",q.id,option.value) end)
+						end
+					elseif q.id==portugal.Voyage and here==portugal.Origin and chosen.status=="available" and ctx.onNavigate then
+						rightButton("PlotPortugalFisheryCrossing","푼샬 항로 보기",function()
+							ctx.onNavigate(portugal.Destination,row.region,chosen.index,q.id)
+						end)
+					end
+				end
 			end
 			-- The current selected node and server-derived status are the only reading authority.
 			-- Keep actionable goals, artwork and buttons above the long text, on mobile and wide layouts.
