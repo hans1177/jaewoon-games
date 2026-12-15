@@ -1,0 +1,483 @@
+{
+  "status": "SOURCE_ONLY_HOLD_NO_REGISTRATION",
+  "parentMainSha": "a7534e8e7d6d23f28da2418e68dbf8626b219432",
+  "originalLicense": "CC0-1.0",
+  "runtimeTopologyEvidence": [
+    {
+      "run": 49095340736,
+      "reportCommit": "cc343f9234adad03686861f47bc4a8febf51f14a",
+      "steps": [
+        8,
+        75
+      ]
+    },
+    {
+      "run": 49096805161,
+      "reportCommit": "76bf99791422afdbaf14c6d82733c7030e8249b2",
+      "steps": [
+        8,
+        75
+      ]
+    },
+    {
+      "run": 49220586964,
+      "job": 151421101989,
+      "fitFailure": "source joint pair missing"
+    }
+  ],
+  "controls": {
+    "female_peasant_arms": {
+      "sha256": "de7f63503187104d5585588988ee4ff52a740668a5b8f3fc4296912a07a42ae5",
+      "registeredId": "119141427587574",
+      "observedRobloxBoneCounts": [
+        [
+          "Female_Peasant_Arms",
+          51
+        ]
+      ],
+      "primitiveDetails": [
+        {
+          "node": "Female_Peasant_Arms",
+          "primitive": 0,
+          "mat": "MI_Peasant",
+          "vertices": 5436,
+          "tris": 6848,
+          "counts": {
+            "1": 3274,
+            "2": 1551,
+            "3": 457,
+            "4": 154
+          },
+          "minSum": 255,
+          "maxSum": 255,
+          "badIndex": 0,
+          "duplicates": 0,
+          "keys": {
+            "pelvis": 0,
+            "spine_02": 4,
+            "spine_03": 27,
+            "upperarm_l": 313,
+            "upperarm_r": 313,
+            "lowerarm_l": 1724,
+            "lowerarm_r": 1724,
+            "hand_l": 302,
+            "hand_r": 302,
+            "root": 0
+          },
+          "activeBoneCount": 48,
+          "hasSecondaryWeights": false,
+          "channels": [
+            "TEXCOORD_0",
+            "JOINTS_0",
+            "POSITION",
+            "NORMAL",
+            "WEIGHTS_0"
+          ]
+        }
+      ]
+    }
+  },
+  "assets": [
+    {
+      "source": {
+        "file": "roblox-games/mare-essentia/assets/people/male_peasant_arms.glb",
+        "sha256": "2e56ad7b1474ad86ce3f9e9ee08ecb3d6cfd79a8a56ca46dd5e2a62eb06271f0",
+        "bytes": 184212
+      },
+      "candidate": {
+        "file": "male_peasant_arms_one_primitive_per_node.glb",
+        "sha256": "c0d4e8abe7bc81a4abe1558844eb768921c66c80974becd92b556c902609a4d2",
+        "bytes": 184308,
+        "sameGeometryBufferSha256": "d3254f5265ee95d609540717f690312d1a9cedb8e8e53f4e6cc22f15efc4f4a3",
+        "originalPrimitiveCount": 2,
+        "beforeBodyNodePrimitives": 2,
+        "afterBodyNodePrimitives": [
+          1,
+          1
+        ],
+        "newMeshNode": "Male_Peasant_Arms2",
+        "skinIndex": 0,
+        "originalJointsPerSkin": [
+          65
+        ],
+        "verts": 3315,
+        "triangles": 5338,
+        "primitiveDetail": [
+          {
+            "node": "Male_Peasant_Arms",
+            "primitive": 0,
+            "mat": "MI_Peasant",
+            "vertices": 818,
+            "tris": 1408,
+            "counts": {
+              "1": 234,
+              "2": 478,
+              "3": 54,
+              "4": 52
+            },
+            "minSum": 255,
+            "maxSum": 255,
+            "badIndex": 0,
+            "duplicates": 0,
+            "keys": {
+              "pelvis": 0,
+              "spine_02": 72,
+              "spine_03": 118,
+              "upperarm_l": 337,
+              "upperarm_r": 337,
+              "lowerarm_l": 227,
+              "lowerarm_r": 227,
+              "hand_l": 0,
+              "hand_r": 0,
+              "root": 0
+            },
+            "activeBoneCount": 8,
+            "hasSecondaryWeights": false,
+            "channels": [
+              "TEXCOORD_0",
+              "TEXCOORD_1",
+              "JOINTS_0",
+              "POSITION",
+              "NORMAL",
+              "WEIGHTS_0"
+            ]
+          },
+          {
+            "node": "Male_Peasant_Arms",
+            "primitive": 1,
+            "mat": "MI_Regular_Male",
+            "vertices": 2497,
+            "tris": 3930,
+            "counts": {
+              "1": 607,
+              "2": 1402,
+              "3": 400,
+              "4": 88
+            },
+            "minSum": 255,
+            "maxSum": 255,
+            "badIndex": 0,
+            "duplicates": 0,
+            "keys": {
+              "pelvis": 0,
+              "spine_02": 0,
+              "spine_03": 0,
+              "upperarm_l": 27,
+              "upperarm_r": 45,
+              "lowerarm_l": 219,
+              "lowerarm_r": 242,
+              "hand_l": 339,
+              "hand_r": 339,
+              "root": 0
+            },
+            "activeBoneCount": 42,
+            "hasSecondaryWeights": false,
+            "channels": [
+              "TEXCOORD_0",
+              "TEXCOORD_1",
+              "JOINTS_0",
+              "POSITION",
+              "NORMAL",
+              "WEIGHTS_0"
+            ]
+          }
+        ],
+        "nativeFitVerified": false
+      },
+      "observedExisting": {
+        "id": "118468524438785",
+        "nativeImported": [
+          [
+            "Male_Peasant_Arms",
+            0
+          ],
+          [
+            "Male_Peasant_Arms2",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "source": {
+        "file": "roblox-games/mare-essentia/assets/people/male_ranger_arms.glb",
+        "sha256": "d4a15c8eb809c121936a140fc2d7bdb5d0a1f75522802f7b52960dc6c2c1882a",
+        "bytes": 170836
+      },
+      "candidate": {
+        "file": "male_ranger_arms_one_primitive_per_node.glb",
+        "sha256": "b61716fa98228b83f281dde27486a90263f1da262665503d0eb7fa34f0dd41a7",
+        "bytes": 170928,
+        "sameGeometryBufferSha256": "45a05d46c492a102ac7dfeb061d67374cea58703251092af4ccb46685786caf7",
+        "originalPrimitiveCount": 2,
+        "beforeBodyNodePrimitives": 2,
+        "afterBodyNodePrimitives": [
+          1,
+          1
+        ],
+        "newMeshNode": "Male_Ranger_Arms2",
+        "skinIndex": 0,
+        "originalJointsPerSkin": [
+          65
+        ],
+        "verts": 3042,
+        "triangles": 4928,
+        "primitiveDetail": [
+          {
+            "node": "Male_Ranger_Arms",
+            "primitive": 0,
+            "mat": "MI_Ranger",
+            "vertices": 1836,
+            "tris": 3048,
+            "counts": {
+              "1": 324,
+              "2": 880,
+              "3": 494,
+              "4": 138
+            },
+            "minSum": 255,
+            "maxSum": 255,
+            "badIndex": 0,
+            "duplicates": 0,
+            "keys": {
+              "pelvis": 0,
+              "spine_02": 66,
+              "spine_03": 104,
+              "upperarm_l": 235,
+              "upperarm_r": 235,
+              "lowerarm_l": 299,
+              "lowerarm_r": 299,
+              "hand_l": 354,
+              "hand_r": 354,
+              "root": 0
+            },
+            "activeBoneCount": 32,
+            "hasSecondaryWeights": false,
+            "channels": [
+              "TEXCOORD_0",
+              "TEXCOORD_1",
+              "JOINTS_0",
+              "POSITION",
+              "NORMAL",
+              "WEIGHTS_0"
+            ]
+          },
+          {
+            "node": "Male_Ranger_Arms",
+            "primitive": 1,
+            "mat": "MI_Regular_Male",
+            "vertices": 1206,
+            "tris": 1880,
+            "counts": {
+              "1": 338,
+              "2": 852,
+              "3": 16
+            },
+            "minSum": 255,
+            "maxSum": 255,
+            "badIndex": 0,
+            "duplicates": 0,
+            "keys": {
+              "pelvis": 0,
+              "spine_02": 0,
+              "spine_03": 0,
+              "upperarm_l": 0,
+              "upperarm_r": 0,
+              "lowerarm_l": 0,
+              "lowerarm_r": 0,
+              "hand_l": 0,
+              "hand_r": 0,
+              "root": 0
+            },
+            "activeBoneCount": 36,
+            "hasSecondaryWeights": false,
+            "channels": [
+              "TEXCOORD_0",
+              "TEXCOORD_1",
+              "JOINTS_0",
+              "POSITION",
+              "NORMAL",
+              "WEIGHTS_0"
+            ]
+          }
+        ],
+        "nativeFitVerified": false
+      },
+      "observedExisting": {
+        "id": "106530919132699",
+        "nativeImported": [
+          [
+            "Male_Ranger_Arms",
+            0
+          ],
+          [
+            "Male_Ranger_Arms2",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "source": {
+        "file": "roblox-games/mare-essentia/assets/people/female_ranger_arms.glb",
+        "sha256": "07d9e8fece8512fcadf843f7e05dbcd3ca52c2acbb5d6d0cdd986de6f858124e",
+        "bytes": 355732
+      },
+      "candidate": {
+        "file": "female_ranger_arms_one_primitive_per_node.glb",
+        "sha256": "2f38b01d6885a9844cfff13b06623c8552498ff7194ca491df693c5bf28b0b09",
+        "bytes": 355832,
+        "sameGeometryBufferSha256": "0a9aedc323d20b9569d44f86036c74d07f834db67569884914917c7b3d7f2c78",
+        "originalPrimitiveCount": 3,
+        "beforeBodyNodePrimitives": 2,
+        "afterBodyNodePrimitives": [
+          1,
+          1
+        ],
+        "newMeshNode": "Female_Ranger_Arms2",
+        "skinIndex": 0,
+        "originalJointsPerSkin": [
+          65,
+          65
+        ],
+        "verts": 6976,
+        "triangles": 8508,
+        "primitiveDetail": [
+          {
+            "node": "Female_Ranger_Arms",
+            "primitive": 0,
+            "mat": "MI_Ranger",
+            "vertices": 1774,
+            "tris": 3000,
+            "counts": {
+              "1": 476,
+              "2": 686,
+              "3": 434,
+              "4": 178
+            },
+            "minSum": 255,
+            "maxSum": 255,
+            "badIndex": 0,
+            "duplicates": 0,
+            "keys": {
+              "pelvis": 0,
+              "spine_02": 26,
+              "spine_03": 104,
+              "upperarm_l": 263,
+              "upperarm_r": 263,
+              "lowerarm_l": 327,
+              "lowerarm_r": 327,
+              "hand_l": 283,
+              "hand_r": 283,
+              "root": 0
+            },
+            "activeBoneCount": 30,
+            "hasSecondaryWeights": false,
+            "channels": [
+              "TEXCOORD_0",
+              "COLOR_2",
+              "JOINTS_0",
+              "POSITION",
+              "NORMAL",
+              "WEIGHTS_0"
+            ]
+          },
+          {
+            "node": "Female_Ranger_Arms",
+            "primitive": 1,
+            "mat": "MI_Regular_Female",
+            "vertices": 1202,
+            "tris": 1872,
+            "counts": {
+              "1": 238,
+              "2": 856,
+              "3": 108
+            },
+            "minSum": 255,
+            "maxSum": 255,
+            "badIndex": 0,
+            "duplicates": 0,
+            "keys": {
+              "pelvis": 0,
+              "spine_02": 0,
+              "spine_03": 0,
+              "upperarm_l": 0,
+              "upperarm_r": 0,
+              "lowerarm_l": 0,
+              "lowerarm_r": 0,
+              "hand_l": 0,
+              "hand_r": 0,
+              "root": 0
+            },
+            "activeBoneCount": 38,
+            "hasSecondaryWeights": false,
+            "channels": [
+              "TEXCOORD_0",
+              "COLOR_2",
+              "JOINTS_0",
+              "POSITION",
+              "NORMAL",
+              "WEIGHTS_0"
+            ]
+          },
+          {
+            "node": "Female_Ranger_Arms_Bracer",
+            "primitive": 0,
+            "mat": "MI_Ranger",
+            "vertices": 4000,
+            "tris": 3636,
+            "counts": {
+              "1": 2818,
+              "2": 1182
+            },
+            "minSum": 255,
+            "maxSum": 255,
+            "badIndex": 0,
+            "duplicates": 0,
+            "keys": {
+              "pelvis": 0,
+              "spine_02": 0,
+              "spine_03": 0,
+              "upperarm_l": 0,
+              "upperarm_r": 0,
+              "lowerarm_l": 2000,
+              "lowerarm_r": 2000,
+              "hand_l": 4,
+              "hand_r": 4,
+              "root": 0
+            },
+            "activeBoneCount": 6,
+            "hasSecondaryWeights": false,
+            "channels": [
+              "TEXCOORD_0",
+              "COLOR_2",
+              "JOINTS_0",
+              "POSITION",
+              "NORMAL",
+              "WEIGHTS_0"
+            ]
+          }
+        ],
+        "nativeFitVerified": false
+      },
+      "observedExisting": {
+        "id": "123093022773623",
+        "nativeImported": [
+          [
+            "Female_Ranger_Arms",
+            0
+          ],
+          [
+            "Female_Ranger_Arms2",
+            0
+          ],
+          [
+            "Female_Ranger_Arms_Bracer",
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "candidateNativeFitVerified": false
+}
