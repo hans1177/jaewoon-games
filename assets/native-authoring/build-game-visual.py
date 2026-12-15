@@ -85,7 +85,7 @@ if ARGS.building_spec_json:
     BUILDING_SPEC=json.loads(ARGS.building_spec_json)
     if (not isinstance(BUILDING_SPEC,dict)
             or not {'style','width','depth','wallHeight'}<=set(BUILDING_SPEC)
-            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm'}):
+            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm','terrainFoundation'}):
         raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
     if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','JOSEON_HANOK','OTTOMAN_TIMBER','SWAHILI_CORAL',
                                       'MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT',
@@ -145,6 +145,15 @@ if ARGS.building_spec_json:
     if interior=='TWO_ROOMS' and (purpose!='HOUSE'
             or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER')):
         raise RuntimeError('BUILDING_INTERIOR_STYLE_OR_STOREYS_UNSUPPORTED')
+    terrain=BUILDING_SPEC.get('terrainFoundation')
+    if terrain is not None:
+        if (not isinstance(terrain,dict) or set(terrain)!={'frontDrop','backDrop'}
+                or any(not isinstance(v,(int,float)) or isinstance(v,bool)
+                       or not math.isfinite(v) or not .26<=v<=1.8 for v in terrain.values())
+                or abs(terrain['frontDrop']-terrain['backDrop'])/BUILDING_SPEC['depth']>.18
+                or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER')
+                or purpose!='HOUSE' or BUILDING_SPEC.get('columns',False)):
+            raise RuntimeError('BUILDING_TERRAIN_FOUNDATION_UNSUPPORTED')
     if storeys>1:
         wall_t=.30 if BUILDING_SPEC['style']=='NORTH_SEA_BRICK' else .38
         step_count=math.ceil(BUILDING_SPEC['wallHeight']/.18)
@@ -235,8 +244,8 @@ if BUILDING_SPEC is not None and ARGS.building_learning_source is not None:
             raise RuntimeError('BUILDING_LEARNING_RECEIPT_MISMATCH')
         # 동일 자산·문화권·치수·용도·통행 구조만 허용하고 명시된 값을 덮지 않는다.
         defaults={'entrance':'RECTANGULAR','columns':False,'storeys':1,
-                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO'}
-        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm'):
+                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO','terrainFoundation':None}
+        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm','terrainFoundation'):
             if BUILDING_SPEC.get(key,defaults.get(key))!=prior_spec.get(key,defaults.get(key)):
                 raise RuntimeError('BUILDING_LEARNING_DESIGN_MISMATCH')
         prior_lod=prior_spec.get('detailLevel','NEAR')
@@ -1735,7 +1744,68 @@ def building_asset():
         faces=[tuple(range(n)),tuple(reversed(range(n,2*n)))]
         faces.extend((i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n))
         return mesh_object(name,verts,faces,mat)
-    prism('Architecture_Foundation',[(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],-hd,hd,timber if malay else stone)
+    terrain=spec.get('terrainFoundation')
+    terrain_evidence=None
+    if terrain is None:
+        prism('Architecture_Foundation',[(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],-hd,hd,timber if malay else stone)
+    else:
+        # 실제 현장 전후면 높이 입력에 맞춰 기초 하단만 변경한다.
+        # 현재 지원은 횡경사 없는 단일 평면이며 벽, 지붕 및 모든 실내 바닥은 수평 유지.
+        front_drop=float(terrain['frontDrop'])
+        back_drop=float(terrain['backDrop'])
+        slope=(front_drop-back_drop)/d
+        embed=.12
+        # 회전 압출의 단면 X축은 실제 -Y, 따라서 +hd가 정면이다.
+        prism('Architecture_Foundation',
+              [(-hd,-back_drop-embed),(hd,-front_drop-embed),(hd,0.),(-hd,0.)],
+              -hw,hw,stone,True)
+        landing=.85
+        tread=.28
+        chosen=None
+        for count in range(1,17):
+            run=landing+count*tread
+            approach_drop=front_drop+slope*run
+            riser=approach_drop/(count+1)
+            # 앞쪽 지면이 올라가는 경우에도 모든 디딤판이 지면 위에 있어야 한다.
+            if (.10<=riser<=.18 and .20<=approach_drop<=2.5
+                    and front_drop+slope*landing>riser
+                    and riser>=max(0.,slope*tread)+.02):
+                chosen=(count,run,approach_drop,riser)
+                break
+        if chosen is None:
+            raise RuntimeError('BUILDING_TERRAIN_ENTRANCE_STAIR_UNSUPPORTED')
+        count,run,approach_drop,riser=chosen
+        end=hd+run
+        half_width=arch_radius+.15
+        profile=[(hd,-front_drop-embed),(end,-approach_drop-embed)]
+        for k in range(count,0,-1):
+            x=hd+landing+k*tread
+            profile.extend(((x,-k*riser),(x-tread,-k*riser)))
+        profile.extend(((hd+landing,0.),(hd,0.)))
+        prism('Architecture_TerrainEntranceStairs',profile,-half_width,half_width,stone,True)
+        # 난간은 보행 폭 바깥으로 배치하여 정면 출입구를 가리지 않는다.
+        if approach_drop>.60:
+            for sign in (-1,1):
+                x=sign*(half_width-.035)
+                for k in range(count+1):
+                    p=hd+landing+k*tread
+                    z=-k*riser
+                    prism('Architecture_TerrainRailPost_%d_%d'%(sign,k),
+                          [(p-.025,z),(p+.025,z),(p+.025,z+.92),(p-.025,z+.92)],
+                          x-.025,x+.025,timber,True)
+                prism('Architecture_TerrainHandrail_%d'%sign,
+                      [(hd+landing,.87),(end,-count*riser+.87),
+                       (end,-count*riser+.97),(hd+landing,.97)],
+                      x-.035,x+.035,timber,True)
+        terrain_evidence={'method':'SUPPLIED_LONGITUDINAL_GRADE',
+            'frontDropMeters':front_drop,'backDropMeters':back_drop,
+            'foundationEmbedMeters':embed,'grade':slope,'floorElevationMeters':0.,
+            'entranceRunMeters':run,'entranceRiserCount':count+1,'entranceTreadCount':count,
+            'entranceRiserMeters':riser,'entranceTreadMeters':tread,
+            'entranceLandingMeters':landing,'approachDropMeters':approach_drop,
+            'terrainSamplesRequired':True,'terrainRuntimeVerified':False,
+            'loadCapacityVerified':False}
+
     # [실내 평면] 앞쪽 공용 홀, 뒤쪽 독립 방 두 개와 실제 벽체 개구부.
     # 동일한 닫힌 메시·미터 UV·재질을 모든 거리 단계에서 사용한다.
     interior=spec.get('interiorLayout','OPEN')
@@ -2366,6 +2436,7 @@ def building_asset():
         'authoredTriangleCount':sum(len(poly.vertices)-2 for obj in ASSET_OBJECTS for poly in obj.data.polygons),
         'authoredMeshCount':len(ASSET_OBJECTS),
         'detailCollisionPolicy':'INDEPENDENT_COLLISION_AND_RUNTIME_REVIEW_REQUIRED',
+        'terrainFoundationEvidence':terrain_evidence,
         'detailSilhouetteEvidence':silhouette_evidence,
         'openingGeometrySource':openings,
         'openingAndWallDimensionsIndependentOfDetail':True,
