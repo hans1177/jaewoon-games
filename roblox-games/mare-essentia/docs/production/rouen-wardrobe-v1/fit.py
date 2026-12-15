@@ -1,3 +1,4 @@
+# 파일명: fit.py
 import bpy, math
 from pathlib import Path
 from mathutils import Vector
@@ -408,7 +409,7 @@ def measure_reference(argv):
   raw=src.read_bytes()
   if hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\x00'+raw).hexdigest()!=row['blob']:raise ValueError('Resident garment source mismatch')
   sources.append(src)
- if len(sources)!=19 or len(set(sources))!=19:raise ValueError('Expected exact existing 19 sources')
+ if not sources or len(set(sources))!=len(sources):raise ValueError('Expected unique manifest sources')
  body=scene_measurement(args.body_reference.resolve(),True);template=scene_measurement(args.cage_template.resolve(),True)
  body_uv=body.pop('_cageUv');template_uv=template.pop('_cageUv')
  inners=[v for k,v in template_uv.items() if k.lower().endswith('_innercage')]
@@ -457,12 +458,92 @@ def measure_reference(argv):
    raise ValueError('Official cage UV correspondence incomplete')
   prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources)
 
+# [원본 자동 분류] 기존 승인된 자체 제작 주민 자산만 실측한다.
+# 공식 착용 좌표 또는 케이지가 없는 원본은 공식 Studio 피팅 대상으로 남긴다.
+def resident_inventory(argv):
+ import argparse,hashlib,json,re,subprocess,tempfile
+ parser=argparse.ArgumentParser()
+ parser.add_argument('--resident-inventory',action='store_true',required=True)
+ parser.add_argument('--private-output',type=Path,required=True)
+ args=parser.parse_args(argv)
+ root=next((p for p in D.parents if (p/'.git').exists()),None)
+ out=args.private_output.resolve()
+ if root is None or out==root or root in out.parents:raise ValueError('Private output outside checkout required')
+ game=root/'roblox-games'/'mare-essentia'
+ manifest=json.loads((D/'fit-manifest.json').read_text(encoding='utf-8'))
+ prepared={row['sourceBlob'] for row in manifest['residentOriginalFitCandidates']}
+ policy=json.loads((root/'company-learning'/'platform-release-roadmap.json').read_text(encoding='utf-8'))
+ blocked=policy['livingMotionVisualQualityContract']['assetAdaptation']['contentSafety']['blockedAssets']
+ blocked_paths={p for row in blocked for p in row.get('sourcePaths',[])}
+ blocked_hashes={h for row in blocked for h in row.get('sha256',[])}
+ rows=[]; jobs=[]; seen=set()
+ for folder in (game/'assets'/'people',game/'assets'/'inbox'/'People',game/'assets'/'inbox-hold'/'People'):
+  if not folder.is_dir() or folder.is_symlink():continue
+  for src in sorted(folder.glob('*.glb')):
+   if not re.fullmatch(r'(?:outfit|hair|acc)_[a-z0-9_]+',src.stem):continue
+   key=src.relative_to(root).as_posix()
+   proof=src.with_suffix('.glb.license.json')
+   stem=src.stem
+   kind=('SHOE' if re.search(r'boot|shoe|sandal',stem) else 'HAT' if re.search(r'hat|cap|turban|headcloth|gele',stem) else 'BEARD' if re.search(r'beard|mustache|goatee',stem) else 'HAIR' if stem.startswith('hair_') else 'ACCESSORY' if stem.startswith('acc_') else 'CLOTHING')
+   row={'source':key,'kind':kind,'nativeWearVerified':False,'registrationApproved':False}
+   rows.append(row)
+   if src.is_symlink() or not proof.is_file() or proof.is_symlink() or src.stat().st_size>20*1024*1024 or proof.stat().st_size>256*1024:
+    row['status']='HOLD_SOURCE_OR_PROOF';continue
+   raw=src.read_bytes();sha=hashlib.sha256(raw).hexdigest()
+   blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\x00'+raw).hexdigest()
+   row['sourceSha256']=sha
+   if key in blocked_paths or proof.relative_to(root).as_posix() in blocked_paths or sha in blocked_hashes:
+    row['status']='HOLD_BLOCKED';continue
+   try:meta=json.loads(proof.read_text(encoding='utf-8'))
+   except (ValueError,OSError):row['status']='HOLD_PROOF_INVALID';continue
+   original=meta.get('dropboxOriginalProof',meta)
+   if meta.get('license')!='PROJECT_ORIGINAL_ART' or original.get('projectOriginal') is not True or original.get('sourceSha256')!=sha or original.get('sourceGitBlobSha1')!=blob:
+    row['status']='HOLD_RIGHTS_OR_HASH';continue
+   if subprocess.run(['git','ls-files','--error-unmatch',key,proof.relative_to(root).as_posix()],cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:
+    row['status']='HOLD_UNTRACKED';continue
+   if blob in prepared:row['status']='EXISTING_FIT_CANDIDATE';continue
+   if sha in seen:row['status']='DUPLICATE_SOURCE';continue
+   seen.add(sha)
+   row['status']='PENDING_OFFICIAL_FIT'
+   jobs.append((src,row))
+ out.mkdir(parents=True,exist_ok=True)
+ # Cache measurement only by exact original bytes and fitting implementation.
+ # This is private diagnostic evidence, not a second asset or learning ledger.
+ cache=out.parent/'resident-measurements'
+ cache.mkdir(exist_ok=True)
+ revision=file_hash(Path(__file__))
+ pending=[]
+ for src,row in jobs:
+  dest=cache/(row['sourceSha256']+'-'+revision[:16]+'.json')
+  if not dest.is_file():pending.append((src,row,dest))
+ failed=parallel_blender([['--measure-one',str(src),'--source-sha256',row['sourceSha256'],'--private-output',str(dest)] for src,row,dest in pending],4,allow_partial=True)
+ for src,row in jobs:
+  dest=cache/(row['sourceSha256']+'-'+revision[:16]+'.json')
+  try:
+   measured=json.loads(dest.read_text(encoding='utf-8'))
+   if measured['sha256']!=row['sourceSha256'] or not measured['meshes']:raise ValueError('MEASUREMENT_IDENTITY')
+  except (ValueError,OSError,KeyError):
+   row['status']='HOLD_MEASUREMENT_FAILED';continue
+  row['meshCount']=len(measured['meshes'])
+  row['vertices']=sum(m['vertices'] for m in measured['meshes'])
+  row['boneCount']=len(measured['bones'])
+  row['bounds']={'min':[min(m['min'][i] for m in measured['meshes']) for i in range(3)],'max':[max(m['max'][i] for m in measured['meshes']) for i in range(3)]}
+  row['nextAction']='OFFICIAL_AVATAR_SETUP_AND_ACCESSORY_FITTING' if row['kind'] in ('CLOTHING','SHOE') or row['meshCount']!=1 else 'OFFICIAL_ATTACHMENT_FIT_AND_NATIVE_WEAR'
+ summary={'stage':'RESIDENT_FIT_INVENTORY','rows':rows,'counts':dict(Counter(r['status'] for r in rows)),'kinds':dict(Counter(r['kind'] for r in rows)),
+  'sourceRevision':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),
+  'workerFailures':len(failed),'learningState':'PENDING_NATIVE_EVIDENCE','nativeWearVerified':False,'registrationApproved':False}
+ (out/'resident-fit-inventory.json').write_text(json.dumps(summary,indent=2,allow_nan=False),encoding='utf-8')
+ print('MARE_RESIDENT_FIT_INVENTORY='+json.dumps(summary['counts'],sort_keys=True),flush=True)
+ if failed or any(r['status']=='HOLD_MEASUREMENT_FAILED' for r in rows):raise RuntimeError('RESIDENT_MEASUREMENT_PARTIAL')
+
 def main():
  import argparse,sys,json,re
  from mathutils import Matrix
  if '--' not in sys.argv:
   for src in sorted((D/'national').glob('*.glb')):run(src)
   return
+ if '--resident-inventory' in sys.argv[sys.argv.index('--')+1:]:
+  resident_inventory(sys.argv[sys.argv.index('--')+1:]);return
  if '--measure-one' in sys.argv[sys.argv.index('--')+1:]:
   parser=argparse.ArgumentParser()
   parser.add_argument('--measure-one',type=Path,required=True)
@@ -471,7 +552,11 @@ def main():
   a=parser.parse_args(sys.argv[sys.argv.index('--')+1:])
   src=a.measure_one.resolve();out=a.private_output.resolve()
   root=next((p for p in D.parents if (p/'.git').exists()),None)
-  if root is None or root in out.parents or out==root or src.parent!=(D/'skinned').resolve() or src.suffix.lower()!='.glb' or file_hash(src)!=a.source_sha256:
+  allowed={ (D/'skinned').resolve() }
+  if root is not None:
+   game=root/'roblox-games'/'mare-essentia'/'assets'
+   allowed.update((game/p).resolve() for p in ('people','inbox/People','inbox-hold/People'))
+  if root is None or root in out.parents or out==root or src.parent not in allowed or src.suffix.lower()!='.glb' or file_hash(src)!=a.source_sha256:
    raise ValueError('Invalid private measurement input')
   with out.open('x',encoding='utf-8') as stream:json.dump(scene_measurement(src),stream,allow_nan=False)
   return
