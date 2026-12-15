@@ -2357,9 +2357,10 @@ def reconstruct_verified_source():
         if any(type(culture.get(key,False)) is not bool for key in ('surfaces','facade')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_SURFACES_INVALID')
         extensions=culture.get('extensions',[])
-        if (not isinstance(extensions,list) or len(extensions)>3
-                or any(not isinstance(item,str) or item not in ('LATTICE','CHIMNEY','BALCONY_RAIL') for item in extensions)
+        if (not isinstance(extensions,list) or len(extensions)>4
+                or any(not isinstance(item,str) or item not in ('LATTICE','CHIMNEY','BALCONY_RAIL','BALCONY') for item in extensions)
                 or len(set(extensions))!=len(extensions)
+                or ('BALCONY' in extensions and 'BALCONY_RAIL' in extensions)
                 or (extensions and not culture.get('facade',False))):
             raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_EXTENSIONS_INVALID')
         style=culture['style']
@@ -3301,6 +3302,7 @@ def reconstruct_verified_source():
         start_count=len(parts)
         lattice_count=0
         balcony_rail_count=0
+        balcony_count=0
         chimney_count=0
         extension_skips=[]
         extensions=culture_plan['extensions']
@@ -3311,7 +3313,7 @@ def reconstruct_verified_source():
             timber_trim=material('Architecture_LatticeTimber',(.26,.13,.055),.84,0.)
             architecture_surface_maps([(timber_trim,'TIMBER',1.20,.84)],256)
         rail_mat=mat
-        if 'BALCONY_RAIL' in extensions and style in balcony_styles and style not in ('OTTOMAN_TIMBER','SWAHILI_CORAL'):
+        if ('BALCONY_RAIL' in extensions or 'BALCONY' in extensions) and style in balcony_styles and style not in ('OTTOMAN_TIMBER','SWAHILI_CORAL'):
             rail_mat=material('Architecture_FacadeIron',(.09,.085,.075),.68,0.)
         ground=lo.z+foundation_top
         existing_extension=any('EXTENSION' in roles for roles in structural_roles.values())
@@ -3362,7 +3364,7 @@ def reconstruct_verified_source():
                         lattice_profiles.append(('LatticeH%d_%d'%(k,j),[(l,z-half),(r,z-half),(r,z+half),(l,z+half)]))
                 profiles.extend(lattice_profiles)
                 lattice_count+=1
-            if ('BALCONY_RAIL' in extensions and style in balcony_styles and role=='DOOR'
+            if (('BALCONY_RAIL' in extensions or 'BALCONY' in extensions) and style in balcony_styles and role=='DOOR'
                     and not existing_extension and foundation_bounds and z0-ground>=2.30 and b-a>=.80):
                 # 돌출 바닥이 없는 프렌치식 외부 난간. 내부 바닥 지지 증거가 있는 문만 허용.
                 floor_support=False
@@ -3374,12 +3376,83 @@ def reconstruct_verified_source():
                         inner=plane-sign*.20
                         if min(p[axis] for p in pts)<=inner<=max(p[axis] for p in pts):
                             floor_support=True
-                if floor_support and z1-z0>=1.10:
+                if floor_support and z1-z0>=1.10 and 'BALCONY_RAIL' in extensions:
                     for k in range(1,max(3,math.ceil((b-a)/.12))):
                         x=a+(b-a)*k/max(3,math.ceil((b-a)/.12))
                         profiles.append(('RailV'+str(k),[(x-.012,z0),(x+.012,z0),(x+.012,z0+.95),(x-.012,z0+.95)]))
                     profiles.append(('RailTop',[(a-trim,z0+.95),(b+trim,z0+.95),(b+trim,z0+1.0),(a-trim,z0+1.0)]))
                     balcony_rail_count+=1
+                if floor_support and 'BALCONY' in extensions and z1-z0>=1.90 and b-a>=.90:
+                    # 실제 문 높이와 바닥 접점에 맞춘 외부 플랫폼. 인접 창호나 원본 외부 부재와 충돌하면 보류.
+                    margin=.25
+                    left,right=a-margin,b+margin
+                    projection=1.05
+                    edge0,edge1=next((e0,e1) for s,ax_,p,sg,e0,e1 in wall_planes if s==side)
+                    clear=left>=edge0+.10 and right<=edge1-.10 and z0-ground>=2.60
+                    clear=clear and not any(j!=i and other[0]==side
+                        and left-.08<other[5] and right+.08>other[4]
+                        and z0-.72<other[7] and z0+1.05>other[6] for j,other in enumerate(openings))
+                    for source,sroles in structural_roles.items():
+                        if source in roof_rebuild['objects'] or not sroles or set(sroles)<= {'WALL','FLOOR','FOUNDATION'}:
+                            continue
+                        if not ('UNKNOWN' in sroles or 'EXTENSION' in sroles or 'COLUMN' in sroles):
+                            continue
+                        pts=[source.matrix_world @ v.co for v in source.data.vertices]
+                        outward=[sign*(p[axis]-plane) for p in pts]
+                        if (max(outward)>.015 and min(outward)<projection+.08
+                                and min(p[1-axis] for p in pts)<right and max(p[1-axis] for p in pts)>left
+                                and min(p.z for p in pts)<z0+1.05 and max(p.z for p in pts)>z0-.72):
+                            clear=False
+                            break
+                    if clear:
+                        # 각 부재는 실제 닫힌 단면. 바닥과 삼각 받침, 3면 난간을 같은 축으로 맞춘다.
+                        # 아래층 출입구와 충돌하지 않는 위치만 허용한다.
+                        pieces=[('Deck',[(left,z0-.16),(right,z0-.16),(right,z0),(left,z0)],-.06,projection,mat)]
+                        for k in range(2):
+                            u=left+.12+(right-left-.24)*k
+                            pieces.append(('Bracket'+str(k),[(u-.06,z0-.66),(u+.06,z0-.66),
+                                (u+.06,z0-.16),(u-.06,z0-.16)],-.04,.13,mat))
+                            # 대각 받침: 외향 깊이와 높이의 단면을 직접 압출한다.
+                            profile=[(.02,z0-.66),(.12,z0-.66),(.88,z0-.16),(.72,z0-.16)]
+                            verts=[]
+                            for t in (u-.06,u+.06):
+                                for out,z in profile:
+                                    normal=plane+sign*out
+                                    x,y=(t,normal) if axis==1 else (normal,t)
+                                    verts.append((y,x,z) if swap else (x,y,z))
+                            faces=[(0,1,2,3),(7,6,5,4),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)]
+                            parts.append(('Facade_%s_%d_BalconyBrace%d'%(side,i,k),verts,faces,mat))
+                        rail_height=.98
+                        rail_half=.025
+                        posts=max(3,math.ceil((right-left)/.12))
+                        for k in range(posts+1):
+                            u=left+.025+(right-left-.05)*k/posts
+                            pieces.append(('FrontPost'+str(k),[(u-rail_half,z0),(u+rail_half,z0),
+                                (u+rail_half,z0+rail_height),(u-rail_half,z0+rail_height)],
+                                projection-.065,projection-.015,rail_mat))
+                        pieces.append(('FrontRail',[(left-.025,z0+rail_height),(right+.025,z0+rail_height),
+                            (right+.025,z0+rail_height+.045),(left-.025,z0+rail_height+.045)],
+                            projection-.075,projection,rail_mat))
+                        for end,u in (('Left',left+.025),('Right',right-.025)):
+                            pieces.append((end+'Rail',[(u-.025,z0+rail_height),(u+.025,z0+rail_height),
+                                (u+.025,z0+rail_height+.045),(u-.025,z0+rail_height+.045)],.04,projection,rail_mat))
+                            for k in range(1,9):
+                                out=projection*k/9
+                                pieces.append((end+'Post'+str(k),[(u-.025,z0),(u+.025,z0),
+                                    (u+.025,z0+rail_height),(u-.025,z0+rail_height)],
+                                    out-.022,out+.022,rail_mat))
+                        for label,profile,near,far,part_mat in pieces:
+                            verts=[]
+                            for outward in (near,far):
+                                for u,z in profile:
+                                    normal=plane+sign*outward
+                                    x,y=(u,normal) if axis==1 else (normal,u)
+                                    verts.append((y,x,z) if swap else (x,y,z))
+                            n=len(profile)
+                            faces=[tuple(range(n)),tuple(reversed(range(n,2*n)))]
+                            faces.extend((k,k+n,(k+1)%n+n,(k+1)%n) for k in range(n))
+                            parts.append(('Facade_%s_%d_Balcony%s'%(side,i,label),verts,faces,part_mat))
+                        balcony_count+=1
             for label,profile in profiles:
                 # 면별 좌표를 실제 외벽 면으로 매핑한다. 공통 출력의 축 교환을 상쇄한다.
                 n=len(profile)
@@ -3427,11 +3500,14 @@ def reconstruct_verified_source():
             extension_skips.append('LATTICE_NO_COMPATIBLE_WINDOW')
         if 'BALCONY_RAIL' in extensions and not balcony_rail_count:
             extension_skips.append('BALCONY_RAIL_NO_VERIFIED_UPPER_DOOR_FLOOR')
+        if 'BALCONY' in extensions and not balcony_count:
+            extension_skips.append('BALCONY_NO_CLEAR_SUPPORTED_UPPER_DOOR')
         culture_plan['facadeConversion']={'style':style,'trimKind':kind,'ornament':form,
             'recognizedOpenings':len(openings),'decoratedOpenings':accepted,'overlapOrHeightSkipped':skipped,
             'generatedPartCount':len(parts)-start_count,'originalOpeningGeometryPreserved':True,
             'latticeWindows':lattice_count,'balconyRails':balcony_rail_count,'chimneys':chimney_count,
-            'extensionSkips':extension_skips,'walkableBalconyAdded':False,'chimneyFlueCut':False,'runtimeVerified':False}
+            'extensionSkips':extension_skips,'balconyPlatforms':balcony_count,'walkableBalconyAdded':balcony_count>0,
+            'balconyTraversalVerified':False,'chimneyFlueCut':False,'runtimeVerified':False}
     if parts:
         for label,verts,faces,mat in parts:
             if swap:
