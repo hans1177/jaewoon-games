@@ -111,8 +111,8 @@ const DOMAIN_PATTERNS=freeze({
   RECOVERY:/recovery|recover|retry|requeue|bottleneck|stale|checkpoint|fallback|repair.?loop|resume.?exact/i,
   SECURITY:/security|malware|virus|attack|secret|token|credential|supply.?chain|prompt.?injection|exfiltrat|backdoor|privilege|tamper/i,
   PERFORMANCE:/performance|fps|frame|memory|cpu|jank|pool|latency/i,
-  ASSET_PRODUCTION:/asset|sprite|svg|canvas|texture|animation|vfx|audio|model|\bglb\b|mesh|rigging|skin.?weight|hair.?author|hair.?mesh|beard.?mesh|헤어|수염|모발|자산.?제작|원본.?제작|메시|골격|리깅|스킨.?가중치|텍스처|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통/i,
-  ASSET_ADAPTATION:/asset.?adapt|style.?lock|material|roughness|gloss|emission|outline|palette|texture.?rework|mesh.?reduc|skin.?deform|uv.?seam|hair.?fit|hair.?density|hair.?length|모발.?밀도|모발.?길이|헤어.?피팅|자산.?가공|피부.?변형|메시.?경량화|텍스처.?압축|가중치.?보정|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통|파츠|재질|색감|스타일.?락/i,
+  ASSET_PRODUCTION:/building[ _-]grammar|building[ _-]authoring|architectural[ _-]mesh|건축[물]?[ \t]*(?:제작|모델|메시|구조|실패)|asset|sprite|svg|canvas|texture|animation|vfx|audio|model|\bglb\b|mesh|rigging|skin.?weight|hair.?author|hair.?mesh|beard.?mesh|헤어|수염|모발|자산.?제작|원본.?제작|메시|골격|리깅|스킨.?가중치|텍스처|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통/i,
+  ASSET_ADAPTATION:/building[ _-]lod|architectural[ _-](?:lod|material)|건축[물]?[ \t]*(?:경량화|재질|가공)|asset.?adapt|style.?lock|material|roughness|gloss|emission|outline|palette|texture.?rework|mesh.?reduc|skin.?deform|uv.?seam|hair.?fit|hair.?density|hair.?length|모발.?밀도|모발.?길이|헤어.?피팅|자산.?가공|피부.?변형|메시.?경량화|텍스처.?압축|가중치.?보정|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통|파츠|재질|색감|스타일.?락/i,
   LIVING_MOTION:/living.?motion|idle.?breath|breath|locomotion.?blend|idle.?walk.?run|turn.?smooth|secondary.?motion|foot.?slid|foot.?plant|접지|발.?미끄럼|보행.?모션|기립.?모션|후행.?움직임|숨쉬기|부드러운.?이동/i,
   ANIMATION_FEEL:/animation.?feel|anticipation|hit.?stop|recoil|recovery|overshoot|settle|smear|squash|stretch|타격감|반동|복귀|예비.?동작/i,
   VFX:/\bvfx\b|particle|trail|afterimage|hit.?flash|shockwave|impact.?wave|telegraph|glow|이펙트|잔상|파티클|충격파/i,
@@ -187,6 +187,9 @@ function inferDomains(text='',engine=''){
 export function classifyLearningDomains(task={}){
   const engine=lower(task.target||task.engine);
   const weighted=[
+    ...(task.assetAuthoring?.buildingSpec&&typeof task.assetAuthoring.buildingSpec==='object'
+      &&lower(task.gameId)==='mare-essentia'&&engine==='roblox'
+      ?[{text:'building authoring architectural mesh asset production',weight:5,source:'explicit-building-spec'}]:[]),
     {text:[task.blocker,task.lastOutcome,...(task.evidence||[])].filter(Boolean).join(' '),weight:5,source:'failure-evidence'},
     {text:clean(task.goal),weight:3,source:'goal'},
     {text:[...(task.acceptanceCriteria||[]),...(task.responsibleFiles||[])].join(' '),weight:2,source:'scope'}
@@ -667,7 +670,12 @@ export function applyVerifiedExperienceToMastery(stateInput={},experienceInput={
     const evidence=(record.evidence||[]).map(clean);
     const infrastructureFailure=record.infrastructureFailure===true||evidence.some(value=>/^(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)$/i.test(value));
     if(outcome!=='PASS'&&infrastructureFailure)continue;
-    const assetCause=outcome==='FAIL'&&evidence.some(value=>/^(?:verified-marker:)?VERIFIED_CLOTHING_CLIPPING_FAILURE$/i.test(value))?'clothing clipping':'';
+    const assetCause=outcome==='FAIL'&&evidence.some(value=>/^(?:verified-marker:)?VERIFIED_CLOTHING_CLIPPING_FAILURE$/i.test(value))?'clothing clipping'
+      :outcome==='FAIL'&&evidence.some(value=>/^(?:verified-marker:)?VERIFIED_BUILDING_GRAMMAR_FAILURE$/i.test(value))?'building grammar architectural mesh asset production':'';
+    const buildingRecord=lower(record.gameId)==='mare-essentia'&&lower(record.engine)==='roblox'
+      &&/building[ _-]grammar|building[ _-]authoring|architectural[ _-]mesh|건축[물]?[ \t]*(?:제작|모델|메시|구조|실패|경량화|재질)/i.test([record.problem,record.goal,record.change,record.failureCause,...evidence].map(clean).join(' '));
+    // 건축 코드/정적 제작만으로 다른 숙련 영역에도 성공 XP가 새지 않게 한다.
+    if(buildingRecord&&outcome==='PASS'&&!nativePositiveMasteryAllowed(record,'ASSET_PRODUCTION'))continue;
     const text=[record.problem,record.goal,record.change,record.failureCause,assetCause,...(record.reusablePatterns||[]),...(record.avoidPatterns||[])].filter(Boolean).join(' ');
     const domains=inferDomains(text,record.engine);
     for(const d of domains){
@@ -1404,7 +1412,10 @@ export function retrieveUnifiedLearning({task={},experienceInput={},codePatterns
   const fittingScope=/clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|rouen-wardrobe|복장[ \t]*피팅|의상[ \t]*관통/i;
   const fittingTask=fittingScope.test(codingScopeText);
   const explicitHairTask=engine==='roblox'&&gameId==='mare-essentia'&&task.assetAuthoring?.module==='hair';
-  const assetTask=explicitHairTask||[...primaryDomains,...secondaryDomains].some(d=>ROBLOX_CLOUD_ASSET_RUNTIME_REQUIRED_DOMAINS.has(d))
+  const buildingScope=/building[ _-]grammar|building[ _-]authoring|architectural[ _-]mesh|건축[물]?[ \t]*(?:제작|모델|메시|구조|실패|경량화|재질)/i;
+  const buildingTask=engine==='roblox'&&gameId==='mare-essentia'
+    &&(Boolean(task.assetAuthoring?.buildingSpec&&typeof task.assetAuthoring.buildingSpec==='object')||buildingScope.test(codingScopeText));
+  const assetTask=buildingTask||explicitHairTask||[...primaryDomains,...secondaryDomains].some(d=>ROBLOX_CLOUD_ASSET_RUNTIME_REQUIRED_DOMAINS.has(d))
     &&/asset|\bglb\b|mesh|rigging|texture|material|\bhair\b|beard|자산|제작기|메시|골격|리깅|스킨|재질|텍스처|가축|복장|헤어|수염/i.test(clean(task.goal)+' '+(task.responsibleFiles||[]).join(' '));
   const ranked=(normalizedExperience.records||[]).filter(record=>record.verified===true&&record.reusable===true
     &&record.retrievalEligible!==false&&knowledgeStateFor(mastery,'EXPERIENCE',record.id)!=='RETIRED').map(record=>{
@@ -1443,6 +1454,21 @@ export function retrieveUnifiedLearning({task={},experienceInput={},codePatterns
     if(fittingTask&&fittingRecord&&engine&&lower(record.engine)===engine){score+=60;reasons.push('same-verified-fitting-domain');}
     if(fittingTask&&!fittingRecord&&!sameFailure&&!sameAssetMotion&&!overlap)return {record,score:0,reasons:[]};
     if(assetTask){
+      const buildingRecord=buildingScope.test([record.problem,record.goal,record.change,record.failureCause,
+        ...(record.evidence||[]),...(record.reusablePatterns||[]),...(record.avoidPatterns||[])].map(clean).join(' '));
+      if(buildingTask&&buildingRecord&&sameGame&&lower(record.engine)===engine){
+        const evidence=(record.evidence||[]).map(clean);
+        const verifiedBuildingFailure=upper(record.outcome)==='FAIL'
+          &&record.infrastructureFailure!==true
+          &&!evidence.some(v=>/^(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)$/i.test(v))
+          &&(Boolean(clean(record.failureCause))||evidence.some(v=>/^(?:verified-marker:)?VERIFIED_BUILDING_GRAMMAR_FAILURE$/i.test(v)));
+        const verifiedBuildingPass=upper(record.outcome)==='PASS'&&nativePositiveMasteryAllowed(record,'ASSET_PRODUCTION');
+        if(verifiedBuildingFailure||verifiedBuildingPass){
+          score+=180;reasons.push('same-game-verified-building-feedback');
+        }else return {record,score:0,reasons:[]};
+      }else if(buildingTask&&!sameFailure&&!overlap){
+        return {record,score:0,reasons:[]};
+      }
       const assetDomains=inferDomains([record.problem,record.goal,record.change,record.failureCause,...(record.reusablePatterns||[]),...(record.avoidPatterns||[])].join(' '),'');
       const relevantAsset=assetDomains.some(d=>ROBLOX_CLOUD_ASSET_RUNTIME_REQUIRED_DOMAINS.has(d));
       const verifiedAssetPass=upper(record.outcome)==='PASS'&&relevantAsset&&nativePositiveMasteryAllowed(record,'ASSET_PRODUCTION');
@@ -1577,6 +1603,7 @@ export function retrieveUnifiedLearning({task={},experienceInput={},codePatterns
     priority:[...(taskAssetMotionIdentity?['EXACT_ASSET_AND_MOTION_VERIFIED']:[]),'SAME_GAME_SAME_FAILURE_VERIFIED','ROBLOX_OPEN_CLOUD_VERIFIED_WHEN_TARGET_ROBLOX','PRIMARY_DOMAIN_VERIFIED','SAME_FAILURE_VERIFIED','SECONDARY_DOMAIN_VERIFIED','SAME_GAME_VERIFIED','SEMANTIC_MATCH_VERIFIED','SAME_ENGINE_TIE_BREAK_ONLY','VERIFIED_PRACTICE_DISTILLED_ADVISORY','EXTERNAL_AI_DISTILLED_VERIFIED_ADVISORY','GENERAL_PLAYBOOK'],
     failureFingerprint,
     domainClassification,
+    ...(buildingTask?{buildingFeedbackScope:'VERIFIED_SAME_GAME_BUILDING_OUTCOMES_ONLY'}:{}),
     failureLocalMemory:ranked.filter(x=>x.reasons.includes('same-game-same-failure')||x.reasons.includes('same-failure')).slice(0,5).map(x=>({id:x.record.id,gameId:x.record.gameId,engine:x.record.engine,outcome:x.record.outcome,failureCause:x.record.failureCause,reusablePatterns:x.record.reusablePatterns,avoidPatterns:x.record.avoidPatterns,relevance:x.score,reasons:x.reasons,verified:true,reusable:true})),
     // [자체 제작 환류] 승인된 같은 게임의 실제 자산 증거를 기존 경험 조회에서 전달한다.
     // 원본 제작 수치는 메인 제작 계획에서 실제 GLB/제작 영수증과 다시 대조한다.
@@ -1625,6 +1652,8 @@ export function learningGuidance(context={}){
   if(context?.kind!=='vibe2-unified-learning-context') return '';
   const exactAssetMotionPriority=(context.priority||[]).includes('EXACT_ASSET_AND_MOTION_VERIFIED');
   const lines=['[VIBE VERIFIED LEARNING MOTOR]',exactAssetMotionPriority?'우선순위=exact-asset+motion > same-game+same-failure > Roblox target이면 verified Open Cloud runtime > same-failure > same-game > same-engine > system-match > general. Studio-local 또는 캐시된 로컬 증거는 cloud production runtime PASS를 대신하지 않는다.':'우선순위=same-game+same-failure > Roblox target이면 verified Open Cloud runtime > same-failure > same-game > same-engine > system-match > general. Studio-local 또는 캐시된 로컬 증거는 cloud production runtime PASS를 대신하지 않는다.'];
+  if(context.buildingFeedbackScope==='VERIFIED_SAME_GAME_BUILDING_OUTCOMES_ONLY')
+    lines.push('- building-feedback: prefer same-game verified building successes and failure causes; preserve explicit dimensions, style, purpose, openings and collision; compare fresh actual asset/runtime evidence; no automatic parameter promotion from static or private unreviewed outputs.');
   if(context.failureFingerprint)lines.push(`- current-failure-fingerprint=${context.failureFingerprint}`);
   if(/UNITY_3D_SPATIAL|READINESS_NATIVE_3D_MESH_EVIDENCE_REQUIRED|UNITY_WEB_(?:2D_GAMEPLAY_FORBIDDEN_REDEVELOP_3D|3D_ONLY_POLICY_REQUIRED|NATIVE_3D_ONLY_POLICY_REQUIRED)/.test(clean(context.failureFingerprint)))
     lines.push('- unity-native-3d-repair: prefer verified same-game real-MeshFilter mesh/triangle/material causality; reject 2D/2.5D final surfaces and synthetic PASS. Verify WebGL gameplay/mobile/save regression before positive learning.');
