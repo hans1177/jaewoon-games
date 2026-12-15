@@ -142,6 +142,17 @@ local ctx = {
 		return fish ~= nil and fish:IsA("Model") and fish:FindFirstChildWhichIsA("MeshPart", true) ~= nil
 			and whale ~= nil and whale:IsA("Model") and whale:FindFirstChildWhichIsA("MeshPart", true) ~= nil
 	end,
+	-- A random Kraken must not become the generic ship when the exact source is absent.
+	-- The explicit legacy journal challenge and the real wildlife lane are separate.
+	krakenModelReady = function()
+		local assetId = D.AssetIds["Monsters/kraken"]
+		if type(assetId) ~= "number" or assetId <= 0 then return false end
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		local monsters = library and library:FindFirstChild("Monsters")
+		local model = monsters and monsters:FindFirstChild("kraken")
+		local mesh = model and model:IsA("Model") and model:FindFirstChildWhichIsA("MeshPart", true)
+		return not not (mesh and mesh.MeshId ~= "" and model:FindFirstChildWhichIsA("Bone", true))
+	end,
 	rareSeaId = function() return HttpService:GenerateGUID(false) end,
 	rareSeaModelReady = function(key, assetId)
 		if not D.AssetIds[key] or D.AssetIds[key] ~= assetId then return false end

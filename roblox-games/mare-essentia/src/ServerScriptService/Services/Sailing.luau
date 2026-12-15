@@ -395,7 +395,15 @@ return function(D, S)
 		local trait = def.trait or {}
 		local plan = preview(state, toId)
 		local dist = plan.distanceKm
-		local event = D.Voyage.rollEvent(ctx.rng, plan.days, weather.id)
+		local krakenRoute = D.Bosses and type(D.Bosses.isKrakenEncounterRoute) == "function"
+			and type(D.SeaRoutes.hasNativeRoute) == "function"
+			and D.Bosses.isKrakenEncounterRoute(from.id, to.id) and D.SeaRoutes.hasNativeRoute(from.id, to.id)
+			and D.PortEras.isOpen(from.id, S.State.year(state))
+		if krakenRoute then
+			local ready, available = pcall(ctx.krakenModelReady)
+			krakenRoute = ready and available == true
+		end
+		local event = D.Voyage.rollEvent(ctx.rng, plan.days, weather.id, krakenRoute)
 
 		local msgs = {}
 		local days = plan.days
@@ -456,7 +464,7 @@ return function(D, S)
 		local singles = { pirates = true, merchant = true, blockade = true }
 		local usedSingle = singles[event.kind] == true
 		for _ = 1, math.min(3, math.floor(days / 8)) do
-			local extra = D.Voyage.rollEvent(ctx.rng, days, weather.id)
+			local extra = D.Voyage.rollEvent(ctx.rng, days, weather.id, krakenRoute)
 			if extra.kind ~= "none" and extra.kind ~= "tailwind" and extra.kind ~= "fog" and extra.kind ~= "current" and extra.kind ~= "vortex" and not (singles[extra.kind] and usedSingle) then
 				if singles[extra.kind] then usedSingle = true end
 				table.insert(events, extra)
