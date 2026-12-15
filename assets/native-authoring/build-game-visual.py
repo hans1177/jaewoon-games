@@ -2420,11 +2420,17 @@ def reconstruct_verified_source():
                       'historicalVisualReviewRequired':True}
     if architecture is not None:
         if (ARGS.profile!='building' or body_plan!='WORLD' or not isinstance(architecture,dict)
-                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys','interior','culture','repairHoles','damage','fortification'}
+                or 'riseScale' not in architecture or ('eaveRatio' in architecture)==('autoEave' in architecture)
+                or set(architecture)-{'eaveRatio','autoEave','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys','interior','culture','repairHoles','damage','fortification'}
                 or architecture.get('scope','HEIGHT') not in ('HEIGHT','COMPONENTS')
                 or recipe.get('detail','KEEP')!='KEEP' or recipe.get('add') or recipe.get('remove')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
+        # 자동 처마는 단순 지붕 높이 가공 전용이며 다른 구조 변경과 혼합하지 않는다.
+        if 'autoEave' in architecture and (architecture['autoEave'] is not True
+                or set(architecture)-{'autoEave','riseScale','scope'}):
+            raise RuntimeError('BUILDING_AUTO_EAVE_SPEC_INVALID')
         for key,minimum,maximum in (('eaveRatio',.55,.98 if architecture.get('rebuildRoof') is True else .88),('riseScale',.75,1.30)):
+            if key not in architecture:continue
             value=architecture[key]
             if not isinstance(value,(int,float)) or isinstance(value,bool) or not math.isfinite(value) or not minimum<=value<=maximum:
                 raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID:'+key)
@@ -2534,6 +2540,57 @@ def reconstruct_verified_source():
     size=hi-lo
     if min(size)<1e-6: raise RuntimeError('RECONSTRUCTION_SOURCE_BOUNDS_INVALID')
     center=(lo+hi)/2
+    # 실제 세계 좌표 삼각면과 지지 벽으로 처마 후보를 추정한다.
+    # 기존 연결 부품 분류를 그대로 사용하여 후보 위 미분류 정점도 별도로 거부한다.
+    auto_eave_evidence=None
+    if architecture is not None and architecture.get('autoEave'):
+        if any(obj.data.shape_keys or obj.modifiers for obj in original_meshes):
+            raise RuntimeError('BUILDING_AUTO_EAVE_DYNAMIC_SOURCE_UNSUPPORTED')
+        if any(value!=1. for value in morph.values()):
+            raise RuntimeError('BUILDING_AUTO_EAVE_FIXED_SOURCE_REQUIRED')
+        sloped=[];vertical=[];flat=[]
+        footprint=size.x*size.y
+        for obj in original_meshes:
+            mesh=obj.data
+            coords=[obj.matrix_world @ v.co for v in mesh.vertices]
+            mesh.calc_loop_triangles()
+            for tri in mesh.loop_triangles:
+                a,b,d=(coords[i] for i in tri.vertices)
+                normal=(b-a).cross(d-a)
+                area=normal.length*.5
+                if area<=1e-12:continue
+                nz=abs(normal.z)/normal.length
+                low=(min(a.z,b.z,d.z)-lo.z)/size.z
+                high=(max(a.z,b.z,d.z)-lo.z)/size.z
+                mid=(a.z+b.z+d.z-3*lo.z)/(3*size.z)
+                if .22<=nz<=.97 and low>=.48 and high>=.73:
+                    sloped.append((low,high,area*nz))
+                elif nz<=.18:
+                    vertical.append((low,high,area))
+                elif nz>=.98:
+                    flat.append((mid,area*nz))
+        projected=sum(item[2] for item in sloped)
+        detected=None
+        running=0.
+        for low,high,area in sorted(sloped,key=lambda item:item[0]):
+            running+=area
+            if running>=projected*.15:
+                detected=low
+                break
+        supporting=0. if detected is None else sum(area for low,high,area in vertical
+                if low<detected-.18 and abs(high-detected)<=.12)
+        top_flat=sum(area for mid,area in flat if mid>=.70)
+        high_slope=0. if detected is None else sum(area for low,high,area in sloped if low>detected+.18)
+        if (detected is None or not .55<=detected<=.88
+                or not .28<=projected/footprint<=2.6
+                or supporting<.12*size.z*(size.x+size.y)
+                or top_flat>=projected*.75 or high_slope>=projected*.55):
+            raise RuntimeError('BUILDING_AUTO_EAVE_GEOMETRY_AMBIGUOUS')
+        architecture=dict(architecture,eaveRatio=detected)
+        auto_eave_evidence={'method':'WORLD_TRIANGLE_SLOPE_AND_SUPPORT_GEOMETRY',
+            'detectedEaveRatio':detected,'roofProjectionToFootprint':projected/footprint,
+            'supportingWallArea':supporting,'upperFlatArea':top_flat,
+            'upperSlopeArea':high_slope,'semanticReviewRequired':True,'runtimeVerified':False}
     # 건축 원본의 연결 부품 분류: 원본 메시, UV, 재질 인덱스는 분리/재작성하지 않는다.
     # 이름과 실제 치수의 교차 증거만 사용한다. 합쳐진 벽/지붕 등은 UNKNOWN으로 보류한다.
     structural_evidence=None
@@ -2640,7 +2697,7 @@ def reconstruct_verified_source():
                                     'vertexCount':len(indices),'bounds':[low,high]})
             structural_roles[obj]=roles
         scope=architecture.get('scope','HEIGHT') if architecture is not None else 'NONE'
-        if scope=='COMPONENTS' and (not high_roof or high_unresolved):
+        if (scope=='COMPONENTS' or auto_eave_evidence is not None) and (not high_roof or high_unresolved):
             raise RuntimeError('BUILDING_STRUCTURAL_ROOF_AMBIGUOUS')
         foundation_top=max((upper for lower,upper in foundation_bounds),default=0.)
         wall_scale=architecture.get('wallHeightScale',1.) if architecture is not None else 1.
@@ -2655,6 +2712,7 @@ def reconstruct_verified_source():
             if any(obj.data.shape_keys for obj in original_meshes):
                 raise RuntimeError('BUILDING_RECONSTRUCTION_DYNAMIC_STRUCTURE_UNSUPPORTED')
         structural_evidence={'method':'CONNECTED_MESH_COMPONENTS_NAME_AND_BOUNDS',
+            'autoEave':auto_eave_evidence,
             'componentCount':total_components,'roleCounts':counts,'sampleComponents':samples,
             'sampleTruncated':total_components>len(samples),'eaveHeightSourceUnits':eave,
             'roofScope':scope,'roofVerticesAboveEave':high_roof,

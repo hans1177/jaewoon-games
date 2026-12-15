@@ -299,7 +299,8 @@ jobs:
             kind,name=key.split('/')
             if kind not in MODEL_KINDS or op not in ('AUTO','MOBILE','PREVIEW','ROOF','ANIMAL_QUALITY'): raise ValueError('MARE_ASSET_OPERATION')
             if op=='ROOF':
-              if kind not in ('Town','Castle','Interior') or any(type(item.get(k)) not in (int,float) or not lo<=item[k]<=hi for k,lo,hi in (('eaveRatio',.55,.88),('riseScale',.75,1.30))): raise ValueError('MARE_ASSET_ROOF_SPEC')
+              if kind not in ('Town','Castle','Interior') or type(item.get('riseScale')) not in (int,float) or not .75<=item['riseScale']<=1.30: raise ValueError('MARE_ASSET_ROOF_SPEC')
+              if 'eaveRatio' in item and (type(item['eaveRatio']) not in (int,float) or not .55<=item['eaveRatio']<=.88): raise ValueError('MARE_ASSET_ROOF_SPEC')
             elif set(item)&{'eaveRatio','riseScale'}: raise ValueError('MARE_ASSET_UNEXPECTED_ROOF_SPEC')
             if op=='ANIMAL_QUALITY' and kind!='Animals': raise ValueError('MARE_ASSET_ANIMAL_SCOPE')
             seen.add(key);jobs.append((item,kind,name,op))
@@ -405,7 +406,10 @@ jobs:
               elif op=='ANIMAL_TEXTURE':
                 result['processingNotes']=glb_tool.mobile(str(src),str(out),1.,True,512,learning_root)
               elif op=='ROOF':
-                recipe={'bodyPlan':'WORLD','detail':'KEEP','architecture':{'eaveRatio':row['eaveRatio'],'riseScale':row['riseScale']}}
+                architecture={'riseScale':row['riseScale']}
+                if row.get('eaveRatio') is None:architecture['autoEave']=True
+                else:architecture['eaveRatio']=row['eaveRatio']
+                recipe={'bodyPlan':'WORLD','detail':'KEEP','architecture':architecture}
                 native=directory/'native'
                 run_blender('assets/native-authoring/build-game-visual.py',['--output',native,'--asset-id','mare-essentia-'+row['key'].split('/')[1],'--profile','building','--target','roblox','--source-model',src,'--source-license','CC0-1.0','--library-parent-id',row['key'].replace('/','-'),'--library-source-sha256',row['sourceSha256'],'--reconstruct-json',json.dumps(recipe,separators=(',',':'))],directory)
                 proof=json.loads((native/'evidence.json').read_text(encoding='utf-8'))
