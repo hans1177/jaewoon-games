@@ -20,10 +20,10 @@ local function visibleMesh(piece)
 	return false
 end
 
-function Preview.ready(character, portrait, approvedOutfits, ids, detachedCopy)
+function Preview.ready(character, portrait, approvedOutfits, ids, r15RigType, detachedCopy)
 	if not character or not detachedCopy and not character.Parent or type(portrait)~="string" or portrait=="" then return nil end
 	local humanoid=character:FindFirstChildOfClass("Humanoid")
-	if not humanoid or humanoid.RigType~=Enum.HumanoidRigType.R15 then return nil end
+	if not humanoid or humanoid.RigType~=r15RigType then return nil end
 	for name in body do
 		local part=character:FindFirstChild(name)
 		if not part or not part:IsA("BasePart") then return nil end
@@ -48,7 +48,7 @@ local function disconnectAll(list)
 	table.clear(list)
 end
 
-function Preview.watch(player, frame, ids, getPortrait, draw)
+function Preview.watch(player, frame, ids, getPortrait, draw, defer, r15RigType)
 	local approvedOutfits={}
 	for key,id in ids do
 		if type(id)=="number" and id>0 and (string.match(key,"^People/outfit_captain_") or string.match(key,"^People/captain_source_")) then
@@ -62,7 +62,7 @@ function Preview.watch(player, frame, ids, getPortrait, draw)
 	local function refresh()
 		if not living or not frame.Parent then return end
 		local portrait=getPortrait()
-		local outfit=Preview.ready(character,portrait,approvedOutfits,ids)
+		local outfit=Preview.ready(character,portrait,approvedOutfits,ids,r15RigType)
 		local snapshot={portrait or false, outfit and character or false, outfit or false}
 		if outfit then
 			-- Models can replicate their descendants after their parent. A later part must not leave a partial clone frozen.
@@ -81,14 +81,14 @@ function Preview.watch(player, frame, ids, getPortrait, draw)
 			previous=snapshot
 			draw(outfit and character or nil,portrait,function(copy)
 				-- Roblox may omit an unarchivable nested outfit even when the character itself clones.
-				return Preview.ready(copy,portrait,approvedOutfits,ids,true)~=nil
+				return Preview.ready(copy,portrait,approvedOutfits,ids,r15RigType,true)~=nil
 			end)
 		end
 	end
 	local function schedule()
 		if not living or queued then return end
 		queued=true
-		task.defer(function()
+		defer(function()
 			queued=false
 			refresh()
 		end)

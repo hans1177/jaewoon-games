@@ -10217,7 +10217,7 @@ function RENDERERS.status()
 			require(Shared:WaitForChild("CaptainPreviewAppearance")).watch(player, card, AssetIds, function()
 				local current = view and view.captain
 				return current and current.portrait
-			end, redrawAppearance)
+			end, redrawAppearance, task.defer, Enum.HumanoidRigType.R15)
 			local textBox = Instance.new("Frame")
 			textBox.BackgroundTransparency = 1
 			textBox.Position = UDim2.new(0.42, 0, 0, 10)
