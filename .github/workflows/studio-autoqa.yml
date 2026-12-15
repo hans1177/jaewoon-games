@@ -216,6 +216,11 @@ jobs:
             extra_args=(-f 'backup_only=true')
             echo "MYBOX_REQUEST_DISPATCHING=$head"
           else
+          # 원본 입고는 위 분기에서 계속 실행. 마레 플레이 촬영은 직접 요청한 경우에만 실행한다.
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+            echo 'MARE_STUDIO_CAPTURE_MANUAL_ONLY'
+            exit 0
+          fi
           # 기존 마력숲 전용 검사 취소 정책 유지.
           stale=$(printf '%s' "$active_runs" | jq -r '.workflow_runs[] | select((.display_title // "") | contains(" · fantasy-survival ·")) | .id')
           while IFS= read -r id; do
