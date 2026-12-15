@@ -7,6 +7,10 @@ local GuiService = game:GetService("GuiService")
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local CardTheme = require(script.Parent:WaitForChild("CardTheme"))
 local Gallery = require(script.Parent:WaitForChild("CardGallery"))
+local ArtworkDisplay = require(script.Parent:WaitForChild("CardArtworkDisplay"))({
+	Instance = Instance, Vector2 = Vector2, UDim2 = UDim2, Color3 = Color3,
+	Enum = Enum, UDim = UDim, task = task,
+})
 local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
@@ -327,7 +331,7 @@ function DeckBuilder.build(parent, ctx)
 	practiceTitle.Position = UDim2.fromScale(0.05, 0.065)
 	practiceTitle.Size = UDim2.fromScale(0.9, 0.15)
 	practiceTitle.ZIndex = 37
-	local practiceHelp = text(practicePanel, "① 내 손패를 누르면 카드 설명을 볼 수 있어요.\n② 다시 눌러 근접·사격 줄에 카드를 놓아요.\n③ 점수와 상대 카드를 보고 '멈추기'를 선택해요.\n④ 3판 중 2판을 먼저 이기면 승리해요.\n연습 덱은 대여품이라 내 카드로 저장되지 않아요.", 17, SEPIA, false)
+	local practiceHelp = text(practicePanel, "① 첫 손패에서 교체할 카드를 고르거나 준비 완료를 누르세요.\n② 손패를 고른 뒤 강조된 줄을 누르거나 그 줄로 끌어 놓으세요.\n③ 이번 판을 끝내려면 패스를 누르고 한 번 더 눌러 확인하세요.\n④ 3판 중 2판을 먼저 이기면 승리해요.\n연습 덱은 대여품이라 내 카드로 저장되지 않아요.", 17, SEPIA, false)
 	practiceHelp.Position = UDim2.fromScale(0.07, 0.25)
 	practiceHelp.Size = UDim2.fromScale(0.86, 0.48)
 	practiceHelp.TextXAlignment = Enum.TextXAlignment.Left
@@ -1481,7 +1485,7 @@ function DeckBuilder.build(parent, ctx)
 	gridScroll:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(scheduleGrayBindings)
 	gl:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(scheduleGrayBindings)
 
-	local function createPaintedTile(host, name, painting, culture, tier, power, copies, mono)
+	local function createPaintedTile(host, name, painting, culture, tier, power, copies, mono, unavailable)
 		local tile = Instance.new("Frame")
 		tile.BackgroundTransparency, tile.Parent = 1, host
 		local face = button(tile, "", CardTheme.inset, 14, nil)
@@ -1494,16 +1498,10 @@ function DeckBuilder.build(parent, ctx)
 			if edge then edge.Color = Color3.fromRGB(161, 161, 161) end
 			art = CardTheme.addMonochromeFace(face, ctx.AssetIds, mono.kind, mono.id, mono.source, culture, power, 2, true)
 			lazyGreyFaces[face] = true
-			if not painting then
-				local mark = text(face, "◇ 미보유", 13, Color3.fromRGB(58, 60, 64), true)
-				mark.Position, mark.Size, mark.ZIndex = UDim2.fromScale(0.04, 0.57), UDim2.fromScale(0.92, 0.22), 6
-			end
+			ArtworkDisplay.observe(face, art, if painting then "grayscale" else unavailable, 6)
 		else
 			art = CardTheme.addOriginalFace(face, ctx.AssetIds, painting, culture, tier, power, 2)
-			if not painting then
-				local pending = text(face, name, 13, INK, true)
-				pending.Position, pending.Size, pending.ZIndex = UDim2.fromScale(0.06, 0.54), UDim2.fromScale(0.88, 0.24), 6
-			end
+			ArtworkDisplay.observe(face, if painting then art else nil, unavailable, 6)
 		end
 		local titleLabel = text(tile, name, 16, if mono then Color3.fromRGB(230, 230, 230) else INK, true)
 		titleLabel.Position, titleLabel.Size = UDim2.new(0, 1, 1, -37), UDim2.new(1, -2, 0, 20)
@@ -1518,13 +1516,15 @@ function DeckBuilder.build(parent, ctx)
 		local id, leader = entry.id, entry.leader
 		local book, d = ctx.getBook(), entry.def
 		local culture = entry.culture
-		local sourceKey = if leader then (ctx.leaderArtKey and ctx.leaderArtKey(id) or "CardArt/leader_" .. id) else ctx.artKey(d)
-		local artId = ctx.AssetIds[sourceKey]
+		local sourceKey, unavailable
+		if leader then sourceKey = ctx.leaderArtKey and ctx.leaderArtKey(id) or "CardArt/leader_" .. id
+		else sourceKey, unavailable = ctx.artKey(d) end
+		local artId = sourceKey and ctx.AssetIds[sourceKey]
 		local stateText = if battleOnly[id] then "전투 전용" elseif not entry.owned then "미보유"
 			elseif leader then "지도자 · 사용 가능" else "보유 " .. tostring(book.owned[id] or 0)
 		local power = if leader or d.special then nil elseif entry.owned then CardTheme.displayedPower(BC, book, id, d) else d.power
 		local mono = if entry.owned then nil else { kind = if leader then "leader" elseif d.special then "tactic" else "unit", id = id, source = sourceKey }
-		local tile, face, art = createPaintedTile(gridScroll, d.name, artId, culture, if leader or mono then nil else book.tier[id] or 1, power, stateText, mono)
+		local tile, face, art = createPaintedTile(gridScroll, d.name, artId, culture, if leader or mono then nil else book.tier[id] or 1, power, stateText, mono, unavailable)
 		tile.LayoutOrder = index
 		if selectedTab == "deck" and not leader then
 			editorDrag.bind(face, { pool = true, id = id }, if art then art.Image else "")
@@ -1668,9 +1668,10 @@ function DeckBuilder.build(parent, ctx)
 		for seat, id in ordered do
 			local d = CB.def(id)
 			if d then
-				local artId = ctx.AssetIds[ctx.artKey(d)]
+				local key, unavailable = ctx.artKey(d)
+				local artId = key and ctx.AssetIds[key]
 				local tile, face, image = createPaintedTile(deckStrip, d.name, artId, BC.cardRegionPrefix(id),
-					book.tier[id] or 1, CardTheme.displayedPower(BC, book, id, d), nil)
+					book.tier[id] or 1, CardTheme.displayedPower(BC, book, id, d), nil, nil, unavailable)
 				tile.LayoutOrder = seat
 				table.insert(deckTiles, tile)
 				table.insert(deckTargets, { seat = seat, widget = face })
@@ -1779,7 +1780,8 @@ function DeckBuilder.build(parent, ctx)
 			if leaderCurrent ~= curLeader or not leaderFace:FindFirstChild("ExactCardArtwork") then
 				for _, layer in leaderFace:GetChildren() do layer:Destroy() end
 				leaderCulture = BC.cardRegionPrefix(fac.roster[1] or "")
-				CardTheme.addOriginalFace(leaderFace, ctx.AssetIds, artId, leaderCulture, nil, nil, 2)
+				local art = CardTheme.addOriginalFace(leaderFace, ctx.AssetIds, artId, leaderCulture, nil, nil, 2)
+				ArtworkDisplay.observe(leaderFace, if artId then art else nil, nil, 6)
 			end
 			leaderCurrent, leaderInfo = curLeader, cd
 			local label = string.format("%s · %d장 · 기초 %d점", cd and cd.name or "지도자", #saved, cur.savedPower.melee + cur.savedPower.ranged)

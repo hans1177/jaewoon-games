@@ -111,6 +111,18 @@ for key, assetId in AssetIds do
 	end
 end
 
+-- The exact face is available only while the approved image and Game ID agree.
+local function battleKey(cardId: any): (string?, string?)
+	if type(cardId) ~= "string" or cardId == "" then return nil, "missing" end
+	local key = "CardArt/" .. cardId
+	local id = AssetIds[key]
+	local approved = Art[cardId]
+	if type(id) ~= "number" or id < 1 then return nil, "missing" end
+	if not approved or approved.image ~= "rbxassetid://" .. tostring(id) then return nil, "held" end
+	return key, nil
+end
+
 return {
 	Art = Art,
+	battleKey = battleKey,
 }
