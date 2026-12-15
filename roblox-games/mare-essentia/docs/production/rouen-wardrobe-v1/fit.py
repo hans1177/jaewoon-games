@@ -914,6 +914,7 @@ def resident_inventory(argv):
   'workerFailures':len(unresolved),'initialWorkerFailures':initial_failures,'serialRetryCount':retried,'recoveredMeasurements':recovered,
   'learningRevision':learning_revision,'learningMatches':sum(bool(r.get('learningEvidenceIds')) for r in rows),
   'learnedIsolationCount':len(isolated),'measurementSeconds':round(time.monotonic()-start,3),
+  'measurementOutcomes':dict(Counter(r['measurementOutcome'] for r in rows if 'measurementOutcome' in r)),
   'learningState':'PENDING_NATIVE_EVIDENCE','nativeWearVerified':False,'registrationApproved':False}
  (out/'resident-fit-inventory.json').write_text(json.dumps(summary,indent=2,allow_nan=False),encoding='utf-8')
  print('MARE_RESIDENT_FIT_INVENTORY='+json.dumps(summary['counts'],sort_keys=True),flush=True)
@@ -942,7 +943,21 @@ def main():
    allowed.update((game/p).resolve() for p in ('people','inbox/People','inbox-hold/People'))
   if root is None or root in out.parents or out==root or src.parent not in allowed or src.suffix.lower()!='.glb' or file_hash(src)!=a.source_sha256:
    raise ValueError('Invalid private measurement input')
-  with out.open('x',encoding='utf-8') as stream:json.dump(scene_measurement(src),stream,allow_nan=False)
+  # Keep incomplete measurements out of the published private receipt.
+  import os,tempfile
+  if out.exists():raise FileExistsError(str(out))
+  payload=scene_measurement(src)
+  tmp=None
+  try:
+   with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=out.parent,prefix=out.name+'.',suffix='.tmp',delete=False) as stream:
+    tmp=Path(stream.name)
+    json.dump(payload,stream,allow_nan=False)
+    stream.flush()
+    os.fsync(stream.fileno())
+   if out.exists():raise FileExistsError(str(out))
+   os.replace(tmp,out)
+  finally:
+   if tmp is not None and tmp.exists():tmp.unlink()
   return
  if '--measure-reference' in sys.argv[sys.argv.index('--')+1:]:
   measure_reference(sys.argv[sys.argv.index('--')+1:]);return
