@@ -594447,11 +594447,170 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_ae9dc8dc67685b7d05647f02",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19754",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "fcf3b647d5e26afe0f84819660e6ae39d0089200",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19754,
+        "baseBranch": "main",
+        "headBranch": "mare/land-hunt-investment-contract",
+        "baseSha": "fcf3b647d5e26afe0f84819660e6ae39d0089200",
+        "headSha": "8b3ee6b848076432f02feeabe812b6f8c2ae61b3",
+        "mergeCommitSha": "aae800cf9e832e073d6bbe1750ee898b35a97112",
+        "mergedAt": "2026-12-15T11:01:01Z",
+        "authorLogin": "hans1177",
+        "titleHash": "6bb8581c85ba0afaf56c7a4d591b94a922e38c946d83a6b4b22fffa309900869",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/land-hunt-investment-contract",
+        "candidateSha": "8b3ee6b848076432f02feeabe812b6f8c2ae61b3"
+      },
+      "changeStats": {
+        "changedFileCount": 24,
+        "codingRelevantFileCount": 21,
+        "addedLineCount": 1085,
+        "deletedLineCount": 138,
+        "changedFiles": [
+          "roblox-games/mare-essentia/docs/FARM_NEXT_PHYSICAL_PATHS.md",
+          "roblox-games/mare-essentia/docs/LAND_HUNTING_INVESTMENT.md",
+          "roblox-games/mare-essentia/docs/MINERAL_DISCOVERY.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Economy.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FarmCultivationPrograms.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MineralDiscoveryPanel.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/People.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Ports.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PotatoCultivation.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ProductionChains.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Discovery.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/FarmOperations.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Knowledge.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/LandHuntOperations.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/MineralDiscovery.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/PlayerSnapshotGuard.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Registry.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Sailing.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/logic.test.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Economy.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FarmCultivationPrograms.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MineralDiscoveryPanel.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/People.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Ports.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PotatoCultivation.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ProductionChains.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Discovery.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/FarmOperations.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Knowledge.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/LandHuntOperations.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/MineralDiscovery.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/PlayerSnapshotGuard.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Registry.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Sailing.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/logic.test.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19754",
+        "merge-commit:aae800cf9e832e073d6bbe1750ee898b35a97112",
+        "base-main:fcf3b647d5e26afe0f84819660e6ae39d0089200"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4360
+    "total": 4361
   }
 }
