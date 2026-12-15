@@ -13,7 +13,7 @@ return function(D, S)
 		return StockholmIronStory.view(D,S,state,ctx,sites)
 	end
 	local function stockholmIronLore(state,card,lore)
-		return StockholmIronStory.lore(S,state,card,lore)
+		return StockholmIronStory.lore(D,S,state,card,lore)
 	end
 	-- Existing saves can retain any number of legitimately active quests.
 

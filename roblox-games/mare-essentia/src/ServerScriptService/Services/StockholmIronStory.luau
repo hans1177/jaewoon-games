@@ -1,6 +1,5 @@
 --!nonstrict
 -- Owns only this optional story's study and ending. The original board/field owns their durable evidence.
-local Episode = require(game:GetService("ReplicatedStorage").Shared.StockholmIronEpisode)
 local A = {}
 local STUDY = "iron:reviewed"
 local ENDING = {public="iron:public",sealed="iron:sealed"}
@@ -15,7 +14,7 @@ local function history(S,state)
 	return live,review,ending,review and open and sealed
 end
 
-local function atVenue(D,S,state,venue)
+local function atVenue(D,S,state,venue,Episode)
 	return state.portId == Episode.port and D.Ports.Ports[Episode.port] ~= nil
 		and D.PortEras.isOpen(Episode.port,S.State.year(state))
 		and D.Facilities.has(venue,Episode.port,S.Harbor.level(state))
@@ -24,6 +23,8 @@ local function atVenue(D,S,state,venue)
 end
 
 function A.view(D,S,state,ctx,sites)
+	local Episode=D.StockholmIronEpisode
+	if not Episode then return nil end
 	local live,review,ending,conflict = history(S,state)
 	if not live or not D.PortEras.isOpen(Episode.port,S.State.year(state)) then return nil end
 	local localPort = state.portId == Episode.port
@@ -59,10 +60,10 @@ function A.view(D,S,state,ctx,sites)
 			elseif board and board.phase=="retry" then blocked="오늘은 표본판 시도를 모두 사용했어요."
 			else blocked="스톡홀름 철광 배경이 준비돼야 표본판을 열 수 있어요." end
 		elseif stage==4 then
-			if atVenue(D,S,state,"scholar") then nextAction="review"
+			if atVenue(D,S,state,"scholar",Episode) then nextAction="review"
 			else blocked="스톡홀름 서재에서 표본을 대조할 수 있어요." end
 		elseif stage==5 then
-			if atVenue(D,S,state,"harbormaster") then nextAction="record"
+			if atVenue(D,S,state,"harbormaster",Episode) then nextAction="record"
 			else blocked="스톡홀름 항만청에서 정정본을 접수할 수 있어요." end
 		end
 	end
@@ -70,12 +71,13 @@ function A.view(D,S,state,ctx,sites)
 end
 
 function A.input(D,S,state,p)
-	if type(p)~="table" or p.id~=Episode.id or type(p.value)~="string"
+	local Episode=D.StockholmIronEpisode
+	if not Episode or type(p)~="table" or p.id~=Episode.id or type(p.value)~="string"
 		or (p.step~="review" and p.step~="record") then return false,"이 철광 사건에 맞는 요청이 아니에요." end
 	for k in p do
 		if k~="id" and k~="step" and k~="value" then return false,"철광 장부 요청을 다시 확인해 주세요." end
 	end
-	if not atVenue(D,S,state,if p.step=="review" then "scholar" else "harbormaster") then
+	if not atVenue(D,S,state,if p.step=="review" then "scholar" else "harbormaster",Episode) then
 		return false,"스톡홀름의 해당 장소에서만 진행할 수 있어요."
 	end
 	local live,review,ending,conflict = history(S,state)
@@ -93,8 +95,9 @@ function A.input(D,S,state,p)
 		else "항만청에서 품목만 정정하고 증언은 봉인했어요."
 end
 
-function A.lore(S,state,card,lore)
-	if card~=Episode.card then return lore end
+function A.lore(D,S,state,card,lore)
+	local Episode=D.StockholmIronEpisode
+	if not Episode or card~=Episode.card then return lore end
 	local _,_,ending=history(S,state)
 	if not ending then return lore end
 	local entries=table.clone(lore or {})
