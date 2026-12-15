@@ -589253,11 +589253,156 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_4ff51983eed4ba8cbdd4e94a",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19665",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "1280d0dc60ee76d63d879f2da29b47291abda64f",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19665,
+        "baseBranch": "main",
+        "headBranch": "vibe/fort-curtain-walk",
+        "baseSha": "1280d0dc60ee76d63d879f2da29b47291abda64f",
+        "headSha": "80b02c3ee53cc0d799b96337dcbbb0a3483238d6",
+        "mergeCommitSha": "9dc91b9dfb9ead428beeee72c62c0ce16cbc0503",
+        "mergedAt": "2026-12-15T06:21:08Z",
+        "authorLogin": "hans1177",
+        "titleHash": "3451dea336415d2cb8d6eb15582a972adc420ac8380f84d0cd83c1f76307a83b",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/fort-curtain-walk",
+        "candidateSha": "80b02c3ee53cc0d799b96337dcbbb0a3483238d6"
+      },
+      "changeStats": {
+        "changedFileCount": 17,
+        "codingRelevantFileCount": 14,
+        "addedLineCount": 974,
+        "deletedLineCount": 143,
+        "changedFiles": [
+          "assets/native-authoring/build-game-visual.py",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/BOSS_BRIEF.md",
+          "roblox-games/mare-essentia/docs/MARINE_ANIMAL_AND_LEGENDARY_CAPTURE_BRIEF.md",
+          "roblox-games/mare-essentia/docs/ZOOLOGY_ANIMAL_PRODUCTION_GUIDE.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Harbor.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/People.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Ports.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ProductionChains.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Facility.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Sailing.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/logic.test.luau"
+        ],
+        "codingRelevantFiles": [
+          "assets/native-authoring/build-game-visual.py",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Harbor.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/People.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Ports.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ProductionChains.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Facility.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Sailing.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/logic.test.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19665",
+        "merge-commit:9dc91b9dfb9ead428beeee72c62c0ce16cbc0503",
+        "base-main:1280d0dc60ee76d63d879f2da29b47291abda64f"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4326
+    "total": 4327
   }
 }
