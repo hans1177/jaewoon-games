@@ -67,16 +67,18 @@ end
 
 local function questNode(ctx,A,view,q,index)
 	local status, live=A.questStatus(view,q.id,q)
-	local text=q.story or q.summary
+	local archive=view.willowArchive and view.willowArchive.questId==q.id and view.willowArchive
+	local text=if archive then archive.story or archive.goal else q.story or q.summary
 	if text and text~="" then text=string.match(text,"^[^%.!?]+[%.!?]") or text end
 	local done=status=="done"
 	local port=q.portId
-	if q.exploreSite and ctx.site then
+	if not archive and q.exploreSite and ctx.site then
 		local found=ctx.site(q.exploreSite,q.id)
 		port=found and found.portId or port
 	end
-	local n=node(q.id,index,q.name,normalPort(ctx,port),stageStatus(status),if done and live then live.ending or text else text)
-	n.goal=q.summary
+	local n=node(q.id,index,archive and archive.title or q.name,normalPort(ctx,port),stageStatus(status),if done and live then live.ending or text else text)
+	n.goal=archive and archive.goal or q.summary
+	if archive then n.place="안트베르펜 서재" end
 	n.questId=q.id
 	n.knowledge=if done then ((live and live.receipt and live.receipt.discovery and live.receipt.discovery.id) or q.cardId or q.rewardCardId) else nil
 	n.battle=if done then ((live and live.receipt and live.receipt.card and live.receipt.card.id) or q.battleCardRewardId) else nil

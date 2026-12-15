@@ -401,6 +401,22 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 			buttonAction.Text,buttonAction.Visible=caption,doAction~=nil
 			return
 		end
+		local archive=not mission.firstClue and view.willowArchive and view.willowArchive.questId==q.id and view.willowArchive
+		if archive then
+			local caption=""
+			doAction=nil
+			details.Text=archive.ending or archive.story or archive.goal
+			reward.Text=if archive.ending then "개인 백과에 보관한 수도원 사본" else archive.blocked or archive.goal
+			if archive.ending and states[i]=="done" then
+				caption="백과 자세히"
+				doAction=function() ctx.onReward(archive.cardId,false) end
+			elseif i==ready and archive.ready and (states[i]=="active" or states[i]=="available") and ctx.onWillowArchiveStudy then
+				caption="서재 기록 보기"
+				doAction=function() ctx.onWillowArchiveStudy(q.id,archive.cardId) end
+			end
+			buttonAction.Text,buttonAction.Visible=caption,doAction~=nil
+			return
+		end
 		local fieldId=if mission.firstClue then clue.siteId else q.exploreSite
 		local expected=fieldId and ctx.site(fieldId,q.id) or ctx.localDiscovery()
 		local port=q.portId and ctx.Ports.Ports[q.portId]
@@ -449,7 +465,8 @@ local function discoveryPath(list: any, story: any, view: any, ctx: any, accent:
 		local badge=label(node,if states[i]=="done" then "✓" elseif i==ready then "•" else "–",UDim2.new(1,-13,1,-13),UDim2.fromOffset(15,15),11,true)
 		badge.TextXAlignment,badge.BackgroundTransparency,badge.BackgroundColor3=Enum.TextXAlignment.Center,0,BACK
 		round(badge,7)
-		local caption=label(map,if mission.firstClue then "첫 발견" else mission.q.name,UDim2.new((i-1)*dx,2,0,108),UDim2.new(dx,-4,0,18),12,true)
+		local archive=view.willowArchive and view.willowArchive.questId==mission.q.id and view.willowArchive
+		local caption=label(map,if mission.firstClue then "첫 발견" elseif archive then archive.title else mission.q.name,UDim2.new((i-1)*dx,2,0,108),UDim2.new(dx,-4,0,18),12,true)
 		caption.TextXAlignment=Enum.TextXAlignment.Center
 	end
 	buttonAction=button(strip,"ExploreExistingQuest","",UDim2.new(1,-135,0,184),UDim2.fromOffset(126,44),accent,function()

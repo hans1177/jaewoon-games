@@ -4638,6 +4638,18 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			if not H.openHistoryFromStory then return end
 			if H.openHistoryFromStory(id,function() H.openStoryLink("history",id) end) then close() end
 		end,
+		onWillowArchiveStudy=function(id,cardId)
+			local archive=view and view.willowArchive
+			if busy or inField or H.sceneBusy or sailingNow or not archive or not archive.ready
+				or id~=archive.questId or cardId~=archive.cardId or not view.player or view.player.portId~=archive.portId then return end
+			for _,c in (view.codex and view.codex.cards) or {} do
+				if c.id==cardId and c.studyReady and not c.found then
+					close(); closeDeck()
+					H.goAdvice("scholar",{portId=archive.portId,cardId=c.id})
+					return
+				end
+			end
+		end,
 		onReport=function(id,storyRegion,selectedNode,previous)
 			local record=view.cardAcquisition and view.cardAcquisition.report
 			if busy or not record or record.id~=id or record.status~="ready" or not record.facility or rules.questStatus(view,previous)~="done" then return end

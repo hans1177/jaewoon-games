@@ -584,7 +584,28 @@ return function(D, S)
 		return D.Quests.CardAcquisition.recordStep(route,a,"Naval")
 	end
 
-	local function storyOf(quest)
+	-- Only an exact earned origin may replace the historical pharmacy ending.
+	local function willowArchivePresentation(state,quest)
+		if not state or not quest or quest.id~="q_willow_medicine" or not S.Discovery or not S.Discovery.willowArchiveOrigin then return nil end
+		local card=D.Cards.ById[quest.cardId]
+		if not card then return nil end
+		local owned=state.discovered[quest.cardId]==true and S.Discovery.willowArchiveOrigin(state,card)
+		if not owned and state.discovered[quest.cardId] then return nil end
+		local possible,blocked=S.Discovery.willowArchiveStudy(state,card)
+		if not owned and not possible then return nil end
+		local opened=owned or (blocked==nil and not state.quests.done[quest.id] and visible(state,quest))
+		return {
+			questId=quest.id, cardId=quest.cardId, portId=quest.portId,
+			title="서재의 수도원 장부", goal="안트베르펜 서재에서 수도원 장부 대조",
+			story=if opened then "서재의 학자가 물에 젖은 장부를 펼쳤다. “옮겨 적은 문장에는 누가 직접 보았는지 없군요.” 선장은 강변 표본을 꺼냈다. 바스락거리는 말린 잎 옆으로, 실제로 본 것과 전해 들은 말을 나누어 적었다." else nil,
+			ending=if owned then "서재에서 맞춰 본 사본은 개인 백과에 남겼다. 표본에서 본 것은 본 대로 적고, 전해 들었을 뿐인 기록에는 작은 물음표를 그렸다. 학자는 장부를 닫으며 말했다. “오늘 확실해진 건 한 가지요. 아직 모르는 것을 안다고 적지 않았다는 것.”" else nil,
+			ready=not owned and opened, blocked=blocked,
+		}
+	end
+
+	local function storyOf(quest,state)
+		local archive=willowArchivePresentation(state,quest)
+		if archive and archive.ending then return archive.story,archive.ending end
 		local good = quest.goodId and D.Ports.Goods[quest.goodId]
 		local port = quest.portId and D.Ports.Ports[quest.portId]
 		return D.Quests.Story(quest, good and good.name, port and port.name)
@@ -674,8 +695,10 @@ return function(D, S)
 		if quest.courtLetter then state.story[quest.courtLetter.legacyId] = 1 end
 		state.coins += quest.rewardCoins
 		state.fame += quest.rewardFame
-		table.insert(msgs, string.format("%s: %s (+%d코인, 명성 +%d)", label, quest.name, quest.rewardCoins, quest.rewardFame))
-		local _,ending=storyOf(quest)
+		local archive=willowArchivePresentation(state,quest)
+		local completedName=if archive and archive.ending then archive.title else quest.name
+		table.insert(msgs, string.format("%s: %s (+%d코인, 명성 +%d)", label, completedName, quest.rewardCoins, quest.rewardFame))
+		local _,ending=storyOf(quest,state)
 		local canonicalRoute=quest.cardAcquisitionRegion and D.Quests.CardAcquisition.ByQuest[quest.id]
 		local answer=canonicalRoute and canonicalRoute.choiceEventId and state.story[canonicalRoute.choiceEventId]
 		if answer and canonicalRoute.choiceAfter and canonicalRoute.choiceAfter[answer] then
@@ -694,7 +717,8 @@ return function(D, S)
 					checkState.portId = follow.portId
 				end
 				if visible(checkState, follow) then
-					local parts = { follow.name }
+					local archiveFollow=willowArchivePresentation(checkState,follow)
+					local parts = { archiveFollow and archiveFollow.title or follow.name }
 					local person = follow.speaker or follow.guide
 					if not person and follow.companionId then
 						local companion = D.Specialties.CompanionById[follow.companionId]
@@ -703,7 +727,7 @@ return function(D, S)
 					if person then table.insert(parts, "담당: " .. person) end
 					local place = follow.portId and D.Ports.Ports[follow.portId]
 					if place then table.insert(parts, "목적지: " .. place.name) end
-					local facility = giverNames[follow.starterGiver]
+					local facility = if archiveFollow then "학자 서재" else giverNames[follow.starterGiver]
 					if facility then table.insert(parts, "의뢰처: " .. facility) end
 					table.insert(parts, if state.quests.active[nextId] then "진행 중" elseif isAuto(follow) then "조건 달성 시 자동 기록" else "의뢰 확인")
 					table.insert(following, table.concat(parts, " · "))
@@ -714,7 +738,7 @@ return function(D, S)
 		if #following > 0 then
 			ending ..= "\n연계 의뢰 안내\n" .. table.concat(following, "\n")
 		end
-		table.insert(msgs, "「" .. quest.name .. "」 " .. ending)
+		table.insert(msgs, "「" .. completedName .. "」 " .. ending)
 		-- [첫 카드] '첫 발견' 보상·일지는 유지하지만 자동 퀘스트 컷신을 재생하지 않는다.
 		-- [도시 자동 이벤트] 자동 달성 퀘스트는 같은 방문에서 한 편만 연출한다.
 		-- 플레이어가 수동으로 수행한 일반 의뢰 완료 장면은 종전처럼 모두 재생한다.
@@ -722,7 +746,7 @@ return function(D, S)
 			or (state._autoEventPort ~= state.portId and not (state.history and state.history.pending)))
 		if showScene then
 			state._scenes = state._scenes or {}
-			table.insert(state._scenes, sceneMeta({ kind = "end", name = quest.name, text = ending }, quest))
+			table.insert(state._scenes, sceneMeta({ kind = "end", name = completedName, text = ending }, quest))
 			if AUTO_KINDS[quest.kind] then state._autoEventPort = state.portId end
 		end
 		-- [보상 영수증] 지급 전후 직업 수치만 이번 응답에 전달한다. 저장 대상 아님.
@@ -1068,5 +1092,5 @@ return function(D, S)
 		recordCardVoyage = recordCardVoyage, cardGroundRoute = cardGroundRoute, recordCardGround = recordCardGround,
 		recordPortugalVoyage=recordPortugalVoyage, recordPortugalSchool=recordPortugalSchool,
 		courtGround=courtGround,startCourtGround=startCourtGround,recordCourtGround=recordCourtGround,
-		cardChoiceReady=cardChoiceReady,recordCardChoice=recordCardChoice,cardNavalRoute = cardNavalRoute, recordCardNaval = recordCardNaval, storyOf = storyOf, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny, confirmFirstStation = confirmFirstStation }
+		cardChoiceReady=cardChoiceReady,recordCardChoice=recordCardChoice,cardNavalRoute = cardNavalRoute, recordCardNaval = recordCardNaval, storyOf = storyOf, willowArchivePresentation = willowArchivePresentation, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny, confirmFirstStation = confirmFirstStation }
 end
