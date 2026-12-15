@@ -3750,13 +3750,13 @@ do
 		local kitchen = view.tavernKitchen
 		if kitchen and kitchen.portId == view.player.portId and kitchen.phase ~= "running" and kitchen.phase ~= "regional_done" then
 			local title = if kitchen.regional then "주점 · 현지 조리법" else "주점 · 요리와 운영권"
-			local hint = if kitchen.phase == "recipe" then "잠김 · 현지 주점의 레시피 의뢰부터 확인하세요."
+			local hint = if kitchen.phase == "recipe" then "첫 주점 수업 · 투자나 운영권 없이 재료를 가져가 레시피 카드를 배우세요."
 				elseif kitchen.regional then "보유 화물로 이 항구의 요리를 만들어 첫 손님에게 무료로 내어 보세요."
 				else "직접 요리하고 첫 손님을 대접하면 운영권 의뢰를 마칠 수 있어요."
 			local card = goal(title, hint, nil, COLORS.gold)
-			mkButton(card, "주점 활동 열기", COLORS.paper, UDim2.new(1, 0, 0, 46), function()
+			mkButton(card, "요리 개발 열기", COLORS.paper, UDim2.new(1, 0, 0, 46), function()
 				close()
-				H.goAdvice("board", { tavernKitchen = true, page = "visit" })
+				H.goAdvice("board", { tavernKitchen = true, page = "kitchen" })
 			end, true).LayoutOrder = 4
 			todo += 1
 		end
@@ -4544,6 +4544,13 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 					return
 				end
 			end
+		end,
+		onTavernRecipe=function(portId)
+			local kitchen=view and view.tavernKitchen
+			if busy or inField or H.sceneBusy or not kitchen or not view.player
+				or kitchen.portId~=portId or view.player.portId~=portId then return end
+			close()
+			H.goAdvice("board",{ tavernKitchen=true, page="kitchen" })
 		end,
 		onOpenJournalActivity=function(id)
 			if busy or inField or H.sceneBusy then return end
@@ -25956,7 +25963,7 @@ function RENDERERS.board()
 				end
 				if phase == "recipe" then
 					hint = "현지 조리법 잠김 · 주점에 "..(sample and sample.name or "재료").." 한 개를 건네요."
-					button(if kitchen.lessonReady then "조리법 배우기" else "재료 건네기", if kitchen.lessonReady then "Claim" else "TurnIn",
+					button(if kitchen.lessonReady then "레시피 카드 받기" else "재료 건네기", if kitchen.lessonReady then "Claim" else "TurnIn",
 						{questId=kitchen.recipeQuestId}, kitchen.lessonReady or (kitchen.ingredients[1] and kitchen.ingredients[1].have>=1))
 				elseif phase == "guest_cook" then
 					hint = "보유 화물로 첫 한 그릇을 조리해요."
@@ -25975,7 +25982,7 @@ function RENDERERS.board()
 				local phase, title, body, button, action, payload = kitchen.phase, "암스테르담 주방"
 				if phase == "recipe" then
 					body = "레시피 잠김 · 치즈 한 개를 주점 주인에게 건네 조리법을 배워요."
-					button, action, payload = if kitchen.lessonReady then "레시피 의뢰 완료" else "치즈 한 개 건네기",
+					button, action, payload = if kitchen.lessonReady then "레시피 카드 받기" else "치즈 한 개 건네기",
 						if kitchen.lessonReady then "Claim" else "TurnIn", {questId=kitchen.recipeQuestId}
 				elseif phase == "guest_serve" then
 					body = "수프 한 그릇 완성 · 첫 손님의 무료 시식 주문"

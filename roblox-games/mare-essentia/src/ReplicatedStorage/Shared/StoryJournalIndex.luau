@@ -2,6 +2,7 @@
 -- Read-only journal projection of existing authored stories; never accepts, travels or awards.
 local J = {}
 local RouenOrchard = require(script.Parent.RouenOrchardJournal)
+local TavernRecipes = require(script.Parent.TavernRecipeCards)
 local ORDER = { Voyage="항해", Cargo="교역", Ground="현장 조사", Naval="해전", Duel="카드 대결" }
 local rank={active=1,available=2,clue=3,done=4}
 function J.project(lat,lon)
@@ -416,6 +417,29 @@ function J.collect(ctx,view)
 		end
 		add({key="production:rouen_orchard",name=RouenOrchard.title,region="europe",category="research",nodes=ns,
 			openKind="rouenOrchard",teaser=RouenOrchard.teaser})
+	end
+	local recipe, lessonDone = TavernRecipes.progress(view.tavernKitchen, here)
+	local lessonQuest = recipe and ctx.Quests.ById[recipe.questId]
+	if recipe and lessonQuest and lessonQuest.portId == here and normalPort(ctx, here) then
+		local titles = {"주점 주인에게 배우기", "첫 한 그릇 조리", "첫 손님에게 대접"}
+		local goals = {lessonQuest.summary, "배운 조리법으로 지금 가진 화물을 써 첫 그릇을 조리하세요.",
+			"만든 음식을 기다리는 손님에게 내고 시식 이야기를 마무리하세요."}
+		local stages = {}
+		for index, title in ipairs(titles) do
+			local status = if index <= lessonDone then "done" elseif index == lessonDone+1 then "available" else "clue"
+			local stageId = if index == 1 then recipe.questId else recipe.questId .. ":" .. tostring(index)
+			local n=node(stageId,index,title,here,status,if status=="clue" then nil else goals[index])
+			n.goal=if status=="clue" then nil else goals[index]
+			if index == 1 then n.questId, n.knowledge = recipe.questId, recipe.cardId end
+			if status ~= "clue" then
+				local prose=if index==1 then (if status=="done" then lessonQuest.result else lessonQuest.story)
+					elseif index==2 then recipe.description else "아직 따뜻한 그릇을 손님에게 내자. 주점의 첫 평가는 장부가 아니라 식탁에서 시작된다."
+				n.recipeNarrative = { prose={prose or goals[index]}, lines={} }
+			end
+			table.insert(stages,n)
+		end
+		add({key="tavern-recipe:"..here,name=recipe.dish.." · 주점 첫 수업",region="shared",category="research",
+			nodes=stages,openKind="tavernRecipe",teaser=lessonQuest.summary,complete=lessonDone==3})
 	end
 	-- Some older local activities were only shown in an activity menu. Surface the same
 	-- live server quest in the journal once, without inventing quests or changing a state.
