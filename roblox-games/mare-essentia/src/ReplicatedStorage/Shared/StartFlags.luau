@@ -3,6 +3,9 @@
 local StartFlags = {}
 
 local verified = {
+	venice = {shape="lion", kind="civic_emblem", label="베네치아 · 산마르코 날개 사자"},
+	korea = {shape="seal", kind="royal_object", label="조선 · 거북 손잡이 어보"},
+	china = {shape="dragon", kind="court_motif", label="명 · 궁정 용무늬"},
 	spain = {shape="saltire", kind="dynastic_emblem", label="부르고뉴 십자 · 왕가 문장 약식"},
 	england = {shape="legacy", kind="flag", label="성 조지 십자"},
 	denmark = {shape="legacy", kind="flag", label="단네브로그"},
@@ -98,6 +101,34 @@ function StartFlags.bindRenderer(api)
 		{.67,.98},{.33,.98},{.44,.49},{.03,.58},{.03,.25},{.44,.34},
 	}
 
+	-- Original UI silhouettes, not source artwork, national flags or exact reconstructions.
+	-- Historical motifs: Carpaccio (1516), Sejong's royal seal (1450), Ming court dragon.
+	-- Other motifs are geographic identifiers only. Each point uses integer tenths.
+	local outlines = {
+		lion = {0,5,1,3,2,2,3,4,4,4,3,1,4,0,5,2,7,1,6,3,7,4,7,5,8,5,9,4,9,2,10,4,9,6,8,7,8,9,6,9,6,7,4,7,4,9,3,9,3,6,1,7,1,9,0,9,0,6,2,5},
+		seal = {0,7,2,7,2,6,1,6,2,4,4,3,6,4,7,5,9,4,10,5,9,6,8,6,7,7,10,7,10,9,0,9},
+		dragon = {10,1,8,2,8,0,7,2,6,1,5,2,4,3,5,4,7,3,7,4,6,5,4,5,3,4,1,5,0,6,0,8,2,9,5,9,7,7,5,8,3,8,2,7,2,6,4,6,5,7,5,6,7,6,8,5,9,5,9,3},
+		netherlands = {3,9,4,5,1,3,2,2,4,3,6,0,7,1,6,4,9,5,8,6,6,5,5,9,7,9,7,10,2,10,2,9},
+		ottoman = {0,2,1,0,2,2,2,8,3,8,3,5,4,4,5,3,6,4,7,5,7,8,8,8,8,2,9,0,10,2,10,9,0,9},
+		swahili = {5,0,9,6,6,6,6,7,10,6,9,8,7,9,3,9,1,8,0,7,5,7,5,6,1,6},
+		malabar = {5,0,6,0,6,2,8,1,9,2,8,3,6,4,6,5,9,4,10,5,8,6,6,6,6,7,8,7,9,8,7,9,6,8,6,10,5,10,5,8,3,9,1,8,2,7,5,7,5,6,2,6,0,5,1,4,5,5,5,4,2,3,1,2,2,1,5,2},
+		japan = {0,1,3,2,7,2,10,1,10,3,8,3,8,4,9,4,9,5,8,5,7,9,6,9,7,5,3,5,4,9,3,9,2,5,1,5,1,4,2,4,2,3,0,3},
+		new_spain = {0,2,2,2,2,4,3,4,3,2,4,2,4,4,6,4,6,2,7,2,7,4,8,4,8,2,10,2,10,9,6,9,6,7,5,6,4,7,4,9,0,9},
+	}
+	local locatorInk = {
+		netherlands = Color3.fromRGB(128, 72, 41), ottoman = Color3.fromRGB(29, 97, 91),
+		swahili = Color3.fromRGB(26, 80, 127), malabar = Color3.fromRGB(53, 101, 48),
+		japan = Color3.fromRGB(132, 42, 31), new_spain = Color3.fromRGB(102, 69, 132),
+	}
+	local silhouettes = {}
+	for key, flat in pairs(outlines) do
+		local points = {}
+		for i = 1, #flat, 2 do
+			points[#points + 1] = {flat[i] / 10, flat[i + 1] / 10}
+		end
+		silhouettes[key] = points
+	end
+
 	local function annotate(root, mark)
 		root:SetAttribute("HistoricalBadgeKind", mark.kind)
 		root:SetAttribute("HistoricalBadgeLabel", mark.label)
@@ -161,6 +192,18 @@ function StartFlags.bindRenderer(api)
 					rect(arm, x + 0.08, 0.50, 0.11, 0.23, RED).Rotation = -26
 				end
 			end
+		elseif silhouettes[mark.shape] or locatorInk[nationId] then
+			local regional = silhouettes[mark.shape] == nil
+			local size = math.min(w * 0.84, h * 0.85)
+			local icon = square(root, 0.5, 0.5, size)
+			icon.Name = regional and "RegionalLocator" or "HistoricalMotif"
+			if regional then
+				root:SetAttribute("RegionalLocatorLabel", identifiers[nationId])
+			else
+				root.BackgroundColor3 = mark.shape == "seal" and Color3.fromRGB(28, 75, 67) or Color3.fromRGB(125, 32, 46)
+			end
+			polygon(icon, silhouettes[mark.shape] or silhouettes[nationId],
+				math.clamp(math.floor(size), 14, 28), regional and locatorInk[nationId] or GOLD)
 		else
 			local text = Instance.new("TextLabel")
 			text.Name = "HistoricalBadgeUnavailable"
