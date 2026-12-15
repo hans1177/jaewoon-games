@@ -597,7 +597,7 @@ test('탐험 고정 공격과 우측 반원형 버튼은 실제 터치와 무기
   }
   assert.doesNotMatch(field,/FieldAttackCaption|FieldDodgeCaption/,'아이콘 밖 공격·회피 캡션은 만들지 않음');
   const face=field.slice(field.indexOf('local function presentFieldAction('),field.indexOf('local FieldScene = {}'));
-  assert.match(face,/button\.Text = accessibleName\s+if not art then return end[\s\S]*?button\.TextTransparency, button\.TextStrokeTransparency = 1, 1/,'원화가 없을 때만 기능명을 표시');
+  assert.match(face,/button:SetAttribute\("CombatActionLabel", accessibleName\)[\s\S]*?button:SetAttribute\("CombatIconOnly", true\)[\s\S]*?button\.Text = ""\s+button\.TextTransparency, button\.TextStrokeTransparency = 1, 1\s+if not art then return end/,'기능명은 내부에 남기고 원화가 없어도 문구를 띄우지 않음');
   assert.match(face,/if outline then outline\.Enabled = false end/,'원화 밖 장식 링 제거');
   assert.match(field,/presentFieldAction\(attackBtn, attackIcon, "일반 공격"\)/);
   assert.match(field,/presentFieldAction\(b, dodgeIcon, "회피"\)/);
