@@ -340,8 +340,8 @@ jobs:
                 paths.append(parent)
               if len(paths)>33: raise ValueError('MARE_ASSET_PARENT_LIMIT')
               subprocess.run(['git','sparse-checkout','add','--no-cone',*paths],check=True,timeout=120,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-              proof,reason=check_model_proof(kind,fn,raw,receipt,transfer_only=True)
-              if reason or not proof: raise ValueError('MARE_ASSET_SOURCE_RIGHTS_HELD')
+              proof,reason=check_model_proof(kind,fn,raw,receipt,transfer_only=True,private_processing=True)
+              if reason or not proof: raise ValueError(reason or 'MARE_ASSET_SOURCE_RIGHTS_HELD')
               if op in ('ROOF','BUILDING_VARIANTS') and (proof.get('license')!='CC0-1.0' or doc.get('skins') or doc.get('animations')): raise ValueError('MARE_ASSET_ROOF_STATIC_CC0_REQUIRED')
               actual=op
               if op=='AUTO':
@@ -397,10 +397,11 @@ jobs:
                 (directory/'source.glb').write_bytes(raw)
                 (directory/'source.glb.license.json').write_bytes(receipt)
                 rows.append({'index':index,'key':item['key'],'operation':actual,'autoIdentity':item.get('_identity'),'sourceSha256':sha,'sourceReceiptSha256':receipt_sha,'sourceBytes':len(raw),'sourceLicense':proof['license'],'skinSafe':bool(doc.get('skins')),'eaveRatio':item.get('eaveRatio'),'riseScale':item.get('riseScale')})
-            except Exception:
+            except Exception as exc:
+              reason=str(exc) if isinstance(exc,ValueError) and re.fullmatch(r'(?:MODEL_|MARE_ASSET_)[A-Z0-9_]+',str(exc)) else 'MARE_ASSET_SOURCE_HELD'
               if op=='BUILDING_VARIANTS':
-                rows.extend({'index':index+variant,'key':item['key'],'variantIndex':variant,'state':'SOURCE_HELD','registrationApproved':False} for variant in range(12))
-              else: rows.append({'index':index,'state':'SOURCE_HELD','registrationApproved':False})
+                rows.extend({'index':index+variant,'key':item['key'],'variantIndex':variant,'state':'SOURCE_HELD','reason':reason,'registrationApproved':False} for variant in range(12))
+              else: rows.append({'index':index,'key':item['key'],'state':'SOURCE_HELD','reason':reason,'registrationApproved':False})
           (root/'asset-prepare-input.json').write_text(json.dumps(rows),encoding='utf-8')
           print('MARE_ASSET_PREPARE_INPUT_COUNT='+str(sum('sourceSha256' in row for row in rows)),flush=True)
           '@ | python -I -B -
@@ -2221,28 +2222,34 @@ jobs:
           root = pathlib.Path("roblox-games/mare-essentia")
           registry = json.loads((root / "assets-registered.json").read_text())["assets"]
           ledger = json.loads((root / "assets-wanted.json").read_text())
-          approved = {row["name"]: row.get("sourceVisualContentReview", {})
+          approved = {(row.get("sceneKind"),row["name"]): row.get("sourceVisualContentReview", {})
                       for row in ledger.get("animalSourcePractice", {}).get("sceneCandidates", [])
                       if row.get("derivedPortModel") is True}
           needed = False
-          for folder in ("inbox-hold", "inbox"):
-              for file in (root / "assets" / folder / "Town").glob("*.glb.license.json"):
-                  name = file.name.removesuffix(".glb.license.json")
-                  if not re.fullmatch(r"[a-z0-9_]+", name) or registry.get("Town/" + name, {}).get("assetId"):
-                      continue
-                  try:
-                      proof = json.loads(file.read_text())
-                  except (OSError, ValueError):
-                      continue
-                  if proof.get("derived") is not True or proof.get("refinementVersion") or proof.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED"):
-                      continue
-                  # 실제 렌더 선택과 동일하게 필수 외형 누락 후보는 엔진 준비를 유발하지 않는다.
-                  if proof.get("requiredSubjectDetailsMissing") is True:
-                      continue
-                  if approved.get(name, {}).get("registrationApproved") is True and approved[name].get("sourceSha256") == (proof.get("sourceSha256") or proof.get("sha256")):
-                      continue
-                  needed = True
-                  break
+          for kind in ("Town", "Naval"):
+              for folder in ("inbox-hold", "inbox"):
+                  for file in (root / "assets" / folder / kind).glob("*.glb.license.json"):
+                      name = file.name.removesuffix(".glb.license.json")
+                      if not re.fullmatch(r"[a-z0-9_]+", name) or registry.get(kind + "/" + name, {}).get("assetId"):
+                          continue
+                      if kind=="Naval" and not re.fullmatch(r"sea_[a-z0-9_]+_(near|mid|far)",name):
+                          continue
+                      try:
+                          proof = json.loads(file.read_text())
+                      except (OSError, ValueError):
+                          continue
+                      legacy = kind=="Naval" and name.endswith("_far") and isinstance(proof.get("originalSources"),list) and proof.get("source")=="https://kenney.nl/assets/pirate-kit"
+                      if (proof.get("derived") is not True and not legacy) or proof.get("refinementVersion") or proof.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED") or proof.get("intakeMode")=="PRIVATE_ARCHIVE_ONLY":
+                          continue
+                      if proof.get("requiredSubjectDetailsMissing") is True:
+                          continue
+                      prior = approved.get((kind,name), {})
+                      if prior.get("registrationApproved") is True and prior.get("sourceSha256") == (proof.get("sourceSha256") or proof.get("sha256")):
+                          continue
+                      needed = True
+                      break
+                  if needed:
+                      break
               if needed:
                   break
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
