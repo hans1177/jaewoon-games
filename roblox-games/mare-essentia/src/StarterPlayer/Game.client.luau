@@ -12026,6 +12026,9 @@ function RENDERERS.market()
 	if page == "guild" then
 		local g, farm = view.guild, view.farmWorkshop
 		local active = (g and g.contract) or (farm and farm.contract)
+		local function acceptDelivery(request)
+			call("AcceptContract", request)
+		end
 		local function activeDelivery(c)
 			H.statStrip({ { "납품 준비", string.format("%d/%d", math.min(c.have, c.amount), c.amount), tone = if c.have >= c.amount then "good" else "key" }, { "남은 기간", tostring(c.daysLeft) .. "일", tone = if c.daysLeft <= 2 then "bad" else "key" }, { "계약 보상", H.commas(c.reward) .. "코인", tone = "good" } })
 			add(function()
@@ -12057,25 +12060,28 @@ function RENDERERS.market()
 						return mkRow(content, string.format("%s %d개 → %s", offer.goodName, offer.amount, offer.toPortName),
 							string.format("%s · 보상 %d코인 · 명성 +%d", offer.buyer, offer.reward, offer.fame), {
 								{ text = "계약", color = COLORS.blue, enabled = not active, onClick = function()
-									call("AcceptContract", { workOrder = offer.workOrder })
+									acceptDelivery({ workOrder = offer.workOrder })
 								end },
 							}, 56)
 					end)
 				end
 			end
 		end
-		if g and (hasGuild or g.contract) then
+		if hasGuild then
 			add(function() return mkHeader(content, "상인 길드 계약") end)
 			if g.contract then activeDelivery(g.contract) end
 			for _, o in g.offers do
 				add(function()
 					return mkRow(content, string.format("%s %d개 → %s", o.goodName, o.amount, o.toPortName), string.format("보상 %d코인 · 명성 +%d", o.reward, o.fame), {
 						{ text = "계약", color = COLORS.blue, enabled = not active, onClick = function()
-							call("AcceptContract", { index = o.index })
+							acceptDelivery({ index = o.index })
 						end },
 					}, 56)
 				end)
 			end
+		elseif g and g.contract then
+			add(function() return mkHeader(content, "진행 중인 길드 계약") end)
+			activeDelivery(g.contract)
 		end
 		-- 일반 길드 의뢰는 길드 건물 유무와 관계없이 기존 공개 범위를 유지한다.
 	add(function() return mkHeader(content, "길드 의뢰 보드 (7일마다 바뀌어요)") end)
