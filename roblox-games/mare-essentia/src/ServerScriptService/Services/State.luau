@@ -4,6 +4,8 @@
 
 local InductionWorkshop = require(script.Parent.InductionWorkshop)
 local MarketOperator = require(script.Parent.MarketOperator)
+local WorkshopOperator = require(script.Parent.WorkshopOperator)
+local WorkshopResearchProof = require(script.Parent.WorkshopResearchProof)
 local TavernKitchen = require(script.Parent.TavernKitchen)
 
 return function(D)
@@ -230,7 +232,7 @@ return function(D)
 	end
 
 	function State.cargoUsed(state)
-		local total = 0
+		local total = WorkshopOperator.reservedQuantity(state, D)
 		for _, qty in state.cargo do
 			total += qty
 		end
@@ -1164,6 +1166,13 @@ return function(D)
 			end
 		end
 		local restored: any = s
+		if type(saved.stats) == "table" then
+			s.stats.workshopResearchReceipts = WorkshopResearchProof.restore(s, saved.stats.workshopResearchReceipts)
+		end
+		if saved.workshopOperator ~= nil then
+			restored.workshopOperator = WorkshopOperator.record(saved.workshopOperator, D)
+			restored._workshopOperatorInvalid = restored.workshopOperator == nil or nil
+		end
 		restored.inductionWorkshop = InductionWorkshop.record(saved.inductionWorkshop, s.day)
 		if type(saved.stats)=="table" and type(saved.stats.knowledgeChestTaken)=="table" then
 			local restore:any=s.stats
@@ -1275,6 +1284,7 @@ return function(D)
 		-- The existing DataStore call can yield before writing. Keep the
 		-- captured coin balance, charged receipt, choices, order and ownership together.
 		local stats = table.clone(state.stats)
+		stats.workshopResearchReceipts = WorkshopResearchProof.restore(state, stats.workshopResearchReceipts)
 		if stats.buildProjects then stats.buildProjects = D.PortBuildings.Projects.sanitize(stats.buildProjects) end
 		local portStages = {}
 		for portId, stages in state.portStages or {} do portStages[portId] = table.clone(stages) end
@@ -1305,6 +1315,7 @@ return function(D)
 			royalGrant = state.royalGrant,
 			municipalSale = state.municipalSale,
 			marketOperator = MarketOperator.restore(state.marketOperator, D.Ports),
+			workshopOperator = WorkshopOperator.record(state.workshopOperator, D),
 			tavernKitchen = if state.tavernKitchen then TavernKitchen.restore(state.tavernKitchen) else nil,
 			researchFirst = if D.FirstTechnologyResearch then D.FirstTechnologyResearch.read(state) else nil,
 			fame = state.fame,

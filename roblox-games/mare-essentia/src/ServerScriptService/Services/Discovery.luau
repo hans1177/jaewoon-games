@@ -2,6 +2,8 @@
 -- Discovery.luau · 원본 발견 서비스: 방문/연구/탐험 경로와 등급·시대 검증
 -- 탐험과 학자 방문: 도감 카드를 발견하면 코인, 명성, 모험 경험치를 받는다.
 
+local WorkshopResearchProof = require(script.Parent.WorkshopResearchProof)
+
 return function(D, S)
 	local handlers = {}
 	-- [탐험 숙련] 각 게임 상태별로 진행 중인 한 번의 탐험만 임시로 추적한다.
@@ -57,6 +59,8 @@ return function(D, S)
 	-- [2/3 연계 연구] 기존 도감·연구·동료·퀘스트 저장만 읽는다.
 	local function cardBlockReason(state, card)
 		if not card then return "존재하지 않는 카드예요" end
+		local workshopBlock = WorkshopResearchProof.studyBlock(D, S, state, card.id)
+		if workshopBlock then return workshopBlock end
 		local year = S.State.year(state)
 		if card.fromYear and year < card.fromYear then
 			return string.format("%d년 이후 연구할 수 있는 지식이에요", card.fromYear)
