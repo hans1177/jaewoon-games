@@ -320,6 +320,27 @@ function J.collect(ctx,view)
 			complete=arc.events.lc_5 and arc.events.lc_5.done,teaser=arc.events.lc_1 and arc.events.lc_1.opening,artKnowledge="relic_lostchart"})
 	end
 
+	local elmina=ctx.Quests.ElminaGoldEpisode
+	local elminaView=view.elminaGoldEpisode
+	if elmina and elminaView then
+		local stages={}
+		for i, stage in elminaView.stages do
+			local q=ctx.Quests.ById[stage.id]
+			if q and elmina.ids[i]==q.id then
+				local n=questNode(ctx,A,view,q,i)
+				n.status=stage.status
+				n.blocked=stage.blocked
+				n.picked=stage.picked
+				n.knowledge=if stage.status=="done" then q.cardId else nil
+				table.insert(stages,n)
+			end
+		end
+		if #stages==3 then
+			add({key=elmina.key,id=elmina.key,name=elmina.name,region="africa",category="history",nodes=stages,
+				teaser=elmina.teaser,openKind="localQuest",elminaGold=true})
+		end
+	end
+
 	local history=view.history or {}
 	local function historical(e,live)
 		if not (e and e.id) then return end

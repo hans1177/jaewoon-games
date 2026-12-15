@@ -1968,6 +1968,8 @@ return function(D, S)
 		view.cardAcquisition.openingLeads=openingLeads
 		view.portStoryActions = localStoryActions(state,view)
 		view.lastBattle = state.lastBattle
+		local elmina = D.Quests.ElminaGoldEpisode
+		view.elminaGoldEpisode = elmina and elmina.project(D,S,state,view)
 		view.voyageEvent = state.voyageEvent
 		view.visitedPorts = state.stats.visited
 		view.companionStories={}

@@ -466,6 +466,10 @@ return function(D, S)
 		if route and not table.find(site.pool,observation) then return false,"이 현장에 이야기 기록이 없어요" end
 		local storyId,clueId=p.storyQuestId,p.storyClueId
 		local candidate=type(storyId)=="string" and D.Quests.ById[storyId]
+		local elmina=D.Quests.ElminaGoldEpisode
+		if candidate and elmina and candidate.id==elmina.ids[2] and state.discovered[elmina.cardId] then
+			return false,"이미 갖고 있는 금 표본은 이곳의 산지 재조사로 확인해 주세요."
+		end
 		local companionArchive=candidate and candidate.cardId and state.discovered[candidate.cardId]==true
 			and exactStorySite(state,candidate,site)
 		local blocked = if survey or acquisition or companionArchive then siteBaseBlockReason(state, site) else siteBlockReason(state, site)

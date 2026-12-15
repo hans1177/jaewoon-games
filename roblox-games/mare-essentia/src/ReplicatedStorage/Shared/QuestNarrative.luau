@@ -25,6 +25,7 @@ add(require(script.Parent.EastAsiaChapterNarrative))
 add(require(script.Parent.EarlyCampaignWarNarratives))
 add(require(script.Parent.EarlyRegionalQuestNarratives))
 add(require(script.Parent.RegionalScholarQuestNarratives))
+add(require(script.Parent.ElminaGoldEpisode).narrative)
 
 local Narrative = {}
 function Narrative.forStage(questId: unknown, nodeId: unknown, status: unknown): Scene?

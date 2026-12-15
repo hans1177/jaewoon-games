@@ -678,6 +678,22 @@ function P.using(rt)
 					rightButton("OpenLinkedJournalActivity",activity,function() ctx.onOpenJournalActivity(chosen.questId) end)
 				end
 			end
+			if row.elminaGold then
+				local episode=view.elminaGoldEpisode
+				local nextAction=episode and episode.nextAction
+				if chosen.picked then right("ElminaRecordedDecision",chosen.picked,24,15,false,PAPER_META) end
+				if chosen.blocked then right("ElminaFieldBlock",chosen.blocked,24,15,false,PAPER_META) end
+				if nextAction and nextAction.id==chosen.id and chosen.id==row.next.id and ctx.onElminaEpisode then
+					if nextAction.kind=="choice" then
+						for _, option in nextAction.choices do
+							rightButton("ElminaDecision_"..option.value,option.label,function() ctx.onElminaEpisode(chosen.id,nextAction.kind,option.value) end)
+						end
+					else
+						local copy=if nextAction.kind=="claim" then "확인한 산지 기록 연결" elseif nextAction.kind=="resurvey" then "사금터에서 산지 재확인" else "사금터 현장 조사"
+						rightButton("ElminaFieldRecord",copy,function() ctx.onElminaEpisode(chosen.id,nextAction.kind) end)
+					end
+				end
+			end
 			if chosen.knowledge then
 				local k=ctx.knowledgeDef(chosen.knowledge)
 				if k then right("StoryKnowledgeName","발견 기록 · "..k.name,21,15,true,PAPER_INK) end

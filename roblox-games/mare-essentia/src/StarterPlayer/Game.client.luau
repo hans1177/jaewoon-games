@@ -4446,6 +4446,10 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 	local bc = require(Shared:WaitForChild("BoardingCards"))
 	local quests = require(Shared:WaitForChild("Quests"))
 	local rules=quests.CardAcquisition
+	local elmina=quests.ElminaGoldEpisode
+	if elmina and questId and elmina.isQuest(questId) and view.elminaGoldEpisode then
+		journalFocus=journalFocus or {key=elmina.key,node=questId}
+	end
 	local firstCrew=questId and (rules.CompanionByQuest[questId] or rules.CompanionJoinByQuest[questId])
 	if firstCrew and not eventId then eventId="companion:"..firstCrew.id; region=firstCrew.region end
 	local route=questId and rules.ByQuest[questId]
@@ -4487,6 +4491,33 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 		end,
 		journalActivity=function(id)
 			return H.journalActivityFor(id)
+		end,
+		onElminaEpisode=function(id, kind, value)
+			local episode=view and view.elminaGoldEpisode
+			local action=episode and episode.nextAction
+			if busy or inField or H.sceneBusy or not elmina or not action
+				or action.id~=id or action.kind~=kind or view.player.portId~=elmina.portId then return end
+			if kind=="choice" or kind=="claim" then
+				if kind=="choice" then
+					local allowed=false
+					for _, option in action.choices do if option.value==value then allowed=true; break end end
+					if not allowed then return end
+				end
+				local result=H.call(if kind=="choice" then "StoryChoose" else "Claim",{questId=id,value=value})
+				if result and result.ok then
+					close(); closeDeck()
+					task.defer(H.openCardAcquisition,nil,nil,nil,nil,nil,nil,true,nil,nil,nil,nil,{key=elmina.key})
+				end
+			elseif kind=="field" or kind=="resurvey" then
+				for _, site in view.sites or {} do
+					if site.id~=elmina.siteId or site.portId~=elmina.portId then continue end
+					close(); closeDeck()
+					if kind=="resurvey" then H.startField(site,nil,nil,nil,true)
+					else H.startField(site,nil,{id=id,region="africa",node=2}) end
+					if not inField then H.openCardAcquisition(nil,nil,nil,id,nil,nil,true) end
+					return
+				end
+			end
 		end,
 		onOpenJournalActivity=function(id)
 			if busy or inField or H.sceneBusy then return end

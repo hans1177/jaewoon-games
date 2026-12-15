@@ -669,6 +669,12 @@ table.insert(Quests, { id="q_side_new_spain_1", name="아래로 떨어지지 않
 table.insert(Quests, { id="q_side_new_spain_2", name="돌의 달력", routeName="탕 소리가 두 번 나는 우물", leadSource="광산 감독의 기록", difficulty=2, kind="discover_card", portId="veracruz", exploreSite="veracruz_road", cardId="am_aztec_calendar", amount=1, strand="history", summary="멕시코시티 가는 길 현장 조사", story="사라지는 물을 기록한 날짜가 장부마다 다르다. 석공이 보여 준 옛 달력의 표기를 조사해, 서로 다른 글에서 같은 날을 일컫고 있었는지 확인하자.", result="적어 둔 날이 다르다고 한쪽이 없는 일을 쓴 건 아니었다. 감독은 동생이 그날을 가리킨 방식을 자기가 몰랐다고 장부 구석에 적었다.", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_new_spain_1" } :: Quest)
 table.insert(Quests, { id="q_side_new_spain_3", name="돌이 기억한 방향", routeName="탕 소리가 두 번 나는 우물", leadSource="광산 감독의 기록", difficulty=3, kind="discover_card", portId="veracruz", exploreSite="veracruz_road", cardId="am_obsidian_aztec", amount=1, strand="history", summary="멕시코시티 가는 길 현장 조사", story="다른 지역으로 흘러간 물건의 길을 단정하기 전에 검은 돌의 산지 기록을 확인하자. 감독은 물가에 놓인 돌을 가져가는 대신 어느 쪽에서 왔는지 배우려 한다.", result="감독은 예전 장부의 동생 이름을 지우지 않고 옆에 자기 이름을 더했다. 물 아래 괴물이 있었는지는 여전히 사람마다 다르게 말했다. 다만 그 뒤로는 목소리를 두 번 들었다는 아이를 아무도 혼내지 않았다.", rewardCoins=300, rewardFame=12, rewardCareer="adventure", rewardXp=60, after="q_side_new_spain_2" } :: Quest)
 
+local ElminaGoldEpisode = require(script.Parent.ElminaGoldEpisode)
+for _, row in ElminaGoldEpisode.rows do
+	-- Copy the stable metadata before the default lore pass augments each quest.
+	table.insert(Quests, table.clone(row) :: Quest)
+end
+
 -- 독립 서브퀘: 실제 데지마 교역·목판 인쇄에서 영감을 받은 창작 사건.
 table.insert(Quests, { id="q_side_dejima_interpreter_1", name="인수표의 낯선 이름", routeName="거꾸로 찍힌 이름", leadSource="필사공의 인수표", difficulty=1, kind="discover_card", portId="nagasaki", exploreSite="nagasaki_dejima", cardId="site_dejima", amount=1, strand="history", summary="데지마 교역소에서 두 인수표가 쓰인 장소를 확인", story="나가사키의 필사공 치요가 구리 창고의 같은 짐에 붙었다는 인수표 두 장을 가져왔다. 한 장은 통역인 이름이, 다른 장은 화주 이름이 적힌 자리라며 서로 다른 사람을 부른다. 창고와 문서가 오가는 곳을 조사해서, 두 종이가 정말 같은 일을 기록한 건지 살피자.", result="창고에서 적은 인수표는 짐을 받은 사람을, 바깥에 보낸 사본은 통역을 거쳐 신고한 화주를 적었다. 이름이 다르다고 짐을 바꿨다는 뜻은 아니다. 치요는 혼자 베껴 썼던 기록을 다시 펴고, 종이보다 구리 자체를 먼저 보자고 한다.", rewardCoins=100, rewardFame=5, rewardCareer="adventure", rewardXp=30 } :: Quest)
 table.insert(Quests, { id="q_side_dejima_interpreter_2", name="구리 위의 반쪽 표식", routeName="거꾸로 찍힌 이름", leadSource="필사공의 인수표", difficulty=2, kind="discover_card", portId="nagasaki", exploreSite="nagasaki_dejima", cardId="min_copper_ingot", amount=1, strand="history", summary="구리 창고에서 인수표에 찍힌 표식과 구리 포장을 대조", story="두 서류는 한 모서리가 깎인 같은 표식을 썼지만 한쪽은 반대 방향이다. 구리 묶음에 남은 표식을 살펴서, 이게 서로 다른 창고의 물건인지 한 표식을 다르게 옮긴 것인지 구별하자.", result="구리 묶음의 표식은 한 방향뿐이었다. 치요는 인수표 한 장을 목판에서 본 대로 베꼈다고 인정한다. 누가 도장을 바꾼 게 아니라 찍기 전과 찍은 뒤를 섞어 적었을 가능성이 생겼다.", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_dejima_interpreter_1" } :: Quest)
@@ -1255,6 +1261,7 @@ return {
 	Quests = Quests,
 	ById = ById,
 	CardAcquisition = CardAcquisition,
+	ElminaGoldEpisode = ElminaGoldEpisode,
 	HarborStoryLeads = require(script.Parent.HarborStoryLeads),
 	Grade = Grade,
 	Story = Story,
