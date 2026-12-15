@@ -1108,7 +1108,7 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             "nativeRuntimeVerified": False, "assets": imported_rows,
         }
         progress["residentAppearance"]["privateRefinementHandoff"] = resident_refinement_handoff(
-            root, policy, trial, static_ids)
+            root, read_json("company-learning/platform-release-roadmap.json"), trial, static_ids)
         print("MARE_RESIDENT_IMPORTED_BINDING", json.dumps({
             "scanState": scan_state, "sourceCount": len(states),
             "states": progress["residentAppearance"]["importedOriginalBinding"]["states"],
