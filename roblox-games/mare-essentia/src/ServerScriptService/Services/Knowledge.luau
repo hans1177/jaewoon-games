@@ -108,7 +108,7 @@ return function(D, S)
 		end
 		if p.cultivationGoodId ~= nil then
 			local cultivation = if p.cultivationGoodId == "potato" then D.PotatoCultivation
-				elseif p.cultivationGoodId == "maize" then D.MaizeCultivation else nil
+				elseif p.cultivationGoodId == "maize" then D.MaizeCultivation elseif p.cultivationGoodId == "apple" then D.AppleOrchardStudy else nil
 			if cultivation then return cultivation.report(D, S, state, p) end
 			return false, "현재 재배 연구 안내를 열 수 없어요."
 		end

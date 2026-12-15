@@ -1186,6 +1186,10 @@ return function(D)
 			restored.maizeStudies = D.MaizeCultivation.restore(D, saved.maizeStudies, s.discovered, s.day)
 			restored._maizeStudyInvalid = restored.maizeStudies == nil or nil
 		end
+		if saved.appleOrchardStudies ~= nil and D.AppleOrchardStudy then
+			restored.appleOrchardStudies = D.AppleOrchardStudy.restore(D, saved.appleOrchardStudies, s.discovered, s.day, s.cardOrigins)
+			restored._appleOrchardStudyInvalid = restored.appleOrchardStudies == nil or nil
+		end
 		if D.Sites.BusanFarmStudy then
 			restored.farmScholarReports = D.Sites.BusanFarmStudy.restoreReport(
 				saved.farmScholarReports, s.discovered, s.cardOrigins, s.reported, s.day)
@@ -1346,6 +1350,7 @@ return function(D)
 			farmOperator = FarmOperations.restore(state.farmOperator, D.Ports, D.FarmCultivationPrograms),
 			potatoStudies = if D.PotatoCultivation then D.PotatoCultivation.restore(D, state.potatoStudies, state.discovered, state.day) else nil,
 			maizeStudies = if D.MaizeCultivation then D.MaizeCultivation.restore(D, state.maizeStudies, state.discovered, state.day) else nil,
+			appleOrchardStudies = if D.AppleOrchardStudy then D.AppleOrchardStudy.restore(D, state.appleOrchardStudies, state.discovered, state.day, state.cardOrigins) else nil,
 			farmScholarReports = state.farmScholarReports, -- 부산 논 현지 보고와 실제 연구 출처만 보존
 			cardOrigins = state.cardOrigins, -- 개인 백과 최초 발견 이력을 기존 저장 경로로 보존
 			codexLevel = state.codexLevel,

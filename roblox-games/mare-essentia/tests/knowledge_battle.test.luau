@@ -958,9 +958,12 @@ do
 end
 
 do
-	-- 해상 사건: 다양한 종류가 나오고, 크라켄은 장거리에서만 나온다
+	-- 해상 사건: 원래 종류는 유지하고, 크라켄은 확인된 북해 장거리만.
 	local seen: any = {}
-	local krakenShort = false
+	local krakenShort, krakenOutside = false, false
+	local northSea = D.Bosses.isKrakenEncounterRoute("edinburgh", "bergen")
+		and D.SeaRoutes.hasNativeRoute("edinburgh", "bergen")
+	local outside = D.Bosses.isKrakenEncounterRoute("bergen", "st_johns")
 	local rs = 12345
 	local function rng(): number
 		rs = (rs * 1103515245 + 12345) % 2147483648
@@ -968,14 +971,15 @@ do
 	end
 	for i = 1, 6000 do
 		local days = if i % 2 == 0 then 4 else 20
-		local e: any = D.Voyage.rollEvent(rng, days, nil)
+		local e: any = D.Voyage.rollEvent(rng, days, nil, northSea)
 		seen[e.kind] = true
 		if e.kind == "kraken" and days < 10 then krakenShort = true end
+		if D.Voyage.rollEvent(rng, days, nil, outside).kind == "kraken" then krakenOutside = true end
 	end
 	local n = 0
 	for _ in seen do n += 1 end
 	check("해상 사건: 25종 이상 나온다", n >= 25)
-	check("해상 사건: 크라켄은 짧은 항해에 안 나온다", not krakenShort and seen.kraken == true)
+	check("해상 사건: 크라켄은 확인된 북해 장거리에서만 나온다", northSea and not krakenShort and not krakenOutside and seen.kraken == true)
 end
 
 do

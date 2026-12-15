@@ -22,25 +22,29 @@ local function validGood(D)
 end
 
 local function validCard(D, state, id)
-	return type(id) == "string" and P.cards[id] == true and state.discovered and state.discovered[id] == true
+	local okay = type(id) == "string" and P.cards[id] == true and state.discovered and state.discovered[id] == true
 		and D.Cards.ById[id] ~= nil and D.Cards.ById[id].field == "Botany"
+	if not okay or not program.originSite then return okay end
+	local origin = state.cardOrigins and state.cardOrigins[id]
+	return type(origin) == "table" and origin.method == "explore" and origin.siteId == program.originSite
+		and origin.portId == program.portId and day(origin.day) and day(state.day) and origin.day <= state.day
 end
 
 local function qualified(D, S, state)
-	return validGood(D) and D.Ports.Ports[state.portId] ~= nil and day(state.day)
+	return validGood(D) and (not program.portId or state.portId == program.portId) and D.Ports.Ports[state.portId] ~= nil and day(state.day)
 		and D.PortEras.isOpen(state.portId, S.State.year(state))
 		and not state.pendingBattle and not state.war and not state.voyageChoice
 		and D.Facilities.has("scholar", state.portId, S.Harbor.level(state))
 end
 
-function P.restore(D, raw, discovered, now)
+function P.restore(D, raw, discovered, now, origins)
 	if raw == nil then return nil end
 	if type(raw) ~= "table" or type(discovered) ~= "table" or not day(now) then return nil end
 	local result = {}
 	for port, value in raw do
-		if type(port) ~= "string" or not D.Ports.Ports[port] or type(value) ~= "table" or value.portId ~= port
+		if type(port) ~= "string" or not D.Ports.Ports[port] or (program.portId and port ~= program.portId) or type(value) ~= "table" or value.portId ~= port
 			or value.goodId ~= P.goodId or value.source ~= "local_scholar_report" or not day(value.day) or value.day > now
-			or not validCard(D, { discovered = discovered }, value.cardId) then return nil end
+			or not validCard(D, { discovered = discovered, cardOrigins = origins, day = value.day }, value.cardId) then return nil end
 		result[port] = { portId = port, goodId = P.goodId, cardId = value.cardId, source = value.source, day = value.day }
 	end
 	return next(result) and result or nil
@@ -53,10 +57,10 @@ function P.canPreserve(D, previous, incoming)
 	local after = incoming[program.studyKey]
 	if before == nil and after == nil then return true end
 	if after == nil then return false end
-	local validated = P.restore(D, after, incoming.discovered, incoming.day)
+	local validated = P.restore(D, after, incoming.discovered, incoming.day, incoming.cardOrigins)
 	if not validated then return false end
 	if before == nil then return true end
-	local old = P.restore(D, before, previous.discovered, previous.day)
+	local old = P.restore(D, before, previous.discovered, previous.day, previous.cardOrigins)
 	if not old then return false end
 	for port, rec in old do
 		local saved = validated[port]
@@ -75,7 +79,7 @@ function P.report(D, S, state, payload)
 	end
 	if not validCard(D, state, payload.cardId) then return false, "먼저 백과사전에서 " .. label .. " 지식카드를 얻으세요." end
 	if state[program.invalidKey] then return false, "저장된 재배 조사 기록을 확인할 수 없어요." end
-	local old = P.restore(D, state[program.studyKey], state.discovered, state.day)
+	local old = P.restore(D, state[program.studyKey], state.discovered, state.day, state.cardOrigins)
 	if state[program.studyKey] ~= nil and not old then return false, "저장된 재배 조사 기록을 확인할 수 없어요." end
 	local records = old or {}
 	if records[state.portId] then return true, "이 항구에 같은 " .. label .. " 재배 연구를 이미 기록했어요." end
@@ -98,10 +102,12 @@ function P.view(D, S, state)
 	local daysSaved = math.clamp(if type(actual) == "number" and actual == actual then math.floor(actual) else 0, 0, 2)
 	local days = program.requiredDays - daysSaved
 	return { questId = P.dossierId, title = label, portId = state.portId, goodId = P.goodId, cardId = rec and rec.cardId or cardId,
-		phase = if rec then (if state.day >= rec.day + days then "ready" else "studying") elseif cardId then "report" else "card",
+		phase = if rec then (if state.day >= rec.day + days then "ready" else "studying") elseif cardId then "report"
+			elseif program.originSite then "site" else "card",
+		originSite = program.originSite, orchard = program.orchard == true,
 		canReport = rec == nil and cardId ~= nil, startDay = rec and rec.day, requiredDays = days, investmentDaysSaved = daysSaved,
 		daysLeft = rec and math.max(0, rec.day + days - state.day) or nil,
-		seed = math.max(0, tonumber(state.cargo and state.cargo[P.goodId]) or 0) }
+		seed = if program.orchard then nil else math.max(0, tonumber(state.cargo and state.cargo[P.goodId]) or 0) }
 end
 
 -- The account can reuse the same research for successive batches at this site.
@@ -109,7 +115,7 @@ end
 function P.plantBlock(D, S, state)
 	local v = P.view(D, S, state)
 	if not v or v.phase ~= "ready" then return "같은 항구 학자에게 " .. label .. " 카드를 보고하고 현지 재배 연구를 끝내세요." end
-	if v.seed < 1 then return "파종할 실제 " .. label .. " 화물 1개가 필요해요." end
+	if not program.orchard and v.seed < 1 then return "파종할 실제 " .. label .. " 화물 1개가 필요해요." end
 	return nil
 end
 
@@ -120,6 +126,22 @@ function P.activeFarm(D, S, state)
 	if not qualified(D, S, state) then return nil end
 	local auth = S.Econ.cityInvestmentContext(state)
 	if not auth or auth.embargo or auth.crisis then return nil end
+	if program.orchard then
+		-- This pilot maintains a real existing stand; edible cargo never starts a sapling.
+		local assets = D.AssetIds
+		if not assets or assets[program.siteAsset] ~= program.siteAssetId
+			or assets[program.plantAsset] ~= program.plantAssetId or assets[program.cargoAsset] ~= program.cargoAssetId
+			or not table.find(D.Ports.Ports[state.portId].produces, P.goodId) then return nil end
+		local found
+		for _, candidate in (D.Sites and D.Sites.Sites) or {} do
+			if candidate.id == program.originSite and candidate.portId == state.portId
+				and table.find(candidate.pool, P.baseCardId) and (not candidate.fromYear or S.State.year(state) >= candidate.fromYear)
+				and (not candidate.toYear or S.State.year(state) <= candidate.toYear) then found = true; break end
+		end
+		local real = found and S.Econ.town(state, state.portId)
+		return if real and real.buildings and (real.buildings.farm or 0) >= 1
+			then { scene = program.originSite, asset = program.siteAsset, label = "루앙 노르망디 사과 과수원" } else nil
+	end
 	if P.goodId == "potato" and state.portId == "dublin" then
 		for _, site in (D.Sites and D.Sites.Sites) or {} do
 			if site.id == "dublin_potatoes" and site.portId == state.portId
@@ -141,7 +163,7 @@ end
 
 local potato = make(Catalog.portable.potato)
 function potato.forGood(id)
-	local program = Catalog.portable[id]
+	local program = Catalog.operations[id]
 	return program and table.freeze(make(program)) or nil
 end
 return table.freeze(potato)

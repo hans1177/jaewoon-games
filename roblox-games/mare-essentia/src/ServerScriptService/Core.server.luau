@@ -33,7 +33,8 @@ local D = {
 	Sites = require(Shared:WaitForChild("Sites")),
 	PotatoCultivation = CropStudy,
 	MaizeCultivation = CropStudy.forGood("maize"),
-	FarmCultivationPrograms = require(Shared:WaitForChild("FarmCultivationPrograms")).portable,
+	AppleOrchardStudy = CropStudy.forGood("apple"),
+	FarmCultivationPrograms = require(Shared:WaitForChild("FarmCultivationPrograms")).operations,
 	Weapons = require(Shared:WaitForChild("Weapons")),
 	Scholars = require(Shared:WaitForChild("Scholars")),
 	Quests = require(Shared:WaitForChild("Quests")),
@@ -141,6 +142,17 @@ local ctx = {
 		local fish, whale = cargo and cargo:FindFirstChild("fish-large"), animals and animals:FindFirstChild("discovery_whale")
 		return fish ~= nil and fish:IsA("Model") and fish:FindFirstChildWhichIsA("MeshPart", true) ~= nil
 			and whale ~= nil and whale:IsA("Model") and whale:FindFirstChildWhichIsA("MeshPart", true) ~= nil
+	end,
+	-- A random Kraken must not become the generic ship when the exact source is absent.
+	-- The explicit legacy journal challenge and the real wildlife lane are separate.
+	krakenModelReady = function()
+		local assetId = D.AssetIds["Monsters/kraken"]
+		if type(assetId) ~= "number" or assetId <= 0 then return false end
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		local monsters = library and library:FindFirstChild("Monsters")
+		local model = monsters and monsters:FindFirstChild("kraken")
+		local mesh = model and model:IsA("Model") and model:FindFirstChildWhichIsA("MeshPart", true)
+		return not not (mesh and mesh.MeshId ~= "" and model:FindFirstChildWhichIsA("Bone", true))
 	end,
 	rareSeaId = function() return HttpService:GenerateGUID(false) end,
 	rareSeaModelReady = function(key, assetId)
@@ -787,7 +799,7 @@ end
 -- 수령 증서·코인과 다른 플레이 진행을 기존 한 레코드에 원자적으로 기록한다.
 local function writePlayerSnapshot(player, session, data, claim, research, reservation, marketAction, tavernBefore, industryWrite)
 	if session.state and session.state._tavernKitchenInvalid then return nil,"tavern_invalid" end
-	if session.state and (session.state._farmOperatorInvalid or session.state._potatoStudyInvalid or session.state._maizeStudyInvalid) then return nil, "farm_invalid" end
+	if session.state and (session.state._farmOperatorInvalid or session.state._potatoStudyInvalid or session.state._maizeStudyInvalid or session.state._appleOrchardStudyInvalid) then return nil, "farm_invalid" end
 	local decision
 	data.marketSaveStamp = data.marketSaveStamp or HttpService:GenerateGUID(false)
 	local stored = store:UpdateAsync(keyFor(player), function(previous)
@@ -1436,7 +1448,7 @@ local function onInvoke(player, action, payload)
 	if session.state and session.state._tavernKitchenInvalid then
 		return {ok=false,message="주방 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요."}
 	end
-	if session.state and (session.state._farmOperatorInvalid or session.state._potatoStudyInvalid or session.state._maizeStudyInvalid) then
+	if session.state and (session.state._farmOperatorInvalid or session.state._potatoStudyInvalid or session.state._maizeStudyInvalid or session.state._appleOrchardStudyInvalid) then
 		return { ok = false, message = "농장 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요." }
 	end
 	if session.industryBusy or session.pendingIndustry then
