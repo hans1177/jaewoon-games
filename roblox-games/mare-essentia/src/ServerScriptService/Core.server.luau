@@ -1432,6 +1432,12 @@ local function onInvoke(player, action, payload)
 		return { ok = ok and success == true, message = if ok then message or "" else "흔적을 확인하지 못했어요.",
 			fisheryTracks = if ok then tracks else nil, entry = if ok then entry else nil }
 	end
+	-- Optional land tracks do not run the generic quest/economy/save action loop.
+	if action == "FieldWildlifeDecision" then
+		local ok, success, message, selected = pcall(S.FieldWildlifeTracks.decide, state, payload, ctx)
+		return { ok = ok and success == true, message = if ok then message or "" else "지상 흔적을 확인하지 못했어요.",
+			fieldWildlifeTrack = if ok then selected else nil }
+	end
 	local handler = handlers[action]
 	if not handler then
 		return reply(state, false, "알 수 없는 요청")
