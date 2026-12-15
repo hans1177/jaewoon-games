@@ -58,6 +58,33 @@
       "path": "runs/49504538637"
     },
     {
+      "runId": "49506307961",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-15T09:28:16.795Z",
+      "sourceRevision": "f97ef079cc5c856b9d63ed87ec61905d165e962e",
+      "captureArtifact": {
+        "name": "studio-frames-49506307961",
+        "retentionDays": 1,
+        "runId": "49506307961"
+      },
+      "result": "FAIL",
+      "frames": 9,
+      "changedFrames": 6,
+      "summary": {
+        "plannedSteps": 1304,
+        "completedSteps": 40,
+        "plannedClicks": 15,
+        "successfulClicks": 4,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 9,
+        "abortedEarly": true
+      },
+      "path": "runs/49506307961"
+    },
+    {
       "runId": "49317575203",
       "kind": "autopilot",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
@@ -137,33 +164,6 @@
         "abortedEarly": true
       },
       "path": "runs/49500536652"
-    },
-    {
-      "runId": "49500271974",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-15T08:52:04.283Z",
-      "sourceRevision": "d908736f5dd09c20457b231b097a217c4f2a1642",
-      "captureArtifact": {
-        "name": "studio-frames-49500271974",
-        "retentionDays": 1,
-        "runId": "49500271974"
-      },
-      "result": "FAIL",
-      "frames": 9,
-      "changedFrames": 4,
-      "summary": {
-        "plannedSteps": 1304,
-        "completedSteps": 40,
-        "plannedClicks": 15,
-        "successfulClicks": 4,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 9,
-        "abortedEarly": true
-      },
-      "path": "runs/49500271974"
     },
     {
       "runId": "49433318598",
