@@ -2387,7 +2387,7 @@ def reconstruct_verified_source():
                       'historicalVisualReviewRequired':True}
     if architecture is not None:
         if (ARGS.profile!='building' or body_plan!='WORLD' or not isinstance(architecture,dict)
-                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys','interior','culture'}
+                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys','interior','culture','repairHoles'}
                 or architecture.get('scope','HEIGHT') not in ('HEIGHT','COMPONENTS')
                 or recipe.get('detail','KEEP')!='KEEP' or recipe.get('add') or recipe.get('remove')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
@@ -2421,6 +2421,13 @@ def reconstruct_verified_source():
             raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_INVALID')
         if architecture.get('interior','OPEN') not in ('OPEN','ROOMS') or (architecture.get('interior','OPEN')!='OPEN' and storeys==1):
             raise RuntimeError('BUILDING_RECONSTRUCTION_INTERIOR_INVALID')
+        repair_names=architecture.get('repairHoles',[])
+        if (not isinstance(repair_names,list) or len(repair_names)>16
+                or any(not isinstance(name,str) or not name or len(name)>128 for name in repair_names)
+                or len(set(repair_names))!=len(repair_names)
+                or (repair_names and (culture_plan is not None or rebuild_roof or shape_keys or storeys!=1
+                                      or wall_scale!=1. or architecture['riseScale']!=1.))):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_SPEC_INVALID')
     morph=recipe.get('morph',{})
     allowed_morph={'width','depth','height'} if body_plan=='WORLD' else {'head','torso','arms','legs','muscle','monster'}
     if not isinstance(morph,dict) or set(morph)-allowed_morph:
@@ -2435,6 +2442,8 @@ def reconstruct_verified_source():
         raise RuntimeError('RECONSTRUCTION_MORPH_OUT_OF_BOUNDS')
     if architecture is not None and (architecture.get('rebuildRoof') or architecture.get('storeys',1)>1) and any(value!=1. for value in morph.values()):
         raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_REQUIRES_FIXED_WALLS')
+    if architecture is not None and architecture.get('repairHoles') and any(value!=1. for value in morph.values()):
+        raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_REQUIRES_FIXED_SOURCE')
     detail=recipe.get('detail','KEEP')
     if detail not in ('KEEP','LOW_POLY','SMOOTH','EDGE_BEVEL'):
         raise RuntimeError('RECONSTRUCTION_DETAIL_UNSUPPORTED')
@@ -3759,6 +3768,136 @@ def reconstruct_verified_source():
                 modifier.levels=1
                 modifier.render_levels=1
             bpy.ops.object.modifier_apply(modifier=modifier.name)
+    if architecture is not None and architecture.get('repairHoles'):
+        # 실제 경계가 확인된 작은 표면 결손만 닫는다. 전체 벽/창/지붕 누락의 추정 복원은 금지.
+        # 원본 메시의 나머지 면·정점·UV·재질을 그대로 보존한다.
+        repair_names=architecture['repairHoles']
+        candidates={obj.name:obj for obj in original_meshes if obj.name in repair_names}
+        if set(candidates)!=set(repair_names):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_TARGET_NOT_FOUND')
+        repair_rows=[]
+        total_filled=0
+        max_diameter=min(.30,.08*min(size.x,size.y,size.z))
+        for name,obj in candidates.items():
+            roles=structural_roles.get(obj,[])
+            if (not roles or len(set(roles))!=1 or roles[0] not in ('WALL','ROOF','GABLE','FOUNDATION')
+                    or obj.data.shape_keys or obj.modifiers):
+                raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_TARGET_AMBIGUOUS:'+name)
+            if obj.data.users>1:
+                obj.data=obj.data.copy()
+            mesh=obj.data
+            bm=bmesh.new()
+            filled=0
+            skipped=0
+            before_faces=len(mesh.polygons)
+            try:
+                bm.from_mesh(mesh)
+                bm.normal_update()
+                # 열린 경계 중 분기 없이 닫힌 독립 루프만 처리한다.
+                boundary={edge for edge in bm.edges if edge.is_boundary}
+                pending=set(boundary)
+                while pending:
+                    first=pending.pop()
+                    component={first}
+                    todo=[first]
+                    while todo:
+                        edge=todo.pop()
+                        for vert in edge.verts:
+                            for neighbor in vert.link_edges:
+                                if neighbor in pending:
+                                    pending.remove(neighbor)
+                                    component.add(neighbor)
+                                    todo.append(neighbor)
+                    verts={v for edge in component for v in edge.verts}
+                    if not 3<=len(component)<=8 or len(verts)!=len(component) or any(
+                            sum(edge in component for edge in v.link_edges)!=2 for v in verts):
+                        skipped+=1
+                        continue
+                    # 인접 원본 면의 방향을 역으로 따라 새 면이 공유 모서리 방향을 보존하게 한다.
+                    first=next(iter(component))
+                    adjacent=first.link_loops[0]
+                    ordered=[adjacent.link_loop_next.vert,adjacent.vert]
+                    while len(ordered)<len(verts):
+                        nxt=[edge.other_vert(ordered[-1]) for edge in ordered[-1].link_edges
+                             if edge in component and edge.other_vert(ordered[-1])!=ordered[-2]]
+                        if len(nxt)!=1 or nxt[0] in ordered:
+                            break
+                        ordered.append(nxt[0])
+                    if len(ordered)!=len(verts) or any(not any(
+                            edge in component and edge.other_vert(ordered[k])==ordered[(k+1)%len(ordered)]
+                            and edge.link_loops[0].vert==ordered[(k+1)%len(ordered)]
+                            for edge in ordered[k].link_edges) for k in range(len(ordered))):
+                        skipped+=1
+                        continue
+                    points=[obj.matrix_world @ v.co for v in ordered]
+                    diameter=max((a-b).length for a in points for b in points)
+                    normal=Vector((0.,0.,0.))
+                    origin=points[0]
+                    for k in range(1,len(points)-1):
+                        normal+=(points[k]-origin).cross(points[k+1]-origin)
+                    if (diameter>max_diameter or diameter<1e-5 or normal.length<1e-8):
+                        skipped+=1
+                        continue
+                    normal.normalize()
+                    # 평면/볼록 결손만 자동 복원한다. 휘어진 파단면과 비볼록 구멍은 검토로 남긴다.
+                    if any(abs((p-origin).dot(normal))>max(1e-5,.015*diameter) for p in points) or any(
+                            (points[(k+1)%len(points)]-points[k]).cross(
+                                points[(k+2)%len(points)]-points[(k+1)%len(points)]).dot(normal)<=1e-10
+                            for k in range(len(points))):
+                        skipped+=1
+                        continue
+                    materials={edge.link_faces[0].material_index for edge in component}
+                    if len(materials)!=1:
+                        skipped+=1
+                        continue
+                    # 원본 UV 경계가 연속된 경우에만 복원. 아틀라스 이음매를 추측하지 않는다.
+                    uv_layers=list(bm.loops.layers.uv.values())
+                    uv_by_layer=[]
+                    consistent=True
+                    for layer in uv_layers:
+                        layer_values={}
+                        for vert in ordered:
+                            values=[loop[layer].uv.copy() for loop in vert.link_loops]
+                            if not values or any((uv-values[0]).length>1e-5 for uv in values[1:]):
+                                consistent=False
+                                break
+                            layer_values[vert]=values[0]
+                        if not consistent:
+                            break
+                        uv_by_layer.append((layer,layer_values))
+                    if not consistent:
+                        skipped+=1
+                        continue
+                    face=bm.faces.new(ordered)
+                    face.material_index=next(iter(materials))
+                    face.smooth=all(edge.link_faces[0].smooth for edge in component)
+                    for loop in face.loops:
+                        for layer,values in uv_by_layer:
+                            loop[layer].uv=values[loop.vert]
+                    if any(not edge.is_manifold for edge in component):
+                        raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_BOUNDARY_NOT_CLOSED')
+                    filled+=1
+                    if filled>=32:
+                        break
+                if filled:
+                    bm.normal_update()
+                    bm.to_mesh(mesh)
+                    mesh.update()
+            finally:
+                bm.free()
+            if filled:
+                derived.append({'kind':'REPAIRED_SURFACE_BOUNDARY','sourceMesh':name,
+                                'filledFaces':filled,'runtimeVerified':False})
+            total_filled+=filled
+            repair_rows.append({'mesh':name,'filledFaces':filled,'unresolvedBoundaryGroups':skipped,
+                                'sourceFaces':before_faces,'resultFaces':len(mesh.polygons)})
+        structural_evidence['surfaceRepair']={'targets':repair_rows,'filledFaces':total_filled,
+            'maxHoleDiameterSourceUnits':max_diameter,'requiresExplicitReviewedTargets':True,
+            'originalVerticesRetained':True,'missingWholePartsInferred':False,'runtimeVerified':False}
+        if total_filled:
+            structural_evidence['sourceTopologyPreserved']=False
+        if not total_filled:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_NO_ELIGIBLE_HOLES')
     final_triangles=0
     for obj in ASSET_OBJECTS:
         obj.data.calc_loop_triangles()
