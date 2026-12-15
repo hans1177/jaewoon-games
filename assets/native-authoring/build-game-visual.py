@@ -147,10 +147,14 @@ if ARGS.building_spec_json:
         raise RuntimeError('BUILDING_INTERIOR_STYLE_OR_STOREYS_UNSUPPORTED')
     terrain=BUILDING_SPEC.get('terrainFoundation')
     if terrain is not None:
-        if (not isinstance(terrain,dict) or set(terrain)!={'frontDrop','backDrop'}
+        if (not isinstance(terrain,dict) or not {'frontDrop','backDrop'}<=set(terrain)
+                or set(terrain)-{'frontDrop','backDrop','crossGrade'}
                 or any(not isinstance(v,(int,float)) or isinstance(v,bool)
-                       or not math.isfinite(v) or not .26<=v<=1.8 for v in terrain.values())
+                       or not math.isfinite(v) for v in terrain.values())
+                or abs(terrain.get('crossGrade',0.))>.12
                 or abs(terrain['frontDrop']-terrain['backDrop'])/BUILDING_SPEC['depth']>.18
+                or any(not .26<=terrain[key]+sign*terrain.get('crossGrade',0.)*BUILDING_SPEC['width']/2<=1.8
+                       for key in ('frontDrop','backDrop') for sign in (-1,1))
                 or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER')
                 or purpose!='HOUSE' or BUILDING_SPEC.get('columns',False)):
             raise RuntimeError('BUILDING_TERRAIN_FOUNDATION_UNSUPPORTED')
@@ -1754,34 +1758,46 @@ def building_asset():
     if terrain is None:
         prism('Architecture_Foundation',[(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],-hd,hd,timber if malay else stone)
     else:
-        # 실제 현장 전후면 높이 입력에 맞춰 기초 하단만 변경한다.
-        # 현재 지원은 횡경사 없는 단일 평면이며 벽, 지붕 및 모든 실내 바닥은 수평 유지.
+        # 전후 중심 낙차와 좌우 기울기(오른쪽으로 내려가면 양수)를 받는 단일 평면.
+        # 벽·지붕·실내 바닥은 수평으로 유지하고 기초 아래의 네 모서리만 지형에 맞춘다.
         front_drop=float(terrain['frontDrop'])
         back_drop=float(terrain['backDrop'])
         slope=(front_drop-back_drop)/d
+        cross_grade=float(terrain.get('crossGrade',0.))
         embed=.12
-        # 회전 압출의 단면 X축은 실제 -Y, 따라서 +hd가 정면이다.
-        prism('Architecture_Foundation',
-              [(-hd,-back_drop-embed),(hd,-front_drop-embed),(hd,0.),(-hd,0.)],
-              -hw,hw,stone,True)
+        corners=[(-hw,-hd),(hw,-hd),(hw,hd),(-hw,hd)]
+        corner_drops=[(front_drop if y<0 else back_drop)+cross_grade*x for x,y in corners]
+        if cross_grade==0.:
+            prism('Architecture_Foundation',
+                  [(-hd,-back_drop-embed),(hd,-front_drop-embed),(hd,0.),(-hd,0.)],
+                  -hw,hw,stone,True)
+        else:
+            foundation_vertices=[(x,y,-drop-embed) for (x,y),drop in zip(corners,corner_drops)]
+            foundation_vertices.extend((x,y,0.) for x,y in corners)
+            mesh_object('Architecture_Foundation',foundation_vertices,
+                        [(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],stone)
         landing=.85
         tread=.28
+        half_width=arch_radius+.15
+        cross_delta=abs(cross_grade)*half_width
         chosen=None
         for count in range(1,17):
             run=landing+count*tread
             approach_drop=front_drop+slope*run
             riser=approach_drop/(count+1)
-            # 앞쪽 지면이 올라가는 경우에도 모든 디딤판이 지면 위에 있어야 한다.
-            if (.10<=riser<=.18 and .20<=approach_drop<=2.5
-                    and front_drop+slope*landing>riser
-                    and riser>=max(0.,slope*tread)+.02):
-                chosen=(count,run,approach_drop,riser)
+            # 양쪽 최종 단높이와 모든 수평 디딤판의 가장 높은 지면을 확인한다.
+            min_clearance=min(front_drop+min(0.,slope*landing)-cross_delta,
+                min(front_drop+min(slope*(landing+(k-1)*tread),slope*(landing+k*tread))
+                    -cross_delta-k*riser for k in range(1,count+1)))
+            if (.10<=riser-cross_delta and riser+cross_delta<=.18
+                    and .20<=approach_drop-cross_delta and approach_drop+cross_delta<=2.5
+                    and min_clearance>=.02 and embed-cross_delta>=.02):
+                chosen=(count,run,approach_drop,riser,min_clearance)
                 break
         if chosen is None:
             raise RuntimeError('BUILDING_TERRAIN_ENTRANCE_STAIR_UNSUPPORTED')
-        count,run,approach_drop,riser=chosen
+        count,run,approach_drop,riser,min_clearance=chosen
         end=hd+run
-        half_width=arch_radius+.15
         profile=[(hd,-front_drop-embed),(end,-approach_drop-embed)]
         for k in range(count,0,-1):
             x=hd+landing+k*tread
@@ -1789,7 +1805,7 @@ def building_asset():
         profile.extend(((hd+landing,0.),(hd,0.)))
         prism('Architecture_TerrainEntranceStairs',profile,-half_width,half_width,stone,True)
         # 난간은 보행 폭 바깥으로 배치하여 정면 출입구를 가리지 않는다.
-        if approach_drop>.60:
+        if approach_drop+cross_delta>.60:
             for sign in (-1,1):
                 x=sign*(half_width-.035)
                 for k in range(count+1):
@@ -1802,9 +1818,12 @@ def building_asset():
                       [(hd+landing-.14,.87),(end-.14,-count*riser+.87),
                        (end-.14,-count*riser+.97),(hd+landing-.14,.97)],
                       x-.035,x+.035,timber,True)
-        terrain_evidence={'method':'SUPPLIED_LONGITUDINAL_GRADE',
+        terrain_evidence={'method':'SUPPLIED_COMPOUND_PLANAR_GRADE' if cross_grade else 'SUPPLIED_LONGITUDINAL_GRADE',
             'frontDropMeters':front_drop,'backDropMeters':back_drop,
-            'foundationEmbedMeters':embed,'grade':slope,'floorElevationMeters':0.,
+            'foundationEmbedMeters':embed,'grade':slope,'crossGrade':cross_grade,
+            'foundationCornerDropMeters':dict(zip(('FRONT_LEFT','FRONT_RIGHT','BACK_RIGHT','BACK_LEFT'),corner_drops)),
+            'floorElevationMeters':0.,'minimumTreadClearanceMeters':min_clearance,
+            'approachRiserRangeMeters':[riser-cross_delta,riser+cross_delta],
             'entranceRunMeters':run,'entranceRiserCount':count+1,'entranceTreadCount':count,
             'entranceRiserMeters':riser,'entranceTreadMeters':tread,
             'entranceLandingMeters':landing,'approachDropMeters':approach_drop,
