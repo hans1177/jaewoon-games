@@ -538,35 +538,107 @@ def human_motion(rig):
 
 def clothing_asset():
     global MODULE_PROVENANCE
-    verts, faces = [], []
-    segments = 24
-    sections = [(0.12,0.56,0.37),(0.32,0.55,0.36),(0.72,0.46,0.32),(1.14,0.52,0.34),(1.55,0.64,0.38),(1.78,0.49,0.30)]
-    for z, rx, ry in sections:
-        for idx in range(segments):
-            angle = idx * math.tau / segments
-            verts.append((rx*math.cos(angle),ry*math.sin(angle),z+0.035*math.cos(angle*6)))
-    for idx in range(len(sections)-1):
-        for segment in range(segments):
-            nxt=(segment+1)%segments
-            faces.append((idx*segments+segment,idx*segments+nxt,(idx+1)*segments+nxt,(idx+1)*segments+segment))
-    mesh = bpy.data.meshes.new('ClothingPatternMesh')
-    mesh.from_pydata(verts,[],faces); mesh.update()
+    # [재봉 패턴] 기준 치수 또는 호출자가 명시한 치수로 연속된 몸통/소매 표면을 만든다.
+    # 실측 인체 연결과 공식 케이지/스킨은 후속 기존 피팅 책임에서 검증한다.
+    reference={'torsoHeight':1.66,'chestWidth':1.16,'waistWidth':.92,
+        'hipWidth':1.12,'chestDepth':.72,'waistDepth':.64,'hipDepth':.74,
+        'neckWidth':.55,'neckDepth':.39,'sleeveLength':.55,
+        'upperArmDiameter':.37,'cuffDiameter':.27,'ease':.045,'fabricThickness':.012}
+    supplied=STYLE.get('garmentMeasurements')
+    if supplied is not None and (not isinstance(supplied,dict) or set(supplied)!=set(reference)):
+        raise RuntimeError('GARMENT_MEASUREMENTS_COMPLETE_REQUIRED')
+    dims=reference if supplied is None else dict(supplied)
+    if any(type(v) not in (float,int) or not math.isfinite(v) or v<=0 for v in dims.values()):
+        raise RuntimeError('GARMENT_MEASUREMENTS_INVALID')
+    h=dims['torsoHeight']; ease=dims['ease']; thickness=dims['fabricThickness']
+    if not .05<=h<=5 or not all(.08*h<=dims[k]<=1.2*h for k in
+        ('chestWidth','waistWidth','hipWidth','chestDepth','waistDepth','hipDepth',
+         'neckWidth','neckDepth','sleeveLength','upperArmDiameter','cuffDiameter')):
+        raise RuntimeError('GARMENT_MEASUREMENT_PROPORTION_INVALID')
+    if (dims['neckWidth']>=dims['chestWidth'] or dims['neckDepth']>=dims['chestDepth']
+        or dims['upperArmDiameter']>=min(dims['chestDepth'],h*.42)
+        or dims['cuffDiameter']>dims['upperArmDiameter']*1.2
+        or ease>.1*h or thickness>min(ease*.6,h*.025)):
+        raise RuntimeError('GARMENT_SEAM_PROPORTION_INVALID')
+    verts=[];faces=[];trim=[]
+    segments=24
+    hip=(dims['hipWidth']/2+ease,dims['hipDepth']/2+ease)
+    waist=(dims['waistWidth']/2+ease,dims['waistDepth']/2+ease)
+    chest=(dims['chestWidth']/2+ease,dims['chestDepth']/2+ease)
+    neck=(dims['neckWidth']/2+ease*.4,dims['neckDepth']/2+ease*.4)
+    sections=[(0.,hip),(.045,hip),(.20,hip),(.39,waist),(.55,waist),
+        (.69,chest),(.80,chest),(.91,chest),(1.,neck)]
+    for z,(rx,ry) in sections:
+        for i in range(segments):
+            angle=i*math.tau/segments
+            # Hem and neckline keep clean seams; restrained folds follow the vertical cloth.
+            fold=1+.025*math.sin(math.pi*z)**2*math.cos(angle*7)
+            verts.append((rx*fold*math.cos(angle),ry*fold*math.sin(angle),z*h))
+    # Shoulder openings remove exact torso quads. Their oriented boundaries become
+    # sleeve seam vertices; no overlapping cylinders, disconnected cuff or collar.
+    holes={1:[], -1:[]}
+    for row in range(len(sections)-1):
+        for i in range(segments):
+            nxt=(i+1)%segments
+            f=(row*segments+i,row*segments+nxt,(row+1)*segments+nxt,(row+1)*segments+i)
+            side=1 if i in (22,23,0,1) else -1 if i in (10,11,12,13) else 0
+            if row in (5,6) and side:holes[side].append(f)
+            else:
+                if row in (0,len(sections)-2):trim.append(len(faces))
+                faces.append(f)
+    for side,removed in holes.items():
+        boundary={}
+        for f in removed:
+            for i,v in enumerate(f):
+                edge=(v,f[(i+1)%len(f)])
+                if edge[::-1] in boundary:del boundary[edge[::-1]]
+                else:boundary[edge]=True
+        next_vertex=dict(boundary)
+        first=min(next_vertex);seam=[first]
+        while next_vertex[seam[-1]]!=first:
+            seam.append(next_vertex[seam[-1]])
+            if len(seam)>len(boundary):raise RuntimeError('GARMENT_SEAM_LOOP_INVALID')
+        if len(seam)!=len(boundary):raise RuntimeError('GARMENT_SEAM_LOOP_INVALID')
+        n=len(seam)
+        cy=sum(verts[i][1] for i in seam)/n
+        cz=sum(verts[i][2] for i in seam)/n
+        root=max(side*verts[i][0] for i in seam)
+        angles=[math.atan2(verts[i][2]-cz,verts[i][1]-cy) for i in seam]
+        previous=seam
+        length=dims['sleeveLength']
+        for t in (.12,.38,.68,.91,1.):
+            radius=((1-t)*dims['upperArmDiameter']+t*dims['cuffDiameter'])/2+ease*.65
+            ring=[]
+            for angle in angles:
+                fold=1+.025*math.sin(math.pi*t)*math.cos(angle*5)
+                ring.append(len(verts))
+                verts.append((side*(root+length*t),cy+radius*fold*math.cos(angle),
+                    cz-length*.18*t+radius*fold*math.sin(angle)))
+            for i in range(n):
+                j=(i+1)%n
+                if t==1.:trim.append(len(faces))
+                faces.append((previous[i],previous[j],ring[j],ring[i]))
+            previous=ring
+    # Remove unused interior opening vertices; preserve shared sewing edges.
+    used=sorted({i for f in faces for i in f})
+    remap={v:i for i,v in enumerate(used)}
+    mesh=bpy.data.meshes.new('ClothingPatternMesh')
+    mesh.from_pydata([verts[i] for i in used],[],[tuple(remap[i] for i in f) for f in faces])
+    mesh.update()
     obj=bpy.data.objects.new('TailoredGarment',mesh)
     SCENE.collection.objects.link(obj)
     finish(obj,MID,0)
+    mesh.materials.append(ACCENT)
+    for i in trim:mesh.polygons[i].material_index=1
+    for poly in mesh.polygons:poly.use_smooth=not LOW_POLY
     thick=obj.modifiers.new('GarmentFabricThickness','SOLIDIFY')
-    thick.thickness=0.045
-    for side in (-1,1):
-        cylinder(f'GarmentSleeve_{side}',(side*.73,0,1.49),.33,.58,BASE,vertices=24,
-                 rot=(0,math.pi/2,0),bevel=.025)
-        torus(f'GarmentCuff_{side}',(side*.99,0,1.49),.31,.045,ACCENT,
-              rot=(0,math.pi/2,0))
-    torus('ClothingCollar',(0,0,1.76),.48,.047,ACCENT)
-    for side in (-1,1):
-        box(f'GarmentSeam_{side}',(side*.32,-.345,.85),(.028,.025,.56),DARK,bevel=.008)
+    thick.thickness=thickness
+    thick.offset=-1.
     MODULE_PROVENANCE={'kind':'clothing','source':OPEN_SOURCE_MODULES['clothing'],
-                       'method':'BLENDER_MESH_PATTERN_SOLIDIFY_AND_MATERIAL',
-                       'generatedGeometry':True,'runtimeVerified':False}
+        'method':'BLENDER_MEASUREMENT_PATTERN_CONNECTED_SEAMS_SOLIDIFY',
+        'generatedGeometry':True,'measurementOrigin':'REFERENCE_DIMENSIONS' if supplied is None else 'CALLER_DIMENSIONS_UNVERIFIED',
+        'garmentMeasurements':dims,'connectedSleeves':True,'hasRig':False,
+        'nativeWearVerified':False,'runtimeVerified':False}
 
 
 # 메인: 블렌더 형상·베벨·재질을 활용한 파라메트릭 설계용 입체 메시.
