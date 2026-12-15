@@ -39,11 +39,19 @@ return function(D, S)
 
 	function handlers.Invest(state, p)
 		local amount = p.amount
+		local sectorPlan
 		if type(amount) ~= "number" or not table.find(H.OPTIONS, amount) then
 			return false, "잘못된 투자 금액이에요"
 		end
 		if amount > state.coins then
 			return false, "코인이 부족해요"
+		end
+		if p.sector ~= nil then
+			if not S.CityInvestment then return false, "이 분야 투자를 아직 할 수 없어요." end
+			local why
+			sectorPlan, why = S.CityInvestment.plan(state, p.sector, amount)
+			if not sectorPlan then return false, why end
+			if state.portId ~= sectorPlan.portId or state.coins < amount then return false, "항구와 투자 잔액을 다시 확인해 주세요." end
 		end
 		-- 지난 이자는 투자로 은행 단계가 바뀌기 전에 기존 금리로 정산한다.
 		S.Facility.accrue(state)
@@ -64,9 +72,14 @@ return function(D, S)
 			end
 		end
 		-- [건축·경제 연결] 투자금이 이 항구의 공사 기간을 줄인다
-		local sped = D.PortBuildings.Projects.boost(state, state.portId, amount)
-		if sped > 0 then
-			table.insert(msgs, string.format("투자 덕분에 공사가 %d일 앞당겨졌다", sped))
+		if sectorPlan then
+			local days = S.CityInvestment.start(state, sectorPlan)
+			table.insert(msgs, string.format("%s 공사 시작 · %d일 뒤 이 항구에서 완공 확인", sectorPlan.name, days))
+		else
+			local sped = D.PortBuildings.Projects.boost(state, state.portId, amount)
+			if sped > 0 then
+				table.insert(msgs, string.format("투자 덕분에 공사가 %d일 앞당겨졌다", sped))
+			end
 		end
 		S.Perk.gainSpec(state, "trade", math.floor(amount / 40), msgs)
 		return true, table.concat(msgs, "\n")

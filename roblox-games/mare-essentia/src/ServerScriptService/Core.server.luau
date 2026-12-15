@@ -749,6 +749,7 @@ local function saveSession(player, final)
 			if not settled then error(reason or "해전 정산 실패") end
 		end
 		session.state._scholarMailDirty = nil
+		session.state._cityInvestmentDirty = nil
 		local data = S.State.serialize(session.state)
 		fame = math.max(0, math.floor(session.state.fame))
 		-- 종료 저장 실패만 같은 스냅샷으로 한 번 재시도한다. 전투 정산을 반복하지 않는다.
@@ -783,6 +784,7 @@ local function reply(state, ok, message)
 		S.History.tick(state)
 		S.Stock.tick(state)
 		S.Econ.advance(state)
+		if S.CityInvestment.advance(state) then state._cityInvestmentDirty = true end
 		local news = S.World.tick(state)
 		local scholarMail = S.ScholarMail.tick(state)
 		if scholarMail then table.insert(news, scholarMail) end
@@ -1468,7 +1470,7 @@ task.spawn(function()
 		task.wait(AUTOSAVE_INTERVAL)
 		for player, session in sessions do
 			local state = session.state
-			if state and state._scholarMailDirty then session.dirty = true end
+			if state and (state._scholarMailDirty or state._cityInvestmentDirty) then session.dirty = true end
 			local awaiting = session.pendingFirstResearchSettlement
 			local techId = state and D.FirstTechnologyResearch.pending(state, awaiting and awaiting.techId)
 			local retryAt = techId and session.firstResearchRetry and session.firstResearchRetry[techId] or 0
