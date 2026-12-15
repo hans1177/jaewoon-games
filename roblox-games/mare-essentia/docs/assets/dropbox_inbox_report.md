@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-15 08:52 UTC
+갱신: 2026-12-15 09:11 UTC
 
 ## 전체 대기·재검사
 
@@ -17,7 +17,6 @@
 | Naval | MODEL_PARENT_RIGHTS | 3 |
 | Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 43 |
 | People | MODEL_RESIDENT_REVIEW_REQUIRED | 8 |
-| Terrain | MODEL_DESTINATION_EXISTS | 2 |
 | Terrain | MODEL_TRUSTED_REVIEW_REQUIRED | 8 |
 | Town | MODEL_PROOF_INVALID | 1 |
 | Town | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING | 44 |
@@ -27,8 +26,8 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
-| 2026-12-15T08:52Z | `/Vibe2Transfer/inbox/Terrain/field_calicut_pepper.glb` | 모델 증빙·검수 대기 | MODEL_DESTINATION_EXISTS |
-| 2026-12-15T08:52Z | `/Vibe2Transfer/inbox/Terrain/field_venice_murano.glb` | 모델 증빙·검수 대기 | MODEL_DESTINATION_EXISTS |
+| 2026-12-15T09:11Z | `/Vibe2Transfer/inbox/Terrain/field_calicut_pepper.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
+| 2026-12-15T09:11Z | `/Vibe2Transfer/inbox/Terrain/field_venice_murano.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
 | 2026-12-15T08:18Z | `/Vibe2Transfer/inbox/Naval/sea_bengal_mid.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 떠 있는 작은 조각 62개; 뒤집힌 면 의심 861변 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-15T08:17Z | `/Vibe2Transfer/inbox/Naval/sea_bengal_far.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 205개; 뒤집힌 면 의심 152변; 겹친 점 많음 11785 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-15T07:57Z | `/Vibe2Transfer/inbox/Naval/sea_atlantic_islands_far.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 38개; 겹친 점 많음 3012; 텍스처 castle-kit original colormap 색 수 적음(256색 금지 규칙 확인: 256색 팔레트 이미지(mode=P) — 풀컬러(RGB/RGBA 24·32비트)로 다시 저장) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |

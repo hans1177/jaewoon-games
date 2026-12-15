@@ -2,6 +2,7 @@
 -- 항구, 상품, 나라 데이터. 좌표는 위도/경도(도)이며 항해 거리 계산에 쓴다.
 
 export type Good = {
+	shelfStockTrade: boolean?, -- 항구의 실제 재고로만 거래하는 일반품.
 	resourceKind: string?, -- 원자재/자원/상품의 실제 세계 분류(가공품은 별도 지정)
 	knowledgeId: string?, -- 관련 지식카드(동일 물건이 아니어도 연계 학문 기록)
 	discipline: string?, -- 가공법의 기존 학문/예정 학문(21개 중 가장 가까운 부모 학문에 연결)
@@ -97,6 +98,7 @@ local Goods: { [string]: Good } = {
 	logwood = { id = "logwood", name = "로그우드", basePrice = 95, resourceKind = "timber", knowledgeId = "am_logwood_tree" },
 	cochineal = { id = "cochineal", name = "코치닐", basePrice = 260, resourceKind = "chemical", knowledgeId = "chem_indigo" },
 	maize = { id = "maize", name = "옥수수", basePrice = 30, resourceKind = "food", knowledgeId = "am_maize_plant" },
+	potato = { id = "potato", name = "감자", basePrice = 22, resourceKind = "crops", knowledgeId = "am_potato", shelfStockTrade = true },
 	vanilla = { id = "vanilla", name = "바닐라", basePrice = 270, resourceKind = "spice", knowledgeId = "bot_vanilla" },
 	brazilwood = { id = "brazilwood", name = "브라질나무", basePrice = 110, resourceKind = "timber", knowledgeId = "am_brazilwood_tree" },
 	kauri = { id = "kauri", name = "카우리 목재", basePrice = 100, resourceKind = "timber", knowledgeId = "pac_kauri_tree" },
@@ -108,7 +110,7 @@ local Goods: { [string]: Good } = {
 	ambergris = { id = "ambergris", name = "용연향", basePrice = 280, resourceKind = "animal", knowledgeId = "zoo_sperm_whale" },
 }
 
--- [자원 분류] 기본 교역품 70종 + 이후 제품 제조법에서 생성되는 모든 품목을 동일한 기준으로 분류한다.
+-- [자원 분류] 기본 교역품과 이후 제품 제조법에서 생성되는 모든 품목을 동일한 기준으로 분류한다.
 local ResourceKinds = {
 	{ id = "ore", name = "광석·금속", discipline = "mineralogy" },
 	{ id = "stone", name = "암석·석재·염류", discipline = "mineralogy" },
@@ -167,7 +169,8 @@ local Ports: { [string]: Port } = {
 	},
 	dublin = {
 		id = "dublin", name = "더블린", country = "ireland", lat = 53.35, lon = -6.26,
-		produces = { "wool", "beer" }, demands = { "iron", "sugar", "raisins" }, shipyard = false,
+		-- 감자는 수입 수요만 있고 초기 현지 재고·생산은 없다.
+		produces = { "wool", "beer" }, demands = { "iron", "sugar", "raisins", "potato" }, shipyard = false,
 	},
 	bordeaux = {
 		id = "bordeaux", name = "보르도", country = "france", lat = 44.84, lon = -0.58,
@@ -831,7 +834,8 @@ local Ports: { [string]: Port } = {
 	},
 	guayaquil = {
 		id = "guayaquil", name = "과야킬", country = "quito", lat = -2.30, lon = -79.90,
-		produces = { "cocoa", "timber", "rice" }, demands = { "cloth", "iron", "wine", "salt" }, shipyard = false,
+		-- 기존 과야킬 시장은 에콰도르 안데스산 감자를 받는 게임 내 유통항이다.
+		produces = { "cocoa", "timber", "rice", "potato" }, demands = { "cloth", "iron", "wine", "salt" }, shipyard = false,
 	},
 	callao = {
 		id = "callao", name = "카야오", country = "peru", lat = -12.10, lon = -77.20,

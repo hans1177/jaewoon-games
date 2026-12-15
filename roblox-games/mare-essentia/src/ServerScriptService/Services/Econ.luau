@@ -512,6 +512,8 @@ return function(D, S)
 		local w = ensure(state)
 		local t = w and w.towns[portId]
 		if not t or t.stock[goodId] == nil then
+			local good = D.Ports and D.Ports.Goods and D.Ports.Goods[goodId]
+			if good and good.shelfStockTrade then return { supply = 0, absorb = 0 } end
 			-- 아직 수출되지 않은 브랜드를 아무 항구에서 무제한 매입하는 일을 방지한다.
 			if D.ProductionChains and D.ProductionChains.BrandById[goodId] then
 				return { supply = 0, absorb = E.MIN_ABSORB }

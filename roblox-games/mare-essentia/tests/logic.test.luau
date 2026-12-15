@@ -1134,7 +1134,7 @@ local function extraTests()
 			elseif string.sub(id, 1, 2) == "b_" then brandCount += 1
 			else rawCount += 1 end
 		end
-		check("자원 분류: 기본 원자재·상품 70종 전부 연결", rawCount == 70 and brokenGood == nil, brokenGood)
+		check("자원 분류: 기본 원자재·상품 71종 전부 연결", rawCount == 71 and brokenGood == nil, brokenGood)
 		check("자원 분류: 기존 제작 가공품 전체 분류 자동 연결", processedCount == #D.ProductionChains.Recipes)
 		check("지역 브랜드 15종 백과·교역품 데이터 등록", brandCount == #D.ProductionChains.Brands and brandCount == 15)
 
